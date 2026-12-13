@@ -15,10 +15,12 @@ static void checkMesh(const Model& m){
         for(auto v:mesh.vertices)assert(std::isfinite(v.x+v.y+v.z+v.nx+v.ny+v.nz+v.u+v.v));
     }
 }
+#include "FleetTests.h"
 int main(){
+    checkFleet();
     Spec s;
     for(int car=2;car<=4;car++)for(int paint=0;paint<7;paint++){
-        Spec a{1,Finish(paint),600+100*paint,car,60+paint*70};
+        Spec a{2,Finish(paint),600+100*paint,car,60+paint*70};
         assert(decode(encode(a),s)&&s==a);
     }
     auto original=s;

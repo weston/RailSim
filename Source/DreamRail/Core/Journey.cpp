@@ -5,7 +5,21 @@ namespace {
 // A cosine easement keeps the station tangent and limits grade to 1.1%.
 V center(double s) {
     const double a=std::max(0.,s-70.);
-    return {s,41.*(1-std::cos(a/260.)),2.1*(1-std::cos(a/200.))};
+    // Integrate dx/ds so that the argument remains rail distance even on the
+    // tightest curve. The station and the initial 70 m are still tangent.
+    static const auto x=[]{
+        std::array<double,4097> table{};
+        for(size_t i=1;i<table.size();++i){
+            double mid=(double(i)-.5)*.5;
+            double dy=41./260.*std::sin(mid/260.),dz=2.1/200.*std::sin(mid/200.);
+            table[i]=table[i-1]+.5*std::sqrt(1.-dy*dy-dz*dz);
+        }
+        return table;
+    }();
+    double step=std::min(a*2.,double(x.size()-1));
+    size_t index=std::min(size_t(step),x.size()-2);
+    double forward=s-a+std::lerp(x[index],x[index+1],step-index)+a-step*.5;
+    return {forward,41.*(1-std::cos(a/260.)),2.1*(1-std::cos(a/200.))};
 }
 Frame aligned(V p,V axis) {
     V f=axis.unit(),l=V{0,0,1}.cross(f).unit();
@@ -13,9 +27,10 @@ Frame aligned(V p,V axis) {
 }
 }
 Frame track(double s){return aligned(center(s),center(s+.1)-center(s-.1));}
-Frame carriage(double distance,int index) {
+Frame carriage(double distance,int index,const Spec& spec) {
+    double length=spec.length(),pitch=length+.55,bogie=length*.5-(spec.conventional()?3.15:4.7);
     double m=distance-index*pitch-length*.5;
-    V front=center(m+8.4),rear=center(m-8.4);
+    V front=center(m+bogie),rear=center(m-bogie);
     Frame frame=aligned((front+rear)*.5,front-rear);
     frame.origin=frame.point({length*.5,0,0});
     return frame;
@@ -26,9 +41,9 @@ void Motion::advance(const Spec& s,const Controls& input,double dt) {
     if(speed>0) open=false;
     door=std::clamp(door+dt*(open?1.35:-1.35),0.,1.);
     if(door>0 || open) {acceleration=0;return;}
-    const double mass=42000.*s.cars+8000, grade=track(position).forward.z;
+    const double mass=1000.*s.type().tonnes*s.cars+8000, grade=track(position).forward.z;
     const double resistance=mass*9.81*(.00165+grade)+mass*.00013*speed+4.7*speed*speed;
-    const double traction=std::min({mass*9.81*.16,52000.*s.cars,1550000.*s.cars/std::max(1.,speed)});
+    const double traction=std::min({mass*9.81*.16,s.type().forceKN*1000.*s.cars,s.type().powerKW*1000.*s.cars/std::max(1.,speed)});
     const double distance=endOfLine-position;
     const double cap=s.speedKmh/3.6;
     const double safe=std::sqrt(std::max(0.,2.*.91*(distance-1.)));
@@ -51,6 +66,8 @@ void Journey::change(View target){
     if(target==View::Design && (run.position!=0 || run.speed>0 || onboard))return;
     if((target==View::Driver || target==View::Seat) && !onboard)return;
     if(target==View::Driver || target==View::Seat)foot={train.door(),0,platform};
+    bool hasDecks=train.splitLevel() && train.cars>=3;
+    deck=target==View::Seat && hasDecks?(deck+1)%3:0;
     view=target;assist=0;yaw=0;tilt=0;
     if(target==View::Seat){yaw=1.31;tilt=-.025;}
     if(target==View::Driver)tilt=-.092;
@@ -59,7 +76,7 @@ void Journey::change(View target){
     if(target==View::Design){yaw=.28;tilt=.07;}
 }
 void Journey::doors(){
-    if(run.position==0 && run.speed==0 && !run.automatic && !assist && std::abs(foot.y-1.65)>.55)
+    if(run.position==0 && run.speed==0 && !run.automatic && !assist && std::abs(foot.y-train.halfWidth())>.55)
         run.open=!run.open;
 }
 void Journey::action(){
@@ -109,12 +126,12 @@ void Journey::walk(double dt,const Controls& c){
             avoid(6.38,.45,.49);
             if(i%2)avoid(7.75,1.84,.49);
         }
-        if(through && p.y<1.67)onboard=true;
+        if(through && p.y<train.halfWidth()+.02)onboard=true;
     } else {
-        p.x=std::clamp(p.x,-24.35,-train.nose()+.62);
-        double cabin=p.x<door-.95?.31:1.12;
+        p.x=std::clamp(p.x,-train.length()+.65,-train.nose()+.62);
+        double cabin=p.x<door-.95?(train.commuter()?.81:.31):1.12;
         p.y=std::clamp(p.y,-cabin,through?2.1:cabin);
-        if(through && p.y>=1.67)onboard=false;
+        if(through && p.y>=train.halfWidth()+.02)onboard=false;
     }
     foot=p;
 }
@@ -131,13 +148,20 @@ void Journey::tick(double dt,Controls c){
     }
 }
 Camera Journey::camera()const {
-    Frame f=carriage(run.position,0);
+    Frame f=carriage(run.position,0,train);
     double sway=std::sin(run.position*.39)*std::min(.018,run.speed*.0006);
     V dir{std::cos(yaw)*std::cos(tilt),std::sin(yaw)*std::cos(tilt),std::sin(tilt)};
     V eye=foot+V{0,0,1.58};
     if(view==View::Walk && !onboard)return {eye,eye+dir,70};
-    if(view==View::Driver)eye={-train.nose()-.29,.22,3.092};
-    if(view==View::Seat)eye={train.door()-3.06,.99,2.56};
+    if(view==View::Driver)eye={-train.nose()-.29,train.conventional()?.56:.22,3.092+train.cabRise()};
+    if(view==View::Seat)eye=train.commuter()?V{train.door()-2.41,-1.05,2.47}:V{train.door()-3.06,.99,2.56};
+    if(view==View::Seat && deck){
+        f=carriage(run.position,1,train);
+        double windowSpan=train.length()-4.6;
+        int bays=int(windowSpan/(train.series==Series::Sunrise?1.74:1.35));
+        double centre=-2.3-(bays/2+.5)*windowSpan/bays;
+        eye={centre+.08,.82,deck==1?3.26:1.574};
+    }
     if(view==View::Chase || view==View::Design) {
         V focus=f.point({view==View::Design?-8.:-5.,0,1.65});
         return {focus+dir*(view==View::Design?21.:25.),focus,view==View::Design?49.:56.};
@@ -156,6 +180,11 @@ const char* Journey::hint()const {
     if(run.position>endOfLine-2 && run.speed<.05)return "End of test line   ·   R  Return to station";
     if(!onboard && view!=View::Walk)return "E  Back to platform     C  Create a train";
     if(!onboard)return "E  Walk aboard     C  Create a train     WASD  Walk";
+    if(view==View::Seat && train.splitLevel() && train.cars>=3){
+        if(deck==1)return "Upper deck     2   Go downstairs";
+        if(deck==2)return "Lower deck     2   Front car";
+        return "Front car     2   Go upstairs";
+    }
     if(view==View::Walk)return "E  Drive     2  Window seat     O  Doors";
     return "↑  Power     ↓  Brake     A  Auto     H  Horn";
 }

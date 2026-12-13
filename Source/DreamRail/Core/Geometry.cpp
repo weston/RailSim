@@ -1,7 +1,7 @@
 #include "Geometry.h"
 #include <algorithm>
 namespace rail {
-PBR material(Surface id,Finish finish) {
+PBR material(Surface id,const Spec& spec) {
     static constexpr PBR table[]={
         {"Paint",0, .66,.19},{"Porcelain",0xeff2ed,.29,.24},{"Ribbon",0xf24468,.34,.22},
         {"Glass",0x426476,.38,.095,.37},{"Seal",0x15212c,.4,.29},{"Bright",0xc6cdd0,.87,.21},
@@ -15,12 +15,20 @@ PBR material(Surface id,Finish finish) {
         {"Zinc",0xafbabc,.56,.4},{"Indigo",0x134369,.33,.24},{"Slope",0x435942,0,.91},
         {"Cedar",0x1d3b2f,0,.97},{"Leaf",0x425f32,0,.9},{"LeafTip",0x688141,0,.9},
         {"Rice",0x95a843,0,.86},{"Water",0x688b90,.52,.12},{"Timber",0x6a5040,.01,.81},
-        {"Plaster",0xe0d5be,.01,.78},{"Shadow",0x22292d,.01,.99},{"Needles",0xffffff,0,.9},{"Aobane",0xffffff,.05,.37}
+        {"Plaster",0xe0d5be,.01,.78},{"Shadow",0x22292d,.01,.99},{"Needles",0xffffff,0,.9},{"Aobane",0xffffff,.05,.37},{"Body",0xffffff,.27,.235}
     };
     static_assert(sizeof(table)/sizeof(PBR)==Count);
     PBR result=table[id];
-    if(id==Paint)result.rgb=colors[int(finish)];
-    if(id==Stripe && finish!=Finish::Jade) result.rgb=finish==Finish::Blue?0x79e6f0:0xdaa94e;
+    if(id==Paint)result.rgb=colors[int(spec.paint)];
+    if(id==Paint && spec.series==Series::E5){
+        if(spec.paint==Finish::Ruby)result.rgb=0xb61a37;
+        if(spec.paint==Finish::Gold)result.rgb=0xe7a826;
+    }
+    if(id==Stripe)result.rgb=spec.type().trim;
+    if(id==Body)result.rgb=spec.type().shell;
+    if(id==Fabric)result.rgb=spec.type().seats;
+    if(id==Stripe && spec.series==Series::E5 && spec.paint!=Finish::Jade)
+        result.rgb=spec.paint==Finish::Blue?0x79e6f0:0xdaa94e;
     return result;
 }
 size_t Model::triangles() const {

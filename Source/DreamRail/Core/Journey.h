@@ -4,7 +4,7 @@
 
 namespace rail {
 constexpr double pi=3.141592653589793;
-constexpr double length=25., pitch=25.55, platform=1.27, endOfLine=1280.;
+constexpr double platform=1.27, endOfLine=1280.;
 struct V {
     double x=0,y=0,z=0;
     V operator+(V p)const{return {x+p.x,y+p.y,z+p.z};}
@@ -19,7 +19,7 @@ struct Frame {
     V point(V p)const{return origin+forward*p.x+left*p.y+up*p.z;}
 };
 Frame track(double distance);
-Frame carriage(double distance, int index);
+Frame carriage(double distance, int index, const Spec& spec);
 struct Controls {
     double forward=0,side=0;
     bool power=false, brake=false;
@@ -41,6 +41,11 @@ public:
     View view=View::Walk;
     V foot{6.15,6.66,platform};
     bool onboard=false;
+    int deck=0; // 0 vestibule car, 1 upstairs, 2 downstairs
+    int interiorCar()const{
+        if(!onboard || view==View::Chase || view==View::Trackside)return -1;
+        return view==View::Seat && deck?1:0;
+    }
     double yaw=-2.58, tilt=-.04;
     double time=0;
     void tick(double dt,Controls input);

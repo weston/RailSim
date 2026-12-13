@@ -1,17 +1,26 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "DreamRail bullet train v1",
+  "title": "DreamRail train v2",
   "type": "object",
   "additionalProperties": false,
-  "required": ["version", "paint", "noseCm", "cars", "speedKmh"],
+  "required": ["version", "series", "paint", "noseCm", "cars", "speedKmh"],
   "properties": {
-    "version": {"const": 1},
-    "paint": {
-      "type": "integer", "minimum": 0, "maximum": 6,
-      "description": "Jade, blue, ruby, gold, pearl, violet, graphite in index order"
+    "version": {"const": 2},
+    "series": {
+      "type": "integer", "minimum": 0, "maximum": 12,
+      "description": "E5, E6, E7, N700S, 923, 0, 500, E4, E235, E233, E259, KiHa 40, 285 in index order"
     },
-    "noseCm": {"type": "integer", "minimum": 600, "maximum": 1450},
+    "paint": {
+      "type": "integer", "minimum": 0, "maximum": 10,
+      "description": "Jade, blue, ruby, gold, pearl, violet, graphite, lime, orange, wine, navy in index order"
+    },
+    "noseCm": {"type": "integer"},
     "cars": {"type": "integer", "minimum": 2, "maximum": 4},
     "speedKmh": {"type": "integer", "minimum": 60, "maximum": 500}
-  }
+  },
+  "oneOf": [
+    {"properties": {"series": {"enum": [0, 1, 2, 3, 4, 6, 7]}, "noseCm": {"minimum": 600, "maximum": 1450}}},
+    {"properties": {"series": {"const": 5}, "noseCm": {"minimum": 435, "maximum": 750}}},
+    {"properties": {"series": {"minimum": 8}, "noseCm": {"minimum": 220, "maximum": 420}}}
+  ]
 }

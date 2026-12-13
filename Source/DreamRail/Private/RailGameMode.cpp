@@ -27,6 +27,8 @@ struct FRailState
 {
     rail::Studio Studio;
     rail::Sound Mixer;
+    rail::Series ActiveSeries=rail::Series::Count;
+    int32 GlassHiddenIn=-1;
     rail::SketchPad Pad;
     bool Drawing=false;
     FString Prompt;
@@ -131,7 +133,7 @@ void ARailPawn::BeginPlay()
     Lighting();
     for(int32 I=0;I<rail::Count;I++)
     {
-        auto P=rail::material(rail::Surface(I),State->Studio.game.train.paint);
+        auto P=rail::material(rail::Surface(I),State->Studio.game.train);
         FString Name=I==rail::Glazing?TEXT("M_Glass"):TEXT("M_Rail");
         if(I==rail::Board)Name=TEXT("M_Aobane");
         if(I==rail::Needles)Name=TEXT("M_Needles");
@@ -167,9 +169,11 @@ void ARailPawn::EndPlay(const EEndPlayReason::Type Reason)
 void ARailPawn::Rebuild()
 {
     auto& S=State->Studio.game.train;
-    for(auto Id:{rail::Paint,rail::Stripe})if(Surfaces[Id])
-        Surfaces[Id]->SetVectorParameterValue(TEXT("Tint"),ToColor(rail::material(Id,S.paint).rgb));
-    if(State->Cars==S.cars && State->Nose==S.noseCm)return;
+    for(auto Id:rail::livery)if(Surfaces[Id])
+        Surfaces[Id]->SetVectorParameterValue(TEXT("Tint"),ToColor(rail::material(Id,S).rgb));
+    if(State->Cars==S.cars && State->Nose==S.noseCm && State->ActiveSeries==S.series)return;
+    State->ActiveSeries=S.series;
+    State->GlassHiddenIn=-1;
     State->Cars=S.cars;State->Nose=S.noseCm;
     if(Door)Door->DestroyComponent();
     if(Needle)Needle->DestroyComponent();
@@ -182,7 +186,7 @@ void ARailPawn::Rebuild()
         auto Kind=I==0?rail::Car::Lead:I==S.cars-1?rail::Car::Tail:rail::Car::Coach;
         auto* Car=RenderModel(this,RootComponent,rail::buildCar(S,Kind),Surfaces);
         Cars.Add(Car);
-        for(double X:rail::axleX)
+        for(double X:rail::axles(S))
         {
             auto* Wheel=RenderModel(this,Car,Axle,Surfaces);
             Wheel->SetRelativeLocation(ToUE({X,0,.43}));
@@ -190,21 +194,25 @@ void ARailPawn::Rebuild()
         }
     }
     Needle=RenderModel(this,Cars[0],rail::buildPointer(),Surfaces);
-    Door=RenderModel(this,Cars[0],rail::buildDoor(),Surfaces);
+    Door=RenderModel(this,Cars[0],rail::buildDoor(S),Surfaces);
 }
 void ARailPawn::UpdateScene()
 {
     auto& J=State->Studio.game;
     for(int32 I=0;I<Cars.Num();++I)
     {
-        auto F=rail::carriage(J.run.position,I);
+        auto F=rail::carriage(J.run.position,I,J.train);
         Cars[I]->SetWorldLocationAndRotation(ToUE(F.origin),ToUE(F.forward).Rotation());
     }
-    bool Inside=J.onboard && (J.view==rail::View::Seat || J.view==rail::View::Driver || J.view==rail::View::Walk);
-    Cars[0]->SetMeshSectionVisible(rail::Glazing,!Inside);
+    if(State->GlassHiddenIn!=J.interiorCar())
+    {
+        if(Cars.IsValidIndex(State->GlassHiddenIn))Cars[State->GlassHiddenIn]->SetMeshSectionVisible(rail::Glazing,true);
+        State->GlassHiddenIn=J.interiorCar();
+        if(Cars.IsValidIndex(State->GlassHiddenIn))Cars[State->GlassHiddenIn]->SetMeshSectionVisible(rail::Glazing,false);
+    }
     for(auto& W:Wheels)W->SetRelativeRotation(FRotator(-FMath::RadiansToDegrees(J.run.position/.43),0,0));
     Needle->SetRelativeLocationAndRotation(ToUE(rail::speedDial(J.train)),FQuat(FVector::ForwardVector,rail::speedAngle(J.run.speed)));
-    Door->SetRelativeLocation(ToUE({J.train.door()-1.33*J.run.door,.103*FMath::Min(1.,7*J.run.door),0}));
+    Door->SetRelativeLocation(ToUE(rail::doorPosition(J.train,J.run.door)));
     auto View=J.camera();
     Lens->SetWorldLocationAndRotation(ToUE(View.eye),ToUE(View.target-View.eye).Rotation());
     Lens->SetFieldOfView(float(View.fov));
@@ -256,6 +264,8 @@ void ARailPawn::Command(int32 Action)
         case 18:State->Selected=State->Selected%3+1;break;
         case 19:Slot(false);break;
         case 20:Studio.finish(false);break;
+        case 22:case 23:Studio.next(Action==22?-1:1);State->Prompt.Empty();break;
+        case 24:Studio.finish(true);J.home();break;
         case 21:Slot(true);break;
     }
     Rebuild();
@@ -320,6 +330,9 @@ void ARailPawn::Tick(float Dt)
         const FKey Edits[]={EKeys::F1,EKeys::F2,EKeys::F3,EKeys::F4,EKeys::F5,EKeys::F6,EKeys::F7,EKeys::F8,EKeys::Escape,EKeys::F9};
         for(int32 I=0;I<10;++I)if(Hit(Edits[I]))Command(12+I);
         if(Hit(EKeys::Enter))Command(10);
+        if(Hit(EKeys::Left)||Hit(EKeys::Gamepad_LeftShoulder))Command(22);
+        if(Hit(EKeys::Right)||Hit(EKeys::Gamepad_RightShoulder))Command(23);
+        if(Hit(EKeys::F10)||Hit(EKeys::Gamepad_FaceButton_Top))Command(24);
         if(Hit(EKeys::Gamepad_FaceButton_Bottom))Command(21);
         if(Hit(EKeys::Gamepad_FaceButton_Right))Command(20);
         if(Hit(EKeys::Gamepad_DPad_Left))Command(12);
@@ -351,7 +364,7 @@ void ARailPawn::Tick(float Dt)
     for(int32 Block=0;Block<5 && Wave->GetAvailableAudioByteCount()<9600;Block++)
     {
         int16 Buffer[1024];
-        for(auto& Sample:Buffer)Sample=int16(30000*State->Mixer.sample(48000,J.run.speed,State->Horn));
+        for(auto& Sample:Buffer)Sample=int16(30000*State->Mixer.sample(48000,J.run.speed,State->Horn,J.train.series));
         Wave->QueueAudio(reinterpret_cast<const uint8*>(Buffer),sizeof(Buffer));
     }
 }
@@ -393,13 +406,14 @@ void ARailHUD::DrawHUD()
     }
     float Y=Canvas->SizeY-218*Scale;
     DrawRect(Ink,24,Y,1054*Scale,192*Scale);
-    Line(FString::Printf(TEXT("CREATE     /     %s     %.1f m nose     %d cars     %d km/h     Slot %d"),
+    Line(FString::Printf(TEXT("<  %s  >     %s     %.1f m     %d cars     %d km/h     Slot %d"),
+        UTF8_TO_TCHAR(J.train.type().title),
         UTF8_TO_TCHAR(rail::names[int(J.train.paint)]),J.train.nose(),J.train.cars,J.train.speedKmh,S.Selected),
         40,Y+16*Scale,Mint,1.19f);
     Line(S.Prompt.IsEmpty()?FString(TEXT("Try a blue bullet train with a really long nose")):S.Prompt.Right(64)+TEXT("_"),
         40,Y+53*Scale,FLinearColor::White,1.36f);
     Line(TEXT("Tab  Draw     Enter  Preview     F1  Paint     F2  Nose     F3  Cars     F4  Speed     F5  Undo     F6  Redo"),
         40,Y+98*Scale,FLinearColor::White,1.06f);
-    Line(TEXT("F7  Change slot     F8  Load     Esc  Cancel     F9  Save and build"),40,Y+126*Scale,FLinearColor::White,1.06f);
+    Line(TEXT("Arrows  Model    F7  Slot    F8  Load    Esc  Cancel    F9  Save and build    F10  Try train"),40,Y+126*Scale,FLinearColor::White,1.06f);
     Line(UTF8_TO_TCHAR(S.Studio.message.c_str()),40,Y+158*Scale,Mint,1.f);
 }

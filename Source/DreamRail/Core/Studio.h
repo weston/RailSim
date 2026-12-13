@@ -30,14 +30,16 @@ public:
         }
         message.clear();return true;
     }
+    void select(Series id){if(known(id))preview({preset(id),{}});}
+    void next(int delta){select(Series(((int(game.train.series)+delta)%fleetSize+fleetSize)%fleetSize));}
     void cycle(int field,int amount=1) {
         Spec s=game.train;
         auto adjust=[&](int n,int step,int low,int high){
             int value=n+step*amount;return value>high?low:value<low?high:value;
         };
         switch(field){
-            case 0:s.paint=Finish(adjust(int(s.paint),1,0,6));break;
-            case 1:s.noseCm=adjust(s.noseCm,100,600,1450);break;
+            case 0:s.paint=Finish(adjust(int(s.paint),1,0,int(Finish::Count)-1));break;
+            case 1:s.noseCm=adjust(s.noseCm,s.conventional()?25:75,s.minNose(),s.maxNose());break;
             case 2:s.cars=adjust(s.cars,1,2,4);break;
             case 3:s.speedKmh=adjust(s.speedKmh,40,60,500);break;
         }

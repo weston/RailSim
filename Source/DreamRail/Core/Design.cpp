@@ -9,12 +9,12 @@
 
 namespace rail {
 bool valid(const Spec& s) {
-    return s.version==1 && int(s.paint)>=0 && s.paint<Finish::Count && s.noseCm>=600 &&
-        s.noseCm<=1450 && s.cars>=2 && s.cars<=4 && s.speedKmh>=60 && s.speedKmh<=500;
+    return s.version==2 && known(s.series) && int(s.paint)>=0 && s.paint<Finish::Count && s.noseCm>=s.minNose() &&
+        s.noseCm<=s.maxNose() && s.cars>=2 && s.cars<=4 && s.speedKmh>=60 && s.speedKmh<=500;
 }
 std::string encode(const Spec& s) {
     if (!valid(s)) return {};
-    return "{\"version\":1,\"paint\":"+std::to_string(int(s.paint))+",\"noseCm\":"+std::to_string(s.noseCm)+
+    return "{\"version\":2,\"series\":"+std::to_string(int(s.series))+",\"paint\":"+std::to_string(int(s.paint))+",\"noseCm\":"+std::to_string(s.noseCm)+
            ",\"cars\":"+std::to_string(s.cars)+",\"speedKmh\":"+std::to_string(s.speedKmh)+"}\n";
 }
 // Closed JSON subset. Reject unknown/duplicate fields, floats, leading zeros and trailing bytes.
@@ -24,7 +24,9 @@ bool decode(std::string_view input, Spec& out) {
     auto take=[&](char c) { skip(); if(input.empty()||input.front()!=c) return false; input.remove_prefix(1);return true; };
     if(!take('{')) return false;
     std::map<std::string,int> fields;
-    for(int i=0;i<5;++i) {
+    for(int i=0;i<6;++i) {
+        skip();
+        if(!input.empty()&&input.front()=='}') break;
         if((i && !take(',')) || !take('"')) return false;
         auto end=input.find('"');
         if(end==input.npos) return false;
@@ -41,7 +43,13 @@ bool decode(std::string_view input, Spec& out) {
     if(!take('}')) return false;
     skip();
     if(!input.empty()||!fields.count("paint")) return false;
-    Spec candidate{fields["version"],Finish(fields["paint"]),fields["noseCm"],fields["cars"],fields["speedKmh"]};
+    for(auto key:{"version","noseCm","cars","speedKmh"})if(!fields.count(key))return false;
+    bool legacy=fields["version"]==1;
+    if(legacy){
+        if(fields.size()!=5 || fields["paint"]>6)return false;
+    }else if(fields["version"]!=2 || fields.size()!=6 || !fields.count("series"))return false;
+    Spec candidate{2,Finish(fields["paint"]),fields["noseCm"],fields["cars"],fields["speedKmh"],
+                   legacy?Series::E5:Series(fields["series"])};
     if(!valid(candidate)) return false;
     out=candidate; return true;
 }
@@ -49,9 +57,9 @@ namespace {
 struct Example { const char* sample; int label; };
 constexpr Example examples[]={
     {"jade",0},{"green",0},{"teal",0},{"turquoise",0},{"emerald",0},{"aqua",0},{"mint",0},
-    {"blue",1},{"navy",1},{"sapphire",1},{"ocean",1},{"sky",1},{"cobalt",1},
+    {"blue",1},{"navy",15},{"sapphire",1},{"ocean",1},{"sky",1},{"cobalt",1},
     {"red",2},{"crimson",2},{"ruby",2},{"scarlet",2},{"cherry",2},
-    {"yellow",3},{"gold",3},{"golden",3},{"sunshine",3},{"orange",3},
+    {"yellow",3},{"gold",3},{"golden",3},{"sunshine",3},{"orange",8},{"lime",7},{"wine",9},
     {"white",4},{"pearl",4},{"snow",4},{"silver",4},{"ivory",4},
     {"purple",5},{"violet",5},{"lavender",5},{"grape",5},
     {"black",6},{"graphite",6},{"gray",6},{"grey",6},{"charcoal",6},
@@ -88,11 +96,35 @@ Proposal LocalDesigner::interpret(std::string_view prompt,Spec s) const {
     std::istringstream stream(raw);
     std::vector<std::string> words;
     for(std::string token; stream>>token;) words.push_back(token);
+    // Match a known series before applying any overrides, regardless of word order.
     bool hit=false;
+    const std::pair<std::string_view,Series> aliases[]={
+        {"hayabusa",Series::E5},{"e5",Series::E5},{"komachi",Series::E6},{"e6",Series::E6},
+        {"kagayaki",Series::E7},{"e7",Series::E7},{"nozomi",Series::N700S},{"n700s",Series::N700S},
+        {"n700",Series::N700S},{"dr yellow",Series::Doctor},{"doctor yellow",Series::Doctor},{"923",Series::Doctor},
+        {"0 shinkansen",Series::Zero},{"zero series",Series::Zero},{"series 0",Series::Zero},{"0 series",Series::Zero},{"hikari",Series::Zero},
+        {"500 shinkansen",Series::Jet500},{"500 series",Series::Jet500},{"series 500",Series::Jet500},{"kodama",Series::Jet500},
+        {"e4",Series::MaxE4},{"double decker",Series::MaxE4},{"max",Series::MaxE4},
+        {"yamanote",Series::E235},{"e235",Series::E235},{"commuter",Series::E235},
+        {"chuo",Series::E233},{"e233",Series::E233},{"narita",Series::E259},{"airport",Series::E259},
+        {"e259",Series::E259},{"nex",Series::E259},{"kiha40",Series::KiHa40},{"kiha 40",Series::KiHa40},{"diesel",Series::KiHa40},
+        {"sunrise",Series::Sunrise},{"sleeper",Series::Sunrise},{"285",Series::Sunrise}
+    };
+    std::string sentence=" ";
+    for(const auto& token:words)sentence+=token+" ";
+    for(auto [term,id]:aliases){
+        std::string pattern=" "+std::string(term)+" ";
+        if(sentence.find(pattern)==std::string::npos)continue;
+        if(s.series!=id)s=preset(id);
+        hit=true;
+        break;
+    }
+    if(sentence==" 500 " || sentence==" 0 "){s=preset(words[0]=="0"?Series::Zero:Series::Jet500);hit=true;}
     for(size_t i=0;i<words.size();++i) {
         auto& word=words[i];
         std::string next=i+1<words.size()?words[i+1]:"";
         if(word=="no" || word=="not" || word=="without") return {s,"Tell me what to add instead."};
+        if(word=="double" && next=="decker")continue;
         if(word=="twice" || word=="double"){s.cars=std::min(4,s.cars*2);hit=true;continue;}
         int n=word=="two"?2:word=="three"?3:word=="four"?4:0;
         if(word.front()>='0' && word.front()<='9') {
@@ -109,15 +141,16 @@ Proposal LocalDesigner::interpret(std::string_view prompt,Spec s) const {
         int label=predict(word);
         if(label<0) continue;
         hit=true;
-        if(label<7) s.paint=Finish(label);
-        else if(label==10) s.noseCm=i && (words[i-1]=="really" || words[i-1]=="very") ? 1450:1300;
-        else if(label==11) s.noseCm=650;
-        else if(label==12) s.noseCm=1050;
+        if(label==15) s.paint=Finish::Navy;
+        else if(label<10) s.paint=Finish(label);
+        else if(label==10) s.noseCm=i && (words[i-1]=="really" || words[i-1]=="very") ? s.maxNose():s.maxNose()-(s.maxNose()-s.minNose())/6;
+        else if(label==11) s.noseCm=s.minNose()+25;
+        else if(label==12) s.noseCm=s.type().noseCm;
         else if(label==13) s.speedKmh=450;
         else if(label==14) s.speedKmh=100;
     }
     if(!hit) return miss;
-    if(!valid(s)) return {s,"Try 2–4 cars, a 6–14 m nose and 60–500 km/h."};
+    if(!valid(s)) return {s,"Check this model’s nose length, car count (2–4) and speed (60–500)."};
     return {s,{}};
 }
 Proposal LocalDesigner::sketch(const std::vector<uint32_t>& pixels,int w,int h,Spec base) const {
@@ -156,7 +189,9 @@ Proposal LocalDesigner::sketch(const std::vector<uint32_t>& pixels,int w,int h,S
         for(int i=0;i<17;i++)activation+=features[i]*sketch_model::hidden[k][i];
         estimate+=std::tanh(activation)*sketch_model::output[k+1];
     }
-    base.noseCm=std::clamp(int(std::lround((1025+425*estimate)/25.))*25,600,1450);
+    double fraction=std::clamp(.5+.5*estimate,0.,1.);
+    base.noseCm=std::clamp(int(std::lround((base.minNose()+(base.maxNose()-base.minNose())*fraction)/25.))*25,
+                           base.minNose(),base.maxNose());
     if(num>ink*.015) {
         double best=1e10;
         for(size_t i=0;i<colors.size();i++) {
