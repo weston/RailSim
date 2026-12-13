@@ -1,12 +1,8 @@
-# DreamRail · Aobane test line
-
-Choose from [13 Japanese-inspired trains](Docs/Fleet.md), draw your own variation or describe it, then board and drive the 1.28 km test line. The depot across the track is scenery. The graphics are in development and have not passed the photographic quality target.
-
-![Train gallery in the Mac player](Docs/Captures/FleetUI.png)
-
 # DreamRail · Midori Railway
 
-Run a small passenger railway between Aobane and Hinode. Design a train, put it to work and use its ticket sales to grow your fleet. The original [13 Japanese-inspired train families](Docs/Fleet.md), drawing tools and free test track are available throughout. This is the first company management slice. The graphics are still in development.
+Run passenger and freight trains between Aobane and Hinode. Choose from [48 Japanese-inspired models](Docs/Fleet.md), draw or describe a variation and try it on the free 1.28 km test track. Use ticket sales and delivery payments to grow your fleet. The graphics are still in development and remain below the photographic target.
+
+![Shinkansen in the Mac gallery](Docs/Captures/FleetUI.png)
 
 ![Two company trains passing on the Mac build](Docs/Captures/PassingUI.png)
 
@@ -17,8 +13,8 @@ Double-click **Play DreamRail.command** in Finder. The launcher reuses the local
 ### Start your company
 
 1. **Buy line** spends ¥80,000 of your ¥185,000 on a 1.28 km connection with both platforms. Choose **View** beside a town to see its station site and how many visitors it needs to grow.
-2. **Factory** opens the train designer. Try a two-car E235 or draw a variation. The quote changes with the design. **Use design** returns to the company without overwriting a train slot. **Save design** also writes the selected slot.
-3. **Build** pays for the train and hires its driver. Watch the boarding count rise. **12×** gets you to the first payday quickly. The train earns its fares at the far station, pays the driver, energy and upkeep, and heads home.
+2. **Factory** opens the train designer. Click the model name to browse Shinkansen, steam, city and local trains, express, luxury and freight. Try a two-car E235 or draw a variation. The quote changes with the design. **Use design** returns to the company without overwriting a train slot. **Save design** also writes the selected slot.
+3. **Build** pays for the train and hires its driver. Watch the boarding count rise. **12×** gets you to the first payday quickly. At the far station you earn fares or ¥950 per tonne of goods, pay the driver, energy and upkeep, and head home.
 4. **Ride** gives you a window seat. **Drive** puts you in charge. Hold **↑** after boarding to depart and **↓** to brake. The station stop is assisted. **Auto**, **Window** and **Company** hand the train back to the crew. **Ride next** jumps to the next service.
 5. Click a service number to follow it. Build up to three services. Each extra order includes ¥20,000 for another track. When all three are running, choose a number, edit a design and **Swap** at the quoted price. The replacement takes over after the next delivery. The retiring design goes back to your factory.
 
@@ -36,7 +32,7 @@ The top panel shows cash and today's operating results. Each train row shows lif
 
 ### Test track
 
-Choose **Test track** from the company screen to experiment for free. For a quick ride, click **Models** or press **M**, choose a picture, then click **Try train**. This leaves your saves alone. Click **Board**, then **Drive** and **Auto**. For the E4 or 285 with three or more cars, press **2** to cycle through both decks and the front car.
+Choose **Test track** from the company screen to experiment for free. For a quick ride, click **Models** or press **M**, choose a picture, then click **Try train**. This leaves your saves alone. Click **Board**, then **Drive** and **Auto**. For the 100 Series, E4 or 285 with three or more cars, press **2** to cycle through both decks and the front car.
 
 1. Choose **Create a train**. Type “a blue bullet train with a really long nose” and choose **Preview**. Alternatively choose **Draw**, draw one wide side outline with its nose pointing right, and preview it. **Photo…** accepts a cropped, well-lit drawing on white paper. Choose a strong color for the outline.
 2. Try the paint, nose, car count and speed buttons. **My trains** cycles three slots. **Load train** previews a saved train. **Save & build** replaces the selected slot and returns to the platform. Cancel discards the preview.
@@ -75,7 +71,7 @@ Scripts/mac.sh capture
 Scripts/mac.sh profile
 ```
 
-Smoke uses isolated saves in BuildLocal, starts a second process to check the company reload and closes both windows. Captures go to BuildLocal/Shots and the UI captures go to BuildLocal. Normal Mac saves live in `~/Library/Application Support/DreamRail/train-1.json` through `train-3.json`. The company autosaves separately to company-v1.txt in the same folder. The company draft takes priority on launch. An unreadable company file disables autosaving to protect it. Sketches, imported photos and prompts stay in memory.
+Smoke uses isolated saves in BuildLocal, starts a second process to check the company reload and closes both windows. Captures go to BuildLocal/Shots and the UI captures go to BuildLocal. Normal Mac saves live in `~/Library/Application Support/DreamRail/train-1.json` through `train-3.json`. The company autosaves separately to company-v2.txt in the same folder. The first launch imports a previous company-v1.txt if available and preserves the original. The company draft takes priority on launch. An unreadable company file disables autosaving to protect it. Sketches, imported photos and prompts stay in memory.
 
 ## Unreal Engine 5.8
 

@@ -1,10 +1,12 @@
-# Aobane model guide
+# DreamRail fleet guide
 
 ![Model picker in the Mac player](Captures/FleetUI.png)
 
+From the company dashboard choose **Factory**, then click the model name above the description box. Select a family and a picture. **Use design** brings the design back for a price quote. A fleet order uses a copy of the design.
+
 Choose **Models** on the platform or press **M** in the Mac player. Click a train and try the paint, nose or cab length, speed and car count. **Try train** puts it on the platform for this session and leaves all three saves alone. **Save & build** writes the selected slot. You can return with **R** and pick another train. In the studio, the model name opens the gallery and the two arrows browse the lineup.
 
-On the Unreal target, open the studio with **C**, use the left and right arrows and press **F10** to try a model. In both builds the studio also recognizes short English descriptions such as “a purple Yamanote with two cars”, “Doctor Yellow”, “0 series” and “KiHa 40”. The model gallery thumbnails are actual Mac renders of the procedural meshes.
+In the Mac gallery, press Tab for the next family, use the arrow keys to highlight a train and press Enter to choose. On a controller use the shoulder buttons for families and left or right on the D-pad for models. On the Unreal target, open the studio with **C**, use F11 or F12 to jump between families, use the left and right arrows to choose a model and press **F10** to try it. In both builds the studio also recognizes short English descriptions such as “a purple Yamanote with two cars”, “Doctor Yellow”, “0 series” and “KiHa 40”. The model gallery thumbnails are actual Mac renders of the procedural meshes.
 
 ## Trains
 
@@ -26,13 +28,82 @@ These are original interpretations adapted to one fictional line. The names belo
 | 11 | [KiHa 40 Local](../Art/Fleet/KiHa40.jpg) | Central cab door, exposed jumper hoses and low diesel motor note | [KiHa 40 photo](https://commons.wikimedia.org/wiki/File:JRE-Kiha40-1005.jpg) |
 | 12 | [285 Sunrise](../Art/Fleet/285.jpg) | High cab, burgundy panels and sleeping berths | [285 photo](https://commons.wikimedia.org/wiki/File:Series285-0_I2.jpg) |
 
+### Expanded roster
+
+The six tabs now hold 48 trains, including the existing KiHa 40 in City & local. Numbers in the first column are stable save IDs. Click a name for a rendered preview.
+
+| ID | Shinkansen | Detail |
+| ---: | --- | --- |
+| 13 | [100 Series](../Art/Fleet/100.jpg) | Blue mask, swept nose and double-deck middle cars |
+| 14 | [200 Series](../Art/Fleet/200.jpg) | Green belt, broad round cap and analog instruments |
+| 15 | [700 Series](../Art/Fleet/700.jpg) | Flattened bill and twin blue lines |
+| 16 | [800 Series Tsubame](../Art/Fleet/800.jpg) | White rounded hood, dark crown and red ribbons |
+| 17 | [E8 Tsubasa](../Art/Fleet/E8.jpg) | Long violet upper shell and orange sweep |
+| 18 | [E3 Tsubasa](../Art/Fleet/E3.jpg) | Shorter rise, curved white lower face |
+| 19 | [E2 Asama](../Art/Fleet/E2.jpg) | Rounded blue shoulders and pink belt |
+
+The historical trains draw on the [Shinkansen design timeline](https://www.jttri.or.jp/members2/semi/tanaka.pdf#page=15). All use the shared fictional line, including the narrower bodies.
+
+| ID | Steam | Wheel arrangement in the model |
+| ---: | --- | --- |
+| 20 | [D51 Degoichi](../Art/Fleet/D51.jpg) | 2-8-2 |
+| 21 | [C62](../Art/Fleet/C62.jpg) | 4-6-4 |
+| 22 | [C11](../Art/Fleet/C11.jpg) | 2-6-4 tank engine |
+| 23 | [C57](../Art/Fleet/C57.jpg) | 4-6-2 |
+| 24 | [C58](../Art/Fleet/C58.jpg) | 2-6-2 |
+| 25 | [8620 Class](../Art/Fleet/8620.jpg) | 2-6-0 |
+| 26 | [9600 Class](../Art/Fleet/9600.jpg) | 2-8-0 |
+
+For the [steam roster](Captures/Steam.png), the numbers count leading, driving and trailing wheels. The coupled rods, crossheads and pistons follow wheel phase. Try the whistle from the cab, then watch the [D51 from outside](Captures/SteamChase.png). The boiler length control moves the cab and boarding position together. The tender shares the locomotive frame. The C11 carries its supplies on the engine. References include the [Kyoto Railway Museum roundhouse](https://www.kyotorailwaymuseum.jp/enjoying/watching/vehicle/roundhouse-platform/), [JSME historical examples](https://www.jstage.jst.go.jp/article/jsmetsd/2006/0/2006_55/_pdf#page=2) and [C11 description](https://www.kurogane-rail.jp/kurogane-doc/sl/elococ11.html).
+
+| ID | City & local | Detail |
+| ---: | --- | --- |
+| 27 | [JNR 103 Series](../Art/Fleet/103.jpg) | Green front, split panes, center lights |
+| 28 | [JNR 201 Series](../Art/Fleet/201.jpg) | Orange face with black mask |
+| 29 | [JR 205 Series](../Art/Fleet/205.jpg) | Steel sides and green belt |
+| 30 | [Tokyo Metro 1000 Ginza](../Art/Fleet/G1000.jpg) | Yellow three-door cars with a brown brow |
+| 31 | [Osaka Metro 400](../Art/Fleet/OM400.jpg) | Octagonal rim and four corner light arrays |
+
+Compare the [Chuo line photo collection](https://commons.wikimedia.org/wiki/Category:JNR_201_(Ch%C5%AB%C5%8D_Rapid_Line)), [Ginza Line](https://travel.watch.impress.co.jp/docs/news/1605748.html) and [Osaka 400 front](https://www.asahi.com/ajw/articles/14796357).
+
+| ID | Limited express and airport | Detail |
+| ---: | --- | --- |
+| 32 | [Nankai 50000 Rapi:t](../Art/Fleet/Rapit.jpg) | Navy flanks, oval windows, stacked lights |
+| 33 | [Odakyu 70000 Romancecar GSE](../Art/Fleet/GSE.jpg) | Red observation front and raised cab |
+| 34 | [Odakyu 50000 Romancecar VSE](../Art/Fleet/VSE.jpg) | White sweep, vermilion line, two viewing levels |
+| 35 | [Kintetsu 80000 Hinotori](../Art/Fleet/K80000.jpg) | Deep red shell and diagonal lamps |
+| 36 | [Kintetsu 50000 Shimakaze](../Art/Fleet/K50000.jpg) | Faceted screen and blue lower band |
+| 37 | [Tobu N100 Spacia X](../Art/Fleet/N100.jpg) | Hexagonal side apertures |
+| 38 | [Seibu 001 Laview](../Art/Fleet/001.jpg) | Silver rounded face, tall windows and yellow upholstery |
+| 39 | [Keisei AE Skyliner](../Art/Fleet/AE.jpg) | Indigo center stripe and raked profile |
+| 40 | [JR E261 Saphir Odoriko](../Art/Fleet/E261.jpg) | High dark roof, turquoise belt and wide windows |
+
+Use the operator or nickname to distinguish the three 50000 models. Try “Nankai 50000”, “Odakyu 50000” and “Kintetsu 50000”. The [express tab](Captures/Express.png) includes the existing JR E259 Narita Express. Visual references include [Odakyu](https://www.odakyu.jp/ir/h3de76000000a3qz-att/integratedreport2025E_s.pdf#page=29), [Kintetsu](https://www.kintetsu.co.jp/senden/card/pdf-card.pdf#page=1), [Tobu](https://www.tobu.co.jp/spaciax/en/fun/exterior/) and [Laview](https://www.metalocus.es/en/news/kazuyo-sejima-designed-laview-train-travel-floating-landscape).
+
+| ID | Luxury and sleeper | Detail |
+| ---: | --- | --- |
+| 41 | [Seven Stars in Kyushu](../Art/Fleet/Stars.jpg) | Burgundy engine and table lamps in the coaches |
+| 42 | [Train Suite Shiki-shima](../Art/Fleet/E001.jpg) | Champagne paint and angled window openings |
+| 43 | [Twilight Express Mizukaze](../Art/Fleet/87.jpg) | Green end, brass observation rail and high lights |
+
+These join the existing 285 Sunrise Express. The [Japan National Tourism Organization overview](https://www.japan.travel/en/experiences-in-japan/2913/) gives context for the luxury trains. The game uses compact interiors with shared seating systems.
+
+| ID | Freight | Detail |
+| ---: | --- | --- |
+| 44 | [EF210 Momotaro](../Art/Fleet/EF210.jpg) | Blue body, vents and dual collectors |
+| 45 | [EH500 Kintaro](../Art/Fleet/EH500.jpg) | Red twin section and eight axles |
+| 46 | [DD51 Diesel Locomotive](../Art/Fleet/DD51.jpg) | Center cab, twin hoods and handrails |
+| 47 | [M250 Super Rail Cargo](../Art/Fleet/M250.jpg) | Sloping power car with integrated container space |
+
+On a [company freight service](Captures/CargoUI.png), waiting goods and shipments use tonnes. The two towns generate goods independently of passengers. A shipment pays ¥950 per tonne upon arrival. The fare buttons affect passenger services only. A heavier load increases moving mass. **Crew seat** looks out from the engine. Containers remain on the wagons as the load counter changes. References include [Japan's transport ministry](https://www.mlit.go.jp/tetudo/tetudo_tk2_000022.html), the [JR Freight overview](https://www.carecprogram.org/uploads/2015-RWG-Meeting-P15_-JR-Freight_KNishimura_EN.pdf#page=16) and [DD51 photos](https://www.kanorail.com/DD51/DD51.htm).
+
 ## Things to try
 
-* **Ride both levels.** On the E4 and 285, use at least three cars to include a double-deck coach. Board and press **2** repeatedly for the upper deck, lower deck and lead car. Mac buttons show the next available view. The deck views are seated perspectives. Walking remains in the lead car.
+* **Ride both levels.** On the 100 Series, E4 and 285, use at least three cars to include a double-deck coach. Board and press **2** repeatedly for the upper deck, lower deck and lead car. Mac buttons show the next available view. The deck views are seated perspectives. Walking remains in the lead car.
 * **Walk the commuter aisle.** Board the E235 and turn around to see the benches and grab loops. Only the first platform-side door operates. The remaining doors are modeled in the closed position.
 * **Compare acceleration.** Use Auto from the station in the KiHa 40 and then the N700S. Mass, tractive effort and power vary. The short line limits peak speed.
 * **Keep an older train.** Version 1 files load into the E5 profile with the previous paint and dimensions. Upgrading a file on disk requires explicitly saving that slot.
 
 ## Developer checks
 
-Run `Scripts/test.sh` to exercise all models at their shortest, standard and longest front lengths. `Scripts/mac.sh smoke` checks the gallery, isolated save files, boarding and driving in the app. `Scripts/mac.sh fleet` renders exteriors, cab views and selected interior views into BuildLocal/Fleet. After visual review, `Scripts/mac.sh cards` regenerates the 13 JPEGs under Art/Fleet. Rebuild the app to bundle the new pictures.
+Run `Scripts/test.sh` to exercise all models at their shortest, standard and longest front lengths. `Scripts/mac.sh smoke` checks the gallery, isolated save files, boarding and driving in the app. `Scripts/mac.sh fleet` renders exteriors, cab views and selected interior views into BuildLocal/Fleet. After visual review, `Scripts/mac.sh cards` regenerates the 48 JPEGs under Art/Fleet. Rebuild the app to bundle the new pictures.

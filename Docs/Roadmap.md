@@ -2,7 +2,7 @@
 
 ## Playable now
 
-The first tycoon loop runs on Mac. Aobane and Hinode share one paid route with up to three independent services. The player can edit designs, sell tickets, set fares, take control, grow neighborhoods and reinvest in new or replacement trains. The separate test track preserves free experimentation. The Unreal integration awaits engine testing.
+The first tycoon loop runs on Mac with 48 train profiles, including seven steam locomotives and four freight trains. Aobane and Hinode share one paid route with up to three independent services. The player can edit designs, sell tickets, set fares, take control, grow neighborhoods and reinvest in new or replacement trains. The separate test track preserves free experimentation. The Unreal integration awaits engine testing.
 
 ## P0 · Finish visual and usability validation
 
@@ -21,8 +21,8 @@ The first tycoon loop runs on Mac. Aobane and Hinode share one paid route with u
 
 ## Second simulator milestone after visual acceptance
 
-Make the maintenance hall explorable with a skippable build sequence. Support traversable gangways, more varied modular interiors, steam valve gear and exhaust, voice, dynamic weather, then a second small environment. Profile every addition against the 1440p target.
+Make the maintenance hall explorable with a skippable build sequence. Support traversable gangways, more varied modular interiors, full steam valve gear, a boiler model and UE exhaust, voice, dynamic weather, then a second small environment. Profile every addition against the 1440p target.
 
 ## Later
 
-Extend passenger destinations and add freight supply chains, tourist and express services, optional opportunities, a record testing facility, technology progression, advanced and unlimited company settings and eventually competitors. Add assisted and simulation driving controls, more Japanese train families and a validated companion action interface. Keep all services independent of camera distance.
+Extend passenger destinations and expand freight into industrial supply chains, tourist and express services, optional opportunities, a record testing facility, technology progression, advanced and unlimited company settings and eventually competitors. Add assisted and simulation driving controls, more Japanese train families and a validated companion action interface. Keep all services independent of camera distance.

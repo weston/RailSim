@@ -57,3 +57,13 @@ The Mac smoke run used the actual studio and company commands, bought the connec
 | [Station exchange](Captures/ReplacedTrain.png) | The new service and retiring design on the test line are both visible. Passenger boarding is represented by the counts and working lead door. No crowd or physical factory assembly is depicted. |
 
 The same offscreen Metal test described above with three company services measured 9.76 ms median GPU time and 11.61 ms p95, with serial frames at 12.98 ms median and 16.18 ms p95. An earlier run with unsplit tracks took 15.93 ms median and 19.24 ms p95 for serial frames. These are single-run measurements on this Mac. They exclude the dashboard, screen presentation and startup. The photographic and sustained live frame-rate targets remain open.
+
+## Japanese fleet expansion
+
+The Mac app rendered exterior and cab views for all 48 models. The gallery smoke run checked visibility, selection, slot saves, reloads, boarding, driving and automatic operation. The second process restored a running company, switched a passenger service to an EH500, delivered freight and opened the crew view. The crew position was moved after a capture showed a solid wall. The rounded express windows now follow the aperture boundary, and the steam wind deflectors no longer show a black triangle.
+
+The portable tests cover all 48 model names and codes, 144 front-length variants, six gallery groups, separate goods and passenger demand, legacy company migration, freight revenue and the effect of load on acceleration. They also check that each connecting rod meets its crank and piston over a revolution. The command paths were tested without a physical gamepad.
+
+Review the [Shinkansen](Captures/FleetUI.png), [steam](Captures/Steam.png), [express](Captures/Express.png), [D51 exterior](Captures/SteamChase.png) and [freight dashboard](Captures/CargoUI.png). These are Mac captures. Pressed metal seams, class-specific instrumentation, separate tender articulation, full luxury accommodation, loading animations and authentic recorded audio remain open. The new models have not had an Unreal render review.
+
+The optional `RAIL_MIXED=1 Scripts/mac.sh profile` run used the D51 on the test track, followed by a company with a D51, E8 and EH500 at different points on the line. On this M4 the offscreen 1440p company view took 8.12 ms median and 8.24 ms p95 per serial frame. The D51 chase view took 8.23 ms median and 8.74 ms p95. Camera position and the visible fleet differ from the earlier company run. This test excludes the interface and display presentation.
