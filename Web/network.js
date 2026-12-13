@@ -1,7 +1,19 @@
 // National campaign. Fixed steps, integer money in thousands of yen, no DOM
 // or wall clock. A manifest is reserved on departure and paid on arrival.
 import { circuits, itinerary } from './patterns.js';
-import { routes, cities, destinations } from './routes.js';
+import { survey } from './survey.js';
+import { timetable, addDemand, boardConnections, unload } from './traffic.js';
+import {
+  measures,
+  industrialLevel,
+  town,
+  strategy,
+  projects,
+  contracts,
+  dayEnd,
+  settleContract,
+} from './strategy.js';
+import { routes as stock, cities as hubs, destinations } from './routes.js';
 
 export const DAY = 120;
 export const rates = [0, 1, 4, 12];
@@ -18,7 +30,13 @@ const goals = [
   ['Deliver 800 tonnes', (g) => g.s.tonnes, 800, 45000, 3],
   ['Carry 20,000 riders', (g) => g.s.riders, 20000, 42000, 2],
   ['Run two trains on one line', (g) => +g.lines.some((l) => l.fleet.length > 1), 1, 30000, 3],
-  ['Add another high-speed line', (g) => +g.lines.some((l) => l.id !== 0 && routes[l.id].fast), 1, 57000, 4],
+  [
+    'Add another high-speed line',
+    (g) => +g.lines.some((l) => l.id !== 0 && g.routes[l.id].fast),
+    1,
+    57000,
+    4,
+  ],
   ['Run a circular service', (g) => +g.lines.some((l) => l.fleet.some((t) => t.loop)), 1, 74000, 5],
   ['Reach 10 cities', (g) => g.hubs.size, 10, 95000, 6],
   ...destinations.map((city) => ['Reach ' + city, (g) => +g.hubs.has(city), 1, 125000, 8]),
@@ -38,10 +56,16 @@ const line = (r) => ({
   riders: 0,
   tonnes: 0,
   extended: false,
+  delayed: 0,
 });
 const train = (model, edge) => ({
   model,
   edge,
+  through: {},
+  pattern: 0,
+  waiting: false,
+  wear: 0,
+  ready: 0,
   loop: null,
   next: null,
   load: 0,
@@ -55,15 +79,18 @@ const train = (model, edge) => ({
 export class Network {
   constructor(models) {
     this.models = models;
+    this.routes = [...stock];
+    this.cities = { ...hubs };
     this.events = [];
     this.s = {
-      version: 1,
+      version: 2,
+      ...strategy(),
       clock: 0,
       rate: 1,
       cash: 164000,
       rail: 8,
-      lines: [line(routes[0])],
-      towns: Object.fromEntries(Object.keys(cities).map((name) => [name, { growth: 0, flow: 0 }])),
+      lines: [line(stock[0])],
+      towns: Object.fromEntries(Object.keys(hubs).map((name) => [name, town()])),
       today: blank(),
       yesterday: blank(),
       riders: 0,
@@ -77,6 +104,114 @@ export class Network {
       this.lines[0],
       models.findIndex((m) => m.code === 'N700S'),
     );
+  }
+  record(key, value, t) {
+    const prior = this.s.records[key];
+    if (!value || value <= (prior?.value ?? 0)) return;
+    this.s.records[key] = {
+      value,
+      model: t.model,
+      route: t.edge,
+      day: this.day,
+      previous: prior?.value ?? 0,
+    };
+  }
+  get services() {
+    return (this.table ??= { people: timetable(this), goods: timetable(this, true) });
+  }
+  get trips() {
+    return this.services.people;
+  }
+  get shipments() {
+    return this.services.goods;
+  }
+  get creative() {
+    return this.s.mode === 2;
+  }
+  has(id) {
+    return this.s.projects.includes(id);
+  }
+  pay(cash, rail = 0) {
+    if (this.creative) return true;
+    if (this.s.cash < cash || this.s.rail < rail) return false;
+    this.s.cash -= cash;
+    this.s.capital += cash;
+    this.s.rail -= rail;
+    return true;
+  }
+  project(index) {
+    const p = projects[index];
+    if (
+      !Number.isInteger(index) ||
+      !p ||
+      this.has(p.id) ||
+      (!this.creative && this.count < p.lines) ||
+      !this.pay(p.price, p.rail)
+    )
+      return false;
+    this.s.projects.push(p.id);
+    this.table = null;
+    return true;
+  }
+  sign(index) {
+    const c = contracts[index];
+    if (!Number.isInteger(index) || !c || this.s.contract || !this.pay(c.fee)) return false;
+    this.s.contract = { id: index, base: this.s[c.field], due: this.s.clock + c.days * DAY };
+    return true;
+  }
+  loan() {
+    if (this.creative || this.s.debt) return false;
+    this.s.debt = 120000;
+    this.s.cash += 120000;
+    return true;
+  }
+  repay() {
+    if (!this.s.debt || this.s.cash < this.s.debt) return false;
+    this.s.cash -= this.s.debt;
+    this.s.debt = 0;
+    return true;
+  }
+  platform(name) {
+    const v = this.s.towns[name];
+    if (!this.hubs.has(name) || v.platforms >= 4 || !this.pay(v.platforms * 32000, 2)) return false;
+    v.platforms++;
+    v.growth += 800;
+    return true;
+  }
+  propose(plan) {
+    if (!plan || this.s.custom.length >= 32 || !this.hubs.has(plan.a)) return null;
+    const r = survey(this.cities, this.routes.length, plan);
+    if (
+      !r ||
+      this.routes.some(
+        (v) => v.fast === r.fast && ((v.a === r.a && v.b === r.b) || (v.a === r.b && v.b === r.a)),
+      )
+    )
+      return null;
+    return r;
+  }
+  construct(plan, model) {
+    const r = this.propose(plan);
+    if (!r || !Number.isInteger(model) || !this.models[model] || !this.quote(r, model).ok) return false;
+    this.routes.push(r);
+    this.s.custom.push(r.plan);
+    if (!this.cities[r.b]) {
+      this.cities[r.b] = r.path.at(-1);
+      this.s.towns[r.b] = town();
+    }
+    return this.order(r.id, model);
+  }
+  setPattern(t, pattern) {
+    if (
+      !Number.isInteger(pattern) ||
+      pattern < 0 ||
+      pattern > 3 ||
+      !this.lines.some((l) => l.fleet.includes(t))
+    )
+      return false;
+    t.pattern = pattern;
+    this.table = null;
+    return true;
   }
   get lines() {
     return this.s.lines;
@@ -109,10 +244,11 @@ export class Network {
   }
   reindex() {
     this.byId = new Map();
+    this.table = null;
     this.hubs = new Map();
     for (const l of this.lines) {
       this.byId.set(l.id, l);
-      const r = routes[l.id];
+      const r = this.routes[l.id];
       for (const city of [r.a, r.b]) this.hubs.set(city, (this.hubs.get(city) || 0) + 1);
     }
   }
@@ -124,8 +260,8 @@ export class Network {
   demand(r, fare = 1, reverse = false) {
     const from = reverse ? r.b : r.a,
       to = reverse ? r.a : r.b;
-    const a = this.s.towns[from],
-      b = this.s.towns[to];
+    const a = this.s.towns[from] || town(),
+      b = this.s.towns[to] || town();
     const local = this.byId.has(r.id) ? 1 : 0;
     const links = (name) => (this.hubs.get(name) || 0) - local;
     const market = this.season[0] === r.market ? 1.4 : 1;
@@ -134,32 +270,50 @@ export class Network {
     const flow = Math.min(0.6, a.flow / 12000);
     const bias = ((r.id % 4) + 1) * 0.032 * (reverse ? 1 : -1);
     const riders = r.riders * (0.5 + bias) * market * (interchange + growth + flow);
-    const goods = r.goods * (0.5 - bias) * market * (interchange + growth);
+    const goods =
+      r.goods *
+      (1 + 0.12 * industrialLevel(a)) *
+      (this.has('cargo') ? 1.3 : 1) *
+      (0.5 - bias) *
+      market *
+      (interchange + growth);
     return [Math.round(riders * [1.38, 1, 0.6][fare]), Math.round(goods)];
   }
   options(l, t, planned = false) {
     const m = this.models[t.model];
     return circuits(
-      routes[l.id],
+      this.routes[l.id],
       (r) =>
         !this.compatible(r, m) &&
         (planned || (this.byId.has(r.id) && (this.byId.get(r.id).extended || m.length <= r.platform))),
+      this.routes,
     );
   }
   // A schedule change cancels a partial leg without paying for it.
   // Everyone aboard re-enters the correct directional queue first.
   schedule(l, t, ids, reverse = false) {
     if (this.byId.get(l.id) !== l || !l.fleet.includes(t) || t.next !== null) return false;
-    const loop = ids === null ? null : itinerary(ids, reverse);
+    const loop = ids === null ? null : itinerary(ids, reverse, this.routes);
     if (
       ids !== null &&
       (!loop || ids[0] !== l.id || !this.options(l, t).some((v) => v.join() === ids.join()))
     )
       return false;
-    this.byId.get(t.edge).queue[+t.reverse][+this.models[t.model].freight] += t.load;
+    const prior = this.routes[t.edge],
+      source = t.reverse ? prior.b : prior.a;
+    const wait = this.s.towns[source][this.models[t.model].freight ? 'depot' : 'wait'];
+    let local = t.load;
+    for (const [dest, n] of Object.entries(t.through)) {
+      wait[dest] = (wait[dest] || 0) + n;
+      local -= n;
+    }
+    this.byId.get(t.edge).queue[+t.reverse][+this.models[t.model].freight] += local;
+    this.table = null;
     t.loop = loop;
     t.reverse = loop?.[0].reverse ?? false;
     t.edge = l.id;
+    t.ready = this.s.clock;
+    this.release(t);
     this.dispatch(t);
     this.checkGoals();
     return true;
@@ -170,8 +324,11 @@ export class Network {
     return '';
   }
   // Multiple stops favour quick starts. Longer routes reward sustained speed.
+  limit(r) {
+    return r.limit + (this.has('rapid') ? (r.fast ? 40 : 15) : 0);
+  }
   service(r, m, fare, load = m.capacity) {
-    const speed = Math.min(m.speed, r.limit);
+    const speed = Math.min(m.speed, this.limit(r));
     const accel = (m.accel * m.mass) / (m.mass + (m.freight ? load : 0));
     const stops = Math.ceil(r.km / (r.fast ? 85 : r.market === 'City' ? 4 : 22));
     const minutes = 9 + (r.km * 60) / speed + stops * (0.6 + speed / 180 / accel);
@@ -194,8 +351,10 @@ export class Network {
     return {
       speed,
       duration,
-      unit: Math.round(ticket),
-      cost: Math.round(m.running * (0.011 + 0.00042 * r.km)),
+      unit: Math.round(ticket * (m.freight && this.has('cargo') ? 1.25 : 1)),
+      cost: Math.round(
+        m.running * (this.has('regen') ? 0.85 : 1) * (this.s.mode === 1 ? 1.3 : 1) * (0.011 + 0.00042 * r.km),
+      ),
     };
   }
   forecast(r, model, slot, fare = this.byId.get(r.id)?.fare ?? 1) {
@@ -232,7 +391,7 @@ export class Network {
   }
   cycleTime(t) {
     return t.loop.reduce(
-      (sum, leg) => sum + this.service(routes[leg.id], this.models[t.model], 1).duration,
+      (sum, leg) => sum + this.service(this.routes[leg.id], this.models[t.model], 1).duration,
       0,
     );
   }
@@ -259,17 +418,14 @@ export class Network {
       track,
       trade,
       extension,
-      ok: !reason && cash <= this.s.cash && rail <= this.s.rail,
+      ok: !reason && (this.creative || (cash <= this.s.cash && rail <= this.s.rail)),
     };
   }
   order(id, model, slot = 0) {
-    const r = routes[id];
+    const r = this.routes[id];
     if (!r || !this.models[model] || !Number.isInteger(id) || !Number.isInteger(model)) return false;
     const q = this.quote(r, model, slot);
-    if (!q.ok) return false;
-    this.s.cash -= q.cash;
-    this.s.capital += q.cash;
-    this.s.rail -= q.rail;
+    if (!q.ok || !this.pay(q.cash, q.rail)) return false;
     let l = this.byId.get(id);
     if (!l) {
       l = line(r);
@@ -284,77 +440,156 @@ export class Network {
     return true;
   }
   extend(l) {
-    if (
-      this.byId.get(l.id) !== l ||
-      l.extended ||
-      routes[l.id].platform >= 105 ||
-      this.s.cash < 25000 ||
-      this.s.rail < 1
-    )
+    if (this.byId.get(l.id) !== l || l.extended || this.routes[l.id].platform >= 105 || !this.pay(25000, 1))
       return false;
     l.extended = true;
-    this.s.cash -= 25000;
-    this.s.capital += 25000;
-    this.s.rail--;
+
     return true;
   }
   buyRail() {
-    if (this.s.cash < supplyCost) return false;
-    this.s.cash -= supplyCost;
-    this.s.capital += supplyCost;
+    if (!this.pay(supplyCost)) return false;
     this.s.rail += 3;
     return true;
   }
   setFare(id, fare) {
     if (!this.byId.has(id) || !Number.isInteger(fare) || !fares[fare]) return false;
     this.byId.get(id).fare = fare;
+    this.table = null;
     return true;
   }
   add(l, model) {
     const t = train(model, l.id);
     t.reverse = l.fleet.length > 0;
+    t.duration = this.service(this.routes[l.id], this.models[model], l.fare).duration;
+    t.waiting = true;
+    t.ready = this.s.clock;
     l.fleet.push(t);
+    this.table = null;
     this.dispatch(t);
   }
-  dispatch(t) {
-    const l = this.byId.get(t.edge),
-      queue = l.queue[+t.reverse];
-    const m = this.models[t.model],
-      index = +m.freight;
-    t.load = Math.min(m.capacity, Math.floor(queue[index]));
-    queue[index] -= t.load;
-    const stats = this.service(routes[l.id], m, l.fare, t.load);
-    t.duration = stats.duration;
-    t.ticks = 0;
-    t.pay = Math.round((t.load * stats.unit * (t.loop ? 1.3 : 1)) / 1000);
-    t.cost = stats.cost;
+  // Single-line blocks and station slots are shared by every shuttle and
+  // visiting loop. A waiting train owns no load, revenue or block.
+  release(t) {
+    delete t.precise;
+    delete t.speed;
+    t.waiting = true;
+    t.load = t.pay = t.cost = t.ticks = 0;
+    t.through = {};
   }
-  arrive(t) {
+  // Purchases, manual arrivals and timetable changes share the same limits
+  // as dispatch from the clock. Only clock steps count toward delay totals.
+  occupied() {
+    const block = new Map(),
+      platform = new Map();
+    for (const line of this.lines)
+      for (const t of line.fleet) {
+        if (t.waiting) continue;
+        block.set(t.edge, (block.get(t.edge) || 0) + 1);
+        if (t.ticks === 0) {
+          const from = this.routes[t.edge][t.reverse ? 'b' : 'a'];
+          platform.set(from, (platform.get(from) || 0) + 1);
+        }
+      }
+    return { block, platform };
+  }
+  dispatch(t, slots = this.occupied()) {
+    const l = this.byId.get(t.edge),
+      r = this.routes[t.edge],
+      s = this.s;
+    const from = t.reverse ? r.b : r.a,
+      origin = s.towns[from],
+      m = this.models[t.model];
+    const period = s.clock % DAY;
+    const peak = (period >= 30 && period < 46) || (period >= 78 && period < 99);
+    const queue = l.queue[+t.reverse];
+    const traffic = slots.block.get(l.id) || 0;
+    const platform = slots.platform.get(from) || 0;
+    if (t.ready > s.clock || (t.pattern === 2 && period % 6 !== 0) || (t.pattern === 3 && !peak)) return;
+    const delayed = traffic >= l.fleet.length + (this.has('control') ? 1 : 0) || platform >= origin.platforms;
+    if (delayed) {
+      if (slots.clock) {
+        s.delays++;
+        origin.delay++;
+        l.delayed++;
+      }
+      return;
+    }
+    slots.block.set(l.id, traffic + 1);
+    slots.platform.set(from, platform + 1);
+    delete t.precise;
+    delete t.speed;
+    t.waiting = false;
+    t.ticks = 0;
+    t.through = {};
+    t.load = 0;
+    if (Object.keys(m.freight ? origin.depot : origin.wait).length)
+      boardConnections(
+        this,
+        t,
+        from,
+        Math.max(Math.floor(m.capacity * 0.4), m.capacity - Math.floor(queue[+m.freight])),
+      );
+    const local = Math.min(m.capacity - t.load, Math.floor(queue[+m.freight]));
+    t.load += local;
+    queue[+m.freight] -= local;
+    const stats = this.service(r, m, l.fare, t.load);
+    t.duration = t.pattern === 1 ? Math.max(3, Math.floor(stats.duration * 0.85)) : stats.duration;
+    t.pay = Math.round((t.load * stats.unit * (t.loop ? 1.3 : 1)) / 1000);
+    t.wear += r.km;
+    const service = t.wear >= 3000;
+    t.cost =
+      Math.round(stats.cost * (t.pattern === 1 ? 1.32 : t.pattern === 2 ? 0.84 : 1)) + (service ? 1250 : 0);
+    if (service) t.wear = 0;
+    t.ready = s.clock + t.duration - 1 + (service ? 2 : 0);
+  }
+  arrive(t, slots = null) {
+    if (t.waiting) return;
     const s = this.s,
-      freight = this.models[t.model].freight;
+      m = this.models[t.model],
+      freight = m.freight;
+    const leg = this.byId.get(t.edge),
+      r = this.routes[leg.id],
+      to = t.reverse ? r.a : r.b;
     const field = freight ? 'tonnes' : 'riders';
+    this.record(field, t.load, t);
+    this.record('span', Math.round(m.length * 10) / 10, t);
+    this.record('distance', r.km, t);
+    const final = unload(this, t, to);
     if (freight)
-      s.rail += Math.floor((s.tonnes + t.load) / supplyTonnes) - Math.floor(s.tonnes / supplyTonnes);
-    s[field] += t.load;
-    s.today[field] += t.load;
+      s.rail += Math.floor((s.tonnes + final) / supplyTonnes) - Math.floor(s.tonnes / supplyTonnes);
+    s[field] += final;
+    s.today[field] += final;
     s.today.income += t.pay;
     s.today.expenses += t.cost;
-    const leg = this.byId.get(t.edge);
     s.cash += t.pay - t.cost;
     leg.profit += t.pay - t.cost;
     leg[field] += t.load;
-    const r = routes[leg.id],
-      dest = s.towns[t.reverse ? r.a : r.b];
+    const dest = s.towns[to];
     dest.growth += Math.min(Math.max(0, 40000 - dest.growth), Math.ceil(t.load * (freight ? 0.12 : 0.035)));
     if (!freight) dest.flow += t.load;
+    else {
+      const last = industrialLevel(dest);
+      dest.delivered += final;
+      if (last < industrialLevel(dest)) this.events.push(to + ' expanded · +12% base outbound freight');
+    }
     if (t.loop) {
       const next = t.loop[(t.loop.findIndex((v) => v.id === t.edge) + 1) % t.loop.length];
       t.edge = next.id;
       t.reverse = next.reverse;
     } else t.reverse = !t.reverse;
-    t.model = t.next ?? t.model;
-    t.next = null;
-    this.dispatch(t);
+    if (t.next !== null) {
+      t.model = t.next;
+      t.next = null;
+      t.wear = 0;
+      this.table = null;
+    }
+    this.release(t);
+    if (!slots) {
+      // Cab driving can finish earlier or later than the estimated schedule.
+      t.ready = s.clock + (t.wear === 0 ? 2 : 0);
+      this.dispatch(t);
+    }
+    settleContract(this);
     this.checkGoals();
   }
   checkGoals() {
@@ -374,27 +609,43 @@ export class Network {
   }
   step(held) {
     const s = this.s;
+    if (s.clock % DAY === 0) this.table = null;
+    if (s.clock % 12 === 0) addDemand(this);
+    const clock = s.clock % DAY;
     for (const l of this.lines) {
       for (const [dir, queue] of l.queue.entries()) {
-        const demand = this.demand(routes[l.id], l.fare, !!dir);
-        for (let i = 0; i < 2; i++)
-          queue[i] = Math.min(Math.max(demand[i] * 0.5, 500), queue[i] + demand[i] / DAY);
+        const demand = this.demand(this.routes[l.id], l.fare, !!dir);
+        const from = this.routes[l.id][dir ? 'b' : 'a'];
+        const rush = (clock >= 30 && clock < 46) || (clock >= 78 && clock < 99);
+        const scale = rush ? 1.65 : 0.71;
+        for (let i = 0; i < 2; i++) {
+          const next = queue[i] + (demand[i] * (i ? 1 : scale)) / DAY;
+          queue[i] = Math.min(Math.max(demand[i] * 0.38 * this.s.towns[from].platforms, 500, queue[i]), next);
+          if (!i) s.lost += Math.floor(next - queue[i]);
+        }
       }
     }
-    for (const l of this.lines) {
+    const slots = { block: new Map(), platform: new Map(), clock: true };
+    const pending = [];
+    for (const l of this.lines)
       for (const t of l.fleet) {
-        if (t !== held && ++t.ticks >= t.duration) this.arrive(t);
+        if (!t.waiting && t !== held) {
+          delete t.precise;
+          delete t.speed;
+          if (++t.ticks >= t.duration) this.arrive(t, slots);
+        }
+        if (t.waiting) {
+          if (t !== held) pending.push(t);
+        } else slots.block.set(t.edge, (slots.block.get(t.edge) || 0) + 1);
       }
-    }
+    pending.sort((a, b) => a.ready - b.ready);
+    for (const t of pending) this.dispatch(t, slots);
     for (const city of this.hubs.keys()) s.towns[city].flow *= 0.988;
     if (++s.clock % DAY === 0) {
       s.rail++;
+      dayEnd(this);
       s.yesterday = s.today;
       s.today = blank();
-      if (s.cash < 0) {
-        s.cash = 60000;
-        this.events.push('Recovery grant · Try a busier route or a cheaper train');
-      }
     }
   }
   save() {
@@ -404,10 +655,55 @@ export class Network {
     // Validate before replacing live state, including connectivity in build order.
     try {
       const s = JSON.parse(data);
+      if (s.version === 1) {
+        Object.assign(s, strategy(), { version: 2 });
+        for (const [name, v] of Object.entries(s.towns)) s.towns[name] = { ...town(), ...v };
+        for (const l of s.lines) {
+          l.delayed = 0;
+          l.fleet = l.fleet.map((t) => ({ ...train(t.model, t.edge), ...t }));
+        }
+      }
+      const routes = [...stock],
+        cities = { ...hubs };
+      if (!Array.isArray(s.custom) || s.custom.length > 32) return false;
+      for (const plan of s.custom) {
+        const r = survey(cities, routes.length, plan);
+        if (
+          !r ||
+          routes.some(
+            (v) => v.fast === r.fast && ((v.a === r.a && v.b === r.b) || (v.a === r.b && v.b === r.a)),
+          )
+        )
+          return false;
+        routes.push(r);
+        cities[r.b] = r.path.at(-1);
+      }
       const nat = (n) => Number.isSafeInteger(n) && n >= 0;
       const ledger = (d) => Object.keys(blank()).every((k) => nat(d[k]));
       if (
-        s.version !== 1 ||
+        s.version !== 2 ||
+        ![0, 1, 2].includes(s.mode) ||
+        ![s.delays, s.debt, s.transfers, s.transshipments, s.lost, s.fulfilled].every(nat) ||
+        !s.records ||
+        typeof s.records !== 'object' ||
+        Array.isArray(s.records) ||
+        Object.entries(s.records).some(
+          ([k, r]) =>
+            !Object.hasOwn(measures, k) ||
+            !nat(r.model) ||
+            !this.models[r.model] ||
+            !nat(r.route) ||
+            !routes[r.route] ||
+            !nat(r.day) ||
+            ![r.value, r.previous].every((v) => Number.isFinite(v) && v >= 0),
+        ) ||
+        !Array.isArray(s.projects) ||
+        !s.projects.every((id) => projects.some((p) => p.id === id)) ||
+        (s.contract !== null &&
+          (!nat(s.contract.id) ||
+            !contracts[s.contract.id] ||
+            !nat(s.contract.due) ||
+            !nat(s.contract.base))) ||
         !rates.includes(s.rate) ||
         !Number.isSafeInteger(s.cash) ||
         ![s.rail, s.clock, s.capital, s.tonnes, s.riders, s.won].every(nat) ||
@@ -422,6 +718,20 @@ export class Network {
         return false;
       for (const name of Object.keys(cities)) {
         const t = s.towns[name];
+        if (
+          ![1, 2, 3, 4].includes(t.platforms) ||
+          !nat(t.changes) ||
+          !nat(t.delay) ||
+          !nat(t.delivered) ||
+          [t.wait, t.depot].some(
+            (q) =>
+              !q ||
+              typeof q !== 'object' ||
+              Array.isArray(q) ||
+              Object.entries(q).some(([k, v]) => !Object.hasOwn(cities, k) || !nat(v)),
+          )
+        )
+          return false;
         if (!nat(t.growth) || !Number.isFinite(t.flow) || t.flow < 0) return false;
       }
       const used = new Set(),
@@ -435,6 +745,7 @@ export class Network {
           !(reached.has(r.a) || reached.has(r.b)) ||
           !nat(l.fare) ||
           !fares[l.fare] ||
+          !nat(l.delayed) ||
           !nat(l.riders) ||
           !nat(l.tonnes) ||
           !Number.isSafeInteger(l.profit) ||
@@ -458,6 +769,19 @@ export class Network {
             !this.compatible(r, this.models[i]) &&
             (l.extended || this.models[i].length <= r.platform);
           if (
+            ![0, 1, 2, 3].includes(t.pattern) ||
+            !nat(t.ready) ||
+            !nat(t.wear) ||
+            typeof t.waiting !== 'boolean' ||
+            !t.through ||
+            typeof t.through !== 'object' ||
+            Array.isArray(t.through) ||
+            Object.entries(t.through).some(([k, v]) => !Object.hasOwn(cities, k) || !nat(v)) ||
+            Object.values(t.through).reduce((a, b) => a + b, 0) > t.load ||
+            (t.waiting && (t.load || t.pay || t.cost || t.ticks)) ||
+            (t.speed !== undefined &&
+              (!Number.isFinite(t.speed) || t.speed < 0 || t.speed > 600 || t.precise === undefined)) ||
+            (t.precise !== undefined && (!Number.isFinite(t.precise) || t.precise < 0 || t.precise >= 1)) ||
             !fits(t.model) ||
             (t.next !== null && !fits(t.next)) ||
             typeof t.reverse !== 'boolean' ||
@@ -471,7 +795,7 @@ export class Network {
           } else {
             const [first, ...rest] = t.loop.map((v) => v.id);
             const reverse = t.loop[0].reverse;
-            const actual = itinerary([first, ...(reverse ? rest.reverse() : rest)], reverse);
+            const actual = itinerary([first, ...(reverse ? rest.reverse() : rest)], reverse, routes);
             if (
               !actual ||
               actual[0].id !== l.id ||
@@ -493,6 +817,9 @@ export class Network {
           }
         }
       }
+      if (routes.slice(stock.length).some((r) => !used.has(r.id))) return false;
+      this.cities = cities;
+      this.routes = routes;
       this.s = s;
       this.reindex();
       this.events.length = 0;

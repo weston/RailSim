@@ -1,6 +1,7 @@
 // Browser bridge for the fleet, 3D game and Midori company. Japan dispatches use the same vehicles.
 #include "Engines.h"
 #include "Play.h"
+#include "Corridor.h"
 #include "Sound.h"
 #include <emscripten/bind.h>
 
@@ -11,6 +12,9 @@ using emscripten::typed_memory_view;
 
 Play play;
 std::optional<Play> midori;
+Corridor corridor;
+Service peer;
+int timeScale=1;
 Sound sound;
 bool ordering = false;
 
@@ -69,7 +73,7 @@ val status() {
         {"active",val(play.active)},{"focus",val(play.focus)},{"survey",val(play.survey)},
         {"quote",val(double(play.quote()))},{"advice",val(std::string(c.advice()))},
         {"design",design(j.train)},{"prototype",design(play.workshop().train)},
-        {"onboard",val(j.onboard)},{"view",val(int(j.view))},{"hint",val(std::string(j.hint()))},{"deck",val(j.deck)},
+        {"onboard",val(j.onboard)},{"view",val(int(j.view))},{"walkCar",val(j.walkCar)},{"timeScale",val(timeScale)},{"hint",val(std::string(j.hint()))},{"deck",val(j.deck)},
         {"speed",val(j.run.speed*3.6)},{"position",val(j.run.position)},{"openDoor",val(j.run.open)},
         {"auto",val(j.run.automatic)},{"day",val(c.day())},{"rate",val(c.rate)},{"fare",val(c.fare)},
         {"open",val(c.open)},{"slots",val(c.slots())},{"cash",val(double(c.cash()))},
@@ -82,6 +86,10 @@ val status() {
 bool command(std::string name, int n) {
     auto& c = play.company;
     auto& j = play.game;
+    if (midori && name=="leave")return j.stepOut();
+    if (midori && name=="warp" && (n==1 || n==8 || n==32 || n==96)){
+        timeScale=n;return true;
+    }
     if (play.editing()) {
         if (name=="finish" || name=="cancel") {
             play.finish(name=="finish");
@@ -134,7 +142,21 @@ val mesh(const Model& model) {
     return parts;
 }
 
+// The national timetable owns this passing train. Do not advance the
+// Midori company or include this vehicle in the workshop's save.
+val passing(int series,double position,bool reverse,double speed){
+    if(!play.game.line||!known(Series(series))||!std::isfinite(position))return val::null();
+    peer.design=preset(Series(series));
+    peer.direction=reverse?-1:1;
+    peer.run.position=std::clamp(position,0.,corridor.distance);
+    peer.run.speed=speed;peer.run.door=0;
+    return design(peer.design);
+}
+bool validSlot(int slot){
+    return slot>=0 && slot<=(play.game.line?1:play.company.count);
+}
 const Spec& spec(int slot) {
+    if(play.game.line&&slot==1)return peer.design;
     return slot>0 && slot<=play.company.count ? play.company.trains[slot-1].design : play.workshop().train;
 }
 
@@ -148,7 +170,32 @@ val surfaces(int slot) {
     return result;
 }
 
+// A sparse copy per chunk keeps traffic on the same curves and grades
+// as the road mesh, without a per-vehicle round trip across the JS bridge.
+val roadside(int segment){
+    static float frames[1+21*6];
+    frames[0]=corridor.urban(segment);
+    int n=1;
+    for(int i=0;i<=20;++i){
+        auto f=track(segment*160.+i*8.,&corridor);
+        f.origin.x+=corridor.base-segment*160.;
+        for(auto v:{f.origin,f.left}){
+            frames[n++]=v.x;frames[n++]=v.y;frames[n++]=v.z;
+        }
+    }
+    return val(typed_memory_view(n,frames)).call<val>("slice");
+}
+
 val world(std::string kind,int a,int b) {
+    if (kind=="route" && play.game.line && a>=-8 && a<=int(corridor.distance/160)+8){
+        double base=corridor.base;
+        corridor.base=a*160.;
+        auto part=buildCorridor(corridor,a);
+        corridor.base=base;
+        return mesh(part);
+    }
+    if (kind=="car") return mesh(buildRoadCar(a!=0));
+    if (kind=="traveller") return mesh(buildTraveller(a!=0));
     if (kind=="station") return mesh(buildStation());
     if (kind=="land" && a>=-1 && a<=8) return mesh(buildLandscape(a));
     if (kind=="town" && a>=0 && a<2 && b>=0 && b<=3) return mesh(buildDistrict(a,b));
@@ -174,7 +221,7 @@ struct Assembly {
 std::array<Assembly,maxServices+1> assemblies;
 
 val assemble(int slot) {
-    if (slot<0 || slot>play.company.count) return val::array();
+    if (!validSlot(slot)) return val::array();
     auto& s=spec(slot);
     auto& train=assemblies[slot];
     auto cars=val::array();
@@ -193,9 +240,10 @@ val assemble(int slot) {
 }
 
 val pose(int slot) {
-    if (slot<0 || slot>play.company.count) return val::null();
+    if (!validSlot(slot)) return val::null();
     const auto& s=spec(slot);
-    const auto run=slot?play.company.trains[slot-1].run:play.workshop().displayMotion();
+    const bool other=slot==1&&play.game.line;
+    const auto run=other?peer.run:slot?play.company.trains[slot-1].run:play.workshop().displayMotion();
     auto& train=assemblies[slot];
     auto& out=train.data;
     out.clear();
@@ -203,7 +251,13 @@ val pose(int slot) {
     out.push_back(float(run.position));
     out.push_back(float(run.speed));
     for (int i=0;i<s.cars;++i) {
-        train.frame(carriage(run.position,i,s,slot?serviceOffset(slot-1):0));
+        if(other){
+            const bool back=peer.direction<0;
+            auto f=carriage(run.position+(back?s.length():0),back?-i:i,s,0,play.game.line);
+            f.origin=f.point({back?-s.length():0.,12.,0});
+            if(back){f.forward=f.forward*(-1);f.left=f.left*(-1);}
+            train.frame(f);
+        }else train.frame(carriage(run.position,i,s,slot?serviceOffset(slot-1):0,play.game.line));
         for (auto& part:train.gear[i]) train.frame(part.pose(run.position));
         if (!i) train.frame({doorPosition(s,run.door)});
         if (!i || i==s.cars-1) {
@@ -219,7 +273,13 @@ val pose(int slot) {
 
 val step(double dt,double forward,double side,bool power,bool brake,double dx,double dy) {
     if (!play.office && (dx || dy)) play.game.look(dx,dy);
-    play.tick(dt,{forward,side,power,brake});
+    if(play.game.line){
+        auto& j=play.game;
+        if(brake || power || !j.run.automatic || j.view==View::Walk)timeScale=1;
+        for(int i=0;i<timeScale;++i)j.tick(dt,{forward,side,power,brake});
+        if(!j.run.automatic)timeScale=1;
+        corridor.base=std::floor(j.run.position/160)*160.;
+    }else play.tick(dt,{forward,side,power,brake});
     auto cam=play.camera();
     // Platform portrait for the opening screen, leaving space for the route panel.
     if (play.office && !play.company.count && play.survey<0) {
@@ -258,7 +318,42 @@ bool beginRun(int series,int limit,int load,bool drive) {
     j.run.automatic=!drive;
     return true;
 }
+bool useRoute(val args){
+    if(!midori)return false;
+    auto& j=play.game;
+    const int km=args["km"].as<int>();
+    auto data=args["profile"];
+    if(km<1||km>900||data["length"].as<int>()!=int(std::ceil(km*1000./160))+1)return false;
+    corridor=Corridor{};
+    corridor.distance=km*1000.;
+    corridor.tracks=args["tracks"].as<int>()==2?2:1;
+    corridor.seed=args["seed"].as<int>();
+    if(!args["industry"].isUndefined())for(int i=0;i<2;++i)
+        corridor.industry[i]=std::clamp(args["industry"][i].as<int>(),0,3);
+    corridor.departure=std::clamp(args["start"].as<int>(),0,6);
+    corridor.arrival=std::clamp(args["end"].as<int>(),0,6);
+    for(int i=0;i<data["length"].as<int>();++i){
+        auto p=data[i];
+        corridor.terrain.push_back({p[0].as<double>(),p[1].as<double>(),p[2].as<int>(),p[3].as<double>(),p[4].as<double>()});
+    }
+    corridor.prepare();
+    j.line=&corridor;
+    j.run.position=std::clamp(args["progress"].as<double>(),0.,.99999)*corridor.distance;
+    if(j.run.position>0){
+        j.run.door=0;j.run.open=false;
+        j.run.speed=std::min(j.train.speedKmh/3.6,std::sqrt((corridor.distance-j.run.position)*1.45));
+        if(!args["resumeSpeed"].isUndefined())
+            j.run.speed=std::clamp(args["resumeSpeed"].as<double>()/3.6,0.,j.run.speed);
+    }else if(args["platform"].as<bool>()){
+        j.run.automatic=false;j.onboard=false;j.change(View::Walk);
+        j.foot={5.3,4.62,platform};
+        j.yaw=-2.79;j.tilt=.04;
+    }
+    corridor.base=std::floor(j.run.position/160)*160.;
+    return true;
+}
 void endRun() {
+    timeScale=1;corridor=Corridor{};
     if(midori){play=*midori;midori.reset();}
 }
 std::string save() {
@@ -275,12 +370,15 @@ EMSCRIPTEN_BINDINGS(dreamrail) {
     function("catalogue",&catalogue);
     function("beginRun",&beginRun);
     function("endRun",&endRun);
+    function("useRoute",&useRoute);
     function("status",&status);
     function("command",&command);
     function("surfaces",&surfaces);
+    function("roadside",&roadside);
     function("world",&world);
     function("assemble",&assemble);
     function("pose",&pose);
+    function("passing",&passing);
     function("step",&step);
     function("samples",&samples);
     function("save",&save);

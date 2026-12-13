@@ -1,0 +1,48 @@
+#include "Corridor.h"
+#include <algorithm>
+
+namespace rail {
+Survey Corridor::section(int i)const{
+    if(terrain.empty())return {};
+    return terrain[std::clamp(i,0,int(terrain.size())-1)];
+}
+
+bool Corridor::urban(int segment)const{
+    const auto s=section(segment);
+    if(s.structure)return false;
+    const double metres=segment*160.;
+    const int density=metres<distance*.5?departure:arrival;
+    if(std::min(std::abs(metres),std::abs(distance-metres))<160*(3+density*2))return true;
+    // Small settlements extend over several consecutive segments.
+    return s.height<80 && std::sin(std::floor(metres/800)*47.913+seed*7.03)>.59;
+}
+
+void Corridor::prepare(){
+    samples.clear();
+    samples.push_back({});
+    // Integrate unit tangents, rather than advancing along a world axis.
+    // Filter noisy height data and ease to flat, straight station throats.
+    double slope=0, angle=0;
+    const double phase=seed*1.317;
+    for(double s=0;s<distance;s+=5){
+        const auto v=section(int(s/160));
+        const double margin=std::min(s,distance-s);
+        double target=std::clamp((v.height*.2-samples.back().z)*.002,-.011,.011);
+        const double bend=.109*std::sin(s/641+phase)+.057*std::sin(s/206+phase)+.09*std::sin(v.heading);
+        if(margin<480)target=0;
+        slope+=std::clamp(target-slope,-.00042,.00042);
+        const double curve=margin<600?0:bend;
+        angle+=std::clamp(curve-angle,-.0028,.0028);
+        if(margin<160){angle=0;slope=0;}
+        V axis=V{std::cos(angle),std::sin(angle),slope}.unit();
+        samples.push_back(samples.back()+axis*5.);
+    }
+}
+V Corridor::point(double s)const{
+    if(samples.size()<2)return {s-base,0,0};
+    const auto i=size_t(std::clamp(std::floor(s/5.),0.,double(samples.size()-2)));
+    auto p=samples[i]+(samples[i+1]-samples[i])*(s/5.-i);
+    p.x-=base;
+    return p;
+}
+}

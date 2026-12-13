@@ -1,12 +1,156 @@
 import assert from 'node:assert/strict';
+import { profile } from './survey.js';
+import { strategy, industrialLevel } from './strategy.js';
 import { Network, DAY } from './network.js';
 import { routes, cities } from './routes.js';
 
+function completeLeg(game, t) {
+  let wait = 0;
+  while (t.waiting && wait++ < DAY) game.step();
+  assert.ok(!t.waiting, 'Waiting train starved');
+  advance(game, t.duration - t.ticks);
+}
 function advance(game, steps) {
   for (let i = 0; i < steps; i++) game.step();
 }
 
+function expansion(models) {
+  const g = new Network(models),
+    backup = new Network(models);
+  const start = g.save();
+  const plan = { a: 'Tokyo', b: [139.2, 35.8], way: [[139.51, 35.85]], fast: false };
+  for (const bad of [
+    { ...plan, a: 'Kobe' },
+    { ...plan, b: 'Tokyo' },
+    { ...plan, b: 'Chiba' },
+    { ...plan, b: [141, 34] },
+    { ...plan, way: [[139.77, 35.68]] },
+    { ...plan, way: [[139.3, NaN]] },
+  ])
+    assert.ok(!g.construct(bad, 9));
+  assert.ok(!g.construct(plan, 3));
+  assert.equal(g.save(), start);
+  const custom = g.propose(plan);
+  assert.ok(custom.path.length > 3 && custom.km > 50);
+  assert.ok(g.construct(plan, 9));
+  assert.deepEqual(g.cities['Junction 51'], plan.b);
+  assert.ok(g.trips.get('Junction 51').has('Osaka'));
+  assert.ok(g.s.cash < 164000 && g.s.rail < 8);
+  assert.ok(backup.restore(g.save()));
+  assert.deepEqual(backup.routes, g.routes);
+  assert.deepEqual(backup.cities, g.cities);
+  assert.deepEqual(profile(custom, true), profile(backup.routes[50], true));
+  const changed = JSON.parse(g.save());
+  changed.custom[0].way = [[140, 593]];
+  assert.ok(!backup.restore(JSON.stringify(changed)));
+  assert.equal(backup.save(), g.save());
+  const mountain = backup.propose({ a: 'Tokyo', b: [138.73, 35.5], way: [], fast: true });
+  assert.ok(mountain.tunnels > 0);
+  assert.ok(profile(mountain, false).some((section) => section[2] === 2));
+  assert.equal(profile(routes[0], false).length, 3220);
+
+  const legacy = JSON.parse(start);
+  legacy.version = 1;
+  for (const key of Object.keys(strategy())) delete legacy[key];
+  for (const name in legacy.towns) legacy.towns[name] = { flow: 0, growth: 7 };
+  delete legacy.lines[0].delayed;
+  for (const key of ['wear', 'through', 'pattern', 'waiting', 'ready']) delete legacy.lines[0].fleet[0][key];
+  assert.ok(backup.restore(JSON.stringify(legacy)));
+  assert.equal(backup.s.towns.Tokyo.growth, 7);
+  assert.equal(backup.s.towns.Tokyo.platforms, 1);
+  assert.equal(backup.s.version, 2);
+  assert.equal(backup.lines[0].fleet[0].load, 212);
+
+  // Follow a specific group via Tokyo. Only completed journeys earn goal credit.
+  const p = new Network(models);
+  assert.ok(p.order(3, 9));
+  const feeder = p.byId.get(3).fleet[0],
+    express = p.lines[0].fleet[0];
+  const path = p.trips.get('Chiba').get('Osaka');
+  assert.deepEqual(
+    path.legs.map((l) => l.id),
+    [3, 0],
+  );
+  assert.ok(!p.shipments.get('Chiba').has('Osaka'));
+  p.setFare(0, 2);
+  assert.ok(p.trips.get('Chiba').get('Osaka').cost > path.cost);
+  assert.ok(feeder.waiting && feeder.load === 0);
+  p.step();
+  assert.ok(!feeder.waiting);
+  advance(p, feeder.duration);
+  const through = feeder.through.Osaka,
+    aboard = feeder.load,
+    prior = p.s.riders;
+  assert.ok(through > 0);
+  advance(p, feeder.duration);
+  assert.equal(p.s.riders - prior, aboard - through);
+  assert.equal(p.s.towns.Tokyo.wait.Osaka, through);
+  assert.equal(p.s.towns.Tokyo.changes, through);
+  assert.ok(p.sign(2));
+  assert.ok(!p.sign(0));
+  assert.ok(p.loan() && !p.loan() && p.repay());
+  assert.ok(p.platform('Tokyo'));
+  advance(p, DAY * 4);
+  assert.equal(p.s.fulfilled, 1);
+  assert.ok(p.s.transfers > 650 && express.wear < 3000);
+  const carried = p.lines.reduce((n, l) => n + l.riders, 0);
+  assert.equal(carried, p.s.riders + p.s.transfers);
+  const oldCost = p.service(routes[0], models[3], 1).cost;
+  p.s.cash += 100000;
+  assert.ok(p.project(0) && !p.project(0));
+  assert.ok(p.service(routes[0], models[3], 1).cost < oldCost);
+
+  const f = new Network(models);
+  f.s.mode = 2;
+  const cash = f.s.cash;
+  for (const id of [3, 1, 5]) assert.ok(f.order(id, 44));
+  assert.equal(f.s.capital, 0);
+  assert.ok(f.s.cash >= cash);
+  assert.ok(!f.trips.get('Chiba').has('Yokohama'));
+  assert.deepEqual(
+    f.shipments
+      .get('Chiba')
+      .get('Shizuoka')
+      .legs.map((l) => l.id),
+    [3, 1, 5],
+  );
+  advance(f, DAY * 7);
+  assert.ok(f.s.delays > 0 && f.s.transshipments > 0);
+  assert.equal(
+    f.lines.reduce((n, l) => n + l.tonnes, 0),
+    f.s.tonnes + f.s.transshipments,
+  );
+  assert.equal(
+    Object.values(f.s.towns).reduce((n, t) => n + t.delivered, 0),
+    f.s.tonnes,
+  );
+  assert.ok(industrialLevel(f.s.towns.Tokyo) > 0);
+  assert.ok(backup.restore(f.save()));
+  advance(f, DAY);
+  advance(backup, DAY);
+  assert.equal(f.save(), backup.save());
+
+  const timed = new Network(models);
+  const t = timed.lines[0].fleet[0];
+  assert.ok(timed.setPattern(t, 3));
+  advance(timed, 30);
+  assert.ok(t.waiting && !t.load);
+  assert.ok(backup.restore(timed.save()));
+  timed.step();
+  assert.ok(!t.waiting && t.load > 0);
+  assert.ok(timed.setPattern(t, 2));
+  completeLeg(timed, t);
+  while (t.waiting) timed.step();
+  assert.equal((timed.s.clock - 1) % 6, 0);
+  timed.s.mode = 1;
+  timed.s.cash = -100000;
+  advance(timed, DAY - timed.s.clock);
+  assert.ok(timed.s.debt > 0);
+  console.log('Terrain survey, save migration, transfers, industry, scheduling and finance passed');
+}
+
 export function exercise(models) {
+  expansion(models);
   assert.equal(models.length, 48);
   const g = new Network(models);
   assert.equal(g.count, 1);
@@ -39,6 +183,8 @@ export function exercise(models) {
   g.step();
   assert.equal(g.s.cash, cash + net);
   assert.equal(g.s.riders, manifest);
+  assert.equal(g.s.records.riders.value, manifest);
+  assert.equal(g.s.records.distance.value, 515);
   assert.equal(t.reverse, true);
   assert.ok(g.s.towns.Osaka.flow > 0);
   const before = g.demand(routes[1])[0];
@@ -74,14 +220,14 @@ export function exercise(models) {
   assert.ok(circle.schedule(home, local, ids));
   assert.equal(local.loop[0].from, 'Kyoto');
   for (const id of [29, 30, 28]) {
-    advance(circle, local.duration);
+    completeLeg(circle, local);
     assert.equal(local.edge, id);
   }
   const q = home.queue[0][0],
-    prevLoad = local.load;
+    prevLoad = local.load - Object.values(local.through).reduce((a, b) => a + b, 0);
   assert.ok(circle.schedule(home, local, ids, true));
   assert.ok(Math.abs(home.queue[0][0] - q - prevLoad) < 0.001);
-  advance(circle, local.duration);
+  completeLeg(circle, local);
   assert.equal(local.edge, 30);
   const copy = new Network(models);
   assert.ok(copy.restore(circle.save()));
@@ -92,7 +238,7 @@ export function exercise(models) {
   for (const bad of [
     '{',
     valid.replace('"from":"Osaka"', '"from":"Tokyo"'),
-    valid.replace('"version":1', '"version":2'),
+    valid.replace('"version":2', '"version":9'),
     valid.replace('"model":3', '"model":99'),
   ]) {
     assert.ok(!copy.restore(bad));
@@ -162,6 +308,35 @@ export async function campaignTest(page, shot) {
     core.endRun();
     if (s.position < 1278 || s.speed !== 0 || core.save() !== saved)
       throw Error('Dispatch or restore failed');
+    const { routes } = await import('./routes.js');
+    const { profile } = await import('./survey.js');
+    const route = routes[0];
+    const trace = {
+      km: route.km,
+      seed: 1,
+      tracks: 2,
+      profile: profile(route, false),
+      start: 3,
+      end: 4,
+      industry: [1, 0],
+      progress: 0,
+      platform: false,
+    };
+    if (!core.beginRun(3, 285, 212, false) || !core.useRoute(trace))
+      throw Error('Cannot start Tokyo service');
+    core.passing(0, 240, true, 60);
+    core.assemble(1);
+    const pose = core.pose(1);
+    if (pose[3] > -0.98 || Math.abs(pose[15] - 240) > 0.1 || Math.abs(pose[16] - 12) > 0.1)
+      throw Error('Opposing train left its track');
+    core.command('warp', 96);
+    for (let i = 0; i < 365; ++i) core.step(0.25, 0, 0, false, false, 0, 0);
+    const at = core.status();
+    if (at.position < 514998 || at.speed !== 0 || !core.command('leave', 0)) throw Error('Missed Osaka');
+    for (let i = 0; i < 40; ++i) core.step(0.1, 0, 0, false, false, 0, 0);
+    if (core.status().onboard) throw Error('Cannot disembark');
+    core.endRun();
+    if (core.save() !== saved) throw Error('A national trip overwrote Midori');
     return core.catalogue().models;
   });
   exercise(models);
@@ -195,5 +370,59 @@ export async function campaignTest(page, shot) {
   assert.equal((await read()).lines.length, 2);
   assert.match(await page.innerText('#jp-scroll'), /Tokyo – Chiba/);
   assert.equal(await page.evaluate(() => localStorage.getItem('DreamRail.Midori.company-v2')), null);
+  await click('tab:1');
+  await click('mode:2');
+  await click('project:0');
+  await click('sign:2');
+  await click('map');
+  await click('build');
+  await click('dest:Narita');
+  await shot('Build');
+  await click('order');
+  await click('city:Tokyo');
+  await click('upgrade');
+  await click('find:Tokyo');
+  await click('from:Narita');
+  await click('to:Osaka');
+  assert.match(await page.innerText('#jp-scroll'), /Narita → Tokyo/);
+  await click('traffic:1');
+  assert.match(await page.innerText('#jp-scroll'), /No freight/);
+  await click('traffic:0');
+  await shot('Journey');
+  await click('speed:12');
+  const before = (await read()).clock;
+  await page.waitForFunction(
+    (clock) => JSON.parse(localStorage.getItem('DreamRail.Japan.v1')).clock > clock + 100,
+    before,
+  );
+  await click('speed:0');
+  const after = await read();
+  assert.ok(after.transfers > 0);
+  assert.equal(after.custom.length, 1);
+  assert.equal(after.towns.Tokyo.platforms, 2);
+  await page.reload();
+  await page.waitForSelector('#jp-panel');
+  await click('speed:0');
+  assert.deepEqual(await read(), after);
+  await click('line:50');
+  await click('timing:0:1');
+  if ((await read()).lines.at(-1).fleet[0].waiting) {
+    await click('speed:1');
+    await page.locator('[data-j="board:0"]:enabled').click();
+  } else await click('board:0');
+  await page.waitForSelector('#speed');
+  await shot('Platform');
+  await page.locator('[data-action="action"]').first().click();
+  await page.waitForSelector('[data-action="view"][data-value="1"]');
+  await page.locator('[data-action="view"][data-value="1"]').click();
+  await page.locator('[data-action="auto"]').click();
+  await page.waitForFunction(() => +document.getElementById('kph').textContent > 0);
+  await page.locator('[data-action="warp"]').click();
+  await page.locator('[data-action="sky"]').click();
+  await page.locator('#nav [data-action="japan"]').click();
+  const resumed = await read();
+  assert.ok(resumed.lines.at(-1).fleet[0].precise > 0 && resumed.records.speed.value > 0);
+  await click('goals');
+  assert.match(await page.innerText('#jp-scroll'), /Company records/);
   console.log('Campaign planning, service, 3D handoff and autosave passed');
 }

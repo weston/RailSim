@@ -24,6 +24,22 @@ for (const engine of [chromium, webkit]) {
     await page.locator('[data-j="guide"]').click({ timeout: 20000 });
     assert.match(await page.innerText('#jp-scroll'), /Kansai loop/);
     await page.waitForFunction(() => [...document.images].every((img) => img.complete));
+    const tap = (id) =>
+      page
+        .locator('[data-j="' + id + '"]')
+        .first()
+        .click();
+    await tap('speed:0');
+    await tap('map');
+    await tap('build');
+    await tap('dest:Narita');
+    assert.match(await page.innerText('#jp-scroll'), /60 km/);
+    await tap('map');
+    await tap('line:0');
+    await tap('ride:0');
+    await page.waitForSelector('#speed');
+    assert.match(await page.innerText('#travel'), /Osaka|Tokyo/);
+    await page.locator('#nav [data-action="japan"]').click();
     await page.locator('[data-j="test"]').click({ timeout: 20000 });
     await page.locator('[data-action="gallery"]').click();
     await page.locator('[data-action="group"][data-value="1"]').click();
@@ -37,7 +53,10 @@ for (const engine of [chromium, webkit]) {
     await page.locator('[data-action="auto"]').click();
     await page.waitForFunction(() => Number(document.getElementById('kph').textContent) > 2);
     assert.deepEqual(errors, []);
-    console.log(engine.name(), 'offline D51 selected, boarded and moving without network requests');
+    console.log(
+      engine.name(),
+      'offline route survey, national trip and D51 selected, boarded and moving without network requests',
+    );
   } finally {
     await browser.close();
   }

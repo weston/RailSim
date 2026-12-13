@@ -1,9 +1,10 @@
-#include "Journey.h"
+#include "Corridor.h"
 #include <algorithm>
 namespace rail {
 namespace {
 // A cosine easement keeps the station tangent and limits grade to 1.1%.
-V center(double s) {
+V center(double s,const Corridor* line) {
+    if(line)return line->point(s);
     const double a=std::max(0.,s-70.);
     // Integrate dx/ds so that the argument remains rail distance even on the
     // tightest curve. The station and the initial 70 m are still tangent.
@@ -26,26 +27,27 @@ Frame aligned(V p,V axis) {
     return {p,f,l,f.cross(l)};
 }
 }
-Frame track(double s){return aligned(center(s),center(s+.1)-center(s-.1));}
-Frame carriage(double distance,int index,const Spec& spec,double offset) {
+Frame track(double s,const Corridor* line){return aligned(center(s,line),center(s+.1,line)-center(s-.1,line));}
+Frame carriage(double distance,int index,const Spec& spec,double offset,const Corridor* line) {
     double length=spec.length(),pitch=length+.55,bogie=length*.5-(spec.conventional()?3.15:4.7);
     double m=distance-index*pitch-length*.5;
-    V front=center(m+bogie),rear=center(m-bogie);
+    V front=center(m+bogie,line),rear=center(m-bogie,line);
     Frame frame=aligned((front+rear)*.5,front-rear);
     frame.origin=frame.point({length*.5,0,0});
     frame.origin.y+=offset;
     return frame;
 }
-void Motion::advance(const Spec& s,const Controls& input,double dt,int direction,double freightTonnes) {
+void Motion::advance(const Spec& s,const Controls& input,double dt,int direction,double freightTonnes,const Corridor* line) {
+    const double end=line?line->distance:endOfLine;
     if(input.brake) automatic=false;
     if((input.power || automatic) && !input.brake) open=false;
     if(speed>0) open=false;
     door=std::clamp(door+dt*(open?1.35:-1.35),0.,1.);
     if(door>0 || open) {acceleration=0;return;}
-    const double mass=1000.*(s.type().tonnes*s.cars+std::max(0.,freightTonnes))+8000, grade=track(position).forward.z*direction;
+    const double mass=1000.*(s.type().tonnes*s.cars+std::max(0.,freightTonnes))+8000, grade=track(position,line).forward.z*direction;
     const double resistance=mass*9.81*(.00165+grade)+mass*.00013*speed+4.7*speed*speed;
     const double traction=std::min({mass*9.81*.16,s.type().forceKN*1000.*s.cars,s.type().powerKW*1000.*s.cars/std::max(1.,speed)});
-    const double distance=direction>0?endOfLine-position:position;
+    const double distance=direction>0?end-position:position;
     const double cap=s.speedKmh/3.6;
     const double safe=std::sqrt(std::max(0.,2.*.91*(distance-1.)));
     const bool stop=distance<1.5 || speed>=safe || input.brake;
@@ -55,9 +57,19 @@ void Motion::advance(const Spec& s,const Controls& input,double dt,int direction
     else if(speed>=cap) goal=std::min(goal,-.15);
     acceleration+=std::clamp(goal-acceleration,-1.4*dt,.92*dt);
     double next=std::max(0.,speed+acceleration*dt);
-    position=std::clamp(position+direction*.5*(speed+next)*dt,0.,endOfLine);
-    speed=(direction>0?position>=endOfLine:position<=0)?0.:next;
+    position=std::clamp(position+direction*.5*(speed+next)*dt,0.,end);
+    speed=(direction>0?position>=end:position<=0)?0.:next;
     if(!speed){acceleration=0;if(distance<2.)automatic=false;}
+}
+double Journey::length()const{return line?line->distance:endOfLine;}
+bool Journey::atPlatform()const{return run.speed==0 && (run.position==0||(line&&run.position>=length()-2.));}
+bool Journey::stepOut(){
+    if(!line||!onboard||!atPlatform())return false;
+    run.automatic=false;run.open=true;
+    walkCar=0;change(View::Walk);
+    foot={train.door(),0,platform};
+    yaw=pi*.5;assist=4;
+    return true;
 }
 void Journey::home(){auto old=train;*this=Journey{};train=old;}
 void Journey::look(double h,double v){
@@ -72,6 +84,7 @@ void Journey::look(double h,double v){
 void Journey::change(View target){
     if(target==View::Design && (run.position!=0 || run.speed>0 || onboard))return;
     if((target==View::Driver || target==View::Seat) && !onboard)return;
+    if(target==View::Driver || target==View::Seat)walkCar=0;
     if(target==View::Driver || target==View::Seat)foot={train.door(),0,platform};
     bool hasDecks=train.splitLevel() && train.cars>=3;
     deck=target==View::Seat && hasDecks?(deck+1)%3:0;
@@ -83,7 +96,7 @@ void Journey::change(View target){
     if(target==View::Design){yaw=.28;tilt=.07;}
 }
 void Journey::doors(){
-    if(run.position==0 && run.speed==0 && !run.automatic && !assist && std::abs(foot.y-train.halfWidth())>.55)
+    if(atPlatform() && !run.automatic && !assist && std::abs(foot.y-train.halfWidth())>.55)
         run.open=!run.open;
 }
 void Journey::action(){
@@ -96,6 +109,14 @@ void Journey::walk(double dt,const Controls& c){
     double door=train.door();
     V move{c.forward*std::cos(yaw)+c.side*std::sin(yaw),c.forward*std::sin(yaw)-c.side*std::cos(yaw),0};
     if(move.norm()>.01)assist=0;
+    if(assist==4){
+        if(run.door>=.999){
+            foot.y+=dt*2.25;
+            if(foot.y>train.halfWidth()+.02)onboard=false;
+            if(foot.y>=3.7){assist=0;yaw=-pi*.5;}
+        }
+        return;
+    }
     if(assist) {
         // Reach the clear strip in front of the canopy columns before following the platform.
         V to=V{assist==3?foot.x:door,assist==3?4.8:assist==1?2.55:0.,platform}-foot;
@@ -118,9 +139,9 @@ void Journey::walk(double dt,const Controls& c){
     }
     if(move.norm()>1)move=move.unit();
     V p=foot+move*(dt*(assist?3.7:2.85));
-    bool through=offset==0 && std::abs(p.x-door)<.43 && run.door>=.999 && run.position==0;
+    bool through=offset==0 && walkCar==0 && std::abs(p.x-door)<.43 && run.door>=.999 && atPlatform();
     if(!onboard){
-        p.x=std::clamp(p.x,-109.,12.); p.y=std::clamp(p.y,through?0.:2.01,8.3);
+        p.x=std::clamp(p.x,-109.,12.); p.y=std::clamp(p.y,through?0.:2.01,line?5.01:8.3);
         // Slide along the support columns and benches instead of crossing their footprints.
         for(int i=0;i<14;i++){
             double x=-1.-8*i;
@@ -136,8 +157,16 @@ void Journey::walk(double dt,const Controls& c){
         if(through && p.y<train.halfWidth()+.02)onboard=true;
     } else {
         if(train.locomotive())p.x=std::clamp(p.x,-train.nose()-2.097,-train.nose()-.42);
-        else p.x=std::clamp(p.x,-train.length()+.65,-train.nose()+.62);
-        double cabin=p.x<door-.95?(train.commuter()?.81:.31):1.12;
+        else if(train.splitLevel())p.x=std::clamp(p.x,-train.length()+.65,-train.nose()+.62);
+        else{
+            const double pitch=train.length()+.55;
+            if(walkCar+1<train.cars && p.x< -train.length()-.275){++walkCar;p.x+=pitch;}
+            else if(walkCar>0 && p.x>.275){--walkCar;p.x-=pitch;}
+            if(!walkCar)p.x=std::min(p.x,-train.nose()+.62);
+            if(walkCar==train.cars-1)p.x=std::max(p.x,-train.length()+train.rearNose()+.72);
+        }
+        double cabin=walkCar||p.x<door-.95?(train.commuter()?.81:.31):1.12;
+        if(!train.locomotive()&&(p.x< -train.length()+.75 || (walkCar&&p.x>-.75)))cabin=.29;
         p.y=std::clamp(p.y,-cabin,through?2.1:cabin);
         if(through && p.y>=train.halfWidth()+.02)onboard=false;
     }
@@ -155,7 +184,7 @@ void Journey::tick(double dt,Controls c){
         if(view==View::Walk)walk(step,c);
         bool safe=onboard && !assist && (run.door==0 || foot.y<1.11);
         if(!safe){run.automatic=false;c.power=false;}
-        run.advance(train,c,step,1,freightTonnes);
+        run.advance(train,c,step,1,freightTonnes,line);
     }
 }
 Camera Journey::camera()const {
@@ -168,7 +197,10 @@ Camera Journey::camera()const {
     double sway=std::sin(run.position*.39)*std::min(.018,run.speed*.0006);
     V dir{std::cos(yaw)*std::cos(tilt),std::sin(yaw)*std::cos(tilt),std::sin(tilt)};
     V eye=foot+V{0,0,1.58};
-    if(view==View::Walk && !onboard)return {eye,eye+dir,70};
+    if(view==View::Walk){
+        if(!onboard && !line)return {eye,eye+dir,70};
+        f=car(walkCar);
+    }
     if(view==View::Driver){
         eye={-(direction<0?train.rearNose():train.nose())-.29,train.conventional()?.56:.22,3.092+train.cabRise()};
         if(direction>0 && train.steam())eye={-train.nose()-.903,1.064,3.213};
@@ -189,12 +221,24 @@ Camera Journey::camera()const {
     if(view==View::Chase || view==View::Design) {
         V focus=f.point({train.locomotive()?-8.9:view==View::Design?-8.:-5.,0,1.65});
         if(train.locomotive() && view==View::Design)return {f.point({8.9,10.8,3.16}),f.point({-7.15,0,1.982}),56};
+        if(line){
+            // Keep the orbit clear of tunnel liners even as the camera passes
+            // through a portal before the leading cab reaches it.
+            int i=int(run.position/160);
+            if(line->section(i).structure==2 || line->section(i+1).structure==2 || line->section(i-1).structure==2){
+                V eye=focus+dir*22.;
+                auto frame=track(run.position-5+dir.x*22.,line);
+                eye.y=std::clamp(eye.y,frame.origin.y-4.5,frame.origin.y+4.5);
+                eye.z=std::clamp(eye.z,frame.origin.z+1.48,frame.origin.z+6.3);
+                return {eye,focus,56};
+            }
+        }
         return {focus+dir*(view==View::Design?21.:25.),focus,view==View::Design?49.:56.};
     }
     if(view==View::Trackside) {
         double marker=direction>0?std::floor((run.position+14)/120)*120+90:
             std::ceil((run.position-train.cars*(train.length()+.55)-14)/120)*120-90;
-        V pos=track(marker).point({0,-6,1.75});
+        V pos=track(marker,line).point({0,line?-4.18:-6.,1.75});
         pos.y+=offset;
         return {pos,f.point({-8,0,1.6}),36};
     }
@@ -204,7 +248,7 @@ Camera Journey::camera()const {
 const char* Journey::hint()const {
     if(view==View::Design)return "Choose your train";
     if(assist)return "Boarding";
-    if(run.position>endOfLine-2 && run.speed<.05)return "End of test line   ·   R  Return to station";
+    if(run.position>length()-2 && run.speed<.05)return "End of test line   ·   R  Return to station";
     if(!onboard && view!=View::Walk)return "E  Back to platform     C  Choose train";
     if(!onboard)return "E  Walk aboard     C  Choose train     WASD  Walk";
     if(view==View::Seat && train.splitLevel() && train.cars>=3){

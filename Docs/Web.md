@@ -8,7 +8,7 @@
 
 Open a packaged **DreamRail.html** in a desktop browser to play directly from disk. The single file contains the simulation, scenery, textures, train gallery and renderer. No account or network connection is needed. You can also run the web launcher in a source checkout. Both editions require JavaScript, WebAssembly and ES modules. The 3D railway also needs hardware-accelerated WebGL 2.
 
-**Japan** opens the [national campaign](Japan.md). Select two neighboring station hubs, compare directional demand, choose a train, then build a service. Use **Plan a loop around Osaka** for a three-city example. Use **Company** to find active services and **Goals** to see the victory conditions. Driving a campaign train uses a condensed section of the shared 3D railway.
+**Japan** opens the [national campaign](Japan.md). Select two neighboring station hubs, compare directional demand, choose a train, then build a service. Use **Plan a loop around Osaka** for a three-city example. Use **Company** to find active services and **Goals** to see the victory conditions. Choose **Build railway** for a custom route and **Find journey** to trace transfers. Each campaign leg streams its full game distance in 3D. Choose **Platform → Board** to approach on foot, or **Ride** to join in motion. Use **Auto → Time** to fast-forward. Choose **Map** to resume management.
 
 **Test track** is free. Select a train, choose **Try train**, then **Board**. The walk takes several seconds. Choose **Drive** and hold **Power**, or choose **Auto** to leave the driving to the crew. To try another train, choose **Return** at the bottom of the screen. The test line is 1.28 km long. Some of the fastest trains cannot reach their top speed before braking.
 
@@ -57,7 +57,7 @@ Run from the repository root in Bash on a Mac with Git, Python 3 and curl. The b
 | `Scripts/web.sh package` | Creates a single portable `BuildLocal/DreamRail.html` |
 | `Scripts/web.sh test` | Runs the Japan campaign, Midori, driving, rendering and save tests in installed Google Chrome |
 | `BROWSER=webkit Scripts/web.sh test` | Downloads Playwright WebKit locally and runs the same tests |
-| `Scripts/web.sh test-offline` | Creates the standalone file and drives a D51 with HTTP and HTTPS blocked in both engines |
+| `Scripts/web.sh test-offline` | Surveys a custom line, joins a national service and drives a D51 offline in both engines |
 | `Scripts/test.sh` | Runs the shared simulation tests with a C++20 compiler |
 
 The server edition uses relative URLs and can be served from a subdirectory. Copy the contents of `BuildLocal/Web` to a static host that serves `.wasm` as `application/wasm` and `.mjs` as JavaScript. Use the standalone edition for direct file access. Keep the included Three.js MIT license and [art credits](../Art/SOURCES.md) with the game. The offline edition embeds both notices.

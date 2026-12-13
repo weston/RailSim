@@ -1,3 +1,4 @@
+import { streaming } from './stream.js';
 import { file } from './files.js';
 import * as T from 'three';
 import { HDRLoader } from './vendor/HDRLoader.js';
@@ -26,6 +27,7 @@ export async function createScene(canvas, core, catalog, progress) {
   const sun = new T.DirectionalLight(0xffebcf, 2.45);
   sun.castShadow = true;
   Object.assign(sun.shadow.camera, { left: -45, right: 45, top: 45, bottom: -45, near: 3, far: 205 });
+  sun.shadow.camera.updateProjectionMatrix();
   sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.bias = -0.00014;
   sun.shadow.normalBias = 0.033;
@@ -176,7 +178,7 @@ export async function createScene(canvas, core, catalog, progress) {
         spec.series === s.series && spec.nose === s.nose && spec.paint === s.paint && spec.cars === s.cars,
       update(time, eye) {
         const frames = core.pose(slot);
-        group.visible = Math.abs(frames[1] - 42 - eye) < 755;
+        group.visible = national || Math.abs(frames[1] - 42 - eye) < 755;
         if (!group.visible) return;
         for (let i = 0; i < nodes.length; ++i) {
           nodes[i].matrix.fromArray(frames, 3 + 16 * i);
@@ -204,10 +206,16 @@ export async function createScene(canvas, core, catalog, progress) {
     };
   }
 
+  const travel = streaming(core, root, model, base, scene, sun);
+  let national = false;
   let compact = matchMedia('(max-width: 720px)').matches;
   renderer.shadowMap.enabled = !compact;
   function sync(s) {
-    while (trains.length > s.trains.length + 1) trains.pop().dispose();
+    national = !!s.shift;
+    travel.sync(s, compact);
+    const specs = [s.prototype, ...s.trains.map((t) => t.design)];
+    if (s.shift?.passing) specs.push(core.passing(...s.shift.passing));
+    while (trains.length > specs.length) trains.pop().dispose();
     while (lines < s.slots) {
       for (let k = 0; k < catalog.sections; ++k) section('line', lines, k, 60 + 360 * k, 950);
       ++lines;
@@ -215,7 +223,7 @@ export async function createScene(canvas, core, catalog, progress) {
     s.towns.forEach((town, i) => {
       while (districts[i] <= town.level) section('town', i, districts[i]++, i * catalog.distance, 750);
     });
-    [s.prototype, ...s.trains.map((t) => t.design)].forEach((spec, i) => {
+    specs.forEach((spec, i) => {
       if (trains[i]?.matches(spec)) return;
       trains[i]?.dispose();
       trains[i] = assemble(i, spec);
@@ -250,14 +258,16 @@ export async function createScene(canvas, core, catalog, progress) {
     const ahead = distance < 3 ? 15 : 1;
     sun.target.position.set(x + (tx - x) * ahead, Math.max(2, tz), -y - (ty - y) * ahead);
     sun.position.set(59, 80, 35).add(sun.target.position);
-    for (const s of sections) s.group.visible = Math.abs(s.center - x) < s.distance;
+    for (const s of sections) s.group.visible = !national && Math.abs(s.center - x) < s.distance;
     if (!paused) elapsed += dt;
     for (const train of trains) train.update(elapsed, x);
+    travel.light(camera, elapsed);
     renderer.render(scene, camera);
   }
 
   return {
     sync,
+    release: travel.clear,
     render,
     get compact() {
       return compact;

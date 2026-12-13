@@ -14,7 +14,7 @@ You own an N700S on the Tokaido Shinkansen between Tokyo and Osaka. The crew is 
 2. Compare the two directions. The people icon shows expected passengers per day and the crate shows tonnes per day. **Show demand** colors corridors by average daily traffic, counting one tonne as three passengers for the map. On a computer, hover over a line to see the figures. Open lines show the actual waiting queues as well.
 3. Check the track price, then **Change train**. Compare the estimated operating profit, trip cost and load. The order total includes the train, any longer platforms and the cost of track. Choose **Build & run** when you can afford both the money and rail.
 4. New lines attract residents at both ends. Customers arriving by rail create demand for onward trips. A growing interchange can make a previously quiet branch worthwhile. Each week one market gets a 40% demand boost. Check **Company** to see which market is busy.
-5. Use **4×** or **12×** to run faster. The company earns money on arrival, after the driver, energy and maintenance costs. You earn one unit of rail per day, plus one for every 1,800 tonnes delivered. You can also buy three units for ¥48 million. If cash is negative at day end, a recovery grant preserves the company.
+5. Use **4×** or **12×** to run faster. The company earns money on arrival, after the driver, energy and maintenance costs. You earn one unit of rail per day, plus one for every 1,800 tonnes delivered. You can also buy three units for ¥48 million. In Easy mode, if cash is negative at day end, a recovery grant preserves the company.
 
 ## Three ways to start
 
@@ -30,23 +30,69 @@ Shuttles serve both directions. A loop calls at each station and boards from the
 
 Use **Company** to manage any owned service. Raise ticket prices to earn more per rider or lower them to attract more riders. The next departure uses the new ticket price. Each corridor can host two trains. A trade-in credits 65% of the old model's purchase price. The current trip completes before the new train starts. Return a loop to a shuttle before exchanging the train.
 
+## Draw your own railway
+
+Open **Build railway**. Choose one of your stations and tap the map to add bends. Tap a city or use **New station** and place it on land. For a first project, try Tokyo to Narita on regional track. **Undo** removes the destination first, then the last bend. Drag to pan and use the zoom controls for precision.
+
+The preview shows the smoothed path, estimated bridges and tunnels, daily demand, stock and cost. Crossings over open water and high terrain cost extra. Compare a direct mountain crossing with a valley detour before you buy. Choose **Regional** for mixed traffic or **High speed** for Shinkansen. Nothing is charged until **Build & run**.
+
+A company can add up to 32 custom links with up to 12 bends each. Endpoints must be at least 4 km apart. The survey rejects duplicate links of the same track type, excessive detours and paths over 900 km. A crossing only connects services if they share a station. Draw two links to create an interchange at a new stop.
+
+## Routes, transfers and town growth
+
+**Find journey** highlights the route between two connected stations for either passengers or freight. Try opening Tokyo–Chiba with a passenger train and looking up Chiba to Osaka. The planner considers only trains running in the required direction. It weighs journey time, typical waits, fares, changes and expected crowding. Businesses can ship goods across several freight lines in the same way.
+
+Each leg earns revenue. The company goals count passengers and freight once, at their final stop. The line totals show everyone carried on that leg, including transfers. A train can reserve part of its capacity for connections. Unused space goes to local traffic. Check the station panel for waiting transfers and delays.
+
+![A freight shipment via Tokyo and Yokohama](Captures/FreightRoute.jpg)
+
+Arrivals grow neighborhoods. Each 1,200 tonnes delivered to a town adds an industrial level, up to three levels. Each level adds a yard and increases base outbound freight by 12%. New trips reflect town growth in the number and size of neighborhoods, freight facilities and platform crowds.
+
+## Running the company
+
+| Decision | Effect |
+| --- | --- |
+| Auto | Dispatch on the next available path. This is the default. |
+| Express | Shorten the scheduled trip by about 15% at 32% extra operating cost. |
+| Timed | Wait for a 72-minute departure slot and save 16% of the base operating cost. |
+| Rush hour | Depart in the morning and afternoon peaks. Trains wait at other times. |
+| Station upgrade | Increase simultaneous departures and waiting capacity. |
+| Second track | Run two home trains on the corridor. Visiting loops share the available paths. |
+| Company upgrade | Invest money and rail in regenerative braking, digital signaling, freight terminals or faster lines. |
+
+The clock advances in 12-minute game steps. Departures reserve both a path and a platform slot. Trains that have waited longest get priority. The game schedules maintenance after 3,000 km. **Company** shows current occupancy, operating results, delay minutes, nighttime upkeep and loans. An optional contract pays a bonus if completed by its deadline. Missing one only loses the entry fee.
+
+**Easy** covers a negative balance at midnight. **Advanced** increases running costs and upkeep and issues emergency loans. **Creative** removes purchase and supply limits while retaining the same network. Changing modes keeps your purchases. **Goals** lists the company's best observed 3D speed, train length, service distance and passenger and freight loads.
+
 ## Driving a delivery
 
-Select an operating line and choose **Ride**, **Crew seat** or **Drive**. The selected train carries its booked load on a shared 1.28 km 3D track. This is a condensed driving section using the existing scenery and station signs. The HUD shows the national destination. **Power** starts the train, **Brake** slows it down and **Auto** hands it to the crew. Stop at the end to settle this delivery once. **Map** returns to management. Leaving early resumes the original scheduled leg. Other national services continue at 1× during the drive.
+Choose a running line. **Drive** joins the cab and **Ride** joins the passenger or crew seat at the current position. **Platform** restarts this booked leg at its departure station so you can approach on foot and use **Board**. It keeps the existing manifest. If a train is waiting for a departure, run the map clock until it gets a path.
+
+* Hold **Power** to accelerate or **Brake** to take over from the automatic driver. Terminal braking assistance is always active.
+* Choose **Auto** and cycle **Time** through 1×, 8×, 32× and 96×. The automatic driver makes the stop. The time control resets when you take over or start walking.
+* Choose **Walk** and use WASD. Single-level passenger sets have connected aisles. Locomotives and split-level trains have limited walkable areas. Use **Window** or the deck controls for other seats.
+* Try **Outside** and **Trackside**. The **Day** control cycles through sunset, night, rain, fog and daylight. Weather affects presentation.
+* At the destination, choose **Step out**, **Next trip** or **Map**. A held departure returns you to management. Leaving early keeps the train's progress and resumes its timetable when the clock runs.
+
+![Freight service and a growing industrial district in Chrome](Captures/FreightYard.jpg)
+
+![Boarding a custom Tokyo to Narita service](Captures/Boarding.jpg)
+
+Each trip streams the full game distance, including 515 km between Tokyo and Osaka. Other services advance while you ride. On a second track, a nearby service on the same corridor can pass you. The scenery uses original procedural models, simplified alignments and regional height samples. Curves and grades are eased for driving. Station districts, people, roads and scenery are representative. Individual Japanese streets, track surveys, passenger movements and real signal interlockings are outside this build. Each leg has its own streamed scene.
 
 The map, model chooser and campaign work in the browser and offline file. **Midori** opens the separate Aobane–Hinode company. **Test track** still lets you try every train for free. The national campaign has its own browser save. It pauses while the tab is hidden, while comparing models and while visiting Midori or the test track.
 
 ## Coverage and references
 
-The game includes 50 selectable corridors and 42 hubs across the four main islands. A corridor can represent a section, a through service or a linked journey. Tokyo–Osaka is treated as one end-to-end service. Shorter corridors can share parts of its alignment. City hubs consolidate nearby stations such as Osaka and Shin-Osaka. Only the endpoints count as connected. The map follows simplified waypoints and offers a selection of real links. Train assignments, market demand, freight eligibility, costs, platform lengths, speeds and timings are game rules. They do not represent a live timetable or a financial model of the operators.
+The base map includes 50 selectable corridors and 42 hubs across the four main islands. A corridor can represent a section, a through service or a linked journey. Tokyo–Osaka is treated as one end-to-end service. Shorter corridors can share parts of its alignment. City hubs consolidate nearby stations such as Osaka and Shin-Osaka. Only the endpoints count as connected. The map follows simplified waypoints and offers a selection of real links. Train assignments, market demand, freight eligibility, costs, platform lengths, speeds and timings are game rules. They do not represent a live timetable or a financial model of the operators.
 
 Line and service references include [JR Central's network guide](https://global.jr-central.co.jp/en/company/data-book/_pdf/2025.pdf), [JR East's routes](https://www.jreast.co.jp/e/routemaps/shinkansen.html) and [eastern network map](https://www.jreast.co.jp/e/downloads/pdf/multi_pass_e.pdf), [JR West's network](https://www.westjr.co.jp/global/en/ir/library/fact-sheets/2026/pdf/fact2026.pdf), [JR Hokkaido's area map](https://www3.jrhokkaido.co.jp/webunkou/pdf/areamap_en.pdf), [JR Shikoku](https://www.jr-shikoku.co.jp/global/pdf_numbering/map.pdf) and [JR Kyushu](https://www.jrkyushu.co.jp/english/pdf/jrkyushu_routemap_en.pdf). The game distributes original line data and drawings. See [art credits](../Art/SOURCES.md) for geographic data.
 
 ## Maintenance
 
-The route array in [routes.js](../Web/routes.js) and fleet enum are save IDs. Append entries or write a migration before changing their order. [network.js](../Web/network.js) advances 120 fixed steps per day. [patterns.js](../Web/patterns.js) checks simple circuits. The canvas and dashboard only read simulation state and issue commands. Local storage key `DreamRail.Japan.v1` holds cash in thousands of yen, stock, the clock, both directional queues, pending exchanges, trip manifests, settlement growth, rewards and victory. The simulation checks connectivity, capacity, platform fit and circuits on load. An unreadable save or a write from another tab disables autosave for that session.
+The route array in [routes.js](../Web/routes.js) and fleet enum are save IDs. Append entries or write a migration before changing their order. [network.js](../Web/network.js) advances 120 fixed steps per day. [patterns.js](../Web/patterns.js) checks simple circuits. The canvas and dashboard only read simulation state and issue commands. Local storage key `DreamRail.Japan.v1` holds cash in thousands of yen, stock, the clock, both directional queues, pending exchanges, trip manifests, settlement growth, rewards and victory. The version 2 save adds custom alignments, transfers, schedules, contracts, upgrades, industrial growth and records. Version 1 campaigns migrate on load. The simulation checks connectivity, capacity, platform fit and circuits on load. An unreadable save or a write from another tab disables autosave for that session.
 
-Run `Scripts/web.sh test` and `BROWSER=webkit Scripts/web.sh test` for both browser suites. [Campaign tests](../Web/campaign-test.mjs) use the built WebAssembly catalogue. They cover invalid purchases, fares, queues, both directions of a loop, rolling stock changes, round trips through saves, two paths to victory and a 100-train network. `Scripts/web.sh test-offline` checks the packaged game with network requests blocked.
+Run `Scripts/web.sh test` and `BROWSER=webkit Scripts/web.sh test` for both browser suites. [Campaign tests](../Web/campaign-test.mjs) use the built WebAssembly catalogue. They cover invalid purchases, fares, queues, both directions of a loop, rolling stock changes, surveys, station placement, passenger and cargo transfers, industrial growth, dispatch, borrowing, save migration, round trips through saves, two paths to victory and a 100-train network. They drive a 515 km route to its terminal, check passing train transforms and verify that the player can leave the train. `Scripts/web.sh test-offline` checks the packaged game with network requests blocked.
 
 The coast and relief assets are checked in. To rebuild them on macOS from the project root, use the following commands. The relief crop covers 128–148° E and 30–46° N at 60 samples per degree.
 
@@ -59,4 +105,12 @@ BuildLocal/geo/bin/python -m pip install pyshp==2.3.1
 BuildLocal/geo/bin/python Scripts/japan_coast.py
 unzip -p BuildLocal/shaded.zip SR_HR.tif > BuildLocal/shade.tif
 sips --cropToHeightWidth 960 1200 --cropOffset 2640 18480 -s format jpeg -s formatOptions best BuildLocal/shade.tif --out Art/Japan.jpg
+```
+
+
+The terrain grid is also checked in. It uses 64 Mapzen Terrarium tiles at zoom level 7. The offline pack uses 12 m height increments and a water flag. To regenerate it using the Python environment above, run the following commands. The site works without an elevation service at runtime. See the [terrain credits](../Art/SOURCES.md).
+
+```sh
+BuildLocal/geo/bin/python -m pip install pypng==0.20220715.0
+BuildLocal/geo/bin/python Scripts/elevation.py
 ```

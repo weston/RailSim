@@ -133,6 +133,12 @@ export function createHud(catalog) {
         : s.deck === 2
           ? 'Front car'
           : 'Window';
+    const shift = s.shift;
+    const time =
+      shift && s.auto
+        ? btn('warp', 'Time ' + s.timeScale + '×', { 1: 8, 8: 32, 32: 96, 96: 1 }[s.timeScale])
+        : '';
+    const weather = shift ? btn('sky', ['Day', 'Sunset', 'Night', 'Rain', 'Fog'][shift.sky]) : '';
     return `<div id="speed" class="glass"><div><strong id="kph"></strong> km/h</div>
       <b>${title(d)}</b><small id="travel"></small><div class="track"><div id="where"></div></div></div>
       <div class="driving glass">
@@ -147,6 +153,9 @@ export function createHud(catalog) {
       ${camera}
       ${aboard ? btn('auto', service && s.auto ? 'Take over' : s.auto ? 'Auto on' : 'Auto', 0, sel(s.auto)) : ''}
       ${service ? (s.trains.length > 1 ? btn('next', 'Ride next') : '') : (s.position === 0 ? btn('doors', s.openDoor ? 'Close doors' : 'Open doors') : '') + (s.shift ? btn('japan', 'Map') : btn('home', 'Return'))}
+      ${time}${weather}
+      ${shift && aboard && (shift.done || s.position === 0) ? btn('leave', 'Step out') : ''}
+      ${shift?.done ? btn('continue', 'Next trip', 0, 'primary') : ''}
       ${aboard ? hold('horn', d.steam ? 'Whistle' : 'Horn') : ''}
       ${aboard && control ? hold('brake', icon('down') + ' Brake', 'brake') + hold('power', icon('up') + ' Power', 'primary') : ''}
       </div></div>`;
@@ -155,6 +164,10 @@ export function createHud(catalog) {
   function refresh(s, muted, compact, inverted) {
     const key = [
       !!s.shift,
+      s.shift?.done,
+      s.shift?.sky,
+      s.timeScale,
+      s.walkCar,
       s.office,
       s.editing,
       s.active,
@@ -278,10 +291,11 @@ export function createHud(catalog) {
             ? 'To ' + s.towns[train.destination].name
             : 'Test track') +
           ' · ' +
-          Math.round(s.position) +
-          ' m',
+          (s.shift
+            ? Math.max(0, s.shift.km - s.position / 1000).toFixed(1) + ' km left'
+            : Math.round(s.position) + ' m'),
       );
-      $('where').style.width = (100 * s.position) / catalog.distance + '%';
+      $('where').style.width = (100 * s.position) / (s.shift ? s.shift.km * 1000 : catalog.distance) + '%';
       let hint = s.hint;
       if (train)
         hint = train.dwell
@@ -297,11 +311,13 @@ export function createHud(catalog) {
       else if (s.onboard && s.view === 0 && s.position === 0) hint = 'Choose Drive or take a window seat';
       if (s.shift)
         hint = s.shift.done
-          ? 'Delivered · Choose Map to continue'
+          ? 'Arrived · Step out or take the next trip'
           : s.auto
             ? 'Auto is driving · Brake to take over'
             : s.onboard
-              ? 'Hold Power or choose Auto · Stop at 1,280 m'
+              ? s.view === 0
+                ? 'Car ' + (s.walkCar + 1) + ' · WASD to walk'
+                : 'Hold Power or choose Auto · Assisted stop'
               : 'Board to continue';
       write('hint', hint);
     }

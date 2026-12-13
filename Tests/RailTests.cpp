@@ -1,4 +1,5 @@
 #include "Geometry.h"
+#include "Corridor.h"
 #include "SketchPad.h"
 #include "Studio.h"
 #include <cassert>
@@ -43,7 +44,63 @@ static void checkVerticalLook(){
         }
     }
 }
+static void checkCorridor(){
+    Corridor path;
+    path.distance=5000;
+    path.seed=29;
+    path.terrain.resize(33,{120,.54,0,62,234});
+    path.terrain[8].structure=2;
+    path.terrain[17].structure=1;
+    path.prepare();
+    auto a=path.point(2530);
+    path.prepare();
+    assert((path.point(2530)-a).norm()<1.e-7);
+    for(int d=0;d<5000;d+=5){
+        auto delta=path.point(d+5)-path.point(d);
+        assert(std::abs(delta.norm()-5)<1.e-7 && std::abs(delta.z)<=.0551);
+    }
+    path.base=2400;
+    assert((path.point(2530)+V{2400,0,0}-a).norm()<1.e-6);
+    path.base=0;
+    auto quiet=buildCorridor(path,0);
+    checkMesh(quiet);
+    path.departure=6;
+    path.industry[0]=2;
+    path.tracks=2;
+    auto built=buildCorridor(path,0);
+    assert(built.triangles()>quiet.triangles());
+    checkMesh(built);
+    for(int id:{-1,1,8,17,31})checkMesh(buildCorridor(path,id));
+    for(bool alternate:{true,false}){
+        checkMesh(buildRoadCar(alternate));
+        checkMesh(buildTraveller(alternate));
+    }
+    Journey j;
+    j.train=preset(Series::N700S);
+    j.line=&path;
+    j.onboard=true;
+    j.change(View::Walk);
+    j.foot={-j.train.length(),0,platform};
+    j.tick(.2,{-1,0});
+    assert(j.walkCar==1);
+    j.tick(.25,{1,0});
+    assert(j.walkCar==0);
+    j.change(View::Chase);
+    j.run.position=1300;
+    auto cam=j.camera();
+    assert(std::abs(cam.eye.y-path.point(1316).y)<6.);
+    assert(!j.stepOut());
+    j.run.automatic=true;
+    for(int i=0;i<3500 && j.run.automatic;++i)j.tick(.1,{});
+    assert(j.run.position>4998&&j.atPlatform()&&j.stepOut());
+    for(int i=0;i<40;++i)j.tick(.1,{});
+    assert(!j.onboard&&j.foot.y>3.6);
+    j.action();
+    for(int i=0;i<40;++i)j.tick(.1,{});
+    assert(j.onboard);
+}
 int main(){
+    checkCorridor();
     checkVerticalLook();
     checkCompany();
     checkFleet();

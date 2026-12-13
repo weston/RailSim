@@ -1,4 +1,5 @@
 #include "Geometry.h"
+#include "Corridor.h"
 #include "Company.h"
 #include <algorithm>
 
@@ -44,8 +45,8 @@ void sugi(Model& m,V p,double h,Noise& rng){
         }
     }
 }
-void catenary(Model& m,double s) {
-    Frame f=track(s);
+void catenary(Model& m,double s,const Corridor* line) {
+    Frame f=track(s,line);
     for(double side:{-5.1,9.6}) {
         V foot=f.point({0,side,-.52});
         m.beam(Zinc,foot,foot+V{0,0,8.7},.22,.25);
@@ -61,7 +62,7 @@ void catenary(Model& m,double s) {
     for(int i=0;i<6;i++)m.tube(Linen,f.point({0,0,6.6+i*.094}),f.point({0,0,6.66+i*.094}),.116,8);
     auto cable=[](double x){return 6.64-.53*std::sin(pi*x/40.);};
     for(int i=0;i<40;i+=5){
-        auto a=track(s+i),b=track(s+i+5);
+        auto a=track(s+i,line),b=track(s+i+5,line);
         m.beam(Iron,a.point({0,0,cable(i)}),b.point({0,0,cable(i+5)}),.024,.024);
         m.beam(Iron,a.point({0,0,5.3}),b.point({0,0,5.3}),.031,.024);
         m.beam(Iron,a.point({0,0,5.3}),a.point({0,0,cable(i)}),.016,.016);
@@ -164,11 +165,12 @@ Model buildStation(){
     return m;
 }
 namespace {
-Frame parallel(double s,double offset){
+Frame parallel(double s,double offset,const Corridor* path=nullptr){
+    if(path){auto f=track(s,path);f.origin=f.point({0,offset,0});return f;}
     auto f=track(s);f.origin.y+=offset;return f;
 }
-void railway(Model& m,double start,int span,double offset){
-    auto line=[&](double d){return parallel(d,offset);};
+void railway(Model& m,double start,int span,double offset,const Corridor* path=nullptr){
+    auto line=[&](double d){return parallel(d,offset,path);};
     for(int i=0;i<span;i+=4) {
         double s=start+i;
         Frame a=line(s),b=line(s+4);
@@ -178,7 +180,7 @@ void railway(Model& m,double start,int span,double offset){
         strip(Gravel,-2,-.35,2,-.35);
         for(int sign:{-1,1}){
             strip(Gravel,sign*2.,-.35,sign*3.38,-.91);
-            if(!offset)strip(Grass,sign*3.38,-.91,sign*110.,-1.06);
+            if(!offset && !path)strip(Grass,sign*3.38,-.91,sign*110.,-1.06);
             double y=sign*.753;
             for(double z:{-.19,-.073,0.})strip(z==0?Silver:Rust,y-.037,z,y+.037,z);
             for(double offset:{-.037,.037}){
@@ -187,7 +189,7 @@ void railway(Model& m,double start,int span,double offset){
             }
         }
         if(i%40==0){
-            if(!offset)catenary(m,s);
+            if(!offset)catenary(m,s,path);
             else{
                 m.beam(Zinc,a.point({0,7.15,-1.15}),a.point({0,7.15,7.55}),.24,.24);
                 m.beam(Iron,a.point({0,7.15,7.12}),a.point({0,-.72,7.12}),.16,.2);
@@ -214,9 +216,9 @@ void railway(Model& m,double start,int span,double offset){
         for(double y:{-.753,.753})m.beam(Iron,f.point({0,y-.126,-.17}),f.point({0,y+.126,-.17}),.21,.049);
     }
 }
-void platformStop(Model& m,double end,double offset,Surface sign){
+void platformStop(Model& m,double end,double offset,Surface sign,const Corridor* path=nullptr){
     for(int n=-110;n<10;n+=2){
-        Frame a=parallel(end+n,offset),b=parallel(end+n+2,offset);
+        Frame a=parallel(end+n,offset,path),b=parallel(end+n+2,offset,path);
         auto beam=[&](Surface mat,double y,double z,double w,double h){
             m.beam(mat,a.point({0,y,z}),b.point({0,y,z}),w,h);
         };
@@ -319,6 +321,246 @@ Model buildLandscape(int segment) {
             if(s>55 && i%6==0)far=side<0?11+rng()*5:41+rng()*3;
             if(side>0 && (s<55 || s>1150))far=72.+rng()*24;
             sugi(m,track(s).point({0,side*far,-1.15}),6+rng()*15,rng);
+        }
+    }
+    return m;
+}
+}
+
+namespace rail {
+namespace {
+// Concrete apartment blocks with recessed balconies, rooftop plant, split
+// windows, parapets and utility ducts. Growth adds streets and more floors.
+void apartment(Model& m,Frame f,int floors,Noise& rng,bool office){
+    auto p=[&](double x,double y,double z){return f.point({x,y,z-1.14});};
+    const double top=floors*3.26;
+    const double tone=rng();
+    const Surface wall=tone<.22?Concrete:tone<.49?Plaster:tone<.78?Tile:Roof;
+    m.beam(wall,p(-8,0,top*.5),p(8,0,top*.5),12,top);
+    m.beam(Concrete,p(-8.3,0,top),p(8.3,0,top),12.52,.43);
+    m.beam(Tile,p(-6,2,top+1.66),p(-1,2,top+1.66),4,3.2);
+    for(int k=0;k<3;k++)m.box(Zinc,p(4,k*1.65-3,top+.66),{2.6,1.42,1.13});
+    for(int side:{-1,1}){
+        for(int level=0;level<floors;level++){
+            const double z=level*3.26;
+            auto band=[&](Surface mat,double y,double height,double w,double h){
+                m.beam(mat,p(-7.92,side*y,z+height),p(7.92,side*y,z+height),w,h);
+            };
+            band(Seal,6.046,1.73,.09,2.36);
+            band(Glazing,6.12,1.77,.036,2.31);
+            band(Concrete,6.19,3.17,office?.45:1.92,.22);
+            if(!office){
+                band(Plaster,7.02,.43,.13,.94);
+                band(Silver,7.02,1.02,.055,.099);
+            }
+            for(int j=-3;j<=3;j++){
+                double x=j*2.55;
+                m.beam(office?Silver:wall,p(x,side*6.17,z+.44),p(x,side*6.17,z+3.12),.18,.23);
+                if(level>0&&rng()<.18)
+                    m.beam(Linen,p(x+.18,side*6.11,z+1.87),p(x+1.16,side*6.11,z+1.87),.04,1.88);
+            }
+            m.beam(Seal,p(side*8.04,-3,z+1.88),p(side*8.04,3,z+1.88),.08,1.36);
+            for(double y:{-2.,0.,2.})m.beam(wall,p(side*8.13,y,z+1.13),p(side*8.13,y,z+2.64),.17,.18);
+        }
+        m.beam(Zinc,p(side*8.12,4.1,.3),p(side*8.12,4.1,top),.17,.17);
+    }
+    if(office){
+        Surface fascia=rng()<.45?Blue:rng()<.45?Rust:Moss;
+        for(int k:{-1,1}){
+            m.beam(fascia,p(-7.,k*6.6,3.2),p(7.,k*6.6,3.2),1.1,.58);
+            m.beam(Light,p(-6.,k*6.81,2.84),p(6.,k*6.81,2.84),.22,.063);
+            m.beam(fascia,p(6.71,k*6.72,4),p(6.71,k*6.72,std::min(top+.1,11.)),.91,.62);
+        }
+    }
+}
+// A new shed and its transfer yard occupy a street frontage for every
+// industrial expansion. Keep the loading doors clear of the main road.
+void freightYard(Model& m,const Frame& f,int level){
+    auto point=[&](double x,double y,double z){return f.point({x,y,z-.86});};
+    auto beam=[&](Surface id,double x,double y,double z,double l,double w,double h){
+        m.beam(id,point(x-l*.5,y,z),point(x+l*.5,y,z),w,h);
+    };
+    beam(Zinc,0,-45,4.8,63,27,9.6);
+    beam(Concrete,0,-33,.51,65,9,1.15);
+    for(int side:{-1,1}){
+        double y=-45+side*14.8;
+        m.quad(Iron,point(-32,y,9.6),point(32,y,9.6),point(32,-45,12.2),point(-32,-45,12.2));
+        for(int i=-31;i<32;i+=2)m.beam(Silver,point(i,y,9.63),point(i,-45,12.25),.11,.098);
+    }
+    for(int x=-28;x<=28;x+=7){
+        beam(Console,x,-31.4,3.48,5.4,.22,5.8);
+        for(int i=0;i<18;i++)beam(Alloy,x,-31.24,1.22+i*.265,4.71,.17,.236);
+        beam(Light,x,-31.18,6.13,1.34,.169,.16);
+        beam(Blue,x,-31.,6.84,7,1.6,.3);
+        beam(Glazing,x,-31.48,8.,6.8,.22,1.33);
+        for(int sign:{-1,1})beam(Yellow,x+sign*2.42,-30.8,1.66,.171,.17,1.98);
+    }
+    for(int x:{-54,-44,-34}){
+        m.tube(Alloy,point(x,-44,0),point(x,-44,15),3.57,18);
+        for(int i=0;i<5;i++)m.tube(i==4?Rust:Zinc,point(x,-44,2+i*3),point(x,-44,2.33+i*3),3.68,18);
+        m.tube(Iron,point(x,-44,15),point(x,-44,15.84),1.7);
+        m.tube(Silver,point(x,-44,15.6),point(x,-44,17.8),.28);
+    }
+    beam(Silver,-44,-44,17.8,22,.48,.48);
+    for(int i=0;i<4;i++)for(int j=0;j<level;++j){
+        const double x=38+i*7.2,z=1.46+2.65*j;
+        beam((i+j)%2?Blue:Rust,x,-31,z,6.12,2.5,2.6);
+        for(int k=0;k<17;k++)beam((i+j)%2?Roof:Timber,x-2.76+k*.345,-29.72,z,.076,.102,2.43);
+        for(int sign:{-1,1})beam(Alloy,x,-29.72,z+sign*1.23,6.12,.11,.137);
+    }
+}
+
+// White ceramic reflectors
+// sit outside the passenger envelope, between the rails and the feeder road.
+void equipment(Model& m,const Corridor& path,int segment){
+    const double start=160.*segment;
+    for(int i=0;i<8;++i){
+        const auto f=track(start+20*i,&path);
+        auto point=[&](double x,double y,double z){return f.point({x,y,z});};
+        m.beam(Concrete,point(0,-3.76,-.87),point(0,-3.76,.18),.16,.16);
+        m.beam(Linen,point(0,-3.76,.19),point(0,-3.76,.33),.17,.17);
+        if(i==3){
+            m.beam(Concrete,point(-.92,-6.8,-.61),point(.92,-6.8,-.61),1.,.61);
+            m.beam(Zinc,point(-.7,-6.8,.342),point(.7,-6.8,.342),.73,1.4);
+            for(int j=0;j<7;++j)m.beam(Iron,point(-.51,-6.42,.08+j*.056),point(.51,-6.42,.08+j*.056),.042,.024);
+            m.beam(Seal,point(0,-6.42,.2),point(0,-6.42,1.02),.041,.02);
+            m.beam(Yellow,point(-.46,-6.42,.78),point(-.21,-6.42,.78),.046,.15);
+        }
+    }
+    // The player has a reserved path throughout a dispatched leg.
+    // The terminal protecting signal remains red beyond the stopping point.
+    const double end=path.distance+8;
+    const bool terminal=start<=end&&end<start+160;
+    if(!terminal&&(segment<0||segment%6||start+160>=path.distance))return;
+    auto f=track(terminal?end:start+27,&path);
+    auto p=[&](double x,double y,double z){return f.point({x,y-3.35,z});};
+    m.tube(Zinc,p(0,0,-.85),p(0,0,3.96),.1);
+    m.tube(Concrete,p(0,0,-.87),p(0,0,.02),.31);
+    m.beam(Seal,p(0,0,3.49),p(0,0,4.86),.43,.24);
+    for(int n=0;n<3;++n){
+        double h=3.77+n*.414;
+        m.tube(Iron,p(-.24,0,h),p(0,0,h),.18,14);
+        m.tube(n==0&&terminal?RedLight:n==2&&!terminal?Display:Rubber,p(-.27,0,h),p(-.232,0,h),.131,14);
+        m.beam(Seal,p(-.49,0,h+.165),p(0,0,h+.165),.4,.04);
+    }
+}
+
+void passage(Model& m,const Frame& a,const Frame& b,int tracks,int index){
+    const double radius=tracks>1?12.8:6.2, middle=tracks>1?6.1:0;
+    auto edge=[&](const Frame& f,int n){
+        double t=pi*n/20.;
+        return f.point({0,middle+radius*std::cos(t),2.8+7.5*std::sin(t)});
+    };
+    for(int n=0;n<20;n++){
+        m.quad(Iron,edge(a,n),edge(b,n),edge(b,n+1),edge(a,n+1));
+        if(index%3==0)m.beam(Concrete,edge(a,n),edge(a,n+1),.23,.23);
+    }
+    for(int side:{-1,1}){
+        const double y=middle+side*radius;
+        m.quad(Concrete,a.point({0,y,-1}),b.point({0,y,-1}),b.point({0,y,2.8}),a.point({0,y,2.8}));
+        m.beam(Rubber,a.point({0,y-side*.72,.55}),b.point({0,y-side*.72,.55}),1.4,.34);
+        if(index%2==0)m.beam(Light,a.point({0,y-side*.49,3.62}),a.point({3,y-side*.49,3.62}),.15,.13);
+    }
+}
+void viaduct(Model& m,const Frame& a,const Frame& b,int tracks,int index){
+    const double width=tracks>1?20.:10.;
+    double mid=tracks>1?6.:0.;
+    m.beam(Concrete,a.point({0,mid,-1.38}),b.point({0,mid,-1.38}),width+2,1.05);
+    if(index%4==0){
+        m.beam(Concrete,a.point({0,mid,-15}),a.point({0,mid,-2}),3.5,width*.65);
+        m.beam(Iron,a.point({0,mid,-2.4}),b.point({0,mid,-2.4}),width*.8,.93);
+    }
+    for(double y:{-4.7,tracks>1?16.7:5.3}){
+        for(double z:{-.54,.12,.68})m.beam(Alloy,a.point({0,y,z}),b.point({0,y,z}),.091,.075);
+        m.beam(Zinc,a.point({0,y,-.9}),a.point({0,y,.8}),.12,.12);
+        m.beam(Blue,a.point({0,y,-.6}),b.point({0,y,-.6}),.42,.58);
+        m.beam(Blue,a.point({0,y,9.4}),b.point({0,y,9.4}),.42,.62);
+        m.beam(Blue,a.point({0,y,index%2?9.4:-.5}),b.point({0,y,index%2?-.5:9.4}),.27,.33);
+    }
+    m.quad(Water,a.point({0,-1200,-11}),b.point({0,-1200,-11}),b.point({0,1200,-11}),a.point({0,1200,-11}));
+}
+}
+Model buildCorridor(const Corridor& path,int segment){
+    Model m;
+    const double start=segment*160.,remaining=path.distance-start;
+    const auto survey=path.section(segment);
+    const bool bridge=survey.structure==1, tunnel=survey.structure==2;
+    const int density=remaining>start?path.departure:path.arrival;
+    Noise rng{uint32_t(segment+13)*19349663u+uint32_t(path.seed)*73856093u};
+    railway(m,start,160,0,&path);
+    if(path.tracks==2)railway(m,start,160,12,&path);
+    if(segment==0)platformStop(m,0.,0.,Midori,&path);
+    if(segment==int(path.distance/160))platformStop(m,path.distance,0.,Hinode,&path);
+    const bool urban=path.urban(segment);
+    if(!tunnel&&!bridge)equipment(m,path,segment);
+    for(int j=0;j<20;j++){
+        const double s=start+j*8;
+        auto a=track(s,&path),b=track(s+8,&path);
+        if(bridge){viaduct(m,a,b,path.tracks,j);continue;}
+        if(tunnel)passage(m,a,b,path.tracks,j);
+        for(int side:{-1,1}){
+            const double pad=side>0&&path.tracks==2?12.:0.;
+            auto strip=[&](Surface mat,double y1,double y2,double low,double high){
+                const double l=side*(pad+y1),r=side*(pad+y2);
+                m.quad(mat,a.point({0,l,low}),b.point({0,l,low}),b.point({0,r,high}),a.point({0,r,high}));
+            };
+            strip(tunnel?Gravel:urban?Concrete:Grass,-pad,124,-.91,-1.17);
+            if(!tunnel){
+                strip(Gravel,3.37,4.68,-.9,-.85);
+                strip(Iron,4.71,4.91,-.82,-.82);
+                strip(Concrete,4.73,4.87,-.81,-.81);
+            }
+            if(tunnel)continue;
+            if(urban){
+                strip(Roof,12,21,-.83,-.83);
+                strip(Concrete,21,23,-.72,-.72);
+                strip(Linen,12.34,12.51,-.79,-.79);
+                if(j%2)strip(Yellow,16.5,16.61,-.8,-.8);
+                strip(Linen,20.56,20.69,-.79,-.79);
+                strip(Concrete,11.65,12.,-.69,-.79);
+                auto p=[&](double x,double y,double z){return a.point({x,side*(pad+y),z});};
+                m.beam(Concrete,p(0,10,-.16),b.point({0,side*(pad+10),-.16}),.25,1.63);
+                if(j%4==0){
+                    m.beam(Zinc,p(0,11,-1),p(0,11,7.4),.13,.13);
+                    m.beam(Zinc,p(0,11,7.32),p(0,13.6,7.95),.1,.1);
+                    m.beam(Light,p(0,13,7.85),p(0,14.2,7.85),.26,.13);
+                }
+            }else if(side<0){
+                strip(j<10?Field:Water,11,38,-.78,-.78);
+                for(int k=0;k<29;k++)strip(j<10?SunLeaf:Field,11.2+k*.91,11.32+k*.91,-.69,-.69);
+            }
+            auto ridge=[&](double x,int level){
+                const auto t=path.section(int(std::floor(x/160)));
+                const double metres=side>0?t.left:t.right;
+                const double relief=std::clamp((metres-t.height+48.)*.38,5.,165.);
+                const double z=level?level*(relief*.33+4.1*std::sin(x*.016+side*level)+2*std::sin(x*.057+level)):-2.;
+                auto p=track(x,&path).origin;
+                return p+V{0,side*(86.+level*63.),z};
+            };
+            for(int level=0;level<6;level++)m.quad(level<2?Pine:Moss,ridge(s,level),ridge(s+8,level),ridge(s+8,level+1),ridge(s,level+1));
+        }
+    }
+    if(!bridge&&!tunnel)for(int side:{-1,1}){
+        double pad=path.tracks==2&&side>0?12.:0.;
+        int industry=path.industry[remaining>start?0:1];
+        const int block=remaining>start?segment:int(path.distance/160)-segment;
+        if(side<0 && urban && block>=0 && block<industry){
+            freightYard(m,track(start+80,&path),industry);
+            continue;
+        }
+        const int rows=urban?std::min(3,1+density/2):1;
+        for(int row=0;row<rows;row++)for(int j=0;j<6;j++){
+            auto f=track(start+14+j*26,&path);
+            f.origin=f.point({0,side*(pad+(urban?34:54)+row*24),0});
+            if(urban&&rng()<.44+density*.1){
+                int floors=2+int(rng()*(2+density*2));
+                apartment(m,f,floors,rng,rng()>.55);
+            }else if(urban||rng()<.38)house(m,f.origin+V{0,0,-1.15},.78+rng()*.48,int(rng()>.43));
+        }
+        for(int i=0;i<(urban?14:62);i++){
+            Frame a=track(start+rng()*160,&path);
+            const double y=urban?23.+rng()*2:((i%4)?66+rng()*32:39+rng()*6);
+            sugi(m,a.point({0,side*(pad+y),-1.15}),urban?5+rng()*5:8+rng()*14,rng);
         }
     }
     return m;

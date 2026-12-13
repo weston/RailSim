@@ -19,3 +19,9 @@ Art/Fleet contains original thumbnails made with the DreamRail Mac renderer. [Mo
 The expanded gallery uses the same original geometry and capture pipeline. The [fleet guide](../Docs/Fleet.md) links to design and photography references. The 35 additions use no downloaded train meshes, liveries, operator logos or sounds. Reference photographs are excluded from the app.
 
 The Japan map uses Natural Earth [1:10m country boundaries](https://naturalearth.s3.amazonaws.com/10m_cultural/ne_10m_admin_0_countries.zip) and [shaded relief](https://naturalearth.s3.amazonaws.com/10m_raster/SR_HR.zip). Both datasets are [public domain](https://www.naturalearthdata.com/about/terms-of-use/). Web/coast.js contains reduced coastline rings and Art/Japan.jpg contains a georeferenced crop. [Rebuild instructions and operator references](../Docs/Japan.md) accompany the campaign.
+
+The offline survey grid in Web/elevation.js was derived from [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/) using Scripts/elevation.py. [Mapzen terrain attribution](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) follows.
+
+Mapzen. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration. Global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey.
+
+DreamRail quantizes the heights, groups sea samples and estimates structure types for gameplay. Mapzen and the source agencies have no role in those estimates.

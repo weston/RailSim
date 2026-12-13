@@ -1,0 +1,164 @@
+import * as T from 'three';
+import { streets } from './life.js';
+
+function sign(base, city, next) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 768;
+  canvas.height = 216;
+  const c = canvas.getContext('2d');
+  c.fillStyle = '#f6fbff';
+  c.fillRect(0, 0, 768, 216);
+  c.textAlign = 'center';
+  c.fillStyle = '#102534';
+  c.font = 'bold 79px sans-serif';
+  c.fillText(city, 384, 92, 720);
+  c.fillStyle = '#096853';
+  c.fillRect(0, 115, 768, 101);
+  c.fillStyle = '#ffffff';
+  c.font = 'bold 44px sans-serif';
+  c.fillText(next + '   →', 384, 181, 712);
+  const mat = base.clone();
+  mat.map = mat.emissiveMap = new T.CanvasTexture(canvas);
+  mat.map.flipY = false;
+  mat.map.colorSpace = T.SRGBColorSpace;
+  mat.emissiveIntensity = 0.53;
+  return mat;
+}
+function showers() {
+  const geometry = new T.BufferGeometry();
+  const vertices = new Float32Array(1500 * 6);
+  for (let i = 0; i < vertices.length; i += 6) {
+    const x = Math.random() * 52 - 26,
+      y = Math.random() * 24 - 12,
+      z = Math.random() * 52 - 26;
+    vertices.set([x, y, z, x + 0.04, y - 0.66, z - 0.02], i);
+  }
+  geometry.setAttribute('position', new T.BufferAttribute(vertices, 3));
+  return new T.LineSegments(
+    geometry,
+    new T.LineBasicMaterial({ color: 0xd8efff, transparent: true, opacity: 0.38, depthWrite: false }),
+  );
+}
+
+// Only keep the small neighbourhood around the train resident. Chunk vertices
+// are local to their own rail origin. Slide that origin as the camera moves.
+export function streaming(core, root, model, base, scene, sun) {
+  const chunks = new Map();
+  const life = streets(core, root, base);
+  let shift,
+    materials,
+    position = 0,
+    weather,
+    night;
+  const rain = showers();
+  scene.add(rain);
+  rain.visible = false;
+  const beam = new T.SpotLight(0xffebbd, 0, 160, 0.48, 0.65, 1.6);
+  scene.add(beam, beam.target);
+  const ambient = scene.children.find((v) => v.isHemisphereLight);
+  function discard(id, group) {
+    root.remove(group);
+    group.traverse((n) => n.geometry?.dispose());
+    chunks.delete(id);
+  }
+  function reset(next) {
+    chunks.forEach((group, id) => discard(id, group));
+    for (const m of materials || [])
+      if (!base.includes(m)) {
+        if (m.map?.isCanvasTexture) m.map.dispose();
+        m.dispose();
+      }
+    life.clear();
+    shift = next;
+    materials = null;
+    weather = null;
+    rain.visible = false;
+    beam.intensity = 0;
+    scene.backgroundIntensity = 0.8;
+    scene.environmentIntensity = 0.65;
+    scene.fog.color.setHex(0xc8d7df);
+    scene.fog.near = 80;
+    scene.fog.far = 650;
+    sun.color.setHex(0xffebcf);
+    sun.intensity = 2.45;
+    ambient.intensity = 0.7;
+    if (!shift) return;
+    materials = base.map((m) => {
+      if (m.name === 'Midori') return sign(m, shift.origin, shift.destination);
+      if (m.name === 'Hinode') return sign(m, shift.destination, shift.origin);
+      if (['Concrete', 'Tile', 'Water', 'Slate', 'Glass', 'Lamp', 'Linen'].includes(m.name)) return m.clone();
+      return m;
+    });
+  }
+  function sync(s, compact) {
+    if (s.shift !== shift) reset(s.shift);
+    if (!shift) return;
+    position = s.position;
+    const index = Math.floor(position / 160);
+    const window = compact ? 4 : 5;
+    chunks.forEach((group, id) => {
+      if (Math.abs(id - index) > window + 1) discard(id, group);
+    });
+    for (let id = index - window; id <= index + window; id++) {
+      if (!chunks.has(id)) {
+        const group = model(core.world('route', id, 0), materials);
+        group.userData.road = core.roadside(id);
+        chunks.set(id, group);
+        root.add(group);
+      }
+      const part = chunks.get(id);
+      part.position.x = (id - index) * 160;
+    }
+    chunks.forEach((group, id) => {
+      group.visible = Math.abs(id - index) <= window;
+    });
+    const tunnel = shift.profile[index]?.[2] === 2;
+    const key = shift.sky + '/' + tunnel;
+    if (key !== weather) {
+      weather = key;
+      const dark = shift.sky === 2,
+        sunset = shift.sky === 1,
+        wet = shift.sky === 3,
+        mist = shift.sky === 4;
+      night = dark || tunnel;
+      sun.intensity = tunnel ? 0.04 : dark ? 0.13 : wet ? 0.65 : sunset ? 1.84 : 2.54;
+      sun.color.setHex(sunset ? 0xffa259 : dark ? 0x8dbeff : wet ? 0xc9defc : 0xffedcf);
+      ambient.intensity = night ? 0.23 : sunset ? 0.54 : 0.75;
+      scene.environmentIntensity = night ? 0.19 : wet ? 0.51 : 0.73;
+      scene.backgroundIntensity = tunnel ? 0.01 : dark ? 0.039 : sunset ? 0.4 : wet ? 0.29 : 0.86;
+      scene.fog.color.setHex(
+        tunnel ? 0x171f25 : dark ? 0x152538 : sunset ? 0xe1ad87 : wet ? 0x8ea0b1 : mist ? 0xd3dce0 : 0xd1e3f2,
+      );
+      scene.fog.near = tunnel ? 22 : mist ? 5 : 90;
+      scene.fog.far = tunnel ? 164 : mist ? 215 : wet ? 398 : compact ? 560 : 705;
+      rain.visible = wet && !tunnel;
+      materials.forEach((m, i) => {
+        if (base[i] === m) return;
+        if (['Concrete', 'Tile', 'Slate'].includes(m.name)) m.roughness = wet ? 0.24 : base[i].roughness;
+        if (m.name === 'Linen') m.emissiveIntensity = dark ? 0.57 : 0;
+        if (m.name === 'Lamp') m.emissiveIntensity = night ? 4 : 2.5;
+      });
+    }
+    beam.intensity = night ? 5400 : 0;
+  }
+  function light(camera, elapsed) {
+    if (!shift) return;
+    life.draw(chunks, shift, Math.floor(position / 160), elapsed);
+    const pose = core.pose(0);
+    const p = new T.Vector3(pose[15], pose[17] + 2, -pose[16]);
+    beam.position.copy(p);
+    beam.target.position.set(p.x + 62 * pose[3], p.y - 3 + 62 * pose[5], p.z - 62 * pose[4]);
+    if (shift.sky === 1) sun.position.set(93, 23, -39).add(sun.target.position);
+    if (rain.visible) {
+      const attr = rain.geometry.attributes.position;
+      rain.position.copy(camera.position);
+      for (let i = 0; i < attr.count; i += 2) {
+        const y = 12 - ((i * 13.578 + elapsed * 22) % 24);
+        attr.setY(i, y);
+        attr.setY(i + 1, y - 0.66);
+      }
+      attr.needsUpdate = true;
+    }
+  }
+  return { sync, light, clear: () => reset(null) };
+}

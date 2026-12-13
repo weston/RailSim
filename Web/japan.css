@@ -857,3 +857,44 @@ button.jp-model:hover,
 #jp-scroll .jp-primary + .jp-flat {
   margin-top: 8px;
 }
+
+.jp-stops {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 166px;
+  overflow: auto;
+  padding: 2px;
+}
+.jp-stops button,
+.jp-timing button {
+  font-size: 13px;
+  min-height: 35px;
+  padding: 6px 10px;
+}
+.jp-gap {
+  margin: 12px 0;
+}
+.jp-timing {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.jp-time {
+  display: block;
+  font-size: 11px;
+  line-height: 1.2;
+  margin-top: 2px;
+  color: #a8c8d2;
+}
+#jp-head .jp-bar {
+  margin-top: 2px;
+}
+.jp-item strong {
+  min-width: max-content;
+  font-size: 12px;
+}
+@media (max-width: 680px) {
+  .jp-time {
+    display: none;
+  }
+}

@@ -1,0 +1,26 @@
+#pragma once
+#include "Journey.h"
+#include <vector>
+
+namespace rail {
+struct Survey {
+    double height,heading;
+    int structure;
+    double left,right;
+};
+
+// One instance per journey. Geometry chunks and the moving camera each
+// choose a nearby X origin, keeping millimetre rail details at 500+ km.
+class Corridor {
+    std::vector<V> samples;
+public:
+    std::vector<Survey> terrain;
+    double distance=0,base=0;
+    int seed=0,departure=0,arrival=0,tracks=1;
+    std::array<int,2> industry{};
+    bool urban(int segment)const;
+    void prepare();
+    V point(double s)const;
+    Survey section(int i)const;
+};
+}

@@ -1,8 +1,8 @@
-import { routes } from './routes.js';
+import { routes as stock } from './routes.js';
 
 // A circuit starts on the train's home line. The ordered edges must form
 // a closed sequence of distinct stations. Direction is part of the schedule.
-export function itinerary(ids, reverse = false) {
+export function itinerary(ids, reverse = false, routes = stock) {
   if (!Array.isArray(ids) || ids.length < 3 || ids.length > routes.length || typeof reverse !== 'boolean')
     return null;
   if (reverse) ids = [ids[0], ...ids.slice(1).reverse()];
@@ -21,7 +21,7 @@ export function itinerary(ids, reverse = false) {
   return city === start ? result : null;
 }
 
-export function circuits(home, allowed) {
+export function circuits(home, allowed, routes = stock) {
   // Shortest alternatives first. Search only the matching track family.
   const graph = new Map();
   for (const r of routes) {
@@ -33,7 +33,7 @@ export function circuits(home, allowed) {
   }
   const options = [],
     paths = [{ cities: [home.a, home.b], ids: [home.id] }];
-  for (let i = 0; i < paths.length && options.length < 6; i++) {
+  for (let i = 0; i < paths.length && i < 2500 && options.length < 6; i++) {
     const { cities, ids } = paths[i],
       last = cities.at(-1);
     for (const r of graph.get(last) || []) {

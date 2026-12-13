@@ -18,8 +18,9 @@ struct Frame {
     V origin,forward{1,0,0},left{0,1,0},up{0,0,1};
     V point(V p)const{return origin+forward*p.x+left*p.y+up*p.z;}
 };
-Frame track(double distance);
-Frame carriage(double distance, int index, const Spec& spec,double offset=0);
+class Corridor;
+Frame track(double distance,const Corridor* line=nullptr);
+Frame carriage(double distance, int index, const Spec& spec,double offset=0,const Corridor* line=nullptr);
 struct Controls {
     double forward=0,side=0;
     bool power=false, brake=false;
@@ -29,7 +30,7 @@ struct Camera { V eye, target; double fov; };
 struct Motion {
     double speed=0,position=0,acceleration=0,door=1;
     bool open=true,automatic=false;
-    void advance(const Spec&,const Controls&,double dt,int direction=1,double freightTonnes=0);
+    void advance(const Spec&,const Controls&,double dt,int direction=1,double freightTonnes=0,const Corridor* line=nullptr);
 };
 class Journey {
     double remainder=0;
@@ -37,6 +38,11 @@ class Journey {
     void walk(double dt,const Controls& input);
 public:
     Spec train;
+    const Corridor* line=nullptr;
+    double length()const;
+    bool atPlatform()const;
+    bool stepOut();
+    int walkCar=0;
     double freightTonnes=0;
     Motion run;
     double offset=0;
@@ -50,7 +56,7 @@ public:
         }
         return shown;
     }
-    Frame car(int index)const{return carriage(displayMotion().position,index,train,offset);}
+    Frame car(int index)const{return carriage(displayMotion().position,index,train,offset,line);}
     void walkAboard(double dt,Controls input);
     View view=View::Walk;
     V foot{6.15,6.66,platform};
@@ -58,6 +64,7 @@ public:
     int deck=0; // 0 vestibule car, 1 upstairs, 2 downstairs
     int interiorCar()const{
         if(!onboard || view==View::Chase || view==View::Trackside)return -1;
+        if(view==View::Walk)return walkCar;
         if(view==View::Driver && direction<0)return train.cars-1;
         return view==View::Seat && (deck || (train.locomotive() && !train.freight()))?1:0;
     }

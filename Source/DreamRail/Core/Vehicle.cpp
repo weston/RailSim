@@ -500,9 +500,18 @@ Model buildCar(Spec spec,Car role){
         }
         if(L)cockpit(m,spec);
         roofEquipment(m,spec,role,h);
-        m.box(Linen,{-length+.05,0,2.27},{.08,3.12,2.37});
-        m.box(Console,{-length+.1,0,2.27},{.04,1.02,2.03});
-        if(!L)m.box(spec.locomotive()?Body:Linen,{-.06,0,2.27},{.08,3.12,2.37});
+        const bool connected=!spec.locomotive()&&!spec.splitLevel();
+        auto endWall=[&](double edge){
+            if(!connected){m.box(Linen,{edge,0,2.27},{.08,3.12,2.37});return;}
+            for(double y:{-1.02,1.02}){
+                m.box(Linen,{edge,y,2.29},{.086,1.105,2.35});
+                m.box(Silver,{edge,y*.445,2.25},{.1,.064,2.16});
+            }
+            m.box(Console,{edge,0,3.39},{.104,.97,.21});
+        };
+        endWall(-length+.05);
+        if(!connected)m.box(Console,{-length+.1,0,2.27},{.04,1.02,2.03});
+        if(!L)endWall(-.06);
         if(spec.locomotive()){
             double edge=L?-length:0.;
             m.box(Rubber,{edge,0,2.264},{.083,1.463,2.315});
@@ -513,7 +522,12 @@ Model buildCar(Spec spec,Car role){
         }
         if(role!=Car::Tail){
             m.box(Iron,{-length-.28,0,.79},{.7,.45,.33});
-            for(int i=0;i<9;++i)m.box(Rubber,{-length-.028-.062*i,0,2.33},{.051,2.43+(i%2)*.16,2.62});
+            if(connected){
+                m.box(Alloy,{-length-.28,0,1.22},{.72,1.1,.098});
+                m.box(Rubber,{-length-.28,0,3.44},{.72,2.45,.23});
+                for(int i=0;i<9;++i)for(int k:{-1,1})
+                    m.box(Rubber,{-length-.028-.062*i,k*.88,2.33},{.064,.8+(i%2)*.127,2.54});
+            }else for(int i=0;i<9;++i)m.box(Rubber,{-length-.028-.062*i,0,2.33},{.051,2.43+(i%2)*.16,2.62});
         }
         if(role==Car::Lead){
             double reach=1.793*1.65/spec.halfWidth();

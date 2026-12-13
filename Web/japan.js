@@ -1,5 +1,16 @@
 import { Network, DAY, rates, fares, supplyCost, supplyTonnes } from './network.js';
-import { routes } from './routes.js';
+import { profile } from './survey.js';
+import {
+  overhead,
+  measures,
+  industrialLevel,
+  projects,
+  contracts,
+  clockText,
+  patterns as timings,
+  modes,
+} from './strategy.js';
+import { waiting } from './traffic.js';
 import { itinerary } from './patterns.js';
 import { createAtlas } from './atlas.js';
 import { file } from './files.js';
@@ -83,6 +94,7 @@ export function createJapan(catalog, enter, notice) {
       notice('Could not save the Japan campaign. Check browser storage.');
     }
   }
+  const routes = game.routes;
   const root = $('japan');
   root.innerHTML = `<div id="jp-head">
     ${document.querySelector('.brand').outerHTML}
@@ -132,7 +144,164 @@ export function createJapan(catalog, enter, notice) {
       el.hidden = true;
     }, 4200);
   }
-  function pick(target) {
+  let draft = null,
+    journey = null;
+  function sketch() {
+    if (!draft) {
+      atlas.sketch(null);
+      return;
+    }
+    const { a, b, way } = draft;
+    const points = [game.cities[a], ...way];
+    if (b) points.push(Array.isArray(b) ? b : game.cities[b]);
+    route = b ? game.propose(draft) : null;
+    atlas.sketch(points, route?.path);
+    if (route) {
+      atlas.focus(route);
+      if (!plan || game.compatible(route, models[plan.model])) start(0);
+    } else plan = null;
+  }
+  function drawPoint(p, land) {
+    if (typeof p === 'string') {
+      if (p === draft.a) return;
+      draft.b = p;
+    } else if (draft.station) {
+      if (!land) {
+        toast('Pick land inside Japan for the station');
+        return;
+      }
+      draft.b = p;
+      draft.station = false;
+    } else {
+      if (draft.way.length === 12) {
+        toast('Up to 12 bends per line');
+        return;
+      }
+      draft.way.push(p);
+    }
+    sketch();
+    render();
+  }
+  function stationButtons(names, action, current) {
+    return (
+      '<div class="jp-stops">' +
+      names.map((name) => btn(action + ':' + name, name, current === name ? 'jp-picked' : '')).join('') +
+      '</div>'
+    );
+  }
+  function builder() {
+    if (game.s.custom.length >= 32)
+      return `${btn('map', icon('left') + ' Network', 'jp-link')}<h2>32 custom railways</h2><p>All custom paths are in use. You can still add trains, upgrade stations and open existing corridors.</p>`;
+    const from = [...game.hubs.keys()];
+    const to = Object.keys(game.cities).filter((v) => v !== draft.a);
+    return `${btn('map', icon('left') + ' Network', 'jp-link')}<h2>Build a railway</h2>
+      <div class="jp-caption">Start at your station</div>
+      ${stationButtons(from, 'origin', draft.a)}
+      <div class="jp-caption">Draw your route</div>
+      <p>Tap the map to add bends. Tap a city to finish, or place a new station on land. Drag to move the map.</p>
+      <div class="jp-actions">${btn('station', draft.station ? 'Tap land now' : 'New station', draft.station ? 'jp-picked' : '')}${btn('undo', icon('left') + ' Undo', '', !draft.way.length && !draft.b)}${btn('reset', 'Clear')}</div>
+      <div class="jp-caption">Destination · ${draft.way.length} bends</div>
+      ${draft.b ? btn('dest', (route?.b || 'Choose again') + ' · Change', 'jp-flat') : stationButtons(to, 'dest', null)}
+      <div class="jp-actions jp-gap">${btn('gauge:0', 'Regional', draft.fast ? '' : 'jp-picked')}${btn('gauge:1', 'High speed', draft.fast ? 'jp-picked' : '')}</div>
+      ${
+        route
+          ? `<div class="jp-box">${pair(title(route), route.km + ' km')}${pair('Bridge sections', route.bridges + ' km')}${pair('Tunnel sections', route.tunnels + ' km')}${pair('Track & stations', money(route.price) + ' · ' + route.rail + ' rail')}</div>
+        <small>Terrain estimates · Mapzen, NOAA &amp; USGS</small>
+        ${demand(route)}${demand(route, route.b)}${booking()}`
+          : draft.b
+            ? '<p>The same track may already exist, or the bends are too tight or long. Try another destination or track type.</p>'
+            : ''
+      }`;
+  }
+  function focusJourney() {
+    const path = (journey.freight ? game.shipments : game.trips).get(journey.from)?.get(journey.to);
+    atlas.focus(path ? { path: path.legs.flatMap((leg) => routes[leg.id].path) } : null);
+  }
+  function connections() {
+    const { from, to, freight } = journey;
+    const options = (freight ? game.shipments : game.trips).get(from);
+    const path = options?.get(to);
+    let queue = game.s.towns[from][freight ? 'depot' : 'wait'][to] || 0;
+    for (const line of game.lines) {
+      const r = routes[line.id],
+        reverse = r.b === from;
+      if (reverse ? r.a === to : r.a === from && r.b === to)
+        queue += Math.floor(line.queue[+reverse][freight ? 1 : 0]);
+    }
+    return `${btn('map', icon('left') + ' Network', 'jp-link')}<h2>Find a journey</h2>
+      <div class="jp-actions">${btn('traffic:0', 'Passengers', freight ? '' : 'jp-picked')}${btn('traffic:1', 'Freight', freight ? 'jp-picked' : '')}</div>
+      <p>${freight ? 'Link freight services to move goods between towns. Each 1,200 t delivered grows local industry, up to three expansions.' : 'Choose stops on the map or below. Riders weigh travel time, fares, connections and crowding.'}</p>
+      <div class="jp-caption">From · ${from}</div>
+      ${stationButtons([...game.hubs.keys()], 'from', from)}
+      <div class="jp-caption">To · ${to || 'Choose a stop'}</div>
+      ${stationButtons(
+        [...game.hubs.keys()].filter((name) => name !== from),
+        'to',
+        to,
+      )}
+      ${
+        path
+          ? `<div class="jp-box">${pair('Stops en route', path.legs.length - 1)}
+        ${path.legs.map((leg) => btn('line:' + leg.id, `<span>${leg.from} → ${leg.to}<small>${routes[leg.id].name} · ${Math.round(leg.duration * 12)} min</small></span>${icon('right')}`, 'jp-item')).join('')}
+        ${pair(freight ? 'Tonnes ready' : 'Waiting for this journey', n(queue))}</div>`
+          : to
+            ? `<p>No ${freight ? 'freight' : 'passenger'} service in that direction. Add a train or change a loop.</p>`
+            : ''
+      }
+      <div class="jp-caption">Busy connections</div>
+      ${[...game.hubs.keys()]
+        .sort((a, b) => waiting(game.s.towns[b], freight) - waiting(game.s.towns[a], freight))
+        .slice(0, 6)
+        .map((name) =>
+          btn(
+            'city:' + name,
+            `<span>${name}<small>${n(waiting(game.s.towns[name], freight))}${freight ? ' t' : ''} waiting for connections</small></span>${icon('right')}`,
+            'jp-item',
+          ),
+        )
+        .join('')}`;
+  }
+  function business() {
+    const s = game.s;
+    const c = s.contract && contracts[s.contract.id];
+    return `<div class="jp-caption">Operations · ${clockText(s.clock)}</div>
+      <div class="jp-actions">${modes.map((label, i) => btn('mode:' + i, label, s.mode === i ? 'jp-picked' : '')).join('')}</div>
+      <p>${['A grant covers a negative balance at midnight.', 'Higher running costs and upkeep. Deficits become loans.', 'Build and invest freely. Switch back to resume spending.'][s.mode]}</p>
+      <div class="jp-box">${pair('Transfers made', n(s.transfers))}${pair('Freight transferred', n(s.transshipments) + ' t')}${pair('Trains held · minutes', n(s.delays * 12))}${pair('Riders turned away', n(s.lost))}${pair('Debt', money(s.debt))}
+      ${s.debt ? btn('repay', 'Repay ' + money(s.debt), 'jp-flat', s.cash < s.debt) : btn('loan', 'Borrow ¥120m · 2% per day', 'jp-flat', game.creative)}</div>
+      <div class="jp-caption">Contracts · ${s.fulfilled} delivered</div>
+      ${
+        c
+          ? `<div class="jp-box">${pair(c.name, Math.ceil((s.contract.due - s.clock) / DAY) + ' days left')}${bar(s[c.field] - s.contract.base, c.amount)}${pair(n(s[c.field] - s.contract.base) + ' / ' + n(c.amount), money(c.bonus) + ' + ' + c.rail + ' rail')}</div>`
+          : contracts
+              .map((v, i) =>
+                btn(
+                  'sign:' + i,
+                  `<span>${v.name}<small>${n(v.amount)} ${v.field} in ${v.days} days</small><small>Earn ${money(v.bonus)} + ${v.rail} rail</small></span><strong>${money(v.fee)} fee</strong>`,
+                  'jp-item',
+                  !game.creative && s.cash < v.fee,
+                ),
+              )
+              .join('')
+      }
+      <div class="jp-caption">Company upgrades</div>
+      ${projects.map((p, i) => btn('project:' + i, `<span>${p.name}<small>${p.benefit}</small><strong>${game.has(p.id) ? 'Installed' : !game.creative && game.count < p.lines ? 'Requires ' + p.lines + ' lines' : money(p.price) + ' · ' + p.rail + ' rail'}</strong></span>`, 'jp-item', game.has(p.id) || (!game.creative && (s.cash < p.price || s.rail < p.rail || game.count < p.lines)))).join('')}`;
+  }
+
+  function pick(target, land = false) {
+    if (draft) {
+      drawPoint(target, land);
+      return;
+    }
+    if (journey && typeof target === 'string') {
+      if (game.hubs.has(target)) {
+        journey.to = target;
+        focusJourney();
+        render();
+      } else toast('Connect this station first');
+      return;
+    }
+    journey = null;
     tab = 'Network';
     plan = null;
     if (typeof target === 'string') loopGuide = false;
@@ -150,6 +319,8 @@ export function createJapan(catalog, enter, notice) {
     render();
   }
   function list(name = 'Network') {
+    journey = draft = null;
+    atlas.sketch(null);
     tab = name;
     route = city = plan = null;
     loopGuide = false;
@@ -229,6 +400,16 @@ export function createJapan(catalog, enter, notice) {
       const town = game.s.towns[city];
       return `${btn('back', icon('left') + ' All lines', 'jp-link')}<h2>${city}</h2>
         <p>${game.hubs.get(city) || 0} lines · +${n(town.growth)} residents · ${n(town.flow)} recent arrivals</p>
+        ${
+          game.hubs.has(city)
+            ? `<div class="jp-box">${pair('Platform tracks', town.platforms)}${pair('Transfers made', n(town.changes))}${pair('Waiting for connections', n(waiting(town)))}${pair('Delay minutes', n(town.delay * 12))}
+          ${pair('Goods in transit', n(waiting(town, true)) + ' t')}${pair('Goods delivered', n(town.delivered) + ' t')}
+          ${pair('Industry · level ' + industrialLevel(town), '+' + industrialLevel(town) * 12 + '% freight')}
+          ${industrialLevel(town) < 3 ? '<small>' + n(1200 - (town.delivered % 1200)) + ' t to next expansion</small>' : ''}
+        ${town.platforms < 4 ? btn('upgrade', 'Add platform · ' + money(town.platforms * 32000) + ' + 2 rail', 'jp-flat', !game.creative && (game.s.cash < town.platforms * 32000 || game.s.rail < 2)) : ''}</div>
+        <div class="jp-actions">${btn('build:' + city, 'Build here', 'jp-primary')}${btn('find:' + city, 'Find a journey')}</div>`
+            : ''
+        }
         <div class="jp-caption">Choose a destination · demand per day</div>
         ${links.map((r) => preview(r, city)).join('')}`;
     }
@@ -236,6 +417,7 @@ export function createJapan(catalog, enter, notice) {
     const owned = game.lines;
     return `<div class="jp-between"><h2>Your railway</h2><span class="jp-pill">${game.count} / ${routes.length} lines</span></div>
       ${hero(owned.at(-1))}
+      <div class="jp-actions jp-gap">${btn('build', icon('plus') + ' Build railway', 'jp-primary')}${btn('find', 'Find journey')}</div>
       ${owned.length > 1 ? btn('fleet', 'Manage all ' + game.count + ' lines ' + icon('right'), 'jp-flat') : ''}
       <div class="jp-between jp-caption">${available.length ? 'Build your next line' : 'Every line is open'} ${btn('all', expanded ? 'Nearby' : 'All lines', 'jp-link')}</div>
       <p class="jp-intro">Pick two neighboring stations or a route below. Compare daily riders and freight, then choose a train.</p>
@@ -256,8 +438,8 @@ export function createJapan(catalog, enter, notice) {
       estimate = game.forecast(r, model, slot);
     const action = !l ? 'Build & run' : q.trade ? 'Trade in' : 'Add track & train';
     const short = [];
-    if (q.cash > game.s.cash) short.push(money(q.cash - game.s.cash));
-    if (q.rail > game.s.rail) short.push(q.rail - game.s.rail + ' rail');
+    if (!game.creative && q.cash > game.s.cash) short.push(money(q.cash - game.s.cash));
+    if (!game.creative && q.rail > game.s.rail) short.push(q.rail - game.s.rail + ' rail');
     return `<div class="jp-caption">${q.trade ? 'Replace train' : l ? 'Second service' : 'Choose your train'}</div>
       ${btn('choose', img(m) + `<span><b>${m.title}</b><small>${capacity(m)} · ${money(m.price)}</small><strong>Change train</strong></span>` + icon('right'), 'jp-model')}
       ${specs(m)}
@@ -270,7 +452,7 @@ export function createJapan(catalog, enter, notice) {
         ${q.trade ? pair('Trade-in credit', '−' + money(q.trade)) : ''}
         ${pair('Total', money(q.cash) + ' · ' + q.rail + ' rail')}
       </div>
-      ${btn('order', action + ' · ' + money(q.cash), 'jp-primary', !q.ok)}
+      ${btn('order', action + ' · ' + (game.creative ? 'Free' : money(q.cash)), 'jp-primary', !q.ok)}
       ${q.reason ? '<p>' + q.reason + '</p>' : short.length ? '<p>Need ' + short.join(' and ') + ' more. Run trains or speed up time to earn it.</p>' : ''}
       ${q.rail > game.s.rail ? buy() : ''}
       <p>${q.trade ? 'The new train takes over at the next stop. ' : ''}Trains shuttle both ways automatically. Connect a triangle of stations to run a loop.</p>
@@ -279,9 +461,9 @@ export function createJapan(catalog, enter, notice) {
   function patterns(l, t, i) {
     const options = game.options(l, t);
     const planned = game.options(l, t, true)[0];
-    const example = planned ? itinerary(planned) : null;
+    const example = planned ? itinerary(planned, false, routes) : null;
     const choice = (ids, j, rev) => {
-      const legs = itinerary(ids, rev);
+      const legs = itinerary(ids, rev, routes);
       const active = t.loop && pathText(legs) === pathText(t.loop);
       return btn(
         'loop:' + i + ':' + j + ':' + Number(rev),
@@ -311,9 +493,16 @@ export function createJapan(catalog, enter, notice) {
       <div class="jp-model">${img(m)}<span><b>${m.title}</b><small>${t.loop ? 'Loop' : 'Shuttle'} · ${t.load} / ${capacity(m)}</small>
       <strong>${t.reverse ? r.b : r.a} → ${dest}</strong></span></div>
       ${bar(t.ticks, t.duration)}${specs(m)}
+      ${Object.entries(t.through)
+        .map(([to, units]) => pair('Bound for ' + to, n(units) + (m.freight ? ' t' : ' riders')))
+        .join('')}
       ${pair('Net on arrival', money(t.pay - t.cost))}
-      <div class="jp-actions">${btn('drive:' + i, 'Drive', 'jp-primary')}${btn('ride:' + i, m.freight ? 'Crew seat' : 'Ride')}</div>
-      <small>Drive this delivery on the shared 1.28 km 3D track.</small>
+      <div class="jp-actions">${btn('drive:' + i, 'Drive', 'jp-primary', t.waiting)}${btn('ride:' + i, m.freight ? 'Crew seat' : 'Ride', '', t.waiting)}${btn('board:' + i, 'Platform', '', t.waiting)}</div>
+      <small>${t.waiting ? 'Waiting for departure · Run the clock to dispatch' : r.km + ' km · Board at origin or join the current trip'}</small>
+      <div class="jp-caption">Departure schedule</div>
+      <div class="jp-actions jp-timing">${timings.map((name, k) => btn('timing:' + i + ':' + k, name, t.pattern === k ? 'jp-picked' : '')).join('')}</div>
+      <p>${['Next available path', '15% faster trips · 32% higher costs', 'Depart on 72-minute slots · 16% lower costs', 'Depart between 06:00–09:12 and 15:36–19:48'][t.pattern]}</p>
+      ${pair('Servicing in', n(3000 - t.wear) + ' km')}
       ${t.next !== null ? '<p>' + models[t.next].title + ' takes over at the next stop.</p>' : patterns(l, t, i) + (t.loop ? '' : btn('plan:' + i, 'Replace train', 'jp-flat'))}
     </div>`;
   }
@@ -322,7 +511,7 @@ export function createJapan(catalog, enter, notice) {
       l = game.byId.get(r.id);
     if (!l && !plan) start(0);
     return `${btn('back', icon('left') + (loopGuide ? ' Kansai loop' : ' Network'), 'jp-link')}
-      <h2>${title(r)}</h2><p>${r.name} · ${r.km} km · ${r.limit} km/h</p>
+      <h2>${title(r)}</h2><p>${r.name} · ${r.km} km · ${game.limit(r)} km/h</p>
       <div class="jp-between jp-caption">Daily demand <span>${r.market}</span></div>
       ${demand(r)}${demand(r, r.b)}
 
@@ -340,7 +529,8 @@ export function createJapan(catalog, enter, notice) {
         }
         ${l.fleet.map((t, i) => operating(l, t, i)).join('')}
         ${l.fleet.length === 1 ? btn('plan:1', icon('plus') + ' Add a second track & train', 'jp-primary') : ''}
-        ${!l.extended && r.platform < 105 ? btn('extend', 'Extend platforms · ¥25m + 1 rail', 'jp-flat', game.s.cash < 25000 || game.s.rail < 1) : ''}
+        ${!l.extended && r.platform < 105 ? btn('extend', 'Extend platforms · ¥25m + 1 rail', 'jp-flat', !game.creative && (game.s.cash < 25000 || game.s.rail < 1)) : ''}
+        ${pair('Minutes held on this line', n(l.delayed * 12))}
         ${pair('Total delivered', n(l.riders) + ' riders · ' + n(l.tonnes) + ' t')}
         ${pair('Lifetime operating profit', money(l.profit))}`
       }
@@ -348,10 +538,21 @@ export function createJapan(catalog, enter, notice) {
       <div class="jp-actions">${[r.a, r.b].map((v) => btn('city:' + v, v)).join('')}</div>`;
   }
   function buy() {
-    return btn('supply', 'Buy 3 rail · ' + money(supplyCost), 'jp-flat', game.s.cash < supplyCost);
+    return btn(
+      'supply',
+      'Buy 3 rail · ' + money(supplyCost),
+      'jp-flat',
+      !game.creative && game.s.cash < supplyCost,
+    );
   }
   function company() {
     const s = game.s;
+    const fleet = game.lines.flatMap((l) => l.fleet);
+    const moving = fleet.filter((t) => !t.waiting);
+    const seats = moving.filter((t) => !models[t.model].freight);
+    const capacity = seats.reduce((sum, t) => sum + models[t.model].capacity, 0);
+    const people = seats.reduce((sum, t) => sum + t.load, 0);
+
     return `<h2>Company</h2>
       <div class="jp-caption">Day ${game.day} · ${game.season[1]}</div>
       <p>${game.season[0]} demand is up 40% for ${7 - ((game.day - 1) % 7)} more days.</p>
@@ -362,17 +563,33 @@ export function createJapan(catalog, enter, notice) {
         ${pair('Profit today', money(s.today.income - s.today.expenses))}
         ${pair('Yesterday', money(s.yesterday.income - s.yesterday.expenses))}
         ${pair('Total invested', money(s.capital))}
+        ${pair('Upkeep & interest tonight', money(overhead(game)))}
+        ${pair('Running trains', moving.length + ' / ' + fleet.length)}
+        ${pair('Seats filled', capacity ? n(people) + ' · ' + Math.round((100 * people) / capacity) + '%' : '—')}
+        ${pair('Delivered today', n(s.today.riders) + ' riders · ' + n(s.today.tonnes) + ' t')}
       </div>
       <div class="jp-caption">${s.rail} rail supplies</div>
       <p>Earn 1 rail per day and 1 per ${n(supplyTonnes)} tonnes hauled. ${n(supplyTonnes - (s.tonnes % supplyTonnes))} t to the next supply.</p>
       ${buy()}
-      <div class="jp-caption">Fleet · ${game.lines.reduce((a, l) => a + l.fleet.length, 0)} trains</div>
+      ${business()}<div class="jp-caption" id="jp-fleet">Fleet · ${game.lines.reduce((a, l) => a + l.fleet.length, 0)} trains</div>
       ${game.lines.map((l) => btn('line:' + l.id, `<span><b>${title(routes[l.id])}</b><small>${l.fleet.map((t) => models[t.model].code + (t.loop ? ' ↻' : ' ↔')).join(' · ')} · ${money(l.profit)} net</small></span>${icon('right')}`, 'jp-item')).join('')}`;
   }
   function goals() {
     return `<h2>${game.s.won ? 'Japan united!' : 'Unite Japan'}</h2>
       <p>${game.s.won ? 'Day ' + game.s.won + ' · Keep building to open every line.' : 'Reach all three stars and meet both transport goals. Take as long as you like.'}</p>
       <div class="jp-box">${game.targets.map(([name, value, max]) => pair(name, value >= max ? '✓' : max === 1 ? 'Not linked' : n(value) + ' / ' + n(max)) + bar(value, max)).join('')}</div>
+      <div class="jp-caption">Company records</div>
+      ${Object.entries(measures)
+        .map(([key, [title, unit]]) => {
+          const record = game.s.records[key];
+          if (!record) return pair(title, '—');
+          const improvement = record.previous
+            ? ' · +' + Number((record.value - record.previous).toFixed(1)) + ' ' + unit
+            : '';
+          return `<div class="jp-task">${pair(title, record.value + ' ' + unit)}
+          <small>${models[record.model].code} · Day ${record.day}${improvement}</small></div>`;
+        })
+        .join('')}
       <div class="jp-caption">Milestone rewards</div>
       <p>Rewards go straight to your company.</p>
       ${game.rewards.map((g) => `<div class="jp-task">${pair(g.title, g.done ? '✓' : n(g.value) + ' / ' + n(g.max))}<small>${g.done ? 'Earned' : 'Reward'} · ${money(g.cash)} + ${g.rail} rail</small></div>`).join('')}`;
@@ -414,12 +631,12 @@ export function createJapan(catalog, enter, notice) {
       $('jp-bank'),
       btn(
         'bank',
-        `<span><small>Cash</small>${money(s.cash)}</span><span><small>Rail</small>${rail(s.rail)}</span>`,
+        `<span><small>Cash</small>${game.creative ? '∞' : money(s.cash)}</span><span><small>Rail</small>${rail(game.creative ? '∞' : s.rail)}</span>`,
       ),
     );
     update(
       $('jp-clock'),
-      `<b>Day ${game.day}${bar(s.clock % DAY, DAY)}</b>` +
+      `<b>Day ${game.day}<small class="jp-time">${clockText(s.clock)}</small>${bar(s.clock % DAY, DAY)}</b>` +
         rates
           .map((rate) =>
             btn(
@@ -454,7 +671,17 @@ export function createJapan(catalog, enter, notice) {
     );
     update(
       $('jp-scroll'),
-      tab === 'Goals' ? goals() : tab === 'Company' ? company() : route ? details() : overview(),
+      draft
+        ? builder()
+        : journey
+          ? connections()
+          : tab === 'Goals'
+            ? goals()
+            : tab === 'Company'
+              ? company()
+              : route
+                ? details()
+                : overview(),
     );
   }
   function events() {
@@ -477,6 +704,79 @@ export function createJapan(catalog, enter, notice) {
     const l = route && game.byId.get(route.id),
       t = l?.fleet[i];
     switch (cmd) {
+      case 'build':
+        list();
+        draft = { a: arg || 'Tokyo', b: null, way: [], fast: false, station: false };
+        atlas.focus(null);
+        sketch();
+        break;
+      case 'origin':
+        draft.a = arg;
+        sketch();
+        break;
+      case 'dest':
+        draft.b = arg || null;
+        draft.station = false;
+        sketch();
+        break;
+      case 'reset':
+        draft.b = null;
+        draft.way = [];
+        draft.station = false;
+        sketch();
+        break;
+      case 'undo':
+        if (draft.b) draft.b = null;
+        else draft.way.pop();
+        sketch();
+        break;
+      case 'station':
+        draft.station = !draft.station;
+        draft.b = null;
+        sketch();
+        break;
+      case 'gauge':
+        draft.fast = !!i;
+        sketch();
+        break;
+      case 'find':
+        list();
+        journey = { from: arg || 'Tokyo', to: null };
+        atlas.focus(null);
+        break;
+      case 'from':
+        journey.from = arg;
+        journey.to = null;
+        break;
+      case 'traffic':
+        journey.freight = !!i;
+        focusJourney();
+        break;
+      case 'to':
+        journey.to = arg;
+        focusJourney();
+        break;
+      case 'timing':
+        game.setPattern(t, Number(index));
+        break;
+      case 'upgrade':
+        game.platform(city);
+        break;
+      case 'project':
+        game.project(i);
+        break;
+      case 'mode':
+        game.s.mode = i;
+        break;
+      case 'sign':
+        game.sign(i);
+        break;
+      case 'loan':
+        game.loan();
+        break;
+      case 'repay':
+        game.repay();
+        break;
       case 'midori':
       case 'test':
         save();
@@ -553,7 +853,13 @@ export function createJapan(catalog, enter, notice) {
         dialog.close();
         return;
       case 'order':
-        if (game.order(route.id, plan.model, plan.slot)) {
+        if (draft ? game.construct(draft, plan.model) : game.order(route.id, plan.model, plan.slot)) {
+          if (draft) {
+            draft = null;
+            atlas.sketch(null);
+            route = routes[route.id];
+            atlas.focus(route);
+          }
           toast(l?.fleet[plan.slot]?.next != null ? 'Exchange booked' : title(route) + ' is running');
           plan = null;
           atlas.invalidate();
@@ -583,35 +889,101 @@ export function createJapan(catalog, enter, notice) {
           toast(t.loop ? 'Loop is running' : 'Shuttle is running');
         break;
       case 'drive':
-      case 'ride': {
-        const r = routes[t.edge],
-          m = models[t.model];
-        save();
-        enter(cmd, {
-          t,
-          limit: r.limit,
-          destination: t.reverse ? r.a : r.b,
-          manifest: t.load + (m.freight ? ' t' : ' riders'),
-          done: false,
-        });
-        return;
-      }
+      case 'board':
+      case 'ride':
+        return visit(t, cmd);
     }
     events();
     save();
     render();
+    if (cmd === 'fleet') $('jp-fleet')?.scrollIntoView({ block: 'start' });
   });
-  function tick(dt, shift) {
+  function visit(t, mode) {
+    if (!t || t.waiting) return;
+    const r = routes[t.edge],
+      m = models[t.model],
+      origin = t.reverse ? r.b : r.a,
+      destination = t.reverse ? r.a : r.b;
+    const size = (name) => {
+      const base = ['Osaka', 'Tokyo', 'Nagoya', 'Sapporo', 'Yokohama'].includes(name) ? 3 : 0;
+      return Math.min(
+        6,
+        base + Math.floor(game.s.towns[name].growth / 1900) + game.s.towns[name].platforms - 1,
+      );
+    };
+    save();
+    enter(mode, {
+      t,
+      edge: t.edge,
+      reverse: t.reverse,
+      origin,
+      destination,
+      limit: game.limit(r),
+      km: r.km,
+      seed: r.id + 1,
+      tracks: game.byId.get(r.id).fleet.length,
+      profile: profile(r, t.reverse),
+      start: size(origin),
+      end: size(destination),
+      platform: mode === 'board',
+      industry: [origin, destination].map((name) => industrialLevel(game.s.towns[name])),
+      crowd: m.freight ? 0 : t.load,
+      sky: 0,
+      resumeSpeed: t.speed,
+      progress: mode === 'board' ? 0 : (t.precise ?? t.ticks / t.duration),
+      manifest: t.load + (m.freight ? ' t' : ' riders'),
+      done: false,
+    });
+  }
+  function tick(dt, shift, state) {
     if (dialog.open) return;
-    fraction += ((dt * DAY) / 45) * (shift ? 1 : game.s.rate);
+    if (shift) {
+      const t = shift.t;
+      if (!shift.done) {
+        t.precise = Math.min(0.99999, state.position / (shift.km * 1000));
+        t.ticks = Math.floor(t.precise * t.duration);
+        t.speed = state.speed;
+        game.record('speed', Math.round(state.speed), t);
+      }
+      // Scale other services to the same clock as the physical trip.
+      fraction +=
+        (dt * state.timeScale * t.duration * Math.min(shift.limit, models[t.model].speed)) /
+        (3600 * shift.km);
+    } else fraction += ((dt * DAY) / 45) * game.s.rate;
     while (fraction >= 1) {
       game.step(shift?.t);
       fraction--;
     }
+    if (shift?.tracks === 2) {
+      // Draw only a real second service occupying this corridor. Its
+      // progress uses the same tick interpolation as the moving map marker.
+      shift.passing = null;
+      for (const line of game.lines)
+        for (const train of line.fleet) {
+          if (train === shift.t || train.edge !== shift.edge || train.waiting) continue;
+          const reverse = train.reverse !== shift.reverse;
+          const progress = train.precise ?? (train.ticks + fraction) / train.duration;
+          const metres = (reverse ? 1 - progress : progress) * shift.km * 1000;
+          if (Math.abs(metres - state.position) < 940)
+            shift.passing = [
+              train.model,
+              metres,
+              reverse,
+              Math.min(models[train.model].speed, shift.limit) / 3.6,
+            ];
+        }
+    }
     if (!shift) {
       events();
       const active = route && game.byId.get(route.id)?.fleet.find((t) => t.loop);
-      atlas.draw(route, fraction, city, loopGuide ? kansai : active?.loop.map((leg) => leg.id) || []);
+      const via =
+        journey && (journey.freight ? game.shipments : game.trips).get(journey.from)?.get(journey.to);
+      atlas.draw(
+        draft ? null : route,
+        fraction,
+        city,
+        via ? via.legs.map((v) => v.id) : loopGuide ? kansai : active?.loop.map((leg) => leg.id) || [],
+      );
       if ((refresh -= dt) <= 0) {
         render();
         refresh = 0.35;
@@ -636,6 +1008,7 @@ export function createJapan(catalog, enter, notice) {
   }
   return {
     tick,
+    visit,
     save,
     show,
     deliver,

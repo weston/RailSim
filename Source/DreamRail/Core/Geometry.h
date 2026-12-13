@@ -33,11 +33,14 @@ inline V speedDial(Spec s,bool rear=false){
     return {-(rear?s.rearNose():s.nose())+.937,.22*s.halfWidth()/1.65,2.736+s.cabRise()};
 }
 inline double speedAngle(double mps){return (124.-248.*(mps*3.6/200.))*pi/180.;}
+Model buildRoadCar(bool van);
+Model buildTraveller(bool luggage);
 Model buildStation();
 inline constexpr int lineSections=4;
 Model buildServiceSection(int index,int section);
 Model buildDistrict(int town,int level);
 Model buildLandscape(int segment);
+Model buildCorridor(const Corridor& path,int segment);
 inline std::array<double,4> axles(const Spec& s){
     double offset=s.conventional()?3.15:4.7;
     return {-offset+1.15,-offset-1.15,offset+1.15-s.length(),offset-1.15-s.length()};

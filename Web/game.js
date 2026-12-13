@@ -127,6 +127,7 @@ async function play() {
       if (run) {
         if (!core.beginRun(run.t.model, run.limit, run.t.load, mode === 'drive')) return;
         shift = run;
+        if (!core.useRoute(run)) throw Error('Could not prepare this survey. Return to the map.');
       } else core.command(mode === 'test' ? 'test' : 'manage', 0);
       clear();
       onMap = false;
@@ -136,7 +137,10 @@ async function play() {
     } catch (e) {
       console.error(e);
       notice(e.message);
-      if (shift) core.endRun();
+      if (shift) {
+        scene?.release();
+        core.endRun();
+      }
       shift = null;
       onMap = true;
       $('ui').hidden = canvas.hidden = true;
@@ -149,7 +153,10 @@ async function play() {
   }
   function toMap() {
     save();
-    if (shift) core.endRun();
+    if (shift) {
+      scene?.release();
+      core.endRun();
+    }
     shift = null;
     clear();
     onMap = true;
@@ -178,6 +185,18 @@ async function play() {
     if (onMap) return;
     if (name === 'japan' || (shift && ['manage', 'home', 'test'].includes(name))) return toMap();
     if (shift && name === 'gallery') return;
+    if (shift && name === 'sky') {
+      shift.sky = (shift.sky + 1) % 5;
+      refresh();
+      return;
+    }
+    if (shift && name === 'continue') {
+      const mode = shift.t.waiting ? 'map' : 'ride';
+      const next = shift.t;
+      toMap();
+      if (mode === 'ride') japan.visit(next, mode);
+      return;
+    }
     if (shift && name === 'view' && value === 1 && state.auto) core.command('auto', 0);
     if (name === 'gallery') {
       if (state.active >= 0 || (!state.office && state.onboard)) return;
@@ -381,7 +400,7 @@ async function play() {
     const dt = Math.min(0.25, Math.max(0, (now - last) / 1000));
     last = now;
     if (!document.hidden && !opening) {
-      if (onMap || shift) japan.tick(dt, shift);
+      if (onMap) japan.tick(dt);
       if (onMap) {
         requestAnimationFrame(frame);
         return;
@@ -406,7 +425,10 @@ async function play() {
       // Copy this borrowed view before sync can allocate new Wasm memory.
       const cam = camera.slice();
       state = core.status();
-      if (shift && state.position >= catalog.distance - 2 && state.speed < 0.05) japan.deliver(shift);
+      if (shift) {
+        japan.tick(dt, shift, state);
+        if (state.position >= shift.km * 1000 - 2 && state.speed < 0.05) japan.deliver(shift);
+      }
       state.shift = shift;
       scene.sync(state);
       if (now >= uiTime) {

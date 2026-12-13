@@ -1,4 +1,4 @@
-import { cities, destinations, routes } from './routes.js';
+import { destinations } from './routes.js';
 import { coast } from './coast.js';
 import { file } from './files.js';
 
@@ -52,6 +52,8 @@ function landPath() {
 // The static relief, tracks and label placement are cached separately from
 // the train markers. No map API, network requests or account needed.
 export function createAtlas(canvas, game, pick) {
+  const { cities, routes } = game;
+  let drawing = null;
   const c = canvas.getContext('2d'),
     back = document.createElement('canvas'),
     g = back.getContext('2d');
@@ -94,10 +96,14 @@ export function createAtlas(canvas, game, pick) {
   }
   function focus(r) {
     if (!r) return change(1);
-    const a = cities[r.a],
-      b = cities[r.b];
+    const longitudes = r.path.map((p) => p[0]),
+      latitudes = r.path.map((p) => p[1]);
+    const a = [Math.min(...longitudes), Math.min(...latitudes)];
+    const b = [Math.max(...longitudes), Math.max(...latitudes)];
     center = between(a, b, 0.5);
-    z = Math.min(16, Math.max(2.5, 7 / (distance(a, b) + 0.2)));
+    const unit = Math.min(w / 16.7, (h - 62) / 15.4);
+    const fit = Math.min((w - 96) / (0.91 * (b[0] - a[0]) + 0.2), (h - 122) / (b[1] - a[1] + 0.2));
+    z = unit > 0 ? Math.max(1, Math.min(18, fit / unit)) : 1;
     dirty = true;
   }
   function stroke(color, width, dash = []) {
@@ -215,6 +221,7 @@ export function createAtlas(canvas, game, pick) {
     } else circle(p, z > 2 ? 4 : 3, '#edf8ec', '#183946', 1.6);
   }
   function label(name) {
+    if (!cities[name]) return;
     const [x, y] = xy(cities[name]);
     if (x < 0 || x > w || y < 0 || y > h) return;
     const star = destinations.includes(name),
@@ -293,6 +300,14 @@ export function createAtlas(canvas, game, pick) {
                 ? 1
                 : 0;
     [...routes].sort((a, b) => weight(a) - weight(b)).forEach(track);
+    if (drawing) {
+      const path = drawing.path.map(xy);
+      g.beginPath();
+      path.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+      stroke('#092638', 9);
+      stroke('#ffce68', 4, [7, 5]);
+      for (const p of drawing.points) circle(xy(p), 6, '#ffce68', '#092638', 2);
+    }
     const all = Object.keys(cities);
     all.forEach(station);
     const neighbors = origin
@@ -332,7 +347,7 @@ export function createAtlas(canvas, game, pick) {
     for (const l of game.lines) {
       for (const t of l.fleet) {
         const path = lines.find((v) => v.r.id === t.edge).path;
-        const pos = (t.ticks + fraction) / t.duration;
+        const pos = t.waiting ? 0 : (t.precise ?? (t.ticks + fraction) / t.duration);
         const p = along(path, t.reverse ? 1 - pos : pos);
         const q = along(path, t.reverse ? 1 - pos - 0.01 : pos + 0.01);
         c.save();
@@ -416,8 +431,8 @@ export function createAtlas(canvas, game, pick) {
     const p = point(e);
     if (!drag) {
       const target = hit(p);
-      if (e.pointerType === 'mouse') tooltip(target, p);
-      canvas.style.cursor = target ? 'pointer' : 'grab';
+      if (e.pointerType === 'mouse') tooltip(drawing && typeof target !== 'string' ? null : target, p);
+      canvas.style.cursor = drawing ? 'crosshair' : target ? 'pointer' : 'grab';
       if (target !== hover) {
         hover = target;
         dirty = true;
@@ -434,7 +449,20 @@ export function createAtlas(canvas, game, pick) {
     const p = point(e);
     if (distance(p, drag.start) < 6) {
       const target = hit(p);
-      if (target) pick(target);
+      if (drawing) {
+        const coord = [center[0] + (p[0] - w / 2) / (scale * 0.91), center[1] - (p[1] - mid) / scale];
+        if (typeof target === 'string') pick(target);
+        else {
+          g.save();
+          g.resetTransform();
+          const onLand = g.isPointInPath(land, coord[0], -coord[1], 'evenodd');
+          g.restore();
+          pick(
+            coord.map((v) => Math.round(v * 10000) / 10000),
+            onLand,
+          );
+        }
+      } else if (target) pick(target);
     }
     drag = null;
     hover = null;
@@ -459,6 +487,10 @@ export function createAtlas(canvas, game, pick) {
   );
   return {
     draw,
+    sketch(points, path = points) {
+      drawing = points ? { path, points } : null;
+      dirty = true;
+    },
     focus,
     station: (name) => {
       center = [...cities[name]];
