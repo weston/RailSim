@@ -61,7 +61,13 @@ void Motion::advance(const Spec& s,const Controls& input,double dt,int direction
 }
 void Journey::home(){auto old=train;*this=Journey{};train=old;}
 void Journey::look(double h,double v){
-    yaw+=h; tilt=std::clamp(tilt+v,-1.31,1.31);
+    yaw+=h;
+    // Positive input looks up. Orbit cameras point back at the train, so
+    // lower the eye toward the horizon instead of tilting it down from above.
+    if(view==View::Chase || view==View::Design)
+        tilt=std::clamp(tilt-v,0.,1.31);
+    else
+        tilt=std::clamp(tilt+v,-1.31,1.31);
 }
 void Journey::change(View target){
     if(target==View::Design && (run.position!=0 || run.speed>0 || onboard))return;

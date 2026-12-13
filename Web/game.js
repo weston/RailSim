@@ -6,6 +6,7 @@ import { createHud } from './hud.js';
 const $ = (id) => document.getElementById(id);
 const canvas = $('world');
 const storageKey = 'DreamRail.Midori.company-v2';
+const dragKey = 'DreamRail.invertVerticalDrag';
 const progress = (text) => {
   $('progress').textContent = text;
 };
@@ -95,6 +96,12 @@ function audio(core) {
 async function play() {
   const core = await start({ locateFile: file });
   const save = storage(core);
+  let inverted = false;
+  try {
+    inverted = localStorage.getItem(dragKey) === 'true';
+  } catch {
+    // Keep the control usable in browsers that block storage.
+  }
   const catalog = core.catalogue();
   const hud = createHud(catalog),
     sound = audio(core);
@@ -113,7 +120,7 @@ async function play() {
   function refresh() {
     state = core.status();
     scene.sync(state);
-    hud.refresh(state, sound.muted, scene.compact);
+    hud.refresh(state, sound.muted, scene.compact, inverted);
     dirty = true;
   }
   refresh();
@@ -142,7 +149,14 @@ async function play() {
     if (name === 'sound') sound.toggle();
     else if (name === 'options') hud.options();
     else if (name === 'quality') scene.quality();
-    else if (name === 'collapse') hud.toggle();
+    else if (name === 'dragDirection') {
+      inverted = value === 1;
+      try {
+        localStorage.setItem(dragKey, String(inverted));
+      } catch {
+        notice('Drag direction changed for this session only.');
+      }
+    } else if (name === 'collapse') hud.toggle();
     else {
       if (!core.command(name, value)) return;
       if (['finish', 'purchase', 'fare', 'manage', 'test'].includes(name)) save();
@@ -174,7 +188,7 @@ async function play() {
   canvas.addEventListener('pointermove', (event) => {
     if (drag?.id !== event.pointerId) return;
     dx -= (event.clientX - drag.x) * 0.004;
-    dy -= (event.clientY - drag.y) * 0.004;
+    dy += (drag.y - event.clientY) * (inverted ? -0.004 : 0.004);
     drag.x = event.clientX;
     drag.y = event.clientY;
     dirty = true;
@@ -330,7 +344,7 @@ async function play() {
       state = core.status();
       scene.sync(state);
       if (now >= uiTime) {
-        hud.refresh(state, sound.muted, scene.compact);
+        hud.refresh(state, sound.muted, scene.compact, inverted);
         uiTime = now + 100;
       }
       if (now >= saveTime + 5000) {

@@ -57,9 +57,9 @@ val status() {
     return object({
         {"office",val(play.office)},{"editing",val(play.editing())},{"ordering",val(ordering)},
         {"active",val(play.active)},{"focus",val(play.focus)},{"survey",val(play.survey)},
-        {"quote",val(double(play.quote()))},{"advice",val(c.advice())},
+        {"quote",val(double(play.quote()))},{"advice",val(std::string(c.advice()))},
         {"design",design(j.train)},{"prototype",design(play.workshop().train)},
-        {"onboard",val(j.onboard)},{"view",val(int(j.view))},{"hint",val(j.hint())},{"deck",val(j.deck)},
+        {"onboard",val(j.onboard)},{"view",val(int(j.view))},{"hint",val(std::string(j.hint()))},{"deck",val(j.deck)},
         {"speed",val(j.run.speed*3.6)},{"position",val(j.run.position)},{"openDoor",val(j.run.open)},
         {"auto",val(j.run.automatic)},{"day",val(c.day())},{"rate",val(c.rate)},{"fare",val(c.fare)},
         {"open",val(c.open)},{"slots",val(c.slots())},{"cash",val(double(c.cash()))},

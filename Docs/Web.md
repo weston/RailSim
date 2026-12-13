@@ -33,6 +33,8 @@ While you ride a company train, **Drive** takes control and **Auto** hands it ba
 | Pause or choose 1×, 4× or 12× | Space or 1 through 3 at the company |
 | Lower or raise ticket price | Minus or equals at the company |
 
+Drag up to look up and down to look down. In **Outside**, dragging up brings the camera down toward train height, keeping the train in view. To reverse vertical movement, select **Settings → When I drag up → Look down**. The browser remembers this choice for mouse and touch independently of your company save.
+
 Tap the speaker to mute audio. The settings button switches between **High detail** and **Light**. Light mode caps resolution and disables dynamic shadows. The small-screen controls support tapping, holding and dragging. Free walking needs a keyboard or controller. Testing has covered desktop Chrome and Playwright WebKit at desktop and phone-sized viewports. Physical phones, tablets, controllers, Edge and the Safari application have not been verified.
 
 ### Saves

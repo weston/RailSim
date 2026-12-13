@@ -17,7 +17,34 @@ static void checkMesh(const Model& m){
 }
 #include "FleetTests.h"
 #include "CompanyTests.h"
+static void checkVerticalLook(){
+    for(View view:{View::Walk,View::Driver,View::Seat,View::Chase,View::Design}){
+        Journey j;
+        j.onboard=view==View::Driver || view==View::Seat;
+        j.change(view);
+        assert(j.view==view);
+        auto pitch=[&]{
+            auto camera=j.camera();
+            return (camera.target-camera.eye).unit().z;
+        };
+        double start=pitch();
+        j.look(0,.04);
+        assert(pitch()>start);
+        j.look(0,-.08);
+        assert(pitch()<start);
+        j.look(0,.04);
+        assert(std::abs(pitch()-start)<1.e-8);
+        if(view==View::Chase || view==View::Design){
+            j.look(0,2.);
+            assert(j.camera().eye.z>=platform);
+            double limit=pitch();
+            j.look(0,-.02);
+            assert(pitch()<limit);
+        }
+    }
+}
 int main(){
+    checkVerticalLook();
     checkCompany();
     checkFleet();
     Spec s;

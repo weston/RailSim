@@ -81,6 +81,10 @@ try {
   await shot('Cab');
   await click('view', 3);
   await shot('Chase');
+  await click('options');
+  assert.equal(await action('dragDirection', 0).getAttribute('aria-pressed'), 'true');
+  await click('dragDirection', 1);
+  await page.getByRole('button', { name: 'Done' }).click();
   await click('manage');
   await click('gallery');
   await click('group', 5);
@@ -97,6 +101,10 @@ try {
   assert.equal(await page.locator('.service').count(), 2);
   assert.match(await page.innerText('#panel'), /EH500/);
   assert.equal(await page.locator('#notice:visible').count(), 0);
+  await click('options');
+  assert.equal(await action('dragDirection', 1).getAttribute('aria-pressed'), 'true');
+  await click('dragDirection', 0);
+  await page.getByRole('button', { name: 'Done' }).click();
   console.log('Freight operation, camera handoff and autosave reload passed');
   await click('test');
   await click('gallery');
@@ -106,6 +114,7 @@ try {
   await click('action');
   await action('view', 1).waitFor();
   await click('view', 1);
+  assert.match(await page.textContent('#hint'), /↑\s+Power\s+↓\s+Brake/);
   const fps = await page.evaluate(async () => {
     const intervals = [];
     let last = await new Promise(requestAnimationFrame);

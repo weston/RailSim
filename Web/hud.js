@@ -148,7 +148,7 @@ export function createHud(catalog) {
       </div></div>`;
   }
 
-  function refresh(s, muted, compact) {
+  function refresh(s, muted, compact, inverted) {
     const key = [
       s.office,
       s.editing,
@@ -165,6 +165,7 @@ export function createHud(catalog) {
       s.survey,
       muted,
       compact,
+      inverted,
       minimized,
       settingsOpen,
       ...s.trains.map((t) => t.design.series),
@@ -182,6 +183,11 @@ export function createHud(catalog) {
         (settingsOpen
           ? `<aside class="settings glass"><b>Graphics</b>${btn('quality', compact ? 'Light' : 'High detail')}
           <small>Use Light for smoother play on slower devices.</small>
+          <b id="drag-label">When I drag up</b>
+          <div class="drag-options" role="group" aria-labelledby="drag-label">
+            <button data-action="dragDirection" data-value="0" aria-pressed="${!inverted}" class="${sel(!inverted)}">Look up</button>
+            <button data-action="dragDirection" data-value="1" aria-pressed="${inverted}" class="${sel(inverted)}">Look down</button>
+          </div>
           <b>Controls</b><small>Drag to look around. Walk with WASD. Press E to board, A for Auto, and H for the horn. Use ↑ for power and ↓ to brake.</small>
           ${btn('options', 'Done')}</aside>`
           : '');
