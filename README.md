@@ -1,5 +1,7 @@
 # DreamRail · Midori Railway
 
+**[Play DreamRail on GitHub Pages](https://weston.github.io/RailSim/)** · [Browser controls](Docs/Web.md)
+
 Run passenger and freight trains between Aobane and Hinode. Choose from [48 Japanese-inspired models](Docs/Fleet.md) and try them on the free 1.28 km test track. Use ticket sales and delivery payments to grow your fleet. The graphics are still in development and remain below the photographic target.
 
 ![DreamRail company screen in Chrome](Docs/Captures/WebCompany.jpg)

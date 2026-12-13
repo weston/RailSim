@@ -4,6 +4,8 @@
 
 ## Playing
 
+[Play DreamRail on GitHub Pages](https://weston.github.io/RailSim/). The first visit downloads the game and assets. Progress is stored in the browser you use to play. The hosted game starts with a separate company from the local and offline editions.
+
 Open a packaged **DreamRail.html** in a desktop browser to play directly from disk. The single file contains the simulation, scenery, textures, train gallery and renderer. No account or network connection is needed. You can also run the web launcher in a source checkout. Both editions require JavaScript, WebAssembly, ES modules and hardware-accelerated WebGL 2.
 
 **Test track** is free. Select a train, choose **Try train**, then **Board**. The walk takes several seconds. Choose **Drive** and hold **Power**, or choose **Auto** to leave the driving to the crew. To try another train, choose **Return** at the bottom of the screen. The test line is 1.28 km long. Some of the fastest trains cannot reach their top speed before braking.
@@ -38,6 +40,8 @@ Tap the speaker to mute audio. The settings button switches between **High detai
 The browser uses local storage under `DreamRail.Midori.company-v2`. Progress saves every five seconds, after purchases and on leaving the page. A failed read or a conflicting save in a different tab disables writes for the session. Moving a standalone file, switching browser profiles, opening a different address or clearing site data can give you a separate or empty company. Use the same local server address for repeat play if your browser limits storage for local files. The native and web players have independent saves.
 
 ## Build and test
+
+The [Publish DreamRail workflow](../.github/workflows/pages.yml) builds and deploys the contents of `BuildLocal/Web` to GitHub Pages when the browser code, simulation, artwork, web build script or workflow changes on `main`. To republish the current version, run **Publish DreamRail** from the repository's Actions tab on `main`.
 
 Run from the repository root in Bash on a Mac with Git, Python 3 and curl. The build script fetches Emscripten SDK 4.0.23 into `BuildLocal/emsdk` and uses its Node.js installation. The npm lockfile pins Three.js 0.180.0, esbuild 0.25.11 and playwright-core 1.56.1. First build and WebKit test need network access. All other assets are in Git. No changes to shell startup files are needed.
 
