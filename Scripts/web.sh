@@ -1,0 +1,57 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+out="$PWD/BuildLocal/Web"
+sdk="$PWD/BuildLocal/emsdk"
+mkdir -p "$out"
+mode="${1:-build}"
+case "$mode" in
+    build|run|serve|test|package|test-offline) ;;
+    *) echo "Usage: $0 [build|run|serve|test|package|test-offline]" >&2; exit 2 ;;
+esac
+
+setup() {
+    if [[ ! -e "$sdk/emsdk" ]]; then
+        git clone --depth 1 --branch 4.0.23 https://github.com/emscripten-core/emsdk.git "$sdk"
+    fi
+    if [[ ! -e "$sdk/.emscripten" ]]; then
+        (cd "$sdk" && ./emsdk install 4.0.23 && ./emsdk activate 4.0.23)
+    fi
+    export EMSDK_QUIET=1
+    source "$sdk/emsdk_env.sh"
+    if [[ ! -e Web/node_modules/.ready || Web/package-lock.json -nt Web/node_modules/.ready || Web/package.json -nt Web/node_modules/.ready ]]; then
+        (cd Web && npm ci --ignore-scripts --no-audit --no-fund && touch node_modules/.ready)
+    fi
+}
+
+if [[ "$mode" == package || "$mode" == test* || "$mode" == build || ! -e "$out/.built" ]] ||
+    [[ ! -f "$out/index.html" || ! -f "$out/core.wasm" || ! -f "$out/core.mjs" ]] ||
+    [[ -n "$(find Source/DreamRail/Core Art Web Scripts/web.sh -name node_modules -prune -o -type f -newer "$out/.built" -print -quit )" ]]; then
+    setup
+    if [[ "$mode" == build || ! -f "$out/core.wasm" || ! -f "$out/core.mjs" ]] ||
+        [[ -n "$(find Source/DreamRail/Core Web/Bridge.cpp Scripts/web.sh -newer "$out/core.wasm" -print -quit)" ]]; then
+        em++ -std=c++20 -O3 -Wall -Wextra -Werror -ISource/DreamRail/Core \
+            Source/DreamRail/Core/*.cpp Web/Bridge.cpp -lembind -sMODULARIZE -sEXPORT_ES6 \
+            -sALLOW_MEMORY_GROWTH -sINITIAL_MEMORY=32MB -sSTACK_SIZE=1MB \
+            -sENVIRONMENT=web -sFILESYSTEM=0 -o "$out/core.mjs"
+    fi
+    mkdir -p "$out/Art/Fleet" "$out/vendor"
+    cp Art/{*.png,*_diff_1k.jpg,*_alpha_1k.jpg,*_rough_1k.jpg,*_nor_gl_1k.jpg,sky.hdr,SOURCES.md} "$out/Art/"
+    cp Art/Fleet/*.jpg "$out/Art/Fleet/"
+    three=Web/node_modules/three
+    cp "$three"/build/three.{module,core}.min.js "$three"/examples/jsm/loaders/HDRLoader.js "$out/vendor/"
+    cp "$three"/LICENSE "$out/vendor/THREE-LICENSE.txt"
+    cp Web/*.js Web/*.css Web/index.html "$out/"
+    touch "$out/.built"
+fi
+if [[ "$mode" == test-offline || ( "$mode" == test && "${BROWSER:-}" == webkit ) ]]; then
+    export PLAYWRIGHT_BROWSERS_PATH="$PWD/BuildLocal/playwright"
+    node Web/node_modules/playwright-core/cli.js install webkit
+fi
+case "$mode" in
+    test-offline) node Web/package.mjs && node Web/offline-test.mjs ;;
+    build) echo "Browser files in $out" ;;
+    test) node Web/test.mjs ;;
+    package) node Web/package.mjs ;;
+    run|serve) exec python3 Scripts/web_server.py "$mode" ;;
+esac

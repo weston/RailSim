@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict';
+import { pathToFileURL } from 'node:url';
+import { chromium, webkit } from 'playwright-core';
+
+for (const engine of [chromium, webkit]) {
+  const browser = await engine.launch(engine === chromium ? { channel: 'chrome' } : {});
+  try {
+    // Offline emulation in WebKit also blocks file: navigation, even to a text file.
+    // Deny all network routes explicitly in both browser engines.
+    const page = await browser.newPage({ offline: engine === chromium, viewport: { width: 1180, height: 780 } });
+    await page.route(/^https?:/, (route) => route.abort());
+    const errors = [];
+    page.on('pageerror', (error) => {
+      console.error(error);
+      errors.push(error);
+    });
+    page.on('request', (r) => {
+      if (/^https?:/.test(r.url())) errors.push(r.url());
+    });
+    await page.goto(pathToFileURL('BuildLocal/DreamRail.html').href);
+    await page.locator('[data-action="test"]').click({ timeout: 20000 });
+    await page.locator('[data-action="gallery"]').click();
+    await page.locator('[data-action="group"][data-value="1"]').click();
+    await page.waitForFunction(() =>
+      [...document.querySelectorAll('.card img')].every((img) => img.naturalWidth),
+    );
+    await page.locator('[data-action="select"][data-value="20"]').click();
+    await page.locator('[data-action="finish"]').click();
+    await page.locator('[data-action="action"]').click();
+    await page.locator('[data-action="view"][data-value="1"]').click();
+    await page.locator('[data-action="auto"]').click();
+    await page.waitForFunction(() => Number(document.getElementById('kph').textContent) > 2);
+    assert.deepEqual(errors, []);
+    console.log(engine.name(), 'offline D51 selected, boarded and moving without network requests');
+  } finally {
+    await browser.close();
+  }
+}

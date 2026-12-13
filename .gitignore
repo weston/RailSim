@@ -14,3 +14,4 @@
 **/__pycache__/
 *.pyc
 /Content/RailMaterials/
+/Web/node_modules/

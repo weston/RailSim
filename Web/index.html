@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0d2635" />
+    <title>DreamRail · Midori Railway</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="importmap">
+      { "imports": { "three": "./vendor/three.module.min.js" } }
+    </script>
+  </head>
+  <body>
+    <canvas id="world" aria-label="Midori Railway in 3D. Drag to look around."></canvas>
+    <div id="ui" hidden>
+      <header>
+        <div class="brand">
+          <svg width="44" height="32" viewBox="0 0 48 34" fill="none" aria-hidden="true">
+            <path fill="currentColor" d="M3 4h16c8 0 13 3 19 10H14l-3 4h30l4 6H2l3-5h1l5-9H0z" />
+            <path stroke="#5eebcf" stroke-width="3" d="M1 29h42" /></svg
+          >DreamRail
+        </div>
+        <nav id="nav" aria-label="Play modes"></nav>
+        <div id="settings"></div>
+      </header>
+      <main id="panel"></main>
+      <div id="transport"></div>
+      <div id="notice" role="status" hidden></div>
+    </div>
+    <dialog id="gallery" aria-label="Choose a train"></dialog>
+    <section id="loading" role="status">
+      <h1>DreamRail</h1>
+      <p id="progress">Starting the railway</p>
+      <progress aria-label="Loading"></progress>
+      <noscript>Enable JavaScript to play DreamRail.</noscript>
+    </section>
+    <script type="module" src="./game.js"></script>
+  </body>
+</html>
