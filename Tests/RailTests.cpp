@@ -18,8 +18,43 @@ static void checkMesh(const Model& m){
 }
 #include "FleetTests.h"
 #include "CompanyTests.h"
+static void checkInstruments(){
+    Spec express=preset(Series::N700S);
+    express.speedKmh=120;
+    assert(dialRange(express)==400);
+    assert(std::abs(speedAngle(200/3.6,express))<1.e-6);
+    assert(speedAngle(285/3.6,express)<0);
+    assert(speedAngle(410/3.6,express)==speedAngle(400/3.6,express));
+    Model parked;
+    buildWiper(parked,express,-1.);
+    for(int i=0;i<=12;i++){
+        Model sweep;
+        buildWiper(sweep,express,i/6.-1.);
+        checkMesh(sweep);
+        for(auto& [key,mesh]:sweep.meshes){
+            assert(mesh.indices==parked.meshes.at(key).indices);
+            for(auto v:mesh.vertices)assert(std::abs(v.y)<1.1 && v.x>-9 && v.x< -6);
+        }
+    }
+    Spec city=preset(Series::E235);
+    assert(dialRange(city)==200);
+    assert(speedAngle(-1,city)==speedAngle(0,city));
+    assert(std::abs(speedAngle(100/3.6,city))<1.e-6);
+    for(auto spec:{express,city}){
+        auto cab=buildCar(spec,Car::Lead);
+        const auto& face=cab.meshes.at(Panel).vertices;
+        assert(face.size()>=48*4+12);
+        for(auto v:face)assert(v.u>=0 && v.u<=1 && v.v>=0 && v.v<=1);
+        assert((face.front().v<.5f)==(spec.series==Series::N700S));
+    }
+    Model card;
+    card.decal(Crown,{0,0,1},{0,0,0},{0,1,0},{0,1,1},0,0,1,1);
+    auto& pts=card.meshes.at(Crown).vertices;
+    assert(pts[0].u==0&&pts[0].v==0&&pts[1].u==0&&pts[1].v==1);
+    assert(pts[2].u==1&&pts[2].v==1&&pts[3].u==1&&pts[3].v==0);
+}
 static void checkVerticalLook(){
-    for(View view:{View::Walk,View::Driver,View::Seat,View::Chase,View::Design}){
+    for(View view:{View::Walk,View::Driver,View::Seat,View::Chase,View::Fly,View::Design}){
         Journey j;
         j.onboard=view==View::Driver || view==View::Seat;
         j.change(view);
@@ -64,6 +99,7 @@ static void checkCorridor(){
     path.base=0;
     auto quiet=buildCorridor(path,0);
     checkMesh(quiet);
+    assert(quiet.meshes.count(Paving) && quiet.meshes.count(Crown));
     path.departure=6;
     path.industry[0]=2;
     path.tracks=2;
@@ -85,6 +121,14 @@ static void checkCorridor(){
     assert(j.walkCar==1);
     j.tick(.25,{1,0});
     assert(j.walkCar==0);
+    j.change(View::Fly);
+    auto initial=j.camera().eye;
+    j.fly(.1,1,1,1);
+    assert(j.interiorCar()==-1 && j.camera().eye.z>initial.z && (j.camera().eye-initial).norm()>1);
+    for(int i=0;i<600;++i)j.fly(.1,0.,1.,-1.);
+    assert(j.drone.z>=1. && std::abs(j.drone.y)<=79 && j.onboard);
+    j.change(View::Fly);
+    assert((initial-j.camera().eye).norm()<.001);
     j.change(View::Chase);
     j.run.position=1300;
     auto cam=j.camera();
@@ -100,6 +144,7 @@ static void checkCorridor(){
     assert(j.onboard);
 }
 int main(){
+    checkInstruments();
     checkCorridor();
     checkVerticalLook();
     checkCompany();

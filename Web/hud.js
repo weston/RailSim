@@ -1,5 +1,6 @@
 import { file } from './files.js';
 const paths = {
+  drone: 'M8 5h8v4H8zM2 4h4M18 4h4M4 4v5l5 3h6l5-3V4M7 17l2-5m8 5-2-5M10 15h4v4h-4z',
   sun: 'M8 12a4 4 0 1 0 8 0 4 4 0 1 0-8 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5',
   moon: 'M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z',
   rain: 'M6 14a4 4 0 1 1 0-8 6 6 0 0 1 11 1 3.5 3.5 0 0 1 1 7M9 13l-2 5m6-3-2 6m6-4-1 3',
@@ -41,6 +42,7 @@ const paths = {
   plus: 'M4 12h16M12 4v16',
   minus: 'M4 12h16',
   pause: 'M8 5v14m8-14v14',
+  play: 'M6 4l14 8-14 8z',
   grid: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
   camera: 'M2 7h5l2-3h6l2 3h5v13H2zM8 13a4 4 0 1 0 8 0 4 4 0 1 0-8 0',
   star: 'M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z',
@@ -69,6 +71,7 @@ const write = (id, value) => {
 };
 
 export function createHud(catalog) {
+  const touch = navigator.maxTouchPoints > 0 || matchMedia('(any-pointer: coarse)').matches;
   const { models, families } = catalog;
   const panel = $('panel'),
     bar = $('transport'),
@@ -163,9 +166,8 @@ export function createHud(catalog) {
       shift && s.auto
         ? btn('warp', icon('clock') + ' ' + s.timeScale + '×', { 1: 8, 8: 32, 32: 96, 96: 1 }[s.timeScale])
         : '';
-    const touch = navigator.maxTouchPoints > 0;
     const stick =
-      touch && s.view === 0
+      touch && (s.view === 0 || s.view === 6)
         ? `<div id="move-pad" aria-label="Move">
       ${icon('up')}${icon('right')}${icon('down')}${icon('left')}<div class="thumb">${icon('walk')}</div></div>`
         : '';
@@ -189,7 +191,8 @@ export function createHud(catalog) {
         view('seat', seat, 2) +
         view('walk', 'Walk', 0) +
         view('camera', 'Chase', 3) +
-        view('focus', 'Trackside', 4)
+        view('focus', touch ? 'Track' : 'Trackside', 4) +
+        view('drone', 'Fly', 6)
       : s.view === 0
         ? view('camera', 'Outside', 3)
         : view('walk', 'Platform', 0);
@@ -201,7 +204,7 @@ export function createHud(catalog) {
       <div class="track"><div id="where"></div></div></div>
       ${auxiliary ? '<div class="trip-tools glass">' + auxiliary + '</div>' : ''}
       ${stick}
-      <div class="driving glass ${!aboard ? 'platform-controls' : ''} ${touch && s.view === 0 ? 'on-foot' : ''}">
+      <div class="driving glass ${!aboard ? 'platform-controls' : ''} ${stick ? 'on-foot' : ''}">
         <span id="hint"></span>
         <div class="cab-views">${views}</div>
         <div class="cab-controls">
@@ -209,18 +212,22 @@ export function createHud(catalog) {
             !aboard
               ? (shift ? '' : btn('gallery', icon('grid') + ' Trains')) +
                 btn('action', icon('walk') + (s.view === 0 ? ' Board' : ' Platform'), 0, 'primary')
-              : drive
-                ? hold('horn', 'horn', d.steam ? 'Whistle' : 'Horn') +
-                  btn(
-                    'auto',
-                    icon('pilot') + (service && s.auto ? 'Take over' : s.auto ? 'Auto on' : 'Auto'),
-                    0,
-                    sel(s.auto),
-                  ) +
-                  (brakes
-                    ? hold('brake', 'down', 'Brake', 'brake') + hold('power', 'up', 'Power', 'primary')
-                    : '')
-                : ''
+              : s.view === 6
+                ? hold('rise', 'up', 'Rise') +
+                  hold('lower', 'down', 'Lower') +
+                  btn('recenter', icon('focus') + ' Center', 6, '', 'Center camera')
+                : drive
+                  ? hold('horn', 'horn', d.steam ? 'Whistle' : 'Horn') +
+                    btn(
+                      'auto',
+                      icon('pilot') + (service && s.auto ? 'Take over' : s.auto ? 'Auto on' : 'Auto'),
+                      0,
+                      sel(s.auto),
+                    ) +
+                    (brakes
+                      ? hold('brake', 'down', 'Brake', 'brake') + hold('power', 'up', 'Power', 'primary')
+                      : '')
+                  : ''
           }
         </div>
       </div>`;
@@ -264,6 +271,7 @@ export function createHud(catalog) {
             : btn('manage', icon('building') + ' Midori', 0, sel(s.office || s.active >= 0)) +
               btn('test', icon('rail') + ' Test track', 0, sel(!s.office && s.active < 0)));
       $('settings').innerHTML =
+        (!s.office && !s.editing ? glyph('photo', 'camera', 'Photo mode') : '') +
         glyph('sound', muted ? 'mute' : 'sound', muted ? 'Enable audio' : 'Mute audio') +
         glyph('options', 'settings', 'Settings') +
         (settingsOpen
@@ -274,7 +282,7 @@ export function createHud(catalog) {
             <button data-action="dragDirection" data-value="0" aria-pressed="${!inverted}" class="${sel(!inverted)}">Look up</button>
             <button data-action="dragDirection" data-value="1" aria-pressed="${inverted}" class="${sel(inverted)}">Look down</button>
           </div>
-          <b>Controls</b><small>${navigator.maxTouchPoints ? 'Move with your left thumb. Drag the view with your right thumb.' : 'Drag to look around. Walk with WASD. Press E to board, A for Auto, and H for the horn. Use ↑ for power and ↓ to brake.'}</small>
+          <b>Controls</b><small>${touch ? 'Move with your left thumb. Drag the view with your right thumb.' : 'Drag to look around. Walk with WASD. Press E to board, A for Auto, and H for the horn. Use ↑ for power and ↓ to brake.'}</small>
           ${btn('options', 'Done')}</aside>`
           : '');
       panel.hidden = !s.office;
@@ -384,9 +392,10 @@ export function createHud(catalog) {
                 ? 'Car ' + (s.walkCar + 1) + ' · WASD to walk'
                 : 'Hold Power or choose Auto · Assisted stop'
               : 'Board to continue';
-      if (navigator.maxTouchPoints && s.view === 0) {
+      if (touch && s.view === 0) {
         hint = s.onboard ? 'Car ' + (s.walkCar + 1) + ' of ' + s.design.cars : '';
       }
+      if (s.view === 6) hint = touch ? '' : 'WASD to fly · ↑ ↓ to change height';
       write('hint', hint);
     }
   }

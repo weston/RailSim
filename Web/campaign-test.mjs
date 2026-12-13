@@ -1,3 +1,4 @@
+import { stationNames } from './wayfinding.js';
 import { usage } from './capacity.js';
 import { trial } from './playbook.js';
 import { backup, decode } from './saves.js';
@@ -401,6 +402,7 @@ export async function campaignTest(page, shot) {
     return core.catalogue().models;
   });
   exercise(models);
+  for (const hub of Object.keys(cities)) assert.ok(stationNames[hub]);
   await shot('Japan');
   await click('guide');
   assert.match(await page.innerText('#jp-scroll'), /Kansai loop/);
@@ -481,7 +483,12 @@ export async function campaignTest(page, shot) {
   await page.locator('[data-action="auto"]').click();
   await page.waitForFunction(() => +document.getElementById('kph').textContent > 0);
   await page.locator('[data-action="warp"]').click();
-  await page.locator('[data-action="sky"]').click();
+  for (let i = 0; i < 3; i++) await page.locator('[data-action="sky"]').click();
+  await shot('WetCab');
+  await page.locator('[data-action="view"][data-value="2"]').click();
+  await shot('WetSeat');
+  await page.locator('[data-action="view"][data-value="3"]').click();
+  await shot('WetChase');
   await page.locator('#nav [data-action="japan"]').click();
   const resumed = await read();
   assert.ok(resumed.lines.at(-1).fleet[0].precise > 0 && resumed.records.speed.value > 0);

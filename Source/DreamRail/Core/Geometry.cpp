@@ -16,7 +16,9 @@ PBR material(Surface id,const Spec& spec) {
         {"Cedar",0x1d3b2f,0,.97},{"Leaf",0x425f32,0,.9},{"LeafTip",0x688141,0,.9},
         {"Rice",0x95a843,0,.86},{"Water",0x688b90,.52,.12},{"Timber",0x6a5040,.01,.81},
         {"Plaster",0xe0d5be,.01,.78},{"Shadow",0x22292d,.01,.99},{"Needles",0xffffff,0,.9},{"Aobane",0xffffff,.05,.37},{"Body",0xffffff,.27,.235},
-        {"Midori",0xffffff,.05,.37},{"Hinode",0xffffff,.05,.37}
+        {"Midori",0xffffff,.05,.37},{"Hinode",0xffffff,.05,.37},{"Panel",0xffffff,.05,.33},
+        {"Paving",0xd8ddec,.01,.8,1,0,"concrete_pavement_02"},
+        {"Crown",0xffffff,0,.94},{"Meadow",0xffffff,0,.94},{"Fixtures",0xffffff,.12,.24}
     };
     static_assert(sizeof(table)/sizeof(PBR)==Count);
     PBR result=table[id];
@@ -63,6 +65,14 @@ void Model::smooth(Surface s,V a,V b,V c,V d,V na,V nb,V nc,V nd){
 }
 void Model::quad(Surface s,V a,V b,V c,V d) {
     V n=(b-a).cross(d-a).unit();smooth(s,a,b,c,d,n,n,n,n);
+}
+// Corners in texture order, starting at top left and moving down first.
+void Model::decal(Surface surface,V a,V b,V c,V d,double u0,double v0,double u1,double v1){
+    quad(surface,a,b,c,d);
+    auto& vertices=meshes[surface].vertices;
+    auto* q=vertices.data()+vertices.size()-4;
+    q[0].u=q[1].u=float(u0);q[2].u=q[3].u=float(u1);
+    q[0].v=q[3].v=float(v0);q[1].v=q[2].v=float(v1);
 }
 static void block(Model& m,Surface s,V o,V a,V b,V c) {
     auto pair=[&](V x,V y,V z){

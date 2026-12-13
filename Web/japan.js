@@ -1320,6 +1320,8 @@ export function createJapan(catalog, enter, notice, midori) {
       destination,
       limit: game.limit(r),
       km: r.km,
+      service: r.name,
+      code: m.code,
       seed: r.id + 1,
       tracks: game.byId.get(r.id).fleet.length,
       profile: profile(r, t.reverse),

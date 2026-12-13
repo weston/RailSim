@@ -15,7 +15,7 @@ class Corridor {
     std::vector<V> samples;
 public:
     std::vector<Survey> terrain;
-    double distance=0,base=0;
+    double distance=0,base=0,boarding=-12.6;
     int seed=0,departure=0,arrival=0,tracks=1;
     std::array<int,2> industry{};
     bool urban(int segment)const;

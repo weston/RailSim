@@ -851,7 +851,7 @@ export class Network {
           !nat(resume.home) ||
           !nat(resume.slot) ||
           !nat(resume.view) ||
-          resume.view > 4 ||
+          (resume.view > 4 && resume.view !== 6) ||
           !nat(resume.sky) ||
           resume.sky > 4 ||
           typeof resume.auto !== 'boolean' ||

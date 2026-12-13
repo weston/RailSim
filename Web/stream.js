@@ -1,22 +1,12 @@
+import { stationSign, fixtures } from './wayfinding.js';
 import * as T from 'three';
 import { streets } from './life.js';
 
 function sign(base, city, next) {
-  const canvas = document.createElement('canvas');
-  canvas.width = 768;
-  canvas.height = 216;
-  const c = canvas.getContext('2d');
-  c.fillStyle = '#f6fbff';
-  c.fillRect(0, 0, 768, 216);
-  c.textAlign = 'center';
-  c.fillStyle = '#102534';
-  c.font = 'bold 79px sans-serif';
-  c.fillText(city, 384, 92, 720);
-  c.fillStyle = '#096853';
-  c.fillRect(0, 115, 768, 101);
-  c.fillStyle = '#ffffff';
-  c.font = 'bold 44px sans-serif';
-  c.fillText(next + '   →', 384, 181, 712);
+  const canvas = stationSign(document.createElement('canvas'), city, next);
+  return signage(base, canvas);
+}
+function signage(base, canvas) {
   const mat = base.clone();
   mat.map = mat.emissiveMap = new T.CanvasTexture(canvas);
   mat.map.flipY = false;
@@ -30,7 +20,7 @@ function showers() {
   for (let i = 0; i < vertices.length; i += 6) {
     const x = Math.random() * 52 - 26,
       y = Math.random() * 24 - 12,
-      z = Math.random() * 52 - 26;
+      z = (Math.random() < 0.5 ? -1 : 1) * (4.4 + Math.random() * 21.6);
     vertices.set([x, y, z, x + 0.04, y - 0.66, z - 0.02], i);
   }
   geometry.setAttribute('position', new T.BufferAttribute(vertices, 3));
@@ -84,9 +74,25 @@ export function streaming(core, root, model, base, scene, sun) {
     ambient.intensity = 0.7;
     if (!shift) return;
     materials = base.map((m) => {
+      if (m.name === 'Fixtures')
+        return signage(
+          m,
+          fixtures(
+            document.createElement('canvas'),
+            shift.origin,
+            shift.destination,
+            shift.service,
+            shift.code,
+          ),
+        );
       if (m.name === 'Midori') return sign(m, shift.origin, shift.destination);
       if (m.name === 'Hinode') return sign(m, shift.destination, shift.origin);
-      if (['Concrete', 'Tile', 'Water', 'Slate', 'Glass', 'Lamp', 'Linen'].includes(m.name)) return m.clone();
+      if (['Concrete', 'Paving', 'Tile', 'Water', 'Slate', 'Glass', 'Lamp', 'Linen'].includes(m.name)) {
+        const copy = m.clone();
+        copy.onBeforeCompile = m.onBeforeCompile;
+        copy.customProgramCacheKey = m.customProgramCacheKey;
+        return copy;
+      }
       return m;
     });
   }
@@ -134,7 +140,8 @@ export function streaming(core, root, model, base, scene, sun) {
       rain.visible = wet && !tunnel;
       materials.forEach((m, i) => {
         if (base[i] === m) return;
-        if (['Concrete', 'Tile', 'Slate'].includes(m.name)) m.roughness = wet ? 0.24 : base[i].roughness;
+        if (['Concrete', 'Paving', 'Tile', 'Slate'].includes(m.name))
+          m.roughness = wet ? 0.24 : base[i].roughness;
         if (m.name === 'Linen') m.emissiveIntensity = dark ? 0.57 : 0;
         if (m.name === 'Lamp') m.emissiveIntensity = night ? 4 : 2.5;
       });

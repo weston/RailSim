@@ -153,8 +153,23 @@ void cockpit(Model& m,const Spec& spec) {
     const V gauge{-L+.937,.22,2.736};
     m.tube(Silver,gauge+V{.01,0,0},gauge+V{.07,0,0},.142,64);
     m.tube(Rubber,gauge+V{.007,0,0},gauge+V{.012,0,0},.134,64);
+    // A circular dial sits behind the independent physical needle. The
+    // fascia and labels share a material with the three LCD cutouts.
+    for(int k=0;k<48;k++){
+        double a=(k+.001)*pi/48.,b=(k+.999)*pi/48.;
+        auto point=[&](double theta,int side){return gauge+V{.006,.133*std::cos(theta),side*.133*std::sin(theta)};};
+        m.decal(Panel,point(a,1),point(a,-1),point(b,-1),point(b,1),0.,0.,1.,1.);
+        auto& vv=m.meshes[Panel].vertices;
+        for(int j=0;j<4;j++){
+            auto& v=vv[vv.size()-4+j];
+            // Stay half a texel inside each panel even at the cardinal
+            // points where the float position can round beyond the dial.
+            v.u=float(.875-(v.y-gauge.y)*.1245/.133);
+            v.v=float((dialRange(spec)==400?.25:.75)-(v.z-gauge.z)*.249/.133);
+        }
+    }
     for(int mark=0;mark<=40;mark++){
-        double angle=speedAngle(mark*5./3.6);
+        double angle=speedAngle(mark*dialRange(spec)/40./3.6,spec);
         V radial{0,std::sin(angle),std::cos(angle)};
         V center=gauge+V{.004,0,0};
         m.beam(mark>33?RedLight:Light,center+radial*(mark%4?.114:.099),center+radial*.126,.003,.003);
@@ -176,18 +191,44 @@ void cockpit(Model& m,const Spec& spec) {
             m.box(Oak,{dx-.037,y,2.547},{.434,.421,.04});
             continue;
         }
-        m.box(Rubber,{dx,y,2.708},{.042,.461,.287});
-        m.box(Blue,{dx-.022,y,2.708},{.005,.414,.233});
-        for(int j=0;j<14;j++){
-            double value=.046+.05*(.5+.5*std::sin(y*9+j*.57));
-            m.box(j>11?Yellow:Display,{dx-.027,y+.162-.025*j,2.645+value*.5},{.005,.013,value});
+        int monitor=y>0?0:y>-.5?1:2;
+        double u=double(monitor)*.25;
+        auto label=[&](double x,double z,double w,double h,double top,double bottom){
+            m.decal(Panel,{x,y+w,z+h},{x,y+w,z-h},{x,y-w,z-h},{x,y-w,z+h},u+.001,top/512.,u+.249,bottom/512.);
+        };
+        m.box(Seal,{dx+.004,y,2.708},{.065,.467,.303});
+        m.box(Rubber,{dx-.026,y,2.708},{.018,.444,.265});
+        label(dx-.0352,2.708,.205,.115,1,143);
+        for(int side:{-1,1}){
+            m.box(Console,{dx-.039,y+.218*side,2.708},{.016,.016,.257});
+            m.box(Console,{dx-.039,y,2.708+side*.124},{.016,.443,.018});
+            for(int edge:{-1,1}){
+                V screw{dx-.049,y+.218*side,2.708+edge*.125};
+                m.tube(Alloy,screw,screw+V{.003,0,0},.0036,8);
+            }
         }
-        m.box(Linen,{dx-.028,y,2.78},{.005,.35,.009});
+        label(dx-.029,2.527,.199,.019,169,207);
         for(int j=0;j<5;j++){
-            V key{-L+.853,y+.08*j-.147,2.478};
-            m.tube(Rubber,key,key+V{0,0,.016},.029);
-            m.tube(j==3?RedLight:Silver,key+V{0,0,.016},key+V{0,0,.022},.019);
+            V key{-L+.851,y+.08*j-.16,2.478};
+            m.tube(Seal,key,key+V{0,0,.009},.029,12);
+            m.tube(Iron,key+V{0,0,.009},key+V{0,0,.021},.024,12);
+            m.tube(j==1?RedLight:j==4?Display:Silver,key+V{0,0,.021},key+V{0,0,.027},.019,12);
         }
+    }
+    if(!vintage){
+        // Vents, annunciators, recessed edges and an engraved desk plate.
+        for(int i=0;i<14;i++)m.box(Rubber,{-L+.988,-.017,2.562+i*.019},{.019,.071,.007});
+        for(int side:{-1,1}){
+            for(int i=0;i<5;i++){
+                V p{-L+.975,.22+side*.181,2.596+i*.045};
+                m.box(Seal,p,{.037,.043,.034});
+                m.box(i==2?Display:i==3?Yellow:Iron,p-V{.02,0,0},{.01,.03,.017});
+            }
+        }
+        m.box(Seal,{-L+.824,.213,2.481},{.16,.338,.012});
+        m.decal(Panel,{-L+.887,.377,2.488},{-L+.764,.377,2.488},{-L+.764,.05,2.488},{-L+.887,.05,2.488},.001,240./512.,.249,309./512.);
+        m.box(Rubber,{-L+.621,0,2.465},{.057,2.394,.072});
+        m.box(Silver,{-L+.649,0,2.486},{.008,2.386,.009});
     }
     for(int k:{-1,1}){
         m.box(Seal,{-L+.8,k*1.042,2.502},{.32,.19,.08});
@@ -398,7 +439,7 @@ void bogies(Model& m,const Spec& s){
     }
 }
 }
-Model buildCar(Spec spec,Car role){
+Model buildCar(Spec spec,Car role,bool animatedWiper){
     if(role==Car::Lead && spec.steam())return buildSteam(spec);
     if(role==Car::Tail && spec.locomotive())spec.noseCm=260;
     Model m;
@@ -446,7 +487,7 @@ Model buildCar(Spec spec,Car role){
             }
         }else freightBed(m,spec,role==Car::Tail?L+2.43:0.,role==Car::Tail);
     }else{
-        if(L)buildNose(m,spec,role==Car::Tail);
+        if(L)buildNose(m,spec,role==Car::Tail,animatedWiper && role==Car::Lead);
         bodyProfile(m,spec,L,h,split);
         if(split){
             for(double z:{.869,2.504})m.box(Carpet,{x,0,z},{span,3.24,.084});

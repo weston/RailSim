@@ -37,6 +37,8 @@ if [[ "$mode" == package || "$mode" == test* || "$mode" == build || ! -e "$out/.
     fi
     mkdir -p "$out/Art/Fleet" "$out/vendor"
     cp Art/{*.png,*_diff_1k.jpg,*_alpha_1k.jpg,*_rough_1k.jpg,*_nor_gl_1k.jpg,Japan.jpg,sky.hdr,SOURCES.md} "$out/Art/"
+    # Only the baked foliage atlas and live canvas instruments are used on web.
+    rm -f "$out"/Art/tree_small_02_leaves_*.jpg "$out/Art/Panel.png"
     cp Art/Fleet/*.jpg "$out/Art/Fleet/"
     three=Web/node_modules/three
     cp "$three"/build/three.{module,core}.min.js "$three"/examples/jsm/loaders/HDRLoader.js "$out/vendor/"

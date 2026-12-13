@@ -3,6 +3,7 @@ import start from './core.mjs';
 import { createScene } from './scene.js';
 import { createJapan } from './japan.js';
 import { createHud } from './hud.js';
+import { photoMode } from './photo.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('world');
@@ -73,6 +74,7 @@ async function play() {
     // Keep the control usable in browsers that block storage.
   }
   const catalog = core.catalogue();
+  const film = photoMode($('ui'), canvas, notice);
   const hud = createHud(catalog),
     sound = audio(core);
   let scene,
@@ -123,6 +125,7 @@ async function play() {
     }
   }
   function toMap() {
+    film.toggle(false);
     if (shift) japan.leave();
     save();
     if (shift) {
@@ -154,6 +157,12 @@ async function play() {
     dirty = true;
   }
   function act(name, value = 0) {
+    if (name === 'photo' && !state.office && !state.editing) {
+      clear();
+      film.toggle(true);
+      return;
+    }
+    if (name === 'recenter') name = 'view';
     if (onMap) return;
     if (name === 'japan' || (shift && ['manage', 'home', 'test'].includes(name))) return toMap();
     if (shift && name === 'gallery') return;
@@ -257,12 +266,13 @@ async function play() {
       hold.classList.add('pressed');
       pressed.set(event.pointerId, hold.dataset.hold);
     } else if (event.target === canvas && !state.office) {
-      drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
+      drag = { id: event.pointerId, x: event.clientX, y: event.clientY, travel: 0 };
       canvas.setPointerCapture(drag.id);
     }
   });
   canvas.addEventListener('pointermove', (event) => {
     if (drag?.id !== event.pointerId) return;
+    drag.travel += Math.hypot(event.clientX - drag.x, event.clientY - drag.y);
     dx -= (event.clientX - drag.x) * 0.004;
     dy += (drag.y - event.clientY) * (inverted ? -0.004 : 0.004);
     drag.x = event.clientX;
@@ -275,7 +285,10 @@ async function play() {
     pressed.delete(event.pointerId);
     if (name && ![...pressed.values()].includes(name))
       transport.querySelector('[data-hold="' + name + '"]')?.classList.remove('pressed');
-    if (drag?.id === event.pointerId) drag = null;
+    if (drag?.id === event.pointerId) {
+      if (film.active && event.type === 'pointerup' && drag.travel < 6) film.touch();
+      drag = null;
+    }
   }
   for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'])
     window.addEventListener(type, release);
@@ -341,10 +354,11 @@ async function play() {
         KeyE: 'action',
         KeyR: s.active >= 0 ? 'manage' : 'home',
         KeyO: s.active >= 0 ? 'next' : 'doors',
-        KeyA: s.view === 0 ? null : 'auto',
+        KeyA: s.view === 0 || s.view === 6 ? null : 'auto',
       }[code];
       if (op) act(op);
       if (/^Digit[1-5]$/.test(code)) act('view', Number(code.at(-1)) % 5);
+      if (code === 'Digit6' && s.onboard) act('view', 6);
       if (code === 'KeyC' && s.onboard) act('view', 1);
     }
   }
@@ -356,6 +370,13 @@ async function play() {
       return;
     }
     sound.unlock();
+    if (film.active) {
+      if (event.code === 'Enter' && event.target.closest('button')) return;
+      if (event.code === 'Space') event.preventDefault();
+      if (!event.repeat) film.key(event.code);
+      return;
+    }
+    if (event.code === 'KeyP' && !state.office && !state.editing && !event.repeat) return act('photo');
     if (event.code === 'Enter' && event.target.closest('button')) return;
     if (event.code.startsWith('Arrow') || event.code === 'Space') event.preventDefault();
     if (event.repeat) return;
@@ -396,7 +417,7 @@ async function play() {
       if (hit(1)) act(state.active >= 0 || !state.onboard ? 'manage' : 'home');
       if (hit(2)) shortcut('KeyO');
       if (hit(3)) shortcut('KeyC');
-      if (hit(5)) act('view', state.view === 3 ? 4 : 3);
+      if (hit(5)) act('view', state.view === 3 ? 4 : state.view === 4 && state.onboard ? 6 : 3);
       if (hit(12)) act('auto');
       if (hit(14)) act('view', 2);
       dx -= axis(2) * dt * 1.9;
@@ -407,7 +428,7 @@ async function play() {
   }
 
   function frame(now) {
-    const dt = Math.min(0.25, Math.max(0, (now - last) / 1000));
+    const dt = film.frozen ? 0 : Math.min(0.25, Math.max(0, (now - last) / 1000));
     last = now;
     if (!document.hidden && !opening) {
       if (onMap) japan.tick(dt);
@@ -415,20 +436,20 @@ async function play() {
         requestAnimationFrame(frame);
         return;
       }
-      const pad = gamepad(dt),
+      const pad = film.active ? {} : gamepad(dt),
         held = new Set(pressed.values());
       const manual = !state.office && !state.editing;
       const power = manual && (keys.has('ArrowUp') || held.has('power') || !!pad.power);
       const brake =
         manual && (keys.has('ArrowDown') || keys.has('Space') || held.has('brake') || !!pad.brake);
-      sound.update(manual, keys.has('KeyH') || held.has('horn') || !!pad.horn);
-      if (stick && state.view !== 0) resetStick();
+      sound.update(manual && !film.frozen, keys.has('KeyH') || held.has('horn') || !!pad.horn);
+      if (stick && state.view !== 0 && state.view !== 6) resetStick();
       const camera = core.step(
         dt,
         +keys.has('KeyW') - keys.has('KeyS') + (pad.forward || 0) + (stick?.forward || 0),
         +keys.has('KeyD') - keys.has('KeyA') + (pad.side || 0) + (stick?.side || 0),
-        power,
-        brake,
+        power || held.has('rise'),
+        brake || held.has('lower'),
         dx,
         dy,
       );
@@ -436,7 +457,7 @@ async function play() {
       // Copy this borrowed view before sync can allocate new Wasm memory.
       const cam = camera.slice();
       state = core.status();
-      if (shift) {
+      if (shift && !film.frozen) {
         japan.tick(dt, shift, state);
         if (state.position >= shift.km * 1000 - 2 && state.speed < 0.05) japan.deliver(shift);
       }
@@ -453,7 +474,9 @@ async function play() {
       const running = state.trains.length && state.rate;
       if (dirty || manual || running || state.design.steam) {
         const [left, bottom] = hud.insets(state);
-        scene.render(cam, dt, left, bottom, state.office && !state.rate);
+        cam[6] = (Math.atan(Math.tan((cam[6] * Math.PI) / 360) / film.zoom) * 360) / Math.PI;
+        scene.render(cam, dt, left, bottom, film.frozen || (state.office && !state.rate));
+        film.finish(catalog.models[state.design.series].code);
         dirty = false;
       }
     }

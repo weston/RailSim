@@ -45,6 +45,133 @@ void sugi(Model& m,V p,double h,Noise& rng){
         }
     }
 }
+// Crowns are arranged in whorls around the branch forks. Keep the
+// trunk and ground detail in local coordinates for streaming precision.
+void broadleaf(Model& m,V bottom,double h,Noise& rng) {
+    double phase=rng()*2*pi;
+    const double r=h*(.258+rng()*.109);
+    const V stem=bottom+V{h*(rng()-.5)*.08,h*(rng()-.5)*.08,h*.47};
+    m.tube(Timber,bottom,stem,h*.021,8);
+    m.tube(Timber,stem,stem+V{.15,-.02,h*.345},h*.013,6);
+    auto spray=[&](V tip,double scale,int n){
+        for(int k=0;k<n;k++){
+            double a=phase+(k*2.39996),t=(k+.5)/n;
+            double rad=scale*(.79+.24*rng())*std::sqrt(1.-(2*t-1)*(2*t-1));
+            V axis{std::cos(a),std::sin(a),0};
+            V centre=tip+axis*rad+V{0,0,(t-.5)*scale*1.81};
+            double extent=scale*(.36+.17*rng());
+            V edge=V{-axis.y,axis.x,rng()*.76-.38}*extent;
+            V up=(axis*(.38+.44*rng())+V{0,0,.36+.51*rng()})*extent;
+            m.decal(Crown,centre+up-edge,centre-up-edge,centre-up+edge,centre+up+edge,0.,0.,1.,1.);
+        }
+    };
+    for(int i=0;i<10;i++){
+        double theta=phase+2.39996*i;
+        V along{std::cos(theta),std::sin(theta),0};
+        const double by=i*.094;
+        V fork=stem+V{0,0,h*(by*.27-.087)};
+        V joint=fork+along*(r*(.37-.18*by))+V{0,0,h*.126};
+        V tip=joint+along*(r*(.42-.24*by))+V{0,0,h*(.023+by*.128)};
+        m.tube(Timber,fork,joint,h*(.011-.004*by),5);
+        m.tube(Timber,joint,tip,h*.006,5);
+        spray(tip,(.55+rng()*.286)*r,14);
+    }
+    spray(stem+V{0,0,h*.398},r*.527,17);
+}
+
+void meadow(Model& m,V p,double h,double angle){
+    // UVs refer to whole clumps in the bottom strip of the grass scan.
+    for(int j=0;j<2;j++){
+        double theta=angle+j*1.432;
+        V side=V{std::cos(theta),std::sin(theta),0}*h*(j?1.18:.98);
+        V tip=p+V{.085,.012,h};
+        if(j)m.decal(Meadow,tip-side,p-side,p+side,tip+side,.227,.762,.477,.893);
+        else m.decal(Meadow,tip-side,p-side,p+side,tip+side,.56,.755,.779,.864);
+    }
+}
+void verge(Model& m,const Corridor& path,double start,int sign,double pad,Noise& rng){
+    for(int k=0;k<245;k++){
+        double s=start+rng()*160;
+        const auto f=track(s,&path);
+        double y=5.05+5.9*rng();
+        double height=.18+.45*rng()+.18*std::sin(s*.16+y*.36);
+        meadow(m,f.point({0,sign*(pad+y),-.97}),height,rng()*pi);
+    }
+    // The fence and low foundation break up the long ballast shoulder.
+    for(int k=0;k<40;k++){
+        auto a=track(start+4*k,&path),b=track(start+4*k+4,&path);
+        const double y=sign*(pad+5.17);
+        m.beam(Concrete,a.point({0,y,-.9}),b.point({0,y,-.9}),.24,.33);
+        m.beam(Zinc,a.point({0,y,-.88}),a.point({0,y,.47}),.058,.057);
+        for(double z:{.397,.032,-.397})m.beam(Iron,a.point({0,y,z}),b.point({0,y,z}),.032,.031);
+    }
+}
+
+
+// A single irrigation system follows both sides of the embankment.
+// The fields change crop in groups. Irrigation ditches, exposed water,
+// raised bunds and the service lane interrupt the repeating ground cover.
+void paddies(Model& m,Frame a,Frame b,int side,double pad,int section,int index,int seed){
+    auto edge=[&](double y){return side*(pad+y);};
+    auto strip=[&](Surface mat,double left,double right,double z,double end){
+        m.quad(mat,a.point({0,edge(left),z}),b.point({0,edge(left),z}),
+           b.point({0,edge(right),end}),a.point({0,edge(right),end}));
+    };
+    auto beam=[&](Surface mat,double y,double z,double w,double h){
+        m.beam(mat,a.point({0,edge(y),z}),b.point({0,edge(y),z}),w,h);
+    };
+    const int cycle=(section*7+seed*3+side*17+index/5+7890)%6;
+    bool flood=cycle==0||cycle==3,flower=cycle==2;
+    strip(Grass,8.5,10.,-.931,-.652);
+    strip(Grass,10.,10.48,-.652,-.89);
+    strip(Water,10.37,11.67,-.848,-.848);
+    beam(Concrete,10.41,-.758,.128,.317);
+    beam(Concrete,11.62,-.758,.179,.317);
+    strip(Grass,11.65,12.,-.69,-.773);
+    strip(flood?Water:Field,12.,37.4,-.812,-.812);
+    strip(Grass,37.4,38.5,-.723,-.953);
+    beam(Grass,37.45,-.82,.47,.28);
+    // Cross paths at irrigation gates with a short slab bridge.
+    if(index%5==0){
+        m.beam(Grass,a.point({0,edge(11.66),-.773}),a.point({0,edge(37.94),-.773}),1.034,.22);
+        for(double d:{11.25,37.8}){
+            auto q=a.point({0,edge(d),-.88});
+            m.tube(Iron,q,q+V{0,0,.95},.056,7);
+            m.tube(Rust,q+V{0,0,.88},q+V{0,0,.96},.071,7);
+        }
+        m.beam(Concrete,a.point({0,edge(9.85),-.629}),a.point({0,edge(11.95),-.629}),1.08,.138);
+    }
+    if(index%5==4){
+        m.beam(Concrete,b.point({-.47,edge(11.67),-.85}),b.point({-.47,edge(37.5),-.85}),.092,.24);
+    }
+    for(int k=0;k<33;k++){
+        double y=12.29+k*.771;
+        double z=flood?-.746:flower?-.32:-.455;
+        Surface grass=flower?Field:SunLeaf;
+        double width=flood?.042:.219;
+        strip(grass,y-width,-.06+y,-.774,z);
+        strip(Field,-.06+y,y+width,z,-.77);
+    }
+    strip(Grass,40.,41.4,-.924,-.707);
+    strip(Concrete,41.4,44.67,-.707,-.707);
+    strip(Grass,44.67,46.1,-.707,-.946);
+    for(double y:{41.35,44.69})beam(Iron,y,-.738,.17,.065);
+    if(index%4==0){
+        V base=a.point({0,edge(45.1),-.81});
+        m.tube(Zinc,base,base+V{0,0,8.13},.129,9);
+        m.beam(Iron,base+V{0,-.924,7.69},base+V{0,.924,7.69},.08,.13);
+        for(double dy:{-.8,0.,.8}){
+            V bottom=base+V{0,dy,7.72};
+            m.tube(Linen,bottom,bottom+V{0,0,.184},.081,6);
+        }
+    }
+    for(double dy:{-.8,0.,.8}){
+        auto pole=[&](int k){return V{0,edge(45.1)+dy,7.12-.52*std::sin(pi*(k%4)/4.)};};
+        m.beam(Iron,a.point(pole(index)),b.point(pole(index+1)),.02,.021);
+    }
+}
+
+
 void catenary(Model& m,double s,const Corridor* line) {
     Frame f=track(s,line);
     for(double side:{-5.1,9.6}) {
@@ -74,7 +201,7 @@ Model buildStation(){
     m.box(Concrete,{-48,5.46,.46},{124,7.32,1.59});
     for(int i=0;i<62;i++){
         double x=13.-2*i;
-        m.box(Tile,{x,2.077,1.26},{1.99,.54,.025});
+        m.box(Paving,{x,2.077,1.26},{1.99,.54,.025});
         m.box(Yellow,{x,2.61,1.271},{1.992,.38,.03});
         for(int line=0;line<4;line++)m.box(Yellow,{x,2.485+.085*line,1.291},{1.97,.038,.013});
         m.box(Shell,{x,3.05,1.266},{2,.094,.024});
@@ -216,42 +343,6 @@ void railway(Model& m,double start,int span,double offset,const Corridor* path=n
         for(double y:{-.753,.753})m.beam(Iron,f.point({0,y-.126,-.17}),f.point({0,y+.126,-.17}),.21,.049);
     }
 }
-void platformStop(Model& m,double end,double offset,Surface sign,const Corridor* path=nullptr){
-    for(int n=-110;n<10;n+=2){
-        Frame a=parallel(end+n,offset,path),b=parallel(end+n+2,offset,path);
-        auto beam=[&](Surface mat,double y,double z,double w,double h){
-            m.beam(mat,a.point({0,y,z}),b.point({0,y,z}),w,h);
-        };
-        beam(Concrete,4.165,.15,4.73,2.18);
-        beam(Tile,4.165,1.25,4.73,.04);
-        beam(Yellow,2.46,1.285,.34,.03);
-        beam(Alloy,1.81,1.19,.06,.11);
-        beam(Linen,2.99,1.28,.09,.02);
-        for(double z:{1.6,2.,2.4})beam(Iron,6.38,z,.05,.05);
-        m.beam(Alloy,a.point({0,6.38,1.26}),a.point({0,6.38,2.44}),.065,.065);
-        if(n< -84 || n>=-12)continue;
-        beam(Zinc,4.,5.53,5.21,.18);
-        beam(sign==Hinode?Rust:Blue,1.41,5.41,.14,.32);
-        beam(Iron,3.31,5.27,.17,.26);
-        beam(Light,3.31,5.119,.115,.045);
-        if(n%8)continue;
-        m.beam(Zinc,a.point({0,5.4,1.26}),a.point({0,5.4,5.51}),.3,.33);
-        m.beam(Alloy,a.point({0,5.4,4.13}),a.point({0,2.18,5.41}),.14,.17);
-        m.beam(Iron,a.point({0,1.51,5.42}),a.point({0,6.43,5.42}),.19,.19);
-        if(n%16){
-            for(int i=0;i<5;i++)m.beam(Oak,a.point({1,5.46+i*.1,1.72}),a.point({4,5.46+i*.1,1.72}),.085,.06);
-            for(int i:{1,4})m.box(Iron,a.point({double(i),5.64,1.51}),{.12,.46,.44});
-            continue;
-        }
-        auto pt=[&](double y,double z){return a.point({2,y,z});};
-        for(double y:{2.91,4.9})m.beam(Iron,pt(y,5.49),pt(y,4.79),.05,.05);
-        m.quad(sign,pt(5.06,4.78),pt(2.78,4.78),pt(2.78,4.14),pt(5.06,4.14));
-        auto& v=m.meshes[sign].vertices;
-        v[v.size()-4].u=v.back().u=1;
-        v[v.size()-3].u=v[v.size()-2].u=0;
-        v[v.size()-2].v=v.back().v=1;
-    }
-}
 }
 Model buildServiceSection(int index,int section){
     Model m;
@@ -259,7 +350,7 @@ Model buildServiceSection(int index,int section){
     bool last=section==lineSections-1;
     railway(m,-120+360*section,last?332:360,offset);
     if(!section || last){
-        platformStop(m,last?endOfLine:0.,offset,last?Hinode:Midori);
+        buildPlatform(m,last?endOfLine:0.,offset,last?Hinode:Midori);
         double s=last?1287.:-116.;
         Frame f=parallel(s,offset);
         for(double y:{-.75,.75})for(double x:{-1.,1.})
@@ -489,8 +580,8 @@ Model buildCorridor(const Corridor& path,int segment){
     Noise rng{uint32_t(segment+13)*19349663u+uint32_t(path.seed)*73856093u};
     railway(m,start,160,0,&path);
     if(path.tracks==2)railway(m,start,160,12,&path);
-    if(segment==0)platformStop(m,0.,0.,Midori,&path);
-    if(segment==int(path.distance/160))platformStop(m,path.distance,0.,Hinode,&path);
+    if(segment==0)buildPlatform(m,0.,0.,Midori,&path);
+    if(segment==int(path.distance/160))buildPlatform(m,path.distance,0.,Hinode,&path);
     const bool urban=path.urban(segment);
     if(!tunnel&&!bridge)equipment(m,path,segment);
     for(int j=0;j<20;j++){
@@ -525,19 +616,35 @@ Model buildCorridor(const Corridor& path,int segment){
                     m.beam(Zinc,p(0,11,7.32),p(0,13.6,7.95),.1,.1);
                     m.beam(Light,p(0,13,7.85),p(0,14.2,7.85),.26,.13);
                 }
-            }else if(side<0){
-                strip(j<10?Field:Water,11,38,-.78,-.78);
-                for(int k=0;k<29;k++)strip(j<10?SunLeaf:Field,11.2+k*.91,11.32+k*.91,-.69,-.69);
+            }else if(side<0 || (segment+path.seed)%4==0){
+                paddies(m,a,b,side,pad,segment,j,path.seed);
             }
             auto ridge=[&](double x,int level){
                 const auto t=path.section(int(std::floor(x/160)));
                 const double metres=side>0?t.left:t.right;
                 const double relief=std::clamp((metres-t.height+48.)*.38,5.,165.);
-                const double z=level?level*(relief*.33+4.1*std::sin(x*.016+side*level)+2*std::sin(x*.057+level)):-2.;
+                const double hills=std::max(8.,relief*.34);
+                const double detail=1.8*std::sin(x*.053+level)+1.3*std::sin(x*.165-side*level*3)+.6*std::sin(x*.237+level);
+                const double profile=hills*(.91+.4*std::sin(x*.006+side*level)+.21*std::cos(x*.019+level*4));
+                const double z=level?(profile+detail)*(.47+level*.91):-2.;
                 auto p=track(x,&path).origin;
                 return p+V{0,side*(86.+level*63.),z};
             };
-            for(int level=0;level<6;level++)m.quad(level<2?Pine:Moss,ridge(s,level),ridge(s+8,level),ridge(s+8,level+1),ridge(s,level+1));
+            for(int level=0;level<6;level++){
+                auto q=ridge(s,level),r=ridge(s+8,level),u=ridge(s+8,level+1),v=ridge(s,level+1);
+                m.quad(level<2?Pine:Moss,q,r,u,v);
+                // Layered belts of distant forest follow the sampled mountain
+                // profile. The root extends into its slope to close gaps.
+                for(int k=0;k<(level<3?4:2);k++){
+                    const double dx=12*rng();
+                    double t=rng(),p=rng();
+                    auto low=q+(r-q)*p,high=v+(u-v)*p;
+                    V root=low+(high-low)*t-V{0,0,5.};
+                    V up=V{0,0,10.+dx};
+                    V edge=V{6.+dx*.4,5.1*(rng()-.5),1.78*(rng()-.5)};
+                    m.decal(Crown,root+up-edge,root-edge,root+edge,root+up+edge,0.,0.,1.,1.);
+                }
+            }
         }
     }
     if(!bridge&&!tunnel)for(int side:{-1,1}){
@@ -557,10 +664,22 @@ Model buildCorridor(const Corridor& path,int segment){
                 apartment(m,f,floors,rng,rng()>.55);
             }else if(urban||rng()<.38)house(m,f.origin+V{0,0,-1.15},.78+rng()*.48,int(rng()>.43));
         }
-        for(int i=0;i<(urban?14:62);i++){
+        if(!urban){
+            bool orchard=side>0 && (segment+path.seed)%4!=0;
+            if(segment>0 && remaining>320)verge(m,path,start,side,pad,rng);
+            for(int i=0;i<(orchard?16:9);i++){
+                const double x=start+3+i*(154./(orchard?16:9))+rng()*3;
+                double gap=orchard?14.+rng()*18:61.+rng()*8;
+                const V origin=track(x,&path).point({0,side*(gap+pad),-1.18});
+                broadleaf(m,origin,(orchard?4.:6.)+rng()*5.,rng);
+            }
+        }
+        for(int i=0;i<(urban?10:58);i++){
             Frame a=track(start+rng()*160,&path);
-            const double y=urban?23.+rng()*2:((i%4)?66+rng()*32:39+rng()*6);
-            sugi(m,a.point({0,side*(pad+y),-1.15}),urban?5+rng()*5:8+rng()*14,rng);
+            const double y=urban?23.+rng()*2:((i%4)?66+rng()*32:38.6+rng()*1.3);
+            auto origin=a.point({0,side*(pad+y),-1.15});
+            if(urban && i%3) broadleaf(m,origin,4+rng()*3.8,rng);
+            else sugi(m,origin,urban?5+rng()*5:8+rng()*14,rng);
         }
     }
     return m;

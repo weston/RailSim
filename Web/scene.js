@@ -1,3 +1,7 @@
+import { landscape } from './landscape.js';
+import { rollingStock } from './finish.js';
+import { rainGlass, installWiper } from './rain.js';
+import { paintPanel } from './instruments.js';
 import { streaming } from './stream.js';
 import { file } from './files.js';
 import * as T from 'three';
@@ -22,6 +26,9 @@ export async function createScene(canvas, core, catalog, progress) {
     camera = new T.PerspectiveCamera(50, 1, 0.035, 1650);
   root.rotation.x = -Math.PI / 2;
   scene.add(root);
+  const stock = rollingStock(renderer, scene);
+  const rain = rainGlass(renderer);
+  camera.layers.enable(1);
   scene.fog = new T.Fog(0xc8d7df, 80, 650);
 
   const sun = new T.DirectionalLight(0xffebcf, 2.45);
@@ -51,7 +58,46 @@ export async function createScene(canvas, core, catalog, progress) {
     if (color) map.colorSpace = T.SRGBColorSpace;
     return map;
   }
+  const panelCanvas = paintPanel(document.createElement('canvas'));
+  const instruments = new T.CanvasTexture(panelCanvas);
+  instruments.colorSpace = T.SRGBColorSpace;
+  instruments.flipY = false;
+  instruments.anisotropy = 4;
+  let lastPanel = -Infinity;
+  function updatePanel(s) {
+    const now = performance.now();
+    if (s.view !== 1 || s.office || s.editing || now - lastPanel < 125) return;
+    lastPanel = now;
+    const m = catalog.models[s.design.series],
+      service = s.trains[s.active];
+    const reverse = service?.destination === 0;
+    const km = s.shift?.km ?? catalog.distance / 1000;
+    paintPanel(panelCanvas, {
+      from: s.shift?.origin ?? s.towns[reverse ? 1 : 0].name,
+      to: s.shift?.destination ?? s.towns[reverse ? 0 : 1].name,
+      km,
+      position: reverse ? km - s.position / 1000 : s.position / 1000,
+      code: m.code,
+      limit: s.design.speed,
+      freight: s.design.freight,
+      cars: s.design.cars,
+      speed: s.speed,
+      auto: s.auto,
+      open: s.openDoor,
+      acceleration: s.acceleration,
+      manifest: s.shift?.manifest ?? (service ? service.load + (m.freight ? ' t' : ' riders') : 'TEST'),
+    });
+    instruments.needsUpdate = true;
+  }
   function material(s) {
+    if (s.name === 'Panel') {
+      return new T.MeshBasicMaterial({
+        name: s.name,
+        map: instruments,
+        side: T.DoubleSide,
+        toneMapped: false,
+      });
+    }
     const m = new T.MeshStandardMaterial({
       name: s.name,
       color: s.rgb,
@@ -73,12 +119,13 @@ export async function createScene(canvas, core, catalog, progress) {
       m.roughnessMap = texture(s.map + '_rough_1k.jpg');
       m.normalScale.y = -1;
     }
-    if (s.name === 'Needles') {
-      m.map = texture('fir_tree_01_twig_diff_1k.jpg', true);
-      m.alphaMap = texture('fir_tree_01_twig_alpha_1k.jpg');
+    const plants = { Needles: 'fir_tree_01_twig', Crown: 'leaves', Meadow: 'grass_medium_01' };
+    if (plants[s.name]) {
+      m.map = texture(plants[s.name] + '_diff_1k.jpg', true);
+      m.alphaMap = texture(plants[s.name] + '_alpha_1k.jpg');
       m.alphaTest = 0.28;
     }
-    if (['Aobane', 'Midori', 'Hinode'].includes(s.name)) {
+    if (['Aobane', 'Midori', 'Hinode', 'Fixtures'].includes(s.name)) {
       m.map = m.emissiveMap = texture(s.name + '.png', true);
       m.emissiveIntensity = 0.3;
     }
@@ -88,6 +135,8 @@ export async function createScene(canvas, core, catalog, progress) {
   progress('Lighting the valley');
   const sky = new HDRLoader().loadAsync(file('Art/sky.hdr'));
   const base = core.surfaces(0).map(material);
+  const outdoors = landscape();
+  base.forEach(outdoors.apply);
   const [environment] = await Promise.all([sky, ...pending]);
   environment.mapping = T.EquirectangularReflectionMapping;
   scene.environment = scene.background = environment;
@@ -122,11 +171,26 @@ export async function createScene(canvas, core, catalog, progress) {
     root.add(group);
     sections.push({ group, center, distance });
   }
-  progress('Laying the Midori Line');
-  section('station', 0, 0, -45, 715);
-  for (let i = -1; i <= 8; ++i) {
-    section('land', i, 0, i * 160 + 80, 760);
-    if (i % 3 === 0) await new Promise(requestAnimationFrame);
+  function midori(s) {
+    if (s.slots < lines || s.towns.some((town, i) => town.level + 1 < districts[i])) {
+      for (const part of sections.splice(0)) {
+        root.remove(part.group);
+        part.group.traverse((n) => n.geometry?.dispose());
+      }
+      lines = 0;
+      districts.fill(0);
+    }
+    if (!sections.length) {
+      section('station', 0, 0, -45, 715);
+      for (let i = -1; i <= 8; ++i) section('land', i, 0, i * 160 + 80, 760);
+    }
+    while (lines < s.slots) {
+      for (let k = 0; k < catalog.sections; ++k) section('line', lines, k, 60 + 360 * k, 950);
+      ++lines;
+    }
+    s.towns.forEach((town, i) => {
+      while (districts[i] <= town.level) section('town', i, districts[i]++, i * catalog.distance, 750);
+    });
   }
 
   const puff = document.createElement('canvas');
@@ -140,13 +204,14 @@ export async function createScene(canvas, core, catalog, progress) {
   const vapor = new T.CanvasTexture(puff);
 
   function assemble(slot, spec) {
+    let wiper;
     const group = new T.Group(),
       nodes = [],
       glass = [],
       local = [];
     const materials = core.surfaces(slot).map((s, i) => {
-      if (!['Paint', 'Ribbon', 'Body', 'Fabric'].includes(s.name)) return base[i];
-      const mat = material(s);
+      if (!['Paint', 'Ribbon', 'Body', 'Fabric', 'Glass', 'Zinc'].includes(s.name)) return base[i];
+      const mat = stock.finish(s);
       local.push(mat);
       return mat;
     });
@@ -154,7 +219,14 @@ export async function createScene(canvas, core, catalog, progress) {
       const body = model(car.body, materials);
       group.add(body);
       nodes.push(body);
-      glass.push(body.children.filter((m) => m.material.transparent));
+      glass.push(
+        body.children
+          .filter((m) => m.material.name === 'Glass')
+          .map((mesh) => ({ mesh, exterior: mesh.material })),
+      );
+      if (car.wiper) wiper = installWiper(body, car.wiper, materials);
+      const entry = catalog.models[spec.series];
+      stock.contact(body, (entry.length - 0.55 * (entry.cars - 1)) / entry.cars);
       for (const part of car.parts) {
         const piece = model(part, materials);
         body.add(piece);
@@ -172,8 +244,15 @@ export async function createScene(canvas, core, catalog, progress) {
         smoke.push(sprite);
       }
     }
+    group.traverse((n) => n.layers.set(1));
     root.add(group);
+    const focus = new T.Vector3();
     return {
+      focus: () =>
+        focus
+          .set(-6.7, 0, 2.28)
+          .applyMatrix4(nodes[0].matrix)
+          .applyAxisAngle(new T.Vector3(1, 0, 0), -Math.PI / 2),
       matches: (s) =>
         spec.series === s.series && spec.nose === s.nose && spec.paint === s.paint && spec.cars === s.cars,
       update(time, eye) {
@@ -184,9 +263,7 @@ export async function createScene(canvas, core, catalog, progress) {
           nodes[i].matrix.fromArray(frames, 3 + 16 * i);
           nodes[i].matrixWorldNeedsUpdate = true;
         }
-        glass.forEach((windows, i) => {
-          for (const m of windows) m.visible = i !== frames[0];
-        });
+        rain.windows(glass, frames[0], wiper, spec.nose / 100);
         smoke.forEach((sprite, i) => {
           const age = (time * 0.63 + i / smoke.length) % 1;
           sprite.position
@@ -216,19 +293,17 @@ export async function createScene(canvas, core, catalog, progress) {
     /* Storage is optional. */
   }
   renderer.shadowMap.enabled = !compact;
+  let latest;
   function sync(s) {
+    latest = s;
     national = !!s.shift;
+    updatePanel(s);
+    outdoors.update(s, elapsed);
     travel.sync(s, compact);
     const specs = [s.prototype, ...s.trains.map((t) => t.design)];
     if (s.shift?.passing) specs.push(core.passing(...s.shift.passing));
     while (trains.length > specs.length) trains.pop().dispose();
-    while (lines < s.slots) {
-      for (let k = 0; k < catalog.sections; ++k) section('line', lines, k, 60 + 360 * k, 950);
-      ++lines;
-    }
-    s.towns.forEach((town, i) => {
-      while (districts[i] <= town.level) section('town', i, districts[i]++, i * catalog.distance, 750);
-    });
+    if (!national) midori(s);
     specs.forEach((spec, i) => {
       if (trains[i]?.matches(spec)) return;
       trains[i]?.dispose();
@@ -266,8 +341,10 @@ export async function createScene(canvas, core, catalog, progress) {
     sun.position.set(59, 80, 35).add(sun.target.position);
     for (const s of sections) s.group.visible = !national && Math.abs(s.center - x) < s.distance;
     if (!paused) elapsed += dt;
+    rain.begin(latest, elapsed, paused ? 0 : dt, compact);
     for (const train of trains) train.update(elapsed, x);
     travel.light(camera, elapsed);
+    stock.capture(compact, elapsed, trains[latest.active + 1] ?? trains[0], latest);
     renderer.render(scene, camera);
   }
 

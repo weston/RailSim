@@ -1,6 +1,6 @@
 # DreamRail for browsers
 
-![D51 on the test track in Chrome](Captures/WebSteam.jpg)
+![The N700S in a Chrome photo-mode capture](Captures/N700S-chase.jpg)
 
 ## Playing
 
@@ -24,6 +24,8 @@ While you ride a company train, **Drive** takes control and **Auto** hands it ba
 | Board or stand | E |
 | Walk and look | WASD and drag on the scene |
 | Driver, seat, chase, trackside, walk | 1 through 5 |
+| Fly beside the train | 6, WASD to move, arrows ↑ and ↓ to change height |
+| Open and exit photo mode | Camera button, P or Escape to exit |
 | Change decks on a 100, E4 or 285 | Repeat 2 |
 | Power, brake, horn | Hold ↑, ↓ or H |
 | Switch driver | A outside walking mode |
@@ -38,6 +40,16 @@ While you ride a company train, **Drive** takes control and **Auto** hands it ba
 Drag up to look up and down to look down. In **Chase**, dragging up brings the camera down toward train height, keeping the train in view. To reverse vertical movement, select **Settings → When I drag up → Look down**. The browser remembers this choice for mouse and touch independently of your company save.
 
 Tap the speaker to mute audio. The settings button switches between **High detail** and **Light**. Light mode caps resolution and disables dynamic shadows. The small-screen controls support tapping, holding and dragging. On touchscreens, use the stick to walk and drag the view to look around. Testing covers Chrome and Playwright WebKit with mouse and touch input at desktop, tablet and phone sizes. Physical phones, tablets, controllers, Edge and the Safari application have not been verified.
+
+### From the train
+
+Choose **Fly** for a camera that moves with the train. On a touchscreen use the left stick to move, drag on the right to look, and hold **Rise** or **Lower**. **Center** brings you back to the train. The camera stays close to the active section of scenery and fits inside tunnels.
+
+The camera icon at the top opens **Photo mode** and pauses the trip. Drag the scene to look around, use the slider to zoom and press the shutter to save a JPEG. Select Play to keep rolling. Tap the view to hide or show controls. On a keyboard, Space pauses and plays and H hides and shows controls. Photo mode captures the game canvas locally without the controls.
+
+![Driving the N700S in rain in WebKit](Captures/N700S-rain.jpg)
+
+The cab shows speed, acceleration, the current speed limit and the passenger or freight load. The N700S has a working wiper. Light graphics retains the window droplets, ground contact shadows and analog speedometer, and skips local reflection captures, refraction and directional shadow maps.
 
 ### Saves
 

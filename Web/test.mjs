@@ -23,7 +23,7 @@ try {
     console.error(e);
   });
   page.on('console', (message) => {
-    if (message.type() === 'error') {
+    if (message.type() === 'error' || /GL_INVALID|WebGL: INVALID_|GL_OUT_OF_MEMORY/.test(message.text())) {
       errors.push(message.text());
       console.error(message.text().slice(0, 280));
     }

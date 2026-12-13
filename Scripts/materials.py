@@ -39,7 +39,7 @@ def make(name, surface=None):
     else:
         mat = tools.create_asset(name, DEST, ue.Material, ue.MaterialFactoryNew())
     mat.set_editor_property("two_sided", True)
-    glass, leaves = name == "M_Glass", name == "M_Needles"
+    glass, leaves = name == "M_Glass", name in ("M_Needles","M_Crown","M_Meadow")
     if glass:
         mat.set_editor_property("blend_mode", ue.BlendMode.BLEND_TRANSLUCENT)
         mat.set_editor_property("translucency_lighting_mode", ue.TranslucencyLightingMode.TLM_SURFACE_PER_PIXEL_LIGHTING)
@@ -63,7 +63,7 @@ def make(name, surface=None):
     def sample(prop, suffix, sampler):
         connect(ue.MaterialExpressionTextureSample, prop, texture=texture(surface, suffix), sampler_type=sampler)
 
-    if name in ("M_Aobane", "M_Midori", "M_Hinode"):
+    if name in ("M_Aobane", "M_Midori", "M_Hinode", "M_Panel", "M_Fixtures"):
         sample(props.MP_BASE_COLOR, "", ue.MaterialSamplerType.SAMPLERTYPE_COLOR)
         sample(props.MP_EMISSIVE_COLOR, "", ue.MaterialSamplerType.SAMPLERTYPE_COLOR)
     elif surface:
@@ -91,8 +91,10 @@ def make(name, surface=None):
 
 make("M_Rail")
 make("M_Glass")
-for station in ("Aobane", "Midori", "Hinode"):
+for station in ("Aobane", "Midori", "Hinode", "Panel", "Fixtures"):
     make("M_" + station, station)
 make("M_Needles", "fir_tree_01_twig")
-for asset in ("concrete_floor_02", "gravel_floor_02", "grass_path_2"):
+make("M_Crown", "leaves")
+make("M_Meadow", "grass_medium_01")
+for asset in ("concrete_pavement_02", "concrete_floor_02", "gravel_floor_02", "grass_path_2"):
     make("M_" + asset, asset)

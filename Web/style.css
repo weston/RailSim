@@ -1377,3 +1377,82 @@ dialog .row small {
     font-size: 13px;
   }
 }
+
+/* The camera row stays full width when one thumb is on the flight pad. */
+@media (max-width: 462px) and (orientation: portrait) {
+  .trip .driving.on-foot:not(.platform-controls) {
+    max-width: none;
+    width: calc(100vw - 16px);
+    left: 8px;
+    right: auto;
+  }
+  .trip .on-foot:not(.platform-controls) #hint {
+    display: none;
+  }
+  .trip .on-foot:not(.platform-controls) .cab-controls {
+    margin-left: 92px;
+    width: calc(100% - 92px);
+    height: 80px;
+    align-items: center;
+  }
+  .trip .on-foot:not(.platform-controls) .cab-views button {
+    min-height: 44px;
+  }
+  #transport:has(.on-foot:not(.platform-controls)) #move-pad {
+    z-index: 2;
+    left: 16px;
+    bottom: calc(var(--lower) + 6px);
+    width: 83px;
+  }
+}
+@media (max-width: 360px) and (orientation: portrait) {
+  .trip #speed {
+    min-width: 0;
+    padding-inline: 9px;
+  }
+  .trip .cab-views button {
+    font-size: 10px;
+    padding-inline: 1px;
+  }
+  .trip .on-foot .cab-controls button {
+    padding-inline: 1px;
+  }
+}
+
+#ui[data-photo] > :not(.film) {
+  display: none;
+}
+#ui .film:not([hidden]) {
+  position: absolute;
+  z-index: 4;
+  bottom: var(--lower);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 30px;
+  pointer-events: auto;
+}
+.film button {
+  padding: 0;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+}
+.film [data-shot='capture'] {
+  background: var(--mint);
+  color: #053330;
+}
+.film input {
+  margin: 0 8px;
+  accent-color: var(--mint);
+  width: min(170px, 30vw);
+  height: 46px;
+}
+@media (max-width: 360px) and (orientation: portrait) {
+  .trip #speed {
+    max-width: calc(100vw - 136px);
+  }
+}

@@ -92,8 +92,20 @@ void Journey::change(View target){
     if(target==View::Seat){yaw=train.freight()?.786:1.31;tilt=-.025;}
     if(target==View::Driver)tilt=-.092;
     if(target==View::Walk && !onboard){yaw=-2.58;tilt=-.04;}
-    if(target==View::Chase){yaw=.34;tilt=.148;}
+    if(target==View::Chase){yaw=-.165;tilt=.066;}
+    if(target==View::Fly){
+        drone=atPlatform()?V{29,-4.01,7.72}:V{33.,-24.,15.};
+        yaw=std::atan2(-drone.y,-drone.x-11.);
+        tilt=std::atan2(1.8-drone.z,std::hypot(drone.x+11.,drone.y));
+    }
     if(target==View::Design){yaw=.28;tilt=.07;}
+}
+void Journey::fly(double dt,double forward,double side,double up){
+    if(view!=View::Fly)return;
+    const double scale=std::clamp(dt,0.,.10)*17./std::max(1.,std::hypot(forward,side));
+    drone.x=std::clamp(drone.x+scale*(forward*std::cos(yaw)+side*std::sin(yaw)),-225.,172.);
+    drone.y=std::clamp(drone.y+scale*(forward*std::sin(yaw)-side*std::cos(yaw)),-79.,79.);
+    drone.z=std::clamp(drone.z+scale*up*.68,1.08,86.);
 }
 void Journey::doors(){
     if(atPlatform() && !run.automatic && !assist && std::abs(foot.y-train.halfWidth())>.55)
@@ -189,7 +201,7 @@ void Journey::tick(double dt,Controls c){
 }
 Camera Journey::camera()const {
     Frame f=car(0);
-    if(direction<0 && (view==View::Driver || view==View::Chase || view==View::Trackside)){
+    if(direction<0 && (view==View::Driver || view==View::Chase || view==View::Trackside || view==View::Fly)){
         f=car(train.cars-1);
         f.origin=f.point({-train.length(),0,0});
         f.forward=f.forward*(-1);f.left=f.left*(-1);
@@ -197,6 +209,16 @@ Camera Journey::camera()const {
     double sway=std::sin(run.position*.39)*std::min(.018,run.speed*.0006);
     V dir{std::cos(yaw)*std::cos(tilt),std::sin(yaw)*std::cos(tilt),std::sin(tilt)};
     V eye=foot+V{0,0,1.58};
+    if(view==View::Fly){
+        // A bounded local flight volume follows the selected train even
+        // while the streamed corridor changes coordinate origin.
+        auto position=f.point(drone);
+        if(line && line->section(int((run.position+drone.x)/160)).structure==2){
+            const auto tube=track(run.position+drone.x,line);
+            position=tube.point({0,std::clamp(drone.y,-4.5,4.5),std::clamp(drone.z,1.07,6.28)});
+        }
+        return {position,position+f.forward*dir.x+f.left*dir.y+f.up*dir.z,59};
+    }
     if(view==View::Walk){
         if(!onboard && !line)return {eye,eye+dir,70};
         f=car(walkCar);
@@ -233,14 +255,17 @@ Camera Journey::camera()const {
                 return {eye,focus,56};
             }
         }
-        return {focus+dir*(view==View::Design?21.:25.),focus,view==View::Design?49.:56.};
+        if(view==View::Design)return {focus+dir*21.,focus,49.};
+        V position=focus+(f.forward*dir.x+f.left*dir.y+f.up*dir.z)*25.;
+        return {position,focus,43.};
     }
     if(view==View::Trackside) {
-        double marker=direction>0?std::floor((run.position+14)/120)*120+90:
-            std::ceil((run.position-train.cars*(train.length()+.55)-14)/120)*120-90;
+        double marker=direction>0?std::floor((run.position+19)/100)*100+62:
+            std::ceil((run.position-train.cars*(train.length()+.55)-19)/100)*100-62;
         V pos=track(marker,line).point({0,line?-4.18:-6.,1.75});
         pos.y+=offset;
-        return {pos,f.point({-8,0,1.6}),36};
+        const auto aim=f.point({-8,0,1.6});
+        return {pos,aim,24+29*std::clamp(1.-(pos-aim).norm()/36.,0.,1.)};
     }
     eye.y+=sway;eye.z+=sway*.45;
     return {f.point(eye),f.point(eye+dir),view==View::Driver?76.:72.};

@@ -76,12 +76,14 @@ The clock advances in 12-minute game steps. Departures reserve both a path and a
 
 ## Driving a delivery
 
+![Boarding the Osaka service in Tokyo](Captures/Tokyo-platform.jpg)
+
 Choose a running line. **Drive** joins the cab and **Ride** joins the passenger or crew seat at the current position. **Board** restarts this booked leg at its departure station so you can approach on foot and use **Board**. It keeps the existing manifest. If a train is waiting for a departure, run the map clock until it gets a path.
 
 * Hold **Power** to accelerate or **Brake** to take over from the automatic driver. Terminal braking assistance is always active.
 * Choose **Auto** and cycle the clock through 1×, 8×, 32× and 96×. The automatic driver makes the stop. The time control resets when you take over or start walking.
 * Choose **Walk** and use the touch stick, WASD or a controller. Single-level passenger sets have connected aisles. Locomotives and split-level trains have limited walkable areas. Use **Seat** or the deck controls for other seats.
-* Try **Chase** and **Trackside**. The **Day** control cycles through sunset, night, rain, fog and daylight. Weather affects presentation.
+* Try **Chase**, **Trackside** and [**Fly**](Web.md#from-the-train). The **Day** control cycles through sunset, night, rain, fog and daylight. Weather affects presentation.
 * At the destination, choose **Step out**, **Next trip** or **Japan**. A held departure returns you to management. Leaving early keeps the train's progress and resumes its timetable when the clock runs.
 
 ![Freight service and a growing industrial district in Chrome](Captures/FreightYard.jpg)

@@ -74,7 +74,7 @@ val status() {
         {"quote",val(double(play.quote()))},{"advice",val(std::string(c.advice()))},
         {"design",design(j.train)},{"prototype",design(play.workshop().train)},
         {"onboard",val(j.onboard)},{"view",val(int(j.view))},{"walkCar",val(j.walkCar)},{"timeScale",val(timeScale)},{"hint",val(std::string(j.hint()))},{"deck",val(j.deck)},
-        {"speed",val(j.run.speed*3.6)},{"position",val(j.run.position)},{"openDoor",val(j.run.open)},
+        {"acceleration",val(j.run.acceleration)},{"speed",val(j.run.speed*3.6)},{"position",val(j.run.position)},{"openDoor",val(j.run.open)},
         {"auto",val(j.run.automatic)},{"day",val(c.day())},{"rate",val(c.rate)},{"fare",val(c.fare)},
         {"open",val(c.open)},{"slots",val(c.slots())},{"cash",val(double(c.cash()))},
         {"income",val(double(c.today.sales()))},{"expenses",val(double(c.today.operations))},
@@ -112,7 +112,7 @@ bool command(std::string name, int n) {
         else if (name=="follow") play.follow(n);
         else if (name=="ride" || name=="drive") return play.visit(n,name=="drive");
         else return false;
-    } else if (name=="view" && n>=0 && n<=int(View::Trackside)) play.view(View(n));
+    } else if (name=="view" && ((n>=0 && n<=int(View::Trackside))||n==int(View::Fly))) play.view(View(n));
     else if (name=="action") {
         if (play.visiting()) play.view(j.view==View::Walk?View::Driver:View::Walk);
         else j.action();
@@ -234,7 +234,17 @@ val assemble(int slot) {
         for (auto& part:gear) moving.set(index++,mesh(part.mesh()));
         if (!i) moving.set(index++,mesh(buildDoor(s)));
         if (role!=Car::Coach) moving.set(index++,mesh(buildPointer()));
-        cars.set(i,object({{"body",mesh(buildCar(s,role))},{"parts",moving}}));
+        auto item=object({{"body",mesh(buildCar(s,role,true))},{"parts",moving}});
+        if(!i && s.series==Series::N700S){
+            auto poses=val::array();
+            for(int k=0;k<=12;++k){
+                Model wiper;
+                buildWiper(wiper,s,k/6.-1.);
+                poses.set(k,mesh(wiper));
+            }
+            item.set("wiper",poses);
+        }
+        cars.set(i,item);
     }
     return cars;
 }
@@ -263,7 +273,7 @@ val pose(int slot) {
         if (!i || i==s.cars-1) {
             V dial=speedDial(s,i!=0);
             if (i) dial={-s.length()-dial.x,-dial.y,dial.z};
-            double sign=i?-1.:1.,angle=-speedAngle(run.speed);
+            double sign=i?-1.:1.,angle=-speedAngle(run.speed,s);
             train.frame({dial,{sign,0,0},{0,sign*std::cos(angle),std::sin(angle)},
                                   {0,-sign*std::sin(angle),std::cos(angle)}});
         }
@@ -273,6 +283,10 @@ val pose(int slot) {
 
 val step(double dt,double forward,double side,bool power,bool brake,double dx,double dy) {
     if (!play.office && (dx || dy)) play.game.look(dx,dy);
+    if(!play.office && play.game.view==View::Fly){
+        play.game.fly(dt,forward,side,int(power)-int(brake));
+        power=brake=false;
+    }
     if(play.game.line){
         auto& j=play.game;
         if(brake || power || !j.run.automatic || j.view==View::Walk)timeScale=1;
@@ -326,6 +340,7 @@ bool useRoute(val args){
     if(km<1||km>900||data["length"].as<int>()!=int(std::ceil(km*1000./160))+1)return false;
     corridor=Corridor{};
     corridor.distance=km*1000.;
+    corridor.boarding=j.train.door();
     corridor.tracks=args["tracks"].as<int>()==2?2:1;
     corridor.seed=args["seed"].as<int>();
     if(!args["industry"].isUndefined())for(int i=0;i<2;++i)

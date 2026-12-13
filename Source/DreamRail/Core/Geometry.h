@@ -5,7 +5,7 @@ namespace rail {
 enum Surface {
     Paint, Shell, Stripe, Glazing, Seal, Silver, Alloy, Iron, Rubber, Light, RedLight,
     Linen, Fabric, Carpet, Oak, Console, Display, Concrete, Gravel, Grass, Tile, Yellow, Rust,
-    Roof, Zinc, Blue, Moss, Pine, Leaf, SunLeaf, Field, Water, Timber, Plaster, Shadow, Needles, Board, Body, Midori, Hinode, Count
+    Roof, Zinc, Blue, Moss, Pine, Leaf, SunLeaf, Field, Water, Timber, Plaster, Shadow, Needles, Board, Body, Midori, Hinode, Panel, Paving, Crown, Meadow, Fixtures, Count
 };
 struct PBR { const char* name; unsigned rgb; float metal,rough,alpha=1,glow=0; const char* map=""; };
 PBR material(Surface id,const Spec& spec);
@@ -15,6 +15,7 @@ struct Mesh { std::vector<Vertex> vertices; std::vector<uint32_t> indices; };
 struct Model {
     std::map<Surface,Mesh> meshes;
     void quad(Surface,V a,V b,V c,V d);
+    void decal(Surface,V a,V b,V c,V d,double u0,double v0,double u1,double v1);
     void smooth(Surface,V a,V b,V c,V d,V na,V nb,V nc,V nd);
     void box(Surface,V center,V size);
     void tube(Surface,V from,V to,double radius,int steps=10);
@@ -22,19 +23,26 @@ struct Model {
     size_t triangles()const;
 };
 enum class Car { Lead, Coach, Tail };
-Model buildCar(Spec,Car);
+Model buildCar(Spec,Car,bool animatedWiper=false);
 Model buildDoor(Spec spec);
 void buildPanorama(Model&,const Spec&,bool rear);
-void buildNose(Model& m, const Spec& spec, bool rear);
+void buildNose(Model& m, const Spec& spec, bool rear,bool animatedWiper=false);
+void buildWiper(Model& m,const Spec& spec,double sweep);
 Model buildAxle();
 Model buildPointer();
 inline V speedDial(Spec s,bool rear=false){
     if(s.steam() && !rear)return {-s.nose()-.212,1.041,2.659};
     return {-(rear?s.rearNose():s.nose())+.937,.22*s.halfWidth()/1.65,2.736+s.cabRise()};
 }
-inline double speedAngle(double mps){return (124.-248.*(mps*3.6/200.))*pi/180.;}
+// The physical dial stays with the vehicle even when a line limits speed.
+inline int dialRange(const Spec& s){return s.type().speed>200?400:200;}
+inline double speedAngle(double mps,const Spec& s){
+    const double ratio=mps*3.6/dialRange(s);
+    return (124.-248.*(ratio>1?1.:ratio<0?0.:ratio))*pi/180.;
+}
 Model buildRoadCar(bool van);
 Model buildTraveller(bool luggage);
+void buildPlatform(Model&,double end,double offset,Surface sign,const Corridor* path=nullptr);
 Model buildStation();
 inline constexpr int lineSections=4;
 Model buildServiceSection(int index,int section);

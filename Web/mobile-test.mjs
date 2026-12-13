@@ -28,7 +28,8 @@ try {
       const errors = [];
       page.on('pageerror', (e) => errors.push(e.message));
       page.on('console', (m) => {
-        if (m.type() === 'error') errors.push(m.text().slice(0, 128));
+        if (m.type() === 'error' || /GL_INVALID|WebGL: INVALID_|GL_OUT_OF_MEMORY/.test(m.text()))
+          errors.push(m.text().slice(0, 128));
       });
       page.setDefaultTimeout(12000);
       const button = (cmd) => page.locator('[data-j="' + cmd + '"]').first();
@@ -174,15 +175,39 @@ try {
       await tap('ride:0:0');
       await page.waitForSelector('#speed', { timeout: 45000 });
       await page.waitForFunction(() => Number(document.getElementById('kph')?.textContent) > 1);
+      await page.locator('[data-action="view"][data-value="6"]').tap();
+      await page.waitForSelector('#move-pad');
+      assert.equal(await page.locator('#hint').textContent(), '');
+      await page.locator('[data-action="recenter"]').tap();
+      await shot('Fly');
+      await page.locator('[data-action="photo"]').tap();
+      await page.waitForSelector('.film');
+      const speed = await page.locator('#kph').textContent();
+      await page.locator('.film input').evaluate((el) => (el.value = '1.25'));
+      await page.waitForTimeout(350);
+      assert.equal(await page.locator('#kph').textContent(), speed);
+      const [photo] = await Promise.all([
+        page.waitForEvent('download'),
+        page.locator('[data-shot="capture"]').tap(),
+      ]);
+      assert.match(photo.suggestedFilename(), /^DreamRail-N700S-[0-9]+\.jpg$/);
+      await photo.saveAs('BuildLocal/' + engine.name() + 'Postcard.jpg');
+      await page.touchscreen.tap(194, 361);
+      await page.waitForSelector('.film', { state: 'hidden' });
+      await page.touchscreen.tap(194, 361);
+      await page.locator('[data-shot="time"]').tap();
+      await page.locator('[data-shot="exit"]').tap();
+      await page.waitForSelector('#move-pad');
       await page.locator('[data-action="sky"]').tap();
       await page.waitForTimeout(300);
       await page.reload();
       await page.waitForSelector('#jp-resume[open]');
       const paused = JSON.parse(await saved());
-      assert.ok(paused.resume.auto && paused.resume.sky === 1);
+      assert.ok(paused.resume.auto && paused.resume.sky === 1 && paused.resume.view === 6);
       assert.ok(paused.lines[0].fleet[0].precise > 0);
       await tap('resume');
       await page.waitForSelector('#speed', { timeout: 45000 });
+      await page.waitForSelector('#move-pad');
       await page.locator('#nav [data-action="japan"]').tap();
       await tap('speed:0');
       const returned = JSON.parse(await saved());

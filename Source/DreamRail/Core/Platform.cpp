@@ -1,0 +1,157 @@
+#include "Geometry.h"
+#include "Corridor.h"
+
+namespace rail {
+namespace {
+struct Image {int x,y,w,h;};
+constexpr Image number{0,400,256,256},exitPanel{256,400,512,256},alarm{768,400,256,256},
+    drinks{1024,0,512,896},boarding{1024,896,512,128};
+void graphic(Model& m,V centre,V right,V up,Image image){
+    m.decal(Fixtures,centre-right+up,centre-right-up,centre+right-up,centre+right+up,
+        (image.x+2)/1536.,(image.y+2)/1024.,(image.x+image.w-2)/1536.,(image.y+image.h-2)/1024.);
+}
+void streetFurniture(Model& m,const Frame& f,int bay,bool city){
+    auto p=[&](double x,double y,double z){return f.point({x,y,z});};
+    auto box=[&](Surface s,double x,double y,double z,double l,double w,double h){
+        m.beam(s,p(x-l/2,y,z),p(x+l/2,y,z),w,h);
+    };
+    // Louvered equipment pedestal, accessible power panel and illuminated cabinet.
+    if(bay%4==1){
+        for(int i=0;i<(city?2:1);++i){
+            double x=1.73+1.15*i;
+            box(Shadow,x,5.84,1.369,.979,.656,.155);
+            box(i?Blue:Linen,x,5.84,2.395,1.096,.739,1.92);
+            box(Alloy,x,5.47,2.395,1.09,.013,1.906);
+            graphic(m,p(x,5.46,2.408),f.forward*.512,f.up*.897,drinks);
+            box(Light,x,5.44,3.318,1.03,.03,.012);
+            for(int k=0;k<7;++k)box(Iron,x,5.427,1.463+.007*k,.979,.008,.003);
+        }
+        box(Alloy,4.039,5.82,1.817,.851,.585,1.06);
+        box(Iron,4.039,5.82,2.373,.849,.59,.06);
+        for(double x:{3.886,4.218})m.tube(Rubber,p(x,5.518,2.149),p(x,5.491,2.149),.095,16);
+    }else{
+        // A backrest follows the tilt of the painted supports.
+        for(int i=0;i<5;i++)box(Oak,3.42,5.419+i*.104,1.719,3.37,.096,.056);
+        for(int i=0;i<4;i++)box(Oak,3.42,5.883+i*.026,1.858+.103*i,3.38,.055,.091);
+        for(double x:{1.98,3.42,4.87}){
+            box(Iron,x,5.673,1.51,.116,.451,.43);
+            box(Zinc,x,5.673,1.298,.217,.49,.031);
+            m.beam(Zinc,p(x,5.794,1.61),p(x,6.012,2.25),.053,.055);
+            m.tube(Alloy,p(x,5.459,1.738),p(x,5.459,1.952),.021,8);
+            m.tube(Alloy,p(x,5.459,1.952),p(x,5.971,1.952),.021,8);
+        }
+        for(int i=0;i<2;++i){
+            double x=2.661+i*1.532;
+            box(Iron,x,6.223,3.017,1.493,.1,1.131);
+            graphic(m,p(x,6.161,3.017),f.forward*.717,f.up*.515,{512*i,656,512,368});
+            for(double dx:{-.592,.592})box(Zinc,x+dx,6.23,2.141,.058,.057,.821);
+        }
+    }
+}
+void hangingBoard(Model& m,const Frame& frame,Surface sign,int bay){
+    const bool timetable=bay%4==0;
+    double radius=timetable?1.454:1.125;
+    double half=timetable?.301:.319;
+    auto p=[&](double x,double y,double z){return frame.point({x,y,z});};
+    for(double y:{-1.,1.})m.beam(Iron,p(2,3.90+y*(radius-.12),5.322),p(2,3.90+y*(radius-.12),4.766),.047,.047);
+    m.beam(Console,p(2,3.85-radius,4.485),p(2,3.95+radius,4.485),.152,half*2+.074);
+    for(int face:{-1,1}){
+        auto centre=p(2+face*.079,3.90,4.485);
+        V right=frame.left*(radius*face),up=frame.up*half;
+        if(timetable)graphic(m,centre,right,up,{0,sign==Midori?0:200,1024,200});
+        else m.decal(sign,centre-right+up,centre-right-up,centre+right-up,centre+right+up,0.,0.,1.,1.);
+    }
+}
+
+// Arched terminal trusses over the electrified roadbed. The service
+// canopy below the vault leaves openings for direct light.
+void vault(Model& m,const Frame& f,bool twin,int bay){
+    double left=twin?19.9:9.8,right=-7.52;
+    auto arch=[&](double i,double dx=0.,double dh=0.){
+        return f.point({dx,std::lerp(left,right,i/20.),8.58+3.68*std::sin(i*pi/20.)+dh});
+    };
+    for(double y:{left,right}){
+        m.beam(Concrete,f.point({0,y,-.8}),f.point({0,y,2.99}),.65,.712);
+        for(double edge:{-.165,.165})m.beam(Zinc,f.point({edge,y,2.97}),f.point({edge,y,8.66}),.071,.494);
+        m.beam(Iron,f.point({0,y,2.97}),f.point({0,y,8.66}),.307,.096);
+    }
+    for(int i=0;i<20;i++){
+        for(double dz:{0.,.74})m.beam(Zinc,arch(i,0,dz),arch(i+1,0,dz),.13,.19);
+        m.beam(Alloy,arch(i,0,i%2?.74:0.),arch(i+1,0,i%2?0.:.74),.075,.075);
+        m.beam(Iron,arch(i,0,.791),arch(i,8,.791),.132,.123);
+        if((i+1)%4 || bay==0)
+            m.quad(i%4==1?Linen:Zinc,arch(i,0,.829),arch(i+1,0,.829),arch(i+1,8,.829),arch(i,8,.829));
+        else m.quad(Glazing,arch(i,0,.829),arch(i+1,0,.829),arch(i+1,8,.829),arch(i,8,.829));
+        if(i%5==1)m.beam(Light,arch(i,.68,-.135),arch(i,7.21,-.135),.09,.055);
+    }
+}
+}
+void buildPlatform(Model& m,double end,double offset,Surface sign,const Corridor* path){
+    auto line=[&](double d){
+        Frame f=track(d,path);
+        if(path)f.origin=f.point({0,offset,0});
+        else f.origin.y+=offset;
+        return f;
+    };
+    int density=path?(sign==Hinode?path->arrival:path->departure):0;
+    const bool city=density>=2;
+    for(int n=-110;n<12;n+=2){
+        Frame a=line(end+n),b=line(end+n+2);
+        auto beam=[&](Surface mat,double y,double z,double w,double h){
+            m.beam(mat,a.point({0,y,z}),b.point({0,y,z}),w,h);
+        };
+        beam(Concrete,4.235,.07,4.60,2.07);
+        beam(Shadow,2.031,1.092,.18,.139);
+        beam(Concrete,4.165,1.176,4.73,.13);
+        beam(Paving,4.165,1.25,4.73,.04);
+        beam(Yellow,2.46,1.283,.356,.026);
+        for(int i=0;i<4;i++)beam(Yellow,2.338+.081*i,1.302,.042,.011);
+        beam(Alloy,1.81,1.19,.06,.11);
+        beam(Linen,2.99,1.28,.09,.02);
+        beam(Tile,2.006,1.283,.329,.024);
+        for(double y:{1.849,1.897,2.153})beam(Iron,y,1.292,.011,.014);
+        for(double z:{1.6,2.,2.4})beam(Iron,6.38,z,.05,.05);
+        m.beam(Alloy,a.point({0,6.38,1.26}),a.point({0,6.38,2.44}),.065,.065);
+        const int bay=(n+104)/8;
+        if(density>=3 && n>=-104 && n<8 && n%8==0)vault(m,a,path->tracks==2,bay);
+        if(n<(city?-104:-80) || n>=(city?8:-8))continue;
+        beam(Zinc,4.09,5.68,5.132,.141);
+        beam(sign==Hinode?Rust:Blue,1.507,5.556,.14,.342);
+        beam(Alloy,1.511,5.364,.174,.042);
+        for(double y:{1.861,2.66,3.46,4.26,5.06,5.86,6.453}){
+            beam(Alloy,y,5.54,.068,.159);
+            beam(Zinc,y,5.466,.16,.023);
+        }
+        for(double y:{2.076,4.679,6.361}){
+            beam(Iron,y,5.318,.157,.12);
+            beam(Light,y,5.249,.119,.035);
+        }
+        for(double y:{5.674,5.779,5.881})beam(Console,y,5.387,.07,.066);
+        m.beam(Iron,a.point({0,5.506,5.316}),a.point({0,6.013,5.316}),.084,.056);
+        if(n%8)continue;
+        auto p=[&](double x,double y,double z){return a.point({x,y,z});};
+        m.beam(Zinc,p(0,5.4,1.26),p(0,5.4,5.51),.318,.322);
+        m.beam(Concrete,p(0,5.4,1.26),p(0,5.4,1.681),.442,.453);
+        for(double z:{2.956,4.009})m.beam(Blue,p(0,5.4,z),p(0,5.4,z+.057),.351,.349);
+        for(double dy:{.241,-.241})m.tube(Iron,p(0,5.4+dy,1.261),p(0,5.4+dy,5.366),.046,8);
+        m.beam(Alloy,p(0,5.4,4.13),p(0,2.18,5.41),.14,.17);
+        m.beam(Iron,p(0,1.51,5.42),p(0,6.46,5.42),.19,.19);
+        graphic(m,p(0,5.231,3.554),a.forward*.152,a.up*.152,number);
+        graphic(m,p(0,5.231,2.321),a.forward*.145,a.up*.145,alarm);
+        for(double face:{-1.,1.}){
+            V right=a.left*(face*.32);
+            V center=p(face*.177,5.397,3.76);
+            graphic(m,center,right,a.up*.32,number);
+        }
+        if(bay%2==0)hangingBoard(m,a,sign,bay);
+        else {
+            for(double y:{-.39,.39})m.tube(Iron,p(3,3.52+y,4.648),p(3,3.52+y,5.401),.021,7);
+            m.beam(Console,p(3,2.943,4.466),p(3,4.097,4.466),.077,.534);
+            for(int dir:{-1,1})graphic(m,p(3+dir*.042,3.52,4.466),a.left*(dir*.515),a.up*.251,exitPanel);
+        }
+        streetFurniture(m,a,bay,city);
+    }
+    Frame door=line(end+(path?path->boarding:-12.6));
+    graphic(m,door.point({0,3.41,1.278}),door.forward*(-.992),door.left*(-.248),boarding);
+}
+}

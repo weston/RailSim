@@ -1,0 +1,161 @@
+// Original dashboard artwork. Geometry and UV regions live in cockpit()
+// in Vehicle.cpp. The web player refreshes only the active cab. The other
+// renderers can use a single atlas captured by instruments-build.mjs.
+export function paintPanel(canvas, state = {}) {
+  if (canvas.width !== 1024 || canvas.height !== 512) {
+    canvas.width = 1024;
+    canvas.height = 512;
+  }
+  const c = canvas.getContext('2d', { alpha: false });
+  const light = '#def3f4',
+    dim = '#94abbd',
+    amber = '#ffd466',
+    green = '#60ffc0',
+    blue = '#74dcff';
+  const rect = (x, y, w, h, color) => {
+    c.fillStyle = color;
+    c.fillRect(x, y, w, h);
+  };
+  function text(value, x, y, size = 12, color = light, align = 'left', max = 243) {
+    c.font = '650 ' + size + 'px "Helvetica Neue",system-ui,sans-serif';
+    c.fillStyle = color;
+    c.textAlign = align;
+    c.fillText(String(value), x, y, max);
+  }
+  function round(x, y, r, color) {
+    c.fillStyle = color;
+    c.beginPath();
+    c.arc(x, y, r, 0, Math.PI * 2);
+    c.fill();
+  }
+  const speed = Math.round(state.speed || 0),
+    rate = state.acceleration || 0;
+  const code = state.code || 'DR',
+    limit = state.limit || 0;
+  const d = state.km || 1.28,
+    km = Math.max(0, Math.min(d, state.position || 0)),
+    complete = km / d;
+  const from = state.from || 'Aobane',
+    to = state.to || 'Hinode',
+    cars = state.cars || 3;
+  function display(i, title, label, paint) {
+    c.save();
+    c.translate(i * 256, 0);
+    const bg = c.createLinearGradient(0, 0, 0, 146);
+    bg.addColorStop(0, '#103146');
+    bg.addColorStop(0.7, '#07131d');
+    bg.addColorStop(1, '#0b1925');
+    rect(0, 0, 256, 146, bg);
+    rect(1, 0, 254, 23, '#1d5367');
+    text(title, 9, 16, 13);
+    text(label, 247, 16, 12, green, 'right', 107);
+    paint();
+    const sheen = c.createLinearGradient(0, 0, 78, 144);
+    sheen.addColorStop(0, '#b1dcf83a');
+    sheen.addColorStop(0.44, '#79b3e409');
+    sheen.addColorStop(0.47, '#0c263e00');
+    sheen.addColorStop(1, '#55799c18');
+    rect(0, 0, 256, 146, sheen);
+    for (let y = 1; y < 144; y += 3) rect(0, y, 256, 1, '#000a141a');
+    c.restore();
+  }
+  rect(0, 0, 1024, 512, '#10161a');
+  // Looking forward, +Y is the left-hand side of the desk.
+  display(0, '速度   SPEED', state.auto ? 'AUTO' : 'MANUAL', () => {
+    text(speed, 107, 86, 62, light, 'right', 99);
+    text('km/h', 116, 85, 14, dim);
+    rect(171, 32, 74, 57, '#002b35');
+    text('LIMIT', 208, 48, 12, green, 'center');
+    text(limit || '—', 208, 80, 29, green, 'center');
+    const braking = rate < -0.09;
+    rect(10, 102, 236, 13, '#28394a');
+    rect(128, 102, Math.min(1, Math.max(-1, rate / 1.35)) * 117, 13, braking ? amber : green);
+    rect(127, 97, 2, 22, light);
+    for (let k = 0; k <= 10; k++) rect(10 + 23.5 * k, 102, 1, 13, '#0c2033');
+    text('BRAKE', 10, 135, 11, braking ? amber : dim);
+    text('POWER', 246, 135, 11, rate > 0.08 ? green : dim, 'right');
+    text((rate > 0 ? '+' : '') + rate.toFixed(2) + ' m/s²', 128, 135, 12, light, 'center');
+  });
+  display(1, '運行   ROUTE', code, () => {
+    text(to, 12, 57, 26, light, 'left', 145);
+    const remaining = d - km;
+    text(
+      remaining < 1 ? Math.round(remaining * 1000) + ' m' : remaining.toFixed(1) + ' km',
+      246,
+      56,
+      16,
+      amber,
+      'right',
+      105,
+    );
+    rect(18, 88, 220, 5, '#506e80');
+    rect(18, 88, 220 * complete, 5, green);
+    for (let k = 0; k <= 6; k++) round(18 + (220 * k) / 6, 90, 3, k / 6 <= complete ? light : '#829fb4');
+    for (let n of [18, 238]) {
+      round(n, 90, 7, light);
+      round(n, 90, 3, '#0c1f30');
+    }
+    const x = 18 + 220 * complete;
+    c.fillStyle = green;
+    c.beginPath();
+    c.moveTo(x, 84);
+    c.lineTo(x - 7, 70);
+    c.lineTo(x + 7, 70);
+    c.fill();
+    text(from, 10, 125, 15, dim, 'left', 110);
+    text(to, 246, 125, 15, blue, 'right', 110);
+  });
+  display(2, '車両   CONSIST', cars + ' CARS', () => {
+    const door = state.open ? 'OPEN' : 'CLOSED';
+    text(door, 11, 50, 17, state.open ? amber : green);
+    text('DOORS', 246, 49, 13, dim, 'right');
+    const w = 234 / cars;
+    for (let i = 0; i < cars; i++) {
+      const x = 11 + i * w;
+      rect(x, 66, w - 3, 34, blue);
+      rect(x + 2, 68, w - 7, 30, '#0b2434');
+      rect(x + 3, 69, 4, 27, state.open && i === 0 ? amber : green);
+      text(i + 1, x + w * 0.54, 90, 18, light, 'center');
+    }
+    text(state.freight ? 'CARGO' : 'ON BOARD', 10, 129, 13, dim);
+    text(state.manifest || '—', 246, 129, 16, green, 'right', 130);
+  });
+  for (let scale = 0; scale < 2; scale++) {
+    c.save();
+    c.translate(896, 128 + scale * 256);
+    const limit = scale ? 200 : 400;
+    const shade = c.createRadialGradient(-12, -40, 16, 10, 0, 132);
+    shade.addColorStop(0, '#2c3944');
+    shade.addColorStop(0.76, '#10171d');
+    shade.addColorStop(1, '#020508');
+    round(0, 0, 128, shade);
+    for (let i = 0; i <= 40; i++) {
+      const angle = ((124 - (248 * i) / 40) * Math.PI) / 180;
+      const x = -Math.sin(angle),
+        y = -Math.cos(angle);
+      if (i % 4 === 0) text((limit * i) / 40, x * 82, y * 82 + 6, 17, i >= 36 ? '#ffac87' : light, 'center');
+    }
+    text('km/h', 0, 66, 14, dim, 'center');
+    text('D R', 0, 88, 10, dim, 'center');
+    c.restore();
+  }
+  const groups = [
+    ['PWR', 'BKE', 'ALS', 'STOP', 'RESET'],
+    ['LINE', 'VIA', 'TIME', 'STOP', 'NEXT'],
+    ['CAR', 'AIR', 'DOOR', 'TEST', 'SYS'],
+  ];
+  groups.forEach((labels, j) => {
+    const x = j * 256;
+    rect(x, 168, 256, 40, '#1d2429');
+    labels.forEach((value, i) => text(value, x + 25 + 51 * i, 194, 15, light, 'center', 46));
+  });
+  // Stamped plate, test switch bank and illuminated annunciators.
+  rect(0, 239, 760, 71, '#283137');
+  for (let i = 0; i < 3; i++) {
+    const x = 256 * i;
+    rect(x + 2, 242, 248, 65, '#111b1e');
+    text(['DREAMRAIL', 'CONTROL', 'CAR'][i], x + 126, 265, 18, dim, 'center');
+    text([code, state.auto ? 'AUTO' : 'MANUAL', '01'][i], x + 126, 294, 22, light, 'center');
+  }
+  return canvas;
+}

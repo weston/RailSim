@@ -1,6 +1,23 @@
 # Build review · Aobane
 
-## Verification on the development machine
+## N700S and station review · December 2026
+
+The Japan captures show the [Tokyo platform](Captures/Tokyo-platform.jpg), [N700S in the countryside](Captures/N700S-chase.jpg) and [driver's seat in rain](Captures/N700S-rain.jpg). These are frames from the game. The station layout and skyline are fictional. The vehicle uses a short game formation.
+
+Compared with the [N700S J30 reference](https://commons.wikimedia.org/wiki/File:JR_Series-N700S-J30_Nozomi-4.jpg), the new windshield, blue bands, shoulder lamps, underbody shading and weather reflections read more clearly than in the first model. The front profile still needs a closer study of the shoulder breaks. Piers, apartment fronts and vegetation repeat, and platform travelers lack natural movement. The field network has limited terrain relief. The station and interior need finer materials, varied lighting and weathering. The result falls short of the photographic target.
+
+A fresh native Mac profile of the Midori route on Apple M4 used 2560 × 1440 render targets. Each result covers 90 frames after ten warm-up frames. The serial time includes a wait for GPU completion.
+
+| View | Median GPU | GPU p95 | Median serial | Serial p95 |
+| --- | ---: | ---: | ---: | ---: |
+| Platform | 7.26 ms | 7.65 ms | 8.09 ms | 9.02 ms |
+| Driving | 6.25 ms | 6.54 ms | 7.05 ms | 7.32 ms |
+| Chase | 7.80 ms | 8.77 ms | 8.87 ms | 9.99 ms |
+| Company | 7.91 ms | 8.68 ms | 9.56 ms | 11.00 ms |
+
+The web tests use Chrome and Playwright WebKit on this Mac. They check camera controls, a rain capture, dispatch and resuming a saved flight. Mobile viewports exercise touch input and local JPEG downloads. Hardware testing on iOS and in Windows Unreal remains open.
+
+## Prior verification on the development machine
 
 The local machine reported macOS 27.2, Apple M4 with 10 GPU cores, 16 GB shared memory, Apple Clang 21 and a 1920 × 1080 display. Full Xcode, Epic Games Launcher and Unreal Editor were absent. The Unreal launcher preflight reports missing Xcode, Mac/Build.sh and UnrealEditor. The UE module, generated materials, packaged game, Windows GPU behavior and physical controllers remain unverified.
 

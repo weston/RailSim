@@ -160,9 +160,11 @@ void ARailPawn::BeginPlay()
     {
         auto P=rail::material(rail::Surface(I),State->Studio.game.train);
         FString Name=I==rail::Glazing?TEXT("M_Glass"):TEXT("M_Rail");
-        if(I==rail::Board || I==rail::Midori || I==rail::Hinode)
+        if(I==rail::Board || I==rail::Midori || I==rail::Hinode || I==rail::Panel || I==rail::Fixtures)
             Name=FString(TEXT("M_"))+UTF8_TO_TCHAR(P.name);
         if(I==rail::Needles)Name=TEXT("M_Needles");
+        if(I==rail::Crown)Name=TEXT("M_Crown");
+        if(I==rail::Meadow)Name=TEXT("M_Meadow");
         if(*P.map)Name=FString(TEXT("M_"))+UTF8_TO_TCHAR(P.map);
         FString Path=FString::Printf(TEXT("/Game/RailMaterials/%s.%s"),*Name,*Name);
         auto* Base=LoadObject<UMaterialInterface>(nullptr,*Path);
@@ -293,7 +295,7 @@ void ARailPawn::Services()
         MoveGear(Parts.Axles,Parts.Gear,Train.run.position);
         Parts.Door->SetRelativeLocation(ToUE(rail::doorPosition(S,Train.run.door)));
         auto Dial=rail::speedDial(S);
-        FQuat Angle(FVector::ForwardVector,rail::speedAngle(Train.run.speed));
+        FQuat Angle(FVector::ForwardVector,rail::speedAngle(Train.run.speed,S));
         Parts.Dial->SetRelativeLocationAndRotation(ToUE(Dial),Angle);
         Dial=rail::speedDial(S,true);
         Parts.RearDial->SetRelativeLocationAndRotation(ToUE({-S.length()-Dial.x,-Dial.y,Dial.z}),
@@ -318,7 +320,7 @@ void ARailPawn::UpdateScene()
         if(Cars.IsValidIndex(State->GlassHiddenIn))Cars[State->GlassHiddenIn]->SetMeshSectionVisible(rail::Glazing,false);
     }
     MoveGear(Wheels,State->Gear,Shown.position);
-    Needle->SetRelativeLocationAndRotation(ToUE(rail::speedDial(J.train)),FQuat(FVector::ForwardVector,rail::speedAngle(Shown.speed)));
+    Needle->SetRelativeLocationAndRotation(ToUE(rail::speedDial(J.train)),FQuat(FVector::ForwardVector,rail::speedAngle(Shown.speed,J.train)));
     Door->SetRelativeLocation(ToUE(rail::doorPosition(J.train,Shown.door)));
     auto View=State->Studio.camera();
     Lens->SetWorldLocationAndRotation(ToUE(View.eye),ToUE(View.target-View.eye).Rotation());

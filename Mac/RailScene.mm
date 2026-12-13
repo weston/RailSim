@@ -25,13 +25,14 @@ static SCNMaterial* surface(Surface s,const Spec& paint) {
     m.diffuse.contents=tint(p.rgb);m.metalness.contents=@(p.metal);m.roughness.contents=@(p.rough);
     if(p.glow>0){m.emission.contents=tint(p.rgb);m.emission.intensity=p.glow;}
     if(p.alpha<1){m.diffuse.contents=tint(p.rgb,.58);m.transparency=.43;m.blendMode=SCNBlendModeAlpha;m.writesToDepthBuffer=NO;m.transparencyMode=SCNTransparencyModeSingleLayer;}
-    if(s==Board || s==Midori || s==Hinode){
+    if(s==Board || s==Midori || s==Hinode || s==Panel || s==Fixtures){
         NSString* sign=[@(p.name) stringByAppendingString:@".png"];
         texture(m.diffuse,sign);texture(m.emission,sign);m.emission.intensity=.29;
     }
-    if(s==Needles) {
-        texture(m.diffuse,@"fir_tree_01_twig_diff_1k.jpg");
-        SCNMaterialProperty* mask=[SCNMaterialProperty materialPropertyWithContents:asset(@"fir_tree_01_twig_alpha_1k.jpg")];
+    if(s==Needles || s==Crown || s==Meadow) {
+        NSString* atlas=s==Needles?@"fir_tree_01_twig":s==Crown?@"leaves":@"grass_medium_01";
+        texture(m.diffuse,[atlas stringByAppendingString:@"_diff_1k.jpg"]);
+        SCNMaterialProperty* mask=[SCNMaterialProperty materialPropertyWithContents:asset([atlas stringByAppendingString:@"_alpha_1k.jpg"])];
         [m setValue:mask forKey:@"branchMask"];
         m.shaderModifiers=@{SCNShaderModifierEntryPointSurface:
             @"#pragma arguments\ntexture2d<float> branchMask;\n#pragma body\n"
@@ -191,8 +192,8 @@ static SCNMaterial* surface(Surface s,const Spec& paint) {
         double phase=run.position*4/steamLayout(train->spec.series).radius;
         train->vapor.birthRate=12+std::min(1.,run.speed*.84)*(32+19*std::cos(phase));
     }
-    train->needle.eulerAngles=SCNVector3Make(0,0,speedAngle(run.speed));
-    train->rearNeedle.eulerAngles=SCNVector3Make(0,rail::pi,-speedAngle(run.speed));
+    train->needle.eulerAngles=SCNVector3Make(0,0,speedAngle(run.speed,train->spec));
+    train->rearNeedle.eulerAngles=SCNVector3Make(0,rail::pi,-speedAngle(run.speed,train->spec));
     train->door.position=pos(doorPosition(train->spec,run.door));
 }
 - (void)look:(Camera)cam {
