@@ -7,6 +7,7 @@ Poly Haven publishes these assets under [CC0](https://polyhaven.com/license). Th
 | [Kloppenheim 06 Pure Sky](https://polyhaven.com/a/kloppenheim_06_puresky) | sky.hdr (2k) | Mac sky and reflections |
 | [Gravel Floor 02](https://polyhaven.com/a/gravel_floor_02) | gravel_floor_02_* | Ballast |
 | [Concrete Floor 02](https://polyhaven.com/a/concrete_floor_02) | concrete_floor_02_* | Platform and concrete |
+| [Fir Tree 01](https://polyhaven.com/a/fir_tree_01) | fir_tree_01_twig_* | Foliage diffuse and alpha |
 | [Grass Path 2](https://polyhaven.com/a/grass_path_2) | grass_path_2_* | Ground |
 
 Textures are 1k JPEG color, tangent normals (DirectX for Unreal, OpenGL for Mac) and roughness. All rail vehicles, buildings, track and landscape geometry are original procedural work. [Tokyo Station reference photo](https://commons.wikimedia.org/wiki/File:Shinkansen_E5_at_Tokyo_Station_2025-03-13.jpg) was used for visual review only and is excluded from the game and repository.

@@ -24,6 +24,15 @@ static SCNMaterial* surface(Surface s,Finish paint) {
     m.diffuse.contents=tint(p.rgb);m.metalness.contents=@(p.metal);m.roughness.contents=@(p.rough);
     if(p.glow>0){m.emission.contents=tint(p.rgb);m.emission.intensity=p.glow;}
     if(p.alpha<1){m.diffuse.contents=tint(p.rgb,.58);m.transparency=.43;m.blendMode=SCNBlendModeAlpha;m.writesToDepthBuffer=NO;m.transparencyMode=SCNTransparencyModeSingleLayer;}
+    if(s==Needles) {
+        texture(m.diffuse,@"fir_tree_01_twig_diff_1k.jpg");
+        SCNMaterialProperty* mask=[SCNMaterialProperty materialPropertyWithContents:asset(@"fir_tree_01_twig_alpha_1k.jpg")];
+        [m setValue:mask forKey:@"branchMask"];
+        m.shaderModifiers=@{SCNShaderModifierEntryPointSurface:
+            @"#pragma arguments\ntexture2d<float> branchMask;\n#pragma body\n"
+             "constexpr sampler needleSampler(filter::linear, mip_filter::linear);\n"
+             "if (branchMask.sample(needleSampler, _surface.diffuseTexcoord).r < 0.28) discard_fragment();"};
+    }
     if(*p.map){
         NSString* prefix=@(p.map);
         texture(m.diffuse,[prefix stringByAppendingString:@"_diff_1k.jpg"]);

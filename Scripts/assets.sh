@@ -15,4 +15,8 @@ for name in gravel_floor_02 concrete_floor_02 grass_path_2; do
     fetch "Textures/jpg/1k/$name/$file" "$file"
   done
 done
+for map in alpha diff; do
+  file="fir_tree_01_twig_${map}_1k.jpg"
+  fetch "Models/jpg/1k/fir_tree_01/$file" "$file"
+done
 if [[ -f SHA256SUMS ]]; then shasum -a 256 -c SHA256SUMS; fi

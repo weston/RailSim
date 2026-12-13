@@ -1,0 +1,357 @@
+#include "RailGameMode.h"
+#include "../Core/Geometry.h"
+#include "../Core/Studio.h"
+#include "../Core/Sound.h"
+#include "Camera/CameraComponent.h"
+#include "Components/AudioComponent.h"
+#include "Components/DirectionalLightComponent.h"
+#include "Components/ExponentialHeightFogComponent.h"
+#include "Components/SkyAtmosphereComponent.h"
+#include "Components/SkyLightComponent.h"
+#include "Engine/Canvas.h"
+#include "Engine/Engine.h"
+#include "Engine/World.h"
+#include "GameFramework/PlayerController.h"
+#include "HAL/FileManager.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
+#include "ProceduralMeshComponent.h"
+#include "Sound/SoundWaveProcedural.h"
+#include "Async/Async.h"
+
+IMPLEMENT_PRIMARY_GAME_MODULE(FDefaultGameModuleImpl, DreamRail, "DreamRail");
+
+struct FRailState
+{
+    rail::Studio Studio;
+    rail::Sound Mixer;
+    FString Prompt;
+    int32 Selected=1, Cars=0, Nose=0;
+    bool Horn=false;
+    TArray<TFuture<rail::Model>> Sections;
+};
+
+namespace {
+FVector ToUE(rail::V P) {return FVector(P.x*100.,-P.y*100.,P.z*100.);}
+FLinearColor ToColor(unsigned Hex)
+{
+    return FLinearColor::FromSRGBColor(FColor(uint8(Hex>>16),uint8(Hex>>8),uint8(Hex),255));
+}
+using FSurfaces=TArray<TObjectPtr<UMaterialInstanceDynamic>>;
+UProceduralMeshComponent* RenderModel(ARailPawn* Owner, USceneComponent* Parent,
+    const rail::Model& Model,const FSurfaces& Materials)
+{
+    auto* Part=NewObject<UProceduralMeshComponent>(Owner);
+    Part->SetupAttachment(Parent);
+    Part->SetMobility(EComponentMobility::Movable);
+    Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    Part->SetCanEverAffectNavigation(false);
+    Part->RegisterComponent();
+    for(const auto& Pair:Model.meshes)
+    {
+        int32 Id=Pair.first;
+        const auto& Data=Pair.second;
+        TArray<FVector> Points,Normals;
+        TArray<FVector2D> UV;
+        TArray<FProcMeshTangent> Tangents;
+        TArray<int32> Indices;
+        Points.Reserve(int32(Data.vertices.size()));Normals.Reserve(Points.Max());
+        UV.Reserve(Points.Max());Tangents.Reserve(Points.Max());
+        for(auto Vertex:Data.vertices)
+        {
+            Points.Add(ToUE({Vertex.x,Vertex.y,Vertex.z}));
+            Normals.Emplace(Vertex.nx,-Vertex.ny,Vertex.nz);
+            UV.Emplace(Vertex.u,Vertex.v);
+        }
+        for(int32 I=0;I<Points.Num();++I)
+        {
+            FVector T=(I%4==0 && Points.IsValidIndex(I+1))?Points[I+1]-Points[I]:FVector::ForwardVector;
+            if(I%4 && (Points.Num()%4)==0) T=Points[I-I%4+1]-Points[I-I%4];
+            T=FVector::VectorPlaneProject(T,Normals[I]).GetSafeNormal();
+            if(T.IsNearlyZero()) T=FVector::RightVector;
+            Tangents.Emplace(T,false);
+        }
+        Indices.Reserve(int32(Data.indices.size()));
+        for(uint32 I:Data.indices)Indices.Add(int32(I));
+        Part->CreateMeshSection_LinearColor(Id,Points,Indices,Normals,UV,TArray<FLinearColor>{},Tangents,false,false);
+        if(Materials[Id])Part->SetMaterial(Id,Materials[Id]);
+    }
+    return Part;
+}
+template<typename T> T* ScenePart(ARailPawn* Owner)
+{
+    auto* Part=NewObject<T>(Owner);
+    Part->SetupAttachment(Owner->GetRootComponent());
+    Part->SetMobility(EComponentMobility::Movable);
+    Part->RegisterComponent();
+    return Part;
+}
+}
+
+ARailGameMode::ARailGameMode()
+{
+    DefaultPawnClass=ARailPawn::StaticClass();
+    HUDClass=ARailHUD::StaticClass();
+}
+ARailPawn::ARailPawn()
+{
+    PrimaryActorTick.bCanEverTick=true;
+    RootComponent=CreateDefaultSubobject<USceneComponent>(TEXT("Origin"));
+    Lens=CreateDefaultSubobject<UCameraComponent>(TEXT("Eyes"));
+    Lens->SetupAttachment(RootComponent);
+    Audio=CreateDefaultSubobject<UAudioComponent>(TEXT("Rolling"));
+    Audio->SetupAttachment(Lens);
+    Audio->bAutoActivate=false;
+}
+void ARailPawn::Lighting()
+{
+    auto* Sun=ScenePart<UDirectionalLightComponent>(this);
+    Sun->SetWorldRotation(FRotator(-32,141,0));
+    Sun->SetAtmosphereSunLight(true);
+    Sun->SetIntensity(58000.f);
+    Sun->SetLightColor(FLinearColor(1.f,.91f,.78f));
+    ScenePart<USkyAtmosphereComponent>(this);
+    auto* Mist=ScenePart<UExponentialHeightFogComponent>(this);
+    Mist->SetFogDensity(.012f);
+    Mist->SetVolumetricFog(true);
+    auto* Sky=ScenePart<USkyLightComponent>(this);
+    Sky->SetRealTimeCaptureEnabled(true);
+    Sky->RecaptureSky();
+}
+void ARailPawn::BeginPlay()
+{
+    Super::BeginPlay();
+    SetActorTransform(FTransform::Identity);
+    State=MakeShared<FRailState>();
+    Slot(false);
+    Lighting();
+    for(int32 I=0;I<rail::Count;I++)
+    {
+        auto P=rail::material(rail::Surface(I),State->Studio.game.train.paint);
+        FString Name=I==rail::Glazing?TEXT("M_Glass"):TEXT("M_Rail");
+        if(I==rail::Needles)Name=TEXT("M_Needles");
+        if(*P.map)Name=FString(TEXT("M_"))+UTF8_TO_TCHAR(P.map);
+        FString Path=FString::Printf(TEXT("/Game/RailMaterials/%s.%s"),*Name,*Name);
+        auto* Base=LoadObject<UMaterialInterface>(nullptr,*Path);
+        auto* Mat=Base?UMaterialInstanceDynamic::Create(Base,this):nullptr;
+        Surfaces.Add(Mat);
+        if(Mat)
+        {
+            Mat->SetVectorParameterValue(TEXT("Tint"),ToColor(P.rgb));
+            Mat->SetVectorParameterValue(TEXT("Emission"),ToColor(P.rgb)*P.glow);
+            Mat->SetScalarParameterValue(TEXT("Metallic"),P.metal);
+            Mat->SetScalarParameterValue(TEXT("Roughness"),P.rough);
+        }
+    }
+    if(!Surfaces[rail::Paint])UE_LOG(LogTemp,Error,TEXT("Generate DreamRail materials using Scripts/unreal.py first."));
+    RenderModel(this,RootComponent,rail::buildStation(),Surfaces);
+    for(int32 I=-1;I<2;++I)RenderModel(this,RootComponent,rail::buildLandscape(I),Surfaces);
+    for(int32 I=2;I<=8;++I)State->Sections.Add(Async(EAsyncExecution::ThreadPool,[I](){return rail::buildLandscape(I);}));
+    Rebuild();
+    UpdateScene();
+    Wave=NewObject<USoundWaveProcedural>(this);
+    Wave->SetSampleRate(48000);Wave->NumChannels=1;Wave->Duration=INDEFINITELY_LOOPING_DURATION;
+    Audio->SetSound(Wave);Audio->Play();
+}
+void ARailPawn::EndPlay(const EEndPlayReason::Type Reason)
+{
+    if(State)for(auto& Task:State->Sections)Task.Wait();
+    Audio->Stop();
+    Super::EndPlay(Reason);
+}
+void ARailPawn::Rebuild()
+{
+    auto& S=State->Studio.game.train;
+    for(auto Id:{rail::Paint,rail::Stripe})if(Surfaces[Id])
+        Surfaces[Id]->SetVectorParameterValue(TEXT("Tint"),ToColor(rail::material(Id,S.paint).rgb));
+    if(State->Cars==S.cars && State->Nose==S.noseCm)return;
+    State->Cars=S.cars;State->Nose=S.noseCm;
+    if(Door)Door->DestroyComponent();
+    for(auto& W:Wheels)W->DestroyComponent();
+    for(auto& C:Cars)C->DestroyComponent();
+    Cars.Reset();Wheels.Reset();
+    auto Axle=rail::buildAxle();
+    for(int32 I=0;I<S.cars;++I)
+    {
+        auto Kind=I==0?rail::Car::Lead:I==S.cars-1?rail::Car::Tail:rail::Car::Coach;
+        auto* Car=RenderModel(this,RootComponent,rail::buildCar(S,Kind),Surfaces);
+        Cars.Add(Car);
+        for(double X:rail::axleX)
+        {
+            auto* Wheel=RenderModel(this,Car,Axle,Surfaces);
+            Wheel->SetRelativeLocation(ToUE({X,0,.43}));
+            Wheels.Add(Wheel);
+        }
+    }
+    Door=RenderModel(this,Cars[0],rail::buildDoor(),Surfaces);
+}
+void ARailPawn::UpdateScene()
+{
+    auto& J=State->Studio.game;
+    for(int32 I=0;I<Cars.Num();++I)
+    {
+        auto F=rail::carriage(J.run.position,I);
+        Cars[I]->SetWorldLocationAndRotation(ToUE(F.origin),ToUE(F.forward).Rotation());
+    }
+    bool Inside=J.onboard && (J.view==rail::View::Seat || J.view==rail::View::Driver || J.view==rail::View::Walk);
+    Cars[0]->SetMeshSectionVisible(rail::Glazing,!Inside);
+    for(auto& W:Wheels)W->SetRelativeRotation(FRotator(-FMath::RadiansToDegrees(J.run.position/.43),0,0));
+    Door->SetRelativeLocation(ToUE({J.train.door()-1.33*J.run.door,.103*FMath::Min(1.,7*J.run.door),0}));
+    auto View=J.camera();
+    Lens->SetWorldLocationAndRotation(ToUE(View.eye),ToUE(View.target-View.eye).Rotation());
+    Lens->SetFieldOfView(float(View.fov));
+}
+void ARailPawn::Slot(bool Save)
+{
+    auto& Studio=State->Studio;
+    const FString Dir=FPaths::ProjectSavedDir()/TEXT("Trains");
+    const FString File=Dir/FString::Printf(TEXT("train-%d.json"),State->Selected);
+    if(Save)
+    {
+        IFileManager::Get().MakeDirectory(*Dir,true);
+        FString Temp=File+TEXT(".tmp");
+        auto Json=rail::encode(Studio.game.train);
+        if(!Json.empty() && FFileHelper::SaveStringToFile(UTF8_TO_TCHAR(Json.c_str()),*Temp,FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM)
+            && IFileManager::Get().Move(*File,*Temp,true))
+            Studio.finish(true);
+        else Studio.message="Save failed. Try a different slot.";
+        return;
+    }
+    FString Json;rail::Spec Spec;
+    if(IFileManager::Get().FileSize(*File)<=512 && FFileHelper::LoadFileToString(Json,*File) && rail::decode(TCHAR_TO_UTF8(*Json),Spec))
+    {
+        if(Studio.editing())Studio.preview({Spec,{}});
+        else Studio.game.train=Spec;
+    }
+    else Studio.message="No valid train in this slot.";
+}
+void ARailPawn::Command(int32 Action)
+{
+    auto& Studio=State->Studio;
+    auto& J=Studio.game;
+    if(Studio.editing()!=(Action>=10))return;
+    switch(Action)
+    {
+        case 1:J.action();break;
+        case 2:if(J.onboard)J.change(rail::View::Driver);else if(Studio.begin())State->Prompt.Empty();break;
+        case 3:J.doors();break;
+        case 4:J.change(rail::View::Seat);break;
+        case 5:J.change(rail::View::Chase);break;
+        case 6:if(J.onboard)J.run.automatic=!J.run.automatic;break;
+        case 7:J.home();break;
+        case 8:J.change(rail::View::Trackside);break;
+        case 9:J.change(rail::View::Walk);break;
+        case 10:Studio.preview(rail::LocalDesigner{}.interpret(TCHAR_TO_UTF8(*State->Prompt),J.train));break;
+        case 12:case 13:case 14:case 15:Studio.cycle(Action-12);break;
+        case 16:Studio.undo();break;
+        case 17:Studio.redo();break;
+        case 18:State->Selected=State->Selected%3+1;break;
+        case 19:Slot(false);break;
+        case 20:Studio.finish(false);break;
+        case 21:Slot(true);break;
+    }
+    Rebuild();
+}
+void ARailPawn::Tick(float Dt)
+{
+    Super::Tick(Dt);
+    auto* PC=Cast<APlayerController>(GetController());
+    if(!PC || !State)return;
+    if(!State->Sections.IsEmpty() && State->Sections[0].IsReady())
+    {
+        RenderModel(this,RootComponent,State->Sections[0].Get(),Surfaces);
+        State->Sections.RemoveAt(0);
+    }
+    auto Hit=[PC](FKey Key){return PC->WasInputKeyJustPressed(Key);};
+    auto Down=[PC](FKey Key){return PC->IsInputKeyDown(Key);};
+    auto Axis=[PC](FKey Key){return PC->GetInputAnalogKeyState(Key);};
+    auto& J=State->Studio.game;
+    rail::Controls Input;
+    State->Horn=false;
+    if(State->Studio.editing())
+    {
+        auto& P=State->Prompt;
+        if(Hit(EKeys::BackSpace) && !P.IsEmpty())P.LeftChopInline(1);
+        if(P.Len()<160)
+        {
+            for(TCHAR Ch='A';Ch<='Z';++Ch)
+                if(Hit(FKey(FName(*FString::Chr(Ch)))))P.AppendChar(FChar::ToLower(Ch));
+            const FKey Digits[]={EKeys::Zero,EKeys::One,EKeys::Two,EKeys::Three,EKeys::Four,EKeys::Five,EKeys::Six,EKeys::Seven,EKeys::Eight,EKeys::Nine};
+            for(int32 I=0;I<10;I++)if(Hit(Digits[I]))P.AppendChar(TCHAR('0'+I));
+            if(Hit(EKeys::SpaceBar))P.AppendChar(' ');
+        }
+        const FKey Edits[]={EKeys::F1,EKeys::F2,EKeys::F3,EKeys::F4,EKeys::F5,EKeys::F6,EKeys::F7,EKeys::F8,EKeys::Escape,EKeys::F9};
+        for(int32 I=0;I<10;++I)if(Hit(Edits[I]))Command(12+I);
+        if(Hit(EKeys::Enter))Command(10);
+        if(Hit(EKeys::Gamepad_FaceButton_Bottom))Command(21);
+        if(Hit(EKeys::Gamepad_FaceButton_Right))Command(20);
+        if(Hit(EKeys::Gamepad_DPad_Left))Command(12);
+        if(Hit(EKeys::Gamepad_DPad_Right))Command(13);
+        if(Hit(EKeys::Gamepad_DPad_Up))Command(14);
+        if(Hit(EKeys::Gamepad_DPad_Down))Command(15);
+    }
+    else
+    {
+        Input.forward=int(Down(EKeys::W))-int(Down(EKeys::S))+Axis(EKeys::Gamepad_LeftY);
+        Input.side=int(Down(EKeys::D))-int(Down(EKeys::A))+Axis(EKeys::Gamepad_LeftX);
+        Input.power=Down(EKeys::Up)||Axis(EKeys::Gamepad_RightTriggerAxis)>.2f;
+        Input.brake=Down(EKeys::Down)||Down(EKeys::SpaceBar)||Axis(EKeys::Gamepad_LeftTriggerAxis)>.2f;
+        State->Horn=Down(EKeys::H)||Down(EKeys::Gamepad_LeftShoulder);
+        if(Hit(EKeys::E)||Hit(EKeys::Gamepad_FaceButton_Bottom))Command(1);
+        if(Hit(EKeys::C)||Hit(EKeys::Gamepad_FaceButton_Top))Command(2);
+        if(Hit(EKeys::O)||Hit(EKeys::Gamepad_FaceButton_Left))Command(3);
+        if(Hit(EKeys::One))J.change(rail::View::Driver);
+        if(Hit(EKeys::Two)||Hit(EKeys::Gamepad_DPad_Left))Command(4);
+        if(Hit(EKeys::Three)||Hit(EKeys::Gamepad_RightShoulder))Command(5);
+        if(Hit(EKeys::Four)||Hit(EKeys::Gamepad_DPad_Right))Command(8);
+        if(Hit(EKeys::Five))Command(9);
+        if((J.view!=rail::View::Walk && Hit(EKeys::A))||Hit(EKeys::Gamepad_DPad_Up))Command(6);
+        if(Hit(EKeys::R)||Hit(EKeys::Gamepad_FaceButton_Right))Command(7);
+        float X=0,Y=0;PC->GetInputMouseDelta(X,Y);
+        J.look(-X*.003-Dt*1.9*Axis(EKeys::Gamepad_RightX),Y*.003+Dt*1.9*Axis(EKeys::Gamepad_RightY));
+    }
+    J.tick(Dt,Input);UpdateScene();
+    while(Wave->GetAvailableAudioByteCount()<9600)
+    {
+        int16 Buffer[1024];
+        for(auto& Sample:Buffer)Sample=int16(30000*State->Mixer.sample(48000,J.run.speed,State->Horn));
+        Wave->QueueAudio(reinterpret_cast<const uint8*>(Buffer),sizeof(Buffer));
+    }
+}
+void ARailHUD::DrawHUD()
+{
+    Super::DrawHUD();
+    auto* Driver=Cast<ARailPawn>(GetOwningPawn());
+    if(!Driver||!Driver->State || !Canvas)return;
+    auto& S=*Driver->State;auto& J=S.Studio.game;
+    float Scale=FMath::Clamp(Canvas->SizeX/1440.f,.65f,2.f);
+    FLinearColor Ink(.006f,.016f,.025f,.91f),Mint(.21f,.91f,.69f);
+    auto Line=[&](const FString& Text,float X,float Y,FLinearColor Tint,float Size){
+        DrawText(Text,Tint,X,Y,GEngine->GetMediumFont(),Scale*Size);
+    };
+    DrawRect(Ink,24,24,340*Scale,78*Scale);
+    Line(TEXT("D R E A M R A I L     /    AOBANE"),24+15*Scale,24+9*Scale,Mint,1.f);
+    Line(FString::Printf(TEXT("%03d km/h     %d m     %s"),int(J.run.speed*3.6+.5),int(J.run.position),J.run.automatic?TEXT("AUTO"):TEXT("")),
+        24+15*Scale,24+33*Scale,FLinearColor::White,1.44f);
+    if(!S.Studio.editing())
+    {
+        float Y=Canvas->SizeY-100*Scale;
+        DrawRect(Ink,24,Y,797*Scale,78*Scale);
+        Line(UTF8_TO_TCHAR(J.hint()),24+16*Scale,Y+9*Scale,FLinearColor::White,1.27f);
+        Line(TEXT("O   Doors       1   Drive       2   Passenger       3   Chase       4   Trackside       5   Walk       R   Return"),
+            24+16*Scale,Y+44*Scale,Mint,.99f);
+        return;
+    }
+    float Y=Canvas->SizeY-218*Scale;
+    DrawRect(Ink,24,Y,1054*Scale,192*Scale);
+    Line(FString::Printf(TEXT("CREATE     /     %s     %.1f m nose     %d cars     %d km/h     Slot %d"),
+        UTF8_TO_TCHAR(rail::names[int(J.train.paint)]),J.train.nose(),J.train.cars,J.train.speedKmh,S.Selected),
+        40,Y+16*Scale,Mint,1.19f);
+    Line(S.Prompt.IsEmpty()?FString(TEXT("Try a blue bullet train with a really long nose")):S.Prompt.Right(64)+TEXT("_"),
+        40,Y+53*Scale,FLinearColor::White,1.36f);
+    Line(TEXT("Enter  Preview     F1  Paint     F2  Nose     F3  Cars     F4  Speed     F5  Undo     F6  Redo"),
+        40,Y+98*Scale,FLinearColor::White,1.06f);
+    Line(TEXT("F7  Change slot     F8  Load     Esc  Cancel     F9  Save and build"),40,Y+126*Scale,FLinearColor::White,1.06f);
+    Line(UTF8_TO_TCHAR(S.Studio.message.c_str()),40,Y+158*Scale,Mint,1.f);
+}

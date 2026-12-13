@@ -25,17 +25,21 @@ void house(Model& m,V o,double scale,int style){
 }
 void sugi(Model& m,V p,double h,Noise& rng){
     m.beam(Timber,p,p+V{0,0,h*.85},h*.027,h*.028);
-    double scale=h*(.122+rng()*.075);
-    for(int tier=0;tier<5;tier++){
-        double shift=.57*tier;
-        for(int k=0;k<9;k++){
-            auto branch=[&](int i,bool tip){
-                double a=2*pi*i/9+shift;
-                double r=scale*(1-tier*.129)*(tip?.095:(.68+.33*std::sin(i*144.+p.x)));
-                return p+V{r*std::cos(a),r*std::sin(a),h*(.14+tier*.153+(tip?.272:rng()*.059))};
-            };
-            auto a=branch(k,false),b=branch(k+1,false);
-            m.quad(tier==4 && k<4?Leaf:k%3==0?Moss:Pine,a,b,branch(k+1,true),branch(k,true));
+    double spread=h*(.14+rng()*.098);
+    double phase=rng()*pi;
+    for(int i=0;i<86;i++){
+        double t=i/86.,angle=phase+i*2.39996;
+        double r=spread*(.29+.9*(1-t))*(.78+.41*rng());
+        V trunk=p+V{0,0,h*(.142+t*.813)};
+        V tip=trunk+V{r*std::cos(angle),r*std::sin(angle),r*(.65*t-.27+rng()*.44)};
+        V lateral=V{-std::sin(angle),std::cos(angle),i%2?.55:-.53}*(r*.545);
+        m.quad(Needles,trunk-lateral,trunk+lateral,tip+lateral,tip-lateral);
+        auto& data=m.meshes[Needles].vertices;
+        size_t start=data.size()-4;
+        bool variant=i%3==0;
+        for(int k=0;k<4;k++) {
+            data[start+k].u=(variant?.618f:.286f)+((k==1||k==2)?.34f:0.f);
+            data[start+k].v=(variant?.837f:.779f)-(k>=2?.389f:0.f);
         }
     }
 }
@@ -162,9 +166,9 @@ Model buildLandscape(int segment) {
     }
     for(int side:{-1,1}) {
         auto ridge=[&](double x,int layer) {
-            double y=side*(88+layer*49+13*std::sin(.027*x+side*layer));
-            double z=layer==0?-2.:layer*(10+6*std::cos(x*.034+layer)+13*std::sin(x*.011+side)+13+3*std::sin(x*.236));
-            return V{x,y+(side==1?81:0),z};
+            double y=side*(76+layer*49+13*std::sin(.027*x+side*layer));
+            double z=layer==0?-2.:layer*(24+4*std::cos(x*.018+layer*.31)+10*std::sin(x*.009+side)+.73*std::sin(x*.195));
+            return V{x,y+track(x).origin.y,z};
         };
         for(int x=0;x<160;x+=8)for(int level=0;level<9;level++)
             m.quad(level<2?Pine:Moss,ridge(start+x,level),ridge(start+x+8,level),ridge(start+x+8,level+1),ridge(start+x,level+1));
@@ -181,7 +185,7 @@ Model buildLandscape(int segment) {
         for(int i=0;i<91;i++){
             double s=start+rng()*160;
             double far=60+rng()*38;
-            if(s>55 && i%6==0)far=11+rng()*9;
+            if(s>55 && i%6==0)far=6+rng()*3;
             sugi(m,track(s).point({0,side*far,-1.15}),6+rng()*15,rng);
         }
     }
