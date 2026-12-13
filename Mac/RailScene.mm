@@ -24,6 +24,9 @@ static SCNMaterial* surface(Surface s,Finish paint) {
     m.diffuse.contents=tint(p.rgb);m.metalness.contents=@(p.metal);m.roughness.contents=@(p.rough);
     if(p.glow>0){m.emission.contents=tint(p.rgb);m.emission.intensity=p.glow;}
     if(p.alpha<1){m.diffuse.contents=tint(p.rgb,.58);m.transparency=.43;m.blendMode=SCNBlendModeAlpha;m.writesToDepthBuffer=NO;m.transparencyMode=SCNTransparencyModeSingleLayer;}
+    if(s==Board){
+        texture(m.diffuse,@"Aobane.png");texture(m.emission,@"Aobane.png");m.emission.intensity=.29;
+    }
     if(s==Needles) {
         texture(m.diffuse,@"fir_tree_01_twig_diff_1k.jpg");
         SCNMaterialProperty* mask=[SCNMaterialProperty materialPropertyWithContents:asset(@"fir_tree_01_twig_alpha_1k.jpg")];
@@ -44,7 +47,7 @@ static SCNMaterial* surface(Surface s,Finish paint) {
 @implementation RailScene {
     NSMutableArray<SCNMaterial*>* _materials;
     NSMutableArray<SCNNode*>* _cars;
-    SCNNode *_door,*_axle;
+    SCNNode *_door,*_axle,*_needle;
     NSMutableArray<SCNNode*>* _sections;
     int _nose,_count;
 }
@@ -100,7 +103,7 @@ static SCNMaterial* surface(Surface s,Finish paint) {
         [_sections addObject:section];[_scene.rootNode addChildNode:section];
     }
     [_scene.rootNode addChildNode:[self node:buildStation()]];
-    _axle=[self node:buildAxle()];_door=[self node:buildDoor()];
+    _axle=[self node:buildAxle()];_door=[self node:buildDoor()];_needle=[self node:buildPointer()];
     [self rebuild:Spec{}];
     return self;
 }
@@ -109,7 +112,7 @@ static SCNMaterial* surface(Surface s,Finish paint) {
     if(_count==s.cars && _nose==s.noseCm)return;
     _count=s.cars;_nose=s.noseCm;
     for(SCNNode *car in _cars)[car removeFromParentNode];[_cars removeAllObjects];
-    [_door removeFromParentNode];
+    [_door removeFromParentNode];[_needle removeFromParentNode];
     SCNNode* coach=nil;
     for(int i=0;i<_count;i++) {
         auto role=!i?Car::Lead:i==_count-1?Car::Tail:Car::Coach;
@@ -122,7 +125,7 @@ static SCNMaterial* surface(Surface s,Finish paint) {
             }
             if(role==Car::Coach)coach=car;
         }
-        if(!i)[car addChildNode:_door];
+        if(!i){[car addChildNode:_door];[car addChildNode:_needle];}
         [_cars addObject:car];[_scene.rootNode addChildNode:car];
     }
 }
@@ -137,6 +140,8 @@ static SCNMaterial* surface(Surface s,Finish paint) {
         }
     }
     for(int i=0;i<(int)_sections.count;i++)_sections[i].hidden=std::abs((i-1)*160.+80-j.run.position)>810;
+    _needle.position=pos(speedDial(j.train));
+    _needle.eulerAngles=SCNVector3Make(0,0,speedAngle(j.run.speed));
     _door.position=pos({j.train.door()-1.33*j.run.door,.103*std::min(j.run.door*7.,1.),0});
     auto cam=j.camera();_camera.position=pos(cam.eye);[_camera lookAt:pos(cam.target)];_camera.camera.fieldOfView=cam.fov;
     [SCNTransaction commit];
@@ -163,7 +168,9 @@ static SCNMaterial* surface(Surface s,Finish paint) {
     for(int t=0;t<420;t++)j.tick(1./60,{});
     j.action();j.run.automatic=true;
     while(j.run.position<186 && j.time<60)j.tick(1./60,{});
-    shot(@"cab");j.change(View::Seat);shot(@"seat");j.change(View::Chase);shot(@"line");
+    shot(@"cab");
+    j.change(View::Walk);j.look(rail::pi,0);shot(@"aisle");
+    j.change(View::Trackside);shot(@"trackside");j.change(View::Seat);shot(@"seat");j.change(View::Chase);shot(@"line");
     j.train.paint=Finish::Blue;j.train.noseCm=1450;[self rebuild:j.train];shot(@"custom");
 }
 @end

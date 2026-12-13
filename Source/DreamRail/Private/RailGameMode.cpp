@@ -133,6 +133,7 @@ void ARailPawn::BeginPlay()
     {
         auto P=rail::material(rail::Surface(I),State->Studio.game.train.paint);
         FString Name=I==rail::Glazing?TEXT("M_Glass"):TEXT("M_Rail");
+        if(I==rail::Board)Name=TEXT("M_Aobane");
         if(I==rail::Needles)Name=TEXT("M_Needles");
         if(*P.map)Name=FString(TEXT("M_"))+UTF8_TO_TCHAR(P.map);
         FString Path=FString::Printf(TEXT("/Game/RailMaterials/%s.%s"),*Name,*Name);
@@ -171,6 +172,7 @@ void ARailPawn::Rebuild()
     if(State->Cars==S.cars && State->Nose==S.noseCm)return;
     State->Cars=S.cars;State->Nose=S.noseCm;
     if(Door)Door->DestroyComponent();
+    if(Needle)Needle->DestroyComponent();
     for(auto& W:Wheels)W->DestroyComponent();
     for(auto& C:Cars)C->DestroyComponent();
     Cars.Reset();Wheels.Reset();
@@ -187,6 +189,7 @@ void ARailPawn::Rebuild()
             Wheels.Add(Wheel);
         }
     }
+    Needle=RenderModel(this,Cars[0],rail::buildPointer(),Surfaces);
     Door=RenderModel(this,Cars[0],rail::buildDoor(),Surfaces);
 }
 void ARailPawn::UpdateScene()
@@ -200,6 +203,7 @@ void ARailPawn::UpdateScene()
     bool Inside=J.onboard && (J.view==rail::View::Seat || J.view==rail::View::Driver || J.view==rail::View::Walk);
     Cars[0]->SetMeshSectionVisible(rail::Glazing,!Inside);
     for(auto& W:Wheels)W->SetRelativeRotation(FRotator(-FMath::RadiansToDegrees(J.run.position/.43),0,0));
+    Needle->SetRelativeLocationAndRotation(ToUE(rail::speedDial(J.train)),FQuat(FVector::ForwardVector,rail::speedAngle(J.run.speed)));
     Door->SetRelativeLocation(ToUE({J.train.door()-1.33*J.run.door,.103*FMath::Min(1.,7*J.run.door),0}));
     auto View=J.camera();
     Lens->SetWorldLocationAndRotation(ToUE(View.eye),ToUE(View.target-View.eye).Rotation());

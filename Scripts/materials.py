@@ -12,18 +12,18 @@ assets.make_directory(DEST)
 
 
 def texture(prefix, suffix):
-    name = f"{prefix}_{suffix}_1k"
+    name = f"{prefix}_{suffix}_1k" if suffix else prefix
     path = DEST + "/" + name
     if not assets.does_asset_exist(path):
         task = ue.AssetImportTask()
-        for key, value in dict(filename=str(ROOT / (name + ".jpg")), destination_path=DEST,
+        for key, value in dict(filename=str(ROOT / (name + (".jpg" if suffix else ".png"))), destination_path=DEST,
                                automated=True, save=True, replace_existing=False).items():
             task.set_editor_property(key, value)
         tools.import_asset_tasks([task])
     result = assets.load_asset(path)
     if result is None:
         raise RuntimeError(f"Could not import {name}")
-    if suffix != "diff":
+    if suffix and suffix != "diff":
         result.set_editor_property("srgb", False)
         compression = ue.TextureCompressionSettings
         result.set_editor_property("compression_settings", compression.TC_NORMALMAP if suffix == "nor_dx" else compression.TC_MASKS)
@@ -63,7 +63,10 @@ def make(name, surface=None):
     def sample(prop, suffix, sampler):
         connect(ue.MaterialExpressionTextureSample, prop, texture=texture(surface, suffix), sampler_type=sampler)
 
-    if surface:
+    if name == "M_Aobane":
+        sample(props.MP_BASE_COLOR, "", ue.MaterialSamplerType.SAMPLERTYPE_COLOR)
+        sample(props.MP_EMISSIVE_COLOR, "", ue.MaterialSamplerType.SAMPLERTYPE_COLOR)
+    elif surface:
         types = ue.MaterialSamplerType
         sample(props.MP_BASE_COLOR, "diff", types.SAMPLERTYPE_COLOR)
         if leaves:
@@ -88,6 +91,7 @@ def make(name, surface=None):
 
 make("M_Rail")
 make("M_Glass")
+make("M_Aobane", "Aobane")
 make("M_Needles", "fir_tree_01_twig")
 for asset in ("concrete_floor_02", "gravel_floor_02", "grass_path_2"):
     make("M_" + asset, asset)

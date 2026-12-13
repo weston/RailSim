@@ -15,7 +15,7 @@ PBR material(Surface id,Finish finish) {
         {"Zinc",0xafbabc,.56,.4},{"Indigo",0x134369,.33,.24},{"Slope",0x435942,0,.91},
         {"Cedar",0x1d3b2f,0,.97},{"Leaf",0x425f32,0,.9},{"LeafTip",0x688141,0,.9},
         {"Rice",0x95a843,0,.86},{"Water",0x688b90,.52,.12},{"Timber",0x6a5040,.01,.81},
-        {"Plaster",0xe0d5be,.01,.78},{"Shadow",0x22292d,.01,.99},{"Needles",0xffffff,0,.9}
+        {"Plaster",0xe0d5be,.01,.78},{"Shadow",0x22292d,.01,.99},{"Needles",0xffffff,0,.9},{"Aobane",0xffffff,.05,.37}
     };
     static_assert(sizeof(table)/sizeof(PBR)==Count);
     PBR result=table[id];

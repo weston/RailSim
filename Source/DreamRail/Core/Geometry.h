@@ -5,7 +5,7 @@ namespace rail {
 enum Surface {
     Paint, Shell, Stripe, Glazing, Seal, Silver, Alloy, Iron, Rubber, Light, RedLight,
     Linen, Fabric, Carpet, Oak, Console, Display, Concrete, Gravel, Grass, Tile, Yellow, Rust,
-    Roof, Zinc, Blue, Moss, Pine, Leaf, SunLeaf, Field, Water, Timber, Plaster, Shadow, Needles, Count
+    Roof, Zinc, Blue, Moss, Pine, Leaf, SunLeaf, Field, Water, Timber, Plaster, Shadow, Needles, Board, Count
 };
 struct PBR { const char* name; unsigned rgb; float metal,rough,alpha=1,glow=0; const char* map=""; };
 PBR material(Surface id,Finish finish);
@@ -24,6 +24,9 @@ enum class Car { Lead, Coach, Tail };
 Model buildCar(Spec,Car);
 Model buildDoor();
 Model buildAxle();
+Model buildPointer();
+inline V speedDial(Spec s){return {-s.nose()+.937,.22,2.736};}
+inline double speedAngle(double mps){return (124.-248.*(mps*3.6/200.))*pi/180.;}
 Model buildStation();
 Model buildLandscape(int segment);
 inline constexpr double axleX[]={-3.55,-5.85,-19.15,-21.45};

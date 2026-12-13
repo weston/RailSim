@@ -39,9 +39,9 @@ public:
     Spec train;
     Motion run;
     View view=View::Walk;
-    V foot{5.4,6.7,platform};
+    V foot{6.15,6.66,platform};
     bool onboard=false;
-    double yaw=-2.58, tilt=-.105;
+    double yaw=-2.58, tilt=-.04;
     double time=0;
     void tick(double dt,Controls input);
     void look(double horizontal,double vertical);

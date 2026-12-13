@@ -79,6 +79,23 @@ int main(){
     assert(walk.onboard);
     for(int i=0;i<60;i++)walk.tick(1./60,{-1});
     assert(!walk.onboard);
+    for(V start:{V{-9,8.29,platform},V{-17,7.08,platform},V{-93,5.3,platform},V{9,4.2,platform}}){
+        Journey board;board.foot=start;board.action();
+        for(int i=0;i<2400;i++)board.tick(1./60,{});
+        assert(board.onboard && board.foot.y<.1);
+    }
+    Journey interrupted;interrupted.action();interrupted.tick(.24,{});interrupted.action();
+    auto stopped=interrupted.foot;interrupted.tick(.24,{});assert((interrupted.foot-stopped).norm()<.00001);
+    interrupted.foot={interrupted.train.door(),1.8,platform};interrupted.doors();
+    assert(interrupted.run.open);interrupted.action();
+    for(int i=0;i<100;i++)interrupted.tick(1./60,{});
+    assert(interrupted.onboard);
+    Journey closed;closed.doors();
+    for(int i=0;i<80;i++)closed.tick(1./60,{});
+    closed.foot={closed.train.door(),2.05,platform};closed.yaw=-pi/2;
+    for(int i=0;i<80;i++)closed.tick(1./60,{1});
+    assert(!closed.onboard && closed.run.position==0);
+    std::cout<<"Interrupted boarding, obstacles, closed door and threshold sensor OK\n";
     Motion m;m.open=false;m.door=0;
     Spec slow;slow.speedKmh=60;
     for(int i=0;i<3600;i++)m.advance(slow,{0,0,true},1./120);

@@ -39,6 +39,7 @@ private:
     UPROPERTY() TArray<TObjectPtr<UProceduralMeshComponent>> Cars;
     UPROPERTY() TArray<TObjectPtr<UProceduralMeshComponent>> Wheels;
     UPROPERTY() TObjectPtr<UProceduralMeshComponent> Door;
+    UPROPERTY() TObjectPtr<UProceduralMeshComponent> Needle;
     UPROPERTY() TObjectPtr<USoundWaveProcedural> Wave;
     UPROPERTY() TObjectPtr<UAudioComponent> Audio;
     void Rebuild();

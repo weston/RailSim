@@ -71,13 +71,13 @@ struct Mixer {std::atomic<double> speed{0};std::atomic<bool> horn{false};Sound e
     Studio _studio;
     RailScene* _rail;
     bool _keys[256],_lastPad[10];
-    double _last,_profileTime,_noticeUntil;
+    double _last,_profileTime;
     int _frames,_slot;
     DrawingPad* _pad;
     NSView* _sheet;
     NSView *_bar,*_studioPanel,*_badge;
     NSTextField *_info,*_hint,*_description,*_tip,*_name;
-    NSButton *_create,*_action,*_auto,*_paint,*_nose,*_cars,*_speed,*_file;
+    NSButton *_power,*_brake,*_horn,*_windowSeat,*_create,*_action,*_auto,*_paint,*_nose,*_cars,*_speed,*_file;
     AVAudioEngine* _audio;
     std::shared_ptr<Mixer> _mixer;
 }
@@ -109,10 +109,14 @@ struct Mixer {std::atomic<double> speed{0};std::atomic<bool> horn{false};Sound e
     _action=button(_bar,1,@"Board",NSMakeRect(14,14,132,46),self,YES);
     _create=button(_bar,2,@"Create a train",NSMakeRect(155,14,145,46),self);
     button(_bar,3,@"Doors",NSMakeRect(309,14,90,46),self);
-    button(_bar,4,@"Window",NSMakeRect(408,14,104,46),self);
+    _windowSeat=button(_bar,4,@"Window",NSMakeRect(408,14,104,46),self);
     button(_bar,5,@"Outside",NSMakeRect(521,14,104,46),self);
     _auto=button(_bar,6,@"Auto",NSMakeRect(634,14,100,46),self);
     button(_bar,7,@"Return",NSMakeRect(743,14,111,46),self);
+    _power=button(_bar,26,@"Power ↑",NSMakeRect(558,67,93,34),self,YES);
+    _brake=button(_bar,27,@"Brake ↓",NSMakeRect(659,67,94,34),self);
+    _horn=button(_bar,28,@"Horn",NSMakeRect(761,67,93,34),self);
+    _brake.layer.backgroundColor=color(0x9e402f).CGColor;
     _studioPanel=panel(self,NSMakeRect(720-434,24,868,220));
     _studioPanel.autoresizingMask=_bar.autoresizingMask;
     label(_studioPanel,NSMakeRect(18,174,216,28),@"Create a train",21);
@@ -144,7 +148,7 @@ struct Mixer {std::atomic<double> speed{0};std::atomic<bool> horn{false};Sound e
     button(_sheet,24,@"Back",NSMakeRect(482,10,103,37),self);
     button(_sheet,25,@"Preview my train",NSMakeRect(595,10,189,37),self,YES);
     _sheet.hidden=YES;
-    [self startAudio];[self loadSlot];[self refresh];[_rail update:_studio.game];
+    [self startAudio];if(!getenv("RAIL_SMOKE"))[self loadSlot];[self refresh];[_rail update:_studio.game];
     return self;
 }
 - (void)refresh {
@@ -238,8 +242,23 @@ struct Mixer {std::atomic<double> speed{0};std::atomic<bool> horn{false};Sound e
         case 23:case 53:j.change(View::Walk);break;
     }
 }
+- (void)recordUI:(NSString*)name {
+    [self frameTick];[SCNTransaction flush];
+    NSImage *image=[self snapshot];
+    [image lockFocus];
+    for(NSView *view in @[_badge,_bar,_sheet,_studioPanel]){
+        if(view.hidden)continue;
+        NSBitmapImageRep* copy=[view bitmapImageRepForCachingDisplayInRect:view.bounds];
+        [view cacheDisplayInRect:view.bounds toBitmapImageRep:copy];[copy drawInRect:view.frame];
+    }
+    [image unlockFocus];
+    NSBitmapImageRep *bitmap=[[NSBitmapImageRep alloc]initWithData:image.TIFFRepresentation];
+    [[bitmap representationUsingType:NSBitmapImageFileTypePNG properties:@{}]
+        writeToFile:[NSString stringWithFormat:@"BuildLocal/%@.png",name] atomically:YES];
+}
 - (void)smoke {
     auto& j=_studio.game;
+    [self recordUI:@"StationUI"];
     [self command:2];
     [self command:22];_pad->ink.draw(35,25);_pad->ink.draw(403,25);_pad->ink.draw(714,174);
     _pad->ink.draw(35,174);_pad->ink.draw(35,25);[self command:25];
@@ -247,6 +266,7 @@ struct Mixer {std::atomic<double> speed{0};std::atomic<bool> horn{false};Sound e
     _description.stringValue=@"A blue bullet train with a really long nose";
     [self command:10];
     assert(_studio.editing() && j.train.noseCm==1450);
+    [self recordUI:@"CreatorUI"];
     [self command:16];[self command:17];
     [self command:21];[self command:2];[self command:12];[self command:19];
     assert(j.train.paint==Finish::Blue);[self command:21];[self command:1];
@@ -254,6 +274,7 @@ struct Mixer {std::atomic<double> speed{0};std::atomic<bool> horn{false};Sound e
     assert(j.onboard);[self command:1];[self command:6];
     for(int i=0;i<900;i++)j.tick(1./60,{});
     assert(j.run.speed>8 && j.view==View::Driver);
+    [self recordUI:@"DriverUI"];
     [self command:4];assert(j.view==View::Seat);
     [self command:5];assert(j.view==View::Chase);
     [self command:7];assert(j.run.position==0 && j.train.paint==Finish::Blue);
@@ -268,9 +289,9 @@ struct Mixer {std::atomic<double> speed{0};std::atomic<bool> horn{false};Sound e
     if(!_studio.editing()){
         input.forward=int(_keys[13])-int(_keys[1])+pad.leftThumbstick.yAxis.value;
         input.side=int(_keys[2])-int(_keys[0])+pad.leftThumbstick.xAxis.value;
-        input.power=_keys[126] || pad.rightTrigger.value>.2;
-        input.brake=_keys[125] || _keys[49] || pad.leftTrigger.value>.2;
-        _mixer->horn=_keys[4]||pad.leftShoulder.pressed;
+        input.power=_power.highlighted || _keys[126] || pad.rightTrigger.value>.2;
+        input.brake=_brake.highlighted || _keys[125] || _keys[49] || pad.leftTrigger.value>.2;
+        _mixer->horn=_horn.highlighted || _keys[4]||pad.leftShoulder.pressed;
         j.look(-dt*1.9*pad.rightThumbstick.xAxis.value,dt*1.9*pad.rightThumbstick.yAxis.value);
     } else {_mixer->horn=false;std::fill_n(_keys,256,false);}
     bool pressed[]={bool(pad.buttonA.pressed),bool(pad.buttonB.pressed),bool(pad.buttonX.pressed),
@@ -284,8 +305,11 @@ struct Mixer {std::atomic<double> speed{0};std::atomic<bool> horn{false};Sound e
     j.tick(dt,input);_mixer->speed=j.run.speed;[_rail update:j];
     _info.stringValue=[NSString stringWithFormat:@"%03d km/h   ·   %d m   ·   %s",int(j.run.speed*3.6+.5),int(j.run.position),names[int(j.train.paint)]];
     _hint.stringValue=@(j.hint());
+    if(j.onboard && j.run.automatic)_hint.stringValue=@"Auto is driving. Hold Brake to take over.";
     _action.title=j.view==View::Walk?(j.onboard?@"Drive":@"Board"):@"Walk";
     _create.title=j.onboard?@"Driver":@"Create a train";
+    _windowSeat.enabled=j.onboard;
+    _power.hidden=_brake.hidden=_horn.hidden=!j.onboard;
     _auto.title=j.run.automatic?@"Auto  ●":@"Auto";_auto.enabled=j.onboard;
     _frames++;
     if(self.showsStatistics && now-_profileTime>=5){NSLog(@"Update %.1f Hz",_frames/(now-_profileTime));_profileTime=now;_frames=0;}

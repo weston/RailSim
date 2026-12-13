@@ -103,18 +103,39 @@ void seat(Model& m,double x,double y) {
     for(int side:{-1,1})m.box(Oak,{x,y+side*.25,1.93},{.43,.045,.064});
 }
 void cockpit(Model& m,double L) {
-    m.box(Console,{-L+1.34,0,2.06},{.75,2.57,1.55});
-    m.box(Iron,{-L+1.15,0,2.72},{.79,2.4,.11});
-    for(int i=-1;i<=1;i++){
-        double y=i*.57;
-        m.box(Seal,{-L+.86,y,2.699},{.085,.53,.284});
-        m.box(Blue,{-L+.814,y,2.7},{.01,.47,.22});
-        for(int j=0;j<6;j++)m.box(j==4?Yellow:Display,{-L+.805,y-.175+j*.067,2.69},{.01,.018,.055+.011*j});
-        for(int j=0;j<4;j++)m.tube(j==3?RedLight:Silver,{-L+.91,y+.086*j-.17,2.81},{-L+.91,y+.086*j-.17,2.837},.02);
+    m.box(Console,{-L+1.56,0,1.965},{.96,2.59,1.53});
+    m.box(Iron,{-L+1.51,0,2.74},{.91,2.45,.089});
+    m.box(Console,{-L+1.14,0,2.68},{.29,2.33,.382});
+    m.box(Rubber,{-L+1.184,0,2.884},{.46,2.39,.031});
+    m.box(Alloy,{-L+.93,0,2.455},{.63,2.42,.042});
+    const V gauge{-L+.937,.22,2.736};
+    m.tube(Silver,gauge+V{.01,0,0},gauge+V{.07,0,0},.142,64);
+    m.tube(Rubber,gauge+V{.007,0,0},gauge+V{.012,0,0},.134,64);
+    for(int mark=0;mark<=40;mark++){
+        double angle=speedAngle(mark*5./3.6);
+        V radial{0,std::sin(angle),std::cos(angle)};
+        V center=gauge+V{.004,0,0};
+        m.beam(mark>33?RedLight:Light,center+radial*(mark%4?.114:.099),center+radial*.126,.003,.003);
+    }
+    for(double y:{-.785,-.267,.715}){
+        double dx=-L+.973;
+        m.box(Rubber,{dx,y,2.708},{.042,.461,.287});
+        m.box(Blue,{dx-.022,y,2.708},{.005,.414,.233});
+        for(int j=0;j<14;j++){
+            double value=.046+.05*(.5+.5*std::sin(y*9+j*.57));
+            m.box(j>11?Yellow:Display,{dx-.027,y+.162-.025*j,2.645+value*.5},{.005,.013,value});
+        }
+        m.box(Linen,{dx-.028,y,2.78},{.005,.35,.009});
+        for(int j=0;j<5;j++){
+            V key{-L+.853,y+.08*j-.147,2.478};
+            m.tube(Rubber,key,key+V{0,0,.016},.029);
+            m.tube(j==3?RedLight:Silver,key+V{0,0,.016},key+V{0,0,.022},.019);
+        }
     }
     for(int k:{-1,1}){
-        m.tube(Iron,{-L+.77,k*.84,2.69},{-L+.59,k*.84,2.92},.019);
-        m.tube(Rubber,{-L+.59,k*.84-.09,2.92},{-L+.59,k*.84+.09,2.92},.038);
+        m.box(Seal,{-L+.8,k*1.042,2.502},{.32,.19,.08});
+        m.tube(Iron,{-L+.8,k*1.042,2.53},{-L+.66,k*1.042,2.813},.023);
+        m.tube(Rubber,{-L+.66,k*1.042-.102,2.813},{-L+.66,k*1.042+.102,2.813},.038);
     }
     seat(m,-L+.29,0);
 }
@@ -140,6 +161,12 @@ Model buildDoor(){
     m.box(Paint,{0,1.64,3.264},{1.25,.065,.108});
     for(double x:{-.615,.615})m.box(Seal,{x,1.67,2.29},{.02,.018,2.04});
     m.box(Silver,{.499,1.681,2.13},{.046,.032,.28});
+    return m;
+}
+Model buildPointer(){
+    Model m;
+    m.box(RedLight,{0,0,.044},{.003,.008,.129});
+    m.tube(Silver,{-.007,0,0},{.004,0,0},.014,18);
     return m;
 }
 Model buildAxle(){

@@ -99,9 +99,14 @@ Model buildStation(){
         if(i%2==0){
             for(double y:{3.39,5.2})m.box(Iron,{x,y,5.07},{.052,.052,.71});
             m.box(Seal,{x,4.29,4.49},{.128,2.27,.64});
-            m.box(Blue,{x,4.29,4.27},{.137,2.26,.14});
-            m.box(Shell,{x+.069,3.52,4.54},{.012,.091,.28});
-            for(double k:{-.12,.12})m.beam(Light,{x+.069,5.05,4.53},{x+.069,4.92,4.53+k},.036,.036);
+            for(double side:{-1.,1.}){
+                double u=x+side*.066,y=4.29;
+                m.quad(Board,{u,y+side*1.11,4.80},{u,y-side*1.11,4.80},{u,y-side*1.11,4.18},{u,y+side*1.11,4.18});
+                auto& v=m.meshes[Board].vertices;
+                v[v.size()-4].u=v[v.size()-1].u=1;
+                v[v.size()-3].u=v[v.size()-2].u=0;
+                v[v.size()-2].v=v[v.size()-1].v=1;
+            }
         }
         if(i%2){
             for(int j=0;j<5;++j)m.box(Oak,{x,7.56+j*.096,1.73},{3.22,.075,.058});
@@ -135,6 +140,26 @@ Model buildStation(){
     m.box(Yellow,{-17,-21,8.08},{.69,25,.94});
     m.box(Iron,{-17,-13,7.35},{1.06,1.68,.61});
     m.tube(Iron,{-17,-13,7.3},{-17,-13,3.2},.047);
+    // Apron edge markings, guide rails and lift posts make the open maintenance bays readable.
+    for(double y:{-12.,-21.,-30.}){
+        for(int side:{-1,1}){
+            for(int k=0;k<13;k++) {
+                double x=-9.-k*7.;
+                m.box(Yellow,{x,y+side*2.71,1.57},{.46,.42,3.26});
+                m.box(Seal,{x,y+side*2.71,1.79},{.48,.45,.51});
+                m.box(Iron,{x,y+side*2.21,1.68},{.47,1.04,.21});
+            }
+            m.box(Blue,{-54,y+side*3.89,8.3},{97,.31,.52});
+        }
+    }
+    for(double s:{-118.,1287.}){
+        auto f=track(s);
+        for(double y:{-.75,.75}){
+            m.beam(Rust,f.point({-1,y,0}),f.point({0,y,1.13}),.21,.22);
+            m.beam(Rust,f.point({1,y,0}),f.point({0,y,1.13}),.21,.22);
+        }
+        m.beam(RedLight,f.point({0,-1.4,1.1}),f.point({0,1.4,1.1}),.14,.21);
+    }
     return m;
 }
 Model buildLandscape(int segment) {
