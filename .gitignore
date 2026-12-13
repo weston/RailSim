@@ -1,0 +1,16 @@
+.DS_Store
+.vs/
+.vscode/
+.idea/
+*.xcworkspace/
+*.xcodeproj/
+*.sln
+*.suo
+/Binaries/
+/Intermediate/
+/Saved/
+/DerivedDataCache/
+/BuildLocal/
+**/__pycache__/
+*.pyc
+/Content/RailMaterials/
