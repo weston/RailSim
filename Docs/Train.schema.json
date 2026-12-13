@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DreamRail bullet train v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "paint", "noseCm", "cars", "speedKmh"],
+  "properties": {
+    "version": {"const": 1},
+    "paint": {
+      "type": "integer", "minimum": 0, "maximum": 6,
+      "description": "Jade, blue, ruby, gold, pearl, violet, graphite in index order"
+    },
+    "noseCm": {"type": "integer", "minimum": 600, "maximum": 1450},
+    "cars": {"type": "integer", "minimum": 2, "maximum": 4},
+    "speedKmh": {"type": "integer", "minimum": 60, "maximum": 500}
+  }
+}
