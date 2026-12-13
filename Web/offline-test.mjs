@@ -7,7 +7,10 @@ for (const engine of [chromium, webkit]) {
   try {
     // Offline emulation in WebKit also blocks file: navigation, even to a text file.
     // Deny all network routes explicitly in both browser engines.
-    const page = await browser.newPage({ offline: engine === chromium, viewport: { width: 1180, height: 780 } });
+    const page = await browser.newPage({
+      offline: engine === chromium,
+      viewport: { width: 1180, height: 780 },
+    });
     await page.route(/^https?:/, (route) => route.abort());
     const errors = [];
     page.on('pageerror', (error) => {
@@ -18,7 +21,10 @@ for (const engine of [chromium, webkit]) {
       if (/^https?:/.test(r.url())) errors.push(r.url());
     });
     await page.goto(pathToFileURL('BuildLocal/DreamRail.html').href);
-    await page.locator('[data-action="test"]').click({ timeout: 20000 });
+    await page.locator('[data-j="guide"]').click({ timeout: 20000 });
+    assert.match(await page.innerText('#jp-scroll'), /Kansai loop/);
+    await page.waitForFunction(() => [...document.images].every((img) => img.complete));
+    await page.locator('[data-j="test"]').click({ timeout: 20000 });
     await page.locator('[data-action="gallery"]').click();
     await page.locator('[data-action="group"][data-value="1"]').click();
     await page.waitForFunction(() =>

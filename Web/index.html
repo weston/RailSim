@@ -4,15 +4,17 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#0d2635" />
-    <title>DreamRail · Midori Railway</title>
+    <title>DreamRail · Railways of Japan</title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./japan.css" />
     <script type="importmap">
       { "imports": { "three": "./vendor/three.module.min.js" } }
     </script>
   </head>
   <body>
     <canvas id="world" aria-label="Midori Railway in 3D. Drag to look around."></canvas>
+    <div id="japan" hidden></div>
     <div id="ui" hidden>
       <header>
         <div class="brand">
@@ -26,8 +28,8 @@
       </header>
       <main id="panel"></main>
       <div id="transport"></div>
-      <div id="notice" role="status" hidden></div>
     </div>
+    <div id="notice" role="status" hidden></div>
     <dialog id="gallery" aria-label="Choose a train"></dialog>
     <section id="loading" role="status">
       <h1>DreamRail</h1>

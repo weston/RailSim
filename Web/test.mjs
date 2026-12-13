@@ -1,4 +1,5 @@
 // Runs the public distribution on an isolated loopback port with a fresh browser profile.
+import { campaignTest } from './campaign-test.mjs';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
@@ -41,7 +42,10 @@ try {
   const start = Date.now();
   await page.goto(url);
   await ready();
-  console.log('Startup to visible UI:', Date.now() - start, 'ms');
+  console.log('Startup to Japan map:', Date.now() - start, 'ms');
+  await campaignTest(page, shot);
+  await page.locator('[data-j="midori"]').click();
+  await page.waitForSelector('#cash');
   await shot('Company');
   assert.equal(await page.textContent('#cash'), '¥185,000');
   await click('rate', 0);
@@ -98,6 +102,8 @@ try {
   await shot('Freight');
   await page.reload();
   await ready();
+  await page.locator('[data-j="midori"]').click();
+  await page.waitForSelector('#cash');
   assert.equal(await page.locator('.service').count(), 2);
   assert.match(await page.innerText('#panel'), /EH500/);
   assert.equal(await page.locator('#notice:visible').count(), 0);
@@ -158,6 +164,8 @@ try {
   await page.evaluate(() => localStorage.setItem('DreamRail.Midori.company-v2', 'broken save'));
   await page.reload();
   await ready();
+  await page.locator('[data-j="midori"]').click();
+  await page.waitForSelector('#cash');
   await page.waitForSelector('#notice:visible');
   await click('purchase');
   assert.equal(await page.evaluate(() => localStorage.getItem('DreamRail.Midori.company-v2')), 'broken save');

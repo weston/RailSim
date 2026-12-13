@@ -155,7 +155,7 @@ void Journey::tick(double dt,Controls c){
         if(view==View::Walk)walk(step,c);
         bool safe=onboard && !assist && (run.door==0 || foot.y<1.11);
         if(!safe){run.automatic=false;c.power=false;}
-        run.advance(train,c,step);
+        run.advance(train,c,step,1,freightTonnes);
     }
 }
 Camera Journey::camera()const {

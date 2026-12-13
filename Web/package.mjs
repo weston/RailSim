@@ -41,8 +41,9 @@ function makeFile(data, type) {
 ${embedded.join('\n')}
 ${bundled.outputFiles[0].text}`;
 const notices = [await text('vendor/THREE-LICENSE.txt'), await text('Art/SOURCES.md')].join('\n');
-const css = await text('style.css');
+const css = (await text('style.css')) + (await text('japan.css'));
 const html = (await text('index.html'))
+  .replace('<link rel="stylesheet" href="./japan.css" />', '')
   .replace('<link rel="stylesheet" href="./style.css" />', () => '<style>' + css + '</style>')
   .replace(/<script type="importmap">[\s\S]*?<\/script>/, '')
   .replace(

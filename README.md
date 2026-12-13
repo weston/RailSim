@@ -1,19 +1,22 @@
-# DreamRail · Midori Railway
+# DreamRail · Railways of Japan
 
 **[Play DreamRail on GitHub Pages](https://weston.github.io/RailSim/)** · [Browser controls](Docs/Web.md)
 
-Run passenger and freight trains between Aobane and Hinode. Choose from [48 Japanese-inspired models](Docs/Fleet.md) and try them on the free 1.28 km test track. Use ticket sales and delivery payments to grow your fleet. The graphics are still in development and remain below the photographic target.
+The [Japan campaign](Docs/Japan.md) starts with an N700S running between Tokyo and Osaka. Connect 42 hubs across 50 corridors. Compare demand in each direction, choose passenger or freight stock, and build shuttles or loops. Reach all three star cities and deliver 100,000 passengers and 5,000 tonnes to win.
 
-![DreamRail company screen in Chrome](Docs/Captures/WebCompany.jpg)
+![Japan campaign in Chrome](Docs/Captures/Japan.jpg)
+
+**Midori** keeps the original Aobane–Hinode company and its save. Choose from [48 Japanese-inspired models](Docs/Fleet.md) and try them on the free 1.28 km test track. Use ticket sales and delivery payments to grow your fleet. The graphics are still in development and remain below the photographic target.
 
 ## Play in a browser
 
 For offline play, double-click **BuildLocal/DreamRail.html** after packaging with `Scripts/web.sh package`.
 
-For local server play, double-click **Play DreamRail Web.command** on Mac. The first build downloads its tools. Keep the launcher window open while playing. The local address is [127.0.0.1:8787](http://127.0.0.1:8787/). The browser needs WebGL 2 and WebAssembly. All train and company simulation runs on the device.
+For local server play, double-click **Play DreamRail Web.command** on Mac. The first build downloads its tools. Keep the launcher window open while playing. The local address is [127.0.0.1:8787](http://127.0.0.1:8787/). The browser needs WebAssembly and uses WebGL 2 for the 3D railway. All train and company simulation runs on the device.
 
+* **Japan → Plan a loop around Osaka** shows the lines to buy. Select **Change train** to compare models and **Build & run** to start a service. Select a running train to drive its current delivery over the shared 1.28 km 3D track.
 * **Test track → Choose train → Try train** takes a model out for free. Choose **Board**, wait for the walk to finish, then select **Drive → Auto** or hold **Power**.
-* **Company → Buy line → Choose train → Use train → Start service** hires a driver and starts earning money. Use **12×** to speed up trips. Choose **Ride** or **Drive** to join a running service.
+* **Midori → Buy line → Choose train → Use train → Start service** hires a driver and starts earning money. Use **12×** to speed up trips. Choose **Ride** or **Drive** to join a running service.
 * Choose **Settings** in the upper right for controls and a lighter graphics mode. Company progress saves in this browser at this address. Native saves are independent. The current game offers fixed train models. The drawing, text and modification tools are hidden.
 
 See the [browser build guide](Docs/Web.md) for setup, limitations and automation.

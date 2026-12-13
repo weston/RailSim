@@ -36,7 +36,7 @@ if [[ "$mode" == package || "$mode" == test* || "$mode" == build || ! -e "$out/.
             -sENVIRONMENT=web -sFILESYSTEM=0 -o "$out/core.mjs"
     fi
     mkdir -p "$out/Art/Fleet" "$out/vendor"
-    cp Art/{*.png,*_diff_1k.jpg,*_alpha_1k.jpg,*_rough_1k.jpg,*_nor_gl_1k.jpg,sky.hdr,SOURCES.md} "$out/Art/"
+    cp Art/{*.png,*_diff_1k.jpg,*_alpha_1k.jpg,*_rough_1k.jpg,*_nor_gl_1k.jpg,Japan.jpg,sky.hdr,SOURCES.md} "$out/Art/"
     cp Art/Fleet/*.jpg "$out/Art/Fleet/"
     three=Web/node_modules/three
     cp "$three"/build/three.{module,core}.min.js "$three"/examples/jsm/loaders/HDRLoader.js "$out/vendor/"

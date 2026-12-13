@@ -1,6 +1,7 @@
 import { file } from './files.js';
 import start from './core.mjs';
 import { createScene } from './scene.js';
+import { createJapan } from './japan.js';
 import { createHud } from './hud.js';
 
 const $ = (id) => document.getElementById(id);
@@ -95,7 +96,7 @@ function audio(core) {
 
 async function play() {
   const core = await start({ locateFile: file });
-  const save = storage(core);
+  const saveLocal = storage(core);
   let inverted = false;
   try {
     inverted = localStorage.getItem(dragKey) === 'true';
@@ -105,7 +106,56 @@ async function play() {
   const catalog = core.catalogue();
   const hud = createHud(catalog),
     sound = audio(core);
-  const scene = await createScene(canvas, core, catalog, progress);
+  let scene,
+    shift,
+    opening = false,
+    onMap = true;
+  const japan = createJapan(catalog, enter, notice);
+  function save() {
+    if (onMap || shift) japan.save();
+    else saveLocal();
+  }
+  async function enter(mode, run) {
+    if (opening) return;
+    opening = true;
+    try {
+      if (!scene) {
+        $('loading').hidden = false;
+        progress('Preparing the 3D railway');
+        scene = await createScene(canvas, core, catalog, progress);
+      }
+      if (run) {
+        if (!core.beginRun(run.t.model, run.limit, run.t.load, mode === 'drive')) return;
+        shift = run;
+      } else core.command(mode === 'test' ? 'test' : 'manage', 0);
+      clear();
+      onMap = false;
+      $('japan').hidden = true;
+      $('ui').hidden = canvas.hidden = false;
+      refresh();
+    } catch (e) {
+      console.error(e);
+      notice(e.message);
+      if (shift) core.endRun();
+      shift = null;
+      onMap = true;
+      $('ui').hidden = canvas.hidden = true;
+      japan.show();
+    } finally {
+      opening = false;
+      $('loading').hidden = true;
+      last = performance.now();
+    }
+  }
+  function toMap() {
+    save();
+    if (shift) core.endRun();
+    shift = null;
+    clear();
+    onMap = true;
+    $('ui').hidden = canvas.hidden = true;
+    japan.show();
+  }
   const keys = new Set(),
     pressed = new Map();
   let state,
@@ -119,13 +169,16 @@ async function play() {
     saveTime = last;
   function refresh() {
     state = core.status();
+    state.shift = shift;
     scene.sync(state);
     hud.refresh(state, sound.muted, scene.compact, inverted);
     dirty = true;
   }
-  refresh();
-
   function act(name, value = 0) {
+    if (onMap) return;
+    if (name === 'japan' || (shift && ['manage', 'home', 'test'].includes(name))) return toMap();
+    if (shift && name === 'gallery') return;
+    if (shift && name === 'view' && value === 1 && state.auto) core.command('auto', 0);
     if (name === 'gallery') {
       if (state.active >= 0 || (!state.office && state.onboard)) return;
       wasEditing = state.editing;
@@ -174,6 +227,7 @@ async function play() {
     else if (event.target === hud.gallery) act('back');
   });
   document.addEventListener('pointerdown', (event) => {
+    if (onMap && !event.target.closest('[data-j^=drive],[data-j^=ride]')) return;
     sound.unlock();
     const hold = event.target.closest('[data-hold]');
     if (hold) {
@@ -266,7 +320,12 @@ async function play() {
     }
   }
   window.addEventListener('keydown', (event) => {
-    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    if (event.metaKey || event.ctrlKey || event.altKey || opening) return;
+    if (onMap) {
+      if (event.code === 'Space' && event.target.closest('button')) return;
+      if (!event.repeat) japan.shortcut(event.code);
+      return;
+    }
     sound.unlock();
     if (event.code === 'Enter' && event.target.closest('button')) return;
     if (event.code.startsWith('Arrow') || event.code === 'Space') event.preventDefault();
@@ -321,7 +380,12 @@ async function play() {
   function frame(now) {
     const dt = Math.min(0.25, Math.max(0, (now - last) / 1000));
     last = now;
-    if (!document.hidden) {
+    if (!document.hidden && !opening) {
+      if (onMap || shift) japan.tick(dt, shift);
+      if (onMap) {
+        requestAnimationFrame(frame);
+        return;
+      }
       const pad = gamepad(dt),
         held = new Set(pressed.values());
       const manual = !state.office && !state.editing;
@@ -342,6 +406,8 @@ async function play() {
       // Copy this borrowed view before sync can allocate new Wasm memory.
       const cam = camera.slice();
       state = core.status();
+      if (shift && state.position >= catalog.distance - 2 && state.speed < 0.05) japan.deliver(shift);
+      state.shift = shift;
       scene.sync(state);
       if (now >= uiTime) {
         hud.refresh(state, sound.muted, scene.compact, inverted);
@@ -360,7 +426,8 @@ async function play() {
     }
     requestAnimationFrame(frame);
   }
-  $('ui').hidden = false;
+  canvas.hidden = true;
+  japan.show();
   frame(performance.now());
   $('loading').hidden = true;
 }

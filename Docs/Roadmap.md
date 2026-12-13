@@ -2,7 +2,9 @@
 
 ## Playable now
 
-The first tycoon loop runs in a browser and on Mac with 48 train profiles, including seven steam locomotives and four freight trains. Aobane and Hinode share one paid route with up to three independent services. The player can choose stock trains, sell tickets, set fares, take control, grow neighborhoods and reinvest in new or replacement trains. The separate test track preserves free experimentation. The Unreal integration awaits engine testing.
+The [browser campaign](Japan.md) starts with Tokyo–Osaka and supports 50 corridors, directional demand, 42 growing hubs, freight, shuttles, circular schedules, optional milestones and a victory condition. The 3D dispatch view uses one shared section. National network simulation currently runs in the browser editions.
+
+The original Midori company runs in a browser and on Mac with 48 train profiles, including seven steam locomotives and four freight trains. Aobane and Hinode share one paid route with up to three independent services. The player can choose stock trains, sell tickets, set fares, take control, grow neighborhoods and reinvest in new or replacement trains. The separate test track preserves free experimentation. The Unreal integration awaits engine testing.
 
 ## P0 · Finish visual and usability validation
 

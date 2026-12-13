@@ -21,9 +21,13 @@ const paths = {
   pause: 'M8 5v14m8-14v14',
   grid: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
   camera: 'M2 7h5l2-3h6l2 3h5v13H2zM8 13a4 4 0 1 0 8 0 4 4 0 1 0-8 0',
+  star: 'M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z',
+  focus: 'M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6M15 12a3 3 0 1 0-6 0 3 3 0 0 0 6 0Z',
+  tracks: 'M8 3 5 21M16 3l3 18M5 6h14M4 12h16M3 18h18',
+  map: 'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16M15 5v16',
   info: 'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0ZM12 11v5m0-9v.5',
 };
-function icon(name) {
+export function icon(name) {
   return (
     '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
     'stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="' +
@@ -137,12 +141,12 @@ export function createHud(catalog) {
       ${
         !aboard
           ? btn('action', s.view === 0 ? 'Board' : 'Platform', 0, 'primary') +
-            btn('gallery', icon('grid') + ' Choose train')
+            (s.shift ? '' : btn('gallery', icon('grid') + ' Choose train'))
           : view('Drive', 1) + view(seat, 2) + view('Walk', 0)
       }
       ${camera}
       ${aboard ? btn('auto', service && s.auto ? 'Take over' : s.auto ? 'Auto on' : 'Auto', 0, sel(s.auto)) : ''}
-      ${service ? (s.trains.length > 1 ? btn('next', 'Ride next') : '') : (s.position === 0 ? btn('doors', s.openDoor ? 'Close doors' : 'Open doors') : '') + btn('home', 'Return')}
+      ${service ? (s.trains.length > 1 ? btn('next', 'Ride next') : '') : (s.position === 0 ? btn('doors', s.openDoor ? 'Close doors' : 'Open doors') : '') + (s.shift ? btn('japan', 'Map') : btn('home', 'Return'))}
       ${aboard ? hold('horn', d.steam ? 'Whistle' : 'Horn') : ''}
       ${aboard && control ? hold('brake', icon('down') + ' Brake', 'brake') + hold('power', icon('up') + ' Power', 'primary') : ''}
       </div></div>`;
@@ -150,6 +154,7 @@ export function createHud(catalog) {
 
   function refresh(s, muted, compact, inverted) {
     const key = [
+      !!s.shift,
       s.office,
       s.editing,
       s.active,
@@ -175,8 +180,11 @@ export function createHud(catalog) {
       $('ui').className = s.office ? 'company' : s.editing ? 'picker' : 'trip';
       $('nav').innerHTML = s.editing
         ? '<b>Train preview</b>'
-        : btn('manage', icon('building') + ' Company', 0, sel(s.office || s.active >= 0)) +
-          btn('test', icon('rail') + ' Test track', 0, sel(!s.office && s.active < 0));
+        : btn('japan', icon('map') + ' Japan') +
+          (s.shift
+            ? ''
+            : btn('manage', icon('building') + ' Midori', 0, sel(s.office || s.active >= 0)) +
+              btn('test', icon('rail') + ' Test track', 0, sel(!s.office && s.active < 0)));
       $('settings').innerHTML =
         glyph('sound', muted ? 'mute' : 'sound', muted ? 'Enable audio' : 'Mute audio') +
         glyph('options', 'settings', 'Settings') +
@@ -264,7 +272,11 @@ export function createHud(catalog) {
       write('kph', Math.round(s.speed));
       write(
         'travel',
-        (train ? 'To ' + s.towns[train.destination].name : 'Test track') +
+        (s.shift
+          ? s.shift.destination + ' · ' + s.shift.manifest
+          : train
+            ? 'To ' + s.towns[train.destination].name
+            : 'Test track') +
           ' · ' +
           Math.round(s.position) +
           ' m',
@@ -283,6 +295,14 @@ export function createHud(catalog) {
       else if (!s.onboard && s.view === 0 && hint !== 'Boarding')
         hint = 'Board to start · Drag to look around';
       else if (s.onboard && s.view === 0 && s.position === 0) hint = 'Choose Drive or take a window seat';
+      if (s.shift)
+        hint = s.shift.done
+          ? 'Delivered · Choose Map to continue'
+          : s.auto
+            ? 'Auto is driving · Brake to take over'
+            : s.onboard
+              ? 'Hold Power or choose Auto · Stop at 1,280 m'
+              : 'Board to continue';
       write('hint', hint);
     }
   }

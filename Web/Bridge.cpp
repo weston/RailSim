@@ -1,4 +1,4 @@
-// Browser host. All gameplay and geometry come from the portable game core.
+// Browser bridge for the fleet, 3D game and Midori company. Japan dispatches use the same vehicles.
 #include "Engines.h"
 #include "Play.h"
 #include "Sound.h"
@@ -10,6 +10,7 @@ using emscripten::val;
 using emscripten::typed_memory_view;
 
 Play play;
+std::optional<Play> midori;
 Sound sound;
 bool ordering = false;
 
@@ -21,10 +22,19 @@ val object(std::initializer_list<std::pair<const char*, val>> fields) {
 
 val catalogue() {
     auto models = val::array(), families = val::array();
-    for (int i=0; i<fleetSize; ++i)
+    for (int i=0; i<fleetSize; ++i) {
+        const auto s=preset(Series(i));
+        const auto e=estimate(s);
+        const auto& p=s.type();
         models.set(i, object({{"code",val(fleet[i].code)}, {"title",val(fleet[i].title)},
                               {"family",val(int(group(Series(i))))},{"cars",val(fleet[i].cars)},
+                              {"capacity",val(e.capacity)},{"freight",val(s.freight())},
+                              {"price",val(double(e.build))},{"running",val(double(e.running()))},
+                              {"length",val(p.length*s.cars+.55*(s.cars-1))},
+                              {"mass",val(p.tonnes*s.cars+8)},
+                              {"accel",val(p.forceKN*s.cars/(p.tonnes*s.cars+8)-.016)},
                               {"speed",val(fleet[i].speed)}}));
+    }
     for (size_t i=0; i<groups.size(); ++i) families.set(i, val(groups[i]));
     return object({{"models",models},{"families",families},
                    {"distance",val(endOfLine)},{"sections",val(lineSections)},{"max",val(maxServices)}});
@@ -230,7 +240,31 @@ val samples(double rate,bool horn) {
     return val(typed_memory_view(2048,buffer));
 }
 
-std::string save() {return play.company.save(play.draft());}
+// A national dispatch temporarily borrows the 3D railway. Keep all Midori
+// state, including the player's workshop, out of its save and motion paths.
+bool beginRun(int series,int limit,int load,bool drive) {
+    if(midori || !known(Series(series)) || limit<=0 || load<0)return false;
+    const auto s=preset(Series(series));
+    if(load>estimate(s).capacity)return false;
+    midori=play;
+    play=Play{};
+    play.explore();
+    auto& j=play.game;
+    j.train=s;
+    j.train.speedKmh=std::min(limit,s.speedKmh);
+    j.freightTonnes=s.freight()?load:0;
+    j.onboard=true;
+    j.change(drive?View::Driver:View::Seat);
+    j.run.automatic=!drive;
+    return true;
+}
+void endRun() {
+    if(midori){play=*midori;midori.reset();}
+}
+std::string save() {
+    const auto& state=midori?*midori:play;
+    return state.company.save(state.draft());
+}
 bool restore(std::string data) {
     return play.office && play.company.ticks==0 && !play.company.open && play.company.load(data,play.game.train);
 }
@@ -239,6 +273,8 @@ bool restore(std::string data) {
 EMSCRIPTEN_BINDINGS(dreamrail) {
     using emscripten::function;
     function("catalogue",&catalogue);
+    function("beginRun",&beginRun);
+    function("endRun",&endRun);
     function("status",&status);
     function("command",&command);
     function("surfaces",&surfaces);

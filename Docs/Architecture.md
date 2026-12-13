@@ -27,6 +27,10 @@ The portable core uses right-handed meters with X forward, Y left and Z up. Unre
 
 ## Browser host
 
+The [Japan campaign](Japan.md) runs a fixed-step economic simulation in Web/network.js. Web/patterns.js finds compatible circuits over the owned network. Queues belong to a direction on a corridor. Trains own their manifests and carry them to the next station. Delivery updates the traversed corridor, destination population and company ledger once. Web/atlas.js caches terrain, labels and track separately from moving train markers. Web/japan.js owns the map UI and a versioned save, separate from Midori.
+
+The engine supplies prices, capacity and formation physics through the fleet catalogue. The map loads before the 3D scene. A driving visit suspends the chosen train's scheduled leg and temporarily borrows the C++ simulation for a condensed trip. The bridge restores the Midori company on exit. National services outside the cab continue on the fixed clock.
+
 [Web/Bridge.cpp](../Web/Bridge.cpp) compiles the portable C++ sources with Emscripten. Embind provides a narrow command interface for model selection, service purchases, controls and validated company serialization. A short-lived typed array supplies camera and part transforms. Static mesh arrays are copied before the generating C++ object is destroyed. No mesh array points at resizable WebAssembly memory after assembly. A separate module instance owns each tab's simulation.
 
 Web/scene.js turns the interleaved vertices and indices into Three.js buffer geometry in WebGL 2. The scene root rotates the Z-up simulation into browser Y-up coordinates. A train owns its livery and moving parts. The renderer disposes the old resources on replacement. A presentation-only pose puts locomotive previews on the test track between gantries. Web/game.js manages controls, visibility, local storage and Web Audio. Web/hud.js displays the company, roster, preview and driving controls.

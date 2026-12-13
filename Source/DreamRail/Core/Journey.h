@@ -37,6 +37,7 @@ class Journey {
     void walk(double dt,const Controls& input);
 public:
     Spec train;
+    double freightTonnes=0;
     Motion run;
     double offset=0;
     int direction=1;

@@ -207,6 +207,7 @@ export async function createScene(canvas, core, catalog, progress) {
   let compact = matchMedia('(max-width: 720px)').matches;
   renderer.shadowMap.enabled = !compact;
   function sync(s) {
+    while (trains.length > s.trains.length + 1) trains.pop().dispose();
     while (lines < s.slots) {
       for (let k = 0; k < catalog.sections; ++k) section('line', lines, k, 60 + 360 * k, 950);
       ++lines;

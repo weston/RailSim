@@ -17,3 +17,5 @@ The original Aobane test sign and Midori Line signs for Aobane and Hinode use ma
 Art/Fleet contains original thumbnails made with the DreamRail Mac renderer. [Model reference photographs](../Docs/Fleet.md) were used for visual comparison only. No reference photographs, operator logos or third-party train models are distributed.
 
 The expanded gallery uses the same original geometry and capture pipeline. The [fleet guide](../Docs/Fleet.md) links to design and photography references. The 35 additions use no downloaded train meshes, liveries, operator logos or sounds. Reference photographs are excluded from the app.
+
+The Japan map uses Natural Earth [1:10m country boundaries](https://naturalearth.s3.amazonaws.com/10m_cultural/ne_10m_admin_0_countries.zip) and [shaded relief](https://naturalearth.s3.amazonaws.com/10m_raster/SR_HR.zip). Both datasets are [public domain](https://www.naturalearthdata.com/about/terms-of-use/). Web/coast.js contains reduced coastline rings and Art/Japan.jpg contains a georeferenced crop. [Rebuild instructions and operator references](../Docs/Japan.md) accompany the campaign.

@@ -6,13 +6,15 @@
 
 [Play DreamRail on GitHub Pages](https://weston.github.io/RailSim/). The first visit downloads the game and assets. Progress is stored in the browser you use to play. The hosted game starts with a separate company from the local and offline editions.
 
-Open a packaged **DreamRail.html** in a desktop browser to play directly from disk. The single file contains the simulation, scenery, textures, train gallery and renderer. No account or network connection is needed. You can also run the web launcher in a source checkout. Both editions require JavaScript, WebAssembly, ES modules and hardware-accelerated WebGL 2.
+Open a packaged **DreamRail.html** in a desktop browser to play directly from disk. The single file contains the simulation, scenery, textures, train gallery and renderer. No account or network connection is needed. You can also run the web launcher in a source checkout. Both editions require JavaScript, WebAssembly and ES modules. The 3D railway also needs hardware-accelerated WebGL 2.
+
+**Japan** opens the [national campaign](Japan.md). Select two neighboring station hubs, compare directional demand, choose a train, then build a service. Use **Plan a loop around Osaka** for a three-city example. Use **Company** to find active services and **Goals** to see the victory conditions. Driving a campaign train uses a condensed section of the shared 3D railway.
 
 **Test track** is free. Select a train, choose **Try train**, then **Board**. The walk takes several seconds. Choose **Drive** and hold **Power**, or choose **Auto** to leave the driving to the crew. To try another train, choose **Return** at the bottom of the screen. The test line is 1.28 km long. Some of the fastest trains cannot reach their top speed before braking.
 
-**Company** starts with ¥185,000. Buy the line, choose a model and select **Use train**. Confirm **Start service** to pay for the train. Each additional service includes a second or third track. The departure crew boards passengers or loads freight and collects payment at the next stop. Select a town name to see it from above. Select it again to return. The number to the right of each train's load shows its operating profit so far. Use **12×** to follow a full journey quickly.
+**Midori** starts with ¥185,000. Buy the line, choose a model and select **Use train**. Confirm **Start service** to pay for the train. Each additional service includes a second or third track. The departure crew boards passengers or loads freight and collects payment at the next stop. Select a town name to see it from above. Select it again to return. The number to the right of each train's load shows its operating profit so far. Use **12×** to follow a full journey quickly.
 
-While you ride a company train, **Drive** takes control and **Auto** hands it back. The driver handles station stops. When you choose **Company** or **Test track** the crew continues operating your services. The company clock pauses when the browser hides the game tab.
+While you ride a company train, **Drive** takes control and **Auto** hands it back. The driver handles station stops. When you choose **Midori** or **Test track** the crew continues operating your services. The company clock pauses when the browser hides the game tab.
 
 | Action | Browser control |
 | --- | --- |
@@ -39,7 +41,7 @@ Tap the speaker to mute audio. The settings button switches between **High detai
 
 ### Saves
 
-The browser uses local storage under `DreamRail.Midori.company-v2`. Progress saves every five seconds, after purchases and on leaving the page. A failed read or a conflicting save in a different tab disables writes for the session. Moving a standalone file, switching browser profiles, opening a different address or clearing site data can give you a separate or empty company. Use the same local server address for repeat play if your browser limits storage for local files. The native and web players have independent saves.
+The national campaign saves to `DreamRail.Japan.v1` every three seconds, after orders and when you leave. Midori uses local storage under `DreamRail.Midori.company-v2`. Progress saves every five seconds, after purchases and on leaving the page. A failed read or a conflicting save in a different tab disables writes for the session. Moving a standalone file, switching browser profiles, opening a different address or clearing site data can give you a separate or empty company. Use the same local server address for repeat play if your browser limits storage for local files. The native and web players have independent saves.
 
 ## Build and test
 
@@ -53,7 +55,7 @@ Run from the repository root in Bash on a Mac with Git, Python 3 and curl. The b
 | `Scripts/web.sh serve` | Same server at [127.0.0.1:8787](http://127.0.0.1:8787/) without opening a window |
 | `Scripts/web.sh build` | Rebuilds the static distribution in `BuildLocal/Web` |
 | `Scripts/web.sh package` | Creates a single portable `BuildLocal/DreamRail.html` |
-| `Scripts/web.sh test` | Runs the live company, driving, rendering and save tests in installed Google Chrome |
+| `Scripts/web.sh test` | Runs the Japan campaign, Midori, driving, rendering and save tests in installed Google Chrome |
 | `BROWSER=webkit Scripts/web.sh test` | Downloads Playwright WebKit locally and runs the same tests |
 | `Scripts/web.sh test-offline` | Creates the standalone file and drives a D51 with HTTP and HTTPS blocked in both engines |
 | `Scripts/test.sh` | Runs the shared simulation tests with a C++20 compiler |
