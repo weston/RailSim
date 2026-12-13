@@ -304,9 +304,10 @@ void ARailPawn::UpdateScene()
 {
     Services();
     auto& J=State->Studio.workshop();
+    const auto Shown=J.displayMotion();
     for(int32 I=0;I<Cars.Num();++I)
     {
-        auto F=rail::carriage(J.run.position,I,J.train);
+        auto F=rail::carriage(Shown.position,I,J.train);
         Cars[I]->SetWorldLocationAndRotation(ToUE(F.origin),ToUE(F.forward).Rotation());
     }
     int32 Inside=State->Studio.office || State->Studio.visiting()?-1:J.interiorCar();
@@ -316,9 +317,9 @@ void ARailPawn::UpdateScene()
         State->GlassHiddenIn=Inside;
         if(Cars.IsValidIndex(State->GlassHiddenIn))Cars[State->GlassHiddenIn]->SetMeshSectionVisible(rail::Glazing,false);
     }
-    MoveGear(Wheels,State->Gear,J.run.position);
-    Needle->SetRelativeLocationAndRotation(ToUE(rail::speedDial(J.train)),FQuat(FVector::ForwardVector,rail::speedAngle(J.run.speed)));
-    Door->SetRelativeLocation(ToUE(rail::doorPosition(J.train,J.run.door)));
+    MoveGear(Wheels,State->Gear,Shown.position);
+    Needle->SetRelativeLocationAndRotation(ToUE(rail::speedDial(J.train)),FQuat(FVector::ForwardVector,rail::speedAngle(Shown.speed)));
+    Door->SetRelativeLocation(ToUE(rail::doorPosition(J.train,Shown.door)));
     auto View=State->Studio.camera();
     Lens->SetWorldLocationAndRotation(ToUE(View.eye),ToUE(View.target-View.eye).Rotation());
     Lens->SetFieldOfView(float(View.fov));
@@ -375,6 +376,7 @@ void ARailPawn::Command(int32 Action)
     auto& Studio=State->Studio;
     auto& J=Studio.game;
     if(Studio.editing()!=(Action>=10))return;
+    if(!rail::showDesigner && Action>=10 && Action<=21 && Action!=20)return;
     if(Studio.visiting())
     {
         switch(Action)
@@ -454,6 +456,22 @@ void ARailPawn::Tick(float Dt)
         else if(Hit(EKeys::One))Company.rate=1;
         else if(Hit(EKeys::Two))Company.rate=2;
         else if(Hit(EKeys::Three))Company.rate=3;
+    }
+    else if(Play.editing() && !rail::showDesigner)
+    {
+        if(Hit(EKeys::Escape)||Hit(EKeys::Gamepad_FaceButton_Right))Command(20);
+        else if(Hit(EKeys::Enter)||Hit(EKeys::F10)||Hit(EKeys::Gamepad_FaceButton_Bottom))Command(24);
+        else if(Hit(EKeys::Left)||Hit(EKeys::Gamepad_LeftShoulder)||Hit(EKeys::Gamepad_DPad_Left))Command(22);
+        else if(Hit(EKeys::Right)||Hit(EKeys::Gamepad_RightShoulder)||Hit(EKeys::Gamepad_DPad_Right))Command(23);
+        else if(Hit(EKeys::F11)||Hit(EKeys::F12)||Hit(EKeys::Gamepad_DPad_Up)||Hit(EKeys::Gamepad_DPad_Down))
+        {
+            const int32 Step=Hit(EKeys::F11)||Hit(EKeys::Gamepad_DPad_Up)?-1:1;
+            int32 Index=(int32(J.train.category())+int32(rail::Group::Count)+Step)%int32(rail::Group::Count);
+            for(int32 I=0;I<rail::fleetSize;++I)if(int32(rail::group(rail::Series(I)))==Index)
+            {
+                Play.select(rail::Series(I));Rebuild();break;
+            }
+        }
     }
     else if(Play.editing())
     {
@@ -588,7 +606,7 @@ void ARailHUD::DrawHUD()
         if(C.count==rail::maxServices)
         {
             if(C.trains[S.Studio.focus].replacement)Offer=TEXT("Swap booked for the next stop");
-            else if(!S.Studio.quote())Offer=TEXT("In service. Change the design to swap trains.");
+            else if(!S.Studio.quote())Offer=TEXT("In service. Choose a different train to swap.");
             else Offer=FString::Printf(TEXT("Enter   Swap train %d at next stop for %lld yen"),S.Studio.focus+1,(long long)S.Studio.quote());
         }
         else if(C.open)Offer=FString::Printf(TEXT("Enter    Build and run for %lld yen%s"),(long long)C.price(J.train),
@@ -629,6 +647,20 @@ void ARailHUD::DrawHUD()
         Line(UTF8_TO_TCHAR(J.hint()),24+16*Scale,Y+9*Scale,FLinearColor::White,1.27f);
         Line(TEXT("O   Doors       1   Drive       2   Passenger       3   Chase       4   Trackside       5   Walk       R   Return     B   Company"),
             24+16*Scale,Y+44*Scale,Mint,.99f);
+        return;
+    }
+    if(!rail::showDesigner)
+    {
+        float Top=Canvas->SizeY-164*Scale;
+        DrawRect(Ink,24,Top,948*Scale,138*Scale);
+        auto Q=rail::estimate(J.train);
+        Line(FString::Printf(TEXT("<  %s  >     %s    %d cars    %d km/h"),
+            UTF8_TO_TCHAR(J.train.type().title),UTF8_TO_TCHAR(rail::groups[int(J.train.category())]),
+            J.train.cars,J.train.speedKmh),40,Top+16*Scale,Mint,1.19f);
+        Line(FString::Printf(TEXT("%d %s    %lld yen to build    %lld yen per trip"),
+            Q.capacity,J.train.freight()?TEXT("tonnes"):TEXT("riders"),(long long)Q.build,(long long)Q.running()),
+            40,Top+57*Scale,FLinearColor::White,1.06f);
+        Line(TEXT("Arrows   Train      F11/F12   Group      Enter   Choose      Esc   Cancel"),40,Top+96*Scale,Mint,1.06f);
         return;
     }
     float Y=Canvas->SizeY-218*Scale;

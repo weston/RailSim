@@ -182,7 +182,7 @@ Camera Journey::camera()const {
     }
     if(view==View::Chase || view==View::Design) {
         V focus=f.point({train.locomotive()?-8.9:view==View::Design?-8.:-5.,0,1.65});
-        if(train.locomotive() && view==View::Design)return {focus+V{13,17,2.14},focus,57};
+        if(train.locomotive() && view==View::Design)return {f.point({8.9,10.8,3.16}),f.point({-7.15,0,1.982}),56};
         return {focus+dir*(view==View::Design?21.:25.),focus,view==View::Design?49.:56.};
     }
     if(view==View::Trackside) {
@@ -196,11 +196,11 @@ Camera Journey::camera()const {
     return {f.point(eye),f.point(eye+dir),view==View::Driver?76.:72.};
 }
 const char* Journey::hint()const {
-    if(view==View::Design)return "Describe your train";
+    if(view==View::Design)return "Choose your train";
     if(assist)return "Boarding";
     if(run.position>endOfLine-2 && run.speed<.05)return "End of test line   ·   R  Return to station";
-    if(!onboard && view!=View::Walk)return "E  Back to platform     C  Create a train";
-    if(!onboard)return "E  Walk aboard     C  Create a train     WASD  Walk";
+    if(!onboard && view!=View::Walk)return "E  Back to platform     C  Choose train";
+    if(!onboard)return "E  Walk aboard     C  Choose train     WASD  Walk";
     if(view==View::Seat && train.splitLevel() && train.cars>=3){
         if(deck==1)return "Upper deck     2   Go downstairs";
         if(deck==2)return "Lower deck     2   Front car";

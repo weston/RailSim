@@ -149,9 +149,9 @@ NSView* block(NSView* parent,NSRect rect,unsigned rgb,int radius){
     if(full){
         _order.title=cost?[NSString stringWithFormat:@"Swap %d   %@",play.focus+1,yen(cost)]:
             current.replacement?@"Swap booked":@"In service";
-        _order.toolTip=@"Trade in this train after the next arrival. Its design goes back to the factory.";
+        _order.toolTip=@"Trade in this train after the next arrival. The old train goes back to the factory.";
     }else _order.title=[NSString stringWithFormat:@"%@  %@",c.open?@"Build":@"Buy line",yen(cost)];
-    if(!full)_order.toolTip=c.open?@"Manufacture this design and start passenger service":@"Purchase the track and both platforms";
+    if(!full)_order.toolTip=c.open?@"Build this train and start service":@"Purchase the track and both platforms";
     if(play.survey>=0 && !issue){
         auto& town=c.towns[play.survey];
         int targets[]={200,650,1500};
@@ -161,10 +161,10 @@ NSView* block(NSView* parent,NSRect rect,unsigned rgb,int radius){
         return;
     }
     if(full && !issue){
-        if(current.replacement)_advice.stringValue=[NSString stringWithFormat:@"Train %d will switch to your %s design at the next stop.",play.focus+1,current.replacement->type().code];
-        else if(!cost)_advice.stringValue=@"All tracks are in use. Pick a train number and change the factory design to swap trains.";
+        if(current.replacement)_advice.stringValue=[NSString stringWithFormat:@"Train %d will switch to the %s at the next stop.",play.focus+1,current.replacement->type().code];
+        else if(!cost)_advice.stringValue=@"All tracks are in use. Pick a train number and choose a different model to swap trains.";
         else if(cost>c.cash())_advice.stringValue=[NSString stringWithFormat:@"Earn %@ more to replace train %d. Try 12× to speed up the trip.",yen(cost-c.cash()),play.focus+1];
-        else _advice.stringValue=[NSString stringWithFormat:@"Swap train %d at its next stop. The old design returns to the factory.",play.focus+1];
+        else _advice.stringValue=[NSString stringWithFormat:@"Swap train %d at its next stop. The old train returns to the factory.",play.focus+1];
         return;
     }
     _advice.stringValue=issue?:(!full && cost>c.cash()?[NSString stringWithFormat:@"Earn %@ more for this train and track. Try 12× to speed up the trip.",yen(cost-c.cash())]:@(c.advice()));

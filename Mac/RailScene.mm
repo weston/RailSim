@@ -201,7 +201,7 @@ static SCNMaterial* surface(Surface s,const Spec& paint) {
 }
 - (void)update:(const Journey&)j {
     [SCNTransaction begin];SCNTransaction.animationDuration=0;
-    [self moveTrain:_prototype motion:j.run offset:j.offset inside:j.interiorCar()];
+    [self moveTrain:_prototype motion:j.displayMotion() offset:j.offset inside:j.interiorCar()];
     [self look:j.camera()];
     [SCNTransaction commit];
 }
@@ -210,7 +210,7 @@ static SCNMaterial* surface(Surface s,const Spec& paint) {
     auto& c=play.company;
     auto& j=play.workshop();
     [self rebuild:j.train];
-    [self moveTrain:_prototype motion:j.run offset:0 inside:play.office||play.visiting()?-1:j.interiorCar()];
+    [self moveTrain:_prototype motion:j.displayMotion() offset:0 inside:play.office||play.visiting()?-1:j.interiorCar()];
     for(int i=0;i<2;i++)while(_districts[i]<=c.towns[i].level())
         [_scene.rootNode addChildNode:[self node:buildDistrict(i,_districts[i]++)]];
     while(_lines<c.slots()){

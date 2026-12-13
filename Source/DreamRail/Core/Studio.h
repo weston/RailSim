@@ -3,6 +3,8 @@
 #include <algorithm>
 
 namespace rail {
+// Native hosts keep the old creation tools dormant while the game offers stock models.
+inline constexpr bool showDesigner=false;
 // Hosts handle disk IO and route platform input into these reversible design transactions.
 class Studio {
     Spec original;

@@ -105,7 +105,7 @@ struct Mixer {std::atomic<Series> series{Series::E5};std::atomic<double> speed{0
     _bar=panel(self,NSMakeRect(720-434,24,868,112));_bar.autoresizingMask=NSViewMinXMargin|NSViewMaxXMargin|NSViewMaxYMargin;
     _hint=label(_bar,NSMakeRect(18,73,836,21),@"",15);
     _action=button(_bar,1,@"Board",NSMakeRect(14,14,132,46),self,YES);
-    _create=button(_bar,2,@"Create a train",NSMakeRect(155,14,145,46),self);
+    _create=button(_bar,2,@"Choose train",NSMakeRect(155,14,145,46),self);
     button(_bar,3,@"Doors",NSMakeRect(309,14,90,46),self);
     _windowSeat=button(_bar,4,@"Window",NSMakeRect(408,14,104,46),self);
     button(_bar,5,@"Outside",NSMakeRect(521,14,104,46),self);
@@ -140,6 +140,15 @@ struct Mixer {std::atomic<Series> series{Series::E5};std::atomic<double> speed{0
     _try=button(_studioPanel,32,@"Try train",NSMakeRect(333,16,167,40),self,YES);
     button(_studioPanel,20,@"Cancel",NSMakeRect(534,16,116,40),self);
     _save=button(_studioPanel,21,@"Save & build",NSMakeRect(660,16,190,40),self,YES);
+    if(!showDesigner){
+        for(NSView* item in _studioPanel.subviews){
+            if(item==_tip || item.tag==29 || item.tag==30 || item.tag==31)
+                [item setFrameOrigin:NSMakePoint(item.frame.origin.x,item.frame.origin.y-103)];
+            else if(item!=_try && item.tag!=20)item.hidden=YES;
+        }
+        [_try setFrame:NSMakeRect(660,14,190,40)];
+        [_studioPanel setFrameSize:NSMakeSize(868,116)];
+    }
     _studioPanel.hidden=YES;
     _sheet=panel(self,NSMakeRect(320,214,800,382));
     _sheet.autoresizingMask=NSViewMinXMargin|NSViewMaxXMargin|NSViewMinYMargin|NSViewMaxYMargin;
@@ -210,7 +219,7 @@ struct Mixer {std::atomic<Series> series{Series::E5};std::atomic<double> speed{0
     _bar.hidden=_studio.editing()||_studio.office;
     _badge.hidden=_studio.office;
     _officeButton.hidden=_studio.editing()||_studio.office||_studio.visiting();
-    _try.title=_designOrder?@"Use design":@"Try train";
+    _try.title=_designOrder?@"Use train":@"Try train";
     _save.title=_designOrder?@"Save design":@"Save & build";
     [_office show:_studio issue:_issue];
     _studioPanel.hidden=!_studio.editing()||!_sheet.hidden||!_gallery.hidden;
@@ -266,11 +275,13 @@ struct Mixer {std::atomic<Series> series{Series::E5};std::atomic<double> speed{0
 - (void)command:(int)tag {
     auto& j=_studio.game;
     auto& c=_studio.company;
+    if(!showDesigner && _studio.editing() && tag>=10 && tag<=25 && tag!=20)return;
     if(!_studio.editing() && (tag==Office || _studio.office)){
         if(tag==Office)_studio.manage();
         else if(tag==Platform)_studio.explore();
         else if(tag==Factory){
             _designOrder=true;_studio.begin();_description.stringValue=@"";
+            if(!showDesigner){[self command:31];return;}
         }else if(tag==Purchase){
             _studio.purchase();
         }else if(tag==Cheaper || tag==Dearer)c.setFare(c.fare+(tag==Cheaper?-50:50));
@@ -372,6 +383,7 @@ struct Mixer {std::atomic<Series> series{Series::E5};std::atomic<double> speed{0
         if(e.keyCode==124)[self command:30];
         if(e.keyCode==46)[self command:31];
         if(e.keyCode==36 && !_gallery.hidden)[self command:100+int(_highlight)];
+        else if(e.keyCode==36 && !showDesigner)[self command:32];
         return;
     }
     if(_studio.office){
@@ -454,8 +466,7 @@ struct Mixer {std::atomic<Series> series{Series::E5};std::atomic<double> speed{0
         [self command:6];[self command:70+int(group(Series(i)))];
         assert(![_gallery viewWithTag:100+i].hidden);
         if(i==20 || i==32 || i==44)[self recordUI:@(groups[int(_tab)])];
-        [self command:100+i];[self command:21];
-        [self command:2];[self command:30];[self command:19];assert(j.train==preset(Series(i)));
+        [self command:100+i];assert(j.train==preset(Series(i)));
         [self command:32];[self command:1];
         for(int k=0;k<540;k++)j.tick(1./60,{});
         assert(j.onboard);[self command:1];[self command:6];
@@ -468,19 +479,16 @@ struct Mixer {std::atomic<Series> series{Series::E5};std::atomic<double> speed{0
         }
         [self command:7];
     }
-    NSLog(@"All %d models saved, loaded, boarded and driven",fleetSize);
+    NSLog(@"All %d models selected, boarded and driven",fleetSize);
     [self command:6];[self command:100];[self command:32];
-    [self command:2];
-    [self command:22];_pad->ink.draw(35,25);_pad->ink.draw(403,25);_pad->ink.draw(714,174);
-    _pad->ink.draw(35,174);_pad->ink.draw(35,25);[self command:25];
-    assert(_studio.message.empty() && _sheet.hidden);
-    _description.stringValue=@"A blue bullet train with a really long nose";
-    [self command:10];
-    assert(_studio.editing() && j.train.noseCm==1450);
-    [self recordUI:@"CreatorUI"];
-    [self command:16];[self command:17];
-    [self command:21];[self command:2];[self command:12];[self command:19];
-    assert(j.train.paint==Finish::Blue);[self command:21];[self command:1];
+    [self command:2];[self command:100];
+    if(!showDesigner){
+        assert(_description.hidden && _paint.hidden && _save.hidden && !_try.hidden);
+        for(int tag:{10,12,13,14,15,19,21,22})[self command:tag];
+        assert(_studio.editing() && j.train==preset(Series::E5) && _sheet.hidden);
+    }
+    [self recordUI:@"TrainPreview"];
+    [self command:32];[self command:1];
     for(int i=0;i<500;i++)j.tick(1./60,{});
     assert(j.onboard);[self command:1];[self command:6];
     for(int i=0;i<900;i++)j.tick(1./60,{});
@@ -488,13 +496,13 @@ struct Mixer {std::atomic<Series> series{Series::E5};std::atomic<double> speed{0
     [self recordUI:@"DriverUI"];
     [self command:4];assert(j.view==View::Seat);
     [self command:5];assert(j.view==View::Chase);
-    [self command:7];assert(j.run.position==0 && j.train.paint==Finish::Blue);
-    NSLog(@"Studio, disk round-trip, boarding, auto, cameras and return passed");
+    [self command:7];assert(j.run.position==0 && j.train==preset(Series::E5));
+    NSLog(@"Stock preview, boarding, auto, cameras and return passed");
     [self command:Office];[self command:Pause];[self recordUI:@"OfficeUI"];
     auto& c=_studio.company;
     [self command:Purchase];assert(c.open && c.cash()==105000);[self recordUI:@"NewLineUI"];
     [self command:Factory];[self command:31];[self command:100+int(Series::E235)];
-    [self command:14];[self command:32];assert(_studio.office && j.train.cars==2);
+    [self command:32];assert(_studio.office && j.train==preset(Series::E235));
     [self command:Purchase];[self command:Express];
     for(int i=0;i<90;i++)_studio.tick(.1,{});
     assert(c.count==1 && c.total.riders>0);
@@ -550,6 +558,7 @@ struct Mixer {std::atomic<Series> series{Series::E5};std::atomic<double> speed{0
         bool(pad.dpad.right.pressed),bool(pad.dpad.up.pressed),bool(pad.dpad.down.pressed),bool(pad.leftShoulder.pressed)};
     int normal[]={1,7,3,2,5,4,2,6,1,0},design[]={21,20,16,32,30,12,13,14,15,29};
     auto& c=_studio.company;
+    if(!showDesigner){design[0]=32;design[2]=31;design[5]=29;design[6]=30;}
     int office[]={Purchase,Platform,Ride+_studio.focus,Factory,Drive+_studio.focus,Cheaper,Dearer,
         Pause+(c.rate+1)%4,Follow+(_studio.focus+1)%std::max(1,c.count),0};
     if(!_studio.visiting() && !j.onboard)normal[1]=Office;
@@ -573,11 +582,12 @@ struct Mixer {std::atomic<Series> series{Series::E5};std::atomic<double> speed{0
     _hint.stringValue=@(j.hint());
     if(j.onboard && j.run.automatic && j.view!=View::Seat)_hint.stringValue=@"Auto is driving. Hold Brake to take over.";
     _action.title=j.view==View::Walk?(j.onboard?@"Drive":@"Board"):@"Walk";
-    _create.title=j.onboard?@"Driver":@"Create a train";
+    _create.title=j.onboard?@"Driver":@"Choose train";
     _windowSeat.enabled=j.onboard;
     _horn.title=j.train.steam()?@"Whistle":@"Horn";
     _windowSeat.title=j.train.freight()?@"Crew seat":j.train.splitLevel() && j.train.cars>=3?(j.deck==1?@"Lower deck":j.deck==2?@"Front car":@"Upper deck"):@"Window";
     _power.hidden=_brake.hidden=_horn.hidden=!j.onboard;
+    _auto.hidden=!j.onboard && !showDesigner;
     _auto.title=!j.onboard?@"Models":j.run.automatic?@"Auto  ●":@"Auto";
     [(NSButton*)[_bar viewWithTag:3] setTitle:_studio.visiting()?@"Ride next":@"Doors"];
     [(NSButton*)[_bar viewWithTag:7] setTitle:_studio.visiting()?@"Company":@"Return"];

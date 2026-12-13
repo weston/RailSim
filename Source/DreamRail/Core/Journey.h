@@ -40,7 +40,16 @@ public:
     Motion run;
     double offset=0;
     int direction=1;
-    Frame car(int index)const{return carriage(run.position,index,train,offset);}
+    // Inspect locomotives between gantries, away from the platform columns.
+    // This is a display pose only. Cancelling cannot move the actual train.
+    Motion displayMotion()const{
+        auto shown=run;
+        if(view==View::Design && train.locomotive()){
+            shown.position=170;shown.open=false;shown.door=0;
+        }
+        return shown;
+    }
+    Frame car(int index)const{return carriage(displayMotion().position,index,train,offset);}
     void walkAboard(double dt,Controls input);
     View view=View::Walk;
     V foot{6.15,6.66,platform};

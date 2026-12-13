@@ -59,6 +59,13 @@ int main(){
     assert(edit.begin());auto bad=a;bad.spec.cars=100;assert(!edit.preview(bad));
     edit.preview(a);edit.finish(true);assert(edit.game.train==a.spec);
     std::cout<<"Sketch predictions "<<shortNose.spec.noseCm<<" and "<<longNose.spec.noseCm<<" cm\n";
+    Studio showroom;
+    assert(showroom.begin());
+    showroom.select(Series::D51);
+    assert(showroom.game.displayMotion().position==170 && showroom.game.run.position==0);
+    assert((showroom.game.car(0).origin-showroom.game.camera().eye).norm()<20);
+    showroom.finish(true);
+    assert(showroom.game.displayMotion().position==0 && showroom.game.run.open);
     std::cout<<"Designs, malformed saves, text and sketch OK\n";
     for(int len:{600,1080,1450}){
         Journey j;j.train.noseCm=len;
