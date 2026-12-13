@@ -20,12 +20,17 @@ void profileScene(RailScene* stage){
     pass.depthAttachment.loadAction=MTLLoadActionClear;pass.depthAttachment.clearDepth=1.;
     pass.stencilAttachment.loadAction=MTLLoadActionClear;
     Play play;auto& game=play.game;int index=0;
+    bool mixed=getenv("RAIL_MIXED")!=nullptr;
+    if(mixed){game.train=preset(Series::D51);[stage rebuild:game.train];}
     for(auto view:{View::Walk,View::Driver,View::Chase,View::Design}){
         std::vector<double> gpu,wall;
         bool company=view==View::Design;
         if(company){
             game.home();play.company.connect();play.company.rate=3;
-            for(auto id:{Series::E235,Series::MaxE4,Series::E5}){
+            auto lineup=mixed?std::array{Series::D51,Series::E8,Series::EH500}:
+                std::array{Series::E235,Series::MaxE4,Series::E5};
+            for(auto id:lineup){
+                for(int k=0;k<500 && play.company.cash()<play.company.price(preset(id));k++)play.tick(.1,{});
                 if(!play.company.order(preset(id)))abort();
                 for(int j=0;j<100;j++)play.tick(.1,{});
             }
@@ -48,6 +53,6 @@ void profileScene(RailScene* stage){
         }
         std::sort(gpu.begin(),gpu.end());std::sort(wall.begin(),wall.end());
         NSLog(@"%s %s 2560x1440 GPU p50 %.2f p95 %.2f ms, serial frame p50 %.2f p95 %.2f ms",
-              device.name.UTF8String,company?"Company":view==View::Walk?"Platform":view==View::Driver?"Cab":"Chase",gpu[45],gpu[85],wall[45],wall[85]);
+              device.name.UTF8String,company?(mixed?"Mixed fleet":"Company"):view==View::Walk?"Platform":view==View::Driver?"Cab":"Chase",gpu[45],gpu[85],wall[45],wall[85]);
     }
 }

@@ -1,6 +1,7 @@
 #include "RailGameMode.h"
 #include "../Core/Geometry.h"
 #include "../Core/Play.h"
+#include "../Core/Engines.h"
 #include "../Core/SketchPad.h"
 #include "../Core/Sound.h"
 #include "Camera/CameraComponent.h"
@@ -26,11 +27,13 @@ IMPLEMENT_PRIMARY_GAME_MODULE(FDefaultGameModuleImpl, DreamRail, "DreamRail");
 struct FRailState
 {
     rail::Play Studio;
+    TArray<rail::Mechanism> Gear;
     struct FServiceMeshes
     {
         int32 Inside=-1;
         rail::Spec Built;
         TArray<UProceduralMeshComponent*> Bodies, Axles;
+        TArray<rail::Mechanism> Gear;
         UProceduralMeshComponent *Door=nullptr,*Dial=nullptr,*RearDial=nullptr;
     };
     // Registered components are owned by this pawn for its entire lifetime.
@@ -51,6 +54,15 @@ struct FRailState
 
 namespace {
 FVector ToUE(rail::V P) {return FVector(P.x*100.,-P.y*100.,P.z*100.);}
+template<typename T> void MoveGear(const T& Parts,const TArray<rail::Mechanism>& Gear,double Distance)
+{
+    for(int32 I=0;I<Parts.Num();I++)
+    {
+        auto Pose=Gear[I].pose(Distance);
+        FQuat Rotation(FVector::RightVector,std::atan2(-Pose.forward.z,Pose.forward.x));
+        Parts[I]->SetRelativeLocationAndRotation(ToUE(Pose.origin),Rotation);
+    }
+}
 FLinearColor ToColor(unsigned Hex)
 {
     return FLinearColor::FromSRGBColor(FColor(uint8(Hex>>16),uint8(Hex>>8),uint8(Hex),255));
@@ -197,18 +209,16 @@ void ARailPawn::Rebuild()
     if(Needle)Needle->DestroyComponent();
     for(auto& W:Wheels)W->DestroyComponent();
     for(auto& C:Cars)C->DestroyComponent();
-    Cars.Reset();Wheels.Reset();
-    auto Axle=rail::buildAxle();
+    Cars.Reset();Wheels.Reset();State->Gear.Reset();
     for(int32 I=0;I<S.cars;++I)
     {
         auto Kind=I==0?rail::Car::Lead:I==S.cars-1?rail::Car::Tail:rail::Car::Coach;
         auto* Car=RenderModel(this,RootComponent,rail::buildCar(S,Kind),Surfaces);
         Cars.Add(Car);
-        for(double X:rail::axles(S))
+        for(const auto& Piece:rail::mechanism(S,Kind))
         {
-            auto* Wheel=RenderModel(this,Car,Axle,Surfaces);
-            Wheel->SetRelativeLocation(ToUE({X,0,.43}));
-            Wheels.Add(Wheel);
+            State->Gear.Add(Piece);
+            Wheels.Add(RenderModel(this,Car,Piece.mesh(),Surfaces));
         }
     }
     Needle=RenderModel(this,Cars[0],rail::buildPointer(),Surfaces);
@@ -253,17 +263,15 @@ void ARailPawn::Services()
                 Mat->SetScalarParameterValue(TEXT("Roughness"),P.rough);
                 Finish[Id]=Mat;
             }
-            auto Axle=rail::buildAxle();
             for(int32 I=0;I<S.cars;I++)
             {
                 auto Kind=I==0?rail::Car::Lead:I==S.cars-1?rail::Car::Tail:rail::Car::Coach;
                 auto* Car=RenderModel(this,RootComponent,rail::buildCar(S,Kind),Finish);
                 Parts.Bodies.Add(Car);
-                for(double X:rail::axles(S))
+                for(const auto& Piece:rail::mechanism(S,Kind))
                 {
-                    auto* Wheel=RenderModel(this,Car,Axle,Finish);
-                    Wheel->SetRelativeLocation(ToUE({X,0,.43}));
-                    Parts.Axles.Add(Wheel);
+                    Parts.Gear.Add(Piece);
+                    Parts.Axles.Add(RenderModel(this,Car,Piece.mesh(),Finish));
                 }
             }
             Parts.Door=RenderModel(this,Parts.Bodies[0],rail::buildDoor(S),Finish);
@@ -282,11 +290,12 @@ void ARailPawn::Services()
             if(Parts.Bodies.IsValidIndex(Interior))Parts.Bodies[Interior]->SetMeshSectionVisible(rail::Glazing,false);
             Parts.Inside=Interior;
         }
-        for(auto* W:Parts.Axles)W->SetRelativeRotation(FRotator(-FMath::RadiansToDegrees(Train.run.position/.43),0,0));
+        MoveGear(Parts.Axles,Parts.Gear,Train.run.position);
         Parts.Door->SetRelativeLocation(ToUE(rail::doorPosition(S,Train.run.door)));
         auto Dial=rail::speedDial(S);
         FQuat Angle(FVector::ForwardVector,rail::speedAngle(Train.run.speed));
         Parts.Dial->SetRelativeLocationAndRotation(ToUE(Dial),Angle);
+        Dial=rail::speedDial(S,true);
         Parts.RearDial->SetRelativeLocationAndRotation(ToUE({-S.length()-Dial.x,-Dial.y,Dial.z}),
             FQuat(FVector::UpVector,rail::pi)*Angle);
     }
@@ -307,7 +316,7 @@ void ARailPawn::UpdateScene()
         State->GlassHiddenIn=Inside;
         if(Cars.IsValidIndex(State->GlassHiddenIn))Cars[State->GlassHiddenIn]->SetMeshSectionVisible(rail::Glazing,false);
     }
-    for(auto& W:Wheels)W->SetRelativeRotation(FRotator(-FMath::RadiansToDegrees(J.run.position/.43),0,0));
+    MoveGear(Wheels,State->Gear,J.run.position);
     Needle->SetRelativeLocationAndRotation(ToUE(rail::speedDial(J.train)),FQuat(FVector::ForwardVector,rail::speedAngle(J.run.speed)));
     Door->SetRelativeLocation(ToUE(rail::doorPosition(J.train,J.run.door)));
     auto View=State->Studio.camera();
@@ -317,7 +326,8 @@ void ARailPawn::UpdateScene()
 void ARailPawn::CompanyFile(bool Save)
 {
     const FString Dir=FPaths::ProjectSavedDir()/TEXT("Trains");
-    const FString File=Dir/TEXT("company-v1.txt");
+    FString File=Dir/TEXT("company-v2.txt");
+    if(!Save && !IFileManager::Get().FileExists(*File))File=Dir/TEXT("company-v1.txt");
     auto& Play=State->Studio;
     if(Save)
     {
@@ -493,6 +503,14 @@ void ARailPawn::Tick(float Dt)
         if(Hit(EKeys::Enter))Command(10);
         if(Hit(EKeys::Left)||Hit(EKeys::Gamepad_LeftShoulder))Command(22);
         if(Hit(EKeys::Right)||Hit(EKeys::Gamepad_RightShoulder))Command(23);
+        if(Hit(EKeys::F11)||Hit(EKeys::F12))
+        {
+            int32 Index=(int32(J.train.category())+int32(rail::Group::Count)+(Hit(EKeys::F11)?-1:1))%int32(rail::Group::Count);
+            for(int32 I=0;I<rail::fleetSize;++I)if(int32(rail::group(rail::Series(I)))==Index)
+            {
+                Play.select(rail::Series(I));State->Prompt.Empty();Rebuild();break;
+            }
+        }
         if(Hit(EKeys::F10)||Hit(EKeys::Gamepad_FaceButton_Top))Command(24);
         if(Hit(EKeys::Gamepad_FaceButton_Bottom))Command(21);
         if(Hit(EKeys::Gamepad_FaceButton_Right))Command(20);
@@ -549,23 +567,23 @@ void ARailHUD::DrawHUD()
         auto White=FLinearColor::White;
         float Top=Canvas->SizeY-(221+C.count*31)*Scale;
         DrawRect(Ink,24,24,1050*Scale,84*Scale);
-        Line(FString::Printf(TEXT("MIDORI RAILWAY      %lld yen      Day %d      %dx      %lld passengers today"),
-            (long long)C.cash(),C.day(),C.speeds[C.rate],(long long)C.today.riders),40,24+9*Scale,Mint,1.36f);
+        Line(FString::Printf(TEXT("MIDORI RAILWAY      %lld yen      Day %d      %dx      %lld riders   %lld t today"),
+            (long long)C.cash(),C.day(),C.speeds[C.rate],(long long)C.today.riders,(long long)C.today.tonnes),40,24+9*Scale,Mint,1.36f);
         Line(FString::Printf(TEXT("Sales %lld     Running costs %lld     Profit %lld      Space Pause     1 / 2 / 3 Speed"),
-            (long long)C.today.tickets,(long long)C.today.operations,(long long)C.today.profit()),40,24+47*Scale,White,1.05f);
+            (long long)C.today.sales(),(long long)C.today.operations,(long long)C.today.profit()),40,24+47*Scale,White,1.05f);
         DrawRect(Ink,24,Top,1100*Scale,(202+C.count*31)*Scale);
         auto Row=[&](const FString& Text,FLinearColor Color){Line(Text,40,Top+12*Scale,Color,1.1f);Top+=31*Scale;};
-        Row(FString::Printf(TEXT("Q  Aobane   %d waiting          1.28 km          E  Hinode   %d waiting          Left / Right   Fare %d"),
-            C.towns[0].waiting,C.towns[1].waiting,C.fare),Mint);
+        Row(FString::Printf(TEXT("Q  Aobane   %d waiting   %d t      E  Hinode   %d waiting   %d t      Left / Right   Fare %d"),
+            C.towns[0].waiting,C.towns[0].goods,C.towns[1].waiting,C.towns[1].goods,C.fare),Mint);
         for(int32 I=0;I<C.count;I++)
         {
             auto& T=C.trains[I];
-            Row(FString::Printf(TEXT("%s %d   %s       To %s     %d km/h      %d / %d aboard      %lld profit"),
+            Row(FString::Printf(TEXT("%s %d   %s       To %s     %d km/h      %d / %d %s      %lld profit"),
                 S.Studio.focus==I?TEXT(">"):TEXT(" "),I+1,UTF8_TO_TCHAR(T.design.type().code),UTF8_TO_TCHAR(rail::stops[T.destination()]),
-                int(T.run.speed*3.6),T.load,rail::estimate(T.design).capacity,(long long)T.total.profit()),I==S.Studio.focus?Mint:White);
+                int(T.run.speed*3.6),T.load,rail::estimate(T.design).capacity,T.design.freight()?TEXT("t"):TEXT("aboard"),(long long)T.total.profit()),I==S.Studio.focus?Mint:White);
         }
-        Row(FString::Printf(TEXT("Factory     %s      %d cars      %d riders      %lld yen per trip"),UTF8_TO_TCHAR(J.train.type().title),
-            J.train.cars,Q.capacity,(long long)Q.running()),White);
+        Row(FString::Printf(TEXT("Factory     %s      %d cars      %d %s      %lld yen per trip"),UTF8_TO_TCHAR(J.train.type().title),
+            J.train.cars,Q.capacity,J.train.freight()?TEXT("tonnes"):TEXT("riders"),(long long)Q.running()),White);
         FString Offer=TEXT("Enter    Buy line with stations for 80000 yen");
         if(C.count==rail::maxServices)
         {
@@ -603,7 +621,7 @@ void ARailHUD::DrawHUD()
         if(S.Studio.visiting())
         {
             auto& T=S.Studio.company.trains[S.Studio.active];
-            Line(FString::Printf(TEXT("To %s     %d aboard      %s      A   Switch driver"),UTF8_TO_TCHAR(rail::stops[T.destination()]),T.load,
+            Line(FString::Printf(TEXT("To %s     %d %s      %s      A   Switch driver"),UTF8_TO_TCHAR(rail::stops[T.destination()]),T.load,T.design.freight()?TEXT("t"):TEXT("aboard"),
                 S.Studio.manual?TEXT("Hold Up to drive"):TEXT("Auto")),40,Y+9*Scale,FLinearColor::White,1.18f);
             Line(TEXT("1 Cab     2 Ride     3 Chase     4 Trackside     5 Walk     O Next train     B Company"),40,Y+44*Scale,Mint,1.f);
             return;
@@ -623,8 +641,8 @@ void ARailHUD::DrawHUD()
         40,Y+53*Scale,FLinearColor::White,1.36f);
     Line(TEXT("Tab  Draw     Enter  Preview     F1  Paint     F2  Nose     F3  Cars     F4  Speed     F5  Undo     F6  Redo"),
         40,Y+98*Scale,FLinearColor::White,1.06f);
-    Line(TEXT("Arrows  Model    F7  Slot    F8  Load    Esc  Cancel    F9  Save and build    F10  Try train"),40,Y+126*Scale,FLinearColor::White,1.06f);
+    Line(TEXT("Arrows  Model    F7  Slot    F8  Load    Esc  Cancel    F9  Save and build    F10  Try    F11/F12  Group"),40,Y+126*Scale,FLinearColor::White,1.06f);
     auto Q=rail::estimate(J.train);
-    auto Info=FString::Printf(TEXT("%d riders     %lld yen to build     %lld yen per trip"),Q.capacity,(long long)Q.build,(long long)Q.running());
+    auto Info=FString::Printf(TEXT("%d %s     %lld yen to build     %lld yen per trip"),Q.capacity,J.train.freight()?TEXT("tonnes"):TEXT("riders"),(long long)Q.build,(long long)Q.running());
     Line(S.Studio.message.empty()?Info:FString(UTF8_TO_TCHAR(S.Studio.message.c_str())),40,Y+158*Scale,Mint,1.f);
 }

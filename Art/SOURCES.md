@@ -15,3 +15,5 @@ Textures are 1k JPEG color, tangent normals (DirectX for Unreal, OpenGL for Mac)
 The original Aobane test sign and Midori Line signs for Aobane and Hinode use macOS system text drawing. Run Scripts/Sign.swift with Swift on macOS, passing Aobane, Midori or Hinode as the first argument to regenerate that PNG. No font files are bundled.
 
 Art/Fleet contains original thumbnails made with the DreamRail Mac renderer. [Model reference photographs](../Docs/Fleet.md) were used for visual comparison only. No reference photographs, operator logos or third-party train models are distributed.
+
+The expanded gallery uses the same original geometry and capture pipeline. The [fleet guide](../Docs/Fleet.md) links to design and photography references. The 35 additions use no downloaded train meshes, liveries, operator logos or sounds. Reference photographs are excluded from the app.

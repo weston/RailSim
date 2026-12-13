@@ -1,4 +1,5 @@
 #import "RailScene.h"
+#include "Engines.h"
 #include <algorithm>
 #include <simd/simd.h>
 using namespace rail;
@@ -50,6 +51,8 @@ static SCNMaterial* surface(Surface s,const Spec& paint) {
     NSMutableArray<SCNNode*>* cars;
     SCNNode *door,*needle,*rearNeedle;
     Spec spec;
+    std::vector<Mechanism> gear[4];
+    SCNParticleSystem* vapor;
 }
 @end
 @implementation RollingStock
@@ -127,17 +130,34 @@ static SCNMaterial* surface(Surface s,const Spec& paint) {
     train->needle=[self node:buildPointer()];
     train->rearNeedle=[train->needle clone];
     train->needle.position=pos(speedDial(s));
-    V dial=speedDial(s);
+    V dial=speedDial(s,true);
     train->rearNeedle.position=pos({-s.length()-dial.x,-dial.y,dial.z});
     SCNNode* coach=nil;
     for(int i=0;i<s.cars;i++) {
         auto role=!i?Car::Lead:i==s.cars-1?Car::Tail:Car::Coach;
         SCNNode* car;
+        train->gear[i]=mechanism(s,role);
         if(role==Car::Coach && coach)car=coach.clone;
         else {
             car=[self node:buildCar(s,role)];
-            for(double x:axles(s)){
-                SCNNode* wheel=_axle.clone;wheel.name=@"Wheel";wheel.position=pos({x,0,.43});[car addChildNode:wheel];
+            for(auto& piece:train->gear[i]){
+                SCNNode* wheel=piece.kind==Part::Axle && piece.radius==.43?_axle.clone:[self node:piece.mesh()];
+                wheel.name=@"Wheel";[car addChildNode:wheel];
+            }
+            if(s.steam() && !i){
+                SCNNode* stack=[SCNNode node];stack.position=pos({-2.28,0,4.23});
+                SCNParticleSystem* puff=[SCNParticleSystem particleSystem];
+                NSImage* cloud=[[NSImage alloc]initWithSize:NSMakeSize(64,64)];
+                [cloud lockFocus];
+                NSGradient* falloff=[[NSGradient alloc]initWithStartingColor:NSColor.whiteColor endingColor:[NSColor.whiteColor colorWithAlphaComponent:0]];
+                [falloff drawFromCenter:NSMakePoint(32,32) radius:0 toCenter:NSMakePoint(32,32) radius:32 options:0];
+                [cloud unlockFocus];puff.particleImage=cloud;
+                puff.loops=YES;puff.emissionDuration=1;puff.birthRate=17;puff.particleLifeSpan=1.68;
+                puff.particleVelocity=3.5;puff.particleVelocityVariation=.81;puff.spreadingAngle=17;
+                puff.emittingDirection=SCNVector3Make(0,1,0);puff.particleSize=1.65;puff.particleSizeVariation=.71;
+                puff.particleColor=[tint(0xc2c3bf) colorWithAlphaComponent:.245];
+                puff.blendMode=SCNParticleBlendModeAlpha;puff.local=NO;
+                [stack addParticleSystem:puff];[car addChildNode:stack];train->vapor=puff;
             }
             if(role==Car::Coach)coach=car;
         }
@@ -161,10 +181,15 @@ static SCNMaterial* surface(Surface s,const Spec& paint) {
     for(int index=0;index<train->spec.cars;++index){
         SCNNode* car=train->cars[index];
         car.simdTransform=frameMatrix(carriage(run.position,index,train->spec,offset));
+        size_t partIndex=0;
         for(SCNNode* part in car.childNodes) {
-            if([part.name isEqual:@"Wheel"])part.eulerAngles=SCNVector3Make(-run.position/.43,0,0);
+            if([part.name isEqual:@"Wheel"])part.simdTransform=frameMatrix(train->gear[index][partIndex++].pose(run.position));
             if([part.name isEqual:@"Glass"])part.hidden=index==inside;
         }
+    }
+    if(train->vapor){
+        double phase=run.position*4/steamLayout(train->spec.series).radius;
+        train->vapor.birthRate=12+std::min(1.,run.speed*.84)*(32+19*std::cos(phase));
     }
     train->needle.eulerAngles=SCNVector3Make(0,0,speedAngle(run.speed));
     train->rearNeedle.eulerAngles=SCNVector3Make(0,rail::pi,-speedAngle(run.speed));
@@ -235,6 +260,7 @@ static SCNMaterial* surface(Surface s,const Spec& paint) {
     };
     if(getenv("RAIL_FLEET")){
         for(int i=0;i<fleetSize;i++)@autoreleasepool{
+            if(const char* select=getenv("RAIL_ONLY");select && std::string_view(select)!=fleet[i].code)continue;
             j=Journey{};j.train=preset(Series(i));j.run.open=false;j.run.door=0;
             [self rebuild:j.train];
             // Scout a fixed spot between overhead gantries on the test line.
@@ -247,6 +273,11 @@ static SCNMaterial* surface(Surface s,const Spec& paint) {
             _camera.position=pos(f.point({flat?7.:10.,flat?7.9:8.72,flat?2.59:2.27}));
             [_camera lookAt:pos(f.point({flat?-3.2:-5.6,0,1.85}))];
             _camera.camera.fieldOfView=flat?53:47;
+            if(j.train.locomotive()){
+                _camera.position=pos(f.point({6.85,14.31,2.96}));
+                [_camera lookAt:pos(f.point({-7.15,0,1.982})) up:SCNVector3Make(0,1,0) localFront:SCNVector3Make(0,0,-1)];
+                _camera.camera.fieldOfView=56;
+            }
             [SCNTransaction flush];
             if(getenv("RAIL_CARDS")){
                 NSImage* card=[renderer snapshotAtTime:i withSize:CGSizeMake(512,288) antialiasingMode:SCNAntialiasingModeMultisampling4X];

@@ -20,7 +20,7 @@ static NSString* fileFor(int slot){
 }
 static NSString* companyFile(){
     return getenv("RAIL_SMOKE")?@"BuildLocal/company-smoke.txt":
-        [fileFor(1).stringByDeletingLastPathComponent stringByAppendingPathComponent:@"company-v1.txt"];
+        [fileFor(1).stringByDeletingLastPathComponent stringByAppendingPathComponent:@"company-v2.txt"];
 }
 @interface DrawingPad:NSView {
 @public
@@ -63,6 +63,8 @@ struct Mixer {std::atomic<Series> series{Series::E5};std::atomic<double> speed{0
     double _saveAt,_uiAt;
     BOOL _readOnly,_designOrder;
     RailScene* _rail;
+    Group _tab;
+    Series _highlight;
     bool _keys[256],_lastPad[10],_fromPlatform;
     double _last,_profileTime;
     int _frames,_slot;
@@ -95,9 +97,9 @@ struct Mixer {std::atomic<Series> series{Series::E5};std::atomic<double> speed{0
     self.antialiasingMode=SCNAntialiasingModeMultisampling2X;self.playing=YES;
     self.autoresizingMask=NSViewWidthSizable|NSViewHeightSizable;
     _slot=std::clamp(int([NSUserDefaults.standardUserDefaults integerForKey:@"slot"]),1,3);
-    _badge=panel(self,NSMakeRect(24,717,280,68));_badge.autoresizingMask=NSViewMaxXMargin|NSViewMinYMargin;
-    _name=label(_badge,NSMakeRect(18,37,248,18),@"D R E A M R A I L    /    AOBANE",12,0x72dfc0);
-    _info=label(_badge,NSMakeRect(18,10,248,25),@"",18);
+    _badge=panel(self,NSMakeRect(24,717,328,68));_badge.autoresizingMask=NSViewMaxXMargin|NSViewMinYMargin;
+    _name=label(_badge,NSMakeRect(18,37,296,18),@"D R E A M R A I L    /    AOBANE",12,0x72dfc0);
+    _info=label(_badge,NSMakeRect(18,10,296,25),@"",18);
     _officeButton=button(self,Office,@"Company   B",NSMakeRect(1280,735,136,46),self,YES);
     _officeButton.autoresizingMask=NSViewMinXMargin|NSViewMinYMargin;
     _bar=panel(self,NSMakeRect(720-434,24,868,112));_bar.autoresizingMask=NSViewMinXMargin|NSViewMaxXMargin|NSViewMaxYMargin;
@@ -149,14 +151,24 @@ struct Mixer {std::atomic<Series> series{Series::E5};std::atomic<double> speed{0
     _sheet.hidden=YES;
     _gallery=panel(self,NSMakeRect(280,157,880,496));
     _gallery.autoresizingMask=_sheet.autoresizingMask;
-    label(_gallery,NSMakeRect(22,444,420,34),@"Choose a train",24);
-    label(_gallery,NSMakeRect(231,449,495,23),@"Pick a model to see it on the platform.",15,0x87eacc);
-    button(_gallery,33,@"Back",NSMakeRect(752,445,110,36),self);
+    label(_gallery,NSMakeRect(20,449,252,31),@"Choose a train",23);
+    label(_gallery,NSMakeRect(242,453,487,20),[NSString stringWithFormat:@"%d models    ·    Select a train to see it at full size.",fleetSize],14,0x87eacc);
+    button(_gallery,33,@"Back",NSMakeRect(752,446,110,36),self);
+    for(int i=0;i<int(Group::Count);i++){
+        auto tab=button(_gallery,70+i,@(groups[i]),NSMakeRect(19+i*142,399,133,36),self);
+        tab.font=[NSFont systemFontOfSize:14 weight:NSFontWeightSemibold];
+    }
     for(int i=0;i<fleetSize;i++){
-        int row=i<8?i/4:2, col=i<8?i%4:i-8;
-        int width=row==2?160:202;
+        Group category=group(Series(i));
+        int colCount=category==Group::Bullet||category==Group::Express?5:4;
+        int n=0;
+        for(int k=0;k<i;k++)if(group(Series(k))==category)n++;
+        int row=n/colCount,col=n%colCount;
+        int width=(852/colCount)-10;
+        int height=category==Group::Bullet?117:category==Group::Luxury||category==Group::Freight?165:153;
+        int top=height==165?286:height==153?364:388;
         auto& profile=fleet[i];
-        NSButton *card=button(_gallery,100+i,@(profile.title),NSMakeRect(20+(width+10)*col,302-142*row,width,132),self);
+        NSButton *card=button(_gallery,100+i,@(profile.title),NSMakeRect(20+(width+10)*col,top-height-(height+10)*row,width,height),self);
         NSString* file=[NSString stringWithFormat:@"Art/Fleet/%s.jpg",profile.code];
         card.image=[[NSImage alloc]initWithContentsOfURL:[NSBundle.mainBundle.resourceURL URLByAppendingPathComponent:file]];
         card.imagePosition=NSImageAbove;card.imageScaling=NSImageScaleProportionallyDown;
@@ -170,8 +182,11 @@ struct Mixer {std::atomic<Series> series{Series::E5};std::atomic<double> speed{0
     [self startAudio];
     if(!getenv("RAIL_SMOKE") || getenv("RAIL_VERIFY_COMPANY")){
         [self loadSlot];_studio.message.clear();
-        if([NSFileManager.defaultManager fileExistsAtPath:companyFile()]){
-            NSData* data=[NSData dataWithContentsOfFile:companyFile()];
+        NSString* source=companyFile();
+        if(!getenv("RAIL_SMOKE") && ![NSFileManager.defaultManager fileExistsAtPath:source])
+            source=[source.stringByDeletingLastPathComponent stringByAppendingPathComponent:@"company-v1.txt"];
+        if([NSFileManager.defaultManager fileExistsAtPath:source]){
+            NSData* data=[NSData dataWithContentsOfFile:source];
             if(!data || !_studio.company.load({(const char*)data.bytes,data.length},_studio.game.train)){
                 _issue=@"Company save could not be read. Autosave is off to protect the original.";
                 _readOnly=YES;
@@ -201,20 +216,27 @@ struct Mixer {std::atomic<Series> series{Series::E5};std::atomic<double> speed{0
     _studioPanel.hidden=!_studio.editing()||!_sheet.hidden||!_gallery.hidden;
     _choose.title=[NSString stringWithFormat:@"%s  ▾",s.type().title];
     _name.stringValue=[NSString stringWithFormat:@"DREAMRAIL    /    %s",s.type().title];
+    if(!_gallery.hidden)for(int i=0;i<int(Group::Count);i++){
+        auto tab=(NSButton*)[_gallery viewWithTag:70+i];
+        tab.layer.backgroundColor=color(Group(i)==_tab?0x70e8c6:0x293946).CGColor;
+        tab.contentTintColor=color(Group(i)==_tab?0x092820:0xffffff);
+    }
     if(!_gallery.hidden)for(int i=0;i<fleetSize;i++){
-        auto layer=[_gallery viewWithTag:100+i].layer;
+        auto card=[_gallery viewWithTag:100+i];
+        card.hidden=group(Series(i))!=_tab;
+        auto layer=card.layer;
         layer.borderColor=color(0x70e8c6).CGColor;
-        layer.borderWidth=int(s.series)==i?3:0;
+        layer.borderWidth=int(_highlight)==i?3:0;
     }
     _mixer->series=s.series;
     [_rail displayWorld:_studio];
     _paint.title=@(names[int(s.paint)]);
-    _nose.title=[NSString stringWithFormat:@"%s  %.2f m",s.conventional()?"Cab":"Nose",s.nose()];
+    _nose.title=[NSString stringWithFormat:@"%s  %.2f m",s.steam()?"Boiler":s.conventional()?"Cab":"Nose",s.nose()];
     _cars.title=[NSString stringWithFormat:@"%d cars",s.cars];
     _speed.title=[NSString stringWithFormat:@"%d km/h",s.speedKmh];
     _file.title=[NSString stringWithFormat:@"My trains   %d / 3",_slot];
     auto q=estimate(s);
-    _tip.stringValue=_studio.message.empty()?[NSString stringWithFormat:@"%d riders   ·   %@ to build   ·   %@ per trip",q.capacity,yen(q.build),yen(q.running())]:@(_studio.message.c_str());
+    _tip.stringValue=_studio.message.empty()?[NSString stringWithFormat:@"%d %s   ·   %@ to build   ·   %@ per trip",q.capacity,s.freight()?"tonnes":"riders",yen(q.build),yen(q.running())]:@(_studio.message.c_str());
 }
 - (void)loadSlot {
     auto bytes=[NSData dataWithContentsOfFile:fileFor(_slot)];
@@ -275,6 +297,18 @@ struct Mixer {std::atomic<Series> series{Series::E5};std::atomic<double> speed{0
     }
     if(!_sheet.hidden && (tag<23 || tag>25))return;
     if(!_gallery.hidden){
+        if(tag>=70 && tag<70+int(Group::Count)){
+            _tab=Group(tag-70);
+            if(group(_highlight)!=_tab){
+                for(int i=0;i<fleetSize;i++)if(group(Series(i))==_tab){_highlight=Series(i);break;}
+            }
+            [self refresh];return;
+        }
+        if(tag==29 || tag==30){
+            int i=int(_highlight),step=tag==29?-1:1;
+            do{i=(i+step+fleetSize)%fleetSize;}while(group(Series(i))!=_tab);
+            _highlight=Series(i);[self refresh];return;
+        }
         if(tag>=100 && tag<100+fleetSize){
             _studio.select(Series(tag-100));_description.stringValue=@"";
         }else if(tag==33 || tag==20){
@@ -289,7 +323,7 @@ struct Mixer {std::atomic<Series> series{Series::E5};std::atomic<double> speed{0
         case 24:_sheet.hidden=YES;break;
         case 25:_studio.preview(_pad->ink.read(j.train));_sheet.hidden=YES;break;
         case 29:case 30:_studio.next(tag==29?-1:1);_description.stringValue=@"";[self.window makeFirstResponder:self];break;
-        case 31:_fromPlatform=false;_gallery.hidden=NO;[self.window makeFirstResponder:self];break;
+        case 31:_fromPlatform=false;_tab=j.train.category();_highlight=j.train.series;_gallery.hidden=NO;[self.window makeFirstResponder:self];break;
         case 32:_studio.finish(true);j.home();break;
         case 1:j.action();break;
         case 2:if(j.onboard)j.change(View::Driver);
@@ -298,7 +332,7 @@ struct Mixer {std::atomic<Series> series{Series::E5};std::atomic<double> speed{0
         case 4:j.change(View::Seat);break;
         case 5:j.change(j.view==View::Chase?View::Trackside:View::Chase);break;
         case 6:if(j.onboard)j.run.automatic=!j.run.automatic;
-               else if(_studio.begin()){_description.stringValue=@"";_fromPlatform=true;_gallery.hidden=NO;}break;
+               else if(_studio.begin()){_description.stringValue=@"";_fromPlatform=true;_tab=j.train.category();_highlight=j.train.series;_gallery.hidden=NO;}break;
         case 7:j.home();break;
         case 10:_studio.preview(LocalDesigner{}.interpret(_description.stringValue.UTF8String,j.train));break;
         case 11:[self drawing];break;
@@ -330,10 +364,14 @@ struct Mixer {std::atomic<Series> series{Series::E5};std::atomic<double> speed{0
     if(e.isARepeat||e.keyCode>=256)return;
     _keys[e.keyCode]=true;
     if(_studio.editing()){
+        if(!_gallery.hidden && e.keyCode==48){
+            [self command:70+(int(_tab)+1)%int(Group::Count)];return;
+        }
         if(e.keyCode==53)[self command:_sheet.hidden?20:24];
         if(e.keyCode==123)[self command:29];
         if(e.keyCode==124)[self command:30];
         if(e.keyCode==46)[self command:31];
+        if(e.keyCode==36 && !_gallery.hidden)[self command:100+int(_highlight)];
         return;
     }
     if(_studio.office){
@@ -394,22 +432,40 @@ struct Mixer {std::atomic<Series> series{Series::E5};std::atomic<double> speed{0
         for(int i=0;i<100;i++)_studio.tick(.1,{});
         assert(c.total.riders>before);
         NSLog(@"Restored the company on launch, rode train 2 and earned more ticket revenue");
+        [self command:Factory];[self command:31];[self command:75];[self command:100+int(Series::EH500)];[self command:32];
+        [self command:Follow];[self command:Purchase];
+        assert(c.trains[0].replacement);
+        for(int i=0;i<210;i++)_studio.tick(.1,{});
+        assert(c.total.tonnes>0 && c.total.freight==c.total.tonnes*Company::freightRate);
+        [self command:Pause];[self recordUI:@"CargoUI"];
+        [self command:Ride];assert(j.train.freight());[self recordUI:@"CrewView"];
+        NSLog(@"Freight replacement, shipment, income and crew view passed");
         return;
     }
     [self recordUI:@"StationUI"];
     [self command:6];assert(!_gallery.hidden);[self recordUI:@"FleetUI"];
-    [self command:100+int(Series::E235)];assert(j.train.series==Series::E235 && _studio.editing());
+    [self command:71];assert(_highlight==Series::D51);[self command:29];assert(_highlight==Series::Consolidation);
+    [self command:30];assert(_highlight==Series::D51 && j.train.series==Series::E5);
+    [self command:72];[self command:100+int(_highlight)];assert(j.train.series==Series::E235 && _studio.editing());
     [self command:30];assert(j.train.series==Series::E233);[self command:29];
     [self command:32];assert(j.train.series==Series::E235 && !_studio.editing());
     [self command:6];[self command:33];assert(!_studio.editing());
     for(int i=0;i<fleetSize;i++){
-        [self command:6];[self command:100+i];[self command:21];
+        [self command:6];[self command:70+int(group(Series(i)))];
+        assert(![_gallery viewWithTag:100+i].hidden);
+        if(i==20 || i==32 || i==44)[self recordUI:@(groups[int(_tab)])];
+        [self command:100+i];[self command:21];
         [self command:2];[self command:30];[self command:19];assert(j.train==preset(Series(i)));
         [self command:32];[self command:1];
         for(int k=0;k<540;k++)j.tick(1./60,{});
         assert(j.onboard);[self command:1];[self command:6];
         for(int k=0;k<480;k++)j.tick(1./60,{});
         assert(j.run.speed>2 && j.view==View::Driver);
+        if(i==int(Series::D51)){
+            for(int k=0;k<1040;k++)j.tick(1./60,{});
+            [self command:5];[self recordUI:@"SteamChase"];
+            [self command:4];[self recordUI:@"SteamSeat"];
+        }
         [self command:7];
     }
     NSLog(@"All %d models saved, loaded, boarded and driven",fleetSize);
@@ -477,7 +533,7 @@ struct Mixer {std::atomic<Series> series{Series::E5};std::atomic<double> speed{0
 }
 - (void)frameTick{
     double now=CACurrentMediaTime(),dt=std::clamp(now-_last,0.,.1);_last=now;
-    if(!self.window.isKeyWindow){std::fill_n(_keys,256,false);_mixer->horn=false;return;}
+    if(!self.window.isKeyWindow && !getenv("RAIL_SMOKE")){std::fill_n(_keys,256,false);_mixer->horn=false;return;}
     GCExtendedGamepad* pad=GCController.controllers.firstObject.extendedGamepad;
     auto& j=_studio.game;
     Controls input;
@@ -500,11 +556,11 @@ struct Mixer {std::atomic<Series> series{Series::E5};std::atomic<double> speed{0
     for(int i=0;i<10;++i){
         int key=(_studio.office?office:_studio.editing()?design:normal)[i];
         if(!_gallery.hidden){
-            if(i==0)key=100+int(j.train.series);
-            else if(i==4||i==9||i==5||i==6){
-                if(pressed[i]&&!_lastPad[i]){_studio.next(i==5||i==9?-1:1);[self refresh];}
-                key=0;
-            }
+            if(i==0)key=100+int(_highlight);
+            else if(i==4||i==9||i==7||i==8){
+                int delta=(i==9||i==7)?-1:1;
+                key=70+(int(_tab)+delta+int(Group::Count))%int(Group::Count);
+            }else if(i==5||i==6)key=i==5?29:30;
         }
         if(key && pressed[i]&&!_lastPad[i])[self command:key];
         _lastPad[i]=pressed[i];
@@ -519,7 +575,8 @@ struct Mixer {std::atomic<Series> series{Series::E5};std::atomic<double> speed{0
     _action.title=j.view==View::Walk?(j.onboard?@"Drive":@"Board"):@"Walk";
     _create.title=j.onboard?@"Driver":@"Create a train";
     _windowSeat.enabled=j.onboard;
-    _windowSeat.title=j.train.splitLevel() && j.train.cars>=3?(j.deck==1?@"Lower deck":j.deck==2?@"Front car":@"Upper deck"):@"Window";
+    _horn.title=j.train.steam()?@"Whistle":@"Horn";
+    _windowSeat.title=j.train.freight()?@"Crew seat":j.train.splitLevel() && j.train.cars>=3?(j.deck==1?@"Lower deck":j.deck==2?@"Front car":@"Upper deck"):@"Window";
     _power.hidden=_brake.hidden=_horn.hidden=!j.onboard;
     _auto.title=!j.onboard?@"Models":j.run.automatic?@"Auto  ●":@"Auto";
     [(NSButton*)[_bar viewWithTag:3] setTitle:_studio.visiting()?@"Ride next":@"Doors"];
@@ -527,9 +584,10 @@ struct Mixer {std::atomic<Series> series{Series::E5};std::atomic<double> speed{0
     if(_studio.visiting()){
         auto& t=c.trains[_studio.active];
         _auto.title=_studio.manual?@"Auto":@"Take over";
-        _name.stringValue=[NSString stringWithFormat:@"LINE %d   /   TO %s   /   %d ABOARD",_studio.active+1,stops[t.destination()],t.load];
+        _name.stringValue=[NSString stringWithFormat:@"LINE %d   /   TO %s   /   %d %s",_studio.active+1,stops[t.destination()],t.load,t.design.freight()?"T":"ABOARD"];
         _hint.stringValue=t.atStation()?(_studio.manual?@"Boarding   ·   Hold Power to leave after boarding":@"Boarding   ·   Your driver will depart soon"):
             (_studio.manual?@"Hold Power to drive. Auto hands back the controls.":@"Your driver is in control. Enjoy the ride.");
+        if(t.design.freight() && t.atStation())_hint.stringValue=_studio.manual?@"Loading cargo   ·   Hold Power to leave":@"Loading cargo   ·   Your driver will depart soon";
         _power.hidden=_brake.hidden=!_studio.manual && j.view!=View::Driver;
     }
     _frames++;

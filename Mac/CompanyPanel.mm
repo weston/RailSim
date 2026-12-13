@@ -89,8 +89,11 @@ NSView* block(NSView* parent,NSRect rect,unsigned rgb,int radius){
     _cash.stringValue=yen(c.cash());
     _day.stringValue=[NSString stringWithFormat:@"Day %d   ·   Profit",c.day()];
     _profit.stringValue=yen(c.today.profit());
-    _riders.stringValue=[NSString stringWithFormat:@"%lld passengers today",(long long)c.today.riders];
-    _breakdown.stringValue=[NSString stringWithFormat:@"%@ in    %@ out",yen(c.today.tickets),yen(c.today.operations)];
+    bool goods=draft.freight() || c.today.tonnes;
+    for(int i=0;i<c.count;i++)goods=goods||c.trains[i].design.freight();
+    _riders.stringValue=goods?[NSString stringWithFormat:@"%lld riders   ·   %lld t today",(long long)c.today.riders,(long long)c.today.tonnes]:
+        [NSString stringWithFormat:@"%lld passengers today",(long long)c.today.riders];
+    _breakdown.stringValue=[NSString stringWithFormat:@"%@ in    %@ out",yen(c.today.sales()),yen(c.today.operations)];
     for(int i=0;i<4;i++){
         _rate[i].layer.backgroundColor=color(i==c.rate?mint:0x293946).CGColor;
         _rate[i].contentTintColor=color(i==c.rate?0x092820:0xffffff);
@@ -104,7 +107,8 @@ NSView* block(NSView* parent,NSRect rect,unsigned rgb,int radius){
         _town[i].stringValue=@(stops[i]);
         [_inspect[i] setFrameOrigin:NSMakePoint(i?454:138,h-56)];
         _inspect[i].title=play.survey==i?@"Back":@"View";
-        _queue[i].stringValue=[NSString stringWithFormat:@"%d waiting",t.waiting];
+        _queue[i].stringValue=goods?[NSString stringWithFormat:@"%d  ·  %d t",t.waiting,t.goods]:[NSString stringWithFormat:@"%d waiting",t.waiting];
+        _queue[i].toolTip=@"Passengers waiting and tonnes ready for shipment";
     }
     [_lower setFrameOrigin:NSMakePoint(658,h-57)];[_raise setFrameOrigin:NSMakePoint(816,h-57)];
     [_fare setFrameOrigin:NSMakePoint(702,h-50)];
@@ -125,8 +129,8 @@ NSView* block(NSView* parent,NSRect rect,unsigned rgb,int radius){
         _selectTrain[i].title=[NSString stringWithFormat:@"%d    %s",i+1,s.type().code];
         _selectTrain[i].layer.borderWidth=i==play.focus && play.survey<0?2:0;
         _selectTrain[i].layer.borderColor=color(mint).CGColor;
-        _destination[i].stringValue=t.replacement?@"Swap booked":t.atStation()?@"Boarding":[NSString stringWithFormat:@"→ %s   %d km/h",stops[t.destination()],int(t.run.speed*3.6)];
-        _load[i].stringValue=[NSString stringWithFormat:@"%d / %d aboard",t.load,estimate(s).capacity];
+        _destination[i].stringValue=t.replacement?@"Swap booked":t.atStation()?(s.freight()?@"Loading":@"Boarding"):[NSString stringWithFormat:@"→ %s   %d km/h",stops[t.destination()],int(t.run.speed*3.6)];
+        _load[i].stringValue=[NSString stringWithFormat:@"%d / %d %s",t.load,estimate(s).capacity,s.freight()?"t":"aboard"];
         _income[i].stringValue=[NSString stringWithFormat:@"%@ profit",yen(t.total.profit())];
     }
     if(_lastSeries!=draft.series){
@@ -135,7 +139,7 @@ NSView* block(NSView* parent,NSRect rect,unsigned rgb,int radius){
         _card.image=[[NSImage alloc]initWithContentsOfURL:[NSBundle.mainBundle.resourceURL URLByAppendingPathComponent:path]];
     }
     _plan.stringValue=c.open?[NSString stringWithFormat:@"%s   ·   %s   ·   %d cars",draft.type().code,names[int(draft.paint)],draft.cars]:@"Aobane to Hinode   ·   1.28 km";
-    _estimate.stringValue=c.open?[NSString stringWithFormat:@"%d riders  ·  %@ per trip%@",quote.capacity,yen(quote.running()),c.count<maxServices&&c.count?@"  ·  + track":@""]:@"New line   ·   Two stations   ·   Driver included";
+    _estimate.stringValue=c.open?[NSString stringWithFormat:@"%d %s  ·  %@ per trip%@",quote.capacity,draft.freight()?"tonnes":"riders",yen(quote.running()),c.count<maxServices&&c.count?@"  ·  + track":@""]:@"New line   ·   Two stations   ·   Driver included";
     bool full=c.count>=maxServices;
     auto cost=play.quote();
     _order.enabled=cost>0 && c.cash()>=cost;
@@ -152,8 +156,8 @@ NSView* block(NSView* parent,NSRect rect,unsigned rgb,int radius){
         auto& town=c.towns[play.survey];
         int targets[]={200,650,1500};
         _advice.stringValue=town.level()==3?@"This town has three new neighborhoods. Watch for bigger crowds!":
-            [NSString stringWithFormat:@"%s   ·   %lld arrivals   ·   %lld more visitors will bring a new neighborhood.",
-            stops[play.survey],(long long)town.delivered,(long long)(targets[town.level()]-town.delivered)];
+            [NSString stringWithFormat:@"%s   ·   %lld arrivals and tonnes   ·   %lld more for a new neighborhood.",
+            stops[play.survey],(long long)town.traffic(),(long long)(targets[town.level()]-town.traffic())];
         return;
     }
     if(full && !issue){
