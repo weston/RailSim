@@ -90,6 +90,7 @@ async function play() {
     if (opening) return;
     opening = true;
     try {
+      const first = !scene;
       if (!scene) {
         $('loading').hidden = false;
         progress('Preparing the 3D railway');
@@ -106,6 +107,10 @@ async function play() {
       $('japan').hidden = true;
       $('ui').hidden = canvas.hidden = false;
       refresh();
+      if (first) {
+        progress('Preparing city and countryside lighting');
+        await scene.preload();
+      }
     } catch (e) {
       console.error(e);
       notice(e.message);

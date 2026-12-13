@@ -1,5 +1,6 @@
 import { stationNames } from './wayfinding.js';
 import { dispatchChecks } from './dispatch-test.mjs';
+import { districtChecks } from './district-test.mjs';
 import { usage } from './capacity.js';
 import { trial } from './playbook.js';
 import { backup, decode } from './saves.js';
@@ -213,6 +214,7 @@ function capacityChecks(models) {
 
 export function exercise(models) {
   dispatchChecks(models);
+  districtChecks();
   capacityChecks(models);
   expansion(models);
   assert.equal(models.length, 48);

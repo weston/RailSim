@@ -1,5 +1,6 @@
 import { stationSign, fixtures } from './wayfinding.js';
 import * as T from 'three';
+import { districts } from './metropolis.js';
 import { streets } from './life.js';
 
 function sign(base, city, next) {
@@ -35,6 +36,7 @@ function showers() {
 export function streaming(core, root, model, base, scene, sun) {
   const chunks = new Map();
   const life = streets(core, root, base);
+  const city = districts();
   const aspects = [0x43ffbd, 0xffc83e, 0xff3620].map(
     (color) => new T.MeshBasicMaterial({ color, side: T.DoubleSide, toneMapped: false }),
   );
@@ -90,7 +92,9 @@ export function streaming(core, root, model, base, scene, sun) {
         );
       if (m.name === 'Midori') return sign(m, shift.origin, shift.destination);
       if (m.name === 'Hinode') return sign(m, shift.destination, shift.origin);
-      if (['Concrete', 'Paving', 'Tile', 'Water', 'Slate', 'Glass', 'Lamp', 'Linen'].includes(m.name)) {
+      if (
+        ['Concrete', 'Paving', 'Tile', 'Water', 'Slate', 'Asphalt', 'Glass', 'Lamp', 'Linen'].includes(m.name)
+      ) {
         const copy = m.clone();
         copy.onBeforeCompile = m.onBeforeCompile;
         copy.customProgramCacheKey = m.customProgramCacheKey;
@@ -112,6 +116,7 @@ export function streaming(core, root, model, base, scene, sun) {
       if (!chunks.has(id)) {
         const group = model(core.world('route', id, 0), materials);
         group.userData.road = core.roadside(id);
+        city.add(group, shift, id, compact);
         group.userData.lamps = group.children.filter((n) => n.material.name === 'Display');
         chunks.set(id, group);
         root.add(group);
@@ -137,6 +142,7 @@ export function streaming(core, root, model, base, scene, sun) {
         wet = shift.sky === 3,
         mist = shift.sky === 4;
       night = dark || tunnel;
+      city.light(dark ? 1 : sunset ? 0.35 : 0, wet ? 1 : 0);
       sun.intensity = tunnel ? 0.04 : dark ? 0.13 : wet ? 0.65 : sunset ? 1.84 : 2.54;
       sun.color.setHex(sunset ? 0xffa259 : dark ? 0x8dbeff : wet ? 0xc9defc : 0xffedcf);
       ambient.intensity = night ? 0.23 : sunset ? 0.54 : 0.75;

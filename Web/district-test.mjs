@@ -1,0 +1,66 @@
+import assert from 'node:assert/strict';
+import { neighborhood, stride } from './neighborhood.js';
+
+function frames() {
+  const data = new Float32Array(1 + 21 * 6);
+  data[0] = 1;
+  for (let i = 0; i <= 20; i++) {
+    data[6 * i + 1] = i * 8;
+    data[6 * i + 5] = 1;
+  }
+  return data;
+}
+
+export function districtChecks() {
+  const road = frames();
+  const run = {
+    origin: 'Tokyo',
+    destination: 'Osaka',
+    km: 515,
+    tracks: 1,
+    start: 3,
+    end: 3,
+    industry: [0, 0],
+    seed: 1,
+  };
+  const data = neighborhood(road, run, 0);
+  assert.ok(data.buildings >= 36);
+  assert.ok(data.vertices.length % stride === 0 && data.indices.length % 3 === 0);
+  assert.ok(data.lights.length >= 10 * 7 && data.lights.every(Number.isFinite));
+  assert.ok(data.vertices.every(Number.isFinite));
+  assert.ok(data.indices.every((n) => n >= 0 && n * stride < data.vertices.length));
+  for (let i = 0; i < data.vertices.length; i += stride) {
+    const size = Math.hypot(...data.vertices.subarray(i + 3, i + 6));
+    assert.ok(Math.abs(1 - size) < 1e-4);
+  }
+  assert.deepEqual(neighborhood(road, { ...run, seed: 17 }, 0), data);
+  assert.equal(neighborhood(new Float32Array(127), run, 0), null);
+  // Compare the window positions at Tokyo when approaching from Osaka.
+  // 515 km does not divide evenly into 160-metre chunks.
+  function skyline(d, sign = 1, offset = 0) {
+    const v = d.vertices;
+    const observed = [];
+    for (let i = 0; i < v.length; i += stride) {
+      if (![1, 2, 3, 4].includes(v[i + 11])) continue;
+      const x = offset + sign * v[i],
+        y = sign * v[i + 1];
+      // Stay away from the outer edge of lots owned by the next chunk.
+      if (x < 4 || x > 156) continue;
+      observed.push([x, y, v[i + 2], v[i + 11]].map((a) => Math.round(a * 100)).join('/'));
+    }
+    return observed.sort();
+  }
+  const layout = skyline(data);
+  assert.ok(layout.length > 500);
+  const reverse = { ...run, origin: 'Osaka', destination: 'Tokyo' };
+  const arriving = [3217, 3218]
+    .flatMap((id) => skyline(neighborhood(road, reverse, id), -1, 515000 - id * 160))
+    .sort();
+  assert.deepEqual(arriving, layout);
+  assert.deepEqual(skyline(neighborhood(road, run, 0, true)), layout);
+  assert.notDeepEqual(skyline(neighborhood(road, { ...run, origin: 'Nagoya' }, 0)), layout);
+  assert.ok(neighborhood(road, { ...run, industry: [1, 1] }, 0).buildings < data.buildings);
+  const town = { ...run, start: 0 };
+  assert.ok(neighborhood(road, town, 0).buildings < data.buildings);
+  console.log('City geometry, independent lots, growth, yard clearances and matching return journey passed');
+}

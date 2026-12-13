@@ -2,10 +2,11 @@ import * as T from 'three';
 
 // Bake the palette into each mesh so the entire traffic stream and both
 // platforms use four draw calls regardless of the number of instances.
-function batch(parts, materials, people) {
+function batch(parts, materials, people, night) {
   const pos = [],
     norm = [],
     color = [],
+    lamp = [],
     index = [];
   for (const part of parts) {
     const offset = pos.length / 3,
@@ -23,6 +24,7 @@ function batch(parts, materials, people) {
       pos.push(v[i], v[i + 1], v[i + 2]);
       norm.push(v[i + 3], v[i + 4], v[i + 5]);
       color.push(...rgb);
+      lamp.push(mat.name === 'Lamp' ? 1 : mat.name === 'Tail' ? -1 : 0);
     }
     for (const id of part.indices) index.push(id + offset);
   }
@@ -34,6 +36,7 @@ function batch(parts, materials, people) {
   ])
     geometry.setAttribute(k, new T.Float32BufferAttribute(v, 3));
   geometry.setIndex(index);
+  geometry.setAttribute('bulb', new T.Float32BufferAttribute(lamp, 1));
   const material = new T.MeshStandardMaterial({
     side: T.DoubleSide,
     vertexColors: true,
@@ -41,6 +44,22 @@ function batch(parts, materials, people) {
     metalness: people ? 0.01 : 0.43,
   });
   const mesh = new T.InstancedMesh(geometry, material, 96);
+  if (!people) {
+    material.onBeforeCompile = (shader) => {
+      shader.uniforms.uNight = night;
+      shader.vertexShader =
+        'attribute float bulb; varying float vBulb;\n' +
+        shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvBulb=bulb;');
+      shader.fragmentShader =
+        'varying float vBulb;uniform float uNight;\n' +
+        shader.fragmentShader.replace(
+          '#include <color_fragment>',
+          `#include <color_fragment>
+        if(vBulb>0.)totalEmissiveRadiance+=vec3(1.,.91,.74)*(.36+uNight*6.);
+        if(vBulb<0.)totalEmissiveRadiance+=vec3(1.,.028,.013)*(.14+uNight*3.4);`,
+        );
+    };
+  }
   mesh.frustumCulled = false;
   mesh.receiveShadow = mesh.castShadow = true;
   mesh.count = 0;
@@ -50,11 +69,54 @@ const palette = [0xfdfbf6, 0x9eb4c7, 0xefefef, 0x284761, 0xaf413e, 0xd2ccc5, 0x3
 const swatch = new T.Color();
 const pose = new T.Object3D();
 
+function contact(road, night) {
+  const plane = new T.PlaneGeometry(road ? 17 : 1.04, road ? 4.2 : 0.72);
+  plane.translate(road ? 4 : 0, 0, road ? 0.014 : 0.012);
+  const material = new T.ShaderMaterial({
+    uniforms: { uNight: night },
+    transparent: true,
+    depthWrite: false,
+    vertexShader: `varying vec2 p;
+      void main(){
+        p=position.xy;
+        gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);
+      }`,
+    fragmentShader: `varying vec2 p;
+      uniform float uNight;
+      void main(){
+        ${
+          road
+            ? `
+        vec2 under=abs(p)*vec2(.4,.88);
+        float shade=1.-smoothstep(.54,1.05,max(under.x,under.y));
+        float left=abs(p.y)-.59;
+        float width=.245+max(0.,p.x)*.14;
+        float beam=smoothstep(1.9,3.3,p.x)*(1.-smoothstep(2.8,12.,p.x))*exp(-left*left/(width*width));
+        float rear=smoothstep(-4.4,-2.2,p.x)*(1.-smoothstep(-2.2,-1.,p.x))*exp(-left*left*8.);
+        float halo=uNight*(.34*beam+.17*rear);
+        vec3 bulb=mix(vec3(1.,.02,.01),vec3(.88,.74,.56),step(.01,p.x));
+        gl_FragColor=vec4(mix(vec3(.003),bulb,step(.001,halo)),.64*shade+halo);
+        `
+            : `gl_FragColor=vec4(vec3(.008),.57*(1.-smoothstep(.16,.97,length(p*vec2(1.95,2.74)))));`
+        }
+        #include <colorspace_fragment>
+      }`,
+  });
+  const mesh = new T.InstancedMesh(plane, material, 192);
+  mesh.renderOrder = -1;
+  mesh.frustumCulled = false;
+  mesh.count = 0;
+  return mesh;
+}
+
 export function streets(core, root, materials) {
+  const night = { value: 0 };
   const groups = ['car', 'traveller'].flatMap((kind) =>
-    [0, 1].map((n) => batch(core.world(kind, n, 0), materials, kind === 'traveller')),
+    [0, 1].map((n) => batch(core.world(kind, n, 0), materials, kind === 'traveller', night)),
   );
-  root.add(...groups);
+  const footprints = [contact(true, night), contact(false, night)];
+  const batches = [...groups, ...footprints];
+  root.add(...batches);
   function place(mesh, frames, x, dist, y, height, angle, size, tint) {
     if (mesh.count === mesh.instanceMatrix.count) return;
     const t = dist / 8,
@@ -69,9 +131,12 @@ export function streets(core, root, materials) {
     pose.updateMatrix();
     mesh.setMatrixAt(mesh.count, pose.matrix);
     mesh.setColorAt(mesh.count++, swatch.setHex(tint));
+    const shadow = footprints[height < 0 ? 0 : 1];
+    if (shadow.count < shadow.instanceMatrix.count) shadow.setMatrixAt(shadow.count++, pose.matrix);
   }
   function draw(chunks, shift, index, time) {
-    for (const mesh of groups) mesh.count = 0;
+    night.value = shift.sky === 2 ? 1 : shift.sky === 1 ? 0.31 : shift.sky === 3 ? 0.23 : 0;
+    for (const mesh of batches) mesh.count = 0;
     for (const [id, chunk] of chunks) {
       if (Math.abs(id - index) > 2) continue;
       const frames = chunk.userData.road;
@@ -119,7 +184,7 @@ export function streets(core, root, materials) {
         );
       }
     }
-    for (const mesh of groups) {
+    for (const mesh of batches) {
       mesh.instanceMatrix.needsUpdate = true;
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     }
@@ -127,7 +192,7 @@ export function streets(core, root, materials) {
   return {
     draw,
     clear() {
-      for (const mesh of groups) mesh.count = 0;
+      for (const mesh of batches) mesh.count = 0;
     },
   };
 }

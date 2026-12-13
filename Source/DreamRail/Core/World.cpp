@@ -603,7 +603,12 @@ Model buildCorridor(const Corridor& path,int segment){
             }
             if(tunnel)continue;
             if(urban){
-                strip(Roof,12,21,-.83,-.83);
+                // Two spans across the street and eight between lamps.
+                // UV space tracks the road around bends without stretching.
+                m.decal(Asphalt,a.point({0,side*(pad+12),-.83}),b.point({0,side*(pad+12),-.83}),
+                    b.point({0,side*(pad+21),-.83}),a.point({0,side*(pad+21),-.83}),
+                    0,j*2,2,(j+1)*2);
+                if(path.cityRenderer)strip(Concrete,119,345,-1.18,-2.15);
                 strip(Concrete,21,23,-.72,-.72);
                 strip(Linen,12.34,12.51,-.79,-.79);
                 if(j%2)strip(Yellow,16.5,16.61,-.8,-.8);
@@ -619,6 +624,7 @@ Model buildCorridor(const Corridor& path,int segment){
             }else if(side<0 || (segment+path.seed)%4==0){
                 paddies(m,a,b,side,pad,segment,j,path.seed);
             }
+            if(urban&&path.cityRenderer)continue;
             auto ridge=[&](double x,int level){
                 const auto t=path.section(int(std::floor(x/160)));
                 const double metres=side>0?t.left:t.right;
@@ -655,7 +661,7 @@ Model buildCorridor(const Corridor& path,int segment){
             freightYard(m,track(start+80,&path),industry);
             continue;
         }
-        const int rows=urban?std::min(3,1+density/2):1;
+        const int rows=urban?(path.cityRenderer?0:std::min(3,1+density/2)):1;
         for(int row=0;row<rows;row++)for(int j=0;j<6;j++){
             auto f=track(start+14+j*26,&path);
             f.origin=f.point({0,side*(pad+(urban?34:54)+row*24),0});

@@ -5,7 +5,7 @@ namespace rail {
 enum Surface {
     Paint, Shell, Stripe, Glazing, Seal, Silver, Alloy, Iron, Rubber, Light, RedLight,
     Linen, Fabric, Carpet, Oak, Console, Display, Concrete, Gravel, Grass, Tile, Yellow, Rust,
-    Roof, Zinc, Blue, Moss, Pine, Leaf, SunLeaf, Field, Water, Timber, Plaster, Shadow, Needles, Board, Body, Midori, Hinode, Panel, Paving, Crown, Meadow, Fixtures, Count
+    Roof, Zinc, Blue, Moss, Pine, Leaf, SunLeaf, Field, Water, Timber, Plaster, Shadow, Needles, Board, Body, Midori, Hinode, Panel, Paving, Crown, Meadow, Fixtures, Asphalt, Count
 };
 struct PBR { const char* name; unsigned rgb; float metal,rough,alpha=1,glow=0; const char* map=""; };
 PBR material(Surface id,const Spec& spec);

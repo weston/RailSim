@@ -293,6 +293,31 @@ export async function createScene(canvas, core, catalog, progress) {
     /* Storage is optional. */
   }
   renderer.shadowMap.enabled = !compact;
+  async function preload() {
+    const samples = new T.Group(),
+      plane = new T.PlaneGeometry(1, 1);
+    const seen = new Set();
+    for (const m of base) {
+      if (!m.onBeforeCompile) continue;
+      for (const texture of [m.map, m.normalMap, m.roughnessMap, m.alphaMap]) {
+        if (texture && !seen.has(texture)) {
+          renderer.initTexture(texture);
+          seen.add(texture);
+        }
+      }
+      const surface = new T.Mesh(plane, m);
+      surface.receiveShadow = true;
+      samples.add(surface);
+    }
+    // Compile grass, water, rice and concrete even when a trip starts
+    // in a dense city. Share the lighting and fog of the actual scene.
+    try {
+      await renderer.compileAsync(samples, camera, scene);
+      await renderer.compileAsync(scene, camera);
+    } finally {
+      plane.dispose();
+    }
+  }
   let latest;
   function sync(s) {
     latest = s;
@@ -316,7 +341,7 @@ export async function createScene(canvas, core, catalog, progress) {
     const [x, y, z, tx, ty, tz, fov] = cam;
     const width = canvas.clientWidth,
       height = canvas.clientHeight;
-    const ratio = Math.min(devicePixelRatio, compact ? 1 : 1.6, Math.sqrt(3250000 / (width * height)));
+    const ratio = Math.min(devicePixelRatio, compact ? 1 : 1.6, Math.sqrt(3840000 / (width * height)));
     if (Math.floor(width * ratio) !== canvas.width || Math.floor(height * ratio) !== canvas.height) {
       renderer.setPixelRatio(ratio);
       renderer.setSize(width, height, false);
@@ -350,6 +375,7 @@ export async function createScene(canvas, core, catalog, progress) {
 
   return {
     sync,
+    preload,
     release: travel.clear,
     render,
     get compact() {

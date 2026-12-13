@@ -41,7 +41,7 @@ def run(*arguments):
 
 run(build, "DreamRailEditor", platform, "Development", f"-Project={project}", "-WaitMutex")
 run(cmd, project, "-run=pythonscript", f"-script={root / 'Scripts/materials.py'}", "-unattended", "-nop4")
-for name in ("Rail", "Glass", "Aobane", "Midori", "Hinode", "Panel", "Fixtures", "Needles", "Meadow", "Crown", "concrete_pavement_02", "concrete_floor_02", "grass_path_2", "gravel_floor_02"):
+for name in ("Rail", "Glass", "Aobane", "Midori", "Hinode", "Panel", "Fixtures", "Needles", "Meadow", "Crown", "concrete_pavement_02", "concrete_floor_02", "grass_path_2", "gravel_floor_02", "asphalt_02"):
     if not (root / "Content/RailMaterials" / f"M_{name}.uasset").exists():
         sys.exit(f"Material M_{name} was not saved. Check Saved/Logs/DreamRail.log.")
 if args.action == "editor":

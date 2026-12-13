@@ -10,6 +10,7 @@ Poly Haven publishes these assets under [CC0](https://polyhaven.com/license). Th
 | [Fir Tree 01](https://polyhaven.com/a/fir_tree_01) | fir_tree_01_twig_* | Foliage diffuse and alpha |
 | [Grass Path 2](https://polyhaven.com/a/grass_path_2) | grass_path_2_* | Ground |
 | [Concrete Pavement 02](https://polyhaven.com/a/concrete_pavement_02) | concrete_pavement_02_* | Platform paving |
+| [Asphalt 02](https://polyhaven.com/a/asphalt_02) | asphalt_02_* | Station approach streets |
 | [Grass Medium 01](https://polyhaven.com/a/grass_medium_01) | grass_medium_01_* | Trackside grass clusters |
 | [Tree Small 02](https://polyhaven.com/a/tree_small_02) | tree_small_02_leaves_* | Broadleaf canopy source |
 

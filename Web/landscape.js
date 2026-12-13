@@ -51,7 +51,29 @@ const surfaces = {
   Ballast: `
     vec2 p=vTerrain.xz;
     float wear=earthNoise(p*.22);
-    diffuseColor.rgb*=mix(vec3(.84,.816,.78),vec3(.48,.41,.355),wear);
+    vec3 stones=texture2D(map,p*.32).rgb;
+    float bed=earthNoise(p*1.72);
+    diffuseColor.rgb=mix(diffuseColor.rgb,stones*.31,.52)*mix(vec3(.94,.9,.83),vec3(.55,.513,.481),wear)*(.72+bed*.56);
+  `,
+  Concrete: `
+    vec2 p=vTerrain.xz;
+    float limestone=earthNoise(p*.39);
+    vec3 chalk=texture2D(map,p*.28).rgb;
+    diffuseColor.rgb=mix(diffuseColor.rgb,chalk*vec3(.67,.68,.7),.29);
+    diffuseColor.rgb*=(.79+.3*limestone);
+  `,
+  Asphalt: `
+    vec2 p=vTerrain.xz;
+    float repair=earthNoise(p*.29);
+    float aggregate=earthNoise(p*4.71);
+    vec3 asphalt=texture2D(map,p*.18).rgb;
+    diffuseColor.rgb=mix(diffuseColor.rgb,asphalt*.81,.43)*(.65+.46*repair+.27*aggregate);
+    vec2 offset=vec2(vMapUv.x*4.5-1.7,(fract(vMapUv.y*.125+.5)-.5)*32.);
+    float lamp=exp(-dot(offset,offset)*.021);
+    float lanes=sin(vMapUv.x*6.28319);
+    diffuseColor.rgb*=.98-.11*lanes*lanes;
+    totalEmissiveRadiance+=uNight*lamp*diffuseColor.rgb*vec3(1.33,1.13,.92);
+    totalEmissiveRadiance+=.27*uWetness*lamp*(uNight+.16)*vec3(1.,.86,.69)*(1.-smoothstep(.01,.9,abs(offset.x)));
   `,
   Water: `
     float disturbance=earthNoise(vTerrain.xz*.71+vec2(-.072,.045)*uGameTime);
@@ -74,11 +96,12 @@ const waterNormal = `
 export function landscape() {
   const uOrigin = { value: 0 },
     uGameTime = { value: 0 },
+    uNight = { value: 0 },
     uWetness = { value: 0 };
   const apply = (m) => {
     const name = m.name;
     const plant = ['Crown', 'Needles', 'Meadow'].includes(name);
-    const damp = ['Paving', 'Concrete', 'Tile', 'Slate', 'Ballast', 'Tactile'].includes(name);
+    const damp = ['Paving', 'Concrete', 'Tile', 'Slate', 'Asphalt', 'Ballast', 'Tactile'].includes(name);
     if (!surfaces[name] && !damp && !plant) return;
     if (name === 'Water') {
       m.roughness = 0.11;
@@ -91,8 +114,8 @@ export function landscape() {
     }
     m.customProgramCacheKey = () => 'landscape/' + name;
     m.onBeforeCompile = (shader) => {
-      Object.assign(shader.uniforms, { uOrigin, uGameTime, uWetness });
-      const common = 'uniform float uOrigin, uGameTime, uWetness; varying vec3 vTerrain;\n';
+      Object.assign(shader.uniforms, { uOrigin, uGameTime, uWetness, uNight });
+      const common = 'uniform float uOrigin, uGameTime, uWetness, uNight; varying vec3 vTerrain;\n';
       shader.vertexShader =
         common +
         shader.vertexShader.replace(
@@ -141,6 +164,7 @@ export function landscape() {
       uOrigin.value = s.shift ? Math.floor(s.position / 160) * 160 : 0;
       uGameTime.value = time;
       uWetness.value = s.shift?.sky === 3 ? 1 : 0;
+      uNight.value = s.shift?.sky === 2 ? 1 : s.shift?.sky === 1 ? 0.35 : 0;
     },
   };
 }

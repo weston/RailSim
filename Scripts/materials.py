@@ -96,5 +96,5 @@ for station in ("Aobane", "Midori", "Hinode", "Panel", "Fixtures"):
 make("M_Needles", "fir_tree_01_twig")
 make("M_Crown", "leaves")
 make("M_Meadow", "grass_medium_01")
-for asset in ("concrete_pavement_02", "concrete_floor_02", "gravel_floor_02", "grass_path_2"):
+for asset in ("concrete_pavement_02", "concrete_floor_02", "gravel_floor_02", "grass_path_2", "asphalt_02"):
     make("M_" + asset, asset)

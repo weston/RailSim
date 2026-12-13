@@ -6,8 +6,8 @@ sdk="$PWD/BuildLocal/emsdk"
 mkdir -p "$out"
 mode="${1:-build}"
 case "$mode" in
-    build|run|serve|test|test-mobile|test-pwa|package|test-offline) ;;
-    *) echo "Usage: $0 [build|run|serve|test|test-mobile|test-pwa|package|test-offline]" >&2; exit 2 ;;
+    build|run|serve|profile|test|test-mobile|test-pwa|package|test-offline) ;;
+    *) echo "Usage: $0 [build|run|serve|profile|test|test-mobile|test-pwa|package|test-offline]" >&2; exit 2 ;;
 esac
 
 setup() {
@@ -24,7 +24,7 @@ setup() {
     fi
 }
 
-if [[ "$mode" == package || "$mode" == test* || "$mode" == build || ! -e "$out/.built" ]] ||
+if [[ "$mode" == package || "$mode" == profile || "$mode" == test* || "$mode" == build || ! -e "$out/.built" ]] ||
     [[ ! -f "$out/index.html" || ! -f "$out/core.wasm" || ! -f "$out/core.mjs" ]] ||
     [[ -n "$(find Source/DreamRail/Core Art Web Scripts/web.sh -name node_modules -prune -o -type f -newer "$out/.built" -print -quit )" ]]; then
     setup
@@ -47,7 +47,7 @@ if [[ "$mode" == package || "$mode" == test* || "$mode" == build || ! -e "$out/.
     node Web/offline-build.mjs
     touch "$out/.built"
 fi
-if [[ "$mode" == test-pwa || "$mode" == test-mobile || "$mode" == test-offline || ( "$mode" == test && "${BROWSER:-}" == webkit ) ]]; then
+if [[ "$mode" == test-pwa || "$mode" == test-mobile || "$mode" == test-offline || ( ( "$mode" == test || "$mode" == profile ) && "${BROWSER:-}" == webkit ) ]]; then
     export PLAYWRIGHT_BROWSERS_PATH="$PWD/BuildLocal/playwright"
     node Web/node_modules/playwright-core/cli.js install webkit
 fi
@@ -55,6 +55,7 @@ case "$mode" in
     test-offline) node Web/package.mjs && node Web/offline-test.mjs ;;
     build) echo "Browser files in $out" ;;
     test) node Web/test.mjs ;;
+    profile) node Web/profile.mjs ;;
     test-mobile) node Web/mobile-test.mjs ;;
     test-pwa) node Web/pwa-test.mjs ;;
     package) node Web/package.mjs ;;

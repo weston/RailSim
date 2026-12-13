@@ -1,5 +1,20 @@
 # Build review · Aobane
 
+## Station districts and moving browser profile · December 2026
+
+These are [day](Captures/Tokyo-streets.jpg) and [night](Captures/Tokyo-night.jpg) renders of the Tokyo departure in WebGL. We used the [station in daylight](https://4travel.jp/travelogue/10467779) and [Marunouchi at night](https://4travel.jp/travelogue/10985189) for comparison. Apartment balconies, shopfronts, utility routes and office towers now break up the horizon. The skyline changes with the town's development. The street grid, passing traffic and silhouettes are still repetitive. The game compresses the rail approaches into one or two tracks and uses an illustrative city layout. The scene falls short of photographic realism.
+
+On Apple M4, headless Chrome 158.0.8127.108 reported a 2560 × 1440 drawing buffer. The 20 m start used an N700S at 278 km/h, high quality, daylight and an exterior chase camera. `Scripts/web.sh profile` sampled 264 consecutive animation frame intervals at each speed on the Tokyo to Osaka service. The full transition from the map to driving took about 0.91 seconds in this run.
+
+| Clock | Median | p95 | Slowest |
+| --- | ---: | ---: | ---: |
+| 1× | 16.7 ms | 16.7 ms | 33.4 ms |
+| 8× | 16.7 ms | 16.8 ms | 49.9 ms |
+| 32× | 16.7 ms | 16.7 ms | 16.8 ms |
+| 96× | 16.7 ms | 16.7 ms | 16.8 ms |
+
+A prior cold run had a 750 ms stall at 8×. Textures and terrain shaders now initialize before departure. Three diagnostic repeats at 1×, 8× and 96× showed no intervals longer than 50 ms during the sampled sections. Driver caches can affect the result. These browser callback intervals exclude initial loading, do not isolate GPU execution and do not establish sustained performance on other devices. Physical iOS and Windows gaming hardware still need testing.
+
 ## N700S and station review · December 2026
 
 The Japan captures show the [Tokyo platform](Captures/Tokyo-platform.jpg), [N700S in the countryside](Captures/N700S-chase.jpg) and [driver's seat in rain](Captures/N700S-rain.jpg). These are frames from the game. The station layout and skyline are fictional. The vehicle uses a short game formation.

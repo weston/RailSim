@@ -344,6 +344,7 @@ bool useRoute(val args){
     if(km<1||km>900||data["length"].as<int>()!=int(std::ceil(km*1000./160))+1)return false;
     corridor=Corridor{};
     corridor.distance=km*1000.;
+    corridor.cityRenderer=true;
     corridor.boarding=j.train.door();
     corridor.tracks=args["tracks"].as<int>()==2?2:1;
     corridor.seed=args["seed"].as<int>();

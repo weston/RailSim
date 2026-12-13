@@ -1,0 +1,94 @@
+// Reproducible browser frame pacing. Each run owns a temporary local
+// company, and uses a separate browser process for a fresh WebGL context.
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { writeFile } from 'node:fs/promises';
+import { chromium, webkit } from 'playwright-core';
+
+const engine = process.env.BROWSER === 'webkit' ? webkit : chromium;
+const server = spawn('python3', ['Scripts/web_server.py', 'serve', '0'], {
+  stdio: ['ignore', 'pipe', 'inherit'],
+});
+const repeats = Number(process.env.REPEATS || 1),
+  frames = Number(process.env.FRAMES || 264);
+const output = 'BuildLocal/' + engine.name() + '-frames';
+const report = [];
+try {
+  const [line] = await once(server.stdout, 'data');
+  const url = line.toString().match(/http:\/\/127\.0\.0\.1:\d+\//)[0];
+  for (let i = 1; i <= repeats; i++) {
+    const browser = await engine.launch(engine === chromium ? { channel: 'chrome' } : {});
+    try {
+      const p = await browser.newPage({ viewport: { width: 2560, height: 1440 }, deviceScaleFactor: 1 });
+      const errors = [];
+      p.on('pageerror', (e) => errors.push(e.message));
+      p.on('console', (m) => {
+        if (m.type() === 'error') errors.push(m.text().slice(0, 240));
+      });
+      const click = async (selector) => p.locator(selector).first().click();
+      await p.goto(url);
+      await click('[data-j="speed:0"]');
+      await p.evaluate(() => {
+        const key = 'DreamRail.Japan.v1';
+        const s = JSON.parse(localStorage.getItem(key));
+        const t = s.lines[0].fleet[0];
+        t.precise = 20 / 515000;
+        t.ticks = Math.floor(t.precise * t.duration);
+        t.speed = 278;
+        localStorage.setItem(key, JSON.stringify(s));
+        localStorage.setItem('DreamRail.quality', 'high');
+      });
+      await p.reload();
+      const start = performance.now();
+      await click('[data-j="drive:0:0"]');
+      await p.locator('#loading').waitFor({ state: 'hidden', timeout: 60000 });
+      await click('[data-action="view"][data-value="3"]');
+      await click('[data-action="auto"]');
+      await p.waitForFunction(() => document.getElementById('kph')?.textContent > 200);
+      const timeToPlay = Math.round(performance.now() - start);
+      const actual = await p.evaluate(() => {
+        const gl = document.getElementById('world').getContext('webgl2');
+        return [gl.drawingBufferWidth, gl.drawingBufferHeight];
+      });
+      assert.deepEqual(actual, [2560, 1440]);
+      const row = { iteration: i, browser: browser.version(), size: actual, timeToPlay, frames, speeds: {} };
+      for (const rate of [1, 8, 32, 96]) {
+        if (rate !== 1) await click('[data-action="warp"]');
+        await p
+          .locator('[data-action="warp"]')
+          .filter({ hasText: rate + '×' })
+          .waitFor();
+        const result = await p.evaluate(async (count) => {
+          const times = [];
+          let stamp = await new Promise(requestAnimationFrame);
+          while (times.length < count) {
+            const next = await new Promise(requestAnimationFrame);
+            times.push(next - stamp);
+            stamp = next;
+          }
+          times.sort((a, b) => a - b);
+          const at = (p) => Math.round(times[Math.ceil(times.length * p) - 1] * 10) / 10;
+          return {
+            median: at(0.5),
+            p95: at(0.95),
+            p99: at(0.99),
+            max: at(1),
+            over50: times.filter((t) => t > 50.05).length,
+            route: document.getElementById('travel').textContent,
+          };
+        }, frames);
+        row.speeds[rate] = result;
+        console.log(engine.name(), i, rate + '×', JSON.stringify(result));
+        await p.screenshot({ path: output + '-' + rate + 'x.jpg', quality: 92 });
+      }
+      assert.deepEqual(errors, []);
+      report.push(row);
+      await writeFile(output + '.json', JSON.stringify(report, null, 2) + '\n');
+    } finally {
+      await browser.close();
+    }
+  }
+} finally {
+  server.kill();
+}
