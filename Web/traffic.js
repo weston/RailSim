@@ -2,6 +2,7 @@
 // Each station retains a queue of travellers keyed by final destination.
 export function timetable(g, freight = false) {
   const graph = new Map([...g.hubs.keys()].map((name) => [name, []]));
+  const flow = new Map();
   for (const l of g.lines)
     for (const train of l.fleet) {
       const m = g.models[train.model];
@@ -11,23 +12,36 @@ export function timetable(g, freight = false) {
         { id: l.id, reverse: true },
       ];
       const cost = legs.map(({ id }) => g.service(g.routes[id], m, g.byId.get(id).fare));
+      const times = cost.map((stat) =>
+        train.pattern === 1 ? Math.max(3, Math.floor(stat.duration * 0.85)) : stat.duration,
+      );
       const interval =
-        cost.reduce((n, v) => n + v.duration, 0) + (train.pattern === 2 ? 8 : train.pattern === 3 ? 32 : 0);
+        times.reduce((n, v) => n + v, 0) + (train.pattern === 2 ? 8 : train.pattern === 3 ? 32 : 0);
       for (let i = 0; i < legs.length; i++) {
         const { id, reverse } = legs[i],
-          r = g.routes[id],
-          line = g.byId.get(id);
+          r = g.routes[id];
         const from = reverse ? r.b : r.a,
           to = reverse ? r.a : r.b;
-        const duration = cost[i].duration * (train.pattern === 1 ? 0.86 : 1);
-        const crowd = Math.min(
-          15,
-          ((freight ? r.goods : r.riders) * interval) / (240 * m.capacity * line.fleet.length),
-        );
-        const weight = duration + interval * 0.28 + cost[i].unit / 4000 + crowd;
-        graph.get(from).push({ from, to, id, reverse, duration, weight, interval });
+        // Only services of the same type, in the same direction, reduce
+        // the wait and crowding here. Through services can contribute.
+        const key = id * 2 + Number(reverse);
+        if (!flow.has(key)) flow.set(key, { from, to, id, reverse, hz: 0, room: 0, time: 0, tickets: 0 });
+        const arc = flow.get(key);
+        arc.hz += 1 / interval;
+        arc.room += m.capacity / interval;
+        arc.time += times[i] / interval;
+        arc.tickets += cost[i].unit / interval;
       }
     }
+  for (const { from, to, id, reverse, hz, room, time, tickets } of flow.values()) {
+    const r = g.routes[id];
+    const demand = freight ? r.goods : r.riders;
+    const crowd = Math.min(15, demand / (240 * room));
+    const duration = time / hz,
+      interval = 1 / hz;
+    const weight = duration + interval * 0.28 + tickets / hz / 4000 + crowd;
+    graph.get(from).push({ from, to, id, reverse, duration, weight, interval });
+  }
   const table = new Map();
   // All-pairs shortest paths at station scale. Positive edge weights guarantee
   // that every first hop moves closer to the destination in the current table.

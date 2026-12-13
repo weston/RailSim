@@ -301,7 +301,7 @@ export async function createScene(canvas, core, catalog, progress) {
     outdoors.update(s, elapsed);
     travel.sync(s, compact);
     const specs = [s.prototype, ...s.trains.map((t) => t.design)];
-    if (s.shift?.passing) specs.push(core.passing(...s.shift.passing));
+    if (s.shift?.passing) s.shift.passing.forEach((train, i) => specs.push(core.passing(i + 1, ...train)));
     while (trains.length > specs.length) trains.pop().dispose();
     if (!national) midori(s);
     specs.forEach((spec, i) => {

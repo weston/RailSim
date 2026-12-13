@@ -135,6 +135,15 @@ static void checkCorridor(){
     assert(std::abs(cam.eye.y-path.point(1316).y)<6.);
     assert(!j.stepOut());
     j.run.automatic=true;
+    path.authority=1894;
+    for(int i=0;i<700;i++)j.tick(.1,{});
+    assert(j.run.speed==0 && j.run.position>1892 && j.run.position<=1894);
+    assert(j.run.automatic && !j.atPlatform() && !j.stepOut());
+    for(int i=0;i<100;i++)j.tick(.1,{0,0,true});
+    assert(j.run.speed==0 && j.run.position<=1894);
+    path.authority=-1;
+    for(int i=0;i<30;i++)j.tick(.1,{});
+    assert(j.run.speed>1.);
     for(int i=0;i<3500 && j.run.automatic;++i)j.tick(.1,{});
     assert(j.run.position>4998&&j.atPlatform()&&j.stepOut());
     for(int i=0;i<40;++i)j.tick(.1,{});

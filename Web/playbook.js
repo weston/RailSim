@@ -3,6 +3,7 @@ import { icon } from './hud.js';
 import { file } from './files.js';
 import { Network, DAY } from './network.js';
 import { projects } from './strategy.js';
+import { canBoard, upgrade } from './dispatch.js';
 
 export const n = (x) => Math.round(x).toLocaleString('en-US');
 export const money = (x) =>
@@ -36,7 +37,7 @@ function trainProgress(r, t) {
 }
 export function controls(l, i, labels = true) {
   const t = l.fleet[i];
-  if (t.waiting) return btn('speed:4', icon('clock') + ' Run until departure', 'jp-flat');
+  if (t.waiting) return btn('depart:' + l.id + ':' + i, icon('clock') + ' Run until departure', 'jp-flat');
   return `<div class="jp-actions jp-ride">${btn('drive:' + i + ':' + l.id, icon('cab') + ' Drive', 'jp-primary')}
     ${btn('ride:' + i + ':' + l.id, icon('seat') + ' Ride')}
     ${labels ? btn('board:' + i + ':' + l.id, icon('walk') + ' Board') : ''}</div>`;
@@ -51,12 +52,12 @@ export function cover(g, l, i = 0, compact = false) {
     ${btn(
       label,
       `${img(m)}
-    <span class="jp-live ${t.waiting ? 'is-paused' : ''}"><i></i>${t.waiting ? 'Waiting' : 'In service'}</span>
+    <span class="jp-live ${t.waiting || t.restricted ? 'is-paused' : ''}"><i></i>${t.waiting ? 'Waiting' : t.restricted ? 'Signal hold' : 'In service'}</span>
     <span class="jp-cover-text"><small>${m.title} · ${life}</small><b>${title(r)}</b></span>${icon('right')}`,
       'jp-photo',
     )}
     ${trainProgress(r, t)}
-    ${controls(l, i, true)}</section>`;
+    ${controls(l, i, canBoard(g, t))}</section>`;
 }
 export function suggestion(g, r, model, from = r.a) {
   const end = from === r.a ? r.b : r.a;
@@ -163,19 +164,26 @@ export function trial(g, l, kind) {
     if (!sim.restore(source)) return null;
     const line = sim.byId.get(l.id),
       before = sim.s.capital;
+    const prior = line.profit,
+      delivered = line[kind ? 'tonnes' : 'riders'],
+      delay = line.delayed;
+    let departures = 0;
+    sim.onDispatch = (t, edge) => {
+      if (edge === line && Number(g.models[t.model].freight) === kind) departures++;
+    };
     sim.s.cash += 2000000;
     sim.s.rail += 200;
     if (change && !change(sim, line)) return null;
     const capital = sim.s.capital - before,
       rail = sim.creative ? 0 : railCost;
-    const prior = line.profit,
-      delivered = line[kind ? 'tonnes' : 'riders'];
     for (let i = 0; i < DAY; i++) sim.step();
     return {
       label,
       action,
       capital,
       rail,
+      departures,
+      delay: (line.delayed - delay) * 12,
       net: line.profit - prior,
       units: line[kind ? 'tonnes' : 'riders'] - delivered,
     };
@@ -188,8 +196,10 @@ export function trial(g, l, kind) {
     const t = l.fleet[suitable];
     const efficient = t.pattern === 1 ? 0 : 1;
     options.push(
-      run(efficient ? 'Express' : 'Auto', 'timing:' + suitable + ':' + efficient, (s, v) =>
-        s.setPattern(v.fleet[suitable], efficient),
+      run(
+        (efficient ? 'Express' : 'Auto') + (l.fleet.length > 1 ? ' · #' + (suitable + 1) : ''),
+        'timing:' + suitable + ':' + efficient,
+        (s, v) => s.setPattern(v.fleet[suitable], efficient),
       ),
     );
     if (!kind) {
@@ -199,19 +209,43 @@ export function trial(g, l, kind) {
       );
     }
   }
+  if (l.fleet.length > 1) {
+    for (const [label, plan] of [
+      ['Stagger slots', 'space'],
+      ['Express fleet', 'express'],
+      ['Auto fleet', 'auto'],
+    ]) {
+      if (
+        (plan === 'auto' && l.fleet.every((t) => t.pattern === 0)) ||
+        (plan === 'express' && l.fleet.every((t) => t.pattern === 1))
+      )
+        continue;
+      options.push(run(label, 'spacing:' + plan, (s, v) => s.setFleetPattern(v, plan)));
+    }
+    if (route.goods && l.priority !== kind + 1 && l.fleet.some((t) => +g.models[t.model].freight !== kind)) {
+      options.push(
+        run(kind ? 'Freight first' : 'Riders first', 'priority:' + (kind + 1), (s, v) =>
+          s.prioritize(v, kind + 1),
+        ),
+      );
+    }
+  }
   if (option.kind === 'platform')
     options.push(
       run(option.origin + ' platform', 'addPlatform:' + option.origin, (s) => s.platform(option.origin), 2),
     );
-  if (option.kind === 'signals') {
+  if (option.kind === 'blocks') {
+    options.push(run('More signal blocks', 'signal', (s, v) => s.signal(v), upgrade(g, l).rail));
+  }
+  if ((option.kind === 'signals' || option.kind === 'blocks') && !g.has('control')) {
     const i = projects.findIndex((p) => p.id === 'control');
     options.push(run('Digital signaling', 'project:' + i, (s) => s.project(i), projects[i].rail));
   }
-  const slot = l.fleet.length < 2 ? l.fleet.length : suitable;
+  const slot = l.fleet.length < 8 ? l.fleet.length : suitable;
   if (slot >= 0) {
     const best = g.models
       .map((m, i) => ({ m, i }))
-      .filter(({ m, i }) => +m.freight === kind && !g.quote(route, i, slot).reason)
+      .filter(({ m, i }) => +m.freight === kind && !g.quote(route, i, slot, true).reason)
       .sort(
         (a, b) =>
           b.m.capacity / g.service(route, b.m, l.fare).duration -
@@ -220,10 +254,12 @@ export function trial(g, l, kind) {
     if (best)
       options.push(
         run(
-          (slot < l.fleet.length ? 'Replace with ' : 'Add ') + best.m.code,
+          (slot < l.fleet.length ? 'Replace with ' : 'Add ') +
+            best.m.code +
+            (g.quote(route, best.i, slot, true).signal ? ' + signals' : ''),
           'compare:' + slot + ':' + best.i,
-          (s) => s.order(l.id, best.i, slot),
-          g.quote(route, best.i, slot).rail,
+          (s) => s.order(l.id, best.i, slot, true),
+          g.quote(route, best.i, slot, true).rail,
         ),
       );
   }
@@ -237,6 +273,7 @@ export function trialPanel(result, kind, g) {
       const delta = v.units - result[0].units;
       const content = `<div class="jp-between"><b>${v.label}</b><b>${n(v.units)}${delta ? ' (' + (delta > 0 ? '+' : '') + n(delta) + ')' : ''}</b></div>
       ${bar(v.units, biggest, i ? '#1aa98a' : '#99adba')}
+      <div class="jp-between"><small>${n(v.departures)} departures</small><small>${n(v.delay)} min held</small></div>
       <div class="jp-between"><small>${sign(v.net)} operating</small><strong>${v.action ? (v.action.startsWith('compare') ? 'View ' + money(v.capital) + ' order' : v.capital ? 'Buy · ' + money(v.capital) + ' / ' + v.rail + ' rail' : 'Apply') : 'Current'}</strong></div>`;
       return i
         ? btn(

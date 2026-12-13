@@ -28,7 +28,7 @@ You own an N700S on the Tokaido Shinkansen between Tokyo and Osaka. The crew is 
 
 Shuttles serve both directions. A loop calls at each station and boards from the queue in its direction. Loop trips earn a 30% premium, but the train spends longer away from its home station. Other trains keep their schedules and share those queues. You can change back to **Back & forth**. A schedule change returns the uncompleted load to its departure queue without earning revenue. All tracks must be open, compatible and long enough. Use **Extend platforms** to accommodate a longer train.
 
-Use **Company** to manage any owned service. Raise ticket prices to earn more per rider or lower them to attract more riders. The next departure uses the new ticket price. Each corridor can host two trains. A trade-in credits 65% of the old model's purchase price. The current trip completes before the new train starts. Return a loop to a shuttle before exchanging the train.
+Use **Company** to manage any owned service. Raise ticket prices to earn more per rider or lower them to attract more riders. The next departure uses the new ticket price. A second train adds a parallel track. Signal upgrades let you assign up to eight trains to one corridor. A trade-in credits 65% of the old model's purchase price. The current trip completes before the new train starts. Return a loop to a shuttle before exchanging the train.
 
 ## Draw your own railway
 
@@ -58,6 +58,18 @@ Select a line to see departures in the last 24 game hours. Each column covers tw
 
 **Compare the next 24 hours** pauses the map and simulates changes to your current railway. Compare riders or tonnes carried and operating profit against the current timetable. Applying a fare or schedule changes the line immediately. Selecting a new train opens its order for review. A second service includes another track. A platform or signaling upgrade helps when dispatch conflicts are holding trains at stations.
 
+### Dispatching a busy line
+
+![Tokyo to Osaka with eight trains](Captures/Dispatch.jpg)
+
+Use the arrows above the map's train card or swipe the photo to switch lines. Tap a numbered train on the track diagram or in the roster. Its number follows it on the map. Arrows show the direction of travel. Orange signals hold new trains at the entrance. An orange train on the track is waiting behind another service. **Run until departure** advances the company clock and pauses when that train gets a path.
+
+![Comparing express service with the existing schedule](Captures/Timetable.jpg)
+
+Open **Schedule → Preview 24 hours**. The green bars show departures in one direction, the blue bars show the return. Tap a four-hour column for times, loads and train numbers. Tap a departure to edit that train. Switch between **Current**, **Auto**, **Stagger** and **Express** to compare departures, operating profit, time held and the longest gap in each direction. Only the green apply button changes the fleet. Stagger uses offset departure slots on a repeating 72-minute timetable. It can reduce costs or delays while leaving fewer departures.
+
+Time held adds the delay for every train on this line. Two trains held for 12 minutes each count as 24 minutes. Idle time between scheduled departures and routine maintenance are excluded. The model uses game time and compact train formations. These figures represent your network in the game.
+
 ## Running the company
 
 | Decision | Effect |
@@ -67,7 +79,10 @@ Select a line to see departures in the last 24 game hours. Each column covers tw
 | Timed | Wait for a 72-minute departure slot and save 16% of the base operating cost. |
 | Rush hour | Depart in the morning and afternoon peaks. Trains wait at other times. |
 | Station upgrade | Increase simultaneous departures and waiting capacity. |
-| Second track | Run two home trains on the corridor. Visiting loops share the available paths. |
+| Second track | Separate the two directions. Visiting loops share the available paths. |
+| Section signals | Support up to four home trains with two blocks on each track. |
+| Close spacing | Support up to eight home trains with four blocks on each track. |
+| Riders first or Freight first | Give one type of traffic a 36-minute head start in the queue for paths and platforms. |
 | Company upgrade | Invest money and rail in regenerative braking, digital signaling, freight terminals or faster lines. |
 
 The clock advances in 12-minute game steps. Departures reserve both a path and a platform slot. Trains that have waited longest get priority. The game schedules maintenance after 3,000 km. **Company** shows current occupancy, operating results, delay minutes, nighttime upkeep and loans. An optional contract pays a bonus if completed by its deadline. Missing one only loses the entry fee.
@@ -78,7 +93,7 @@ The clock advances in 12-minute game steps. Departures reserve both a path and a
 
 ![Boarding the Osaka service in Tokyo](Captures/Tokyo-platform.jpg)
 
-Choose a running line. **Drive** joins the cab and **Ride** joins the passenger or crew seat at the current position. **Board** restarts this booked leg at its departure station so you can approach on foot and use **Board**. It keeps the existing manifest. If a train is waiting for a departure, run the map clock until it gets a path.
+Choose a running line. **Drive** joins the cab and **Ride** joins the passenger or crew seat at the current position. **Board** restarts this booked leg at its departure station so you can approach on foot and use **Board**. It keeps the existing manifest. When another train is following, choose **Drive** or **Ride** to join the moving service. **Run until departure** catches the next departure of a parked train.
 
 * Hold **Power** to accelerate or **Brake** to take over from the automatic driver. Terminal braking assistance is always active.
 * Choose **Auto** and cycle the clock through 1×, 8×, 32× and 96×. The automatic driver makes the stop. The time control resets when you take over or start walking.

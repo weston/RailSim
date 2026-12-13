@@ -35,6 +35,9 @@ function showers() {
 export function streaming(core, root, model, base, scene, sun) {
   const chunks = new Map();
   const life = streets(core, root, base);
+  const aspects = [0x43ffbd, 0xffc83e, 0xff3620].map(
+    (color) => new T.MeshBasicMaterial({ color, side: T.DoubleSide, toneMapped: false }),
+  );
   let shift,
     materials,
     position = 0,
@@ -109,11 +112,18 @@ export function streaming(core, root, model, base, scene, sun) {
       if (!chunks.has(id)) {
         const group = model(core.world('route', id, 0), materials);
         group.userData.road = core.roadside(id);
+        group.userData.lamps = group.children.filter((n) => n.material.name === 'Display');
         chunks.set(id, group);
         root.add(group);
       }
       const part = chunks.get(id);
       part.position.x = (id - index) * 160;
+      const clear = (shift.clearTo ?? Infinity) - (id * 160 + 27);
+      const aspect = clear < 960 ? 2 : clear < Math.max(1920, shift.limit ** 2 / 20) ? 1 : 0;
+      for (const lamp of part.userData.lamps) {
+        lamp.material = aspects[aspect];
+        lamp.position.z = -0.414 * aspect;
+      }
     }
     chunks.forEach((group, id) => {
       group.visible = Math.abs(id - index) <= window;

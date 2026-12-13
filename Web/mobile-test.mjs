@@ -33,7 +33,10 @@ try {
       });
       page.setDefaultTimeout(12000);
       const button = (cmd) => page.locator('[data-j="' + cmd + '"]').first();
-      const tap = async (key) => button(key).tap();
+      const tap = async (key) => {
+        if (process.env.TRACE_TOUCH) console.log('touch', key);
+        return button(key).tap();
+      };
       const saved = () => page.evaluate((k) => localStorage.getItem(k), key);
       const shot = async (name) => {
         await page.waitForTimeout(150);
@@ -293,6 +296,74 @@ try {
         await page.evaluate(() =>
           localStorage.getItem('DreamRail.Midori.company-v2').startsWith('DreamRailCompany'),
         ),
+      );
+      await tap('map');
+      await tap('cycle:-1');
+      await button('line:0').waitFor();
+      await tap('cycle:1');
+      await button('line:1').waitFor();
+      if (engine === chromium) {
+        const cdp = await context.newCDPSession(page);
+        const box = await page.locator('.jp-cover.is-compact .jp-photo').boundingBox();
+        const y = box.y + box.height / 2,
+          x = box.x + box.width * 0.7;
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x - 90, y }] });
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        await button('line:0').waitFor();
+        await cdp.detach();
+      }
+      await tap('fleet');
+      await tap('service:0:0');
+      for (let i = 1; i < 3; i++) {
+        await tap('plan:' + i);
+        if (i === 2) await page.getByText('Signals · room for 4 trains').waitFor();
+        await tap('order');
+      }
+      await tap('depart:0:2');
+      await button('ride:2:0').waitFor();
+      const firstDeparture = JSON.parse(await saved());
+      assert.equal(firstDeparture.rate, 0);
+      assert.equal(firstDeparture.lines[0].fleet[2].ticks, 0);
+      assert.equal(firstDeparture.lines[0].fleet[2].track, 0);
+      assert.equal(await button('board:0:0').count(), 0);
+      for (let i = 3; i < 8; i++) {
+        await tap('plan:' + i);
+        if (i === 4) await page.getByText('Signals · room for 8 trains').waitFor();
+        await tap('order');
+      }
+      assert.equal(await page.locator('.jp-roster button').count(), 8);
+      await fits();
+      await shot('Dispatch');
+      await tap('page:1');
+      const baseline = await saved();
+      await tap('departures');
+      await tap('preview:space');
+      await tap('window:2');
+      await fits();
+      assert.equal(await saved(), baseline);
+      await tap('window:1');
+      await shot('Timetable');
+      await tap('spacing:space');
+      const scheduled = JSON.parse(await saved());
+      const service = scheduled.lines[0];
+      assert.equal(service.signals, 2);
+      assert.ok(service.fleet.every((t) => t.pattern === 2));
+      assert.ok(new Set(service.fleet.map((t) => t.phase)).size >= 3);
+      await page.reload();
+      await tap('speed:0');
+      assert.deepEqual(JSON.parse(await saved()), scheduled);
+      await tap('fleet');
+      await tap('service:0:0');
+      await tap('page:1');
+      await tap('departures');
+      await tap('preview:express');
+      await page.locator('.jp-departure').first().tap();
+      await button('departures').waitFor();
+      assert.deepEqual(JSON.parse(await saved()), scheduled);
+      console.log(
+        engine.name(),
+        'eight trains, automatic dispatch stop, previews, editing departures and restore passed',
       );
       assert.deepEqual(errors, []);
       console.log(engine.name(), 'trip resume, weather, separate saves and second tab protection passed');

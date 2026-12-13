@@ -81,7 +81,7 @@ Run from the repository root in Bash on a Mac with Git, Python 3 and curl. The b
 | `Scripts/web.sh package` | Creates a single portable `BuildLocal/DreamRail.html` |
 | `Scripts/web.sh test` | Runs the Japan campaign, Midori, driving, rendering and save tests in installed Google Chrome |
 | `BROWSER=webkit Scripts/web.sh test` | Downloads Playwright WebKit locally and runs the same tests |
-| `Scripts/web.sh test-mobile` | Exercises touch navigation, backups, two-tab protection, trip resume, walking and braking |
+| `Scripts/web.sh test-mobile` | Exercises touch navigation, backups, two-tab protection, trip resume, walking, braking, fleet upgrades and timetable previews |
 | `Scripts/web.sh test-pwa` | Caches the site, shuts down the server, reloads a company and rides a train in Chrome and WebKit |
 | `Scripts/web.sh test-offline` | Surveys a custom line, joins a national service and drives a D51 offline in both engines |
 | `Scripts/test.sh` | Runs the shared simulation tests with a C++20 compiler |

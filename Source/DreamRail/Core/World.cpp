@@ -518,8 +518,8 @@ void equipment(Model& m,const Corridor& path,int segment){
             m.beam(Yellow,point(-.46,-6.42,.78),point(-.21,-6.42,.78),.046,.15);
         }
     }
-    // The player has a reserved path throughout a dispatched leg.
-    // The terminal protecting signal remains red beyond the stopping point.
+    // A terminal remains red beyond the stopping point. The runtime can
+    // move the separate Display lens to the other sockets for occupied blocks.
     const double end=path.distance+8;
     const bool terminal=start<=end&&end<start+160;
     if(!terminal&&(segment<0||segment%6||start+160>=path.distance))return;

@@ -568,6 +568,13 @@ main .buy:hover {
 #speed small {
   color: var(--mint);
 }
+#speed #block-warning {
+  color: #ffe098;
+  font-weight: 650;
+}
+#speed #block-warning[hidden] {
+  display: none;
+}
 .driving {
   text-align: center;
 }

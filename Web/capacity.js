@@ -178,8 +178,13 @@ export function bottleneck(g, l, data = usage(g, l), focus = data.focus) {
       .find((v) => g.s.towns[v].platforms < 4);
     if (city) return { kind: 'platform', origin: city, label: 'Expand ' + city };
   }
-  if (data.block >= 36 && !g.has('control')) return { kind: 'signals', origin, label: 'Upgrade signals' };
+  if (data.block >= 36) {
+    if (l.signals < 2)
+      return { kind: 'blocks', origin, label: 'Add signal blocks to run trains closer together' };
+    if (!g.has('control')) return { kind: 'signals', origin, label: 'Try network-wide digital signaling' };
+    return { kind: 'spacing', origin, label: 'Spread out departures to keep trains moving' };
+  }
   if (part.left || part.fill > 0.84 || part.severity >= 2)
-    return { kind: 'train', origin, label: l.fleet.length < 2 ? 'Add a train' : 'Compare larger trains' };
+    return { kind: 'train', origin, label: l.fleet.length < 8 ? 'Add a train' : 'Compare larger trains' };
   return { kind: 'free', origin, label: part.trips ? 'Room to grow' : 'Collecting trips' };
 }

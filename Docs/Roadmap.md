@@ -18,7 +18,7 @@ The map now includes direct train and station selection, a touch sheet and a 24-
 ## P1 · Strengthen the company loop
 
 1. Test the first delivery, station placement, transfer planner and time controls with families. Compare the fare forecast with actual costs on congested lines.
-2. Refine the current per-corridor reservations into physical signal blocks with conflict paths, passing sidings and junctions. Simulate intermediate stops along shared alignments and replace the two home train limit.
+2. Extend the eight-train dispatcher with passing sidings and intersecting junctions. Simulate intermediate stops along shared alignments and visualize platform occupation.
 3. Make the same buildings visible from all approaches to a city. Animate boarding crowds, expand station walkways and link arrival and departure scenes without a reset.
 4. Improve the terrain survey. Validate structure lengths, curve radii, slope transitions, earthworks and real surveyed paths. Add rail editing, priced rebuilds and underground links.
 

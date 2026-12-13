@@ -13,7 +13,8 @@ using emscripten::typed_memory_view;
 Play play;
 std::optional<Play> midori;
 Corridor corridor;
-Service peer;
+std::array<Service,maxServices> nearby;
+std::array<bool,maxServices> adjacent;
 int timeScale=1;
 Sound sound;
 bool ordering = false;
@@ -144,8 +145,11 @@ val mesh(const Model& model) {
 
 // The national timetable owns this passing train. Do not advance the
 // Midori company or include this vehicle in the workshop's save.
-val passing(int series,double position,bool reverse,double speed){
-    if(!play.game.line||!known(Series(series))||!std::isfinite(position))return val::null();
+val passing(int slot,int series,double position,bool reverse,double speed,bool otherTrack){
+    if(!play.game.line||!known(Series(series))||!std::isfinite(position)||!std::isfinite(speed)
+        ||slot<1||slot>maxServices)return val::null();
+    auto& peer=nearby[slot-1];
+    adjacent[slot-1]=otherTrack;
     peer.design=preset(Series(series));
     peer.direction=reverse?-1:1;
     peer.run.position=std::clamp(position,0.,corridor.distance);
@@ -153,10 +157,10 @@ val passing(int series,double position,bool reverse,double speed){
     return design(peer.design);
 }
 bool validSlot(int slot){
-    return slot>=0 && slot<=(play.game.line?1:play.company.count);
+    return slot>=0 && slot<=(play.game.line?maxServices:play.company.count);
 }
 const Spec& spec(int slot) {
-    if(play.game.line&&slot==1)return peer.design;
+    if(play.game.line&&slot>0&&slot<=maxServices)return nearby[slot-1].design;
     return slot>0 && slot<=play.company.count ? play.company.trains[slot-1].design : play.workshop().train;
 }
 
@@ -252,8 +256,8 @@ val assemble(int slot) {
 val pose(int slot) {
     if (!validSlot(slot)) return val::null();
     const auto& s=spec(slot);
-    const bool other=slot==1&&play.game.line;
-    const auto run=other?peer.run:slot?play.company.trains[slot-1].run:play.workshop().displayMotion();
+    const bool other=slot>0&&play.game.line;
+    const auto run=other?nearby[slot-1].run:slot?play.company.trains[slot-1].run:play.workshop().displayMotion();
     auto& train=assemblies[slot];
     auto& out=train.data;
     out.clear();
@@ -262,9 +266,9 @@ val pose(int slot) {
     out.push_back(float(run.speed));
     for (int i=0;i<s.cars;++i) {
         if(other){
-            const bool back=peer.direction<0;
+            const bool back=nearby[slot-1].direction<0;
             auto f=carriage(run.position+(back?s.length():0),back?-i:i,s,0,play.game.line);
-            f.origin=f.point({back?-s.length():0.,12.,0});
+            f.origin=f.point({back?-s.length():0.,adjacent[slot-1]?12.:0.,0});
             if(back){f.forward=f.forward*(-1);f.left=f.left*(-1);}
             train.frame(f);
         }else train.frame(carriage(run.position,i,s,slot?serviceOffset(slot-1):0,play.game.line));
@@ -367,6 +371,10 @@ bool useRoute(val args){
     corridor.base=std::floor(j.run.position/160)*160.;
     return true;
 }
+void authority(double metres){
+    if(play.game.line) corridor.authority=std::isfinite(metres)&&metres>=0?
+        std::clamp(metres,play.game.run.position,corridor.distance):-1.;
+}
 void endRun() {
     timeScale=1;corridor=Corridor{};
     if(midori){play=*midori;midori.reset();}
@@ -401,6 +409,7 @@ EMSCRIPTEN_BINDINGS(dreamrail) {
     function("beginRun",&beginRun);
     function("endRun",&endRun);
     function("useRoute",&useRoute);
+    function("authority",&authority);
     function("status",&status);
     function("command",&command);
     function("surfaces",&surfaces);

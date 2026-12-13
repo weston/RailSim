@@ -1,3 +1,6 @@
+import * as dispatch from './dispatch.js';
+import { selector, diagram, dispatchControls, board } from './control.js';
+import { predict } from './timetable.js';
 import { Network, DAY, rates, fares, supplyCost, supplyTonnes } from './network.js';
 import { profile } from './survey.js';
 import {
@@ -112,6 +115,13 @@ export function createJapan(catalog, enter, notice, midori) {
     backTo = 'home',
     starting = '';
   let loopGuide = false;
+  let waitingFor = null,
+    departures = null,
+    homeLine = null;
+  function stopWaiting() {
+    if (waitingFor) game.s.rate = 0;
+    waitingFor = null;
+  }
 
   let fraction = 0,
     refresh = 0,
@@ -128,6 +138,7 @@ export function createJapan(catalog, enter, notice, midori) {
     if (!restored) return new Network(models).save();
     if (index === 0) {
       fraction = saveTime = 0;
+      homeLine = null;
       winSeen = game.s.won;
       list();
       sheet();
@@ -358,6 +369,7 @@ export function createJapan(catalog, enter, notice, midori) {
     render();
   }
   function pick(target, land = false) {
+    stopWaiting();
     if (draft) {
       drawPoint(target, land);
       return;
@@ -374,7 +386,7 @@ export function createJapan(catalog, enter, notice, midori) {
     if (city && typeof target === 'string' && target !== city && game.hubs.has(city)) {
       return linkStops(city, target);
     }
-    if (!['usage', 'line', 'schedule', 'performance'].includes(section)) backTo = section;
+    if (!['usage', 'line', 'schedule', 'performance', 'departures'].includes(section)) backTo = section;
     if (tab === 'Company') backTo = 'company';
     journey = plan = focus = trialResult = null;
     tab = 'Network';
@@ -393,6 +405,7 @@ export function createJapan(catalog, enter, notice, midori) {
     render();
   }
   function list(name = 'Network', page = 'home') {
+    stopWaiting();
     journey = draft = trialResult = focus = null;
     atlas.sketch(null);
     tab = name;
@@ -405,6 +418,12 @@ export function createJapan(catalog, enter, notice, midori) {
     top();
   }
   function goBack() {
+    if (section === 'departures') {
+      section = 'schedule';
+      departures = null;
+      top();
+      return;
+    }
     if (route && game.byId.has(route.id)) {
       if (plan) {
         plan = null;
@@ -591,16 +610,53 @@ export function createJapan(catalog, enter, notice, midori) {
         .join('')}`;
   }
   const stopsFor = (r, t) => (t.reverse ? r.b + ' → ' + r.a : r.a + ' → ' + r.b);
+  function turnLine(change) {
+    const n = game.lines.length;
+    const at = game.lines.indexOf(game.byId.get(homeLine) ?? game.lines.at(-1));
+    stopWaiting();
+    homeLine = game.lines[(at + change + n) % n].id;
+    atlas.focus(routes[homeLine]);
+    render();
+  }
+  let swipe = null,
+    skipTap = 0;
+  root.addEventListener('pointerdown', (event) => {
+    swipe =
+      event.pointerType !== 'mouse' &&
+      event.isPrimary &&
+      game.count > 1 &&
+      event.target.closest('.jp-cover.is-compact .jp-photo')
+        ? { x: event.clientX, y: event.clientY, id: event.pointerId }
+        : null;
+  });
+  root.addEventListener('pointercancel', () => (swipe = null));
+  root.addEventListener('pointerup', (event) => {
+    if (!swipe || swipe.id !== event.pointerId) return;
+    const dx = event.clientX - swipe.x,
+      dy = event.clientY - swipe.y;
+    swipe = null;
+    if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.45) return;
+    skipTap = performance.now() + 240;
+    turnLine(dx < 0 ? 1 : -1);
+  });
   function overview() {
     if (loopGuide) return guide();
     if (city) return stationPanel();
     if (section === 'build') return buildPanel();
     if (section === 'fleet') return fleet();
     if (section === 'capacity') return operations(game);
-    const l = game.lines.at(-1),
+    const l = game.byId.get(homeLine) ?? game.lines.at(-1),
       choices = offers();
     const first = game.count === 1;
-    return `<div class="jp-between jp-section"><h2>${first ? 'Your first train' : 'On the rails'}</h2>
+    return `<div class="jp-between jp-section">${
+      first
+        ? '<h2>Your first train</h2>'
+        : '<div class="jp-paging">' +
+          glyph('cycle:-1', 'left', 'Previous line') +
+          btn('busy', 'Line ' + (game.lines.indexOf(l) + 1) + ' of ' + game.count, 'jp-link') +
+          glyph('cycle:1', 'right', 'Next line') +
+          '</div>'
+    }
        ${btn('fleet', 'My trains ' + icon('right'), 'jp-link')}</div>
        ${cover(game, l, 0, true)}
        ${first ? '' : capacityCard(game, l, null, false)}
@@ -622,7 +678,7 @@ export function createJapan(catalog, enter, notice, midori) {
       l = game.byId.get(r.id),
       { model, slot } = plan,
       m = models[model];
-    const q = game.quote(r, model, slot),
+    const q = game.quote(r, model, slot, true),
       f = game.forecast(r, model, slot),
       freight = m.freight;
     const a = game.demand(r, l?.fare),
@@ -651,6 +707,7 @@ export function createJapan(catalog, enter, notice, midori) {
         <div class="jp-between"><b>${m.title}</b><strong>${money(m.price)}</strong></div>
         <div class="jp-specs">${metric(capacity(m), 'Capacity')}${metric(f.speed + ' km/h', 'On this line')}${metric(n(100 * f.fill) + '%', 'Est. full')}</div>
       </div>
+      ${q.signal ? '<div class="jp-box jp-bundle">' + pair('Train', money(m.price)) + pair('Signals · room for ' + q.signal.slots + ' trains', money(q.signal.cash)) + '</div>' : ''}
       ${btn('cost', `<span>${icon('chart')} Estimated profit</span><b>${signProfit(f.profit)}/day</b>${icon('down')}`, 'jp-estimate')}
       ${
         costOpen
@@ -672,9 +729,9 @@ export function createJapan(catalog, enter, notice, midori) {
   const signProfit = (amount) => (amount > 0 ? '+' : '') + money(amount);
   function purchase() {
     if (!plan || !route) return '';
-    const q = game.quote(route, plan.model, plan.slot),
+    const q = game.quote(route, plan.model, plan.slot, true),
       l = game.byId.get(route.id);
-    const action = !l ? 'Build & run' : q.trade ? 'Trade in' : 'Add train';
+    const action = !l ? 'Build & run' : q.trade ? 'Trade in' : q.signal ? 'Upgrade & add' : 'Add train';
     const left = game.creative ? 'Free' : money(q.cash) + ' · ' + rail(q.rail);
     const need =
       game.s.cash < q.cash
@@ -720,9 +777,11 @@ export function createJapan(catalog, enter, notice, midori) {
   }
 
   function timetable(l, t, i) {
-    return `<div class="jp-caption">Departures</div>
+    return `${btn('departures', icon('clock') + ' Preview 24 hours ' + icon('right'), 'jp-primary jp-apply')}
+      <div class="jp-caption">Train ${i + 1} · Departures</div>
       <div class="jp-actions jp-timing">${timings.map((name, k) => btn('timing:' + i + ':' + k, name, t.pattern === k ? 'jp-picked' : '')).join('')}</div>
       <p>${['Next available path', '15% faster trips · 32% higher costs', 'Depart on 72-minute slots · 16% lower costs', 'Depart between 06:00–09:12 and 15:36–19:48'][t.pattern]}</p>
+      ${dispatchControls(game, l, t, i)}
       ${t.next !== null ? '<p>' + models[t.next].title + ' takes over at the next stop.</p>' : patterns(l, t, i)}
       ${t.loop ? '' : btn('guide', icon('route') + ' Connect the Kansai loop', 'jp-flat')}`;
   }
@@ -750,11 +809,12 @@ export function createJapan(catalog, enter, notice, midori) {
       return `${back('Routes')}<h2>${title(r)}</h2><p>Reach ${r.a} or ${r.b} to build this line.</p>${stations}${demand(r)}${demand(r, r.b)}`;
     if (!l && !plan) start(0);
     if (plan) return booking();
+    if (section === 'departures') return back('Schedule') + board(game, l, departures);
     const t = l.fleet[slot],
       m = models[t.model];
     const upgrade = `<div class="jp-actions jp-gap">
       ${t.next !== null || t.loop ? '' : btn('plan:' + slot, icon('rail') + ' Replace')}
-      ${l.fleet.length === 1 ? btn('plan:1', icon('plus') + ' Add train', 'jp-primary') : ''}
+      ${l.fleet.length < 8 ? btn('plan:' + l.fleet.length, icon('plus') + ' Add train', 'jp-primary') : ''}
       </div>`;
     if (section === 'usage') {
       const kind = focus ?? usage(game, l).focus;
@@ -767,15 +827,15 @@ export function createJapan(catalog, enter, notice, midori) {
     return `<div class="jp-between">
       ${back(loopGuide ? 'Kansai loop' : backTo === 'fleet' ? 'My trains' : 'Map')}
       <span class="jp-pill">${r.km} km · ${game.limit(r)} km/h</span></div>
-      ${l.fleet.length > 1 ? '<div class="jp-actions jp-kind">' + l.fleet.map((v, i) => btn('slot:' + i, icon('rail') + ' ' + models[v.model].code, i === slot ? 'jp-picked' : '')).join('') + '</div>' : ''}
+      ${selector(game, l, slot)}
       ${cover(game, l, slot)}
       <div class="jp-actions jp-switcher">${['Line', 'Schedule', 'Stats'].map((name, i) => btn('page:' + i, name, ['line', 'schedule', 'performance'][i] === section ? 'jp-picked' : '')).join('')}</div>
       ${
         section === 'schedule'
-          ? timetable(l, t, slot)
+          ? diagram(game, l, slot) + timetable(l, t, slot)
           : section === 'performance'
             ? linePerformance(l, t)
-            : `${capacityCard(game, l, +m.freight, false)}
+            : `${l.fleet.length > 1 ? diagram(game, l, slot) : ''}${capacityCard(game, l, +m.freight, false)}
       ${upgrade}
       ${t.next !== null ? '<p>' + models[t.next].title + ' takes over at the next stop.</p>' : ''}
       ${
@@ -852,7 +912,7 @@ export function createJapan(catalog, enter, notice, midori) {
     const items = models
       .flatMap((m, i) => {
         if (game.compatible(route, m) || (filter !== -1 && filter !== m.family)) return [];
-        const q = game.quote(route, i, plan.slot),
+        const q = game.quote(route, i, plan.slot, true),
           f = game.forecast(route, i, plan.slot);
         return [{ m, i, q, f }];
       })
@@ -881,7 +941,7 @@ export function createJapan(catalog, enter, notice, midori) {
   function render() {
     const s = game.s,
       goal = game.rewards.find((v) => !v.done);
-    const playing = trialResult ? 0 : s.rate;
+    const playing = trialResult || section === 'departures' ? 0 : s.rate;
     update(
       $('jp-bank'),
       btn(
@@ -974,11 +1034,15 @@ export function createJapan(catalog, enter, notice, midori) {
     }
     const target = e.target.closest('[data-j]');
     if (!target) return;
+    if (performance.now() < skipTap && target.closest('.jp-cover.is-compact')) return;
     const [cmd, arg, index, direction] = target.dataset.j.split(':'),
       i = Number(arg);
     const l = route && game.byId.get(route.id),
       t = l?.fleet[i];
     switch (cmd) {
+      case 'cycle':
+        turnLine(i);
+        break;
       case 'build':
         list();
         sheet();
@@ -1031,6 +1095,68 @@ export function createJapan(catalog, enter, notice, midori) {
       case 'to':
         journey.to = arg;
         focusJourney();
+        break;
+      case 'depart': {
+        const train = game.byId.get(i)?.fleet[Number(index)];
+        if (!train?.waiting) break;
+        trialResult = null;
+        waitingFor = train;
+        game.s.rate = 4;
+        toast('Running to ' + models[train.model].code + ' departure');
+        break;
+      }
+      case 'departures': {
+        stopWaiting();
+        const current = predict(game, l);
+        if (!current) {
+          toast("Can't preview this service");
+          break;
+        }
+        departures = { results: { current }, plan: 'current', group: 0 };
+        section = 'departures';
+        sheet('open');
+        top();
+        break;
+      }
+      case 'window':
+        departures.group = i;
+        break;
+      case 'preview':
+        if ((departures.results[arg] ??= predict(game, l, arg))) departures.plan = arg;
+        else toast('Unable to preview this schedule');
+        break;
+      case 'edit':
+        if (i !== route.id) pick({ home: i, slot: Number(index) });
+        slot = Number(index);
+        section = 'schedule';
+        departures = null;
+        render();
+        $('jp-scroll').querySelector('.jp-switcher')?.scrollIntoView({ block: 'start' });
+        break;
+      case 'spacing':
+        if (game.setFleetPattern(l, arg)) {
+          if (section === 'departures') section = 'schedule';
+          departures = null;
+          trialResult = null;
+          top();
+          toast('Updated ' + l.fleet.length + ' train' + (l.fleet.length > 1 ? 's' : ''));
+        }
+        break;
+      case 'signal':
+        if (game.signal(l)) {
+          toast('Signals ready · Room for ' + dispatch.limit(l) + ' trains');
+          trialResult = null;
+        }
+        break;
+      case 'priority':
+        if (game.prioritize(l, i) && trialResult) {
+          trialResult = null;
+          top();
+          toast('Dispatch priority saved');
+        }
+        break;
+      case 'phase':
+        game.setPhase(t, Number(index));
         break;
       case 'timing':
         if (trialResult) {
@@ -1099,7 +1225,9 @@ export function createJapan(catalog, enter, notice, midori) {
         atlas.focus(routes[28]);
         break;
       case 'speed':
+        waitingFor = null;
         trialResult = null;
+        if (section === 'departures') goBack();
         game.s.rate = i;
         break;
       case 'in':
@@ -1141,10 +1269,16 @@ export function createJapan(catalog, enter, notice, midori) {
         list('Company');
         break;
       case 'slot':
+        stopWaiting();
         slot = i;
         break;
       case 'page':
         section = ['line', 'schedule', 'performance'][i];
+        if (section === 'schedule') {
+          sheet('open');
+          render();
+          $('jp-scroll').querySelector('.jp-switcher')?.scrollIntoView({ block: 'nearest' });
+        }
         break;
       case 'usage': {
         const current = section;
@@ -1227,15 +1361,22 @@ export function createJapan(catalog, enter, notice, midori) {
         dialog.close();
         return;
       case 'order':
-        if (draft ? game.construct(draft, plan.model) : game.order(route.id, plan.model, plan.slot)) {
+        if (draft ? game.construct(draft, plan.model) : game.order(route.id, plan.model, plan.slot, true)) {
           if (draft) {
             draft = null;
             atlas.sketch(null);
             route = routes[route.id];
             atlas.focus(route);
           }
-          toast(l?.fleet[plan.slot]?.next != null ? 'Exchange booked' : title(route) + ' is running');
+          toast(
+            l?.fleet[plan.slot]?.next != null
+              ? 'Exchange booked'
+              : l?.fleet[plan.slot]?.waiting
+                ? models[plan.model].code + ' added to the timetable'
+                : title(route) + ' is running',
+          );
           slot = plan.slot;
+          homeLine = route.id;
           plan = null;
           trialResult = null;
           sheet();
@@ -1252,6 +1393,7 @@ export function createJapan(catalog, enter, notice, midori) {
         top();
         break;
       case 'plan':
+        stopWaiting();
         sheet('open');
         costOpen = false;
         trialResult = null;
@@ -1290,6 +1432,11 @@ export function createJapan(catalog, enter, notice, midori) {
   });
   function visit(t, mode, resuming = null) {
     if (!t || t.waiting) return;
+    if (mode === 'board' && !dispatch.canBoard(game, t)) {
+      toast('An arriving train needs the platform. Choose Ride to join this service.');
+      return;
+    }
+    waitingFor = null;
     const r = routes[t.edge],
       m = models[t.model],
       origin = t.reverse ? r.b : r.a,
@@ -1323,7 +1470,9 @@ export function createJapan(catalog, enter, notice, midori) {
       service: r.name,
       code: m.code,
       seed: r.id + 1,
-      tracks: game.byId.get(r.id).fleet.length,
+      track: t.track,
+      tracks: dispatch.tracks(game.byId.get(r.id)),
+      clearTo: dispatch.ahead(game, t)?.limit,
       profile: profile(r, t.reverse),
       start: size(origin),
       end: size(destination),
@@ -1359,29 +1508,40 @@ export function createJapan(catalog, enter, notice, midori) {
       fraction +=
         (dt * state.timeScale * t.duration * Math.min(shift.limit, models[t.model].speed)) /
         (3600 * shift.km);
-    } else if (!trialResult) fraction += ((dt * DAY) / 45) * game.s.rate;
+    } else if (!trialResult && section !== 'departures') fraction += ((dt * DAY) / 45) * game.s.rate;
     while (fraction >= 1) {
       game.step(shift?.t);
       fraction--;
+      if (waitingFor && !waitingFor.waiting) {
+        game.s.rate = 0;
+        fraction = 0;
+        toast(models[waitingFor.model].code + ' is ready · Choose Drive or Ride');
+        waitingFor = null;
+        refresh = 0;
+        save();
+      }
     }
-    if (shift?.tracks === 2) {
-      // Draw only a real second service occupying this corridor. Its
-      // progress uses the same tick interpolation as the moving map marker.
-      shift.passing = null;
+    if (shift) {
+      // Stop authority uses committed moves. The display can interpolate
+      // between them, but the cab never relies on a forecast to proceed.
+      const ahead = shift.done ? null : dispatch.ahead(game, shift.t);
+      shift.clearTo = ahead?.limit;
+      shift.leader = ahead ? models[ahead.train.model].code : null;
+      const near = [];
+      const sample = dispatch.positions(game, fraction, shift.edge);
       for (const line of game.lines)
         for (const train of line.fleet) {
           if (train === shift.t || train.edge !== shift.edge || train.waiting) continue;
           const reverse = train.reverse !== shift.reverse;
-          const progress = train.precise ?? (train.ticks + fraction) / train.duration;
-          const metres = (reverse ? 1 - progress : progress) * shift.km * 1000;
-          if (Math.abs(metres - state.position) < 940)
-            shift.passing = [
-              train.model,
-              metres,
-              reverse,
-              Math.min(models[train.model].speed, shift.limit) / 3.6,
-            ];
+          const fractionDone = sample.get(train);
+          const metres = (reverse ? 1 - fractionDone : fractionDone) * shift.km * 1000;
+          const distance = Math.abs(metres - state.position);
+          if (distance > 940) continue;
+          const speed = train.restricted ? 0 : Math.min(models[train.model].speed, shift.limit) / 3.6;
+          near.push({ distance, info: [train.model, metres, reverse, speed, train.track !== shift.track] });
         }
+      if (near.length > 3) near.sort((a, b) => a.distance - b.distance);
+      shift.passing = near.slice(0, 3).map((v) => v.info);
     }
     if (!shift) {
       events();
@@ -1394,6 +1554,7 @@ export function createJapan(catalog, enter, notice, midori) {
         city,
         via ? via.legs.map((v) => v.id) : loopGuide ? kansai : active?.loop.map((leg) => leg.id) || [],
         draft ? 'draw' : journey ? 'journey' : section === 'build' ? 'build' : 'map',
+        slot,
       );
       if ((refresh -= dt) <= 0) {
         render();
@@ -1428,6 +1589,7 @@ export function createJapan(catalog, enter, notice, midori) {
     deliver,
     shortcut(code) {
       if (dialog.open || archive.active || resume.open) return;
+      waitingFor = null;
       if (code === 'Escape') {
         if (route || city) goBack();
         else {

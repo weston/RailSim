@@ -1,4 +1,5 @@
 import { stationNames } from './wayfinding.js';
+import { dispatchChecks } from './dispatch-test.mjs';
 import { usage } from './capacity.js';
 import { trial } from './playbook.js';
 import { backup, decode } from './saves.js';
@@ -62,7 +63,7 @@ function expansion(models) {
   assert.ok(backup.restore(JSON.stringify(legacy)));
   assert.equal(backup.s.towns.Tokyo.growth, 7);
   assert.equal(backup.s.towns.Tokyo.platforms, 1);
-  assert.equal(backup.s.version, 2);
+  assert.equal(backup.s.version, 3);
   assert.equal(backup.lines[0].fleet[0].load, 212);
 
   // Follow a specific group via Tokyo. Only completed journeys earn goal credit.
@@ -211,6 +212,7 @@ function capacityChecks(models) {
 }
 
 export function exercise(models) {
+  dispatchChecks(models);
   capacityChecks(models);
   expansion(models);
   assert.equal(models.length, 48);
@@ -300,7 +302,7 @@ export function exercise(models) {
   for (const bad of [
     '{',
     valid.replace('"from":"Osaka"', '"from":"Tokyo"'),
-    valid.replace('"version":2', '"version":9'),
+    valid.replace('"version":3', '"version":9'),
     valid.replace('"model":3', '"model":99'),
   ]) {
     assert.ok(!copy.restore(bad));
@@ -386,12 +388,23 @@ export async function campaignTest(page, shot) {
     };
     if (!core.beginRun(3, 285, 212, false) || !core.useRoute(trace))
       throw Error('Cannot start Tokyo service');
-    core.passing(0, 240, true, 60);
+    core.passing(1, 0, 240, true, 60, true);
+    core.passing(2, 3, 360, false, 21, false);
+    core.assemble(2);
+    const leader = core.pose(2);
+    if (leader[3] < 0.98 || Math.abs(leader[15] - 360) > 0.1 || Math.abs(leader[16]) > 0.1)
+      throw Error('Following train left its track');
     core.assemble(1);
     const pose = core.pose(1);
     if (pose[3] > -0.98 || Math.abs(pose[15] - 240) > 0.1 || Math.abs(pose[16] - 12) > 0.1)
       throw Error('Opposing train left its track');
     core.command('warp', 96);
+    core.authority(1950);
+    for (let i = 0; i < 18; ++i) core.step(0.25, 0, 0, false, false, 0, 0);
+    const held = core.status();
+    if (held.position > 1950 || held.position < 1948 || held.speed !== 0 || !held.auto)
+      throw Error('Driver did not stop for the train ahead');
+    core.authority(-1);
     for (let i = 0; i < 365; ++i) core.step(0.25, 0, 0, false, false, 0, 0);
     const at = core.status();
     if (at.position < 514998 || at.speed !== 0 || !core.command('leave', 0)) throw Error('Missed Osaka');

@@ -22,6 +22,7 @@ import {
   settleContract,
 } from './strategy.js';
 import { routes as stock, cities as hubs, destinations } from './routes.js';
+import * as dispatch from './dispatch.js';
 
 export const DAY = 120;
 export const rates = [0, 1, 4, 12];
@@ -55,6 +56,8 @@ const blank = () => ({ income: 0, expenses: 0, riders: 0, tonnes: 0 });
 const line = (r) => ({
   id: r.id,
   fleet: [],
+  signals: 0,
+  priority: 0,
   fare: 1,
   queue: [
     [r.riders * 0.04, r.goods * 0.04],
@@ -71,6 +74,9 @@ const train = (model, edge) => ({
   edge,
   through: {},
   pattern: 0,
+  phase: 0,
+  track: 0,
+  restricted: false,
   waiting: false,
   wear: 0,
   ready: 0,
@@ -91,7 +97,7 @@ export class Network {
     this.cities = { ...hubs };
     this.events = [];
     this.s = {
-      version: 2,
+      version: 3,
       ...strategy(),
       clock: 0,
       rate: 1,
@@ -219,6 +225,41 @@ export class Network {
       return false;
     t.pattern = pattern;
     this.table = null;
+    return true;
+  }
+  setPhase(t, phase) {
+    if (!Number.isInteger(phase) || phase < 0 || phase > 5 || !this.setPattern(t, 2)) return false;
+    t.phase = phase;
+    return true;
+  }
+  setFleetPattern(l, plan) {
+    if (!l || this.byId.get(l.id) !== l || !['auto', 'express', 'space'].includes(plan)) return false;
+    if (plan === 'space') {
+      // Distribute departures by the end of the line each train will
+      // leave next. The first slot is the earliest arrival at that end.
+      for (const end of [false, true]) {
+        const group = l.fleet
+          .filter((t) => (t.waiting ? t.reverse : !t.reverse) === end)
+          .sort((a, b) => a.ready - b.ready);
+        group.forEach((t, i) => {
+          const first = Math.max(this.s.clock, group[0].ready);
+          this.setPhase(t, (first + Math.floor((i * 6) / group.length)) % 6);
+        });
+      }
+    } else for (const t of l.fleet) this.setPattern(t, plan === 'express' ? 1 : 0);
+    return true;
+  }
+  signal(l) {
+    if (!l || this.byId.get(l.id) !== l) return false;
+    const next = dispatch.upgrade(this, l);
+    if (!next?.ok || !this.pay(next.cash, next.rail)) return false;
+    l.signals = next.level;
+    this.table = null;
+    return true;
+  }
+  prioritize(l, value) {
+    if (!l || this.byId.get(l.id) !== l || ![0, 1, 2].includes(value)) return false;
+    l.priority = value;
     return true;
   }
   get lines() {
@@ -403,19 +444,23 @@ export class Network {
       0,
     );
   }
-  quote(r, model, slot = 0) {
+  quote(r, model, slot = 0, includeSignals = false) {
     const l = this.byId.get(r.id),
       m = this.models[model];
     const old = l?.fleet[slot];
-    const track = l ? (old ? 0 : Math.round(r.price * 0.55)) : r.price;
+    const track = l ? (!old && slot === 1 ? Math.round(r.price * 0.55) : 0) : r.price;
     const extension = m.length > r.platform && !l?.extended ? 25000 : 0;
     const trade = old ? Math.floor(this.models[old.model].price * 0.65) : 0;
-    const rail = (l ? (old ? 0 : Math.ceil(r.rail * 0.5)) : r.rail) + (extension ? 1 : 0);
-    const cash = track + extension + m.price - trade;
+    const signal = includeSignals && l && slot === dispatch.limit(l) ? dispatch.upgrade(this, l) : null;
+    const rail =
+      (l ? (track ? Math.ceil(r.rail * 0.5) : 0) : r.rail) + (extension ? 1 : 0) + (signal?.rail ?? 0);
+    const cash = track + extension + m.price - trade + (signal?.cash ?? 0);
     let reason = this.compatible(r, m);
     if (!this.connected(r)) reason = 'Connect ' + r.a + ' or ' + r.b + ' first';
-    else if (!Number.isInteger(slot) || slot < 0 || slot > 1 || slot > (l?.fleet.length || 0))
+    else if (!Number.isInteger(slot) || slot < 0 || slot > (l?.fleet.length || 0))
       reason = 'No track available';
+    else if (l && !signal && slot >= dispatch.limit(l))
+      reason = l.signals < 2 ? 'Upgrade signals first' : 'Fleet full';
     else if (old?.loop) reason = 'Switch back to shuttle first';
     else if (old?.next != null) reason = 'Train exchange pending';
     else if (old?.model === model) reason = 'Already in service';
@@ -424,15 +469,16 @@ export class Network {
       cash,
       rail,
       track,
+      signal,
       trade,
       extension,
       ok: !reason && (this.creative || (cash <= this.s.cash && rail <= this.s.rail)),
     };
   }
-  order(id, model, slot = 0) {
+  order(id, model, slot = 0, includeSignals = false) {
     const r = this.routes[id];
     if (!r || !this.models[model] || !Number.isInteger(id) || !Number.isInteger(model)) return false;
-    const q = this.quote(r, model, slot);
+    const q = this.quote(r, model, slot, includeSignals);
     if (!q.ok || !this.pay(q.cash, q.rail)) return false;
     let l = this.byId.get(id);
     if (!l) {
@@ -442,6 +488,7 @@ export class Network {
       this.reindex();
     }
     if (q.extension) l.extended = true;
+    if (q.signal) l.signals = q.signal.level;
     if (l.fleet[slot]) l.fleet[slot].next = model;
     else this.add(l, model);
     this.checkGoals();
@@ -467,7 +514,7 @@ export class Network {
   }
   add(l, model) {
     const t = train(model, l.id);
-    t.reverse = l.fleet.length > 0;
+    t.reverse = !!(l.fleet.length % 2);
     t.duration = this.service(this.routes[l.id], this.models[model], l.fare).duration;
     t.waiting = true;
     t.ready = this.s.clock;
@@ -481,24 +528,21 @@ export class Network {
     delete t.precise;
     delete t.speed;
     t.waiting = true;
+    t.restricted = false;
+    t.track = 0;
     t.load = t.pay = t.cost = t.ticks = 0;
     t.through = {};
   }
   // Purchases, manual arrivals and timetable changes share the same limits
   // as dispatch from the clock. Only clock steps count toward delay totals.
   occupied() {
-    const block = new Map(),
-      platform = new Map();
-    for (const line of this.lines)
-      for (const t of line.fleet) {
-        if (t.waiting) continue;
-        block.set(t.edge, (block.get(t.edge) || 0) + 1);
-        if (t.ticks === 0) {
-          const from = this.routes[t.edge][t.reverse ? 'b' : 'a'];
-          platform.set(from, (platform.get(from) || 0) + 1);
-        }
-      }
-    return { block, platform };
+    return dispatch.occupied(this);
+  }
+  delay(l, origin, track, platform) {
+    this.s.delays++;
+    if (origin) origin.delay++;
+    l.delayed++;
+    logHold(this, l, track, platform);
   }
   dispatch(t, slots = this.occupied()) {
     const l = this.byId.get(t.edge),
@@ -507,28 +551,17 @@ export class Network {
     const from = t.reverse ? r.b : r.a,
       origin = s.towns[from],
       m = this.models[t.model];
-    const period = s.clock % DAY;
-    const peak = (period >= 30 && period < 46) || (period >= 78 && period < 99);
     const queue = l.queue[+t.reverse];
-    const traffic = slots.block.get(l.id) || 0;
     const platform = slots.platform.get(from) || 0;
-    if (t.ready > s.clock || (t.pattern === 2 && period % 6 !== 0) || (t.pattern === 3 && !peak)) return;
-    const delayed = traffic >= l.fleet.length + (this.has('control') ? 1 : 0) || platform >= origin.platforms;
-    if (delayed) {
-      if (slots.clock) {
-        s.delays++;
-        origin.delay++;
-        l.delayed++;
-        logHold(
-          this,
-          l,
-          traffic >= l.fleet.length + (this.has('control') ? 1 : 0),
-          platform >= origin.platforms,
-        );
-      }
+    if (dispatch.nextWindow(t, s.clock) > s.clock) return;
+    const track = dispatch.path(this, l, t, slots);
+    if (track < 0 || platform >= origin.platforms) {
+      if (slots.clock) this.delay(l, origin, track < 0, platform >= origin.platforms);
       return;
     }
-    slots.block.set(l.id, traffic + 1);
+    t.track = track;
+    t.restricted = false;
+    dispatch.reserve(slots, t);
     slots.platform.set(from, platform + 1);
     delete t.precise;
     delete t.speed;
@@ -564,6 +597,7 @@ export class Network {
       Math.round(stats.cost * (t.pattern === 1 ? 1.32 : t.pattern === 2 ? 0.84 : 1)) + (service ? 1250 : 0);
     if (service) t.wear = 0;
     t.ready = s.clock + t.duration - 1 + (service ? 2 : 0);
+    this.onDispatch?.(t, l);
   }
   arrive(t, slots = null) {
     if (t.waiting) return;
@@ -650,20 +684,45 @@ export class Network {
         }
       }
     }
-    const slots = { block: new Map(), platform: new Map(), clock: true };
-    const pending = [];
-    for (const l of this.lines)
-      for (const t of l.fleet) {
-        if (!t.waiting && t !== held) {
-          delete t.precise;
-          delete t.speed;
-          if (++t.ticks >= t.duration) this.arrive(t, slots);
-        }
-        if (t.waiting) {
-          if (t !== held) pending.push(t);
-        } else slots.block.set(t.edge, (slots.block.get(t.edge) || 0) + 1);
+    // Move leaders first. A fast train may only use space that the train
+    // ahead has actually vacated, including a player who stops mid-route.
+    const lanes = new Map();
+    for (const home of this.lines)
+      for (const t of home.fleet) {
+        if (t.waiting) continue;
+        const lane = t.edge * 2 + t.track;
+        if (!lanes.has(lane)) lanes.set(lane, []);
+        lanes.get(lane).push(t);
       }
-    pending.sort((a, b) => a.ready - b.ready);
+    for (const trains of lanes.values()) {
+      if (trains.length > 1) trains.sort((a, b) => dispatch.progress(b) - dispatch.progress(a));
+      const edge = this.byId.get(trains[0].edge);
+      const gap = dispatch.separation(this, edge);
+      let bound = 1;
+      for (const t of trains) {
+        if (t !== held) {
+          t.restricted = (t.ticks + 1) / t.duration > bound + 1e-9;
+          if (t.restricted) {
+            this.delay(edge, null, true, false);
+            if (t.speed !== undefined) t.speed = 0;
+          } else {
+            delete t.precise;
+            delete t.speed;
+            if (++t.ticks >= t.duration) {
+              this.arrive(t, true);
+              bound = 1 - gap;
+              continue;
+            }
+          }
+        }
+        bound = dispatch.progress(t) - gap;
+      }
+    }
+    const slots = this.occupied();
+    slots.clock = true;
+    const pending = [];
+    for (const home of this.lines) for (const t of home.fleet) if (t.waiting && t !== held) pending.push(t);
+    pending.sort((a, b) => dispatch.priority(this, a) - dispatch.priority(this, b));
     for (const t of pending) this.dispatch(t, slots);
     for (const city of this.hubs.keys()) s.towns[city].flow *= 0.988;
     if (++s.clock % DAY === 0) {
@@ -688,6 +747,17 @@ export class Network {
           l.fleet = l.fleet.map((t) => ({ ...train(t.model, t.edge), ...t }));
         }
       }
+      const legacy = s.version === 2;
+      if (legacy) {
+        s.version = 3;
+        for (const l of s.lines) {
+          l.signals = l.priority = 0;
+          for (const t of l.fleet) {
+            t.phase = t.track = 0;
+            t.restricted = false;
+          }
+        }
+      }
       const routes = [...stock],
         cities = { ...hubs };
       if (!Array.isArray(s.custom) || s.custom.length > 32) return false;
@@ -706,7 +776,7 @@ export class Network {
       const nat = (n) => Number.isSafeInteger(n) && n >= 0;
       const ledger = (d) => Object.keys(blank()).every((k) => nat(d[k]));
       if (
-        s.version !== 2 ||
+        s.version !== 3 ||
         ![0, 1, 2].includes(s.mode) ||
         ![s.delays, s.debt, s.transfers, s.transshipments, s.lost, s.fulfilled].every(nat) ||
         !s.records ||
@@ -782,7 +852,10 @@ export class Network {
           ) ||
           typeof l.extended !== 'boolean' ||
           !Array.isArray(l.fleet) ||
-          ![1, 2].includes(l.fleet.length)
+          ![0, 1, 2].includes(l.signals) ||
+          ![0, 1, 2].includes(l.priority) ||
+          l.fleet.length < 1 ||
+          l.fleet.length > dispatch.limit(l)
         )
           return false;
         used.add(l.id);
@@ -796,6 +869,11 @@ export class Network {
             (l.extended || this.models[i].length <= r.platform);
           if (
             ![0, 1, 2, 3].includes(t.pattern) ||
+            !nat(t.phase) ||
+            t.phase >= 6 ||
+            ![0, 1].includes(t.track) ||
+            typeof t.restricted !== 'boolean' ||
+            (t.waiting && (t.track || t.restricted || t.precise !== undefined)) ||
             !nat(t.ready) ||
             !nat(t.wear) ||
             typeof t.waiting !== 'boolean' ||
@@ -807,7 +885,11 @@ export class Network {
             (t.waiting && (t.load || t.pay || t.cost || t.ticks)) ||
             (t.speed !== undefined &&
               (!Number.isFinite(t.speed) || t.speed < 0 || t.speed > 600 || t.precise === undefined)) ||
-            (t.precise !== undefined && (!Number.isFinite(t.precise) || t.precise < 0 || t.precise >= 1)) ||
+            (t.precise !== undefined &&
+              (!Number.isFinite(t.precise) ||
+                t.precise < 0 ||
+                t.precise >= 1 ||
+                Math.floor(t.precise * t.duration) !== t.ticks)) ||
             !fits(t.model) ||
             (t.next !== null && !fits(t.next)) ||
             typeof t.reverse !== 'boolean' ||
@@ -861,6 +943,7 @@ export class Network {
         const train = s.lines.find((l) => l.id === resume.home)?.fleet[resume.slot];
         if (!train || train.waiting) return false;
       }
+      if (!dispatch.validateLanes(s, routes, this.models, legacy)) return false;
       // The canvas and editor keep references to these two collections.
       // Only change them once every aspect of a backup has passed validation.
       for (const key of Object.keys(this.cities)) delete this.cities[key];

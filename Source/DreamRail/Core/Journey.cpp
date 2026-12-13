@@ -38,7 +38,9 @@ Frame carriage(double distance,int index,const Spec& spec,double offset,const Co
     return frame;
 }
 void Motion::advance(const Spec& s,const Controls& input,double dt,int direction,double freightTonnes,const Corridor* line) {
-    const double end=line?line->distance:endOfLine;
+    const double terminal=line?line->distance:endOfLine;
+    const bool following=line&&direction>0&&line->authority>=0&&line->authority<terminal;
+    const double end=following?std::clamp(line->authority,position,terminal):terminal;
     if(input.brake) automatic=false;
     if((input.power || automatic) && !input.brake) open=false;
     if(speed>0) open=false;
@@ -59,7 +61,7 @@ void Motion::advance(const Spec& s,const Controls& input,double dt,int direction
     double next=std::max(0.,speed+acceleration*dt);
     position=std::clamp(position+direction*.5*(speed+next)*dt,0.,end);
     speed=(direction>0?position>=end:position<=0)?0.:next;
-    if(!speed){acceleration=0;if(distance<2.)automatic=false;}
+    if(!speed){acceleration=0;if(!following&&distance<2.)automatic=false;}
 }
 double Journey::length()const{return line?line->distance:endOfLine;}
 bool Journey::atPlatform()const{return run.speed==0 && (run.position==0||(line&&run.position>=length()-2.));}

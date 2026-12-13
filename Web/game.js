@@ -444,6 +444,7 @@ async function play() {
         manual && (keys.has('ArrowDown') || keys.has('Space') || held.has('brake') || !!pad.brake);
       sound.update(manual && !film.frozen, keys.has('KeyH') || held.has('horn') || !!pad.horn);
       if (stick && state.view !== 0 && state.view !== 6) resetStick();
+      if (shift) core.authority(shift.clearTo ?? -1);
       const camera = core.step(
         dt,
         +keys.has('KeyW') - keys.has('KeyS') + (pad.forward || 0) + (stick?.forward || 0),

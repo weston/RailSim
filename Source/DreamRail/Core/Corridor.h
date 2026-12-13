@@ -16,6 +16,9 @@ class Corridor {
 public:
     std::vector<Survey> terrain;
     double distance=0,base=0,boarding=-12.6;
+    // Moving end of the reserved path in metres. A negative value means
+    // that the destination is the next compulsory stop.
+    double authority=-1;
     int seed=0,departure=0,arrival=0,tracks=1;
     std::array<int,2> industry{};
     bool urban(int segment)const;

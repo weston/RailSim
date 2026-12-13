@@ -200,7 +200,7 @@ export function createHud(catalog) {
     const brakes = drive && control;
     return `<div id="speed" class="glass">
       <div class="speed-readout"><strong id="kph"></strong><span>km/h</span></div>
-      <div class="speed-caption"><b>${title(d)}</b><small id="travel"></small></div>
+      <div class="speed-caption"><b>${title(d)}</b><small id="travel"></small><small id="block-warning" hidden></small></div>
       <div class="track"><div id="where"></div></div></div>
       ${auxiliary ? '<div class="trip-tools glass">' + auxiliary + '</div>' : ''}
       ${stick}
@@ -356,6 +356,15 @@ export function createHud(catalog) {
     } else if (!s.editing) {
       const train = s.trains[s.active];
       write('kph', Math.round(s.speed));
+      const warning = $('block-warning');
+      const remaining = s.shift?.clearTo - s.position;
+      warning.hidden = !(remaining < Math.max(1800, s.speed ** 2 / 18 + 700));
+      if (!warning.hidden) {
+        warning.textContent =
+          remaining < 6
+            ? 'Waiting for ' + s.shift.leader
+            : s.shift.leader + ' ahead · ' + Math.round(remaining) + ' m clear';
+      }
       write(
         'travel',
         (s.shift

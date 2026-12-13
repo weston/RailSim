@@ -1741,3 +1741,353 @@ button.jp-primary {
     font-size: 17px;
   }
 }
+
+/* The roster identifies train numbers on the track display. */
+.jp-roster {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: 5px;
+  margin: 12px 0;
+}
+.jp-roster button {
+  padding: 5px 6px;
+  display: flex;
+  gap: 5px;
+  flex-direction: column;
+  font-size: 11px;
+  letter-spacing: -0.01em;
+  min-width: 0;
+}
+.jp-roster button > span:first-child {
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.jp-roster b {
+  display: inline-grid;
+  place-items: center;
+  border-radius: 5px;
+  margin-right: 4px;
+  width: 17px;
+  height: 17px;
+  background: #172f43;
+  color: white;
+  font-size: 11px;
+}
+.jp-roster .jp-bar {
+  height: 4px;
+  width: 90%;
+}
+.jp-signal-panel {
+  background: linear-gradient(135deg, #183c4c, #0b2431);
+  color: #fff;
+  border-radius: 17px;
+  padding: 12px 16px 13px;
+  margin: 12px 0;
+}
+.jp-signal-panel .jp-between {
+  font-size: 14px;
+  align-items: center;
+}
+.jp-signal-panel small {
+  font-size: 11px;
+  color: #bcdae3;
+}
+.jp-signal-panel .jp-signature small {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+.jp-signal-panel svg {
+  width: 16px;
+  height: 16px;
+}
+.jp-lane {
+  display: flex;
+  align-items: center;
+  gap: 23px;
+  min-height: 46px;
+}
+.jp-lane > span {
+  height: 6px;
+  flex: 1;
+  position: relative;
+  border-block: 2px solid #91abbd;
+}
+.jp-lane > span::after {
+  content: '';
+  display: block;
+  position: absolute;
+  inset: -6px 0;
+  background: linear-gradient(to right, #92b1be 0px 2px, transparent 2px) repeat-x;
+  background-size: calc(100% / var(--sections)) 100%;
+  border-right: 2px solid #92b1be;
+}
+.jp-lane .jp-indicator {
+  height: 10px;
+  width: 10px;
+  border-radius: 50%;
+  background: #53e99c;
+  box-shadow: 0 0 0 4px #3abf8844;
+}
+.jp-lane .jp-indicator.stopped {
+  background: #ef8d66;
+  box-shadow: 0 0 0 4px #a94f394d;
+}
+#japan .jp-unit {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  z-index: 1;
+  padding: 0;
+  left: var(--at);
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 44px;
+  height: 44px;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.jp-unit i {
+  font-size: 14px;
+  font-weight: 800;
+  font-style: normal;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 11px;
+  background: #dbf2fe;
+  color: #132f44;
+  min-width: 31px;
+  height: 25px;
+  letter-spacing: 1px;
+}
+.jp-unit.is-selected i {
+  outline: 2px solid #6df7d7;
+  outline-offset: 3px;
+}
+.jp-unit i.cargo {
+  background: #ffca77;
+}
+.jp-unit i.hold {
+  background: #f79275;
+}
+.jp-yard {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-bottom: 7px;
+}
+#japan .jp-yard button {
+  padding-inline: 7px;
+  color: #cfe7f3;
+  background: #294654;
+  font-size: 11px;
+  gap: 4px;
+}
+#japan .jp-yard button.active {
+  color: #85efd8;
+  box-shadow: inset 0 0 0 1px #85efd8;
+}
+.jp-phase {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.jp-signal-buy,
+.jp-priority {
+  margin-top: 12px;
+}
+.jp-signal-buy strong {
+  font-size: 12px;
+  white-space: nowrap;
+}
+.jp-priority button {
+  font-size: 12px;
+  white-space: normal;
+  padding-inline: 4px;
+}
+.jp-bundle {
+  background: #e6f4ec;
+}
+@media (max-width: 369px) {
+  .jp-roster {
+    gap: 4px;
+  }
+  .jp-roster button {
+    font-size: 10px;
+    padding-inline: 2px;
+  }
+  .jp-roster b {
+    margin-right: 2px;
+    width: 14px;
+  }
+  .jp-lane {
+    gap: 15px;
+  }
+  .jp-signal-panel {
+    padding-inline: 10px;
+  }
+}
+
+#japan .jp-apply {
+  width: 100%;
+  gap: 7px;
+  font-size: 14px;
+}
+.jp-choices {
+  margin-top: 10px;
+}
+.jp-paging {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+}
+#japan .jp-paging .jp-link {
+  color: var(--ink);
+  padding: 0 3px;
+  font-size: 16px;
+}
+.jp-cover.is-compact .jp-photo {
+  touch-action: pan-y;
+}
+@media (max-width: 369px) {
+  #japan .jp-paging .jp-link {
+    font-size: 13px;
+  }
+  .jp-paging {
+    gap: 0;
+  }
+}
+#japan .jp-choices button {
+  padding-inline: 4px;
+  font-size: 13px;
+}
+.jp-outlook {
+  margin-bottom: 6px;
+}
+.jp-results {
+  font-size: 13px;
+  gap: 4px;
+  margin: 8px 0 14px;
+}
+.jp-results b {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.jp-results svg {
+  width: 18px;
+  height: 18px;
+}
+.jp-results strong {
+  font-size: 12px;
+}
+.jp-up {
+  color: #006b55;
+}
+#jp-scroll .jp-down {
+  color: #ae3528;
+}
+.jp-slots {
+  background: #0f3042;
+  color: white;
+  padding: 12px 14px;
+  border-radius: 16px;
+  margin: 12px 0 16px;
+  font-size: 13px;
+}
+.jp-slots small {
+  color: #c0d4df;
+  font-size: 11px;
+}
+.jp-columns {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  margin: 9px 0;
+  gap: 3px;
+}
+#japan .jp-columns button {
+  flex-direction: column;
+  background: #193f53;
+  padding: 10px 2px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: #d0e4ed;
+  border-radius: 10px;
+  gap: 6px;
+  width: 100%;
+  box-shadow: none;
+}
+#japan .jp-columns .jp-current {
+  background: #255268;
+  color: white;
+  box-shadow: inset 0 0 0 2px #73ecdb;
+}
+.jp-frequency {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  height: 56px;
+  width: 70%;
+  justify-content: flex-end;
+  gap: 4px;
+}
+.jp-frequency[data-direction='0'] {
+  flex-direction: column-reverse;
+  justify-content: flex-start;
+}
+.jp-frequency i {
+  width: 100%;
+  background: #5be3bb;
+  border-radius: 3px 3px 0 0;
+}
+.jp-frequency[data-direction='1'] i {
+  background: #79c7fe;
+  border-radius: 0 0 3px 3px;
+}
+.jp-frequency b {
+  color: white;
+  font-size: 12px;
+}
+#japan .jp-departure {
+  padding: 10px;
+  gap: 8px;
+}
+.jp-departure b {
+  font-size: 13px;
+}
+.jp-time-chip {
+  font-variant-numeric: tabular-nums;
+  background: #def8ef;
+  color: #006d57;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  font-size: 13px;
+  padding: 8px 6px;
+}
+.jp-time-chip.inbound {
+  background: #e0effe;
+  color: #155489;
+}
+.jp-departure .jp-right {
+  min-width: 74px;
+}
+@media (max-width: 369px) {
+  .jp-slots {
+    padding-inline: 8px;
+  }
+  #japan .jp-columns button {
+    font-size: 10px;
+  }
+  .jp-results,
+  .jp-departure b {
+    font-size: 11px;
+  }
+  .jp-time-chip {
+    font-size: 11px;
+  }
+}

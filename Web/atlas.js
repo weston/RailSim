@@ -1,3 +1,4 @@
+import { positions } from './dispatch.js';
 import { destinations } from './routes.js';
 import { coast } from './coast.js';
 import { file } from './files.js';
@@ -472,21 +473,29 @@ export function createAtlas(canvas, game, pick) {
     miniMap();
   }
 
-  function vehicle(l, train, slot, fraction) {
+  function vehicle(l, train, slot, ratio, selected) {
     const points = lines.find((v) => v.r.id === train.edge)?.path;
     if (!points) return;
-    const ratio = train.waiting
-      ? 0
-      : (train.precise ?? Math.min(1, (train.ticks + fraction) / train.duration));
     const p = along(points, train.reverse ? 1 - ratio : ratio);
     if (p[0] < -40 || p[0] > w + 40 || p[1] < -40 || p[1] > h + 40) return;
     const model = game.models[train.model];
+    const numbered = l.fleet.length > 1;
     const big =
       mode === 'map' &&
       layer === 'lines' &&
+      (!numbered || selected || (w > 680 && h > 420 && l.fleet.length < 4)) &&
+      (!numbered || h > 165) &&
       (game.count <= 3 || l.id === selection?.id || z > 12) &&
       !drawing;
-    const color = train.waiting ? gold : model.freight ? '#ffc35b' : '#f6fffa';
+    const color = train.restricted
+      ? '#ff9874'
+      : train.waiting
+        ? gold
+        : model.freight
+          ? '#ffc35b'
+          : selected && numbered
+            ? mint
+            : '#f6fffa';
     const r = big ? 16 : 6;
     let loc = p;
     if (big) {
@@ -545,7 +554,11 @@ export function createAtlas(canvas, game, pick) {
       c.stroke();
       c.fillStyle = night;
       c.beginPath();
-      if (model.freight) {
+      if (numbered) {
+        c.font = '800 18px system-ui';
+        c.textAlign = 'center';
+        c.fillText(slot + 1, 0, 6);
+      } else if (model.freight) {
         c.roundRect(-10, -8, 20, 16, 2);
         c.fill();
         c.fillStyle = color;
@@ -567,6 +580,7 @@ export function createAtlas(canvas, game, pick) {
       c.save();
       c.translate(...p);
       c.rotate(Math.atan2(q[1] - p[1], q[0] - p[0]));
+      if (numbered) c.translate(0, -4);
       c.beginPath();
       c.roundRect(-7, -4, 14, 8, [1, 4, 4, 1]);
       c.fillStyle = color;
@@ -580,7 +594,7 @@ export function createAtlas(canvas, game, pick) {
     }
     if (!drawing && mode === 'map') trains.push({ p: loc, r: big ? 23 : 10, home: l.id, slot });
   }
-  function draw(r, fraction, city, highlighted, view = 'map') {
+  function draw(r, fraction, city, highlighted, view = 'map', selectedSlot = -1) {
     if (highlight.join() !== highlighted.join() || mode !== view || origin !== city || selection !== r) {
       highlight = highlighted;
       mode = view;
@@ -643,10 +657,27 @@ export function createAtlas(canvas, game, pick) {
       circle(link.p, 12, gold, night, 2, c);
     }
     trains = [];
-    for (const l of game.lines) l.fleet.forEach((t, i) => vehicle(l, t, i, fraction));
+    const sample = positions(game, fraction);
+    const active = r && game.byId.get(r.id)?.fleet[selectedSlot];
+    for (const l of game.lines)
+      l.fleet.forEach((t, i) => {
+        if (t !== active) vehicle(l, t, i, sample.get(t), false);
+      });
+    if (active) vehicle(game.byId.get(r.id), active, selectedSlot, sample.get(active), true);
   }
   function hit(p, touch = false, onlyCity = false) {
-    if (!onlyCity) for (const train of trains) if (distance(p, train.p) < train.r) return train;
+    if (!onlyCity) {
+      let nearest = null,
+        d = Infinity;
+      for (const train of trains) {
+        const delta = distance(p, train.p);
+        if (delta <= d && delta < train.r) {
+          nearest = train;
+          d = delta;
+        }
+      }
+      if (nearest) return nearest;
+    }
     const city = labels.find(
       (l) =>
         Math.abs(p[0] - l.a) < l.width / 2 + (touch ? 4 : 0) &&
