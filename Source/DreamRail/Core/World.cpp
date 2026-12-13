@@ -1,4 +1,5 @@
 #include "Geometry.h"
+#include "Company.h"
 #include <algorithm>
 
 namespace rail {
@@ -162,19 +163,22 @@ Model buildStation(){
     }
     return m;
 }
-Model buildLandscape(int segment) {
-    Model m; Noise rng{uint32_t(segment+17)*399421u};
-    double start=segment*160.;
-    for(int i=0;i<160;i+=4) {
+namespace {
+Frame parallel(double s,double offset){
+    auto f=track(s);f.origin.y+=offset;return f;
+}
+void railway(Model& m,double start,int span,double offset){
+    auto line=[&](double d){return parallel(d,offset);};
+    for(int i=0;i<span;i+=4) {
         double s=start+i;
-        Frame a=track(s),b=track(s+4);
+        Frame a=line(s),b=line(s+4);
         auto strip=[&](Surface mat,double y1,double z1,double y2,double z2){
             m.quad(mat,a.point({0,y1,z1}),b.point({0,y1,z1}),b.point({0,y2,z2}),a.point({0,y2,z2}));
         };
         strip(Gravel,-2,-.35,2,-.35);
         for(int sign:{-1,1}){
             strip(Gravel,sign*2.,-.35,sign*3.38,-.91);
-            strip(Grass,sign*3.38,-.91,sign*110.,-1.06);
+            if(!offset)strip(Grass,sign*3.38,-.91,sign*110.,-1.06);
             double y=sign*.753;
             for(double z:{-.19,-.073,0.})strip(z==0?Silver:Rust,y-.037,z,y+.037,z);
             for(double offset:{-.037,.037}){
@@ -182,13 +186,115 @@ Model buildLandscape(int segment) {
                 strip(Rust,y+offset*.38,-.19,y+offset*.38,-.073);
             }
         }
-        if(i%40==0)catenary(m,s);
+        if(i%40==0){
+            if(!offset)catenary(m,s);
+            else{
+                m.beam(Zinc,a.point({0,7.15,-1.15}),a.point({0,7.15,7.55}),.24,.24);
+                m.beam(Iron,a.point({0,7.15,7.12}),a.point({0,-.72,7.12}),.16,.2);
+                m.beam(Alloy,a.point({0,7.15,6.05}),a.point({0,3.3,7.12}),.11,.15);
+                m.beam(Zinc,a.point({0,-.52,7.12}),a.point({0,-.52,5.57}),.08,.08);
+                m.beam(Iron,a.point({0,-.52,5.57}),a.point({0,0,5.3}),.04,.04);
+                for(int k=0;k<5;k++){
+                    V q=a.point({0,-.52,6.24+k*.1});
+                    m.tube(Linen,q,q+V{0,0,.06},.11,8);
+                }
+            }
+        }
+        if(offset){
+            double wire=6.64-.53*std::sin(pi*(i%40)/40.);
+            double next=6.64-.53*std::sin(pi*((i+4)%40)/40.);
+            m.beam(Iron,a.point({0,0,5.3}),b.point({0,0,5.3}),.031,.024);
+            m.beam(Iron,a.point({0,0,wire}),b.point({0,0,next}),.024,.024);
+            m.beam(Iron,a.point({0,0,wire}),a.point({0,0,5.3}),.016,.016);
+        }
     }
-    for(int i=0;i<250;i++){
-        Frame f=track(start+.64*i);
+    for(int i=0;i<int(span/.64);i++){
+        Frame f=line(start+.64*i);
         m.beam(Concrete,f.point({0,-1.27,-.264}),f.point({0,1.27,-.264}),.255,.156);
         for(double y:{-.753,.753})m.beam(Iron,f.point({0,y-.126,-.17}),f.point({0,y+.126,-.17}),.21,.049);
     }
+}
+void platformStop(Model& m,double end,double offset,Surface sign){
+    for(int n=-110;n<10;n+=2){
+        Frame a=parallel(end+n,offset),b=parallel(end+n+2,offset);
+        auto beam=[&](Surface mat,double y,double z,double w,double h){
+            m.beam(mat,a.point({0,y,z}),b.point({0,y,z}),w,h);
+        };
+        beam(Concrete,4.165,.15,4.73,2.18);
+        beam(Tile,4.165,1.25,4.73,.04);
+        beam(Yellow,2.46,1.285,.34,.03);
+        beam(Alloy,1.81,1.19,.06,.11);
+        beam(Linen,2.99,1.28,.09,.02);
+        for(double z:{1.6,2.,2.4})beam(Iron,6.38,z,.05,.05);
+        m.beam(Alloy,a.point({0,6.38,1.26}),a.point({0,6.38,2.44}),.065,.065);
+        if(n< -84 || n>=-12)continue;
+        beam(Zinc,4.,5.53,5.21,.18);
+        beam(sign==Hinode?Rust:Blue,1.41,5.41,.14,.32);
+        beam(Iron,3.31,5.27,.17,.26);
+        beam(Light,3.31,5.119,.115,.045);
+        if(n%8)continue;
+        m.beam(Zinc,a.point({0,5.4,1.26}),a.point({0,5.4,5.51}),.3,.33);
+        m.beam(Alloy,a.point({0,5.4,4.13}),a.point({0,2.18,5.41}),.14,.17);
+        m.beam(Iron,a.point({0,1.51,5.42}),a.point({0,6.43,5.42}),.19,.19);
+        if(n%16){
+            for(int i=0;i<5;i++)m.beam(Oak,a.point({1,5.46+i*.1,1.72}),a.point({4,5.46+i*.1,1.72}),.085,.06);
+            for(int i:{1,4})m.box(Iron,a.point({double(i),5.64,1.51}),{.12,.46,.44});
+            continue;
+        }
+        auto pt=[&](double y,double z){return a.point({2,y,z});};
+        for(double y:{2.91,4.9})m.beam(Iron,pt(y,5.49),pt(y,4.79),.05,.05);
+        m.quad(sign,pt(5.06,4.78),pt(2.78,4.78),pt(2.78,4.14),pt(5.06,4.14));
+        auto& v=m.meshes[sign].vertices;
+        v[v.size()-4].u=v.back().u=1;
+        v[v.size()-3].u=v[v.size()-2].u=0;
+        v[v.size()-2].v=v.back().v=1;
+    }
+}
+}
+Model buildServiceSection(int index,int section){
+    Model m;
+    double offset=serviceOffset(index);
+    bool last=section==lineSections-1;
+    railway(m,-120+360*section,last?332:360,offset);
+    if(!section || last){
+        platformStop(m,last?endOfLine:0.,offset,last?Hinode:Midori);
+        double s=last?1287.:-116.;
+        Frame f=parallel(s,offset);
+        for(double y:{-.75,.75})for(double x:{-1.,1.})
+            m.beam(Rust,f.point({x,y,0}),f.point({0,y,1.13}),.21,.22);
+        m.beam(RedLight,f.point({0,-1.4,1.1}),f.point({0,1.4,1.1}),.14,.21);
+    }
+    return m;
+}
+// Build each block once when the arrival threshold is crossed.
+Model buildDistrict(int town,int level){
+    Model m;
+    double s=(town?endOfLine:0.)-95+level*29;
+    Noise rng{uint32_t(973+town*114+level)};
+    for(double dx:{0.,14.}){
+        auto f=track(s+dx);
+        house(m,f.point({0,49,-1.13}),.89+.19*rng(),level%2);
+        house(m,f.point({0,62,-1.13}),.9+.21*rng(),(level+1)%2);
+        m.beam(Tile,f.point({-7,55,-.83}),f.point({7,55,-.83}),3.37,.09);
+        m.beam(Concrete,f.point({-7,42,-.86}),f.point({7,42,-.86}),3.8,.18);
+        sugi(m,f.point({5.8,46,-1.12}),7.+rng()*3,rng);
+    }
+    return m;
+}
+Model buildLandscape(int segment) {
+    Model m; Noise rng{uint32_t(segment+17)*399421u};
+    if(segment==-1 || segment==8){
+        double x=segment==-1?-160.:1440.;
+        double sign=segment==-1?-1.:1.;
+        for(int i=0;i<25;i++){
+            double a=x+sign*i*16,b=a+sign*16;
+            m.quad(Grass,{a,-200,-1.14},{b,-200,-1.14},{b,300,-1.14},{a,300,-1.14});
+            if(i%4==0)for(int j=-14;j<18;++j)
+                sugi(m,{a+rng()*16,j*8.+rng()*5,-1.14},9+rng()*16,rng);
+        }
+    }
+    double start=segment*160.;
+    railway(m,start,160,0);
     for(int side:{-1,1}) {
         auto ridge=[&](double x,int layer) {
             double y=side*(76+layer*49+13*std::sin(.027*x+side*layer));
@@ -200,17 +306,18 @@ Model buildLandscape(int segment) {
         for(int i=0;i<4;++i){
             double s=start+20.+40*i;
             Frame f=track(s);
-            if(s>42.){
+            if(s>42. && side<0){
                 double y=side*25.;
                 m.quad(i%3?Field:Water,f.point({-19,y-15,-.74}),f.point({19,y-15,-.74}),f.point({19,y+15,-.74}),f.point({-19,y+15,-.74}));
                 for(int j=0;j<50;j++)m.beam(i%3?SunLeaf:Field,f.point({-19,y-14.7+.59*j,-.71}),f.point({19,y-14.7+.59*j,-.71}),.09,.095);
             }
-            if(rng()>.32)house(m,f.point({0,side*(44.+rng()*12.),-1.12}),.84+.29*rng(),int(rng()>.5));
+            if(rng()>.32 && (side<0 || (s>55 && s<1150)))house(m,f.point({0,side*(44.+rng()*12.),-1.12}),.84+.29*rng(),int(rng()>.5));
         }
         for(int i=0;i<91;i++){
             double s=start+rng()*160;
             double far=60+rng()*38;
             if(s>55 && i%6==0)far=side<0?11+rng()*5:41+rng()*3;
+            if(side>0 && (s<55 || s>1150))far=72.+rng()*24;
             sugi(m,track(s).point({0,side*far,-1.15}),6+rng()*15,rng);
         }
     }

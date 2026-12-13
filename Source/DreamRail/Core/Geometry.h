@@ -5,7 +5,7 @@ namespace rail {
 enum Surface {
     Paint, Shell, Stripe, Glazing, Seal, Silver, Alloy, Iron, Rubber, Light, RedLight,
     Linen, Fabric, Carpet, Oak, Console, Display, Concrete, Gravel, Grass, Tile, Yellow, Rust,
-    Roof, Zinc, Blue, Moss, Pine, Leaf, SunLeaf, Field, Water, Timber, Plaster, Shadow, Needles, Board, Body, Count
+    Roof, Zinc, Blue, Moss, Pine, Leaf, SunLeaf, Field, Water, Timber, Plaster, Shadow, Needles, Board, Body, Midori, Hinode, Count
 };
 struct PBR { const char* name; unsigned rgb; float metal,rough,alpha=1,glow=0; const char* map=""; };
 PBR material(Surface id,const Spec& spec);
@@ -30,6 +30,9 @@ Model buildPointer();
 inline V speedDial(Spec s){return {-s.nose()+.937,.22*s.halfWidth()/1.65,2.736+s.cabRise()};}
 inline double speedAngle(double mps){return (124.-248.*(mps*3.6/200.))*pi/180.;}
 Model buildStation();
+inline constexpr int lineSections=4;
+Model buildServiceSection(int index,int section);
+Model buildDistrict(int town,int level);
 Model buildLandscape(int segment);
 inline std::array<double,4> axles(const Spec& s){
     double offset=s.conventional()?3.15:4.7;

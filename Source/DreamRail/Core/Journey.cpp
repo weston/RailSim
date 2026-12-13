@@ -27,24 +27,25 @@ Frame aligned(V p,V axis) {
 }
 }
 Frame track(double s){return aligned(center(s),center(s+.1)-center(s-.1));}
-Frame carriage(double distance,int index,const Spec& spec) {
+Frame carriage(double distance,int index,const Spec& spec,double offset) {
     double length=spec.length(),pitch=length+.55,bogie=length*.5-(spec.conventional()?3.15:4.7);
     double m=distance-index*pitch-length*.5;
     V front=center(m+bogie),rear=center(m-bogie);
     Frame frame=aligned((front+rear)*.5,front-rear);
     frame.origin=frame.point({length*.5,0,0});
+    frame.origin.y+=offset;
     return frame;
 }
-void Motion::advance(const Spec& s,const Controls& input,double dt) {
+void Motion::advance(const Spec& s,const Controls& input,double dt,int direction) {
     if(input.brake) automatic=false;
     if((input.power || automatic) && !input.brake) open=false;
     if(speed>0) open=false;
     door=std::clamp(door+dt*(open?1.35:-1.35),0.,1.);
     if(door>0 || open) {acceleration=0;return;}
-    const double mass=1000.*s.type().tonnes*s.cars+8000, grade=track(position).forward.z;
+    const double mass=1000.*s.type().tonnes*s.cars+8000, grade=track(position).forward.z*direction;
     const double resistance=mass*9.81*(.00165+grade)+mass*.00013*speed+4.7*speed*speed;
     const double traction=std::min({mass*9.81*.16,s.type().forceKN*1000.*s.cars,s.type().powerKW*1000.*s.cars/std::max(1.,speed)});
-    const double distance=endOfLine-position;
+    const double distance=direction>0?endOfLine-position:position;
     const double cap=s.speedKmh/3.6;
     const double safe=std::sqrt(std::max(0.,2.*.91*(distance-1.)));
     const bool stop=distance<1.5 || speed>=safe || input.brake;
@@ -54,8 +55,8 @@ void Motion::advance(const Spec& s,const Controls& input,double dt) {
     else if(speed>=cap) goal=std::min(goal,-.15);
     acceleration+=std::clamp(goal-acceleration,-1.4*dt,.92*dt);
     double next=std::max(0.,speed+acceleration*dt);
-    position=std::min(endOfLine,position+.5*(speed+next)*dt);
-    speed=position>=endOfLine?0.:next;
+    position=std::clamp(position+direction*.5*(speed+next)*dt,0.,endOfLine);
+    speed=(direction>0?position>=endOfLine:position<=0)?0.:next;
     if(!speed){acceleration=0;if(distance<2.)automatic=false;}
 }
 void Journey::home(){auto old=train;*this=Journey{};train=old;}
@@ -111,7 +112,7 @@ void Journey::walk(double dt,const Controls& c){
     }
     if(move.norm()>1)move=move.unit();
     V p=foot+move*(dt*(assist?3.7:2.85));
-    bool through=std::abs(p.x-door)<.43 && run.door>=.999 && run.position==0;
+    bool through=offset==0 && std::abs(p.x-door)<.43 && run.door>=.999 && run.position==0;
     if(!onboard){
         p.x=std::clamp(p.x,-109.,12.); p.y=std::clamp(p.y,through?0.:2.01,8.3);
         // Slide along the support columns and benches instead of crossing their footprints.
@@ -135,6 +136,9 @@ void Journey::walk(double dt,const Controls& c){
     }
     foot=p;
 }
+void Journey::walkAboard(double dt,Controls input){
+    if(view==View::Walk && onboard && offset>0)walk(std::clamp(dt,0.,.1),input);
+}
 void Journey::tick(double dt,Controls c){
     if(view==View::Design)return;
     remainder+=std::clamp(dt,0.,.25);
@@ -148,7 +152,12 @@ void Journey::tick(double dt,Controls c){
     }
 }
 Camera Journey::camera()const {
-    Frame f=carriage(run.position,0,train);
+    Frame f=car(0);
+    if(direction<0 && (view==View::Driver || view==View::Chase || view==View::Trackside)){
+        f=car(train.cars-1);
+        f.origin=f.point({-train.length(),0,0});
+        f.forward=f.forward*(-1);f.left=f.left*(-1);
+    }
     double sway=std::sin(run.position*.39)*std::min(.018,run.speed*.0006);
     V dir{std::cos(yaw)*std::cos(tilt),std::sin(yaw)*std::cos(tilt),std::sin(tilt)};
     V eye=foot+V{0,0,1.58};
@@ -156,7 +165,7 @@ Camera Journey::camera()const {
     if(view==View::Driver)eye={-train.nose()-.29,train.conventional()?.56:.22,3.092+train.cabRise()};
     if(view==View::Seat)eye=train.commuter()?V{train.door()-2.41,-1.05,2.47}:V{train.door()-3.06,.99,2.56};
     if(view==View::Seat && deck){
-        f=carriage(run.position,1,train);
+        f=car(1);
         double windowSpan=train.length()-4.6;
         int bays=int(windowSpan/(train.series==Series::Sunrise?1.74:1.35));
         double centre=-2.3-(bays/2+.5)*windowSpan/bays;
@@ -167,8 +176,10 @@ Camera Journey::camera()const {
         return {focus+dir*(view==View::Design?21.:25.),focus,view==View::Design?49.:56.};
     }
     if(view==View::Trackside) {
-        double marker=std::floor((run.position+14)/120)*120+90;
+        double marker=direction>0?std::floor((run.position+14)/120)*120+90:
+            std::ceil((run.position-train.cars*(train.length()+.55)-14)/120)*120-90;
         V pos=track(marker).point({0,-6,1.75});
+        pos.y+=offset;
         return {pos,f.point({-8,0,1.6}),36};
     }
     eye.y+=sway;eye.z+=sway*.45;

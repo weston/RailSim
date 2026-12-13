@@ -16,7 +16,9 @@ static void checkMesh(const Model& m){
     }
 }
 #include "FleetTests.h"
+#include "CompanyTests.h"
 int main(){
+    checkCompany();
     checkFleet();
     Spec s;
     for(int car=2;car<=4;car++)for(int paint=0;paint<7;paint++){
