@@ -1,4 +1,5 @@
 #include "Design.h"
+#include "SketchWeights.h"
 #include <algorithm>
 #include <charconv>
 #include <cmath>
@@ -135,21 +136,29 @@ Proposal LocalDesigner::sketch(const std::vector<uint32_t>& pixels,int w,int h,S
     }
     const int width=right-left+1,height=low-high+1;
     if(width<32 || height<6 || width<height*1.5 || ink<width) return miss;
-    // Fit a family of roof silhouettes to the observed contour. Missing columns are ignored.
-    double best=1e10;int fitted=0;
-    for(int length=600;length<=1450;length+=25) {
-        double error=0; int samples=0;
-        for(int x=left+width/2;x<=right;++x) if(top[x]<h) {
-            double t=std::min(1.,(right-x)*2500./(width*length));
-            double target=.7*(1-t*t*(3-2*t));
-            error+=std::abs(double(top[x]-high)/height-target); ++samples;
+    // Pool the leading 62% of the silhouette into the same 16 bins used in training.
+    double features[17]={1.};
+    int counts[17]={};
+    int coverage=0;
+    for(int x=right;x>=left;--x){
+        int bucket=1+int((right-x)*16/(.62*width));
+        if(bucket>16)break;
+        if(top[x]<h){
+            features[bucket]+=double(top[x]-high)/height;
+            counts[bucket]++;coverage++;
         }
-        if(samples<width/4) return miss;
-        if(error<best){best=error;fitted=length;}
     }
-    base.noseCm=fitted;
+    if(coverage<.34*width)return miss;
+    for(int i=1;i<=16;i++)features[i]=counts[i]?features[i]/counts[i]:i==1?0.:features[i-1];
+    double estimate=sketch_model::output[0];
+    for(int k=0;k<10;k++){
+        double activation=0;
+        for(int i=0;i<17;i++)activation+=features[i]*sketch_model::hidden[k][i];
+        estimate+=std::tanh(activation)*sketch_model::output[k+1];
+    }
+    base.noseCm=std::clamp(int(std::lround((1025+425*estimate)/25.))*25,600,1450);
     if(num>ink*.015) {
-        best=1e10;
+        double best=1e10;
         for(size_t i=0;i<colors.size();i++) {
             auto c=colors[i];
             double error=std::pow((c>>16)-r/num,2)+std::pow(((c>>8)&255)-g/num,2)+std::pow((c&255)-b/num,2);

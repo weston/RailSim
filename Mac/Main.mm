@@ -2,6 +2,7 @@
 #import <GameController/GameController.h>
 #import <AVFoundation/AVFoundation.h>
 #include "Studio.h"
+#include "SketchPad.h"
 #include "Sound.h"
 #include <atomic>
 #include <memory>
@@ -35,6 +36,32 @@ static NSString* fileFor(int slot){
     [NSFileManager.defaultManager createDirectoryAtPath:dir withIntermediateDirectories:YES attributes:nil error:nil];
     return [dir stringByAppendingPathComponent:[NSString stringWithFormat:@"train-%d.json",slot]];
 }
+@interface DrawingPad:NSView {
+@public
+    SketchPad ink;
+}
+@end
+@implementation DrawingPad
+- (BOOL)isFlipped{return YES;}
+- (void)drawRect:(NSRect)dirty{
+    [NSColor.whiteColor setFill];NSRectFill(self.bounds);
+    if(ink.lines.empty()){
+        [@"Draw the side of your train. Put the nose on the right  →"
+            drawAtPoint:NSMakePoint(120,119) withAttributes:@{NSFontAttributeName:[NSFont systemFontOfSize:21],NSForegroundColorAttributeName:color(0x738799)}];
+    }
+    NSBezierPath* path=[NSBezierPath bezierPath];path.lineCapStyle=NSLineCapStyleRound;path.lineWidth=6;
+    for(const auto& line:ink.lines){
+        [path moveToPoint:NSMakePoint(line.x0,line.y0)];
+        [path lineToPoint:NSMakePoint(line.x1,line.y1)];
+    }
+    [color(colors[int(ink.brush)]) setStroke];[path stroke];
+}
+- (void)mouseDown:(NSEvent*)e {ink.lift();[self mouseDragged:e];}
+- (void)mouseDragged:(NSEvent*)e {
+    NSPoint p=[self convertPoint:e.locationInWindow fromView:nil];ink.draw(int(p.x),int(p.y));self.needsDisplay=YES;
+}
+- (void)mouseUp:(NSEvent*)e {ink.lift();}
+@end
 struct Mixer {std::atomic<double> speed{0};std::atomic<bool> horn{false};Sound engine;};
 @interface Player : SCNView <NSTextFieldDelegate>
 - (instancetype)initWithRail:(RailScene*)scene;
@@ -46,6 +73,8 @@ struct Mixer {std::atomic<double> speed{0};std::atomic<bool> horn{false};Sound e
     bool _keys[256],_lastPad[10];
     double _last,_profileTime,_noticeUntil;
     int _frames,_slot;
+    DrawingPad* _pad;
+    NSView* _sheet;
     NSView *_bar,*_studioPanel,*_badge;
     NSTextField *_info,*_hint,*_description,*_tip,*_name;
     NSButton *_create,*_action,*_auto,*_paint,*_nose,*_cars,*_speed,*_file;
@@ -88,13 +117,14 @@ struct Mixer {std::atomic<double> speed{0};std::atomic<bool> horn{false};Sound e
     _studioPanel.autoresizingMask=_bar.autoresizingMask;
     label(_studioPanel,NSMakeRect(18,174,216,28),@"Create a train",21);
     _tip=label(_studioPanel,NSMakeRect(216,178,628,21),@"",14,0x87eacc);
-    _description=[[NSTextField alloc]initWithFrame:NSMakeRect(18,121,557,37)];
+    _description=[[NSTextField alloc]initWithFrame:NSMakeRect(18,121,474,37)];
     _description.placeholderString=@"A blue bullet train with a really long nose";
     _description.font=[NSFont systemFontOfSize:18];_description.bezelStyle=NSTextFieldRoundedBezel;
     _description.target=self;_description.action=@selector(press:);_description.tag=10;_description.delegate=self;
     [_studioPanel addSubview:_description];
-    button(_studioPanel,10,@"Preview",NSMakeRect(585,121,102,38),self);
-    button(_studioPanel,11,@"Open drawing…",NSMakeRect(697,121,153,38),self);
+    button(_studioPanel,10,@"Preview",NSMakeRect(502,121,105,38),self);
+    button(_studioPanel,11,@"Photo…",NSMakeRect(617,121,103,38),self);
+    button(_studioPanel,22,@"Draw",NSMakeRect(730,121,120,38),self,YES);
     _paint=button(_studioPanel,12,@"",NSMakeRect(18,69,137,40),self);
     _nose=button(_studioPanel,13,@"",NSMakeRect(165,69,158,40),self);
     _cars=button(_studioPanel,14,@"",NSMakeRect(333,69,118,40),self);
@@ -106,12 +136,20 @@ struct Mixer {std::atomic<double> speed{0};std::atomic<bool> horn{false};Sound e
     button(_studioPanel,20,@"Cancel",NSMakeRect(534,16,116,40),self);
     button(_studioPanel,21,@"Save & build",NSMakeRect(660,16,190,40),self,YES);
     _studioPanel.hidden=YES;
+    _sheet=panel(self,NSMakeRect(320,214,800,382));
+    _sheet.autoresizingMask=NSViewMinXMargin|NSViewMaxXMargin|NSViewMinYMargin|NSViewMaxYMargin;
+    label(_sheet,NSMakeRect(18,341,756,25),@"Draw one train facing right",18);
+    _pad=[[DrawingPad alloc]initWithFrame:NSMakeRect(16,57,768,274)];[_sheet addSubview:_pad];
+    button(_sheet,23,@"Clear",NSMakeRect(16,10,100,37),self);
+    button(_sheet,24,@"Back",NSMakeRect(482,10,103,37),self);
+    button(_sheet,25,@"Preview my train",NSMakeRect(595,10,189,37),self,YES);
+    _sheet.hidden=YES;
     [self startAudio];[self loadSlot];[self refresh];[_rail update:_studio.game];
     return self;
 }
 - (void)refresh {
     auto& j=_studio.game;auto& s=j.train;
-    _bar.hidden=_studio.editing();_studioPanel.hidden=!_studio.editing();
+    _bar.hidden=_studio.editing();_studioPanel.hidden=!_studio.editing()||!_sheet.hidden;
     [_rail rebuild:s];[_rail update:j];
     _paint.title=@(names[int(s.paint)]);
     _nose.title=[NSString stringWithFormat:@"Nose  %.1f m",s.nose()];
@@ -148,7 +186,13 @@ struct Mixer {std::atomic<double> speed{0};std::atomic<bool> horn{false};Sound e
 - (void)command:(int)tag {
     auto& j=_studio.game;
     if(_studio.editing()!=(tag>=10))return;
+    if(!_sheet.hidden && tag<23)return;
     switch(tag){
+        case 22:_pad->ink.clear();_pad->ink.brush=j.train.paint==Finish::Pearl?Finish::Blue:j.train.paint;
+                _pad.needsDisplay=YES;_sheet.hidden=NO;[self.window makeFirstResponder:self];break;
+        case 23:_pad->ink.clear();_pad.needsDisplay=YES;break;
+        case 24:_sheet.hidden=YES;break;
+        case 25:_studio.preview(_pad->ink.read(j.train));_sheet.hidden=YES;break;
         case 1:j.action();break;
         case 2:if(j.onboard)j.change(View::Driver);
                else if(_studio.begin()){_description.stringValue=@"";[self refresh];[self.window makeFirstResponder:_description];}break;
@@ -183,7 +227,7 @@ struct Mixer {std::atomic<double> speed{0};std::atomic<bool> horn{false};Sound e
 - (void)keyDown:(NSEvent*)e{
     if(e.isARepeat||e.keyCode>=256)return;
     _keys[e.keyCode]=true;
-    if(_studio.editing()){if(e.keyCode==53)[self command:20];return;}
+    if(_studio.editing()){if(e.keyCode==53)[self command:_sheet.hidden?20:24];return;}
     auto& j=_studio.game;
     switch(e.keyCode){
         case 14:[self command:1];break;case 8:[self command:2];break;
@@ -197,6 +241,9 @@ struct Mixer {std::atomic<double> speed{0};std::atomic<bool> horn{false};Sound e
 - (void)smoke {
     auto& j=_studio.game;
     [self command:2];
+    [self command:22];_pad->ink.draw(35,25);_pad->ink.draw(403,25);_pad->ink.draw(714,174);
+    _pad->ink.draw(35,174);_pad->ink.draw(35,25);[self command:25];
+    assert(_studio.message.empty() && _sheet.hidden);
     _description.stringValue=@"A blue bullet train with a really long nose";
     [self command:10];
     assert(_studio.editing() && j.train.noseCm==1450);
@@ -273,8 +320,10 @@ struct Mixer {std::atomic<double> speed{0};std::atomic<bool> horn{false};Sound e
     });
 }
 @end
+void profileScene(RailScene*);
 int main(int argc,char** argv){@autoreleasepool{
     [NSApplication sharedApplication];
+    if(argc>1 && !strcmp(argv[1],"--profile")){profileScene([RailScene new]);return 0;}
     if(argc>2 && !strcmp(argv[1],"--capture")){[[RailScene new]capture:@(argv[2])];return 0;}
     Delegate* delegate=[Delegate new];NSApp.delegate=delegate;[NSApp setActivationPolicy:NSApplicationActivationPolicyRegular];
     [NSApp run];return 0;

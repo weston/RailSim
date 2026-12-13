@@ -1,6 +1,7 @@
 #include "RailGameMode.h"
 #include "../Core/Geometry.h"
 #include "../Core/Studio.h"
+#include "../Core/SketchPad.h"
 #include "../Core/Sound.h"
 #include "Camera/CameraComponent.h"
 #include "Components/AudioComponent.h"
@@ -26,6 +27,8 @@ struct FRailState
 {
     rail::Studio Studio;
     rail::Sound Mixer;
+    rail::SketchPad Pad;
+    bool Drawing=false;
     FString Prompt;
     int32 Selected=1, Cars=0, Nose=0;
     bool Horn=false;
@@ -271,6 +274,35 @@ void ARailPawn::Tick(float Dt)
     State->Horn=false;
     if(State->Studio.editing())
     {
+        if(Hit(EKeys::Tab) || (State->Drawing && (Hit(EKeys::Escape)||Hit(EKeys::Enter))))
+        {
+            if(State->Drawing && Hit(EKeys::Enter))
+            {
+                State->Studio.preview(State->Pad.read(J.train));
+                Rebuild();
+            }
+            State->Drawing=!State->Drawing;
+            PC->SetShowMouseCursor(State->Drawing);
+            if(State->Drawing)
+            {
+                State->Pad.clear();
+                State->Pad.brush=J.train.paint==rail::Finish::Pearl?rail::Finish::Blue:J.train.paint;
+                PC->SetInputMode(FInputModeGameAndUI().SetHideCursorDuringCapture(false));
+            }
+            else PC->SetInputMode(FInputModeGameOnly());
+            return;
+        }
+        if(State->Drawing)
+        {
+            float X=0,Y=0;
+            int32 W=0,H=0;PC->GetViewportSize(W,H);
+            float Scale=FMath::Clamp(W/1440.f,.65f,2.f);
+            if(Hit(EKeys::BackSpace))State->Pad.clear();
+            if(Down(EKeys::LeftMouseButton) && PC->GetMousePosition(X,Y))
+                State->Pad.draw(int((X-W*.5f)/Scale)+rail::SketchPad::width/2,int((Y-H*.5f)/Scale)+rail::SketchPad::height/2);
+            else State->Pad.lift();
+            return;
+        }
         auto& P=State->Prompt;
         if(Hit(EKeys::BackSpace) && !P.IsEmpty())P.LeftChopInline(1);
         if(P.Len()<160)
@@ -312,7 +344,7 @@ void ARailPawn::Tick(float Dt)
         J.look(-X*.003-Dt*1.9*Axis(EKeys::Gamepad_RightX),Y*.003+Dt*1.9*Axis(EKeys::Gamepad_RightY));
     }
     J.tick(Dt,Input);UpdateScene();
-    while(Wave->GetAvailableAudioByteCount()<9600)
+    for(int32 Block=0;Block<5 && Wave->GetAvailableAudioByteCount()<9600;Block++)
     {
         int16 Buffer[1024];
         for(auto& Sample:Buffer)Sample=int16(30000*State->Mixer.sample(48000,J.run.speed,State->Horn));
@@ -334,6 +366,18 @@ void ARailHUD::DrawHUD()
     Line(TEXT("D R E A M R A I L     /    AOBANE"),24+15*Scale,24+9*Scale,Mint,1.f);
     Line(FString::Printf(TEXT("%03d km/h     %d m     %s"),int(J.run.speed*3.6+.5),int(J.run.position),J.run.automatic?TEXT("AUTO"):TEXT("")),
         24+15*Scale,24+33*Scale,FLinearColor::White,1.44f);
+    if(S.Drawing)
+    {
+        float W=rail::SketchPad::width*Scale,H=rail::SketchPad::height*Scale;
+        float Left=(Canvas->SizeX-W)*.5f,Top=(Canvas->SizeY-H)*.5f;
+        DrawRect(Ink,Left-12,Top-48,W+24,H+106);
+        DrawRect(FLinearColor::White,Left,Top,W,H);
+        Line(TEXT("Draw the side of one train with its nose on the right"),Left,Top-36,Mint,1.2f);
+        for(auto L:S.Pad.lines)
+            DrawLine(Left+L.x0*Scale,Top+L.y0*Scale,Left+L.x1*Scale,Top+L.y1*Scale,ToColor(L.color),6*Scale);
+        Line(TEXT("Enter   Preview       Backspace   Clear       Tab   Back"),Left,Top+H+9,Mint,1.2f);
+        return;
+    }
     if(!S.Studio.editing())
     {
         float Y=Canvas->SizeY-100*Scale;
@@ -350,7 +394,7 @@ void ARailHUD::DrawHUD()
         40,Y+16*Scale,Mint,1.19f);
     Line(S.Prompt.IsEmpty()?FString(TEXT("Try a blue bullet train with a really long nose")):S.Prompt.Right(64)+TEXT("_"),
         40,Y+53*Scale,FLinearColor::White,1.36f);
-    Line(TEXT("Enter  Preview     F1  Paint     F2  Nose     F3  Cars     F4  Speed     F5  Undo     F6  Redo"),
+    Line(TEXT("Tab  Draw     Enter  Preview     F1  Paint     F2  Nose     F3  Cars     F4  Speed     F5  Undo     F6  Redo"),
         40,Y+98*Scale,FLinearColor::White,1.06f);
     Line(TEXT("F7  Change slot     F8  Load     Esc  Cancel     F9  Save and build"),40,Y+126*Scale,FLinearColor::White,1.06f);
     Line(UTF8_TO_TCHAR(S.Studio.message.c_str()),40,Y+158*Scale,Mint,1.f);

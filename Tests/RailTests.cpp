@@ -1,4 +1,6 @@
 #include "Geometry.h"
+#include "SketchPad.h"
+#include "Studio.h"
 #include <cassert>
 #include <chrono>
 #include <iostream>
@@ -38,6 +40,21 @@ int main(){
     for(int x=4;x<196;x++)for(int y=8+std::max(0,x-93)/4;y<46;y++) drawing[y*200+x]=0x1166cc;
     auto pic=ai.sketch(drawing,200,60,{});
     assert(pic && pic.spec.paint==Finish::Blue && pic.spec.noseCm>950);
+    SketchPad pad;
+    auto outline=[&](int nose){
+        pad.clear();pad.draw(40,40);pad.draw(712-nose,40);pad.draw(712,142);
+        pad.draw(712,200);pad.draw(40,200);pad.draw(40,40);pad.lift();
+        return pad.read({});
+    };
+    auto shortNose=outline(154),longNose=outline(385);
+    assert(shortNose && longNose && longNose.spec.noseCm>shortNose.spec.noseCm+270);
+    assert(longNose.spec.paint==Finish::Blue);
+    Studio edit;assert(edit.begin());assert(edit.preview(longNose));edit.undo();
+    assert(edit.game.train==Spec{});edit.redo();assert(edit.game.train==longNose.spec);
+    edit.finish(false);assert(edit.game.train==Spec{});
+    assert(edit.begin());auto bad=a;bad.spec.cars=100;assert(!edit.preview(bad));
+    edit.preview(a);edit.finish(true);assert(edit.game.train==a.spec);
+    std::cout<<"Sketch predictions "<<shortNose.spec.noseCm<<" and "<<longNose.spec.noseCm<<" cm\n";
     std::cout<<"Designs, malformed saves, text and sketch OK\n";
     for(int len:{600,1080,1450}){
         Journey j;j.train.noseCm=len;

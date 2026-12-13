@@ -24,7 +24,7 @@ void house(Model& m,V o,double scale,int style){
     m.tube(Iron,at(-5.31,0,8.03),at(5.31,0,8.03),.14,7);
 }
 void sugi(Model& m,V p,double h,Noise& rng){
-    m.beam(Timber,p,p+V{0,0,h*.85},h*.027,h*.028);
+    m.tube(Timber,p,p+V{0,0,h*.85},h*.012,7);
     double spread=h*(.14+rng()*.098);
     double phase=rng()*pi;
     for(int i=0;i<86;i++){
@@ -185,7 +185,7 @@ Model buildLandscape(int segment) {
         for(int i=0;i<91;i++){
             double s=start+rng()*160;
             double far=60+rng()*38;
-            if(s>55 && i%6==0)far=6+rng()*3;
+            if(s>55 && i%6==0)far=side<0?11+rng()*5:41+rng()*3;
             sugi(m,track(s).point({0,side*far,-1.15}),6+rng()*15,rng);
         }
     }

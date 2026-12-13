@@ -12,5 +12,7 @@ clang++ -std=c++20 -O2 -Wall -Wextra -fobjc-arc -Wno-deprecated-declarations \
 codesign --force -s - "$app"
 case "${1:-}" in
   capture) "$app/Contents/MacOS/DreamRail" --capture "${2:-BuildLocal/Shots}";;
+  smoke) RAIL_SMOKE=1 "$app/Contents/MacOS/DreamRail";;
+  profile) "$app/Contents/MacOS/DreamRail" --profile;;
   run) open "$app";;
 esac
