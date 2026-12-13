@@ -1,0 +1,281 @@
+#import "RailScene.h"
+#import <GameController/GameController.h>
+#import <AVFoundation/AVFoundation.h>
+#include "Studio.h"
+#include "Sound.h"
+#include <atomic>
+#include <memory>
+using namespace rail;
+
+static NSColor* color(unsigned hex,CGFloat a=1){
+    return [NSColor colorWithSRGBRed:(hex>>16)/255. green:((hex>>8)&255)/255. blue:(hex&255)/255. alpha:a];
+}
+static NSTextField* label(NSView* parent,NSRect rect,NSString* text,double size,unsigned rgb=0xf5f9fc){
+    NSTextField* field=[NSTextField labelWithString:text];
+    field.font=[NSFont systemFontOfSize:size weight:NSFontWeightMedium];field.textColor=color(rgb);
+    field.frame=rect;[parent addSubview:field];return field;
+}
+static NSView* panel(NSView* parent,NSRect frame){
+    NSView* v=[[NSView alloc]initWithFrame:frame];v.wantsLayer=YES;
+    v.layer.backgroundColor=color(0x0a1824,.94).CGColor;v.layer.cornerRadius=18;
+    v.layer.borderColor=color(0xffffff,.13).CGColor;v.layer.borderWidth=1;
+    [parent addSubview:v];return v;
+}
+static NSButton* button(NSView* parent,int tag,NSString* title,NSRect rect,id target,BOOL primary=NO) {
+    NSButton* b=[NSButton buttonWithTitle:title target:target action:@selector(press:)];
+    b.bordered=NO;b.wantsLayer=YES;b.layer.cornerRadius=10;b.tag=tag;b.frame=rect;
+    b.layer.backgroundColor=color(primary?0x70e8c6:0x293946).CGColor;
+    b.contentTintColor=color(primary?0x092820:0xffffff); b.font=[NSFont systemFontOfSize:15 weight:NSFontWeightSemibold];
+    [parent addSubview:b];return b;
+}
+static NSString* fileFor(int slot){
+    if(getenv("RAIL_SMOKE"))return [NSString stringWithFormat:@"BuildLocal/test-slot-%d.json",slot];
+    NSURL* base=[NSFileManager.defaultManager URLsForDirectory:NSApplicationSupportDirectory inDomains:NSUserDomainMask].firstObject;
+    NSString* dir=[base.path stringByAppendingPathComponent:@"DreamRail"];
+    [NSFileManager.defaultManager createDirectoryAtPath:dir withIntermediateDirectories:YES attributes:nil error:nil];
+    return [dir stringByAppendingPathComponent:[NSString stringWithFormat:@"train-%d.json",slot]];
+}
+struct Mixer {std::atomic<double> speed{0};std::atomic<bool> horn{false};Sound engine;};
+@interface Player : SCNView <NSTextFieldDelegate>
+- (instancetype)initWithRail:(RailScene*)scene;
+- (void)frameTick;
+@end
+@implementation Player {
+    Studio _studio;
+    RailScene* _rail;
+    bool _keys[256],_lastPad[10];
+    double _last,_profileTime,_noticeUntil;
+    int _frames,_slot;
+    NSView *_bar,*_studioPanel,*_badge;
+    NSTextField *_info,*_hint,*_description,*_tip,*_name;
+    NSButton *_create,*_action,*_auto,*_paint,*_nose,*_cars,*_speed,*_file;
+    AVAudioEngine* _audio;
+    std::shared_ptr<Mixer> _mixer;
+}
+- (BOOL)acceptsFirstResponder{return YES;}
+- (void)startAudio{
+    _audio=[AVAudioEngine new];_mixer=std::make_shared<Mixer>();
+    auto mixer=_mixer;
+    AVAudioFormat* format=[[AVAudioFormat alloc]initStandardFormatWithSampleRate:48000 channels:1];
+    AVAudioSourceNode* node=[[AVAudioSourceNode alloc]initWithFormat:format renderBlock:^OSStatus(BOOL*,const AudioTimeStamp*,AVAudioFrameCount count,AudioBufferList* buffers){
+        float* output=(float*)buffers->mBuffers[0].mData;
+        double speed=mixer->speed.load();bool horn=mixer->horn.load();
+        for(unsigned i=0;i<count;++i)output[i]=mixer->engine.sample(48000,speed,horn);
+        return noErr;
+    }];
+    [_audio attachNode:node];[_audio connect:node to:_audio.mainMixerNode format:format];
+    NSError* error=nil;if(![_audio startAndReturnError:&error])NSLog(@"Audio unavailable %@",error);
+}
+- (instancetype)initWithRail:(RailScene*)scene {
+    if(!(self=[super initWithFrame:NSMakeRect(0,0,1440,810) options:@{SCNPreferredRenderingAPIKey:@(SCNRenderingAPIMetal)}]))return nil;
+    _rail=scene;self.scene=scene.scene;self.pointOfView=scene.camera;self.preferredFramesPerSecond=60;
+    self.antialiasingMode=SCNAntialiasingModeMultisampling2X;self.playing=YES;
+    self.autoresizingMask=NSViewWidthSizable|NSViewHeightSizable;
+    _slot=std::clamp(int([NSUserDefaults.standardUserDefaults integerForKey:@"slot"]),1,3);
+    _badge=panel(self,NSMakeRect(24,717,280,68));_badge.autoresizingMask=NSViewMaxXMargin|NSViewMinYMargin;
+    _name=label(_badge,NSMakeRect(18,37,248,18),@"D R E A M R A I L    /    AOBANE",12,0x72dfc0);
+    _info=label(_badge,NSMakeRect(18,10,248,25),@"",18);
+    _bar=panel(self,NSMakeRect(720-434,24,868,112));_bar.autoresizingMask=NSViewMinXMargin|NSViewMaxXMargin|NSViewMaxYMargin;
+    _hint=label(_bar,NSMakeRect(18,73,836,21),@"",15);
+    _action=button(_bar,1,@"Board",NSMakeRect(14,14,132,46),self,YES);
+    _create=button(_bar,2,@"Create a train",NSMakeRect(155,14,145,46),self);
+    button(_bar,3,@"Doors",NSMakeRect(309,14,90,46),self);
+    button(_bar,4,@"Window",NSMakeRect(408,14,104,46),self);
+    button(_bar,5,@"Outside",NSMakeRect(521,14,104,46),self);
+    _auto=button(_bar,6,@"Auto",NSMakeRect(634,14,100,46),self);
+    button(_bar,7,@"Return",NSMakeRect(743,14,111,46),self);
+    _studioPanel=panel(self,NSMakeRect(720-434,24,868,220));
+    _studioPanel.autoresizingMask=_bar.autoresizingMask;
+    label(_studioPanel,NSMakeRect(18,174,216,28),@"Create a train",21);
+    _tip=label(_studioPanel,NSMakeRect(216,178,628,21),@"",14,0x87eacc);
+    _description=[[NSTextField alloc]initWithFrame:NSMakeRect(18,121,557,37)];
+    _description.placeholderString=@"A blue bullet train with a really long nose";
+    _description.font=[NSFont systemFontOfSize:18];_description.bezelStyle=NSTextFieldRoundedBezel;
+    _description.target=self;_description.action=@selector(press:);_description.tag=10;_description.delegate=self;
+    [_studioPanel addSubview:_description];
+    button(_studioPanel,10,@"Preview",NSMakeRect(585,121,102,38),self);
+    button(_studioPanel,11,@"Open drawing…",NSMakeRect(697,121,153,38),self);
+    _paint=button(_studioPanel,12,@"",NSMakeRect(18,69,137,40),self);
+    _nose=button(_studioPanel,13,@"",NSMakeRect(165,69,158,40),self);
+    _cars=button(_studioPanel,14,@"",NSMakeRect(333,69,118,40),self);
+    _speed=button(_studioPanel,15,@"",NSMakeRect(461,69,131,40),self);
+    button(_studioPanel,16,@"Undo",NSMakeRect(602,69,118,40),self);
+    button(_studioPanel,17,@"Redo",NSMakeRect(730,69,120,40),self);
+    _file=button(_studioPanel,18,@"",NSMakeRect(18,16,147,40),self);
+    button(_studioPanel,19,@"Load train",NSMakeRect(175,16,125,40),self);
+    button(_studioPanel,20,@"Cancel",NSMakeRect(534,16,116,40),self);
+    button(_studioPanel,21,@"Save & build",NSMakeRect(660,16,190,40),self,YES);
+    _studioPanel.hidden=YES;
+    [self startAudio];[self loadSlot];[self refresh];[_rail update:_studio.game];
+    return self;
+}
+- (void)refresh {
+    auto& j=_studio.game;auto& s=j.train;
+    _bar.hidden=_studio.editing();_studioPanel.hidden=!_studio.editing();
+    [_rail rebuild:s];[_rail update:j];
+    _paint.title=@(names[int(s.paint)]);
+    _nose.title=[NSString stringWithFormat:@"Nose  %.1f m",s.nose()];
+    _cars.title=[NSString stringWithFormat:@"%d cars",s.cars];
+    _speed.title=[NSString stringWithFormat:@"%d km/h",s.speedKmh];
+    _file.title=[NSString stringWithFormat:@"My trains   %d / 3",_slot];
+    _tip.stringValue=_studio.message.empty()?@"Type an idea or open a side drawing facing right.":@(_studio.message.c_str());
+}
+- (void)loadSlot {
+    auto bytes=[NSData dataWithContentsOfFile:fileFor(_slot)];
+    Spec s;
+    if(bytes && bytes.length<=512 && decode({(const char*)bytes.bytes,bytes.length},s)){
+        if(_studio.editing())_studio.preview({s,{}});
+        else _studio.game.train=s;
+    }else _studio.message=bytes?"This save is damaged. Try another slot.":"This slot is empty.";
+}
+- (void)drawing {
+    NSOpenPanel* open=[NSOpenPanel openPanel];open.allowsMultipleSelection=NO;
+    if([open runModal]!=NSModalResponseOK)return;
+    NSImage* source=[[NSImage alloc]initWithContentsOfURL:open.URL];
+    if(!source || source.size.width<1 || source.size.height<1){_studio.message="Choose a PNG or JPEG of your train.";return;}
+    double ratio=std::min(1024./source.size.width,768./source.size.height);
+    int w=std::max(1,int(source.size.width*ratio)),h=std::max(1,int(source.size.height*ratio));
+    std::vector<uint32_t> image(w*h,0xffffff);
+    CGColorSpaceRef profile=CGColorSpaceCreateDeviceRGB();
+    CGContextRef ctx=CGBitmapContextCreate(image.data(),w,h,8,4*w,profile,uint32_t(kCGImageAlphaNoneSkipFirst)|uint32_t(kCGBitmapByteOrder32Little));
+    CGColorSpaceRelease(profile);
+    if(!ctx){_studio.message="Could not open this drawing.";return;}
+    CGContextDrawImage(ctx,CGRectMake(0,0,w,h),[source CGImageForProposedRect:nullptr context:nil hints:nil]);
+    CGContextRelease(ctx);
+    _studio.preview(LocalDesigner{}.sketch(image,w,h,_studio.game.train));
+}
+- (void)press:(id)sender{[self command:(int)[sender tag]];}
+- (void)command:(int)tag {
+    auto& j=_studio.game;
+    if(_studio.editing()!=(tag>=10))return;
+    switch(tag){
+        case 1:j.action();break;
+        case 2:if(j.onboard)j.change(View::Driver);
+               else if(_studio.begin()){_description.stringValue=@"";[self refresh];[self.window makeFirstResponder:_description];}break;
+        case 3:j.doors();break;
+        case 4:j.change(View::Seat);break;
+        case 5:j.change(j.view==View::Chase?View::Trackside:View::Chase);break;
+        case 6:if(j.onboard)j.run.automatic=!j.run.automatic;break;
+        case 7:j.home();break;
+        case 10:_studio.preview(LocalDesigner{}.interpret(_description.stringValue.UTF8String,j.train));break;
+        case 11:[self drawing];break;
+        case 12:case 13:case 14:case 15:_studio.cycle(tag-12);break;
+        case 16:_studio.undo();break;
+        case 17:_studio.redo();break;
+        case 18:_slot=_slot%3+1;_studio.message="Load a train or save here.";break;
+        case 19:[self loadSlot];break;
+        case 20:_studio.finish(false);break;
+        case 21:{
+            std::string value=encode(j.train);
+            if(value.empty()||![@(value.c_str()) writeToFile:fileFor(_slot) atomically:YES encoding:NSUTF8StringEncoding error:nil]){
+                _studio.message="Could not save. Choose another slot.";break;
+            }
+            if(!getenv("RAIL_SMOKE"))[NSUserDefaults.standardUserDefaults setInteger:_slot forKey:@"slot"];
+            _studio.finish(true);break;
+        }
+    }
+    if(!_studio.editing())[self.window makeFirstResponder:self];
+    [self refresh];
+}
+- (void)mouseDragged:(NSEvent*)e{_studio.game.look(-e.deltaX*.004,-e.deltaY*.004);}
+- (void)rightMouseDragged:(NSEvent*)e{[self mouseDragged:e];}
+- (void)keyUp:(NSEvent*)e{if(e.keyCode<256)_keys[e.keyCode]=false;}
+- (void)keyDown:(NSEvent*)e{
+    if(e.isARepeat||e.keyCode>=256)return;
+    _keys[e.keyCode]=true;
+    if(_studio.editing()){if(e.keyCode==53)[self command:20];return;}
+    auto& j=_studio.game;
+    switch(e.keyCode){
+        case 14:[self command:1];break;case 8:[self command:2];break;
+        case 31:[self command:3];break;case 15:[self command:7];break;
+        case 0:if(j.view!=View::Walk)[self command:6];break;
+        case 18:j.change(View::Driver);break;case 19:j.change(View::Seat);break;
+        case 20:j.change(View::Chase);break;case 21:j.change(View::Trackside);break;
+        case 23:case 53:j.change(View::Walk);break;
+    }
+}
+- (void)smoke {
+    auto& j=_studio.game;
+    [self command:2];
+    _description.stringValue=@"A blue bullet train with a really long nose";
+    [self command:10];
+    assert(_studio.editing() && j.train.noseCm==1450);
+    [self command:16];[self command:17];
+    [self command:21];[self command:2];[self command:12];[self command:19];
+    assert(j.train.paint==Finish::Blue);[self command:21];[self command:1];
+    for(int i=0;i<500;i++)j.tick(1./60,{});
+    assert(j.onboard);[self command:1];[self command:6];
+    for(int i=0;i<900;i++)j.tick(1./60,{});
+    assert(j.run.speed>8 && j.view==View::Driver);
+    [self command:4];assert(j.view==View::Seat);
+    [self command:5];assert(j.view==View::Chase);
+    [self command:7];assert(j.run.position==0 && j.train.paint==Finish::Blue);
+    NSLog(@"Studio, disk round-trip, boarding, auto, cameras and return passed");
+}
+- (void)frameTick{
+    double now=CACurrentMediaTime(),dt=std::clamp(now-_last,0.,.1);_last=now;
+    if(!self.window.isKeyWindow){std::fill_n(_keys,256,false);_mixer->horn=false;return;}
+    GCExtendedGamepad* pad=GCController.controllers.firstObject.extendedGamepad;
+    auto& j=_studio.game;
+    Controls input;
+    if(!_studio.editing()){
+        input.forward=int(_keys[13])-int(_keys[1])+pad.leftThumbstick.yAxis.value;
+        input.side=int(_keys[2])-int(_keys[0])+pad.leftThumbstick.xAxis.value;
+        input.power=_keys[126] || pad.rightTrigger.value>.2;
+        input.brake=_keys[125] || _keys[49] || pad.leftTrigger.value>.2;
+        _mixer->horn=_keys[4]||pad.leftShoulder.pressed;
+        j.look(-dt*1.9*pad.rightThumbstick.xAxis.value,dt*1.9*pad.rightThumbstick.yAxis.value);
+    } else {_mixer->horn=false;std::fill_n(_keys,256,false);}
+    bool pressed[]={bool(pad.buttonA.pressed),bool(pad.buttonB.pressed),bool(pad.buttonX.pressed),
+        bool(pad.buttonY.pressed),bool(pad.rightShoulder.pressed),bool(pad.dpad.left.pressed),
+        bool(pad.dpad.right.pressed),bool(pad.dpad.up.pressed),bool(pad.dpad.down.pressed)};
+    int normal[]={1,7,3,2,5,4,2,6,1},design[]={21,20,16,17,18,12,13,14,15};
+    for(int i=0;i<9;++i){
+        if(pressed[i]&&!_lastPad[i])[self command:(_studio.editing()?design:normal)[i]];
+        _lastPad[i]=pressed[i];
+    }
+    j.tick(dt,input);_mixer->speed=j.run.speed;[_rail update:j];
+    _info.stringValue=[NSString stringWithFormat:@"%03d km/h   ·   %d m   ·   %s",int(j.run.speed*3.6+.5),int(j.run.position),names[int(j.train.paint)]];
+    _hint.stringValue=@(j.hint());
+    _action.title=j.view==View::Walk?(j.onboard?@"Drive":@"Board"):@"Walk";
+    _create.title=j.onboard?@"Driver":@"Create a train";
+    _auto.title=j.run.automatic?@"Auto  ●":@"Auto";_auto.enabled=j.onboard;
+    _frames++;
+    if(self.showsStatistics && now-_profileTime>=5){NSLog(@"Update %.1f Hz",_frames/(now-_profileTime));_profileTime=now;_frames=0;}
+}
+@end
+
+@interface Delegate:NSObject<NSApplicationDelegate,NSWindowDelegate>
+@property(strong) NSWindow* window;
+@property(strong) Player* player;
+@end
+@implementation Delegate
+- (BOOL)applicationShouldTerminateAfterLastWindowClosed:(NSApplication*)sender{return YES;}
+- (void)applicationDidFinishLaunching:(NSNotification*)notification{
+    NSMenu* menu=[NSMenu new];NSMenuItem* app=[menu addItemWithTitle:@"DreamRail" action:nil keyEquivalent:@""];
+    app.submenu=[NSMenu new];[app.submenu addItemWithTitle:@"Quit DreamRail" action:@selector(terminate:) keyEquivalent:@"q"];
+    NSMenuItem* edit=[menu addItemWithTitle:@"Edit" action:nil keyEquivalent:@""];
+    edit.submenu=[NSMenu new];
+    [edit.submenu addItemWithTitle:@"Copy" action:@selector(copy:) keyEquivalent:@"c"];
+    [edit.submenu addItemWithTitle:@"Paste" action:@selector(paste:) keyEquivalent:@"v"];
+    [edit.submenu addItemWithTitle:@"Select All" action:@selector(selectAll:) keyEquivalent:@"a"];
+    NSApp.mainMenu=menu;
+    _player=[[Player alloc]initWithRail:[RailScene new]];
+    _player.showsStatistics=NSProcessInfo.processInfo.environment[@"RAIL_STATS"]!=nil;
+    _window=[[NSWindow alloc]initWithContentRect:_player.frame styleMask:NSWindowStyleMaskTitled|NSWindowStyleMaskClosable|NSWindowStyleMaskResizable|NSWindowStyleMaskMiniaturizable backing:NSBackingStoreBuffered defer:NO];
+    _window.minSize=NSMakeSize(930,580);_window.title=@"DreamRail  ·  Aobane";
+    _window.contentView=_player;_window.releasedWhenClosed=NO;
+    [_window center];[_window makeKeyAndOrderFront:nil];[_window makeFirstResponder:_player];[NSApp activateIgnoringOtherApps:YES];
+    NSTimer* timer=[NSTimer timerWithTimeInterval:1./60 repeats:YES block:^(NSTimer*){[self.player frameTick];}];
+    [NSRunLoop.mainRunLoop addTimer:timer forMode:NSRunLoopCommonModes];
+    if(getenv("RAIL_SMOKE"))dispatch_after(dispatch_time(DISPATCH_TIME_NOW,2*NSEC_PER_SEC),dispatch_get_main_queue(),^{
+        [self.player smoke];[NSApp terminate:nil];
+    });
+}
+@end
+int main(int argc,char** argv){@autoreleasepool{
+    [NSApplication sharedApplication];
+    if(argc>2 && !strcmp(argv[1],"--capture")){[[RailScene new]capture:@(argv[2])];return 0;}
+    Delegate* delegate=[Delegate new];NSApp.delegate=delegate;[NSApp setActivationPolicy:NSApplicationActivationPolicyRegular];
+    [NSApp run];return 0;
+}}

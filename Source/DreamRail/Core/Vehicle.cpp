@@ -24,16 +24,25 @@ void fairing(Model& m,double L,bool rear) {
     };
     constexpr int rings=100,slices=96;
     for(int i=0;i<rings;i++)for(int j=0;j<slices;j++){
-        double t=i/double(rings),u=(i+1)/double(rings),a=j*(2*pi/slices),b=(j+1)*(2*pi/slices);
+        double t=i/double(rings),u=(i+1)/double(rings);
+        auto arc=[](double t,int k) {
+            double a=k*2*pi/slices;
+            if(t<.64 || t>.98 || std::abs(a-pi)>.95)return a;
+            double width=.35+.36*std::sin(pi*(t-.64)/.34);
+            double da=a-pi;
+            if(std::abs(da)<.07)da*=.29;
+            return pi+da*(1+(width/.6545-1)*std::min(1.,(.95-std::abs(da))/.28));
+        };
+        double a=arc(t,j),b=arc(t,j+1),c=arc(u,j),e=arc(u,j+1);
         int d=std::abs(2*j+1-slices);
         Surface s=d<48?Paint:Shell;
         if(d==47 && i>=28)s=Stripe;
         if(d>77 && i>22)s=Alloy;
-        int edge=10+int(10*std::sin(pi*std::clamp((i-64)/34.,0.,1.)));
+        int edge=20;
         if(i>=64 && i<98 && d<=edge)s=(i==64||i==97||d>edge-2||d==1)?Seal:Glazing;
         if(i>=58 && i<65 && d>=21 && d<=29)s=i==58||i==64||d==29||d==21?Seal:(rear?RedLight:Light);
-        m.smooth(s,loft(L,t,a),loft(L,u,a),loft(L,u,b),loft(L,t,b),
-            normal(t,a),normal(u,a),normal(u,b),normal(t,b));
+        m.smooth(s,loft(L,t,a),loft(L,u,c),loft(L,u,e),loft(L,t,b),
+            normal(t,a),normal(u,c),normal(u,e),normal(t,b));
     }
     for(double t:{.095,.245,.98}) for(int j=0;j<slices;++j) {
         double a=j*2*pi/slices,b=(j+1)*2*pi/slices;

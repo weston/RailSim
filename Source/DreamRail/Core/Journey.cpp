@@ -51,11 +51,11 @@ void Journey::change(View target){
     if(target==View::Design && (run.position!=0 || run.speed>0 || onboard))return;
     if((target==View::Driver || target==View::Seat) && !onboard)return;
     view=target;assist=0;yaw=0;tilt=0;
-    if(target==View::Seat){yaw=1.15;tilt=-.08;}
-    if(target==View::Driver)tilt=-.09;
+    if(target==View::Seat){yaw=1.31;tilt=-.025;}
+    if(target==View::Driver)tilt=-.02;
     if(target==View::Walk && !onboard){yaw=-2.58;tilt=-.105;}
-    if(target==View::Chase){yaw=.56;tilt=.23;}
-    if(target==View::Design){yaw=.48;tilt=.12;}
+    if(target==View::Chase){yaw=.34;tilt=.148;}
+    if(target==View::Design){yaw=.28;tilt=.07;}
 }
 void Journey::doors(){
     if(run.position==0 && run.speed==0 && !run.automatic && !assist && std::abs(foot.y-1.65)>.55)
@@ -114,8 +114,8 @@ Camera Journey::camera()const {
     V dir{std::cos(yaw)*std::cos(tilt),std::sin(yaw)*std::cos(tilt),std::sin(tilt)};
     V eye=foot+V{0,0,1.58};
     if(view==View::Walk && !onboard)return {eye,eye+dir,70};
-    if(view==View::Driver)eye={-train.nose()+.48,.05,2.94};
-    if(view==View::Seat)eye={train.door()-2.8,1.03,2.48};
+    if(view==View::Driver)eye={-train.nose()+.16,.22,3.075};
+    if(view==View::Seat)eye={train.door()-3.06,.99,2.56};
     if(view==View::Chase || view==View::Design) {
         V focus=f.point({view==View::Design?-8.:-5.,0,1.65});
         return {focus+dir*(view==View::Design?21.:25.),focus,view==View::Design?49.:56.};
