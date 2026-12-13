@@ -6,7 +6,7 @@ import { createHud } from './hud.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('world');
-const storageKey = 'DreamRail.Midori.company-v2';
+import { midoriSlot } from './saves.js';
 const dragKey = 'DreamRail.invertVerticalDrag';
 const progress = (text) => {
   $('progress').textContent = text;
@@ -15,37 +15,6 @@ const notice = (text) => {
   $('notice').hidden = false;
   $('notice').textContent = text;
 };
-
-function storage(core) {
-  let previous,
-    writable = true;
-  try {
-    previous = localStorage.getItem(storageKey);
-    if (previous !== null && !core.restore(previous)) {
-      writable = false;
-      notice('This company save could not be read. Autosave is off to protect the original.');
-    }
-  } catch {
-    writable = false;
-    notice('Local storage is unavailable. This session will not be saved.');
-  }
-  return () => {
-    if (!writable) return;
-    try {
-      if (localStorage.getItem(storageKey) !== previous) {
-        writable = false;
-        notice('Another tab saved this company. Reload to use its progress.');
-        return;
-      }
-      const data = core.save();
-      localStorage.setItem(storageKey, data);
-      previous = data;
-    } catch {
-      writable = false;
-      notice('Unable to save. Check browser storage.');
-    }
-  };
-}
 
 // Queue short blocks of the same synthesized audio as the native player.
 // A user gesture must enable the audio context before any sounds are played.
@@ -96,7 +65,7 @@ function audio(core) {
 
 async function play() {
   const core = await start({ locateFile: file });
-  const saveLocal = storage(core);
+  const midori = midoriSlot(core, notice);
   let inverted = false;
   try {
     inverted = localStorage.getItem(dragKey) === 'true';
@@ -110,10 +79,10 @@ async function play() {
     shift,
     opening = false,
     onMap = true;
-  const japan = createJapan(catalog, enter, notice);
+  const japan = createJapan(catalog, enter, notice, midori);
   function save() {
     if (onMap || shift) japan.save();
-    else saveLocal();
+    else midori.write();
   }
   async function enter(mode, run) {
     if (opening) return;
@@ -128,6 +97,7 @@ async function play() {
         if (!core.beginRun(run.t.model, run.limit, run.t.load, mode === 'drive')) return;
         shift = run;
         if (!core.useRoute(run)) throw Error('Could not prepare this survey. Return to the map.');
+        if (run.view != null && !run.platform) core.command('view', run.view);
       } else core.command(mode === 'test' ? 'test' : 'manage', 0);
       clear();
       onMap = false;
@@ -141,6 +111,7 @@ async function play() {
         scene?.release();
         core.endRun();
       }
+      japan.leave();
       shift = null;
       onMap = true;
       $('ui').hidden = canvas.hidden = true;
@@ -152,6 +123,7 @@ async function play() {
     }
   }
   function toMap() {
+    if (shift) japan.leave();
     save();
     if (shift) {
       scene?.release();
@@ -245,13 +217,44 @@ async function play() {
     if (button) act(button.dataset.action, Number(button.dataset.value));
     else if (event.target === hud.gallery) act('back');
   });
+  // Capture the two thumbs separately so looking never steals a walk or a
+  // held brake. The transport root survives HUD changes at departure.
+  let stick = null;
+  const transport = $('transport');
+  const resetStick = () => {
+    stick = null;
+    transport.style.removeProperty('--move-x');
+    transport.style.removeProperty('--move-y');
+  };
+  function steer(e) {
+    if (stick?.id !== e.pointerId) return;
+    const x = e.clientX - stick.x,
+      y = e.clientY - stick.y;
+    const scale = Math.min(1 / stick.radius, 1 / Math.max(1, Math.hypot(x, y)));
+    stick.side = x * scale;
+    stick.forward = -y * scale;
+    transport.style.setProperty('--move-x', stick.side * stick.radius + 'px');
+    transport.style.setProperty('--move-y', -stick.forward * stick.radius + 'px');
+  }
+  transport.addEventListener('pointermove', steer);
   document.addEventListener('pointerdown', (event) => {
-    if (onMap && !event.target.closest('[data-j^=drive],[data-j^=ride]')) return;
+    if (onMap && !event.target.closest('[data-j^=drive],[data-j^=ride],[data-j^=board],[data-j=resume]'))
+      return;
     sound.unlock();
+    const pad = event.target.closest('#move-pad');
+    if (pad && !stick) {
+      event.preventDefault();
+      const { left, top, width, height } = pad.getBoundingClientRect();
+      stick = { id: event.pointerId, x: left + width / 2, y: top + height / 2, radius: width * 0.31 };
+      transport.setPointerCapture(stick.id);
+      steer(event);
+      return;
+    }
     const hold = event.target.closest('[data-hold]');
     if (hold) {
       event.preventDefault();
-      hold.setPointerCapture(event.pointerId);
+      transport.setPointerCapture(event.pointerId);
+      hold.classList.add('pressed');
       pressed.set(event.pointerId, hold.dataset.hold);
     } else if (event.target === canvas && !state.office) {
       drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
@@ -267,13 +270,20 @@ async function play() {
     dirty = true;
   });
   function release(event) {
+    if (stick?.id === event.pointerId) resetStick();
+    const name = pressed.get(event.pointerId);
     pressed.delete(event.pointerId);
+    if (name && ![...pressed.values()].includes(name))
+      transport.querySelector('[data-hold="' + name + '"]')?.classList.remove('pressed');
     if (drag?.id === event.pointerId) drag = null;
   }
-  for (const type of ['pointerup', 'pointercancel']) window.addEventListener(type, release);
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'])
+    window.addEventListener(type, release);
   const clear = () => {
     keys.clear();
     pressed.clear();
+    resetStick();
+    transport.querySelectorAll('.pressed').forEach((el) => el.classList.remove('pressed'));
     drag = null;
     sound.update(false, false);
   };
@@ -412,10 +422,11 @@ async function play() {
       const brake =
         manual && (keys.has('ArrowDown') || keys.has('Space') || held.has('brake') || !!pad.brake);
       sound.update(manual, keys.has('KeyH') || held.has('horn') || !!pad.horn);
+      if (stick && state.view !== 0) resetStick();
       const camera = core.step(
         dt,
-        +keys.has('KeyW') - keys.has('KeyS') + (pad.forward || 0),
-        +keys.has('KeyD') - keys.has('KeyA') + (pad.side || 0),
+        +keys.has('KeyW') - keys.has('KeyS') + (pad.forward || 0) + (stick?.forward || 0),
+        +keys.has('KeyD') - keys.has('KeyA') + (pad.side || 0) + (stick?.side || 0),
         power,
         brake,
         dx,

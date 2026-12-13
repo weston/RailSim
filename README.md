@@ -14,11 +14,11 @@ For offline play, double-click **BuildLocal/DreamRail.html** after packaging wit
 
 For local server play, double-click **Play DreamRail Web.command** on Mac. The first build downloads its tools. Keep the launcher window open while playing. The local address is [127.0.0.1:8787](http://127.0.0.1:8787/). The browser needs WebAssembly and uses WebGL 2 for the 3D railway. All train and company simulation runs on the device.
 
-* **Japan → Plan a loop around Osaka** shows the lines to buy. Select **Change train** to compare models and **Build & run** to start a service. Select a running service and choose **Platform**, **Drive** or **Ride** for the full distance. **Auto → Time** speeds up long trips.
-* **Build railway** lets you place stations and bends. **Find journey** traces passenger or freight transfers. **Company** includes loans, contracts, upgrades and difficulty modes. [Learn how towns and industry grow](Docs/Japan.md#routes-transfers-and-town-growth).
-* **Test track → Choose train → Try train** takes a model out for free. Choose **Board**, wait for the walk to finish, then select **Drive → Auto** or hold **Power**.
-* **Midori → Buy line → Choose train → Use train → Start service** hires a driver and starts earning money. Use **12×** to speed up trips. Choose **Ride** or **Drive** to join a running service.
-* Choose **Settings** in the upper right for controls and a lighter graphics mode. Company progress saves in this browser at this address. Native saves are independent. The current game offers fixed train models. The drawing, text and modification tools are hidden.
+* Choose **Build** to compare nearby lines or drag between stations. Try **Tokyo → Chiba** for freight or **Tokyo → Yokohama** for commuters. Pick a train, check the total cost and press **Build & run**.
+* **Capacity** ranks your lines by demand on the available trains, queues and delays. Choose **Compare the next 24 hours** to try improvements on a copy of the railway.
+* **Trains** opens the fleet, free test track and separate Midori company. Tap a moving train or choose **Drive**, **Ride** or **Board**. On touchscreens, walk with the left thumbstick and drag to look around.
+* **Saves** keeps local recovery points. Use **Save to Files** and **Load file** to move a company between browsers or devices. On a supported HTTPS host, choose **Download for offline play** to cache the game.
+* **Company** includes loans, contracts, upgrades and difficulty modes. **Goals** tracks your campaign. [Learn how towns and industry grow](Docs/Japan.md#routes-transfers-and-town-growth).
 
 See the [browser build guide](Docs/Web.md) for setup, limitations and automation.
 

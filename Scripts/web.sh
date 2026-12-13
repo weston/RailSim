@@ -6,8 +6,8 @@ sdk="$PWD/BuildLocal/emsdk"
 mkdir -p "$out"
 mode="${1:-build}"
 case "$mode" in
-    build|run|serve|test|package|test-offline) ;;
-    *) echo "Usage: $0 [build|run|serve|test|package|test-offline]" >&2; exit 2 ;;
+    build|run|serve|test|test-mobile|test-pwa|package|test-offline) ;;
+    *) echo "Usage: $0 [build|run|serve|test|test-mobile|test-pwa|package|test-offline]" >&2; exit 2 ;;
 esac
 
 setup() {
@@ -41,10 +41,11 @@ if [[ "$mode" == package || "$mode" == test* || "$mode" == build || ! -e "$out/.
     three=Web/node_modules/three
     cp "$three"/build/three.{module,core}.min.js "$three"/examples/jsm/loaders/HDRLoader.js "$out/vendor/"
     cp "$three"/LICENSE "$out/vendor/THREE-LICENSE.txt"
-    cp Web/*.js Web/*.css Web/index.html "$out/"
+    cp Web/*.js Web/*.css Web/index.html Web/*.webmanifest Web/icon-*.png "$out/"
+    node Web/offline-build.mjs
     touch "$out/.built"
 fi
-if [[ "$mode" == test-offline || ( "$mode" == test && "${BROWSER:-}" == webkit ) ]]; then
+if [[ "$mode" == test-pwa || "$mode" == test-mobile || "$mode" == test-offline || ( "$mode" == test && "${BROWSER:-}" == webkit ) ]]; then
     export PLAYWRIGHT_BROWSERS_PATH="$PWD/BuildLocal/playwright"
     node Web/node_modules/playwright-core/cli.js install webkit
 fi
@@ -52,6 +53,8 @@ case "$mode" in
     test-offline) node Web/package.mjs && node Web/offline-test.mjs ;;
     build) echo "Browser files in $out" ;;
     test) node Web/test.mjs ;;
+    test-mobile) node Web/mobile-test.mjs ;;
+    test-pwa) node Web/pwa-test.mjs ;;
     package) node Web/package.mjs ;;
     run|serve) exec python3 Scripts/web_server.py "$mode" ;;
 esac

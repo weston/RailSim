@@ -208,7 +208,13 @@ export async function createScene(canvas, core, catalog, progress) {
 
   const travel = streaming(core, root, model, base, scene, sun);
   let national = false;
-  let compact = matchMedia('(max-width: 720px)').matches;
+  let compact = matchMedia('(max-width: 720px), (pointer: coarse)').matches;
+  try {
+    const setting = localStorage.getItem('DreamRail.quality');
+    if (setting === 'light' || setting === 'high') compact = setting === 'light';
+  } catch {
+    /* Storage is optional. */
+  }
   renderer.shadowMap.enabled = !compact;
   function sync(s) {
     national = !!s.shift;
@@ -274,6 +280,11 @@ export async function createScene(canvas, core, catalog, progress) {
     },
     quality() {
       compact = !compact;
+      try {
+        localStorage.setItem('DreamRail.quality', compact ? 'light' : 'high');
+      } catch {
+        /* Session only. */
+      }
       renderer.shadowMap.enabled = !compact;
       return compact;
     },

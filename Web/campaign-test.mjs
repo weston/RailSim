@@ -1,3 +1,6 @@
+import { usage } from './capacity.js';
+import { trial } from './playbook.js';
+import { backup, decode } from './saves.js';
 import assert from 'node:assert/strict';
 import { profile } from './survey.js';
 import { strategy, industrialLevel } from './strategy.js';
@@ -149,7 +152,65 @@ function expansion(models) {
   console.log('Terrain survey, save migration, transfers, industry, scheduling and finance passed');
 }
 
+function capacityChecks(models) {
+  const g = new Network(models),
+    copy = new Network(models);
+  const e233 = models.findIndex((m) => m.code === 'E233');
+  const cargo = models.findIndex((m) => m.code === 'EF210');
+  assert.ok(g.order(1, e233));
+  const l = g.byId.get(1);
+  const startRiders = l.riders,
+    startProfit = l.profit;
+  advance(g, DAY);
+  const d = usage(g, l);
+  assert.equal(d.level, 3);
+  assert.equal(d.net, l.profit - startProfit);
+  assert.equal(d.parts[0].delivered, l.riders - startRiders);
+  assert.equal(
+    d.parts[0].trend.reduce((n, b) => n + b[1], 0),
+    d.parts[0].capacity,
+  );
+  assert.ok(d.parts[0].left > 1 && d.parts[0].lost > 0);
+  assert.equal(d.parts[1].services, 0);
+  assert.equal(d.parts[1].load, 0);
+  const original = g.save();
+  const options = trial(g, l, 0);
+  assert.equal(g.save(), original);
+  assert.ok(options[1].units > options[0].units);
+  assert.ok(options.at(-1).rail > 0);
+  assert.ok(copy.restore(original));
+  const old = copy.lines[1].riders;
+  advance(copy, DAY);
+  assert.equal(copy.lines[1].riders - old, options[0].units);
+  assert.ok(copy.restore(original));
+  copy.setPattern(copy.lines[1].fleet[0], 1);
+  advance(copy, DAY);
+  assert.equal(copy.lines[1].riders - old, options[1].units);
+  assert.ok(copy.restore(original));
+  const mixed = copy.lines[1];
+  copy.s.mode = 2;
+  assert.ok(copy.order(1, cargo, 1));
+  advance(copy, 12 * DAY);
+  const after = usage(copy, mixed);
+  assert.ok(after.parts.every((p) => p.trips && p.services === 1 && p.load > 0 && p.load <= p.capacity));
+  assert.ok(mixed.usage.length <= DAY + 1);
+  assert.ok(g.restore(copy.save()));
+  assert.deepEqual(usage(g, g.lines[1]), after);
+  const corrupt = JSON.parse(g.save());
+  corrupt.lines[1].usage[0][1] = 1e7;
+  assert.ok(!g.restore(JSON.stringify(corrupt)));
+  assert.equal(g.save(), copy.save());
+  const file = backup(0, g.save());
+  assert.deepEqual(decode(JSON.stringify(file)), file);
+  assert.throws(() => decode(JSON.stringify({ ...file, data: original })));
+  assert.throws(() => decode('['));
+  assert.ok(copy.restore(decode(g.save()).data));
+  assert.deepEqual(copy.s, g.s);
+  console.log('Rolling capacity, mixed traffic, 24-hour forecasts, history limits and save integrity passed');
+}
+
 export function exercise(models) {
+  capacityChecks(models);
   expansion(models);
   assert.equal(models.length, 48);
   const g = new Network(models);
@@ -361,7 +422,7 @@ export async function campaignTest(page, shot) {
   await page.waitForFunction(() => document.querySelector('#jp-clock b').textContent.includes('Day 2'));
   await click('speed:0');
   assert.ok((await read()).tonnes > 0);
-  await click('ride:0');
+  await click('ride:0:3');
   await page.waitForFunction(() => Number(document.getElementById('kph')?.textContent) > 1);
   assert.match(await page.innerText('#speed'), /EF210/);
   await page.locator('#nav [data-action="japan"]').click();
@@ -370,12 +431,13 @@ export async function campaignTest(page, shot) {
   assert.equal((await read()).lines.length, 2);
   assert.match(await page.innerText('#jp-scroll'), /Tokyo – Chiba/);
   assert.equal(await page.evaluate(() => localStorage.getItem('DreamRail.Midori.company-v2')), null);
-  await click('tab:1');
+  await click('bank');
   await click('mode:2');
   await click('project:0');
   await click('sign:2');
   await click('map');
-  await click('build');
+  await click('expand');
+  await click('build:');
   await click('dest:Narita');
   await shot('Build');
   await click('order');
@@ -405,11 +467,12 @@ export async function campaignTest(page, shot) {
   await click('speed:0');
   assert.deepEqual(await read(), after);
   await click('line:50');
+  await click('page:1');
   await click('timing:0:1');
   if ((await read()).lines.at(-1).fleet[0].waiting) {
     await click('speed:1');
-    await page.locator('[data-j="board:0"]:enabled').click();
-  } else await click('board:0');
+    await page.locator('[data-j="board:0:50"]:enabled').click();
+  } else await click('board:0:50');
   await page.waitForSelector('#speed');
   await shot('Platform');
   await page.locator('[data-action="action"]').first().click();

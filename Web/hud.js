@@ -1,5 +1,27 @@
 import { file } from './files.js';
 const paths = {
+  sun: 'M8 12a4 4 0 1 0 8 0 4 4 0 1 0-8 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5',
+  moon: 'M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z',
+  rain: 'M6 14a4 4 0 1 1 0-8 6 6 0 0 1 11 1 3.5 3.5 0 0 1 1 7M9 13l-2 5m6-3-2 6m6-4-1 3',
+  fog: 'M4 6h12M7 10h14M3 14h15M6 18h14',
+  pilot: 'M3 15a9 9 0 1 1 18 0l-2 4H5l-2-4Zm9 0 5-6M7 12v1m5-5v1',
+  home: 'M3 11l9-8 9 8M5 10v11h14V10m-9 11v-7h4v7',
+  horn: 'M3 9h9l7-5v16l-7-5H3zM7 15l1 5h3l-1-5m12-5v4',
+  doors: 'M4 21V4h16v17M12 4v17M9 12v2m6-2v2',
+
+  clock: 'M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0ZM12 6v6l4 2',
+  cab: 'M3 15 4 5q0-2 2-2h12q2 0 2 2l1 10v4H3ZM4 13h16M12 3v10M7 16h1m8 0h1M7 19l-2 3m12-3 2 3',
+  seat: 'M4 6a3 3 0 0 1 6 0v6h7a3 3 0 1 1 0 6H8a4 4 0 0 1-4-4ZM8 18v3m9-3v3',
+  walk: 'M12 4a2 2 0 1 0 4 0 2 2 0 1 0-4 0ZM5 14l2-4 5-2 4 4h4m-8-4-2 6 5 3 1 5M10 14 8 19l-4 2',
+  pen: 'm4 15 12-12a2 2 0 0 1 3 0l2 2a2 2 0 0 1 0 3L9 20l-6 1 1-6Zm10-10 5 5',
+  search: 'M17 10a7 7 0 1 0-14 0 7 7 0 1 0 14 0Zm-2 5 6 6',
+  chart: 'M3 20h18M6 16V9m6 7V4m6 12v-4',
+  archive: 'M4 3h12l5 5v12q0 1-1 1H4q-1 0-1-1V4q0-1 1-1ZM8 3v6h7V3M7 21v-7h10v7',
+  check: 'm4 12 5 5L20 6',
+  lock: 'M5 10h14v11H5ZM8 10V7a4 4 0 0 1 8 0v3m-4 4v3',
+  download: 'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',
+  upload: 'M12 15V3m-5 5 5-5 5 5M4 16v5h16v-5',
+  share: 'M12 14V2m-5 5 5-5 5 5M7 10H4v11h16V10h-3',
   rail: 'M6 3h12q2 0 2 3v10q0 3-3 3H7q-3 0-3-3V6q0-3 2-3ZM4 12h16M8 16h.1M16 16h.1M8 19l-3 3m11-3 3 3M9 6h6',
   route:
     'M6 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM18 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM9 6h9a3 3 0 0 1 0 6H6a3 3 0 0 0 0 6h9',
@@ -120,45 +142,88 @@ export function createHud(catalog) {
 
   function trip(s) {
     const service = s.active >= 0,
-      d = s.design;
-    const aboard = s.onboard;
-    const view = (label, n) => btn('view', label, n, sel(s.view === n));
-    const camera = s.view === 3 ? view('Trackside', 4) : view(icon('camera') + ' Outside', 3);
-    const hold = (key, label, cls = '') => `<button class="hold ${cls}" data-hold="${key}">${label}</button>`;
+      d = s.design,
+      aboard = s.onboard,
+      shift = s.shift;
+    const view = (key, label, id) =>
+      btn('view', icon(key) + '<span>' + label + '</span>', id, sel(s.view === id), label);
+    const hold = (key, graphic, label, cls = '') =>
+      `<button class="hold ${cls}" data-hold="${key}" aria-label="${label}">${icon(graphic)}<span>${label}</span></button>`;
     const control = !service || !s.auto || s.view === 1;
-    const seat = d.freight
-      ? 'Crew seat'
-      : s.deck === 1
-        ? 'Lower deck'
-        : s.deck === 2
-          ? 'Front car'
-          : 'Window';
-    const shift = s.shift;
+    const seat = d.freight ? 'Crew' : s.deck === 1 ? 'Lower' : s.deck === 2 ? 'Front' : 'Seat';
+    const platform = shift && aboard && (shift.done || s.position === 0);
+    const weather = shift
+      ? btn(
+          'sky',
+          icon(['sun', 'sun', 'moon', 'rain', 'fog'][shift.sky]) +
+            ['Day', 'Sunset', 'Night', 'Rain', 'Fog'][shift.sky],
+        )
+      : '';
     const time =
       shift && s.auto
-        ? btn('warp', 'Time ' + s.timeScale + '×', { 1: 8, 8: 32, 32: 96, 96: 1 }[s.timeScale])
+        ? btn('warp', icon('clock') + ' ' + s.timeScale + '×', { 1: 8, 8: 32, 32: 96, 96: 1 }[s.timeScale])
         : '';
-    const weather = shift ? btn('sky', ['Day', 'Sunset', 'Night', 'Rain', 'Fog'][shift.sky]) : '';
-    return `<div id="speed" class="glass"><div><strong id="kph"></strong> km/h</div>
-      <b>${title(d)}</b><small id="travel"></small><div class="track"><div id="where"></div></div></div>
-      <div class="driving glass">
-      <span id="hint"></span>
-      <div class="buttons">
-      ${
-        !aboard
-          ? btn('action', s.view === 0 ? 'Board' : 'Platform', 0, 'primary') +
-            (s.shift ? '' : btn('gallery', icon('grid') + ' Choose train'))
-          : view('Drive', 1) + view(seat, 2) + view('Walk', 0)
-      }
-      ${camera}
-      ${aboard ? btn('auto', service && s.auto ? 'Take over' : s.auto ? 'Auto on' : 'Auto', 0, sel(s.auto)) : ''}
-      ${service ? (s.trains.length > 1 ? btn('next', 'Ride next') : '') : (s.position === 0 ? btn('doors', s.openDoor ? 'Close doors' : 'Open doors') : '') + (s.shift ? btn('japan', 'Map') : btn('home', 'Return'))}
-      ${time}${weather}
-      ${shift && aboard && (shift.done || s.position === 0) ? btn('leave', 'Step out') : ''}
-      ${shift?.done ? btn('continue', 'Next trip', 0, 'primary') : ''}
-      ${aboard ? hold('horn', d.steam ? 'Whistle' : 'Horn') : ''}
-      ${aboard && control ? hold('brake', icon('down') + ' Brake', 'brake') + hold('power', icon('up') + ' Power', 'primary') : ''}
-      </div></div>`;
+    const touch = navigator.maxTouchPoints > 0;
+    const stick =
+      touch && s.view === 0
+        ? `<div id="move-pad" aria-label="Move">
+      ${icon('up')}${icon('right')}${icon('down')}${icon('left')}<div class="thumb">${icon('walk')}</div></div>`
+        : '';
+    const door =
+      !service && !s.position && !s.auto
+        ? btn(
+            'doors',
+            icon('doors') + (s.openDoor ? 'Close' : 'Open'),
+            0,
+            '',
+            s.openDoor ? 'Close doors' : 'Open doors',
+          )
+        : '';
+    const auxiliary = `${weather}${time}${door}
+      ${!service && !shift ? btn('home', icon('home') + ' Reset') : ''}
+      ${service && s.trains.length > 1 ? btn('next', icon('rail') + ' Next') : ''}
+      ${platform ? btn('leave', icon('walk') + ' Step out') : ''}
+      ${shift?.done ? btn('continue', 'Next trip ' + icon('right'), 0, 'primary') : ''}`.trim();
+    const views = aboard
+      ? view('cab', 'Drive', 1) +
+        view('seat', seat, 2) +
+        view('walk', 'Walk', 0) +
+        view('camera', 'Chase', 3) +
+        view('focus', 'Trackside', 4)
+      : s.view === 0
+        ? view('camera', 'Outside', 3)
+        : view('walk', 'Platform', 0);
+    const drive = aboard && !shift?.done;
+    const brakes = drive && control;
+    return `<div id="speed" class="glass">
+      <div class="speed-readout"><strong id="kph"></strong><span>km/h</span></div>
+      <div class="speed-caption"><b>${title(d)}</b><small id="travel"></small></div>
+      <div class="track"><div id="where"></div></div></div>
+      ${auxiliary ? '<div class="trip-tools glass">' + auxiliary + '</div>' : ''}
+      ${stick}
+      <div class="driving glass ${!aboard ? 'platform-controls' : ''} ${touch && s.view === 0 ? 'on-foot' : ''}">
+        <span id="hint"></span>
+        <div class="cab-views">${views}</div>
+        <div class="cab-controls">
+          ${
+            !aboard
+              ? (shift ? '' : btn('gallery', icon('grid') + ' Trains')) +
+                btn('action', icon('walk') + (s.view === 0 ? ' Board' : ' Platform'), 0, 'primary')
+              : drive
+                ? hold('horn', 'horn', d.steam ? 'Whistle' : 'Horn') +
+                  btn(
+                    'auto',
+                    icon('pilot') + (service && s.auto ? 'Take over' : s.auto ? 'Auto on' : 'Auto'),
+                    0,
+                    sel(s.auto),
+                  ) +
+                  (brakes
+                    ? hold('brake', 'down', 'Brake', 'brake') + hold('power', 'up', 'Power', 'primary')
+                    : '')
+                : ''
+          }
+        </div>
+      </div>`;
   }
 
   function refresh(s, muted, compact, inverted) {
@@ -209,7 +274,7 @@ export function createHud(catalog) {
             <button data-action="dragDirection" data-value="0" aria-pressed="${!inverted}" class="${sel(!inverted)}">Look up</button>
             <button data-action="dragDirection" data-value="1" aria-pressed="${inverted}" class="${sel(inverted)}">Look down</button>
           </div>
-          <b>Controls</b><small>Drag to look around. Walk with WASD. Press E to board, A for Auto, and H for the horn. Use ↑ for power and ↓ to brake.</small>
+          <b>Controls</b><small>${navigator.maxTouchPoints ? 'Move with your left thumb. Drag the view with your right thumb.' : 'Drag to look around. Walk with WASD. Press E to board, A for Auto, and H for the horn. Use ↑ for power and ↓ to brake.'}</small>
           ${btn('options', 'Done')}</aside>`
           : '');
       panel.hidden = !s.office;
@@ -319,6 +384,9 @@ export function createHud(catalog) {
                 ? 'Car ' + (s.walkCar + 1) + ' · WASD to walk'
                 : 'Hold Power or choose Auto · Assisted stop'
               : 'Board to continue';
+      if (navigator.maxTouchPoints && s.view === 0) {
+        hint = s.onboard ? 'Car ' + (s.walkCar + 1) + ' of ' + s.design.cars : '';
+      }
       write('hint', hint);
     }
   }

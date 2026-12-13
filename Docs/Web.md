@@ -8,9 +8,9 @@
 
 Open a packaged **DreamRail.html** in a desktop browser to play directly from disk. The single file contains the simulation, scenery, textures, train gallery and renderer. No account or network connection is needed. You can also run the web launcher in a source checkout. Both editions require JavaScript, WebAssembly and ES modules. The 3D railway also needs hardware-accelerated WebGL 2.
 
-**Japan** opens the [national campaign](Japan.md). Select two neighboring station hubs, compare directional demand, choose a train, then build a service. Use **Plan a loop around Osaka** for a three-city example. Use **Company** to find active services and **Goals** to see the victory conditions. Choose **Build railway** for a custom route and **Find journey** to trace transfers. Each campaign leg streams its full game distance in 3D. Choose **Platform → Board** to approach on foot, or **Ride** to join in motion. Use **Auto → Time** to fast-forward. Choose **Map** to resume management.
+**Map** opens the [national campaign](Japan.md). Tap the train portrait or a moving train. **Drive** joins the cab. **Ride** joins the crew or passenger seat. **Board** puts you on the departure platform. Tap **Board** there to walk onto the train. **Japan** returns to management. On a phone, tap or drag the panel handle to resize the map.
 
-**Test track** is free. Select a train, choose **Try train**, then **Board**. The walk takes several seconds. Choose **Drive** and hold **Power**, or choose **Auto** to leave the driving to the crew. To try another train, choose **Return** at the bottom of the screen. The test line is 1.28 km long. Some of the fastest trains cannot reach their top speed before braking.
+**Trains → Test track** is free. Tap **Trains**, choose a model, select **Try train**, then **Board**. The walk takes several seconds. Choose **Drive** and hold **Power**, or choose **Auto** to leave the driving to the crew. Choose **Reset** to try another train. The test line is 1.28 km long. Some of the fastest trains cannot reach their top speed before braking.
 
 **Midori** starts with ¥185,000. Buy the line, choose a model and select **Use train**. Confirm **Start service** to pay for the train. Each additional service includes a second or third track. The departure crew boards passengers or loads freight and collects payment at the next stop. Select a town name to see it from above. Select it again to return. The number to the right of each train's load shows its operating profit so far. Use **12×** to follow a full journey quickly.
 
@@ -35,13 +35,25 @@ While you ride a company train, **Drive** takes control and **Auto** hands it ba
 | Pause or choose 1×, 4× or 12× | Space or 1 through 3 at the company |
 | Lower or raise ticket price | Minus or equals at the company |
 
-Drag up to look up and down to look down. In **Outside**, dragging up brings the camera down toward train height, keeping the train in view. To reverse vertical movement, select **Settings → When I drag up → Look down**. The browser remembers this choice for mouse and touch independently of your company save.
+Drag up to look up and down to look down. In **Chase**, dragging up brings the camera down toward train height, keeping the train in view. To reverse vertical movement, select **Settings → When I drag up → Look down**. The browser remembers this choice for mouse and touch independently of your company save.
 
-Tap the speaker to mute audio. The settings button switches between **High detail** and **Light**. Light mode caps resolution and disables dynamic shadows. The small-screen controls support tapping, holding and dragging. Free walking needs a keyboard or controller. Testing has covered desktop Chrome and Playwright WebKit at desktop and phone-sized viewports. Physical phones, tablets, controllers, Edge and the Safari application have not been verified.
+Tap the speaker to mute audio. The settings button switches between **High detail** and **Light**. Light mode caps resolution and disables dynamic shadows. The small-screen controls support tapping, holding and dragging. On touchscreens, use the stick to walk and drag the view to look around. Testing covers Chrome and Playwright WebKit with mouse and touch input at desktop, tablet and phone sizes. Physical phones, tablets, controllers, Edge and the Safari application have not been verified.
 
 ### Saves
 
-The national campaign saves to `DreamRail.Japan.v1` every three seconds, after orders and when you leave. Midori uses local storage under `DreamRail.Midori.company-v2`. Progress saves every five seconds, after purchases and on leaving the page. A failed read or a conflicting save in a different tab disables writes for the session. Moving a standalone file, switching browser profiles, opening a different address or clearing site data can give you a separate or empty company. Use the same local server address for repeat play if your browser limits storage for local files. The native and web players have independent saves.
+Use **Saves** on the Japan map. The game saves to this browser on this device. There is no account or cloud sync.
+
+* **Keep a copy** pins the current state until you remove it. Each company has up to 24 pinned saves and ten rotating recovery points, including a copy before a restore. Use **Protect saves** where available to ask the browser for persistent storage.
+* **Save to Files** downloads a JSON backup. **Share** appears where file sharing is supported. Store the file somewhere safe before clearing site data or switching devices. Use **Load file** in the new browser, check the preview, then choose **Load game**. Choose **Japan** or **Midori** before exporting. They are separate companies.
+* The national campaign writes to `DreamRail.Japan.v1` every three seconds, after orders and when you leave. If you close a national trip, the next launch offers to continue it or go to the map. Train progress, control mode, view and weather resume. Walking position and camera angles reset.
+* Midori writes to `DreamRail.Midori.company-v2` every five seconds, after purchases and when you leave. An unreadable save or another tab's changes stop automatic writes to that company. An explicit recovery preserves the prior data in IndexedDB. If storage is blocked or full, export a file before leaving the session.
+* Moving the standalone game or switching browser profiles, addresses or apps can open a different save. The native Mac player uses separate files.
+
+### Offline play on phones and tablets
+
+Open the hosted game and select **Saves → Download for offline play**. Wait for **Offline ready** before disconnecting. The browser caches the entire distribution, including all train portraits, scenery and the simulation. The game can also be added to the home screen. Check the save and offline status inside the app you intend to use. The offline cache and automatic recovery points are local browser data. Keep a file backup for long-term progress.
+
+When online, **Check for updates** looks for a new build. **Install update** reloads the game. Close other game tabs first. A new cache becomes active only when the full distribution has downloaded and passed its checks.
 
 ## Build and test
 
@@ -57,6 +69,8 @@ Run from the repository root in Bash on a Mac with Git, Python 3 and curl. The b
 | `Scripts/web.sh package` | Creates a single portable `BuildLocal/DreamRail.html` |
 | `Scripts/web.sh test` | Runs the Japan campaign, Midori, driving, rendering and save tests in installed Google Chrome |
 | `BROWSER=webkit Scripts/web.sh test` | Downloads Playwright WebKit locally and runs the same tests |
+| `Scripts/web.sh test-mobile` | Exercises touch navigation, backups, two-tab protection, trip resume, walking and braking |
+| `Scripts/web.sh test-pwa` | Caches the site, shuts down the server, reloads a company and rides a train in Chrome and WebKit |
 | `Scripts/web.sh test-offline` | Surveys a custom line, joins a national service and drives a D51 offline in both engines |
 | `Scripts/test.sh` | Runs the shared simulation tests with a C++20 compiler |
 

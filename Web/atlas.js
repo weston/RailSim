@@ -49,62 +49,119 @@ function landPath() {
   return path;
 }
 
-// The static relief, tracks and label placement are cached separately from
-// the train markers. No map API, network requests or account needed.
+import { levels, usage } from './capacity.js';
+
+// Two layers keep all the geography, stations and measured line colours
+// cached while vehicles, the construction trace and drag handles move.
 export function createAtlas(canvas, game, pick) {
   const { cities, routes } = game;
-  let drawing = null;
   const c = canvas.getContext('2d'),
     back = document.createElement('canvas'),
     g = back.getContext('2d');
   const land = landPath(),
-    relief = new Image();
+    relief = new Image(),
+    tip = document.getElementById('jp-hover');
+  const mini = document.getElementById('jp-mini');
   let w = 0,
     h = 0,
-    mid = 0,
     dpr = 1,
-    z = 1,
-    center = [137.62, 38.32],
     scale = 1,
+    z = 1,
+    mid = 0,
+    center = [137.6, 38.1],
     dirty = true,
-    selection = null;
+    pending = null;
   let lines = [],
     labels = [],
+    spots = [],
+    trains = [],
     hover = null,
-    traffic = false,
     origin = null,
-    lastDay = 0,
-    highlight = [];
-  const tip = document.getElementById('jp-hover');
+    highlight = [],
+    selection = null;
+  let layer = 'lines',
+    drawing = null,
+    mode = 'map',
+    lastBin = -1,
+    animation = null,
+    masked = [];
+  let drag = null,
+    link = null;
+  const fingers = new Map();
+  const night = '#092636',
+    mint = '#5bf5c4',
+    gold = '#ffd366';
+  const xy = ([x, y]) => [w / 2 + (x - center[0]) * scale * 0.91, mid + (center[1] - y) * scale];
+  const geo = ([x, y]) => [center[0] + (x - w / 2) / (scale * 0.91), center[1] - (y - mid) / scale];
+  const unit = () => Math.max(1, Math.min((w - 36) / 16.1, (h - 86) / 15.75));
+  const first = () => game.routes[game.s.lines.at(-1).id];
   relief.onload = () => {
     dirty = true;
   };
   relief.src = file('Art/Japan.jpg');
-  const xy = ([x, y]) => [w / 2 + (x - center[0]) * scale * 0.91, mid + (center[1] - y) * scale];
-  function change(zoom, x = w / 2, y = mid) {
-    const next = Math.min(22, Math.max(1, zoom));
-    center[0] += ((x - w / 2) / (0.91 * scale)) * (1 - z / next);
-    center[1] -= ((y - mid) / scale) * (1 - z / next);
-    z = next;
-    if (z === 1) center = [137.62, 38.32];
+  function constrain() {
+    center[0] = Math.min(146, Math.max(128.5, center[0]));
+    center[1] = Math.min(45.5, Math.max(29.7, center[1]));
+    scale = unit() * z;
+    dirty = true;
+  }
+  function change(zoom, x = w / 2, y = mid, pan = [0, 0]) {
+    const anchor = geo([x - pan[0], y - pan[1]]);
+    z = Math.max(1, Math.min(44, zoom));
+    scale = unit() * z;
+    center = [anchor[0] - (x - w / 2) / (scale * 0.91), anchor[1] + (y - mid) / scale];
+    if (z === 1) center = [137.6, 38.1];
     constrain();
   }
-  function constrain() {
-    center[0] = Math.max(129, Math.min(146, center[0]));
-    center[1] = Math.max(24, Math.min(45, center[1]));
-    dirty = true;
-  }
   function focus(r) {
+    if (!w || !h) {
+      pending = () => focus(r);
+      return;
+    }
     if (!r) return change(1);
-    const longitudes = r.path.map((p) => p[0]),
-      latitudes = r.path.map((p) => p[1]);
-    const a = [Math.min(...longitudes), Math.min(...latitudes)];
-    const b = [Math.max(...longitudes), Math.max(...latitudes)];
+    const lon = r.path.map((p) => p[0]),
+      lat = r.path.map((p) => p[1]);
+    const a = [Math.min(...lon), Math.min(...lat)],
+      b = [Math.max(...lon), Math.max(...lat)];
     center = between(a, b, 0.5);
-    const unit = Math.min(w / 16.7, (h - 62) / 15.4);
-    const fit = Math.min((w - 96) / (0.91 * (b[0] - a[0]) + 0.2), (h - 122) / (b[1] - a[1] + 0.2));
-    z = unit > 0 ? Math.max(1, Math.min(18, fit / unit)) : 1;
-    dirty = true;
+    const fit = Math.min(
+      (w - Math.min(208, w * 0.32)) / (0.91 * (b[0] - a[0]) + 0.12),
+      (h - Math.min(220, h * 0.51)) / (b[1] - a[1] + 0.24),
+    );
+    z = Math.max(1, Math.min(36, fit / unit()));
+    constrain();
+  }
+  function station(name) {
+    if (!w || !h) {
+      pending = () => station(name);
+      return;
+    }
+    center = [...cities[name]];
+    z = Math.min(40, Math.max(6, (Math.min(w, h) * 0.85) / unit()));
+    constrain();
+  }
+  function home() {
+    const path = game.lines.length === 1 ? first().path : game.lines.flatMap((l) => routes[l.id].path);
+    focus({ path });
+  }
+  function miniMap() {
+    if (!mini) return;
+    const m = mini.getContext('2d');
+    m.setTransform(1, 0, 0, 1, 0, 0);
+    m.clearRect(0, 0, mini.width, mini.height);
+    const size = mini.height / 16.2;
+    m.translate(mini.width / 2, mini.height / 2);
+    m.scale(size * 0.91, size);
+    m.translate(-137.6, 38.1);
+    m.fillStyle = '#acd0bb';
+    m.fill(land, 'evenodd');
+    const a = geo([0, 0]),
+      b = geo([w, h]);
+    m.strokeStyle = mint;
+    m.lineWidth = 3.2 / size;
+    m.fillStyle = '#27daaa47';
+    m.fillRect(a[0], -a[1], b[0] - a[0], a[1] - b[1]);
+    m.strokeRect(a[0], -a[1], b[0] - a[0], a[1] - b[1]);
   }
   function stroke(color, width, dash = []) {
     g.strokeStyle = color;
@@ -113,265 +170,500 @@ export function createAtlas(canvas, game, pick) {
     g.stroke();
     g.setLineDash([]);
   }
-  function circle(p, r, color, edge, width = 1) {
-    g.beginPath();
-    g.arc(...p, r, 0, Math.PI * 2);
-    g.fillStyle = color;
-    g.fill();
-    if (edge) stroke(edge, width);
+  function circle(p, r, color, edge, width = 1, ctx = g) {
+    ctx.beginPath();
+    ctx.arc(...p, r, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+    if (edge) {
+      ctx.strokeStyle = edge;
+      ctx.lineWidth = width;
+      ctx.stroke();
+    }
+  }
+  function path(points, ctx = g) {
+    ctx.beginPath();
+    points.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
   }
   function terrain() {
-    const bg = g.createRadialGradient(w * 0.6, h * 0.45, 10, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
-    bg.addColorStop(0, '#235665');
-    bg.addColorStop(1, '#082435');
+    const bg = g.createLinearGradient(0, 0, w * 0.4, h);
+    bg.addColorStop(0, '#1a5264');
+    bg.addColorStop(1, '#0a2e47');
     g.fillStyle = bg;
     g.fillRect(0, 0, w, h);
+    const grid = scale * (z < 2 ? 2 : z < 8 ? 1 : z < 17 ? 0.5 : 0.25),
+      at = xy([138, 36]);
     g.beginPath();
-    const interval = z > 6 ? 0.5 : 2;
-    for (let a = 118; a < 158; a += interval) {
-      const x = xy([a, 0])[0];
+    for (let x = at[0] % (grid * 0.91); x < w; x += grid * 0.91) {
       g.moveTo(x, 0);
       g.lineTo(x, h);
     }
-    for (let a = 21; a < 55; a += interval) {
-      const y = xy([0, a])[1];
+    for (let y = at[1] % grid; y < h; y += grid) {
       g.moveTo(0, y);
       g.lineTo(w, y);
     }
-    stroke('#8dcdd115', 1);
-    g.textAlign = 'center';
-    g.font = '500 12px system-ui';
-    g.fillStyle = '#abd3df8c';
-    for (const [p, label] of [
-      [[134.8, 39.6], 'S E A   O F   J A P A N'],
-      [[141.1, 33.15], 'P A C I F I C   O C E A N'],
-    ]) {
-      if (w > 550) g.fillText(label, ...xy(p));
-    }
+    stroke('#a2e3f216', 1);
     g.save();
     g.translate(...xy([0, 0]));
     g.scale(scale * 0.91, scale);
     for (const [width, color] of [
-      [20, '#51c1c515'],
-      [9, '#59dfe422'],
-      [2, '#b0dacf'],
+      [34, '#1387a625'],
+      [16, '#24a7b82a'],
+      [6, '#64d8d532'],
+      [2, '#b5e0ca'],
     ]) {
       g.lineWidth = width / scale;
       g.strokeStyle = color;
       g.stroke(land);
     }
     g.clip(land, 'evenodd');
-    g.fillStyle = '#8ec4a5';
+    g.fillStyle = '#9aba98';
     g.fillRect(118, -55, 44, 32);
     if (relief.naturalWidth) {
       g.globalCompositeOperation = 'multiply';
-      g.filter = 'contrast(' + (z > 4 ? 1.1 : 1.55) + ')';
+      g.filter = 'contrast(1.22)';
       g.drawImage(relief, 128, -46, 20, 16);
+      g.filter = 'none';
+      g.globalCompositeOperation = 'source-over';
     }
     g.restore();
-  }
-  function adjacent(r) {
-    return highlight.length ? highlight.includes(r.id) : origin && (r.a === origin || r.b === origin);
-  }
-  function track(r) {
-    const path = r.path.map(xy);
-    const owned = game.byId.has(r.id),
-      next = game.connected(r);
-    lines.push({ path, r });
-    const active = r === selection || hover === r || adjacent(r);
-    g.beginPath();
-    path.forEach((p, i) => (i ? g.lineTo(...p) : g.moveTo(...p)));
-    if (traffic && !active) {
-      const fare = game.byId.get(r.id)?.fare;
-      const demand = game.demand(r, fare),
-        back = game.demand(r, fare, true);
-      const level = (demand[0] + back[0] + (demand[1] + back[1]) * 3) / 2;
-      stroke('#143443', 7);
-      stroke(level >= 5500 ? '#ff8056' : level >= 2400 ? '#ffcc66' : '#71dee7', level >= 5500 ? 5 : 3);
-    } else if (active || owned || next) {
-      stroke('#092638', active ? 9 : owned ? 7 : 5);
-      stroke(
-        active ? '#ffc350' : owned ? '#23f6c6' : '#ffffff',
-        active ? 5 : owned ? 4 : 2.6,
-        owned ? [] : [5, 4],
-      );
-    } else {
-      stroke('#173942b0', 3);
-      stroke('#e4fff0ab', 1.35, [3, 4]);
+    // Settlements densify in discrete bands. Land clipping keeps the same
+    // recognisable street grid out of the sea as the player zooms.
+    if (z > 1.7) {
+      g.save();
+      const transform = new DOMMatrix([scale * 0.91, 0, 0, scale, ...xy([0, 0])]);
+      const mask = new Path2D();
+      mask.addPath(land, transform);
+      g.clip(mask, 'evenodd');
+      for (const [name, coord] of Object.entries(cities)) {
+        const p = xy(coord);
+        if (p[0] < -200 || p[0] > w + 200 || p[1] < -200 || p[1] > h + 200) continue;
+        const rank = ['Tokyo', 'Osaka', 'Yokohama', 'Kyoto', 'Nagoya', 'Hakata', 'Sapporo'].includes(name)
+          ? 4
+          : 1;
+        const size = rank + Math.min(6, Math.floor(game.s.towns[name].growth / 2500));
+        const step = scale * 0.0065;
+        if (step * size < 1.8) continue;
+        g.save();
+        g.translate(...p);
+        g.rotate((coord[0] * 7.3) % 2);
+        g.fillStyle = '#fff4d558';
+        let seed = Math.round(coord[0] * 754635);
+        const rand = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+        const extent = 3 + size * 2;
+        for (let k = -extent; k <= extent; k++)
+          for (let j = -extent; j <= extent; j++) {
+            if (Math.hypot(k, j) > extent * (0.48 + rand() * 0.55)) continue;
+            g.fillRect(k * step, j * step, step * (0.42 + rand() * 0.48), step * 0.76);
+          }
+        g.restore();
+      }
+      g.restore();
+    }
+    g.font = 'italic 600 ' + (w > 660 ? 13 : 10) + 'px system-ui';
+    g.textAlign = 'center';
+    g.fillStyle = '#c2e6ea85';
+    for (const [geoName, coord] of z > 2
+      ? [
+          ['S U R U G A   B A Y', [138.48, 34.64]],
+          ['P A C I F I C    O C E A N', [137.47, 33.95]],
+          ['S E A   O F   J A P A N', [135.92, 36.53]],
+          ['T O K Y O    B A Y', [139.82, 35.44]],
+        ]
+      : [
+          ['S E A   O F   J A P A N', [134.3, 39.5]],
+          ['P A C I F I C    O C E A N', [141.15, 33.15]],
+        ]) {
+      if (z > 2 && z < 9 && geoName.includes('B A Y')) continue;
+      g.fillText(geoName, ...xy(coord));
     }
   }
-  function station(name) {
+  function active(r) {
+    return (
+      r === selection ||
+      r === hover ||
+      highlight.includes(r.id) ||
+      (origin && (r.a === origin || r.b === origin))
+    );
+  }
+  function track(r) {
+    const points = r.path.map(xy),
+      l = game.byId.get(r.id);
+    const connected = game.connected(r),
+      emph = active(r);
+    const visible =
+      emph ||
+      l ||
+      layer === 'demand' ||
+      mode === 'build' ||
+      z < 2 ||
+      (connected && !drawing && layer === 'lines');
+    if (!visible) return;
+    lines.push({ r, path: points });
+    path(points);
+    if (layer === 'load' && l) {
+      const data = usage(game, l);
+      stroke(night, emph ? 13 : 10);
+      stroke(levels[data.level].color, emph ? 9 : 6);
+    } else if (layer === 'demand' && !emph) {
+      const a = game.demand(r, l?.fare),
+        b = game.demand(r, l?.fare, true);
+      const level = (a[0] + b[0] + 3 * (a[1] + b[1])) / 2;
+      stroke('#142f40a8', 7);
+      stroke(level >= 5500 ? '#ff7956' : level >= 2400 ? '#ffcc66' : '#88e2f7', level >= 5500 ? 5 : 3);
+    } else if (l || emph) {
+      const wide = z > 2 ? 8 : 5;
+      stroke('#0b3346', wide + 4);
+      stroke(emph ? gold : mint, wide, l ? [] : [9, 6]);
+      if (l && z > 2) stroke('#08334560', 2, [2, 5]);
+    } else if (connected) {
+      stroke('#163544ad', 4.5);
+      stroke('#efffffdc', 2.4, [4, 5]);
+    } else {
+      stroke('#1535445e', 2.5);
+      stroke('#f5ffff80', 1.2, [3, 4]);
+    }
+  }
+  function stationStyle(name) {
+    const owned = game.hubs.has(name),
+      star = destinations.includes(name),
+      active =
+        name === origin ||
+        highlight.some((id) => [routes[id].a, routes[id].b].includes(name)) ||
+        (selection && (name === selection.a || name === selection.b));
+    const future =
+      mode === 'build' && !owned && routes.some((r) => (r.a === name || r.b === name) && game.connected(r));
+    return { owned, star, active, future };
+  }
+  function spot(name) {
     const p = xy(cities[name]),
-      owned = game.hubs.has(name),
-      star = destinations.includes(name);
-    const active =
-      name === origin ||
-      highlight.some((id) => [routes[id].a, routes[id].b].includes(name)) ||
-      (selection && (name === selection.a || name === selection.b));
-    if (star || active || owned) {
-      const color = active ? '#ffbe4a' : owned ? '#52f2c4' : '#ffca69';
-      circle(p, 14, color + '40');
-      circle(p, star ? 8 : 6, color, '#082536', 2.5);
-      if (star) {
-        g.fillStyle = '#082536';
-        g.font = 'bold 13px system-ui';
+      { owned, star, active, future } = stationStyle(name);
+    if (p[0] < -15 || p[0] > w + 15 || p[1] < -15 || p[1] > h + 15) return;
+    spots.push({ name, p });
+    if (active || owned || star || future) {
+      const color = active ? gold : owned ? mint : star ? gold : '#ffffff',
+        size = z > 2 ? 9 : 6;
+      if (owned || active) circle(p, size + 9, color + '40');
+      circle(p, size, color, night, 2.5);
+      if ((star && !owned) || future) {
+        g.fillStyle = night;
         g.textAlign = 'center';
-        g.fillText('★', p[0], p[1] + 4.5);
-      } else circle(p, 2.5, '#0b3340');
-    } else circle(p, z > 2 ? 4 : 3, '#edf8ec', '#183946', 1.6);
+        g.font = 'bold ' + (size + 5) + 'px system-ui';
+        g.fillText(star && !owned ? '★' : '+', p[0], p[1] + size * 0.57);
+      } else circle(p, size * 0.4, night);
+    } else circle(p, z > 2 ? 4.8 : 3.4, '#f6fff8', night, 1.7);
   }
   function label(name) {
-    if (!cities[name]) return;
+    const { owned, star, active, future } = stationStyle(name);
     const [x, y] = xy(cities[name]);
     if (x < 0 || x > w || y < 0 || y > h) return;
-    const star = destinations.includes(name),
-      owned = game.hubs.has(name);
-    const active =
-      name === origin ||
-      highlight.some((id) => [routes[id].a, routes[id].b].includes(name)) ||
-      (selection && (name === selection.a || name === selection.b));
-    const major = star || owned || active || priority.slice(0, 10).includes(name);
-    if (!major && z === 1 && !priority.includes(name)) return;
-    const size = (major ? 14 : 12) + (z > 2 ? 1 : 0) - (w < 550 ? 2 : 0);
-    g.font = (major ? 'bold ' : '600 ') + size + 'px system-ui';
-    const width = g.measureText(name).width + 6;
-    const left = [
-      'Matsuyama',
-      'Osaka',
-      'Hiroshima',
-      'Hakata',
-      'Kyoto',
-      'Niigata',
-      'Akita',
-      'Nagano',
-      'Kanazawa',
-      'Nagasaki',
-      'Aomori',
-      'Sapporo',
-    ].includes(name);
-    const dx = left ? -1 : 1,
-      dy = name === 'Tokyo' ? -1 : 1;
-    const spots = [
-      [dx, 0],
-      [dx, dy * 0.65],
-      [dx, -dy * 0.65],
-      [0, dy * 1.2],
-      [0, -dy * 1.2],
-      [-dx, 0],
-      [-dx, dy * 0.65],
-      [-dx, -dy * 0.65],
-    ];
-    for (const [u, v] of spots) {
-      const a = x + u * (width / 2 + 9),
-        b = y + v * 17;
-      if (a - width / 2 < 3 || a + width / 2 > w - 3 || b < 10 || b > h - 10) continue;
-      if (labels.some((l) => Math.abs(a - l.a) < (width + l.width) / 2 + 3 && Math.abs(b - l.b) < 18))
+    const featured = active || star || owned;
+    if (!featured && !future && z < 1.8 && !priority.includes(name)) return;
+    const big = featured && z >= 2.2 && h > 216;
+    const size = (big ? 16 : featured ? 14 : z > 2 ? 13 : 12) - (w < 530 ? 1 : 0);
+    g.font = (featured ? '750 ' : '650 ') + size + 'px system-ui';
+    const width = g.measureText(name).width + (big ? 24 : 6),
+      height = big ? 32 : size + 6;
+    const side = x > w * 0.68 ? -1 : 1;
+    const gap = height / 2 + (big ? 16 : 7);
+    const offsets = big
+      ? [
+          [0, -1],
+          [0, 1],
+          [side, 0],
+          [-side, 0],
+          [side, -1],
+          [-side, -1],
+          [side, 1],
+          [-side, 1],
+        ]
+      : [
+          [side, 0],
+          [-side, 0],
+          [0, 1],
+          [0, -1],
+          [side, 1],
+          [-side, 1],
+          [side, -1],
+          [-side, -1],
+        ];
+    for (const [u, v] of offsets) {
+      const a = x + u * (width / 2 + (big ? 13 : 8)),
+        b = y + v * gap;
+      if (a - width / 2 < 4 || a + width / 2 > w - 4 || b < height / 2 + 3 || b > h - height / 2 - 3)
         continue;
-      labels.push({ a, b, width, name });
+      if (
+        [...masked, ...labels].some(
+          (l) =>
+            Math.abs(a - l.a) < (l.width + width) / 2 + 3 && Math.abs(b - l.b) < (l.height + height) / 2 + 2,
+        )
+      )
+        continue;
+      if (
+        spots.some(
+          (s) =>
+            s.name !== name && Math.abs(a - s.p[0]) < width / 2 + 7 && Math.abs(b - s.p[1]) < height / 2 + 6,
+        ) &&
+        !featured
+      )
+        continue;
+      labels.push({ a, b, width, height, name });
+      const ink = active || star ? gold : owned ? mint : '#fff';
       g.textAlign = 'center';
-      g.lineWidth = 3.8;
-      g.strokeStyle = '#0b2535ee';
-      g.strokeText(name, a, b + size * 0.35);
-      g.fillStyle = active ? '#ffe09a' : owned ? '#70ffda' : star ? '#ffda89' : '#f6fcfc';
-      g.fillText(name, a, b + size * 0.35);
-      break;
+      if (big) {
+        g.beginPath();
+        g.roundRect(a - width / 2, b - height / 2, width, height, 10);
+        g.fillStyle = night;
+        g.fill();
+        stroke(ink, 1.6);
+      } else {
+        g.lineWidth = 4;
+        g.strokeStyle = '#092638e6';
+        g.strokeText(name, a, b + size * 0.34);
+      }
+      g.fillStyle = ink;
+      g.fillText(name, a, b + size * 0.34);
+      return;
     }
   }
   function redraw() {
     dirty = false;
-    const inset = h < 300 ? 58 : h < 400 ? 42 : 62;
-    mid = (h - inset) / 2 + 6;
-    scale = Math.min(w / 16.7, (h - inset) / 15.4) * z;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    g.lineJoin = g.lineCap = 'round';
+    g.lineCap = g.lineJoin = 'round';
     terrain();
     lines = [];
     labels = [];
+    spots = [];
+    const bounds = canvas.getBoundingClientRect();
+    masked = [...canvas.parentNode.querySelectorAll('[data-mask]')]
+      .filter((el) => el.offsetWidth)
+      .map((el) => {
+        const b = el.getBoundingClientRect();
+        return {
+          a: b.left + b.width / 2 - bounds.left,
+          b: b.top + b.height / 2 - bounds.top,
+          width: b.width,
+          height: b.height,
+        };
+      });
     const weight = (r) =>
-      r === selection
-        ? 5
-        : r === hover
-          ? 4
-          : adjacent(r)
-            ? 3
-            : game.byId.has(r.id)
-              ? 2
-              : game.connected(r)
-                ? 1
-                : 0;
+      r === selection ? 6 : active(r) ? 5 : game.byId.has(r.id) ? 3 : game.connected(r) ? 2 : 1;
     [...routes].sort((a, b) => weight(a) - weight(b)).forEach(track);
     if (drawing) {
-      const path = drawing.path.map(xy);
-      g.beginPath();
-      path.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
-      stroke('#092638', 9);
-      stroke('#ffce68', 4, [7, 5]);
-      for (const p of drawing.points) circle(xy(p), 6, '#ffce68', '#092638', 2);
+      path(drawing.path.map(xy));
+      stroke(night, 9);
+      stroke(gold, 5, [8, 4]);
+      for (const p of drawing.points) circle(xy(p), 6, gold, night, 2);
     }
     const all = Object.keys(cities);
-    all.forEach(station);
-    const neighbors = origin
-      ? [origin, ...routes.filter(adjacent).map((r) => (r.a === origin ? r.b : r.a))]
+    all.forEach(spot);
+    const keyNames = [
+      origin,
+      selection?.a,
+      selection?.b,
+      ...highlight.flatMap((id) => [routes[id].a, routes[id].b]),
+      ...game.hubs.keys(),
+    ];
+    const adjacent = origin
+      ? routes.filter((r) => r.a === origin || r.b === origin).map((r) => (r.a === origin ? r.b : r.a))
       : [];
-    [
-      ...new Set([...neighbors, ...(selection ? [selection.a, selection.b] : []), ...priority, ...all]),
-    ].forEach(label);
+    for (const name of new Set([...keyNames, ...adjacent, ...priority, ...all]))
+      if (cities[name]) label(name);
+    miniMap();
   }
-  function draw(r, fraction, city, highlighted) {
-    if (highlight.join() !== highlighted.join()) {
+
+  function vehicle(l, train, slot, fraction) {
+    const points = lines.find((v) => v.r.id === train.edge)?.path;
+    if (!points) return;
+    const ratio = train.waiting
+      ? 0
+      : (train.precise ?? Math.min(1, (train.ticks + fraction) / train.duration));
+    const p = along(points, train.reverse ? 1 - ratio : ratio);
+    if (p[0] < -40 || p[0] > w + 40 || p[1] < -40 || p[1] > h + 40) return;
+    const model = game.models[train.model];
+    const big =
+      mode === 'map' &&
+      layer === 'lines' &&
+      (game.count <= 3 || l.id === selection?.id || z > 12) &&
+      !drawing;
+    const color = train.waiting ? gold : model.freight ? '#ffc35b' : '#f6fffa';
+    const r = big ? 16 : 6;
+    let loc = p;
+    if (big) {
+      const step = slot % 2 ? -1 : 1;
+      const offsets = [
+        [0, 39],
+        [28, 33],
+        [-28, 33],
+        [0, -39],
+        [29, -34],
+        [-29, -34],
+        [44, 0],
+        [-44, 0],
+        [0, 57],
+        [0, -57],
+      ];
+      const candidates = offsets.map(([dx, dy]) => [p[0] + dx, p[1] + step * dy]);
+      function score([x, y]) {
+        const covers = ({ a, b, width, height }) =>
+          Math.abs(x - a) < width / 2 + 18 && Math.abs(y - b) < height / 2 + 18;
+        return (
+          (x < 20 || x > w - 20 || y < 20 || y > h - 20 ? 25 : 0) +
+          (masked.some(covers) ? 14 : 0) +
+          (trains.some((t) => distance(t.p, [x, y]) < 39) ? 9 : 0) +
+          (labels.some((l) => covers(l) && game.hubs.has(l.name)) ? 6 : 0) +
+          (spots.some((s) => distance(s.p, [x, y]) < 23) ? 2 : 0) +
+          (labels.some(covers) ? 1 : 0)
+        );
+      }
+      let best = Infinity;
+      for (const v of candidates) {
+        const rank = score(v);
+        if (rank < best) {
+          best = rank;
+          loc = v;
+        }
+        if (!rank) break;
+      }
+      path([p, loc], c);
+      c.lineWidth = 2.8;
+      c.strokeStyle = night;
+      c.stroke();
+      circle(p, 4, color, night, 2, c);
+      c.save();
+      c.translate(...loc);
+      c.shadowColor = '#031b2d55';
+      c.shadowBlur = 9;
+      c.shadowOffsetY = 3;
+      c.beginPath();
+      c.roundRect(-r, -r, r * 2, r * 2, 10);
+      c.fillStyle = color;
+      c.fill();
+      c.shadowColor = 'transparent';
+      c.lineWidth = 2;
+      c.strokeStyle = night;
+      c.stroke();
+      c.fillStyle = night;
+      c.beginPath();
+      if (model.freight) {
+        c.roundRect(-10, -8, 20, 16, 2);
+        c.fill();
+        c.fillStyle = color;
+        for (let i = -6; i <= 6; i += 4) c.fillRect(i - 1, -5, 2, 10);
+      } else {
+        c.roundRect(-8, -10, 16, 17, 4);
+        c.fill();
+        c.fillStyle = color;
+        c.beginPath();
+        c.roundRect(-5.5, -6.7, 11, 6.2, 1.4);
+        c.fill();
+        for (const i of [-4, 4]) circle([i, 3.5], 1.45, color, null, 1, c);
+        c.fillStyle = night;
+        for (const i of [-4, 4]) c.fillRect(i - 1.45, 6, 2.9, 4);
+      }
+      c.restore();
+    } else {
+      const q = along(points, train.reverse ? 1 - ratio - 0.006 : ratio + 0.006);
+      c.save();
+      c.translate(...p);
+      c.rotate(Math.atan2(q[1] - p[1], q[0] - p[0]));
+      c.beginPath();
+      c.roundRect(-7, -4, 14, 8, [1, 4, 4, 1]);
+      c.fillStyle = color;
+      c.fill();
+      c.lineWidth = 2;
+      c.strokeStyle = night;
+      c.stroke();
+      c.fillStyle = night;
+      c.fillRect(1, -2, 3, 4);
+      c.restore();
+    }
+    if (!drawing && mode === 'map') trains.push({ p: loc, r: big ? 23 : 10, home: l.id, slot });
+  }
+  function draw(r, fraction, city, highlighted, view = 'map') {
+    if (highlight.join() !== highlighted.join() || mode !== view || origin !== city || selection !== r) {
       highlight = highlighted;
-      dirty = true;
-    }
-    if (origin !== city || (traffic && lastDay !== game.day)) {
+      mode = view;
       origin = city;
-      lastDay = game.day;
-      dirty = true;
-    }
-    if (w !== canvas.clientWidth || h !== canvas.clientHeight || dpr !== Math.min(devicePixelRatio, 2)) {
-      w = canvas.clientWidth;
-      h = canvas.clientHeight;
-      dpr = Math.min(devicePixelRatio, 2);
-      canvas.width = back.width = Math.round(w * dpr);
-      canvas.height = back.height = Math.round(h * dpr);
-      dirty = true;
-    }
-    if (!w || !h) return;
-    if (selection !== r) {
       selection = r;
       dirty = true;
     }
+    const bin = Math.floor(game.s.clock / (layer === 'load' ? 4 : 120));
+    if (lastBin !== bin) {
+      lastBin = bin;
+      dirty = true;
+    }
+    const ratio = Math.min(
+      2,
+      devicePixelRatio,
+      Math.sqrt(3200000 / Math.max(1, canvas.clientWidth * canvas.clientHeight)),
+    );
+    if (w !== canvas.clientWidth || h !== canvas.clientHeight || dpr !== ratio) {
+      w = canvas.clientWidth;
+      h = canvas.clientHeight;
+      dpr = ratio;
+      if (!w || !h) return;
+      canvas.width = back.width = Math.round(w * dpr);
+      canvas.height = back.height = Math.round(h * dpr);
+      mid = h / 2 - 5;
+      constrain();
+      if (pending) {
+        const f = pending;
+        pending = null;
+        f();
+      } else if (selection) focus(selection);
+    }
+    if (!w || !h) return;
     if (dirty) redraw();
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.drawImage(back, 0, 0);
     c.scale(dpr, dpr);
-    for (const l of game.lines) {
-      for (const t of l.fleet) {
-        const path = lines.find((v) => v.r.id === t.edge).path;
-        const pos = t.waiting ? 0 : (t.precise ?? (t.ticks + fraction) / t.duration);
-        const p = along(path, t.reverse ? 1 - pos : pos);
-        const q = along(path, t.reverse ? 1 - pos - 0.01 : pos + 0.01);
-        c.save();
-        c.translate(...p);
-        c.rotate(Math.atan2(q[1] - p[1], q[0] - p[0]));
-        c.fillStyle = game.models[t.model].freight ? '#ffbd60' : 'white';
-        c.strokeStyle = '#073c4d';
-        c.lineWidth = 1.8;
-        c.beginPath();
-        c.roundRect(-7, -4, 14, 8, [2, 4, 4, 2]);
-        c.fill();
-        c.stroke();
-        c.fillStyle = '#123340';
-        c.fillRect(1, -2, 3, 4);
-        c.fillRect(-4, -2, 2, 4);
-        c.restore();
+    if (animation) {
+      const pct = Math.min(1, (performance.now() - animation.start) / 1300);
+      const points = animation.r.path.map(xy);
+      const trace = Array.from({ length: Math.ceil(pct * 75) + 1 }, (_, i) =>
+        along(points, Math.min(pct, i / 75)),
+      );
+      path(trace, c);
+      c.lineCap = c.lineJoin = 'round';
+      c.lineWidth = 7;
+      c.strokeStyle = gold;
+      c.stroke();
+      circle(trace.at(-1), 9, gold, night, 2, c);
+      if (pct === 1) animation = null;
+    }
+    if (link?.p) {
+      const a = xy(cities[link.name]);
+      path([a, link.p], c);
+      c.setLineDash([8, 4]);
+      c.strokeStyle = gold;
+      c.lineWidth = 5;
+      c.stroke();
+      c.setLineDash([]);
+      circle(link.p, 12, gold, night, 2, c);
+    }
+    trains = [];
+    for (const l of game.lines) l.fleet.forEach((t, i) => vehicle(l, t, i, fraction));
+  }
+  function hit(p, touch = false, onlyCity = false) {
+    if (!onlyCity) for (const train of trains) if (distance(p, train.p) < train.r) return train;
+    const city = labels.find(
+      (l) =>
+        Math.abs(p[0] - l.a) < l.width / 2 + (touch ? 4 : 0) &&
+        Math.abs(p[1] - l.b) < l.height / 2 + (touch ? 5 : 0),
+    );
+    if (city) return city.name;
+    let best = touch ? 21 : 11,
+      match;
+    for (const spot of spots) {
+      const d = distance(p, spot.p);
+      if (d < best) {
+        best = d;
+        match = spot.name;
       }
     }
-  }
-  function hit(p) {
-    const city = labels.find((l) => Math.abs(p[0] - l.a) < l.width / 2 && Math.abs(p[1] - l.b) < 10);
-    if (city) return city.name;
-    let best = 13,
-      match;
+    if (match || onlyCity) return match;
+    best = touch ? 17 : 10;
     for (const { path, r } of lines) {
       for (let i = 1; i < path.length; i++) {
         const d = nearest(p, path[i - 1], path[i]);
@@ -381,129 +673,166 @@ export function createAtlas(canvas, game, pick) {
         }
       }
     }
-    for (const [name, geo] of Object.entries(cities)) {
-      if (distance(p, xy(geo)) < 7) return name;
-    }
     return match;
   }
   function point(e) {
     const b = canvas.getBoundingClientRect();
     return [e.clientX - b.left, e.clientY - b.top];
   }
-  let drag;
   function tooltip(target, p) {
     tip.hidden = true;
-    if (!target || w < 540) return;
-    const amount = (v) => v.toLocaleString('en-US');
+    if (!target || w < 540 || drawing) return;
     if (typeof target === 'string') {
-      const town = game.s.towns[target];
-      tip.textContent =
-        target +
-        ' · ' +
-        (game.hubs.get(target) || 0) +
-        ' lines\n+' +
-        amount(town.growth) +
-        ' residents · Choose station';
+      const links = game.hubs.get(target) || 0;
+      tip.textContent = target + ' · ' + (links ? links + ' lines' : 'New stop');
+    } else if (target.home !== undefined) {
+      const t = game.byId.get(target.home).fleet[target.slot];
+      tip.textContent = game.models[t.model].title + ' · ' + (t.waiting ? 'Waiting' : 'Board');
     } else {
-      const fare = game.byId.get(target.id)?.fare;
-      const row = (rev) => {
-        const [riders, goods] = game.demand(target, fare, rev);
-        return (
-          (rev ? target.b + ' → ' + target.a : target.a + ' → ' + target.b) +
-          '   ' +
-          amount(riders) +
-          ' riders' +
-          (goods ? '  ·  ' + amount(goods) + ' t' : '')
-        );
-      };
-      tip.textContent = target.name + ' · Daily demand\n' + row(false) + '\n' + row(true);
+      const l = game.byId.get(target.id);
+      const a = game.demand(target, l?.fare),
+        b = game.demand(target, l?.fare, true);
+      tip.textContent =
+        target.a +
+        ' – ' +
+        target.b +
+        '\n' +
+        (l ? usage(game, l).label + ' · ' : '') +
+        (a[0] + b[0]).toLocaleString('en-US') +
+        ' riders' +
+        (a[1] + b[1] ? ' · ' + (a[1] + b[1]).toLocaleString('en-US') + ' t' : '') +
+        ' / day';
     }
     tip.hidden = false;
     tip.style.left = Math.max(6, Math.min(w - tip.offsetWidth - 6, p[0] + 16)) + 'px';
     tip.style.top = (p[1] + tip.offsetHeight + 18 > h ? p[1] - tip.offsetHeight - 12 : p[1] + 16) + 'px';
   }
+  function pinch() {
+    const [a, b] = fingers.values();
+    return { center: between(a, b, 0.5), span: distance(a, b) };
+  }
   canvas.onpointerdown = (e) => {
+    if (e.button > 0) return;
     tip.hidden = true;
     canvas.setPointerCapture(e.pointerId);
-    drag = { id: e.pointerId, p: point(e), start: point(e) };
+    const p = point(e);
+    fingers.set(e.pointerId, p);
+    link = null;
+    drag = null;
+    if (fingers.size === 1) {
+      const name = hit(p, e.pointerType === 'touch');
+      if (!drawing && mode !== 'journey' && game.hubs.has(name)) link = { name };
+      drag = { start: p, moved: false };
+    }
   };
   canvas.onpointermove = (e) => {
     const p = point(e);
-    if (!drag) {
+    if (!fingers.has(e.pointerId)) {
+      if (e.pointerType !== 'mouse') return;
       const target = hit(p);
-      if (e.pointerType === 'mouse') tooltip(drawing && typeof target !== 'string' ? null : target, p);
+      tooltip(target, p);
       canvas.style.cursor = drawing ? 'crosshair' : target ? 'pointer' : 'grab';
       if (target !== hover) {
         hover = target;
         dirty = true;
       }
-    } else if (drag.id === e.pointerId) {
-      center[0] -= (p[0] - drag.p[0]) / (0.91 * scale);
-      center[1] += (p[1] - drag.p[1]) / scale;
-      drag.p = p;
+      return;
+    }
+    const prev = fingers.get(e.pointerId);
+    const old = fingers.size === 2 ? pinch() : null;
+    fingers.set(e.pointerId, p);
+    if (old) {
+      const next = pinch();
+      if (old.span > 2)
+        change(
+          (z * next.span) / old.span,
+          ...next.center,
+          next.center.map((v, i) => v - old.center[i]),
+        );
+      return;
+    }
+    if (!drag) return;
+    if (!drag.moved && distance(drag.start, p) < 7) return;
+    const last = drag.moved ? prev : drag.start;
+    drag.moved = true;
+    if (link) {
+      const name = hit(p, true, true);
+      link.p = name ? xy(cities[name]) : p;
+    } else {
+      center[0] -= (p[0] - last[0]) / (0.91 * scale);
+      center[1] += (p[1] - last[1]) / scale;
       constrain();
     }
   };
-  canvas.onpointerup = (e) => {
-    if (drag?.id !== e.pointerId) return;
-    const p = point(e);
-    if (distance(p, drag.start) < 6) {
-      const target = hit(p);
-      if (drawing) {
-        const coord = [center[0] + (p[0] - w / 2) / (scale * 0.91), center[1] - (p[1] - mid) / scale];
-        if (typeof target === 'string') pick(target);
-        else {
-          g.save();
-          g.resetTransform();
-          const onLand = g.isPointInPath(land, coord[0], -coord[1], 'evenodd');
-          g.restore();
-          pick(
-            coord.map((v) => Math.round(v * 10000) / 10000),
-            onLand,
-          );
-        }
-      } else if (target) pick(target);
-    }
+  function cancel(e) {
+    fingers.delete(e.pointerId);
+    link = null;
     drag = null;
     hover = null;
+    // A remaining finger after a pinch may pan, but cannot place a station.
+    if (fingers.size === 1) drag = { start: [...fingers.values()][0], moved: true };
     dirty = true;
+  }
+  canvas.onpointerup = (e) => {
+    if (!fingers.has(e.pointerId)) return;
+    const p = point(e),
+      touch = e.pointerType !== 'mouse';
+    if (link?.p) {
+      const end = hit(p, true, true);
+      if (end && end !== link.name) pick({ start: link.name, end });
+    } else if (drag && !drag.moved && distance(p, drag.start) < 9) {
+      const target = hit(p, touch);
+      if (drawing && typeof target !== 'string') {
+        const coord = geo(p);
+        g.save();
+        g.resetTransform();
+        const ok = g.isPointInPath(land, coord[0], -coord[1], 'evenodd');
+        g.restore();
+        pick(
+          coord.map((v) => Math.round(v * 10000) / 10000),
+          ok,
+        );
+      } else if (target) pick(target);
+    }
+    cancel(e);
   };
-  canvas.onpointercancel = () => {
-    drag = null;
+  canvas.onpointercancel = cancel;
+  canvas.onlostpointercapture = (e) => {
+    if (fingers.has(e.pointerId)) cancel(e);
   };
   canvas.onpointerleave = () => {
     tip.hidden = true;
     hover = null;
     dirty = true;
   };
-  canvas.addEventListener(
-    'wheel',
-    (e) => {
-      e.preventDefault();
-      tip.hidden = true;
-      change(z * Math.exp(-e.deltaY * 0.002), ...point(e));
-    },
-    { passive: false },
-  );
+  canvas.onwheel = (e) => {
+    e.preventDefault();
+    change(z * Math.exp(-e.deltaY * 0.002), ...point(e));
+  };
+  pending = home;
   return {
     draw,
-    sketch(points, path = points) {
-      drawing = points ? { path, points } : null;
-      dirty = true;
-    },
     focus,
-    station: (name) => {
-      center = [...cities[name]];
-      z = 7;
+    home,
+    station,
+    sketch(points, path = points) {
+      drawing = points ? { points, path } : null;
       dirty = true;
     },
-    traffic: (value) => {
-      traffic = value;
+    setLayer(value) {
+      layer = value;
       dirty = true;
     },
     zoom: (factor) => change(z * factor),
-    invalidate: () => {
+    built(r) {
+      animation = { r, start: performance.now() };
       dirty = true;
+    },
+    invalidate() {
+      dirty = true;
+    },
+    get national() {
+      return z <= 1.01;
     },
   };
 }

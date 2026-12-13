@@ -10,9 +10,9 @@ You own an N700S on the Tokaido Shinkansen between Tokyo and Osaka. The crew is 
 
 ## Choosing a line
 
-1. Select a city on the map. You can drag the map, zoom with the mouse wheel or use the three buttons on the right. Choose a neighboring city on the map or a destination card. The white dashed routes are available from your network. **All lines** also shows future routes.
-2. Compare the two directions. The people icon shows expected passengers per day and the crate shows tonnes per day. **Show demand** colors corridors by average daily traffic, counting one tonne as three passengers for the map. On a computer, hover over a line to see the figures. Open lines show the actual waiting queues as well.
-3. Check the track price, then **Change train**. Compare the estimated operating profit, trip cost and load. The order total includes the train, any longer platforms and the cost of track. Choose **Build & run** when you can afford both the money and rail.
+1. Tap **Build** to see nearby routes. Choose a starting station to narrow the list, or drag from a connected station to another stop on the map. Pinch to zoom, drag open land or water to pan and tap the inset map to see all Japan. Use the panel handle on a phone to make more room.
+2. Tap **Demand** to color the corridors by average daily traffic. One tonne counts as three passengers on this map. The order screen separates passengers from goods and shows the forecast in both directions.
+3. Choose **Passengers** or **Freight**. Use the arrows to try different trains or tap **All trains** to compare compatible models. Tap **Estimated profit** for costs and remaining cash. The order includes the train, track and any longer platforms. Press **Build & run** when you can afford the money and rail.
 4. New lines attract residents at both ends. Customers arriving by rail create demand for onward trips. A growing interchange can make a previously quiet branch worthwhile. Each week one market gets a 40% demand boost. Check **Company** to see which market is busy.
 5. Use **4×** or **12×** to run faster. The company earns money on arrival, after the driver, energy and maintenance costs. You earn one unit of rail per day, plus one for every 1,800 tonnes delivered. You can also buy three units for ¥48 million. In Easy mode, if cash is negative at day end, a recovery grant preserves the company.
 
@@ -32,7 +32,7 @@ Use **Company** to manage any owned service. Raise ticket prices to earn more pe
 
 ## Draw your own railway
 
-Open **Build railway**. Choose one of your stations and tap the map to add bends. Tap a city or use **New station** and place it on land. For a first project, try Tokyo to Narita on regional track. **Undo** removes the destination first, then the last bend. Drag to pan and use the zoom controls for precision.
+Open **Build → Draw**. Choose one of your stations and tap the map to add bends. Tap a city or use **New station** and place it on land. For a first project, try Tokyo to Narita on regional track. **Undo** removes the destination first, then the last bend. Drag to pan and use the zoom controls for precision.
 
 The preview shows the smoothed path, estimated bridges and tunnels, daily demand, stock and cost. Crossings over open water and high terrain cost extra. Compare a direct mountain crossing with a valley detour before you buy. Choose **Regional** for mixed traffic or **High speed** for Shinkansen. Nothing is charged until **Build & run**.
 
@@ -40,13 +40,23 @@ A company can add up to 32 custom links with up to 12 bends each. Endpoints must
 
 ## Routes, transfers and town growth
 
-**Find journey** highlights the route between two connected stations for either passengers or freight. Try opening Tokyo–Chiba with a passenger train and looking up Chiba to Osaka. The planner considers only trains running in the required direction. It weighs journey time, typical waits, fares, changes and expected crowding. Businesses can ship goods across several freight lines in the same way.
+**Find a journey** highlights the route between two connected stations for either passengers or freight. Try opening Tokyo–Chiba with a passenger train and looking up Chiba to Osaka. The planner considers only trains running in the required direction. It weighs journey time, typical waits, fares, changes and expected crowding. Businesses can ship goods across several freight lines in the same way.
 
 Each leg earns revenue. The company goals count passengers and freight once, at their final stop. The line totals show everyone carried on that leg, including transfers. A train can reserve part of its capacity for connections. Unused space goes to local traffic. Check the station panel for waiting transfers and delays.
 
 ![A freight shipment via Tokyo and Yokohama](Captures/FreightRoute.jpg)
 
 Arrivals grow neighborhoods. Each 1,200 tonnes delivered to a town adds an industrial level, up to three levels. Each level adds a yard and increases base outbound freight by 12%. New trips reflect town growth in the number and size of neighborhoods, freight facilities and platform crowds.
+
+## Finding the bottleneck
+
+![Comparing tomorrow’s services](Captures/Capacity.jpg)
+
+Tap **Capacity** to see your busiest lines first. The colors combine the share of seats or cargo space used, full departures that left people or goods behind, queue size and time lost waiting for a track or platform. Use **Demand** to look for potential customers before building.
+
+Select a line to see departures in the last 24 game hours. Each column covers two hours. The colored portion shows filled seats or cargo space. The gray portion is spare capacity. A queue is a live count that includes transfers. A full departure with a queue counts once, even if the same travelers wait through several trains. Turned-away traffic could not fit in the station queue. Passenger and freight capacities stay separate.
+
+**Compare the next 24 hours** pauses the map and simulates changes to your current railway. Compare riders or tonnes carried and operating profit against the current timetable. Applying a fare or schedule changes the line immediately. Selecting a new train opens its order for review. A second service includes another track. A platform or signaling upgrade helps when dispatch conflicts are holding trains at stations.
 
 ## Running the company
 
@@ -66,13 +76,13 @@ The clock advances in 12-minute game steps. Departures reserve both a path and a
 
 ## Driving a delivery
 
-Choose a running line. **Drive** joins the cab and **Ride** joins the passenger or crew seat at the current position. **Platform** restarts this booked leg at its departure station so you can approach on foot and use **Board**. It keeps the existing manifest. If a train is waiting for a departure, run the map clock until it gets a path.
+Choose a running line. **Drive** joins the cab and **Ride** joins the passenger or crew seat at the current position. **Board** restarts this booked leg at its departure station so you can approach on foot and use **Board**. It keeps the existing manifest. If a train is waiting for a departure, run the map clock until it gets a path.
 
 * Hold **Power** to accelerate or **Brake** to take over from the automatic driver. Terminal braking assistance is always active.
-* Choose **Auto** and cycle **Time** through 1×, 8×, 32× and 96×. The automatic driver makes the stop. The time control resets when you take over or start walking.
-* Choose **Walk** and use WASD. Single-level passenger sets have connected aisles. Locomotives and split-level trains have limited walkable areas. Use **Window** or the deck controls for other seats.
-* Try **Outside** and **Trackside**. The **Day** control cycles through sunset, night, rain, fog and daylight. Weather affects presentation.
-* At the destination, choose **Step out**, **Next trip** or **Map**. A held departure returns you to management. Leaving early keeps the train's progress and resumes its timetable when the clock runs.
+* Choose **Auto** and cycle the clock through 1×, 8×, 32× and 96×. The automatic driver makes the stop. The time control resets when you take over or start walking.
+* Choose **Walk** and use the touch stick, WASD or a controller. Single-level passenger sets have connected aisles. Locomotives and split-level trains have limited walkable areas. Use **Seat** or the deck controls for other seats.
+* Try **Chase** and **Trackside**. The **Day** control cycles through sunset, night, rain, fog and daylight. Weather affects presentation.
+* At the destination, choose **Step out**, **Next trip** or **Japan**. A held departure returns you to management. Leaving early keeps the train's progress and resumes its timetable when the clock runs.
 
 ![Freight service and a growing industrial district in Chrome](Captures/FreightYard.jpg)
 
@@ -80,7 +90,7 @@ Choose a running line. **Drive** joins the cab and **Ride** joins the passenger 
 
 Each trip streams the full game distance, including 515 km between Tokyo and Osaka. Other services advance while you ride. On a second track, a nearby service on the same corridor can pass you. The scenery uses original procedural models, simplified alignments and regional height samples. Curves and grades are eased for driving. Station districts, people, roads and scenery are representative. Individual Japanese streets, track surveys, passenger movements and real signal interlockings are outside this build. Each leg has its own streamed scene.
 
-The map, model chooser and campaign work in the browser and offline file. **Midori** opens the separate Aobane–Hinode company. **Test track** still lets you try every train for free. The national campaign has its own browser save. It pauses while the tab is hidden, while comparing models and while visiting Midori or the test track.
+The map, model chooser and campaign work in the browser and offline file. **Trains → Midori** opens the separate Aobane–Hinode company. **Test track** still lets you try every train for free. The national campaign has its own browser save. It pauses while the tab is hidden, while comparing models and while visiting Midori or the test track.
 
 ## Coverage and references
 

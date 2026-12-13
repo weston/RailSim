@@ -363,6 +363,21 @@ std::string save() {
 bool restore(std::string data) {
     return play.office && play.company.ticks==0 && !play.company.open && play.company.load(data,play.game.train);
 }
+// Portable backups go through the same accounting and design checks as
+// startup. A preview never replaces the running company or its workshop.
+val inspectCompany(std::string data,bool apply) {
+    Play candidate;
+    if(midori || !candidate.company.load(data,candidate.game.train))return val::null();
+    auto& c=candidate.company;
+    auto result=object({{"day",val(c.day())},{"cash",val(double(c.cash()))},
+                        {"trains",val(c.count)},{"lines",val(c.open?1:0)}});
+    if(apply){
+        play=candidate;
+        timeScale=1;
+        ordering=false;
+    }
+    return result;
+}
 }
 
 EMSCRIPTEN_BINDINGS(dreamrail) {
@@ -383,4 +398,5 @@ EMSCRIPTEN_BINDINGS(dreamrail) {
     function("samples",&samples);
     function("save",&save);
     function("restore",&restore);
+    function("inspectCompany",&inspectCompany);
 }

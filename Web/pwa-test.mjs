@@ -1,0 +1,67 @@
+// A fresh private origin, then shut down the server. Tests the same cached
+// game and browser save after losing a connection, including WebGL assets.
+import { once } from 'node:events';
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { chromium, webkit } from 'playwright-core';
+for (const engine of [chromium, webkit]) {
+  if (process.env.BROWSER && process.env.BROWSER !== engine.name()) continue;
+  const server = spawn('python3', ['Scripts/web_server.py', 'serve', '0'], {
+    stdio: ['ignore', 'pipe', 'inherit'],
+  });
+  const browser = await engine.launch(engine === chromium ? { channel: 'chrome' } : {});
+  try {
+    const url = (server.stdout.read() || (await once(server.stdout, 'data'))[0])
+      .toString()
+      .match(/http:\/\/127.0.0.1:\d+\//)[0];
+    const p = await browser.newPage({
+      viewport: { width: 820, height: 1180 },
+      isMobile: true,
+      hasTouch: true,
+    });
+    const errors = [];
+    p.on('pageerror', (e) => {
+      errors.push(e.message);
+      console.error(e.message);
+    });
+    p.on('console', (m) => {
+      if (m.type() === 'error') console.log(m.text().slice(0, 180));
+    });
+    p.setDefaultTimeout(25000);
+    const tap = (id) =>
+      p
+        .locator('[data-j="' + id + '"]')
+        .first()
+        .tap();
+    await p.goto(url);
+    await tap('speed:0');
+    await tap('line:3');
+    await tap('order');
+    await tap('saves');
+    await tap('offline');
+    await p.waitForFunction(() => navigator.serviceWorker.controller?.state === 'activated');
+    const stored = await p.evaluate(async () => {
+      const cache = await caches.open((await caches.keys()).find((k) => k.startsWith('DreamRail:')));
+      return (await cache.keys()).map((r) => r.url);
+    });
+    assert.ok(stored.some((v) => v.endsWith('core.wasm')));
+    assert.ok(stored.filter((v) => v.includes('/Art/Fleet/')).length === 48);
+    console.log(engine.name(), stored.length, 'assets ready');
+    server.kill();
+    await once(server, 'exit');
+    if (engine === chromium) await p.context().setOffline(true);
+    await p.reload();
+    await tap('speed:0');
+    assert.match(await p.locator('#jp-scroll').innerText(), /Tokyo – Chiba/);
+    await tap('fleet');
+    await tap('service:0:0');
+    await tap('ride:0:0');
+    await p.locator('#speed').waitFor();
+    await p.waitForFunction(() => +document.getElementById('kph').textContent > 0);
+    assert.deepEqual(errors, []);
+    console.log(engine.name(), 'offline map, company reload and 3D trip passed with the server shut down');
+  } finally {
+    await browser.close();
+    if (!server.killed) server.kill();
+  }
+}

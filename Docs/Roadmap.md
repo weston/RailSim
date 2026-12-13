@@ -6,12 +6,14 @@ The [browser campaign](Japan.md) starts with Tokyo–Osaka and supports 50 corri
 
 The original Midori company runs in a browser and on Mac with 48 train profiles, including seven steam locomotives and four freight trains. Aobane and Hinode share one paid route with up to three independent services. The player can choose stock trains, sell tickets, set fares, take control, grow neighborhoods and reinvest in new or replacement trains. The separate test track preserves free experimentation. The Unreal integration awaits engine testing.
 
+The map now includes direct train and station selection, a touch sheet and a 24-hour capacity comparison. The web editions have backup import and export, local recovery and touch walking. The hosted edition can cache the game for offline play.
+
 ## P0 · Finish visual and usability validation
 
 1. **Verify the Unreal target.** Build on a UE 5.8 Windows workstation, run the import commandlet, verify the Entry map bootstrap, test controller input and capture the same seven views. Check shader logs, input conflicts and cooked material references. Record frame pacing and memory before a visual sign-off.
 2. **Match the photographic reference.** Keep the short line. Refine the nose, recessed windshield, flush lamp lenses, door seals, wheel housings and mechanical clearances. Validate PBR exposure and reflection response under the canopy. Replace temporary trees, mountains, houses, field rows, console bars, seating and depot fixtures with art-directed geometry and scanned materials. Bake suitable static meshes and inspect Nanite and Lumen results.
 3. **Validate the full ride.** Test boarding at each nose length with a physical gamepad, moving passenger views, stopping, reset and recovery. Fix any clipping in the operating envelope. Add door edge sensors for real character volumes, audio based on licensed recordings and a supported interior glass material.
-4. **Protect saves.** Add autosave history, reversible replacements and portable save export. Keep the stock fleet and offline experience available.
+4. **Check devices.** Exercise storage pressure, thermal limits, home-screen launch and cross-device file transfer on physical iPhones and iPads.
 
 ## P1 · Strengthen the company loop
 

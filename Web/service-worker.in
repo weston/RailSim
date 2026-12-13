@@ -1,0 +1,52 @@
+// Each distribution is cached atomically. A failed install leaves the
+// previous release in control, including during a GitHub Pages rollout.
+const PREFIX = 'DreamRail:' + self.registration.scope + ':';
+const CACHE = PREFIX + BUILD_HASH;
+const ASSETS = BUILD_ASSETS;
+const base = new URL(self.registration.scope);
+const entries = Object.keys(ASSETS);
+const absolute = (path) => new URL(path, base).href;
+async function install() {
+  const cache = await caches.open(CACHE);
+  for (let i = 0; i < entries.length; i += 6) {
+    await Promise.all(
+      entries.slice(i, i + 6).map(async (path) => {
+        const url = absolute(path);
+        const response = await fetch(url, { cache: 'reload', integrity: 'sha256-' + ASSETS[path] });
+        if (!response.ok) throw Error('Unavailable ' + path);
+        await cache.put(url, response);
+      }),
+    );
+  }
+}
+self.addEventListener('install', (event) => event.waitUntil(install()));
+self.addEventListener('activate', (event) =>
+  event.waitUntil(
+    (async () => {
+      const names = await caches.keys();
+      await Promise.all(
+        names.filter((key) => key.startsWith(PREFIX) && key !== CACHE).map((key) => caches.delete(key)),
+      );
+      await self.clients.claim();
+    })(),
+  ),
+);
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  if (req.method !== 'GET' || req.headers.has('range')) return;
+  const url = new URL(req.url);
+  if (url.origin !== base.origin || !url.pathname.startsWith(base.pathname)) return;
+  const path = url.pathname.slice(base.pathname.length) || 'index.html';
+  if (!Object.prototype.hasOwnProperty.call(ASSETS, path)) return;
+  event.respondWith(
+    (async () => {
+      const cache = await caches.open(CACHE);
+      const hit = await cache.match(absolute(path));
+      if (hit) return hit;
+      return fetch(req);
+    })(),
+  );
+});
+self.addEventListener('message', (event) => {
+  if (event.data === 'activate') event.waitUntil(self.skipWaiting());
+});

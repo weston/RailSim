@@ -1,5 +1,13 @@
 // National campaign. Fixed steps, integer money in thousands of yen, no DOM
 // or wall clock. A manifest is reserved on departure and paid on arrival.
+import {
+  departure,
+  arrived,
+  turnedAway,
+  held as logHold,
+  validUsage,
+  connectionsWaiting,
+} from './capacity.js';
 import { circuits, itinerary } from './patterns.js';
 import { survey } from './survey.js';
 import { timetable, addDemand, boardConnections, unload } from './traffic.js';
@@ -511,6 +519,12 @@ export class Network {
         s.delays++;
         origin.delay++;
         l.delayed++;
+        logHold(
+          this,
+          l,
+          traffic >= l.fleet.length + (this.has('control') ? 1 : 0),
+          platform >= origin.platforms,
+        );
       }
       return;
     }
@@ -532,6 +546,15 @@ export class Network {
     const local = Math.min(m.capacity - t.load, Math.floor(queue[+m.freight]));
     t.load += local;
     queue[+m.freight] -= local;
+    const left = queue[+m.freight];
+    departure(
+      this,
+      l,
+      m.freight,
+      t.load,
+      m.capacity,
+      left >= 1 || t.load < m.capacity ? left : left + connectionsWaiting(this, l, t.reverse, m.freight),
+    );
     const stats = this.service(r, m, l.fare, t.load);
     t.duration = t.pattern === 1 ? Math.max(3, Math.floor(stats.duration * 0.85)) : stats.duration;
     t.pay = Math.round((t.load * stats.unit * (t.loop ? 1.3 : 1)) / 1000);
@@ -554,6 +577,7 @@ export class Network {
     this.record(field, t.load, t);
     this.record('span', Math.round(m.length * 10) / 10, t);
     this.record('distance', r.km, t);
+    arrived(this, leg, freight, t);
     const final = unload(this, t, to);
     if (freight)
       s.rail += Math.floor((s.tonnes + final) / supplyTonnes) - Math.floor(s.tonnes / supplyTonnes);
@@ -621,6 +645,7 @@ export class Network {
         for (let i = 0; i < 2; i++) {
           const next = queue[i] + (demand[i] * (i ? 1 : scale)) / DAY;
           queue[i] = Math.min(Math.max(demand[i] * 0.38 * this.s.towns[from].platforms, 500, queue[i]), next);
+          turnedAway(this, l, !!i, next - queue[i]);
           if (!i) s.lost += Math.floor(next - queue[i]);
         }
       }
@@ -745,6 +770,7 @@ export class Network {
           !(reached.has(r.a) || reached.has(r.b)) ||
           !nat(l.fare) ||
           !fares[l.fare] ||
+          !validUsage(l.usage, s.clock) ||
           !nat(l.delayed) ||
           !nat(l.riders) ||
           !nat(l.tonnes) ||
@@ -818,8 +844,28 @@ export class Network {
         }
       }
       if (routes.slice(stock.length).some((r) => !used.has(r.id))) return false;
-      this.cities = cities;
-      this.routes = routes;
+      if (s.resume !== undefined) {
+        const resume = s.resume;
+        if (
+          !resume ||
+          !nat(resume.home) ||
+          !nat(resume.slot) ||
+          !nat(resume.view) ||
+          resume.view > 4 ||
+          !nat(resume.sky) ||
+          resume.sky > 4 ||
+          typeof resume.auto !== 'boolean' ||
+          typeof resume.platform !== 'boolean'
+        )
+          return false;
+        const train = s.lines.find((l) => l.id === resume.home)?.fleet[resume.slot];
+        if (!train || train.waiting) return false;
+      }
+      // The canvas and editor keep references to these two collections.
+      // Only change them once every aspect of a backup has passed validation.
+      for (const key of Object.keys(this.cities)) delete this.cities[key];
+      Object.assign(this.cities, cities);
+      this.routes.splice(0, this.routes.length, ...routes);
       this.s = s;
       this.reindex();
       this.events.length = 0;

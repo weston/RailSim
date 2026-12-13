@@ -7,6 +7,12 @@ from urllib.request import urlopen
 import webbrowser
 
 
+class WebServer(ThreadingHTTPServer):
+    # A browser can open many sockets at once for the module graph, fonts
+    # and fleet textures. The default five-slot queue drops local iOS tests.
+    request_queue_size = 128
+
+
 class Files(SimpleHTTPRequestHandler):
     extensions_map = {**SimpleHTTPRequestHandler.extensions_map, ".mjs": "text/javascript",
                       ".wasm": "application/wasm"}
@@ -25,7 +31,7 @@ auto_open = sys.argv[1] == "run"
 port = int(sys.argv[2]) if len(sys.argv) > 2 else 8787
 url = f"http://127.0.0.1:{port}/"
 try:
-    server = ThreadingHTTPServer(("127.0.0.1", port), functools.partial(Files, directory=str(root)))
+    server = WebServer(("127.0.0.1", port), functools.partial(Files, directory=str(root)))
 except OSError:
     if auto_open and urlopen(url, timeout=2).read(65536) == (root / "index.html").read_bytes():
         webbrowser.open(url)

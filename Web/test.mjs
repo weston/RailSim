@@ -44,6 +44,7 @@ try {
   await ready();
   console.log('Startup to Japan map:', Date.now() - start, 'ms');
   await campaignTest(page, shot);
+  await page.locator('[data-j="fleet"]').first().click();
   await page.locator('[data-j="midori"]').click();
   await page.waitForSelector('#cash');
   await shot('Company');
@@ -102,6 +103,7 @@ try {
   await shot('Freight');
   await page.reload();
   await ready();
+  await page.locator('[data-j="fleet"]').first().click();
   await page.locator('[data-j="midori"]').click();
   await page.waitForSelector('#cash');
   assert.equal(await page.locator('.service').count(), 2);
@@ -164,6 +166,7 @@ try {
   await page.evaluate(() => localStorage.setItem('DreamRail.Midori.company-v2', 'broken save'));
   await page.reload();
   await ready();
+  await page.locator('[data-j="fleet"]').first().click();
   await page.locator('[data-j="midori"]').click();
   await page.waitForSelector('#cash');
   await page.waitForSelector('#notice:visible');
