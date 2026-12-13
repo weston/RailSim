@@ -14,7 +14,9 @@ case "${1:-}" in
   cards) RAIL_CARDS=1 RAIL_FLEET=1 "$app/Contents/MacOS/DreamRail" --capture "Art/Fleet";;
   fleet) RAIL_FLEET=1 "$app/Contents/MacOS/DreamRail" --capture "${2:-BuildLocal/Fleet}";;
   capture) "$app/Contents/MacOS/DreamRail" --capture "${2:-BuildLocal/Shots}";;
-  smoke) RAIL_SMOKE=1 "$app/Contents/MacOS/DreamRail";;
+  smoke)
+    RAIL_SMOKE=1 "$app/Contents/MacOS/DreamRail"
+    RAIL_SMOKE=1 RAIL_VERIFY_COMPANY=1 "$app/Contents/MacOS/DreamRail";;
   profile) "$app/Contents/MacOS/DreamRail" --profile;;
   models) open "$app" --args --models;;
   run) open "$app";;

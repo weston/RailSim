@@ -12,6 +12,6 @@ Poly Haven publishes these assets under [CC0](https://polyhaven.com/license). Th
 
 Textures are 1k JPEG color, tangent normals (DirectX for Unreal, OpenGL for Mac) and roughness. All rail vehicles, buildings, track and landscape geometry are original procedural work. [Tokyo Station reference photo](https://commons.wikimedia.org/wiki/File:Shinkansen_E5_at_Tokyo_Station_2025-03-13.jpg) was used for visual review only and is excluded from the game and repository.
 
-The original Aobane station sign uses macOS system text drawing. Regenerate the raster artwork with `swift Scripts/Sign.swift`. No font files are bundled.
+The original Aobane test sign and Midori Line signs for Aobane and Hinode use macOS system text drawing. Run Scripts/Sign.swift with Swift on macOS, passing Aobane, Midori or Hinode as the first argument to regenerate that PNG. No font files are bundled.
 
 Art/Fleet contains original thumbnails made with the DreamRail Mac renderer. [Model reference photographs](../Docs/Fleet.md) were used for visual comparison only. No reference photographs, operator logos or third-party train models are distributed.

@@ -45,6 +45,8 @@ private:
     void Rebuild();
     void UpdateScene();
     void Slot(bool Save);
+    void CompanyFile(bool Save);
+    void Services();
     void Lighting();
 };
 

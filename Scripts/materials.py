@@ -63,7 +63,7 @@ def make(name, surface=None):
     def sample(prop, suffix, sampler):
         connect(ue.MaterialExpressionTextureSample, prop, texture=texture(surface, suffix), sampler_type=sampler)
 
-    if name == "M_Aobane":
+    if name in ("M_Aobane", "M_Midori", "M_Hinode"):
         sample(props.MP_BASE_COLOR, "", ue.MaterialSamplerType.SAMPLERTYPE_COLOR)
         sample(props.MP_EMISSIVE_COLOR, "", ue.MaterialSamplerType.SAMPLERTYPE_COLOR)
     elif surface:
@@ -91,7 +91,8 @@ def make(name, surface=None):
 
 make("M_Rail")
 make("M_Glass")
-make("M_Aobane", "Aobane")
+for station in ("Aobane", "Midori", "Hinode"):
+    make("M_" + station, station)
 make("M_Needles", "fir_tree_01_twig")
 for asset in ("concrete_floor_02", "gravel_floor_02", "grass_path_2"):
     make("M_" + asset, asset)

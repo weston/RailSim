@@ -24,8 +24,9 @@ static SCNMaterial* surface(Surface s,const Spec& paint) {
     m.diffuse.contents=tint(p.rgb);m.metalness.contents=@(p.metal);m.roughness.contents=@(p.rough);
     if(p.glow>0){m.emission.contents=tint(p.rgb);m.emission.intensity=p.glow;}
     if(p.alpha<1){m.diffuse.contents=tint(p.rgb,.58);m.transparency=.43;m.blendMode=SCNBlendModeAlpha;m.writesToDepthBuffer=NO;m.transparencyMode=SCNTransparencyModeSingleLayer;}
-    if(s==Board){
-        texture(m.diffuse,@"Aobane.png");texture(m.emission,@"Aobane.png");m.emission.intensity=.29;
+    if(s==Board || s==Midori || s==Hinode){
+        NSString* sign=[@(p.name) stringByAppendingString:@".png"];
+        texture(m.diffuse,sign);texture(m.emission,sign);m.emission.intensity=.29;
     }
     if(s==Needles) {
         texture(m.diffuse,@"fir_tree_01_twig_diff_1k.jpg");
@@ -44,13 +45,24 @@ static SCNMaterial* surface(Surface s,const Spec& paint) {
     }
     return m;
 }
+@interface RollingStock:NSObject {
+@public
+    NSMutableArray<SCNNode*>* cars;
+    SCNNode *door,*needle,*rearNeedle;
+    Spec spec;
+}
+@end
+@implementation RollingStock
+@end
+
 @implementation RailScene {
     NSMutableArray<SCNMaterial*>* _materials;
-    NSMutableArray<SCNNode*>* _cars;
-    SCNNode *_door,*_axle,*_needle;
+    RollingStock* _prototype;
+    NSMutableArray<RollingStock*>* _fleet;
+    SCNNode* _axle;
     NSMutableArray<SCNNode*>* _sections;
-    int _nose,_count;
-    Series _series;
+    SCNNode* _track[maxServices][lineSections];
+    int _lines,_districts[2];
 }
 - (SCNNode*)node:(const Model&)model {
     SCNNode* node=[SCNNode node];
@@ -97,28 +109,29 @@ static SCNMaterial* surface(Surface s,const Spec& paint) {
     sun.light.shadowCascadeCount=3;sun.light.maximumShadowDistance=126;
     sun.light.automaticallyAdjustsShadowProjection=YES;sun.position=pos({50,26,55});[sun lookAt:pos({})];
     [_scene.rootNode addChildNode:sun];
-    _materials=[NSMutableArray array];_cars=[NSMutableArray array];_sections=[NSMutableArray array];
+    _materials=[NSMutableArray array];_fleet=[NSMutableArray array];_sections=[NSMutableArray array];
     for(int k=0;k<Count;k++)[_materials addObject:surface(Surface(k),Spec{})];
     for(int i=-1;i<=8;i++)@autoreleasepool{
         SCNNode *section=[self node:buildLandscape(i)];
         [_sections addObject:section];[_scene.rootNode addChildNode:section];
     }
     [_scene.rootNode addChildNode:[self node:buildStation()]];
-    _axle=[self node:buildAxle()];_needle=[self node:buildPointer()];
+    _axle=[self node:buildAxle()];
     [self rebuild:Spec{}];
     return self;
 }
-- (void)rebuild:(const Spec&)s {
-    for(auto materialID:livery)_materials[materialID].diffuse.contents=tint(material(materialID,s).rgb);
-    if(_count==s.cars && _nose==s.noseCm && _series==s.series)return;
-    _series=s.series;
-    _count=s.cars;_nose=s.noseCm;
-    for(SCNNode *car in _cars)[car removeFromParentNode];[_cars removeAllObjects];
-    [_door removeFromParentNode];[_needle removeFromParentNode];
-    _door=[self node:buildDoor(s)];
+- (RollingStock*)assemble:(const Spec&)s {
+    RollingStock* train=[RollingStock new];
+    train->spec=s;train->cars=[NSMutableArray array];
+    train->door=[self node:buildDoor(s)];
+    train->needle=[self node:buildPointer()];
+    train->rearNeedle=[train->needle clone];
+    train->needle.position=pos(speedDial(s));
+    V dial=speedDial(s);
+    train->rearNeedle.position=pos({-s.length()-dial.x,-dial.y,dial.z});
     SCNNode* coach=nil;
-    for(int i=0;i<_count;i++) {
-        auto role=!i?Car::Lead:i==_count-1?Car::Tail:Car::Coach;
+    for(int i=0;i<s.cars;i++) {
+        auto role=!i?Car::Lead:i==s.cars-1?Car::Tail:Car::Coach;
         SCNNode* car;
         if(role==Car::Coach && coach)car=coach.clone;
         else {
@@ -128,24 +141,79 @@ static SCNMaterial* surface(Surface s,const Spec& paint) {
             }
             if(role==Car::Coach)coach=car;
         }
-        if(!i){[car addChildNode:_door];[car addChildNode:_needle];}
-        [_cars addObject:car];[_scene.rootNode addChildNode:car];
+        if(!i){[car addChildNode:train->door];[car addChildNode:train->needle];}
+        if(role==Car::Tail)[car addChildNode:train->rearNeedle];
+        [train->cars addObject:car];[_scene.rootNode addChildNode:car];
     }
+    return train;
+}
+- (void)rebuild:(const Spec&)s {
+    if(_prototype && _prototype->spec==s)return;
+    for(auto materialID:livery)_materials[materialID].diffuse.contents=tint(material(materialID,s).rgb);
+    if(_prototype){
+        auto& old=_prototype->spec;
+        if(old.cars==s.cars && old.noseCm==s.noseCm && old.series==s.series){old=s;return;}
+        for(SCNNode *car in _prototype->cars)[car removeFromParentNode];
+    }
+    _prototype=[self assemble:s];
+}
+- (void)moveTrain:(RollingStock*)train motion:(const Motion&)run offset:(double)offset inside:(int)inside {
+    for(int index=0;index<train->spec.cars;++index){
+        SCNNode* car=train->cars[index];
+        car.simdTransform=frameMatrix(carriage(run.position,index,train->spec,offset));
+        for(SCNNode* part in car.childNodes) {
+            if([part.name isEqual:@"Wheel"])part.eulerAngles=SCNVector3Make(-run.position/.43,0,0);
+            if([part.name isEqual:@"Glass"])part.hidden=index==inside;
+        }
+    }
+    train->needle.eulerAngles=SCNVector3Make(0,0,speedAngle(run.speed));
+    train->rearNeedle.eulerAngles=SCNVector3Make(0,rail::pi,-speedAngle(run.speed));
+    train->door.position=pos(doorPosition(train->spec,run.door));
+}
+- (void)look:(Camera)cam {
+    for(int i=0;i<(int)_sections.count;i++)_sections[i].hidden=std::abs((i-1)*160.+80-cam.eye.x)>810;
+    _camera.position=pos(cam.eye);[_camera lookAt:pos(cam.target) up:SCNVector3Make(0,1,0) localFront:SCNVector3Make(0,0,-1)];_camera.camera.fieldOfView=cam.fov;
 }
 - (void)update:(const Journey&)j {
     [SCNTransaction begin];SCNTransaction.animationDuration=0;
-    for(int index=0;index<_count;++index){
-        SCNNode* car=_cars[index];car.simdTransform=frameMatrix(carriage(j.run.position,index,j.train));
-        for(SCNNode* part in car.childNodes) {
-            if([part.name isEqual:@"Wheel"])part.eulerAngles=SCNVector3Make(-j.run.position/.43,0,0);
-            if([part.name isEqual:@"Glass"])part.hidden=index==j.interiorCar();
+    [self moveTrain:_prototype motion:j.run offset:j.offset inside:j.interiorCar()];
+    [self look:j.camera()];
+    [SCNTransaction commit];
+}
+- (void)displayWorld:(const Play&)play {
+    [SCNTransaction begin];SCNTransaction.animationDuration=0;
+    auto& c=play.company;
+    auto& j=play.workshop();
+    [self rebuild:j.train];
+    [self moveTrain:_prototype motion:j.run offset:0 inside:play.office||play.visiting()?-1:j.interiorCar()];
+    for(int i=0;i<2;i++)while(_districts[i]<=c.towns[i].level())
+        [_scene.rootNode addChildNode:[self node:buildDistrict(i,_districts[i]++)]];
+    while(_lines<c.slots()){
+        for(int section=0;section<lineSections;section++){
+            _track[_lines][section]=[self node:buildServiceSection(_lines,section)];
+            [_scene.rootNode addChildNode:_track[_lines][section]];
         }
+        ++_lines;
     }
-    for(int i=0;i<(int)_sections.count;i++)_sections[i].hidden=std::abs((i-1)*160.+80-j.run.position)>810;
-    _needle.position=pos(speedDial(j.train));
-    _needle.eulerAngles=SCNVector3Make(0,0,speedAngle(j.run.speed));
-    _door.position=pos(doorPosition(j.train,j.run.door));
-    auto cam=j.camera();_camera.position=pos(cam.eye);[_camera lookAt:pos(cam.target)];_camera.camera.fieldOfView=cam.fov;
+    auto camera=play.camera();
+    for(int i=0;i<_lines;i++)for(int k=0;k<lineSections;k++)
+        _track[i][k].hidden=std::abs(60+360*k-camera.eye.x)>950;
+    for(int i=0;i<c.count;i++){
+        auto& t=c.trains[i];
+        if(i==(int)_fleet.count || _fleet[i]->spec!=t.design){
+            // Freeze this order's finish. Subsequent edits only tint the prototype.
+            auto original=_materials;_materials=[original mutableCopy];
+            for(auto id:livery)_materials[id]=surface(id,t.design);
+            if(i<(int)_fleet.count)
+                for(SCNNode* car in _fleet[i]->cars)[car removeFromParentNode];
+            _fleet[i]=[self assemble:t.design];
+            _materials=original;
+        }
+        bool distant=std::abs(t.run.position-50-camera.eye.x)>820;
+        for(SCNNode* car in _fleet[i]->cars)car.hidden=distant;
+        if(!distant)[self moveTrain:_fleet[i] motion:t.run offset:serviceOffset(i) inside:play.active==i?play.game.interiorCar():-1];
+    }
+    [self look:camera];
     [SCNTransaction commit];
 }
 - (void)capture:(NSString*)folder {
