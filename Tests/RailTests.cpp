@@ -1,0 +1,89 @@
+#include "Geometry.h"
+#include <cassert>
+#include <chrono>
+#include <iostream>
+#include <cstring>
+using namespace rail;
+static void checkMesh(const Model& m){
+    assert(!m.meshes.empty());
+    for(auto& pair:m.meshes){
+        const Mesh& mesh=pair.second;
+        assert(mesh.indices.size()%3==0);
+        for(auto i:mesh.indices)assert(i<mesh.vertices.size());
+        for(auto v:mesh.vertices)assert(std::isfinite(v.x+v.y+v.z+v.nx+v.ny+v.nz+v.u+v.v));
+    }
+}
+int main(){
+    Spec s;
+    for(int car=2;car<=4;car++)for(int paint=0;paint<7;paint++){
+        Spec a{1,Finish(paint),600+100*paint,car,60+paint*70};
+        assert(decode(encode(a),s)&&s==a);
+    }
+    auto original=s;
+    for(auto data:{"{}","null","{\"version\":1,\"paint\":7,\"noseCm\":650,\"cars\":2,\"speedKmh\":320}",
+        "{\"version\":2,\"paint\":0,\"noseCm\":720,\"cars\":2,\"speedKmh\":320}",
+        "{\"version\":1,\"paint\":0,\"noseCm\":720,\"cars\":2,\"cars\":2}",
+        "{\"version\":1,\"paint\":0,\"noseCm\":800,\"cars\":2,\"speedKmh\":300.0}",
+        "{\"version\":1,\"paint\":0,\"noseCm\":800,\"cars\":2,\"speedKmh\":300}x"})
+        assert(!decode(data,s)&&s==original);
+    LocalDesigner ai;
+    auto a=ai.interpret("Make a blue bullet train with a really long nose.",{});
+    assert(a && a.spec.noseCm==1450 && a.spec.paint==Finish::Blue);
+    auto b=ai.interpret("A purpel train with 4 cars at 500 km/h",a.spec);
+    assert(b && b.spec.paint==Finish::Violet && b.spec.cars==4 && b.spec.speedKmh==500);
+    assert(!ai.interpret("9999 cars",{}));assert(!ai.interpret("______",{}));
+    assert(!ai.interpret("no blue",{}));assert(!ai.interpret("1 km/h",{}));
+    std::vector<uint32_t> drawing(200*60,0xffffff);
+    assert(!ai.sketch(drawing,200,60,{}));
+    for(int x=4;x<196;x++)for(int y=8+std::max(0,x-93)/4;y<46;y++) drawing[y*200+x]=0x1166cc;
+    auto pic=ai.sketch(drawing,200,60,{});
+    assert(pic && pic.spec.paint==Finish::Blue && pic.spec.noseCm>950);
+    std::cout<<"Designs, malformed saves, text and sketch OK\n";
+    for(int len:{600,1080,1450}){
+        Journey j;j.train.noseCm=len;
+        j.tick(.2,{0,0,true});assert(j.run.position==0);
+        j.action();
+        for(int i=0;i<480;i++)j.tick(1./60,{});
+        assert(j.onboard&&j.foot.y<.1);j.action();assert(j.view==View::Driver);
+        j.tick(.2,{0,0,true});assert(!j.run.open&&j.run.speed==0);
+        for(int i=0;i<600;i++)j.tick(1./60,{0,0,true});
+        assert(j.run.speed>7 && j.run.speed<16 && j.run.door==0);
+        j.doors();assert(!j.run.open);
+        for(int i=0;i<1000;i++)j.tick(1./60,{0,0,false,true});
+        assert(j.run.speed==0);
+        j.run.automatic=true;
+        for(int i=0;i<7200;i++)j.tick(1./60,{});
+        std::cout<<"Stopped at "<<j.run.position<<" m, "<<j.run.speed<<" m/s\n";
+        assert(j.run.position>endOfLine-2 && j.run.speed==0);
+        j.home();assert(!j.onboard&&j.train.noseCm==len);
+    }
+    Journey walk;walk.foot={walk.train.door(),2.8,platform};walk.yaw=-pi/2;
+    for(int i=0;i<60;i++)walk.tick(1./60,{1});
+    assert(walk.onboard);
+    for(int i=0;i<60;i++)walk.tick(1./60,{-1});
+    assert(!walk.onboard);
+    Motion m;m.open=false;m.door=0;
+    Spec slow;slow.speedKmh=60;
+    for(int i=0;i<3600;i++)m.advance(slow,{0,0,true},1./120);
+    assert(m.speed>16 && m.speed<17.5);
+    auto start=std::chrono::steady_clock::now();
+    size_t triangles=0;
+    for(auto kind:{Car::Lead,Car::Coach,Car::Tail}){
+        auto model=buildCar({},kind);checkMesh(model);triangles+=model.triangles();
+    }
+    for(int segment=-1;segment<=8;segment++){
+        auto model=buildLandscape(segment);checkMesh(model);triangles+=model.triangles();
+    }
+    auto station=buildStation();checkMesh(station);triangles+=station.triangles();
+    auto one=buildLandscape(2),two=buildLandscape(2);
+    for(auto& entry:one.meshes) {
+        auto& p=entry.second;auto& q=two.meshes.at(entry.first);
+        assert(p.indices==q.indices && p.vertices.size()==q.vertices.size());
+        assert(!std::memcmp(p.vertices.data(),q.vertices.data(),p.vertices.size()*sizeof(Vertex)));
+    }
+    auto normal=buildCar({},Car::Lead);
+    Spec longer;longer.noseCm=1450;
+    auto other=buildCar(longer,Car::Lead);
+    assert(normal.meshes[Paint].vertices[400].x!=other.meshes[Paint].vertices[400].x);
+    std::cout<<triangles<<" triangles, generation and validation in "<<std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count()<<" ms\n";
+}

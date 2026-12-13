@@ -1,0 +1,190 @@
+#include "Geometry.h"
+#include <algorithm>
+
+namespace rail {
+namespace {
+struct Noise {
+    uint32_t seed;
+    double operator()(){seed=seed*1664525u+1013904223u;return double(seed>>8)/16777216.;}
+};
+void house(Model& m,V o,double scale,int style){
+    auto at=[&](double x,double y,double z){return o+V{x,y,z}*scale;};
+    m.box(style?Plaster:Tile,at(0,0,3),V{9,6,6}*scale);
+    for(int side:{-1,1}){
+        m.quad(style?Roof:Iron,at(-5.3,0,8),at(-5.3,side*3.91,5.86),at(5.3,side*3.91,5.86),at(5.3,0,8));
+        m.beam(Zinc,at(-5.32,side*3.9,5.86),at(5.32,side*3.9,5.86),.14,.17);
+        for(int level:{0,1})for(int i=-1;i<=1;i++){
+            V p=at(i*2.68,side*3.021,level*2.94+1.65);
+            m.box(Seal,p,V{1.97,.06,1.61}*scale);
+            m.box(Silver,p+V{0,side*.04,0},V{.067,.04,1.61}*scale);
+            m.box(Timber,p+V{0,side*.12,.86}*scale,V{2.32,.43,.09}*scale);
+        }
+        for(int i=0;i<12;i++)m.box(Plaster,at(side*4.49,0,6.08+i*.158),V{.025,5.93-i*.49,.16}*scale);
+    }
+    m.tube(Iron,at(-5.31,0,8.03),at(5.31,0,8.03),.14,7);
+}
+void sugi(Model& m,V p,double h,Noise& rng){
+    m.beam(Timber,p,p+V{0,0,h*.85},h*.027,h*.028);
+    double scale=h*(.122+rng()*.075);
+    for(int tier=0;tier<5;tier++){
+        double shift=.57*tier;
+        for(int k=0;k<9;k++){
+            auto branch=[&](int i,bool tip){
+                double a=2*pi*i/9+shift;
+                double r=scale*(1-tier*.129)*(tip?.095:(.68+.33*std::sin(i*144.+p.x)));
+                return p+V{r*std::cos(a),r*std::sin(a),h*(.14+tier*.153+(tip?.272:rng()*.059))};
+            };
+            auto a=branch(k,false),b=branch(k+1,false);
+            m.quad(tier==4 && k<4?Leaf:k%3==0?Moss:Pine,a,b,branch(k+1,true),branch(k,true));
+        }
+    }
+}
+void catenary(Model& m,double s) {
+    Frame f=track(s);
+    for(double side:{-5.1,9.6}) {
+        V foot=f.point({0,side,-.52});
+        m.beam(Zinc,foot,foot+V{0,0,8.7},.22,.25);
+        m.box(Concrete,foot+V{0,0,.45},{.73,.73,1.3});
+    }
+    for(double z:{7.35,7.99})m.beam(Iron,f.point({0,-5.32,z}),f.point({0,9.83,z}),.22,.093);
+    for(int i=0;i<21;i++){
+        double a=-5.1+i*.7;
+        m.beam(Alloy,f.point({0,a,i%2?7.99:7.35}),f.point({0,a+.7,i%2?7.35:7.99}),.053,.061);
+    }
+    m.beam(Iron,f.point({0,-1.,7.39}),f.point({0,-1.,5.48}),.085,.085);
+    m.tube(Iron,f.point({0,-1.,5.48}),f.point({0,0,5.3}),.027,6);
+    for(int i=0;i<6;i++)m.tube(Linen,f.point({0,0,6.6+i*.094}),f.point({0,0,6.66+i*.094}),.116,8);
+    auto cable=[](double x){return 6.64-.53*std::sin(pi*x/40.);};
+    for(int i=0;i<40;i+=5){
+        auto a=track(s+i),b=track(s+i+5);
+        m.beam(Iron,a.point({0,0,cable(i)}),b.point({0,0,cable(i+5)}),.024,.024);
+        m.beam(Iron,a.point({0,0,5.3}),b.point({0,0,5.3}),.031,.024);
+        m.beam(Iron,a.point({0,0,5.3}),a.point({0,0,cable(i)}),.016,.016);
+    }
+}
+}
+Model buildStation(){
+    Model m;
+    m.box(Concrete,{-48,5.46,.46},{124,7.32,1.59});
+    for(int i=0;i<62;i++){
+        double x=13.-2*i;
+        m.box(Tile,{x,2.077,1.26},{1.99,.54,.025});
+        m.box(Yellow,{x,2.61,1.271},{1.992,.38,.03});
+        for(int line=0;line<4;line++)m.box(Yellow,{x,2.485+.085*line,1.291},{1.97,.038,.013});
+        m.box(Shell,{x,3.05,1.266},{2,.094,.024});
+        m.box(Iron,{x,1.786,1.17},{1.993,.052,.073});
+        m.box(Alloy,{x,8.8,1.82},{.06,.06,1.27});
+    }
+    for(int i=0;i<4;++i)m.tube(Iron,{-110,8.8,1.57+i*.29},{14,8.8,1.57+i*.29},.029);
+    m.box(Zinc,{-52,5.46,5.88},{113,8.77,.18});
+    for(double y:{1.1,9.81}){
+        m.box(Blue,{-52,y,5.83},{113,.146,.39});
+        m.box(Shell,{-52,y,5.724},{113,.152,.055});
+    }
+    for(int i=0;i<113;++i)m.box(Alloy,{4.-i,5.45,5.775},{.033,8.64,.047});
+    for(double y:{2.72,4.69,8.1}) {
+        m.box(Iron,{-52,y,5.55},{112,.18,.25});
+        for(int i=0;i<28;i++)m.box(Light,{2.-4*i,y,5.409},{2.44,.112,.042});
+    }
+    for(int i=0;i<14;i++){
+        double x=-1.-8*i;
+        m.box(Zinc,{x,6.38,3.41},{.34,.42,4.26});
+        m.box(Iron,{x,6.38,1.53},{.45,.55,.53});
+        m.box(Alloy,{x,5.46,5.36},{.256,8.54,.235});
+        for(int sign:{-1,1})m.beam(Zinc,{x,6.38,4.15},{x,6.38+sign*2.21,5.36},.164,.18);
+        if(i%2==0){
+            for(double y:{3.39,5.2})m.box(Iron,{x,y,5.07},{.052,.052,.71});
+            m.box(Seal,{x,4.29,4.49},{.128,2.27,.64});
+            m.box(Blue,{x,4.29,4.27},{.137,2.26,.14});
+            m.box(Shell,{x+.069,3.52,4.54},{.012,.091,.28});
+            for(double k:{-.12,.12})m.beam(Light,{x+.069,5.05,4.53},{x+.069,4.92,4.53+k},.036,.036);
+        }
+        if(i%2){
+            for(int j=0;j<5;++j)m.box(Oak,{x,7.56+j*.096,1.73},{3.22,.075,.058});
+            for(double dx:{-1.,1.})m.box(Iron,{x+dx,7.75,1.5},{.13,.46,.45});
+        }
+    }
+    // Three-bay rolling stock maintenance hall with open truss work and travelling crane.
+    m.box(Concrete,{-54,-22,-.18},{124,29,.3});
+    for(double y:{-12.,-21.,-30.}){
+        for(double delta:{-.75,.75})m.box(Alloy,{-54,y+delta,.012},{121,.082,.12});
+        m.box(Yellow,{-57,y+2.13,.002},{116,.116,.01});
+        for(int i=0;i<10;++i) {
+            double x=-102.+i*10;
+            m.box(Iron,{x,y+4.5,5.5},{.37,.32,11.});
+            m.beam(Alloy,{x,y-4.53,10.92},{x,y,12.36},.28,.28);
+            m.beam(Alloy,{x,y+4.53,10.92},{x,y,12.36},.28,.28);
+            m.box(Light,{x,y,10.61},{.16,4.29,.12});
+        }
+        for(int sign:{-1,1}){
+            m.quad(Zinc,{-103,y,12.39},{-5,y,12.39},{-5,y+sign*4.6,10.93},{-103,y+sign*4.6,10.93});
+            m.box(Blue,{-5,y+sign*3.96,5.49},{.2,1.06,10.93});
+        }
+        m.box(Alloy,{-5,y,9.38},{.15,7.,3.15});
+        for(int j=0;j<14;j++)m.box(Iron,{-4.9,y,7.95+j*.21},{.052,7.,.017});
+    }
+    m.box(Zinc,{-54,-7.59,2.23},{98,.12,4.46});
+    m.box(Zinc,{-54,-7.59,9.01},{98,.12,3.88});
+    m.box(Glazing,{-54,-7.61,5.75},{98,.052,2.62});
+    m.box(Blue,{-54,-7.48,3.37},{98,.136,.57});
+    for(int i=0;i<=98;i++)m.box(Alloy,{-5.-i,-7.49,5.44},{.095,.097,10.9});
+    m.box(Yellow,{-17,-21,8.08},{.69,25,.94});
+    m.box(Iron,{-17,-13,7.35},{1.06,1.68,.61});
+    m.tube(Iron,{-17,-13,7.3},{-17,-13,3.2},.047);
+    return m;
+}
+Model buildLandscape(int segment) {
+    Model m; Noise rng{uint32_t(segment+17)*399421u};
+    double start=segment*160.;
+    for(int i=0;i<160;i+=4) {
+        double s=start+i;
+        Frame a=track(s),b=track(s+4);
+        auto strip=[&](Surface mat,double y1,double z1,double y2,double z2){
+            m.quad(mat,a.point({0,y1,z1}),b.point({0,y1,z1}),b.point({0,y2,z2}),a.point({0,y2,z2}));
+        };
+        strip(Gravel,-2,-.35,2,-.35);
+        for(int sign:{-1,1}){
+            strip(Gravel,sign*2.,-.35,sign*3.38,-.91);
+            strip(Grass,sign*3.38,-.91,sign*110.,-1.06);
+            double y=sign*.753;
+            for(double z:{-.19,-.073,0.})strip(z==0?Silver:Rust,y-.037,z,y+.037,z);
+            for(double offset:{-.037,.037}){
+                strip(Iron,y+offset,-.074,y+offset,0);
+                strip(Rust,y+offset*.38,-.19,y+offset*.38,-.073);
+            }
+        }
+        if(i%40==0)catenary(m,s);
+    }
+    for(int i=0;i<250;i++){
+        Frame f=track(start+.64*i);
+        m.beam(Concrete,f.point({0,-1.27,-.264}),f.point({0,1.27,-.264}),.255,.156);
+        for(double y:{-.753,.753})m.beam(Iron,f.point({0,y-.126,-.17}),f.point({0,y+.126,-.17}),.21,.049);
+    }
+    for(int side:{-1,1}) {
+        auto ridge=[&](double x,int layer) {
+            double y=side*(88+layer*49+13*std::sin(.027*x+side*layer));
+            double z=layer==0?-2.:layer*(10+6*std::cos(x*.034+layer)+13*std::sin(x*.011+side)+13+3*std::sin(x*.236));
+            return V{x,y+(side==1?81:0),z};
+        };
+        for(int x=0;x<160;x+=8)for(int level=0;level<9;level++)
+            m.quad(level<2?Pine:Moss,ridge(start+x,level),ridge(start+x+8,level),ridge(start+x+8,level+1),ridge(start+x,level+1));
+        for(int i=0;i<4;++i){
+            double s=start+20.+40*i;
+            Frame f=track(s);
+            if(s>42.){
+                double y=side*25.;
+                m.quad(i%3?Field:Water,f.point({-19,y-15,-.74}),f.point({19,y-15,-.74}),f.point({19,y+15,-.74}),f.point({-19,y+15,-.74}));
+                for(int j=0;j<50;j++)m.beam(i%3?SunLeaf:Field,f.point({-19,y-14.7+.59*j,-.71}),f.point({19,y-14.7+.59*j,-.71}),.09,.095);
+            }
+            if(rng()>.32)house(m,f.point({0,side*(44.+rng()*12.),-1.12}),.84+.29*rng(),int(rng()>.5));
+        }
+        for(int i=0;i<91;i++){
+            double s=start+rng()*160;
+            double far=60+rng()*38;
+            if(s>55 && i%6==0)far=11+rng()*9;
+            sugi(m,track(s).point({0,side*far,-1.15}),6+rng()*15,rng);
+        }
+    }
+    return m;
+}
+}

@@ -1,0 +1,73 @@
+#include "Geometry.h"
+#include <algorithm>
+namespace rail {
+PBR material(Surface id,Finish finish) {
+    static constexpr PBR table[]={
+        {"Paint",0, .66,.19},{"Porcelain",0xeff2ed,.29,.24},{"Ribbon",0xf24468,.34,.22},
+        {"Glass",0x426476,.38,.095,.37},{"Seal",0x15212c,.4,.29},{"Bright",0xc6cdd0,.87,.21},
+        {"Alloy",0x899599,.78,.36},{"Iron",0x424a50,.64,.48},{"Tyre",0x1c2228,.08,.7},
+        {"Lamp",0xffefcc,0,.23,1,2.5},{"Tail",0xff3929,.12,.2,1,1.8},
+        {"Linen",0xe9e4d7,.04,.62},{"Fabric",0x2b526d,.03,.88},{"Carpet",0x485566,0,.92},
+        {"Oak",0xb77d52,.15,.47},{"Console",0x252f37,.25,.52},{"Display",0x62e5cd,0,.28,1,1.2},
+        {"Concrete",0xd0cfc9,0,.78,1,0,"concrete_floor_02"},{"Ballast",0x928581,0,.91,1,0,"gravel_floor_02"},
+        {"Grass",0x879466,0,.88,1,0,"grass_path_2"},{"Tile",0xbebeb6,.08,.5},
+        {"Tactile",0xe1aa2e,.1,.58},{"Oxide",0x79574a,.51,.63},{"Slate",0x384b5e,.34,.54},
+        {"Zinc",0xafbabc,.56,.4},{"Indigo",0x134369,.33,.24},{"Slope",0x435942,0,.91},
+        {"Cedar",0x1d3b2f,0,.97},{"Leaf",0x425f32,0,.9},{"LeafTip",0x688141,0,.9},
+        {"Rice",0x95a843,0,.86},{"Water",0x688b90,.52,.12},{"Timber",0x6a5040,.01,.81},
+        {"Plaster",0xe0d5be,.01,.78},{"Shadow",0x22292d,.01,.99}
+    };
+    static_assert(sizeof(table)/sizeof(PBR)==Count);
+    PBR result=table[id];
+    if(id==Paint)result.rgb=colors[int(finish)];
+    if(id==Stripe && finish!=Finish::Jade) result.rgb=finish==Finish::Blue?0x79e6f0:0xdaa94e;
+    return result;
+}
+size_t Model::triangles() const {
+    size_t total=0;for(auto& pair:meshes)total+=pair.second.indices.size()/3;return total;
+}
+void Model::smooth(Surface s,V a,V b,V c,V d,V na,V nb,V nc,V nd){
+    auto& mesh=meshes[s];auto start=uint32_t(mesh.vertices.size());
+    auto add=[&](V v,V n,double u,double w) {mesh.vertices.push_back({float(v.x),float(v.y),float(v.z),
+        float(n.x),float(n.y),float(n.z),float(u),float(w)});};
+    double u=(b-a).norm()*.5,v=(d-a).norm()*.5;
+    add(a,na,0,0);add(b,nb,u,0);add(c,nc,u,v);add(d,nd,0,v);
+    mesh.indices.insert(mesh.indices.end(),{start,start+1,start+2,start,start+2,start+3});
+}
+void Model::quad(Surface s,V a,V b,V c,V d) {
+    V n=(b-a).cross(d-a).unit();smooth(s,a,b,c,d,n,n,n,n);
+}
+static void block(Model& m,Surface s,V o,V a,V b,V c) {
+    auto pair=[&](V x,V y,V z){
+        m.quad(s,o+z-x-y,o+z+x-y,o+z+x+y,o+z-x+y);
+        m.quad(s,o-z+x-y,o-z-x-y,o-z-x+y,o-z+x+y);
+    };
+    pair(a,b,c);pair(b,c,a);pair(c,a,b);
+}
+void Model::box(Surface s,V p,V size){
+    block(*this,s,p,{size.x*.5,0,0},{0,size.y*.5,0},{0,0,size.z*.5});
+}
+void Model::beam(Surface s,V from,V to,double width,double depth) {
+    V dir=(to-from).unit(),perp=(std::abs(dir.z)<.999?V{0,0,1}:V{1,0,0}).cross(dir).unit();
+    block(*this,s,(from+to)*.5,(to-from)*.5,perp*(width*.5),dir.cross(perp)*(depth*.5));
+}
+void Model::tube(Surface s,V from,V to,double radius,int steps){
+    V dir=(to-from).unit(),a=(std::abs(dir.z)<.999?V{0,0,1}:V{1,0,0}).cross(dir).unit(),b=dir.cross(a);
+    auto radial=[&](int i){double angle=2*pi*i/steps;return a*std::cos(angle)+b*std::sin(angle);};
+    for(int i=0;i<steps;i++){
+        V n=radial(i),k=radial(i+1),p=n*radius,q=k*radius;
+        smooth(s,from+p,from+q,to+q,to+p,n,k,k,n);
+    }
+    // End caps use triangle fans.
+    auto& mesh=meshes[s];
+    for(int end:{-1,1}){
+        V o=end<0?from:to,n=dir*end;
+        uint32_t offset=uint32_t(mesh.vertices.size());
+        for(int i=-1;i<steps;i++) {
+            V p=i<0?o:o+radial(i*end)*radius;
+            mesh.vertices.push_back({float(p.x),float(p.y),float(p.z),float(n.x),float(n.y),float(n.z),0,0});
+            if(i>=0)mesh.indices.insert(mesh.indices.end(),{offset,offset+i+1,offset+(i+1)%steps+1});
+        }
+    }
+}
+}
