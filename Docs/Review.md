@@ -44,3 +44,16 @@ Reproduction uses `Scripts/mac.sh capture`, `Scripts/mac.sh smoke` and `Scripts/
 The [model picker](Captures/FleetUI.png) uses native renders of 13 designs. The Mac smoke test selected each series, saved it to an isolated slot, selected a different model, reloaded the slot, boarded and drove with Auto. The C++ suite exercised 39 model and front-length combinations, plus car spacing, deck selection, audio samples and migration. It passed with address and undefined-behavior sanitizers. The current Windows test executable was cross-compiled only. Unreal still needs separate validation.
 
 The comparison pass covered all 13 exteriors and driving views. It led to tapered side bands, smoother lower body sections around the wheelsets and a revised distance calculation on curves. See the [E235 aisle](Captures/E235-aisle.png), [KiHa 40 cab](Captures/KiHa40-cab.png), [Sunrise upper berth](Captures/285-upper.png) and [E4 lower window](Captures/E4-lower.png). The instrument layout, extra closed doors, simplified coach shell transitions and fixed boarding point still need work. These models suit the short test line and remain below the photographic target. The timing table above is the original E5 baseline.
+
+## Midori Railway company slice
+
+The Mac smoke run used the actual studio and company commands, bought the connection, ran a custom two-car E235, reinvested in the E4 and E5, switched between a seat, the return cab and automatic operation, and exchanged the first train at a station. A second process loaded the saved company, rode the second service and recorded additional ticket sales. The renderer-independent suite verifies demand, progressive boarding, fare locking, pause, handoff, changing days, bidirectional trips for all 13 families, trade-ins and transactional save validation. Clang, address and undefined-behavior sanitizer runs passed. MinGW cross-compilation passed. Unreal and Windows runtime validation remain pending.
+
+| Native capture | Inspection |
+| --- | --- |
+| [Two passing trains](Captures/PassingUI.png) | The E235 and Max E4 run simultaneously with independent paint, speed, riders and position markers. Trees can interrupt the aerial view. |
+| [Hinode](Captures/HinodeUI.png) | Neighborhoods appear at the delivery thresholds. The identical roof modules, ground repetition, simple temporary houses and empty platforms remain conspicuous. |
+| [Return cab](Captures/ReturnCab.png) | The tail cockpit faces the track back toward Aobane. The view stays level after camera changes. Instruments and lighting need further detailing. |
+| [Station exchange](Captures/ReplacedTrain.png) | The new service and retiring design on the test line are both visible. Passenger boarding is represented by the counts and working lead door. No crowd or physical factory assembly is depicted. |
+
+The same offscreen Metal test described above with three company services measured 9.76 ms median GPU time and 11.61 ms p95, with serial frames at 12.98 ms median and 16.18 ms p95. An earlier run with unsplit tracks took 15.93 ms median and 19.24 ms p95 for serial frames. These are single-run measurements on this Mac. They exclude the dashboard, screen presentation and startup. The photographic and sustained live frame-rate targets remain open.

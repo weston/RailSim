@@ -4,11 +4,39 @@ Choose from [13 Japanese-inspired trains](Docs/Fleet.md), draw your own variatio
 
 ![Train gallery in the Mac player](Docs/Captures/FleetUI.png)
 
+# DreamRail · Midori Railway
+
+Run a small passenger railway between Aobane and Hinode. Design a train, put it to work and use its ticket sales to grow your fleet. The original [13 Japanese-inspired train families](Docs/Fleet.md), drawing tools and free test track are available throughout. This is the first company management slice. The graphics are still in development.
+
+![Two company trains passing on the Mac build](Docs/Captures/PassingUI.png)
+
 ## Play on this Mac
 
 Double-click **Play DreamRail.command** in Finder. The launcher reuses the local app and builds it when needed. You can also open **BuildLocal/DreamRail.app** directly after building.
 
-For a quick ride, click **Models** or press **M**, choose a picture, then click **Try train**. This leaves your saves alone. Click **Board**, then **Drive** and **Auto**. For the E4 or 285 with three or more cars, press **2** to cycle through both decks and the front car.
+### Start your company
+
+1. **Buy line** spends ¥80,000 of your ¥185,000 on a 1.28 km connection with both platforms. Choose **View** beside a town to see its station site and how many visitors it needs to grow.
+2. **Factory** opens the train designer. Try a two-car E235 or draw a variation. The quote changes with the design. **Use design** returns to the company without overwriting a train slot. **Save design** also writes the selected slot.
+3. **Build** pays for the train and hires its driver. Watch the boarding count rise. **12×** gets you to the first payday quickly. The train earns its fares at the far station, pays the driver, energy and upkeep, and heads home.
+4. **Ride** gives you a window seat. **Drive** puts you in charge. Hold **↑** after boarding to depart and **↓** to brake. The station stop is assisted. **Auto**, **Window** and **Company** hand the train back to the crew. **Ride next** jumps to the next service.
+5. Click a service number to follow it. Build up to three services. Each extra order includes ¥20,000 for another track. When all three are running, choose a number, edit a design and **Swap** at the quoted price. The replacement takes over after the next delivery. The retiring design goes back to your factory.
+
+The top panel shows cash and today's operating results. Each train row shows lifetime operating profit. Purchases reduce cash separately. A day takes four simulation minutes. Lower fares attract more people. Service continues in the factory. Riding and test drives resume at normal speed. On Mac the simulation pauses when the window loses focus.
+
+| Company action | Keyboard | Controller |
+| --- | --- | --- |
+| Buy line, build or swap | Enter | Bottom face button |
+| Factory | C | Top face button |
+| Test track or back to company | B | Right face button from the platform or a service |
+| Follow next, ride, drive | Tab, R, D | D-pad down, left face button, right shoulder |
+| See Aobane or Hinode | Q or E | Use keyboard |
+| Change fare | Mac − / +, Unreal left / right | D-pad left / right |
+| Pause, 1×, 4×, 12× | Space, 1, 2, 3 | D-pad up cycles speeds |
+
+### Test track
+
+Choose **Test track** from the company screen to experiment for free. For a quick ride, click **Models** or press **M**, choose a picture, then click **Try train**. This leaves your saves alone. Click **Board**, then **Drive** and **Auto**. For the E4 or 285 with three or more cars, press **2** to cycle through both decks and the front car.
 
 1. Choose **Create a train**. Type “a blue bullet train with a really long nose” and choose **Preview**. Alternatively choose **Draw**, draw one wide side outline with its nose pointing right, and preview it. **Photo…** accepts a cropped, well-lit drawing on white paper. Choose a strong color for the outline.
 2. Try the paint, nose, car count and speed buttons. **My trains** cycles three slots. **Load train** previews a saved train. **Save & build** replaces the selected slot and returns to the platform. Cancel discards the preview.
@@ -47,7 +75,7 @@ Scripts/mac.sh capture
 Scripts/mac.sh profile
 ```
 
-Smoke uses an isolated save under BuildLocal and closes its own window. Captures go to BuildLocal/Shots and the UI captures go to BuildLocal. Normal Mac saves live in `~/Library/Application Support/DreamRail/train-1.json` through `train-3.json`. The last selected saved train opens on launch. Sketches, imported photos and prompts stay in memory.
+Smoke uses isolated saves in BuildLocal, starts a second process to check the company reload and closes both windows. Captures go to BuildLocal/Shots and the UI captures go to BuildLocal. Normal Mac saves live in `~/Library/Application Support/DreamRail/train-1.json` through `train-3.json`. The company autosaves separately to company-v1.txt in the same folder. The company draft takes priority on launch. An unreadable company file disables autosaving to protect it. Sketches, imported photos and prompts stay in memory.
 
 ## Unreal Engine 5.8
 
@@ -62,10 +90,10 @@ python Scripts/unreal.py doctor
 python Scripts/unreal.py play
 ```
 
-Use `python3` on Mac. For nonstandard installations set `UE_ROOT` or append `--engine "D:/Epic/UE_5.8"`. The script builds the editor target, runs the Unreal Python material generator and launches standalone game mode. Use `build` to generate assets only after compilation or `editor` to open the editor. The script rewrites generated materials under /Game/RailMaterials. Keep authored changes outside that directory. Gameplay builds the level in BeginPlay on the engine Entry map. Use Play to see it. UE saves go to Saved/Trains and startup checks slot 1.
+Use `python3` on Mac. For nonstandard installations set `UE_ROOT` or append `--engine "D:/Epic/UE_5.8"`. The script builds the editor target, runs the Unreal Python material generator and launches standalone game mode. Use `build` to generate assets only after compilation or `editor` to open the editor. The script rewrites generated materials under /Game/RailMaterials. Keep authored changes outside that directory. Gameplay builds the level in BeginPlay on the engine Entry map. Use Play to see it. UE saves go to Saved/Trains. The company draft overrides slot 1 on startup.
 
-In the Unreal studio, use the left and right arrows to choose a model and F10 to try it without saving. Type a description and press Enter for a preview. Tab opens the drawing pad. Draw with the left mouse button, Backspace clears the pad, Enter interprets the drawing and Tab backs out. F1–F4 change paint, nose, car count and speed. F5 and F6 undo and redo. F7 selects a slot, F8 loads, F9 saves and Escape cancels. Photo import is currently Mac player only.
+On the Unreal company screen use the keyboard bindings above. In the Unreal studio, use the left and right arrows to choose a model and F10 to try it without saving. Type a description and press Enter for a preview. Tab opens the drawing pad. Draw with the left mouse button, Backspace clears the pad, Enter interprets the drawing and Tab backs out. F1–F4 change paint, nose, car count and speed. F5 and F6 undo and redo. F7 selects a slot, F8 loads, F9 saves and Escape cancels. Photo import is currently Mac player only.
 
 ## Project notes
 
-[Architecture and design](Docs/Architecture.md) · [Verification and captures](Docs/Review.md) · [Roadmap](Docs/Roadmap.md) · [Asset records](Art/SOURCES.md) · [Save schema](Docs/Train.schema.json)
+[Architecture and design](Docs/Architecture.md) · [Verification and captures](Docs/Review.md) · [Roadmap](Docs/Roadmap.md) · [Asset records](Art/SOURCES.md) · [Train schema](Docs/Train.schema.json)

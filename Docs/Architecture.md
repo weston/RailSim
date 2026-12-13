@@ -1,6 +1,10 @@
 # Architecture and design
 
-## First ride
+## Company and test track
+
+Midori Railway starts with two towns, a factory design and a cash budget. The management screen follows a service or inspects a town. The factory uses the existing Studio preview transaction. A purchased train owns a copy of the approved design. Changing a preview or overwriting a slot cannot alter a running service. Both hosts keep the same company alive while changing cameras and editing.
+
+### Free test rides
 
 Aobane is a fictional Japanese station on a dedicated test track. A single known boarding point and a short return action keep the ride repeatable. The child can use one button to walk to the door or walk the whole way with the movement controls. A stop near the buffer does not change the approved train. No account or progression system is involved.
 
@@ -9,6 +13,8 @@ Aobane is a fictional Japanese station on a dedicated test track. A single known
 | Owner | Boundary |
 | --- | --- |
 | Source/DreamRail/Core/Design | Train schema, strict import, local text classifier and learned sketch regression |
+| Core/Company | Fixed-step service motion, passenger queues, fare contracts, accounting, growth, trade-ins and save validation |
+| Core/Play | Company view, prototype preservation, visits, control transfer and camera selection |
 | Core/Studio and SketchPad | Preview transactions, 32 changes of history, brush strokes and rasterization |
 | Core/Fleet, Geometry, Noses, Vehicle and World | Meter-scale geometry, surface definitions, nose lofts, equipment and deterministic corridor segments |
 | Core/Journey | Route frames, traction, stop envelope, walking constraints, doorway and cameras |
@@ -21,15 +27,29 @@ The portable core uses right-handed meters with X forward, Y left and Z up. Unre
 
 ## Design boundary
 
-The only persistent input is a train specification. The [schema](Train.schema.json) covers six integer fields in version 2. Version 1 files are migrated in memory to series 0 (E5). Fleet.h defines stable series indices, size ranges, liveries and traction parameters. The decoder accepts at most 512 bytes, rejects malformed and duplicate keys, unknown versions, fractional or out-of-range values, and leaves the current train untouched on failure. Save commits use a temporary replacement in Unreal and atomic text writes on Mac. A slot is replaced when the player explicitly approves it.
+Stored train designs use a versioned specification. The [schema](Train.schema.json) covers six integer fields in version 2. Version 1 files are migrated in memory to series 0 (E5). Fleet.h defines stable series indices, size ranges, liveries and traction parameters. The decoder accepts at most 512 bytes, rejects malformed and duplicate keys, unknown versions, fractional or out-of-range values, and leaves the current train untouched on failure. Save commits use a temporary replacement in Unreal and atomic text writes on Mac. A slot is replaced when the player explicitly approves it.
 
 A provider returns a Proposal. Studio validates every proposal before it can affect a preview. Failed proposals never mutate the train. Undo and cancel remain local. The text path combines a nearest-example spelling classifier with explicit numeric units. It is intentionally narrow. Unsupported details can be ignored if another part of a request is recognized.
 
 The drawing path detects dark or saturated pixels on a light background, measures a 16-bin roof contour and estimates the nose with a 10-unit hidden layer. A separate nearest-color match selects the finish. The network was trained on synthetic side outlines with randomized slope, tilt and noise. Rebuild it with `python3 Scripts/train_sketch.py`. The weights are included in source. This is a small supervised model, with no cloud model or unrestricted agent. The host need never send a photo, raw sketch or text to a server. Both design paths are synchronous. Expensive future providers should return cancellable, revision-tagged proposals through the same validation boundary.
 
+## Passenger service
+
+Company is a renderer-independent C++ simulation. Each service has a dedicated running track, so opposing trains never need to share a block. The test line remains separate. Four sections per service track allow independent culling. All tracks share the test line's curves and grade with a fixed lateral translation. The lead nose's position is the reference distance in either direction. On return, motion decreases that distance, the grade changes sign and the driver camera and instruments use the tail cab. No cars turn around at the buffers.
+
+The simulated clock runs at 120 Hz with pause, 1×, 4× or 12×. Demand accumulates separately in each town, with a maximum of 1,200 waiting per stop. Lower fares and local development increase arrivals. The doors open during a six-second stop. People board over the last five seconds up to the design capacity. The first boarding fixes the price for that departure. On arrival the company records delivered passengers, tickets and per-trip expenses exactly once. It then exchanges any approved replacement, changes direction and starts the next dwell. In manual control the train waits for power. Taking a seat or leaving a service restores the automatic driver.
+
+Game prices are fictional. Manufacturing depends on car count, speed, body type and nose length. The operating quote adds a driver, energy based on mass, speed rating and propulsion, and maintenance based on cars, decks and speed rating. An E235 has extra standing capacity. A Max E4 gains capacity from each intermediate double-deck coach. Longer noses take space away from passengers. The motion system also uses each family's traction, power and mass. These are aggregate gameplay capacities. Individual passenger models and seat assignments are future work.
+
+The first track and two platforms cost ¥80,000. Later services add ¥20,000 of infrastructure each. The starting ¥185,000 covers the line and any one validated design. If all three tracks are occupied, trade-ins credit up to 75% of the retiring train's cost with a minimum ¥5,000 exchange fee. Operating deficits receive only enough aid to bring cash back to zero. Developing a town at 200, 650 and 1,500 delivered visitors adds new building clusters in both renderers. Each town starts with its own baseline neighborhood.
+
+### Company persistence
+
+The local company-v1.txt file begins with DreamRailCompany and format number 1. It embeds ordinary train JSON records for the approved workshop design, active fleet and any pending exchange. Other fields record clock ticks and remainder, fares, investment, aid and trade-in costs, daily and lifetime ledgers, town queues and arrivals, and each service's motion, load, dwell and locked fare. The reader bounds input to 8 KiB and validates into a temporary company. It checks that fleet earnings sum to company earnings, arrivals match deliveries, and asset costs plus retired costs match investment. Corrupt saves cannot partially replace a live session. Both hosts protect an unreadable file from autosave. A reload starts in management at 1× with crew control and the saved positions. It does not simulate time spent outside the app.
+
 ## Simulation and rendering
 
-The scalar simulation advances at 120 Hz and caps catch-up to 250 ms. Tractive effort is limited by available power, adhesion and car count. The resistance model includes grade, rolling and aerodynamic terms. Brake and power commands are jerk-limited. Easy driving estimates a braking envelope for a single end stop. A half-meter integration table corrects longitudinal projection for both curve and gradient. Tests check for a 55 cm car gap within 1 cm at four locations. Each body uses a chord between the bogie centers. The current links are visual and have no slack model.
+The scalar simulation advances at 120 Hz and caps catch-up to 250 ms. Tractive effort is limited by available power, adhesion and car count. The resistance model includes grade, rolling and aerodynamic terms. Brake and power commands are jerk-limited. Easy driving estimates a braking envelope for the approaching terminus. A half-meter integration table corrects longitudinal projection for both curve and gradient. Tests check for a 55 cm car gap within 1 cm at four locations. Each body uses a chord between the bogie centers. The current links are visual and have no slack model.
 
 On the straight station section, the foot position passes through an animated door aperture and becomes relative to the lead body. The platform, columns, benches, aisle and doorway use explicit walk constraints. This keeps the player attached to a moving train without a moving-floor rigid-body dependency. The middle car offers upper and lower seated views on the E4 and 285. Remaining cars and the depot are outside the walkable space. The occupied car glass is suppressed from interior views pending a real two-sided glazing solution.
 
