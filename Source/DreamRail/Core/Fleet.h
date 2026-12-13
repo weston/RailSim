@@ -4,12 +4,28 @@
 
 namespace rail {
 // Persisted IDs. Add new entries at the end to keep previous saves readable.
-enum class Series { E5, E6, E7, N700S, Doctor, Zero, Jet500, MaxE4, E235, E233, E259, KiHa40, Sunrise, Count };
+enum class Series { E5, E6, E7, N700S, Doctor, Zero, Jet500, MaxE4, E235, E233, E259, KiHa40, Sunrise,
+    Bullet100, Bullet200, Bullet700, Bullet800, E8, E3, E2,
+    D51, C62, C11, C57, C58, Mogul, Consolidation,
+    JNR103, JNR201, JR205, Ginza, Osaka,
+    Rapit, GSE, VSE, Hinotori, Shimakaze, Spacia, Laview, Skyliner, Saphir,
+    SevenStars, ShikiShima, Mizukaze, EF210, EH500, DD51, M250, Count };
 enum class Finish { Jade, Blue, Ruby, Gold, Pearl, Violet, Graphite, Lime, Orange, Wine, Navy, Count };
 inline constexpr std::array<const char*,11> names{"Jade","Blue","Ruby","Gold","Pearl","Violet","Graphite","Lime","Orange","Wine","Navy"};
 inline constexpr std::array<unsigned,11> colors{0x079d99,0x126bcc,0xd81d40,0xffcf19,0xe5edf0,0x6944ad,0x293746,0x89c943,0xf05a21,0xa21e3a,0x163f80};
 static_assert(colors.size()==int(Finish::Count) && names.size()==colors.size());
 
+enum class Group { Bullet, Steam, Local, Express, Luxury, Freight, Count };
+inline constexpr std::array<const char*,int(Group::Count)> groups{
+    "Shinkansen","Steam","City & local","Express","Luxury","Freight"};
+inline constexpr Group group(Series id){
+    if(id<=Series::MaxE4 || (id>=Series::Bullet100 && id<=Series::E2))return Group::Bullet;
+    if(id>=Series::D51 && id<=Series::Consolidation)return Group::Steam;
+    if(id==Series::E259 || (id>=Series::Rapit && id<=Series::Saphir))return Group::Express;
+    if(id==Series::Sunrise || (id>=Series::SevenStars && id<=Series::Mizukaze))return Group::Luxury;
+    if(id>=Series::EF210)return Group::Freight;
+    return Group::Local;
+}
 struct Profile {
     const char* code;
     const char* title;
@@ -19,7 +35,7 @@ struct Profile {
     double length,halfWidth,tonnes,forceKN,powerKW;
 };
 // Gameplay tuning for the short test line. These are original interpretations.
-inline constexpr std::array<Profile,13> fleet{{
+inline constexpr std::array<Profile,int(Series::Count)> fleet{{
     {"E5",   "E5   Hayabusa",       Finish::Jade,   0xeff2ed,0xf24468,0x2b526d,1080,3,320,25,1.65,42,52,1550},
     {"E6",   "E6   Komachi",        Finish::Ruby,   0xe2e6eb,0x999da9,0x905455,1300,3,320,23,1.51,41,51,1480},
     {"E7",   "E7   Kagayaki",       Finish::Blue,   0xf6f3e9,0xc68252,0x374572,925,4,260,25,1.65,44,55,1470},
@@ -32,7 +48,42 @@ inline constexpr std::array<Profile,13> fleet{{
     {"E233", "E233   Chuo",         Finish::Orange, 0xc3cbcd,0xffb92b,0x315575,270,4,120,20,1.48,34,39,720},
     {"E259", "E259   Narita",       Finish::Ruby,   0xf3f2eb,0x18212b,0x69363e,365,3,130,20,1.48,39,35,760},
     {"KiHa40","KiHa 40   Local",    Finish::Orange, 0xe94e1a,0xf6dcc2,0x416581,235,2,95,21,1.47,39,23,300},
-    {"285",  "285   Sunrise",       Finish::Wine,   0xf2d9ae,0xb58955,0x8c593f,345,3,130,21,1.49,43,33,680}
+    {"285",  "285   Sunrise",       Finish::Wine,   0xf2d9ae,0xb58955,0x8c593f,345,3,130,21,1.49,43,33,680},
+    {"100", "100 Series",          Finish::Blue,    0xf5f3e9,0x164585,0x745243,685,4,230,25,1.65,52,41,850},
+    {"200", "200 Series",          Finish::Jade,    0xf1eddb,0x268163,0x406455,556,3,240,25,1.65,55,43,920},
+    {"700", "700 Series",          Finish::Pearl,   0xf7f8f8,0x154380,0x525d90,940,4,285,25,1.65,43,49,1190},
+    {"800", "800   Tsubame",       Finish::Pearl,   0xfffbed,0x8e1c25,0x9a5832,806,3,260,25,1.64,45,52,1360},
+    {"E8",  "E8   Tsubasa",        Finish::Violet,  0xe5e8e9,0xe89024,0x826448,925,3,300,23,1.48,40,53,1440},
+    {"E3",  "E3   Tsubasa",        Finish::Violet,  0xf9f9f6,0xda5a24,0x6b618d,635,3,275,23,1.48,42,48,1110},
+    {"E2",  "E2   Asama",          Finish::Blue,    0xf2f3f6,0xd63778,0x565689,872,4,275,25,1.65,46,50,1320},
+    {"D51", "D51   Degoichi",      Finish::Graphite,0x392f2d,0xb08648,0x6d3035,1020,4,85,21,1.45,63,40,465},
+    {"C62", "C62   Hudson",        Finish::Graphite,0x293c54,0xd0ab65,0x31516d,1150,4,110,22,1.47,66,41,565},
+    {"C11", "C11   Tank",          Finish::Graphite,0x5c3932,0xcbab6c,0x804541,812,3,75,12.75,1.42,51,32,320},
+    {"C57", "C57   Lady",          Finish::Graphite,0x63353b,0xb99860,0x783d41,1074,3,100,21,1.43,55,36,495},
+    {"C58", "C58   Prairie",       Finish::Graphite,0x33423b,0xddbe7b,0x7f6241,923,3,85,20,1.44,54,34,407},
+    {"8620","8620   Mogul",        Finish::Graphite,0x51372b,0xbf9652,0x80543e,866,3,95,18,1.39,48,29,320},
+    {"9600","9600   Class",        Finish::Graphite,0x413628,0xcdad7b,0x634438,948,3,65,19,1.41,53,38,345},
+    {"103", "JNR   103",           Finish::Lime,    0x87ac40,0xa7b78f,0x346352,229,4,100,20,1.42,38,32,490},
+    {"201", "JNR   201",           Finish::Orange,  0xed6b1f,0x343940,0x893934,251,4,100,20,1.43,39,35,600},
+    {"205", "JR   205",            Finish::Lime,    0xc6cbcb,0x315545,0x408572,268,4,110,20,1.44,34,37,615},
+    {"G1000","1000   Ginza",       Finish::Gold,    0xf3bd19,0x8b4d32,0x9b4525,241,3,80,16,1.30,27,35,570},
+    {"OM400","400   Osaka",        Finish::Lime,    0xc2cbcb,0x517323,0x47775b,320,4,95,19,1.45,32,39,665},
+    {"Rapit", "50000   Rapi:t",    Finish::Navy,    0x243b72,0xadb9c5,0x893b35,489,3,120,21,1.43,41,36,760},
+    {"GSE",  "70000   GSE",        Finish::Ruby,    0xb02924,0xe59248,0x98413d,620,4,120,21,1.45,38,38,840},
+    {"VSE",  "50000   VSE",        Finish::Pearl,   0xf3f0e9,0xe55835,0xb95b32,560,4,100,19,1.40,35,39,780},
+    {"K80000","80000   Hinotori",  Finish::Wine,    0x781324,0xc29649,0x763030,518,3,130,21,1.40,43,40,845},
+    {"K50000","50000   Shimakaze", Finish::Blue,    0xefefea,0xc39b57,0x8c6850,512,4,130,21,1.40,44,36,850},
+    {"N100", "N100   Spacia X",    Finish::Pearl,   0xf2eee6,0xb6ab98,0x746049,447,3,120,20,1.42,39,38,800},
+    {"001",  "001   Laview",       Finish::Pearl,   0xb0b6bb,0x636c70,0xf4bc33,316,4,120,20,1.42,37,36,735},
+    {"AE",   "AE   Skyliner",      Finish::Navy,    0xf4f2ec,0x233b65,0x334f83,575,4,160,20,1.40,41,41,1000},
+    {"E261", "E261   Saphir",      Finish::Navy,    0xced5db,0x46a6bd,0x8c5735,408,3,120,21,1.45,42,35,745},
+    {"Stars","Seven Stars",        Finish::Wine,    0x402224,0xd4ad58,0x8a4d35,303,4,100,21,1.46,52,35,575},
+    {"E001", "Shiki-shima",        Finish::Gold,    0xc8ba97,0x736947,0x795342,531,4,110,21,1.45,50,35,630},
+    {"87",   "Mizukaze",           Finish::Jade,    0x184a3d,0xd3b16b,0x8f4b33,492,4,110,21,1.44,49,33,550},
+    {"EF210","EF210   Momotaro",   Finish::Blue,    0x737d89,0xf3ede0,0x364865,282,4,110,20,1.44,62,54,1120},
+    {"EH500","EH500   Kintaro",    Finish::Ruby,    0x656875,0xeddcd3,0x733237,262,4,100,23,1.46,71,62,1290},
+    {"DD51", "DD51   Diesel",      Finish::Orange,  0x767b7c,0xf1efe5,0x544539,728,3,95,19,1.43,60,46,600},
+    {"M250", "M250   Rail Cargo",  Finish::Blue,    0xb6c3ce,0xf1f5fa,0x2d5776,375,4,130,21,1.45,54,49,870}
 }};
 static_assert(fleet.size()==int(Series::Count));
 inline constexpr int fleetSize=int(fleet.size());
@@ -44,14 +95,35 @@ struct Spec {
     int noseCm=1080, cars=3, speedKmh=320;
     Series series=Series::E5;
     const Profile& type()const{return profile(series);}
-    bool conventional()const{return series>=Series::E235;}
-    bool commuter()const{return series==Series::E235 || series==Series::E233;}
-    bool splitLevel()const{return series==Series::MaxE4 || series==Series::Sunrise;}
-    int minNose()const{return conventional()?220:series==Series::Zero?435:600;}
-    int maxNose()const{return conventional()?420:series==Series::Zero?750:1450;}
+    Group category()const{return group(series);}
+    bool conventional()const{return category()!=Group::Bullet;}
+    bool commuter()const{return category()==Group::Local && series!=Series::KiHa40;}
+    bool steam()const{return category()==Group::Steam;}
+    bool freight()const{return category()==Group::Freight;}
+    bool locomotive()const{return steam() || freight() || series==Series::SevenStars;}
+    bool splitLevel()const{return series==Series::MaxE4 || series==Series::Sunrise || series==Series::Bullet100;}
+    bool classic()const{return series==Series::Zero || series==Series::Bullet200;}
+    bool scenic()const{return series>=Series::Rapit && series<=Series::Mizukaze && !locomotive();}
+    int minNose()const{
+        if(steam() || series==Series::DD51)return type().noseCm-60;
+        return scenic()?250:conventional()?220:classic()?435:600;
+    }
+    int maxNose()const{
+        if(steam() || series==Series::DD51)return type().noseCm+60;
+        return scenic()?700:conventional()?420:classic()?750:1450;
+    }
     double nose()const{return noseCm*.01;}
     double door()const{return -nose()-1.6;}
-    double cabRise()const{return series==Series::Sunrise?.53:series==Series::E259?.36:0.;}
+    double cabRise()const{
+        if(series==Series::GSE || series==Series::VSE)return .71;
+        if(series==Series::Sunrise || series==Series::Mizukaze)return .53;
+        if(series==Series::E259 || series==Series::Shimakaze || series==Series::Saphir)return .36;
+        if(series==Series::DD51 || series==Series::Hinotori || series==Series::Rapit)return .23;
+        return 0.;
+    }
+    // A short driving trailer faces the return direction on locomotive-hauled sets.
+    double rearNose()const{return locomotive()?2.6:nose();}
+    double roof()const{return series==Series::MaxE4?4.37:3.81+cabRise();}
     double halfWidth()const{return type().halfWidth;}
     double length()const{return type().length;}
     bool operator==(const Spec&)const=default;

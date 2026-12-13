@@ -21,6 +21,24 @@ PBR material(Surface id,const Spec& spec) {
     static_assert(sizeof(table)/sizeof(PBR)==Count);
     PBR result=table[id];
     if(id==Paint)result.rgb=colors[int(spec.paint)];
+    if(id==Paint && spec.paint==spec.type().finish){
+        if(spec.steam()){result.rgb=0x202325;result.rough=.37;result.metal=.47;}
+        switch(spec.series){
+            case Series::Bullet200:result.rgb=0x137955;break;
+            case Series::Rapit:result.rgb=0x17346b;break;
+            case Series::Mizukaze:result.rgb=0x103c31;break;
+            case Series::SevenStars:result.rgb=0x401f26;break;
+            case Series::ShikiShima:result.rgb=0xc6b28c;break;
+            case Series::Laview:result.rgb=0xbfc7cc;result.metal=.83;break;
+            case Series::Hinotori:result.rgb=0x870f23;break;
+            case Series::GSE:result.rgb=0xe3391a;break;
+            case Series::JNR103:result.rgb=0x7ea936;break;
+            case Series::E8:case Series::E3:result.rgb=0x48287a;break;
+            case Series::DD51:result.rgb=0xcd3c22;break;
+            case Series::EH500:result.rgb=0xb70c30;break;
+            default:break;
+        }
+    }
     if(id==Paint && spec.series==Series::E5){
         if(spec.paint==Finish::Ruby)result.rgb=0xb61a37;
         if(spec.paint==Finish::Gold)result.rgb=0xe7a826;

@@ -19,12 +19,19 @@ struct Town {
     int waiting=0;
     double fraction=0;
     std::int64_t delivered=0;
-    int level()const{return delivered>=1500?3:delivered>=650?2:delivered>=200?1:0;}
+    int goods=80;
+    double goodsFraction=0;
+    std::int64_t tonnes=0;
+    std::int64_t traffic()const{return delivered+tonnes;}
+    int level()const{return traffic()>=1500?3:traffic()>=650?2:traffic()>=200?1:0;}
 };
 struct Ledger {
     Yen tickets=0,operations=0;
     std::int64_t riders=0;
-    Yen profit()const{return tickets-operations;}
+    std::int64_t tonnes=0;
+    Yen freight=0;
+    Yen sales()const{return tickets+freight;}
+    Yen profit()const{return sales()-operations;}
 };
 struct Service {
     Spec design;
@@ -43,7 +50,7 @@ class Company {
     void arrive(Service& train);
 public:
     static constexpr Yen budget=185000,connection=80000,extraTrack=20000;
-    static constexpr int daySeconds=240;
+    static constexpr int daySeconds=240,freightRate=950;
     static constexpr int speeds[]={0,1,4,12};
     std::array<Town,2> towns{{{168},{126}}};
     std::array<Service,maxServices> trains{};

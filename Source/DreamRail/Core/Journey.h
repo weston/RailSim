@@ -29,7 +29,7 @@ struct Camera { V eye, target; double fov; };
 struct Motion {
     double speed=0,position=0,acceleration=0,door=1;
     bool open=true,automatic=false;
-    void advance(const Spec&,const Controls&,double dt,int direction=1);
+    void advance(const Spec&,const Controls&,double dt,int direction=1,double freightTonnes=0);
 };
 class Journey {
     double remainder=0;
@@ -49,7 +49,7 @@ public:
     int interiorCar()const{
         if(!onboard || view==View::Chase || view==View::Trackside)return -1;
         if(view==View::Driver && direction<0)return train.cars-1;
-        return view==View::Seat && deck?1:0;
+        return view==View::Seat && (deck || (train.locomotive() && !train.freight()))?1:0;
     }
     double yaw=-2.58, tilt=-.04;
     double time=0;

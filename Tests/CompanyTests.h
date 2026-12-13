@@ -96,6 +96,29 @@ static void checkCompany(){
         badSave.replace(pos,badSave.find(' ',pos)-pos,bad);
         assert(!replica.load(badSave,restored) && replica.save(restored)==validSave);
     }
+    std::string legacy="DreamRailCompany 1\n"+encode(Spec{})+"0 0 1 1 400 149040 0 0\n0 0 0\n0 0 0\n168 0 0\n126 0 0\n"+
+        encode(Spec{})+"1 0 0 6 0 0 0 1\n0 0 0\n-\n";
+    assert(replica.load(legacy,restored) && replica.count==1 && replica.cash()==35960);
+    assert(replica.total.tonnes==0 && replica.towns[0].goods==80);
+    Motion empty,loaded;
+    empty.automatic=loaded.automatic=true;
+    for(int i=0;i<1380;i++){
+        empty.advance(preset(Series::EH500),{},1./120,1);
+        loaded.advance(preset(Series::EH500),{},1./120,1,114);
+    }
+    assert(loaded.speed>0 && loaded.speed<empty.speed);
+    Company railFreight,baseline;
+    assert(railFreight.connect() && railFreight.order(preset(Series::EF210)));
+    railFreight.rate=baseline.rate=3;
+    for(int i=0;i<96;i++){
+        railFreight.tick(.1);baseline.tick(.1);
+    }
+    assert(railFreight.total.tonnes>0 && railFreight.towns[0].goods<baseline.towns[0].goods);
+    for(int i:{0,1})assert(railFreight.towns[i].waiting==baseline.towns[i].waiting);
+    assert(railFreight.setFare(250));
+    auto freightSave=railFreight.save(Spec{});
+    assert(replica.load(freightSave,restored) && replica.total.freight==railFreight.total.freight);
+    assert(railFreight.trains[0].fare==Company::freightRate);
     Company low,high;
     low.setFare(250);high.setFare(600);
     for(int i=0;i<100;i++){low.tick(.1);high.tick(.1);}
@@ -105,7 +128,12 @@ static void checkCompany(){
         Spec s=preset(Series(i));
         assert(trial.connect() && trial.order(s));
         for(int k=0;k<250;k++)trial.tick(.1);
-        assert(trial.towns[0].delivered>0 && trial.towns[1].delivered>0 && trial.total.profit()>0);
+        assert(trial.total.profit()>0);
+        if(s.freight()){
+            assert(trial.towns[0].tonnes>0 && trial.towns[1].tonnes>0);
+            assert(!trial.total.riders && !trial.total.tickets && trial.total.freight==trial.total.tonnes*Company::freightRate);
+        }else assert(trial.towns[0].delivered>0 && trial.towns[1].delivered>0 && !trial.total.freight);
+        assert(replica.load(trial.save(s),restored) && replica.save(restored)==trial.save(s));
     }
     std::cout<<"Company round trips, reinvestment, control transfers and save replay passed. "
         <<c.total.riders<<" riders, "<<c.cash()<<" yen\n";

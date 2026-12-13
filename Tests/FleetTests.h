@@ -1,7 +1,44 @@
 #pragma once
 #include <set>
 #include "Sound.h"
+#include "Engines.h"
 
+static void checkGear(Spec s){
+    auto gear=mechanism(s,Car::Lead);
+    int drivers=0;
+    for(auto& part:gear){
+        checkMesh(part.mesh());
+        if(part.kind==Part::Driver)drivers++;
+        for(int tick=-24;tick<=24;tick++){
+            double distance=151.91+tick*.145;
+            Frame pose=part.pose(distance);
+            assert(std::abs(pose.forward.norm()-1)<1e-8 && std::isfinite(pose.origin.norm()));
+            assert(pose.origin.x<0 && pose.origin.x>-s.length());
+            if(part.kind==Part::ConnectingRod){
+                // Each end must meet its pin through a complete revolution.
+                bool crosshead=false,crank=false;
+                for(const auto& other:gear){
+                    if(other.kind==Part::Piston && other.side==part.side){
+                        auto guide=other.pose(distance).origin;
+                        crosshead=(pose.point({part.length,0,0})-guide).norm()<1e-8;
+                        assert(std::abs(guide.z-part.radius)<1e-8);
+                    }
+                    if(other.kind==Part::Driver && other.x==part.x){
+                        double a=part.side<0?rail::pi/2:0.;
+                        double r=part.radius*.414;
+                        auto pin=other.pose(distance).point({r*std::cos(a),part.side*1.184,-r*std::sin(a)});
+                        crank=(pin-pose.origin).norm()<1e-8;
+                    }
+                }
+                assert(crosshead && crank);
+            }
+        }
+    }
+    if(s.steam()){
+        const int counts[]={4,3,3,3,3,3,4};
+        assert(drivers==counts[int(s.series)-int(Series::D51)]);
+    }else assert(!drivers);
+}
 // Exercise all profile-dependent behavior, including coupled frames at a curve.
 static void checkFleet(){
     Spec migrated;
@@ -12,16 +49,26 @@ static void checkFleet(){
     assert(!decode(R"({"version":2,"series":8,"paint":0,"noseCm":1080,"cars":3,"speedKmh":320})",migrated));
     assert(!decode(R"({"version":2,"series":8,"paint":0,"noseCm":240,"cars":3,"speedKmh":320,"extra":1})",migrated));
     const char* cases[]={"Hayabusa","Komachi","Kagayaki","Nozomi","Doctor Yellow","0 series","500 series",
-                         "Double-decker","Yamanote","Chuo","Narita Express","KiHa 40","Sunrise Express"};
+                         "Double-decker","Yamanote","Chuo","Narita Express","KiHa 40","Sunrise Express",
+        "100 Series Shinkansen","200 Series","700 series","800 series","E8 Series Tsubasa","E3 Series","E2 Series",
+        "D51 Degoichi","C62","C11","C57","C58","8620 Class","9600 Class",
+        "JNR 103 Series","JNR 201 Series","JR 205 Series","Tokyo Metro 1000 Series Ginza Line","Osaka Metro 400 Series",
+        "Nankai 50000 Series Rapi:t","Odakyu 70000 Series Romancecar GSE","Odakyu 50000 Series Romancecar VSE",
+        "Kintetsu 80000 Series Hinotori","Kintetsu 50000 Series Shimakaze","Tobu N100 Series Spacia X",
+        "Seibu 001 Series Laview","Keisei AE Series Skyliner","JR E261 Series Saphir Odoriko",
+        "Seven Stars in Kyushu","Train Suite Shiki-shima","Twilight Express Mizukaze","EF210 Momotaro",
+        "EH500 Kintaro","DD51 Diesel Locomotive","M250 Series Super Rail Cargo"};
     static_assert(sizeof(cases)/sizeof(*cases)==fleetSize);
     Studio gallery;assert(gallery.begin());
-    gallery.next(-1);assert(gallery.game.train.series==Series::Sunrise);
+    gallery.next(-1);assert(gallery.game.train.series==Series::M250);
     gallery.next(1);assert(gallery.game.train==Spec{});
     std::set<size_t> unique;
+    std::array<int,6> families{};
     LocalDesigner ai;
     for(int i=0;i<fleetSize;i++){
         auto id=Series(i);auto s=preset(id);assert(valid(s));Spec read;
         assert(decode(encode(s),read) && read==s);
+        checkGear(s);families[int(s.category())]++;
         assert(ai.interpret(cases[i],{}).spec==s && ai.interpret(cases[i],{}));
         auto fromCode=ai.interpret(s.type().code,{});
         assert(fromCode && fromCode.spec==s);
@@ -85,7 +132,12 @@ static void checkFleet(){
         std::cout<<s.type().code<<"  "<<s.length()<<" m  design, mesh and ride passed\n";
     }
     assert(unique.size()==fleetSize);
-    assert(ai.interpret("make it go 500 km/h",{}).spec.series==Series::E5);
+    assert((families==std::array<int,6>{15,7,8,10,4,4}));
+    assert(ai.interpret("Blue C62 with two cars",{}).spec.series==Series::C62);
+    for(int n:{87,100,103,200,201,205,285,400,500}){
+        auto proposal=ai.interpret("go "+std::to_string(n)+" km/h",{});
+        assert(proposal && proposal.spec.series==Series::E5 && proposal.spec.speedKmh==n);
+    }
     auto custom=ai.interpret("a purple yamanote with two cars",{});
     assert(custom && custom.spec.series==Series::E235 && custom.spec.paint==Finish::Violet && custom.spec.cars==2);
     gallery.finish(false);assert(gallery.game.train==Spec{});

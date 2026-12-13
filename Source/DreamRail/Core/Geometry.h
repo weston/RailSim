@@ -24,10 +24,14 @@ struct Model {
 enum class Car { Lead, Coach, Tail };
 Model buildCar(Spec,Car);
 Model buildDoor(Spec spec);
+void buildPanorama(Model&,const Spec&,bool rear);
 void buildNose(Model& m, const Spec& spec, bool rear);
 Model buildAxle();
 Model buildPointer();
-inline V speedDial(Spec s){return {-s.nose()+.937,.22*s.halfWidth()/1.65,2.736+s.cabRise()};}
+inline V speedDial(Spec s,bool rear=false){
+    if(s.steam() && !rear)return {-s.nose()-.212,1.041,2.659};
+    return {-(rear?s.rearNose():s.nose())+.937,.22*s.halfWidth()/1.65,2.736+s.cabRise()};
+}
 inline double speedAngle(double mps){return (124.-248.*(mps*3.6/200.))*pi/180.;}
 Model buildStation();
 inline constexpr int lineSections=4;

@@ -13,6 +13,13 @@ Section section(Series id,double t){
     double tip=1.38,cap=.165,beam=.84,flare=.67,upper=.57,step=.51,rise=.485;
     double tuck=.22,power=.575,base=.71,roof=3.81;
     switch(id){
+        case Series::Bullet100:tip=1.39;cap=.31;beam=.87;flare=.84;upper=.56;step=.83;rise=.46;tuck=.14;power=.88;break;
+        case Series::Bullet200:tip=1.76;cap=.39;beam=1.26;flare=.58;upper=.97;step=.24;rise=.61;tuck=.055;power=.79;base=.94;break;
+        case Series::Bullet700:tip=1.11;cap=.205;beam=1.10;flare=.61;upper=.43;step=.58;rise=.495;tuck=.33;power=.56;break;
+        case Series::Bullet800:tip=1.38;cap=.244;beam=.84;flare=.74;upper=.76;step=.73;rise=.46;tuck=.095;power=.87;break;
+        case Series::E8:tip=1.14;cap=.154;beam=.87;flare=.64;upper=.51;step=.66;rise=.444;tuck=.26;power=.73;break;
+        case Series::E3:tip=1.06;cap=.32;beam=1.22;flare=.83;upper=.78;step=.86;rise=.33;tuck=.16;power=.69;break;
+        case Series::E2:tip=1.16;cap=.21;beam=.81;flare=.89;upper=.77;step=.64;rise=.418;tuck=.16;power=.84;break;
         case Series::E6:tip=1.24;cap=.118;beam=.94;flare=.56;upper=.55;rise=.535;tuck=.34;power=.66;break;
         case Series::E7:tip=1.10;cap=.25;beam=.58;flare=.78;upper=.68;step=.91;rise=.37;tuck=.13;power=.69;break;
         case Series::N700S:tip=1.05;cap=.196;beam=1.27;flare=.52;upper=.47;step=.80;rise=.46;tuck=.29;power=.51;break;
@@ -33,10 +40,10 @@ V shell(Series id,double length,double t,double a){
     auto s=section(id,t);
     double z=curve(-std::cos(a),s.power),y=curve(std::sin(a),s.power);
     double narrowing=1-s.crown*std::max(0.,z);
-    if(id==Series::N700S || id==Series::Doctor)
+    if(id==Series::N700S || id==Series::Doctor || id==Series::Bullet700)
         narrowing-=.23*ease((t-.22)/.2)*(1-ease((t-.56)/.23))*ease((z-.20)/.45);
     double width=s.breadth*narrowing;
-    if(id==Series::Jet500 || id==Series::E6){
+    if(id==Series::Jet500 || id==Series::E6 || id==Series::E8){
         // Wrap the lower skin smoothly around the wheelset envelope.
         double x=length*t;
         double shoulder=ease((x-1.04)/2.26)*(1-ease((x-6.31)/3.14));
@@ -50,6 +57,12 @@ V shell(Series id,double length,double t,double a){
 Surface finish(Series id,int station,int angle){
     if(angle>77 && station>22)return Alloy;
     switch(id){
+        case Series::Bullet100:case Series::Bullet200:return angle>56?Paint:Body;
+        case Series::Bullet700:return Paint;
+        case Series::Bullet800:return angle<21 && station>=34?Seal:Paint;
+        case Series::E8:return angle<=25?Paint:angle<=29?Stripe:Body;
+        case Series::E3:return angle<29 && station>32?Paint:angle==31 && station>46?Stripe:Body;
+        case Series::E2:return angle<29?Paint:angle==29?Stripe:Body;
         case Series::E6:
             if(angle<=21)return Paint;
             if(angle<27)return Stripe;
@@ -83,8 +96,8 @@ void streamlined(Model& m,const Spec& spec,bool rear){
         return (point(t+.0001,a)-point(t-.0001,a)).cross(point(t,a+.0001)-point(t,a-.0001)).unit();
     };
     // A variable spacing around the roof keeps the curved windshield perimeter smooth.
-    int begin=id==Series::Zero?59:id==Series::Jet500?52:id==Series::E7?55:id==Series::MaxE4?57:64;
-    int end=id==Series::Zero?84:id==Series::Jet500?91:97;
+    int begin=spec.classic()?59:id==Series::Bullet100?52:id==Series::E3?46:id==Series::Bullet700?61:id==Series::Jet500?52:id==Series::E7?55:id==Series::MaxE4?57:64;
+    int end=spec.classic()?84:id==Series::E3?88:id==Series::Jet500?91:97;
     auto arc=[&](int i,int k){
         double a=k*2*pi/96,da=a-pi;
         if(id==Series::E6 && i<61){
@@ -98,7 +111,7 @@ void streamlined(Model& m,const Spec& spec,bool rear){
         }
         if(i<begin || i>end || std::abs(da)>.95)return a;
         double blend=std::sin(pi*(i-begin)/(end-begin));
-        double width=id==Series::Zero?.80:id==Series::Jet500?.29+.40*blend:
+        double width=spec.classic()?.80:id==Series::Jet500?.29+.40*blend:
             id==Series::E6?.30+.21*blend:.35+.36*blend;
         if(std::abs(da)<.07)da*=.22;
         return pi+da*(1+(width/.6545-1)*std::min(1.,(.95-std::abs(da))/.28));
@@ -109,15 +122,21 @@ void streamlined(Model& m,const Spec& spec,bool rear){
         int d=std::abs(2*j+1-96);
         Surface s=finish(id,i,d);
         if(i>=begin && i<end && d<=19){
-            bool post=d==1 && (id==Series::E5 || id==Series::Zero || id==Series::MaxE4);
+            bool post=d==1 && (id==Series::E5 || spec.classic() || id==Series::Bullet100 || id==Series::Bullet800 || id==Series::MaxE4);
             s=i==begin||i==end-1||d==19||post?Seal:Glazing;
         }
-        if(id!=Series::Zero){
+        if(!spec.classic()){
             int inner=21,outer=29,start=begin-6,stop=begin+1;
             if(id==Series::Jet500 || id==Series::Doctor){inner=5;outer=17;start=begin-7;stop=begin-1;}
             if(id==Series::E6){inner=21;outer=27;start=begin-5;stop=begin+7;}
             if(id==Series::N700S){inner=23;outer=33;start=45;stop=52;}
             if(id==Series::E7){inner=27;outer=33;start=38;stop=47;}
+            if(id==Series::Bullet100){inner=3;outer=17;start=36;stop=43;}
+            if(id==Series::Bullet700){inner=3;outer=15;start=50;stop=56;}
+            if(id==Series::Bullet800){inner=21;outer=29;start=42;stop=54;}
+            if(id==Series::E8){inner=23;outer=29;start=48;stop=65;}
+            if(id==Series::E3){inner=33;outer=41;start=21;stop=34;}
+            if(id==Series::E2){inner=21;outer=31;start=47;stop=54;}
             if(i>=start && i<stop && d>=inner && d<=outer)
                 s=i==start||i==stop-1||d==inner||d==outer?Seal:(rear?RedLight:Light);
             if(id==Series::Doctor && i>36 && i<45 && d<7)s=Seal;
@@ -127,7 +146,7 @@ void streamlined(Model& m,const Spec& spec,bool rear){
     for(double t:{.095,.245,.98})for(int j=0;j<96;++j)
         m.tube(t==.095?Iron:Alloy,point(t,j*pi/48),point(t,(j+1)*pi/48),.006,5);
     for(int sign:{-1,1}){
-        if(id==Series::Zero){
+        if(spec.classic()){
             V p=point(.128,sign*pi*.5);
             lamp(m,p+V{.018,0,0},.165,rear);
             m.beam(Silver,p+V{.082,-.17,0},p+V{.082,.17,0},.015,.018);
@@ -156,14 +175,20 @@ void streamlined(Model& m,const Spec& spec,bool rear){
             m.quad(mat,edge(i,k,a),edge(i+1,k,a),edge(i+1,k,b),edge(i,k,b));
         }
     };
-    if(id==Series::Doctor || id==Series::N700S){
+    if(id==Series::Doctor || id==Series::N700S || id==Series::Bullet700){
         ribbon(Stripe,.605,1.76,2.018,.197);
         ribbon(Stripe,.719,1.612,1.67,.11);
     }else if(id==Series::E7){
         ribbon(Stripe,.13,1.76,1.866,-.53);
         ribbon(Paint,.65,1.612,1.67,-.27);
-    }else if(id==Series::Zero || id==Series::Jet500)ribbon(Paint,.81,2.07,3.21,.08);
-    if(id==Series::Zero){
+    }else if(id==Series::Bullet800){
+        ribbon(Stripe,.08,1.85,1.986,-.53);
+        ribbon(Stripe,.39,1.731,1.766,-.24);
+    }else if(id==Series::E3 || id==Series::E8 || id==Series::E2){
+        ribbon(Stripe,id==Series::E3?.34:.42,1.922,2.04,-.49);
+    }else if(spec.classic() || id==Series::Bullet100 || id==Series::Jet500)
+        ribbon(Paint,id==Series::Bullet100?.67:.81,2.07,3.21,.08);
+    if(spec.classic()){
         for(int i=0;i<40;++i){
             auto dome=[&](int k,double r){double a=k*pi/20;return V{.026-.34*r*r,r*.74*std::cos(a),1.78+r*.63*std::sin(a)};};
             for(int ring=0;ring<10;ring++){
@@ -191,12 +216,14 @@ void destination(Model& m,const char* text,double x,double z,double cell){
 void conventional(Model& m,const Spec& s,bool rear){
     bool local=s.series==Series::KiHa40,airport=s.series==Series::E259,sleep=s.series==Series::Sunrise;
     bool loop=s.series==Series::E235;
-    double L=s.nose(),rise=s.cabRise(),height=sleep?4.35:airport?4.17:3.81;
+    bool old=s.series==Series::JNR103,orange=s.series==Series::JNR201,
+         steel=s.series==Series::JR205,ginza=s.series==Series::Ginza,oct=s.series==Series::Osaka;
+    double L=s.nose(),rise=s.cabRise(),height=s.roof();
     double base=local?.98:.92, lower=2.15+rise,upper=3.335+rise;
-    double taper=airport?.64:sleep?.52:local?.24:loop?.28:.42;
+    double taper=s.series==Series::M250?.873:s.series==Series::EH500?.19:old?.12:orange?.15:steel?.22:ginza?.34:oct?.44:airport?.64:sleep?.52:local?.24:loop?.28:.42;
     auto front=[&](double y,double z){
         double corner=1-std::sqrt(std::max(0.,1-std::pow(y/1.65,2)));
-        double rake=(sleep?.62:airport?.42:loop?.06:local?.04:.235)*ease((z-lower+.35)/1.83);
+        double rake=(s.series==Series::M250?.733:s.series==Series::EF210?.354:s.series==Series::EH500?.143:old?.005:orange?.063:steel?.091:ginza?.035:oct?.115:sleep?.62:airport?.42:loop?.06:local?.04:.235)*ease((z-lower+.35)/1.83);
         return V{-taper*corner-rake-.05*ease((1.31-z)/.38),y,z};
     };
     auto normal=[&](double y,double z){
@@ -209,7 +236,15 @@ void conventional(Model& m,const Spec& s,bool rear){
         for(int i=0;i<9;i++){
             double z=levels[i],top=levels[i+1];
             Surface mat=local?Paint:Body;
-            if(loop)mat=y>1.51||i<3?Paint:Seal;
+            if(s.locomotive()){
+                mat=i==0?Iron:i==2?Stripe:i<2?Body:Paint;
+                if(s.series==Series::EH500 && i>3)mat=Seal;
+                if(s.series==Series::M250 && i>2)mat=Body;
+            }else if(old)mat=Paint;
+            else if(orange || ginza)mat=i>3?Seal:Paint;
+            else if(steel)mat=i==3?Paint:i>3?Seal:Body;
+            else if(oct)mat=i>1 && y<1.42?Seal:Body;
+            else if(loop)mat=y>1.51||i<3?Paint:Seal;
             else if(s.commuter())mat=y>1.41?Body:i==3?Paint:i==2?Stripe:i>3?Seal:Alloy;
             else if(airport && y<.72)mat=Seal;
             else if(sleep && i==0)mat=Paint;
@@ -219,13 +254,13 @@ void conventional(Model& m,const Spec& s,bool rear){
                 if(glass)mat=Glazing;
                 if(!local && (y<.027 || (y>1.32&&y<1.46)))mat=Seal;
             }
-            if((i==5||i==7) && !local)mat=Seal;
+            if((i==5||i==7) && !local && !old)mat=Seal;
             m.smooth(mat,front(a,z),front(b,z),front(b,top),front(a,top),
                 normal(a,z),normal(b,z),normal(b,top),normal(a,top));
         }
         // Roll the upper corners into the roof. The front destination panel follows the same rake.
         auto crown=[&](double u){return height-.36+.36*std::sqrt(std::max(0.,1-std::pow(u/1.65,6)));};
-        Surface cap=s.commuter()?Seal:local?Paint:airport&&y<1.02?Seal:Body;
+        Surface cap=ginza?Stripe:old?Paint:s.commuter()?Seal:local?Paint:airport&&y<1.02?Seal:Body;
         m.quad(cap,front(a,height-.36),front(b,height-.36),front(b,crown(b)),front(a,crown(a)));
         m.quad(airport?Paint:local?Alloy:Body,front(a,crown(a)),front(b,crown(b)),{-L,b,crown(b)},{-L,a,crown(a)});
         m.quad(Iron,front(b,base),front(a,base),{-L,a,base},{-L,b,base});
@@ -233,7 +268,7 @@ void conventional(Model& m,const Spec& s,bool rear){
     for(double side:{-1.,1.}){
         for(int i=0;i<9;++i){
             double z=levels[i],top=levels[i+1];
-            Surface mat=local?Paint:i==3&&s.series==Series::E233?Paint:Body;
+            Surface mat=(local||ginza||orange||old)?Paint:i==3&&(s.series==Series::E233||steel)?Paint:Body;
             V a=front(side*1.65,z),b=front(side*1.65,top);
             auto sidePoint=[&](double t,double h,V v){return V{v.x-(L+v.x)*t,side*1.65,h};};
             if(i==6){
@@ -262,7 +297,33 @@ void conventional(Model& m,const Spec& s,bool rear){
                 m.tube(Paint,front(side*1.53,z),front(side*1.53,z+.14),.065);
             }
         }
-        if(airport){
+        if(s.locomotive()){
+            for(double d:{.884,1.173})lamp(m,front(side*d,1.811),.092,rear);
+            for(double z:{1.205,1.291,1.377})m.tube(Alloy,front(side*.29,z),front(side*1.138,z),.02);
+            if(s.series==Series::EH500)lamp(m,front(side*.721,3.53),.089,rear);
+        }else if(oct){
+            const V corners[]={{.08,0,1.12},{.08,side*.91,1.12},{-.042,side*1.373,1.58},
+                {-.125,side*1.373,3.125},{-.049,side*.923,3.58},{-.028,0,3.58}};
+            for(int i=0;i<5;i++){
+                m.beam(Silver,corners[i],corners[i+1],.168,.144);
+                m.tube(Paint,corners[i]+V{.085,0,0},corners[i+1]+V{.085,0,0},.052,8);
+            }
+            for(double z:{1.24,3.46}){
+                double baseX=z<2?.006:-.095;
+                m.beam(Iron,{baseX,side*1.21,z-.14},{baseX,side*1.49,z+.14},.3,.24);
+                for(int i:{-1,0,1})for(int k:{-1,1})
+                    lamp(m,{baseX+.174,side*(1.34+.071*i+.04*k),z+.071*i-.04*k},.029,rear);
+            }
+        }else if(old || orange || steel || ginza){
+            if(orange || steel){
+                for(double y:{1.02,1.28})lamp(m,front(side*y,1.782),.084,rear);
+                for(double z:{1.47,1.54,1.61})m.tube(Stripe,front(side*.22,z),front(side*.82,z),.018);
+            }else{
+                lamp(m,front(side*1.174,1.69),.066,true);
+                lamp(m,front(side*.165,3.629)+V{.066,0,0},.105,rear);
+            }
+            if(old || steel)m.tube(Seal,front(side*.54,lower),front(side*.54,upper),.033);
+        }else if(airport){
             m.tube(Seal,front(side*1.18,1.86),front(side*1.18,2.47),.149,18);
             for(double h:{1.98,2.24})lamp(m,front(side*1.18,h)+V{.14,0,0},.092,rear);
         }else if(sleep){
@@ -279,7 +340,11 @@ void conventional(Model& m,const Spec& s,bool rear){
         m.beam(sleep?Paint:loop?Iron:Body,{-.19,side*.49,.545},{-.39,side*1.43,.61},.28,.46);
         m.box(Iron,{-.38,side*1.22,.84},{.55,.31,.24});
     }
-    if(s.commuter() || local)destination(m,local?"LOCAL":loop?"YAMANOTE":"CHUO",front(0,3.55).x+.04,3.55,local?.025:.034);
+    if(old || ginza){
+        destination(m,ginza?"GINZA":"LOCAL",.076,1.972,.024);
+        for(int j=0;j<4;j++)m.tube(Silver,{.01,-.55,1.33+j*.06},{.01,.55,1.33+j*.06},.012);
+    }else if(orange || steel || oct)destination(m,oct?"OSAKA":steel?"LOCAL":"CHUO",.054,1.812,.026);
+    else if(s.commuter() || local)destination(m,local?"LOCAL":loop?"YAMANOTE":"CHUO",front(0,3.55).x+.04,3.55,local?.025:.034);
     if(local){
         m.box(Seal,{.025,0,2.219},{.083,.899,2.347});
         m.box(Paint,{.07,0,2.219},{.031,.806,2.247});
@@ -303,7 +368,7 @@ void conventional(Model& m,const Spec& s,bool rear){
 }
 }
 void buildNose(Model& m,const Spec& spec,bool rear){
-    if(spec.conventional())conventional(m,spec,rear);
+    if(spec.scenic())buildPanorama(m,spec,rear);else if(spec.conventional())conventional(m,spec,rear);
     else streamlined(m,spec,rear);
 }
 }

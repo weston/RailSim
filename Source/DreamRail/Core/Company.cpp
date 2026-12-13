@@ -14,6 +14,11 @@ Estimate estimate(const Spec& s){
     // Seated + standing capacity. Both driving cabs displace paying passengers.
     int perCar=s.commuter()?98:s.series==Series::Sunrise?44:s.series==Series::E259?52:64;
     int capacity=perCar*s.cars-int(s.nose()*4)+(s.series==Series::MaxE4?54*(s.cars-2):0);
+    if(s.freight())capacity=(s.cars-1)*(s.series==Series::EH500?38:30)+(s.series==Series::M250?16:0);
+    else if(s.steam())capacity=(s.cars-1)*52;
+    else if(s.category()==Group::Luxury && !s.splitLevel())capacity=32*(s.cars-int(s.locomotive()));
+    else if(s.scenic())capacity=(s.cars*44)-int(s.nose()*2);
+    else if(s.series==Series::Bullet100)capacity+=42*(s.cars-2);
     Yen build=12000+s.cars*(11000+(s.splitLevel()?2500:0))+s.speedKmh*65+s.noseCm*3;
     Yen energy=Yen(s.type().tonnes*s.cars*14)+s.speedKmh*4+(s.series==Series::KiHa40?900:0);
     Yen upkeep=s.cars*460+s.speedKmh*3+(s.splitLevel()?850:0);
@@ -54,17 +59,25 @@ void Company::board(Service& train){
     // Open the doors first. Spread boarding across the five remaining seconds.
     int seats=estimate(train.design).capacity;
     int ready=int(seats*std::clamp(1.-train.dwell/5.,0.,1.));
-    int boarders=std::min(origin.waiting,std::max(0,ready-train.load));
-    if(!train.fare && (boarders || !train.dwell))train.fare=fare;
+    auto& queue=train.design.freight()?origin.goods:origin.waiting;
+    int boarders=std::min(queue,std::max(0,ready-train.load));
+    if(!train.fare && (boarders || !train.dwell))train.fare=train.design.freight()?freightRate:fare;
     train.load+=boarders;
-    origin.waiting-=boarders;
+    queue-=boarders;
 }
 void Company::arrive(Service& train){
-    towns[train.destination()].delivered+=train.load;
+    auto& stop=towns[train.destination()];
+    if(train.design.freight())stop.tonnes+=train.load;
+    else stop.delivered+=train.load;
     for(auto ledger:{&train.total,&today,&total}){
-        ledger->tickets+=train.load*train.fare;
+        if(train.design.freight()){
+            ledger->freight+=train.load*train.fare;
+            ledger->tonnes+=train.load;
+        }else{
+            ledger->tickets+=train.load*train.fare;
+            ledger->riders+=train.load;
+        }
         ledger->operations+=estimate(train.design).running();
-        ledger->riders+=train.load;
     }
     if(cash()<0)aid-=cash();
     if(train.replacement){
@@ -80,6 +93,11 @@ void Company::step(int manual,Controls input){
         auto& town=towns[i];
         // Lower fares draw more travellers. Development increases both directions.
         double demand=(i?1.16:1.42)+.31*town.level()+.1*towns[1-i].level();
+        town.goodsFraction+=stepTime*((i?.54:.72)+.16*town.level());
+        if(town.goodsFraction>=1){
+            town.goods=std::min(limit,town.goods+1);
+            town.goodsFraction-=1;
+        }
         town.fraction+=stepTime*demand*(1.+(400-fare)*.0026);
         if(town.fraction>=1){
             town.waiting=std::min(limit,town.waiting+1);
@@ -101,7 +119,7 @@ void Company::step(int manual,Controls input){
             run.open=false;
         }
         run.automatic=i!=manual;
-        run.advance(train.design,run.automatic?Controls{}:input,stepTime,train.direction);
+        run.advance(train.design,run.automatic?Controls{}:input,stepTime,train.direction,train.design.freight()?train.load:0);
         double remaining=train.direction>0?endOfLine-run.position:run.position;
         if(remaining<=2 && run.speed==0)arrive(train);
     }
@@ -116,6 +134,7 @@ void Company::tick(double dt,int manual,Controls input){
 const char* Company::advice()const{
     if(!open)return "Buy the line to connect the two towns. The first track and both platforms are included.";
     if(!count)return "Choose a train in the factory, then start service. Your driver will make the return trip too.";
+    if(trains[0].design.freight() && count==1)return "Freight earns 950 yen per tonne. Add a passenger train to take the people waiting.";
     if(count==1 && !total.riders)return "Tickets pay out at the next stop. Try 12× to speed up the trip.";
     if(count<maxServices && towns[0].waiting+towns[1].waiting>250)
         return "The platforms are busy. Try a double-decker or a commuter train to carry more people.";
@@ -127,11 +146,11 @@ const char* Company::advice()const{
 std::string Company::save(const Spec& draft)const{
     std::ostringstream out;
     out.imbue(std::locale::classic());
-    out<<std::setprecision(17)<<"DreamRailCompany 1\n"<<encode(draft)
+    out<<std::setprecision(17)<<"DreamRailCompany 2\n"<<encode(draft)
        <<ticks<<' '<<remainder<<' '<<open<<' '<<count<<' '<<fare<<' '<<invested<<' '<<aid<<' '<<retiredCost<<'\n';
-    auto ledger=[&](const Ledger& l){out<<l.tickets<<' '<<l.operations<<' '<<l.riders<<'\n';};
+    auto ledger=[&](const Ledger& l){out<<l.tickets<<' '<<l.operations<<' '<<l.riders<<' '<<l.tonnes<<' '<<l.freight<<'\n';};
     ledger(today);ledger(total);
-    for(const auto& t:towns)out<<t.waiting<<' '<<t.fraction<<' '<<t.delivered<<'\n';
+    for(const auto& t:towns)out<<t.waiting<<' '<<t.fraction<<' '<<t.delivered<<' '<<t.goods<<' '<<t.goodsFraction<<' '<<t.tonnes<<'\n';
     for(int i=0;i<count;i++){
         auto& t=trains[i];auto& r=t.run;
         out<<encode(t.design)<<t.direction<<' '<<t.load<<' '<<t.fare<<' '<<t.dwell<<' '
@@ -147,11 +166,13 @@ bool Company::load(std::string_view data,Spec& draft){
     std::istringstream in{std::string(data)};
     in.imbue(std::locale::classic());
     std::string word;Spec design;int version=0;
-    if(!(in>>word>>version) || word!="DreamRailCompany" || version!=1 ||
+    if(!(in>>word>>version) || word!="DreamRailCompany" || (version!=1 && version!=2) ||
        !(in>>word) || !decode(word,design))return false;
     auto range=[](double value,double lo,double hi){return value>=lo && value<=hi;};
     auto ledger=[&](Ledger& l){
-        return (in>>l.tickets>>l.operations>>l.riders) && range(l.tickets,0,1e15) &&
+        if(!(in>>l.tickets>>l.operations>>l.riders))return false;
+        if(version==2 && !(in>>l.tonnes>>l.freight))return false;
+        return range(l.tonnes,0,1e12) && l.freight==l.tonnes*freightRate && range(l.tickets,0,1e15) &&
             range(l.operations,0,1e15) && range(l.riders,0,1e12) &&
             l.tickets>=l.riders*minFare && l.tickets<=l.riders*maxFare;
     };
@@ -160,11 +181,13 @@ bool Company::load(std::string_view data,Spec& draft){
         || c.count<0 || c.count>(c.open?maxServices:0) || !allowedFare(c.fare)
         || !range(c.retiredCost,0,1e15) || (c.retiredCost && c.count<maxServices)
         || !range(c.aid,0,1e15) || !ledger(c.today) || !ledger(c.total)
-        || c.today.riders>c.total.riders || c.today.tickets>c.total.tickets
+        || c.today.tonnes>c.total.tonnes || c.today.riders>c.total.riders || c.today.tickets>c.total.tickets
         || c.today.operations>c.total.operations)return false;
     for(auto& t:c.towns){
         if(!(in>>t.waiting>>t.fraction>>t.delivered) || t.waiting<0 || t.waiting>limit ||
             !range(t.fraction,0,1) || !range(t.delivered,0,1e12))return false;
+        if(version==2 && (!(in>>t.goods>>t.goodsFraction>>t.tonnes) || t.goods<0 || t.goods>limit ||
+            !range(t.goodsFraction,0,1) || !range(t.tonnes,0,1e12)))return false;
     }
     Ledger check;
     Yen capital=c.open?connection:0;
@@ -175,10 +198,12 @@ bool Company::load(std::string_view data,Spec& draft){
             (t.direction!=1 && t.direction!=-1) || t.load<0 || t.load>estimate(t.design).capacity ||
             !range(t.dwell,0,6) || !range(r.position,0,endOfLine) || !range(r.speed,0,150) ||
             !range(r.acceleration,-2,2) || !range(r.door,0,1) || (r.speed && r.door) || !ledger(t.total))return false;
+        bool rateOK=t.design.freight()?t.fare==freightRate:allowedFare(t.fare);
         r.open=t.atStation();r.automatic=!r.open;
         if(r.open){
-            if(((t.load || t.fare) && !allowedFare(t.fare)) || r.speed || (t.direction==1?r.position:endOfLine-r.position)>2)return false;
-        }else if(!allowedFare(t.fare))return false;
+            if(((t.load || t.fare) && !rateOK) || r.speed || (t.direction==1?r.position:endOfLine-r.position)>2)return false;
+        }else if(!rateOK)return false;
+        check.tonnes+=t.total.tonnes;
         check.tickets+=t.total.tickets;check.operations+=t.total.operations;check.riders+=t.total.riders;
         if(!(in>>word))return false;
         if(word!="-"){
@@ -190,6 +215,7 @@ bool Company::load(std::string_view data,Spec& draft){
     }
     if(!(in>>std::ws).eof() || c.invested!=capital+c.retiredCost || check.tickets!=c.total.tickets ||
         check.operations!=c.total.operations || check.riders!=c.total.riders ||
+        check.tonnes!=c.total.tonnes || c.towns[0].tonnes+c.towns[1].tonnes!=check.tonnes ||
         c.towns[0].delivered+c.towns[1].delivered!=check.riders || c.cash()<0)return false;
     *this=c;draft=design;return true;
 }

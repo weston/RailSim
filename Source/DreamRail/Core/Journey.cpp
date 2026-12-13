@@ -36,13 +36,13 @@ Frame carriage(double distance,int index,const Spec& spec,double offset) {
     frame.origin.y+=offset;
     return frame;
 }
-void Motion::advance(const Spec& s,const Controls& input,double dt,int direction) {
+void Motion::advance(const Spec& s,const Controls& input,double dt,int direction,double freightTonnes) {
     if(input.brake) automatic=false;
     if((input.power || automatic) && !input.brake) open=false;
     if(speed>0) open=false;
     door=std::clamp(door+dt*(open?1.35:-1.35),0.,1.);
     if(door>0 || open) {acceleration=0;return;}
-    const double mass=1000.*s.type().tonnes*s.cars+8000, grade=track(position).forward.z*direction;
+    const double mass=1000.*(s.type().tonnes*s.cars+std::max(0.,freightTonnes))+8000, grade=track(position).forward.z*direction;
     const double resistance=mass*9.81*(.00165+grade)+mass*.00013*speed+4.7*speed*speed;
     const double traction=std::min({mass*9.81*.16,s.type().forceKN*1000.*s.cars,s.type().powerKW*1000.*s.cars/std::max(1.,speed)});
     const double distance=direction>0?endOfLine-position:position;
@@ -70,7 +70,7 @@ void Journey::change(View target){
     bool hasDecks=train.splitLevel() && train.cars>=3;
     deck=target==View::Seat && hasDecks?(deck+1)%3:0;
     view=target;assist=0;yaw=0;tilt=0;
-    if(target==View::Seat){yaw=1.31;tilt=-.025;}
+    if(target==View::Seat){yaw=train.freight()?.786:1.31;tilt=-.025;}
     if(target==View::Driver)tilt=-.092;
     if(target==View::Walk && !onboard){yaw=-2.58;tilt=-.04;}
     if(target==View::Chase){yaw=.34;tilt=.148;}
@@ -129,7 +129,8 @@ void Journey::walk(double dt,const Controls& c){
         }
         if(through && p.y<train.halfWidth()+.02)onboard=true;
     } else {
-        p.x=std::clamp(p.x,-train.length()+.65,-train.nose()+.62);
+        if(train.locomotive())p.x=std::clamp(p.x,-train.nose()-2.097,-train.nose()-.42);
+        else p.x=std::clamp(p.x,-train.length()+.65,-train.nose()+.62);
         double cabin=p.x<door-.95?(train.commuter()?.81:.31):1.12;
         p.y=std::clamp(p.y,-cabin,through?2.1:cabin);
         if(through && p.y>=train.halfWidth()+.02)onboard=false;
@@ -162,8 +163,16 @@ Camera Journey::camera()const {
     V dir{std::cos(yaw)*std::cos(tilt),std::sin(yaw)*std::cos(tilt),std::sin(tilt)};
     V eye=foot+V{0,0,1.58};
     if(view==View::Walk && !onboard)return {eye,eye+dir,70};
-    if(view==View::Driver)eye={-train.nose()-.29,train.conventional()?.56:.22,3.092+train.cabRise()};
+    if(view==View::Driver){
+        eye={-(direction<0?train.rearNose():train.nose())-.29,train.conventional()?.56:.22,3.092+train.cabRise()};
+        if(direction>0 && train.steam())eye={-train.nose()-.903,1.064,3.213};
+    }
     if(view==View::Seat)eye=train.commuter()?V{train.door()-2.41,-1.05,2.47}:V{train.door()-3.06,.99,2.56};
+    if(view==View::Seat && train.freight())eye={-train.nose()+.582,.713,3.037+train.cabRise()};
+    if(view==View::Seat && train.locomotive() && !train.freight()){
+        f=car(1);
+        eye={train.cars==2?-train.length()+7.105:-4.231,.96,2.511};
+    }
     if(view==View::Seat && deck){
         f=car(1);
         double windowSpan=train.length()-4.6;
@@ -172,7 +181,8 @@ Camera Journey::camera()const {
         eye={centre+.08,.82,deck==1?3.26:1.574};
     }
     if(view==View::Chase || view==View::Design) {
-        V focus=f.point({view==View::Design?-8.:-5.,0,1.65});
+        V focus=f.point({train.locomotive()?-8.9:view==View::Design?-8.:-5.,0,1.65});
+        if(train.locomotive() && view==View::Design)return {focus+V{13,17,2.14},focus,57};
         return {focus+dir*(view==View::Design?21.:25.),focus,view==View::Design?49.:56.};
     }
     if(view==View::Trackside) {

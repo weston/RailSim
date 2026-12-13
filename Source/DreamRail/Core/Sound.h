@@ -15,8 +15,9 @@ public:
         t+=dt;
         double v=std::min(speed/40.,1.);
         wind+=(double(seed)/2147483648.-1-wind)*.095;
-        const bool diesel=series==Series::KiHa40;
-        const bool suburban=series==Series::E233 || series==Series::E235;
+        const bool steam=group(series)==Group::Steam;
+        const bool diesel=series==Series::KiHa40 || series==Series::DD51 || series==Series::SevenStars || series==Series::Mizukaze;
+        const bool suburban=group(series)==Group::Local && !diesel;
         const bool classic=series==Series::Zero || diesel;
         drive+=dt*(diesel?28+38*std::min(1.,speed/13.):suburban?76+speed*9.1:classic?38+speed*4.4:48+speed*6.2);
         axle+=speed*dt;
@@ -29,6 +30,16 @@ public:
         double whistle=.092*level*(tone(370*t)+tone(466.16*t)+.44*tone(740*t));
         if(classic)whistle=.109*level*(tone(294*t)+.82*tone(349.23*t)+.51*tone(588*t));
         if(suburban)whistle=.089*level*(tone(440*t)+tone(554.37*t)+.36*tone(880*t));
+        if(steam){
+            // Four exhaust beats per revolution, with a breathier whistle than the EMUs.
+            constexpr double driverRadius[]={.7,.875,.69,.875,.76,.8,.625};
+            int index=int(series)-int(Series::D51);
+            double beat=std::fmod(axle*2/(3.14159265*driverRadius[index]),1.);
+            double chuff=std::exp(-beat*5.3)*std::min(1.,speed*1.51);
+            double pitch=308-index*11;
+            whistle=.096*level*(tone(pitch*t)+.78*tone(1.251*pitch*t)+.63*tone(1.5*pitch*t)+wind*.65);
+            return float(whistle+wind*(.057+.98*chuff)+.087*tone(77*t)*chuff+.43*roll);
+        }
         return float(roll+motor*((diesel?.38:.14)+v)+whistle);
     }
 };

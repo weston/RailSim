@@ -99,27 +99,51 @@ Proposal LocalDesigner::interpret(std::string_view prompt,Spec s) const {
     // Match a known series before applying any overrides, regardless of word order.
     bool hit=false;
     const std::pair<std::string_view,Series> aliases[]={
+        {"nankai 50000",Series::Rapit},{"rapi t",Series::Rapit},{"rapit",Series::Rapit},
+        {"odakyu 50000",Series::VSE},{"vse",Series::VSE},{"odakyu 70000",Series::GSE},{"gse",Series::GSE},
+        {"kintetsu 50000",Series::Shimakaze},{"shimakaze",Series::Shimakaze},{"hinotori",Series::Hinotori},
+        {"80000",Series::Hinotori},{"spacia x",Series::Spacia},{"spacia",Series::Spacia},
+        {"laview",Series::Laview},{"skyliner",Series::Skyliner},{"saphir",Series::Saphir},{"odoriko",Series::Saphir},
+        {"seven stars",Series::SevenStars},{"shiki shima",Series::ShikiShima},{"shikishima",Series::ShikiShima},{"mizukaze",Series::Mizukaze},
+        {"momotaro",Series::EF210},{"kintaro",Series::EH500},{"dd51",Series::DD51},{"super rail cargo",Series::M250},
+        {"degoichi",Series::D51},{"ginza",Series::Ginza},{"metro 1000",Series::Ginza},{"osaka",Series::Osaka},
+        {"tsubame",Series::Bullet800},{"e3",Series::E3},{"tsubasa",Series::E8},{"asama",Series::E2},
         {"hayabusa",Series::E5},{"e5",Series::E5},{"komachi",Series::E6},{"e6",Series::E6},
         {"kagayaki",Series::E7},{"e7",Series::E7},{"nozomi",Series::N700S},{"n700s",Series::N700S},
-        {"n700",Series::N700S},{"dr yellow",Series::Doctor},{"doctor yellow",Series::Doctor},{"923",Series::Doctor},
+        {"n700",Series::N700S},{"dr yellow",Series::Doctor},{"doctor yellow",Series::Doctor},{"923 series",Series::Doctor},
         {"0 shinkansen",Series::Zero},{"zero series",Series::Zero},{"series 0",Series::Zero},{"0 series",Series::Zero},{"hikari",Series::Zero},
         {"500 shinkansen",Series::Jet500},{"500 series",Series::Jet500},{"series 500",Series::Jet500},{"kodama",Series::Jet500},
         {"e4",Series::MaxE4},{"double decker",Series::MaxE4},{"max",Series::MaxE4},
         {"yamanote",Series::E235},{"e235",Series::E235},{"commuter",Series::E235},
         {"chuo",Series::E233},{"e233",Series::E233},{"narita",Series::E259},{"airport",Series::E259},
         {"e259",Series::E259},{"nex",Series::E259},{"kiha40",Series::KiHa40},{"kiha 40",Series::KiHa40},{"diesel",Series::KiHa40},
-        {"sunrise",Series::Sunrise},{"sleeper",Series::Sunrise},{"285",Series::Sunrise}
+        {"sunrise",Series::Sunrise},{"sleeper",Series::Sunrise},{"steam",Series::D51},{"freight",Series::EF210}
     };
     std::string sentence=" ";
     for(const auto& token:words)sentence+=token+" ";
-    for(auto [term,id]:aliases){
+    // Exact model codes take precedence over broad words such as "diesel".
+    // A number followed by a unit is a requested speed or length.
+    for(int i=0;i<fleetSize && !hit;i++){
+        std::string code=profile(Series(i)).code;
+        for(char& ch:code)if(ch>='A' && ch<='Z')ch+=32;
+        for(size_t k=0;k<words.size();k++){
+            if(words[k]!=code)continue;
+            if(code[0]>='0' && code[0]<='9' && words.size()>1){
+                auto before=k?words[k-1]:"",after=k+1<words.size()?words[k+1]:"";
+                if(after!="series" && before!="series" && after!="class" && before!="class" &&
+                   after!="shinkansen" && before!="jnr" && before!="jr" && after!="express")continue;
+            }
+            if(s.series!=Series(i))s=preset(Series(i));
+            hit=true;break;
+        }
+    }
+    if(!hit)for(auto [term,id]:aliases){
         std::string pattern=" "+std::string(term)+" ";
         if(sentence.find(pattern)==std::string::npos)continue;
         if(s.series!=id)s=preset(id);
         hit=true;
         break;
     }
-    if(sentence==" 500 " || sentence==" 0 "){s=preset(words[0]=="0"?Series::Zero:Series::Jet500);hit=true;}
     for(size_t i=0;i<words.size();++i) {
         auto& word=words[i];
         std::string next=i+1<words.size()?words[i+1]:"";

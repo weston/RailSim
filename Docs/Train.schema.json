@@ -7,8 +7,8 @@
   "properties": {
     "version": {"const": 2},
     "series": {
-      "type": "integer", "minimum": 0, "maximum": 12,
-      "description": "E5, E6, E7, N700S, 923, 0, 500, E4, E235, E233, E259, KiHa 40, 285 in index order"
+      "type": "integer", "minimum": 0, "maximum": 47,
+      "description": "E5, E6, E7, N700S, 923, 0, 500, E4, E235, E233, E259, KiHa 40, 285, then appended train families listed by ID in Fleet.md"
     },
     "paint": {
       "type": "integer", "minimum": 0, "maximum": 10,
@@ -19,8 +19,17 @@
     "speedKmh": {"type": "integer", "minimum": 60, "maximum": 500}
   },
   "oneOf": [
-    {"properties": {"series": {"enum": [0, 1, 2, 3, 4, 6, 7]}, "noseCm": {"minimum": 600, "maximum": 1450}}},
-    {"properties": {"series": {"const": 5}, "noseCm": {"minimum": 435, "maximum": 750}}},
-    {"properties": {"series": {"minimum": 8}, "noseCm": {"minimum": 220, "maximum": 420}}}
+    {"properties": {"series": {"enum": [0, 1, 2, 3, 4, 6, 7, 13, 15, 16, 17, 18, 19]}, "noseCm": {"minimum": 600, "maximum": 1450}}},
+    {"properties": {"series": {"enum": [5, 14]}, "noseCm": {"minimum": 435, "maximum": 750}}},
+    {"properties": {"series": {"enum": [8, 9, 10, 11, 12, 27, 28, 29, 30, 31, 41, 44, 45, 47]}, "noseCm": {"minimum": 220, "maximum": 420}}},
+    {"properties": {"series": {"enum": [32, 33, 34, 35, 36, 37, 38, 39, 40, 42, 43]}, "noseCm": {"minimum": 250, "maximum": 700}}},
+    {"properties": {"series": {"enum": [20]}, "noseCm": {"minimum": 960, "maximum": 1080}}},
+    {"properties": {"series": {"enum": [21]}, "noseCm": {"minimum": 1090, "maximum": 1210}}},
+    {"properties": {"series": {"enum": [22]}, "noseCm": {"minimum": 752, "maximum": 872}}},
+    {"properties": {"series": {"enum": [23]}, "noseCm": {"minimum": 1014, "maximum": 1134}}},
+    {"properties": {"series": {"enum": [24]}, "noseCm": {"minimum": 863, "maximum": 983}}},
+    {"properties": {"series": {"enum": [25]}, "noseCm": {"minimum": 806, "maximum": 926}}},
+    {"properties": {"series": {"enum": [26]}, "noseCm": {"minimum": 888, "maximum": 1008}}},
+    {"properties": {"series": {"enum": [46]}, "noseCm": {"minimum": 668, "maximum": 788}}}
   ]
 }
