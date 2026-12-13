@@ -1,24 +1,27 @@
 # DreamRail · Aobane test line
 
-An early playable railway game. Draw a bullet train or describe it, approve the full-size preview, board from the platform and drive the 1.28 km test line. The depot across the track is scenery. The graphics are in development and have not passed the photographic quality target.
+Choose from [13 Japanese-inspired trains](Docs/Fleet.md), draw your own variation or describe it, then board and drive the 1.28 km test line. The depot across the track is scenery. The graphics are in development and have not passed the photographic quality target.
 
-![The Mac player at Aobane station](Docs/Captures/StationUI.png)
+![Train gallery in the Mac player](Docs/Captures/FleetUI.png)
 
 ## Play on this Mac
 
 Double-click **Play DreamRail.command** in Finder. The launcher reuses the local app and builds it when needed. You can also open **BuildLocal/DreamRail.app** directly after building.
+
+For a quick ride, click **Models** or press **M**, choose a picture, then click **Try train**. This leaves your saves alone. Click **Board**, then **Drive** and **Auto**. For the E4 or 285 with three or more cars, press **2** to cycle through both decks and the front car.
 
 1. Choose **Create a train**. Type “a blue bullet train with a really long nose” and choose **Preview**. Alternatively choose **Draw**, draw one wide side outline with its nose pointing right, and preview it. **Photo…** accepts a cropped, well-lit drawing on white paper. Choose a strong color for the outline.
 2. Try the paint, nose, car count and speed buttons. **My trains** cycles three slots. **Load train** previews a saved train. **Save & build** replaces the selected slot and returns to the platform. Cancel discards the preview.
 3. Choose **Board** and wait until the walk finishes. Choose **Drive**, then hold **↑** or click **Auto**. The door closes before the train pulls away. Hold **↓** to brake. Use **Window** or **Outside** during the ride.
 4. **Return** takes you back to Aobane with the same design. You can start another trip or edit the train. There are no objectives or losses.
 
-The sketch recognizer estimates nose length and the nearest supported paint. It works best on a single clean silhouette. It cannot reproduce arbitrary objects, text, fine decoration, or a whole page of trains. The small local text classifier handles a limited color and shape vocabulary, car counts and speeds. The route is too short to reach the highest design speeds.
+The sketch recognizer estimates nose or cab length within the selected model and the nearest supported paint. It works best on a single clean silhouette. It cannot reproduce arbitrary objects, text, fine decoration, or a whole page of trains. The small local text classifier handles a limited color and shape vocabulary, car counts and speeds. The route is too short to reach the highest design speeds.
 
 ### Controls
 
 | Action | Keyboard or mouse | Gamepad while playing |
 | --- | --- | --- |
+| Browse trains | M from the Mac platform, left and right arrows in the UE studio | Shoulder buttons in the studio |
 | Walk and look | WASD and drag on Mac, mouse look in UE | Left and right sticks |
 | Board, drive or stand up | E | Bottom face button |
 | Create from platform or drive from train | C | Top face button |
@@ -29,7 +32,7 @@ The sketch recognizer estimates nose length and the nearest supported paint. It 
 | Cab, passenger, chase, trackside, walk | 1 to 5 | D-pad left for passenger, right shoulder for exterior |
 | Return to Aobane | R | Right face button |
 
-Use the D-pad in the studio to change paint, nose, cars and speed. The bottom button saves and the right button cancels. Controller bindings are implemented but physical controller testing is pending.
+Use the D-pad in the studio to change paint, nose, cars and speed. The bottom button saves, the right button cancels and the top button tries a train without saving. Controller bindings are implemented but physical controller testing is pending.
 
 ## Build and test
 
@@ -61,7 +64,7 @@ python Scripts/unreal.py play
 
 Use `python3` on Mac. For nonstandard installations set `UE_ROOT` or append `--engine "D:/Epic/UE_5.8"`. The script builds the editor target, runs the Unreal Python material generator and launches standalone game mode. Use `build` to generate assets only after compilation or `editor` to open the editor. The script rewrites generated materials under /Game/RailMaterials. Keep authored changes outside that directory. Gameplay builds the level in BeginPlay on the engine Entry map. Use Play to see it. UE saves go to Saved/Trains and startup checks slot 1.
 
-In the Unreal studio, type a description and press Enter for a preview. Tab opens the drawing pad. Draw with the left mouse button, Backspace clears the pad, Enter interprets the drawing and Tab backs out. F1–F4 change paint, nose, car count and speed. F5 and F6 undo and redo. F7 selects a slot, F8 loads, F9 saves and Escape cancels. Photo import is currently Mac player only.
+In the Unreal studio, use the left and right arrows to choose a model and F10 to try it without saving. Type a description and press Enter for a preview. Tab opens the drawing pad. Draw with the left mouse button, Backspace clears the pad, Enter interprets the drawing and Tab backs out. F1–F4 change paint, nose, car count and speed. F5 and F6 undo and redo. F7 selects a slot, F8 loads, F9 saves and Escape cancels. Photo import is currently Mac player only.
 
 ## Project notes
 

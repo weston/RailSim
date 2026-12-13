@@ -38,3 +38,9 @@ The Mac capture command renders the actual shared geometry through SceneKit. UI 
 | [Exterior](Captures/custom.png) and [trackside](Captures/trackside.png) | Roof equipment and the changed silhouette are visible. Some poles still pass through the foreground. Paddies, distant mountains and houses expose repetition and flat shading. The short route needs convincing horizon occlusion. |
 
 Reproduction uses `Scripts/mac.sh capture`, `Scripts/mac.sh smoke` and `Scripts/mac.sh profile`. For Windows acceptance, capture the same shot list in the actual UE build, review motion at speed and capture Unreal Insights plus GPU timings at 1440p. The target is 16.67 ms per frame at 60 FPS.
+
+## Fleet expansion
+
+The [model picker](Captures/FleetUI.png) uses native renders of 13 designs. The Mac smoke test selected each series, saved it to an isolated slot, selected a different model, reloaded the slot, boarded and drove with Auto. The C++ suite exercised 39 model and front-length combinations, plus car spacing, deck selection, audio samples and migration. It passed with address and undefined-behavior sanitizers. The current Windows test executable was cross-compiled only. Unreal still needs separate validation.
+
+The comparison pass covered all 13 exteriors and driving views. It led to tapered side bands, smoother lower body sections around the wheelsets and a revised distance calculation on curves. See the [E235 aisle](Captures/E235-aisle.png), [KiHa 40 cab](Captures/KiHa40-cab.png), [Sunrise upper berth](Captures/285-upper.png) and [E4 lower window](Captures/E4-lower.png). The instrument layout, extra closed doors, simplified coach shell transitions and fixed boarding point still need work. These models suit the short test line and remain below the photographic target. The timing table above is the original E5 baseline.

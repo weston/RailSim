@@ -62,19 +62,21 @@ static NSString* fileFor(int slot){
 }
 - (void)mouseUp:(NSEvent*)e {ink.lift();}
 @end
-struct Mixer {std::atomic<double> speed{0};std::atomic<bool> horn{false};Sound engine;};
+struct Mixer {std::atomic<Series> series{Series::E5};std::atomic<double> speed{0};std::atomic<bool> horn{false};Sound engine;};
 @interface Player : SCNView <NSTextFieldDelegate>
 - (instancetype)initWithRail:(RailScene*)scene;
 - (void)frameTick;
+- (void)command:(int)tag;
 @end
 @implementation Player {
     Studio _studio;
     RailScene* _rail;
-    bool _keys[256],_lastPad[10];
+    bool _keys[256],_lastPad[10],_fromPlatform;
     double _last,_profileTime;
     int _frames,_slot;
     DrawingPad* _pad;
-    NSView* _sheet;
+    NSView *_sheet,*_gallery;
+    NSButton* _choose;
     NSView *_bar,*_studioPanel,*_badge;
     NSTextField *_info,*_hint,*_description,*_tip,*_name;
     NSButton *_power,*_brake,*_horn,*_windowSeat,*_create,*_action,*_auto,*_paint,*_nose,*_cars,*_speed,*_file;
@@ -88,8 +90,8 @@ struct Mixer {std::atomic<double> speed{0};std::atomic<bool> horn{false};Sound e
     AVAudioFormat* format=[[AVAudioFormat alloc]initStandardFormatWithSampleRate:48000 channels:1];
     AVAudioSourceNode* node=[[AVAudioSourceNode alloc]initWithFormat:format renderBlock:^OSStatus(BOOL*,const AudioTimeStamp*,AVAudioFrameCount count,AudioBufferList* buffers){
         float* output=(float*)buffers->mBuffers[0].mData;
-        double speed=mixer->speed.load();bool horn=mixer->horn.load();
-        for(unsigned i=0;i<count;++i)output[i]=mixer->engine.sample(48000,speed,horn);
+        double speed=mixer->speed.load();auto series=mixer->series.load();bool horn=mixer->horn.load();
+        for(unsigned i=0;i<count;++i)output[i]=mixer->engine.sample(48000,speed,horn,series);
         return noErr;
     }];
     [_audio attachNode:node];[_audio connect:node to:_audio.mainMixerNode format:format];
@@ -119,8 +121,10 @@ struct Mixer {std::atomic<double> speed{0};std::atomic<bool> horn{false};Sound e
     _brake.layer.backgroundColor=color(0x9e402f).CGColor;
     _studioPanel=panel(self,NSMakeRect(720-434,24,868,220));
     _studioPanel.autoresizingMask=_bar.autoresizingMask;
-    label(_studioPanel,NSMakeRect(18,174,216,28),@"Create a train",21);
-    _tip=label(_studioPanel,NSMakeRect(216,178,628,21),@"",14,0x87eacc);
+    button(_studioPanel,29,@"‹",NSMakeRect(18,169,39,37),self);
+    _choose=button(_studioPanel,31,@"Models",NSMakeRect(64,169,211,37),self,YES);
+    button(_studioPanel,30,@"›",NSMakeRect(282,169,39,37),self);
+    _tip=label(_studioPanel,NSMakeRect(338,177,512,21),@"",14,0x87eacc);
     _description=[[NSTextField alloc]initWithFrame:NSMakeRect(18,121,474,37)];
     _description.placeholderString=@"A blue bullet train with a really long nose";
     _description.font=[NSFont systemFontOfSize:18];_description.bezelStyle=NSTextFieldRoundedBezel;
@@ -137,6 +141,7 @@ struct Mixer {std::atomic<double> speed{0};std::atomic<bool> horn{false};Sound e
     button(_studioPanel,17,@"Redo",NSMakeRect(730,69,120,40),self);
     _file=button(_studioPanel,18,@"",NSMakeRect(18,16,147,40),self);
     button(_studioPanel,19,@"Load train",NSMakeRect(175,16,125,40),self);
+    button(_studioPanel,32,@"Try train",NSMakeRect(333,16,167,40),self,YES);
     button(_studioPanel,20,@"Cancel",NSMakeRect(534,16,116,40),self);
     button(_studioPanel,21,@"Save & build",NSMakeRect(660,16,190,40),self,YES);
     _studioPanel.hidden=YES;
@@ -148,19 +153,46 @@ struct Mixer {std::atomic<double> speed{0};std::atomic<bool> horn{false};Sound e
     button(_sheet,24,@"Back",NSMakeRect(482,10,103,37),self);
     button(_sheet,25,@"Preview my train",NSMakeRect(595,10,189,37),self,YES);
     _sheet.hidden=YES;
+    _gallery=panel(self,NSMakeRect(280,157,880,496));
+    _gallery.autoresizingMask=_sheet.autoresizingMask;
+    label(_gallery,NSMakeRect(22,444,420,34),@"Choose a train",24);
+    label(_gallery,NSMakeRect(231,449,495,23),@"Pick a model to see it on the platform.",15,0x87eacc);
+    button(_gallery,33,@"Back",NSMakeRect(752,445,110,36),self);
+    for(int i=0;i<fleetSize;i++){
+        int row=i<8?i/4:2, col=i<8?i%4:i-8;
+        int width=row==2?160:202;
+        auto& profile=fleet[i];
+        NSButton *card=button(_gallery,100+i,@(profile.title),NSMakeRect(20+(width+10)*col,302-142*row,width,132),self);
+        NSString* file=[NSString stringWithFormat:@"Art/Fleet/%s.jpg",profile.code];
+        card.image=[[NSImage alloc]initWithContentsOfURL:[NSBundle.mainBundle.resourceURL URLByAppendingPathComponent:file]];
+        card.imagePosition=NSImageAbove;card.imageScaling=NSImageScaleProportionallyDown;
+        card.font=[NSFont systemFontOfSize:14 weight:NSFontWeightSemibold];
+        card.layer.masksToBounds=YES;
+        card.toolTip=[NSString stringWithFormat:@"%d cars   ·   %d km/h",profile.cars,profile.speed];
+        if(getenv("RAIL_SMOKE"))assert(card.image!=nil);
+    }
+    _gallery.hidden=YES;
     [self startAudio];if(!getenv("RAIL_SMOKE"))[self loadSlot];[self refresh];[_rail update:_studio.game];
     return self;
 }
 - (void)refresh {
     auto& j=_studio.game;auto& s=j.train;
-    _bar.hidden=_studio.editing();_studioPanel.hidden=!_studio.editing()||!_sheet.hidden;
+    _bar.hidden=_studio.editing();_studioPanel.hidden=!_studio.editing()||!_sheet.hidden||!_gallery.hidden;
+    _choose.title=[NSString stringWithFormat:@"%s  ▾",s.type().title];
+    _name.stringValue=[NSString stringWithFormat:@"DREAMRAIL    /    %s",s.type().title];
+    if(!_gallery.hidden)for(int i=0;i<fleetSize;i++){
+        auto layer=[_gallery viewWithTag:100+i].layer;
+        layer.borderColor=color(0x70e8c6).CGColor;
+        layer.borderWidth=int(s.series)==i?3:0;
+    }
+    _mixer->series=s.series;
     [_rail rebuild:s];[_rail update:j];
     _paint.title=@(names[int(s.paint)]);
-    _nose.title=[NSString stringWithFormat:@"Nose  %.1f m",s.nose()];
+    _nose.title=[NSString stringWithFormat:@"%s  %.2f m",s.conventional()?"Cab":"Nose",s.nose()];
     _cars.title=[NSString stringWithFormat:@"%d cars",s.cars];
     _speed.title=[NSString stringWithFormat:@"%d km/h",s.speedKmh];
     _file.title=[NSString stringWithFormat:@"My trains   %d / 3",_slot];
-    _tip.stringValue=_studio.message.empty()?@"Type an idea or open a side drawing facing right.":@(_studio.message.c_str());
+    _tip.stringValue=_studio.message.empty()?@"Choose a model, draw or type a change.":@(_studio.message.c_str());
 }
 - (void)loadSlot {
     auto bytes=[NSData dataWithContentsOfFile:fileFor(_slot)];
@@ -190,20 +222,32 @@ struct Mixer {std::atomic<double> speed{0};std::atomic<bool> horn{false};Sound e
 - (void)command:(int)tag {
     auto& j=_studio.game;
     if(_studio.editing()!=(tag>=10))return;
-    if(!_sheet.hidden && tag<23)return;
+    if(!_sheet.hidden && (tag<23 || tag>25))return;
+    if(!_gallery.hidden){
+        if(tag>=100 && tag<100+fleetSize){
+            _studio.select(Series(tag-100));_description.stringValue=@"";
+        }else if(tag==33 || tag==20){
+            if(_fromPlatform)_studio.finish(false);
+        }else return;
+        _gallery.hidden=YES;[self.window makeFirstResponder:self];[self refresh];return;
+    }
     switch(tag){
         case 22:_pad->ink.clear();_pad->ink.brush=j.train.paint==Finish::Pearl?Finish::Blue:j.train.paint;
                 _pad.needsDisplay=YES;_sheet.hidden=NO;[self.window makeFirstResponder:self];break;
         case 23:_pad->ink.clear();_pad.needsDisplay=YES;break;
         case 24:_sheet.hidden=YES;break;
         case 25:_studio.preview(_pad->ink.read(j.train));_sheet.hidden=YES;break;
+        case 29:case 30:_studio.next(tag==29?-1:1);_description.stringValue=@"";[self.window makeFirstResponder:self];break;
+        case 31:_fromPlatform=false;_gallery.hidden=NO;[self.window makeFirstResponder:self];break;
+        case 32:_studio.finish(true);j.home();break;
         case 1:j.action();break;
         case 2:if(j.onboard)j.change(View::Driver);
                else if(_studio.begin()){_description.stringValue=@"";[self refresh];[self.window makeFirstResponder:_description];}break;
         case 3:j.doors();break;
         case 4:j.change(View::Seat);break;
         case 5:j.change(j.view==View::Chase?View::Trackside:View::Chase);break;
-        case 6:if(j.onboard)j.run.automatic=!j.run.automatic;break;
+        case 6:if(j.onboard)j.run.automatic=!j.run.automatic;
+               else if(_studio.begin()){_description.stringValue=@"";_fromPlatform=true;_gallery.hidden=NO;}break;
         case 7:j.home();break;
         case 10:_studio.preview(LocalDesigner{}.interpret(_description.stringValue.UTF8String,j.train));break;
         case 11:[self drawing];break;
@@ -231,9 +275,16 @@ struct Mixer {std::atomic<double> speed{0};std::atomic<bool> horn{false};Sound e
 - (void)keyDown:(NSEvent*)e{
     if(e.isARepeat||e.keyCode>=256)return;
     _keys[e.keyCode]=true;
-    if(_studio.editing()){if(e.keyCode==53)[self command:_sheet.hidden?20:24];return;}
+    if(_studio.editing()){
+        if(e.keyCode==53)[self command:_sheet.hidden?20:24];
+        if(e.keyCode==123)[self command:29];
+        if(e.keyCode==124)[self command:30];
+        if(e.keyCode==46)[self command:31];
+        return;
+    }
     auto& j=_studio.game;
     switch(e.keyCode){
+        case 46:if(!j.onboard)[self command:6];break;
         case 14:[self command:1];break;case 8:[self command:2];break;
         case 31:[self command:3];break;case 15:[self command:7];break;
         case 0:if(j.view!=View::Walk)[self command:6];break;
@@ -246,7 +297,7 @@ struct Mixer {std::atomic<double> speed{0};std::atomic<bool> horn{false};Sound e
     [self frameTick];[SCNTransaction flush];
     NSImage *image=[self snapshot];
     [image lockFocus];
-    for(NSView *view in @[_badge,_bar,_sheet,_studioPanel]){
+    for(NSView *view in @[_badge,_bar,_sheet,_studioPanel,_gallery]){
         if(view.hidden)continue;
         NSBitmapImageRep* copy=[view bitmapImageRepForCachingDisplayInRect:view.bounds];
         [view cacheDisplayInRect:view.bounds toBitmapImageRep:copy];[copy drawInRect:view.frame];
@@ -259,6 +310,23 @@ struct Mixer {std::atomic<double> speed{0};std::atomic<bool> horn{false};Sound e
 - (void)smoke {
     auto& j=_studio.game;
     [self recordUI:@"StationUI"];
+    [self command:6];assert(!_gallery.hidden);[self recordUI:@"FleetUI"];
+    [self command:100+int(Series::E235)];assert(j.train.series==Series::E235 && _studio.editing());
+    [self command:30];assert(j.train.series==Series::E233);[self command:29];
+    [self command:32];assert(j.train.series==Series::E235 && !_studio.editing());
+    [self command:6];[self command:33];assert(!_studio.editing());
+    for(int i=0;i<fleetSize;i++){
+        [self command:6];[self command:100+i];[self command:21];
+        [self command:2];[self command:30];[self command:19];assert(j.train==preset(Series(i)));
+        [self command:32];[self command:1];
+        for(int k=0;k<540;k++)j.tick(1./60,{});
+        assert(j.onboard);[self command:1];[self command:6];
+        for(int k=0;k<480;k++)j.tick(1./60,{});
+        assert(j.run.speed>2 && j.view==View::Driver);
+        [self command:7];
+    }
+    NSLog(@"All %d models saved, loaded, boarded and driven",fleetSize);
+    [self command:6];[self command:100];[self command:32];
     [self command:2];
     [self command:22];_pad->ink.draw(35,25);_pad->ink.draw(403,25);_pad->ink.draw(714,174);
     _pad->ink.draw(35,174);_pad->ink.draw(35,25);[self command:25];
@@ -296,21 +364,30 @@ struct Mixer {std::atomic<double> speed{0};std::atomic<bool> horn{false};Sound e
     } else {_mixer->horn=false;std::fill_n(_keys,256,false);}
     bool pressed[]={bool(pad.buttonA.pressed),bool(pad.buttonB.pressed),bool(pad.buttonX.pressed),
         bool(pad.buttonY.pressed),bool(pad.rightShoulder.pressed),bool(pad.dpad.left.pressed),
-        bool(pad.dpad.right.pressed),bool(pad.dpad.up.pressed),bool(pad.dpad.down.pressed)};
-    int normal[]={1,7,3,2,5,4,2,6,1},design[]={21,20,16,17,18,12,13,14,15};
-    for(int i=0;i<9;++i){
-        if(pressed[i]&&!_lastPad[i])[self command:(_studio.editing()?design:normal)[i]];
+        bool(pad.dpad.right.pressed),bool(pad.dpad.up.pressed),bool(pad.dpad.down.pressed),bool(pad.leftShoulder.pressed)};
+    int normal[]={1,7,3,2,5,4,2,6,1,0},design[]={21,20,16,32,30,12,13,14,15,29};
+    for(int i=0;i<10;++i){
+        int key=(_studio.editing()?design:normal)[i];
+        if(!_gallery.hidden){
+            if(i==0)key=100+int(j.train.series);
+            else if(i==4||i==9||i==5||i==6){
+                if(pressed[i]&&!_lastPad[i]){_studio.next(i==5||i==9?-1:1);[self refresh];}
+                key=0;
+            }
+        }
+        if(key && pressed[i]&&!_lastPad[i])[self command:key];
         _lastPad[i]=pressed[i];
     }
     j.tick(dt,input);_mixer->speed=j.run.speed;[_rail update:j];
     _info.stringValue=[NSString stringWithFormat:@"%03d km/h   ·   %d m   ·   %s",int(j.run.speed*3.6+.5),int(j.run.position),names[int(j.train.paint)]];
     _hint.stringValue=@(j.hint());
-    if(j.onboard && j.run.automatic)_hint.stringValue=@"Auto is driving. Hold Brake to take over.";
+    if(j.onboard && j.run.automatic && j.view!=View::Seat)_hint.stringValue=@"Auto is driving. Hold Brake to take over.";
     _action.title=j.view==View::Walk?(j.onboard?@"Drive":@"Board"):@"Walk";
     _create.title=j.onboard?@"Driver":@"Create a train";
     _windowSeat.enabled=j.onboard;
+    _windowSeat.title=j.train.splitLevel() && j.train.cars>=3?(j.deck==1?@"Lower deck":j.deck==2?@"Front car":@"Upper deck"):@"Window";
     _power.hidden=_brake.hidden=_horn.hidden=!j.onboard;
-    _auto.title=j.run.automatic?@"Auto  ●":@"Auto";_auto.enabled=j.onboard;
+    _auto.title=!j.onboard?@"Models":j.run.automatic?@"Auto  ●":@"Auto";
     _frames++;
     if(self.showsStatistics && now-_profileTime>=5){NSLog(@"Update %.1f Hz",_frames/(now-_profileTime));_profileTime=now;_frames=0;}
 }
@@ -337,6 +414,7 @@ struct Mixer {std::atomic<double> speed{0};std::atomic<bool> horn{false};Sound e
     _window.minSize=NSMakeSize(930,580);_window.title=@"DreamRail  ·  Aobane";
     _window.contentView=_player;_window.releasedWhenClosed=NO;
     [_window center];[_window makeKeyAndOrderFront:nil];[_window makeFirstResponder:_player];[NSApp activateIgnoringOtherApps:YES];
+    if([NSProcessInfo.processInfo.arguments containsObject:@"--models"])[_player command:6];
     NSTimer* timer=[NSTimer timerWithTimeInterval:1./60 repeats:YES block:^(NSTimer*){[self.player frameTick];}];
     [NSRunLoop.mainRunLoop addTimer:timer forMode:NSRunLoopCommonModes];
     if(getenv("RAIL_SMOKE"))dispatch_after(dispatch_time(DISPATCH_TIME_NOW,2*NSEC_PER_SEC),dispatch_get_main_queue(),^{

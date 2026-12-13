@@ -17,7 +17,7 @@ static void texture(SCNMaterialProperty* channel,NSString* path){
     channel.contents=asset(path); channel.wrapS=SCNWrapModeRepeat; channel.wrapT=SCNWrapModeRepeat;
     channel.maxAnisotropy=8;channel.mipFilter=SCNFilterModeLinear;
 }
-static SCNMaterial* surface(Surface s,Finish paint) {
+static SCNMaterial* surface(Surface s,const Spec& paint) {
     PBR p=material(s,paint);
     SCNMaterial* m=[SCNMaterial material];
     m.name=@(p.name);m.lightingModelName=SCNLightingModelPhysicallyBased;m.doubleSided=YES;
@@ -50,6 +50,7 @@ static SCNMaterial* surface(Surface s,Finish paint) {
     SCNNode *_door,*_axle,*_needle;
     NSMutableArray<SCNNode*>* _sections;
     int _nose,_count;
+    Series _series;
 }
 - (SCNNode*)node:(const Model&)model {
     SCNNode* node=[SCNNode node];
@@ -97,22 +98,24 @@ static SCNMaterial* surface(Surface s,Finish paint) {
     sun.light.automaticallyAdjustsShadowProjection=YES;sun.position=pos({50,26,55});[sun lookAt:pos({})];
     [_scene.rootNode addChildNode:sun];
     _materials=[NSMutableArray array];_cars=[NSMutableArray array];_sections=[NSMutableArray array];
-    for(int k=0;k<Count;k++)[_materials addObject:surface(Surface(k),Finish::Jade)];
+    for(int k=0;k<Count;k++)[_materials addObject:surface(Surface(k),Spec{})];
     for(int i=-1;i<=8;i++)@autoreleasepool{
         SCNNode *section=[self node:buildLandscape(i)];
         [_sections addObject:section];[_scene.rootNode addChildNode:section];
     }
     [_scene.rootNode addChildNode:[self node:buildStation()]];
-    _axle=[self node:buildAxle()];_door=[self node:buildDoor()];_needle=[self node:buildPointer()];
+    _axle=[self node:buildAxle()];_needle=[self node:buildPointer()];
     [self rebuild:Spec{}];
     return self;
 }
 - (void)rebuild:(const Spec&)s {
-    for(auto materialID:{Paint,Stripe})_materials[materialID].diffuse.contents=tint(material(materialID,s.paint).rgb);
-    if(_count==s.cars && _nose==s.noseCm)return;
+    for(auto materialID:livery)_materials[materialID].diffuse.contents=tint(material(materialID,s).rgb);
+    if(_count==s.cars && _nose==s.noseCm && _series==s.series)return;
+    _series=s.series;
     _count=s.cars;_nose=s.noseCm;
     for(SCNNode *car in _cars)[car removeFromParentNode];[_cars removeAllObjects];
     [_door removeFromParentNode];[_needle removeFromParentNode];
+    _door=[self node:buildDoor(s)];
     SCNNode* coach=nil;
     for(int i=0;i<_count;i++) {
         auto role=!i?Car::Lead:i==_count-1?Car::Tail:Car::Coach;
@@ -120,7 +123,7 @@ static SCNMaterial* surface(Surface s,Finish paint) {
         if(role==Car::Coach && coach)car=coach.clone;
         else {
             car=[self node:buildCar(s,role)];
-            for(double x:axleX){
+            for(double x:axles(s)){
                 SCNNode* wheel=_axle.clone;wheel.name=@"Wheel";wheel.position=pos({x,0,.43});[car addChildNode:wheel];
             }
             if(role==Car::Coach)coach=car;
@@ -132,17 +135,16 @@ static SCNMaterial* surface(Surface s,Finish paint) {
 - (void)update:(const Journey&)j {
     [SCNTransaction begin];SCNTransaction.animationDuration=0;
     for(int index=0;index<_count;++index){
-        SCNNode* car=_cars[index];car.simdTransform=frameMatrix(carriage(j.run.position,index));
+        SCNNode* car=_cars[index];car.simdTransform=frameMatrix(carriage(j.run.position,index,j.train));
         for(SCNNode* part in car.childNodes) {
             if([part.name isEqual:@"Wheel"])part.eulerAngles=SCNVector3Make(-j.run.position/.43,0,0);
-            if([part.name isEqual:@"Glass"])part.hidden=!index && j.onboard &&
-                (j.view==View::Driver || j.view==View::Seat || j.view==View::Walk);
+            if([part.name isEqual:@"Glass"])part.hidden=index==j.interiorCar();
         }
     }
     for(int i=0;i<(int)_sections.count;i++)_sections[i].hidden=std::abs((i-1)*160.+80-j.run.position)>810;
     _needle.position=pos(speedDial(j.train));
     _needle.eulerAngles=SCNVector3Make(0,0,speedAngle(j.run.speed));
-    _door.position=pos({j.train.door()-1.33*j.run.door,.103*std::min(j.run.door*7.,1.),0});
+    _door.position=pos(doorPosition(j.train,j.run.door));
     auto cam=j.camera();_camera.position=pos(cam.eye);[_camera lookAt:pos(cam.target)];_camera.camera.fieldOfView=cam.fov;
     [SCNTransaction commit];
 }
@@ -163,6 +165,39 @@ static SCNMaterial* surface(Surface s,Finish paint) {
         if(![data writeToFile:file atomically:YES])abort();
         NSLog(@"%@ • three snapshots plus PNG %.0f ms",name,1000*(CACurrentMediaTime()-start));
     };
+    if(getenv("RAIL_FLEET")){
+        for(int i=0;i<fleetSize;i++)@autoreleasepool{
+            j=Journey{};j.train=preset(Series(i));j.run.open=false;j.run.door=0;
+            [self rebuild:j.train];
+            // Scout a fixed spot between overhead gantries on the test line.
+            j.run.position=170;
+            j.change(View::Chase);
+            auto name=@(j.train.type().code);
+            [self update:j];
+            Frame f=carriage(j.run.position,0,j.train);
+            bool flat=j.train.conventional();
+            _camera.position=pos(f.point({flat?7.:10.,flat?7.9:8.72,flat?2.59:2.27}));
+            [_camera lookAt:pos(f.point({flat?-3.2:-5.6,0,1.85}))];
+            _camera.camera.fieldOfView=flat?53:47;
+            [SCNTransaction flush];
+            if(getenv("RAIL_CARDS")){
+                NSImage* card=[renderer snapshotAtTime:i withSize:CGSizeMake(512,288) antialiasingMode:SCNAntialiasingModeMultisampling4X];
+                NSData* jpeg=[[[NSBitmapImageRep alloc]initWithData:card.TIFFRepresentation] representationUsingType:NSBitmapImageFileTypeJPEG properties:@{NSImageCompressionFactor:@.92}];
+                if(![jpeg writeToFile:[folder stringByAppendingPathComponent:[name stringByAppendingPathExtension:@"jpg"]] atomically:YES])abort();
+                continue;
+            }
+            NSImage* result=[renderer snapshotAtTime:i withSize:CGSizeMake(1440,810) antialiasingMode:SCNAntialiasingModeMultisampling4X];
+            NSData* data=[[[NSBitmapImageRep alloc]initWithData:result.TIFFRepresentation] representationUsingType:NSBitmapImageFileTypePNG properties:@{}];
+            if(![data writeToFile:[folder stringByAppendingPathComponent:[name stringByAppendingPathExtension:@"png"]] atomically:YES])abort();
+            j.onboard=true;j.change(View::Driver);shot([name stringByAppendingString:@"-cab"]);
+            if(j.train.splitLevel()){
+                j.change(View::Seat);shot([name stringByAppendingString:@"-upper"]);
+                j.change(View::Seat);shot([name stringByAppendingString:@"-lower"]);
+            }
+            if(j.train.commuter()){j.change(View::Walk);j.look(rail::pi,0);shot([name stringByAppendingString:@"-aisle"]);}
+        }
+        return;
+    }
     shot(@"platform");j.change(View::Design);shot(@"design");
     j.change(View::Walk);j.action();
     for(int t=0;t<420;t++)j.tick(1./60,{});
