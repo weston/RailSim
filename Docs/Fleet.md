@@ -2,11 +2,11 @@
 
 ![Model picker in the Mac player](Captures/FleetUI.png)
 
-From the company dashboard choose **Factory**, then click the model name above the description box. Select a family and a picture. **Use design** brings the design back for a price quote. A fleet order uses a copy of the design.
+Select **Choose train** in the browser or **Factory** on the Mac company dashboard, then select a family and a picture. **Use train** brings the model back for a quote. Buying a train starts its own service.
 
-Choose **Models** on the platform or press **M** in the Mac player. Click a train and try the paint, nose or cab length, speed and car count. **Try train** puts it on the platform for this session and leaves all three saves alone. **Save & build** writes the selected slot. You can return with **R** and pick another train. In the studio, the model name opens the gallery and the two arrows browse the lineup.
+On the test track select **Choose train** or press **M**. **Try train** puts the model on the platform. Return with **R** to pick another train. The preset picker leaves old custom train files alone.
 
-In the Mac gallery, press Tab for the next family, use the arrow keys to highlight a train and press Enter to choose. On a controller use the shoulder buttons for families and left or right on the D-pad for models. On the Unreal target, open the studio with **C**, use F11 or F12 to jump between families, use the left and right arrows to choose a model and press **F10** to try it. In both builds the studio also recognizes short English descriptions such as “a purple Yamanote with two cars”, “Doctor Yellow”, “0 series” and “KiHa 40”. The model gallery thumbnails are actual Mac renders of the procedural meshes.
+In the Mac gallery, press Tab for the next family. In a browser use Page Up and Page Down. Use the arrow keys to highlight a train and press Enter to choose. On a controller use the shoulder buttons for families and left or right on the D-pad for models. On the Unreal target, open the picker with **C**, use F11 or F12 to jump between families, use the left and right arrows to choose a model and press **Enter**. Gallery thumbnails are Mac renders of the procedural meshes.
 
 ## Trains
 

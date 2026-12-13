@@ -67,3 +67,18 @@ The portable tests cover all 48 model names and codes, 144 front-length variants
 Review the [Shinkansen](Captures/FleetUI.png), [steam](Captures/Steam.png), [express](Captures/Express.png), [D51 exterior](Captures/SteamChase.png) and [freight dashboard](Captures/CargoUI.png). These are Mac captures. Pressed metal seams, class-specific instrumentation, separate tender articulation, full luxury accommodation, loading animations and authentic recorded audio remain open. The new models have not had an Unreal render review.
 
 The optional `RAIL_MIXED=1 Scripts/mac.sh profile` run used the D51 on the test track, followed by a company with a D51, E8 and EH500 at different points on the line. On this M4 the offscreen 1440p company view took 8.12 ms median and 8.24 ms p95 per serial frame. The D51 chase view took 8.23 ms median and 8.74 ms p95. Camera position and the visible fleet differ from the earlier company run. This test excludes the interface and display presentation.
+
+## Browser and stock model release
+
+The stock train picker replaces the creation interface in the current release. Earlier creator and slot screenshots above document past versions. The new Mac smoke run selected, boarded and drove all 48 models, confirmed hidden editing commands did not affect the train, ran the three-service company and restored it in another process. The C++ suite also passed with address and undefined-behavior sanitizers. The Unreal menu change awaits engine testing.
+
+| Browser view | Visual check |
+| --- | --- |
+| [Company at Aobane](Captures/WebCompany.jpg) | A platform-side camera keeps the E5 nose, windshield and station sign clear of the dashboard and overhead supports. |
+| [Gallery](Captures/WebGallery.jpg) | All 15 bullet train cards fit on the desktop capture. The narrow-screen layout uses two columns and scrolls. |
+| [Steam preview](Captures/WebSteam.jpg) | The D51 sits beyond the canopy with visible wheels and rods. The presentation pose does not move the train on the platform. |
+| [N700S return cab](Captures/WebCab.jpg) | The camera faces the return route. The animated speed dial is visible. Instrument displays and surrounding scenery still need detailing. |
+
+The [browser tests](Web.md) exercised the actual WebGL player through the UI. They selected a train, paid for infrastructure, collected passenger and freight revenue, changed views, restored the company, drove on the test track and verified protection of an unreadable save. A separate WebAssembly instance checked the emitted geometry, poses and synthesized samples for every series. The standalone HTML ran a D51 in both engines without HTTP or HTTPS requests.
+
+One local headless run on the M4 at 1360 × 820 sampled 60 requestAnimationFrame intervals from a stationary test cab with two active company services. Median and p95 were 16.7 and 16.7 ms in Chrome and 17 and 18 ms in Playwright WebKit. These measurements include browser scheduling and cover a short, fixed view. Sustained performance on a moving route at 1440p, physical mobile devices and the Unreal rendering target remain unverified.

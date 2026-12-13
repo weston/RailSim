@@ -2,15 +2,15 @@
 
 ## Playable now
 
-The first tycoon loop runs on Mac with 48 train profiles, including seven steam locomotives and four freight trains. Aobane and Hinode share one paid route with up to three independent services. The player can edit designs, sell tickets, set fares, take control, grow neighborhoods and reinvest in new or replacement trains. The separate test track preserves free experimentation. The Unreal integration awaits engine testing.
+The first tycoon loop runs in a browser and on Mac with 48 train profiles, including seven steam locomotives and four freight trains. Aobane and Hinode share one paid route with up to three independent services. The player can choose stock trains, sell tickets, set fares, take control, grow neighborhoods and reinvest in new or replacement trains. The separate test track preserves free experimentation. The Unreal integration awaits engine testing.
 
 ## P0 · Finish visual and usability validation
 
 1. **Verify the Unreal target.** Build on a UE 5.8 Windows workstation, run the import commandlet, verify the Entry map bootstrap, test controller input and capture the same seven views. Check shader logs, input conflicts and cooked material references. Record frame pacing and memory before a visual sign-off.
 2. **Match the photographic reference.** Keep the short line. Refine the nose, recessed windshield, flush lamp lenses, door seals, wheel housings and mechanical clearances. Validate PBR exposure and reflection response under the canopy. Replace temporary trees, mountains, houses, field rows, console bars, seating and depot fixtures with art-directed geometry and scanned materials. Bake suitable static meshes and inspect Nanite and Lumen results.
 3. **Validate the full ride.** Test boarding at each nose length with a physical gamepad, moving passenger views, stopping, reset and recovery. Fix any clipping in the operating envelope. Add door edge sensors for real character volumes, audio based on licensed recordings and a supported interior glass material.
-4. **Test creation with users.** With permission, evaluate local photo preprocessing and the sketch regressor on varied real drawings. Add exposure and perspective correction, explicit feedback about ignored details and a whole-consist preview. Verify that an eight-year-old can complete the loop without coaching.
-5. **Protect creations.** Add autosave history, reversible slot replacements, version migrations and a generated-part cache. Preserve offline play. Add asynchronous cancellation, retry and revision checks before enabling slower providers.
+4. **Deferred while only stock models are offered.** With permission, evaluate local photo preprocessing and the sketch regressor on varied real drawings. Add exposure and perspective correction, explicit feedback about ignored details and a whole-consist preview. Verify that an eight-year-old can complete the loop without coaching.
+5. **Protect saves.** Add autosave history, reversible slot replacements, version migrations and a generated-part cache. Preserve offline play. Add asynchronous cancellation, retry and revision checks before enabling slower providers.
 
 ## P1 · Strengthen the company loop
 

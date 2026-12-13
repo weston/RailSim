@@ -2,7 +2,7 @@
 
 ## Company and test track
 
-Midori Railway starts with two towns, a factory design and a cash budget. The management screen follows a service or inspects a town. The factory uses the existing Studio preview transaction. A purchased train owns a copy of the approved design. Changing a preview or overwriting a slot cannot alter a running service. Both hosts keep the same company alive while changing cameras and editing.
+Midori Railway starts with two towns, a factory design and a cash budget. The management screen follows a service or inspects a town. The model picker uses the existing Studio preview transaction. A purchased train owns a copy of the approved design. Changing a preview or overwriting a slot cannot alter a running service. All hosts keep the same company alive while changing cameras and editing.
 
 ### Free test rides
 
@@ -25,7 +25,15 @@ Aobane is a fictional Japanese station on a dedicated test track. A single known
 
 The portable core uses right-handed meters with X forward, Y left and Z up. Unreal converts to centimeters and negates Y. Metal scene coordinates use minus Y, Z and minus X. Mesh indices, normals and UVs travel together. Each surface forms one mesh section per component. The hosts retain meshes on speed and color edits. Changing series, car count or nose length currently rebuilds the consist. Wheel sets, door, speed needle, body and terrain have independent transforms. The Mac player clones the middle coach when possible. No persistent generated mesh cache exists yet.
 
+## Browser host
+
+[Web/Bridge.cpp](../Web/Bridge.cpp) compiles the portable C++ sources with Emscripten. Embind provides a narrow command interface for model selection, service purchases, controls and validated company serialization. A short-lived typed array supplies camera and part transforms. Static mesh arrays are copied before the generating C++ object is destroyed. No mesh array points at resizable WebAssembly memory after assembly. A separate module instance owns each tab's simulation.
+
+Web/scene.js turns the interleaved vertices and indices into Three.js buffer geometry in WebGL 2. The scene root rotates the Z-up simulation into browser Y-up coordinates. A train owns its livery and moving parts. The renderer disposes the old resources on replacement. A presentation-only pose puts locomotive previews on the test track between gantries. Web/game.js manages controls, visibility, local storage and Web Audio. Web/hud.js displays the company, roster, preview and driving controls.
+
 ## Design boundary
+
+The playable interface currently offers stock models only. The native presentation flag `showDesigner` is false. The web command interface omits customization entirely. Legacy native saves remain readable. The following design details document the retained implementation.
 
 Stored train designs use a versioned specification. The [schema](Train.schema.json) covers six integer fields in version 2. Version 1 files are migrated in memory to series 0 (E5). Fleet.h defines stable series indices, size ranges, liveries and traction parameters. The decoder accepts at most 512 bytes, rejects malformed and duplicate keys, unknown versions, fractional or out-of-range values, and leaves the current train untouched on failure. Save commits use a temporary replacement in Unreal and atomic text writes on Mac. A slot is replaced when the player explicitly approves it.
 
