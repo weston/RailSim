@@ -379,6 +379,14 @@ export async function createScene(canvas, core, catalog, progress, initial) {
     );
     group.traverse((n) => n.layers.set(1));
     root.add(group);
+    // On later tickets the initial preload has already run. A passing
+    // train can be outside the fog for several cells, so compile its paint
+    // now and let the usual opening frames prepare the uniform locations.
+    if (scenicService) {
+      const first = renderer.info.programs.length;
+      renderer.compile(group, camera, scene);
+      warming.push(...renderer.info.programs.slice(first));
+    }
     return {
       seats,
       coaches,

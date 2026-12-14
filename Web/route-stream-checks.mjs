@@ -49,7 +49,8 @@ async function stream({ id, reverse, length, stop }) {
   core.command('view', reverse ? 3 : 1);
   core.command('journeyPower', 1);
   core.command('warp', 8);
-  let previous = 0;
+  let previous = 0,
+    prepared;
   for (let i = 0; i < 5000; i++) {
     const dt = i ? 1 / 60 : 0;
     const camera = core.step(dt, 0, 0, false, false, 0, 0).slice();
@@ -60,6 +61,17 @@ async function stream({ id, reverse, length, stop }) {
     state.shift = run;
     scene.sync(state);
     if (run.scenery.meet) {
+      // An approaching train can start beyond the fog. Its paint shaders
+      // must be ready before it enters the first visible cell.
+      const finishes = window.benchmarkRenderer.info.programs.filter(
+        (p) => p.cacheKey.includes('car/') && p.cacheKey.includes('/distance'),
+      );
+      if (!i) {
+        expect(finishes.length > 0, 'no passing train shaders at departure');
+        prepared = new Set(finishes);
+      } else {
+        for (const program of finishes) expect(prepared.has(program), 'late passing train shader at ' + s);
+      }
       // On late and early encounters the opposite service must keep
       // travelling through the throat beyond either passenger stop.
       const meet = run.scenery.meet.at;

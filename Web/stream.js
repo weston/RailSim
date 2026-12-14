@@ -244,7 +244,9 @@ export function streaming(core, root, model, base, scene, sun, faces, canopy) {
     sync,
     light,
     winterAtlas: marsh.prepare,
-    scenery: [...city.materials, woods.material, local.material, signs[0]],
+    // All signal colours use the same shader. Compile it even when the
+    // first visible stretch ends before the nearest signal.
+    scenery: [...city.materials, woods.material, local.material, signs[0], aspects[0]],
     clear: () => reset(null),
   };
 }
