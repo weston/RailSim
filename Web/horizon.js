@@ -36,6 +36,7 @@ uniform vec3 uSun;
 uniform vec3 uLight;
 uniform vec3 uHaze;
 uniform vec3 uZenith;
+uniform vec3 uFog;
 uniform float uNight,uRain,uMist,uCloud,uGold,uClock,uWinter;
 float hash(vec2 v){
   vec3 p=fract(v.xyx*vec3(.1031,.1231,.0973));
@@ -51,6 +52,12 @@ float phase(float mu){
 vec3 air(vec3 direction){
   float f=1.-exp(-max(0.,direction.y)*5.7);
   return mix(uHaze,uZenith,f)+phase(dot(direction,uSun))*uLight;
+}
+// Mesh fog is applied after tone mapping. A matching horizon band keeps
+// fully obscured buildings from leaving silhouettes in the storm sky.
+vec3 stormHaze(vec3 rgb,vec3 ray){
+  float layer=smoothstep(.31,.6,max(uMist,uRain))*(1.-smoothstep(.29,.56,abs(ray.y)));
+  return mix(rgb,linearToOutputTexel(vec4(uFog,1.)).rgb,layer);
 }
 `;
 const skyVertex = `
@@ -98,6 +105,7 @@ void main(){
   gl_FragColor=vec4(color,1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
+  gl_FragColor.rgb=stormHaze(gl_FragColor.rgb,ray);
 }
 `;
 
@@ -209,6 +217,7 @@ void main(){
   gl_FragColor=vec4(color,1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
+  gl_FragColor.rgb=stormHaze(gl_FragColor.rgb,ray);
 }
 `;
 
@@ -235,6 +244,7 @@ export function horizon(scene, sky, { map, japan, fuji }) {
   bind('uFuji', fuji);
   bind('uDetailSize', new T.Vector2(map.width, map.height));
   bind('uApex', new T.Vector2(...map.apex));
+  bind('uFog', scene.fog.color);
   const centre = bind('uCentre', new T.Vector3()),
     detail = bind('uDetail', new T.Vector3()),
     train = bind('uTrain', new T.Vector3()),
@@ -309,14 +319,14 @@ export function horizon(scene, sky, { map, japan, fuji }) {
     base.value = altitudes(origin ? mercator(origin) : co);
     clock.value = time;
     const key = shift.sky;
-    winter.value = shift.wetland ? 1 : 0;
+    winter.value = shift.wetland || key === 5 ? 1 : 0;
     night.value = +(key === 2);
-    rain.value = +(key === 3);
+    rain.value = key === 5 ? 0.81 : +(key === 3);
     amber.value = +(key === 1);
-    mist.value = +(key === 4);
-    cloud.value = [0.58, 0.91, 0.41, 1.24, 0.05][key];
-    haze.value.setHex([0x77b1e3, 0xf1b28b, 0x172842, 0x8e9fab, 0xd7dee1][key]);
-    zenith.value.setHex([0x1255ae, 0x534262, 0x071324, 0x3b4c5f, 0xa2aeae][key]);
+    mist.value = key === 5 ? 0.62 : +(key === 4);
+    cloud.value = [0.58, 0.91, 0.41, 1.24, 0.05, 0.63][key];
+    haze.value.setHex([0x77b1e3, 0xf1b28b, 0x172842, 0x8e9fab, 0xd7dee1, 0xd1e3f2][key]);
+    zenith.value.setHex([0x1255ae, 0x534262, 0x071324, 0x3b4c5f, 0xa2aeae, 0x849eba][key]);
     light.value.copy(source.color).multiplyScalar(source.intensity * 0.44);
     sun.value.subVectors(source.position, source.target.position).normalize();
   }

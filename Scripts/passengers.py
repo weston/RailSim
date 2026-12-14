@@ -132,10 +132,22 @@ def head(index, archive, atlas, base, uvs, groups):
     def append(points, uv, faces, layer, offset=None, albedo=None):
         pos = local(points)
         if layer == 2:
-            # Terminate behind the animated collar, clear of the jacket.
-            neck = np.clip((.665-pos[:, 2])/.042, 0, 1)
-            pos[:, 0] += (-.019-pos[:, 0])*neck*.76
-            pos[:, 1] *= 1-.68*neck
+            # The chin and the top of the throat overlap in height. Keep the
+            # full jaw and fit the base of the neck inside the jacket collar.
+            x, y, z = pos.T
+            neck = np.clip((.63-z)/.044, 0, 1)*np.clip((.061-x)/.019, 0, 1)
+            neck = neck*neck*(3.-2.*neck)
+            radius = .047-.018*np.clip((.582-z)/.044, 0, 1)
+            reach = radius/np.maximum(np.hypot(x+.017, y), .016)
+            x += (x+.017)*(reach-1)*neck
+            y += y*(reach-1)*neck
+            # Resting expression, with a slight lift at the mouth corners.
+            smile = np.exp(-((x-.108)/.015)**2 - ((z-.674)/.013)**2
+                           - ((np.abs(y)-.024)/.013)**2)
+            z += .003*smile
+        if layer == 14:
+            # Relax the inward slope of the brows.
+            pos[:, 2] += np.clip((.036-np.abs(pos[:, 1]))/.021, 0, 1)*.0035
         if layer == 15:
             if hair == 'ponytail01':
                 low = np.clip((.759-pos[:, 2])/.045, 0, 1)
@@ -144,7 +156,7 @@ def head(index, archive, atlas, base, uvs, groups):
                 pos[:, 2] += .031*np.clip((pos[:, 0]-.02)*13, 0, 1)
         lut = {}
         for face in faces:
-            if layer == 2 and any(pos[i][2] < .595 for i, tex in face):
+            if layer == 2 and any(pos[i][2] < .54 for i, tex in face):
                 continue
             for i, tex in face:
                 if (i, tex) not in lut:

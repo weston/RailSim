@@ -1424,6 +1424,102 @@
   z-index: 4;
   background: #01192cb0;
 }
+#rr-top .rr-sky {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 10px);
+}
+#rr-top .rr-sky svg {
+  color: #ffdc85;
+}
+.rr-weather {
+  pointer-events: auto;
+  padding: max(6px, env(safe-area-inset-top)) var(--rr-right) max(6px, env(safe-area-inset-bottom))
+    var(--rr-left);
+  background: #03192772;
+}
+.rr-weather section {
+  display: grid;
+  gap: 14px;
+  width: min(100%, 574px);
+  padding: 15px 18px 18px;
+  background: #f6fbfc;
+  box-shadow: 0 18px 65px #020f2066;
+  border-radius: 26px;
+  color: var(--rr-ink);
+  max-height: 100%;
+  overflow: auto;
+}
+.rr-skies {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.rr-skies button {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 0;
+  gap: 0;
+  min-width: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #e0ecee;
+  color: var(--rr-ink);
+}
+.rr-skies img {
+  width: 100%;
+  height: clamp(42px, 19dvh, 110px);
+  object-fit: cover;
+}
+.rr-skies span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 16px;
+  min-height: 42px;
+  font-weight: 700;
+}
+.rr-skies button[aria-pressed='true'] {
+  color: #07352f;
+  box-shadow: 0 0 0 3px #047869;
+  background: #89f4ce;
+}
+.rr-skies button > svg {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  width: 26px;
+  height: 26px;
+  border: 2px solid white;
+  padding: 2px;
+  color: white;
+  background: #047869;
+  border-radius: 50%;
+}
+@media (max-width: 510px) and (orientation: portrait) {
+  .rr-skies {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .rr-skies img {
+    height: min(15dvh, 105px);
+  }
+}
+@media (max-height: 460px), (max-width: 365px) {
+  .rr-weather section {
+    gap: 8px;
+    padding: 6px 12px 12px;
+  }
+  .rr-skies button {
+    border-radius: 12px;
+  }
+  .rr-skies span {
+    font-size: 14px;
+    min-height: 33px;
+  }
+}
 .rr-paused,
 #rr-prize {
   width: min(91vw, 400px);

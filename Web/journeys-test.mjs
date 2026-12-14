@@ -117,7 +117,41 @@ async function journeys(browser, url, engine, full) {
     await page.waitForTimeout(500);
     assert.equal(await page.locator('#kph').textContent(), at);
     assert.equal(await mark(), parked);
+    await drive('mapVisibility');
+    assert.equal(await inset.count(), 0);
+    await drive('mapVisibility');
+    assert.equal(await inset.count(), 1);
     await drive('dismiss');
+    const skies = ['Sunny', 'Sunset', 'Night', 'Rain', 'Fog', 'Snow'];
+    await drive('weather');
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('.rr-shade').count(), 0);
+    for (let i = 1; i < skies.length; ++i) {
+      await drive('weather');
+      const tiles = page.locator('.rr-skies button');
+      assert.equal(await tiles.count(), skies.length);
+      assert.equal(await tiles.nth(i - 1).getAttribute('aria-pressed'), 'true');
+      if (i === 1) {
+        await page.waitForFunction(() =>
+          [...document.querySelectorAll('.rr-skies img')].every((el) => el.naturalWidth > 0),
+        );
+        await shot('Skies');
+      }
+      await drive('sky', i);
+      assert.equal(await page.locator('.rr-sky').getAttribute('aria-label'), 'Weather, ' + skies[i]);
+      const weather = await read();
+      assert.equal(weather.sky, i);
+      assert.ok(weather.lines[0].trip.running);
+      await page.waitForTimeout(180);
+    }
+    await shot('Snow');
+    await drive('japan');
+    await page.reload();
+    await home('drive');
+    await page.locator('#loading').waitFor({ state: 'hidden' });
+    assert.equal(await page.locator('.rr-sky').getAttribute('aria-label'), 'Weather, Snow');
+    await drive('weather');
+    await drive('sky', 0);
     for (let i = 0; i < 4; i++) {
       const end = i % 2 ? 'Tokyo' : 'Yokohama';
       if (!full) {
@@ -188,7 +222,7 @@ async function journeys(browser, url, engine, full) {
     await drive('japan');
     assert.equal(await page.evaluate((k) => localStorage.getItem(k), company), null);
     assert.deepEqual(errors, []);
-    console.log(engine, 'first train, braking, resume, two round trips, first purchase and N700S passed');
+    console.log(engine, 'first train, weather, live map, two round trips, assembly and N700S passed');
     await rideSpeeds(page, engine);
   } catch (e) {
     await shot('Error').catch(() => {});

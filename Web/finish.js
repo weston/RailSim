@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { raining } from './weather.js';
 
 // Paint sees the local platform, canopy, buildings and tree line. Update one
 // small face at a time and never include the train that owns the probe. The
@@ -31,7 +32,7 @@ export function rollingStock(renderer, scene) {
   }
   function capture(compact, t, train, s) {
     coatingPass.value = s.shift?.install?.coating ?? 1;
-    wet.value = s.shift?.sky === 3 && !s.shift.wetland ? 1 : 0;
+    wet.value = raining(s.shift) ? 1 : 0;
     const near =
       s.office || s.editing || s.view === 3 || s.view === 4 || s.view === 6 || (s.view === 0 && !s.onboard);
     if (!train || !near || compact) {

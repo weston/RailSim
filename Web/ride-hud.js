@@ -2,11 +2,33 @@ import { icon } from './hud.js';
 import { stationNames } from './wayfinding.js';
 import { savings, yen } from './journeys.js';
 import { rideInset } from './ride-inset.js';
+import { conditions } from './weather.js';
+import { file } from './files.js';
 
 const $ = (id) => document.getElementById(id);
 const button = (name, key, text, value = 0, cls = '', aria = text) =>
   `<button data-action="${name}" data-value="${value}" class="${cls}" aria-label="${aria}">${icon(key)}${text ? '<span>' + text + '</span>' : ''}</button>`;
-const weather = ['Day', 'Sunset', 'Night', 'Rain', 'Fog'];
+function chooser(sky) {
+  return `<div class="rr-shade rr-weather" data-action="dismiss">
+   <section aria-label="Weather" role="group">
+    <div class="rr-heading"><h2>Weather</h2>${button('dismiss', 'close', '', 0, 'rr-square', 'Close weather')}</div>
+    <div class="rr-skies">
+      ${conditions
+        .map(
+          (
+            { name, icon: key },
+            i,
+          ) => `<button data-action="sky" data-value="${i}" aria-pressed="${i === sky}">
+        <img src="${file('Art/Spots/sky-' + i + '.jpg')}" alt="" draggable="false">
+        <span>${icon(key)}${name}</span>
+        ${i === sky ? icon('check') : ''}
+      </button>`,
+        )
+        .join('')}
+    </div>
+   </section>
+  </div>`;
+}
 const movePad = `<div id="move-pad" aria-label="Move camera">${icon('up')}${icon('right')}${icon('down')}${icon('left')}
 <div class="thumb">${icon('drone')}</div></div>`;
 const hold = (key, ico, label) =>
@@ -14,12 +36,10 @@ const hold = (key, ico, label) =>
 const touch = matchMedia('(any-pointer: coarse)').matches;
 
 const cameras = { 1: 'Driver', 3: 'Outside', 6: 'Fly' };
-function options(s, muted, compact, inverted) {
-  const sky = s.shift.sky,
-    snow = s.shift.wetland && sky === 3;
+function options(s, muted, compact, inverted, showMap) {
   return (
     button('sound', muted ? 'mute' : 'sound', muted ? 'Sound off' : 'Sound on') +
-    button('sky', snow ? 'snow' : ['sun', 'sun', 'moon', 'rain', 'fog'][sky], snow ? 'Snow' : weather[sky]) +
+    button('mapVisibility', 'map', showMap ? 'Hide map' : 'Show map') +
     button('photo', 'camera', 'Photo') +
     button('quality', 'settings', compact ? 'Light graphics' : 'High detail') +
     button(
@@ -57,8 +77,15 @@ export function createRideHud() {
   $('ui').dataset.riding = '';
   $('panel').hidden = true;
   let paused = false,
+    weather = false,
+    showMap = true,
     previous = '',
     route = null;
+  try {
+    showMap = localStorage.getItem('DreamRail.hideRideMap') !== 'true';
+  } catch {
+    /* Session default. */
+  }
   function refresh(s, muted, compact, inverted) {
     const shift = s.shift;
     if (!shift) return;
@@ -66,11 +93,24 @@ export function createRideHud() {
       route = shift;
       previous = '';
       paused = false;
+      weather = false;
       if (shift.delivery) mount.replaceChildren();
     }
     if (shift.delivery) return;
-    if (shift.done) paused = false;
-    const key = [paused, muted, compact, inverted, s.view, s.auto, shift.done, shift.sky, s.timeScale].join();
+    if (shift.done) paused = weather = false;
+    const key = [
+      paused,
+      weather,
+      showMap,
+      muted,
+      compact,
+      inverted,
+      s.view,
+      s.auto,
+      shift.done,
+      shift.sky,
+      s.timeScale,
+    ].join();
     if (key !== previous) {
       previous = key;
       mount.innerHTML = shift.done
@@ -79,6 +119,7 @@ export function createRideHud() {
          ${button('japan', 'home', 'Home', 0, '', 'Back to the station map')}
          <div class="rr-journey"><b>${shift.origin}</b>${icon('right')}<b>${shift.destination}</b><i id="rr-track"></i></div>
          ${button('more', 'pause', '', 0, '', 'Pause and settings')}
+         ${button('weather', conditions[shift.sky].icon, 'Weather', 0, 'rr-sky', 'Weather, ' + conditions[shift.sky].name)}
        </div>
        <div id="rr-bottom" data-camera="${cameras[s.view]}">
          <div class="rr-dial"><b id="kph"></b><span>km/h</span></div>
@@ -93,12 +134,14 @@ export function createRideHud() {
            ? `<div class="rr-shade"><div class="rr-paused">
          <div class="rr-heading"><h2>Paused</h2>
          ${button('dismiss', 'close', '', 0, 'rr-square', 'Close')}</div>
-         <div class="rr-controls">${options(s, muted, compact, inverted)}</div>
+         <div class="rr-controls">${options(s, muted, compact, inverted, showMap)}</div>
          ${button('dismiss', 'play', 'Back to ride', 0, 'rr-primary')}
          </div></div>`
-           : ''
+           : weather
+             ? chooser(shift.sky)
+             : ''
        }`;
-      if (!shift.done) inset.attach($('rr-top'), shift);
+      if (!shift.done && showMap) inset.attach($('rr-top'), shift);
     }
     if ($('kph')) {
       const v = Math.round(s.speed);
@@ -108,7 +151,7 @@ export function createRideHud() {
       }
       const fraction = Math.max(0, Math.min(1, s.position / (shift.km * 1000)));
       $('rr-track').style.width = 100 * fraction + '%';
-      inset.update(fraction);
+      if (showMap) inset.update(fraction);
       const remaining = shift.km * 1000 - s.position;
       const arriving = remaining < Math.max(7, (s.speed * s.speed) / 22);
       mount.dataset.motion = shift.done
@@ -126,18 +169,37 @@ export function createRideHud() {
     gallery: $('gallery'),
     insets: () => [0, 0],
     get settingsOpen() {
-      return paused;
+      return paused || weather;
     },
     get paused() {
       return paused;
     },
     options() {
-      paused = !paused;
+      if (weather) weather = false;
+      else paused = !paused;
     },
     toggle() {
       paused = !paused;
     },
     menu(name) {
+      if (name === 'options') {
+        this.options();
+        return true;
+      }
+      if (name === 'weather') {
+        weather = !weather;
+        return true;
+      }
+      weather = false;
+      if (name === 'mapVisibility') {
+        showMap = !showMap;
+        try {
+          localStorage.setItem('DreamRail.hideRideMap', String(!showMap));
+        } catch {
+          /* The switch still works until reload. */
+        }
+        return true;
+      }
       if (name === 'more' || name === 'dismiss') {
         paused = name === 'more';
         return true;

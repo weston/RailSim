@@ -12,7 +12,11 @@ function portrait(m, style, head, skin) {
   const bob = style === 1;
   const hair = [0x211d1b, 0x342622, 0x514b46, 0x131617][style];
   const detail = 8;
-  // A common collar seam meets either the close or the distant head.
+  if (head) {
+    head(m);
+    return;
+  }
+  // Distant figures have a shared collar seam.
   m.loft(
     [
       [0.544, -0.026, 0, 0.064, 0.053, 0.52],
@@ -24,10 +28,6 @@ function portrait(m, style, head, skin) {
     skin,
     3,
   );
-  if (head) {
-    head(m);
-    return;
-  }
   m.loft(
     [
       [0.638, 0.06, 0, 0.019, 0.023, 0.69],
@@ -257,24 +257,40 @@ function crowdMaterial(standing, clock, night, atlas, cloth) {
       `,
         )
         .replace(
+          '#include <beginnormal_vertex>',
+          `
+        #include <beginnormal_vertex>
+        float beat=motion.x+uPeopleTime;
+        float pelvis=${standing ? '.825' : '0.'};
+        vec3 turn=vec3(0.);
+        if((region>1.9 && region<2.1) || (region>12.5 && region<16.)){
+          // Move the jaw with the skull. Only the base of the neck flexes.
+          float neck=smoothstep(pelvis+.587,pelvis+.623,position.z);
+          float yaw=motion.w+.11*sin(beat*.63)+.047*sin(beat*1.07);
+          float nod=.025+.024*sin(beat*.994)+${standing ? '0.' : '.108*motion.z'};
+          vec3 d=position-vec3(.006,0.,pelvis+.679);
+          mat2 pitch=mat2(cos(nod),-sin(nod),sin(nod),cos(nod));
+          mat2 swivel=mat2(cos(yaw),sin(yaw),-sin(yaw),cos(yaw));
+          vec3 next=d;
+          next.xz=pitch*d.xz;
+          next.xy=swivel*next.xy;
+          turn=neck*(next-d);
+          vec3 n=objectNormal;
+          n.xz=pitch*n.xz;
+          n.xy=swivel*n.xy;
+          objectNormal=mix(objectNormal,n,neck);
+        }
+      `,
+        )
+        .replace(
           '#include <begin_vertex>',
           `
         #include <begin_vertex>
-        float beat=motion.x+uPeopleTime;
         float breath=sin(beat*1.71)*.005;
-        float pelvis=${standing ? '.825' : '0.'};
         float high=smoothstep(.06,.52,position.z-pelvis);
+        transformed+=turn;
         transformed.z+=breath*high;
         transformed.x+=high*(motion.y-.36)*${standing ? '.018' : '.092'};
-        if((region>1.9 && region<2.1) || (region>12.5 && region<16.)){
-          float neck=smoothstep(pelvis+.614,pelvis+.713,position.z);
-          float yaw=motion.w+.11*sin(beat*.63)+.047*sin(beat*1.07);
-          float nod=.041+.035*sin(beat*.994)+${standing ? '0.' : '.15*motion.z'};
-          vec3 d=position-vec3(0.,0.,pelvis+.61);
-          d.xz=mat2(cos(nod),-sin(nod),sin(nod),cos(nod))*d.xz;
-          d.xy=mat2(cos(yaw),sin(yaw),-sin(yaw),cos(yaw))*d.xy;
-          transformed+=neck*(d-(position-vec3(0.,0.,pelvis+.61)));
-        }
         ${
           standing
             ? `
@@ -312,7 +328,8 @@ function crowdMaterial(standing, clock, night, atlas, cloth) {
           vec4 detail=texture2D(uStyle,vPortrait.xy);
           if(detail.a<.30)discard;
           diffuseColor.rgb*=detail.rgb;
-          if(layer>14.5)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.038,.024,.016),.23+.50*vPortrait.w);
+          if(layer>14.5)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.028,.017,.012),.39+.45*vPortrait.w);
+          else if(layer>13.5)diffuseColor.rgb+=vec3(.056,.030,.019);
         }else if(abs(layer-2.)<.1){
           diffuseColor.rgb*=vec3(1.,.84,.71);
         }`,
@@ -321,6 +338,11 @@ function crowdMaterial(standing, clock, night, atlas, cloth) {
           '#include <opaque_fragment>',
           `
       outgoingLight=outgoingLight*.82+diffuseColor.rgb*vec3(1.,.885,.806)*(${standing ? '.056+uDusk*.39' : '.158+uDusk*.28'});
+      if(abs(vPortrait.z-13.)<.1){
+        vec3 reflected=reflect(-normalize(vViewPosition),normal);
+        float glint=max(dot(reflected,normalize(vec3(-.37,.38,1.))),0.);
+        outgoingLight+=.47*pow(glint,96.)*vec3(1.,.98,.94);
+      }
       #include <opaque_fragment>
     `,
         );
