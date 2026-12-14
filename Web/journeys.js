@@ -162,6 +162,7 @@ export function createJourneys(catalog, enter, notice, sound) {
       <p>${book.s.full ? 'Use the full route for your next ride.' : 'Short rides bring stations closer together.'} Rides in progress keep their length.</p>
       ${button('tycoon', icon('building') + ' Railway Tycoon ' + arrow)}
       <p>Open the company game. It has its own saved railway.</p>
+      ${button('attribution', icon('route') + ' Map credits ' + arrow)}
       ${button('settings', icon('left') + ' Back')}</div>`,
     );
   }
@@ -328,6 +329,16 @@ export function createJourneys(catalog, enter, notice, sound) {
   function driveMap(key, arg) {
     if (key === 'settings') return settings();
     if (key === 'advanced') return advanced();
+    if (key === 'attribution')
+      return windowOf(
+        'attribution',
+        'Map credits',
+        `<div class="rr-list">
+        <p>Railways and stations use Japan’s Ministry of Land, Infrastructure, Transport and Tourism (MLIT) <a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2024.html" target="_blank" rel="noreferrer">2024 railway data</a>. DreamRail simplifies the lines and groups nearby stations.</p>
+        <p>Tokyo Bay uses a coloured, cropped version of MLIT’s <a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-L03-b-c-2021.html" target="_blank" rel="noreferrer">2021 land use grid</a>. Both data sets are licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>.</p>
+        <p>National relief and coastline from Natural Earth.</p>
+        ${button('advanced', icon('left') + ' Back')}</div>`,
+      );
     if (key === 'sound') {
       sound.toggle();
       return settings();

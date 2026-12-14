@@ -1,8 +1,24 @@
 import assert from 'node:assert/strict';
 import { cities, routes } from './routes.js';
+import { alignments, hubs } from './alignments.js';
 import { Rides, distanceOf, endpoints, passiveLimit, minute, fare } from './rides.js';
 
 export function checkRides(models) {
+  assert.equal(alignments.length, routes.length);
+  for (const r of routes) {
+    const p = alignments[r.id];
+    assert.deepEqual(p[0], hubs[r.a]);
+    assert.deepEqual(p.at(-1), hubs[r.b]);
+    assert.ok(p.length > 20);
+    let length = 0;
+    for (let i = 1; i < p.length; ++i) {
+      const [x, y] = p[i - 1],
+        [u, v] = p[i];
+      length += Math.hypot((u - x) * 90, (v - y) * 111);
+    }
+    // City hubs include local connectors to the high speed stations.
+    assert.ok(Math.abs(length / r.km - 1) < 0.2, r.name);
+  }
   const origin = 1_800_000_000_000,
     game = new Rides(models, origin),
     other = new Rides(models);

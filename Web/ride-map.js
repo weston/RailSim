@@ -1,11 +1,12 @@
 import { coast } from './coast.js';
-import { cities, routes } from './routes.js';
+import { routes } from './routes.js';
+import { hubs as cities, alignments } from './alignments.js';
 import { stationNames } from './wayfinding.js';
 import { file } from './files.js';
 import { distanceOf } from './rides.js';
 
-// Geographic lines and station targets are separate from the decorative
-// street grid. Only a purchased railway or its preview can be selected.
+// Station targets and traced alignments belong to the map. The simulation
+// keeps its own distance and profile for both ride lengths.
 const land = new Path2D();
 for (const ring of coast) {
   ring.forEach(([x, y], i) => (i ? land.lineTo(x, -y) : land.moveTo(x, -y)));
@@ -31,7 +32,8 @@ function along(points, k) {
 export function rideMap(canvas, book, select) {
   const g = canvas.getContext('2d', { alpha: false }),
     parent = canvas.parentElement,
-    relief = new Image();
+    relief = new Image(),
+    kanto = new Image();
   let w = 0,
     h = 0,
     scale = 1,
@@ -51,7 +53,7 @@ export function rideMap(canvas, book, select) {
   const geo = ([x, y]) => [center[0] + (x - w * 0.5) / (scale * 0.82), center[1] - (y - h * 0.5) / scale];
   function fit() {
     if (!focus) return;
-    const points = overview ? book.s.lines.flatMap((l) => routes[l.id].path) : focus.path;
+    const points = overview ? book.s.lines.flatMap((l) => alignments[l.id]) : alignments[focus.id];
     const xs = points.map((p) => p[0]),
       ys = points.map((p) => p[1]);
     const a = [Math.min(...xs), Math.min(...ys)],
@@ -189,6 +191,19 @@ export function rideMap(canvas, book, select) {
     g.translate(-x, -y);
     streets();
     g.restore();
+    if (kanto.naturalWidth && scale > 160) {
+      const [u, v] = xy([139, 36.1]);
+      const width = 1.5 * scale * 0.82,
+        height = 0.9 * scale;
+      if (u < w && v < h && u + width > 0 && v + height > 0) {
+        g.save();
+        g.globalAlpha = clamp((scale - 160) / 215, 0, 1);
+        g.imageSmoothingEnabled = true;
+        g.imageSmoothingQuality = 'high';
+        g.drawImage(kanto, u, v, width, height);
+        g.restore();
+      }
+    }
     g.fillStyle = '#e2f8ff9c';
     g.textAlign = 'center';
     g.font = 'italic 650 11px system-ui';
@@ -288,7 +303,7 @@ export function rideMap(canvas, book, select) {
     for (const l of book.s.lines) {
       const r = routes[l.id];
       if (r === focus) continue;
-      const p = r.path.map(xy);
+      const p = alignments[r.id].map(xy);
       line(p, '#073752a6', 7);
       line(p, '#fff', 4);
       paths.push({ p, id: l.id });
@@ -296,7 +311,7 @@ export function rideMap(canvas, book, select) {
         if (!ordered.has(name) || [focus.a, focus.b].includes(name === r.a ? r.b : r.a))
           ordered.set(name, l.id);
     }
-    const path = focus.path.map(xy);
+    const path = alignments[focus.id].map(xy);
     if (reverse) path.reverse();
     const start = reverse ? focus.b : focus.a,
       end = reverse ? focus.a : focus.b;
@@ -413,6 +428,8 @@ export function rideMap(canvas, book, select) {
   );
   relief.onload = paint;
   relief.src = file('Art/Japan.jpg');
+  kanto.onload = paint;
+  kanto.src = file('Art/Kanto.png');
   new ResizeObserver(resize).observe(parent);
   return { show, zoom, resize };
 }

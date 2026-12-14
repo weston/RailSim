@@ -27,6 +27,10 @@ The expanded gallery uses the same original geometry and capture pipeline. The [
 
 The Japan map uses Natural Earth [1:10m country boundaries](https://naturalearth.s3.amazonaws.com/10m_cultural/ne_10m_admin_0_countries.zip) and [shaded relief](https://naturalearth.s3.amazonaws.com/10m_raster/SR_HR.zip). Both datasets are [public domain](https://www.naturalearthdata.com/about/terms-of-use/). Web/coast.js contains reduced coastline rings and Art/Japan.jpg contains a georeferenced crop. [Rebuild instructions and operator references](../Docs/Japan.md) accompany the campaign.
 
+The ride map adapts Japan’s Ministry of Land, Infrastructure, Transport and Tourism (MLIT) National Land Numerical Information [railway and station data for 2024](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2024.html) and [detailed land use mesh for 2021](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-L03-b-c-2021.html). Both are [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). `Web/alignments.js` joins and simplifies selected railway sections, grouping nearby stations at a single city hub. `Art/Kanto.png` colours and crops five 50 m grids to show Tokyo Bay. Faded boundaries and water shading are decorative. The sources and changes are also listed in Settings → Advanced → Map credits.
+
+To rebuild these two files, use Python 3.9, Node 22 and curl from the project root. In a virtual environment install `numpy==2.0.2 scipy==1.13.1 shapely==2.0.7 pypng==0.20220715.0`, then run `python Scripts/railway_paths.py` and `python Scripts/tokyo_bay.py`. The scripts download and check the original archives in `BuildLocal/rail-gis`. The game uses the baked files offline.
+
 The offline survey grid in Web/elevation.js was derived from [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/) using Scripts/elevation.py. [Mapzen terrain attribution](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) follows.
 
 Mapzen. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration. Global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey.
