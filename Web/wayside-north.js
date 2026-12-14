@@ -1,4 +1,5 @@
 import { houses, house } from './wayside-town.js';
+import { works, d51 } from './wayside-omiya.js';
 import { highTown, flyover, truss, fujiSpan, depot, trainshed, gallery, conduit } from './wayside-rail.js';
 import { pagoda, torii, kyotoTower, brickStation } from './wayside-historic.js';
 import {
@@ -82,6 +83,7 @@ function festival(p, s, side) {
 export const northernAreas = {
   highTown,
   depot,
+  works,
   redTruss: (p) => truss(p),
   vermilion: (p) => truss(p, scarlet, true),
   temple: (p) => {
@@ -129,6 +131,7 @@ export const northernSights = {
   pagoda,
   kyotoTower,
   trainshed,
+  d51,
   seaRocks,
   beacon,
   boats,

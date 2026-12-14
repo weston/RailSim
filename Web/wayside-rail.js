@@ -121,15 +121,35 @@ export function siding(f, cars, color, freight = false) {
     for (let k = -2; k <= 2; k++) g.box(k * 2.1, 0, 3.17, 0.17, 3.11, 1.53, body);
   }
 }
-export function depot(p) {
-  const side = 1;
-  const f = p.at(80, side * 16, -0.94);
+export function depot(p, id, sections) {
   for (let i = 0; i < 3; i++) {
-    siding(f.offset((i - 1) * 27, side * 5.6 * i, 0), 4, [teal, 0xf39a29, blue][i]);
-    for (const d of [-1, 1]) f.box(0, side * 5.6 * i + 0.75 * d, 0.15, 160, 0.18, 0.16, steel);
+    // Keep each parked set straight but tie its inspection road to
+    // the same survey frames as the next cell, including on a grade.
+    const y = 19.8 + 5.6 * i;
+    const cars = (id + i) % 3 === 0 ? 3 : 4;
+    const half = 8.5 * cars;
+    const centre = 80 + (i - 1) * (id % 2 ? 21 : -21);
+    const f = p.at(centre, y, -0.94);
+    siding(f, cars, [teal, 0xf39a29, blue][i]);
+    f.box(0, 0, -0.45, half * 2, 3.39, 0.91, 0x746f68);
+    for (const d of [-1, 1]) {
+      const end = sections[id + d] !== sections[id];
+      const station = 80 + d * (end ? 76 : 80);
+      const a = f.offset(d * half, 0, 0);
+      const b = p.at(station, y, -0.94);
+      a.offset(0, 0, -0.32).join(b.offset(0, 0, -0.32), 3.42, 0x746f68, 1.12);
+      for (const r of [-0.74, 0.74]) {
+        a.offset(0, r, 0.31).join(b.offset(0, r, 0.31), 0.08, steel, 0.18);
+        if (end) b.beam(-d * 1.93, r, 0.34, 0, r, 1.34, 0.17, steel);
+      }
+      if (end) {
+        b.box(0, 0, 1.36, 0.35, 2.34, 0.37, red);
+        b.box(0, 0, 1.37, 0.38, 1.94, 0.135, white);
+      }
+    }
   }
   for (let j = 0; j < 6; j++) {
-    const g = p.at(13 + j * 26, side * 51, -1);
+    const g = p.at(13 + j * 26, 51, -1);
     block(g, 25, 23, 3, j % 2 ? white : 0xbbc5c4);
     g.box(0, 0, 10.46, 25, 21, 0.75, steel);
   }

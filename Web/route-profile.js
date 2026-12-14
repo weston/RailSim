@@ -129,6 +129,7 @@ const lands = {
   levee: [grass],
   redTruss: [grass],
   depot: [yard],
+  works: [yard],
   cliffs: [coast, hill],
   vermilion: [grass],
   fishing: [coast, grass],

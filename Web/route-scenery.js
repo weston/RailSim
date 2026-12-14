@@ -32,8 +32,8 @@ export const journeys = {
   2: { // Arakawa levees and the approaches to Omiya Works.
     focus:.59,
     bends:[[24,-10,8],[36,0,0],[52,0,0],[67,11,-9],[79,5,2]],
-    places:[[0,'city'],[14,'highTown'],[28,'levee'],[36,'redTruss'],[52,'depot'],[82,'city']],
-    sights:[[21,'flyover'],[64,'trainshed',-1],[79,'footbridge']],
+    places:[[0,'city'],[14,'highTown'],[28,'levee'],[36,'redTruss'],[52,'works'],[82,'city']],
+    sights:[[21,'flyover'],[64,'trainshed',-1],[73,'d51',-1],[79,'footbridge']],
     meet:[67,'E5'],
   },
   3: { // Sobu. Water and freight sidings, then the hanging railway.

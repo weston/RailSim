@@ -96,6 +96,18 @@ class Lot {
   drum(x, y, z, r, h, color) {
     this.solid('drum', x, y, z, r, r, h, color);
   }
+  // Turn the shared vertical cylinder onto a wheel axle. The first two
+  // basis vectors define the rim, the third spans the rail gauge.
+  axle(x, y, z, radius, width, color) {
+    const a = this.c,
+      b = this.s;
+    forward.set(a * radius, b * radius, 0);
+    left.set(0, 0, radius);
+    up.set(b * width, -a * width, 0);
+    point.set(this.x + x * a - y * b, this.y + x * b + y * a, this.z + z);
+    matrix.makeBasis(forward, left, up).setPosition(point);
+    this.plot.put('drum', color);
+  }
   // Connect points on distinct track frames so a span follows a curve
   // and its grade. The mesh is still a single instanced box.
   join(other, width, color, depth = width) {
