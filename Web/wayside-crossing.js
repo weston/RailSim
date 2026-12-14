@@ -47,6 +47,37 @@ function boom(p, f, span, state) {
   );
 }
 
+// Paired height bars like those over an electrified field road at
+// Futomi. The open Soya crossing instead has tall snow poles.
+function fieldRoad(f, kind) {
+  for (const side of [-1, 1]) {
+    if (kind === 'tractor') {
+      const g = f.offset(0, side * 18.76, 0);
+      for (const sign of [-1, 1])
+        for (let i = 0; i < 12; i++)
+          g.box(4.16 * sign, 0, i * 0.5 - 0.61, 0.23, 0.22, 0.501, i % 2 ? stripe : marigold);
+      for (let i = 0; i < 34; i++)
+        g.box((i - 16.5) * 0.25, 0, 5.16, 0.253, 0.28, 0.33, i % 2 ? stripe : marigold);
+    }
+    if (kind === 'milk') {
+      for (const sign of [-1, 1])
+        for (let i = 0; i < 5; i++) {
+          const g = f.offset(sign * 3.65, side * (10.57 + 11.5 * i), i > 1 ? -0.84 : 0);
+          g.drum(0, 0, 1.12, 0.057, 2.63, 0xebe6ce);
+          g.drum(0, 0, 2.64, 0.086, 0.53, 0xd24727);
+        }
+    }
+    if (kind === 'onions' || kind === 'mikan') {
+      // Orange roadside convex mirror, low concrete culvert and hedge.
+      const g = f.offset(-side * 4.81, side * 14.11, 0, side * 0.61);
+      g.drum(0, 0, 1.11, 0.066, 4.1, amber);
+      g.axle(0, 0, 3.05, 0.548, 0.16, 0xe66e14);
+      g.axle(0, 0, 3.05, 0.466, 0.19, 0x809cab);
+      f.box(side * 4.33, side * 20, -0.62, 0.37, 16, 1.27, steel);
+    }
+  }
+}
+
 // The traffic stays on its own side. Only the bars and a pair of red
 // lenses move. Moving both lenses together needs one draw per crossing.
 export function levelCrossing(p, shift, fleet) {
@@ -86,5 +117,8 @@ export function levelCrossing(p, shift, fleet) {
     },
   );
   if (foot) kuze(f);
-  else waitingTraffic(f, crossing.kind, crossing.side);
+  else {
+    fieldRoad(f, crossing.kind);
+    waitingTraffic(f, crossing.kind, crossing.side);
+  }
 }

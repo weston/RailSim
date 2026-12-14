@@ -9,6 +9,15 @@ const rubber = 0x232733,
   blue = 0x3974aa;
 
 function wheels(f, half, radius, ...axles) {
+  f.oval(
+    (axles.at(-1) + axles[0]) * 0.5,
+    0,
+    0.008,
+    (axles.at(-1) - axles[0]) * 0.5 + 0.81,
+    half + 0.08,
+    0.011,
+    0x343637,
+  );
   for (const x of axles) {
     f.axle(x, 0, radius, radius, half * 2, rubber);
     for (const side of [-1, 1]) f.axle(x, side * half, radius, radius * 0.54, 0.04, metal);
@@ -34,6 +43,8 @@ function pickup(f, crop) {
   f.box(0.44, 0, 1.51, 0.12, 1.59, 0.85, body);
   for (const d of [-1, 1]) {
     f.box(1.57, d * 0.74, 1.47, 0.08, 0.09, 0.85, body);
+    f.box(0.69, d * 0.806, 1.07, 0.23, 0.079, 0.057, rubber);
+    f.box(0.95, d * 0.799, 0.77, 1.27, 0.048, 0.054, onions ? 0x328468 : 0xe7812e);
     f.box(1.47, d * 0.9, 1.32, 0.14, 0.27, 0.19, rubber);
     f.box(-0.65, d * 0.77, 0.85, 2.01, 0.09, 0.45, body);
   }
@@ -68,6 +79,10 @@ function tanker(f) {
   f.box(3.16, 0, 1.62, 2.13, 2.47, 0.31, blue);
   for (const d of [-1, 1]) {
     f.box(2.33, d * 1.15, 2.4, 0.52, 0.17, 1.21, white);
+    f.box(4.03, d * 1.14, 2.4, 0.14, 0.16, 1.23, white);
+    f.box(2.63, d * 1.22, 1.82, 0.31, 0.08, 0.078, rubber);
+    f.box(-0.41, d * 1.17, 0.58, 2.21, 0.09, 0.12, metal);
+    f.box(3.11, d * 1.22, 1.11, 1.51, 0.13, 0.17, white);
     f.box(3.92, d * 1.36, 2.36, 0.22, 0.43, 0.43, rubber);
   }
   const g = f.offset(-1, 0, 2.17, Math.PI / 2);
@@ -108,7 +123,7 @@ export function waitingTraffic(f, kind, side) {
   // the windscreen. These vehicles remain beyond the white stop line.
   const front = f.plot.spacing ? 12.28 : 7.66;
   const park = (length) => f.offset(side * 1.53, side * (front + length), -0.069, (-side * Math.PI) / 2);
-  if (kind === 'tractor') fieldTractor(park(3));
+  if (kind === 'tractor') fieldTractor(park(3.18), true);
   else if (kind === 'milk') tanker(park(4.22));
   else if (kind === 'bus') bus(park(3.68));
   else pickup(park(1.71), kind);

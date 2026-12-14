@@ -51,7 +51,7 @@ void buildCrossing(Model& m,const Corridor& line,int segment){
                 auto q=[&](double inward,double lift){
                     return Edge{p(x-sign*inward,side*d,z+lift),p(x-sign*inward,side*e,h+lift)};
                 };
-                auto outside=q(0,0),bottom=q(-.62,-1.41);
+                auto outside=q(0,0),bottom=q(-2.29,-1.24);
                 m.quad(Bank,outside.a,outside.b,bottom.b,bottom.a);
                 auto l=q(.14,.014),r=q(.27,.014);
                 m.quad(cell.footpath?Yellow:Linen,l.a,l.b,r.b,r.a);

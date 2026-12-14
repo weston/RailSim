@@ -112,18 +112,28 @@ function canola(p) {
 export function tractor(p, s, side) {
   fieldTractor(p.at(s, side * 11.72, -0.91, 0.13));
 }
-export function fieldTractor(f) {
+export function fieldTractor(f, onRoad = false) {
   f.box(0.61, 0, 1.54, 4.61, 2.03, 1.22, red);
   f.box(-0.71, 0, 2.86, 2.05, 1.92, 1.62, window);
   f.box(-0.71, 0, 3.72, 2.35, 2.23, 0.22, white);
   f.drum(1.8, 0.63, 2.78, 0.084, 1.73, steel);
+  for (const side of [-1, 1]) {
+    f.box(-0.76, side, 2.32, 2.31, 0.8, 0.16, red);
+    for (const x of [-1.64, 0.21]) f.box(x, side * 0.93, 2.92, 0.13, 0.14, 1.51, steel);
+    f.box(0.29, side * 1.12, 1.07, 0.72, 0.38, 0.13, steel);
+    f.box(2.94, side * 0.74, 1.74, 0.16, 0.41, 0.24, white);
+  }
+  f.box(2.94, 0, 1.42, 0.15, 1.02, 0.83, steel);
+  f.drum(-1.46, 0.71, 3.96, 0.16, 0.31, 0xe77814);
   for (let i = 0; i < 2; i++)
     for (const d of [-1, 1]) {
       const r = i ? 0.68 : 1.13,
         x = i ? 2 : -1.1;
-      f.oval(x, d * 1.27, r, r, 0.53, r, 0x26262a);
-      f.oval(x, d * 1.63, r, 0.71 * r, 0.17, 0.71 * r, 0xf7bf38);
+      f.axle(x, d * 1.21, r, r, 0.63, 0x26262a);
+      f.axle(x, d * 1.54, r, 0.59 * r, 0.084, 0xf7bf38);
+      f.axle(x, d * 1.62, r, 0.21 * r, 0.095, steel);
     }
+  if (onRoad) return;
   f.box(-3.3, 0, 0.66, 2.61, 0.22, 0.34, steel);
   f.box(-5.02, 0, 0.93, 1.07, 4.37, 0.57, blue);
 }
