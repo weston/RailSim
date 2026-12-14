@@ -118,6 +118,7 @@ async function journeys(browser, url, engine, full) {
       await page.locator('#rr-prize').waitFor({ timeout: full ? 160000 : 30000 });
       await shot('Arrival' + i);
       assert.equal(await page.locator('[data-action="explore"]').count(), 0);
+      assert.equal(await page.locator('[data-action="buildTracks"]').count(), +(i > 0));
       assert.equal(await page.locator('#rr-prize h2').textContent(), end);
       const after = await read();
       assert.equal(after.lines[0].rides, i + 1);
@@ -142,7 +143,8 @@ async function journeys(browser, url, engine, full) {
     assert.equal((await read()).cash, balance - 400);
     await home('tracks');
     await shot('Track');
-    assert.equal(await page.locator('[data-ride="build:2"]').isDisabled(), true);
+    assert.equal(await page.locator('[data-ride="build:2"]').count(), 0);
+    assert.ok(await page.locator('[data-ride="earn"]').isVisible());
     await home('home');
     await page.reload();
     await page.locator('#rr-cash').waitFor();

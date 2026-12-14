@@ -228,9 +228,10 @@ async function play() {
         refresh();
         return;
       }
-      if (name === 'garage') {
+      if (name === 'garage' || name === 'buildTracks') {
         toMap();
-        japan.openTrains();
+        if (name === 'buildTracks') japan.openTracks();
+        else japan.openTrains();
         return;
       }
       if (name === 'auto') {
