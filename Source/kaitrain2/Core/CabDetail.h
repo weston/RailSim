@@ -8,7 +8,7 @@ void shinkansen(Model&,const Spec&,bool rear);
 struct WiperSweep {
     double bottom,top,reach;
     bool pair;
-    // Positive offset selects a pair of upright blades on a flat cab.
+    // Upright blades are measured from the centreline of the windscreen.
     double offset=0.;
 };
 WiperSweep windscreen(const Spec&);

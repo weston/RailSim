@@ -451,6 +451,7 @@ val assemble(int slot) {
             auto wipe=windscreen(s);
             item.set("sweep",object({{"bottom",val(wipe.bottom)},{"top",val(wipe.top)},
                 {"reach",val(wipe.reach*s.halfWidth()/1.65)},{"pair",val(wipe.pair)},
+                {"upright",val(s.conventional())},{"tip",val(.051*s.halfWidth()/1.65)},
                 {"offset",val(wipe.offset*s.halfWidth()/1.65)}}));
             auto poses=val::array();
             for(int k=0;k<=12;++k){

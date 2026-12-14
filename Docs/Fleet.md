@@ -102,8 +102,8 @@ The [Tokyo Metro design notes](https://www.tokyometro.jp/corporate/enterprise/pa
 | ID | Limited express and airport | Detail |
 | ---: | --- | --- |
 | 32 | [Nankai 50000 Rapi:t](../Art/Fleet/Rapit.jpg) | Blue nose with a polished crest, portholes and stacked lamps |
-| 33 | [Odakyu 70000 Romancecar GSE](../Art/Fleet/GSE.jpg) | Red observation front and raised cab |
-| 34 | [Odakyu 50000 Romancecar VSE](../Art/Fleet/VSE.jpg) | White sweep, vermilion line, two viewing levels |
+| 33 | [Odakyu 70000 Romancecar GSE](../Art/Fleet/GSE.jpg) | Red observation lounge, lights between decks and a raised driving cab |
+| 34 | [Odakyu 50000 Romancecar VSE](../Art/Fleet/VSE.jpg) | White sweep, vermilion line and a low cluster of four lamps |
 | 35 | [Kintetsu 80000 Hinotori](../Art/Fleet/K80000.jpg) | Deep red shell and diagonal lamps |
 | 36 | [Kintetsu 50000 Shimakaze](../Art/Fleet/K50000.jpg) | Faceted screen and blue lower band |
 | 37 | [Tobu N100 Spacia X](../Art/Fleet/N100.jpg) | Hexagonal side apertures |
@@ -135,6 +135,8 @@ On a [company freight service](Captures/CargoUI.png), waiting goods and shipment
 Look along the cooling vents on the [EF210](https://kanorail.com/EF210/EF210.htm), the joint between the two halves of the [EH500](https://kanorail.com/EH500/EH500.htm#EH500_21) and the walkways around the DD51’s long hoods. The [M250](https://railf.jp/news/2023/01/09/180000.html) carries parcel boxes on the power cars too. All four share open freight decks with locking corners, brake equipment and couplers. The game uses short driving trailers on locomotive-hauled sets to let you drive back.
 
 The [Seven Stars](https://railf.jp/news/2013/09/13/112000.html) locomotive has a wine-coloured body, a tapered grille, gold lamp bezels and a seven-point star. Its access doors have their own handrails and steps.
+
+The [GSE](https://railf.jp/news/2020/03/05/003000.html) and [VSE](https://railf.jp/news/2023/12/11/050500.html) have two levels of glass at each end. From outside you can look into the lower lounge. The single wiper clears the raised driving window in the browser game.
 
 ## Things to try
 

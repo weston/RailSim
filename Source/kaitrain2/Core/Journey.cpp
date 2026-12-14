@@ -419,6 +419,10 @@ Camera Journey::camera()const {
         // A forward driving posture opens the sight line past the desk.
         if(line&&line->outing&&train.commuter()){eye.x+=.41;eye.z+=.065;}
         if(train.series==Series::Rapit)eye.z-=.116;
+        if(train.series==Series::GSE || train.series==Series::VSE){
+            eye.z-=.085;
+            eye.y=.22;
+        }
         if(train.category()==Group::Local && train.series!=Series::E233){
             if(train.series==Series::KiHa40)eye.x+=.441;
             if(train.series==Series::JNR103||train.series==Series::KiHa40)eye.y=.797;

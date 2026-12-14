@@ -659,7 +659,7 @@ WiperSweep windscreen(const Spec& s){
 // Resolve the blade against the actual loft. A rigid pivot straight through
 // this compound curve would cut through the centre and float near each end.
 void buildWiper(Model& m,const Spec& spec,double sweep){
-    if(spec.conventional() && windscreen(spec).offset>0.)return uprightBlades(m,spec,sweep);
+    if(spec.conventional() && windscreen(spec).reach>0.)return uprightBlades(m,spec,sweep);
     if(spec.conventional())return;
     const Skin skin(spec);
     const WiperSweep w=windscreen(spec);

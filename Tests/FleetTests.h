@@ -148,7 +148,8 @@ static void checkBlades(Spec spec){
     }else if(spec.locomotive()){
         assert(path.pair && path.offset>path.reach && path.bottom>2.3 && path.top<3.7);
     }else if(spec.conventional()){
-        assert(path.pair && path.offset>path.reach && path.offset+path.reach<1.4);
+        if(path.pair)assert(path.offset>path.reach && path.offset+path.reach<1.4);
+        else assert(path.offset==0 && path.reach>.48 && path.reach<1.29);
         assert(path.bottom>1.94 && path.top<spec.roof() && path.top-path.bottom>.39);
     }else{
         assert(path.bottom>.46 && path.top<.93 && path.top>path.bottom+.083);
@@ -267,7 +268,8 @@ static void checkFleet(){
             auto variation=s;variation.noseCm=cm;
             assert(valid(variation) && decode(encode(variation),read) && read==variation);
             const bool express=id==Series::E259 || id==Series::Sunrise || id==Series::Rapit ||
-                id==Series::Laview || id==Series::Skyliner || id==Series::Saphir;
+                id==Series::Laview || id==Series::Skyliner || id==Series::Saphir ||
+                id==Series::GSE || id==Series::VSE;
             if(!variation.conventional() || variation.category()==Group::Local ||
                (variation.locomotive() && !variation.steam()) || express)checkBlades(variation);
             if(!variation.conventional())checkStreamliner(variation);
