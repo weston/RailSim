@@ -5,12 +5,13 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { withGame } from './route-browser.mjs';
 import { routes } from './routes.js';
-import { shots } from './route-frames.mjs';
+import { shots, highlight } from './route-frames.mjs';
 
 const {
   OUT = 'BuildLocal/after',
   ROUTES,
   POINTS,
+  GALLERY,
   VIEWS,
   BACK,
   FULL,
@@ -21,8 +22,9 @@ const dir = OUT;
 await mkdir(dir, { recursive: true });
 await withGame(async (page, check) => {
   for (const id of ROUTES?.split(',').map(Number) ?? routes.map((r) => r.id)) {
-    const pairs =
-      POINTS || VIEWS
+    const pairs = GALLERY
+      ? [[highlight(id, !!BACK), 1]]
+      : POINTS || VIEWS
         ? (POINTS ?? '20,45,70')
             .split(',')
             .map(Number)

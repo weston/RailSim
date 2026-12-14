@@ -12,7 +12,7 @@ import { clearance } from './route-clearance.mjs';
 import { checkReflection } from './route-reversal.mjs';
 import { checkStations } from './route-station-checks.mjs';
 import { waterfront } from './route-water-checks.mjs';
-import { shots } from './route-frames.mjs';
+import { shots, galleries } from './route-frames.mjs';
 import { shortProfile, plotIndex } from './route-profile.js';
 import { profile, terrainGrid } from './survey.js';
 import { cameraLocation, skyline, readPeaks, restorePeaks } from './geography.js';
@@ -296,6 +296,15 @@ function measure(run) {
 }
 
 const ids = Object.keys(journeys).map(Number);
+const driverViews = galleries.flatMap(([, , rows]) => rows);
+assert.deepEqual(
+  driverViews.map(([id]) => id).sort((a, b) => a - b),
+  ids,
+  'Two Driver views for every route',
+);
+for (const [id, out, back] of driverViews)
+  for (const point of [out, back])
+    assert.ok(Number.isInteger(point) && point > 0 && point < 100, 'Driver view on ' + id);
 assert.deepEqual(
   ids,
   routes.map((route) => route.id),

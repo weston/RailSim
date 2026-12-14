@@ -213,3 +213,101 @@ export function shots(id) {
     [...new Set([0, ...points, 50, 99])].sort((a, b) => a - b).map((point) => [point, view]);
   return [...series(driver, 1), ...series(outside, 3)];
 }
+
+// One view through the front window in each direction. The approaches
+// differ, so choose the percentages separately for the two journeys.
+// Format per row is [route ID, outbound %, return %].
+export const galleries = [
+  [
+    'Kanto',
+    'Tokyo and the Kanto plain',
+    [
+      [1, 50, 44],
+      [3, 66, 14],
+      [2, 70, 32],
+      [6, 66, 5],
+      [4, 65, 24],
+      [7, 53, 29],
+    ],
+  ],
+  [
+    'North',
+    'Tohoku and Hokkaido',
+    [
+      [8, 42, 60],
+      [9, 60, 40],
+      [10, 47, 36],
+      [11, 76, 50],
+      [12, 26, 9],
+      [13, 20, 74],
+      [14, 45, 40],
+      [15, 54, 32],
+      [16, 26, 32],
+      [50, 70, 24],
+    ],
+  ],
+  [
+    'Chubu',
+    'The mountains and the Sea of Japan',
+    [
+      [17, 40, 45],
+      [18, 16, 64],
+      [19, 68, 24],
+      [20, 42, 71],
+      [21, 40, 50],
+      [22, 44, 28],
+      [23, 72, 32],
+      [24, 45, 28],
+      [25, 20, 44],
+    ],
+  ],
+  [
+    'Kansai',
+    'The Tokaido and Kansai',
+    [
+      [0, 43, 34],
+      [47, 39, 39],
+      [5, 47, 40],
+      [26, 40, 32],
+      [27, 44, 52],
+      [28, 44, 22],
+      [29, 80, 9],
+      [30, 18, 56],
+      [31, 64, 24],
+      [32, 46, 24],
+    ],
+  ],
+  [
+    'West',
+    'The Sanyo coast and Kyushu',
+    [
+      [33, 21, 50],
+      [48, 32, 60],
+      [34, 52, 36],
+      [49, 73, 50],
+      [35, 12, 72],
+      [36, 55, 68],
+      [37, 34, 44],
+      [38, 74, 64],
+      [39, 9, 56],
+      [40, 65, 20],
+    ],
+  ],
+  [
+    'Inland',
+    'Shikoku and the Sanin lines',
+    [
+      [41, 34, 16],
+      [42, 41, 12],
+      [43, 40, 32],
+      [44, 32, 19],
+      [45, 71, 34],
+      [46, 62, 32],
+    ],
+  ],
+];
+
+export function highlight(id, reverse) {
+  const route = galleries.flatMap(([, , rows]) => rows).find(([line]) => line === id);
+  return route[reverse ? 2 : 1];
+}
