@@ -62,12 +62,10 @@ function receipt(shift) {
       <div><small>Arrived at</small><h2>${shift.destination}</h2><strong>+${yen(p.paid)}</strong></div>
       </div>
       ${p.first ? savings(p.cash) : '<div class="rr-pay"><b>Your money</b><b>' + yen(p.cash) + '</b></div>'}
-      ${
-        p.tracks
-          ? `<div class="rr-start">${button('continue', 'return', 'Drive back', 0, 'rr-primary') + button('buildTracks', 'tracks', 'Build', 0, 'rr-primary rr-build')}</div>`
-          : button('continue', 'return', 'Drive back to ' + shift.origin, 0, 'rr-primary')
-      }
-      <div class="rr-options">${button('japan', 'map', 'Map') + (p.shops ? button('garage', 'rail', p.canBuy ? 'Buy a train' : 'Train shop') : '')}</div>
+      <div class="rr-return">
+        ${button('japan', 'map', 'Back to map', 0, 'rr-muted')}
+        ${button('continue', 'return', 'Drive back', 0, 'rr-primary')}
+      </div>
     </section>`;
 }
 

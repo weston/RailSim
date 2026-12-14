@@ -198,7 +198,10 @@ void mantle(Model& m,const Corridor& line,double start,const Tube& arch,bool fir
         double w=steps[i],d=depth(x),s=start+x;
         const double y=w*side;
         double edge=std::clamp((d-hood)/(96.+w*.28),0.,1.);
-        double roof=std::clamp((d-1.)/(hood-1.),0.,1.);
+        // Only the earth directly over the lining has to rise within
+        // one hood length. Let the shoulders climb over a longer run.
+        const double flank=std::clamp((w-r-8.)/67.,0.,1.);
+        double roof=std::clamp((d-1.)/(hood-1.+flank*120.),0.,1.);
         double width=std::min(1.,w/67.);
         const bool local=!line.course.empty();
         const double t=local?line.chainage(s):s,bank=local&&line.returning?-y:y;
@@ -206,14 +209,16 @@ void mantle(Model& m,const Corridor& line,double start,const Tube& arch,bool fir
             .4*std::cos(.18*bank+.235*t)+.37*std::sin(t*.93+bank*.129);
         double swell=std::cos(t*.016-.027*bank)+.53*std::cos(t*.041+.016*bank);
         double skirt=roof*std::clamp((w-r)*.083,0.,1.);
-        double peak=std::min(1.,edge*1.2);
+        const double taper=std::clamp((w-132.)/274.,0.,1.);
+        double peak=std::min(1.,edge*1.2)*(.91-.32*flank)*(1.-taper*taper*(3.-2.*taper));
         double z=-1.13+roof*12.2+skirt*(3.8+5.2*width+detail*2.03)
             +peak*(62.+swell*18.+detail*4.2+width*(25.+swell*11.));
         if(d<hood && i==1)z=std::min(z,4.64);
         // Far outside the portal, back the shoulders with wooded slopes.
         if(w>r+14.){
             double shoulder=std::clamp((w-r-14.)*.017,0.,1.)*roof;
-            z+=shoulder*(36.+12.*swell+detail*3.43);
+            z+=shoulder*(20.+8.*swell+detail*2.55);
+            z+=taper*taper*(3.-2.*taper)*(-1.13-z);
         }
         const auto f=track(s,&line);
         if(local && w>r+13.){
