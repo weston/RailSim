@@ -409,6 +409,7 @@ void railway(Model& m,double start,int span,double offset,const Corridor* path=n
             }
         }
         for(int sign:{-1,1})railHead(m,a,b,sign*.75);
+        if(cell.bed==Bed::DualGauge)railHead(m,a,b,offset?-innerRail:innerRail);
         if(cell.contact!=Contact::Legacy||overhead==2||overhead==inlandSea||overhead==doubleDeck||
            (path&&(path->wetland||(path->provingGround&&s<40))))continue;
         if(i%40==0){
@@ -436,7 +437,10 @@ void railway(Model& m,double start,int span,double offset,const Corridor* path=n
     if(!instanceTies){
         const bool panels=path&&path->panels;
         const double pitch=panels?.625:tieSpacing;
-        for(int i=0;i<int(span/pitch);i++)supportTie(m,line(start+pitch*(i+(panels?.5:0.))),cell.bed);
+        for(int i=0;i<int(span/pitch);i++){
+            auto f=line(start+pitch*(i+(panels?.5:0.)));
+            supportTie(m,seatFrame(f,offset!=0.,cell.bed),cell.bed);
+        }
         if(slab(cell.bed))for(int i=0;i<span;i+=5)
             trackPanel(m,line(start+i+2.5),cell.bed==Bed::FrameSlab);
     }

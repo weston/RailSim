@@ -57,7 +57,9 @@ export function trackwork(core, root, model, tunnelLight) {
   rocks.visible = false;
   rocks.receiveShadow = true;
   root.add(rocks);
-  const meshes = model(core.world('clamp', 0, 0)).children.map(({ geometry, material }) => {
+  const regular = model(core.world('clamp', 0, 0)).children;
+  let dual;
+  const meshes = regular.map(({ geometry, material }) => {
     const group = new T.InstancedMesh(geometry, material, 192);
     group.instanceMatrix.setUsage(T.DynamicDrawUsage);
     group.visible = false;
@@ -79,6 +81,16 @@ export function trackwork(core, root, model, tunnelLight) {
     const first = Math.floor((s.position + offset) / (pitch * 4)) * 4 - count / 2;
     const index = Math.floor(s.position / 160);
     if (route === s.shift && start === first && origin === index && size === count) return;
+    // Keep the same instanced draws and placement buffers. Swap the
+    // reusable clamp geometry only when changing gauge arrangements.
+    if (route !== s.shift) {
+      const shared = s.shift.profile?.[0]?.[9] === beds.dual;
+      if (shared && !dual) dual = model(core.world('clamp', beds.dual, 0)).children;
+      const parts = shared ? dual : regular;
+      meshes.forEach((mesh, i) => {
+        mesh.geometry = parts[i].geometry;
+      });
+    }
     const frames = core.fasteningFrames(first, count);
     if (!frames) {
       rocks.visible = false;
@@ -99,8 +111,7 @@ export function trackwork(core, root, model, tunnelLight) {
           const k = (i * tracks + j) * 16;
           const dst = 16 * rocks.count++;
           rocks.instanceMatrix.array.set(frames.subarray(k, k + 16), dst);
-          if (pitch !== 0.64)
-            for (let a = 0; a < 3; a++) rocks.instanceMatrix.array[dst + a] *= pitch / 0.64;
+          if (pitch !== 0.64) for (let a = 0; a < 3; a++) rocks.instanceMatrix.array[dst + a] *= pitch / 0.64;
         }
       }
       rocks.instanceMatrix.needsUpdate = true;

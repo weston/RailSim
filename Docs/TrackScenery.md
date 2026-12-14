@@ -20,7 +20,8 @@ The [track layout](../Source/kaitrain2/Core/TrackLayout.cpp) keeps the player's 
 | --- | --- |
 | Tokyo → Osaka and Nagoya → Kyoto | Loose stone, two steel rail seats and a cast concrete sleeper. The [Tokaido maintenance team](https://saiyo.jr-central.co.jp/poj/tab_sp/koike.php) describes the ballast on this route. |
 | Tokyo → Yokohama, Chiba → Narita and Okayama → Takamatsu | Raised concrete edges, exposed sleepers and narrow drainage channels on the elevated sections or bridge decks. |
-| Omiya → Sendai, Morioka → Aomori, Aomori → Hakodate and Takasaki → Niigata | Look for the circle at each joint on the solid slabs in snow country. |
+| Omiya → Sendai, Morioka → Aomori and Takasaki → Niigata | Look for the circle at each joint on the solid slabs in snow country. |
+| Aomori → Hakodate | Three rails on each track. The two close together face the middle of the tunnel. |
 | Nagano → Toyama, Toyama → Kanazawa and the newer western high-speed lines | Pairs of openings between the rails in the frame slabs. Exposed sections on the Hokuriku line also use solid panels. |
 | Asahikawa → Wakkanai and Kushiro → Shibecha | Timber sleepers on the open line and concrete by town. [A view from the Soya line](https://note.com/seriese201/n/n34e5bef4bd1d) and [Hokkaido timber history](https://gomenome.jp/others/4854/) informed the shape and finish. |
 
@@ -82,6 +83,12 @@ On Tokyo → Osaka, watch the right-hand window for the [tower north of Kyoto St
 
 On the other side of Tokyo, a shallow bend past the Omiya works opens a view of the steam engine in its brick shelter on the return as well. On the Kofu → Matsumoto ride the line now rounds the moat past the black keep and then the red bridge. See the [castle guide and site plan](https://www.matsumoto-castle.jp/wp/wp-content/themes/m-castle2023/img/info/pamphlet/2026/jp.pdf#page=1).
 
+## Under the strait
+
+Count the rails on the approach to Seikan. [JR Hokkaido](https://www.jrhokkaido.co.jp/network/seikan/02.html) describes how freight trains and the Shinkansen share the tunnel. The [track photograph with gauges](https://www.mlit.go.jp/page/content/001893206.pdf#page=8) and [rail positions](https://www.mlit.go.jp/common/001151881.pdf#page=8) informed the shape. In the game, measure from the inside face of the shared outside rail. The first gap is 1,067 mm and the second is 1,435 mm. Each head has its own seat and fasteners. The short ride represents this shared stretch throughout. Every playable train keeps its usual wheel paths.
+
+In the long Seikan and Kanmon bores, the last visible ring of the lining fades into shadow. The fade recedes as the actual exit comes within range. A [browser check](../Web/route-bore-checks.mjs) changes the colour of the sky behind the tunnel and counts the pixels that change in the cab and Outside. It checks for darkness inside and daylight through both portals.
+
 ## Across Hokkaido
 
 The turn out of Asahikawa opens onto the family of flower bears at [Kitasaito Garden](https://kawatabi-hokkaido.com/2022/03/09/14321/). The two cubs look in different directions along the track. Farther north on the Soya line, two groups of three turbines line up across the grass. This condenses the [Sarobetsu coast and Otonrui wind farm](https://www.north-hokkaido.com/itineraries/detail_10.html) into the train journey. The groups at Hokuei and the Tsugaru Strait keep their staggered spacing.
@@ -103,5 +110,6 @@ Scripts/web.sh test-rides
 source BuildLocal/emsdk/emsdk_env.sh
 export PLAYWRIGHT_BROWSERS_PATH="$PWD/BuildLocal/playwright"
 BEFORE_BUILD="$BEFORE_BUILD" node Web/track-review.mjs
+BEFORE_BUILD="$BEFORE_BUILD" node Web/track-phone-review.mjs
 (cd Docs/Captures/Track && shasum -a 256 -c SHA256SUMS)
 ```

@@ -12,8 +12,14 @@ double bridgeElevation(double fromOkayama);
 // Remaining sections reserve the land beyond the railway for local scenery.
 enum class Land { Survey, Street, Farm, Grass, Yard, Cutting, Hill, Terrace, Canal, Coast, Gorge, Elevated, Shore, Ravine, Paddies };
 enum class Contact { Legacy, Truss, Bracket, Express, Open };
-enum class Bed { Ballast, Direct, FlatSlab, FrameSlab, Timber };
-inline bool slab(Bed bed){return bed==Bed::FlatSlab||bed==Bed::FrameSlab;}
+enum class Bed { Ballast, Direct, FlatSlab, FrameSlab, Timber, DualGauge };
+inline bool slab(Bed bed){return bed==Bed::FlatSlab||bed==Bed::FrameSlab||bed==Bed::DualGauge;}
+// The extra narrow-gauge rail is always on the side facing the other
+// track. Turn the casting around on that track, keeping its top upright.
+inline Frame seatFrame(Frame f,bool other,Bed bed){
+    if(other&&bed==Bed::DualGauge){f.forward=f.forward*(-1);f.left=f.left*(-1);}
+    return f;
+}
 struct Survey {
     double height,heading;
     int structure;

@@ -5,7 +5,7 @@ namespace rail {
 // Direct fixation keeps the familiar concrete sleeper on a narrow raised
 // plinth. The old wood ties on the open Hokkaido stretches are rectangular.
 void supportTie(Model& m,const Frame& f,Bed bed){
-    if(slab(bed))railSeats(m,f);
+    if(slab(bed))railSeats(m,f,bed==Bed::DualGauge);
     else if(bed==Bed::Timber){
         // Use the longitudinal axis for the bevel, so the top of the
         // wood follows the grade just like the instanced casting.

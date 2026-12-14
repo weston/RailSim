@@ -302,12 +302,16 @@ val vergeFrames(int segment){return sampleRoad(segment,true);}
 val tieFrames(int first,int count,double offset,int rows){
     static float frames[16*256*2];
     const double pitch=160./rows;
+    // A dual-gauge ticket uses one three-rail casting throughout. The
+    // 5 m base panels still face forward under both sets of fixings.
+    const Bed bed=rows==32?Bed::FlatSlab:corridor.section(0).bed;
     int n=0;
     for(int i=0;i<count;i++){
         const double s=(first+i+(corridor.panels?.5:0.))*pitch;
         const auto primary=track(s,&corridor);
         for(int j=0;j<corridor.tracks;j++){
             auto f=j?corridor.otherTrack(s,primary):primary;
+            f=seatFrame(f,j!=0,bed);
             f.origin.x+=offset;
             for(auto v:{f.forward,f.left,f.up,f.origin}){
                 frames[n++]=v.x;frames[n++]=v.y;frames[n++]=v.z;frames[n++]=0;
@@ -340,7 +344,7 @@ val panelFrames(int segment){
 val world(std::string kind,int a,int b) {
     if(kind=="sleeper"){
         Model tie;
-        if(a<0||a>int(Bed::Timber))return val::array();
+        if(a<0||a>int(Bed::DualGauge))return val::array();
         const auto bed=Bed(a);
         supportTie(tie,Frame{},bed);
         if(slab(bed))trackPanel(tie,Frame{},bed==Bed::FrameSlab);
@@ -357,7 +361,7 @@ val world(std::string kind,int a,int b) {
         return mesh(part);
     }
     if (kind=="works" && (a==1||a==2) && b>=0 && b<=6) return mesh(buildSteelworks(a,b));
-    if (kind=="clamp") return mesh(buildFastening());
+    if (kind=="clamp") return mesh(buildFastening(a==int(Bed::DualGauge)));
     if (kind=="route" && play.game.line && a>=-8 && a<=int(corridor.distance/160)+8){
         double base=corridor.base;
         corridor.base=a*160.;
@@ -645,7 +649,7 @@ bool useRoute(val args){
             }
             if(p["length"].as<int>()>9){
                 const int bed=p[9].as<int>();
-                if(bed<int(Bed::Ballast)||bed>int(Bed::Timber))return false;
+                if(bed<int(Bed::Ballast)||bed>int(Bed::DualGauge))return false;
                 corridor.terrain.back().bed=Bed(bed);
                 if(slab(Bed(bed)))corridor.panels=true;
             }

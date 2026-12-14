@@ -140,13 +140,26 @@ function rail(road, i) {
   return Array.from(road.slice(1 + i * 6, 7 + i * 6));
 }
 
-// Each casting has a support and a pair of steel rail seats. The streamed
+// Each casting has a support and two or three steel rail seats. The streamed
 // matrices must agree with the survey every 16 m, and with near-field
 // fasteners computed in the current (not the future chunk's) origin.
 const castings = Object.values(beds).map((bed) => core.world('sleeper', bed, 0));
 const surfaces = core.surfaces(0);
 const waterId = surfaces.findIndex((m) => m.name === 'Water');
 for (const casting of castings) assert.equal(casting.length, 2);
+// Trackwork swaps the fastening geometries in place between tickets.
+// Every finish must stay in the same draw slot with three sets of clips.
+const ordinary = core.world('clamp', beds.flat, 0);
+const shared = core.world('clamp', beds.dual, 0);
+assert.deepEqual(
+  shared.map((m) => m.id),
+  ordinary.map((m) => m.id),
+);
+for (const [i, mesh] of shared.entries()) {
+  assert.equal(mesh.indices.length * 2, ordinary[i].indices.length * 3);
+}
+const seats = (bed) => castings[bed].find((part) => surfaces[part.id].name === 'Iron');
+assert.equal(seats(beds.dual).indices.length * 2, seats(beds.flat).indices.length * 3);
 // Put each surface through both detail changes. In particular, a missing
 // top would make all timber sleepers vanish beyond the first cell.
 const checkedTops = new Set();
@@ -166,7 +179,7 @@ function checkTops(chunk, bed, verge) {
     group.userData.ties({ x: 1000 }, phone);
     assert.ok(!seats.visible);
     const reduced = casting.geometry;
-    const panels = bed === beds.frame ? 5 : bed === beds.flat ? 3 : 1;
+    const panels = bed === beds.frame ? 5 : panel(bed) ? 3 : 1;
     assert.equal(reduced.index.count, panels * 6, 'distant rail bed ' + bed);
     for (let i = 0; i < reduced.index.count; i++)
       assert.ok(Math.abs(reduced.attributes.position.getZ(reduced.index.getX(i)) + 0.191) < 0.0001);
@@ -211,7 +224,8 @@ function checkTies(chunk, run, road, verge, label, base) {
       near(normal(f.subarray(8)), 1);
       near(f[0] * f[4] + f[1] * f[5] + f[2] * f[6], 0);
       for (let k = 0; k < 3; k++) {
-        if (!t || d <= level || d >= level + run.approachLength) near(at(4 + k), p[k + 3]);
+        const sign = t && run.profile[chunk][9] === beds.dual ? -1 : 1;
+        if (!t || d <= level || d >= level + run.approachLength) near(at(4 + k), sign * p[k + 3]);
         near(at(12 + k), p[k] + gap * t * p[k + 3], rows === 256 ? 0.001 : 0.0003);
       }
       assert.equal(frames[i + 15], 1);
@@ -481,6 +495,7 @@ for (const id of ids) {
       assert.equal(x[8], y[8]);
       assert.equal(x[9], y[9]);
       assert.ok(Object.values(beds).includes(x[9]));
+      assert.equal(x[9] === beds.dual, id === 12, 'shared rails only on the short Seikan ride');
       assert.ok(Object.values(contact).includes(x[8]));
       if (a.tracks === 1) assert.ok(x[8] === contact.open || x[8] === contact.bracket);
     }

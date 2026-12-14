@@ -381,6 +381,24 @@ static void checkRunningLines(){
         line.course={{132,0,0},{1468,0,0}};
         line.prepare();
         for(auto& cell:line.terrain)cell.contact=Contact::Truss;
+        // Follow the six rail heads on a straight section. Each track
+        // shares the outer rail, leaving 1067 mm and 1435 mm clear.
+        line.panels=true;
+        line.terrain[5].bed=Bed::DualGauge;
+        line.base=800.;
+        const auto shared=buildCorridor(line,5,true);
+        const auto& crowns=shared.meshes.at(RailCrown).vertices;
+        for(int trackId:{0,1}){
+            const double centre=trackId?4.4:0., sign=trackId?-1.:1.;
+            for(double gauge:{0.,1.067+.065,1.435+.065}){
+                const double y=centre+sign*(gauge-.75);
+                for(double edge:{-.023,.023}){
+                    assert(std::any_of(crowns.begin(),crowns.end(),[&](const auto& v){
+                        return std::abs(v.x-80.)<.001&&std::abs(v.y-y-edge)<.0001&&std::abs(v.z)<.0001;
+                    }));
+                }
+            }
+        }
         line.base=160.;
         Model deck;
         formationDeck(deck,line,1);
@@ -419,7 +437,15 @@ static void checkRunningLines(){
             }
         }
     }
-    for(auto bed:{Bed::Ballast,Bed::Direct,Bed::FlatSlab,Bed::FrameSlab,Bed::Timber}){
+    const auto regular=buildFastening(), shared=buildFastening(true);
+    checkMesh(shared);
+    for(auto surface:{Iron,Seal,Rust,Alloy}){
+        const auto& a=regular.meshes.at(surface);
+        const auto& b=shared.meshes.at(surface);
+        assert(3*a.vertices.size()==2*b.vertices.size());
+        assert(3*a.indices.size()==2*b.indices.size());
+    }
+    for(auto bed:{Bed::Ballast,Bed::Direct,Bed::FlatSlab,Bed::FrameSlab,Bed::Timber,Bed::DualGauge}){
         Model piece;
         supportTie(piece,Frame{},bed);
         if(slab(bed))trackPanel(piece,Frame{},bed==Bed::FrameSlab);

@@ -11,9 +11,13 @@ import { matchedRides, FRAMES, OUT, sides } from './track-capture.mjs';
 const track = [
   [1, 51, 54, 'Meeting an E233 over the Tama'],
   [8, 36, 38, 'Solid slabs by the dairy pastures'],
+  [12, 28, 32, 'Three rails under the Tsugaru Strait'],
   [15, 51, 47, 'Timber ties on the way to Wakkanai'],
   [19, 36, 38, 'The recessed panels under the pass'],
   [20, 63, 63, 'A curve on the Hokuriku Shinkansen'],
+  [22, 43, 50, 'Lake Biwa and the fishing stakes'],
+  [26, 40, 49, 'Bentenjima on Lake Hamana'],
+  [47, 36, 51, 'Two railways at Hamamatsu'],
   [41, 44.5, 47, 'Nabeshima on the open span at Seto'],
   [3, 85, 88, 'The lines spread apart before the platform'],
 ];

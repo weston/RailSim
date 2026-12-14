@@ -51,15 +51,19 @@ void concreteTie(Model& m,const Frame& f){
     railSeats(m,f);
 }
 
-void railSeats(Model& m,const Frame& f){
-    for(double y:{-.75,.75})m.beam(Iron,f.point({0,y-.153,-.182}),f.point({0,y+.153,-.182}),.188,.018);
+void railSeats(Model& m,const Frame& f,bool dual){
+    for(double y:{-.75,.75,innerRail}){
+        if(y==innerRail&&!dual)continue;
+        m.beam(Iron,f.point({0,y-.153,-.182}),f.point({0,y+.153,-.182}),.188,.018);
+    }
 }
 
-// One reusable, camera-local assembly for both rails. The stacked plate
-// springs, insulator and nut stay below the running surface on each side.
-Model buildFastening(){
+// One reusable assembly per gauge arrangement. The stacked springs,
+// insulator and nut stay below the running surface on each side.
+Model buildFastening(bool dual){
     Model m;
-    for(double y:{-.75,.75}){
+    for(double y:{-.75,.75,innerRail}){
+        if(y==innerRail&&!dual)continue;
         for(int side:{-1,1}){
             auto p=[&](double d,double z){return V{0,y+d*side,z};};
             m.beam(Seal,p(.072,-.159),p(.168,-.159),.145,.027);

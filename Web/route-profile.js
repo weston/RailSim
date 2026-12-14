@@ -304,15 +304,16 @@ function overhead(route, plan, name, percent) {
 
 // Match Bed in Corridor.h. These are visual references for the condensed
 // lines. The same trains and the same running gauge work on every ticket.
-export const beds = { stone: 0, direct: 1, flat: 2, frame: 3, timber: 4 };
-export const panel = (bed) => bed === beds.flat || bed === beds.frame;
+export const beds = { stone: 0, direct: 1, flat: 2, frame: 3, timber: 4, dual: 5 };
+export const panel = (bed) => bed === beds.flat || bed === beds.frame || bed === beds.dual;
 function formation(id, section, wire) {
   // The Tokaido Shinkansen still has a bed of loose stone. The Akita
   // branch follows the older, conventional railway over the pass.
   if (wire === contact.express && ![0, 27, 47].includes(id)) {
-    if ([8, 9, 11, 12, 17].includes(id)) return beds.flat;
-    if ([18, 19, 20, 21].includes(id) && ['alpine', 'larches', 'cut'].includes(section))
-      return beds.flat;
+    // Compress the shared freight and Shinkansen section into this ticket.
+    if (id === 12) return beds.dual;
+    if ([8, 9, 11, 17].includes(id)) return beds.flat;
+    if ([18, 19, 20, 21].includes(id) && ['alpine', 'larches', 'cut'].includes(section)) return beds.flat;
     return beds.frame;
   }
   if ([15, 50].includes(id) && !['city', 'town', 'tunnel'].includes(section)) return beds.timber;
@@ -320,7 +321,8 @@ function formation(id, section, wire) {
     ['highTown', 'chizuPiers', 'monorail', 'kokura', 'osakaLoop', 'seto'].includes(section) ||
     (id === 6 && ['runway', 'terminal'].includes(section)) ||
     ([1, 2, 3, 28, 29, 32].includes(id) && ['city', 'tama', 'redTruss', 'yodo'].includes(section))
-  ) return beds.direct;
+  )
+    return beds.direct;
   return beds.stone;
 }
 

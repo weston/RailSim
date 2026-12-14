@@ -87,12 +87,14 @@ void buildWetland(Model&,const Corridor&,int segment);
 void railHead(Model&,const Frame&,const Frame&,double y);
 enum class Bed;
 void concreteTie(Model&,const Frame&);
-void railSeats(Model&,const Frame&);
+// With 65 mm crowns, the clear running gauges are 1435 and 1067 mm.
+inline constexpr double innerRail=.75-(1.435-1.067);
+void railSeats(Model&,const Frame&,bool dual=false);
 void supportTie(Model&,const Frame&,Bed);
 void trackPanel(Model&,const Frame&,bool openings);
 void foundationStrip(Model&,const Frame&,const Frame&,Bed);
 void formationDeck(Model&,const Corridor&,int segment);
-Model buildFastening();
+Model buildFastening(bool dual=false);
 Model buildSteelworks(int level,int assembly=0);
 Model buildVessel(bool ferry);
 Model buildHarbour(int style);
