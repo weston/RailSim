@@ -19,7 +19,9 @@ The canopy atlas (`leaves_*`) combines the Tree Small 02 leaves with original br
 
 The web build packs `sky.hdr`, `Commuters.bin` and `Outfits.bin` into `Daylight.bin`, `Faces.bin` and `Clothes.bin`. `Web/assets-build.mjs` verifies the reconstructed half-float lighting texture and passenger data before packaging. [fflate 0.8.2](https://github.com/101arrowz/fflate/tree/v0.8.2) decodes the detailed terrain and provides a fallback on devices without native stream decompression. Its MIT license is included in `vendor/FFLATE-LICENSE.txt` and the standalone HTML file.
 
-Textures are 1k JPEG color, tangent normals (DirectX for Unreal, OpenGL for Mac) and roughness. All rail vehicles, buildings, track and landscape geometry are original procedural work. [Tokyo Station reference photo](https://commons.wikimedia.org/wiki/File:Shinkansen_E5_at_Tokyo_Station_2025-03-13.jpg) was used for visual review only and is excluded from the game and repository.
+Textures are 1k JPEG color, tangent normals (DirectX for Unreal, OpenGL for Mac) and roughness. `Web/texture-build.mjs` optimizes the Huffman codes in the staged copies of these maps. The build checks all coefficients and headers, and browser tests compare every decoded pixel against the source art.
+
+All rail vehicles, buildings, track and landscape geometry are original procedural work. [Tokyo Station reference photo](https://commons.wikimedia.org/wiki/File:Shinkansen_E5_at_Tokyo_Station_2025-03-13.jpg) was used for visual review only and is excluded from the game and repository.
 
 The original Aobane test sign and Midori Line signs for Aobane and Hinode use macOS system text drawing. Run Scripts/Sign.swift with Swift on macOS, passing Aobane, Midori or Hinode as the first argument to regenerate that PNG. No font files are bundled.
 
