@@ -25,6 +25,7 @@ public:
     bool cityRenderer=false;
     int seed=0,departure=0,arrival=0,tracks=1;
     std::array<int,2> industry{};
+    std::array<int,2> works{};
     bool urban(int segment)const;
     void prepare();
     V point(double s)const;

@@ -2,6 +2,8 @@
 
 ## Playable now
 
+The Japan campaign has freight-fed steelworks, a two-day production forecast, buyer choice, a delivery milestone and a second furnace upgrade. The yard and its machinery appear on the 3D route. A player can inspect a working shift and take over the actual departing service.
+
 The web release adds stereo field recordings, moving train sounds, acoustic transitions and lighting at individual tunnel portals. National routes have local 3D fasteners, gravel and tunnel fittings. The native build shares the sleeper and rail sections and uses synthesized locomotive audio.
 
 The Tokaido service offers two photo trips using the operating timetable. The browser renders a moving skyline from the Japanese elevation grid with a higher resolution inset around Mount Fuji and new Shizuoka fields. Players can revisit saved shots through Goals.

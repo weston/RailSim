@@ -24,6 +24,10 @@ For local server play, double-click **Play DreamRail Web.command** on Mac. The f
 
 See the [browser build guide](Docs/Web.md) for setup, limitations and automation.
 
+For a freight challenge, open **Company → Steelworks**, start the Tokyo–Chiba service and choose a site. [Turn deliveries into rail or sell parts](Docs/Japan.md#turn-freight-into-rail), then visit the working yard on your EF210.
+
+![Tokyo rolling mill as seen from the railway](Docs/Captures/Tokyo-works.jpg)
+
 ![Browser gallery](Docs/Captures/WebGallery.jpg)
 
 ![Two company trains passing on the Mac build](Docs/Captures/PassingUI.png)

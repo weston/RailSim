@@ -748,7 +748,9 @@ Model buildCorridor(const Corridor& path,int segment){
             }
             continue;
         }
-        if(side<0 && urban && block>=0 && block<industry){
+        // Leave the frontage by the platform for an operating steel mill.
+        int yard=block-(path.works[remaining>start?0:1]?2:0);
+        if(side<0 && urban && yard>=0 && yard<industry){
             freightYard(m,track(start+80,&path),industry);
             continue;
         }

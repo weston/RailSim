@@ -5,6 +5,7 @@ import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { readFile } from 'node:fs/promises';
 import { postcardTest } from './postcard-test.mjs';
+import { industryTest } from './industry-test.mjs';
 import { chromium, webkit } from 'playwright-core';
 
 const server = spawn('python3', ['Scripts/web_server.py', 'serve', '0'], {
@@ -493,6 +494,7 @@ try {
       console.log(engine.name(), 'trip resume, weather, separate saves and second tab protection passed');
       await context.close();
       await postcardTest(browser, url, engine.name());
+      await industryTest(browser, url, engine.name());
     } finally {
       await browser.close();
     }

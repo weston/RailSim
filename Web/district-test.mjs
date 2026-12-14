@@ -60,6 +60,26 @@ export function districtChecks() {
   assert.deepEqual(skyline(neighborhood(road, run, 0, true)), layout);
   assert.notDeepEqual(skyline(neighborhood(road, { ...run, origin: 'Nagoya' }, 0)), layout);
   assert.ok(neighborhood(road, { ...run, industry: [1, 1] }, 0).buildings < data.buildings);
+  const district = neighborhood(road, { ...run, works: [1, 0] }, 0);
+  assert.ok(district.buildings < data.buildings);
+  // Keep towers out of the rolling mill, including a return journey that
+  // straddles two chunks. A second furnace fits inside the original site.
+  function obstructions(d, offset = 0) {
+    const v = d.vertices;
+    for (let i = 0; i < v.length; i += stride) {
+      const x = offset ? offset - v[i] : v[i],
+        y = v[i + 1];
+      if (x > 4 && x < 156 && y < -25 && y > -116 && v[i + 2] > 2) return true;
+    }
+    return false;
+  }
+  assert.ok(obstructions(data));
+  assert.ok(!obstructions(district));
+  assert.deepEqual(neighborhood(road, { ...run, works: [2, 0] }, 0), district);
+  for (const id of [3217, 3218]) {
+    const town = neighborhood(road, { ...reverse, works: [0, 2] }, id);
+    assert.ok(!obstructions(town, 515000 - id * 160));
+  }
   const town = { ...run, start: 0 };
   assert.ok(neighborhood(road, town, 0).buildings < data.buildings);
   console.log('City geometry, independent lots, growth, yard clearances and matching return journey passed');

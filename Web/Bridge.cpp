@@ -212,6 +212,7 @@ val fasteningFrames(int first,int count){
 }
 
 val world(std::string kind,int a,int b) {
+    if (kind=="works" && (a==1||a==2) && b>=0 && b<=6) return mesh(buildSteelworks(a,b));
     if (kind=="clamp") return mesh(buildFastening());
     if (kind=="route" && play.game.line && a>=-8 && a<=int(corridor.distance/160)+8){
         double base=corridor.base;
@@ -394,6 +395,8 @@ bool useRoute(val args){
     corridor.seed=args["seed"].as<int>();
     if(!args["industry"].isUndefined())for(int i=0;i<2;++i)
         corridor.industry[i]=std::clamp(args["industry"][i].as<int>(),0,3);
+    if(!args["works"].isUndefined())for(int i=0;i<2;++i)
+        corridor.works[i]=std::clamp(args["works"][i].as<int>(),0,2);
     corridor.departure=std::clamp(args["start"].as<int>(),0,6);
     corridor.arrival=std::clamp(args["end"].as<int>(),0,6);
     for(int i=0;i<data["length"].as<int>();++i){

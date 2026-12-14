@@ -1665,7 +1665,11 @@ button.jp-primary {
     opacity: 0.98;
   }
   #japan[data-sheet='open'] #jp-alert {
-    bottom: 5px;
+    bottom: 59px;
+    padding: 6px 10px;
+    max-width: 94%;
+    max-height: calc(100% - 60px);
+    overflow: hidden;
   }
   #japan[data-sheet='open'] #jp-clock {
     bottom: 4px;
@@ -2513,5 +2517,278 @@ button.jp-primary {
   }
   #jp-vista .jp-trip-service {
     padding: 9px 0;
+  }
+}
+
+/* Production is a decision on a line, with the same cash and clock. */
+#japan .jp-yard-badge svg {
+  color: #ffd07a;
+}
+#japan .jp-steel-link {
+  display: grid;
+  grid-template-columns: 78px 1fr auto;
+  width: 100%;
+  text-align: left;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 6px 13px 6px 6px;
+  color: white;
+  background: linear-gradient(112deg, #234054, #0d2937);
+  border-radius: 15px;
+}
+.jp-steel-link img {
+  height: 59px;
+  width: 100%;
+  object-fit: cover;
+  border-radius: 10px;
+}
+.jp-steel-link small {
+  display: block;
+  color: #ffdba4;
+  font-size: 13px;
+  font-weight: 550;
+  margin-top: 4px;
+}
+.jp-mill-name {
+  gap: 9px;
+}
+.jp-mill-name select,
+.jp-buyer select {
+  color: var(--ink);
+  border: 1px solid #cedde4;
+  border-radius: 12px;
+  padding: 0 10px;
+  min-width: 0;
+  max-width: 52%;
+  background: white;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 650;
+  height: 44px;
+  text-overflow: ellipsis;
+}
+.jp-mill-shot {
+  position: relative;
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  height: clamp(108px, 19vh, 196px);
+  margin: 12px 0;
+  overflow: hidden;
+  border-radius: 17px;
+  padding: 10px;
+  isolation: isolate;
+  color: white;
+  background: #133241;
+}
+.jp-mill-shot img,
+.jp-mill-shot::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 35%;
+}
+.jp-mill-shot::after {
+  content: '';
+  background: linear-gradient(transparent 35%, #051f2bd9);
+}
+.jp-mill-shot.built {
+  height: clamp(96px, 14vh, 140px);
+  border-radius: 17px 17px 0 0;
+  margin-bottom: 0;
+}
+.jp-mill-shot b,
+.jp-mill-flow span,
+.jp-mill-meter b,
+.jp-buyer span,
+#jp-works .jp-caption span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.jp-mill-shot b {
+  margin: 0 0 5px 3px;
+  font-size: 15px;
+  text-shadow: 0 1px 7px #001d2d;
+}
+.jp-mill-shot button {
+  background: #092a3bf5;
+  border: 1px solid #ffffff66;
+  color: white;
+  border-radius: 26px;
+  padding: 0 15px;
+  font-size: 14px;
+}
+.jp-mill-shot button svg {
+  color: #91ffdc;
+}
+.jp-mill-flow {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr auto 1fr;
+  align-items: center;
+  background: #e1ebf0;
+  color: var(--ink);
+  border-radius: 16px;
+  padding: 12px 4px;
+  margin: 12px 0;
+}
+.jp-mill-flow span {
+  flex-direction: column;
+  gap: 4px;
+  text-align: center;
+}
+.jp-mill-flow svg {
+  width: 23px;
+  height: 23px;
+  stroke-width: 1.75;
+}
+.jp-mill-flow > svg {
+  color: #77919d;
+  width: 16px;
+}
+.jp-mill-flow small,
+.jp-output small {
+  font-size: 12px;
+  font-weight: 510;
+  color: var(--muted);
+}
+.jp-mill-flow .jp-mill-heat svg {
+  color: #b65513;
+  fill: #ffbc5c;
+}
+.jp-mill-meter {
+  background: #133241;
+  padding: 13px 16px 15px;
+  border-radius: 0 0 17px 17px;
+  color: #edf9fc;
+  font-size: 14px;
+}
+.jp-mill-meter .jp-between {
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.jp-mill-meter.is-firing .jp-between {
+  color: #ffcf8d;
+}
+.jp-mill-meter .jp-bar {
+  background: #ffffff30;
+}
+.jp-mill-stock,
+.jp-products {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.jp-mill-stock small {
+  color: #b4d5e4;
+}
+.jp-mill-stock b {
+  font-size: 18px;
+  margin: 4px 0 6px;
+}
+.jp-mill-stock .jp-bar {
+  height: 4px;
+}
+.jp-products {
+  grid-template-columns: 1fr 1fr;
+  margin: 0;
+}
+#japan .jp-output {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid #dae6ea;
+  white-space: normal;
+}
+.jp-output span {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 5px;
+}
+.jp-output span > svg + svg {
+  color: #006a52;
+  stroke-width: 3;
+}
+.jp-output strong {
+  font-size: 19px;
+  margin-top: 8px;
+  border-top: 1px solid #849ba54d;
+  padding-top: 9px;
+}
+.jp-buyer {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin: 12px 0;
+  font-size: 14px;
+}
+.jp-buyer select {
+  max-width: none;
+  flex: 1;
+}
+#jp-works {
+  width: min(430px, 94vw);
+  padding: 12px 18px 18px;
+  color: var(--ink);
+  background: var(--frost);
+  border: none;
+  margin: auto;
+  border-radius: 22px;
+  max-height: 93dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#jp-works::backdrop {
+  background: #041921bf;
+  backdrop-filter: blur(6px);
+}
+#jp-works h2 {
+  font-size: 21px;
+}
+#jp-works .jp-caption {
+  margin-top: 9px;
+}
+#jp-works .jp-caption svg {
+  width: 13px;
+  height: 13px;
+}
+#jp-works .jp-primary:not(:has(.jp-rails)) {
+  justify-content: center;
+}
+@media (max-width: 415px), (max-height: 570px) {
+  #jp-works {
+    padding: 5px 12px 12px;
+  }
+  #jp-works h2 {
+    font-size: 18px;
+  }
+  .jp-mill-flow {
+    margin: 8px 0;
+    padding: 8px 3px;
+    font-size: 14px;
+  }
+  #japan .jp-output {
+    padding: 9px 10px;
+    font-size: 15px;
+  }
+  .jp-mill-name select {
+    max-width: 49%;
+  }
+  .jp-buyer {
+    gap: 6px;
+  }
+  .jp-mill-shot button {
+    padding: 0 10px;
+  }
+  .jp-mill-meter {
+    padding: 11px;
   }
 }

@@ -97,6 +97,19 @@ static void checkCorridor(){
     path.base=2400;
     assert((path.point(2530)+V{2400,0,0}-a).norm()<1.e-6);
     path.base=0;
+    {
+        auto mill=buildSteelworks(1);
+        checkMesh(mill);
+        auto extended=buildSteelworks(2);
+        checkMesh(extended);
+        assert(extended.triangles()>mill.triangles());
+        for(const auto& surface:extended.meshes)
+            for(auto v:surface.second.vertices){
+                assert(std::abs(v.x)<80 && v.y<=-23 && v.y>=-117);
+                assert(v.z>=-1 && v.z<49);
+            }
+        for(int assembly=1;assembly<=6;++assembly)checkMesh(buildSteelworks(1,assembly));
+    }
     auto quiet=buildCorridor(path,0);
     checkMesh(quiet);
     assert(quiet.meshes.count(Paving) && quiet.meshes.count(Crown));

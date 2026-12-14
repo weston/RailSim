@@ -25,6 +25,7 @@ import {
 import { routes as stock, cities as hubs, destinations } from './routes.js';
 import * as dispatch from './dispatch.js';
 import { atPlace, validPostcards } from './landmarks.js';
+import { loadParts, pricePerTonne, supply, forge, validWorks, freightStock } from './steel.js';
 
 export const DAY = 120;
 export const rates = [0, 1, 4, 12];
@@ -35,6 +36,13 @@ const seasons = [
   ['Port', 'Export week'],
   ['Express', 'Holiday week'],
   ['Airport', 'Travel week'],
+];
+const shipmentGoal = [
+  'Ship 500 t of parts',
+  (g) => Object.values(g.s.works ?? {}).reduce((sum, w) => sum + w.sold, 0),
+  500,
+  28000,
+  2,
 ];
 const goals = [
   ['Open a second line', (g) => g.count, 2, 26000, 2],
@@ -51,6 +59,7 @@ const goals = [
   ['Run a circular service', (g) => +g.lines.some((l) => l.fleet.some((t) => t.loop)), 1, 74000, 5],
   ['Reach 10 cities', (g) => g.hubs.size, 10, 95000, 6],
   ...destinations.map((city) => ['Reach ' + city, (g) => +g.hubs.has(city), 1, 125000, 8]),
+  shipmentGoal,
 ];
 export const supplyCost = 48000;
 export const supplyTonnes = 1800;
@@ -293,6 +302,9 @@ export class Network {
       done: this.s.awards.includes(i),
     }));
   }
+  get steelOrder() {
+    return this.rewards[goals.indexOf(shipmentGoal)];
+  }
   reindex() {
     this.byId = new Map();
     this.table = null;
@@ -366,7 +378,10 @@ export class Network {
     const prior = this.routes[t.edge],
       source = t.reverse ? prior.b : prior.a;
     const wait = this.s.towns[source][this.models[t.model].freight ? 'depot' : 'wait'];
-    let local = t.load;
+    // A cancelled steel shipment returns to its original yard. Returning it
+    // to the ordinary queue would create raw freight and lose the sale.
+    if (t.parts) this.s.works[source].stock += t.parts;
+    let local = t.load - (t.parts ?? 0);
     for (const [dest, n] of Object.entries(t.through)) {
       wait[dest] = (wait[dest] || 0) + n;
       local -= n;
@@ -542,6 +557,7 @@ export class Network {
   // Single-line blocks and station slots are shared by every shuttle and
   // visiting service. Waiting trains retain only through bookings.
   release(t) {
+    delete t.parts;
     delete t.precise;
     delete t.speed;
     t.waiting = true;
@@ -584,6 +600,7 @@ export class Network {
     delete t.speed;
     t.waiting = false;
     t.ticks = 0;
+    if (m.freight) loadParts(this, t, from, m.capacity);
     const vacant = m.capacity - t.load;
     if (vacant && Object.keys(m.freight ? origin.depot : origin.wait).length)
       boardConnections(
@@ -595,7 +612,7 @@ export class Network {
     const local = Math.min(m.capacity - t.load, Math.floor(queue[+m.freight]));
     t.load += local;
     queue[+m.freight] -= local;
-    const left = queue[+m.freight];
+    const left = queue[+m.freight] + (m.freight ? freightStock(this, from, r.id) : 0);
     departure(
       this,
       l,
@@ -607,6 +624,7 @@ export class Network {
     const stats = this.service(r, m, l.fare, t.load);
     t.duration = t.pattern === 1 ? Math.max(3, Math.floor(stats.duration * 0.85)) : stats.duration;
     t.pay = Math.round((t.load * stats.unit * (t.loop ? 1.3 : 1)) / 1000);
+    if (t.parts) t.pay += t.parts * pricePerTonne(r);
     t.wear += r.km;
     const service = t.wear >= 3000;
     t.cost =
@@ -646,6 +664,7 @@ export class Network {
     else {
       const last = industrialLevel(dest);
       dest.delivered += final;
+      supply(this, t, r, to, final);
       if (last < industrialLevel(dest)) this.events.push(to + ' expanded · +12% base outbound freight');
     }
     if (next) {
@@ -687,6 +706,7 @@ export class Network {
   }
   step(held) {
     const s = this.s;
+    forge(this);
     if (s.clock % DAY === 0) this.table = null;
     if (s.clock % 12 === 0) addDemand(this);
     const clock = s.clock % DAY;
@@ -966,6 +986,7 @@ export class Network {
       }
       if (routes.slice(stock.length).some((r) => !used.has(r.id))) return false;
       if (!validPostcards(s.album, s.clock, this.models)) return false;
+      if (!validWorks(s, routes, used, reached, this.models)) return false;
       if (s.resume !== undefined) {
         const resume = s.resume;
         if (
@@ -982,6 +1003,19 @@ export class Network {
           return false;
         const train = s.lines.find((l) => l.id === resume.home)?.fleet[resume.slot];
         if (!train || train.waiting) return false;
+        if (resume.yard !== undefined) {
+          const start = routes[train.edge][train.reverse ? 'b' : 'a'];
+          if (
+            resume.yard !== true ||
+            resume.platform ||
+            resume.view !== 6 ||
+            train.precise ||
+            train.ticks ||
+            !s.works?.[start] ||
+            !this.models[train.model].freight
+          )
+            return false;
+        }
         if (
           resume.landmark !== undefined &&
           (resume.platform || resume.view !== 6 || !atPlace({ routes }, train, resume.landmark))

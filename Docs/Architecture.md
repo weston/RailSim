@@ -10,6 +10,10 @@ Aobane is a fictional Japanese station on a dedicated test track. A single known
 
 ## Responsibilities
 
+[steel.js](../Web/steel.js) owns per-station inventory, batch progress and freight dispatch. Freight delivered to its final station may supply a furnace. Manufactured parts use real train capacity and can never become raw stock. Space is reserved for every in-flight order until delivery in case a schedule edit recalls the train. The save validator checks the mass balance across the fleet, stock, deliveries, production history and elapsed time.
+
+[steel-plan.js](../Web/steel-plan.js) uses temporary companies to compare two days of output and find a real freight departure. Travel commits only against an unchanged snapshot. [Steelworks.cpp](../Source/DreamRail/Core/Steelworks.cpp) builds the plant and its moving assemblies. [steel-yard.js](../Web/steel-yard.js) positions those meshes by the rail frames and reads production state. The crane's visual cycle is independent of the simulation clock.
+
 The national campaign uses [through.js](../Web/through.js) for linear out-and-back services. The outbound legs form a simple path containing the home corridor. The return trip mirrors every direction. Both edge and direction identify the next leg. A train keeps its home slot when visiting another line. Each track can also stay open without a resident train. Saving verifies the ordered path, track ownership, compatibility, platform length and any deferred edit before replacing the live company.
 
 [lineplanner.js](../Web/lineplanner.js) compares two isolated copies over exactly one day. Plans spend available resources only on confirmation. The live train keeps its block, load, progress and pending payment. Through reservations keep their destination and occupy seats while waiting. A new departure sells only the remaining places. The company counts each traveller or tonne once on completion, while line throughput and fares accrue on each leg.

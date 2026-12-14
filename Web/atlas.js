@@ -395,7 +395,8 @@ export function createAtlas(canvas, game, pick) {
     const big = featured && (stops || z >= 2.2) && h > 182;
     const size = (big ? 16 : featured ? 14 : z > 2 ? 13 : 12) - (w < 530 ? 1 : 0);
     g.font = (featured ? '750 ' : '650 ') + size + 'px system-ui';
-    const width = g.measureText(name).width + (big ? 24 : 6),
+    const industrial = big && game.s.works?.[name] && !stops;
+    const width = g.measureText(name).width + (big ? 24 : 6) + (industrial ? 21 : 0),
       height = big ? 32 : size + 6;
     const side = x > w * 0.68 ? -1 : 1;
     const gap = height / 2 + (stops ? 20 : big ? 16 : 7);
@@ -455,7 +456,17 @@ export function createAtlas(canvas, game, pick) {
         g.strokeText(name, a, b + size * 0.34);
       }
       g.fillStyle = ink;
-      g.fillText(name, a, b + size * 0.34);
+      if (industrial) {
+        g.save();
+        g.translate(a - width / 2 + 10, b - 8);
+        g.fillStyle = '#ffc35b';
+        g.fill(
+          new Path2D('M0 15V6L5 3V7L10 4V7L12 5V1H15V15ZM3 10V12H5V10ZM7 10V12H9V10ZM11 10V12H13V10Z'),
+          'evenodd',
+        );
+        g.restore();
+      }
+      g.fillText(name, a + (industrial ? 10 : 0), b + size * 0.34);
       return;
     }
   }

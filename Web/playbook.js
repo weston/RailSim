@@ -58,7 +58,11 @@ export function cover(g, l, i = 0, compact = false, viewed = l) {
   const label = compact ? 'line:' + viewed.id : 'service:' + l.id + ':' + i;
   const service = t.stops ? t.stops[0].from + ' ↔ ' + t.stops[t.stops.length / 2 - 1].to : title(r);
   const heading = compact && viewed !== l ? title(g.routes[viewed.id]) : service;
-  const life = t.waiting ? 'Waiting' : m.freight ? n(t.load) + ' t' : n(t.load) + ' riders';
+  const life = t.waiting
+    ? 'Waiting'
+    : m.freight
+      ? n(t.load) + ' t' + (t.parts ? ' · ' + n(t.parts) + ' t parts' : '')
+      : n(t.load) + ' riders';
   const vista = places.find((p) => tours(t, p));
   return `<section class="jp-cover ${compact ? 'is-compact' : ''}">
     ${btn(
@@ -68,7 +72,7 @@ export function cover(g, l, i = 0, compact = false, viewed = l) {
     <span class="jp-cover-text"><small>${m.title} · ${viewed === l ? life : 'Visiting service'}</small><b>${heading}</b></span>${icon('right')}`,
       'jp-photo',
     )}
-    ${vista ? btn('scenic:' + vista.id + ':' + l.id + ':' + i, icon('camera') + vista.short, 'jp-scenic', false, 'Photograph ' + vista.name) : ''}
+    ${m.freight ? btn('works:' + (g.s.works?.[r.b] && !g.s.works?.[r.a] ? r.b : r.a), icon('works') + 'Steelworks', 'jp-scenic jp-yard-badge') : vista ? btn('scenic:' + vista.id + ':' + l.id + ':' + i, icon('camera') + vista.short, 'jp-scenic', false, 'Photograph ' + vista.name) : ''}
     ${trainProgress(r, t)}
     ${controls(l, i, canBoard(g, t))}</section>`;
 }

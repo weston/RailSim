@@ -6,7 +6,8 @@ enum Surface {
     Paint, Shell, Stripe, Glazing, Seal, Silver, Alloy, Iron, Rubber, Light, RedLight,
     Linen, Fabric, Carpet, Oak, Console, Display, Concrete, Gravel, Grass, Tile, Yellow, Rust,
     Roof, Zinc, Blue, Moss, Pine, Leaf, SunLeaf, Field, Water, Timber, Plaster, Shadow, Needles, Board, Body, Midori, Hinode, Panel, Paving, Crown, Meadow, Fixtures, Asphalt, Shade, Tea, Furrow,
-    Lining, Headwall, Bank, StripLamp, PortalName, RailCrown, RailWeb, Sleeper, Roadbed, Count
+    Lining, Headwall, Bank, StripLamp, PortalName, RailCrown, RailWeb, Sleeper, Roadbed,
+    Siding, DustSteel, MillGlass, HotSteel, Hoist, Brick, MillSign, Count
 };
 struct PBR { const char* name; unsigned rgb; float metal,rough,alpha=1,glow=0; const char* map=""; };
 PBR material(Surface id,const Spec& spec);
@@ -58,6 +59,7 @@ void buildTunnel(Model&,const Corridor&,int segment);
 void railHead(Model&,const Frame&,const Frame&,double y);
 void concreteTie(Model&,const Frame&);
 Model buildFastening();
+Model buildSteelworks(int level,int assembly=0);
 inline constexpr double tieSpacing=.64;
 inline std::array<double,4> axles(const Spec& s){
     double offset=s.conventional()?3.15:4.7;

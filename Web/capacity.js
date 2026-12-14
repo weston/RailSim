@@ -1,4 +1,5 @@
 import { serves } from './through.js';
+import { freightStock } from './steel.js';
 
 // Capacity is observed at the loading platform. The rolling window follows
 // the physical track even when a service's home station is on another line.
@@ -101,7 +102,7 @@ export function connectionsWaiting(g, l, reverse, freight) {
   const r = g.routes[l.id],
     from = reverse ? r.b : r.a;
   const pool = g.s.towns[from][freight ? 'depot' : 'wait'];
-  let units = 0;
+  let units = freight ? freightStock(g, from, l.id) : 0;
   const paths = (freight ? g.shipments : g.trips).get(from);
   for (const name of Object.keys(pool)) {
     const next = paths?.get(name)?.legs[0];

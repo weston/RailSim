@@ -77,7 +77,7 @@ async function play() {
         progress('Preparing city and countryside lighting');
         await scene.preload();
       }
-      if (run?.lookout) film.toggle(true);
+      if (run?.lookout && !run.yard) film.toggle(true);
     } catch (e) {
       film.toggle(false);
       console.error(e);
@@ -378,6 +378,7 @@ async function play() {
     if (places?.open) return;
     if (event.metaKey || event.ctrlKey || event.altKey || opening) return;
     if (onMap) {
+      if (event.target.closest('select')) return;
       if (event.code === 'Space' && event.target.closest('button')) return;
       if (!event.repeat) japan.shortcut(event.code);
       return;

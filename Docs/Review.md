@@ -1,5 +1,11 @@
 # Build review · Aobane
 
+## Steelworks · December 2026
+
+The [rolling mill](Captures/Tokyo-works.jpg) and [night shift](Captures/Tokyo-steel.jpg) are in-engine captures with two furnaces. The [Kimitsu works overview](https://www.nipponsteel.com/company/publications/works_brochure/east_nippon_kimitsu_en.pdf#page=2) provided a visual reference for the arrangement of sheds, pipes, stacks and storage. The larger industrial complex is compressed into a single fictional city block. The volumes, conversion rate and buyers are game rules. The crane moves slabs between rollers, with heat reflected on the apron. The hall still has repeated bays and limited interior detail. The pillar shadows and reflections are approximations. The public road and railway are modeled, while the mill itself is viewed from the train or a flying camera.
+
+On the development M4, `VIEW=yard REPEATS=2 Scripts/web.sh profile` opened a Creative company, ordered an EF210 and visited Tokyo with two active furnaces. Chrome rendered 264 intervals per lighting preset per run at 2560 × 1440. Day, sunset, night and rain each measured 16.7–16.8 ms p95 with no interval over 50 ms. Local scene load took about 1.1 seconds. These results measure a stopped train and an operating yard. They exclude internet download times and physical phone thermal limits.
+
 ## Under the mountains · December 2026
 
 The [tunnel](Captures/Tokaido-tunnel.jpg) and [track](Captures/Tokaido-rail.jpg) are captures from the browser game. The test camera sits at 137.193 km and 129.89 km on the Tokyo to Osaka line. The covered portals and concrete lining draw on [JRTT construction examples](https://www.jrtt.go.jp/english/asset/Railway%20Construction.pdf#page=29) and [Shinkansen hood photographs](https://www.jstage.jst.go.jp/article/jsmeb/49/3/49_3_761/_pdf#page=2). The repeatable portal shape, rounded numbers, fixed lighting intervals and uniform wall wear remain visible simplifications. The signs count stretches of tunnel in the game survey. They do not represent official Japanese tunnel names or surveyed lengths.

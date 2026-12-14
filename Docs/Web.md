@@ -87,6 +87,7 @@ Run from the repository root in Bash on a Mac with Git, Python 3 and curl. The b
 | `Scripts/web.sh serve` | Same server at [127.0.0.1:8787](http://127.0.0.1:8787/) without opening a window |
 | `Scripts/web.sh build` | Rebuilds the static distribution in `BuildLocal/Web` |
 | `VIEW=aisle Scripts/web.sh profile` | Checks 1440p frame timing while looking down a full N700S carriage |
+| `VIEW=yard Scripts/web.sh profile` | Visits a working steelworks at 1440p and measures day, sunset, night and rain |
 | `VIEW=fuji Scripts/web.sh profile` | Measures the same speeds starting by the Shizuoka tea fields and continuing through tunnel transitions |
 | `Scripts/web.sh package` | Creates a single portable `BuildLocal/DreamRail.html` |
 | `Scripts/web.sh test` | Runs the Japan campaign, Midori, driving, rendering and save tests in installed Google Chrome |

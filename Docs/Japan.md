@@ -24,6 +24,25 @@ The first photo at each location grants one rail. Further visits update the prin
 4. New lines attract residents at both ends. Customers arriving by rail create demand for onward trips. A growing interchange can make a previously quiet branch worthwhile. Each week one market gets a 40% demand boost. Check **Company** to see which market is busy.
 5. Use **4×** or **12×** to run faster. The company earns money on arrival, after the driver, energy and maintenance costs. You earn one unit of rail per day, plus one for every 1,800 tonnes delivered. You can also buy three units for ¥48 million. In Easy mode, if cash is negative at day end, a recovery grant preserves the company.
 
+## Turn freight into rail
+
+1. Open **Company → Steelworks** and pick **Tokyo – Chiba**. Use **Build & run** to send the EF210 out. If you already own a freight train, tap **Steelworks** on its card.
+2. Choose the station at the top of the panel. A new plant costs ¥42 million and two rail. Tap **Build steelworks** to try both products over the next two days. The preview pauses the clock. Select a product and press **Build here** to commit.
+3. Run the railway. Each batch uses 240 tonnes of arriving freight and ¥800,000 of power. A furnace needs 12 game hours per batch. Switch the next batch at any time.
+
+| Product | Where it goes | When it pays |
+| --- | --- | --- |
+| Make rail | Your supply for new lines | One rail when a batch finishes |
+| Sell parts | A buyer on an outgoing freight service | 96 tonnes per batch. The company earns the displayed bonus per tonne on arrival. |
+
+Parts take up to half of each departing freight train. A high price per tonne can still be a poor deal when the trains are too infrequent. Try a different buyer, add another freight service, or switch to rail while the backlog clears. Sales already aboard a train continue to their original buyer. The parts bonus in the steelworks panel includes the extra payment less power. The line's accounts also include ordinary freight and train operating costs.
+
+Deliver 500 tonnes of parts across all your sites to earn a one-time ¥28 million and two rail. A second furnace costs ¥66 million and three rail. It doubles the storage limit and halves batch time. Check the preview against the one-furnace output before investing.
+
+**Visit yard** shows an upcoming freight departure, favoring a time when the furnaces are running. Confirm the change in time and funds to start in **Fly**. Switch to the cab to drive that train or use **Japan** to return to management. The route and its cargo stay in your company.
+
+![Bridge crane moving a steel slab on the night shift](Captures/Tokyo-steel.jpg)
+
 ## Three ways to start
 
 | First move | What to weigh |

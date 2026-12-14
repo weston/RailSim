@@ -4,6 +4,7 @@ import { districts } from './metropolis.js';
 import { streets } from './life.js';
 import { woodland } from './woodland.js';
 import { darkness } from './underground.js';
+import { steelYard } from './steel-yard.js';
 
 function sign(base, city, next) {
   const canvas = stationSign(document.createElement('canvas'), city, next);
@@ -70,6 +71,7 @@ export function streaming(core, root, model, base, scene, sun, faces, canopy) {
   }
   function discard(id, group) {
     root.remove(group);
+    group.userData.mill?.dispose();
     const sign = group.userData.plate;
     if (sign) signs.push(sign);
     group.traverse((n) => n.geometry?.dispose());
@@ -142,6 +144,7 @@ export function streaming(core, root, model, base, scene, sun, faces, canopy) {
         city.add(group, shift, id, compact);
         woods.add(group, shift, id, compact);
         group.userData.lamps = group.children.filter((n) => n.material.name === 'Display');
+        group.userData.mill = steelYard(core, model, materials, group, shift, id, compact);
         chunks.set(id, group);
         root.add(group);
       }
@@ -191,6 +194,7 @@ export function streaming(core, root, model, base, scene, sun, faces, canopy) {
   }
   function light(camera, elapsed, compact, eye, gaze, flow) {
     if (!shift) return;
+    for (const group of chunks.values()) group.userData.mill?.update(elapsed);
     life.draw(chunks, shift, Math.floor(position / 160), elapsed, compact, eye, gaze, flow);
     woods.light(shift, elapsed, compact);
     const pose = core.pose(0);

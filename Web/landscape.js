@@ -14,6 +14,49 @@ float earthNoise(vec2 p){
 }
 `;
 const surfaces = {
+  Hoist: `
+    vec2 p=vec2(vTerrain.x+vTerrain.z,vTerrain.y);
+    float grime=earthNoise(p*vec2(2.91,.76));
+    float fleck=earthNoise(p*16.);
+    float chips=smoothstep(.67,.86,grime*.63+fleck*.37);
+    vec3 primer=vec3(.078,.048,.027);
+    diffuseColor.rgb=mix(diffuseColor.rgb*(.61+.36*grime+.29*fleck),primer,chips);
+  `,
+  HotSteel: `
+    vec2 p=vTerrain.xz;
+    float edge=earthNoise(p*vec2(1.57,.62));
+    float scale=earthNoise(p*vec2(12.,7.));
+    float spots=smoothstep(.55,.81,scale*.68+edge*.32);
+    totalEmissiveRadiance*=vec3(1.45,.47,.098)*(.64+.42*edge+.21*scale)*(1.-spots*.93);
+    diffuseColor.rgb*=.73-.63*spots;
+  `,
+  Siding: `
+    vec2 p=vec2(vTerrain.x+vTerrain.z,vTerrain.y);
+    float rust=earthNoise(p*vec2(1.93,.146));
+    float zinc=earthNoise(p*.392);
+    float relief=cos((p.x+vTerrain.y*.036)*27.);
+    float ripple=relief*(1.-smoothstep(.04,.29,fwidth(p.x)));
+    float stripe=abs(fract(p.x*.37)-.5);
+    float seam=1.-smoothstep(.001,.019,stripe);
+    vec3 tone=mix(vec3(.95,.96,1.),vec3(.533,.322,.228),smoothstep(.45,.9,rust*.81+.19*zinc));
+    diffuseColor.rgb*=tone*(.93+.21*ripple-.31*seam)*(.75+.44*zinc);
+  `,
+  MillGlass: `
+    vec2 p=vec2(vTerrain.x+vTerrain.z,vTerrain.y)*vec2(.825,1.52);
+    vec2 pane=abs(fract(p)-.5);
+    vec2 rib=smoothstep(vec2(.402,.37),vec2(.48),pane);
+    float frame=max(rib.x,rib.y);
+    float lit=fieldHash(floor(p*vec2(.25,.5)));
+    vec3 tint=mix(vec3(.15,.26,.31),vec3(.031,.04,.055),frame);
+    diffuseColor.rgb=tint*(.58+.42*lit);
+    totalEmissiveRadiance+=(.21+uNight)*(.2+lit)*vec3(.92,.56,.26)*(1.-frame);
+  `,
+  Brick: `
+    vec2 p=vec2(vTerrain.x+vTerrain.z,vTerrain.y);
+    float soot=earthNoise(p*vec2(1.7,.25));
+    float dye=earthNoise(p*3.1);
+    diffuseColor.rgb*=vec3(1.13,.91,.882)*(.48+soot*.68+dye*.235);
+  `,
   Lining: `
     vec2 p=vMapUv;
     float streak=earthNoise(p*vec2(3.7,.16));
@@ -250,6 +293,7 @@ export function landscape() {
         vCanopy=normal.z;
         vTerrain=(modelMatrix*vec4(transformed,1.)).xyz;
         vTerrain.x+=uOrigin;
+        ${['Hoist','HotSteel','MillGlass'].includes(name)?'vTerrain=transformed.xzy;':''}
         ${
           plant
             ? `

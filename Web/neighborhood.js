@@ -416,7 +416,9 @@ export function neighborhood(frames, run, id, light = false) {
       const parity = reverse ? -side : side;
       const seed = cityHash ^ Math.imul(block + 1, 98741) ^ Math.imul(parity, 0x6372ff37);
       const pad = run.tracks > 1 && side === 1 ? 12 : 0;
-      const yard = side === -1 && industrialBlock >= 0 && industrialBlock < industrial;
+      const mill = run.works?.[+reverse] ?? 0;
+      const index = industrialBlock - (mill ? 2 : 0);
+      const yard = side === -1 && ((mill && block === 0) || (index >= 0 && index < industrial));
       const anchor = (s, y) => {
         const x = reverse ? origin - (block * 160 + s) : s;
         if (x < 0 || x >= 160) return false;
@@ -441,18 +443,23 @@ export function neighborhood(frames, run, id, light = false) {
       // skyline share a batch even though each has different detail levels.
       for (let row = 0; row < (peak ? 4 : busy ? 3 : rank > 0 ? 2 : 1); row++) {
         if (yard && row < 2) continue;
+        const industrialFringe = mill && side === -1 && Math.abs(block) <= 1;
+        if (industrialFringe && block === 0 && row === 2) continue;
         const count = [5, 4, 3, 2][row];
         for (let i = 0; i < count; i++) {
           const rng = noise(seed ^ Math.imul(18 + row * 8 + i, 0xa511e9b3));
           const w = 160 / count;
           const high = peak && row >= 1 && rng() < 0.44 + scale * 0.32;
-          const levels = high
-            ? Math.floor((5 + rng() * 22) * scale + (hub ? 12 : 3))
-            : 1 + Math.floor(rng() * (2 + rank * 1.81));
+          const levels = industrialFringe
+            ? 2 + Math.floor(rng() * 4)
+            : high
+              ? Math.floor((5 + rng() * 22) * scale + (hub ? 12 : 3))
+              : 1 + Math.floor(rng() * (2 + rank * 1.81));
           const d = [18, 25, 35, 40][row] * (0.86 + rng() * 0.23);
           if (!anchor((i + 0.5) * w, [59, 97, 152, 224][row] + rng() * 4)) continue;
           const width = w * (0.59 + rng() * 0.24);
-          if (high || (busy && levels >= 6)) tower(b, rng, width, d, levels, !light && row < 2);
+          if ((!industrialFringe && high) || (busy && levels >= 6))
+            tower(b, rng, width, d, levels, !light && row < 2);
           else frontage(b, rng, width, d, levels, false, false);
         }
       }

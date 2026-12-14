@@ -13,6 +13,8 @@ import {
   reuseOffer,
 } from './lineplanner.js';
 import { Network, DAY, rates, fares, supplyCost, supplyTonnes } from './network.js';
+import { idle, freightCalls, freightStock } from './steel.js';
+import { industry, industryLink, freightOffer } from './industry.js';
 import { profile } from './survey.js';
 import {
   overhead,
@@ -147,6 +149,26 @@ export function createJapan(catalog, enter, notice, midori) {
   resume.id = 'jp-resume';
   resume.setAttribute('aria-label', 'Continue journey');
   root.append(resume);
+  const yards = industry(root, game, {
+    select(name) {
+      showWorks(name);
+      render();
+    },
+    changed(text) {
+      atlas.invalidate();
+      events();
+      save();
+      render();
+      toast(text);
+    },
+    depart(t, trip) {
+      fraction = 0;
+      showWorks(trip.name);
+      homeLine = trip.home;
+      slot = trip.slot;
+      visit(t, 'drive', { view: 6, sky: 0, yard: true });
+    },
+  });
   const trips = photoTrips(
     root,
     game,
@@ -455,6 +477,11 @@ export function createJapan(catalog, enter, notice, midori) {
   }
   function pick(target, land = false) {
     stopWaiting();
+    if (section === 'works' && typeof target === 'string' && freightCalls(game).has(target)) {
+      showWorks(target);
+      render();
+      return;
+    }
     if (edit) {
       const dest = target.end ?? target;
       const item = edit.offers.find((o) => o.id === target.id || o.to === dest);
@@ -565,6 +592,13 @@ export function createJapan(catalog, enter, notice, midori) {
     mapLayer('load');
     atlas.home();
   }
+  function showWorks(name) {
+    list('Network', 'works');
+    sheet('open');
+    const chosen = yards.locate(name);
+    if (chosen) atlas.station(chosen);
+    else atlas.home();
+  }
   function changeTrain(direction = 1, kind = null) {
     const candidates = models
       .map((m, i) => i)
@@ -610,7 +644,7 @@ export function createJapan(catalog, enter, notice, midori) {
       <div><b>${from} → ${dir ? r.a : r.b}</b>
       <span>${icon('people')}${n(people)}${goods ? icon('goods') + n(goods) + ' t' : ''}</span></div>
       ${bar(people + goods * 3, 10500)}
-      ${q ? `<small>${n(Math.floor(q[0]))} waiting${goods ? ' · ' + n(Math.floor(q[1])) + ' t ready' : ''}</small>` : ''}
+      ${q ? `<small>${n(Math.floor(q[0]))} waiting${goods ? ' · ' + n(Math.floor(q[1]) + freightStock(game, from, r.id)) + ' t ready' : ''}</small>` : ''}
     </div>`;
   }
   function preview(r, from) {
@@ -644,6 +678,7 @@ export function createJapan(catalog, enter, notice, midori) {
         <div class="jp-actions">${btn('expand:' + city, icon('plus') + ' New line', 'jp-primary')}${btn('find:' + city, icon('route') + ' Find journey')}</div>`
             : ''
         }
+        ${owned && freightCalls(game).has(city) ? industryLink(game, city) : ''}
         <div class="jp-caption">${owned ? 'Demand from ' + city : 'Routes to ' + city}</div>
         ${links
           .sort((a, b) => Number(game.connected(b)) - Number(game.connected(a)))
@@ -742,6 +777,7 @@ export function createJapan(catalog, enter, notice, midori) {
     if (city) return stationPanel();
     if (section === 'build') return buildPanel();
     if (section === 'fleet') return fleet();
+    if (section === 'works') return yards.panel();
     if (section === 'capacity') return operations(game);
     const l = game.byId.get(homeLine) ?? game.lines.at(-1),
       choices = offers();
@@ -977,6 +1013,7 @@ export function createJapan(catalog, enter, notice, midori) {
     return `<div class="jp-between"><h2>Company</h2>${btn('saves', icon('archive') + ' Saves', 'jp-link')}</div>
       <div class="jp-stats">${metric(signProfit(s.today.income - s.today.expenses), 'Today') + metric(game.count, 'Lines') + metric(moving.length, 'Running')}</div>
       <div class="jp-actions">${btn('busy', icon('chart') + ' Capacity', 'jp-primary') + btn('fleet', icon('rail') + ' My trains')}</div>
+      ${industryLink(game)}
       <div class="jp-caption">Day ${game.day} · ${game.season[1]}</div>
       <p>${game.season[0]} demand is up 40% for ${7 - ((game.day - 1) % 7)} more days.</p>
       <div class="jp-box">
@@ -1095,7 +1132,7 @@ export function createJapan(catalog, enter, notice, midori) {
     const active =
       tab === 'Goals'
         ? 4
-        : tab === 'Company'
+        : tab === 'Company' || section === 'works'
           ? 3
           : draft || section === 'build' || (route && !game.byId.has(route.id))
             ? 1
@@ -1130,7 +1167,10 @@ export function createJapan(catalog, enter, notice, midori) {
                   ? details()
                   : overview(),
     );
-    update($('jp-action'), edit ? commitButton(game, edit) : purchase());
+    update(
+      $('jp-action'),
+      edit ? commitButton(game, edit) : section === 'works' ? yards.footer() : purchase(),
+    );
   }
 
   function events() {
@@ -1154,6 +1194,24 @@ export function createJapan(catalog, enter, notice, midori) {
     const l = route && game.byId.get(route.id),
       t = l?.fleet[i];
     switch (cmd) {
+      case 'works':
+        showWorks(arg);
+        break;
+      case 'freightLine': {
+        const offer = freightOffer(game, i);
+        if (offer) {
+          pick(routes[i]);
+          plan = offer;
+        }
+        break;
+      }
+      case 'compareMill':
+      case 'compareProduct':
+        yards.compare(cmd === 'compareMill');
+        return;
+      case 'yard':
+        yards.tour();
+        return;
       case 'scenic':
         trips.show(arg, Number(index), Number(direction));
         return;
@@ -1616,6 +1674,7 @@ export function createJapan(catalog, enter, notice, midori) {
       auto: mode === 'ride',
       sky: resuming?.sky ?? 0,
       landmark: resuming?.landmark,
+      yard: resuming?.yard,
       place: resuming?.place,
     };
     save();
@@ -1639,9 +1698,14 @@ export function createJapan(catalog, enter, notice, midori) {
       end: size(destination),
       platform: mode === 'board',
       industry: [origin, destination].map((name) => industrialLevel(game.s.towns[name])),
+      works: [origin, destination].map((name) => game.s.works?.[name]?.level ?? 0),
+      mills: [origin, destination].map((name) => game.s.works?.[name]),
       crowd: m.freight ? 0 : t.load,
       sky: game.s.resume.sky,
-      lookout: pose(resuming?.landmark, t.reverse, innerWidth / innerHeight),
+      yard: resuming?.yard,
+      lookout: resuming?.yard
+        ? [10, 9, 14, -0.82, -0.092, 65]
+        : pose(resuming?.landmark, t.reverse, innerWidth / innerHeight),
       place: game.s.resume.place,
       view: resuming?.view,
       resumeSpeed: t.speed,
@@ -1651,13 +1715,14 @@ export function createJapan(catalog, enter, notice, midori) {
     });
   }
   function tick(dt, shift, state) {
-    if (dialog.open || archive.active || resume.open || trips.active) return;
+    if (dialog.open || archive.active || resume.open || trips.active || yards.active) return;
     if (shift) {
       const t = shift.t;
       if (!shift.done) {
         const riding = game.s.resume;
         if (riding) {
           delete riding.landmark;
+          if (state.position > 0 || state.view !== 6) delete riding.yard;
           // Automatic braking disengages at the terminal. Carry the player's
           // choice into the next leg before the controller resets itself.
           if (state.position < shift.km * 1000 - 2 || state.speed >= 0.05) riding.auto = state.auto;
@@ -1699,6 +1764,7 @@ export function createJapan(catalog, enter, notice, midori) {
     if (shift) {
       // Stop authority uses committed moves. The display can interpolate
       // between them, but the cab never relies on a forecast to proceed.
+      shift.millLit = shift.mills.map((w) => w && !idle(game, w));
       const ahead = shift.done ? null : dispatch.ahead(game, shift.t);
       shift.clearTo = ahead?.limit;
       shift.leader = ahead ? models[ahead.train.model].code : null;
@@ -1731,14 +1797,16 @@ export function createJapan(catalog, enter, notice, midori) {
       atlas.draw(
         draft ? null : route,
         fraction,
-        city,
-        edit
-          ? edit.q.ids
-          : via
-            ? via.legs.map((v) => v.id)
-            : loopGuide
-              ? kansai
-              : (active && journeys(active)?.map((leg) => leg.id)) || [],
+        section === 'works' ? (yards.name ?? null) : city,
+        section === 'works'
+          ? yards.routes
+          : edit
+            ? edit.q.ids
+            : via
+              ? via.legs.map((v) => v.id)
+              : loopGuide
+                ? kansai
+                : (active && journeys(active)?.map((leg) => leg.id)) || [],
         edit ? 'stops' : draft ? 'draw' : journey ? 'journey' : section === 'build' ? 'build' : 'map',
         slot,
         edit,
@@ -1808,7 +1876,7 @@ export function createJapan(catalog, enter, notice, midori) {
     deliver,
     continueRide,
     shortcut(code) {
-      if (dialog.open || archive.active || resume.open || trips.active) return;
+      if (dialog.open || archive.active || resume.open || trips.active || yards.active) return;
       waitingFor = null;
       if (code === 'Escape') {
         if (route || city) goBack();

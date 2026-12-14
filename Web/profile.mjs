@@ -14,7 +14,9 @@ const repeats = Number(process.env.REPEATS || 1),
   frames = Number(process.env.FRAMES || 264);
 const cabin = process.env.VIEW === 'aisle';
 const fuji = process.env.VIEW === 'fuji';
-const output = 'BuildLocal/' + engine.name() + (cabin ? '-aisle' : fuji ? '-fuji' : '') + '-frames';
+const yard = process.env.VIEW === 'yard';
+const output =
+  'BuildLocal/' + engine.name() + (cabin ? '-aisle' : fuji ? '-fuji' : yard ? '-yard' : '') + '-frames';
 const report = [];
 try {
   const [line] = await once(server.stdout, 'data');
@@ -42,8 +44,18 @@ try {
         localStorage.setItem('DreamRail.quality', 'high');
       }, fuji);
       await p.reload();
+      if (yard) {
+        for (const key of ['bank', 'mode:2', 'works', 'freightLine:3', 'order', 'works:Tokyo'])
+          await click('[data-j="' + key + '"]');
+        for (let j = 0; j < 2; j++) {
+          await click('[data-j="compareMill"]');
+          await click('#jp-works [data-works="parts"]');
+          await click('#jp-works [data-works="commit"]');
+        }
+        await click('[data-j="yard"]');
+      }
       const start = performance.now();
-      await click('[data-j="drive:0:0"]');
+      await click(yard ? '[data-works="travel"]' : '[data-j="drive:0:0"]');
       await p.locator('#loading').waitFor({ state: 'hidden', timeout: 60000 });
       if (cabin) {
         await click('[data-action="view"][data-value="2"]');
@@ -51,9 +63,11 @@ try {
         await click('#coach-plan [data-car="1"]');
         await click('#coach-plan [data-seat="37"]');
         await click('[data-action="view"][data-value="0"]');
-      } else await click('[data-action="view"][data-value="3"]');
-      await click('[data-action="auto"]');
-      await p.waitForFunction(() => document.getElementById('kph')?.textContent > 200);
+      } else if (!yard) await click('[data-action="view"][data-value="3"]');
+      if (!yard) {
+        await click('[data-action="auto"]');
+        await p.waitForFunction(() => document.getElementById('kph')?.textContent > 200);
+      } else await p.locator('#speed').waitFor();
       const timeToPlay = Math.round(performance.now() - start);
       const actual = await p.evaluate(() => {
         const gl = document.getElementById('world').getContext('webgl2');
@@ -62,18 +76,20 @@ try {
       assert.deepEqual(actual, [2560, 1440]);
       const row = {
         iteration: i,
-        camera: cabin ? 'aisle' : fuji ? 'Fuji chase' : 'chase',
+        camera: cabin ? 'aisle' : fuji ? 'Fuji chase' : yard ? 'Tokyo works' : 'chase',
         browser: browser.version(),
         size: actual,
         timeToPlay,
         frames,
         speeds: {},
       };
-      for (const rate of [1, 8, 32, 96]) {
-        if (rate !== 1) await click('[data-action="warp"]');
+      for (const rate of yard ? ['Day', 'Sunset', 'Night', 'Rain'] : [1, 8, 32, 96]) {
+        const control = yard ? 'sky' : 'warp',
+          value = yard ? rate : rate + '×';
+        if (rate !== 1 && rate !== 'Day') await click('[data-action="' + control + '"]');
         await p
-          .locator('[data-action="warp"]')
-          .filter({ hasText: rate + '×' })
+          .locator('[data-action="' + control + '"]')
+          .filter({ hasText: value })
           .waitFor();
         const result = await p.evaluate(async (count) => {
           const times = [],
@@ -104,14 +120,14 @@ try {
         }, frames);
         assert.equal(
           await p
-            .locator('[data-action="warp"]')
+            .locator('[data-action="' + control + '"]')
             .textContent()
             .then((t) => t.trim()),
-          rate + '×',
+          value,
           'Automatic clock reset during profiling',
         );
         row.speeds[rate] = result;
-        console.log(engine.name(), i, rate + '×', JSON.stringify(result));
+        console.log(engine.name(), i, value, JSON.stringify(result));
         await p.screenshot({ path: output + '-' + rate + 'x.jpg', quality: 92 });
       }
       assert.deepEqual(errors, []);
