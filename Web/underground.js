@@ -145,7 +145,7 @@ export function underground() {
       `,
         );
       shader.fragmentShader =
-        'uniform float uMiddle; uniform vec3 uForward; varying vec4 vBore;\n' +
+        '#define RAIL_BORE\nuniform float uMiddle; uniform vec3 uForward; varying vec4 vBore;\n' +
         shader.fragmentShader
           .replace(
             '#include <opaque_fragment>',

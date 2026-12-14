@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { raining } from './weather.js';
 
 // One set of indices for the entire sweep, with absolute target positions
 // generated directly on the C++ windshield loft. Only two poses contribute
@@ -156,7 +157,7 @@ export function rainGlass(renderer) {
   return {
     begin(s, elapsed, dt, compact) {
       const tunnel = s.shift?.profile[Math.floor(s.position / 160)]?.[2] === 2;
-      drops = s.shift?.sky === 3 && !s.shift.wetland && !tunnel;
+      drops = raining(s.shift) && !tunnel;
       phase = drops ? (phase + dt * (0.41 + 0.00066 * s.speed)) % 1 : 0;
       sweep = -Math.cos(phase * Math.PI * 2);
       needsCapture = drops && !compact;

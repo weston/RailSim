@@ -9,6 +9,7 @@ import { nextRideView, rideViews } from './rides.js';
 import { createHud } from './hud.js';
 import { photoMode } from './photo.js';
 import { cameraInput, exterior } from './lens.js';
+import { conditions } from './weather.js';
 import { cabinPicker } from './cabin.js';
 import { manufacturing } from './production.js';
 import { stoppingDesk } from './station-game.js';
@@ -272,8 +273,12 @@ async function play() {
     if (name === 'japan' || (shift && ['manage', 'home', 'test'].includes(name))) return toMap();
     if (shift && name === 'gallery') return;
     if (shift && name === 'sky') {
-      shift.sky = (shift.sky + 1) % 5;
-      if (rides) japan.tick(0, shift, state);
+      if (rides) {
+        if (!Number.isInteger(value) || !conditions[value]) return;
+        shift.sky = value;
+        japan.tick(0, shift, state);
+        save();
+      } else shift.sky = (shift.sky + 1) % 5;
       refresh();
       return;
     }

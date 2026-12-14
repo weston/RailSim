@@ -1,4 +1,5 @@
 import { mirror } from './reflect.js';
+import { raining } from './weather.js';
 
 // All positions use metres. Reintroduce the rail chunk origin only for
 // low-frequency variation so the high-frequency UVs stay precise on long runs.
@@ -308,6 +309,36 @@ const wet = `
   roughnessFactor=mix(roughnessFactor,.082,water);
   diffuseColor.rgb*=1.-uWetness*(.24+.28*pool);
 `;
+// Powder sits on exposed faces, collects beside the running rails, and
+// thins in vehicle tracks. Sample in metres so origin shifts are invisible.
+function accumulation(name, plant) {
+  let coat;
+  if (plant) coat = '(.13+.67*grain)*smoothstep(.0,.72,1.-vMapUv.y)';
+  else if (name === 'Roadbed')
+    coat =
+      'slope*(.43+.57*smoothstep(.05,.28,abs(abs(vMapUv.x)-.75)))*(.46+.54*smoothstep(.6,1.29,abs(vMapUv.x)))';
+  else if (name === 'Sleeper') coat = 'slope*(.3+.59*smoothstep(.7,1.22,abs(vMapUv.x)))';
+  else if (name === 'Asphalt') coat = 'slope*(.16+.52*smoothstep(.34,.95,abs(sin(vMapUv.x*6.28319))))';
+  else if (['Bank', 'Grass', 'Tea', 'Furrow', 'Cedar', 'Slope', 'Rice', 'Ballast'].includes(name))
+    coat = '(.68+.32*slope)';
+  else if (['Slate', 'Tile', 'Concrete', 'Paving', 'Siding'].includes(name)) coat = 'slope*.85';
+  else return '';
+  return `
+    if(uPowder>.001){
+      vec2 p=vTerrain.xz;
+      float drift=earthNoise(p*.29);
+      float grain=earthNoise(p*3.7);
+      float slope=smoothstep(.25,.89,vCanopy);
+      float settle=${coat};
+      #ifdef RAIL_BORE
+        settle*=1.-vBore.w;
+      #endif
+      vec3 snow=vec3(.72,.815,.938)*(.82+.27*drift+.14*grain);
+      float veil=clamp(settle+.24*(grain-.5)+.18*(drift-.5),0.,.93);
+      diffuseColor.rgb=mix(diffuseColor.rgb,snow,veil*uPowder*step(.01,settle));
+    }
+  `;
+}
 // The railway streams less than a kilometre at a time. Treat the far
 // tree line as low-altitude terrain so it keeps some local colour when
 // it overlaps the geographic relief. Rain and mist still obscure it.
@@ -361,6 +392,7 @@ export function landscape(scene) {
   const uOrigin = { value: 0 },
     uGameTime = { value: 0 },
     uNight = { value: 0 },
+    uPowder = { value: 0 },
     uWetness = { value: 0 };
   const apply = (m) => {
     const name = m.name;
@@ -396,9 +428,9 @@ export function landscape(scene) {
     }
     m.customProgramCacheKey = () => 'landscape/' + name;
     m.onBeforeCompile = (shader) => {
-      Object.assign(shader.uniforms, { uOrigin, uGameTime, uWetness, uNight });
+      Object.assign(shader.uniforms, { uOrigin, uGameTime, uWetness, uNight, uPowder });
       const common =
-        'uniform float uOrigin, uGameTime, uWetness, uNight; varying vec3 vTerrain; varying float vCanopy;\n';
+        'uniform float uOrigin, uGameTime, uWetness, uNight, uPowder; varying vec3 vTerrain; varying float vCanopy;\n';
       shader.vertexShader =
         common +
         shader.vertexShader.replace(
@@ -445,7 +477,8 @@ export function landscape(scene) {
             (['Grass', 'Tea', 'Lining', 'Headwall', 'Bank'].includes(name) ? '' : '#include <map_fragment>') +
               '\n{' +
               inject +
-              '}\n',
+              '}\n' +
+              accumulation(name, plant),
           )
           .replace(
             '#include <roughnessmap_fragment>',
@@ -484,7 +517,8 @@ export function landscape(scene) {
     update(s, time) {
       uOrigin.value = s.shift ? Math.floor(s.position / 160) * 160 : 0;
       uGameTime.value = time;
-      uWetness.value = s.shift?.sky === 3 && !s.shift.wetland ? 1 : 0;
+      uWetness.value = raining(s.shift) ? 1 : 0;
+      uPowder.value = s.shift?.sky === 5 ? 1 : 0;
       uNight.value = s.shift?.sky === 2 ? 1 : s.shift?.sky === 1 ? 0.35 : 0;
     },
   };

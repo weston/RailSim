@@ -1,6 +1,7 @@
 // The children's railway is separate from the timetable and the company
 // ledger. A ticket covers one physical journey in either direction.
 import { routes, winterLine } from './routes.js';
+import { conditions } from './weather.js';
 export const firstLine = 1;
 export const firstTrain = 'E233';
 export const fare = 100;
@@ -77,7 +78,7 @@ function valid(s, models) {
     s.lines.length > routes.length ||
     typeof s.full !== 'boolean' ||
     !natural(s.sky) ||
-    s.sky > 4
+    s.sky >= conditions.length
   )
     return false;
   const test = s.testing;

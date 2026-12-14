@@ -8,6 +8,7 @@ import { steelYard } from './steel-yard.js';
 import { wetlands } from './marsh.js';
 import { reflected } from './reflect.js';
 import { flurries } from './flurries.js';
+import { raining, snowing } from './weather.js';
 
 function sign(base, city, next) {
   const canvas = stationSign(document.createElement('canvas'), city, next);
@@ -181,21 +182,22 @@ export function streaming(core, root, model, base, scene, sun, faces, canopy) {
       weather = key;
       const dark = shift.sky === 2,
         sunset = shift.sky === 1,
-        wet = shift.sky === 3,
+        wet = raining(shift),
+        frost = snowing(shift),
         mist = shift.sky === 4;
       night = dark;
-      city.light(dark ? 1 : sunset ? 0.35 : 0, wet ? 1 : 0);
-      sun.intensity = dark ? 0.13 : wet ? 0.65 : sunset ? 1.84 : 2.54;
-      sun.color.setHex(sunset ? 0xffa259 : dark ? 0x8dbeff : wet ? 0xc9defc : 0xffedcf);
+      city.light(dark ? 1 : sunset ? 0.35 : 0, wet ? 1 : 0, frost ? 1 : 0);
+      sun.intensity = dark ? 0.13 : wet ? 0.65 : sunset ? 1.84 : frost ? 1.08 : mist ? 0.74 : 2.54;
+      sun.color.setHex(sunset ? 0xffa259 : dark ? 0x8dbeff : wet || frost || mist ? 0xc9defc : 0xffedcf);
       ambient.intensity = night ? 0.23 : sunset ? 0.54 : 0.75;
       scene.environmentIntensity = night ? 0.19 : wet ? 0.51 : 0.73;
       scene.backgroundIntensity = dark ? 0.039 : sunset ? 0.4 : wet ? 0.29 : 0.86;
       scene.fog.color.setHex(
         dark ? 0x152538 : sunset ? 0xe1ad87 : wet ? 0x8ea0b1 : mist ? 0xd3dce0 : 0xd1e3f2,
       );
-      scene.fog.near = mist ? 5 : 90;
-      scene.fog.far = mist ? 215 : wet ? 398 : compact ? 560 : 705;
-      if (shift.wetland && !dark && !sunset && !wet && !mist) {
+      scene.fog.near = mist ? 5 : frost ? 36 : 90;
+      scene.fog.far = mist ? 215 : wet ? 398 : frost ? 362 : compact ? 560 : 705;
+      if (shift.wetland && !shift.sky) {
         sun.color.setHex(0xffe1bf);
         sun.intensity = 2.72;
         scene.fog.color.setHex(0xbccddd);
@@ -208,7 +210,7 @@ export function streaming(core, root, model, base, scene, sun, faces, canopy) {
         if (m.name === 'Lamp') m.emissiveIntensity = night ? 4 : 2.5;
       });
     }
-    rain.visible = shift.sky === 3 && !shift.wetland && covered < 0.3;
+    rain.visible = raining(shift) && covered < 0.3;
     beam.angle = 0.48 - 0.105 * covered;
     beam.intensity = (night ? 2350 : 0) * (1 - covered) + covered * 14600;
   }
@@ -222,9 +224,11 @@ export function streaming(core, root, model, base, scene, sun, faces, canopy) {
     beam.position.copy(p);
     beam.target.position.set(p.x + 62 * pose[3], p.y - 3 + 62 * pose[5], p.z - 62 * pose[4]);
     if (shift.sky === 1) sun.position.set(93, 23, -39).add(sun.target.position);
-    if (shift.wetland) {
+    if ((snowing(shift) || (shift.wetland && !raining(shift))) && darkness(shift.profile, position) < 0.3) {
       snow ??= flurries(scene);
       snow.update(shift, elapsed, compact, position, pose);
+    } else snow?.hide();
+    if (shift.wetland) {
       if (!shift.sky) sun.position.set(35, 46, -93).add(sun.target.position);
       marsh.light(shift, elapsed, shift.sky, scene, sun, chunks, Math.floor(position / 160));
     }

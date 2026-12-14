@@ -29,7 +29,7 @@ const fragmentShader = `
 uniform sampler2D uAtlas;
 uniform vec3 uLight;
 uniform vec3 uAir;
-uniform float uLimit,uMist;
+uniform float uLimit,uMist,uRime;
 varying vec2 vUV;
 varying vec3 vTint;
 varying float vDepth;
@@ -38,6 +38,8 @@ void main(){
   float alpha=texel.a*(1.-smoothstep(uLimit-90.,uLimit,vDepth));
   if(alpha<.26)discard;
   vec3 colour=texel.rgb*vTint*uLight;
+  float needles=smoothstep(.09,.28,texel.g+.17*texel.r);
+  colour=mix(colour,vec3(.78,.86,.97)*uLight,needles*.83*uRime);
   float haze=mix(.015+.18*smoothstep(68.,690.,vDepth),smoothstep(8.,255.,vDepth),uMist);
   gl_FragColor=vec4(mix(colour,uAir,haze),smoothstep(.22,.49,alpha));
   #include <tonemapping_fragment>
@@ -51,6 +53,7 @@ export function woodland(atlas) {
     uAir: { value: new T.Color() },
     uLimit: { value: 670 },
     uMist: { value: 0 },
+    uRime: { value: 0 },
     uTime: { value: 0 },
   };
   const mat = new T.ShaderMaterial({
@@ -130,10 +133,11 @@ export function woodland(atlas) {
   function light(shift, time, compact, limit) {
     const key = shift.sky;
     uniforms.uTime.value = time;
-    uniforms.uLight.value.setHex([0xe4edd0, 0xf5bc7c, 0x344050, 0xb1c1ce, 0xd5d9df][key]);
-    uniforms.uAir.value.setHex([0x9abacf, 0xc88056, 0x19283d, 0x8a99ab, 0xcfd9de][key]);
+    uniforms.uLight.value.setHex([0xe4edd0, 0xf5bc7c, 0x344050, 0xb1c1ce, 0xd5d9df, 0xc9ddf2][key]);
+    uniforms.uAir.value.setHex([0x9abacf, 0xc88056, 0x19283d, 0x8a99ab, 0xcfd9de, 0xb8cde3][key]);
     uniforms.uLimit.value = limit ?? (compact ? 538 : 710);
-    uniforms.uMist.value = key === 4 ? 1 : key === 3 ? 0.45 : 0;
+    uniforms.uMist.value = key === 4 ? 1 : key === 3 ? 0.45 : key === 5 ? 0.74 : 0;
+    uniforms.uRime.value = key === 5 ? 1 : 0;
   }
   return { add, scatter, light, material: mat };
 }

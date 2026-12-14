@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { snowing } from './weather.js';
 
 // A moving window of a seeded three-dimensional field. The origin shift
 // is cancelled modulo the cell size, so a stationary flake keeps its
@@ -94,7 +95,7 @@ export function flurries(scene) {
   return {
     hide: () => (snow.visible = false),
     update(shift, elapsed, compact, position, pose) {
-      const storm = shift.sky === 3;
+      const storm = snowing(shift);
       snow.visible = true;
       geometry.setDrawRange(
         0,

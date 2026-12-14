@@ -1,4 +1,5 @@
 import { darkness } from './underground.js';
+import { raining } from './weather.js';
 import { machineMix } from './tooling-sound.js';
 
 const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
@@ -89,7 +90,7 @@ export function perspective(s, cam, p, models) {
       pitch * (0.71 + 0.41 * motion),
     ],
     traffic: [traffic.level * (inside ? 0.31 : 0.96), traffic.pan, traffic.pitch],
-    rain: [day === 3 && !s.shift?.wetland ? (1 - air) * (inside ? 0.64 : 1.05) : 0],
+    rain: [raining(s.shift) ? (1 - air) * (inside ? 0.64 : 1.05) : 0],
     cicadas: [(day === 0 || day === 1) && !s.shift?.wetland ? 0.102 * nature : 0],
     evening: [(day === 2 || day === 1) && !s.shift?.wetland ? 0.19 * nature : 0],
   };

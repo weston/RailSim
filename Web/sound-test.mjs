@@ -53,6 +53,15 @@ export function tunnelChecks(models) {
   assert.equal(first.rain[0], 0);
   assert.equal(last.air, 0);
   assert.ok(last.rain[0] && last.hikari[0]);
+  state.shift.sky = 5;
+  assert.equal(at(-83).rain[0], 0);
+  state.shift.sky = 3;
+  state.shift.wetland = true;
+  assert.equal(at(-83).rain[0], 0);
+  state.shift.trip = {};
+  assert.ok(at(-83).rain[0]);
+  delete state.shift.wetland;
+  delete state.shift.trip;
   state.view = 4;
   const ahead = at(40, -4),
     behind = at(-30, -4);

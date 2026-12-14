@@ -55,6 +55,7 @@ const functions = `
 uniform sampler2D uShops;
 uniform float uAfterHours;
 uniform float uStreetWet;
+uniform float uRoofSnow;
 float streetNoise(vec2 p){
   vec3 z=fract(p.xyx*vec3(.2031,.0973,.1094));
   z+=dot(z,z.yzx+31.32);
@@ -150,10 +151,21 @@ if(use>.5 && use<4.5){
   totalEmissiveRadiance+=diffuseColor.rgb*(.18+uAfterHours*1.27);
   lotRoughness=.32;
 }
+if(uRoofSnow>.0){
+  vec3 up=mat3(viewMatrix)*vec3(0.,1.,0.);
+  float cover=smoothstep(.46,.84,dot(up,normalize(vNormal)))*uRoofSnow;
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.74,.83,.925)*(.86+.09*ambient),.94*cover);
+  lotRoughness=mix(lotRoughness,.81,cover);
+}
 `;
 
 export function districts() {
-  const uniforms = { uShops: { value: signs() }, uAfterHours: { value: 0 }, uStreetWet: { value: 0 } };
+  const uniforms = {
+    uShops: { value: signs() },
+    uAfterHours: { value: 0 },
+    uStreetWet: { value: 0 },
+    uRoofSnow: { value: 0 },
+  };
   const halos = new T.ShaderMaterial({
     name: 'Distant lamps',
     uniforms,
@@ -230,9 +242,10 @@ export function districts() {
         group.add(glow);
       }
     },
-    light(twilight, wet) {
+    light(twilight, wet, snow = 0) {
       uniforms.uAfterHours.value = twilight;
       uniforms.uStreetWet.value = wet;
+      uniforms.uRoofSnow.value = snow;
     },
   };
 }
