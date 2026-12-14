@@ -2,11 +2,14 @@ import assert from 'node:assert/strict';
 import { cities, routes } from './routes.js';
 import { alignments, hubs } from './alignments.js';
 import { rideTrip } from './ride-trip.js';
-import { Rides, distanceOf, endpoints, passiveLimit, minute, fare } from './rides.js';
+import { Rides, distanceOf, endpoints, passiveLimit, minute, fare, trackPrice } from './rides.js';
 
 export function checkRides(models) {
   assert.equal(alignments.length, routes.length);
   for (const r of routes) {
+    const price = trackPrice(r);
+    if (r.id === 1) assert.equal(price, 0);
+    else assert.ok(price >= r.km * 5 && price < r.km * 5 + 10);
     const p = alignments[r.id];
     assert.deepEqual(p[0], hubs[r.a]);
     assert.deepEqual(p.at(-1), hubs[r.b]);
@@ -57,7 +60,15 @@ export function checkRides(models) {
   assert.ok(!game.shops && !game.swap());
   finish();
   assert.ok(game.shops);
-  assert.ok(!game.buyTrain('N700S') && !game.build(3));
+  assert.ok(!game.buyTrain('N700S') && !game.build(0));
+  assert.equal(game.s.cash, 200);
+  assert.deepEqual(game.offers.slice(0, 2).map(trackPrice), [150, 200]);
+  const early = new Rides(models);
+  assert.ok(early.read(game.save()));
+  assert.ok(early.build(3));
+  assert.equal(early.s.cash, 0);
+  assert.equal(early.line.paid, 200);
+  assert.ok(other.read(early.save()));
   finish();
   finish();
   assert.ok(game.buyTrain('N700S'));
@@ -78,8 +89,27 @@ export function checkRides(models) {
   finish();
   assert.ok(!game.build(45));
   assert.ok(game.build(2));
-  assert.equal(game.s.cash, 0);
+  assert.equal(game.s.cash, 250);
+  assert.equal(game.line.paid, 150);
   assert.ok(!game.build(2));
+  for (const [id, price] of [
+    [2, 400],
+    [4, 500],
+    [0, 600],
+  ]) {
+    const old = JSON.parse(game.save());
+    old.lines[0].rides = 10;
+    old.lines[1] = { id, reverse: false, rides: 0 };
+    old.route = id;
+    old.cash = 1000 - 400 - price + 200;
+    assert.ok(other.read(JSON.stringify(old)));
+    assert.equal(other.s.cash, old.cash);
+    other.collect(now + 100 * minute);
+    assert.ok(other.build(3));
+    const next = other.save();
+    assert.ok(other.read(next));
+    assert.equal(other.save(), next);
+  }
   const trip = game.start();
   assert.ok(game.update(trip, { position: 600, speed: 160, view: 4 }));
   assert.ok(!game.swap() && !game.update(trip, { position: Infinity, speed: 0 }));
@@ -125,6 +155,7 @@ export function checkRides(models) {
     (s) => s.lines.push(s.lines[0]),
     (s) => (s.route = 0),
     (s) => (s.lines[1].id = 45),
+    (s) => (s.lines[1].paid = 1),
     (s) => (s.lines[1].trip.speed = -1),
     (s) => (s.lines[1].trip.running = 'false'),
     (s) => (s.lines[1].trip.platform = true),
@@ -143,7 +174,7 @@ export function checkRides(models) {
   while (game.offers.length) {
     const r = game.offers[0];
     for (let n = 0; !game.build(r.id); n++) {
-      assert.ok(n < 8);
+      assert.ok(n < Math.ceil(trackPrice(r) / fare));
       finish();
     }
   }

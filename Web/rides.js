@@ -18,8 +18,12 @@ export function trainPrice(model) {
 }
 export function trackPrice(r) {
   if (r.id === firstLine) return 0;
-  return r.km <= 60 ? firstPrice : r.km <= 170 ? 500 : 600;
+  // Charge for the whole line even when the ride is shortened for play.
+  return Math.ceil((r.km * 5) / 10) * 10;
 }
+// Saves made before distance pricing have no receipt. Count what was
+// actually spent then, including lines now much cheaper or more expensive.
+const oldPrice = (r) => (r.id === firstLine ? 0 : r.km <= 60 ? 400 : r.km <= 170 ? 500 : 600);
 export const titleOf = (m) => (m.code === firstTrain ? 'E233 Shonan' : m.title.replace(/\s+/g, ' '));
 export const endpoints = (line) => {
   const r = routes[line.id];
@@ -83,7 +87,8 @@ function valid(s, models) {
     stations.add(r.a);
     stations.add(r.b);
     earned += l.rides * fare;
-    spent += trackPrice(r);
+    if (l.paid !== undefined && l.paid !== trackPrice(r)) return false;
+    spent += l.paid ?? oldPrice(r);
     if (l.trip !== undefined) {
       const p = l.trip;
       if (
@@ -193,10 +198,12 @@ export class Rides {
   }
   build(id) {
     const r = this.offers.find((r) => r.id === id);
-    if (!r || !this.canPay(trackPrice(r))) return false;
+    if (!r) return false;
+    const paid = trackPrice(r);
+    if (!this.canPay(paid)) return false;
     const reverse = !this.stations.has(r.a) && this.stations.has(r.b);
-    this.s.cash -= trackPrice(r);
-    this.s.lines.push(track(id, reverse));
+    this.s.cash -= paid;
+    this.s.lines.push({ ...track(id, reverse), paid });
     return this.chooseLine(id);
   }
   chooseLine(id) {

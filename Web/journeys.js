@@ -244,7 +244,7 @@ export function createJourneys(catalog, enter, notice, sound) {
     const chosen = build ? id === preview : id === book.s.route;
     return button(
       (build ? 'preview:' : 'route:') + id,
-      `<span>${lineLabel(a, b)}<small>${l?.trip ? 'Continue ride' : r.name}</small></span>
+      `<span>${lineLabel(a, b)}<small>${r.km} km · ${l?.trip ? 'Continue ride' : r.name}</small></span>
       ${build ? '<strong>' + yen(trackPrice(r)) + '</strong>' : chosen ? check : arrow}`,
       'rr-row' + (chosen ? ' current' : ''),
     );

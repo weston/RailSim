@@ -97,7 +97,8 @@ export async function rideSaves(browser, url, engine) {
     await home('preview:3');
     await home('build:3');
     const built = await read();
-    assert.equal(built.cash, 0);
+    assert.equal(built.lines[1].paid, 200);
+    assert.equal(built.cash, 200);
     assert.deepEqual(
       built.lines.map((l) => l.id),
       [1, 3],
@@ -117,7 +118,7 @@ export async function rideSaves(browser, url, engine) {
     await home('buy:C11');
     const bought = await read();
     assert.equal(bought.train, 'C11');
-    assert.equal(bought.cash, 0);
+    assert.equal(bought.cash, 200);
     await home('drive');
     await p.locator('#loading').waitFor({ state: 'hidden' });
     await p.locator('.rr-go').tap();
