@@ -428,7 +428,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
                                     .trucks=splitTrucks?&trucks:nullptr,.collector=collector,
                                     .oneWay=oneWay,.doors=&doors});
         for(int j=0;j<doorGroups(s,role);j++)moving.set(index++,mesh(doors[j]));
-        if (drivingCab(s,role,oneWay)) moving.set(index++,mesh(buildPointer()));
+        if (drivingCab(s,role,oneWay)) moving.set(index++,mesh(buildPointer(s)));
         auto item=object({{"body",mesh(body)},{"parts",moving},
                           {"chairs",val(chairs)},{"width",val(s.halfWidth()/1.65)}});
         if(s.commuter()){
@@ -496,8 +496,7 @@ void movingFrames(Assembly& train,const Spec& s,int i,const Motion& run,bool one
     for (auto& part:train.gear[int(role)]) train.frame(part.pose(run.position));
     for(int j=0;j<doorGroups(s,role);j++)train.frame({doorPosition(s,run.door,j)});
     if (!drivingCab(s,role,oneWay)) return;
-    V dial=speedDial(s,i!=0);
-    if (i) dial={-s.length()-dial.x,-dial.y,dial.z};
+    V dial=pointerPosition(s,run.speed,i!=0);
     double sign=i?-1.:1.,angle=-speedAngle(run.speed,s);
     train.frame({dial,{sign,0,0},{0,sign*std::cos(angle),std::sin(angle)},
                       {0,-sign*std::sin(angle),std::cos(angle)}});

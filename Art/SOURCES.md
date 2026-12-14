@@ -47,6 +47,10 @@ The suspension, wheels, brake discs and side fairings are original C++ geometry.
 
 For steam wheel centres, compare the [spoked and box wheel diagrams](https://www.over-rabbit.com/railway/live-steam/mecha/runningdevice/8524/), including the large balance weight on the second C62 driving axle. The crank bosses, openings and counterweights are modelled in `Core/Wheels.cpp` using the same pin position as the animation.
 
+## Cab instruments
+
+The early Shinkansen desks use original geometry, enamel scales and lettering. The horizontal speedometer and brake controller follow the [0 Series description](https://skp.my.coocan.jp/tec0rep/5-5.htm) and [museum cab photographs](https://nukezo.sakura.ne.jp/2023/04/15/0_nagoya_1/). Compare the handles and instrument surround with those of the [preserved 200 Series](https://nukezo.sakura.ne.jp/2023/02/20/200railwaymuseum/). The three cabs use a common 300 km/h scale for play. The 100 Series uses an adaptation of the same layout.
+
 ## Passenger characters
 
 `Commuters.bin`, `Commuters.png`, `Outfits.bin` and `Outfits.jpg` are game-specific adaptations of [MakeHuman Community core assets](https://www.makehumancommunity.org/about/license.html), released under [CC0](https://creativecommons.org/publicdomain/zero/1.0/). The mesh and material headers credit Data Collection AB, Joel Palmius and Jonas Hauquier. The source pack lists MakeHuman System as contributor.

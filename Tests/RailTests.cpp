@@ -127,6 +127,36 @@ static void checkInstruments(){
     assert(dialRange(city)==200);
     assert(speedAngle(-1,city)==speedAngle(0,city));
     assert(std::abs(speedAngle(100/3.6,city))<1.e-6);
+    for(auto type:{Series::Zero,Series::Bullet100,Series::Bullet200}){
+        auto spec=preset(type);
+        checkMesh(buildPointer(spec));
+        assert(linearSpeedometer(spec) && dialRange(spec)==300);
+        for(int k=0;k<=300;k++){
+            double v=k/3.6;
+            assert(speedAngle(v,spec)==0);
+            auto lead=pointerPosition(spec,v),rear=pointerPosition(spec,v,true);
+            assert(std::abs(lead.x+rear.x+spec.length())<1.e-8);
+            assert(std::abs(lead.y+rear.y)<1.e-8 && lead.z==rear.z);
+            assert(std::abs(lead.y-(.22+.27-.54*k/300.))<1.e-8);
+        }
+        assert(pointerPosition(spec,-2.).y==pointerPosition(spec,0).y);
+        assert(pointerPosition(spec,101.).y==pointerPosition(spec,300./3.6).y);
+        for(auto role:{Car::Lead,Car::Tail}){
+            auto cab=buildCar(spec,role);
+            const auto& face=cab.meshes.at(Panel).vertices;
+            int ends=0;
+            for(auto v:face){
+                assert(v.u>=0 && v.u<=1 && v.v>=0 && v.v<=1);
+                if(v.v<433./512. || v.u>.3)continue;
+                assert(v.u==0 || std::abs(v.u-300./1024.)<.00001);
+                auto p=pointerPosition(spec,v.u==0?0:300./3.6,role==Car::Tail);
+                assert(std::abs(std::abs(p.y-v.y)-.03)<1.e-5);
+                assert(std::abs(std::hypot(p.x-v.x,p.z-v.z)-std::hypot(.003,.078))<1.e-5);
+                ends++;
+            }
+            assert(ends==4);
+        }
+    }
     for(auto spec:{express,city,preset(Series::E233)}){
         auto cab=buildCar(spec,Car::Lead);
         const auto& face=cab.meshes.at(Panel).vertices;

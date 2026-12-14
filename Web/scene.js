@@ -104,12 +104,15 @@ export async function createScene(canvas, core, catalog, progress, initial) {
   const panelCanvas = paintPanel(document.createElement('canvas'));
   const instruments = new T.CanvasTexture(panelCanvas);
   const labels = ['code', 'auto', 'cars', 'open', 'freight', 'manifest'];
+  const analogue = new Set(['0', '100', '200', '103', '201', 'KiHa40', 'DD51']);
+  const meterOffset = new T.Vector2(256, 240);
   instruments.colorSpace = T.SRGBColorSpace;
   instruments.flipY = false;
   instruments.anisotropy = 4;
   let lastPanel = -Infinity,
     lastReadings,
     slowUploads = 0,
+    meters,
     displays;
   function updatePanel(s) {
     const now = performance.now();
@@ -146,7 +149,19 @@ export async function createScene(canvas, core, catalog, progress, initial) {
     // Avoid a 1024 x 512 canvas upload every eighth of a second while
     // waiting at the platform with identical readings.
     if (lastReadings && Object.keys(readings).every((key) => readings[key] === lastReadings[key])) return;
-    if (displays && labels.every((key) => lastReadings[key] === readings[key])) {
+    if (analogue.has(m.code) && lastReadings?.code === m.code) {
+      // A sliding speed indicator moves with the 3D train. Only repaint
+      // the five little dials, and only when one of their inputs changed.
+      if (['speed', 'acceleration', 'open'].some((key) => lastReadings[key] !== readings[key])) {
+        if (!meters) {
+          const patch = document.createElement('canvas');
+          patch.getContext('2d', { alpha: false, willReadFrequently: true });
+          meters = new T.CanvasTexture(patch);
+        }
+        paintPanel(meters.image, readings, 'meters');
+        renderer.copyTextureToTexture(meters, instruments, null, meterOffset);
+      }
+    } else if (displays && labels.every((key) => lastReadings[key] === readings[key])) {
       // Only speed and position change most of the time. Keep the static
       // dials and labels intact, including their full-resolution mipmaps.
       paintPanel(displays.image, readings, true);

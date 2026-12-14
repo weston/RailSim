@@ -402,11 +402,16 @@ void seat(Model& m,double x,double y) {
     for(int side:{-1,1})m.box(Oak,{x,y+side*.25,1.93},{.43,.045,.064});
 }
 void cockpit(Model& m,const Spec& spec) {
+    if(linearSpeedometer(spec)){
+        classicDesk(m,spec);
+        seat(m,-spec.nose()+.29,.22);
+        return;
+    }
     bool suburban=spec.series==Series::E233;
     const bool upstairs=spec.series==Series::VSE || spec.series==Series::GSE;
     const bool touring=spec.scenic() || spec.series==Series::Sunrise || spec.series==Series::E259;
     double L=spec.nose(),rise=deskRise(spec);
-    bool vintage=spec.classic() || spec.series==Series::KiHa40 || spec.series==Series::JNR103 || spec.series==Series::JNR201 || spec.steam() || spec.series==Series::DD51;
+    bool vintage=spec.series==Series::KiHa40 || spec.series==Series::JNR103 || spec.series==Series::JNR201 || spec.steam() || spec.series==Series::DD51;
     Surface dash=vintage?Moss:suburban?Iron:spec.commuter()?Alloy:Console;
     std::map<Surface,size_t> offsets;
     for(auto& entry:m.meshes)offsets[entry.first]=entry.second.vertices.size();
@@ -644,8 +649,16 @@ Model buildDoor(Spec spec){
     sizeBody(m,spec);
     return m;
 }
-Model buildPointer(){
+Model buildPointer(const Spec& s){
     Model m;
+    if(linearSpeedometer(s)){
+        // Its reference point is the centre of the track on the white scale.
+        V axis=scaleUp(),y{0,.004,0};
+        m.beam(RedLight,axis*-.068,axis*-.003,.008,.004);
+        m.triangle(Carmine,axis*.014,axis*-.012-y*2.5,axis*-.012+y*2.5);
+        m.box(Seal,axis*-.07,{.009,.034,.011});
+        return m;
+    }
     m.box(RedLight,{0,0,.044},{.003,.008,.129});
     m.tube(Silver,{-.007,0,0},{.004,0,0},.014,18);
     return m;
