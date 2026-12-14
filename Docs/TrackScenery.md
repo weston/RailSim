@@ -120,6 +120,12 @@ From Kobe, look for the nearest suspension tower beside the green octagonal hall
 
 On Kokura → Hakata, count the three white stoves beside the dark ironwork. The return curve separates their rounded tops from the pale chimney as you come off the river. [Views of Higashida No. 1](https://kitakyu-fc.com/blog/?p=20142) and [a close look at the pipes and valves](https://ogino.c.ooco.jp/gijutu/hgsd.htm) informed the miniature. The [windscreen test](../Web/route-sight-checks.mjs) measures the Akashi towers and the Yahata stoves separately from the roadway and mill.
 
+## Two kinds of monorail
+
+On Tokyo → Chiba the cars hang from paired runways. On the Hiroshima → Hakata short ride, a four-car monorail rides astride one of two beams. Watch it leave the curved canopy and enter the larger building opposite. On the return trip, look above the approaching Shinkansen.
+
+[Station photographs from Kokura](https://www.mjws.org/in-kitakyushu-newkokura.html) and [the JR station view](https://trainfrontview.sakura.ne.jp/ssj/kokura.htm) informed the two station silhouettes. The real route runs out of the station towards Heiwadori. The game brings this crossing in front of the windscreen. A [mesh check](../Web/route-monorail-checks.mjs) follows all eight wheelsets and checks the clearance between the beam and the skirts.
+
 ## The entrance at Ikura
 
 On Okayama → Yonago, look past the boat on the Takahashi for a slender waterfall between the limestone walls. The green walkway climbs on concrete piers from the near bank to a small roof at the cave mouth. The returning train frames it through the red railway truss. [Okayama’s account of the visit](https://www.opief.or.jp/welcome/30089/) and [photographs of the river and entrances](https://as76.net/plc/ikurado.php) informed the scene. The cab test counts only the falling water.

@@ -1,15 +1,8 @@
 import { gamesanPark } from './wayside-yatsushiro.js';
 import { house, houses } from './wayside-town.js';
 import { fukuyama, fukuyamaKeep, dryDock, greatGate, seaShrine, nunobiki, falls } from './wayside-sanyo.js';
-import {
-  blastFurnace,
-  yahata,
-  refinery,
-  oilTanks,
-  distillation,
-  kokura,
-  beamTrain,
-} from './wayside-works.js';
+import { blastFurnace, yahata, refinery, oilTanks, distillation } from './wayside-works.js';
+import { kokura, beamTrain } from './wayside-kokura.js';
 import {
   dome,
   liftBridge,

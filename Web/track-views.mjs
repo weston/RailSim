@@ -50,6 +50,6 @@ export const daytime = [
   [46, 59, 68, 'The wooden shelters on the Chizu line'],
   [47, 36, 51, 'Two railways at Hamamatsu'],
   [48, 19, 36, 'The waterfall at the Shin-Kobe exit'],
-  [49, 75, 87, 'Monorail over the Kokura approach'],
+  [49, 72, 87, 'Monorail over the Kokura approach'],
   [50, 37.5, 43, 'Cranes and timber sleepers in the marsh'],
 ];

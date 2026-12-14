@@ -82,7 +82,7 @@ const pairs = [
   [39, 8, 52],
   [41, 39, 39],
   [43, 44, 40],
-  [49, 75, 13],
+  [49, 72, 10],
 ].filter(([id]) => !requested || requested.includes(id));
 if (requested) assert.equal(pairs.length, requested.length, 'Missing night checkpoint');
 await withGame(
