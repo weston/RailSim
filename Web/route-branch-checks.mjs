@@ -1,9 +1,10 @@
-// Survey the airport service independently of its positioning function.
-// Read the rail heads and the four cars straight from the rendered buffers.
+// Check the two moving branch services independently of their positioning
+// functions. Read rail heads and cars from the rendered buffers.
 import assert from 'node:assert/strict';
 import * as T from 'three';
 import { woodland } from './woodland.js';
 import { waysideKit } from './wayside-kit.js';
+import { switchback } from './wayside-obasute.js';
 import { airportSpur } from './wayside-hineno.js';
 
 const scratch = new T.Vector3();
@@ -24,9 +25,69 @@ function railHeads(group) {
   return rails;
 }
 
-export function checkAirportBranch() {
+function checkSwitchback(kit, reverse) {
+  const group = new T.Group();
+  const road = (group.userData.road = new Float32Array(1 + 21 * 6));
+  // An incline on the through line should leave the platforms level.
+  for (let i = 0; i <= 20; i++) road.set([8 * i, 0, (10 - i) * (reverse ? -0.16 : 0.16), 0, 1, 0], 1 + i * 6);
+  const plot = kit.plot(
+    group,
+    reverse ? 3 : 6,
+    { tracks: 1, km: 1.6, seed: 24, reverse, scenery: { sections: Array(10).fill('overlook') } },
+    true,
+  );
+  switchback(plot, 64, 1);
+  plot.finish();
+  const [local] = group.children.filter((obj) => obj.isGroup);
+  const centre = reverse ? 96 : 64;
+  const sign = reverse ? -1 : 1;
+  const move = group.userData.motion[0];
+  const heights = [];
+  const matrix = new T.Matrix4();
+  for (const mesh of group.children) {
+    if (!mesh.isInstancedMesh) continue;
+    for (let i = 0; i < mesh.count; i++) {
+      mesh.getMatrixAt(i, matrix);
+      const size = scratch.setFromMatrixScale(matrix);
+      if (Math.abs(size.y - 4.45) < 0.001 && Math.abs(size.z - 0.19) < 0.001) {
+        assert.equal(matrix.elements[2], 0);
+        heights.push(matrix.elements[14]);
+      }
+    }
+  }
+  assert.equal(heights.length, 2);
+  assert.equal(heights[0], heights[1]);
+  let outgoing = false,
+    returned = false,
+    stationary = 0,
+    last;
+  for (let pos = 0; pos <= 1600; pos += 4) {
+    move(0, pos);
+    const x = sign * (local.position.x - centre);
+    assert.ok(x - 19.3 > -91 && x + 19.3 < 67, 'past the buffers');
+    assert.ok(Math.abs(local.position.z + 1.04 - heights[0]) < 1e-5, 'local left the level road');
+    assert.ok(Math.abs(local.position.y * sign - 18) < 1e-5);
+    if (x < -66 && x === last) stationary++;
+    if (x < last) {
+      assert.ok(!returned && last - x < 2.5);
+      outgoing = true;
+    }
+    if (x > last) {
+      assert.ok(outgoing && stationary >= 20 && x - last < 2.5);
+      returned = true;
+    }
+    last = x;
+  }
+  assert.ok(returned && last > 15);
+  group.traverse((mesh) => {
+    if (mesh.isInstancedMesh) mesh.dispose();
+  });
+}
+
+export function checkBranches() {
   const kit = waysideKit(woodland(null));
   for (const reverse of [false, true]) {
+    checkSwitchback(kit, reverse);
     const group = new T.Group();
     const road = (group.userData.road = new Float32Array(1 + 21 * 6));
     for (let i = 0; i <= 20; i++) road.set([8 * i, 0, 0, 0, 1, 0], 1 + i * 6);

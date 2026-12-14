@@ -48,7 +48,7 @@ async function inspect({ id, reverse, percent, keys, capture }) {
       const { at, moving } = plot;
       // Leave the stations, wires and track in place. A visible support
       // cannot stand in for a gondola or a departing train.
-      if (['airportSpur', 'ropeway', 'hanging', 'jet', 'beamTrain', 'flock'].includes(key)) {
+      if (['airportSpur', 'switchback', 'ropeway', 'hanging', 'jet', 'beamTrain', 'flock'].includes(key)) {
         plot.moving = (frame, create, update) =>
           moving(frame, create, (node, ...params) => {
             update(node, ...params);

@@ -27,7 +27,7 @@ export const moments = [
   [21, 'raptor fukuisaurus longNeck', 43, 40],
   [22, 'waterGate', 43, 36],
   [23, 'crowCastle', 61, 7],
-  [24, 'switchback', 56, 26],
+  [24, 'switchback', 50, 30],
   [25, 'postTown', 16, 76],
   [26, 'bentenjima', 40, 39],
   [27, 'sekigahara', 34, 56],

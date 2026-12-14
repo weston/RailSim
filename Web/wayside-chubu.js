@@ -1,3 +1,4 @@
+import { switchback, overlook } from './wayside-obasute.js';
 import { waterGate, eri } from './wayside-biwa.js';
 import { lit } from './wayside-light.js';
 import { grove, produce, barn } from './wayside-farms.js';
@@ -11,7 +12,6 @@ import {
   kurobe,
   ropeway,
   brickArches,
-  switchback,
   terraces,
   paddyHut,
   timberWalk,
@@ -213,6 +213,7 @@ export const chubuAreas = {
   moat,
   hamana,
   terraces,
+  overlook,
   postTown,
   carPort,
 };

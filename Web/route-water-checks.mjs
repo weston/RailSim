@@ -96,6 +96,13 @@ export function waterfront(run) {
     for (const [i, site] of scenery.sights.entries()) {
       const cell = profile[Math.floor(site.at / 160)];
       if (site.kind === 'localService') localTrain(run, course, scenery, site.at);
+      if (site.kind === 'switchback') {
+        assert.equal(site.side, 1, 'Obasute platforms are above the line on the left');
+        for (const edge of [-96, 72]) {
+          const section = profile[Math.floor((site.at + edge) / 160)];
+          assert.deepEqual(section.slice(6, 8), [3, 14], 'Obasute shelf opposite the paddies');
+        }
+      }
       if (site.kind === 'waterGate' || site.kind === 'eri') {
         assert.equal(site.side, 1, 'Lake Biwa should be on the east side');
         assert.equal(cell[6], 9);

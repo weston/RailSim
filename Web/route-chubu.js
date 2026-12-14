@@ -44,9 +44,9 @@ export const chubu = {
   },
   24: { // Shinonoi. Descending view over the Obasute terraces and siding.
     focus:.78, single:true,
-    bends:[[18,9,17],[30,-12,24],[46,-5,-6],[61,13,-23],[74,4,-17],[86,-10,-3]],
-    places:[[0,'town'],[11,'forest'],[23,'tunnel'],[36,'terraces'],[60,'overlook'],[69,'terraces'],[80,'fields'],[91,'town']],
-    sights:[[17,'shed'],[49,'paddyHut',-1],[64,'switchback',-1],[73,'paddyHut',-1],[85,'windbreak',1]],
+    bends:[[18,9,17],[30,-12,24],[46,14,-6],[58,8,-23],[71,-9,-17],[86,-6,-3]],
+    places:[[0,'town'],[11,'forest'],[23,'tunnel'],[36,'terraces'],[54,'overlook'],[73,'terraces'],[80,'fields'],[91,'town']],
+    sights:[[17,'shed'],[49,'paddyHut',-1],[64,'switchback',1],[73,'paddyHut',-1],[85,'windbreak',1]],
   },
   25: { // The Shinano. Follow the Kiso through post towns and granite narrows.
     focus:.45,

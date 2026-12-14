@@ -1,4 +1,3 @@
-import { siding } from './wayside-rail.js';
 import { house } from './wayside-town.js';
 
 const iron = 0x414952,
@@ -172,10 +171,10 @@ export function terraces(p, block, sections) {
     }
     if (j % 5 === 0) p.at(s, -41, -5.47).tree(0, 0, 0, 6 + p.random() * 3, 2);
   }
-  // A planted retaining slope separates the lower fields from the
-  // hamlet at the passing siding. Keep the open valley between them.
+  // Close the outer ends of the fields. The valley stays open all
+  // the way past the station on the uphill side.
   for (const d of [-1, 1]) {
-    if (sections[block + d] === 'terraces') continue;
+    if (['terraces', 'overlook'].includes(sections[block + d])) continue;
     for (let i = 0; i < 18; i++) {
       const f = p.at(d === 1 ? 158 : 2, -(39 + i * 8), -1.12);
       f.oval(0, 0, -5.87, 3.58, 7.69, 6.36, 0x43562a);
@@ -189,20 +188,6 @@ export function paddyHut(p, s, side) {
   f.box(0, 0, 1.11, 4.7, 3.46, 2.31, wood);
   f.box(0, 0, 2.3, 5.1, 4.23, 0.31, iron);
   f.box(0, 0, 1.02, 1.69, 3.61, 2.12, view);
-}
-export function switchback(p, s, side) {
-  const f = p.at(s, side * 13, -1, -0.05 * side);
-  siding(f, 2, 0x668b48);
-  f.box(0, side * 5, 0.45, 95, 4.01, 0.93, 0xafa897);
-  for (let j = -3; j <= 3; j++) f.box(j * 7, side * 5, 2.54, 0.23, 0.23, 4.03, wood);
-  for (const d of [-1, 1]) f.beam(0, side * 5, 5.21, 0, side * 5 + d * 2.4, 4.45, 46, 0x7e3d31, 0.32);
-  for (const sign of [-1, 1]) {
-    f.box(sign * 34, 0, 0.11, 34, 3.42, 0.24, 0x8d8b75);
-    for (const d of [-1, 1]) f.box(sign * 34, d * 0.74, 0.32, 34, 0.11, 0.17, iron);
-    f.box(sign * 50, 0, 0.91, 0.42, 2.78, 1.87, red);
-  }
-  for (let k = 0; k < 9; k++)
-    house(p.at(k * 18, side * (56 + p.random() * 22), -1, side < 0 ? Math.PI : 0), p.random, false);
 }
 export function granite(p, s, side) {
   const r = p.random;

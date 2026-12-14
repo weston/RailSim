@@ -17,6 +17,7 @@ const track = [
   [19, 36, 38, 'The recessed panels under the pass'],
   [20, 63, 63, 'A curve on the Hokuriku Shinkansen'],
   [22, 43, 50, 'Lake Biwa and the fishing stakes'],
+  [24, 50, 73, 'The reversing local above the terraces'],
   [26, 40, 49, 'Bentenjima on Lake Hamana'],
   [47, 36, 51, 'Two railways at Hamamatsu'],
   [31, 21, 37, 'The airport express peels away at Hineno'],

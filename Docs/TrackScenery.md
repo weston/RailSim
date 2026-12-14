@@ -83,6 +83,12 @@ On Tokyo → Osaka, watch the right-hand window for the [tower north of Kyoto St
 
 On the other side of Tokyo, a shallow bend past the Omiya works opens a view of the steam engine in its brick shelter on the return as well. On the Kofu → Matsumoto ride the line now rounds the moat past the black keep and then the red bridge. See the [castle guide and site plan](https://www.matsumoto-castle.jp/wp/wp-content/themes/m-castle2023/img/info/pamphlet/2026/jp.pdf#page=1).
 
+## Watch the local reverse at Obasute
+
+Coming from Matsumoto, look left above the descending railway. A two-car local runs past the footbridge, pauses on the headshunt, changes its lights and backs towards the platform. The benches face the other way, over the flooded terraces. These [views from the train and footbridge](https://www.rail-travel.net/archives/18522) show which side the station sits on and how the real switchback works. See also [JR East’s Obasute guide](https://www.jreast.co.jp/nagano/trip/obasute/).
+
+The playable line stays on its grade. Both station roads and the brick platform edges share a separate, level surface above it. The short ride shows the reversing move beside the through line without a playable turnout. The [branch tests](../Web/route-branch-checks.mjs) check the pause, the return to the platform and clearance from the buffer stops.
+
 ## A departure at Hineno
 
 On Osaka → Wakayama watch the train on the right. Its red tail lamps turn away on a climbing pair of tracks as the Hanwa line heads into the hills. From the other direction the same curve shows the white nose and blue skirt. [A photograph at Hineno](https://www.uraken.net/rail/station/jrw/line_kansaikuko.html) informed the appearance of the train. The [station guide](https://train.skygrass.net/railway/jrw/st27/hineno.html) explains the actual division of trains. The game condenses the junction into a covered platform and a separate airport service.

@@ -85,7 +85,7 @@ const lands = {
   suwa: [coast, grass],
   moat: [grass, canal],
   terraces: [hill, paddies],
-  overlook: [hill, grass],
+  overlook: [grass, paddies],
   postTown: [grass],
   narrows: [hill, ravine],
   hamana: [grass],
