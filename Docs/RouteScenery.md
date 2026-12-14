@@ -1,12 +1,27 @@
 # Short rides in DreamRail
 
-The short ride is a sequence of highlights. Sight lines, distances between landmarks and the side of a valley that is visible are artistic compressions. Use the full-length option for the original regional survey, including the long Seto crossing, Fuji and the full Senmo marsh.
+All 51 short rides have their own track and sequence of places. These are condensed journeys. You can see a landmark much sooner or from a different side of the valley than on the real railway. The full-length option keeps the original regional survey, including Fuji, the Seto crossing and the Senmo marsh.
 
-The 43 [station approaches](StationApproaches.md) keep their local landmarks across different services. The platform stair and railings mark the start of the boarding area.
+## Find a line from the cab
 
-## Driver and Outside review
+Open a gallery for a view through the same E233 windscreen on the way out and back. For an easy first comparison, try the Tama, the Chiba monorail and the Kofu vineyards in the first gallery. Follow the Seto trusses in the last one and look for cranes along the snowy single track in the north.
 
-Each link opens a comparison sheet with actual WebGL frames at departure, halfway, arrival and three selected views of the journey for each camera. The left column is the original game at `e8410c7`. Both columns use the same E233, clear daytime setting, ride percentage and default camera at 1280 × 720. Outside looks back at the train, so its stops are usually a little farther along. The harness hides the lobby and HUD. It uses the in-game instruments, C++ poses, streamed meshes and Three.js renderer.
+| Outbound and return | Lines |
+| --- | --- |
+| [Tokyo and Kanto](Captures/Routes/Driver-Kanto.webp) | 01–04, 06–07 |
+| [Tohoku and Hokkaido](Captures/Routes/Driver-North.webp) | 08–16, 50 |
+| [The mountains and the Sea of Japan](Captures/Routes/Driver-Chubu.webp) | 17–25 |
+| [The Tokaido and Kansai](Captures/Routes/Driver-Kansai.webp) | 00, 05, 26–32, 47 |
+| [The Sanyo coast and Kyushu](Captures/Routes/Driver-West.webp) | 33–40, 48–49 |
+| [Shikoku and the Sanin lines](Captures/Routes/Driver-Inland.webp) | 41–46 |
+
+The [portrait gallery](Captures/Routes/Driver-Phone.webp) shows all 51 outbound rides at phone width. Each view uses the full 390-pixel width of a 390 × 844 WebKit viewport, with a separate stopping point to catch each landmark through the narrower window.
+
+The 43 [station approaches](StationApproaches.md) keep their local landmarks across services. The platform stairs and railings mark the start of each boarding area.
+
+## Driver and Outside checklist
+
+Each ride opens a sheet with **12 pairs** of in-game frames. Driver and Outside each show departure, halfway, the final approach at 99% and three stops picked for that camera. Outside looks back, so its stops usually come a little later. Both columns use the E233 short ticket, clear daylight, the same percentage and the default camera at 1280 × 720. The left column is [main at e09a0ac](https://github.com/weston/RailSim/commit/e09a0ac02c66f29793bd81d4e28577715ee2af38). Only the lobby and HUD are omitted. The game supplies the instruments, C++ poses, scenery and WebGL rendering.
 
 | ID | Ride and comparisons | Watch from the cab | Visual and geographic references |
 | --- | --- | --- | --- |
@@ -42,11 +57,11 @@ Each link opens a comparison sheet with actual WebGL frames at departure, halfwa
 | 29 | [Osaka → Nara](Captures/Routes/29.webp) | Swing around Tennoji’s stepped tower, thread the Yamato River narrows and look for the deer grazing across from the pagoda. | [Abeno Harukas](https://www.abenoharukas-300.jp/about/outline.html), [Yamatoji Line](https://en.japan-rail.com/JR-West/Yamatoji/), [Nara deer](https://www.visitnara.jp/venues/S01487/) |
 | 30 | [Kyoto → Nara](Captures/Routes/30.webp) | Follow a path of vermilion gates through the trees. Look downstream at the red footbridge before passing the shade frames in the tea gardens. | [Inari](https://kyoto.travel/en/getting-around/comfortable-access-to-fushimi-fushimi-inari-taisha-shrine/), [Uji rail bridge](https://commons.wikimedia.org/wiki/File%3AUji_River_and_Train.jpg), [River and tea](https://www.kyototourism.org/en/itineraries/34314/) |
 | 31 | [Osaka → Wakayama](Captures/Routes/31.webp) | Watch the airport train branch off at Hineno. Crest the pass inside the tunnel, then descend through mikan groves to a blue river bridge. | [Hineno junction](https://www.osakastation.com/jr-kansai-airport-line-kansai-airport-rapid-service/), [Wakayama](https://www.japan.travel/en/destinations/kansai/wakayama/) |
-| 32 | [Osaka → Kobe](Captures/Routes/32.webp) | Pass freight wagons at the port, curve along the quay under Rokko and look for the red hourglass tower and white steel sails. | [Kobe Port Tower](https://www.kobe-port-tower.com/en/), [Hyogo waterfront](https://www.hyogo-tourism.jp/world/spot/detail_1008.html) |
+| 32 | [Osaka → Kobe](Captures/Routes/32.webp) | Pass freight wagons at the port, curve along the quay under Rokko and look for the red hourglass tower and white steel sails. | [Kobe Port Tower](https://www.kobe-port-tower.com/en/), [Meriken Park](https://www.the-kansai-guide.com/en/directory/item/11725/), [Hyogo waterfront](https://www.hyogo-tourism.jp/world/spot/detail_1008.html) |
 | 33 | [Kobe → Okayama](Captures/Routes/33.webp) | Hug the beach around Suma, pass the octagonal green hall and dip beneath the Akashi bridge approach and look over to the White Heron before climbing inland. | [Maiko Park](https://www.japan.travel/en/japans-local-treasures/hygo-prefectures-maiko-park/), [Ijokaku](https://hyogo-maikopark.jp/en/facility/f04/), [Himeji Castle](https://www.himejicastle.jp/en/?section=backStory&te=1) |
 | 34 | [Okayama → Hiroshima](Captures/Routes/34.webp) | Pass the keep and the nose of an oncoming 500 at Fukuyama, then follow the bend to the ship under construction between the red gantries. | [Fukuyama](https://www.japan.travel/en/destinations/chugoku/hiroshima/onomichi-and-fukuyama/), [Onomichi Channel](https://www.japan.travel/en/japans-local-treasures/onomichi-city-2020/) |
 | 35 | [Hiroshima → Kokura](Captures/Routes/35.webp) | Follow the ferry to the great vermilion gate out in the water, weave around the rocky points and descend into the Kanmon bore. | [Miyajima ferry and gate](https://jr-miyajimaferry.co.jp/en/route/) |
-| 36 | [Kokura → Hakata](Captures/Routes/36.webp) | Slag pots lead to the tall steel frame of the preserved blast furnace. Cross the river and turn toward the domed baseball park. | [Higashida No. 1](https://kitakyushucity.guide/en/spots/detail/8a6df910-56e3-4e3b-aee2-aa9b638d49ce), [Fukuoka dome and tower](https://www.crossroadfukuoka.jp/en/photo/1219) |
+| 36 | [Kokura → Hakata](Captures/Routes/36.webp) | Follow the slag pots to the tall frame of the preserved blast furnace. On the way back, watch for the little orange shunter and three giant red ladle cars. | [Higashida No. 1](https://kitakyushucity.guide/en/spots/detail/8a6df910-56e3-4e3b-aee2-aa9b638d49ce), [Yahata ladle car](https://commons.wikimedia.org/wiki/File%3AYahatasteel_Torpedocar.jpg), [Fukuoka dome and tower](https://www.crossroadfukuoka.jp/en/photo/1219) |
 | 37 | [Hakata → Kumamoto](Captures/Routes/37.webp) | Watch the high red lifting span across the Chikugo. The floodplain gives way to glasshouses and the curving stone walls of the black keep. | [Chikugo lift bridge](https://www.crossroadfukuoka.jp/en/spot/11199), [Kumamoto Castle](https://castle.kumamoto-guide.jp/en/spot/) |
 | 38 | [Kumamoto → Kagoshima](Captures/Routes/38.webp) | Leave a waiting relay train behind, climb through two bores and emerge beside a white ferry with Sakurajima across the bay. | [Southern Kyushu by rail](https://business.jnto.go.jp/en/itineraries/kyushus-hot-springs-by-rail/), [Sakurajima](https://www.kagoshima-kankou.com/for/photo/75) |
 | 39 | [Hakata → Nagasaki](Captures/Routes/39.webp) | Look out over the balloons at Saga before the river, pass the red upper storey of Takeo’s bath gate and come out by the islets of Omura Bay. | [Balloon fiesta](https://www.sibf.jp/en/visitors/faq.html), [Takeo gate](https://www.asobo-saga.jp/ehagaki/roumon.php), [Omura Bay](https://www.discover-nagasaki.com/en/sightseeing/62800) |
@@ -62,11 +77,17 @@ Each link opens a comparison sheet with actual WebGL frames at departure, halfwa
 | 49 | [Hiroshima → Hakata](Captures/Routes/49.webp) | Race past the round tanks and fractionating towers at Tokuyama, dive under the strait and meet Kokura’s train riding on top of a concrete beam. | [Shunan industrial waterfront](https://www.city.shunan.lg.jp/site/kanko/127825.html), [Kokura Station monorail](https://kitakyushucity.guide/galleries/detail/faf8c1ed-692d-4168-85b1-055a3c9da55c), [train photographs](https://www.monorails.org/tMspages/Kitakyushu2.html) |
 | 50 | [Kushiro → Shibecha](Captures/Routes/50.webp) | Leave the town for single track, bend around snowy reed beds, cross the lower Kushiro and look for cranes near the winding channel. | [Winter Wetland Train](https://www.visit-hokkaido.jp/en/spot/detail_11290.html), [crane in flight](https://commons.wikimedia.org/wiki/File%3AGrus_japonensis_-Hokkaido%2C_Japan_-flying-8.jpg) |
 
-## Building and inspecting
+## How the route fits the ticket
 
-`Web/route-scenery.js` gives outbound percentages, headings, grades, districts and individual sights by route ID. The ticket supplies the simulated distance, including longer trips for faster trains and older saved distances. `Web/route-profile.js` fits districts to the 160 m streaming cells and preserves a straight 132 m minimum platform tangent at each station. The native corridor integrates unit tangents, centres the line on the fixed geographic frame and reverses the same samples for the return journey. Local scenery uses roadside frames from that path. Each lot faces the second named station even on the way back, so the two ends of an asymmetric shed and all its details stay in order. Mobile drawing skips some rows of trees, fruit, containers and homes while keeping the remaining placements fixed. The renderer reuses unit geometry and materials across cells and releases instance buffers with each cell.
+[Route definitions](../Web/route-scenery.js) specify the heading in degrees, grade in parts per thousand, districts and sights as percentages measured from the first station. [The profile builder](../Web/route-profile.js) reads the ticket length, including lengths restored from a save. It rounds district changes to 160 m cells. A bridge spans its water cells and a tunnel shelter meets its portal. Individual landmarks retain their positions within each cell.
 
-Run these commands at the root. For comparisons, copy an unmodified staged `BuildLocal/Web` to `BuildLocal/Before` before building this branch. Captures and sheets remain outside the playable distribution.
+The railway eases between headings and grades. The route map influences the sweep of each bend. At least 132 m at each end stays straight and level, with more room for long trains and their platforms. C++ integrates the path at metre scale and reverses those samples for the return. Every building keeps its orientation within the same local frame. The peak coordinates, geographic bearing and midpoint of a short ride stay fixed as the train moves.
+
+The renderer prepares track and scenery in two stages beyond the fog. Instanced objects share meshes and materials, and release their instance buffers when the cell unloads. Mobile skips some rows of trees, fruit, containers and homes while keeping the remaining placements fixed. The web build groups regional source files into small sets for download. Review images stay outside the playable distribution.
+
+## Reproduce the checks and images
+
+At the root of the checkout, build main first and copy its staged `BuildLocal/Web` to `BuildLocal/Before`. Switch back to this branch for the following commands. The comparison used [the scenery build at e1e2266](https://github.com/weston/RailSim/commit/e1e2266e669f6727328c515407bced56d7f833ba).
 
 ```sh
 Scripts/test.sh
@@ -74,15 +95,28 @@ Scripts/web.sh build
 Scripts/web.sh test-rides
 VIEW=rides Scripts/web.sh profile
 Scripts/web.sh test-offline
+Scripts/web.sh test-pwa
+(cd Art && shasum -a 256 -c SHA256SUMS)
+(cd Docs/Captures/Routes && shasum -a 256 -c SHA256SUMS)
+
 source BuildLocal/emsdk/emsdk_env.sh
+export PLAYWRIGHT_BROWSERS_PATH="$PWD/BuildLocal/playwright"
 ALL_LENGTHS=1 node Web/route-checks.mjs
-node Web/route-perf.mjs
-export ROUTES=1,3,4,41,50
+SAVED_LENGTHS=1 node Web/route-checks.mjs
+ALL_ROUTES=1 ALL_SEAMS=1 node Web/route-stream-checks.mjs
+ALL_ROUTES=1 BROWSER=webkit DEVICE=phone node Web/route-stream-checks.mjs
+ALL_ROUTES=1 BROWSER=webkit DEVICE=ipad node Web/route-stream-checks.mjs
+
 BUILD=BuildLocal/Before OUT=BuildLocal/before node Web/route-captures.mjs
 node Web/route-captures.mjs
 BACK=1 node Web/route-captures.mjs
+GALLERY=1 node Web/route-captures.mjs
+GALLERY=1 BACK=1 node Web/route-captures.mjs
+BROWSER=webkit DEVICE=phone GALLERY=phone OUT=BuildLocal/phone node Web/route-captures.mjs
 node Web/route-sheets.mjs
-(cd Docs/Captures/Routes && shasum -a 256 -c SHA256SUMS)
+PHONE=BuildLocal/phone node Web/route-gallery.mjs
 ```
 
-The capture tool also accepts `POINTS=20,45,70`, `VIEWS=1,3`, `TRAIN=N700S`, `FULL=1`, `SKY=3` and `TOUCH=1`. Omit `ROUTES` to capture all lines. The paired frames use the default stops in `Web/route-frames.mjs`. All local photographs are reference links only. Sources and licensing for the shared terrain, foliage and lighting are in [Art/SOURCES.md](../Art/SOURCES.md).
+To inspect just the first five, set `ROUTES=1,3,4,41,50` for the capture and comparison scripts. The regional galleries need all the routes. [The frame list](../Web/route-frames.mjs) sets both columns and the separate return views. The capture script also accepts `POINTS=20,45,70`, `VIEWS=1,3`, `TRAIN=N700S`, `FULL=1`, `SKY=3` and `DEVICE=phone`. Screenshots can differ slightly across GPUs. The checksums verify the copies attached here.
+
+The photographs linked in the checklist were used for reference only. [Source art and credits](../Art/SOURCES.md) cover the elevation data, foliage, lighting and original geometry.
