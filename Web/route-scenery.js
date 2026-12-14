@@ -16,10 +16,10 @@ export const journeys = {
   ...north,
   0: { // Through Nozomi. Tea rows and frost fans, the Fuji River, then Kansai.
     focus: .14, bearing:185,
-    bends: [[15,-7,13],[25,-4,-8],[37,-12,0],[49,-12,0],[62,6,5],[75,2,12],[86,-8,-8]],
+    bends: [[15,-7,13],[25,-4,-8],[37,-12,0],[49,-12,0],[62,-1,14],[75,9,-5],[86,-2,-8]],
     places: [[0,'city'],[8,'highTown'],[15,'tunnel'],[23,'tea'],[37,'river'],[48,'fields'],
-      [59,'freight'],[67,'forest'],[75,'temple'],[94,'city']],
-    sights: [[12,'flyover'],[42,'fujiSpan',-1],[81,'pagoda',-1],[89,'kyotoTower',1]],
+      [59,'freight'],[66,'kyoto'],[94,'city']],
+    sights: [[12,'flyover'],[42,'fujiSpan',-1],[77,'kyotoTower',-1],[82,'toji',1]],
     meet: [44,'N700S'],
   },
   1: { // Tokyo – Yokohama. A low, open deck at Rokugo between two curves.
@@ -31,9 +31,9 @@ export const journeys = {
   },
   2: { // Arakawa levees and the approaches to Omiya Works.
     focus:.59,
-    bends:[[24,-10,8],[36,0,0],[52,0,0],[67,11,-9],[79,5,2]],
+    bends:[[24,-10,8],[36,0,0],[52,0,0],[67,3,-9],[79,9,2]],
     places:[[0,'city'],[14,'highTown'],[28,'levee'],[36,'redTruss'],[52,'works'],[82,'city']],
-    sights:[[21,'flyover'],[64,'trainshed',-1],[73,'d51',-1],[79,'footbridge']],
+    sights:[[21,'flyover'],[64,'trainshed',-1],[70,'d51',-1],[79,'footbridge']],
     meet:[67,'E5'],
   },
   3: { // Sobu. Water and freight sidings, then the hanging railway.

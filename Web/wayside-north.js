@@ -168,6 +168,7 @@ export const northernSights = {
   flyover,
   fujiSpan,
   pagoda,
+  toji: (p, s, side) => pagoda(p, s, side, true),
   kyotoTower,
   trainshed,
   d51,

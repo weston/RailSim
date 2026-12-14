@@ -31,6 +31,26 @@ function lamps(f, end, half, z, rear) {
   f.box(end, 0, z - 0.09, 0.09, 0.35, 0.18, half < 0.9 ? 0xfac733 : white);
 }
 
+// Taxi rank outside the station. Reuse the crossing traffic's wheel
+// assemblies and small lamps, with an illuminated roof marker.
+export function taxi(f, body) {
+  const dark = 0x172631;
+  f.box(0, 0, 0.67, 4.68, 1.78, 0.74, body);
+  f.box(-0.17, 0, 1.22, 2.86, 1.68, 0.61, glass);
+  f.box(-0.17, 0, 1.56, 2.81, 1.76, 0.13, body);
+  for (const sign of [-1, 1]) {
+    f.box(-0.07, sign * 0.86, 1.22, 0.14, 0.07, 0.58, dark);
+    f.box(-1.5, sign * 0.86, 1.22, 0.23, 0.07, 0.58, body);
+    f.box(0, sign * 0.91, 0.81, 4.56, 0.045, 0.117, 0xbc351d);
+    f.box(2.33 * sign, 0, 0.4, 0.12, 1.81, 0.14, metal);
+  }
+  f.box(2.34, 0, 0.75, 0.09, 0.96, 0.27, rubber);
+  f.box(-0.3, 0, 1.76, 0.43, 0.65, 0.29, lit(0xffbd28, 1.2, 0xffbc41));
+  wheels(f, 0.93, 0.35, -1.43, 1.41);
+  lamps(f, 2.36, 0.91, 0.81, false);
+  lamps(f, -2.36, 0.91, 0.81, true);
+}
+
 function pickup(f, crop) {
   // The little farm truck has a drop-side bed. Onions travel upright in
   // their crates. Wakayama oranges are stacked in shallow vented trays.

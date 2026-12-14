@@ -28,20 +28,22 @@ function eaves(f, half, rise, tone) {
   }
 }
 
-export function pagoda(p, s, side) {
+export function pagoda(p, s, side, toji = false) {
+  const column = toji ? lit(0x54382b, 0.34, 0xf6ac53) : lit(vermilion, 0.26, 0xff581c);
+  const panel = toji ? lit(0x967456, 0.58, 0xffc273) : lit(plaster, 0.25, 0xffbc62);
   const f = p.at(s, side * 33, -1, 0.23);
   f.box(0, 0, 0.64, 15, 15, 1.44, stone);
   for (let i = 0; i < 5; i++) {
     const h = i * 5.41 + 1.2,
       w = 10 - i * 0.92;
-    f.box(0, 0, h + 2.46, w, w, 5.1, lit(plaster, 0.25, 0xffbc62));
+    f.box(0, 0, h + 2.46, w, w, 5.1, panel);
     for (let k = -1; k <= 1; k++)
       for (const d of [-1, 1]) {
-        f.box(k * (w * 0.5 - 0.2), d * w * 0.5, h + 2.3, 0.56, 0.66, 4.71, lit(vermilion, 0.26, 0xff581c));
-        f.box(d * w * 0.5, k * (w * 0.5 - 0.2), h + 2.3, 0.66, 0.56, 4.71, lit(vermilion, 0.26, 0xff581c));
+        f.box(k * (w * 0.5 - 0.2), d * w * 0.5, h + 2.3, 0.56, 0.66, 4.71, column);
+        f.box(d * w * 0.5, k * (w * 0.5 - 0.2), h + 2.3, 0.66, 0.56, 4.71, column);
       }
     f.box(0, 0, h + 0.88, w + 2, w + 2, 0.41, wood);
-    f.box(0, 0, h + 1.69, w + 1.86, w + 1.86, 0.23, vermilion);
+    f.box(0, 0, h + 1.69, w + 1.86, w + 1.86, 0.23, toji ? wood : vermilion);
     f.box(0, 0, h + 3.5, w + 2, w + 2, 1.03, wood);
     eaves(f.offset(0, 0, h + 4.07), w * 0.87, 2.8, roof);
   }
@@ -67,18 +69,21 @@ export function torii(p, s, side) {
   gate(p.at(s, side * 19, -1, side < 0 ? 1.12 : -1.12), 1.17);
 }
 
+// The Tokaido approaches on a viaduct. Compress the far side of the
+// station into the visible corridor so the observation deck can still
+// be seen above the concourse through the top of the windscreen.
 export function kyotoTower(p, s, side) {
-  const f = p.at(s, side * 53, -1);
+  const f = p.at(s, side * 31, -1);
   const white = lit(plaster, 0.62, 0xfff8e7);
   const orange = lit(vermilion, 0.85, 0xff4514);
-  f.box(0, 0, 7.54, 36, 23, 15.2, plaster);
-  for (let i = 0; i < 4; i++) f.box(0, 0, 2.6 + 3.41 * i, 36.19, 23.35, 1.82, lit(0x547280, 0.23, 0xffc785));
-  for (let i = 0; i < 13; i++) f.drum(0, 0, 17 + 3.13 * i, 6.42 - 2.97 * Math.sqrt(i / 12), 3.32, white);
-  f.drum(0, 0, 58, 7.24, 5.7, orange);
-  f.drum(0, 0, 59, 7.56, 2.14, lit(roof, 0.53, 0xffcc89));
-  for (const z of [57, 60.2, 62]) f.drum(0, 0, z, 7.95, 0.63, white);
-  f.drum(0, 0, 66, 2.53, 9, orange);
-  for (let i = 0; i < 8; i++) f.drum(0, 0, 70.8 + i * 2, 0.73, 2.11, i % 2 ? white : orange);
+  f.box(0, 0, 4.88, 32, 18, 9.96, plaster);
+  for (let i = 0; i < 3; i++) f.box(0, 0, 1.9 + 3.17 * i, 32.19, 18.29, 1.65, lit(0x547280, 0.23, 0xffc785));
+  for (let i = 0; i < 12; i++) f.drum(0, 0, 10.62 + 1.56 * i, 4.27 - 2.38 * Math.sqrt(i / 11), 1.71, white);
+  f.drum(0, 0, 29.52, 4.91, 3.75, orange);
+  f.drum(0, 0, 30.04, 5.1, 1.46, lit(roof, 0.53, 0xffcc89));
+  for (const z of [28.31, 30.93, 31.69]) f.drum(0, 0, z, 5.23, 0.38, white);
+  f.drum(0, 0, 33.84, 1.47, 4.62, orange);
+  for (let i = 0; i < 8; i++) f.drum(0, 0, 36.46 + i, 0.44, 1.06, i % 2 ? white : orange);
 }
 
 export function brickStation(p, s, side) {

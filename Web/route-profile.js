@@ -131,6 +131,7 @@ const lands = {
   shore: [shore],
   highTown: [elevated],
   temple: [grass],
+  kyoto: [grass],
   levee: [grass],
   redTruss: [grass],
   depot: [yard],

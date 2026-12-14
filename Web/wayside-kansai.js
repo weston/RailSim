@@ -1,3 +1,4 @@
+import { kyoto } from './wayside-kyoto.js';
 import { block, siding, truss } from './wayside-rail.js';
 import { grove, barn } from './wayside-farms.js';
 import { houses } from './wayside-town.js';
@@ -212,6 +213,7 @@ function mikanHut(p, s, side) {
 }
 
 export const kansaiAreas = {
+  kyoto,
   sekigahara,
   yamazaki(p) {
     grove(p, -1, 71, true);

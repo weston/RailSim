@@ -38,9 +38,9 @@ export const chubu = {
   },
   23: { // Yatsugatake foothills, Lake Suwa and the black keep at Matsumoto.
     focus:.115, bearing:127, peak:'yatsugatake',
-    bends:[[19,10,19],[33,-7,15],[47,-13,-22],[59,8,-7],[71,-5,4],[85,6,-3]],
-    places:[[0,'town'],[9,'glassFarms'],[25,'gorge'],[36,'tunnel'],[47,'suwa'],[65,'village'],[70,'moat'],[91,'town']],
-    sights:[[16,'polyhouse',-1],[29,'redArch',-1],[54,'regatta',1],[60,'geyser',1],[79,'uzumi',-1],[85,'crowCastle',-1]],
+    bends:[[19,10,19],[33,-7,15],[47,-13,-22],[59,-14,-7],[71,-9,4],[85,-4,-3]],
+    places:[[0,'town'],[9,'glassFarms'],[25,'gorge'],[36,'tunnel'],[47,'suwa'],[64,'village'],[67,'moat'],[91,'town']],
+    sights:[[16,'polyhouse',-1],[29,'redArch',-1],[54,'regatta',1],[60,'geyser',1],[76,'crowCastle',-1],[84,'uzumi',-1]],
   },
   24: { // Shinonoi. Descending view over the Obasute terraces and siding.
     focus:.78, single:true,

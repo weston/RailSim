@@ -21,7 +21,7 @@ function drivers(f, x, r) {
   }
 }
 export function d51(p, s, side) {
-  const f = p.at(s, side * 15.74, -0.96, 0.14);
+  const f = p.at(s, side * 12.01, -0.96, 0.14);
   f.box(0, 0, 0.21, 18.8, 6.73, 0.52, stone);
   for (const d of [-1, 1]) f.box(0, 0.79 * d, 0.54, 18.17, 0.12, 0.26, rim);
   // Locomotive facing Tokyo, number plate and handwheel on the smokebox.
