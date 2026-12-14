@@ -84,5 +84,7 @@ export function shots(id) {
     [20, 45, 70],
     [30, 55, 80],
   ];
-  return [...driver.map((point) => [point, 1]), ...outside.map((point) => [point, 3])];
+  const series = (points, view) =>
+    [...new Set([0, ...points, 50, 99])].sort((a, b) => a - b).map((point) => [point, view]);
+  return [...series(driver, 1), ...series(outside, 3)];
 }

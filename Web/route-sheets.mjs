@@ -63,7 +63,7 @@ try {
           }
           text(p.view + '   /   ' + p.at + '%', 22, y + h + 29, 18, '#d4e1ec');
         }
-        return c.toDataURL('image/webp', 0.86).split(',')[1];
+        return c.toDataURL('image/webp', 0.79).split(',')[1];
       },
       { a, b, name, pairs, id },
     );

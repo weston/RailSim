@@ -4,7 +4,7 @@ The short ride is a sequence of highlights. Sight lines, distances between landm
 
 ## Driver and Outside review
 
-Each link opens a sheet with six pairs of actual WebGL captures. The left column is the original game at `e8410c7`. Both columns use the same E233, clear daytime setting, ride percentage and default camera at 1280 × 720. Outside looks back at the train, so its stops are usually a little farther along. The harness hides the lobby and HUD. It uses the in-game instruments, C++ poses, streamed meshes and Three.js renderer.
+Each link opens a comparison sheet with actual WebGL frames at departure, halfway, arrival and three selected views of the journey for each camera. The left column is the original game at `e8410c7`. Both columns use the same E233, clear daytime setting, ride percentage and default camera at 1280 × 720. Outside looks back at the train, so its stops are usually a little farther along. The harness hides the lobby and HUD. It uses the in-game instruments, C++ poses, streamed meshes and Three.js renderer.
 
 | ID | Ride and comparisons | Watch from the cab | Visual and geographic references |
 | --- | --- | --- | --- |

@@ -25,10 +25,60 @@ let cells = 0,
   instances = 0;
 const near = (a, b, eps = 0.0003) => assert.ok(Math.abs(a - b) < eps, a + ' != ' + b);
 
-function ticket(id, reverse, train, full = false) {
+// Create an isolated, valid test profile using the same unlimited-money
+// option and purchase checks as the game. Never open a player's storage.
+const fleet = new Rides(models);
+fleet.unlimited = true;
+while (fleet.offers.length) assert.ok(fleet.build(fleet.offers[0].id));
+assert.equal(fleet.s.lines.length, routes.length);
+for (const m of models) if (!fleet.s.trains.includes(m.code)) assert.ok(fleet.buyTrain(m.code));
+const unlocked = fleet.save();
+function testBook(id, reverse, train) {
   const book = new Rides(models);
-  Object.assign(book.s, { train, route: id, lines: [{ id, reverse, rides: 0 }], full });
+  assert.ok(book.read(unlocked));
+  assert.ok(book.chooseTrain(train));
+  assert.ok(book.chooseLine(id));
+  if (book.line.reverse !== reverse) assert.ok(book.swap());
+  return book;
+}
+
+function ticket(id, reverse, train, full = false) {
+  const book = testBook(id, reverse, train);
+  book.s.full = full;
   return rideTrip(book);
+}
+
+function resumed(id) {
+  let book = testBook(id, false, 'N700S');
+  const originals = [];
+  for (const [from, to, f] of [
+    [routes[id].a, routes[id].b, 0.31],
+    [routes[id].b, routes[id].a, 0.68],
+  ]) {
+    assert.ok(book.chooseJourney(from, to));
+    assert.equal(book.line.id, id);
+    const run = rideTrip(book);
+    const position = run.km * 1000 * f;
+    assert.ok(book.update(run.trip, { position, speed: 44, auto: true, view: 3 }));
+    originals.push({ from, to, f, run });
+  }
+  const saved = book.save();
+  book = new Rides(models);
+  assert.ok(book.read(saved));
+  assert.ok(book.chooseTrain('C11'));
+  for (const { from, to, f, run } of originals) {
+    assert.ok(book.chooseJourney(from, to));
+    const trip = rideTrip(book);
+    near(trip.progress, f, 1e-8);
+    assert.equal(trip.origin, from);
+    assert.equal(trip.km, run.km);
+    assert.deepEqual(trip.course, run.course);
+    assert.deepEqual(trip.scenery, run.scenery);
+    assert.equal(trip.code, 'C11');
+    assert.ok(core.beginRun(trip.t.model, trip.limit, trip.t.load, true) && core.useRoute(trip));
+    near(core.status().position, f * trip.km * 1000, 0.01);
+    core.endRun();
+  }
 }
 
 function rail(road, i) {
@@ -129,6 +179,20 @@ function measure(run) {
     points.some((sample) => Math.abs(sample[3]) > 0.025),
     name + ' straight',
   );
+  // Finish each short service in the actual simulation. A different
+  // alignment must still bring the train to rest on its original mark.
+  assert.ok(core.command('journeyPower', 1));
+  core.command('warp', 8);
+  let at = 0;
+  for (let t = 0; t < 480; t++) {
+    const pose = core.step(0.125, 0, 0, false, false, 0, 0);
+    assert.ok(pose.every(Number.isFinite), name + ' camera');
+    const status = core.status();
+    assert.ok(status.position >= at && status.position <= length + 0.01, name + ' position');
+    at = status.position;
+    if (!status.speed && at >= length - 2) break;
+  }
+  assert.ok(at >= length - 2 && core.status().speed === 0, name + ' finish');
   core.endRun();
   return points;
 }
@@ -138,12 +202,13 @@ let lengths = 0;
 for (const id of ids) {
   const route = routes[id];
   const plan = journeys[id];
+  resumed(id);
   assert.ok(plan.sights.length > 0 && plan.places.length >= 3, route.name);
   for (const series of [plan.bends, plan.places]) {
     for (let i = 1; i < series.length; i++) assert.ok(series[i][0] > series[i - 1][0], route.name + ' order');
     assert.ok(series[0][0] >= 0 && series.at(-1)[0] < 100);
   }
-  // Check all real ticket lengths. Two train classes get a second pass
+  // Check all real ticket lengths. Three train classes get a second pass
   // through the native track builder and both versions of the scenery.
   const distances = new Set([distanceOf(id)]);
   for (const { code } of models) {
@@ -175,12 +240,24 @@ for (const id of ids) {
     }
   }
   for (const reverse of [false, true]) {
-    const full = ticket(id, reverse, 'E233', true);
-    assert.equal(full.km, route.km);
-    assert.deepEqual(full.profile, profile(route, reverse));
-    assert.ok(!full.course && !full.scenery);
+    const survey = profile(route, reverse);
+    for (const code of ['E233', 'N700S', 'C11']) {
+      const full = ticket(id, reverse, code, true);
+      assert.equal(full.km, route.km);
+      assert.deepEqual(full.profile, survey);
+      assert.ok(!full.course && !full.scenery);
+      full.progress = 0.5;
+      assert.ok(core.beginRun(full.t.model, full.limit, full.t.load, true) && core.useRoute(full));
+      near(core.status().position, route.km * 500, 0.01);
+      assert.ok(core.step(0, 0, 0, false, false, 0, 0).every(Number.isFinite));
+      for (const f of [0, 0.25, 0.5, 0.75, 1]) {
+        const chunk = Math.floor((route.km * 1000 * f) / 160);
+        assert.ok(core.roadside(chunk).every(Number.isFinite));
+      }
+      core.endRun();
+    }
   }
-  for (const train of ['E233', 'N700S']) {
+  for (const train of ['E233', 'N700S', 'C11']) {
     const out = ticket(id, false, train),
       back = ticket(id, true, train);
     const n = out.km * 1000;

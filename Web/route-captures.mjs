@@ -71,6 +71,12 @@ try {
     document.body.replaceChildren(canvas);
     canvas.hidden = false;
     const scene = await createScene(canvas, core, catalog, () => {});
+    const fleet = new Rides(catalog.models);
+    fleet.unlimited = true;
+    while (fleet.offers.length) {
+      if (!fleet.build(fleet.offers[0].id)) throw Error('Could not build test line');
+    }
+    const unlocked = fleet.save();
     let shift;
     window.loadRide = async ({ id, reverse, sky, train, full, progress }) => {
       if (shift) {
@@ -78,7 +84,10 @@ try {
         core.endRun();
       }
       const book = new Rides(catalog.models);
-      Object.assign(book.s, { full, sky, train, route: id, lines: [{ id, reverse, rides: 0 }] });
+      if (!book.read(unlocked) || !book.chooseLine(id)) throw Error('Missing line ' + id);
+      if (book.line.reverse !== reverse && !book.swap()) throw Error('Cannot reverse ' + id);
+      if (book.s.train !== train && !book.buyTrain(train)) throw Error('Missing train ' + train);
+      Object.assign(book.s, { full, sky });
       shift = rideTrip(book);
       if (id === 41 && full) await scene.inlet();
       shift.progress = progress;
