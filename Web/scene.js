@@ -242,10 +242,16 @@ export async function createScene(canvas, core, catalog, progress, initial) {
   base.forEach(tunnelLight.apply);
   const canopy = texture('Canopy.webp', 'Canopy', true);
   const [environment, faces, terrain] = await Promise.all([
-    ...jobs([sky, loadFaces(renderer), highlands()]),
+    ...jobs([sky, loadFaces(), highlands()]),
     prepare(initial?.run),
-  ]);
+  ]).catch((error) => {
+    // The next attempt uses this same canvas. Release the failed renderer
+    // and its context listeners before the player can retry.
+    renderer.dispose();
+    throw error;
+  });
   watch = undefined;
+  for (const map of [faces.atlas, faces.cloth]) renderer.initTexture(map);
   const riders = passengers(root, faces);
   environment.mapping = T.EquirectangularReflectionMapping;
   scene.environment = scene.background = environment;

@@ -5,6 +5,7 @@ import { once } from 'node:events';
 import assert from 'node:assert/strict';
 import { launch } from './launch.mjs';
 import { rideSaves } from './ride-saves-test.mjs';
+import { interruptedDeparture } from './recovery-test.mjs';
 import { rideLayout } from './ride-layout-test.mjs';
 import { lensTest } from './lens-test.mjs';
 import { rideSpeeds } from './ride-speed-test.mjs';
@@ -239,6 +240,17 @@ async function journeys(browser, url, engine, full) {
         await page.reload();
         await home('drive');
       }
+      // Read the save in the same frame as the receipt. A station minute
+      // can tick over while the browser captures the arrival screenshot.
+      await page.evaluate((key) => {
+        window.arrivalSave = null;
+        const receipt = new MutationObserver(() => {
+          if (!document.getElementById('rr-prize')) return;
+          window.arrivalSave = JSON.parse(localStorage.getItem(key));
+          receipt.disconnect();
+        });
+        receipt.observe(document.getElementById('transport'), { childList: true });
+      }, key);
       await page.locator('#rr-prize').waitFor({ timeout: full ? 160000 : 30000 });
       assert.equal(await inset.count(), 0);
       await shot('Arrival' + i);
@@ -248,7 +260,7 @@ async function journeys(browser, url, engine, full) {
         ['Back to map', 'Drive back'],
       );
       assert.equal(await page.locator('#rr-prize h2').textContent(), end);
-      const after = await read();
+      const after = await page.evaluate(() => window.arrivalSave);
       assert.equal(after.lines[0].rides, i + 1);
       assert.equal(after.lines[0].reverse, i % 2 === 0);
       assert.ok(!after.lines[0].trip);
@@ -346,7 +358,10 @@ try {
         await rideLayout(b, site, engine.name());
         await journeys(b, site, engine.name(), !!process.env.COMPLETE_RIDES);
       }
-      if (!process.env.RIDES_ONLY) await rideSaves(b, site, engine.name());
+      if (!process.env.RIDES_ONLY) {
+        await rideSaves(b, site, engine.name());
+        await interruptedDeparture(b, site, engine.name());
+      }
     } finally {
       await b.close();
     }

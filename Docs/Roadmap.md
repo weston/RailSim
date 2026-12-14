@@ -4,6 +4,14 @@
 
 The [default browser game](Web.md) starts with the E233 from Tokyo to Yokohama and back. Rides fund a collection of 48 trains and 51 lines. The train shop plays a skippable factory sequence after a purchase. Players can change the weather, follow their train on the live map, switch cameras and resume their progress. The company systems below are available through **Settings → Advanced → Railway Tycoon**.
 
+### Kid mode
+
+- [x] Choose a new sky for each departure, keep it on resume and let the player change it.
+- [x] Run [longer Shinkansen](Fleet.md#shinkansen-lengths) on short and full rides and extend platforms to match.
+- [x] Open the map before loading the simulator. Draw once per frame during gestures, rest while idle and verify the detail in the smaller downloads.
+- [x] Give all 51 routes smooth turns based on the mapped railway. Keep station approaches straight and follow the same curves home.
+- [ ] Measure long sessions on physical phones and tablets, including a cold start, a full network, a saved ride and an offline update.
+
 ### Optional company game
 
 The Senmo winter service opens a second region on a starting budget. It has steam and diesel choices, a C11 photo trip, a rider milestone and a physical link to the national network through Sapporo. The company save migrates custom routes and deliveries in progress.

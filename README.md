@@ -10,6 +10,10 @@ Each new purchase takes you to the factory. Watch the train come together, drag 
 
 Your station earns ¥1 a minute, including time away, up to ¥100 between completed rides. The limit applies only to station income. **Settings → Saved games** keeps copies and exports your progress. **Settings → Unlimited money** lets you try free trains and tracks while keeping your earned balance.
 
+![The starter E233 rounding a bend on the way to Yokohama in Fly view](Docs/Captures/E233-Tokyo.jpg)
+
+Each departure brings a different sky. Pick **Fly** to watch the coaches follow a curve. All 15 [Shinkansen](Docs/Fleet.md#shinkansen-lengths) now have six to sixteen cars, even on a short ride.
+
 ### Railway Tycoon
 
 **Settings → Advanced → Railway Tycoon** opens the separate company game. Existing company saves are preserved. Choose **Saves → Back to kid mode** to return.
@@ -36,9 +40,15 @@ The [Japan campaign](Docs/Japan.md) starts with an N700S running between Tokyo a
 
 ## Play in a browser
 
-For offline play, double-click **BuildLocal/DreamRail.html** after packaging with `Scripts/web.sh package`.
+Open [DreamRail](https://weston.github.io/RailSim/). The map loads first. On the first departure, a small train moves between the two station names as the 3D railway loads. Later rides in the same session can reuse that scenery.
+
+On a phone or tablet, select **Settings → Saved games → Download for offline play**. Wait for **Offline ready** before disconnecting. You can also package a standalone copy with `Scripts/web.sh package` and double-click **BuildLocal/DreamRail.html**.
 
 For local server play, double-click **Play DreamRail Web.command** on Mac. The first build downloads its tools. Keep the launcher window open while playing. The local address is [127.0.0.1:8787](http://127.0.0.1:8787/). The browser needs WebAssembly and uses WebGL 2 for the 3D railway. All train and company simulation runs on the device.
+
+### Optional company controls
+
+These controls appear under **Settings → Advanced → Railway Tycoon**.
 
 * Choose **Build** to compare nearby lines or drag between stations. Try **Tokyo → Chiba** for freight or **Tokyo → Yokohama** for commuters. Pick a train, check the total cost and press **Build & run**.
 * Choose **Add stops** to run the same train farther. Tap **Okayama** to preview a longer N700S service. Compare the cost, passenger count and trips on the original line before you commit.

@@ -80,11 +80,13 @@ async function run(url, whole) {
       window.mapFrames++;
       return request(fn);
     };
-    const prev = ctx.fillText;
+    // Count the ocean background once per repaint, even if a pinch
+    // moves Tokyo and its label entirely off the screen.
+    const prev = ctx.fillRect;
     window.mapCounter = 0;
-    ctx.fillText = function (name, ...args) {
-      if (this.canvas.id === 'rr-map' && name === 'Tokyo') window.mapCounter++;
-      return prev.call(this, name, ...args);
+    ctx.fillRect = function (x, y, ...args) {
+      if (this.canvas.id === 'rr-map' && x === 0 && y === 0) window.mapCounter++;
+      return prev.call(this, x, y, ...args);
     };
   }, railway(whole));
   await page.goto(url);
@@ -118,7 +120,7 @@ async function run(url, whole) {
   const x = Math.round(r.x + r.width * 0.55),
     y = Math.round(r.y + r.height * 0.5);
   const records = [];
-  for (const gesture of ['pan', 'zoom']) {
+  for (const gesture of touch ? ['pan', 'zoom', 'pinch'] : ['pan', 'zoom']) {
     await page.mouse.move(x, y);
     if (gesture === 'pan') await page.mouse.down();
     const record = await page.evaluate(
@@ -127,6 +129,25 @@ async function run(url, whole) {
         const next = () => new Promise(requestAnimationFrame);
         const times = [],
           cpu = [];
+        // Use the same two touch pointers on both engines. Synthetic
+        // pointers have no browser capture, so target the canvas directly.
+        function fingers(type, angle) {
+          const span = 64 + 26 * Math.sin(angle);
+          for (const sign of [-1, 1])
+            c.dispatchEvent(
+              new PointerEvent(type, {
+                pointerId: 10 + sign,
+                pointerType: 'touch',
+                bubbles: true,
+                clientX: x + span * sign,
+                clientY: y + 12 * Math.sin(2 * angle),
+              }),
+            );
+        }
+        if (gesture === 'pinch') {
+          c.setPointerCapture = () => {};
+          fingers('pointerdown', 0);
+        }
         let stamp = await next();
         const first = window.mapCounter;
         for (let i = 0; i < frames; i++) {
@@ -144,6 +165,7 @@ async function run(url, whole) {
                   clientY: y + 33 * Math.sin(a * 2),
                 }),
               );
+            else if (gesture === 'pinch') fingers('pointermove', a);
             else
               c.dispatchEvent(
                 new WheelEvent('wheel', {
@@ -159,6 +181,10 @@ async function run(url, whole) {
           times.push(now - stamp);
           stamp = now;
         }
+        if (gesture === 'pinch') {
+          fingers('pointerup', 0);
+          delete c.setPointerCapture;
+        }
         await next();
         const stats = (numbers) => {
           numbers.sort((a, b) => a - b);
@@ -170,13 +196,13 @@ async function run(url, whole) {
           frames,
           interval: stats(times),
           dispatch: stats(cpu),
-          labels: window.mapCounter - first,
+          draws: window.mapCounter - first,
         };
       },
       { x, y, frames, gesture },
     );
     if (gesture === 'pan') await page.mouse.up();
-    assert.ok(record.labels > 0, 'Expected active map frames');
+    assert.ok(record.draws > 0 && record.draws <= frames, 'Expected at most one redraw per frame');
     records.push(record);
     console.log(mode, JSON.stringify(record));
   }
