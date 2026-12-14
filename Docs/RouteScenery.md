@@ -21,6 +21,8 @@ The track diagrams use measurements from the WebAssembly railway every eight met
 
 The [portrait gallery](Captures/Routes/Driver-Phone.webp) shows all 51 outbound rides at phone width. Each view uses the full 390-pixel width of a 390 × 844 WebKit viewport, with a separate stopping point to catch each landmark through the narrower window.
 
+The [passing train gallery](Captures/Routes/Driver-Passing.webp) pairs both directions of all 13 encounters in the same portrait windscreen. The test checks every approach 45 m before meeting. The gallery steps back to 55, 65 or 80 m on curves where the train would already be leaving the narrow window. Look for the red local passing the pond at Asahikawa and the freight locomotive emerging from the tunnel at the paper mill on the Yosan line.
+
 The 43 [station approaches](StationApproaches.md) keep their local landmarks across services. The platform stairs and railings mark the start of each boarding area.
 
 ## Driver and Outside checklist
@@ -37,7 +39,7 @@ Each ride opens a sheet with **12 pairs** of in-game frames. Driver and Outside 
 | 05 | [Yokohama → Shizuoka](Captures/Routes/05.webp) | Hug the hillside at Sagami Bay, race over a high red span and dive into the cliff. Fishing boats lie beyond the tunnel. | [E233 on the Odawara coast](https://commons.wikimedia.org/wiki/File%3ATokaido-Line-Series-E233-3000.jpg) |
 | 06 | [Chiba → Narita](Captures/Routes/06.webp) | Water and reeds give way to a deep cut. Follow a descending jet past the striped approach lights. On the way back look for the tug and white baggage carts by the red-tailed plane. | [Sakura](https://www.visitchiba.jp/wp-content/uploads/2024/04/en_accessguide_r5.pdf#page=38), [Aircraft at Narita](https://www.visitchiba.jp/spot/sakura-no-yama-park/), [JAL ramp equipment](https://press.jal.co.jp/ja/release/202512/009185.html) |
 | 07 | [Omiya → Takasaki](Captures/Routes/07.webp) | Run between rows of green onions, bend past the green bus under Fukaya’s red brick arches and cross the next river. | [Fukaya city guide](https://www.city.fukaya.saitama.jp/material/files/group/3/201101_all.pdf#page=4), [station square](https://townphoto.net/saitama/fukaya.html) |
-| 08 | [Omiya → Sendai](Captures/Routes/08.webp) | Climb from rooftops to the Nasu dairy pastures. Follow white fences past cattle, lose them in a cut and emerge among peach trees. | [Nasu dairy](https://www.visit-tochigi.com/plan-your-trip/things-to-do/2023/), [Fukushima fruit](https://www.fukushima.travel/page/local-fruit) |
+| 08 | [Omiya → Sendai](Captures/Routes/08.webp) | Climb from rooftops to the Nasu dairy pastures. Follow white fences past cattle, lose them in a cut and emerge among peach trees. | [Cattle at Nasu’s Minamigaoka Farm](https://www.minamigaoka.co.jp/news/detail/498), [Fukushima fruit](https://www.fukushima.travel/page/local-fruit) |
 | 09 | [Sendai → Morioka](Captures/Routes/09.webp) | Descend to a parade of carp windsocks above the river. Both banks turn pink on the approach to the cherry festival. | [Tenshochi photographs](https://www.japan.travel/en/my/experiencing-traditional-events-matsuri/3-famous-cherry-blossom-viewing-spots-tohoku/), [Kitakami and Mt Iwate](https://commons.wikimedia.org/wiki/File%3AMorioka_and_Mount_Iwate_and_River_Kitakami.jpg) |
 | 10 | [Morioka → Akita](Captures/Routes/10.webp) | Follow the single track through a timber shelter at Sengan Pass, plunge into the mountain and come out below a red road arch among autumn maples. | [JR East photo locations](https://www.jreast.co.jp/en/akita/zekkei/en/tazawako/), [Akita route diagram](https://www.mlit.go.jp/policy/shingikai/content/002050177.pdf#page=10) |
 | 11 | [Morioka → Aomori](Captures/Routes/11.webp) | Two separate tunnel runs frame a brief glimpse of fishing vessels and market sheds. The last portal opens onto apple orchards. | [Aomori apple country](https://aomori-tourism.com/en/spot/detail_234.html), [JR East network](https://www.jreast.co.jp/company/ir/library/factbook/pdf/data.pdf#page=18) |
@@ -93,9 +95,9 @@ The short versions of the Akita, Soya, Ozora, Shinonoi, Dosan, Sanin and Senmo r
 
 The railway eases between headings and grades. The route map influences the sweep of each bend. At least 132 m at each end stays straight and level, with more room for long trains and their platforms. C++ integrates the path at metre scale and reverses those samples for the return. Every building keeps its orientation within the same local frame. The peak coordinates, geographic bearing and midpoint of a short ride stay fixed as the train moves.
 
-The renderer prepares track and scenery in two stages beyond the fog. Instanced objects share meshes and materials, and release their instance buffers when the cell unloads. Mobile skips some rows of trees, fruit, containers and homes while keeping the remaining placements fixed. On lines with passing trains, boarding also prepares the paint shaders so the first view of a new train doesn’t delay a frame. Kushiro prepares the winter reed texture before a longer train leaves the city.
+The renderer prepares track and scenery in two stages beyond the fog. Instanced objects share meshes and materials, and release their instance buffers when the cell unloads. The short ride renderer shares vertices across the rounded tea hedges and uses 16-bit indices for scenery meshes with up to 65,535 vertices. Mobile skips some rows of trees, fruit, containers and homes while keeping the remaining placements fixed. On lines with passing trains, boarding also prepares the paint shaders so the first view of a new train doesn’t delay a frame. Kushiro prepares the winter reed texture before a longer train leaves the city.
 
-The web build groups regional source files into small sets for download. The offline distribution grows from 32,840,958 to 33,267,939 bytes (1.30%). That includes 121,529 bytes of compressed elevation data for the nine local summits. The review images stay outside the game.
+The web build groups regional source files into small sets for download. The offline distribution grows from 32,840,958 to 33,270,691 bytes (1.31%). That includes 121,529 bytes of compressed elevation data for the nine local summits. The review images stay outside the game.
 
 ### Follow a landmark from the route to the screen
 
@@ -107,7 +109,7 @@ On [Tokyo → Chiba](../Web/route-scenery.js), the monorail crosses at 76% of th
 
 ## Reproduce the checks and images
 
-At the root of the checkout, build main first and copy its staged `BuildLocal/Web` to `BuildLocal/Before`. Switch back to this branch for the following commands. The comparison used [the scenery build at 1ddf277](https://github.com/weston/RailSim/commit/1ddf277db2f4087040c889175322802f4c6aa029).
+At the root of the checkout, build main first and copy its staged `BuildLocal/Web` to `BuildLocal/Before`. Switch back to this branch for the following commands. The comparison used [the scenery build at 7d19f7d](https://github.com/weston/RailSim/commit/7d19f7d5df858160a865ee7394c9825d918868eb).
 
 ```sh
 Scripts/test.sh
@@ -126,6 +128,9 @@ SAVED_LENGTHS=1 node Web/route-checks.mjs
 ALL_ROUTES=1 ALL_SEAMS=1 node Web/route-stream-checks.mjs
 ALL_ROUTES=1 BROWSER=webkit DEVICE=phone node Web/route-stream-checks.mjs
 ALL_ROUTES=1 BROWSER=webkit DEVICE=ipad node Web/route-stream-checks.mjs
+node Web/route-passing-checks.mjs
+BROWSER=webkit DEVICE=phone OUT=BuildLocal/passing node Web/route-passing-checks.mjs
+BROWSER=webkit DEVICE=ipad node Web/route-passing-checks.mjs
 REPORT=BuildLocal/phone-buffers.json BROWSER=webkit DEVICE=phone node Web/route-buffer-checks.mjs
 BEFORE_BUILD=BuildLocal/Before node Web/route-offline-checks.mjs
 BEFORE_BUILD=BuildLocal/Before BROWSER=webkit node Web/route-offline-checks.mjs
@@ -138,7 +143,7 @@ GALLERY=1 BACK=1 node Web/route-captures.mjs
 BROWSER=webkit DEVICE=phone GALLERY=phone OUT=BuildLocal/phone node Web/route-captures.mjs
 node Web/route-sheets.mjs
 TRAIN=N700S ROUTES=1,3,4,41,50 VIEWS=1 POINTS=52,73,64,34,71 OUT=BuildLocal/longer node Web/route-captures.mjs
-BEFORE=BuildLocal/original-frames PHONE=BuildLocal/phone LONGER=BuildLocal/longer node Web/route-gallery.mjs
+BEFORE=BuildLocal/original-frames PHONE=BuildLocal/phone LONGER=BuildLocal/longer PASSING=BuildLocal/passing node Web/route-gallery.mjs
 BEFORE_BUILD=BuildLocal/Before node Web/route-traces.mjs
 BEFORE_BUILD=BuildLocal/Before node Web/route-full-checks.mjs
 ```
