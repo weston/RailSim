@@ -361,7 +361,7 @@ Frame parallel(double s,double offset,const Corridor* path=nullptr){
     if(path){auto f=track(s,path);f.origin=f.point({0,offset,0});return f;}
     auto f=track(s);f.origin.y+=offset;return f;
 }
-void railway(Model& m,double start,int span,double offset,const Corridor* path=nullptr){
+void railway(Model& m,double start,int span,double offset,const Corridor* path=nullptr,bool instanceTies=false){
     auto line=[&](double d){return parallel(d,offset,path);};
     const int overhead=path?path->section(int(start/160)).structure:0;
     for(int i=0;i<span;i+=4) {
@@ -406,7 +406,7 @@ void railway(Model& m,double start,int span,double offset,const Corridor* path=n
             m.beam(Iron,a.point({0,0,wire}),a.point({0,0,5.3}),.016,.016);
         }
     }
-    for(int i=0;i<int(span/tieSpacing);i++)concreteTie(m,line(start+tieSpacing*i));
+    if(!instanceTies)for(int i=0;i<int(span/tieSpacing);i++)concreteTie(m,line(start+tieSpacing*i));
 }
 }
 Model buildServiceSection(int index,int section){
@@ -650,14 +650,14 @@ void viaduct(Model& m,const Frame& a,const Frame& b,int tracks,int index){
     m.quad(Water,a.point({0,-1200,-11}),b.point({0,-1200,-11}),b.point({0,1200,-11}),a.point({0,1200,-11}));
 }
 }
-Model buildCorridor(const Corridor& path,int segment){
+Model buildCorridor(const Corridor& path,int segment,bool instanceTies){
     Model m;
     const double start=segment*160.,remaining=path.distance-start;
     const auto survey=path.section(segment);
     const bool bridge=survey.structure==1, tunnel=survey.structure==2;
     const int density=remaining>start?path.departure:path.arrival;
     Noise rng{uint32_t(segment+13)*19349663u+uint32_t(path.seed)*73856093u};
-    railway(m,start,160,0,&path);
+    railway(m,start,160,0,&path,instanceTies);
     if(path.provingGround&&segment<1){
         if(segment>=-1){
             for(int j=0;j<20;j++){
@@ -672,7 +672,7 @@ Model buildCorridor(const Corridor& path,int segment){
         }
         return m;
     }
-    if(path.tracks==2)railway(m,start,160,12,&path);
+    if(path.tracks==2)railway(m,start,160,12,&path,instanceTies);
     if(survey.structure==inlandSea){
         rigging(m,path,segment);
         return m;

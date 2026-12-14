@@ -470,7 +470,11 @@ export function landscape(scene) {
           `
         #include <begin_vertex>
         vCanopy=normal.z;
-        vTerrain=(modelMatrix*vec4(transformed,1.)).xyz;
+        vec4 localPoint=vec4(transformed,1.);
+        #ifdef USE_INSTANCING
+          localPoint=instanceMatrix*localPoint;
+        #endif
+        vTerrain=(modelMatrix*localPoint).xyz;
         vTerrain.x+=uOrigin;
         ${['Hoist', 'HotSteel', 'MillGlass'].includes(name) ? 'vTerrain=transformed.xzy;' : ''}
         ${

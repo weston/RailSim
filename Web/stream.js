@@ -9,6 +9,7 @@ import { wetlands } from './marsh.js';
 import { reflected } from './reflect.js';
 import { flurries } from './flurries.js';
 import { wayside } from './wayside.js';
+import { sleepers } from './route-sleepers.js';
 import { raining, snowing } from './weather.js';
 
 function sign(base, city, next) {
@@ -34,6 +35,7 @@ export function streaming(core, root, model, base, scene, sun, faces, canopy) {
   const life = streets(core, root, base, faces);
   const city = districts();
   const local = wayside(woods, city.glazing);
+  const lay = sleepers(core, model);
   const aspects = [0x43ffbd, 0xffc83e, 0xff3620].map(
     (color) => new T.MeshBasicMaterial({ color, side: T.DoubleSide, toneMapped: false }),
   );
@@ -117,38 +119,59 @@ export function streaming(core, root, model, base, scene, sun, faces, canopy) {
       return m;
     });
   }
+  // First build the Wasm geometry. Store even a partially prepared group
+  // in the normal map so a cancelled ride or seek disposes it immediately.
+  function rails(id) {
+    const group = model(core.world('route', id, shift.scenery ? 1 : 0), materials);
+    const entrance = group.children.find((n) => n.material.name === 'PortalName');
+    if (entrance) entrance.material = group.userData.plate = plate(id);
+    group.userData.road = core.roadside(id);
+    if (shift.scenery) lay(group, id);
+    group.visible = false;
+    chunks.set(id, group);
+    root.add(group);
+    return group;
+  }
+  function populate(group, id, compact) {
+    if (!shift.factory || id >= 2) city.add(group, shift, id, compact);
+    woods.add(group, shift, id, compact);
+    if (shift.wetland) {
+      marsh.add(group, id, compact, shift.short);
+      for (const mesh of group.children)
+        if (['Girder', 'Iron', 'Snow', 'Concrete', 'Rime', 'Ice'].includes(mesh.material?.name))
+          mesh.layers.enable(reflected);
+    }
+    group.userData.lamps = group.children.filter((n) => n.material.name === 'Display');
+    group.userData.mill = steelYard(core, model, materials, group, shift, id, compact);
+    local.add(group, shift, id, compact);
+    group.userData.ready = true;
+  }
   function sync(s, compact) {
+    const previous = s.shift === shift ? position : s.position;
     if (s.shift !== shift) reset(s.shift);
     if (!shift) return;
     position = s.position;
     const index = Math.floor(position / 160);
     const window = compact ? 4 : 5;
+    const offset = position - index * 160;
+    // On short rides, spend the existing spare cell on the next stretch
+    // once the train has moved clear of the last one. Separate the work
+    // from the upload at the next boundary and from the previous disposal.
+    const moving = shift.scenery && position > previous && previous >= index * 160;
     chunks.forEach((group, id) => {
-      if (Math.abs(id - index) > window + 1) discard(id, group);
+      if (Math.abs(id - index) > window + 1 || (moving && offset >= 24 && id < index - window))
+        discard(id, group);
     });
+    if (moving && offset >= 52 && index + 1 < shift.scenery.sections.length) {
+      const next = index + window + 1;
+      const group = chunks.get(next);
+      if (!group) rails(next);
+      else if (!group.userData.ready && offset >= 94) populate(group, next, compact);
+    }
     for (let id = index - window; id <= index + window; id++) {
-      if (!chunks.has(id)) {
-        const group = model(core.world('route', id, 0), materials);
-        const entrance = group.children.find((n) => n.material.name === 'PortalName');
-        if (entrance) {
-          entrance.material = group.userData.plate = plate(id);
-        }
-        group.userData.road = core.roadside(id);
-        if (!shift.factory || id >= 2) city.add(group, shift, id, compact);
-        woods.add(group, shift, id, compact);
-        if (shift.wetland) {
-          marsh.add(group, id, compact, shift.short);
-          for (const mesh of group.children)
-            if (['Girder', 'Iron', 'Snow', 'Concrete', 'Rime', 'Ice'].includes(mesh.material?.name))
-              mesh.layers.enable(reflected);
-        }
-        group.userData.lamps = group.children.filter((n) => n.material.name === 'Display');
-        group.userData.mill = steelYard(core, model, materials, group, shift, id, compact);
-        local.add(group, shift, id, compact);
-        chunks.set(id, group);
-        root.add(group);
-      }
-      const part = chunks.get(id);
+      // Initial loads, resumes and large steps can bypass either stage.
+      const part = chunks.get(id) ?? rails(id);
+      if (!part.userData.ready) populate(part, id, compact);
       part.position.x = (id - index) * 160;
       const clear = (shift.clearTo ?? Infinity) - (id * 160 + 27);
       const aspect = clear < 960 ? 2 : clear < Math.max(1920, shift.limit ** 2 / 20) ? 1 : 0;
@@ -201,6 +224,7 @@ export function streaming(core, root, model, base, scene, sun, faces, canopy) {
   function light(coaches, elapsed, compact, eye, gaze, flow) {
     if (!shift) return;
     for (const group of chunks.values()) {
+      group.userData.ties?.(eye, compact);
       group.userData.mill?.update(elapsed);
       group.userData.motion?.forEach(move => move(elapsed, position));
     }

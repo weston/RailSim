@@ -61,7 +61,7 @@ inline constexpr int lineSections=4;
 Model buildServiceSection(int index,int section);
 Model buildDistrict(int town,int level);
 Model buildLandscape(int segment);
-Model buildCorridor(const Corridor& path,int segment);
+Model buildCorridor(const Corridor& path,int segment,bool instanceTies=false);
 void buildWayside(Model&,const Corridor&,int segment);
 void buildOpenBridge(Model&,const Corridor&,int segment);
 void buildTunnel(Model&,const Corridor&,int segment);

@@ -251,6 +251,7 @@ export async function createScene(canvas, core, catalog, progress) {
     const entry = catalog.models[spec.series];
     const length = (entry.length - 0.55 * (entry.cars - 1)) / entry.cars;
     const manufacturing = !!latest.shift?.factory;
+    const scenicService = slot === 1 && !!latest.shift?.scenery?.meet;
     const shonan = !!latest.shift?.trip && catalog.models[spec.series].code === 'E233';
     let wiper, steam;
     const group = new T.Group(),
@@ -297,8 +298,8 @@ export async function createScene(canvas, core, catalog, progress) {
         nodes.push(piece);
       }
     }
-    const destination = shonan ? latest.shift.destination : null;
-    if (shonan) shonanCab(coaches[0].body, latest.shift, local);
+    const destination = shonan ? (scenicService ? latest.shift.origin : latest.shift.destination) : null;
+    if (shonan) shonanCab(coaches[0].body, { destination }, local);
     for (const node of nodes) node.matrixAutoUpdate = false;
     const focus = new T.Vector3();
     const seats = seating(
@@ -318,6 +319,7 @@ export async function createScene(canvas, core, catalog, progress) {
     return {
       seats,
       coaches,
+      scenicService,
       focus: () =>
         focus
           .set(-6.7, 0, 2.28)
@@ -325,7 +327,8 @@ export async function createScene(canvas, core, catalog, progress) {
           .applyAxisAngle(new T.Vector3(1, 0, 0), -Math.PI / 2),
       matches: (s) =>
         shonan === (!!latest.shift?.trip && catalog.models[s.series].code === 'E233') &&
-        (!shonan || destination === latest.shift.destination) &&
+        scenicService === (slot === 1 && !!latest.shift?.scenery?.meet) &&
+        (!shonan || destination === (scenicService ? latest.shift.origin : latest.shift.destination)) &&
         manufacturing === !!latest.shift?.factory &&
         spec.series === s.series &&
         spec.nose === s.nose &&
@@ -422,7 +425,7 @@ export async function createScene(canvas, core, catalog, progress) {
     // and wheel transforms, without registering it in the timetable.
     const meet = s.shift?.scenery?.meet;
     if (meet) {
-      const model = catalog.models.findIndex(m => m.code === meet.code);
+      const model = catalog.models.findIndex((m) => m.code === meet.code);
       const at = meet.at + (meet.at - s.position) * 0.85;
       specs.push(core.passing(1, model, at, true, (s.speed / 3.6) * 0.85, true));
     }
@@ -555,6 +558,7 @@ export async function createScene(canvas, core, catalog, progress) {
     preload,
     inlet: crossing.prepare,
     release: () => {
+      if (trains.at(-1)?.scenicService) trains.pop().dispose();
       plant?.stop();
       crossing.clear();
       travel.clear();

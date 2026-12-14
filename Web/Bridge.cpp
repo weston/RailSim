@@ -251,16 +251,16 @@ val roadside(int segment){
     return val(typed_memory_view(n,frames)).call<val>("slice");
 }
 
-// Reuse one near-field fastener mesh. The returned matrices use exactly
-// the sleeper transforms, including the grade through each 160 m seam.
-val fasteningFrames(int first,int count){
-    static float frames[16*96*2];
-    if(!play.game.line || count<1 || count>96 || first<-1800 ||
-        first>corridor.distance/tieSpacing+1800 || corridor.tracks<1 || corridor.tracks>2)
-        return val::null();
+// Share one survey of the ties with the near-field fasteners. The
+// former use the chunk origin and the latter the current view origin.
+constexpr int tiesPerCell=int(160./tieSpacing);
+static_assert(tiesPerCell*tieSpacing==160.);
+val tieFrames(int first,int count,double offset){
+    static float frames[16*tiesPerCell*2];
     int n=0;
     for(int i=0;i<count;i++){
         auto f=track((first+i)*tieSpacing,&corridor);
+        f.origin.x+=offset;
         for(int j=0;j<corridor.tracks;j++){
             for(auto v:{f.forward,f.left,f.up,f.point({0,12.*j,0})}){
                 frames[n++]=v.x;frames[n++]=v.y;frames[n++]=v.z;frames[n++]=0;
@@ -271,7 +271,25 @@ val fasteningFrames(int first,int count){
     return val(typed_memory_view(n,frames));
 }
 
+val fasteningFrames(int first,int count){
+    if(!play.game.line || count<1 || count>96 || first<-1800 ||
+        first>corridor.distance/tieSpacing+1800 || corridor.tracks<1 || corridor.tracks>2)
+        return val::null();
+    return tieFrames(first,count,0.);
+}
+
+val sleeperFrames(int segment){
+    if(!play.game.line || segment<-8 || segment>int(corridor.distance/160)+8 ||
+       corridor.tracks<1 || corridor.tracks>2)return val::null();
+    return tieFrames(segment*tiesPerCell,tiesPerCell,corridor.base-segment*160.);
+}
+
 val world(std::string kind,int a,int b) {
+    if(kind=="sleeper"){
+        Model tie;
+        concreteTie(tie,Frame{});
+        return mesh(tie);
+    }
     if(kind=="fixture"&&a>=0&&a<int(Fixture::Total))return mesh(buildFixture(Fixture(a)));
     if(kind=="vessel")return mesh(buildVessel(a==1));
     if(kind=="harbour")return mesh(buildHarbour(a));
@@ -287,7 +305,7 @@ val world(std::string kind,int a,int b) {
     if (kind=="route" && play.game.line && a>=-8 && a<=int(corridor.distance/160)+8){
         double base=corridor.base;
         corridor.base=a*160.;
-        auto part=buildCorridor(corridor,a);
+        auto part=buildCorridor(corridor,a,b==1&&!corridor.course.empty());
         corridor.base=base;
         return mesh(part);
     }
@@ -583,6 +601,7 @@ EMSCRIPTEN_BINDINGS(dreamrail) {
     function("roadside",&roadside);
     function("seaOrigin",&seaOrigin);
     function("fasteningFrames",&fasteningFrames);
+    function("sleeperFrames",&sleeperFrames);
     function("world",&world);
     function("assemble",&assemble);
     function("pose",&pose);
