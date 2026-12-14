@@ -44,6 +44,8 @@ Model buildAxle();
 Model buildCrossing(const Corridor& line,int sector);
 void rigging(Model&,const Corridor& line,int segment);
 Model buildPointer();
+// Driver's instrument atlas, specified in pixels on the 1024 x 512 sheet.
+void instrumentFace(Model&,V center,double radius,double u,double v,double pixels);
 inline double deskRise(const Spec& s){return s.cabRise()-(s.series==Series::E233?.082:0.);}
 inline V speedDial(Spec s,bool rear=false){
     if(s.steam() && !rear)return {-s.nose()-.212,1.041,2.659};

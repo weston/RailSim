@@ -205,19 +205,7 @@ void cockpit(Model& m,const Spec& spec) {
     m.tube(Rubber,gauge+V{.007,0,0},gauge+V{.012,0,0},.134,64);
     // A circular dial sits behind the independent physical needle. The
     // fascia and labels share a material with the three LCD cutouts.
-    for(int k=0;k<48;k++){
-        double a=(k+.001)*pi/48.,b=(k+.999)*pi/48.;
-        auto point=[&](double theta,int side){return gauge+V{.006,.133*std::cos(theta),side*.133*std::sin(theta)};};
-        m.decal(Panel,point(a,1),point(a,-1),point(b,-1),point(b,1),0.,0.,1.,1.);
-        auto& vv=m.meshes[Panel].vertices;
-        for(int j=0;j<4;j++){
-            auto& v=vv[vv.size()-4+j];
-            // Stay half a texel inside each panel even at the cardinal
-            // points where the float position can round beyond the dial.
-            v.u=float(.875-(v.y-gauge.y)*.1245/.133);
-            v.v=float((dialRange(spec)==400?.25:.75)-(v.z-gauge.z)*.249/.133);
-        }
-    }
+    instrumentFace(m,gauge+V{.006,0,0},.133,896,dialRange(spec)==400?128:384,127.49);
     for(int mark=0;mark<=40;mark++){
         double angle=speedAngle(mark*dialRange(spec)/40./3.6,spec);
         V radial{0,std::sin(angle),std::cos(angle)};
