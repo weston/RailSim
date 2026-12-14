@@ -1,0 +1,96 @@
+// Check what the canvas actually paints, including clipped small viewports.
+import assert from 'node:assert/strict';
+import { routes } from './routes.js';
+
+export async function rideLayout(browser, url, engine) {
+  const p = await browser.newPage({
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: 'reduce',
+    deviceScaleFactor: 1,
+    viewport: { width: 320, height: 568 },
+  });
+  const errors = [];
+  p.on('pageerror', (e) => errors.push(e.message));
+  try {
+    await p.addInitScript(() => {
+      const k = 'DreamRail.Rides.v1';
+      localStorage[k] ??= JSON.stringify({
+        kind: 'DreamRail.Rides',
+        version: 1,
+        train: 'E233',
+        trains: ['E233'],
+        route: 1,
+        lines: [{ id: 1, rides: 8, reverse: false }],
+        cash: 800,
+        stamp: Date.now(),
+        passive: 0,
+        sky: 0,
+        full: false,
+      });
+      const write = CanvasRenderingContext2D.prototype.fillText;
+      window.labels = [];
+      CanvasRenderingContext2D.prototype.fillText = function (text, x, y, ...args) {
+        if (this.canvas.id === 'rr-map') window.labels.push(text);
+        return write.call(this, text, x, y, ...args);
+      };
+    });
+    await p.goto(url);
+    const home = (name) =>
+      p
+        .locator('[data-ride="' + name + '"]')
+        .first()
+        .tap();
+    await home('tracks');
+    await home('preview:3');
+    await home('build:3');
+    await home('trains');
+    await home('train:C11');
+    await home('buy:C11');
+    assert.equal(await p.locator('.rr-opening,.rr-new').count(), 0);
+    await home('tracks');
+    const sizes = [
+      [320, 568],
+      [375, 667],
+      [390, 844],
+      [568, 320],
+      [844, 390],
+      [820, 1180],
+      [1180, 820],
+    ];
+    for (const [width, height] of sizes) {
+      await p.setViewportSize({ width, height });
+      const bad = await p.evaluate(async () => {
+        const { routes } = await import('./routes.js');
+        if (!window.previewMap) {
+          const { Rides } = await import('./rides.js');
+          const { rideMap } = await import('./ride-map.js');
+          // Isolate all 51 previews from the live game state and its save.
+          const book = new Rides([]);
+          book.s.lines[0].rides = 2;
+          const source = document.getElementById('rr-map'),
+            canvas = source.cloneNode();
+          source.replaceWith(canvas);
+          window.previewMap = rideMap(canvas, book, () => {});
+        }
+        const map = window.previewMap;
+        map.resize();
+        const bad = [];
+        for (const r of routes) {
+          window.labels.length = 0;
+          map.show(r.id);
+          if (!window.labels.includes(r.a) || !window.labels.includes(r.b)) bad.push([r.id, r.a, r.b]);
+        }
+        return bad;
+      });
+      if (bad.length) console.log(engine, width, height, JSON.stringify(bad));
+      if (await p.locator('#rr-panel').evaluate((el) => el.scrollWidth > el.clientWidth + 1))
+        errors.push('panel overflow ' + width);
+      if (bad.length) errors.push('missing station names at ' + width);
+    }
+    console.log(engine, 'checked', sizes.length * routes.length, 'map layouts');
+    assert.deepEqual(errors, []);
+  } finally {
+    await p.close();
+  }
+}

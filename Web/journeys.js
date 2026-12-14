@@ -36,21 +36,24 @@ const close = button('close', icon('close'), 'rr-square', 'Close');
 const count = (k, item) => k + ' ' + item + (k === 1 ? '' : 's');
 const lineLabel = (a, b) => `<span class="rr-pair"><b>${a}</b>${arrow}<b>${b}</b></span>`;
 export function savings(cash, price = firstPrice) {
-  const pct = Math.min(100, (100 * cash) / price);
-  return `<div class="rr-saving"><div><span>${cash >= price ? 'Ready to buy' : 'Next train'}</span><b>${yen(Math.min(cash, price))} / ${yen(price)}</b></div><span class="rr-meter"><i style="width:${pct}%"></i></span></div>`;
+  const segments = Array.from({ length: Math.ceil(price / fare) }, (_, i) => {
+    const pct = Math.min(100, Math.max(0, ((cash - i * fare) / fare) * 100));
+    return `<span class="rr-meter"><i style="width:${pct}%"></i></span>`;
+  });
+  return `<div class="rr-saving"><div><span>${cash >= price ? 'Ready to buy' : 'Next train'}</span><b>${yen(Math.min(cash, price))} / ${yen(price)}</b></div><div class="rr-steps">${segments.join('')}</div></div>`;
 }
 export function createJourneys(catalog, enter, notice, sound) {
   const book = new Rides(catalog.models),
     root = $('rides');
   root.innerHTML = `<div id="rr-head">
-    <div class="brand">${document.querySelector('#ui .brand').innerHTML}</div>
+    <div id="rr-mark"><div class="brand">${document.querySelector('#ui .brand').innerHTML}</div>
+    <div id="rr-alert" role="status" hidden></div></div>
     <div id="rr-total"></div>
     <button id="rr-cash" data-ride="money" aria-label="Your money">${coin}<b></b><i></i></button>
     <button id="jp-saves" data-ride="settings" class="rr-square" aria-label="Settings">${icon('settings')}</button>
     </div>
     <section id="rr-atlas" aria-label="Railway map"><canvas id="rr-map" aria-label="Map of your tracks in Japan"></canvas>
       <div id="rr-zoom">${button('focus', icon('focus'), 'rr-square', 'Fit map') + button('zoom', icon('plus'), 'rr-square', 'Zoom in') + button('unzoom', icon('minus'), 'rr-square', 'Zoom out')}</div>
-      <div id="rr-alert" role="status" hidden></div>
     </section>
     <section id="rr-panel" aria-label="Your railway"><div id="rr-main"></div><div id="rr-actions"></div></section>
     <dialog id="rr-modal" aria-label="Train station"></dialog>`;
@@ -86,12 +89,14 @@ export function createJourneys(catalog, enter, notice, sound) {
     }
   });
   const save = () => slot.write();
-  function toast(text) {
+  const motion = () => !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function toast(text, ico) {
     const alert = $('rr-alert');
-    alert.textContent = text;
+    alert.innerHTML = ico;
+    alert.append(text);
     alert.hidden = false;
     clearTimeout(messageTimer);
-    messageTimer = setTimeout(() => (alert.hidden = true), 3700);
+    messageTimer = setTimeout(() => (alert.hidden = true), 2800);
   }
   function updateWallet() {
     const s = book.s,
@@ -115,11 +120,16 @@ export function createJourneys(catalog, enter, notice, sound) {
     save();
     if (!root.hidden) {
       updateWallet();
-      toast('Station income  +' + yen(amount));
-      if (tab === 'ride' && !modal.open) render();
+      if (motion())
+        $('rr-cash').animate([{ background: '#bc8c33' }, { background: '#ffffff10' }], { duration: 780 });
+      if (amount > 1) toast('+' + yen(amount), coin);
+      const progress = panel.querySelector('.rr-saving');
+      if (progress) progress.outerHTML = savings(book.s.cash);
       if (tab === 'build') footer();
       if (modal.open && modal.dataset.view === 'money') money();
       else if (modal.open && modal.dataset.view === 'train') trainDetail(modal.dataset.code);
+      else if (modal.open && modal.dataset.view === 'trains')
+        modal.querySelector('.rr-shelf-head span').innerHTML = coin + yen(book.s.cash);
     }
   }
   function windowOf(view, title, html) {
@@ -381,7 +391,8 @@ export function createJourneys(catalog, enter, notice, sound) {
     if (key === 'build' && book.build(Number(arg))) {
       screen('ride');
       sound.cue([440, 554, 659, 880]);
-      toast('Track open · ' + routes[Number(arg)].name);
+      toast('Track open', icon('check'));
+      if (motion()) map.openTrack();
     }
     if (key === 'focus') {
       all = !all;
@@ -406,7 +417,8 @@ export function createJourneys(catalog, enter, notice, sound) {
       modal.close();
       screen('ride');
       sound.cue([523, 659, 784, 1046]);
-      toast(titleOf(book.model) + ' is yours!');
+      toast('New train!', icon('check'));
+      if (motion()) panel.querySelector('.rr-portrait').classList.add('rr-new');
     }
   }
   root.addEventListener('click', (e) => {
@@ -422,7 +434,7 @@ export function createJourneys(catalog, enter, notice, sound) {
     const amount = book.collect();
     screen('ride');
     map.resize();
-    if (amount) toast('Station income  +' + yen(amount));
+    if (amount) toast('+' + yen(amount), coin);
   }
   function tick(dt, shift, state) {
     collect();

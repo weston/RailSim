@@ -42,6 +42,10 @@ export function rideMap(canvas, book, select) {
     overview = false;
   let stops = [],
     paths = [],
+    hitBoxes = [],
+    controls = null,
+    sheetEdge = 0,
+    opening = null,
     drag = null,
     ready = false;
   const pins = new Map(),
@@ -59,10 +63,14 @@ export function rideMap(canvas, book, select) {
     const a = [Math.min(...xs), Math.min(...ys)],
       b = [Math.max(...xs), Math.max(...ys)];
     center = at(a, b, 0.5);
+    const reserve = controls && controls.bottom - controls.y > sheetEdge * 0.45 ? w - controls.x : 0;
+    const width = w - reserve;
     scale = Math.min(
-      (w - Math.min(w * 0.48, 242)) / (0.82 * (b[0] - a[0]) + 0.024),
-      (h - Math.min(h * 0.5, 195)) / (b[1] - a[1] + 0.03),
+      (width - Math.min(width * 0.46, 242)) / (0.82 * (b[0] - a[0]) + 0.024),
+      (sheetEdge - Math.min(sheetEdge * 0.5, 195)) / (b[1] - a[1] + 0.03),
     );
+    center[0] += reserve / (2 * scale * 0.82);
+    center[1] -= (h - sheetEdge) / (2 * scale);
   }
   function line(p, color, width, dots = []) {
     g.beginPath();
@@ -218,10 +226,23 @@ export function rideMap(canvas, book, select) {
   }
   function label(name, p, kind, id) {
     const [x, y] = p;
-    if (x < -12 || y < -12 || x > w + 12 || y > h + 12) return;
+    if (x < -12 || y < -12 || x > w + 12 || y > sheetEdge + 12) return;
     const active = !!kind,
       dim = !active;
-    const large = active && h > 290 && w > 350;
+    if (
+      dim &&
+      stops.some(
+        (s) =>
+          dist(s.p, p) < 21 ||
+          (s.rect &&
+            p[0] >= s.rect.x - 9 &&
+            p[0] <= s.rect.x + s.rect.w + 9 &&
+            p[1] >= s.rect.y - 9 &&
+            p[1] <= s.rect.y + s.rect.h + 9),
+      )
+    )
+      return;
+    const large = active && sheetEdge > 320 && w > 350;
     const size = large ? 19 : active ? 15 : 12;
     g.font = '740 ' + size + 'px system-ui';
     const width = g.measureText(name).width + (active ? 28 : 16),
@@ -232,17 +253,25 @@ export function rideMap(canvas, book, select) {
       [x, y + height / 2 + gap],
       [x + width / 2 + gap, y],
       [x - width / 2 - gap, y],
-      [x + width / 2 + gap * 0.5, y - height / 2 - gap * 0.5],
-      [x - width / 2 - gap * 0.5, y + height / 2 + gap * 0.5],
     ];
+    for (const side of [-1, 1])
+      for (const end of [-1, 1]) {
+        attempts.push([x + side * (width / 2 - 12), y + end * (height / 2 + gap)]);
+        attempts.push([x + side * (width / 2 + gap), y + end * (height / 2 + gap / 2)]);
+      }
     if (y >= h * 0.5) attempts.unshift(attempts.splice(1, 1)[0]);
-    let rect;
+    let rect,
+      best = Infinity;
     for (const [a, b] of attempts) {
       const left = clamp(a - width / 2, 6, w - width - 6),
-        top = b - height / 2;
+        top = clamp(b - height / 2, 5, sheetEdge - height - 5);
       if (
         top < 5 ||
-        top + height > h - 5 ||
+        top + height > sheetEdge - 5 ||
+        (controls &&
+          left + width > controls.x - 5 &&
+          top + height > controls.y - 5 &&
+          top < controls.bottom + 5) ||
         stops.some(
           (s) =>
             s.rect &&
@@ -253,16 +282,17 @@ export function rideMap(canvas, book, select) {
         )
       )
         continue;
-      if (
-        active &&
-        [focus.a, focus.b].some((n) => {
-          const [u, v] = xy(cities[n]);
-          return u > left - 16 && u < left + width + 16 && v > top - 16 && v < top + height + 16;
-        })
-      )
-        continue;
+      const covers = ([u, v], margin) =>
+        u > left - margin && u < left + width + margin && v > top - margin && v < top + height + margin;
+      if (hitBoxes.some((p) => covers(p, 16))) continue;
+      // The closest free side often faces straight back along the track.
+      // Prefer the opposite side so even short phone routes remain legible.
+      let score = 0;
+      for (const point of paths[0].p) if (covers(point, 6)) score++;
+      if (score >= best || (dim && score > 0)) continue;
       rect = { x: left, y: top, w: width, h: height };
-      break;
+      best = score;
+      if (!score) break;
     }
     if (rect) {
       const { x: left, y: top, w: width, h: height } = rect;
@@ -325,7 +355,9 @@ export function rideMap(canvas, book, select) {
       : 0.48;
     const mid = along(path, progress),
       front = along(path, progress + 0.015);
+    hitBoxes = [path[0], path.at(-1)];
     if (dist(path[0], path.at(-1)) > 78) {
+      hitBoxes.push(mid);
       circle(mid, 16, '#073746');
       g.save();
       g.translate(...mid);
@@ -345,6 +377,15 @@ export function rideMap(canvas, book, select) {
     label(end, path.at(-1), 2, focus.id);
     for (const [name, id] of ordered) if (![start, end].includes(name)) label(name, xy(cities[name]), 0, id);
   }
+  function measure() {
+    const box = parent.getBoundingClientRect(),
+      panel = document.getElementById('rr-panel').getBoundingClientRect(),
+      tools = document.getElementById('rr-zoom').getBoundingClientRect();
+    sheetEdge = panel.top > box.top && panel.left < box.right ? Math.min(h, panel.top - box.top) : h;
+    controls = tools.width
+      ? { x: tools.left - box.left, y: tools.top - box.top, bottom: tools.bottom - box.top }
+      : null;
+  }
   function resize() {
     const width = canvas.clientWidth,
       height = canvas.clientHeight;
@@ -352,6 +393,7 @@ export function rideMap(canvas, book, select) {
     const dpr = Math.min(2, devicePixelRatio, Math.sqrt(4e6 / (width * height)));
     w = width;
     h = height;
+    measure();
     canvas.width = Math.floor(w * dpr);
     canvas.height = Math.floor(h * dpr);
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -360,10 +402,47 @@ export function rideMap(canvas, book, select) {
     paint();
   }
   function show(id, all = false) {
+    opening?.remove();
     focus = routes[id];
     overview = all;
+    if (canvas.clientWidth !== w || canvas.clientHeight !== h) return resize();
+    measure();
     fit();
     paint();
+  }
+  function openTrack() {
+    if (!paths.length) return;
+    const points = paths[0].p,
+      [x, y] = points.at(-1);
+    const mark = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    mark.setAttribute('width', w);
+    mark.setAttribute('height', h);
+    mark.classList.add('rr-opening');
+    mark.setAttribute('aria-hidden', 'true');
+    mark.innerHTML = `<defs><mask id="rr-cutout" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}">
+       <rect fill="white" width="100%" height="100%"/>
+       ${hitBoxes.map(([a, b], i) => `<circle cx="${a}" cy="${b}" r="${i === 2 ? 16 : 12}" fill="black"/>`).join('')}
+     </mask></defs>
+     <polyline points="${points.join(' ')}" mask="url(#rr-cutout)" fill="none" stroke="#ffc24f" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" pathLength="100" stroke-dasharray="100 100"/>
+     <circle cx="${x}" cy="${y}" r="13" stroke="#ffb727" fill="none" stroke-width="4" opacity="0"/>`;
+    parent.append(mark);
+    opening = mark;
+    const sweep = mark
+      .querySelector('polyline')
+      .animate(
+        { strokeDashoffset: ['0', '-100'] },
+        { duration: 1040, easing: 'ease-in-out', fill: 'forwards' },
+      );
+    const station = mark.lastElementChild;
+    station.style.transformOrigin = `${x}px ${y}px`;
+    station.animate(
+      { transform: ['scale(1)', 'scale(2.9)'], opacity: [1, 0] },
+      { duration: 620, delay: 900, easing: 'ease-out' },
+    ).onfinish = () => {
+      sweep.cancel();
+      mark.remove();
+      if (opening === mark) opening = null;
+    };
   }
   function hit(p) {
     if (!book.shops) return;
@@ -376,6 +455,7 @@ export function rideMap(canvas, book, select) {
       for (let i = 1; i < l.p.length; i++) if (nearest(p, l.p[i - 1], l.p[i]) < 17) return l.id;
   }
   function zoom(mult, p = [w / 2, h / 2]) {
+    opening?.remove();
     const a = geo(p);
     scale = clamp(scale * mult, Math.max(7, Math.min(w, h) / 18), 3800);
     center = [a[0] - (p[0] - w / 2) / (0.82 * scale), a[1] + (p[1] - h / 2) / scale];
@@ -383,6 +463,7 @@ export function rideMap(canvas, book, select) {
   }
   canvas.addEventListener('pointerdown', (e) => {
     if (!book.shops) return;
+    opening?.remove();
     canvas.setPointerCapture(e.pointerId);
     const p = pointer(e);
     pins.set(e.pointerId, p);
@@ -431,5 +512,5 @@ export function rideMap(canvas, book, select) {
   kanto.onload = paint;
   kanto.src = file('Art/Kanto.png');
   new ResizeObserver(resize).observe(parent);
-  return { show, zoom, resize };
+  return { show, zoom, resize, openTrack };
 }

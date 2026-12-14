@@ -5,6 +5,7 @@ import { once } from 'node:events';
 import assert from 'node:assert/strict';
 import { launch } from './launch.mjs';
 import { rideSaves } from './ride-saves-test.mjs';
+import { rideLayout } from './ride-layout-test.mjs';
 const key = 'DreamRail.Rides.v1';
 const company = 'DreamRail.Japan.v1';
 
@@ -166,7 +167,10 @@ try {
     if (process.env.BROWSER && process.env.BROWSER !== engine.name()) continue;
     const b = await launch(engine);
     try {
-      if (!process.env.SAVES_ONLY) await journeys(b, site, engine.name(), !!process.env.COMPLETE_RIDES);
+      if (!process.env.SAVES_ONLY) {
+        await rideLayout(b, site, engine.name());
+        await journeys(b, site, engine.name(), !!process.env.COMPLETE_RIDES);
+      }
       if (!process.env.RIDES_ONLY) await rideSaves(b, site, engine.name());
     } finally {
       await b.close();
