@@ -123,25 +123,53 @@ export function kurobe(p) {
   }
 }
 
-export function terraces(p) {
-  const side = -1;
+export function terraces(p, block, sections) {
+  const shoots = [0xa4bf48, 0x649139, 0x87ad41, 0xbbbe48];
+  // Each flooded plot meets the native water at the 16 m midpoint.
+  // Plant some rows sparsely, leaving ponds open to the sky.
   for (let j = 0; j < 10; j++) {
-    const f = p.at(8 + j * 16, side * 44, -6);
+    const s = 8 + j * 16;
     for (const [distance, h, w] of [
-      [25, -3.64, 16],
-      [61, -7.24, 22],
-      [132, -12.44, 33],
-      [161, -12.44, 17],
+      [25, -3.64, 18],
+      [62.5, -7.24, 27],
+      [131, -12.44, 34],
+      [160, -12.44, 24],
     ]) {
-      const g = p.at(8 + j * 16, side * distance, h);
-
+      const g = p.at(s, -distance, h);
+      const seedlings = (j + block * 3 + Math.floor(distance)) % 5;
+      const tint = shoots[seedlings % 4];
       for (const d of [-1, 1]) {
-        g.box(0, d * w * 0.49, 0.23, 16.46, 0.83, 0.59, 0x78852d);
-        g.box(d * 7.6, 0, 0.19, 0.71, w, 0.47, 0x6a8433);
+        g.box(0, d * w * 0.49, 0.06, 17.08, 0.7, 0.45, 0x747833);
+        // A joining bund follows the *edge* of the curve. At 160 m
+        // lateral offset the inner and outer widths differ appreciably.
+        const bank = p.at(s + d * 8, -distance, h);
+        bank.z = g.z;
+        bank.box(0, 0, 0.02, 0.67, w, 0.51, 0x747933);
       }
-      for (let row = -3; row <= 3; row++) g.box(row * 2, 0, 0.15, 0.18, w - 0.45, 0.27, 0x9dbe58);
+      if (seedlings === 0) continue;
+      if (distance === 25) {
+        for (let row = -6; row <= 6; row++) {
+          if ((p.compact || seedlings === 1) && row % 3 === 0) continue;
+          g.solid('rice', row * 1.16, 0, -0.04, 1, 16.39, 0.21 + seedlings * 0.091, tint);
+        }
+      } else {
+        for (let row = -3; row <= 3; row++) {
+          const width = seedlings === 1 ? 0.11 : 0.23;
+          g.box(row * 2, 0, 0.045, width, w - 0.77, seedlings === 1 ? 0.11 : 0.23, tint);
+        }
+      }
     }
-    if (j % 5 === 0) f.tree(0, 0, 0, 9 + p.random() * 4, 2);
+    if (j % 5 === 0) p.at(s, -41, -5.47).tree(0, 0, 0, 6 + p.random() * 3, 2);
+  }
+  // A planted retaining slope separates the lower fields from the
+  // hamlet at the passing siding. Keep the open valley between them.
+  for (const d of [-1, 1]) {
+    if (sections[block + d] === 'terraces') continue;
+    for (let i = 0; i < 18; i++) {
+      const f = p.at(d === 1 ? 158 : 2, -(39 + i * 8), -1.12);
+      f.oval(0, 0, -5.87, 3.58, 7.69, 6.36, 0x43562a);
+      if (i % 3 !== 2) f.tree(0, 0, -1.21, 5 + 4 * p.random(), 1);
+    }
   }
 }
 export function paddyHut(p, s, side) {

@@ -47,6 +47,26 @@ static void checkWaterfront(){
 }
 static void checkRouteScenery(){
     checkWaterfront();
+    // The water in each rice paddy is level even on a falling curve.
+    for(bool back:{false,true}){
+        Corridor line;
+        line.distance=1920;
+        line.tracks=2;
+        line.returning=back;
+        line.course={{132,0,0},{750,.12,-.024},{1510,-.22,-.019},{1788,0,0}};
+        line.terrain.resize(13);
+        for(auto& sample:line.terrain)sample.leftBank=sample.rightBank=Land::Paddies;
+        line.prepare();
+        Model field;
+        buildWayside(field,line,back?5:6);
+        checkMesh(field);
+        const auto& water=field.meshes.at(Water);
+        assert(water.indices.size()>=120*6);
+        for(size_t j=0;j<water.indices.size();j+=3){
+            double z=water.vertices[water.indices[j]].z;
+            for(int k=1;k<3;k++)assert(water.vertices[water.indices[j+k]].z==z);
+        }
+    }
     for(double metres:{1280.,10240.}){
         Corridor out;
         out.distance=metres;

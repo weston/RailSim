@@ -208,3 +208,35 @@ export function bunchMesh() {
   balls.dispose();
   return geo;
 }
+
+// One row of transplanted rice. The short, radial fans show water
+// between groups of seedlings. Repeat the entire row as one instance.
+export function riceMesh() {
+  const geo = new T.BufferGeometry(),
+    points = [],
+    colors = [];
+  for (let i = -6; i <= 6; i++) {
+    const y = i / 13;
+    for (let j = 0; j < 11; j++) {
+      const a = j * 2.4 + i * 0.3,
+        b = a + 0.38;
+      const tip = 0.27 + 0.13 * Math.sin(a * 4.3 + i);
+      points.push(
+        0.11 * Math.cos(a),
+        y + 0.006 * Math.sin(a),
+        0,
+        tip * Math.cos(b),
+        y + 0.061 * tip * Math.sin(b),
+        0.94 - 0.24 * Math.cos(b * 3),
+        0.11 * Math.cos(a + 1.5),
+        y + 0.006 * Math.sin(a + 1.5),
+        0,
+      );
+      colors.push(0.35, 0.54, 0.21, 1.17, 1.13, 0.87, 0.39, 0.55, 0.32);
+    }
+  }
+  geo.setAttribute('position', new T.Float32BufferAttribute(points, 3));
+  geo.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
+  geo.computeVertexNormals();
+  return geo;
+}

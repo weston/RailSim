@@ -174,7 +174,27 @@ export function castle(f, black = false, floors = 5) {
 }
 
 export function crowCastle(p, s, side) {
-  castle(p.at(s, side * 58, -1, (side < 0 ? Math.PI : 0) - 0.31), true);
+  // Asymmetrical silhouette. A secondary keep to one side, open red
+  // balustrade on the moon-viewing pavilion at the other end.
+  const f = p.at(s, side * 51, -0.34, (side < 0 ? Math.PI : 0) + 0.24);
+  donjon(f, 5, dark, 0.92);
+  f.box(16, 0, 5.52, 16, 8.31, 6.42, dark);
+  f.box(16, 0, 3.2, 16, 9, 6.42, stone);
+  f.box(16, 0, 9.08, 16.6, 10, 0.78, roof);
+  donjon(f.offset(22, 0, 0), 3, dark, 0.71);
+  const g = f.offset(-17, -0.17, 0);
+  for (let i = 0; i < 4; i++) g.box(0, 0, i * 1.29 + 0.57, 17 - i, 17 - i, 1.4, i % 2 ? stone : 0x68695e);
+  g.box(0, 0, 6.7, 12.2, 12.2, 3.21, dark);
+  g.box(0, 0, 8.42, 16.5, 17.5, 0.52, white);
+  g.box(0, 1, 10.43, 10.42, 9, 4.03, dark);
+  for (let i = 0; i < 4; i++) {
+    const a = g.offset(0, 0, 0, (Math.PI * i) / 2);
+    a.box(0, -8, 9.54, 16.16, 0.22, 0.27, 0xc62f1b);
+    a.box(0, -8, 8.86, 16.16, 0.16, 0.26, 0xc62f1b);
+    for (let j = -4; j <= 4; j++) a.box(j * 2, -8, 9.23, 0.14, 0.21, 1.53, 0xc62f1b);
+    for (let j = -2; j <= 2; j++) a.box(j * 3.4, -6.81, 10.52, 0.37, 0.41, 4.17, wood);
+  }
+  for (let i = 0; i < 6; i++) g.box(0, 0, 12.47 + 0.29 * i, 18.22 - 1.84 * i, 18.5 - 2.75 * i, 0.47, roof);
 }
 
 const hide = 0x77614b,

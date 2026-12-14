@@ -79,7 +79,7 @@ double beach(const Corridor& line,int segment,double u){
 // Use vertical cuts where rail and valley diverge. On the far side of a
 // curve, fan the last strips out parallel to the world Y axis to avoid
 // folding terrain back over the line.
-V edge(const Corridor& line,int segment,int side,double s,const Frame& f,double d){
+V edge(const Corridor& line,int segment,int side,double s,const Frame& f,double d,double field){
     const Land kind=land(line.section(segment),side);
     const double pad=side>0&&line.tracks==2?12.:0.;
     const double u=s-160.*segment;
@@ -102,7 +102,11 @@ V edge(const Corridor& line,int segment,int side,double s,const Frame& f,double 
         z+=easing((d-10.)/41.)*(15.+wave*3.6)+easing((d-37.)/128.)*(31.+wave*13.);
     }else if(kind==Land::Terrace||kind==Land::Paddies){
         z-=easing((d-7.5)/8.5)*2.7+easing((d-34.)/15.)*3.6+easing((d-76.)/38.)*5.2;
-        z+=easing((d-170.)/220.)*(28.+wave*9.);
+        // One flat flooded plot per 16 m, with a new waterline on
+        // each shelf. Only the short banks between plots carry the
+        // grade. The reverse journey uses the same plot midpoints.
+        if(kind==Land::Paddies&&d>=16.&&d<=172.)z+=field-f.origin.z;
+        z+=easing((d-172.)/220.)*(28.+wave*9.);
     }else if(kind==Land::Canal){
         z=std::lerp(z,surface,easing((d-10.)/2.)*(1.-easing((d-34.)/15.)));
     }else if(kind==Land::Coast){
@@ -151,8 +155,10 @@ void bank(Model& m,const Corridor& line,int segment,int side,double s,const Fram
     };
     strip(Gravel,-offset,-.91,3.4,-.9);
     strip(Gravel,3.4,-.9,5.4,-.94);
-    const auto p=[&](double d){return edge(line,segment,side,s,a,d);};
-    const auto q=[&](double d){return edge(line,segment,side,s+8,b,d);};
+    const bool first=int(s)%16==0;
+    const double field=(first?b:a).origin.z;
+    const auto p=[&](double d){return edge(line,segment,side,s,a,d,field);};
+    const auto q=[&](double d){return edge(line,segment,side,s+8,b,d,field);};
     const double x=s-160.*segment;
     const bool from=kind==Land::Coast&&x<48.&&headland(line,segment-1,side);
     const bool to=kind==Land::Coast&&x>=112.&&headland(line,segment+1,side);
@@ -183,6 +189,12 @@ void bank(Model& m,const Corridor& line,int segment,int side,double s,const Fram
             surface=d>shelf-4.?Bank:d>16.?Pine:Grass;
         }
         m.quad(surface,prev,next,v,u);
+        if(kind==Land::Paddies&&d>=12.&&d<=172.){
+            // A short vertical skirt behind the earth bund covers the
+            // step between adjacent water planes, including cell seams.
+            const V lo=first?prev:next,hi=first?u:v,down{0,0,.49};
+            m.quad(Bank,lo,hi,hi-down,lo-down);
+        }
         if(hasWater(kind)||kind==Land::Elevated||kind==Land::Paddies){
             auto close=[&](int neighbor,V l,V r){
                 if(land(line.section(neighbor),side)==kind)return;

@@ -1,4 +1,5 @@
 import { grove, produce, barn } from './wayside-farms.js';
+import { moat, uzumi } from './wayside-moat.js';
 import { block } from './wayside-rail.js';
 import { regatta, palm } from './wayside-coast.js';
 import { greenhouse } from './wayside-country.js';
@@ -202,18 +203,7 @@ export const chubuAreas = {
     for (let j = 0; j < 3; j++) greenhouse(p.at(j * 53 + 26, 32, -1));
     grove(p, -1, 178, true);
   },
-  moat(p) {
-    grove(p, 1, 19);
-    const side = -1;
-    for (let j = 0; j < 20; j++) {
-      const f = p.at(j * 8 + 4, side * 44, -1);
-      f.box(0, 0, 1.14, 8.31, 3.42, 2.37, 0x736957);
-      f.box(0, 0, 2.91, 8.29, 2.14, 1.44, white);
-      f.box(0, 0, 3.78, 8.28, 2.68, 0.41, iron);
-      if (j % 4 === 0) f.tree(0, 0, 0, 7 + p.random() * 3, 0);
-    }
-    grove(p, side, 93);
-  },
+  moat,
   hamana(p) {
     const side = -1;
     const f = p.water(80, side * 159);
@@ -236,6 +226,7 @@ export const chubuSights = {
   waterGate,
   geyser,
   crowCastle,
+  uzumi,
   paddyHut,
   switchback,
   rapids,
