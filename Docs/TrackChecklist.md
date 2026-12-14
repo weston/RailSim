@@ -78,7 +78,7 @@ The six galleries compare [main at edfd01c](https://github.com/weston/kaitrain2/
 | [28 Kyoto → Osaka](Captures/Routes/28.webp) | 1.60 · 4 | 9 / 11 | 13 / 22 | 35 / 35 | Watch two extra tracks open up and curve past the barrel stacks and copper gate at Yamazaki. Meet a freight train by the Yodo. |
 | [29 Osaka → Nara](Captures/Routes/29.webp) | 1.60 · 2 | 13 / 9 | 74 / 86 | 74 / 23 | Leave the Osaka loop for the river narrows. A stag looks up as the last curve reaches the deer park. |
 | [30 Kyoto → Nara](Captures/Routes/30.webp) | 1.60 · 2 | 16 / 12 | 24 / 32 | 24 / 68 | Find the tunnel of gates at Inari, the tea rows at Uji and the stone gate at the Kuze pedestrian crossing. |
-| [31 Osaka → Wakayama](Captures/Routes/31.webp) | 1.60 · 2 | 22 / 21 | 18 / 37 | 18 / 56 | See a four-car airport express climb away at Hineno. Beyond the hills a truck loaded with oranges waits at the crossing. |
+| [31 Osaka → Wakayama](Captures/Routes/31.webp) | 1.60 · 2 | 22 / 21 | 18 / 37 | 18 / 56 | At Hineno the airport express climbs away on the right. Look left for two locals in the depot. Beyond the hills a truck loaded with oranges waits at the crossing. |
 | [32 Osaka → Kobe](Captures/Routes/32.webp) | 1.60 · 2 | 12 / 14 | 38 / 84 | 38 / 16 | Turn from the freight yard towards the red lattice tower and white sails at Kobe. Look for the lights on the quay. |
 
 ## The Sanyo coast and Kyushu

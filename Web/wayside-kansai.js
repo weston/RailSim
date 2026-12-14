@@ -1,5 +1,5 @@
 import { lit } from './wayside-light.js';
-import { airportSpur } from './wayside-hineno.js';
+import { airportSpur, hinenoYard } from './wayside-hineno.js';
 import { kyoto } from './wayside-kyoto.js';
 import { block, truss } from './wayside-rail.js';
 import { grove, barn } from './wayside-farms.js';
@@ -191,6 +191,30 @@ function mikanHut(p, s, side) {
   for (const d of [-1, 1]) palm(f.offset(d * 17, 0, 0), 14);
 }
 
+// The wider stretches of the airport plain have room for the plastic
+// houses and open vegetable beds of Izumisano. Leave the full sweep of
+// the viaduct, including the cutting at the far end, clear of planting.
+function senshu(p) {
+  for (let j = 0; j < 4; j++) {
+    const s = 20 + j * 40;
+    if (p.near('airportSpur', s, 218)) continue;
+    const f = p.at(s, -32, -1.13);
+    f.box(0, 0, -0.52, 36, 38, 1.17, 0x84664b);
+    if ((j + p.block) % 4 === 0) {
+      for (const x of [-12, -4, 4, 12]) {
+        f.box(x, 0, 0.83, 6.38, 35, 1.58, 0xc3d4cb);
+        f.solid('arch', x, 0, 1.61, 3.2, 35, 1.52, 0xe2ece8);
+        f.box(x, 17.53, 1.14, 2.06, 0.09, 2.16, 0x71938d);
+        f.box(x, 17.61, 1.14, 0.09, 0.09, 2.16, cream);
+      }
+    } else {
+      for (let k = -16; k <= 16; k += 2)
+        f.solid('vine', k, 0, 0.54, 1.41, 35, 1.35, k % 6 ? 0x668b38 : 0x809f42);
+    }
+    for (let k = -12; k <= 12; k += 8) f.tree(k, -33, -0.51, 6 + ((k + 2 * j) % 5), 1);
+  }
+}
+
 export const kansaiAreas = {
   kyoto,
   sekigahara,
@@ -204,7 +228,9 @@ export const kansaiAreas = {
   inari,
   matcha,
   branch(p) {
-    houses(p, 1, true);
+    if (p.block === Math.floor(p.sight('airportSpur') / 160)) hinenoYard(p);
+    else houses(p, 1, true);
+    senshu(p);
     grove(p, -1, 177);
     for (let i = 0; i < 4; i++) block(p.at(20 + 40 * i, -184, -1), 26, 14, 2 + (i % 2), cream);
   },

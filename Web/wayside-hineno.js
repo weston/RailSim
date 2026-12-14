@@ -1,3 +1,4 @@
+import { siding } from './wayside-rail.js';
 import { lit } from './wayside-light.js';
 
 const blue = 0x12468b,
@@ -130,13 +131,65 @@ function coach(g, n) {
     nose.box(1.23, y, 1.96, 0.12, 0.5, 0.27, cab === 1 ? lamp : lit(0xce251b, 1.91, 0xff1109));
 }
 
+// The departure end at Hineno opens between the airport ramp on
+// the right and the depot on the left. Set two stabled formations
+// back from one another so both ends show on the Hanwa curve.
+export function hinenoYard(p) {
+  const f = p.at(80, 17, -0.76);
+  const ballast = 0x716f69,
+    zinc = 0xb5bfbe;
+  f.box(0, 7, -1.54, 144, 23, 3.02, ballast);
+  for (const i of [0, 1]) {
+    const track = f.offset(0, i * 5.6, 0);
+    const centre = i ? -19 : 23,
+      cars = i ? 4 : 3;
+    siding(track.offset(centre, 0, 0), cars, i ? 0x2286c8 : 0x3979ae);
+    for (const d of [-1, 1]) {
+      const edge = centre + d * 8.5 * cars;
+      const middle = (edge + d * 70) / 2,
+        length = Math.abs(d * 70 - edge);
+      track.box(middle, 0, 0.12, length, 3.42, 0.24, 0x746f68);
+      for (const side of [-1, 1]) {
+        const y = side * 0.74;
+        track.box(middle, y, 0.31, length, 0.08, 0.18, iron);
+        track.beam(d * 68, y, 0.39, d * 70, y, 1.29, 0.19, iron);
+      }
+      track.box(70 * d, 0, 1.3, 0.38, 2.39, 0.37, 0xb43521);
+      track.box(70 * d, 0, 1.32, 0.43, 1.94, 0.133, white);
+    }
+    track.box(0, 0, 5.7, 137, 0.053, 0.051, iron);
+  }
+  for (let x = -68; x <= 68; x += 34) {
+    for (const y of [-3.4, 9]) f.box(x, y, 3.55, 0.27, 0.27, 7.91, zinc);
+    for (const y of [0, 5.6]) f.box(x, y, 6.27, 0.14, 0.12, 1.21, iron);
+    for (const h of [6.84, 7.52]) f.box(x, 2.8, h, 0.22, 12.7, 0.16, iron);
+    for (let j = 0; j < 8; j++) {
+      const y = -3.4 + j * 1.55,
+        rise = j % 2 ? 0.68 : 0;
+      f.beam(x, y, 6.84 + rise, x, y + 1.55, 7.52 - rise, 0.105, iron);
+    }
+  }
+  const shed = f.offset(3, 14.8, 0);
+  shed.box(0, 0, 3.68, 86, 7.3, 7.63, white);
+  shed.box(0, 0, 7.61, 87, 7.8, 0.4, zinc);
+  for (let x = -39; x <= 39; x += 6.5) shed.box(x, -3.71, 5.7, 5.8, 0.2, 1.85, passengerWindow);
+  for (const d of [-1, 1]) {
+    shed.box(d * 43.08, 0, 2.8, 0.19, 4.9, 5.61, iron);
+    shed.box(d * 43.17, 0, 5.92, 0.23, 5, 0.18, lamp);
+    shed.box(d * 43.17, 0, 7.06, 0.27, 7.42, 0.44, blue);
+  }
+}
+
 export function airportSpur(p, s) {
-  const f = p.centre(s);
+  // On the longer, gentler approach draw the branch in towards
+  // the through lines and let the airport train leave the roof sooner.
+  const approach = Math.min(1, Math.max(0, (p.length - 1600) / 1600));
+  const f = p.centre(s).offset(0, 8 * approach, 0, 0.158 * approach);
   canopy(f);
   viaduct(f);
   // Each end of a car follows the track at its own bogie. Even when
   // the player stops or resumes, the same cars occupy the same curve.
-  const event = p.travel(s) - 165;
+  const event = p.travel(s) - 165 - 38 * approach;
   // The outer rail describes a slightly larger circle than the centre of the deck.
   const axle = (distance) =>
     airportRoad(
