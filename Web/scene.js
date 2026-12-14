@@ -307,6 +307,11 @@ export async function createScene(canvas, core, catalog, progress, initial) {
     });
   }
 
+  // Only fixed liveries from the route definitions use these palettes.
+  // Keep the compiled paint, including the instanced variant, across
+  // rides. The passing train and all its buffers still leave at release.
+  const servicePaint = new Map(),
+    serviceCopies = new Map();
   function assemble(slot, spec) {
     const entry = catalog.models[spec.series];
     const length = (entry.length - 0.55 * (entry.cars - 1)) / entry.cars;
@@ -328,13 +333,23 @@ export async function createScene(canvas, core, catalog, progress, initial) {
         return mat;
       }
       if (!['Paint', 'Ribbon', 'Body', 'Fabric', 'Glass', 'Zinc'].includes(s.name)) return base[i];
-      const mat = stock.finish(s, spec.steam);
+      const key = scenicService && [s.name, s.rgb, s.rough, s.metal, spec.steam].join('/');
+      if (key && servicePaint.has(key)) return servicePaint.get(key);
+      const mat = stock.finish(s, spec.steam, scenicService);
       tunnelLight.apply(mat);
-      if (scenicService) ranges.fade(mat);
-      local.push(mat);
+      if (scenicService) {
+        ranges.fade(mat);
+        servicePaint.set(key, mat);
+        serviceCopies.set(mat, null);
+      } else local.push(mat);
       return mat;
     });
-    const batches = coachBatches(group, (parts) => model(parts, materials), manufacturing);
+    const batches = coachBatches(
+      group,
+      (parts) => model(parts, materials),
+      manufacturing,
+      scenicService ? serviceCopies : null,
+    );
     for (const [carIndex, car] of core.assemble(slot).entries()) {
       const body = batches.piece(car.body, carIndex);
       group.add(body);

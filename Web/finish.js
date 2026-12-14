@@ -80,9 +80,10 @@ export function rollingStock(renderer, scene) {
     weight.value = ready ? 1 : 0;
   }
 
-  function finish(s, steam = false) {
+  function finish(s, steam = false, passing = false) {
     const window = s.name === 'Glass',
-      cloth = s.name === 'Fabric';
+      cloth = s.name === 'Fabric',
+      panel = s.name === 'Paint' || s.name === 'Ribbon' || s.name === 'Body';
     const coating = window ? 0.91 : cloth ? 0 : s.name === 'Zinc' ? 0.13 : steam ? 0.28 : 0.64;
     const m = new T.MeshPhysicalMaterial({
       name: s.name,
@@ -100,10 +101,13 @@ export function rollingStock(renderer, scene) {
       sheenRoughness: 0.83,
     });
     if (window) m.forceSinglePass = true;
-    m.customProgramCacheKey = () => 'car/' + s.name + (steam ? '/steam' : '');
+    // The panels of a passing train all use the same coating and tunnel
+    // code. The three colors, metalness and roughness are uniforms.
+    const key = passing && panel ? 'Paint' : s.name;
+    m.customProgramCacheKey = () => 'car/' + key + (steam ? '/steam' : '');
     m.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, { uLocal: cabin, uReflection: weight, uRaining: wet });
-      if (s.name === 'Paint' || s.name === 'Ribbon' || s.name === 'Body') {
+      if (panel) {
         shader.uniforms.uCoat = coatingPass;
         shader.fragmentShader =
           'uniform float uCoat;\n' +

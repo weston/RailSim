@@ -113,6 +113,10 @@ async function stream({ id, reverse, length, stop }) {
   }
   release();
   disposal();
+  if (prepared) {
+    const retained = new Set(window.benchmarkRenderer.info.programs);
+    for (const p of prepared) expect(retained.has(p), 'discarded a reusable passing train shader');
+  }
   expect(!resident.size && !watching.size, 'resident scenery after release');
   expect(totals.partial > 0 && (stop < 94 || totals.staged > 0), 'skipped prefetch');
   if (!stop) expect(totals.crossings === length / 160 - 1, 'missed boundary');
