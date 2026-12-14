@@ -382,7 +382,7 @@ void railway(Model& m,double start,int span,double offset,const Corridor* path=n
             if(!offset && !path)strip(Grass,sign*3.38,-.91,sign*110.,-1.06);
             railHead(m,a,b,sign*.75);
         }
-        if(overhead==2||overhead==inlandSea||(path&&path->provingGround&&s<40))continue;
+        if(overhead==2||overhead==inlandSea||(path&&(path->wetland||(path->provingGround&&s<40))))continue;
         if(i%40==0){
             if(!offset)catenary(m,s,path);
             else{
@@ -651,6 +651,10 @@ Model buildCorridor(const Corridor& path,int segment){
     }
     if(segment==0)buildPlatform(m,0.,0.,Midori,&path);
     if(segment==int(path.distance/160))buildPlatform(m,path.distance,0.,Hinode,&path);
+    if(path.wetland){
+        buildWetland(m,path,segment);
+        return m;
+    }
     const bool urban=path.urban(segment);
     if(!bridge)equipment(m,path,segment);
     for(int j=0;j<20;j++){

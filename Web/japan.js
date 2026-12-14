@@ -49,6 +49,8 @@ import {
   operations,
   lineRow,
   suggestion,
+  winterOffer,
+  winterProgress,
   capacityCard,
   trial,
   trialPanel,
@@ -61,6 +63,7 @@ import { testTrip } from './production.js';
 import { finishTrial, trialTime, kindsTested } from './trials.js';
 import { scorecard } from './scorecard.js';
 import { stopBriefing, leaderboard } from './station-game.js';
+import { winterLine } from './routes.js';
 import { rateStop, acceptStop } from './stopping.js';
 const pathText = (legs) => [legs[0].from, ...legs.map((v) => v.to)].join(' → ');
 const $ = (id) => document.getElementById(id);
@@ -638,7 +641,17 @@ export function createJapan(catalog, enter, notice, midori) {
     if (!candidates.length) return;
     if (kind !== null) {
       const prefer = models.findIndex(
-        (m) => m.code === (kind ? 'EF210' : route.fast ? 'N700S' : route.id === 41 ? '285' : 'E233'),
+        (m) =>
+          m.code ===
+          (kind
+            ? 'EF210'
+            : route.fast
+              ? 'N700S'
+              : route.id === winterLine
+                ? 'C11'
+                : route.id === 41
+                  ? '285'
+                  : 'E233'),
       );
       plan.model = candidates.includes(prefer) ? prefer : candidates[0];
     } else
@@ -650,17 +663,20 @@ export function createJapan(catalog, enter, notice, midori) {
     const old = game.byId.get(r.id)?.fleet;
     const cargo =
       r.goods && (r.market === 'Port' || old?.length) && !old?.some((t) => models[t.model].freight);
-    const code = r.fast
-      ? 'N700S'
-      : r.id === 41 && !old?.length
-        ? '285'
-        : cargo
-          ? 'EF210'
-          : r.market === 'Scenic'
-            ? 'C57'
-            : r.market === 'Airport'
-              ? 'E259'
-              : 'E233';
+    const code =
+      r.id === winterLine
+        ? 'C11'
+        : r.fast
+          ? 'N700S'
+          : r.id === 41 && !old?.length
+            ? '285'
+            : cargo
+              ? 'EF210'
+              : r.market === 'Scenic'
+                ? 'C57'
+                : r.market === 'Airport'
+                  ? 'E259'
+                  : 'E233';
     const index = models.findIndex((m) => m.code === code);
     if (old?.[slot]?.model !== index) return index;
     return models.findIndex((m, i) => i !== index && !game.compatible(r, m));
@@ -740,11 +756,20 @@ export function createJapan(catalog, enter, notice, midori) {
   }
   function buildPanel() {
     const choices = offers();
+    const winter = !starting && choices.find((r) => r.id === winterLine);
     return `<div class="jp-between"><h2>Where to next?</h2>${btn('build:' + starting, icon('pen') + ' Draw', 'jp-flat jp-draw')}</div>
       <div class="jp-caption">Start from</div>
       ${stationButtons(['Any', ...game.hubs.keys()], 'start', starting || 'Any')}
       <div class="jp-caption jp-between">Choose a route <span>Train + track</span></div>
-      ${choices.length ? choices.map((r) => preview(r, starting || (game.hubs.has(r.a) ? r.a : r.b))).join('') : btn('build:' + starting, 'Draw your own railway', 'jp-primary')}
+      ${winter ? winterOffer(game, recommended(winter, 0)) : ''}
+      ${
+        choices.length
+          ? choices
+              .filter((r) => r !== winter)
+              .map((r) => preview(r, starting || (game.hubs.has(r.b) && !game.hubs.has(r.a) ? r.b : r.a)))
+              .join('')
+          : btn('build:' + starting, 'Draw your own railway', 'jp-primary')
+      }
       ${btn('all', expanded ? 'Nearby routes' : 'All routes in Japan', 'jp-flat')}
       ${
         expanded
@@ -868,7 +893,7 @@ export function createJapan(catalog, enter, notice, midori) {
     if (!game.creative && q.rail > game.s.rail) short.push(q.rail - game.s.rail + ' rail');
     const heading = q.trade ? 'Replace train' : l ? 'Add a train' : 'Open a new line';
     return `${draft ? '' : back(l ? 'Line' : 'Routes')}<div class="jp-between"><h2>${title(r)}</h2><span class="jp-pill">${r.km} km</span></div>
-      <small class="jp-sub">${r.name} · ${game.limit(r)} km/h</small>
+      <small class="jp-sub">${r.name} · ${game.limit(r)} km/h${r.id === winterLine ? ' · Steam & diesel' : ''}</small>
       <div class="jp-actions jp-kind">${cards.join('')}</div>
       <div class="jp-pick-train">
         ${btn('choose', img(m) + `<span class="jp-switch-stock">${icon('grid')} All trains</span>`, 'jp-pick-photo')}
@@ -878,6 +903,7 @@ export function createJapan(catalog, enter, notice, midori) {
       </div>
       ${game.s.trials?.[model] ? `<div class="jp-actions">${btn('prototype', icon('works') + ' Test again', 'jp-flat')}${btn('results:' + model, icon('clock') + ' ' + trialTime(game.s.trials[model].best.elapsed), 'jp-flat')}</div>` : btn('prototype', icon('works') + ' Watch it built & try it ' + icon('right'), 'jp-guide jp-reach')}
       ${!l && !draft ? reuseOffer(game, r, m.freight) : ''}
+      ${r.id === winterLine ? winterProgress(game) : ''}
       ${q.signal ? '<div class="jp-box jp-bundle">' + pair('Train', money(m.price)) + pair('Signals · room for ' + q.signal.slots + ' trains', money(q.signal.cash)) + '</div>' : ''}
       ${btn('cost', `<span>${icon('chart')} Estimated profit</span><b>${signProfit(f.profit)}/day</b>${icon('down')}`, 'jp-estimate')}
       ${
@@ -1020,6 +1046,7 @@ export function createJapan(catalog, enter, notice, midori) {
       <span class="jp-pill">${r.km} km · ${game.limit(r)} km/h</span></div>
       ${selector(game, l, slot)}
       ${cover(game, l, slot)}
+      ${section === 'line' && r.id === winterLine ? winterProgress(game) : ''}
       ${
         section === 'line' && [32, 33, 48].includes(r.id) && !game.byId.has(41)
           ? btn('scenic:seto', icon('camera') + ' Continue to Seto ' + icon('right'), 'jp-guide jp-reach')
@@ -1084,7 +1111,7 @@ export function createJapan(catalog, enter, notice, midori) {
   }
   function goals() {
     return `<h2>${game.s.won ? 'Japan united!' : 'Unite Japan'}</h2>
-      <p>${game.s.won ? 'Day ' + game.s.won + ' · Keep building to open every line.' : 'Reach all three stars and meet both transport goals. Take as long as you like.'}</p>
+      <p>${game.s.won ? 'Day ' + game.s.won + ' · Keep building to open every line.' : 'Link all three stars to Tokyo and meet both transport goals. Take as long as you like.'}</p>
       <div class="jp-box">${game.targets.map(([name, value, max]) => pair(name, value >= max ? '✓' : max === 1 ? 'Not linked' : n(value) + ' / ' + n(max)) + bar(value, max)).join('')}</div>
       ${album(game)}
       ${leaderboard(game)}
@@ -1811,6 +1838,7 @@ export function createJapan(catalog, enter, notice, midori) {
       approach: resuming?.approach,
       code: m.code,
       seed: r.id + 1,
+      wetland: r.id === winterLine,
       track: t.track,
       tracks: dispatch.tracks(game.byId.get(r.id)),
       clearTo: dispatch.ahead(game, t)?.limit,

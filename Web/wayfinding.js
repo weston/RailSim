@@ -16,6 +16,7 @@ export const stationNames = {
   Asahikawa: '旭川',
   Wakkanai: '稚内',
   Kushiro: '釧路',
+  Shibecha: '標茶',
   Niigata: '新潟',
   Nagano: '長野',
   Toyama: '富山',

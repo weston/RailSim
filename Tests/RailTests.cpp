@@ -204,6 +204,71 @@ static void checkCrossing(){
         }
     }
 }
+static void checkMarsh(){
+    auto c11=preset(Series::C11);
+    for(int centimetres:{c11.noseCm-60,c11.noseCm,c11.noseCm+60}){
+        c11.noseCm=centimetres;
+        auto tank=buildSteam(c11);
+        checkMesh(tank);
+        assert(tank.meshes.contains(Carmine));
+        // The crest lies between the lamp bracket and the coupler.
+        for(const auto& v:tank.meshes.at(Carmine).vertices)
+            assert(v.x<-.59&&v.x>-.76&&v.z>1.75&&v.z<2.89&&std::abs(v.y)<.38);
+        checkGear(c11);
+    }
+    for(bool back:{true,false}){
+        Corridor line;
+        line.wetland=true;
+        line.returning=back;
+        line.distance=48100.;
+        line.terrain.resize(302);
+        line.prepare();
+        for(int tracks:{1,2}){
+            line.tracks=tracks;
+            // A 32 m span can extend into its neighbour. Check the
+            // assembled crossing in physical chainage order.
+            std::array<int,6> girders{};
+            std::array<int,48> strips{};
+            for(int k=int((back?line.distance-1392.:1200.)/160);
+                    k<=int((back?line.distance-1200.:1392.)/160);k++){
+                line.base=160*k;
+                auto section=buildCorridor(line,k);
+                auto mark=[&](Surface mat,double z,int spacing,auto& result){
+                    if(!section.meshes.contains(mat))return;
+                    for(auto a:section.meshes.at(mat).vertices){
+                        if(std::abs(a.z-z)>.002)continue;
+                        const double fromBank=a.x-line.point(line.chainage(1200.)).x;
+                        const double distance=back?-fromBank:fromBank;
+                        const int span=int(std::round(distance/spacing));
+                        if(span>=0&&span<int(result.size())&&std::abs(distance-span*spacing)<.055)
+                            ++result[span];
+                    }
+                };
+                mark(River,-5.41,4,strips);
+                mark(Girder,-2.33,32,girders);
+            }
+            for(auto n:strips)assert(n>=2);
+            for(auto n:girders)assert(n>=2*tracks);
+            for(double x:{0.,1212.,1296.,1386.,16500.,24120.,48000.}){
+                int k=int(line.chainage(x)/160);
+                line.base=160*k;
+                auto area=buildCorridor(line,k);
+                checkMesh(area);
+                if(x>1200&&x<1392){
+                    assert(area.meshes.contains(River));
+                }else assert(area.meshes.contains(Snow));
+                assert(!area.meshes.contains(Tea)&&!area.meshes.contains(Grass));
+            }
+            line.base=0;
+            double y=line.point(line.chainage(1200.)).y;
+            for(double x=1200;x<=1392;x+=4){
+                V p=line.point(line.chainage(x));
+                assert(std::abs(p.y-y)<.002&&std::abs(p.z)<.0001);
+            }
+        }
+    }
+    std::cout<<"Winter line, C11 plates, animated motion and river in both directions passed\n";
+}
 static void checkCorridor(){
     Corridor path;
     path.distance=5000;
@@ -426,6 +491,7 @@ int main(){
     checkInstruments();
     checkCorridor();
     checkCrossing();
+    checkMarsh();
     checkTrainworks();
     checkApproach();
     checkVerticalLook();

@@ -252,6 +252,7 @@ Model buildSteam(const Spec& s){
         for(double x=.12;x<span;x+=.224)m.tube(Alloy,{-start-x,k*1.318,1.252},{-start-x,k*1.341,1.252},.018,6);
     }
     coal(m,mid,span,2.718);
+    steamDetails(m,s);
     return m;
 }
 }

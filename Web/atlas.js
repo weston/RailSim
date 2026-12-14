@@ -377,7 +377,7 @@ export function createAtlas(canvas, game, pick) {
         size = z > 2 ? 9 : 6;
       if (owned || active) circle(p, size + 9, color + '40');
       circle(p, size, color, night, 2.5);
-      if ((star && !owned) || future) {
+      if ((star && !game.linked.has(name)) || future) {
         g.fillStyle = night;
         g.textAlign = 'center';
         g.font = 'bold ' + (size + 5) + 'px system-ui';

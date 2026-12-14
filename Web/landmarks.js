@@ -1,3 +1,5 @@
+import { winterLine } from './routes.js';
+
 // A point on a real service, in kilometres from the route's first stop.
 // Poses are in the cab's local frame. Reverse travel has its own composition.
 export const places = [
@@ -49,6 +51,24 @@ export const places = [
     portrait: [
       [-218, 237, 16, -0.61, -0.109, 74],
       [171, -222, 16, 2.62, -0.109, 64],
+    ],
+  },
+  {
+    id: 'winter',
+    name: 'Kushiro River',
+    short: 'Kushiro',
+    region: 'Hokkaido',
+    edge: winterLine,
+    km: 1.302,
+    radius: 0.079,
+    sky: 0,
+    angles: [
+      [16, 28, 2.42, -2.398, -0.032, 57],
+      [25, 33, 3.28, -2.405, -0.056, 49],
+    ],
+    portrait: [
+      [34, 46, 2.42, -2.394, -0.023, 50],
+      [34, 46, 2.42, -2.394, -0.023, 50],
     ],
   },
 ];

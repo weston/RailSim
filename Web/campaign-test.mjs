@@ -8,6 +8,7 @@ import { tunnelChecks } from './sound-test.mjs';
 import { steelChecks } from './steel-test.mjs';
 import { factoryChecks } from './works-test.mjs';
 import { stoppingChecks } from './stopping-test.mjs';
+import { winterChecks } from './winter-test.mjs';
 import { usage } from './capacity.js';
 import { trial } from './playbook.js';
 import { backup, decode } from './saves.js';
@@ -52,7 +53,7 @@ function expansion(models) {
   assert.ok(backup.restore(g.save()));
   assert.deepEqual(backup.routes, g.routes);
   assert.deepEqual(backup.cities, g.cities);
-  assert.deepEqual(profile(custom, true), profile(backup.routes[50], true));
+  assert.deepEqual(profile(custom, true), profile(backup.routes[routes.length], true));
   const changed = JSON.parse(g.save());
   changed.custom[0].way = [[140, 593]];
   assert.ok(!backup.restore(JSON.stringify(changed)));
@@ -71,7 +72,7 @@ function expansion(models) {
   assert.ok(backup.restore(JSON.stringify(legacy)));
   assert.equal(backup.s.towns.Tokyo.growth, 7);
   assert.equal(backup.s.towns.Tokyo.platforms, 1);
-  assert.equal(backup.s.version, 3);
+  assert.equal(backup.s.version, 4);
   assert.equal(backup.lines[0].fleet[0].load, 212);
 
   // Follow a specific group via Tokyo. Only completed journeys earn goal credit.
@@ -229,12 +230,13 @@ export function exercise(models) {
   steelChecks(models);
   factoryChecks(models);
   stoppingChecks(models);
+  winterChecks(models);
   capacityChecks(models);
   expansion(models);
   assert.equal(models.length, 48);
   const g = new Network(models);
   assert.equal(g.count, 1);
-  assert.equal(routes.length, 50);
+  assert.equal(routes.length, 51);
   for (const r of routes) {
     assert.ok(r.path.every((p) => p.length === 2 && p.every(Number.isFinite)));
     assert.equal(r.path[0], cities[r.a]);
@@ -318,7 +320,7 @@ export function exercise(models) {
   for (const bad of [
     '{',
     valid.replace('"from":"Osaka"', '"from":"Tokyo"'),
-    valid.replace('"version":3', '"version":9'),
+    valid.replace('"version":4', '"version":9'),
     valid.replace('"model":3', '"model":99'),
   ]) {
     assert.ok(!copy.restore(bad));
@@ -360,14 +362,19 @@ export function exercise(models) {
   all.s.rail = 9000;
   for (let i = 0; i < routes.length; i++) {
     for (const r of routes.filter((r) => all.connected(r) && !all.byId.has(r.id))) {
-      assert.ok(all.order(r.id, r.fast ? 0 : 9));
+      assert.ok(all.order(r.id, r.b === 'Shibecha' ? 22 : r.fast ? 0 : 9));
     }
   }
   assert.equal(all.hubs.size, Object.keys(cities).length);
-  for (const r of routes) assert.ok(all.order(r.id, r.fast ? 3 : r.goods ? 47 : 8, 1));
+  for (const r of routes)
+    assert.ok(all.order(r.id, r.b === 'Shibecha' ? 11 : r.fast ? 3 : r.goods ? 47 : 8, 1));
   const startMS = performance.now();
   advance(all, DAY * 8);
-  console.log('100 trains, 8 simulated days in', Math.round(performance.now() - startMS), 'ms');
+  console.log(
+    all.lines.reduce((sum, l) => sum + l.fleet.length, 0) + ' trains, 8 simulated days in',
+    Math.round(performance.now() - startMS),
+    'ms',
+  );
   assert.ok(copy.restore(all.save()));
 }
 
@@ -503,13 +510,13 @@ export async function campaignTest(page, shot) {
   await page.waitForSelector('#jp-panel');
   await click('speed:0');
   assert.deepEqual(await read(), after);
-  await click('line:50');
+  await click('line:51');
   await click('page:1');
   await click('timing:0:1');
   if ((await read()).lines.at(-1).fleet[0].waiting) {
     await click('speed:1');
-    await page.locator('[data-j="board:0:50"]:enabled').click();
-  } else await click('board:0:50');
+    await page.locator('[data-j="board:0:51"]:enabled').click();
+  } else await click('board:0:51');
   await page.waitForSelector('#speed');
   await shot('Platform');
   await page.locator('[data-action="action"]').first().click();

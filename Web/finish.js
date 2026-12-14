@@ -31,7 +31,7 @@ export function rollingStock(renderer, scene) {
   }
   function capture(compact, t, train, s) {
     coatingPass.value = s.shift?.install?.coating ?? 1;
-    wet.value = s.shift?.sky === 3 ? 1 : 0;
+    wet.value = s.shift?.sky === 3 && !s.shift.wetland ? 1 : 0;
     const near =
       s.office || s.editing || s.view === 3 || s.view === 4 || s.view === 6 || (s.view === 0 && !s.onboard);
     if (!train || !near || compact) {
@@ -74,10 +74,10 @@ export function rollingStock(renderer, scene) {
     weight.value = ready ? 1 : 0;
   }
 
-  function finish(s) {
+  function finish(s, steam = false) {
     const window = s.name === 'Glass',
       cloth = s.name === 'Fabric';
-    const coating = window ? 0.91 : cloth ? 0 : s.name === 'Zinc' ? 0.13 : 0.64;
+    const coating = window ? 0.91 : cloth ? 0 : s.name === 'Zinc' ? 0.13 : steam ? 0.28 : 0.64;
     const m = new T.MeshPhysicalMaterial({
       name: s.name,
       color: window ? 0x195363 : s.rgb,
@@ -85,7 +85,7 @@ export function rollingStock(renderer, scene) {
       roughness: window ? 0.097 : s.rough,
       metalness: window ? 0.32 : s.metal,
       clearcoat: coating,
-      clearcoatRoughness: window ? 0.062 : 0.128,
+      clearcoatRoughness: window ? 0.062 : steam ? 0.29 : 0.128,
       transparent: window,
       opacity: window ? 0.71 : 1,
       depthWrite: !window,
@@ -94,7 +94,7 @@ export function rollingStock(renderer, scene) {
       sheenRoughness: 0.83,
     });
     if (window) m.forceSinglePass = true;
-    m.customProgramCacheKey = () => 'car/' + s.name;
+    m.customProgramCacheKey = () => 'car/' + s.name + (steam ? '/steam' : '');
     m.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, { uLocal: cabin, uReflection: weight, uRaining: wet });
       if (s.name === 'Paint' || s.name === 'Ribbon' || s.name === 'Body') {
@@ -137,7 +137,7 @@ export function rollingStock(renderer, scene) {
         `
             : `
           float lines=.54+.39*sin(vRail.x*.92)+.067*sin(vRail.x*31.14);
-          outgoingLight=mix(outgoingLight,reflection,(.062+.174*edge)*film);
+          outgoingLight=mix(outgoingLight,reflection,(.062+.174*edge)*film*${steam ? '.24' : '1.'});
           outgoingLight*=1.-occlusion*(.68+.087*lines);
           outgoingLight*=1.-.13*(1.-smoothstep(.13,1.36,vRail.z))*lines*vec3(.29,.48,.67);
         `

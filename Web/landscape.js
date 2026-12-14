@@ -1,3 +1,5 @@
+import { mirror } from './reflect.js';
+
 // All positions use metres. Reintroduce the rail chunk origin only for
 // low-frequency variation so the high-frequency UVs stay precise on long runs.
 const noise = `
@@ -14,6 +16,35 @@ float earthNoise(vec2 p){
 }
 `;
 const surfaces = {
+  Snow: `
+    vec2 ground=vTerrain.xz;
+    float drift=earthNoise(ground*vec2(.137,.047))*.44+earthNoise(ground*.036)*.56;
+    float grain=earthNoise(ground*vec2(3.9,1.3));
+    vec3 crust=texture2D(map,ground*.049).rgb;
+    vec3 air=mix(vec3(.84,.965,1.09),vec3(1.11,.99,.95),drift);
+    diffuseColor.rgb=mix(diffuseColor.rgb,crust,.32)*air*(.89+.17*drift+.097*grain);
+    float wash=1.-smoothstep(-2.16,-1.52,vTerrain.y);
+    diffuseColor.rgb*=1.-.29*wash;
+  `,
+  Girder: `
+    vec2 mat=vec2(vTerrain.x+vTerrain.z,vTerrain.y);
+    float scale=earthNoise(mat*vec2(5.3,.32));
+    float flakes=smoothstep(.52,.85,scale*.68+.32*earthNoise(mat*22.));
+    diffuseColor.rgb=mix(diffuseColor.rgb*(.56+.71*scale),vec3(.128,.068,.031),flakes);
+  `,
+  Ice: `
+    vec2 p=vTerrain.xz;
+    float speckles=earthNoise(p*23.);
+    float cold=earthNoise(p*.59);
+    float shell=smoothstep(.39,.64,.5*cold+.26*speckles+.24*earthNoise(p*2.34));
+    diffuseColor.rgb=mix(vec3(.121,.194,.241),vec3(.6,.72,.84),shell);
+  `,
+  River: `
+    vec2 p=vTerrain.xz;
+    float flow=earthNoise(p*vec2(.55,.12)+uGameTime*.048);
+    float scale=earthNoise(p*vec2(4.6,1.83)+uGameTime*.317);
+    diffuseColor.rgb=mix(vec3(.009,.024,.029),vec3(.033,.075,.116),flow*.76+.24*scale);
+  `,
   Pier: `
     vec2 p=vec2(vTerrain.x+vTerrain.z,vTerrain.y);
     float drip=earthNoise(p*vec2(4.57,.074));
@@ -301,7 +332,32 @@ const teaNormal = `
   vec2 tip=texture2D(map,coord,-.6).rg;
   normal=normalize(normal+mat3(viewMatrix)*vec3(tip.r-.145,0.,tip.g-.25)*1.56);
 `;
-export function landscape() {
+const snowMelt = `
+    vec2 frozen=vTerrain.xz;
+    vec2 down=vec2(.042,-.361)*uGameTime;
+    float deep=earthNoise(frozen*vec2(.09,.31)+down*.16);
+    float eddy=earthNoise(frozen*vec2(.56,.91)+down);
+    float riffle=earthNoise(frozen*vec2(1.91,4.39)+down*2.1);
+    float ripple=earthNoise(frozen*vec2(9.31,12.67)+down*5.16);
+    vec2 run=(vec2(deep+eddy,eddy+riffle)-1.)*.086+(vec2(riffle,ripple)-.5)*.072;
+    normal=normalize(normal+mat3(viewMatrix)*vec3(run.x,0.,run.y));
+`;
+const shimmering = `
+  if(uMirror>.5&&vTerrain.y< -5.){
+    vec4 projected=uReflect*vec4(vTerrain-vec3(uOrigin,0.,0.),1.);
+    vec2 screen=projected.xy/projected.w*.5+.5;
+    vec2 border=min(screen,1.-screen);
+    float weight=smoothstep(.003,.071,min(border.x,border.y));
+    vec2 wave=run*vec2(.059,.186);
+    vec4 local=texture2D(uSeaFrame,screen+wave);
+    float grazing=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);
+    float fresnel=.52+.27*grazing*grazing;
+    outgoingLight=mix(outgoingLight,local.rgb*vec3(.62,.71,.77)+outgoingLight*.114,local.a*weight*fresnel);
+  }
+`;
+export function landscape(scene) {
+  const river = {};
+  const reflection = mirror(scene, river, true);
   const uOrigin = { value: 0 },
     uGameTime = { value: 0 },
     uNight = { value: 0 },
@@ -328,6 +384,11 @@ export function landscape() {
       m.roughness = 0.11;
       m.metalness = 0.29;
       m.envMapIntensity = 1.35;
+    }
+    if (name === 'River') {
+      m.roughness = 0.072;
+      m.metalness = 0.118;
+      m.envMapIntensity = 0.93;
     }
     if (plant) {
       m.alphaToCoverage = true;
@@ -393,16 +454,37 @@ export function landscape() {
           .replace(
             '#include <normal_fragment_maps>',
             '#include <normal_fragment_maps>\n' +
-              (name === 'Water' ? waterNormal : name === 'Tea' ? teaNormal : ''),
+              (name === 'Water'
+                ? waterNormal
+                : name === 'River'
+                  ? snowMelt
+                  : name === 'Tea'
+                    ? teaNormal
+                    : ''),
           );
+      if (name === 'River') {
+        Object.assign(shader.uniforms, river);
+        shader.fragmentShader =
+          'uniform sampler2D uSeaFrame; uniform mat4 uReflect; uniform float uMirror;\n' +
+          shader.fragmentShader.replace(
+            '#include <opaque_fragment>',
+            shimmering + '\n#include <opaque_fragment>',
+          );
+      }
     };
   };
   return {
     apply,
+    reflect(renderer, camera, compact, s, time) {
+      if (!s.shift?.wetland) return;
+      const x = s.shift.reverse ? s.shift.km * 1000 - s.position : s.position;
+      if (Math.abs(x - 1296) > 514 || camera.position.y < -5.4) reflection.reset();
+      else reflection.capture(renderer, camera, -5.41, compact, s, time);
+    },
     update(s, time) {
       uOrigin.value = s.shift ? Math.floor(s.position / 160) * 160 : 0;
       uGameTime.value = time;
-      uWetness.value = s.shift?.sky === 3 ? 1 : 0;
+      uWetness.value = s.shift?.sky === 3 && !s.shift.wetland ? 1 : 0;
       uNight.value = s.shift?.sky === 2 ? 1 : s.shift?.sky === 1 ? 0.35 : 0;
     },
   };

@@ -189,7 +189,7 @@ export function dispatchChecks(models) {
   }
   assert.ok(copy.restore(JSON.stringify(data)));
   validate(copy);
-  assert.equal(copy.s.version, 3);
+  assert.equal(copy.s.version, 4);
   assert.equal(copy.s.towns.Kyoto.wait.Nara, 5);
   assert.equal(copy.lines[1].queue[0][0], beforeQueue + 12);
   assert.equal(copy.lines[2].fleet[0].waiting, true);

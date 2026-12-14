@@ -50,6 +50,8 @@ for (const engine of [chromium, webkit]) {
     assert.ok(stored.some((v) => v.endsWith('core.wasm')));
     assert.ok(stored.some((v) => v.endsWith('Art/Seto.bin')));
     assert.ok(stored.some((v) => v.endsWith('Art/Spots/seto.jpg')));
+    assert.ok(stored.some((v) => v.endsWith('Art/Spots/winter.jpg')));
+    assert.ok(stored.some((v) => v.endsWith('Art/snow_01_diff_1k.jpg')));
     assert.equal(stored.filter((v) => v.includes('/Art/Sound/')).length, 8);
     assert.ok(stored.filter((v) => v.includes('/Art/Fleet/')).length === 48);
     console.log(engine.name(), stored.length, 'assets ready');

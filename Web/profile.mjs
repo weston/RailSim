@@ -19,6 +19,7 @@ const yard = process.env.VIEW === 'yard';
 const seto = process.env.VIEW === 'seto';
 const works = process.env.VIEW === 'factory';
 const arrival = process.env.VIEW === 'arrival';
+const winter = process.env.VIEW === 'winter';
 const output =
   'BuildLocal/' +
   engine.name() +
@@ -34,7 +35,9 @@ const output =
             ? '-factory'
             : arrival
               ? '-arrival'
-              : '') +
+              : winter
+                ? '-winter'
+                : '') +
   '-frames';
 const report = [];
 try {
@@ -53,31 +56,33 @@ try {
       await p.goto(url);
       await click('[data-j="speed:0"]');
       await p.evaluate(
-        async ({ fuji, seto }) => {
+        async ({ fuji, seto, winter }) => {
           const key = 'DreamRail.Japan.v1';
           let s = JSON.parse(localStorage.getItem(key));
-          if (seto) {
+          if (seto || winter) {
             const { Network } = await import('./network.js');
             const { default: start } = await import('./core.mjs');
             const game = new Network((await start()).catalogue().models);
             game.s.mode = 2;
-            if (!game.order(48, 0) || !game.order(41, 12)) throw Error('Seto service unavailable');
+            if (winter) {
+              if (!game.order(50, 22)) throw Error('Kushiro service unavailable');
+            } else if (!game.order(48, 0) || !game.order(41, 12)) throw Error('Seto service unavailable');
             s = game.s;
             s.rate = 0;
           }
-          const t = s.lines[seto ? 2 : 0].fleet[0];
-          t.precise = seto ? 31300 / 72000 : (fuji ? 126400 : 20) / 515000;
+          const t = s.lines[seto ? 2 : winter ? 1 : 0].fleet[0];
+          t.precise = winter ? 1190 / 48100 : seto ? 31300 / 72000 : (fuji ? 126400 : 20) / 515000;
           t.ticks = Math.floor(t.precise * t.duration);
-          t.speed = seto ? 120 : 278;
+          t.speed = winter ? 60 : seto ? 120 : 278;
           localStorage.setItem(key, JSON.stringify(s));
           localStorage.setItem('DreamRail.quality', 'high');
         },
-        { fuji, seto },
+        { fuji, seto, winter },
       );
       await p.reload();
-      if (seto) {
+      if (seto || winter) {
         await click('[data-j="fleet"]');
-        await click('[data-j="service:41:0"]');
+        await click(winter ? '[data-j="service:50:0"]' : '[data-j="service:41:0"]');
       }
       if (yard) {
         for (const key of ['bank', 'mode:2', 'works', 'freightLine:3', 'order', 'works:Tokyo'])
@@ -100,7 +105,15 @@ try {
         await click('[data-j="make:3"]');
         await p.locator('#assembly-tour input').waitFor({ timeout: 60000 });
       } else
-        await click(yard ? '[data-works="travel"]' : seto ? '[data-j="drive:0:41"]' : '[data-j="drive:0:0"]');
+        await click(
+          yard
+            ? '[data-works="travel"]'
+            : winter
+              ? '[data-j="drive:0:50"]'
+              : seto
+                ? '[data-j="drive:0:41"]'
+                : '[data-j="drive:0:0"]',
+        );
       await p.locator('#loading').waitFor({ state: 'hidden', timeout: 60000 });
       if (cabin) {
         await click('[data-action="view"][data-value="2"]');
@@ -113,7 +126,7 @@ try {
         await click('[data-action="auto"]');
         await p.waitForFunction(
           (threshold) => document.getElementById('kph')?.textContent > threshold,
-          seto ? 92 : 200,
+          winter ? 50 : seto ? 92 : 200,
         );
       } else if (!works && !arrival) await p.locator('#speed').waitFor();
       const timeToPlay = Math.round(performance.now() - start);
@@ -136,7 +149,9 @@ try {
                   ? 'Tokyo works'
                   : seto
                     ? 'Seto crossing'
-                    : 'chase',
+                    : winter
+                      ? 'Kushiro winter'
+                      : 'chase',
         browser: browser.version(),
         size: actual,
         timeToPlay,

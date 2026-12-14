@@ -1,8 +1,16 @@
 # Architecture and design
 
+## Hokkaido and regional railways
+
+The Japan campaign stores a version 4 save. The Senmo line takes ID 50. The version 3 migration shifts each older custom route ID in the parsed save, including loop legs, pending through services, industry buyers, records, stops and the train being followed. Junction names use their own sequence. The loader validates the resulting company before installing it. `Web/fixtures/japan-v3-freight.json` comes from a company created with commit `8979f8a`.
+
+Kushiro allows a regional start. `Network.reindex` indexes every station and also walks the connected component of Tokyo for national star rewards. The timetable still requires actual services and connections to transfer passengers. Wear uses tenths of a kilometre so that repeated 48.1 km legs survive a save round trip.
+
+`Core/Wetland.cpp` uses metre chainage from Kushiro in either direction and cuts a channel through the snow for six steel spans. `Web/marsh.js` samples vegetation roots in individual snow triangles. Detailed near trees share tapered branch meshes. Background stems and reeds use a runtime atlas and projected shadows. `Web/flurries.js` keeps the repeating snow field independent of chunk shifts. The crossing uses a second camera with a selection of bridge, shoreline and rolling stock materials. `Web/exhaust.js` takes driver radius from the axle model and resolves four exhaust beats per turn.
+
 ## Platform approach
 
-`Web/scenic.js` uses the same isolated forecast for scenic trips and approaching a clear platform. It checks the original save again before committing. A version 3 checkpoint holds the booking, driver, position and speed at the start of the challenge. The world stays at that checkpoint until the driver hands back control or keeps the run. The currently held fare remains unpaid until normal arrival.
+`Web/scenic.js` uses the same isolated forecast for scenic trips and approaching a clear platform. It checks the original save again before committing. A campaign checkpoint holds the booking, driver, position and speed at the start of the challenge. The world stays at that checkpoint until the driver hands back control or keeps the run. The currently held fare remains unpaid until normal arrival.
 
 `Core/Approach.cpp` integrates a ramp in deceleration at 120 Hz. The same integral predicts distance at a given pressure, including cases where the wheels stop while the brakes are taking effect. For the first target, it solves in a frame moving at the desired platform speed. A bounded search finds the pressure for each target. A short precision band expands the last few metres of error for touch. Auto intervenes when a safe stop is out of reach. This is a game model of a level platform with a fixed entry speed.
 

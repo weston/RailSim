@@ -56,7 +56,15 @@ PBR material(Surface id,const Spec& spec) {
         {"Robot",0xf36a18,.26,.29},
         {"Walkway",0x527377,.43,.52},
         {"ShopSign",0xffffff,.08,.42,1,.44},
-        {"BayMark",0xffffff,.07,.47}
+        {"BayMark",0xffffff,.07,.47},
+        {"Snow",0xe4f2fe,.011,.84,1,0,"snow_01"},
+        {"Rime",0xdfeaf4,.04,.64},
+        {"Ice",0x788fa5,.16,.24},
+        {"River",0x304455,.35,.216},
+        {"Reed",0xa78055,.01,.87},
+        {"DriftShade",0x8395a9,.02,.91},
+        {"Girder",0x67736c,.45,.56},
+        {"Carmine",0xb2302e,.24,.39}
     };
     static_assert(sizeof(table)/sizeof(PBR)==Count);
     PBR result=table[id];

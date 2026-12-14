@@ -90,4 +90,3 @@ void StopAttempt::advance(Motion& run,double step){
     }
 }
 }
-

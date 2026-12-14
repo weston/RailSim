@@ -4,6 +4,8 @@
 
 ## Playing
 
+Choose **Build → Kushiro – Shibecha** for the [Hokkaido winter line](Japan.md#hokkaido-winter-line). The C11 and its railway fit the initial budget. Use **Kushiro** on the service to frame the river crossing, or tap **Ride** for a window view.
+
 Choose **Challenge** on an active train for a [station stop](Japan.md#station-stops). Tap or slide to set the brake. Left and right adjust it from the keyboard or a standard gamepad. **R** retries, **A** hands over to Auto, **Enter** starts or keeps a run and **Esc** returns to the map. On a gamepad use the top face button to retry, the bottom button to start or finish and the right button to leave.
 
 **Trains → Train factory** opens [assembly and speed trials](Japan.md#train-factory). Pick a model, then tap **Run test** after assembly for an automatic ride. You can drag the timeline or press Space to pause, Enter to skip and Escape to return. Choose **Board** to drive yourself.
@@ -99,6 +101,7 @@ Run from the repository root in Bash on a Mac with Git, Python 3 and curl. The b
 | `Scripts/web.sh test` | Runs the Japan campaign, Midori, driving, rendering and save tests in installed Google Chrome |
 | `Scripts/web.sh profile` | Measures Tokyo departure frame intervals at a verified 2560 × 1440 in Chrome. Set `BROWSER=webkit` for Playwright WebKit, `REPEATS=3` for three fresh launches or `FRAMES=360` to sample six seconds at 60 Hz. JSON and captures go to `BuildLocal`. |
 | `VIEW=seto REPEATS=2 Scripts/web.sh profile` | Runs a 285 from the northern approach of the Great Seto Bridge through both shipping lanes and into Shikoku. |
+| `VIEW=winter REPEATS=2 Scripts/web.sh profile` | Runs the C11 across the Kushiro River and through the marsh at 1×, 8×, 32× and 96×. |
 | `BROWSER=webkit Scripts/web.sh test` | Downloads Playwright WebKit locally and runs the same tests |
 | `Scripts/web.sh test-mobile` | Exercises touch navigation, backups, two-tab protection, trip resume, walking, braking, fleet upgrades and timetable previews |
 | `Scripts/web.sh test-pwa` | Caches the site, shuts down the server, reloads a company and rides a train in Chrome and WebKit |

@@ -2,6 +2,7 @@ import { Network, DAY } from './network.js';
 import { ahead, progress } from './dispatch.js';
 import { placeById, tours } from './landmarks.js';
 import { entryDistance, entrySpeed } from './stopping.js';
+import { winterLine } from './routes.js';
 
 export function trainsAt(g, id) {
   const spot = placeById(id);
@@ -87,7 +88,7 @@ export function approaches(g, id) {
   const step = (name, ids) => {
     const first = g.routes[ids[0]];
     if (!g.connected(first)) return null;
-    const code = first.id === 41 ? '285' : first.fast ? 'N700S' : 'EF210';
+    const code = first.id === winterLine ? 'C11' : first.id === 41 ? '285' : first.fast ? 'N700S' : 'EF210';
     const model = g.models.findIndex((v) => v.code === code);
     const path = [first.a, ...ids.map((edge) => g.routes[edge].b)];
     return { name, first, model, path, price: g.quote(first, model) };

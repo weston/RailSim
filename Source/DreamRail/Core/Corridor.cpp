@@ -12,6 +12,10 @@ bool Corridor::urban(int segment)const{
     const auto s=section(segment);
     if(s.structure)return false;
     const double metres=segment*160.;
+    if(wetland){
+        const double here=chainage(metres+80.);
+        return std::abs(here)<1050.||std::abs(here-distance)<420.;
+    }
     const int density=metres<distance*.5?departure:arrival;
     if(std::min(std::abs(metres),std::abs(distance-metres))<160*(3+density*2))return true;
     if(s.tea)return false;
@@ -30,7 +34,14 @@ void Corridor::prepare(){
         const auto v=section(int(s/160));
         const double margin=std::min(s,distance-s);
         double target=std::clamp((v.height*.2-samples.back().z)*.002,-.011,.011);
-        const double bend=.109*std::sin(s/641+phase)+.057*std::sin(s/206+phase)+.09*std::sin(v.heading);
+        double bend=.109*std::sin(s/641+phase)+.057*std::sin(s/206+phase)+.09*std::sin(v.heading);
+        if(wetland){
+            const double x=chainage(s);
+            // The water level stays constant through each stretch of marsh.
+            target=0;
+            bend=.27*std::sin(x*.00183)+.121*std::sin(x*.00485);
+            if(x<2400)bend=0;
+        }
         // Ease into a straight deck from either bank. The distance argument
         // measures track length, including the climb toward the shipping lane.
         if(v.structure==inlandSea){

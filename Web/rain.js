@@ -156,7 +156,7 @@ export function rainGlass(renderer) {
   return {
     begin(s, elapsed, dt, compact) {
       const tunnel = s.shift?.profile[Math.floor(s.position / 160)]?.[2] === 2;
-      drops = s.shift?.sky === 3 && !tunnel;
+      drops = s.shift?.sky === 3 && !s.shift.wetland && !tunnel;
       phase = drops ? (phase + dt * (0.41 + 0.00066 * s.speed)) % 1 : 0;
       sweep = -Math.cos(phase * Math.PI * 2);
       needsCapture = drops && !compact;

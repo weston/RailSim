@@ -7,6 +7,7 @@ import { readFile } from 'node:fs/promises';
 import { postcardTest } from './postcard-test.mjs';
 import { industryTest } from './industry-test.mjs';
 import { setoTest } from './seto-test.mjs';
+import { winterTest } from './winter-test.mjs';
 import { worksTest } from './works-test.mjs';
 import { stoppingTest } from './stopping-test.mjs';
 import { chromium, webkit } from 'playwright-core';
@@ -502,6 +503,7 @@ try {
       await setoTest(browser, url, engine.name());
       await worksTest(browser, url, engine.name());
       await stoppingTest(browser, url, engine.name());
+      await winterTest(browser, url, engine.name());
     } finally {
       await browser.close();
     }

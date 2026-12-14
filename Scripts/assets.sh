@@ -9,7 +9,7 @@ fetch() {
   fi
 }
 fetch HDRIs/hdr/2k/kloppenheim_06_puresky_2k.hdr sky.hdr
-for name in gravel_floor_02 concrete_floor_02 grass_path_2 concrete_pavement_02 asphalt_02; do
+for name in gravel_floor_02 concrete_floor_02 grass_path_2 concrete_pavement_02 asphalt_02 snow_01; do
   for map in diff nor_gl nor_dx rough; do
     file="${name}_${map}_1k.jpg"
     fetch "Textures/jpg/1k/$name/$file" "$file"

@@ -96,7 +96,7 @@ export function photoTrips(root, g, depart, build) {
    <figure>${print(spot, card)}
     <figcaption><small>${card ? 'Your postcard · ' + g.models[card.model].code : 'First photo · +1 rail'}</small>
       <b>${spot.name}</b></figcaption>
-    <span>${icon(spot.sky === 2 ? 'moon' : 'sun')}${spot.region}</span>
+    <span>${icon(spot.id === 'winter' ? 'snow' : spot.sky === 2 ? 'moon' : 'sun')}${spot.region}</span>
    </figure>
    <div class="jp-trip-picks">${places
      .map(

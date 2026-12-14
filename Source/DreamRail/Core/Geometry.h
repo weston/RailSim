@@ -10,7 +10,7 @@ enum Surface {
     Siding, DustSteel, MillGlass, HotSteel, Hoist, Brick, MillSign,
     Enamel, BeamShadow, Cable, Pier, Catwalk, Highway, Beacon, DeckLamp,
     Resin, WebSteel, Cladding, Skylight, PlantGlass, PlantLight, Crane, Robot, Walkway,
-    ShopSign, BayMark, Count
+    ShopSign, BayMark, Snow, Rime, Ice, River, Reed, DriftShade, Girder, Carmine, Count
 };
 struct PBR { const char* name; unsigned rgb; float metal,rough,alpha=1,glow=0; const char* map=""; };
 PBR material(Surface id,const Spec& spec);
@@ -61,6 +61,7 @@ Model buildDistrict(int town,int level);
 Model buildLandscape(int segment);
 Model buildCorridor(const Corridor& path,int segment);
 void buildTunnel(Model&,const Corridor&,int segment);
+void buildWetland(Model&,const Corridor&,int segment);
 void railHead(Model&,const Frame&,const Frame&,double y);
 void concreteTie(Model&,const Frame&);
 Model buildFastening();

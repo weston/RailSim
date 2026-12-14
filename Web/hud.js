@@ -13,6 +13,7 @@ const paths = {
   moon: 'M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z',
   rain: 'M6 14a4 4 0 1 1 0-8 6 6 0 0 1 11 1 3.5 3.5 0 0 1 1 7M9 13l-2 5m6-3-2 6m6-4-1 3',
   fog: 'M4 6h12M7 10h14M3 14h15M6 18h14',
+  snow: 'M12 2v20M3.4 7l17.2 10M3.4 17 20.6 7M9 4l3 3 3-3M9 20l3-3 3 3M4 10l3.5-.9L6.7 5M17.3 19l-.8-4.1 3.5-.9M4 14l3.5.9L6.7 19M17.3 5l-.8 4.1 3.5.9',
   pilot: 'M3 15a9 9 0 1 1 18 0l-2 4H5l-2-4Zm9 0 5-6M7 12v1m5-5v1',
   home: 'M3 11l9-8 9 8M5 10v11h14V10m-9 11v-7h4v7',
   horn: 'M3 9h9l7-5v16l-7-5H3zM7 15l1 5h3l-1-5m12-5v4',
@@ -166,8 +167,8 @@ export function createHud(catalog) {
     const weather = shift
       ? btn(
           'sky',
-          icon(['sun', 'sun', 'moon', 'rain', 'fog'][shift.sky]) +
-            ['Day', 'Sunset', 'Night', 'Rain', 'Fog'][shift.sky],
+          icon(['sun', 'sun', 'moon', shift.wetland ? 'snow' : 'rain', 'fog'][shift.sky]) +
+            ['Day', 'Sunset', 'Night', shift.wetland ? 'Snow' : 'Rain', 'Fog'][shift.sky],
         )
       : '';
     const time =

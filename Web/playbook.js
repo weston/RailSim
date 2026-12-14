@@ -6,6 +6,7 @@ import { projects } from './strategy.js';
 import { canBoard, upgrade } from './dispatch.js';
 import { visitors } from './through.js';
 import { places, tours } from './landmarks.js';
+import { winterLine } from './routes.js';
 
 export const n = (x) => Math.round(x).toLocaleString('en-US');
 export const money = (x) =>
@@ -64,11 +65,11 @@ export function cover(g, l, i = 0, compact = false, viewed = l) {
     : m.freight
       ? n(t.load) + ' t' + (t.parts ? ' · ' + n(t.parts) + ' t parts' : '')
       : n(t.load) + ' riders';
-  const vista = places.find((p) => tours(t, p));
+  const vista = places.find((p) => p.edge === t.edge) ?? places.find((p) => tours(t, p));
   return `<section class="jp-cover ${compact ? 'is-compact' : ''}">
     ${btn(
       label,
-      `${img(m)}
+      `${r.id === winterLine && m.code === 'C11' ? `<img src="${file('Art/Spots/winter.jpg')}" alt="C11 on the winter line">` : img(m)}
     <span class="jp-live ${t.waiting || t.restricted ? 'is-paused' : ''}"><i></i>${t.waiting ? 'Waiting' : t.restricted ? 'Signal hold' : 'In service'}</span>
     <span class="jp-cover-text"><small>${m.title} · ${viewed === l ? life : 'Visiting service'}</small><b>${heading}</b></span>${icon('right')}`,
       'jp-photo',
@@ -92,6 +93,31 @@ export function suggestion(g, r, model, from = r.a) {
     ${icon('right')}`,
     'jp-choice',
   );
+}
+export function winterOffer(g, model) {
+  const r = g.routes[winterLine];
+  const price = g.quote(r, model);
+  const people = g.demand(r)[0] + g.demand(r, 1, true)[0];
+  return btn(
+    'line:' + r.id,
+    `<img src="${file('Art/Spots/winter.jpg')}" alt="">
+    <span class="jp-snow-label">${icon('snow')} Hokkaido · C11</span>
+    <span class="jp-snow-quote">
+      <span><b>${title(r)}</b><small>${n(people)} riders/day · ${r.km} km</small></span>
+      <span class="jp-right"><b>${g.creative ? 'Free' : money(price.cash)}</b><small>${rail(price.rail)} rail</small></span>
+      ${icon('right')}
+    </span>`,
+    'jp-snow-offer',
+  );
+}
+export function winterProgress(g) {
+  const task = g.winterOrder;
+  return `<div class="jp-winter-goal">
+    <span class="jp-snowflake">${icon(task.done ? 'check' : 'snow')}</span>
+    <span><b>${task.done ? 'Winter line complete' : n(task.value) + ' / ' + n(task.max) + ' riders'}</b>
+    ${bar(task.value, task.max)}</span>
+    <strong>${task.done ? 'Earned ' : '+'}${money(task.cash)}<small>+${task.rail} rail</small></strong>
+  </div>`;
 }
 export function lineRow(g, l, data = usage(g, l)) {
   const r = g.routes[l.id],

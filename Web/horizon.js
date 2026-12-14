@@ -36,7 +36,7 @@ uniform vec3 uSun;
 uniform vec3 uLight;
 uniform vec3 uHaze;
 uniform vec3 uZenith;
-uniform float uNight,uRain,uMist,uCloud,uGold,uClock;
+uniform float uNight,uRain,uMist,uCloud,uGold,uClock,uWinter;
 float hash(vec2 v){
   vec3 p=fract(v.xyx*vec3(.1031,.1231,.0973));
   p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);
@@ -185,6 +185,11 @@ void main(){
   float rime=ice*(.57+.43*smoothstep(.06,.5,channels+.16*trees-.91*steep));
   slope=mix(slope,mix(vec3(.014,.057,.116),vec3(.059,.108,.165),forestTone),mask*.54);
   slope=mix(slope,snow,rime);
+  if(uWinter>.01){
+    float grove=smoothstep(.24,.68,forestTone+.16*rock);
+    vec3 frost=mix(vec3(.12,.11,.1),vec3(.32,.29,.26),ridge);
+    slope=mix(slope,mix(snow,frost,grove*.96),uWinter);
+  }
   float shadow=.46+.53*smoothstep(.28,.6,fb(uv*.00038+uClock*.001));
   vec3 direct=uLight*light*shadow*(1.-.78*uRain);
   vec3 indirect=mix(vec3(.34,.43,.55),vec3(.38,.27,.25),uGold);
@@ -240,6 +245,7 @@ export function horizon(scene, sky, { map, japan, fuji }) {
     haze = bind('uHaze', new T.Color()),
     zenith = bind('uZenith', new T.Color()),
     night = bind('uNight', 0),
+    winter = bind('uWinter', 0),
     rain = bind('uRain', 0),
     mist = bind('uMist', 0),
     amber = bind('uGold', 0),
@@ -300,6 +306,7 @@ export function horizon(scene, sky, { map, japan, fuji }) {
     base.value = altitudes(co);
     clock.value = time;
     const key = shift.sky;
+    winter.value = shift.wetland ? 1 : 0;
     night.value = +(key === 2);
     rain.value = +(key === 3);
     amber.value = +(key === 1);

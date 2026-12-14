@@ -17,6 +17,7 @@ struct Mechanism {
 };
 std::vector<Mechanism> mechanism(const Spec& spec,Car role);
 Model buildSteam(const Spec&);
+void steamDetails(Model&,const Spec&);
 void freightBed(Model& m,const Spec&,double start,bool trailer);
 void powerUnit(Model& m,const Spec&);
 }

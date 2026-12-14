@@ -328,6 +328,7 @@ val assemble(int slot) {
         const bool factory=play.game.line&&play.game.line->provingGround;
         auto item=object({{"body",mesh(buildCar(s,role,true,&seats,chairs,factory?&trucks:nullptr))},{"parts",moving},
                           {"chairs",val(chairs)},{"width",val(s.halfWidth()/1.65)}});
+        if(i==0&&s.steam())item.set("driverRadius",steamLayout(s.series).radius);
         if(factory){
             item.set("axles",int(gear.size()));
             item.set("trucks",mesh(trucks));
@@ -450,13 +451,14 @@ bool beginRun(int series,int limit,int load,bool drive) {
 bool useRoute(val args){
     if(!midori)return false;
     auto& j=play.game;
-    const int km=args["km"].as<int>();
+    const double km=args["km"].as<double>();
     auto data=args["profile"];
-    if(km<1||km>900||data["length"].as<int>()!=int(std::ceil(km*1000./160))+1)return false;
+    if(!std::isfinite(km)||km<1||km>900||data["length"].as<int>()!=int(std::ceil(km*1000./160))+1)return false;
     corridor=Corridor{};
     corridor.distance=km*1000.;
     corridor.cityRenderer=true;
     corridor.provingGround=!args["factory"].isUndefined()&&args["factory"].as<bool>();
+    corridor.wetland=!args["wetland"].isUndefined()&&args["wetland"].as<bool>();
     corridor.returning=args["reverse"].as<bool>();
     corridor.boarding=j.train.door();
     corridor.tracks=args["tracks"].as<int>()==2?2:1;

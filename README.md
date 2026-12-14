@@ -2,9 +2,13 @@
 
 **[Play DreamRail on GitHub Pages](https://weston.github.io/RailSim/)** · [Browser controls](Docs/Web.md)
 
-The [Japan campaign](Docs/Japan.md) starts with an N700S running between Tokyo and Osaka. Choose from 50 corridors linking 42 hubs or draw your own railway. Compare demand in each direction, choose passenger or freight stock, and build shuttles or loops. Reach all three star cities and deliver 100,000 passengers and 5,000 tonnes to win.
+The [Japan campaign](Docs/Japan.md) starts with an N700S running between Tokyo and Osaka. Choose from 51 corridors linking 43 hubs or draw your own railway. Compare demand in each direction, choose passenger or freight stock, and build shuttles or loops. Link all three star cities to Tokyo and deliver 100,000 passengers and 5,000 tonnes to win.
 
 ![An in-game N700S crossing the tea fields below Mount Fuji](Docs/Captures/Tokaido-Fuji.jpg)
+
+**Run a winter railway.** Open **Build → Kushiro – Shibecha**. The C11 and its track fit the starting budget. Tap **Kushiro** on the train to photograph it over the river, then close the camera to continue north. Deliver 1,000 riders for ¥26 million and two rail.
+
+![C11 crossing the icy Kushiro River in DreamRail](Docs/Captures/Kushiro-River.jpg)
 
 **Try the last 210 metres.** Tap **Challenge** on the Tokyo–Osaka service. Take the controls, slide the brake into the green band, then ease off when the second target appears. Hit the diamond within 25 cm to earn three stars, ¥6 million and a unit of rail. You can retry before keeping a run.
 

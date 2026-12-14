@@ -1,4 +1,5 @@
 import { tiles } from './elevation.js';
+import { winterLine } from './routes.js';
 
 // Terrarium z7, quantized to 12 m with zero reserved for open water.
 // Decode only the tiles crossed by the player's railway.
@@ -81,7 +82,7 @@ export function sample(path) {
   };
 }
 // Survey a proposed track before committing either money or geography.
-export function survey(cities, id, plan) {
+export function survey(cities, id, plan, junction = id + 1, restoring = false) {
   const { a, b, way, fast } = plan;
   if (
     typeof a !== 'string' ||
@@ -94,7 +95,14 @@ export function survey(cities, id, plan) {
     return null;
   const station = Array.isArray(b);
   if (station) {
-    if (!coordinate(b) || elevation(b) < 0 || Object.values(cities).some((p) => km(p, b) < 4)) return null;
+    // The new national station may be beside a previously purchased
+    // junction. Its opening must never invalidate that company's save.
+    if (
+      !coordinate(b) ||
+      elevation(b) < 0 ||
+      Object.entries(cities).some(([name, p]) => !(restoring && name === 'Shibecha') && km(p, b) < 4)
+    )
+      return null;
   } else if (typeof b !== 'string' || !Object.hasOwn(cities, b) || a === b) return null;
   const end = station ? b : cities[b];
   const points = [cities[a], ...way, end];
@@ -126,7 +134,7 @@ export function survey(cities, id, plan) {
     id,
     name: fast ? 'Custom high-speed line' : 'Custom regional line',
     a,
-    b: station ? 'Junction ' + (id + 1) : b,
+    b: station ? 'Junction ' + junction : b,
     plan: { a, b, way, fast },
     km: length,
     price,
@@ -170,6 +178,9 @@ export function profile(route, reverse) {
       // when approaching the Inland Sea from Takamatsu.
       const metres = 160 * (reverse ? count - i - 1 : i);
       if (route.id === 41 && metres >= 30240 && metres < 44800) type = 3;
+      // Snowbanks, floodplain and the short Kushiro span have their own
+      // terrain. A coarse land cell cannot locate a watercourse here.
+      if (route.id === winterLine) type = 0;
     }
     const flank = [p[0] - 0.022 * Math.sin(heading), p[1] + 0.017 * Math.cos(heading)];
     const other = [p[0] + 0.022 * Math.sin(heading), p[1] - 0.017 * Math.cos(heading)];

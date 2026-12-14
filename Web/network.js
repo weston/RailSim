@@ -22,7 +22,7 @@ import {
   dayEnd,
   settleContract,
 } from './strategy.js';
-import { routes as stock, cities as hubs, destinations } from './routes.js';
+import { routes as stock, cities as hubs, destinations, firstJunction, winterLine } from './routes.js';
 import * as dispatch from './dispatch.js';
 import { atPlace, validPostcards } from './landmarks.js';
 import { validStops, validAttempt } from './stopping.js';
@@ -46,6 +46,13 @@ const shipmentGoal = [
   28000,
   2,
 ];
+const winterGoal = [
+  'Carry 1,000 on the winter line',
+  (g) => g.byId.get(winterLine)?.riders ?? 0,
+  1000,
+  26000,
+  2,
+];
 const goals = [
   ['Open a second line', (g) => g.count, 2, 26000, 2],
   ['Deliver 800 tonnes', (g) => g.s.tonnes, 800, 45000, 3],
@@ -60,9 +67,10 @@ const goals = [
   ],
   ['Run a circular service', (g) => +g.lines.some((l) => l.fleet.some((t) => t.loop)), 1, 74000, 5],
   ['Reach 10 cities', (g) => g.hubs.size, 10, 95000, 6],
-  ...destinations.map((city) => ['Reach ' + city, (g) => +g.hubs.has(city), 1, 125000, 8]),
+  ...destinations.map((city) => ['Reach ' + city, (g) => +g.linked.has(city), 1, 125000, 8]),
   shipmentGoal,
   ['Test three train families', kindsTested, 3, 22000, 3],
+  winterGoal,
 ];
 export const supplyCost = 48000;
 export const supplyTonnes = 1800;
@@ -111,7 +119,7 @@ export class Network {
     this.cities = { ...hubs };
     this.events = [];
     this.s = {
-      version: 3,
+      version: 4,
       ...strategy(),
       clock: 0,
       rate: 1,
@@ -208,7 +216,7 @@ export class Network {
   }
   propose(plan) {
     if (!plan || this.s.custom.length >= 32 || !this.hubs.has(plan.a)) return null;
-    const r = survey(this.cities, this.routes.length, plan);
+    const r = survey(this.cities, this.routes.length, plan, firstJunction + this.s.custom.length);
     if (
       !r ||
       this.routes.some(
@@ -290,7 +298,7 @@ export class Network {
   }
   get targets() {
     return [
-      ...destinations.map((city) => [city, +this.hubs.has(city), 1]),
+      ...destinations.map((city) => [city, +this.linked.has(city), 1]),
       ['Passengers', this.s.riders, 100000],
       ['Freight (t)', this.s.tonnes, 5000],
     ];
@@ -308,18 +316,35 @@ export class Network {
   get steelOrder() {
     return this.rewards[goals.indexOf(shipmentGoal)];
   }
+  get winterOrder() {
+    return this.rewards[goals.indexOf(winterGoal)];
+  }
   reindex() {
     this.byId = new Map();
     this.table = null;
     this.hubs = new Map();
+    const adjacency = new Map();
     for (const l of this.lines) {
       this.byId.set(l.id, l);
       const r = this.routes[l.id];
       for (const city of [r.a, r.b]) this.hubs.set(city, (this.hubs.get(city) || 0) + 1);
+      for (const [from, to] of [
+        [r.a, r.b],
+        [r.b, r.a],
+      ]) {
+        if (!adjacency.has(from)) adjacency.set(from, []);
+        adjacency.get(from).push(to);
+      }
     }
+    // The regional franchise can grow before the islands are joined.
+    // National stars still require one continuous railway from Tokyo.
+    this.linked = new Set(['Tokyo']);
+    for (const city of this.linked) for (const next of adjacency.get(city) ?? []) this.linked.add(next);
   }
   connected(r) {
-    return this.hubs.has(r.a) || this.hubs.has(r.b);
+    // A single regional franchise is for sale in eastern Hokkaido.
+    // Its riders can transfer to the mainland only once the rails meet.
+    return r.id === winterLine || this.hubs.has(r.a) || this.hubs.has(r.b);
   }
   // Daily demand for a specific origin and destination. New interchanges
   // attract residents, and recent arrivals create onward travel at the hub.
@@ -403,6 +428,8 @@ export class Network {
   compatible(r, m) {
     if (r.fast !== (m.family === 0)) return r.fast ? 'Choose a Shinkansen' : 'Needs high-speed track';
     if (m.freight && !r.goods) return 'No freight demand';
+    if (r.id === winterLine && m.family !== 1 && !['KiHa40', 'Stars', '87', 'E001'].includes(m.code))
+      return 'Choose steam or diesel';
     return '';
   }
   // Multiple stops favour quick starts. Longer routes reward sustained speed.
@@ -628,7 +655,7 @@ export class Network {
     t.duration = t.pattern === 1 ? Math.max(3, Math.floor(stats.duration * 0.85)) : stats.duration;
     t.pay = Math.round((t.load * stats.unit * (t.loop ? 1.3 : 1)) / 1000);
     if (t.parts) t.pay += t.parts * pricePerTonne(r);
-    t.wear += r.km;
+    t.wear = Math.round((t.wear + r.km) * 10) / 10;
     const service = t.wear >= 3000;
     t.cost =
       Math.round(stats.cost * (t.pattern === 1 ? 1.32 : t.pattern === 2 ? 0.84 : 1)) + (service ? 1250 : 0);
@@ -801,11 +828,12 @@ export class Network {
           }
         }
       }
+      if (s.version === 3) openHokkaido(s);
       const routes = [...stock],
         cities = { ...hubs };
       if (!Array.isArray(s.custom) || s.custom.length > 32) return false;
       for (const plan of s.custom) {
-        const r = survey(cities, routes.length, plan);
+        const r = survey(cities, routes.length, plan, firstJunction + routes.length - stock.length, true);
         if (
           !r ||
           routes.some(
@@ -819,7 +847,7 @@ export class Network {
       const nat = (n) => Number.isSafeInteger(n) && n >= 0;
       const ledger = (d) => Object.keys(blank()).every((k) => nat(d[k]));
       if (
-        s.version !== 3 ||
+        s.version !== 4 ||
         ![0, 1, 2].includes(s.mode) ||
         ![s.delays, s.debt, s.transfers, s.transshipments, s.lost, s.fulfilled].every(nat) ||
         !s.records ||
@@ -880,7 +908,7 @@ export class Network {
           !nat(l.id) ||
           !r ||
           used.has(l.id) ||
-          !(reached.has(r.a) || reached.has(r.b)) ||
+          !(l.id === winterLine || reached.has(r.a) || reached.has(r.b)) ||
           !nat(l.fare) ||
           !fares[l.fare] ||
           !validUsage(l.usage, s.clock) ||
@@ -918,7 +946,9 @@ export class Network {
             typeof t.restricted !== 'boolean' ||
             (t.waiting && (t.track || t.restricted || t.precise !== undefined)) ||
             !nat(t.ready) ||
-            !nat(t.wear) ||
+            !Number.isFinite(t.wear) ||
+            !nat(t.wear * 10) ||
+            t.wear >= 3000 ||
             typeof t.waiting !== 'boolean' ||
             !t.through ||
             typeof t.through !== 'object' ||
@@ -1055,4 +1085,25 @@ export class Network {
       return false;
     }
   }
+}
+
+// Versions 1–3 had 50 national routes followed by a company's own junctions.
+// Preserve the named stations and every reference to a custom edge. This
+// works on the parsed candidate only. restore validates before replacing s.
+function openHokkaido(s) {
+  const translate = (id) => (Number.isInteger(id) && id >= 50 ? id + 1 : id);
+  for (const line of s.lines) {
+    line.id = translate(line.id);
+    for (const t of line.fleet) {
+      t.edge = translate(t.edge);
+      for (const legs of [t.loop, t.stops, t.change])
+        if (legs) for (const leg of legs) leg.id = translate(leg.id);
+    }
+  }
+  if (s.resume) s.resume.home = translate(s.resume.home);
+  for (const record of Object.values(s.records)) record.route = translate(record.route);
+  for (const stop of s.stops ?? []) stop.edge = translate(stop.edge);
+  for (const works of Object.values(s.works ?? {})) works.market = translate(works.market);
+  s.towns.Shibecha = town();
+  s.version = 4;
 }

@@ -5,6 +5,9 @@ import { streets } from './life.js';
 import { woodland } from './woodland.js';
 import { darkness } from './underground.js';
 import { steelYard } from './steel-yard.js';
+import { wetlands } from './marsh.js';
+import { reflected } from './reflect.js';
+import { flurries } from './flurries.js';
 
 function sign(base, city, next) {
   const canvas = stationSign(document.createElement('canvas'), city, next);
@@ -39,6 +42,8 @@ function showers() {
 export function streaming(core, root, model, base, scene, sun, faces, canopy) {
   const chunks = new Map();
   const woods = woodland(canopy);
+  const marsh = wetlands();
+  let snow;
   const life = streets(core, root, base, faces);
   const city = districts();
   const aspects = [0x43ffbd, 0xffc83e, 0xff3620].map(
@@ -74,7 +79,10 @@ export function streaming(core, root, model, base, scene, sun, faces, canopy) {
     group.userData.mill?.dispose();
     const sign = group.userData.plate;
     if (sign) signs.push(sign);
-    group.traverse((n) => n.geometry?.dispose());
+    group.traverse((n) => {
+      if (!n.userData.shared) n.geometry?.dispose();
+      if (n.isInstancedMesh) n.dispose();
+    });
     chunks.delete(id);
   }
   function reset(next) {
@@ -89,6 +97,7 @@ export function streaming(core, root, model, base, scene, sun, faces, canopy) {
     materials = null;
     weather = null;
     rain.visible = false;
+    snow?.hide();
     beam.intensity = 0;
     scene.backgroundIntensity = 0.8;
     scene.environmentIntensity = 0.65;
@@ -143,6 +152,12 @@ export function streaming(core, root, model, base, scene, sun, faces, canopy) {
         group.userData.road = core.roadside(id);
         if (!shift.factory || id >= 2) city.add(group, shift, id, compact);
         woods.add(group, shift, id, compact);
+        if (shift.wetland) {
+          marsh.add(group, id, compact);
+          for (const mesh of group.children)
+            if (['Girder', 'Iron', 'Snow', 'Concrete', 'Rime', 'Ice'].includes(mesh.material?.name))
+              mesh.layers.enable(reflected);
+        }
         group.userData.lamps = group.children.filter((n) => n.material.name === 'Display');
         group.userData.mill = steelYard(core, model, materials, group, shift, id, compact);
         chunks.set(id, group);
@@ -180,6 +195,11 @@ export function streaming(core, root, model, base, scene, sun, faces, canopy) {
       );
       scene.fog.near = mist ? 5 : 90;
       scene.fog.far = mist ? 215 : wet ? 398 : compact ? 560 : 705;
+      if (shift.wetland && !dark && !sunset && !wet && !mist) {
+        sun.color.setHex(0xffe1bf);
+        sun.intensity = 2.72;
+        scene.fog.color.setHex(0xbccddd);
+      }
       materials.forEach((m, i) => {
         if (base[i] === m) return;
         if (['Concrete', 'Paving', 'Tile', 'Slate'].includes(m.name))
@@ -188,7 +208,7 @@ export function streaming(core, root, model, base, scene, sun, faces, canopy) {
         if (m.name === 'Lamp') m.emissiveIntensity = night ? 4 : 2.5;
       });
     }
-    rain.visible = shift.sky === 3 && covered < 0.3;
+    rain.visible = shift.sky === 3 && !shift.wetland && covered < 0.3;
     beam.angle = 0.48 - 0.105 * covered;
     beam.intensity = (night ? 2350 : 0) * (1 - covered) + covered * 14600;
   }
@@ -202,6 +222,12 @@ export function streaming(core, root, model, base, scene, sun, faces, canopy) {
     beam.position.copy(p);
     beam.target.position.set(p.x + 62 * pose[3], p.y - 3 + 62 * pose[5], p.z - 62 * pose[4]);
     if (shift.sky === 1) sun.position.set(93, 23, -39).add(sun.target.position);
+    if (shift.wetland) {
+      snow ??= flurries(scene);
+      snow.update(shift, elapsed, compact, position, pose);
+      if (!shift.sky) sun.position.set(35, 46, -93).add(sun.target.position);
+      marsh.light(shift, elapsed, shift.sky, scene, sun, chunks, Math.floor(position / 160));
+    }
     if (rain.visible) {
       const attr = rain.geometry.attributes.position;
       rain.position.copy(camera.position);

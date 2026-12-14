@@ -6,6 +6,7 @@ export const cities = {
   Sendai:[140.88,38.26], Morioka:[141.14,39.7], Akita:[140.13,39.72],
   Aomori:[140.69,40.83], Hakodate:[140.65,41.9], Sapporo:[141.35,43.07],
   Asahikawa:[142.36,43.76], Wakkanai:[141.68,45.42], Kushiro:[144.38,42.99],
+  Shibecha:[144.6084,43.2984],
   Niigata:[139.06,37.91], Nagano:[138.19,36.64], Toyama:[137.21,36.7],
   Kanazawa:[136.65,36.58], Tsuruga:[136.08,35.64], Kofu:[138.57,35.67],
   Matsumoto:[137.96,36.23], Shizuoka:[138.39,34.97], Nagoya:[136.88,35.17],
@@ -70,7 +71,11 @@ const corridors = [
   ['Tokaido Shinkansen','Tokyo','Nagoya',366,336,9020,0,'Express',285,[139.61,35.51,139.19,35.29,138.91,35.17,138.6,35.17,138.37,34.98,137.74,34.73,137.38,34.79]],
   ['Sanyo Shinkansen','Osaka','Okayama',161,164,7940,0,'Express',300,[135.22,34.75,134.69,34.85,134.41,34.83]],
   ['Sanyo Shinkansen','Hiroshima','Hakata',281,257,5680,0,'Express',300,[132.05,34.06,131.8,34.07,131.4,34.11,130.9,33.91,130.7,33.72]],
+  ['Senmo Main Line','Kushiro','Shibecha',48.1,49,2350,0,'Scenic',80,[144.4001,42.9916,144.4132,42.9952,144.423,43.018,144.432,43.043,144.4254,43.071,144.447,43.084,144.4696,43.105,144.4738,43.128,144.4968,43.1517,144.5038,43.2021,144.541,43.226,144.566,43.262]],
 ];
+export const winterLine = 50;
+// Saved junction names start at 51, including after new corridors are added.
+export const firstJunction = 51;
 export const routes = corridors.map(([name,a,b,km,price,riders,goods,market,limit,via], id) => ({
   id,name,a,b,km,price:price*1000,riders,goods,market,limit,
   rail:Math.ceil(price/24),path:[cities[a],  ...Array.from({length:via.length/2},(_,i)=>via.slice(2*i,2*i+2)), cities[b]],

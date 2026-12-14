@@ -5,6 +5,7 @@ import { highlands, horizon } from './horizon.js';
 import { rollingStock } from './finish.js';
 import { rainGlass, installWiper } from './rain.js';
 import { paintPanel } from './instruments.js';
+import { exhaust } from './exhaust.js';
 import { streaming } from './stream.js';
 import { strait } from './strait.js';
 import { trainworks } from './trainworks.js';
@@ -174,7 +175,7 @@ export async function createScene(canvas, core, catalog, progress) {
   progress('Lighting the valley');
   const sky = new HDRLoader().loadAsync(file('Art/sky.hdr'));
   const base = core.surfaces(0).map(material);
-  const outdoors = landscape();
+  const outdoors = landscape(scene);
   base.forEach(outdoors.apply);
   const tunnelLight = underground();
   base.forEach(tunnelLight.apply);
@@ -204,7 +205,8 @@ export async function createScene(canvas, core, catalog, progress) {
       geometry.setIndex(new T.BufferAttribute(part.indices, 1));
       const mat = materials[part.id];
       const mesh = new T.Mesh(geometry, mat);
-      mesh.castShadow = !mat.transparent && !['Grass', 'Slope', 'Rice', 'Shadow', 'Water'].includes(mat.name);
+      mesh.castShadow =
+        !mat.transparent && !['Grass', 'Slope', 'Rice', 'Shadow', 'Water', 'River', 'Ice'].includes(mat.name);
       mesh.receiveShadow = !mat.transparent;
       if (mat.transparent) mesh.renderOrder = 2;
       group.add(mesh);
@@ -243,19 +245,9 @@ export async function createScene(canvas, core, catalog, progress) {
     });
   }
 
-  const puff = document.createElement('canvas');
-  puff.width = puff.height = 64;
-  const brush = puff.getContext('2d');
-  const fade = brush.createRadialGradient(32, 32, 0, 32, 32, 32);
-  fade.addColorStop(0, '#ffffff');
-  fade.addColorStop(1, '#ffffff00');
-  brush.fillStyle = fade;
-  brush.fillRect(0, 0, 64, 64);
-  const vapor = new T.CanvasTexture(puff);
-
   function assemble(slot, spec) {
     const manufacturing = !!latest.shift?.factory;
-    let wiper;
+    let wiper, steam;
     const group = new T.Group(),
       nodes = [],
       coaches = [],
@@ -269,7 +261,7 @@ export async function createScene(canvas, core, catalog, progress) {
         return mat;
       }
       if (!['Paint', 'Ribbon', 'Body', 'Fabric', 'Glass', 'Zinc'].includes(s.name)) return base[i];
-      const mat = stock.finish(s);
+      const mat = stock.finish(s, spec.steam);
       tunnelLight.apply(mat);
       local.push(mat);
       return mat;
@@ -284,6 +276,7 @@ export async function createScene(canvas, core, catalog, progress) {
           .filter((m) => m.material.name === 'Glass')
           .map((mesh) => ({ mesh, exterior: mesh.material })),
       );
+      if (car.driverRadius) steam = exhaust(body, car.driverRadius, sun, local);
       if (car.wiper) wiper = installWiper(body, car.wiper, materials);
       const entry = catalog.models[spec.series];
       stock.contact(body, (entry.length - 0.55 * (entry.cars - 1)) / entry.cars);
@@ -300,16 +293,6 @@ export async function createScene(canvas, core, catalog, progress) {
       }
     }
     for (const node of nodes) node.matrixAutoUpdate = false;
-    const smoke = [];
-    if (spec.steam) {
-      for (let i = 0; i < 24; ++i) {
-        const sprite = new T.Sprite(new T.SpriteMaterial({ map: vapor, depthWrite: false, color: 0xe5e3de }));
-        sprite.renderOrder = 3;
-        local.push(sprite.material);
-        group.add(sprite);
-        smoke.push(sprite);
-      }
-    }
     const focus = new T.Vector3();
     const seats = seating(
       coaches.map((v) => v.anchors),
@@ -361,15 +344,7 @@ export async function createScene(canvas, core, catalog, progress) {
         const aboard = active === slot - 1 && latest.onboard;
         seats.fill(count ?? 0, aboard ? seatCar : -1, aboard ? seatIndex : -1);
         if (count) riders.load(coaches, seats.cars);
-        smoke.forEach((sprite, i) => {
-          sprite.visible = !latest.shift?.filming;
-          const age = (time * 0.63 + i / smoke.length) % 1;
-          sprite.position
-            .set(-2.28 - age * (1 + Math.min(frames[2], 24)), Math.sin(i * 1.7) * age, 4.24 + age * 5.1)
-            .applyMatrix4(nodes[0].matrix);
-          sprite.scale.setScalar(0.77 + 3.7 * age);
-          sprite.material.opacity = 0.42 * (1 - age);
-        });
+        steam?.(time, frames, shift);
       },
       dispose() {
         chairsLOD?.dispose();
@@ -541,6 +516,7 @@ export async function createScene(canvas, core, catalog, progress) {
     crossing.light(latest, elapsed);
     if (latest.shift?.factory) plant.animate(latest, elapsed);
     crossing.reflect(renderer, camera, latest, elapsed);
+    outdoors.reflect(renderer, camera, compact, latest, elapsed);
     if (latest.shift?.factory) plant.mirror(renderer, camera, compact, latest, elapsed);
     stock.capture(compact, elapsed, trains[latest.active + 1] ?? trains[0], latest);
     renderer.render(scene, camera);

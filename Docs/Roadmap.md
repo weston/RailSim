@@ -2,6 +2,8 @@
 
 ## Playable now
 
+The Senmo winter service opens a second region on a starting budget. It has steam and diesel choices, a C11 photo trip, a rider milestone and a physical link to the national network through Sapporo. The company save migrates custom routes and deliveries in progress.
+
 Every running service in Japan can offer a station stop challenge. A driver can retry the approach with the same booking, earn construction funds and rail, then step out or continue to the next stop. The company saves personal bests per station.
 
 The Japan campaign opens a walkable factory with a skippable assembly sequence for all 48 models. The 18 km test line measures acceleration, speed and braking. Players can compare stored runs or return to an open purchase.
@@ -18,7 +20,7 @@ The national train planner supports multi-stop out-and-back passenger and freigh
 
 The browser has an occupied carriage view, interactive seating, a saved seat on national trips, animated station arrivals and an N700S interior with 212 places. Town growth is visible in streamed shops, offices, housing and night lighting. The visual review and repeatable browser frame tests are in [Review.md](Review.md).
 
-The [browser campaign](Japan.md) starts with Tokyo–Osaka and supports 50 corridors, directional demand, 42 growing hubs, freight, shuttles, circular schedules, optional milestones and a victory condition. Players can add 32 custom links and place stations. Both passengers and freight can transfer. Track blocks, station slots, maintenance, contracts, loans, upgrades and three difficulty modes affect dispatch and finance. Each 3D trip streams its full game distance, with neighborhoods and industry derived from town growth. National network simulation currently runs in the browser editions.
+The [browser campaign](Japan.md) starts with Tokyo–Osaka and supports 51 corridors, directional demand, 43 growing hubs, freight, shuttles, circular schedules, optional milestones and a victory condition. Players can add 32 custom links and place stations. Both passengers and freight can transfer. Track blocks, station slots, maintenance, contracts, loans, upgrades and three difficulty modes affect dispatch and finance. Each 3D trip streams its full game distance, with neighborhoods and industry derived from town growth. National network simulation currently runs in the browser editions.
 
 The original Midori company runs in a browser and on Mac with 48 train profiles, including seven steam locomotives and four freight trains. Aobane and Hinode share one paid route with up to three independent services. The player can choose stock trains, sell tickets, set fares, take control, grow neighborhoods and reinvest in new or replacement trains. The separate test track preserves free experimentation. The Unreal integration awaits engine testing.
 

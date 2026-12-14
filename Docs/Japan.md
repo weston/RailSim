@@ -4,9 +4,21 @@
 
 You own an N700S on the Tokaido Shinkansen between Tokyo and Osaka. The crew is already selling tickets. You have ¥164 million and eight units of rail to expand.
 
-**Unite Japan** by reaching the three stars at Sapporo, Matsuyama and Kagoshima, carrying 100,000 passengers and delivering 5,000 tonnes. Open **Goals** to check progress and see one-time rewards. The game records your victory day and pauses when you win. Press **1×** to keep playing. There is no time limit.
+**Unite Japan** by connecting Sapporo, Matsuyama and Kagoshima to Tokyo, carrying 100,000 passengers and delivering 5,000 tonnes. Open **Goals** to check progress and see one-time rewards. The game records your victory day and pauses when you win. Press **1×** to keep playing. There is no time limit.
 
 ![Campaign overview in Chrome](Captures/Japan.jpg)
+
+## Hokkaido winter line
+
+**Build → Kushiro – Shibecha** offers a second starting area. The Senmo Main Line starts at ¥101.3m and three rail with a C11. Compare the steam and diesel trains under **All trains**. The route has an 80 km/h limit, so a larger train can be a better purchase when there is a queue. The first 1,000 riders delivered earn ¥26 million and two rail.
+
+![The C11 leaving the marsh in snow](Captures/C11-Snow.jpg)
+
+Tap the **Kushiro** camera on the running train or open **Goals → Postcards → Kushiro River**. The first photo earns one rail. Close photo mode to ride. Cycle the sun button to **Snow** to see the line in a snow shower. **Drive** hands you the controls. Choose **Auto** to give them back, then tap the clock up to 96× to finish the journey quickly.
+
+Your Hokkaido trains start with local journeys. Open the line to Sapporo to extend a diesel or steam service west. The Sapporo star requires a continuous rail connection to Tokyo. You can build from either end. Check **Find a journey** to see where passengers can already transfer.
+
+The [JR Hokkaido winter service](https://www.jrhokkaido.co.jp/global/english/train/guide/sl.html) inspired the rolling stock and the [48.1 km trip](https://www.navitime.co.jp/transfer/searchlist?dnvStationCode=00007815&orvStationCode=00001957). The two-stop service, compact consist, track geometry, bridge dimensions, city blocks, headboard, prices and schedules are game interpretations. The railway stays snowy throughout the campaign.
 
 ## Station stops
 
@@ -187,15 +199,15 @@ The map, model chooser and campaign work in the browser and offline file. **Trai
 
 ## Coverage and references
 
-The base map includes 50 selectable corridors and 42 hubs across the four main islands. A corridor can represent a section, a through service or a linked journey. Tokyo–Osaka is treated as one end-to-end service. Shorter corridors can share parts of its alignment. City hubs consolidate nearby stations such as Osaka and Shin-Osaka. Only the endpoints count as connected. The map follows simplified waypoints and offers a selection of real links. Train assignments, market demand, freight eligibility, costs, platform lengths, speeds and timings are game rules. They do not represent a live timetable or a financial model of the operators.
+The base map includes 51 selectable corridors and 43 hubs across the four main islands. A corridor can represent a section, a through service or a linked journey. Tokyo–Osaka is treated as one end-to-end service. Shorter corridors can share parts of its alignment. City hubs consolidate nearby stations such as Osaka and Shin-Osaka. Only the endpoints count as connected. The map follows simplified waypoints and offers a selection of real links. Train assignments, market demand, freight eligibility, costs, platform lengths, speeds and timings are game rules. They do not represent a live timetable or a financial model of the operators.
 
 Line and service references include [JR Central's network guide](https://global.jr-central.co.jp/en/company/data-book/_pdf/2025.pdf), [JR East's routes](https://www.jreast.co.jp/e/routemaps/shinkansen.html) and [eastern network map](https://www.jreast.co.jp/e/downloads/pdf/multi_pass_e.pdf), [JR West's network](https://www.westjr.co.jp/global/en/ir/library/fact-sheets/2026/pdf/fact2026.pdf), [JR Hokkaido's area map](https://www3.jrhokkaido.co.jp/webunkou/pdf/areamap_en.pdf), [JR Shikoku](https://www.jr-shikoku.co.jp/global/pdf_numbering/map.pdf) and [JR Kyushu](https://www.jrkyushu.co.jp/english/pdf/jrkyushu_routemap_en.pdf). The game distributes original line data and drawings. See [art credits](../Art/SOURCES.md) for geographic data.
 
 ## Maintenance
 
-The route array in [routes.js](../Web/routes.js) and fleet enum are save IDs. Append entries or write a migration before changing their order. [network.js](../Web/network.js) advances 120 fixed steps per day. [patterns.js](../Web/patterns.js) checks simple circuits. The canvas and dashboard only read simulation state and issue commands. Local storage key `DreamRail.Japan.v1` holds cash in thousands of yen, stock, the clock, both directional queues, pending exchanges, trip manifests, settlement growth, rewards and victory. The version 2 save adds custom alignments, transfers, schedules, contracts, upgrades, industrial growth and records. Version 1 campaigns migrate on load. The simulation checks connectivity, capacity, platform fit and circuits on load. An unreadable save or a write from another tab disables autosave for that session.
+The route array in [routes.js](../Web/routes.js) and fleet enum are save IDs. Append entries or write a migration before changing their order. [network.js](../Web/network.js) advances 120 fixed steps per day. [patterns.js](../Web/patterns.js) checks simple circuits. The canvas and dashboard only read simulation state and issue commands. Local storage key `DreamRail.Japan.v1` holds cash in thousands of yen, stock, the clock, both directional queues, pending exchanges, trip manifests, settlement growth, rewards and victory. The version 2 save adds custom alignments, transfers, schedules, contracts, upgrades, industrial growth and records. Version 3 added dispatch signals and extra fleet slots. Version 4 adds Shibecha and preserves the names, services and stops of older custom junctions. Versions 1 through 3 migrate on load. The simulation checks connectivity, capacity, platform fit and circuits on load. An unreadable save or a write from another tab disables autosave for that session.
 
-Run `Scripts/web.sh test` and `BROWSER=webkit Scripts/web.sh test` for both browser suites. [Campaign tests](../Web/campaign-test.mjs) use the built WebAssembly catalogue. They cover invalid purchases, fares, queues, both directions of a loop, rolling stock changes, surveys, station placement, passenger and cargo transfers, industrial growth, dispatch, borrowing, save migration, round trips through saves, two paths to victory and a 100-train network. They drive a 515 km route to its terminal, check passing train transforms and verify that the player can leave the train. `Scripts/web.sh test-offline` checks the packaged game with network requests blocked.
+Run `Scripts/web.sh test` and `BROWSER=webkit Scripts/web.sh test` for both browser suites. [Campaign tests](../Web/campaign-test.mjs) use the built WebAssembly catalogue. They cover invalid purchases, fares, queues, both directions of a loop, rolling stock changes, surveys, station placement, passenger and cargo transfers, industrial growth, dispatch, borrowing, save migration, round trips through saves, two paths to victory and a 102-train network. They drive a 515 km route to its terminal, check passing train transforms and verify that the player can leave the train. `Scripts/web.sh test-offline` checks the packaged game with network requests blocked.
 
 The coast and relief assets are checked in. To rebuild them on macOS from the project root, use the following commands. The relief crop covers 128–148° E and 30–46° N at 60 samples per degree.
 

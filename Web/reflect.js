@@ -1,11 +1,12 @@
 import * as T from 'three';
 
-// Draw only reflected bridge members, shoreline and boats. The full train,
-// sleeper geometry, passengers and the water itself stay out of this pass.
+// Keep sleeper geometry and the water itself out of this pass. The lower
+// river bridge is close enough to show a reflection of the rolling stock.
 export const reflected = 2;
-export function mirror(scene, uniforms) {
+export function mirror(scene, uniforms, train = false) {
   const camera = new T.PerspectiveCamera();
   camera.layers.set(reflected);
+  if (train) camera.layers.enable(1);
   camera.up.set(0, -1, 0);
   scene.traverse((n) => {
     if (n.isLight) n.layers.enable(reflected);
