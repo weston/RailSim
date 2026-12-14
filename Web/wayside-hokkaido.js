@@ -1,3 +1,4 @@
+import { lit } from './wayside-light.js';
 import { crag } from './wayside-land.js';
 import { grove, barn } from './wayside-farms.js';
 import { block } from './wayside-rail.js';
@@ -30,7 +31,7 @@ function works(p) {
   for (let j = 0; j < 4; j++) {
     const f = p.at(j * 40 + 20, side * 73, -0.98);
     f.box(0, 0, 6.13, 38.84, 37, 12.39, 0x98a8aa);
-    f.box(0, 0, 8.06, 39, 37.7, 2.47, window);
+    f.box(0, 0, 8.06, 39, 37.7, 2.47, j % 3 ? lit(window, 0.28, 0xffbd65) : window);
     for (let i = -2; i <= 2; i++) {
       f.beam(i * 7.8 - 4, 0, 12, i * 7.8, 0, 14.5, 39.79, steel, 0.57);
       f.beam(i * 7.8 + 4, 0, 12, i * 7.8, 0, 14.5, 39.79, steel, 0.57);
@@ -43,19 +44,25 @@ export function stack(f, h, r = 2.8) {
     f.drum(0, 0, ((i + 0.5) * h) / 7, r - i * r * 0.065, h / 7 + 0.06, i % 2 ? white : red);
   for (let j = 0; j < 4; j++) f.drum(0, 0, h * (0.24 * j + 0.25), r * 1.21, 0.57, steel);
   f.drum(0, 0, h + 0.27, 0.82 * r, 0.58, window);
+  for (const d of [-1, 1]) f.drum(0, d * r * 0.69, h + 0.77, 0.27, 0.58, lit(red, 2.14, 0xff1913));
 }
 export function furnaces(p, s, side) {
   const f = p.at(s, side * 34, -1, 0.09);
+  // Sodium-lit galleries and cool work lights high on the furnaces.
+  const workLight = lit(white, 1.81, 0xffdd8b);
+  const cool = lit(white, 1.33, 0xc9f6f9);
   for (let k = -1; k <= 1; k++) {
     const g = f.offset(k * 19, 0, 0);
-    g.drum(0, 0, 9.51, 6.17, 19.11, 0xa1876a);
+    g.drum(0, 0, 9.51, 6.17, 19.11, lit(0xa1876a, 0.12, 0xff792f));
     g.drum(0, 0, 21.26, 4.43, 7.49, steel);
     g.drum(0, 0, 25.12, 3.18, 2.29, 0xbfcacc);
     for (let i = 0; i < 5; i++) {
-      g.drum(0, 0, 4.41 + 3.75 * i, 7.21, 0.53, steel);
+      g.drum(0, 0, 4.41 + 3.75 * i, 7.21, 0.53, lit(steel, 0.24, 0xffad42));
       for (const d of [-1, 1]) {
         g.box(0, d * 6.23, 4.34 + i * 3.75, 18.97, 2.62, 0.46, concrete);
         g.box(0, d * 7.44, 5.28 + i * 3.75, 18.97, 0.21, 0.22, 0xde881b);
+        for (const x of [-6, 0, 6])
+          g.box(x, d * 7.38, 4.1 + i * 3.75, 0.84, 0.49, 0.37, i > 2 ? cool : workLight);
         g.box(d * 6.71, -side * 7.44, 4.44 + i * 3.75, 0.4, 0.39, 4.47, steel);
         g.beam(d * 6.71, -side * 7.44, 2.51 + i * 3.75, 0, -side * 7.44, 6.33 + i * 3.75, 0.25, steel);
       }
@@ -64,7 +71,7 @@ export function furnaces(p, s, side) {
     g.box(7, side * 12, 11, 2.62, 2.61, 22, 0x8b5d40);
   }
   for (const x of [-44, 44]) stack(f.offset(x, side * 7, 0), x < 0 ? 52 : 71, 3.65);
-  f.box(0, -side * 9, 3, 117, 1.32, 1.43, 0xbb663d);
+  f.box(0, -side * 9, 3, 117, 1.32, 1.43, lit(0xbb663d, 0.19, 0xff681a));
   for (let x = -54; x <= 54; x += 9) f.box(x, -side * 9, 1.62, 0.41, 2, 3.25, steel);
 }
 
@@ -327,6 +334,7 @@ function northernHome(f, r, winter) {
   f.box(0, -4.41, 1.39, 1.93, 1.48, 2.71, wall);
   f.windows(0, -5.16, 1.68, 1.37, 0.11, 1.96, window);
   f.box(0, -4.74, 2.81, 2.45, 1.95, 0.25, roof);
+  if (winter && height > 4) f.box(0, -5.43, 2.67, 0.42, 0.35, 0.26, lit(white, 1.23, 0xffc987));
   f.drum(-3.24, 0.53, height + angle, 0.19, 2.92, steel);
   f.drum(-3.24, 0.53, height + angle + 1.45, 0.29, 0.21, concrete);
 }
