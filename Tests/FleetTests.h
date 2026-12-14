@@ -2,6 +2,7 @@
 #include <set>
 #include "Sound.h"
 #include "Engines.h"
+#include "CabDetail.h"
 
 static void checkGear(Spec s){
     auto gear=mechanism(s,Car::Lead);
@@ -74,6 +75,51 @@ static void checkCommuterFront(){
     }
 }
 
+static void checkStreamliner(Spec spec){
+    const auto path=windscreen(spec);
+    assert(path.bottom>.46 && path.top<.93 && path.top>path.bottom+.083);
+    assert(path.reach>.28 && path.reach<1.21);
+    Model parked;
+    buildWiper(parked,spec,-1.);
+    for(int pose=0;pose<=12;pose++){
+        Model sweep;
+        buildWiper(sweep,spec,pose/6.-1.);
+        checkMesh(sweep);
+        assert(parked.meshes.size()==sweep.meshes.size());
+        for(const auto& [key,mesh]:sweep.meshes){
+            // Morph targets share their index and vertex layout on the GPU.
+            const auto& rest=parked.meshes.at(key);
+            assert(mesh.indices==rest.indices && mesh.vertices.size()==rest.vertices.size());
+            for(auto& v:mesh.vertices){
+                assert(v.z>1.65 && v.z<4.53 && std::abs(v.y)<1.46);
+                assert(v.x<-.39*spec.nose() && v.x>-.943*spec.nose());
+            }
+        }
+    }
+    for(bool rear:{false,true}){
+        Model m;
+        buildNose(m,spec,rear,true);
+        checkMesh(m);
+        assert(m.triangles()<35000);
+        assert(m.meshes.contains(rear?RedLight:Light));
+        assert(!m.meshes.contains(rear?Light:RedLight));
+        for(auto& [key,mesh]:m.meshes){
+            for(auto& vertex:mesh.vertices){
+                assert(std::abs(vertex.y)<1.766);
+                assert(vertex.x<=.3 && vertex.x>=-spec.nose()-.031);
+                assert(vertex.z>.073 && vertex.z<=spec.roof()+.15);
+            }
+        }
+        auto& light=m.meshes.at(rear?RedLight:Light);
+        double low=1.,high=-1.;
+        for(auto& v:light.vertices){
+            low=std::min<double>(low,v.y);high=std::max<double>(high,v.y);
+            if(spec.series==Series::E5 || spec.series==Series::E2)assert(v.z>3.217);
+        }
+        assert(low<-.15 && high>.15);
+    }
+}
+
 // Exercise all profile-dependent behavior, including coupled frames at a curve.
 static void checkFleet(){
     checkCommuterFront();
@@ -113,6 +159,7 @@ static void checkFleet(){
         for(int cm:{s.minNose(),s.noseCm,s.maxNose()}){
             auto variation=s;variation.noseCm=cm;
             assert(valid(variation) && decode(encode(variation),read) && read==variation);
+            if(!variation.conventional())checkStreamliner(variation);
             Seating seats;
             auto body=buildCar(variation,Car::Lead,false,&seats);checkMesh(body);
             if(variation.locomotive() || variation.freight())assert(seats.empty());

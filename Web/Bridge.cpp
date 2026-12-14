@@ -1,5 +1,6 @@
 // Browser bridge for the fleet, 3D game and Midori company. Japan dispatches use the same vehicles.
 #include "Engines.h"
+#include "CabDetail.h"
 #include "Play.h"
 #include "Corridor.h"
 #include "Sound.h"
@@ -447,7 +448,10 @@ val assemble(int slot) {
             for(double v:{p.x,p.y,p.z,seat.facing})layout.push_back(float(v));
         }
         if(!layout.empty())item.set("seats",val(typed_memory_view(layout.size(),layout.data())).call<val>("slice"));
-        if(!i && s.series==Series::N700S){
+        if(!i && !s.conventional()){
+            auto wipe=windscreen(s);
+            item.set("sweep",object({{"bottom",val(wipe.bottom)},{"top",val(wipe.top)},
+                {"reach",val(wipe.reach*s.halfWidth()/1.65)},{"pair",val(wipe.pair)}}));
             auto poses=val::array();
             for(int k=0;k<=12;++k){
                 Model wiper;
