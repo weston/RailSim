@@ -1,4 +1,5 @@
 #include "CabDetail.h"
+#include "Express.h"
 #include <algorithm>
 
 namespace rail {
@@ -641,7 +642,7 @@ void shinkansen(Model& m,const Spec& spec,bool rear){
 WiperSweep windscreen(const Spec& s){
     if(s.category()==Group::Local)return localGlass(s);
     if(s.locomotive() && !s.steam())return powerGlass(s);
-    if(s.conventional())return {};
+    if(s.conventional())return expressGlass(s);
     if(s.series==Series::N700S)return {.643,.781,.872,false};
     const Skin skin(s);
     auto cab=windshield(s.series);

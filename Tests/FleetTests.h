@@ -147,6 +147,9 @@ static void checkBlades(Spec spec){
         assert(path.offset>path.reach && path.offset+path.reach<1.396);
     }else if(spec.locomotive()){
         assert(path.pair && path.offset>path.reach && path.bottom>2.3 && path.top<3.7);
+    }else if(spec.conventional()){
+        assert(path.pair && path.offset>path.reach && path.offset+path.reach<1.4);
+        assert(path.bottom>1.94 && path.top<spec.roof() && path.top-path.bottom>.39);
     }else{
         assert(path.bottom>.46 && path.top<.93 && path.top>path.bottom+.083);
         assert(path.reach>.28 && path.reach<1.21);
@@ -166,9 +169,36 @@ static void checkBlades(Spec spec){
                 assert(v.z>1.65 && v.z<4.53 && std::abs(v.y)<1.46);
                 if(spec.locomotive())assert(v.x<.124 && v.x>-spec.nose());
                 else if(spec.category()==Group::Local)assert(v.x<.11 && v.x>-.38);
+                else if(spec.conventional())assert(v.x<.128 && v.x>-spec.nose());
                 else assert(v.x<-.39*spec.nose() && v.x>-.943*spec.nose());
             }
         }
+    }
+}
+
+static void checkExpress(Spec spec){
+    for(bool rear:{false,true}){
+        Model m;
+        buildNose(m,spec,rear,true);
+        checkMesh(m);
+        assert(m.meshes.contains(rear?RedLight:Light));
+        assert(!m.meshes.contains(rear?Light:RedLight));
+        assert(m.triangles()<24500);
+        int sides=0;
+        const auto& glass=m.meshes.at(Glazing);
+        for(size_t i=0;i<glass.indices.size();i+=3){
+            auto at=[&](size_t k){
+                const auto v=glass.vertices.at(glass.indices.at(i+k));
+                return V{v.x,v.y,v.z};
+            };
+            const auto p=at(0);
+            V normal=(at(1)-p).cross(at(2)-p);
+            if(std::abs(p.y)>1.647)continue;
+            // Both halves must face the same way under two-sided lighting.
+            assert(normal.x>0.);
+            sides|=p.y>0.?1:2;
+        }
+        assert(sides==3);
     }
 }
 
@@ -237,8 +267,9 @@ static void checkFleet(){
             auto variation=s;variation.noseCm=cm;
             assert(valid(variation) && decode(encode(variation),read) && read==variation);
             if(!variation.conventional() || variation.category()==Group::Local ||
-               (variation.locomotive() && !variation.steam()))checkBlades(variation);
+               (variation.locomotive() && !variation.steam()) || id==Series::Sunrise || id==Series::E259)checkBlades(variation);
             if(!variation.conventional())checkStreamliner(variation);
+            if(id==Series::Sunrise || id==Series::E259)checkExpress(variation);
             Seating seats;
             auto body=buildCar(variation,Car::Lead,false,&seats);checkMesh(body);
             if(variation.steam())checkSteamFace(variation,body);

@@ -1,4 +1,5 @@
 #include "CabDetail.h"
+#include "Express.h"
 #include "NumberPlate.h"
 #include <algorithm>
 
@@ -415,6 +416,7 @@ void uprightBlades(Model& m,const Spec& s,double sweep){
     const WiperSweep w=windscreen(s);
     auto p=[&](double y,double z,double depth){
         if(s.category()==Group::Local)return point(s.series,y,z,depth);
+        if(!s.locomotive())return express::Hull(s).point(y,z,depth);
         double offset=s.series==DD51 && s.nose()>5.?s.nose()-2.4:0.;
         return powerPoint(s.series,y,z,depth-offset);
     };

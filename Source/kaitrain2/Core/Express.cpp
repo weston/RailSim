@@ -1,0 +1,261 @@
+#include "Express.h"
+
+namespace rail::express {
+using enum Series;
+double Window::lower(double y)const{
+    const double v=std::min(std::abs(y),width);
+    const double edge=corner>0.?corner*round(unit(1.-(width-v)/corner)):0.;
+    return bottom+lowerCurve*v*v/(width*width)+edge;
+}
+double Window::upper(double y)const{
+    const double v=std::min(std::abs(y),width);
+    const double edge=corner>0.?corner*round(unit(1.-(width-v)/corner)):0.;
+    return top+upperCurve*v*v/(width*width)-edge;
+}
+double Hull::roof(double y)const{
+    return height-.36+.36*std::sqrt(std::max(0.,1.-std::pow(y/1.65,6)));
+}
+V Hull::point(double y,double z,double raise)const{
+    const double cheek=std::abs(y);
+    const double lip=ease((1.46-z)/.56);
+    double x=.0;
+    switch(id){
+        case E259:
+            x=.037*y*y+.526*arc(y,1.008)+.206*ease((cheek-.788)/.785)
+                +.34*ease((z-2.986)/1.241)+.394*ease((z-3.05)/1.12)*ease((cheek-.69)/.95)+.083*lip;
+            break;
+        case Sunrise:
+            x=.063*y*y+.611*arc(y,.876)+.568*ease((z-2.955)/1.408)
+                +.198*ease((z-3.13)/1.13)*ease((cheek-.64)/.981)+.067*lip;
+            break;
+        default:x=.075*y*y+.419*arc(y,1.29)+.061*lip;break;
+    }
+    // A radiused transition to the horizontal roof, matched to the sixth
+    // power cross-section of the saloon rather than a flat top patch.
+    x+=.196*round(unit(1.-(roof(y)-z)/.229));
+    return {-std::min(x,length-.101)+raise,y,z};
+}
+V Hull::normal(double y,double z)const{
+    if(std::abs(y)>1.6499)return {0.,y>0?1.:-1.,0.};
+    const auto r=point(y+.0001,z)-point(y-.0001,z);
+    const auto t=point(y,z+.0001)-point(y,z-.0001);
+    return r.cross(t).unit();
+}
+void Hull::sheet(Model& m,Surface mat,double a,double b,double z,double h,double lift)const{
+    if(b<a)std::swap(a,b);
+    m.smooth(mat,point(a,z,lift),point(b,z,lift),point(b,h,lift),point(a,h,lift),
+        normal(a,z),normal(b,z),normal(b,h),normal(a,h));
+}
+void Hull::oval(Model& m,Surface mat,double y,double z,double w,double h,double exponent,double lift,double pitch,double skew)const{
+    // A concentric stamp projects a curved escutcheon without the long
+    // chords of a single triangle fan crossing back through the body.
+    const int count=32;
+    const int rings=std::clamp(int(5*std::max(w,h)),1,6);
+    auto at=[&](int j,int k){
+        double a=j*(2*pi/count),v=bend(std::sin(a),exponent)*k/rings;
+        double u=bend(std::cos(a),exponent)*k/rings;
+        return point(y+.5*w*u+skew*v,z+.5*h*v+pitch*u,lift);
+    };
+    for(int i=0;i<count;i++){
+        m.triangle(mat,point(y,z,lift),at(i,1),at(i+1,1));
+        for(int k=1;k<rings;k++)m.quad(mat,at(i,k),at(i,k+1),at(i+1,k+1),at(i+1,k));
+    }
+}
+void Hull::line(Model& m,Surface mat,double y0,double z0,double y1,double z1,double radius,double lift,int n)const{
+    auto p=[&](int i){return point(std::lerp(y0,y1,double(i)/n),std::lerp(z0,z1,double(i)/n),lift);};
+    for(int i=0;i<n;i++)m.tube(mat,p(i),p(i+1),radius,6);
+}
+void Hull::projector(Model& m,double y,double z,double r,Surface lens,double raise,Surface bezel)const{
+    // Nested retaining ring, bevel and inset projector lens.
+    auto ring=[&](int j,double k,double d){
+        double a=j*pi/12.;
+        return point(y+k*r*std::cos(a),z+k*r*std::sin(a),raise+r*d);
+    };
+    for(int i=0;i<24;i++){
+        auto band=[&](Surface mat,double k,double a,double l,double b){
+            m.quad(mat,ring(i,k,a),ring(i+1,k,a),ring(i+1,l,b),ring(i,l,b));
+        };
+        band(Seal,1.36,-.44,1.31,.17);
+        band(bezel,1.31,.17,1.116,.291);
+        band(Rubber,1.116,.291,.939,.066);
+        band(lens,.939,.066,.72,.115);
+        m.triangle(lens,ring(i,.72,.115),ring(i+1,.72,.115),point(y,z,raise+r*.176));
+    }
+}
+void Hull::mask(Model& m,double width,double z,double top,double rise,double throat,Surface color)const{
+    auto at=[&](int i,int j){
+        double a=i/12.,b=j/16.;
+        return point(a*std::lerp(throat,width,b),std::lerp(z+rise*a*a,top,b),.012);
+    };
+    for(int j=0;j<16;j++)for(int i=-12;i<12;i++){
+        auto a=at(i,j),b=at(i+1,j),c=at(i+1,j+1),d=at(i,j+1);
+        auto n=[&](V v){return normal(v.y,v.z);};
+        m.smooth(color,a,b,c,d,n(a),n(b),n(c),n(d));
+    }
+}
+void Hull::pilot(Model& m,double gap,Surface color,double sweep,double base,double inset)const{
+    for(int k:{-1,1}){
+        auto section=[&](double t,double v,double depth){
+            double u=std::sin(t*pi/2.);
+            double w=(1.641-.103*(1.-v)*(1.-v));
+            double y=std::lerp(gap+(1.-v)*.054,w,u);
+            const double x=inset+sweep*(1.-std::cos(t*pi/2.))+.162*(1.-v)*(1.-v);
+            return V{-x-depth,k*y,std::lerp(base+.081*u*u,.961,v)};
+        };
+        for(int i=0;i<18;i++){
+            auto a=[&](double v,double d=0.){return section(i/18.,v,d);};
+            auto b=[&](double v,double d=0.){return section((i+1)/18.,v,d);};
+            for(int j=0;j<7;j++){
+                double z=j/7.,t=(j+1)/7.;
+                m.quad(j==6?Rubber:color,a(z),b(z),b(t),a(t));
+            }
+            m.quad(Iron,a(0),b(0),b(0,.362),a(0,.362));
+            if(i==0)m.quad(Iron,a(0),a(1),a(1,.342),a(0,.362));
+            if(i==17)m.quad(color,b(0),b(1),b(1,.384),b(0,.321));
+        }
+        m.box(Shadow,{-.586,k*.476,.654},{.169,.415,.58});
+    }
+}
+
+void Hull::shell(Model& m,Window front,Surface skin,Surface roofMat,Window lower)const{
+    // Shared stations across adjacent bands keep the glass and metal
+    // watertight. The values at the edges cluster around the corner radii.
+    std::vector<double> stations;
+    for(int i=0;i<=26;i++)stations.push_back(1.65*std::sin(pi*i/52.));
+    for(auto window:{front,lower}){
+        if(window.width==0.)continue;
+        stations.push_back(window.width);
+        if(window.post>0.)stations.push_back(window.post);
+        if(window.corner>0.)for(double a:{0.,.472,.793,.949})
+            stations.push_back(window.width-window.corner*(1.-a));
+    }
+    std::sort(stations.begin(),stations.end());
+    auto end=std::unique(stations.begin(),stations.end(),[](double a,double b){return b-a<.0001;});
+    for(int k:{-1,1}){
+        for(auto it=stations.begin()+1;it<end;it++){
+            const double a=k*it[-1],b=k*it[0];
+            auto band=[&](Surface mat,double lo,double hi,double start,double finish,int n,bool crown=false){
+                auto z=[&](double v,double w,int j){
+                    double t=double(j)/n;
+                    if(crown)t=1.-(1.-t)*(1.-t);
+                    return std::lerp(v,w,t);
+                };
+                auto left=[&](int j){return z(lo,hi,j);};
+                auto right=[&](int j){return z(start,finish,j);};
+                V p=point(a,lo),q=point(b,start);
+                V n0=normal(a,lo),n1=normal(b,start);
+                for(int i=1;i<=n;i++){
+                    V s0=point(a,left(i)),s1=point(b,right(i));
+                    V u=normal(a,left(i)),v=normal(b,right(i));
+                    if(k>0)m.smooth(mat,p,q,s1,s0,n0,n1,v,u);
+                    else m.smooth(mat,q,p,s0,s1,n1,n0,u,v);
+                    p=s0;q=s1;n0=u;n1=v;
+                }
+            };
+            double start=.92,finish=.92;
+            for(auto window:{lower,front}){
+                if(window.width==0.)continue;
+                double low=window.lower(a),high=std::min(window.upper(a),roof(a)-.061);
+                double lowB=window.lower(b),highB=std::min(window.upper(b),roof(b)-.061);
+                band(skin,start,low,finish,lowB,start<1.?13:8);
+                bool glass=std::abs(b)<=window.width+.0001;
+                Surface mat=!glass?skin:std::abs(a)<window.post?Seal:Glazing;
+                band(mat,low,high,lowB,highB,12);
+                if(glass){
+                    for(bool top:{false,true}){
+                        V p=point(a,top?high:low),q=point(b,top?highB:lowB);
+                        V e{0,0,.029},d{.017,0,0};
+                        m.quad(Seal,p-e+d,q-e+d,q+e+d,p+e+d);
+                        m.quad(Seal,p-e-d,q-e-d,q+e-d,p+e-d);
+                        for(V v:{e,e*(-1.)})m.quad(Seal,p+v-d,q+v-d,q+v+d,p+v+d);
+                    }
+                    if(std::abs(std::abs(b)-window.width)<.0001)
+                        line(m,Seal,b,lowB-.018,b,highB+.018,.034,.003,9);
+                }
+                start=high;finish=highB;
+            }
+            band(skin,start,roof(a),finish,roof(b),9,true);
+            V p=point(a,roof(a)),q=point(b,roof(b));
+            auto n=[&](double y){
+                return V{0,.66*std::pow(y/1.65,5),(roof(y)-height+.36)/.36}.unit();
+            };
+            if(k<0)std::swap(p,q);
+            m.smooth(roofMat,p,q,{-length,q.y,q.z},{-length,p.y,p.z},n(p.y),n(q.y),n(q.y),n(p.y));
+            m.quad(Iron,point(q.y,.92),point(p.y,.92),{-length,p.y,.92},{-length,q.y,.92});
+        }
+        // Continue the cab across the quarter light, tapering the lower
+        // edge to meet the passenger compartment without a square step.
+        auto side=[&](double t,double z){
+            V p=point(1.65*k,z);
+            p.x=std::lerp(p.x,-length,t);
+            return p;
+        };
+        auto plate=[&](Surface mat,V a,V b,V c,V d){
+            if(k<0)m.quad(mat,a,b,c,d);else m.quad(mat,d,c,b,a);
+        };
+        auto endGlass=[&](Window w,double colorStart){
+            const double z=w.lower(1.65),h=std::min(w.upper(1.65),roof(1.65)-.061);
+            double rise=std::min(.23,(h-z)*.38);
+            double a=.064,b=.812;
+            if(id==E259 || id==Sunrise){a=.043;b=.755;}
+            for(int j=0;j<4;j++){
+                double t=j==0?0.:j==1?a:j==2?(a+b)/2:b;
+                double u=j==0?a:j==1?(a+b)/2:j==2?b:1.;
+                auto sill=[&](double v){return z-rise*unit((v-a)/(b-a));};
+                for(int i=0;i<12;i++){
+                    double x=std::lerp(colorStart,sill(t),i/12.),y=std::lerp(colorStart,sill(t),(i+1)/12.);
+                    double r=std::lerp(colorStart,sill(u),i/12.),s=std::lerp(colorStart,sill(u),(i+1)/12.);
+                    plate(skin,side(t,x),side(t,y),side(u,s),side(u,r));
+                }
+                bool pane=j==1||j==2;
+                for(int i=0;i<8;i++){
+                    auto q=[&](double v,int step){return side(v,std::lerp(sill(v),h,step/8.));};
+                    plate(pane?Glazing:skin,q(t,i),q(t,i+1),q(u,i+1),q(u,i));
+                    if(j==1)for(double v:{a,b})m.beam(Seal,q(v,i),q(v,i+1),.035,.054);
+                }
+                if(pane){
+                    m.beam(Seal,side(t,sill(t)),side(u,sill(u)),.038,.052);
+                    m.beam(Seal,side(t,h),side(u,h),.035,.046);
+                }
+            }
+            return h;
+        };
+        double low=lower.width?endGlass(lower,.92):.92;
+        low=endGlass(front,low);
+        for(int i=0;i<9;i++){
+            double a=std::lerp(low,roof(1.65),i/9.),b=std::lerp(low,roof(1.65),(i+1)/9.);
+            plate(skin,side(0,a),side(0,b),side(1,b),side(1,a));
+        }
+    }
+}
+void Hull::visor(Model& m,Window wind,Surface lining)const{
+    // Fit the cover behind the top edge, leaving a clear line of sight
+    // over the dashboard even at the shortest available nose length.
+    double width=std::min(wind.width+.035,1.308);
+    double x=std::max(-length+.168,point(width,wind.top+.108).x-.189);
+    m.box(lining,{x,0,wind.top+.014},{.193,2*width,.21});
+    m.box(Seal,{x-.076,0,wind.top-.093},{.085,width*2,.033});
+    m.tube(Iron,{x-.113,-width,wind.top-.046},{x-.113,width,wind.top-.046},.027,8);
+    double top=roof(width)-.047;
+    if(top>wind.top+.11)m.box(lining,{x+.03,0,(top+wind.top+.11)*.5},{.121,2*width,top-wind.top-.11});
+    for(int k:{-1,1}){
+        m.box(Iron,{x-.061,k*(width-.029),wind.top+.005},{.121,.055,.182});
+        m.box(Rubber,{x-.109,k*width*.5,wind.top+.009},{.054,width-.073,.081});
+        m.box(Alloy,{x-.141,k*width*.5,wind.top-.028},{.021,.116,.018});
+    }
+}
+}
+
+namespace rail {
+WiperSweep expressGlass(const Spec& s){
+    switch(s.series){
+        case Series::E259:return {3.146,3.863,.369,true,.466};
+        case Series::Sunrise:return {3.186,3.902,.475,true,.643};
+        default:return {};
+    }
+}
+void expressFront(Model& m,const Spec& s,bool rear){
+    express::Hull h(s);
+    express::highCab(m,h,rear);
+}
+}
