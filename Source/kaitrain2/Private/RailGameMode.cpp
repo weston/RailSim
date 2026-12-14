@@ -240,7 +240,8 @@ void ARailPawn::Rebuild()
     {
         auto Kind=I==0?rail::Car::Lead:I==S.cars-1?rail::Car::Tail:rail::Car::Coach;
         rail::Doors Panels;
-        auto* Car=RenderModel(this,RootComponent,rail::buildCar(S,Kind,{.doors=&Panels,.movingHandle=true}),Surfaces);
+        auto Body=rail::buildCar(S,Kind,{.collector=rail::collectorOn(S,I),.doors=&Panels,.movingHandle=true});
+        auto* Car=RenderModel(this,RootComponent,Body,Surfaces);
         Cars.Add(Car);
         for(int J=0;J<rail::controllerCount(S,Kind);J++)
             State->Handles.Add(RenderModel(this,Car,rail::masterHandle(S,J),Surfaces));
@@ -299,7 +300,8 @@ void ARailPawn::Services()
             {
                 auto Kind=I==0?rail::Car::Lead:I==S.cars-1?rail::Car::Tail:rail::Car::Coach;
                 rail::Doors Panels;
-                auto* Car=RenderModel(this,RootComponent,rail::buildCar(S,Kind,{.doors=&Panels,.movingHandle=true}),Finish);
+                auto Body=rail::buildCar(S,Kind,{.collector=rail::collectorOn(S,I),.doors=&Panels,.movingHandle=true});
+                auto* Car=RenderModel(this,RootComponent,Body,Finish);
                 Parts.Bodies.Add(Car);
                 for(int J=0;J<rail::controllerCount(S,Kind);J++)
                     Parts.Handles.Add(RenderModel(this,Car,rail::masterHandle(S,J),Finish));

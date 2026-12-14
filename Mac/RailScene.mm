@@ -133,15 +133,16 @@ static SCNMaterial* surface(Surface s,const Spec& paint) {
     train->rearNeedle=[train->needle clone];
     train->needle.position=pos(pointerPosition(s,0));
     train->rearNeedle.position=pos(pointerPosition(s,0,true));
-    SCNNode* coach=nil;
+    SCNNode* coaches[2]={nil,nil};
     for(int i=0;i<s.cars;i++) {
         auto role=!i?Car::Lead:i==s.cars-1?Car::Tail:Car::Coach;
+        const bool collector=collectorOn(s,i);
         SCNNode* car;
         train->gear[i]=mechanism(s,role);
-        if(role==Car::Coach && coach)car=coach.clone;
+        if(role==Car::Coach && coaches[collector])car=coaches[collector].clone;
         else {
             Doors doors;
-            car=[self node:buildCar(s,role,{.doors=&doors,.movingHandle=true})];
+            car=[self node:buildCar(s,role,{.collector=collector,.doors=&doors,.movingHandle=true})];
             for(int j=0;j<controllerCount(s,role);j++){
                 SCNNode* handle=[self node:masterHandle(s,j)];
                 handle.name=j==0?@"MasterHandle":@"BrakeHandle";
@@ -174,7 +175,7 @@ static SCNMaterial* surface(Surface s,const Spec& paint) {
                 puff.blendMode=SCNParticleBlendModeAlpha;puff.local=NO;
                 [stack addParticleSystem:puff];[car addChildNode:stack];train->vapor=puff;
             }
-            if(role==Car::Coach)coach=car;
+            if(role==Car::Coach)coaches[collector]=car;
         }
         if(!i)[car addChildNode:train->needle];
         if(role==Car::Tail)[car addChildNode:train->rearNeedle];

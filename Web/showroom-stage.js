@@ -224,6 +224,7 @@ export function displayTrack(canvas, core, index, entry, route) {
     batches = coachBatches(train, (parts) => shape(merge(parts)), false);
     for (const [i, car] of cars.entries()) {
       const shell = batches.piece(car.body, i);
+      if (car.pantograph) shell.add(batches.piece(car.pantograph, i, shell));
       train.add(shell);
       nodes.push(shell);
       if (car.trucks) shell.add(shape(car.trucks));

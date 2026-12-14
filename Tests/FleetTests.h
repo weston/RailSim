@@ -485,7 +485,51 @@ static void checkPassengerDoors(const Spec& s){
         }
     }
 }
+static void checkRoofGear(){
+    for(int i=0;i<fleetSize;i++){
+        auto s=ridePreset(Series(i));
+        if(s.locomotive())continue;
+        const bool overhead=!s.metro() && s.series!=Series::KiHa40 && s.series!=Series::Mizukaze;
+        if(s.cars>3){
+            Model arm;
+            auto shared=buildCar(s,Car::Coach,{.pantograph=&arm});
+            assert(arm.meshes.empty()!=overhead);
+            assert(shared.triangles()==buildCar(s,Car::Coach,{.collector=false}).triangles());
+            assert(shared.triangles()+arm.triangles()==buildCar(s,Car::Coach).triangles());
+        }
+        for(int count:{s.cars,2,3,4}){
+            s.cars=count;
+            std::set<int> live;
+            for(int car=0;car<count;car++){
+                auto role=roleOf(s,car);
+                bool active=collectorOn(s,car);
+                if(active)live.insert(car+1);
+                if(count>2)assert(!active || role==Car::Coach);
+                const double h=hasDecks(s,role)?std::max(4.35,s.roof()):s.roof();
+                Model roof;
+                roofEquipment(roof,s,role,h,active);
+                double highest=0;
+                int strips=0;
+                for(auto& [surface,mesh]:roof.meshes){
+                    for(auto& v:mesh.vertices){
+                        assert(v.x> -s.length() && v.x<0. && std::abs(v.y)<1.5);
+                        assert(std::isfinite(v.z) && v.z<=5.2881);
+                        highest=std::max(highest,double(v.z));
+                        if(surface==Seal && v.z>5.2879 && std::abs(v.y)>.7)strips++;
+                    }
+                }
+                if(active)assert(strips==24 && highest>5.2879);
+                else assert(!strips && highest<5.1);
+            }
+            assert(live.empty()!=overhead);
+            if(s.series==Series::N700S && count==16)assert(live==std::set<int>({5,12}));
+            if(s.series==Series::E5 && count==10)assert(live==std::set<int>({3,7}));
+        }
+    }
+}
+
 static void checkFleet(){
+    checkRoofGear();
     checkCommuterFront();
     checkFairingCut();
     Spec migrated;

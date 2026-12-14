@@ -371,6 +371,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       if (car.sign) sign = car.sign;
       if (car.wiper) wiper = installWiper(body, car, materials);
       stock.contact(body, length);
+      if (car.pantograph) body.add(batches.piece(car.pantograph, carIndex, body));
       const trucks = car.trucks ? batches.piece(car.trucks, carIndex) : null;
       if (trucks) {
         coaches.at(-1).trucks = trucks;

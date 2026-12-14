@@ -41,6 +41,12 @@ Mapzen. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Adminis
 
 kaitrain2 quantizes the heights, groups sea samples and estimates structure types for gameplay. Mapzen and the source agencies have no role in those estimates.
 
+## Roof equipment
+
+Collector geometry follows the profiles of a [PS200 at Kyoto Railway Museum](https://commons.wikimedia.org/wiki/File:Kyoto_Railway_Museum_%285%29_-_JNR_Shinkansen_Series_0_car_PS200_Pantograph.jpg) and the [E233 single arm](https://commons.wikimedia.org/wiki/File:JR_East_E233_pantograph_PS33D_M3403_20260213-IMG_1227.jpg). [JR East’s Chuo Line introduction](https://www.jreast.co.jp/hachioji/chuousen/gaiyo/pdf/e233_shoukai.pdf#page=2) describes the spare. The [AU75](https://kakeyama.fan.coocan.jp/parts/cooler/cooler2.htm) and [AU726A](https://kakeyama.fan.coocan.jp/parts/cooler/cooler3.htm) galleries informed the arched cases, fan arrangements and louvres.
+
+The [N700S reference](https://carview.yahoo.co.jp/news/detail/98ec5c95df4064b61b37e3ce1abbfa93345d5444/) and [E5 formation table](https://en.wikipedia.org/wiki/E5_and_H5_Series_Shinkansen#Formations) informed the roof positions. Contact heights, arm geometry, deployment and equipment spacing are adapted for the game’s routes and short formations. These meshes contain no photo textures from the references.
+
 ## Running gear
 
 The suspension, wheels, brake discs and side fairings are original C++ geometry. The [DT33](https://kakeyama.fan.coocan.jp/parts/track/track3.htm), [TR201](https://kakeyama.fan.coocan.jp/parts/track/track4.htm), [Shinkansen bogie photographs](https://kakeyama.fan.coocan.jp/parts/track/track_tec.htm) and [Nippon Sharyo bogie exhibit](https://www.n-sharyo.co.jp/company/toyokawa/memorial_square/toyo-me-dai.htm) served as visual references. No photographs or scans from those collections ship in the game.

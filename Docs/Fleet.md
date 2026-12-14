@@ -33,6 +33,16 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 
 Clearances, axle spacing and equipment are adapted to the shared track gauge and curves. The [reference photographs](../Art/SOURCES.md#running-gear) show examples of the original running gear.
 
+### Above the windows
+
+| E233 · Single arm | 103 · Diamond frame |
+|---|---|
+| ![E233 contact strips on the wire above the river](Captures/Fleet/E233-roof.jpg) | ![The two knuckles and crossing supports of the 103](Captures/Fleet/103-roof.jpg) |
+
+In **3D**, choose **Side**, slide to car 2 and drag to look down. On the **E233** and **E235**, one pantograph is up and a spare folds flat at the other end of the car. The two fans are together under one end of the cover. On the **103**, look for one fan at each end and the pair of elbows on the diamond frame.
+
+Try finding the raised arms on a longer train. The 16-car **N700S** has them on cars 5 and 12. On the **E5**, look on cars 3 and 7. The two subway sets use clear roofs without overhead collectors.
+
 ### Reading the cab
 
 | D51 · Steam gauges | E233 · Single controller |

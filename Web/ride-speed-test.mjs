@@ -85,6 +85,13 @@ export async function rideSpeeds(page, engine) {
         throw Error('Wrong formation ' + m.code);
       if (new Set(cars).size > 4 || cars[0] === cars.at(-1))
         throw Error('Coach templates were lost ' + m.code);
+      const middle = cars.slice(1, -1);
+      if (middle.some((car) => car.body !== middle[0].body || car.parts !== middle[0].parts))
+        throw Error('Duplicated intermediate car geometry on ' + m.code);
+      const arms = cars.flatMap((car, index) => (car.pantograph ? [index + 1] : []));
+      const expectedArms = { E5: '3,7', N700S: '5,12', E233: '2', E235: '2', OM400: '', 0: '2,4,6,8,10' }[m.code];
+      if (expectedArms !== undefined && arms.join(',') !== expectedArms)
+        throw Error('Wrong cars fitted with pantographs on ' + m.code);
       // The same mesh may appear in many poses. Check each distinct
       // template once, including the fallback to 32-bit indices.
       const tunnel = underground();
@@ -94,7 +101,7 @@ export async function rideSpeeds(page, engine) {
         return mat;
       });
       const merge = fittingBatches(palette, () => {});
-      const pieces = new Set(cars.flatMap((c) => [c.body, ...c.parts]));
+      const pieces = new Set(cars.flatMap((c) => [c.body, ...c.parts, c.pantograph].filter(Boolean)));
       const size = (parts, key) => parts.reduce((n, p) => n + p[key].length, 0);
       for (const original of pieces) {
         const packed = merge(original);

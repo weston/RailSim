@@ -475,68 +475,6 @@ void cockpit(Model& m,const Spec& spec) {
     seat(cab,-L+.29,meterOffset(spec));
     m.mount(cab,{{0,0,deskRise(spec)}});
 }
-void pantograph(Model& m,double roof){
-    for(int i:{-1,1}){
-        double y=.46*i;
-        m.tube(Linen,{-13,y,roof-.03},{-13,y,roof+.24},.07);
-        m.tube(Iron,{-13,y,roof+.24},{-10.68,y,4.65+(roof-3.81)*.41},.043);
-        m.tube(Iron,{-10.68,y,4.65+(roof-3.81)*.41},{-12.78,y,5.24},.035);
-        m.tube(Alloy,{-12.8,y,roof+.24},{-10.72,y,4.54+(roof-3.81)*.41},.022);
-        m.tube(Iron,{-12.8,.79*i,5.255},{-12.8,1.02*i,5.14},.024);
-    }
-    m.box(Alloy,{-13,0,roof+.22},{.68,1.22,.105});
-    m.tube(Iron,{-12.8,-.8,5.26},{-12.8,.8,5.26},.04);
-}
-// The contact head stays at wire height as the roof height changes.
-// High-speed sets use a single articulated arm behind the wind shields.
-void expressCollector(Model& m,const Spec& s,double roof){
-    auto easeIn=[](double v){v=std::clamp(v,0.,1.);return v*v*(3.-2.*v);};
-    const double upper=roof+.284,joint=std::lerp(upper,5.214,.51);
-    m.box(Iron,{-13,0,roof+.052},{2.16,1.327,.169});
-    for(int side:{-1,1}){
-        for(double x:{-13.77,-12.31}){
-            double y=side*.506;
-            m.tube(Iron,{x,y,roof+.096},{x,y,upper+.069},.062,9);
-            for(int k=0;k<4;k++){
-                double z=roof+.153+k*.047;
-                m.tube(Linen,{x,y,z},{x,y,z+.027},.106,10);
-            }
-        }
-        m.box(Alloy,{-13,side*.506,upper+.068},{1.78,.105,.089});
-        // Aerodynamic baffles shield the base from the slipstream.
-        {
-            double h=s.series==Series::E5||s.series==Series::E6?.78:.447;
-            auto top=[&](double t,double y,double v){
-                double height=h*easeIn(t/.267)*easeIn((1.-t)/.246);
-                return V{-15.52+t*6.77,side*(1.065+y-.091*v),roof-.044+(.144+height)*v};
-            };
-            for(int i=0;i<22;i++){
-                double a=i/22.,b=(i+1)/22.;
-                for(double dy:{-.118,0.})
-                    m.quad(dy==0.?Body:Alloy,top(a,dy,0.),top(a,dy,1.),top(b,dy,1.),top(b,dy,0.));
-                m.quad(Silver,top(a,-.118,1.),top(b,-.118,1.),top(b,0.,1.),top(a,0.,1.));
-            }
-            for(double t:{0.,1.})m.quad(Alloy,top(t,0.,0.),top(t,0.,1.),top(t,-.118,1.),top(t,-.118,0.));
-        }
-        m.tube(Alloy,{-13.74,side*.408,upper+.116},{-11.043,side*.109,joint},.048,9);
-        m.tube(Iron,{-12.75,side*.399,upper+.141},{-11.117,side*.111,joint-.091},.024,8);
-        m.tube(Iron,{-11.041,side*.098,joint},{-12.849,side*.277,5.09},.039,8);
-        m.tube(Alloy,{-12.865,side*.28,5.092},{-12.865,side*.34,5.208},.025,9);
-        m.box(Iron,{-12.879,side*.353,5.207},{.316,.071,.055});
-        for(double dx:{-13.01,-12.752}){
-            m.tube(Alloy,{dx,side*.793,5.223},{dx,side*1.019,5.138},.023,9);
-            m.tube(Alloy,{dx,side*1.019,5.138},{dx,side*1.078,5.043},.018,8);
-        }
-    }
-    m.tube(Iron,{-13.73,-.51,upper+.119},{-13.73,.51,upper+.119},.079,10);
-    m.tube(Iron,{-11.048,-.18,joint},{-11.048,.18,joint},.083,12);
-    m.tube(Iron,{-12.865,-.305,5.09},{-12.865,.305,5.09},.043,10);
-    for(double dx:{-13.01,-12.752}){
-        m.box(Iron,{dx,0,5.232},{.064,1.646,.044});
-        m.box(Silver,{dx,0,5.257},{.049,1.652,.017});
-    }
-}
-
 // Untextured train glass uses the spare UV channel for the saloon light.
 // Negative U marks passenger panes, with a warmer lamp on older coaches.
 // Start after the nose so the cab windscreen and marker lights stay dark.
@@ -703,67 +641,6 @@ void splitCoach(Model& m,const Spec& spec,int sign,double height,double nose,Sea
         }
     }
 }
-void airUnit(Model& m,double x,double z,double len){
-    m.box(Alloy,{x,0,z+.123},{len,1.63,.31});
-    m.box(Zinc,{x,0,z+.282},{len-.085,1.57,.045});
-    for(int side:{-1,1}){
-        for(int i=0;i<12;i++)m.box(Iron,{x-len*.4+i*len*.073,side*.817,z+.163},{len*.04,.022,.14});
-        double cx=x+side*len*.234;
-        m.tube(Iron,{cx,0,z+.305},{cx,0,z+.318},.426,32);
-        for(int k=-5;k<=5;k++)m.box(Silver,{cx+k*.07,0,z+.322},{.011,.76,.009});
-    }
-}
-void roofEquipment(Model& m,const Spec& s,Car role,double h,bool collector){
-    double length=s.length();
-    if(s.series==Series::SevenStars){
-        // Low-profile air conditioning banks on the sleeping cars.
-        for(int i=0;i<5;i++)airUnit(m,-3.3-3.571*i,h-.093,2.06);
-        return;
-    }
-    if(s.steam()){
-        for(double x=3;x<length-1;x+=2.04){
-            m.tube(Iron,{-x,0,h-.03},{-x,0,h+.16},.154,16);
-            m.tube(Alloy,{-x,0,h+.16},{-x,0,h+.215},.199,16);
-        }
-        return;
-    }
-    if(s.series==Series::KiHa40){
-        for(int k=0;k<6;k++){
-            double x=-4.-k*2.67;
-            m.box(Iron,{x,0,h+.068},{.68,.58,.15});
-            m.box(Alloy,{x,0,h+.154},{.84,.741,.074});
-        }
-        m.tube(Iron,{-3.2,.58,h-.08},{-3.2,.58,h+.41},.087);
-        return;
-    }
-    if(s.series==Series::Doctor){
-        for(double x:{-13.,-18.}){
-            m.box(Paint,{x,0,h+.166},{2.56,1.42,.415});
-            m.box(Seal,{x+.967,0,h+.228},{.672,1.457,.177});
-            for(int k:{-1,1})m.tube(Seal,{x,k*.453,h+.392},{x,k*.453,h+.575},.115,12);
-        }
-    }else if(s.conventional()){
-        airUnit(m,s.scenic()?-8.6:-6.23,h,2.77);
-        if(role!=Car::Coach)airUnit(m,-length+.214*length,h,2.77);
-    }else if(s.series==Series::Zero){
-        for(int k=0;k<4;++k)airUnit(m,-9-k*3.58,h,2.71);
-    }
-    if(s.series==Series::Ginza || s.series==Series::Osaka || s.series==Series::Mizukaze)return;
-    if(collector && (role==Car::Coach || (role==Car::Lead && s.cars==2))){
-        // Keep the collector over a full-height roof on short formations.
-        Model rig;
-        if(s.conventional() || s.classic() || s.series==Series::Bullet100)pantograph(rig,h);
-        else expressCollector(rig,s,h);
-        double dx=s.series==Series::Doctor?4.4:role==Car::Lead?-6.5:0.;
-        for(auto& pair:rig.meshes){
-            auto& dest=m.meshes[pair.first];
-            uint32_t base=uint32_t(dest.vertices.size());
-            for(auto v:pair.second.vertices){v.x+=float(dx);dest.vertices.push_back(v);}
-            for(auto i:pair.second.indices)dest.indices.push_back(i+base);
-        }
-    }
-}
-
 // Flush access panels in the outer fairing. Use the actual cross-section
 // of the sill, including the two-storey coaches, for every vent slat.
 void bulletFairings(Model& m,const Spec& s,double start,bool split,int sign){
@@ -983,7 +860,8 @@ void bogies(Model& m,const Spec& s,Model& trucks,Car role){
 }
 }
 Model buildCar(Spec spec,Car role,CarBuild options){
-    const auto [animatedWiper,seats,separateChairs,trucks,collector,oneWay,doors,movingHandle]=options;
+    const auto [animatedWiper,seats,separateChairs,trucks,collector,oneWay,doors,movingHandle,arm]=options;
+    if(arm)arm->meshes.clear();
     if(seats)seats->clear();
     if(doors){
         *doors={};
@@ -1173,7 +1051,7 @@ Model buildCar(Spec spec,Car role,CarBuild options){
         }
         saloonGlass(m,spec,cabPanes);
         if(driving)cockpit(m,spec);
-        roofEquipment(m,spec,role,h,collector);
+        roofEquipment(m,spec,role,h,collector,arm);
         const bool connected=!spec.locomotive()&&!spec.splitLevel();
         auto endWall=[&](double edge){
             if(!connected){m.box(Linen,{edge,0,2.27},{.08,3.12,2.37});return;}
@@ -1210,6 +1088,7 @@ Model buildCar(Spec spec,Car role,CarBuild options){
         }
     }
     sizeBody(m,spec);
+    if(arm)sizeBody(*arm,spec);
     if(driving && !movingHandle)for(int j=0;j<controllerCount(spec,role);j++)
         m.mount(masterHandle(spec,j),handleFrame(spec,Motion{},false,j));
     if(!spec.conventional())openWheelWells(m,spec);
