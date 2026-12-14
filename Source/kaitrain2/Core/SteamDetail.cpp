@@ -47,6 +47,104 @@ void railings(Model& m,double height,int side){
     m.tube(Rust,post(-.313,.931,1.393),post(-.295,.931,1.393),.087,20);
 }
 
+// Boiler fittings are outside the smokebox door, below the cab sight lines.
+// Leave room between the running board and the swept envelopes of the rods.
+void auxiliaries(Model& m,const Spec& s,double r,double h){
+    const double L=s.nose();
+    const bool old=s.series==Series::Mogul || s.series==Series::Consolidation;
+    const bool heavy=s.series==Series::D51 || s.series==Series::C62;
+    // The feedwater heater sits across the pilot on these two classes.
+    if(s.series==Series::C57 || s.series==Series::C58){
+        m.tube(Paint,{-.659,-.817,1.729},{-.659,.817,1.729},.203,24);
+        for(double k:{-1.,1.}){
+            m.tube(Iron,{-.659,k*.667,1.729},{-.659,k*.713,1.729},.225,24);
+            m.tube(Iron,{-.659,k*.813,1.729},{-.659,k*.839,1.729},.174,20);
+            pipe(m,Paint,{-.658,k*.83,1.728},{-.616,k*1.152,1.72},{-1.425,k*.949,2.114},.061,6);
+        }
+    }else if(!old){
+        m.box(Paint,{-.993,0,1.613},{.323,1.002,.389});
+        m.box(Iron,{-.824,0,1.606},{.025,.84,.305});
+        m.box(Paint,{-.806,0,1.61},{.025,.777,.251});
+        m.tube(Alloy,{-.761,-.142,1.662},{-.761,.142,1.662},.018);
+        for(double y:{-.142,.142})m.tube(Alloy,{-.824,y,1.662},{-.76,y,1.662},.021);
+    }
+    for(double k:{-1.,1.}){
+        // Superheater line, split braces and curved sanding pipes from
+        // the high saddle down to the leading driving axle.
+        const double y=k*(r+.053);
+        const double z=h+r*.554;
+        const double x=-L*(old?.45:.554);
+        V line{-L+.283,k*(r*.845+.047),z};
+        m.tube(Iron,line,{-1.33,line.y,line.z},.038,8);
+        pipe(m,Iron,line,line+V{-.132,0,0},line+V{-.163,-.139*k,-.065},.038,5);
+        for(double a=1.54;a<L;a+=1.09){
+            m.tube(Alloy,{-a,line.y,z},{-a-.029,line.y,z},.049,8);
+            m.tube(Paint,{-a,line.y,z},{-a,line.y*.883,z-.055},.017,6);
+        }
+        for(double dir:{-1.,1.}){
+            double start=x+dir*.126;
+            V elbow{start+dir*.212,y,h-.024};
+            pipe(m,Iron,{start,k*.321,h+r+.129},{start+dir*.21,y,h+.675},elbow,.026,7);
+            pipe(m,old?Stripe:Iron,elbow,{start+dir*.32,y,2.311},
+                {start+dir*.794,k*1.049,1.657},.026,6);
+            m.tube(Alloy,elbow,elbow+V{0,0,.058},.046,6);
+        }
+        // Horizontal reservoir with end caps. The air pump on the
+        // opposite running board has a distinct finned silhouette.
+        double a=-L+1.646,offset=heavy?1.203:1.124;
+        double radius=heavy?.197:.169;
+        if(k>0){
+            const double b=s.series==Series::Consolidation?1.409:1.038;
+            double zc=1.832+radius;
+            m.tube(Paint,{a-b,k*offset,zc},{a+b,k*offset,zc},radius,24);
+            for(double dir:{-1.,1.}){
+                V p{a+dir*b,offset,zc};
+                m.tube(Iron,p,p+V{.038*dir,0,0},radius*.84,18);
+                m.tube(Stripe,p+V{.039*dir,0,0},p+V{.093*dir,0,0},.051,8);
+                m.tube(Iron,{a+dir*.693*b,offset,zc},{a+dir*.693*b+.071,offset,zc},radius+.012,20);
+                m.box(Iron,{a+dir*.693*b+.035,offset,1.836},{.11,.298,.124});
+                pipe(m,Iron,p+V{.086*dir,0,0},p+V{.351*dir,0,0},p+V{.241*dir,-.29,.195},.027,6);
+            }
+        }else{
+            const int count=heavy?2:1;
+            for(int j=0;j<count;j++){
+                double dx=a+.451*j;
+                V base{dx,k*offset,1.802};
+                auto cyl=[&](Surface mat,double z,double top,double rad,int sides=14){
+                    m.tube(mat,base+V{0,0,z},base+V{0,0,top},rad,sides);
+                };
+                cyl(Paint,0.,.857,.094);
+                cyl(Paint,.036,.412,.165);
+                cyl(Paint,.557,.843,.148);
+                for(int i=0;i<7;i++)cyl(Iron,.045+.048*i,.067+.048*i,.187);
+                for(double z:{.395,.541,.788})cyl(Iron,z,z+.043,.173);
+                cyl(Stripe,.853,.909,.073,8);
+                pipe(m,Iron,base+V{0,0,.889},base+V{0,0,1.118},{dx+.445,y,h+.161},.041,6);
+                pipe(m,Paint,base+V{0,-.132,.247},base+V{0,-.391,.038},base+V{.311,-.185,-.086},.031,5);
+            }
+            pipe(m,Stripe,{-L+.018,y,2.4},{a-.466,k*1.318,2.422},{a,k*offset,2.377},.022,8);
+        }
+        if(old){
+            // Curved splasher and bright step up onto the higher footboard.
+            auto p=[&](int i,double edge){
+                double u=i/12.;
+                return V{-.841-u*1.221,k*edge,1.549+.237*u*u*(3.-2.*u)};
+            };
+            for(int i=0;i<12;i++){
+                m.quad(Paint,p(i,.913),p(i+1,.913),p(i+1,1.425),p(i,1.425));
+                m.beam(Silver,p(i,1.425),p(i+1,1.425),.034,.063);
+            }
+            const double height=h-.264;
+            m.box(Paint,{-2.126,k*1.118,(height+1.753)*.5},{.399,.453,height-1.753});
+            m.box(Iron,{-2.126,k*1.118,height},{.451,.518,.069});
+            for(double dy:{-.112,.112}){
+                V a{-2.127,k*(1.118+dy),height};
+                m.tube(Stripe,a,a+V{0,0,.132},.066,10);
+            }
+        }
+    }
+}
+
 // An original winter-service plate. Raised gold rim and a crane over
 // a marsh, cut into two enamelled panels on the front of the C11.
 void winterPlate(Model& m,double z){
@@ -78,38 +176,6 @@ void winterPlate(Model& m,double z){
     }
     for(double y:{-.109,.109})m.box(Iron,{-.867,y,z},{.232,.041,.689});
 }
-void cabPlate(Model& m,V origin,V normal,V right,int side){
-    // Cast characters on a blackened brass plate. The cab and smokebox
-    // mountings use the same local axes.
-    const double scale=side?.89:1.;
-    const auto p=[&](double x,double y,double z){
-        return origin+normal*x+right*(y*scale)+V{0,0,z*scale};
-    };
-    auto panel=[&](double x,double r,double h,Surface mat){
-        m.quad(mat,p(x,-r,-h),p(x,r,-h),p(x,r,h),p(x,-r,h));
-    };
-    panel(0,.423,.139,Rubber);
-    panel(.006,.411,.128,Stripe);
-    panel(.01,.395,.114,Seal);
-    const auto line=[&](double x,double y,double a,double b,double size){
-        m.beam(Stripe,p(.017,x,y),p(.017,a,b),size,size);
-    };
-    for(int i=0;i<14;i++){
-        const auto arc=[&](int n){
-            const double a=.68+n*(2*pi-1.36)/14.;
-            return p(.017,-.306+.049*std::cos(a),.078*std::sin(a));
-        };
-        m.tube(Stripe,arc(i),arc(i+1),.012,6);
-    }
-    for(double c:{-.192,-.081,.101,.321}){
-        line(c,-.079,c,.078,.022);
-        line(c,.078,c-.031,.048,.018);
-        line(c-.036,-.078,c+.035,-.078,.017);
-    }
-    line(.158,.077,.247,.077,.021);
-    line(.247,.077,.191,-.08,.022);
-    for(double x:{-.373,.373})m.tube(Iron,p(.012,x,.0),p(.03,x,.0),.011,6);
-}
 } // namespace
 
 
@@ -127,6 +193,16 @@ void steamDetails(Model& m,const Spec& s){
         for(double z:{.947,1.177})m.tube(Iron,{-.325,i*.131,z},{-.284,i*.131,z},.029,7);
     }
     m.tube(Seal,{-.087,0,.607},{-.087,0,.983},.092,14);
+    m.box(Iron,{-.358,0,.85},{.612,.386,.317});
+    m.box(Seal,{-.208,0,.839},{.187,.458,.392});
+    m.box(Iron,{.012,0,.786},{.323,.312,.266});
+    m.beam(Paint,{-.015,-.086,.77},{.233,-.172,.77},.16,.211);
+    m.tube(Iron,{.19,-.13,.649},{.19,-.13,.903},.099,10);
+    m.tube(Alloy,{-.151,-.854,1.195},{-.151,.796,1.195},.02,8);
+    m.tube(Iron,{-.162,.216,1.195},{-.156,.019,.881},.022,8);
+    for(double y:{-.791,-.259,.259,.736}){
+        m.tube(Paint,{-.322,y,1.195},{-.137,y,1.195},.034,8);
+    }
     m.box(Paint,{.141,.169,.757},{.33,.161,.279});
     m.box(Paint,{.285,.091,.757},{.122,.173,.234});
     m.box(Iron,{.241,-.158,.765},{.145,.147,.243});
@@ -135,6 +211,13 @@ void steamDetails(Model& m,const Spec& s){
 
     for(int k:{-1,1}){
         railings(m,2.191,k);
+        // Rocker trunnion under the running board. The reach rods pass
+        // on the outside and the main connecting rod passes inside it.
+        V pivot=rockerBearing(-g.first-g.spacing,g.radius,k);
+        m.tube(Iron,pivot-V{0,k*.159,0},pivot,.074,14);
+        for(double dx:{-.275,.275})
+            m.beam(Paint,pivot-V{0,k*.066,0},{pivot.x+dx,k*1.277,1.651},.069,.075);
+        m.tube(Iron,{-2.663,k*1.236,g.radius+.498},{-2.532,k*1.236,g.radius+.498},.081,12);
         for(int j=0;j<g.drivers;j++){
             const double x=-g.first-j*g.spacing;
             const double y=k*.902;
@@ -204,8 +287,11 @@ void steamDetails(Model& m,const Spec& s){
             pipe(m,j==2?Alloy:Iron,{-2.047,k*1.428,z},{-1.753,k*1.481,z+.54},{-1.716,k*1.211,1.768},.021);
         }
     }
-    if(!winter)return;
-    cabPlate(m,{-.868,0,h+.361},{1,0,0},{0,1,0},0);
+    if(!winter){
+        auxiliaries(m,s,r,h);
+        return;
+    }
+
     winterPlate(m,h-.262);
 
 
@@ -226,20 +312,6 @@ void steamDetails(Model& m,const Spec& s){
         const double y=k*1.356;
         m.tube(Paint,{-L+.31,k*1.524,4.047},{-L-2.86,k*1.524,4.047},.056);
         m.tube(Iron,{-L-2.6,k*1.444,4.047},{-L-2.6,k*1.444,1.183},.033);
-        for(double z:{2.298,3.281}){
-            m.beam(Paint,{-L,k*1.455,z},{-L-.981,k*1.455,z},.122,.073);
-            m.beam(Iron,{-L+.024,k*.718,z+.417},{-L+.024,k*1.37,z+.417},.073,.062);
-        }
-        for(double x:{-.036,-.886,-.932})
-            m.beam(Paint,{-L+x,k*1.452,2.28},{-L+x,k*1.452,3.33},.089,.09);
-        for(double z:{1.332,2.238,3.372,3.983}){
-            const double width=z>3?2.503:.855;
-            for(double x=.108;x<width;x+=.135){
-                V p{-L-x,k*1.448,z};
-                m.tube(Iron,p,p+V{0,k*.023,0},.018,6);
-            }
-        }
-        cabPlate(m,{-L-.487,k*1.462,2.011},{0,double(k),0},{-double(k),0,0},k);
         // Tank seams, inspection hatches, feed water pipes and handrail.
         for(double z:{1.86,2.214,2.683}){
             for(int j=0;j<=33;j++){

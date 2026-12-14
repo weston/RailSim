@@ -1,5 +1,5 @@
-// Original dashboard artwork. Geometry and UV regions live in cockpit()
-// in Vehicle.cpp. The web player refreshes only the active cab. The other
+// Original dashboard artwork. Vehicle.cpp and SteamBoiler.cpp select the
+// gauges. The web player refreshes only the active cab. The other
 // renderers can use a single atlas captured by instruments-build.mjs.
 export function paintPanel(canvas, state = {}, displaysOnly = false) {
   const width = displaysOnly ? 512 : 1024;
@@ -190,5 +190,35 @@ export function paintPanel(canvas, state = {}, displaysOnly = false) {
   text('クハ E233', 149, 38 + 320, 31, '#1d2528', 'center', 282);
   rect(8, 365, 281, 58, '#151f24');
   text('K T   0 1', 149, 410, 48, '#f2eee1', 'center', 235);
+  // Enamel faces below the switch bank. The needle in front of the
+  // speedometer is a separate rotating part in all three renderers.
+  for (const pressure of [false, true]) {
+    c.save();
+    c.translate(pressure ? 643 : 418, 410);
+    const ink = '#20231e';
+    const porcelain = c.createRadialGradient(-11, -15, 27, 0, 0, 97);
+    porcelain.addColorStop(0, '#fef5d9');
+    porcelain.addColorStop(0.85, '#ece0bc');
+    porcelain.addColorStop(1, '#908068');
+    round(0, 0, 97, porcelain);
+    round(0, 0, 91, ink);
+    round(0, 0, 89, porcelain);
+    for (let i = 0; i <= 40; i++) {
+      const a = ((124 - (248 * i) / 40) * Math.PI) / 180;
+      const major = i % 4 === 0;
+      const paint = i > (pressure ? 32 : 24) ? '#a73624' : ink;
+      c.save();
+      c.rotate(-a);
+      rect(major ? -1.7 : -0.95, -89, major ? 3.4 : 1.9, major ? 13 : i % 2 ? 6 : 9, paint);
+      c.restore();
+      if (major) {
+        text(i * (pressure ? 0.5 : 5), -61 * Math.sin(a), -61 * Math.cos(a) + 5, 14, paint, 'center', 24);
+      }
+    }
+    text(pressure ? 'kg/cm²' : 'km/h', 0, 39, 16, ink, 'center');
+    rect(-18, 49, 36, 1.5, ink);
+    text('K T', 0, 66, 12, ink, 'center');
+    c.restore();
+  }
   return canvas;
 }

@@ -4,6 +4,56 @@
 #include "Engines.h"
 #include "CabDetail.h"
 
+static void checkValveGear(const std::vector<Mechanism>& gear,int side){
+    auto get=[&](Part kind)->const Mechanism&{
+        for(const auto& piece:gear)if(piece.kind==kind && piece.side==side)return piece;
+        assert(false && "Missing steam linkage");
+        return gear.front();
+    };
+    const auto& main=get(Part::ConnectingRod);
+    const auto& arm=get(Part::ReturnCrank);
+    const auto& eccentric=get(Part::EccentricRod);
+    const auto& rocker=get(Part::ExpansionLink);
+    const auto& rod=get(Part::RadiusRod);
+    const auto& valve=get(Part::Valve);
+    V bearing=rockerBearing(main.x,main.radius,side);
+    double low=0.,high=-100.;
+    for(int step=-180;step<=180;step++){
+        double distance=main.radius*step*pi/180.;
+        auto pin=main.pose(distance).origin;
+        pin.y=bearing.y;
+        auto a=arm.pose(distance),e=eccentric.pose(distance),b=rocker.pose(distance);
+        auto c=rod.pose(distance),v=valve.pose(distance);
+        assert((a.origin-pin).norm()<1e-8);
+        assert((a.point({-.414*main.radius,0,.138*main.radius})-e.origin).norm()<1e-8);
+        assert((e.point({eccentric.length,0,0})-b.origin).norm()<1e-8);
+        assert((b.point({rockerPin,0,0})-bearing).norm()<1e-8);
+        assert((b.point({rocker.length,0,0})-c.origin).norm()<1e-8);
+        assert((c.point({rod.length,0,0})-v.origin).norm()<1e-8);
+        assert(std::abs(v.origin.z-main.radius-.498)<1e-8);
+        low=std::min(low,v.origin.x);
+        high=std::max(high,v.origin.x);
+    }
+    assert(high-low>.054 && high< -2.93 && low> -3.24);
+}
+
+static void checkSteamFace(const Spec& s,const Model& body){
+    auto& atlas=body.meshes.at(Panel).vertices;
+    int points=0;
+    V sum{};
+    for(auto v:atlas){
+        const double u=v.u*1024.-(v.y>0?418:643),w=v.v*512.-410;
+        assert(std::abs(std::hypot(u,w)-95.)<.001);
+        if(v.y>0){
+            points++;
+            sum=sum+V{v.x,v.y,v.z};
+        }
+    }
+    assert(points==192 && atlas.size()==384);
+    assert((sum*(1./points)-speedDial(s)-V{.007,0,0}).norm()<.0001);
+    assert(dialRange(s)==200);
+}
+
 static void checkGear(Spec s){
     auto gear=mechanism(s,Car::Lead);
     int drivers=0;
@@ -38,6 +88,7 @@ static void checkGear(Spec s){
     if(s.steam()){
         const int counts[]={4,3,3,3,3,3,4};
         assert(drivers==counts[int(s.series)-int(Series::D51)]);
+        for(int side:{-1,1})checkValveGear(gear,side);
     }else assert(!drivers);
 }
 // Check the winding as well as the normal. A mirrored strip with the old
@@ -162,6 +213,7 @@ static void checkFleet(){
             if(!variation.conventional())checkStreamliner(variation);
             Seating seats;
             auto body=buildCar(variation,Car::Lead,false,&seats);checkMesh(body);
+            if(variation.steam())checkSteamFace(variation,body);
             if(variation.locomotive() || variation.freight())assert(seats.empty());
             for(auto& a:seats){
                 // Half the 1.26 m clear opening plus an adult shoulder.

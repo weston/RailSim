@@ -137,6 +137,23 @@ void Model::decal(Surface surface,V a,V b,V c,V d,double u0,double v0,double u1,
     q[0].u=q[1].u=float(u0);q[2].u=q[3].u=float(u1);
     q[0].v=q[3].v=float(v0);q[1].v=q[2].v=float(v1);
 }
+void instrumentFace(Model& m,V center,double radius,double u,double v,double pixels){
+    // Pair the top and bottom halves to keep the printed dial circular and
+    // stay inside the selected tile, including at the cardinal points.
+    auto point=[&](double a,int side){
+        return center+V{0,radius*std::cos(a),side*radius*std::sin(a)};
+    };
+    for(int k=0;k<48;k++){
+        const double a=(k+.001)*pi/48.,b=(k+.999)*pi/48.;
+        m.quad(Panel,point(a,1),point(a,-1),point(b,-1),point(b,1));
+        auto& vertices=m.meshes[Panel].vertices;
+        for(size_t j=vertices.size()-4;j<vertices.size();j++){
+            auto& vertex=vertices[j];
+            vertex.u=float((u-pixels*(vertex.y-center.y)/radius)/1024.);
+            vertex.v=float((v-pixels*(vertex.z-center.z)/radius)/512.);
+        }
+    }
+}
 static void block(Model& m,Surface s,V o,V a,V b,V c) {
     auto pair=[&](V x,V y,V z){
         m.quad(s,o+z-x-y,o+z+x-y,o+z+x+y,o+z-x+y);

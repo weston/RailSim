@@ -85,6 +85,8 @@ The historical trains draw on the [Shinkansen design timeline](https://www.jttri
 
 For the [steam roster](Captures/Steam.png), the numbers count leading, driving and trailing wheels. The coupled rods, crossheads and pistons follow wheel phase. Try the whistle from the cab, then watch the [D51 from outside](Captures/SteamChase.png). The boiler length control moves the cab and boarding position together. The tender shares the locomotive frame. The C11 carries its supplies on the engine. References include the [Kyoto Railway Museum roundhouse](https://www.kyotorailwaymuseum.jp/enjoying/watching/vehicle/roundhouse-platform/), [JSME historical examples](https://www.jstage.jst.go.jp/article/jsmetsd/2006/0/2006_55/_pdf#page=2) and [C11 description](https://www.kurogane-rail.jp/kurogane-doc/sl/elococ11.html).
 
+The cast numbers and fittings take cues from [preserved engines at Kyoto](https://www.kyotorailwaymuseum.jp/enjoying/watching/vehicle/list/) and [photographs from Umekoji](https://kanorail.com/umekouji/umekouji.htm). Each side has a return crank, eccentric rod, swinging link, radius rod and sliding valve spindle. The linkage models a single cutoff setting. The cab speedometer follows the simulated train speed. The second gauge is decorative. The C58 carries a pair of folded flags and the C11 wears an original crane plate.
+
 | ID | City & local | Detail |
 | ---: | --- | --- |
 | 27 | [JNR 103 Series](../Art/Fleet/103.jpg) | Green front, split panes, center lights |

@@ -202,6 +202,14 @@ try {
       check(core.command('select', i), 'Unknown model');
       const cars = core.assemble(0);
       check(cars.length === model.cars, 'Wrong count for ' + model.code);
+      if (model.code === 'D51') {
+        const parts = cars[0].parts;
+        const drivers = parts.slice(1, 5);
+        check(
+          drivers.every((driver) => driver === drivers[0]) && drivers[0] !== parts[0],
+          'D51 wheelsets should share one driving wheel mesh, separate from the pilot',
+        );
+      }
       const seats = cars.reduce((sum, c) => sum + (c.seats?.length ?? 0) / 4, 0);
       check(model.freight ? !seats : seats > 0, 'Invalid seating on ' + model.code);
       if (model.code === 'N700S') check(seats === model.capacity, 'Unmatched N700S capacity');
