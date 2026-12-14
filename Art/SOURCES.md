@@ -51,6 +51,8 @@ For steam wheel centres, compare the [spoked and box wheel diagrams](https://www
 
 The early Shinkansen desks use original geometry, enamel scales and lettering. The horizontal speedometer and brake controller follow the [0 Series description](https://skp.my.coocan.jp/tec0rep/5-5.htm) and [museum cab photographs](https://nukezo.sakura.ne.jp/2023/04/15/0_nagoya_1/). Compare the handles and instrument surround with those of the [preserved 200 Series](https://nukezo.sakura.ne.jp/2023/02/20/200railwaymuseum/). The three cabs use a common 300 km/h scale for play. The 100 Series uses an adaptation of the same layout.
 
+The older commuter and diesel desks draw on [Kuha 103-235](https://commons.wikimedia.org/wiki/File:JNR_Tc103-235cab.jpg), [KiHa 40-1755](https://commons.wikimedia.org/wiki/File:Kiha40-1755_Cab.jpg), the [KiHa 40 instrument faces](https://commons.wikimedia.org/wiki/File:Meters_of_kiha_40_(14894619647).jpg) and [DD51 cab photographs](https://2427junction.com/thailandreportjrhdd51.html). The 201 uses a five-gauge variation. The models, controller positions, scales, working card and artwork are original game interpretations. Reference images are not redistributed.
+
 ## Passenger characters
 
 `Commuters.bin`, `Commuters.png`, `Outfits.bin` and `Outfits.jpg` are game-specific adaptations of [MakeHuman Community core assets](https://www.makehumancommunity.org/about/license.html), released under [CC0](https://creativecommons.org/publicdomain/zero/1.0/). The mesh and material headers credit Data Collection AB, Joel Palmius and Jonas Hauquier. The source pack lists MakeHuman System as contributor.

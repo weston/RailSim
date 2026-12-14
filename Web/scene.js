@@ -103,7 +103,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
   }
   const panelCanvas = paintPanel(document.createElement('canvas'));
   const instruments = new T.CanvasTexture(panelCanvas);
-  const labels = ['code', 'auto', 'cars', 'open', 'freight', 'manifest'];
+  const labels = ['code', 'auto', 'cars', 'open', 'freight', 'manifest', 'from', 'to', 'km'];
   const analogue = new Set(['0', '100', '200', '103', '201', 'KiHa40', 'DD51']);
   const meterOffset = new T.Vector2(256, 240);
   instruments.colorSpace = T.SRGBColorSpace;
@@ -135,6 +135,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       km,
       position: reverse ? km - s.position / 1000 : s.position / 1000,
       code: m.code,
+      analogue: analogue.has(m.code) || m.family === 1,
       limit: s.design.speed,
       freight: s.design.freight,
       cars: s.design.cars,
@@ -149,8 +150,14 @@ export async function createScene(canvas, core, catalog, progress, initial) {
     // Avoid a 1024 x 512 canvas upload every eighth of a second while
     // waiting at the platform with identical readings.
     if (lastReadings && Object.keys(readings).every((key) => readings[key] === lastReadings[key])) return;
-    if (analogue.has(m.code) && lastReadings?.code === m.code) {
-      // A sliding speed indicator moves with the 3D train. Only repaint
+    if (
+      analogue.has(m.code) &&
+      lastReadings?.code === m.code &&
+      lastReadings.from === readings.from &&
+      lastReadings.to === readings.to &&
+      lastReadings.km === km
+    ) {
+      // The speed pointer moves with the 3D train. Only repaint
       // the five little dials, and only when one of their inputs changed.
       if (['speed', 'acceleration', 'open'].some((key) => lastReadings[key] !== readings[key])) {
         if (!meters) {

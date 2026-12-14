@@ -417,14 +417,20 @@ Camera Journey::camera()const {
     if(view==View::Driver){
         eye={-(direction<0?train.rearNose():train.nose())-.29,train.conventional()?.56:.22,3.092+train.cabRise()};
         // A forward driving posture opens the sight line past the desk.
-        if(line&&line->outing&&train.commuter()){eye.x+=.41;eye.z+=.065;}
+        if(line&&line->outing&&train.commuter()){
+            // Leave the whole dial above the phone controls in a deep
+            // instrument hood. Newer cars have a lower desk and wider glass.
+            bool deep=train.series==Series::JNR103 || train.series==Series::JNR201;
+            eye.x+=deep?.139:.41;
+            eye.z+=.065;
+        }
         if(train.series==Series::Rapit)eye.z-=.116;
         if(train.series==Series::GSE || train.series==Series::VSE){
             eye.z-=.085;
             eye.y=.22;
         }
         if(train.category()==Group::Local && train.series!=Series::E233){
-            if(train.series==Series::KiHa40)eye.x+=.441;
+            if(train.series==Series::KiHa40)eye.x+=.142;
             if(train.series==Series::JNR103||train.series==Series::KiHa40)eye.y=.797;
             if(train.series==Series::Ginza)eye.y=.648;
             if(train.series==Series::JNR201||train.series==Series::JR205)eye.y=.406;

@@ -65,7 +65,8 @@ PBR material(Surface id,const Spec& spec) {
         {"DriftShade",0x8395a9,.02,.91},
         {"Girder",0x67736c,.45,.56},
         {"Carmine",0xb2302e,.24,.39},
-        {"CabTurquoise",0x338987,.21,.332}
+        {"CabTurquoise",0x338987,.21,.332},
+        {"CabGreen",0x3d665b,.19,.429}
     };
     static_assert(sizeof(table)/sizeof(PBR)==Count);
     PBR result=table[id];

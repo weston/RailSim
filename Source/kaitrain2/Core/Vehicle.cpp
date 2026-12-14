@@ -412,9 +412,15 @@ void cockpit(Model& m,const Spec& spec) {
     const bool touring=spec.scenic() || spec.series==Series::Sunrise || spec.series==Series::E259;
     double L=spec.nose(),rise=deskRise(spec);
     bool vintage=spec.series==Series::KiHa40 || spec.series==Series::JNR103 || spec.series==Series::JNR201 || spec.steam() || spec.series==Series::DD51;
-    Surface dash=vintage?Moss:suburban?Iron:spec.commuter()?Alloy:Console;
+    Surface dash=suburban?Iron:spec.commuter()?Alloy:Console;
     std::map<Surface,size_t> offsets;
     for(auto& entry:m.meshes)offsets[entry.first]=entry.second.vertices.size();
+    auto raise=[&](){
+        if(rise!=0)for(auto& pair:m.meshes){
+            auto& vertices=pair.second.vertices;
+            for(size_t i=offsets[pair.first];i<vertices.size();i++)vertices[i].z+=float(rise);
+        }
+    };
     if(upstairs){
         m.box(Console,{-L+1.512,0,2.554},{.89,2.408,.351});
     }else m.box(suburban?Zinc:Console,{-L+1.56,0,1.965},{.96,spec.conventional()?2.59:1.976,1.53});
@@ -427,6 +433,12 @@ void cockpit(Model& m,const Spec& spec) {
             for(int j=0;j<8;j++)
                 m.box(Rubber,{x+.044,.846*i,2.427+.03*j},{.014,.626,.014});
         }
+    }
+    if(vintage){
+        vintageDesk(m,spec);
+        seat(m,-L+.29,meterOffset(spec));
+        raise();
+        return;
     }
     if(touring){
         // A partition above the vestibule and a pair of driver's headrests
@@ -460,20 +472,8 @@ void cockpit(Model& m,const Spec& spec) {
         V center=gauge+V{.004,0,0};
         m.beam(mark>33?RedLight:Light,center+radial*(mark%4?.114:.099),center+radial*.126,.003,.003);
     }
-    for(double y:{-.785,-.267,meterOffset(spec)>.5?.22:spec.series==Series::JNR201?.934:.715}){
+    for(double y:{-.785,-.267,meterOffset(spec)>.5?.22:.715}){
         double dx=-L+.973;
-        if(vintage){
-            for(double offset:{-.108,.108}){
-                V dial{dx,y+offset,2.724};
-                m.tube(Iron,dial+V{-.034,0,0},dial+V{.049,0,0},.102,32);
-                m.tube(Alloy,dial+V{-.042,0,0},dial+V{-.033,0,0},.094,32);
-                instrumentFace(m,dial+V{-.044,0,0},.089,643,410,95);
-                m.beam(Rubber,dial+V{-.05,0,0},dial+V{-.05,.064*std::sin(y*6+offset),.052},.005,.006);
-                m.tube(Iron,dial+V{-.055,0,0},dial+V{-.045,0,0},.009,9);
-            }
-            m.box(Oak,{dx-.037,y,2.547},{.434,.421,.04});
-            continue;
-        }
         int monitor=y>0?0:y>-.5?1:2;
         double u=double(monitor)*.25;
         auto label=[&](double x,double z,double w,double h,double top,double bottom){
@@ -490,7 +490,7 @@ void cockpit(Model& m,const Spec& spec) {
                 m.tube(Alloy,screw,screw+V{.003,0,0},.0036,8);
             }
         }
-        label(dx-.029,2.527,.199,.019,169,207);
+        label(dx-.029,2.527,.199,.019,148,172);
         for(int j=0;j<5;j++){
             V key{-L+.851,y+.08*j-.16,2.478};
             m.tube(Seal,key,key+V{0,0,.009},.029,12);
@@ -498,7 +498,7 @@ void cockpit(Model& m,const Spec& spec) {
             m.tube(j==1?RedLight:j==4?Display:Silver,key+V{0,0,.021},key+V{0,0,.027},.019,12);
         }
     }
-    if(!vintage){
+    {
         // Vents, annunciators, recessed edges and an engraved desk plate.
         for(int i=0;i<14;i++)m.box(Rubber,{-L+.988,-.017,2.562+i*.019},{.019,.071,.007});
         for(int side:{-1,1}){
@@ -544,10 +544,7 @@ void cockpit(Model& m,const Spec& spec) {
         m.box(Fabric,{-L-.25,.56,2.216},{.136,.486,.457});
         m.box(Rubber,{-L+.047,.56,2.135},{.456,.494,.124});
     }
-    if(rise!=0)for(auto& pair:m.meshes){
-        auto& vertices=pair.second.vertices;
-        for(size_t i=offsets[pair.first];i<vertices.size();i++)vertices[i].z+=float(rise);
-    }
+    raise();
     if(suburban)suburbanCab(m,spec);
 }
 void pantograph(Model& m,double roof){

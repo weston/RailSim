@@ -12,7 +12,7 @@ enum Surface {
     Enamel, BeamShadow, Cable, Pier, Catwalk, Highway, Beacon, DeckLamp,
     Resin, WebSteel, Cladding, Skylight, PlantGlass, PlantLight, Crane, Robot, Walkway,
     ShopSign, BayMark, Snow, Rime, Ice, River, Reed, DriftShade, Girder, Carmine,
-    CabTurquoise, Count
+    CabTurquoise, CabGreen, Count
 };
 struct PBR { const char* name; unsigned rgb; float metal,rough,alpha=1,glow=0; const char* map=""; };
 PBR material(Surface id,const Spec& spec);
@@ -71,6 +71,7 @@ Model buildDrivers(WheelCentre centre,double radius);
 Model buildCrossing(const Corridor& line,int sector);
 void rigging(Model&,const Corridor& line,int segment);
 void classicDesk(Model& m,const Spec& spec);
+void vintageDesk(Model& m,const Spec& spec);
 Model buildPointer(const Spec& s);
 // Driver's instrument atlas, specified in pixels on the 1024 x 512 sheet.
 void instrumentFace(Model&,V center,double radius,double u,double v,double pixels);

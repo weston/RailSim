@@ -11,6 +11,32 @@ export async function rideSpeeds(page, engine) {
     const { Group, Matrix4, Vector3 } = await import('three');
     const core = await (await import('./core.mjs')).default();
     const { models } = core.catalogue();
+    const { paintPanel } = await import('./instruments.js');
+    const desk = {
+      code: 'DD51',
+      speed: 47,
+      acceleration: 0.82,
+      from: 'Tokyo',
+      to: 'Yokohama',
+      km: 1.6,
+      analogue: true,
+    };
+    const draw = (state, part = false) =>
+      paintPanel(document.createElement('canvas'), state, part).getContext('2d');
+    const pixels = (ctx, x, y, w, h) => ctx.getImageData(x, y, w, h).data;
+    const changes = (a, b) => a.reduce((n, v, i) => n + (Math.abs(v - b[i]) > 8 ? 1 : 0), 0);
+    const panel = draw(desk),
+      full = pixels(panel, 256, 240, 360, 72);
+    const meters = (state) => pixels(draw(state, 'meters'), 0, 0, 360, 72);
+    const card = (ctx) => pixels(ctx, 0, 203, 768, 32);
+    const braking = { ...desk, acceleration: -1.25 };
+    if (changes(full, meters(desk)) > full.length * 0.02 || changes(meters(desk), meters(braking)) < 100)
+      throw Error('Instrument patch disagrees with the full dashboard or does not respond to braking');
+    if (
+      changes(card(panel), card(draw(braking))) > 0 ||
+      changes(card(panel), card(draw({ ...desk, from: desk.to, to: desk.from }))) < 100
+    )
+      throw Error('Trip card should update on reversal and stay still under braking');
     if (core.showModel(models.length) !== null || core.modelPose(0, 0) !== null)
       throw Error('Unknown train in showroom');
     return models.map((m, index) => {

@@ -31,6 +31,8 @@ Clearances, axle spacing and equipment are adapted to the shared track gauge and
 
 Drive a **0 Series**, **100 Series** or **200 Series** and watch the red pointer travel along the cream speed scale. A tick is 5 km/h. The gauges on either side respond to braking and power in the browser. The main pointer shows simulated speed in all builds. Secondary readings are illustrations of how the controls affect the train, and use printed faces on native builds. See [cab design references](../Art/SOURCES.md#cab-instruments).
 
+The 103, 201 and KiHa 40 have four, five and three dials respectively in front of the driver. The diesels also have an engine speed gauge. Try a DD51 on the Tokyo shuttle. In the browser cab, the card beside the speedometer shows the two stations and the distance for that ride. Check the other direction after **Drive back**.
+
 ## Shinkansen lengths
 
 ![A 16-car N700S leaving a tunnel on the Tokaido Shinkansen in Fly view](Captures/N700S-Tokaido.jpg)
