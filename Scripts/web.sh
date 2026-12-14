@@ -46,6 +46,7 @@ if [[ "$mode" == package || "$mode" == profile || "$mode" == test* || "$mode" ==
     cp "$three"/build/three.{module,core}.min.js "$out/vendor/"
     cp Web/node_modules/fflate/LICENSE "$out/vendor/FFLATE-LICENSE.txt"
     cp "$three"/LICENSE "$out/vendor/THREE-LICENSE.txt"
+    rm -f "$out/shonan.js"
     cp Web/*.js Web/*.css Web/index.html Web/*.webmanifest Web/icon-*.png "$out/"
     node Web/assets-build.mjs
     # Publish only the verified packed versions and remove the former web loader.

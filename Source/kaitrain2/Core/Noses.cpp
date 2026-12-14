@@ -1,4 +1,5 @@
 #include "Geometry.h"
+#include "CabDetail.h"
 #include <algorithm>
 
 namespace rail {
@@ -261,6 +262,7 @@ void streamlined(Model& m,const Spec& spec,bool rear){
         }
     }
 }
+}
 // Original five-row light matrix. A short route name stays readable from the platform.
 void destination(Model& m,const char* text,double x,double z,double cell){
     static constexpr int glyphs[][5]={
@@ -275,24 +277,23 @@ void destination(Model& m,const char* text,double x,double z,double cell){
         if(glyphs[text[i]-'A'][row] & (4>>col))
             m.box(Light,{x+.024,cell*(i*4+col-count*2+1),z+(2-row)*cell},{.004,cell*.76,cell*.76});
 }
+namespace {
 void conventional(Model& m,const Spec& s,bool rear){
     bool local=s.series==Series::KiHa40,airport=s.series==Series::E259,sleep=s.series==Series::Sunrise;
-    bool loop=s.series==Series::E235;
     bool old=s.series==Series::JNR103,orange=s.series==Series::JNR201,
          steel=s.series==Series::JR205,ginza=s.series==Series::Ginza,oct=s.series==Series::Osaka;
     double L=s.nose(),rise=s.cabRise(),height=s.roof();
-    double base=local?.98:.92, lower=2.15+rise,upper=(s.series==Series::E233?3.386:3.335)+rise;
-    double taper=s.series==Series::M250?.873:s.series==Series::EH500?.19:old?.12:orange?.15:steel?.22:ginza?.34:oct?.44:airport?.64:sleep?.52:local?.24:loop?.28:.42;
+    double base=local?.98:.92, lower=2.15+rise,upper=3.335+rise;
+    double taper=s.series==Series::M250?.873:s.series==Series::EH500?.19:old?.12:orange?.15:steel?.22:ginza?.34:oct?.44:airport?.64:sleep?.52:local?.24:.42;
     auto front=[&](double y,double z){
         double corner=1-std::sqrt(std::max(0.,1-std::pow(y/1.65,2)));
-        double rake=(s.series==Series::M250?.733:s.series==Series::EF210?.354:s.series==Series::EH500?.143:old?.005:orange?.063:steel?.091:ginza?.035:oct?.115:sleep?.62:airport?.42:loop?.06:local?.04:.235)*ease((z-lower+.35)/1.83);
+        double rake=(s.series==Series::M250?.733:s.series==Series::EF210?.354:s.series==Series::EH500?.143:old?.005:orange?.063:steel?.091:ginza?.035:oct?.115:sleep?.62:airport?.42:local?.04:.235)*ease((z-lower+.35)/1.83);
         return V{-taper*corner-rake-.05*ease((1.31-z)/.38),y,z};
     };
     auto normal=[&](double y,double z){
         return (front(y+.0001,z)-front(y-.0001,z)).cross(front(y,z+.0001)-front(y,z-.0001)).unit();
     };
-    const bool e233=s.series==Series::E233;
-    const double levels[]={base,1.19,e233?1.38:1.33,e233?1.566:1.57,e233?1.775:1.78,lower-.09,lower,upper,upper+.06,height-.36};
+    const double levels[]={base,1.19,1.33,1.57,1.78,lower-.09,lower,upper,upper+.06,height-.36};
     auto widthAt=[&](int j){return 1.65*std::sin((j-32)*pi/64.);};
     for(int j=0;j<64;++j){
         double a=widthAt(j),b=widthAt(j+1),y=std::abs((a+b)*.5);
@@ -307,8 +308,7 @@ void conventional(Model& m,const Spec& s,bool rear){
             else if(orange || ginza)mat=i>3?Seal:Paint;
             else if(steel)mat=i==3?Paint:i>3?Seal:Body;
             else if(oct)mat=i>1 && y<1.42?Seal:Body;
-            else if(loop)mat=y>1.51||i<3?Paint:Seal;
-            else if(s.commuter())mat=y>1.41&&!(e233&&(i==2||i==3))?Body:i==3?Paint:i==2?Stripe:i>3?Seal:Alloy;
+            else if(s.commuter())mat=y>1.41?Body:i==3?Paint:i==2?Stripe:i>3?Seal:Alloy;
             else if(airport && y<.72)mat=Seal;
             else if(sleep && i==0)mat=Paint;
             if(i==6){
@@ -331,8 +331,7 @@ void conventional(Model& m,const Spec& s,bool rear){
     for(double side:{-1.,1.}){
         for(int i=0;i<9;++i){
             double z=levels[i],top=levels[i+1];
-            Surface mat=(local||ginza||orange||old)?Paint:i==3&&(s.series==Series::E233||steel)?Paint:Body;
-            if(e233&&i==2)mat=Stripe;
+            Surface mat=(local||ginza||orange||old)?Paint:i==3&&steel?Paint:Body;
             V a=front(side*1.65,z),b=front(side*1.65,top);
             auto sidePoint=[&](double t,double h,V v){return V{v.x-(L+v.x)*t,side*1.65,h};};
             if(i==6){
@@ -350,36 +349,6 @@ void conventional(Model& m,const Spec& s,bool rear){
         V from=front(side*1.16,lower+.04),to=front(side*.66,lower+.19);
         m.tube(Rubber,from+V{.038,0,0},to+V{.038,0,0},.018,8);
         m.tube(Rubber,to+V{.07,-side*.32,0},to+V{.07,side*.32,0},.018,7);
-        if(e233){
-            // Narrow weather seal, washer feed and the side cab door.
-            const double sy=side*1.651;
-            for(double x:{-L+.12,-L+1.04}){
-                m.box(Seal,{x,sy,2.345},{.015,.016,1.995});
-                m.box(Silver,{x+.016,sy+side*.005,2.34},{.012,.016,1.98});
-            }
-            m.box(Seal,{-L+.58,sy,upper},{.94,.012,.02});
-            m.box(Seal,{-L+.58,sy,1.345},{.94,.012,.02});
-            m.box(Seal,{-L+.25,sy,1.98},{.092,.035,.191});
-            m.tube(Silver,{-L+.25,sy+side*.028,1.927},{-L+.25,sy+side*.028,2.048},.012,10);
-            for(double x:{-L+.12,-L+1.04})
-                m.box(Alloy,{x,sy,1.206},{.08,.174,.097});
-            m.box(Iron,{-L+.58,sy,1.161},{1.,.2,.047});
-            m.tube(Seal,front(side*.97,lower+.14),front(side*1.27,lower+.86),.014,8);
-            m.tube(Rubber,front(side*1.27,lower+.86),front(side*1.126,lower+.16),.019,8);
-            for(double y:{.36,.57,.9,1.14,1.27})
-                m.tube(Silver,front(side*y,1.043),front(side*y,1.043)+V{.028,0,0},.013,8);
-        }
-        if(loop){
-            for(int i=0;i<11;i++)for(int k=0;k<18;k++){
-                auto tile=front(side*(.04+.079*k),1.59+i*.039);
-                double r=.039-.003*i;
-                m.box(Paint,tile+V{.005,0,0},{.011,1.93*r,r});
-            }
-            for(int i=0;i<18;++i){
-                double z=1.14+.138*i;
-                m.tube(Paint,front(side*1.53,z),front(side*1.53,z+.14),.065);
-            }
-        }
         if(s.locomotive()){
             for(double d:{.884,1.173})lamp(m,front(side*d,1.811),.092,rear);
             for(double z:{1.205,1.291,1.377})m.tube(Alloy,front(side*.29,z),front(side*1.138,z),.02);
@@ -413,21 +382,21 @@ void conventional(Model& m,const Spec& s,bool rear){
             for(double y:{.94,1.245})lamp(m,front(side*y,1.59),.117,rear);
         }else{
             lamp(m,front(side*1.04,3.548),local?.114:.073,rear);
-            if(!loop && !local)lamp(m,front(side*1.24,3.548),.061,rear);
+            if(!local)lamp(m,front(side*1.24,3.548),.061,rear);
         }
         if(local){
             lamp(m,front(side*1.242,1.806),.079,true);
             for(double z:{1.11,1.22,1.33,1.44})m.box(Iron,{-.006,side*.9,z},{.021,.36,.026});
             m.tube(Alloy,{.048,side*.46,1.26},{.048,side*.46,2.19},.017);
         }
-        m.beam(sleep?Paint:loop?Iron:Body,{-.19,side*.49,.545},{-.39,side*1.43,.61},.28,.46);
+        m.beam(sleep?Paint:Body,{-.19,side*.49,.545},{-.39,side*1.43,.61},.28,.46);
         m.box(Iron,{-.38,side*1.22,.84},{.55,.31,.24});
     }
     if(old || ginza){
         destination(m,ginza?"GINZA":"LOCAL",.076,1.972,.024);
         for(int j=0;j<4;j++)m.tube(Silver,{.01,-.55,1.33+j*.06},{.01,.55,1.33+j*.06},.012);
     }else if(orange || steel || oct)destination(m,oct?"OSAKA":steel?"LOCAL":"CHUO",.054,1.812,.026);
-    else if(s.commuter() || local)destination(m,local?"LOCAL":loop?"YAMANOTE":"CHUO",front(0,3.55).x+.04,3.55,local?.025:.034);
+    else if(local)destination(m,"LOCAL",front(0,3.55).x+.04,3.55,.025);
     if(local){
         m.box(Seal,{.025,0,2.219},{.083,.899,2.347});
         m.box(Paint,{.07,0,2.219},{.031,.806,2.247});
@@ -438,16 +407,7 @@ void conventional(Model& m,const Spec& s,bool rear){
         for(double k:{-.68,.68})m.tube(Alloy,front(k,1.21)+V{.01,0,0},front(k,lower-.12)+V{.01,0,0},.012,6);
         destination(m,airport?"AIRPORT":"SUNRISE",.041,lower-.49,.028);
     }
-    // Coupler knuckle, anti-climber and jumper hoses.
-    m.box(Iron,{-.105,0,.755},{.77,.31,.24});
-    m.box(Alloy,{.302,0,.753},{.16,.44,.31});
-    m.box(Shadow,{.392,.022,.758},{.028,.215,.159});
-    for(double side:{-1.,1.}){
-        for(int j=0;j<9;++j){
-            auto hose=[&](int i){return V{-.017,side*(.27+i*.049),.844-.39*std::sin(i*pi/9)};};
-            m.tube(Rubber,hose(j),hose(j+1),.031,6);
-        }
-    }
+    drawgear(m,s);
 }
 }
 // Resolve the blade against the actual loft. A rigid pivot straight through
@@ -483,7 +443,8 @@ void buildWiper(Model& m,const Spec& spec,double sweep){
     m.tube(Seal,arm(0)-V{.01,0,.05},arm(0)+V{.01,0,.025},.052,12);
 }
 void buildNose(Model& m,const Spec& spec,bool rear,bool animatedWiper){
-    if(spec.scenic())buildPanorama(m,spec,rear);else if(spec.conventional())conventional(m,spec,rear);
+    if(spec.series==Series::E233 || spec.series==Series::E235)commuterFront(m,spec,rear);
+    else if(spec.scenic())buildPanorama(m,spec,rear);else if(spec.conventional())conventional(m,spec,rear);
     else streamlined(m,spec,rear);
     if(!animatedWiper)buildWiper(m,spec,-1);
 }

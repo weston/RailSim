@@ -19,6 +19,7 @@ struct Vertex {float x,y,z,nx,ny,nz,u,v;};
 struct Mesh { std::vector<Vertex> vertices; std::vector<uint32_t> indices; };
 struct Model {
     std::map<Surface,Mesh> meshes;
+    void triangle(Surface,V a,V b,V c);
     void quad(Surface,V a,V b,V c,V d);
     void decal(Surface,V a,V b,V c,V d,double u0,double v0,double u1,double v1);
     void smooth(Surface,V a,V b,V c,V d,V na,V nb,V nc,V nd);
