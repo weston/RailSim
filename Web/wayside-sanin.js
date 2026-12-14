@@ -1,9 +1,9 @@
+import { lit } from './wayside-light.js';
 import { house } from './wayside-town.js';
 import { grove } from './wayside-farms.js';
 import { block } from './wayside-rail.js';
 
-const scarlet = 0xd7441e,
-  umber = 0x534636,
+const umber = 0x534636,
   steel = 0x556473,
   orange = 0xe68f25;
 const stone = 0x938c84,
@@ -33,43 +33,93 @@ export function limestone(p) {
       if (n % 2) f.tree(0, side * (z * 3 - 12), h * z, 4 + p.random() * 5, 1);
     }
     f.tree(0, 0, h - 1, 12 + p.random() * 5, 1);
+    if (p.near('cave', 4 + j * 8.73, 26)) continue;
     const g = f.offset(0, -side * (13 + p.random() * 5), 0);
     g.solid('granite', 0, 0, 0, 2 + p.random() * 5, 3.41, 2.11 + p.random() * 5, 0xadaba1);
     g.oval(0, 0, 0.11, 4.71, 3.44, 0.21, 0xc5ded6);
   }
 }
+// The thin fall at Ikura drops beside the entrance, in front of a
+// rib of limestone. Keep this slot between the trees and river rocks.
+function ikuraFall(p, f) {
+  for (let j = -2; j <= 2; j++) {
+    const h = 28 + p.random() * 6;
+    f.solid('granite', j * 3.48, 4.34, h * 0.46, 4.53, 4.57, h * 0.57, j % 2 ? 0x53554d : 0x76766b);
+    if (j !== 0) f.tree(j * 3.41, 3.71, h - 1.84, 6 + p.random() * 4, 1);
+  }
+  for (let j = -3; j <= 3; j++) {
+    const x = j * 0.38;
+    const hue = [0xc1dfe5, 0xf1fcff, 0x9ec7d9][(j + 3) % 3];
+    const z = 19 + p.random() * 2;
+    const end = -5.36 - p.random() * 0.67;
+    f.beam(x * 0.84, 1.84, 30.1, x, -1.24, z, 0.46, hue, 0.47);
+    f.beam(x, -1.24, z, x * 1.41, -1.91, 8, 0.53, hue, 0.47);
+    f.beam(x * 1.41, -1.91, 8, x * 1.94, end, 0.55, 0.69, hue, 0.63);
+    f.oval(x * 1.94, end, 0.22, 1.58, 2.37, 0.57, hue);
+  }
+  p.plume(f.offset(0, -5.76, 0.29), -2.18, 2.8, 1.74);
+}
+
 export function cave(p, s, side) {
-  const f = p.at(s, side * 43, -8, side < 0 ? Math.PI : 0);
-  // A small red footbridge crosses to the dark opening in the cliff.
+  const f = p.at(s, side * 43, -8, Math.PI);
+  ikuraFall(p, f.offset(-13, -3, 0));
   f.solid('granite', 0, 5, 8, 14.21, 7.19, 16.3, 0x959086);
-  f.oval(0, -2.14, 9, 5, 2.68, 7.54, 0x212421);
+  f.oval(0, -2.14, 11, 4.54, 2.68, 5.42, 0x212421);
   for (let j = 0; j <= 12; j++) {
     const a = (j * Math.PI) / 12;
     f.solid(
       'granite',
-      5.47 * Math.cos(a),
+      5.13 * Math.cos(a),
       -3.39,
-      8 + 8.26 * Math.sin(a),
-      1.7,
+      9 + 7.58 * Math.sin(a),
+      1.71,
       1.47,
-      1.29,
+      1.38,
       j % 2 ? 0xb3aba1 : stone,
     );
   }
-  f.box(0, -17, 8.12, 4.59, 36, 0.57, steel);
-  for (const d of [-1, 1]) {
-    for (let i = 0; i < 12; i++) {
-      const y = -34 + i * 2.61;
-      f.box(d * 2.12, y, 9.19, 0.19, 0.17, 1.62, scarlet);
-      const arch = (t) => 2.31 + 5.26 * (1 - ((t + 19) / 15.71) ** 2);
-      f.beam(d * 1.91, y, arch(y), d * 1.91, y + 2.61, arch(y + 2.61), 0.54, scarlet, 0.81);
-      f.box(d * 1.91, y, (arch(y) + 8.12) * 0.5, 0.42, 0.33, 8.12 - arch(y), scarlet);
-    }
-    f.box(d * 2.12, -18, 10, 0.23, 32, 0.31, scarlet);
+  // A climbing green walkway to the cave. The railway itself
+  // crosses the channel on the two larger red trusses.
+  const deck = (t) => 8.05 + 2.31 * t;
+  const span = (t) => -35 + 31 * t;
+  f.beam(0, span(0), deck(0), 0, span(1), deck(1), 4.66, 0x266d52, 0.93);
+  for (const t of [0.26, 0.69]) {
+    f.drum(0, span(t), deck(t) * 0.5, 0.85, deck(t) + 0.67, 0xc7c1ac);
+    f.box(0, span(t), deck(t) - 0.97, 4.69, 1.54, 1.32, stone);
   }
+  for (const d of [-1, 1]) {
+    const x = d * 2.21;
+    for (let i = 0; i <= 15; i++) {
+      const t = i / 15;
+      f.box(x, span(t), deck(t) + 1.27, 0.18, 0.19, 1.74, 0x287450);
+    }
+    for (const dz of [0.82, 1.41, 2.09])
+      f.beam(x, span(0), deck(0) + dz, x, span(1), deck(1) + dz, 0.19, 0x3a9967);
+    f.drum(d * 1.88, -5.68, 12.38, 0.089, 3.82, steel);
+  }
+  // A concrete landing joins the riverbank. The walkway starts well
+  // above the sloping water, so step down along the bank on both sides.
+  f.box(0, -35.54, 3.87, 7.91, 5.13, 8.35, 0x9b9892);
+  f.box(0, -35.61, 8.26, 8.21, 5.29, 0.52, 0xd6c8b2);
+  for (const d of [-1, 1]) {
+    for (let j = 0; j < 9; j++) {
+      const top = 8.52 - (j + 1) * 0.17;
+      f.box(d * (4.26 + j * 0.34), -36.78, top / 2, 0.36, 2.56, top, stone);
+    }
+    f.beam(d * 3.84, -35.38, 9.61, d * 7.3, -35.38, 7.98, 0.13, steel);
+    for (const t of [0, 0.5, 1])
+      f.box(d * (3.84 + 3.46 * t), -35.38, 8.94 - 1.63 * t, 0.12, 0.12, 1.42, steel);
+    f.drum(d * 2.7, -34, 10.21, 0.17, 3.5, 0x266d52);
+  }
+  f.box(0, -34, 11.98, 6.06, 0.41, 0.44, 0x266d52);
+  f.box(0, -5.85, 14.31, 4.91, 2.27, 0.22, 0x367151);
+  f.box(0, -6, 14.03, 3.21, 0.97, 0.24, lit(white, 1.15, 0xffdc92));
   for (let j = 0; j < 6; j++) f.oval(-7.4 + j * 3.1, -5, 0, 3.8, 4, 1.47, stone);
-  for (const d of [-1, 1])
-    for (let j = 0; j < 8; j++) f.tree(d * (9 + 9 * p.random()), -3, p.random() * 12, 5 + p.random() * 6, 2);
+  for (const x of [-21, -18, 7.49, 11, 14.3, 17, 21]) {
+    const h = 5 + p.random() * 7;
+    f.solid('granite', x, -0.61, h * 0.4, 3.47, 4.5, h * 0.63, 0x697056);
+    f.tree(x, -2.42, h * 0.74, 8 + p.random() * 4, 1);
+  }
 }
 export function quarry(p) {
   const side = 1;

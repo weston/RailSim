@@ -43,6 +43,7 @@ async function inspect({ id, reverse, percent, keys, capture }) {
     twinLodges: (type) => type === 'bay',
     balloons: (type) => type === 'balloon' || type === 'patchwork',
     vineWalk: (type, paint) => type === 'box' && paint.isColor,
+    cave: (type, paint) => type === 'box' && [0xc1dfe5, 0xf1fcff, 0x9ec7d9].includes(paint),
     falls: (type, paint) => type === 'box' && (paint & 255) > 160,
     akashi: (_, paint) => paint === 0x72849b || paint === 0x6e7f92 || paint === 0x8597af,
     blastFurnace: (type, paint) => (type === 'drum' || type === 'oval') && paint.isColor,

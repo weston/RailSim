@@ -15,7 +15,7 @@ export const inland = {
   },
   44: { // Hakubi. The Yakumo crosses and recrosses the Takahashi before Daisen.
     focus:.989, bearing:3, peak:'daisen',
-    bends:[[14,7,-4],[28,-10,7],[39,13,12],[47,9,4],[58,-15,22],[68,4,18],[78,-3,6],[89,6,-12]],
+    bends:[[14,7,-4],[27,-11,7],[36,2,11],[48,16,-7],[58,-5,22],[68,-2,18],[78,-6,6],[89,6,-12]],
     places:[[0,'town'],[9,'canal'],[16,'hakubi'],[24,'limestone'],[44,'hakubi'],[51,'quarry'],[62,'tunnel'],[72,'fields'],[82,'hinogawa'],[90,'town']],
     sights:[[12,'barge',-1],[29,'gorgeBoat',-1],[36,'cave',-1],[55,'conveyor',1],[76,'windbreak',1],[86,'fujiSpan',1]],
     meet:[79,'285'],
