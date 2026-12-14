@@ -6,6 +6,7 @@ export async function rideSpeeds(page, engine) {
   const results = await page.evaluate(async () => {
     const { Rides } = await import('./rides.js');
     const { rideTrip } = await import('./ride-trip.js');
+    const { railGeometry } = await import('./sculpt.js');
     const core = await (await import('./core.mjs')).default();
     const { models } = core.catalogue();
     return models.map((m) => {
@@ -29,7 +30,7 @@ export async function rideSpeeds(page, engine) {
         last = 0,
         resumed = false;
       const cars = core.assemble(0),
-        frames = core.pose(0),
+        frames = core.pose(0).slice(),
         design = core.status().design;
       if (
         cars.length !== m.rideCars ||
@@ -41,6 +42,13 @@ export async function rideSpeeds(page, engine) {
         throw Error('Wrong formation ' + m.code);
       if (new Set(cars).size > 4 || cars[0] === cars.at(-1))
         throw Error('Coach templates were lost ' + m.code);
+      for (const part of [...cars[0].body, ...core.world('route', design.series % 8, 0)]) {
+        const geometry = railGeometry(part);
+        const before = geometry.boundingSphere.clone();
+        geometry.computeBoundingSphere();
+        if (!before.equals(geometry.boundingSphere)) throw Error('Visibility changed on ' + m.code);
+        geometry.dispose();
+      }
       const pitch = (m.length + 0.55) / m.cars;
       let offset = 3;
       for (const [n, car] of cars.entries()) {

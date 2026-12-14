@@ -10,10 +10,6 @@ import { reflected } from './reflect.js';
 import { flurries } from './flurries.js';
 import { raining, snowing } from './weather.js';
 
-function sign(base, city, next) {
-  const canvas = stationSign(document.createElement('canvas'), city, next);
-  return signage(base, canvas);
-}
 function signage(base, canvas) {
   const mat = base.clone();
   mat.map = mat.emissiveMap = new T.CanvasTexture(canvas);
@@ -50,6 +46,7 @@ export function streaming(core, root, model, base, scene, sun, faces, canopy) {
   const blank = () =>
     signage(board, Object.assign(document.createElement('canvas'), { width: 768, height: 166 }));
   const signs = [blank()];
+  const boards = [];
   function plate(id) {
     const material = signs.pop() ?? blank();
     portalSign(material.map.image, shift, id);
@@ -70,14 +67,8 @@ export function streaming(core, root, model, base, scene, sun, faces, canopy) {
   }
   function reset(next) {
     chunks.forEach((group, id) => discard(id, group));
-    for (const m of materials || [])
-      if (!base.includes(m)) {
-        if (m.map?.isCanvasTexture) m.map.dispose();
-        m.dispose();
-      }
     life.clear();
     shift = next;
-    materials = null;
     weather = null;
     falling(null);
     beam.intensity = 0;
@@ -89,21 +80,21 @@ export function streaming(core, root, model, base, scene, sun, faces, canopy) {
     sun.color.setHex(0xffebcf);
     sun.intensity = 2.45;
     ambient.intensity = 0.7;
-    if (!shift) return;
-    materials = base.map((m) => {
-      if (m.name === 'Fixtures')
-        return signage(
-          m,
-          fixtures(
-            document.createElement('canvas'),
-            shift.origin,
-            shift.destination,
-            shift.service,
-            shift.code,
-          ),
-        );
-      if (m.name === 'Midori') return sign(m, shift.origin, shift.destination);
-      if (m.name === 'Hinode') return sign(m, shift.destination, shift.origin);
+    // Keep the compiled station materials across journeys. Release the large
+    // canvases and GPU textures on the map, and repaint both ends on departure.
+    if (!shift) {
+      for (const { map } of boards) {
+        map.dispose();
+        map.image.width = map.image.height = 1;
+      }
+      return;
+    }
+    materials ??= base.map((m) => {
+      if (['Fixtures', 'Midori', 'Hinode'].includes(m.name)) {
+        const board = signage(m, document.createElement('canvas'));
+        boards.push(board);
+        return board;
+      }
       if (
         ['Concrete', 'Paving', 'Tile', 'Water', 'Slate', 'Asphalt', 'Glass', 'Lamp', 'Linen'].includes(m.name)
       ) {
@@ -114,6 +105,13 @@ export function streaming(core, root, model, base, scene, sun, faces, canopy) {
       }
       return m;
     });
+    const { origin, destination, service, code } = shift;
+    for (const { name, map } of boards) {
+      if (name === 'Fixtures') fixtures(map.image, origin, destination, service, code);
+      else if (name === 'Midori') stationSign(map.image, origin, destination);
+      else stationSign(map.image, destination, origin);
+      map.needsUpdate = true;
+    }
   }
   function sync(s, compact) {
     if (s.shift !== shift) reset(s.shift);
@@ -193,6 +191,7 @@ export function streaming(core, root, model, base, scene, sun, faces, canopy) {
     }
     beam.angle = 0.48 - 0.105 * covered;
     beam.intensity = (night ? 2350 : 0) * (1 - covered) + covered * 14600;
+    return materials;
   }
   function light(coaches, elapsed, compact, eye, gaze, flow) {
     if (!shift) return;
