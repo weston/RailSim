@@ -109,9 +109,9 @@ Use **Saves** on the Japan map. The game saves to this browser on this device. T
 
 ### Offline play on phones and tablets
 
-Open the hosted game and select **Saves → Download for offline play**. Wait for **Offline ready** before disconnecting. The browser caches the entire distribution, including all train portraits, scenery and the simulation. The game can also be added to the home screen. Check the save and offline status inside the app you intend to use. The offline cache and automatic recovery points are local browser data. Keep a file backup for long-term progress.
+Open the hosted game and select **Settings → Saved games → Download for offline play**. In Tycoon, select **Saves**. Wait for **Offline ready** before disconnecting. The browser caches the entire distribution, including all train portraits, scenery and the simulation. The game can also be added to the home screen. Check the save and offline status inside the app you intend to use. The offline cache and automatic recovery points are local browser data. Keep a file backup for long-term progress.
 
-When online, **Check for updates** looks for a new build. **Install update** reloads the game. Close other game tabs first. A new cache becomes active only when the full distribution has downloaded and passed its checks.
+When online, **Check for updates** looks for a new build. The browser checks each saved file against the new build and downloads only missing or changed files. If the connection drops, your old version remains playable. After the complete update passes its checks, **Install update** reloads the game. Close other game tabs first.
 
 ## Build and test
 

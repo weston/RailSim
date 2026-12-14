@@ -70,8 +70,31 @@ async function journeys(browser, url, engine, full) {
     assert.equal(await page.locator('#rr-actions button').count(), 1);
     assert.ok(await page.locator('#rr-tools').isHidden());
     assert.match(await page.locator('#rr-actions').innerText(), /Yokohama/);
+    // Hold one actual map texture while checking that progress is tied
+    // to finished work and that the old ticket cannot receive input.
+    let release;
+    const hold = new Promise((done) => (release = done));
+    await page.route(
+      '**/asphalt_02_nor_gl_1k.jpg',
+      async (r) => {
+        await hold;
+        await r.continue();
+      },
+      { times: 1 },
+    );
     await home('drive');
+    try {
+      await page.waitForFunction(() => document.querySelector('#loading progress')?.value > 0.55);
+      assert.equal(await page.locator('#rides').evaluate((el) => el.inert), true);
+      const stops = await page.locator('.rr-loading-stops span').allTextContents();
+      assert.deepEqual(stops, ['Tokyo東京', 'Yokohama横浜']);
+      assert.equal(await page.locator('.rr-boarding strong').innerText(), 'E233 Shonan');
+      await shot('Boarding');
+    } finally {
+      release();
+    }
     await page.locator('#loading').waitFor({ state: 'hidden' });
+    assert.equal(await page.locator('.rr-boarding').count(), 0);
     await shot('Ready');
     const departure = (await read()).lines[0].trip.sky;
     assert.ok(requests.has('hikari.mp3') && requests.has('metal.mp3'));

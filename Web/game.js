@@ -1,4 +1,5 @@
 import { audio } from './soundscape.js';
+import { boarding } from './boarding.js';
 import { file } from './files.js';
 import catalog from './catalogue.js';
 import { createJourneys } from './journeys.js';
@@ -91,22 +92,23 @@ async function play() {
     if (rides || onMap || shift) japan.save();
     else midori.write();
   }
-  let walletTimer;
+  let walletTimer,
+    waitingForScene = false;
   async function enter(mode, run) {
     if (opening) return;
     if (run || mode === 'test') sound.unlock();
     opening = true;
+    lobby.inert = true;
+    let ticket;
     try {
       const first = !scene;
       let createScene, palette;
       if (!scene) {
         $('loading').hidden = false;
-        progress('Preparing the 3D railway');
-        const [engine, graphics, service] = await Promise.all([
-          core ?? loadEngine(),
-          import('./scene.js'),
-          rides ? import('./ride-trip.js') : null,
-        ]);
+        if (mode === 'ticket') ticket = boarding(run);
+        progress('Preparing the railway');
+        const jobs = [core ?? loadEngine(), import('./scene.js'), rides ? import('./ride-trip.js') : null];
+        const [engine, graphics, service] = await Promise.all(ticket ? jobs.map(ticket.engine) : jobs);
         core = engine;
         rideTrip = service?.rideTrip;
         createScene = graphics.createScene;
@@ -127,7 +129,8 @@ async function play() {
         if (run.view != null && !run.platform) core.command('view', run.view);
         if (run.lookout && !core.lookout(...run.lookout)) throw Error('This view is unavailable.');
       } else core.command(mode === 'test' ? 'test' : 'manage', 0);
-      if (first) scene = await createScene(canvas, core, catalog, progress, { run, palette });
+      if (first)
+        scene = await createScene(canvas, core, catalog, progress, { run, palette, watch: ticket?.artwork });
       else {
         const pending = scene.prepare(run);
         if (pending) {
@@ -149,7 +152,7 @@ async function play() {
       refresh();
       if (run?.place && run.view === 2 && !run.platform && core.sit(...run.place)) refresh();
       if (first) {
-        progress('Preparing city and countryside lighting');
+        progress('Finishing the lighting');
         await scene.preload();
       }
       if (run?.lookout && !run.yard) film.toggle(true);
@@ -178,10 +181,13 @@ async function play() {
       $('ui').hidden = canvas.hidden = true;
       japan.show();
     } finally {
+      ticket?.close();
+      lobby.inert = false;
       opening = false;
       $('loading').hidden = true;
       last = performance.now();
-      if (walletTimer) {
+      if (walletTimer || waitingForScene) {
+        waitingForScene = false;
         clearTimeout(walletTimer);
         walletTimer = undefined;
         requestAnimationFrame(frame);
@@ -621,10 +627,16 @@ async function play() {
   }
 
   function frame(now) {
+    // Completion callbacks move the loading indicator. Resume in enter's
+    // finally block if the regular clock fired during the download.
+    if (opening) {
+      waitingForScene = true;
+      return;
+    }
     const frozen = film.frozen || !!places?.open || !!score?.open || !!hud.paused;
     const dt = frozen ? 0 : Math.min(0.25, Math.max(0, (now - last) / 1000));
     last = now;
-    if (!document.hidden && !opening) {
+    if (!document.hidden) {
       if (onMap) {
         japan.tick(dt);
         // The children's map draws directly on input. Only the wallet

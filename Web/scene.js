@@ -77,6 +77,8 @@ export async function createScene(canvas, core, catalog, progress, initial) {
     textures.set(key, { name, group, map });
     return map;
   }
+  let watch = initial?.watch;
+  const jobs = (promises) => (watch ? promises.map(watch) : promises);
   // Give materials stable texture objects. Populate each image once,
   // before its first journey, even after a change of route or mode.
   function prepare(run) {
@@ -96,7 +98,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
         ),
       );
     }
-    return pending.length ? Promise.all(pending) : null;
+    return pending.length ? Promise.all(jobs(pending)) : null;
   }
   const panelCanvas = paintPanel(document.createElement('canvas'));
   const instruments = new T.CanvasTexture(panelCanvas);
@@ -231,7 +233,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
     return m;
   }
 
-  progress('Lighting the valley');
+  progress('Loading the scenery');
   const sky = daylight();
   const base = (initial?.palette ?? core.surfaces(0)).map(material);
   const outdoors = landscape(scene);
@@ -240,11 +242,10 @@ export async function createScene(canvas, core, catalog, progress, initial) {
   base.forEach(tunnelLight.apply);
   const canopy = texture('Canopy.webp', 'Canopy', true);
   const [environment, faces, terrain] = await Promise.all([
-    sky,
-    loadFaces(renderer),
-    highlands(),
+    ...jobs([sky, loadFaces(renderer), highlands()]),
     prepare(initial?.run),
   ]);
+  watch = undefined;
   const riders = passengers(root, faces);
   environment.mapping = T.EquirectangularReflectionMapping;
   scene.environment = scene.background = environment;

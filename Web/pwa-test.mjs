@@ -7,6 +7,7 @@ import { spawn } from 'node:child_process';
 import { chromium, webkit } from 'playwright-core';
 import { launch } from './launch.mjs';
 import { offlineRide } from './offline-rides.mjs';
+import { verifyUpdates } from './update-test.mjs';
 for (const engine of [chromium, webkit]) {
   if (process.env.BROWSER && process.env.BROWSER !== engine.name()) continue;
   const server = spawn('python3', ['Scripts/web_server.py', 'serve', '0'], {
@@ -14,6 +15,7 @@ for (const engine of [chromium, webkit]) {
   });
   const browser = await launch(engine);
   try {
+    await verifyUpdates(browser);
     const url = (server.stdout.read() || (await once(server.stdout, 'data'))[0])
       .toString()
       .match(/http:\/\/127.0.0.1:\d+\//)[0];

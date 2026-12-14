@@ -6,13 +6,33 @@ const ASSETS = BUILD_ASSETS;
 const base = new URL(self.registration.scope);
 const entries = Object.keys(ASSETS);
 const absolute = (path) => new URL(path, base).href;
+// An update often changes a few scripts while the artwork stays identical.
+// Check the actual bytes against the new manifest before copying a response
+// from an older release or a partial download. Never modify the active cache.
+async function reuse(sources, url, hash) {
+  for (const source of sources) {
+    try {
+      const item = await source.match(url);
+      if (!item?.ok) continue;
+      const data = await item.clone().arrayBuffer();
+      const digest = await crypto.subtle.digest('SHA-256', data);
+      if (btoa(String.fromCharCode(...new Uint8Array(digest))) === hash) return item;
+    } catch {
+      // A previous entry may have been evicted while installing.
+    }
+  }
+}
 async function install() {
+  const names = (await caches.keys()).filter((name) => name.startsWith(PREFIX)).reverse();
+  const sources = await Promise.all(names.map((name) => caches.open(name)));
   const cache = await caches.open(CACHE);
   for (let i = 0; i < entries.length; i += 6) {
     await Promise.all(
       entries.slice(i, i + 6).map(async (path) => {
         const url = absolute(path);
-        const response = await fetch(url, { cache: 'reload', integrity: 'sha256-' + ASSETS[path] });
+        const response =
+          (await reuse(sources, url, ASSETS[path])) ??
+          (await fetch(url, { cache: 'reload', integrity: 'sha256-' + ASSETS[path] }));
         if (!response.ok) throw Error('Unavailable ' + path);
         await cache.put(url, response);
       }),
