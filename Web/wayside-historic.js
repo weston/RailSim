@@ -1,3 +1,6 @@
+import { houses } from './wayside-town.js';
+import { block } from './wayside-rail.js';
+
 // Landmarks are small, self-contained 3D assemblies. The eaves curl up at
 // the corners, so the tiers remain readable in silhouette in either cab.
 const plaster = 0xf7f2dd,
@@ -76,7 +79,8 @@ export function kyotoTower(p, s, side) {
 }
 
 export function brickStation(p, s, side) {
-  const f = p.at(s, side * 34, -1, (side < 0 ? Math.PI : 0) - side * 0.44);
+  const f = p.at(s, side * 36, -0.94, (side < 0 ? Math.PI : 0) - side * 0.39);
+  stationSquare(f);
   const brick = 0xa6442b;
   f.box(0, 0, 5, 67, 13.1, 10.4, brick);
   for (const z of [0.6, 5.2, 9.9]) f.box(0, 0, z, 68, 13.46, 0.36, plaster);
@@ -129,4 +133,81 @@ export function brickStation(p, s, side) {
   f.oval(0, -8.88, 12.34, 1.75, 0.49, 1.75, plaster);
   f.beam(0, -9.43, 12.33, 0, -9.43, 13.74, 0.14, dark);
   f.beam(0, -9.43, 12.33, 0.91, -9.43, 11.92, 0.17, dark);
+}
+
+// Green globe lamps, covered pick-up lane and a small community bus
+// beside the red station. Keep the clock and all three arches visible.
+function stationSquare(f) {
+  const green = 0x30564d,
+    cream = 0xede7da;
+  f.box(0, 0, 0.02, 72.36, 20.6, 0.44, 0xa37561);
+  f.box(0, -12.04, 0.03, 15.53, 6.31, 0.41, 0x937765);
+  for (const x of [-4, 4]) {
+    f.drum(x, -13.62, 2.21, 0.21, 4.22, green);
+    f.drum(x, -13.62, 0.66, 0.38, 0.98, green);
+  }
+  for (let j = -5; j < 5; j++) {
+    const x = j * 1.09;
+    f.beam(
+      x,
+      -11.82,
+      5.06 - 0.038 * x * x,
+      x + 1.09,
+      -11.82,
+      5.06 - 0.038 * (x + 1.09) ** 2,
+      7.34,
+      green,
+      0.27,
+    );
+  }
+  for (const x of [-15, 13, 26]) {
+    const lamp = f.offset(x, -12.41, 0);
+    lamp.box(0, 0, 0.31, 4.35, 2.69, 0.67, 0xa6442b);
+    lamp.oval(0, 0, 0.69, 2.18, 1.29, 0.53, 0x577332);
+    lamp.drum(0, 0, 2.62, 0.109, 5.57, green);
+    lamp.drum(0, 0, 1.07, 0.25, 2.14, green);
+    for (const d of [-1, 1]) {
+      lamp.beam(0, 0, 3.72, d * 0.72, 0, 4.79, 0.14, green);
+      lamp.oval(d * 0.72, 0, 4.98, 0.29, 0.29, 0.43, plaster);
+    }
+    lamp.oval(0, 0, 5.61, 0.38, 0.38, 0.52, plaster);
+  }
+  const bus = f.offset(18, -19.18, 0.16);
+  const lime = 0x82bf3a;
+  bus.box(0, 0, -0.14, 14.6, 5.84, 0.35, 0x686565);
+  bus.box(0, 0, 0.89, 8.9, 2.69, 1.24, lime);
+  bus.box(0, 0, 2.31, 8.93, 2.72, 1.53, 0x203643);
+  bus.box(0, 0, 3.14, 8.92, 2.76, 0.21, lime);
+  bus.box(-0.58, 0, 3.34, 3.61, 1.79, 0.27, cream);
+  bus.box(0, 0, 1.29, 8.97, 2.76, 0.17, cream);
+  for (const x of [-2.88, 2.88]) {
+    bus.axle(x, 0, 0.49, 0.49, 2.86, dark);
+    bus.axle(x, 0, 0.49, 0.27, 2.91, stone);
+  }
+  for (let k = -2; k <= 2; k++) bus.box(k * 1.73, 0, 2.3, 0.13, 2.75, 1.58, lime);
+  for (const d of [-1, 1]) {
+    bus.box(4.46, d * 1.04, 0.83, 0.069, 0.43, 0.24, plaster);
+    bus.box(2.61, d * 1.39, 1.69, 1.27, 0.09, 2.43, roof);
+  }
+}
+
+export function bricktown(p) {
+  houses(p, 1);
+  for (let i = 0; i < 10; i++) {
+    const a = p.at(i * 16, -11.7, -0.88);
+    const b = p.at((i + 1) * 16, -11.7, -0.88);
+    a.join(b, 6.94, 0x696b6d, 0.08);
+    a.offset(3, 0, 0.065).join(b.offset(-3, 0, 0.065), 0.17, plaster, 0.024);
+    a.offset(0, 3.23, 0.079).join(b.offset(0, 3.23, 0.079), 0.29, stone, 0.096);
+    const x = 8 + 16 * i;
+    if (!p.near('brickStation', x, 48)) {
+      const g = p.at(x, -24, -0.96);
+      g.box(0, 0, 0.21, 13, 7.65, 0.52, 0xa6442b);
+      g.tree(0, 0, 0.27, 6.17 + (i % 3), 0);
+      g.oval(0, 0, 0.69, 6.43, 3.79, 0.87, 0x587238);
+      block(g.offset(0, -18, 0), 14, 21, 3, 0xb8a18c);
+    }
+    if (i % 2 === 0)
+      block(p.at(x + 5, -76, -1.45), 24, 24, ((p.block + i) % 5) + 4, i % 4 ? 0xb48677 : 0xd1d1ca);
+  }
 }

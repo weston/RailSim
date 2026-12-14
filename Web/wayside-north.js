@@ -1,7 +1,7 @@
 import { houses, house } from './wayside-town.js';
 import { works, d51 } from './wayside-omiya.js';
 import { highTown, flyover, truss, fujiSpan, depot, trainshed, gallery, conduit } from './wayside-rail.js';
-import { pagoda, torii, kyotoTower, brickStation } from './wayside-historic.js';
+import { pagoda, torii, kyotoTower, brickStation, bricktown } from './wayside-historic.js';
 import {
   grove,
   windbreak,
@@ -95,7 +95,7 @@ export const northernAreas = {
   runway,
   terminal,
   leeks: (p) => produce(p, 'leeks'),
-  bricktown: (p) => houses(p, 1),
+  bricktown,
   dairy: pasture,
   peaches: (p) => orchard(p, 'peaches'),
   sakura: (p) => {
