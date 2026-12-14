@@ -127,6 +127,12 @@ struct Spec {
     double roof()const{return series==Series::MaxE4?4.37:3.81+cabRise();}
     double halfWidth()const{return type().halfWidth;}
     double length()const{return type().length;}
+    double bogieInset()const{
+        // Keep the suspension and journal covers clear of long closed skirts.
+        if(series==Series::Rapit)return 4.59;
+        if(series==Series::Skyliner || series==Series::GSE || series==Series::VSE)return 3.88;
+        return conventional()?3.15:4.7;
+    }
     double trainLength()const{return length()*cars+.55*(cars-1);}
     bool operator==(const Spec&)const=default;
 };

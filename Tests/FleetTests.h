@@ -266,10 +266,12 @@ static void checkFleet(){
         for(int cm:{s.minNose(),s.noseCm,s.maxNose()}){
             auto variation=s;variation.noseCm=cm;
             assert(valid(variation) && decode(encode(variation),read) && read==variation);
+            const bool express=id==Series::E259 || id==Series::Sunrise || id==Series::Rapit ||
+                id==Series::Laview || id==Series::Skyliner || id==Series::Saphir;
             if(!variation.conventional() || variation.category()==Group::Local ||
-               (variation.locomotive() && !variation.steam()) || id==Series::Sunrise || id==Series::E259)checkBlades(variation);
+               (variation.locomotive() && !variation.steam()) || express)checkBlades(variation);
             if(!variation.conventional())checkStreamliner(variation);
-            if(id==Series::Sunrise || id==Series::E259)checkExpress(variation);
+            if(express)checkExpress(variation);
             Seating seats;
             auto body=buildCar(variation,Car::Lead,false,&seats);checkMesh(body);
             if(variation.steam())checkSteamFace(variation,body);
