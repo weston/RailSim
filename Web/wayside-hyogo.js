@@ -22,7 +22,7 @@ export function suma(p, park = false) {
       for (let j = -1; j <= 1; j++) f.drum(j * 4, side * 8.75, 5.24, 0.21, 1.54, blue);
     } else {
       f.oval(0, side * 9, -0.88, 18, 16, 2.44, 0xd8bc83);
-      if (i % 5 === 0) palm(f.offset(0, side * 4, 1.12), 9.34);
+      if (i % 5 === 0 && !p.near('ijokaku', i * 16 + 8, 40)) palm(f.offset(0, side * 4, 1.12), 9.34);
     }
   }
 }
@@ -111,28 +111,30 @@ export function akashi(p, s, side) {
   // The railway passes under the shore end at Maiko. A high concrete
   // approach clears both catenaries. The long suspended span points
   // away from the tracks across the strait to Awaji.
-  const f = p.centre(s).offset(0, 0, 0, 1.47);
+  const f = p.centre(s).offset(0, 0, 0, 1.31);
   const water = p.water(s, side * 94).z - f.z;
-  const deck = 15.42,
+  // About a tenth of the span and tower height. Keep the whole
+  // catenary below the concrete approach at the shoreline.
+  const deck = 12.24,
     span = 197,
-    apron = 88;
-  const height = (x) => deck + 3.6 + 33.2 * ((x - apron - span * 0.5) / (span * 0.5)) ** 2;
+    apron = 83;
+  const height = (x) => deck + 2.81 + 16.67 * ((x - apron - span * 0.5) / (span * 0.5)) ** 2;
   f.box(153, 0, deck, 502, 12.62, 3.66, grey);
   for (const x of [-79, -24, 44]) {
-    f.box(x, 0, 1.18, 4.77, 10.87, 25.16, grey);
-    f.box(x, 0, 12.21, 7.78, 13.43, 3.62, metal);
+    f.box(x, 0, 0.36, 4.77, 10.87, 23.18, grey);
+    f.box(x, 0, 9.13, 7.78, 13.43, 3.62, metal);
   }
   for (const a of [apron, apron + span]) {
     f.drum(a, 0, water * 0.5, 14, 3 - water, grey);
     for (const d of [-1, 1]) {
-      f.box(a, 8.37 * d, 26.5, 5.91, 5.24, 55.61, metal);
-      f.box(a, d * 8.37, 53.34, 7.21, 6.46, 3.21, metal);
-      f.box(a - 2.98, 8.36 * d, 26.5, 0.16, 1.96, 54.91, 0xa7bbbf);
-      f.drum(a, 8.37 * d, 55.35, 0.48, 1.06, red);
+      f.box(a, 8.37 * d, 15.44, 3.54, 3.17, 35.64, 0x72849b);
+      f.box(a, d * 8.37, 32.23, 3.76, 3.54, 1.46, 0x8597af);
+      f.box(a - 1.81, 8.36 * d, 15.44, 0.16, 1.53, 35.31, metal);
+      f.drum(a, 8.37 * d, 33.64, 0.48, 1.06, red);
     }
-    for (const z of [7, 24, 37, 50]) {
-      f.box(a, 0, z, 5.37, 17, 2.81, metal);
-      if (z > 7 && z < 50) for (const d of [-1, 1]) f.beam(a, 7 * d, z, a, -7 * d, z + 13, 1.46, metal);
+    for (const z of [6, 16, 23, 30]) {
+      f.box(a, 0, z, 3.38, 17, 1.22, 0x6e7f92);
+      if (z > 7 && z < 30) for (const d of [-1, 1]) f.beam(a, 7 * d, z, a, -7 * d, z + 7, 0.86, blue);
     }
   }
   for (const d of [-1, 1]) {
@@ -163,5 +165,64 @@ export function whiteHeron(p, s, side) {
     g.box(0, 2.16, 5.62, 9.11, 0.98, 2.96, white);
     g.box(0, 2.16, 7.18, 9.14, 1.91, 0.43, blue);
     if (i % 2) g.tree(0, -5, 0, 7, 1, 1);
+  }
+}
+
+// Maiko Park. Ijokaku's three octagonal storeys, shuttered openings,
+// dormers and steep copper roof sit below the suspension span.
+export function ijokaku(p, s, side) {
+  const f = p.water(s, side * 30);
+  const mint = 0x9cd4ae,
+    sash = 0x406651,
+    cream = 0xe6dbbb;
+  f.box(0, 0, 1.9, 64, 32, 5.52, grey);
+  f.box(0, 0, 4.75, 64.41, 32.17, 0.39, 0x788e4b);
+  for (let j = 0; j < 5; j++) f.box(0, 16 + j, 4.51 - j * 0.43, 64.41, 2.44, 0.52, white);
+  for (const sign of [-1, 1]) {
+    f.box(sign * 31, 0, 4.76, 1.94, 32.34, 0.49, white);
+    for (let j = -2; j < 3; j++) f.oval(sign * 26, j * 5, 5.46, 2.51, 3.32, 1.36, 0x51642a);
+  }
+  const a = f.offset(-7, 0, 4.97);
+  a.drum(0, 0, 7.48, 5.58, 15.02, mint);
+  for (let i = 0; i < 8; i++) {
+    const g = a.offset(0, 0, 0, (i * circle) / 8);
+    g.box(0, -5.84, 7.42, 4.96, 0.79, 14.92, mint);
+    for (let j = 0; j < 3; j++) {
+      const z = 2.42 + j * 4.93;
+      g.box(0, -6.22, z - 2.27, 5.3, 0.55, 0.25, sash);
+      g.windows(0, -6.29, z, 1.56, 0.2, 2.51, glass);
+      for (const d of [-1, 1]) {
+        g.box(1.12 * d, -6.32, z, 0.61, 0.22, 2.51, sash);
+        g.beam(0, -6.27, z + 1.81, 1.51 * d, -6.27, z + 1.26, 0.32, cream, 0.22);
+      }
+    }
+    g.box(0, -6.24, 15.12, 5.76, 1.3, 0.7, sash);
+    for (let j = 0; j < 9; j++)
+      g.beam(
+        0,
+        -6.84 + j * 0.76,
+        15.34 + j * 0.96,
+        0,
+        -6.08 + j * 0.76,
+        16.3 + j * 0.96,
+        5.74 - 0.63 * j,
+        i % 2 ? sash : 0x8cae95,
+        0.33,
+      );
+    if (i % 2 === 0) {
+      g.box(0, -5.88, 16.27, 2.46, 0.77, 1.76, glass);
+      for (const d of [-1, 1]) g.beam(d * 1.5, -5.92, 16.91, 0, -5.92, 18.47, 2.02, sash, 0.37);
+    }
+  }
+  a.drum(0, 0, 24.19, 0.12, 3.58, blue);
+  const h = f.offset(9, 0, 4.92);
+  h.box(0, 0, 4.74, 20, 14, 9.61, cream);
+  for (const d of [-1, 1]) {
+    h.beam(0, d * 8, 9.56, 0, 0, 13.51, 21, blue, 0.55);
+    for (let j = -2; j <= 2; j++)
+      for (const z of [2.51, 7.17]) {
+        h.windows(j * 3.72, 7 * d, z, 1.87, 0.3, 2.74, glass);
+        h.box(j * 3.72, 7 * d, z + 1.56, 2.68, 0.58, 0.35, white);
+      }
   }
 }

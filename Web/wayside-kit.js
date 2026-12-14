@@ -272,6 +272,11 @@ export function waysideKit(woods, glazing) {
           matrix.toArray(list, list.length);
           tint.setHex(color).toArray(list, list.length);
         },
+        near(kind, s, radius) {
+          return shift.scenery.sights.some(
+            (site) => site.kind === kind && Math.abs(site.at - plot.start - s) < radius,
+          );
+        },
         sight(kind) {
           return shift.scenery.sights.find((s) => s.kind === kind).at;
         },

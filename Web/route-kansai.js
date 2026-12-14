@@ -39,8 +39,8 @@ export const kansai = {
   },
   33: { // Suma Beach and Maiko. Round the cape and look out to Awaji.
     focus:.22,
-    bends:[[15,11,6],[36,-23,-14],[45,-6,8],[52,1,0],[64,14,8],[74,4,15],[83,-7,-17]],
+    bends:[[15,11,14],[36,-23,-18],[45,-6,8],[52,1,0],[64,14,8],[74,4,15],[83,-7,-17]],
     places:[[0,'city'],[9,'lakeside'],[17,'suma'],[42,'fishing'],[47,'river'],[56,'heron'],[70,'forest'],[77,'tunnel'],[85,'fields'],[94,'town']],
-    sights:[[14,'regatta',1],[35,'akashi',1],[44,'boats',1],[65,'whiteHeron',-1],[74,'rockNet',1],[89,'windbreak',-1]],
+    sights:[[14,'regatta',1],[30,'ijokaku',1],[35,'akashi',1],[44,'boats',1],[65,'whiteHeron',-1],[74,'rockNet',1],[89,'windbreak',-1]],
   },
 };

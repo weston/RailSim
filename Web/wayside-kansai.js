@@ -4,7 +4,7 @@ import { houses } from './wayside-town.js';
 import { palm, boats } from './wayside-coast.js';
 import { ship } from './wayside-port.js';
 import { inari, shrineGate, ujiBridge, matcha, deerPark, deer } from './wayside-nara.js';
-import { portTower, sails, suma, akashi, whiteHeron } from './wayside-hyogo.js';
+import { portTower, sails, suma, akashi, ijokaku, whiteHeron } from './wayside-hyogo.js';
 
 const silver = 0xc2cbd0,
   grey = 0x838886,
@@ -258,5 +258,6 @@ export const kansaiSights = {
   portTower,
   sails,
   akashi,
+  ijokaku,
   whiteHeron,
 };
