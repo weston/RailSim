@@ -55,6 +55,10 @@ The older commuter and diesel desks draw on [Kuha 103-235](https://commons.wikim
 
 The newer Shinkansen consoles draw on views of the [E5 driving desk](https://f.hatena.ne.jp/iwase_akihiko/20090619192645), [500 Series at Kyoto Railway Museum](https://2nd-train.net/topicsphotos/id/100448/) and [N700S open day](https://jr-central.co.jp/news/release/_pdf/000040848.pdf#page=2). All shapes, switch layouts and gauges are original to the game. The photographs are reference material only.
 
+## City desks
+
+The [JR 205](https://commons.wikimedia.org/wiki/File:JR-East_205-0_Tc204-130_Controler.jpg) inspired the folded green hood, separate meter plates and two controllers. The [Ginza 1000](https://commons.wikimedia.org/wiki/File:Tokyo-Metro-Series1000_Cab.jpg) and [Osaka 400](https://commons.wikimedia.org/wiki/File:Osaka-Metro_Series400-409-07_Cab.jpg) informed the monitor layouts, microphone, telephone and right-hand console. The game adds an analogue speedometer to both subway cabs. All geometry and display textures are original. The photos are reference links only.
+
 ## Steam cabs
 
 The speedometer, pressure gauges, valves, regulator, side windows, seats and fire doors are original geometry. The layout draws on [Machida’s D51 862 diagram](https://kosodate-machida.tokyo.jp/material/files/group/6/D51P2-3.pdf), the [D51 452 cab](https://commons.wikimedia.org/wiki/File:D51_452_cab.jpg) and [8620 at Ome](https://asbalcony.com/railway-oume-8620/). The browser draws the embers and warm light on the metal procedurally. The photos and diagram are reference material only.

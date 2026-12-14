@@ -1,4 +1,5 @@
 #include "Engines.h"
+#include "CabDetail.h"
 
 namespace rail {
 namespace {
@@ -169,9 +170,7 @@ void monitor(Model& parent,V v,bool loop,int number){
     // it sits further back under an extended hood.
     const bool side=number==2;
     double yaw=side?(loop?.23:.181):.021,rake=loop?.277:.182;
-    V right{std::cos(yaw),-std::sin(yaw),0};
-    Frame face{v,right*std::cos(rake)-V{0,0,std::sin(rake)},
-               {std::sin(yaw),std::cos(yaw),0},V{0,0,std::cos(rake)}+right*std::sin(rake)};
+    Frame face=desk::plane(v,yaw,rake);
     Model part;
     part.box(loop?CabSlate:Console,{.022,0,0},{.052,.505,.332});
     part.box(Rubber,{-.006,0,.009},{.026,.467,.276});
@@ -253,10 +252,7 @@ void suburbanCab(Model& m,const Spec& spec){
     stool(m,-spec.nose()-.079,loop);
     // One-handle controller, notched quadrant and polished end caps.
     V base=v+V{-.27,.728,-.157};
-    m.box(loop?CabSlate:Iron,base,{.264,.365,.049});
-    m.box(Seal,base+V{0,0,.015},{.235,.183,.041});
-    m.box(Rubber,base+V{0,0,.036},{.189,.068,.015});
-    for(int i=-5;i<=5;i++)m.box(i==0?Yellow:Shell,base+V{.019*i,.132,.025},{.004,.026,.003});
+    desk::masterStand(m,base,loop?CabSlate:Iron);
 }
 
 Model masterHandle(const Spec& s){

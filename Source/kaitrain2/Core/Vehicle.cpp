@@ -1,4 +1,5 @@
 #include "Engines.h"
+#include "CabDetail.h"
 #include "Bogie.h"
 #include "Saloon.h"
 #include "Express.h"
@@ -443,11 +444,15 @@ void cockpit(Model& m,const Spec& spec) {
         suburbanCab(m,spec);
         return;
     }
+    if(spec.metro()){
+        desk::metro(m,spec);
+        seat(m,-spec.nose()-.023,meterOffset(spec));
+        return;
+    }
     const bool upstairs=spec.series==Series::VSE || spec.series==Series::GSE;
     const bool touring=spec.scenic() || spec.series==Series::Sunrise || spec.series==Series::E259;
     double L=spec.nose(),rise=deskRise(spec);
-    bool vintage=spec.series==Series::KiHa40 || spec.series==Series::JNR103 || spec.series==Series::JNR201 || spec.steam() || spec.series==Series::DD51;
-    Surface dash=spec.commuter()?Alloy:Console;
+    bool vintage=spec.category()==Group::Local || spec.steam() || spec.series==Series::DD51;
     std::map<Surface,size_t> offsets;
     for(auto& entry:m.meshes)offsets[entry.first]=entry.second.vertices.size();
     auto raise=[&](){
@@ -492,7 +497,7 @@ void cockpit(Model& m,const Spec& spec) {
         }
     }
     m.box(Iron,{-L+1.51,0,2.74},{.91,2.45,.089});
-    m.box(dash,{-L+1.14,0,2.68},{.29,2.33,.382});
+    m.box(Console,{-L+1.14,0,2.68},{.29,2.33,.382});
     m.box(Rubber,{-L+1.184,0,2.884},{.46,2.39,.031});
     m.box(Alloy,{-L+.93,0,2.455},{.63,2.42,.042});
     const V gauge{-L+.937,meterOffset(spec),2.736};
@@ -544,25 +549,6 @@ void cockpit(Model& m,const Spec& spec) {
         m.box(Seal,{-L+.8,y,2.502},{.32,.19,.08});
         m.tube(Iron,{-L+.8,y,2.53},{-L+.66,y,2.813},.023);
         m.tube(Rubber,{-L+.66,y-.102,2.813},{-L+.66,y+.102,2.813},.038);
-    }
-    if(spec.category()==Group::Local){
-        // Vented switch hood and turned-over edges to the instrument shelf.
-        for(int k:{-1,1}){
-            double y=k*.591;
-            m.box(Iron,{-L+1.284,y,2.901},{.168,.845,.009});
-            for(int i=-5;i<=5;i++)
-                m.box(Seal,{-L+1.281,y+i*.072,2.907},{.121,.044,.006});
-            m.box(Alloy,{-L+1.136,k*1.203,2.731},{.317,.042,.31});
-        }
-        m.box(Iron,{-L+.957,0,2.861},{.012,2.393,.016});
-        for(double y:{-.957,.968}){
-            m.box(Seal,{-L+.926,y,2.516},{.131,.318,.037});
-            for(int j=-2;j<3;j++){
-                V at{-L+.912,y+.059*j,2.534};
-                m.tube(Alloy,at,at+V{0,0,.025},.02,8);
-                m.tube(j==0?Rust:Rubber,at+V{0,0,.023},at+V{0,0,.046},.014,8);
-            }
-        }
     }
     if(!upstairs)seat(m,-L+.29,0);
     else{
@@ -1306,7 +1292,7 @@ Model buildCar(Spec spec,Car role,CarBuild options){
         }
     }
     sizeBody(m,spec);
-    if(driving && spec.suburban() && !movingHandle)
+    if(driving && movingController(spec,role) && !movingHandle)
         m.mount(masterHandle(spec),handleFrame(spec,Motion{},false));
     if(!spec.conventional())openWheelWells(m,spec);
     if(seats)for(auto& seat:*seats){

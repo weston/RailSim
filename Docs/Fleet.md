@@ -41,6 +41,8 @@ Clearances, axle spacing and equipment are adapted to the shared track gauge and
 | **0 Series · Sliding pointer** | **N700S · Digital displays** |
 | ![0 Series with a cream horizontal scale](Captures/Fleet/0-cab.jpg) | ![N700S with live speed, route and car displays](Captures/Fleet/N700S-cab.jpg) |
 
+In the **JR 205**, look under the curved green hood. The large dial is your speed. The small one shows brake pressure. The paper card to the right shows the two stations in the browser. Compare it with the **Ginza 1000** and **Osaka 400**. Both subway trains use a single moving handle. The Ginza has a flexible microphone and the Osaka has an angled route screen and a small display showing whether the doors are open.
+
 In **Train shop → 3D → Cab**, compare the D51 and 8620. Look to the right and down to see the coal fire through the two cast doors, then up to the water glasses and the valve wheels. Move the speed slider to see the wooden regulator swing around its pivot. In a ride the handle responds to acceleration, and closing the throttle or opening the doors returns it to rest. The two small air gauges in the browser show approximate brake and reservoir readings. The other pressure gauges and water level are decorative. These details leave the **Go** and **Stop** controls unchanged.
 
 The starter **E233** and the green **E235** have a single handle for power and braking. In the browser, look below the left speed display. The handle comes towards you as the train accelerates and moves away as you slow down. In **Train shop → 3D → Cab**, dragging the slider demonstrates the full range. Turn to the right to see the next station, doors and car numbers. The handle follows acceleration, with an extra brake position when the doors are open.
