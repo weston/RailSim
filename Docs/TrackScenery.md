@@ -202,7 +202,7 @@ The [regional diagrams](TrackChecklist.md) show heading, elevation and spacing a
 
 Each pair uses the same E233 ticket, direction, camera, percentage, lighting and hidden HUD. Driver crops the same part of each windscreen. Outside shows the full frame and looks back, so it often stops a little later. The five starter comparisons use frames from the regional sheets. For the crossings and night rides, Outside shows the return journey.
 
-Build [the main branch used for these comparisons](https://github.com/weston/kaitrain2/commit/edfd01c2c4ac0a4dd99340fd9a58a2c8e64353be) separately with `Scripts/web.sh build`. Set `BEFORE_BUILD` to its staged `BuildLocal/Web` directory. The published sheets use the game from [ced4be9](https://github.com/weston/kaitrain2/commit/ced4be94aaaf7da3da9ab44a58ef6df1a99538d6) and the [desktop](../Web/track-views.mjs) and [phone](../Web/route-sights.mjs) review positions from this checkout. Run these commands here to compare the same views with the current code.
+Build [the main branch used for these comparisons](https://github.com/weston/kaitrain2/commit/edfd01c2c4ac0a4dd99340fd9a58a2c8e64353be) separately with `Scripts/web.sh build`. Set `BEFORE_BUILD` to its staged `BuildLocal/Web` directory. The published sheets use the game from [a233c33](https://github.com/weston/kaitrain2/commit/a233c335896c9cd8e96968e7937575c6926067c1) and the [desktop](../Web/track-views.mjs) and [phone](../Web/route-sights.mjs) review positions from this checkout. Run these commands here to compare the same views with the current code.
 
 ```sh
 Scripts/test.sh

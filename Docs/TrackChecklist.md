@@ -4,7 +4,7 @@
 
 Try the two rides from Takamatsu. Both pass a railcar turning at Tadotsu. One stays on the coast and meets a freight train at the paper mill. The other loses its wires and winds into the gorge below the vine bridge.
 
-The six galleries compare [main at edfd01c](https://github.com/weston/kaitrain2/commit/edfd01c2c4ac0a4dd99340fd9a58a2c8e64353be) with [the scenery branch at ced4be9](https://github.com/weston/kaitrain2/commit/ced4be94aaaf7da3da9ab44a58ef6df1a99538d6). Main already includes the [first round of scenery](https://github.com/weston/kaitrain2/pull/1). Each line name in the tables opens that earlier sheet so you can also compare it with the original common ride.
+The six galleries compare [main at edfd01c](https://github.com/weston/kaitrain2/commit/edfd01c2c4ac0a4dd99340fd9a58a2c8e64353be) with [the scenery branch at a233c33](https://github.com/weston/kaitrain2/commit/a233c335896c9cd8e96968e7937575c6926067c1). Main already includes the [first round of scenery](https://github.com/weston/kaitrain2/pull/1). Each line name in the tables opens that earlier sheet so you can also compare it with the original common ride.
 
 ## Reading the sheets
 
