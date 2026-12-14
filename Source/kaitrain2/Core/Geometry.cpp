@@ -66,7 +66,10 @@ PBR material(Surface id,const Spec& spec) {
         {"Girder",0x67736c,.45,.56},
         {"Carmine",0xb2302e,.24,.39},
         {"CabTurquoise",0x338987,.21,.332},
-        {"CabGreen",0x3d665b,.19,.429}
+        {"CabGreen",0x3d665b,.19,.429},
+        {"CabSlate",0x546172,.18,.47},
+        {"CabBlue",0x245081,.19,.36},
+        {"CabMist",0xa2b8ba,.14,.43}
     };
     static_assert(sizeof(table)/sizeof(PBR)==Count);
     PBR result=table[id];
@@ -140,6 +143,21 @@ void Model::triangle(Surface s,V a,V b,V c){
     add(a,0,0);add(b,float((b-a).norm()*.5),0);add(c,0,float((c-a).norm()*.5));
     mesh.indices.insert(mesh.indices.end(),{start,start+1,start+2});
 }
+// Rigid subassemblies share their parent's material batches. Transform
+// normals in the same orthonormal basis without translating them.
+void Model::mount(const Model& part,const Frame& axes){
+    for(auto& [key,source]:part.meshes){
+        auto& target=meshes[key];
+        uint32_t base=uint32_t(target.vertices.size());
+        for(auto& v:source.vertices){
+            auto p=axes.point({v.x,v.y,v.z});
+            auto n=axes.forward*v.nx+axes.left*v.ny+axes.up*v.nz;
+            target.vertices.push_back({float(p.x),float(p.y),float(p.z),
+                                       float(n.x),float(n.y),float(n.z),v.u,v.v});
+        }
+        for(auto index:source.indices)target.indices.push_back(base+index);
+    }
+}
 void Model::quad(Surface s,V a,V b,V c,V d) {
     V n=(b-a).cross(d-a).unit();smooth(s,a,b,c,d,n,n,n,n);
 }
@@ -150,6 +168,19 @@ void Model::decal(Surface surface,V a,V b,V c,V d,double u0,double v0,double u1,
     auto* q=vertices.data()+vertices.size()-4;
     q[0].u=q[1].u=float(u0);q[2].u=q[3].u=float(u1);
     q[0].v=q[3].v=float(v0);q[1].v=q[2].v=float(v1);
+}
+void roundSpeedometer(Model& m,const Spec& spec,V gauge){
+    m.tube(Silver,gauge+V{.01,0,0},gauge+V{.07,0,0},.142,64);
+    m.tube(Rubber,gauge+V{.007,0,0},gauge+V{.012,0,0},.134,64);
+    // A circular dial sits behind the independent physical needle. The
+    // fascia and labels share a material with the three LCD cutouts.
+    instrumentFace(m,gauge+V{.006,0,0},.133,896,dialRange(spec)==400?128:384,127.49);
+    for(int mark=0;mark<=40;mark++){
+        double angle=speedAngle(mark*dialRange(spec)/40./3.6,spec);
+        V radial{0,std::sin(angle),std::cos(angle)};
+        V center=gauge+V{.004,0,0};
+        m.beam(mark>33?RedLight:Light,center+radial*(mark%4?.114:.099),center+radial*.126,.003,.003);
+    }
 }
 void instrumentFace(Model& m,V center,double radius,double u,double v,double pixels){
     // Pair the top and bottom halves to keep the printed dial circular and

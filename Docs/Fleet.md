@@ -34,6 +34,8 @@ Drive a **0 Series**, **100 Series** or **200 Series** and watch the red pointer
 
 The 103, 201 and KiHa 40 have four, five and three dials respectively in front of the driver. The diesels also have an engine speed gauge. Try a DD51 on the Tokyo shuttle. In the browser cab, the card beside the speedometer shows the two stations and the distance for that ride. Check the other direction after **Drive back**.
 
+Try **Cab** on an E5, a 500 Series and an N700S. Look down to compare the controllers and the sweep of the console. The 923 has a bank of seven indicators, one for each car. The 800 has wood trim. These desks share a large round speedometer and three displays for readability. Their instruments and layouts are adaptations for the game.
+
 ## Shinkansen lengths
 
 ![A 16-car N700S leaving a tunnel on the Tokaido Shinkansen in Fly view](Captures/N700S-Tokaido.jpg)

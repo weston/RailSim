@@ -407,6 +407,11 @@ void cockpit(Model& m,const Spec& spec) {
         seat(m,-spec.nose()+.29,.22);
         return;
     }
+    if(!spec.conventional()){
+        bulletDesk(m,spec);
+        seat(m,-spec.nose()+spec.deskAdvance()+.073,meterOffset(spec));
+        return;
+    }
     bool suburban=spec.series==Series::E233;
     const bool upstairs=spec.series==Series::VSE || spec.series==Series::GSE;
     const bool touring=spec.scenic() || spec.series==Series::Sunrise || spec.series==Series::E259;
@@ -423,7 +428,7 @@ void cockpit(Model& m,const Spec& spec) {
     };
     if(upstairs){
         m.box(Console,{-L+1.512,0,2.554},{.89,2.408,.351});
-    }else m.box(suburban?Zinc:Console,{-L+1.56,0,1.965},{.96,spec.conventional()?2.59:1.976,1.53});
+    }else m.box(suburban?Zinc:Console,{-L+1.56,0,1.965},{.96,2.59,1.53});
     if(spec.category()==Group::Local || (touring && !upstairs)){
         // Exposed back of the driving desk as seen through the cab glass.
         double x=-L+2.049;
@@ -456,22 +461,12 @@ void cockpit(Model& m,const Spec& spec) {
             m.box(Rubber,{-L+2.087,k*1.237,2.519},{.027,.08,.432});
         }
     }
-    m.box(Iron,{-L+1.51,0,2.74},{.91,spec.conventional()?2.45:1.91,.089});
+    m.box(Iron,{-L+1.51,0,2.74},{.91,2.45,.089});
     m.box(dash,{-L+1.14,0,2.68},{.29,2.33,.382});
     m.box(Rubber,{-L+1.184,0,2.884},{.46,2.39,.031});
     m.box(Alloy,{-L+.93,0,2.455},{.63,2.42,.042});
     const V gauge{-L+.937,meterOffset(spec),2.736};
-    m.tube(Silver,gauge+V{.01,0,0},gauge+V{.07,0,0},.142,64);
-    m.tube(Rubber,gauge+V{.007,0,0},gauge+V{.012,0,0},.134,64);
-    // A circular dial sits behind the independent physical needle. The
-    // fascia and labels share a material with the three LCD cutouts.
-    instrumentFace(m,gauge+V{.006,0,0},.133,896,dialRange(spec)==400?128:384,127.49);
-    for(int mark=0;mark<=40;mark++){
-        double angle=speedAngle(mark*dialRange(spec)/40./3.6,spec);
-        V radial{0,std::sin(angle),std::cos(angle)};
-        V center=gauge+V{.004,0,0};
-        m.beam(mark>33?RedLight:Light,center+radial*(mark%4?.114:.099),center+radial*.126,.003,.003);
-    }
+    roundSpeedometer(m,spec,gauge);
     for(double y:{-.785,-.267,meterOffset(spec)>.5?.22:.715}){
         double dx=-L+.973;
         int monitor=y>0?0:y>-.5?1:2;

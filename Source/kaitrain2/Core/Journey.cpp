@@ -381,7 +381,8 @@ void Journey::tick(double dt,Controls c){
     }
 }
 V driverEye(const Spec& train,bool rear,bool outing){
-    V eye={-(rear?train.rearNose():train.nose())-.29,train.conventional()?.56:.22,3.092+train.cabRise()};
+    V eye={-(rear?train.rearNose():train.nose())+train.deskAdvance()-.29,
+           train.conventional()?.56:.22,3.092+train.cabRise()};
     // A forward driving posture opens the sight line past the desk.
     if(outing&&train.commuter()){
         // Leave the whole dial above the phone controls in a deep

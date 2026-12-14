@@ -1,22 +1,6 @@
 #include "Geometry.h"
 namespace rail {
 namespace {
-// All parts of the front plate, including the pointer slot and both banks
-// of switches, are laid out on the same raked plane in the cab.
-void attach(Model& body,const Model& plate,V origin,V up){
-    auto incline=[&](V p){return V{p.x*up.z+p.z*up.x,p.y,p.z*up.z-p.x*up.x};};
-    for(auto& [key,part]:plate.meshes){
-        auto& target=body.meshes[key];
-        uint32_t base=uint32_t(target.vertices.size());
-        for(auto& v:part.vertices){
-            auto p=incline({v.x,v.y,v.z})+origin;
-            auto n=incline({v.nx,v.ny,v.nz});
-            target.vertices.push_back({float(p.x),float(p.y),float(p.z),
-                                       float(n.x),float(n.y),float(n.z),v.u,v.v});
-        }
-        for(auto index:part.indices)target.indices.push_back(base+index);
-    }
-}
 void legend(Model& m,V at,int label,double width=.061){
     V dy{0,width*.5,0},dz{0,0,width*.171};
     m.decal(Panel,at+dy+dz,at+dy-dz,at-dy-dz,at-dy+dz,
@@ -135,7 +119,8 @@ void classicDesk(Model& m,const Spec& spec){
         legend(plate,{.069,v,-.162},7+j);
     }
     for(int k:{-1,1})for(double z:{.123,-.21})screw(plate,{.062,k*1.16-y,z});
-    attach(m,plate,{x+.937,y,2.736},scaleUp());
+    const V up=scaleUp();
+    m.mount(plate,{{x+.937,y,2.736},{up.z,0,-up.x},{0,1,0},up});
 
     m.box(Console,{x+1.371,0,1.896},{.865,2.238,1.115});
     m.box(paint,{x+1.319,0,2.568},{.351,2.3,.447});

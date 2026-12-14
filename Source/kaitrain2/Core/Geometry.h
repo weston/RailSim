@@ -12,7 +12,7 @@ enum Surface {
     Enamel, BeamShadow, Cable, Pier, Catwalk, Highway, Beacon, DeckLamp,
     Resin, WebSteel, Cladding, Skylight, PlantGlass, PlantLight, Crane, Robot, Walkway,
     ShopSign, BayMark, Snow, Rime, Ice, River, Reed, DriftShade, Girder, Carmine,
-    CabTurquoise, CabGreen, Count
+    CabTurquoise, CabGreen, CabSlate, CabBlue, CabMist, Count
 };
 struct PBR { const char* name; unsigned rgb; float metal,rough,alpha=1,glow=0; const char* map=""; };
 PBR material(Surface id,const Spec& spec);
@@ -28,6 +28,7 @@ struct Model {
     void box(Surface,V center,V size);
     void tube(Surface,V from,V to,double radius,int steps=10);
     void beam(Surface,V from,V to,double width,double depth);
+    void mount(const Model& part,const Frame& axes);
     size_t triangles()const;
 };
 enum class Car { Lead, Coach, Tail };
@@ -72,6 +73,8 @@ Model buildCrossing(const Corridor& line,int sector);
 void rigging(Model&,const Corridor& line,int segment);
 void classicDesk(Model& m,const Spec& spec);
 void vintageDesk(Model& m,const Spec& spec);
+void bulletDesk(Model&,const Spec&);
+void roundSpeedometer(Model&,const Spec&,V center);
 Model buildPointer(const Spec& s);
 // Driver's instrument atlas, specified in pixels on the 1024 x 512 sheet.
 void instrumentFace(Model&,V center,double radius,double u,double v,double pixels);
@@ -88,7 +91,8 @@ inline double meterOffset(const Spec& s){
 }
 inline V speedDial(Spec s,bool rear=false){
     if(s.steam() && !rear)return {-s.nose()-.212,1.041,2.659};
-    return {-(rear?s.rearNose():s.nose())+.937,meterOffset(s)*s.halfWidth()/1.65,2.736+deskRise(s)};
+    return {-(rear?s.rearNose():s.nose())+s.deskAdvance()+.937,
+            meterOffset(s)*s.halfWidth()/1.65,2.736+deskRise(s)};
 }
 // The physical dial stays with the vehicle even when a line limits speed.
 inline bool linearSpeedometer(const Spec& s){return s.classic() || s.series==Series::Bullet100;}
