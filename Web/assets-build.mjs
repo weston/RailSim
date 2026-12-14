@@ -6,11 +6,13 @@ import { build } from 'esbuild';
 import { unzlibSync } from 'fflate';
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 import { meshStreams, restoreMesh, skyPixels } from './packed.js';
+import { packTextures } from './texture-build.mjs';
 import { restoreGrid } from './decode.js';
 import { terrainGrid } from './terrain-grid.js';
 import { readHeights, restorePeaks } from './geography.js';
 
 const root = 'BuildLocal/Web/';
+await packTextures(root + 'Art');
 await build({
   stdin: { contents: "export { unzlibSync } from 'fflate';", resolveDir: process.cwd() + '/Web' },
   bundle: true,

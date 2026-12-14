@@ -2,6 +2,7 @@
 import { campaignTest } from './campaign-test.mjs';
 import { comfortTest, paceTest } from './comfort-test.mjs';
 import { soundChecks } from './sound-test.mjs';
+import { textureChecks } from './texture-test.mjs';
 import { stopInputTest } from './stopping-test.mjs';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
@@ -19,6 +20,7 @@ try {
   const safariEngine = process.env.BROWSER === 'webkit';
   const prefix = 'BuildLocal/' + (safariEngine ? 'WebKit' : 'Chrome');
   browser = await launch(safariEngine ? webkit : chromium);
+  await textureChecks(browser);
   const page = await browser.newPage({ viewport: { width: 1360, height: 820 } });
   page.setDefaultTimeout(30000);
   const errors = [];
