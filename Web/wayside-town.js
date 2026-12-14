@@ -28,10 +28,11 @@ export function house(f, rand, close = true) {
   f.box(0, 0, h + 1.7, w - 1.65, 0.46, 0.39, roof);
   const face = -d / 2;
   for (let j = 0; j < h - 1; j += 2.8) {
-    f.box(0, face - 0.04, j + 1.79, w * 0.82, 0.09, 1.64, glass);
+    f.windows(0, face - 0.04, j + 1.79, w * 0.82, 0.09, 1.64, glass);
     for (let i = -1; i <= 1; i++) f.box(i * w * 0.25, face - 0.1, j + 1.78, i ? 0.34 : 0.91, 0.12, 1.7, wall);
     f.box(0, face - 0.25, j + 2.73, w * 0.93, 0.62, 0.12, roof);
-    for (const sign of [-1, 1]) f.box(sign * (w * 0.5 + 0.031), 0.66, j + 1.95, 0.08, d * 0.46, 1.22, dark);
+    for (const sign of [-1, 1])
+      f.windows(sign * (w * 0.5 + 0.031), 0.66, j + 1.95, 0.08, d * 0.46, 1.22, glass);
   }
   if (!close) return;
   if (h > 5) {

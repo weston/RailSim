@@ -12,10 +12,12 @@ export function ropeway(p, s) {
   const f = p.centre(s).offset(0, 0, 0, 1.26);
   // Suspended above the contact wires. Both cars run on the same haul
   // cable and slow down together at the two different station levels.
-  const z = (x) => 17.46 + 0.167 * x + 0.00062 * x * x;
+  const z = (x) => 16.98 + 0.124 * x + 0.00062 * x * x;
+  const event = p.travel(s) - 158;
   for (const sign of [-1, 1]) {
     const y = sign * 4.51;
-    for (let i = -94; i < 146; i += 12) {
+    const shell = sign === 1 ? 0xd23b27 : 0x2272b9;
+    for (let i = -94; i < 110; i += 12) {
       f.beam(i, y, z(i), i + 12, y, z(i + 12), 0.11, iron);
       f.beam(i, y, z(i) + 0.59, i + 12, y, z(i + 12) + 0.59, 0.062, iron);
     }
@@ -24,20 +26,22 @@ export function ropeway(p, s) {
       (g) => {
         g.beam(-1.7, 0, -0.2, 1.7, 0, 0.52, 0.51, iron);
         g.beam(0, 0, 0.29, -0.32, 0, -1.87, 0.35, iron);
-        g.box(-0.32, 0, -3.57, 9.68, 4.81, 3.88, red);
-        g.box(-0.32, 0, -3.18, 9.85, 4.94, 2.05, view);
-        g.box(-0.32, 0, -4.31, 9.91, 4.97, 0.41, white);
-        g.box(-0.32, 0, -1.78, 10.13, 5.08, 0.47, white);
-        for (let j = -3; j <= 3; j++) g.box(-0.32 + j * 1.57, 0, -3.19, 0.15, 5.06, 2.39, red);
-        g.box(-0.32, 0, -5.49, 8.86, 4.49, 0.34, iron);
+        g.box(-0.32, 0, -3.57, 11.72, 4.81, 4.1, shell);
+        g.box(-0.32, 0, -3.18, 11.78, 4.94, 2.05, view);
+        g.box(-0.32, 0, -4.31, 11.83, 4.97, 0.36, white);
+        g.box(-0.32, 0, -1.78, 11.97, 5.08, 0.47, white);
+        for (let j = -3; j <= 3; j++) g.box(-0.32 + j * 1.77, 0, -3.19, 0.15, 5.06, 2.39, shell);
+        g.box(-0.32, 0, -5.49, 10.97, 4.49, 0.34, iron);
       },
-      (node, t, a) => {
-        const x = 26 + sign * 116 * Math.sin(0.089 * t + 0.25);
+      (node, t, a, position = event) => {
+        // Meet above the rails just beyond the tunnel. Save/resume
+        // preserves which side of the passing point each cabin is on.
+        const x = 8 + sign * 99 * Math.tanh((position - event) / 554);
         node.position.set(a.x + a.c * x, a.y + a.s * x, a.z + z(x));
       },
     );
   }
-  for (const x of [-94, 146]) {
+  for (const x of [-94, 110]) {
     const h = z(x),
       base = x < 0 ? -2 : 4;
     for (const y of [-8, 8]) {
@@ -48,6 +52,13 @@ export function ropeway(p, s) {
     f.box(x, 0, h - 6.27, 18, 17, 2.25, stone);
     f.box(x, 0, h - 4.19, 15, 2.1, 2.51, wood);
     f.box(x, 0, h + 2.73, 20, 18.62, 0.93, iron);
+    for (const side of [-1, 1]) {
+      f.box(x, side * 8.18, (h + base + 2.23) / 2, 18, 0.61, h + 2.32 - base, wood);
+      f.windows(x, side * 8.52, h - 2.13, 16.36, 0.32, 3.77, view);
+    }
+    f.box(x, 0, (h - 7 + base) / 2, 17, 16.45, h - 6.65 - base, stone);
+    f.windows(x, 0, base + 1.76, 17.18, 16.61, 1.96, view);
+    f.box(x, 0, h + 2.19, 19, 18.03, 0.91, white);
   }
 }
 

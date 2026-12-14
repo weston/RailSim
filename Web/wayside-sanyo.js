@@ -140,7 +140,16 @@ export function nunobiki(p) {
   for (let j = 0; j < 16; j++) {
     const g = p.at(j * 10 + 5, -side * 10, -1);
     g.box(0, 0, 0.12, 10.42, 3.4, 0.31, 0xa09083);
-    if (j % 3 === 1) {
+    const distance = Math.abs(p.start + j * 10 + 5 - p.sight('falls'));
+    if (distance < 85) {
+      // Leave a gap between the cherry trees at the viewing terrace.
+      g.box(0, -side * 3.08, 0.18, 10.31, 4.25, 0.39, 0xbab3a7);
+      for (const k of [-1, 1]) {
+        g.box(3.27 * k, -side * 5, 0.95, 0.16, 0.16, 1.33, roof);
+        g.box(0, -side * 5, 0.94 + 0.31 * k, 10.43, 0.12, 0.14, roof);
+      }
+      if (j % 2) g.oval(0, 0, 0.37, 3.27, 1.29, 0.41, 0x455f2c);
+    } else if (j % 3 === 1) {
       g.box(0, 0, 0.49, 4.9, 2.18, 0.64, grey);
       g.oval(0, 0, 0.91, 2.91, 1.33, 0.64, 0x57682c);
       g.tree(0, 0, 0.87, 4.42 + p.random() * 2, 1, 1);
@@ -153,7 +162,7 @@ export function nunobiki(p) {
 export function falls(p, s, side) {
   // Nunobiki ravine framed by the two Shin-Kobe portals. The water
   // tumbles from ledge to ledge into a pool behind the trees.
-  const f = p.at(s, side * 49, -1, (side < 0 ? Math.PI : 0) + 0.86);
+  const f = p.at(s, side * 57, -1, (side < 0 ? Math.PI : 0) + 0.98);
   crag(f.offset(3, 37, 0), 39, 33, 52);
   for (let j = -4; j <= 4; j++) {
     const x = j * 7;
@@ -172,8 +181,8 @@ export function falls(p, s, side) {
     if (j % 3 === 1) g.tree(0, 0, h * 0.52, 4 + p.random() * 6, 1);
   }
   const ledges = [
-    [3, 2, 24],
-    [0, -2, 14],
+    [3, 2, 21],
+    [0, -2, 13],
     [1, -5, 10],
     [-4, -9, 1],
   ];
@@ -190,15 +199,15 @@ export function falls(p, s, side) {
       const off = i * 0.44;
       const lip = y - 0.29 - p.random(),
         foot = b - 1 - p.random() * 1.07;
-      const lower = a + off * 1.62 + p.random() * 0.72;
-      const scale = 0.25 + p.random() * 0.64;
+      const lower = a + off * 1.52 + p.random() * 0.52;
+      const scale = 0.49 + p.random() * 0.63;
       const foam = [0x97bbbc, 0xe1efef, 0xabcaca, 0xb5dddd][(i + 5) % 4];
       f.beam(
         x + off,
-        lip,
-        z + 0.34,
+        lip - 0.76,
+        z + 0.83,
         (lower + x + off) * 0.5,
-        (lip + foot) * 0.5 - 0.51,
+        (lip + foot) * 0.5 - 1.15,
         (z + c) * 0.5,
         scale,
         foam,
@@ -206,7 +215,7 @@ export function falls(p, s, side) {
       );
       f.beam(
         (lower + x + off) * 0.5,
-        (lip + foot) * 0.5 - 0.51,
+        (lip + foot) * 0.5 - 1.15,
         (z + c) * 0.5,
         lower,
         foot,
@@ -218,6 +227,10 @@ export function falls(p, s, side) {
       f.oval(lower, foot, c, 0.4 + p.random() * 0.84, 0.79, 0.12 + p.random() * 0.41, 0xb2d6d1);
     }
     p.plume(f.offset(a, b - 1.64, c), 4.5, 3.9, 1.12);
+    if (j < 2) {
+      f.oval(a, b - 1.91, c, 5.61, 1.93, 0.79, 0xa9d0d3);
+      f.oval(a, b - 1.91, c + 0.45, 4.84, 1.61, 0.6, 0xe4f2f3);
+    }
   }
   f.box(0, -18, 3.34, 48, 4.19, 1.21, rust);
   for (const d of [-1, 1]) {

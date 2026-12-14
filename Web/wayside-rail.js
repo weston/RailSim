@@ -10,7 +10,7 @@ const red = 0xbc3f32,
 export function block(f, length, width, floors, tone = white) {
   const h = floors * 3.34;
   f.box(0, 0, h * 0.5, length, width, h, tone);
-  for (let j = 0; j < floors; j++) f.box(0, 0, j * 3.34 + 2, length + 0.18, width + 0.2, 1.69, 0x527384);
+  for (let j = 0; j < floors; j++) f.windows(0, 0, j * 3.34 + 2, length + 0.18, width + 0.2, 1.92, 0x527384);
   for (let i = -1; i <= 1; i++) f.box(i * (length * 0.48 - 0.36), 0, h * 0.5, 0.61, width + 0.4, h, tone);
   f.box(0, 0, h + 0.19, length + 0.49, width + 0.49, 0.45, silver);
   f.box(length * 0.22, 0, h + 1.54, 5, 4, 2.56, tone);

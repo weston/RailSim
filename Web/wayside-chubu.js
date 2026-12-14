@@ -179,9 +179,22 @@ export const chubuAreas = {
   alpine(p) {
     const side = -1;
     grove(p, side, 113, true);
+    // Low wooden fences on the approaches to the ropeway. Keep the
+    // clearing under the cabins open from the tunnel portal.
+    for (let j = 0; j < 16; j++) {
+      const f = p.at(j * 10 + 5, -15, -1);
+      f.box(0, 1, 0.04, 10.18, 5.1, 0.18, 0x978c79);
+      f.box(0, -2.28, 0.71, 10.14, 0.11, 0.13, 0x644d33);
+      f.box(0, -2.28, 1.26, 10.14, 0.11, 0.13, 0x644d33);
+      for (const x of [-3.4, 0, 3.4]) f.box(x, -2.28, 0.71, 0.18, 0.18, 1.49, 0x83674d);
+      if (j % 2 === 0) {
+        f.tree(0, -5, -0.18, 3.4 + p.random() * 2, 1, j % 4 === 2 ? 1 : 0);
+        f.oval(2, -4, 0.67, 2.12, 1.51, 1.04, 0x588331);
+      }
+    }
     for (let j = 0; j < 6; j++) {
       const f = p.at(12 + j * 27, side * (35 + p.random() * 17), -1);
-      house(f.offset(0, 0, 0, side < 0 ? Math.PI : 0), p.random, false);
+      house(f.offset(0, 0, 0, Math.PI), p.random, true);
       for (const d of [-1, 1]) f.tree(8 * d, 2, 0, 10 + p.random() * 8, 0);
     }
   },
