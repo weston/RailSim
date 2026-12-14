@@ -8,7 +8,9 @@ export async function rideSpeeds(page, engine) {
     const { rideTrip } = await import('./ride-trip.js');
     const { railGeometry } = await import('./sculpt.js');
     const { carriageSigns } = await import('./side-boards.js');
-    const { Group, Matrix4, Vector3 } = await import('three');
+    const { fittingBatches } = await import('./coach.js');
+    const { underground } = await import('./underground.js');
+    const { Group, Matrix4, MeshStandardMaterial, Vector3 } = await import('three');
     const core = await (await import('./core.mjs')).default();
     const { models } = core.catalogue();
     const { paintPanel } = await import('./instruments.js');
@@ -72,6 +74,34 @@ export async function rideSpeeds(page, engine) {
         throw Error('Wrong formation ' + m.code);
       if (new Set(cars).size > 4 || cars[0] === cars.at(-1))
         throw Error('Coach templates were lost ' + m.code);
+      // The same mesh may appear in many poses. Check each distinct
+      // template once, including the fallback to 32-bit indices.
+      const tunnel = underground();
+      const palette = core.surfaces(0).map(({ name }) => {
+        const mat = new MeshStandardMaterial({ name });
+        tunnel.apply(mat);
+        return mat;
+      });
+      const merge = fittingBatches(palette, () => {});
+      const pieces = new Set(cars.flatMap((c) => [c.body, ...c.parts]));
+      const size = (parts, key) => parts.reduce((n, p) => n + p[key].length, 0);
+      for (const original of pieces) {
+        const packed = merge(original);
+        if (
+          size(original, 'vertices') !== size(packed, 'vertices') ||
+          size(original, 'indices') !== size(packed, 'indices') ||
+          (original === cars[0].body && packed.length >= original.length)
+        )
+          throw Error('Lost parts or batching on ' + m.code);
+        for (const part of packed) {
+          const count = part.vertices.length / 8;
+          if (count <= 65535 !== part.indices instanceof Uint16Array)
+            throw Error('Wrong width for index buffer on ' + m.code);
+          if (palette[part.id].name !== 'Fittings') continue;
+          for (const index of part.indices) if (index >= count) throw Error('Bad fitting on ' + m.code);
+        }
+      }
+      palette.forEach((p) => p.dispose());
       for (const part of [...cars[0].body, ...core.world('route', design.series % 8, 0)]) {
         const geometry = railGeometry(part);
         const before = geometry.boundingSphere.clone();

@@ -1,7 +1,7 @@
 // A stationary inspection track. Build only the train, rail section and
 // light rig. The ride renderer, terrain and timetable stay asleep.
 import * as T from 'three';
-import { coachBatches } from './coach.js';
+import { coachBatches, fittingBatches } from './coach.js';
 import { railGeometry } from './sculpt.js';
 import { commuterSigns } from './commuter.js';
 import { carriageSigns } from './side-boards.js';
@@ -218,7 +218,8 @@ export function displayTrack(canvas, core, index, entry, route) {
       nodes = [],
       coaches = [];
     track.add(train);
-    batches = coachBatches(train, shape, false);
+    const merge = fittingBatches(materials, (m) => trash.add(m));
+    batches = coachBatches(train, (parts) => shape(merge(parts)), false);
     for (const [i, car] of cars.entries()) {
       const shell = batches.piece(car.body, i);
       train.add(shell);

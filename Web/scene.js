@@ -12,7 +12,7 @@ import { streaming } from './stream.js';
 import { strait } from './strait.js';
 import { trainworks } from './trainworks.js';
 import { seating } from './seating.js';
-import { chairs, coachBatches } from './coach.js';
+import { chairs, coachBatches, fittingBatches } from './coach.js';
 import { railGeometry } from './sculpt.js';
 import { passengers } from './travellers.js';
 import { loadFaces } from './portraits.js';
@@ -310,9 +310,10 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       } else local.push(mat);
       return mat;
     });
+    const merge = fittingBatches(materials, (m) => local.push(m));
     const batches = coachBatches(
       group,
-      (parts) => model(parts, materials),
+      (parts) => model(merge(parts), materials),
       manufacturing,
       scenicService ? serviceCopies : null,
     );
