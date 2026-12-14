@@ -551,6 +551,20 @@
 .rr-list button svg:last-child {
   margin-left: auto;
 }
+#rr-modal .rr-list [role='switch'][aria-checked='true'] {
+  background: #c7f6e5;
+  color: #005849;
+}
+.rr-list [role='switch'] b {
+  border-radius: 20px;
+  padding: 5px 9px;
+  font-size: 14px;
+  color: white;
+  background: #47616d;
+}
+.rr-list [aria-checked='true'] b {
+  background: #007963;
+}
 #rr-modal p {
   color: #43626e;
   line-height: 1.48;

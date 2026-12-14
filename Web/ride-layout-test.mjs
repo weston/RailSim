@@ -41,6 +41,10 @@ export async function rideLayout(browser, url, engine) {
         .locator('[data-ride="' + name + '"]')
         .first()
         .tap();
+    await home('settings');
+    await home('unlimited');
+    await home('close');
+    assert.equal(await p.locator('#rr-cash b').innerText(), '∞');
     await home('tracks');
     await home('preview:3');
     await home('build:3');
@@ -48,6 +52,13 @@ export async function rideLayout(browser, url, engine) {
     await home('train:C11');
     await home('buy:C11');
     assert.equal(await p.locator('.rr-opening,.rr-new').count(), 0);
+    await p.reload();
+    await home('settings');
+    assert.equal(await p.locator('[data-ride="unlimited"]').getAttribute('aria-checked'), 'true');
+    await home('unlimited');
+    await home('close');
+    assert.equal(await p.locator('#rr-cash b').innerText(), '¥800');
+    assert.match(await p.locator('#rr-main').innerText(), /C11/);
     await home('tracks');
     const sizes = [
       [320, 568],

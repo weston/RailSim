@@ -10,6 +10,8 @@ After the first round trip, open **Trains** to choose a train or **Build** to ad
 
 Track costs ¥5 per route kilometre rounded up to the next ¥10. A new station is included. Tokyo to Omiya costs ¥150 for 30 km and Tokyo to Chiba costs ¥200 for 39 km. The starter track stays free. Short and full rides use the same map distance when building.
 
+For testing, turn on **Settings → Unlimited money**. The ∞ in the wallet means that trains and track are free, including before the first departure. Turning it off keeps the trains and tracks you added. Your actual earnings continue to accumulate separately.
+
 Tap **View**, press **V** or use the right bumper to cycle from **Driver** to **Outside**, **Trackside**, **Fly** and back. The train keeps going as you change cameras. **Pause** gives access to lighting, photo mode, audio and graphics.
 
 In **Outside**, **Trackside** and **Fly**, pinch or scroll over the scenery to zoom. Double-tap to return to the normal view. On a keyboard use **+**, **−** and **0**. Each camera keeps its own zoom for the ride.

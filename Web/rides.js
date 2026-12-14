@@ -67,10 +67,21 @@ function valid(s, models) {
     s.sky > 4
   )
     return false;
+  const test = s.testing;
+  if (
+    test !== undefined &&
+    (!object(test) ||
+      typeof test.enabled !== 'boolean' ||
+      !Array.isArray(test.trains) ||
+      test.trains.length >= s.trains.length ||
+      new Set(test.trains).size !== test.trains.length ||
+      test.trains.some((code) => code === firstTrain || !s.trains.includes(code)))
+  )
+    return false;
   const seen = new Set(),
     stations = new Set();
   let earned = 0,
-    spent = s.trains.reduce((sum, c) => sum + trainPrice(models.get(c)), 0);
+    spent = s.trains.reduce((sum, c) => sum + (test?.trains.includes(c) ? 0 : trainPrice(models.get(c))), 0);
   for (const l of s.lines) {
     if (
       !object(l) ||
@@ -87,7 +98,7 @@ function valid(s, models) {
     stations.add(r.a);
     stations.add(r.b);
     earned += l.rides * fare;
-    if (l.paid !== undefined && l.paid !== trackPrice(r)) return false;
+    if (l.paid !== undefined && l.paid !== trackPrice(r) && !(test && l.paid === 0)) return false;
     spent += l.paid ?? oldPrice(r);
     if (l.trip !== undefined) {
       const p = l.trip;
@@ -117,6 +128,7 @@ function valid(s, models) {
     }
   }
   if (
+    !test &&
     s.lines[0].rides < 2 &&
     (s.lines.length !== 1 || s.trains.length !== 1 || s.lines[0].reverse !== !!s.lines[0].rides)
   )
@@ -163,7 +175,18 @@ export class Rides {
     return this.s.lines.reduce((sum, l) => sum + l.rides, 0);
   }
   get shops() {
-    return this.s.lines[0].rides >= 2;
+    return (
+      this.unlimited || this.s.lines[0].rides >= 2 || this.s.trains.length > 1 || this.s.lines.length > 1
+    );
+  }
+  // Never store Infinity or replace the player's wallet. Free purchases
+  // keep zero-cost receipts so returning to normal play is reversible.
+  get unlimited() {
+    return !!this.s.testing?.enabled;
+  }
+  set unlimited(on) {
+    this.s.testing ??= { enabled: false, trains: [] };
+    this.s.testing.enabled = !!on;
   }
   get offers() {
     if (!this.shops) return [];
@@ -187,20 +210,21 @@ export class Rides {
     return amount;
   }
   canPay(price) {
-    return this.shops && price > 0 && price <= this.s.cash;
+    return this.shops && price > 0 && (this.unlimited || price <= this.s.cash);
   }
   buyTrain(code) {
     const m = this.byCode.get(code);
     if (!m || this.s.trains.includes(code) || !this.canPay(trainPrice(m))) return false;
-    this.s.cash -= trainPrice(m);
+    if (this.unlimited) this.s.testing.trains.push(code);
+    else this.s.cash -= trainPrice(m);
     this.s.trains.push(code);
     return this.chooseTrain(code);
   }
   build(id) {
     const r = this.offers.find((r) => r.id === id);
     if (!r) return false;
-    const paid = trackPrice(r);
-    if (!this.canPay(paid)) return false;
+    if (!this.canPay(trackPrice(r))) return false;
+    const paid = this.unlimited ? 0 : trackPrice(r);
     const reverse = !this.stations.has(r.a) && this.stations.has(r.b);
     this.s.cash -= paid;
     this.s.lines.push({ ...track(id, reverse), paid });

@@ -93,6 +93,7 @@ export function createJourneys(catalog, enter, notice, sound) {
     }
   });
   const save = () => slot.write();
+  const balance = () => (book.unlimited ? '∞' : yen(book.s.cash));
   const motion = () => !matchMedia('(prefers-reduced-motion: reduce)').matches;
   function toast(text, ico) {
     const alert = $('rr-alert');
@@ -105,11 +106,14 @@ export function createJourneys(catalog, enter, notice, sound) {
   function updateWallet() {
     const s = book.s,
       wallet = $('rr-cash');
-    wallet.querySelector('b').textContent = yen(s.cash);
-    wallet.querySelector('i:last-child').style.width = (s.passive / passiveLimit) * 100 + '%';
+    wallet.querySelector('b').textContent = balance();
+    wallet.querySelector('i:last-child').style.width =
+      (book.unlimited ? 0 : (s.passive / passiveLimit) * 100) + '%';
     wallet.setAttribute(
       'aria-label',
-      'Your money, ' + yen(s.cash) + '. Station income ' + yen(s.passive) + ' of ' + yen(passiveLimit),
+      book.unlimited
+        ? 'Unlimited money'
+        : 'Your money, ' + yen(s.cash) + '. Station income ' + yen(s.passive) + ' of ' + yen(passiveLimit),
     );
     $('rr-total').innerHTML = book.shops
       ? icon('rail') +
@@ -133,7 +137,7 @@ export function createJourneys(catalog, enter, notice, sound) {
       if (modal.open && modal.dataset.view === 'money') money();
       else if (modal.open && modal.dataset.view === 'train') trainDetail(modal.dataset.code);
       else if (modal.open && modal.dataset.view === 'trains')
-        modal.querySelector('.rr-shelf-head span').innerHTML = coin + yen(book.s.cash);
+        modal.querySelector('.rr-shelf-head span').innerHTML = coin + balance();
     }
   }
   function windowOf(view, title, html) {
@@ -146,13 +150,13 @@ export function createJourneys(catalog, enter, notice, sound) {
     const { cash, passive } = book.s;
     windowOf(
       'money',
-      'Your money',
+      book.unlimited ? 'Earned money' : 'Your money',
       `<div class="rr-center"><strong>${coin} ${yen(cash)}</strong>
       <div class="rr-pay"><b>${icon('ticket')} Finish a ride</b><b>+${yen(fare)}</b></div>
       <div class="rr-pay"><b>${icon('clock')} Station income</b><b>+¥1 / min</b></div>
       <span class="rr-meter"><i style="width:${passive}%"></i></span>
       <small>${yen(passive)} / ${yen(passiveLimit)} collected</small>
-      <p>${passive === passiveLimit ? 'Full! Finish a ride to earn more.' : 'Your station pays up to ¥100 between rides, even while you’re away.'}</p>
+      <p>${book.unlimited ? 'Unlimited money is on. You keep your earnings.' : passive === passiveLimit ? 'Full! Finish a ride to earn more.' : 'Your station pays up to ¥100 between rides, even while you’re away.'}</p>
       ${earn()}</div>`,
     );
   }
@@ -162,6 +166,7 @@ export function createJourneys(catalog, enter, notice, sound) {
       'Settings',
       `<div class="rr-list">
       ${button('sound', icon(sound.muted ? 'mute' : 'sound') + ' Sound <b>' + (sound.muted ? 'Off' : 'On') + '</b>')}
+      <button data-ride="unlimited" role="switch" aria-checked="${book.unlimited}" aria-label="Unlimited money">${coin} Unlimited money <b>${book.unlimited ? 'On' : 'Off'}</b></button>
       ${button('saves', icon('archive') + ' Saved games ' + arrow)}
       ${button('advanced', icon('settings') + ' Advanced ' + arrow)}
     </div>`,
@@ -198,7 +203,7 @@ export function createJourneys(catalog, enter, notice, sound) {
     windowOf(
       'trains',
       'Trains',
-      `<div class="rr-shelf-head"><span>${coin} ${yen(book.s.cash)}</span>
+      `<div class="rr-shelf-head"><span>${coin} ${balance()}</span>
       <select aria-label="Train group">${sections.map((v, i) => `<option value="${i}" ${i === filter ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
       <div class="rr-shelf">${list
         .map((m) => {
@@ -230,9 +235,9 @@ export function createJourneys(catalog, enter, notice, sound) {
       titleOf(m),
       `<div class="rr-detail">${photo(m)}
       <div class="rr-pay"><b>${catalog.families[m.family]}</b><b>${m.speed} km/h</b></div>
-      <div class="rr-pay"><b>${coin} ${yen(cost)}</b><b>${enough ? 'After buying ' + yen(book.s.cash - cost) : yen(cost - book.s.cash) + ' to go'}</b></div>
-      <span class="rr-meter"><i style="width:${Math.min(100, (100 * book.s.cash) / cost)}%"></i></span>
-      ${enough ? button('buy:' + code, icon('rail') + ' Buy train · ' + yen(cost), 'rr-primary') : earn()}
+      <div class="rr-pay"><b>${coin} ${yen(cost)}</b><b>${book.unlimited ? 'Unlimited money' : enough ? 'After buying ' + yen(book.s.cash - cost) : yen(cost - book.s.cash) + ' to go'}</b></div>
+      <span class="rr-meter"><i style="width:${book.unlimited ? 100 : Math.min(100, (100 * book.s.cash) / cost)}%"></i></span>
+      ${enough ? button('buy:' + code, icon('rail') + (book.unlimited ? ' Add train' : ' Buy train · ' + yen(cost)), 'rr-primary') : earn()}
       ${button('shelf', icon('left') + ' All trains', 'rr-muted')}</div>`,
     );
     modal.dataset.code = code;
@@ -261,7 +266,7 @@ export function createJourneys(catalog, enter, notice, sound) {
       [from, to] = endpoints(l),
       t = book.model;
     const img = photo(t, to) + `<b>${titleOf(t)}${book.s.trains.length > 1 ? arrow : ''}</b>`;
-    const start = book.s.lines.length === 1 && book.s.trains.length === 1;
+    const start = !book.unlimited && book.s.lines.length === 1 && book.s.trains.length === 1;
     return `<div class="rr-ticket">
       <div class="rr-heading"><span>${icon('ticket')} ${l.trip ? 'Continue ride' : l.rides === 0 ? 'First ride' : 'Next ride'}</span><strong>+${yen(fare)}</strong></div>
       ${book.s.trains.length > 1 ? button('mine', img, 'rr-portrait', 'Choose your train') : '<div class="rr-portrait">' + img + '</div>'}
@@ -341,6 +346,15 @@ export function createJourneys(catalog, enter, notice, sound) {
   }
   function driveMap(key, arg) {
     if (key === 'settings') return settings();
+    if (key === 'unlimited') {
+      book.unlimited = !book.unlimited;
+      if (!book.shops) tab = 'ride';
+      save();
+      render();
+      settings();
+      modal.querySelector('[data-ride="unlimited"]').focus({ preventScroll: true });
+      return;
+    }
     if (key === 'advanced') return advanced();
     if (key === 'attribution')
       return windowOf(
@@ -464,7 +478,7 @@ export function createJourneys(catalog, enter, notice, sound) {
     shift.prize = {
       paid,
       cash: book.s.cash,
-      first: book.s.trains.length === 1 && book.s.lines.length === 1,
+      first: !book.unlimited && book.s.trains.length === 1 && book.s.lines.length === 1,
       shops: book.shops,
       canBuy: catalog.models.some((m) => !book.s.trains.includes(m.code) && book.canPay(trainPrice(m))),
       tracks: !!book.offers.length,

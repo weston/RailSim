@@ -52,6 +52,33 @@ export function checkRides(models) {
   };
   check();
   assert.equal(game.s.cash, 0);
+  const test = new Rides(models, origin);
+  assert.ok(!test.unlimited);
+  test.unlimited = true;
+  assert.ok(test.shops && test.build(0) && test.buyTrain('N700S'));
+  assert.ok(test.s.cash === 0 && test.line.paid === 0);
+  assert.ok(other.read(test.save()) && other.unlimited);
+  assert.equal(other.collect(origin + 100 * minute), 100);
+  other.unlimited = false;
+  assert.ok(!other.buyTrain('C11') && !other.build(2));
+  assert.ok(test.read(other.save()));
+  assert.ok(!test.unlimited && test.shops && test.chooseLine(0) && test.chooseTrain('N700S'));
+  assert.equal(test.s.cash, 100);
+  for (const invalid of [
+    null,
+    { enabled: 'yes', trains: [] },
+    { enabled: true, trains: ['N700S', 'N700S'] },
+    { enabled: true, trains: ['C11'] },
+  ]) {
+    assert.ok(!other.read(JSON.stringify({ ...test.s, testing: invalid })));
+  }
+  test.unlimited = true;
+  while (test.offers.length) assert.ok(test.build(test.offers[0].id));
+  for (const m of models) if (!test.s.trains.includes(m.code)) assert.ok(test.buyTrain(m.code));
+  test.unlimited = false;
+  assert.ok(other.read(test.save()));
+  assert.deepEqual(other.s, test.s);
+  assert.equal(other.s.cash, 100);
   assert.deepEqual(endpoints(game.line), ['Tokyo', 'Yokohama']);
   assert.equal(game.s.train, 'E233');
   assert.deepEqual(game.offers, []);
