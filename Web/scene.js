@@ -21,7 +21,7 @@ import { HDRLoader } from './vendor/HDRLoader.js';
 
 // The simulation is right-handed with Z up. Rotate the entire railway once,
 // keeping carriage transforms and interleaved vertex buffers in native space.
-export async function createScene(canvas, core, catalog, progress) {
+export async function createScene(canvas, core, catalog, progress, initial) {
   const context = canvas.getContext('webgl2', {
     antialias: true,
     alpha: false,
@@ -54,26 +54,39 @@ export async function createScene(canvas, core, catalog, progress) {
   sun.shadow.radius = 1.3;
   scene.add(sun, sun.target, new T.HemisphereLight(0xe3efff, 0xd5bca3, 0.7));
 
-  const loader = new T.TextureLoader(),
-    pending = [],
+  const loader = new T.ImageLoader(),
     textures = new Map();
-  function texture(name, color = false) {
+  function texture(name, group, color = false) {
     const key = name + '/' + color;
-    if (textures.has(key)) return textures.get(key);
-    let map;
-    pending.push(
-      new Promise((resolve, reject) => {
-        map = loader.load(file('Art/' + name), resolve, undefined, () =>
-          reject(Error('Missing texture ' + name)),
-        );
-      }),
-    );
+    if (textures.has(key)) return textures.get(key).map;
+    const map = new T.Texture();
     map.wrapS = map.wrapT = T.RepeatWrapping;
     map.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
     map.flipY = false;
     if (color) map.colorSpace = T.SRGBColorSpace;
-    textures.set(key, map);
+    textures.set(key, { name, group, map });
     return map;
+  }
+  // Give materials stable texture objects. Populate each image once,
+  // before its first journey, even after a change of route or mode.
+  function prepare(run) {
+    const required = run && !run.scenery ? core.routeTextures() : null;
+    const pending = [];
+    for (const { name, group, map } of textures.values()) {
+      if (map.image || required?.[group] === false || (run && group === 'signs')) continue;
+      pending.push(
+        loader.loadAsync(file('Art/' + name)).then(
+          (image) => {
+            map.image = image;
+            map.needsUpdate = true;
+          },
+          () => {
+            throw Error('Missing texture ' + name);
+          },
+        ),
+      );
+    }
+    return pending.length ? Promise.all(pending) : null;
   }
   const panelCanvas = paintPanel(document.createElement('canvas'));
   const instruments = new T.CanvasTexture(panelCanvas);
@@ -154,20 +167,20 @@ export async function createScene(canvas, core, catalog, progress) {
       m.forceSinglePass = true;
     }
     if (s.map) {
-      m.map = texture(s.map + '_diff_1k.jpg', true);
-      m.normalMap = texture(s.map + '_nor_gl_1k.jpg');
-      m.roughnessMap = texture(s.map + '_rough_1k.jpg');
+      m.map = texture(s.map + '_diff_1k.jpg', s.map, true);
+      m.normalMap = texture(s.map + '_nor_gl_1k.jpg', s.map);
+      m.roughnessMap = texture(s.map + '_rough_1k.jpg', s.map);
       m.normalScale.y = -1;
     }
-    if (s.name === 'Tea') m.map = texture('Tea.webp', true);
+    if (s.name === 'Tea') m.map = texture('Tea.webp', s.name, true);
     const plants = { Needles: 'fir_tree_01_twig', Crown: 'leaves', Meadow: 'grass_medium_01' };
     if (plants[s.name]) {
-      m.map = texture(plants[s.name] + '_diff_1k.jpg', true);
-      m.alphaMap = texture(plants[s.name] + '_alpha_1k.jpg');
+      m.map = texture(plants[s.name] + '_diff_1k.jpg', s.name, true);
+      m.alphaMap = texture(plants[s.name] + '_alpha_1k.jpg', s.name);
       m.alphaTest = 0.28;
     }
     if (['Aobane', 'Midori', 'Hinode', 'Fixtures'].includes(s.name)) {
-      m.map = m.emissiveMap = texture(s.name + '.png', true);
+      m.map = m.emissiveMap = texture(s.name + '.png', 'signs', true);
       m.emissiveIntensity = 0.3;
     }
     return m;
@@ -175,17 +188,17 @@ export async function createScene(canvas, core, catalog, progress) {
 
   progress('Lighting the valley');
   const sky = new HDRLoader().loadAsync(file('Art/sky.hdr'));
-  const base = core.surfaces(0).map(material);
+  const base = (initial?.palette ?? core.surfaces(0)).map(material);
   const outdoors = landscape(scene);
   base.forEach(outdoors.apply);
   const tunnelLight = underground();
   base.forEach(tunnelLight.apply);
-  const canopy = texture('Canopy.webp', true);
+  const canopy = texture('Canopy.webp', 'Canopy', true);
   const [environment, faces, terrain] = await Promise.all([
     sky,
     loadFaces(renderer),
     highlands(),
-    ...pending,
+    prepare(initial?.run),
   ]);
   const riders = passengers(root, faces);
   environment.mapping = T.EquirectangularReflectionMapping;
@@ -399,10 +412,10 @@ export async function createScene(canvas, core, catalog, progress) {
   async function preload() {
     const samples = new T.Group(),
       plane = new T.PlaneGeometry(1, 1);
-    renderer.initTexture(canopy);
+    if (canopy.image) renderer.initTexture(canopy);
     const seen = new Set([canopy]);
     for (const m of [...base, ...travel.scenery]) {
-      if (!m.onBeforeCompile) continue;
+      if (!m.onBeforeCompile || (m.map && !m.map.image)) continue;
       for (const texture of [m.map, m.normalMap, m.roughnessMap, m.alphaMap]) {
         if (texture && !seen.has(texture)) {
           renderer.initTexture(texture);
@@ -569,6 +582,7 @@ export async function createScene(canvas, core, catalog, progress) {
     pick,
     seats: () => trains[latest.active + 1]?.seats.cars ?? [],
     preload,
+    prepare,
     inlet: crossing.prepare,
     release: () => {
       if (trains.at(-1)?.scenicService) trains.pop().dispose();

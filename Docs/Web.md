@@ -28,6 +28,8 @@ In **Outside** and **Fly**, pinch or scroll over the scenery to zoom. Double-tap
 
 Rides are shortened by default. Faster trains get [more room to accelerate](Fleet.md#speeds-on-short-rides). The speed display turns green at top speed. **Settings → Advanced → Ride length** selects the complete survey for future departures. Each line remembers its unfinished journey. If you tap **Stop** and leave while the train is still slowing down, the brakes stay on when you return.
 
+Look ahead from the cab as you leave Tokyo, or switch to Fly to watch the coaches round the river bend. Each line takes its turns from the [railway traces on the map](../Art/SOURCES.md). The game smooths the bends, reserves space for platforms and widens turns on longer rides. These are playable interpretations. The return trip follows the same bends in reverse.
+
 The browser keeps kid mode in a separate save. Open **Settings → Saved games** and tap **Keep a copy** to pin a checkpoint here. Use **Save to Files** to keep a backup outside the game and **Load file** to move it to another device. **Download for offline play** caches the game on this device. Reopen it at the same address in the same browser.
 
 ## Railway Tycoon

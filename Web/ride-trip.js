@@ -1,5 +1,6 @@
 import { rideKm, endpoints } from './rides.js';
 import { routes, winterLine } from './routes.js';
+import { rideBends } from './ride-bends.js';
 import { profile } from './survey.js';
 import { shortProfile, stationReach } from './route-profile.js';
 
@@ -35,6 +36,7 @@ export function rideTrip(book) {
     service: r.name,
     code: m.code,
     seed: l.id + 1,
+    bends: rideBends(r, km, trip.full),
     wetland: l.id === winterLine,
     track: 0,
     tracks: l.id === winterLine ? 1 : 2,

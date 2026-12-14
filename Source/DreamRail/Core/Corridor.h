@@ -34,6 +34,8 @@ public:
     double distance=0,base=0,boarding=-12.6;
     // Metres of usable platform behind each stopping mark.
     int platformReach=110;
+    // Optional bearings at 40 m intervals measured from station A.
+    std::vector<float> bends;
     // Moving end of the reserved path in metres. A negative value means
     // that the destination is the next compulsory stop.
     double authority=-1;

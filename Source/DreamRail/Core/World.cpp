@@ -608,7 +608,8 @@ void embankment(Model& m,const Frame& f,int inward,int tracks){
     const double mid=tracks>1?6.:0., width=tracks>1?22.:12.;
     auto p=[&](double x,double y,double h){
         const double fall=.0021*std::min(124.,std::abs(y))+.0042*std::max(0.,std::abs(y)-124.);
-        return f.point({inward*x,y,h-fall});
+        const double edge=std::clamp(y,-344.,344.);
+        return f.point({inward*x,edge,h-fall})+V{0,y-edge,0};
     };
     for(int y=-720;y<720;y+=8){
         auto strip=[&](Surface mat,double x,double z,double end,double height){
@@ -647,7 +648,15 @@ void viaduct(Model& m,const Frame& a,const Frame& b,int tracks,int index){
         m.beam(Blue,a.point({0,y,9.4}),b.point({0,y,9.4}),.42,.62);
         m.beam(Blue,a.point({0,y,index%2?9.4:-.5}),b.point({0,y,index%2?-.5:9.4}),.27,.33);
     }
-    m.quad(Water,a.point({0,-1200,-11}),b.point({0,-1200,-11}),b.point({0,1200,-11}),a.point({0,1200,-11}));
+    // A 1.2 km transverse strip can cross the centre of a curve. Past
+    // the last urban lots keep the two banks and the river parallel to
+    // world Y, so triangles on the inside of the bend cannot turn over.
+    auto water=[](const Frame& f,double y){
+        const double edge=std::clamp(y,-344.,344.);
+        return f.point({0,edge,-11})+V{0,y-edge,0};
+    };
+    for(auto [lo,hi]:{std::pair{-1200.,-344.},std::pair{-344.,344.},std::pair{344.,1200.}})
+        m.quad(Water,water(a,lo),water(b,lo),water(b,hi),water(a,hi));
 }
 }
 Model buildCorridor(const Corridor& path,int segment,bool instanceTies){

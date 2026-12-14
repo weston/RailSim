@@ -63,6 +63,48 @@ static void checkShortRides(){
         }
     }
 }
+static void checkRideAlignment(){
+    Corridor path;
+    path.outing=path.shortRide=path.cityRenderer=true;
+    path.distance=1280;
+    path.tracks=2;
+    path.terrain.resize(9);
+    path.terrain[3].structure=path.terrain[4].structure=1;
+    // Back-to-back curves across a river. In the tightest part of the
+    // bend, extending a track normal 1.2 km would invert the water.
+    for(int s=0;s<=1280;s+=40)
+        path.bends.push_back(float(std::abs(s-640)<500?.319*std::sin((s-640)*pi/500.):0));
+    path.prepare();
+    Corridor back=path;
+    back.returning=true;
+    back.prepare();
+    const auto end=path.point(1280);
+    auto s=ridePreset(Series::N700S);
+    for(int i=0;i<=1280;++i){
+        assert((path.point(i)+back.point(1280-i)-end).norm()<1.e-6);
+        assert(std::abs((path.point(i)-path.point(i-1)).norm()-1)<.00001);
+        auto first=carriage(i,0,s,0,&path);
+        auto next=carriage(i+1,0,s,0,&path);
+        assert((next.forward-first.forward).norm()<.0022);
+        if(i%10)continue;
+        for(int k=1;k<s.cars;k++){
+            const auto other=carriage(i,k,s,0,&path);
+            const auto gap=(first.point({-s.length(),0,0})-other.origin).norm();
+            assert(gap>.54 && gap<.56);
+            first=other;
+        }
+    }
+    for(int part:{3,4}){
+        const auto bridge=buildCorridor(path,part);
+        const auto& water=bridge.meshes.at(Water);
+        auto vertex=[&](size_t i){
+            const auto a=water.vertices[water.indices[i]];
+            return V{a.x,a.y,a.z};
+        };
+        for(size_t i=0;i<water.indices.size();i+=3)
+            assert((vertex(i+1)-vertex(i)).cross(vertex(i+2)-vertex(i)).z>0.);
+    }
+}
 static void checkInstruments(){
     Spec express=preset(Series::N700S);
     express.speedKmh=120;
@@ -622,6 +664,7 @@ static void checkApproach(){
 }
 int main(){
     checkShortRides();
+    checkRideAlignment();
     checkInstruments();
     checkCorridor();
     checkRouteScenery();
