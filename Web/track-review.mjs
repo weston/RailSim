@@ -36,7 +36,7 @@ const nights = [
   [3, 65, 32, 'The suspended train beyond the freight yard'],
   [4, 58, 38, 'Lights in the Katsunuma cellar'],
   [9, 53, 44, 'Lanterns along the Kitakami'],
-  [13, 60, 36, 'The furnaces across from Hakucho Bridge'],
+  [13, 62.6, 36, 'The furnaces across from Hakucho Bridge'],
   [20, 61, 30, 'The glass dome and drums at Kanazawa'],
   [28, 35, 60, 'The cask yard on the Yamazaki bend'],
   [29, 74, 23, 'The deer and lanterns of Nara'],
