@@ -1,0 +1,31 @@
+// Keep the map independent of the simulation download. Build the small
+// catalogue directly from the exact Wasm binary that will drive the trains.
+import { build } from 'esbuild';
+import { readFile, writeFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import start from '../BuildLocal/Web/core.mjs';
+
+const root = resolve('BuildLocal/Web');
+const core = await start({ wasmBinary: await readFile(resolve(root, 'core.wasm')) });
+const catalog = JSON.stringify(core.catalogue());
+const result = await build({
+  stdin: { contents: await readFile('Web/game.js', 'utf8'), resolveDir: root, sourcefile: 'game.js' },
+  bundle: true,
+  write: false,
+  format: 'esm',
+  minify: true,
+  target: 'es2022',
+  // Each on-demand module lives alongside the entry file. Their own
+  // imports are shared by URL, including the vendor copy of Three.js.
+  external: ['./core.mjs', './japan.js', './station-game.js', './ride-trip.js', './scene.js'],
+  plugins: [
+    {
+      name: 'catalogue',
+      setup(build) {
+        build.onResolve({ filter: /^\.\/catalogue\.js$/ }, () => ({ path: 'catalogue', namespace: 'fleet' }));
+        build.onLoad({ filter: /.*/, namespace: 'fleet' }, () => ({ contents: catalog, loader: 'json' }));
+      },
+    },
+  ],
+});
+await writeFile(resolve(root, 'game.js'), result.outputFiles[0].contents);

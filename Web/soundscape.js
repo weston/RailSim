@@ -192,7 +192,7 @@ export function studio(ctx, bank = {}) {
 
 // Unlock in a user gesture. Play the same generated locomotive audio as the
 // native player in short blocks. All the other voices run on the audio thread.
-export function audio(core, models) {
+export function audio(samples, models) {
   let ctx,
     mix,
     timer,
@@ -214,7 +214,7 @@ export function audio(core, models) {
     const now = ctx.currentTime;
     cursor = Math.max(now, cursor);
     while (cursor < now + 0.085) {
-      const pcm = core.samples(ctx.sampleRate, horn);
+      const pcm = samples(ctx.sampleRate, horn);
       const buffer = ctx.createBuffer(1, pcm.length, ctx.sampleRate);
       buffer.copyToChannel(pcm, 0);
       const source = ctx.createBufferSource();

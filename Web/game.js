@@ -1,8 +1,6 @@
 import { audio } from './soundscape.js';
 import { file } from './files.js';
-import start from './core.mjs';
-import { createScene } from './scene.js';
-import { createJapan } from './japan.js';
+import catalog from './catalogue.js';
 import { createJourneys } from './journeys.js';
 import { createRideHud } from './ride-hud.js';
 import { nextRideView, rideViews } from './rides.js';
@@ -12,11 +10,10 @@ import { cameraInput, exterior } from './lens.js';
 import { conditions } from './weather.js';
 import { cabinPicker } from './cabin.js';
 import { manufacturing } from './production.js';
-import { stoppingDesk } from './station-game.js';
+import { midoriSlot } from './saves.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('world');
-import { midoriSlot } from './saves.js';
 const dragKey = 'DreamRail.invertVerticalDrag';
 const progress = (text) => {
   $('progress').textContent = text;
@@ -26,9 +23,21 @@ const notice = (text) => {
   $('notice').textContent = text;
 };
 
+async function loadEngine() {
+  const { default: start } = await import('./core.mjs');
+  return start({ locateFile: file });
+}
 async function play() {
-  const core = await start({ locateFile: file });
   const rides = new URL(location.href).searchParams.get('mode') !== 'tycoon';
+  // The map, collection and game saves use the catalogue exported by the
+  // same build. Defer WebAssembly, elevation data and WebGL until a ride.
+  let core, company, challenges, rideTrip;
+  if (!rides)
+    [core, company, challenges] = await Promise.all([
+      loadEngine(),
+      import('./japan.js'),
+      import('./station-game.js'),
+    ]);
   const midori = rides ? null : midoriSlot(core, notice);
   const lobby = $(rides ? 'rides' : 'japan');
   let inverted = false;
@@ -37,7 +46,6 @@ async function play() {
   } catch {
     // Keep the control usable in browsers that block storage.
   }
-  const catalog = core.catalogue();
   // The ordinary 10 Hz speedometer can lag by one tick. Capture its final
   // reading on the same event as the pause, even during accelerated travel.
   const film = photoMode(
@@ -48,15 +56,15 @@ async function play() {
     (thumb) => japan.postcard(shift, thumb),
   );
   const hud = rides ? createRideHud() : createHud(catalog),
-    sound = audio(core, catalog.models);
+    sound = audio((rate, horn) => core.samples(rate, horn), catalog.models);
   let scene,
     shift,
     opening = false,
     onMap = true;
   const japan = rides
     ? createJourneys(catalog, enter, notice, sound)
-    : createJapan(catalog, enter, notice, midori);
-  const brakes = stoppingDesk(
+    : company.createJapan(catalog, enter, notice, midori);
+  const brakes = challenges?.stoppingDesk(
     $('ui'),
     core,
     toMap,
@@ -92,7 +100,19 @@ async function play() {
       if (!scene) {
         $('loading').hidden = false;
         progress('Preparing the 3D railway');
-        scene = await createScene(canvas, core, catalog, progress);
+        const [engine, graphics, service] = await Promise.all([
+          core ?? loadEngine(),
+          import('./scene.js'),
+          rides ? import('./ride-trip.js') : null,
+        ]);
+        core = engine;
+        rideTrip = service?.rideTrip;
+        scene = await graphics.createScene(canvas, core, catalog, progress);
+      }
+      if (mode === 'ticket') {
+        run = rideTrip(run);
+        mode = run.running ? 'ride' : 'drive';
+        japan.save();
       }
       if (run) {
         if (run.edge === 41 && !run.short) {
@@ -132,7 +152,7 @@ async function play() {
     } catch (e) {
       film.toggle(false);
       tour.close();
-      brakes.end();
+      brakes?.end();
       console.error(e);
       notice(e.message);
       if (shift) {
@@ -152,7 +172,7 @@ async function play() {
   }
   function toMap() {
     tour.close();
-    brakes.end();
+    brakes?.end();
     sound.park();
     film.toggle(false);
     if (shift) japan.leave();

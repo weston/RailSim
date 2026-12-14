@@ -46,12 +46,16 @@ if [[ "$mode" == package || "$mode" == profile || "$mode" == test* || "$mode" ==
     cp "$three"/build/three.{module,core}.min.js "$three"/examples/jsm/loaders/HDRLoader.js "$out/vendor/"
     cp "$three"/LICENSE "$out/vendor/THREE-LICENSE.txt"
     cp Web/*.js Web/*.css Web/index.html Web/*.webmanifest Web/icon-*.png "$out/"
+    node Web/client-build.mjs
     node Web/offline-build.mjs
     touch "$out/.built"
 fi
 if [[ "$mode" == test-pwa || "$mode" == test-mobile || "$mode" == test-rides || "$mode" == test-offline || ( ( "$mode" == test || "$mode" == profile ) && "${BROWSER:-}" == webkit ) ]]; then
     export PLAYWRIGHT_BROWSERS_PATH="$PWD/BuildLocal/playwright"
     node Web/node_modules/playwright-core/cli.js install webkit
+fi
+if [[ "$mode" == profile && "${VIEW:-}" == map ]]; then
+    exec node Web/map-profile.mjs
 fi
 case "$mode" in
     test-offline) node Web/package.mjs && node Web/offline-test.mjs ;;

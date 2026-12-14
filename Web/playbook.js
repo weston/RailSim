@@ -8,18 +8,10 @@ import { visitors } from './through.js';
 import { places, tours } from './landmarks.js';
 import { winterLine } from './routes.js';
 
-export const n = (x) => Math.round(x).toLocaleString('en-US');
-export const money = (x) =>
-  (x < 0 ? '−' : '') +
-  '¥' +
-  (Math.abs(x) >= 1000
-    ? (Math.abs(x) / 1000).toLocaleString('en-US', { maximumFractionDigits: 1 }) + 'm'
-    : n(Math.abs(x)) + 'k');
+import { btn, glyph, money, metric, n } from './labels.js';
+export { btn, glyph, money, metric, n };
 const short = (x) => (x >= 10000 ? (x / 1000).toFixed(1) + 'k' : n(x));
 const sign = (x) => (x > 0 ? '+' : '') + money(x);
-export const btn = (id, label, cls = '', disabled = false, aria = '') =>
-  `<button data-j="${id}" ${aria ? 'aria-label="' + aria + '"' : ''} class="${cls}" ${disabled ? 'disabled' : ''}>${label}</button>`;
-export const glyph = (id, key, label, cls = '') => btn(id, icon(key), 'jp-glyph ' + cls, false, label);
 export const pair = (label, value) => `<div class="jp-pair"><span>${label}</span><b>${value}</b></div>`;
 export const bar = (v, max = 1, color = '') =>
   `<span class="jp-bar"><i style="width:${Math.min(100, Math.max(0, (100 * v) / (max || 1)))}%;background:${color}"></i></span>`;
@@ -28,7 +20,6 @@ export const img = (m) =>
 export const title = (r) => r.a + ' – ' + r.b;
 export const capacity = (m) => n(m.capacity) + (m.freight ? ' t' : ' riders');
 export const rail = (x) => `<span class="jp-rails">${icon('tracks')}${x}</span>`;
-export const metric = (value, label) => `<span><b>${value}</b>${label}</span>`;
 const tag = (data) =>
   `<span class="jp-tag" style="--color:${levels[data.level].ink};--dot:${levels[data.level].color}"><i></i>${data.label}</span>`;
 const stops = (r, t) => (t.reverse ? [r.b, r.a] : [r.a, r.b]);

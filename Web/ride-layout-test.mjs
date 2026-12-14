@@ -102,10 +102,13 @@ export async function rideLayout(browser, url, engine) {
       });
       const write = CanvasRenderingContext2D.prototype.fillText;
       const fill = CanvasRenderingContext2D.prototype.fill;
+      window.mapDraws = 0;
       CanvasRenderingContext2D.prototype.fill = function (path, rule) {
         if (this.canvas.id === 'rr-map' && rule === 'evenodd') {
           const { a, d, e, f } = this.getTransform();
           window.projection = [a, d, e, f];
+          window.mapDraws++;
+          window.land = path;
         }
         return fill.apply(this, arguments);
       };
@@ -146,9 +149,13 @@ export async function rideLayout(browser, url, engine) {
       const { alignments } = await import('./alignments.js');
       const map = document.querySelector('#rr-map');
       const rect = map.getBoundingClientRect();
-      map.dispatchEvent(
-        new WheelEvent('wheel', { deltaY: -64, clientX: 110, clientY: rect.top + 97, cancelable: true }),
-      );
+      const draws = window.mapDraws;
+      for (let i = 0; i < 8; ++i)
+        map.dispatchEvent(
+          new WheelEvent('wheel', { deltaY: -8, clientX: 110, clientY: rect.top + 97, cancelable: true }),
+        );
+      await new Promise(requestAnimationFrame);
+      if (window.mapDraws !== draws + 1) throw new Error('Expected one draw for a burst of wheel events');
       const [a, d, e, f] = window.projection;
       const line = alignments[1],
         [lon, lat] = line[Math.floor(0.62 * line.length)];
@@ -203,21 +210,44 @@ export async function rideLayout(browser, url, engine) {
             canvas = source.cloneNode();
           source.replaceWith(canvas);
           window.previewMap = rideMap(canvas, book, () => {});
+          const { coast } = await import('./coast.js');
+          window.reference = new Path2D();
+          for (const ring of coast) {
+            ring.forEach(([x, y], i) =>
+              i ? window.reference.lineTo(x, -y) : window.reference.moveTo(x, -y),
+            );
+            window.reference.closePath();
+          }
         }
         const map = window.previewMap;
         map.resize();
         const bad = [];
+        const canvas = document.getElementById('rr-map');
+        const g = document.createElement('canvas').getContext('2d');
         for (const r of routes) {
           window.labels.length = 0;
           map.show(r.id);
           if (!window.labels.includes(r.a) || !window.labels.includes(r.b)) bad.push([r.id, r.a, r.b]);
+          // Compare the projected land mask to the entire source polygon,
+          // including the edges of the map after jumping between regions.
+          const [a, d, e, f] = window.projection;
+          for (const u of [0.01, 0.24, 0.73, 0.99])
+            for (const v of [0.01, 0.37, 0.67, 0.99]) {
+              const x = (canvas.width * u - e) / a,
+                y = (canvas.height * v - f) / d;
+              if (
+                g.isPointInPath(window.land, x, y, 'evenodd') !==
+                g.isPointInPath(window.reference, x, y, 'evenodd')
+              )
+                bad.push([r.id, 'coastline', x, y]);
+            }
         }
         return bad;
       });
       if (bad.length) console.log(engine, width, height, JSON.stringify(bad));
       if (await p.locator('#rr-panel').evaluate((el) => el.scrollWidth > el.clientWidth + 1))
         errors.push('panel overflow ' + width);
-      if (bad.length) errors.push('missing station names at ' + width);
+      if (bad.length) errors.push('station label or coast mismatch at ' + width);
     }
     console.log(engine, 'checked', sizes.length * routes.length, 'map layouts');
     await checkInsets(p, engine);

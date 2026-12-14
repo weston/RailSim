@@ -98,7 +98,7 @@ function update(node, html) {
 export function createJapan(catalog, enter, notice, midori) {
   const models = catalog.models,
     game = new Network(models);
-  const japan = japanSlot(game, notice);
+  const japan = japanSlot(game, notice, () => new Network(models));
   const save = () => {
     game.s.phase = fraction;
     return japan.write();
