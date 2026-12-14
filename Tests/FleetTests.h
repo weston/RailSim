@@ -245,6 +245,47 @@ static void checkStreamliner(Spec spec){
     }
 }
 
+static void checkSlidingDoors(const Spec& s){
+    assert(s.commuter());
+    for(Car role:{Car::Lead,Car::Coach,Car::Tail}){
+        Doors groups;
+        auto fixed=buildCar(s,role,{.doors=&groups});
+        assert(doorGroups(s,role)==2);
+        checkMesh(fixed);
+        auto total=fixed.triangles();
+        std::array<std::vector<double>,2> centers;
+        for(int j=0;j<2;j++){
+            checkMesh(groups[j]);
+            total+=groups[j].triangles();
+            for(const auto& [key,part]:groups[j].meshes){
+                for(const auto& p:part.vertices){
+                    assert(p.y>s.halfWidth()-.09 && p.y<s.halfWidth()+.06);
+                    if(key==Glazing)centers[j].push_back(p.x);
+                }
+            }
+            std::sort(centers[j].begin(),centers[j].end());
+        }
+        assert(total==buildCar(s,role).triangles());
+        assert(!centers[0].empty() && centers[0].size()==centers[1].size());
+        int openings=0;
+        for(size_t i=0;i<centers[0].size();i++){
+            // The aft pane must slide aft, even on the reversed end.
+            double delta=centers[1][i]-centers[0][i];
+            assert(delta>.62 && delta<.67);
+            if(!i || centers[0][i]-centers[0][i-1]>1.)openings++;
+        }
+        assert(openings==(s.series==Series::Ginza?3:4));
+    }
+    double last=0.;
+    for(int i=0;i<=20;i++){
+        auto a=doorPosition(s,i/20.,0),b=doorPosition(s,i/20.,1);
+        assert(a.x==-b.x && a.y==b.y && b.x>=last);
+        assert(b.x==0. || b.y<-.09);
+        last=b.x;
+    }
+    assert(last>.66 && last<.7);
+}
+
 // Exercise all profile-dependent behavior, including coupled frames at a curve.
 static void checkFleet(){
     checkCommuterFront();
@@ -401,6 +442,7 @@ static void checkFleet(){
             }
         }
         checkMesh(buildDoor(s));
+        if(s.commuter())checkSlidingDoors(s);
         rail::Sound sound;
         double energy=0;
         for(int step=0;step<12000;step++){

@@ -417,17 +417,27 @@ val formation(const Spec& s,Assembly& train,Stage stage){
                 moving.set(index++,wheelsets.at(key));
             }else moving.set(index++,mesh(part.mesh()));
         }
-        if (!i) moving.set(index++,mesh(buildDoor(s)));
-        if (drivingCab(s,role,oneWay)) moving.set(index++,mesh(buildPointer()));
         auto& seats=train.seats[int(role)];
         const bool chairs=!shop && !s.commuter() && !(s.splitLevel() && role==Car::Coach);
         // Only lift the skirt for the front bogie in the inspection view.
         const bool splitTrucks=factory || (shop && !i && s.bogieInset()>3.2 && !s.steam());
         Model trucks;
+        Doors doors;
         auto body=buildCar(s,role,{.animatedWiper=!shop,.seats=shop?nullptr:&seats,.separateChairs=chairs,
-                                    .trucks=splitTrucks?&trucks:nullptr,.collector=collector,.oneWay=oneWay});
+                                    .trucks=splitTrucks?&trucks:nullptr,.collector=collector,
+                                    .oneWay=oneWay,.doors=&doors});
+        for(int j=0;j<doorGroups(s,role);j++)moving.set(index++,mesh(doors[j]));
+        if (drivingCab(s,role,oneWay)) moving.set(index++,mesh(buildPointer()));
         auto item=object({{"body",mesh(body)},{"parts",moving},
                           {"chairs",val(chairs)},{"width",val(s.halfWidth()/1.65)}});
+        if(s.commuter()){
+            auto openings=val::array();
+            for(int j=0;j<localEntries(s);j++){
+                double x=localEntry(s,role,j);
+                openings.set(j,role==Car::Tail?x-s.length():-x);
+            }
+            item.set("entries",openings);
+        }
         if(i==0&&s.steam())item.set("driverRadius",steamLayout(s.series).radius);
         if(splitTrucks){
             item.set("axles",int(gear.size()));
@@ -478,7 +488,7 @@ val assemble(int slot) {
 void movingFrames(Assembly& train,const Spec& s,int i,const Motion& run,bool oneWay){
     auto role=roleOf(s,i);
     for (auto& part:train.gear[int(role)]) train.frame(part.pose(run.position));
-    if (!i) train.frame({doorPosition(s,run.door)});
+    for(int j=0;j<doorGroups(s,role);j++)train.frame({doorPosition(s,run.door,j)});
     if (!drivingCab(s,role,oneWay)) return;
     V dial=speedDial(s,i!=0);
     if (i) dial={-s.length()-dial.x,-dial.y,dial.z};

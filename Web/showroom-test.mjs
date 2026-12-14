@@ -154,6 +154,16 @@ export async function showroomTest(browser, url, engine) {
     assert.ok(Math.abs(top - (await scroll())) < 2);
     assert.equal(await p.locator('.rr-shelf-head select').inputValue(), '3');
     await p.locator('.rr-shelf-head select').selectOption('0');
+    await tap('look:E235');
+    await ready();
+    await action('rear');
+    await action('door');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 4 of 4');
+    await slider.fill('390');
+    await action('door');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 2 of 4');
+    await action('close');
+    await closed();
     await tap('train:N700S');
     // A lost or unavailable graphics context must leave the shop usable.
     await p.evaluate(() => {

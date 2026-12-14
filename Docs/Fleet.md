@@ -14,7 +14,8 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 
 * Drag to turn, pinch or scroll to zoom, and double-tap to reset the zoom. A keyboard also works with the arrow keys, +, − and 0.
 * **Front**, **Side** and **Back** jump to different angles. Drag the slider to see each car. Try the last car of Seven Stars at night.
-* **Door** opens the entrance. Tap again to close it. **Wheels** runs and pauses the moving parts. On streamlined trains a cutaway shows the wheels behind the outer cover.
+* **Door** opens the entrance. Tap again to close it. On the seven commuter and subway models, move to any car to see the double doors slide apart. The Ginza Line has three pairs on the platform side of each car. The other six have four.
+* **Wheels** runs and pauses the moving parts. On streamlined trains a cutaway shows the wheels behind the outer cover.
 * The viewer uses the same vehicle geometry and moving parts as a ride. It loads on demand, on a straight section of track with studio lighting, without loading a route or starting the train.
 
 ## Shinkansen lengths

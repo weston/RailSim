@@ -80,12 +80,33 @@ export async function rideSpeeds(page, engine) {
         core.modelPose(Infinity, 0) !== null
       )
         throw Error('Invalid showroom assembly for ' + expected.code);
+      if (expected.family === 2 && expected.code !== 'KiHa40') {
+        let start = 0;
+        for (const car of display.cars) {
+          // Four axles, then the two sliding groups in the car's frame.
+          const left = start + 5 * 16 + 12,
+            right = left + 16;
+          if (
+            car.entries.length !== (expected.code === 'G1000' ? 3 : 4) ||
+            car.entries.some((d) => !(d < -1 && d > 1 - display.body)) ||
+            rolled[left] !== 0 ||
+            rolled[right] !== 0 ||
+            open[left] > -0.66 ||
+            open[right] < 0.66 ||
+            open[left + 1] > -0.09 ||
+            open[left + 1] !== open[right + 1]
+          )
+            throw Error('Door panels did not clear the opening on ' + expected.code);
+          start += (1 + car.parts.length) * 16;
+        }
+      }
       core.showModel(-1);
       const after = core.pose(0);
       if (core.modelPose(0, 0) || after.length !== frames.length || !after.every((v, i) => v === frames[i]))
         throw Error('Showroom changed a parked ' + m.code);
       const hauled = (m.freight && m.code !== 'M250') || m.code === 'Stars' || m.family === 1;
-      if (cars.at(-1).parts.length !== (hauled ? 4 : 5))
+      const paired = m.family === 2 && m.code !== 'KiHa40';
+      if (cars.at(-1).parts.length !== (hauled ? 4 : paired ? 7 : 5))
         throw Error('Unexpected equipment on the final wagon of ' + m.code);
       if (m.family === 0) {
         const axle = cars[0].parts[0];

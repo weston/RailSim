@@ -304,7 +304,13 @@ export function displayTrack(canvas, core, index, entry, destination) {
       camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
       renderer.render(scene, camera);
     }
-    return { length, nose, body, steam, inset, draw, discard };
+    function nearestDoor(x) {
+      const i = T.MathUtils.clamp(Math.floor(-x / (body + 0.55)), 0, cars.length - 1);
+      if (!cars[i].entries) return -nose - 1.6;
+      const doors = cars[i].entries.map((d) => d - i * (body + 0.55));
+      return doors.reduce((a, b) => (Math.abs(a - x) <= Math.abs(b - x) ? a : b));
+    }
+    return { length, nose, body, steam, inset, draw, discard, nearestDoor };
   } catch (e) {
     discard();
     throw e;
