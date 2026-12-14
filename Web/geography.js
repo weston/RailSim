@@ -6,18 +6,17 @@ import { unzlibSync } from 'fflate';
 const radians = Math.PI / 180;
 const earth = 40075016.686;
 
-// The coast in the z7 data has a few one-pixel spikes, notably a line
-// of 3048 m peaks in the Akashi Strait. Repair only the rendering copy.
-// Keep the offline survey, route lengths and the detailed Fuji DEM intact.
-export function skyline(grid) {
-  const n = 2048;
-  for (let i = n; i < grid.length - n; i++) {
-    if (grid[i] < 22) continue;
-    const a = grid[i - n],
-      b = grid[i + n];
-    if (a + b <= 9 && (!a || !b)) grid[i] = Math.min(a, b);
+// A row of corrupt sea samples off Harima puts peaks up to 3,048 m
+// behind the Akashi bridge. The median of the corresponding 16 × 16
+// Terrarium z11 samples is sea level in each of these z7 cells. A more
+// general filter would also remove real narrow islands in the Inland Sea.
+export function skyline(survey) {
+  const heights = survey.slice();
+  for (let x = 751; x <= 766; x++) {
+    const i = 1499 * 2048 + x;
+    if (heights[i] >= 22) heights[i] = 0;
   }
-  return grid;
+  return heights;
 }
 
 // In the browser pack each byte is predicted by the one 256 places

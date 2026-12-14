@@ -42,9 +42,13 @@ let cells = 0,
   instances = 0;
 const near = (a, b, eps = 0.0003) => assert.ok(Math.abs(a - b) < eps, a + ' != ' + b);
 
-// Check both the strait and the Rokko range behind Kobe.
+// The short skyline corrects one strip in Harima. Everything outside
+// it, including the small islands on the Bisan run, stays identical.
 const national = terrainGrid(),
-  horizon = skyline(national.slice());
+  horizon = skyline(national);
+assert.deepEqual(national, terrainGrid());
+assert.deepEqual(horizon.subarray(0, 1499 * 2048 + 751), national.subarray(0, 1499 * 2048 + 751));
+assert.deepEqual(horizon.subarray(1499 * 2048 + 767), national.subarray(1499 * 2048 + 767));
 assert.ok(Math.max(...horizon.slice(1499 * 2048 + 751, 1499 * 2048 + 767)) < 10);
 assert.deepEqual(
   horizon.slice(1482 * 2048 + 774, 1482 * 2048 + 801),

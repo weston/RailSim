@@ -50,6 +50,15 @@ for (const before of [true, false]) {
   process.env.BUILD = before ? BEFORE_BUILD : BUILD;
   await withGame(async (page, check) => {
     for (const id of ids) {
+      // Board from a short trip too. The same texture must serve the full
+      // survey after the local correction beside the Akashi bridge.
+      if ([32, 41, 46].includes(id)) {
+        await page.evaluate(async () => {
+          await window.loadRide({ id: 33, reverse: false, progress: 0.2, train: 'E233', full: false, sky: 0 });
+          window.capture(1);
+        });
+        check();
+      }
       for (const reverse of [false, true]) {
         const places = (special[id] ?? []).map((p) => (reverse ? 100 - p : p) / 100);
         const progressions = [0, 0.24, 0.57, 1 - 32 / (routes[id].km * 1000), ...places].sort(

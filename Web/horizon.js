@@ -2,7 +2,7 @@ import * as T from 'three';
 import { backdrop } from './backdrop.js';
 import { daylight } from './underground.js';
 import { file } from './files.js';
-import { terrainGrid } from './survey.js';
+import { terrainGrid } from './terrain-grid.js';
 import { cameraLocation, mercator, readHeights, readPeaks, restorePeaks, skyline } from './geography.js';
 import { unpack } from './decode.js';
 
@@ -254,13 +254,14 @@ export async function highlands() {
     m.needsUpdate = true;
     return m;
   }
-  const japan = grid(skyline(terrainGrid()), 2048, 2048, T.RedFormat);
+  const shortHeights = skyline(terrainGrid());
+  const japan = grid(shortHeights, 2048, 2048, T.RedFormat);
   const fuji = grid(map.data, map.width, map.height, T.RGFormat);
   for (const peak of peaks.values()) peak.grid = grid(peak.data, peak.width, peak.height, T.RedFormat);
-  return { map, japan, fuji, peaks };
+  return { map, japan, fuji, peaks, shortHeights };
 }
 
-export function horizon(scene, sky, { map, japan, fuji, peaks }) {
+export function horizon(scene, sky, { map, japan, fuji, peaks, shortHeights }) {
   const uniforms = {};
   const bind = (name, value) => (uniforms[name] = { value });
   bind('uSky', sky);
@@ -332,6 +333,15 @@ export function horizon(scene, sky, { map, japan, fuji, peaks }) {
           const p = roadside(i);
           span.value.y = Math.max(span.value.y, Math.abs(p[2]));
           span.value.z = Math.min(span.value.z, p[3]);
+        }
+      }
+      // Reuse the same GPU texture. Only switch the backing array at
+      // boarding when a trip switches between the short and full survey.
+      if (shift?.path) {
+        const heights = shift.scenery ? shortHeights : terrainGrid();
+        if (japan.image.data !== heights) {
+          japan.image.data = heights;
+          japan.needsUpdate = true;
         }
       }
       locate = shift?.path ? cameraLocation(shift) : null;
