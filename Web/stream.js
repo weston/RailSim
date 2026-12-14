@@ -220,7 +220,7 @@ export function streaming(core, root, model, base, scene, sun, faces, canopy) {
     if (!shift) return;
     for (const group of chunks.values()) {
       group.userData.mill?.update(elapsed);
-      group.userData.motion?.forEach(move => move(elapsed));
+      group.userData.motion?.forEach(move => move(elapsed, position));
     }
     life.draw(chunks, shift, Math.floor(position / 160), elapsed, compact, eye, gaze, flow);
     woods.light(shift, elapsed, compact);

@@ -68,7 +68,10 @@ export function cameraLocation(shift) {
       b = at(f + 0.035);
     const lat = 360 / earth,
       lon = lat / Math.cos(origin[1] * radians);
-    const heading = Math.atan2((b[1] - a[1]) / lat, (b[0] - a[0]) / lon) + (shift.reverse ? Math.PI : 0);
+    const heading =
+      (shift.scenicBearing === undefined
+        ? Math.atan2((b[1] - a[1]) / lat, (b[0] - a[0]) / lon)
+        : shift.scenicBearing * radians) + (shift.reverse ? Math.PI : 0);
     const u = Math.cos(heading),
       v = Math.sin(heading);
     return (metres, side = 0) => {

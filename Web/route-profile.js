@@ -11,7 +11,8 @@ const street = 1,
   terrace = 7,
   canal = 8,
   coast = 9,
-  gorge = 10;
+  gorge = 10,
+  elevated = 11;
 const lands = {
   city: [street],
   town: [street],
@@ -33,10 +34,32 @@ const lands = {
   fields: [farm],
   tea: [farm],
   river: [grass],
+  tama: [grass],
+  fishPort: [coast,yard],
   tunnel: [hill],
   seto: [grass],
+  highTown: [elevated],
+  temple: [grass],
+  levee: [grass],
+  redTruss: [grass],
+  depot: [yard],
+  cliffs: [coast,hill],
+  vermilion: [grass],
+  fishing: [coast,grass],
+  pools: [grass,coast],
+  runway: [grass],
+  terminal: [yard],
+  leeks: [grass],
+  bricktown: [yard],
+  dairy: [grass],
+  peaches: [grass],
+  sakura: [canal,grass],
+  autumn: [hill,gorge],
+  cedars: [grass],
+  apples: [grass],
+  windCoast: [coast,grass],
 };
-const structure = { river: 1, tunnel: 2, seto: 4 };
+const structure = { river: 1, tama: 1, redTruss: 1, vermilion: 1, tunnel: 2, seto: 4 };
 
 // Ease from a flat tangent long enough for the platform at either end.
 // Cap peak curvature (1.5 times the mean for smoothstep) on very short
@@ -85,7 +108,10 @@ export function shortProfile(route, km, reverse) {
     sections.push(name);
     profile.push([0, 0, structure[name] ?? 0, 0, 0, name === 'tea', left, right]);
   }
-  const distances = (percent) => length * (reverse ? 1 - percent / 100 : percent / 100);
+  const distances = (percent) => {
+    const at = (percent * length) / 100;
+    return reverse ? length - at : at;
+  };
   const sights = plan.sights.map(([p, kind, side = 1]) => ({
     at: distances(p),
     kind,
@@ -96,6 +122,7 @@ export function shortProfile(route, km, reverse) {
     course,
     profile,
     scenicFraction: plan.focus,
+    scenicBearing: plan.bearing,
     scenery: { sections, sights, meet },
     riverStart: Math.round((length * 0.5 - 96) / 4) * 4,
   };

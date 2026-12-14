@@ -3,8 +3,11 @@ import { houses, footbridge, waterfront, hanging } from './wayside-town.js';
 import { yard, crane, ship, gantry, towpath } from './wayside-port.js';
 import { vineyard, greenhouse, winery, rockNet, tancho, flight } from './wayside-country.js';
 import { island, seto, tama } from './wayside-bridges.js';
+import { northernAreas, northernSights } from './wayside-north.js';
 
 const stretches = {
+  ...northernAreas,
+  tama,
   homes: (p) => {
     houses(p, -1);
     houses(p, 1);
@@ -33,6 +36,7 @@ const stretches = {
   seto,
 };
 const sights = {
+  ...northernSights,
   footbridge,
   cosmo: waterfront,
   hanging,
@@ -60,9 +64,8 @@ export function wayside(woods) {
       const p = kit.plot(group, id, shift, compact);
       const name = route.sections[id];
       stretches[name]?.(p, id, route.sections);
-      if (name === 'river' && route.sights.some((v) => v.kind === 'tama')) tama(p);
       for (const { at, kind, side } of route.sights) {
-        if (Math.floor(at / 160) !== id || kind === 'tama') continue;
+        if (Math.floor(at / 160) !== id) continue;
         sights[kind](p, at - p.start, side);
       }
       p.finish();

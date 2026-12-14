@@ -42,12 +42,14 @@ V edge(const Corridor& line,int segment,int side,double s,const Frame& f,double 
     }else if(kind==Land::Gorge){
         z-=easing((d-7.5)/15.5)*14.;
         z+=easing((d-49.)/27.)*(26.+wave*6.)+easing((d-76.)/96.)*(51.+wave*13.);
+    }else if(kind==Land::Elevated){
+        z-=easing((d-5.4)/2.1)*9.;
     }else if(kind==Land::Grass){
         z+=easing((d-62.)/107.)*(2.+wave*1.1);
     }
     // At the mouth of a cutting taper into the next plot. At a pier
     // or quay a retaining wall, not a ramp of water, closes the edge.
-    if(!water(kind)){
+    if(!water(kind)&&kind!=Land::Elevated){
         const double width=std::min(68.,19.+d*.31);
         const double fade=(land(line.section(segment-1),side)==kind?1.:easing(u/width))*
                           (land(line.section(segment+1),side)==kind?1.:easing((160.-u)/width));
@@ -58,6 +60,7 @@ V edge(const Corridor& line,int segment,int side,double s,const Frame& f,double 
 
 Surface cover(Land kind,double d){
     switch(kind){
+    case Land::Elevated:return d<7.5?Pier:Concrete;
     case Land::Yard:return Concrete;
     case Land::Cutting:return d<7.5?Gravel:d<12.?Headwall:d<16.?Bank:d<114.?Pine:Moss;
     case Land::Hill:return d<10.?Grass:d<23.?Bank:d<114.?Pine:Moss;
@@ -86,7 +89,7 @@ void bank(Model& m,const Corridor& line,int segment,int side,double s,const Fram
         const double d=rows[j-1];
         auto u=p(rows[j]),v=q(rows[j]);
         m.quad(cover(kind,d),prev,next,v,u);
-        if(water(kind)){
+        if(water(kind)||kind==Land::Elevated){
             auto close=[&](int neighbor,V l,V r){
                 if(land(line.section(neighbor),side)==kind)return;
                 const double z=(neighbor<segment?a:b).origin.z-.94;

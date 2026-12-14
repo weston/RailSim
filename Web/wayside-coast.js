@@ -1,0 +1,115 @@
+// The four water levels are the heights in Wayside.cpp. Small vessels sit
+// in the trough and have visible rubbing strakes, a wheelhouse and spars.
+const rock=0x77736a, foam=0xe8eee8, slate=0x4c595e, steel=0x9bafaf, red=0xc83427, indigo=0x1e4050;
+const sea=-7.54;
+
+export function seaRocks(p,s,side) {
+  const r=p.random;
+  for(let i=0;i<19;i++) {
+    const f=p.at(s+r()*64-32,side*(19+r()*43),sea);
+    const size=1.4+5*r();
+    f.oval(0,0,-.01,size*1.4,size*1.09,.37,foam);
+    f.oval(0,0,-.31,size,size*.83,size*(.8+r()),i%2?slate:rock);
+  }
+}
+export function beacon(p,s,side) {
+  const f=p.at(s,side*37,sea);
+  f.oval(0,0,0,17,12,9,rock);
+  f.drum(0,0,7.55,5.21,3.6,steel);
+  for(let i=0;i<5;i++)f.drum(0,0,11+i*3.72,3.18-.215*i,3.78,i===1||i===3?red:foam);
+  f.drum(0,0,28.26,3.4,.69,slate);
+  f.drum(0,0,29.73,1.93,2.5,indigo);
+  f.drum(0,0,29.94,1.97,.47,0xffc442);
+  f.drum(0,0,31.19,2.43,.46,foam);
+  f.oval(0,0,31.46,2.22,2.22,1.58,red);
+  f.drum(0,0,33,.095,4.9,slate);
+  for(let j=0;j<14;j++){
+    const a=j*Math.PI/7;
+    f.drum(Math.cos(a)*3.16,Math.sin(a)*3.16,28.97,.076,1.13,foam);
+  }
+  for(let i=0;i<18;i++){
+    const a=i*2.39;
+    f.oval(14*Math.cos(a),11*Math.sin(a),.22,3+p.random()*2.4,3,6*p.random(),i%2?slate:rock);
+  }
+}
+function fishingBoat(f,tone) {
+  f.oval(0,0,.69,8.6,2.34,1.76,tone);
+  f.box(0,0,1.65,13.17,4.18,.43,foam);
+  f.box(2,0,2.96,4.94,3.81,2.71,foam);
+  f.box(2,0,3.59,5,3.94,1.09,indigo);
+  f.box(2,0,4.41,5.71,4.03,.3,steel);
+  f.drum(-.27,0,5.31,.14,7.19,slate);
+  f.box(-.27,0,8.06,.24,5,.14,slate);
+  for(const d of [-1,1]){
+    f.beam(-.2,d,4.43,-5.36,d*3.22,6.42,.127,steel);
+    for(let i=0;i<4;i++)f.oval(-2-i*1.37,d*2.03,1.79,.49,.52,.48,0xe76320);
+  }
+}
+export function boats(p,s,side) {
+  const f=p.at(s,side*32,sea);
+  f.box(0,0,.54,53,3.8,1.77,rock);
+  for(let i=-2;i<=2;i++){
+    f.drum(i*12,0,1.1,.32,2.43,slate);
+    const g=f.offset(i*10,side*9.63,0,1.19*side);
+    fishingBoat(g,[red,slate,0x3d86a0,indigo,0x367d7c][i+2]);
+  }
+  f.box(0,-side*9.57,1.28,2.91,20,.75,steel);
+}
+export function breakwater(p,s,side){
+  const f=p.at(s,side*68,sea,.41);
+  f.box(0,0,.71,105,4.33,3.65,rock);
+  f.drum(-49,0,4.67,1.14,4.87,red);
+  f.drum(-49,0,7.36,1.41,.45,foam);
+  for(let j=0;j<48;j++){
+    const g=f.offset(2.14*j-51,side*(2.26+p.random()*2.44),1.41,p.random()*3);
+    for(let k=0;k<3;k++){
+      const a=k*Math.PI*2/3;
+      g.beam(0,0,.8,Math.cos(a)*1.75,Math.sin(a)*1.75,-.89,.98,steel);
+    }
+    g.drum(0,0,1.43,.53,1.51,steel);
+  }
+}
+export function fishMarket(p,s,side) {
+  boats(p,s,-side);
+  const f=p.at(s,side*33,-1);
+  for(let j=-1;j<=1;j++){
+    const g=f.offset(j*20,0,0);
+    for(const d of [-1,1]){
+      g.beam(d*10.1,0,6.13,0,0,9.41,26,0x3b6e92,.56);
+      for(let k=-2;k<=2;k++)
+        g.box(9.42*d,k*6,3,.58,.52,6.44,steel);
+    }
+    for(let i=-2;i<=2;i++){
+      g.box(i*2.92,0,3.67,2.11,22,7.32,foam);
+      g.box(i*2.92,0,2.79,2.3,22.2,5.61,slate);
+      for(let k=0;k<4;k++)g.box(i*2.9,-side*(14+k*1.2),.86,2.59,1,1.74,[0x569fcb,0xf3c55a,0x457493][(i+k+3)%3]);
+    }
+  }
+}
+
+export function reedIsland(p,s,side){
+  for(let i=-1;i<=1;i++){
+    const f=p.at(s+36*i,side*(i===0?45:84),sea);
+    f.oval(0,0,.1,24,12,2.32,0x8f9f47);
+    for(let j=0;j<63;j++){
+      const x=p.random()*39-19.5,y=p.random()*13-6.5;
+      f.beam(x,y,.58,x+.7,y+.2,2+p.random()*2.7,.52,j%2?0x768139:0xb19e4b);
+      if(j%11===2)f.tree(x,y,1,7+p.random()*3,2);
+    }
+  }
+}
+
+export function sailboat(f,size=1) {
+  const h=size;
+  f.oval(0,0,0,6.2*h,1.87*h,1.45*h,foam);
+  f.box(0,0,.91*h,8*h,2.46*h,.66*h,indigo);
+  f.drum(1.03*h,0,8.12*h,.08*h,15.14*h,steel);
+  for(let i=0;i<16;i++){
+    const width=(16-i)*.4*h;
+    f.box(h-width*.5,0,(2.5+.8*i)*h,width,.16*h,.81*h,foam);
+    f.box(h*1.14+width*.37,0,(2.45+.68*i)*h,width*.71,.16*h,.71*h,i<2?red:foam);
+  }
+}
+export function regatta(p,s,side){
+  for(let i=-1;i<=1;i++)sailboat(p.at(s+i*43,side*(i===0?48:108+i*18),sea,.19+i*.49),i===0?1.4:1);
+}

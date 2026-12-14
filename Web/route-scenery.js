@@ -1,14 +1,32 @@
+import { north } from './route-north.js';
+
 // Locations are percentages from the first named station in routes.js.
 // Each bend gives distance %, heading in degrees and grade in per mille.
 // The repeated heading of a straight deck is intentional. A heading or a
 // grade changes gradually over the *whole* interval between adjacent marks.
 export const journeys = {
+  ...north,
+  0: { // Through Nozomi. Tea rows and frost fans, the Fuji River, then Kansai.
+    focus: .219, bearing:145,
+    bends: [[15,-7,13],[25,-4,-8],[37,-12,0],[49,-12,0],[62,6,5],[75,2,12],[86,-8,-8]],
+    places: [[0,'city'],[8,'highTown'],[15,'tunnel'],[23,'tea'],[37,'river'],[48,'fields'],
+      [59,'freight'],[67,'forest'],[75,'temple'],[94,'city']],
+    sights: [[12,'flyover'],[42,'fujiSpan',-1],[81,'pagoda',-1],[89,'kyotoTower',1]],
+    meet: [44,'N700S'],
+  },
   1: { // Tokyo – Yokohama. A low, open deck at Rokugo between two curves.
     focus: .58,
     bends: [[24, 7, 11], [36, 0, 0], [64, 0, 0], [80, -9, -12]],
-    places: [[0,'city'], [12,'homes'], [37,'river'], [63,'riverside'], [77,'city']],
-    sights: [[28,'footbridge'], [50,'tama'], [71,'cosmo',1]],
+    places: [[0,'city'], [12,'homes'], [37,'tama'], [63,'riverside'], [77,'city']],
+    sights: [[28,'footbridge'], [71,'cosmo',1]],
     meet: [53,'E233'],
+  },
+  2: { // Arakawa levees and the approaches to Omiya Works.
+    focus:.59,
+    bends:[[24,-10,8],[36,0,0],[52,0,0],[67,11,-9],[79,5,2]],
+    places:[[0,'city'],[14,'highTown'],[28,'levee'],[36,'redTruss'],[52,'depot'],[82,'city']],
+    sights:[[21,'flyover'],[64,'trainshed',-1],[79,'footbridge']],
+    meet:[67,'E5'],
   },
   3: { // Sobu. Water and freight sidings, then the hanging railway.
     focus: .67,

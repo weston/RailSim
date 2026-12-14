@@ -208,7 +208,7 @@ export function waysideKit(woods) {
           node.position.set(anchor.x, anchor.y, anchor.z);
           node.rotation.z = anchor.angle;
           group.add(node);
-          (group.userData.motion ??= []).push((time) => update(node, time, anchor));
+          (group.userData.motion ??= []).push((time, position) => update(node, time, anchor, position));
           batch(node);
           build(new Lot(plot, 0, 0, 0, 0));
           bins = parent;
