@@ -362,7 +362,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
           .map((mesh) => ({ mesh, exterior: mesh.material })),
       );
       if (car.driverRadius) steam = exhaust(body, car.driverRadius, sun, local);
-      if (car.wiper) wiper = installWiper(body, car.wiper, materials);
+      if (car.wiper) wiper = installWiper(body, car, materials);
       stock.contact(body, length);
       const trucks = car.trucks ? batches.piece(car.trucks, carIndex) : null;
       if (trucks) {

@@ -4,7 +4,7 @@ import { raining } from './weather.js';
 // One set of indices for the entire sweep, with absolute target positions
 // generated directly on the C++ windshield loft. Only two poses contribute
 // to a frame, including on devices using light graphics.
-export function installWiper(body, poses, materials) {
+export function installWiper(body, { wiper: poses, sweep, width }, materials) {
   const blades = poses[0].map((part, i) => {
     const g = new T.BufferGeometry();
     for (const [name, offset] of [
@@ -26,10 +26,11 @@ export function installWiper(body, poses, materials) {
     }
     g.setIndex(new T.BufferAttribute(part.indices, 1));
     const mesh = new T.Mesh(g, materials[part.id]);
+    mesh.scale.y = width;
     body.add(mesh);
     return mesh;
   });
-  return function move(position) {
+  function move(position) {
     const x = (position + 1) * 0.5 * (poses.length - 1);
     const left = Math.min(poses.length - 2, Math.floor(x));
     for (const blade of blades) {
@@ -38,7 +39,8 @@ export function installWiper(body, poses, materials) {
       w[left] = 1 - (x - left);
       w[left + 1] = x - left;
     }
-  };
+  }
+  return { move, ...sweep };
 }
 
 const vertexShader = `
@@ -55,6 +57,7 @@ const fragmentShader = `
   varying vec3 vAxis;
   uniform sampler2D uOutside;
   uniform float uCopy,uClock,uSweep,uSpeed,uWiper,uNight;
+  uniform vec4 uPath;
   uniform vec2 uResolution;
   float hash(vec2 p){
     vec3 p3=fract(vec3(p.xyx)*vec3(.1031,.1324,.0872));
@@ -90,10 +93,11 @@ const fragmentShader = `
     vec3 result=a+b*.55+c*.64;
     if(!side && uWiper>.0){
       float t=-vPane.x/uWiper;
-      float k=clamp((t-.642)/.137,0.,1.);
-      float proj=-vPane.y/(.872*mix(.846,1.154,k));
-      float extent=1.-smoothstep(.88,1.06,abs(proj));
-      float sweep=smoothstep(.625,.648,t)*(1.-smoothstep(.758,.795,t))*extent;
+      float k=smoothstep(uPath.x,uPath.y,t);
+      float y=vPane.y/(uPath.z*mix(.858,1.146,k));
+      float proj=mix(y,(.51-abs(y))/.434,uPath.w);
+      float extent=1.-smoothstep(.91,1.06,abs(proj));
+      float sweep=smoothstep(uPath.x-.011,uPath.x+.009,t)*(1.-smoothstep(uPath.y-.022,uPath.y+.006,t))*extent;
       float stop=acos(clamp(-proj,-1.,1.))/6.283185;
       float since=min(fract(uSweep-stop),fract(uSweep+stop));
       float fresh=mix(.035,.56,smoothstep(.04,.85,since));
@@ -118,6 +122,7 @@ export function rainGlass(renderer) {
     uClock: { value: 0 },
     uSpeed: { value: 0 },
     uWiper: { value: 0 },
+    uPath: { value: new T.Vector4() },
     uSweep: { value: 0 },
     uNight: { value: 0 },
     uResolution: { value: new T.Vector2() },
@@ -167,13 +172,16 @@ export function rainGlass(renderer) {
       uniforms.uSweep.value = phase;
       uniforms.uNight.value = s.shift?.sky === 2 ? 1 : 0;
     },
-    windows(car, interior, move, length) {
-      move?.(sweep);
+    windows(car, interior, wiper, length) {
+      wiper?.move(sweep);
+      if (interior >= 0) {
+        uniforms.uWiper.value = interior === 0 && wiper ? length : 0;
+        if (wiper) uniforms.uPath.value.set(wiper.bottom, wiper.top, wiper.reach, Number(wiper.pair));
+      }
       car.forEach((panes, i) => {
         for (const { mesh, exterior } of panes) {
           mesh.visible = i !== interior || drops;
           mesh.material = i === interior ? inside : exterior;
-          if (i === interior) uniforms.uWiper.value = i === 0 && move ? length : 0;
         }
       });
     },
