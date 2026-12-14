@@ -965,19 +965,20 @@ void bogies(Model& m,const Spec& s,Model& trucks){
     for(double p=5.52;p<s.length()-4.41;p+=1.63)m.box(Iron,{-p,0,.678},{1.5,2.048,.598});
 }
 }
-Model buildCar(Spec spec,Car role,bool animatedWiper,Seating* seats,bool separateChairs,Model* trucks,bool collector){
+Model buildCar(Spec spec,Car role,CarBuild options){
+    const auto [animatedWiper,seats,separateChairs,trucks,collector,oneWay]=options;
     if(seats)seats->clear();
     if(role==Car::Lead && spec.steam())return buildSteam(spec);
-    if(role==Car::Tail && spec.locomotive())spec.noseCm=260;
+    if(role==Car::Tail && spec.locomotive() && !(oneWay && spec.series==Series::M250))spec.noseCm=260;
     Model m;
-    double L=role==Car::Coach?0.:spec.nose(),length=spec.length();
+    double L=drivingCab(spec,role,oneWay)?spec.nose():0.,length=spec.length();
     double span=length-L,x=-L-span/2;
     bool split=spec.splitLevel() && role==Car::Coach;
     double h=split?std::max(4.35,spec.roof()):spec.roof();
     bool engine=role==Car::Lead && spec.locomotive();
     bool wagon=spec.freight() && !engine;
     if(engine || wagon){
-        if(role!=Car::Coach){
+        if(L){
             bool diesel=engine && spec.series==Series::DD51;
             Spec cab=spec;
             if(diesel)cab.noseCm=240;
@@ -998,7 +999,7 @@ Model buildCar(Spec spec,Car role,bool animatedWiper,Seating* seats,bool separat
             }
         }
         if(engine)powerUnit(m,spec);
-        else freightBed(m,spec,role==Car::Tail?L+2.43:0.,role==Car::Tail);
+        else freightBed(m,spec,L?L+2.43:0.,role==Car::Tail);
         if(engine && (spec.series==Series::EF210 || spec.series==Series::EH500)){
             freightCollector(m,6.081,false);
             freightCollector(m,spec.length()-6.081,false);

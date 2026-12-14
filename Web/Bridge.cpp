@@ -418,12 +418,15 @@ val assemble(int slot) {
             }else moving.set(index++,mesh(part.mesh()));
         }
         if (!i) moving.set(index++,mesh(buildDoor(s)));
-        if (role!=Car::Coach) moving.set(index++,mesh(buildPointer()));
+        const bool oneWay=play.game.line!=nullptr;
+        if (drivingCab(s,role,oneWay)) moving.set(index++,mesh(buildPointer()));
         auto& seats=train.seats[int(role)];
         const bool chairs=!s.commuter() && !(s.splitLevel() && role==Car::Coach);
         Model trucks;
         const bool factory=play.game.line&&play.game.line->provingGround;
-        auto item=object({{"body",mesh(buildCar(s,role,true,&seats,chairs,factory?&trucks:nullptr,collector))},{"parts",moving},
+        auto body=buildCar(s,role,{.animatedWiper=true,.seats=&seats,.separateChairs=chairs,
+                                    .trucks=factory?&trucks:nullptr,.collector=collector,.oneWay=oneWay});
+        auto item=object({{"body",mesh(body)},{"parts",moving},
                           {"chairs",val(chairs)},{"width",val(s.halfWidth()/1.65)}});
         if(i==0&&s.steam())item.set("driverRadius",steamLayout(s.series).radius);
         if(factory){
@@ -496,7 +499,7 @@ val pose(int slot) {
         }else train.frame(carriage(run.position,i,s,slot?serviceOffset(slot-1):0,play.game.line));
         for (auto& part:train.gear[int(roleOf(s,i))]) train.frame(part.pose(run.position));
         if (!i) train.frame({doorPosition(s,run.door)});
-        if (!i || i==s.cars-1) {
+        if (drivingCab(s,roleOf(s,i),play.game.line!=nullptr)) {
             V dial=speedDial(s,i!=0);
             if (i) dial={-s.length()-dial.x,-dial.y,dial.z};
             double sign=i?-1.:1.,angle=-speedAngle(run.speed,s);

@@ -33,8 +33,20 @@ enum class Car { Lead, Coach, Tail };
 // around the carriage up axis. Only ticketed passenger seats are reported.
 struct SeatLocation { V position; double facing; };
 using Seating=std::vector<SeatLocation>;
-Model buildCar(Spec,Car,bool animatedWiper=false,Seating* seating=nullptr,bool separateChairs=false,Model* trucks=nullptr,
-               bool collector=true);
+// The local shuttle needs a cab at both ends. On a through journey the
+// locomotive leads in either direction and the last wagon can be a flatcar.
+inline bool drivingCab(const Spec& s,Car role,bool oneWay){
+    return role==Car::Lead || (role==Car::Tail && (!oneWay || !s.freight() || s.series==Series::M250));
+}
+struct CarBuild {
+    bool animatedWiper=false;
+    Seating* seats=nullptr;
+    bool separateChairs=false;
+    Model* trucks=nullptr;
+    bool collector=true;
+    bool oneWay=false;
+};
+Model buildCar(Spec,Car,CarBuild options={});
 Model buildDoor(Spec spec);
 void buildNose(Model& m, const Spec& spec, bool rear,bool animatedWiper=false);
 void buildWiper(Model& m,const Spec& spec,double sweep);

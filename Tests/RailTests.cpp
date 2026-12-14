@@ -284,7 +284,7 @@ static void checkTrainworks(){
         }
         for(Car role:{Car::Lead,Car::Coach,Car::Tail}){
             Model trucks;
-            auto body=buildCar(design,role,false,nullptr,false,&trucks);
+            auto body=buildCar(design,role,{.trucks=&trucks});
             checkMesh(body);
             if(trucks.triangles())checkMesh(trucks);
             assert(body.triangles()+trucks.triangles()==buildCar(design,role).triangles());
@@ -552,7 +552,7 @@ static void checkCorridor(){
         j.tick(.04,{});
         assert(std::abs(j.foot.y-(rear?-.255:.255))<.15);
         Seating seats;
-        buildCar(j.train,rear?Car::Tail:i?Car::Coach:Car::Lead,false,&seats);
+        buildCar(j.train,rear?Car::Tail:i?Car::Coach:Car::Lead,{.seats=&seats});
         assert(seats.size()==((rear||!i)?36:70));
         places+=int(seats.size());
         for(auto& s:seats)assert(std::abs(s.position.y-j.foot.y)>.40);
