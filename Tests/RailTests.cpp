@@ -168,6 +168,29 @@ static void checkInstruments(){
         // Each lower or raised instrument panel takes its needle with it.
         assert((center*(1./192.)-speedDial(spec)-V{.006,0,0}).norm()<.0001);
     }
+    for(auto type:{Series::E233,Series::E235}){
+        auto s=ridePreset(type);
+        auto handle=masterHandle(s);
+        checkMesh(handle);
+        for(auto length:{s.minNose(),s.noseCm,s.maxNose()}){
+            s.noseCm=length;
+            for(bool rear:{false,true}){
+                auto car=rear?Car::Tail:Car::Lead;
+                auto deck=buildCar(s,car,{.movingHandle=true});
+                assert(deck.triangles()+handle.triangles()==buildCar(s,car).triangles());
+                auto dial=pointerPosition(s,0,rear);
+                for(double a:{-1.35,-.2,0.,.3,1.3}){
+                    auto lever=handleFrame(s,{.acceleration=a,.door=0},rear);
+                    assert(std::abs(lever.forward.cross(lever.left).z-lever.up.z)<1.e-8);
+                    auto grip=lever.point({0,0,.128});
+                    const double gap=(dial.x-grip.x)*(rear?-1.:1.);
+                    assert(gap>.20 && gap<.34 && grip.z>2.32 && grip.z<dial.z);
+                    if(a!=0)assert((gap-.27)*a>0);
+                    if(a==0)assert(std::abs(gap-.27)<1.e-8);
+                }
+            }
+        }
+    }
     for(auto type:{Series::JNR103,Series::JNR201,Series::KiHa40,Series::DD51}){
         auto spec=preset(type);
         assert(!linearSpeedometer(spec));

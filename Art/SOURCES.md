@@ -85,7 +85,7 @@ The game reads the baked files locally. For an optional rebuild of the highland 
 
 The Shonan E233 departure and return portraits in `Art/Spots` are original WebGL game captures. The [JR East E233 guide](https://www.jreast.co.jp/train/local/e233.html) and [Railway Catalog](https://railway-catalog.com/02/0105e233.html) were visual references for the Tokaido Line livery. The game uses a short four-car formation.
 
-The E233 cab and console are original geometry. The arrangement of the windscreen, hatches, controller and instrument shrouds draws on [Kuha E233-7020](https://commons.wikimedia.org/wiki/File:JRE_Kuha-E233-7020_Cab.jpg) and [Kuha E233-8015](https://commons.wikimedia.org/wiki/File:JRE_Kuha-E233-8015_Cab.jpg). Both are different E233 variants. The game keeps its own displays and speed dial. No reference photo is distributed.
+The E233 and E235 desks are original geometry. The screen positions, switchgear and intercom draw on photographs of the [E233-3000](https://commons.wikimedia.org/wiki/File:JRE_seriesE233train_type3000_cab.JPG), [Kuha E233-7020](https://commons.wikimedia.org/wiki/File:JRE_Kuha-E233-7020_Cab.jpg), [Kuha E233-8015](https://commons.wikimedia.org/wiki/File:JRE_Kuha-E233-8015_Cab.jpg) and [E235-1000](https://commons.wikimedia.org/wiki/File:E235-1000-driving_seat.jpg). The Yamanote desk borrows fittings from the 1000 subseries. The game uses its own instrument graphics, driver position and identifier plates. No reference photo is distributed.
 
 ## Seto Inland Sea
 

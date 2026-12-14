@@ -184,6 +184,17 @@ export async function rideSpeeds(page, engine) {
         expected.family !== 1 && (!expected.freight || expected.code === 'M250') && expected.code !== 'Stars';
       const pointers = new Set([needle]);
       if (doubleEnded) pointers.add(gauge.length - 16);
+      if (expected.code === 'E233' || expected.code === 'E235') {
+        for (const dial of [...pointers]) {
+          const handle = dial - 16;
+          pointers.add(handle);
+          const sign = dial === needle ? 1 : -1;
+          if (Math.abs(base[dial + 12] - base[handle + 12] - sign * 0.27) > 1e-6)
+            throw Error('Controller pivot detached from desk');
+          if (base[handle + 8] * sign < 0.49 || gauge[handle + 8] * sign > -0.49)
+            throw Error('Master controller did not travel from brake to power');
+        }
+      }
       const seat = display.cab;
       if (
         !(
@@ -268,7 +279,8 @@ export async function rideSpeeds(page, engine) {
         throw Error('Showroom changed a parked ' + m.code);
       const hauled = (m.freight && m.code !== 'M250') || m.code === 'Stars' || m.family === 1;
       const rearPanels = m.freight ? 0 : m.family === 0 ? 1 : 2;
-      if (cars.at(-1).parts.length !== (hauled ? 4 : 5 + rearPanels))
+      const handle = m.code === 'E233' || m.code === 'E235';
+      if (cars.at(-1).parts.length !== (hauled ? 4 : 5 + rearPanels + Number(handle)))
         throw Error('Unexpected equipment on the final wagon of ' + m.code);
       if (m.family === 0) {
         const axle = cars[0].parts[0];
@@ -283,6 +295,13 @@ export async function rideSpeeds(page, engine) {
         core.step(0.125, 0, 0, false, false, 0, 0);
         const s = core.status();
         if (linear) checkSlider();
+        if (handle && Math.abs(s.acceleration) > 0.15 && s.door === 0) {
+          const poses = core.pose(0);
+          const front = 3 + (cars[0].parts.length - 1) * 16;
+          const rear = poses.length - 32;
+          if (poses[front + 8] * s.acceleration >= 0 || poses[front + 8] !== -poses[rear + 8])
+            throw Error('Controller moved the wrong way on ' + m.code);
+        }
         if (!book.update(run.trip, s) || s.position < last || s.position - last > m.speed / 3.6 + 0.001)
           throw Error('Unexpected position ' + m.code);
         last = s.position;

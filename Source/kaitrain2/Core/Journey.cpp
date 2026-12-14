@@ -204,7 +204,7 @@ void Journey::change(View target){
     deck=target==View::Seat && hasDecks?(deck+1)%3:0;
     view=target;assist=0;yaw=0;tilt=0;
     if(target==View::Seat){yaw=train.freight()?.786:1.31;tilt=-.025;}
-    if(target==View::Driver)tilt=train.steam()?-.172:train.series==Series::E233?-.139:
+    if(target==View::Driver)tilt=train.steam()?-.172:train.suburban()?-.186:
         train.series==Series::KiHa40||train.series==Series::JNR103||train.series==Series::JNR201?-.157:
         train.category()==Group::Local?-.117:-.092;
     if(target==View::Walk && !onboard){yaw=-2.58;tilt=-.04;}
@@ -384,6 +384,8 @@ void Journey::tick(double dt,Controls c){
 V driverEye(const Spec& train,bool rear,bool outing){
     V eye={-(rear?train.rearNose():train.nose())+train.deskAdvance()-.29,
            train.conventional()?.56:.22,3.092+train.cabRise()};
+    // Sit directly behind the left screen and the single controller.
+    if(train.suburban())return {eye.x-.072,.734*train.halfWidth()/1.65,3.096};
     // A forward driving posture opens the sight line past the desk.
     if(outing&&train.commuter()){
         // Leave the whole dial above the phone controls in a deep
@@ -397,7 +399,7 @@ V driverEye(const Spec& train,bool rear,bool outing){
         eye.z-=.085;
         eye.y=.22;
     }
-    if(train.category()==Group::Local && train.series!=Series::E233){
+    if(train.category()==Group::Local){
         if(train.series==Series::KiHa40)eye.x+=.142;
         if(train.series==Series::JNR103||train.series==Series::KiHa40)eye.y=.797;
         if(train.series==Series::Ginza)eye.y=.648;

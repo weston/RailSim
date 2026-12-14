@@ -237,12 +237,14 @@ export function paintPanel(canvas, state = {}, displaysOnly = false) {
   if (state.analogue !== false) auxiliary(256, 240);
   rect(622, 242, 138, 65, '#ffd467');
   text('1 号車', 691, 286, 30, '#161d21', 'center');
-  // Vehicle and set identification. The sign is on the service cover
-  // above the left front window of the E233.
-  rect(0, 320, 298, 110, '#e0e3dd');
-  text('クハ E233', 149, 38 + 320, 31, '#1d2528', 'center', 282);
-  rect(8, 365, 281, 58, '#151f24');
-  text('K T   0 1', 149, 410, 48, '#f2eee1', 'center', 235);
+  // Service covers above the E233 and E235 windscreens.
+  for (const [i, id] of ['E233', 'E235'].entries()) {
+    const x = 149 * i;
+    rect(x, 320, 149, 110, '#e0e3dd');
+    text('クハ ' + id, x + 74, 356, 26, '#1d2528', 'center', 136);
+    rect(x + 5, 365, 139, 58, '#151f24');
+    text(i ? 'KT 02' : 'KT 01', x + 74, 410, 42, '#f2eee1', 'center', 128);
+  }
   // Sliding scale for the first-generation driving desks. The pointer
   // travels between pixels 15 and 285 on a 600 mm enamel strip.
   const ivory = c.createLinearGradient(0, 434, 0, 512);
