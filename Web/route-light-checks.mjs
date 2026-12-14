@@ -81,6 +81,7 @@ const pairs = [
   [38, 61, 13],
   [39, 7, 53],
   [41, 39, 39],
+  [43, 44, 40],
   [49, 75, 13],
 ].filter(([id]) => !requested || requested.includes(id));
 if (requested) assert.equal(pairs.length, requested.length, 'Missing night checkpoint');

@@ -58,11 +58,12 @@ async function inspect({ id, reverse, percent, keys, capture }) {
             update(node, ...params);
             node.position.x += 25000;
           });
-      } else if (key === 'falls') {
-        // Only the pale blue streams count. Keep the rocks, mist,
-        // trees and red footbridge in place across both frames.
+      } else if (['vineWalk', 'falls'].includes(key)) {
+        // Only count the woven span and timbers or the pale blue
+        // cascade. Keep the rocks, foliage, steps and red bridge.
         plot.put = (type, color) => {
-          if (type === 'box' && (color & 255) > 160) return;
+          if (key === 'vineWalk' && type === 'box' && color.isColor) return;
+          if (key === 'falls' && type === 'box' && (color & 255) > 160) return;
           put(type, color);
         };
       } else

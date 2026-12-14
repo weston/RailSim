@@ -96,6 +96,16 @@ export function waterfront(run) {
     for (const [i, site] of scenery.sights.entries()) {
       const cell = profile[Math.floor(site.at / 160)];
       if (site.kind === 'localService') localTrain(run, course, scenery, site.at);
+      if (site.kind === 'gorgeBoat' || site.kind === 'vineWalk') {
+        // A ravine has a sloping water surface. The adjacent bridge
+        // uses a level pool and a different shore at its approach.
+        const radius = site.kind === 'vineWalk' ? 25 : 16;
+        for (const offset of [-radius, radius]) {
+          const bank = profile[Math.floor((site.at + offset) / 160)];
+          assert.equal(bank[2], 0, site.kind + ' off the railway bridge');
+          assert.equal(bank[7], 13, site.kind + ' by the gorge');
+        }
+      }
       if (site.kind === 'turntable') {
         assert.equal(site.side, -1);
         for (const edge of [-25, 25])

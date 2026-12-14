@@ -9,7 +9,7 @@ export const inland = {
   },
   43: { // Dosan. Climb from Tadotsu to the constricted Yoshino and over the divide.
     focus:.53, single:true, unwired:[18,100],
-    bends:[[14,-4,6],[22,-15,19],[33,6,8],[44,14,-12],[55,-7,9],[63,-12,21],[72,5,24],[83,11,-21],[90,-2,-11]],
+    bends:[[14,-4,6],[22,-12,19],[33,4,8],[44,-16,-12],[56,12,9],[64,14,21],[72,-3,24],[83,-12,-21],[90,-2,-11]],
     places:[[0,'town'],[9,'tadotsu'],[18,'forest'],[26,'tunnel'],[35,'oboke'],[54,'yoshino'],[62,'leftGorge'],[69,'tunnel'],[79,'terraces'],[90,'town']],
     sights:[[13,'turntable',-1],[23,'rockNet',1],[39,'rapids',-1],[44,'gorgeBoat',-1],[50,'vineWalk',-1],[58,'carpStreamers',1],[65,'granite',1],[85,'paddyHut',-1]],
   },

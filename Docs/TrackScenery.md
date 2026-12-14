@@ -114,6 +114,10 @@ Watch the right-hand side after Takamatsu on the Yosan and Dosan rides. A green-
 
 The [branch tests](../Web/route-branch-checks.mjs) check that the pivot stays put, the car stays in the yard and the rails line up at the beginning, middle and end of the turn. The two lines then separate towards the coast and the Yoshino gorge.
 
+## Through the Yoshino gorge
+
+The Takamatsu → Kochi ride bends left as a [roofed excursion boat](https://shikoku-tourism.com/en/see-and-do/13516) passes below the right window. A footbridge spans the gap. From Kochi the woven handrails first show up through the blue truss. The [Iya vine bridge](https://nishi-awa.jp/english/contents/660/) is a bus ride from Oboke in real life. The short ride brings it into the gorge and includes its [night lighting](https://miyoshi-tourism.jp/en/spot/46/?spot_classification=nature).
+
 ## Watch the local reverse at Obasute
 
 Coming from Matsumoto, look left above the descending railway. A two-car local runs past the footbridge, pauses on the headshunt, changes its lights and backs towards the platform. The benches face the other way, over the flooded terraces. These [views from the train and footbridge](https://www.rail-travel.net/archives/18522) show which side the station sits on and how the real switchback works. See also [JR East’s Obasute guide](https://www.jreast.co.jp/nagano/trip/obasute/).

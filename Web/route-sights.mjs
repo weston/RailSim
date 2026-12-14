@@ -46,7 +46,7 @@ export const moments = [
   [40, 'springs', 71, 20],
   [41, 'nabeshima', 44.5, 38.5],
   [42, 'mill', 38, 42],
-  [43, 'vineWalk', 41, 43],
+  [43, 'vineWalk', 44, 40],
   [44, 'cave', 28, 55],
   [45, 'dunes', 73, 22],
   [46, 'koiShelters', 59, 32],
