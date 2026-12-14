@@ -16,7 +16,7 @@ export const inland = {
     focus:.989, bearing:3, peak:'daisen',
     bends:[[14,7,-4],[28,-10,7],[39,13,12],[47,9,4],[58,-15,22],[68,4,18],[78,-3,6],[89,6,-12]],
     places:[[0,'town'],[9,'canal'],[16,'hakubi'],[24,'limestone'],[44,'hakubi'],[51,'quarry'],[62,'tunnel'],[72,'fields'],[82,'hinogawa'],[90,'town']],
-    sights:[[12,'barge',-1],[29,'gorgeBoat',-1],[36,'cave',-1],[55,'conveyor',1],[76,'windbreak',1],[87,'fujiSpan',1]],
+    sights:[[12,'barge',-1],[29,'gorgeBoat',-1],[36,'cave',-1],[55,'conveyor',1],[76,'windbreak',1],[86,'fujiSpan',1]],
     meet:[79,'285'],
   },
   45: { // Sanin. Daisen to the right, then windmills and dunes on the Japan Sea.
@@ -29,7 +29,7 @@ export const inland = {
     focus:.81, bearing:83,
     bends:[[12,4,5],[21,12,-5],[33,-20,2],[42,5,15],[53,13,23],[61,-8,14],[72,-13,-9],[81,6,-19],[90,-2,-11]],
     places:[[0,'city'],[10,'yodo'],[15,'highTown'],[19,'suma'],[32,'cut'],[39,'tunnel'],[47,'chizuPiers'],[58,'loveStation'],[69,'tunnel'],[77,'cedarTown'],[85,'river'],[90,'town']],
-    sights:[[12,'fujiSpan',1],[18,'flyover'],[28,'akashi',1],[36,'boreHood'],[53,'hillVillage',-1],[64,'koiShelters',-1],[81,'timberStacks',-1],[85,'ishitani',1]],
+    sights:[[12,'fujiSpan',1],[18,'flyover'],[28,'akashi',1],[36,'boreHood'],[53,'hillVillage',-1],[64,'koiShelters',-1],[81,'timberStacks',-1],[81.8,'ishitani',1]],
   },
   47: { // Tokaido. Sagami Bay and Fuji, the racing parallel main at Hamana, Nagoya.
     focus:.18, bearing:202,

@@ -12,7 +12,7 @@ const flat = new Float32Array(1 + 21 * 6 + 1);
 for (let i = 0; i <= 20; i++) flat.set([8 * i, 0, 0, 0, 1, 0], 1 + i * 6);
 flat[127] = -8;
 
-function banks(run, { kind, at, side }) {
+function banks(run, { kind, at, side, span }) {
   const group = new T.Group();
   group.userData.road = flat;
   const p = kit.plot(group, Math.floor(at / 160), run, false);
@@ -24,7 +24,7 @@ function banks(run, { kind, at, side }) {
     assert.ok(Number.isFinite(f.z));
     return f;
   };
-  sights[kind](p, at - p.start, side);
+  sights[kind](p, at - p.start, side, span);
   return used;
 }
 
@@ -33,6 +33,20 @@ export function waterfront(run) {
   return ({ scenery, profile }) => {
     for (const [i, site] of scenery.sights.entries()) {
       const cell = profile[Math.floor(site.at / 160)];
+      if (site.kind === 'fujiSpan') {
+        const [lo, hi] = site.span;
+        assert.ok(lo * 160 <= site.at && (hi + 1) * 160 > site.at);
+        for (let j = lo; j <= hi; j++)
+          assert.equal(profile[j][2], 1, run.service + ' parallel bridge over land');
+        assert.notEqual(profile[lo - 1][2], 1);
+        assert.notEqual(profile[hi + 1][2], 1);
+      }
+      if (site.kind === 'ishitani') {
+        for (const edge of [-24, 24]) {
+          const district = scenery.sections[Math.floor((site.at + edge) / 160)];
+          assert.equal(district, 'cedarTown', run.service + ' timber residence crosses river');
+        }
+      }
       if (cell[2] === 1 || cell[2] === 4) continue;
       for (const side of needs[i]) {
         const bank = cell[side > 0 ? 6 : 7];

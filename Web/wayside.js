@@ -85,9 +85,9 @@ export function wayside(woods, glazing) {
       if (outside && (name !== 'hamlet' || id < -2 || id >= route.sections.length + 2)) return;
       const p = kit.plot(group, id, shift, compact);
       stretches[name]?.(p, p.block, route.sections);
-      for (const { at, kind, side } of route.sights) {
-        if (Math.floor(at / 160) !== p.block) continue;
-        sights[kind](p, at - p.start, side);
+      for (const { at, kind, side, span } of route.sights) {
+        if (span ? p.block < span[0] || p.block > span[1] : Math.floor(at / 160) !== p.block) continue;
+        sights[kind](p, at - p.start, side, span);
       }
       const forecourt = terminal(p, shift);
       if (name === 'hamlet') hamlet(p, shift.wetland, forecourt);

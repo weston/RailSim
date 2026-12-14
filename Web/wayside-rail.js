@@ -84,20 +84,30 @@ export function truss(p, color = red, arch = false) {
   end.box(0, 0, height(160), 0.48, 28.65, 0.64, color);
   for (const y of [-14.12, 14.12]) end.box(0, y, (height(160) - 1) / 2, 0.48, 0.66, height(160) + 1, color);
 }
-export function fujiSpan(p, s, side) {
-  const f = p.at(s, side * 56, 0);
-  for (let k = -2; k <= 2; k++) {
-    const x = k * 47;
-    f.drum(x - 23.5, 0, -4.63, 1.91, 9.8, 0x8b8b82);
-    f.box(x, 0, -0.38, 47.2, 8, 1.25, steel);
-    for (let j = 0; j < 6; j++) {
-      const a = x - 23.5 + (47 * j) / 6,
-        b = a + 47 / 6;
-      for (const y of [-3.5, 3.5]) {
-        f.beam(a, y, j % 2 ? 6.84 : 0.31, b, y, j % 2 ? 0.31 : 6.84, 0.48, blue);
-        f.box((a + b) / 2, y, 6.84, 8, 0.53, 0.53, blue);
-      }
+// Companion bridge over the same channel. At 40 m pier spacing the
+// trusses match at the exact 160 m survey boundaries, even on bends.
+export function fujiSpan(p, s, side, [first, last]) {
+  const offset = side * 56;
+  for (let i = 0; i <= 20; i++) {
+    const a = p.at(i * 8, offset);
+    if ((i === 0 && p.block === first) || (i === 20 && p.block === last)) {
+      const bottom = p.water(i * 8, offset).z - a.z - 1;
+      const foot = a.offset(i === 0 ? 1.71 : -1.71, 0, 0);
+      foot.box(0, 0, bottom / 2, 3.54, 9.91, -bottom, 0x8b8b82);
+      foot.box(0, 0, 0.15, 3.68, 10.2, 0.36, silver);
+    } else if (i % 5 === 0 && i !== 20) {
+      const bottom = p.water(i * 8, offset).z - a.z - 1;
+      a.drum(0, 0, (bottom - 1.3) / 2, 1.91, -bottom - 1.3, 0x8b8b82);
+      a.box(0, 0, -1.48, 3.93, 8.89, 1.32, silver);
     }
+    if (i === 20) break;
+    const b = p.at((i + 1) * 8, offset);
+    a.offset(0, 0, -0.38).join(b.offset(0, 0, -0.38), 8, steel, 1.25);
+    for (const y of [-3.5, 3.5]) {
+      a.offset(0, y, i % 2 ? 6.84 : 0.31).join(b.offset(0, y, i % 2 ? 0.31 : 6.84), 0.48, blue);
+      a.offset(0, y, 6.84).join(b.offset(0, y, 6.84), 0.53, blue);
+    }
+    if (i % 2) a.box(0, 0, 6.84, 0.4, 7.1, 0.46, blue);
   }
 }
 export function siding(f, cars, color, freight = false) {

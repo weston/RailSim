@@ -309,6 +309,15 @@ export function shortProfile(route, km, reverse, platform = 110, mapped) {
   profile.push(profile.at(-1).slice());
   const sights = plan.sights.map(([percent, kind, side = 1]) => {
     const at = (percent * length) / 100;
+    if (kind === 'fujiSpan') {
+      // The percentage picks the river, not the length of its companion
+      // bridge. Stream one truss per cell from abutment to abutment.
+      let first = Math.floor(at / 160),
+        last = first;
+      while (first > 0 && sections[first - 1] === sections[first]) first--;
+      while (last + 1 < sections.length && sections[last + 1] === sections[last]) last++;
+      return { at, kind, side, span: [first, last] };
+    }
     return { at: kind === 'boreHood' ? galleryPosition(sections, at) : at, kind, side };
   });
   const meet = plan.meet && {
