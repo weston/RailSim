@@ -97,6 +97,7 @@ async function play() {
     opening = true;
     try {
       const first = !scene;
+      let createScene, palette;
       if (!scene) {
         $('loading').hidden = false;
         progress('Preparing the 3D railway');
@@ -107,7 +108,8 @@ async function play() {
         ]);
         core = engine;
         rideTrip = service?.rideTrip;
-        scene = await graphics.createScene(canvas, core, catalog, progress);
+        createScene = graphics.createScene;
+        palette = core.surfaces(0);
       }
       if (mode === 'ticket') {
         run = rideTrip(run);
@@ -115,11 +117,6 @@ async function play() {
         japan.save();
       }
       if (run) {
-        if (run.edge === 41 && !run.short) {
-          $('loading').hidden = false;
-          progress('Preparing the Seto Inland Sea');
-          await scene.inlet();
-        }
         if (!core.beginRun(run.t.model, run.limit, run.t.load, mode === 'drive'))
           throw Error('Could not start the train.');
         shift = run;
@@ -128,6 +125,20 @@ async function play() {
         if (run.view != null && !run.platform) core.command('view', run.view);
         if (run.lookout && !core.lookout(...run.lookout)) throw Error('This view is unavailable.');
       } else core.command(mode === 'test' ? 'test' : 'manage', 0);
+      if (first) scene = await createScene(canvas, core, catalog, progress, { run, palette });
+      else {
+        const pending = scene.prepare(run);
+        if (pending) {
+          $('loading').hidden = false;
+          progress('Preparing the scenery');
+          await pending;
+        }
+      }
+      if (run?.edge === 41 && !run.short) {
+        $('loading').hidden = false;
+        progress('Preparing the Seto Inland Sea');
+        await scene.inlet();
+      }
       clear();
       camera.reset();
       onMap = false;

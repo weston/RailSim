@@ -10,6 +10,7 @@ export async function rideCurves(page, engine) {
     const { routes, winterLine } = await import('./routes.js');
     const core = await (await import('./core.mjs')).default();
     const { models } = core.catalogue();
+    const surfaces = core.surfaces(0);
     const book = new Rides(models);
     book.unlimited = true;
     while (book.offers.length) book.build(book.offers[0].id);
@@ -42,6 +43,25 @@ export async function rideCurves(page, engine) {
         const run = rideTrip(book);
         if (!core.beginRun(run.t.model, run.limit, run.t.load, true) || !core.useRoute(run))
           throw Error('Invalid dispatch');
+        // Check a city shuttle, rice fields, a tunnel and the frozen river.
+        // The preflight must cover both sides of the streaming window,
+        // including the terrain beyond the stopping marks.
+        if (!run.scenery && [1, 4, 13, winterLine].includes(route.id)) {
+          const need = core.routeTextures();
+          if (route.id === 1 && (need.Canopy || need.Meadow || need.snow_01 || need.Tea))
+            throw Error('Starter ride includes unused textures');
+          for (let id = -5; id < run.profile.length + 5; id++) {
+            for (const part of core.world('route', id, 0)) {
+              const { name, map } = surfaces[part.id];
+              if (
+                need[name] === false ||
+                need[map] === false ||
+                (!need.Canopy && ['Slope', 'Cedar'].includes(name))
+              )
+                throw Error('Missing ' + name + ' on ' + route.name + ' at ' + id);
+            }
+          }
+        }
         const values = [];
         for (let i = 0; i < Math.round((run.km * 1000) / 160); i++) {
           const road = core.roadside(i);

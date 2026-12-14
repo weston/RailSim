@@ -229,6 +229,25 @@ val surfaces(int slot) {
     return result;
 }
 
+// Ask the route generator once, including the scenery visible beyond the
+// platforms. This costs no mesh builds and lets the first ride omit entire
+// texture sets without postponing a download until the train is underway.
+val routeTextures(){
+    if(!play.game.line)return val::null();
+    bool canopy=false,meadow=false,tea=false;
+    if(!corridor.wetland)for(int i=-5;i<=int(corridor.distance/160)+5;++i){
+        const auto cell=corridor.section(i);
+        if(cell.structure==2)canopy=true;
+        if(cell.structure || corridor.urban(i))continue;
+        canopy=true;
+        if(cell.tea)tea=true;
+        if(cell.tea || (i>0 && corridor.distance-i*160.>320.))meadow=true;
+    }
+    return object({{"snow_01",val(corridor.wetland)},{"grass_path_2",val(!corridor.wetland)},
+        {"Crown",val(!corridor.wetland)},{"Needles",val(!corridor.wetland)},
+        {"Tea",val(tea)},{"Meadow",val(meadow)},{"Canopy",val(canopy)}});
+}
+
 // Fixed origin for the local sea plane, independent of the active chunk.
 val seaOrigin(){
     if(!play.game.line || !corridor.across(corridor.chainage(36000)))return val::null();
@@ -591,6 +610,7 @@ EMSCRIPTEN_BINDINGS(dreamrail) {
     function("command",&command);
     function("surfaces",&surfaces);
     function("roadside",&roadside);
+    function("routeTextures",&routeTextures);
     function("seaOrigin",&seaOrigin);
     function("fasteningFrames",&fasteningFrames);
     function("world",&world);

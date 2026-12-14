@@ -71,6 +71,8 @@ async function journeys(browser, url, engine, full) {
     await page.locator('#loading').waitFor({ state: 'hidden' });
     await shot('Ready');
     assert.ok(requests.has('core.wasm') && requests.has('scene.js'));
+    for (const name of ['Midori.png', 'Hinode.png', 'Fixtures.png', 'Aobane.png'])
+      assert.ok(!requests.has(name), 'Unused station artwork ' + name);
     await drive('journeyPower', 1);
     await page.waitForFunction(() => Number(document.querySelector('#kph')?.textContent) > 10);
     await shot('Moving');
