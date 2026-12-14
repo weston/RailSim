@@ -16,7 +16,8 @@ import {
   granite,
   rapids,
 } from './wayside-mountain.js';
-import { stationCourt, tsuzumi, dinosaurPark, longNeck, raptor, crowCastle } from './wayside-plaza.js';
+import { stationCourt, tsuzumi, crowCastle } from './wayside-plaza.js';
+import { dinosaurPark, longNeck, raptor, fukuisaurus } from './wayside-fukui.js';
 
 const white = 0xf6f1dc,
   iron = 0x485057,
@@ -234,6 +235,7 @@ export const chubuSights = {
   farmstead,
   tsuzumi,
   raptor,
+  fukuisaurus,
   longNeck,
   regatta,
   waterGate,
