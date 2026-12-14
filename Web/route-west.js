@@ -1,0 +1,59 @@
+export const west = {
+  34: { // Fukuyama's platform keep, a look into the Onomichi shipyards, Aki tunnel.
+    focus:.47, bearing:201,
+    bends:[[14,-6,3],[25,2,-4],[36,8,6],[47,2,-9],[59,-8,13],[71,1,7],[82,4,-13],[89,-1,-4]],
+    places:[[0,'town'],[8,'fields'],[17,'river'],[25,'fukuyama'],[43,'cut'],[49,'channel'],[65,'tunnel'],[81,'depot'],[91,'city']],
+    sights:[[12,'polyhouse',1],[34,'fukuyamaKeep',-1],[58,'dryDock',-1],[58,'containerCrane',1],[86,'trainshed',-1]],
+    meet:[32,'500'],
+  },
+  35: { // Local Sanyo west. Shore shrine, rocky coves, Ube and the old Kanmon bore.
+    focus:.16,
+    bends:[[11,6,-4],[23,-17,-8],[34,-6,9],[43,8,16],[54,-12,-13],[65,7,6],[75,1,-22],[83,-12,13],[90,1,5]],
+    places:[[0,'city'],[8,'miyajima'],[29,'headland'],[38,'tunnel'],[46,'lakeside'],[60,'steelPort'],[69,'cut'],[75,'kanmon'],[87,'port'],[94,'town']],
+    sights:[[13,'kobeFerry',1],[22,'greatGate',1],[26,'seaShrine',1],[33,'seaRocks',-1],[49,'pineRock',1],[54,'freighter',1],[65,'furnaces',-1],[72,'boreHood'],[91,'seaCrane',-1]],
+  },
+  36: { // Yahata. Preserved blast furnace, coal hoppers and the Fukuoka dome.
+    focus:.77,
+    bends:[[19,-4,8],[33,8,0],[45,3,16],[54,-8,8],[65,4,-10],[76,8,-5],[84,3,3]],
+    places:[[0,'town'],[10,'yahata'],[42,'river'],[55,'stadium'],[83,'highTown'],[93,'city']],
+    sights:[[19,'coal',1],[35,'blastFurnace',-1],[48,'freighter',1],[74,'dome',-1],[85,'flyover']],
+  },
+  37: { // Saga plain. Red lifting span, glasshouses and the high castle walls.
+    focus:.54,
+    bends:[[17,5,5],[29,-4,-3],[36,-4,0],[49,-4,0],[61,6,5],[72,9,6],[82,-2,-7]],
+    places:[[0,'city'],[9,'highTown'],[16,'fields'],[29,'levee'],[36,'chikugo'],[49,'glassFarms'],[61,'kumamoto'],[91,'town']],
+    sights:[[13,'flyover'],[23,'windbreak',-1],[43,'liftBridge',-1],[55,'polyhouse',-1],[84,'musha',-1]],
+  },
+  38: { // Shin-Yatsushiro, long alternating bores, then Sakurajima across the bay.
+    focus:.95, bearing:5, peak:'sakurajima',
+    bends:[[14,-3,4],[26,5,12],[37,10,23],[47,2,-9],[60,-7,16],[74,-1,-16],[84,4,-7]],
+    places:[[0,'town'],[9,'fields'],[16,'connection'],[25,'river'],[34,'tunnel'],[46,'cedars'],[53,'tunnel'],[64,'cut'],[71,'bay'],[90,'town']],
+    sights:[[18,'relayTrain',-1],[29,'fujiSpan',1],[49,'cedarLodge',-1],[67,'boreHood'],[78,'kagoFerry',-1],[85,'kagoPalms',1]],
+  },
+  39: { // Saga balloon fiesta, Takeo's red gate, Omura Bay and the port.
+    focus:.79,
+    bends:[[15,6,7],[31,-5,-6],[44,-8,13],[52,1,16],[65,8,-17],[74,4,-9],[87,-6,-4]],
+    places:[[0,'city'],[9,'fiesta'],[36,'river'],[42,'onsenGate'],[55,'tunnel'],[66,'omura'],[82,'port'],[92,'town']],
+    sights:[[26,'balloons',-1],[48,'romon',-1],[74,'bayIslets',-1],[78,'regatta',-1],[86,'seaCrane',-1]],
+  },
+  40: { // Nippo. Round the Kunisaki foothills to the steam above Beppu.
+    focus:.88, bearing:-56,
+    bends:[[13,-6,5],[25,11,-4],[36,3,9],[46,-12,16],[59,5,-15],[66,-4,-7],[81,17,-3],[89,6,7]],
+    places:[[0,'town'],[9,'canal'],[16,'fishing'],[28,'fields'],[37,'forest'],[47,'tunnel'],[56,'lakeside'],[64,'springs'],[90,'town']],
+    sights:[[12,'barge',-1],[22,'boats',1],[32,'windbreak',-1],[42,'shed'],[62,'regatta',1],[75,'bathhouse',-1],[86,'ryokan',-1]],
+  },
+  48: { // Express via Shin-Kobe. A bright valley between Rokko tunnels.
+    focus:.34,
+    bends:[[13,4,7],[26,-4,18],[37,1,4],[46,-5,-15],[58,4,-8],[73,10,5],[85,1,-12]],
+    places:[[0,'city'],[8,'highTown'],[17,'tunnel'],[24,'nunobiki'],[43,'tunnel'],[52,'highTown'],[62,'heron'],[78,'cut'],[85,'river'],[93,'town']],
+    sights:[[13,'flyover'],[37,'falls',-1],[57,'flyover'],[74,'whiteHeron',-1],[89,'fujiSpan',1]],
+    meet:[39,'N700S'],
+  },
+  49: { // Tokuyama, Shin-Kanmon, Kokura's straddle-beam monorail and Hakata depot.
+    focus:.38,
+    bends:[[13,-4,14],[24,1,-11],[35,10,3],[48,5,-5],[57,-4,-16],[68,3,13],[79,-6,7],[90,2,-5]],
+    places:[[0,'city'],[9,'tunnel'],[18,'refinery'],[42,'river'],[48,'cut'],[56,'kanmon'],[66,'kokura'],[84,'depot'],[93,'city']],
+    sights:[[28,'oilTanks',-1],[38,'distillation',-1],[46,'freighter',1],[52,'boreHood'],[81,'beamTrain'],[88,'trainshed',-1]],
+    meet:[89,'800'],
+  },
+};

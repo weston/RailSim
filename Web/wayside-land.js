@@ -96,3 +96,37 @@ export function graniteMesh() {
   rock.computeVertexNormals();
   return rock;
 }
+
+// Shared, stitched envelope for Saga. Alternating fabric panels narrow
+// toward the burner, so a low balloon reads clearly against a hillside.
+export function balloonMesh() {
+  const profile = [
+    [0.14, 0],
+    [0.16, 0.09],
+    [0.26, 0.21],
+    [0.46, 0.51],
+    [0.75, 0.94],
+    [0.94, 1.31],
+    [1, 1.63],
+    [0.94, 1.93],
+    [0.79, 2.22],
+    [0.56, 2.39],
+    [0.29, 2.48],
+    [0, 2.52],
+  ];
+  const envelope = new T.LatheGeometry(
+    profile.map(([r, z]) => new T.Vector2(r, z)),
+    24,
+  );
+  const mesh = envelope.rotateX(Math.PI / 2).toNonIndexed();
+  envelope.dispose();
+  const colors = [];
+  for (let i = 0; i < 24; i++)
+    for (let j = 0; j < profile.length - 1; j++) {
+      const panel = (Math.floor(i / 2) + (j === 5 || j === 6 ? 1 : 0)) % 2;
+      const fabric = panel ? 1 : 0.38;
+      for (let n = 0; n < 6; n++) colors.push(fabric, fabric, fabric);
+    }
+  mesh.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
+  return mesh;
+}
