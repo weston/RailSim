@@ -73,3 +73,7 @@ The eight files under `Sound/` use field recordings released under [CC0 1.0](htt
 - `cicadas.mp3` uses [Cicadas in Japan](https://freesound.org/people/cartoonrob/sounds/643877/) by cartoonrob, recorded in Hiroshima. `evening.mp3` uses [Kashiwa at night](https://freesound.org/people/RutgerMuller/sounds/353551/) by RutgerMuller.
 
 The motor, chuffs and horns use DreamRail synthesis. Several recordings come from other railways and serve as shared sound effects. They cannot identify individual Japanese trains by sound. `Scripts/soundscape.py` specifies the exact preview bytes, edits and filters. The browser reads the encoded files locally. For an optional rebuild use Python 3.9+, curl and `imageio-ffmpeg==0.6.0` in a virtual environment, then run `python Scripts/soundscape.py`. Reference encodes used FFmpeg 7.1 on Apple Silicon.
+
+## Short ride scenery
+
+The track curves, landforms, painted materials, buildings, bridges, vessels, suspended railway and wildlife for the short journeys are original procedural geometry. The renderer reuses the terrain, sky and foliage credited above. [Route notes and references](../Docs/RouteScenery.md) list the photographs and geographic guides consulted. No pixels from those photographs ship in the game. The [comparison sheets](../Docs/Captures/Routes/) contain original in-game captures and have a separate SHA-256 manifest. The offline distribution recalculates its own SHA-256 manifest at build time.

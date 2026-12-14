@@ -8,13 +8,14 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { chromium, webkit } from 'playwright-core';
 import { launch } from './launch.mjs';
 import { routes } from './routes.js';
+import { shots } from './route-frames.mjs';
 
 const {
   BUILD = 'BuildLocal/Web',
   OUT = 'BuildLocal/after',
   ROUTES,
   POINTS,
-  VIEWS = '1,3',
+  VIEWS,
   BACK,
   FULL,
   TOUCH,
@@ -49,11 +50,12 @@ try {
   );
   await page.goto('http://127.0.0.1:' + port + '/');
   await page.evaluate(async () => {
-    const [{ default: start }, { createScene }, { rideTrip }, { file }] = await Promise.all([
+    const [{ default: start }, { createScene }, { rideTrip }, { file }, { Rides }] = await Promise.all([
       import('./core.mjs'),
       import('./scene.js'),
       import('./ride-trip.js'),
       import('./files.js'),
+      import('./rides.js'),
     ]);
     const core = await start({ locateFile: file });
     const catalog = core.catalogue();
@@ -67,14 +69,9 @@ try {
         scene.release();
         core.endRun();
       }
-      const trip = { full, speed: 0, running: false, position: 0, view: 1 };
-      shift = rideTrip({
-        line: { id, reverse, rides: 0 },
-        models: catalog.models,
-        model: catalog.models.find((m) => m.code === train),
-        start: () => trip,
-        s: { sky },
-      });
+      const book = new Rides(catalog.models);
+      Object.assign(book.s, { full, sky, train, route: id, lines: [{ id, reverse, rides: 0 }] });
+      shift = rideTrip(book);
       if (id === 41 && full) await scene.inlet();
       shift.progress = progress;
       if (!core.beginRun(shift.t.model, shift.limit, shift.t.load, true) || !core.useRoute(shift))
@@ -93,7 +90,14 @@ try {
     };
   });
   for (const id of ROUTES?.split(',').map(Number) ?? routes.map((r) => r.id)) {
-    for (const percent of (POINTS ?? '20,45,70').split(',').map(Number)) {
+    const pairs =
+      POINTS || VIEWS
+        ? (POINTS ?? '20,45,70')
+            .split(',')
+            .map(Number)
+            .flatMap((p) => (VIEWS ?? '1,3').split(',').map((v) => [p, Number(v)]))
+        : shots(id);
+    for (const percent of new Set(pairs.map(([p]) => p))) {
       await page.evaluate((args) => window.loadRide(args), {
         id,
         progress: percent / 100,
@@ -102,7 +106,8 @@ try {
         sky: Number(SKY),
         train: TRAIN,
       });
-      for (const view of VIEWS.split(',').map(Number)) {
+      for (const [p, view] of pairs) {
+        if (percent !== p) continue;
         const result = await page.evaluate((view) => window.capture(view), view);
         if (errors.length) throw Error(errors.join('\n'));
         const path = dir + '/' + id + (BACK ? '-back' : '') + '-' + percent + '-' + view + '.jpg';
