@@ -71,7 +71,7 @@ for (const engine of [chromium, webkit]) {
     assert.deepEqual(errors, []);
     console.log(
       engine.name(),
-      'offline kid ride, autosave, route survey, Fuji lookout and D51 passed without network requests',
+      'offline ride, purchase, assembly, autosave, route survey, Fuji lookout and D51 passed without network requests',
     );
   } finally {
     await browser.close();

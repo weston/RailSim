@@ -50,6 +50,9 @@ for (const engine of [chromium, webkit]) {
     });
     assert.ok(stored.some((v) => v.endsWith('core.wasm')));
     assert.ok(stored.some((v) => v.endsWith('Art/Seto.bin')));
+    assert.ok(stored.some((v) => v.endsWith('Art/Travellers.bin')));
+    assert.ok(stored.some((v) => v.endsWith('production.js')));
+    assert.ok(!stored.some((v) => v.endsWith('.mp4')));
     assert.ok(stored.some((v) => v.endsWith('Art/Spots/seto.jpg')));
     assert.ok(stored.some((v) => v.endsWith('Art/Spots/winter.jpg')));
     assert.ok(stored.some((v) => v.endsWith('Art/Spots/shonan-yokohama.jpg')));
@@ -93,7 +96,7 @@ for (const engine of [chromium, webkit]) {
     assert.deepEqual(errors, []);
     console.log(
       engine.name(),
-      'offline kid ride, autosave, Tycoon map and Inland Sea passed with the server shut down',
+      'offline ride, train purchase, assembly, autosave, Tycoon map and Inland Sea passed with the server shut down',
     );
   } finally {
     await browser.close();
