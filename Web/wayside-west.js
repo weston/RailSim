@@ -71,7 +71,7 @@ export const westAreas = {
       if (j % 4 === 0) continue;
       for (const x of [-3.2, 3.2]) {
         container(f, x, 0, 0, j % 2 ? 0x85284e : 0x378caf, true);
-        if (j % 3 === 0) container(f, x, 0, 2.69, 0xbf582b, false);
+        if (j % 3 === 0) container(f, x, 0, 2.64, 0xbf582b, false);
       }
     }
   },

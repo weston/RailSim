@@ -8,11 +8,20 @@ const boxes = [0x88384d, 0x9a3d50, 0x872f46, 0x305875, 0xd1cfbd, 0x318d8c];
 export function towpath(p) {
   const side = -1;
   for (let j = 0; j < 20; j++) {
-    const f = p.at(j * 8 + 4, side * 42, -2.41);
-    f.box(0, 0, 0, 8.22, 5, 0.45, 0x948e83);
-    f.tree(0, side * 7.53, 0.4, 5 + p.random() * 5, 1);
-    if (j % 4 === 0) f.drum(0, -side * 1.67, 2.55, 0.1, 5.3, steel);
-    if (j % 2) f.oval(0, side * 4.61, 0.5, 4.56, 2.94, 2.2, 0x607530);
+    const x = j * 8;
+    // The promenade follows the far bank. Retain it down to the water
+    // even where a climbing railway leaves the level canal well below.
+    const f = p.at(x + 4, side * 37.5, -1.62);
+    const path = (s) => p.at(s, side * 37.5, -1.8);
+    path(x).join(path(x + 8), 6.9, 0x948e83, 0.4);
+    const depth = f.z - p.water(x + 4, side * 34).z + 0.36;
+    f.box(0, 0, -depth / 2 - 0.12, 8.71, 6.72, depth, 0x6e7475);
+    f.tree(0, side * 12.14, 0.54, 5 + p.random() * 5, 1);
+    if (j % 4 === 0) {
+      f.drum(0, -side * 2.64, 2.44, 0.1, 5.12, steel);
+      f.oval(0, -side * 2.64, 5.14, 0.34, 0.34, 0.43, pearl);
+    }
+    if (j % 2) f.oval(0, side * 4.61, 0.3, 4.56, 2.94, 2.2, 0x607530);
   }
   for (let j = 0; j < 5; j++) {
     const f = p.at(16 + j * 32, side * 71, -1);
@@ -26,14 +35,13 @@ export function towpath(p) {
 }
 
 export function container(f, x, y, z, color, detail) {
-  f.box(x, y, z + 1.32, 6, 2.45, 2.64, color);
+  f.solid(detail ? 'cargo' : 'box', x, y, z + 1.32, 6, 2.45, 2.64, color);
   if (!detail) return;
   for (const d of [-1, 1]) {
-    f.box(x + d * 2.91, y, z + 1.33, 0.17, 2.5, 2.68, steel);
-    f.box(x, y, z + 1.33 + d * 1.25, 6.05, 2.51, 0.12, pearl);
+    for (const edge of [-1, 1]) f.box(x + d * 3.045, y + edge * 0.48, z + 1.32, 0.13, 0.084, 2.58, pearl);
+    f.box(x, y, z + 1.32 + d * 1.25, 6.05, 2.53, 0.14, steel);
   }
-  for (let i = -2; i <= 2; i++) f.box(x + i * 0.9, y, z + 1.33, 0.092, 2.54, 2.47, color);
-  f.box(x - 1.49, y, z + 1.73, 1.59, 2.558, 0.49, pearl);
+  f.box(x - 1.49, y, z + 1.73, 1.59, 2.61, 0.49, pearl);
 }
 
 export function yard(p, side, tracks) {
@@ -52,17 +60,23 @@ export function yard(p, side, tracks) {
           for (const w of [-1, 1]) f.oval(k * 6.48 + w, 0, 0.57, 0.51, 1.04, 0.51, 0x23282a);
         }
       }
-      const level = tracks && row < 2 ? 1 : 1 + Math.floor(r() * 3);
+      const car = tracks && row < 2;
+      if (!car) f.box(0, 0, -0.27, 19.91, 3.85, 0.54, 0x8f9292);
+      const level = car ? 1 : 1 + Math.floor(r() * 3);
+      // Keep the seeded gaps but always place the next load directly
+      // on the one below, or on the concrete apron / flat wagon.
+      const heights = [0, 0, 0];
       for (let a = 0; a < level; a++)
         for (let i = -1; i <= 1; i++) {
           if (r() < 0.13) continue;
+          const tier = heights[i + 1]++;
           container(
             f,
             6.26 * i,
             0,
-            a * 2.72 + (tracks && row < 2 ? 1.21 : 0),
+            tier * 2.64 + (car ? 1.2 : 0),
             boxes[Math.floor(r() * boxes.length)],
-            row === 0 && a === 0,
+            row === 0 && tier === 0,
           );
         }
     }

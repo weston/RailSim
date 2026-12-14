@@ -172,14 +172,19 @@ await withGame(
           }
         }
       }
+      const worst = pairs.filter((x) => x.id === id).sort((a, b) => b.diff - a.diff)[0];
       console.log(
         id,
         'largest change',
-        Math.max(...pairs.filter((x) => x.id === id).map((x) => x.diff)).toFixed(6),
+        worst.diff.toFixed(6),
+        worst.reverse ? 'back' : 'out',
+        worst.cut,
+        worst.view,
       );
     }
     pairs.sort((a, b) => b.diff - a.diff);
     console.log(browser, totals, levels, pairs.length, 'matched views', pairs.slice(0, 4));
+    for (const pair of pairs) if (pair.diff >= 0.01) console.log('check', JSON.stringify(pair));
     assert.ok(pairs[0].diff < 0.01, 'visible jump ' + JSON.stringify(pairs[0]));
   },
   true,

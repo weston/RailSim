@@ -173,7 +173,8 @@ export function gallery(p, s, side, concrete = false) {
     }
     if (x === 30) break;
     const next = p.centre(s + x + 6);
-    f.offset(-0.29, 0, 10.27).join(next.offset(0.29, 0, 10.27), 31.35, roof, 1.09);
+    // A projecting eave keeps the roof clear of the portal fascia.
+    f.offset(-0.63, 0, 10.52).join(next.offset(0.63, 0, 10.52), 31.35, roof, 1.09);
     if (concrete)
       for (let i = 0; i < 3; i++) {
         const z = 1.36 + i * 2.75;

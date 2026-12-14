@@ -3,6 +3,7 @@ import * as T from 'three';
 import {
   islandMesh,
   cropMesh,
+  cargoMesh,
   vineMesh,
   bunchMesh,
   riceMesh,
@@ -151,6 +152,7 @@ export function waysideKit(woods, glazing) {
     arch: new T.CylinderGeometry(1, 1, 1, 24, 1, false, -Math.PI / 2, Math.PI),
     rocky: islandMesh(),
     crop: cropMesh(),
+    cargo: cargoMesh(),
     vine: vineMesh(),
     bunch: bunchMesh(),
     rice: riceMesh(),
@@ -263,6 +265,7 @@ export function waysideKit(woods, glazing) {
           arch: [],
           rocky: [],
           crop: [],
+          cargo: [],
           vine: [],
           bunch: [],
           rice: [],

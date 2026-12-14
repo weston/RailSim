@@ -61,6 +61,22 @@ export function crag(f, rx, ry, height) {
   }
 }
 
+// Fold the steel sides into the shared box. The top and bottom use the
+// same profile so there are no open seams, even on a stacked container.
+export function cargoMesh() {
+  const mesh = new T.BoxGeometry(1, 1, 1, 24, 1, 1);
+  const v = mesh.attributes.position;
+  const rgb = [];
+  for (let i = 0; i < v.count; i++) {
+    const valley = Math.round((v.getX(i) + 0.5) * 24) % 2;
+    v.setY(i, v.getY(i) * (1 - valley * 0.031));
+    const k = valley ? 0.61 : 1.13;
+    rgb.push(k, k, k);
+  }
+  mesh.setAttribute('color', new T.Float32BufferAttribute(rgb, 3));
+  return mesh;
+}
+
 // A shared corrugated crop canopy. Points on the sides meet the soil,
 // while identical ends hide the seams between planted rows.
 export function cropMesh() {
