@@ -95,19 +95,21 @@ export function runway(p) {
   }
 }
 
-function airliner(g) {
+function airliner(g, accent = blue) {
   g.oval(0, 0, 0, 20.2, 2.53, 2.76, white);
   g.oval(13.32, 0, 0.17, 5.6, 1.98, 1.99, white);
   g.oval(16.55, 0, 0.74, 1.49, 1.64, 0.81, ink);
   g.oval(-1, 0, -1.05, 16.32, 2.33, 1.88, 0x9eabb8);
-  g.beam(-14, 0, 0, -18, 0, 7.79, 0.46, blue, 3.58);
+  g.beam(-14, 0, 0, -18, 0, 7.79, 0.46, accent, 3.58);
   g.beam(-13, 0, 1, -17, 0, 7, 0.48, 0x57bce1, 0.69);
+  g.box(13.6, 0, -2.46, 0.27, 0.3, 3.02, steel);
+  g.oval(13.6, 0, -4.12, 0.68, 0.48, 0.68, ink);
   for (const sign of [-1, 1]) {
     g.beam(1, 0, -1, -4.7, sign * 12, -0.55, 5.68, white, 0.72);
     g.beam(-3.94, sign * 11, -0.54, -8, sign * 20, 1, 3.18, white, 0.46);
-    g.beam(-8, sign * 20, 1, -9, sign * 20.93, 2.79, 1.32, blue, 0.33);
+    g.beam(-8, sign * 20, 1, -9, sign * 20.93, 2.79, 1.32, accent, 0.33);
     g.beam(-14, 0, 0.31, -18, sign * 7.44, 1.4, 2.57, white, 0.43);
-    g.oval(0.69, sign * 7.5, -2.23, 3.14, 1.53, 1.53, blue);
+    g.oval(0.69, sign * 7.5, -2.23, 3.14, 1.53, 1.53, accent);
     g.oval(3.24, sign * 7.5, -2.23, 0.54, 1.33, 1.33, ink);
     g.box(-1.23, sign * 2.3, -2.48, 0.33, 0.33, 2.97, steel);
     g.oval(-1.23, sign * 2.3, -4, 0.81, 0.55, 0.81, ink);
@@ -119,14 +121,68 @@ function airliner(g) {
 }
 
 export function jet(p, s) {
-  const f = p.centre(s).offset(0, 0, 19, -1.22);
-  const event = p.travel(s) - 230;
+  const f = p.centre(s).offset(0, 0, 16.1, -1.22);
+  const event = p.travel(s) - 212;
   // Tie the fly-by to the approach, so even a resumed ride and a long
   // express ticket get the crossing. Only the jet moves, never the sky.
   p.moving(f, airliner, (node, time, a, position = event) => {
     const x = (position - event) * 1.18;
-    node.position.set(a.x + x * a.c, a.y + x * a.s, a.z - Math.min(10.8, x * 0.053));
+    node.position.set(a.x + x * a.c, a.y + x * a.s, a.z - Math.min(9.9, x * 0.053));
     node.rotation.order = 'ZYX';
     node.rotation.y = 0.053;
   });
+}
+
+// The line passes first the approach lamps, then the far side of the
+// airfield. The parked plane, stairs and its baggage train occupy just
+// one stand, regardless of the duration of the ticket.
+export function apron(p, s, side) {
+  const f = p.at(s, 47 * side, -0.94, -side * 1.31);
+  airliner(f.offset(0, 0, 4.82), 0xc13d33);
+  // Wheeled steps at the forward door. Face away from the wing.
+  const g = f.offset(12.6, 3.41, 0);
+  g.box(0, 0, 2.21, 2.3, 1.91, 4.46, white);
+  for (let i = 0; i < 12; i++) {
+    g.box(0, 1.2 + i * 0.54, 4.18 - i * 0.337, 2.25, 0.54, 0.29, white);
+  }
+  for (const d of [-1, 1]) {
+    g.beam(d * 1.14, 0.48, 4.24, d * 1.14, 7.54, 0.03, 0.11, steel, 0.42);
+    g.beam(d * 1.1, 0.48, 5.33, d * 1.1, 7.54, 1.12, 0.1, orange);
+    for (const y of [0.48, 3.99, 7.54]) g.box(d * 1.1, y, 5.08 - y * 0.6, 0.1, 0.1, 1.16, steel);
+  }
+  // The ground equipment stays on the service road in front of the stand.
+  const cart = p.at(s, 15.8 * side, -0.94);
+  cart.box(-9, 0, 0.72, 3.61, 1.92, 1.11, white);
+  cart.box(-9.6, 0, 1.87, 1.91, 1.94, 1.32, ink);
+  cart.box(-9.6, 0, 2.6, 2.11, 2.11, 0.17, white);
+  cart.drum(-9.6, 0, 2.89, 0.23, 0.45, orange);
+  for (let x = -9; x < 14; x += 4.5) {
+    if (x > -9) {
+      cart.box(x - 2.2, 0, 0.55, 1.84, 0.27, 0.21, steel);
+      cart.box(x, 0, 0.69, 3.46, 2.57, 0.38, 0xe2ac29);
+      cart.box(x, 0, 1.98, 3.33, 2.43, 2.27, white);
+      cart.box(x, 0, 1.99, 2.97, 2.46, 1.87, 0xa4b2ba);
+      cart.box(x, 0, 2.62, 3.34, 2.51, 0.29, 0xc13d33);
+    }
+    for (const a of [-1.1, 1.1]) cart.box(x + a, 0, 0.35, 0.69, x === -9 ? 2.08 : 2.66, 0.71, ink);
+  }
+}
+
+export function terminal(p) {
+  for (let j = 0; j < 10; j++) {
+    const a = p.at(j * 16, 15.8, -0.91);
+    const b = p.at((j + 1) * 16, 15.8, -0.91);
+    a.join(b, 9.2, 0x7c8283, 0.055);
+    for (const y of [-4.24, 4.24]) a.offset(0, y, 0.052).join(b.offset(0, y, 0.052), 0.21, white, 0.021);
+    const f = p.at(j * 16 + 8, 21, -0.94);
+    if (j % 2 === 0) {
+      f.drum(0, 0, 0.45, 0.19, 0.93, orange);
+      f.drum(0, 0, 0.96, 0.18, 0.11, white);
+    }
+    if (j % 5 === 0) {
+      f.drum(0, 0, 7.91, 0.22, 15.95, steel);
+      f.box(0, 0, 16.25, 3.47, 0.52, 0.81, ink);
+      f.box(0, 0, 16.27, 3.19, 0.56, 0.58, white);
+    }
+  }
 }

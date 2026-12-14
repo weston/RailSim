@@ -10,7 +10,7 @@ export const north = {
     focus:.58,
     bends:[[23,10,7],[37,-3,-5],[51,-13,0],[69,6,8],[81,9,-8]],
     places:[[0,'town'],[12,'village'],[24,'pools'],[43,'cut'],[57,'runway'],[83,'terminal'],[94,'town']],
-    sights:[[32,'reedIsland',-1],[66,'approachLights',-1],[74,'jet'],[86,'controlTower',-1]],
+    sights:[[32,'reedIsland',-1],[66,'approachLights',-1],[74,'jet'],[86,'controlTower',-1],[87,'apron',1]],
   },
   7: { // The brick station at Fukaya framed by long rows of green onions.
     focus:.69,

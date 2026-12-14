@@ -180,9 +180,9 @@ export function citrus(p) {
             2.59 * Math.sin(a),
             2.41 * Math.cos(a),
             2.28 + 1.73 * p.random(),
-            0.31,
-            0.31,
-            0.32,
+            0.166,
+            0.166,
+            0.159,
             k % 2 ? 0xff8514 : 0xffac1c,
           );
         }

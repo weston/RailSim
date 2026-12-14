@@ -84,9 +84,9 @@ export function orchard(p, kind) {
             x,
             y + dy,
             h + r() - 0.59,
-            0.225,
-            0.23,
-            0.236,
+            0.134,
+            0.137,
+            0.142,
             apple ? (j % 2 ? 0xe62221 : 0xb81c19) : 0xf6937f,
           );
         }

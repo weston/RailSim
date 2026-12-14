@@ -17,7 +17,7 @@ import {
   blossoms,
   barn,
 } from './wayside-farms.js';
-import { turbines, approachLights, controlTower, runway, jet } from './wayside-sky.js';
+import { turbines, approachLights, controlTower, runway, jet, apron, terminal } from './wayside-sky.js';
 import { seaRocks, beacon, boats, breakwater, fishMarket, reedIsland } from './wayside-coast.js';
 
 const scarlet = 0xd34621,
@@ -91,6 +91,7 @@ export const northernAreas = {
   fishing: (p) => houses(p, -1, true),
   pools: (p) => grove(p, 1, 38),
   runway,
+  terminal,
   leeks: (p) => produce(p, 'leeks'),
   bricktown: (p) => houses(p, 1),
   dairy: pasture,
@@ -135,6 +136,7 @@ export const northernSights = {
   reedIsland,
   approachLights,
   jet,
+  apron,
   controlTower,
   windbreak,
   polyhouse,
