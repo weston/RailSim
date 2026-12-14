@@ -40,15 +40,17 @@ export function sleepers(core, model) {
     // and the projecting ends. Avoid unioning a thousand spheres per load.
     const bounds = new T.Sphere(new T.Vector3().fromArray(road, 1 + 10 * 6), 94);
     let plates, cast, full;
-    // All three sets of matrices borrow one native buffer. Upload each
-    // to the cell before asking for the panels or the next set of ties.
-    const common = slabs ? null : core.sleeperFrames(id);
+    // Copy before the next Wasm call reuses the scratch space. Steel
+    // seats and individual sleepers share a placement buffer for the
+    // lifetime of this cell. Slab panels have their own five-metre pitch.
+    const seats = new T.InstancedBufferAttribute(core.sleeperFrames(id).slice(), 16);
+    const supports = slabs ? new T.InstancedBufferAttribute(core.panelFrames(id).slice(), 16) : seats;
     const template = templates.get(key);
     for (const { geometry, material } of template) {
       const support = material.name !== 'Iron';
-      const frames = common ?? (support ? core.panelFrames(id) : core.sleeperFrames(id));
-      const ties = new T.InstancedMesh(geometry, material, frames.length / 16);
-      ties.instanceMatrix.array.set(frames);
+      const ties = new T.InstancedMesh(geometry, material, 0);
+      ties.instanceMatrix = support ? supports : seats;
+      ties.count = ties.instanceMatrix.count;
       ties.userData.shared = true;
       ties.boundingSphere = bounds;
       ties.receiveShadow = ties.castShadow = true;

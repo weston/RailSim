@@ -177,6 +177,13 @@ function checkTops(chunk, bed, verge) {
   addTies(group, chunk, bed);
   const seats = group.children.find((m) => m.material.name === 'Iron');
   const casting = group.children.find((m) => m !== seats);
+  assert.equal(seats.instanceMatrix === casting.instanceMatrix, !panel(bed));
+  assert.equal(seats.count * 16, core.sleeperFrames(chunk).length);
+  assert.equal(casting.count, panel(bed) ? core.panelFrames(chunk).length / 16 : seats.count);
+  // Reusing the native scratch array must leave both visible meshes intact.
+  const stored = seats.instanceMatrix.array.slice();
+  core.sleeperFrames(chunk + 1);
+  assert.deepEqual(seats.instanceMatrix.array, stored);
   const near = casting.geometry;
   for (const phone of [false, true]) {
     group.userData.ties({ x: 1000 }, phone);
