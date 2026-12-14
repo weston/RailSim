@@ -1,15 +1,20 @@
 // Run after Scripts/web.sh build. Render with the original WebAssembly,
 // scene and cameras. Observe the resident cells and GL objects only in
 // the isolated browser page. No modifications to the packaged game.
-import { withGame } from './route-browser.mjs';
-import { distanceOf } from './rides.js';
+import { trainMetres, withGame } from './route-browser.mjs';
+import { distanceOf, firstTrain } from './rides.js';
 import { routes } from './routes.js';
 import assert from 'node:assert/strict';
 
-const { ROUTES = '0,1,3,4,12,17,23,24,33,41,48,49,50', ALL_ROUTES, ALL_SEAMS } = process.env;
+const {
+  ROUTES = '0,1,3,4,12,17,23,24,33,41,48,49,50',
+  ALL_ROUTES,
+  ALL_SEAMS,
+  TRAIN = firstTrain,
+} = process.env;
 const ids = ALL_ROUTES ? routes.map((r) => r.id) : ROUTES.split(',').map(Number);
 
-async function stream({ id, reverse, length, stop }) {
+async function stream({ id, reverse, length, stop, train }) {
   const { core, scene, release } = window.benchmark;
   const resident = window.routeChunks;
   const watching = new Map(),
@@ -43,7 +48,7 @@ async function stream({ id, reverse, length, stop }) {
     });
   }
   const span = scene.compact ? 4 : 5;
-  await window.loadRide({ id, reverse, progress: 16 / length, sky: 0, train: 'E233', full: false });
+  await window.loadRide({ id, reverse, progress: 16 / length, sky: 0, train, full: false });
   const run = window.benchmark.run;
   expect(run.km * 1000 === length, 'ticket length');
   core.command('view', reverse ? 3 : 1);
@@ -125,10 +130,10 @@ async function stream({ id, reverse, length, stop }) {
 
 // Across one rebase the camera travels less than half a millimetre.
 // Count high-contrast pixel changes, allowing for edge antialiasing.
-async function sameView({ id, length, reverse, cut, view }) {
+async function sameView({ id, length, reverse, cut, view, train }) {
   const { core, scene, release } = window.benchmark;
   async function frame(s) {
-    await window.loadRide({ id, reverse, progress: s / length, sky: 0, train: 'E233', full: false });
+    await window.loadRide({ id, reverse, progress: s / length, sky: 0, train, full: false });
     core.command('view', view);
     const camera = core.step(0, 0, 0, false, false, 0, 0).slice();
     const state = core.status();
@@ -166,9 +171,11 @@ await withGame(
     if (browser.device === 'desktop') await page.setViewportSize({ width: 1056, height: 594 });
     const totals = { partial: 0, staged: 0, crossings: 0, released: 0 };
     const pairs = [];
+    const metres = await trainMetres(page, TRAIN);
+    const lengthOf = (id) => Math.max(distanceOf(id) * 1000, metres);
     const session = async (id, reverse, stop) => {
-      const length = distanceOf(id) * 1000;
-      const result = await page.evaluate(stream, { id, length, reverse, stop });
+      const length = lengthOf(id);
+      const result = await page.evaluate(stream, { id, length, reverse, stop, train: TRAIN });
       check();
       for (const key of Object.keys(totals)) totals[key] += result[key];
       return result.buffers;
@@ -182,7 +189,7 @@ await withGame(
     }
     assert.ok(levels.at(-1) <= levels[1], 'GL buffer growth ' + levels);
     for (const id of ids) {
-      const length = distanceOf(id) * 1000;
+      const length = lengthOf(id);
       for (const reverse of [false, true]) {
         await session(id, reverse);
         const cuts = ALL_SEAMS
@@ -190,7 +197,7 @@ await withGame(
           : [160 * Math.round((length * 0.5) / 160)];
         for (const cut of cuts) {
           for (const view of [1, 3]) {
-            const diff = await page.evaluate(sameView, { id, length, reverse, cut, view });
+            const diff = await page.evaluate(sameView, { id, length, reverse, cut, view, train: TRAIN });
             pairs.push({ id, reverse, cut, view, diff });
             check();
           }
@@ -207,7 +214,7 @@ await withGame(
       );
     }
     pairs.sort((a, b) => b.diff - a.diff);
-    console.log(browser, totals, levels, pairs.length, 'matched views', pairs.slice(0, 4));
+    console.log(browser, TRAIN, totals, levels, pairs.length, 'matched views', pairs.slice(0, 4));
     for (const pair of pairs) if (pair.diff >= 0.01) console.log('check', JSON.stringify(pair));
     assert.ok(pairs[0].diff < 0.01, 'visible jump ' + JSON.stringify(pairs[0]));
   },

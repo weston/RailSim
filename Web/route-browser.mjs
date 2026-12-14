@@ -3,6 +3,19 @@ import { spawn } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { chromium, webkit } from 'playwright-core';
 import { launch } from './launch.mjs';
+import { firstTrain } from './rides.js';
+
+// A short ticket uses the longer of the route and train distances.
+// The starting train always keeps the route distance.
+export async function trainMetres(page, train) {
+  if (train === firstTrain) return 0;
+  const metres = await page.evaluate(
+    (code) => window.benchmark.core.catalogue().models.find((m) => m.code === code)?.shortMetres,
+    train,
+  );
+  if (!Number.isFinite(metres)) throw Error('Unknown train ' + train);
+  return metres;
+}
 
 // Isolate every test in a clean, nonpersistent browser context. The
 // scripts and art may also come from a prior unmodified game build.

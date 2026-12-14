@@ -3,7 +3,7 @@
 // the player can see it past the portal, vehicle, trees or cab roof.
 import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
-import { withGame } from './route-browser.mjs';
+import { trainMetres, withGame } from './route-browser.mjs';
 import { routes } from './routes.js';
 import { distanceOf, firstTrain } from './rides.js';
 import { shortProfile } from './route-profile.js';
@@ -173,14 +173,7 @@ const ids = ROUTES?.split(',').map(Number);
 if (OUT) await mkdir(OUT, { recursive: true });
 await withGame(async (page, check, browser) => {
   if (browser.device === 'desktop') await page.setViewportSize({ width: 1280, height: 720 });
-  const length =
-    TRAIN === firstTrain
-      ? 0
-      : await page.evaluate(
-          (code) => window.benchmark.core.catalogue().models.find((m) => m.code === code)?.shortMetres,
-          TRAIN,
-        );
-  assert.ok(Number.isFinite(length), 'Unknown train ' + TRAIN);
+  const length = await trainMetres(page, TRAIN);
   const results = [],
     failures = [];
   for (const [id, outbound, out, back, inbound = outbound] of moments) {
