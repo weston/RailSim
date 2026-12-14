@@ -8,14 +8,13 @@ const red = 0xd93a22,
   blue = 0x334f65,
   glass = 0x244359,
   metal = 0xede8d9,
-  grey = 0xa4a29a,
-  water = -7.54;
+  grey = 0xa4a29a;
 
 export function suma(p, park = false) {
   const side = 1;
   const city = park === true;
   for (let i = 0; i < 10; i++) {
-    const f = p.at(i * 16 + 8, side * 13, water);
+    const f = p.water(i * 16 + 8, side * 13);
     if (city) {
       f.box(0, side * 1.23, 2.5, 16.41, 15, 6.11, grey);
       f.box(0, side * 1.23, 5.55, 16.61, 15.39, 0.27, white);
@@ -30,7 +29,7 @@ export function suma(p, park = false) {
 // Meriken Park's drum-shaped lattice is two rings of straight, opposed
 // generators. Their intersections form the narrow waist.
 export function portTower(p, s, side) {
-  const f = p.at(s, side * 42, water);
+  const f = p.water(s, side * 42);
   f.box(0, 0, 2.66, 61, 47, 5.46, grey);
   f.box(0, 0, 5.44, 61.41, 47.35, 0.43, white);
   f.drum(0, 0, 8.12, 12.5, 5.76, white);
@@ -79,7 +78,7 @@ export function portTower(p, s, side) {
 }
 // The museum's white steel sail sweeps up from the waterfront plaza.
 export function sails(p, s, side) {
-  const f = p.at(s, side * 48, water, -0.11);
+  const f = p.water(s, side * 48, -0.11);
   f.box(0, 0, 2.83, 76, 58, 5.75, grey);
   f.box(0, 0, 9.57, 69, 45, 8.08, white);
   f.box(0, 0, 10, 69.5, 45.37, 3.41, glass);
@@ -113,6 +112,7 @@ export function akashi(p, s, side) {
   // approach clears both catenaries. The long suspended span points
   // away from the tracks across the strait to Awaji.
   const f = p.centre(s).offset(0, 0, 0, 1.47);
+  const water = p.water(s, side * 94).z - f.z;
   const deck = 15.42,
     span = 197,
     apron = 88;
@@ -123,7 +123,7 @@ export function akashi(p, s, side) {
     f.box(x, 0, 12.21, 7.78, 13.43, 3.62, metal);
   }
   for (const a of [apron, apron + span]) {
-    f.drum(a, 0, -4, 14, 10.46, grey);
+    f.drum(a, 0, water * 0.5, 14, 3 - water, grey);
     for (const d of [-1, 1]) {
       f.box(a, 8.37 * d, 26.5, 5.91, 5.24, 55.61, metal);
       f.box(a, d * 8.37, 53.34, 7.21, 6.46, 3.21, metal);

@@ -280,6 +280,14 @@ export function waysideKit(woods, glazing) {
             a + angle + (reverse ? Math.PI : 0),
           );
         },
+        // Frame 21 ends at index 126. The native survey appends the
+        // waterline only on a lake, canal or crossing. A floating prop
+        // shares the rail bearing but is independent of track height.
+        water(s, y, angle = 0, lift = 0) {
+          const f = plot.at(s, y, 0, angle);
+          f.z = (road[1 + 21 * 6] ?? f.z - 8) + lift;
+          return f;
+        },
         // Most props use an offset from either outside track. A crossing
         // needs the centre of the entire pair instead.
         centre(s) {

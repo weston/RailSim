@@ -69,10 +69,9 @@ export function seto(p, id, sections) {
   }
 }
 
-export function island(f, water, radius) {
-  const r = f.plot.random;
+export function island(bank, radius) {
+  const r = bank.plot.random;
   // Worn rock fringe, tree-covered saddles and tiny waterside roofs.
-  const bank = f.offset(0, 0, water);
   crag(bank, radius, radius * 0.66, radius * (0.55 + 0.19 * r()));
   bank.box(0, -radius * 0.57, 1, radius * 0.69, 12, 3, stone);
   for (let j = -2; j <= 2; j++) {
@@ -106,7 +105,7 @@ export function tama(p) {
     f.box(80, y, 0.18, 160, 2.64, 0.29, underside);
   }
   for (const side of [-1, 1]) {
-    const g = p.at(80, side * 187, -8);
+    const g = p.water(80, side * 187);
     g.oval(0, 0, -0.43, 105, 65, 2.42, 0x74803b);
     for (let i = 0; i < 16; i++)
       g.tree((p.random() - 0.5) * 151, (p.random() - 0.5) * 50, 0.5, 4 + p.random() * 6, 2);

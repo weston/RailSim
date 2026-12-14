@@ -11,6 +11,7 @@ import { journeys } from './route-scenery.js';
 import { clearance } from './route-clearance.mjs';
 import { checkReflection } from './route-reversal.mjs';
 import { checkStations } from './route-station-checks.mjs';
+import { waterfront } from './route-water-checks.mjs';
 import { shots } from './route-frames.mjs';
 import { shortProfile, plotIndex } from './route-profile.js';
 import { profile, terrainGrid } from './survey.js';
@@ -105,8 +106,9 @@ function resumed(id) {
 
 // Resume a first-lesson ticket with the longest Shinkansen. The train
 // may change, the saved metres and the sites along the way may not.
-function longerFormation(id, reverse) {
+function longerFormation(id, reverse, metres) {
   const book = testBook(id, reverse, 'E233');
+  if (metres > distanceOf(id) * 1000) book.start().metres = metres;
   const trip = rideTrip(book);
   const position = Math.floor(trip.km * 400);
   assert.ok(book.update(trip.trip, { position, speed: 32, auto: true, view: 1 }));
@@ -129,6 +131,7 @@ function rail(road, i) {
 // matrices must agree with the survey every 16 m, and with near-field
 // fasteners computed in the current (not the future chunk's) origin.
 const casting = core.world('sleeper', 0, 0);
+const waterId = core.surfaces(0).findIndex((m) => m.name === 'Water');
 assert.equal(casting.length, 2);
 function checkTies(chunk, tracks, road, label, base) {
   const frames = core.sleeperFrames(chunk);
@@ -148,7 +151,8 @@ function checkTies(chunk, tracks, road, label, base) {
   // Both views borrow the same scratch buffer. Keep a copy of one tie.
   const last = frames.slice(-16 * tracks);
   const clips = core.fasteningFrames(250 * chunk + 249, 1);
-  for (let i = 0; i < last.length; i++) near(last[i] + (i % 16 === 12 ? chunk * 160 - base : 0), clips[i], 0.003);
+  for (let i = 0; i < last.length; i++)
+    near(last[i] + (i % 16 === 12 ? chunk * 160 - base : 0), clips[i], 0.003);
 }
 
 // Compare real curved, graded vertices as well as anchor points. Native
@@ -188,9 +192,15 @@ function measure(run) {
   const reach = models[run.t.model].ridePlatform;
   assert.ok(reach >= 110 && run.course[0][0] >= reach + 8, name);
   const points = [];
+  let pool;
   for (let chunk = 0; chunk < length / 160; chunk++) {
     const road = core.roadside(chunk);
     const label = name + ' cell ' + chunk;
+    const [, , type, , , , left, right] = run.profile[chunk];
+    const water = [1, 4].includes(type) || [left, right].some((side) => [8, 9, 12].includes(side));
+    assert.equal(road.length, water ? 128 : 127, label + ' waterline');
+    if (water && pool !== undefined) near(road[127], pool);
+    pool = road[127];
     for (let i = 0; i <= 20; i++) {
       const sample = rail(road, i);
       sample[0] += chunk * 160;
@@ -229,9 +239,14 @@ function measure(run) {
         inspect(group, chunk, label + ' motion ' + step, true);
       }
     const compare = run.code === 'E233' && chunk === Math.floor(length / 320);
-    if (compare || run.profile[chunk][2] || chunk === 0 || chunk + 1 === length / 160) {
+    if (compare || type || (water && run.code === 'E233') || chunk === 0 || chunk + 1 === length / 160) {
       const meshes = core.world('route', chunk, 1);
       if (compare) compareSleepers(chunk, run.tracks, meshes, label);
+      if (water) {
+        const waterMesh = meshes.find((m) => m.id === waterId);
+        assert.ok(waterMesh, label + ' missing water');
+        for (let i = 2; i < waterMesh.vertices.length; i += 8) near(waterMesh.vertices[i], pool);
+      }
       assert.ok(meshes.length > 0, label);
       for (const entry of meshes) {
         assert.ok(entry.vertices.every(Number.isFinite), label + ' vertices');
@@ -277,10 +292,12 @@ assert.deepEqual(
   routes.map((route) => route.id),
   'Every ride must have a journey',
 );
-let lengths = 0;
+let lengths = 0,
+  compatible = 0;
 for (const id of ids) {
   const route = routes[id];
   const plan = journeys[id];
+  const checkWater = waterfront(ticket(id, false, 'E233'));
   if (plan.peak) assert.ok(peaks.has(plan.peak), plan.peak);
   assert.ok(plan.focus >= 0 && plan.focus <= 1 && Number.isFinite(plan.bearing ?? 0));
   assert.equal(shots(id).length, 12, route.name + ' comparison frames');
@@ -306,10 +323,18 @@ for (const id of ids) {
     distances.add(run.km);
     if (run.scenery.meet) assert.ok(models.some((m) => m.code === run.scenery.meet.code));
   }
-  for (const km of distances) {
-    lengths++;
+  lengths += distances.size;
+  // Also include historical train lengths. The save reader accepts
+  // every 160 m step above the original length through 10.24 km.
+  for (let m = distanceOf(id) * 1000; m <= 10240; m += 160) {
+    const km = m / 1000;
+    compatible++;
+    if (process.env.SAVED_LENGTHS && m > distanceOf(id) * 1000) {
+      for (const reverse of [false, true]) measure(longerFormation(id, reverse, m));
+    }
     const a = shortProfile(route, km, false),
       b = shortProfile(route, km, true);
+    checkWater(a);
     assert.equal(a.profile.length, Math.round((km * 1000) / 160) + 1);
     for (let i = 0; i < a.profile.length - 1; i++) {
       const x = a.profile[i],
@@ -323,6 +348,12 @@ for (const id of ids) {
         const index = Math.floor(sight.at / 160);
         const group = run.profile[run === b ? run.scenery.sections.length - 1 - index : index];
         assert.notEqual(group[2], 2, route.name + ' at ' + km + ' km buried ' + sight.kind);
+        if (sight.kind === 'boreHood')
+          for (const s of [sight.at - 31, sight.at + 31]) {
+            const cell = Math.floor(s / 160);
+            const location = run === b ? run.scenery.sections.length - 1 - cell : cell;
+            assert.notEqual(run.profile[location][2], 2, route.name + ' gallery crosses tunnel wall');
+          }
       }
       for (const [j, k] of run.course.entries()) {
         assert.ok(k.every(Number.isFinite));
@@ -391,7 +422,9 @@ console.log(
   ids.length +
     ' routes in both directions, ' +
     lengths +
-    ' short ticket lengths and full surveys, ' +
+    ' current lengths, ' +
+    compatible +
+    ' compatible lengths and full surveys, ' +
     cells +
     ' cells, ' +
     instances +

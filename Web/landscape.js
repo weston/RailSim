@@ -375,8 +375,13 @@ const openWater = (winter) => `
   if(uScenic>0.5){
     vec2 sea=vTerrain.xz;
     float tide=earthNoise(sea*.041+vec2(uGameTime*.041,0.));
-    float swell=earthNoise(sea*vec2(.35,1.37)+vec2(-.22,.17)*uGameTime);
-    float chop=earthNoise(sea*vec2(1.62,6.5)+vec2(.27,.87)*uGameTime);
+    // Average the unresolved highlights too. Without the footprint
+    // test, a distant glitter pattern moves with every pixel of travel.
+    vec2 broad=sea*vec2(.35,1.37),fine=sea*vec2(1.62,6.5);
+    float swell=earthNoise(broad+vec2(-.22,.17)*uGameTime);
+    float chop=earthNoise(fine+vec2(.27,.87)*uGameTime);
+    swell=mix(swell,.5,smoothstep(.41,1.52,length(fwidth(broad))));
+    chop=mix(chop,.5,smoothstep(.41,1.52,length(fwidth(fine))));
     float sun=smoothstep(.65,.95,swell*.58+chop*.42);
     float fresnel=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),4.);
     vec3 shoal=mix(vec3(.011,.114,.142),vec3(.046,.269,.307),tide);

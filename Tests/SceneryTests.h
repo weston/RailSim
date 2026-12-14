@@ -1,6 +1,52 @@
 #pragma once
 // Exercise the shared renderer without Three.js or the browser bridge.
+// Cross a sloping curve where a lake feeds a canal. Even with different
+// local origins the bridge water must share its vertices with each bank.
+static void checkWaterfront(){
+    for(int returning:{0,1}){
+        Corridor line;
+        line.distance=1920;
+        line.tracks=2;
+        line.returning=returning;
+        line.course={{132,0,0},{470,.17,.018},{800,-.16,-.013},{1330,.13,.009},{1788,0,0}};
+        line.terrain.resize(13);
+        const int bridge=returning?6:5;
+        for(int i=bridge-1;i<=bridge+1;i++){
+            auto& sample=line.terrain[i];
+            sample.leftBank=sample.rightBank=i==bridge?Land::Grass:i<bridge?Land::Coast:Land::Canal;
+            if(i==bridge)sample.structure=1;
+        }
+        line.prepare();
+        const auto height=line.terrain[bridge].water;
+        assert(height&&!line.terrain[bridge+2].water);
+        auto patch=[&](int id){
+            line.base=id*160.;
+            assert(line.terrain[id].water==height);
+            Model m;
+            if(id==bridge)buildOpenBridge(m,line,id);
+            else buildWayside(m,line,id);
+            checkMesh(m);
+            auto& water=m.meshes.at(Water);
+            for(auto& v:water.vertices){
+                assert(std::abs(v.z-*height)<.00002);
+                v.x+=float(line.base);
+            }
+            return water.vertices;
+        };
+        const auto crossing=patch(bridge);
+        for(int i:{bridge-1,bridge+1}){
+            const auto bank=patch(i);
+            int joined=0;
+            for(const auto& v:bank){
+                for(const auto& w:crossing)
+                    if(std::abs(v.x-w.x)<.00012&&std::abs(v.y-w.y)<.00012){joined++;break;}
+            }
+            assert(joined>=(i<bridge?30:8));
+        }
+    }
+}
 static void checkRouteScenery(){
+    checkWaterfront();
     for(double metres:{1280.,10240.}){
         Corridor out;
         out.distance=metres;

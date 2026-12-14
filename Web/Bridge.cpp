@@ -247,7 +247,7 @@ val seaOrigin(){
 // A sparse copy per chunk keeps traffic on the same curves and grades
 // as the road mesh, without a per-vehicle round trip across the JS bridge.
 val roadside(int segment){
-    static float frames[1+21*6];
+    static float frames[1+21*6+1];
     frames[0]=corridor.urban(segment);
     int n=1;
     for(int i=0;i<=20;++i){
@@ -257,6 +257,9 @@ val roadside(int segment){
             frames[n++]=v.x;frames[n++]=v.y;frames[n++]=v.z;
         }
     }
+    // An optional world elevation after the twenty-one road samples.
+    // Boats and water share the same datum, even on a climbing coast.
+    if(const auto height=corridor.section(segment).water)frames[n++]=*height;
     return val(typed_memory_view(n,frames)).call<val>("slice");
 }
 

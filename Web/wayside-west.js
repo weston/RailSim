@@ -125,9 +125,9 @@ export const westSights = {
     }
   },
   kagoFerry(p, s, side) {
-    ship(p.at(s, side * 65, -7.54, 0.47));
+    ship(p.water(s, side * 65, 0.47));
   },
   freighter(p, s, side) {
-    ship(p.at(s, side * 42, -7.87, -0.36), false);
+    ship(p.water(s, side * 42, -0.36), false);
   },
 };

@@ -1,6 +1,7 @@
 #pragma once
 #include "Journey.h"
 #include "StationHalls.h"
+#include <optional>
 #include <vector>
 
 namespace rail {
@@ -16,6 +17,7 @@ struct Survey {
     double left,right;
     bool tea=false;
     Land leftBank=Land::Survey,rightBank=Land::Survey;
+    std::optional<double> water{}; // World height of a connected lake, canal or crossing.
 };
 struct Tangent { double metres,angle,grade; };
 
@@ -25,6 +27,7 @@ class Corridor {
     std::vector<V> samples;
     double stride=5;
     void align();
+    void levelWater();
 public:
     std::vector<Survey> terrain;
     std::vector<Tangent> course;

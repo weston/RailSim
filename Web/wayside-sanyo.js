@@ -12,8 +12,7 @@ const red = 0xe34820,
   teal = 0x287b82;
 const slate = 0x363e4a,
   rust = 0xba4732,
-  chrome = 0xb7c3c5,
-  water = -7.54;
+  chrome = 0xb7c3c5;
 
 export function platform(p, side, color) {
   for (let j = 0; j < 10; j++) {
@@ -67,7 +66,7 @@ export function fukuyamaKeep(p, s, side) {
 export function dryDock(p, s, side) {
   // An unfinished hull in an Onomichi building berth. The red gantry
   // straddles open ribs and the blue slipway reaches the channel.
-  const f = p.at(s, side * 54, water, 0.11);
+  const f = p.water(s, side * 54, 0.11);
   f.box(0, 0, 1.18, 103, 43, 3, grey);
   f.box(0, 3 * side, 2.69, 100, 20, 0.21, teal);
   f.box(-4, 0, 6.18, 67, 13.31, 6.98, slate);
@@ -98,7 +97,7 @@ export function dryDock(p, s, side) {
 export function greatGate(p, s, side) {
   // The floating O-torii has four auxiliary pillars either side of the
   // two main trunks. Its separate island is visible through the arch.
-  const f = p.at(s, side * 39, water, 1.23),
+  const f = p.water(s, side * 39, 1.23),
     scale = 2.63;
   gate(f, scale);
   for (const d of [-1, 1]) {
@@ -111,10 +110,10 @@ export function greatGate(p, s, side) {
   }
   f.box(0, 0, 20.18, 2.68, 2.09, 4.27, 0xe4ae33);
   f.box(0, 0, 20.18, 2.06, 2.17, 3.64, roof);
-  crag(p.at(s, side * 184, water, 0.37), 88, 61, 59);
+  crag(p.water(s, side * 184, 0.37), 88, 61, 59);
 }
 export function seaShrine(p, s, side) {
-  const f = p.at(s, side * 63, water, side < 0 ? Math.PI : 0);
+  const f = p.water(s, side * 63, side < 0 ? Math.PI : 0);
   for (let i = -4; i <= 4; i++) {
     const g = f.offset(i * 9, 0, 0);
     for (const d of [-1, 1]) {

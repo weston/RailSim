@@ -53,7 +53,7 @@ export function shrineGate(p, s, side) {
 }
 export function ujiBridge(p, s, side) {
   // Uji's vermilion footbridge and gravel islet, seen from the railway.
-  const f = p.at(s, side * 31, -8, 0.04);
+  const f = p.water(s, side * 31, 0.04);
   const n = 9,
     d = 11,
     h = (x) => 6.17 - 1.79 * (x / (n * d)) ** 2;

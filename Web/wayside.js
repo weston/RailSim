@@ -49,7 +49,7 @@ const stretches = {
   port: (p) => yard(p, -1, true),
   seto,
 };
-const sights = {
+export const sights = {
   ...inlandSights,
   ...westSights,
   ...kansaiSights,
@@ -61,13 +61,13 @@ const sights = {
   hanging,
   containerCrane: (p, s, side) => crane(p.at(s, side * 27, -1, side < 0 ? Math.PI : 0)),
   gantry,
-  barge: (p, s, side) => ship(p.at(s, side * 22, -4.8), false),
+  barge: (p, s, side) => ship(p.water(s, side * 22), false),
   rockNet,
   wineCellar: (p, s, side) => winery(p.at(s, side * 62, -7.25, side < 0 ? Math.PI : 0)),
   glasshouse: (p, s, side) => greenhouse(p.at(s, side * 62, -7.25, side < 0 ? Math.PI : 0)),
-  islet: (p, s, side) => island(p.at(s, side * 146, 0, side < 0 ? Math.PI : 0), -24, 94),
-  ferry: (p, s, side) => ship(p.at(s, side * 62, -24, 0.52)),
-  coaster: (p, s, side) => ship(p.at(s, side * 72, -24, -0.36), false),
+  islet: (p, s, side) => island(p.water(s, side * 146, side < 0 ? Math.PI : 0), 94),
+  ferry: (p, s, side) => ship(p.water(s, side * 62, 0.52)),
+  coaster: (p, s, side) => ship(p.water(s, side * 72, -0.36), false),
   tancho,
   flock: flight,
 };

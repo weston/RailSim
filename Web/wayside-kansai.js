@@ -113,7 +113,9 @@ function harukas(p, s, side) {
 }
 function airportSpur(p, s) {
   const f = p.centre(s);
-  const y = (x) => -23 - 0.00233 * (x + 98) ** 2;
+  // Allow the main line to bend back towards the 47 m canopy of
+  // the Hineno branch, including on a saved 1.76 km return trip.
+  const y = (x) => -29 - 0.00233 * (x + 98) ** 2;
   const z = (x) => -0.54 + (x + 98) * 0.044;
   for (let x = -98; x < 142; x += 8) {
     const a = y(x),
@@ -251,7 +253,7 @@ export const kansaiSights = {
     barn(p.at(s, side * 60, -1), 0x52796a);
   },
   kobeFerry(p, s, side) {
-    ship(p.at(s, side * 68, -7.54, -0.33));
+    ship(p.water(s, side * 68, -0.33));
   },
   portTower,
   sails,

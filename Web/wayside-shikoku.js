@@ -30,7 +30,7 @@ export function tadotsu(p) {
   grove(p, -side, 81);
 }
 export function iyoSea(p) {
-  const f = p.at(80, -(166 + p.random() * 162), -7.53, p.random() * 0.55);
+  const f = p.water(80, -(166 + p.random() * 162), p.random() * 0.55);
   crag(f, 48 + p.random() * 72, 44, 21 + p.random() * 31);
   for (let j = 0; j < 10; j++) {
     const g = p.at(j * 16 + 8, -9.02, -1);
@@ -40,7 +40,7 @@ export function iyoSea(p) {
   }
 }
 export function inlandShip(p, s, side) {
-  ship(p.at(s, side * 48, -7.54, 0.062), false);
+  ship(p.water(s, side * 48, 0.062), false);
 }
 
 // The freight door on one side of the works takes rolls of paper.

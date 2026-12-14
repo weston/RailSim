@@ -40,7 +40,7 @@ const steel = 0x596c79,
 function benten(p) {
   const side = 1;
   for (let j = 0; j < 8; j++) {
-    const f = p.at(10 + 20 * j, side * 62, -8);
+    const f = p.water(10 + 20 * j, side * 62);
     f.box(0, 0, 6, 21, 7.49, 1.03, steel);
     f.box(0, 0, 6.68, 20.86, 7.72, 0.24, grey);
     f.drum(0, 0, 2.91, 1.43, 6.89, grey);
@@ -59,7 +59,7 @@ function benten(p) {
       f.box(0, side * 1, 13, 0.23, 5.17, 0.26, steel);
     }
   }
-  sailboat(p.at(51, side * 113, -8, 0.29), 1.4);
+  sailboat(p.water(51, side * 113, 0.29), 1.4);
 }
 function meieki(p) {
   const side = 1;
@@ -139,7 +139,7 @@ export const inlandAreas = {
   yoshino: (p) => {
     for (const d of [-1, 1]) {
       for (let j = 0; j < 9; j++) {
-        const f = p.at(9 + 17 * j, d * (39 + 17 * p.random()), -8);
+        const f = p.water(9 + 17 * j, d * (39 + 17 * p.random()));
         f.solid('granite', 0, 0, 0, 4.31, 4.76, 3 + p.random() * 5, d < 0 ? 0x9d9e8d : 0xb3bfa6);
         f.oval(0, 0, 0.13, 7.8, 5.4, 0.37, 0xb9d8cb);
       }

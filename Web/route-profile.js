@@ -167,6 +167,26 @@ const structure = {
   seto: 4,
 };
 
+// A concrete snow gallery is 60 m long. When a portal rounds to a
+// neighbouring 160 m cell, keep the gallery on the open side of it.
+// A free-standing shelter (e.g. on the Soya line) stays in its field.
+function galleryPosition(sections, at) {
+  let nearest = Infinity,
+    place = at;
+  for (let i = 1; i < sections.length; i++) {
+    const before = structure[sections[i - 1]] === 2;
+    const after = structure[sections[i]] === 2;
+    if (before === after) continue;
+    const edge = i * 160,
+      distance = Math.abs(edge - at);
+    if (distance < nearest) {
+      nearest = distance;
+      place = edge + (before ? 34 : -34);
+    }
+  }
+  return place;
+}
+
 // Ease from a flat tangent long enough for the platform at either end.
 // Cap peak curvature (1.5 times the mean for smoothstep) on very short
 // tickets. Scale all headings together to preserve their relative shape.
@@ -275,11 +295,10 @@ export function shortProfile(route, km, reverse, platform = 110) {
   if (reverse) profile.reverse();
   // C++ expects the apron just beyond the destination as a final sample.
   profile.push(profile.at(-1).slice());
-  const sights = plan.sights.map(([percent, kind, side = 1]) => ({
-    at: (percent * length) / 100,
-    kind,
-    side,
-  }));
+  const sights = plan.sights.map(([percent, kind, side = 1]) => {
+    const at = (percent * length) / 100;
+    return { at: kind === 'boreHood' ? galleryPosition(sections, at) : at, kind, side };
+  });
   const meet = plan.meet && {
     at: ((reverse ? 100 - plan.meet[0] : plan.meet[0]) * length) / 100,
     code: plan.meet[1],

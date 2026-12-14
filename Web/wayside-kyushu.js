@@ -55,7 +55,7 @@ export function dome(p, s, side) {
 // The former Saga railway's central girder rises between its red towers.
 // The player crosses upriver on a second, fixed span.
 export function liftBridge(p, s, side) {
-  const f = p.at(s, side * 49, -8);
+  const f = p.water(s, side * 49);
   for (const d of [-1, 1]) {
     const g = f.offset(d * 30, 0, 0);
     g.drum(0, 0, 1.81, 6.43, 4.51, stone);
@@ -221,7 +221,7 @@ export function romon(p, s, side) {
 }
 export function bayIslets(p, s, side) {
   for (let j = -1; j <= 1; j++) {
-    const f = p.at(s, side * 53, -7.54).offset(j * 54, side * (j ? 37 : 0), 0, 0.38);
+    const f = p.water(s, side * 53).offset(j * 54, side * (j ? 37 : 0), 0, 0.38);
     crag(f, 35 + 8 * j, 22, 31 + 8 * j);
   }
 }

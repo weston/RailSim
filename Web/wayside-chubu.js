@@ -19,7 +19,6 @@ import { stationCourt, tsuzumi, dinosaurPark, longNeck, raptor, crowCastle } fro
 
 const white = 0xf6f1dc,
   iron = 0x485057,
-  sea = -7.54,
   view = 0x203349,
   yellow = 0xe9a039;
 
@@ -55,7 +54,7 @@ function farmstead(p, s, side) {
 }
 
 export function waterGate(p, s, side) {
-  const f = p.at(s, side * 39, -8, (side < 0 ? Math.PI : 0) - side * 0.69);
+  const f = p.water(s, side * 39, (side < 0 ? Math.PI : 0) - side * 0.69);
   gate(f, 2.18);
   for (let j = -3; j <= 3; j++) {
     const g = f.offset(j * 3.25, -7, 0);
@@ -65,7 +64,7 @@ export function waterGate(p, s, side) {
 }
 export function rafts(p, s, side) {
   for (let k = 0; k < 4; k++) {
-    const f = p.at(s, side * (39 + k * 17), -7.85, 0.19);
+    const f = p.water(s, side * (39 + k * 17), 0.19);
     for (let j = -6; j <= 6; j++) {
       for (const d of [-1, 1]) {
         f.drum(j * 3.13, 4.36 * d, 1.23, 0.13, 3.19, 0x705537);
@@ -77,7 +76,7 @@ export function rafts(p, s, side) {
   }
 }
 function geyser(p, s, side) {
-  const f = p.at(s, side * 31, sea);
+  const f = p.water(s, side * 31);
   f.oval(0, 0, 0.13, 7.78, 6.26, 1.37, 0x857868);
   for (let j = 0; j < 3; j++) {
     p.moving(
@@ -165,7 +164,7 @@ function carPort(p) {
   for (let j = 0; j < 4; j++) block(p.at(j * 40 + 20, side * 62, -1), 39, 29, 3, 0xbec7c7);
 }
 function carShip(p, s, side) {
-  const f = p.at(s, side * 46, sea, 0.19);
+  const f = p.water(s, side * 46, 0.19);
   f.box(0, 0, 4.61, 86, 18, 11.11, 0x224879);
   f.oval(39, 0, 4.45, 12, 8.86, 5.47, 0x224879);
   f.box(-2, 0, 14.83, 81.16, 17.93, 11.77, white);
@@ -217,7 +216,7 @@ export const chubuAreas = {
   },
   hamana(p) {
     const side = -1;
-    const f = p.at(80, side * 159, -8);
+    const f = p.water(80, side * 159);
     f.oval(0, 0, -1.44, 91, 37, 4.61, 0xd2bb88);
     for (let j = 0; j < 8; j++) palm(f.offset(j * 14 - 49, -side * 10, 1.29), 7 + p.random() * 6);
   },
@@ -244,6 +243,6 @@ export const chubuSights = {
   timberWalk,
   rafts,
   carShip,
-  bentenjima: (p, s, side) => gate(p.at(s, side * 22, -8, side < 0 ? 1.26 : -1.49), 2.53),
+  bentenjima: (p, s, side) => gate(p.water(s, side * 22, side < 0 ? 1.26 : -1.49), 2.53),
   teaHouse: (p, s, side) => barn(p.at(s, side * 46, -1), 0x739476),
 };

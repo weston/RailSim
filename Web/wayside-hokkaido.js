@@ -12,16 +12,16 @@ const white = 0xf5efdc,
 
 function onuma(p) {
   for (const side of [-1, 1]) {
-    const f = p.at(80, side * (118 + 57 * p.random()), -7.56, 0.39 * p.random());
+    const f = p.water(80, side * (118 + 57 * p.random()), 0.39 * p.random());
     crag(f, 62, 33, 19);
     for (let i = 0; i < 38; i++) {
-      const g = p.at(2 + i * 4, side * (16.6 + 3 * p.random()), -7.72);
+      const g = p.water(2 + i * 4, side * (16.6 + 3 * p.random()), 0, -0.18);
       for (let j = 0; j < 3; j++) g.tree(j, 0, 0, 2 + p.random() * 2.5, 3);
     }
   }
 }
 export function pineRock(p, s, side) {
-  const f = p.at(s, side * 36, -7.54, 0.16);
+  const f = p.water(s, side * 36, 0.16);
   crag(f, 20, 12, 8.73);
   for (let j = -3; j <= 3; j++) f.tree(4.13 * j, 1.8 * Math.sin(j), 3.12, 12 + p.random() * 6, 0);
 }

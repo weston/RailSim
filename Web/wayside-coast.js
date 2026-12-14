@@ -1,24 +1,23 @@
-// The four water levels are the heights in Wayside.cpp. Small vessels sit
-// in the trough and have visible rubbing strakes, a wheelhouse and spars.
+// Small vessels sit on the waterline with visible rubbing strakes,
+// a wheelhouse and spars.
 const rock = 0x77736a,
   foam = 0xe8eee8,
   slate = 0x4c595e,
   steel = 0x9bafaf,
   red = 0xc83427,
   indigo = 0x1e4050;
-const sea = -7.54;
 
 export function seaRocks(p, s, side) {
   const r = p.random;
   for (let i = 0; i < 19; i++) {
-    const f = p.at(s + r() * 64 - 32, side * (19 + r() * 43), sea);
+    const f = p.water(s + r() * 64 - 32, side * (19 + r() * 43));
     const size = 1.4 + 5 * r();
     f.oval(0, 0, -0.01, size * 1.4, size * 1.09, 0.37, foam);
     f.oval(0, 0, -0.31, size, size * 0.83, size * (0.8 + r()), i % 2 ? slate : rock);
   }
 }
 export function beacon(p, s, side) {
-  const f = p.at(s, side * 37, sea);
+  const f = p.water(s, side * 37);
   f.oval(0, 0, 0, 17, 12, 9, rock);
   f.drum(0, 0, 7.55, 5.21, 3.6, steel);
   for (let i = 0; i < 5; i++)
@@ -60,7 +59,7 @@ function fishingBoat(f, tone) {
   }
 }
 export function boats(p, s, side) {
-  const f = p.at(s, side * 32, sea);
+  const f = p.water(s, side * 32);
   f.box(0, 0, 0.54, 53, 3.8, 1.77, rock);
   for (let i = -2; i <= 2; i++) {
     f.drum(i * 12, 0, 1.1, 0.32, 2.43, slate);
@@ -70,7 +69,7 @@ export function boats(p, s, side) {
   f.box(0, -side * 9.57, 1.28, 2.91, 20, 0.75, steel);
 }
 export function breakwater(p, s, side) {
-  const f = p.at(s, side * 68, sea, 0.41);
+  const f = p.water(s, side * 68, 0.41);
   f.box(0, 0, 0.71, 105, 4.33, 3.65, rock);
   f.drum(-49, 0, 4.67, 1.14, 4.87, red);
   f.drum(-49, 0, 7.36, 1.41, 0.45, foam);
@@ -111,7 +110,7 @@ export function fishMarket(p, s, side) {
 
 export function reedIsland(p, s, side) {
   for (let i = -1; i <= 1; i++) {
-    const f = p.at(s + 36 * i, side * (i === 0 ? 45 : 84), sea);
+    const f = p.water(s + 36 * i, side * (i === 0 ? 45 : 84));
     f.oval(0, 0, 0.1, 24, 12, 2.32, 0x8f9f47);
     for (let j = 0; j < 63; j++) {
       const x = p.random() * 39 - 19.5,
@@ -143,7 +142,7 @@ export function sailboat(f, size = 1) {
 }
 export function regatta(p, s, side) {
   for (let i = -1; i <= 1; i++)
-    sailboat(p.at(s + i * 43, side * (i === 0 ? 48 : 108 + i * 18), sea, 0.19 + i * 0.49), i === 0 ? 1.4 : 1);
+    sailboat(p.water(s + i * 43, side * (i === 0 ? 48 : 108 + i * 18), 0.19 + i * 0.49), i === 0 ? 1.4 : 1);
 }
 
 export function palm(f, h = 10) {

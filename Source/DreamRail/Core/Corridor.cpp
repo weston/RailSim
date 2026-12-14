@@ -55,7 +55,7 @@ void Corridor::align(){
 void Corridor::prepare(){
     samples.clear();
     samples.push_back({});
-    if(course.size()>1){align();return;}
+    if(course.size()>1){align();levelWater();return;}
     stride=5;
     // Integrate unit tangents, rather than advancing along a world axis.
     // Filter noisy height data and ease to flat, straight station throats.

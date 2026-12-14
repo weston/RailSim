@@ -3,6 +3,37 @@
 #include <algorithm>
 
 namespace rail {
+// Water alongside a climb cannot climb with the train. Choose one
+// elevation for each connected stretch, including its bridges. Preserve
+// the usual depth at the midpoint of the range, leaving at least 3.2 m
+// of clearance at the lowest canal bank. Gorge rivers follow the valley.
+void Corridor::levelWater(){
+    auto depth=[](const Survey& cell){
+        auto either=[&](Land k){return cell.leftBank==k||cell.rightBank==k;};
+        if(cell.structure==doubleDeck||either(Land::Shore))return 24.;
+        if(cell.structure==1)return 8.;
+        if(either(Land::Coast))return 7.54;
+        if(either(Land::Canal))return 4.74;
+        return 0.;
+    };
+    for(auto& cell:terrain)cell.water.reset();
+    for(size_t i=0;i<terrain.size();){
+        if(!depth(terrain[i])){++i;continue;}
+        size_t first=i;
+        double low=point(160.*i).z-depth(terrain[i]),high=low;
+        while(i<terrain.size()&&depth(terrain[i])){
+            for(int j=0;j<=20;j++){
+                const double z=point(i*160.+j*8.).z-depth(terrain[i]);
+                low=std::min(low,z);
+                high=std::max(high,z);
+            }
+            ++i;
+        }
+        const double surface=std::min((low+high)*.5,low+1.5);
+        for(;first<i;first++)terrain[first].water=surface;
+    }
+}
+
 namespace {
 // Distances from the outside rail centre. Using the same cross-section
 // everywhere lets two independently streamed cells share their last edge.
@@ -10,6 +41,23 @@ constexpr double rows[]={5.4,7.5,10.,12.,16.,23.,34.,49.,76.,114.,172.,260.,420.
 double easing(double t){
     t=std::clamp(t,0.,1.);
     return t*t*(3.-2.*t);
+}
+// At close range, be perpendicular to the rails. Rotate towards a
+// world axis beyond the shore so the outside of a curve cannot fold
+// back on itself. Every land, pier and water edge uses this cross section.
+V transverse(const Frame& f,int side,double pad,double d){
+    const double k=easing((d-70.)/245.);
+    return f.origin+(f.left*(1.-k)+V{0,k,0})*(side*(d+pad));
+}
+V atLevel(V p,double z){p.z=z;return p;}
+void waterPlane(Model& m,const Frame& a,const Frame& b,int side,double pad,double height){
+    auto edgeAt=[&](const Frame& f,double d){return atLevel(transverse(f,side,pad,d),height);};
+    V prev=edgeAt(a,-pad),next=edgeAt(b,-pad);
+    for(double d:rows){
+        auto u=edgeAt(a,d),v=edgeAt(b,d);
+        m.quad(Water,prev,next,v,u);
+        prev=u;next=v;
+    }
 }
 Land land(const Survey& v,int side){return side>0?v.leftBank:v.rightBank;}
 bool hasWater(Land kind){return kind==Land::Canal||kind==Land::Coast||kind==Land::Gorge||kind==Land::Ravine;}
@@ -41,9 +89,8 @@ V edge(const Corridor& line,int segment,int side,double s,const Frame& f,double 
     const double x=line.chainage(s);
     const int bank=line.returning?-side:side;
     const double wave=std::sin(x*.017+bank*.7)+.36*std::cos(x*.033+d*.063)+.22*std::sin(x*.13+bank*d);
-    const double k=easing((d-70.)/245.);
-    const V across=f.left*(1.-k)+V{0,k,0};
-    const V p=f.origin+across*(side*(d+pad));
+    const V p=transverse(f,side,pad,d);
+    const double surface=line.section(segment).water.value_or(f.origin.z)-f.origin.z;
     double z=-.94;
     if(kind==Land::Shore){
         const double shelf=beach(line,segment,u);
@@ -57,9 +104,9 @@ V edge(const Corridor& line,int segment,int side,double s,const Frame& f,double 
         z-=easing((d-7.5)/8.5)*2.7+easing((d-34.)/15.)*3.6+easing((d-76.)/38.)*5.2;
         z+=easing((d-170.)/220.)*(28.+wave*9.);
     }else if(kind==Land::Canal){
-        z-=easing((d-10.)/2.)*(1.-easing((d-34.)/15.))*3.8;
+        z=std::lerp(z,surface,easing((d-10.)/2.)*(1.-easing((d-34.)/15.)));
     }else if(kind==Land::Coast){
-        z-=easing((d-7.5)/8.5)*6.6;
+        z=std::lerp(z,surface,easing((d-7.5)/8.5));
     }else if(kind==Land::Gorge||kind==Land::Ravine){
         z-=kind==Land::Gorge?easing((d-7.5)/15.5)*14.:easing((d-7.5)/8.5)*7.06;
         z+=fade*(easing((d-49.)/27.)*(26.+wave*6.)+easing((d-76.)/96.)*(51.+wave*13.));
@@ -112,7 +159,7 @@ void bank(Model& m,const Corridor& line,int segment,int side,double s,const Fram
     if(kind==Land::Shore){
         // Intersect a water plane with the uneven bank. Applying the
         // water shader to sloping quads would paint it up the cliff.
-        strip(Water,0,-24.,920.,-24.);
+        waterPlane(m,a,b,side,offset,*line.section(segment).water);
     }
     auto prev=p(rows[0]),next=q(rows[0]);
     for(size_t j=1;j<std::size(rows);++j){
@@ -124,7 +171,8 @@ void bank(Model& m,const Corridor& line,int segment,int side,double s,const Fram
                 const double away=from?t:160.-t;
                 const double slope=12.+easing((across-16.)/52.)*
                     (20.+7.*std::sin(across*.031)+5.*std::cos(across*.117));
-                point.z+=6.6*easing((across-7.5)/8.5)-8.7*easing(away/slope);
+                const double top=(t==x?a:b).origin.z-.94;
+                point.z=std::lerp(top,*line.section(segment).water-2.1,easing(away/slope));
                 return point;
             };
             m.quad(Bank,sand(prev,d,x),sand(next,d,x+8.),
@@ -138,8 +186,9 @@ void bank(Model& m,const Corridor& line,int segment,int side,double s,const Fram
         if(hasWater(kind)||kind==Land::Elevated||kind==Land::Paddies){
             auto close=[&](int neighbor,V l,V r){
                 if(land(line.section(neighbor),side)==kind)return;
-                const double at=line.section(neighbor).structure==1?-8.:-.94;
-                const double z=(neighbor<segment?a:b).origin.z+at;
+                const auto adjacent=line.section(neighbor);
+                const double top=(neighbor<segment?a:b).origin.z-.94;
+                const double z=adjacent.structure==1?adjacent.water.value_or(top):top;
                 // quad computes its face normal at the first corner.
                 // Use the open end of a wedge, skip an already closed seam.
                 if(std::abs(r.z-z)>std::abs(l.z-z))std::swap(l,r);
@@ -172,7 +221,7 @@ void buildOpenBridge(Model& m,const Corridor& line,int segment){
     const bool sea=line.section(segment).structure==doubleDeck;
     if(sea)rigging(m,line,segment);
     const double width=sea?12.4:11.7;
-    const double water=sea?-24.:-8.;
+    const double water=*line.section(segment).water;
     const double start=160.*segment;
     for(int i=0;i<20;++i){
         const double s=start+8.*i;
@@ -213,13 +262,12 @@ void buildOpenBridge(Model& m,const Corridor& line,int segment){
         }
         if(!sea&&i%4==0){
             m.beam(Pier,a.point({0,-5,-2.18}),a.point({0,17,-2.18}),3.6,1.4);
-            for(double y:{0.,12.})m.tube(Pier,a.point({0,y,water-1}),a.point({0,y,-2.7}),1.57,12);
+            for(double y:{0.,12.}){
+                const V cap=a.point({0,y,-2.7});
+                m.tube(Pier,atLevel(cap,water-1),cap,1.57,12);
+            }
         }
-        // World-aligned water strips have no overlapping triangles on curves.
-        auto fill=[&](Surface surface,V u,V v){
-            m.quad(surface,u+V{0,-920,0},v+V{0,-920,0},v+V{0,920,0},u+V{0,920,0});
-        };
-        fill(Water,a.origin+V{0,0,water},b.origin+V{0,0,water});
+        for(int side:{-1,1})waterPlane(m,a,b,side,side>0?12.:0.,water);
         auto abutment=[&](double x,int side){
             if(line.section(segment+side).structure==line.section(segment).structure)return;
             const auto f=track(x,&line);
@@ -227,12 +275,21 @@ void buildOpenBridge(Model& m,const Corridor& line,int segment){
                 // Where the deck follows a bank, continue the inlet
                 // instead of raising a straight wall across the water.
                 const auto next=line.section(segment+side);
-                const double lo=hasWater(next.rightBank)?-5.4:-920.;
-                const double hi=hasWater(next.leftBank)?17.4:920.;
-                m.quad(Bank,f.point({0,lo,-.92}),f.point({0,hi,-.92}),
-                    f.point({-side*8.,hi,water-.4}),f.point({-side*8.,lo,water-.4}));
+                const auto foot=track(x-side*8.,&line);
+                for(int bankSide:{-1,1}){
+                    const double pad=bankSide>0?12.:0.;
+                    V prev=atLevel(f.origin,f.origin.z-.92),low=atLevel(foot.origin,water-.4);
+                    for(double d:rows){
+                        const V high=atLevel(transverse(f,bankSide,pad,d),f.origin.z-.92);
+                        const V toe=atLevel(transverse(foot,bankSide,pad,d),water-.4);
+                        m.quad(Bank,prev,high,toe,low);
+                        if(hasWater(land(next,bankSide)))break;
+                        prev=high;low=toe;
+                    }
+                }
             }
-            m.beam(Pier,f.point({0,-6,water*.5-1.2}),f.point({0,18,water*.5-1.2}),3.,-water);
+            const double depth=f.origin.z-water;
+            m.beam(Pier,f.point({0,-6,-depth*.5-1.2}),f.point({0,18,-depth*.5-1.2}),3.,depth);
         };
         if(i==0)abutment(s,-1);
         if(i==19)abutment(s+8.,1);
