@@ -1,31 +1,26 @@
 // Capture matching progress and weather from two independently staged
 // builds. Only the driver sheets crop the cab surround. The original
 // 1280 × 720 renders are kept under BuildLocal for closer inspection.
+import assert from 'node:assert/strict';
 import { readFile, writeFile } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
 import { launch } from './launch.mjs';
 import { routes } from './routes.js';
 import { matchedRides, FRAMES, OUT, sides } from './track-capture.mjs';
+import { galleries } from './route-frames.mjs';
+import { daytime } from './track-views.mjs';
 
-// Route, Driver %, Outside %, caption. Outside looks back down the line.
-const track = [
-  [1, 51, 54, 'Meeting an E233 over the Tama'],
-  [8, 36, 38, 'Solid slabs by the dairy pastures'],
-  [12, 28, 32, 'Three rails under the Tsugaru Strait'],
-  [15, 51, 47, 'Timber ties on the way to Wakkanai'],
-  [17, 39, 50, 'Passing gondolas above the tunnel exit'],
-  [19, 36, 38, 'The recessed panels under the pass'],
-  [20, 63, 63, 'A curve on the Hokuriku Shinkansen'],
-  [22, 43, 50, 'Lake Biwa and the fishing stakes'],
-  [24, 50, 73, 'The reversing local above the terraces'],
-  [26, 40, 49, 'Bentenjima on Lake Hamana'],
-  [28, 13, 22, 'Four tracks open out beyond Kyoto'],
-  [31, 21, 37, 'The airport express peels away at Hineno'],
-  [41, 44.5, 47, 'Nabeshima on the open span at Seto'],
-  [47, 36, 51, 'Two railways at Hamamatsu'],
-  [48, 22, 36, 'The waterfall at the Shin-Kobe exit'],
-  [3, 85, 88, 'The lines spread apart before the platform'],
-];
+assert.deepEqual(
+  daytime.map((row) => row[0]),
+  routes.map((r) => r.id),
+);
+const all = galleries.flatMap(([region, title, lines]) => {
+  const rows = lines.map(([id]) => daytime[id]);
+  return [
+    { name: region + '-Driver', title: title + ' · Driver', rows, view: 1, sky: 0 },
+    { name: region + '-Outside', title: title + ' · Outside', rows, view: 3, sky: 0 },
+  ];
+});
 // Driver goes out, Outside takes the return. Each percentage is
 // measured from its boarding platform, including on the way back.
 const roads = [
@@ -43,18 +38,20 @@ const nights = [
   [9, 53, 44, 'Lanterns along the Kitakami'],
   [13, 58, 28, 'The furnaces across from Hakucho Bridge'],
   [20, 61, 28, 'The glass dome and drums at Kanazawa'],
+  [28, 35, 60, 'The cask yard on the Yamazaki bend'],
+  [29, 74, 23, 'The deer and lanterns of Nara'],
   [32, 37, 54, 'Kobe’s red tower and white sails'],
   [33, 19, 75, 'The cables by Maiko'],
   [35, 13, 85, 'The gate in the shallows at Miyajima'],
   [38, 63, 33, 'Two wheelhouses on the bay ferry'],
   [39, 8, 84, 'Tethered balloons on the Saga plain'],
   [41, 39, 58, 'The lights of Iwakuro under Seto Ohashi'],
+  [43, 44, 54, 'Illuminated vines above the Yoshino'],
 ];
 const sheets = [
   { name: 'Night-Driver', title: 'After dark', rows: nights, view: 1, sky: 2 },
   { name: 'Night-Outside', title: 'The return at night', rows: nights, view: 3, sky: 2, reverse: true },
-  { name: 'Driver', title: 'From the cab', rows: track, view: 1, sky: 0 },
-  { name: 'Outside', title: 'Beside the train', rows: track, view: 3, sky: 0 },
+  ...all,
   { name: 'Crossings-Driver', title: 'Six crossings from the cab', rows: roads, view: 1, sky: 0 },
   { name: 'Crossings-Outside', title: 'The return trip', rows: roads, view: 3, sky: 0, reverse: true },
 ];
@@ -72,6 +69,14 @@ await matchedRides(
   ),
 );
 
+// A shorter sheet for the PR opening. Use the same stored frames as the
+// six regional sheets, with no second exposure or change to the crop.
+for (const view of [1, 3]) {
+  const rows = [1, 3, 4, 41, 50].map((id) => daytime[id]);
+  const name = view === 1 ? 'Driver' : 'Outside';
+  sheets.push({ name, title: 'Five rides · ' + name, view, sky: 0, rows, sampler: true });
+}
+
 const browser = await launch(chromium);
 try {
   const page = await browser.newPage();
@@ -79,7 +84,11 @@ try {
     const cards = [];
     for (const [i, [id, cab, outside, caption]] of sheet.rows.entries()) {
       const { a, b } = routes[id];
-      const files = await Promise.all(sides.map((s) => readFile(file(sheet, s, i), 'base64')));
+      const source = sheet.sampler
+        ? all.find((s) => s.view === sheet.view && s.rows.includes(daytime[id]))
+        : sheet;
+      const index = sheet.sampler ? source.rows.indexOf(daytime[id]) : i;
+      const files = await Promise.all(sides.map((s) => readFile(file(source, s, index), 'base64')));
       cards.push({
         line: sheet.reverse ? b + ' → ' + a : a + ' → ' + b,
         caption,

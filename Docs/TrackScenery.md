@@ -160,9 +160,9 @@ Between Kushiro and Shibecha, watch the shallow snow between the rails. Groups o
 
 ## Reproduce the comparisons
 
-Each pair uses the same E233 ticket, direction, camera, percentage, lighting and hidden HUD. Driver crops the same part of each windscreen. Outside shows the full frame and looks back, so it often stops a little later.
+Each pair uses the same E233 ticket, direction, camera, percentage, lighting and hidden HUD. Driver crops the same part of each windscreen. Outside shows the full frame and looks back, so it often stops a little later. The five starter comparisons use frames from the regional sheets. For the crossings and night rides, Outside shows the return journey.
 
-Build [main with the latest commuter cabs](https://github.com/weston/kaitrain2/commit/9522adc1369a619b28e688a8dac43fb3ecbada79) separately with `Scripts/web.sh build`. Set `BEFORE_BUILD` to its staged `BuildLocal/Web` directory. Then run these commands from this checkout.
+Build [the main branch used for these comparisons](https://github.com/weston/kaitrain2/commit/ffd3b04aa512481144d8bc8b4fe9ac276a469d2c) separately with `Scripts/web.sh build`. Set `BEFORE_BUILD` to its staged `BuildLocal/Web` directory. Then run these commands from this checkout.
 
 ```sh
 Scripts/test.sh
