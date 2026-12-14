@@ -142,8 +142,8 @@ export function rollingStock(renderer, scene) {
         ${
           window
             ? `
-          outgoingLight=mix(outgoingLight*.63,reflection*vec3(.69,.93,.98),(.42+.41*edge)*film);
-          diffuseColor.a=clamp(.675+edge*.275,.68,.98);
+          outgoingLight=mix(outgoingLight*.26,reflection*vec3(.285,.439,.468),(.32+.52*edge)*film);
+          diffuseColor.a=clamp(.789+edge*.177,.79,.98);
         `
             : `
           float lines=.54+.39*sin(vRail.x*.92)+.067*sin(vRail.x*31.14);

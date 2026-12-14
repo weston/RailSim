@@ -4,7 +4,7 @@ import { trackwork } from './trackwork.js';
 import { highlands, horizon } from './horizon.js';
 import { rollingStock } from './finish.js';
 import { rainGlass, installWiper } from './rain.js';
-import { shonanCab } from './shonan.js';
+import { commuterSigns } from './commuter.js';
 import { paintPanel } from './instruments.js';
 import { exhaust } from './exhaust.js';
 import { streaming } from './stream.js';
@@ -317,7 +317,8 @@ export async function createScene(canvas, core, catalog, progress, initial) {
     const length = (entry.length - 0.55 * (entry.cars - 1)) / entry.cars;
     const manufacturing = !!latest.shift?.factory;
     const scenicService = slot === 1 && !!latest.shift?.scenery?.meet;
-    const shonan = !!latest.shift?.trip && catalog.models[spec.series].code === 'E233';
+    const commuter = entry.code === 'E233' || entry.code === 'E235';
+    const shonan = !!latest.shift?.trip && entry.code === 'E233';
     let wiper, steam;
     const group = new T.Group(),
       nodes = [],
@@ -375,8 +376,14 @@ export async function createScene(canvas, core, catalog, progress, initial) {
         nodes.push(piece);
       }
     }
-    const destination = shonan ? (scenicService ? latest.shift.origin : latest.shift.destination) : null;
-    if (shonan) shonanCab(coaches[0].body, { destination }, local);
+    const currentStop = () =>
+      commuter && latest.shift?.trip
+        ? scenicService
+          ? latest.shift.origin
+          : latest.shift.destination
+        : null;
+    const destination = currentStop();
+    if (destination) commuterSigns(coaches, entry.code, destination, local);
     for (const node of nodes) node.matrixAutoUpdate = false;
     batches.finish();
     const focus = new T.Vector3();
@@ -412,9 +419,8 @@ export async function createScene(canvas, core, catalog, progress, initial) {
           .applyMatrix4(nodes[0].matrix)
           .applyAxisAngle(new T.Vector3(1, 0, 0), -Math.PI / 2),
       matches: (s) =>
-        shonan === (!!latest.shift?.trip && catalog.models[s.series].code === 'E233') &&
         scenicService === (slot === 1 && !!latest.shift?.scenery?.meet) &&
-        (!shonan || destination === (scenicService ? latest.shift.origin : latest.shift.destination)) &&
+        destination === currentStop() &&
         manufacturing === !!latest.shift?.factory &&
         spec.series === s.series &&
         spec.nose === s.nose &&

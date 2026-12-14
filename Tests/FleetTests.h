@@ -39,8 +39,44 @@ static void checkGear(Spec s){
         assert(drivers==counts[int(s.series)-int(Series::D51)]);
     }else assert(!drivers);
 }
+// Check the winding as well as the normal. A mirrored strip with the old
+// winding looks like a hard reflection seam on half of the windscreen.
+static void checkCommuterFront(){
+    for(auto series:{Series::E233,Series::E235})for(bool rear:{false,true}){
+        auto spec=preset(series);
+        Model model;buildNose(model,spec,rear);
+        checkMesh(model);
+        assert(model.triangles()<16000);
+        auto& glass=model.meshes.at(Glazing);
+        int sides=0;
+        for(size_t i=0;i<glass.indices.size();i+=3){
+            auto point=[&](int k){
+                auto v=glass.vertices.at(glass.indices.at(i+k));
+                return V{v.x,v.y,v.z};
+            };
+            auto a=point(0);
+            if(std::abs(a.y)>1.39)continue;
+            auto normal=(point(1)-a).cross(point(2)-a).unit();
+            assert(normal.x>.90 && glass.vertices.at(glass.indices[i]).nx>.90);
+            sides|=a.y>0.?1:2;
+        }
+        assert(sides==3);
+        int emitters=series==Series::E233?4:2;
+        auto& lamps=model.meshes.at(rear?RedLight:Light);
+        int faces=0;
+        for(auto& v:lamps.vertices)if(std::abs(v.y)>.84){
+            assert(v.nx>.87 && v.z>3.4 && v.z<3.65);
+            faces++;
+        }
+        assert(faces==emitters*24*3);
+        auto& steel=model.meshes.at(Iron);
+        assert(std::any_of(steel.vertices.begin(),steel.vertices.end(),[](const Vertex& v){return v.x>.44 && v.z<.85;}));
+    }
+}
+
 // Exercise all profile-dependent behavior, including coupled frames at a curve.
 static void checkFleet(){
+    checkCommuterFront();
     Spec migrated;
     assert(decode(R"({"version":1,"paint":4,"noseCm":1300,"cars":4,"speedKmh":480})",migrated));
     assert(migrated.series==Series::E5 && migrated.version==2 && migrated.noseCm==1300 && migrated.paint==Finish::Pearl);

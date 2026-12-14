@@ -125,6 +125,18 @@ void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,bool 
             m.box(Paint,{x,y+sign*.003,3.249},{span,.011,.023});
         }
     }
+    if(entry && spec.commuter()){
+        m.box(Rubber,{x,y+sign*.009,1.293},{span,.034,.042});
+        m.box(Silver,{x,y+sign*.027,1.306},{span,.035,.011});
+        m.box(Alloy,{x,y+sign*.012,3.309},{span+.041,.055,.016});
+        m.box(Rubber,{x,y+sign*.019,3.28},{span-.018,.017,.031});
+        if(id==Series::E235){
+            for(double dx:{-.274,.274}){
+                m.box(Rubber,{x+dx*span,y+sign*.008,2.024},{.071,.02,.174});
+                m.box(Silver,{x+dx*span,y+sign*.018,2.024},{.045,.023,.136});
+            }
+        }
+    }
     if(entry){
         bool paired=spec.commuter();
         int n=paired?2:1;
@@ -170,6 +182,16 @@ void cockpit(Model& m,const Spec& spec) {
     std::map<Surface,size_t> offsets;
     for(auto& entry:m.meshes)offsets[entry.first]=entry.second.vertices.size();
     m.box(suburban?Zinc:Console,{-L+1.56,0,1.965},{.96,2.59,1.53});
+    if(suburban || spec.series==Series::E235){
+        // Exposed back of the driving desk as seen through the cab glass.
+        double x=-L+2.049;
+        m.box(Shadow,{x,0,2.359},{.031,2.592,.748});
+        for(int i=-1;i<=1;i++){
+            m.box(Console,{x+.02,.846*i,2.38},{.042,.818,.657});
+            for(int j=0;j<8;j++)
+                m.box(Rubber,{x+.044,.846*i,2.427+.03*j},{.014,.626,.014});
+        }
+    }
     m.box(Iron,{-L+1.51,0,2.74},{.91,2.45,.089});
     m.box(dash,{-L+1.14,0,2.68},{.29,2.33,.382});
     m.box(Rubber,{-L+1.184,0,2.884},{.46,2.39,.031});
@@ -558,9 +580,61 @@ void truckFrame(Model& m,double cx){
         }
     }
 }
+// Keep the reservoirs and cabinets between the moving bogies. The pipes
+// and braces hang from the body, so they rise with it in the workshop.
+void suburbanEquipment(Model& m,const Spec& s){
+    const double span=s.length()-10.,y=s.halfWidth()-.259;
+    const double bay=span/6.;
+    for(int side:{-1,1}){
+        const double wall=side*y;
+        m.box(Iron,{-s.length()*.5,wall,.963},{span+.137,.093,.142});
+        for(int i=0;i<6;i++){
+            double x=-5.-(i+.5)*bay;
+            if(i==(side<0?1:4)){
+                // Steel air tank with clamps and a pipe to the brake unit.
+                V a{x-.42*bay,wall*.762,.61},b{x+.42*bay,wall*.762,.61};
+                m.tube(Iron,a,b,.221,14);
+                for(int k:{-1,1}){
+                    V p{x+k*.298*bay,a.y,.61};
+                    m.tube(Alloy,p,p+V{.044,0,0},.235,14);
+                    m.box(Iron,{p.x+.021,p.y,.905},{.062,.151,.214});
+                }
+                m.tube(Rubber,a,b+V{bay*.179,0,.18},.043,8);
+                m.tube(Iron,a-V{.11,0,0},a,.072,8);
+                continue;
+            }
+            bool inverter=(i==2 || i==5);
+            double width=bay-(inverter?.167:.069),height=inverter?.609:i==0?.524:.489;
+            double z=.939-height*.5;
+            m.box(Iron,{x,side*(y-.472),z},{width,.939,height});
+            m.box(Shadow,{x,wall,z},{width-.05,.056,height-.052});
+            if(inverter){
+                for(int j=0;j<9;j++){
+                    double h0=z-.197+j*.047;
+                    m.quad(Alloy,{x-.45*width,wall+side*.052,h0},{x+.45*width,wall+side*.052,h0},
+                           {x+.45*width,wall+side*.027,h0+.033},{x-.45*width,wall+side*.027,h0+.033});
+                }
+                for(int k:{-1,0,1})m.box(Iron,{x+k*width*.456,wall+side*.044,z},{.024,.054,height-.022});
+            }else{
+                for(int k:{-1,1}){
+                    double door=x+k*(width-.074)*.25;
+                    m.box(Alloy,{door,wall+side*.029,z},{(width-.105)*.5,.033,height-.078});
+                    for(double h:{z-.109,z+.112})
+                        m.box(Iron,{door+k*width*.19,wall+side*.058,h},{.069,.034,.041});
+                    m.box(Rubber,{door-k*.127,wall+side*.048,z+.056},{.135,.012,.05});
+                }
+            }
+            m.box(Iron,{x,wall+side*.023,.909},{width,.117,.038});
+        }
+    }
+}
 void bogies(Model& m,const Spec& s,Model& trucks){
     double offset=s.conventional()?3.15:4.7;
     for(double cx:{-offset,-s.length()+offset})truckFrame(trucks,cx);
+    if(s.commuter()){
+        suburbanEquipment(m,s);
+        return;
+    }
     for(int k:{-1,1}){
         for(double pos=offset+2.8;pos<s.length()-offset-1.9;pos+=1.55){
             double y=s.conventional()?1.06:1.52;

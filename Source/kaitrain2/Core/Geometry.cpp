@@ -93,6 +93,9 @@ PBR material(Surface id,const Spec& spec) {
     }
     if(id==Stripe)result.rgb=spec.type().trim;
     if(id==Body)result.rgb=spec.type().shell;
+    if(id==Body && (spec.series==Series::E233 || spec.series==Series::E235 || spec.series==Series::JR205)){
+        result.metal=.74;result.rough=.319;
+    }
     if(id==Fabric)result.rgb=spec.type().seats;
     if(id==Stripe && spec.series==Series::E5 && spec.paint!=Finish::Jade)
         result.rgb=spec.paint==Finish::Blue?0x79e6f0:0xdaa94e;
@@ -108,6 +111,16 @@ void Model::smooth(Surface s,V a,V b,V c,V d,V na,V nb,V nc,V nd){
     double u=(b-a).norm()*.5,v=(d-a).norm()*.5;
     add(a,na,0,0);add(b,nb,u,0);add(c,nc,u,v);add(d,nd,0,v);
     mesh.indices.insert(mesh.indices.end(),{start,start+1,start+2,start,start+2,start+3});
+}
+void Model::triangle(Surface s,V a,V b,V c){
+    V n=(b-a).cross(c-a).unit();
+    auto& mesh=meshes[s];
+    uint32_t start=uint32_t(mesh.vertices.size());
+    auto add=[&](V v,float u,float w){
+        mesh.vertices.push_back({float(v.x),float(v.y),float(v.z),float(n.x),float(n.y),float(n.z),u,w});
+    };
+    add(a,0,0);add(b,float((b-a).norm()*.5),0);add(c,0,float((c-a).norm()*.5));
+    mesh.indices.insert(mesh.indices.end(),{start,start+1,start+2});
 }
 void Model::quad(Surface s,V a,V b,V c,V d) {
     V n=(b-a).cross(d-a).unit();smooth(s,a,b,c,d,n,n,n,n);
