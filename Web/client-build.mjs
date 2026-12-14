@@ -4,8 +4,10 @@ import { build } from 'esbuild';
 import { copyFile, readFile, rm, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import start from '../BuildLocal/Web/core.mjs';
+import { mapVectors } from './map-vectors.mjs';
 
 const root = resolve('BuildLocal/Web');
+await mapVectors(root);
 await copyFile('Web/terrain-client.mjs', resolve(root, 'terrain-grid.js'));
 await rm(resolve(root, 'elevation.js'), { force: true });
 const core = await start({ wasmBinary: await readFile(resolve(root, 'core.wasm')) });
@@ -19,7 +21,16 @@ const result = await build({
   target: 'es2022',
   // Each on-demand module lives alongside the entry file. Their own
   // imports are shared by URL, including the vendor copy of Three.js.
-  external: ['./core.mjs', './japan.js', './station-game.js', './ride-trip.js', './scene.js'],
+  external: [
+    './core.mjs',
+    './japan.js',
+    './station-game.js',
+    './ride-trip.js',
+    './scene.js',
+    // Share the decoded survey with the renderer and the Tycoon map.
+    './alignments.js',
+    './coast.js',
+  ],
   plugins: [
     {
       name: 'catalogue',

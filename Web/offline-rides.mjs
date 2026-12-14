@@ -15,6 +15,17 @@ export async function offlineRide(page, url) {
   await page.locator('#loading').waitFor({ state: 'hidden' });
   await page.locator('.rr-go').click();
   await page.waitForFunction(() => Number(document.querySelector('#kph')?.textContent) > 5);
+  // All five train sounds plus the three optional recordings must decode
+  // offline. Sunset uses cicadas and evening birds, rain uses the last clip.
+  for (const [sky, count] of [
+    [1, 7],
+    [3, 8],
+  ]) {
+    await page.locator('[data-action="weather"]').click();
+    await page.locator('[data-action="sky"][data-value="' + sky + '"]').click();
+    await page.waitForFunction((n) => window.decodedSound >= n, count);
+  }
+  assert.equal(await page.evaluate(() => window.decodedSound), 8);
   await page.locator('#rr-top [data-action="japan"]').click();
   await page.reload();
   await page.locator('[data-ride="drive"]').waitFor();

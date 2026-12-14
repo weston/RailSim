@@ -130,6 +130,7 @@ Run from the repository root in Bash on a Mac with Git, Python 3 and curl. The b
 | `VIEW=arrival Scripts/web.sh profile` | Measures entry, pressure change and final alignment in the Osaka driver challenge at 1440p |
 | `VIEW=fuji Scripts/web.sh profile` | Measures the same speeds starting by the Shizuoka tea fields and continuing through tunnel transitions |
 | `Scripts/web.sh package` | Creates a single portable `BuildLocal/DreamRail.html` |
+| `VIEW=loading REPEATS=3 Scripts/web.sh profile` | Runs Chrome with a cold cache at 10 Mbps and 65 ms latency. Times the first map controls, the map with its ticket photo and the first cab. Saves timings and resource sizes to `BuildLocal/loading.json`. |
 | `Scripts/web.sh test` | Runs the Japan campaign, Midori, driving, rendering and save tests in installed Google Chrome |
 | `Scripts/web.sh profile` | Measures Tokyo departure frame intervals at a verified 2560 × 1440 in Chrome. Set `BROWSER=webkit` for Playwright WebKit, `REPEATS=3` for three fresh launches or `FRAMES=360` to sample six seconds at 60 Hz. JSON and captures go to `BuildLocal`. |
 | `VIEW=rides Scripts/web.sh profile` | Drives the starter E233 from Tokyo to Yokohama. Measures the driver, fly, bridge and arrival views separately at 1440p. Set `TOUCH=1 BROWSER=webkit` to run with a 390 × 844 touch viewport. |
