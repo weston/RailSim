@@ -175,7 +175,7 @@ struct Mixer {std::atomic<Series> series{Series::E5};std::atomic<double> speed{0
     }
     for(int i=0;i<fleetSize;i++){
         Group category=group(Series(i));
-        int colCount=category==Group::Bullet||category==Group::Express?5:4;
+        int colCount=category==Group::Bullet?6:category==Group::Express?5:4;
         int n=0;
         for(int k=0;k<i;k++)if(group(Series(k))==category)n++;
         int row=n/colCount,col=n%colCount;
@@ -187,7 +187,7 @@ struct Mixer {std::atomic<Series> series{Series::E5};std::atomic<double> speed{0
         NSString* file=[NSString stringWithFormat:@"Art/Fleet/%s.jpg",profile.code];
         card.image=[[NSImage alloc]initWithContentsOfURL:[NSBundle.mainBundle.resourceURL URLByAppendingPathComponent:file]];
         card.imagePosition=NSImageAbove;card.imageScaling=NSImageScaleProportionallyDown;
-        card.font=[NSFont systemFontOfSize:14 weight:NSFontWeightSemibold];
+        card.font=[NSFont systemFontOfSize:category==Group::Bullet?12:14 weight:NSFontWeightSemibold];
         card.layer.masksToBounds=YES;
         card.toolTip=[NSString stringWithFormat:@"%d cars   ·   %d km/h",profile.cars,profile.speed];
         if(getenv("RAIL_SMOKE"))assert(card.image!=nil);

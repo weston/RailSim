@@ -21,6 +21,7 @@ export function rollingStock(renderer, scene) {
     active;
   const location = new T.Vector3();
   const coatingPass = { value: 1 };
+  const fireTime = { value: 0 };
   // Reflected scenery compiles a separate linear-output program. A train
   // can travel for kilometres before the first city enters a cube face.
   async function prime(samples) {
@@ -33,6 +34,7 @@ export function rollingStock(renderer, scene) {
     }
   }
   function capture(compact, t, train, s) {
+    fireTime.value = t;
     coatingPass.value = s.shift?.install?.coating ?? 1;
     wet.value = raining(s.shift) ? 1 : 0;
     lamps.value = s.shift?.sky === 2 ? 1 : s.shift?.sky === 1 ? 0.21 : 0;
@@ -82,6 +84,60 @@ export function rollingStock(renderer, scene) {
     weight.value = ready ? 1 : 0;
   }
 
+  // Moving embers behind the steam locomotive's iron doors. The rising
+  // pattern uses the paused ride clock, so it never wakes an idle viewer.
+  function hearth(s) {
+    const casting = s.name === 'FireDoor';
+    const m = casting
+      ? new T.MeshStandardMaterial({
+          name: s.name,
+          color: s.rgb,
+          metalness: s.metal,
+          roughness: s.rough,
+          side: T.DoubleSide,
+        })
+      : new T.MeshBasicMaterial({ name: s.name, toneMapped: false, side: T.DoubleSide });
+    m.customProgramCacheKey = () => s.name;
+    m.onBeforeCompile = (shader) => {
+      shader.uniforms.uHearth = fireTime;
+      shader.vertexShader =
+        'varying vec2 vCoal;\n' +
+        shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvCoal=position.yz;');
+      shader.fragmentShader =
+        'varying vec2 vCoal; uniform float uHearth;\n' +
+        shader.fragmentShader.replace(
+          '#include <opaque_fragment>',
+          `
+          float y = vCoal.y - 1.814;
+          float v = y * 32. - uHearth * 3.88;
+          float u = vCoal.x * 83. + 2.25 * sin(v * .41) + 1.8 * sin(1.2 * uHearth + y * 24.);
+          float heat = .53 + .23 * cos(u + sin(v)) + .19 * sin(v * 1.91 - u * .42) + .11 * cos(u * 1.74 + v);
+          heat += .14 * cos(y * 9.2) - .19 * smoothstep(.09, .26, abs(y));
+          ${
+            casting
+              ? `
+          vec2 p = vec2(abs(vCoal.x)-.044, y);
+          float gap = max(0., p.x) * 17.;
+          float rim = (1. - smoothstep(.235, .355, abs(y))) / (1. + gap*gap);
+          // Each casting has a row of four round draught holes.
+          float a = clamp(floor(atan(p.y, max(p.x,.0001))/.619)+.5,-1.5,1.5)*.619;
+          vec2 hole = p - .223*vec2(cos(a),sin(a));
+          float vents = 1. - smoothstep(.012,.069,length(hole));
+          float grain = fract(52.983 * fract(dot(floor(p*630.), vec2(.06711,.00584))));
+          outgoingLight *= (.81 + .22*grain) * (1.-.33*smoothstep(.261,.338,length(p)));
+          outgoingLight += vec3(.47,.071,.01)*(.71+.34*heat)*(.64*rim+.41*vents);
+          `
+              : `
+          outgoingLight = mix(vec3(.36,.012,.001), vec3(1.,.173,.007), smoothstep(.02,.46,heat));
+          outgoingLight = mix(outgoingLight, vec3(1.,.928,.442), smoothstep(.37,1.,heat));
+          `
+          }
+          #include <opaque_fragment>
+          `,
+        );
+    };
+    return m;
+  }
   function finish(s, steam = false, passing = false) {
     const window = s.name === 'Glass',
       cloth = s.name === 'Fabric',
@@ -258,5 +314,5 @@ export function rollingStock(renderer, scene) {
     texture.dispose();
     shadow.dispose();
   }
-  return { capture, prime, finish, contact, saloon, dispose };
+  return { capture, prime, finish, hearth, contact, saloon, dispose };
 }

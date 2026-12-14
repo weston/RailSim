@@ -142,7 +142,7 @@ static SCNMaterial* surface(Surface s,const Spec& paint) {
         else {
             Doors doors;
             car=[self node:buildCar(s,role,{.doors=&doors,.movingHandle=true})];
-            if(s.suburban() && role!=Car::Coach){
+            if(movingController(s,role)){
                 SCNNode* handle=[self node:masterHandle(s)];
                 handle.name=@"MasterHandle";
                 handle.simdTransform=frameMatrix(handleFrame(s,Motion{},role==Car::Tail));

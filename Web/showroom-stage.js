@@ -171,7 +171,9 @@ export function displayTrack(canvas, core, index, entry, route) {
       if (series === 'E233' && s.name === 'Ribbon') s.rgb = 0x18723e;
       if (series === 'E233' && s.name === 'Paint') s.rgb = 0xf2771d;
       let m;
-      if (['Paint', 'Ribbon', 'Body', 'Fabric', 'Glass', 'Zinc'].includes(s.name)) m = stock.finish(s, steam);
+      if (s.name === 'Hearth' || s.name === 'FireDoor') m = stock.hearth(s);
+      else if (['Paint', 'Ribbon', 'Body', 'Fabric', 'Glass', 'Zinc'].includes(s.name))
+        m = stock.finish(s, steam);
       else {
         m = new T.MeshStandardMaterial({
           name: s.name,
@@ -286,6 +288,7 @@ export function displayTrack(canvas, core, index, entry, route) {
           {
             code: series,
             speed,
+            acceleration: steam ? T.MathUtils.lerp(-1.28, 1.08, speed / entry.speed) : 0,
             from: origin,
             to: destination,
             km: route.km,

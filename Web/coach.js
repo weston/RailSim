@@ -28,6 +28,9 @@ const fittings = new Set([
   'CabSlate',
   'CabBlue',
   'CabMist',
+  'Copper',
+  'Bronze',
+  'BoilerBlack',
 ]);
 
 function fittingMaterial(group) {

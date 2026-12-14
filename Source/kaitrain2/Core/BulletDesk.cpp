@@ -16,6 +16,8 @@ ConsoleLayout consoleFor(Series id){
         case Jet500: return {CabBlue,CabSlate,CabBlue,.15,.59,.083,.218};
         case N700S: return {Console,CabSlate,Iron,.126,.355,.158,.143};
         case Bullet700: return {Iron,CabMist,Console,.067,.305,.106,.114};
+        case Bullet300: return {CabSlate,Iron,CabSlate,.118,.327,.137,.172};
+        case MaxE1: return {CabTurquoise,CabMist,Iron,.164,.464,.157,.186,true};
         case Doctor: return {Console,CabSlate,Yellow,.067,.305,.106,.114};
         case Bullet800: return {Console,Timber,Iron,.187,.39,.145,.145};
         case E5: return {CabSlate,CabMist,CabMist,.229,.625,.24,.266,true};
@@ -31,8 +33,8 @@ ConsoleLayout consoleFor(Series id){
 // a row of engraved legends. +Y faces left when seated at the controls.
 void screen(Model& parent,const Frame& plane,Series id,int n,double width){
     const bool jet=id==Series::Jet500;
-    const bool narrow=id==Series::E3 || jet || id==Series::MaxE4;
-    const bool covered=id==Series::Doctor||id==Series::Bullet700;
+    const bool narrow=id==Series::E3 || jet || id==Series::MaxE4 || id==Series::MaxE1;
+    const bool covered=id==Series::Doctor||id==Series::Bullet700||id==Series::Bullet300;
     double w=std::min(width*.5-.011,narrow?.213:.246);
     const double h=narrow?.108:.125;
     Model unit;
@@ -140,10 +142,10 @@ void bulletDesk(Model& m,const Spec& spec){
     const auto id=spec.series;
     const auto layout=consoleFor(id);
     const bool jet=id==Series::Jet500, inspection=id==Series::Doctor;
-    const bool legacy=id==Series::E3 || id==Series::E2 || id==Series::MaxE4;
+    const bool legacy=id==Series::E3 || id==Series::E2 || spec.maxSeries();
     const bool twin=jet||!layout.eastern||legacy;
     const double shift=-spec.nose()+spec.deskAdvance();
-    roundSpeedometer(m,spec,{shift+.937,.22,2.736});
+    roundSpeedometer(m,spec,{shift+.937,.22,2.736+deskRise(spec)});
     Model desk;
     undertray(desk);
 
@@ -262,6 +264,6 @@ void bulletDesk(Model& m,const Spec& spec){
             desk.box(i==0?Yellow:Display,key+V{0,0,.015},{.041,.036,.006});
         }
     }
-    m.mount(desk,{{shift,0,0}});
+    m.mount(desk,{{shift,0,deskRise(spec)}});
 }
 }

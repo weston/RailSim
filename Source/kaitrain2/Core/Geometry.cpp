@@ -69,7 +69,12 @@ PBR material(Surface id,const Spec& spec) {
         {"CabGreen",0x3d665b,.19,.429},
         {"CabSlate",0x546172,.18,.47},
         {"CabBlue",0x245081,.19,.36},
-        {"CabMist",0xa2b8ba,.14,.43}
+        {"CabMist",0xa2b8ba,.14,.43},
+        {"Copper",0xbe704a,.74,.311},
+        {"Bronze",0xd09c52,.71,.251},
+        {"BoilerBlack",0x282a2d,.49,.283},
+        {"Hearth",0xff5b0a,.09,.71,1,2.13},
+        {"FireDoor",0x9c9993,.51,.53}
     };
     static_assert(sizeof(table)/sizeof(PBR)==Count);
     PBR result=table[id];
@@ -78,6 +83,8 @@ PBR material(Surface id,const Spec& spec) {
         if(spec.steam()){result.rgb=0x202325;result.rough=.37;result.metal=.47;}
         switch(spec.series){
             case Series::E2:result.rgb=0x1b3568;break;
+            case Series::MaxE1:result.rgb=0x8eaabd;result.metal=.42;break;
+            case Series::Bullet300:result.rgb=0xf8f8f4;result.metal=.29;break;
             case Series::E5:result.rgb=0x008d83;break;
             case Series::E6:result.rgb=0xcd112b;break;
             case Series::E7:result.rgb=0x144d9b;break;

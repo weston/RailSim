@@ -28,7 +28,7 @@ export function instrumentPanel(renderer) {
     // waiting at the platform with identical readings.
     if (lastReadings && Object.keys(readings).every((key) => readings[key] === lastReadings[key])) return;
     if (
-      analogue.has(readings.code) &&
+      readings.analogue &&
       lastReadings?.code === readings.code &&
       lastReadings.from === readings.from &&
       lastReadings.to === readings.to &&

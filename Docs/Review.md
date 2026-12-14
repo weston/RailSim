@@ -1,8 +1,16 @@
-# Build review · Aobane
+# kaitrain2 build review
+
+## Fleet and 3D viewer · December 2026
+
+The [six inspection views](Fleet.md#inspect-a-train) use the same meshes as the browser rides. The [cab captures](Fleet.md#reading-the-cab) show the shop speed test in Chrome. The [wet N700S](Captures/N700S-rain.jpg) shows a WebKit ride. Cabin proportions, some equipment and the shared track gauge are adapted for the game. See the [photo references](../Art/SOURCES.md) for the real vehicles.
+
+For the WebGL batching comparison, the camera followed the train from outside on the Tokyo to Yokohama short ride. Chrome on an M4 Mac used a phone-sized 390 × 844 drawing buffer. The median number of draw calls fell from 377 to 281 on the N700S and from 268 to 216 on the E233, with the same number of triangles for each train. These measurements isolate the change in `f5f08f4`. They don't predict frame rates on an iPhone.
+
+The review entries below describe earlier builds. The Fly, factory and roster captures have been refreshed. Other historical comparisons retain the original visuals.
 
 ## Map, curves and longer trains · December 2026
 
-The [starter E233](Captures/E233-Tokyo.jpg), [16-car N700S](Captures/N700S-Tokaido.jpg) and [12-car E7](Captures/E7-Senmo.jpg) are Fly camera frames from the browser renderer. The three shots use the short Tokyo to Yokohama ride at 430 m, the Tokaido Shinkansen at 3,100 m and the Senmo Line at 2,920 m. The E7 is a player choice for that line. Rolling stock placement in kid mode is unrestricted.
+The [starter E233](Captures/E233-Tokyo.jpg), [16-car N700S](Captures/N700S-Tokaido.jpg) and [12-car E7](Captures/E7-Senmo.jpg) are Fly camera frames from the browser renderer. The three shots use the short Tokyo to Yokohama ride at 86%, the Tokaido Shinkansen at 26% and the Senmo Line at 50%. The E7 is a player choice for that line. Rolling stock placement in kid mode is unrestricted.
 
 ### First visit
 
@@ -36,7 +44,7 @@ The curves follow smoothed railway traces. The station approaches stay straight.
 
 ## Tokyo to Yokohama and the train shop · December 2026
 
-[Watch the E5 purchase](https://weston.github.io/kaitrain2/Trainworks.mp4) from a test save on the hosted game. This 1280 × 720 recording includes the purchase, the full real-time assembly with sound, and the selected ticket. In [the E4 reveal on a landscape phone](Captures/E4-delivery.jpg), the shorter playback bar leaves the nose visible. The factory uses the shared machinery described below.
+[Watch the E5 purchase](https://weston.github.io/kaitrain2/Trainworks.mp4) from a test save in the browser game. This 1280 × 720 recording includes the purchase, the full real-time assembly with sound, and the selected ticket. In [the E4 reveal on a landscape phone](Captures/E4-delivery.jpg), the shorter playback bar leaves the nose visible. The factory uses the shared machinery described below.
 
 The E233 [before](Captures/E233-seats-before.jpg) and [after](Captures/E233-seats.jpg) views use the same inspection camera down the aisle. The collar fit now leaves the chin intact and the hands rest on the lap. Distant passengers use fewer triangles from their own meshes. Four base characters still repeat. This inspection angle is outside the three kid-mode cameras.
 

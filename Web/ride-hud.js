@@ -161,11 +161,27 @@ export function createRideHud() {
             : 'ready';
     }
   }
+  // The low-mounted speedometer in the steam cab sits directly above
+  // the driving buttons. Measure the dock (including iOS safe area) once
+  // when the layout changes, never on the per-frame speed update.
+  let dock, width, height, space;
+  function insets(s) {
+    if (s.view !== 1 || !s.design.steam) return [0, 0];
+    const controls = $('rr-bottom');
+    if (!controls) return [0, 0];
+    if (controls !== dock || width !== innerWidth || height !== innerHeight) {
+      dock = controls;
+      width = innerWidth;
+      height = innerHeight;
+      space = Math.min(height * 0.27, height - dock.getBoundingClientRect().top + 10);
+    }
+    return [0, space];
+  }
   return {
     refresh,
     shrinkMap: inset.shrink,
     gallery: $('gallery'),
-    insets: () => [0, 0],
+    insets,
     get settingsOpen() {
       return paused || weather;
     },

@@ -161,6 +161,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       }`,
       });
     if (s.name === 'Panel') return panel.material;
+    if (s.name === 'Hearth' || s.name === 'FireDoor') return stock.hearth(s);
     const m = new T.MeshStandardMaterial({
       name: s.name,
       color: s.rgb,
@@ -612,13 +613,18 @@ export async function createScene(canvas, core, catalog, progress, initial) {
     // of the image. Limit the vertical field on short rides.
     const driver = latest.shift?.trip && latest.view === 1;
     const commuter = driver && (latest.shift.code === 'E233' || latest.shift.code === 'E235');
+    const steamCab = driver && latest.design.steam;
     // In portrait fit the whole left monitor between the phone edges.
     const max = !driver
       ? Infinity
       : commuter
         ? T.MathUtils.clamp((0.189 * height) / width, 0.423, 0.51)
         : 0.52;
-    const halfHeight = Math.min(max, (Math.tan((fov * Math.PI) / 360) / aspect) * (height / viewHeight));
+    const halfHeight = T.MathUtils.clamp(
+      (Math.tan((fov * Math.PI) / 360) / aspect) * (height / viewHeight),
+      steamCab ? 0.48 : 0,
+      max,
+    );
     camera.fov = (360 * Math.atan(halfHeight)) / Math.PI;
     camera.updateProjectionMatrix();
     camera.projectionMatrix.elements[8] -= left / width;

@@ -14,7 +14,7 @@ bool allowedFare(int fare){return fare>=minFare && fare<=maxFare && fare%50==0;}
 Estimate estimate(const Spec& s){
     // Seated + standing capacity. Both driving cabs displace paying passengers.
     int perCar=s.commuter()?98:s.series==Series::Sunrise?44:s.series==Series::E259?52:64;
-    int capacity=perCar*s.cars-int(s.nose()*4)+(s.series==Series::MaxE4?54*(s.cars-2):0);
+    int capacity=perCar*s.cars-int(s.nose()*4)+(s.maxSeries()?54*(s.cars-2):0);
     if(!s.conventional() && s.cars>4)capacity=bulletSeats(s);
     else if(s.freight())capacity=(s.cars-1)*(s.series==Series::EH500?38:30)+(s.series==Series::M250?16:0);
     else if(s.steam())capacity=(s.cars-1)*52;

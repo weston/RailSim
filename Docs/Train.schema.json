@@ -7,7 +7,7 @@
   "properties": {
     "version": {"const": 2},
     "series": {
-      "type": "integer", "minimum": 0, "maximum": 47,
+      "type": "integer", "minimum": 0, "maximum": 49,
       "description": "E5, E6, E7, N700S, 923, 0, 500, E4, E235, E233, E259, KiHa 40, 285, then appended train families listed by ID in Fleet.md"
     },
     "paint": {
@@ -19,7 +19,7 @@
     "speedKmh": {"type": "integer", "minimum": 60, "maximum": 500}
   },
   "oneOf": [
-    {"properties": {"series": {"enum": [0, 1, 2, 3, 4, 6, 7, 13, 15, 16, 17, 18, 19]}, "noseCm": {"minimum": 600, "maximum": 1450}}},
+    {"properties": {"series": {"enum": [0, 1, 2, 3, 4, 6, 7, 13, 15, 16, 17, 18, 19, 48, 49]}, "noseCm": {"minimum": 600, "maximum": 1450}}},
     {"properties": {"series": {"enum": [5, 14]}, "noseCm": {"minimum": 435, "maximum": 750}}},
     {"properties": {"series": {"enum": [8, 9, 10, 11, 12, 27, 28, 29, 30, 31, 41, 44, 45, 47]}, "noseCm": {"minimum": 220, "maximum": 420}}},
     {"properties": {"series": {"enum": [32, 33, 34, 35, 36, 37, 38, 39, 40, 42, 43]}, "noseCm": {"minimum": 250, "maximum": 700}}},

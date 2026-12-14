@@ -12,7 +12,7 @@ enum Surface {
     Enamel, BeamShadow, Cable, Pier, Catwalk, Highway, Beacon, DeckLamp,
     Resin, WebSteel, Cladding, Skylight, PlantGlass, PlantLight, Crane, Robot, Walkway,
     ShopSign, BayMark, Snow, Rime, Ice, River, Reed, DriftShade, Girder, Carmine,
-    CabTurquoise, CabGreen, CabSlate, CabBlue, CabMist, Count
+    CabTurquoise, CabGreen, CabSlate, CabBlue, CabMist, Copper, Bronze, BoilerBlack, Hearth, FireDoor, Count
 };
 struct PBR { const char* name; unsigned rgb; float metal,rough,alpha=1,glow=0; const char* map=""; };
 PBR material(Surface id,const Spec& spec);
@@ -32,6 +32,9 @@ struct Model {
     size_t triangles()const;
 };
 enum class Car { Lead, Coach, Tail };
+inline bool movingController(const Spec& s,Car role){
+    return (s.suburban() && role!=Car::Coach) || (s.steam() && role==Car::Lead);
+}
 inline Car roleOf(const Spec& s,int i){
     return i==0?Car::Lead:i==s.cars-1?Car::Tail:Car::Coach;
 }
@@ -48,9 +51,12 @@ inline bool drivingCab(const Spec& s,Car role,bool oneWay){
 // Paired leaves share two transforms on a commuter car. Single sliding
 // panels move toward the saloon from one or both ends of the car.
 using Doors=std::array<Model,2>;
+inline bool hasDecks(const Spec& s,Car role){
+    return s.maxSeries() || (s.splitLevel() && role==Car::Coach);
+}
 inline int doorGroups(const Spec& s,Car role){
     if(s.locomotive())return role==Car::Lead?1:0;
-    return s.conventional() || (s.splitLevel() && role==Car::Coach)?2:1;
+    return s.conventional() || hasDecks(s,role)?2:1;
 }
 inline int localEntries(const Spec& s){return s.series==Series::Ginza?3:4;}
 // A positive distance from the cab end, before reversing the tail car.
@@ -60,9 +66,9 @@ inline double localEntry(const Spec& s,Car role,int i){
 }
 // Door centres in the finished car, after turning the last cab around.
 inline double entryCenter(const Spec& s,Car role,int i){
-    const bool stairs=role==Car::Coach && s.splitLevel();
+    const bool stairs=hasDecks(s,role);
     double depth=s.commuter()?localEntry(s,role,i):
-                 i?s.length()-(stairs?1.15:1.48):stairs?1.15:role==Car::Coach?1.6:-s.door();
+                 i?s.length()-(stairs?1.15:1.48):role==Car::Coach?(stairs?1.15:1.6):-s.door();
     return role==Car::Tail?depth-s.length():-depth;
 }
 struct CarBuild {

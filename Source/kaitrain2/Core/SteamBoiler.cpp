@@ -431,7 +431,7 @@ void frameWindow(Model& m,const Spec& s,int k){
 }
 
 
-void backhead(Model& m,const Spec& s,int side){
+void sideInstrument(Model& m,const Spec& s,int side){
     double L=s.nose();
     // Speedometer at the driver's seat, static pressure dial opposite.
     V center=speedDial(s)+V{.021,0,0};
@@ -456,32 +456,19 @@ void backhead(Model& m,const Spec& s,int side){
     for(double z:{2.681,2.785,2.888,3.035,3.52})
         bolt(m,{-L-.074,side*1.394,z},forward*(-1.),.017);
     V base=center+V{.076,0,-.153};
-    m.tube(Stripe,base,base-V{0,0,.661},.022,9);
-    m.tube(Stripe,base+V{0,0,.021},base-V{0,0,.058},.043,6);
+    const V foot{base.x,base.y,1.282};
+    m.tube(Copper,base,foot,.022,9);
+    m.tube(BoilerBlack,foot,foot+V{0,0,.026},.069,12);
+    m.tube(Bronze,foot+V{0,0,.024},foot+V{0,0,.071},.043,6);
+    m.tube(Bronze,base+V{0,0,.021},base-V{0,0,.058},.043,6);
     m.tube(Iron,base-V{0,0,.104},base-V{0,0,.144},.029,8);
     m.box(Paint,{-L-.059,1.041*side,2.474},{.046,.656,.068});
-    for(int j=0;j<3;j++){
-        const double y=side*(.423+j*.134),z=2.521+.063*j;
-        V pivot{-L-.142,y,z};
-        m.tube(Stripe,{-L-.13,y,1.36},{-L-.13,y,2.821},.022,9);
-        m.tube(Iron,{-L-.13,y,2.786},{-L-.13,y,2.849},.037,8);
-        m.tube(Stripe,{-L-.138,y,2.833},{-L+.025,y,2.833},.026,8);
-        m.tube(Stripe,pivot+forward*.047,pivot-forward*.076,.051,12);
-        m.tube(Alloy,pivot-forward*.076,pivot-forward*.115,.039,6);
-        V grip=pivot+V{-.326,.024*side,.049*j};
-        m.tube(Iron,pivot,grip,.018);
-        m.tube(Oak,grip+forward*.051,grip-forward*.078,.034,12);
-        m.tube(Stripe,grip+forward*.061,grip+forward*.049,.036,12);
+    m.box(BoilerBlack,{-L-.108,1.041*side,2.469},{.128,.108,.062});
+    for(double z:{1.632,2.041}){
+        V pin{base.x,base.y,z};
+        m.tube(Iron,pin+V{0,0,.023},pin-V{0,0,.023},.037,12);
+        m.tube(Alloy,pin,pin+forward*.061,.015,9);
     }
-    // Handwheel just inside the driver's sight line.
-    V boss{-L-.191,side*.578,2.995};
-    m.tube(Stripe,boss,boss+forward*.17,.033);
-    for(int i=0;i<24;i++){
-        auto point=[&](int j){return boss+V{0,.102*std::cos(j*pi/12.),.102*std::sin(j*pi/12.)};};
-        m.tube(Rust,point(i),point(i+1),.013,6);
-        if(i%6==0)m.beam(Iron,boss,point(i),.016,.013);
-    }
-    bolt(m,boss,forward*(-1.),.019);
 }
 } // namespace
 
@@ -492,7 +479,7 @@ void steamCab(Model& m,const Spec& s){
     }
     for(int k:{-1,1}){
         frameWindow(m,s,k);
-        backhead(m,s,k);
+        sideInstrument(m,s,k);
     }
 }
 }
