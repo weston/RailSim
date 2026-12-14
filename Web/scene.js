@@ -11,7 +11,7 @@ import { streaming } from './stream.js';
 import { strait } from './strait.js';
 import { trainworks } from './trainworks.js';
 import { seating } from './seating.js';
-import { chairs } from './coach.js';
+import { chairs, coachBatches } from './coach.js';
 import { passengers } from './travellers.js';
 import { loadFaces } from './portraits.js';
 import { interchange } from './platform.js';
@@ -294,19 +294,9 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       local.push(mat);
       return mat;
     });
-    // The bridge reuses each coach type. Clone only the transform nodes,
-    // keeping a single copy of its interleaved buffers on both CPU and GPU.
-    const templates = new Map();
-    function pieceFor(parts) {
-      let template = templates.get(parts);
-      if (!template) {
-        template = model(parts, materials);
-        templates.set(parts, template);
-      }
-      return template.clone();
-    }
-    for (const car of core.assemble(slot)) {
-      const body = pieceFor(car.body);
+    const batches = coachBatches(group, (parts) => model(parts, materials), manufacturing);
+    for (const [carIndex, car] of core.assemble(slot).entries()) {
+      const body = batches.piece(car.body, carIndex);
       group.add(body);
       coaches.push({ body, anchors: car.seats, chairs: car.chairs, width: car.width, length });
       nodes.push(body);
@@ -318,14 +308,14 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       if (car.driverRadius) steam = exhaust(body, car.driverRadius, sun, local);
       if (car.wiper) wiper = installWiper(body, car.wiper, materials);
       stock.contact(body, length);
-      const trucks = car.trucks ? pieceFor(car.trucks) : null;
+      const trucks = car.trucks ? batches.piece(car.trucks, carIndex) : null;
       if (trucks) {
         coaches.at(-1).trucks = trucks;
         body.add(trucks);
       }
       let index = 0;
       for (const part of car.parts) {
-        const piece = pieceFor(part);
+        const piece = batches.piece(part, carIndex, body);
         (trucks && index++ < car.axles ? trucks : body).add(piece);
         nodes.push(piece);
       }
@@ -333,6 +323,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
     const destination = shonan ? latest.shift.destination : null;
     if (shonan) shonanCab(coaches[0].body, latest.shift, local);
     for (const node of nodes) node.matrixAutoUpdate = false;
+    batches.finish();
     const focus = new T.Vector3();
     const seats = seating(
       coaches.map((v) => v.anchors),
@@ -380,6 +371,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
           }
         }
         rain.windows(glass, frames[0], wiper, spec.nose / 100);
+        batches.update();
         chairsLOD?.update(eye, frames[0], compact, latest);
         const { shift, trains, active, seatCar, seatIndex } = latest;
         const count = shift ? (slot === 0 ? flow.onboard : shift.loads?.[slot - 1]) : trains[slot - 1]?.load;
@@ -390,6 +382,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       },
       dispose() {
         chairsLOD?.dispose();
+        batches.dispose();
         root.remove(group);
         const buffers = new Set();
         group.traverse((node) => {

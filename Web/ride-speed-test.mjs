@@ -50,6 +50,9 @@ export async function rideSpeeds(page, engine) {
       }
       if (offset !== frames.length || !frames.every(Number.isFinite)) throw Error('Missing poses ' + m.code);
       if (m.family === 0) {
+        const axle = cars[0].parts[0];
+        if (cars.some((c) => c.parts.length < 4 || c.parts.slice(0, 4).some((p) => p !== axle)))
+          throw Error('Wheelset template lost on ' + m.code);
         const places = cars.reduce((sum, c) => sum + c.seats.length / 4, 0);
         if (!core.sit(cars.length - 1, 0) || places !== m.rideCapacity)
           throw Error(m.code + ' seating ' + places + ' vs ' + m.rideCapacity);

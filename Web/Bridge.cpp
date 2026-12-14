@@ -352,6 +352,7 @@ val assemble(int slot) {
     auto& train=assemblies[slot];
     auto cars=val::array();
     auto plain=val::undefined(),powered=val::undefined();
+    std::map<double,val> axles;
     for (int i=0;i<s.cars;++i) {
         Car role=roleOf(s,i);
         // Space two collectors along a long set instead of duplicating
@@ -367,7 +368,12 @@ val assemble(int slot) {
         gear=mechanism(s,role);
         auto moving=val::array();
         int index=0;
-        for (auto& part:gear) moving.set(index++,mesh(part.mesh()));
+        for (auto& part:gear){
+            if(part.kind==Part::Axle){
+                if(!axles.contains(part.radius))axles.emplace(part.radius,mesh(part.mesh()));
+                moving.set(index++,axles.at(part.radius));
+            }else moving.set(index++,mesh(part.mesh()));
+        }
         if (!i) moving.set(index++,mesh(buildDoor(s)));
         if (role!=Car::Coach) moving.set(index++,mesh(buildPointer()));
         auto& seats=train.seats[int(role)];

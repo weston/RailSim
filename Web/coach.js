@@ -2,6 +2,106 @@ import * as T from 'three';
 import { Sculpt } from './sculpt.js';
 import { stationNames } from './wayfinding.js';
 
+// Share GPU draws across repeated coach shells and wheelsets. Restrict a
+// batch to nearby cars so a cab or a shadow pass can still cull the rest.
+// Each matrix is the physical pose of one car or one independently spinning
+// axle. Keep windows as individual meshes for sorting and the rain shader.
+export function coachBatches(train, build, manufacturing) {
+  const templates = new Map(),
+    finishes = new Map(),
+    batches = [],
+    placed = new T.Sphere(),
+    world = new T.Matrix4();
+  // Keep separate program state for the instanced shader variant. The
+  // original textures, reflection uniforms and tunnel lighting stay shared.
+  function batchMaterial(material) {
+    if (!finishes.has(material)) {
+      const copy = material.clone();
+      copy.onBeforeCompile = material.onBeforeCompile;
+      copy.customProgramCacheKey = material.customProgramCacheKey;
+      finishes.set(material, copy);
+    }
+    return finishes.get(material);
+  }
+  function batch(shape, poses) {
+    const meshes = [],
+      bounds = new T.Sphere(),
+      local = new T.Sphere();
+    for (const part of shape.children) {
+      if (part.material.transparent) continue;
+      if (poses.length === 1) {
+        poses[0].node.add(part.clone());
+        continue;
+      }
+      // Give each instance matrix a stable WebGL vertex array while reusing
+      // the template's vertex and index buffers across the entire train.
+      const geometry = new T.BufferGeometry();
+      geometry.attributes = part.geometry.attributes;
+      geometry.index = part.geometry.index;
+      const mesh = new T.InstancedMesh(geometry, batchMaterial(part.material), poses.length);
+      // All materials follow the same transforms. Cull them together using
+      // the full shape, even after a move of the floating rail origin.
+      if (!part.geometry.boundingSphere) part.geometry.computeBoundingSphere();
+      geometry.boundingSphere = part.geometry.boundingSphere;
+      local.union(part.geometry.boundingSphere);
+      mesh.boundingSphere = bounds;
+      mesh.castShadow = part.castShadow;
+      mesh.receiveShadow = part.receiveShadow;
+      if (meshes.length) mesh.instanceMatrix = meshes[0].instanceMatrix;
+      else mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
+      meshes.push(mesh);
+      train.add(mesh);
+    }
+    if (meshes.length) batches.push({ poses, meshes, bounds, local });
+  }
+  return {
+    piece(parts, car, body) {
+      let template = templates.get(parts);
+      if (!template) {
+        template = { shape: build(parts), copies: [] };
+        templates.set(parts, template);
+      }
+      // The factory lifts each shell away from its trucks during assembly.
+      if (manufacturing) return template.shape.clone();
+      const node = new T.Group();
+      for (const part of template.shape.children) if (part.material.transparent) node.add(part.clone());
+      template.copies.push({ node, body, car });
+      return node;
+    },
+    finish() {
+      for (const { shape, copies } of templates.values()) {
+        for (let first = 0; first < copies.length; ) {
+          // Leave the lead car separate to avoid drawing trailing wheelsets
+          // when looking out the windscreen.
+          const stop = copies[first].car === 0 ? 1 : copies[first].car + 4;
+          let end = first + 1;
+          while (end < copies.length && copies[end].car < stop) end++;
+          batch(shape, copies.slice(first, end));
+          first = end;
+        }
+      }
+      templates.clear();
+    },
+    update() {
+      for (const { poses, meshes, bounds, local } of batches) {
+        const batch = meshes[0];
+        bounds.makeEmpty();
+        for (let i = 0; i < poses.length; i++) {
+          const { node, body } = poses[i];
+          const transform = body ? world.multiplyMatrices(body.matrix, node.matrix) : node.matrix;
+          batch.setMatrixAt(i, transform);
+          bounds.union(placed.copy(local).applyMatrix4(transform));
+        }
+        batch.instanceMatrix.needsUpdate = true;
+      }
+    },
+    dispose() {
+      for (const { meshes } of batches) for (const mesh of meshes) mesh.dispose();
+      for (const material of finishes.values()) material.dispose();
+    },
+  };
+}
+
 // Tray, patent latch, two-piece shell, power socket and a draped linen
 // headrest cover, all batched with the moquette into one instanced seat.
 export function passengerChair(detail) {
