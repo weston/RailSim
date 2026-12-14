@@ -179,7 +179,7 @@ export async function rideSpeeds(page, engine) {
       if (offset !== frames.length || !frames.every(Number.isFinite)) throw Error('Missing poses ' + m.code);
       // One board batch per train. Exercise both sides and the reversed
       // cab with deliberately different headings and a floating origin.
-      if (m.family === 0 || m.family === 2) {
+      if (m.family !== 1 && !m.freight && m.code !== 'Stars') {
         const train = new Group(),
           local = [];
         const coaches = cars.map((car) => ({ ...car, body: new Group() }));
@@ -197,7 +197,8 @@ export async function rideSpeeds(page, engine) {
           let seen = 0;
           for (const car of coaches) {
             inv.copy(car.body.matrix).invert();
-            const last = seen + 8 * (2 + (car.entries?.length ?? 1));
+            const markers = car.entries ? 2 + car.entries.length : 2 * car.singleDoors.length + 1;
+            const last = seen + 8 * markers;
             for (; seen < last; seen++) {
               p.fromBufferAttribute(pos, seen).applyMatrix4(inv);
               const side = seen % 8 < 4 ? -1 : 1;
@@ -211,6 +212,14 @@ export async function rideSpeeds(page, engine) {
                 )
               )
                 throw Error('Detached side board on ' + m.code);
+              // A sliding single door occupies its full width and sweeps
+              // another 1.346 m. All signs must be visible throughout.
+              if (
+                car.singleDoors &&
+                p.z > 1.24 && p.z < 3.5 &&
+                car.singleDoors.some((x) => Math.abs(p.x - x) < 2)
+              )
+                throw Error('Door obscures a side board on ' + m.code);
             }
           }
           if (seen !== pos.count) throw Error('Unassigned side board on ' + m.code);

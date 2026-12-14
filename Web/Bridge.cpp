@@ -434,14 +434,12 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         }
         auto item=object({{"body",mesh(body,true)},{"parts",moving},
                           {"chairs",val(chairs)},{"width",val(s.halfWidth()/1.65)}});
-        if(s.commuter() || (shop && !s.locomotive())){
+        if(!s.locomotive()){
             auto openings=val::array();
             const int count=s.commuter()?localEntries(s):doorGroups(s,role);
             for(int j=0;j<count;j++)openings.set(j,entryCenter(s,role,j));
             item.set(s.commuter()?"entries":"singleDoors",openings);
-        }
-        if(!s.conventional() || s.series==Series::KiHa40){
-            item.set("doorCenter",entryCenter(s,role,0));
+            item.set("upperWindows",hasDecks(s,role) || s.series==Series::Sunrise);
         }
         if(i==0&&s.steam())item.set("driverRadius",steamLayout(s.series).radius);
         if(splitTrucks){

@@ -359,7 +359,8 @@ export async function createScene(canvas, core, catalog, progress, initial) {
         width: car.width,
         length,
         entries: car.entries,
-        doorCenter: car.doorCenter,
+        singleDoors: car.singleDoors,
+        upperWindows: car.upperWindows,
       });
       nodes.push(body);
       glass.push(
@@ -385,7 +386,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       }
     }
     const currentStop = () =>
-      (sign || entry.family === 0) && latest.shift?.trip
+      (coaches[0]?.entries || coaches[0]?.singleDoors) && latest.shift?.trip
         ? scenicService
           ? latest.shift.origin
           : latest.shift.destination

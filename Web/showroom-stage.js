@@ -233,7 +233,8 @@ export function displayTrack(canvas, core, index, entry, route) {
         length: body,
         width: car.width,
         entries: car.entries,
-        doorCenter: car.doorCenter,
+        singleDoors: car.singleDoors,
+        upperWindows: car.upperWindows,
       });
       stock.contact(shell, body);
       for (const part of car.parts) {
