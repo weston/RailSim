@@ -1,23 +1,27 @@
 import * as T from 'three';
+import { backdrop } from './backdrop.js';
+import { daylight } from './underground.js';
 import { file } from './files.js';
 import { terrainGrid } from './survey.js';
 import { cameraLocation, mercator, readHeights } from './geography.js';
 
 // Render the distant landscape behind the metre-scale railway, without
-// sacrificing precision at the cab's 35 mm near plane. Rings run from
-// far to near. Along any sight line every nearer ridge covers the last.
+// sacrificing precision at the cab's 35 mm near plane. Draw outside in.
+// Stretch the rings along the whole railway on short trips. The innermost
+// row closes on a line below the tracks, even when flying over a bridge.
 function rings(columns, rows) {
   const points = new Float32Array((columns + 1) * (rows + 1) * 3),
     indices = [];
   const step = Math.log(1 + 90000 / 1600) / rows;
   for (let j = 0; j <= rows; j++) {
-    const distance = 180 + 1600 * Math.expm1(step * (rows - j));
+    const distance = 1600 * Math.expm1(step * (rows - j));
     for (let i = 0; i <= columns; i++) {
       const n = j * (columns + 1) + i,
-        angle = (i * Math.PI * 2) / columns;
+        angle = ((i % columns) * Math.PI * 2) / columns,
+        along = Math.max(-1, Math.min(1, Math.cos(angle) * 1.5));
       points[n * 3] = distance * Math.cos(angle);
       points[n * 3 + 1] = distance * Math.sin(angle);
-      points[n * 3 + 2] = distance;
+      points[n * 3 + 2] = along * (1.5 - 0.5 * along * along);
       if (j && i) {
         const before = n - columns - 1;
         indices.push(before - 1, before, n, n, before - 1, n - 1);
@@ -31,6 +35,9 @@ function rings(columns, rows) {
 }
 
 const common = `
+#ifdef HORIZON_PASS
+  #include <tonemapping_pars_fragment>
+#endif
 uniform sampler2D uSky;
 uniform vec3 uSun;
 uniform vec3 uLight;
@@ -55,9 +62,21 @@ vec3 air(vec3 direction){
 }
 // Mesh fog is applied after tone mapping. A matching horizon band keeps
 // fully obscured buildings from leaving silhouettes in the storm sky.
-vec3 stormHaze(vec3 rgb,vec3 ray){
+vec4 atmosphere(vec3 rgb,vec3 ray){
+  // The distant pass is an 8-bit display image. Reflection cameras still
+  // need scene-linear light and the main camera uses the usual ACES curve.
+  #ifdef HORIZON_PASS
+    rgb=sRGBTransferOETF(vec4(ACESFilmicToneMapping(rgb),1.)).rgb;
+    vec3 fog=sRGBTransferOETF(vec4(uFog,1.)).rgb;
+  #else
+    #ifdef TONE_MAPPING
+      rgb=toneMapping(rgb);
+    #endif
+    rgb=linearToOutputTexel(vec4(rgb,1.)).rgb;
+    vec3 fog=linearToOutputTexel(vec4(uFog,1.)).rgb;
+  #endif
   float layer=smoothstep(.31,.6,max(uMist,uRain))*(1.-smoothstep(.29,.56,abs(ray.y)));
-  return mix(rgb,linearToOutputTexel(vec4(uFog,1.)).rgb,layer);
+  return vec4(mix(rgb,fog,layer),1.);
 }
 `;
 const skyVertex = `
@@ -102,10 +121,7 @@ void main(){
   }else {
     color=mix(color,uZenith*.38,smoothstep(0.,.55,-ray.y));
   }
-  gl_FragColor=vec4(color,1.);
-  #include <tonemapping_fragment>
-  #include <colorspace_fragment>
-  gl_FragColor.rgb=stormHaze(gl_FragColor.rgb,ray);
+  gl_FragColor=atmosphere(color,ray);
 }
 `;
 
@@ -116,8 +132,8 @@ uniform vec3 uCentre,uDetail;
 uniform vec2 uDetailSize;
 uniform vec3 uTrain;
 uniform float uBase;
+uniform vec3 uSpan;
 varying vec3 vPoint,vNormalGeo,vGeo;
-varying float vHeight,vDepth;
 float terrain(vec2 back){
   vec2 p=uCentre.xy+back*uCentre.z;
   float h=max(0.,texture2D(uLand,p/2048.).r*3060.-12.);
@@ -131,25 +147,30 @@ float terrain(vec2 back){
   return h;
 }
 void main(){
+  vec2 forward=uRotation;
+  vec2 right=vec2(forward.y,-forward.x);
   vec2 xy=position.xy;
-  float radius=position.z;
+  float radius=length(xy);
+  if(uSpan.x>0.){
+    // The local rail axes are fixed in the geographic survey. Keep the
+    // clearance, height samples and normals fixed in this same frame.
+    vec2 rail=xy+vec2(position.z*uSpan.x,0.);
+    xy=forward*rail.x+right*rail.y;
+    radius=length(max(abs(rail)-uSpan.xy,0.));
+  }
   vec2 map=vec2(xy.x,-xy.y);
   float h=terrain(map);
   float nstep=70.+min(radius*.004,100.);
   float east=terrain(map+vec2(nstep,0.))-terrain(map-vec2(nstep,0.));
   float south=terrain(map+vec2(0.,nstep))-terrain(map-vec2(0.,nstep));
   vec2 slope=vec2(east,-south)*(-.5/nstep);
-  vec2 forward=uRotation;
-  vec2 right=vec2(forward.y,-forward.x);
   vNormalGeo=vec3(dot(forward,slope),1.,dot(right,slope));
   float base=mix(uBase,h,smoothstep(280.,2100.,radius));
   float drop=radius*radius/12742000.;
   float height=base-uBase-drop;
-  height=mix(-36.,height,smoothstep(145.,650.,radius));
-  vPoint=vec3(dot(forward,xy),height,dot(right,xy))+uTrain-cameraPosition;
+  height=mix(uSpan.z-36.,height,smoothstep(145.,650.,radius));
+  vPoint=vec3(dot(forward,xy),height,dot(right,xy))+(uTrain-cameraPosition);
   vGeo=vec3(map*uCentre.z+uCentre.xy,h);
-  vHeight=h;
-  vDepth=radius;
   vec4 clip=projectionMatrix*vec4(mat3(viewMatrix)*vPoint,1.);
   gl_Position=clip.xyww;
 }
@@ -160,11 +181,10 @@ const ridgeFragment =
   `
 uniform vec2 uApex;
 varying vec3 vPoint,vNormalGeo,vGeo;
-varying float vHeight,vDepth;
 void main(){
   vec3 ray=normalize(vPoint);
   vec3 normal=normalize(vNormalGeo);
-  float height=vHeight;
+  float height=vGeo.z;
   float light=max(dot(normal,uSun),0.);
   vec2 uv=vGeo.xy*900.;
   vec2 gullies=uv*.0026+height*.002;
@@ -208,16 +228,14 @@ void main(){
     color=mix(sea*(.53+direct*.44)*(1.-.91*uNight),color,smoothstep(0.,1.,height));
   }
   float hazeLength=mix(mix(33400.,10100.,uRain),1200.,uMist);
+  float vDepth=length(vPoint.xz);
   float extinction=(vDepth+1200.)/hazeLength;
   extinction*=1.-.54*smoothstep(340.,3000.,height);
   float aerial=1.-exp(-extinction);
   float haze=smoothstep(53000.,88000.,vDepth);
   vec3 farAir=mix(air(ray),uZenith*vec3(.65,1.04,1.10),.66*(1.-uGold)*(1.-uMist));
   color=mix(color,farAir,max(aerial,haze));
-  gl_FragColor=vec4(color,1.);
-  #include <tonemapping_fragment>
-  #include <colorspace_fragment>
-  gl_FragColor.rgb=stormHaze(gl_FragColor.rgb,ray);
+  gl_FragColor=atmosphere(color,ray);
 }
 `;
 
@@ -247,7 +265,8 @@ export function horizon(scene, sky, { map, japan, fuji }) {
   bind('uFog', scene.fog.color);
   const centre = bind('uCentre', new T.Vector3()),
     detail = bind('uDetail', new T.Vector3()),
-    train = bind('uTrain', new T.Vector3()),
+    anchor = bind('uTrain', new T.Vector3()),
+    span = bind('uSpan', new T.Vector3()),
     rotation = bind('uRotation', new T.Vector2()),
     base = bind('uBase', 0),
     sun = bind('uSun', new T.Vector3()),
@@ -279,6 +298,7 @@ export function horizon(scene, sky, { map, japan, fuji }) {
   const high = rings(912, 164),
     low = rings(432, 96);
   const mountains = mesh(high, ridgeVertex, ridgeFragment, 9001);
+  const distance = backdrop(scene, [skyDome, mountains]);
   const underground = new T.Color(0x101722);
   let shift, locate;
   const altitudes = (uv) => {
@@ -291,14 +311,24 @@ export function horizon(scene, sky, { map, japan, fuji }) {
     const h = (a, b) => Math.max(0, japan.image.data[(j + b) * 2048 + i + a] * 12 - 12);
     return (1 - fy) * ((1 - fx) * h(0, 0) + fx * h(1, 0)) + fy * ((1 - fx) * h(0, 1) + fx * h(1, 1));
   };
-  function sync(s, compact) {
+  function sync(s, compact, roadside) {
     if (s.shift !== shift) {
       shift = s.shift;
+      span.value.set(0, 0, 0);
+      if (shift?.short) {
+        // Enclose bends and grades as well as the leading and trailing
+        // cameras. Read the fixed corridor only once, outside the frame loop.
+        span.value.x = shift.km * 500 + 240;
+        for (let i = 0; i < shift.profile.length; i++) {
+          const p = roadside(i);
+          span.value.y = Math.max(span.value.y, Math.abs(p[2]));
+          span.value.z = Math.min(span.value.z, p[3]);
+        }
+      }
       locate = shift?.path ? cameraLocation(shift) : null;
     }
     mountains.geometry = compact ? low : high;
-    const i = Math.floor(s.position / 160);
-    const visible = !!locate && [-2, -1, 0, 1, 2].some((d) => shift.profile[i + d]?.[2] !== 2);
+    const visible = distance.light(locate ? daylight(shift.profile, s.position) : 0);
     skyDome.visible = mountains.visible = visible;
     // Switching from the procedural sky to an equirectangular background
     // forces a cube conversion and new shaders on the first tunnel frame.
@@ -306,17 +336,18 @@ export function horizon(scene, sky, { map, japan, fuji }) {
   }
   function update(s, pose, source, time) {
     if (!skyDome.visible) return;
-    // Pose is relative to the current streaming cell. Remove the same
-    // origin used by the track before looking up the terrain below it.
-    const x = Math.floor(s.position / 160) * 160 + pose[15];
-    const { point, heading, origin } = shift.short ? locate(x, pose[16]) : locate(s.position);
+    // Only rebase the fixed midpoint with the railway. Sampling the DEM
+    // beneath the moving engine made even stationary viewpoints drift.
+    const middle = shift.km * 500;
+    const { point, heading } = locate(shift.short ? middle : pose[1]);
     const co = mercator(point),
       near = mercator(point, 11, map.x, map.y);
     centre.value.fromArray(co);
     detail.value.fromArray(near);
-    train.value.set(pose[15], origin ? 0 : pose[17], -pose[16]);
+    if (shift.short) anchor.value.set(middle - Math.floor(s.position / 160) * 160, 0, 0);
+    else anchor.value.set(pose[15], pose[17], -pose[16]);
     rotation.value.set(Math.cos(heading), Math.sin(heading));
-    base.value = altitudes(origin ? mercator(origin) : co);
+    base.value = altitudes(co);
     clock.value = time;
     const key = shift.sky;
     winter.value = shift.wetland || key === 5 ? 1 : 0;
@@ -330,5 +361,5 @@ export function horizon(scene, sky, { map, japan, fuji }) {
     light.value.copy(source.color).multiplyScalar(source.intensity * 0.44);
     sun.value.subVectors(source.position, source.target.position).normalize();
   }
-  return { sync, update };
+  return { sync, update, fade: distance.fade, render: distance.render };
 }

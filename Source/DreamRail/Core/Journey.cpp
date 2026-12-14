@@ -23,6 +23,11 @@ double enclosed(const Corridor* line,double position){
     const double u=std::clamp((160.-distance)/124.,0.,1.);
     return u*u*(3.-2.*u);
 }
+// The vault falls away on both sides of the railway. Keep a margin for
+// the spring line fittings and the camera's near plane on banked views.
+V inBore(const Frame& tube,double side,double height){
+    return tube.point({0,std::clamp(side,-3.69,3.69),std::clamp(height,1.37,4.78)});
+}
 // A cosine easement keeps the station tangent and limits grade to 1.1%.
 V center(double s,const Corridor* line) {
     if(line)return line->point(s);
@@ -375,13 +380,22 @@ Camera Journey::camera()const {
         // A bounded local flight volume follows the selected train even
         // while the streamed corridor changes coordinate origin.
         auto position=f.point(drone);
+        auto gaze=f.forward*dir.x+f.left*dir.y+f.up*dir.z;
         const double at=displayMotion().position+drone.x;
         if(const double blend=enclosed(line,at);blend>0){
             const auto tube=track(at,line);
-            const auto confined=tube.point({0,std::clamp(drone.y,-4.5,4.5),std::clamp(drone.z,1.07,6.28)});
+            const auto confined=inBore(tube,drone.y,drone.z);
+            const auto focus=f.point({-11.,0,1.8});
+            const auto original=(focus-position).unit();
             position=position+(confined-position)*blend;
+            // Preserve the framing of the lead car as the camera moves
+            // inwards. Leave the view alone if the player is looking away.
+            const auto target=focus-position;
+            const double lock=std::clamp((.48-(original-gaze).norm())/.28,0.,1.);
+            const double distance=std::clamp((target.norm()-3.)/6.,0.,1.);
+            gaze=(gaze+(target.unit()-original)*(lock*lock*(3.-2.*lock)*distance)).unit();
         }
-        return {position,position+f.forward*dir.x+f.left*dir.y+f.up*dir.z,lens};
+        return {position,position+gaze,lens};
     }
     if(view==View::Walk){
         if(!onboard && !line)return {eye,eye+dir,70};
@@ -417,8 +431,10 @@ Camera Journey::camera()const {
         V position=focus+(f.forward*dir.x+f.left*dir.y+f.up*dir.z)*(25.-3.*blend);
         if(blend>0){
             auto frame=track(at-(train.locomotive()?8.9:5.)+dir.x*22.,line);
-            position.y=std::lerp(position.y,std::clamp(position.y,frame.origin.y-4.5,frame.origin.y+4.5),blend);
-            position.z=std::lerp(position.z,std::clamp(position.z,frame.origin.z+1.48,frame.origin.z+6.3),blend);
+            const auto p=position-frame.origin;
+            auto component=[&](V axis){return p.x*axis.x+p.y*axis.y+p.z*axis.z;};
+            const auto safe=inBore(frame,component(frame.left),component(frame.up));
+            position=position+(safe-position)*blend;
         }
         const double open=line&&line->outing?34.:43.;
         return {position,focus,std::lerp(open,56.,blend)};

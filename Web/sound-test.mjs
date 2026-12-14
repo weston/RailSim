@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { bands, darkness } from './underground.js';
+import { bands, darkness, daylight } from './underground.js';
 import { portalLocation } from './wayfinding.js';
 import { perspective } from './acoustics.js';
 import { profile } from './survey.js';
@@ -32,9 +32,22 @@ export function tunnelChecks(models) {
   assert.equal(lights[15], 2400);
   assert.equal(lights[12], 2400);
   assert.equal(darkness(segments, entry - 1), 0);
+  assert.equal(darkness(segments, entry), 0);
+  assert.ok(darkness(segments, entry + 0.001) < 1e-7);
+  assert.ok(darkness(segments, entry + 3200 - 0.001) < 1e-7);
   assert.ok(darkness(segments, entry + 9) > 0.4 && darkness(segments, entry + 9) < 0.6);
   assert.equal(darkness(segments, entry + 200), 1);
   assert.equal(darkness(segments, entry + 3200), 0);
+  for (const [metres, light] of [
+    [0, 1],
+    [320, 1],
+    [480, 0.5],
+    [640, 0],
+    [1600, 0],
+  ]) {
+    assert.equal(daylight(segments, entry + metres), light);
+    assert.equal(daylight(segments, entry + 3200 - metres), light);
+  }
   const frame = new Float32Array(19);
   frame[3] = frame[8] = frame[13] = 1;
   const state = {

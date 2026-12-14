@@ -162,6 +162,30 @@ static void checkCameraRide(){
             prev=next;
         }
     }
+    // Check the curved lining itself. A rectangular camera clamp can
+    // put the fly camera outside the arch, looking straight at concrete.
+    for(int tracks:{1,2}){
+        path.tracks=tracks;
+        Journey j;
+        j.onboard=true;
+        j.line=&path;
+        j.run.position=1000;
+        j.change(View::Fly);
+        for(int x=1060;x<1580;x++){
+            j.run.position=x;
+            const auto cam=j.camera();
+            const auto toward=(j.car(0).point({-11.,0,1.8})-cam.eye).unit();
+            assert(dot(toward,cam.target-cam.eye)>.99999);
+            const double s=x+j.drone.x;
+            if(s<1280 || s>1440)continue;
+            const auto tube=track(s,&path);
+            const auto p=cam.eye-tube.origin;
+            const double offset=dot(p,tube.left)-(tracks==2?6.:0.);
+            const double r=tracks==2?11.93:5.94;
+            const double ceiling=2.92+6.05*std::sqrt(1.-offset*offset/(r*r));
+            assert(ceiling>dot(p,tube.up)+.55);
+        }
+    }
 }
 static void checkTrainworks(){
     size_t triangles=0;
