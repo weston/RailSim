@@ -59,7 +59,8 @@ export const north = {
     bends:[[16,-7,5],[30,3,-7],[43,8,2],[53,2,0],[66,2,0],[78,-11,10],[89,4,-5]],
     places:[[0,'city'],[9,'homes'],[23,'fields'],[34,'grain'],[43,'canola'],[55,'river'],[62,'canola'],[75,'cedars'],[78,'mirrorPond'],[85,'kitasaito'],[94,'town']],
     sights:[[27,'windbreak',-1],[38,'elevators',-1],[47,'tractor',1],[68,'tractor',-1],[76,'windbreak',1],[89,'topiary',-1]],
-    meet:[84,'KiHa40'],
+    // Meet on the bend into the pond, while both cabs can see each other in portrait.
+    meet:[78,'KiHa40'],
   },
   15: { // Soya. Wide, open Sarobetsu with a last glimpse of the coast.
     focus:.81, bearing:171, peak:'rishiri', single:true, unwired:[8,100],

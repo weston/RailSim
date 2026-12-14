@@ -4,9 +4,11 @@ import { chromium } from 'playwright-core';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { galleries, highlight } from './route-frames.mjs';
 import { routes } from './routes.js';
+import { journeys } from './route-scenery.js';
 import { launch } from './launch.mjs';
 
-const { BEFORE, AFTER = 'BuildLocal/after', OUT = 'Docs/Captures/Routes', PHONE, LONGER } = process.env;
+const { BEFORE, AFTER = 'BuildLocal/after', OUT = 'Docs/Captures/Routes' } = process.env;
+const { PHONE, LONGER, PASSING } = process.env;
 const sheets = [...galleries];
 if (BEFORE) {
   // These five outbound highlights are already in both comparison sets.
@@ -28,46 +30,51 @@ if (PHONE) {
   const rows = galleries.flatMap(([, , group]) => group).sort(([a], [b]) => a - b);
   sheets.push(['Phone', 'The view in portrait', rows]);
 }
+if (PASSING) {
+  const rows = routes.filter(({ id }) => journeys[id].meet).map(({ id }) => [id]);
+  sheets.push(['Passing', 'Passing trains', rows]);
+}
 await mkdir(OUT, { recursive: true });
 const browser = await launch(chromium);
 try {
   const page = await browser.newPage();
   for (const [region, title, rows] of sheets) {
-    const phone = region === 'Phone',
+    const passing = region === 'Passing',
+      phone = region === 'Phone' || passing,
       compare = region === 'Five',
       lengths = region === 'Lengths';
     const cards = [];
+    let columns = [AFTER, AFTER];
+    if (passing) columns = [PASSING, PASSING];
+    else if (phone) columns = [PHONE];
+    else if (lengths) columns[1] = LONGER;
+    else if (compare) columns[0] = BEFORE;
     for (const [id, out, back, narrow] of rows) {
       const { a, b } = routes[id];
-      const columns = phone
-        ? [PHONE]
-        : lengths
-          ? [AFTER, LONGER]
-          : compare
-            ? [BEFORE, AFTER]
-            : [AFTER, AFTER];
       for (const [index, directory] of columns.entries()) {
         const reverse = !compare && !lengths && index === 1;
         const fast = lengths && index === 1;
         const point = phone ? narrow : reverse || fast ? back : out;
-        const name = id + (reverse ? '-back' : '') + '-' + point + '-1.jpg';
+        const name = passing
+          ? id + (reverse ? '-back' : '-out') + '.jpg'
+          : id + (reverse ? '-back' : '') + '-' + point + '-1.jpg';
         const bytes = await readFile(directory + '/' + name);
         cards.push({
           id: String(id).padStart(2, '0'),
           from: reverse ? b : a,
           to: reverse ? a : b,
-          point,
+          label: passing ? journeys[id].meet[1] : point + '%',
           fast,
           image: 'data:image/jpeg;base64,' + bytes.toString('base64'),
         });
       }
     }
     const data = await page.evaluate(
-      async ({ title, cards, phone, compare, lengths }) => {
+      async ({ title, cards, phone, compare, lengths, passing }) => {
         const c = document.createElement('canvas');
         const width = phone ? 390 : 912,
           height = phone ? 265 : 316,
-          columns = phone ? 3 : 2,
+          columns = phone && !passing ? 3 : 2,
           top = phone ? 67 : 105,
           gap = 20,
           row = height + 59;
@@ -87,9 +94,11 @@ try {
         }
         text(title, gap, 48, 36, ink);
         text(
-          lengths
-            ? 'DreamRail   /   Driver   ·   Day   ·   Short ride'
-            : 'DreamRail   /   E233   ·   Driver   ·   Day   ·   Short ride',
+          passing
+            ? 'E233   /   Driver   ·   Day   ·   Both ways'
+            : lengths
+              ? 'DreamRail   /   Driver   ·   Day   ·   Short ride'
+              : 'DreamRail   /   E233   ·   Driver   ·   Day   ·   Short ride',
           c.width - gap,
           46,
           21,
@@ -111,14 +120,14 @@ try {
             throw Error('Wrong screen size on ' + title + ' from ' + card.from);
           text(card.id, x, y + 37, phone ? 17 : 22, phone ? accent : secondary);
           text(card.from + ' → ' + card.to, x + (phone ? 39 : 52), y + 37, phone ? 19 : 26, color);
-          text(card.point + '%', x + width, y + 37, phone ? 17 : 21, secondary, 'right');
+          text(card.label, x + width, y + 37, phone ? 17 : 21, secondary, 'right');
           if (card.fast) ctx.drawImage(frame, 380, 134, 684, 237, x, y + 52, width, height);
           else
             ctx.drawImage(frame, phone ? 0 : 356, phone ? 139 : 147, width, height, x, y + 52, width, height);
         }
         return c.toDataURL('image/webp', 0.85).split(',')[1];
       },
-      { title, cards, phone, compare, lengths },
+      { title, cards, phone, compare, lengths, passing },
     );
     await writeFile(OUT + '/Driver-' + region + '.webp', Buffer.from(data, 'base64'));
   }

@@ -4,7 +4,8 @@ export const inland = {
     bends:[[12,-7,4],[25,12,-9],[39,4,6],[48,-13,1],[56,-3,14],[67,8,-4],[78,-8,5],[88,6,-5]],
     places:[[0,'town'],[8,'tadotsu'],[17,'fields'],[24,'iyoSea'],[39,'paper'],[54,'tunnel'],[61,'citrus'],[69,'river'],[78,'katsuyama'],[92,'town']],
     sights:[[13,'switchback',-1],[29,'pineRock',-1],[35,'inlandShip',-1],[47,'mill',-1],[66,'mikanHut',-1],[87,'matsuKeep',-1]],
-    meet:[42,'EF210'],
+    // The locomotive emerges from the tunnel and passes the mill as the line straightens.
+    meet:[48,'EF210'],
   },
   43: { // Dosan. Climb from Tadotsu to the constricted Yoshino and over the divide.
     focus:.53, single:true, unwired:[18,100],
