@@ -14,7 +14,7 @@ const dark = 0x222933,
 
 export function tsuzumi(p, s, side) {
   // The pillars twist in opposite directions like the lacing on a drum.
-  const f = p.at(s, side * 30, -1, (side < 0 ? Math.PI : 0) - side * 0.68);
+  const f = p.at(s, side * 23.5, -1, (side < 0 ? Math.PI : 0) - side * 1.08);
   for (const d of [-1, 1]) {
     const x = d * 8.46;
     f.drum(x, 0, 0.46, 2.82, 1, stone);
@@ -47,13 +47,33 @@ export function tsuzumi(p, s, side) {
       f.box(x, sign * 6.63, z - 0.71, 0.43, 1.24, 0.53, lit(wood, 0.38, 0xff8833));
     }
   }
-  for (let i = -3; i <= 3; i++) {
-    const g = f.offset(i * 9, 32, 0);
-    for (const d of [-1, 1]) {
-      g.beam(0, 0, 21, 0, d * 17, 14, 8.92, lit(0x659098, 0.23, 0x98dbff), 0.41);
-      g.beam(-4.4, 0, 21.23, -4.4, d * 17, 14.27, 0.43, zinc, 0.31);
-      g.box(-4.46, d * 17, 6.98, 0.43, 0.42, 14.11, zinc);
+  // The glass shell curves down towards the wooden gate. Keep the
+  // sides open so you can see the pillars through the metal lattice.
+  const dome = (y) => 25 - 11 * ((y - 34) / 24) ** 2;
+  const glass = lit(0x6c9fa3, 0.28, 0x8fd7ff);
+  for (let y = 10; y < 58; y += 4) {
+    const a = dome(y),
+      b = dome(y + 4);
+    f.beam(0, y, a, 0, y + 4, b, 42.6, glass, 0.33);
+    f.box(0, y, a + 0.14, 42.85, 0.24, 0.32, zinc);
+    for (let x = -21; x <= 21; x += 7) f.beam(x, y, a + 0.23, x, y + 4, b + 0.23, 0.23, zinc);
+    for (const x of [-21, 21]) {
+      f.beam(x, y, a - 2, x, y + 4, b - 2, 0.26, zinc);
+      f.beam(x, y, a - 2, x, y + 2, (a + b) / 2, 0.17, zinc);
+      f.beam(x, y + 4, b - 2, x, y + 2, (a + b) / 2, 0.17, zinc);
+      if ((y - 10) % 12 === 0) f.box(x, y, a / 2, 0.63, 0.63, a, zinc);
     }
+  }
+  for (const y of [10, 58]) {
+    f.box(0, y, dome(y) - 1, 42.83, 0.57, 2.1, zinc);
+    for (let x = -21; x <= 21; x += 7) f.box(x, y, 6.66, 0.67, 0.67, 13.4, zinc);
+  }
+  // A row of little jets in the clock fountain in front of the gate.
+  f.box(0, -10, 0.27, 12.32, 3.24, 0.67, stone);
+  f.box(0, -10, 0.62, 11.94, 2.89, 0.07, 0x427884);
+  for (let i = -10; i <= 10; i++) {
+    const h = 0.54 + 0.38 * Math.cos(i * 1.28);
+    f.drum(i * 0.52, -10, 0.66 + h / 2, 0.11, h, lit(0xc2e9ea, 0.71, 0x76d7ff));
   }
 }
 
@@ -65,7 +85,7 @@ export function stationCourt(p) {
       const g = p.at(15 + j * 32, d * 11.31, -0.96);
       g.box(0, 0, 0.63, 32.27, 2.35, 1.41, stone);
       g.box(0, 0, 1.36, 32.28, 2.47, 0.14, white);
-      if (d * side < 0) g.tree(2, 0, 1.38, 5.16, 2);
+      if (d * side < 0 && !p.near('tsuzumi', 15 + j * 32, 49)) g.tree(2, 0, 1.38, 5.16, 2);
     }
   }
 }

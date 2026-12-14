@@ -50,9 +50,9 @@ export const north = {
   },
   13: { // Hokuto. Reed-fringed Onuma, Uchiura Bay, the works at Muroran.
     focus:.025, bearing:82, peak:'komagatake', unwired:[8,60],
-    bends:[[13,7,13],[25,-12,-4],[36,3,-11],[45,8,0],[59,-12,5],[71,7,-4],[86,-6,6]],
-    places:[[0,'town'],[8,'cedars'],[14,'onuma'],[33,'headland'],[51,'tunnel'],[60,'steelPort'],[77,'fields'],[87,'highTown'],[94,'city']],
-    sights:[[18,'pineRock',-1],[24,'pineRock',1],[28,'pineRock',-1],[42,'beacon',-1],[48,'seaRocks',-1],[67,'furnaces',-1],[74,'seaCrane',-1],[90,'flyover']],
+    bends:[[13,7,13],[25,-12,-4],[36,3,-11],[45,8,0],[57,-13,5],[69,12,-4],[84,-18,6]],
+    places:[[0,'town'],[8,'cedars'],[14,'onuma'],[33,'headland'],[51,'tunnel'],[60,'steelPort'],[80,'fields'],[87,'highTown'],[94,'city']],
+    sights:[[18,'pineRock',-1],[24,'pineRock',1],[28,'pineRock',-1],[42,'beacon',-1],[48,'seaRocks',-1],[68,'furnaces',-1],[70,'hakucho',1],[90,'flyover']],
   },
   14: { // Sorachi. Shelterbelts give way to a sea of flowers at Takikawa.
     focus:.61, crossing:[52,'canola','tractor',-1],

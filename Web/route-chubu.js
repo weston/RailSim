@@ -1,9 +1,9 @@
 export const chubu = {
   17: { // Joetsu. Ski ropeway above the Yuzawa exit, rice country below.
     focus:.45,
-    bends:[[15,6,15],[25,-3,23],[38,-3,8],[47,7,-14],[57,-4,-17],[72,1,0],[84,3,5]],
+    bends:[[15,6,15],[25,-3,23],[38,-2,8],[47,2,-14],[57,-1,-17],[72,1,0],[84,3,5]],
     places:[[0,'town'],[10,'cut'],[17,'tunnel'],[37,'alpine'],[51,'snowFence'],[59,'fields'],[73,'river'],[81,'highTown'],[92,'town']],
-    sights:[[15,'boreHood'],[47,'ropeway'],[54,'shed'],[66,'polyhouse',1],[84,'flyover']],
+    sights:[[15,'boreHood'],[47,'ropeway'],[56,'shed'],[66,'polyhouse',1],[84,'flyover']],
   },
   18: { // Usui. Gain height beneath the disused brick railway.
     focus:.095, bearing:184, peak:'asama',
@@ -20,13 +20,13 @@ export const chubu = {
   },
   20: { // Bright rows of tulips and scattered farmsteads of the Tonami plain.
     focus:.52,
-    bends:[[19,-4,8],[33,5,0],[43,5,0],[57,-7,5],[72,-2,-4],[83,3,0]],
+    bends:[[19,-4,8],[33,5,0],[43,5,0],[57,-10,5],[72,-4,-4],[83,0,0]],
     places:[[0,'town'],[10,'highTown'],[22,'river'],[31,'tulips'],[58,'fields'],[70,'stationCourt'],[90,'city']],
-    sights:[[16,'flyover'],[40,'farmstead',-1],[51,'farmstead',1],[65,'windbreak',-1],[82,'tsuzumi',-1]],
+    sights:[[16,'flyover'],[40,'farmstead',-1],[51,'farmstead',1],[65,'windbreak',-1],[77,'tsuzumi',-1]],
   },
   21: { // Fukui Station dinosaur plaza, farmland and the Shin-Hokuriku tunnel.
     focus:.54,
-    bends:[[15,5,-3],[27,-6,8],[43,-4,2],[56,7,0],[68,2,14],[82,-3,-11],[90,-2,-6]],
+    bends:[[15,5,-3],[27,-8,8],[43,-4,2],[56,6,0],[68,9,14],[82,-3,-11],[90,-2,-6]],
     places:[[0,'city'],[11,'fields'],[22,'cut'],[30,'river'],[39,'dinosaurPark'],[56,'fields'],[65,'cut'],[71,'tunnel'],[87,'tsurugaYard'],[94,'town']],
     sights:[[16,'polyhouse',1],[41.8,'raptor',-1],[47,'fukuisaurus',1],[51,'longNeck',-1],[68,'boreHood']],
   },

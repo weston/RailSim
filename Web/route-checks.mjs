@@ -415,9 +415,9 @@ assert.deepEqual(
   routes.map(({ id }) => id),
 );
 assert.equal(new Set(moments.map(([, keys]) => keys)).size, routes.length);
-for (const [id, keys, out, back] of moments) {
+for (const [id, keys, out, back, returning = keys] of moments) {
   const { sights, places } = journeys[id];
-  for (const key of keys.split(' '))
+  for (const key of new Set((keys + ' ' + returning).split(' ')))
     assert.ok(
       [...sights, ...places].some(([, name]) => name === key),
       id + ' ' + key,

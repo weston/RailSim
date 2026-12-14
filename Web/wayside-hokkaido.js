@@ -2,6 +2,7 @@ import { lit } from './wayside-light.js';
 import { crag } from './wayside-land.js';
 import { grove, barn } from './wayside-farms.js';
 import { block } from './wayside-rail.js';
+import { hakucho } from './wayside-muroran.js';
 import { crane } from './wayside-port.js';
 
 const white = 0xf5efdc,
@@ -47,7 +48,8 @@ export function stack(f, h, r = 2.8) {
   for (const d of [-1, 1]) f.drum(0, d * r * 0.69, h + 0.77, 0.27, 0.58, lit(red, 2.14, 0xff1913));
 }
 export function furnaces(p, s, side) {
-  const f = p.at(s, side * 34, -1, 0.09);
+  const muroran = p.near('hakucho', s, 360);
+  const f = p.at(s, side * (muroran ? 28 : 34), -1, 0.09);
   // Sodium-lit galleries and cool work lights high on the furnaces.
   const workLight = lit(white, 1.81, 0xffdd8b);
   const cool = lit(white, 1.33, 0xc9f6f9);
@@ -71,6 +73,7 @@ export function furnaces(p, s, side) {
     g.box(7, side * 12, 11, 2.62, 2.61, 22, 0x8b5d40);
   }
   for (const x of [-44, 44]) stack(f.offset(x, side * 7, 0), x < 0 ? 52 : 71, 3.65);
+  if (muroran) p.plume(f.offset(-44, side * 7, 52), 29, 7.4, 19);
   f.box(0, -side * 9, 3, 117, 1.32, 1.43, lit(0xbb663d, 0.19, 0xff681a));
   for (let x = -54; x <= 54; x += 9) f.box(x, -side * 9, 1.62, 0.41, 2, 3.25, steel);
 }
@@ -303,6 +306,7 @@ export const hokkaidoAreas = {
 export const hokkaidoSights = {
   pineRock,
   furnaces,
+  hakucho,
   seaCrane: (p, s, side) => crane(p.at(s, side * 22, -1, side < 0 ? Math.PI : 0)),
   elevators,
   tractor,

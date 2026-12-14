@@ -83,6 +83,12 @@ On Tokyo → Osaka, watch the right-hand window for the [tower north of Kyoto St
 
 On the other side of Tokyo, a shallow bend past the Omiya works opens a view of the steam engine in its brick shelter on the return as well. On the Kofu → Matsumoto ride the line now rounds the moat past the black keep and then the red bridge. See the [castle guide and site plan](https://www.matsumoto-castle.jp/wp/wp-content/themes/m-castle2023/img/info/pamphlet/2026/jp.pdf#page=1).
 
+## Mountain and station approaches
+
+Coming out of the Joetsu tunnel, look for two cabins passing above the wires. The lower cabin crosses on the town side and the higher one climbs into the trees. Moving the snow shed farther down the slope gives the return trip a clear view too. See the [Yuzawa Kogen ropeway](https://www.yuzawakogen.com/green/ropeway/).
+
+At Kanazawa the train turns towards the wooden drum pillars. The arch of the glass roof, the lattice and the little jets in front come from [Ishikawa’s photographs](https://www.pref.ishikawa.lg.jp/toshi/keikantaisho/kako_jushou/h17/motenashidome.html) and the [station walking guide](https://www.kanazawa-kankoukyoukai.or.jp/article/detail_307.html). The fountain is a miniature, with a fixed row of jets in place of the changing letters. The next ride rounds the Fukui dinosaur garden on a longer curve, giving a clearer view of the long neck from both directions.
+
 ## Under the strait
 
 Count the rails on the approach to Seikan. [JR Hokkaido](https://www.jrhokkaido.co.jp/network/seikan/02.html) describes how freight trains and the Shinkansen share the tunnel. The [track photograph with gauges](https://www.mlit.go.jp/page/content/001893206.pdf#page=8) and [rail positions](https://www.mlit.go.jp/common/001151881.pdf#page=8) informed the shape. In the game, measure from the inside face of the shared outside rail. The first gap is 1,067 mm and the second is 1,435 mm. Each head has its own seat and fasteners. The short ride represents this shared stretch throughout. Every playable train keeps its usual wheel paths.
@@ -90,6 +96,8 @@ Count the rails on the approach to Seikan. [JR Hokkaido](https://www.jrhokkaido.
 In the long Seikan and Kanmon bores, the last visible ring of the lining fades into shadow. The fade recedes as the actual exit comes within range. A [browser check](../Web/route-bore-checks.mjs) changes the colour of the sky behind the tunnel and counts the pixels that change in the cab and Outside. It checks for darkness inside and daylight through both portals.
 
 ## Across Hokkaido
+
+On the Hokuto, coming from Hakodate, the tunnel mouth frames the three furnaces of Muroran. Coming from Sapporo, the line bends around the quay and reveals white suspension cables. The [city’s night photographs](https://www.city.muroran.lg.jp/gallery/p01/) and [Hakucho Bridge guide](https://muro-kanko.com/see/hakuchouoohashi.html) informed the towers and lights. This is a compressed harbour view. The bridge crosses the bay beside the railway. On the Sanyo ride through Ube, the mill still stands alone.
 
 The turn out of Asahikawa opens onto the family of flower bears at [Kitasaito Garden](https://kawatabi-hokkaido.com/2022/03/09/14321/). The two cubs look in different directions along the track. Farther north on the Soya line, two groups of three turbines line up across the grass. This condenses the [Sarobetsu coast and Otonrui wind farm](https://www.north-hokkaido.com/itineraries/detail_10.html) into the train journey. The groups at Hokuei and the Tsugaru Strait keep their staggered spacing.
 

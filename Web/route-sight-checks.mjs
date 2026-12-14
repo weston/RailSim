@@ -93,10 +93,11 @@ await withGame(async (page, check, browser) => {
   if (browser.device === 'desktop') await page.setViewportSize({ width: 1280, height: 720 });
   const results = [],
     failures = [];
-  for (const [id, keys, out, back] of moments) {
+  for (const [id, outbound, out, back, inbound = outbound] of moments) {
     if (ids && !ids.includes(id)) continue;
     for (const reverse of [false, true]) {
       const percent = reverse ? back : out;
+      const keys = reverse ? inbound : outbound;
       const spec = { id, keys, reverse, percent };
       const { image, ...result } = await page.evaluate(inspect, { ...spec, capture: !!OUT });
       check();

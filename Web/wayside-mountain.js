@@ -12,8 +12,8 @@ export function ropeway(p, s) {
   const f = p.centre(s).offset(0, 0, 0, 1.26);
   // Suspended above the contact wires. Both cars run on the same haul
   // cable and slow down together at the two different station levels.
-  const z = (x) => 16.98 + 0.124 * x + 0.00062 * x * x;
-  const event = p.travel(s) - 158;
+  const z = (x) => 16.1 + 0.124 * x + 0.00062 * x * x;
+  const event = p.travel(s) - 134;
   for (const sign of [-1, 1]) {
     const y = sign * 4.51;
     const shell = sign === 1 ? 0xd23b27 : 0x2272b9;
@@ -36,7 +36,7 @@ export function ropeway(p, s) {
       (node, t, a, position = event) => {
         // Meet above the rails just beyond the tunnel. Save/resume
         // preserves which side of the passing point each cabin is on.
-        const x = 8 + sign * 99 * Math.tanh((position - event) / 554);
+        const x = 2 + sign * 94 * Math.tanh((position - event) / 554);
         node.position.set(a.x + a.c * x, a.y + a.s * x, a.z + z(x));
       },
     );

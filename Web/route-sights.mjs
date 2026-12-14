@@ -1,6 +1,7 @@
 // An E233 checkpoint in each direction, in percent of the actual ticket.
 // These are viewing positions, measured from the boarding station. A
 // curve, portal or station roof rarely frames a sight at 100 - outbound.
+// A fifth field selects a different sight on the return approach.
 export const moments = [
   [0, 'toji', 72, 5],
   [1, 'cosmo', 39, 15],
@@ -15,15 +16,15 @@ export const moments = [
   [10, 'autumn', 56, 34],
   [11, 'apples', 75, 9],
   [12, 'seikan', 28, 28],
-  [13, 'furnaces', 60, 27],
+  [13, 'furnaces', 58, 18, 'hakucho'],
   [14, 'topiary', 84, 4],
   [15, 'otonrui', 57, 7],
   [16, 'twinLodges', 27, 49],
-  [17, 'ropeway', 40, 45],
+  [17, 'ropeway', 39, 45],
   [18, 'brickArches', 14, 62],
   [19, 'kurobe', 66, 15],
-  [20, 'tsuzumi', 66, 3],
-  [21, 'raptor fukuisaurus longNeck', 46, 42],
+  [20, 'tsuzumi', 61, 3],
+  [21, 'raptor fukuisaurus longNeck', 43, 40],
   [22, 'waterGate', 43, 36],
   [23, 'crowCastle', 61, 7],
   [24, 'switchback', 56, 26],
