@@ -16,8 +16,13 @@ import {
 
 export function Okayama(f) {
   // The bright, closely spaced fins on the east frontage and tram plaza.
-  f.box(0, 0, 8.29, 108, 16, 16.7, pale);
-  for (const z of [3.17, 7.12, 14.1]) f.windows(0, 0, z, 108.16, 16.12, z < 4 ? 5.9 : 2.56, glass);
+  // Use continuous window bands in the end wall too. This elevation
+  // stays in view across the water on the Hakubi and Seto lines.
+  f.box(0, 0, 0.03, 108, 16, 0.38, pale);
+  f.windows(0, 0, 4.31, 108, 16, 8.18, glass);
+  f.box(0, 0, 10.61, 108, 16, 4.42, pale);
+  f.windows(0, 0, 14.1, 108, 16, 2.56, glass);
+  f.box(0, 0, 15.86, 108, 16, 0.96, pale);
   f.box(0, 0, 16.62, 109, 17, 0.74, frame);
   for (let i = -18; i <= 18; i++) {
     f.box(i * 2.94, -8.28, 11.37, 0.34, 0.71, 10.3, pale);
@@ -76,8 +81,8 @@ export function Kochi(f) {
 }
 
 export function Matsuyama(f) {
-  f.box(0, 0, 7.33, 108, 16, 14.92, frame);
-  f.windows(0, 0, 3.1, 108.2, 16.3, 5.97, slate);
+  f.box(0, 0, 10.39, 108, 16, 8.8, frame);
+  f.windows(0, 0, 2.93, 108, 16, 6.12, slate);
   for (const z of [8.2, 14.76]) f.box(0, 0, z, 109, 16.67, 0.55, pale);
   for (let i = -16; i <= 16; i++) {
     const x = 3.29 * i;

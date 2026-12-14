@@ -160,6 +160,7 @@ export function waysideKit(woods, glazing) {
     box: new T.BoxGeometry(),
     office: new T.BoxGeometry(),
     home: new T.BoxGeometry(),
+    bay: new T.PlaneGeometry().rotateX(Math.PI / 2),
     attic: attic(),
     oval: new T.IcosahedronGeometry(1, 1),
     drum: new T.CylinderGeometry(1, 1, 1, 14).rotateX(Math.PI / 2),
@@ -185,11 +186,15 @@ export function waysideKit(woods, glazing) {
   // The district shader already shades office and curtain-wall bays.
   // Give the shared boxes a fixed use and storey height. A whole
   // tower now needs just one instance with no overlapping window skin.
-  for (const [geometry, use, step] of [
-    [shapes.glazing, 1, 3.84],
-    [shapes.office, 2, 3.34],
-    [shapes.home, 3, 2.94],
+  const glazed = new Set();
+  for (const [name, use, step] of [
+    ['glazing', 1, 3.84],
+    ['office', 2, 3.34],
+    ['home', 3, 2.94],
+    ['bay', 3, 2.91],
   ]) {
+    const geometry = shapes[name];
+    glazed.add(name);
     const lot = new T.Float32BufferAttribute(new Float32Array(geometry.attributes.position.count * 3), 3);
     for (let i = 0; i < lot.count; i++) lot.setXYZ(i, use, step, 1);
     geometry.setAttribute('lot', lot);
@@ -276,6 +281,7 @@ export function waysideKit(woods, glazing) {
           glazing: [],
           office: [],
           home: [],
+          bay: [],
           attic: [],
           oval: [],
           drum: [],
@@ -385,8 +391,7 @@ export function waysideKit(woods, glazing) {
             for (const [name, data] of Object.entries(collection)) {
               if (!data.length) continue;
               const count = data.length / 19;
-              const skin =
-                (name === 'glazing' || name === 'office' || name === 'home') && glazing ? glazing : material;
+              const skin = glazed.has(name) && glazing ? glazing : material;
               const mesh = new T.InstancedMesh(shapes[name], skin, count);
               mesh.name = name;
               mesh.userData.shared = true;

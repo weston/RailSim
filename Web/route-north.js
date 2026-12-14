@@ -69,8 +69,8 @@ export const north = {
   },
   16: { // Ozora. Over the divide, Tokachi horse farms, open Pacific shore.
     focus:.48,
-    bends:[[14,-7,12],[26,9,21],[39,4,13],[48,-11,-9],[57,11,-19],[68,-6,-8],[82,10,4],[90,4,0]],
-    places:[[0,'city'],[9,'village'],[17,'forest'],[20,'tunnel'],[27,'resort'],[47,'cut'],[51,'tunnel'],[59,'horses'],[74,'grain'],[80,'headland'],[93,'town']],
-    sights:[[13,'footbridge'],[43,'twinLodges',-1],[62,'horseBarn',1],[76,'hay',-1],[84,'seaRocks',-1],[89,'boats',-1]],
+    bends:[[14,-7,12],[26,-6,21],[38,1,11],[53,14,-9],[61,-7,-19],[68,-6,-8],[82,10,4],[90,4,0]],
+    places:[[0,'city'],[8,'village'],[14,'forest'],[18,'tunnel'],[24,'resort'],[54,'tunnel'],[61,'horses'],[74,'grain'],[80,'headland'],[93,'town']],
+    sights:[[13,'footbridge'],[38.5,'twinLodges',-1],[67,'horseBarn',1],[76,'hay',-1],[84,'seaRocks',-1],[89,'boats',-1]],
   },
 };

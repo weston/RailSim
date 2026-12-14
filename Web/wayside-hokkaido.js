@@ -199,43 +199,68 @@ function horses(p) {
 }
 function resort(p) {
   const side = -1;
-  for (let j = 0; j < 98; j++) {
-    const far = j % 3 !== 0;
+  for (let j = 0; j < 88; j++) {
+    const far = j % 6 !== 0;
     const f = p.at(
       160 * p.random(),
-      side * (far ? 116 + 48 * p.random() : 17 + 16 * p.random()),
+      side * (far ? 116 + 48 * p.random() : 28 + 5 * p.random()),
       far ? -12.5 : -3.72,
     );
-    f.tree(0, 0, 0, far ? 16 + p.random() * 17 : 5 + p.random() * 4, 0);
+    f.tree(0, 0, 0, far ? 16 + p.random() * 17 : 3.7 + p.random() * 2, 0);
   }
-  for (let j = 0; j < 5; j++) {
-    const f = p.at(8 + j * 32, side * 22, -3.76, 0.13);
-    f.box(0, 0, 2.19, 9, 7.3, 4.5, 0x825338);
-    f.box(0, 0, 2.6, 9.13, 7.4, 1.43, 0x294554);
-    for (let k = -3; k <= 3; k++) f.box(k * 1.26, 0, 2.43, 0.19, 7.51, 3.92, white);
+  for (let j = 0; j < 3; j++) {
+    const s = 10 + j * 26 + p.random() * 6;
+    if (p.near('twinLodges', s, 78)) continue;
+    const f = p.at(s, side * (19.7 + p.random() * 2.4), -3.83, 0.51 - p.random() * 0.72);
+    f.box(0, 0, 0.88, 9, 7.3, 2, 0x825338);
+    f.windows(0, 0, 2.6, 9, 7.3, 1.44, 0x345365);
+    f.box(0, 0, 3.64, 9, 7.3, 0.64, 0x825338);
+    f.solid('attic', 0, 0, 5.43, 9, 7.3, 3.08, 0x825338);
+    for (let k = -3; k <= 3; k++) f.box(k * 1.26, 0, 2.43, 0.19, 7.67, 3.92, white);
     for (const d of [-1, 1]) f.beam(0, 4.72 * d, 3.87, 0, 0, 7, 10.46, j % 2 ? red : steel, 0.46);
     f.box(2.6, 1.81, 5.82, 1.1, 1.17, 3.93, concrete);
   }
 }
+
 function twinLodges(p, s, side) {
-  const f = p.at(s, side * 78, -9.42, -0.26);
-  const tones = [
-    [0x224434, 0x27a477, 0xe1ead8, 0x7e8792],
-    [0xba6436, 0xe8aa43, 0xf2e8d4, 0x668ca9],
+  // Tomamu's two octagonal towers. The forest and earth mosaics both
+  // dissolve into pale panels at the top. One flat instance per pair of
+  // rooms, sharing the same parallax and night lighting as the town.
+  const f = p.at(s, side * 72, -12.64, -0.07);
+  const palettes = [
+    [0x31563c, 0x498646, 0x9cb844, 0x9ac691, 0xe1e9da, 0xf6f8f7],
+    [0x5b4041, 0x786060, 0xb25d52, 0x998692, 0xd4dce3, 0xf6f8f7],
   ];
+  const across = 6.32,
+    bay = (2 * across * Math.tan(Math.PI / 8)) / 3;
+  const floors = 10,
+    step = 5.04;
+  const random = p.fork();
   for (let i = 0; i < 2; i++) {
-    const g = f.offset(i ? 23 : -24, i ? 30 : -9, 0);
-    g.box(0, 0, 36, 17, 19, 46.8, 0x47616f);
-    for (let y = 0; y < 6; y++)
-      for (let x = 0; x < 5; x++) {
-        const tone = tones[i][(x * 3 + y * 2 + Math.floor((x * y) / 2)) % 4];
-        g.box(x * 3.51 - 7.02, 0, 3.9 + 7.8 * y, 3.4, 19.22, 7.73, tone);
-        g.box(0, x * 3.91 - 7.82, 3.9 + 7.8 * y, 17.31, 3.77, 7.73, tone);
+    // Stagger the towers across the slope so they separate in the
+    // windscreen from both tunnel mouths.
+    const g = f.offset(i ? 11 : -11, i ? 21 : -21, 0);
+    for (let face = 0; face < 8; face++) {
+      const wall = g.offset(0, 0, 0, (face * Math.PI) / 4);
+      for (let row = 0; row < floors; row++) {
+        for (let k = -1; k <= 1; k++) {
+          const index = Math.min(5, Math.floor(random() * 3.25 + row * 0.326));
+          const tile = random() < 0.063 ? 0xc94157 : palettes[i][index];
+          wall.solid('bay', k * bay, -across, (row + 0.5) * step, bay, 1, step, tile);
+        }
       }
-    for (let k = 0; k < 16; k++) g.box(0, 0, 1.74 + 2.91 * k, 17.86, 19.33, 1.17, window);
-    g.box(0, 0, 47.3, 18, 19.47, 1.52, steel);
+      wall.box(0, -across, step * floors + 0.6, 3 * bay + 0.47, 0.94, 1.33, steel);
+    }
+    g.drum(0, 0, step * floors + 0.85, 6.56, 1.12, 0x627883);
+    g.box(0, 0, step * floors + 1.5, 7, 6, 1.78, concrete);
   }
-  block(f.offset(0, -side * 23, 0), 64, 15, 3, 0xc1b094);
+  // Covered walkway linking the base buildings.
+  for (const [z, h, width, color] of [
+    [4, 8, 8, 0xac987b],
+    [8.92, 1.84, 7.48, 0x345365],
+    [10.2, 0.73, 8.5, white],
+  ])
+    f.offset(-11, -21, z).join(f.offset(11, 21, z), width, color, h);
 }
 export const hokkaidoAreas = {
   onuma,

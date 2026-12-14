@@ -50,8 +50,7 @@ export function Osaka(f) {
   f.box(0, -3.62, 5.02, 109, 12, 1.27, frame);
   f.box(0, -9.54, 6.27, 109, 0.18, 1.38, sky);
   for (const d of [-1, 1]) {
-    f.box(42 * d, 0.32, 9.41, 21, 15.11, 19.04, frame);
-    for (let i = 0; i < 4; i++) f.windows(42 * d, 0.32, 2.18 + i * 4.47, 21.24, 15.46, 2.55, 0x30556c);
+    f.offset(42 * d, 0.32, -0.11).floors(21, 15.11, 4, 4.62, frame, 0x30556c, 2.07);
     const x = 17.21 * d;
     f.drum(x, -7, 11.32, 0.45, 11.38, steel);
     dial(f, x, -7.58, 15.48, 3.17, d > 0 ? pale : 0xdca139, slate);

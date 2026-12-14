@@ -91,7 +91,7 @@ function osakaLoop(p) {
     const f = p.at(13 + i * 26, -14, -0.96);
     f.box(0, 0, 1.72, 26.24, 5.41, 3.48, 0x6d6860);
     f.box(0, 0, 3.56, 26.31, 5.56, 0.26, silver);
-    for (let j = -2; j <= 2; j++) f.box(j * 5, 0, 1.6, 3.2, 5.46, 2.91, dark);
+    for (let j = -2; j <= 2; j++) f.box(j * 5, 0, 1.6, 3.2, 5.75, 2.91, dark);
   }
 }
 function harukas(p, s, side) {
@@ -100,12 +100,12 @@ function harukas(p, s, side) {
     const g = f.offset(i * 6, i * 5, 29 * i);
     const len = 69 - 15 * i,
       width = 55 - i * 11;
-    g.box(0, 0, 14.5, len, width, 29.12, 0x538098);
-    for (let j = 0; j < 9; j++) g.box(0, 0, 1.7 + j * 3.1, len + 0.2, width + 0.2, 0.36, 0xa4bfcb);
-    for (let j = -6; j <= 6; j++) {
-      g.box(len * 0.077 * j, 0, 14.5, 0.19, width + 0.38, 29.14, 0x284962);
-      g.box(0, width * 0.075 * j, 14.5, len + 0.38, 0.17, 29.14, 0x284962);
-    }
+    // The window shader supplies the mullions. Form horizontal reveals
+    // with actual courses through each of the three offset glazed volumes.
+    g.floors(len, width, 9, 3, 0xabbfc7, 0x669ec1, 0.35);
+    for (const d of [-1, 1])
+      for (const k of [-1, 1])
+        g.box(d * (len / 2 - 0.12), k * (width / 2 - 0.12), 13.6, 0.61, 0.61, 27.2, 0x284962);
     g.box(0, 0, 28, len + 0.4, width + 0.51, 1.95, 0x304b5f);
     g.box(0, 0, 29, len + 0.91, width + 0.94, 0.74, silver);
     if (i < 2) for (let k = -4; k < 5; k++) g.tree(k * len * 0.1, -width * 0.39, 29.11, 4, 1);
