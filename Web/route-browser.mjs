@@ -6,7 +6,7 @@ import { launch } from './launch.mjs';
 
 // Isolate every test in a clean, nonpersistent browser context. The
 // scripts and art may also come from a prior unmodified game build.
-export async function withGame(use, profile = false) {
+export async function withGame(use, profile = false, observeStream = false) {
   const { BUILD = 'BuildLocal/Web', BROWSER, TOUCH, DEVICE = TOUCH ? 'phone' : 'desktop' } = process.env;
   const sizes = {
     phone: [390, 844, 3],
@@ -58,6 +58,17 @@ export async function withGame(use, profile = false) {
       );
       if (body === scene) throw Error('Cannot read renderer counters');
       await page.route('**/scene.js', (r) => r.fulfill({ contentType: 'application/javascript', body }));
+    }
+    if (observeStream) {
+      // Observe the real resident groups and their Three.js disposal
+      // events in this page only. No testing state in a shipped ride.
+      const source = await readFile(BUILD + '/stream.js', 'utf8');
+      const body = source.replace(
+        'const chunks = new Map()',
+        'const chunks = window.routeChunks = new Map()',
+      );
+      if (body === source) throw Error('Cannot monitor active scenery');
+      await page.route('**/stream.js', (r) => r.fulfill({ contentType: 'application/javascript', body }));
     }
     await page.goto(url);
     await page.evaluate(async (profile) => {

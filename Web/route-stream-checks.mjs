@@ -1,0 +1,187 @@
+// Run after Scripts/web.sh build. Render with the original WebAssembly,
+// scene and cameras. Observe the resident cells and GL objects only in
+// the isolated browser page. No modifications to the packaged game.
+import { withGame } from './route-browser.mjs';
+import { distanceOf } from './rides.js';
+import { routes } from './routes.js';
+import assert from 'node:assert/strict';
+
+const { ROUTES = '0,1,3,4,12,17,23,24,33,41,48,49,50', ALL_ROUTES, ALL_SEAMS } = process.env;
+const ids = ALL_ROUTES ? routes.map((r) => r.id) : ROUTES.split(',').map(Number);
+
+async function stream({ id, reverse, length, stop }) {
+  const { core, scene, release } = window.benchmark;
+  const resident = window.routeChunks;
+  const watching = new Map(),
+    seen = new WeakSet();
+  const totals = { partial: 0, staged: 0, crossings: 0, released: 0 };
+  const expect = (condition, details) => {
+    if (!condition) throw Error([id, reverse, details].join(' '));
+  };
+  function disposal() {
+    for (const [group, owned] of watching) {
+      if (group.parent) continue;
+      expect(owned.size === 0, 'unreleased resources ' + [...owned].map((o) => o.type));
+      watching.delete(group);
+    }
+  }
+  function monitor(group) {
+    const owned = watching.get(group) ?? new Set();
+    watching.set(group, owned);
+    function watch(o) {
+      if (!o || seen.has(o)) return;
+      seen.add(o);
+      owned.add(o);
+      o.addEventListener('dispose', () => {
+        expect(owned.delete(o), 'disposed twice');
+        totals.released++;
+      });
+    }
+    group.traverse((n) => {
+      if (n.isInstancedMesh) watch(n);
+      if (!n.userData.shared) watch(n.geometry);
+    });
+  }
+  const span = scene.compact ? 4 : 5;
+  await window.loadRide({ id, reverse, progress: 16 / length, sky: 0, train: 'E233', full: false });
+  const run = window.benchmark.run;
+  expect(run.km * 1000 === length, 'ticket length');
+  core.command('view', reverse ? 3 : 1);
+  core.command('journeyPower', 1);
+  core.command('warp', 8);
+  let previous = 0;
+  for (let i = 0; i < 5000; i++) {
+    const dt = i ? 1 / 60 : 0;
+    const camera = core.step(dt, 0, 0, false, false, 0, 0).slice();
+    const state = core.status();
+    const s = state.position,
+      cell = Math.floor(s / 160),
+      at = s - cell * 160;
+    state.shift = run;
+    scene.sync(state);
+    const crossing = cell !== previous;
+    previous = cell;
+    if (!i || crossing || i % 11 === 0) scene.render(camera, dt, 0, 0, !dt);
+    disposal();
+    expect(resident.size <= 2 * span + 2, 'unbounded resident set at ' + s);
+    for (let key = cell - span; key <= cell + span; key++) {
+      const part = resident.get(key);
+      expect(part?.visible && part.userData.ready, 'missing visible cell ' + key + ' at ' + s);
+      expect(part.position.x === 160 * (key - cell), 'moving origin at ' + s);
+    }
+    for (const [key, part] of resident) {
+      if (!watching.has(part) || part.userData.ready !== part.observedReady) {
+        monitor(part);
+        part.observedReady = part.userData.ready;
+      }
+      if (Math.abs(key - cell) > span) expect(!part.visible, 'early or late visibility at ' + s);
+    }
+    if (crossing) totals.crossings++;
+    if (at >= 52 && cell + 1 < length / 160) {
+      const ahead = resident.get(cell + span + 1);
+      expect(ahead && !ahead.visible, 'no hidden spare at ' + s);
+      if (at < 94) {
+        expect(!ahead.userData.ready, 'early scenery at ' + s);
+        totals.partial++;
+      } else {
+        expect(ahead.userData.ready, 'late scenery at ' + s);
+        totals.staged++;
+      }
+    }
+    if (s >= (stop ?? length - 2)) break;
+    expect(i !== 4999, 'stalled at ' + s);
+  }
+  release();
+  disposal();
+  expect(!resident.size && !watching.size, 'resident scenery after release');
+  expect(totals.partial > 0 && (stop < 94 || totals.staged > 0), 'skipped prefetch');
+  if (!stop) expect(totals.crossings === length / 160 - 1, 'missed boundary');
+  return { ...totals, buffers: window.liveBuffers };
+}
+
+// Across one rebase the camera travels less than half a millimetre.
+// Count high-contrast pixel changes, allowing for edge antialiasing.
+async function sameView({ id, length, reverse, cut, view }) {
+  const { core, scene, release } = window.benchmark;
+  async function frame(s) {
+    await window.loadRide({ id, reverse, progress: s / length, sky: 0, train: 'E233', full: false });
+    core.command('view', view);
+    const camera = core.step(0, 0, 0, false, false, 0, 0).slice();
+    const state = core.status();
+    if (Math.sign(state.position - cut) !== Math.sign(s - cut))
+      throw Error('Missing rebase at ' + s + ' (' + state.position + ')');
+    state.shift = window.benchmark.run;
+    scene.sync(state);
+    // The exterior reflection probe renders one face per frame.
+    // Compare two settled views, including through the train windows.
+    const frames = view === 3 && !scene.compact ? 7 : 1;
+    for (let i = 0; i < frames; i++) scene.render(camera, 0, 0, 0, true);
+    const gl = window.benchmarkRenderer.getContext();
+    const w = gl.drawingBufferWidth,
+      h = gl.drawingBufferHeight;
+    const pixels = new Uint8Array(w * h * 4);
+    gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+    release();
+    return pixels;
+  }
+  const a = await frame(cut - 0.0002),
+    b = await frame(cut + 0.0002);
+  let changes = 0,
+    total = 0;
+  for (let i = 0; i < a.length; i += 4) {
+    total += a[i + 1];
+    if (Math.max(Math.abs(a[i] - b[i]), Math.abs(a[i + 1] - b[i + 1]), Math.abs(a[i + 2] - b[i + 2])) > 32)
+      changes++;
+  }
+  if (total === 0) throw Error('Blank framebuffer');
+  return (4 * changes) / a.length;
+}
+
+await withGame(
+  async (page, check, browser) => {
+    if (browser.device === 'desktop') await page.setViewportSize({ width: 1056, height: 594 });
+    const totals = { partial: 0, staged: 0, crossings: 0, released: 0 };
+    const pairs = [];
+    const session = async (id, reverse, stop) => {
+      const length = distanceOf(id) * 1000;
+      const result = await page.evaluate(stream, { id, length, reverse, stop });
+      check();
+      for (const key of Object.keys(totals)) totals[key] += result[key];
+      return result.buffers;
+    };
+    // Leave while the spare is half-built and again after population.
+    // Repeat to catch growing per-instance allocations missed by info.memory.
+    const levels = [];
+    for (let pass = 0; pass < 3; pass++) {
+      await session(3, false, 66);
+      levels.push(await session(3, false, 114));
+    }
+    assert.ok(levels.at(-1) <= levels[1], 'GL buffer growth ' + levels);
+    for (const id of ids) {
+      const length = distanceOf(id) * 1000;
+      for (const reverse of [false, true]) {
+        await session(id, reverse);
+        const cuts = ALL_SEAMS
+          ? Array.from({ length: length / 160 - 1 }, (_, i) => (i + 1) * 160)
+          : [160 * Math.round((length * 0.5) / 160)];
+        for (const cut of cuts) {
+          for (const view of [1, 3]) {
+            const diff = await page.evaluate(sameView, { id, length, reverse, cut, view });
+            pairs.push({ id, reverse, cut, view, diff });
+            check();
+          }
+        }
+      }
+      console.log(
+        id,
+        'largest change',
+        Math.max(...pairs.filter((x) => x.id === id).map((x) => x.diff)).toFixed(6),
+      );
+    }
+    pairs.sort((a, b) => b.diff - a.diff);
+    console.log(browser, totals, levels, pairs.length, 'matched views', pairs.slice(0, 4));
+    assert.ok(pairs[0].diff < 0.01, 'visible jump ' + JSON.stringify(pairs[0]));
+  },
+  true,
+  true,
+);

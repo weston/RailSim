@@ -61,8 +61,8 @@ const windows = `
   float lengthOfWall=endWall?length(instanceMatrix[1].xyz):length(instanceMatrix[0].xyz);
   vec2 across=vec2(endWall?position.y:position.x,position.z)+.5;
   vec2 size=vec2(lengthOfWall,length(instanceMatrix[2].xyz));
-  vBays=across*max(floor(size/vec2(2.28,3.84)+.5),1.);
-  vLot=vec3(1.-abs(normal.z),fract(instanceMatrix[3].z*.391),1.);
+  vBays=across*max(floor(size/vec2(2.28,lot.y)+.5),1.);
+  vLot=vec3(lot.x*(1.-abs(normal.z)),fract(instanceMatrix[3].z*.391),1.);
 #else
   vLot=lot; vBays=uv;
 #endif
@@ -218,7 +218,7 @@ export function districts() {
     Object.assign(shader.uniforms, uniforms);
     shader.vertexShader =
       inputs +
-      '#ifndef USE_INSTANCING\nattribute vec3 lot;\n#endif\n' +
+      'attribute vec3 lot;\n' +
       shader.vertexShader.replace('#include <begin_vertex>', windows);
     shader.fragmentShader =
       inputs +

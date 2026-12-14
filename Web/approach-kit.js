@@ -21,8 +21,7 @@ export function pane(f, x, y, z, w, h, cols, rows = 1, tint = glass, trim = fram
 // you see is the end wall, long before you see the front doors.
 export function storeys(f, w, d, floors, step, wall, windows = glass, gap = 1.42) {
   const h = floors * step;
-  f.box(0, 0, h * 0.5, w, d, h, wall);
-  for (let i = 0; i < floors; i++) f.windows(0, 0, (i + 0.5) * step, w + 0.13, d + 0.13, step - gap, windows);
+  f.floors(w, d, floors, step, wall, windows, gap);
   for (const side of [-1, 1]) {
     for (const y of [-0.49, -0.24, 0.05, 0.29, 0.49])
       f.box(side * w * 0.5, y * d, h * 0.5, 0.3, 0.37, h, wall);
