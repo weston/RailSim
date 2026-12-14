@@ -1,20 +1,11 @@
 // Capture matching progress and weather from two independently staged
 // builds. Only the driver sheets crop the cab surround. The original
 // 1280 × 720 renders are kept under BuildLocal for closer inspection.
-import assert from 'node:assert/strict';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
-import { withGame } from './route-browser.mjs';
 import { launch } from './launch.mjs';
 import { routes } from './routes.js';
-
-const {
-  BEFORE_BUILD,
-  AFTER_BUILD = 'BuildLocal/Web',
-  FRAMES = 'BuildLocal/track-frames',
-  OUT = 'Docs/Captures/Track',
-} = process.env;
-assert.ok(BEFORE_BUILD, 'Set BEFORE_BUILD to the staged main build');
+import { matchedRides, FRAMES, OUT, sides } from './track-capture.mjs';
 
 // Route, Driver %, Outside %, caption. Outside looks back down the line.
 const track = [
@@ -56,38 +47,19 @@ const sheets = [
   { name: 'Crossings-Driver', title: 'Six crossings from the cab', rows: roads, view: 1, sky: 0 },
   { name: 'Crossings-Outside', title: 'The return trip', rows: roads, view: 3, sky: 0, reverse: true },
 ];
-const sides = ['before', 'after'];
 const file = (sheet, side, index) => FRAMES + '/' + sheet.name + '-' + index + '-' + side + '.jpg';
-await mkdir(FRAMES, { recursive: true });
-await mkdir(OUT, { recursive: true });
-for (const side of sides) {
-  process.env.BUILD = side === 'before' ? BEFORE_BUILD : AFTER_BUILD;
-  await withGame(async (page, check) => {
-    for (const sheet of sheets) {
-      const { view, sky, rows } = sheet;
-      for (const [i, [id, cab, outside]] of rows.entries()) {
-        const shot = await page.evaluate(
-          async ({ view, ...args }) => {
-            await window.loadRide(args);
-            return window.capture(view);
-          },
-          {
-            id,
-            view,
-            sky,
-            train: 'E233',
-            reverse: !!sheet.reverse,
-            full: false,
-            progress: (view === 1 ? cab : outside) / 100,
-          },
-        );
-        check();
-        assert.ok(shot.length > 4000);
-        await writeFile(file(sheet, side, i), Buffer.from(shot, 'base64'));
-      }
-    }
-  });
-}
+await matchedRides(
+  sheets.flatMap((sheet) =>
+    sheet.rows.map(([id, cab, outside], i) => ({
+      id,
+      view: sheet.view,
+      sky: sheet.sky,
+      reverse: !!sheet.reverse,
+      percent: sheet.view === 1 ? cab : outside,
+      file: (side) => file(sheet, side, i),
+    })),
+  ),
+);
 
 const browser = await launch(chromium);
 try {

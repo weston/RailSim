@@ -60,11 +60,21 @@ async function compare({ id, progress, reverse, sky }) {
 
 // Independent points in each direction, measured from the departure.
 const pairs = [
+  [0, 72, 6],
   [1, 35, 14],
   [3, 65, 14],
+  [4, 58, 19],
+  [7, 51, 31],
+  [9, 53, 38],
+  [25, 16, 76],
   [32, 38, 15],
   [33, 18, 53],
+  [35, 12, 68],
+  [36, 22, 40],
+  [38, 61, 13],
+  [39, 7, 53],
   [41, 39, 39],
+  [49, 75, 13],
 ];
 await withGame(
   async (page, check, browser) => {
