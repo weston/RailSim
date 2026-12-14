@@ -5,6 +5,12 @@ namespace rail {
 struct SteamLayout {
     int pilot,drivers,trailing;
     double radius,spacing,first,barrel;
+    static constexpr double pilotRadius=.398,trailingRadius=.424,tenderRadius=.415;
+    double pilotX(int i)const{return -1.65-1.32*i;}
+    double trailingX(int i)const{return -first-(drivers-1)*spacing-1.64-i*1.28;}
+    std::array<double,4> tenderX(const Spec& s)const{
+        return {-s.nose()-3.55,-s.nose()-4.79,-s.length()+2.26,-s.length()+1.02};
+    }
 };
 SteamLayout steamLayout(Series);
 enum class Part {
@@ -21,6 +27,7 @@ struct Mechanism {
     double x,radius;
     int side=0;
     double length=0;
+    WheelCentre centre=WheelCentre::Disc;
     Frame pose(double distance)const;
     Model mesh()const;
 };

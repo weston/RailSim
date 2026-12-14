@@ -11,7 +11,8 @@ enum Surface {
     Siding, DustSteel, MillGlass, HotSteel, Hoist, Brick, MillSign,
     Enamel, BeamShadow, Cable, Pier, Catwalk, Highway, Beacon, DeckLamp,
     Resin, WebSteel, Cladding, Skylight, PlantGlass, PlantLight, Crane, Robot, Walkway,
-    ShopSign, BayMark, Snow, Rime, Ice, River, Reed, DriftShade, Girder, Carmine, Count
+    ShopSign, BayMark, Snow, Rime, Ice, River, Reed, DriftShade, Girder, Carmine,
+    CabTurquoise, Count
 };
 struct PBR { const char* name; unsigned rgb; float metal,rough,alpha=1,glow=0; const char* map=""; };
 PBR material(Surface id,const Spec& spec);
@@ -64,10 +65,13 @@ Model buildDoor(Spec spec);
 void buildNose(Model& m, const Spec& spec, bool rear,bool animatedWiper=false);
 void buildWiper(Model& m,const Spec& spec,double sweep);
 void suburbanCab(Model&,const Spec&);
-Model buildAxle();
+enum class WheelCentre { Disc, Plain, Spokes, MainSpokes, Box, MainBox };
+Model buildAxle(WheelCentre centre=WheelCentre::Disc);
+Model buildDrivers(WheelCentre centre,double radius);
 Model buildCrossing(const Corridor& line,int sector);
 void rigging(Model&,const Corridor& line,int segment);
-Model buildPointer();
+void classicDesk(Model& m,const Spec& spec);
+Model buildPointer(const Spec& s);
 // Driver's instrument atlas, specified in pixels on the 1024 x 512 sheet.
 void instrumentFace(Model&,V center,double radius,double u,double v,double pixels);
 inline double deskRise(const Spec& s){
@@ -86,8 +90,20 @@ inline V speedDial(Spec s,bool rear=false){
     return {-(rear?s.rearNose():s.nose())+.937,meterOffset(s)*s.halfWidth()/1.65,2.736+deskRise(s)};
 }
 // The physical dial stays with the vehicle even when a line limits speed.
-inline int dialRange(const Spec& s){return s.type().speed>200?400:200;}
+inline bool linearSpeedometer(const Spec& s){return s.classic() || s.series==Series::Bullet100;}
+inline int dialRange(const Spec& s){return linearSpeedometer(s)?300:s.type().speed>200?400:200;}
+inline constexpr double scaleTravel=.54;
+inline V scaleUp(){return {std::sin(.37),0,std::cos(.37)};}
+inline V pointerPosition(const Spec& s,double mps,bool rear=false){
+    auto p=speedDial(s,rear);
+    if(linearSpeedometer(s)){
+        double ratio=std::clamp(mps*3.6/dialRange(s),0.,1.);
+        p.y+=scaleTravel*(.5-ratio)*s.halfWidth()/1.65;
+    }
+    return rear?V{-s.length()-p.x,-p.y,p.z}:p;
+}
 inline double speedAngle(double mps,const Spec& s){
+    if(linearSpeedometer(s))return 0;
     const double ratio=mps*3.6/dialRange(s);
     return (124.-248.*(ratio>1?1.:ratio<0?0.:ratio))*pi/180.;
 }
@@ -128,9 +144,15 @@ enum class Fixture { Factory, Bridge, Cradle, Ropes, Gate, Pedestal, Turret, Boo
                      Welder, Cart, Fork, Total };
 Model buildFixture(Fixture part);
 inline constexpr double tieSpacing=.64;
+// Distance between axle centres. Fixed and rotating parts must agree.
+inline double bogiePitch(const Spec& s){
+    if(!s.conventional())return 2.5;
+    if(s.commuter() || s.freight())return 2.1;
+    return 2.3;
+}
 inline std::array<double,4> axles(const Spec& s){
-    double offset=s.bogieInset();
-    return {-offset+1.15,-offset-1.15,offset+1.15-s.length(),offset-1.15-s.length()};
+    double offset=s.bogieInset(),half=bogiePitch(s)*.5;
+    return {-offset+half,-offset-half,offset+half-s.length(),offset-half-s.length()};
 }
 inline V doorPosition(const Spec& s,double fraction,int group=0){
     double t=std::clamp(fraction,0.,1.);

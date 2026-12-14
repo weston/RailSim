@@ -209,8 +209,29 @@ void steamDetails(Model& m,const Spec& s){
     m.tube(Alloy,{.21,.131,.625},{.21,.131,.946},.049,10);
     for(double z:{.944,.618})m.tube(Iron,{.21,.131,z},{.21,.131,z+.025},.067,10);
 
+    // Carry the pilot wheels on an inside frame below the cylinder block.
+    const double pivotX=(g.pilotX(0)+g.pilotX(g.pilot-1))*.5;
+    m.box(Iron,{pivotX,0,.703},{.32,1.121,.194});
+    m.tube(Seal,{pivotX,0,.755},{pivotX,0,.941},.192,14);
     for(int k:{-1,1}){
         railings(m,2.191,k);
+        double rail=k*.497;
+        m.box(Iron,{pivotX,rail,.693},{g.pilot==1?1.297:2.39,.151,.195});
+        for(int j=0;j<g.pilot;j++){
+            double x=g.pilotX(j);
+            m.tube(Paint,{x,k*.37,g.pilotRadius},{x,k*.603,g.pilotRadius},.164,18);
+            m.box(Iron,{x,rail,.527},{.326,.203,.228});
+            for(int leaf=0;leaf<4;leaf++){
+                V center{x,rail,.759+.033*leaf};
+                double half=.494-.064*leaf;
+                for(int dir:{-1,1})
+                    m.beam(Seal,center,center+V{half*dir,0,.052},.091,.026);
+            }
+            for(double jx:{x-.414,x+.414}){
+                m.box(Iron,{jx,rail,.79},{.057,.124,.284});
+                m.tube(Alloy,{jx,rail,.686},{jx,k*.601,.686},.044,8);
+            }
+        }
         // Rocker trunnion under the running board. The reach rods pass
         // on the outside and the main connecting rod passes inside it.
         V pivot=rockerBearing(-g.first-g.spacing,g.radius,k);
@@ -250,7 +271,7 @@ void steamDetails(Model& m,const Spec& s){
                 m.beam(Iron,{x+dir*.501,k*.65,1.599},{x+dir*.63,k*.58,1.214},.076,.102);
         }
         for(int i=0;i<g.trailing;i++){
-            const double x=-g.first-(g.drivers-1)*g.spacing-1.64-i*1.28;
+            const double x=g.trailingX(i),z=g.trailingRadius;
             const double y=k*.961;
             m.beam(Iron,{x-.681,y,.784},{x+.64,y,.784},.063,.191);
             for(double dir:{-1.,1.}){
@@ -261,9 +282,9 @@ void steamDetails(Model& m,const Spec& s){
                     m.tube(Iron,p,p+V{0,0,.031},.084,10);
                 }
             }
-            m.tube(Seal,{x,y,.454},{x,y+k*.112,.454},.192,16);
-            m.tube(Iron,{x,y+k*.112,.454},{x,y+k*.142,.454},.139,12);
-            m.box(Paint,{x,y+k*.129,.454},{.164,.061,.151});
+            m.tube(Seal,{x,k*.839,z},{x,y+k*.112,z},.192,16);
+            m.tube(Iron,{x,y+k*.112,z},{x,y+k*.142,z},.139,12);
+            m.box(Paint,{x,y+k*.129,z},{.164,.061,.151});
         }
         // Drain lines, cylinder end cover, running board brackets.
         m.tube(Seal,{-1.492,k*1.184,g.radius},{-1.446,k*1.184,g.radius},.322,24);
@@ -275,7 +296,13 @@ void steamDetails(Model& m,const Spec& s){
             m.tube(Iron,p,p+V{.033,0,0},.024,6);
         }
         m.tube(Paint,{-1.594,k*1.324,g.radius-.259},{-1.631,k*1.338,.23},.047);
-        m.tube(Alloy,{-1.886,k*1.473,.477},{-2.512,k*1.473,.477},.021);
+        // Pick up the cylinder's actual centre height on each class.
+        double drain=g.radius-.246;
+        m.tube(Alloy,{-1.618,k*1.473,drain},{-2.512,k*1.473,drain},.021);
+        for(double x:{-1.618,-2.512}){
+            m.tube(Iron,{x,k*1.311,drain},{x,k*1.473,drain},.033);
+            m.tube(Iron,{x-.034,k*1.473,drain},{x+.034,k*1.473,drain},.046,10);
+        }
         for(double x=-2.71;x> -L+.27;x-=1.11){
             m.beam(Paint,{x,k*.534,1.234},{x,k*1.288,1.702},.076,.105);
             m.box(Iron,{x,k*1.329,1.642},{.072,.124,.097});

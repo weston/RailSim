@@ -233,7 +233,7 @@ void ARailPawn::Rebuild()
             Wheels.Add(RenderModel(this,Car,Piece.mesh(),Surfaces));
         }
     }
-    Needle=RenderModel(this,Cars[0],rail::buildPointer(),Surfaces);
+    Needle=RenderModel(this,Cars[0],rail::buildPointer(S),Surfaces);
 }
 void ARailPawn::Services()
 {
@@ -289,8 +289,8 @@ void ARailPawn::Services()
                     Parts.Axles.Add(RenderModel(this,Car,Piece.mesh(),Finish));
                 }
             }
-            Parts.Dial=RenderModel(this,Parts.Bodies[0],rail::buildPointer(),Finish);
-            Parts.RearDial=RenderModel(this,Parts.Bodies.Last(),rail::buildPointer(),Finish);
+            Parts.Dial=RenderModel(this,Parts.Bodies[0],rail::buildPointer(S),Finish);
+            Parts.RearDial=RenderModel(this,Parts.Bodies.Last(),rail::buildPointer(S),Finish);
         }
         const auto Shown=Play.company.displayMotion(Index);
         for(int32 I=0;I<S.cars;I++)
@@ -307,11 +307,11 @@ void ARailPawn::Services()
         }
         MoveGear(Parts.Axles,Parts.Gear,Shown.position);
         MoveDoors(Parts.DoorPanels,S,Train.run.door);
-        auto Dial=rail::speedDial(S);
+        auto Dial=rail::pointerPosition(S,Train.run.speed);
         FQuat Angle(FVector::ForwardVector,rail::speedAngle(Train.run.speed,S));
         Parts.Dial->SetRelativeLocationAndRotation(ToUE(Dial),Angle);
-        Dial=rail::speedDial(S,true);
-        Parts.RearDial->SetRelativeLocationAndRotation(ToUE({-S.length()-Dial.x,-Dial.y,Dial.z}),
+        Dial=rail::pointerPosition(S,Train.run.speed,true);
+        Parts.RearDial->SetRelativeLocationAndRotation(ToUE(Dial),
             FQuat(FVector::UpVector,rail::pi)*Angle);
     }
 }
@@ -333,7 +333,7 @@ void ARailPawn::UpdateScene()
         if(Cars.IsValidIndex(State->GlassHiddenIn))Cars[State->GlassHiddenIn]->SetMeshSectionVisible(rail::Glazing,false);
     }
     MoveGear(Wheels,State->Gear,Shown.position);
-    Needle->SetRelativeLocationAndRotation(ToUE(rail::speedDial(J.train)),FQuat(FVector::ForwardVector,rail::speedAngle(Shown.speed,J.train)));
+    Needle->SetRelativeLocationAndRotation(ToUE(rail::pointerPosition(J.train,Shown.speed)),FQuat(FVector::ForwardVector,rail::speedAngle(Shown.speed,J.train)));
     MoveDoors(DoorPanels,J.train,Shown.door);
     auto View=State->Studio.camera();
     Lens->SetWorldLocationAndRotation(ToUE(View.eye),FRotationMatrix::MakeFromXZ(

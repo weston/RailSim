@@ -55,6 +55,15 @@ export async function rideSpeeds(page, engine) {
       }
       const pitch = (m.length + 0.55) / m.cars;
       let offset = 3;
+      const linear = ['0', '100', '200'].includes(m.code);
+      function checkSlider() {
+        const motion = core.pose(0);
+        const pointer = 3 + cars[0].parts.length * 16;
+        const expected = 0.22 + 0.54 * (0.5 - Math.min(1, (motion[2] * 3.6) / 300));
+        if (Math.abs(motion[pointer + 13] - expected) > 0.0001 || motion[pointer + 10] !== 1)
+          throw Error('Cab speed strip disagrees with ' + m.code + ' at ' + motion[2] + ' m/s');
+      }
+      if (linear) checkSlider();
       for (const [n, car] of cars.entries()) {
         if (Math.abs(frames[offset + 12] - frames[15] + pitch * n) > 0.001)
           throw Error('Misplaced car ' + (n + 1) + ' on ' + m.code);
@@ -166,6 +175,7 @@ export async function rideSpeeds(page, engine) {
       for (; seconds < 180; seconds++) {
         core.step(0.125, 0, 0, false, false, 0, 0);
         const s = core.status();
+        if (linear) checkSlider();
         if (!book.update(run.trip, s) || s.position < last || s.position - last > m.speed / 3.6 + 0.001)
           throw Error('Unexpected position ' + m.code);
         last = s.position;

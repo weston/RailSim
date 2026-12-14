@@ -41,6 +41,16 @@ Mapzen. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Adminis
 
 kaitrain2 quantizes the heights, groups sea samples and estimates structure types for gameplay. Mapzen and the source agencies have no role in those estimates.
 
+## Running gear
+
+The suspension, wheels, brake discs and side fairings are original C++ geometry. The [DT33](https://kakeyama.fan.coocan.jp/parts/track/track3.htm), [TR201](https://kakeyama.fan.coocan.jp/parts/track/track4.htm), [Shinkansen bogie photographs](https://kakeyama.fan.coocan.jp/parts/track/track_tec.htm) and [Nippon Sharyo bogie exhibit](https://www.n-sharyo.co.jp/company/toyokawa/memorial_square/toyo-me-dai.htm) served as visual references. No photographs or scans from those collections ship in the game.
+
+For steam wheel centres, compare the [spoked and box wheel diagrams](https://www.over-rabbit.com/railway/live-steam/mecha/runningdevice/8524/), including the large balance weight on the second C62 driving axle. The crank bosses, openings and counterweights are modelled in `Core/Wheels.cpp` using the same pin position as the animation.
+
+## Cab instruments
+
+The early Shinkansen desks use original geometry, enamel scales and lettering. The horizontal speedometer and brake controller follow the [0 Series description](https://skp.my.coocan.jp/tec0rep/5-5.htm) and [museum cab photographs](https://nukezo.sakura.ne.jp/2023/04/15/0_nagoya_1/). Compare the handles and instrument surround with those of the [preserved 200 Series](https://nukezo.sakura.ne.jp/2023/02/20/200railwaymuseum/). The three cabs use a common 300 km/h scale for play. The 100 Series uses an adaptation of the same layout.
+
 ## Passenger characters
 
 `Commuters.bin`, `Commuters.png`, `Outfits.bin` and `Outfits.jpg` are game-specific adaptations of [MakeHuman Community core assets](https://www.makehumancommunity.org/about/license.html), released under [CC0](https://creativecommons.org/publicdomain/zero/1.0/). The mesh and material headers credit Data Collection AB, Joel Palmius and Jonas Hauquier. The source pack lists MakeHuman System as contributor.

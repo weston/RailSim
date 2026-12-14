@@ -64,6 +64,7 @@ static SCNMaterial* surface(Surface s,const Spec& paint) {
     RollingStock* _prototype;
     NSMutableArray<RollingStock*>* _fleet;
     SCNNode* _axle;
+    SCNNode* _plainAxle;
     NSMutableArray<SCNNode*>* _sections;
     SCNNode* _track[maxServices][lineSections];
     int _lines,_districts[2];
@@ -121,17 +122,17 @@ static SCNMaterial* surface(Surface s,const Spec& paint) {
     }
     [_scene.rootNode addChildNode:[self node:buildStation()]];
     _axle=[self node:buildAxle()];
+    _plainAxle=[self node:buildAxle(WheelCentre::Plain)];
     [self rebuild:Spec{}];
     return self;
 }
 - (RollingStock*)assemble:(const Spec&)s {
     RollingStock* train=[RollingStock new];
     train->spec=s;train->cars=[NSMutableArray array];
-    train->needle=[self node:buildPointer()];
+    train->needle=[self node:buildPointer(s)];
     train->rearNeedle=[train->needle clone];
-    train->needle.position=pos(speedDial(s));
-    V dial=speedDial(s,true);
-    train->rearNeedle.position=pos({-s.length()-dial.x,-dial.y,dial.z});
+    train->needle.position=pos(pointerPosition(s,0));
+    train->rearNeedle.position=pos(pointerPosition(s,0,true));
     SCNNode* coach=nil;
     for(int i=0;i<s.cars;i++) {
         auto role=!i?Car::Lead:i==s.cars-1?Car::Tail:Car::Coach;
@@ -146,7 +147,10 @@ static SCNMaterial* surface(Surface s,const Spec& paint) {
                 panel.name=@"Door";[car addChildNode:panel];
             }
             for(auto& piece:train->gear[i]){
-                SCNNode* wheel=piece.kind==Part::Axle && piece.radius==.43?_axle.clone:[self node:piece.mesh()];
+                SCNNode* wheel;
+                if(piece.kind==Part::Axle && piece.radius==.43)
+                    wheel=piece.centre==WheelCentre::Disc?_axle.clone:_plainAxle.clone;
+                else wheel=[self node:piece.mesh()];
                 wheel.name=@"Wheel";[car addChildNode:wheel];
             }
             if(s.steam() && !i){
@@ -197,6 +201,10 @@ static SCNMaterial* surface(Surface s,const Spec& paint) {
     if(train->vapor){
         double phase=run.position*4/steamLayout(train->spec.series).radius;
         train->vapor.birthRate=12+std::min(1.,run.speed*.84)*(32+19*std::cos(phase));
+    }
+    if(linearSpeedometer(train->spec)){
+        train->needle.position=pos(pointerPosition(train->spec,run.speed));
+        train->rearNeedle.position=pos(pointerPosition(train->spec,run.speed,true));
     }
     train->needle.eulerAngles=SCNVector3Make(0,0,speedAngle(run.speed,train->spec));
     train->rearNeedle.eulerAngles=SCNVector3Make(0,rail::pi,-speedAngle(run.speed,train->spec));

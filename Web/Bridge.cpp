@@ -5,6 +5,7 @@
 #include "Corridor.h"
 #include "Sound.h"
 #include <emscripten/bind.h>
+#include <tuple>
 
 namespace {
 using namespace rail;
@@ -421,7 +422,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
     const bool shop=stage==Stage::Shop,oneWay=stage!=Stage::Shuttle,factory=stage==Stage::Factory;
     auto cars=val::array();
     auto plain=val::undefined(),powered=val::undefined();
-    std::map<std::pair<Part,double>,val> wheelsets;
+    std::map<std::tuple<Part,double,WheelCentre>,val> wheelsets;
     for (int i=0;i<s.cars;++i) {
         Car role=roleOf(s,i);
         // Space two collectors along a long set instead of duplicating
@@ -441,7 +442,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             // Reuse the JS object so the renderer can instance identical
             // drivers and crossheads without sharing their moving frames.
             if(part.kind==Part::Axle || part.kind==Part::Driver || part.kind==Part::Piston){
-                const auto key=std::pair{part.kind,part.radius};
+                const auto key=std::tuple{part.kind,part.radius,part.centre};
                 if(!wheelsets.contains(key))wheelsets.emplace(key,mesh(part.mesh()));
                 moving.set(index++,wheelsets.at(key));
             }else moving.set(index++,mesh(part.mesh()));
@@ -456,7 +457,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
                                     .trucks=splitTrucks?&trucks:nullptr,.collector=collector,
                                     .oneWay=oneWay,.doors=&doors});
         for(int j=0;j<doorGroups(s,role);j++)moving.set(index++,mesh(doors[j]));
-        if (drivingCab(s,role,oneWay)) moving.set(index++,mesh(buildPointer()));
+        if (drivingCab(s,role,oneWay)) moving.set(index++,mesh(buildPointer(s)));
         auto item=object({{"body",mesh(body)},{"parts",moving},
                           {"chairs",val(chairs)},{"width",val(s.halfWidth()/1.65)}});
         if(s.commuter()){
@@ -524,8 +525,7 @@ void movingFrames(Assembly& train,const Spec& s,int i,const Motion& run,bool one
     for (auto& part:train.gear[int(role)]) train.frame(part.pose(run.position));
     for(int j=0;j<doorGroups(s,role);j++)train.frame({doorPosition(s,run.door,j)});
     if (!drivingCab(s,role,oneWay)) return;
-    V dial=speedDial(s,i!=0);
-    if (i) dial={-s.length()-dial.x,-dial.y,dial.z};
+    V dial=pointerPosition(s,run.speed,i!=0);
     double sign=i?-1.:1.,angle=-speedAngle(run.speed,s);
     train.frame({dial,{sign,0,0},{0,sign*std::cos(angle),std::sin(angle)},
                       {0,-sign*std::sin(angle),std::cos(angle)}});

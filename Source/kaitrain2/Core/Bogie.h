@@ -1,0 +1,16 @@
+#pragma once
+#include "Geometry.h"
+
+namespace rail {
+// Distances from the centre of a truck in the vehicle's local frame.
+// The reveal flares out below the shoulder of each side cover.
+struct WheelWell {
+    double height,halfWidth,flare;
+    bool clears(double x,double z)const{
+        return z<height && std::abs(x)<halfWidth+(height-z)*flare;
+    }
+};
+WheelWell wheelWell(Series);
+void openWheelWells(Model&,const Spec&);
+void truckFrame(Model&,const Spec&,Car,double center,double halfSpacing);
+}

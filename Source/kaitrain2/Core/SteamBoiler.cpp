@@ -290,6 +290,7 @@ void steamBoiler(Model& m,const Spec& s){
 }
 namespace {
 void bunker(Model& m,const Spec& s){
+    const auto gear=steamLayout(s.series);
     double start=s.nose()+2.908;
     double length=s.length()-.166,span=length-start;
     double mid=-(start+length)*.5;
@@ -315,10 +316,10 @@ void bunker(Model& m,const Spec& s){
         }
         // Bearings, journal covers and the twin trolley spring packs
         // sit over the centres of the independent tender wheelsets.
-        for(double axle:{-s.nose()-3.55,-s.nose()-4.79,-s.length()+2.26,-s.length()+1.02}){
+        for(double axle:gear.tenderX(s)){
             m.box(Iron,{axle,k*1.038,.581},{.336,.251,.347});
-            m.tube(Seal,{axle,k*.862,.415},{axle,k*1.162,.415},.185,15);
-            m.tube(Iron,{axle,k*1.162,.415},{axle,k*1.192,.415},.129,12);
+            m.tube(Seal,{axle,k*.839,gear.tenderRadius},{axle,k*1.162,gear.tenderRadius},.185,15);
+            m.tube(Iron,{axle,k*1.162,gear.tenderRadius},{axle,k*1.192,gear.tenderRadius},.129,12);
             m.box(Paint,{axle,k*1.201,.441},{.171,.051,.119});
             for(int j=0;j<4;j++){
                 V p{axle,k*1.112,.693+j*.047};

@@ -1,0 +1,319 @@
+#include "Bogie.h"
+
+namespace rail {
+WheelWell wheelWell(Series id){
+    using enum Series;
+    // Adapted to the game's common gauge. Older trains have straight
+    // side plates, the mini-Shinkansen have much more exposed running gear.
+    switch(id){
+        case Zero: case Bullet100: case Bullet200: return {.527,2.05,.051};
+        case E2: return {.406,1.852,.619};
+        case E3: return {.872,1.746,.472};
+        case E6: case E8: return {.751,1.745,.473};
+        case MaxE4: return {.772,1.774,.436};
+        case Bullet700: case Doctor: return {.618,1.958,.462};
+        case Jet500: return {.486,1.882,.527};
+        case Bullet800: return {.646,1.854,.509};
+        case E5: case E7: return {.413,1.943,.327};
+        case N700S: return {.46,1.863,.349};
+        default:return {};
+    }
+}
+namespace {
+using Face=std::array<uint32_t,8>;
+Vertex interpolate(const Vertex& a,const Vertex& b,double t){
+    auto mix=[&](float u,float v){return float(u+(v-u)*t);};
+    V normal=V{mix(a.nx,b.nx),mix(a.ny,b.ny),mix(a.nz,b.nz)}.unit();
+    return {mix(a.x,b.x),mix(a.y,b.y),mix(a.z,b.z),float(normal.x),float(normal.y),float(normal.z),
+            mix(a.u,b.u),mix(a.v,b.v)};
+}
+V xyz(const Vertex& p){return {p.x,p.y,p.z};}
+
+// Subtract a convex aperture below each bogie from the actual shell.
+// No transparent decal or material override. Both the long side panels
+// and the small triangles of the nose loft use the same cutting planes.
+void recess(Mesh& mesh,double center,WheelWell well,std::vector<std::pair<V,V>>& edges){
+    auto& points=mesh.vertices;
+    std::vector<uint32_t> retained;
+    retained.reserve(mesh.indices.size());
+    const auto [z,w,r]=well;
+    for(size_t j=0;j<mesh.indices.size();j+=3){
+        Face face={mesh.indices[j],mesh.indices[j+1],mesh.indices[j+2]};
+        const auto& a=points[face[0]];const auto& b=points[face[1]];const auto& c=points[face[2]];
+        if(std::min({a.z,b.z,c.z})>=z || std::min({a.x,b.x,c.x})>center+w+r*z ||
+           std::max({a.x,b.x,c.x})<center-w-r*z){
+            retained.insert(retained.end(),face.begin(),face.begin()+3);
+            continue;
+        }
+        int n=3;
+        // Each iteration emits the polygon outside the next plane and
+        // continues with the still-covered part of the original triangle.
+        for(int side:{0,-1,1}){
+            auto distance=[&](uint32_t i){
+                const Vertex& v=points[i];
+                return side?w+(z-v.z)*r-side*(v.x-center):z-v.z;
+            };
+            Face inside={},outside={};
+            int ni=0,no=0;
+            for(int k=0;k<n;k++){
+                uint32_t p=face[k],q=face[(k+1)%n];
+                double d=distance(p),e=distance(q);
+                if(d>=0.)inside[ni++]=p;
+                if(d<=0.)outside[no++]=p;
+                if((d<0. && e>0.) || (d>0. && e<0.)){
+                    Vertex cross=interpolate(points[p],points[q],d/(d-e));
+                    uint32_t index=uint32_t(points.size());
+                    points.push_back(cross);
+                    outside[no++]=inside[ni++]=index;
+                }
+            }
+            for(int k=2;k<no;k++)
+                retained.insert(retained.end(),{outside[0],outside[k-1],outside[k]});
+            if(no==n && ni==n && outside==inside){
+                // The triangle lies on the cutting plane. Keep it only once.
+                n=0;
+                break;
+            }
+            face=inside;
+            n=ni;
+            if(n<3)break;
+        }
+        // Return the exposed sheet edge into the opening. Only skin edges
+        // need a lip. Exclude the underside and narrow trim pieces.
+        for(int k=0;k<n;k++){
+            V p=xyz(points[face[k]]),q=xyz(points[face[(k+1)%n]]);
+            if(p.y*q.y<1.21 || (p-q).norm()<.015)continue;
+            auto edge=[&](V v){return w+(z-v.z)*r-std::abs(v.x-center);};
+            if((std::abs(p.z-z)<.00001 && std::abs(q.z-z)<.00001) ||
+               ((p.x-center)*(q.x-center)>0 && std::abs(edge(p))<.00001 && std::abs(edge(q))<.00001))
+                edges.emplace_back(p,q);
+        }
+    }
+    mesh.indices.swap(retained);
+}
+// Clipping leaves the original nose rings in storage. Compact once after
+// both openings, avoiding uploads of unused vertices on every carriage.
+void compact(Mesh& mesh){
+    std::vector<uint32_t> used(mesh.vertices.size());
+    for(auto i:mesh.indices)used[i]=1;
+    uint32_t count=0;
+    for(size_t i=0;i<used.size();i++)if(used[i]){
+        if(i!=count)mesh.vertices[count]=mesh.vertices[i];
+        used[i]=count++;
+    }
+    mesh.vertices.resize(count);
+    for(auto& i:mesh.indices)i=used[i];
+}
+}
+void openWheelWells(Model& body,const Spec& s){
+    const auto well=wheelWell(s.series);
+    if(!well.height)return;
+    std::vector<std::pair<V,V>> edges;
+    for(auto& [surface,m]:body.meshes){
+        if(std::none_of(m.vertices.begin(),m.vertices.end(),[&](const Vertex& v){return v.z<well.height;}))continue;
+        for(double x:{-s.bogieInset(),-s.length()+s.bogieInset()})recess(m,x,well,edges);
+        compact(m);
+    }
+    for(auto& [p,q]:edges){
+        V lip{0.,p.y>0?-.041:.041,0.};
+        body.quad(Iron,p,q,q+lip,p+lip);
+    }
+    for(double x:{-s.bogieInset(),-s.length()+s.bogieInset()}){
+        // Recessed wheelhouse and return walls block reflections off
+        // the inside of the body, including on a low tracking shot.
+        double roof=1.065;
+        body.box(Shadow,{x,0,roof},{3.82,2.57,.041});
+        for(int k:{-1,1}){
+            double top=x+k*(well.halfWidth+.061);
+            double foot=top+k*well.flare*(well.height-.34);
+            body.quad(Iron,{top,-1.257,roof},{foot,-1.041,.34},{foot,1.041,.34},{top,1.257,roof});
+        }
+    }
+}
+
+namespace {
+// Sweep a round wire along a helix. The two seats cover both end rings.
+void coil(Model& m,V base,double radius,double wire,double height){
+    constexpr int segments=36,around=6;
+    auto& mesh=m.meshes[Alloy];
+    uint32_t first=uint32_t(mesh.vertices.size());
+    for(int i=0;i<=segments;i++){
+        const double t=double(i)/segments,angle=t*7.5*pi;
+        V radial{std::cos(angle),std::sin(angle),0};
+        V up=radial.cross({-radial.y,radial.x,height/(radius*7.5*pi)}).unit();
+        for(int j=0;j<around;j++){
+            double a=j*2*pi/around;
+            V n=radial*std::cos(a)+up*std::sin(a);
+            V p=base+radial*radius+V{0,0,t*height}+n*wire;
+            mesh.vertices.push_back({float(p.x),float(p.y),float(p.z),float(n.x),float(n.y),float(n.z),0,0});
+            if(!i)continue;
+            uint32_t index=first+uint32_t((i-1)*around);
+            uint32_t u=index+j,v=index+(j+1)%around;
+            mesh.indices.insert(mesh.indices.end(),{u,u+around,v+around,u,v+around,v});
+        }
+    }
+}
+
+// Paired suspension springs under a broad, cast transom. On each
+// axle box a wing extends out to the primary suspension at either end.
+void bolster(Model& m,double center,double half,int k,bool diesel){
+    const double y=k*1.027;
+    m.box(Iron,{center,y,.772},{half*2+.726,.245,.195});
+    m.box(Alloy,{center,y,.882},{half*2+.728,.259,.025});
+    m.box(Iron,{center,y,1.002},{1.065,.34,.264});
+    m.box(Iron,{center,y,.256},{1.057,.315,.085});
+    m.box(Alloy,{center,y,.314},{1.061,.324,.033});
+    m.box(Rubber,{center,y,.601},{.78,.264,.059});
+    for(int d:{-1,1}){
+        double dx=center+d*.183;
+        m.tube(Iron,{dx,y,.322},{dx,y,.368},.158,12);
+        coil(m,{dx,y,.353},.119,.024,.252);
+        m.tube(Alloy,{dx,y,.606},{dx,y,.678},.154,12);
+        V p{center+d*.446,k*1.141,.317};
+        m.beam(Iron,p,{p.x+d*.036,p.y,.81},.066,.074);
+        m.tube(Alloy,p+V{0,-k*.118,0},p+V{0,k*.054,0},.057,8);
+        double x=center+d*half;
+        m.box(Iron,{x,y,.483},{.36,.211,.323});
+        m.tube(Iron,{x,k*.865,.43},{x,k*1.151,.43},.171,16);
+        if(diesel)m.box(Alloy,{x,k*1.174,.43},{.259,.069,.211});
+        else m.tube(Alloy,{x,k*1.148,.43},{x,k*1.177,.43},.127,16);
+        m.tube(Iron,{x,k*1.172,.43},{x,k*1.214,.43},.069,10);
+        for(int side:{-1,1}){
+            double p=x+side*.253;
+            m.beam(Iron,{x,k*1.099,.464},{p,k*1.099,.268},.092,.112);
+            m.box(Iron,{p,y,.29},{.215,.279,.067});
+            m.tube(Rubber,{p,y,.324},{p,y,.672},.094,10);
+            for(int j=0;j<4;j++){
+                V a{p,y,.371+.073*j};
+                m.tube(Iron,a,a+V{0,0,.03},.119,10);
+            }
+            for(int h:{-1,1}){
+                V b{x+side*.072,k*(diesel?1.207:1.176),.43+h*.066};
+                m.tube(Silver,b,b+V{0,k*.019,0},.013,6);
+            }
+        }
+    }
+    m.tube(Iron,{center,k*1.233,.308},{center,k*1.233,.527},.064,12);
+    m.tube(Silver,{center,k*1.233,.527},{center,k*1.233,.737},.037,10);
+    m.tube(Alloy,{center,k*1.102,.768},{center,k*1.29,.768},.053,10);
+    if(diesel){
+        // Deep side beam and diagonal braces on the hooded locomotive.
+        m.box(Iron,{center,k*1.168,.833},{2*half+.713,.109,.169});
+        m.box(Alloy,{center,k*1.171,.916},{2*half+.713,.121,.021});
+        for(int dir:{-1,1}){
+            double x=center+dir*.457;
+            m.beam(Iron,{x,k*1.215,.258},{x+dir*.21,k*1.215,.789},.093,.095);
+            m.tube(Alloy,{x,y,.285},{x,k*1.277,.285},.056,10);
+        }
+    }
+}
+
+// Lateral damper with a ribbed protective gaiter. The silver piston on
+// the 700 family sits just below the skirt, across the truck centreline.
+void yawDamper(Model& m,double center,int k,bool mini){
+    double y=k*1.251,z=mini?.462:.37;
+    auto shaft=[&](Surface mat,double a,double b,double r){
+        m.tube(mat,{center+a,y,z},{center+b,y,z},r,12);
+    };
+    shaft(Alloy,-.424,.424,.05);
+    shaft(Silver,-.339,-.136,.073);
+    shaft(Silver,.116,.339,.073);
+    if(mini)for(int i=0;i<8;i++)shaft(Rubber,-.143+i*.035,-.112+i*.035,i%2?.092:.079);
+    else shaft(Alloy,-.14,.117,.078);
+    for(int d:{-1,1}){
+        double x=center+d*.41;
+        m.tube(Iron,{x,y-k*.181,z},{x,y+k*.041,z},.084,12);
+        m.tube(Alloy,{x,y+k*.041,z},{x,y+k*.069,z},.052,10);
+        m.beam(Alloy,{x,y,z},{x-d*.07,y,.689},.081,.085);
+    }
+}
+}
+
+// Stationary components in the wheelset coordinate system. The journal
+// covers, speed pickups and dampers remain fixed as the axles turn.
+void truckFrame(Model& m,const Spec& s,Car role,double cx,double halfSpacing){
+    const auto id=s.series;
+    const bool vintage=id==Series::JNR103 || id==Series::KiHa40 || id==Series::DD51 || s.steam();
+    const bool hauler=role==Car::Lead && s.locomotive();
+    const bool container=s.freight() && role!=Car::Lead && !(id==Series::M250 && role==Car::Tail);
+    const bool diesel=hauler && id==Series::DD51;
+    const bool idler=diesel && std::abs(cx+s.length()*.5)<.01;
+    const bool powered=!container && !s.steam() && !idler &&
+        (!s.locomotive() || hauler || id==Series::M250);
+    for(int end:{-1,1}){
+        m.box(Iron,{cx+end*.36,0,.612},{.203,1.96,.299});
+        m.box(Iron,{cx+end*(halfSpacing+.324),0,.714},{.108,1.983,.162});
+        if(!powered)continue;
+        if(diesel || id==Series::KiHa40){
+            double x=cx+end*halfSpacing;
+            m.tube(Iron,{x,-.162,.43},{x,.162,.43},.223,14);
+            m.tube(Alloy,{x,0,.43},{cx,0,.43},.063,12);
+            m.tube(Iron,{x-end*.218,0,.43},{x-end*.289,0,.43},.132,12);
+        }else{
+            double x=cx+end*(halfSpacing-.438);
+            m.tube(Iron,{x,-.534,.425},{x,.534,.425},.264,14);
+            m.tube(Alloy,{x,-.21,.425},{x,.21,.425},.274,14);
+            m.box(Iron,{x,end*.491,.51},{.56,.211,.41});
+            m.box(Alloy,{x,end*.491,.723},{.31,.163,.036});
+        }
+    }
+    m.tube(Iron,{cx,0,.58},{cx,0,.931},.228,16);
+    for(int k:{-1,1}){
+        if(vintage || container){
+            bolster(m,cx,halfSpacing,k,diesel);
+            continue;
+        }
+        double y=k*.998;
+        if(!s.conventional())yawDamper(m,cx,k,id!=Series::Bullet700 && id!=Series::Doctor);
+        if(hauler){
+            // Tall traction frame, external equalizer and a service step.
+            m.box(Iron,{cx,y,.758},{halfSpacing*2+.608,.268,.172});
+            m.box(Iron,{cx,y,.336},{1.068,.286,.104});
+            m.box(Alloy,{cx,y,.403},{1.086,.26,.032});
+            for(int d:{-1,1}){
+                double x=cx+d*.298;
+                m.tube(Iron,{x,k*1.132,.424},{x,k*1.132,.696},.103,10);
+                coil(m,{x,k*1.143,.415},.125,.026,.279);
+            }
+            m.box(Iron,{cx,k*1.234,.514},{.294,.091,.19});
+            m.box(Alloy,{cx,k*1.298,.531},{.269,.042,.083});
+        }
+        m.box(Iron,{cx,y,.528},{1.49,.228,.273});
+        m.box(Alloy,{cx,y,.672},{1.28,.254,.028});
+        m.tube(Iron,{cx,y,.671},{cx,y,.744},.33,18);
+        for(int h=0;h<3;h++)
+            m.tube(Rubber,{cx,y,.743+.079*h},{cx,y,.808+.079*h},.283+.023*(h%2),18);
+        m.tube(Alloy,{cx,y,.963},{cx,y,.997},.322,18);
+        m.tube(Iron,{cx,y,.996},{cx,y,1.04},.187,14);
+        for(int end:{-1,1}){
+            double x=cx+end*halfSpacing;
+            m.beam(Iron,{cx+end*.54,y,.52},{x,y,.761},.188,.199);
+            m.box(Iron,{x+end*.067,y,.776},{.761,.208,.179});
+            m.box(Alloy,{x,y,.878},{.449,.248,.036});
+            m.box(Iron,{x,y,.494},{.36,.26,.315});
+            for(int i=0;i<3;i++)
+                m.tube(Rubber,{x,y,.564+.047*i},{x,y,.605+.047*i},.151,12);
+            m.tube(Iron,{x,k*.87,.43},{x,k*1.147,.43},.177,18);
+            m.tube(Alloy,{x,k*1.146,.43},{x,k*1.18,.43},.155,18);
+            m.tube(Iron,{x,k*1.18,.43},{x,k*1.196,.43},.091,12);
+            // Exact symmetry across the cover. Avoid platform-dependent
+            // rounding of sin/cos at multiples of sixty degrees.
+            constexpr double z=.124*.86602540378443864676;
+            for(V bolt:{V{.124,0,0},V{.062,0,z},V{-.062,0,z},V{-.124,0,0},V{-.062,0,-z},V{.062,0,-z}}){
+                V p=V{x,k*1.179,.43}+bolt;
+                m.tube(Silver,p,p+V{0,k*.023,0},.017,6);
+            }
+            m.beam(Alloy,{x,k*1.112,.326},{cx+end*.48,k*1.112,.448},.065,.076);
+            m.tube(Iron,{cx+end*.36,k*1.207,.467},{cx+end*.688,k*1.207,.684},.074,10);
+            m.tube(Silver,{cx+end*.677,k*1.207,.677},{cx+end*.949,k*1.207,.846},.035,10);
+            m.box(Alloy,{x-end*.216,k*1.155,.842},{.112,.201,.114});
+            // Pneumatic line over the low point in the side frame.
+            auto hose=[&](int j){
+                double f=j*.125;
+                return V{cx+end*(.23+1.16*f),k*(1.143+.049*std::sin(pi*f)),.669+.205*f+.06*std::cos(2*pi*f)};
+            };
+            for(int j=0;j<8;j++)m.tube(Rubber,hose(j),hose(j+1),.025,6);
+        }
+    }
+}
+}

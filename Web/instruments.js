@@ -2,8 +2,9 @@
 // gauges. The web player refreshes only the active cab. The other
 // renderers can use a single atlas captured by instruments-build.mjs.
 export function paintPanel(canvas, state = {}, displaysOnly = false) {
-  const width = displaysOnly ? 512 : 1024;
-  const height = displaysOnly ? 146 : 512;
+  const meters = displaysOnly === 'meters';
+  const width = meters ? 360 : displaysOnly ? 512 : 1024;
+  const height = meters ? 72 : displaysOnly ? 146 : 512;
   if (canvas.width !== width || canvas.height !== height) {
     canvas.width = width;
     canvas.height = height;
@@ -40,6 +41,58 @@ export function paintPanel(canvas, state = {}, displaysOnly = false) {
   const from = state.from || 'Aobane',
     to = state.to || 'Hinode',
     cars = state.cars || 3;
+  // Small analogue instruments for older cabs. These are visual estimates
+  // driven by the acceleration, braking and door state of the actual train.
+  // They don't introduce a second pneumatic or electrical simulation.
+  function auxiliary(x, y) {
+    const brake = Math.min(1, Math.max(0, -(rate + 0.02) / 1.28, state.open ? 0.58 : 0));
+    const power = Math.min(1, Math.max(0, rate / 0.91 + (speed > 5 && rate >= 0 ? 0.07 : 0)));
+    const rpm = 0.23 + power * 0.53 + Math.min(1, speed / 115) * 0.16;
+    const values = [
+      ['BC', 0.68 * brake, 10],
+      ['MR', 0.86 - brake * 0.22, 10],
+      ['kV', 0.83 - power * 0.041, 30],
+      ['A', 0.03 + power * 0.82, 500],
+      ['rpm', rpm, 2000],
+    ];
+    rect(x, y, 360, 72, '#282e2e');
+    const ink = '#232826';
+    values.forEach(([unit, fraction, end], i) => {
+      c.save();
+      c.translate(x + 36 + i * 72, y + 36);
+      round(0, 0, 35, '#fff1cf');
+      round(0, 0, 33.5, ink);
+      round(0, 0, 32.4, '#f4e9d0');
+      for (let tick = 0; tick <= 20; tick++) {
+        const angle = (tick / 20 - 0.5) * 4.14;
+        const mark = tick % 5 === 0;
+        const color = tick >= 18 ? '#ae381e' : ink;
+        c.save();
+        c.rotate(angle);
+        rect(mark ? -0.78 : -0.53, -32, mark ? 1.56 : 1.06, mark ? 5.8 : 3.1, color);
+        c.restore();
+        if (mark)
+          text(
+            Math.floor((tick * end) / 20),
+            21.4 * Math.sin(angle),
+            2.5 - 21.4 * Math.cos(angle),
+            7.4,
+            color,
+            'center',
+            14,
+          );
+      }
+      text(unit, 0, 19, 10, ink, 'center');
+      c.rotate((fraction - 0.5) * 4.14);
+      rect(-1.1, -26, 2.2, 32, ink);
+      round(0, 0, 3.1, ink);
+      c.restore();
+    });
+  }
+  if (meters) {
+    auxiliary(0, 0);
+    return canvas;
+  }
   function display(i, title, label, paint) {
     c.save();
     c.translate(i * 256, 0);
@@ -178,18 +231,43 @@ export function paintPanel(canvas, state = {}, displaysOnly = false) {
   });
   // Stamped plate, test switch bank and illuminated annunciators.
   rect(0, 239, 760, 71, '#283137');
-  for (let i = 0; i < 3; i++) {
-    const x = 256 * i;
-    rect(x + 2, 242, 248, 65, '#111b1e');
-    text(['kaitrain2', 'CONTROL', 'CAR'][i], x + 126, 265, 18, dim, 'center');
-    text([code, state.auto ? 'AUTO' : 'MANUAL', '01'][i], x + 126, 294, 22, light, 'center');
-  }
+  rect(2, 242, 248, 65, '#111b1e');
+  text('kaitrain2', 126, 265, 18, dim, 'center');
+  text(code, 126, 294, 22, light, 'center');
+  auxiliary(256, 240);
+  rect(622, 242, 138, 65, '#ffd467');
+  text('1 号車', 691, 286, 30, '#161d21', 'center');
   // Vehicle and set identification. The sign is on the service cover
   // above the left front window of the E233.
   rect(0, 320, 298, 110, '#e0e3dd');
   text('クハ E233', 149, 38 + 320, 31, '#1d2528', 'center', 282);
   rect(8, 365, 281, 58, '#151f24');
   text('K T   0 1', 149, 410, 48, '#f2eee1', 'center', 235);
+  // Sliding scale for the first-generation driving desks. The pointer
+  // travels between pixels 15 and 285 on a 600 mm enamel strip.
+  const ivory = c.createLinearGradient(0, 434, 0, 512);
+  ivory.addColorStop(0, '#988f73');
+  ivory.addColorStop(0.28, '#f0e5c9');
+  ivory.addColorStop(0.86, '#fff6dc');
+  ivory.addColorStop(1, '#bdb399');
+  rect(0, 434, 300, 78, ivory);
+  const ink = '#282e2a';
+  for (let i = 0; i <= 60; i++) {
+    const x = 15 + 4.5 * i;
+    const major = i % 10 === 0;
+    const n = major ? 17 : i % 2 === 0 ? 11 : 6;
+    rect(x - (major ? 1 : 0.5), 488 - n, major ? 2 : 1, n, ink);
+    if (major) text(i * 5, x, 465, 14, ink, 'center', 23);
+  }
+  rect(14, 488, 272, 1, ink);
+  text('km/h', 150, 503, 11, ink, 'center');
+  // Engraved labels for the manual switch banks.
+  ['制動', '電圧', '電流', '電源', '照明', '前灯', '扉', '非常', '開', '切', '閉', '予備'].forEach(
+    (label, i) => {
+      rect(i * 64, 212, 64, 24, '#efe3cd');
+      text(label, i * 64 + 32, 231, 18, '#272e2e', 'center', 56);
+    },
+  );
   // Enamel faces below the switch bank. The needle in front of the
   // speedometer is a separate rotating part in all three renderers.
   for (const pressure of [false, true]) {

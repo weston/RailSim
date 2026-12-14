@@ -3,6 +3,75 @@
 #include "Sound.h"
 #include "Engines.h"
 #include "CabDetail.h"
+#include "Bogie.h"
+
+static void checkOpening(const Spec& s,const Model& shell){
+    auto well=wheelWell(s.series);
+    assert(well.height>.34 && well.halfWidth>bogiePitch(s)*.5+.43);
+    for(const auto& [key,m]:shell.meshes){
+        for(size_t i=0;i<m.indices.size();i+=3){
+            V p{};
+            for(int j=0;j<3;j++){
+                const auto& v=m.vertices.at(m.indices[i+j]);
+                p=p+V{v.x,v.y,v.z}*(1./3.);
+            }
+            if(std::abs(p.y)<1.305)continue;
+            // The rolled edge belongs on the cut, never across the opening.
+            for(double x:{-s.bogieInset(),-s.length()+s.bogieInset()})
+                assert(!well.clears(std::abs(p.x-x)+.0001,p.z+.0001));
+        }
+    }
+}
+
+static void checkRunningGear(const Spec& s,Car role,const Model& shell,const Model& trucks){
+    if(s.steam() && role==Car::Lead){
+        assert(!trucks.triangles());
+        return; // The steam chassis is part of the boiler model.
+    }
+    if(!s.conventional())checkOpening(s,shell);
+    const auto gear=mechanism(s,role);
+    assert(gear.size()%2==0 && gear.size()>=4);
+    const auto& covers=trucks.meshes.at(Iron).vertices;
+    for(size_t i=0;i<gear.size();i++){
+        auto& axle=gear[i];
+        assert(axle.kind==Part::Axle && axle.radius==.43);
+        if(i%2 && (role!=Car::Lead || !s.locomotive() || s.series==Series::M250))
+            assert(std::abs(gear[i-1].x-axle.x-bogiePitch(s))<1.e-6);
+        // Hub centre is also a cap vertex on the stationary bearing.
+        for(int k:{-1,1}){
+            auto axis=axle.pose(17.89).origin;
+            assert(std::any_of(covers.begin(),covers.end(),[&](const Vertex& v){
+                return std::abs(v.x-axis.x)<1.e-5 && std::abs(v.z-axis.z)<1.e-5 &&
+                    v.y*k>1.14 && v.y*k<1.22 && std::abs(v.ny)>.99;
+            }));
+        }
+    }
+}
+
+static void checkFairingCut(){
+    auto s=preset(Series::E3);
+    auto profile=wheelWell(s.series);
+    double run=s.length(),h=1.1;
+    Model m;
+    // One long quad spans both trucks, like the lower panels on a coach.
+    m.decal(Paint,{0,1.6,0},{-run,1.6,0},{-run,1.6,h},{0,1.6,h},0,0,1,1);
+    openWheelWells(m,s);
+    checkMesh(m);
+    checkOpening(s,m);
+    const auto& skin=m.meshes.at(Paint);
+    double area=0;
+    for(size_t j=0;j<skin.indices.size();j+=3){
+        auto at=[&](int k){const auto& v=skin.vertices[skin.indices[j+k]];return V{v.x,v.y,v.z};};
+        area+=(at(1)-at(0)).cross(at(2)-at(0)).norm()*.5;
+    }
+    // Clipping preserves UVs and the exact area outside both trapezoids.
+    double cut=profile.height*(2*profile.halfWidth+profile.flare*profile.height);
+    assert(std::abs(area-(run*h-2*cut))<.00001);
+    for(auto v:skin.vertices){
+        assert(std::abs(v.v+v.x/run)<.00001 && std::abs(v.u-v.z/h)<.00001);
+        assert(std::abs(v.ny)>.999);
+    }
+}
 
 static void checkValveGear(const std::vector<Mechanism>& gear,int side){
     auto get=[&](Part kind)->const Mechanism&{
@@ -54,12 +123,65 @@ static void checkSteamFace(const Spec& s,const Model& body){
     assert(dialRange(s)==200);
 }
 
+static void checkDriver(const Spec& s,const Mechanism& part,int index,const Model& model){
+    const bool box=s.series==Series::C57 || s.series==Series::C58 || s.series==Series::C62 || s.series==Series::D51;
+    assert(part.centre==(box?(index==1?WheelCentre::MainBox:WheelCentre::Box)
+                            :(index==1?WheelCentre::MainSpokes:WheelCentre::Spokes)));
+    // Cast face, bore and tyre must have consistent winding from either
+    // side. A folded quad can leave a bright slash as the wheel turns.
+    for(auto& [mat,mesh]:model.meshes){
+        for(size_t i=0;i<mesh.indices.size();i+=3){
+            auto at=[&](int j){
+                const auto& v=mesh.vertices.at(mesh.indices[i+j]);
+                return V{v.x,v.y,v.z};
+            };
+            const auto& p=mesh.vertices[mesh.indices[i]];
+            auto n=(at(1)-at(0)).cross(at(2)-at(0));
+            assert(n.x*p.nx+n.y*p.ny+n.z*p.nz>1.e-10);
+        }
+    }
+    for(int k:{-1,1}){
+        // Crankpin cap at the exact vertex used by the linkage.
+        auto& pins=model.meshes.at(Silver).vertices;
+        assert(std::any_of(pins.begin(),pins.end(),[&](const Vertex& v){
+            V pin=k>0?V{part.radius*.414,1.126,0}:V{0,-1.126,-part.radius*.414};
+            return (pin-V{v.x,v.y,v.z}).norm()<1.e-6;
+        }));
+        // Cross the wheel along the axle. Test daylight through the
+        // casting and the solid rib between two neighbouring openings.
+        if(!box)continue;
+        auto daylight=[&](double a){
+            if(k<0)a+=pi/2;
+            V p{part.radius*.57*std::cos(a),0,-part.radius*.57*std::sin(a)};
+            for(auto& [mat,mesh]:model.meshes)for(size_t i=0;i<mesh.indices.size();i+=3){
+                auto at=[&](int j){
+                    const auto& v=mesh.vertices.at(mesh.indices[i+j]);
+                    return V{v.x,v.y,v.z};
+                };
+                if(at(0).y*k<=.62)continue;
+                bool left=false,right=false;
+                for(int j=0;j<3;j++){
+                    double dir=(at(j)-p).cross(at((j+1)%3)-p).y;
+                    left|=dir< -1.e-8;right|=dir>1.e-8;
+                }
+                if(!(left && right))return false;
+            }
+            return true;
+        };
+        assert(daylight(.91) && daylight(-.91) && !daylight(1.36));
+        // Only the main driver's larger weight reaches this part of the hole.
+        assert(daylight(2.609)==(index!=1));
+    }
+}
+
 static void checkGear(Spec s){
     auto gear=mechanism(s,Car::Lead);
     int drivers=0;
     for(auto& part:gear){
-        checkMesh(part.mesh());
-        if(part.kind==Part::Driver)drivers++;
+        auto model=part.mesh();
+        checkMesh(model);
+        if(part.kind==Part::Driver)checkDriver(s,part,drivers++,model);
+        if(part.kind==Part::Axle && s.steam())assert(part.centre==WheelCentre::Spokes);
         for(int tick=-24;tick<=24;tick++){
             double distance=151.91+tick*.145;
             Frame pose=part.pose(distance);
@@ -289,6 +411,7 @@ static void checkSlidingDoors(const Spec& s){
 // Exercise all profile-dependent behavior, including coupled frames at a curve.
 static void checkFleet(){
     checkCommuterFront();
+    checkFairingCut();
     Spec migrated;
     assert(decode(R"({"version":1,"paint":4,"noseCm":1300,"cars":4,"speedKmh":480})",migrated));
     assert(migrated.series==Series::E5 && migrated.version==2 && migrated.noseCm==1300 && migrated.paint==Finish::Pearl);

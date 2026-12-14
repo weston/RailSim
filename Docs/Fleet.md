@@ -19,6 +19,18 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 * The sides of all 15 Shinkansen and eight city and local trains carry car numbers and destination boards. Look for **横浜 / YOKOHAMA** on the outbound shuttle and **東京 / TOKYO** on the way back. Service names and vehicle codes are for the game. You can run any train on any line.
 * The viewer uses the same vehicle geometry and moving parts as a ride. It loads on demand, on a straight section of track with studio lighting, without loading a route or starting the train.
 
+### What to look for under the train
+
+* In **Wheels**, compare the paired springs and winged axle boxes on the 103 with the air suspension of the E235. Watch the small bright marks on the rims turn past the fixed bearings. The DD51 has three frames, including a free-rolling one in the middle.
+* In **Side**, compare how much of the wheel is visible on the E3 and E5. The outer covers have a different cut on each family. **Wheels** lifts the front cover in the viewer so you can see behind it.
+* In **Wheels**, zoom in on the steam engines. The C11, 8620 and 9600 have open spokes. On the D51, C62, C57 and C58 you can see through the big holes in each cast wheel. Follow the long rod back to the second big wheel. Its heavier counterweight turns opposite the pin that drives the rod.
+
+Clearances, axle spacing and equipment are adapted to the shared track gauge and curves. The [reference photographs](../Art/SOURCES.md#running-gear) show examples of the original running gear.
+
+### Reading the cab
+
+Drive a **0 Series**, **100 Series** or **200 Series** and watch the red pointer travel along the cream speed scale. A tick is 5 km/h. The gauges on either side respond to braking and power in the browser. The main pointer shows simulated speed in all builds. Secondary readings are illustrations of how the controls affect the train, and use printed faces on native builds. See [cab design references](../Art/SOURCES.md#cab-instruments).
+
 ## Shinkansen lengths
 
 ![A 16-car N700S leaving a tunnel on the Tokaido Shinkansen in Fly view](Captures/N700S-Tokaido.jpg)
@@ -162,7 +174,7 @@ Look down on [Shiki-shima](https://railf.jp/news/2017/05/02/163000.html) in Fly 
 ## Things to try
 
 * **Ride both levels.** On the 100 Series, E4 and 285, use at least three cars to include a double-deck coach. Board and press **2** repeatedly for the upper deck, lower deck and lead car. Mac buttons show the next available view. The deck views are seated perspectives. Walking remains in the lead car.
-* **Walk the commuter aisle.** Board the E235 and turn around to see the benches and grab loops. Only the first platform-side door operates. The remaining doors are modeled in the closed position.
+* **Walk the commuter aisle in the Mac game.** Board the E235 through the first platform-side doorway and turn around to see the benches and grab loops. The other doors on that side open and close with it. Walking across the platform threshold is supported at the first doorway.
 * **Compare acceleration.** Use Auto from the station in the KiHa 40 and then the N700S. Mass, tractive effort and power vary. The short line limits peak speed.
 * **Keep an older train.** Version 1 files load into the E5 profile with the previous paint and dimensions. Upgrading a file on disk requires explicitly saving that slot.
 

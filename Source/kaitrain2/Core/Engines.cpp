@@ -16,16 +16,23 @@ SteamLayout steamLayout(Series s){
 }
 std::vector<Mechanism> mechanism(const Spec& s,Car role){
     std::vector<Mechanism> list;
-    auto axle=[&](double x,double r=.43){list.push_back({Part::Axle,x,r});};
+    const bool wagon=s.freight() && role!=Car::Lead && !(s.series==Series::M250 && role==Car::Tail);
+    const bool plain=wagon || s.steam() || s.series==Series::JNR103 || s.series==Series::KiHa40 || s.series==Series::DD51;
+    const auto centre=s.steam() && role==Car::Lead?WheelCentre::Spokes:plain?WheelCentre::Plain:WheelCentre::Disc;
+    auto axle=[&](double x,double r=.43){list.push_back({Part::Axle,x,r,0,0,centre});};
     if(role!=Car::Lead || !s.locomotive() || s.series==Series::M250){
         for(double x:axles(s))axle(x);
     }else if(s.steam()){
         auto g=steamLayout(s.series);
-        for(int i=0;i<g.pilot;i++)axle(-1.65-1.32*i,.398);
-        for(int i=0;i<g.drivers;i++)list.push_back({Part::Driver,-g.first-i*g.spacing,g.radius});
-        for(int i=0;i<g.trailing;i++)axle(-g.first-(g.drivers-1)*g.spacing-1.64-i*1.28,.424);
-        if(s.series!=Series::C11)
-            for(double x:{-s.nose()-3.55,-s.nose()-4.79,-s.length()+2.26,-s.length()+1.02})axle(x,.415);
+        for(int i=0;i<g.pilot;i++)axle(g.pilotX(i),g.pilotRadius);
+        const bool box=s.series==Series::D51 || s.series==Series::C57 || s.series==Series::C58 || s.series==Series::C62;
+        for(int i=0;i<g.drivers;i++){
+            auto style=box?(i==1?WheelCentre::MainBox:WheelCentre::Box)
+                :(i==1?WheelCentre::MainSpokes:WheelCentre::Spokes);
+            list.push_back({Part::Driver,-g.first-i*g.spacing,g.radius,0,0,style});
+        }
+        for(int i=0;i<g.trailing;i++)axle(g.trailingX(i),g.trailingRadius);
+        if(s.series!=Series::C11)for(double x:g.tenderX(s))axle(x,g.tenderRadius);
         for(int side:{-1,1}){
             double pin=-g.first-g.spacing,link=-pin-3.12;
             list.push_back({Part::CouplingRod,-g.first,g.radius,side,(g.drivers-1)*g.spacing});
@@ -103,37 +110,12 @@ Frame Mechanism::pose(double distance)const{
 Model Mechanism::mesh()const{
     Model m;
     if(kind==Part::Axle){
-        m=buildAxle();
+        m=buildAxle(centre);
         for(auto& pair:m.meshes)for(auto& v:pair.second.vertices){
             v.x*=float(radius/.43);v.z*=float(radius/.43);
         }
     }else if(kind==Part::Driver){
-        m.tube(Iron,{0,-.975,0},{0,.975,0},.145,20);
-        for(int k:{-1,1}){
-            auto pt=[&](double a,double r,double y){return V{r*std::cos(a),k*y,-r*std::sin(a)};};
-            for(int i=0;i<64;i++){
-                double a=i*pi/32,b=(i+1)*pi/32;
-                for(double r:{radius,radius-.092})m.quad(r==radius?Silver:Iron,pt(a,r,.64),pt(b,r,.64),pt(b,r,.86),pt(a,r,.86));
-                for(double y:{.64,.86})m.quad(Alloy,pt(a,radius,y),pt(a,radius-.092,y),pt(b,radius-.092,y),pt(b,radius,y));
-                if(i%4==0)m.beam(Paint,pt(a,.103,.762),pt(a,radius-.06,.762),.073,.096);
-            }
-            V p=pt(k<0?pi/2:0.,radius*.414,0);
-            // Cast crescent counterweight across the spokes opposite the pin.
-            double start=(k<0?pi*1.5:pi)-.846;
-            for(int i=0;i<15;i++){
-                double a=start+i*.1128,b=a+.1128;
-                double inner=radius*(.53+.334*std::pow((i-7.5)/7.5,2));
-                double next=radius*(.53+.334*std::pow((i-6.5)/7.5,2));
-                m.quad(Paint,pt(a,inner,.857),pt(a,radius-.085,.857),
-                       pt(b,radius-.085,.857),pt(b,next,.857));
-                m.quad(Iron,pt(a,inner,.857),pt(a,inner,.701),pt(b,next,.701),pt(b,next,.857));
-            }
-            m.tube(Paint,{0,k*.791,0},{0,k*.924,0},.21,24);
-            m.tube(Iron,{0,k*.922,0},{0,k*.967,0},.162,18);
-            m.tube(Alloy,{0,k*.964,0},{0,k*.982,0},.106,10);
-            m.beam(Iron,{0,k*.891,0},p+V{0,k*.891,0},.171,.145);
-            m.tube(Silver,p+V{0,k*.87,0},p+V{0,k*1.126,0},.105,24);
-        }
+        return buildDrivers(centre,radius);
     }else if(kind==Part::Piston){
         m.box(Alloy,{},{.275,.154,.212});
         m.tube(Silver,{0,0,0},{1.212,0,0},.054,18);
