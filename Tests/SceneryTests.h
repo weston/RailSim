@@ -270,7 +270,37 @@ static void checkWinterBanks(){
     }
 }
 
+// Replaying the same tangent with the legacy mesh must give exactly the
+// same triangles, including normals on the separately capped hedge ends.
+static void checkTeaRows(){
+    Corridor path;
+    path.distance=1600;
+    path.base=4*160;
+    path.tracks=2;
+    path.terrain.resize(11);
+    path.terrain[4].leftBank=path.terrain[4].rightBank=Land::Farm;
+    path.terrain[4].tea=true;
+    path.course={{132,0,0},{1468,0,0}};
+    path.prepare();
+    const auto indexed=buildCorridor(path,4);
+    checkMesh(indexed);
+    path.course.clear();
+    path.bends={0,0}; // Keep the legacy segment on the same straight track.
+    path.prepare();
+    const auto legacy=buildCorridor(path,4);
+    const auto& before=legacy.meshes.at(Tea);
+    const auto& after=indexed.meshes.at(Tea);
+    assert(after.indices.size()==before.indices.size());
+    assert(after.vertices.size()*2<before.vertices.size());
+    for(size_t i=0;i<after.indices.size();++i){
+        auto a=before.vertices[before.indices[i]],b=after.vertices[after.indices[i]];
+        assert(a.x==b.x && a.y==b.y && a.z==b.z);
+        assert(a.nx==b.nx && a.ny==b.ny && a.nz==b.nz);
+    }
+}
+
 static void checkRouteScenery(){
+    checkTeaRows();
     checkWinterBanks();
     checkContactWire();
     checkWaterfront();

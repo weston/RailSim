@@ -171,6 +171,13 @@ function compareSleepers(chunk, tracks, parts, label) {
   const original = core.world('route', chunk, 0);
   const total = (pieces) => pieces.reduce((sum, m) => sum + m.indices.length, 0);
   assert.equal(total(original) - total(parts), total(casting) * 250 * tracks, label);
+  // All other surfaces must survive the change in element width exactly.
+  for (const part of parts) {
+    if (casting.some((piece) => piece.id === part.id)) continue;
+    const source = original.find((piece) => piece.id === part.id);
+    assert.equal(source.indices.BYTES_PER_ELEMENT, 4);
+    assert.deepEqual(new Uint32Array(part.indices), source.indices, label + ' triangle order');
+  }
   const id = surfaces.findIndex((m) => m.name === 'Sleeper');
   const concrete = casting.find((m) => m.id === id).vertices;
   const dense = original.find((m) => m.id === id).vertices;
@@ -265,6 +272,8 @@ function measure(run) {
         for (const key of [surface.name, surface.map])
           assert.notEqual(textures[key], false, label + ' missing texture for ' + surface.name);
         assert.ok(entry.vertices.every(Number.isFinite), label + ' vertices');
+        const width = entry.vertices.length / 8 <= 65535 ? 2 : 4;
+        assert.equal(entry.indices.BYTES_PER_ELEMENT, width, label + ' element size');
         assert.ok(
           entry.indices.every((i) => i < entry.vertices.length / 8),
           label + ' indices',

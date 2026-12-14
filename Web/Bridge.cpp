@@ -191,7 +191,7 @@ bool command(std::string name, int n) {
 }
 
 // Geometry outlives the temporary Model and any later Wasm memory growth.
-val mesh(const Model& model) {
+val mesh(const Model& model,bool shortSection=false) {
     static_assert(sizeof(Vertex)==8*sizeof(float));
     auto parts = val::array();
     int i=0;
@@ -199,8 +199,12 @@ val mesh(const Model& model) {
         if (m.indices.empty()) continue;
         auto vertices=typed_memory_view(m.vertices.size()*8,reinterpret_cast<const float*>(m.vertices.data()));
         auto indices=typed_memory_view(m.indices.size(),m.indices.data());
+        // Most streamed scenery fits in a 16-bit element buffer. Copy
+        // straight from the borrowed view. WebGL 2 reserves index 0xffff.
+        auto owned=shortSection&&m.vertices.size()<=65535
+            ?val::global("Uint16Array").new_(val(indices)):val(indices).call<val>("slice");
         parts.set(i++,object({{"id",val(int(id))},{"vertices",val(vertices).call<val>("slice")},
-                              {"indices",val(indices).call<val>("slice")}}));
+                              {"indices",owned}}));
     }
     return parts;
 }
@@ -342,9 +346,10 @@ val world(std::string kind,int a,int b) {
     if (kind=="route" && play.game.line && a>=-8 && a<=int(corridor.distance/160)+8){
         double base=corridor.base;
         corridor.base=a*160.;
-        auto part=buildCorridor(corridor,a,b==1&&!corridor.course.empty());
+        const bool shortSection=b==1&&!corridor.course.empty();
+        auto part=buildCorridor(corridor,a,shortSection);
         corridor.base=base;
-        return mesh(part);
+        return mesh(part,shortSection);
     }
     if (kind=="car") return mesh(buildRoadCar(a!=0));
     if (kind=="traveller") return mesh(buildTraveller(a!=0));
