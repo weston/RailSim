@@ -93,7 +93,9 @@ The short versions of the Akita, Soya, Ozora, Shinonoi, Dosan, Sanin and Senmo r
 
 The railway eases between headings and grades. The route map influences the sweep of each bend. At least 132 m at each end stays straight and level, with more room for long trains and their platforms. C++ integrates the path at metre scale and reverses those samples for the return. Every building keeps its orientation within the same local frame. The peak coordinates, geographic bearing and midpoint of a short ride stay fixed as the train moves.
 
-The renderer prepares track and scenery in two stages beyond the fog. Instanced objects share meshes and materials, and release their instance buffers when the cell unloads. Mobile skips some rows of trees, fruit, containers and homes while keeping the remaining placements fixed. Kushiro prepares the shared winter reed texture at boarding so a longer train can leave the city without waiting for it. The web build groups regional source files into small sets for download. The offline distribution grows from 32,840,958 to 33,267,384 bytes (1.30%). That includes 121,529 bytes of compressed elevation data for the nine local summits. The review images stay outside the game.
+The renderer prepares track and scenery in two stages beyond the fog. Instanced objects share meshes and materials, and release their instance buffers when the cell unloads. Mobile skips some rows of trees, fruit, containers and homes while keeping the remaining placements fixed. On lines with passing trains, boarding also prepares the paint shaders so the first view of a new train doesn’t delay a frame. Kushiro prepares the winter reed texture before a longer train leaves the city.
+
+The web build groups regional source files into small sets for download. The offline distribution grows from 32,840,958 to 33,267,939 bytes (1.30%). That includes 121,529 bytes of compressed elevation data for the nine local summits. The review images stay outside the game.
 
 ### Follow a landmark from the route to the screen
 
@@ -105,7 +107,7 @@ On [Tokyo → Chiba](../Web/route-scenery.js), the monorail crosses at 76% of th
 
 ## Reproduce the checks and images
 
-At the root of the checkout, build main first and copy its staged `BuildLocal/Web` to `BuildLocal/Before`. Switch back to this branch for the following commands. The comparison used [the scenery build at 9006f7b](https://github.com/weston/RailSim/commit/9006f7bb0d0c87a5b5bf72954b54692b4dad96e4).
+At the root of the checkout, build main first and copy its staged `BuildLocal/Web` to `BuildLocal/Before`. Switch back to this branch for the following commands. The comparison used [the scenery build at 1ddf277](https://github.com/weston/RailSim/commit/1ddf277db2f4087040c889175322802f4c6aa029).
 
 ```sh
 Scripts/test.sh
@@ -124,10 +126,11 @@ SAVED_LENGTHS=1 node Web/route-checks.mjs
 ALL_ROUTES=1 ALL_SEAMS=1 node Web/route-stream-checks.mjs
 ALL_ROUTES=1 BROWSER=webkit DEVICE=phone node Web/route-stream-checks.mjs
 ALL_ROUTES=1 BROWSER=webkit DEVICE=ipad node Web/route-stream-checks.mjs
+REPORT=BuildLocal/phone-buffers.json BROWSER=webkit DEVICE=phone node Web/route-buffer-checks.mjs
 BEFORE_BUILD=BuildLocal/Before node Web/route-offline-checks.mjs
 BEFORE_BUILD=BuildLocal/Before BROWSER=webkit node Web/route-offline-checks.mjs
 
-BUILD=BuildLocal/Before OUT=BuildLocal/before node Web/route-captures.mjs
+BUILD=BuildLocal/Before OUT=BuildLocal/original-frames node Web/route-captures.mjs
 node Web/route-captures.mjs
 BACK=1 node Web/route-captures.mjs
 GALLERY=1 node Web/route-captures.mjs
@@ -135,7 +138,7 @@ GALLERY=1 BACK=1 node Web/route-captures.mjs
 BROWSER=webkit DEVICE=phone GALLERY=phone OUT=BuildLocal/phone node Web/route-captures.mjs
 node Web/route-sheets.mjs
 TRAIN=N700S ROUTES=1,3,4,41,50 VIEWS=1 POINTS=52,73,64,34,71 OUT=BuildLocal/longer node Web/route-captures.mjs
-BEFORE=BuildLocal/before PHONE=BuildLocal/phone LONGER=BuildLocal/longer node Web/route-gallery.mjs
+BEFORE=BuildLocal/original-frames PHONE=BuildLocal/phone LONGER=BuildLocal/longer node Web/route-gallery.mjs
 BEFORE_BUILD=BuildLocal/Before node Web/route-traces.mjs
 BEFORE_BUILD=BuildLocal/Before node Web/route-full-checks.mjs
 ```

@@ -7,7 +7,7 @@ import { shots } from './route-frames.mjs';
 import { launch } from './launch.mjs';
 
 const {
-  BEFORE = 'BuildLocal/before',
+  BEFORE = 'BuildLocal/original-frames',
   AFTER = 'BuildLocal/after',
   ROUTES,
   OUT = 'Docs/Captures/Routes',

@@ -1,7 +1,7 @@
 // Render repeatable frames with the shipped scene, WebAssembly and cameras.
 // Only the lobby and HUD are omitted. No test hooks in the distribution.
 // Run from the checkout after Scripts/web.sh build. For the earlier build,
-// set BUILD=BuildLocal/Before and OUT=BuildLocal/before.
+// set BUILD=BuildLocal/Before and OUT=BuildLocal/original-frames.
 import { mkdir, writeFile } from 'node:fs/promises';
 import { withGame } from './route-browser.mjs';
 import { routes } from './routes.js';
