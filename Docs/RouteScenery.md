@@ -17,6 +17,8 @@ All 51 short rides have their own track and sequence of places. These are conden
 
 The track diagrams use measurements from the WebAssembly railway every eight metres. The left graph shows the heading relative to departure. The right shows how far the train has climbed or descended. Each pair uses a common scale and labels the steepest grade of the new ride. The colored bands mark bridges and tunnels on the new route.
 
+[Ride the first five lines in two different trains](Captures/Routes/Driver-Lengths.webp). The E233 tickets cover 1.28, 1.60, 2.24, 2.24 and 2.56 km respectively. The N700S covers 6.56 km on each. Each column uses a fixed crop for that train’s windscreen. The percentages show where to look for the same sights through the two different cabs.
+
 The [portrait gallery](Captures/Routes/Driver-Phone.webp) shows all 51 outbound rides at phone width. Each view uses the full 390-pixel width of a 390 × 844 WebKit viewport, with a separate stopping point to catch each landmark through the narrower window.
 
 The 43 [station approaches](StationApproaches.md) keep their local landmarks across services. The platform stairs and railings mark the start of each boarding area.
@@ -114,6 +116,8 @@ SAVED_LENGTHS=1 node Web/route-checks.mjs
 ALL_ROUTES=1 ALL_SEAMS=1 node Web/route-stream-checks.mjs
 ALL_ROUTES=1 BROWSER=webkit DEVICE=phone node Web/route-stream-checks.mjs
 ALL_ROUTES=1 BROWSER=webkit DEVICE=ipad node Web/route-stream-checks.mjs
+BEFORE_BUILD=BuildLocal/Before node Web/route-offline-checks.mjs
+BEFORE_BUILD=BuildLocal/Before BROWSER=webkit node Web/route-offline-checks.mjs
 
 BUILD=BuildLocal/Before OUT=BuildLocal/before node Web/route-captures.mjs
 node Web/route-captures.mjs
@@ -122,10 +126,13 @@ GALLERY=1 node Web/route-captures.mjs
 GALLERY=1 BACK=1 node Web/route-captures.mjs
 BROWSER=webkit DEVICE=phone GALLERY=phone OUT=BuildLocal/phone node Web/route-captures.mjs
 node Web/route-sheets.mjs
-BEFORE=BuildLocal/before PHONE=BuildLocal/phone node Web/route-gallery.mjs
+TRAIN=N700S ROUTES=1,3,4,41,50 VIEWS=1 POINTS=52,73,64,34,71 OUT=BuildLocal/longer node Web/route-captures.mjs
+BEFORE=BuildLocal/before PHONE=BuildLocal/phone LONGER=BuildLocal/longer node Web/route-gallery.mjs
 BEFORE_BUILD=BuildLocal/Before node Web/route-traces.mjs
 BEFORE_BUILD=BuildLocal/Before node Web/route-full-checks.mjs
 ```
+
+The [offline resume test](../Web/route-offline-checks.mjs) creates tickets using the original build in memory. It opens the new standalone HTML file without network access, verifies the route, direction, camera, weather and progress, then moves the train and returns to the station map. The original save reader checks the updated ticket. Each run uses a fresh browser context.
 
 To inspect just the first five, set `ROUTES=1,3,4,41,50` for the capture and comparison scripts. The regional galleries need all the routes. [The frame list](../Web/route-frames.mjs) sets both columns and the separate return views. The capture script also accepts `POINTS=20,45,70`, `VIEWS=1,3`, `TRAIN=N700S`, `FULL=1`, `SKY=3` and `DEVICE=phone`. Screenshots can differ slightly across GPUs. The checksums verify the copies attached here.
 
