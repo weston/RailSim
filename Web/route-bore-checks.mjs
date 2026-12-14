@@ -4,9 +4,9 @@
 import assert from 'node:assert/strict';
 import { withGame } from './route-browser.mjs';
 
-async function measure({ id = 12, reverse, progress, view }) {
+async function measure({ id = 12, reverse, progress, view, train = 'E233' }) {
   const { Color } = await import('three');
-  await window.loadRide({ id, train: 'E233', full: false, progress, reverse, sky: 0 });
+  await window.loadRide({ id, train, full: false, progress, reverse, sky: 0 });
   const { core, scene, run, release } = window.benchmark;
   core.command('view', view);
   const camera = core.step(0, 0, 0, false, false, 0, 0).slice();
@@ -96,6 +96,21 @@ await withGame(
             failures.push({ ...spec, ...result });
           count++;
         }
+    // The E5 ticket has a long straight cutting on both shores. Here
+    // the banks fill the windscreen. Even with two cells between the
+    // driver and the first ring, the sky must not leak into the bore.
+    for (const reverse of [false, true]) {
+      for (const progress of [0.274, 0.28, 0.29]) {
+        const spec = { reverse, view: 1, progress, train: 'E5' };
+        const result = await page.evaluate(measure, spec);
+        check();
+        const { changed, drift, horizon, total } = result;
+        if (process.env.DETAILS)
+          console.log('cut', reverse ? 'back' : 'out', progress, changed, drift, total);
+        if (horizon !== 1 || changed > total * 0.000045 + drift) failures.push({ ...spec, ...result });
+        count++;
+      }
+    }
     if (browser.device === 'phone') {
       for (const progress of [0.17, 0.18, 0.19, 0.2, 0.24]) {
         const result = await page.evaluate(measure, { id: 48, reverse: false, view: 1, progress });
