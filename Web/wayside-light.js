@@ -23,6 +23,7 @@ export const decodeLight = `
     vColor.rgb-=2.*code*color.rgb;
     float daytime=step(128.,code.r);
     code.r-=daytime*128.;
-    vLotGlow=code*(max(daytime,uLate)/32.);
+    // Keep the sewn panels on lit balloon envelopes.
+    vLotGlow=code*color.rgb*(max(daytime,uLate)/32.);
   #endif
 `;

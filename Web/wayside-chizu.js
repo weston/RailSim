@@ -1,3 +1,4 @@
+import { lit } from './wayside-light.js';
 import { grove } from './wayside-farms.js';
 import { house } from './wayside-town.js';
 import { crag } from './wayside-land.js';
@@ -51,7 +52,7 @@ export function loveStation(p) {
       for (const x of [-4, -2, 0, 2, 4]) g.box(x, side * 2.17, 2.88, 0.092, 0.14, 1.38, pink);
       if (i % 4 === 0) {
         g.box(0, side * 1.57, 4.78, 0.21, 0.26, 5.2, metal);
-        g.box(0, side * 1.41, 7.22, 1.52, 0.86, 0.26, white);
+        g.box(0, side * 1.41, 7.22, 1.52, 0.86, 0.26, lit(white, 1.15, 0xffeed5));
       }
     }
   }
@@ -76,7 +77,7 @@ export function koiShelters(p, s, side) {
   for (const sign of [-1, 1]) {
     const f = p.at(s + sign * 14, sign * side * 11.58, 1.19, sign * side < 0 ? Math.PI : 0);
     f.box(0, 2.11, 2.23, 18, 0.38, 4.68, pink);
-    f.box(0, 1.78, 2.87, 12, 0.42, 1.92, glass);
+    f.box(0, 1.78, 2.87, 12, 0.42, 1.92, lit(glass, 0.65, 0xffceb7));
     f.box(0, 1.42, 2.84, 5, 0.27, 1.68, pink);
     f.box(0, 0, 4.72, 19.23, 6.32, 0.52, pink);
     f.box(0, 0, 5, 19.44, 6.64, 0.24, tile);
@@ -86,13 +87,14 @@ export function koiShelters(p, s, side) {
       g.box(0, 0, 2.29, 0.29, 4.54, 4.61, pink);
       g.box(0, -2.18, 2.29, 0.31, 0.31, 4.61, white);
       heart(g.offset(d * 0.18, 0, 2.4), 1.78, white);
-      heart(g.offset(d * 0.29, 0, 2.4), 1.57, red);
+      heart(g.offset(d * 0.29, 0, 2.4), 1.57, lit(red, 0.52, 0xff1f51));
       g.box(-d * 4.66, 0.83, 0.76, 6, 1.14, 0.18, 0xffdb8f);
       g.box(-d * 4.66, 0.83, 0.37, 4, 0.56, 0.76, metal);
       g.box(-d * 4.66, 1.43, 1.28, 5.98, 0.14, 1.11, wood);
       f.box(d * 15, 4.61, 1.31, 0.27, 0.27, 3.51, pink);
       heart(f.offset(15 * d, 4.61, 2.39, 1.18), 2.44, pink);
     }
+    for (const d of [-1, 1]) f.box(d * 5.76, -1.39, 4.27, 2.28, 0.44, 0.23, lit(white, 1.08, 0xffecd4));
     const g = f.offset(0, 7, -2.21);
     g.box(0, 0, 0.1, 41, 5, 0.19, pink);
     for (let i = 0; i < 9; i++) {

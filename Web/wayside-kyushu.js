@@ -1,3 +1,4 @@
+import { lit } from './wayside-light.js';
 import { crag } from './wayside-land.js';
 import { castle } from './wayside-plaza.js';
 import { block } from './wayside-rail.js';
@@ -19,14 +20,14 @@ const red = 0xd53621,
 export function dome(p, s, side) {
   const f = p.at(s, side * 66, -1);
   f.drum(0, 0, 8.83, 48.76, 18.35, 0x978f89);
-  f.drum(0, 0, 12.42, 49.71, 4.06, 0x254051);
+  f.drum(0, 0, 12.42, 49.71, 4.06, lit(0x254051, 0.13, 0x9bc4ff));
   f.drum(0, 0, 15.26, 50.07, 1.03, white);
   f.oval(0, 0, 17.2, 50, 50, 15, 0xa49282);
   f.drum(0, 0, 18.34, 50.29, 1.29, 0x4c4a4a);
   for (let i = 0; i < 40; i++) {
     const g = f.offset(0, 0, 0, (circle * i) / 40);
     g.box(48.37, 0, 8.24, 3.41, 1.08, 17, cream);
-    if (i % 2 === 0) g.box(49.55, 0, 10.29, 1.42, 4.88, 3.21, 0xe7b039);
+    if (i % 2 === 0) g.box(49.55, 0, 10.29, 1.42, 4.88, 3.21, lit(0xe7b039, 0.62, 0xffbe5f));
     if (i % 5 === 0) {
       for (let j = 0; j < 10; j++) {
         const a = j * 0.157,
@@ -47,9 +48,9 @@ export function dome(p, s, side) {
   const t = f.offset(-81, side * 27, 0);
   t.box(0, 0, 35, 11.61, 12, 70, blue);
   for (let j = 0; j < 17; j++) t.box(0, 0, 2 + j * 4, 11.76, 12.29, 0.43, steel);
-  t.box(0, 0, 61, 15, 14.9, 5, 0x183550);
+  t.box(0, 0, 61, 15, 14.9, 5, lit(0x183550, 0.39, 0x76b8ff));
   t.drum(0, 0, 70, 1, 25, white);
-  t.drum(0, 0, 82.4, 0.91, 5, red);
+  t.drum(0, 0, 82.4, 0.91, 5, lit(red, 1.73, 0xff3020));
 }
 
 // The former Saga railway's central girder rises between its red towers.
@@ -62,25 +63,26 @@ export function liftBridge(p, s, side) {
     g.drum(0, 0, 1.81, 6.43, 4.51, stone);
     for (const k of [-1, 1]) {
       const y = k * 3.87;
-      g.beam(-4, y, 3, -2, y, 36, 0.81, red);
-      g.beam(4, y, 3, 2, y, 36, 0.81, red);
-      g.box(0, y, 35.31, 6, 1.31, 2.4, red);
+      g.beam(-4, y, 3, -2, y, 36, 0.81, liftSteel);
+      g.beam(4, y, 3, 2, y, 36, 0.81, liftSteel);
+      g.box(0, y, 35.31, 6, 1.31, 2.4, liftSteel);
       for (let j = 0; j < 7; j++) {
         const a = 4 - j * 0.27;
-        g.beam(-a, y, 4 + j * 4.5, a - 0.27, y, 8.5 + j * 4.5, 0.39, red);
-        g.beam(a, y, 4 + j * 4.5, 0.27 - a, y, 8.5 + j * 4.5, 0.39, red);
-        g.box(0, y, 4 + j * 4.5, a * 2, 0.52, 0.62, red);
+        g.beam(-a, y, 4 + j * 4.5, a - 0.27, y, 8.5 + j * 4.5, 0.39, liftSteel);
+        g.beam(a, y, 4 + j * 4.5, 0.27 - a, y, 8.5 + j * 4.5, 0.39, liftSteel);
+        g.box(0, y, 4 + j * 4.5, a * 2, 0.52, 0.62, liftSteel);
       }
       g.box(-d * 2.63, y, 27.31, 0.17, 0.19, 15.55, steel);
       g.box(d * 3.3, y, 24.4, 0.17, 0.19, 23.83, steel);
       g.box(d * 3.3, y, 10.4, 1.41, 1.48, 6.86, stone);
     }
-    g.box(0, 0, 35.8, 4.57, 8.8, 2.27, red);
-    g.box(0, 0, 19.04, 3.75, 9.29, 2.36, red);
+    g.box(0, 0, 35.8, 4.57, 8.8, 2.27, liftSteel);
+    g.box(0, 0, 19.04, 3.75, 9.29, 2.36, liftSteel);
     g.box(0, 0, 20.31, 3.63, 8.36, 0.36, cream);
   }
   lattice(f.offset(0, 0, 17.33), 60);
 }
+const liftSteel = lit(red, 0.27, 0xff461c);
 function lattice(g, length) {
   g.box(0, 0, 0, length + 0.08, 6.56, 1.03, 0x914632);
   const n = Math.max(2, Math.round(length / 12) * 2),
@@ -89,10 +91,10 @@ function lattice(g, length) {
     const y = d * 3.12;
     for (let i = 0; i < n; i++) {
       const x = w * i - length / 2;
-      g.beam(x, y, i % 2 ? 6.82 : 0, x + w, y, i % 2 ? 0 : 6.82, 0.42, red);
+      g.beam(x, y, i % 2 ? 6.82 : 0, x + w, y, i % 2 ? 0 : 6.82, 0.42, liftSteel);
     }
-    g.box(0, y, 6.82, length + 0.13, 0.42, 0.48, red);
-    g.box(0, y, 0.71, length + 0.15, 0.32, 0.43, cream);
+    g.box(0, y, 6.82, length + 0.13, 0.42, 0.48, liftSteel);
+    g.box(0, y, 0.71, length + 0.15, 0.32, 0.43, lit(cream, 0.38, 0xffbd65));
   }
 }
 // Continue the approach girders to the landward face of each bank.
@@ -173,7 +175,7 @@ export function fiesta(p) {
           g.beam(0, d * 4, 3.22, 0, 0, 5, 12.82, i % 2 ? cream : red, 0.16);
           for (const sign of [-1, 1]) g.box(sign * 6.19, d * 4, 1.63, 0.16, 0.16, 3.32, steel);
         }
-        g.box(0, side * 3.71, 1.62, 12.21, 0.14, 3.26, white);
+        g.box(0, side * 3.71, 1.62, 12.21, 0.14, 3.26, lit(white, 0.17, 0xffc882));
       }
     }
     grove(p, side, 187);
@@ -193,11 +195,13 @@ export function balloons(p, s, side) {
     [116, -134, 30, 10, 0x1977b0],
   ]) {
     const f = p.at(s, side * 4).offset(x, side * y, h - 1);
-    f.solid('balloon', 0, 0, 4, r, r, r, color);
+    // Night mooring in Saga. Keep the three tethered envelopes bright
+    // and let the distant ones recede into the unlit countryside.
+    f.solid('balloon', 0, 0, 4, r, r, r, lit(color, h < 4 ? 0.92 : h < 10 ? 0.43 : 0.19));
     f.box(0, 0, 0.71, 2.23, 1.87, 1.47, wood);
     f.box(0, 0, 1.39, 2.42, 2.06, 0.28, dark);
     f.drum(0, 0, 2.57, 0.48, 0.61, steel);
-    f.oval(0, 0, 3.51, 0.41, 0.41, 1.18, 0xffad26);
+    f.oval(0, 0, 3.51, 0.41, 0.41, 1.18, lit(0xffad26, 2.85, 0xffac29));
     for (const d of [-1, 1])
       for (const k of [-1, 1]) f.beam(1.02 * d, 0.91 * k, 1.31, 1.3 * d, 1.15 * k, 4.52, 0.073, steel);
     if (h < 4) for (const d of [-1, 1]) f.beam(0, d * r * 0.96, r * 1.6 + 4, 5, d * 17, -h, 0.069, cream);
@@ -210,18 +214,18 @@ export function romon(p, s, side) {
     for (const y of [-3, 3]) {
       f.drum(d * 4.46, y, 4.51, 0.59, 9.42, red);
       f.drum(d * 9.21, y, 4.46, 0.43, 9.16, red);
-      f.box(d * 6.83, y, 6.21, 4.58, 0.57, 4.31, cream);
+      f.box(d * 6.83, y, 6.21, 4.58, 0.57, 4.31, lit(cream, 0.36, 0xffdd91));
     }
   for (let j = 0; j < 2; j++) {
     const g = f.offset(0, 0, j * 7.92);
-    g.box(0, 0, 8.06, 21, 8.34, 1.51, red);
+    g.box(0, 0, 8.06, 21, 8.34, 1.51, lit(red, 0.32, 0xff581c));
     for (const d of [-1, 1]) {
       g.beam(0, 6.12 * d, 8.97, 0, 0, 11.82, 25, tile, 0.66);
       g.beam(10 * d, 0, 9.11, 14 * d, 0, 10.13, 12.36, tile, 0.67);
     }
     for (let k = -5; k <= 5; k++) g.box(k * 2, 0, 8.5, 0.72, 11.82, 0.61, red);
   }
-  f.box(0, 0, 12.41, 19, 7.69, 6.12, cream);
+  f.box(0, 0, 12.41, 19, 7.69, 6.12, lit(cream, 0.37, 0xffd588));
   for (let k = -5; k <= 5; k++) f.box(k * 1.83, 0, 12.61, 0.35, 7.93, 5.67, red);
   f.box(0, 0, 12.48, 6.91, 8.06, 3.92, red);
   f.box(0, 0, 12.49, 5.03, 8.23, 3.18, dark);
@@ -286,8 +290,9 @@ export function bathhouse(p, s, side) {
   f.box(0, 0, 3.71, 32, 14, 7.67, wood);
   for (const d of [-1, 1]) {
     f.beam(0, d * 8, 7.31, 0, 0, 11.42, 34, tile, 0.54);
-    f.box(0, d * 6.94, 4.73, 31, 0.29, 2.76, cream);
+    f.box(0, d * 6.94, 4.73, 31, 0.29, 2.76, lit(cream, 0.42, 0xffb46a));
     for (let j = -5; j <= 5; j++) f.box(j * 2.97, d * 7.11, 4.12, 0.29, 0.53, 6, wood);
+    f.drum(d * 7, -7.63, 3.16, 0.48, 1.39, lit(red, 1.22, 0xff4623));
     const vent = f.offset(d * 18, -2, 0);
     vent.drum(0, 0, 4.51, 0.91, 9.06, 0x944b31);
     p.plume(vent.offset(0, 0, 9), 21, 7.12, 10);
@@ -307,6 +312,7 @@ export function ryokan(p, s, side) {
     const g = f.offset(j * 5, -side * 11, 0);
     g.box(0, 0, 1.22, 3.66, 3.41, 2.54, stone);
     g.drum(0, 0, 3.73, 0.81, 3.21, wood);
+    for (const d of [-1, 1]) g.box(d * 1.3, -side * 1.73, 1.83, 0.44, 0.23, 0.52, lit(cream, 1.17, 0xffc67e));
     p.plume(g.offset(0, 0, 5.42), 10, 4.12, 4);
   }
 }

@@ -1,3 +1,4 @@
+import { lit } from './wayside-light.js';
 import { stack } from './wayside-hokkaido.js';
 import { block } from './wayside-rail.js';
 import { plantCars, plantTrack } from './wayside-yahata.js';
@@ -14,6 +15,8 @@ const iron = 0x424955,
 function walkway(f, x, height, length, side) {
   f.box(x, 0, height, length, 2.63, 0.36, iron);
   f.box(x, side * 1.26, height + 1.28, length, 0.16, 0.15, safety);
+  for (const d of [-1, 0, 1])
+    f.box(x + d * length * 0.37, side * 1.28, height - 0.23, 0.84, 0.34, 0.38, lit(clear, 1.48, 0xffd680));
   for (let j = -2; j <= 2; j++)
     f.box(x + j * length * 0.234, side * 1.26, height + 0.68, 0.12, 0.17, 1.34, pipe);
 }
@@ -24,15 +27,16 @@ export function blastFurnace(p, s, side) {
   const f = p.at(s, side * 41, -0.99, (side > 0 ? Math.PI : 0) + 0.51);
   for (let i = 0; i < 3; i++) {
     const g = f.offset(18 + i * 11, 0, 0);
-    g.drum(0, 0, 12.51, 4.71, 25.2, 0xd7d1bd);
-    g.oval(0, 0, 25.2, 4.73, 4.73, 2.92, 0xd7d1bd);
+    g.drum(0, 0, 12.51, 4.71, 25.2, lit(0xd7d1bd, 0.13, 0xffcb93));
+    g.oval(0, 0, 25.2, 4.73, 4.73, 2.92, lit(0xd7d1bd, 0.13, 0xffcb93));
     g.drum(0, 0, 1.62, 4.97, 3.31, cement);
     g.box(0, -5, 8.21, 1.21, 1.61, 16.9, iron);
     g.beam(0, 0, 28.2, -6, -13, 21.89, 1.85, pipe);
   }
   f.drum(49, 0, 20, 2.27, 40, pipe);
   f.box(-25, -5, 5.71, 43, 19, 11.43, 0xb6a481);
-  for (let j = -4; j <= 4; j++) f.box(-25 + 4.4 * j, -5, 7.37, 3.81, 19.22, 4.14, 0x3c5363);
+  for (let j = -4; j <= 4; j++)
+    f.box(-25 + 4.4 * j, -5, 7.37, 3.81, 19.22, 4.14, j % 3 ? 0x3c5363 : lit(0x3c5363, 0.14, 0xffedca));
   f.box(-25, -5, 11.81, 47, 21, 0.69, iron);
   for (const d of [-1, 1]) f.beam(-25, -5 + d * 10, 12, -25, -5, 16, 46, pipe, 0.44);
   f.drum(0, 0, 10.21, 6.7, 20.51, iron);
@@ -145,10 +149,20 @@ export function distillation(p, s, side) {
   for (let j = -4; j <= 4; j++) {
     const h = 17 + 21 * p.random();
     const g = f.offset(j * 12, p.random() * 14, 0);
-    g.drum(0, 0, h * 0.5, 3.19, h, pipe);
+    g.drum(0, 0, h * 0.5, 3.19, h, lit(pipe, 0.12, j % 2 ? 0xffba68 : 0x91baef));
     g.oval(0, 0, h, 3.2, 3.22, 2.47, cement);
     for (let k = 0; k < 7; k++) {
       g.drum(0, 0, 1.23 + (h * k) / 7, 3.83, 0.62, iron);
+      const angle = k * 1.52;
+      g.box(
+        3.64 * Math.cos(angle),
+        3.64 * Math.sin(angle),
+        1.06 + (h * k) / 7,
+        0.87,
+        0.89,
+        0.53,
+        lit(clear, 1.74, k % 2 ? 0xffc45e : 0xd9f4ff),
+      );
       g.drum(0, 0, 2.28 + (h * k) / 7, 3.71, 0.31, k % 3 === 0 ? safety : rust);
     }
     g.drum(3.46, 0, h * 0.5, 0.31, h, rust);
@@ -229,7 +243,7 @@ export function beamTrain(p, s) {
     block(g, 44, 34, 3);
     g.box(0, 0, 20.52, 45.81, 30.87, 2.46, clear);
     for (const side of [-1, 1]) {
-      g.box(0, side * 10.83, 16.33, 44, 7.15, 5.38, glass);
+      g.box(0, side * 10.83, 16.33, 44, 7.15, 5.38, lit(glass, 0.26, 0xffe3b6));
       g.box(0, side * 7.94, 16.95, 44.53, 1.74, 3.41, clear);
       g.box(0, side * 10.45, 14.17, 45.07, 7.51, 0.83, seaBlue);
       g.box(0, side * 7.41, 17.34, 44.72, 1.92, 0.65, 0xe9a12d);
@@ -248,17 +262,17 @@ export function beamTrain(p, s) {
         if (Math.abs(j) > 1) {
           const end = h.offset(Math.sign(j) * 6.89, 0, 0);
           end.box(0, 0, 14.86, 0.88, 3.12, 3.58, clear);
-          end.box(0, 0, 15.38, 1.01, 3.15, 1.93, glass);
-          for (const sign of [-1, 1]) end.box(0, sign * 0.95, 14, 1.17, 0.55, 0.28, 0xffdf93);
+          end.box(0, 0, 15.38, 1.01, 3.15, 1.93, lit(glass, 0.27, 0xadc8ee));
+          for (const sign of [-1, 1]) end.box(0, sign * 0.95, 14, 1.17, 0.55, 0.28, lit(0xffdf93, 2.3));
         }
         h.box(0, 0, 14.56, 13.8, 3.17, 4.38, clear);
         h.box(0, 0, 13.02, 13.87, 3.22, 1.83, seaBlue);
-        h.box(0, 0, 15.42, 13.92, 3.23, 1.63, glass);
+        h.box(0, 0, 15.42, 13.92, 3.23, 1.63, lit(glass, 0.79, 0xffdb98));
         h.box(0, 0, 14.28, 13.89, 3.21, 0.32, 0xec9522);
         for (let k = -3; k <= 3; k++) h.box(1.94 * k, 0, 15.21, 0.19, 3.36, 2.15, clear);
         for (const d of [-1, 1]) {
           h.box(d * 4, 0, 14.81, 1.37, 3.32, 3.14, 0xc8cccf);
-          h.box(d * 4, 0, 15.31, 0.96, 3.43, 1.65, glass);
+          h.box(d * 4, 0, 15.31, 0.96, 3.43, 1.65, lit(glass, 0.79, 0xffdb98));
           h.box(d * 4, 0, 16.86, 3.43, 2.11, 0.39, cement);
         }
       }

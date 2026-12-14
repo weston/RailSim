@@ -1,3 +1,4 @@
+import { lit } from './wayside-light.js';
 const timber = 0x76614d,
   pale = 0xf5ecd7,
   iron = 0x59605c;
@@ -91,8 +92,17 @@ export function winery(f) {
   for (let i = 0; i < 6; i++) f.box(0, 0, 10 + i * 0.67, 36, 17.4 - i * 2.78, 0.74, 0x7c4a3d);
   for (let i = -3; i <= 3; i++) {
     f.box(4.67 * i, 0, 3.2, 2.64, 16.3, 5.7, 0x462f24);
-    f.box(4.67 * i, 0, 7.93, 2.54, 16.3, 1.88, 0x263846);
+    f.box(
+      4.67 * i,
+      0,
+      7.93,
+      2.54,
+      16.3,
+      1.88,
+      i === 1 || i === -2 ? 0x263846 : lit(0x263846, 0.53, 0xffc175),
+    );
     f.oval(4.67 * i, 0, 6, 1.35, 8.27, 1.1, 0x3f2e27);
+    f.box(4.67 * i, -8.27, 6.7, 0.49, 0.52, 0.28, lit(pale, 1.31, 0xffb950));
   }
   f.drum(12, 5, 11, 1.31, 22, 0x986755);
   f.drum(12, 5, 21.74, 1.66, 1.31, 0x4a4042);
@@ -112,7 +122,7 @@ export function greenhouse(f) {
         f.beam(x, y + 3.83 * side, 2.4, x, y, 4.01, 3.04, 0xcde0dc, 0.11);
       }
     }
-    f.box(0, y, 1.85, 38.9, 7.82, 0.65, 0x608985);
+    f.box(0, y, 1.85, 38.9, 7.82, 0.65, i === 0 ? lit(0x608985, 0.14, 0xffbc7a) : 0x608985);
   }
 }
 export function rockNet(p, s, side) {
