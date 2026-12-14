@@ -52,9 +52,9 @@ Livery scheme(Series id){
         case Series::MaxE4:return {Body,Body,Paint,Stripe,Paint};
         case Series::E235:return {Alloy,Body,Body,Body,Body};
         case Series::E233:return {Alloy,Body,Body,Paint,Body};
-        case Series::E259:return {Paint,Seal,Body,Body,Body};
+        case Series::E259:return {Body,Seal,Body,Body,Body};
         case Series::KiHa40:return {Alloy,Paint,Paint,Paint,Paint};
-        case Series::Sunrise:return {Body,Paint,Body,Stripe,Body};
+        case Series::Sunrise:return {Paint,Paint,Body,Stripe,Body};
         default:return {Paint,Paint,Body,Stripe,Body};
     }
 }
@@ -63,6 +63,7 @@ void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,bool 
     if(span<.001)return;
     auto id=spec.series;
     auto l=scheme(id);
+    if(id==Series::E259 && !windows)l.windows=Body;
     if(entry && (id==Series::E235 || id==Series::Osaka))l={Alloy,Paint,Paint,Paint,Paint};
     auto sheet=[&](Surface s,double bottom,double top){
         if(top>bottom)m.box(s,{x,y-sign*.027,(bottom+top)*.5},{span,.054,top-bottom});
@@ -98,6 +99,23 @@ void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,bool 
         if(stars)for(double z:{1.28,2.383})m.box(Stripe,{x,y+.044*sign,z},{span,.015,.017});
         return;
     }
+    if(windows && id==Series::Sunrise){
+        // The driving cars retain a seated lounge below the sleeping
+        // compartments. The intermediate car has bunks on both decks.
+        sheet(Body,1.27,1.526);sheet(Body,2.59,2.667);
+        sheet(Stripe,2.667,2.719);sheet(Paint,2.719,2.899);
+        const int n=std::max(1,int(span/1.628));
+        const double pitch=span/n;
+        for(int i=0;i<n;i++){
+            double mid=-front-(i+.5)*pitch;
+            window(m,mid,y,.894,2.058,.971,pitch,Body,.532,.17);
+            window(m,mid,y,.75,3.424,.921,pitch,Paint,.525,.21);
+            m.box(Oak,{mid-pitch*.475,sign*1.172,3.427},{.054,.846,1.126});
+            m.box(Linen,{mid,sign*1.194,2.911},{pitch-.074,.814,.127});
+            m.box(Stripe,{mid,sign*1.176,3.915},{pitch,.056,.037});
+        }
+        return;
+    }
     if(windows && (id==Series::Laview || id==Series::Spacia || id==Series::ShikiShima)){
         bool wide=id==Series::Laview,angled=id==Series::Spacia;
         double centre=wide?2.397:2.56,half=wide?.863:.714;
@@ -125,6 +143,10 @@ void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,bool 
                 }
             }
         }
+        return;
+    }
+    if(id==Series::Sunrise && !entry && !windows && back<=spec.nose()+.971){
+        sheet(Body,1.27,3.32);
         return;
     }
     if(id==Series::N700S || id==Series::Doctor || id==Series::E7 || id==Series::Bullet700){
@@ -702,7 +724,18 @@ void bodyProfile(Model& m,const Spec& s,double L,double h,bool split){
     if(!split){
         for(int k:{-1,1}) {
             double gap=h-.36-3.32;
-            m.box(f.roof,{-L-span/2,k*1.623,3.32+gap*.5},{span,.054,gap});
+            if(s.series==Series::Sunrise){
+                auto top=[&](double a,double b,Surface mat){
+                    m.box(mat,{-(a+b)*.5,k*1.623,3.32+gap*.5},{b-a,.054,gap});
+                };
+                top(L,L+.97,Body);
+                top(L+.97,L+2.23,Paint);
+                top(s.length()-2.1,s.length(),Paint);
+                m.box(Paint,{-L-span*.5,k*1.66,.986},{span,.024,.14});
+            }else if(s.series==Series::E259){
+                m.box(Paint,{-L-span/2,k*1.623,3.466},{span,.054,.292});
+                m.box(Body,{-L-span/2,k*1.623,3.612+(gap-.292)*.5},{span,.054,gap-.292});
+            }else m.box(f.roof,{-L-span/2,k*1.623,3.32+gap*.5},{span,.054,gap});
             if(s.conventional())m.box(f.skirt,{-L-span/2,k*1.621,1.095},{span,.056,.35});
         }
     }
@@ -936,8 +969,10 @@ Model buildCar(Spec spec,Car role,bool animatedWiper,Seating* seats,bool separat
                     }
                 }
                 const bool express=!spec.conventional();
-                m.box(express?Linen:Oak,{x,k*1.31,3.16},{span,.46,.033});
-                m.box(express?Linen:Silver,{x,k*1.09,3.2},{span,.024,.07});
+                if(spec.series!=Series::Sunrise){
+                    m.box(express?Linen:Oak,{x,k*1.31,3.16},{span,.46,.033});
+                    m.box(express?Linen:Silver,{x,k*1.09,3.2},{span,.024,.07});
+                }
                 if(express){
                     m.box(Zinc,{x,k*1.075,3.21},{span,.012,.021});
                     m.box(Light,{x,k*1.115,3.195},{span,.022,.013});

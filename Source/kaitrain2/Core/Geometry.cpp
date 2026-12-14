@@ -76,6 +76,8 @@ PBR material(Surface id,const Spec& spec) {
             case Series::E5:result.rgb=0x008d83;break;
             case Series::E6:result.rgb=0xcd112b;break;
             case Series::E7:result.rgb=0x144d9b;break;
+            case Series::E259:result.rgb=0xe32636;break;
+            case Series::Sunrise:result.rgb=0xa21f3b;break;
             case Series::Bullet200:result.rgb=0x137955;break;
             case Series::Rapit:result.rgb=0x17346b;break;
             case Series::Mizukaze:result.rgb=0x103c31;break;
