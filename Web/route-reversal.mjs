@@ -67,7 +67,11 @@ function subset(dense, light, tag) {
 
 export function checkReflection(wayside, out, back) {
   const count = out.scenery.sections.length;
-  for (let id = 0; id < count; id++) {
+  // The village extends past the stopping mark as far as the next
+  // two cells. Test the same homes when pulling out on the return.
+  const first = out.scenery.sections[0] === 'hamlet' ? -2 : 0;
+  const end = out.scenery.sections.at(-1) === 'hamlet' ? count + 2 : count;
+  for (let id = first; id < end; id++) {
     const a = block(wayside, out, id);
     const b = block(wayside, back, count - 1 - id);
     const tag = out.service + ' cell ' + id;

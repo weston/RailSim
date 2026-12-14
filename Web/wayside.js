@@ -2,7 +2,8 @@ import { inlandAreas, inlandSights } from './wayside-inland.js';
 import { westAreas, westSights } from './wayside-west.js';
 import { kansaiAreas, kansaiSights } from './wayside-kansai.js';
 import { chubuAreas, chubuSights } from './wayside-chubu.js';
-import { hokkaidoAreas, hokkaidoSights } from './wayside-hokkaido.js';
+import { districtAt } from './route-profile.js';
+import { hokkaidoAreas, hokkaidoSights, hamlet } from './wayside-hokkaido.js';
 import { terminal } from './route-stations.js';
 import { waysideKit } from './wayside-kit.js';
 import { houses, footbridge, waterfront } from './wayside-town.js';
@@ -78,15 +79,18 @@ export function wayside(woods, glazing) {
     light: kit.light,
     add(group, shift, id, compact) {
       const route = shift.scenery;
-      if (!route || id < 0 || id * 160 >= shift.km * 1000) return;
+      if (!route) return;
+      const name = districtAt(shift, id);
+      const outside = id < 0 || id >= route.sections.length;
+      if (outside && (name !== 'hamlet' || id < -2 || id >= route.sections.length + 2)) return;
       const p = kit.plot(group, id, shift, compact);
-      const name = route.sections[p.block];
       stretches[name]?.(p, p.block, route.sections);
       for (const { at, kind, side } of route.sights) {
         if (Math.floor(at / 160) !== p.block) continue;
         sights[kind](p, at - p.start, side);
       }
-      terminal(p, shift);
+      const forecourt = terminal(p, shift);
+      if (name === 'hamlet') hamlet(p, shift.wetland, forecourt);
       p.finish();
     },
   };

@@ -49,3 +49,18 @@ DreamRail uses [city hubs](Japan.md). These scenes compress elements from statio
 | Wakkanai | A short piece of preserved track and its yellow buffer in the square | [commons.wikimedia.org](https://commons.wikimedia.org/wiki/Category%3AWakkanai_Station) |
 | Yokohama | Tall western tower above a striped shopping deck, planted terraces and a full-height glazed atrium | [jred.co.jp](https://www.jred.co.jp/design/02_en.html) |
 | Yonago | Projecting timber frame around the high glass entrance | [commons.wikimedia.org](https://commons.wikimedia.org/wiki/File%3A%E7%B1%B3%E5%AD%90%E9%A7%85%E9%A7%85%E8%88%8E.jpg) |
+
+## On the platforms
+
+Look up on approach, before reaching the platform canopy. These roof forms borrow details from the following references. The arrangement of tracks, the signs and the boarding area follow the game’s stations.
+
+| Station | Structure above the tracks | Reference |
+| --- | --- | --- |
+| Tokyo | Open lattice gantries with flared cast-iron capitals | [tokyo-trip.org](https://tokyo-trip.org/spot/visiting/tk1034/) |
+| Osaka | A high sloping canopy with repeated strips of glass | [www.japan-guide.com](https://www.japan-guide.com/e/e4020.html) |
+| Asahikawa | White supports branching into the shade below the roof | [commons.wikimedia.org](https://commons.wikimedia.org/wiki/File%3AJR_Asahikawa_Station_Platform_%28Overall%29.jpg) |
+| Kochi | Timber ribs curve around the train in the cedar Whale Dome | [www.shikoku.org.uk](https://www.shikoku.org.uk/JR/LINE/dosan/kochi.htm) |
+| Nagasaki | Pale double arches on the high-speed platforms | [commons.wikimedia.org](https://commons.wikimedia.org/wiki/File%3AJRK_Nagasaki-STA_Shinkansen-Platforms.jpg) |
+| Sapporo | Low concrete beams sheltering the platforms from the weather | [commons.wikimedia.org](https://commons.wikimedia.org/wiki/Category%3APlatforms_of_Sapporo_Station) |
+
+At Shibecha a short wooden shelter leaves most of the snowy platform open to the sky. Look past the red entrance roof to the scattered houses and conifers. Wakkanai also has a lower skyline and a few gabled homes in the gaps between windbreaks.

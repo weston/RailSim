@@ -1,5 +1,5 @@
 import { stations } from './route-stations.js';
-import { plotIndex } from './route-profile.js';
+import { districtAt } from './route-profile.js';
 
 // Deterministic building lots in the same survey frame as the railway.
 // One interleaved batch per city block, in metres, with no graphics API
@@ -400,14 +400,17 @@ export function neighborhood(frames, run, id, light = false) {
   const end = run.km * 1000;
   const reverse = id * 160 + 80 > end * 0.5;
   const station = reverse ? run.destination : run.origin;
-  const district = run.scenery?.sections[plotIndex(run, id)];
-  const density = district === 'hamlet' ? 0 : district === 'town' ? 1 : reverse ? run.end : run.start;
+  const district = districtAt(run, id);
+  const density = district === 'town' ? 1 : reverse ? run.end : run.start;
   const industrial = run.industry?.[+reverse] || 0;
   const b = new Block();
   const origin = reverse ? end - id * 160 : 0;
   const blocks = reverse ? [Math.floor(origin / 160) - 1, Math.floor(origin / 160)] : [id];
   const industrialBlock = reverse ? Math.floor(end / 160) - id : id;
   for (const side of [-1, 1]) avenues(b, frames, side, run.tracks > 1 && side === 1 ? 12 : 0, light, id);
+  // Low houses and windbreaks on the two rural approaches use the
+  // same instancing as the rest of the northern countryside.
+  if (district === 'hamlet') return b.finish();
   for (const block of blocks) {
     const inTown = Math.abs(block) < 3 + 2 * density;
     const rank = inTown ? density : Math.min(1, density);

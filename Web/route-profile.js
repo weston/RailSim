@@ -197,6 +197,13 @@ export function plotIndex(shift, id) {
   return shift.reverse ? shift.scenery.sections.length - 1 - id : id;
 }
 
+// Continue the local streetscape past a terminal, including the view
+// beyond the stopping mark and the first view out of a reversing train.
+export function districtAt(shift, id) {
+  const sections = shift.scenery?.sections;
+  if (sections) return sections[Math.max(0, Math.min(sections.length - 1, plotIndex(shift, id)))];
+}
+
 export function shortProfile(route, km, reverse) {
   const plan = journeys[route.id];
   const length = km * 1000,

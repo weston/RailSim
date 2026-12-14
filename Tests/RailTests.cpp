@@ -18,6 +18,7 @@ static void checkMesh(const Model& m){
 }
 #include "FleetTests.h"
 #include "CompanyTests.h"
+#include "SceneryTests.h"
 static void checkShortRides(){
     assert(profile(Series::E7).speed==275 && profile(Series::EH500).speed==110);
     for(int i=0;i<fleetSize;++i){
@@ -613,6 +614,7 @@ int main(){
     checkShortRides();
     checkInstruments();
     checkCorridor();
+    checkRouteScenery();
     checkCrossing();
     checkMarsh();
     checkTrainworks();

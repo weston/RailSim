@@ -132,7 +132,11 @@ export async function withGame(use, profile = false) {
         if (book.line.reverse !== reverse && !book.swap()) throw Error('Cannot reverse ' + id);
         if (book.s.train !== train && !book.buyTrain(train)) throw Error('Missing train ' + train);
         Object.assign(book.s, { full, sky });
+        // Recent builds choose a sky on first departure. Pin it in the
+        // disposable test trip as well as the older book-wide setting.
+        book.start(() => 0).sky = sky;
         shift = rideTrip(book);
+        if (shift.sky !== sky) throw Error('Weather mismatch on line ' + id);
         if (id === 41 && full) await scene.inlet();
         shift.progress = progress;
         if (profile && progress > 0) shift.resumeSpeed = shift.limit;

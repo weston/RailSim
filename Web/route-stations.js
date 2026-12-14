@@ -74,4 +74,5 @@ export function terminal(p, shift) {
   // Bias towards the outer end of the level street. Leave two small
   // shops at the platform end and the sight line to the roof open.
   draw(p.at(first ? 100 : 60, side * 36, -0.94, side < 0 ? Math.PI : 0));
+  return side;
 }

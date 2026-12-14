@@ -515,6 +515,9 @@ bool useRoute(val args){
             corridor.course.push_back(v);
         }
         if(corridor.wetland)corridor.riverStart=args["riverStart"].as<double>();
+        if(args["origin"].isString()&&args["destination"].isString())
+            corridor.halls={stationHall(args["origin"].as<std::string>()),
+                            stationHall(args["destination"].as<std::string>())};
     }
     for(int i=0;i<data["length"].as<int>();++i){
         auto p=data[i];

@@ -130,6 +130,13 @@ void buildPlatform(Model& m,double end,double offset,Surface sign,const Corridor
     };
     int density=path?(sign==Hinode?path->arrival:path->departure):0;
     const bool city=density>=2;
+    const bool shortLine=path&&!path->course.empty();
+    const auto hall=shortLine?path->halls[sign==Hinode]:Hall::Standard;
+    const bool shelter=hall==Hall::Shelter;
+    if(shortLine){
+        platformEnd(m,line(end-110),-1);
+        platformEnd(m,line(end+12),1);
+    }
     for(int n=-110;n<12;n+=2){
         Frame a=line(end+n),b=line(end+n+2);
         auto beam=[&](Surface mat,double y,double z,double w,double h){
@@ -148,10 +155,13 @@ void buildPlatform(Model& m,double end,double offset,Surface sign,const Corridor
         for(double z:{1.6,2.,2.4})beam(Iron,6.38,z,.05,.05);
         m.beam(Alloy,a.point({0,6.38,1.26}),a.point({0,6.38,2.44}),.065,.065);
         const int bay=(n+104)/8;
-        if(density>=3 && n>=-104 && n<8 && n%8==0)vault(m,a,path->tracks==2,bay);
-        if(n<(city?-104:-80) || n>=(city?8:-8))continue;
-        beam(Zinc,4.09,5.68,5.132,.141);
-        beam(sign==Hinode?Rust:Blue,1.507,5.556,.14,.342);
+        if(n>=-104 && n<8 && n%8==0){
+            if(hall!=Hall::Standard && !shelter)hallBay(m,a,hall,bay);
+            else if(density>=3)vault(m,a,path->tracks==2,bay);
+        }
+        if(n<(shelter?-40:city?-104:-80) || n>=(city?8:-8))continue;
+        beam(shelter?Snow:Zinc,4.09,5.68,5.132,.141);
+        beam(shelter?Timber:sign==Hinode?Rust:Blue,1.507,5.556,.14,.342);
         beam(Alloy,1.511,5.364,.174,.042);
         for(double y:{1.861,2.66,3.46,4.26,5.06,5.86,6.453}){
             beam(Alloy,y,5.54,.068,.159);
@@ -165,7 +175,7 @@ void buildPlatform(Model& m,double end,double offset,Surface sign,const Corridor
         m.beam(Iron,a.point({0,5.506,5.316}),a.point({0,6.013,5.316}),.084,.056);
         if(n%8)continue;
         auto p=[&](double x,double y,double z){return a.point({x,y,z});};
-        m.beam(Zinc,p(0,5.4,1.26),p(0,5.4,5.51),.318,.322);
+        m.beam(shelter?Timber:Zinc,p(0,5.4,1.26),p(0,5.4,5.51),.318,.322);
         m.beam(Concrete,p(0,5.4,1.26),p(0,5.4,1.681),.442,.453);
         for(double z:{2.956,4.009})m.beam(Blue,p(0,5.4,z),p(0,5.4,z+.057),.351,.349);
         for(double dy:{.241,-.241})m.tube(Iron,p(0,5.4+dy,1.261),p(0,5.4+dy,5.366),.046,8);

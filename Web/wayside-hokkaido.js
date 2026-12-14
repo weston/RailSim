@@ -263,3 +263,62 @@ export const hokkaidoSights = {
     for (let x = -26; x <= 24; x += 4) f.tree(x, 7, 0.18, 1.7, 3, 3);
   },
 };
+
+// Detached houses with gabled sheet-metal roofs, enclosed entry porches
+// and flues. Snow on the Senmo line belongs to the winter landscape.
+function northernHome(f, r, winter) {
+  const roof = r() < 0.45 ? red : blue;
+  const wall = r() < 0.66 ? 0xe3d8bf : 0xc0c7c6;
+  const height = r() < 0.51 ? 3.16 : 5.97;
+  const length = 9 + 3.7 * r();
+  f.box(0, 0, height / 2, length, 7.7, height, wall);
+  f.box(0, 0, 0.2, length + 0.32, 7.82, 0.84, concrete);
+  for (let z = 1.98; z < height; z += 2.8) {
+    for (const side of [-1, 1]) {
+      f.windows(side * length * 0.26, -3.89, z, 2.93, 0.15, 1.6, window);
+      f.windows(side * length * 0.5, -0.38, z, 0.12, 2.61, 1.45, window);
+      f.box(side * length * 0.26, -4, z, 0.11, 0.11, 1.66, steel);
+    }
+  }
+  const angle = r() < 0.65 ? 2.19 : 1.24;
+  for (let i = 0; i < 6; i++)
+    f.box(0, 0, height + (i * angle) / 6, length - 0.01, 7.68 - i * 1.28, angle / 5, wall);
+  for (const d of [-1, 1]) {
+    f.beam(0, 4.36 * d, height, 0, 0, height + angle, length + 0.87, roof, 0.27);
+    if (winter)
+      f.beam(0, 4.41 * d, height + 0.24, 0, 0, height + angle + 0.25, length + 0.98, 0xe4eef2, 0.27);
+  }
+  f.box(0, -4.41, 1.39, 1.93, 1.48, 2.71, wall);
+  f.windows(0, -5.16, 1.68, 1.37, 0.11, 1.96, window);
+  f.box(0, -4.74, 2.81, 2.45, 1.95, 0.25, roof);
+  f.drum(-3.24, 0.53, height + angle, 0.19, 2.92, steel);
+  f.drum(-3.24, 0.53, height + angle + 1.45, 0.29, 0.21, concrete);
+}
+
+export function hamlet(p, winter, forecourt) {
+  for (const side of [-1, 1]) {
+    const lots = p.fork();
+    const face = side < 0 ? Math.PI : 0;
+    for (let i = 0; i < 5; i++) {
+      const x = i * 32 + 12 + lots() * 8;
+      if (forecourt === side && (p.block === 0 ? x > 31 : x < 129)) continue;
+      const f = p.at(x, side * (32 + lots() * 5), -0.97, face);
+      if (i === 2 || lots() < 0.29) {
+        for (let k = -1; k <= 1; k++) f.tree(4 * k, 4 * lots(), 0, 7 + 8 * lots(), 0);
+      } else {
+        northernHome(f, lots, winter);
+        f.tree(10.41, 2, 0, 6 + lots() * 5, 0);
+        if (winter) f.oval(-7, -6.35, 0.21, 9.3, 4.49, 1.41, 0xe3edf1);
+      }
+    }
+    const rear = p.fork();
+    for (let i = 0; i < 3; i++) {
+      const x = 26 + 53 * i;
+      const f = p.at(x, side * (58 + rear() * 9), -1.07, face);
+      if (rear() < 0.54) northernHome(f, rear, winter);
+      else for (let j = 0; j < 5; j++) f.tree(4 * j - 8, 3 * rear(), 0, 9 + rear() * 5, 0);
+    }
+    // Allow gaps with a long view through the trees to the ridge.
+    grove(p, side, 115, true);
+  }
+}

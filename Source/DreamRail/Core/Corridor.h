@@ -1,5 +1,6 @@
 #pragma once
 #include "Journey.h"
+#include "StationHalls.h"
 #include <vector>
 
 namespace rail {
@@ -41,6 +42,7 @@ public:
     bool wetland=false;
     double riverStart=1200;
     int seed=0,departure=0,arrival=0,tracks=1;
+    std::array<Hall,2> halls{};
     std::array<int,2> industry{};
     std::array<int,2> works{};
     bool urban(int segment)const;
