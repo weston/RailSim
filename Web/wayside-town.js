@@ -9,30 +9,24 @@ const tile = [0x4c6175, 0x385574, 0x58565b, 0x9a5540, 0x414e54];
 const walls = [0xe8e2cf, 0xc6c3ba, 0xd9c6a9, 0xf2eae0, 0xb69c85];
 const pick = (rand, colors) => colors[Math.floor(rand() * colors.length)];
 
-// Japanese two-storey homes. Slightly projecting upper storeys, hipped
-// tiled roofs, recessed balconies, laundry and little compressor units.
+// Gabled tiled roofs, projecting eaves, laundry and little compressor units.
 export function house(f, rand, close = true) {
   const wall = pick(rand, walls),
     roof = pick(rand, tile);
   const w = 7 + rand() * 2.8,
     d = 6.8 + rand() * 2,
     h = rand() > 0.16 ? 5.9 : 3.1;
-  f.box(0, 0, h / 2, w, d, h, wall);
+  f.solid('home', 0, 0, h / 2, w, d, h, wall);
+  f.solid('attic', 0, 0, h + 0.805, w, d, 1.61, wall);
   f.box(0, 0, 0.17, w + 0.24, d + 0.16, 0.42, 0x87827a);
   f.box(0, 0, h, w + 0.92, d + 0.85, 0.28, roof);
   for (const sign of [-1, 1]) {
     f.beam(0, sign * (d / 2 + 0.52), h + 0.14, 0, 0, h + 1.71, w + 0.85, roof, 0.25);
-    for (let i = 0; i < 6; i++)
-      f.box(sign * w * 0.49, 0, h + 0.24 + i * 0.245, 0.18, d * (0.95 - i * 0.168), 0.263, wall);
   }
   f.box(0, 0, h + 1.7, w - 1.65, 0.46, 0.39, roof);
   const face = -d / 2;
   for (let j = 0; j < h - 1; j += 2.8) {
-    f.windows(0, face - 0.04, j + 1.79, w * 0.82, 0.09, 1.64, glass);
-    for (let i = -1; i <= 1; i++) f.box(i * w * 0.25, face - 0.1, j + 1.78, i ? 0.34 : 0.91, 0.12, 1.7, wall);
     f.box(0, face - 0.25, j + 2.73, w * 0.93, 0.62, 0.12, roof);
-    for (const sign of [-1, 1])
-      f.windows(sign * (w * 0.5 + 0.031), 0.66, j + 1.95, 0.08, d * 0.46, 1.22, glass);
   }
   if (!close) return;
   if (h > 5) {
@@ -134,9 +128,8 @@ export function waterfront(p, s, side) {
   for (const d of [-1, 1]) {
     for (let i = 0; i < 8; i++) {
       const w = 13 - i * 0.63;
-      tower.box(0, d * (w * 0.5 + 1.4), i * 12 + 6, 32 - i * 0.57, w, 12, 0x969c9d);
-      for (let k = 0; k < 3; k++)
-        tower.box(0, d * (w * 0.5 + 1.4), i * 12 + 3.5 + k * 3.57, 32.2 - i * 0.57, w + 0.26, 2.2, 0x3a5866);
+      const setback = tower.offset(0, d * (w * 0.5 + 1.4), i * 12);
+      setback.floors(32 - i * 0.57, w, 3, 4, 0x969c9d, 0x3a5866, 1.68);
     }
     tower.box(0, d * 9, 95, 30, 5, 12, zinc);
     tower.box(d * 12, 0, 74, 2.2, 18, 45, cream);

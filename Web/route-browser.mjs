@@ -162,7 +162,10 @@ export async function withGame(use, profile = false, observeStream = false) {
         if (state.view !== view) throw Error('Wrong camera');
         state.shift = shift;
         scene.sync(state);
-        scene.render(cam, 0, 0, 0, true);
+        // Fill the exterior reflection probe before taking the picture.
+        // All six faces see the current ride at the same paused instant.
+        const frames = view === 3 && !scene.compact ? 7 : 1;
+        for (let i = 0; i < frames; i++) scene.render(cam, 0, 0, 0, true);
         return canvas.toDataURL('image/jpeg', 0.93).split(',')[1];
       };
     }, profile);

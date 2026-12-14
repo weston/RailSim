@@ -140,6 +140,18 @@ class Lot {
   }
 }
 
+// A narrow ridge joins both gable ends below the roofing sheets.
+// Use one prism for a whole attic, including the closed end walls.
+function attic() {
+  const geo = new T.BoxGeometry();
+  const positions = geo.attributes.position;
+  for (let i = 0; i < positions.count; i++) {
+    if (positions.getZ(i) > 0) positions.setY(i, positions.getY(i) * 0.018);
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+
 // One shared set of primitives and materials for the entire line. The
 // existing stream disposer owns the per-cell instance and foliage buffers.
 export function waysideKit(woods, glazing) {
@@ -147,6 +159,8 @@ export function waysideKit(woods, glazing) {
   const shapes = {
     box: new T.BoxGeometry(),
     office: new T.BoxGeometry(),
+    home: new T.BoxGeometry(),
+    attic: attic(),
     oval: new T.IcosahedronGeometry(1, 1),
     drum: new T.CylinderGeometry(1, 1, 1, 14).rotateX(Math.PI / 2),
     arch: new T.CylinderGeometry(1, 1, 1, 24, 1, false, -Math.PI / 2, Math.PI),
@@ -169,11 +183,12 @@ export function waysideKit(woods, glazing) {
       );
   shapes.glazing = shapes.box;
   // The district shader already shades office and curtain-wall bays.
-  // Give the two shared boxes a fixed use and storey height. A whole
+  // Give the shared boxes a fixed use and storey height. A whole
   // tower now needs just one instance with no overlapping window skin.
   for (const [geometry, use, step] of [
     [shapes.glazing, 1, 3.84],
     [shapes.office, 2, 3.34],
+    [shapes.home, 3, 2.94],
   ]) {
     const lot = new T.Float32BufferAttribute(new Float32Array(geometry.attributes.position.count * 3), 3);
     for (let i = 0; i < lot.count; i++) lot.setXYZ(i, use, step, 1);
@@ -260,6 +275,8 @@ export function waysideKit(woods, glazing) {
           box: [],
           glazing: [],
           office: [],
+          home: [],
+          attic: [],
           oval: [],
           drum: [],
           arch: [],
@@ -368,7 +385,8 @@ export function waysideKit(woods, glazing) {
             for (const [name, data] of Object.entries(collection)) {
               if (!data.length) continue;
               const count = data.length / 19;
-              const skin = (name === 'glazing' || name === 'office') && glazing ? glazing : material;
+              const skin =
+                (name === 'glazing' || name === 'office' || name === 'home') && glazing ? glazing : material;
               const mesh = new T.InstancedMesh(shapes[name], skin, count);
               mesh.name = name;
               mesh.userData.shared = true;

@@ -271,18 +271,10 @@ function northernHome(f, r, winter) {
   const wall = r() < 0.66 ? 0xe3d8bf : 0xc0c7c6;
   const height = r() < 0.51 ? 3.16 : 5.97;
   const length = 9 + 3.7 * r();
-  f.box(0, 0, height / 2, length, 7.7, height, wall);
+  f.solid('home', 0, 0, height / 2, length, 7.7, height, wall);
   f.box(0, 0, 0.2, length + 0.32, 7.82, 0.84, concrete);
-  for (let z = 1.98; z < height; z += 2.8) {
-    for (const side of [-1, 1]) {
-      f.windows(side * length * 0.26, -3.89, z, 2.93, 0.15, 1.6, window);
-      f.windows(side * length * 0.5, -0.38, z, 0.12, 2.61, 1.45, window);
-      f.box(side * length * 0.26, -4, z, 0.11, 0.11, 1.66, steel);
-    }
-  }
   const angle = r() < 0.65 ? 2.19 : 1.24;
-  for (let i = 0; i < 6; i++)
-    f.box(0, 0, height + (i * angle) / 6, length - 0.01, 7.68 - i * 1.28, angle / 5, wall);
+  f.solid('attic', 0, 0, height + angle * 0.5, length, 7.7, angle, wall);
   for (const d of [-1, 1]) {
     f.beam(0, 4.36 * d, height, 0, 0, height + angle, length + 0.87, roof, 0.27);
     if (winter)
