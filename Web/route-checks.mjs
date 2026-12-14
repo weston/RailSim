@@ -8,8 +8,10 @@ import { routes } from './routes.js';
 import { Rides, distanceOf } from './rides.js';
 import { rideTrip } from './ride-trip.js';
 import { journeys } from './route-scenery.js';
+import { clearance } from './route-clearance.mjs';
+import { checkReflection } from './route-reversal.mjs';
 import { shots } from './route-frames.mjs';
-import { shortProfile } from './route-profile.js';
+import { shortProfile, plotIndex } from './route-profile.js';
 import { profile, terrainGrid } from './survey.js';
 import { cameraLocation, skyline, readPeaks } from './geography.js';
 import { woodland } from './woodland.js';
@@ -30,8 +32,6 @@ const { models } = core.catalogue();
 const local = wayside(woodland(null));
 const positions = new Set(),
   sequences = new Set();
-const m = new T.Matrix4(),
-  vertex = new T.Vector3();
 let cells = 0,
   instances = 0;
 const near = (a, b, eps = 0.0003) => assert.ok(Math.abs(a - b) < eps, a + ' != ' + b);
@@ -105,49 +105,11 @@ function rail(road, i) {
   return Array.from(road.slice(1 + i * 6, 7 + i * 6));
 }
 
-// Project the corners of each instance into the nearest local tangent.
-// Check each track separately, allowing structures like the monorail and
-// the expressway above the wires. Foliage uses separate ground anchors.
-function clearance(group, road, run, label) {
-  group.updateMatrixWorld(true);
-  group.traverse((mesh) => {
-    if (!mesh.isInstancedMesh) return;
-    const box = mesh.geometry;
-    if (!box.boundingBox) box.computeBoundingBox();
-    const { min, max } = box.boundingBox;
-    for (let i = 0; i < mesh.count; i++) {
-      instances++;
-      mesh.getMatrixAt(i, m);
-      m.premultiply(mesh.matrixWorld);
-      assert.ok(m.elements.every(Number.isFinite), label);
-      const j = Math.min(20, Math.max(0, Math.round((m.elements[12] - road[1]) / 8)));
-      const [x, y, z, lx, ly] = rail(road, j);
-      let left = Infinity,
-        right = -Infinity,
-        low = Infinity,
-        high = -Infinity;
-      for (let k = 0; k < 8; k++) {
-        vertex.set(k & 1 ? max.x : min.x, k & 2 ? max.y : min.y, k & 4 ? max.z : min.z).applyMatrix4(m);
-        const side = (vertex.x - x) * lx + (vertex.y - y) * ly;
-        left = Math.min(left, side);
-        right = Math.max(right, side);
-        low = Math.min(low, vertex.z - z);
-        high = Math.max(high, vertex.z - z);
-      }
-      if (low >= 4.55 || high < -0.12) continue;
-      for (let track = 0; track < run.tracks; track++)
-        assert.ok(
-          left > track * 12 + 2 || right < track * 12 - 2,
-          label + ' fouls track ' + track + ' at ' + m.elements.slice(12, 15),
-        );
-    }
-  });
-}
-
 function measure(run) {
-  const name = run.origin + '–' + run.destination + ' ' + run.code;
+  const name = run.origin + '–' + run.destination + ' ' + run.code + ' ' + run.km + 'km';
   const length = run.km * 1000;
   assert.ok(core.beginRun(run.t.model, run.limit, run.t.load, true) && core.useRoute(run), name);
+  const inspect = clearance(core, run);
   const points = [];
   for (let chunk = 0; chunk < length / 160; chunk++) {
     const road = core.roadside(chunk);
@@ -176,7 +138,17 @@ function measure(run) {
     group.userData.road = road;
     local.add(group, run, chunk, run.reverse);
     group.userData.motion?.forEach((move) => move(0));
-    clearance(group, road, run, label);
+    instances += inspect(group, chunk, label);
+    // Sample articulated scenery through its range of movement. This
+    // includes a passing aircraft driven by progress and cable cars that
+    // can occupy either end of the line when a ride is resumed.
+    if (group.userData.motion)
+      for (let step = 1; step <= 24; step++) {
+        const t = step * 2.85,
+          position = chunk * 160 + (step - 12) * 30;
+        group.userData.motion.forEach((move) => move(t, position));
+        inspect(group, chunk, label + ' motion ' + step, true);
+      }
     if (run.profile[chunk][2] || chunk === 0 || chunk + 1 === length / 160) {
       const meshes = core.world('route', chunk, 0);
       assert.ok(meshes.length > 0, label);
@@ -239,8 +211,10 @@ for (const id of ids) {
   // Check all real ticket lengths. Three train classes get a second pass
   // through the native track builder and both versions of the scenery.
   const distances = new Set([distanceOf(id)]);
+  const trains = new Set(['E233', 'N700S', 'C11']);
   for (const { code } of models) {
     const run = ticket(id, false, code);
+    if (process.env.ALL_LENGTHS && !distances.has(run.km)) trains.add(code);
     distances.add(run.km);
     if (run.scenery.meet) assert.ok(models.some((m) => m.code === run.scenery.meet.code));
   }
@@ -258,7 +232,8 @@ for (const id of ids) {
     }
     for (const run of [a, b]) {
       for (const sight of run.scenery.sights) {
-        const group = run.profile[Math.floor(sight.at / 160)];
+        const index = Math.floor(sight.at / 160);
+        const group = run.profile[run === b ? run.scenery.sections.length - 1 - index : index];
         assert.notEqual(group[2], 2, route.name + ' at ' + km + ' km buried ' + sight.kind);
       }
       for (const [j, k] of run.course.entries()) {
@@ -285,7 +260,7 @@ for (const id of ids) {
       core.endRun();
     }
   }
-  for (const train of ['E233', 'N700S', 'C11']) {
+  for (const train of trains) {
     const out = ticket(id, false, train),
       back = ticket(id, true, train);
     const n = out.km * 1000;
@@ -293,15 +268,15 @@ for (const id of ids) {
     assert.deepEqual(out.course, back.course);
     assert.equal(out.scenery.peak, plan.peak);
     assert.deepEqual(out.scenery, shortProfile(route, out.km, false).scenery);
-    assert.deepEqual(out.scenery.sections.slice(0, -1), back.scenery.sections.slice(0, -1).reverse());
-    for (const [i, f] of out.scenery.sights.entries()) {
-      const b = back.scenery.sights[i];
-      near(f.at + b.at, n);
-      assert.equal(f.kind, b.kind);
-      assert.equal(f.side, -b.side);
+    assert.deepEqual(out.scenery.sections, back.scenery.sections);
+    assert.deepEqual(out.scenery.sights, back.scenery.sights);
+    if (out.scenery.meet) near(out.scenery.meet.at + back.scenery.meet.at, n);
+    for (let i = 0; i < n / 160; i++) assert.equal(plotIndex(out, i), plotIndex(back, n / 160 - 1 - i));
+    for (const f of out.scenery.sights) {
       assert.notEqual(out.profile[Math.floor(f.at / 160)][2], 2, route.name + ' buried ' + f.kind);
     }
     if (train === 'E233') {
+      checkReflection(local, out, back);
       positions.add(JSON.stringify(out.course));
       sequences.add(JSON.stringify([out.scenery.sections, out.scenery.sights.map((v) => v.kind)]));
     }

@@ -149,8 +149,8 @@ export function pasture(p) {
 }
 
 export function cedars(p) {
-  grove(p, p.direction, 13, true);
-  grove(p, -p.direction, 39, true);
+  grove(p, 1, 13, true);
+  grove(p, -1, 39, true);
 }
 export function timberStacks(p, s, side) {
   const f = p.at(s, side * 16, -0.73);
@@ -187,5 +187,5 @@ export function blossoms(p, side) {
       f.tree(x, y, z - 3.98, 6.9, 2, 1);
     }
   }
-  if (side === -p.direction) grove(p, side, 68);
+  if (side === -1) grove(p, side, 68);
 }

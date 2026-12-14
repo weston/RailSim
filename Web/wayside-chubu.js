@@ -119,7 +119,7 @@ export function postTown(p) {
     clay = 0xc59263,
     r = p.random;
   for (const side of [-1, 1]) {
-    const main = side === -p.direction;
+    const main = side === -1;
     for (let j = 0; j < 11; j++) {
       const f = p.at(7.2 + j * 14.5, side * (main ? 16.3 : 24.2), -1, side < 0 ? Math.PI : 0);
       const h = r() > 0.19 ? 6.34 : 3.92;
@@ -150,7 +150,7 @@ export function postTown(p) {
 }
 function carPort(p) {
   const colors = [white, iron, white, 0x9baeb9, 0xc03126, white, 0x305b8c];
-  const side = -p.direction;
+  const side = -1;
   for (let i = 0; i < 20; i++) {
     const f = p.at(i * 8 + 4, side * 15, -0.94);
     f.box(0, side * 11, 0.039, 0.11, 32, 0.063, white);
@@ -177,7 +177,7 @@ function carShip(p, s, side) {
 }
 export const chubuAreas = {
   alpine(p) {
-    const side = -p.direction;
+    const side = -1;
     grove(p, side, 113, true);
     for (let j = 0; j < 6; j++) {
       const f = p.at(12 + j * 27, side * (35 + p.random() * 17), -1);
@@ -191,22 +191,21 @@ export const chubuAreas = {
   stationCourt,
   dinosaurPark,
   suwa(p) {
-    for (let i = 0; i < 5; i++)
-      house(p.at(i * 32 + 16, -p.direction * 47, -1, p.direction > 0 ? Math.PI : 0), p.random);
+    for (let i = 0; i < 5; i++) house(p.at(i * 32 + 16, -47, -1, Math.PI), p.random);
     for (let i = 0; i < 10; i++) {
-      const f = p.at(i * 16 + 8, -p.direction * 19, -0.99);
+      const f = p.at(i * 16 + 8, -19, -0.99);
       f.box(0, 0, 0.13, 16.33, 7.7, 0.19, 0x6f7475);
       f.box(0, 0, 0.24, 8.42, 0.16, 0.03, white);
-      if (i % 3 === 0) f.tree(0, -p.direction * 9, 0, 5, 1, 1);
+      if (i % 3 === 0) f.tree(0, -9, 0, 5, 1, 1);
     }
   },
   glassFarms(p) {
-    for (let j = 0; j < 3; j++) greenhouse(p.at(j * 53 + 26, p.direction * 32, -1));
-    grove(p, -p.direction, 178, true);
+    for (let j = 0; j < 3; j++) greenhouse(p.at(j * 53 + 26, 32, -1));
+    grove(p, -1, 178, true);
   },
   moat(p) {
-    grove(p, p.direction, 19);
-    const side = -p.direction;
+    grove(p, 1, 19);
+    const side = -1;
     for (let j = 0; j < 20; j++) {
       const f = p.at(j * 8 + 4, side * 44, -1);
       f.box(0, 0, 1.14, 8.31, 3.42, 2.37, 0x736957);
@@ -217,7 +216,7 @@ export const chubuAreas = {
     grove(p, side, 93);
   },
   hamana(p) {
-    const side = -p.direction;
+    const side = -1;
     const f = p.at(80, side * 159, -8);
     f.oval(0, 0, -1.44, 91, 37, 4.61, 0xd2bb88);
     for (let j = 0; j < 8; j++) palm(f.offset(j * 14 - 49, -side * 10, 1.29), 7 + p.random() * 6);

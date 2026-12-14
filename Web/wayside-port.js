@@ -6,7 +6,7 @@ const navy = 0x1d394d,
 const boxes = [0x88384d, 0x9a3d50, 0x872f46, 0x305875, 0xd1cfbd, 0x318d8c];
 
 export function towpath(p) {
-  const side = -p.direction;
+  const side = -1;
   for (let j = 0; j < 20; j++) {
     const f = p.at(j * 8 + 4, side * 42, -2.41);
     f.box(0, 0, 0, 8.22, 5, 0.45, 0x948e83);
@@ -77,7 +77,7 @@ export function yard(p, side, tracks) {
 }
 
 export function gantry(p, s, side) {
-  const f = p.at(s, side * 24, -1);
+  const f = p.at(s, side * 24.68, -1);
   for (const w of [-1, 1]) {
     for (const d of [-1, 1]) {
       f.beam(w * 5, d * 16, 0, w * 2.3, d * 14, 15, 0.93, safety);

@@ -190,47 +190,47 @@ function alignment(bends, length, fast) {
   return knots;
 }
 
+// The track builder and train positions use distance from the boarding
+// station. Every artist-authored metre of scenery is measured from A,
+// including the local offsets *within* an asymmetrical building or yard.
+export function plotIndex(shift, id) {
+  return shift.reverse ? shift.scenery.sections.length - 1 - id : id;
+}
+
 export function shortProfile(route, km, reverse) {
   const plan = journeys[route.id];
   const length = km * 1000,
     count = Math.ceil(length / 160);
   const course = alignment(plan.bends, length, route.fast);
-  // Structures occupy whole streaming cells. Reverse the intervals, not
-  // the vertices bounding them. Keep the last station's apron beyond B.
-  const sections = [];
-  const profile = [];
-  for (let i = 0; i <= count; i++) {
-    const j = Math.max(0, Math.min(count - 1, reverse ? count - 1 - i : i));
+  const sections = Array.from({ length: count }, (_, j) => {
     const fraction = ((j + 0.5) * 160) / length;
-    const area = !j
-      ? plan.places[0]
-      : j === count - 1
-        ? plan.places.at(-1)
-        : plan.places.findLast(([start]) => start <= fraction * 100);
-    const name = area[1];
-    let [left, right = left] = lands[name];
-    if (reverse) [left, right] = [right, left];
-    sections.push(name);
-    profile.push([0, 0, structure[name] ?? 0, 0, 0, name === 'tea', left, right]);
-  }
+    if (!j) return plan.places[0][1];
+    if (j === count - 1) return plan.places.at(-1)[1];
+    return plan.places.findLast(([start]) => start <= fraction * 100)[1];
+  });
   // The last plot on each headland sweeps down to the lower sea level
   // beneath the expressway. The adjacent plots stay at town height.
   for (let i = 1; i < count - 1; i++) {
-    if (sections[i] !== 'seto' && (sections[i - 1] === 'seto' || sections[i + 1] === 'seto')) {
+    if (sections[i] !== 'seto' && (sections[i - 1] === 'seto' || sections[i + 1] === 'seto'))
       sections[i] = 'shore';
-      profile[i][6] = profile[i][7] = shore;
-    }
   }
-  const distances = (percent) => {
-    const at = (percent * length) / 100;
-    return reverse ? length - at : at;
-  };
-  const sights = plan.sights.map(([p, kind, side = 1]) => ({
-    at: distances(p),
+  const profile = sections.map((name) => {
+    let [left, right = left] = lands[name];
+    if (reverse) [left, right] = [right, left];
+    return [0, 0, structure[name] ?? 0, 0, 0, name === 'tea', left, right];
+  });
+  if (reverse) profile.reverse();
+  // C++ expects the apron just beyond the destination as a final sample.
+  profile.push(profile.at(-1).slice());
+  const sights = plan.sights.map(([percent, kind, side = 1]) => ({
+    at: (percent * length) / 100,
     kind,
-    side: reverse ? -side : side,
+    side,
   }));
-  const meet = plan.meet && { at: distances(plan.meet[0]), code: plan.meet[1] };
+  const meet = plan.meet && {
+    at: ((reverse ? 100 - plan.meet[0] : plan.meet[0]) * length) / 100,
+    code: plan.meet[1],
+  };
   return {
     course,
     profile,

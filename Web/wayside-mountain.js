@@ -9,7 +9,7 @@ const iron = 0x414952,
 const view = 0x203d51;
 
 export function ropeway(p, s) {
-  const f = p.canonical(s).offset(0, 0, 0, 1.26);
+  const f = p.centre(s).offset(0, 0, 0, 1.26);
   // Suspended above the contact wires. Both cars run on the same haul
   // cable and slow down together at the two different station levels.
   const z = (x) => 17.46 + 0.167 * x + 0.00062 * x * x;
@@ -54,7 +54,7 @@ export function ropeway(p, s) {
 // Usui's four masonry arches. Fill each spandrel to the intrados, leaving
 // the opening clear all the way through. The old line is above the new one.
 export function brickArches(p, s) {
-  const f = p.canonical(s).offset(0, 0, 0, -Math.PI * 0.5);
+  const f = p.centre(s).offset(0, 0, 0, -Math.PI * 0.5);
   const brick = 0x9f4730,
     mortar = 0xca8160;
   for (let i = -1; i <= 2; i++) {
@@ -102,24 +102,29 @@ export function kurobe(p) {
   // a seven-kilometre ticket without scaling up individual components.
   const f = p.centre(80);
   for (const d of [-1, 1]) {
-    const y = 11.32 * d;
-    f.box(0, y, 0.13, 160, 0.43, 1.11, 0x963926);
-    f.box(0, y * 1.15, -4, 6.81, 5.93, 9.53, stone);
-    f.beam(0, y * 1.15, 0, 0, y, 27.15, 2.57, red, 3.26);
+    const y = 15.86 * d;
+    for (let i = 0; i < 160; i += 8) {
+      const a = p.centre(i),
+        b = p.centre(i + 8);
+      a.offset(0, y, 0.13).join(b.offset(0, y, 0.13), 0.43, 0x963926, 1.11);
+      a.offset(0, d * 13.57, -0.66).join(b.offset(0, d * 13.57, -0.66), 4.95, iron, 0.69);
+    }
+    f.box(0, y * 1.1, -4, 6.81, 5.93, 9.53, stone);
+    f.beam(0, y * 1.1, 0, 0, y, 27.15, 2.57, red, 3.26);
     f.box(0, y, 26.62, 3.56, 2.74, 3.61, white);
     for (const k of [-1, 1]) {
       f.beam(0, y, -1, 13 * k, y, 4.74, 0.91, red);
       for (let j = 0; j < 7; j++) {
-        const x = (23 + j * 8.59) * k;
-        f.beam(0, y, 15 + j * 1.96, x, y, 0.29, 0.165, white);
-        f.box(x, y, 0.84, 0.86, 0.86, 1.72, red);
+        const end = p.centre(80 + (23 + j * 8.59) * k);
+        f.offset(0, y, 15 + j * 1.96).join(end.offset(0, y, 0.29), 0.165, white);
+        end.box(0, y, 0.84, 0.86, 0.86, 1.72, red);
       }
     }
   }
 }
 
 export function terraces(p) {
-  const side = -p.direction;
+  const side = -1;
   for (let j = 0; j < 10; j++) {
     const f = p.at(8 + j * 16, side * 44, -6);
     for (const [distance, h, w] of [
@@ -180,7 +185,7 @@ export function rapids(p, s, side) {
   }
 }
 export function timberWalk(p, s) {
-  const f = p.canonical(s).offset(0, 0, 0, -1.22);
+  const f = p.centre(s).offset(0, 0, 0, -1.22);
   for (let j = -16; j < 65; j += 2) {
     const z = 11.08 + 0.0028 * (j - 12) ** 2;
     f.box(j, 0, z, 2.13, 2.69, 0.28, wood);

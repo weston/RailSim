@@ -79,7 +79,7 @@ export function hoist(p, s, side) {
   }
 }
 export function hamamatsu(p) {
-  const side = p.direction;
+  const side = 1;
   siding(p.at(80, side * 19, -0.96), 7, blue);
   for (const sign of [-1, 1]) {
     for (let j = 0; j < 4; j++) {
@@ -102,7 +102,7 @@ export function hamamatsu(p) {
   }
 }
 export function nagoya(p) {
-  for (let i = 0; i < 5; i++) block(p.at(16 + 32 * i, p.direction * 55, -1), 29, 31, 4 + i, 0xb9ac9e);
+  for (let i = 0; i < 5; i++) block(p.at(16 + 32 * i, 55, -1), 29, 31, 4 + i, 0xb9ac9e);
   for (const d of [-1, 1]) {
     for (let i = 0; i < 8; i++) {
       const g = p.at(i * 20 + 10, d * 16, -1);
@@ -111,5 +111,5 @@ export function nagoya(p) {
       g.tree(0, d * 7, 0, 5 + p.random() * 3, 1);
     }
   }
-  grove(p, -p.direction, 124);
+  grove(p, -1, 124);
 }

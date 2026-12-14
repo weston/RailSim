@@ -43,7 +43,7 @@ export function loveStation(p) {
     grove(p, side, 23, true);
     grove(p, side, 60, true);
     for (let i = 0; i < 16; i++) {
-      const g = p.at(5 + i * 10, side * 8, -1);
+      const g = p.at(5 + i * 10, side * 11.58, -1);
       g.box(0, 0, 1.01, 10.42, 4.13, 2.09, stone);
       g.box(0, 0, 2.08, 10.48, 4.37, 0.24, 0xad9c8f);
       g.box(0, -side * 1.63, 2.24, 10.43, 0.38, 0.053, 0xedbe47);
@@ -74,7 +74,7 @@ function heart(f, r, color) {
 }
 export function koiShelters(p, s, side) {
   for (const sign of [-1, 1]) {
-    const f = p.at(s + sign * 14, sign * side * 10, 1.19, sign * side < 0 ? Math.PI : 0);
+    const f = p.at(s + sign * 14, sign * side * 11.58, 1.19, sign * side < 0 ? Math.PI : 0);
     f.box(0, 2.11, 2.23, 18, 0.38, 4.68, pink);
     f.box(0, 1.78, 2.87, 12, 0.42, 1.92, glass);
     f.box(0, 1.42, 2.84, 5, 0.27, 1.68, pink);

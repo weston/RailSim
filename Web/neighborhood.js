@@ -1,3 +1,5 @@
+import { plotIndex } from './route-profile.js';
+
 // Deterministic building lots in the same survey frame as the railway.
 // One interleaved batch per city block, in metres, with no graphics API
 // dependency. X along the local frontage and negative Y facing the street.
@@ -397,7 +399,7 @@ export function neighborhood(frames, run, id, light = false) {
   const end = run.km * 1000;
   const reverse = id * 160 + 80 > end * 0.5;
   const station = reverse ? run.destination : run.origin;
-  const district = run.scenery?.sections[id];
+  const district = run.scenery?.sections[plotIndex(run, id)];
   const density = district === 'hamlet' ? 0 : district === 'town' ? 1 : reverse ? run.end : run.start;
   const industrial = run.industry?.[+reverse] || 0;
   const b = new Block();

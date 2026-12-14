@@ -10,14 +10,14 @@ const red = 0xec4319,
   wood = 0x75533d;
 
 export function inari(p) {
-  const side = p.direction;
+  const side = 1;
   // The orange tunnel is a footpath beside the train. It climbs through
   // the cedars as a pair of closely spaced colonnades.
   grove(p, side, 30, true);
   grove(p, -side, 38);
   for (let i = 0; i < 32; i++) {
     const s = 2.5 + i * 5;
-    const y = (p.block * 160 + (side > 0 ? s : 160 - s)) * 0.037;
+    const y = (p.block * 160 + s) * 0.037;
     const f = p.at(s, side * (18 + Math.sin(y) * 2.7), -1, Math.cos(y) * 0.1);
     const h = 1.86 + Math.sin(y) * 1.8;
     f.box(0, 0, h * 0.5, 5.3, 6.1, h + 0.08, stone);
@@ -92,7 +92,7 @@ export function matcha(p) {
       if (j % 2 === 0) {
         for (let i = -1; i <= 1; i++) f.drum(0, i * 16, 1.45, 0.1, 3.1, wood);
         f.box(0, 0, 3.05, 0.21, 32.36, 0.14, wood);
-        if (side * p.direction > 0) f.box(0, 0, 3.2, 14.93, 31.95, 0.09, 0x383f46);
+        if (side > 0) f.box(0, 0, 3.2, 14.93, 31.95, 0.09, 0x383f46);
       }
     }
     grove(p, side, 77);

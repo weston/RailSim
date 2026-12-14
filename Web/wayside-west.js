@@ -37,13 +37,15 @@ import {
 import { grove } from './wayside-farms.js';
 import { ship, container } from './wayside-port.js';
 
-function kanmon(p) {
+import { conduit } from './wayside-rail.js';
+
+function kanmon(p, id, sections) {
   for (let i = 0; i < 20; i++) {
-    const f = p.centre(4 + i * 8);
+    const [f, length] = conduit(p, id, sections, i);
     for (const d of [-1, 1]) {
-      f.box(0, 11.45 * d, 1.61, 8.21, 0.29, 0.56, 0x315264);
-      f.box(0, 11.29 * d, 1.75, 8.23, 0.12, 0.13, 0xe3d18e);
-      f.box(0, 11.46 * d, 3.61, 8.26, 0.22, 0.26, 0xa24825);
+      f.box(0, 11.45 * d, 1.61, length, 0.29, 0.56, 0x315264);
+      f.box(0, 11.29 * d, 1.75, length, 0.12, 0.13, 0xe3d18e);
+      f.box(0, 11.46 * d, 3.61, length, 0.22, 0.26, 0xa24825);
       if (i % 5 === 0) {
         f.box(0, 11.07 * d, 2.31, 1.36, 0.45, 2.16, 0x9eb6b3);
         f.box(0, 10.74 * d, 2.71, 1.13, 0.36, 0.62, 0x128573);
@@ -64,8 +66,8 @@ export const westAreas = {
   kokura,
   channel(p) {
     for (let j = 0; j < 9; j++) {
-      house(p.at(j * 17 + 9, p.direction * 66, -1), p.random, false);
-      const f = p.at(j * 17 + 9, p.direction * 14, -1);
+      house(p.at(j * 17 + 9, 66, -1), p.random, false);
+      const f = p.at(j * 17 + 9, 14, -1);
       if (j % 4 === 0) continue;
       for (const x of [-3.2, 3.2]) {
         container(f, x, 0, 0, j % 2 ? 0x85284e : 0x378caf, true);
@@ -73,9 +75,9 @@ export const westAreas = {
       }
     }
   },
-  connection: (p) => platform(p, p.direction, 0xe22e1a),
+  connection: (p) => platform(p, 1, 0xe22e1a),
   stadium(p) {
-    const side = -p.direction;
+    const side = -1;
     grove(p, side, 162);
     for (let j = 0; j < 10; j++) {
       const f = p.at(j * 16 + 8, side * 11, -1);
@@ -89,11 +91,11 @@ export const westAreas = {
     }
   },
   bay(p) {
-    grove(p, p.direction, 59);
+    grove(p, 1, 59);
   },
   onsenGate(p) {
-    houses(p, p.direction, true);
-    grove(p, -p.direction, 61);
+    houses(p, 1, true);
+    grove(p, -1, 61);
   },
 };
 export const westSights = {

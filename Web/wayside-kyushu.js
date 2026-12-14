@@ -108,14 +108,14 @@ export function chikugo(p, id, sections) {
       w = (b - a) / n;
     for (let i = 0; i < n; i++) {
       const start = a + i * w - first;
-      const g = p.at(start + w * 0.5, -49 * p.direction, -1.42);
+      const g = p.at(start + w * 0.5, -49, -1.42);
       lattice(g, w);
-      const pier = p.at(start, -49 * p.direction, -4.62);
+      const pier = p.at(start, -49, -4.62);
       pier.drum(0, 0, 0, 1.83, 7.31, stone);
       pier.box(0, 0, 2.26, 2.86, 7.16, 1.22, stone);
     }
     if (sections[id + d] !== 'chikugo') {
-      const h = p.at(d < 0 ? 0 : 160, -49 * p.direction, -1.42);
+      const h = p.at(d < 0 ? 0 : 160, -49, -1.42);
       h.box(0, 0, -3.32, 7.23, 9.86, 7.56, stone);
       h.beam(0, 0, 0.46, d * 24, 0, 0.67, 6, 0xb09f84, 0.29);
       for (const sign of [-1, 1]) h.box(0, sign * 3.09, 3.36, 0.47, 0.49, 6.86, red);
@@ -123,7 +123,7 @@ export function chikugo(p, id, sections) {
   }
 }
 export function kumamoto(p) {
-  const side = -p.direction;
+  const side = -1;
   for (let j = 0; j < 10; j++) {
     const g = p.at(8 + 16 * j, side * 33, -1);
     // Flared stone base and inset wall walk.
@@ -158,7 +158,7 @@ export function fiesta(p) {
       f.box(0, 0, 0.52, 20.16, 0.11, 0.09, cream);
       f.box(0, 0, 0.89, 0.13, 0.15, 1.97, red);
       if (i % 2 === 0) f.box(0, 0, 2.2, 0.14, 0.98, 0.79, i % 4 ? red : blue);
-      if (side * p.direction > 0) {
+      if (side > 0) {
         const g = f.offset(0, side * 15, 0);
         for (const d of [-1, 1]) {
           g.beam(0, d * 4, 3.22, 0, 0, 5, 12.82, i % 2 ? cream : red, 0.16);
@@ -183,7 +183,7 @@ export function balloons(p, s, side) {
     [23, -95, 13, 11, 0xba3036],
     [116, -134, 30, 10, 0x1977b0],
   ]) {
-    const f = p.at(s, side * 4).offset(p.direction * x, side * y, h - 1);
+    const f = p.at(s, side * 4).offset(x, side * y, h - 1);
     f.solid('balloon', 0, 0, 4, r, r, r, color);
     f.box(0, 0, 0.71, 2.23, 1.87, 1.47, wood);
     f.box(0, 0, 1.39, 2.42, 2.06, 0.28, dark);
@@ -229,7 +229,7 @@ export function kagoPalms(p, s, side) {
   for (let j = -6; j <= 6; j++) palm(p.at(s + j * 12, side * 15, -1), 9.41 + p.random() * 3);
 }
 export function springs(p) {
-  const side = -p.direction;
+  const side = -1;
   for (let i = 0; i < 8; i++) {
     const s = i * 20 + 10;
     const basin = p.at(s, side * 12.21, -0.99);

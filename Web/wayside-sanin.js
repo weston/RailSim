@@ -15,7 +15,7 @@ const stone = 0x938c84,
 export function limestone(p) {
   // Ikura's layered cliffs rise straight from the opposite bank, with
   // dark horizontal bedding and light slabs shed into the river.
-  const side = -p.direction;
+  const side = -1;
   for (let j = 0; j < 18; j++) {
     const f = p.at(4 + j * 8.73, side * (57 + p.random() * 4), -8, 0.44 * p.random() - 0.21);
     const h = 17 + p.random() * 23;
@@ -74,7 +74,7 @@ export function cave(p, s, side) {
     for (let j = 0; j < 8; j++) f.tree(d * (9 + 9 * p.random()), -3, p.random() * 12, 5 + p.random() * 6, 2);
 }
 export function quarry(p) {
-  const side = p.direction;
+  const side = 1;
   for (let j = 0; j < 8; j++) {
     const f = p.at(10 + j * 20, side * 13, -1);
     f.box(0, 0, 0.72, 20.38, 1.43, 1.59, stone);
@@ -118,15 +118,15 @@ export function conveyor(p, s, side) {
 
 export function hokuei(p) {
   for (let j = 0; j < 10; j++) {
-    const f = p.at(j * 16 + 8, p.direction * 33, -1);
+    const f = p.at(j * 16 + 8, 33, -1);
     f.solid('crop', 0, 0, 0, 16.42, 43, 0.78, j % 2 ? 0x81a148 : 0x60743b);
-    f.tree(0, p.direction * 17, 0, 4 + p.random() * 3, 0);
-    if (j % 5 === 1) house(p.at(j * 16 + 8, -p.direction * 35, -1), p.random, false);
-    const g = p.at(j * 16 + 8, -p.direction * 17, -1);
+    f.tree(0, 17, 0, 4 + p.random() * 3, 0);
+    if (j % 5 === 1) house(p.at(j * 16 + 8, -35, -1), p.random, false);
+    const g = p.at(j * 16 + 8, -17, -1);
     g.solid('crop', 0, 0, 0, 16.24, 15, 0.66, j % 2 ? 0xbd993b : 0x7c8f3a);
   }
-  grove(p, -p.direction, 129);
-  grove(p, p.direction, 114, true);
+  grove(p, -1, 129);
+  grove(p, 1, 114, true);
 }
 
 // Low horizontal pear trellises, bagged golden pears and picking ladders.
@@ -174,7 +174,7 @@ export function pearStand(p, s, side) {
 
 // Low hummocks inland of the dunes. Slatted fences trap moving sand.
 export function dunes(p) {
-  const side = -p.direction;
+  const side = -1;
   for (let i = 0; i < 10; i++) {
     const f = p.at(8 + 16 * i, side * 11, -1);
     f.box(0, side * 49, -0.05, 18, 105, 0.47, 0xc5a069);
@@ -194,7 +194,7 @@ export function dunes(p) {
       for (let j = -4; j <= 4; j++) g.box(j * 1.83, 0, 0.82, 0.19, 0.26, 1.74, 0x826345);
     }
     if (i % 4 === 2) f.tree(0, side * 2.41, 0.27, 3 + p.random() * 4, 1);
-    const g = p.at(i * 16 + 8, -side * 27, -0.99);
+    const g = p.at(i * 16 + 8, -side * 35, -0.99);
     g.solid('dune', 0, 7 * side, 0, 24 + p.random() * 8, 17, 3 + p.random() * 4, 0xffffff);
     for (let k = -3; k <= 3; k++) g.tree(2 * k, -side * 1.74, 0, 6 + p.random() * 6, 0);
   }

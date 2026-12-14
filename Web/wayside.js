@@ -27,22 +27,22 @@ const stretches = {
     houses(p, 1, true);
   },
   canal: (p) => {
-    houses(p, p.direction);
+    houses(p, 1);
     towpath(p);
   },
   wharf: (p) => {
-    yard(p, p.direction, false);
+    yard(p, 1, false);
     towpath(p);
   },
   freight: (p) => {
-    yard(p, -p.direction, true);
-    yard(p, p.direction, false);
+    yard(p, -1, true);
+    yard(p, 1, false);
   },
   monorail: (p) => {
     for (const side of [-1, 1]) houses(p, side, true);
   },
-  vineyard: (p) => vineyard(p, -p.direction),
-  port: (p) => yard(p, -p.direction, true),
+  vineyard: (p) => vineyard(p, -1),
+  port: (p) => yard(p, -1, true),
   seto,
 };
 const sights = {
@@ -77,10 +77,10 @@ export function wayside(woods) {
       const route = shift.scenery;
       if (!route || id < 0 || id * 160 >= shift.km * 1000) return;
       const p = kit.plot(group, id, shift, compact);
-      const name = route.sections[id];
-      stretches[name]?.(p, id, route.sections);
+      const name = route.sections[p.block];
+      stretches[name]?.(p, p.block, route.sections);
       for (const { at, kind, side } of route.sights) {
-        if (Math.floor(at / 160) !== id) continue;
+        if (Math.floor(at / 160) !== p.block) continue;
         sights[kind](p, at - p.start, side);
       }
       p.finish();

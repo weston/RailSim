@@ -1,3 +1,4 @@
+import { plotIndex } from './route-profile.js';
 import * as T from 'three';
 import { islandMesh, cropMesh, graniteMesh, balloonMesh, duneMesh } from './wayside-land.js';
 import { vapour } from './wayside-mist.js';
@@ -69,6 +70,23 @@ class Lot {
   }
   drum(x, y, z, r, h, color) {
     this.solid('drum', x, y, z, r, r, h, color);
+  }
+  // Connect points on distinct track frames so a span follows a curve
+  // and its grade. The mesh is still a single instanced box.
+  join(other, width, color, depth = width) {
+    const dx = other.x - this.x,
+      dy = other.y - this.y;
+    this.beam(
+      0,
+      0,
+      0,
+      dx * this.c + dy * this.s,
+      dy * this.c - dx * this.s,
+      other.z - this.z,
+      width,
+      color,
+      depth,
+    );
   }
   beam(x, y, z, x2, y2, z2, width, color, depth = width) {
     const a = this.c,
@@ -199,9 +217,10 @@ export function waysideKit(woods) {
     },
     plot(group, id, shift, compact) {
       const road = group.userData.road;
-      const direction = shift.reverse ? -1 : 1;
+      const reverse = shift.reverse,
+        spacing = shift.tracks === 2 ? 12 : 0;
       const length = shift.km * 1000;
-      const block = shift.reverse ? Math.ceil(length / 160) - 1 - id : id;
+      const block = plotIndex(shift, id);
       const batches = [];
       const vents = [],
         plumes = [];
@@ -212,11 +231,13 @@ export function waysideKit(woods) {
       }
       batch(group);
       const plot = {
-        direction,
         compact,
         length,
         block,
-        start: id * 160,
+        start: block * 160,
+        travel(s) {
+          return reverse ? length - block * 160 - s : block * 160 + s;
+        },
         random: randomStream(Math.imul(block + 11, 147001) ^ Math.imul(shift.seed, 4541)),
         plots: [],
         growth: [],
@@ -228,20 +249,24 @@ export function waysideKit(woods) {
         sight(kind) {
           return shift.scenery.sights.find((s) => s.kind === kind).at;
         },
-        // s is a local offset, measured from the start of this cell.
+        // Always face B, even when travelling to A. Interpolate at the
+        // corresponding point of the reversed C++ road. The near and far
+        // tracks exchange roles under the 180-degree change of frame.
         at(s, y = 0, z = 0, angle = 0) {
+          if (reverse) s = 160 - s;
           const j = Math.max(0, Math.min(19, Math.floor(s / 8)));
           const t = s / 8 - j,
             i = 1 + 6 * j;
           const v = (k) => road[i + k] * (1 - t) + road[i + k + 6] * t;
           const a = Math.atan2(-v(3), v(4));
-          const lateral = y + (y > 0 && shift.tracks === 2 ? 12 : 0);
+          const fromTrack = y + (y > 0 ? spacing : 0);
+          const lateral = reverse ? spacing - fromTrack : fromTrack;
           return new Lot(
             plot,
             v(0) - Math.sin(a) * lateral,
             v(1) + Math.cos(a) * lateral,
             v(2) + z,
-            a + angle,
+            a + angle + (reverse ? Math.PI : 0),
           );
         },
         // Most props use an offset from either outside track. A crossing
@@ -249,12 +274,6 @@ export function waysideKit(woods) {
         centre(s) {
           const origin = plot.at(s);
           return shift.tracks === 2 ? origin.offset(0, 6, 0) : origin;
-        },
-        // A slanted overpass or sloping cable faces the outbound
-        // direction, irrespective of which train is looking at it.
-        canonical(s) {
-          const pair = plot.centre(s);
-          return direction > 0 ? pair : pair.offset(0, 0, 0, Math.PI);
         },
         // Negative height gives a ballistic arc. Aim in the frame's
         // local X direction so the jets follow the track through bends.

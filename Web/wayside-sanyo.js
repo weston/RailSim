@@ -17,7 +17,7 @@ const slate = 0x363e4a,
 
 export function platform(p, side, color) {
   for (let j = 0; j < 10; j++) {
-    const f = p.at(j * 16 + 8, side * 10, -0.91);
+    const f = p.at(j * 16 + 8, side * 12.38, -0.91);
     f.box(0, 0, 1.05, 16.21, 7, 2.19, grey);
     f.box(0, 0, 2.06, 16.3, 7.24, 0.28, plaster);
     f.box(0, -side * 2.81, 2.221, 16.41, 0.46, 0.041, 0xfcbf2c);
@@ -40,16 +40,16 @@ export function platform(p, side, color) {
   }
 }
 export function fukuyama(p) {
-  platform(p, p.direction, 0x296fa4);
+  platform(p, 1, 0x296fa4);
   for (let j = 0; j < 8; j++) {
-    const f = p.at(j * 20 + 10, -p.direction * 17, -0.96);
+    const f = p.at(j * 20 + 10, -17, -0.96);
     f.box(0, 0, 1.63, 20.53, 4.41, 3.4, grey);
     f.box(0, 0, 3.83, 20.42, 2, 1.46, plaster);
     f.box(0, 0, 4.71, 20.46, 2.63, 0.42, slate);
     for (let k = -2; k <= 2; k++) f.box(k * 4, 0, 3.98, 0.44, 2.18, 0.47, slate);
-    if (j % 3 === 1) f.tree(0, -p.direction * 5, 0, 8, 1);
+    if (j % 3 === 1) f.tree(0, -5, 0, 8, 1);
   }
-  grove(p, -p.direction, 85);
+  grove(p, -1, 85);
 }
 export function fukuyamaKeep(p, s, side) {
   const f = p.at(s, side * 43, -1, (side < 0 ? Math.PI : 0) + 0.12);
@@ -135,7 +135,7 @@ export function seaShrine(p, s, side) {
   g.box(0, 0, 20.36, 31, 1.28, 1.38, roof);
 }
 export function nunobiki(p) {
-  const side = p.direction;
+  const side = 1;
   platform(p, side, teal);
   grove(p, -side, 112);
   for (let j = 0; j < 16; j++) {

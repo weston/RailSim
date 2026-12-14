@@ -38,7 +38,7 @@ const steel = 0x596c79,
 
 // A parallel railway and its holiday traffic cross the shallow lake.
 function benten(p) {
-  const side = p.direction;
+  const side = 1;
   for (let j = 0; j < 8; j++) {
     const f = p.at(10 + 20 * j, side * 62, -8);
     f.box(0, 0, 6, 21, 7.49, 1.03, steel);
@@ -62,7 +62,7 @@ function benten(p) {
   sailboat(p.at(51, side * 113, -8, 0.29), 1.4);
 }
 function meieki(p) {
-  const side = p.direction;
+  const side = 1;
   for (let i = 0; i < 8; i++) {
     const s = i * 20 + 10;
     for (const d of [-1, 1]) {
@@ -124,14 +124,14 @@ export const inlandAreas = {
   benten,
   meieki,
   paper(p) {
-    millYard(p, -p.direction);
-    for (let i = 0; i < 7; i++) house(p.at(11 + i * 23, p.direction * 24, -1), p.random, false);
-    grove(p, p.direction, 51);
+    millYard(p, -1);
+    for (let i = 0; i < 7; i++) house(p.at(11 + i * 23, 24, -1), p.random, false);
+    grove(p, 1, 51);
   },
   fujiMills(p) {
-    millYard(p, p.direction);
+    millYard(p, 1);
     for (let j = 0; j < 8; j++) {
-      const g = p.at(10 + j * 20, -p.direction * 26, -1);
+      const g = p.at(10 + j * 20, -26, -1);
       g.solid('crop', 0, 0, 0, 18, 34, 0.61, j % 2 ? 0x7a9a44 : 0xabb850);
     }
   },

@@ -41,7 +41,7 @@ export function highTown(p) {
 }
 
 export function flyover(p, s) {
-  const f = p.centre(s).offset(0, 0, 0, 1.13 * p.direction);
+  const f = p.centre(s).offset(0, 0, 0, 1.13);
   f.box(0, 0, 11.64, 152, 10.43, 1.6, 0x888e93);
   f.box(0, 0, 12.55, 151.96, 10, 0.27, 0x535a5c);
   for (const side of [-1, 1]) {
@@ -61,24 +61,30 @@ export function flyover(p, s) {
 }
 
 export function truss(p, color = red, arch = false) {
-  for (let n = 0; n < 2; n++) {
-    const f = p.centre(40 + n * 80);
-    const height = (x) => (arch ? 9.4 + 6.8 * (1 - (x * x) / 1600) : 10.4);
-    for (let j = -40; j < 40; j += 8) {
-      const z = height(j),
-        h = height(j + 8);
-      for (const side of [-1, 1]) {
-        const y = side * 11.34;
-        f.beam(j, y, z, j + 8, y, h, 0.59, color, 0.88);
-        f.box(j, y, (z - 1) / 2, 0.48, 0.66, z + 1, color);
-        f.beam(j, y, j % 16 ? z : -0.54, j + 8, y, j % 16 ? -0.54 : h, 0.42, color, 0.54);
-        f.box(j + 4, y, -0.98, 8.3, 1.04, 1.37, color);
-        f.box(j, y, z - 0.22, 1.42, 0.84, 1.19, color);
-        if (j % 16 === 0) f.beam(j, y, z, j + 8, -y, h, 0.18, color, 0.28);
-      }
-      f.box(j, 0, z, 0.48, 23.1, 0.64, color);
+  // Two 80 m spans in each plot. Both outside uprights clear the
+  // cantilevers above the second railway, even around a bend.
+  const height = (x) => (arch ? 9.6 + 6.8 * (1 - (((x % 80) - 40) / 40) ** 2) : 10.4);
+  for (let j = 0; j < 160; j += 8) {
+    const f = p.centre(j),
+      next = p.centre(j + 8);
+    const z = height(j),
+      h = height(j + 8);
+    for (const side of [-1, 1]) {
+      const y = side * 14.12;
+      f.offset(0, y, z).join(next.offset(0, y, h), 0.59, color, 0.88);
+      f.box(0, y, (z - 1) / 2, 0.48, 0.66, z + 1, color);
+      f.offset(0, y, j % 16 ? z : -0.54).join(next.offset(0, y, j % 16 ? -0.54 : h), 0.42, color, 0.54);
+      f.offset(0, y, -0.98).join(next.offset(0, y, -0.98), 1.04, color, 1.37);
+      f.offset(0, side * 12.7, -0.92).join(next.offset(0, side * 12.7, -0.92), 2.89, steel, 0.23);
+      f.box(0, y, z - 0.22, 1.42, 0.84, 1.19, color);
+      if (j % 16 === 0) f.offset(0, y, z).join(next.offset(0, -y, h), 0.18, color, 0.28);
     }
+    f.box(0, 0, z, 0.48, 28.65, 0.64, color);
+    f.box(0, 0, -1.38, 0.78, 28.63, 0.74, color);
   }
+  const end = p.centre(160);
+  end.box(0, 0, height(160), 0.48, 28.65, 0.64, color);
+  for (const y of [-14.12, 14.12]) end.box(0, y, (height(160) - 1) / 2, 0.48, 0.66, height(160) + 1, color);
 }
 export function fujiSpan(p, s, side) {
   const f = p.at(s, side * 56, 0);
@@ -118,7 +124,7 @@ export function siding(f, cars, color, freight = false) {
   }
 }
 export function depot(p) {
-  const side = p.direction;
+  const side = 1;
   const f = p.at(80, side * 16, -0.94);
   for (let i = 0; i < 3; i++) {
     siding(f.offset((i - 1) * 27, side * 5.6 * i, 0), 4, [teal, 0xf39a29, blue][i]);
@@ -148,16 +154,32 @@ export function trainshed(p, s, side) {
     }
   }
 }
+// Recess service pipes just inside each portal. The next open-air
+// section can own a mast at the exact end of the survey cell.
+export function conduit(p, id, sections, j) {
+  const start = j === 0 && sections[id - 1] !== sections[id] ? 0.75 : 0;
+  const end = j === 19 && sections[id + 1] !== sections[id] ? 0.75 : 0;
+  const f = p.centre(j * 8 + 4 + (start - end) * 0.5);
+  return [f, 8.1 - start - end];
+}
+
 export function gallery(p, s, side, concrete = false) {
-  const f = p.centre(s);
   const tone = concrete ? 0xafb7b8 : 0x865039;
-  f.box(0, 0, 10.27, 63.8, 25.92, 1.09, concrete ? 0xd7dbd8 : 0x565553);
+  const roof = concrete ? 0xd7dbd8 : 0x565553;
   for (let x = -30; x <= 30; x += 6) {
-    f.box(x, 0, 9.63, 0.61, 25.16, 0.79, tone);
-    for (const y of [-11.52, 11.52]) {
-      f.box(x, y, 4.33, 0.88, 0.9, 11.25, tone);
-      f.beam(x, y, 6.42, x, y * 0.66, 9.81, 0.54, tone);
+    const f = p.centre(s + x);
+    f.box(0, 0, 9.63, 0.61, 30.19, 0.79, tone);
+    for (const y of [-14.92, 14.92]) {
+      f.box(0, y, 4.33, 0.88, 0.9, 11.25, tone);
+      f.beam(0, y, 7.86, 0, y * 0.72, 9.81, 0.54, tone);
     }
+    if (x === 30) break;
+    const next = p.centre(s + x + 6);
+    f.offset(-0.29, 0, 10.27).join(next.offset(0.29, 0, 10.27), 31.35, roof, 1.09);
+    if (concrete)
+      for (let i = 0; i < 3; i++) {
+        const z = 1.36 + i * 2.75;
+        f.offset(0, side * 14.92, z).join(next.offset(0, side * 14.92, z), 0.63, 0x7e8d9d, 1.31);
+      }
   }
-  if (concrete) for (let i = 0; i < 3; i++) f.box(0, side * 11.43, 1.36 + i * 2.75, 62, 0.63, 1.31, 0x7e8d9d);
 }

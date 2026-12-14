@@ -16,7 +16,7 @@ const silver = 0xc2cbd0,
   wood = 0x9e6a42;
 
 function sekigahara(p) {
-  const side = -p.direction;
+  const side = -1;
   grove(p, side, 76, true);
   for (const d of [-1, 1]) {
     for (let j = 0; j < 10; j++) {
@@ -86,9 +86,9 @@ function casks(p, s, side) {
 }
 
 function osakaLoop(p) {
-  houses(p, p.direction, true);
+  houses(p, 1, true);
   for (let i = 0; i < 6; i++) {
-    const f = p.at(13 + i * 26, -p.direction * 14, -0.96);
+    const f = p.at(13 + i * 26, -14, -0.96);
     f.box(0, 0, 1.72, 26.24, 5.41, 3.48, 0x6d6860);
     f.box(0, 0, 3.56, 26.31, 5.56, 0.26, silver);
     for (let j = -2; j <= 2; j++) f.box(j * 5, 0, 1.6, 3.2, 5.46, 2.91, dark);
@@ -112,7 +112,7 @@ function harukas(p, s, side) {
   }
 }
 function airportSpur(p, s) {
-  const f = p.canonical(s);
+  const f = p.centre(s);
   const y = (x) => -23 - 0.00233 * (x + 98) ** 2;
   const z = (x) => -0.54 + (x + 98) * 0.044;
   for (let x = -98; x < 142; x += 8) {
@@ -198,8 +198,8 @@ function mikanHut(p, s, side) {
 export const kansaiAreas = {
   sekigahara,
   yamazaki(p) {
-    grove(p, -p.direction, 71, true);
-    grove(p, p.direction, 47);
+    grove(p, -1, 71, true);
+    grove(p, 1, 47);
   },
   yodo: (p) => truss(p, 0x547b78),
   osakaLoop,
@@ -207,34 +207,34 @@ export const kansaiAreas = {
   inari,
   matcha,
   branch(p) {
-    houses(p, p.direction, true);
-    grove(p, -p.direction, 98);
-    for (let i = 0; i < 4; i++) block(p.at(20 + 40 * i, -p.direction * 122, -1), 26, 14, 2 + (i % 2), cream);
+    houses(p, 1, true);
+    grove(p, -1, 98);
+    for (let i = 0; i < 4; i++) block(p.at(20 + 40 * i, -122, -1), 26, 14, 2 + (i % 2), cream);
   },
   citrus,
   blueSpan: (p) => truss(p, blue, true),
   portApproach(p) {
     suma(p, true);
-    grove(p, -p.direction, 95);
+    grove(p, -1, 95);
     for (let i = 0; i < 16; i++) {
-      const f = p.at(5 + 10 * i, -p.direction * 16, -0.94);
+      const f = p.at(5 + 10 * i, -16, -0.94);
       f.box(0, 0, 0.06, 10.5, 4, 0.13, 0xd0b595);
       for (const side of [-1, 1]) f.box(0, side * 3.55, 0.5, 9.82, 1.94, 0.95, 0x597641);
       if (i % 3 === 0) {
         f.box(0, 0, 0.54, 4, 1.01, 0.79, 0x946345);
-        f.box(0, -p.direction * 0.54, 0.98, 4, 0.16, 1.1, 0x935731);
+        f.box(0, -0.54, 0.98, 4, 0.16, 1.1, 0x935731);
       }
-      if (i % 2) f.tree(0, -p.direction * (25 + p.random() * 11), 0, 8, 1);
+      if (i % 2) f.tree(0, -(25 + p.random() * 11), 0, 8, 1);
     }
-    for (let i = 0; i < 4; i++) block(p.at(20 + i * 40, -p.direction * 72, -1), 28, 17, 4 + (i % 2));
+    for (let i = 0; i < 4; i++) block(p.at(20 + i * 40, -72, -1), 28, 17, 4 + (i % 2));
   },
   kobeQuay(p) {
     suma(p, true);
   },
   suma,
   heron(p) {
-    grove(p, -p.direction, 84);
-    grove(p, p.direction, 42);
+    grove(p, -1, 84);
+    grove(p, 1, 42);
   },
 };
 export const kansaiSights = {

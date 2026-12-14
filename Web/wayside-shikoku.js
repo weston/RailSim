@@ -19,7 +19,7 @@ const concrete = 0x978d81,
 
 // The two routes share the departure from the workshops at Tadotsu.
 export function tadotsu(p) {
-  const side = p.direction;
+  const side = 1;
   for (let j = 0; j < 2; j++) siding(p.at(80, side * (13 + j * 6), -0.92), j ? 5 : 7, j ? blue : yellow);
   for (let i = 0; i < 4; i++) {
     const f = p.at(20 + 40 * i, side * 48, -1);
@@ -30,10 +30,10 @@ export function tadotsu(p) {
   grove(p, -side, 81);
 }
 export function iyoSea(p) {
-  const f = p.at(80, -p.direction * (166 + p.random() * 162), -7.53, p.random() * 0.55);
+  const f = p.at(80, -(166 + p.random() * 162), -7.53, p.random() * 0.55);
   crag(f, 48 + p.random() * 72, 44, 21 + p.random() * 31);
   for (let j = 0; j < 10; j++) {
-    const g = p.at(j * 16 + 8, -p.direction * 8, -1);
+    const g = p.at(j * 16 + 8, -9.02, -1);
     g.box(0, 0, 0.53, 16.26, 1.51, 1.12, 0x7c807a);
     g.box(0, 0, 1.07, 16.32, 1.7, 0.24, 0xa6a397);
     if (j % 2 === 1) g.box(0, 0, 1.6, 0.41, 0.44, 1.36, iron);
@@ -124,7 +124,7 @@ export function mill(p, s, side) {
 }
 
 export function katsuyama(p) {
-  const side = p.direction;
+  const side = 1;
   for (let i = 0; i < 10; i++) {
     const g = p.at(i * 16 + 8, -side * 11, -1);
     g.box(0, 0, 0.07, 16.36, 6.36, 0.25, 0xa9947a);
@@ -177,7 +177,7 @@ export function matsuKeep(p, s, side) {
 }
 
 export function oboke(p) {
-  const side = -p.direction;
+  const side = -1;
   // Broken pale schist slabs angle into the water below the tree line.
   for (let j = 0; j < 42; j++) {
     const x = p.random() * 160,

@@ -1,5 +1,5 @@
 import { houses, house } from './wayside-town.js';
-import { highTown, flyover, truss, fujiSpan, depot, trainshed, gallery } from './wayside-rail.js';
+import { highTown, flyover, truss, fujiSpan, depot, trainshed, gallery, conduit } from './wayside-rail.js';
 import { pagoda, torii, kyotoTower, brickStation } from './wayside-historic.js';
 import {
   grove,
@@ -29,16 +29,16 @@ export function redArch(p, s, side) {
   // behind the near edge of the channel.
   const f = p.centre(s).offset(0, 0, 0, side * 1.23);
   f.box(24, 0, 19.6, 150, 8.52, 2.19, scarlet);
-  const height = (x) => 16.38 - 17 * ((x - 22) / 45) ** 2;
+  const height = (x) => 16.38 - 17 * ((x - 11) / 45) ** 2;
   for (const d of [-1, 1]) {
     f.box(24, d * 4.11, 21.33, 150, 0.46, 1.4, ivory);
     f.box(24, d * 4.44, 18.48, 150, 0.56, 0.42, iron);
-    for (let i = -23; i < 67; i += 5) {
+    for (let i = -34; i < 56; i += 5) {
       const z = height(i);
       f.beam(i, d * 3.61, z, i + 5, d * 3.61, height(i + 5), 1.09, scarlet, 1.33);
       f.box(i, d * 3.61, (z + 19) / 2, 0.49, 0.44, 19 - z, scarlet);
     }
-    f.box(22 + d * 45, 0, 1.5, 3.8, 8.6, 34.5, 0x8b8e84);
+    f.box(11 + d * 45, 0, 1.5, 3.8, 8.6, 34.5, 0x8b8e84);
   }
 }
 
@@ -88,32 +88,32 @@ export const northernAreas = {
     grove(p, 1, 78);
     grove(p, -1, 62);
   },
-  fishing: (p) => houses(p, -p.direction, true),
-  pools: (p) => grove(p, p.direction, 38),
+  fishing: (p) => houses(p, -1, true),
+  pools: (p) => grove(p, 1, 38),
   runway,
   leeks: (p) => produce(p, 'leeks'),
-  bricktown: (p) => houses(p, p.direction),
+  bricktown: (p) => houses(p, 1),
   dairy: pasture,
   peaches: (p) => orchard(p, 'peaches'),
   sakura: (p) => {
-    blossoms(p, p.direction);
-    blossoms(p, -p.direction);
+    blossoms(p, 1);
+    blossoms(p, -1);
   },
   autumn: (p) => {
-    autumn(p, -p.direction);
-    autumn(p, p.direction);
+    autumn(p, -1);
+    autumn(p, 1);
   },
   cedars,
   apples: (p) => orchard(p, 'apples'),
-  windCoast: (p) => grove(p, p.direction, 130),
-  seikan(p) {
+  windCoast: (p) => grove(p, 1, 130),
+  seikan(p, id, sections) {
     // Undersea service conduits follow the falling and rising grade.
     for (let j = 0; j < 20; j++) {
-      const f = p.centre(j * 8 + 4);
+      const [f, length] = conduit(p, id, sections, j);
       for (const side of [-1, 1]) {
-        f.box(0, side * 11.26, 0.74, 8.1, 0.21, 0.29, 0x0f5e79);
-        f.box(0, side * 11.08, 0.88, 8.1, 0.12, 0.081, 0x6fb4b8);
-        f.box(0, side * 11.27, 2.82, 8.1, 0.22, 0.12, 0xbd7022);
+        f.box(0, side * 11.26, 0.74, length, 0.21, 0.29, 0x0f5e79);
+        f.box(0, side * 11.08, 0.88, length, 0.12, 0.081, 0x6fb4b8);
+        f.box(0, side * 11.27, 2.82, length, 0.22, 0.12, 0xbd7022);
         if (j % 4 === 2) {
           f.box(0, side * 10.83, 1.73, 0.17, 0.22, 2.31, 0x829299);
           f.box(0, side * 10.67, 1.84, 0.15, 0.14, 0.93, 0x35ced4);

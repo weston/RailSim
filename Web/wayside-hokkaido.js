@@ -26,7 +26,7 @@ export function pineRock(p, s, side) {
   for (let j = -3; j <= 3; j++) f.tree(4.13 * j, 1.8 * Math.sin(j), 3.12, 12 + p.random() * 6, 0);
 }
 function works(p) {
-  const side = -p.direction;
+  const side = -1;
   for (let j = 0; j < 4; j++) {
     const f = p.at(j * 40 + 20, side * 73, -0.98);
     f.box(0, 0, 6.13, 38.84, 37, 12.39, 0x98a8aa);
@@ -124,7 +124,7 @@ export function tractor(p, s, side) {
   f.box(-5.02, 0, 0.93, 1.07, 4.37, 0.57, blue);
 }
 export function snowFence(p) {
-  const side = -p.direction;
+  const side = -1;
   for (let i = 0; i < 20; i++) {
     if (i % 7 === 6) continue;
     const f = p.at(4 + i * 8, side * 9, -1);
@@ -148,7 +148,7 @@ function prairie(p) {
       for (let i = 0; i < 7; i++) f.tree(r() * 7, r() * 4, 0, 0.82 + r() * 1.74, 2, 3);
     }
     for (let i = 0; i < 8; i++) {
-      const f = p.at(i * 20, side * 7, -1);
+      const f = p.at(8 + i * 20, side * 7.8, -1);
       f.drum(0, 0, 1.47, 0.064, 2.99, white);
       f.drum(0, 0, 2.65, 0.074, 0.54, red);
     }
@@ -196,7 +196,7 @@ function horses(p) {
   }
 }
 function resort(p) {
-  const side = -p.direction;
+  const side = -1;
   for (let j = 0; j < 98; j++) {
     const far = j % 3 !== 0;
     const f = p.at(
@@ -207,7 +207,7 @@ function resort(p) {
     f.tree(0, 0, 0, far ? 16 + p.random() * 17 : 5 + p.random() * 4, 0);
   }
   for (let j = 0; j < 5; j++) {
-    const f = p.at(8 + j * 32, side * 22, -3.76, 0.13 * p.direction);
+    const f = p.at(8 + j * 32, side * 22, -3.76, 0.13);
     f.box(0, 0, 2.19, 9, 7.3, 4.5, 0x825338);
     f.box(0, 0, 2.6, 9.13, 7.4, 1.43, 0x294554);
     for (let k = -3; k <= 3; k++) f.box(k * 1.26, 0, 2.43, 0.19, 7.51, 3.92, white);
@@ -244,7 +244,7 @@ export const hokkaidoAreas = {
   bales,
   plain: prairie,
   horses,
-  northCoast: (p) => grove(p, -p.direction, 147, true),
+  northCoast: (p) => grove(p, -1, 147, true),
   resort,
 };
 export const hokkaidoSights = {

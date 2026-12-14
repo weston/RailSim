@@ -31,16 +31,19 @@ export function seto(p, id, sections) {
     const y = w * side;
     for (const z of [-1.58, 10.38]) f.box(80, y, z, 160, 1.1, 1.43, enamel);
     f.box(80, side * 12.55, 12.25, 160, 0.43, 1.43, enamel);
-    for (let i = 0; i < 160; i += 16) {
-      const x = start + i;
+    for (let bay = 0; bay < 160; bay += 16) {
+      const x = start + bay;
+      // Recess the first and last bents behind the catenary on land.
+      const i = x === 0 ? 3 : bay;
+      const far = x + 16 === span ? bay + 13 : bay + 16;
       f.box(i, 0, 9.81, 0.78, 27.1, 1.2, steel);
       f.box(i, y, 4.69, 0.74, 0.95, 12.4, enamel);
-      f.beam(i, y, x % 32 ? -1 : 10, i + 16, y, x % 32 ? 10 : -1, 0.75, enamel, 0.94);
+      f.beam(i, y, x % 32 ? -1 : 10, far, y, x % 32 ? 10 : -1, 0.75, enamel, 0.94);
       f.beam(i, y, 6.3, i, side * 9.8, 9.77, 0.62, steel, 0.54);
       f.box(i, y, 9.52, 1.91, 1.39, 1.73, enamel);
       const z = catenary(x),
         end = catenary(x + 16);
-      f.beam(i, y, z, i + 16, y, end, 0.91, cable);
+      f.beam(i, y, z, far, y, end, 0.91, cable);
       f.box(i, y, (z + 11) / 2, 0.14, 0.15, z - 11, cable);
       if (x === pier || x === span - pier) {
         f.box(i, y * 1.21, -16, 19, 12, 22, stone);
@@ -55,6 +58,12 @@ export function seto(p, id, sections) {
       } else if (x % 160 === 0 && (x < pier || x > span - pier)) {
         f.box(i, y, -15, 5, 4, 31, steel);
         f.box(i, y, -4, 8, 6, 3.2, enamel);
+      }
+      if (x + 16 === span) {
+        f.box(far, y, 4.69, 0.74, 0.95, 12.4, enamel);
+        f.box(far, y, -15, 5, 4, 31, steel);
+        f.box(far, y, -4, 8, 6, 3.2, enamel);
+        f.box(far, y, 11.91, 0.63, 0.72, 2.44, cable);
       }
     }
   }
@@ -80,7 +89,7 @@ export function island(f, water, radius) {
 
 export function tama(p) {
   // Alongside Rokugo, a separate green line skims the floodplain.
-  const f = p.at(0, -p.direction * 38);
+  const f = p.at(0, -38);
   for (let j = 0; j < 5; j++) {
     const x = 16 + j * 32;
     f.drum(x, 0, -4.6, 2.08, 8.8, 0x948f7f);

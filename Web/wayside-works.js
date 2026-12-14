@@ -60,13 +60,13 @@ export function blastFurnace(p, s, side) {
 }
 export function yahata(p) {
   for (let i = 0; i < 10; i++) {
-    const f = p.at(i * 16 + 8, -p.direction * 8, -1);
+    const f = p.at(i * 16 + 8, -8, -1);
     f.box(0, 0, 0.59, 16.45, 0.33, 1.38, 0x737475);
     f.box(0, 0, 1.4, 16.51, 0.42, 0.25, 0xc69831);
-    if (i % 2) f.tree(0, -p.direction * 6, 0.07, 4, 2);
+    if (i % 2) f.tree(0, -6, 0.07, 4, 2);
   }
   for (let j = 0; j < 8; j++) {
-    const f = p.at(10 + j * 20, -p.direction * 14, -1);
+    const f = p.at(10 + j * 20, -14, -1);
     for (const sign of [-1, 1]) f.box(0, sign * 0.72, 0.08, 20.21, 0.14, 0.17, iron);
     // Short slag cars on the narrow siding beside the preserved works.
     if (j % 4 !== 3) {
@@ -80,32 +80,32 @@ export function yahata(p) {
       f.drum(0, 0, 3.19, 2.54, 0.41, iron);
       f.drum(0, 0, 3.43, 1.98, 0.1, 0x443a32);
     }
-    const g = f.offset(0, -p.direction * 55, 0);
+    const g = f.offset(0, -55, 0);
     g.box(0, 0, 5.18, 20.37, 3.51, 1.41, 0x68594d);
     g.box(0, 0, 6.01, 20.51, 3.68, 0.33, pipe);
     for (const sign of [-1, 1]) g.box(0, sign * 1.53, 2.49, 0.4, 0.39, 5.16, iron);
     if (j % 2) {
-      const hall = g.offset(-10, -p.direction * 26, 0);
+      const hall = g.offset(-10, -26, 0);
       block(hall, 34, 24, 3, 0x9d5945);
       for (const d of [-1, 1]) hall.beam(0, 0, 15, 0, d * 13, 10, 36, iron, 0.67);
     }
   }
-  for (let j = 0; j < 3; j++) siding(p.at(80, p.direction * (13 + 5 * j), -0.87), 6, 0x496880, true);
-  for (let j = 0; j < 4; j++) block(p.at(20 + j * 40, p.direction * 47, -1), 33, 22, j % 2 ? 4 : 2, 0xb4ae9c);
+  for (let j = 0; j < 3; j++) siding(p.at(80, 13 + 5 * j, -0.87), 6, 0x496880, true);
+  for (let j = 0; j < 4; j++) block(p.at(20 + j * 40, 47, -1), 33, 22, j % 2 ? 4 : 2, 0xb4ae9c);
 }
 export function refinery(p) {
   for (let i = 0; i < 8; i++) {
-    const f = p.at(10 + 20 * i, -p.direction * 12, -0.96);
+    const f = p.at(10 + 20 * i, -12, -0.96);
     for (let k = 0; k < 3; k++) f.box(0, 0, 1.13 + k * 0.62, 20.81, 0.55, 0.57, [pipe, rust, pipe][k]);
     f.box(0, 0, 1.27, 0.37, 1.18, 2.63, iron);
-    f.box(0, -p.direction * 6, 0.18, 20.36, 9, 0.43, 0x666462);
-    f.box(0, -p.direction * 6, 0.44, 10, 0.17, 0.07, clear);
+    f.box(0, -6, 0.18, 20.36, 9, 0.43, 0x666462);
+    f.box(0, -6, 0.44, 10, 0.17, 0.07, clear);
     if (i % 3 === 1) {
-      f.box(0, -p.direction * 2, 4.76, 0.23, 0.21, 9.52, cement);
-      f.beam(0, -p.direction * 2, 9.51, 0, -p.direction * 5, 10.03, 0.23, pipe);
-      f.box(0, -p.direction * 5, 9.93, 1.46, 0.63, 0.32, safety);
+      f.box(0, -2, 4.76, 0.23, 0.21, 9.52, cement);
+      f.beam(0, -2, 9.51, 0, -5, 10.03, 0.23, pipe);
+      f.box(0, -5, 9.93, 1.46, 0.63, 0.32, safety);
     }
-    const g = p.at(10 + i * 20, -p.direction * (89 + (i % 2) * 21), -1);
+    const g = p.at(10 + i * 20, -(89 + (i % 2) * 21), -1);
     if (i % 3 === 0) {
       for (let k = -4; k <= 4; k++) g.tree(k * 3, p.random() * 13, 0, 6 + p.random() * 7, 1);
       continue;
@@ -115,9 +115,9 @@ export function refinery(p) {
     g.drum(0, 0, h * 2, 9.87, 0.63, clear);
     g.drum(0, 0, h * 2 + 0.55, 8.72, 0.89, cement);
     for (const z of [1.34, h * 2 - 3.42]) g.drum(0, 0, z, 9.82, 1.29, i % 2 ? seaBlue : rust);
-    for (const d of [-1, 1]) g.box(d * 0.53, p.direction * 10, h, 0.16, 0.21, h * 2 + 1, safety);
-    for (let k = 1; k < h * 2; k++) g.box(0, p.direction * 10, k, 1.19, 0.19, 0.16, iron);
-    for (let k = -2; k <= 2; k++) g.tree(k * 3, p.direction * 23, 0, 5 + p.random() * 7, 2);
+    for (const d of [-1, 1]) g.box(d * 0.53, 10, h, 0.16, 0.21, h * 2 + 1, safety);
+    for (let k = 1; k < h * 2; k++) g.box(0, 10, k, 1.19, 0.19, 0.16, iron);
+    for (let k = -2; k <= 2; k++) g.tree(k * 3, 23, 0, 5 + p.random() * 7, 2);
   }
 }
 export function oilTanks(p, s, side) {
@@ -177,7 +177,7 @@ export function kokura(p) {
   }
 }
 export function beamTrain(p, s) {
-  const f = p.canonical(s).offset(0, 0, 0, 1.19);
+  const f = p.centre(s).offset(0, 0, 0, 1.19);
   f.box(0, 0, 11.72, 184, 5.71, 1.26, cement);
   for (const d of [-1, 1]) {
     f.box(0, d * 1.91, 12.47, 183, 1.26, 1.42, iron);

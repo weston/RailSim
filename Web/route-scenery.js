@@ -50,7 +50,7 @@ export const journeys = {
   },
   41: { // Kojima approach, double-deck Bisan crossing, Shikoku shore.
     focus: .52,
-    bends: [[14,-6,15],[22,0,0],[78,0,0],[87,7,-18]],
+    bends: [[12,-6,15],[18,0,0],[82,0,0],[88,7,-18]],
     places: [[0,'town'],[8,'headland'],[22,'seto'],[78,'port'],[92,'town']],
     sights: [[29,'islet',1],[38,'ferry',-1],[44,'islet',-1],[55,'islet',1],[64,'coaster',1],
       [69,'islet',-1],[74,'islet',1]],

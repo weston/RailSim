@@ -80,7 +80,7 @@ export function controlTower(p, s, side) {
 }
 
 export function runway(p) {
-  const side = -p.direction;
+  const side = -1;
   for (let i = 0; i < 8; i++) {
     const f = p.at(i * 20 + 10, side * 64, -0.91);
     f.box(0, 0, 0.21, 20.73, 55, 0.31, 0x666769);
@@ -119,8 +119,8 @@ function airliner(g) {
 }
 
 export function jet(p, s) {
-  const f = p.centre(s).offset(0, 0, 19, -1.22 * p.direction);
-  const event = p.start + s - 230;
+  const f = p.centre(s).offset(0, 0, 19, -1.22);
+  const event = p.travel(s) - 230;
   // Tie the fly-by to the approach, so even a resumed ride and a long
   // express ticket get the crossing. Only the jet moves, never the sky.
   p.moving(f, airliner, (node, time, a, position = event) => {

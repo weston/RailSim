@@ -57,11 +57,11 @@ export function tsuzumi(p, s, side) {
 }
 
 export function stationCourt(p) {
-  const side = p.direction;
+  const side = 1;
   for (let j = 0; j < 5; j++) {
     block(p.at(15 + j * 32, side * 33, -1), 29, 34, 5 + (j % 2) * 2, 0xc8bba9);
     for (const d of [-1, 1]) {
-      const g = p.at(15 + j * 32, d * 7.7, -0.96);
+      const g = p.at(15 + j * 32, d * 11.31, -0.96);
       g.box(0, 0, 0.63, 32.27, 2.35, 1.41, stone);
       g.box(0, 0, 1.36, 32.28, 2.47, 0.14, white);
       if (d * side < 0) g.tree(2, 0, 1.38, 5.16, 2);
@@ -252,7 +252,7 @@ export function dinosaurPark(p) {
   for (const d of [-1, 1]) {
     for (let i = 0; i < 4; i++)
       block(
-        p.at(i * 40 + 20, d * (p.direction === d ? 32 : 77), -1),
+        p.at(i * 40 + 20, d * (d > 0 ? 32 : 77), -1),
         29,
         25,
         3 + ((i + p.block) % 3),

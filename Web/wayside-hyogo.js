@@ -12,7 +12,7 @@ const red = 0xd93a22,
   water = -7.54;
 
 export function suma(p, park = false) {
-  const side = p.direction;
+  const side = 1;
   const city = park === true;
   for (let i = 0; i < 10; i++) {
     const f = p.at(i * 16 + 8, side * 13, water);
@@ -112,7 +112,7 @@ export function akashi(p, s, side) {
   // The railway passes under the shore end at Maiko. A high concrete
   // approach clears both catenaries. The long suspended span points
   // away from the tracks across the strait to Awaji.
-  const f = p.canonical(s).offset(0, 0, 0, 1.47);
+  const f = p.centre(s).offset(0, 0, 0, 1.47);
   const deck = 15.42,
     span = 197,
     apron = 88;
