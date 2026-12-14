@@ -87,10 +87,7 @@ export function createJourneys(catalog, enter, notice, sound) {
   );
   const map = rideMap($('rr-map'), book, (id) => {
     if (!book.shops || tab === 'build') return;
-    if (book.chooseLine(id)) {
-      all = false;
-      screen('ride');
-    }
+    if (book.chooseLine(id)) screen('ride', true);
   });
   const save = () => slot.write();
   const balance = () => (book.unlimited ? '∞' : yen(book.s.cash));
@@ -312,7 +309,7 @@ export function createJourneys(catalog, enter, notice, sound) {
           }</div>`
         : '');
   }
-  function render() {
+  function render(keepMap = false) {
     root.dataset.page = tab;
     $('rr-zoom').hidden = !book.shops;
     if (tab === 'ride') panel.innerHTML = home();
@@ -330,13 +327,13 @@ export function createJourneys(catalog, enter, notice, sound) {
         '</div>';
     updateWallet();
     footer();
-    map.show(tab === 'build' ? preview : book.s.route, all || tab === 'lines');
+    map.show(tab === 'build' ? preview : book.s.route, all || tab === 'lines', keepMap);
   }
-  function screen(next) {
+  function screen(next, keepMap = false) {
     tab = next;
-    all = false;
+    if (!keepMap) all = false;
     save();
-    render();
+    render(keepMap);
     panel.scrollTop = 0;
   }
   function start() {
@@ -350,7 +347,7 @@ export function createJourneys(catalog, enter, notice, sound) {
       book.unlimited = !book.unlimited;
       if (!book.shops) tab = 'ride';
       save();
-      render();
+      render(true);
       settings();
       modal.querySelector('[data-ride="unlimited"]').focus({ preventScroll: true });
       return;
@@ -395,10 +392,10 @@ export function createJourneys(catalog, enter, notice, sound) {
     }
     if (key === 'drive') return start();
     if (!book.shops) return;
-    if (key === 'swap' && book.swap()) screen('ride');
+    if (key === 'swap' && book.swap()) screen('ride', true);
     if (key === 'lines') screen('lines');
     if (key === 'home') screen('ride');
-    if (key === 'route' && book.chooseLine(Number(arg))) screen('ride');
+    if (key === 'route' && book.chooseLine(Number(arg))) screen('ride', true);
     if (key === 'tracks' && book.offers.length) {
       if (!book.offers.some((r) => r.id === preview)) preview = book.offers[0].id;
       screen('build');
@@ -433,13 +430,13 @@ export function createJourneys(catalog, enter, notice, sound) {
       galleryScroll = modal.querySelector('.rr-shelf').scrollTop;
       if (book.chooseTrain(arg)) {
         modal.close();
-        screen('ride');
+        screen('ride', true);
       } else trainDetail(arg);
     }
     if (key === 'buy' && book.buyTrain(arg)) {
       wanted = null;
       modal.close();
-      screen('ride');
+      screen('ride', true);
       sound.cue([523, 659, 784, 1046]);
       toast('New train!', icon('check'));
       if (motion()) panel.querySelector('.rr-portrait').classList.add('rr-new');

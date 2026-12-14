@@ -29,6 +29,14 @@ export async function rideLayout(browser, url, engine) {
         full: false,
       });
       const write = CanvasRenderingContext2D.prototype.fillText;
+      const fill = CanvasRenderingContext2D.prototype.fill;
+      CanvasRenderingContext2D.prototype.fill = function (path, rule) {
+        if (this.canvas.id === 'rr-map' && rule === 'evenodd') {
+          const { a, d, e, f } = this.getTransform();
+          window.projection = [a, d, e, f];
+        }
+        return fill.apply(this, arguments);
+      };
       window.labels = [];
       CanvasRenderingContext2D.prototype.fillText = function (text, x, y, ...args) {
         if (this.canvas.id === 'rr-map') window.labels.push(text);
@@ -59,6 +67,25 @@ export async function rideLayout(browser, url, engine) {
     await home('close');
     assert.equal(await p.locator('#rr-cash b').innerText(), '¥800');
     assert.match(await p.locator('#rr-main').innerText(), /C11/);
+    // Use an actual touch on the unselected Tokyo–Yokohama alignment,
+    // following a manual zoom off centre. The geography must not jump.
+    await home('focus');
+    const [x, y, projection] = await p.evaluate(async () => {
+      const { alignments } = await import('./alignments.js');
+      const map = document.querySelector('#rr-map');
+      const rect = map.getBoundingClientRect();
+      map.dispatchEvent(
+        new WheelEvent('wheel', { deltaY: -64, clientX: 110, clientY: rect.top + 97, cancelable: true }),
+      );
+      const [a, d, e, f] = window.projection;
+      const line = alignments[1],
+        [lon, lat] = line[Math.floor(0.62 * line.length)];
+      return [rect.left + a * lon + e, rect.top - d * lat + f, window.projection];
+    });
+    await p.touchscreen.tap(x, y);
+    await p.waitForTimeout(120);
+    assert.equal(await p.evaluate(() => JSON.parse(localStorage['DreamRail.Rides.v1']).route), 1);
+    assert.deepEqual(await p.evaluate(() => window.projection), projection);
     await home('tracks');
     const sizes = [
       [320, 568],

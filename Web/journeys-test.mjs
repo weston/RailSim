@@ -78,7 +78,6 @@ async function journeys(browser, url, engine, full) {
     const spot = await page.locator('[data-action="views"]').boundingBox();
     for (const [name, view] of [
       ['Outside', 3],
-      ['Trackside', 4],
       ['Fly', 6],
       ['Driver', 1],
     ]) {
@@ -90,7 +89,7 @@ async function journeys(browser, url, engine, full) {
       assert.equal(saved.running, true);
       await shot(name);
     }
-    for (const key of ['2', '5', 'e']) await page.keyboard.press(key);
+    for (const key of ['2', '4', '5', 'e']) await page.keyboard.press(key);
     assert.equal(await camera.getAttribute('data-camera'), 'Driver');
     await page.keyboard.press('v');
     assert.equal(await camera.getAttribute('data-camera'), 'Outside');

@@ -138,10 +138,11 @@ export function checkRides(models) {
     assert.equal(other.save(), next);
   }
   const trip = game.start();
-  assert.ok(game.update(trip, { position: 600, speed: 160, view: 4 }));
+  assert.ok(game.update(trip, { position: 600, speed: 160, view: 6 }));
   assert.ok(!game.swap() && !game.update(trip, { position: Infinity, speed: 0 }));
   check();
   for (const legacy of [
+    { view: 4, running: true },
     { view: 2, place: [0, 2], running: true },
     { view: 0, running: false },
     { view: 0, position: 0, speed: 0, running: false, platform: true },
@@ -155,7 +156,7 @@ export function checkRides(models) {
       running: saved.running,
       train: saved.train,
       full: saved.full,
-      view: 1,
+      view: legacy.view === 4 ? 3 : 1,
     });
     assert.equal(other.s.cash, old.cash);
   }

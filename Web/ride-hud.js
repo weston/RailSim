@@ -12,7 +12,7 @@ const hold = (key, ico, label) =>
   `<button data-hold="${key}" aria-label="${label}">${icon(ico)}<span>${label}</span></button>`;
 const touch = matchMedia('(any-pointer: coarse)').matches;
 
-const cameras = { 1: 'Driver', 3: 'Outside', 4: 'Trackside', 6: 'Fly' };
+const cameras = { 1: 'Driver', 3: 'Outside', 6: 'Fly' };
 function options(s, muted, compact, inverted) {
   const sky = s.shift.sky,
     snow = s.shift.wetland && sky === 3;

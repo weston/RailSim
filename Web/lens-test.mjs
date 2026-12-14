@@ -97,7 +97,7 @@ export async function lensTest(browser, url, engine) {
     await wheel(-185);
     await pinch(50, 100);
     check(driver, await sample(), 1);
-    for (const name of ['Outside', 'Trackside', 'Fly']) {
+    for (const name of ['Outside', 'Fly']) {
       await tap('views');
       await p.waitForSelector('[data-camera="' + name + '"]');
       const base = await sample();

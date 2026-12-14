@@ -7,8 +7,8 @@ export const fare = 100;
 export const passiveLimit = 100;
 export const minute = 60_000;
 export const firstPrice = 400;
-// The same four stops for the View button, V and the right bumper.
-export const rideViews = [1, 3, 4, 6];
+// The same three stops for the View button, V and the right bumper.
+export const rideViews = [1, 3, 6];
 export const nextRideView = (id) => rideViews[(rideViews.indexOf(id) + 1) % rideViews.length];
 
 export function trainPrice(model) {
@@ -305,7 +305,7 @@ export class Rides {
         // Keep every line's position, braking command and purchases.
         for (const { trip } of s.lines) {
           if (!trip) continue;
-          if (!rideViews.includes(trip.view)) trip.view = 1;
+          if (!rideViews.includes(trip.view)) trip.view = trip.view === 4 ? 3 : 1;
           delete trip.platform;
           delete trip.place;
         }

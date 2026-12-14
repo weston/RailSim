@@ -60,7 +60,7 @@ try {
       // The middles of the bridge spans are 37.5 to 62.5 percent from Tokyo.
       for (const [label, view, start] of [
         ['cab', 'Driver', 0],
-        ['trackside', 'Trackside', 9],
+        ['fly', 'Fly', 9],
         ['bridge', 'Outside', 40],
         ['arrival', 'Driver', 76],
       ]) {
@@ -70,7 +70,7 @@ try {
           { timeout: 60000 },
         );
         const camera = p.locator('#rr-bottom');
-        for (let taps = 0; taps < 4 && (await camera.getAttribute('data-camera')) !== view; taps++) {
+        for (let taps = 0; taps < 3 && (await camera.getAttribute('data-camera')) !== view; taps++) {
           await click('[data-action="views"]');
         }
         assert.equal(await camera.getAttribute('data-camera'), view);

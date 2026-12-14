@@ -386,10 +386,17 @@ export function rideMap(canvas, book, select) {
       ? { x: tools.left - box.left, y: tools.top - box.top, bottom: tools.bottom - box.top }
       : null;
   }
-  function resize() {
+  function resize(keep = false) {
     const width = canvas.clientWidth,
       height = canvas.clientHeight;
     if (!width || !height) return;
+    if (ready && width === w && height === h) return;
+    // Changing the ticket can resize the canvas on phones. Keep the
+    // geography under the finger anchored to the top left in CSS pixels.
+    if (ready && keep) {
+      center[0] += (width - w) / (2 * scale * 0.82);
+      center[1] -= (height - h) / (2 * scale);
+    } else keep = false;
     const dpr = Math.min(2, devicePixelRatio, Math.sqrt(4e6 / (width * height)));
     w = width;
     h = height;
@@ -398,16 +405,16 @@ export function rideMap(canvas, book, select) {
     canvas.height = Math.floor(h * dpr);
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     ready = true;
-    fit();
+    if (!keep) fit();
     paint();
   }
-  function show(id, all = false) {
+  function show(id, all = false, keep = false) {
     opening?.remove();
     focus = routes[id];
     overview = all;
-    if (canvas.clientWidth !== w || canvas.clientHeight !== h) return resize();
+    if (canvas.clientWidth !== w || canvas.clientHeight !== h) return resize(keep);
     measure();
-    fit();
+    if (!keep) fit();
     paint();
   }
   function openTrack() {
@@ -451,8 +458,18 @@ export function rideMap(canvas, book, select) {
       if (dist(s.p, p) < 23 || (b && p[0] >= b.x && p[0] <= b.x + b.w && p[1] >= b.y && p[1] <= b.y + b.h))
         return s.id;
     }
-    for (const l of paths)
-      for (let i = 1; i < l.p.length; i++) if (nearest(p, l.p[i - 1], l.p[i]) < 17) return l.id;
+    let best = 17,
+      id;
+    for (const l of paths) {
+      for (let i = 1; i < l.p.length; i++) {
+        const d = nearest(p, l.p[i - 1], l.p[i]);
+        if (d < best) {
+          best = d;
+          id = l.id;
+        }
+      }
+    }
+    return id;
   }
   function zoom(mult, p = [w / 2, h / 2]) {
     opening?.remove();
@@ -511,6 +528,6 @@ export function rideMap(canvas, book, select) {
   relief.src = file('Art/Japan.jpg');
   kanto.onload = paint;
   kanto.src = file('Art/Kanto.png');
-  new ResizeObserver(resize).observe(parent);
+  new ResizeObserver(() => resize()).observe(parent);
   return { show, zoom, resize, openTrack };
 }
