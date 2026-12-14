@@ -411,13 +411,13 @@ export function waysideKit(woods, glazing) {
           build(new Lot(plot, 0, 0, 0, 0));
           bins = parent;
         },
-        finish() {
+        finish(paint = material) {
           mist.add(group, vents, plumes);
           for (const [parent, collection] of batches)
             for (const [name, data] of Object.entries(collection)) {
               if (!data.length) continue;
               const count = data.length / 19;
-              const skin = glazed.has(name) && glazing ? glazing : material;
+              const skin = glazed.has(name) && glazing ? glazing : paint;
               const mesh = new T.InstancedMesh(shapes[name], skin, count);
               mesh.name = name;
               mesh.userData.shared = true;

@@ -83,7 +83,7 @@ export const sights = {
   flock: flight,
 };
 
-export function wayside(woods, glazing, fleet) {
+export function wayside(woods, glazing, fleet, conduitPaint) {
   const kit = waysideKit(woods, glazing);
   return {
     material: kit.material,
@@ -103,7 +103,9 @@ export function wayside(woods, glazing, fleet) {
       if (p.gate !== null) levelCrossing(p, shift, fleet);
       const forecourt = terminal(p, shift);
       if (name === 'hamlet') hamlet(p, shift.wetland, forecourt);
-      p.finish();
+      // The enamel pipes share the tunnel's lighting and fog. Outdoor
+      // paint would pick up distant sky and fresh snow underground.
+      p.finish(name === 'seikan' || name === 'kanmon' ? conduitPaint : undefined);
     },
   };
 }

@@ -10,6 +10,7 @@ import { reflected } from './reflect.js';
 import { flurries } from './flurries.js';
 import { wayside } from './wayside.js';
 import { sleepers } from './route-sleepers.js';
+import { boreHaze } from './route-bore.js';
 import { raining, snowing } from './weather.js';
 
 function signage(base, canvas) {
@@ -30,8 +31,9 @@ export function streaming(core, root, model, base, scene, sun, faces, canopy, fl
   const falling = flurries(scene);
   const life = streets(core, root, base, faces);
   const city = districts();
-  const local = wayside(woods, city.glazing, fleet);
+  const local = wayside(woods, city.glazing, fleet, base.find((m) => m.name === 'Porcelain'));
   const lay = sleepers(core, model);
+  const haze = boreHaze(root);
   const aspects = [0x43ffbd, 0xffc83e, 0xff3620].map(
     (color) => new T.MeshBasicMaterial({ color, side: T.DoubleSide, toneMapped: false }),
   );
@@ -150,7 +152,7 @@ export function streaming(core, root, model, base, scene, sun, faces, canopy, fl
   function sync(s, compact) {
     const previous = s.shift === shift ? position : s.position;
     if (s.shift !== shift) reset(s.shift);
-    if (!shift) return;
+    if (!shift) return haze(chunks, null);
     position = s.position;
     const index = Math.floor(position / 160);
     const window = compact ? 4 : 5;
@@ -184,6 +186,7 @@ export function streaming(core, root, model, base, scene, sun, faces, canopy, fl
     chunks.forEach((group, id) => {
       group.visible = Math.abs(id - index) <= window;
     });
+    haze(chunks, shift, position, index, window);
     const covered = darkness(shift.profile, position);
     const key = shift.sky + '/' + compact;
     if (key !== weather) {

@@ -153,9 +153,9 @@ export const northernAreas = {
     for (let j = 0; j < 20; j++) {
       const [f, length] = conduit(p, id, sections, j);
       for (const side of [-1, 1]) {
-        f.box(0, side * 11.26, 0.74, length, 0.21, 0.29, 0x0f5e79);
-        f.box(0, side * 11.08, 0.88, length, 0.12, 0.081, 0x6fb4b8);
-        f.box(0, side * 11.27, 2.82, length, 0.22, 0.12, 0xbd7022);
+        f.box(0, side * 11.26, 0.74, length, 0.21, 0.29, 0x20a5d3);
+        f.box(0, side * 11.08, 0.88, length, 0.12, 0.081, 0xa3eafb);
+        f.box(0, side * 11.27, 2.82, length, 0.22, 0.12, 0xf58825);
         if (j % 4 === 2) {
           f.box(0, side * 10.83, 1.73, 0.17, 0.22, 2.31, 0x829299);
           f.box(0, side * 10.67, 1.84, 0.15, 0.14, 0.93, 0x35ced4);

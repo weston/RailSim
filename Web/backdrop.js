@@ -8,6 +8,11 @@ const fade = `
   if(uHorizon.w>0.){
     float d=distance(vViewPosition,uHorizon.xyz);
     float mixSky=smoothstep(uHorizon.w*.58,uHorizon.w,d);
+    // A covered curve can fill the entire sight line. Preserve its
+    // tunnel fog, even while the sky outside the portal is visible.
+    #ifdef RAIL_BORE
+      mixSky*=1.-uShortRoute*vBore.w;
+    #endif
     if(mixSky>0.){
       vec3 distant=texture2D(uScenery,gl_FragCoord.xy*uPixel).rgb;
       gl_FragColor.rgb=mix(gl_FragColor.rgb,distant,mixSky*uDaylight);
@@ -29,6 +34,7 @@ export function backdrop(scene, layers) {
   const uniforms = {
     uScenery: { value: target.texture },
     uDaylight: { value: 0 },
+    uShortRoute: { value: 0 },
     uPixel: { value: new T.Vector2() },
     uHorizon: { value: new T.Vector4(0, 0, 0, 0) },
   };
@@ -83,6 +89,7 @@ export function backdrop(scene, layers) {
       shader.fragmentShader =
         `uniform vec4 uHorizon;
       uniform float uDaylight;
+      uniform float uShortRoute;
       uniform vec2 uPixel;
       uniform sampler2D uScenery;
       ` +
@@ -124,8 +131,9 @@ export function backdrop(scene, layers) {
       uniforms.uHorizon.value.w = 0;
     }
   }
-  function light(openness) {
+  function light(openness, shortRoute) {
     uniforms.uDaylight.value = openness;
+    uniforms.uShortRoute.value = shortRoute ? 1 : 0;
     return openness > 0;
   }
   return { fade: apply, light, render };

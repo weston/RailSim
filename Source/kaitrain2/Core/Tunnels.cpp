@@ -70,7 +70,7 @@ void overhead(Model& m,const Frame& f,const Frame& b,double y,double end,double 
 
 
 // Recessed luminaires, trunking, walkways, conduits and refuge equipment.
-void fittings(Model& m,const Frame& f,const Frame& b,const Tube& arch,int x,bool entry){
+void fittings(Model& m,const Frame& f,const Frame& b,const Tube& arch,int x,bool entry,Surface trim){
     m.quad(Gravel,f.point({0,arch.centre-arch.radius-2,-.93}),b.point({0,arch.centre-arch.radius-2,-.93}),
            b.point({0,arch.centre+arch.radius+2,-.93}),f.point({0,arch.centre+arch.radius+2,-.93}));
     for(int side:{-1,1}){
@@ -82,7 +82,7 @@ void fittings(Model& m,const Frame& f,const Frame& b,const Tube& arch,int x,bool
         run(Headwall,.93,-.32,1.93,1.23);
         run(Iron,.37,.33,.56,.078);
         run(Concrete,1.07,.35,.76,.109);
-        run(Plaster,1.59,.325,.073,.05);
+        run(trim,1.59,.325,.073,.05);
         run(Iron,1.8,.224,.091,.12);
         run(Seal,.13,1.79,.25,.45);
         run(Zinc,.125,1.52,.30,.076);
@@ -109,7 +109,7 @@ void fittings(Model& m,const Frame& f,const Frame& b,const Tube& arch,int x,bool
             m.beam(Seal,p(2,.22,1.69),p(3.67,.22,1.69),.53,2.43);
             m.beam(Alloy,p(2.08,.382,1.64),p(3.59,.382,1.64),.271,2.17);
             m.beam(Rust,p(2.16,.533,1.65),p(3.51,.533,1.65),.071,2.02);
-            m.beam(Plaster,p(2.16,.58,2.17),p(3.51,.58,2.17),.028,.13);
+            m.beam(trim,p(2.16,.58,2.17),p(3.51,.58,2.17),.028,.13);
             m.beam(Seal,p(2.86,.585,.63),p(2.86,.585,2.65),.015,.023);
             m.beam(StripLamp,p(2.54,.61,2.91),p(3.14,.61,2.91),.158,.076);
         }
@@ -254,6 +254,9 @@ void buildTunnel(Model& m,const Corridor& line,int segment){
     Tube arch=line.tracks==2?Tube{6.,11.93}:Tube{0.,5.94};
     const double start=segment*160.;
     bool first=line.section(segment-1).structure!=2,last=line.section(segment+1).structure!=2;
+    // Use the tunnel-lit enamel on short rides. Outdoor plaster would
+    // fade the edge of the walkway into the distant sky.
+    const Surface trim=line.course.empty()?Plaster:Shell;
     if(first)entrance(m,line,start,1,arch);
     if(last)entrance(m,line,start+160,-1,arch);
     mantle(m,line,start,arch,first,last);
@@ -261,7 +264,7 @@ void buildTunnel(Model& m,const Corridor& line,int segment){
         auto a=line.roadside(start+x),b=line.roadside(start+x+8);
         bool entry=(x<hood && first)||(x>=160-hood && last);
         if(!entry)lining(m,a,b,arch,x);
-        fittings(m,a,b,arch,x,entry);
+        fittings(m,a,b,arch,x,entry,trim);
         if(line.section(segment).contact==Contact::Open)continue;
         for(int lane=0;lane<line.tracks;lane++){
             const auto at=[&](double s){return arch.centre+(lane-.5)*line.trackSpacing(s);};
