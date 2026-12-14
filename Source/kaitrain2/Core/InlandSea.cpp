@@ -269,7 +269,11 @@ Model buildCrossing(const Corridor& line,int sector){
 // Near details use the same 160 m chunks as the sleeper bed. Catenary
 // is hung from the deck above, leaving the view between the trusses clear.
 void rigging(Model& m,const Corridor& line,int segment){
-    auto at=[&](double s,double y,double z){return line.point(segment*160.+s)+V{0,y,z};};
+    auto at=[&](double s,double y,double z){
+        const double d=segment*160.+s;
+        if(line.openSpacing<12.)return line.roadside(d).point({0,y,z});
+        return line.point(d)+V{0,y,z};
+    };
     double centre=line.tracks>1?6.:0.;
     for(int j=0;j<10;j++){
         const double s=16.*j;
@@ -287,8 +291,10 @@ void rigging(Model& m,const Corridor& line,int segment){
             m.beam(BeamShadow,at(s,kerb,-.31),at(s+16,kerb,-.31),.58,.065);
         }
         for(int index=0;index<line.tracks;index++){
-            double y=index*12.;
-            auto p=[&](double x,double dy,double z){return at(s+x,y+dy,z);};
+            auto p=[&](double x,double dy,double z){
+                const double spacing=line.trackSpacing(segment*160.+s+x);
+                return at(s+x,centre+(index-.5)*spacing+dy,z);
+            };
             if(!(j%2)){
                 m.beam(Catwalk,p(0,1.73,9.74),p(0,1.73,5.67),.15,.17);
                 m.beam(Catwalk,p(0,1.73,6.38),p(0,-1.16,7.52),.127,.13);

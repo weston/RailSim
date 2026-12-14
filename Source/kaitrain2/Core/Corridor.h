@@ -54,6 +54,12 @@ public:
     std::array<Hall,2> halls{};
     std::array<int,2> industry{};
     std::array<int,2> works{};
+    // The playing track is always the distance datum. The opposite track
+    // closes in between stations, leaving the original platform untouched.
+    double openSpacing=12,approachLength=0;
+    double trackSpacing(double s)const;
+    Frame otherTrack(double s,Frame f)const;
+    Frame roadside(double s)const;
     bool urban(int segment)const;
     double chainage(double s)const{return returning?distance-s:s;}
     bool across(double s)const{return section(int(s/160.)).structure==inlandSea;}

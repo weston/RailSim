@@ -16,21 +16,21 @@ void foundation(Model& m,const Frame& f,double y){
 
 // One lattice portal spans both tracks in the approaches to big cities.
 // Keep the middle free for a platform, a train or a view of the river.
-void portal(Model& m,const Frame& f){
-    constexpr double left=12.+mast, right=-mast;
+void portal(Model& m,const Frame& f,double spacing){
+    const double left=spacing+mast, right=-mast;
     auto p=[&](double y,double z){return f.point({0,y,z});};
     for(double y:{right,left}){
         foundation(m,f,y);
         m.beam(Zinc,p(y,-.08),p(y,8.09),.23,.25);
     }
     for(double z:{7.35,7.99})m.beam(Iron,p(right-.16,z),p(left+.16,z),.22,.093);
-    constexpr int count=26;
+    const int count=2*int(std::round((left-right)/1.64));
     for(int i=0;i<count;i++){
         const double a=std::lerp(right,left,double(i)/count);
         const double b=std::lerp(right,left,double(i+1)/count);
         m.beam(Alloy,p(a,i%2?7.99:7.35),p(b,i%2?7.35:7.99),.053,.061);
     }
-    for(double y:{0.,12.}){
+    for(double y:{0.,spacing}){
         const double sign=y>0?1.:-1.;
         m.beam(Iron,p(y,7.39),p(y,messenger),.064,.064);
         m.beam(Iron,p(y+sign,7.39),p(y+sign,5.48),.085,.085);
@@ -81,8 +81,9 @@ void bracket(Model& m,const Frame& f,double centre,double sign,bool express){
 void support(Model& m,const Corridor& line,double s,Contact kind){
     const auto f=track(s,&line);
     if(line.tracks==2){
-        if(kind==Contact::Truss)portal(m,f);
-        else for(double y:{0.,12.})bracket(m,f,y,y?1.:-1.,kind==Contact::Express);
+        const double spacing=line.trackSpacing(s);
+        if(kind==Contact::Truss)portal(m,f,spacing);
+        else for(double y:{0.,spacing})bracket(m,f,y,y?1.:-1.,kind==Contact::Express);
         return;
     }
     // The terminal platform is always on the left of the player. On
@@ -108,9 +109,9 @@ void span(Model& m,const Corridor& line,double s,double from,double to){
     for(int i=0;i<40;i+=5){
         const auto b=track(s+i+5,&line);
         for(int k=0;k<line.tracks;k++){
-            const double y=k*12.;
-            m.beam(Iron,a.point({0,y,wire}),b.point({0,y,wire}),.031,.024);
-            m.beam(Iron,a.point({0,y,high(i)}),b.point({0,y,high(i+5)}),.024,.024);
+            const double y=k*line.trackSpacing(s+i),end=k*line.trackSpacing(s+i+5);
+            m.beam(Iron,a.point({0,y,wire}),b.point({0,end,wire}),.031,.024);
+            m.beam(Iron,a.point({0,y,high(i)}),b.point({0,end,high(i+5)}),.024,.024);
             m.beam(Iron,a.point({0,y,wire}),a.point({0,y,high(i)}),.016,.016);
         }
         a=b;

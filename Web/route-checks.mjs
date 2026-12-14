@@ -143,17 +143,34 @@ const casting = core.world('sleeper', 0, 0);
 const surfaces = core.surfaces(0);
 const waterId = surfaces.findIndex((m) => m.name === 'Water');
 assert.equal(casting.length, 2);
-function checkTies(chunk, tracks, road, label, base) {
+function checkTies(chunk, run, road, verge, label, base) {
+  const { tracks, openSpacing, course } = run;
+  const level = course[0][0], length = run.km * 1000;
+  const normal = (m) => Math.hypot(m[0], m[1], m[2]);
+  assert.ok(tracks === 1 ? !openSpacing : openSpacing >= 4.4 && openSpacing <= 12);
+  if (tracks === 2 && level <= 132 && length >= 1280) assert.ok(openSpacing <= 5, label);
   const frames = core.sleeperFrames(chunk);
   assert.equal(frames.length, 250 * tracks * 16, label);
   assert.ok(frames.every(Number.isFinite), label);
   for (let j = 0; j < 10; j++) {
-    const p = rail(road, 2 * j);
+    const p = rail(road, 2 * j), outer = rail(verge, 2 * j);
+    const s = 160 * chunk + 16 * j, d = Math.min(s, length - s);
+    const gap = tracks === 1 ? 0 : 12 - 2 * Math.hypot(outer[0] - p[0], outer[1] - p[1]);
+    assert.ok(gap + 0.0003 >= openSpacing && gap <= 12, label + ' track spacing');
+    if (d <= level) near(gap, tracks === 1 ? 0 : 12);
+    if (d >= level + run.approachLength || d === length / 2) near(gap, openSpacing);
+    if (['seto', 'tama'].includes(run.scenery.sections[plotIndex(run, chunk)]))
+      near(gap, openSpacing);
     for (let t = 0; t < tracks; t++) {
       const i = 16 * (25 * j * tracks + t);
+      const f = frames.subarray(i, i + 16);
+      near(normal(f), 1);
+      near(normal(f.subarray(4)), 1);
+      near(normal(f.subarray(8)), 1);
+      near(f[0] * f[4] + f[1] * f[5] + f[2] * f[6], 0);
       for (let k = 0; k < 3; k++) {
-        near(frames[i + 4 + k], p[k + 3]);
-        near(frames[i + 12 + k], p[k] + 12 * t * p[k + 3]);
+        if (!t || d <= level || d >= level + run.approachLength) near(frames[i + 4 + k], p[k + 3]);
+        near(frames[i + 12 + k], p[k] + gap * t * p[k + 3]);
       }
       assert.equal(frames[i + 15], 1);
     }
@@ -241,9 +258,11 @@ function measure(run) {
       points.push(sample);
     }
     cells++;
-    checkTies(chunk, run.tracks, road, label, base);
+    const verge = core.vergeFrames(chunk);
+    near(verge.length, road.length);
+    checkTies(chunk, run, road, verge, label, base);
     const group = new T.Group();
-    group.userData.road = road;
+    group.userData.road = verge;
     local.add(group, run, chunk, run.reverse);
     group.userData.motion?.forEach((move) => move(0));
     instances += inspect(group, chunk, label);
@@ -372,6 +391,8 @@ for (const id of ids) {
       b = shortProfile(route, km, true);
     checkWater(a);
     assert.equal(a.tracks, b.tracks);
+    assert.equal(a.openSpacing, b.openSpacing);
+    assert.equal(a.approachLength, b.approachLength);
     assert.equal(a.tracks, [10, 15, 16, 24, 43, 45, 50].includes(id) ? 1 : 2);
     assert.equal(
       a.profile.some((k) => k[8] === contact.open),

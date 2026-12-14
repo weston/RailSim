@@ -278,7 +278,7 @@ void bank(Model& m,const Corridor& line,int segment,int side,double s,const Fram
 void buildWayside(Model& m,const Corridor& line,int segment){
     for(int j=0;j<20;j++){
         const double s=segment*160.+j*8.;
-        auto a=track(s,&line),b=track(s+8.,&line);
+        auto a=line.roadside(s),b=line.roadside(s+8.);
         for(int side:{-1,1})bank(m,line,segment,side,s,a,b);
     }
 }
@@ -299,7 +299,7 @@ void buildOpenBridge(Model& m,const Corridor& line,int segment){
     const double start=160.*segment;
     for(int i=0;i<20;++i){
         const double s=start+8.*i;
-        const auto a=track(s,&line),b=track(s+8.,&line);
+        const auto a=line.roadside(s),b=line.roadside(s+8.);
         auto deck=[&](Surface mat,double y,double z,double w,double h){
             m.beam(mat,a.point({0,centre+y,z}),b.point({0,centre+y,z}),w,h);
         };
@@ -307,7 +307,13 @@ void buildOpenBridge(Model& m,const Corridor& line,int segment){
         // A narrow service passage between the lines, with a covered
         // cable trough on either side. The dark joints break up the
         // uninterrupted concrete strip in the view from a low cab.
-        if(line.tracks==2){
+        if(line.tracks==2&&line.openSpacing<12.){
+            // Both walkways follow the outside of the paired lines.
+            for(int side:{-1,1}){
+                deck(sea?Catwalk:Concrete,6.56*side,-.759,2.41,.31);
+                m.beam(Iron,a.point({0,centre+5.38*side,-.59}),a.point({0,centre+7.74*side,-.59}),.084,.056);
+            }
+        }else if(line.tracks==2){
             deck(sea?Catwalk:Zinc,0,-.759,2.56,.31);
             m.beam(Iron,a.point({0,4.72,-.59}),a.point({0,7.28,-.59}),.084,.056);
         }
@@ -315,7 +321,7 @@ void buildOpenBridge(Model& m,const Corridor& line,int segment){
             const double y=side*(width-.31);
             deck(sea?Enamel:Iron,y,-1.96,.35,2.43);
             deck(sea?Enamel:Zinc,y,-2.98,.76,.29);
-            const double trough=side*(line.tracks==2?1.42:3.86);
+            const double trough=side*(line.tracks==1?3.86:line.openSpacing<12.?8.:1.42);
             deck(Iron,trough,-.69,.32,.49);
             deck(Alloy,trough,-.435,.39,.066);
             if(sea){
@@ -325,7 +331,7 @@ void buildOpenBridge(Model& m,const Corridor& line,int segment){
             }else{
                 for(double z:{-.19,.37,.76})deck(Alloy,y,z,.078,.067);
                 for(double dx:{0.,4.}){
-                    auto p=track(s+dx,&line);
+                    auto p=line.roadside(s+dx);
                     m.beam(Zinc,p.point({0,centre+y,-.95}),p.point({0,centre+y,.84}),.093,.094);
                 }
             }
@@ -355,12 +361,12 @@ void buildOpenBridge(Model& m,const Corridor& line,int segment){
         }
         auto abutment=[&](double x,int side){
             if(line.section(segment+side).structure==line.section(segment).structure)return;
-            const auto f=track(x,&line);
+            const auto f=line.roadside(x);
             if(!sea){
                 // Where the deck follows a bank, continue the inlet
                 // instead of raising a straight wall across the water.
                 const auto next=line.section(segment+side);
-                const auto foot=track(x-side*8.,&line);
+                const auto foot=line.roadside(x-side*8.);
                 for(int bankSide:{-1,1}){
                     const double bankPad=bankSide>0?pad:0.;
                     V prev=atLevel(f.origin,f.origin.z-.92),low=atLevel(foot.origin,water-.4);

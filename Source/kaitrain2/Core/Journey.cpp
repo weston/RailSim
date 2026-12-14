@@ -64,10 +64,16 @@ Frame track(double s,const Corridor* line){
     const double half=line&&!line->bends.empty()?2.5:.1;
     return aligned(center(s,line),center(s+half,line)-center(s-half,line));
 }
-Frame carriage(double distance,int index,const Spec& spec,double offset,const Corridor* line) {
+Frame carriage(double distance,int index,const Spec& spec,double offset,const Corridor* line,bool otherTrack) {
     double length=spec.length(),pitch=length+.55,bogie=length*.5-(spec.conventional()?3.15:4.7);
     double m=distance-index*pitch-length*.5;
-    V front=center(m+bogie,line),rear=center(m-bogie,line);
+    // Each bogie on a passing train follows the other railway, including
+    // the reverse curves at either end of an island platform.
+    auto ride=[&](double s){
+        if(!otherTrack)return center(s,line);
+        return track(s,line).point({0,line->trackSpacing(s),0});
+    };
+    V front=ride(m+bogie),rear=ride(m-bogie);
     Frame frame=aligned((front+rear)*.5,front-rear);
     frame.origin=frame.point({length*.5,0,0});
     frame.origin.y+=offset;

@@ -19,16 +19,21 @@ export function clearance(core, run) {
     across = new T.Vector3(),
     up = new T.Vector3();
   const rotation = new T.Matrix4();
-  function sample(road, i, base, y, p) {
-    const j = 1 + i * 6;
-    p.set(road[j] + base + y * road[j + 3], road[j + 1] + y * road[j + 4], road[j + 2]);
-  }
+
   for (let base = 0; base < length; base += 160) {
     const road = core.roadside(base / 160);
+    // Reflect the running rail through the middle of the reservation.
+    // This follows the opposite line all the way into each platform.
+    const verge = core.vergeFrames(base / 160);
+    function sample(i, track, p) {
+      const j = 1 + i * 6;
+      const offset = (k) => 2 * (verge[j + k] - road[j + k]) + 12 * road[j + k + 3];
+      p.set(road[j] + base + track * offset(0), road[j + 1] + track * offset(1), road[j + 2]);
+    }
     for (let i = 0; i < 20; i++) {
       for (let track = 0; track < run.tracks; track++) {
-        sample(road, i, base, track * 12, from);
-        sample(road, i + 1, base, track * 12, to);
+        sample(i, track, from);
+        sample(i + 1, track, to);
         tangent.subVectors(to, from).normalize();
         across.set(-tangent.y, tangent.x, 0).normalize();
         up.crossVectors(tangent, across);

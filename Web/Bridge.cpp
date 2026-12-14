@@ -275,12 +275,13 @@ val seaOrigin(){
 }
 // A sparse copy per chunk keeps traffic on the same curves and grades
 // as the road mesh, without a per-vehicle round trip across the JS bridge.
-val roadside(int segment){
+val sampleRoad(int segment,bool verge){
     static float frames[1+21*6+1];
     frames[0]=corridor.urban(segment);
     int n=1;
     for(int i=0;i<=20;++i){
-        auto f=track(segment*160.+i*8.,&corridor);
+        const double s=segment*160.+i*8.;
+        auto f=verge?corridor.roadside(s):track(s,&corridor);
         f.origin.x+=corridor.base-segment*160.;
         for(auto v:{f.origin,f.left}){
             frames[n++]=v.x;frames[n++]=v.y;frames[n++]=v.z;
@@ -292,6 +293,9 @@ val roadside(int segment){
     return val(typed_memory_view(n,frames)).call<val>("slice");
 }
 
+val roadside(int segment){return sampleRoad(segment,false);}
+val vergeFrames(int segment){return sampleRoad(segment,true);}
+
 // Share one survey of the ties with the near-field fasteners. The
 // former use the chunk origin and the latter the current view origin.
 constexpr int tiesPerCell=int(160./tieSpacing);
@@ -300,10 +304,12 @@ val tieFrames(int first,int count,double offset){
     static float frames[16*tiesPerCell*2];
     int n=0;
     for(int i=0;i<count;i++){
-        auto f=track((first+i)*tieSpacing,&corridor);
-        f.origin.x+=offset;
+        const double s=(first+i)*tieSpacing;
+        const auto primary=track(s,&corridor);
         for(int j=0;j<corridor.tracks;j++){
-            for(auto v:{f.forward,f.left,f.up,f.point({0,12.*j,0})}){
+            auto f=j?corridor.otherTrack(s,primary):primary;
+            f.origin.x+=offset;
+            for(auto v:{f.forward,f.left,f.up,f.origin}){
                 frames[n++]=v.x;frames[n++]=v.y;frames[n++]=v.z;frames[n++]=0;
             }
             frames[n-1]=1;
@@ -470,8 +476,9 @@ val pose(int slot) {
     for (int i=0;i<s.cars;++i) {
         if(other){
             const bool back=nearby[slot-1].direction<0;
-            auto f=carriage(run.position+(back?s.length():0),back?-i:i,s,0,play.game.line);
-            f.origin=f.point({back?-s.length():0.,adjacent[slot-1]?12.:0.,0});
+            const bool paired=adjacent[slot-1]&&corridor.openSpacing<12.;
+            auto f=carriage(run.position+(back?s.length():0),back?-i:i,s,0,play.game.line,paired);
+            f.origin=f.point({back?-s.length():0.,adjacent[slot-1]&&!paired?12.:0.,0});
             if(back){f.forward=f.forward*(-1);f.left=f.left*(-1);}
             train.frame(f);
         }else train.frame(carriage(run.position,i,s,slot?serviceOffset(slot-1):0,play.game.line));
@@ -577,6 +584,12 @@ bool useRoute(val args){
     corridor.arrival=std::clamp(args["end"].as<int>(),0,6);
     auto course=args["course"];
     if(!course.isUndefined()){
+        if(corridor.tracks==2&&!args["openSpacing"].isUndefined()){
+            corridor.openSpacing=args["openSpacing"].as<double>();
+            corridor.approachLength=args["approachLength"].as<double>();
+            if(!(corridor.openSpacing>=4.4&&corridor.openSpacing<=12.&&
+                 corridor.approachLength>=0.&&corridor.approachLength<=320.))return false;
+        }
         const int count=course["length"].as<int>();
         if(count<2||count>128)return false;
         for(int i=0;i<count;++i){
@@ -679,6 +692,7 @@ EMSCRIPTEN_BINDINGS(kaitrain2) {
     function("command",&command);
     function("surfaces",&surfaces);
     function("roadside",&roadside);
+    function("vergeFrames",&vergeFrames);
     function("routeTextures",&routeTextures);
     function("seaOrigin",&seaOrigin);
     function("fasteningFrames",&fasteningFrames);

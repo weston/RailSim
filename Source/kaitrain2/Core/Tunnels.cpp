@@ -51,9 +51,9 @@ void lining(Model& m,const Frame& a,const Frame& b,const Tube& arch,int x){
     }
 }
 
-void overhead(Model& m,const Frame& f,const Frame& b,double y,double roof,bool hanger){
+void overhead(Model& m,const Frame& f,const Frame& b,double y,double end,double roof,bool hanger){
     auto p=[&](double lateral,double height){return f.point({0,y+lateral,height});};
-    for(double z:{5.3,5.77})m.beam(Iron,p(0,z),b.point({0,y,z}),.029,.023);
+    for(double z:{5.3,5.77})m.beam(Iron,p(0,z),b.point({0,end,z}),.029,.023);
     m.beam(Seal,p(0,5.77),p(0,5.3),.014,.014);
     if(!hanger)return;
     for(int sign:{-1,1}){
@@ -120,7 +120,7 @@ void fittings(Model& m,const Frame& f,const Frame& b,const Tube& arch,int x,bool
 // cutting to the circular bore. The side openings are real gaps.
 void entrance(Model& m,const Corridor& line,double start,int direction,const Tube& arch){
     double r=arch.radius+.91;
-    auto at=[&](double d){return track(start+direction*d,&line);};
+    auto at=[&](double d){return line.roadside(start+direction*d);};
     auto pt=[&](double x,double y,double z){return at(x).point({0,arch.centre+y,z});};
     auto beam=[&](Surface s,double l,double h,double y,double z,double w,double depth){
         m.beam(s,pt(l,y,z),pt(h,y,z),w,depth);
@@ -220,7 +220,7 @@ void mantle(Model& m,const Corridor& line,double start,const Tube& arch,bool fir
             z+=shoulder*(20.+8.*swell+detail*2.55);
             z+=taper*taper*(3.-2.*taper)*(-1.13-z);
         }
-        const auto f=track(s,&line);
+        const auto f=line.roadside(s);
         if(local && w>r+13.){
             // A portal seen across open water needs a wooded headland,
             // with a saddle along its outer edge. Stay clear of the hood.
@@ -258,14 +258,15 @@ void buildTunnel(Model& m,const Corridor& line,int segment){
     if(last)entrance(m,line,start+160,-1,arch);
     mantle(m,line,start,arch,first,last);
     for(int x=0;x<160;x+=8){
-        auto a=track(start+x,&line),b=track(start+x+8,&line);
+        auto a=line.roadside(start+x),b=line.roadside(start+x+8);
         bool entry=(x<hood && first)||(x>=160-hood && last);
         if(!entry)lining(m,a,b,arch,x);
         fittings(m,a,b,arch,x,entry);
         if(line.section(segment).contact==Contact::Open)continue;
         for(int lane=0;lane<line.tracks;lane++){
-            double y=12.*lane;
-            overhead(m,a,b,y,entry?9.3:arch.ceiling(y),x%16==0);
+            const auto at=[&](double s){return arch.centre+(lane-.5)*line.trackSpacing(s);};
+            const double y=at(start+x);
+            overhead(m,a,b,y,at(start+x+8),entry?9.3:arch.ceiling(y),x%16==0);
         }
     }
 }

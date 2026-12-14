@@ -123,7 +123,7 @@ export function streaming(core, root, model, base, scene, sun, faces, canopy) {
     const group = model(core.world('route', id, shift.scenery ? 1 : 0), materials);
     const entrance = group.children.find((n) => n.material.name === 'PortalName');
     if (entrance) entrance.material = group.userData.plate = plate(id);
-    group.userData.road = core.roadside(id);
+    group.userData.road = core.vergeFrames(id);
     if (shift.scenery) lay(group, id);
     group.visible = false;
     chunks.set(id, group);

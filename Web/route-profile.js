@@ -301,6 +301,24 @@ function overhead(route, plan, name, percent) {
     : contact.bracket;
 }
 
+// Keep both tracks parallel over rigid decks. A long formation on an old,
+// short ticket can leave only a few metres beyond the platform. Reduce
+// the lateral change quadratically to bound the curvature of the approach.
+function trackPair(route, plan, length, sections, level) {
+  if (plan.single) return { openSpacing: 0, approachLength: 0 };
+  const target = plan.deck === 'seto' ? 5 : route.fast ? 4.6 : 4.4;
+  const run = route.fast ? 320 : 240;
+  let room = length / 2 - level;
+  if (plan.deck) {
+    const start = sections.indexOf(plan.deck) * 160;
+    const end = (sections.lastIndexOf(plan.deck) + 1) * 160;
+    room = Math.min(room, Math.min(start, length - end) - level - 8);
+  }
+  const approachLength = Math.max(0, Math.min(run, room));
+  const openSpacing = 12 - (12 - target) * (approachLength / run) ** 2;
+  return { openSpacing, approachLength };
+}
+
 export function shortProfile(route, km, reverse, platform = 110, mapped) {
   const plan = journeys[route.id];
   const length = km * 1000,
@@ -346,6 +364,7 @@ export function shortProfile(route, km, reverse, platform = 110, mapped) {
   };
   return {
     course,
+    ...trackPair(route, plan, length, sections, course[0][0]),
     tracks: plan.single ? 1 : 2,
     profile,
     scenicFraction: plan.focus,
