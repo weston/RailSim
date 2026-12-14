@@ -62,6 +62,8 @@ void waterPlane(Model& m,const Frame& a,const Frame& b,int side,double pad,doubl
 Land land(const Survey& v,int side){return side>0?v.leftBank:v.rightBank;}
 bool hasWater(Land kind){return kind==Land::Canal||kind==Land::Coast||kind==Land::Gorge||kind==Land::Ravine;}
 
+bool retained(Land kind){return hasWater(kind)||kind==Land::Elevated||kind==Land::Paddies;}
+
 // Turn the far shore of a bay into a shallow, uneven beach. Both sides
 // of a crossing should stay open to the same expanse of water.
 bool headland(const Corridor& line,int i,int side){
@@ -121,7 +123,7 @@ V edge(const Corridor& line,int segment,int side,double s,const Frame& f,double 
     }
     // At the mouth of a cutting taper into the next plot. At a pier
     // or quay a retaining wall, not a ramp of water, closes the edge.
-    if(!hasWater(kind)&&kind!=Land::Elevated&&kind!=Land::Shore&&kind!=Land::Paddies){
+    if(!retained(kind)&&kind!=Land::Shore){
         z=-.94+(z+.94)*fade;
     }
     return p+V{0,0,z};
@@ -143,6 +145,21 @@ Surface cover(Land kind,double d){
     case Land::Ravine:return d<7.5?Grass:d<16.?Bank:d<49.?Water:d<76.?Bank:d<172.?Pine:Moss;
     default:return Grass;
     }
+}
+
+// Close only the space between cross sections. If the slopes cross,
+// split at the intersection instead of drawing an overlapping bow tie.
+void retainingWall(Model& m,Surface material,V l,V r,double left,double right){
+    const double a=left-l.z,b=right-r.z;
+    if(a*b<0.){
+        const V mid=l+(r-l)*(a/(a-b));
+        m.quad(material,l,mid,mid,atLevel(l,left));
+        m.quad(material,r,mid,mid,atLevel(r,right));
+        return;
+    }
+    // Model::quad takes its normal at the first corner.
+    if(std::abs(b)>std::abs(a)){std::swap(l,r);std::swap(left,right);}
+    if(std::abs(left-l.z)>.0001)m.quad(material,l,r,atLevel(r,right),atLevel(l,left));
 }
 
 void bank(Model& m,const Corridor& line,int segment,int side,double s,const Frame& a,const Frame& b){
@@ -195,17 +212,28 @@ void bank(Model& m,const Corridor& line,int segment,int side,double s,const Fram
             const V lo=first?prev:next,hi=first?u:v,down{0,0,.49};
             m.quad(Bank,lo,hi,hi-down,lo-down);
         }
-        if(hasWater(kind)||kind==Land::Elevated||kind==Land::Paddies){
+        if(retained(kind)){
             auto close=[&](int neighbor,V l,V r){
-                if(land(line.section(neighbor),side)==kind)return;
                 const auto adjacent=line.section(neighbor);
-                const double top=(neighbor<segment?a:b).origin.z-.94;
+                const auto other=land(adjacent,side);
+                if(other==kind)return;
+                const auto& frame=neighbor<segment?a:b;
+                const double top=frame.origin.z-.94;
                 const double z=adjacent.structure==1?adjacent.water.value_or(top):top;
-                // quad computes its face normal at the first corner.
-                // Use the open end of a wedge, skip an already closed seam.
-                if(std::abs(r.z-z)>std::abs(l.z-z))std::swap(l,r);
-                if(std::abs(l.z-z)<.0001)return;
-                m.quad(kind==Land::Canal?Pier:Bank,l,r,{r.x,r.y,z},{l.x,l.y,z});
+                const auto material=kind==Land::Canal?Pier:Bank;
+                if(!retained(other)){
+                    retainingWall(m,material,l,r,z,z);
+                    return;
+                }
+                // Both banks would normally build a wall up to street
+                // level. Use one owner in either travel direction and
+                // join the actual profiles, e.g. viaduct to canal.
+                if(kind>other)return;
+                const bool before=neighbor<segment;
+                const double at=before?s:s+8.;
+                const double level=other==Land::Paddies?line.point(at+(before?-8.:8.)).z:0.;
+                auto height=[&](double width){return edge(line,neighbor,side,at,frame,width,level).z;};
+                retainingWall(m,material,l,r,height(d),height(rows[j]));
             };
             if(s==segment*160.)close(segment-1,prev,u);
             if(s+8==(segment+1)*160.)close(segment+1,next,v);

@@ -45,8 +45,52 @@ static void checkWaterfront(){
         }
     }
 }
+// Between the Rokko high line and Himeji, the street below the viaduct
+// and the canal retain each other. At the middle of the canal there is
+// just one face, from the street to the lower lip of the quay.
+static void checkRetainingWall(){
+    for(bool back:{false,true}){
+        Corridor line;
+        line.distance=1600;
+        line.tracks=2;
+        line.returning=back;
+        line.course={{132,0,0},{1468,0,0}};
+        line.terrain.resize(11);
+        for(int i=0;i<=10;i++){
+            auto& cell=line.terrain[i];
+            cell.leftBank=cell.rightBank=(i<5)!=back?Land::Elevated:Land::Canal;
+        }
+        line.prepare();
+        int faces=0;
+        for(int cell:{4,5}){
+            line.base=cell*160.;
+            Model model;
+            buildWayside(model,line,cell);
+            checkMesh(model);
+            for(auto material:{Bank,Pier}){
+                const auto& vertices=model.meshes[material].vertices;
+                for(size_t i=0;i<vertices.size();i+=4){
+                    double low=0,high=-100;
+                    bool inside=true;
+                    for(int j=0;j<4;j++){
+                        const auto& v=vertices[i+j];
+                        if(std::abs(v.x+line.base-800.)>.001||v.y> -16.||v.y< -23.)inside=false;
+                        low=std::min(low,double(v.z));
+                        high=std::max(high,double(v.z));
+                    }
+                    if(!inside)continue;
+                    ++faces;
+                    assert(std::abs(low+9.94)<.001 && std::abs(high+4.74)<.001);
+                }
+            }
+        }
+        assert(faces==1);
+    }
+}
+
 static void checkRouteScenery(){
     checkWaterfront();
+    checkRetainingWall();
     // The water in each rice paddy is level even on a falling curve.
     for(bool back:{false,true}){
         Corridor line;
