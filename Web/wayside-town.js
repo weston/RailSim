@@ -49,7 +49,7 @@ export function house(f, rand, close = true) {
 }
 
 export function houses(p, side, sparse = false) {
-  const rand = p.random;
+  const rand = p.fork();
   for (let row = 0; row < (sparse ? 1 : p.compact ? 2 : 3); row++) {
     const count = sparse ? 5 : 11;
     for (let i = 0; i < count; i++) {
@@ -65,12 +65,13 @@ export function houses(p, side, sparse = false) {
       if (sparse) f.tree(6.2, -1, 0, 7 + rand() * 6, rand() < 0.55 ? 1 : 0);
     }
   }
+  const trees = p.fork();
   for (let i = 0; i < 32; i++)
-    p.at(5 * i + 2, side * (sparse ? 35 + rand() * 10 : 67 + rand() * 18), -1).tree(
+    p.at(5 * i + 2, side * (sparse ? 35 + trees() * 10 : 67 + trees() * 18), -1).tree(
       0,
       0,
       0,
-      8 + rand() * 10,
+      8 + trees() * 10,
       i % 3,
     );
 }
@@ -157,48 +158,4 @@ export function waterfront(p, s, side) {
     }
     if (i % 2) f.tree(-4, side * 13, 0, 8.2, 1);
   }
-}
-
-export function hanging(p, s) {
-  // The bogies run *inside* a paired box beam, with the floor clear of
-  // the railway's contact wires. The direction of the crossing is oblique.
-  const f = p.centre(s).offset(0, 0, 0, 1.06);
-  for (let j = -2; j <= 2; j++) {
-    const x = j * 38;
-    for (const y of [-2.4, 2.4]) {
-      f.box(x, y, 15.6, 38.05, 1.79, 2.39, 0xb9c2c3);
-      f.box(x, y, 14.36, 38.05, 0.58, 0.16, 0x404e58);
-      for (let k = -18; k < 19; k += 4) f.box(x + k, y, 15.56, 0.16, 2.04, 2.65, zinc);
-    }
-    if (j) {
-      f.drum(x, 0, 6.55, 1.21, 16, 0x949b9f);
-      f.box(x, 0, 17.56, 2.4, 10.5, 1.5, enamel);
-      for (const side of [-1, 1]) f.box(x, side * 4.79, 15.87, 1.38, 1, 4.5, zinc);
-    }
-  }
-  const anchor = f.offset(0, -2.4, 0);
-  p.moving(
-    anchor,
-    (g) => {
-      for (const i of [-1, 1]) {
-        const car = g.offset(i * 7.5, 0, 0);
-        car.box(0, 0, 11.92, 14.77, 2.93, 3.55, 0x1878d6);
-        car.box(0, 0, 10.23, 14.6, 2.78, 0.37, 0x193c78);
-        car.box(0, 0, 12.08, 14.96, 2.967, 1.94, 0x10263c);
-        car.box(0, 0, 11.04, 14.91, 3, 0.147, 0xb9f0ff);
-        car.box(0, 0, 13.49, 14.82, 3, 0.32, 0x49c2fc);
-        for (let k = -3; k <= 3; k++) car.box(k * 2.03, 0, 12.11, 0.15, 3, 1.97, 0x1a60ad);
-        for (const side of [-1, 1]) {
-          car.box(side * 4.93, 0, 14.15, 1.44, 0.64, 1.43, dark);
-          car.box(side * 3.15, 0, 11.86, 1.56, 3.03, 3.05, 0x125fbd);
-          car.box(side * 3.15, 0, 12.13, 1.21, 3.05, 1.49, glass);
-          car.box(i * 7.46, 0.84 * side, 11.08, 0.14, 0.53, 0.24, 0xffedb8);
-        }
-      }
-    },
-    (node, time, a) => {
-      const x = 22 * Math.sin(time * 0.283);
-      node.position.set(a.x + x * a.c, a.y + x * a.s, a.z);
-    },
-  );
 }

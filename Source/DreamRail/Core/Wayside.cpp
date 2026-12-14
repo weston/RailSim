@@ -181,15 +181,33 @@ void buildOpenBridge(Model& m,const Corridor& line,int segment){
             m.beam(mat,a.point({0,6+y,z}),b.point({0,6+y,z}),w,h);
         };
         deck(sea?BeamShadow:Concrete,0,-1.29,width*2,.81);
+        // A narrow service passage between the lines, with a covered
+        // cable trough on either side. The dark joints break up the
+        // uninterrupted concrete strip in the view from a low cab.
+        deck(sea?Catwalk:Zinc,0,-.759,2.56,.31);
+        m.beam(Iron,a.point({0,4.72,-.59}),a.point({0,7.28,-.59}),.084,.056);
         for(int side:{-1,1}){
             const double y=side*(width-.31);
             deck(sea?Enamel:Iron,y,-1.96,.35,2.43);
             deck(sea?Enamel:Zinc,y,-2.98,.76,.29);
-            if(!sea){
+            deck(Iron,1.42*side,-.69,.32,.49);
+            deck(Alloy,1.42*side,-.435,.39,.066);
+            if(sea){
+                // Join the existing rigging and handrails of the long
+                // Bisan crossing to the lower railway deck.
+                deck(Catwalk,10.86*side,-.67,2.48,.43);
+            }else{
                 for(double z:{-.19,.37,.76})deck(Alloy,y,z,.078,.067);
                 for(double dx:{0.,4.}){
                     auto p=track(s+dx,&line);
                     m.beam(Zinc,p.point({0,6+y,-.95}),p.point({0,6+y,.84}),.093,.094);
+                }
+                // The outer mast of the second line sits beyond the
+                // railing. Weld a seat and knee to the plate girder.
+                if(i%5==0 && side>0){
+                    m.beam(Iron,a.point({0,17.,-1.14}),a.point({0,19.78,-1.14}),1.1,.44);
+                    m.beam(Zinc,a.point({0,17.38,-2.83}),a.point({0,19.2,-1.21}),.34,.31);
+                    m.beam(Concrete,a.point({0,19.15,-.96}),a.point({0,19.15,-.43}),.72,.71);
                 }
             }
         }

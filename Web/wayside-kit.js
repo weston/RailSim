@@ -2,6 +2,8 @@ import { plotIndex } from './route-profile.js';
 import * as T from 'three';
 import { islandMesh, cropMesh, graniteMesh, balloonMesh, duneMesh } from './wayside-land.js';
 import { vapour } from './wayside-mist.js';
+import { craneWing } from './wayside-cranes.js';
+import { scenicHaze } from './scenery-fog.js';
 
 // The route root uses metres, X along the railway, Y to the left and Z up.
 // Road frames come from the same C++ spline that places wheels and sleepers.
@@ -104,13 +106,13 @@ class Lot {
     this.plot.put('box', color);
   }
   tree(x, y, z, h, species = 1, season = 0) {
-    const { plots, growth, random } = this.plot;
+    const { plots, growth, foliage } = this.plot;
     plots.push(this.x + x * this.c - y * this.s, this.y + x * this.s + y * this.c, this.z + z);
     growth.push(
       h,
       h * [0.44, 0.89, 1.18, 0.56][species],
-      16 * season + 4 * species + Math.floor(4 * random()),
-      random(),
+      16 * season + 4 * species + Math.floor(4 * foliage()),
+      foliage(),
     );
   }
 }
@@ -128,6 +130,7 @@ export function waysideKit(woods) {
     granite: graniteMesh(),
     balloon: balloonMesh(),
     dune: duneMesh(),
+    wing: craneWing(),
   };
   for (const geo of Object.values(shapes))
     if (!geo.attributes.color)
@@ -137,6 +140,7 @@ export function waysideKit(woods) {
       );
   const material = new T.MeshStandardMaterial({
     name: 'Wayside',
+    transparent: true,
     vertexColors: true,
     roughness: 0.76,
     metalness: 0.042,
@@ -192,21 +196,7 @@ export function waysideKit(woods) {
       totalEmissiveRadiance+=uLate*vec3(.44,.25,.108)*lamp*blue;
     `,
       );
-    // Screen-door the last few pixels of distant details before their
-    // streaming cell leaves the window. Do not fog a whole island white.
-    shader.fragmentShader = shader.fragmentShader.replace(
-      '#include <fog_fragment>',
-      `
-      #ifdef USE_FOG
-        float weather=1.-smoothstep(398.,540.,fogFar);
-        float fogWeight=smoothstep(fogNear,fogFar,vFogDepth);
-        float edge=smoothstep(fogFar*.75,fogFar,vFogDepth);
-        if(edge>0. && grain(floor(gl_FragCoord.xy))<edge)discard;
-        vec3 haze=mix(fogColor*vec3(.72,.82,.88),fogColor,weather);
-        gl_FragColor.rgb=mix(gl_FragColor.rgb,haze,fogWeight*(.45+.55*weather));
-      #endif
-    `,
-    );
+    shader.fragmentShader = shader.fragmentShader.replace('#include <fog_fragment>', scenicHaze);
   };
   return {
     material,
@@ -221,12 +211,23 @@ export function waysideKit(woods) {
         spacing = shift.tracks === 2 ? 12 : 0;
       const length = shift.km * 1000;
       const block = plotIndex(shift, id);
+      const seed = Math.imul(block + 11, 147001) ^ Math.imul(shift.seed, 4541);
       const batches = [];
       const vents = [],
         plumes = [];
       let bins;
       function batch(parent) {
-        bins = { box: [], oval: [], drum: [], rocky: [], crop: [], granite: [], balloon: [], dune: [] };
+        bins = {
+          box: [],
+          oval: [],
+          drum: [],
+          rocky: [],
+          crop: [],
+          granite: [],
+          balloon: [],
+          dune: [],
+          wing: [],
+        };
         batches.push([parent, bins]);
       }
       batch(group);
@@ -238,7 +239,13 @@ export function waysideKit(woods) {
         travel(s) {
           return reverse ? length - block * 160 - s : block * 160 + s;
         },
-        random: randomStream(Math.imul(block + 11, 147001) ^ Math.imul(shift.seed, 4541)),
+        random: randomStream(seed),
+        foliage: randomStream(seed ^ 0x5f3749db),
+        // Optional detail has a private sequence. Omitting a row of
+        // containers, a house or a fruit must not move the next landmark.
+        fork() {
+          return randomStream(Math.imul(plot.random() * 4294967296, 0x9e3779b1) ^ 0x41ec56ad);
+        },
         plots: [],
         growth: [],
         put(type, color) {
@@ -303,6 +310,8 @@ export function waysideKit(woods) {
               if (!data.length) continue;
               const count = data.length / 19;
               const mesh = new T.InstancedMesh(shapes[name], material, count);
+              mesh.name = name;
+              mesh.renderOrder = -4;
               mesh.userData.shared = true;
               mesh.castShadow = mesh.receiveShadow = true;
               mesh.instanceColor = new T.InstancedBufferAttribute(new Float32Array(count * 3), 3);

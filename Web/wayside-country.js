@@ -6,7 +6,8 @@ const grape = [0x537627, 0x67962b, 0x8a9d34, 0x719337, 0x477627];
 // The level fruit tables around Katsunuma sit above rows of bare trunks.
 // Lower plots step down the basin side, leaving views across the canopies.
 export function vineyard(p, side) {
-  const r = p.random;
+  const r = p.random,
+    fruit = p.fork();
   for (let i = 0; i < 20; i++) {
     if (i === 7 || i === 15) continue;
     const f = p.at(i * 8 + 4, side * 23.7, -3.64, side < 0 ? Math.PI : 0);
@@ -21,7 +22,8 @@ export function vineyard(p, side) {
         const x = 2.55 * k - 2.53;
         f.oval(x, y, 2.25 + r() * 0.36, 2.34, 2.97, 0.8 + r() * 0.73, tone);
         if (j === -1 && !p.compact)
-          for (let u = 0; u < 3; u++) f.oval(x + r(), y - 1.14, 1.68 - r() * 0.5, 0.16, 0.16, 0.31, 0x4d345a);
+          for (let u = 0; u < 3; u++)
+            f.oval(x + fruit(), y - 1.14, 1.68 - fruit() * 0.5, 0.16, 0.16, 0.31, 0x4d345a);
       }
       const g = p.at(i * 8 + 4, side * (142 + 19 * j), -12.5);
       g.oval(0, 0, 1.56, 5, 8.4, 2.49, tone);
@@ -76,61 +78,5 @@ export function rockNet(p, s, side) {
       v.box(0, y, z, 5.1, 0.39, 0.31, 0xb5b5aa);
       v.beam(-2.5, y, z, 2.5, y + 1.73, z + 2.33, 0.071, iron);
     }
-  }
-}
-
-const white = 0xfffef6,
-  black = 0x20252c;
-function head(f, x, z) {
-  f.oval(x, 0, z, 0.158, 0.12, 0.119, white);
-  f.oval(x, 0, z + 0.078, 0.113, 0.104, 0.071, 0xcf2420);
-  f.beam(x + 0.053, 0, z, x + 0.4, 0, z - 0.028, 0.063, 0x80735a, 0.059);
-}
-function crane(f, i) {
-  f.oval(0, 0, 0.93, 0.54, 0.284, 0.31, white);
-  f.oval(-0.29, 0, 0.86, 0.31, 0.29, 0.26, black);
-  f.oval(0.04, 0, 0.966, 0.47, 0.295, 0.277, white);
-  for (const side of [-1, 1]) {
-    f.beam(side * 0.113, 0, 0.84, side * 0.09, side * 0.065, 0.35, 0.049, black);
-    f.beam(side * 0.09, side * 0.065, 0.35, side * 0.14, side * 0.095, -0.1, 0.036, black);
-  }
-  const z = i ? 1.53 : 1.86;
-  f.beam(0.32, 0, 0.97, 0.169, 0, 1.36, 0.17, black);
-  f.beam(0.169, 0, 1.35, 0.386, 0, z, 0.124, black);
-  head(f, 0.43, z);
-}
-export function tancho(p, s, side) {
-  for (let i = 0; i < 4; i++) {
-    const f = p.at(s + i * 2.15, side * (6.46 + (i % 2) * 2.26), -1.3, i * 0.633 + 0.43);
-    crane(f, i % 2);
-  }
-}
-
-// Long black necks, red crowns, extended legs and black secondaries.
-// A staggered line, with different wing positions for each bird.
-export function flight(p, s) {
-  for (let j = -2; j <= 2; j++) {
-    const f = p.at(s + Math.abs(j) * 6, 0, 5.7 + Math.sin(j) * 0.55, 1.17);
-    const offset = j * 3.7;
-    p.moving(
-      f,
-      (g) => {
-        g.oval(0, 0, 0, 0.64, 0.23, 0.21, white);
-        g.beam(0.4, 0, 0, 1.21, 0, 0.14, 0.125, black);
-        head(g, 1.28, 0.14);
-        for (const side of [-1, 1]) {
-          g.beam(-0.4, 0.076 * side, 0, -1.21, side * 0.082, -0.08, 0.047, black);
-          g.beam(-0.1, 0, 0, 0, side * 0.81, 0.33, 0.62, white, 0.12);
-          g.beam(-0.19, 0.05 * side, 0.07, -0.37, side * 0.96, 0.31, 0.42, black, 0.092);
-          g.beam(0, 0.76 * side, 0.33, -0.3, 1.43 * side, 0.17, 0.46, white, 0.087);
-        }
-      },
-      (node, t, a) => {
-        const travel = offset + 29 * Math.sin(t * 0.235);
-        node.position.set(a.x + travel * a.c, a.y + travel * a.s, a.z + 0.42 * Math.cos(t * 0.93 + j));
-        node.rotation.order = 'ZYX';
-        node.rotation.x = 0.11 * Math.sin(t * 2.2 + j * 0.55);
-      },
-    );
   }
 }

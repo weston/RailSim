@@ -4,9 +4,11 @@ import { kansaiAreas, kansaiSights } from './wayside-kansai.js';
 import { chubuAreas, chubuSights } from './wayside-chubu.js';
 import { hokkaidoAreas, hokkaidoSights } from './wayside-hokkaido.js';
 import { waysideKit } from './wayside-kit.js';
-import { houses, footbridge, waterfront, hanging } from './wayside-town.js';
+import { houses, footbridge, waterfront } from './wayside-town.js';
+import { hanging } from './wayside-monorail.js';
 import { yard, crane, ship, gantry, towpath } from './wayside-port.js';
-import { vineyard, greenhouse, winery, rockNet, tancho, flight } from './wayside-country.js';
+import { vineyard, greenhouse, winery, rockNet } from './wayside-country.js';
+import { tancho, flight } from './wayside-cranes.js';
 import { island, seto, tama } from './wayside-bridges.js';
 import { northernAreas, northernSights } from './wayside-north.js';
 

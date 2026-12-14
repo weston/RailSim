@@ -1,0 +1,118 @@
+// Chiba Urban Monorail. An open Warren truss carries the paired
+// suspended beams across the Sōbu tracks. All dimensions in metres.
+const enamel = 0xe2edf1,
+  zinc = 0x9faeb4,
+  dark = 0x314354,
+  glass = 0x315569;
+const steel = 0x74818c,
+  band = 0x1279ab,
+  amber = 0xf4b73c;
+
+function concourse(f) {
+  f.box(0, 0, 4.27, 41, 18.2, 1.16, steel);
+  f.box(0, 0, 6.38, 39.1, 16.74, 3.21, glass);
+  f.box(0, 0, 8.67, 41, 18.8, 1.41, enamel);
+  f.box(0, 0, 17.63, 43, 19.8, 1.21, enamel);
+  f.box(0, 0, 18.54, 32, 9.74, 1.46, zinc);
+  for (const side of [-1, 1]) {
+    f.box(0, side * 6.66, 9.76, 40, 5.02, 0.86, zinc);
+    f.box(0, side * 4.66, 10.21, 40, 0.39, 0.07, amber);
+    f.box(0, side * 8.72, 13.37, 41, 0.33, 7.5, glass);
+    for (const h of [10.43, 15.68]) f.box(0, side * 8.97, h, 41.26, 0.38, 2.46, enamel);
+    f.box(0, side * 9.21, 11.36, 41.26, 0.18, 0.49, band);
+    for (let j = -6; j <= 6; j++) {
+      const x = 3.21 * j;
+      f.box(x, side * 8.94, 13.32, 0.17, 0.19, 5.4, zinc);
+      f.box(x, side * 8.4, 6.5, 0.19, 0.21, 3.52, zinc);
+      if (j % 2 === 0) f.box(x, side * 6.87, 5.26, 0.7, 0.74, 12.5, zinc);
+    }
+    for (const x of [-19, 19]) {
+      f.box(x, side * 6.6, 15.63, 0.67, 5.32, 2.84, enamel);
+      f.box(x, side * 6.55, 14.76, 0.71, 4.32, 0.49, band);
+    }
+    f.beam(-9, 11 * side, 4.27, 2, 11 * side, -0.55, 3.63, steel, 0.84);
+    for (const d of [-1, 1])
+      f.beam(-9, 11 * side + d * 1.65, 5.04, 2, 11 * side + d * 1.65, 0.22, 0.22, enamel, 1.63);
+  }
+}
+
+function crossing(f) {
+  for (const side of [-1, 1]) {
+    const y = 5.52 * side;
+    f.box(0, y, 13.69, 76.6, 0.61, 0.74, steel);
+    f.box(0, y, 20.31, 76.6, 0.62, 0.92, enamel);
+    for (let j = 0; j < 12; j++) {
+      const x = (j * 76) / 12 - 38;
+      f.beam(x, y, j % 2 ? 20.33 : 13.63, x + 76 / 12, y, j % 2 ? 13.63 : 20.33, 0.52, enamel, 0.53);
+      if (j % 2 === 0) {
+        f.box(x, 0, 19.97, 0.48, 11.52, 0.59, zinc);
+        f.box(x, y, 16.92, 0.37, 0.44, 6.84, zinc);
+        f.box(x, y, 13.81, 1.41, 0.84, 1.22, steel);
+        f.beam(x, y, 15.73, x, side * 3.39, 15.73, 0.84, zinc, 0.89);
+      }
+    }
+    for (let j = -8; j < 9; j++) f.box(j * 4.72, y, 14.28, 0.12, 0.12, 1.55, enamel);
+    f.box(0, y, 15.06, 76, 0.1, 0.11, enamel);
+  }
+}
+
+export function hanging(p, s) {
+  // The bogies run *inside* a paired box beam, with the floor clear of
+  // the railway's contact wires. The direction of the crossing is oblique.
+  const f = p.centre(s).offset(0, 0, 0, 1.06);
+  crossing(f);
+  for (const side of [-1, 1]) {
+    const stop = f.offset(side * 82, 0, 0, side < 0 ? Math.PI : 0);
+    concourse(stop);
+    const street = f.offset(side * 68, 0, -0.92);
+    street.box(0, 0, 0.18, 66, 10, 0.16, 0x4b5056);
+    for (const d of [-1, 1]) {
+      street.box(0, 4.28 * d, 0.28, 66, 0.19, 0.05, enamel);
+      for (let i = -3; i <= 3; i++) {
+        street.box(i * 9, 1.55 * d, 0.28, 4, 0.12, 0.04, enamel);
+      }
+    }
+  }
+  for (let j = -2; j <= 2; j++) {
+    const x = j * 38;
+    for (const y of [-2.4, 2.4]) {
+      const end = Math.abs(j) === 2;
+      const offset = end ? x + Math.sign(j) * 4 : x,
+        length = end ? 46.05 : 38.05;
+      f.box(offset, y, 15.6, length, 1.79, 2.39, 0xb9c2c3);
+      f.box(offset, y, 14.36, length, 0.58, 0.16, 0x404e58);
+      for (let k = -18; k < 19; k += 4) f.box(x + k, y, 15.56, 0.16, 2.04, 2.65, zinc);
+    }
+    if (j) {
+      f.drum(x, 0, 6.55, 0.74, 16, 0x949b9f);
+      f.box(x, 0, 17.56, 2.4, 10.5, 1.5, enamel);
+      for (const side of [-1, 1]) f.box(x, side * 4.79, 15.87, 1.38, 1, 4.5, zinc);
+    }
+  }
+  const anchor = f.offset(0, -2.4, 0);
+  const event = p.travel(s) - 164;
+  p.moving(
+    anchor,
+    (g) => {
+      for (const i of [-1, 1]) {
+        const car = g.offset(i * 7.5, 0, 0);
+        car.box(0, 0, 11.92, 14.77, 2.93, 3.55, 0x1878d6);
+        car.box(0, 0, 10.23, 14.6, 2.78, 0.37, 0x193c78);
+        car.box(0, 0, 12.08, 14.96, 2.967, 1.94, 0x10263c);
+        car.box(0, 0, 11.04, 14.91, 3, 0.147, 0xb9f0ff);
+        car.box(0, 0, 13.49, 14.82, 3, 0.32, 0x49c2fc);
+        for (let k = -3; k <= 3; k++) car.box(k * 2.03, 0, 12.11, 0.15, 3, 1.97, 0x1a60ad);
+        for (const side of [-1, 1]) {
+          car.box(side * 4.93, 0, 14.15, 1.44, 0.64, 1.43, dark);
+          car.box(side * 3.15, 0, 11.86, 1.56, 3.03, 3.05, 0x125fbd);
+          car.box(side * 3.15, 0, 12.13, 1.21, 3.05, 1.49, glass);
+          car.box(i * 7.46, 0.84 * side, 11.08, 0.14, 0.53, 0.24, 0xffedb8);
+        }
+      }
+    },
+    (node, time, a, position = event) => {
+      const x = 82 * Math.tanh((position - event) / 342);
+      node.position.set(a.x + x * a.c, a.y + x * a.s, a.z);
+    },
+  );
+}

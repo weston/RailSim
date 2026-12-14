@@ -37,7 +37,7 @@ export function container(f, x, y, z, color, detail) {
 }
 
 export function yard(p, side, tracks) {
-  const r = p.random;
+  const r = p.fork();
   for (let row = 0; row < (p.compact ? 3 : 5); row++) {
     const distance = 11 + row * 5.6;
     for (let j = 0; j < 8; j++) {

@@ -8,10 +8,11 @@ const leaf = 0x4e7838,
   red = 0xad3f32;
 
 export function grove(p, side, start = 48, conifer = false) {
-  const n = p.compact ? 47 : 80;
+  const n = p.compact ? 47 : 80,
+    r = p.fork();
   for (let j = 0; j < n; j++) {
-    const f = p.at(p.random() * 160, side * (start + p.random() * 48), -1.2);
-    f.tree(0, 0, 0, 7 + p.random() * 13, conifer ? 0 : j % 3);
+    const f = p.at(r() * 160, side * (start + r() * 48), -1.2);
+    f.tree(0, 0, 0, 7 + r() * 13, conifer ? 0 : j % 3);
   }
 }
 export function windbreak(p, s, side) {
@@ -37,10 +38,11 @@ export function produce(p, kind) {
         f.box(x, 0, 0.28, 1.19, 37.1, 0.46, leaf);
         if (flower) {
           f.box(x, 0, 0.67, 1.13, 36.1, 0.28, tone);
+          const r = p.fork();
           if (!p.compact || k % 2 === 0)
             for (let q = 0; q < 5; q++) {
-              const a = x + 0.81 * (p.random() - 0.5),
-                b = side * (-18.5 + 1.31 * p.random());
+              const a = x + 0.81 * (r() - 0.5),
+                b = side * (-18.5 + 1.31 * r());
               f.drum(a, b, 0.41, 0.038, 0.85, leaf);
               f.oval(a, b, 0.86, 0.18, 0.19, 0.22, tone);
             }
@@ -61,11 +63,11 @@ export function polyhouse(p, s, side) {
 }
 
 export function orchard(p, kind) {
-  const apple = kind === 'apples',
-    r = p.random;
+  const apple = kind === 'apples';
   for (const side of [-1, 1]) {
     for (let i = 0; i < 20; i++) {
-      const f = p.at(4 + i * 8, side * 14, -1);
+      const f = p.at(4 + i * 8, side * 14, -1),
+        r = p.fork();
       for (let row = 0; row < (p.compact ? 2 : 4); row++) {
         const y = row * 8.4 * side;
         const h = 2.83 + r() * 0.75;

@@ -97,11 +97,12 @@ function canola(p) {
       const f = p.at(8 + k * 16, side * 47, -0.97);
       const color = [0xffcf11, 0xf7be0a, 0xffd122, 0xebb70c][k % 4];
       f.solid('crop', 0, 0, 0, 17.03, 66, 1.31, color);
+      const bloom = p.fork();
       for (let j = 0; j < (p.compact ? 54 : 96); j++) {
-        const y = -side * (32.2 - 3 * r());
-        const x = r() * 16 - 8;
-        f.tree(x, y, 0.03, 1.27 + r() * 0.71, 3, 4);
-        if (j % 3 === 2) f.oval(x, y, 1.21 + r() * 0.17, 0.19, 0.19, 0.22, 0xffcc16);
+        const y = -side * (32.2 - 3 * bloom());
+        const x = bloom() * 16 - 8;
+        f.tree(x, y, 0.03, 1.27 + bloom() * 0.71, 3, 4);
+        if (j % 3 === 2) f.oval(x, y, 1.21 + bloom() * 0.17, 0.19, 0.19, 0.22, 0xffcc16);
       }
     }
     for (let i = 0; i < 12; i++) p.at(i * 13, side * (99 + 3 * r()), -1).tree(0, 0, 0, 15 + r() * 5, 0);
@@ -139,9 +140,10 @@ export function snowFence(p) {
 function prairie(p) {
   const r = p.random;
   for (const side of [-1, 1]) {
+    const grass = p.fork();
     for (let i = 0; i < (p.compact ? 140 : 240); i++) {
-      const f = p.at(r() * 160, side * (7.5 + r() * 49), -1);
-      f.tree(0, 0, 0, 0.73 + r() * 1.6, 3, i % 4 === 0 ? 4 : 3);
+      const f = p.at(grass() * 160, side * (7.5 + grass() * 49), -1);
+      f.tree(0, 0, 0, 0.73 + grass() * 1.6, 3, i % 4 === 0 ? 4 : 3);
     }
     for (let j = 0; j < 19; j++) {
       const f = p.at(r() * 160, side * (11 + r() * 39), -1);

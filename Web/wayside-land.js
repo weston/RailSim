@@ -46,7 +46,8 @@ export function islandMesh() {
 
 export function crag(f, rx, ry, height) {
   f.solid('rocky', 0, 0, 0, rx, ry, height, 0xffffff);
-  const r = f.plot.random;
+  const r = f.plot.fork(),
+    stone = f.plot.random;
   const n = Math.ceil(rx * (f.plot.compact ? 1.8 : 3.9));
   for (let j = 0; j < n; j++) {
     const [x, y, z] = relief(0.86 * Math.sqrt(r()), r() * tau);
@@ -55,8 +56,8 @@ export function crag(f, rx, ry, height) {
   }
   for (let i = 0; i < 14; i++) {
     const [x, y] = relief(0.975, (i * tau) / 14);
-    const a = rx * (0.021 + r() * 0.044);
-    f.oval(x * rx, y * ry, -0.23 * a, 1.26 * a, a, a * r(), i % 3 === 0 ? 0x968e82 : 0x746f67);
+    const a = rx * (0.021 + stone() * 0.044);
+    f.oval(x * rx, y * ry, -0.23 * a, 1.26 * a, a, a * stone(), i % 3 === 0 ? 0x968e82 : 0x746f67);
   }
 }
 
