@@ -264,6 +264,9 @@ export async function highlands() {
 export function horizon(scene, sky, { map, japan, fuji, peaks, shortHeights }) {
   const uniforms = {};
   const bind = (name, value) => (uniforms[name] = { value });
+  // The equirectangular sky drifts through the longitude seam. Allow
+  // linear filtering across it, even when looking back after a long run.
+  sky.wrapS = T.RepeatWrapping;
   bind('uSky', sky);
   bind('uLand', japan);
   const summit = bind('uSummit', fuji);

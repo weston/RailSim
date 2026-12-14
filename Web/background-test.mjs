@@ -16,7 +16,15 @@ export async function backgroundChecks(page, engine) {
     renderer.toneMappingExposure = 0.92;
     const camera = new T.PerspectiveCamera(24, w / h, 0.035, 1650);
     const gl = renderer.getContext();
-    const sky = new T.DataTexture(new Uint8Array([176, 204, 223, 255]), 1, 1);
+    // A panorama with distinguishable clouds. A solid texture would hide
+    // stretching at the longitude seam when the Outside camera faces back.
+    const strip = new Uint8Array(64 * 4);
+    for (let i = 0; i < 64; i++) {
+      const shade = 125 + Math.round(112 * Math.sin((i * Math.PI) / 32));
+      strip.set([shade, shade, shade, 255], i * 4);
+    }
+    const sky = new T.DataTexture(strip, 64, 1);
+    sky.minFilter = sky.magFilter = T.LinearFilter;
     sky.needsUpdate = true;
     scene.fog = new T.Fog(0xd1e3f2, 90, 705);
     const light = new T.DirectionalLight(0xffedcf, 2.54);
@@ -46,7 +54,7 @@ export async function backgroundChecks(page, engine) {
         .multiplyScalar(compact ? -1 : 1);
       const metre = 2240;
       const road = (i) => [0, 0, Math.sin(0.15 * i) * 22, -0.4 * i];
-      function draw(position, eye = metre, wall = 0) {
+      function draw(position, eye = metre, wall = 0, elapsed = 5) {
         const origin = Math.floor(position / 160) * 160;
         pose[1] = position;
         pose[15] = position - origin;
@@ -59,7 +67,7 @@ export async function backgroundChecks(page, engine) {
         block.quaternion.copy(camera.quaternion);
         const state = { shift, position };
         ranges.sync(state, compact, road);
-        ranges.update(state, pose, light, 5);
+        ranges.update(state, pose, light, elapsed);
         ranges.render(renderer, camera, pose, compact);
         const pixels = new Uint8Array(w * h * 4);
         gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
@@ -81,8 +89,14 @@ export async function backgroundChecks(page, engine) {
         moving = draw(metre + 20, metre + 20),
         near = draw(metre, metre, 220),
         far = draw(metre, metre, scene.fog.far + 65);
+      axis.set(-1, 0.65, 0).normalize();
+      const period = 1 / 0.00045;
+      const cloud = (turns) => draw(metre, metre, 0, (turns + 0.08) * period);
+      const opening = cloud(0);
       rows.push({
         compact,
+        skyMotion: diff(opening, cloud(0.5)),
+        skyReturn: diff(opening, cloud(1)),
         rebase: diff(still, before),
         drift: diff(still, after),
         motion: diff(still, moving),
@@ -98,6 +112,7 @@ export async function backgroundChecks(page, engine) {
     assert.ok(row.rebase < 4 && row.drift < 4, info);
     assert.ok(row.motion > 200 && row.local > 45000, info);
     assert.ok(row.unload < 4, info);
+    assert.ok(row.skyMotion > 32000 && row.skyReturn < 4, info);
   }
   console.log(engine, 'stationary hills, camera parallax and scenery removal passed', JSON.stringify(rows));
 }
