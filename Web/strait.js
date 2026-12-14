@@ -93,7 +93,11 @@ export function strait(core, root, model, base, scene, sun, canopy, renderer, ca
   function camera(cam, s) {
     const wide = active ? Math.abs(cam.position.z + origin[1]) : 0;
     cam.far = active ? 6150 : 1650;
-    cam.near = active && s.view === 6 ? T.MathUtils.clamp(wide * 0.0025, 0.07, 1.53) : 0.035;
+    // The Outside view looks back from 22–25 m. Give the depth buffer
+    // more precision for thin window frames and distant bridge stays.
+    // Keep the original near plane for the cab and full survey.
+    cam.near = s.shift?.scenery && s.view === 3 ? 0.35 : 0.035;
+    if (active && s.view === 6) cam.near = T.MathUtils.clamp(wide * 0.0025, 0.07, 1.53);
     if (!active) return 0;
     const x = run.reverse ? 72000 - s.position : s.position;
     const open = T.MathUtils.smoothstep(Math.min(x - 30240, 44800 - x), 0, 920);

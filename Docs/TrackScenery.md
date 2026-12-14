@@ -124,7 +124,9 @@ On Kokura → Hakata, count the three white stoves beside the dark ironwork. The
 
 On Tokyo → Chiba the cars hang from paired runways. On the Hiroshima → Hakata short ride, a four-car monorail rides astride one of two beams. Watch it leave the curved canopy and enter the larger building opposite. On the return trip, look above the approaching Shinkansen.
 
-[Station photographs from Kokura](https://www.mjws.org/in-kitakyushu-newkokura.html) and [the JR station view](https://trainfrontview.sakura.ne.jp/ssj/kokura.htm) informed the two station silhouettes. The real route runs out of the station towards Heiwadori. The game brings this crossing in front of the windscreen. A [mesh check](../Web/route-monorail-checks.mjs) follows all eight wheelsets and checks the clearance between the beam and the skirts.
+[Station photographs from Kokura](https://www.mjws.org/in-kitakyushu-newkokura.html) and [the JR station view](https://trainfrontview.sakura.ne.jp/ssj/kokura.htm) informed the two station silhouettes. The real route runs out of the station towards Heiwadori. The game brings this crossing in front of the windscreen. A [mesh check](../Web/route-monorail-checks.mjs) follows all eight wheelsets and checks the clearance between the beam and the skirts. At Chiba it follows the supports inside both overhead beams and checks that the glass and doors have separate openings.
+
+In Outside the camera normally looks towards a point in the first car, 22 to 25 metres away. On short rides that leaves room for a 35 cm near plane, giving distant windows and cables more depth precision. The [clipping check](../Web/route-depth-checks.mjs) renders the space between the old and new near planes as the train moves. It also makes a longer control draw at departure to confirm that the test can see nearby geometry. The cab and full-length trips retain their original depth range.
 
 ## The entrance at Ikura
 
@@ -188,6 +190,10 @@ The turn out of Asahikawa opens onto the family of flower bears at [Kitasaito Ga
 
 Between Kushiro and Shibecha, watch the shallow snow between the rails. Groups of sleepers emerge on both sides of the river and the raised drifts leave the flangeways open. The same snow sits on the same sleepers on the way back. The birds keep their height above the rails and cross farther ahead so their wings are visible through the top of the windscreen. See [Seiya Nakai’s winter photographs of the line](https://www.sanyo-chemical.co.jp/magazine/wp/wp-content/uploads/2021/02/no524yurutetsu.pdf#page=2) and the [national park’s guide to winter birds](https://www.env.go.jp/nature/nationalparks/list/kushiro-shitsugen/try/course/01/).
 
+## How to check that the mountains stay put
+
+The [horizon test](../Web/route-horizon-checks.mjs) reads the sky and terrain before the local railway draws over them. A camera remains twelve metres high at the midpoint of the ticket while the train moves from near departure to an open stretch near halfway and then to the approach at the far end. The camera and the track share the same change of coordinates every 160 metres. The distant landscape should stay still throughout. Moving the camera sideways by 160 metres must change the view.
+
 ## How to read the track diagrams
 
 The [regional diagrams](TrackChecklist.md) show heading, elevation and spacing along the same ticket. The [plotter](../Web/route-traces.mjs) samples the native railway every eight metres and measures the shift of the formation centre. At Kyoto the two local lines use the [turnout curve](../Source/kaitrain2/Core/LocalLines.cpp) between the outside tracks. A dashed line can disappear underneath the solid one where the two versions agree. Shading marks spans, bores, intermediate platforms and crossings on the new alignment.
@@ -204,9 +210,16 @@ Scripts/web.sh build
 Scripts/web.sh test-rides
 source BuildLocal/emsdk/emsdk_env.sh
 export PLAYWRIGHT_BROWSERS_PATH="$PWD/BuildLocal/playwright"
+node Web/route-horizon-checks.mjs
+node Web/route-depth-checks.mjs
+node Web/route-sight-checks.mjs
+node Web/route-light-checks.mjs
+node Web/route-bore-checks.mjs
 BEFORE_BUILD="$BEFORE_BUILD" node Web/track-review.mjs
 BEFORE_BUILD="$BEFORE_BUILD" node Web/track-phone-review.mjs
 OUT=Docs/Captures/Track BEFORE_BUILD="$BEFORE_BUILD" node Web/route-traces.mjs
 ```
+
+For the browser checks, use `BROWSER=webkit` with `DEVICE=phone`, `DEVICE=landscape` or `DEVICE=ipad` to exercise a touch layout. These use desktop WebKit with an emulated viewport.
 
 Use `(cd Docs/Captures/Track && shasum -a 256 -c SHA256SUMS)` on a clean checkout to verify the stored sheets. Fresh renders can differ with browser, graphics hardware and fonts.
