@@ -138,57 +138,97 @@ export function matcha(p) {
     grove(p, side, 77);
   }
 }
-function sika(f, male, headDown) {
-  const dark = 0x312620;
-  f.oval(0, 0, 1.15, 1.09, 0.44, 0.52, buff);
+// A closer group on the lawn and a few grazing behind them. A broadside
+// outline reads through the windscreen, even with the upright poles in view.
+const herd = [
+  // Along, away from the fence, bearing, stag, grazing
+  [-23.1, 2.64, 1.23, true, false],
+  [-19.3, 5.85, 0.54, false, true],
+  [-16.1, 3.17, 2.26, false, false],
+  [-8.7, 9.77, -0.64, false, false],
+  [-5.1, 6.92, -1.37, false, true],
+  [-2.4, 2.91, 1.72, true, true],
+  [1.9, 4.05, 1.21, false, false],
+  [4.9, 8.51, 2.62, false, true],
+  [13.7, 3.64, 1.81, false, true],
+  [17.5, 2.72, 1.43, true, false],
+  [22.2, 3.92, -0.86, false, false],
+];
+// The native wayside already supplies the railway fence on both sides.
+const fence = 5.78,
+  coat = 0xc87d3d,
+  dark = 0x312620;
+
+function neck(f, male, down) {
+  const lift = down ? -0.63 : 0.81;
+  f.beam(0, 0, 0, 0.56, 0, lift, 0.48, coat, 0.58);
+  const h = f.offset(0.63, 0, lift);
+  h.oval(0, 0, 0, 0.39, 0.33, 0.39, coat);
+  h.oval(0.34, 0, -0.16, 0.34, 0.23, 0.19, 0xd7a168);
+  h.oval(0.61, 0, -0.19, 0.126, 0.19, 0.126, dark);
+  for (const d of [-1, 1]) {
+    h.oval(0.19, 0.29 * d, 0.04, 0.091, 0.063, 0.087, dark);
+    h.beam(-0.12, 0.16 * d, 0.19, -0.22, 0.59 * d, 0.53, 0.16, coat, 0.24);
+    if (male) {
+      h.beam(-0.12, 0.18 * d, 0.22, -0.35, 0.41 * d, 1.18, 0.13, wood);
+      h.beam(-0.31, 0.36 * d, 0.8, -0.06, 0.54 * d, 1.32, 0.084, wood);
+      h.beam(-0.25, 0.29 * d, 0.53, 0.13, 0.49 * d, 0.77, 0.091, wood);
+    }
+  }
+}
+function sika(f, male, grazing, location) {
+  f.oval(0, 0, 1.15, 1.09, 0.44, 0.52, coat);
   f.oval(-0.91, 0, 1.15, 0.26, 0.4, 0.37, white);
-  f.oval(-1.04, 0, 1.38, 0.17, 0.17, 0.31, buff);
-  const dz = headDown ? -0.62 : 0.73;
-  f.beam(0.61, 0, 1.27, 1.14, 0, 1.21 + dz, 0.46, buff, 0.56);
-  const h = f.offset(1.22, 0, 1.27 + dz);
-  h.oval(0, 0, 0, 0.39, 0.31, 0.38, buff);
-  h.oval(0.34, 0, -0.16, 0.34, 0.23, 0.19, 0xb78d5f);
-  h.oval(0.61, 0, -0.19, 0.12, 0.19, 0.126, dark);
+  f.oval(-1.04, 0, 1.38, 0.17, 0.17, 0.31, coat);
   for (const d of [-1, 1]) {
     for (const a of [-1, 1]) {
       const x = 0.61 * a,
         y = 0.23 * d;
-      f.beam(x, y, 1.14, x - 0.13 * d, y, 0.51, 0.19, buff, 0.16);
+      f.beam(x, y, 1.14, x - 0.13 * d, y, 0.51, 0.19, coat, 0.16);
       f.beam(x - 0.13 * d, y, 0.51, x - 0.18 * d, y, 0.099, 0.11, 0x714528);
       f.oval(x - 0.18 * d, y, 0.06, 0.12, 0.093, 0.11, dark);
     }
-    h.oval(0.19, 0.274 * d, 0.04, 0.074, 0.051, 0.078, dark);
-    h.beam(-0.12, 0.16 * d, 0.19, -0.22, 0.59 * d, 0.53, 0.15, buff, 0.24);
-    if (male) {
-      h.beam(-0.12, 0.18 * d, 0.22, -0.35, 0.36 * d, 0.86, 0.09, wood);
-      h.beam(-0.31, 0.32 * d, 0.61, -0.06, 0.49 * d, 0.93, 0.06, wood);
-      h.beam(-0.25, 0.29 * d, 0.43, 0.05, 0.42 * d, 0.59, 0.07, wood);
-    }
-    for (let j = 0; j < 7; j++)
-      f.oval((j - 3) * 0.219, 0.366 * d, 1.31 + 0.11 * (j % 2), 0.057, 0.04, 0.061, white);
+    for (let j = -3; j <= 3; j++)
+      f.oval(j * 0.219, (0.397 - 0.014 * j * j) * d, 1.31 + 0.11 * (j & 1), 0.073, 0.05, 0.076, white);
   }
+  const shoulder = f.offset(0.61, 0, 1.27);
+  if (!male || !grazing) return neck(shoulder, male, grazing);
+  // One stag raises its head as the cab comes into view, then goes
+  // back to grazing. Its hooves stay in the static batch with the herd.
+  f.plot.moving(
+    shoulder,
+    (g) => neck(g, true, false),
+    (node, t, a, position = location) => {
+      const phase = Math.min(1, Math.max(0, (Math.abs(position - location) - 62) / 43));
+      node.rotation.set(0, 1.39 * phase * phase * (3 - 2 * phase), a.angle + 0.14 * Math.sin(t * 1.6), 'ZYX');
+    },
+  );
 }
 export function deerPark(p) {
   for (const side of [-1, 1]) {
-    grove(p, side, 63);
+    grove(p, side, 46, true);
     for (let i = 0; i < 8; i++) {
-      const f = p.at(i * 20 + 10, side * 8, -0.98);
-      f.box(0, 0, 0.72, 20.47, 0.19, 0.19, wood);
-      f.box(0, 0, 1.28, 20.47, 0.19, 0.19, wood);
-      for (let j = -2; j <= 2; j++) f.drum(j * 4, 0, 0.74, 0.133, 1.54, wood);
-      if (i % 2 === 0) lantern(f.offset(7, side * 4, 0));
-      f.tree(p.random() * 13 - 6, side * (35 + p.random() * 14), 0, 12 + p.random() * 11, 1, i % 2 ? 2 : 0);
+      const f = p.at(i * 20 + 10, side * fence, -0.98);
+      // The line of lanterns runs along the path behind the grazing lawn.
+      for (const x of [-5, 5]) lantern(f.offset(x, side * 15.25, 0));
+      f.tree(
+        p.random() * 13 - 6,
+        side * ((side > 0 ? 39 : 21) + p.random() * 11),
+        0,
+        13 + p.random() * 9,
+        1,
+        i % 2 ? 2 : 0,
+      );
     }
   }
 }
 export function deer(p, s, side) {
-  for (let i = 0; i < 11; i++) {
-    const f = p.at(
-      s + (i - 5) * 5.85,
-      side * (11.37 + (i % 3) * 2 + p.random() * 3),
-      -0.96,
-      (side < 0 ? Math.PI : 0) + p.random() * 1.13,
-    );
-    sika(f, i % 3 === 0, i % 2 === 1);
+  const nearTown = p.start + s > 0.75 * p.length;
+  for (const [offset, verge, facing, male, grazing] of herd) {
+    if (nearTown && verge > 7) continue;
+    const x = s + (nearTown ? -offset : offset);
+    const bearing = nearTown ? Math.PI - facing : facing;
+    const f = p.at(x, side * (fence + verge), -0.96, -side * bearing);
+    sika(f, male, grazing, p.travel(x));
   }
 }

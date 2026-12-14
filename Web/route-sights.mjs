@@ -32,7 +32,7 @@ export const moments = [
   [26, 'bentenjima', 40, 39],
   [27, 'sekigahara', 34, 56],
   [28, 'casks', 35, 35],
-  [29, 'deer', 78, 15],
+  [29, 'deer', 74, 23],
   [30, 'inari', 24, 68],
   [31, 'airportSpur', 18, 56],
   [32, 'portTower', 38, 16],

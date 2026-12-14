@@ -534,6 +534,9 @@ for (const id of ids) {
         const index = Math.floor(sight.at / 160);
         const group = run.profile[run === b ? run.scenery.sections.length - 1 - index : index];
         assert.notEqual(group[2], 2, route.name + ' at ' + km + ' km buried ' + sight.kind);
+        if (sight.kind === 'deer')
+          for (const s of [sight.at - 25, sight.at + 25])
+            assert.equal(run.scenery.sections[Math.floor(s / 160)], 'deerPark', 'herd outside the lawn');
         if (sight.kind === 'boreHood')
           for (const s of [sight.at - 31, sight.at + 31]) {
             const cell = Math.floor(s / 160);

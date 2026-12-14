@@ -15,9 +15,9 @@ export const kansai = {
   },
   29: { // Tennoji, Yamato River gorge at Kamenose and Nara's park.
     focus:.65,
-    bends:[[19,8,13],[30,15,-6],[42,-2,-8],[53,-11,7],[66,5,12],[79,-6,-9]],
-    places:[[0,'city'],[10,'osakaLoop'],[29,'homes'],[40,'narrows'],[50,'river'],[60,'leftGorge'],[70,'deerPark'],[89,'town']],
-    sights:[[24,'harukas',-1],[34,'footbridge'],[45,'rapids',-1],[65,'granite',1],[76,'deer',-1],[83,'pagoda',1],[84,'deer',-1]],
+    bends:[[19,8,13],[30,15,-6],[42,-2,-8],[53,-11,7],[65,-8,12],[81,9,-9]],
+    places:[[0,'city'],[10,'osakaLoop'],[29,'homes'],[40,'narrows'],[50,'river'],[60,'leftGorge'],[68,'deerPark'],[89,'town']],
+    sights:[[24,'harukas',-1],[34,'footbridge'],[45,'rapids',-1],[65,'granite',1],[71,'deer',-1],[80,'pagoda',1],[79,'deer',-1]],
   },
   30: { // Kyoto's Inari shrine path, Uji River crossing and tea country.
     focus:.33, crossing:[56,'matcha','kuze',-1],

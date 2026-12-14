@@ -87,6 +87,10 @@ On Tokyo → Osaka, watch the right-hand window for the [tower north of Kyoto St
 
 On the other side of Tokyo, a shallow bend past the Omiya works opens a view of the steam engine in its brick shelter on the return as well. On the Kofu → Matsumoto ride the line now rounds the moat past the black keep and then the red bridge. See the [castle guide and site plan](https://www.matsumoto-castle.jp/wp/wp-content/themes/m-castle2023/img/info/pamphlet/2026/jp.pdf#page=1).
 
+## The Nara approach
+
+On Osaka → Nara, the last bend out of the Yamato gorge brings two groups of spotted deer into the cab window. A stag raises its head when a train draws near. On the return, watch the left fence as the line turns back to the river. The [Nara City deer photographs](https://narashikanko.or.jp/en/feature/deer) informed the spots, ears and forked antlers. The path of [Kasugataisha stone lanterns](https://narashikanko.or.jp/en/spot/detail_10058.html) runs behind the deer. This short ride brings the park and its festival lights up to the line. In Nara the [park is a walk from the station](https://www.japan.travel/en/spot/ma_150/).
+
 ## Watch the local reverse at Obasute
 
 Coming from Matsumoto, look left above the descending railway. A two-car local runs past the footbridge, pauses on the headshunt, changes its lights and backs towards the platform. The benches face the other way, over the flooded terraces. These [views from the train and footbridge](https://www.rail-travel.net/archives/18522) show which side the station sits on and how the real switchback works. See also [JR East’s Obasute guide](https://www.jreast.co.jp/nagano/trip/obasute/).

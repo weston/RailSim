@@ -383,6 +383,13 @@ export function shortProfile(route, km, reverse, platform = 110, mapped) {
   profile.push(profile.at(-1).slice());
   const sights = plan.sights.map(([percent, kind, side = 1]) => {
     const at = (percent * length) / 100;
+    if (kind === 'deer') {
+      // The gorge and town meet the lawn at whole cell boundaries.
+      // Leave room for the last pair of hooves on very short tickets.
+      const start = sections.indexOf('deerPark') * 160 + 25;
+      const end = (sections.lastIndexOf('deerPark') + 1) * 160 - 25;
+      return { at: Math.max(start, Math.min(end, at)), kind, side };
+    }
     if (kind === 'fujiSpan') {
       // The percentage picks the river, not the length of its companion
       // bridge. Stream one truss per cell from abutment to abutment.
