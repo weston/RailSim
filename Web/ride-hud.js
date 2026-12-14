@@ -6,23 +6,13 @@ const $ = (id) => document.getElementById(id);
 const button = (name, key, text, value = 0, cls = '', aria = text) =>
   `<button data-action="${name}" data-value="${value}" class="${cls}" aria-label="${aria}">${icon(key)}${text ? '<span>' + text + '</span>' : ''}</button>`;
 const weather = ['Day', 'Sunset', 'Night', 'Rain', 'Fog'];
-const movePad = `<div id="move-pad" aria-label="Move">${icon('up')}${icon('right')}${icon('down')}${icon('left')}
-<div class="thumb">${icon('walk')}</div></div>`;
+const movePad = `<div id="move-pad" aria-label="Move camera">${icon('up')}${icon('right')}${icon('down')}${icon('left')}
+<div class="thumb">${icon('drone')}</div></div>`;
 const hold = (key, ico, label) =>
   `<button data-hold="${key}" aria-label="${label}">${icon(ico)}<span>${label}</span></button>`;
 const touch = matchMedia('(any-pointer: coarse)').matches;
 
-function views(s) {
-  const view = (key, label, i) => button('view', key, label, i, s.view === i ? 'rr-on' : '');
-  return (
-    view('cab', 'Driver', 1) +
-    view('seat', s.design.freight ? 'Crew' : 'Passenger', 2) +
-    view('camera', 'Outside', 3) +
-    view('walk', 'Walk', 0) +
-    view('focus', 'Trackside', 4) +
-    view('drone', 'Fly', 6)
-  );
-}
+const cameras = { 1: 'Driver', 3: 'Outside', 4: 'Trackside', 6: 'Fly' };
 function options(s, muted, compact, inverted) {
   const sky = s.shift.sky,
     snow = s.shift.wetland && sky === 3;
@@ -37,7 +27,6 @@ function options(s, muted, compact, inverted) {
       inverted ? 'Drag reversed' : 'Drag normal',
       +!inverted,
     ) +
-    (s.onboard && s.position === 0 && !s.auto ? button('leave', 'walk', 'Step out') : '') +
     (s.shift.trip.full && s.auto
       ? button('warp', 'clock', s.timeScale + '× speed', { 1: 8, 8: 32, 32: 96, 96: 1 }[s.timeScale])
       : '')
@@ -53,7 +42,7 @@ function receipt(shift) {
       </div>
       ${p.first ? savings(p.cash) : '<div class="rr-pay"><b>Your money</b><b>' + yen(p.cash) + '</b></div>'}
       ${button('continue', 'return', 'Drive back to ' + shift.origin, 0, 'rr-primary')}
-      <div class="rr-options">${button('japan', 'map', 'Map') + (p.shops && p.canBuy ? button('garage', 'rail', 'Buy a train') : button('explore', 'walk', 'Step out'))}</div>
+      <div class="rr-options">${button('japan', 'map', 'Map') + (p.shops && p.canBuy ? button('garage', 'rail', 'Buy a train') : '')}</div>
     </section>`;
 }
 
@@ -61,7 +50,7 @@ export function createRideHud() {
   const mount = $('transport');
   $('ui').dataset.riding = '';
   $('panel').hidden = true;
-  let sheet = '',
+  let paused = false,
     previous = '',
     route = null;
   function refresh(s, muted, compact, inverted) {
@@ -70,58 +59,33 @@ export function createRideHud() {
     if (shift !== route) {
       route = shift;
       previous = '';
-      sheet = '';
+      paused = false;
     }
-    if (shift.done && !shift.exploring) sheet = '';
-    const key = [
-      sheet,
-      muted,
-      compact,
-      inverted,
-      s.view,
-      s.onboard,
-      s.auto,
-      shift.done,
-      shift.sky,
-      shift.exploring,
-      s.position === 0,
-      s.timeScale,
-      s.hint === 'Boarding',
-    ].join();
+    if (shift.done) paused = false;
+    const key = [paused, muted, compact, inverted, s.view, s.auto, shift.done, shift.sky, s.timeScale].join();
     if (key !== previous) {
       previous = key;
-      const walking = s.view === 0 || s.view === 6;
-      const controlling = s.onboard && !shift.done;
-      const showPrize = shift.done && !shift.exploring;
-      mount.innerHTML = showPrize
+      mount.innerHTML = shift.done
         ? receipt(shift)
         : `<div id="rr-top">
          ${button('japan', 'map', 'Map')}
          <div class="rr-journey"><b>${shift.origin}</b>${icon('right')}<b>${shift.destination}</b><i id="rr-track"></i></div>
          ${button('more', 'pause', '', 0, '', 'Pause and settings')}
        </div>
-       <div id="rr-bottom" class="${walking ? 'roam' : ''}">
+       <div id="rr-bottom" data-camera="${cameras[s.view]}">
          <div class="rr-dial"><b id="kph"></b><span>km/h</span></div>
-         ${s.onboard ? button('views', 'camera', 'View') : ''}
-         ${s.onboard && s.view === 2 && !s.design.freight ? button('places', 'seat', 'Seats') : ''}
-         ${
-           controlling
-             ? hold('horn', 'horn', s.design.steam ? 'Whistle' : 'Horn') +
-               button('journeyPower', 'pause', 'Stop', 0, 'rr-stop') +
-               button('journeyPower', 'play', 'Go', 1, 'rr-go')
-             : shift.done
-               ? button('continue', 'return', 'Return', 0, 'rr-go')
-               : button('action', 'walk', s.hint === 'Boarding' ? 'Boarding' : 'Board', 0, 'rr-go')
-         }
+         ${button('views', 'camera', 'View', 0, '', 'View, ' + cameras[s.view] + '. Switch camera')}
+         ${hold('horn', 'horn', s.design.steam ? 'Whistle' : 'Horn')}
+         ${button('journeyPower', 'pause', 'Stop', 0, 'rr-stop')}
+         ${button('journeyPower', 'play', 'Go', 1, 'rr-go')}
        </div>
-       ${walking && touch ? movePad : ''}
-       ${s.view === 6 && touch ? '<div class="rr-altitude">' + hold('rise', 'up', 'Up') + hold('lower', 'down', 'Down') + '</div>' : ''}
+       ${s.view === 6 && touch ? movePad + '<div class="rr-altitude">' + hold('rise', 'up', 'Up') + hold('lower', 'down', 'Down') + '</div>' : ''}
        ${
-         sheet
+         paused
            ? `<div class="rr-shade"><div class="rr-paused">
-         <div class="rr-heading"><h2>${sheet === 'views' ? 'Choose a view' : 'Paused'}</h2>
+         <div class="rr-heading"><h2>Paused</h2>
          ${button('dismiss', 'close', '', 0, 'rr-square', 'Close')}</div>
-         <div class="rr-controls">${sheet === 'views' ? views(s) : options(s, muted, compact, inverted)}</div>
+         <div class="rr-controls">${options(s, muted, compact, inverted)}</div>
          ${button('dismiss', 'play', 'Back to ride', 0, 'rr-primary')}
          </div></div>`
            : ''
@@ -147,27 +111,23 @@ export function createRideHud() {
     gallery: $('gallery'),
     insets: () => [0, 0],
     get settingsOpen() {
-      return !!sheet;
+      return paused;
     },
     get paused() {
-      return !!sheet;
+      return paused;
     },
     options() {
-      sheet = sheet ? '' : 'more';
+      paused = !paused;
     },
     toggle() {
-      sheet = sheet ? '' : 'views';
+      paused = !paused;
     },
     menu(name) {
-      if (['views', 'more'].includes(name)) {
-        sheet = name;
+      if (name === 'more' || name === 'dismiss') {
+        paused = name === 'more';
         return true;
       }
-      if (name === 'dismiss') {
-        sheet = '';
-        return true;
-      }
-      if (!['sound', 'quality', 'sky', 'dragDirection', 'warp'].includes(name)) sheet = '';
+      if (!['sound', 'quality', 'sky', 'dragDirection', 'warp'].includes(name)) paused = false;
       return false;
     },
   };

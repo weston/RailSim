@@ -7,6 +7,9 @@ export const fare = 100;
 export const passiveLimit = 100;
 export const minute = 60_000;
 export const firstPrice = 400;
+// The same four stops for the View button, V and the right bumper.
+export const rideViews = [1, 3, 4, 6];
+export const nextRideView = (id) => rideViews[(rideViews.indexOf(id) + 1) % rideViews.length];
 
 export function trainPrice(model) {
   if (model.code === firstTrain) return 0;
@@ -217,8 +220,7 @@ export class Rides {
     const l = this.line;
     const p = l.trip ?? { position: 0, speed: 0, view: 1, full: this.s.full };
     if (p.train !== this.s.train) {
-      delete p.place;
-      p.view = p.platform ? 0 : 1;
+      p.view = 1;
       p.speed = Math.min(this.model.speed, p.speed);
       p.train = this.s.train;
     }
@@ -238,11 +240,7 @@ export class Rides {
     // A train can still be moving for several seconds after the player
     // taps Stop. Keep their command even when leaving in that interval.
     if (typeof state.auto === 'boolean') trip.running = state.auto;
-    if (state.onboard === false && !state.position && state.view === 0) trip.platform = true;
-    else delete trip.platform;
-    if ([0, 1, 2, 3, 4, 6].includes(state.view)) trip.view = state.view;
-    if (state.seatCar >= 0) trip.place = [state.seatCar, state.seatIndex];
-    else delete trip.place;
+    if (rideViews.includes(state.view)) trip.view = state.view;
     return true;
   }
   finish(trip, now = Date.now()) {
@@ -271,7 +269,17 @@ export class Rides {
     try {
       const s = JSON.parse(data);
       if (!valid(s, this.byCode)) return null;
-      if (apply) this.s = s;
+      if (apply) {
+        // Previous releases could save a seat or a walk on the platform.
+        // Keep every line's position, braking command and purchases.
+        for (const { trip } of s.lines) {
+          if (!trip) continue;
+          if (!rideViews.includes(trip.view)) trip.view = 1;
+          delete trip.platform;
+          delete trip.place;
+        }
+        this.s = s;
+      }
       return {
         rides: s.lines.reduce((total, l) => total + l.rides, 0),
         trains: s.trains.length,

@@ -59,20 +59,21 @@ try {
       console.log('Ready', report);
       // The middles of the bridge spans are 37.5 to 62.5 percent from Tokyo.
       for (const [label, view, start] of [
-        ['cab', 1, 0],
-        ['passenger', 2, 9],
-        ['bridge', 3, 40],
-        ['arrival', 1, 76],
+        ['cab', 'Driver', 0],
+        ['trackside', 'Trackside', 9],
+        ['bridge', 'Outside', 40],
+        ['arrival', 'Driver', 76],
       ]) {
         await p.waitForFunction(
           (progress) => parseFloat(document.getElementById('rr-track')?.style.width) >= progress,
           start,
           { timeout: 60000 },
         );
-        if (start) {
+        const camera = p.locator('#rr-bottom');
+        for (let taps = 0; taps < 4 && (await camera.getAttribute('data-camera')) !== view; taps++) {
           await click('[data-action="views"]');
-          await click('[data-action="view"][data-value="' + view + '"]');
         }
+        assert.equal(await camera.getAttribute('data-camera'), view);
         const result = await p.evaluate(
           async (frames) => {
             const next = () => new Promise(requestAnimationFrame);

@@ -73,15 +73,29 @@ async function journeys(browser, url, engine, full) {
     await home('drive');
     await page.locator('#loading').waitFor({ state: 'hidden' });
     await drive('journeyPower', 1);
-    await drive('views');
-    await drive('view', 3);
-    await shot('Outside');
-    await drive('views');
-    await drive('view', 2);
-    await shot('Passenger');
-    await drive('views');
-    await drive('view', 1);
+    const camera = page.locator('#rr-bottom');
+    const spot = await page.locator('[data-action="views"]').boundingBox();
+    for (const [name, view] of [
+      ['Outside', 3],
+      ['Trackside', 4],
+      ['Fly', 6],
+      ['Driver', 1],
+    ]) {
+      await page.touchscreen.tap(spot.x + spot.width / 2, spot.y + spot.height / 2);
+      await page.locator('#rr-bottom[data-camera="' + name + '"]').waitFor();
+      assert.equal(await page.locator('.rr-shade').count(), 0);
+      const saved = (await read()).lines[0].trip;
+      assert.equal(saved.view, view);
+      assert.equal(saved.running, true);
+      await shot(name);
+    }
+    for (const key of ['2', '5', 'e']) await page.keyboard.press(key);
+    assert.equal(await camera.getAttribute('data-camera'), 'Driver');
+    await page.keyboard.press('v');
+    assert.equal(await camera.getAttribute('data-camera'), 'Outside');
+    await page.keyboard.press('1');
     await drive('more');
+    assert.equal(await page.locator('[data-action="leave"]').count(), 0);
     const at = await page.locator('#kph').textContent();
     await page.waitForTimeout(500);
     assert.equal(await page.locator('#kph').textContent(), at);
@@ -102,6 +116,7 @@ async function journeys(browser, url, engine, full) {
       }
       await page.locator('#rr-prize').waitFor({ timeout: full ? 160000 : 30000 });
       await shot('Arrival' + i);
+      assert.equal(await page.locator('[data-action="explore"]').count(), 0);
       assert.equal(await page.locator('#rr-prize h2').textContent(), end);
       const after = await read();
       assert.equal(after.lines[0].rides, i + 1);

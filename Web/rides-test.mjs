@@ -81,9 +81,27 @@ export function checkRides(models) {
   assert.equal(game.s.cash, 0);
   assert.ok(!game.build(2));
   const trip = game.start();
-  assert.ok(game.update(trip, { position: 600, speed: 160, view: 2, seatCar: 0, seatIndex: 2 }));
+  assert.ok(game.update(trip, { position: 600, speed: 160, view: 4 }));
   assert.ok(!game.swap() && !game.update(trip, { position: Infinity, speed: 0 }));
   check();
+  for (const legacy of [
+    { view: 2, place: [0, 2], running: true },
+    { view: 0, running: false },
+    { view: 0, position: 0, speed: 0, running: false, platform: true },
+  ]) {
+    const old = JSON.parse(game.save());
+    const saved = Object.assign(old.lines[1].trip, legacy);
+    assert.ok(other.read(JSON.stringify(old)));
+    assert.deepEqual(rideTrip(other).trip, {
+      position: saved.position,
+      speed: saved.speed,
+      running: saved.running,
+      train: saved.train,
+      full: saved.full,
+      view: 1,
+    });
+    assert.equal(other.s.cash, old.cash);
+  }
   assert.ok(game.chooseLine(1));
   assert.ok(game.chooseTrain('E233'));
   assert.ok(game.chooseLine(2));

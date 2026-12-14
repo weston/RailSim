@@ -54,8 +54,7 @@ export function rideTrip(book) {
     crowd: m.freight ? 0 : load,
     sky: s.sky,
     view: trip.view,
-    place: trip.place,
-    platform: !!trip.platform,
+    platform: false,
     // Older saves only recorded speed. Keep their previous behaviour.
     running: trip.running ?? trip.speed > 0,
     resumeSpeed: trip.speed,

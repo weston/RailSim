@@ -8,7 +8,9 @@ Start in Tokyo. **Drive to Yokohama** opens the cab. Tap **Go** once to start th
 
 After the first round trip, open **Trains** to choose a train or **Build** to add a station and track. Each ride earns ¥100. A full passive meter adds another ¥100 after 100 minutes on or off the device. Finishing a ride reopens the meter. Spending or reloading does not reset it.
 
-Open **View** for passenger seats, walking or exterior cameras. **Pause** gives access to lighting, photo mode, audio and graphics. Rides are shortened by default. **Settings → Advanced → Ride length** selects the complete survey for future departures. Each line remembers its unfinished journey. If you tap **Stop** and leave while the train is still slowing down, the brakes stay on when you return.
+Tap **View**, press **V** or use the right bumper to cycle from **Driver** to **Outside**, **Trackside**, **Fly** and back. The train keeps going as you change cameras. **Pause** gives access to lighting, photo mode, audio and graphics.
+
+Rides are shortened by default. **Settings → Advanced → Ride length** selects the complete survey for future departures. Each line remembers its unfinished journey. If you tap **Stop** and leave while the train is still slowing down, the brakes stay on when you return.
 
 The browser keeps kid mode in a separate save. Open **Settings → Saved games** and tap **Keep a copy** to pin a checkpoint here. Use **Save to Files** to keep a backup outside the game and **Load file** to move it to another device. **Download for offline play** caches the game on this device. Reopen it at the same address in the same browser.
 
@@ -112,7 +114,7 @@ Run from the repository root in Bash on a Mac with Git, Python 3 and curl. The b
 | `Scripts/web.sh package` | Creates a single portable `BuildLocal/DreamRail.html` |
 | `Scripts/web.sh test` | Runs the Japan campaign, Midori, driving, rendering and save tests in installed Google Chrome |
 | `Scripts/web.sh profile` | Measures Tokyo departure frame intervals at a verified 2560 × 1440 in Chrome. Set `BROWSER=webkit` for Playwright WebKit, `REPEATS=3` for three fresh launches or `FRAMES=360` to sample six seconds at 60 Hz. JSON and captures go to `BuildLocal`. |
-| `VIEW=rides Scripts/web.sh profile` | Drives the starter E233 from Tokyo to Yokohama. Measures the driver, passenger, bridge and arrival views separately at 1440p. Set `TOUCH=1 BROWSER=webkit` to run with a 390 × 844 touch viewport. |
+| `VIEW=rides Scripts/web.sh profile` | Drives the starter E233 from Tokyo to Yokohama. Measures the driver, trackside, bridge and arrival views separately at 1440p. Set `TOUCH=1 BROWSER=webkit` to run with a 390 × 844 touch viewport. |
 | `VIEW=seto REPEATS=2 Scripts/web.sh profile` | Runs a 285 from the northern approach of the Great Seto Bridge through both shipping lanes and into Shikoku. |
 | `VIEW=winter REPEATS=2 Scripts/web.sh profile` | Runs the C11 across the Kushiro River and through the marsh at 1×, 8×, 32× and 96×. |
 | `BROWSER=webkit Scripts/web.sh test` | Downloads Playwright WebKit locally and runs the same tests |

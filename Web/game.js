@@ -5,6 +5,7 @@ import { createScene } from './scene.js';
 import { createJapan } from './japan.js';
 import { createJourneys } from './journeys.js';
 import { createRideHud } from './ride-hud.js';
+import { nextRideView, rideViews } from './rides.js';
 import { createHud } from './hud.js';
 import { photoMode } from './photo.js';
 import { cabinPicker } from './cabin.js';
@@ -204,6 +205,12 @@ async function play() {
   function act(name, value = 0) {
     if (shift?.filming || shift?.approach) return;
     if (rides && shift) {
+      if (name === 'views') {
+        name = 'view';
+        value = nextRideView(state.view);
+      }
+      if (name === 'view' && (shift.done || !rideViews.includes(value))) return;
+      if (['action', 'leave', 'places'].includes(name)) return;
       if (hud.menu(name)) {
         clear();
         refresh();
@@ -212,12 +219,6 @@ async function play() {
       if (name === 'garage') {
         toMap();
         japan.openTrains();
-        return;
-      }
-      if (name === 'explore') {
-        shift.exploring = true;
-        if (!core.command('leave', 0)) shift.exploring = false;
-        refresh();
         return;
       }
       if (name === 'auto') {
@@ -307,7 +308,7 @@ async function play() {
       if (['finish', 'purchase', 'fare', 'manage', 'test'].includes(name)) save();
     }
     refresh();
-    if (rides && shift && ['journeyPower', 'view', 'leave', 'action', 'sky'].includes(name)) {
+    if (rides && shift && ['journeyPower', 'view'].includes(name)) {
       japan.tick(0, shift, state);
       save();
     }
@@ -448,7 +449,6 @@ async function play() {
     if (rides) {
       if (hud.paused) return;
       if (code === 'Enter' && shift.done) return act('continue');
-      if (code === 'Enter' && !s.onboard) return act('action');
       if (code === 'KeyV') return act('views');
       if (code === 'Space' || (code === 'ArrowDown' && s.view !== 6)) return act('journeyPower', 0);
       if (code === 'Enter' || (code === 'ArrowUp' && s.view !== 6)) return act('journeyPower', 1);
@@ -559,14 +559,16 @@ async function play() {
       if (hit(13) && state.trains.length) act('follow', (state.focus + 1) % state.trains.length);
       if (hit(14) || hit(15)) act('fare', hit(14) ? -50 : 50);
     } else {
-      if (hit(0))
-        rides ? act(shift.done ? 'continue' : state.onboard ? 'journeyPower' : 'action', 1) : act('action');
+      if (hit(0)) rides ? act(shift.done ? 'continue' : 'journeyPower', 1) : act('action');
       if (hit(1)) act(state.active >= 0 || !state.onboard ? 'manage' : 'home');
       if (hit(2)) shortcut('KeyO');
       if (hit(3)) shortcut('KeyC');
-      if (hit(5)) act('view', state.view === 3 ? 4 : state.view === 4 && state.onboard ? 6 : 3);
+      if (hit(5)) {
+        if (rides) act('views');
+        else act('view', state.view === 3 ? 4 : state.view === 4 && state.onboard ? 6 : 3);
+      }
       if (hit(12)) act('auto');
-      if (hit(14)) act('view', 2);
+      if (hit(14) && !rides) act('view', 2);
       if (rides && state.view !== 6) {
         if (hit(7)) act('journeyPower', 1);
         if (hit(6)) act('journeyPower', 0);

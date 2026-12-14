@@ -1092,7 +1092,7 @@
   -webkit-touch-callout: none;
 }
 #ui[data-riding] #move-pad {
-  bottom: var(--rr-bottom);
+  bottom: max(111px, calc(var(--rr-bottom) + 89px));
   left: var(--rr-left);
   z-index: 2;
 }
@@ -1137,10 +1137,6 @@
   font-size: 16px;
   white-space: normal;
   padding: 6px;
-}
-.rr-controls button.rr-on {
-  color: #005948;
-  background: #b5f1dc;
 }
 .rr-controls svg {
   width: 26px;
@@ -1404,14 +1400,6 @@
   #rr-bottom .rr-dial {
     min-height: 48px;
   }
-  #rr-bottom.roam {
-    left: auto;
-    right: var(--rr-right);
-    transform: none;
-  }
-  #rr-bottom.roam button:not(.rr-go):not(.rr-stop) span {
-    display: none;
-  }
   .rr-altitude {
     bottom: 88px;
   }
@@ -1421,6 +1409,7 @@
   }
   #ui[data-riding] #move-pad {
     width: 92px;
+    bottom: calc(var(--rr-bottom) + 65px);
   }
   .rr-paused,
   #rr-prize {
