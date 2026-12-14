@@ -59,7 +59,7 @@ export async function rideLayout(browser, url, engine) {
     await home('trains');
     await home('train:C11');
     await home('buy:C11');
-    assert.equal(await p.locator('.rr-opening,.rr-new').count(), 0);
+    assert.equal(await p.locator('.rr-opening,.rr-new,#assembly-tour:not([hidden])').count(), 0);
     await p.reload();
     await home('settings');
     assert.equal(await p.locator('[data-ride="unlimited"]').getAttribute('aria-checked'), 'true');

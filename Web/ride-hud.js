@@ -64,7 +64,9 @@ export function createRideHud() {
       route = shift;
       previous = '';
       paused = false;
+      if (shift.delivery) mount.replaceChildren();
     }
+    if (shift.delivery) return;
     if (shift.done) paused = false;
     const key = [paused, muted, compact, inverted, s.view, s.auto, shift.done, shift.sky, s.timeScale].join();
     if (key !== previous) {

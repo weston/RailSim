@@ -140,6 +140,17 @@ async function journeys(browser, url, engine, full) {
     await shot('Buy');
     await home('buy:N700S');
     assert.equal((await read()).cash, balance - 400);
+    const tour = page.locator('#assembly-tour');
+    await tour.waitFor();
+    assert.match(await tour.locator('.works-name').innerText(), /N700S/);
+    assert.equal((await read()).train, 'N700S');
+    await tap('[data-take="toggle"]');
+    await shot('Assembly');
+    await tap('[data-take="finish"]');
+    await tour.waitFor({ state: 'hidden' });
+    await page.locator('[data-ride="drive"]').waitFor();
+    assert.equal((await read()).lines[0].rides, 4);
+    assert.equal((await read()).lines[0].trip, undefined);
     await home('tracks');
     await shot('Track');
     assert.equal(await page.locator('[data-ride="build:2"]').count(), 0);

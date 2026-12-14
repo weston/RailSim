@@ -71,6 +71,7 @@ async function play() {
     $('ui'),
     catalog.models,
     () => {
+      if (shift?.delivery) return toMap();
       clear();
       if (!state.openDoor) core.command('doors', 0);
       refresh();
@@ -609,6 +610,12 @@ async function play() {
       const shot = shift?.filming
         ? tour.capture(dt, canvas.clientWidth / Math.max(1, canvas.clientHeight))
         : null;
+      // The final frame of a shop delivery returns directly to the map.
+      // The borrowed factory scene and its train have already been released.
+      if (onMap) {
+        requestAnimationFrame(frame);
+        return;
+      }
       const framePose = core.step(
         shot ? 0 : dt,
         +keys.has('KeyW') - keys.has('KeyS') + (pad.forward || 0) + (stick?.forward || 0),

@@ -12,6 +12,7 @@ import {
 } from './rides.js';
 import { rideMap } from './ride-map.js';
 import { rideTrip } from './ride-trip.js';
+import { testTrip } from './production.js';
 import { routes } from './routes.js';
 import { icon } from './hud.js';
 import { file } from './files.js';
@@ -66,6 +67,7 @@ export function createJourneys(catalog, enter, notice, sound) {
     origin = null,
     preview = null,
     wanted = null,
+    delivery = false,
     all = false,
     filter = 0,
     messageTimer,
@@ -513,10 +515,14 @@ export function createJourneys(catalog, enter, notice, sound) {
     if (key === 'buy' && book.buyTrain(arg)) {
       wanted = null;
       modal.close();
-      screen('ride', true);
-      sound.cue([523, 659, 784, 1046]);
-      toast('New train!', icon('check'));
-      if (motion()) panel.querySelector('.rr-portrait').classList.add('rr-new');
+      // The purchase is final before the first frame. Assembly is a
+      // temporary view and must never replace either direction's trip.
+      save();
+      delivery = true;
+      if (!motion()) return show();
+      const run = testTrip(book.model, catalog.models.indexOf(book.model));
+      run.delivery = true;
+      enter('test', run);
     }
   }
   root.addEventListener('click', (e) => {
@@ -530,9 +536,15 @@ export function createJourneys(catalog, enter, notice, sound) {
   function show() {
     root.hidden = false;
     const amount = book.collect();
-    screen('ride');
+    screen('ride', delivery);
     map.resize();
-    if (amount) toast('+' + yen(amount), coin);
+    if (delivery) {
+      delivery = false;
+      sound.unlock();
+      sound.cue([523, 659, 784, 1046]);
+      toast('New train!', icon('check'));
+      if (motion()) panel.querySelector('.rr-portrait').classList.add('rr-new');
+    } else if (amount) toast('+' + yen(amount), coin);
   }
   function tick(dt, shift, state) {
     collect();

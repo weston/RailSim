@@ -64,7 +64,7 @@ export function manufacturing(ui, models, done, leave) {
   function refresh() {
     const i = steps.findLastIndex(([start]) => start <= run.seconds);
     if (i !== previous) {
-      caption.textContent = steps[i][1];
+      caption.textContent = run.delivery && i === steps.length - 1 ? 'Ready to ride' : steps[i][1];
       badge.textContent = '0' + (i + 1) + ' / 05';
       previous = i;
     }
