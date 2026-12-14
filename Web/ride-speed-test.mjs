@@ -57,7 +57,8 @@ export async function rideSpeeds(page, engine) {
         offset += (car.parts.length + 1) * 16;
       }
       if (offset !== frames.length || !frames.every(Number.isFinite)) throw Error('Missing poses ' + m.code);
-      if (m.freight && cars.at(-1).parts.length !== (m.code === 'M250' ? 5 : 4))
+      const hauled = (m.freight && m.code !== 'M250') || m.code === 'Stars' || m.family === 1;
+      if (cars.at(-1).parts.length !== (hauled ? 4 : 5))
         throw Error('Unexpected equipment on the final wagon of ' + m.code);
       if (m.family === 0) {
         const axle = cars[0].parts[0];

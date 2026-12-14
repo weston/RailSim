@@ -25,6 +25,7 @@ std::string_view strokes(char c){
         case 'M':return "000A356A60";
         case 'N':return "000A606A";
         case 'U':return "0A011050616A";
+        case 'V':return "0A306A";
         case 'S':return "696A1A090615556461501001";
         case 'T':return "0A6A/3A30";
         case 'A':return "002A4A60/1454";
