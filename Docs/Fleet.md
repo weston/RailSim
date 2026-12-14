@@ -21,6 +21,10 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 * The sides of all 17 Shinkansen and eight city and local trains carry car numbers and destination boards. Look for **横浜 / YOKOHAMA** on the outbound shuttle and **東京 / TOKYO** on the way back. Service names and vehicle codes are for the game. You can run any train on any line.
 * The viewer uses the same vehicle geometry and moving parts as a ride. It loads on demand, on a straight section of track with studio lighting, without loading a route or starting the train.
 
+| E1 Max · Stairs behind the door | D51 · Rods and driving wheels |
+|---|---|
+| ![Open E1 Max entrance with a staircase and a green service cabinet](Captures/Fleet/E1-door.jpg) | ![D51 running gear in Wheels view](Captures/Fleet/D51-wheels.jpg) |
+
 ### What to look for under the train
 
 * In **Wheels**, compare the paired springs and winged axle boxes on the 103 with the air suspension of the E235. Watch the small bright marks on the rims turn past the fixed bearings. The DD51 has three frames, including a free-rolling one in the middle.
@@ -30,6 +34,12 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 Clearances, axle spacing and equipment are adapted to the shared track gauge and curves. The [reference photographs](../Art/SOURCES.md#running-gear) show examples of the original running gear.
 
 ### Reading the cab
+
+| D51 · Steam gauges | E233 · Single controller |
+|---|---|
+| ![Regulator, pressure gauges and fire doors of the D51](Captures/Fleet/D51-cab.jpg) | ![E233 driver’s desk with the speed test at 60 km/h](Captures/Fleet/E233-cab.jpg) |
+| **0 Series · Sliding pointer** | **N700S · Digital displays** |
+| ![0 Series with a cream horizontal scale](Captures/Fleet/0-cab.jpg) | ![N700S with live speed, route and car displays](Captures/Fleet/N700S-cab.jpg) |
 
 In **Train shop → 3D → Cab**, compare the D51 and 8620. Look to the right and down to see the coal fire through the two cast doors, then up to the water glasses and the valve wheels. Move the speed slider to see the wooden regulator swing around its pivot. In a ride the handle responds to acceleration, and closing the throttle or opening the doors returns it to rest. The two small air gauges in the browser show approximate brake and reservoir readings. The other pressure gauges and water level are decorative. These details leave the **Go** and **Stop** controls unchanged.
 

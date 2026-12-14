@@ -8,7 +8,7 @@ Choose **Drive to Yokohama** and tap **Go**. The train will stop at the station 
 
 After the first round trip, pick **Start → Destination → Train**. **Build** opens routes from your stations. A new track includes the station and costs about ¥5 per kilometre. Tokyo to Omiya costs ¥150, and Tokyo to Chiba costs ¥200.
 
-Tap **Train shop → 3D** on any of the 50 trains for a free look. Turn the train with a drag and pinch to zoom. Try **Wheels** on a steam locomotive, or switch to **Cab** and move the slider to test the speedometer.
+Tap **Train shop → 3D** on any of the [50 trains](Docs/Fleet.md#inspect-a-train) for a free look. Turn the train with a drag and pinch to zoom. Try **Wheels** on a steam locomotive, or switch to **Cab** and move the slider to test the speedometer.
 
 Each new purchase takes you to the factory. Watch the train come together, drag the slider back to your favourite part, or tap **Skip**. Your train is saved before the cranes start moving. Devices with reduced motion enabled go straight to the ticket.
 
@@ -16,7 +16,11 @@ Your station earns ¥1 a minute, including time away, up to ¥100 between comple
 
 ![The starter E233 rounding a bend on the way to Yokohama in Fly view](Docs/Captures/E233-Tokyo.jpg)
 
-Each departure brings a different sky. Pick **Fly** to watch the coaches follow a curve. All 17 [Shinkansen](Docs/Fleet.md#shinkansen-lengths) now have six to sixteen cars, even on a short ride.
+The game picks the weather at each departure. Pick **Fly** to watch the coaches follow a curve. All 17 [Shinkansen](Docs/Fleet.md#shinkansen-lengths) have six to sixteen cars, even on a short ride.
+
+| 300 Series Nozomi · 16 cars | E1 Max · 12 double-deck cars |
+|---|---|
+| [![300 Series in the 3D viewer](Docs/Captures/Fleet/300-front.jpg)](Docs/Captures/Fleet/300-front.jpg) | [![E1 Max in the 3D viewer](Docs/Captures/Fleet/E1-front.jpg)](Docs/Captures/Fleet/E1-front.jpg) |
 
 Can you tell where you are from the driver's seat? Look for the second train on the Tama River, a blue train hanging above the tracks in Chiba and three dinosaurs at Fukui. The [scenery guide to all 51 short rides](Docs/RouteScenery.md) shows what to spot in each direction.
 

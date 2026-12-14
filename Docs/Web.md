@@ -1,6 +1,6 @@
 # kaitrain2 for browsers
 
-![A 12-car E7 rounding a bend on the snowy Senmo Line in Fly view](Captures/E7-Senmo.jpg)
+![A 12-car E7 crossing a river on the snowy Senmo Line in Fly view](Captures/E7-Senmo.jpg)
 
 ## Playing
 
