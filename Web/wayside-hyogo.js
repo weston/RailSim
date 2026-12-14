@@ -55,28 +55,31 @@ export function portTower(p, s, side) {
   const f = p.water(s, side * 42);
   f.box(0, 0, 2.66, 61, 47, 5.46, grey);
   f.box(0, 0, 5.44, 61.41, 47.35, 0.43, 0xb9aa94);
-  f.drum(0, 0, 8.12, 12.5, 5.76, white);
-  f.drum(0, 0, 9.44, 12.61, 1.81, glass);
-  f.drum(0, 0, 22.5, 2.25, 30, metal);
-  f.drum(0, 0, 5.98, 13.43, 0.49, lit(red, 1.21, 0xff3016));
+  // Frame the observation deck below the E233 cab roof on the return.
+  const legs = lit(red, 0.8, 0xff3016);
+  const rings = lit(red, 1.21, 0xff3016);
+  f.drum(0, 0, 7.84, 10.34, 5.04, white);
+  f.drum(0, 0, 8.79, 10.45, 1.63, lit(glass, 0.24, 0xffc892));
+  f.drum(0, 0, 19.35, 1.88, 24.6, metal);
+  f.drum(0, 0, 5.98, 11.18, 0.49, rings);
   for (let i = 0; i < 26; i++) {
     const a = (circle * i) / 26;
     for (const sign of [-1, 1]) {
       const b = a + sign * 2.46;
       f.beam(
-        10.84 * Math.cos(a),
-        10.84 * Math.sin(a),
+        8.89 * Math.cos(a),
+        8.89 * Math.sin(a),
         6,
-        8.33 * Math.cos(b),
-        8.33 * Math.sin(b),
-        40,
-        0.39,
-        lit(red, 0.8, 0xff3016),
+        6.83 * Math.cos(b),
+        6.83 * Math.sin(b),
+        34,
+        0.32,
+        legs,
       );
     }
-    for (const h of [6, 11, 17, 27, 34, 39, 44]) {
-      const t = (h - 6) / 34;
-      const radius = Math.hypot((1 - t) * 10.84 + 8.33 * t * Math.cos(2.46), 8.33 * t * Math.sin(2.46));
+    for (const h of [6, 10, 15, 23, 29, 33]) {
+      const t = (h - 6) / 28;
+      const radius = Math.hypot((1 - t) * 8.89 + 6.83 * t * Math.cos(2.46), 6.83 * t * Math.sin(2.46));
       const b = a + circle / 26;
       f.beam(
         radius * Math.cos(a),
@@ -85,18 +88,18 @@ export function portTower(p, s, side) {
         radius * Math.cos(b),
         radius * Math.sin(b),
         h,
-        0.43,
-        lit(red, 1.21, 0xff3016),
+        0.36,
+        rings,
       );
     }
   }
   for (let i = 0; i < 5; i++) {
-    f.drum(0, 0, 34 + i * 2.1, 7.15 + i * 0.23, 2.11, lit(glass, 0.7, 0xffce84));
-    f.drum(0, 0, 35 + i * 2.1, 7.68 + i * 0.23, 0.7, lit(white, 0.47, 0xb6d1fa));
+    f.drum(0, 0, 28.92 + i * 1.74, 5.87 + i * 0.19, 1.75, lit(glass, 0.7, 0xffce84));
+    f.drum(0, 0, 29.76 + i * 1.74, 6.3 + i * 0.19, 0.53, lit(white, 0.47, 0xb6d1fa));
   }
-  f.drum(0, 0, 44.23, 9, 0.85, lit(red, 1.21, 0xff3016));
-  f.drum(0, 0, 45.65, 6.63, 2.36, white);
-  f.drum(0, 0, 47, 7.62, 0.41, lit(red, 1.21, 0xff3016));
+  f.drum(0, 0, 37.26, 7.36, 0.94, rings);
+  f.drum(0, 0, 38.64, 5.44, 1.96, white);
+  f.drum(0, 0, 39.74, 6.23, 0.36, rings);
   for (let j = -2; j <= 2; j++) f.tree(j * 10, 17 * side, 5.51, 7, 1);
 }
 // The museum's white steel sail sweeps up from the waterfront plaza.

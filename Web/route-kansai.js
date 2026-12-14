@@ -33,9 +33,11 @@ export const kansai = {
   },
   32: { // Rokko on the right, the Kobe waterfront and Meriken Park on the left.
     focus:.78,
-    bends:[[18,-6,9],[30,4,-10],[41,15,-3],[65,-16,-10],[76,-6,11],[84,1,0]],
+    // Approach the middle of the quay on two opposing curves. The dip
+    // by the museum keeps the tower in view when leaving Kobe too.
+    bends:[[18,-6,9],[30,4,-10],[39,12,12],[56,-8,-10],[68,4,9],[81,-15,-14]],
     places:[[0,'city'],[10,'highTown'],[18,'river'],[29,'freight'],[41,'portApproach'],[56,'kobeQuay'],[82,'highTown'],[92,'city']],
-    sights:[[23,'fujiSpan',1],[35,'containerCrane',-1],[57,'kobeFerry',1],[68,'portTower',1],[76,'sails',1],[85,'flyover']],
+    sights:[[23,'fujiSpan',1],[35,'containerCrane',-1],[50,'kobeFerry',1],[61,'portTower',1],[71,'sails',1],[85,'flyover']],
   },
   33: { // Suma Beach and Maiko. Round the cape and look out to Awaji.
     focus:.22,

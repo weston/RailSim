@@ -66,6 +66,20 @@ function subset(dense, light, tag) {
   }
 }
 
+// Check the actual Float32 attributes sent to the GPU. The integer
+// multiples of two store night light. The remaining fraction must
+// still be valid daytime paint. Glazed surfaces use a separate shader.
+function checkPaint(mesh, tag) {
+  const data = mesh.instanceColor.array;
+  const windows = ['glazing', 'office', 'home', 'bay'].includes(mesh.name);
+  for (let k = 0; k < data.length; k++) {
+    const channel = data[k];
+    const limit = windows ? 1 : k % 3 ? 255 : 511;
+    if (!(channel >= 0 && channel <= limit && channel % 2 <= 1))
+      assert.fail(tag + ' invalid ' + mesh.name + ' paint at ' + k + ' = ' + channel);
+  }
+}
+
 export function checkReflection(wayside, out, back) {
   const count = out.scenery.sections.length;
   // The village extends past the stopping mark as far as the next
@@ -85,6 +99,7 @@ export function checkReflection(wayside, out, back) {
         assert.equal(x.geometry, y.geometry, tag);
         assert.equal(x.count, y.count, tag);
         assert.deepEqual(x.instanceColor.array, y.instanceColor.array, tag);
+        checkPaint(x, tag);
         for (let k = 0; k < x.count; k++) {
           x.getMatrixAt(k, before);
           y.getMatrixAt(k, after);
