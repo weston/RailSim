@@ -2,6 +2,10 @@
 
 ## Playable now
 
+The [default browser game](Web.md) starts with the E233 from Tokyo to Yokohama and back. Rides fund a collection of 48 trains and 51 lines. The train shop plays a skippable factory sequence after a purchase. Players can change the weather, follow their train on the live map, switch cameras and resume their progress. The company systems below are available through **Settings → Advanced → Railway Tycoon**.
+
+### Optional company game
+
 The Senmo winter service opens a second region on a starting budget. It has steam and diesel choices, a C11 photo trip, a rider milestone and a physical link to the national network through Sapporo. The company save migrates custom routes and deliveries in progress.
 
 Every running service in Japan can offer a station stop challenge. A driver can retry the approach with the same booking, earn construction funds and rail, then step out or continue to the next stop. The company saves personal bests per station.
@@ -26,14 +30,19 @@ The original Midori company runs in a browser and on Mac with 48 train profiles,
 
 The map now includes direct train and station selection, a touch sheet and a 24-hour capacity comparison. The web editions have backup import and export, local recovery and touch walking. The hosted edition can cache the game for offline play.
 
-## P0 · Finish visual and usability validation
+## P0 · Validate the first ride and visual quality
+
+- Watch new players complete the first round trip, buy a train, skip the assembly and open a new track on an iPhone and iPad. Test switching devices via the exported file and recovering after an interrupted purchase.
+- Review the [route scenery work](RouteSceneryBrief.md) on short rides in both directions. Check that young players can tell routes apart without reading the station signs. Keep the high-speed, save and weather checks passing.
+
+### Platform and simulator checks
 
 1. **Verify the Unreal target.** Build on a UE 5.8 Windows workstation, run the import commandlet, verify the Entry map bootstrap, test controller input and capture the same seven views. Check shader logs, input conflicts and cooked material references. Record frame pacing and memory before a visual sign-off.
 2. **Match the photographic reference.** Keep the short line. Refine the nose, recessed windshield, flush lamp lenses, door seals, wheel housings and mechanical clearances. Validate PBR exposure and reflection response under the canopy. Replace temporary trees, mountains, houses, field rows, console bars, seating and depot fixtures with art-directed geometry and scanned materials. Bake suitable static meshes and inspect Nanite and Lumen results.
 3. **Validate the full ride.** Test boarding at each nose length with a physical gamepad, moving passenger views, stopping, reset and recovery. Fix any clipping in the operating envelope. Add door edge sensors for real character volumes, train-specific licensed recordings and a supported interior glass material.
 4. **Check devices.** Exercise storage pressure, thermal limits, home-screen launch and cross-device file transfer on physical iPhones and iPads.
 
-## P1 · Strengthen the company loop
+## P1 · Optional company game
 
 1. Test the first delivery, station placement, transfer planner and time controls with families. Compare the fare forecast with actual costs on congested lines.
 2. Extend the eight-train dispatcher with passing sidings and intersecting junctions. Simulate intermediate stops along shared alignments and visualize platform occupation.

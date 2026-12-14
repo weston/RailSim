@@ -1,5 +1,15 @@
 # Build review · Aobane
 
+## Tokyo to Yokohama and the train shop · December 2026
+
+[Watch the E5 purchase](https://weston.github.io/RailSim/Trainworks.mp4) from a test save on the hosted game. This 1280 × 720 recording includes the purchase, the full real-time assembly with sound, and the selected ticket. In [the E4 reveal on a landscape phone](Captures/E4-delivery.jpg), the shorter playback bar leaves the nose visible. The factory uses the shared machinery described below.
+
+The E233 [before](Captures/E233-seats-before.jpg) and [after](Captures/E233-seats.jpg) views use the same inspection camera down the aisle. The collar fit now leaves the chin intact and the hands rest on the lap. Distant passengers use fewer triangles from their own meshes. Four base characters still repeat. This inspection angle is outside the three kid-mode cameras.
+
+Both Chromium and WebKit bought all 47 additional trains in fresh test profiles. Tests covered reloading the game during assembly, skipping it, returning to a saved ride, and buying a train offline.
+
+On the M4 Mac the 1440p Chromium factory profile sampled 110 frames per shot. Median frame intervals were 16.7 ms in all five shots. Welding had the longest interval at 50 ms. A separate WebKit run on the hosted starter ride used a 390 × 844 touch viewport. The four 240-frame samples each measured a 17 ms median and an 18 ms 95th percentile. Physical iPhone and iPad performance, thermal behaviour and storage pressure remain unverified.
+
 ## Ride comfort and winter line · December 2026
 
 The camera test replays five rides at mixed 60, 90 and 120 Hz frame intervals. It measures the eye, aim and up direction in the moving car's coordinates. In the first seat test at 282 km/h the old image moved about 37 mm across the carriage. A straight-track frame could deviate by 646 mm from the expected travel. After removing artificial sway, aligning the up vector with the carriage and sampling the unused fraction of a physics tick, movement relative to the carriage measured below 0.001 mm and straight-track error below 0.1 mm. This measures transforms. Comfort still depends on the screen, frame rate and viewer.

@@ -1,5 +1,13 @@
 # Architecture and design
 
+## The first ride and the train shop
+
+The browser opens `Web/journeys.js` by default. `Web/rides.js` owns the wallet, station income, trains, lines and saved tickets. `Web/saves.js` keeps `DreamRail.Rides.v1` separate from both company games. Each end of a line can have an unfinished ticket. Turning a line swaps the active ticket and the parked one. Only a stop within two metres of the destination can pay the ¥100 fare. A completed ticket is removed before the return trip.
+
+`Web/ride-trip.js` converts a ticket into the same rail simulation used for national services. New fast departures can use a longer short route, calculated by `shortRideMetres` in C++. The saved length takes precedence mid-ride. The inset map follows distance along the active route. Landscape motion uses metres in world space.
+
+Buying a model records the payment and ownership, selects the train and writes the save. The shop then borrows the Trainworks scene for an 18-second `delivery` using `Web/production.js`. Its clock drives cranes, welding, wheels, paint, the doors and the camera. Skip, Back and the end of the film release the scene and return to the same ticket. This scene never updates the ride checkpoint or starts a speed trial. The recording on Pages is optional review footage. All assembly steps in the game run locally from the train meshes.
+
 ## Hokkaido and regional railways
 
 The Japan campaign stores a version 4 save. The Senmo line takes ID 50. The version 3 migration shifts each older custom route ID in the parsed save, including loop legs, pending through services, industry buyers, records, stops and the train being followed. Junction names use their own sequence. The loader validates the resulting company before installing it. `Web/fixtures/japan-v3-freight.json` comes from a company created with commit `8979f8a`.
