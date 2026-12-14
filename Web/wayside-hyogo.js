@@ -1,3 +1,4 @@
+import { lit } from './wayside-light.js';
 import { castle } from './wayside-plaza.js';
 import { palm } from './wayside-coast.js';
 import { crag } from './wayside-land.js';
@@ -28,7 +29,7 @@ export function suma(p, park = false) {
       if (index % 3 === 0) {
         f.drum(4, 1.31, 8.71, 0.12, 5.62, blue);
         f.beam(4, 1.31, 11.42, 4, 2.65, 11.83, 0.14, blue);
-        f.drum(4, 2.64, 11.75, 0.43, 0.15, white);
+        f.drum(4, 2.64, 11.75, 0.43, 0.15, lit(white, 1.47, 0xffce8f));
       } else {
         f.box(3, -0.95, 6.22, 3.21, 0.64, 0.19, 0x784531);
         f.box(3, -0.68, 6.56, 3.24, 0.17, 0.52, 0x91543a);
@@ -56,26 +57,26 @@ export function portTower(p, s, side) {
   f.box(0, 0, 5.44, 61.41, 47.35, 0.43, 0xb9aa94);
   f.drum(0, 0, 8.12, 12.5, 5.76, white);
   f.drum(0, 0, 9.44, 12.61, 1.81, glass);
-  f.drum(0, 0, 27, 2.25, 37, metal);
-  f.drum(0, 0, 5.98, 13.43, 0.49, red);
+  f.drum(0, 0, 22.5, 2.25, 30, metal);
+  f.drum(0, 0, 5.98, 13.43, 0.49, lit(red, 1.21, 0xff3016));
   for (let i = 0; i < 26; i++) {
     const a = (circle * i) / 26;
     for (const sign of [-1, 1]) {
       const b = a + sign * 2.46;
       f.beam(
-        12.41 * Math.cos(a),
-        12.41 * Math.sin(a),
+        10.84 * Math.cos(a),
+        10.84 * Math.sin(a),
         6,
-        9.6 * Math.cos(b),
-        9.6 * Math.sin(b),
-        48,
-        0.48,
-        red,
+        8.33 * Math.cos(b),
+        8.33 * Math.sin(b),
+        40,
+        0.39,
+        lit(red, 0.8, 0xff3016),
       );
     }
-    for (const h of [6, 12, 19, 32, 41, 47, 52]) {
-      const t = (h - 6) / 42;
-      const radius = Math.hypot((1 - t) * 12.41 + 9.6 * t * Math.cos(2.46), 9.6 * t * Math.sin(2.46));
+    for (const h of [6, 11, 17, 27, 34, 39, 44]) {
+      const t = (h - 6) / 34;
+      const radius = Math.hypot((1 - t) * 10.84 + 8.33 * t * Math.cos(2.46), 8.33 * t * Math.sin(2.46));
       const b = a + circle / 26;
       f.beam(
         radius * Math.cos(a),
@@ -85,17 +86,17 @@ export function portTower(p, s, side) {
         radius * Math.sin(b),
         h,
         0.43,
-        red,
+        lit(red, 1.21, 0xff3016),
       );
     }
   }
   for (let i = 0; i < 5; i++) {
-    f.drum(0, 0, 42 + i * 2.1, 8.15 + i * 0.23, 2.11, glass);
-    f.drum(0, 0, 43 + i * 2.1, 8.68 + i * 0.23, 0.7, white);
+    f.drum(0, 0, 34 + i * 2.1, 7.15 + i * 0.23, 2.11, lit(glass, 0.7, 0xffce84));
+    f.drum(0, 0, 35 + i * 2.1, 7.68 + i * 0.23, 0.7, lit(white, 0.47, 0xb6d1fa));
   }
-  f.drum(0, 0, 52.23, 10, 0.85, red);
-  f.drum(0, 0, 53.65, 6.63, 2.36, white);
-  f.drum(0, 0, 55, 7.62, 0.41, red);
+  f.drum(0, 0, 44.23, 9, 0.85, lit(red, 1.21, 0xff3016));
+  f.drum(0, 0, 45.65, 6.63, 2.36, white);
+  f.drum(0, 0, 47, 7.62, 0.41, lit(red, 1.21, 0xff3016));
   for (let j = -2; j <= 2; j++) f.tree(j * 10, 17 * side, 5.51, 7, 1);
 }
 // The museum's white steel sail sweeps up from the waterfront plaza.
@@ -108,7 +109,7 @@ export function sails(p, s, side) {
     const x = i * 2.16,
       z = 30 - 16 * (i / 16) ** 2;
     for (const sign of [-1, 1]) {
-      f.beam(x, 0, z, x, sign * 22, 13.46, 0.31, white);
+      f.beam(x, 0, z, x, sign * 22, 13.46, 0.31, lit(white, 0.94, 0x8ee5d6));
       if (i < 16) {
         const z2 = 30 - 16 * ((i + 1) / 16) ** 2;
         for (let k = 0; k < 5; k++) {
@@ -121,7 +122,7 @@ export function sails(p, s, side) {
             sign * 22 * t,
             z2 * (1 - t) + 13.46 * t,
             0.29,
-            white,
+            lit(white, 0.82, 0x8ee5d6),
           );
         }
       }

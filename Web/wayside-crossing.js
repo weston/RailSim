@@ -1,5 +1,5 @@
 import { barriers } from './route-profile.js';
-import { lit } from './wayside-kit.js';
+import { lit } from './wayside-light.js';
 import { kuze } from './wayside-nara.js';
 import { waitingTraffic } from './wayside-traffic.js';
 
@@ -109,7 +109,8 @@ export function levelCrossing(p, shift, fleet) {
   p.moving(
     f,
     (g) => {
-      for (const [x, y, a] of masts) g.offset(x, y, 2.35, a).axle(0, 0, 0, 0.177, 0.472, lit(0xff1808, 4));
+      for (const [x, y, a] of masts)
+        g.offset(x, y, 2.35, a).axle(0, 0, 0, 0.177, 0.472, lit(0xff1808, 2.7, 0xff1808, true));
     },
     (node, time, anchor, position) => {
       node.visible = state(position) > 0;

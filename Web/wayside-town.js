@@ -1,3 +1,4 @@
+import { lit } from './wayside-light.js';
 const circle = 2 * Math.PI;
 
 const cream = 0xeee6d6,
@@ -85,35 +86,69 @@ export function footbridge(p, s) {
 }
 
 // Shared by the Yokohama waterfront and Kagoshima's station roof.
-export function wheel(f, r) {
+export function wheel(f, r, clock = false) {
   const red = 0xe4412c;
+  const count = clock ? 60 : 36;
+  // Four fans of light turn with the spokes at Minato Mirai. The
+  // rooftop wheel in Kagoshima has a simpler two-colour rim.
+  const spokes = (
+    clock
+      ? [
+          0x174cfe, 0x128bff, 0x27cdf7, 0x22cd91, 0x69da32, 0xffce26, 0xff7838, 0xff1e59, 0xf91cab, 0xdd19ff,
+          0x8f27fd, 0x6a19ff, 0x4345fc, 0xed1aff, 0xff2965,
+        ]
+      : [0x38d7db, 0xffcc6a]
+  ).map((t) => lit(enamel, 2.86, t));
   for (const sign of [-1, 1])
-    for (const leg of [-1, 1]) f.beam(leg * r * 0.51, sign * 5, 0, 0, sign * 2, r + 5, 1.15, red);
+    for (const leg of [-1, 1])
+      f.beam(
+        leg * r * 0.51,
+        sign * 5,
+        0,
+        0,
+        sign * 2,
+        r + 5,
+        1.15,
+        lit(red, 0.62, clock ? 0x2571ea : 0xff4937),
+      );
   f.box(0, 0, 1, r * 1.43, 12, 2, cream);
   f.plot.moving(
     f.offset(0, 0, r + 5),
     (g) => {
-      for (let i = 0; i < 36; i++) {
-        const a = (i * circle) / 36,
-          b = ((i + 1) * circle) / 36;
+      for (let i = 0; i < count; i++) {
+        const a = (i * circle) / count,
+          b = ((i + 1) * circle) / count;
+        const light = spokes[i % spokes.length];
         const x = r * Math.cos(a),
           z = r * Math.sin(a);
         for (const sign of [-1, 1]) {
-          g.beam(x, sign * 1.38, z, r * Math.cos(b), sign * 1.38, r * Math.sin(b), 0.52, enamel);
-          g.beam(0, sign * 1.38, 0, x, sign * 1.38, z, 0.142, enamel);
+          g.beam(x, sign * 1.38, z, r * Math.cos(b), sign * 1.38, r * Math.sin(b), 0.52, light);
+          g.beam(0, sign * 1.38, 0, x, sign * 1.38, z, clock ? 0.23 : 0.142, light);
+          if (clock)
+            for (const t of [0.39, 0.66, 0.85])
+              g.beam(
+                t * x,
+                sign * 1.38,
+                t * z,
+                t * r * Math.cos(b),
+                sign * 1.38,
+                t * r * Math.sin(b),
+                0.119,
+                light,
+              );
           g.beam(x, sign * 1.38, z, 0.85 * r * Math.cos(b), sign * 1.38, 0.85 * r * Math.sin(b), 0.182, zinc);
         }
         g.oval(
           x,
           0,
           z,
-          1.33,
+          clock ? 0.84 : 1.33,
           2.24,
-          1.58,
-          [red, 0x27b4d4, 0xffc239, 0xf26391, 0x4fbd8e, 0x7f5fba][Math.floor(i / 6)],
+          clock ? 0.95 : 1.58,
+          [red, 0x27b4d4, 0xffc239, 0xf26391, 0x4fbd8e, 0x7f5fba][Math.floor((i * 6) / count)],
         );
       }
-      g.oval(0, 0, 0, r * 0.18, 2.6, r * 0.18, red);
+      g.oval(0, 0, 0, r * 0.18, 2.6, r * 0.18, lit(red, 0.97, 0x77caff));
       g.oval(0, 0, 0, r * 0.13, 2.76, r * 0.13, dark);
     },
     (node, time) => {
@@ -124,7 +159,7 @@ export function wheel(f, r) {
 }
 
 export function waterfront(p, s, side) {
-  wheel(p.at(s, side * 49, -1, -side * 1.06), 26);
+  wheel(p.at(s, side * 49, -1, -side * 1.06), 19.5, true);
   // Setback office slabs of Minato Mirai, with a split crown.
   const tower = p.at(s, -side * 106, -1, 0.31);
   for (const d of [-1, 1]) {
@@ -133,7 +168,7 @@ export function waterfront(p, s, side) {
       const setback = tower.offset(0, d * (w * 0.5 + 1.4), i * 12);
       setback.floors(32 - i * 0.57, w, 3, 4, 0x969c9d, 0x3a5866, 1.68);
     }
-    tower.box(0, d * 9, 95, 30, 5, 12, zinc);
+    tower.box(0, d * 9, 95, 30, 5, 12, lit(zinc, 0.27, 0xa0d8ff));
     tower.box(d * 12, 0, 74, 2.2, 18, 45, cream);
   }
   tower.box(0, 0, 46, 18, 6, 93, dark);
@@ -147,7 +182,7 @@ export function waterfront(p, s, side) {
     }
     for (const z of [2, 5.5]) {
       for (const x of [-3.62, 0, 3.62]) {
-        f.box(x, side * 8.61, z, 2.7, 0.31, 2.51, glass);
+        f.box(x, side * 8.61, z, 2.7, 0.31, 2.51, lit(glass, 0.52, 0xffa04d));
         f.box(x, side * 8.8, z, 0.13, 0.17, 2.58, cream);
         f.box(x, side * 8.8, z + 0.42, 2.74, 0.16, 0.1, cream);
       }

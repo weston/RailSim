@@ -1,5 +1,5 @@
 import { gate } from './wayside-historic.js';
-import { lit } from './wayside-kit.js';
+import { lit } from './wayside-light.js';
 import { grove } from './wayside-farms.js';
 
 const red = 0xec4319,
@@ -43,7 +43,7 @@ function lantern(g) {
   g.box(0, 0, 0.38, 1.2, 1.2, 0.76, stone);
   g.drum(0, 0, 1.49, 0.23, 1.61, stone);
   g.box(0, 0, 2.21, 1.06, 1.06, 0.24, stone);
-  g.box(0, 0, 2.78, 0.87, 0.87, 0.99, lit(0xffb544, 3));
+  g.box(0, 0, 2.78, 0.87, 0.87, 0.99, lit(0xffb544, 1.8));
   for (let k = 0; k < 3; k++) g.box(0, 0, 3.29 + k * 0.19, 1.43 - 0.39 * k, 1.43 - 0.39 * k, 0.21, tile);
   g.oval(0, 0, 3.92, 0.18, 0.18, 0.23, stone);
 }

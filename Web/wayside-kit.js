@@ -1,3 +1,4 @@
+import { decodeLight } from './wayside-light.js';
 import { plotIndex } from './route-profile.js';
 import * as T from 'three';
 import {
@@ -25,9 +26,6 @@ const point = new T.Vector3(),
 const matrix = new T.Matrix4(),
   tint = new T.Color();
 const tau = Math.PI * 2;
-// A lamp uses the same shared geometry and draw as the rest of the lot.
-// Levels 1–3 come on with the evening light. Level 4 is an active signal.
-export const lit = (rgb, level = 2) => ({ rgb, level });
 export function randomStream(seed) {
   let state = seed | 0;
   return () => ((state = (Math.imul(1664525, state) + 1013904223) | 0) >>> 0) / 4294967296;
@@ -229,17 +227,12 @@ export function waysideKit(woods, glazing) {
     shader.uniforms.uLate = afterDark;
     shader.uniforms.uLotSnow = frost;
     shader.vertexShader =
-      'varying vec3 vLotPoint; varying float vLotGlow; uniform float uLate;\n' +
+      'varying vec3 vLotPoint; varying vec3 vLotGlow; uniform float uLate;\n' +
       shader.vertexShader.replace(
         '#include <begin_vertex>',
         `
         #include <begin_vertex>
-        vLotGlow=0.;
-        #ifdef USE_INSTANCING_COLOR
-          float mode=floor(.5*instanceColor.r);
-          vColor.r-=2.*mode*color.r;
-          vLotGlow=mode>3.5 ? 2.7 : uLate*mode*(.19+.14*mode);
-        #endif
+        ${decodeLight}
         #ifdef USE_INSTANCING
           vLotPoint=(instanceMatrix*vec4(position,1.)).xyz;
         #else
@@ -250,7 +243,7 @@ export function waysideKit(woods, glazing) {
     shader.fragmentShader =
       `
       varying vec3 vLotPoint;
-      varying float vLotGlow;
+      varying vec3 vLotGlow;
       uniform float uLate,uLotSnow;
       float grain(vec2 p) {
         vec3 a=fract(p.xyx*vec3(.1031,.1099,.1057));
@@ -267,7 +260,7 @@ export function waysideKit(woods, glazing) {
         '#include <color_fragment>',
         `
       #include <color_fragment>
-      totalEmissiveRadiance+=vLotGlow*diffuseColor.rgb;
+      totalEmissiveRadiance+=vLotGlow;
       vec2 proj=vLotPoint.xy+vLotPoint.z*vec2(.35,.81);
       float leafy=step(max(diffuseColor.r*1.14,diffuseColor.b*1.17),diffuseColor.g);
       float mottle=fleck(proj*.46)*.46+fleck(proj*1.49)*.35+fleck(proj*6.37)*.19;
@@ -276,9 +269,6 @@ export function waysideKit(woods, glazing) {
         float settle=smoothstep(.24,.86,(inverseTransformDirection(vNormal,viewMatrix)).y);
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.72,.815,.938),settle*(.5+.47*mottle));
       }
-      float blue=step(diffuseColor.r*1.27,diffuseColor.b)*step(diffuseColor.b,.18);
-      float lamp=step(.49,grain(floor(vLotPoint.xy*.35)+floor(vLotPoint.z*.31)));
-      totalEmissiveRadiance+=uLate*vec3(.44,.25,.108)*lamp*blue;
     `,
       );
   };
@@ -355,15 +345,8 @@ export function waysideKit(woods, glazing) {
         put(type, color) {
           const list = bins[type];
           matrix.toArray(list, list.length);
-          if (typeof color === 'number') tint.setHex(color);
-          else {
-            // RGB uses [0,1] per channel. Store an integer in the unused
-            // range of red and unpack it before lighting in the vertex
-            // shader. No fourth float or draw call for unlit buildings.
-            tint.setHex(color.rgb);
-            tint.r += 2 * color.level;
-          }
-          tint.toArray(list, list.length);
+          const paint = typeof color === 'number' ? tint.setHex(color) : color;
+          paint.toArray(list, list.length);
         },
         near(kind, s, radius) {
           return shift.scenery.sights.some(

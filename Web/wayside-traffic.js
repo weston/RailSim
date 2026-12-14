@@ -1,4 +1,4 @@
-import { lit } from './wayside-kit.js';
+import { lit } from './wayside-light.js';
 import { fieldTractor } from './wayside-hokkaido.js';
 
 const rubber = 0x232733,
