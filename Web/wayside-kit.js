@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { islandMesh, cropMesh, graniteMesh } from './wayside-land.js';
+import { vapour } from './wayside-mist.js';
 
 // The route root uses metres, X along the railway, Y to the left and Z up.
 // Road frames come from the same C++ spline that places wheels and sleepers.
@@ -99,6 +100,7 @@ class Lot {
 // One shared set of primitives and materials for the entire line. The
 // existing stream disposer owns the per-cell instance and foliage buffers.
 export function waysideKit(woods) {
+  const mist = vapour();
   const shapes = {
     box: new T.BoxGeometry(),
     oval: new T.IcosahedronGeometry(1, 1),
@@ -189,6 +191,7 @@ export function waysideKit(woods) {
   return {
     material,
     light(sky) {
+      mist.light(sky);
       afterDark.value = sky === 2 ? 1 : sky === 1 ? 0.36 : 0;
       frost.value = sky === 5 ? 1 : 0;
     },
@@ -198,6 +201,8 @@ export function waysideKit(woods) {
       const length = shift.km * 1000;
       const block = shift.reverse ? Math.ceil(length / 160) - 1 - id : id;
       const batches = [];
+      const vents = [],
+        plumes = [];
       let bins;
       function batch(parent) {
         bins = { box: [], oval: [], drum: [], rocky: [], crop: [], granite: [] };
@@ -246,6 +251,16 @@ export function waysideKit(woods) {
           const pair = plot.centre(s);
           return direction > 0 ? pair : pair.offset(0, 0, 0, Math.PI);
         },
+        // Negative height gives a ballistic arc. Aim in the frame's
+        // local X direction so the jets follow the track through bends.
+        plume(f, height, radius, reach = 0) {
+          const count = compact ? 14 : 22;
+          const offset = plot.random();
+          for (let i = 0; i < count; i++) {
+            vents.push(f.x, f.y, f.z, radius);
+            plumes.push(f.c * reach, f.s * reach, height, (i + offset) / count);
+          }
+        },
         moving(anchor, build, update) {
           const parent = bins;
           const node = new T.Group();
@@ -258,6 +273,7 @@ export function waysideKit(woods) {
           bins = parent;
         },
         finish() {
+          mist.add(group, vents, plumes);
           for (const [parent, collection] of batches)
             for (const [name, data] of Object.entries(collection)) {
               if (!data.length) continue;

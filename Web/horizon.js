@@ -1,7 +1,7 @@
 import * as T from 'three';
 import { file } from './files.js';
 import { terrainGrid } from './survey.js';
-import { cameraLocation, mercator, readHeights } from './geography.js';
+import { cameraLocation, mercator, readHeights, skyline } from './geography.js';
 
 // Render the distant landscape behind the metre-scale railway, without
 // sacrificing precision at the cab's 35 mm near plane. Rings run from
@@ -231,7 +231,7 @@ export async function highlands() {
     m.needsUpdate = true;
     return m;
   }
-  const japan = grid(terrainGrid(), 2048, 2048, T.RedFormat);
+  const japan = grid(skyline(terrainGrid()), 2048, 2048, T.RedFormat);
   const fuji = grid(map.data, map.width, map.height, T.RGFormat);
   return { map, japan, fuji };
 }

@@ -5,6 +5,20 @@ import { sample } from './survey.js';
 const radians = Math.PI / 180;
 const earth = 40075016.686;
 
+// The coast in the z7 data has a few one-pixel spikes, notably a line
+// of 3048 m peaks in the Akashi Strait. Repair only the rendering copy.
+// Keep the offline survey, route lengths and the detailed Fuji DEM intact.
+export function skyline(grid) {
+  const n = 2048;
+  for (let i = n; i < grid.length - n; i++) {
+    if (grid[i] < 22) continue;
+    const a = grid[i - n],
+      b = grid[i + n];
+    if (a + b <= 9 && (!a || !b)) grid[i] = Math.min(a, b);
+  }
+  return grid;
+}
+
 export function readHeights(bytes, zoom = 11) {
   if (bytes.byteLength < 12) throw Error('Incomplete mountain data');
   const v = new DataView(bytes);

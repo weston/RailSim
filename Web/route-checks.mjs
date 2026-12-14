@@ -9,8 +9,8 @@ import { Rides, distanceOf } from './rides.js';
 import { rideTrip } from './ride-trip.js';
 import { journeys } from './route-scenery.js';
 import { shortProfile } from './route-profile.js';
-import { profile } from './survey.js';
-import { cameraLocation } from './geography.js';
+import { profile, terrainGrid } from './survey.js';
+import { cameraLocation, skyline } from './geography.js';
 import { woodland } from './woodland.js';
 import { wayside } from './wayside.js';
 
@@ -24,6 +24,15 @@ const m = new T.Matrix4(),
 let cells = 0,
   instances = 0;
 const near = (a, b, eps = 0.0003) => assert.ok(Math.abs(a - b) < eps, a + ' != ' + b);
+
+// Check both the strait and the Rokko range behind Kobe.
+const national = terrainGrid(),
+  horizon = skyline(national.slice());
+assert.ok(Math.max(...horizon.slice(1499 * 2048 + 751, 1499 * 2048 + 767)) < 10);
+assert.deepEqual(
+  horizon.slice(1482 * 2048 + 774, 1482 * 2048 + 801),
+  national.slice(1482 * 2048 + 774, 1482 * 2048 + 801),
+);
 
 // Create an isolated, valid test profile using the same unlimited-money
 // option and purchase checks as the game. Never open a player's storage.
