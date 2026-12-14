@@ -269,6 +269,11 @@ void bank(Model& m,const Corridor& line,int segment,int side,double s,const Fram
         prev=u;
         next=v;
     }
+    // The platform edge takes the place of the parapet or fence.
+    if(line.through&&side==(line.returning?-1:1)&&line.through->contains(line.chainage(s+4.))){
+        buildThroughStationBay(m,line,s);
+        return;
+    }
     if(kind==Land::Elevated||survey.contact==Contact::Express){
         parapet(m,line,side,s,kind==Land::Elevated||kind==Land::Yard);
         return;

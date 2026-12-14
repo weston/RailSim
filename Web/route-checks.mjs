@@ -10,6 +10,7 @@ import { rideTrip } from './ride-trip.js';
 import { journeys } from './route-scenery.js';
 import { clearance } from './route-clearance.mjs';
 import { checkReflection } from './route-reversal.mjs';
+import { throughPlatform } from './route-platform-checks.mjs';
 import { checkBranches } from './route-branch-checks.mjs';
 import { checkStations } from './route-station-checks.mjs';
 import { waterfront } from './route-water-checks.mjs';
@@ -319,6 +320,7 @@ function measure(run) {
   const textures = core.routeTextures();
   assert.ok(textures.Canopy, name + ' wayside tree texture');
   const inspect = clearance(core, run);
+  const intermediate = throughPlatform(run, surfaces, name);
   const reach = models[run.t.model].ridePlatform;
   assert.ok(reach >= 110 && run.course[0][0] >= reach + 8, name);
   const points = [];
@@ -371,8 +373,9 @@ function measure(run) {
         inspect(group, chunk, label + ' motion ' + step, true);
       }
     const compare = run.code === 'E233' && chunk === Math.floor(length / 320);
-    if (run.code === 'E233' || type || chunk === 0 || chunk + 1 === length / 160) {
+    if (run.code === 'E233' || type || intermediate?.covers(chunk) || chunk === 0 || chunk + 1 === length / 160) {
       const meshes = core.world('route', chunk, 1);
+      intermediate?.inspect(meshes, chunk, road, verge);
       if (compare) compareSleepers(chunk, run, meshes, label);
       if (water) {
         const waterMesh = meshes.find((m) => m.id === waterId);
@@ -398,6 +401,7 @@ function measure(run) {
       if (o.isInstancedMesh) o.dispose();
     });
   }
+  intermediate?.finish();
   const depth = 1 + Math.floor((reach + 8) / 8);
   for (const side of [points.slice(0, depth), points.slice(-depth)])
     for (const sample of side) near(sample[2], side[0][2]);
@@ -504,6 +508,7 @@ for (const id of ids) {
       b = shortProfile(route, km, true);
     checkWater(a);
     checkCrossing(plan, a, b, route, m);
+    assert.deepEqual(a.through, b.through);
     assert.equal(a.tracks, b.tracks);
     assert.equal(a.openSpacing, b.openSpacing);
     for (const r of [a, b]) assert.equal(!!r.localPair, id === 28, 'four tracks at Yamazaki');

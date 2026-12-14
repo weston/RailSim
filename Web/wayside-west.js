@@ -1,6 +1,5 @@
 import { house, houses } from './wayside-town.js';
 import {
-  platform,
   fukuyama,
   fukuyamaKeep,
   dryDock,
@@ -76,7 +75,6 @@ export const westAreas = {
       }
     }
   },
-  connection: (p) => platform(p, 1, 0xe22e1a),
   stadium(p) {
     const side = -1;
     grove(p, side, 162);

@@ -15,32 +15,7 @@ const slate = 0x363e4a,
   rust = 0xba4732,
   chrome = 0xb7c3c5;
 
-export function platform(p, side, color) {
-  for (let j = 0; j < 10; j++) {
-    const f = p.at(j * 16 + 8, side * 12.38, -0.91);
-    f.box(0, 0, 1.05, 16.21, 7, 2.19, grey);
-    f.box(0, 0, 2.06, 16.3, 7.24, 0.28, plaster);
-    f.box(0, -side * 2.81, 2.221, 16.41, 0.46, 0.041, 0xfcbf2c);
-    f.box(0, 0, 4.71, 0.43, 0.42, 5.11, chrome);
-    for (const d of [-1, 1]) {
-      f.beam(0, 0, 6.88, 0, d * 3.83, 7.61, 16.32, chrome, 0.28);
-      f.beam(0, 0, 5.41, 0, d * 3.42, 7.29, 0.37, slate);
-      f.box(0, d * 3.67, 7.54, 16.32, 0.34, 0.47, color);
-    }
-    if (j % 2) {
-      f.box(0, 0, 5.91, 4.2, 0.16, 1.42, plaster);
-      f.box(0, 0, 5.58, 4.17, 0.19, 0.36, color);
-    } else {
-      for (const d of [-1, 1]) {
-        f.box(d * 3.41, 0, 2.84, 4.82, 0.91, 0.25, color);
-        f.box(d * 3.41, 0.37 * side, 3.22, 4.82, 0.17, 0.79, color);
-        f.box(d * 3.41, 0, 2.53, 3.93, 0.27, 0.69, slate);
-      }
-    }
-  }
-}
 export function fukuyama(p) {
-  platform(p, 1, 0x296fa4);
   for (let j = 0; j < 8; j++) {
     const f = p.at(j * 20 + 10, -17, -0.96);
     f.box(0, 0, 1.63, 20.53, 4.41, 3.4, grey);
@@ -139,7 +114,6 @@ export function seaShrine(p, s, side) {
 }
 export function nunobiki(p) {
   const side = 1;
-  platform(p, side, teal);
   grove(p, -side, 112);
   for (let j = 0; j < 16; j++) {
     const g = p.at(j * 10 + 5, -side * 10, -1);

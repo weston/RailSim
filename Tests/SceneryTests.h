@@ -560,7 +560,50 @@ static void checkCrossings(){
     }
 }
 
+// The near face is beside the opposite rail going out, and the
+// player's rail on the way back. Include a turn across a cell seam
+// while the lines are still closing up after a long departure platform.
+static void checkThroughStations(){
+    for(bool back:{false,true})for(auto roof:{Canopy::Castle,Canopy::Gorge,Canopy::Relay,Canopy::Temporary}){
+        Corridor line;
+        line.distance=2240;
+        line.tracks=2;
+        line.returning=back;
+        line.through=ThroughStation{584,776,roof};
+        line.course={{438,0,0},{571,.04,0},{799,-.09,0},{1170,.09,.017},{1802,0,0}};
+        line.openSpacing=4.6;
+        line.approachLength=320;
+        line.prepare();
+        const auto height=line.point(line.chainage(700)).z;
+        int panels=0;
+        for(int s=0;s<line.distance;s+=8){
+            if(!line.through->contains(line.chainage(s+4.)))continue;
+            line.base=(s/160)*160.;
+            Model platformBay;
+            buildThroughStationBay(platformBay,line,s);
+            checkMesh(platformBay);
+            for(const auto& v:platformBay.meshes.at(Yellow).vertices)
+                assert(std::abs(v.z-height-platform)<.0001);
+            assert(platformBay.meshes.at(Yellow).indices.size()==6);
+            const auto f=track(s+4.,&line);
+            for(const auto& [surface,mesh]:platformBay.meshes){
+                (void)surface;
+                for(const auto& v:mesh.vertices){
+                    auto offset=V{v.x,v.y,v.z}-f.origin;
+                    const auto side=offset.x*f.left.x+offset.y*f.left.y;
+                    const auto rail=back?-side:side-line.trackSpacing(s+4.);
+                    assert(rail>1.68);
+                    if(offset.z>4.45)assert(rail>5.14);
+                }
+            }
+            panels++;
+        }
+        assert(panels==24);
+    }
+}
+
 static void checkRouteScenery(){
+    checkThroughStations();
     checkCrossings();
     checkRunningLines();
     checkLocalLines();

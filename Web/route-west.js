@@ -1,7 +1,7 @@
 export const west = {
   34: { // Fukuyama's platform keep, a look into the Onomichi shipyards, Aki tunnel.
-    focus:.47, bearing:201,
-    bends:[[14,-6,3],[25,2,-4],[36,7,6],[47,-9,-9],[59,4,13],[71,10,7],[82,4,-13],[89,-1,-4]],
+    focus:.47, bearing:201, through:['fukuyama',32,'castle'],
+    bends:[[14,-6,3],[25,2,0],[38,7,0],[47,-9,-9],[59,4,13],[71,10,7],[82,4,-13],[89,-1,-4]],
     places:[[0,'town'],[8,'fields'],[17,'river'],[25,'fukuyama'],[39,'cut'],[46,'channel'],[70,'tunnel'],[81,'depot'],[91,'city']],
     sights:[[12,'polyhouse',1],[34,'fukuyamaKeep',-1],[57,'dryDock',-1],[58,'containerCrane',1],[86,'trainshed',-1]],
     meet:[32,'500'],
@@ -25,14 +25,14 @@ export const west = {
     sights:[[13,'flyover'],[23,'windbreak',-1],[43,'liftBridge',-1],[55,'polyhouse',-1],[84,'musha',-1]],
   },
   38: { // Shin-Yatsushiro, long alternating bores, then Sakurajima across the bay.
-    focus:.95, bearing:-12, peak:'sakurajima',
-    bends:[[14,-3,4],[26,5,12],[37,10,23],[47,2,-9],[60,-15,16],[74,-5.5,-16],[87,5,-7]],
+    focus:.95, bearing:-12, peak:'sakurajima', through:['connection',20,'relay'],
+    bends:[[14,-3,0],[26,5,0],[37,10,23],[47,2,-9],[60,-15,16],[74,-5.5,-16],[87,5,-7]],
     places:[[0,'town'],[9,'fields'],[16,'connection'],[25,'river'],[34,'tunnel'],[46,'cedars'],[53,'tunnel'],[60,'bay'],[90,'town']],
     sights:[[18,'relayTrain',-1],[29,'fujiSpan',1],[49,'cedarLodge',-1],[62,'boreHood'],[74.5,'kagoFerry',-1],[85,'kagoPalms',1]],
   },
   39: { // Saga balloon fiesta, Takeo's red gate, Omura Bay and the port.
-    focus:.79, expressFrom:55,
-    bends:[[15,6,7],[31,-5,-6],[44,-8,13],[52,1,16],[65,8,-17],[74,4,-9],[87,-6,-4]],
+    focus:.79, expressFrom:55, through:['fiesta',31,'temporary'],
+    bends:[[15,6,7],[26,-3,0],[35,-6,0],[44,-8,13],[52,1,16],[65,8,-17],[74,4,-9],[87,-6,-4]],
     places:[[0,'city'],[9,'fiesta'],[36,'river'],[42,'onsenGate'],[55,'tunnel'],[66,'omura'],[82,'port'],[92,'town']],
     sights:[[26,'balloons',-1],[48,'romon',-1],[74,'bayIslets',-1],[78,'regatta',-1],[86,'seaCrane',-1]],
   },
@@ -43,8 +43,8 @@ export const west = {
     sights:[[12,'barge',-1],[22,'boats',1],[32,'windbreak',-1],[42,'shed'],[62,'regatta',1],[75,'bathhouse',-1],[86,'ryokan',-1]],
   },
   48: { // Express via Shin-Kobe. A bright valley between Rokko tunnels.
-    focus:.34,
-    bends:[[13,1,7],[26,-9,18],[37,4,4],[46,9,-15],[58,-2,-8],[73,10,5],[85,1,-12]],
+    focus:.34, through:['nunobiki',33,'gorge'],
+    bends:[[13,1,7],[26,-9,0],[40,4,0],[46,9,-15],[58,-2,-8],[73,10,5],[85,1,-12]],
     places:[[0,'city'],[8,'highTown'],[17,'tunnel'],[24,'nunobiki'],[43,'tunnel'],[52,'highTown'],[62,'heron'],[78,'cut'],[83,'river'],[90,'town']],
     sights:[[13,'flyover'],[37,'falls',-1],[57,'flyover'],[74,'whiteHeron',-1],[86.5,'fujiSpan',1]],
     meet:[39,'N700S'],

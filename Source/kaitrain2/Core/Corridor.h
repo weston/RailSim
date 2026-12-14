@@ -34,6 +34,15 @@ struct Survey {
 };
 struct Tangent { double metres,angle,grade; };
 
+// A scenic platform beside one of the two through lines. Distances are
+// always measured from the first named station, like the course knots.
+enum class Canopy { Castle=1, Relay, Gorge, Temporary };
+struct ThroughStation {
+    int begin,end;
+    Canopy canopy;
+    bool contains(double s)const{return s>=begin&&s<end;}
+};
+
 // One instance per journey. Geometry chunks and the moving camera each
 // choose a nearby X origin, keeping millimetre rail details at 500+ km.
 class Corridor {
@@ -44,6 +53,7 @@ class Corridor {
 public:
     std::vector<Survey> terrain;
     std::vector<Tangent> course;
+    std::optional<ThroughStation> through;
     double distance=0,base=0,boarding=-12.6;
     // Metres of usable platform behind each stopping mark.
     int platformReach=110;

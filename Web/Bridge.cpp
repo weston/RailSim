@@ -703,6 +703,14 @@ bool useRoute(val args){
         }
         corridor.localPair=!args["localPair"].isUndefined()&&args["localPair"].as<bool>();
         if(corridor.localPair&&(corridor.tracks!=2||corridor.openSpacing!=12.))return false;
+        auto station=args["through"];
+        if(!station.isUndefined()){
+            const int begin=station["begin"].as<int>(),end=station["end"].as<int>();
+            const int roof=station["roof"].as<int>();
+            if(corridor.tracks!=2||begin<160||end>corridor.distance-160||begin>=end||
+               begin%8||end%8||roof<int(Canopy::Castle)||roof>int(Canopy::Temporary))return false;
+            corridor.through=ThroughStation{begin,end,Canopy(roof)};
+        }
         if(corridor.wetland)corridor.riverStart=args["riverStart"].as<double>();
         if(args["origin"].isString()&&args["destination"].isString())
             corridor.halls={stationHall(args["origin"].as<std::string>()),

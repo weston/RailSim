@@ -87,6 +87,17 @@ On Tokyo → Osaka, watch the right-hand window for the [tower north of Kyoto St
 
 On the other side of Tokyo, a shallow bend past the Omiya works opens a view of the steam engine in its brick shelter on the return as well. On the Kofu → Matsumoto ride the line now rounds the moat past the black keep and then the red bridge. See the [castle guide and site plan](https://www.matsumoto-castle.jp/wp/wp-content/themes/m-castle2023/img/info/pamphlet/2026/jp.pdf#page=1).
 
+## Four stations on the way
+
+These are pass-through views. They do not add stops. The [survey](../Web/route-platforms.js) fits an intermediate platform to the available level ground and the [deck](../Source/kaitrain2/Core/ThroughStation.cpp) follows the outside rail round the bend. The roof stays behind the wire supports. Its columns, windbreaks, benches and ends belong to the same eight-metre sections as the ballast.
+
+- On Okayama → Hiroshima, the blue fascia opens onto the white wall by [Fukuyama Castle](https://www.city.fukuyama.hiroshima.jp/uploaded/attachment/74603.pdf#page=6).
+- On Kumamoto → Kagoshima, the red shelter at Shin-Yatsushiro recalls [the old change for the Relay Tsubame](https://www.mlit.go.jp/hakusyo/mlit/h15/hakusho/h16/html/F2062c10.html).
+- On Osaka → Okayama, look across the piers at [Shin-Kobe, between two tunnels](https://trainfrontview.sakura.ne.jp/ssj/kobe.htm).
+- On Hakata → Nagasaki, open scaffolding and an uncovered deck mark [the seasonal Balloon Saga platform](https://www.sibf.jp/access/jr.html) near [the Kase River bridge](https://commons.wikimedia.org/wiki/File:Kasegawa_Bridge_of_Nagasaki_Main_Line_from_Balloon_Saga_Station.jpg).
+
+The [platform checks](../Web/route-platform-checks.mjs) use both edges of the yellow strip from the WebAssembly meshes. They compare the height and distance to the rail across cells, in both directions, including a long train on a shorter saved ticket.
+
 ## The Nara approach
 
 On Osaka → Nara, the last bend out of the Yamato gorge brings two groups of spotted deer into the cab window. A stag raises its head when a train draws near. On the return, watch the left fence as the line turns back to the river. The [Nara City deer photographs](https://narashikanko.or.jp/en/feature/deer) informed the spots, ears and forked antlers. The path of [Kasugataisha stone lanterns](https://narashikanko.or.jp/en/spot/detail_10058.html) runs behind the deer. This short ride brings the park and its festival lights up to the line. In Nara the [park is a walk from the station](https://www.japan.travel/en/spot/ma_150/).

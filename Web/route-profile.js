@@ -1,3 +1,4 @@
+import { throughSite, levelThrough } from './route-platforms.js';
 import { journeys } from './route-scenery.js';
 import { crossingSite } from './route-crossings.js';
 export { barriers, passingPosition, passingRate } from './route-crossings.js';
@@ -195,7 +196,7 @@ function galleryPosition(sections, at) {
 // Ease from a flat tangent long enough for the platform at either end.
 // Cap peak curvature (1.5 times the mean for smoothstep) on very short
 // tickets. Scale all headings together to preserve their relative shape.
-function alignment({ bends, deck }, length, fast, platform, sections, mapped) {
+function alignment({ bends, deck }, length, fast, platform, sections, mapped, through) {
   // The open-air extension, access steps and one spline sample all
   // need a tangent. Reserve both ends so returning uses the same line.
   const end = Math.max(132, platform + 8);
@@ -242,6 +243,7 @@ function alignment({ bends, deck }, length, fast, platform, sections, mapped) {
       const limit = Math.abs(knot[1]) / 3;
       knot[1] += Math.min(limit, Math.max(-limit, local * 0.24));
     }
+  levelThrough(knots, through);
   const radius = fast ? 960 : 460;
   let scale = 1,
     rise = 1;
@@ -364,7 +366,8 @@ export function shortProfile(route, km, reverse, platform = 110, mapped) {
     if (sections[i] !== 'seto' && (sections[i - 1] === 'seto' || sections[i + 1] === 'seto'))
       sections[i] = 'shore';
   }
-  const course = alignment(plan, length, route.fast, platform, sections, mapped);
+  const through = throughSite(plan, sections, length, platform);
+  const course = alignment(plan, length, route.fast, platform, sections, mapped, through);
   const crossing = crossingSite(plan, sections, length);
   const profile = sections.map((name, i) => {
     let [left, right = left] = lands[name];
@@ -407,6 +410,7 @@ export function shortProfile(route, km, reverse, platform = 110, mapped) {
   };
   return {
     course,
+    through,
     ...trackPair(route, plan, length, sections, course[0][0]),
     railPitch: profile.some((cell) => panel(cell[9])) ? 0.625 : 0.64,
     tracks: plan.single ? 1 : 2,
