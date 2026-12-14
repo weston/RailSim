@@ -36,7 +36,21 @@ const roads = [
   [31, 64.7, 35.4, 'Crates of oranges in the Izumi hills'],
   [45, 38, 61.8, 'The bus by the Hokuei turbines'],
 ];
+const nights = [
+  [1, 37, 55, 'The wheel beyond the Tama crossing'],
+  [3, 67, 30, 'The suspended train beyond the freight yard'],
+  [4, 58, 38, 'Lights in the Katsunuma cellar'],
+  [9, 53, 44, 'Lanterns along the Kitakami'],
+  [32, 37, 54, 'Kobe’s red tower and white sails'],
+  [33, 19, 75, 'The cables by Maiko'],
+  [35, 13, 85, 'The gate in the shallows at Miyajima'],
+  [38, 63, 33, 'Two wheelhouses on the bay ferry'],
+  [39, 8, 84, 'Tethered balloons on the Saga plain'],
+  [41, 39, 58, 'Beneath the road deck at Seto Ohashi'],
+];
 const sheets = [
+  { name: 'Night-Driver', title: 'After dark', rows: nights, view: 1, sky: 2 },
+  { name: 'Night-Outside', title: 'The return at night', rows: nights, view: 3, sky: 2, reverse: true },
   { name: 'Driver', title: 'From the cab', rows: track, view: 1, sky: 0 },
   { name: 'Outside', title: 'Beside the train', rows: track, view: 3, sky: 0 },
   { name: 'Crossings-Driver', title: 'Six crossings from the cab', rows: roads, view: 1, sky: 0 },
@@ -134,7 +148,7 @@ try {
         }
         return c.toDataURL('image/webp', 0.84).split(',')[1];
       },
-      { cards, title: sheet.title, view: sheet.view, light: 'Day' },
+      { cards, title: sheet.title, view: sheet.view, light: sheet.sky === 2 ? 'Night' : 'Day' },
     );
     await writeFile(OUT + '/' + sheet.name + '.webp', Buffer.from(base64, 'base64'));
     console.log(sheet.name, cards.length, 'matched pairs');

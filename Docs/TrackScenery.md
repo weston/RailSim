@@ -45,11 +45,28 @@ Percentages give the crossing itself on the default E233 ride from the first sta
 
 The [location and animation code](../Web/route-crossings.js) selects a clear space in the same district on every ticket. Rails continue across the [road panels](../Source/kaitrain2/Core/Crossing.cpp), with gaps at the wheel flanges. The [striped arms and lamps](../Web/wayside-crossing.js) react to the nearer train. On the Sorachi ride the local from Asahikawa can hold the gates down too. The last car must pass before the arms rise. The figures are compressed for play. [JR East’s photographs](https://www.jreast.co.jp/en/company/csr/safe-cx/safety-efforts/crossing/) illustrate contemporary crossing equipment.
 
+## After dark
+
+[Ten outbound views from the cab](Captures/Track/Night-Driver.webp) · [Ten returning views from Outside](Captures/Track/Night-Outside.webp)
+
+Try these with the HUD hidden. Short rides combine sights you could see on several different days, from the blossom festival to the autumn balloon fiesta. The same applies to special illuminations. There is no calendar or timetable for them in the game.
+
+- **Tokyo → Yokohama and Tokyo → Chiba.** Look beyond the passing train for the coloured spokes of [Cosmo Clock 21](https://cosmoworld.jp/cosmoclock21/). The low neighbouring spans take their proportions from [the lower Tama](https://www.ktr.mlit.go.jp/keihin/keihin00613.html). On the Chiba line, watch for a line of bright windows **under** the guideway above the tracks. See the [monorail operator’s photo locations](https://chiba-monorail.co.jp/sightseeing/feature/recommend-photo/).
+- **Tokyo → Kofu.** After the tunnel the track turns across stepped vineyards towards the arched windows of a brick cellar. Small farm roofs mark the lower terrace. [Photographs at Katsunuma](https://raillab.jp/station/1468/photos/spot) and [Koshu’s winery guide](https://www.city.koshu.yamanashi.jp/docs/2021061600037/file_contents/11web_katsunuma_4-23.pdf#page=15) informed the scene.
+- **Sendai → Morioka.** Strings of lanterns sag above the stalls where the cherry avenue opens onto the river. See [JR East’s Kitakami festival photographs](https://media.jreast.co.jp/articles/5777). Farther north, look for the glow of [Muroran’s waterfront works](https://www.visit-hokkaido.jp/spot/detail_11427.html).
+- **Kanazawa, Kobe and Himeji.** Light falls across the paired wooden drums of [Tsuzumimon](https://www.hot-ishikawa.jp/photo/detail_1111111877.html), the red lattice and white sails of [Kobe’s waterfront](https://kobewaterfront.com/experience/night), and the pale plaster of [Himeji Castle](https://www.city.himeji.lg.jp/castle/0000023439.html).
+- **Kobe → Okayama and Okayama → Takamatsu.** From the shoreline at Maiko, the illuminated [Akashi cables](https://www.jb-honshi.co.jp/customer_index/kanko_event/lightup/lightup-akashi.html) stretch across the windscreen. On [Seto Ohashi](https://www.jb-honshi.co.jp/seto-ohashi/info/lightup.html), the lamps recede down the walkways and pick out sections of steelwork above the train.
+- **The Sanyo coast.** Watch the red gantries close over an unfinished ship at Onomichi. From Hiroshima, the curve takes you towards the lights of [Miyajima](https://www.miyajima.or.jp/sightseeing/ss_lightup.html). The fast service instead takes you through the [refineries at Tokuyama](https://www.city.shunan.lg.jp/site/kanko/1442.html).
+- **The Yosan line.** Look down the siding for the circular centres of the reels and the timber cradles below them. A row of service lamps leads to the [paper works at Shikokuchuo](https://www.skr.mlit.go.jp/kikaku/88-kei/scenery/pdf/88-kei_66%28en%29.pdf#page=1).
+- **Kyushu.** Compare [Saga’s glowing tethered balloons](https://www.sibf.jp/en/montgolfier/) with the steel towers of the [Chikugo lift bridge](https://www.crossroadfukuoka.jp/spot/11199). Look for the bathhouses below the [Beppu steam](https://www1.city.beppu.oita.jp/sisetu/sangyou_kankou/yukemuri.html). The Kagoshima approach puts the two wheelhouses and pink deck braces of a car ferry against the bay. The [city’s ferry photographs](https://www.city.kagoshima.lg.jp/sakurajima-ferry/gaiyo/shokai-ship.html) show Sakura Angel from the side.
+
+The [lighting code](../Web/wayside-light.js) packs the lamp colour into the existing instance colours. The vertex shader recovers the paint separately, so red steel and amber walls can stay dark next to a lit window. It uses the existing day, sunset and night values, with no extra lights, render pass or per-lamp draw call. [Browser checks](../Web/route-light-checks.mjs) remove the emission from a disposable ticket to verify daylight paint and actual light through the windscreen. All shapes are original. These references supply no in-game images.
+
 ## Reproduce the comparisons
 
-Each pair uses the same E233 ticket, direction, camera, percentage, clear day and hidden HUD. Driver crops the same part of each windscreen. Outside shows the full frame and looks back, so it often stops a little later.
+Each pair uses the same E233 ticket, direction, camera, percentage, lighting and hidden HUD. Driver crops the same part of each windscreen. Outside shows the full frame and looks back, so it often stops a little later.
 
-Build [main with the new Shinkansen models](https://github.com/weston/kaitrain2/commit/8a2a2111319a46b53cec7e918fbaca32cdf7f811) separately with `Scripts/web.sh build`. Set `BEFORE_BUILD` to its staged `BuildLocal/Web` directory. Then run these commands from this checkout.
+Build [main with the latest commuter cabs](https://github.com/weston/kaitrain2/commit/9522adc1369a619b28e688a8dac43fb3ecbada79) separately with `Scripts/web.sh build`. Set `BEFORE_BUILD` to its staged `BuildLocal/Web` directory. Then run these commands from this checkout.
 
 ```sh
 Scripts/test.sh
