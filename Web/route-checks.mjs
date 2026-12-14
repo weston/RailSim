@@ -15,12 +15,15 @@ import { waterfront } from './route-water-checks.mjs';
 import { shots } from './route-frames.mjs';
 import { shortProfile, plotIndex } from './route-profile.js';
 import { profile, terrainGrid } from './survey.js';
-import { cameraLocation, skyline, readPeaks } from './geography.js';
+import { cameraLocation, skyline, readPeaks, restorePeaks } from './geography.js';
+import { unzlibSync } from 'fflate';
 import { woodland } from './woodland.js';
 import { wayside } from './wayside.js';
 
 const core = await start({ wasmBinary: await readFile('BuildLocal/Web/core.wasm') });
-const data = await readFile('BuildLocal/Web/Art/Peaks.bin');
+const packed = await readFile('BuildLocal/Web/Art/Peaks.bin');
+const data = restorePeaks(unzlibSync(packed));
+assert.deepEqual(Buffer.from(data), await readFile('Art/Peaks.bin'));
 const elevations = data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength);
 const peaks = readPeaks(elevations);
 assert.equal(peaks.size, 9);

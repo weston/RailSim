@@ -8,7 +8,7 @@ import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 import { meshStreams, restoreMesh, skyPixels } from './packed.js';
 import { restoreGrid } from './decode.js';
 import { terrainGrid } from './terrain-grid.js';
-import { readHeights } from './geography.js';
+import { readHeights, restorePeaks } from './geography.js';
 
 const root = 'BuildLocal/Web/';
 await build({
@@ -33,6 +33,11 @@ const grid = terrainGrid();
 const relief = grid.slice();
 for (let i = relief.length - 1; i >= 2048; i--) relief[i] -= relief[i - 2048];
 await pack('JapanRelief.bin', relief, Buffer.from(grid), restoreGrid);
+
+const peaks = await readFile('Art/Peaks.bin');
+const slopes = new Uint8Array(peaks);
+for (let i = slopes.length - 1; i >= 256; i--) slopes[i] -= slopes[i - 256];
+await pack('Peaks.bin', slopes, peaks, restorePeaks);
 
 // Reconstruct the original metres, then predict each vertical change
 // from its neighbour. Put the high bytes in a separate plane so the

@@ -3,7 +3,8 @@ import { backdrop } from './backdrop.js';
 import { daylight } from './underground.js';
 import { file } from './files.js';
 import { terrainGrid } from './survey.js';
-import { cameraLocation, mercator, readHeights, readPeaks, skyline } from './geography.js';
+import { cameraLocation, mercator, readHeights, readPeaks, restorePeaks, skyline } from './geography.js';
+import { unpack } from './decode.js';
 
 // Render the distant landscape behind the metre-scale railway, without
 // sacrificing precision at the cab's 35 mm near plane. Draw outside in.
@@ -240,12 +241,13 @@ void main(){
 `;
 
 export async function highlands() {
-  async function load(name, decode) {
-    const response = await fetch(file('Art/' + name + '.bin'));
+  async function highlandMap() {
+    const response = await fetch(file('Art/Highlands.bin'));
     if (!response.ok) throw Error('Could not load the mountain survey. Reload to try again.');
-    return decode(await response.arrayBuffer());
+    return readHeights(await response.arrayBuffer());
   }
-  const [map, peaks] = await Promise.all([load('Highlands', readHeights), load('Peaks', readPeaks)]);
+  const [map, slopes] = await Promise.all([highlandMap(), unpack('Peaks.bin')]);
+  const peaks = readPeaks(restorePeaks(slopes).buffer);
   function grid(bytes, w, h, format) {
     const m = new T.DataTexture(bytes, w, h, format);
     m.minFilter = m.magFilter = T.LinearFilter;

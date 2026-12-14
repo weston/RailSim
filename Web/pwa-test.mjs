@@ -49,7 +49,7 @@ for (const engine of [chromium, webkit]) {
       return (await cache.keys()).map((r) => r.url);
     });
     assert.ok(stored.some((v) => v.endsWith('core.wasm')));
-    for (const file of ['JapanRelief.bin', 'Highlands.bin', 'Seto.bin'])
+    for (const file of ['JapanRelief.bin', 'Highlands.bin', 'Peaks.bin', 'Seto.bin'])
       assert.ok(stored.some((v) => v.endsWith('Art/' + file)));
     assert.ok(!stored.some((v) => v.endsWith('/elevation.js')));
     assert.ok(stored.some((v) => v.endsWith('Art/Travellers.bin')));

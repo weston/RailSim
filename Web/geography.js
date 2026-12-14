@@ -20,6 +20,14 @@ export function skyline(grid) {
   return grid;
 }
 
+// In the browser pack each byte is predicted by the one 256 places
+// earlier, the previous row in each 256-wide height field. Treat the
+// few header bytes just like samples to keep the decoder a single pass.
+export function restorePeaks(bytes) {
+  for (let i = 256; i < bytes.length; i++) bytes[i] += bytes[i - 256];
+  return bytes;
+}
+
 // Small, independent zoom 11 windows. Keep the packed array as a view.
 // The horizon uploads only the single texture used by the chosen ride.
 export function readPeaks(bytes) {

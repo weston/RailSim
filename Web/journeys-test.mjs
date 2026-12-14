@@ -60,6 +60,7 @@ async function journeys(browser, url, engine, full) {
       'elevation.js',
       'JapanRelief.bin',
       'Highlands.bin',
+      'Peaks.bin',
       'japan.js',
       'three.module.min.js',
       'Daylight.bin',
@@ -73,7 +74,7 @@ async function journeys(browser, url, engine, full) {
     await page.locator('#loading').waitFor({ state: 'hidden' });
     await shot('Ready');
     assert.ok(requests.has('core.wasm') && requests.has('scene.js'));
-    assert.ok(requests.has('JapanRelief.bin') && requests.has('Highlands.bin'));
+    for (const file of ['JapanRelief.bin', 'Highlands.bin', 'Peaks.bin']) assert.ok(requests.has(file), file);
     assert.ok(!requests.has('Seto.bin'));
     for (const name of ['Midori.png', 'Hinode.png', 'Fixtures.png', 'Aobane.png'])
       assert.ok(!requests.has(name), 'Unused station artwork ' + name);

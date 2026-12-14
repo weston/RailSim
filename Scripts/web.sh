@@ -36,7 +36,7 @@ if [[ "$mode" == package || "$mode" == profile || "$mode" == test* || "$mode" ==
             -sENVIRONMENT=web -sFILESYSTEM=0 -o "$out/core.mjs"
     fi
     mkdir -p "$out/Art/Fleet" "$out/Art/Spots" "$out/Art/Sound" "$out/vendor"
-    cp Art/{*.png,Commuters.bin,Outfits.bin,Travellers.bin,Highlands.bin,Peaks.bin,Seto.bin,Canopy.webp,Tea.webp,Outfits.jpg,*_diff_1k.jpg,*_alpha_1k.jpg,*_rough_1k.jpg,*_nor_gl_1k.jpg,Japan.jpg,sky.hdr,SOURCES.md} "$out/Art/"
+    cp Art/{*.png,Commuters.bin,Outfits.bin,Travellers.bin,Highlands.bin,Seto.bin,Canopy.webp,Tea.webp,Outfits.jpg,*_diff_1k.jpg,*_alpha_1k.jpg,*_rough_1k.jpg,*_nor_gl_1k.jpg,Japan.jpg,sky.hdr,SOURCES.md} "$out/Art/"
     cp Art/Spots/*.jpg "$out/Art/Spots/"
     cp Art/Sound/*.mp3 "$out/Art/Sound/"
     # Only the baked foliage atlas and live canvas instruments are used on web.
