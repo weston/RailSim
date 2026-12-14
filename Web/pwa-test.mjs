@@ -36,7 +36,7 @@ for (const engine of [chromium, webkit]) {
         .first()
         .tap();
     await monitorBank(p);
-    await p.goto(url);
+    await p.goto(url + '?mode=tycoon');
     await tap('speed:0');
     await tap('line:3');
     await tap('order');

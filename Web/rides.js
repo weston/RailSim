@@ -1,0 +1,276 @@
+// The children's railway is separate from the timetable and the company
+// ledger. A ticket covers one physical journey in either direction.
+import { routes, winterLine } from './routes.js';
+export const firstLine = 1;
+export const firstTrain = 'E233';
+export const fare = 100;
+export const passiveLimit = 100;
+export const minute = 60_000;
+export const firstPrice = 400;
+
+export function trainPrice(model) {
+  if (model.code === firstTrain) return 0;
+  if (['N700S', 'C11', 'EF210', 'E235'].includes(model.code)) return firstPrice;
+  return model.family === 4 || model.speed >= 300 ? 700 : model.family === 2 ? 400 : 500;
+}
+export function trackPrice(r) {
+  if (r.id === firstLine) return 0;
+  return r.km <= 60 ? firstPrice : r.km <= 170 ? 500 : 600;
+}
+export const titleOf = (m) => (m.code === firstTrain ? 'E233 Shonan' : m.title.replace(/\s+/g, ' '));
+export const endpoints = (line) => {
+  const r = routes[line.id];
+  return line.reverse ? [r.b, r.a] : [r.a, r.b];
+};
+export function distanceOf(id, full = false) {
+  const r = routes[id];
+  if (full) return r.km;
+  if (id === firstLine) return 1.28;
+  if (id === winterLine) return 2.56;
+  return r.km < 70 ? 1.6 : r.km < 170 ? 2.24 : 2.88;
+}
+const track = (id, reverse = false) => ({ id, reverse, rides: 0 });
+const natural = (x) => Number.isSafeInteger(x) && x >= 0;
+const object = (x) => x && typeof x === 'object' && !Array.isArray(x);
+const joins = (stations, r) => r.id === winterLine || stations.has(r.a) || stations.has(r.b);
+const inRange = (x, max) => Number.isFinite(x) && x >= 0 && x <= max;
+
+// Validate every purchase in order, including unselected vehicles.
+// Neither installing an old save nor switching routes can complete a ride.
+function valid(s, models) {
+  if (
+    !object(s) ||
+    s.kind !== 'DreamRail.Rides' ||
+    s.version !== 1 ||
+    !natural(s.cash) ||
+    !natural(s.stamp) ||
+    !natural(s.passive) ||
+    s.passive > passiveLimit ||
+    !Array.isArray(s.trains) ||
+    s.trains[0] !== firstTrain ||
+    s.trains.length > models.size ||
+    !s.trains.every((code) => models.has(code)) ||
+    new Set(s.trains).size !== s.trains.length ||
+    !s.trains.includes(s.train) ||
+    !Array.isArray(s.lines) ||
+    s.lines[0]?.id !== firstLine ||
+    s.lines.length > routes.length ||
+    typeof s.full !== 'boolean' ||
+    !natural(s.sky) ||
+    s.sky > 4
+  )
+    return false;
+  const seen = new Set(),
+    stations = new Set();
+  let earned = 0,
+    spent = s.trains.reduce((sum, c) => sum + trainPrice(models.get(c)), 0);
+  for (const l of s.lines) {
+    if (
+      !object(l) ||
+      !natural(l.id) ||
+      !routes[l.id] ||
+      seen.has(l.id) ||
+      !natural(l.rides) ||
+      typeof l.reverse !== 'boolean'
+    )
+      return false;
+    const r = routes[l.id];
+    if (seen.size && !joins(stations, r)) return false;
+    seen.add(l.id);
+    stations.add(r.a);
+    stations.add(r.b);
+    earned += l.rides * fare;
+    spent += trackPrice(r);
+    if (l.trip !== undefined) {
+      const p = l.trip;
+      if (
+        !object(p) ||
+        typeof p.full !== 'boolean' ||
+        !s.trains.includes(p.train) ||
+        !inRange(p.position, distanceOf(l.id, p.full) * 1000) ||
+        !inRange(p.speed, models.get(p.train).speed + 8) ||
+        !natural(p.view) ||
+        p.view > 6 ||
+        p.view === 5
+      )
+        return false;
+      if (
+        p.place !== undefined &&
+        (!Array.isArray(p.place) ||
+          p.place.length !== 2 ||
+          !p.place.every(natural) ||
+          p.place[0] >= models.get(p.train).cars ||
+          p.place[1] >= models.get(p.train).capacity)
+      )
+        return false;
+    }
+  }
+  if (
+    s.lines[0].rides < 2 &&
+    (s.lines.length !== 1 || s.trains.length !== 1 || s.lines[0].reverse !== !!s.lines[0].rides)
+  )
+    return false;
+  // Before each finished ride the player can have filled one passive meter.
+  const balance = s.cash + spent - earned;
+  return (
+    seen.has(s.route) &&
+    Number.isSafeInteger(earned) &&
+    Number.isSafeInteger(balance) &&
+    balance >= s.passive &&
+    balance <= s.passive + (earned / fare) * passiveLimit
+  );
+}
+
+export class Rides {
+  constructor(models, now = Date.now()) {
+    this.models = models;
+    this.byCode = new Map(models.map((m) => [m.code, m]));
+    this.s = {
+      kind: 'DreamRail.Rides',
+      version: 1,
+      cash: 0,
+      stamp: now,
+      passive: 0,
+      train: firstTrain,
+      trains: [firstTrain],
+      route: firstLine,
+      lines: [track(firstLine)],
+      full: false,
+      sky: 0,
+    };
+  }
+  get line() {
+    return this.s.lines.find((l) => l.id === this.s.route);
+  }
+  get model() {
+    return this.byCode.get(this.s.train);
+  }
+  get stations() {
+    return new Set(this.s.lines.flatMap(endpoints));
+  }
+  get count() {
+    return this.s.lines.reduce((sum, l) => sum + l.rides, 0);
+  }
+  get shops() {
+    return this.s.lines[0].rides >= 2;
+  }
+  get offers() {
+    if (!this.shops) return [];
+    const stops = this.stations,
+      owned = new Set(this.s.lines.map((l) => l.id));
+    return routes
+      .filter((r) => !owned.has(r.id) && joins(stops, r))
+      .sort((a, b) => trackPrice(a) - trackPrice(b) || a.id - b.id);
+  }
+  // Use the same clock when playing, away and restoring a file. Only a
+  // completed ride opens the meter. Retain partial minutes across saves.
+  collect(now = Date.now()) {
+    const s = this.s;
+    if (!natural(now) || now <= s.stamp) return 0;
+    const elapsed = Math.floor((now - s.stamp) / minute);
+    const amount = Math.min(passiveLimit - s.passive, elapsed);
+    if (!amount) return 0;
+    s.cash += amount;
+    s.passive += amount;
+    s.stamp += amount * minute;
+    return amount;
+  }
+  canPay(price) {
+    return this.shops && price > 0 && price <= this.s.cash;
+  }
+  buyTrain(code) {
+    const m = this.byCode.get(code);
+    if (!m || this.s.trains.includes(code) || !this.canPay(trainPrice(m))) return false;
+    this.s.cash -= trainPrice(m);
+    this.s.trains.push(code);
+    return this.chooseTrain(code);
+  }
+  build(id) {
+    const r = this.offers.find((r) => r.id === id);
+    if (!r || !this.canPay(trackPrice(r))) return false;
+    const reverse = !this.stations.has(r.a) && this.stations.has(r.b);
+    this.s.cash -= trackPrice(r);
+    this.s.lines.push(track(id, reverse));
+    return this.chooseLine(id);
+  }
+  chooseLine(id) {
+    if (!this.s.lines.some((l) => l.id === id)) return false;
+    this.s.route = id;
+    return true;
+  }
+  chooseTrain(code) {
+    if (!this.s.trains.includes(code)) return false;
+    this.s.train = code;
+    return true;
+  }
+  swap() {
+    if (!this.shops || this.line.trip) return false;
+    this.line.reverse = !this.line.reverse;
+    return true;
+  }
+  // Each line keeps its place. A child can leave, try another one, even
+  // swap trains and carry on towards the original destination.
+  start() {
+    const l = this.line;
+    const p = l.trip ?? { position: 0, speed: 0, view: 1, full: this.s.full };
+    if (p.train !== this.s.train) {
+      delete p.place;
+      p.view = 1;
+      p.speed = Math.min(this.model.speed, p.speed);
+      p.train = this.s.train;
+    }
+    l.trip = p;
+    return p;
+  }
+  update(trip, state) {
+    if (
+      !trip ||
+      this.line.trip !== trip ||
+      !inRange(state.position, distanceOf(this.line.id, trip.full) * 1000) ||
+      !inRange(state.speed, this.model.speed + 8)
+    )
+      return false;
+    trip.position = state.position;
+    trip.speed = state.speed;
+    if ([0, 1, 2, 3, 4, 6].includes(state.view)) trip.view = state.view;
+    if (state.seatCar >= 0) trip.place = [state.seatCar, state.seatIndex];
+    else delete trip.place;
+    return true;
+  }
+  finish(trip, now = Date.now()) {
+    const l = this.line;
+    if (
+      !trip ||
+      trip !== l.trip ||
+      trip.train !== this.s.train ||
+      trip.speed > 0.049 ||
+      trip.position < distanceOf(l.id, trip.full) * 1000 - 2
+    )
+      return 0;
+    this.collect(now);
+    this.s.cash += fare;
+    if (this.s.passive === passiveLimit) this.s.stamp = now;
+    this.s.passive = 0;
+    l.rides++;
+    l.reverse = !l.reverse;
+    delete l.trip;
+    return fare;
+  }
+  save() {
+    return JSON.stringify(this.s);
+  }
+  read(data, apply = true) {
+    try {
+      const s = JSON.parse(data);
+      if (!valid(s, this.byCode)) return null;
+      if (apply) this.s = s;
+      return {
+        rides: s.lines.reduce((total, l) => total + l.rides, 0),
+        trains: s.trains.length,
+        cash: s.cash,
+      };
+    } catch {
+      return null;
+    }
+  }
+}

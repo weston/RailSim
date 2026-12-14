@@ -16,6 +16,9 @@ Corridor corridor;
 std::array<Service,maxServices> nearby;
 std::array<bool,maxServices> adjacent;
 int timeScale=1;
+// A single tap holds the brakes until Go, even when the drone uses the
+// ordinary hand controls for altitude.
+bool holdBrake=false;
 Sound sound;
 bool ordering = false;
 
@@ -131,6 +134,12 @@ bool command(std::string name, int n) {
         return true;
     }
     if (midori && name=="leave")return j.stepOut();
+    if (midori && name=="journeyPower" && j.onboard) {
+        if(j.atPlatform()&&j.run.position>0)return false;
+        holdBrake=n==0;
+        j.run.automatic=!holdBrake;
+        return true;
+    }
     if (midori && name=="warp" && (n==1 || n==8 || n==32 || n==96)){
         timeScale=n;return true;
     }
@@ -404,6 +413,7 @@ val step(double dt,double forward,double side,bool power,bool brake,double dx,do
     }
     if(play.game.line){
         auto& j=play.game;
+        if(holdBrake){brake=true;power=false;}
         if(brake || power || !j.run.automatic || !j.onboard)timeScale=1;
         // Walk and fly in real time even at 96x. Extra steps only advance
         // the train. Manual intervention immediately restores normal time.
@@ -460,6 +470,7 @@ bool useRoute(val args){
     corridor=Corridor{};
     corridor.distance=km*1000.;
     corridor.cityRenderer=true;
+    corridor.outing=!args["trip"].isUndefined();
     corridor.provingGround=!args["factory"].isUndefined()&&args["factory"].as<bool>();
     corridor.wetland=!args["wetland"].isUndefined()&&args["wetland"].as<bool>();
     corridor.returning=args["reverse"].as<bool>();
@@ -511,7 +522,7 @@ bool lookout(double x,double y,double z,double yaw,double pitch,double fov){
     return midori && play.game.lookout({x,y,z},yaw,pitch,fov);
 }
 void endRun() {
-    timeScale=1;corridor=Corridor{};
+    timeScale=1;holdBrake=false;corridor=Corridor{};
     if(midori){play=*midori;midori.reset();}
 }
 std::string save() {

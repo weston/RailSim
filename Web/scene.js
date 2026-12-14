@@ -247,6 +247,7 @@ export async function createScene(canvas, core, catalog, progress) {
 
   function assemble(slot, spec) {
     const manufacturing = !!latest.shift?.factory;
+    const shonan = !!latest.shift?.trip && catalog.models[spec.series].code === 'E233';
     let wiper, steam;
     const group = new T.Group(),
       nodes = [],
@@ -254,6 +255,8 @@ export async function createScene(canvas, core, catalog, progress) {
       glass = [],
       local = [];
     const materials = core.surfaces(slot).map((s, i) => {
+      if (shonan && s.name === 'Ribbon') s.rgb = 0x18723e;
+      if (shonan && s.name === 'Paint') s.rgb = 0xf2771d;
       if (['Linen', 'Carpet'].includes(s.name)) {
         const entry = catalog.models[spec.series];
         const mat = stock.saloon(base[i], entry.code, (entry.length - 0.55 * (entry.cars - 1)) / entry.cars);
@@ -317,6 +320,7 @@ export async function createScene(canvas, core, catalog, progress) {
           .applyMatrix4(nodes[0].matrix)
           .applyAxisAngle(new T.Vector3(1, 0, 0), -Math.PI / 2),
       matches: (s) =>
+        shonan === (!!latest.shift?.trip && catalog.models[s.series].code === 'E233') &&
         manufacturing === !!latest.shift?.factory &&
         spec.series === s.series &&
         spec.nose === s.nose &&
@@ -489,7 +493,10 @@ export async function createScene(canvas, core, catalog, progress) {
     const viewWidth = Math.max(width - left, 1),
       viewHeight = Math.max(height - bottom, 1);
     const aspect = Math.max(0.69, Math.min(viewWidth / viewHeight, 2.1));
-    const halfHeight = (Math.tan((fov * Math.PI) / 360) / aspect) * (height / viewHeight);
+    // In portrait the roof and the driver's legs used to take up most
+    // of the image. Limit the vertical field on short rides.
+    const max = latest.shift?.trip && latest.view === 1 ? 0.52 : Infinity;
+    const halfHeight = Math.min(max, (Math.tan((fov * Math.PI) / 360) / aspect) * (height / viewHeight));
     camera.fov = (360 * Math.atan(halfHeight)) / Math.PI;
     camera.updateProjectionMatrix();
     camera.projectionMatrix.elements[8] -= left / width;

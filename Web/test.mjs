@@ -15,7 +15,7 @@ const server = spawn('python3', ['Scripts/web_server.py', 'serve', '0'], {
 let browser;
 try {
   const [line] = await once(server.stdout, 'data');
-  const url = line.toString().match(/http:\/\/127.0.0.1:\d+\//)[0];
+  const url = line.toString().match(/http:\/\/127.0.0.1:\d+\//)[0] + '?mode=tycoon';
   const safariEngine = process.env.BROWSER === 'webkit';
   const prefix = 'BuildLocal/' + (safariEngine ? 'WebKit' : 'Chrome');
   browser = await launch(safariEngine ? webkit : chromium);

@@ -1,0 +1,133 @@
+import assert from 'node:assert/strict';
+import { cities, routes } from './routes.js';
+import { Rides, distanceOf, endpoints, passiveLimit, minute, fare } from './rides.js';
+
+export function checkRides(models) {
+  const origin = 1_800_000_000_000,
+    game = new Rides(models, origin),
+    other = new Rides(models);
+  let now = origin;
+  const later = (m) => (now += minute * m);
+  const check = () => {
+    assert.ok(other.read(game.save()));
+    assert.deepEqual(game.s, other.s);
+    assert.ok(game.s.cash >= 0);
+  };
+  const finish = () => {
+    const l = game.line,
+      start = endpoints(l),
+      p = game.start();
+    const position = distanceOf(l.id, p.full) * 1000 - 1;
+    assert.equal(game.finish(p, now), 0);
+    game.update(p, { position, speed: 7 });
+    assert.equal(game.finish(p, now), 0);
+    game.update(p, { position, speed: 0 });
+    const cash = game.s.cash;
+    assert.equal(game.finish(p, now), fare);
+    assert.equal(game.finish(p, now), 0);
+    assert.equal(game.s.cash, cash + fare);
+    assert.equal(game.s.passive, 0);
+    assert.deepEqual(endpoints(l), start.reverse());
+    check();
+  };
+  check();
+  assert.equal(game.s.cash, 0);
+  assert.deepEqual(endpoints(game.line), ['Tokyo', 'Yokohama']);
+  assert.equal(game.s.train, 'E233');
+  assert.deepEqual(game.offers, []);
+  assert.ok(!game.swap() && !game.build(0) && !game.chooseTrain('N700S'));
+  finish();
+  assert.ok(!game.shops && !game.swap());
+  finish();
+  assert.ok(game.shops);
+  assert.ok(!game.buyTrain('N700S') && !game.build(3));
+  finish();
+  finish();
+  assert.ok(game.buyTrain('N700S'));
+  assert.equal(game.s.cash, 0);
+  assert.ok(!game.buyTrain('N700S'));
+  assert.equal(game.collect(now + minute - 1), 0);
+  assert.equal(game.collect(later(2.5)), 2);
+  check();
+  assert.equal(game.collect(origin), 0);
+  assert.equal(game.collect(later(0.5)), 1);
+  assert.equal(game.collect(later(10000)), passiveLimit - 3);
+  check();
+  assert.equal(other.collect(later(10000)), 0);
+  assert.equal(game.collect(now), 0);
+  finish();
+  assert.equal(game.collect(now), 0);
+  assert.equal(game.collect(later(3000)), passiveLimit);
+  finish();
+  assert.ok(!game.build(45));
+  assert.ok(game.build(2));
+  assert.equal(game.s.cash, 0);
+  assert.ok(!game.build(2));
+  const trip = game.start();
+  assert.ok(game.update(trip, { position: 600, speed: 160, view: 2, seatCar: 0, seatIndex: 2 }));
+  assert.ok(!game.swap() && !game.update(trip, { position: Infinity, speed: 0 }));
+  check();
+  assert.ok(game.chooseLine(1));
+  assert.ok(game.chooseTrain('E233'));
+  assert.ok(game.chooseLine(2));
+  assert.equal(game.start().position, 600);
+  assert.equal(game.start().speed, 120);
+  assert.equal(game.start().place, undefined);
+  check();
+  const before = other.save();
+  for (const damage of [
+    (s) => (s.cash = 1e10),
+    (s) => s.trains.push('N700S'),
+    (s) => s.lines.push(s.lines[0]),
+    (s) => (s.route = 0),
+    (s) => (s.lines[1].id = 45),
+    (s) => (s.lines[1].trip.speed = -1),
+    (s) => (s.lines[1].trip.train = 'Nonsense'),
+    (s) => (s.stamp = null),
+    (s) => (s.passive = 101),
+    (s) => (s.train = 'Nope'),
+    (s) => (s.sky = 6),
+    (s) => (s.kind = 'Japan'),
+  ]) {
+    const broken = JSON.parse(before);
+    damage(broken);
+    assert.ok(!other.read(JSON.stringify(broken)), damage.toString());
+    assert.equal(other.save(), before);
+  }
+  while (game.offers.length) {
+    const r = game.offers[0];
+    for (let n = 0; !game.build(r.id); n++) {
+      assert.ok(n < 8);
+      finish();
+    }
+  }
+  assert.equal(game.s.lines.length, routes.length);
+  assert.equal(game.stations.size, Object.keys(cities).length);
+  for (const m of models) {
+    if (game.s.trains.includes(m.code)) continue;
+    for (let n = 0; !game.buyTrain(m.code); n++) {
+      assert.ok(n < 8);
+      finish();
+    }
+  }
+  assert.equal(game.s.trains.length, models.length);
+  check();
+  let combinations = 0;
+  for (const r of routes) {
+    assert.ok(game.chooseLine(r.id));
+    for (const m of models) {
+      assert.ok(game.chooseTrain(m.code));
+      assert.equal(game.start().train, m.code);
+      const p = game.line.trip;
+      game.update(p, { position: distanceOf(r.id, p.full) * 1000, speed: 0 });
+      assert.equal(game.finish(p, now), fare);
+      combinations++;
+    }
+  }
+  check();
+  console.log(
+    'Opening shuttle, capped passive income, recovery, ' +
+      combinations +
+      ' choices and ticket accounting passed',
+  );
+}

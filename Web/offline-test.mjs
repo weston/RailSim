@@ -23,7 +23,7 @@ for (const engine of [chromium, webkit]) {
     page.on('request', (r) => {
       if (/^https?:/.test(r.url())) errors.push(r.url());
     });
-    await page.goto(pathToFileURL('BuildLocal/DreamRail.html').href);
+    await page.goto(pathToFileURL('BuildLocal/DreamRail.html').href + '?mode=tycoon');
     await page.locator('[data-j="guide"]').click({ timeout: 20000 });
     assert.match(await page.innerText('#jp-scroll'), /Kansai loop/);
     await page.waitForFunction(() => [...document.images].every((img) => img.complete));

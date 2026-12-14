@@ -1,0 +1,462 @@
+import {
+  Rides,
+  fare,
+  firstPrice,
+  firstTrain,
+  passiveLimit,
+  distanceOf,
+  endpoints,
+  trainPrice,
+  trackPrice,
+  titleOf,
+} from './rides.js';
+import { rideMap } from './ride-map.js';
+import { rideTrip } from './ride-trip.js';
+import { routes, winterLine } from './routes.js';
+import { icon } from './hud.js';
+import { file } from './files.js';
+import { rideSlot, saveMenu } from './saves.js';
+import { stationNames } from './wayfinding.js';
+
+const $ = (id) => document.getElementById(id);
+const button = (name, label, cls = '', aria = '', disabled = false) =>
+  `<button data-ride="${name}" class="${cls}" ${aria ? 'aria-label="' + aria + '"' : ''} ${disabled ? 'disabled' : ''}>${label}</button>`;
+export const yen = (n) => '¥' + n.toLocaleString('en-US');
+const coin = '<i class="rr-coin" aria-hidden="true">¥</i>';
+const photo = (m) =>
+  `<img draggable="false" alt="${titleOf(m)}" src="${file('Art/Fleet/' + m.code + '.jpg')}">`;
+const arrow = icon('right'),
+  check = icon('check');
+const close = button('close', icon('close'), 'rr-square', 'Close');
+const count = (k, item) => k + ' ' + item + (k === 1 ? '' : 's');
+const lineLabel = (a, b) => `<span class="rr-pair"><b>${a}</b>${arrow}<b>${b}</b></span>`;
+export function savings(cash, price = firstPrice) {
+  const pct = Math.min(100, (100 * cash) / price);
+  return `<div class="rr-saving"><div><span>${cash >= price ? 'Ready to buy' : 'Next train'}</span><b>${yen(Math.min(cash, price))} / ${yen(price)}</b></div><span class="rr-meter"><i style="width:${pct}%"></i></span></div>`;
+}
+export function createJourneys(catalog, enter, notice, sound) {
+  const book = new Rides(catalog.models),
+    root = $('rides');
+  root.innerHTML = `<div id="rr-head">
+    <div class="brand">${document.querySelector('#ui .brand').innerHTML}</div>
+    <div id="rr-total"></div>
+    <button id="rr-cash" data-ride="money" aria-label="Your money">${coin}<b></b><i></i></button>
+    <button id="jp-saves" data-ride="settings" class="rr-square" aria-label="Settings">${icon('settings')}</button>
+    </div>
+    <section id="rr-atlas" aria-label="Railway map"><canvas id="rr-map" aria-label="Map of your tracks in Japan"></canvas>
+      <div id="rr-zoom">${button('focus', icon('focus'), 'rr-square', 'Fit map') + button('zoom', icon('plus'), 'rr-square', 'Zoom in') + button('unzoom', icon('minus'), 'rr-square', 'Zoom out')}</div>
+      <div id="rr-alert" role="status" hidden></div>
+    </section>
+    <section id="rr-panel" aria-label="Your railway"><div id="rr-main"></div><div id="rr-actions"></div></section>
+    <dialog id="rr-modal" aria-label="Train station"></dialog>`;
+  const slot = rideSlot(book, notice),
+    slots = [];
+  slots[2] = slot;
+  let tab = 'ride',
+    preview = null,
+    all = false,
+    filter = 0,
+    messageTimer,
+    sinceSave = 0;
+  const modal = $('rr-modal'),
+    panel = $('rr-main'),
+    actions = $('rr-actions');
+  const archive = saveMenu(
+    root,
+    slots,
+    (restored) => {
+      if (!restored) return new Rides(catalog.models).save();
+      tab = 'ride';
+      all = false;
+      preview = null;
+      show();
+    },
+    2,
+  );
+  const map = rideMap($('rr-map'), book, (id) => {
+    if (!book.shops || tab === 'build') return;
+    if (book.chooseLine(id)) {
+      all = false;
+      screen('ride');
+    }
+  });
+  const save = () => slot.write();
+  function toast(text) {
+    const alert = $('rr-alert');
+    alert.textContent = text;
+    alert.hidden = false;
+    clearTimeout(messageTimer);
+    messageTimer = setTimeout(() => (alert.hidden = true), 3700);
+  }
+  function updateWallet() {
+    const s = book.s,
+      wallet = $('rr-cash');
+    wallet.querySelector('b').textContent = yen(s.cash);
+    wallet.querySelector('i:last-child').style.width = (s.passive / passiveLimit) * 100 + '%';
+    wallet.setAttribute(
+      'aria-label',
+      'Your money, ' + yen(s.cash) + '. Station income ' + yen(s.passive) + ' of ' + yen(passiveLimit),
+    );
+    $('rr-total').innerHTML = book.shops
+      ? icon('rail') +
+        count(s.trains.length, 'train') +
+        icon('building') +
+        count(book.stations.size, 'station')
+      : '';
+  }
+  function collect() {
+    const amount = book.collect();
+    if (!amount) return;
+    save();
+    if (!root.hidden) {
+      updateWallet();
+      toast('Station income  +' + yen(amount));
+      if (tab === 'ride' && !modal.open) render();
+      if (tab === 'build') footer();
+      if (modal.open && modal.dataset.view === 'money') money();
+      else if (modal.open && modal.dataset.view === 'train') trainDetail(modal.dataset.code);
+    }
+  }
+  function windowOf(view, title, html) {
+    modal.dataset.view = view;
+    modal.innerHTML = `<div class="rr-heading"><h2>${title}</h2>${close}</div>${html}`;
+    modal.setAttribute('aria-label', title);
+    if (!modal.open) modal.showModal();
+  }
+  function money() {
+    const { cash, passive } = book.s;
+    windowOf(
+      'money',
+      'Your money',
+      `<div class="rr-center"><strong>${coin} ${yen(cash)}</strong>
+      <div class="rr-pay"><b>${icon('ticket')} Finish a ride</b><b>+${yen(fare)}</b></div>
+      <div class="rr-pay"><b>${icon('clock')} Station income</b><b>+¥1 / min</b></div>
+      <span class="rr-meter"><i style="width:${passive}%"></i></span>
+      <small>${yen(passive)} / ${yen(passiveLimit)} collected</small>
+      <p>${passive === passiveLimit ? 'Full! Finish a ride to earn more.' : 'Your station pays up to ¥100 between rides, even while you’re away.'}</p>
+      ${button('close', 'Done', 'rr-primary')}</div>`,
+    );
+  }
+  function settings() {
+    windowOf(
+      'settings',
+      'Settings',
+      `<div class="rr-list">
+      ${button('sound', icon(sound.muted ? 'mute' : 'sound') + ' Sound <b>' + (sound.muted ? 'Off' : 'On') + '</b>')}
+      ${button('saves', icon('archive') + ' Saved games ' + arrow)}
+      ${button('advanced', icon('settings') + ' Advanced ' + arrow)}
+    </div>`,
+    );
+  }
+  function advanced() {
+    windowOf(
+      'advanced',
+      'Advanced',
+      `<div class="rr-list">
+      ${button('length', icon('route') + ' Ride length <b>' + (book.s.full ? 'Full' : 'Short') + '</b>')}
+      <p>${book.s.full ? 'Use the full route for your next ride.' : 'Short rides bring stations closer together.'} Rides in progress keep their length.</p>
+      ${button('tycoon', icon('building') + ' Railway Tycoon ' + arrow)}
+      <p>Open the company game. It has its own saved railway.</p>
+      ${button('settings', icon('left') + ' Back')}</div>`,
+    );
+  }
+  const sections = ['All trains', 'Mine', ...catalog.families];
+  let galleryScroll = 0;
+  function trainStore() {
+    const models = catalog.models;
+    const order = ['N700S', 'C11', 'EF210', 'E235', '923', 'E5', 'Rapit', 'E6', 'D51'];
+    const owned = book.s.trains;
+    const rank = (m) =>
+      owned.includes(m.code)
+        ? owned.indexOf(m.code) - models.length
+        : order.includes(m.code)
+          ? order.indexOf(m.code)
+          : order.length + models.indexOf(m);
+    const list = models
+      .filter((m) => filter === 0 || (filter === 1 ? owned.includes(m.code) : m.family === filter - 2))
+      .sort((a, b) => rank(a) - rank(b));
+    windowOf(
+      'trains',
+      'Trains',
+      `<div class="rr-shelf-head"><span>${coin} ${yen(book.s.cash)}</span>
+      <select aria-label="Train group">${sections.map((v, i) => `<option value="${i}" ${i === filter ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+      <div class="rr-shelf">${list
+        .map((m) => {
+          const mine = owned.includes(m.code),
+            selected = m.code === book.model.code;
+          return button(
+            'train:' + m.code,
+            photo(m) +
+              `<strong>${titleOf(m)}</strong><small>${mine ? check + (selected ? ' Selected' : ' Use train') : coin + yen(trainPrice(m))}</small>`,
+            'rr-model' + (selected ? ' chosen' : mine ? ' owned' : ''),
+          );
+        })
+        .join('')}</div>`,
+    );
+    const shelf = modal.querySelector('.rr-shelf');
+    shelf.scrollTop = galleryScroll;
+    modal.querySelector('select').onchange = (e) => {
+      filter = Number(e.target.value);
+      galleryScroll = 0;
+      trainStore();
+    };
+  }
+  function trainDetail(code) {
+    const m = book.byCode.get(code),
+      cost = trainPrice(m);
+    const enough = book.canPay(cost);
+    windowOf(
+      'train',
+      titleOf(m),
+      `<div class="rr-detail">${photo(m)}
+      <div class="rr-pay"><b>${catalog.families[m.family]}</b><b>${m.speed} km/h</b></div>
+      <div class="rr-pay"><b>${coin} ${yen(book.s.cash)}</b><b>${enough ? 'After buying ' + yen(book.s.cash - cost) : yen(cost - book.s.cash) + ' to go'}</b></div>
+      <span class="rr-meter"><i style="width:${Math.min(100, (100 * book.s.cash) / cost)}%"></i></span>
+      ${button('buy:' + code, icon('rail') + ' Buy train · ' + yen(cost), 'rr-primary', '', !enough)}
+      ${button('shelf', icon('left') + ' All trains', 'rr-muted')}</div>`,
+    );
+    modal.dataset.code = code;
+  }
+  function row(id, build = false) {
+    const r = routes[id],
+      l = book.s.lines.find((l) => l.id === id);
+    const [a, b] = l
+      ? endpoints(l)
+      : book.stations.has(r.b) && !book.stations.has(r.a)
+        ? [r.b, r.a]
+        : [r.a, r.b];
+    const chosen = build ? id === preview : id === book.s.route;
+    return button(
+      (build ? 'preview:' : 'route:') + id,
+      `<span>${lineLabel(a, b)}<small>${l?.trip ? 'Continue ride' : r.name}</small></span>
+      ${build ? '<strong>' + yen(trackPrice(r)) + '</strong>' : chosen ? check : arrow}`,
+      'rr-row' + (chosen ? ' current' : ''),
+    );
+  }
+  function pageTitle(title) {
+    return `<div class="rr-heading"><h2>${title}</h2>${button('home', icon('close'), 'rr-square', 'Back to ride')}</div>`;
+  }
+  function home() {
+    const l = book.line,
+      [from, to] = endpoints(l),
+      t = book.model;
+    const img = photo(t) + `<b>${titleOf(t)}${book.s.trains.length > 1 ? arrow : ''}</b>`;
+    const start = book.s.lines.length === 1 && book.s.trains.length === 1;
+    return `<div class="rr-ticket">
+      <div class="rr-heading"><span>${icon('ticket')} ${l.trip ? 'Continue ride' : l.rides === 0 ? 'First ride' : 'Next ride'}</span><strong>+${yen(fare)}</strong></div>
+      ${book.s.trains.length > 1 ? button('mine', img, 'rr-portrait', 'Choose your train') : '<div class="rr-portrait">' + img + '</div>'}
+      <div class="rr-stations">
+        <div><small>${stationNames[from]}</small><b>${from}</b></div>
+        ${book.shops && !l.trip ? button('swap', icon('return'), 'rr-square', 'Reverse direction') : '<i>' + arrow + '</i>'}
+        <div><small>${stationNames[to]}</small><b>${to}</b></div>
+      </div>
+      ${l.trip ? `<span class="rr-meter"><i style="width:${l.trip.position / distanceOf(l.id, l.trip.full) / 10}%"></i></span>` : ''}
+      ${start ? savings(book.s.cash) : ''}
+    </div>`;
+  }
+  function footer() {
+    const s = book.s;
+    if (tab === 'build') {
+      const r = routes[preview],
+        price = trackPrice(r),
+        afford = book.canPay(price);
+      const label =
+        book.stations.has(r.a) && book.stations.has(r.b) ? 'Build track' : 'Build track & station';
+      actions.innerHTML =
+        `<div class="rr-pay"><b>${r.a} – ${r.b}</b><b>${afford ? yen(price) : yen(price - s.cash) + ' to go'}</b></div>` +
+        button('build:' + preview, icon('tracks') + label, 'rr-primary', '', !afford);
+      return;
+    }
+    if (tab === 'lines') {
+      actions.innerHTML = book.offers.length
+        ? button('tracks', icon('plus') + ' New track', 'rr-primary')
+        : '';
+      return;
+    }
+    const [from, to] = endpoints(book.line);
+    actions.innerHTML =
+      button(
+        'drive',
+        icon('cab') + (book.line.trip ? 'Continue to ' : 'Drive to ') + to + arrow,
+        'rr-primary',
+      ) +
+      (book.shops
+        ? `<div class="rr-options">${
+            button('trains', icon('rail') + 'Trains') +
+            (s.lines.length > 1 ? button('lines', icon('route') + 'Routes') : '') +
+            (book.offers.length ? button('tracks', icon('tracks') + 'Build') : '')
+          }</div>`
+        : '');
+  }
+  function render() {
+    root.dataset.page = tab;
+    $('rr-zoom').hidden = !book.shops;
+    if (tab === 'ride') panel.innerHTML = home();
+    if (tab === 'build')
+      panel.innerHTML =
+        pageTitle('New track') +
+        '<div class="rr-scroll">' +
+        book.offers.map((r) => row(r.id, true)).join('') +
+        '</div>';
+    if (tab === 'lines')
+      panel.innerHTML =
+        pageTitle('My routes') +
+        '<div class="rr-scroll">' +
+        book.s.lines.map((l) => row(l.id)).join('') +
+        '</div>';
+    updateWallet();
+    footer();
+    map.show(tab === 'build' ? preview : book.s.route, all || tab === 'lines');
+  }
+  function screen(next) {
+    tab = next;
+    all = false;
+    save();
+    render();
+    panel.scrollTop = 0;
+  }
+  function start() {
+    const run = rideTrip(book);
+    save();
+    enter(run.resumeSpeed > 0 ? 'ride' : 'drive', run);
+  }
+  function driveMap(key, arg) {
+    if (key === 'settings') return settings();
+    if (key === 'advanced') return advanced();
+    if (key === 'sound') {
+      sound.toggle();
+      return settings();
+    }
+    if (key === 'length') {
+      book.s.full = !book.s.full;
+      save();
+      return advanced();
+    }
+    if (key === 'tycoon') {
+      save();
+      const url = new URL(location.href);
+      url.searchParams.set('mode', 'tycoon');
+      location.assign(url);
+      return;
+    }
+    if (key === 'saves') {
+      modal.close();
+      return archive.open();
+    }
+    if (key === 'money') return money();
+    if (key === 'close') return modal.close();
+    if (key === 'drive') return start();
+    if (!book.shops) return;
+    if (key === 'swap' && book.swap()) screen('ride');
+    if (key === 'lines') screen('lines');
+    if (key === 'home') screen('ride');
+    if (key === 'route' && book.chooseLine(Number(arg))) screen('ride');
+    if (key === 'tracks' && book.offers.length) {
+      preview = book.offers[0].id;
+      screen('build');
+    }
+    if (key === 'preview') {
+      preview = Number(arg);
+      for (const el of panel.querySelectorAll('.rr-row'))
+        el.classList.toggle('current', el.dataset.ride === 'preview:' + arg);
+      map.show(preview);
+      footer();
+    }
+    if (key === 'build' && book.build(Number(arg))) {
+      screen('ride');
+      sound.cue([440, 554, 659, 880]);
+      toast('Track open · ' + routes[Number(arg)].name);
+    }
+    if (key === 'focus') {
+      all = !all;
+      map.show(tab === 'build' ? preview : book.s.route, all);
+    }
+    if (key === 'zoom' || key === 'unzoom') map.zoom(key === 'zoom' ? 1.4 : 1 / 1.4);
+    if (key === 'trains' || key === 'mine' || key === 'shelf') {
+      if (key !== 'shelf') {
+        filter = key === 'mine' ? 1 : 0;
+        galleryScroll = 0;
+      }
+      trainStore();
+    }
+    if (key === 'train') {
+      galleryScroll = modal.querySelector('.rr-shelf').scrollTop;
+      if (book.chooseTrain(arg)) {
+        modal.close();
+        screen('ride');
+      } else trainDetail(arg);
+    }
+    if (key === 'buy' && book.buyTrain(arg)) {
+      modal.close();
+      screen('ride');
+      sound.cue([523, 659, 784, 1046]);
+      toast(titleOf(book.model) + ' is yours!');
+    }
+  }
+  root.addEventListener('click', (e) => {
+    if (e.target === modal) return modal.close();
+    const item = e.target.closest('[data-ride]');
+    if (!item) return;
+    const [key, arg] = item.dataset.ride.split(':');
+    if (['drive', 'buy', 'build'].includes(key)) sound.unlock();
+    driveMap(key, arg);
+  });
+  function show() {
+    root.hidden = false;
+    const amount = book.collect();
+    screen('ride');
+    map.resize();
+    if (amount) toast('Station income  +' + yen(amount));
+  }
+  function tick(dt, shift, state) {
+    collect();
+    if (!shift) return;
+    book.s.sky = shift.sky;
+    if (!shift.done) book.update(shift.trip, state);
+    if ((sinceSave += dt) > 2) {
+      save();
+      sinceSave = 0;
+    }
+  }
+  function deliver(shift) {
+    if (shift.done) return;
+    const paid = book.finish(shift.trip);
+    if (!paid) return;
+    shift.done = true;
+    shift.prize = {
+      paid,
+      cash: book.s.cash,
+      first: book.s.trains.length === 1 && book.s.lines.length === 1,
+      shops: book.shops,
+      canBuy: book.s.cash >= firstPrice,
+    };
+    shift.onward = shift.origin;
+    save();
+    sound.cue([493.88, 659.25, 783.99, 987.77]);
+  }
+  return {
+    show,
+    tick,
+    save,
+    deliver,
+    leave() {
+      save();
+    },
+    openTrains() {
+      driveMap('trains');
+    },
+    continueRide(shift, release) {
+      if (!shift.done) return;
+      release();
+      start();
+    },
+    shortcut(code) {
+      if (archive.active || modal.open) return;
+      if (code === 'Escape' && tab !== 'ride') screen('ride');
+      if (code === 'Enter' && tab === 'ride' && !document.activeElement?.matches('button')) start();
+    },
+    postcard() {
+      return null;
+    },
+  };
+}

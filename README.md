@@ -2,6 +2,14 @@
 
 **[Play DreamRail on GitHub Pages](https://weston.github.io/RailSim/)** · [Browser controls](Docs/Web.md)
 
+Choose **Drive to Yokohama** and tap **Go**. The train will stop at the station for you. Drive back to Tokyo and start collecting trains and opening routes. Each arrival pays ¥100. Your first new train costs ¥400. Use any train you own on any route you open.
+
+Your station earns ¥1 a minute, including time away, up to ¥100 between completed rides. The limit applies only to station income. New track includes the station. **Settings → Saved games** keeps copies and exports your progress.
+
+### Railway Tycoon
+
+**Settings → Advanced → Railway Tycoon** opens the separate company game. Existing company saves are preserved. Choose **Saves → Back to kid mode** to return.
+
 The [Japan campaign](Docs/Japan.md) starts with an N700S running between Tokyo and Osaka. Choose from 51 corridors linking 43 hubs or draw your own railway. Compare demand in each direction, choose passenger or freight stock, and build shuttles or loops. Link all three star cities to Tokyo and deliver 100,000 passengers and 5,000 tonnes to win.
 
 ![An in-game N700S crossing the tea fields below Mount Fuji](Docs/Captures/Tokaido-Fuji.jpg)

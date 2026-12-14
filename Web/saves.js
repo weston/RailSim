@@ -3,8 +3,8 @@ import { Network } from './network.js';
 import { btn, glyph, money, metric, n } from './playbook.js';
 import { icon } from './hud.js';
 
-const names = ['Japan', 'Midori'];
-const keys = ['DreamRail.Japan.v1', 'DreamRail.Midori.company-v2'];
+const names = ['Japan', 'Midori', 'Rides'];
+const keys = ['DreamRail.Japan.v1', 'DreamRail.Midori.company-v2', 'DreamRail.Rides.v1'];
 const limit = 4 * 1024 * 1024;
 const historySize = 10;
 const pinLimit = 24;
@@ -24,6 +24,7 @@ export function decode(text) {
   if (typeof text !== 'string' || text.length > limit) throw Error('Invalid backup');
   if (text.startsWith('DreamRailCompany ')) return backup(1, text);
   const save = JSON.parse(text);
+  if (save?.kind === 'DreamRail.Rides') return backup(2, text);
   if (save && Number.isInteger(save.version) && Array.isArray(save.lines)) return backup(0, text);
   if (
     save?.format !== format ||
@@ -175,6 +176,14 @@ function localSlot(slot, get, inspect, notice) {
   };
 }
 
+export function rideSlot(game, notice) {
+  return localSlot(
+    2,
+    () => game.save(),
+    (data, apply) => game.read(data, apply),
+    notice,
+  );
+}
 export function midoriSlot(core, notice) {
   return localSlot(
     1,
@@ -212,6 +221,8 @@ function date(at) {
   });
 }
 function card(meta) {
+  if (meta.rides != null)
+    return `<div class="jp-stats">${metric(n(meta.rides), 'Rides')}${metric(meta.trains, meta.trains === 1 ? 'Train' : 'Trains')}${metric('¥' + n(meta.cash), 'Money')}</div>`;
   return `<div class="jp-stats">${metric('Day ' + n(meta.day), 'Progress')}${metric(meta.trains, meta.trains === 1 ? 'Train' : 'Trains')}${metric(meta.creative ? '∞' : money(meta.cash / 1000), 'Cash')}</div>`;
 }
 function shareFile(save) {
@@ -234,7 +245,7 @@ function download(file) {
   link.remove();
   setTimeout(() => URL.revokeObjectURL(link.href), 30000);
 }
-export function saveMenu(root, slots, reset) {
+export function saveMenu(root, slots, reset, first = 0) {
   const dialog = document.createElement('dialog');
   dialog.id = 'jp-archive';
   dialog.setAttribute('aria-label', 'Saved games');
@@ -243,7 +254,7 @@ export function saveMenu(root, slots, reset) {
   picker.accept = '.json,application/json,.txt,text/plain';
   picker.type = 'file';
   picker.hidden = true;
-  let slot = 0,
+  let slot = first,
     pending = null,
     removeId = null,
     work = false,
@@ -269,7 +280,7 @@ export function saveMenu(root, slots, reset) {
   function header(title) {
     return `<div class="jp-between"><h2>${title}</h2>${glyph('exit', 'close', 'Close saved games')}</div><small role="status"></small>`;
   }
-  function show(i = 0, notification = '') {
+  function show(i = first, notification = '') {
     const request = ++token;
     slot = i;
     pending = null;
@@ -284,7 +295,7 @@ export function saveMenu(root, slots, reset) {
     } catch {}
     dialog.innerHTML =
       header('Saved games') +
-      `<div class="jp-actions jp-kind">${names.map((v, id) => btn('storage:' + id, icon(id ? 'building' : 'map') + v, slot === id ? 'jp-picked' : '')).join('')}</div>
+      `${first === 2 ? '' : '<div class="jp-actions jp-kind">' + slots.map((_, id) => btn('storage:' + id, icon(id ? 'building' : 'map') + names[id], slot === id ? 'jp-picked' : '')).join('') + '</div>'}
       <div class="jp-box">
         <div class="jp-between"><b>${names[slot]}</b><span class="jp-pill">${player.error ? 'Autosave off' : player.stamp ? 'Saved just now' : 'Local autosave'}</span></div>
         ${card(meta)}
@@ -295,7 +306,8 @@ export function saveMenu(root, slots, reset) {
         ${navigator.storage?.persist ? btn('persist', 'Protect saves', 'jp-link') : ''}</div>
       <section class="jp-offline"></section>
       <section class="jp-copies">Checking for copies…</section>
-      ${slot === 0 ? btn('restart', icon('plus') + ' New Japan company', 'jp-flat') : ''}`;
+      ${slot === first ? btn('restart', icon('plus') + (first === 2 ? ' New railway' : ' New Japan company'), 'jp-flat') : ''}
+      ${first === 0 ? btn('rides', icon('home') + ' Back to kid mode', 'jp-guide') : ''}`;
     dialog.append(picker);
     if (!dialog.open) dialog.showModal();
     dialog.scrollTop = 0;
@@ -318,7 +330,7 @@ export function saveMenu(root, slots, reset) {
               valid
                 ? btn(
                     'restore:' + entry.id,
-                    `<span><b>${entry.pin ? 'Pinned' : entry.reason === 'Before restore' ? 'Before restore' : 'Auto'} · Day ${n(valid.day)} · ${valid.trains} train${valid.trains === 1 ? '' : 's'}</b><small>${date(entry.at)}</small></span>${icon('right')}`,
+                    `<span><b>${entry.pin ? 'Pinned' : entry.reason === 'Before restore' ? 'Before restore' : 'Auto'} · ${valid.rides != null ? n(valid.rides) + ' rides' : 'Day ' + n(valid.day)} · ${valid.trains} train${valid.trains === 1 ? '' : 's'}</b><small>${date(entry.at)}</small></span>${icon('right')}`,
                     'jp-item',
                   )
                 : btn('recover:' + entry.id, icon('download') + ' Download damaged copy', 'jp-item')
@@ -347,8 +359,8 @@ export function saveMenu(root, slots, reset) {
     pending = save;
     dialog.innerHTML =
       header(restart ? 'Start a new railway?' : 'Load ' + names[slot] + '?') +
-      `<div class="jp-box"><b>${restart ? 'Tokyo – Osaka' : names[slot] + ' · ' + date(save.at)}</b>
-        ${card(meta)}</div><p>A recovery copy of your current ${names[slot]} company will be kept on this device.</p>
+      `<div class="jp-box"><b>${restart ? (first === 2 ? 'Tokyo – Yokohama' : 'Tokyo – Osaka') : names[slot] + ' · ' + date(save.at)}</b>
+        ${card(meta)}</div><p>A copy of your current game will be kept on this device.</p>
         <div class="jp-actions">${btn('cancelLoad', 'Cancel') + btn('confirmLoad', icon('check') + (restart ? 'Start' : 'Load game'), 'jp-primary')}</div>`;
     dialog.scrollTop = 0;
   }
@@ -403,6 +415,12 @@ export function saveMenu(root, slots, reset) {
     const [cmd, id] = button.dataset.j.split(':');
     attempt(async () => {
       if (cmd === 'exit') return close();
+      if (cmd === 'rides' && first === 0) {
+        const url = new URL(location.href);
+        url.searchParams.delete('mode');
+        location.assign(url);
+        return;
+      }
       if (cmd === 'storage') return show(Number(id));
       if (cmd === 'cancelLoad') return show(slot);
       if (cmd === 'import') return picker.click();
@@ -423,7 +441,7 @@ export function saveMenu(root, slots, reset) {
       }
       if (cmd === 'download') return download(shareFile(current()));
       if (cmd === 'share') return navigator.share({ files: [shareFile(current())] });
-      if (cmd === 'restart') return preview(backup(0, reset(false)), true);
+      if (cmd === 'restart') return preview(backup(first, reset(false)), true);
       if (cmd === 'restore' || cmd === 'recover') {
         const found = (await archive(slot)).find((v) => v.id === +id);
         if (cmd === 'recover') return download(shareFile(found));
@@ -451,7 +469,7 @@ export function saveMenu(root, slots, reset) {
   warn();
   return {
     open() {
-      slots[0].write();
+      slots[first].write();
       show();
     },
     get active() {

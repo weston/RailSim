@@ -4,6 +4,18 @@
 
 ## Playing
 
+Start in Tokyo. **Drive to Yokohama** opens the cab. Tap **Go** once to start the train, or use the up arrow. **Stop**, Space or the down arrow holds the brake. At each station the train brakes for you. The return trip earns a second fare.
+
+After the first round trip, open **Trains** to choose a train or **Build** to add a station and track. Each ride earns ¥100. A full passive meter adds another ¥100 after 100 minutes on or off the device. Finishing a ride reopens the meter. Spending or reloading does not reset it.
+
+Open **View** for passenger seats, walking or exterior cameras. **Pause** gives access to lighting, photo mode, audio and graphics. Rides are shortened by default. **Settings → Advanced → Ride length** selects the complete survey for future departures. Each line remembers any unfinished journey.
+
+The browser keeps kid mode in a separate save. **Settings → Saved games** can export and restore backups. Run `Scripts/web.sh test-rides` for the touchscreen journey checks in Chromium and WebKit, or add `COMPLETE_RIDES=1` for four uninterrupted drives.
+
+## Railway Tycoon
+
+The company controls below are available under **Settings → Advanced → Railway Tycoon**.
+
 Choose **Build → Kushiro – Shibecha** for the [Hokkaido winter line](Japan.md#hokkaido-winter-line). The C11 and its railway fit the initial budget. Use **Kushiro** on the service to frame the river crossing, or tap **Ride** for a window view.
 
 Choose **Challenge** on an active train for a [station stop](Japan.md#station-stops). Tap or slide to set the brake. Left and right adjust it from the keyboard or a standard gamepad. **R** retries, **A** hands over to Auto, **Enter** starts or keeps a run and **Esc** returns to the map. On a gamepad use the top face button to retry, the bottom button to start or finish and the right button to leave.

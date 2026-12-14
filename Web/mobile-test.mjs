@@ -19,7 +19,7 @@ const server = spawn('python3', ['Scripts/web_server.py', 'serve', '0'], {
 const key = 'DreamRail.Japan.v1';
 try {
   const [line] = await once(server.stdout, 'data');
-  const url = line.toString().match(/http:\/\/127.0.0.1:\d+\//)[0];
+  const url = line.toString().match(/http:\/\/127.0.0.1:\d+\//)[0] + '?mode=tycoon';
   for (const engine of [chromium, webkit]) {
     if (process.env.BROWSER && process.env.BROWSER !== engine.name()) continue;
     const browser = await launch(engine);

@@ -1,5 +1,7 @@
 # Railways of Japan
 
+This guide covers **Settings → Advanced → Railway Tycoon**. For the default Tokyo–Yokohama rides, see [Playing](Web.md#playing).
+
 [Play DreamRail](https://weston.github.io/RailSim/) · [Build and controls](Web.md)
 
 At **1×** a day takes eight minutes on the company map. The starting N700S takes 88 seconds each way. Tap **+1 day** (**+1d** on a phone) to run a day at once and see earnings. Pause and reload keep the train's place between timetable ticks.

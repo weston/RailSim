@@ -49,7 +49,7 @@ export function strait(core, root, model, base, scene, sun, canopy, renderer, ca
     run = origin = null;
   }
   function sync(s, compact) {
-    if (s.shift?.edge !== 41 || !shore) {
+    if (s.shift?.edge !== 41 || s.shift.short || !shore) {
       if (run) clear();
       return;
     }

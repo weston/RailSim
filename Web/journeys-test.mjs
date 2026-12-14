@@ -1,0 +1,166 @@
+// Drive real trains on the packaged site through the same buttons used on a phone.
+import { chromium, webkit } from 'playwright-core';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import assert from 'node:assert/strict';
+import { launch } from './launch.mjs';
+const key = 'DreamRail.Rides.v1';
+const company = 'DreamRail.Japan.v1';
+
+async function journeys(browser, url, engine, full) {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    deviceScaleFactor: 2,
+    acceptDownloads: true,
+  });
+  const page = await context.newPage(),
+    errors = [];
+  page.setDefaultTimeout(18000);
+  page.on('pageerror', (e) => {
+    errors.push(e.message);
+    console.error(e.stack);
+  });
+  page.on('console', (m) => {
+    if (m.type() === 'error' || /INVALID_|OUT_OF_MEMORY/.test(m.text())) errors.push(m.text().slice(0, 120));
+  });
+  const tap = async (selector) => {
+    if (process.env.TRACE_TOUCH) console.log(engine, selector);
+    await page.locator(selector).first().tap();
+  };
+  const home = (name) => tap('[data-ride="' + name + '"]');
+  const drive = (name, i) =>
+    tap('[data-action="' + name + '"]' + (i == null ? '' : '[data-value="' + i + '"]'));
+  const read = () => page.evaluate((k) => JSON.parse(localStorage.getItem(k)), key);
+  const shot = async (name) => {
+    await page.waitForTimeout(250);
+    await page.screenshot({ path: 'BuildLocal/' + engine + 'Rides' + name + '.jpg', quality: 91 });
+  };
+  try {
+    await page.goto(url);
+    await page.locator('[data-ride=drive]').waitFor();
+    await shot('First');
+    const fresh = await read();
+    assert.equal(fresh.lines.length, 1);
+    assert.deepEqual(fresh.trains, ['E233']);
+    assert.equal(fresh.cash, 0);
+    assert.equal(await page.locator('#rr-actions button').count(), 1);
+    assert.match(await page.locator('#rr-actions').innerText(), /Yokohama/);
+    await home('drive');
+    await page.locator('#loading').waitFor({ state: 'hidden' });
+    await shot('Ready');
+    await drive('journeyPower', 1);
+    await page.waitForFunction(() => Number(document.querySelector('#kph')?.textContent) > 10);
+    await shot('Moving');
+    await drive('journeyPower', 0);
+    await page.waitForFunction(() => document.querySelector('#kph')?.textContent === '0');
+    await drive('japan');
+    const stopped = await read();
+    assert.ok(stopped.lines[0].trip.position > 0 && stopped.cash < 100);
+    await page.reload();
+    await home('drive');
+    await page.locator('#loading').waitFor({ state: 'hidden' });
+    await drive('journeyPower', 1);
+    await drive('views');
+    await drive('view', 3);
+    await shot('Outside');
+    await drive('views');
+    await drive('view', 2);
+    await shot('Passenger');
+    await drive('views');
+    await drive('view', 1);
+    await drive('more');
+    const at = await page.locator('#kph').textContent();
+    await page.waitForTimeout(500);
+    assert.equal(await page.locator('#kph').textContent(), at);
+    await drive('dismiss');
+    for (let i = 0; i < 4; i++) {
+      const end = i % 2 ? 'Tokyo' : 'Yokohama';
+      if (!full) {
+        // Resume the real controller on the final approach for the short CI run.
+        await drive('japan');
+        await page.evaluate((k) => {
+          const d = JSON.parse(localStorage.getItem(k)),
+            t = d.lines[0].trip;
+          Object.assign(t, { position: 1268, speed: 11 });
+          localStorage.setItem(k, JSON.stringify(d));
+        }, key);
+        await page.reload();
+        await home('drive');
+      }
+      await page.locator('#rr-prize').waitFor({ timeout: full ? 160000 : 30000 });
+      await shot('Arrival' + i);
+      assert.equal(await page.locator('#rr-prize h2').textContent(), end);
+      const after = await read();
+      assert.equal(after.lines[0].rides, i + 1);
+      assert.equal(after.lines[0].reverse, i % 2 === 0);
+      assert.ok(!after.lines[0].trip);
+      assert.equal(after.passive, 0);
+      assert.ok(after.cash >= (i + 1) * 100 && after.cash < (i + 1) * 115);
+      console.log(engine, 'arrived', end, after.cash);
+      if (i === 3) break;
+      await drive('continue');
+      await page.locator('#loading').waitFor({ state: 'hidden' });
+      await drive('journeyPower', 1);
+    }
+    await drive('garage');
+    const shelf = await page.locator('.rr-model').first().boundingBox();
+    assert.ok(shelf.height > 120, 'Train cards must not collapse when the gallery scrolls');
+    await shot('Shop');
+    const balance = (await read()).cash;
+    await home('train:N700S');
+    await shot('Buy');
+    await home('buy:N700S');
+    assert.equal((await read()).cash, balance - 400);
+    await home('tracks');
+    await shot('Track');
+    assert.equal(await page.locator('[data-ride="build:2"]').isDisabled(), true);
+    await home('home');
+    await page.reload();
+    await page.locator('#rr-cash').waitFor();
+    assert.equal((await read()).train, 'N700S');
+    await home('drive');
+    await page.locator('#loading').waitFor({ state: 'hidden' });
+    await drive('journeyPower', 1);
+    await page.waitForFunction(() => Number(document.querySelector('#kph')?.textContent) > 2);
+    await shot('N700S');
+    await drive('japan');
+    assert.equal(await page.evaluate((k) => localStorage.getItem(k), company), null);
+    assert.deepEqual(errors, []);
+    console.log(engine, 'first train, braking, resume, two round trips, first purchase and N700S passed');
+  } catch (e) {
+    await shot('Error').catch(() => {});
+    console.log(
+      (
+        await page
+          .locator('body')
+          .innerText()
+          .catch(() => '')
+      ).slice(-380),
+    );
+    throw e;
+  } finally {
+    await context.close();
+  }
+}
+
+const server = process.env.SITE
+  ? null
+  : spawn('python3', ['Scripts/web_server.py', 'serve', '0'], { stdio: ['ignore', 'pipe', 'inherit'] });
+try {
+  const site =
+    process.env.SITE ||
+    (await once(server.stdout, 'data'))[0].toString().match(/http:\/\/127\.0\.0\.1:\d+\//)[0];
+  for (const engine of [chromium, webkit]) {
+    if (process.env.BROWSER && process.env.BROWSER !== engine.name()) continue;
+    const b = await launch(engine);
+    try {
+      await journeys(b, site, engine.name(), !!process.env.COMPLETE_RIDES);
+    } finally {
+      await b.close();
+    }
+  }
+} finally {
+  server?.kill();
+}

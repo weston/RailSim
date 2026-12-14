@@ -167,7 +167,7 @@ void Journey::change(View target){
     if(target==View::Seat){yaw=train.freight()?.786:1.31;tilt=-.025;}
     if(target==View::Driver)tilt=-.092;
     if(target==View::Walk && !onboard){yaw=-2.58;tilt=-.04;}
-    if(target==View::Chase){yaw=-.165;tilt=.066;}
+    if(target==View::Chase){yaw=line&&line->outing?-.093:-.165;tilt=.066;}
     if(target==View::Fly){
         lens=59;
         drone=atPlatform()?V{29,-4.01,7.72}:V{33.,-24.,15.};
@@ -366,6 +366,8 @@ Camera Journey::camera()const {
     }
     if(view==View::Driver){
         eye={-(direction<0?train.rearNose():train.nose())-.29,train.conventional()?.56:.22,3.092+train.cabRise()};
+        // A forward driving posture opens the sight line past the desk.
+        if(line&&line->outing&&train.commuter()){eye.x+=.71;eye.z+=.041;}
         if(direction>0 && train.steam())eye={-train.nose()-.903,1.064,3.213};
     }
     if(view==View::Seat)eye=train.commuter()?V{train.door()-2.41,-1.05,2.47}:V{train.door()-3.06,.99,2.56};
@@ -395,7 +397,8 @@ Camera Journey::camera()const {
             position.y=std::lerp(position.y,std::clamp(position.y,frame.origin.y-4.5,frame.origin.y+4.5),blend);
             position.z=std::lerp(position.z,std::clamp(position.z,frame.origin.z+1.48,frame.origin.z+6.3),blend);
         }
-        return {position,focus,43.+13.*blend};
+        const double open=line&&line->outing?34.:43.;
+        return {position,focus,std::lerp(open,56.,blend)};
     }
     if(view==View::Trackside) {
         double marker=direction>0?std::floor((run.position+19)/100)*100+62:

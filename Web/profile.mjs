@@ -53,7 +53,7 @@ try {
         if (m.type() === 'error') errors.push(m.text().slice(0, 240));
       });
       const click = async (selector) => p.locator(selector).first().click();
-      await p.goto(url);
+      await p.goto(url + '?mode=tycoon');
       await click('[data-j="speed:0"]');
       await p.evaluate(
         async ({ fuji, seto, winter }) => {

@@ -25,6 +25,7 @@ public:
     // A host with its own streamed city renderer can replace the lots
     // while retaining survey, roads, utilities, platforms and yards.
     bool cityRenderer=false;
+    bool outing=false;
     bool returning=false;
     bool provingGround=false;
     bool wetland=false;

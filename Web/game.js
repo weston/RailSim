@@ -3,6 +3,8 @@ import { file } from './files.js';
 import start from './core.mjs';
 import { createScene } from './scene.js';
 import { createJapan } from './japan.js';
+import { createJourneys } from './journeys.js';
+import { createRideHud } from './ride-hud.js';
 import { createHud } from './hud.js';
 import { photoMode } from './photo.js';
 import { cabinPicker } from './cabin.js';
@@ -23,7 +25,9 @@ const notice = (text) => {
 
 async function play() {
   const core = await start({ locateFile: file });
-  const midori = midoriSlot(core, notice);
+  const rides = new URL(location.href).searchParams.get('mode') !== 'tycoon';
+  const midori = rides ? null : midoriSlot(core, notice);
+  const lobby = $(rides ? 'rides' : 'japan');
   let inverted = false;
   try {
     inverted = localStorage.getItem(dragKey) === 'true';
@@ -40,13 +44,15 @@ async function play() {
     () => hud.refresh(state, sound.muted, scene.compact, inverted),
     (thumb) => japan.postcard(shift, thumb),
   );
-  const hud = createHud(catalog),
+  const hud = rides ? createRideHud() : createHud(catalog),
     sound = audio(core, catalog.models);
   let scene,
     shift,
     opening = false,
     onMap = true;
-  const japan = createJapan(catalog, enter, notice, midori);
+  const japan = rides
+    ? createJourneys(catalog, enter, notice, sound)
+    : createJapan(catalog, enter, notice, midori);
   const brakes = stoppingDesk(
     $('ui'),
     core,
@@ -70,7 +76,7 @@ async function play() {
     toMap,
   );
   function save() {
-    if (onMap || shift) japan.save();
+    if (rides || onMap || shift) japan.save();
     else midori.write();
   }
   async function enter(mode, run) {
@@ -85,12 +91,13 @@ async function play() {
         scene = await createScene(canvas, core, catalog, progress);
       }
       if (run) {
-        if (run.edge === 41) {
+        if (run.edge === 41 && !run.short) {
           $('loading').hidden = false;
           progress('Preparing the Seto Inland Sea');
           await scene.inlet();
         }
-        if (!core.beginRun(run.t.model, run.limit, run.t.load, mode === 'drive')) return;
+        if (!core.beginRun(run.t.model, run.limit, run.t.load, mode === 'drive'))
+          throw Error('Could not start the train.');
         shift = run;
         if (!core.useRoute(run)) throw Error('Could not prepare this survey. Return to the map.');
         if (run.view != null && !run.platform) core.command('view', run.view);
@@ -98,7 +105,7 @@ async function play() {
       } else core.command(mode === 'test' ? 'test' : 'manage', 0);
       clear();
       onMap = false;
-      $('japan').hidden = true;
+      lobby.hidden = true;
       $('ui').hidden = canvas.hidden = false;
       refresh();
       if (run?.place && run.view === 2 && !run.platform && core.sit(...run.place)) refresh();
@@ -195,6 +202,29 @@ async function play() {
   }
   function act(name, value = 0) {
     if (shift?.filming || shift?.approach) return;
+    if (rides && shift) {
+      if (hud.menu(name)) {
+        clear();
+        refresh();
+        return;
+      }
+      if (name === 'garage') {
+        toMap();
+        japan.openTrains();
+        return;
+      }
+      if (name === 'explore') {
+        shift.exploring = true;
+        if (!core.command('leave', 0)) shift.exploring = false;
+        refresh();
+        return;
+      }
+      if (name === 'auto') {
+        name = 'journeyPower';
+        value = +!state.auto;
+      }
+      if (name === 'journeyPower' && shift.done) return;
+    }
     if (shift?.factory) {
       if (name === 'scores' && shift.done) {
         clear();
@@ -212,6 +242,7 @@ async function play() {
     }
     if (name === 'photo' && !state.office && !state.editing) {
       clear();
+      if (rides) refresh();
       film.toggle(true);
       return;
     }
@@ -226,6 +257,7 @@ async function play() {
     if (shift && name === 'gallery') return;
     if (shift && name === 'sky') {
       shift.sky = (shift.sky + 1) % 5;
+      if (rides) japan.tick(0, shift, state);
       refresh();
       return;
     }
@@ -237,7 +269,7 @@ async function play() {
         shift = null;
       });
     }
-    if (shift && name === 'view' && value === 1 && state.auto) core.command('auto', 0);
+    if (shift && !rides && name === 'view' && value === 1 && state.auto) core.command('auto', 0);
     if (name === 'gallery') {
       if (state.active >= 0 || (!state.office && state.onboard)) return;
       wasEditing = state.editing;
@@ -309,7 +341,7 @@ async function play() {
     if (
       onMap &&
       !event.target.closest(
-        '[data-j^=drive],[data-j^=ride],[data-j^=board],[data-j=resume],[data-trip=travel],[data-stop=take],[data-j=prototype],[data-j^="make:"]',
+        '[data-ride=drive],[data-j^=drive],[data-j^=ride],[data-j^=board],[data-j=resume],[data-trip=travel],[data-stop=take],[data-j=prototype],[data-j^="make:"]',
       )
     )
       return;
@@ -408,6 +440,14 @@ async function play() {
       return;
     }
     if (code === 'Escape' && hud.settingsOpen) return act('options');
+    if (rides) {
+      if (hud.paused) return;
+      if (code === 'Enter' && shift.done) return act('continue');
+      if (code === 'Enter' && !s.onboard) return act('action');
+      if (code === 'KeyV') return act('views');
+      if (code === 'Space' || (code === 'ArrowDown' && s.view !== 6)) return act('journeyPower', 0);
+      if (code === 'Enter' || (code === 'ArrowUp' && s.view !== 6)) return act('journeyPower', 1);
+    }
     if (code === 'KeyM' || (code === 'KeyC' && !s.onboard)) return act('gallery');
     if (s.editing) {
       const op = { ArrowLeft: 'previous', ArrowRight: 'nextModel', Enter: 'finish', Escape: 'cancel' }[code];
@@ -514,13 +554,18 @@ async function play() {
       if (hit(13) && state.trains.length) act('follow', (state.focus + 1) % state.trains.length);
       if (hit(14) || hit(15)) act('fare', hit(14) ? -50 : 50);
     } else {
-      if (hit(0)) act('action');
+      if (hit(0))
+        rides ? act(shift.done ? 'continue' : state.onboard ? 'journeyPower' : 'action', 1) : act('action');
       if (hit(1)) act(state.active >= 0 || !state.onboard ? 'manage' : 'home');
       if (hit(2)) shortcut('KeyO');
       if (hit(3)) shortcut('KeyC');
       if (hit(5)) act('view', state.view === 3 ? 4 : state.view === 4 && state.onboard ? 6 : 3);
       if (hit(12)) act('auto');
       if (hit(14)) act('view', 2);
+      if (rides && state.view !== 6) {
+        if (hit(7)) act('journeyPower', 1);
+        if (hit(6)) act('journeyPower', 0);
+      }
       dx -= axis(2) * dt * 1.9;
       dy -= axis(3) * dt * 1.9;
     }
@@ -528,7 +573,7 @@ async function play() {
   }
 
   function frame(now) {
-    const frozen = film.frozen || !!places?.open || !!score?.open;
+    const frozen = film.frozen || !!places?.open || !!score?.open || !!hud.paused;
     const dt = frozen ? 0 : Math.min(0.25, Math.max(0, (now - last) / 1000));
     last = now;
     if (!document.hidden && !opening) {
@@ -544,9 +589,10 @@ async function play() {
         return;
       }
       const manual = !state.office && !state.editing;
-      const power = manual && (keys.has('ArrowUp') || held.has('power') || !!pad.power);
+      const momentary = manual && (!rides || state.view === 6);
+      const power = momentary && (keys.has('ArrowUp') || held.has('power') || !!pad.power);
       const brake =
-        manual && (keys.has('ArrowDown') || keys.has('Space') || held.has('brake') || !!pad.brake);
+        momentary && (keys.has('ArrowDown') || keys.has('Space') || held.has('brake') || !!pad.brake);
       const silent = frozen || !manual || (shift?.filming && shift.paused) || !!state.stop?.finished;
       if (silent) sound.stop();
       if (stick && state.view !== 0 && state.view !== 6) resetStick();
@@ -589,7 +635,14 @@ async function play() {
         }
       } else if (shift && !frozen) {
         japan.tick(dt, shift, state);
-        if (state.position >= shift.km * 1000 - 2 && state.speed < 0.05) japan.deliver(shift);
+        if (!shift.done && state.position >= shift.km * 1000 - 2 && state.speed < 0.05) {
+          japan.deliver(shift);
+          if (rides && shift.done) {
+            clear();
+            if (!state.openDoor) core.command('doors', 0);
+            uiTime = 0;
+          }
+        }
       }
       state.shift = shift;
       scene.sync(state);

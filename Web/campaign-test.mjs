@@ -9,6 +9,7 @@ import { steelChecks } from './steel-test.mjs';
 import { factoryChecks } from './works-test.mjs';
 import { stoppingChecks } from './stopping-test.mjs';
 import { winterChecks } from './winter-test.mjs';
+import { checkRides } from './rides-test.mjs';
 import { usage } from './capacity.js';
 import { trial } from './playbook.js';
 import { backup, decode } from './saves.js';
@@ -231,6 +232,7 @@ export function exercise(models) {
   factoryChecks(models);
   stoppingChecks(models);
   winterChecks(models);
+  checkRides(models);
   capacityChecks(models);
   expansion(models);
   assert.equal(models.length, 48);
