@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
+import * as T from 'three';
 import { readFileSync } from 'node:fs';
 import { seating, seatRows } from './seating.js';
 import { interchange } from './platform.js';
 import { readDistant, readHeads, readOutfits } from './portraits.js';
 import { distantTraveller, traveller } from './travellers.js';
-import { passengerChair } from './coach.js';
+import { coachBatches, passengerChair } from './coach.js';
 import { Network } from './network.js';
 
 function binary(file) {
@@ -74,7 +75,73 @@ function lapContact(g, hand, folded) {
   assert.ok(Math.abs(gap) < 0.005, JSON.stringify({ hand, folded, gap }));
 }
 
+function batchChecks() {
+  const train = new T.Group();
+  const shell = new T.Group(),
+    wheels = new T.Group();
+  const opaque = new T.Mesh(new T.BoxGeometry());
+  opaque.castShadow = true;
+  const glass = new T.Mesh(new T.BoxGeometry(), new T.MeshBasicMaterial({ transparent: true }));
+  shell.add(opaque, glass);
+  wheels.add(new T.Mesh(new T.SphereGeometry(0.4)), opaque.clone());
+  const parts = coachBatches(train, (part) => part, false);
+  const cars = Array.from({ length: 6 }, (_, i) => {
+    const body = parts.piece(shell, i),
+      axle = parts.piece(wheels, i, body);
+    body.add(axle);
+    train.add(body);
+    return { body, axle };
+  });
+  parts.finish();
+  const shared = train.children.filter((m) => m.isInstancedMesh);
+  assert.deepEqual(
+    shared.map((m) => m.count),
+    [4, 4, 4],
+  );
+  assert.equal(shared[1].instanceMatrix, shared[2].instanceMatrix);
+  assert.ok(shared[0].castShadow);
+  assert.equal(shared[0].geometry.attributes.position, opaque.geometry.attributes.position);
+  assert.equal(shared[0].geometry.index, opaque.geometry.index);
+  assert.notEqual(shared[0].material, opaque.material);
+  assert.equal(shared[0].material, shared[2].material);
+  const windows = cars.map((c) => c.body.children.find((m) => m.material === glass.material));
+  assert.ok(windows.every(Boolean) && new Set(windows).size === cars.length);
+  assert.equal(cars[0].body.children.filter((n) => n.isMesh).length, 2);
+  assert.equal(cars[2].body.children.filter((n) => n.isMesh).length, 1);
+  // Rotate on a curve, then reset the floating rail origin.
+  for (const x of [160, 0]) {
+    cars.forEach(({ body, axle }, i) => {
+      body.matrix.makeRotationZ(i / 8).setPosition(x - i * 25, 2 * i, 1);
+      axle.matrix.makeRotationY(i + x).setPosition(-3, 0, 0.45);
+    });
+    parts.update();
+    for (let i = 0; i < 4; i++) {
+      const { body, axle } = cars[i + 1];
+      for (const [mesh, expected] of [
+        [shared[0], body.matrix],
+        [shared[1], body.matrix.clone().multiply(axle.matrix)],
+      ]) {
+        const actual = new T.Matrix4();
+        mesh.getMatrixAt(i, actual);
+        assert.ok(actual.elements.every((v, j) => Math.abs(v - expected.elements[j]) < 1e-5));
+        assert.ok(mesh.boundingSphere.containsPoint(new T.Vector3().setFromMatrixPosition(actual)));
+      }
+    }
+  }
+  let disposed = 0;
+  for (const mesh of shared) mesh.addEventListener('dispose', () => disposed++);
+  parts.dispose();
+  assert.equal(disposed, shared.length);
+  const works = coachBatches(train, (part) => part, true);
+  const a = works.piece(shell, 1),
+    b = works.piece(shell, 2);
+  works.finish();
+  assert.notEqual(a.children[0], b.children[0]);
+  assert.equal(a.children[0].geometry, b.children[0].geometry);
+}
+
 export function coachChecks(models) {
+  batchChecks();
   const heads = readHeads(binary('Commuters.bin')),
     outfits = readOutfits(binary('Outfits.bin')),
     detail = binary('Travellers.bin'),
