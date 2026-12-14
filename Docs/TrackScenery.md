@@ -62,6 +62,12 @@ Try these with the HUD hidden. Short rides combine sights you could see on sever
 
 The [lighting code](../Web/wayside-light.js) packs the lamp colour into the existing instance colours. The vertex shader recovers the paint separately, so red steel and amber walls can stay dark next to a lit window. It uses the existing day, sunset and night values, with no extra lights, render pass or per-lamp draw call. [Browser checks](../Web/route-light-checks.mjs) remove the emission from a disposable ticket to verify daylight paint and actual light through the windscreen. All shapes are original. These references supply no in-game images.
 
+## The islands under Seto Ohashi
+
+Coming from Okayama, first watch for cables fanning out from the towers. The trusses then open to reveal the stepped houses and boats on the right. On the left, a short causeway leads from Yoshima to the white dome of Nabeshima lighthouse. The diagonal braces close in again under the last suspension span. Look through the right-hand openings for the lantern on the way back.
+
+The [bridge operator’s itinerary](https://www.jb-honshi.co.jp/customer_index/guide/route-guide/use_d.html), [Marine Liner photos](https://genic-web.com/articles/3484460) and [Sakaide’s photographs of the lighthouse](https://sakaide-kankou.com/spots/827/) informed the order and silhouettes. The real [six bridges](https://www.gov-online.go.jp/eng/publicity/book/hlj/html/202403/202403_04_en.html) are compressed into three types of span in the short ride. The lamp shows a red phase of its real red and green light. The [islands](../Web/wayside-shiwaku.js) use the same shared rock, buildings and tree meshes as the rest of the game. The [bridge](../Web/wayside-bridges.js) clips long stays and the causeway to the cells they cross. The full-distance Bisan crossing keeps its own native model.
+
 ## Through Kyoto and into the workshops
 
 On Tokyo → Osaka, watch the right-hand window for the [tower north of Kyoto Station](https://www.michikusa-travel.com/en/kyoto-station-views.html), then look left for [Toji’s five roofs](https://www.michikusa-travel.com/artworks/window-trip/index.html). The observation deck is deliberately lower in this compressed scene so it fits below the cab roof. The steel grid and taxi rank condense the [station building](https://www.kanebako-se.co.jp/works/view/240), and the warm wood and tiled garden wall draw on [the temple photographs](https://toji.or.jp/smp/guide/gojunoto/). At night the white tower and the amber pagoda appear on opposite sides of the same bend.

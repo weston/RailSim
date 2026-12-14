@@ -43,7 +43,7 @@ export const moments = [
   [38, 'kagoFerry', 61, 13],
   [39, 'balloons', 7, 53],
   [40, 'springs', 71, 20],
-  [41, 'seto', 34, 33],
+  [41, 'nabeshima', 44.5, 38.5],
   [42, 'mill', 38, 42],
   [43, 'vineWalk', 41, 43],
   [44, 'cave', 28, 55],

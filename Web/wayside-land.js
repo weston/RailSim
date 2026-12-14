@@ -44,7 +44,7 @@ export function islandMesh() {
   return mesh;
 }
 
-export function crag(f, rx, ry, height) {
+export function crag(f, rx, ry, height, treeline = -1) {
   f.solid('rocky', 0, 0, 0, rx, ry, height, 0xffffff);
   const r = f.plot.fork(),
     stone = f.plot.random;
@@ -52,7 +52,8 @@ export function crag(f, rx, ry, height) {
   for (let j = 0; j < n; j++) {
     const [x, y, z] = relief(0.86 * Math.sqrt(r()), r() * tau);
     const h = 4 + r() * Math.min(10, 0.11 * rx);
-    f.tree(x * rx, y * ry, z * height - 1.54, h, j % 3);
+    // Leave the near slope clear of trees above the quay and stepped roofs.
+    if (y >= treeline) f.tree(x * rx, y * ry, z * height - 1.54, h, j % 3);
   }
   for (let i = 0; i < 14; i++) {
     const [x, y] = relief(0.975, (i * tau) / 14);

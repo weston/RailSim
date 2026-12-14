@@ -6,6 +6,7 @@ import * as T from 'three';
 import { waysideKit } from './wayside-kit.js';
 import { woodland } from './woodland.js';
 import { sights } from './wayside.js';
+import { crossingSpans } from './wayside-bridges.js';
 
 const kit = waysideKit(woodland(null));
 const flat = new Float32Array(1 + 21 * 6 + 1);
@@ -28,9 +29,29 @@ function banks(run, { kind, at, side, span }) {
   return used;
 }
 
+// Check the real adjacent spans after rounding the coast to cells.
+// The houses and lighthouse must pass the open bays, clear of both
+// pairs of towers, even for old journeys with a different distance.
+function archipelago({ sections, sights }) {
+  const first = sections.indexOf('seto') * 160;
+  const length = (sections.lastIndexOf('seto') + 1) * 160 - first;
+  const { fanEnd, cableStart, towers } = crossingSpans(length);
+  assert.equal(fanEnd % 32, 0);
+  assert.equal(cableStart % 32, 0);
+  assert.ok(fanEnd >= 128 && fanEnd < cableStart);
+  assert.ok(cableStart < towers[0] && towers[0] < towers[1] && towers[1] < length);
+  const site = (key) => sights.find(({ kind }) => kind === key).at - first;
+  assert.ok(site('iwakuro') - 41 >= fanEnd);
+  assert.ok(site('nabeshima') + 37 <= cableStart);
+  assert.ok(site('nabeshima') - site('yoshima') > 100);
+  assert.ok(site('iwakuro') - site('ferry') > 110);
+  assert.ok(site('coaster') - site('nabeshima') > 65);
+}
+
 export function waterfront(run) {
   const needs = run.scenery.sights.map((site) => banks(run, site));
   return ({ scenery, profile }) => {
+    if (scenery.sections.includes('seto')) archipelago(scenery);
     for (const [i, site] of scenery.sights.entries()) {
       const cell = profile[Math.floor(site.at / 160)];
       if (site.kind === 'fujiSpan') {

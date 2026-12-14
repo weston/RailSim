@@ -14,7 +14,7 @@ const track = [
   [15, 51, 47, 'Timber ties on the way to Wakkanai'],
   [19, 36, 38, 'The recessed panels under the pass'],
   [20, 63, 63, 'A curve on the Hokuriku Shinkansen'],
-  [41, 51, 51, 'Between the Seto bridge walkways'],
+  [41, 44.5, 47, 'Nabeshima on the open span at Seto'],
   [3, 85, 88, 'The lines spread apart before the platform'],
 ];
 // Driver goes out, Outside takes the return. Each percentage is
@@ -37,7 +37,7 @@ const nights = [
   [35, 13, 85, 'The gate in the shallows at Miyajima'],
   [38, 63, 33, 'Two wheelhouses on the bay ferry'],
   [39, 8, 84, 'Tethered balloons on the Saga plain'],
-  [41, 39, 58, 'Beneath the road deck at Seto Ohashi'],
+  [41, 39, 58, 'The lights of Iwakuro under Seto Ohashi'],
 ];
 const sheets = [
   { name: 'Night-Driver', title: 'After dark', rows: nights, view: 1, sky: 2 },

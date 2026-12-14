@@ -52,7 +52,8 @@ export const journeys = {
     focus: .52, deck:'seto',
     bends: [[12,-6,15],[18,0,0],[82,0,0],[88,7,-18]],
     places: [[0,'town'],[8,'headland'],[22,'seto'],[78,'port'],[92,'town']],
-    sights: [[29,'islet',1],[38,'ferry',-1],[44,'islet',-1],[55,'islet',1],[64,'coaster',1],
+    sights: [[29,'islet',1],[38,'ferry',-1],[44,'iwakuro',-1],[48.5,'yoshima',1],[53.5,'nabeshima',1],
+      [64,'coaster',1],
       [69,'islet',-1],[74,'islet',1]],
   },
   50: { // Senmo. Keep the six steel spans and their water exactly level.

@@ -12,7 +12,8 @@ import { hanging } from './wayside-monorail.js';
 import { yard, crane, ship, gantry, towpath } from './wayside-port.js';
 import { vineyard, greenhouse, winery, rockNet } from './wayside-country.js';
 import { tancho, flight } from './wayside-cranes.js';
-import { island, seto, tama } from './wayside-bridges.js';
+import { seto, tama } from './wayside-bridges.js';
+import { islet, iwakuro, yoshima, nabeshima } from './wayside-shiwaku.js';
 import { mirrorPond, kitasaito, topiary } from './wayside-kitasaito.js';
 import { tsurugaYard } from './wayside-tsuruga.js';
 import { northernAreas, northernSights } from './wayside-north.js';
@@ -72,7 +73,10 @@ export const sights = {
   rockNet,
   wineCellar: (p, s, side) => winery(p.at(s, side * 56, -7.25, side < 0 ? Math.PI : 0)),
   glasshouse: (p, s, side) => greenhouse(p.at(s, side * 62, -7.25, side < 0 ? Math.PI : 0)),
-  islet: (p, s, side) => island(p.water(s, side * 146, side < 0 ? Math.PI : 0), 94),
+  islet,
+  iwakuro,
+  yoshima,
+  nabeshima,
   ferry: (p, s, side) => ship(p.water(s, side * 62, 0.52)),
   coaster: (p, s, side) => ship(p.water(s, side * 72, -0.36), false),
   tancho,
