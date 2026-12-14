@@ -21,6 +21,7 @@ export async function rideSpeeds(page, engine) {
     // Read the rotating part's matrix in the correct direction. Older
     // local trains can have two cranks or a crank paired with a stick.
     const split = (m) => m.family !== 1 && !oneHandle.has(m.code);
+    const twinEntrances = (m) => m.family !== 0 || ['E1', 'E4', 'N700S', '300'].includes(m.code);
     const powerAxis = (m) => (['103', '201', 'KiHa40', 'DD51'].includes(m.code) ? 1 : 8);
     const brakeAxis = (m) => (m.family === 0 ? 4 : ['103', '201', '205', 'KiHa40'].includes(m.code) ? 1 : 8);
     const desk = {
@@ -351,10 +352,7 @@ export async function rideSpeeds(page, engine) {
         let start = 0;
         for (const [j, car] of display.cars.entries()) {
           const rear = j === display.cars.length - 1;
-          const two =
-            expected.family !== 0 ||
-            ['E1', 'E4'].includes(expected.code) ||
-            (j > 0 && !rear && expected.code === '100');
+          const two = twinEntrances(expected) || (j > 0 && !rear && expected.code === '100');
           if (car.singleDoors.length !== (two ? 2 : 1)) throw Error('Missing entry on ' + expected.code);
           for (const [i, d] of car.singleDoors.entries()) {
             const index = start + (5 + i) * 16 + 12;
@@ -381,7 +379,7 @@ export async function rideSpeeds(page, engine) {
       )
         throw Error('Showroom changed a parked ' + m.code);
       const hauled = (m.freight && m.code !== 'M250') || m.code === 'Stars' || m.family === 1;
-      const rearPanels = m.freight ? 0 : m.family === 0 && !['E1', 'E4'].includes(m.code) ? 1 : 2;
+      const rearPanels = m.freight ? 0 : twinEntrances(m) ? 2 : 1;
       const handle = oneHandle.has(m.code);
       const handles = split(m) ? 2 : Number(handle);
       if (cars.at(-1).parts.length !== (hauled ? 4 : 5 + rearPanels + handles))

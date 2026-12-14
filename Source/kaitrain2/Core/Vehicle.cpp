@@ -209,6 +209,24 @@ void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,Openi
         heritageSide(m,spec,front,back,sign,windows,entry);
         return;
     }
+    if(kind==Opening::Filler && !spec.locomotive() && !spec.commuter()){
+        // Flush panels cover the back of the exterior bands in the
+        // vestibule, especially opposite a pair of open platform doors.
+        const bool warm=spec.category()==Group::Luxury;
+        const auto liner=warm?Timber:Linen;
+        const double wall=y-sign*.067;
+        m.box(liner,{x,wall,2.331},{span-.008,.018,2.128});
+        m.box(warm?Oak:Alloy,{x,wall-.012*sign,1.352},{span-.008,.017,.166});
+        if(spec.fiveAcross() && span>.8){
+            const double width=std::min(.512,span-.291);
+            m.box(Silver,{x,wall-.012*sign,2.362},{width+.031,.018,.77});
+            m.box(liner,{x,wall-.024*sign,2.362},{width,.008,.737});
+            for(int k=0;k<5;k++)
+                m.box(Alloy,{x,wall-.03*sign,2.078+k*.031},{width-.074,.01,.014});
+            m.box(Seal,{x+.32*width,wall-.033*sign,2.48},{.036,.01,.134});
+            m.box(Alloy,{x+.32*width,wall-.04*sign,2.48},{.01,.011,.106});
+        }
+    }
     if(id==Series::SevenStars){
         m.box(Stripe,{x,y+sign*.009,1.391},{span,.019,.019});
         if(windows){
@@ -386,6 +404,10 @@ void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,Openi
         for(double dx:{-.49,.49})m.box(Seal,{x+dx*span,y+sign*.014,2.29},{.022,.021,2.04});
         m.box(Silver,{x+.496,y+sign*.023,2.13},{.046,.032,.28});
     }else if(windows){
+        if(!spec.locomotive()){
+            m.box(Linen,{x,y-sign*.059,1.67},{span,.008,.8});
+            m.box(Alloy,{x,y-sign*.065,2.054},{span,.016,.039});
+        }
         double interval=spec.commuter()?1.68:id==Series::Doctor?2.34:id==Series::E259?2.03:id==Series::KiHa40?1.12:1.38;
         if(spec.scenic())interval=id==Series::Rapit?1.51:id==Series::Saphir?2.41:2.04;
         if(spec.category()==Group::Luxury && !spec.splitLevel())interval=2.28;
@@ -999,16 +1021,21 @@ Model buildCar(Spec spec,Car role,CarBuild options){
                     panel(start,length,false);
                 }else{
                     const auto [front,back,pitch,first,last]=saloon(spec,L);
+                    const bool aft=rearEntry(spec,L);
+                    const double landing=length-(aft?rearLanding:.2);
                     if(spec.fiveAcross()){
                         panel(L+2.23,front,false);
                         if(k==1){
                             vestibule(m,-front,-L-2.23,true);
-                            vestibule(m,-back,-length+.2,false);
+                            vestibule(m,-back,-landing,false);
                         }
                     }
                     panel(front,back,true);
-                    if(spec.conventional())panel(back,back+1.24,false,true);
-                    panel(spec.conventional()?back+1.24:back,length,false);
+                    if(aft){
+                        if(landing>back+.001)panel(back,landing,false);
+                        panel(landing,landing+rearDoorWidth,false,true);
+                    }
+                    panel(aft?landing+rearDoorWidth:back,length,false);
                     for(double offset=first;offset<last;offset+=pitch){
                         auto passenger=[&](double y){
                             if(!separateChairs || !seats)seat(m,-offset,k*y);

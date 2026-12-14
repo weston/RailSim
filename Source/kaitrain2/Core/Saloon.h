@@ -7,8 +7,9 @@ namespace rail {
 struct Saloon {
     double front,back,pitch,first,last;
 };
+inline constexpr double rearLanding=2.1,rearDoorWidth=1.24;
 inline Saloon saloon(const Spec& s,double nose){
-    double back=s.length()-(s.conventional()?2.1:.2);
+    double back=s.length()-(s.conventional()?rearLanding:.2);
     const double front=nose+2.23+(s.fiveAcross() && !nose?3.46:0.);
     const int count=!nose?14:s.series==Series::Bullet300?std::clamp(int((back-front-1.8)/1.04),5,13):8;
     if(s.fiveAcross())back=std::min(back-.15,front+count*1.04);
@@ -16,6 +17,12 @@ inline Saloon saloon(const Spec& s,double nose){
         s.category()==Group::Luxury?2.28:s.scenic()?1.54:s.series==Series::E259?1.39:1.19;
     const double first=s.fiveAcross()?front+pitch*.5+.091:nose+3.25;
     return {front,back,pitch,first,back-(s.fiveAcross()?.345:.48)};
+}
+// In the two-plus-three coaches, keep a second landing behind the
+// luggage racks. A long custom nose can use up that room in a cab car.
+inline bool rearEntry(const Spec& s,double nose){
+    return s.conventional() || (s.fiveAcross() &&
+        saloon(s,nose).back<=s.length()-rearLanding-.104);
 }
 // Platform-level landings and paired stairs at both ends. Keep all the
 // reserved rows, with their windows, in the uninterrupted central span.

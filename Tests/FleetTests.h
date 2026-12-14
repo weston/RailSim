@@ -430,14 +430,17 @@ static void checkSlidingDoors(const Spec& s){
     assert(last>.66 && last<.7);
 }
 
-// Exercise all profile-dependent behavior, including coupled frames at a curve.
+// Check clearances all the way across each opening, including the
+// double-decker landings and the luggage racks on 3+2 coaches.
 static void checkPassengerDoors(const Spec& s){
     for(auto role:{Car::Lead,Car::Coach,Car::Tail}){
         Doors leaves;
         Seating seats;
         auto fixed=buildCar(s,role,{.seats=&seats,.doors=&leaves});
         const bool deck=s.maxSeries() || (s.splitLevel() && role==Car::Coach);
-        int count=s.conventional() || deck?2:1;
+        const bool express=s.series==Series::N700S || s.series==Series::Bullet300;
+        const bool longCab=role!=Car::Coach && s.noseCm==s.maxNose();
+        int count=s.conventional() || deck || (express && !longCab)?2:1;
         assert(doorGroups(s,role)==count);
         size_t all=fixed.triangles();
         for(int j=0;j<count;j++){
@@ -462,9 +465,7 @@ static void checkPassengerDoors(const Spec& s){
                 prior=side*p.x;
             }
             assert(prior>max-min);
-            if(!deck)continue;
-            // A solid upstairs floor used to cross the door at shoulder
-            // height. Keep the whole transverse walkway clear.
+            if(!deck && !express)continue;
             for(const auto& [key,mesh]:fixed.meshes){
                 for(size_t i=0;i<mesh.indices.size();i+=3){
                     V lo{1,2,5},hi{-s.length(),-2,0};
@@ -690,7 +691,14 @@ static void checkFleet(){
         }
         checkMesh(buildDoor(s));
         if(s.commuter())checkSlidingDoors(s);
-        else if(!s.locomotive())checkPassengerDoors(s);
+        else if(!s.locomotive()){
+            checkPassengerDoors(s);
+            if(s.fiveAcross())for(int nose:{s.minNose(),s.maxNose()}){
+                auto custom=s;
+                custom.noseCm=nose;
+                checkPassengerDoors(custom);
+            }
+        }
         rail::Sound sound;
         double energy=0;
         for(int step=0;step<12000;step++){
