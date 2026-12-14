@@ -41,6 +41,14 @@ for (const engine of [chromium, webkit]) {
     await page.waitForSelector('#speed');
     assert.match(await page.innerText('#travel'), /Osaka|Tokyo/);
     await page.locator('#nav [data-action="japan"]').click();
+    await tap('map');
+    await tap('scenic:fuji:0:0');
+    await page.locator('#jp-vista figure img').evaluate((img) => img.decode());
+    await page.locator('[data-trip="travel"]').click();
+    await page.waitForSelector('.film [aria-label="Play"]');
+    assert.match(await page.textContent('#travel'), /387\.7|127\.3/);
+    await page.locator('[data-shot="exit"]').click();
+    await page.locator('#nav [data-action="japan"]').click();
     await tap('fleet');
     await page.locator('[data-j="test"]').click({ timeout: 20000 });
     await page.locator('[data-action="gallery"]').click();
@@ -57,7 +65,7 @@ for (const engine of [chromium, webkit]) {
     assert.deepEqual(errors, []);
     console.log(
       engine.name(),
-      'offline route survey, national trip and D51 selected, boarded and moving without network requests',
+      'offline route survey, national trip, Fuji lookout and D51 selected, boarded and moving without network requests',
     );
   } finally {
     await browser.close();

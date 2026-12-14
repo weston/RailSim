@@ -8,6 +8,10 @@ export function elevation([lon, lat]) {
   const y = Math.floor((1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI) * 16384) - 45 * 256;
   if (x < 0 || x >= 2048 || y < 0 || y >= 2048) return -1;
   const index = (y >> 8) * 8 + (x >> 8);
+  const height = tile(index)[(y & 255) * 256 + (x & 255)];
+  return height ? (height - 1) * 12 : -1;
+}
+function tile(index) {
   if (!cache.has(index)) {
     const data = new Uint8Array(65536),
       source = atob(tiles[index]);
@@ -19,8 +23,20 @@ export function elevation([lon, lat]) {
     }
     cache.set(index, data);
   }
-  const height = cache.get(index)[(y & 255) * 256 + (x & 255)];
-  return height ? (height - 1) * 12 : -1;
+  return cache.get(index);
+}
+
+// One byte per cell. Hardware bilinear filtering joins neighboring tiles
+// in the background landscape without loading the 3D layer on the map.
+export function terrainGrid() {
+  const pixels = new Uint8Array(2048 * 2048);
+  for (let i = 0; i < tiles.length; i++) {
+    const data = tile(i);
+    for (let row = 0; row < 256; row++) {
+      pixels.set(data.subarray(row * 256, (row + 1) * 256), ((i >> 3) * 256 + row) * 2048 + (i & 7) * 256);
+    }
+  }
+  return pixels;
 }
 const km = (a, b) =>
   111.2 * Math.hypot((a[0] - b[0]) * Math.cos(((a[1] + b[1]) * Math.PI) / 360), a[1] - b[1]);
@@ -151,7 +167,11 @@ export function profile(route, reverse) {
     }
     const flank = [p[0] - 0.022 * Math.sin(heading), p[1] + 0.017 * Math.cos(heading)];
     const other = [p[0] + 0.022 * Math.sin(heading), p[1] - 0.017 * Math.cos(heading)];
-    out.push([Math.max(0, h), heading, type, elevation(flank), elevation(other)]);
+    // Shizuoka scenery band, independent of the train's direction. This
+    // selects the farm treatment, not precise surveyed boundaries of farms.
+    const tea =
+      type === 0 && border > 19 && p[0] > 138.61 && p[0] < 138.784 && p[1] > 35.103 && p[1] < 35.198;
+    out.push([Math.max(0, h), heading, type, elevation(flank), elevation(other), tea]);
   }
   return out;
 }

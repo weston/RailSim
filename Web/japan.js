@@ -52,6 +52,8 @@ import {
   trialPanel,
 } from './playbook.js';
 import { usage } from './capacity.js';
+import { stamp, pose } from './landmarks.js';
+import { album, photoTrips } from './postcards.js';
 const pathText = (legs) => [legs[0].from, ...legs.map((v) => v.to)].join(' → ');
 const $ = (id) => document.getElementById(id);
 
@@ -145,6 +147,25 @@ export function createJapan(catalog, enter, notice, midori) {
   resume.id = 'jp-resume';
   resume.setAttribute('aria-label', 'Continue journey');
   root.append(resume);
+  const trips = photoTrips(
+    root,
+    game,
+    (t, spot, home, index) => {
+      // The forecast replaced the old fleet. Refresh references on the map
+      // before riding, even when this service visits from another home line.
+      fraction = 0;
+      waitingFor = null;
+      list();
+      homeLine = home;
+      slot = index;
+      atlas.focus(routes[spot.edge]);
+      visit(t, 'ride', { view: 6, sky: spot.sky, landmark: spot.id });
+    },
+    (id) => {
+      list();
+      pick(routes[id]);
+    },
+  );
   const archive = saveMenu(root, [japan, midori], (restored, index) => {
     if (!restored) return new Network(models).save();
     if (index === 0) {
@@ -980,6 +1001,7 @@ export function createJapan(catalog, enter, notice, midori) {
     return `<h2>${game.s.won ? 'Japan united!' : 'Unite Japan'}</h2>
       <p>${game.s.won ? 'Day ' + game.s.won + ' · Keep building to open every line.' : 'Reach all three stars and meet both transport goals. Take as long as you like.'}</p>
       <div class="jp-box">${game.targets.map(([name, value, max]) => pair(name, value >= max ? '✓' : max === 1 ? 'Not linked' : n(value) + ' / ' + n(max)) + bar(value, max)).join('')}</div>
+      ${album(game)}
       <div class="jp-caption">Company records</div>
       ${Object.entries(measures)
         .map(([key, [title, unit]]) => {
@@ -1132,6 +1154,9 @@ export function createJapan(catalog, enter, notice, midori) {
     const l = route && game.byId.get(route.id),
       t = l?.fleet[i];
     switch (cmd) {
+      case 'scenic':
+        trips.show(arg, Number(index), Number(direction));
+        return;
       case 'stops':
         beginService(l ?? game.byId.get(homeLine) ?? game.lines.at(-1), i);
         break;
@@ -1590,6 +1615,7 @@ export function createJapan(catalog, enter, notice, midori) {
       platform: mode === 'board',
       auto: mode === 'ride',
       sky: resuming?.sky ?? 0,
+      landmark: resuming?.landmark,
       place: resuming?.place,
     };
     save();
@@ -1608,12 +1634,14 @@ export function createJapan(catalog, enter, notice, midori) {
       tracks: dispatch.tracks(game.byId.get(r.id)),
       clearTo: dispatch.ahead(game, t)?.limit,
       profile: profile(r, t.reverse),
+      path: r.path,
       start: size(origin),
       end: size(destination),
       platform: mode === 'board',
       industry: [origin, destination].map((name) => industrialLevel(game.s.towns[name])),
       crowd: m.freight ? 0 : t.load,
       sky: game.s.resume.sky,
+      lookout: pose(resuming?.landmark, t.reverse, innerWidth / innerHeight),
       place: game.s.resume.place,
       view: resuming?.view,
       resumeSpeed: t.speed,
@@ -1623,12 +1651,13 @@ export function createJapan(catalog, enter, notice, midori) {
     });
   }
   function tick(dt, shift, state) {
-    if (dialog.open || archive.active || resume.open) return;
+    if (dialog.open || archive.active || resume.open || trips.active) return;
     if (shift) {
       const t = shift.t;
       if (!shift.done) {
         const riding = game.s.resume;
         if (riding) {
+          delete riding.landmark;
           // Automatic braking disengages at the terminal. Carry the player's
           // choice into the next leg before the controller resets itself.
           if (state.position < shift.km * 1000 - 2 || state.speed >= 0.05) riding.auto = state.auto;
@@ -1764,6 +1793,14 @@ export function createJapan(catalog, enter, notice, midori) {
   }
   return {
     leave,
+    postcard(shift, thumb) {
+      if (!shift || shift.done) return;
+      const result = stamp(game, shift.t, shift.sky, thumb);
+      if (result) {
+        save();
+        return result.spot.name + (result.first ? ' · +1 rail' : ' · Postcard updated');
+      }
+    },
     tick,
     visit,
     save,
@@ -1771,7 +1808,7 @@ export function createJapan(catalog, enter, notice, midori) {
     deliver,
     continueRide,
     shortcut(code) {
-      if (dialog.open || archive.active || resume.open) return;
+      if (dialog.open || archive.active || resume.open || trips.active) return;
       waitingFor = null;
       if (code === 'Escape') {
         if (route || city) goBack();

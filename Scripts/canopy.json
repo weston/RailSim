@@ -1,0 +1,152 @@
+{
+  "models": [
+    {
+      "id": "fir_tree_01",
+      "mesh": 2,
+      "offset": 445212268
+    },
+    {
+      "id": "tree_small_02",
+      "mesh": 0,
+      "offset": 0
+    },
+    {
+      "id": "island_tree_02",
+      "mesh": 0,
+      "offset": 0
+    },
+    {
+      "id": "shrub_01",
+      "mesh": 0,
+      "offset": 0
+    }
+  ],
+  "files": [
+    [
+      "fir_tree_01.gltf",
+      "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/fir_tree_01/fir_tree_01_1k.gltf",
+      0,
+      "72e49eefb4ed4db6a8ca5e17fb10980f8463dd300d94589ac774cde95ade7709"
+    ],
+    [
+      "fir_tree_01.bin",
+      "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/fir_tree_01/fir_tree_01.bin",
+      445212268,
+      "9c21b774c1f6470d393e420c40282bfdc210533224ca1a4b8a4d0b67d7874561"
+    ],
+    [
+      "fir_tree_01-alpha.jpg",
+      "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fir_tree_01/fir_tree_01_twig_alpha_1k.jpg",
+      0,
+      "1f0607dd457c32406717daffe5049b1d2248c497589c83795c623c5e8b03e542"
+    ],
+    [
+      "fir_tree_01_bark_diff_1k.jpg",
+      "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fir_tree_01/fir_tree_01_bark_diff_1k.jpg",
+      0,
+      "a5d25150ba1bee10008c039f98aa3c73b4477a404d6715c511ca9b5b0f4a9077"
+    ],
+    [
+      "fir_tree_01_twig_diff_1k.jpg",
+      "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fir_tree_01/fir_tree_01_twig_diff_1k.jpg",
+      0,
+      "8c0833a10e4fd44498d848cf9e659fe250a3813984cbd679f42430eb98c61fb8"
+    ],
+    [
+      "tree_small_02.gltf",
+      "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/tree_small_02/tree_small_02_1k.gltf",
+      0,
+      "3062a709614c05b80fdc1e56583998bc3cb1027b0d52f956c8ecfb882ff8ca6d"
+    ],
+    [
+      "tree_small_02.bin",
+      "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/tree_small_02/tree_small_02.bin",
+      0,
+      "8da6c3c389ad8748286d1b7488cd827f75ebdad9d8f59ef7dfb0916df5edc634"
+    ],
+    [
+      "tree_small_02-alpha.jpg",
+      "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_small_02/tree_small_02_leaves_alpha_1k.jpg",
+      0,
+      "66d49e18d043c483d0f4a8638f379ec164e30a61e9c10e60384e72815ca0bb40"
+    ],
+    [
+      "tree_small_02_branch_diff_1k.jpg",
+      "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_small_02/tree_small_02_branch_diff_1k.jpg",
+      0,
+      "a71b768e330c0c6cca097e30314f6b4e842ef724a1370f6aab14b4434eec64cb"
+    ],
+    [
+      "tree_small_02_leaves_diff_1k.jpg",
+      "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_small_02/tree_small_02_leaves_diff_1k.jpg",
+      0,
+      "261e7d7a5ac7d2e16ea8823ff8510be8f3f615999724232994039ad2885e5c36"
+    ],
+    [
+      "tree_small_02_diff_1k.jpg",
+      "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_small_02/tree_small_02_diff_1k.jpg",
+      0,
+      "4e0093f407b3a1120a36de49a48ebe5a465a9a9b77e361c7a3e66866e115e404"
+    ],
+    [
+      "island_tree_02.gltf",
+      "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/island_tree_02/island_tree_02_1k.gltf",
+      0,
+      "d8c5d9ead41cdbef91a648f40ff60470faa19eb3a7010e59e44cb1a01250f75d"
+    ],
+    [
+      "island_tree_02.bin",
+      "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/island_tree_02/island_tree_02.bin",
+      0,
+      "427d69ccc1ea12d1fb9c6af89691563b4a097f39a6f34c15be6e45ef5e5fd4ce"
+    ],
+    [
+      "island_tree_02-alpha.jpg",
+      "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_02/island_tree_02_leaves_alpha_1k.jpg",
+      0,
+      "554272801b722756a02a32530ea12bae1a2a46fb72c1d294cd2751817ae5ea95"
+    ],
+    [
+      "island_tree_02_diff_1k.jpg",
+      "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_02/island_tree_02_diff_1k.jpg",
+      0,
+      "8fc20397ab5d514c119d7a025868414d78e436138d3867a4b7ba12334a72ec3a"
+    ],
+    [
+      "island_tree_02_leaves_diff_1k.jpg",
+      "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_02/island_tree_02_leaves_diff_1k.jpg",
+      0,
+      "f56d762a1507754752abf164cc12acbc1e87ce87fa609ac44b98a1b0037c89d8"
+    ],
+    [
+      "island_tree_02_branches_diff_1k.jpg",
+      "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_02/island_tree_02_branches_diff_1k.jpg",
+      0,
+      "bee5ec22196e9e31ad0c95a5a9b4636571cc0124d5bb27a92f1e307d289cc60d"
+    ],
+    [
+      "shrub_01.gltf",
+      "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/shrub_01/shrub_01_1k.gltf",
+      0,
+      "c3bb3340687d46c684b9dab82f5b2f92b7b0fe761842423d3c9e19f59a839393"
+    ],
+    [
+      "shrub_01.bin",
+      "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/shrub_01/shrub_01.bin",
+      0,
+      "a8646f51386c84b12a6be8324dd0c2357c393c9108aac911847a203cf490b426"
+    ],
+    [
+      "shrub_01-alpha.jpg",
+      "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/shrub_01/shrub_01_alpha_1k.jpg",
+      0,
+      "c6fffa5d39ee57c19ba894b7845e7631252ba85569ecaf7873a9414def60e9b3"
+    ],
+    [
+      "shrub_01_diff_1k.jpg",
+      "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/shrub_01/shrub_01_diff_1k.jpg",
+      0,
+      "fe60e639d694e1807c0a3ae97dd1d5a7e7b3f84e5fc32d0610b868ce48f36331"
+    ]
+  ]
+}

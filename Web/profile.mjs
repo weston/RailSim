@@ -13,7 +13,8 @@ const server = spawn('python3', ['Scripts/web_server.py', 'serve', '0'], {
 const repeats = Number(process.env.REPEATS || 1),
   frames = Number(process.env.FRAMES || 264);
 const cabin = process.env.VIEW === 'aisle';
-const output = 'BuildLocal/' + engine.name() + (cabin ? '-aisle' : '') + '-frames';
+const fuji = process.env.VIEW === 'fuji';
+const output = 'BuildLocal/' + engine.name() + (cabin ? '-aisle' : fuji ? '-fuji' : '') + '-frames';
 const report = [];
 try {
   const [line] = await once(server.stdout, 'data');
@@ -30,16 +31,16 @@ try {
       const click = async (selector) => p.locator(selector).first().click();
       await p.goto(url);
       await click('[data-j="speed:0"]');
-      await p.evaluate(() => {
+      await p.evaluate((fuji) => {
         const key = 'DreamRail.Japan.v1';
         const s = JSON.parse(localStorage.getItem(key));
         const t = s.lines[0].fleet[0];
-        t.precise = 20 / 515000;
+        t.precise = (fuji ? 126400 : 20) / 515000;
         t.ticks = Math.floor(t.precise * t.duration);
         t.speed = 278;
         localStorage.setItem(key, JSON.stringify(s));
         localStorage.setItem('DreamRail.quality', 'high');
-      });
+      }, fuji);
       await p.reload();
       const start = performance.now();
       await click('[data-j="drive:0:0"]');
@@ -61,7 +62,7 @@ try {
       assert.deepEqual(actual, [2560, 1440]);
       const row = {
         iteration: i,
-        camera: cabin ? 'aisle' : 'chase',
+        camera: cabin ? 'aisle' : fuji ? 'Fuji chase' : 'chase',
         browser: browser.version(),
         size: actual,
         timeToPlay,
@@ -75,11 +76,18 @@ try {
           .filter({ hasText: rate + '×' })
           .waitFor();
         const result = await p.evaluate(async (count) => {
-          const times = [];
+          const times = [],
+            hitches = [];
           let stamp = await new Promise(requestAnimationFrame);
           while (times.length < count) {
             const next = await new Promise(requestAnimationFrame);
             times.push(next - stamp);
+            if (next - stamp > 50.05)
+              hitches.push([
+                times.length,
+                Math.round(next - stamp),
+                document.getElementById('travel').textContent,
+              ]);
             stamp = next;
           }
           times.sort((a, b) => a - b);
@@ -90,6 +98,7 @@ try {
             p99: at(0.99),
             max: at(1),
             over50: times.filter((t) => t > 50.05).length,
+            hitches,
             route: document.getElementById('travel').textContent,
           };
         }, frames);

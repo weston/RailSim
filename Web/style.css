@@ -1448,7 +1448,8 @@ dialog .row small {
   height: 46px;
   border-radius: 50%;
 }
-.film [data-shot='capture'] {
+.film button[data-shot='capture'],
+.film button[data-shot='capture']:hover {
   background: var(--mint);
   color: #053330;
 }
@@ -1707,4 +1708,22 @@ dialog .row small {
   #coach-plan h2 {
     font-size: 20px;
   }
+}
+
+.film output:not(:empty) {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 650;
+  padding: 11px 18px;
+  background: #072937f2;
+  color: var(--mint);
+  border-radius: 22px;
+  pointer-events: none;
+}
+.film output:empty {
+  display: none;
 }

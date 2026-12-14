@@ -3,6 +3,7 @@ import { dispatchChecks } from './dispatch-test.mjs';
 import { districtChecks } from './district-test.mjs';
 import { coachChecks } from './seating-test.mjs';
 import { throughChecks } from './through-test.mjs';
+import { scenicChecks } from './scenic-test.mjs';
 import { usage } from './capacity.js';
 import { trial } from './playbook.js';
 import { backup, decode } from './saves.js';
@@ -219,6 +220,7 @@ export function exercise(models) {
   districtChecks();
   coachChecks(models);
   throughChecks(models);
+  scenicChecks(models);
   capacityChecks(models);
   expansion(models);
   assert.equal(models.length, 48);

@@ -108,6 +108,71 @@ void verge(Model& m,const Corridor& path,double start,int sign,double pad,Noise&
 }
 
 
+// Clipped hedges on two shallow terraces. A maintenance track, concrete
+// flumes and frost fans break up the blocks along the Shizuoka approach.
+void teaPlot(Model& m,const Corridor& line,double start,int sign,double pad,int block,int field){
+    auto a=track(start,&line),b=track(start+8,&line);
+    auto edge=[&](double y){return sign*(pad+y);};
+    auto bed=[&](Surface s,double y1,double y2,double z){
+        if(sign>0)m.quad(s,a.point({0,edge(y1),z}),b.point({0,edge(y1),z}),
+            b.point({0,edge(y2),z}),a.point({0,edge(y2),z}));
+        else m.quad(s,b.point({0,edge(y1),z}),a.point({0,edge(y1),z}),
+            a.point({0,edge(y2),z}),b.point({0,edge(y2),z}));
+    };
+    bed(Furrow,11,42,-.79);bed(Furrow,47,78,-.81);
+    bed(Concrete,43.5,46.6,-.7);
+    for(double y:{10.8,42.,43.,47.1,78.}){
+        m.beam(Concrete,a.point({0,edge(y),-.77}),b.point({0,edge(y),-.77}),.165,.43);
+    }
+    bed(Water,42.,43.,-.82);
+    Noise crop{uint32_t(start*2+sign+3701)};
+    for(int k=0;k<4;k++){
+        if((block*4+k+field*3+4)%40==0)continue;
+        auto f=track(start+1.+2*k,&line);
+        std::array<V,12> normal,rim;
+        for(int i=0;i<12;i++){
+            double t=-.36*pi+i*(1.72*pi/11.);
+            rim[i]=f.forward*(.83*std::cos(t))+f.up*(.53*std::sin(t));
+            normal[i]=(f.forward*(.53*std::cos(t))+f.up*(.83*std::sin(t))).unit();
+        }
+        for(int bank=0;bank<2;bank++){
+            double from=(bank?47.5:11.14)+.41*crop(),to=(bank?77.73:41.68)-.27*crop();
+            const double h=.111*std::sin(.011*start+bank*.7+sign)+.055*crop();
+            std::array<V,12> prev{},row;
+            // Follow the crown of the bed and turn the leaves over the ends.
+            for(int j=0;j<=6;j++){
+                static constexpr double samples[]={0,.009,.25,.51,.74,.991,1};
+                double t=sign>0?samples[j]:1.-samples[j],y=to+(from-to)*t;
+                const bool end=!j||j==6;
+                V centre=f.point({.24*std::sin(y*.16),edge(y),-.30+h+.06*std::sin(y*.24+start*.048)
+                                   +.039*crop()-(end?.115:0.)});
+                for(int i=0;i<12;i++)row[i]=centre+rim[i]*((end?.69:.92)+crop()*.102);
+                if(j)for(int i=0;i<11;i++){
+                    auto u=normal[i],v=normal[i+1];
+                    m.smooth(Tea,prev[i],prev[i+1],row[i+1],row[i],u,v,v,u);
+                }
+                if(end)for(int i=0;i<5;i++){
+                    if(j)m.quad(Tea,row[i],row[i+1],row[10-i],row[11-i]);
+                    else m.quad(Tea,row[11-i],row[10-i],row[i+1],row[i]);
+                }
+                prev=row;
+            }
+        }
+    }
+    if(block==((field*3+sign*9+46)%20)){
+        V base=a.point({0,edge(46.86),-.9}),top=base+V{0,0,6.91};
+        m.tube(Zinc,base,top,.098,9);
+        m.tube(Concrete,base,base+V{0,0,.73},.19,10);
+        m.box(Plaster,base+V{0,0,1.32},{.29,.33,.39});
+        m.tube(Silver,top-a.left*.32,top+a.left*.35,.182,14);
+        for(int i=0;i<3;i++){
+            const double t=2*pi*i/3+.51*field;
+            V blade=top+a.left*.36;
+            m.beam(Iron,blade,blade+a.forward*std::cos(t)*.74+a.up*std::sin(t)*.74,.051,.12);
+        }
+    }
+}
+
 // A single irrigation system follows both sides of the embankment.
 // The fields change crop in groups. Irrigation ditches, exposed water,
 // raised bunds and the service lane interrupt the repeating ground cover.
@@ -621,11 +686,31 @@ Model buildCorridor(const Corridor& path,int segment){
                     m.beam(Zinc,p(0,11,7.32),p(0,13.6,7.95),.1,.1);
                     m.beam(Light,p(0,13,7.85),p(0,14.2,7.85),.26,.13);
                 }
+            }else if(survey.tea){
+                teaPlot(m,path,s,side,pad,j,segment);
             }else if(side<0 || (segment+path.seed)%4==0){
                 paddies(m,a,b,side,pad,segment,j,path.seed);
             }
             if(urban&&path.cityRenderer)continue;
             auto ridge=[&](double x,int level){
+                if(path.cityRenderer){
+                    // Reserve the skyline for the distant elevation field.
+                    // Adjacent strips agree on heights at the 160 m seams.
+                    double phase=x/160.-.5;
+                    int at=static_cast<int>(std::floor(phase));
+                    double mix=phase-at;
+                    mix=mix*mix*(3.-2.*mix);
+                    auto relief=[&](int sample){
+                        const auto v=path.section(sample);
+                        return std::clamp(((side>0?v.left:v.right)-v.height)/1820.,-.017,.13);
+                    };
+                    const double pitch=(1.-mix)*relief(at)+mix*relief(at+1);
+                    const double stretch=52.*level+6.*level*level;
+                    const double roll=.61*std::sin(.009*x+level)+.24*std::cos(x*.017-side*level);
+                    const double rough=.28*std::sin(x*.137+level)+.46*std::sin(x*.045-side*level);
+                    const double z=-2.+stretch*(pitch*(.78+.36*roll)+.009+.008*roll)+rough;
+                    return track(x,&path).origin+V{0,side*(91.+stretch),z};
+                }
                 const auto t=path.section(int(std::floor(x/160)));
                 const double metres=side>0?t.left:t.right;
                 const double relief=std::clamp((metres-t.height+48.)*.38,5.,165.);
@@ -639,6 +724,9 @@ Model buildCorridor(const Corridor& path,int segment){
             for(int level=0;level<6;level++){
                 auto q=ridge(s,level),r=ridge(s+8,level),u=ridge(s+8,level+1),v=ridge(s,level+1);
                 m.quad(level<2?Pine:Moss,q,r,u,v);
+                // The browser plants each of these exact patches from its
+                // baked tree views. Other targets retain their own canopy.
+                if(path.cityRenderer)continue;
                 // Layered belts of distant forest follow the sampled mountain
                 // profile. The root extends into its slope to close gaps.
                 for(int k=0;k<(level<3?4:2);k++){
@@ -655,8 +743,29 @@ Model buildCorridor(const Corridor& path,int segment){
     }
     if(!bridge&&!tunnel)for(int side:{-1,1}){
         double pad=path.tracks==2&&side>0?12.:0.;
+        auto shade=[&](const Frame& f,double y,double radius){
+            if(!path.cityRenderer)return;
+            const auto p=[&](double x,double v){
+                return f.point({x,side*(pad+y+v),-.875-.26*(y+v+pad)/(124.+pad)});
+            };
+            m.decal(Shade,p(-radius,radius),p(-radius,-radius),
+                p(radius,-radius),p(radius,radius),0,0,1,1);
+        };
         int industry=path.industry[remaining>start?0:1];
         const int block=remaining>start?segment:int(path.distance/160)-segment;
+        if(!urban && survey.tea){
+            verge(m,path,start,side,pad,rng);
+            if((segment+side)%3==0){
+                auto f=track(start+36+rng()*75.,&path);
+                house(m,f.point({0,side*(pad+87.),-1.05}),.73+.24*rng(),int(rng()>.46));
+            }
+            for(int i=0;i<12;i++){
+                auto f=track(start+rng()*160.,&path);
+                auto p=f.point({0,side*(pad+81.+rng()*16.),-1.15});
+                broadleaf(m,p,4.+rng()*5.,rng);
+            }
+            continue;
+        }
         if(side<0 && urban && block>=0 && block<industry){
             freightYard(m,track(start+80,&path),industry);
             continue;
@@ -677,10 +786,26 @@ Model buildCorridor(const Corridor& path,int segment){
                 const double x=start+3+i*(154./(orchard?16:9))+rng()*3;
                 double gap=orchard?14.+rng()*18:61.+rng()*8;
                 const V origin=track(x,&path).point({0,side*(gap+pad),-1.18});
-                broadleaf(m,origin,(orchard?4.:6.)+rng()*5.,rng);
+                const double height=(orchard?4.:6.)+rng()*5.;
+                broadleaf(m,origin,height,rng);
+                shade(track(x,&path),gap,height*.62);
             }
         }
         for(int i=0;i<(urban?10:58);i++){
+            if(path.cityRenderer && !urban){
+                // Clumps and clearings span segment boundaries. Keep tall
+                // cedars behind the orchard, with open views of the slopes.
+                const double s=start+rng()*160.;
+                const double density=.31+.24*std::sin(s*.016+side*1.47)+.15*std::sin(s*.06-side*2.74);
+                if(rng()>density)continue;
+                bool thicket=rng()<.16;
+                double y=thicket?39.1+rng()*1.3:64.+rng()*32.;
+                auto p=track(s,&path).point({0,side*(pad+y),-1.16});
+                shade(track(s,&path),y,thicket?3.1:6.1);
+                if(rng()<.48||thicket)broadleaf(m,p,(thicket?2.:5.)+rng()*6.,rng);
+                else sugi(m,p,8.+11.*rng(),rng);
+                continue;
+            }
             Frame a=track(start+rng()*160,&path);
             const double y=urban?23.+rng()*2:((i%4)?66+rng()*32:38.6+rng()*1.3);
             auto origin=a.point({0,side*(pad+y),-1.15});

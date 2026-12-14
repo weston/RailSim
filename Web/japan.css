@@ -2295,3 +2295,223 @@ button.jp-primary {
     overflow-wrap: anywhere;
   }
 }
+
+/* Real company journeys, composed at a landmark and held for a photo. */
+.jp-cover {
+  position: relative;
+}
+#japan .jp-scenic {
+  position: absolute;
+  z-index: 2;
+  top: 5px;
+  right: 6px;
+  padding: 0 13px;
+  gap: 6px;
+  border-radius: 24px;
+  color: white;
+  background: linear-gradient(#092736d9, #092736ea);
+  border: 1px solid #ffffff57;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 3px 9px #0003;
+  font-size: 14px;
+}
+#japan .jp-scenic svg {
+  width: 19px;
+  height: 19px;
+  color: #80f8dd;
+}
+#jp-vista {
+  width: min(498px, 94vw);
+  max-height: 92dvh;
+  margin: auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: none;
+  border-radius: 22px;
+  color: var(--ink);
+  background: var(--frost);
+  padding: 12px 18px 18px;
+  box-shadow: 0 28px 98px #02162583;
+}
+#jp-vista::backdrop {
+  background: #001b2cb8;
+  backdrop-filter: blur(6px);
+}
+#jp-vista figure {
+  position: relative;
+  overflow: hidden;
+  margin: 9px 0 14px;
+  border-radius: 16px;
+  background: #0a2434;
+}
+#jp-vista figure img {
+  width: 100%;
+  display: block;
+  max-height: 38dvh;
+  aspect-ratio: 1.82;
+  object-fit: contain;
+}
+#jp-vista figure > span {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #102f42e7;
+  color: white;
+  font-size: 12px;
+  font-weight: 630;
+  padding: 6px 11px;
+  border-radius: 17px;
+}
+#jp-vista figure > span svg {
+  height: 15px;
+  width: 15px;
+}
+#jp-vista figcaption {
+  position: absolute;
+  inset: auto 0 0;
+  color: white;
+  text-shadow: 0 1px 4px #05152e;
+  padding: 40px 16px 15px;
+  background: linear-gradient(transparent, #041727e8);
+}
+#jp-vista figcaption b {
+  display: block;
+  font-size: 24px;
+  letter-spacing: -0.7px;
+}
+#jp-vista figcaption small {
+  color: #e0fffb;
+  font-size: 13px;
+  font-weight: 660;
+}
+#jp-vista .jp-primary {
+  width: 100%;
+  min-height: 50px;
+}
+#jp-vista p:empty {
+  display: none;
+}
+#jp-vista select {
+  margin-top: 12px;
+  width: 100%;
+  height: 44px;
+  color: var(--ink);
+  font: inherit;
+  background: white;
+  border: 1px solid #c1d6db;
+  border-radius: 12px;
+  padding-inline: 10px;
+}
+.jp-trip-service {
+  padding: 18px 1px;
+}
+.jp-trip-service b {
+  font-size: 15px;
+}
+.jp-trip-service span:last-child {
+  text-align: right;
+}
+.jp-trip-service small,
+.jp-album small {
+  display: block;
+  color: #426475;
+  font-weight: 520;
+  margin-top: 4px;
+}
+.jp-trip-picks,
+.jp-album {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+#japan .jp-trip-picks button {
+  font-size: 14px;
+}
+.jp-trip-picks button[aria-pressed='true'] {
+  background: #cef2e8;
+  color: #006655;
+  box-shadow: inset 0 0 0 1.5px var(--teal);
+}
+.jp-album button {
+  display: block;
+  padding: 5px;
+  background: white;
+  box-shadow: 0 1px 5px #06243129;
+}
+.jp-album img {
+  display: block;
+  border-radius: 8px;
+  width: 100%;
+  aspect-ratio: 1.6;
+  object-fit: cover;
+}
+.jp-album .jp-stamped img {
+  object-fit: contain;
+  background: #102a38;
+}
+.jp-album span {
+  display: block;
+  text-align: left;
+  padding: 8px 4px;
+}
+.jp-album b {
+  font-size: 14px;
+}
+.jp-album small {
+  font-size: 12px;
+}
+@media (max-width: 450px) {
+  #japan .jp-scenic {
+    font-size: 12px;
+    padding-inline: 10px;
+    top: 3px;
+    right: 4px;
+  }
+  #jp-vista {
+    padding: 9px 12px 13px;
+  }
+  #jp-vista figcaption b {
+    font-size: 21px;
+  }
+  #japan .jp-trip-picks button,
+  .jp-trip-service b {
+    font-size: 13px;
+  }
+  .jp-trip-service small {
+    font-size: 12px;
+  }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  #jp-vista {
+    width: min(790px, 96vw);
+    padding: 10px 14px 14px;
+  }
+  #jp-vista[open] {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 18px;
+    align-items: center;
+  }
+  #jp-vista figure {
+    grid-column: 1;
+    grid-row: 1/6;
+  }
+  #jp-vista figure img {
+    max-height: 68dvh;
+  }
+  #jp-vista > :not(figure) {
+    grid-column: 2;
+  }
+  #jp-vista .jp-trip-picks button {
+    padding: 0 5px;
+  }
+  #jp-vista .jp-trip-service b {
+    font-size: 13px;
+  }
+  #jp-vista .jp-trip-service {
+    padding: 9px 0;
+  }
+}

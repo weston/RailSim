@@ -20,6 +20,7 @@ const types = {
   '.bin': 'application/octet-stream',
   '.hdr': 'application/octet-stream',
   '.jpg': 'image/jpeg',
+  '.webp': 'image/webp',
   '.png': 'image/png',
 };
 const art = await readdir(resolve(root, 'Art'), { recursive: true });

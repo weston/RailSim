@@ -1,0 +1,66 @@
+import { Network, DAY } from './network.js';
+import { ahead, progress } from './dispatch.js';
+import { placeById, tours } from './landmarks.js';
+
+export function trainsAt(g, id) {
+  const spot = placeById(id);
+  if (!spot) return [];
+  return g.lines.flatMap((home) =>
+    home.fleet.flatMap((t, slot) => (tours(t, spot) ? [{ home: home.id, slot, t }] : [])),
+  );
+}
+
+// Let the real timetable resolve departures, maintenance, other trains and
+// every fare. Only the selected train needs a sub-tick physical coordinate.
+// Work on an isolated world so cancel, zoom and changing trains are free.
+export function forecast(g, home, slot, id) {
+  const spot = placeById(id);
+  const t = g.byId.get(home)?.fleet[slot];
+  if (!spot || !t || !tours(t, spot) || g.s.resume) return null;
+  const before = g.save();
+  const sim = new Network(g.models);
+  if (!sim.restore(before)) return null;
+  const train = sim.byId.get(home).fleet[slot];
+  const route = sim.routes[spot.edge];
+  for (let wait = 0; wait <= DAY * 5; wait++) {
+    if (!train.waiting && train.edge === spot.edge) {
+      const position = train.reverse ? route.km - spot.km : spot.km;
+      const x = position / route.km;
+      if (progress(train) <= x && Math.floor(x * train.duration) === train.ticks) {
+        const bound = ahead(sim, train)?.limit ?? route.km * 1000;
+        if (bound >= position * 1000) {
+          const speed = Math.min(
+            sim.limit(route),
+            sim.models[train.model].speed,
+            Math.sqrt((bound - position * 1000) * 1.45) * 3.6,
+          );
+          Object.assign(train, { precise: x, speed, restricted: false });
+          return {
+            id,
+            home,
+            slot,
+            before,
+            after: sim.save(),
+            events: [...sim.events],
+            clock: sim.s.clock,
+            day: sim.day,
+            model: train.model,
+            load: train.load,
+            reverse: train.reverse,
+            minutes: wait * 12,
+            cash: sim.s.cash - g.s.cash,
+            rail: sim.s.rail - g.s.rail,
+          };
+        }
+      }
+    }
+    sim.step();
+  }
+  return null;
+}
+
+export function travel(g, plan) {
+  if (!plan || g.save() !== plan.before || !g.restore(plan.after)) return null;
+  g.events.push(...plan.events);
+  return g.byId.get(plan.home).fleet[plan.slot];
+}

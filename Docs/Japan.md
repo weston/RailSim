@@ -8,6 +8,14 @@ You own an N700S on the Tokaido Shinkansen between Tokyo and Osaka. The crew is 
 
 ![Campaign overview in Chrome](Captures/Japan.jpg)
 
+## A trip to Mount Fuji
+
+Tap **Mt Fuji** on the Tokyo–Osaka train. Pick **Mount Fuji** for tea country in daylight or **Tokyo lights** for a night run. If more than one train serves that stretch you can choose which to follow. The trip uses the next passage in either direction. The time, cash and rail forecast includes all the other services. Close the preview to leave your company untouched.
+
+Confirm to arrive with the view paused. Drag to frame the shot, zoom with the slider, then press the camera. Press play for a moving shot. Close photo mode to ride the train or take over the cab. The lighting preset is independent of the timetable.
+
+The first photo at each location grants one rail. Further visits update the print in **Goals → Postcards**. The game also recognizes shots taken during an ordinary ride in the Fuji area or around the Tokyo end of this line at night. The album stores a small copy in your save, including backups. The browser handles the full-size JPEG as a download.
+
 ## Choosing a line
 
 1. Tap **Build** to see nearby routes. Choose a starting station to narrow the list, or drag from a connected station to another stop on the map. Pinch to zoom, drag open land or water to pan and tap the inset map to see all Japan. Use the panel handle on a phone to make more room.

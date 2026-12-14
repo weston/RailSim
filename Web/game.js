@@ -77,8 +77,12 @@ async function play() {
   const catalog = core.catalogue();
   // The ordinary 10 Hz speedometer can lag by one tick. Capture its final
   // reading on the same event as the pause, even during accelerated travel.
-  const film = photoMode($('ui'), canvas, notice, () =>
-    hud.refresh(state, sound.muted, scene.compact, inverted),
+  const film = photoMode(
+    $('ui'),
+    canvas,
+    notice,
+    () => hud.refresh(state, sound.muted, scene.compact, inverted),
+    (thumb) => japan.postcard(shift, thumb),
   );
   const hud = createHud(catalog),
     sound = audio(core);
@@ -106,6 +110,7 @@ async function play() {
         shift = run;
         if (!core.useRoute(run)) throw Error('Could not prepare this survey. Return to the map.');
         if (run.view != null && !run.platform) core.command('view', run.view);
+        if (run.lookout && !core.lookout(...run.lookout)) throw Error('This view is unavailable.');
       } else core.command(mode === 'test' ? 'test' : 'manage', 0);
       clear();
       onMap = false;
@@ -117,7 +122,9 @@ async function play() {
         progress('Preparing city and countryside lighting');
         await scene.preload();
       }
+      if (run?.lookout) film.toggle(true);
     } catch (e) {
+      film.toggle(false);
       console.error(e);
       notice(e.message);
       if (shift) {
@@ -283,7 +290,12 @@ async function play() {
   }
   transport.addEventListener('pointermove', steer);
   document.addEventListener('pointerdown', (event) => {
-    if (onMap && !event.target.closest('[data-j^=drive],[data-j^=ride],[data-j^=board],[data-j=resume]'))
+    if (
+      onMap &&
+      !event.target.closest(
+        '[data-j^=drive],[data-j^=ride],[data-j^=board],[data-j=resume],[data-trip=travel]',
+      )
+    )
       return;
     sound.unlock();
     const pad = event.target.closest('#move-pad');

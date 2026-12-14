@@ -1,0 +1,71 @@
+// Mercator pixel coordinates are measured from the top left of each pack.
+// The detailed area uses signed deltas in metres. Split heights into two
+// linear channels so texture filtering preserves the height at subpixel scale.
+import { sample } from './survey.js';
+const radians = Math.PI / 180;
+const earth = 40075016.686;
+
+export function readHeights(bytes) {
+  if (bytes.byteLength < 12) throw Error('Incomplete mountain data');
+  const v = new DataView(bytes);
+  if (v.getUint32(0) !== 0x44524d31) throw Error('Unsupported mountain data');
+  const x = v.getUint16(4, true),
+    y = v.getUint16(6, true),
+    width = v.getUint16(8, true),
+    height = v.getUint16(10, true);
+  if (width < 1 || height < 1 || width * height > 4e6) throw Error('Invalid mountain area');
+  const data = new Uint8Array(width * height * 2);
+  let p = 12,
+    h = 0,
+    peak = 0,
+    summit = 0;
+  for (let i = 0; i < data.length; i += 2) {
+    if (p >= v.byteLength) throw Error('Incomplete mountain data');
+    const code = v.getUint8(p++);
+    if (code === 255) {
+      if (p + 2 > v.byteLength) throw Error('Incomplete elevation sample');
+      h = v.getUint16(p, true);
+      p += 2;
+    } else h += code - 127;
+    if (h < 0 || h > 4800) throw Error('Invalid elevation sample');
+    if (h > peak) {
+      peak = h;
+      summit = i / 2;
+    }
+    data[i] = h >> 8;
+    data[i + 1] = h & 255;
+  }
+  if (p !== v.byteLength) throw Error('Inconsistent elevation area');
+  // Sub-pixel centre in the same z7 coordinate frame as the national grid.
+  const apex = [
+    (x * 256 + (summit % width) + 0.5) / 16 - 109 * 256,
+    (y * 256 + Math.floor(summit / width) + 0.5) / 16 - 45 * 256,
+  ];
+  return { x, y, width, height, data, peak, apex };
+}
+
+export function mercator([lon, lat], level = 7, x = 109, y = 45) {
+  const size = 2 ** level * 256;
+  const scale = size / (earth * Math.cos(lat * radians));
+  return [
+    ((lon + 180) / 360) * size - x * 256,
+    (1 - Math.asinh(Math.tan(lat * radians)) / Math.PI) * 0.5 * size - y * 256,
+    scale,
+  ];
+}
+
+export function cameraLocation(shift) {
+  const sampleAt = sample(shift.reverse ? [...shift.path].reverse() : shift.path);
+  const length = shift.km * 1000;
+  return (metres) => {
+    // Blend several kilometres of survey at a time. The short railway
+    // curves still come from the cab and never spin the entire skyline.
+    const f = metres / length,
+      w = Math.min(0.075, 3200 / length);
+    const point = sampleAt(f),
+      a = sampleAt(f - w),
+      b = sampleAt(f + w);
+    const heading = Math.atan2(b[1] - a[1], (b[0] - a[0]) * Math.cos(point[1] * radians));
+    return { point, heading };
+  };
+}

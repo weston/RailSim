@@ -200,6 +200,7 @@ export function districts() {
         .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=lotMetal;');
   };
   return {
+    materials: [mat, halos],
     add(group, run, id, light) {
       const data = neighborhood(group.userData.road, run, id, light);
       if (!data) return;

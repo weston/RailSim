@@ -377,7 +377,8 @@ bool useRoute(val args){
     corridor.arrival=std::clamp(args["end"].as<int>(),0,6);
     for(int i=0;i<data["length"].as<int>();++i){
         auto p=data[i];
-        corridor.terrain.push_back({p[0].as<double>(),p[1].as<double>(),p[2].as<int>(),p[3].as<double>(),p[4].as<double>()});
+        corridor.terrain.push_back({p[0].as<double>(),p[1].as<double>(),p[2].as<int>(),
+            p[3].as<double>(),p[4].as<double>(),p["length"].as<int>()>5&&p[5].as<bool>()});
     }
     corridor.prepare();
     j.line=&corridor;
@@ -398,6 +399,9 @@ bool useRoute(val args){
 void authority(double metres){
     if(play.game.line) corridor.authority=std::isfinite(metres)&&metres>=0?
         std::clamp(metres,play.game.run.position,corridor.distance):-1.;
+}
+bool lookout(double x,double y,double z,double yaw,double pitch,double fov){
+    return midori && play.game.lookout({x,y,z},yaw,pitch,fov);
 }
 void endRun() {
     timeScale=1;corridor=Corridor{};
@@ -431,6 +435,7 @@ EMSCRIPTEN_BINDINGS(dreamrail) {
     using emscripten::function;
     function("catalogue",&catalogue);
     function("beginRun",&beginRun);
+    function("lookout",&lookout);
     function("endRun",&endRun);
     function("useRoute",&useRoute);
     function("authority",&authority);

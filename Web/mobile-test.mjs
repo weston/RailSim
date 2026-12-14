@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { readFile } from 'node:fs/promises';
+import { postcardTest } from './postcard-test.mjs';
 import { chromium, webkit } from 'playwright-core';
 
 const server = spawn('python3', ['Scripts/web_server.py', 'serve', '0'], {
@@ -94,6 +95,17 @@ try {
         await tap('map');
         await fits();
         if (width === 390 || width === 820 || width === 844) await shot('Home' + width);
+        const initial = await saved();
+        await tap('scenic:fuji:0:0');
+        const trip = page.locator('#jp-vista[open]');
+        await trip.waitFor();
+        assert.ok(await trip.evaluate((el) => el.scrollWidth <= el.clientWidth + 1));
+        const advance = trip.locator('[data-trip="travel"]');
+        assert.ok((await advance.boundingBox()).height >= 44);
+        if (width === 390 || width === 667) await shot('Scenic' + width);
+        await trip.locator('[data-place="tokyo"]').tap();
+        await trip.locator('[data-trip="close"]').tap();
+        assert.equal(await saved(), initial);
         await tap('stops:0');
         await tap('append:48');
         await fits();
@@ -480,6 +492,7 @@ try {
       assert.deepEqual(errors, []);
       console.log(engine.name(), 'trip resume, weather, separate saves and second tab protection passed');
       await context.close();
+      await postcardTest(browser, url, engine.name());
     } finally {
       await browser.close();
     }

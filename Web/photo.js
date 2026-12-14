@@ -2,7 +2,7 @@ import { icon } from './hud.js';
 
 // A camera tool within a trip. Captures the renderer output before the
 // browser discards the WebGL buffer, keeping the controls off the image.
-export function photoMode(ui, canvas, notify, onFreeze) {
+export function photoMode(ui, canvas, notify, onFreeze, postcard) {
   const strip = document.createElement('div');
   strip.className = 'film glass';
   strip.hidden = true;
@@ -10,7 +10,10 @@ export function photoMode(ui, canvas, notify, onFreeze) {
     <button aria-label="Close photo mode" data-shot="exit">${icon('close')}</button>
     <button aria-label="Play" data-shot="time">${icon('play')}</button>
     <input type="range" aria-label="Zoom" min="1" max="3.6" step=".05" value="1">
-    <button aria-label="Save photo" data-shot="capture">${icon('camera')}</button>`;
+    <button aria-label="Save photo" data-shot="capture">${icon('camera')}</button>
+    <output aria-live="polite"></output>`;
+  const result = strip.querySelector('output');
+  let clear;
   let active = false,
     frozen = false,
     queued = false;
@@ -29,6 +32,7 @@ export function photoMode(ui, canvas, notify, onFreeze) {
     strip.hidden = !open;
     ui.toggleAttribute('data-photo', open);
     slider.value = 1;
+    result.textContent = '';
     update();
     if (open) time.focus({ preventScroll: true });
   }
@@ -44,6 +48,21 @@ export function photoMode(ui, canvas, notify, onFreeze) {
   function finish(code) {
     if (!queued) return;
     queued = false;
+    // A small print travels with the company in backups. Preserve the full
+    // frame and avoid writing the high-resolution download to localStorage.
+    const print = document.createElement('canvas');
+    const ratio = Math.min(1, 396 / Math.max(canvas.width, canvas.height));
+    print.width = Math.round(canvas.width * ratio);
+    print.height = Math.round(canvas.height * ratio);
+    print.getContext('2d').drawImage(canvas, 0, 0, print.width, print.height);
+    let thumb = print.toDataURL('image/jpeg', 0.78);
+    if (thumb.length > 49152) thumb = print.toDataURL('image/jpeg', 0.46);
+    const message = postcard(thumb);
+    if (message) {
+      result.textContent = message;
+      clearTimeout(clear);
+      clear = setTimeout(() => (result.textContent = ''), 2900);
+    }
     canvas.toBlob(
       (image) => {
         if (!image) {

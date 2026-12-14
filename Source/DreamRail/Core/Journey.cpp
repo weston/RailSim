@@ -102,6 +102,7 @@ void Journey::change(View target){
     if(target==View::Walk && !onboard){yaw=-2.58;tilt=-.04;}
     if(target==View::Chase){yaw=-.165;tilt=.066;}
     if(target==View::Fly){
+        lens=59;
         drone=atPlatform()?V{29,-4.01,7.72}:V{33.,-24.,15.};
         yaw=std::atan2(-drone.y,-drone.x-11.);
         tilt=std::atan2(1.8-drone.z,std::hypot(drone.x+11.,drone.y));
@@ -120,6 +121,13 @@ bool Journey::sit(int carIndex,int seat,V cushion,double facing){
     if(train.commuter())yaw=facing;
     else if(std::abs(cushion.y)>.86 || deck)yaw=cushion.y>0?1.33:-1.33;
     else yaw=facing+std::copysign(.65,-cushion.y*std::cos(facing));
+    return true;
+}
+bool Journey::lookout(V p,double heading,double pitch,double fov){
+    if(!onboard || !std::isfinite(heading) || !(p.x>=-225 && p.x<=172 && std::abs(p.y)<=79 &&
+       p.z>=1.08 && p.z<=86 && std::abs(pitch)<=1.31 && fov>=24 && fov<=80))return false;
+    change(View::Fly);
+    drone=p;yaw=std::remainder(heading,2*pi);tilt=pitch;lens=fov;
     return true;
 }
 void Journey::fly(double dt,double forward,double side,double up){
@@ -248,7 +256,7 @@ Camera Journey::camera()const {
             const auto tube=track(run.position+drone.x,line);
             position=tube.point({0,std::clamp(drone.y,-4.5,4.5),std::clamp(drone.z,1.07,6.28)});
         }
-        return {position,position+f.forward*dir.x+f.left*dir.y+f.up*dir.z,59};
+        return {position,position+f.forward*dir.x+f.left*dir.y+f.up*dir.z,lens};
     }
     if(view==View::Walk){
         if(!onboard && !line)return {eye,eye+dir,70};

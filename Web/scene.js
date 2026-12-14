@@ -1,4 +1,5 @@
 import { landscape } from './landscape.js';
+import { highlands, horizon } from './horizon.js';
 import { rollingStock } from './finish.js';
 import { rainGlass, installWiper } from './rain.js';
 import { paintPanel } from './instruments.js';
@@ -95,6 +96,23 @@ export async function createScene(canvas, core, catalog, progress) {
     instruments.needsUpdate = true;
   }
   function material(s) {
+    if (s.name === 'GroveShade')
+      return new T.ShaderMaterial({
+        name: s.name,
+        side: T.DoubleSide,
+        transparent: true,
+        forceSinglePass: true,
+        depthWrite: false,
+        vertexShader: `varying vec2 local; void main(){
+        local=uv*2.-1.;
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+      }`,
+        fragmentShader: `varying vec2 local;void main(){
+        float r=dot(local,local);
+        float fade=max(0.,1.-r);
+        gl_FragColor=vec4(.017,.029,.036,.5*fade*fade+.2*exp(-r*31.));
+      }`,
+      });
     if (s.name === 'Panel') {
       return new T.MeshBasicMaterial({
         name: s.name,
@@ -124,6 +142,7 @@ export async function createScene(canvas, core, catalog, progress) {
       m.roughnessMap = texture(s.map + '_rough_1k.jpg');
       m.normalScale.y = -1;
     }
+    if (s.name === 'Tea') m.map = texture('Tea.webp', true);
     const plants = { Needles: 'fir_tree_01_twig', Crown: 'leaves', Meadow: 'grass_medium_01' };
     if (plants[s.name]) {
       m.map = texture(plants[s.name] + '_diff_1k.jpg', true);
@@ -142,12 +161,19 @@ export async function createScene(canvas, core, catalog, progress) {
   const base = core.surfaces(0).map(material);
   const outdoors = landscape();
   base.forEach(outdoors.apply);
-  const [environment, faces] = await Promise.all([sky, loadFaces(renderer), ...pending]);
+  const canopy = texture('Canopy.webp', true);
+  const [environment, faces, terrain] = await Promise.all([
+    sky,
+    loadFaces(renderer),
+    highlands(),
+    ...pending,
+  ]);
   const riders = passengers(root, faces);
   environment.mapping = T.EquirectangularReflectionMapping;
   scene.environment = scene.background = environment;
   scene.environmentIntensity = 0.65;
   scene.backgroundIntensity = 0.8;
+  const ranges = horizon(scene, environment, terrain);
 
   function model(parts, materials = base) {
     const group = new T.Group();
@@ -318,7 +344,7 @@ export async function createScene(canvas, core, catalog, progress) {
     };
   }
 
-  const travel = streaming(core, root, model, base, scene, sun, faces);
+  const travel = streaming(core, root, model, base, scene, sun, faces, canopy);
   const exchange = interchange();
   let flow;
   let national = false;
@@ -333,8 +359,9 @@ export async function createScene(canvas, core, catalog, progress) {
   async function preload() {
     const samples = new T.Group(),
       plane = new T.PlaneGeometry(1, 1);
-    const seen = new Set();
-    for (const m of base) {
+    renderer.initTexture(canopy);
+    const seen = new Set([canopy]);
+    for (const m of [...base, ...travel.scenery]) {
       if (!m.onBeforeCompile) continue;
       for (const texture of [m.map, m.normalMap, m.roughnessMap, m.alphaMap]) {
         if (texture && !seen.has(texture)) {
@@ -362,6 +389,7 @@ export async function createScene(canvas, core, catalog, progress) {
     updatePanel(s);
     outdoors.update(s, elapsed);
     travel.sync(s, compact);
+    ranges.sync(s, compact);
     const specs = [s.prototype, ...s.trains.map((t) => t.design)];
     if (s.shift?.passing) s.shift.passing.forEach((train, i) => specs.push(core.passing(i + 1, ...train)));
     while (trains.length > specs.length) trains.pop().dispose();
@@ -459,6 +487,7 @@ export async function createScene(canvas, core, catalog, progress) {
     for (const train of trains) train.update(elapsed, eye);
     riders.finish();
     travel.light(camera, elapsed, compact, eye, gaze, flow);
+    if (national) ranges.update(latest, core.pose(0), sun, elapsed);
     stock.capture(compact, elapsed, trains[latest.active + 1] ?? trains[0], latest);
     renderer.render(scene, camera);
   }

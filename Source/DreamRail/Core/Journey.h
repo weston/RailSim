@@ -60,6 +60,8 @@ public:
     void walkAboard(double dt,Controls input);
     View view=View::Walk;
     V drone{};
+    double lens=59;
+    bool lookout(V position,double heading,double pitch,double fov);
     void fly(double dt,double forward,double side,double up);
     V foot{6.15,6.66,platform};
     bool onboard=false;

@@ -2,6 +2,8 @@
 
 ## Playable now
 
+The Tokaido service offers two photo trips using the operating timetable. The browser renders a moving skyline from the Japanese elevation grid with a higher resolution inset around Mount Fuji and new Shizuoka fields. Players can revisit saved shots through Goals.
+
 The national train planner supports multi-stop out-and-back passenger and freight services. It shows the impact of a new stop on the original line, simulates a full day and lets one train use several corridors. Riders can continue in the same seat at a station.
 
 The browser has an occupied carriage view, interactive seating, a saved seat on national trips, animated station arrivals and an N700S interior with 212 places. Town growth is visible in streamed shops, offices, housing and night lighting. The visual review and repeatable browser frame tests are in [Review.md](Review.md).

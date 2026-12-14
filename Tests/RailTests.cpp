@@ -107,6 +107,21 @@ static void checkCorridor(){
     assert(built.triangles()>quiet.triangles());
     checkMesh(built);
     for(int id:{-1,1,8,17,31})checkMesh(buildCorridor(path,id));
+    path.cityRenderer=true;
+    path.terrain[16].tea=path.terrain[17].tea=true;
+    auto crop=buildCorridor(path,16);
+    checkMesh(crop);
+    assert(crop.meshes.count(Tea) && crop.meshes.count(Furrow));
+    assert(!buildCorridor(path,17).meshes.count(Tea)); // No crops through the viaduct
+    const auto& hedge=crop.meshes.at(Tea);
+    for(size_t i=0;i<hedge.indices.size();i+=3){
+        auto p=[&](size_t j){
+            auto v=hedge.vertices[hedge.indices[i+j]];
+            return V{v.x,v.y,v.z};
+        };
+        assert((p(1)-p(0)).cross(p(2)-p(0)).norm()>1.e-6);
+    }
+    path.cityRenderer=false;
     for(bool alternate:{true,false}){
         checkMesh(buildRoadCar(alternate));
         checkMesh(buildTraveller(alternate));
@@ -141,7 +156,12 @@ static void checkCorridor(){
     assert(j.interiorCar()==-1 && j.camera().eye.z>initial.z && (j.camera().eye-initial).norm()>1);
     for(int i=0;i<600;++i)j.fly(.1,0.,1.,-1.);
     assert(j.drone.z>=1. && std::abs(j.drone.y)<=79 && j.onboard);
+    auto stopped=j.run.position;
+    assert(!j.lookout({0,100,1},1.,.4,18));
+    assert(j.lookout({25,51,6},-1.95,.08,43));
+    assert(j.view==View::Fly && j.camera().fov==43 && j.run.position==stopped);
     j.change(View::Fly);
+    assert(j.camera().fov==59);
     assert((initial-j.camera().eye).norm()<.001);
     j.change(View::Chase);
     j.run.position=1300;

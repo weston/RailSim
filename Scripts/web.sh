@@ -35,8 +35,9 @@ if [[ "$mode" == package || "$mode" == profile || "$mode" == test* || "$mode" ==
             -sALLOW_MEMORY_GROWTH -sINITIAL_MEMORY=32MB -sSTACK_SIZE=1MB \
             -sENVIRONMENT=web -sFILESYSTEM=0 -o "$out/core.mjs"
     fi
-    mkdir -p "$out/Art/Fleet" "$out/vendor"
-    cp Art/{*.png,Commuters.bin,Outfits.bin,Outfits.jpg,*_diff_1k.jpg,*_alpha_1k.jpg,*_rough_1k.jpg,*_nor_gl_1k.jpg,Japan.jpg,sky.hdr,SOURCES.md} "$out/Art/"
+    mkdir -p "$out/Art/Fleet" "$out/Art/Spots" "$out/vendor"
+    cp Art/{*.png,Commuters.bin,Outfits.bin,Highlands.bin,Canopy.webp,Tea.webp,Outfits.jpg,*_diff_1k.jpg,*_alpha_1k.jpg,*_rough_1k.jpg,*_nor_gl_1k.jpg,Japan.jpg,sky.hdr,SOURCES.md} "$out/Art/"
+    cp Art/Spots/*.jpg "$out/Art/Spots/"
     # Only the baked foliage atlas and live canvas instruments are used on web.
     rm -f "$out"/Art/tree_small_02_leaves_*.jpg "$out/Art/Panel.png"
     cp Art/Fleet/*.jpg "$out/Art/Fleet/"

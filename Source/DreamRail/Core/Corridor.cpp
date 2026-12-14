@@ -13,6 +13,7 @@ bool Corridor::urban(int segment)const{
     const double metres=segment*160.;
     const int density=metres<distance*.5?departure:arrival;
     if(std::min(std::abs(metres),std::abs(distance-metres))<160*(3+density*2))return true;
+    if(s.tea)return false;
     // Small settlements extend over several consecutive segments.
     return s.height<80 && std::sin(std::floor(metres/800)*47.913+seed*7.03)>.59;
 }

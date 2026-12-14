@@ -4,7 +4,7 @@
 
 The [Japan campaign](Docs/Japan.md) starts with an N700S running between Tokyo and Osaka. Choose from 50 corridors linking 42 hubs or draw your own railway. Compare demand in each direction, choose passenger or freight stock, and build shuttles or loops. Reach all three star cities and deliver 100,000 passengers and 5,000 tonnes to win.
 
-![Japan campaign in Chrome](Docs/Captures/Japan.jpg)
+![An in-game N700S crossing the tea fields below Mount Fuji](Docs/Captures/Tokaido-Fuji.jpg)
 
 **Midori** keeps the original Aobane–Hinode company and its save. Choose from [48 Japanese-inspired models](Docs/Fleet.md) and try them on the free 1.28 km test track. Use ticket sales and delivery payments to grow your fleet. The graphics are still in development and remain below the photographic target.
 
@@ -16,6 +16,7 @@ For local server play, double-click **Play DreamRail Web.command** on Mac. The f
 
 * Choose **Build** to compare nearby lines or drag between stations. Try **Tokyo → Chiba** for freight or **Tokyo → Yokohama** for commuters. Pick a train, check the total cost and press **Build & run**.
 * Choose **Add stops** to run the same train farther. Tap **Okayama** to preview a longer N700S service. Compare the cost, passenger count and trips on the original line before you commit.
+* Choose **Mt Fuji** on the Tokyo–Osaka card to photograph your train. The preview shows how far the company clock will advance. Tap the shutter when you like the view. Each new location earns one rail. Your latest prints appear in **Goals → Postcards**.
 * **Capacity** ranks your lines by demand on the available trains, queues and delays. Choose **Compare the next 24 hours** to try improvements on a copy of the railway.
 * **Trains** opens the fleet, free test track and separate Midori company. Tap a moving train or choose **Drive**, **Ride** or **Board**. On touchscreens, walk with the left thumbstick and drag to look around.
 * **Saves** keeps local recovery points. Use **Save to Files** and **Load file** to move a company between browsers or devices. On a supported HTTPS host, choose **Download for offline play** to cache the game.

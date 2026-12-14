@@ -1,5 +1,11 @@
 # Build review · Aobane
 
+## Shizuoka photo run · December 2026
+
+The [2560 × 1440 shutter output](Captures/Tokaido-Fuji.jpg) comes from the first company N700S. Open Mt Fuji on the train card and confirm the preview. The [JR Central Shizuoka photographs](https://global.jr-central.co.jp/en/onlinebooking/contents/hello_shizuoka/) informed the snow channels, bluish distant slopes and clipped tea rows. The silhouette comes from a coarser grid than the real summit. Important differences remain in the repetitive tree line, low-frequency clouds, front wheel exposure, simplified sleepers and lack of fine lineside infrastructure. The scene is a geographic interpretation of this area.
+
+On the development Apple M4 with Chrome 158.0.8127.108, `VIEW=fuji REPEATS=2 Scripts/web.sh profile` starts a moving N700S near 126.4 km. It samples 264 frame intervals per speed on a 2560 × 1440 WebGL buffer. The first tunnel previously showed a 333 ms interval. After avoiding HDR background conversion and preparing scenery shaders, both repeats reported 16.7–16.8 ms p95 for each of 1×, 8×, 32× and 96×. Neither repeat had a travel interval over 50 ms. The 1.15–1.16 s local load at the start of each run is separate. These headless samples exclude downloading, other GPUs and sustained mobile use.
+
 ## Passenger experience · December 2026
 
 [Occupied N700S carriage](Captures/N700S-coach.jpg) and [touch seat picker](Captures/Seat-map.jpg) from local Chrome runs. The new interior was checked against [N700S ordinary-class interior photographs](https://style.design-the-sight.com/?p=3416). The four-car game train uses an offset aisle, blue woven cushions, antimacassars, folding trays, power sockets, luggage racks, overhead lighting and next-stop displays. The door and seat tap sequence, moving aisle, portrait and landscape layouts, seat swap, browser reload and trip resume passed in Chromium and WebKit using isolated profiles.

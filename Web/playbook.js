@@ -5,6 +5,7 @@ import { Network, DAY } from './network.js';
 import { projects } from './strategy.js';
 import { canBoard, upgrade } from './dispatch.js';
 import { visitors } from './through.js';
+import { places, tours } from './landmarks.js';
 
 export const n = (x) => Math.round(x).toLocaleString('en-US');
 export const money = (x) =>
@@ -58,6 +59,7 @@ export function cover(g, l, i = 0, compact = false, viewed = l) {
   const service = t.stops ? t.stops[0].from + ' ↔ ' + t.stops[t.stops.length / 2 - 1].to : title(r);
   const heading = compact && viewed !== l ? title(g.routes[viewed.id]) : service;
   const life = t.waiting ? 'Waiting' : m.freight ? n(t.load) + ' t' : n(t.load) + ' riders';
+  const vista = places.find((p) => tours(t, p));
   return `<section class="jp-cover ${compact ? 'is-compact' : ''}">
     ${btn(
       label,
@@ -66,6 +68,7 @@ export function cover(g, l, i = 0, compact = false, viewed = l) {
     <span class="jp-cover-text"><small>${m.title} · ${viewed === l ? life : 'Visiting service'}</small><b>${heading}</b></span>${icon('right')}`,
       'jp-photo',
     )}
+    ${vista ? btn('scenic:' + vista.id + ':' + l.id + ':' + i, icon('camera') + vista.short, 'jp-scenic', false, 'Photograph ' + vista.name) : ''}
     ${trainProgress(r, t)}
     ${controls(l, i, canBoard(g, t))}</section>`;
 }

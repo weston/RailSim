@@ -2,6 +2,7 @@ import { stationSign, fixtures } from './wayfinding.js';
 import * as T from 'three';
 import { districts } from './metropolis.js';
 import { streets } from './life.js';
+import { woodland } from './woodland.js';
 
 function sign(base, city, next) {
   const canvas = stationSign(document.createElement('canvas'), city, next);
@@ -33,8 +34,9 @@ function showers() {
 
 // Only keep the small neighbourhood around the train resident. Chunk vertices
 // are local to their own rail origin. Slide that origin as the camera moves.
-export function streaming(core, root, model, base, scene, sun, faces) {
+export function streaming(core, root, model, base, scene, sun, faces, canopy) {
   const chunks = new Map();
+  const woods = woodland(canopy);
   const life = streets(core, root, base, faces);
   const city = districts();
   const aspects = [0x43ffbd, 0xffc83e, 0xff3620].map(
@@ -117,6 +119,7 @@ export function streaming(core, root, model, base, scene, sun, faces) {
         const group = model(core.world('route', id, 0), materials);
         group.userData.road = core.roadside(id);
         city.add(group, shift, id, compact);
+        woods.add(group, shift, id, compact);
         group.userData.lamps = group.children.filter((n) => n.material.name === 'Display');
         chunks.set(id, group);
         root.add(group);
@@ -167,6 +170,7 @@ export function streaming(core, root, model, base, scene, sun, faces) {
   function light(camera, elapsed, compact, eye, gaze, flow) {
     if (!shift) return;
     life.draw(chunks, shift, Math.floor(position / 160), elapsed, compact, eye, gaze, flow);
+    woods.light(shift, elapsed, compact);
     const pose = core.pose(0);
     const p = new T.Vector3(pose[15], pose[17] + 2, -pose[16]);
     beam.position.copy(p);
@@ -183,5 +187,5 @@ export function streaming(core, root, model, base, scene, sun, faces) {
       attr.needsUpdate = true;
     }
   }
-  return { sync, light, clear: () => reset(null) };
+  return { sync, light, scenery: [...city.materials, woods.material], clear: () => reset(null) };
 }

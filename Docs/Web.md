@@ -4,6 +4,8 @@
 
 ## Playing
 
+The camera on the opening train card starts a [photo trip](Japan.md#a-trip-to-mount-fuji). You can also open **Goals → Postcards** and tap a destination. [Mount Fuji on a daytime run](Captures/Tokaido-Fuji.jpg) shows the image saved by the shutter.
+
 [Play DreamRail on GitHub Pages](https://weston.github.io/RailSim/). The first visit downloads the game and assets. Progress is stored in the browser you use to play. The hosted game starts with a separate company from the local and offline editions.
 
 **Ride → Seats** opens the carriage map. The bars beneath car numbers show how full each car looks. Pick any seat, including an occupied window seat. Swapping with a passenger keeps every ticket and fare intact. Choose **Walk** to stand up. On connected single-level trains you stand in that car's aisle and can walk through the gangway while moving. On a locomotive or split-level train you return to the lead car. Sleeper berths, driver chairs and freight wagons do not offer seat selection. Your selected seat is saved when you close a national trip and choose **Continue** next time.
@@ -83,6 +85,7 @@ Run from the repository root in Bash on a Mac with Git, Python 3 and curl. The b
 | `Scripts/web.sh serve` | Same server at [127.0.0.1:8787](http://127.0.0.1:8787/) without opening a window |
 | `Scripts/web.sh build` | Rebuilds the static distribution in `BuildLocal/Web` |
 | `VIEW=aisle Scripts/web.sh profile` | Checks 1440p frame timing while looking down a full N700S carriage |
+| `VIEW=fuji Scripts/web.sh profile` | Measures the same speeds starting by the Shizuoka tea fields and continuing through tunnel transitions |
 | `Scripts/web.sh package` | Creates a single portable `BuildLocal/DreamRail.html` |
 | `Scripts/web.sh test` | Runs the Japan campaign, Midori, driving, rendering and save tests in installed Google Chrome |
 | `Scripts/web.sh profile` | Measures Tokyo departure frame intervals at a verified 2560 × 1440 in Chrome. Set `BROWSER=webkit` for Playwright WebKit, `REPEATS=3` for three fresh launches or `FRAMES=360` to sample six seconds at 60 Hz. JSON and captures go to `BuildLocal`. |

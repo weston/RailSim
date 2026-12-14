@@ -7,6 +7,7 @@ struct Survey {
     double height,heading;
     int structure;
     double left,right;
+    bool tea=false;
 };
 
 // One instance per journey. Geometry chunks and the moving camera each

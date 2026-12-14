@@ -14,6 +14,24 @@ float earthNoise(vec2 p){
 }
 `;
 const surfaces = {
+  Tea: `
+    vec2 p=vTerrain.xz+vTerrain.y*vec2(.65,.68);
+    float season=earthNoise(p*.076);
+    float harvest=earthNoise(p*vec2(1.4,.49));
+    float tips=earthNoise(p*vec2(4.9,3.1));
+    vec3 leaf=texture2D(map,p*.81+vec2(tips,harvest)*.027,-.53).rgb;
+    float sheen=clamp(vCanopy,0.,1.);
+    vec3 tint=mix(vec3(.31,.50,.34),vec3(.95,1.26,.31),season*.54+harvest*.32+tips*.14);
+    diffuseColor.rgb=leaf*tint*vec3(.91,1.,1.)*(.40+.73*sheen)*(.61+tips*.71);
+  `,
+  Furrow: `
+    vec2 p=vTerrain.xz;
+    float moss=earthNoise(p*vec2(2.6,.61));
+    float soil=earthNoise(p*3.5);
+    float grit=earthNoise(p*24.);
+    diffuseColor.rgb=mix(vec3(.069,.043,.026),vec3(.098,.126,.022),smoothstep(.49,.79,moss+.11*soil))*
+      (.19+.47*soil+.52*grit);
+  `,
   Grass: `
     vec2 p=vTerrain.xz;
     float bank=earthNoise(p*.24);
@@ -87,11 +105,29 @@ const wet = `
   roughnessFactor=mix(roughnessFactor,.082,water);
   diffuseColor.rgb*=1.-uWetness*(.24+.28*pool);
 `;
+// The railway streams less than a kilometre at a time. Treat the far
+// tree line as low-altitude terrain so it keeps some local colour when
+// it overlaps the geographic relief. Rain and mist still obscure it.
+const woodlandFog = `
+#ifdef USE_FOG
+  float mist=1.-smoothstep(210.,530.,fogFar);
+  float fade=smoothstep(fogNear,fogFar,vFogDepth);
+  float skyDepth=mix(.154,.985,max(mist,uWetness*.85));
+  vec3 air=fogColor*vec3(.67,.76,.86);
+  vec3 grove=mix(gl_FragColor.rgb,air,fade*skyDepth);
+  gl_FragColor.rgb=mix(grove,fogColor,fade*mist);
+#endif
+`;
 const waterNormal = `
   vec2 waterCoord=vTerrain.xz;
   vec2 wave=vec2(sin(10.7*waterCoord.x+1.75*uGameTime),sin(9.6*waterCoord.y-.98*uGameTime));
   wave+=.8*vec2(sin(dot(waterCoord,vec2(21.,14.))+.94*uGameTime),cos(dot(waterCoord,vec2(27.,16.))-2.4*uGameTime));
   normal=normalize(normal+mat3(viewMatrix)*vec3(.019*wave.x,0.,.023*wave.y));
+`;
+const teaNormal = `
+  vec2 coord=(vTerrain.xz+vTerrain.y*vec2(.65,.68))*.81;
+  vec2 tip=texture2D(map,coord,-.6).rg;
+  normal=normalize(normal+mat3(viewMatrix)*vec3(tip.r-.145,0.,tip.g-.25)*1.56);
 `;
 export function landscape() {
   const uOrigin = { value: 0 },
@@ -101,6 +137,7 @@ export function landscape() {
   const apply = (m) => {
     const name = m.name;
     const plant = ['Crown', 'Needles', 'Meadow'].includes(name);
+    const hillside = plant || ['Cedar', 'Slope', 'Grass', 'Rice', 'Water', 'Tea', 'Furrow'].includes(name);
     const damp = ['Paving', 'Concrete', 'Tile', 'Slate', 'Asphalt', 'Ballast', 'Tactile'].includes(name);
     if (!surfaces[name] && !damp && !plant) return;
     if (name === 'Water') {
@@ -115,13 +152,15 @@ export function landscape() {
     m.customProgramCacheKey = () => 'landscape/' + name;
     m.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, { uOrigin, uGameTime, uWetness, uNight });
-      const common = 'uniform float uOrigin, uGameTime, uWetness, uNight; varying vec3 vTerrain;\n';
+      const common =
+        'uniform float uOrigin, uGameTime, uWetness, uNight; varying vec3 vTerrain; varying float vCanopy;\n';
       shader.vertexShader =
         common +
         shader.vertexShader.replace(
           '#include <begin_vertex>',
           `
         #include <begin_vertex>
+        vCanopy=normal.z;
         vTerrain=(modelMatrix*vec4(transformed,1.)).xyz;
         vTerrain.x+=uOrigin;
         ${
@@ -144,9 +183,10 @@ export function landscape() {
         common +
         noise +
         shader.fragmentShader
+          .replace('#include <fog_fragment>', hillside ? woodlandFog : '#include <fog_fragment>')
           .replace(
             '#include <map_fragment>',
-            (name === 'Grass' ? '' : '#include <map_fragment>') + '\n{' + inject + '}\n',
+            (name === 'Grass' || name === 'Tea' ? '' : '#include <map_fragment>') + '\n{' + inject + '}\n',
           )
           .replace(
             '#include <roughnessmap_fragment>',
@@ -154,7 +194,8 @@ export function landscape() {
           )
           .replace(
             '#include <normal_fragment_maps>',
-            '#include <normal_fragment_maps>\n' + (name === 'Water' ? waterNormal : ''),
+            '#include <normal_fragment_maps>\n' +
+              (name === 'Water' ? waterNormal : name === 'Tea' ? teaNormal : ''),
           );
     };
   };

@@ -24,6 +24,7 @@ import {
 } from './strategy.js';
 import { routes as stock, cities as hubs, destinations } from './routes.js';
 import * as dispatch from './dispatch.js';
+import { atPlace, validPostcards } from './landmarks.js';
 
 export const DAY = 120;
 export const rates = [0, 1, 4, 12];
@@ -964,6 +965,7 @@ export class Network {
         }
       }
       if (routes.slice(stock.length).some((r) => !used.has(r.id))) return false;
+      if (!validPostcards(s.album, s.clock, this.models)) return false;
       if (s.resume !== undefined) {
         const resume = s.resume;
         if (
@@ -980,6 +982,11 @@ export class Network {
           return false;
         const train = s.lines.find((l) => l.id === resume.home)?.fleet[resume.slot];
         if (!train || train.waiting) return false;
+        if (
+          resume.landmark !== undefined &&
+          (resume.platform || resume.view !== 6 || !atPlace({ routes }, train, resume.landmark))
+        )
+          return false;
         const place = resume.place;
         if (
           place !== undefined &&
