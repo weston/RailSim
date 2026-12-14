@@ -41,8 +41,8 @@ Livery scheme(Series id){
         case Series::GSE:case Series::VSE:case Series::Hinotori:return {Paint,Seal,Paint,Stripe,Paint};
         case Series::Shimakaze:return {Paint,Seal,Body,Stripe,Paint};
         case Series::Spacia:case Series::Laview:return {Paint,Paint,Paint,Stripe,Paint};
-        case Series::Skyliner:return {Body,Paint,Body,Stripe,Body};
-        case Series::Saphir:return {Paint,Seal,Paint,Stripe,Body};
+        case Series::Skyliner:return {Paint,Body,Body,Stripe,Body};
+        case Series::Saphir:return {Body,Seal,Paint,Stripe,Paint};
         case Series::ShikiShima:case Series::Mizukaze:case Series::SevenStars:return {Paint,Paint,Paint,Stripe,Paint};
         case Series::E6:return {Paint,Body,Body,Iron,Body};
         case Series::E7:return {Paint,Body,Body,Stripe,Body};
@@ -124,7 +124,7 @@ void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,bool 
         double pitch=span/bays;
         for(int k=0;k<bays;k++){
             double mid=-front-(k+.5)*pitch;
-            if(wide)window(m,mid,y,pitch-.27,centre,1.488,pitch,l.windows,half,.47);
+            if(wide)window(m,mid,y,pitch-.384,centre,1.531,pitch,l.windows,half,.092);
             else{
                 double halfW=pitch*(angled?.44:k%2?.29:.192);
                 for(int side:{-1,1}){
@@ -149,7 +149,11 @@ void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,bool 
         sheet(Body,1.27,3.32);
         return;
     }
-    if(id==Series::N700S || id==Series::Doctor || id==Series::E7 || id==Series::Bullet700){
+    if(id==Series::Rapit || id==Series::Laview){
+        sheet(Paint,1.27,2.07);
+    }else if(id==Series::Skyliner){
+        sheet(Body,1.27,1.494);sheet(Paint,1.494,1.531);sheet(Body,1.531,2.07);
+    }else if(id==Series::N700S || id==Series::Doctor || id==Series::E7 || id==Series::Bullet700){
         sheet(l.sill,1.27,1.612);sheet(id==Series::E7?Paint:Stripe,1.612,1.67);
         sheet(l.sill,1.67,1.76);sheet(Stripe,1.76,id==Series::E7?1.866:2.018);
         sheet(l.sill,id==Series::E7?1.866:2.018,2.07);
@@ -218,11 +222,12 @@ void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,bool 
         for(int i=0;i<n;i++){
             double cx=-front-(i+.5)*span/n;
             if(spec.scenic() && id!=Series::Rapit)size=interval-.15;
+            if(id==Series::Skyliner)size=1.476;
             if(spec.fiveAcross())size=.706;
             const bool sliding=id==Series::KiHa40 || id==Series::JNR103 || id==Series::JNR201 || id==Series::JR205;
             double opening=std::min(size,span/n-.186);
-            window(m,cx,y,opening,2.64,spec.conventional()?.957:id==Series::Jet500?.624:.752,span/n,l.windows,.57,
-                   id==Series::Rapit?1.:sliding?.156:spec.commuter()?.254:.39);
+            window(m,cx,y,opening,2.64,id==Series::Skyliner?.722:spec.conventional()?.957:id==Series::Jet500?.624:.752,span/n,l.windows,.57,
+                   id==Series::Rapit?1.:id==Series::Skyliner?.102:sliding?.156:spec.commuter()?.254:.39);
             if(sliding){
                 m.box(Silver,{cx,y+sign*.014,2.607},{opening+.061,.031,.029});
                 m.box(Alloy,{cx,y+sign*.011,2.127},{opening+.132,.034,.018});
@@ -248,13 +253,14 @@ void seat(Model& m,double x,double y) {
 }
 void cockpit(Model& m,const Spec& spec) {
     bool suburban=spec.series==Series::E233;
+    const bool touring=spec.scenic() || spec.series==Series::Sunrise || spec.series==Series::E259;
     double L=spec.nose(),rise=deskRise(spec);
     bool vintage=spec.classic() || spec.series==Series::KiHa40 || spec.series==Series::JNR103 || spec.series==Series::JNR201 || spec.steam() || spec.series==Series::DD51;
     Surface dash=vintage?Moss:suburban?Iron:spec.commuter()?Alloy:Console;
     std::map<Surface,size_t> offsets;
     for(auto& entry:m.meshes)offsets[entry.first]=entry.second.vertices.size();
     m.box(suburban?Zinc:Console,{-L+1.56,0,1.965},{.96,spec.conventional()?2.59:1.976,1.53});
-    if(spec.category()==Group::Local){
+    if(spec.category()==Group::Local || touring){
         // Exposed back of the driving desk as seen through the cab glass.
         double x=-L+2.049;
         m.box(Shadow,{x,0,2.359},{.031,2.592,.748});
@@ -262,6 +268,22 @@ void cockpit(Model& m,const Spec& spec) {
             m.box(Console,{x+.02,.846*i,2.38},{.042,.818,.657});
             for(int j=0;j<8;j++)
                 m.box(Rubber,{x+.044,.846*i,2.427+.03*j},{.014,.626,.014});
+        }
+    }
+    if(touring){
+        // A partition above the vestibule and a pair of driver's headrests
+        // keep the bright ceiling of the saloon out of the windscreen.
+        m.box(Console,{-L-.596,0,3.231},{.094,3.08,.41});
+        m.box(Iron,{-L-.542,0,3.074},{.059,3.094,.069});
+        for(int k:{-1,1}){
+            double y=k*.912;
+            m.box(Console,{-L-.597,k*1.145,2.494},{.112,.802,1.075});
+            m.box(Rubber,{-L-.528,k*1.017,2.629},{.036,.507,.624});
+            m.box(Seal,{-L-.516,k*1.017,2.637},{.034,.454,.565});
+            m.tube(Silver,{-L-.29,y,2.285},{-L-.29,y,2.775},.03,8);
+            m.box(Rubber,{-L-.281,y,2.862},{.126,.43,.241});
+            m.box(Fabric,{-L-.206,y,2.864},{.049,.408,.199});
+            m.box(Rubber,{-L+2.087,k*1.237,2.519},{.027,.08,.432});
         }
     }
     m.box(Iron,{-L+1.51,0,2.74},{.91,spec.conventional()?2.45:1.91,.089});
@@ -841,7 +863,7 @@ void suburbanEquipment(Model& m,const Spec& s){
     }
 }
 void bogies(Model& m,const Spec& s,Model& trucks){
-    double offset=s.conventional()?3.15:4.7;
+    double offset=s.bogieInset();
     for(double cx:{-offset,-s.length()+offset})truckFrame(trucks,cx);
     if(s.freight())return; // The open frame and air tanks belong to the flatcar.
     if(s.commuter()){

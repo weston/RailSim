@@ -47,7 +47,7 @@ Model buildPointer();
 // Driver's instrument atlas, specified in pixels on the 1024 x 512 sheet.
 void instrumentFace(Model&,V center,double radius,double u,double v,double pixels);
 inline double deskRise(const Spec& s){
-    return s.cabRise()-(s.series==Series::E233?.082:s.category()==Group::Local?.124:0.);
+    return s.cabRise()-(s.series==Series::E233?.082:s.category()==Group::Local?.124:s.series==Series::Rapit?.157:0.);
 }
 inline double meterOffset(const Spec& s){
     if(s.series==Series::JNR103 || s.series==Series::KiHa40)return .797*1.65/s.halfWidth();
@@ -97,7 +97,7 @@ enum class Fixture { Factory, Bridge, Cradle, Ropes, Gate, Pedestal, Turret, Boo
 Model buildFixture(Fixture part);
 inline constexpr double tieSpacing=.64;
 inline std::array<double,4> axles(const Spec& s){
-    double offset=s.conventional()?3.15:4.7;
+    double offset=s.bogieInset();
     return {-offset+1.15,-offset-1.15,offset+1.15-s.length(),offset-1.15-s.length()};
 }
 inline V doorPosition(const Spec& s,double fraction){

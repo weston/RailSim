@@ -65,7 +65,7 @@ Frame track(double s,const Corridor* line){
     return aligned(center(s,line),center(s+half,line)-center(s-half,line));
 }
 Frame carriage(double distance,int index,const Spec& spec,double offset,const Corridor* line,bool otherTrack) {
-    double length=spec.length(),pitch=length+.55,bogie=length*.5-(spec.conventional()?3.15:4.7);
+    double length=spec.length(),pitch=length+.55,bogie=length*.5-spec.bogieInset();
     double m=distance-index*pitch-length*.5;
     // Each bogie on a passing train follows the other railway, including
     // the reverse curves at either end of an island platform.
@@ -424,6 +424,7 @@ Camera Journey::camera()const {
         eye={-(direction<0?train.rearNose():train.nose())-.29,train.conventional()?.56:.22,3.092+train.cabRise()};
         // A forward driving posture opens the sight line past the desk.
         if(line&&line->outing&&train.commuter()){eye.x+=.41;eye.z+=.065;}
+        if(train.series==Series::Rapit)eye.z-=.116;
         if(train.category()==Group::Local && train.series!=Series::E233){
             if(train.series==Series::KiHa40)eye.x+=.441;
             if(train.series==Series::JNR103||train.series==Series::KiHa40)eye.y=.797;

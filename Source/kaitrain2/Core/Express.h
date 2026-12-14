@@ -43,6 +43,7 @@ struct Hull {
     void visor(Model& m,Window wind,Surface lining=Console)const;
 };
 void highCab(Model&,const Hull&,bool rear);
+void limitedExpress(Model&,const Hull&,bool rear);
 }
 namespace rail {
 WiperSweep expressGlass(const Spec&);

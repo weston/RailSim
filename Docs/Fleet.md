@@ -101,15 +101,17 @@ The [Tokyo Metro design notes](https://www.tokyometro.jp/corporate/enterprise/pa
 
 | ID | Limited express and airport | Detail |
 | ---: | --- | --- |
-| 32 | [Nankai 50000 Rapi:t](../Art/Fleet/Rapit.jpg) | Navy flanks, oval windows, stacked lights |
+| 32 | [Nankai 50000 Rapi:t](../Art/Fleet/Rapit.jpg) | Blue nose with a polished crest, portholes and stacked lamps |
 | 33 | [Odakyu 70000 Romancecar GSE](../Art/Fleet/GSE.jpg) | Red observation front and raised cab |
 | 34 | [Odakyu 50000 Romancecar VSE](../Art/Fleet/VSE.jpg) | White sweep, vermilion line, two viewing levels |
 | 35 | [Kintetsu 80000 Hinotori](../Art/Fleet/K80000.jpg) | Deep red shell and diagonal lamps |
 | 36 | [Kintetsu 50000 Shimakaze](../Art/Fleet/K50000.jpg) | Faceted screen and blue lower band |
 | 37 | [Tobu N100 Spacia X](../Art/Fleet/N100.jpg) | Hexagonal side apertures |
 | 38 | [Seibu 001 Laview](../Art/Fleet/001.jpg) | Silver rounded face, tall windows and yellow upholstery |
-| 39 | [Keisei AE Skyliner](../Art/Fleet/AE.jpg) | Indigo center stripe and raked profile |
-| 40 | [JR E261 Saphir Odoriko](../Art/Fleet/E261.jpg) | High dark roof, turquoise belt and wide windows |
+| 39 | [Keisei AE Skyliner](../Art/Fleet/AE.jpg) | Indigo arrowhead around four center lamps |
+| 40 | [JR E261 Saphir Odoriko](../Art/Fleet/E261.jpg) | White windscreen surround, low lamp clusters and turquoise belt |
+
+Compare the cab shapes with the reference photographs of the [Rapi:t](https://railf.jp/news/2022/09/25/220500.html), [Laview](https://railf.jp/news/2019/03/16/192500.html), [Skyliner](https://railf.jp/news/2022/12/26/153500.html) and [Saphir](https://railf.jp/news/2020/03/15/201500.html). The Laview carries its headlamps high in the curved windscreen. Try the same ride in the Skyliner to see how the steep glass changes your view of the tracks.
 
 Use the operator or nickname to distinguish the three 50000 models. Try “Nankai 50000”, “Odakyu 50000” and “Kintetsu 50000”. The [express tab](Captures/Express.png) includes the existing JR E259 Narita Express. Visual references include [Odakyu](https://www.odakyu.jp/ir/h3de76000000a3qz-att/integratedreport2025E_s.pdf#page=29), [Kintetsu](https://www.kintetsu.co.jp/senden/card/pdf-card.pdf#page=1), [Tobu](https://www.tobu.co.jp/spaciax/en/fun/exterior/) and [Laview](https://www.metalocus.es/en/news/kazuyo-sejima-designed-laview-train-travel-floating-landscape).
 
