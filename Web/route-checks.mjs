@@ -19,6 +19,8 @@ import { cameraLocation, skyline, readPeaks, restorePeaks } from './geography.js
 import { unzlibSync } from 'fflate';
 import { woodland } from './woodland.js';
 import { wayside } from './wayside.js';
+import { sleepers } from './route-sleepers.js';
+import { railGeometry } from './sculpt.js';
 
 const core = await start({ wasmBinary: await readFile('BuildLocal/Web/core.wasm') });
 const packed = await readFile('BuildLocal/Web/Art/Peaks.bin');
@@ -143,7 +145,37 @@ const castings = Object.values(beds).map((bed) => core.world('sleeper', bed, 0))
 const surfaces = core.surfaces(0);
 const waterId = surfaces.findIndex((m) => m.name === 'Water');
 for (const casting of castings) assert.equal(casting.length, 2);
+// Put each surface through both detail changes. In particular, a missing
+// top would make all timber sleepers vanish beyond the first cell.
+const checkedTops = new Set();
+const addTies = sleepers(core, (parts) => ({
+  children: parts.map((part) => ({ geometry: railGeometry(part), material: surfaces[part.id] })),
+}));
+function checkTops(chunk, bed, verge) {
+  if (checkedTops.has(bed)) return;
+  checkedTops.add(bed);
+  const group = new T.Group();
+  group.userData.road = verge;
+  addTies(group, chunk, bed);
+  const seats = group.children.find((m) => m.material.name === 'Iron');
+  const casting = group.children.find((m) => m !== seats);
+  const near = casting.geometry;
+  for (const phone of [false, true]) {
+    group.userData.ties({ x: 1000 }, phone);
+    assert.ok(!seats.visible);
+    const reduced = casting.geometry;
+    const panels = bed === beds.frame ? 5 : bed === beds.flat ? 3 : 1;
+    assert.equal(reduced.index.count, panels * 6, 'distant rail bed ' + bed);
+    for (let i = 0; i < reduced.index.count; i++)
+      assert.ok(Math.abs(reduced.attributes.position.getZ(reduced.index.getX(i)) + 0.191) < 0.0001);
+    group.userData.ties({ x: 80 }, phone);
+    assert.ok(seats.visible);
+    assert.equal(casting.geometry, near);
+  }
+  for (const mesh of group.children) mesh.dispose();
+}
 function checkTies(chunk, run, road, verge, label, base) {
+  checkTops(chunk, run.profile[chunk][9], verge);
   const { tracks, openSpacing, course } = run;
   const level = course[0][0], length = run.km * 1000, rows = 160 / run.railPitch;
   const normal = (m) => Math.hypot(m[0], m[1], m[2]);
@@ -498,6 +530,7 @@ for (const id of ids) {
     }
   }
 }
+if (ids.length === routes.length) assert.equal(checkedTops.size, Object.keys(beds).length);
 assert.equal(positions.size, ids.length);
 assert.equal(sequences.size, ids.length);
 console.log(

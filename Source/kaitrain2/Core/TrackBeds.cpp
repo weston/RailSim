@@ -88,4 +88,37 @@ void foundationStrip(Model& m,const Frame& a,const Frame& b,Bed bed){
         strip(Concrete,2.08,-.593,2.08,-.963);
     }
 }
+
+// One continuous base under both lines and their drains. Even when the
+// running lines open out at a platform there must be no turf between
+// rails. Bridges and tunnels already supply their own concrete decks.
+void formationDeck(Model& m,const Corridor& line,int segment){
+    constexpr double edge=5.22;
+    for(int i=0;i<160;i+=8){
+        const double s=segment*160.+i;
+        const auto a=track(s,&line),b=track(s+8,&line);
+        const double first=line.trackSpacing(s),last=line.trackSpacing(s+8);
+        auto p=[&](double y,double z){return a.point({0,y,z});};
+        auto q=[&](double y,double z){return b.point({0,y,z});};
+        m.quad(Concrete,p(-edge,-.76),q(-edge,-.76),q(last+edge,-.76),p(first+edge,-.76));
+        // Covered cable ducts follow each track through the transition.
+        // Keep the path between the duct and pole foundations unobstructed.
+        for(int side:{-1,1}){
+            const double l=side<0?0.:first,r=side<0?0.:last;
+            const double y=l+side*edge,v=r+side*edge;
+            m.quad(Concrete,p(y,-.76),q(v,-.76),q(v,-.99),p(y,-.99));
+            const double from=l+side*2.81,to=r+side*2.81;
+            m.beam(Concrete,p(from,-.663),q(to,-.663),.66,.212);
+            m.beam(Iron,p(from-.33,-.552),p(from+.33,-.552),.049,.017);
+        }
+        if(i==0||i==152){
+            const auto next=line.section(segment+(i?1:-1));
+            if(!next.structure&&(slab(next.bed)||next.bed==Bed::Direct))continue;
+            const auto& f=i==0?a:b;
+            const double pad=i==0?first:last;
+            auto end=[&](double y,double z){return f.point({0,y,z});};
+            m.quad(Concrete,end(-edge,-.76),end(pad+edge,-.76),end(pad+edge,-.99),end(-edge,-.99));
+        }
+    }
+}
 }

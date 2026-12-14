@@ -739,6 +739,7 @@ Model buildCorridor(const Corridor& path,int segment,bool instanceTies){
         return m;
     }
     const bool urban=path.urban(segment);
+    if(slab(survey.bed)||survey.bed==Bed::Direct)formationDeck(m,path,segment);
     if(!bridge)equipment(m,path,segment);
     if(survey.leftBank>=Land::Grass){
         buildWayside(m,path,segment);
@@ -763,7 +764,7 @@ Model buildCorridor(const Corridor& path,int segment,bool instanceTies){
             strip(Gravel,3.37,4.68,-.9,-.85);
             strip(Iron,4.71,4.91,-.82,-.82);
             strip(Concrete,4.73,4.87,-.81,-.81);
-            if(survey.contact==Contact::Express)parapet(m,a,b,side,pad,urban);
+            if(survey.contact==Contact::Express)parapet(m,path,side,s,urban);
             if(urban){
                 // Two spans across the street and eight between lamps.
                 // UV space tracks the road around bends without stretching.

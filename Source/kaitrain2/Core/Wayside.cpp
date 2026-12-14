@@ -265,7 +265,7 @@ void bank(Model& m,const Corridor& line,int segment,int side,double s,const Fram
         next=v;
     }
     if(kind==Land::Elevated||survey.contact==Contact::Express){
-        parapet(m,a,b,side,offset,kind==Land::Elevated||kind==Land::Yard);
+        parapet(m,line,side,s,kind==Land::Elevated||kind==Land::Yard);
         return;
     }
     if(survey.contact==Contact::Open&&verge)return;

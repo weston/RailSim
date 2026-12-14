@@ -347,6 +347,23 @@ static void checkRunningLines(){
         line.prepare();
         for(auto& cell:line.terrain)cell.contact=Contact::Truss;
         line.base=160.;
+        Model deck;
+        formationDeck(deck,line,1);
+        for(int i=0;i<160;i+=8)
+            for(int side:{-1,1})parapet(deck,line,side,160+i,false);
+        checkMesh(deck);
+        // Follow both edges of the deck and both inside walls through
+        // the taper. No holes in the slab and no walls over the poles.
+        const auto& surface=deck.meshes.at(Concrete).vertices;
+        for(int i=0;i<=160;i+=8)for(int side:{-1,1}){
+            const double offset=side>0?line.trackSpacing(160+i):0.;
+            auto present=[&](double y,double z){
+                return std::any_of(surface.begin(),surface.end(),[&](const auto& v){
+                    return std::abs(v.x-i)<.001&&std::abs(v.y-offset-side*y)<.001&&std::abs(v.z-z)<.001;
+                });
+            };
+            assert(present(5.22,-.76)&&present(5.11,.44));
+        }
         for(int code:{0,2}){
             line.terrain[1].structure=code;
             Model m;

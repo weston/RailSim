@@ -11,11 +11,26 @@ function distantTop() {
   return geometry.translate(0, 0, -0.191);
 }
 
+// Reuse the original vertex buffer and UVs. At long range keep only the
+// level top of the timber or slab, including both openings on a frame.
+// A raised cap or a recessed vertical face is then smaller than a pixel.
+function distantCasting(geometry) {
+  const far = new T.BufferGeometry();
+  for (const [key, value] of Object.entries(geometry.attributes)) far.setAttribute(key, value);
+  const { position } = geometry.attributes;
+  const at = (n) => geometry.index.getX(n);
+  const top = (n) => Math.abs(position.getZ(at(n)) + 0.191) < 0.0001;
+  const faces = [];
+  for (let n = 0; n < geometry.index.count; n += 3)
+    if (top(n) && top(n + 1) && top(n + 2)) faces.push(at(n), at(n + 1), at(n + 2));
+  return far.setIndex(faces);
+}
+
 // Keep a single casting of each type. Stone and direct fixation share
 // the concrete sleeper. Each cell owns just the placement buffers.
 export function sleepers(core, model) {
   const templates = new Map();
-  const top = distantTop();
+  const distant = new Map([[beds.stone, distantTop()]]);
   return (group, id, bed) => {
     const key = bed === beds.direct ? beds.stone : bed;
     if (!templates.has(key)) templates.set(key, model(core.world('sleeper', key, 0)).children);
@@ -41,6 +56,7 @@ export function sleepers(core, model) {
       if (support) {
         cast = ties;
         full = geometry;
+        if (!distant.has(key)) distant.set(key, distantCasting(full));
       } else plates = ties;
     }
     // Use the actual camera, including a trackside or flying camera.
@@ -50,7 +66,7 @@ export function sleepers(core, model) {
       const distance = Math.max(road[1] - x, x - road[1 + 20 * 6]);
       const close = distance < (compact ? 95 : 155);
       plates.visible = close;
-      if (key === beds.stone) cast.geometry = close ? full : top;
+      cast.geometry = close ? full : distant.get(key);
     };
   };
 }

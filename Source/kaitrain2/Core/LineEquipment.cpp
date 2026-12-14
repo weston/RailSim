@@ -122,9 +122,16 @@ void span(Model& m,const Corridor& line,double s,double from,double to){
 // A low precast skirt opens the view over fields. Raise the panels on
 // viaducts and in built-up stretches. Each end follows the local frame
 // so the edges of adjacent cells coincide even in a sharply curving cut.
-void parapet(Model& m,const Frame& a,const Frame& b,int side,double pad,bool high){
+void parapet(Model& m,const Corridor& line,int side,double s,bool high){
+    // Hold the wall just outside the poles along both platform leads.
+    auto outside=[&](double x){
+        auto f=track(x,&line);
+        if(side>0)f.origin=f.point({0,line.trackSpacing(x),0});
+        return f;
+    };
+    const auto a=outside(s),b=outside(s+8.);
     const double top=high?1.17:.44;
-    auto edge=[&](const Frame& f,double d,double z){return f.point({0,side*(pad+d),z});};
+    auto edge=[&](const Frame& f,double d,double z){return f.point({0,side*d,z});};
     auto strip=[&](Surface mat,double d,double z,double e,double w){
         m.quad(mat,edge(a,d,z),edge(b,d,z),edge(b,e,w),edge(a,e,w));
     };
