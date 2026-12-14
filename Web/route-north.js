@@ -45,7 +45,7 @@ export const north = {
   12: { // Tsugaru Strait. Descend from the wind farm and climb out by the bay.
     focus:.54,
     bends:[[16,5,-12],[27,-6,-21],[45,-4,-13],[58,1,11],[73,2,21],[86,10,7]],
-    places:[[0,'town'],[10,'windCoast'],[23,'cut'],[29,'tunnel'],[70,'cut'],[78,'fishing'],[91,'town']],
-    sights:[[14,'windTurbines',-1],[25,'boreHood'],[75,'boreHood'],[85,'boats',1]],
+    places:[[0,'town'],[9,'windCoast'],[24,'cut'],[31,'seikan'],[69,'cut'],[75,'fishing'],[91,'town']],
+    sights:[[21,'windTurbines',1],[18,'seaRocks',-1],[26,'boreHood'],[74,'boreHood'],[85,'boats',1]],
   },
 };

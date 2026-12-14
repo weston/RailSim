@@ -1,3 +1,5 @@
+import { crag } from './wayside-land.js';
+
 const enamel = 0xe7ece9,
   underside = 0x59636b,
   steel = 0xa8b7bb,
@@ -62,20 +64,7 @@ export function island(f, water, radius) {
   const r = f.plot.random;
   // Worn rock fringe, tree-covered saddles and tiny waterside roofs.
   const bank = f.offset(0, 0, water);
-  bank.oval(0, 0, -3, radius, radius * 0.62, 12, stone);
-  for (let i = 0; i < 14; i++) {
-    const a = i * 2.4,
-      x = radius * 0.56 * Math.cos(a) * r(),
-      y = radius * 0.23 * Math.sin(a);
-    const w = radius * (0.29 + r() * 0.21),
-      h = radius * (0.21 + 0.39 * r()) * (1 - 0.56 * Math.abs(x / radius));
-    bank.oval(x, y, 0, w, w * 0.73, h, [0x3f6035, 0x627239, 0x36583e, 0x4a6d42][i % 4]);
-    for (let k = 0; k < 10; k++) {
-      const u = r() - 0.5,
-        v = r() - 0.5;
-      bank.tree(x + w * u, y + w * v * 0.73, h * Math.sqrt(1 - u * u - v * v) - 2, 5 + r() * 8, k % 3);
-    }
-  }
+  crag(bank, radius, radius * 0.66, radius * (0.55 + 0.19 * r()));
   bank.box(0, -radius * 0.57, 1, radius * 0.69, 12, 3, stone);
   for (let j = -2; j <= 2; j++) {
     bank.box(j * 9, -radius * 0.57, 4.43, 7.33, 5, 4, white);

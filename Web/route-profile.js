@@ -35,7 +35,7 @@ const lands = {
   tea: [farm],
   river: [grass],
   tama: [grass],
-  fishPort: [coast,yard],
+  fishPort: [coast, yard],
   tunnel: [hill],
   seto: [grass],
   highTown: [elevated],
@@ -43,23 +43,24 @@ const lands = {
   levee: [grass],
   redTruss: [grass],
   depot: [yard],
-  cliffs: [coast,hill],
+  cliffs: [coast, hill],
   vermilion: [grass],
-  fishing: [coast,grass],
-  pools: [grass,coast],
+  fishing: [coast, grass],
+  pools: [grass, coast],
   runway: [grass],
   terminal: [yard],
   leeks: [grass],
   bricktown: [yard],
   dairy: [grass],
   peaches: [grass],
-  sakura: [canal,grass],
-  autumn: [hill,gorge],
+  sakura: [canal, grass],
+  autumn: [hill, gorge],
   cedars: [grass],
   apples: [grass],
-  windCoast: [coast,grass],
+  windCoast: [grass, coast],
+  seikan: [hill],
 };
-const structure = { river: 1, tama: 1, redTruss: 1, vermilion: 1, tunnel: 2, seto: 4 };
+const structure = { river: 1, tama: 1, redTruss: 1, vermilion: 1, tunnel: 2, seikan: 2, seto: 4 };
 
 // Ease from a flat tangent long enough for the platform at either end.
 // Cap peak curvature (1.5 times the mean for smoothstep) on very short

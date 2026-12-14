@@ -1,0 +1,61 @@
+import * as T from 'three';
+
+// Two saddled peaks, a small cove and a granite skirt. The coordinates of
+// each tree sample this same surface. The mesh is shared by all the islets.
+const tau = 2 * Math.PI;
+function relief(r, a) {
+  const rim = 0.96 + 0.08 * Math.sin(3 * a) + 0.042 * Math.sin(7 * a + 2);
+  const x = r * rim * Math.cos(a),
+    y = r * rim * Math.sin(a);
+  const crown = Math.exp(-4 * ((x - 0.31) ** 2 + y * y * 0.8));
+  const spur = Math.exp(-7 * ((x + 0.54) ** 2 + (y + 0.11) ** 2));
+  const spine = Math.sin(16 * x + 2.9 * y) + Math.cos(14 * y) + 0.55 * Math.sin(36 * x + 23 * y);
+  const z = (0.19 + 0.74 * crown + 0.65 * spur + 0.043 * spine) * (1 - r ** 3) - 0.055;
+  return [x, y, z];
+}
+
+export function islandMesh() {
+  const positions = [],
+    colors = [],
+    triangles = [];
+  const bands = 18,
+    n = 48;
+  const color = new T.Color();
+  for (let j = 0; j <= bands; j++) {
+    for (let i = 0; i < n; i++) {
+      const p = relief(j / bands, (i * tau) / n);
+      positions.push(...p);
+      const z = p[2];
+      color.setHex(z < 0.079 ? 0x948874 : z < 0.14 ? 0x676644 : z < 0.32 ? 0x455831 : 0x374f2c);
+      color.multiplyScalar(0.87 + 0.23 * Math.sin(p[0] * 15 + p[1] * 14) + 0.14 * Math.sin(p[1] * 19));
+      colors.push(color.r, color.g, color.b);
+      if (!j) continue;
+      const a = n * (j - 1) + i,
+        b = n * (j - 1) + ((i + 1) % n);
+      triangles.push(a, a + n, b + n);
+      if (j > 1) triangles.push(a, b + n, b);
+    }
+  }
+  const mesh = new T.BufferGeometry();
+  mesh.setAttribute('position', new T.Float32BufferAttribute(positions, 3));
+  mesh.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
+  mesh.setIndex(triangles);
+  mesh.computeVertexNormals();
+  return mesh;
+}
+
+export function crag(f, rx, ry, height) {
+  f.solid('rocky', 0, 0, 0, rx, ry, height, 0xffffff);
+  const r = f.plot.random;
+  const n = Math.ceil(rx * (f.plot.compact ? 1.8 : 3.9));
+  for (let j = 0; j < n; j++) {
+    const [x, y, z] = relief(0.86 * Math.sqrt(r()), r() * tau);
+    const h = 4 + r() * Math.min(10, 0.11 * rx);
+    f.tree(x * rx, y * ry, z * height - 1.54, h, j % 3);
+  }
+  for (let i = 0; i < 14; i++) {
+    const [x, y] = relief(0.975, (i * tau) / 14);
+    const a = rx * (0.021 + r() * 0.044);
+    f.oval(x * rx, y * ry, -0.23 * a, 1.26 * a, a, a * r(), i % 3 === 0 ? 0x968e82 : 0x746f67);
+  }
+}

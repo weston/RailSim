@@ -7,7 +7,7 @@ import { north } from './route-north.js';
 export const journeys = {
   ...north,
   0: { // Through Nozomi. Tea rows and frost fans, the Fuji River, then Kansai.
-    focus: .219, bearing:145,
+    focus: .14, bearing:199,
     bends: [[15,-7,13],[25,-4,-8],[37,-12,0],[49,-12,0],[62,6,5],[75,2,12],[86,-8,-8]],
     places: [[0,'city'],[8,'highTown'],[15,'tunnel'],[23,'tea'],[37,'river'],[48,'fields'],
       [59,'freight'],[67,'forest'],[75,'temple'],[94,'city']],

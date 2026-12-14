@@ -1,155 +1,163 @@
 // Local rail engineering and the view down onto the adjacent town.
-const silver=0xb7c5c7, white=0xf4f1e8, steel=0x425363, pane=0x16384b;
-const red=0xbc3f32, blue=0x316981, teal=0x169497;
+const silver = 0xb7c5c7,
+  white = 0xf4f1e8,
+  steel = 0x425363,
+  pane = 0x16384b;
+const red = 0xbc3f32,
+  blue = 0x316981,
+  teal = 0x169497;
 
-export function block(f,length,width,floors,tone=white){
-  const h=floors*3.34;
-  f.box(0,0,h*.5,length,width,h,tone);
-  for(let j=0;j<floors;j++)f.box(0,0,j*3.34+2,length+.18,width+.2,1.69,0x527384);
-  for(let i=-1;i<=1;i++) f.box(i*(length*.48-.36),0,h*.5,.61,width+.4,h,tone);
-  f.box(0,0,h+.19,length+.49,width+.49,.45,silver);
-  f.box(length*.22,0,h+1.54,5,4,2.56,tone);
-  f.box(-length*.31,-2,h+.91,3.5,2.65,1.48,steel);
+export function block(f, length, width, floors, tone = white) {
+  const h = floors * 3.34;
+  f.box(0, 0, h * 0.5, length, width, h, tone);
+  for (let j = 0; j < floors; j++) f.box(0, 0, j * 3.34 + 2, length + 0.18, width + 0.2, 1.69, 0x527384);
+  for (let i = -1; i <= 1; i++) f.box(i * (length * 0.48 - 0.36), 0, h * 0.5, 0.61, width + 0.4, h, tone);
+  f.box(0, 0, h + 0.19, length + 0.49, width + 0.49, 0.45, silver);
+  f.box(length * 0.22, 0, h + 1.54, 5, 4, 2.56, tone);
+  f.box(-length * 0.31, -2, h + 0.91, 3.5, 2.65, 1.48, steel);
 }
 
-export function highTown(p){
-  for(const side of [-1,1]){
-    for(let j=0;j<8;j++){
-      const s=10+j*20;
-      const f=p.at(s,side*14.6,-10);
-      f.box(0,0,.15,20.6,12,.21,0x575d60);
-      f.box(0,0,.27,9,.19,.03,white);
-      if(j%4) {
-        f.box(1.6,side*2.5,1.02,4.8,2.04,1.18,j%2?white:blue);
-        f.box(1.82,side*2.5,1.83,2.9,1.83,.71,pane);
+export function highTown(p) {
+  for (const side of [-1, 1]) {
+    for (let j = 0; j < 8; j++) {
+      const s = 10 + j * 20;
+      const f = p.at(s, side * 14.6, -10);
+      f.box(0, 0, 0.15, 20.6, 12, 0.21, 0x575d60);
+      f.box(0, 0, 0.27, 9, 0.19, 0.03, white);
+      if (j % 4) {
+        f.box(1.6, side * 2.5, 1.02, 4.8, 2.04, 1.18, j % 2 ? white : blue);
+        f.box(1.82, side * 2.5, 1.83, 2.9, 1.83, 0.71, pane);
       }
-      block(p.at(s,side*33,-10),15.7,16,2+Math.floor(p.random()*4),j%2?0xb7a598:0xd2cfbc);
-      if(j%2)block(p.at(s,side*(81+p.random()*32),-10),32,25,8+Math.floor(p.random()*14),0xc0c3c6);
+      block(p.at(s, side * 33, -10), 15.7, 16, 2 + Math.floor(p.random() * 4), j % 2 ? 0xb7a598 : 0xd2cfbc);
+      if (j % 2)
+        block(p.at(s, side * (81 + p.random() * 32), -10), 32, 25, 8 + Math.floor(p.random() * 14), 0xc0c3c6);
     }
-    for(let j=0;j<20;j++){
-      const f=p.at(j*8+4,side*5.37);
-      f.box(0,0,-.41,8.16,.19,.95,steel);
-      f.box(0,0,.57,8.16,.13,.14,silver);
+    for (let j = 0; j < 20; j++) {
+      const f = p.at(j * 8 + 4, side * 5.37);
+      f.box(0, 0, -0.41, 8.16, 0.19, 0.95, steel);
+      f.box(0, 0, 0.57, 8.16, 0.13, 0.14, silver);
     }
-  }
-}
-
-export function flyover(p,s){
-  const f=p.centre(s).offset(0,0,0,1.13*p.direction);
-  f.box(0,0,11.64,152,10.43,1.6,0x888e93);
-  f.box(0,0,12.55,151.96,10,.27,0x535a5c);
-  for(const side of [-1,1]){
-    f.box(0,side*4.9,13.32,152,.29,1.67,0xcdd0c8);
-    f.box(0,side*5.22,11.34,152,.43,1.22,blue);
-    for(const x of [23,59]){
-      f.box(x*side,0,-.27,3.1,6.75,22.63,0x969591);
-      f.box(x*side,0,9.75,5.1,10,1.5,0x9e9f98);
-      for(const d of [-1,1])f.beam(x*side,0,6,x*side+d*4,0,10,3.45,silver,1.46);
-    }
-  }
-  for(let i=-2;i<=2;i++){
-    const x=i*17;
-    f.box(x,1,13.48,6.4,2.53,1.6,i%2?white:0xb45a42);
-    f.box(x,1,14.71,5,2.2,1.1,steel);
   }
 }
 
-export function truss(p,color=red,arch=false){
-  for(let n=0;n<2;n++){
-    const f=p.centre(40+n*80);
-    const height=x=>arch?9.4+6.8*(1-x*x/1600):10.4;
-    for(let j=-40;j<40;j+=8){
-      const z=height(j),h=height(j+8);
-      for(const side of [-1,1]){
-        const y=side*11.34;
-        f.beam(j,y,z,j+8,y,h,.59,color,.88);
-        f.box(j,y,(z-1)/2,.48,.66,z+1,color);
-        f.beam(j,y,j%16?z:-.54,j+8,y,j%16?-.54:h,.42,color,.54);
-        f.box(j+4,y,-.98,8.3,1.04,1.37,color);
-        f.box(j,y,z-.22,1.42,.84,1.19,color);
-        if(j%16===0)f.beam(j,y,z,j+8,-y,h,.18,color,.28);
+export function flyover(p, s) {
+  const f = p.centre(s).offset(0, 0, 0, 1.13 * p.direction);
+  f.box(0, 0, 11.64, 152, 10.43, 1.6, 0x888e93);
+  f.box(0, 0, 12.55, 151.96, 10, 0.27, 0x535a5c);
+  for (const side of [-1, 1]) {
+    f.box(0, side * 4.9, 13.32, 152, 0.29, 1.67, 0xcdd0c8);
+    f.box(0, side * 5.22, 11.34, 152, 0.43, 1.22, blue);
+    for (const x of [23, 59]) {
+      f.box(x * side, 0, -0.27, 3.1, 6.75, 22.63, 0x969591);
+      f.box(x * side, 0, 9.75, 5.1, 10, 1.5, 0x9e9f98);
+      for (const d of [-1, 1]) f.beam(x * side, 0, 6, x * side + d * 4, 0, 10, 3.45, silver, 1.46);
+    }
+  }
+  for (let i = -2; i <= 2; i++) {
+    const x = i * 17;
+    f.box(x, 1, 13.48, 6.4, 2.53, 1.6, i % 2 ? white : 0xb45a42);
+    f.box(x, 1, 14.71, 5, 2.2, 1.1, steel);
+  }
+}
+
+export function truss(p, color = red, arch = false) {
+  for (let n = 0; n < 2; n++) {
+    const f = p.centre(40 + n * 80);
+    const height = (x) => (arch ? 9.4 + 6.8 * (1 - (x * x) / 1600) : 10.4);
+    for (let j = -40; j < 40; j += 8) {
+      const z = height(j),
+        h = height(j + 8);
+      for (const side of [-1, 1]) {
+        const y = side * 11.34;
+        f.beam(j, y, z, j + 8, y, h, 0.59, color, 0.88);
+        f.box(j, y, (z - 1) / 2, 0.48, 0.66, z + 1, color);
+        f.beam(j, y, j % 16 ? z : -0.54, j + 8, y, j % 16 ? -0.54 : h, 0.42, color, 0.54);
+        f.box(j + 4, y, -0.98, 8.3, 1.04, 1.37, color);
+        f.box(j, y, z - 0.22, 1.42, 0.84, 1.19, color);
+        if (j % 16 === 0) f.beam(j, y, z, j + 8, -y, h, 0.18, color, 0.28);
       }
-      f.box(j,0,z,.48,23.1,.64,color);
+      f.box(j, 0, z, 0.48, 23.1, 0.64, color);
     }
   }
 }
-export function fujiSpan(p,s,side){
-  const f=p.at(s,side*56,0);
-  for(let k=-2;k<=2;k++){
-    const x=k*47;
-    f.drum(x-23.5,0,-4.63,1.91,9.8,0x8b8b82);
-    f.box(x,0,-.38,47.2,8,1.25,steel);
-    for(let j=0;j<6;j++){
-      const a=x-23.5+47*j/6,b=a+47/6;
-      for(const y of [-3.5,3.5]){
-        f.beam(a,y,j%2?6.84:.31,b,y,j%2?.31:6.84,.48,blue);
-        f.box((a+b)/2,y,6.84,8,.53,.53,blue);
-      }
-    }
-  }
-}
-export function siding(f,cars,color,freight=false){
-  const length=17*cars;
-  const body=freight?0x48555e:0xd4d9da;
-  f.box(0,0,.12,length,3.42,.24,0x746f68);
-  for(const y of [-.74,.74]) f.box(0,y,.31,length,.08,.18,steel);
-  for(let j=0;j<cars;j++) {
-    const g=f.offset((j+.5)*17-length/2,0,0);
-    g.box(0,0,2.67,16.6,2.97,3.38,body);
-    g.box(0,0,3.25,16.8,3.02,1.36,pane);
-    g.box(0,0,2.18,16.84,3.07,.51,color);
-    g.box(0,0,4.27,16.26,2.83,.4,silver);
-    for(const x of [-5.37,5.37]){
-      g.box(x,0,.81,3.57,2.54,.94,0x282f31);
-      g.box(x,0,4.57,3.59,2.04,.36,steel);
-      g.box(x,0,2.65,1.96,3.09,3.2,body);
-      g.box(x,0,3.19,1.37,3.11,1.2,pane);
-      for(const d of [-1,1])g.box(Math.sign(x)*8.41,d*.99,1.76,.05,.47,.26,0xffdd85);
-    }
-    for(let k=-2;k<=2;k++)g.box(k*2.1,0,3.17,.17,3.11,1.53,body);
-  }
-}
-export function depot(p){
-  const side=p.direction;
-  const f=p.at(80,side*16,-.94);
-  for(let i=0;i<3;i++){
-    siding(f.offset((i-1)*27,side*5.6*i,0),4,[teal,0xf39a29,blue][i]);
-    for(const d of [-1,1])f.box(0,side*5.6*i+.75*d,.15,160,.18,.16,steel);
-  }
-  for(let j=0;j<6;j++){
-    const g=p.at(13+j*26,side*51,-1);
-    block(g,25,23,3,j%2?white:0xbbc5c4);
-    g.box(0,0,10.46,25,21,.75,steel);
-  }
-}
-export function trainshed(p,s,side){
-  const f=p.at(s,side*36,-1);
-  for(let k=-1;k<=1;k++){
-    const g=f.offset(0,k*13,0);
-    siding(g,4,k?0x318ab6:0xf7b82e);
-    for(const sign of [-1,1]){
-      g.beam(0,0,13.7,0,6.65*sign,10.43,59,steel,.31);
-      for(let x=-28;x<29;x+=8){
-        g.box(x,sign*6.21,5.26,.48,.47,10.66,silver);
-        g.beam(x,0,13.48,x,sign*6.57,10.19,.42,blue);
+export function fujiSpan(p, s, side) {
+  const f = p.at(s, side * 56, 0);
+  for (let k = -2; k <= 2; k++) {
+    const x = k * 47;
+    f.drum(x - 23.5, 0, -4.63, 1.91, 9.8, 0x8b8b82);
+    f.box(x, 0, -0.38, 47.2, 8, 1.25, steel);
+    for (let j = 0; j < 6; j++) {
+      const a = x - 23.5 + (47 * j) / 6,
+        b = a + 47 / 6;
+      for (const y of [-3.5, 3.5]) {
+        f.beam(a, y, j % 2 ? 6.84 : 0.31, b, y, j % 2 ? 0.31 : 6.84, 0.48, blue);
+        f.box((a + b) / 2, y, 6.84, 8, 0.53, 0.53, blue);
       }
     }
-    for(const x of [-28,28]){
-      g.box(x,0,9.02,.49,12.42,2.89,0xd5cab3);
-      g.box(x,0,10.05,.57,11.8,.76,blue);
+  }
+}
+export function siding(f, cars, color, freight = false) {
+  const length = 17 * cars;
+  const body = freight ? 0x48555e : 0xd4d9da;
+  f.box(0, 0, 0.12, length, 3.42, 0.24, 0x746f68);
+  for (const y of [-0.74, 0.74]) f.box(0, y, 0.31, length, 0.08, 0.18, steel);
+  for (let j = 0; j < cars; j++) {
+    const g = f.offset((j + 0.5) * 17 - length / 2, 0, 0);
+    g.box(0, 0, 2.67, 16.6, 2.97, 3.38, body);
+    g.box(0, 0, 3.25, 16.8, 3.02, 1.36, pane);
+    g.box(0, 0, 2.18, 16.84, 3.07, 0.51, color);
+    g.box(0, 0, 4.27, 16.26, 2.83, 0.4, silver);
+    for (const x of [-5.37, 5.37]) {
+      g.box(x, 0, 0.81, 3.57, 2.54, 0.94, 0x282f31);
+      g.box(x, 0, 4.57, 3.59, 2.04, 0.36, steel);
+      g.box(x, 0, 2.65, 1.96, 3.09, 3.2, body);
+      g.box(x, 0, 3.19, 1.37, 3.11, 1.2, pane);
+      for (const d of [-1, 1]) g.box(Math.sign(x) * 8.41, d * 0.99, 1.76, 0.05, 0.47, 0.26, 0xffdd85);
+    }
+    for (let k = -2; k <= 2; k++) g.box(k * 2.1, 0, 3.17, 0.17, 3.11, 1.53, body);
+  }
+}
+export function depot(p) {
+  const side = p.direction;
+  const f = p.at(80, side * 16, -0.94);
+  for (let i = 0; i < 3; i++) {
+    siding(f.offset((i - 1) * 27, side * 5.6 * i, 0), 4, [teal, 0xf39a29, blue][i]);
+    for (const d of [-1, 1]) f.box(0, side * 5.6 * i + 0.75 * d, 0.15, 160, 0.18, 0.16, steel);
+  }
+  for (let j = 0; j < 6; j++) {
+    const g = p.at(13 + j * 26, side * 51, -1);
+    block(g, 25, 23, 3, j % 2 ? white : 0xbbc5c4);
+    g.box(0, 0, 10.46, 25, 21, 0.75, steel);
+  }
+}
+export function trainshed(p, s, side) {
+  const f = p.at(s, side * 36, -1);
+  for (let k = -1; k <= 1; k++) {
+    const g = f.offset(0, k * 13, 0);
+    siding(g, 4, k ? 0x318ab6 : 0xf7b82e);
+    for (const sign of [-1, 1]) {
+      g.beam(0, 0, 13.7, 0, 6.65 * sign, 10.43, 59, steel, 0.31);
+      for (let x = -28; x < 29; x += 8) {
+        g.box(x, sign * 6.21, 5.26, 0.48, 0.47, 10.66, silver);
+        g.beam(x, 0, 13.48, x, sign * 6.57, 10.19, 0.42, blue);
+      }
+    }
+    for (const x of [-28, 28]) {
+      g.box(x, 0, 9.02, 0.49, 12.42, 2.89, 0xd5cab3);
+      g.box(x, 0, 10.05, 0.57, 11.8, 0.76, blue);
     }
   }
 }
-export function gallery(p,s,side,concrete=false){
-  const f=p.centre(s);
-  const tone=concrete?0xafb7b8:0x865039;
-  f.box(0,0,10.27,63.8,25.92,1.09,concrete?0xd7dbd8:0x565553);
-  for(let x=-30;x<=30;x+=6){
-    f.box(x,0,9.63,.61,25.16,.79,tone);
-    for(const y of [-11.52,11.52]){
-      f.box(x,y,4.33,.88,.9,11.25,tone);
-      f.beam(x,y,6.42,x,y*.66,9.81,.54,tone);
+export function gallery(p, s, side, concrete = false) {
+  const f = p.centre(s);
+  const tone = concrete ? 0xafb7b8 : 0x865039;
+  f.box(0, 0, 10.27, 63.8, 25.92, 1.09, concrete ? 0xd7dbd8 : 0x565553);
+  for (let x = -30; x <= 30; x += 6) {
+    f.box(x, 0, 9.63, 0.61, 25.16, 0.79, tone);
+    for (const y of [-11.52, 11.52]) {
+      f.box(x, y, 4.33, 0.88, 0.9, 11.25, tone);
+      f.beam(x, y, 6.42, x, y * 0.66, 9.81, 0.54, tone);
     }
   }
-  if(concrete) for(let i=0;i<3;i++) f.box(0,side*11.43,1.36+i*2.75,62,.63,1.31,0x7e8d9d);
+  if (concrete) for (let i = 0; i < 3; i++) f.box(0, side * 11.43, 1.36 + i * 2.75, 62, 0.63, 1.31, 0x7e8d9d);
 }

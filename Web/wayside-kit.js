@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { islandMesh } from './wayside-land.js';
 
 // The route root uses metres, X along the railway, Y to the left and Z up.
 // Road frames come from the same C++ spline that places wheels and sleepers.
@@ -83,10 +84,15 @@ class Lot {
     matrix.makeBasis(forward, left, up).setPosition(point);
     this.plot.put('box', color);
   }
-  tree(x, y, z, h, species = 1) {
+  tree(x, y, z, h, species = 1, season = 0) {
     const { plots, growth, random } = this.plot;
     plots.push(this.x + x * this.c - y * this.s, this.y + x * this.s + y * this.c, this.z + z);
-    growth.push(h, h * [0.44, 0.89, 1.18, 0.56][species], 4 * species + Math.floor(4 * random()), random());
+    growth.push(
+      h,
+      h * [0.44, 0.89, 1.18, 0.56][species],
+      16 * season + 4 * species + Math.floor(4 * random()),
+      random(),
+    );
   }
 }
 
@@ -97,9 +103,17 @@ export function waysideKit(woods) {
     box: new T.BoxGeometry(),
     oval: new T.IcosahedronGeometry(1, 1),
     drum: new T.CylinderGeometry(1, 1, 1, 14).rotateX(Math.PI / 2),
+    rocky: islandMesh(),
   };
+  for (const geo of Object.values(shapes))
+    if (!geo.attributes.color)
+      geo.setAttribute(
+        'color',
+        new T.BufferAttribute(new Float32Array(geo.attributes.position.count * 3).fill(1), 3),
+      );
   const material = new T.MeshStandardMaterial({
     name: 'Wayside',
+    vertexColors: true,
     roughness: 0.76,
     metalness: 0.042,
     envMapIntensity: 0.86,
@@ -162,7 +176,7 @@ export function waysideKit(woods) {
       const batches = [];
       let bins;
       function batch(parent) {
-        bins = { box: [], oval: [], drum: [] };
+        bins = { box: [], oval: [], drum: [], rocky: [] };
         batches.push([parent, bins]);
       }
       batch(group);
