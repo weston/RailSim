@@ -131,7 +131,8 @@ function rail(road, i) {
 // matrices must agree with the survey every 16 m, and with near-field
 // fasteners computed in the current (not the future chunk's) origin.
 const casting = core.world('sleeper', 0, 0);
-const waterId = core.surfaces(0).findIndex((m) => m.name === 'Water');
+const surfaces = core.surfaces(0);
+const waterId = surfaces.findIndex((m) => m.name === 'Water');
 assert.equal(casting.length, 2);
 function checkTies(chunk, tracks, road, label, base) {
   const frames = core.sleeperFrames(chunk);
@@ -161,7 +162,7 @@ function compareSleepers(chunk, tracks, parts, label) {
   const original = core.world('route', chunk, 0);
   const total = (pieces) => pieces.reduce((sum, m) => sum + m.indices.length, 0);
   assert.equal(total(original) - total(parts), total(casting) * 250 * tracks, label);
-  const id = core.surfaces(0).findIndex((m) => m.name === 'Sleeper');
+  const id = surfaces.findIndex((m) => m.name === 'Sleeper');
   const concrete = casting.find((m) => m.id === id).vertices;
   const dense = original.find((m) => m.id === id).vertices;
   const ties = core.sleeperFrames(chunk);
@@ -188,6 +189,8 @@ function measure(run) {
   const length = run.km * 1000;
   assert.ok(core.beginRun(run.t.model, run.limit, run.t.load, true) && core.useRoute(run), name);
   const base = Math.floor(core.status().position / 160) * 160;
+  const textures = core.routeTextures();
+  assert.ok(textures.Canopy, name + ' wayside tree texture');
   const inspect = clearance(core, run);
   const reach = models[run.t.model].ridePlatform;
   assert.ok(reach >= 110 && run.course[0][0] >= reach + 8, name);
@@ -239,7 +242,7 @@ function measure(run) {
         inspect(group, chunk, label + ' motion ' + step, true);
       }
     const compare = run.code === 'E233' && chunk === Math.floor(length / 320);
-    if (compare || type || (water && run.code === 'E233') || chunk === 0 || chunk + 1 === length / 160) {
+    if (run.code === 'E233' || type || chunk === 0 || chunk + 1 === length / 160) {
       const meshes = core.world('route', chunk, 1);
       if (compare) compareSleepers(chunk, run.tracks, meshes, label);
       if (water) {
@@ -249,6 +252,9 @@ function measure(run) {
       }
       assert.ok(meshes.length > 0, label);
       for (const entry of meshes) {
+        const surface = surfaces[entry.id];
+        for (const key of [surface.name, surface.map])
+          assert.notEqual(textures[key], false, label + ' missing texture for ' + surface.name);
         assert.ok(entry.vertices.every(Number.isFinite), label + ' vertices');
         assert.ok(
           entry.indices.every((i) => i < entry.vertices.length / 8),

@@ -190,10 +190,10 @@ function galleryPosition(sections, at) {
 // Ease from a flat tangent long enough for the platform at either end.
 // Cap peak curvature (1.5 times the mean for smoothstep) on very short
 // tickets. Scale all headings together to preserve their relative shape.
-function alignment({ bends, deck }, length, fast, platform, sections) {
+function alignment({ bends, deck }, length, fast, platform, sections, mapped) {
   // The open-air extension, access steps and one spline sample all
   // need a tangent. Reserve both ends so returning uses the same line.
-  const end = Math.max(132, platform + 10);
+  const end = Math.max(132, platform + 8);
   const middle = length / 2;
   // A saved short ticket can be resumed with a much longer train.
   // Keep the authored percentages whenever there is room. Otherwise
@@ -218,7 +218,7 @@ function alignment({ bends, deck }, length, fast, platform, sections) {
       const start = knots[i],
         bend = knots[i + direction],
         level = knots[i + 2 * direction];
-      const limit = edge - direction * 3;
+      const limit = edge - direction * 6;
       if ((level[0] - limit) * direction <= 0) return;
       level[0] = limit;
       bend[0] = (start[0] + limit) / 2;
@@ -226,6 +226,17 @@ function alignment({ bends, deck }, length, fast, platform, sections) {
     approach(0, 1, sections.indexOf(deck) * 160);
     approach(knots.length - 1, -1, (sections.lastIndexOf(deck) + 1) * 160);
   }
+  // Sample the mapped railway at each authored bend before limiting
+  // curvature. Let the trace tighten or open the sweep by up to a third.
+  // Keep the intended side of a reveal, and all straight tangents.
+  if (mapped)
+    for (const knot of knots) {
+      const u = knot[0] / 40;
+      const i = Math.floor(u);
+      const local = mapped[i] + (mapped[i + 1] - mapped[i]) * (u - i);
+      const limit = Math.abs(knot[1]) / 3;
+      knot[1] += Math.min(limit, Math.max(-limit, local * 0.24));
+    }
   const radius = fast ? 960 : 460;
   let scale = 1,
     rise = 1;
@@ -270,7 +281,7 @@ export function stationReach(km, model, fleet) {
   return reach;
 }
 
-export function shortProfile(route, km, reverse, platform = 110) {
+export function shortProfile(route, km, reverse, platform = 110, mapped) {
   const plan = journeys[route.id];
   const length = km * 1000,
     count = Math.ceil(length / 160);
@@ -286,7 +297,7 @@ export function shortProfile(route, km, reverse, platform = 110) {
     if (sections[i] !== 'seto' && (sections[i - 1] === 'seto' || sections[i + 1] === 'seto'))
       sections[i] = 'shore';
   }
-  const course = alignment(plan, length, route.fast, platform, sections);
+  const course = alignment(plan, length, route.fast, platform, sections, mapped);
   const profile = sections.map((name) => {
     let [left, right = left] = lands[name];
     if (reverse) [left, right] = [right, left];

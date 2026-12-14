@@ -241,7 +241,9 @@ val surfaces(int slot) {
 // texture sets without postponing a download until the train is underway.
 val routeTextures(){
     if(!play.game.line)return val::null();
-    bool canopy=false,meadow=false,tea=false;
+    // The street trees and windbreaks in the short routes use the same
+    // atlas as the native forest, even on a snowy or all-urban stretch.
+    bool canopy=!corridor.course.empty(),meadow=false,tea=false;
     if(!corridor.wetland)for(int i=-5;i<=int(corridor.distance/160)+5;++i){
         const auto cell=corridor.section(i);
         if(cell.structure==2)canopy=true;

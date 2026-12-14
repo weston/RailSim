@@ -70,7 +70,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
   // Give materials stable texture objects. Populate each image once,
   // before its first journey, even after a change of route or mode.
   function prepare(run) {
-    const required = run && !run.scenery ? core.routeTextures() : null;
+    const required = run ? core.routeTextures() : null;
     const pending = [];
     for (const { name, group, map } of textures.values()) {
       if (map.image || required?.[group] === false || (run && group === 'signs')) continue;

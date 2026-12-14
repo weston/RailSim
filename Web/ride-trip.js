@@ -13,6 +13,7 @@ export function rideTrip(book) {
     trip = book.start();
   const km = rideKm(l.id, trip),
     [origin, destination] = endpoints(l);
+  const bends = rideBends(r, km, trip.full);
   const size = (city) =>
     ['Tokyo', 'Yokohama', 'Osaka', 'Nagoya', 'Kyoto', 'Sapporo', 'Hakata'].includes(city)
       ? 3
@@ -36,13 +37,13 @@ export function rideTrip(book) {
     service: r.name,
     code: m.code,
     seed: l.id + 1,
-    bends: rideBends(r, km, trip.full),
+    bends,
     wetland: l.id === winterLine,
     track: 0,
     tracks: l.id === winterLine ? 1 : 2,
     ...(trip.full
       ? { profile: profile(r, l.reverse) }
-      : shortProfile(r, km, l.reverse, stationReach(km, m, book.models))),
+      : shortProfile(r, km, l.reverse, stationReach(km, m, book.models), bends)),
     path: r.path,
     start: size(origin),
     end: size(destination),
