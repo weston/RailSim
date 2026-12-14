@@ -25,6 +25,7 @@ import {
 import { routes as stock, cities as hubs, destinations } from './routes.js';
 import * as dispatch from './dispatch.js';
 import { atPlace, validPostcards } from './landmarks.js';
+import { validStops, validAttempt } from './stopping.js';
 import { kindsTested, validTrials } from './trials.js';
 import { loadParts, pricePerTonne, supply, forge, validWorks, freightStock } from './steel.js';
 
@@ -989,6 +990,7 @@ export class Network {
       if (routes.slice(stock.length).some((r) => !used.has(r.id))) return false;
       if (!validPostcards(s.album, s.clock, this.models)) return false;
       if (!validTrials(s.trials, this.models)) return false;
+      if (!validStops(s.stops, s, routes, this.models)) return false;
       if (!validWorks(s, routes, used, reached, this.models)) return false;
       if (s.resume !== undefined) {
         const resume = s.resume;
@@ -1006,6 +1008,7 @@ export class Network {
           return false;
         const train = s.lines.find((l) => l.id === resume.home)?.fleet[resume.slot];
         if (!train || train.waiting) return false;
+        if (!validAttempt(resume, train, routes)) return false;
         if (resume.yard !== undefined) {
           const start = routes[train.edge][train.reverse ? 'b' : 'a'];
           if (

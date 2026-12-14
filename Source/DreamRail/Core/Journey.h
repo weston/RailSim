@@ -43,6 +43,20 @@ struct Trial {
     bool finished=false;
     void measure(double distance,double speed,const Motion& after,double dt,double terminal);
 };
+// A reversible attempt on the straight, level final approach. Only the
+// local vehicle moves until the driver accepts the stop. The dispatcher
+// holds the booked train at the entry point through any retries.
+struct StopAttempt {
+    Motion entry;
+    double target=0,lever=0,coast=0,strength=0,time=0,entryKph=-1;
+    bool active=false,running=false,finished=false,rescued=false;
+    bool begin(const Spec& train,const Motion& run,double load,const Corridor* line);
+    void reset(Motion& run);
+    double projection(const Motion& run,double brake)const;
+    double entryError(const Motion& run,double brake)const;
+    double guide(const Motion& run,double miss=0,bool platform=false)const;
+    void advance(Motion& run,double step);
+};
 class Journey {
     double remainder=0;
     int assist=0;
@@ -57,6 +71,7 @@ public:
     double freightTonnes=0;
     Motion run;
     Trial trial;
+    StopAttempt stop;
     double offset=0;
     int direction=1;
     // Inspect locomotives between gantries, away from the platform columns.

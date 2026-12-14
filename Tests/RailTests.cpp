@@ -355,11 +355,79 @@ static void checkCorridor(){
     for(int i=0;i<40;++i)j.tick(.1,{});
     assert(j.onboard);
 }
+static void checkApproach(){
+    Corridor path;
+    path.distance=515000;
+    for(int id=0;id<fleetSize;id++){
+        Journey j;
+        j.train=preset(Series(id));
+        j.line=&path;
+        j.onboard=true;
+        j.change(View::Driver);
+        const int load=j.train.freight()?estimate(j.train).capacity:0;
+        j.run={15,path.distance-210,0,0,false,false};
+        path.authority=path.distance-5;
+        assert(!j.stop.begin(j.train,j.run,load,&path));
+        path.authority=-1;
+        assert(j.stop.begin(j.train,j.run,load,&path));
+        const double ideal=j.stop.guide(j.run);
+        assert(ideal>.3&&ideal<.9);
+        const double first=j.stop.guide(j.run,0,true);
+        assert(first>ideal+.09&&first<1.);
+        j.stop.running=true;
+        j.stop.lever=first;
+        while(j.stop.entryKph<0&&!j.stop.finished)j.tick(.016,{});
+        assert(std::abs(j.stop.entryKph-30.)<.04);
+        j.stop.lever=j.stop.guide(j.run);
+        assert(j.stop.lever<first);
+        while(!j.stop.finished&&j.stop.time<60)j.tick(.016,{});
+        assert(j.stop.finished&&!j.stop.rescued&&std::abs(j.stop.target-j.run.position)<.01);
+        j.stop.reset(j.run);
+        j.tick(.25,{});
+        assert(j.run.position==path.distance-210);
+        auto test=[&](double dt,double brake){
+            j.stop.reset(j.run);
+            j.stop.running=true;
+            j.stop.lever=brake;
+            const auto predicted=j.stop.projection(j.run,brake);
+            double last=j.run.position;
+            for(int k=0;k<5000&&!j.stop.finished;k++){
+                j.tick(dt,{});
+                assert(j.run.position>=last&&j.run.position<=path.distance);
+                last=j.run.position;
+                if(!j.stop.rescued)
+                    assert(std::abs(j.stop.projection(j.run,brake)-predicted)<.0001);
+            }
+            assert(j.stop.finished&&!j.run.speed);
+            const double final=last-j.stop.target;
+            if(!j.stop.rescued)assert(std::abs(final-predicted)<.0001);
+            j.tick(.25,{0,0,true,false});
+            assert(j.run.position==last);
+            return final;
+        };
+        const double small=test(.017,ideal);
+        assert(std::abs(small)<.045&&!j.stop.rescued);
+        assert(test(.247,ideal)==small);
+        assert(test(.25,0)<1.&&j.stop.rescued);
+        assert(test(.25,1.)<-3&&!j.stop.rescued);
+        j.stop.reset(j.run);
+        j.stop.running=true;
+        j.stop.lever=.7;
+        for(int n=0;n<20;n++)j.tick(.1,{});
+        j.stop.lever=.24;
+        j.tick(.09,{});
+        j.stop.lever=j.stop.guide(j.run);
+        for(int n=0;n<400&&!j.stop.finished;n++)j.tick(.1,{});
+        assert(j.atPlatform()&&std::abs(j.run.position-j.stop.target)<.06);
+    }
+    std::cout<<"All models, variable pressure, prediction, stop protection, retry and timing passed\n";
+}
 int main(){
     checkInstruments();
     checkCorridor();
     checkCrossing();
     checkTrainworks();
+    checkApproach();
     checkVerticalLook();
     checkCompany();
     checkFleet();

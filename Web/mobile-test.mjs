@@ -8,6 +8,7 @@ import { postcardTest } from './postcard-test.mjs';
 import { industryTest } from './industry-test.mjs';
 import { setoTest } from './seto-test.mjs';
 import { worksTest } from './works-test.mjs';
+import { stoppingTest } from './stopping-test.mjs';
 import { chromium, webkit } from 'playwright-core';
 import { launch } from './launch.mjs';
 
@@ -500,6 +501,7 @@ try {
       await industryTest(browser, url, engine.name());
       await setoTest(browser, url, engine.name());
       await worksTest(browser, url, engine.name());
+      await stoppingTest(browser, url, engine.name());
     } finally {
       await browser.close();
     }

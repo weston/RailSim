@@ -6,6 +6,8 @@ The [Japan campaign](Docs/Japan.md) starts with an N700S running between Tokyo a
 
 ![An in-game N700S crossing the tea fields below Mount Fuji](Docs/Captures/Tokaido-Fuji.jpg)
 
+**Try the last 210 metres.** Tap **Challenge** on the Tokyo–Osaka service. Take the controls, slide the brake into the green band, then ease off when the second target appears. Hit the diamond within 25 cm to earn three stars, ¥6 million and a unit of rail. You can retry before keeping a run.
+
 **Cross to Shikoku.** Tap **Mt Fuji → Seto** on your first train. Take the Shinkansen west or start with a freight line through Kobe. **Save up** shows when ticket and cargo earnings will pay for the order. Build to Okayama, then open the line to Takamatsu and photograph the 285 Sunrise at sunset.
 
 ![Great Seto Bridge and the Sunrise service in the browser game](Docs/Captures/Seto-Sunrise.jpg)

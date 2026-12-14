@@ -132,6 +132,26 @@ export function studio(ctx, bank = {}) {
   return {
     add,
     motor: motor.input,
+    cue(notes, time = ctx.currentTime) {
+      for (const [i, pitch] of notes.entries()) {
+        const at = time + 0.115 * i;
+        for (const [frequency, gain] of [
+          [pitch, 0.088],
+          [pitch * 2.006, 0.023],
+          [pitch * 3.01, 0.008],
+        ]) {
+          const voice = ctx.createOscillator(),
+            env = ctx.createGain();
+          voice.frequency.value = frequency;
+          env.gain.setValueAtTime(0, at);
+          env.gain.linearRampToValueAtTime(gain, at + 0.009);
+          env.gain.exponentialRampToValueAtTime(0.00003, at + 0.59);
+          voice.connect(env).connect(limiter);
+          voice.start(at);
+          voice.stop(at + 0.6);
+        }
+      }
+    },
     quiet(time = ctx.currentTime) {
       if (playing) main.gain.setTargetAtTime(0, time, 0.009);
       playing = false;
@@ -234,6 +254,9 @@ export function audio(core, models) {
     unlock,
     stop,
     park,
+    cue(notes) {
+      if (mix && !muted && !document.hidden) mix.cue(notes);
+    },
     get muted() {
       return muted;
     },

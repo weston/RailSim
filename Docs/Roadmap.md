@@ -2,6 +2,8 @@
 
 ## Playable now
 
+Every running service in Japan can offer a station stop challenge. A driver can retry the approach with the same booking, earn construction funds and rail, then step out or continue to the next stop. The company saves personal bests per station.
+
 The Japan campaign opens a walkable factory with a skippable assembly sequence for all 48 models. The 18 km test line measures acceleration, speed and braking. Players can compare stored runs or return to an open purchase.
 
 The Seto trip links company growth to a new playable location. Choose between expanding through Kobe and building the Shinkansen to Okayama, review a savings forecast, then take the Sunrise over the Inland Sea. The browser includes six distinct spans, a second road deck, moving ships, island communities and a sunset postcard.

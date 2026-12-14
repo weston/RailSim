@@ -1,5 +1,13 @@
 # Architecture and design
 
+## Platform approach
+
+`Web/scenic.js` uses the same isolated forecast for scenic trips and approaching a clear platform. It checks the original save again before committing. A version 3 checkpoint holds the booking, driver, position and speed at the start of the challenge. The world stays at that checkpoint until the driver hands back control or keeps the run. The currently held fare remains unpaid until normal arrival.
+
+`Core/Approach.cpp` integrates a ramp in deceleration at 120 Hz. The same integral predicts distance at a given pressure, including cases where the wheels stop while the brakes are taking effect. For the first target, it solves in a frame moving at the desired platform speed. A bounded search finds the pressure for each target. A short precision band expands the last few metres of error for touch. Auto intervenes when a safe stop is out of reach. This is a game model of a level platform with a fixed entry speed.
+
+Station records store signed centimetres, model, service edge, direction and clock. The score preview is pure. Keeping a result pays the difference in stars and completes the booked arrival in one save when stopped at the platform. An early stop continues with the regular automatic driver. Retries reset physical state alone.
+
 ## Assembly hall and proving ground
 
 `Core/Trainworks.cpp` builds the hall, deck and reusable machinery in metres. A `Corridor` flag substitutes the straight approach with an inspection walk and ramp for the first part of a test trip. `buildCar` can separate the bogie frame from the shell. The browser parents the existing animated axles to that frame. The lift subtracts body height from the truck transform until the car settles. The closing clamps, paint, gate, sparks, machine audio and camera cuts share a scrub clock in `Web/works-motion.js`. The factory instantiates reusable parts and uses a reflected camera for selected objects on the resin floor.

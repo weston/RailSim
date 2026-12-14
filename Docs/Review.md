@@ -1,5 +1,13 @@
 # Build review · Aobane
 
+## Precision stops · December 2026
+
+The [Osaka approach](Captures/Precision-Osaka.jpg) shows the N700S braking in the Chrome build. The black rings, plates and off-track cantilever take their visual cues from the [Nagoya example](https://isok.jp/rail/term/term_re/stoppos.htm) and [Japanese railway signage](https://www.hoan-supply.co.jp/products/railway/). The diamond, companion square and their placement are simplified for play. The game uses fictional scoring tolerances. The cab surround still needs trim, reflected light and surface detail.
+
+The first timing pass caught a 150 ms interval at the first input. The build now renders a frame before showing the lever. Two passes of `VIEW=arrival REPEATS=2 Scripts/web.sh profile` on the development M4 took 1.89 and 1.27 seconds to reach the controls at 2560 × 1440. Chrome recorded 240 frame intervals per phase for station entry, brake release and the final alignment. All six samples had a 16.7–16.8 ms 95th percentile and a maximum of 16.8 ms.
+
+Touch tests in Chrome and WebKit tried an early stop, a retry, rotation, a reload, a three-star arrival and automatic hand-off on the way back. Desktop tests used keyboard events and an emulated standard gamepad. Physical iOS devices and physical controllers remain untested.
+
 ## Trainworks · December 2026
 
 The [assembly hall](Captures/Trainworks.jpg) and [welding shot](Captures/Trainworks-welding.jpg) are real-time renders from the N700S test in Chrome. [Nippon Sharyo’s production photographs](https://www.n-sharyo.co.jp/business/tetsudo/making/maiking.htm) informed the wheel installation, underframe details, overhead lifting gear and industrial palette. The model and textures are original or use existing licensed materials. The photographs are reference only.

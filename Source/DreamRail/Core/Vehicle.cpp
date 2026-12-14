@@ -515,8 +515,11 @@ void truckFrame(Model& m,double cx){
             m.tube(Iron,{x,k*.87,.43},{x,k*1.147,.43},.177,18);
             m.tube(Alloy,{x,k*1.146,.43},{x,k*1.18,.43},.155,18);
             m.tube(Iron,{x,k*1.18,.43},{x,k*1.196,.43},.091,12);
-            for(int j=0;j<6;j++){
-                V p{x+.124*std::cos(j*pi/3),k*1.179,.43+.124*std::sin(j*pi/3)};
+            // Exact symmetry across the cover. Avoid platform-dependent
+            // rounding of sin/cos at multiples of sixty degrees.
+            constexpr double z=.124*.86602540378443864676;
+            for(V bolt:{V{.124,0,0},V{.062,0,z},V{-.062,0,z},V{-.124,0,0},V{-.062,0,-z},V{.062,0,-z}}){
+                V p=V{x,k*1.179,.43}+bolt;
                 m.tube(Silver,p,p+V{0,k*.023,0},.017,6);
             }
             m.beam(Alloy,{x,k*1.112,.326},{cx+end*.48,k*1.112,.448},.065,.076);

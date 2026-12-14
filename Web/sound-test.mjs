@@ -66,6 +66,19 @@ export function tunnelChecks(models) {
 }
 
 export async function soundChecks(page) {
+  const cue = await page.evaluate(async () => {
+    const { studio } = await import('./soundscape.js');
+    const ctx = new OfflineAudioContext(2, 44100 * 2, 44100);
+    const mix = studio(ctx, {});
+    mix.quiet();
+    mix.cue([988, 740], 0.05);
+    mix.cue([554, 659, 831, 1109], 0.86);
+    const samples = (await ctx.startRendering()).getChannelData(0);
+    const level = (a, b) =>
+      samples.subarray(a * 44100, b * 44100).reduce((v, x) => Math.max(v, Math.abs(x)), 0);
+    return [level(0.05, 0.5), level(0.86, 1.6), level(1.94, 2)];
+  });
+  assert.ok(cue[0] > 0.04 && cue[0] < 0.8 && cue[1] > 0.04 && cue[1] < 0.8 && cue[2] === 0);
   const result = await page.evaluate(async () => {
     const { soundBank, studio } = await import('./soundscape.js');
     const { perspective } = await import('./acoustics.js');

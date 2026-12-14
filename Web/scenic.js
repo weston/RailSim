@@ -1,6 +1,7 @@
 import { Network, DAY } from './network.js';
 import { ahead, progress } from './dispatch.js';
 import { placeById, tours } from './landmarks.js';
+import { entryDistance, entrySpeed } from './stopping.js';
 
 export function trainsAt(g, id) {
   const spot = placeById(id);
@@ -17,26 +18,37 @@ export function forecast(g, home, slot, id) {
   const spot = placeById(id);
   const t = g.byId.get(home)?.fleet[slot];
   if (!spot || !t || !tours(t, spot) || g.s.resume) return null;
+  return passage(g, home, slot, spot);
+}
+
+export function approach(g, home, slot) {
+  if (!g.byId.get(home)?.fleet[slot] || g.s.resume) return null;
+  return passage(g, home, slot, null);
+}
+function passage(g, home, slot, spot) {
   const before = g.save();
   const sim = new Network(g.models);
   if (!sim.restore(before)) return null;
   const train = sim.byId.get(home).fleet[slot];
-  const route = sim.routes[spot.edge];
   for (let wait = 0; wait <= DAY * 5; wait++) {
-    if (!train.waiting && train.edge === spot.edge) {
-      const position = train.reverse ? route.km - spot.km : spot.km;
+    if (!train.waiting && (!spot || train.edge === spot.edge)) {
+      const route = sim.routes[train.edge];
+      const position = !spot ? route.km - entryDistance / 1000 : train.reverse ? route.km - spot.km : spot.km;
       const x = position / route.km;
       if (progress(train) <= x && Math.floor(x * train.duration) === train.ticks) {
         const bound = ahead(sim, train)?.limit ?? route.km * 1000;
-        if (bound >= position * 1000) {
-          const speed = Math.min(
-            sim.limit(route),
-            sim.models[train.model].speed,
-            Math.sqrt((bound - position * 1000) * 1.45) * 3.6,
-          );
+        if (bound >= (spot ? position : route.km) * 1000) {
+          const speed = !spot
+            ? entrySpeed
+            : Math.min(
+                sim.limit(route),
+                sim.models[train.model].speed,
+                Math.sqrt((bound - position * 1000) * 1.45) * 3.6,
+              );
           Object.assign(train, { precise: x, speed, restricted: false });
           return {
-            id,
+            id: spot?.id ?? 'stop',
+            edge: train.edge,
             home,
             slot,
             before,

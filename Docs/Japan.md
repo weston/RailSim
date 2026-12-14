@@ -8,6 +8,16 @@ You own an N700S on the Tokaido Shinkansen between Tokyo and Osaka. The crew is 
 
 ![Campaign overview in Chrome](Captures/Japan.jpg)
 
+## Station stops
+
+**Challenge** on a running service opens its next clear station approach. **Goals → Stop challenge** uses your first train. Check the destination, time and projected change to company funds. Going back costs nothing. **Advance & drive** runs the railway up to the approach, including other trains and their fares.
+
+1. The cab starts paused at 54 km/h. Tap or drag the brake lever to the green band. Try to enter the station at 30 km/h.
+2. Listen for two notes. Move to the new target and watch the forecast in metres. Add brake if you would go past the diamond. Ease off if you are stopping short.
+3. **Retry** gives you the same train and passengers. **Keep run** saves your best stop and finishes the delivery. **Auto** can take over without a score. Loading an interrupted challenge puts you back at the first target.
+
+One star takes a stop within three metres. Two take one metre and three take 25 cm. Each new star at a station pays ¥2 million. The third also earns one rail. Reaching the same station from another line can improve the record. Each reward pays only once. **Goals** lists your best stops, the trains that set them and their distances.
+
 ## Train factory
 
 Open **Trains → Train factory** or choose **Watch it built & try it** on a train order. Tap a picture. You can pause, drag the timeline to inspect the machinery or press **Skip**. Your company pauses for the visit and pays nothing. Leaving an order for the test keeps that train selected when you return.

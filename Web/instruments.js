@@ -65,8 +65,8 @@ export function paintPanel(canvas, state = {}) {
     text(speed, 107, 86, 62, light, 'right', 99);
     text('km/h', 116, 85, 14, dim);
     rect(171, 32, 74, 57, '#002b35');
-    text('LIMIT', 208, 48, 12, green, 'center');
-    text(limit || '—', 208, 80, 29, green, 'center');
+    text(state.stop ? 'TARGET' : 'LIMIT', 208, 48, 12, green, 'center');
+    text(state.stop ? (state.stop.entryKph < 0 ? 30 : 0) : limit || '—', 208, 80, 29, green, 'center');
     const braking = rate < -0.09;
     rect(10, 102, 236, 13, '#28394a');
     rect(128, 102, Math.min(1, Math.max(-1, rate / 1.35)) * 117, 13, braking ? amber : green);
@@ -78,7 +78,26 @@ export function paintPanel(canvas, state = {}) {
   });
   display(1, '運行   ROUTE', code, () => {
     text(to, 12, 57, 26, light, 'left', 145);
-    const remaining = d - km;
+    if (state.stop) {
+      const q = state.stop;
+      text(
+        Math.abs(q.remaining).toFixed(Math.abs(q.remaining) < 10 ? 1 : 0) + ' m',
+        246,
+        56,
+        18,
+        amber,
+        'right',
+        95,
+      );
+      rect(10, 78, 236, 12, '#28394a');
+      rect(10, 78, q.pressure * 236, 12, amber);
+      const x = 10 + 236 * q.guide;
+      rect(x - 3, 72, 6, 24, green);
+      text('BRAKE', 10, 123, 15, dim);
+      text(Math.round(q.pressure * 100) + '%', 246, 123, 18, light, 'right');
+      return;
+    }
+    const remaining = state.arrived ? 0 : d - km;
     text(
       remaining < 1 ? Math.round(remaining * 1000) + ' m' : remaining.toFixed(1) + ' km',
       246,

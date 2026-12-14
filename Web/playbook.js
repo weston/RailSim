@@ -42,7 +42,8 @@ export function controls(l, i, labels = true) {
   if (t.waiting) return btn('depart:' + l.id + ':' + i, icon('clock') + ' Run until departure', 'jp-flat');
   return `<div class="jp-actions jp-ride">${btn('drive:' + i + ':' + l.id, icon('cab') + ' Drive', 'jp-primary')}
     ${btn('ride:' + i + ':' + l.id, icon('seat') + ' Ride')}
-    ${labels ? btn('board:' + i + ':' + l.id, icon('walk') + ' Board') : ''}</div>`;
+    ${labels ? btn('board:' + i + ':' + l.id, icon('walk') + ' Board') : ''}
+    ${btn('challenge:' + l.id + ':' + i, icon('star') + ' Challenge', 'jp-challenge')}</div>`;
 }
 export function cover(g, l, i = 0, compact = false, viewed = l) {
   if (!l.fleet.length) {

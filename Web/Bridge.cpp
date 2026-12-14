@@ -93,12 +93,43 @@ val status() {
             {"trace",trace}
         }));
     }
+    if(j.stop.active){
+        const auto& q=j.stop;
+        const bool entering=q.entryKph<0;
+        result.set("stop",object({
+            {"running",val(q.running)},{"finished",val(q.finished)},{"rescued",val(q.rescued)},
+            {"time",val(q.time)},{"pressure",val(q.lever)},{"guide",val(q.guide(j.run,0,entering))},
+            {"entryKph",val(q.entryKph)},{"remaining",val(q.target-j.run.position)},
+            {"error",val(entering?q.entryError(j.run,q.lever):q.projection(j.run,q.lever))}
+        }));
+    }
     return result;
 }
 
 bool command(std::string name, int n) {
     auto& c = play.company;
     auto& j = play.game;
+    if(j.stop.active){
+        if(name=="beginStop"&&!j.stop.finished)j.stop.running=true;
+        else if(name=="pressure"&&n>=0&&n<=10000&&!j.stop.finished){
+            // Stretch the last three metres of stopping precision across
+            // the green band. Fingertip motion still sets the exact aim.
+            bool approach=j.stop.entryKph<0;
+            double guide=j.stop.guide(j.run,0,approach);
+            double f=(n*.0001-guide)/.04625;
+            j.stop.lever=std::abs(f)<1?
+                j.stop.guide(j.run,-f*std::abs(f)*(approach?3.8:2.9),approach):n*.0001;
+        }
+        else if(name=="retryStop"){
+            j.stop.reset(j.run);
+            corridor.base=std::floor(j.run.position/160)*160.;
+            j.change(View::Driver);
+        }else if(name=="dock"){
+            j.stop.active=false;
+            j.run.automatic=!j.atPlatform();
+        }else return false;
+        return true;
+    }
     if (midori && name=="leave")return j.stepOut();
     if (midori && name=="warp" && (n==1 || n==8 || n==32 || n==96)){
         timeScale=n;return true;
@@ -459,6 +490,10 @@ bool useRoute(val args){
             j.foot={4.76,5.88,platform};
             j.yaw=-2.697;j.tilt=-.076;
         }
+    }
+    if(!args["approach"].isUndefined()&&args["approach"].as<bool>()){
+        if(!j.onboard||j.view!=View::Driver||
+           !j.stop.begin(j.train,j.run,j.train.freight()?j.freightTonnes:0,&corridor))return false;
     }
     corridor.base=std::floor(j.run.position/160)*160.;
     return true;

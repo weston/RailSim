@@ -97,6 +97,8 @@ export async function createScene(canvas, core, catalog, progress) {
       freight: s.design.freight,
       cars: s.design.cars,
       speed: s.speed,
+      stop: s.stop,
+      arrived: s.shift?.done,
       auto: s.auto,
       open: s.openDoor,
       acceleration: s.acceleration,

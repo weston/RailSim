@@ -4,6 +4,8 @@
 
 ## Playing
 
+Choose **Challenge** on an active train for a [station stop](Japan.md#station-stops). Tap or slide to set the brake. Left and right adjust it from the keyboard or a standard gamepad. **R** retries, **A** hands over to Auto, **Enter** starts or keeps a run and **Esc** returns to the map. On a gamepad use the top face button to retry, the bottom button to start or finish and the right button to leave.
+
 **Trains → Train factory** opens [assembly and speed trials](Japan.md#train-factory). Pick a model, then tap **Run test** after assembly for an automatic ride. You can drag the timeline or press Space to pause, Enter to skip and Escape to return. Choose **Board** to drive yourself.
 
 The camera on the opening train card starts a [photo trip](Japan.md#a-trip-to-mount-fuji). You can also open **Goals → Postcards** and tap a destination. [Mount Fuji on a daytime run](Captures/Tokaido-Fuji.jpg) shows the image saved by the shutter.
@@ -91,6 +93,7 @@ Run from the repository root in Bash on a Mac with Git, Python 3 and curl. The b
 | `VIEW=aisle Scripts/web.sh profile` | Checks 1440p frame timing while looking down a full N700S carriage |
 | `VIEW=yard Scripts/web.sh profile` | Visits a working steelworks at 1440p and measures day, sunset, night and rain |
 | `VIEW=factory Scripts/web.sh profile` | Measures up to 110 frames in each of five moving assembly shots at 1440p |
+| `VIEW=arrival Scripts/web.sh profile` | Measures entry, pressure change and final alignment in the Osaka driver challenge at 1440p |
 | `VIEW=fuji Scripts/web.sh profile` | Measures the same speeds starting by the Shizuoka tea fields and continuing through tunnel transitions |
 | `Scripts/web.sh package` | Creates a single portable `BuildLocal/DreamRail.html` |
 | `Scripts/web.sh test` | Runs the Japan campaign, Midori, driving, rendering and save tests in installed Google Chrome |

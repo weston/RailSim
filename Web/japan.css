@@ -2939,3 +2939,192 @@ button.jp-primary {
     font-size: 12px;
   }
 }
+
+#japan .jp-ride .jp-challenge {
+  color: #694413;
+  background: #fff0bc;
+  flex: 1.45;
+  border-color: #f4d881;
+}
+#japan .jp-ride .jp-challenge svg {
+  fill: #ffc63d;
+}
+#japan .jp-ride {
+  gap: 5px;
+}
+#japan .jp-ride button {
+  padding-inline: 5px;
+  gap: 4px;
+}
+@media (max-width: 1090px) {
+  #japan .jp-ride:has(button:nth-child(4)) button {
+    font-size: 13px;
+  }
+  #japan .jp-ride:has(button:nth-child(4)) button svg {
+    display: none;
+  }
+}
+#station-briefing {
+  width: min(412px, 94vw);
+  max-height: 92dvh;
+  overflow: auto;
+  padding: 19px;
+  background: #f4f9fa;
+  border: none;
+  margin: auto;
+  border-radius: 24px;
+  box-shadow: 0 24px 70px #04162161;
+}
+#station-briefing::backdrop {
+  background: #04182399;
+  backdrop-filter: blur(5px);
+}
+#station-briefing h2 {
+  font-size: clamp(21px, 4vw, 26px);
+}
+#station-briefing small,
+.station-best small {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: #476474;
+  margin-top: 4px;
+}
+.station-poster {
+  height: clamp(90px, 23vh, 174px);
+  overflow: hidden;
+  position: relative;
+  margin-top: 13px;
+  border-radius: 16px;
+}
+.station-poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.station-poster > span {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  color: #fff;
+  font-size: 21px;
+  padding: 16px;
+  background: linear-gradient(#03142101 22%, #011c2cea);
+}
+#station-briefing .station-poster small {
+  color: #e8f3ff;
+  font-weight: 650;
+}
+.station-rule,
+.station-stars,
+.station-best,
+.stop-stars {
+  display: flex;
+  align-items: center;
+}
+.station-rule {
+  margin: 18px 0;
+  gap: 13px;
+}
+.station-rule strong {
+  font-size: 17px;
+}
+#station-briefing .mark {
+  width: 43px;
+  height: 43px;
+  flex: none;
+}
+#japan .stop-link .mark {
+  width: 24px;
+  height: 24px;
+}
+.station-stars {
+  background: #e7f0f3;
+  padding: 11px 4px;
+  border-radius: 13px;
+}
+.station-stars > span {
+  flex: 1;
+  text-align: center;
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+}
+.stop-stars {
+  gap: 3px;
+  color: #728695;
+}
+.stop-stars span {
+  display: flex;
+}
+.stop-stars svg {
+  width: 19px;
+  height: 19px;
+}
+.stop-stars .earned svg {
+  fill: #ffc343;
+  stroke: #bf790a;
+}
+.station-reward {
+  color: #196759;
+  font-size: 13px;
+  font-weight: 650;
+  text-align: center;
+  margin: 12px 0;
+}
+.station-best,
+.station-pay {
+  margin-bottom: 12px;
+  padding: 11px 0 2px;
+  border-top: 1px solid #15364414;
+  justify-content: space-between;
+}
+.station-pay {
+  font-size: 14px;
+  font-weight: 650;
+}
+.station-pay span + span {
+  text-align: right;
+}
+#station-briefing .jp-actions button {
+  min-height: 48px;
+}
+#station-briefing button[data-stop='take'] {
+  flex: 2;
+}
+@media (max-height: 500px) and (min-width: 640px) {
+  #station-briefing[open] {
+    width: min(800px, 92vw);
+    display: grid;
+    grid-template-columns: 4fr 5fr;
+    column-gap: 18px;
+    align-items: center;
+  }
+  #station-briefing > div:nth-child(1) {
+    grid-area: 1/1;
+  }
+  #station-briefing .station-poster {
+    grid-area: 2/1/4/2;
+    height: 120px;
+  }
+  #station-briefing .station-rule {
+    grid-area: 1/2;
+    margin: 4px 0 10px;
+  }
+  #station-briefing .station-stars {
+    grid-area: 2/2;
+  }
+  #station-briefing .station-reward {
+    grid-area: 3/2;
+  }
+  #station-briefing .station-pay {
+    grid-area: 4/1;
+    margin: 0;
+    border: none;
+  }
+  #station-briefing .jp-actions {
+    grid-area: 4/2;
+  }
+}

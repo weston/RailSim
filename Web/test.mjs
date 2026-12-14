@@ -1,6 +1,7 @@
 // Runs the public distribution on an isolated loopback port with a fresh browser profile.
 import { campaignTest } from './campaign-test.mjs';
 import { soundChecks } from './sound-test.mjs';
+import { stopInputTest } from './stopping-test.mjs';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
@@ -46,6 +47,7 @@ try {
   await ready();
   console.log('Startup to Japan map:', Date.now() - start, 'ms');
   await soundChecks(page);
+  await stopInputTest(browser, url);
   await campaignTest(page, shot);
   await page.locator('[data-j="fleet"]').first().click();
   await page.locator('[data-j="midori"]').click();

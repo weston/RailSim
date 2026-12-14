@@ -85,6 +85,41 @@ void vault(Model& m,const Frame& f,bool twin,int bay){
         if(i%5==1)m.beam(Light,arch(i,.68,-.135),arch(i,7.21,-.135),.09,.055);
     }
 }
+void stoppingMark(Model& m,const Frame& f){
+    // Cantilever from the fence to leave the entire walking route clear.
+    // The diamond and square face the approaching driver from the left.
+    auto p=[&](double x,double y,double z){return f.point({x,y,z});};
+    m.tube(Zinc,p(0,6.36,1.31),p(0,6.36,3.76),.069,12);
+    for(double z:{1.61,2.38,3.69})m.tube(Iron,p(0,6.36,z),p(0,6.36,z+.091),.083,12);
+    auto bend=[&](int n){const double a=pi*n/20.;return p(0,6.05+.31*std::cos(a),3.76+.31*std::sin(a));};
+    for(int i=0;i<10;i++)m.tube(Zinc,bend(i),bend(i+1),.064,10);
+    m.tube(Zinc,bend(10),p(0,2.04,4.07),.064,12);
+    m.tube(Alloy,p(0,6.34,3.38),p(0,4.92,4.07),.044,10);
+    for(int j=0;j<2;j++){
+        const double y=2.04+.67*j;
+        const V c=p(-.113,y,4.07);
+        auto plate=[&](Surface material,double size,double x){
+            auto corner=[&](int n){
+                const double t=(n*.5+.25*j)*pi;
+                return c+f.forward*x+(f.left*std::sin(t)+f.up*std::cos(t))*size;
+            };
+            m.quad(material,corner(0),corner(1),corner(2),corner(3));
+        };
+        m.beam(Iron,p(-.068,y,3.831),p(-.068,y,4.298),.079,.14);
+        plate(Iron,j?.39:.411,0);
+        plate(j?Linen:Yellow,j?.357:.389,-.005);
+        for(int k=0;k<36;k++){
+            auto ring=[&](int i,double r){
+                const double theta=i*pi/18;
+                return c+f.forward*(-.009)+(f.left*std::cos(theta)+f.up*std::sin(theta))*r;
+            };
+            m.quad(Seal,ring(k,.136),ring(k,.211),ring(k+1,.211),ring(k+1,.136));
+        }
+        for(int side:{-1,1})
+            m.tube(Alloy,p(-.125,y,4.07+.229*side),p(-.109,y,4.07+.229*side),.011,6);
+    }
+    m.beam(Yellow,p(0,1.847,1.299),p(0,2.274,1.299),.168,.011);
+}
 }
 void buildPlatform(Model& m,double end,double offset,Surface sign,const Corridor* path){
     auto line=[&](double d){
@@ -153,5 +188,6 @@ void buildPlatform(Model& m,double end,double offset,Surface sign,const Corridor
     }
     Frame door=line(end+(path?path->boarding:-12.6));
     graphic(m,door.point({0,3.41,1.278}),door.forward*(-.992),door.left*(-.248),boarding);
+    if(path&&end>0)stoppingMark(m,line(end-1.));
 }
 }

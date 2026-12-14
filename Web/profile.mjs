@@ -18,10 +18,23 @@ const fuji = process.env.VIEW === 'fuji';
 const yard = process.env.VIEW === 'yard';
 const seto = process.env.VIEW === 'seto';
 const works = process.env.VIEW === 'factory';
+const arrival = process.env.VIEW === 'arrival';
 const output =
   'BuildLocal/' +
   engine.name() +
-  (cabin ? '-aisle' : fuji ? '-fuji' : yard ? '-yard' : seto ? '-seto' : works ? '-factory' : '') +
+  (cabin
+    ? '-aisle'
+    : fuji
+      ? '-fuji'
+      : yard
+        ? '-yard'
+        : seto
+          ? '-seto'
+          : works
+            ? '-factory'
+            : arrival
+              ? '-arrival'
+              : '') +
   '-frames';
 const report = [];
 try {
@@ -77,7 +90,11 @@ try {
         await click('[data-j="yard"]');
       }
       const start = performance.now();
-      if (works) {
+      if (arrival) {
+        await click('[data-j="challenge:0:0"]');
+        await click('[data-stop=take]');
+        await p.locator('#braking[data-phase=ready]').waitFor({ timeout: 60000 });
+      } else if (works) {
         await click('[data-j="fleet"]');
         await click('[data-j="trainworks"]');
         await click('[data-j="make:3"]');
@@ -91,14 +108,14 @@ try {
         await click('#coach-plan [data-car="1"]');
         await click('#coach-plan [data-seat="37"]');
         await click('[data-action="view"][data-value="0"]');
-      } else if (!yard && !works) await click('[data-action="view"][data-value="3"]');
-      if (!yard && !works) {
+      } else if (!yard && !works && !arrival) await click('[data-action="view"][data-value="3"]');
+      if (!yard && !works && !arrival) {
         await click('[data-action="auto"]');
         await p.waitForFunction(
           (threshold) => document.getElementById('kph')?.textContent > threshold,
           seto ? 92 : 200,
         );
-      } else if (!works) await p.locator('#speed').waitFor();
+      } else if (!works && !arrival) await p.locator('#speed').waitFor();
       const timeToPlay = Math.round(performance.now() - start);
       const actual = await p.evaluate(() => {
         const gl = document.getElementById('world').getContext('webgl2');
@@ -107,17 +124,19 @@ try {
       assert.deepEqual(actual, [2560, 1440]);
       const row = {
         iteration: i,
-        camera: works
-          ? 'Assembly'
-          : cabin
-            ? 'aisle'
-            : fuji
-              ? 'Fuji chase'
-              : yard
-                ? 'Tokyo works'
-                : seto
-                  ? 'Seto crossing'
-                  : 'chase',
+        camera: arrival
+          ? 'Osaka approach'
+          : works
+            ? 'Assembly'
+            : cabin
+              ? 'aisle'
+              : fuji
+                ? 'Fuji chase'
+                : yard
+                  ? 'Tokyo works'
+                  : seto
+                    ? 'Seto crossing'
+                    : 'chase',
         browser: browser.version(),
         size: actual,
         timeToPlay,
@@ -125,14 +144,26 @@ try {
         speeds: {},
       };
       const shots = { hall: 0, arc: 3.35, axles: 7.65, coat: 11.84, open: 15.26 };
-      for (const rate of works
-        ? Object.keys(shots)
-        : yard
-          ? ['Day', 'Sunset', 'Night', 'Rain']
-          : [1, 8, 32, 96]) {
+      for (const rate of arrival
+        ? ['entry', 'stop', 'mark']
+        : works
+          ? Object.keys(shots)
+          : yard
+            ? ['Day', 'Sunset', 'Night', 'Rain']
+            : [1, 8, 32, 96]) {
         const control = yard ? 'sky' : 'warp',
-          value = yard || works ? rate : rate + '×';
-        if (works) {
+          value = yard || works || arrival ? rate : rate + '×';
+        if (arrival) {
+          if (rate === 'mark')
+            await p.waitForFunction(
+              () => parseFloat(document.querySelector('#braking .remain').textContent) < 16,
+            );
+          else {
+            await p.locator('#braking[data-step="' + rate + '"]').waitFor();
+            const area = await p.locator('.brake-range').boundingBox();
+            await p.mouse.click(area.x + area.width * 0.5, area.y + area.height * 0.5);
+          }
+        } else if (works) {
           await p.locator('#assembly-tour input').evaluate((el, t) => {
             el.value = t;
             el.dispatchEvent(new Event('input'));
@@ -173,9 +204,9 @@ try {
               route: document.getElementById('travel').textContent,
             };
           },
-          works ? Math.min(110, frames) : frames,
+          works ? Math.min(110, frames) : arrival ? Math.min(240, frames) : frames,
         );
-        if (!works)
+        if (!works && !arrival)
           assert.equal(
             await p
               .locator('[data-action="' + control + '"]')
@@ -188,6 +219,7 @@ try {
         console.log(engine.name(), i, value, JSON.stringify(result));
         await p.screenshot({ path: output + '-' + rate + 'x.jpg', quality: 92 });
       }
+      if (arrival) await p.locator('#braking .stop-stars[data-stars="3"]').waitFor();
       assert.deepEqual(errors, []);
       report.push(row);
       await writeFile(output + '.json', JSON.stringify(report, null, 2) + '\n');

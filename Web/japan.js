@@ -60,6 +60,8 @@ import { savingUp } from './saving-up.js';
 import { testTrip } from './production.js';
 import { finishTrial, trialTime, kindsTested } from './trials.js';
 import { scorecard } from './scorecard.js';
+import { stopBriefing, leaderboard } from './station-game.js';
+import { rateStop, acceptStop } from './stopping.js';
 const pathText = (legs) => [legs[0].from, ...legs.map((v) => v.to)].join(' → ');
 const $ = (id) => document.getElementById(id);
 
@@ -159,6 +161,15 @@ export function createJapan(catalog, enter, notice, midori) {
     render();
   });
   const resume = document.createElement('dialog');
+  const briefing = stopBriefing(root, game, (t, plan) => {
+    fraction = 0;
+    waitingFor = null;
+    list();
+    homeLine = plan.home;
+    slot = plan.slot;
+    atlas.focus(routes[t.edge]);
+    visit(t, 'drive', { view: 1, approach: true });
+  });
   resume.id = 'jp-resume';
   resume.setAttribute('aria-label', 'Continue journey');
   root.append(resume);
@@ -225,12 +236,12 @@ export function createJapan(catalog, enter, notice, midori) {
   }
   function resumeCard() {
     if (!game.s.resume || resume.open) return;
-    const { home, slot, platform, auto } = game.s.resume;
+    const { home, slot, platform, auto, approach } = game.s.resume;
     const t = game.byId.get(home).fleet[slot],
       r = routes[t.edge];
     resume.innerHTML = `<h2>Continue your journey?</h2>
       ${img(models[t.model])}
-      <h3>${stopsFor(r, t)}</h3><p>${models[t.model].title} · ${platform ? 'On the platform' : auto ? 'Auto' : 'Driving'}</p>
+      <h3>${stopsFor(r, t)}</h3><p>${models[t.model].title} · ${approach ? 'Stop challenge' : platform ? 'On the platform' : auto ? 'Auto' : 'Driving'}</p>
       ${bar(t.precise ?? t.ticks / t.duration)}
       <div class="jp-actions jp-gap">${btn('leave', icon('map') + ' Map') + btn('resume', icon('rail') + ' Continue', 'jp-primary')}</div>`;
     resume.showModal();
@@ -1076,6 +1087,7 @@ export function createJapan(catalog, enter, notice, midori) {
       <p>${game.s.won ? 'Day ' + game.s.won + ' · Keep building to open every line.' : 'Reach all three stars and meet both transport goals. Take as long as you like.'}</p>
       <div class="jp-box">${game.targets.map(([name, value, max]) => pair(name, value >= max ? '✓' : max === 1 ? 'Not linked' : n(value) + ' / ' + n(max)) + bar(value, max)).join('')}</div>
       ${album(game)}
+      ${leaderboard(game)}
       <div class="jp-caption">Company records</div>
       ${Object.entries(measures)
         .map(([key, [title, unit]]) => {
@@ -1281,6 +1293,9 @@ export function createJapan(catalog, enter, notice, midori) {
     const l = route && game.byId.get(route.id),
       t = l?.fleet[i];
     switch (cmd) {
+      case 'challenge':
+        if (!briefing.show(i, Number(index))) toast('No clear approach yet');
+        return;
       case 'works':
         showWorks(arg);
         break;
@@ -1777,6 +1792,7 @@ export function createJapan(catalog, enter, notice, midori) {
       view: resuming?.view ?? (mode === 'drive' ? 1 : mode === 'ride' ? 2 : 0),
       platform: mode === 'board',
       auto: mode === 'ride',
+      approach: resuming?.approach,
       sky: resuming?.sky ?? 0,
       landmark: resuming?.landmark,
       yard: resuming?.yard,
@@ -1792,6 +1808,7 @@ export function createJapan(catalog, enter, notice, midori) {
       limit: game.limit(r),
       km: r.km,
       service: r.name,
+      approach: resuming?.approach,
       code: m.code,
       seed: r.id + 1,
       track: t.track,
@@ -1820,7 +1837,16 @@ export function createJapan(catalog, enter, notice, midori) {
     });
   }
   function tick(dt, shift, state) {
-    if (dialog.open || archive.active || resume.open || trips.active || yards.active || budget.active) return;
+    if (
+      dialog.open ||
+      briefing.open ||
+      archive.active ||
+      resume.open ||
+      trips.active ||
+      yards.active ||
+      budget.active
+    )
+      return;
     if (shift) {
       const t = shift.t;
       if (!shift.done) {
@@ -1967,6 +1993,26 @@ export function createJapan(catalog, enter, notice, midori) {
   return {
     leave,
     scores,
+    mark(shift, q) {
+      return rateStop(game, shift.t, q);
+    },
+    accept(shift, state) {
+      const result = acceptStop(game, shift.t, state.stop);
+      if (result.improved)
+        game.events.push(
+          result.station +
+            ' · ' +
+            result.stars +
+            ' stars' +
+            (result.cash ? ' · +' + money(result.cash) : '') +
+            (result.rail ? ' · +1 rail' : ''),
+        );
+      delete game.s.resume.approach;
+      delete shift.approach;
+      tick(0, shift, { ...state, auto: true });
+      if (state.position >= shift.km * 1000 - 2 && state.speed === 0) deliver(shift);
+      else save();
+    },
     finishTest(run, trial) {
       if (finishTrial(game, run.t.model, trial)) save();
       else notice('Could not save this test');
@@ -1989,6 +2035,7 @@ export function createJapan(catalog, enter, notice, midori) {
       if (
         dialog.open ||
         results?.open ||
+        briefing.open ||
         archive.active ||
         resume.open ||
         trips.active ||

@@ -293,6 +293,10 @@ void Journey::tick(double dt,Controls c){
     constexpr double step=1./120;
     while(remainder+1e-10>=step) {
         remainder-=step;time+=step;
+        if(stop.active){
+            stop.advance(run,step);
+            continue;
+        }
         if(view==View::Walk)walk(step,c);
         bool safe=onboard && !assist && (run.door==0 || foot.y<1.11);
         if(!safe){run.automatic=false;c.power=false;}
