@@ -235,15 +235,16 @@ const Spec& spec(int slot) {
     return slot>0 && slot<=play.company.count ? play.company.trains[slot-1].design : play.workshop().train;
 }
 
-val surfaces(int slot) {
+val palette(const Spec& design) {
     auto result=val::array();
     for (int id=0;id<Count;++id) {
-        auto s=material(Surface(id),spec(slot));
+        auto s=material(Surface(id),design);
         result.set(id,object({{"name",val(s.name)},{"rgb",val(s.rgb)},{"metal",val(s.metal)},
             {"rough",val(s.rough)},{"alpha",val(s.alpha)},{"glow",val(s.glow)},{"map",val(s.map)}}));
     }
     return result;
 }
+val surfaces(int slot) {return palette(spec(slot));}
 
 // Ask the route generator once, including the scenery visible beyond the
 // platforms. This costs no mesh builds and lets the first ride omit entire
@@ -415,10 +416,9 @@ struct Assembly {
 };
 std::array<Assembly,maxServices+1> assemblies;
 
-val assemble(int slot) {
-    if (!validSlot(slot)) return val::array();
-    auto& s=spec(slot);
-    auto& train=assemblies[slot];
+enum class Stage { Shuttle, Outing, Factory, Shop };
+val formation(const Spec& s,Assembly& train,Stage stage){
+    const bool shop=stage==Stage::Shop,oneWay=stage!=Stage::Shuttle,factory=stage==Stage::Factory;
     auto cars=val::array();
     auto plain=val::undefined(),powered=val::undefined();
     std::map<std::pair<Part,double>,val> wheelsets;
@@ -446,19 +446,29 @@ val assemble(int slot) {
                 moving.set(index++,wheelsets.at(key));
             }else moving.set(index++,mesh(part.mesh()));
         }
-        if (!i) moving.set(index++,mesh(buildDoor(s)));
-        const bool oneWay=play.game.line!=nullptr;
-        if (drivingCab(s,role,oneWay)) moving.set(index++,mesh(buildPointer()));
         auto& seats=train.seats[int(role)];
-        const bool chairs=!s.commuter() && !(s.splitLevel() && role==Car::Coach);
+        const bool chairs=!shop && !s.commuter() && !(s.splitLevel() && role==Car::Coach);
+        // Only lift the skirt for the front bogie in the inspection view.
+        const bool splitTrucks=factory || (shop && !i && s.bogieInset()>3.2 && !s.steam());
         Model trucks;
-        const bool factory=play.game.line&&play.game.line->provingGround;
-        auto body=buildCar(s,role,{.animatedWiper=true,.seats=&seats,.separateChairs=chairs,
-                                    .trucks=factory?&trucks:nullptr,.collector=collector,.oneWay=oneWay});
+        Doors doors;
+        auto body=buildCar(s,role,{.animatedWiper=!shop,.seats=shop?nullptr:&seats,.separateChairs=chairs,
+                                    .trucks=splitTrucks?&trucks:nullptr,.collector=collector,
+                                    .oneWay=oneWay,.doors=&doors});
+        for(int j=0;j<doorGroups(s,role);j++)moving.set(index++,mesh(doors[j]));
+        if (drivingCab(s,role,oneWay)) moving.set(index++,mesh(buildPointer()));
         auto item=object({{"body",mesh(body)},{"parts",moving},
                           {"chairs",val(chairs)},{"width",val(s.halfWidth()/1.65)}});
+        if(s.commuter()){
+            auto openings=val::array();
+            for(int j=0;j<localEntries(s);j++){
+                double x=localEntry(s,role,j);
+                openings.set(j,role==Car::Tail?x-s.length():-x);
+            }
+            item.set("entries",openings);
+        }
         if(i==0&&s.steam())item.set("driverRadius",steamLayout(s.series).radius);
-        if(factory){
+        if(splitTrucks){
             item.set("axles",int(gear.size()));
             item.set("trucks",mesh(trucks));
         }
@@ -479,7 +489,7 @@ val assemble(int slot) {
             item.set("sign",object({{"destination",place(board.center,board.width,board.height)},
                                     {"number",place(board.run,board.runWidth,board.runHeight)}}));
         }
-        if(!i && windscreen(s).reach>0.){
+        if(!shop && !i && windscreen(s).reach>0.){
             auto wipe=windscreen(s);
             item.set("sweep",object({{"bottom",val(wipe.bottom)},{"top",val(wipe.top)},
                 {"reach",val(wipe.reach*s.halfWidth()/1.65)},{"pair",val(wipe.pair)},
@@ -497,6 +507,56 @@ val assemble(int slot) {
         cars.set(i,item);
     }
     return cars;
+}
+val assemble(int slot) {
+    if (!validSlot(slot)) return val::array();
+    const auto* line=play.game.line;
+    return formation(spec(slot),assemblies[slot],!line?Stage::Shuttle:line->provingGround?Stage::Factory:Stage::Outing);
+}
+
+void movingFrames(Assembly& train,const Spec& s,int i,const Motion& run,bool oneWay){
+    auto role=roleOf(s,i);
+    for (auto& part:train.gear[int(role)]) train.frame(part.pose(run.position));
+    for(int j=0;j<doorGroups(s,role);j++)train.frame({doorPosition(s,run.door,j)});
+    if (!drivingCab(s,role,oneWay)) return;
+    V dial=speedDial(s,i!=0);
+    if (i) dial={-s.length()-dial.x,-dial.y,dial.z};
+    double sign=i?-1.:1.,angle=-speedAngle(run.speed,s);
+    train.frame({dial,{sign,0,0},{0,sign*std::cos(angle),std::sin(angle)},
+                      {0,-sign*std::sin(angle),std::cos(angle)}});
+}
+
+// The shop can examine an unowned train while a real ride is parked.
+// Never borrow an active slot, overwrite seat anchors or advance its clock.
+struct Exhibit {
+    Spec design;
+    Assembly train;
+};
+std::optional<Exhibit> exhibit;
+val showModel(int series){
+    exhibit.reset();
+    if(!known(Series(series)))return val::null();
+    auto& view=exhibit.emplace();
+    auto& s=view.design;
+    s=ridePreset(Series(series));
+    Model rail;
+    for(double y:{-.75,.75})railHead(rail,{{-s.trainLength()-65.,0,0}},{{65,0,0}},y);
+    return object({{"cars",formation(s,view.train,Stage::Shop)},{"surfaces",palette(s)},
+                   {"rail",mesh(rail)},{"clip",mesh(buildFastening())},{"spacing",val(tieSpacing)},
+                   {"length",val(s.trainLength())},{"nose",val(s.nose())},{"body",val(s.length())},
+                   {"inset",val(s.bogieInset())}});
+}
+val modelPose(double distance,double door){
+    if(!exhibit || !std::isfinite(distance) || !std::isfinite(door))return val::null();
+    const auto& s=exhibit->design;
+    auto& train=exhibit->train;
+    train.data.clear();
+    Motion run{.position=distance,.door=std::clamp(door,0.,1.)};
+    for(int i=0;i<s.cars;i++){
+        train.frame({{-i*(s.length()+.55),0,0}});
+        movingFrames(train,s,i,run,true);
+    }
+    return val(typed_memory_view(train.data.size(),train.data.data()));
 }
 
 bool sit(int car,int index){
@@ -527,15 +587,7 @@ val pose(int slot) {
             if(back){f.forward=f.forward*(-1);f.left=f.left*(-1);}
             train.frame(f);
         }else train.frame(carriage(run.position,i,s,slot?serviceOffset(slot-1):0,play.game.line));
-        for (auto& part:train.gear[int(roleOf(s,i))]) train.frame(part.pose(run.position));
-        if (!i) train.frame({doorPosition(s,run.door)});
-        if (drivingCab(s,roleOf(s,i),play.game.line!=nullptr)) {
-            V dial=speedDial(s,i!=0);
-            if (i) dial={-s.length()-dial.x,-dial.y,dial.z};
-            double sign=i?-1.:1.,angle=-speedAngle(run.speed,s);
-            train.frame({dial,{sign,0,0},{0,sign*std::cos(angle),std::sin(angle)},
-                                  {0,-sign*std::sin(angle),std::cos(angle)}});
-        }
+        movingFrames(train,s,i,run,play.game.line!=nullptr);
     }
     return val(typed_memory_view(out.size(),out.data()));
 }
@@ -762,6 +814,8 @@ EMSCRIPTEN_BINDINGS(kaitrain2) {
     function("panelFrames",&panelFrames);
     function("world",&world);
     function("assemble",&assemble);
+    function("showModel",&showModel);
+    function("modelPose",&modelPose);
     function("pose",&pose);
     function("passing",&passing);
     function("sit",&sit);

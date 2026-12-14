@@ -27,6 +27,7 @@ const result = await build({
     './station-game.js',
     './ride-trip.js',
     './scene.js',
+    './showroom.js',
     // Share the decoded survey with the renderer and the Tycoon map.
     './alignments.js',
     './coast.js',

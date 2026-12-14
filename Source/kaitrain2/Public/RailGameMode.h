@@ -38,7 +38,7 @@ private:
     UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> Surfaces;
     UPROPERTY() TArray<TObjectPtr<UProceduralMeshComponent>> Cars;
     UPROPERTY() TArray<TObjectPtr<UProceduralMeshComponent>> Wheels;
-    UPROPERTY() TObjectPtr<UProceduralMeshComponent> Door;
+    UPROPERTY() TArray<TObjectPtr<UProceduralMeshComponent>> DoorPanels;
     UPROPERTY() TObjectPtr<UProceduralMeshComponent> Needle;
     UPROPERTY() TObjectPtr<USoundWaveProcedural> Wave;
     UPROPERTY() TObjectPtr<UAudioComponent> Audio;

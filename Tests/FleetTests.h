@@ -216,6 +216,19 @@ static void checkStreamliner(Spec spec){
         assert(m.meshes.contains(rear?RedLight:Light));
         assert(!m.meshes.contains(rear?Light:RedLight));
         for(auto& [key,mesh]:m.meshes){
+            // The silver skirt on the 700s merges under two blue ribbons.
+            // Catch a longitudinal fold as the pinstripe begins. Include
+            // the diagonals of the quads as well as their outer edges.
+            if((spec.series==Series::N700S || spec.series==Series::Bullet700 || spec.series==Series::Doctor) &&
+               (key==Paint || key==Stripe || key==Zinc)){
+                for(size_t j=0;j<mesh.indices.size();j++){
+                    auto& a=mesh.vertices[mesh.indices[j]];
+                    auto& b=mesh.vertices[mesh.indices[j%3==2?j-2:j+1]];
+                    double t=-a.x/spec.nose();
+                    if(t>=.46 && t<=.60 && std::abs(std::abs(a.x-b.x)/spec.nose()-.01)<.000001)
+                        assert(std::abs(a.z-b.z)<.45);
+                }
+            }
             for(auto& vertex:mesh.vertices){
                 assert(std::abs(vertex.y)<1.766);
                 assert(vertex.x<=.3 && vertex.x>=-spec.nose()-.031);
@@ -230,6 +243,47 @@ static void checkStreamliner(Spec spec){
         }
         assert(low<-.15 && high>.15);
     }
+}
+
+static void checkSlidingDoors(const Spec& s){
+    assert(s.commuter());
+    for(Car role:{Car::Lead,Car::Coach,Car::Tail}){
+        Doors groups;
+        auto fixed=buildCar(s,role,{.doors=&groups});
+        assert(doorGroups(s,role)==2);
+        checkMesh(fixed);
+        auto total=fixed.triangles();
+        std::array<std::vector<double>,2> centers;
+        for(int j=0;j<2;j++){
+            checkMesh(groups[j]);
+            total+=groups[j].triangles();
+            for(const auto& [key,part]:groups[j].meshes){
+                for(const auto& p:part.vertices){
+                    assert(p.y>s.halfWidth()-.09 && p.y<s.halfWidth()+.06);
+                    if(key==Glazing)centers[j].push_back(p.x);
+                }
+            }
+            std::sort(centers[j].begin(),centers[j].end());
+        }
+        assert(total==buildCar(s,role).triangles());
+        assert(!centers[0].empty() && centers[0].size()==centers[1].size());
+        int openings=0;
+        for(size_t i=0;i<centers[0].size();i++){
+            // The aft pane must slide aft, even on the reversed end.
+            double delta=centers[1][i]-centers[0][i];
+            assert(delta>.62 && delta<.67);
+            if(!i || centers[0][i]-centers[0][i-1]>1.)openings++;
+        }
+        assert(openings==(s.series==Series::Ginza?3:4));
+    }
+    double last=0.;
+    for(int i=0;i<=20;i++){
+        auto a=doorPosition(s,i/20.,0),b=doorPosition(s,i/20.,1);
+        assert(a.x==-b.x && a.y==b.y && b.x>=last);
+        assert(b.x==0. || b.y<-.09);
+        last=b.x;
+    }
+    assert(last>.66 && last<.7);
 }
 
 // Exercise all profile-dependent behavior, including coupled frames at a curve.
@@ -388,6 +442,7 @@ static void checkFleet(){
             }
         }
         checkMesh(buildDoor(s));
+        if(s.commuter())checkSlidingDoors(s);
         rail::Sound sound;
         double energy=0;
         for(int step=0;step<12000;step++){

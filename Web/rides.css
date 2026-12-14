@@ -790,7 +790,78 @@
   color: #446474;
   font-size: 14px;
 }
-.rr-detail > img {
+.rr-shop-card {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.rr-shop-card > button {
+  grid-area: 1 / 1;
+}
+.rr-peek {
+  z-index: 1;
+  place-self: start;
+  /* Use the ballast in the lower corner, away from the windscreen. */
+  margin-top: max(0px, calc(100% / 1.7 - 32px));
+  min-height: 46px;
+  padding: 6px;
+}
+.rr-peek,
+.rr-peek:hover {
+  background: transparent;
+}
+.rr-peek span,
+.rr-show-photo span {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  background: #faffffef;
+  color: #075647;
+  box-shadow: 0 1px 7px #04253238;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 780;
+  padding: 5px 7px;
+}
+.rr-peek:hover span,
+.rr-show-photo:hover span {
+  background: var(--rr-mint);
+}
+.rr-shop-card strong {
+  margin-top: 4px;
+}
+@media (max-width: 640px) {
+  #rr-modal .rr-peek {
+    width: 50px;
+    min-width: 50px;
+    padding: 0;
+    margin-left: 1px;
+  }
+  .rr-peek span {
+    padding: 4px;
+    gap: 2px;
+    font-size: 12px;
+  }
+  #rr-modal .rr-peek svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+.rr-show-photo {
+  position: relative;
+  overflow: hidden;
+  padding: 0;
+  border-radius: 18px;
+}
+.rr-show-photo span {
+  position: absolute;
+  bottom: 11px;
+  right: 11px;
+  gap: 6px;
+  font-size: 15px;
+  padding: 10px 13px;
+}
+.rr-show-photo img {
   width: 100%;
   height: min(29dvh, 230px);
   object-fit: cover;
@@ -2192,5 +2263,239 @@
   }
   .rr-stamp svg {
     height: 23px;
+  }
+}
+
+/* On-demand train inspection keeps the shop and ticket under the dialog. */
+#rr-exhibit {
+  --margin: clamp(9px, 1.6vw, 20px);
+  width: min(1160px, 96vw);
+  height: min(830px, 90dvh);
+  max-width: calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right) - 12px);
+  max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 12px);
+  color: var(--rr-ink);
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 24px;
+  background: #d5e3e9;
+}
+#rr-exhibit::backdrop {
+  background: #042032dc;
+}
+.rr-display-load,
+.rr-studio,
+.rr-studio canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.rr-studio canvas {
+  touch-action: none;
+  cursor: grab;
+}
+.rr-studio canvas:active {
+  cursor: grabbing;
+}
+.rr-display-load {
+  z-index: 1;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  padding: 16px;
+  gap: 18px;
+  font-size: 21px;
+  text-align: center;
+  background: #132e3d;
+  color: #fff;
+}
+.rr-display-load img {
+  object-fit: cover;
+  width: min(74vw, 410px);
+  height: min(28dvh, 230px);
+  border-radius: 16px;
+}
+.rr-display-load progress {
+  max-width: 170px;
+}
+#rr-exhibit button {
+  min-width: 46px;
+  min-height: 46px;
+  color: var(--rr-ink);
+  background: #fbfffff4;
+  box-shadow: 0 2px 9px #0a273226;
+  border-radius: 15px;
+  padding: 0 11px;
+}
+#rr-exhibit button:hover {
+  background: #effffd;
+}
+#rr-exhibit button[aria-pressed='true'] {
+  background: var(--rr-mint);
+  color: #033e35;
+}
+#rr-exhibit button svg {
+  width: 22px;
+  height: 22px;
+}
+#rr-exhibit [data-model='close'] {
+  z-index: 2;
+  position: absolute;
+  right: var(--margin);
+  top: var(--margin);
+}
+.rr-caption {
+  pointer-events: none;
+  position: absolute;
+  top: var(--margin);
+  left: var(--margin);
+  max-width: calc(100% - 98px);
+  padding: 10px 15px;
+  border-radius: 15px;
+  background: #f6fcffee;
+  box-shadow: 0 2px 9px #0a27321a;
+}
+.rr-caption h2 {
+  font-size: clamp(19px, 3vw, 31px);
+  line-height: 1.11;
+  letter-spacing: -0.035em;
+  margin: 0 0 4px;
+}
+.rr-caption span {
+  font-weight: 660;
+  font-size: 14px;
+}
+.is-dark .rr-caption {
+  color: white;
+  background: #091525e3;
+}
+.rr-zoom-model {
+  position: absolute;
+  right: var(--margin);
+  bottom: calc(122px + var(--margin));
+  display: grid;
+  gap: 6px;
+}
+.rr-stand {
+  width: min(570px, 96%);
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: var(--margin);
+  background: #0a243ae8;
+  border: 1px solid #ecffff47;
+  border-radius: 22px;
+  box-shadow: 0 5px 21px #011b2629;
+  padding: 0 7px 7px;
+}
+.rr-find-car {
+  position: relative;
+  height: 45px;
+  margin: 0 10px;
+}
+.rr-find-car::before,
+.rr-find-car::after {
+  position: absolute;
+  top: 17px;
+  height: 12px;
+  content: '';
+  border-radius: 8px;
+}
+.rr-find-car::before {
+  inset-inline: 0;
+  background: repeating-linear-gradient(
+    to right,
+    #dcf6f756 0 calc(100% / var(--cars) - 2px),
+    transparent calc(100% / var(--cars) - 2px) calc(100% / var(--cars))
+  );
+}
+.rr-find-car::after {
+  left: calc(100% * var(--car) / var(--cars));
+  width: calc(100% / var(--cars) - 2px);
+  background: var(--rr-mint);
+}
+.rr-find-car input {
+  appearance: none;
+  -webkit-appearance: none;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 45px;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  cursor: ew-resize;
+  touch-action: none;
+}
+.rr-find-car input::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 24px;
+  height: 24px;
+  background: #fff;
+  border: 3px solid var(--rr-water);
+  border-radius: 50%;
+}
+.rr-find-car input::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  background: #fff;
+  border: 3px solid var(--rr-water);
+  border-radius: 50%;
+}
+.rr-shots {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+}
+#rr-exhibit .rr-shots button {
+  min-height: 54px;
+  padding: 5px;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+  line-height: 1.1;
+}
+@media (max-width: 376px) {
+  #rr-exhibit .rr-shots button {
+    font-size: 12px;
+  }
+}
+@media (max-height: 510px) and (orientation: landscape) {
+  #rr-exhibit {
+    height: 100dvh;
+    border-radius: 17px;
+  }
+  .rr-stand {
+    width: min(445px, calc(100% - 112px));
+    bottom: 4px;
+    padding: 0 4px 4px;
+    border-radius: 16px;
+  }
+  #rr-exhibit .rr-shots button {
+    flex-direction: row;
+    min-height: 44px;
+    gap: 4px;
+    border-radius: 11px;
+  }
+  #rr-exhibit .rr-shots svg {
+    width: 16px;
+    height: 16px;
+  }
+  .rr-zoom-model {
+    bottom: var(--margin);
+  }
+  .rr-caption {
+    padding: 7px 10px;
+    border-radius: 11px;
+  }
+  .rr-caption h2 {
+    font-size: 18px;
+    margin-bottom: 1px;
+  }
+  .rr-caption span {
+    font-size: 13px;
   }
 }

@@ -1,0 +1,177 @@
+import { cameraInput } from './lens.js';
+import { displayTrack } from './showroom-stage.js';
+
+// This module is only fetched on a deliberate tap. Keep all listeners
+// scoped to the dialog, and render on demand when the mechanisms stop.
+export function showroom(dialog, core, models, model, destination, icon, titleOf, inverted) {
+  const title = titleOf(model);
+  const action = (key, name, glyph, text = '') =>
+    `<button data-model="${key}" aria-label="${name}">${icon(glyph)}${text}</button>`;
+  const frame = document.createElement('section');
+  frame.className = 'rr-studio';
+  frame.innerHTML = `
+    <canvas tabindex="0" aria-label="${title}. Drag to turn. Pinch or scroll to zoom."></canvas>
+    <div class="rr-caption"><h2>${title}</h2><span></span></div>
+    <div class="rr-zoom-model">
+      ${action('light', 'Night lights', 'moon')}
+      ${action('in', 'Zoom in', 'plus')}
+      ${action('out', 'Zoom out', 'minus')}
+    </div>
+    <div class="rr-stand">
+      <div class="rr-find-car" style="--cars:${model.rideCars}">
+        <input type="range" aria-label="Move along the train" min="0" max="1000" step="1" value="0">
+      </div>
+      <div class="rr-shots">
+        ${action('front', 'Front', 'cab', 'Front')}
+        ${action('side', 'Side', 'rail', 'Side')}
+        ${action('rear', 'Back', 'return', 'Back')}
+        ${action('door', 'Door', 'doors', 'Door')}
+        ${action('wheels', 'Wheels', 'play', 'Wheels')}
+      </div>
+    </div>`;
+  dialog.append(frame);
+  const canvas = frame.querySelector('canvas'),
+    cursor = frame.querySelector('input');
+  const command = (id) => frame.querySelector('[data-model="' + id + '"]');
+  let stage, request, observer;
+  function close() {
+    cancelAnimationFrame(request);
+    observer?.disconnect();
+    stage?.discard();
+    frame.remove();
+  }
+  try {
+    stage = displayTrack(canvas, core, models.indexOf(model), model, destination);
+    const { length, body, nose, steam } = stage;
+    const freight = model.freight;
+    let selection,
+      dark = false,
+      spinning = false,
+      open = false,
+      door = 0,
+      metres = 0.629,
+      last;
+    const view = {};
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    function invalidate() {
+      if (!request && dialog.open) request = requestAnimationFrame(paint);
+    }
+    function turn(dx, dy) {
+      const scale = 4.35 / Math.max(320, Math.min(canvas.clientWidth, canvas.clientHeight));
+      view.azimuth += dx * scale;
+      view.elevation = Math.max(-0.09, Math.min(1.434, view.elevation + dy * scale * (inverted ? -1 : 1)));
+      invalidate();
+    }
+    const lens = cameraInput(canvas, () => 3, {}, turn, invalidate);
+    function paint(now) {
+      request = 0;
+      if (!dialog.open) return;
+      const dt = Math.max(0.001, Math.min(0.055, (now - (last ?? now - 17)) / 1000));
+      last = now;
+      if (spinning) metres += dt * (steam ? 1.63 : 2.31);
+      const target = Number(open);
+      const step = reduce.matches ? 1 : dt * 1.07;
+      door += Math.max(-step, Math.min(step, target - door));
+      const zoom = lens.scale(3, dt);
+      stage.draw({ ...view, zoom, distance: metres, door, dark, wheels: selection === 'wheels' });
+      if (spinning || door !== target || zoom !== lens.target) invalidate();
+    }
+    function position(selection) {
+      if (selection === 'side') return [-body * 0.5, 1.94, -Math.PI / 2, 0.086, body * 1.52, body + 5.4];
+      if (selection === 'door') return [stage.nearestDoor(view.x), 2.075, 1.124, 0.032, 8.39, 7.54];
+      if (selection === 'wheels')
+        return [steam ? -6.1 : -stage.inset, steam ? 1.337 : 0.864, -1.465, 0.054, 9.5, steam ? 10.4 : 7.69];
+      const back = selection === 'rear';
+      const loco = steam || model.code === 'Stars' || (freight && model.code !== 'M250');
+      const long = nose > 5.03 && !(back && loco);
+      const aim = long ? (steam ? 5.54 : nose * 0.456) : 3.156;
+      return [
+        back ? aim - length : -aim,
+        steam ? 2.135 : 1.926,
+        back ? Math.PI + 0.707 : -0.707,
+        0.112,
+        long ? 16.4 : 12.651,
+        long ? 16.012 : 13.385,
+      ];
+    }
+    function preset(id) {
+      const repeat = selection === id;
+      selection = id;
+      spinning = id === 'wheels' && (!repeat || !spinning);
+      open = id === 'door' && (!repeat || !open);
+      if (id === 'wheels') door = 0;
+      if (!repeat || !['wheels', 'door'].includes(id)) {
+        [view.x, view.z, view.azimuth, view.elevation, view.radius, view.span] = position(id);
+        lens.reset();
+      }
+      command('wheels').innerHTML = icon(spinning ? 'pause' : 'play') + 'Wheels';
+      command('wheels').setAttribute('aria-label', spinning ? 'Stop wheels' : 'Wheels');
+      for (const b of frame.querySelectorAll('.rr-shots button')) {
+        const key = b.dataset.model;
+        b.setAttribute('aria-pressed', key === 'wheels' ? spinning : key === 'door' ? open : key === id);
+      }
+      cursor.value = id === 'rear' ? 1000 : id === 'front' ? 0 : (-1000 * view.x) / length;
+      updateCar();
+      invalidate();
+    }
+    function updateCar() {
+      const n = Math.max(1, Math.min(model.rideCars, 1 + Math.floor(-view.x / (body + 0.55))));
+      const location = 'Car ' + n + ' of ' + model.rideCars;
+      cursor.setAttribute('aria-valuetext', location);
+      cursor.parentElement.style.setProperty('--car', n - 1);
+      frame.querySelector('.rr-caption span').textContent = location + ' · ' + model.speed + ' km/h';
+    }
+    cursor.oninput = () => {
+      if (selection !== 'side') {
+        const value = cursor.value;
+        preset('side');
+        cursor.value = value;
+        view.span = 14.75;
+        view.radius = 17.5;
+      }
+      view.x = -2 - ((length - 4) * cursor.valueAsNumber) / 1000;
+      updateCar();
+      invalidate();
+    };
+    function actionFor(id) {
+      if (id === 'light') {
+        dark = !dark;
+        frame.classList.toggle('is-dark', dark);
+        command('light').setAttribute('aria-pressed', dark);
+        command('light').innerHTML = icon(dark ? 'sun' : 'moon');
+      } else if (id === 'in' || id === 'out') lens.adjust(id === 'in' ? 'Equal' : 'Minus');
+      else preset(id);
+      invalidate();
+    }
+    frame.onclick = (e) => {
+      const b = e.target.closest('[data-model]');
+      if (b) actionFor(b.dataset.model);
+    };
+    canvas.addEventListener('pointerdown', lens.start);
+    for (const event of ['pointerup', 'pointercancel', 'lostpointercapture'])
+      canvas.addEventListener(event, lens.release);
+    dialog.addEventListener('keydown', (e) => {
+      if (e.target === cursor || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') turn(e.code === 'ArrowLeft' ? -18 : 18, 0);
+      else if (e.code === 'ArrowUp' || e.code === 'ArrowDown') turn(0, e.code === 'ArrowUp' ? -18 : 18);
+      else if (!lens.adjust(e.code)) return;
+      e.preventDefault();
+      e.stopPropagation();
+    });
+    canvas.addEventListener('webglcontextlost', () => {
+      if (!dialog.open || !frame.isConnected) return;
+      dialog.close();
+    });
+    observer = new ResizeObserver(invalidate);
+    observer.observe(canvas);
+    preset('front');
+    cancelAnimationFrame(request);
+    paint(performance.now());
+    dialog.querySelector('.rr-display-load').remove();
+    dialog.dataset.ready = 'true';
+    return close;
+  } catch (e) {
+    close();
+    throw e;
+  }
+}

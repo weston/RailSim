@@ -253,5 +253,10 @@ export function rollingStock(renderer, scene) {
     foot.renderOrder = 1;
     body.add(foot);
   }
-  return { capture, prime, finish, contact, saloon };
+  function dispose() {
+    probe.dispose();
+    texture.dispose();
+    shadow.dispose();
+  }
+  return { capture, prime, finish, contact, saloon, dispose };
 }

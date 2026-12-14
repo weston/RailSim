@@ -50,7 +50,7 @@ static SCNMaterial* surface(Surface s,const Spec& paint) {
 @interface RollingStock:NSObject {
 @public
     NSMutableArray<SCNNode*>* cars;
-    SCNNode *door,*needle,*rearNeedle;
+    SCNNode *needle,*rearNeedle;
     Spec spec;
     std::vector<Mechanism> gear[4];
     SCNParticleSystem* vapor;
@@ -127,7 +127,6 @@ static SCNMaterial* surface(Surface s,const Spec& paint) {
 - (RollingStock*)assemble:(const Spec&)s {
     RollingStock* train=[RollingStock new];
     train->spec=s;train->cars=[NSMutableArray array];
-    train->door=[self node:buildDoor(s)];
     train->needle=[self node:buildPointer()];
     train->rearNeedle=[train->needle clone];
     train->needle.position=pos(speedDial(s));
@@ -140,7 +139,12 @@ static SCNMaterial* surface(Surface s,const Spec& paint) {
         train->gear[i]=mechanism(s,role);
         if(role==Car::Coach && coach)car=coach.clone;
         else {
-            car=[self node:buildCar(s,role)];
+            Doors doors;
+            car=[self node:buildCar(s,role,{.doors=&doors})];
+            for(int j=0;j<doorGroups(s,role);j++){
+                SCNNode* panel=[self node:doors[j]];
+                panel.name=@"Door";[car addChildNode:panel];
+            }
             for(auto& piece:train->gear[i]){
                 SCNNode* wheel=piece.kind==Part::Axle && piece.radius==.43?_axle.clone:[self node:piece.mesh()];
                 wheel.name=@"Wheel";[car addChildNode:wheel];
@@ -162,7 +166,7 @@ static SCNMaterial* surface(Surface s,const Spec& paint) {
             }
             if(role==Car::Coach)coach=car;
         }
-        if(!i){[car addChildNode:train->door];[car addChildNode:train->needle];}
+        if(!i)[car addChildNode:train->needle];
         if(role==Car::Tail)[car addChildNode:train->rearNeedle];
         [train->cars addObject:car];[_scene.rootNode addChildNode:car];
     }
@@ -183,8 +187,10 @@ static SCNMaterial* surface(Surface s,const Spec& paint) {
         SCNNode* car=train->cars[index];
         car.simdTransform=frameMatrix(carriage(run.position,index,train->spec,offset));
         size_t partIndex=0;
+        int doorIndex=0;
         for(SCNNode* part in car.childNodes) {
             if([part.name isEqual:@"Wheel"])part.simdTransform=frameMatrix(train->gear[index][partIndex++].pose(run.position));
+            if([part.name isEqual:@"Door"])part.position=pos(doorPosition(train->spec,run.door,doorIndex++));
             if([part.name isEqual:@"Glass"])part.hidden=index==inside;
         }
     }
@@ -194,7 +200,6 @@ static SCNMaterial* surface(Surface s,const Spec& paint) {
     }
     train->needle.eulerAngles=SCNVector3Make(0,0,speedAngle(run.speed,train->spec));
     train->rearNeedle.eulerAngles=SCNVector3Make(0,rail::pi,-speedAngle(run.speed,train->spec));
-    train->door.position=pos(doorPosition(train->spec,run.door));
 }
 - (void)look:(Camera)cam {
     for(int i=0;i<(int)_sections.count;i++)_sections[i].hidden=std::abs((i-1)*160.+80-cam.eye.x)>810;

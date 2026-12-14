@@ -1,0 +1,202 @@
+// Activate the same unowned train twice, from the grid and the detail
+// page. No test shortcuts into the showroom or into the saved ride.
+import assert from 'node:assert/strict';
+
+export async function showroomTest(browser, url, engine) {
+  const p = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+    deviceScaleFactor: 2,
+    reducedMotion: 'reduce',
+    serviceWorkers: 'block',
+  });
+  const errors = [];
+  const seen = new Set();
+  p.setDefaultTimeout(14000);
+  p.on('request', (r) => seen.add(new URL(r.url()).pathname.split('/').pop()));
+  p.on('pageerror', (e) => errors.push(e.message));
+  p.on('console', (s) => {
+    if (/THREE.WebGLProgram|INVALID_|OUT_OF_MEMORY/.test(s.text())) errors.push(s.text().slice(0, 140));
+  });
+  const tap = (id) =>
+    p
+      .locator('[data-ride="' + id + '"]')
+      .first()
+      .tap();
+  const action = (id) => p.locator('[data-model="' + id + '"]').tap();
+  const ready = () => p.locator('#rr-exhibit[data-ready]').waitFor();
+  const closed = () => p.locator('#rr-exhibit').waitFor({ state: 'detached' });
+  const state = () =>
+    p.evaluate(() => {
+      const { train, trains, cash, route, lines, trip } = JSON.parse(localStorage['kaitrain2.Rides.v1']);
+      return { train, trains, cash, route, lines, trip };
+    });
+  const sample = () => p.evaluate(() => window.frameCheck);
+  const fits = async (width, height) => {
+    await p.setViewportSize({ width, height });
+    await p.waitForFunction(() => document.querySelector('#rr-exhibit canvas').width > 0);
+    const missed = await p.locator('#rr-exhibit button, #rr-exhibit input').evaluateAll((buttons) =>
+      buttons
+        .filter((b) => {
+          const r = b.getBoundingClientRect();
+          return (
+            r.width < 44 ||
+            r.height < 44 ||
+            r.bottom > innerHeight + 1 ||
+            r.right > innerWidth + 1 ||
+            r.top < -1 ||
+            r.left < -1 ||
+            !b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))
+          );
+        })
+        .map((b) => b.getAttribute('aria-label')),
+    );
+    assert.deepEqual(missed, [], 'Viewer targets at ' + width + '×' + height);
+  };
+  try {
+    await p.goto(url);
+    await tap('settings');
+    await tap('unlimited');
+    await tap('close');
+    await tap('trains');
+    assert.equal(await p.locator('.rr-peek').count(), 48);
+    for (const width of [320, 390, 768, 1024]) {
+      await p.setViewportSize({ width, height: 700 });
+      const good = await p
+        .locator('.rr-shop-card')
+        .first()
+        .evaluate((el) => {
+          const card = el.querySelector('.rr-model'),
+            peek = el.querySelector('.rr-peek');
+          const r = card.getBoundingClientRect(),
+            s = peek.getBoundingClientRect();
+          return (
+            s.width >= 44 &&
+            s.height >= 44 &&
+            card.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)) &&
+            peek.contains(document.elementFromPoint(s.x + s.width / 2, s.y + s.height / 2))
+          );
+        });
+      assert.ok(good, 'Both card actions reachable at ' + width);
+    }
+    await p.setViewportSize({ width: 390, height: 844 });
+    for (const module of ['showroom.js', 'showroom-stage.js', 'core.wasm', 'scene.js'])
+      assert.ok(!seen.has(module), module);
+    const initial = await state();
+    await p.evaluate(async () => {
+      const { Scene } = await import('three');
+      const render = Scene.prototype.onAfterRender;
+      Scene.prototype.onAfterRender = function (renderer, scene, camera, ...args) {
+        const result = render.call(this, renderer, scene, camera, ...args);
+        if (renderer.domElement.closest('#rr-exhibit') && camera.isPerspectiveCamera && scene.isScene) {
+          window.frameCheck = {
+            n: (window.frameCheck?.n || 0) + 1,
+            focal: camera.projectionMatrix.elements[0],
+            x: camera.position.x,
+            night: scene.background.getHex(),
+            clipped: 0,
+          };
+          scene.traverse((o) => {
+            if (o.material?.clippingPlanes?.length) window.frameCheck.clipped++;
+          });
+        }
+        return result;
+      };
+    });
+    await tap('look:N700S');
+    await ready();
+    assert.ok(seen.has('showroom-stage.js') && !seen.has('scene.js'));
+    await fits(390, 844);
+    const before = await sample();
+    await action('in');
+    await p.waitForFunction((f) => window.frameCheck.focal > f * 1.15, before.focal);
+    const box = await p.locator('#rr-exhibit canvas').boundingBox();
+    await p.mouse.move(box.x + 110, box.y + 255);
+    await p.mouse.down();
+    await p.mouse.move(box.x + 177, box.y + 275, { steps: 5 });
+    await p.mouse.up();
+    await p.waitForFunction((x) => Math.abs(window.frameCheck.x - x) > 0.1, before.x);
+    await action('rear');
+    await p.waitForFunction(() => window.frameCheck.x < -300);
+    const slider = p.locator('.rr-find-car input');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 16 of 16');
+    await action('light');
+    await p.waitForFunction((c) => window.frameCheck.night !== c, before.night);
+    await fits(844, 390);
+    await action('wheels');
+    await p.waitForFunction(() => window.frameCheck.clipped > 0);
+    await action('wheels');
+    await action('door');
+    await p.waitForFunction(() => window.frameCheck.clipped === 0);
+    await action('door');
+    await slider.fill('430');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 7 of 16');
+    await fits(320, 568);
+    await fits(1024, 768);
+    await p.waitForTimeout(180);
+    const rest = await sample();
+    await p.waitForTimeout(150);
+    assert.deepEqual(await sample(), rest, 'Idle preview drew another frame');
+    await action('close');
+    await closed();
+    assert.deepEqual(await state(), initial);
+    await p.locator('.rr-shelf-head select').selectOption('3');
+    const scroll = () => p.locator('.rr-shelf').evaluate((s) => s.scrollTop);
+    await p.setViewportSize({ width: 390, height: 844 });
+    await p.locator('[data-ride="look:9600"]').scrollIntoViewIfNeeded();
+    const top = await scroll();
+    await tap('look:9600');
+    await ready();
+    await action('wheels');
+    await p.keyboard.press('Escape');
+    await closed();
+    assert.ok(Math.abs(top - (await scroll())) < 2);
+    assert.equal(await p.locator('.rr-shelf-head select').inputValue(), '3');
+    await p.locator('.rr-shelf-head select').selectOption('0');
+    await tap('look:E235');
+    await ready();
+    await action('rear');
+    await action('door');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 4 of 4');
+    await slider.fill('390');
+    await action('door');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 2 of 4');
+    await action('close');
+    await closed();
+    await tap('train:N700S');
+    // A lost or unavailable graphics context must leave the shop usable.
+    await p.evaluate(() => {
+      const get = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (...args) {
+        if (args[0] === 'webgl2' && this.closest('#rr-exhibit')) {
+          HTMLCanvasElement.prototype.getContext = get;
+          return null;
+        }
+        return get.apply(this, args);
+      };
+    });
+    await tap('look:N700S');
+    await p.locator('#rr-exhibit strong').filter({ hasText: 'unavailable' }).waitFor();
+    await action('close');
+    await closed();
+    await tap('look:N700S');
+    await ready();
+    await action('close');
+    await closed();
+    assert.deepEqual(await state(), initial);
+    assert.ok(await p.locator('.rr-show-photo').isVisible());
+    await tap('buy:N700S');
+    assert.equal((await state()).train, 'N700S');
+    await tap('drive');
+    await p.waitForSelector('#kph');
+    await p.waitForSelector('#loading', { state: 'hidden' });
+    assert.deepEqual(errors, []);
+    console.log(
+      engine,
+      'shop models, orbit, zoom, cutaway, carriage slider, idle rendering and recovery passed',
+    );
+  } finally {
+    await p.close();
+  }
+}

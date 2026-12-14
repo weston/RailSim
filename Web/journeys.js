@@ -43,7 +43,7 @@ export function savings(cash, price = firstPrice) {
   });
   return `<div class="rr-saving"><div><span>${cash >= price ? 'Ready to buy' : 'Next train'}</span><b>${yen(Math.min(cash, price))} / ${yen(price)}</b></div><div class="rr-steps">${segments.join('')}</div></div>`;
 }
-export function createJourneys(catalog, enter, notice, sound) {
+export function createJourneys(catalog, enter, notice, sound, loadEngine, inverted) {
   const book = new Rides(catalog.models),
     root = $('rides');
   root.innerHTML = `<div id="rr-head">
@@ -195,6 +195,54 @@ export function createJourneys(catalog, enter, notice, sound) {
     );
   }
   const sections = ['All trains', 'Mine', ...catalog.families];
+  const seeModel = (m, large = false) =>
+    button(
+      'look:' + m.code,
+      (large ? photo(m) : '') + `<span>${icon('orbit')} ${large ? 'View in 3D' : '3D'}</span>`,
+      large ? 'rr-show-photo' : 'rr-peek',
+      'View ' + titleOf(m) + ' in 3D',
+    );
+  async function inspect(code) {
+    const model = book.byCode.get(code);
+    if (!model || $('rr-exhibit')) return;
+    // A second dialog leaves focus, scroll position and the buy action on
+    // the original train. No money or ownership changes on this path.
+    const viewer = document.createElement('dialog');
+    viewer.id = 'rr-exhibit';
+    viewer.setAttribute('aria-label', titleOf(model) + ' in 3D');
+    viewer.innerHTML = `<div class="rr-display-load" role="status">${photo(model)}
+      <strong>${titleOf(model)}</strong><progress aria-label="Opening 3D view"></progress></div>
+      <button data-model="close" aria-label="Close 3D view" autofocus>${icon('close')}</button>`;
+    root.append(viewer);
+    let release;
+    viewer.onclick = (e) => {
+      if (e.target === viewer || e.target.closest('[data-model="close"]')) viewer.close();
+    };
+    viewer.onclose = () => {
+      release?.();
+      viewer.remove();
+    };
+    viewer.showModal();
+    try {
+      const [{ showroom }, core] = await Promise.all([import('./showroom.js'), loadEngine()]);
+      if (viewer.open)
+        release = showroom(
+          viewer,
+          core,
+          catalog.models,
+          model,
+          endpoints(book.line)[1],
+          icon,
+          titleOf,
+          inverted(),
+        );
+    } catch (error) {
+      if (!viewer.open) return;
+      console.warn('3D train preview unavailable', error);
+      viewer.querySelector('.rr-display-load').innerHTML =
+        photo(model) + '<strong>3D view unavailable. Try again later.</strong>';
+    }
+  }
   let galleryScroll = 0;
   function trainStore(picking = false) {
     const models = catalog.models;
@@ -228,7 +276,7 @@ export function createJourneys(catalog, enter, notice, sound) {
             : mine
               ? check + (selected ? ' Selected' : ' Use train')
               : coin + yen(trainPrice(m)) + rating;
-          return button(
+          const card = button(
             'train:' + m.code,
             photo(m, picking ? endpoints(book.line)[1] : null, true) +
               (m.rideCars > m.cars ? `<span class="rr-cars">${m.rideCars} cars</span>` : '') +
@@ -242,6 +290,7 @@ export function createJourneys(catalog, enter, notice, sound) {
               (m.rideCars > m.cars ? ', ' + m.rideCars + ' cars' : '') +
               (mine ? (selected ? ', selected' : '') : ', ' + yen(trainPrice(m))),
           );
+          return picking ? card : `<div class="rr-shop-card">${card}${seeModel(m)}</div>`;
         })
         .join(
           '',
@@ -266,7 +315,7 @@ export function createJourneys(catalog, enter, notice, sound) {
     windowOf(
       'train',
       titleOf(m),
-      `<div class="rr-detail">${photo(m)}
+      `<div class="rr-detail">${seeModel(m, true)}
       <div class="rr-pay"><b>${catalog.families[m.family]}</b><b>${m.rideCars} cars</b><b>${m.speed} km/h</b></div>
       <div class="rr-pay"><b>${coin} ${yen(cost)}</b><b>${book.unlimited ? 'Unlimited money' : enough ? 'After buying ' + yen(book.s.cash - cost) : yen(cost - book.s.cash) + ' to go'}</b></div>
       <span class="rr-meter"><i style="width:${book.unlimited ? 100 : Math.min(100, (100 * book.s.cash) / cost)}%"></i></span>
@@ -576,6 +625,7 @@ export function createJourneys(catalog, enter, notice, sound) {
     }
     if (key === 'drive') return start();
     if (!book.shops) return;
+    if (key === 'look') return inspect(arg);
     if (key === 'start') return screen('start');
     if (key === 'from') return chooseOrigin(arg);
     if (key === 'destination') return chooseOrigin(endpoints(book.line)[0]);

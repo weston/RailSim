@@ -1,5 +1,6 @@
 #pragma once
 #include "Journey.h"
+#include <algorithm>
 #include <map>
 namespace rail {
 enum Surface {
@@ -39,6 +40,16 @@ using Seating=std::vector<SeatLocation>;
 inline bool drivingCab(const Spec& s,Car role,bool oneWay){
     return role==Car::Lead || (role==Car::Tail && (!oneWay || !s.locomotive() || s.series==Series::M250));
 }
+// All panels moving in the same direction on a car share one transform.
+// The first car of other trains has a single sliding cab or entry door.
+using Doors=std::array<Model,2>;
+inline int doorGroups(const Spec& s,Car role){return s.commuter()?2:role==Car::Lead?1:0;}
+inline int localEntries(const Spec& s){return s.series==Series::Ginza?3:4;}
+// A positive distance from the cab end, before reversing the tail car.
+inline double localEntry(const Spec& s,Car role,int i){
+    double first=role==Car::Coach?1.6:-s.door();
+    return std::lerp(first,s.length()-1.62,double(i)/(localEntries(s)-1));
+}
 struct CarBuild {
     bool animatedWiper=false;
     Seating* seats=nullptr;
@@ -46,6 +57,7 @@ struct CarBuild {
     Model* trucks=nullptr;
     bool collector=true;
     bool oneWay=false;
+    Doors* doors=nullptr;
 };
 Model buildCar(Spec,Car,CarBuild options={});
 Model buildDoor(Spec spec);
@@ -119,7 +131,14 @@ inline std::array<double,4> axles(const Spec& s){
     double offset=s.bogieInset();
     return {-offset+1.15,-offset-1.15,offset+1.15-s.length(),offset-1.15-s.length()};
 }
-inline V doorPosition(const Spec& s,double fraction){
-    return {s.door()-1.33*fraction,.103*std::min(fraction*7.,1.),0};
+inline V doorPosition(const Spec& s,double fraction,int group=0){
+    double t=std::clamp(fraction,0.,1.);
+    if(s.commuter()){
+        // Unseat first, slide into pockets behind the body, and ease
+        // to a stop. Negative travel is toward the rear of the train.
+        double v=std::max(0.,(t-.096)/.904);
+        return {(group?.669:-.669)*v*v*(3.-2.*v),-.098*std::min(1.,t/.096),0};
+    }
+    return {s.door()-1.33*t,.103*std::min(t*7.,1.),0};
 }
 }
