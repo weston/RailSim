@@ -88,8 +88,26 @@ export function readOutfits(bytes) {
   if (offset !== bytes.byteLength) throw Error('Incomplete outfit file.');
   return outfits;
 }
+export function readDistant(bytes) {
+  const view = new DataView(bytes);
+  if (view.getUint32(0, true) !== 0x314c5244) throw Error('Outdated passenger detail file.');
+  let offset = 4;
+  const details = [];
+  for (let i = 0; i < 4; i++) {
+    const count = view.getUint16(offset, true),
+      size = view.getUint16(offset + 2, true);
+    offset += 4;
+    const indices = new Uint16Array(bytes, offset, size);
+    if (!size || size % 3 || indices.some((v) => v >= count)) throw Error('Invalid passenger detail.');
+    details.push({ count, indices });
+    offset += size * 2;
+  }
+  if (offset !== bytes.byteLength) throw Error('Incomplete passenger detail file.');
+  return details;
+}
+
 export async function loadFaces(renderer) {
-  const [atlas, heads, cloth, outfits] = await Promise.all([
+  const [atlas, heads, cloth, outfits, distant] = await Promise.all([
     new T.TextureLoader().loadAsync(file('Art/Commuters.png')),
     fetch(file('Art/Commuters.bin')).then(async (r) => {
       if (!r.ok) throw Error('Could not download passenger models.');
@@ -100,6 +118,10 @@ export async function loadFaces(renderer) {
       if (!r.ok) throw Error('Could not download clothing.');
       return readOutfits(await r.arrayBuffer());
     }),
+    fetch(file('Art/Travellers.bin')).then(async (r) => {
+      if (!r.ok) throw Error('Could not download distant passengers.');
+      return readDistant(await r.arrayBuffer());
+    }),
   ]);
   for (const map of [atlas, cloth]) {
     map.flipY = false;
@@ -107,5 +129,5 @@ export async function loadFaces(renderer) {
     map.anisotropy = 4;
     renderer.initTexture(map);
   }
-  return { heads, atlas, cloth, outfits };
+  return { heads, atlas, cloth, outfits, distant };
 }

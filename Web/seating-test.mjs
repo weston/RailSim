@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { seating, seatRows } from './seating.js';
 import { interchange } from './platform.js';
-import { readHeads, readOutfits } from './portraits.js';
-import { traveller } from './travellers.js';
+import { readDistant, readHeads, readOutfits } from './portraits.js';
+import { distantTraveller, traveller } from './travellers.js';
 import { passengerChair } from './coach.js';
 import { Network } from './network.js';
 
@@ -76,23 +76,32 @@ function lapContact(g, hand, folded) {
 
 export function coachChecks(models) {
   const heads = readHeads(binary('Commuters.bin')),
-    outfits = readOutfits(binary('Outfits.bin'));
+    outfits = readOutfits(binary('Outfits.bin')),
+    detail = binary('Travellers.bin'),
+    distant = readDistant(detail);
   assert.equal(heads.length, 4);
   assert.equal(outfits.length, 4);
+  assert.equal(distant.length, 4);
+  assert.throws(() => readDistant(detail.slice(0, -1)));
   for (const [i, head] of heads.entries())
     for (const standing of [true, false]) {
-      for (const rich of [true, false]) {
-        const person = traveller(standing, i, rich ? head : null, rich ? outfits[i] : null);
-        const box = mesh(person);
-        if (rich) checkJaw(person, standing);
-        if (rich && !standing) {
-          lapContact(person, 26, i === 1);
-          lapContact(person, 27, false);
-        }
+      const person = traveller(standing, i, head, outfits[i]);
+      const proxy = distantTraveller(person, distant[i]);
+      assert.ok(proxy.index.count < person.index.count * 0.25);
+      assert.equal(proxy.attributes.position, person.attributes.position);
+      const parts = (g) => new Set(g.index.array.map((v) => g.attributes.region.getX(v)));
+      assert.deepEqual(parts(proxy), parts(person));
+      checkJaw(person, standing);
+      if (!standing) {
+        lapContact(person, 26, i === 1);
+        lapContact(person, 27, false);
+      }
+      for (const model of [person, proxy]) {
+        const box = mesh(model);
         assert.ok(box.max.z < (standing ? 1.9 : 1) && box.min.z > (standing ? -0.1 : -0.62));
         assert.ok(
           box.min.x > -0.31 && box.max.x < 0.661 && box.max.y < 0.4 && box.min.y > -0.4,
-          JSON.stringify({ box, i, rich }),
+          JSON.stringify({ box, i, standing }),
         );
       }
     }

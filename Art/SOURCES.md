@@ -46,6 +46,13 @@ DreamRail quantizes the heights, groups sea samples and estimates structure type
 
 The four game files are checked in. For an optional rebuild run `python3 -m venv BuildLocal/artenv`, install `numpy==1.26.4` and `Pillow==11.3.0` in that environment and run `BuildLocal/artenv/bin/python Scripts/passengers.py` from the repository. Use Python 3.9 to 3.12 and curl. The first bake downloads around 275 MB into ignored local storage and checks SHA-256 on every input. Scripts/wardrobe.py computes garment deformation offline. No player data is sent to the source sites.
 
+`Travellers.bin` contains smaller triangle lists for the same CC0 characters. They share both seated and standing vertices. After any changes to the fitted meshes, regenerate these lists with [meshoptimizer](https://github.com/zeux/meshoptimizer/tree/v0.24) by Arseny Kapoulkine (MIT). The offline tool uses the web build's Three.js installation. From the repository root after a web build, run the following commands.
+
+```sh
+npm install --prefix BuildLocal/lod --ignore-scripts --no-audit --no-fund --save-exact meshoptimizer@0.24.0
+node Scripts/passenger-lod.mjs
+```
+
 ## Shizuoka and the Japanese skyline
 
 - `Highlands.bin` is a clipped and repacked elevation field from the same [Mapzen Terrarium release](https://registry.opendata.aws/terrain-tiles/) as the national grid. The [terrain credits](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) above also apply to this file. The twenty zoom 11 tiles cover the Fuji and Hakone area. The renderer computes snow cover, vegetation, atmosphere, local grades and track geometry. These details are artistic approximations.
