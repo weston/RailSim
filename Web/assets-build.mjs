@@ -6,6 +6,9 @@ import { build } from 'esbuild';
 import { unzlibSync } from 'fflate';
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 import { meshStreams, restoreMesh, skyPixels } from './packed.js';
+import { restoreGrid } from './decode.js';
+import { terrainGrid } from './terrain-grid.js';
+import { readHeights } from './geography.js';
 
 const root = 'BuildLocal/Web/';
 await build({
@@ -24,6 +27,44 @@ async function pack(name, bytes, expected, decode) {
   const restored = Buffer.from(decode(unzlibSync(packed)));
   if (!restored.equals(expected)) throw Error('Lossless verification failed for ' + name);
   await writeFile(root + 'Art/' + name, packed);
+}
+
+const grid = terrainGrid();
+const relief = grid.slice();
+for (let i = relief.length - 1; i >= 2048; i--) relief[i] -= relief[i - 2048];
+await pack('JapanRelief.bin', relief, Buffer.from(grid), restoreGrid);
+
+// Reconstruct the original metres, then predict each vertical change
+// from its neighbour. Put the high bytes in a separate plane so the
+// common small differences form a compact stream.
+for (const [name, zoom] of [
+  ['Highlands', 11],
+  ['Seto', 12],
+]) {
+  const original = await readFile('Art/' + name + '.bin');
+  const input = original.buffer.slice(original.byteOffset, original.byteOffset + original.length);
+  const { data, width, height } = readHeights(input, zoom);
+  const size = width * height;
+  const packed = Buffer.alloc(12 + size * 2);
+  original.copy(packed, 0, 0, 12);
+  packed.write('DRM2');
+  const metres = (i) => (i < 0 ? 0 : data[2 * i] * 256 + data[2 * i + 1]);
+  let last = 0;
+  for (let i = 0; i < size; i++) {
+    const vertical = metres(i) - metres(i - width);
+    const diff = vertical - last;
+    const code = (diff << 1) ^ (diff >> 31);
+    packed[12 + i] = code;
+    packed[12 + size + i] = code >>> 8;
+    last = vertical;
+  }
+  const output = Buffer.concat([packed.subarray(0, 12), deflateSync(packed.subarray(12), { level: 9 })]);
+  const browser = readHeights(
+    output.buffer.slice(output.byteOffset, output.byteOffset + output.length),
+    zoom,
+  );
+  if (!Buffer.from(browser.data).equals(data)) throw Error('Elevation mismatch in ' + name);
+  await writeFile(root + 'Art/' + name + '.bin', output);
 }
 
 for (const [source, name, stride] of [

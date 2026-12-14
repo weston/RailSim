@@ -1,18 +1,5 @@
 import { DataUtils } from 'three';
-import { file } from './files.js';
-
-// Use the browser's streaming decoder where available. The offline edition
-// and older WebKit versions can use the same data with the JS decoder.
-export async function unpack(name) {
-  const response = await fetch(file('Art/' + name));
-  if (!response.ok) throw Error('Could not load ' + name);
-  if (response.body && typeof DecompressionStream === 'function') {
-    const stream = response.body.pipeThrough(new DecompressionStream('deflate'));
-    return new Uint8Array(await new Response(stream).arrayBuffer());
-  }
-  const { unzlibSync } = await import('./vendor/inflate.js');
-  return unzlibSync(new Uint8Array(await response.arrayBuffer()));
-}
+export { unpack } from './decode.js';
 
 // The four people in each mesh file have different vertex and triangle
 // counts. Preserve their headers, the original winding and every UV bit.

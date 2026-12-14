@@ -13,7 +13,7 @@ const bundled = await build({
   format: 'esm',
   target: 'es2022',
   minify: true,
-  alias: { three: resolve(root, 'vendor/three.module.min.js') },
+  alias: { three: resolve(root, 'vendor/three.module.min.js'), fflate: resolve(root, 'vendor/inflate.js') },
 });
 const types = {
   '.wasm': 'application/wasm',
