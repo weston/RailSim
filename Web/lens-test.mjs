@@ -30,11 +30,14 @@ export async function lensTest(browser, url, engine) {
       const update = prototype.updateProjectionMatrix;
       prototype.updateProjectionMatrix = function (...args) {
         update.apply(this, args);
-        if (this.near === 0.035 && this.far === 1650) {
+        // Short rides give Outside more depth precision. Read each
+        // camera's projection, including the near plane, on every zoom.
+        if (this.far === 1650 && (this.near === 0.035 || this.near === 0.35)) {
           window.railLens = [
             this.projectionMatrix.elements[0],
             ...this.position.toArray(),
             ...this.quaternion.toArray(),
+            this.near,
           ];
         }
       };
@@ -94,6 +97,7 @@ export async function lensTest(browser, url, engine) {
         );
     };
     const driver = await sample();
+    assert.equal(driver.at(-1), 0.035);
     await wheel(-185);
     await pinch(50, 100);
     check(driver, await sample(), 1);
@@ -101,6 +105,7 @@ export async function lensTest(browser, url, engine) {
       await tap('views');
       await p.waitForSelector('[data-camera="' + name + '"]');
       const base = await sample();
+      assert.equal(base.at(-1), name === 'Outside' ? 0.35 : 0.035);
       await pinch(50, 100);
       check(base, await sample(), 2);
       await p.screenshot({ path: 'BuildLocal/' + engine + '-zoom-' + name + '.jpg', quality: 89 });
