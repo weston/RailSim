@@ -22,4 +22,25 @@ export async function offlineRide(page, url) {
   assert.ok(saved.lines[0].trip.position > 0);
   assert.equal(saved.lines[0].trip.running, true);
   assert.match(await page.locator('#rr-actions').innerText(), /Continue to Yokohama/);
+  // The factory uses the packaged meshes and audio, even on a cold launch.
+  // It never needs the optional video on Pages.
+  const home = (id) =>
+    page
+      .locator('[data-ride="' + id + '"]')
+      .first()
+      .click();
+  for (const id of ['settings', 'unlimited', 'close', 'trains', 'train:EF210', 'buy:EF210']) await home(id);
+  const tour = page.locator('#assembly-tour');
+  await tour.waitFor();
+  assert.match(await tour.locator('.works-name').textContent(), /EF210/);
+  await page.waitForFunction(() => Number(document.querySelector('#assembly-tour input')?.value) > 0.2);
+  await tour.locator('[data-take="finish"]').click();
+  await page.locator('[data-ride="drive"]').waitFor();
+  await page.reload();
+  await page.locator('[data-ride="drive"]').waitFor();
+  const bought = await cash();
+  assert.equal(bought.train, 'EF210');
+  assert.deepEqual(bought.trains, ['E233', 'EF210']);
+  assert.deepEqual(bought.lines, saved.lines);
+  assert.equal(await tour.isVisible(), false);
 }

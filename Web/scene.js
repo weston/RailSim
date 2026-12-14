@@ -247,6 +247,8 @@ export async function createScene(canvas, core, catalog, progress) {
   }
 
   function assemble(slot, spec) {
+    const entry = catalog.models[spec.series];
+    const length = (entry.length - 0.55 * (entry.cars - 1)) / entry.cars;
     const manufacturing = !!latest.shift?.factory;
     const shonan = !!latest.shift?.trip && catalog.models[spec.series].code === 'E233';
     let wiper, steam;
@@ -259,8 +261,7 @@ export async function createScene(canvas, core, catalog, progress) {
       if (shonan && s.name === 'Ribbon') s.rgb = 0x18723e;
       if (shonan && s.name === 'Paint') s.rgb = 0xf2771d;
       if (['Linen', 'Carpet'].includes(s.name)) {
-        const entry = catalog.models[spec.series];
-        const mat = stock.saloon(base[i], entry.code, (entry.length - 0.55 * (entry.cars - 1)) / entry.cars);
+        const mat = stock.saloon(base[i], entry.code, length);
         local.push(mat);
         return mat;
       }
@@ -273,7 +274,7 @@ export async function createScene(canvas, core, catalog, progress) {
     for (const car of core.assemble(slot)) {
       const body = model(car.body, materials);
       group.add(body);
-      coaches.push({ body, anchors: car.seats, chairs: car.chairs, width: car.width });
+      coaches.push({ body, anchors: car.seats, chairs: car.chairs, width: car.width, length });
       nodes.push(body);
       glass.push(
         body.children
@@ -282,8 +283,7 @@ export async function createScene(canvas, core, catalog, progress) {
       );
       if (car.driverRadius) steam = exhaust(body, car.driverRadius, sun, local);
       if (car.wiper) wiper = installWiper(body, car.wiper, materials);
-      const entry = catalog.models[spec.series];
-      stock.contact(body, (entry.length - 0.55 * (entry.cars - 1)) / entry.cars);
+      stock.contact(body, length);
       const trucks = car.trucks ? model(car.trucks, materials) : null;
       if (trucks) {
         coaches.at(-1).trucks = trucks;
@@ -530,7 +530,7 @@ export async function createScene(canvas, core, catalog, progress) {
     riders.start(elapsed, latest.shift?.sky === 2 ? 1 : 0, compact, eye, gaze.set(tx, ty, tz));
     for (const train of trains) train.update(elapsed, eye);
     riders.finish();
-    travel.light(camera, elapsed, compact, eye, gaze, flow);
+    travel.light(trains[0]?.coaches, elapsed, compact, eye, gaze, flow);
     const anchor = national ? core.pose(0) : null;
     clamps(latest, eye, anchor, compact);
     tunnelLight.update(latest, anchor);

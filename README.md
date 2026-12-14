@@ -1,10 +1,12 @@
 # DreamRail · Railways of Japan
 
-**[Play DreamRail on GitHub Pages](https://weston.github.io/RailSim/)** · [Browser controls](Docs/Web.md)
+**[Play DreamRail on GitHub Pages](https://weston.github.io/RailSim/)** · [Watch an E5 being built](https://weston.github.io/RailSim/Trainworks.mp4) · [Browser controls](Docs/Web.md)
 
 Choose **Drive to Yokohama** and tap **Go**. The train will stop at the station for you. Drive back to Tokyo and start collecting trains and opening routes. Each arrival pays ¥100. Your first new train costs ¥400. Use any train you own on any route you open.
 
 After the first round trip, pick **Start → Destination → Train**. **Build** opens routes from your stations. A new track includes the station and costs about ¥5 per kilometre. Tokyo to Omiya costs ¥150, and Tokyo to Chiba costs ¥200.
+
+Each new purchase takes you to the factory. Watch the train come together, drag the slider back to your favourite part, or tap **Skip**. Your train is saved before the cranes start moving. Devices with reduced motion enabled go straight to the ticket.
 
 Your station earns ¥1 a minute, including time away, up to ¥100 between completed rides. The limit applies only to station income. **Settings → Saved games** keeps copies and exports your progress. **Settings → Unlimited money** lets you try free trains and tracks while keeping your earned balance.
 

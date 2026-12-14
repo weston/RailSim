@@ -23,21 +23,6 @@ function signage(base, canvas) {
   mat.emissiveIntensity = 0.53;
   return mat;
 }
-function showers() {
-  const geometry = new T.BufferGeometry();
-  const vertices = new Float32Array(1500 * 6);
-  for (let i = 0; i < vertices.length; i += 6) {
-    const x = Math.random() * 52 - 26,
-      y = Math.random() * 24 - 12,
-      z = (Math.random() < 0.5 ? -1 : 1) * (4.4 + Math.random() * 21.6);
-    vertices.set([x, y, z, x + 0.04, y - 0.66, z - 0.02], i);
-  }
-  geometry.setAttribute('position', new T.BufferAttribute(vertices, 3));
-  return new T.LineSegments(
-    geometry,
-    new T.LineBasicMaterial({ color: 0xd8efff, transparent: true, opacity: 0.38, depthWrite: false }),
-  );
-}
 
 // Only keep the small neighbourhood around the train resident. Chunk vertices
 // are local to their own rail origin. Slide that origin as the camera moves.
@@ -46,7 +31,7 @@ export function streaming(core, root, model, base, scene, sun, faces, canopy) {
   const woods = woodland(canopy);
   const local = wayside(woods);
   const marsh = wetlands();
-  let snow;
+  const falling = flurries(scene);
   const life = streets(core, root, base, faces);
   const city = districts();
   const aspects = [0x43ffbd, 0xffc83e, 0xff3620].map(
@@ -57,9 +42,6 @@ export function streaming(core, root, model, base, scene, sun, faces, canopy) {
     position = 0,
     weather,
     night;
-  const rain = showers();
-  scene.add(rain);
-  rain.visible = false;
   const beam = new T.SpotLight(0xffebbd, 0, 160, 0.48, 0.65, 1.6);
   scene.add(beam, beam.target);
   const ambient = scene.children.find((v) => v.isHemisphereLight);
@@ -99,8 +81,7 @@ export function streaming(core, root, model, base, scene, sun, faces, canopy) {
     shift = next;
     materials = null;
     weather = null;
-    rain.visible = false;
-    snow?.hide();
+    falling(null);
     beam.intensity = 0;
     scene.backgroundIntensity = 0.8;
     scene.environmentIntensity = 0.65;
@@ -214,11 +195,10 @@ export function streaming(core, root, model, base, scene, sun, faces, canopy) {
         if (m.name === 'Lamp') m.emissiveIntensity = night ? 4 : 2.5;
       });
     }
-    rain.visible = raining(shift) && covered < 0.3;
     beam.angle = 0.48 - 0.105 * covered;
     beam.intensity = (night ? 2350 : 0) * (1 - covered) + covered * 14600;
   }
-  function light(camera, elapsed, compact, eye, gaze, flow) {
+  function light(coaches, elapsed, compact, eye, gaze, flow) {
     if (!shift) return;
     for (const group of chunks.values()) {
       group.userData.mill?.update(elapsed);
@@ -227,27 +207,14 @@ export function streaming(core, root, model, base, scene, sun, faces, canopy) {
     life.draw(chunks, shift, Math.floor(position / 160), elapsed, compact, eye, gaze, flow);
     woods.light(shift, elapsed, compact);
     const pose = core.pose(0);
+    falling(shift, elapsed, compact, pose, coaches, eye);
     const p = new T.Vector3(pose[15], pose[17] + 2, -pose[16]);
     beam.position.copy(p);
     beam.target.position.set(p.x + 62 * pose[3], p.y - 3 + 62 * pose[5], p.z - 62 * pose[4]);
     if (shift.sky === 1) sun.position.set(93, 23, -39).add(sun.target.position);
-    if ((snowing(shift) || (shift.wetland && !raining(shift))) && darkness(shift.profile, position) < 0.3) {
-      snow ??= flurries(scene);
-      snow.update(shift, elapsed, compact, position, pose);
-    } else snow?.hide();
     if (shift.wetland) {
       if (!shift.sky) sun.position.set(35, 46, -93).add(sun.target.position);
       marsh.light(shift, elapsed, shift.sky, scene, sun, chunks, Math.floor(position / 160));
-    }
-    if (rain.visible) {
-      const attr = rain.geometry.attributes.position;
-      rain.position.copy(camera.position);
-      for (let i = 0; i < attr.count; i += 2) {
-        const y = 12 - ((i * 13.578 + elapsed * 22) % 24);
-        attr.setY(i, y);
-        attr.setY(i + 1, y - 0.66);
-      }
-      attr.needsUpdate = true;
     }
   }
   return { sync, light, scenery: [...city.materials, woods.material, local.material, signs[0]], clear: () => reset(null) };
