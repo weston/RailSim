@@ -56,7 +56,7 @@ export const journeys = {
       [69,'islet',-1],[74,'islet',1]],
   },
   50: { // Senmo. Keep the six steel spans and their water exactly level.
-    focus: .47,
+    focus: .47, single:true, unwired:[0,100],
     bends: [[18,11,0],[31,-9,0],[43,0,0],[56,0,0],[69,14,0],[85,-10,0]],
     places: [[0,'town'],[13,'marsh'],[89,'hamlet']],
     sights: [[24,'tancho',-1],[40,'flock'],[61,'tancho',1],[72,'flock'],[82,'tancho',-1]],

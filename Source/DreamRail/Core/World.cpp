@@ -363,7 +363,8 @@ Frame parallel(double s,double offset,const Corridor* path=nullptr){
 }
 void railway(Model& m,double start,int span,double offset,const Corridor* path=nullptr,bool instanceTies=false){
     auto line=[&](double d){return parallel(d,offset,path);};
-    const int overhead=path?path->section(int(start/160)).structure:0;
+    const auto cell=path?path->section(int(start/160)):Survey{};
+    const int overhead=cell.structure;
     for(int i=0;i<span;i+=4) {
         double s=start+i;
         Frame a=line(s),b=line(s+4);
@@ -382,7 +383,7 @@ void railway(Model& m,double start,int span,double offset,const Corridor* path=n
             if(!offset && !path)strip(Grass,sign*3.38,-.91,sign*110.,-1.06);
             railHead(m,a,b,sign*.75);
         }
-        if(overhead==2||overhead==inlandSea||overhead==doubleDeck||
+        if(cell.contact!=Contact::Legacy||overhead==2||overhead==inlandSea||overhead==doubleDeck||
            (path&&(path->wetland||(path->provingGround&&s<40))))continue;
         if(i%40==0){
             if(!offset)catenary(m,s,path);
@@ -570,12 +571,13 @@ void freightYard(Model& m,const Frame& f,int level){
 // sit outside the passenger envelope, between the rails and the feeder road.
 void equipment(Model& m,const Corridor& path,int segment){
     const double start=160.*segment;
+    const bool steep=path.section(segment).rightBank==Land::Elevated;
     for(int i=0;i<8;++i){
         const auto f=track(start+20*i,&path);
         auto point=[&](double x,double y,double z){return f.point({x,y,z});};
         m.beam(Concrete,point(0,-3.76,-.87),point(0,-3.76,.18),.16,.16);
         m.beam(Linen,point(0,-3.76,.19),point(0,-3.76,.33),.17,.17);
-        if(i==3){
+        if(i==3&&!steep){
             m.beam(Concrete,point(-.92,-6.8,-.61),point(.92,-6.8,-.61),1.,.61);
             m.beam(Zinc,point(-.7,-6.8,.342),point(.7,-6.8,.342),.73,1.4);
             for(int j=0;j<7;++j)m.beam(Iron,point(-.51,-6.42,.08+j*.056),point(.51,-6.42,.08+j*.056),.042,.024);
@@ -683,6 +685,7 @@ Model buildCorridor(const Corridor& path,int segment,bool instanceTies){
     }
     if(path.tracks==2)railway(m,start,160,12,&path,instanceTies);
     if(!path.course.empty())buildPlatformCell(m,path,segment);
+    if(survey.contact!=Contact::Legacy)buildLineEquipment(m,path,segment);
     if(survey.structure==inlandSea){
         rigging(m,path,segment);
         return m;
@@ -728,6 +731,7 @@ Model buildCorridor(const Corridor& path,int segment,bool instanceTies){
             strip(Gravel,3.37,4.68,-.9,-.85);
             strip(Iron,4.71,4.91,-.82,-.82);
             strip(Concrete,4.73,4.87,-.81,-.81);
+            if(survey.contact==Contact::Express)parapet(m,a,b,side,pad,urban);
             if(urban){
                 // Two spans across the street and eight between lamps.
                 // UV space tracks the road around bends without stretching.

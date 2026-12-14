@@ -237,3 +237,49 @@ export function vineWalk(p, s, side) {
     }
   }
 }
+
+// The centre bay of the second Yoshino bridge has an arched top chord,
+// open triangular sides and a much narrower section than the city spans.
+// Join the two ends of each member in the local frames of the curved deck.
+function riverTruss(p) {
+  const blue = 0x4c92ac,
+    trim = 0x84b4c5;
+  const crown = (j) => (j && j < 12 ? 10 - 0.112 * (j - 6) ** 2 : -0.62);
+  for (let j = 0; j < 12; j++) {
+    const f = p.centre(32 + 8 * j),
+      g = p.centre(40 + 8 * j);
+    const z = crown(j),
+      h = crown(j + 1);
+    for (const d of [-1, 1]) {
+      const y = 4.47 * d;
+      f.offset(0, y, z).join(g.offset(0, y, h), 0.43, blue, 0.52);
+      f.offset(0, y, -0.62).join(g.offset(0, y, -0.62), 0.58, blue, 0.64);
+      if (j && j < 11) {
+        f.offset(0, y, j % 2 ? z : -0.62).join(g.offset(0, y, j % 2 ? -0.62 : h), 0.31, blue, 0.39);
+        f.offset(0, y, z).join(g.offset(0, -y, h), 0.12, trim, 0.17);
+      }
+      if (!j) continue;
+      f.box(0, y, z, 0.73, 0.59, 0.71, blue);
+      f.box(0, y, (z - 0.62) / 2, 0.13, 0.17, z + 0.62, trim);
+      if (j % 2) f.beam(0, y, z - 1.86, 0, y * 0.61, z, 0.23, blue);
+    }
+    if (j) f.box(0, 0, z, 0.33, 9.19, 0.38, blue);
+  }
+}
+
+export function yoshino(p, id, sections) {
+  if (sections[id - 1] !== 'yoshino') riverTruss(p);
+  for (const d of [-1, 1]) {
+    for (let j = 0; j < 9; j++) {
+      const f = p.water(9 + 17 * j, d * (39 + 17 * p.random()));
+      f.solid('granite', 0, 0, 0, 4.31, 4.76, 3 + p.random() * 5, d < 0 ? 0x9d9e8d : 0xb3bfa6);
+      f.oval(0, 0, 0.13, 7.8, 5.4, 0.37, 0xb9d8cb);
+    }
+    for (let j = 0; j < 18; j++) {
+      const f = p.water(4 + 8.87 * j, d * (51 + 4 * p.random()));
+      const h = 3.2 + 4 * p.random();
+      f.solid('granite', 0, 0, h * 0.23, 5.1, 4.8, h, j % 2 ? 0x717b6b : 0x939487);
+      f.tree(0, 0, h * 0.58, 5 + p.random() * 13, 2);
+    }
+  }
+}

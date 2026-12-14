@@ -262,6 +262,7 @@ void buildTunnel(Model& m,const Corridor& line,int segment){
         bool entry=(x<hood && first)||(x>=160-hood && last);
         if(!entry)lining(m,a,b,arch,x);
         fittings(m,a,b,arch,x,entry);
+        if(line.section(segment).contact==Contact::Open)continue;
         for(int lane=0;lane<line.tracks;lane++){
             double y=12.*lane;
             overhead(m,a,b,y,entry?9.3:arch.ceiling(y),x%16==0);

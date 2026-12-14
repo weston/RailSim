@@ -7,7 +7,7 @@ export const inland = {
     meet:[42,'EF210'],
   },
   43: { // Dosan. Climb from Tadotsu to the constricted Yoshino and over the divide.
-    focus:.53,
+    focus:.53, single:true, unwired:[18,100],
     bends:[[14,-4,6],[22,-15,19],[33,6,8],[44,14,-12],[55,-7,9],[63,-12,21],[72,5,24],[83,11,-21],[90,-2,-11]],
     places:[[0,'town'],[9,'tadotsu'],[18,'forest'],[26,'tunnel'],[35,'oboke'],[54,'yoshino'],[62,'leftGorge'],[69,'tunnel'],[79,'terraces'],[90,'town']],
     sights:[[13,'switchback',-1],[23,'rockNet',1],[39,'rapids',-1],[44,'gorgeBoat',-1],[50,'vineWalk',-1],[58,'carpStreamers',1],[65,'granite',1],[85,'paddyHut',-1]],
@@ -20,13 +20,13 @@ export const inland = {
     meet:[79,'285'],
   },
   45: { // Sanin. Daisen to the right, then windmills and dunes on the Japan Sea.
-    focus:.001, bearing:1, peak:'daisen',
+    focus:.001, bearing:1, peak:'daisen', single:true, unwired:[8,100],
     bends:[[17,-6,9],[29,-4,-4],[42,9,-6],[53,3,12],[63,-4,7],[71,-9,4],[83,8,4],[91,3,-6]],
     places:[[0,'town'],[8,'fields'],[19,'river'],[26,'sanin'],[37,'hokuei'],[50,'pears'],[62,'cut'],[66,'dunes'],[84,'river'],[90,'town']],
     sights:[[16,'polyhouse',1],[23,'fishingSkiff',1],[32,'seaRocks',1],[44,'windTurbines',-1],[56,'pearStand',-1],[81,'strand',-1],[78,'sandLift',-1]],
   },
   46: { // Super Hakuto. Shared Yodo and Suma views, then north through Chizu.
-    focus:.81, bearing:83,
+    focus:.81, bearing:83, unwired:[36,100],
     bends:[[12,4,5],[21,12,-5],[33,-20,2],[42,5,15],[53,13,23],[61,-8,14],[72,-13,-9],[81,6,-19],[90,-2,-11]],
     places:[[0,'city'],[10,'yodo'],[15,'highTown'],[19,'suma'],[32,'cut'],[39,'tunnel'],[47,'chizuPiers'],[58,'loveStation'],[69,'tunnel'],[77,'cedarTown'],[85,'river'],[90,'town']],
     sights:[[12,'fujiSpan',1],[18,'flyover'],[28,'akashi',1],[36,'boreHood'],[53,'hillVillage',-1],[64,'koiShelters',-1],[81,'timberStacks',-1],[81.8,'ishitani',1]],

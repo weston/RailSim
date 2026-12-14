@@ -43,7 +43,7 @@ export const chubu = {
     sights:[[16,'polyhouse',-1],[29,'redArch',-1],[54,'regatta',1],[60,'geyser',1],[79,'uzumi',-1],[85,'crowCastle',-1]],
   },
   24: { // Shinonoi. Descending view over the Obasute terraces and siding.
-    focus:.78,
+    focus:.78, single:true,
     bends:[[18,9,17],[30,-12,24],[46,-5,-6],[61,13,-23],[74,4,-17],[86,-10,-3]],
     places:[[0,'town'],[11,'forest'],[23,'tunnel'],[36,'terraces'],[60,'overlook'],[69,'terraces'],[80,'fields'],[91,'town']],
     sights:[[17,'shed'],[49,'paddyHut',-1],[64,'switchback',-1],[73,'paddyHut',-1],[85,'windbreak',1]],

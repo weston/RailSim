@@ -72,13 +72,15 @@ export function houses(p, side, sparse = false) {
 }
 
 export function footbridge(p, s) {
-  const f = p.centre(s);
-  f.box(0, 0, 9.48, 4.6, 47, 0.68, 0x87bdc9);
+  const f = p.centre(s),
+    width = 35 + p.spacing,
+    half = width / 2;
+  f.box(0, 0, 9.48, 4.6, width, 0.68, 0x87bdc9);
   for (const sign of [-1, 1]) {
-    f.box(sign * 2.13, 0, 10.32, 0.16, 47, 1.18, zinc);
-    f.box(sign * 2.13, 0, 10.97, 0.19, 47, 0.1, cream);
-    f.box(0, sign * 16.7, 4.19, 1.44, 1.42, 10.3, 0x92a2a8);
-    f.beam(0, sign * 20.8, 9.28, sign * 17, sign * 20.8, -0.62, 3.5, 0x87bdc9, 0.87);
+    f.box(sign * 2.13, 0, 10.32, 0.16, width, 1.18, zinc);
+    f.box(sign * 2.13, 0, 10.97, 0.19, width, 0.1, cream);
+    f.box(0, sign * (half - 6.8), 4.19, 1.44, 1.42, 10.3, 0x92a2a8);
+    f.beam(0, sign * (half - 2.7), 9.28, sign * 17, sign * (half - 2.7), -0.62, 3.5, 0x87bdc9, 0.87);
   }
 }
 

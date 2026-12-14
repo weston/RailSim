@@ -40,9 +40,8 @@ export function rideTrip(book) {
     bends,
     wetland: l.id === winterLine,
     track: 0,
-    tracks: l.id === winterLine ? 1 : 2,
     ...(trip.full
-      ? { profile: profile(r, l.reverse) }
+      ? { profile: profile(r, l.reverse), tracks: l.id === winterLine ? 1 : 2 }
       : shortProfile(r, km, l.reverse, stationReach(km, m, book.models), bends)),
     path: r.path,
     start: size(origin),

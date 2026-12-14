@@ -31,7 +31,7 @@ export const west = {
     sights:[[18,'relayTrain',-1],[29,'fujiSpan',1],[49,'cedarLodge',-1],[67,'boreHood'],[78,'kagoFerry',-1],[85,'kagoPalms',1]],
   },
   39: { // Saga balloon fiesta, Takeo's red gate, Omura Bay and the port.
-    focus:.79,
+    focus:.79, expressFrom:55,
     bends:[[15,6,7],[31,-5,-6],[44,-8,13],[52,1,16],[65,8,-17],[74,4,-9],[87,-6,-4]],
     places:[[0,'city'],[9,'fiesta'],[36,'river'],[42,'onsenGate'],[55,'tunnel'],[66,'omura'],[82,'port'],[92,'town']],
     sights:[[26,'balloons',-1],[48,'romon',-1],[74,'bayIslets',-1],[78,'regatta',-1],[86,'seaCrane',-1]],

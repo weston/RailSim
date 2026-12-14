@@ -314,6 +314,7 @@ export function waysideKit(woods, glazing) {
       batch(group);
       const plot = {
         compact,
+        spacing,
         length,
         block,
         start: block * 160,

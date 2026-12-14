@@ -11,12 +11,14 @@ double bridgeElevation(double fromOkayama);
 // The first three use the existing national lot, rice and tea builders.
 // Remaining sections reserve the land beyond the railway for local scenery.
 enum class Land { Survey, Street, Farm, Grass, Yard, Cutting, Hill, Terrace, Canal, Coast, Gorge, Elevated, Shore, Ravine, Paddies };
+enum class Contact { Legacy, Truss, Bracket, Express, Open };
 struct Survey {
     double height,heading;
     int structure;
     double left,right;
     bool tea=false;
     Land leftBank=Land::Survey,rightBank=Land::Survey;
+    Contact contact=Contact::Legacy;
     std::optional<double> water{}; // World height of a connected lake, canal or crossing.
 };
 struct Tangent { double metres,angle,grade; };

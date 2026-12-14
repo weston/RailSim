@@ -22,8 +22,8 @@ const lands = {
   paper: [grass, yard],
   katsuyama: [canal, grass],
   oboke: [hill, ravine],
-  yoshino: [grass],
-  hakubi: [grass],
+  yoshino: [ravine],
+  hakubi: [ravine],
   limestone: [hill, ravine],
   quarry: [yard, hill],
   hinogawa: [grass],
@@ -282,6 +282,20 @@ export function stationReach(km, model, fleet) {
   return reach;
 }
 
+// Match the support types in Corridor.h. End overhead wiring on a
+// support at a cell boundary, in the same place in either direction.
+// This models the railway only. Every train can still run every line.
+export const contact = { truss: 1, bracket: 2, express: 3, open: 4 };
+function overhead(route, plan, name, percent) {
+  const [from, to] = plan.unwired ?? [];
+  if (percent >= from && percent < to) return contact.open;
+  if (plan.single) return contact.bracket;
+  if (route.fast && percent >= (plan.expressFrom ?? 0)) return contact.express;
+  return ['city', 'highTown', 'homes', 'works', 'wharf', 'freight', 'monorail', 'yahata'].includes(name)
+    ? contact.truss
+    : contact.bracket;
+}
+
 export function shortProfile(route, km, reverse, platform = 110, mapped) {
   const plan = journeys[route.id];
   const length = km * 1000,
@@ -299,10 +313,11 @@ export function shortProfile(route, km, reverse, platform = 110, mapped) {
       sections[i] = 'shore';
   }
   const course = alignment(plan, length, route.fast, platform, sections, mapped);
-  const profile = sections.map((name) => {
+  const profile = sections.map((name, i) => {
     let [left, right = left] = lands[name];
     if (reverse) [left, right] = [right, left];
-    return [0, 0, structure[name] ?? 0, 0, 0, name === 'tea', left, right];
+    const wire = overhead(route, plan, name, ((i + 0.5) * 160 * 100) / length);
+    return [0, 0, structure[name] ?? 0, 0, 0, name === 'tea', left, right, wire];
   });
   if (reverse) profile.reverse();
   // C++ expects the apron just beyond the destination as a final sample.
@@ -326,6 +341,7 @@ export function shortProfile(route, km, reverse, platform = 110, mapped) {
   };
   return {
     course,
+    tracks: plan.single ? 1 : 2,
     profile,
     scenicFraction: plan.focus,
     scenicBearing: plan.bearing,

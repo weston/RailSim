@@ -31,7 +31,7 @@ export const north = {
     sights:[[28,'torii',1],[43,'carpStreamers',-1],[57,'festival',-1],[66,'carpStreamers',1],[87,'windbreak',-1]],
   },
   10: { // Sengan Pass. Short snowy-weather galleries and fall colour.
-    focus:.45,
+    focus:.45, single:true,
     bends:[[15,11,16],[29,-14,22],[43,8,9],[53,14,-17],[68,-13,-19],[81,7,-8],[89,6,0]],
     places:[[0,'town'],[10,'forest'],[21,'autumn'],[32,'tunnel'],[46,'autumn'],[61,'gorge'],[74,'cedars'],[87,'village'],[94,'town']],
     sights:[[15,'shed'],[26,'maples',-1],[54,'redArch',-1],[77,'cedarLodge',-1],[83,'timberStacks',-1]],
@@ -49,7 +49,7 @@ export const north = {
     sights:[[21,'windTurbines',1],[18,'seaRocks',-1],[26,'boreHood'],[74,'boreHood'],[85,'boats',1]],
   },
   13: { // Hokuto. Reed-fringed Onuma, Uchiura Bay, the works at Muroran.
-    focus:.025, bearing:82, peak:'komagatake',
+    focus:.025, bearing:82, peak:'komagatake', unwired:[8,60],
     bends:[[13,7,13],[25,-12,-4],[36,3,-11],[45,8,0],[59,-12,5],[71,7,-4],[86,-6,6]],
     places:[[0,'town'],[8,'cedars'],[14,'onuma'],[33,'headland'],[51,'tunnel'],[60,'steelPort'],[77,'fields'],[87,'highTown'],[94,'city']],
     sights:[[18,'pineRock',-1],[24,'pineRock',1],[28,'pineRock',-1],[42,'beacon',-1],[48,'seaRocks',-1],[67,'furnaces',-1],[74,'seaCrane',-1],[90,'flyover']],
@@ -62,13 +62,13 @@ export const north = {
     meet:[84,'KiHa40'],
   },
   15: { // Soya. Wide, open Sarobetsu with a last glimpse of the coast.
-    focus:.81, bearing:171, peak:'rishiri',
+    focus:.81, bearing:171, peak:'rishiri', single:true, unwired:[8,100],
     bends:[[16,-5,10],[27,13,19],[40,-14,-17],[56,3,-7],[70,4,0],[82,-8,2],[90,-6,-3]],
     places:[[0,'town'],[9,'fields'],[17,'cedars'],[26,'snowFence'],[37,'forest'],[47,'bales'],[59,'plain'],[76,'northCoast'],[91,'hamlet']],
     sights:[[21,'timberStacks',-1],[32,'boreHood'],[52,'hay',-1],[64,'farmPond',1],[70,'windTurbines',-1],[81,'windTurbines',-1],[86,'breakwater',1]],
   },
   16: { // Ozora. Over the divide, Tokachi horse farms, open Pacific shore.
-    focus:.48,
+    focus:.48, single:true, unwired:[14,100],
     bends:[[14,-7,12],[26,-6,21],[38,1,11],[53,14,-9],[61,-7,-19],[68,-6,-8],[82,10,4],[90,4,0]],
     places:[[0,'city'],[8,'village'],[14,'forest'],[18,'tunnel'],[24,'resort'],[54,'tunnel'],[61,'horses'],[74,'grain'],[80,'headland'],[93,'town']],
     sights:[[13,'footbridge'],[38.5,'twinLodges',-1],[67,'horseBarn',1],[76,'hay',-1],[84,'seaRocks',-1],[89,'boats',-1]],

@@ -13,7 +13,7 @@ import { checkReflection } from './route-reversal.mjs';
 import { checkStations } from './route-station-checks.mjs';
 import { waterfront } from './route-water-checks.mjs';
 import { shots, galleries } from './route-frames.mjs';
-import { shortProfile, plotIndex } from './route-profile.js';
+import { shortProfile, plotIndex, contact } from './route-profile.js';
 import { profile, terrainGrid } from './survey.js';
 import { cameraLocation, skyline, readPeaks, restorePeaks } from './geography.js';
 import { unzlibSync } from 'fflate';
@@ -98,6 +98,8 @@ function resumed(id) {
     near(trip.progress, f, 1e-8);
     assert.equal(trip.origin, from);
     assert.equal(trip.km, run.km);
+    assert.equal(trip.tracks, run.tracks);
+    assert.deepEqual(trip.profile, run.profile);
     assert.deepEqual(trip.course, run.course);
     assert.deepEqual(trip.scenery, run.scenery);
     assert.equal(trip.code, 'C11');
@@ -339,7 +341,10 @@ for (const id of ids) {
     }
     if (process.env.ALL_LENGTHS && !distances.has(run.km)) trains.add(code);
     distances.add(run.km);
-    if (run.scenery.meet) assert.ok(models.some((m) => m.code === run.scenery.meet.code));
+    if (run.scenery.meet) {
+      assert.equal(run.tracks, 2, 'passing train on a single track');
+      assert.ok(models.some((m) => m.code === run.scenery.meet.code));
+    }
   }
   lengths += distances.size;
   // Also include historical train lengths. The save reader accepts
@@ -353,6 +358,13 @@ for (const id of ids) {
     const a = shortProfile(route, km, false),
       b = shortProfile(route, km, true);
     checkWater(a);
+    assert.equal(a.tracks, b.tracks);
+    assert.equal(a.tracks, [10, 15, 16, 24, 43, 45, 50].includes(id) ? 1 : 2);
+    assert.equal(
+      a.profile.some((k) => k[8] === contact.open),
+      !!plan.unwired,
+      route.name,
+    );
     assert.equal(a.profile.length, Math.round((km * 1000) / 160) + 1);
     for (let i = 0; i < a.profile.length - 1; i++) {
       const x = a.profile[i],
@@ -360,6 +372,9 @@ for (const id of ids) {
       assert.equal(x[2], y[2]);
       assert.equal(x[6], y[7]);
       assert.equal(x[7], y[6]);
+      assert.equal(x[8], y[8]);
+      assert.ok(Object.values(contact).includes(x[8]));
+      if (a.tracks === 1) assert.ok(x[8] === contact.open || x[8] === contact.bracket);
     }
     for (const run of [a, b]) {
       for (const sight of run.scenery.sights) {
@@ -386,6 +401,7 @@ for (const id of ids) {
       const full = ticket(id, reverse, code, true);
       assert.equal(full.km, route.km);
       assert.deepEqual(full.profile, survey);
+      assert.equal(full.tracks, id === 50 ? 1 : 2);
       assert.ok(!full.course && !full.scenery);
       full.progress = 0.5;
       assert.ok(core.beginRun(full.t.model, full.limit, full.t.load, true) && core.useRoute(full));

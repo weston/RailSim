@@ -8,6 +8,7 @@ import {
   katsuyama,
   matsuKeep,
   oboke,
+  yoshino,
   gorgeBoat,
   vineWalk,
 } from './wayside-shikoku.js';
@@ -136,15 +137,7 @@ export const inlandAreas = {
     }
   },
   hakubi: (p) => truss(p, 0x6c4335, true),
-  yoshino: (p) => {
-    for (const d of [-1, 1]) {
-      for (let j = 0; j < 9; j++) {
-        const f = p.water(9 + 17 * j, d * (39 + 17 * p.random()));
-        f.solid('granite', 0, 0, 0, 4.31, 4.76, 3 + p.random() * 5, d < 0 ? 0x9d9e8d : 0xb3bfa6);
-        f.oval(0, 0, 0.13, 7.8, 5.4, 0.37, 0xb9d8cb);
-      }
-    }
-  },
+  yoshino,
 };
 export const inlandSights = {
   hoist,

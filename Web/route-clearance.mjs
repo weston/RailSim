@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import * as T from 'three';
 import { OBB } from 'three/addons/math/OBB.js';
+import { contact } from './route-profile.js';
 
 const local = new T.Matrix4(),
   placement = new OBB();
@@ -39,25 +40,29 @@ export function clearance(core, run) {
           return { name, obb: new OBB(position, size, new T.Matrix3().setFromMatrix4(rotation)) };
         }
         const limits = [envelope('train', 2.35, -0.1, 4.55)];
-        if (!run.wetland) {
-          limits.push(envelope('wire', 1.29, 4.55, 7.41));
-          const type = run.profile[base / 160][2];
-          if ((type === 0 || type === 1) && i % 5 === 0) {
-            // The crossarm over the near track and the lower cantilever
-            // on the far line have different reach. See World.cpp.
-            const bar = envelope('crossarm', track ? 4.06 : 7.76, track ? 6.96 : 7.2, track ? 7.3 : 8.26);
-            bar.obb.center
-              .copy(from)
-              .addScaledVector(across, track ? 3.22 : 2.25)
-              .addScaledVector(up, track ? 7.13 : 7.73);
-            bar.obb.halfSize.x = 0.25;
-            limits.push(bar);
-            for (const y of track ? [7.15] : [-5.1, 9.6]) {
-              const mast = envelope('mast', 0.16, 0, track ? 7.55 : 8.18);
-              mast.obb.center.copy(from).addScaledVector(across, y).addScaledVector(up, mast.obb.halfSize.z);
-              mast.obb.halfSize.x = 0.16;
-              limits.push(mast);
-            }
+        const index = base / 160,
+          cell = run.profile[index];
+        const wired = cell[8] !== contact.open;
+        if (wired) limits.push(envelope('wire', 1.29, 4.55, 7.41));
+        const previous = !i && index ? run.profile[index - 1] : cell;
+        const post = cell[2] < 2 && previous[2] < 2 && (wired || previous[8] !== contact.open);
+        if (post && i % 5 === 0) {
+          // Bound both halves of a lattice portal, including the last
+          // support at an unwired section. Allow either side of a single
+          // line so both the platform and the open cantilever stay clear.
+          const single = run.tracks === 1;
+          const bar = envelope('crossarm', single ? 5.15 : 8.15, 5.03, 8.38);
+          bar.obb.center
+            .copy(from)
+            .addScaledVector(across, single ? 0 : track ? -2.98 : 2.98)
+            .addScaledVector(up, (5.03 + 8.38) / 2);
+          bar.obb.halfSize.x = 0.29;
+          limits.push(bar);
+          for (const y of single ? [-4.66, 4.66] : [track ? 4.66 : -4.66]) {
+            const mast = envelope('mast', 0.26, -0.1, 8.34);
+            mast.obb.center.copy(from).addScaledVector(across, y).addScaledVector(up, 4.12);
+            mast.obb.halfSize.x = 0.26;
+            limits.push(mast);
           }
         }
         boxes.push({ track, s: base + i * 8, centre, limits });

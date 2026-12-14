@@ -192,23 +192,24 @@ export function conduit(p, id, sections, j) {
 }
 
 export function gallery(p, s, side, concrete = false) {
+  const column = 8.92 + p.spacing / 2;
   const tone = concrete ? 0xafb7b8 : 0x865039;
   const roof = concrete ? 0xd7dbd8 : 0x565553;
   for (let x = -30; x <= 30; x += 6) {
     const f = p.centre(s + x);
-    f.box(0, 0, 9.63, 0.61, 30.19, 0.79, tone);
-    for (const y of [-14.92, 14.92]) {
+    f.box(0, 0, 9.63, 0.61, 2 * column + 0.35, 0.79, tone);
+    for (const y of [-column, column]) {
       f.box(0, y, 4.33, 0.88, 0.9, 11.25, tone);
       f.beam(0, y, 7.86, 0, y * 0.72, 9.81, 0.54, tone);
     }
     if (x === 30) break;
     const next = p.centre(s + x + 6);
     // A projecting eave keeps the roof clear of the portal fascia.
-    f.offset(-0.63, 0, 10.52).join(next.offset(0.63, 0, 10.52), 31.35, roof, 1.09);
+    f.offset(-0.63, 0, 10.52).join(next.offset(0.63, 0, 10.52), 2 * column + 1.51, roof, 1.09);
     if (concrete)
       for (let i = 0; i < 3; i++) {
         const z = 1.36 + i * 2.75;
-        f.offset(0, side * 14.92, z).join(next.offset(0, side * 14.92, z), 0.63, 0x7e8d9d, 1.31);
+        f.offset(0, side * column, z).join(next.offset(0, side * column, z), 0.63, 0x7e8d9d, 1.31);
       }
   }
 }

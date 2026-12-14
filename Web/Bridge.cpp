@@ -593,6 +593,11 @@ bool useRoute(val args){
         if(!corridor.course.empty()){
             corridor.terrain.back().leftBank=Land(p[6].as<int>());
             corridor.terrain.back().rightBank=Land(p[7].as<int>());
+            if(p["length"].as<int>()>8){
+                const int wire=p[8].as<int>();
+                if(wire<int(Contact::Truss)||wire>int(Contact::Open))return false;
+                corridor.terrain.back().contact=Contact(wire);
+            }
         }
     }
     corridor.prepare();
