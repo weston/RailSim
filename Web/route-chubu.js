@@ -32,9 +32,9 @@ export const chubu = {
   },
   22: { // Kosei. Descend to Lake Biwa, swing past a gate in the shallows.
     focus:.48,
-    bends:[[16,-7,13],[27,12,-14],[41,-9,-12],[50,0,0],[61,0,0],[70,11,7],[81,-8,-8]],
-    places:[[0,'town'],[10,'cut'],[17,'tunnel'],[27,'lakeside'],[46,'lakeDeck'],[57,'lakeside'],[71,'forest'],[81,'temple'],[92,'city']],
-    sights:[[32,'regatta',1],[41,'pineRock',1],[52,'waterGate',-1],[64,'regatta',1],[85,'pagoda',1]],
+    bends:[[16,-7,13],[27,-12,-14],[41,9,-12],[50,0,0],[61,0,0],[70,-11,7],[81,8,-8]],
+    places:[[0,'town'],[10,'cut'],[17,'tunnel'],[27,'lakeside'],[71,'forest'],[81,'temple'],[92,'city']],
+    sights:[[32,'regatta',1],[39,'pineRock',1],[46,'eri',1],[52,'waterGate',1],[58,'eri',1],[64,'regatta',1],[85,'pagoda',1]],
   },
   23: { // Yatsugatake foothills, Lake Suwa and the black keep at Matsumoto.
     focus:.115, bearing:127, peak:'yatsugatake',
@@ -56,8 +56,8 @@ export const chubu = {
   },
   26: { // Tokaido local. Bentenjima, raft farms and the Toyohashi motor port.
     focus:.47,
-    bends:[[17,5,6],[31,-9,-8],[43,1,0],[58,1,0],[71,-10,5],[83,7,-6]],
+    bends:[[17,-7,6],[31,9,-8],[43,0,0],[58,0,0],[71,-9,5],[83,7,-6]],
     places:[[0,'town'],[9,'tea'],[21,'village'],[30,'pools'],[40,'hamana'],[60,'fishing'],[69,'carPort'],[81,'highTown'],[94,'city']],
-    sights:[[16,'teaHouse',1],[36,'rafts',-1],[48,'bentenjima',1],[56,'rafts',-1],[64,'boats',1],[75,'carShip',1],[86,'flyover']],
+    sights:[[16,'teaHouse',1],[36,'rafts',-1],[50,'bentenjima',1],[56,'rafts',-1],[64,'boats',1],[75,'carShip',1],[86,'flyover']],
   },
 };

@@ -48,12 +48,62 @@ function archipelago({ sections, sights }) {
   assert.ok(site('coaster') - site('nabeshima') > 65);
 }
 
+// Apply the actual moving model to a straight reference plot. Transform
+// its end cars back to route coordinates to check both sight lines and
+// the extent of the parallel track on every length of Hamana crossing.
+function localTrain(run, course, scenery, at) {
+  const n = scenery.sections.length;
+  const km = n * 0.16;
+  const anchor = Math.floor(at / 160);
+  const tangent = course.findIndex(([x], i) => x <= at && course[i + 1]?.[0] > at);
+  const [start, heading, grade] = course[tangent];
+  const [end, turn, rise] = course[tangent + 1];
+  assert.deepEqual([heading, grade, turn, rise], [0, 0, 0, 0], 'Hamana railway tangent');
+  const samples = [];
+  for (const reverse of [false, true]) {
+    const cell = reverse ? n - 1 - anchor : anchor;
+    const group = new T.Group();
+    group.userData.road = flat;
+    const plot = kit.plot(group, cell, { ...run, km, reverse, scenery }, true);
+    sights.localService(plot, at - plot.start);
+    plot.finish();
+    const positions = [];
+    for (const position of [0, at, 160 * n]) {
+      for (const move of group.userData.motion) move(0, reverse ? 160 * n - position : position);
+      const { min, max } = new T.Box3().setFromObject(group);
+      assert.ok(max.x - min.x > 57 && max.x - min.x < 60);
+      const a = 160 * anchor + (reverse ? 160 - max.x : min.x);
+      const b = a + max.x - min.x;
+      assert.ok(a >= start && b <= end, 'car off tangent');
+      for (const edge of [a, b])
+        assert.equal(scenery.sections[Math.floor(edge / 160)], 'benten', 'local beyond bridge');
+      positions.push(a, b);
+    }
+    assert.ok(positions[1] < positions[2] && positions[3] < positions[4], 'local never passes');
+    samples.push(positions);
+    group.traverse((m) => {
+      if (m.isInstancedMesh) m.dispose();
+    });
+  }
+  for (const [i, x] of samples[0].entries())
+    assert.ok(Math.abs(x - samples[1][i]) < 0.001, 'local changed position on return');
+}
+
 export function waterfront(run) {
   const needs = run.scenery.sights.map((site) => banks(run, site));
-  return ({ scenery, profile }) => {
+  return ({ scenery, profile, course }) => {
     if (scenery.sections.includes('seto')) archipelago(scenery);
     for (const [i, site] of scenery.sights.entries()) {
       const cell = profile[Math.floor(site.at / 160)];
+      if (site.kind === 'localService') localTrain(run, course, scenery, site.at);
+      if (site.kind === 'waterGate' || site.kind === 'eri') {
+        assert.equal(site.side, 1, 'Lake Biwa should be on the east side');
+        assert.equal(cell[6], 9);
+        assert.equal(cell[7], 6);
+      }
+      if (['bentenjima', 'distantGate'].includes(site.kind))
+        for (const edge of [-82, 82])
+          assert.equal(profile[Math.floor((site.at + edge) / 160)][2], 1, 'launch beyond water');
       if (site.kind === 'fujiSpan') {
         const [lo, hi] = site.span;
         assert.ok(lo * 160 <= site.at && (hi + 1) * 160 > site.at);

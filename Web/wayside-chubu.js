@@ -1,11 +1,12 @@
+import { waterGate, eri } from './wayside-biwa.js';
 import { lit } from './wayside-light.js';
 import { grove, produce, barn } from './wayside-farms.js';
 import { moat, uzumi } from './wayside-moat.js';
 import { block } from './wayside-rail.js';
-import { regatta, palm } from './wayside-coast.js';
+import { regatta } from './wayside-coast.js';
 import { greenhouse } from './wayside-country.js';
 import { house } from './wayside-town.js';
-import { gate } from './wayside-historic.js';
+import { hamana, bentenjima } from './wayside-hamana.js';
 import {
   kurobe,
   ropeway,
@@ -56,15 +57,6 @@ function farmstead(p, s, side) {
   }
 }
 
-export function waterGate(p, s, side) {
-  const f = p.water(s, side * 39, (side < 0 ? Math.PI : 0) - side * 0.69);
-  gate(f, 2.18, lit(0xe04120, 0.2, 0xff5728));
-  for (let j = -3; j <= 3; j++) {
-    const g = f.offset(j * 3.25, -7, 0);
-    g.drum(0, 0, 0.84, 0.099, 1.93, iron);
-    g.oval(0, 0, 1.84, 0.31, 0.31, 0.34, lit(white, 1.36, 0xffc886));
-  }
-}
 export function rafts(p, s, side) {
   for (let k = 0; k < 4; k++) {
     const f = p.water(s, side * (39 + k * 17), 0.19);
@@ -219,12 +211,7 @@ export const chubuAreas = {
     grove(p, -1, 178, true);
   },
   moat,
-  hamana(p) {
-    const side = -1;
-    const f = p.water(80, side * 159);
-    f.oval(0, 0, -1.44, 91, 37, 4.61, 0xd2bb88);
-    for (let j = 0; j < 8; j++) palm(f.offset(j * 14 - 49, -side * 10, 1.29), 7 + p.random() * 6);
-  },
+  hamana,
   terraces,
   postTown,
   carPort,
@@ -240,6 +227,7 @@ export const chubuSights = {
   longNeck,
   regatta,
   waterGate,
+  eri,
   geyser,
   crowCastle,
   uzumi,
@@ -250,6 +238,6 @@ export const chubuSights = {
   timberWalk,
   rafts,
   carShip,
-  bentenjima: (p, s, side) => gate(p.water(s, side * 22, side < 0 ? 1.26 : -1.49), 2.53),
+  bentenjima,
   teaHouse: (p, s, side) => barn(p.at(s, side * 46, -1), 0x739476),
 };

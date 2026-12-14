@@ -68,6 +68,14 @@ Coming from Okayama, first watch for cables fanning out from the towers. The tru
 
 The [bridge operator’s itinerary](https://www.jb-honshi.co.jp/customer_index/guide/route-guide/use_d.html), [Marine Liner photos](https://genic-web.com/articles/3484460) and [Sakaide’s photographs of the lighthouse](https://sakaide-kankou.com/spots/827/) informed the order and silhouettes. The real [six bridges](https://www.gov-online.go.jp/eng/publicity/book/hlj/html/202403/202403_04_en.html) are compressed into three types of span in the short ride. The lamp shows a red phase of its real red and green light. The [islands](../Web/wayside-shiwaku.js) use the same shared rock, buildings and tree meshes as the rest of the game. The [bridge](../Web/wayside-bridges.js) clips long stays and the causeway to the cells they cross. The full-distance Bisan crossing keeps its own native model.
 
+## Two lakes and three ways to see them
+
+Tsuruga → Kyoto comes down the western shore of Biwa, with the wooded hillside on the right and the red gate on the left. The [Shirahige shore](https://biwacommon.com/cat003/shirahigejinja/) inspired the sightline through the bend. Beyond the slope, look for pointed rows of stakes leading out from the shore. They trace the arrow shape of [Shiga’s fixed eri fishing nets](https://www.pref.shiga.lg.jp/gf00/7216.html).
+
+Shizuoka → Nagoya crosses Lake Hamana between the raft farms and a tidal flat. [These views of Bentenjima](https://mdai.jp/photo/2022bentenjima.html) show the red top of the gate, the boats and the raised middle of the [Hamana road bridge](https://www.mlit.go.jp/common/001083769.pdf#page=7). Tokyo → Nagoya sees the same landmarks from farther inland. The [conventional railway runs on the seaward side](https://www.uraken.net/rail/station/jrt/03.html), between the Shinkansen and the gate. Watch the little orange-striped train fall behind. It is scenery on a separate bridge, independent of the opposing service on the player's line.
+
+Both [Biwa](../Web/wayside-biwa.js) and [Hamana](../Web/wayside-hamana.js) use the connected water surface in the native survey. [Tests](../Web/route-water-checks.mjs) measure the complete local train at three positions on each length of bridge, including the return direction.
+
 ## Through Kyoto and into the workshops
 
 On Tokyo → Osaka, watch the right-hand window for the [tower north of Kyoto Station](https://www.michikusa-travel.com/en/kyoto-station-views.html), then look left for [Toji’s five roofs](https://www.michikusa-travel.com/artworks/window-trip/index.html). The observation deck is deliberately lower in this compressed scene so it fits below the cab roof. The steel grid and taxi rank condense the [station building](https://www.kanebako-se.co.jp/works/view/240), and the warm wood and tiled garden wall draw on [the temple photographs](https://toji.or.jp/smp/guide/gojunoto/). At night the white tower and the amber pagoda appear on opposite sides of the same bend.
