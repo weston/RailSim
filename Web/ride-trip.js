@@ -12,7 +12,6 @@ export function rideTrip(book) {
     trip = book.start();
   const km = rideKm(l.id, trip),
     [origin, destination] = endpoints(l);
-  const local = !trip.full && shortProfile(r, km, l.reverse);
   const size = (city) =>
     ['Tokyo', 'Yokohama', 'Osaka', 'Nagoya', 'Kyoto', 'Sapporo', 'Hakata'].includes(city)
       ? 3
@@ -23,8 +22,6 @@ export function rideTrip(book) {
   return {
     trip,
     short: !trip.full,
-    // A short Tokaido outing passes the Fuji viewpoint in Shizuoka.
-    scenicFraction: l.id === 0 ? 127.336 / r.km : undefined,
     t: { model: book.models.indexOf(m), load },
     edge: l.id,
     reverse: l.reverse,
@@ -38,7 +35,7 @@ export function rideTrip(book) {
     wetland: l.id === winterLine,
     track: 0,
     tracks: l.id === winterLine ? 1 : 2,
-    ...(local || { profile: profile({ ...r, km }, l.reverse) }),
+    ...(trip.full ? { profile: profile(r, l.reverse) } : shortProfile(r, km, l.reverse)),
     path: r.path,
     start: size(origin),
     end: size(destination),

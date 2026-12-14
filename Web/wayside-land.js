@@ -130,3 +130,26 @@ export function balloonMesh() {
   mesh.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
   return mesh;
 }
+
+// A windward slope and a sharper lee face. Vertex tint emphasizes the
+// crest without aligning a texture to the passing train.
+export function duneMesh() {
+  const mesh = new T.PlaneGeometry(2, 2, 34, 25);
+  const v = mesh.attributes.position,
+    rgb = [];
+  const color = new T.Color();
+  for (let i = 0; i < v.count; i++) {
+    const x = v.getX(i),
+      y = v.getY(i);
+    const q = y + 0.16 * Math.sin(x * 3.63) + 0.1 * Math.cos(x * 7.09);
+    const rim = Math.min(1, (1 - Math.abs(y)) * 4);
+    const shape = (1 - x * x) ** 1.42 * Math.max(0, 1 - Math.abs(q) * (q >= 0 ? 1.31 : 0.84)) * rim;
+    const z = shape * (0.93 + 0.11 * Math.sin(x * 8.69) + 0.022 * Math.cos(x * 16 + y * 21)) - 0.05;
+    v.setZ(i, z);
+    color.setHex(0xe2b878).multiplyScalar(0.82 + 0.12 * z + 0.07 * Math.cos(x * 7 + y * 8));
+    rgb.push(color.r, color.g, color.b);
+  }
+  mesh.setAttribute('color', new T.Float32BufferAttribute(rgb, 3));
+  mesh.computeVertexNormals();
+  return mesh;
+}

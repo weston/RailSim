@@ -1,0 +1,239 @@
+import { crag } from './wayside-land.js';
+import { castle } from './wayside-plaza.js';
+import { ship } from './wayside-port.js';
+import { grove } from './wayside-farms.js';
+import { block, siding } from './wayside-rail.js';
+import { house } from './wayside-town.js';
+
+const plaster = 0xe5dfd1,
+  top = 0x384347,
+  glass = 0x355266,
+  iron = 0x556069,
+  wood = 0x775033,
+  rope = 0x927957;
+const concrete = 0x978d81,
+  turf = 0x566932,
+  yellow = 0xf4a525,
+  white = 0xf5f5ec,
+  blue = 0x157495;
+
+// The two routes share the departure from the workshops at Tadotsu.
+export function tadotsu(p) {
+  const side = p.direction;
+  for (let j = 0; j < 2; j++) siding(p.at(80, side * (13 + j * 6), -0.92), j ? 5 : 7, j ? blue : yellow);
+  for (let i = 0; i < 4; i++) {
+    const f = p.at(20 + 40 * i, side * 48, -1);
+    block(f, 37, 32, 2, 0xb9a992);
+    for (const d of [-1, 1]) f.beam(0, d * 17, 7, 0, 0, 9.3, 38, top, 0.38);
+    for (let k = -3; k <= 3; k++) f.box(k * 4.61, -side * 16.29, 2.3, 3.93, 0.11, 4.82, glass);
+  }
+  grove(p, -side, 81);
+}
+export function iyoSea(p) {
+  const f = p.at(80, -p.direction * (166 + p.random() * 162), -7.53, p.random() * 0.55);
+  crag(f, 48 + p.random() * 72, 44, 21 + p.random() * 31);
+  for (let j = 0; j < 10; j++) {
+    const g = p.at(j * 16 + 8, -p.direction * 8, -1);
+    g.box(0, 0, 0.53, 16.26, 1.51, 1.12, 0x7c807a);
+    g.box(0, 0, 1.07, 16.32, 1.7, 0.24, 0xa6a397);
+    if (j % 2 === 1) g.box(0, 0, 1.6, 0.41, 0.44, 1.36, iron);
+  }
+}
+export function inlandShip(p, s, side) {
+  ship(p.at(s, side * 48, -7.54, 0.062), false);
+}
+
+// The freight door on one side of the works takes rolls of paper.
+// Raw logs lie under the conveyor, off the other end of the shed.
+export function millYard(p, side) {
+  for (let i = 0; i < 8; i++) {
+    const f = p.at(10 + 20 * i, side * 14, -0.96);
+    for (const d of [-1, 1]) f.box(0, d * 0.71, 0.11, 20.29, 0.15, 0.21, iron);
+    if (i % 4) {
+      f.box(0, 0, 0.87, 16.8, 2.74, 0.51, top);
+      for (const d of [-1, 1]) f.box(d * 6, 0, 0.41, 3, 2.11, 0.85, iron);
+      if (i % 3) {
+        for (let j = -2; j < 3; j++) {
+          f.drum(j * 2.71, 0, 2.31, 1.25, 2.43, i % 2 ? 0xe1c090 : plaster);
+          f.drum(j * 2.71, 0, 3.56, 0.34, 0.09, wood);
+          f.drum(j * 2.71, 0, 2.13, 1.29, 0.21, 0x14718b);
+        }
+      } else {
+        for (let j = -1; j <= 1; j++)
+          for (let k = 0; k < 3 - Math.abs(j); k++) {
+            f.beam(
+              -7.68,
+              0.82 * j,
+              1.52 + 0.77 * k,
+              7.68,
+              0.82 * j,
+              1.52 + 0.77 * k,
+              0.82,
+              k % 2 ? wood : 0xa6733e,
+            );
+          }
+        for (const d of [-1, 1])
+          for (const k of [-1, 1]) f.box(d * 4, k * 1.31, 2.28, 0.16, 0.17, 2.69, iron);
+      }
+    }
+    const g = p.at(i * 20 + 10, side * 81, -1);
+    g.box(0, 0, 6.62, 20.53, 31, 13.77, 0x9dabae);
+    g.box(0, 0, 8.26, 20.57, 31.24, 3.15, glass);
+    g.box(0, 0, 13.76, 20.67, 33, 0.76, 0x646765);
+    g.box(0, -side * 15.61, 3.46, 8.61, 0.29, 6.96, iron);
+    g.drum(0, side * 22, 13, 6.51, 26, concrete);
+    if (i % 2 === 0) g.box(0, side * 22, 28, 6.31, 6.91, 5, plaster);
+  }
+}
+export function mill(p, s, side) {
+  const f = p.at(s, side * 39, -1, 0.04);
+  for (const d of [-1, 1]) {
+    const stack = f.offset(d * 26, 0, 0);
+    const h = d < 0 ? 57 : 43;
+    for (let k = 0; k < 8; k++)
+      stack.drum(0, 0, (h * (k + 0.5)) / 8, 4.41 - 0.31 * k, h / 8 + 0.12, 0xd9d6c5);
+    stack.drum(0, 0, h, 2.57, 1.02, top);
+    p.plume(stack.offset(0, 0, h), 40, 12.37, 25);
+    for (let k = 0; k < 4; k++) {
+      const g = stack.offset(15 * d + k * 7 * d, 0, 0);
+      g.drum(0, 0, 10, 3.19, 20, k % 2 ? 0x647e8a : 0xafada7);
+      g.drum(0, 0, 20, 3.42, 1.16, plaster);
+      g.drum(0, 0, 13, 3.51, 0.76, top);
+      g.box(0, -side * 3.4, 11, 0.54, 0.61, 22.36, iron);
+    }
+  }
+  for (let i = 0; i < 4; i++) {
+    const g = f.offset(0, 0, 0, (Math.PI * i) / 2);
+    for (let j = 0; j < 7; j++) {
+      const h = j * 6;
+      const r = 6.52 - j * 0.61,
+        end = r - 0.61;
+      g.beam(r, r, h, end, end, h + 6, 0.63, iron);
+      g.beam(-r, r, h, end, end, h + 6, 0.38, iron);
+      g.box(0, r, h, 2 * r, 0.41, 0.46, blue);
+    }
+    g.drum(1.36, 1.36, 22, 1.16, 44, top);
+  }
+  p.plume(f.offset(1, 1, 44), 28, 9, 17);
+  for (let k = -6; k <= 6; k++) {
+    const g = f.offset(k * 12, -side * 12, 0);
+    g.box(0, 0, 4, 0.56, 3.71, 8.04, iron);
+    g.box(0, 0, 8, 12.41, 4.12, 0.58, iron);
+    for (const d of [-1, 1]) g.box(0, d, 9, 12.44, 1.39, 1.42, 0xc0b3a1);
+  }
+}
+
+export function katsuyama(p) {
+  const side = p.direction;
+  for (let i = 0; i < 10; i++) {
+    const g = p.at(i * 16 + 8, -side * 11, -1);
+    g.box(0, 0, 0.07, 16.36, 6.36, 0.25, 0xa9947a);
+    for (const d of [-1, 1]) {
+      g.box(0, d * 3.11, 0.32, 16.41, 0.33, 0.71, concrete);
+      if (i % 2 === 0) g.tree(d * 5.41, d * 3.87, 0, 4.32 + 1.9 * p.random(), 1, 1);
+    }
+    const f = p.at(i * 16 + 8, side * 57, -1);
+    house(f, p.random, false);
+    f.tree(0, -side * 9, 0, 7, 1, 1);
+  }
+  grove(p, -side, 154);
+}
+
+// The hilltop donjon overlooks a short chairlift up the planted slope.
+export function matsuKeep(p, s, side) {
+  const f = p.at(s, side * 83, -1, (side < 0 ? Math.PI : 0) + 0.32);
+  for (let i = 0; i < 6; i++) {
+    const z = i * 2.51;
+    f.oval(0, 0, z, 64 - i * 3.6, 46 - i * 4.71, 5.2, i % 2 ? turf : 0x4d652b);
+    if (i > 2) f.box(0, 0, z + 1.51, 89 - 3 * i, 49 - 4 * i, 4.42, concrete);
+  }
+  castle(f.offset(0, 0, 16.03), false, 3);
+  for (let j = 0; j < 170; j++) {
+    const a = p.random() * 6.283;
+    const r = 0.73 + p.random() * 0.27;
+    const x = 66 * r * Math.cos(a),
+      y = 45 * r * Math.sin(a);
+    if (y < 0 && Math.abs(x + 19) < 9) continue;
+    f.tree(x, y, (1 - r) * 28, 5 + p.random() * 8, 1, j % 7 === 0 ? 1 : 0);
+  }
+  const line = f.offset(-19, -56, 0.21);
+  for (let j = 0; j <= 3; j++) {
+    const y = 13 * j,
+      z = 6.51 + j * 5;
+    line.box(0, y, z * 0.51, 0.52, 0.53, z, iron);
+    line.box(0, y, z, 7.41, 0.38, 0.36, iron);
+    for (const d of [-1, 1]) {
+      if (j < 3) line.beam(d * 3, y, z, d * 3, y + 13, z + 5, 0.15, top);
+      line.drum(d * 3, y, z, 0.54, 0.34, iron);
+    }
+  }
+  for (let k = 0; k < 9; k++) {
+    const y = k * 4.67;
+    const g = line.offset(k % 2 ? 3 : -3, y, 6.5 + (y * 5) / 13);
+    g.box(0, 0, -1.64, 0.11, 0.12, 3.3, iron);
+    g.box(0, 0, -3.28, 2.58, 1.34, 0.26, k % 2 ? yellow : blue);
+    g.box(0, 0.59, -2.87, 2.51, 0.17, 0.83, k % 2 ? yellow : blue);
+  }
+}
+
+export function oboke(p) {
+  const side = -p.direction;
+  // Broken pale schist slabs angle into the water below the tree line.
+  for (let j = 0; j < 42; j++) {
+    const x = p.random() * 160,
+      h = 2 + p.random() * 7;
+    const f = p.at(x, side * (48 + p.random() * 8), -8, p.random() - 0.5);
+    f.solid(
+      'granite',
+      0,
+      0,
+      h * 0.31,
+      3 + p.random() * 5,
+      2 + p.random() * 3,
+      h,
+      [0x7e8a80, 0x848877, 0x606658, 0xb2b3a8, 0xada99a][j % 5],
+    );
+    f.oval(0, 0, 0.06, 5.39, 3.12, 0.29, 0xd1e5dc);
+    f.tree(0, side * 1.61, h * 0.89, 3 + p.random() * 9, j % 2 ? 1 : 2);
+    f.solid('granite', 2, -side * 3, 0.61, 2.34, 3.59, h * 0.83, j % 2 ? 0x928e82 : 0x797968);
+  }
+}
+
+export function gorgeBoat(p, s, side) {
+  const f = p.at(s, side * 32, -7.87, -0.14);
+  f.oval(0, 0, 0.66, 7.61, 2.15, 0.89, top);
+  f.box(0, 0, 1.29, 11, 3.6, 0.21, wood);
+  for (const d of [-1, 1]) {
+    f.box(0, d * 1.71, 1.36, 11.61, 0.22, 0.66, 0xb04126);
+    f.beam(0, d * 2, 3.26, 0, 0, 4.11, 11, white, 0.28);
+    for (let i = -2; i <= 2; i++) f.box(i * 2.59, d * 1.61, 2.06, 0.16, 0.14, 2.46, iron);
+    f.beam(-5.2, d * 1.58, 0.06, -15, d * 4.16, 0.06, 0.59, white, 0.09);
+  }
+}
+
+export function vineWalk(p, s, side) {
+  const f = p.at(s, side * 35, -3.86, side * 1.12);
+  const z = (x) => 4.08 + 0.0051 * x * x,
+    h = (x) => 6.74 + 0.0112 * x * x;
+  for (const k of [-1, 1]) {
+    const g = f.offset(k * 25, 0, 0);
+    for (const d of [-1, 1]) {
+      g.box(0, d * 1.9, 3.63, 0.72, 0.78, 20.6, wood);
+      for (const q of [8.3, 11.83, 12.61]) g.drum(0, d * 1.9, q, 0.64, 0.51, rope);
+      g.beam(0, d * 1.9, 13.64, k * 3.91, d * 1.9, -2, 0.45, wood);
+    }
+    g.box(0, 0, 13.48, 1.13, 6.55, 0.91, wood);
+    g.solid('granite', 0, 0, -2, 4.71, 6, 7, concrete);
+    g.tree(1, 5, 2, 13, 2);
+  }
+  for (let i = -25; i < 25; i++) {
+    f.box(i + 0.5, 0, z(i + 0.5), 0.87, 3.47, 0.31, wood);
+    for (const d of [-1, 1]) {
+      const y = 1.58 * d;
+      f.beam(i, y, z(i), i + 1, y, z(i + 1), 0.29, rope, 0.31);
+      f.beam(i, y, h(i), i + 1, y, h(i + 1), 0.31, wood, 0.36);
+      f.beam(i, y, z(i), i + 0.4, y, h(i), 0.16, rope);
+      if (i % 2 === 0) f.beam(i, y, z(i) + 1.16, i + 2, y, z(i + 2) + 1.17, 0.18, rope);
+    }
+  }
+}

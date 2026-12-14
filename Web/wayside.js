@@ -1,3 +1,4 @@
+import { inlandAreas, inlandSights } from './wayside-inland.js';
 import { westAreas, westSights } from './wayside-west.js';
 import { kansaiAreas, kansaiSights } from './wayside-kansai.js';
 import { chubuAreas, chubuSights } from './wayside-chubu.js';
@@ -10,6 +11,7 @@ import { island, seto, tama } from './wayside-bridges.js';
 import { northernAreas, northernSights } from './wayside-north.js';
 
 const stretches = {
+  ...inlandAreas,
   ...westAreas,
   ...kansaiAreas,
   ...chubuAreas,
@@ -44,6 +46,7 @@ const stretches = {
   seto,
 };
 const sights = {
+  ...inlandSights,
   ...westSights,
   ...kansaiSights,
   ...chubuSights,

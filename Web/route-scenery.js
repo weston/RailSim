@@ -1,3 +1,4 @@
+import { inland } from './route-inland.js';
 import { west } from './route-west.js';
 import { kansai } from './route-kansai.js';
 import { chubu } from './route-chubu.js';
@@ -8,6 +9,7 @@ import { north } from './route-north.js';
 // The repeated heading of a straight deck is intentional. A heading or a
 // grade changes gradually over the *whole* interval between adjacent marks.
 export const journeys = {
+  ...inland,
   ...west,
   ...kansai,
   ...chubu,

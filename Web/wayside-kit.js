@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { islandMesh, cropMesh, graniteMesh, balloonMesh } from './wayside-land.js';
+import { islandMesh, cropMesh, graniteMesh, balloonMesh, duneMesh } from './wayside-land.js';
 import { vapour } from './wayside-mist.js';
 
 // The route root uses metres, X along the railway, Y to the left and Z up.
@@ -109,6 +109,7 @@ export function waysideKit(woods) {
     crop: cropMesh(),
     granite: graniteMesh(),
     balloon: balloonMesh(),
+    dune: duneMesh(),
   };
   for (const geo of Object.values(shapes))
     if (!geo.attributes.color)
@@ -206,7 +207,7 @@ export function waysideKit(woods) {
         plumes = [];
       let bins;
       function batch(parent) {
-        bins = { box: [], oval: [], drum: [], rocky: [], crop: [], granite: [], balloon: [] };
+        bins = { box: [], oval: [], drum: [], rocky: [], crop: [], granite: [], balloon: [], dune: [] };
         batches.push([parent, bins]);
       }
       batch(group);

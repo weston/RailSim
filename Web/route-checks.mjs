@@ -8,6 +8,7 @@ import { routes } from './routes.js';
 import { Rides, distanceOf } from './rides.js';
 import { rideTrip } from './ride-trip.js';
 import { journeys } from './route-scenery.js';
+import { shots } from './route-frames.mjs';
 import { shortProfile } from './route-profile.js';
 import { profile, terrainGrid } from './survey.js';
 import { cameraLocation, skyline, readPeaks } from './geography.js';
@@ -217,11 +218,18 @@ function measure(run) {
 }
 
 const ids = Object.keys(journeys).map(Number);
+assert.deepEqual(
+  ids,
+  routes.map((route) => route.id),
+  'Every ride must have a journey',
+);
 let lengths = 0;
 for (const id of ids) {
   const route = routes[id];
   const plan = journeys[id];
   if (plan.peak) assert.ok(peaks.has(plan.peak), plan.peak);
+  assert.ok(plan.focus >= 0 && plan.focus <= 1 && Number.isFinite(plan.bearing ?? 0));
+  assert.equal(shots(id).length, 12, route.name + ' comparison frames');
   resumed(id);
   assert.ok(plan.sights.length > 0 && plan.places.length >= 3, route.name);
   for (const series of [plan.bends, plan.places]) {
@@ -283,6 +291,7 @@ for (const id of ids) {
     const n = out.km * 1000;
     assert.equal(n % 160, 0);
     assert.deepEqual(out.course, back.course);
+    assert.equal(out.scenery.peak, plan.peak);
     assert.deepEqual(out.scenery, shortProfile(route, out.km, false).scenery);
     assert.deepEqual(out.scenery.sections.slice(0, -1), back.scenery.sections.slice(0, -1).reverse());
     for (const [i, f] of out.scenery.sights.entries()) {

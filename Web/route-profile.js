@@ -17,6 +17,28 @@ const street = 1,
   ravine = 13,
   paddies = 14;
 const lands = {
+  tadotsu: [yard, grass],
+  iyoSea: [hill, coast],
+  paper: [grass, yard],
+  katsuyama: [canal, grass],
+  oboke: [hill, ravine],
+  yoshino: [grass],
+  hakubi: [grass],
+  limestone: [hill, ravine],
+  quarry: [yard, hill],
+  hinogawa: [grass],
+  sanin: [coast, hill],
+  hokuei: [grass],
+  pears: [grass],
+  dunes: [grass],
+  chizuPiers: [elevated],
+  loveStation: [grass],
+  cedarTown: [grass],
+  fujiMills: [yard, grass],
+  hamamatsu: [yard],
+  nagoya: [yard, grass],
+  benten: [grass],
+  meieki: [yard],
   fukuyama: [yard, grass],
   channel: [yard, coast],
   miyajima: [coast, hill],
@@ -125,6 +147,10 @@ const lands = {
   seikan: [hill],
 };
 const structure = {
+  yoshino: 1,
+  hakubi: 1,
+  hinogawa: 1,
+  benten: 1,
   kanmon: 2,
   chikugo: 1,
   yodo: 1,
@@ -166,7 +192,6 @@ function alignment(bends, length, fast) {
 
 export function shortProfile(route, km, reverse) {
   const plan = journeys[route.id];
-  if (!plan) return null;
   const length = km * 1000,
     count = Math.ceil(length / 160);
   const course = alignment(plan.bends, length, route.fast);

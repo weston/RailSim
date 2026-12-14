@@ -6,7 +6,7 @@ export const frames = {
     [12, 46, 64],
   ],
   1: [
-    [15, 50, 64],
+    [15, 42, 64],
     [25, 55, 77],
   ],
   2: [
@@ -169,6 +169,30 @@ export const frames = {
     [16, 34, 54],
     [29, 49, 76],
   ],
+  42: [
+    [26, 41, 70],
+    [20, 46, 68],
+  ],
+  43: [
+    [40, 46, 52],
+    [38, 58, 63],
+  ],
+  44: [
+    [19, 32, 73],
+    [40, 46, 81],
+  ],
+  45: [
+    [34, 53, 71],
+    [30, 63, 84],
+  ],
+  46: [
+    [10, 49, 62],
+    [33, 65, 87],
+  ],
+  47: [
+    [28, 39, 60],
+    [48, 60, 94],
+  ],
   48: [
     [30, 38, 60],
     [32, 41, 79],
@@ -184,10 +208,7 @@ export const frames = {
 };
 
 export function shots(id) {
-  const [driver, outside] = frames[id] ?? [
-    [20, 45, 70],
-    [30, 55, 80],
-  ];
+  const [driver, outside] = frames[id];
   const series = (points, view) =>
     [...new Set([0, ...points, 50, 99])].sort((a, b) => a - b).map((point) => [point, view]);
   return [...series(driver, 1), ...series(outside, 3)];
