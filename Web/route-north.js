@@ -19,8 +19,8 @@ export const north = {
     sights:[[31,'windbreak',1],[44,'polyhouse',-1],[59,'brickStation',-1],[69,'polyhouse',1]],
   },
   8: { // Nasu plateau, a dairy farm and Fukushima's fruit-growing basin.
-    focus:.37,
-    bends:[[18,6,12],[32,-6,16],[46,-10,-11],[59,4,-6],[71,4,0],[86,-6,4]],
+    focus:.41, bearing:98,
+    bends:[[18,-6,12],[32,1,16],[46,10,-11],[56,8,-6],[67,-4,0],[84,-8,4]],
     places:[[0,'city'],[9,'highTown'],[22,'fields'],[31,'dairy'],[49,'cut'],[55,'peaches'],[67,'river'],[75,'fields'],[83,'highTown'],[93,'city']],
     sights:[[14,'flyover'],[36,'dairySilos',-1],[46,'hay',1],[59,'orchardHouse',-1],[88,'footbridge']],
   },
@@ -38,9 +38,9 @@ export const north = {
   },
   11: { // The northern tunnels and bright fruit orchards beside Hakkoda.
     focus:.8, bearing:226, peak:'hakkoda',
-    bends:[[14,-6,11],[29,6,-8],[42,10,-13],[59,-3,18],[70,-8,14],[83,7,-16]],
+    bends:[[14,-6,11],[29,6,-8],[42,10,-13],[59,-3,18],[70,-8,14],[80,1,-7],[89,7,-16]],
     places:[[0,'town'],[9,'cut'],[17,'tunnel'],[29,'cedars'],[39,'fishPort'],[50,'cut'],[55,'tunnel'],[72,'apples'],[90,'town']],
-    sights:[[35,'timberStacks',1],[44,'fishMarket',-1],[76,'appleBarn',-1],[87,'windbreak',1]],
+    sights:[[35,'timberStacks',1],[44,'fishMarket',-1],[81,'appleBarn',-1],[87,'windbreak',1]],
   },
   12: { // Tsugaru Strait. Descend from the wind farm and climb out by the bay.
     focus:.54,
@@ -70,8 +70,8 @@ export const north = {
     sights:[[21,'timberStacks',-1],[32,'boreHood'],[52,'hay',-1],[64,'farmPond',1],[70,'otonrui',-1],[81,'otonrui',-1],[86,'breakwater',1]],
   },
   16: { // Ozora. Over the divide, Tokachi horse farms, open Pacific shore.
-    focus:.48, single:true, unwired:[14,100],
-    bends:[[14,-7,12],[26,-6,21],[38,1,11],[53,14,-9],[61,-7,-19],[68,-6,-8],[82,10,4],[90,4,0]],
+    focus:.445, single:true, unwired:[14,100],
+    bends:[[14,-8,12],[26,-13,21],[38,0,0],[52,13,-14],[61,-7,-19],[68,-6,-8],[82,10,4],[90,4,0]],
     places:[[0,'city'],[8,'village'],[14,'forest'],[18,'tunnel'],[24,'resort'],[54,'tunnel'],[61,'horses'],[74,'grain'],[80,'headland'],[93,'town']],
     sights:[[13,'footbridge'],[38.5,'twinLodges',-1],[67,'horseBarn',1],[76,'hay',-1],[84,'seaRocks',-1],[89,'boats',-1]],
   },

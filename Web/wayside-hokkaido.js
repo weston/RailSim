@@ -255,20 +255,20 @@ function twinLodges(p, s, side) {
   // Tomamu's two octagonal towers. The forest and earth mosaics both
   // dissolve into pale panels at the top. One flat instance per pair of
   // rooms, sharing the same parallax and night lighting as the town.
-  const f = p.at(s, side * 72, -12.64, -0.07);
+  const f = p.at(s, side * 56, -12.64, -0.07);
   const palettes = [
     [0x31563c, 0x498646, 0x9cb844, 0x9ac691, 0xe1e9da, 0xf6f8f7],
     [0x5b4041, 0x786060, 0xb25d52, 0x998692, 0xd4dce3, 0xf6f8f7],
   ];
-  const across = 6.32,
+  const across = 5.45,
     bay = (2 * across * Math.tan(Math.PI / 8)) / 3;
   const floors = 10,
-    step = 5.04;
+    step = 3.95;
   const random = p.fork();
   for (let i = 0; i < 2; i++) {
     // Stagger the towers across the slope so they separate in the
     // windscreen from both tunnel mouths.
-    const g = f.offset(i ? 11 : -11, i ? 21 : -21, 0);
+    const g = f.offset(i ? 7 : -7, i ? 13 : -13, 0);
     for (let face = 0; face < 8; face++) {
       const wall = g.offset(0, 0, 0, (face * Math.PI) / 4);
       for (let row = 0; row < floors; row++) {
@@ -280,7 +280,7 @@ function twinLodges(p, s, side) {
       }
       wall.box(0, -across, step * floors + 0.6, 3 * bay + 0.47, 0.94, 1.33, steel);
     }
-    g.drum(0, 0, step * floors + 0.85, 6.56, 1.12, 0x627883);
+    g.drum(0, 0, step * floors + 0.85, across + 0.24, 1.12, 0x627883);
     g.box(0, 0, step * floors + 1.5, 7, 6, 1.78, concrete);
   }
   // Covered walkway linking the base buildings.
@@ -289,7 +289,7 @@ function twinLodges(p, s, side) {
     [8.92, 1.84, 7.48, 0x345365],
     [10.2, 0.73, 8.5, white],
   ])
-    f.offset(-11, -21, z).join(f.offset(11, 21, z), width, color, h);
+    f.offset(-7, -13, z).join(f.offset(7, 13, z), width, color, h);
 }
 export const hokkaidoAreas = {
   onuma,

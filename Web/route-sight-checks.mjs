@@ -39,6 +39,8 @@ async function inspect({ id, reverse, percent, keys, capture }) {
   // Count only the landmark itself. Keep such things as the baskets,
   // vegetation, approach deck at Maiko and workshops at Yahata.
   const parts = {
+    dairySilos: (type, paint) => type === 'drum' || paint === 0xb52e24,
+    twinLodges: (type) => type === 'bay',
     balloons: (type) => type === 'balloon' || type === 'patchwork',
     vineWalk: (type, paint) => type === 'box' && paint.isColor,
     falls: (type, paint) => type === 'box' && (paint & 255) > 160,
@@ -67,6 +69,14 @@ async function inspect({ id, reverse, percent, keys, capture }) {
             update(node, ...params);
             node.position.x += 25000;
           });
+      } else if (key === 'appleBarn') {
+        // Count the pickup, ladders and harvest boxes along the rows,
+        // keeping the larger and more distant packing shed in place.
+        plot.at = (s, y, ...args) => {
+          const frame = at(s, y, ...args);
+          if (Math.abs(y) < 14) frame.x += 25000;
+          return frame;
+        };
       } else if (parts[key]) {
         plot.put = (type, color) => {
           if (!parts[key](type, color)) put(type, color);

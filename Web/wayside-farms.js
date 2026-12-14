@@ -67,7 +67,9 @@ export function orchard(p, kind) {
   const apple = kind === 'apples';
   for (const side of [-1, 1]) {
     for (let i = 0; i < 20; i++) {
-      const f = p.at(4 + i * 8, side * 14, -1),
+      const s = 4 + i * 8;
+      if (apple && side < 0 && p.near('appleBarn', s, 36)) continue;
+      const f = p.at(s, side * 14, -1),
         r = p.fork();
       for (let row = 0; row < (p.compact ? 2 : 4); row++) {
         const y = row * 8.4 * side;
@@ -112,16 +114,6 @@ export function barn(f, color = red) {
   }
   f.box(0, 0, 11.7, 5.5, 2, 1.79, cream);
 }
-export function silos(p, s, side) {
-  const f = p.at(s, side * 39, -1, 0.22);
-  barn(f);
-  for (const x of [-19, -27]) {
-    f.drum(x, 0, 8.49, 3.53, 17, 0xc1bcb1);
-    for (let i = 0; i < 7; i++) f.drum(x, 0, 0.7 + 2.44 * i, 3.65, 0.24, 0x7d8486);
-    f.oval(x, 0, 17, 3.58, 3.58, 3.85, red);
-    f.drum(x + 3, 2, 10, 0.17, 20, 0xf0e8dc);
-  }
-}
 export function hay(p, s, side) {
   for (let i = 0; i < 15; i++) {
     const f = p.at(s + p.random() * 52 - 26, side * (12 + 20 * p.random()), -0.94, p.random() * 2);
@@ -129,28 +121,6 @@ export function hay(p, s, side) {
     for (const d of [-1, 1]) f.oval(0, d * 0.51, 1.14, 1.27, 0.05, 1.18, timber);
   }
 }
-export function pasture(p) {
-  const r = p.random;
-  for (const side of [-1, 1]) {
-    grove(p, side, 104, true);
-    for (let j = 0; j < 20; j++) {
-      const f = p.at(j * 8 + 4, side * 9, -0.91);
-      f.box(-4, 0, 0.76, 0.18, 0.19, 1.54, 0xb1a48c);
-      for (const z of [0.56, 1.29]) f.box(0, 0, z, 8.33, 0.12, 0.13, snow);
-    }
-    for (let j = 0; j < 13; j++) {
-      const f = p.at(5 + r() * 150, side * (12 + r() * 10), -1, r() * circle);
-      f.oval(0, 0, 1.27, 1.38, 0.51, 0.69, snow);
-      f.oval(-0.67, 0, 1.41, 0.53, 0.58, 0.62, 0x1f252a);
-      f.oval(0.21, 0.016, 1.41, 0.33, 0.57, 0.52, 0x272f36);
-      f.oval(1.41, 0, 1.01, 0.52, 0.33, 0.43, 0x232930);
-      f.oval(1.76, 0, 0.78, 0.21, 0.32, 0.17, 0xbf857f);
-      for (const x of [-0.87, 0.91])
-        for (const y of [-0.31, 0.31]) f.box(x, y, 0.56, 0.18, 0.2, 1.16, 0x474244);
-    }
-  }
-}
-
 export function cedars(p) {
   grove(p, 1, 13, true);
   grove(p, -1, 39, true);

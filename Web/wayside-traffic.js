@@ -51,11 +51,14 @@ export function taxi(f, body) {
   lamps(f, -2.36, 0.91, 0.81, true);
 }
 
-function pickup(f, crop) {
+export function pickup(f, crop) {
   // The little farm truck has a drop-side bed. Onions travel upright in
   // their crates. Wakayama oranges are stacked in shallow vented trays.
   const onions = crop === 'onions';
-  const body = onions ? white : 0xa8d7e7;
+  const apples = crop === 'apples';
+  const body = onions || apples ? white : 0xa8d7e7;
+  const box = onions ? 0x287e75 : apples ? 0xc28143 : 0xe46910;
+  const rim = onions ? 0x19595a : apples ? 0xf2c57e : 0xffac1b;
   f.box(0, 0, 0.46, 3.36, 1.42, 0.31, rubber);
   f.box(1.04, 0, 0.82, 1.29, 1.59, 0.69, body);
   f.box(1.02, 0, 1.51, 1.19, 1.52, 0.75, glass);
@@ -64,7 +67,7 @@ function pickup(f, crop) {
   for (const d of [-1, 1]) {
     f.box(1.57, d * 0.74, 1.47, 0.08, 0.09, 0.85, body);
     f.box(0.69, d * 0.806, 1.07, 0.23, 0.079, 0.057, rubber);
-    f.box(0.95, d * 0.799, 0.77, 1.27, 0.048, 0.054, onions ? 0x328468 : 0xe7812e);
+    f.box(0.95, d * 0.799, 0.77, 1.27, 0.048, 0.054, onions ? 0x328468 : apples ? 0xad1e24 : 0xe7812e);
     f.box(1.47, d * 0.9, 1.32, 0.14, 0.27, 0.19, rubber);
     f.box(-0.65, d * 0.77, 0.85, 2.01, 0.09, 0.45, body);
   }
@@ -78,15 +81,15 @@ function pickup(f, crop) {
       const g = f.offset(-1.29 + i * 0.63, d * 0.36, 0.68);
       for (let j = 0; j < (onions ? 2 : 3); j++) {
         const z = j * 0.32 + 0.16;
-        g.box(0, 0, z, 0.58, 0.66, 0.29, onions ? 0x287e75 : 0xe46910);
-        for (const h of [-0.07, 0.07]) g.box(0, 0, z + h, 0.59, 0.68, 0.038, onions ? 0x19595a : 0xffac1b);
+        g.box(0, 0, z, 0.58, 0.66, 0.29, box);
+        for (const h of [-0.07, 0.07]) g.box(0, 0, z + h, 0.59, 0.68, 0.038, rim);
       }
       for (const x of [-0.16, 0.16])
         for (const y of [-0.14, 0.14]) {
           if (onions) {
             g.drum(x, y, 0.81, 0.098, 0.42, 0xe4e3b8);
             g.beam(x, y, 0.97, x * 1.55, y * 1.46, 1.54 + x * d, 0.17, i % 2 ? 0x529942 : 0x34704c);
-          } else g.oval(x, y, 0.99, 0.14, 0.14, 0.14, 0xff8d08);
+          } else g.oval(x, y, 0.99, 0.14, 0.14, 0.14, apples ? 0xe2271c : 0xff8d08);
         }
     }
 }

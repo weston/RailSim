@@ -1,3 +1,5 @@
+import { appleBarn } from './wayside-apples.js';
+import { silos, pasture } from './wayside-nasu.js';
 import { lit } from './wayside-light.js';
 import { houses, house } from './wayside-town.js';
 import { works, d51 } from './wayside-omiya.js';
@@ -10,14 +12,11 @@ import {
   polyhouse,
   orchard,
   orchardHouse,
-  silos,
   hay,
-  pasture,
   cedars,
   timberStacks,
   autumn,
   blossoms,
-  barn,
 } from './wayside-farms.js';
 import { turbines, approachLights, controlTower, runway, jet, apron, terminal } from './wayside-sky.js';
 import { seaRocks, beacon, boats, breakwater, fishMarket, reedIsland } from './wayside-coast.js';
@@ -200,7 +199,7 @@ export const northernSights = {
   cedarLodge: (p, s, side) => house(p.at(s, side * 22, -1, side < 0 ? Math.PI : 0), p.random),
   timberStacks,
   fishMarket,
-  appleBarn: (p, s, side) => barn(p.at(s, side * 55, -1, -0.39), 0xb12f27),
+  appleBarn,
   windTurbines: turbines,
   otonrui: (p, s, side) => turbines(p, s, side, true),
   boreHood: (p, s, side) => gallery(p, s, side, true),

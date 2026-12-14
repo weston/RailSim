@@ -154,7 +154,16 @@ Count the rails on the approach to Seikan. [JR Hokkaido](https://www.jrhokkaido.
 
 In the long Seikan and Kanmon bores, the last visible ring of the lining fades into shadow. The fade recedes as the actual exit comes within range. A [browser check](../Web/route-bore-checks.mjs) changes the colour of the sky behind the tunnel and counts the pixels that change in the cab and Outside. It checks for darkness inside and daylight through both portals.
 
+## North through the farms
+
+On Omiya → Sendai, look for both red domes as the pasture comes into view. A Guernsey looks up beside its calf and the water trough, then lowers its muzzle again. The herd takes its markings from the [spring turnout at Minamigaoka Farm](https://www.minamigaoka.co.jp/info/detail/314) in the Nasu highlands. The silhouettes, fences and farm buildings are a composite.
+
+On Morioka → Aomori the tunnel opens into the apple harvest. Look for a little white truck, picking ladders and stacks of wooden boxes where the rows break, with the Hakkoda massif behind them. See [field photographs from an Aomori harvest](https://furufumu.jp/knowledge/5910) and the [growers’ illustrated calendar](https://www.aomori-ringo.or.jp/method/). The visibility check removes only the equipment and loaded boxes. The packing shed alone cannot pass it.
+
 ## Across Hokkaido
+
+On the Ozora, the two [Tomamu hotel towers](https://www.snowtomamu.jp/winter/hotel/tower/) appear together below the cab roof. The green and red walls break into pale panels towards the top. The two silhouettes separate in the view from either tunnel. The height field uses a fixed point near Tomamu for the whole short ride, even as the line sweeps into the Tokachi pasture. The [resort access guide](https://www.snowtomamu.jp/summer/en/access/) locates the resort on the train journey.
+
 
 On the Hokuto, coming from Hakodate, the tunnel mouth frames the three furnaces of Muroran. Coming from Sapporo, the line bends around the quay and reveals white suspension cables. The [city’s night photographs](https://www.city.muroran.lg.jp/gallery/p01/) and [Hakucho Bridge guide](https://muro-kanko.com/see/hakuchouoohashi.html) informed the towers and lights. This is a compressed harbour view. The bridge crosses the bay beside the railway. On the Sanyo ride through Ube, the mill still stands alone.
 
