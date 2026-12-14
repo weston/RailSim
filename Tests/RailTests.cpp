@@ -66,6 +66,33 @@ static void checkShortRides(){
         }
     }
 }
+static void checkGangways(){
+    for(int i=0;i<fleetSize;i++){
+        const Spec s=ridePreset(Series(i));
+        if(s.freight())continue;
+        for(Car role:{Car::Lead,Car::Coach,Car::Tail}){
+            if(s.locomotive() && role==Car::Lead)continue;
+            const auto shell=buildCar(s,role,{.oneWay=true});
+            double h=hasDecks(s,role)?std::max(4.35,s.roof()):s.roof();
+            for(bool front:{true,false}){
+                if((front && role==Car::Lead) || (!front && role==Car::Tail))continue;
+                double end=front?0:-s.length();
+                auto through=[&](double y,double z){
+                    return obstruction(s,shell,{end-.107,y,z},{end+.107,y,z})==Count;
+                };
+                // A high camera used to see through the shoulders. Neither
+                // the inner lining nor the outside rubber may seal the aisle.
+                for(int side:{-1,1}){
+                    assert(!through(side*s.halfWidth()*.965,2.19));
+                    assert(!through(side*s.halfWidth()*.851,h-.303));
+                    assert(!through(side*.119,h-.127));
+                    if(!s.locomotive() && !s.splitLevel())
+                        assert(through(side*.291,2.17));
+                }
+            }
+        }
+    }
+}
 static void checkRideAlignment(){
     Corridor path;
     path.outing=path.shortRide=path.cityRenderer=true;
@@ -94,6 +121,12 @@ static void checkRideAlignment(){
             const auto other=carriage(i,k,s,0,&path);
             const auto gap=(first.point({-s.length(),0,0})-other.origin).norm();
             assert(gap>.54 && gap<.56);
+            // The outside corners travel farther than the centreline.
+            // The two fairing halves overlap even on the tightest bend.
+            for(double side:{-s.halfWidth(),s.halfWidth()})for(double z:{.68,3.72}){
+                auto space=(first.point({-s.length(),side,z})-other.point({0,side,z})).norm();
+                assert(space>.43 && space<.337+.389);
+            }
             first=other;
         }
     }
@@ -848,6 +881,7 @@ static void checkApproach(){
 int main(){
     checkShortRides();
     checkRideAlignment();
+    checkGangways();
     checkInstruments();
     checkCabSightlines();
     checkCorridor();

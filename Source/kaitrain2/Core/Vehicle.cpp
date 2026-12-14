@@ -1,4 +1,5 @@
 #include "Engines.h"
+#include "Gangway.h"
 #include "CabDetail.h"
 #include "Bogie.h"
 #include "Saloon.h"
@@ -714,14 +715,7 @@ void cabHatch(Model& m,const Spec& s,int k){
 void bodyProfile(Model& m,const Spec& s,double L,double h,bool split){
     auto f=scheme(s.series);
     double span=s.length()-L;
-    auto edge=[&](int j,bool top){
-        if(top)return coachRim(-L,h,j,s.steam()||s.series==Series::SevenStars);
-        double a=j*pi/48;
-        double y=1.65*std::cos(a);
-        double z=std::sqrt(std::max(0.,1.-std::pow(y/1.65,6)));
-        double rim=split?.905:1.27;
-        return V{-L,y,rim+(s.conventional()?-.337:split?-.31:-.98)*z};
-    };
+    auto edge=[&](int j,bool top){return coachEdge(s,-L,h,split,top,j);};
     for(bool top:{false,true})for(int i=0;i<48;++i){
         V a=edge(i,top),b=edge(i+1,top),d{-span,0,0};
         if(!top)std::swap(a,b);
@@ -874,7 +868,9 @@ Model buildCar(Spec spec,Car role,CarBuild options){
     const bool observation=role==Car::Tail && !driving && !spec.freight();
     // Preserve the seating plan beyond the end vestibule in every mode.
     double L=(driving||observation)?spec.nose():0.,length=spec.length();
-    double span=length-L,x=-L-span/2;
+    // Keep the lining inside the bulkheads. Ending the interior lights,
+    // shelves and ceiling flush with the end stamping caused flicker.
+    double span=length-L-(L?.027:.054),x=-length+.027+span/2;
     bool split=hasDecks(spec,role);
     double h=split?std::max(4.35,spec.roof()):spec.roof();
     bool engine=role==Car::Lead && spec.locomotive();
@@ -1044,7 +1040,7 @@ Model buildCar(Spec spec,Car role,CarBuild options){
                     m.box(Zinc,{x,k*1.075,3.21},{span,.012,.021});
                     m.box(Light,{x,k*1.115,3.195},{span,.022,.013});
                     m.box(Linen,{x,k*.812,h-.407},{span,.288,.056});
-                    m.box(Alloy,{x,0,h-.413},{span,.016,.009});
+                    if(k>0)m.box(Alloy,{x,0,h-.413},{span,.016,.009});
                 }
             }
             m.box(Light,{x,k*.65,h-.42},{span,.076,.023});
@@ -1052,18 +1048,7 @@ Model buildCar(Spec spec,Car role,CarBuild options){
         saloonGlass(m,spec,cabPanes);
         if(driving)cockpit(m,spec);
         roofEquipment(m,spec,role,h,collector,arm);
-        const bool connected=!spec.locomotive()&&!spec.splitLevel();
-        auto endWall=[&](double edge){
-            if(!connected){m.box(Linen,{edge,0,2.27},{.08,3.12,2.37});return;}
-            for(double y:{-1.02,1.02}){
-                m.box(Linen,{edge,y,2.29},{.086,1.105,2.35});
-                m.box(Silver,{edge,y*.445,2.25},{.1,.064,2.16});
-            }
-            m.box(Console,{edge,0,3.39},{.104,.97,.21});
-        };
-        endWall(-length+.05);
-        if(!connected)m.box(Console,{-length+.1,0,2.27},{.04,1.02,2.03});
-        if(!L)endWall(-.06);
+        gangwayEnd(m,spec,h,split,role,scheme(spec.series).roof);
         if(spec.locomotive()){
             double edge=L?-length:0.;
             m.box(Rubber,{edge,0,2.264},{.083,1.463,2.315});
@@ -1071,15 +1056,6 @@ Model buildCar(Spec spec,Car role,CarBuild options){
             m.box(Seal,{edge+(L?-.077:.077),0,2.626},{.026,.796,.831});
             for(double y:{-.702,.702})
                 m.box(Silver,{edge+(L?-.082:.082),y,2.286},{.038,.04,2.084});
-        }
-        if(role!=Car::Tail){
-            m.box(Iron,{-length-.28,0,.79},{.7,.45,.33});
-            if(connected){
-                m.box(Alloy,{-length-.28,0,1.22},{.72,1.1,.098});
-                m.box(Rubber,{-length-.28,0,3.44},{.72,2.45,.23});
-                for(int i=0;i<9;++i)for(int k:{-1,1})
-                    m.box(Rubber,{-length-.028-.062*i,k*.88,2.33},{.064,.8+(i%2)*.127,2.54});
-            }else for(int i=0;i<9;++i)m.box(Rubber,{-length-.028-.062*i,0,2.33},{.051,2.43+(i%2)*.16,2.62});
         }
         if(role==Car::Lead){
             double reach=1.793*1.65/spec.halfWidth();

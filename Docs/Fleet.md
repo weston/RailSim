@@ -33,6 +33,14 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 
 Clearances, axle spacing and equipment are adapted to the shared track gauge and curves. The [reference photographs](../Art/SOURCES.md#running-gear) show examples of the original running gear.
 
+### Between the cars
+
+| E5 · Enclosed joint | E233 · Flexible bellows |
+|---|---|
+| ![E5 with a narrow dark sleeve and a low damper between cars 5 and 6](Captures/Fleet/E5-joint.jpg) | ![The E233's folding rubber passage and hanging jumper cables](Captures/Fleet/E233-joint.jpg) |
+
+In **3D**, drag the slider to the middle of the E5 and zoom in on the narrow joint. The teal edges and the damper under the stripe belong to different cars. On the E233, look down between cars 2 and 3 to see the cable loops. In a ride, the two halves of each joint overlap as the train follows a curve.
+
 ### Above the windows
 
 | E233 · Single arm | 103 · Diamond frame |

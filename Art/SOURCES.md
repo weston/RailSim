@@ -47,6 +47,10 @@ Collector geometry follows the profiles of a [PS200 at Kyoto Railway Museum](htt
 
 The [N700S reference](https://carview.yahoo.co.jp/news/detail/98ec5c95df4064b61b37e3ce1abbfa93345d5444/) and [E5 formation table](https://en.wikipedia.org/wiki/E5_and_H5_Series_Shinkansen#Formations) informed the roof positions. Contact heights, arm geometry, deployment and equipment spacing are adapted for the game’s routes and short formations. These meshes contain no photo textures from the references.
 
+## Between coaches
+
+The inter-car joints use original meshes. The paint cuffs and damper are based on a [close-up of an E5](https://commons.wikimedia.org/wiki/File:E5_All-laps-gangway-bellows.jpg). The ribbed outer cover uses a [Shinkansen joint photographed in 2011](https://commons.wikimedia.org/wiki/File:%E6%96%B0%E5%B9%B9%E7%B7%9A%E3%81%AE%E8%BB%8A%E4%B8%A1%E9%80%A3%E7%B5%90%E9%83%A8_2011_%285421419032%29.jpg) as a visual reference. The sleeves overlap to follow the game's bends. No photographs or scans are included.
+
 ## Running gear
 
 The suspension, wheels, brake discs and side fairings are original C++ geometry. The [DT33](https://kakeyama.fan.coocan.jp/parts/track/track3.htm), [TR201](https://kakeyama.fan.coocan.jp/parts/track/track4.htm), [Shinkansen bogie photographs](https://kakeyama.fan.coocan.jp/parts/track/track_tec.htm) and [Nippon Sharyo bogie exhibit](https://www.n-sharyo.co.jp/company/toyokawa/memorial_square/toyo-me-dai.htm) served as visual references. No photographs or scans from those collections ship in the game.
