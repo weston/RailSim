@@ -1,5 +1,5 @@
 import { file } from './files.js';
-import { perspective } from './acoustics.js';
+import { ambience, perspective } from './acoustics.js';
 import { machineLoops } from './tooling-sound.js';
 
 const muteKey = 'DreamRail.muted';
@@ -25,10 +25,10 @@ function blend(context, decoded) {
   return loop;
 }
 
-export async function soundBank(context, accept) {
+export async function soundBank(context, accept, names = clips) {
   const bank = {};
   await Promise.all(
-    clips.map(async (name) => {
+    names.map(async (name) => {
       try {
         const response = await fetch(file('Art/Sound/' + name + '.mp3'));
         if (!response.ok) return;
@@ -234,10 +234,26 @@ export function audio(samples, models) {
       } catch {
         return;
       }
-      // Keep the driver's horn responsive while media downloads.
-      soundBank(ctx, mix.add);
     }
     if (ctx.state !== 'running') ctx.resume().catch(() => {});
+  }
+  // Map chimes are synthesized. Wait for a departure before fetching any
+  // recordings and keep each loop for later rides and changes of weather.
+  const requested = new Set();
+  let prepared = false,
+    sky;
+  function prepare(shift) {
+    if (!mix || muted || document.hidden) return;
+    prepared = shift;
+    sky = shift?.sky;
+    const weather = ambience(shift);
+    const missing = clips.filter((name) => !requested.has(name) && weather[name] !== false);
+    if (!missing.length) return;
+    for (const name of missing) requested.add(name);
+    soundBank(ctx, mix.add, missing).then((bank) => {
+      // Allow a retry on the next departure after a temporary network loss.
+      for (const name of missing) if (!bank[name]) requested.delete(name);
+    });
   }
   function stop() {
     mix?.quiet();
@@ -252,10 +268,17 @@ export function audio(samples, models) {
   }
   return {
     unlock,
+    prepare,
     stop,
     park,
     cue(notes) {
-      if (mix && !muted && !document.hidden) mix.cue(notes);
+      if (!mix || muted || document.hidden) return;
+      mix.cue(notes);
+      if (!playing) {
+        clearTimeout(suspend);
+        // A map chime lasts 590 ms after the final note starts.
+        suspend = setTimeout(() => ctx.suspend().catch(() => {}), 650 + 115 * notes.length);
+      }
     },
     get muted() {
       return muted;
@@ -272,8 +295,12 @@ export function audio(samples, models) {
     },
     update(s, cam, frame, whistle) {
       if (!mix || muted || !frame) return;
+      if (s.shift !== prepared || s.shift?.sky !== sky) prepare(s.shift);
       horn = whistle;
-      if (!playing) timer = setInterval(queue, 25);
+      if (!playing) {
+        clearTimeout(suspend);
+        timer = setInterval(queue, 25);
+      }
       playing = true;
       if (ctx.currentTime < updateAt && lastOpen === s.openDoor) return;
       mix.set(perspective(s, cam, frame, models), s.openDoor);

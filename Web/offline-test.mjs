@@ -71,7 +71,7 @@ for (const engine of [chromium, webkit]) {
     await page.locator('[data-action="view"][data-value="1"]').click();
     await page.locator('[data-action="auto"]').click();
     await page.waitForFunction(() => Number(document.getElementById('kph').textContent) > 2);
-    await page.waitForFunction(() => window.decodedSound === 8);
+    await page.waitForFunction(() => window.decodedSound >= 5);
     await offlineRide(page, pathToFileURL('BuildLocal/DreamRail.html').href);
     assert.deepEqual(errors, []);
     console.log(

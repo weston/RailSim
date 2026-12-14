@@ -77,7 +77,7 @@ for (const engine of [chromium, webkit]) {
     await tap('ride:0:0');
     await p.locator('#speed').waitFor();
     await p.waitForFunction(() => +document.getElementById('kph').textContent > 0);
-    await p.waitForFunction(() => window.decodedSound === 8);
+    await p.waitForFunction(() => window.decodedSound >= 5);
     await p.locator('#nav [data-action="japan"]').tap();
     await tap('bank');
     await tap('mode:2');

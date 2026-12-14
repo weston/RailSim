@@ -98,10 +98,21 @@ export async function rideSaves(browser, url, engine) {
     await away(4200);
     assert.equal((await read()).cash, 300);
     await finish('Tokyo');
+    // A fresh map can build a track and play its chime without fetching
+    // any sound recordings or starting the simulator.
+    const requests = [];
+    const record = (r) => requests.push(r.url());
+    p.on('request', record);
+    await p.reload();
     await home('tracks');
     await home('preview:3');
     await home('build:3');
     const built = await read();
+    p.off('request', record);
+    assert.deepEqual(
+      requests.filter((url) => /\.mp3$|core\.wasm$/.test(url)),
+      [],
+    );
     assert.equal(built.lines[1].paid, 200);
     assert.equal(built.cash, 200);
     assert.deepEqual(

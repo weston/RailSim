@@ -50,7 +50,7 @@ const notices = [
 ].join('\n');
 const css = (await text('style.css')) + (await text('japan.css')) + (await text('rides.css'));
 const html = (await text('index.html'))
-  .replace(/<link rel="(?:manifest|apple-touch-icon|icon)"[^>]*>/g, '')
+  .replace(/<link rel="(?:manifest|apple-touch-icon|icon|modulepreload)"[^>]*>/g, '')
   .replace('<link rel="stylesheet" href="./japan.css" />', '')
   .replace('<link rel="stylesheet" href="./rides.css" />', '')
   .replace('<link rel="stylesheet" href="./style.css" />', () => '<style>' + css + '</style>')
