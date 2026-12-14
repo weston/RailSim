@@ -56,7 +56,7 @@ const fragmentShader = `
   varying vec3 vPane;
   varying vec3 vAxis;
   uniform sampler2D uOutside;
-  uniform float uCopy,uClock,uSweep,uSpeed,uWiper,uNight;
+  uniform float uCopy,uClock,uSweep,uSpeed,uWiper,uNight,uOffset;
   uniform vec4 uPath;
   uniform vec2 uResolution;
   float hash(vec2 p){
@@ -92,10 +92,14 @@ const fragmentShader = `
     vec3 c=drops(p*vec2(36.,21.)+wind*.64,7.,.3);
     vec3 result=a+b*.55+c*.64;
     if(!side && uWiper>.0){
-      float t=-vPane.x/uWiper;
+      float t=uOffset>0.?vPane.z:-vPane.x/uWiper;
       float k=smoothstep(uPath.x,uPath.y,t);
       float y=vPane.y/(uPath.z*mix(.858,1.146,k));
       float proj=mix(y,(.51-abs(y))/.434,uPath.w);
+      if(uOffset>0.){
+        float slope=(clamp((t-uPath.x)/(uPath.y-uPath.x),0.,1.)-.5)*.051;
+        proj=(uOffset-abs(vPane.y))/(uPath.z+slope);
+      }
       float extent=1.-smoothstep(.91,1.06,abs(proj));
       float sweep=smoothstep(uPath.x-.011,uPath.x+.009,t)*(1.-smoothstep(uPath.y-.022,uPath.y+.006,t))*extent;
       float stop=acos(clamp(-proj,-1.,1.))/6.283185;
@@ -123,6 +127,7 @@ export function rainGlass(renderer) {
     uSpeed: { value: 0 },
     uWiper: { value: 0 },
     uPath: { value: new T.Vector4() },
+    uOffset: { value: 0 },
     uSweep: { value: 0 },
     uNight: { value: 0 },
     uResolution: { value: new T.Vector2() },
@@ -176,6 +181,7 @@ export function rainGlass(renderer) {
       wiper?.move(sweep);
       if (interior >= 0) {
         uniforms.uWiper.value = interior === 0 && wiper ? length : 0;
+        uniforms.uOffset.value = wiper?.offset || 0;
         if (wiper) uniforms.uPath.value.set(wiper.bottom, wiper.top, wiper.reach, Number(wiper.pair));
       }
       car.forEach((panes, i) => {

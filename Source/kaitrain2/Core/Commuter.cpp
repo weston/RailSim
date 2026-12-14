@@ -196,36 +196,22 @@ void surround(Model& m,const Mask& mask,int side){
     }
 }
 
-void wipers(Model& m,const Mask& mask){
-    // The arms park together along the lower seal. Each blade and its
-    // tension bow follow the curvature of the windscreen.
-    for(int i=0;i<2;i++){
-        double y=i?.975:-.205;
-        V pivot=mask.point(y,1.965,.063);
-        m.tube(Rubber,pivot-V{.069,0,0},pivot,.054,12);
-        fastener(m,pivot,.024);
-        auto at=[&](double u,double z,double d){return mask.point(u,z,d);};
-        V joint=at(y-.42,2.106,.069);
-        m.beam(Rubber,pivot,joint,.029,.021);
-        m.beam(Iron,pivot+V{0.,.043,0.},joint+V{0.,.026,.001},.018,.012);
-        for(int j=0;j<10;j++){
-            auto blade=[&](int k,bool spring){
-                double p=k/10.;
-                return at(y-.855+p*.879,2.116-p*.044,.025+(spring?.016+.028*std::sin(pi*p):0.));
-            };
-            for(bool spring:{false,true})
-                m.beam(spring?Iron:Rubber,blade(j,spring),blade(j+1,spring),.013,spring?.01:.019);
-        }
-        m.box(Iron,joint,{.045,.078,.052});
-    }
 }
 
-void crewDoor(Model& m,const Mask& mask,double length,int side){
+V suburbanPoint(Series id,double y,double z,double depth){
+    return Mask{id==Series::E235}.point(y,z,depth);
+}
+void crewDoor(Model& m,const Spec& spec,int side,V(*edgeAt)(Series,double,double,double)){
+    const double length=spec.nose();
+    const auto id=spec.series;
+    const bool steel=id==Series::JR205;
+    const bool painted=id==Series::JNR103 || id==Series::JNR201 || id==Series::Ginza || id==Series::KiHa40;
+    auto point=[&](double y,double z){return edgeAt(id,y,z,0.);};
     // Short fixed side light, pillar, recessed crew door and quarter light.
     const double y=1.65*side;
     const double a=-length+.08,b=a+.86,c=b+.086;
     auto band=[&](double bottom,double top,Surface mat,Surface corner){
-        const V p=mask.point(y,bottom),q=mask.point(y,top);
+        const V p=point(y,bottom),q=point(y,top);
         auto plane=[&](Surface s,double x1,double x2){m.quad(s,{x1,y,bottom},{x2,y,bottom},{x2,y,top},{x1,y,top});};
         plane(mat,-length,a);
         bool glass=bottom>=2.185&&top<=3.205;
@@ -236,11 +222,17 @@ void crewDoor(Model& m,const Mask& mask,double length,int side){
         m.quad(glass?Glazing:mat,{c,y,bottom},p-V{.104,0,0},q-V{.104,0,0},{c,y,top});
         m.quad(corner,p-V{.104,0,0},p,q,q-V{.104,0,0});
     };
-    const double z[]={.938,1.28,1.38,1.566,1.775,2.105,2.185,3.205,3.263,3.45};
-    for(int i=0;i<9;i++){
-        Surface mat=(!mask.loop&&i==2)?Stripe:(!mask.loop&&i==3)?Paint:i==0?Alloy:Body;
-        if(i==5||i==7)mat=Seal;
-        band(z[i],z[i+1],mat,mask.loop?Paint:Shell);
+    const double z[]={.938,1.28,1.38,1.54,1.566,1.599,1.775,1.84,1.95,2.038,2.105,2.185,3.205,3.263,3.45};
+    for(int i=0;i<14;i++){
+        const double low=z[i];
+        Surface mat=painted?Paint:low<1.28?Alloy:Body;
+        if(id==Series::E233 && low>=1.38 && low<1.775)mat=low<1.566?Stripe:Paint;
+        if(steel && low>=1.54 && low<1.84)mat=low<1.599?Stripe:Paint;
+        if(id==Series::Ginza && low==1.95)mat=Stripe;
+        if(low==2.105||low==3.205)mat=Seal;
+        Surface corner=id==Series::E235?Paint:id==Series::E233?Shell:
+            id==Series::Osaka && low>=2.105 && low<3.263?Seal:mat;
+        band(low,z[i+1],mat,corner);
     }
     double out=y+side*.012;
     for(double x:{a,b}){
@@ -260,11 +252,12 @@ void crewDoor(Model& m,const Mask& mask,double length,int side){
     m.box(Seal,{c,y,2.692},{.057,.06,1.168});
     m.box(Alloy,{c+.017,out+side*.018,2.69},{.019,.029,1.149});
     for(double z:{2.136,3.242}){
-        const V edge=mask.point(y,z)-V{.117,0,0};
+        const V edge=point(y,z)-V{.117,0,0};
         m.beam(Rubber,{c,out,z},{edge.x,out,z},.021,.027);
     }
 }
 
+namespace {
 // The Yamanote fascia fades from green to black in a printed dot pattern.
 // Use a single layer of quads in the paint and seal batches, each tile
 // following the curvature of the mask, including the darker lower row.
@@ -325,7 +318,7 @@ void commuterFront(Model& m,const Spec& s,bool rear){
         }
         surround(m,mask,side);
         lamps(m,mask,side,rear);
-        crewDoor(m,mask,length,side);
+        crewDoor(m,s,side,suburbanPoint);
         if(!loop)for(double y:{.454,.722,1.235})fastener(m,mask.point(side*y,1.034,.002));
         V p{-length+.351,side*1.223,3.757};
         m.box(Rubber,p,{.21,.136,.058});
@@ -333,7 +326,6 @@ void commuterFront(Model& m,const Spec& s,bool rear){
         m.tube(Iron,p+V{0,0,.108},p+V{0,0,.281},.027,10);
     }
     if(loop)screenPrint(m,mask);
-    wipers(m,mask);
     drawgear(m,s);
     double x=loop?-.093:-.247;
     m.box(Rubber,{x-.009,0,3.543},{.069,1.651,.302});

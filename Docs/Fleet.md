@@ -92,10 +92,12 @@ The cast numbers and fittings take cues from [preserved engines at Kyoto](https:
 | 27 | [JNR 103 Series](../Art/Fleet/103.jpg) | Green front, split panes, center lights |
 | 28 | [JNR 201 Series](../Art/Fleet/201.jpg) | Orange face with black mask |
 | 29 | [JR 205 Series](../Art/Fleet/205.jpg) | Steel sides and green belt |
-| 30 | [Tokyo Metro 1000 Ginza](../Art/Fleet/G1000.jpg) | Yellow three-door cars with a brown brow |
+| 30 | [Tokyo Metro 1000 Ginza](../Art/Fleet/G1000.jpg) | Yellow three-door cars, offset escape door and twin upper lamps |
 | 31 | [Osaka Metro 400](../Art/Fleet/OM400.jpg) | Octagonal rim and four corner light arrays |
 
 Compare the [Chuo line photo collection](https://commons.wikimedia.org/wiki/Category:JNR_201_(Ch%C5%AB%C5%8D_Rapid_Line)), [Ginza Line](https://travel.watch.impress.co.jp/docs/news/1605748.html) and [Osaka 400 front](https://www.asahi.com/ajw/articles/14796357).
+
+The [Tokyo Metro design notes](https://www.tokyometro.jp/corporate/enterprise/passenger_rail/cars/working/ginza_1000/index.html) and [Osaka Metro design tour](https://subway.osakametro.co.jp/news/news/other/20230413_omnews_s22.php) informed the subway fronts. On web journeys, all eight local models carry the current destination in Japanese and English at both ends. The 103, 201, 205 and KiHa 40 use printed signs. The others use a dot matrix. The wipers follow the fitted windshields and sweep away rain.
 
 | ID | Limited express and airport | Detail |
 | ---: | --- | --- |

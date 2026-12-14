@@ -318,9 +318,8 @@ export async function createScene(canvas, core, catalog, progress, initial) {
     const length = (entry.length - 0.55 * (entry.cars - 1)) / entry.cars;
     const manufacturing = !!latest.shift?.factory;
     const scenicService = slot === 1 && !!latest.shift?.scenery?.meet;
-    const commuter = entry.code === 'E233' || entry.code === 'E235';
     const shonan = !!latest.shift?.trip && entry.code === 'E233';
-    let wiper, steam;
+    let wiper, steam, sign;
     const group = new T.Group(),
       nodes = [],
       coaches = [],
@@ -363,6 +362,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
           .map((mesh) => ({ mesh, exterior: mesh.material })),
       );
       if (car.driverRadius) steam = exhaust(body, car.driverRadius, sun, local);
+      if (car.sign) sign = car.sign;
       if (car.wiper) wiper = installWiper(body, car, materials);
       stock.contact(body, length);
       const trucks = car.trucks ? batches.piece(car.trucks, carIndex) : null;
@@ -378,13 +378,9 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       }
     }
     const currentStop = () =>
-      commuter && latest.shift?.trip
-        ? scenicService
-          ? latest.shift.origin
-          : latest.shift.destination
-        : null;
+      sign && latest.shift?.trip ? (scenicService ? latest.shift.origin : latest.shift.destination) : null;
     const destination = currentStop();
-    if (destination) commuterSigns(coaches, entry.code, destination, local);
+    if (destination) commuterSigns(coaches, entry.code, destination, local, sign);
     for (const node of nodes) node.matrixAutoUpdate = false;
     batches.finish();
     const focus = new T.Vector3();

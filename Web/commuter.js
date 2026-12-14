@@ -3,13 +3,15 @@ import { stationNames } from './wayfinding.js';
 
 // Both end cars share a destination and a texture atlas. Each cab has one
 // draw for the bilingual LED and the smaller run number below the glass.
-export function commuterSigns(coaches, series, destination, disposables) {
+export function commuterSigns(coaches, series, destination, disposables, sign) {
   const loop = series === 'E235';
+  const wide = loop || series === 'E233';
+  const printed = ['103', '201', '205', 'KiHa40'].includes(series);
   const c = document.createElement('canvas');
   c.width = 768;
   c.height = 216;
   const ctx = c.getContext('2d');
-  ctx.fillStyle = '#0c1016';
+  ctx.fillStyle = printed ? '#29312e' : '#0c1016';
   ctx.fillRect(0, 0, c.width, c.height);
   ctx.fillStyle = loop ? '#234426' : '#144325';
   ctx.fillRect(13, 11, 218, 122);
@@ -20,17 +22,29 @@ export function commuterSigns(coaches, series, destination, disposables) {
   ctx.fillText('普 通', 122, 53, 192);
   ctx.font = 'bold 34px system-ui';
   ctx.fillText('LOCAL', 122, 106);
-  ctx.fillStyle = '#ffdd97';
+  ctx.fillStyle = printed ? '#fff7dc' : '#ffdd97';
   ctx.font = 'bold 70px system-ui';
   ctx.fillText(stationNames[destination] ?? destination, 497, 49, 505);
   ctx.font = '650 38px system-ui';
   ctx.fillText(destination.toUpperCase(), 497, 110, 501);
-  ctx.fillStyle = '#b5ddff';
+  ctx.fillStyle = printed ? '#eee9d7' : '#b5ddff';
   ctx.font = '500 55px monospace';
-  ctx.fillText(loop ? '1431G' : '1525E', 122, 178);
-  ctx.fillStyle = '#0b160c55';
-  for (let x = 0; x < 768; x += 6) ctx.fillRect(x, 0, 1, c.height);
-  for (let y = 0; y < c.height; y += 6) ctx.fillRect(0, y, 768, 1);
+  const run = {
+    E235: '1431G',
+    E233: '1525E',
+    G1000: '77',
+    OM400: '14',
+    KiHa40: '452D',
+    103: '125A',
+    201: '64A',
+    205: '701',
+  };
+  ctx.fillText(run[series], 122, 178);
+  if (!printed) {
+    ctx.fillStyle = '#0b160c55';
+    for (let x = 0; x < 768; x += 6) ctx.fillRect(x, 0, 1, c.height);
+    for (let y = 0; y < c.height; y += 6) ctx.fillRect(0, y, 768, 1);
+  }
   const map = new T.CanvasTexture(c);
   map.colorSpace = T.SRGBColorSpace;
   map.anisotropy = 4;
@@ -38,7 +52,7 @@ export function commuterSigns(coaches, series, destination, disposables) {
   const pos = [],
     uv = [],
     indices = [];
-  function display(x, y, z, w, h, u, v, top) {
+  function display({ x, y, z, width: w, height: h }, left, u, v, top) {
     const n = pos.length / 3;
     for (const [dy, dz] of [
       [-1, -1],
@@ -47,12 +61,12 @@ export function commuterSigns(coaches, series, destination, disposables) {
       [-1, 1],
     ]) {
       pos.push(x, y + (dy * w) / 2, z + (dz * h) / 2);
-      uv.push(dy < 0 ? 0 : u, dz < 0 ? v : top);
+      uv.push(dy < 0 ? left : u, dz < 0 ? v : top);
     }
     indices.push(n, n + 1, n + 2, n, n + 2, n + 3);
   }
-  display(loop ? -0.059 : -0.213, 0, 3.543, 1.424, 0.267, 1, 1 / 3, 1);
-  display(loop ? -0.046 : -0.025, -0.954, 1.988, 0.347, 0.098, 244 / 768, 0, 1 / 3);
+  display(sign.destination, wide ? 0 : 237 / 768, 1, 1 / 3, 1);
+  display(sign.number, 0, 244 / 768, 0, 1 / 3);
   const unit = new T.BufferGeometry();
   unit.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
   unit.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));

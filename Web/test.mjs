@@ -202,6 +202,11 @@ try {
       check(core.command('select', i), 'Unknown model');
       const cars = core.assemble(0);
       check(cars.length === model.cars, 'Wrong count for ' + model.code);
+      if (['103', '201', '205', 'G1000', 'OM400', 'KiHa40', 'E233', 'E235'].includes(model.code)) {
+        const { sign, wiper, sweep } = cars[0];
+        check(sign && sign.destination.width > 0.5 && sign.number.width > 0.25, 'Missing route board');
+        check(wiper?.length === 13 && sweep.offset > sweep.reach, 'Invalid local wiper linkage');
+      }
       if (model.code === 'D51') {
         const parts = cars[0].parts;
         const drivers = parts.slice(1, 5);
