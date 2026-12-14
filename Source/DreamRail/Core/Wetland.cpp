@@ -56,6 +56,41 @@ void riverSpan(Model& m,const Corridor& line,double origin){
     }
 }
 
+// Keep the snow flush with both lips of the crossing. Past each concrete
+// abutment the shelf widens into scalloped drifts and a thin apron of ice.
+// Work in physical chainage so either train sees the same shoreline.
+void snowShelf(Model& m,const Corridor& line,double s,double side){
+    const auto origin=line.point(line.chainage(s));
+    const double direction=line.returning?-1.:1.;
+    auto rim=[&](double y){
+        const double d=std::abs(y);
+        const double open=std::clamp((d-4.)/18.,0.,1.);
+        const double phase=y+.13*s;
+        const double swell=.61*std::sin(.13*phase)+.27*std::sin(.34*phase)+.12*std::cos(y*1.57);
+        const double depth=3.6+open*(11.8+7.2*swell);
+        const double roll=open*(.52*std::sin(y*.46)+.31*std::sin(phase*.23)+.17*std::cos(phase*2.1));
+        auto p=[&](double fraction,double z){
+            return origin+V{direction*side*depth*fraction,direction*y,z};
+        };
+        const bool reeds=d>6.&&d<156.;
+        return std::array<V,6>{p(0,-.78),p(.22,reeds?-1.04+.47*roll:-.91),
+            p(.53,-2.52+.45*swell),p(.79,-4.76+.24*roll),
+            p(.93,-5.13+.12*swell),p(1.,-5.63)};
+    };
+    double y=-860.;
+    auto a=rim(y);
+    while(y<860.){
+        if(y<-156.)y=std::min(-156.,y+16.);
+        else y=std::min(860.,y+(y<156.?3.:16.));
+        const auto b=rim(y);
+        const auto& left=side>0?a:b;
+        const auto& right=side>0?b:a;
+        for(int i=0;i<5;++i)
+            m.quad(i<3?Snow:Ice,left[i],left[i+1],right[i+1],right[i]);
+        a=b;
+    }
+}
+
 void channel(Model& m,const Corridor& line,double start){
     const double w=192.;
     const double nearBank=line.riverStart,farBank=nearBank+w;
@@ -69,8 +104,10 @@ void channel(Model& m,const Corridor& line,double start){
     if(start==nearBank||start==farBank-4){
         const double s=start==nearBank?nearBank:farBank;
         const double side=start==nearBank?1.:-1.;
-        strip(Snow,s,-.78,s+side*2.1,-2.9);
-        strip(DriftShade,s+side*2.1,-2.9,s+side*3.48,-5.48);
+        if(line.course.empty()){
+            strip(Snow,s,-.78,s+side*2.1,-2.9);
+            strip(DriftShade,s+side*2.1,-2.9,s+side*3.48,-5.48);
+        }else snowShelf(m,line,s,side);
         for(int rail=0;rail<line.tracks;rail++){
             const double y=rail*12.;
             m.box(Concrete,p(s-side*.98,y,-3.27),{2.87,6.39,5.38});
@@ -152,9 +189,12 @@ void marsh(Model& m,const Corridor& line,double start,int side,bool town){
     const int segment=int(std::floor(start/160.));
     const bool seamStart=line.urban(segment-1)!=town;
     const bool seamEnd=line.urban(segment+1)!=town;
-    auto p=[&](const Frame& axis,double d,double y,double z){
+    struct Edge {double y,z;bool surface=false;};
+    auto p=[&](const Frame& axis,double d,Edge edge){
+        const auto [y,z,surface]=edge;
         const double k=std::clamp((y-45.)/160.,0.,1.);
         const auto f=axis.left*(1.-k)+V{0,k,0};
+        if(surface)return axis.origin+f*((y+pad)*side)+V{0,0,z};
         const double ripple=.089*std::sin(d*.19+y)+.056*std::cos(d*.52-y*.13);
         // The transverse bank lip and the road at the edge of town
         // each use a single shared datum, regardless of tessellation.
@@ -164,11 +204,8 @@ void marsh(Model& m,const Corridor& line,double start,int side,bool town){
         const double h=-.83+(z+.83+(town?0.:ripple))*seam;
         return axis.origin+f*((y+pad)*side)+V{0,0,-.78+(h+.78)*bank};
     };
-    struct Edge {double y,z;};
     auto fill=[&](Surface mat,Edge left,Edge right,Edge u,Edge v){
-        const V p1=p(first,a,left.y,left.z),p2=p(last,b,right.y,right.z);
-        const V p3=p(last,b,v.y,v.z),p4=p(first,a,u.y,u.z);
-        m.quad(mat,p1,p2,p3,p4);
+        m.quad(mat,p(first,a,left),p(last,b,right),p(last,b,v),p(first,a,u));
         auto q=m.meshes[mat].vertices.data()+m.meshes[mat].vertices.size()-4;
         for(int i=0;i<4;i++){
             auto& vertex=q[i];
@@ -196,6 +233,16 @@ void marsh(Model& m,const Corridor& line,double start,int side,bool town){
     }
     flat(Snow,3,-.868,5.,-.996);
     flat(Snow,5.,-.996,8.,-1.36);
+    // These shallow backwaters sit higher than the main channel. Round
+    // off each end behind a reed bed. They cannot climb the bridge bank
+    // or run straight into a station road. Use a different setback on
+    // the two sides of the line, measured in the original direction.
+    auto remaining=[&](double x){
+        const double t=line.chainage(x)-segment*160.;
+        const double road=std::min(seamStart?t:160.,seamEnd?160.-t:160.);
+        const double bridge=std::min(std::abs(x-nearBank),std::abs(x-farBank));
+        return std::min(road,bridge)-(32.+(x<nearBank?12.:-12.)*bank);
+    };
     auto level=[&](double x){
         const double bend=std::sin(x*.00331)+.36*std::sin(x*.00926)+.076*std::sin(x*.031);
         const double channel=shortRide?1.:std::clamp((x-2650.)/1100.,0.,1.)*std::clamp((46400.-x)/970.,0.,1.);
@@ -203,20 +250,32 @@ void marsh(Model& m,const Corridor& line,double start,int side,bool town){
             bank==1?80.+46.*bend:198.+58.*bend;
         const double w=(shortRide?(bank>0?19.:42.):bank==1?44.:13.)*
             (1.03+.39*std::sin(x*.0014)+.39*std::cos(x*.0085));
-        const double inner=std::max(shortRide?11.:19.,y+(.5-channel)*12.);
-        const double outer=inner+10+w;
-        const double low=-1.47-channel*.59;
+        double inner=std::max(shortRide?11.:19.,y+(.5-channel)*12.);
+        double outer=inner+10+w;
+        double low=-1.47-channel*.59;
+        const double end=shortRide?remaining(x):72.;
+        if(end<72.){
+            const double t=std::clamp(1.-end/72.,0.,1.);
+            const double radius=std::sqrt(1.-t*t);
+            // Hold a half metre between the two ice margins at the tip.
+            const double retreat=(outer-inner-5.8)*.5*(1.-radius);
+            inner+=retreat;
+            outer-=retreat;
+            low+=.82*std::clamp(-end/12.,0.,1.);
+        }
+        const bool surface=shortRide&&end>=0.;
         const double rise=.32+.29*std::sin(x*.021)+.11*std::sin(x*.11);
         return std::array<Edge,13>{{{8,-1.36},{8+(inner-8)*.5,-1.44+rise*.43},
-           {inner,-1.42+rise*.3},{inner+1.,low},{inner+2.31,low-.35},
-           {outer-3.,low-.35},{outer-1.,low-.14},{outer,-1.63},
+           {inner,-1.42+rise*.3},{inner+1.,low},{inner+2.31,low-.35,surface},
+           {outer-3.,low-.35,surface},{outer-1.,low-.14},{outer,-1.63},
            {outer+2.5,-1.4},{outer+18.,-1.2+rise*.88},
            {346.,-1.86+rise*2.32},{502.,-2.86+rise*3.3},{857.,-3.26}}};
     };
     const auto f=level(a),l=level(b);
+    const bool water=shortRide?f[4].surface&&l[4].surface:std::min(a,b)>2750&&std::max(a,b)<46400;
+    const bool rim=water||(shortRide&&(f[4].surface||l[4].surface));
     for(int i=0;i<12;i++){
-        const bool water=shortRide||(std::min(a,b)>2750&&std::max(a,b)<46400);
-        const auto mat=water&&i==4?River:water&&(i==3||i==5)?Ice:Snow;
+        const auto mat=water&&i==4?River:rim&&i>=3&&i<=5?Ice:Snow;
         fill(mat,f[i],l[i],f[i+1],l[i+1]);
     }
 }

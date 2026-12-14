@@ -208,7 +208,70 @@ static void checkContactWire(){
     }
 }
 
+// The ice apron meets the water below the snow and stays at the same
+// physical station on the return, including on a longer ticket.
+static void checkWinterBanks(){
+    for(int length:{2560,3840,10240})for(int side:{-1,1}){
+        std::map<int,double> outbound;
+        for(bool back:{false,true}){
+            Corridor line;
+            line.distance=length;
+            line.wetland=true;
+            line.tracks=1;
+            line.returning=back;
+            const double centre=length*.5;
+            line.riverStart=centre-96.;
+            line.course={{132.,0,0},{centre-520.,.12,0},{centre-175.,0,0},
+                         {centre+175.,0,0},{centre+480.,-.21,0},{length-132.,0,0}};
+            const int cells=length/160;
+            line.terrain.resize(cells+1);
+            for(int i=0;i<=cells;++i)
+                line.terrain[i].leftBank=i<2||i>=cells-2?Land::Street:Land::Grass;
+            line.prepare();
+            const double bank=centre-side*96.;
+            const int id=int(line.chainage(bank+side*2.)/160);
+            line.base=id*160.;
+            const auto start=line.point(line.chainage(bank));
+            Model m;
+            buildWetland(m,line,id);
+            checkMesh(m);
+            const double sign=back?-1.:1.;
+            std::map<int,double> edge;
+            for(const auto& v:m.meshes.at(Ice).vertices){
+                if(v.z>-5.5)continue;
+                const double depth=sign*side*(v.x-start.x);
+                const int y=int(std::round(sign*(v.y-start.y)));
+                assert(depth>3 && depth<24);
+                edge[y]=depth;
+            }
+            // Every patch of water is level. At the station road and the
+            // raised crossing the upper channels end before the dry lip.
+            for(const int k:{id,2,cells-3}){
+                Model part;
+                line.base=k*160.;
+                buildWetland(part,line,k);
+                const auto& river=part.meshes.at(River);
+                const auto& vertices=river.vertices;
+                assert(!vertices.empty() && vertices.size()%4==0);
+                for(size_t i=0;i<vertices.size();i+=4){
+                    double z=vertices[i].z;
+                    assert(std::abs(z+5.41)<.0001||std::abs(z+2.41)<.0001);
+                    for(int n=1;n<4;n++)assert(vertices[i+n].z==z);
+                }
+            }
+            assert(edge.size()>150 && edge.contains(0));
+            assert(edge.at(30)>edge.at(0)+3);
+            if(!back)outbound=edge;
+            else{
+                assert(outbound.size()==edge.size());
+                for(auto [y,x]:edge)assert(std::abs(outbound.at(y)-x)<.0001);
+            }
+        }
+    }
+}
+
 static void checkRouteScenery(){
+    checkWinterBanks();
     checkContactWire();
     checkWaterfront();
     checkGorgeCrossing();
