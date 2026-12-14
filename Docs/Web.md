@@ -132,6 +132,7 @@ Run from the repository root in Bash on a Mac with Git, Python 3 and curl. The b
 | `BROWSER=webkit Scripts/web.sh test` | Downloads Playwright WebKit locally and runs the same tests |
 | `Scripts/web.sh test-mobile` | Exercises touch navigation, backups, two-tab protection, trip resume, walking, braking, fleet upgrades and timetable previews |
 | `Scripts/web.sh test-rides` | Tests touchscreen driving, stopping and resuming, buying a train and a second line, capped income, train swaps and file recovery in Chromium and WebKit. Set `COMPLETE_RIDES=1` to drive four complete journeys or `SAVES_ONLY=1` to focus on progress and backups. |
+| `ASSEMBLY_ONLY=1 Scripts/web.sh test-rides` | Buys every train from the shop in a fresh browser profile. Checks the full film, each purchase, quitting mid-build, preserving a ride, skip, reduced motion and reusing a train. Add `CAPTURE_SHOP=1` to capture the final reveals. |
 | `Scripts/web.sh test-pwa` | Caches the site, shuts down the server, reloads a company and plays and resumes a kid ride in Chrome and WebKit |
 | `Scripts/web.sh test-offline` | Surveys a custom line, joins a national service and drives a D51 offline in both engines |
 | `Scripts/test.sh` | Runs the shared simulation tests with a C++20 compiler |
