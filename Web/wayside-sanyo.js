@@ -66,7 +66,7 @@ export function fukuyamaKeep(p, s, side) {
 export function dryDock(p, s, side) {
   // An unfinished hull in an Onomichi building berth. The red gantry
   // straddles open ribs and the blue slipway reaches the channel.
-  const f = p.water(s, side * 54, 0.11);
+  const f = p.water(s, side * 45, 0.11);
   f.box(0, 0, 1.18, 103, 43, 3, grey);
   f.box(0, 3 * side, 2.69, 100, 20, 0.21, teal);
   f.box(-4, 0, 6.18, 67, 13.31, 6.98, slate);
@@ -141,7 +141,7 @@ export function nunobiki(p) {
     const g = p.at(j * 10 + 5, -side * 10, -1);
     g.box(0, 0, 0.12, 10.42, 3.4, 0.31, 0xa09083);
     const distance = Math.abs(p.start + j * 10 + 5 - p.sight('falls'));
-    if (distance < 85) {
+    if (distance < 187) {
       // Leave a gap between the cherry trees at the viewing terrace.
       g.box(0, -side * 3.08, 0.18, 10.31, 4.25, 0.39, 0xbab3a7);
       for (const k of [-1, 1]) {
@@ -162,7 +162,7 @@ export function nunobiki(p) {
 export function falls(p, s, side) {
   // Nunobiki ravine framed by the two Shin-Kobe portals. The water
   // tumbles from ledge to ledge into a pool behind the trees.
-  const f = p.at(s, side * 57, -1, (side < 0 ? Math.PI : 0) + 0.98);
+  const f = p.at(s, side * 49, -1, (side < 0 ? Math.PI : 0) + 0.98);
   crag(f.offset(3, 37, 0), 39, 33, 52);
   for (let j = -4; j <= 4; j++) {
     const x = j * 7;

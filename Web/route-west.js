@@ -1,7 +1,7 @@
 export const west = {
   34: { // Fukuyama's platform keep, a look into the Onomichi shipyards, Aki tunnel.
     focus:.47, bearing:201,
-    bends:[[14,-6,3],[25,2,-4],[36,8,6],[47,2,-9],[59,-8,13],[71,1,7],[82,4,-13],[89,-1,-4]],
+    bends:[[14,-6,3],[25,2,-4],[36,7,6],[47,-8,-9],[59,9,13],[71,1,7],[82,4,-13],[89,-1,-4]],
     places:[[0,'town'],[8,'fields'],[17,'river'],[25,'fukuyama'],[43,'cut'],[49,'channel'],[65,'tunnel'],[81,'depot'],[91,'city']],
     sights:[[12,'polyhouse',1],[34,'fukuyamaKeep',-1],[58,'dryDock',-1],[58,'containerCrane',1],[86,'trainshed',-1]],
     meet:[32,'500'],
@@ -20,12 +20,12 @@ export const west = {
   },
   37: { // Saga plain. Red lifting span, glasshouses and the high castle walls.
     focus:.54,
-    bends:[[17,5,5],[29,-4,-3],[36,-4,0],[49,-4,0],[61,6,5],[72,9,6],[82,-2,-7]],
+    bends:[[17,-8,5],[29,-5,-3],[36,4,0],[49,4,0],[61,6,5],[72,9,6],[82,-3,-7]],
     places:[[0,'city'],[9,'highTown'],[16,'fields'],[29,'levee'],[36,'chikugo'],[49,'glassFarms'],[61,'kumamoto'],[91,'town']],
     sights:[[13,'flyover'],[23,'windbreak',-1],[43,'liftBridge',-1],[55,'polyhouse',-1],[84,'musha',-1]],
   },
   38: { // Shin-Yatsushiro, long alternating bores, then Sakurajima across the bay.
-    focus:.95, bearing:5, peak:'sakurajima',
+    focus:.95, bearing:-12, peak:'sakurajima',
     bends:[[14,-3,4],[26,5,12],[37,10,23],[47,2,-9],[60,-7,16],[74,-1,-16],[84,4,-7]],
     places:[[0,'town'],[9,'fields'],[16,'connection'],[25,'river'],[34,'tunnel'],[46,'cedars'],[53,'tunnel'],[64,'cut'],[71,'bay'],[90,'town']],
     sights:[[18,'relayTrain',-1],[29,'fujiSpan',1],[49,'cedarLodge',-1],[67,'boreHood'],[78,'kagoFerry',-1],[85,'kagoPalms',1]],
@@ -44,7 +44,7 @@ export const west = {
   },
   48: { // Express via Shin-Kobe. A bright valley between Rokko tunnels.
     focus:.34,
-    bends:[[13,4,7],[26,-4,18],[37,1,4],[46,-5,-15],[58,4,-8],[73,10,5],[85,1,-12]],
+    bends:[[13,1,7],[26,-9,18],[37,4,4],[46,9,-15],[58,-2,-8],[73,10,5],[85,1,-12]],
     places:[[0,'city'],[8,'highTown'],[17,'tunnel'],[24,'nunobiki'],[43,'tunnel'],[52,'highTown'],[62,'heron'],[78,'cut'],[83,'river'],[90,'town']],
     sights:[[13,'flyover'],[37,'falls',-1],[57,'flyover'],[74,'whiteHeron',-1],[86.5,'fujiSpan',1]],
     meet:[39,'N700S'],

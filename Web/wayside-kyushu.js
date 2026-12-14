@@ -54,8 +54,9 @@ export function dome(p, s, side) {
 
 // The former Saga railway's central girder rises between its red towers.
 // The player crosses upriver on a second, fixed span.
+const liftOffset = 37;
 export function liftBridge(p, s, side) {
-  const f = p.water(s, side * 49);
+  const f = p.water(s, side * liftOffset);
   for (const d of [-1, 1]) {
     const g = f.offset(d * 30, 0, 0);
     g.drum(0, 0, 1.81, 6.43, 4.51, stone);
@@ -98,6 +99,7 @@ function lattice(g, length) {
 // Build in the owning river cell, including on the long bullet-train rides.
 export function chikugo(p, id, sections) {
   const center = p.sight('liftBridge');
+  const track = (s) => p.water(s, -liftOffset, 0, 6.58);
   const first = id * 160,
     end = first + 160;
   for (const d of [-1, 1]) {
@@ -108,14 +110,21 @@ export function chikugo(p, id, sections) {
       w = (b - a) / n;
     for (let i = 0; i < n; i++) {
       const start = a + i * w - first;
-      const g = p.at(start + w * 0.5, -49, -1.42);
-      lattice(g, w);
-      const pier = p.at(start, -49, -4.62);
+      // The mapped bend changes the chord on the far bank. Connect
+      // the actual pier centres and keep the deck level above the tide.
+      const from = track(start),
+        to = track(start + w);
+      const dx = to.x - from.x,
+        dy = to.y - from.y,
+        distance = Math.hypot(dx, dy);
+      const span = from.offset(0, 0, 0, Math.atan2(dy, dx) - from.angle);
+      lattice(span.offset(distance / 2, 0, 0), distance);
+      const pier = from.offset(0, 0, -3.2);
       pier.drum(0, 0, 0, 1.83, 7.31, stone);
       pier.box(0, 0, 2.26, 2.86, 7.16, 1.22, stone);
     }
     if (sections[id + d] !== 'chikugo') {
-      const h = p.at(d < 0 ? 0 : 160, -49, -1.42);
+      const h = track(d < 0 ? 0 : 160);
       h.box(0, 0, -3.32, 7.23, 9.86, 7.56, stone);
       h.beam(0, 0, 0.46, d * 24, 0, 0.67, 6, 0xb09f84, 0.29);
       for (const sign of [-1, 1]) h.box(0, sign * 3.09, 3.36, 0.47, 0.49, 6.86, red);

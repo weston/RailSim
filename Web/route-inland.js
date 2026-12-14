@@ -32,7 +32,7 @@ export const inland = {
     sights:[[12,'fujiSpan',1],[18,'flyover'],[28,'akashi',1],[36,'boreHood'],[53,'hillVillage',-1],[64,'koiShelters',-1],[81,'timberStacks',-1],[81.8,'ishitani',1]],
   },
   47: { // Tokaido. Sagami Bay and Fuji, the racing parallel main at Hamana, Nagoya.
-    focus:.18, bearing:202,
+    focus:.18, bearing:189,
     bends:[[11,-3,7],[19,4,13],[30,-6,-10],[40,-1,1],[49,4,0],[62,4,0],[72,-5,6],[83,6,-6],[91,1,2]],
     places:[[0,'city'],[8,'lakeside'],[15,'tunnel'],[24,'fujiMills'],[33,'river'],[39,'hamamatsu'],[48,'benten'],[64,'fields'],[71,'nagoya'],[79,'meieki'],[93,'city']],
     sights:[[12,'regatta',1],[29,'fujiStacks',1],[36,'fujiSpan',-1],[44,'hoist',-1],[55,'bentenjima',1],[58,'rafts',-1],[74,'flyover'],[89,'centralTowers',-1]],

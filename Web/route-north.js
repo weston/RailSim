@@ -14,7 +14,7 @@ export const north = {
   },
   7: { // The brick station at Fukaya framed by long rows of green onions.
     focus:.69,
-    bends:[[17,-6,9],[26,6,4],[43,11,0],[57,-7,7],[72,-3,0],[85,10,-4]],
+    bends:[[17,-6,9],[26,7,4],[43,-10,0],[57,3,7],[72,10,0],[85,-8,-4]],
     places:[[0,'city'],[9,'homes'],[24,'fields'],[35,'leeks'],[52,'bricktown'],[65,'leeks'],[76,'river'],[84,'village'],[94,'town']],
     sights:[[31,'windbreak',1],[44,'polyhouse',-1],[59,'brickStation',-1],[69,'polyhouse',1]],
   },
@@ -49,7 +49,7 @@ export const north = {
     sights:[[21,'windTurbines',1],[18,'seaRocks',-1],[26,'boreHood'],[74,'boreHood'],[85,'boats',1]],
   },
   13: { // Hokuto. Reed-fringed Onuma, Uchiura Bay, the works at Muroran.
-    focus:.025, bearing:98, peak:'komagatake',
+    focus:.025, bearing:82, peak:'komagatake',
     bends:[[13,7,13],[25,-12,-4],[36,3,-11],[45,8,0],[59,-12,5],[71,7,-4],[86,-6,6]],
     places:[[0,'town'],[8,'cedars'],[14,'onuma'],[33,'headland'],[51,'tunnel'],[60,'steelPort'],[77,'fields'],[87,'highTown'],[94,'city']],
     sights:[[18,'pineRock',-1],[24,'pineRock',1],[28,'pineRock',-1],[42,'beacon',-1],[48,'seaRocks',-1],[67,'furnaces',-1],[74,'seaCrane',-1],[90,'flyover']],
@@ -62,7 +62,7 @@ export const north = {
     meet:[84,'KiHa40'],
   },
   15: { // Soya. Wide, open Sarobetsu with a last glimpse of the coast.
-    focus:.81, bearing:182, peak:'rishiri',
+    focus:.81, bearing:171, peak:'rishiri',
     bends:[[16,-5,10],[27,13,19],[40,-14,-17],[56,3,-7],[70,4,0],[82,-8,2],[90,-6,-3]],
     places:[[0,'town'],[9,'fields'],[17,'cedars'],[26,'snowFence'],[37,'forest'],[47,'bales'],[59,'plain'],[76,'northCoast'],[91,'hamlet']],
     sights:[[21,'timberStacks',-1],[32,'boreHood'],[52,'hay',-1],[64,'farmPond',1],[70,'windTurbines',-1],[81,'windTurbines',-1],[86,'breakwater',1]],
