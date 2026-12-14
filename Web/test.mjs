@@ -215,6 +215,11 @@ try {
           'D51 wheelsets should share one driving wheel mesh, separate from the pilot',
         );
       }
+      if (['GSE', 'VSE'].includes(model.code)) {
+        const { wiper, sweep } = cars[0];
+        check(wiper?.length === 13 && sweep.upright && !sweep.pair, 'Missing upper cab sweep');
+        check(sweep.bottom > 3.4 && sweep.top > 4 && sweep.tip > 0, 'Observation window wiper mismatch');
+      }
       const seats = cars.reduce((sum, c) => sum + (c.seats?.length ?? 0) / 4, 0);
       check(model.freight ? !seats : seats > 0, 'Invalid seating on ' + model.code);
       if (model.code === 'N700S') check(seats === model.capacity, 'Unmatched N700S capacity');

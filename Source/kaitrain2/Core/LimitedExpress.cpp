@@ -107,8 +107,7 @@ void skyliner(Model& m,const Hull& h,bool rear){
             m.box(Seal,{-h.length+.712,k*1.653,z},{.672,.017,.018});
         }
     }
-    h.pilot(m,.011,Body,1.096,.345,.019);
-    m.box(Body,{-.142,0,.659},{.125,.145,.514});
+    h.pilot(m,0.,Body,1.096,.345,.019);
     h.line(m,Silver,0.,1.766,0.,2.356,.013,.052,8);
     h.line(m,Iron,0.,1.081,0.,1.749,.011,.026);
     for(int i=0;i<7;i++){

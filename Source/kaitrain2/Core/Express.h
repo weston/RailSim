@@ -44,6 +44,7 @@ struct Hull {
 };
 void highCab(Model&,const Hull&,bool rear);
 void limitedExpress(Model&,const Hull&,bool rear);
+void romancecar(Model&,const Hull&,bool rear);
 }
 namespace rail {
 WiperSweep expressGlass(const Spec&);

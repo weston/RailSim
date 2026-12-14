@@ -1,5 +1,6 @@
 #include "Engines.h"
 #include "Saloon.h"
+#include "Express.h"
 #include <algorithm>
 namespace rail {
 namespace {
@@ -38,7 +39,8 @@ Livery scheme(Series id){
         case Series::JR205:case Series::Osaka:return {Alloy,Body,Body,Paint,Body};
         case Series::Ginza:return {Stripe,Paint,Paint,Stripe,Paint};
         case Series::Rapit:return {Paint,Paint,Paint,Paint,Paint};
-        case Series::GSE:case Series::VSE:case Series::Hinotori:return {Paint,Seal,Paint,Stripe,Paint};
+        case Series::GSE:case Series::VSE:return {Paint,Paint,Paint,Stripe,Paint};
+        case Series::Hinotori:return {Paint,Seal,Paint,Stripe,Paint};
         case Series::Shimakaze:return {Paint,Seal,Body,Stripe,Paint};
         case Series::Spacia:case Series::Laview:return {Paint,Paint,Paint,Stripe,Paint};
         case Series::Skyliner:return {Paint,Body,Body,Stripe,Body};
@@ -99,6 +101,18 @@ void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,bool 
         if(stars)for(double z:{1.28,2.383})m.box(Stripe,{x,y+.044*sign,z},{span,.015,.017});
         return;
     }
+    if(windows && (id==Series::GSE || id==Series::VSE)){
+        bool dome=id==Series::GSE;
+        const double z=dome?2.491:2.612,half=dome?.746:.573;
+        const int n=std::max(1,int(span/(dome?2.376:2.491)));
+        sheet(Paint,1.27,z-half);sheet(Paint,z+half,3.32);
+        if(!dome)m.box(Stripe,{x,y+.005*sign,1.984},{span,.019,.078});
+        for(int i=0;i<n;i++){
+            const double pitch=span/n;
+            window(m,-front-(i+.5)*pitch,y,pitch-.109,z,half*2-.126,pitch,Paint,half,.087);
+        }
+        return;
+    }
     if(windows && id==Series::Sunrise){
         // The driving cars retain a seated lounge below the sleeping
         // compartments. The intermediate car has bunks on both decks.
@@ -149,8 +163,9 @@ void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,bool 
         sheet(Body,1.27,3.32);
         return;
     }
-    if(id==Series::Rapit || id==Series::Laview){
+    if(id==Series::Rapit || id==Series::Laview || id==Series::GSE){
         sheet(Paint,1.27,2.07);
+        if(id==Series::GSE)m.box(Stripe,{x,y+sign*.006,1.775},{span,.018,.026});
     }else if(id==Series::Skyliner){
         sheet(Body,1.27,1.494);sheet(Paint,1.494,1.531);sheet(Body,1.531,2.07);
     }else if(id==Series::N700S || id==Series::Doctor || id==Series::E7 || id==Series::Bullet700){
@@ -253,14 +268,17 @@ void seat(Model& m,double x,double y) {
 }
 void cockpit(Model& m,const Spec& spec) {
     bool suburban=spec.series==Series::E233;
+    const bool upstairs=spec.series==Series::VSE || spec.series==Series::GSE;
     const bool touring=spec.scenic() || spec.series==Series::Sunrise || spec.series==Series::E259;
     double L=spec.nose(),rise=deskRise(spec);
     bool vintage=spec.classic() || spec.series==Series::KiHa40 || spec.series==Series::JNR103 || spec.series==Series::JNR201 || spec.steam() || spec.series==Series::DD51;
     Surface dash=vintage?Moss:suburban?Iron:spec.commuter()?Alloy:Console;
     std::map<Surface,size_t> offsets;
     for(auto& entry:m.meshes)offsets[entry.first]=entry.second.vertices.size();
-    m.box(suburban?Zinc:Console,{-L+1.56,0,1.965},{.96,spec.conventional()?2.59:1.976,1.53});
-    if(spec.category()==Group::Local || touring){
+    if(upstairs){
+        m.box(Console,{-L+1.512,0,2.554},{.89,2.408,.351});
+    }else m.box(suburban?Zinc:Console,{-L+1.56,0,1.965},{.96,spec.conventional()?2.59:1.976,1.53});
+    if(spec.category()==Group::Local || (touring && !upstairs)){
         // Exposed back of the driving desk as seen through the cab glass.
         double x=-L+2.049;
         m.box(Shadow,{x,0,2.359},{.031,2.592,.748});
@@ -381,7 +399,11 @@ void cockpit(Model& m,const Spec& spec) {
             }
         }
     }
-    seat(m,-L+.29,suburban?.56:0);
+    if(!upstairs)seat(m,-L+.29,suburban?.56:0);
+    else{
+        m.box(Fabric,{-L-.25,.56,2.216},{.136,.486,.457});
+        m.box(Rubber,{-L+.047,.56,2.135},{.456,.494,.124});
+    }
     if(rise!=0)for(auto& pair:m.meshes){
         auto& vertices=pair.second.vertices;
         for(size_t i=offsets[pair.first];i<vertices.size();i++)vertices[i].z+=float(rise);
@@ -762,6 +784,42 @@ void bodyProfile(Model& m,const Spec& s,double L,double h,bool split){
         }
     }
 }
+void skirtPanels(Model& m,const Spec& spec,int k,bool cab){
+    const bool red=spec.series==Series::GSE;
+    const Surface metal=red?Alloy:Paint;
+    // A continuous sill bridges the wheel openings. Between the bogies
+    // the individual doors turn under the floor, over the traction boxes.
+    double length=spec.length(),start=spec.bogieInset()+1.948;
+    double span=length-start*2;
+    int n=std::max(1,int(span/1.285));
+    const double y=k*1.651,step=span/n;
+    const double startRail=cab?-express::Hull(spec).point(1.65,1.062).x:0.;
+    m.box(Iron,{-(length+startRail)*.5,y,1.022},{length-startRail,.024,.093});
+    m.box(Silver,{-(length+startRail)*.5,y,1.069},{length-startRail,.031,.027});
+    for(int j=0;j<n;j++){
+        double x=-start-j*step,mid=x-step*.5;
+        auto point=[&](double dx,double t,double proud=0.){
+            return V{mid+dx*(step-.016)*.5,y-k*(.082*t+.163*t*t-proud),.993-.606*t};
+        };
+        for(int i=0;i<5;i++){
+            double a=i*.2,b=(i+1)*.2;
+            m.quad(metal,point(1,a),point(-1,a),point(-1,b),point(1,b));
+        }
+        m.box(Iron,{x,y-k*.121,.705},{.038,.108,.582});
+        m.box(Iron,{mid,y-k*.324,.391},{step,.146,.048});
+        for(int side:{-1,1}){
+            V p{mid+side*.371*step,y-k*.014,.864};
+            m.box(Iron,p,{.076,.016,.036});
+            m.box(Silver,p+V{0,k*.008,0},{.054,.019,.018});
+        }
+        if(j==2 || j==n-2){
+            for(int v=0;v<6;v++){
+                double t=.393+.068*v;
+                m.quad(Iron,point(-.682,t,.019),point(.682,t,.019),point(.682,t+.028,.019),point(-.682,t+.028,.019));
+            }
+        }
+    }
+}
 // Stationary components in the wheelset coordinate system. The journal
 // covers, speed pickups and dampers remain fixed as the axles turn.
 void truckFrame(Model& m,double cx,double halfSpacing=1.15){
@@ -928,6 +986,7 @@ Model buildCar(Spec spec,Car role,bool animatedWiper,Seating* seats,bool separat
         }else m.box(Carpet,{x,0,1.219},{span,3.25,.102});
         m.box(Linen,{x,0,h-.38},{span,2.78,.059});
         for(int k:{-1,1}){
+            if(spec.series==Series::GSE || spec.series==Series::VSE)skirtPanels(m,spec,k,L>0.);
             if(!spec.conventional()){
                 bulletFairings(m,spec,L,split,k);
                 if(L>0)cabHatch(m,spec,k);

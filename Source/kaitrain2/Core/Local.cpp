@@ -422,18 +422,26 @@ void uprightBlades(Model& m,const Spec& s,double sweep){
     };
     const double u=std::clamp(sweep,-1.,1.);
     for(int k:{-1,1}){
-        double y=k*(w.offset-u*w.reach);
-        double x=k*(w.offset-w.reach*.62),z=w.bottom-.138;
+        if(k<0 && !w.pair)continue;
+        double y=w.pair?k*(w.offset-u*w.reach):u*w.reach;
+        double x=w.pair?k*(w.offset-w.reach*.62):0.,z=w.bottom-.138;
         V pivot=p(x,z,.064);
         m.tube(Rubber,pivot-V{.093,0,0},pivot,.049,12);
         m.tube(Alloy,pivot,pivot+V{.015,0,0},.032,7);
         auto blade=[&](double t,bool upper){
-            return p(y-k*u*(t-.5)*.051,w.bottom+t*(w.top-w.bottom),
+            return p(y+(w.pair?-k:1)*u*(t-.5)*.051,w.bottom+t*(w.top-w.bottom),
                 .013+(upper?.018+.023*std::sin(pi*t):0.));
         };
         V joint=blade(.397,true);
-        m.beam(Rubber,pivot,joint,.027,.023);
-        m.beam(Iron,pivot+V{0.,-.051*k,0.},joint+V{0.,-.027*k,0.},.013,.013);
+        auto arm=[&](double t,double gap){
+            return p(std::lerp(x,joint.y,t)-gap,std::lerp(z,joint.z,t),.061+.024*std::sin(pi*t));
+        };
+        int n=s.scenic()?6:1;
+        for(int j=0;j<n;j++){
+            double a=double(j)/n,b=double(j+1)/n;
+            m.beam(Rubber,arm(a,0.),arm(b,0.),.027,.023);
+            m.beam(Iron,arm(a,k*(.051-.024*a)),arm(b,k*(.051-.024*b)),.013,.013);
+        }
         for(int j=0;j<9;j++)for(bool spring:{false,true}){
             m.beam(spring?Iron:Rubber,blade(j/9.,spring),blade((j+1)/9.,spring),.018,spring?.011:.023);
         }

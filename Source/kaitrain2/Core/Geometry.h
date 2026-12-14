@@ -47,10 +47,14 @@ Model buildPointer();
 // Driver's instrument atlas, specified in pixels on the 1024 x 512 sheet.
 void instrumentFace(Model&,V center,double radius,double u,double v,double pixels);
 inline double deskRise(const Spec& s){
+    if(s.series==Series::GSE || s.series==Series::VSE)return s.cabRise()-.134;
     return s.cabRise()-(s.series==Series::E233?.082:s.category()==Group::Local?.124:s.series==Series::Rapit?.157:0.);
 }
 inline double meterOffset(const Spec& s){
     if(s.series==Series::JNR103 || s.series==Series::KiHa40)return .797*1.65/s.halfWidth();
+    // Keep the analogue dial below the driver's line of sight in portrait.
+    if(s.conventional() && s.category()!=Group::Local && !s.steam() &&
+       s.series!=Series::VSE && s.series!=Series::GSE)return .56*1.65/s.halfWidth();
     return s.series==Series::JNR201?.468:.22;
 }
 inline V speedDial(Spec s,bool rear=false){
