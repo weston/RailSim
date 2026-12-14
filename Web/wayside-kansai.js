@@ -75,12 +75,25 @@ function kilns(p, s, side) {
 function casks(p, s, side) {
   const f = p.at(s, side * 15, -1, side < 0 ? Math.PI : 0);
   barn(f.offset(0, 15, 0), 0x896048);
+  // The casks sit on timber sleepers above the verge. The stack narrows
+  // by one at each level, with the hoops resting on the pair below.
+  f.box(0, 0, -0.24, 38.64, 4.2, 1.03, grey);
+  for (const d of [-1, 1]) {
+    f.box(0, 1.16 * d, 0.42, 38.54, 0.42, 0.3, 0x643e2c);
+    f.box(18.89 * d, 0, 0.95, 0.38, 3.2, 0.89, iron);
+  }
   for (let j = 0; j < 3; j++) {
     for (let k = j - 7; k <= 7; k++) {
       const x = (k - j * 0.5) * 2.51;
-      f.oval(x, 0, j * 1.89 + 1.21, 1.18, 2.29, 1.18, wood);
-      for (const d of [-1, 1]) f.oval(x, 1.42 * d, 1.21 + j * 1.89, 1.02, 0.17, 1.02, iron);
-      f.oval(x, -1.63, j * 1.89 + 1.21, 0.85, 0.16, 0.85, 0xc0874c);
+      const z = 1.68 + j * 2.03;
+      f.axle(x, 0, z, 1.15, 2.23, wood);
+      for (const d of [-1, 1]) {
+        f.axle(x, 1.16 * d, z, 1.19, 0.21, iron);
+        f.axle(x, 1.71 * d, z, 0.99, 1.05, wood);
+        if (!p.compact) f.axle(x, d * 2.16, z, 1.01, 0.13, iron);
+      }
+      f.axle(x, -2.24, z, 0.85, 0.09, k % 2 ? 0xc0874c : 0xb87f45);
+      if (!p.compact) f.axle(x, -2.31, z + 0.52, 0.08, 0.09, dark);
     }
   }
 }

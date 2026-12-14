@@ -1,5 +1,6 @@
 import { stack } from './wayside-hokkaido.js';
-import { block, siding } from './wayside-rail.js';
+import { block } from './wayside-rail.js';
+import { plantCars, plantTrack } from './wayside-yahata.js';
 
 const iron = 0x424955,
   pipe = 0xc6c5bc,
@@ -58,21 +59,23 @@ export function blastFurnace(p, s, side) {
   f.box(19, -12, 10, 2.23, 2.18, 19, iron);
   for (let j = -4; j < 5; j++) f.tree(j * 10, 10, -0.2, 6 + p.random() * 3, 1);
 }
-export function yahata(p) {
+export function yahata(p, id, sections) {
+  plantTrack(p, id, sections, -14);
+  plantTrack(p, id, sections, 13);
+  plantCars(p);
   for (let i = 0; i < 10; i++) {
     const f = p.at(i * 16 + 8, -8, -1);
     f.box(0, 0, 0.59, 16.45, 0.33, 1.38, 0x737475);
     f.box(0, 0, 1.4, 16.51, 0.42, 0.25, 0xc69831);
-    if (i % 2) f.tree(0, -6, 0.07, 4, 2);
+    if (i % 2) f.tree(0, -1.9, 0.07, 3.6, 2);
   }
   for (let j = 0; j < 8; j++) {
     const f = p.at(10 + j * 20, -14, -1);
-    for (const sign of [-1, 1]) f.box(0, sign * 0.72, 0.08, 20.21, 0.14, 0.17, iron);
     // Short slag cars on the narrow siding beside the preserved works.
-    if (j % 4 !== 3) {
-      f.box(0, 0, 0.81, 12.91, 2.87, 0.43, iron);
+    if (j % 4 !== 3 && !p.near('blastFurnace', 10 + j * 20, 58)) {
+      f.box(0, 0, 1.18, 12.91, 2.87, 0.43, iron);
       for (const sign of [-1, 1]) {
-        f.box(sign * 4.83, 0, 0.41, 2.31, 2.02, 0.98, 0x272831);
+        f.box(sign * 4.83, 0, 0.89, 2.31, 2.02, 0.94, 0x272831);
         f.box(sign * 3.41, 0, 1.76, 1.93, 2.23, 1.81, rust);
       }
       f.drum(0, 0, 1.63, 1.91, 1.36, 0x634738);
@@ -90,7 +93,7 @@ export function yahata(p) {
       for (const d of [-1, 1]) hall.beam(0, 0, 15, 0, d * 13, 10, 36, iron, 0.67);
     }
   }
-  for (let j = 0; j < 3; j++) siding(p.at(80, 13 + 5 * j, -0.87), 6, 0x496880, true);
+
   for (let j = 0; j < 4; j++) block(p.at(20 + j * 40, 47, -1), 33, 22, j % 2 ? 4 : 2, 0xb4ae9c);
 }
 export function refinery(p) {

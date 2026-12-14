@@ -17,9 +17,31 @@ export function suma(p, park = false) {
     const f = p.water(i * 16 + 8, side * 13);
     if (city) {
       f.box(0, side * 1.23, 2.5, 16.41, 15, 6.11, grey);
-      f.box(0, side * 1.23, 5.55, 16.61, 15.39, 0.27, white);
-      f.tree(0, 2 * side, 5.56, 6, 1);
-      for (let j = -1; j <= 1; j++) f.drum(j * 4, side * 8.75, 5.24, 0.21, 1.54, blue);
+      // Meriken Park. A waterside path and inset lawns connect the
+      // museum to the lookout. Leave the entrances clear of bollards.
+      f.box(0, 1.23, 5.55, 16.61, 15.39, 0.27, 0xb9aa94);
+      f.box(0, -2.84, 5.68, 16.48, 3.91, 0.15, 0xae6b52);
+      f.box(0, 1.26, 5.83, 12.9, 3.77, 0.44, grey);
+      f.box(0, 1.26, 6.05, 12.47, 3.39, 0.13, 0x64873f);
+      f.tree(-1.64, 1.31, 6.08, 6 + 0.5 * (i % 3), 1);
+      const index = p.block * 10 + i;
+      if (index % 3 === 0) {
+        f.drum(4, 1.31, 8.71, 0.12, 5.62, blue);
+        f.beam(4, 1.31, 11.42, 4, 2.65, 11.83, 0.14, blue);
+        f.drum(4, 2.64, 11.75, 0.43, 0.15, white);
+      } else {
+        f.box(3, -0.95, 6.22, 3.21, 0.64, 0.19, 0x784531);
+        f.box(3, -0.68, 6.56, 3.24, 0.17, 0.52, 0x91543a);
+        for (const x of [1.69, 4.31]) f.box(x, -0.95, 5.94, 0.16, 0.54, 0.55, blue);
+      }
+      const along = i * 16 + 8;
+      if (!p.near('portTower', along, 34) && !p.near('sails', along, 43)) {
+        for (const x of [-4, 4]) f.drum(x, 8.45, 5.72, 0.27, 1.17, blue);
+        if (index % 3 === 2) {
+          f.axle(0, 8.87, 5.2, 0.73, 0.34, blue);
+          f.axle(0, 9.06, 5.2, 0.39, 0.13, grey);
+        }
+      }
     } else {
       f.oval(0, side * 9, -0.88, 18, 16, 2.44, 0xd8bc83);
       if (i % 5 === 0 && !p.near('ijokaku', i * 16 + 8, 40)) palm(f.offset(0, side * 4, 1.12), 9.34);
@@ -31,7 +53,7 @@ export function suma(p, park = false) {
 export function portTower(p, s, side) {
   const f = p.water(s, side * 42);
   f.box(0, 0, 2.66, 61, 47, 5.46, grey);
-  f.box(0, 0, 5.44, 61.41, 47.35, 0.43, white);
+  f.box(0, 0, 5.44, 61.41, 47.35, 0.43, 0xb9aa94);
   f.drum(0, 0, 8.12, 12.5, 5.76, white);
   f.drum(0, 0, 9.44, 12.61, 1.81, glass);
   f.drum(0, 0, 27, 2.25, 37, metal);

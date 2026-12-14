@@ -121,7 +121,8 @@ export const westSights = {
   coal(p, s, side) {
     for (let i = -3; i <= 3; i++) {
       const f = p.at(s + i * 13, side * 29, -1);
-      f.oval(0, 0, 2.74, 5.91, 1.54, 2.42, 0x332b24);
+      f.oval(0, 0, 1.24, 9.41, 4.48, 3.12 + (i % 2) * 0.49, 0x332f2c);
+      for (const d of [-1, 1]) f.box(0, d * 4.71, 1.37, 13.43, 0.37, 3.01, 0x979490);
     }
   },
   kagoFerry(p, s, side) {

@@ -41,6 +41,15 @@ export function waterfront(run) {
         assert.notEqual(profile[lo - 1][2], 1);
         assert.notEqual(profile[hi + 1][2], 1);
       }
+      // The plant's industrial roads finish inside the yard. Check the
+      // couplers as well as the vehicle centres at every saved length.
+      if (site.kind === 'coal' || site.kind === 'blastFurnace') {
+        const ends = site.kind === 'coal' ? [-49, 49] : [-57, 22];
+        for (const edge of ends) {
+          const district = scenery.sections[Math.floor((site.at + edge + Math.sign(edge) * 6) / 160)];
+          assert.equal(district, 'yahata', run.service + ' wagon beyond stop block');
+        }
+      }
       if (site.kind === 'ishitani') {
         for (const edge of [-24, 24]) {
           const district = scenery.sections[Math.floor((site.at + edge) / 160)];
