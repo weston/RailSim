@@ -121,6 +121,20 @@ static void checkCorridor(){
     assert(j.walkCar==1);
     j.tick(.25,{1,0});
     assert(j.walkCar==0);
+    int places=0;
+    for(int i=0;i<j.train.cars;i++){
+        bool rear=i==j.train.cars-1;
+        j.walkCar=i;j.foot={rear?-7.:-18.,0,platform};
+        j.tick(.04,{});
+        assert(std::abs(j.foot.y-(rear?-.255:.255))<.15);
+        Seating seats;
+        buildCar(j.train,rear?Car::Tail:i?Car::Coach:Car::Lead,false,&seats);
+        assert(seats.size()==((rear||!i)?36:70));
+        places+=int(seats.size());
+        for(auto& s:seats)assert(std::abs(s.position.y-j.foot.y)>.40);
+    }
+    assert(places==estimate(j.train).capacity);
+    j.walkCar=0;
     j.change(View::Fly);
     auto initial=j.camera().eye;
     j.fly(.1,1,1,1);

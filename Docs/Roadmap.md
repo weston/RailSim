@@ -2,6 +2,8 @@
 
 ## Playable now
 
+The browser has an occupied carriage view, interactive seating, a saved seat on national trips, animated station arrivals and an N700S interior with 212 places. Town growth is visible in streamed shops, offices, housing and night lighting. The visual review and repeatable browser frame tests are in [Review.md](Review.md).
+
 The [browser campaign](Japan.md) starts with Tokyo–Osaka and supports 50 corridors, directional demand, 42 growing hubs, freight, shuttles, circular schedules, optional milestones and a victory condition. Players can add 32 custom links and place stations. Both passengers and freight can transfer. Track blocks, station slots, maintenance, contracts, loans, upgrades and three difficulty modes affect dispatch and finance. Each 3D trip streams its full game distance, with neighborhoods and industry derived from town growth. National network simulation currently runs in the browser editions.
 
 The original Midori company runs in a browser and on Mac with 48 train profiles, including seven steam locomotives and four freight trains. Aobane and Hinode share one paid route with up to three independent services. The player can choose stock trains, sell tickets, set fares, take control, grow neighborhoods and reinvest in new or replacement trains. The separate test track preserves free experimentation. The Unreal integration awaits engine testing.
@@ -19,7 +21,7 @@ The map now includes direct train and station selection, a touch sheet and a 24-
 
 1. Test the first delivery, station placement, transfer planner and time controls with families. Compare the fare forecast with actual costs on congested lines.
 2. Extend the eight-train dispatcher with passing sidings and intersecting junctions. Simulate intermediate stops along shared alignments and visualize platform occupation.
-3. Make the same buildings visible from all approaches to a city. Animate boarding crowds, expand station walkways and link arrival and departure scenes without a reset.
+3. Make the same buildings visible from all approaches to a city. Expand the single-door boarding sample into platform-wide queues, improve walking paths and link arrival and departure scenes without a reset.
 4. Improve the terrain survey. Validate structure lengths, curve radii, slope transitions, earthworks and real surveyed paths. Add rail editing, priced rebuilds and underground links.
 
 ## Second simulator milestone after visual acceptance

@@ -1,8 +1,8 @@
 import * as T from 'three';
+import { passengers } from './travellers.js';
 
-// Bake the palette into each mesh so the entire traffic stream and both
-// platforms use four draw calls regardless of the number of instances.
-function batch(parts, materials, people, night) {
+// Bake the car palette once per model. Headlights share the same instances.
+function batch(parts, materials, night) {
   const pos = [],
     norm = [],
     color = [],
@@ -40,26 +40,24 @@ function batch(parts, materials, people, night) {
   const material = new T.MeshStandardMaterial({
     side: T.DoubleSide,
     vertexColors: true,
-    roughness: people ? 0.84 : 0.28,
-    metalness: people ? 0.01 : 0.43,
+    roughness: 0.28,
+    metalness: 0.43,
   });
   const mesh = new T.InstancedMesh(geometry, material, 96);
-  if (!people) {
-    material.onBeforeCompile = (shader) => {
-      shader.uniforms.uNight = night;
-      shader.vertexShader =
-        'attribute float bulb; varying float vBulb;\n' +
-        shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvBulb=bulb;');
-      shader.fragmentShader =
-        'varying float vBulb;uniform float uNight;\n' +
-        shader.fragmentShader.replace(
-          '#include <color_fragment>',
-          `#include <color_fragment>
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uNight = night;
+    shader.vertexShader =
+      'attribute float bulb; varying float vBulb;\n' +
+      shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvBulb=bulb;');
+    shader.fragmentShader =
+      'varying float vBulb;uniform float uNight;\n' +
+      shader.fragmentShader.replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
         if(vBulb>0.)totalEmissiveRadiance+=vec3(1.,.91,.74)*(.36+uNight*6.);
         if(vBulb<0.)totalEmissiveRadiance+=vec3(1.,.028,.013)*(.14+uNight*3.4);`,
-        );
-    };
-  }
+      );
+  };
   mesh.frustumCulled = false;
   mesh.receiveShadow = mesh.castShadow = true;
   mesh.count = 0;
@@ -109,16 +107,15 @@ function contact(road, night) {
   return mesh;
 }
 
-export function streets(core, root, materials) {
+export function streets(core, root, materials, faces) {
   const night = { value: 0 };
-  const groups = ['car', 'traveller'].flatMap((kind) =>
-    [0, 1].map((n) => batch(core.world(kind, n, 0), materials, kind === 'traveller', night)),
-  );
+  const groups = [0, 1].map((n) => batch(core.world('car', n, 0), materials, night));
+  const station = passengers(root, faces, true);
   const footprints = [contact(true, night), contact(false, night)];
   const batches = [...groups, ...footprints];
   root.add(...batches);
-  function place(mesh, frames, x, dist, y, height, angle, size, tint) {
-    if (mesh.count === mesh.instanceMatrix.count) return;
+  function place(mesh, frames, x, dist, y, height, angle, size, tint, speed = 0) {
+    if (mesh && mesh.count === mesh.instanceMatrix.count) return;
     const t = dist / 8,
       i = Math.min(19, Math.floor(t)),
       offset = 1 + i * 6;
@@ -129,13 +126,16 @@ export function streets(core, root, materials) {
     pose.rotation.z = Math.atan2(-a, b) + angle;
     pose.scale.setScalar(size);
     pose.updateMatrix();
-    mesh.setMatrixAt(mesh.count, pose.matrix);
-    mesh.setColorAt(mesh.count++, swatch.setHex(tint));
+    if (mesh) {
+      mesh.setMatrixAt(mesh.count, pose.matrix);
+      mesh.setColorAt(mesh.count++, swatch.setHex(tint));
+    } else if (!station.add(pose.matrix, tint, speed)) return;
     const shadow = footprints[height < 0 ? 0 : 1];
     if (shadow.count < shadow.instanceMatrix.count) shadow.setMatrixAt(shadow.count++, pose.matrix);
   }
-  function draw(chunks, shift, index, time) {
+  function draw(chunks, shift, index, time, compact, eye, gaze, flow) {
     night.value = shift.sky === 2 ? 1 : shift.sky === 1 ? 0.31 : shift.sky === 3 ? 0.23 : 0;
+    station.start(time, night.value, compact, eye, gaze);
     for (const mesh of batches) mesh.count = 0;
     for (const [id, chunk] of chunks) {
       if (Math.abs(id - index) > 2) continue;
@@ -168,22 +168,37 @@ export function streets(core, root, materials) {
       if (Math.abs(id) > 1 && Math.abs(id - Math.floor(end / 160)) > 1) continue;
       const density = id < 2 ? shift.start : shift.end;
       const people = 6 + density * 3 + Math.min(14, Math.floor(shift.crowd / 40));
+      const home = id < 2 ? 0 : end;
       for (let n = 0; n < people; n++) {
-        const s = (id < 2 ? 0 : end) - 15 - ((n * 29.21 + shift.seed) % 83);
+        const active = n % 4 === 1;
+        const dir = n % 8 === 1 ? 1 : -1;
+        const offset = active
+          ? (n * 14.34 + 107 + ((time * dir * 1.14) % 107)) % 107
+          : (n * 28.19 + shift.seed) % 79;
+        const s = home - (active ? 2 : 17) - offset;
         if (Math.floor(s / 160) !== id) continue;
+        if (!active && flow.walking.length && Math.abs(flow.door - s) < 14) continue;
+        const key = Math.imul(shift.seed * 1169 + 31 + n, 2654435769) >>> 0;
         place(
-          groups[2 + (n % 2)],
+          null,
           frames,
           x,
           s - id * 160,
-          3.52 + (n % 3) * 0.59,
-          1.29,
-          -1.5 + Math.sin(n * 23) * 0.85 + 0.035 * Math.sin(time * 1.6 + n),
-          0.94 + (n % 5) * 0.027,
-          [0xfffffa, 0xb8b9bf, 0xc1b1b1, 0xfdf1df][n % 4],
+          active ? 4.64 : 2.96 + (n % 3) * 0.47,
+          1.286,
+          active ? (dir > 0 ? 0 : Math.PI) : -1.5 + Math.sin(n * 23) * 0.85,
+          0.943 + (key % 100) * 0.00119,
+          key,
+          active ? 0.9 : 0,
         );
       }
+      for (const v of flow.walking) {
+        if (Math.floor(v.x / 160) !== id) continue;
+        const key = Math.imul(shift.seed * 2069 + v.n, 2654435769) >>> 0;
+        place(null, frames, x, v.x - id * 160, v.y, 1.286, v.angle, 0.956 + (key % 100) * 0.00095, key, 1);
+      }
     }
+    station.finish();
     for (const mesh of batches) {
       mesh.instanceMatrix.needsUpdate = true;
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
@@ -192,6 +207,7 @@ export function streets(core, root, materials) {
   return {
     draw,
     clear() {
+      station.clear();
       for (const mesh of batches) mesh.count = 0;
     },
   };

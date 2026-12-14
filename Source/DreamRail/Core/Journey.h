@@ -64,10 +64,14 @@ public:
     V foot{6.15,6.66,platform};
     bool onboard=false;
     int deck=0; // 0 vestibule car, 1 upstairs, 2 downstairs
+    int seatCar=-1,seatIndex=-1;
+    V chosenEye{};
+    bool sit(int carIndex,int seat,V cushion,double facing);
     int interiorCar()const{
         if(!onboard || view==View::Chase || view==View::Trackside || view==View::Fly)return -1;
         if(view==View::Walk)return walkCar;
         if(view==View::Driver && direction<0)return train.cars-1;
+        if(view==View::Seat && seatCar>=0)return seatCar;
         return view==View::Seat && (deck || (train.locomotive() && !train.freight()))?1:0;
     }
     double yaw=-2.58, tilt=-.04;

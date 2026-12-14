@@ -33,9 +33,9 @@ function showers() {
 
 // Only keep the small neighbourhood around the train resident. Chunk vertices
 // are local to their own rail origin. Slide that origin as the camera moves.
-export function streaming(core, root, model, base, scene, sun) {
+export function streaming(core, root, model, base, scene, sun, faces) {
   const chunks = new Map();
-  const life = streets(core, root, base);
+  const life = streets(core, root, base, faces);
   const city = districts();
   const aspects = [0x43ffbd, 0xffc83e, 0xff3620].map(
     (color) => new T.MeshBasicMaterial({ color, side: T.DoubleSide, toneMapped: false }),
@@ -164,9 +164,9 @@ export function streaming(core, root, model, base, scene, sun) {
     }
     beam.intensity = night ? 5400 : 0;
   }
-  function light(camera, elapsed) {
+  function light(camera, elapsed, compact, eye, gaze, flow) {
     if (!shift) return;
-    life.draw(chunks, shift, Math.floor(position / 160), elapsed);
+    life.draw(chunks, shift, Math.floor(position / 160), elapsed, compact, eye, gaze, flow);
     const pose = core.pose(0);
     const p = new T.Vector3(pose[15], pose[17] + 2, -pose[16]);
     beam.position.copy(p);

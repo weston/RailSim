@@ -1,5 +1,13 @@
 # Build review · Aobane
 
+## Passenger experience · December 2026
+
+[Occupied N700S carriage](Captures/N700S-coach.jpg) and [touch seat picker](Captures/Seat-map.jpg) from local Chrome runs. The new interior was checked against [N700S ordinary-class interior photographs](https://style.design-the-sight.com/?p=3416). The four-car game train uses an offset aisle, blue woven cushions, antimacassars, folding trays, power sockets, luggage racks, overhead lighting and next-stop displays. The door and seat tap sequence, moving aisle, portrait and landscape layouts, seat swap, browser reload and trip resume passed in Chromium and WebKit using isolated profiles.
+
+The seated population is tied to the manifest. The visible boarding queue samples up to eight riders at one door. There are four close-up outfits. Repetition, short walking cycles, occasional hair or clothing intersections, simplified window reveals and uneven interior shadows are still visible. These are game captures. The browser results do not establish photographic realism or sustained frame rates on physical iOS hardware.
+
+`VIEW=aisle Scripts/web.sh profile` exercised the occupied second car on the Tokyo–Osaka service with 212 riders. On the same Apple M4 and Chrome 158.0.8127.108, the WebGL drawing buffer was 2560 × 1440. The test measured 264 animation intervals per clock setting and checked that the selected speed remained active. P95 was 16.7 ms at 1×, 16.7 ms at 8×, 16.8 ms at 32× and 16.7 ms at 96×. These are callback intervals. They do not capture GPU completion or input latency.
+
 ## Station districts and moving browser profile · December 2026
 
 These are [day](Captures/Tokyo-streets.jpg) and [night](Captures/Tokyo-night.jpg) renders of the Tokyo departure in WebGL. We used the [station in daylight](https://4travel.jp/travelogue/10467779) and [Marunouchi at night](https://4travel.jp/travelogue/10985189) for comparison. Apartment balconies, shopfronts, utility routes and office towers now break up the horizon. The skyline changes with the town's development. The street grid, passing traffic and silhouettes are still repetitive. The game compresses the rail approaches into one or two tracks and uses an illustrative city layout. The scene falls short of photographic realism.

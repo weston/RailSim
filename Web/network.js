@@ -942,6 +942,19 @@ export class Network {
           return false;
         const train = s.lines.find((l) => l.id === resume.home)?.fleet[resume.slot];
         if (!train || train.waiting) return false;
+        const place = resume.place;
+        if (
+          place !== undefined &&
+          (resume.view !== 2 ||
+            !Array.isArray(place) ||
+            place.length !== 2 ||
+            !nat(place[0]) ||
+            !nat(place[1]) ||
+            place[0] >= this.models[train.model].cars ||
+            place[1] >= 256 ||
+            this.models[train.model].freight)
+        )
+          return false;
       }
       if (!dispatch.validateLanes(s, routes, this.models, legacy)) return false;
       // The canvas and editor keep references to these two collections.

@@ -12,7 +12,8 @@ const server = spawn('python3', ['Scripts/web_server.py', 'serve', '0'], {
 });
 const repeats = Number(process.env.REPEATS || 1),
   frames = Number(process.env.FRAMES || 264);
-const output = 'BuildLocal/' + engine.name() + '-frames';
+const cabin = process.env.VIEW === 'aisle';
+const output = 'BuildLocal/' + engine.name() + (cabin ? '-aisle' : '') + '-frames';
 const report = [];
 try {
   const [line] = await once(server.stdout, 'data');
@@ -43,7 +44,13 @@ try {
       const start = performance.now();
       await click('[data-j="drive:0:0"]');
       await p.locator('#loading').waitFor({ state: 'hidden', timeout: 60000 });
-      await click('[data-action="view"][data-value="3"]');
+      if (cabin) {
+        await click('[data-action="view"][data-value="2"]');
+        await click('[data-action="places"]');
+        await click('#coach-plan [data-car="1"]');
+        await click('#coach-plan [data-seat="37"]');
+        await click('[data-action="view"][data-value="0"]');
+      } else await click('[data-action="view"][data-value="3"]');
       await click('[data-action="auto"]');
       await p.waitForFunction(() => document.getElementById('kph')?.textContent > 200);
       const timeToPlay = Math.round(performance.now() - start);
@@ -52,7 +59,15 @@ try {
         return [gl.drawingBufferWidth, gl.drawingBufferHeight];
       });
       assert.deepEqual(actual, [2560, 1440]);
-      const row = { iteration: i, browser: browser.version(), size: actual, timeToPlay, frames, speeds: {} };
+      const row = {
+        iteration: i,
+        camera: cabin ? 'aisle' : 'chase',
+        browser: browser.version(),
+        size: actual,
+        timeToPlay,
+        frames,
+        speeds: {},
+      };
       for (const rate of [1, 8, 32, 96]) {
         if (rate !== 1) await click('[data-action="warp"]');
         await p
@@ -78,6 +93,14 @@ try {
             route: document.getElementById('travel').textContent,
           };
         }, frames);
+        assert.equal(
+          await p
+            .locator('[data-action="warp"]')
+            .textContent()
+            .then((t) => t.trim()),
+          rate + '×',
+          'Automatic clock reset during profiling',
+        );
         row.speeds[rate] = result;
         console.log(engine.name(), i, rate + '×', JSON.stringify(result));
         await p.screenshot({ path: output + '-' + rate + 'x.jpg', quality: 92 });
@@ -85,6 +108,7 @@ try {
       assert.deepEqual(errors, []);
       report.push(row);
       await writeFile(output + '.json', JSON.stringify(report, null, 2) + '\n');
+      await p.context().close();
     } finally {
       await browser.close();
     }

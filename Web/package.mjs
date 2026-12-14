@@ -17,6 +17,7 @@ const bundled = await build({
 });
 const types = {
   '.wasm': 'application/wasm',
+  '.bin': 'application/octet-stream',
   '.hdr': 'application/octet-stream',
   '.jpg': 'image/jpeg',
   '.png': 'image/png',

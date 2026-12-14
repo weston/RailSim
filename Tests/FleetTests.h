@@ -77,7 +77,15 @@ static void checkFleet(){
         for(int cm:{s.minNose(),s.noseCm,s.maxNose()}){
             auto variation=s;variation.noseCm=cm;
             assert(valid(variation) && decode(encode(variation),read) && read==variation);
-            auto body=buildCar(variation,Car::Lead);checkMesh(body);
+            Seating seats;
+            auto body=buildCar(variation,Car::Lead,false,&seats);checkMesh(body);
+            if(variation.locomotive() || variation.freight())assert(seats.empty());
+            for(auto& a:seats){
+                // Half the 1.26 m clear opening plus an adult shoulder.
+                assert(a.position.x<=variation.door()-.89 && a.position.x>-variation.length());
+                assert(std::abs(a.position.y)<variation.halfWidth() && std::abs(a.position.y)>.29);
+                assert(a.position.z>1.7 && a.position.z<1.81);
+            }
             if(cm==s.noseCm){
                 size_t hash=0;
                 for(auto& pair:body.meshes)for(auto& v:pair.second.vertices)
@@ -103,7 +111,34 @@ static void checkFleet(){
             assert(j.run.position>endOfLine-2 && j.run.speed==0);
             j.home();assert(j.train==variation && !j.onboard);
         }
-        for(auto kind:{Car::Coach,Car::Tail})checkMesh(buildCar(s,kind));
+        Seating seats(1);
+        for(auto kind:{Car::Coach,Car::Tail}){
+            checkMesh(buildCar(s,kind,false,&seats));
+            assert(seats.empty()==(s.freight() || (s.series==Series::Sunrise && kind==Car::Coach)));
+            for(auto& a:seats){
+                assert(a.position.x<0 && a.position.x>-s.length());
+                assert(std::abs(a.position.y)>.29 && std::abs(a.position.y)<s.halfWidth());
+                assert(a.position.z>1.15 && a.position.z<3);
+                if(s.commuter())assert(std::sin(a.facing)*a.position.y<0.);
+                else assert(std::cos(a.facing)==(kind==Car::Tail?-1.:1.));
+            }
+            if(!seats.empty()){
+                Journey j;j.train=s;
+                int car=kind==Car::Coach?1:s.cars-1;
+                auto a=seats.front();
+                assert(!j.sit(car,0,a.position,a.facing));
+                j.onboard=true;
+                assert(!j.sit(-1,0,a.position,a.facing));
+                assert(!j.sit(car,0,{0,0,0},a.facing));
+                assert(j.sit(car,0,a.position,a.facing));
+                assert(j.interiorCar()==car && j.view==View::Seat);
+                j.run.position=70;j.run.speed=22;
+                assert((j.camera().eye-j.car(car).point(j.chosenEye)).norm()<.03);
+                j.change(View::Walk);
+                if(!s.locomotive()&&!s.splitLevel())assert(j.walkCar==car && j.foot.y==0);
+                assert(j.seatCar==-1);
+            }
+        }
         checkMesh(buildDoor(s));
         rail::Sound sound;
         double energy=0;

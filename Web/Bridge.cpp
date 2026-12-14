@@ -75,6 +75,7 @@ val status() {
         {"quote",val(double(play.quote()))},{"advice",val(std::string(c.advice()))},
         {"design",design(j.train)},{"prototype",design(play.workshop().train)},
         {"onboard",val(j.onboard)},{"view",val(int(j.view))},{"walkCar",val(j.walkCar)},{"timeScale",val(timeScale)},{"hint",val(std::string(j.hint()))},{"deck",val(j.deck)},
+        {"seatCar",val(j.seatCar)},{"seatIndex",val(j.seatIndex)},{"door",val(j.run.door)},
         {"acceleration",val(j.run.acceleration)},{"speed",val(j.run.speed*3.6)},{"position",val(j.run.position)},{"openDoor",val(j.run.open)},
         {"auto",val(j.run.automatic)},{"day",val(c.day())},{"rate",val(c.rate)},{"fare",val(c.fare)},
         {"open",val(c.open)},{"slots",val(c.slots())},{"cash",val(double(c.cash()))},
@@ -213,6 +214,7 @@ val world(std::string kind,int a,int b) {
 // local matrices in assembly order, including animated steam linkages.
 struct Assembly {
     std::array<std::vector<Mechanism>,4> gear;
+    std::array<Seating,4> seats;
     std::vector<float> data;
     void frame(Frame f) {
         for (V a:{f.forward,f.left,f.up,f.origin}) {
@@ -238,7 +240,17 @@ val assemble(int slot) {
         for (auto& part:gear) moving.set(index++,mesh(part.mesh()));
         if (!i) moving.set(index++,mesh(buildDoor(s)));
         if (role!=Car::Coach) moving.set(index++,mesh(buildPointer()));
-        auto item=object({{"body",mesh(buildCar(s,role,true))},{"parts",moving}});
+        auto& seats=train.seats[i];
+        const bool chairs=!s.commuter() && !(s.splitLevel() && role==Car::Coach);
+        auto item=object({{"body",mesh(buildCar(s,role,true,&seats,chairs))},{"parts",moving},
+                          {"chairs",val(chairs)},{"width",val(s.halfWidth()/1.65)}});
+        std::vector<float> layout;
+        layout.reserve(seats.size()*4);
+        for(auto& seat:seats){
+            auto p=seat.position;
+            for(double v:{p.x,p.y,p.z,seat.facing})layout.push_back(float(v));
+        }
+        if(!layout.empty())item.set("seats",val(typed_memory_view(layout.size(),layout.data())).call<val>("slice"));
         if(!i && s.series==Series::N700S){
             auto poses=val::array();
             for(int k=0;k<=12;++k){
@@ -253,6 +265,14 @@ val assemble(int slot) {
     return cars;
 }
 
+bool sit(int car,int index){
+    int slot=play.active+1;
+    if(play.office || !validSlot(slot) || car<0 || car>=spec(slot).cars)return false;
+    const auto& seats=assemblies[slot].seats[car];
+    if(index<0 || size_t(index)>=seats.size())return false;
+    const auto& a=seats[index];
+    return play.game.sit(car,index,a.position,a.facing);
+}
 val pose(int slot) {
     if (!validSlot(slot)) return val::null();
     const auto& s=spec(slot);
@@ -293,8 +313,11 @@ val step(double dt,double forward,double side,bool power,bool brake,double dx,do
     }
     if(play.game.line){
         auto& j=play.game;
-        if(brake || power || !j.run.automatic || j.view==View::Walk)timeScale=1;
-        for(int i=0;i<timeScale;++i)j.tick(dt,{forward,side,power,brake});
+        if(brake || power || !j.run.automatic || !j.onboard)timeScale=1;
+        // Walk and fly in real time even at 96x. Extra steps only advance
+        // the train. Manual intervention immediately restores normal time.
+        j.tick(dt,{forward,side,power,brake});
+        for(int i=1;i<timeScale && j.run.automatic;++i)j.tick(dt,{});
         if(!j.run.automatic)timeScale=1;
         corridor.base=std::floor(j.run.position/160)*160.;
     }else play.tick(dt,{forward,side,power,brake});
@@ -419,6 +442,7 @@ EMSCRIPTEN_BINDINGS(dreamrail) {
     function("assemble",&assemble);
     function("pose",&pose);
     function("passing",&passing);
+    function("sit",&sit);
     function("step",&step);
     function("samples",&samples);
     function("save",&save);

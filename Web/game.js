@@ -4,6 +4,7 @@ import { createScene } from './scene.js';
 import { createJapan } from './japan.js';
 import { createHud } from './hud.js';
 import { photoMode } from './photo.js';
+import { cabinPicker } from './cabin.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('world');
@@ -74,7 +75,11 @@ async function play() {
     // Keep the control usable in browsers that block storage.
   }
   const catalog = core.catalogue();
-  const film = photoMode($('ui'), canvas, notice);
+  // The ordinary 10 Hz speedometer can lag by one tick. Capture its final
+  // reading on the same event as the pause, even during accelerated travel.
+  const film = photoMode($('ui'), canvas, notice, () =>
+    hud.refresh(state, sound.muted, scene.compact, inverted),
+  );
   const hud = createHud(catalog),
     sound = audio(core);
   let scene,
@@ -107,6 +112,7 @@ async function play() {
       $('japan').hidden = true;
       $('ui').hidden = canvas.hidden = false;
       refresh();
+      if (run?.place && run.view === 2 && !run.platform && core.sit(...run.place)) refresh();
       if (first) {
         progress('Preparing city and countryside lighting');
         await scene.preload();
@@ -146,6 +152,7 @@ async function play() {
   const keys = new Set(),
     pressed = new Map();
   let state,
+    places,
     drag,
     dx = 0,
     dy = 0,
@@ -158,8 +165,27 @@ async function play() {
     state = core.status();
     state.shift = shift;
     scene.sync(state);
+    if (
+      state.view === 2 &&
+      state.onboard &&
+      state.seatCar < 0 &&
+      catalog.models[state.design.series].code === 'N700S'
+    ) {
+      const window = scene.seats()[0]?.filter((p) => p.y > 1)[1];
+      if (window && core.sit(0, window.index)) {
+        state = core.status();
+        state.shift = shift;
+      }
+    }
     hud.refresh(state, sound.muted, scene.compact, inverted);
     dirty = true;
+  }
+  function chooseSeat(car, seat) {
+    if (core.sit(car, seat)) {
+      refresh();
+      if (shift) japan.tick(0, shift, state);
+      save();
+    }
   }
   function act(name, value = 0) {
     if (name === 'photo' && !state.office && !state.editing) {
@@ -169,6 +195,11 @@ async function play() {
     }
     if (name === 'recenter') name = 'view';
     if (onMap) return;
+    if (name === 'places' && state.view === 2) {
+      clear();
+      places = cabinPicker(state, scene.seats(), chooseSeat);
+      return;
+    }
     if (name === 'japan' || (shift && ['manage', 'home', 'test'].includes(name))) return toMap();
     if (shift && name === 'gallery') return;
     if (shift && name === 'sky') {
@@ -291,7 +322,14 @@ async function play() {
     if (name && ![...pressed.values()].includes(name))
       transport.querySelector('[data-hold="' + name + '"]')?.classList.remove('pressed');
     if (drag?.id === event.pointerId) {
-      if (film.active && event.type === 'pointerup' && drag.travel < 6) film.touch();
+      if (event.type === 'pointerup' && drag.travel < 6) {
+        if (film.active) film.touch();
+        else if (!onMap && state?.view === 0) {
+          const choice = scene.pick(event.clientX, event.clientY);
+          if (choice === 'board') act('action');
+          else if (choice) chooseSeat(choice.car, choice.index);
+        }
+      }
       drag = null;
     }
   }
@@ -368,6 +406,7 @@ async function play() {
     }
   }
   window.addEventListener('keydown', (event) => {
+    if (places?.open) return;
     if (event.metaKey || event.ctrlKey || event.altKey || opening) return;
     if (onMap) {
       if (event.code === 'Space' && event.target.closest('button')) return;
@@ -433,7 +472,8 @@ async function play() {
   }
 
   function frame(now) {
-    const dt = film.frozen ? 0 : Math.min(0.25, Math.max(0, (now - last) / 1000));
+    const frozen = film.frozen || !!places?.open;
+    const dt = frozen ? 0 : Math.min(0.25, Math.max(0, (now - last) / 1000));
     last = now;
     if (!document.hidden && !opening) {
       if (onMap) japan.tick(dt);
@@ -441,13 +481,13 @@ async function play() {
         requestAnimationFrame(frame);
         return;
       }
-      const pad = film.active ? {} : gamepad(dt),
+      const pad = film.active || places?.open ? {} : gamepad(dt),
         held = new Set(pressed.values());
       const manual = !state.office && !state.editing;
       const power = manual && (keys.has('ArrowUp') || held.has('power') || !!pad.power);
       const brake =
         manual && (keys.has('ArrowDown') || keys.has('Space') || held.has('brake') || !!pad.brake);
-      sound.update(manual && !film.frozen, keys.has('KeyH') || held.has('horn') || !!pad.horn);
+      sound.update(manual && !frozen, keys.has('KeyH') || held.has('horn') || !!pad.horn);
       if (stick && state.view !== 0 && state.view !== 6) resetStick();
       if (shift) core.authority(shift.clearTo ?? -1);
       const camera = core.step(
@@ -463,7 +503,7 @@ async function play() {
       // Copy this borrowed view before sync can allocate new Wasm memory.
       const cam = camera.slice();
       state = core.status();
-      if (shift && !film.frozen) {
+      if (shift && !frozen) {
         japan.tick(dt, shift, state);
         if (state.position >= shift.km * 1000 - 2 && state.speed < 0.05) japan.deliver(shift);
       }
@@ -481,7 +521,7 @@ async function play() {
       if (dirty || manual || running || state.design.steam) {
         const [left, bottom] = hud.insets(state);
         cam[6] = (Math.atan(Math.tan((cam[6] * Math.PI) / 360) / film.zoom) * 360) / Math.PI;
-        scene.render(cam, dt, left, bottom, film.frozen || (state.office && !state.rate));
+        scene.render(cam, dt, left, bottom, frozen || (state.office && !state.rate));
         film.finish(catalog.models[state.design.series].code);
         dirty = false;
       }

@@ -1457,6 +1457,7 @@ export function createJapan(catalog, enter, notice, midori) {
       platform: mode === 'board',
       auto: mode === 'ride',
       sky: resuming?.sky ?? 0,
+      place: resuming?.place,
     };
     save();
     enter(mode, {
@@ -1480,6 +1481,7 @@ export function createJapan(catalog, enter, notice, midori) {
       industry: [origin, destination].map((name) => industrialLevel(game.s.towns[name])),
       crowd: m.freight ? 0 : t.load,
       sky: game.s.resume.sky,
+      place: game.s.resume.place,
       view: resuming?.view,
       resumeSpeed: t.speed,
       progress: mode === 'board' ? 0 : (t.precise ?? t.ticks / t.duration),
@@ -1498,6 +1500,10 @@ export function createJapan(catalog, enter, notice, midori) {
           riding.view = state.view;
           riding.platform = !state.onboard;
           riding.sky = shift.sky;
+          if (state.seatCar >= 0) {
+            if (riding.place?.[0] !== state.seatCar || riding.place?.[1] !== state.seatIndex)
+              riding.place = [state.seatCar, state.seatIndex];
+          } else delete riding.place;
         }
         t.precise = Math.min(0.99999, state.position / (shift.km * 1000));
         t.ticks = Math.floor(t.precise * t.duration);
@@ -1538,10 +1544,15 @@ export function createJapan(catalog, enter, notice, midori) {
           const distance = Math.abs(metres - state.position);
           if (distance > 940) continue;
           const speed = train.restricted ? 0 : Math.min(models[train.model].speed, shift.limit) / 3.6;
-          near.push({ distance, info: [train.model, metres, reverse, speed, train.track !== shift.track] });
+          near.push({
+            distance,
+            load: train.load,
+            info: [train.model, metres, reverse, speed, train.track !== shift.track],
+          });
         }
       if (near.length > 3) near.sort((a, b) => a.distance - b.distance);
       shift.passing = near.slice(0, 3).map((v) => v.info);
+      shift.loads = near.slice(0, 3).map((v) => v.load);
     }
     if (!shift) {
       events();

@@ -31,3 +31,12 @@ The offline survey grid in Web/elevation.js was derived from [Terrain Tiles on A
 Mapzen. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration. Global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey.
 
 DreamRail quantizes the heights, groups sea samples and estimates structure types for gameplay. Mapzen and the source agencies have no role in those estimates.
+
+## Passenger characters
+
+`Commuters.bin`, `Commuters.png`, `Outfits.bin` and `Outfits.jpg` are game-specific adaptations of [MakeHuman Community core assets](https://www.makehumancommunity.org/about/license.html), released under [CC0](https://creativecommons.org/publicdomain/zero/1.0/). The mesh and material headers credit Data Collection AB, Joel Palmius and Jonas Hauquier. The source pack lists MakeHuman System as contributor.
+
+- The [MPFB base mesh and adult targets](https://github.com/makehumancommunity/mpfb2/tree/0bf1118c5918b60c6f86c7ad7f05fa3cf1012613/src/mpfb/data) supply head and hand positions, the Asian adult age blends and the `game_engine` rig weights.
+- The [CC0 system assets pack](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html) supplies the young and middle-age Asian skin colors, brown eyes, low-poly eye geometry, eyebrows 001–004, short01, short03, bob02 and ponytail01 hair, male_elegantsuit01, male_casualsuit01, male_casualsuit03, male_casualsuit05 and shoes04. DreamRail extracts just the clothed silhouettes, hands and portraits. The game uses its own poses, material shaders, wardrobe tints, distant meshes and animations.
+
+The four game files are checked in. For an optional rebuild run `python3 -m venv BuildLocal/artenv`, install `numpy==1.26.4` and `Pillow==11.3.0` in that environment and run `BuildLocal/artenv/bin/python Scripts/passengers.py` from the repository. Use Python 3.9 to 3.12 and curl. The first bake downloads around 275 MB into ignored local storage and checks SHA-256 on every input. Scripts/wardrobe.py computes garment deformation offline. No player data is sent to the source sites.

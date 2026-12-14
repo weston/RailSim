@@ -188,6 +188,15 @@ try {
       check(core.command('select', i), 'Unknown model');
       const cars = core.assemble(0);
       check(cars.length === model.cars, 'Wrong count for ' + model.code);
+      const seats = cars.reduce((sum, c) => sum + (c.seats?.length ?? 0) / 4, 0);
+      check(model.freight ? !seats : seats > 0, 'Invalid seating on ' + model.code);
+      if (model.code === 'N700S') check(seats === model.capacity, 'Unmatched N700S capacity');
+      for (const c of cars)
+        if (c.seats)
+          check(
+            c.seats.length % 4 === 0 && c.seats.every(Number.isFinite),
+            'Invalid seat anchor on ' + model.code,
+          );
       let frames = 0;
       for (const car of cars) {
         frames += 1 + car.parts.length;

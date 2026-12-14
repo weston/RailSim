@@ -86,6 +86,12 @@ void Journey::look(double h,double v){
 void Journey::change(View target){
     if(target==View::Design && (run.position!=0 || run.speed>0 || onboard))return;
     if((target==View::Driver || target==View::Seat) && !onboard)return;
+    if(target==View::Walk && onboard && view==View::Seat && seatCar>=0 &&
+       !train.locomotive() && !train.splitLevel()){
+        walkCar=seatCar;
+        foot={chosenEye.x,0,platform};
+    }
+    seatCar=seatIndex=-1;
     if(target==View::Driver || target==View::Seat)walkCar=0;
     if(target==View::Driver || target==View::Seat)foot={train.door(),0,platform};
     bool hasDecks=train.splitLevel() && train.cars>=3;
@@ -101,6 +107,20 @@ void Journey::change(View target){
         tilt=std::atan2(1.8-drone.z,std::hypot(drone.x+11.,drone.y));
     }
     if(target==View::Design){yaw=.28;tilt=.07;}
+}
+bool Journey::sit(int carIndex,int seat,V cushion,double facing){
+    if(!onboard || assist || train.freight() || carIndex<0 || carIndex>=train.cars || seat<0 ||
+       !std::isfinite(facing) || !std::isfinite(cushion.norm()) || cushion.x>=0 ||
+       cushion.x<=-train.length() || std::abs(cushion.y)>=train.halfWidth() ||
+       cushion.z<1.1 || cushion.z>3.)return false;
+    change(View::Seat);
+    seatCar=carIndex;seatIndex=seat;
+    deck=cushion.z>2.?1:cushion.z<1.4?2:0;
+    chosenEye=cushion+V{.044*std::cos(facing),.044*std::sin(facing),deck?.666:.737};
+    if(train.commuter())yaw=facing;
+    else if(std::abs(cushion.y)>.86 || deck)yaw=cushion.y>0?1.33:-1.33;
+    else yaw=facing+std::copysign(.65,-cushion.y*std::cos(facing));
+    return true;
 }
 void Journey::fly(double dt,double forward,double side,double up){
     if(view!=View::Fly)return;
@@ -182,6 +202,15 @@ void Journey::walk(double dt,const Controls& c){
         double cabin=walkCar||p.x<door-.95?(train.commuter()?.81:.31):1.12;
         if(!train.locomotive()&&(p.x< -train.length()+.75 || (walkCar&&p.x>-.75)))cabin=.29;
         p.y=std::clamp(p.y,-cabin,through?2.1:cabin);
+        if(train.fiveAcross() && !through){
+            bool rear=walkCar==train.cars-1;
+            double x=rear?-train.length()-p.x:p.x;
+            double start=(walkCar==0 || rear?train.nose():0.)+2.18;
+            double blend=std::clamp(std::min(-x-start,train.length()+x-.23)*1.6,0.,1.);
+            double center=(rear?-.255:.255)*blend;
+            double room=cabin*(1.-blend)+.147*blend;
+            p.y=std::clamp(p.y,center-room,center+room);
+        }
         if(through && p.y>=train.halfWidth()+.02)onboard=false;
     }
     foot=p;
@@ -241,6 +270,9 @@ Camera Journey::camera()const {
         int bays=int(windowSpan/(train.series==Series::Sunrise?1.74:1.35));
         double centre=-2.3-(bays/2+.5)*windowSpan/bays;
         eye={centre+.08,.82,deck==1?3.26:1.574};
+    }
+    if(view==View::Seat && seatCar>=0){
+        f=car(seatCar);eye=chosenEye;
     }
     if(view==View::Chase || view==View::Design) {
         V focus=f.point({train.locomotive()?-8.9:view==View::Design?-8.:-5.,0,1.65});

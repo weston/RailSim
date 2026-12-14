@@ -19,7 +19,8 @@ export function rollingStock(renderer, scene) {
   const location = new T.Vector3();
   function capture(compact, t, train, s) {
     wet.value = s.shift?.sky === 3 ? 1 : 0;
-    const near = s.office || s.editing || s.view === 3 || s.view === 4 || s.view === 6 || (s.view === 0 && !s.onboard);
+    const near =
+      s.office || s.editing || s.view === 3 || s.view === 4 || s.view === 6 || (s.view === 0 && !s.onboard);
     if (!train || !near || compact) {
       weight.value = 0;
       return;
@@ -128,6 +129,45 @@ export function rollingStock(renderer, scene) {
     return m;
   }
 
+  function saloon(base, code, length) {
+    const floor = base.name === 'Carpet';
+    const m = base.clone();
+    const offset = code === 'N700S' ? 0.255 : 0;
+    if (floor && offset) m.color.setHex(0x65605d);
+    m.customProgramCacheKey = () => (floor ? 'aisle' : 'soffit');
+    m.onBeforeCompile = (shader) => {
+      shader.uniforms.uAisle = { value: offset };
+      shader.uniforms.uLength = { value: length };
+      shader.vertexShader =
+        'varying vec3 vLocal;\n' +
+        shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvLocal=position;');
+      shader.fragmentShader =
+        'varying vec3 vLocal;uniform float uAisle,uLength;\n' +
+        shader.fragmentShader.replace(
+          '#include <opaque_fragment>',
+          (floor
+            ? `
+          float d=abs(vLocal.y-uAisle);
+          float fuzzy=(sin(vLocal.x*971.)*sin(vLocal.y*843.)+.5*cos(vLocal.x*216.))*(1.-smoothstep(.0008,.009,fwidth(vLocal.x)));
+          float aisle=1.-smoothstep(.15,.74,d);
+          float pool=.91+.09*cos(vLocal.x*4.3);
+          outgoingLight=(outgoingLight+vec3(.049,.038,.025))*pool*(.26+.91*aisle+.063*fuzzy);
+        `
+            : `
+          float height=smoothstep(1.41,3.38,vLocal.z);
+          float shelf=smoothstep(1.02,1.16,abs(vLocal.y));
+          float n=abs(abs(vLocal.y)-.66);
+          float light=height*exp(-n*6.2);
+          float occlusion=min(abs(vLocal.x),abs(vLocal.x+uLength));
+          float shade=1.-.35*(1.-smoothstep(0.,.6,occlusion));
+          outgoingLight=outgoingLight*shade*(.39+.22*height-.13*shelf)*vec3(1.,.88,.74)+
+             vec3(1.,.77,.53)*shade*(.15+.26*height+light*2.7);
+          outgoingLight+=.16*smoothstep(3.13,3.16,vLocal.z)*shelf;
+        `) + '\n#include <opaque_fragment>',
+        );
+    };
+    return m;
+  }
   // A low, feathered contact layer is present even when the device has
   // disabled shadow maps. Keep the shadow on the ballast during articulated turns.
   const data = new Uint8Array(512 * 96 * 4);
@@ -154,5 +194,5 @@ export function rollingStock(renderer, scene) {
     foot.renderOrder = 1;
     body.add(foot);
   }
-  return { capture, finish, contact };
+  return { capture, finish, contact, saloon };
 }

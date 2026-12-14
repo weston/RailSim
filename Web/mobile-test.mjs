@@ -178,6 +178,54 @@ try {
       await tap('ride:0:0');
       await page.waitForSelector('#speed', { timeout: 45000 });
       await page.waitForFunction(() => Number(document.getElementById('kph')?.textContent) > 1);
+      await page.locator('[data-action="places"]').tap();
+      const picker = page.locator('#coach-plan[open]');
+      await picker.waitFor();
+      await picker.locator('[data-car="1"]').tap();
+      assert.equal(await picker.locator('[data-seat]').count(), 70);
+      assert.equal(await picker.locator('.seat-row').count(), 14);
+      await shot('SeatMap');
+      for (const [width, height] of [
+        [320, 568],
+        [812, 375],
+        [844, 390],
+        [390, 844],
+      ]) {
+        await page.setViewportSize({ width, height });
+        const extent = await picker.evaluate((el) => {
+          const box = el.querySelector('.coach-scroll');
+          return [el.scrollWidth - el.clientWidth, box.scrollWidth - box.clientWidth, box.clientHeight];
+        });
+        assert.ok(
+          extent[0] <= 1 && extent[1] <= 1 && extent[2] > 43,
+          'Seat map does not fit ' + width + ' ' + extent,
+        );
+      }
+      await picker.locator('[data-seat="8"]').tap();
+      await picker.waitFor({ state: 'hidden' });
+      await page.reload();
+      await page.waitForSelector('#jp-resume[open]');
+      assert.deepEqual(JSON.parse(await saved()).resume.place, [1, 8]);
+      await tap('resume');
+      await page.waitForSelector('#speed', { timeout: 45000 });
+      await page.locator('[data-action="places"]').tap();
+      await picker.locator('[data-car="1"][aria-pressed=true]').waitFor();
+      await picker.locator('[data-seat="8"][aria-pressed=true]').waitFor();
+      await picker.locator('[data-close]').tap();
+      await page.locator('[data-action="view"][data-value="0"]').tap();
+      await page.waitForSelector('#move-pad');
+      assert.match(await page.locator('#hint').textContent(), /Car 2/);
+      await shot('Saloon');
+      await page.locator('[data-action="warp"]').tap();
+      await page.waitForTimeout(260);
+      assert.match(await page.locator('[data-action="warp"]').textContent(), /8×/);
+      await page.touchscreen.tap(44, 550);
+      await page.locator('[data-action="places"]').waitFor();
+      await page.locator('[data-action="places"]').tap();
+      await picker.locator('[data-car="1"][aria-pressed=true]').waitFor();
+      assert.equal(await picker.locator('.your-place').count(), 1);
+      await picker.locator('[data-close]').tap();
+      console.log(engine.name(), 'seat map, seat swap, restore and walk through car two passed');
       await page.locator('[data-action="view"][data-value="6"]').tap();
       await page.waitForSelector('#move-pad');
       assert.equal(await page.locator('#hint').textContent(), '');
@@ -186,9 +234,19 @@ try {
       await page.locator('[data-action="photo"]').tap();
       await page.waitForSelector('.film');
       const speed = await page.locator('#kph').textContent();
+      const pausedMotion = () =>
+        page.evaluate((key) => {
+          dispatchEvent(new Event('pagehide'));
+          const s = JSON.parse(localStorage.getItem(key)),
+            t = s.lines[0].fleet[0];
+          return [s.clock, t.precise, t.speed];
+        }, key);
+      const frozenState = await pausedMotion();
+      assert.equal(Number(speed), Math.round(frozenState[2]));
       await page.locator('.film input').evaluate((el) => (el.value = '1.25'));
       await page.waitForTimeout(350);
       assert.equal(await page.locator('#kph').textContent(), speed);
+      assert.deepEqual(await pausedMotion(), frozenState);
       const [photo] = await Promise.all([
         page.waitForEvent('download'),
         page.locator('[data-shot="capture"]').tap(),
@@ -367,6 +425,7 @@ try {
       );
       assert.deepEqual(errors, []);
       console.log(engine.name(), 'trip resume, weather, separate saves and second tab protection passed');
+      await context.close();
     } finally {
       await browser.close();
     }

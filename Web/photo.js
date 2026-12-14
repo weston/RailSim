@@ -2,7 +2,7 @@ import { icon } from './hud.js';
 
 // A camera tool within a trip. Captures the renderer output before the
 // browser discards the WebGL buffer, keeping the controls off the image.
-export function photoMode(ui, canvas, notify) {
+export function photoMode(ui, canvas, notify, onFreeze) {
   const strip = document.createElement('div');
   strip.className = 'film glass';
   strip.hidden = true;
@@ -17,6 +17,7 @@ export function photoMode(ui, canvas, notify) {
   const slider = strip.querySelector('input');
   const time = strip.querySelector('[data-shot="time"]');
   function update() {
+    if (frozen) onFreeze();
     time.innerHTML = icon(frozen ? 'play' : 'pause');
     time.setAttribute('aria-label', frozen ? 'Play' : 'Pause');
   }

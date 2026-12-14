@@ -1,5 +1,6 @@
 import { file } from './files.js';
 const paths = {
+  person: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21c0-9 16-9 16 0',
   drone: 'M8 5h8v4H8zM2 4h4M18 4h4M4 4v5l5 3h6l5-3V4M7 17l2-5m8 5-2-5M10 15h4v4h-4z',
   sun: 'M8 12a4 4 0 1 0 8 0 4 4 0 1 0-8 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5',
   moon: 'M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z',
@@ -182,6 +183,7 @@ export function createHud(catalog) {
           )
         : '';
     const auxiliary = `${weather}${time}${door}
+      ${aboard && s.view === 2 && !d.freight ? btn('places', icon('seat') + ' Seats') : ''}
       ${!service && !shift ? btn('home', icon('home') + ' Reset') : ''}
       ${service && s.trains.length > 1 ? btn('next', icon('rail') + ' Next') : ''}
       ${platform ? btn('leave', icon('walk') + ' Step out') : ''}

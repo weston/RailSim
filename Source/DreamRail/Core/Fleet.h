@@ -102,6 +102,7 @@ struct Spec {
     bool freight()const{return category()==Group::Freight;}
     bool locomotive()const{return steam() || freight() || series==Series::SevenStars;}
     bool splitLevel()const{return series==Series::MaxE4 || series==Series::Sunrise || series==Series::Bullet100;}
+    bool fiveAcross()const{return series==Series::N700S;}
     bool classic()const{return series==Series::Zero || series==Series::Bullet200;}
     bool scenic()const{return series>=Series::Rapit && series<=Series::Mizukaze && !locomotive();}
     int minNose()const{

@@ -23,7 +23,11 @@ struct Model {
     size_t triangles()const;
 };
 enum class Car { Lead, Coach, Tail };
-Model buildCar(Spec,Car,bool animatedWiper=false);
+// Local space at the top of the cushion. Facing is measured from forward
+// around the carriage up axis. Only ticketed passenger seats are reported.
+struct SeatLocation { V position; double facing; };
+using Seating=std::vector<SeatLocation>;
+Model buildCar(Spec,Car,bool animatedWiper=false,Seating* seating=nullptr,bool separateChairs=false);
 Model buildDoor(Spec spec);
 void buildPanorama(Model&,const Spec&,bool rear);
 void buildNose(Model& m, const Spec& spec, bool rear,bool animatedWiper=false);

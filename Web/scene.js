@@ -3,6 +3,11 @@ import { rollingStock } from './finish.js';
 import { rainGlass, installWiper } from './rain.js';
 import { paintPanel } from './instruments.js';
 import { streaming } from './stream.js';
+import { seating } from './seating.js';
+import { chairs } from './coach.js';
+import { passengers } from './travellers.js';
+import { loadFaces } from './portraits.js';
+import { interchange } from './platform.js';
 import { file } from './files.js';
 import * as T from 'three';
 import { HDRLoader } from './vendor/HDRLoader.js';
@@ -137,7 +142,8 @@ export async function createScene(canvas, core, catalog, progress) {
   const base = core.surfaces(0).map(material);
   const outdoors = landscape();
   base.forEach(outdoors.apply);
-  const [environment] = await Promise.all([sky, ...pending]);
+  const [environment, faces] = await Promise.all([sky, loadFaces(renderer), ...pending]);
+  const riders = passengers(root, faces);
   environment.mapping = T.EquirectangularReflectionMapping;
   scene.environment = scene.background = environment;
   scene.environmentIntensity = 0.65;
@@ -207,9 +213,16 @@ export async function createScene(canvas, core, catalog, progress) {
     let wiper;
     const group = new T.Group(),
       nodes = [],
+      coaches = [],
       glass = [],
       local = [];
     const materials = core.surfaces(slot).map((s, i) => {
+      if (['Linen', 'Carpet'].includes(s.name)) {
+        const entry = catalog.models[spec.series];
+        const mat = stock.saloon(base[i], entry.code, (entry.length - 0.55 * (entry.cars - 1)) / entry.cars);
+        local.push(mat);
+        return mat;
+      }
       if (!['Paint', 'Ribbon', 'Body', 'Fabric', 'Glass', 'Zinc'].includes(s.name)) return base[i];
       const mat = stock.finish(s);
       local.push(mat);
@@ -218,6 +231,7 @@ export async function createScene(canvas, core, catalog, progress) {
     for (const car of core.assemble(slot)) {
       const body = model(car.body, materials);
       group.add(body);
+      coaches.push({ body, anchors: car.seats, chairs: car.chairs, width: car.width });
       nodes.push(body);
       glass.push(
         body.children
@@ -244,10 +258,24 @@ export async function createScene(canvas, core, catalog, progress) {
         smoke.push(sprite);
       }
     }
+    const focus = new T.Vector3();
+    const seats = seating(
+      coaches.map((v) => v.anchors),
+      spec.capacity,
+      123 + spec.series * 51 + slot,
+    );
+    const chairsLOD = chairs(
+      renderer,
+      catalog.models[spec.series].code,
+      materials.find((m) => m.name === 'Fabric').color.getHex(),
+      coaches,
+      seats.cars,
+    );
     group.traverse((n) => n.layers.set(1));
     root.add(group);
-    const focus = new T.Vector3();
     return {
+      seats,
+      coaches,
       focus: () =>
         focus
           .set(-6.7, 0, 2.28)
@@ -257,13 +285,19 @@ export async function createScene(canvas, core, catalog, progress) {
         spec.series === s.series && spec.nose === s.nose && spec.paint === s.paint && spec.cars === s.cars,
       update(time, eye) {
         const frames = core.pose(slot);
-        group.visible = national || Math.abs(frames[1] - 42 - eye) < 755;
+        group.visible = national || Math.abs(frames[1] - 42 - eye.x) < 755;
         if (!group.visible) return;
         for (let i = 0; i < nodes.length; ++i) {
           nodes[i].matrix.fromArray(frames, 3 + 16 * i);
           nodes[i].matrixWorldNeedsUpdate = true;
         }
         rain.windows(glass, frames[0], wiper, spec.nose / 100);
+        chairsLOD?.update(eye, frames[0], compact, latest);
+        const { shift, trains, active, seatCar, seatIndex } = latest;
+        const count = shift ? (slot === 0 ? flow.onboard : shift.loads?.[slot - 1]) : trains[slot - 1]?.load;
+        const aboard = active === slot - 1 && latest.onboard;
+        seats.fill(count ?? 0, aboard ? seatCar : -1, aboard ? seatIndex : -1);
+        if (count) riders.load(coaches, seats.cars);
         smoke.forEach((sprite, i) => {
           const age = (time * 0.63 + i / smoke.length) % 1;
           sprite.position
@@ -274,6 +308,7 @@ export async function createScene(canvas, core, catalog, progress) {
         });
       },
       dispose() {
+        chairsLOD?.dispose();
         root.remove(group);
         group.traverse((node) => {
           if (node.isMesh) node.geometry.dispose();
@@ -283,7 +318,9 @@ export async function createScene(canvas, core, catalog, progress) {
     };
   }
 
-  const travel = streaming(core, root, model, base, scene, sun);
+  const travel = streaming(core, root, model, base, scene, sun, faces);
+  const exchange = interchange();
+  let flow;
   let national = false;
   let compact = matchMedia('(max-width: 720px), (pointer: coarse)').matches;
   try {
@@ -337,6 +374,55 @@ export async function createScene(canvas, core, catalog, progress) {
   }
 
   let elapsed = 0;
+  const eye = new T.Vector3();
+  const gaze = new T.Vector3();
+  const aim = new T.Raycaster(),
+    point = new T.Vector3(),
+    touch = new T.Vector2(),
+    localRay = new T.Ray(),
+    inverse = new T.Matrix4();
+  function pick(clientX, clientY) {
+    if (latest?.view !== 0 || latest.office || latest.editing) return;
+    const car = latest.onboard ? latest.walkCar : 0;
+    const train = trains[latest.active + 1],
+      coach = train?.coaches[car];
+    if (!coach) return;
+    const bounds = canvas.getBoundingClientRect();
+    touch.set(
+      (2 * (clientX - bounds.left)) / bounds.width - 1,
+      1 - (2 * (clientY - bounds.top)) / bounds.height,
+    );
+    aim.setFromCamera(touch, camera);
+    localRay.copy(aim.ray).applyMatrix4(inverse.copy(coach.body.matrixWorld).invert());
+    if (!latest.onboard && latest.position < 0.3) {
+      const hit = localRay.intersectBox(
+        new T.Box3(
+          new T.Vector3(-latest.design.nose / 100 - 2.36, 1.04, 1.23),
+          new T.Vector3(-latest.design.nose / 100 - 0.82, 1.88, 3.43),
+        ),
+        point,
+      );
+      if (hit) return 'board';
+      return;
+    }
+    if (!latest.onboard || latest.design.freight) return;
+    let best = 4.5,
+      choice;
+    for (const p of train.seats.cars[car]) {
+      if (p.level) continue;
+      const box = new T.Box3(
+        new T.Vector3(p.x - 0.275, p.y - 0.224, p.z - 0.117),
+        new T.Vector3(p.x + 0.217, p.y + 0.224, p.z + 0.764),
+      );
+      if (!localRay.intersectBox(box, point)) continue;
+      const d = point.distanceTo(localRay.origin);
+      if (d < best) {
+        best = d;
+        choice = p;
+      }
+    }
+    return choice;
+  }
   function render(cam, dt, left, bottom, paused) {
     const [x, y, z, tx, ty, tz, fov] = cam;
     const width = canvas.clientWidth,
@@ -367,14 +453,20 @@ export async function createScene(canvas, core, catalog, progress) {
     for (const s of sections) s.group.visible = !national && Math.abs(s.center - x) < s.distance;
     if (!paused) elapsed += dt;
     rain.begin(latest, elapsed, paused ? 0 : dt, compact);
-    for (const train of trains) train.update(elapsed, x);
-    travel.light(camera, elapsed);
+    eye.set(x, y, z);
+    flow = exchange(latest, paused ? 0 : dt);
+    riders.start(elapsed, latest.shift?.sky === 2 ? 1 : 0, compact, eye, gaze.set(tx, ty, tz));
+    for (const train of trains) train.update(elapsed, eye);
+    riders.finish();
+    travel.light(camera, elapsed, compact, eye, gaze, flow);
     stock.capture(compact, elapsed, trains[latest.active + 1] ?? trains[0], latest);
     renderer.render(scene, camera);
   }
 
   return {
     sync,
+    pick,
+    seats: () => trains[latest.active + 1]?.seats.cars ?? [],
     preload,
     release: travel.clear,
     render,
