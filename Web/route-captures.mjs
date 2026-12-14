@@ -1,0 +1,118 @@
+// Render repeatable frames with the shipped scene, WebAssembly and cameras.
+// Only the lobby and HUD are omitted. No test hooks in the distribution.
+// Run from the checkout after Scripts/web.sh build. For the earlier build,
+// set BUILD=BuildLocal/Before and OUT=BuildLocal/before.
+import { once } from 'node:events';
+import { spawn } from 'node:child_process';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { chromium, webkit } from 'playwright-core';
+import { launch } from './launch.mjs';
+import { routes } from './routes.js';
+
+const {
+  BUILD = 'BuildLocal/Web',
+  OUT = 'BuildLocal/after',
+  ROUTES,
+  POINTS,
+  VIEWS = '1,3',
+  BACK,
+  FULL,
+  TOUCH,
+  SKY = '0',
+  TRAIN = 'E233',
+  BROWSER,
+} = process.env;
+const dir = OUT;
+await mkdir(dir, { recursive: true });
+const server = spawn(
+  'python3',
+  ['-u', '-m', 'http.server', '0', '--bind', '127.0.0.1', '--directory', BUILD],
+  { stdio: ['ignore', 'pipe', 'ignore'] },
+);
+const errors = [];
+let browser;
+try {
+  const port = (await once(server.stdout, 'data'))[0].toString().match(/port (\d+)/)[1];
+  browser = await launch(BROWSER === 'webkit' ? webkit : chromium);
+  const page = await browser.newPage({
+    viewport: TOUCH ? { width: 390, height: 844 } : { width: 1280, height: 720 },
+    isMobile: !!TOUCH,
+    hasTouch: !!TOUCH,
+    deviceScaleFactor: TOUCH ? 3 : 1,
+  });
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => {
+    if (m.type() === 'error' || /INVALID_|OUT_OF_MEMORY/.test(m.text())) errors.push(m.text().slice(0, 300));
+  });
+  await page.route('**/game.js', (route) =>
+    route.fulfill({ contentType: 'application/javascript', body: '' }),
+  );
+  await page.goto('http://127.0.0.1:' + port + '/');
+  await page.evaluate(async () => {
+    const [{ default: start }, { createScene }, { rideTrip }, { file }] = await Promise.all([
+      import('./core.mjs'),
+      import('./scene.js'),
+      import('./ride-trip.js'),
+      import('./files.js'),
+    ]);
+    const core = await start({ locateFile: file });
+    const catalog = core.catalogue();
+    const canvas = document.querySelector('#world');
+    document.body.replaceChildren(canvas);
+    canvas.hidden = false;
+    const scene = await createScene(canvas, core, catalog, () => {});
+    let shift;
+    window.loadRide = async ({ id, reverse, sky, train, full, progress }) => {
+      if (shift) {
+        scene.release();
+        core.endRun();
+      }
+      const trip = { full, speed: 0, running: false, position: 0, view: 1 };
+      shift = rideTrip({
+        line: { id, reverse, rides: 0 },
+        models: catalog.models,
+        model: catalog.models.find((m) => m.code === train),
+        start: () => trip,
+        s: { sky },
+      });
+      if (id === 41 && full) await scene.inlet();
+      shift.progress = progress;
+      if (!core.beginRun(shift.t.model, shift.limit, shift.t.load, true) || !core.useRoute(shift))
+        throw Error('Could not board ' + id);
+      core.command('journeyPower', 0);
+    };
+    window.capture = (view) => {
+      core.command('view', view);
+      const cam = core.step(0, 0, 0, false, false, 0, 0).slice();
+      const state = core.status();
+      if (state.view !== view) throw Error('Wrong camera');
+      state.shift = shift;
+      scene.sync(state);
+      scene.render(cam, 0, 0, 0, true);
+      return canvas.toDataURL('image/jpeg', 0.93).split(',')[1];
+    };
+  });
+  for (const id of ROUTES?.split(',').map(Number) ?? routes.map((r) => r.id)) {
+    for (const percent of (POINTS ?? '20,45,70').split(',').map(Number)) {
+      await page.evaluate((args) => window.loadRide(args), {
+        id,
+        progress: percent / 100,
+        reverse: !!BACK,
+        full: !!FULL,
+        sky: Number(SKY),
+        train: TRAIN,
+      });
+      for (const view of VIEWS.split(',').map(Number)) {
+        const result = await page.evaluate((view) => window.capture(view), view);
+        if (errors.length) throw Error(errors.join('\n'));
+        const path = dir + '/' + id + (BACK ? '-back' : '') + '-' + percent + '-' + view + '.jpg';
+        if (!result || result.length < 4000) throw Error('Empty frame ' + path);
+        await writeFile(path, Buffer.from(result, 'base64'));
+      }
+    }
+    console.log('Captured', id, routes[id].a, routes[id].b);
+  }
+} finally {
+  await browser?.close();
+  server.kill();
+}
