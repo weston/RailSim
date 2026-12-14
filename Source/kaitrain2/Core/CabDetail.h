@@ -45,6 +45,9 @@ void rotary(Model&,V at,bool on);
 // Pivot height and reach relative to the speedometer. Lateral position
 // is measured from the unscaled centreline like the rest of the desk.
 V pivot(const Spec&,int index);
+void ball(Model&,V center,Surface,double radius);
+void brakeBase(Model&,V hub,Surface shell,bool dome);
+Model bulletHandle(const Spec&,int index);
 Model freightHandle(const Spec&,int index);
 void freight(Model&,const Spec&);
 void intercity(Model&,const Spec&);

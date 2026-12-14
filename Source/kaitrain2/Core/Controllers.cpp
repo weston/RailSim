@@ -3,6 +3,12 @@
 
 namespace rail {
 V desk::pivot(const Spec& s,int index){
+    if(!s.conventional()){
+        if(linearSpeedometer(s))return index?V{.759-.937,.785,2.532-2.736}
+                                               :V{.733-.937,-.102,2.484-2.736};
+        return index?V{.678-.937,.716,2.547-2.736}
+                    :V{.681-.937,-.144,2.483-2.736};
+    }
     if(s.expressDesk()){
         if(s.twinLevers())return {-.27,index?.214:1.016,-.208};
         return {-.27,meterOffset(s)+.076,-.206};
@@ -15,6 +21,7 @@ V desk::pivot(const Spec& s,int index){
 }
 
 Model masterHandle(const Spec& s,int index){
+    if(!s.conventional())return desk::bulletHandle(s,index);
     if(s.powerDesk() || s.twinLevers())return desk::freightHandle(s,index);
     if(s.steam())return regulator();
     Model m;
@@ -43,6 +50,13 @@ Frame handleFrame(const Spec& s,const Motion& run,bool rear,int index){
     p.x+=d*pivot.x;
     p.y=d*pivot.y*s.halfWidth()/1.65;
     p.z+=pivot.z;
+    if(!s.conventional() && index==1){
+        // The brake sweeps across a notched quadrant on the left.
+        // Its shaft is vertical, unlike the right-hand power controller.
+        const double turn=-1.049*std::clamp(input,0.,1.);
+        const double co=std::cos(turn),si=std::sin(turn);
+        return {p,{d*co,d*si,0},{-d*si,d*co,0},{0,0,1}};
+    }
     return {p,{d*c,0,-a},{0,d,0},{d*a,0,c}};
 }
 }

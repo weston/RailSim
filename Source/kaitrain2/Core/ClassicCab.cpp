@@ -76,10 +76,12 @@ void lever(Model& m,double x,double y,double h,double rake,Surface tip){
     V stem{x,y,2.484};
     m.box(Alloy,stem,{.258,.112,.012});
     m.box(Rubber,stem+V{0,0,.007},{.228,.029,.005});
-    V top=stem+V{rake,0,h};
-    m.tube(Silver,stem,top,.015,14);
-    m.tube(Iron,top-V{0,0,.048},top,.028,14);
-    ball(m,top,tip,.047);
+    if(h>0.){
+        V top=stem+V{rake,0,h};
+        m.tube(Silver,stem,top,.015,14);
+        m.tube(Iron,top-V{0,0,.048},top,.028,14);
+        ball(m,top,tip,.047);
+    }
     for(int i=0;i<9;i++){
         double dx=x-.103+.025*i;
         m.box(Seal,{dx,y-.038,2.491},{.005,i%4?.014:.024,.001});
@@ -137,18 +139,10 @@ void classicDesk(Model& m,const Spec& spec){
     m.box(Rubber,{x+.813,.769,2.479},{.359,.004,.002});
     for(double dx:{.657,.831})for(double dz:{.753,.785})
         m.tube(Silver,{x+dx,dz,2.478},{x+dx,dz,2.481},.007,8);
-    if(first){
-        // Brake controller with a polished radial bar and dark end cap.
-        V base{x+.759,.785,2.478};
-        m.tube(Iron,base,base+V{0,0,.059},.078,28);
-        m.tube(paint,base+V{0,0,.059},base+V{0,0,.093},.081,28);
-        V p=base+V{0,0,.054},end=p-V{.027,.238,0};
-        m.tube(Silver,p,end,.021,14);
-        m.tube(Seal,end,end-V{.003,.027,0},.026,14);
-        m.tube(Alloy,base+V{0,0,.092},base+V{0,0,.098},.051,20);
+    brakeBase(m,V{x+.937,0,2.736}+pivot(spec,1),paint,false);
+    if(first)
         lever(m,x+.74,.012,.107,.003,Rubber);
-    }
-    lever(m,x+.733,-.102,.185,-.043,first?Rubber:Linen);
+    lever(m,x+.733,-.102,0.,0.,Rubber);
     m.box(Silver,{x+.878,y,2.485},{.056,.127,.015});
     m.decal(Panel,{x+.904,y+.061,2.494},{x+.852,y+.061,2.494},
             {x+.852,y-.061,2.494},{x+.904,y-.061,2.494},624./1024.,244./512.,759./1024.,305./512.);

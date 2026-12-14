@@ -111,7 +111,7 @@ struct Spec {
     bool expressDesk()const{return category()==Group::Express ||
                                    (category()==Group::Luxury && series!=Series::SevenStars);}
     bool loft()const{return series==Series::GSE || series==Series::VSE;}
-    bool twinLevers()const{return (powerDesk() && series!=Series::M250) ||
+    bool twinLevers()const{return !conventional() || (powerDesk() && series!=Series::M250) ||
                                  series==Series::Rapit || series==Series::Sunrise ||
                                  series==Series::Hinotori || series==Series::Shimakaze;}
     bool locomotive()const{return steam() || freight() || series==Series::SevenStars;}

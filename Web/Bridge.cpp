@@ -525,14 +525,20 @@ val showModel(int series){
                                   {"yaw",val(std::atan2(dial.y,dial.x))},
                                   {"pitch",val(std::atan2(dial.z,std::hypot(dial.x,dial.y)))}})}});
 }
+// Sweep through coast at the centre detent. Both the instrument faces and
+// the mechanical parts use this test-bench input, independent of the ride.
+double modelAcceleration(double kmh){
+    if(!exhibit || !std::isfinite(kmh))return 0.;
+    const double fraction=std::clamp(kmh/exhibit->design.speedKmh,0.,1.);
+    return (fraction-.5)*2*(fraction<.5?1.28:1.08);
+}
 val modelPose(double distance,double door,double kmh){
     if(!exhibit || !std::isfinite(distance) || !std::isfinite(door) || !std::isfinite(kmh))return val::null();
     const auto& s=exhibit->design;
     auto& train=exhibit->train;
     train.data.clear();
     Motion run{.speed=std::clamp(kmh,0.,double(s.speedKmh))/3.6,.position=distance,.door=std::clamp(door,0.,1.)};
-    // Demonstrate the travel of the combined handle on the test stand.
-    if(controllerCount(s,Car::Lead))run.acceleration=std::lerp(-1.28,1.08,run.speed*3.6/s.speedKmh);
+    run.acceleration=modelAcceleration(kmh);
     for(int i=0;i<s.cars;i++){
         train.frame({{-i*(s.length()+.55),0,0}});
         movingFrames(train,s,i,run,true);
@@ -770,6 +776,7 @@ EMSCRIPTEN_BINDINGS(kaitrain2) {
     function("world",&world);
     function("assemble",&assemble);
     function("showModel",&showModel);
+    function("modelAcceleration",&modelAcceleration);
     function("modelPose",&modelPose);
     function("pose",&pose);
     function("passing",&passing);

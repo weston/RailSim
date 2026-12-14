@@ -29,20 +29,87 @@ ConsoleLayout consoleFor(Series id){
         default: return {CabSlate,CabSlate,Iron,.133,.418,.165,.166,true};
     }
 }
-void lever(Model& m,double x,double y,bool brake,bool bar,Surface handle){
-    // Raised scale beside the gate, brushed shaft, split hand grip and
-    // thumb button. The detents follow the long axis of the slot.
-    V pivot{x,y,2.483};
+void leverGate(Model& m,V pivot,int notches){
+    // The fixed scale follows the long axis of the slot. Only the power
+    // handle above the boot travels when the driver moves the controls.
     m.box(Iron,pivot,{.224,.107,.009});
     m.box(Seal,pivot+V{0,0,.005},{.203,.033,.006});
-    for(int i=0;i<11;i++)m.box((i==5?Display:Silver),pivot+V{(i-5)*.019,.03,.005},
-                               {.003,i%5?.013:.025,.002});
-    const V v=V{brake?.115:-.267,0,1}.unit();
-    auto end=pivot+v*(bar?.147:.12);
-    m.tube(Seal,pivot,pivot+v*.039,.013,12);
-    m.tube(Alloy,pivot+v*.039,end,.011,12);
-    m.tube(Iron,end-v*.042,end,.018,12);
-    if(bar){
+    for(int i=0;i<=notches;i++){
+        double x=.09-.18*i/notches;
+        m.box(i==0?Display:Silver,pivot+V{x,.03,.005},{.003,i%5?.013:.025,.002});
+    }
+}
+
+// Brake handle, reverser and upright master controller. The light-coloured
+// rotary housing on the E-series sits further out than the power slot.
+void reverser(Model& m,V p){
+    m.tube(Alloy,p,p+V{0,0,.008},.066,22);
+    m.tube(Seal,p+V{0,0,.007},p+V{0,0,.014},.045,18);
+    m.tube(Silver,p+V{0,0,.014},p+V{0,0,.083},.012,10);
+    m.tube(Rubber,p+V{0,-.034,.083},p+V{0,.034,.083},.021,14);
+}
+}
+
+void desk::brakeBase(Model& m,V hub,Surface shell,bool dome){
+    V base=hub-V{0,0,dome?.069:.054};
+    m.tube(Iron,base-V{0,0,.015},base+V{0,0,.014},.092,28);
+    m.tube(Alloy,base+V{0,0,.014},base+V{0,0,.021},.087,28);
+    m.tube(shell,base+V{0,0,.021},hub+V{0,0,.013},.071,28);
+    for(int i=0;i<=8;i++){
+        double a=i*1.049/8.;
+        V mark{-.081*std::sin(a),-.081*std::cos(a),.022};
+        m.box(i==8?Carmine:Seal,base+mark,{.006,.006,.003});
+    }
+    if(dome){
+        // Rounded cap rolled over the selector. Share the same pivot
+        // as the moving shaft so the root disappears under the cover.
+        auto normal=[](int i,int j){
+            double a=i*2*pi/28.,b=j*pi/12.;
+            return V{std::cos(a)*std::cos(b),std::sin(a)*std::cos(b),std::sin(b)};
+        };
+        V center=hub-V{0,0,.013};
+        for(int i=0;i<28;i++){
+            for(int j=0;j<5;j++){
+                V a=normal(i,j),b=normal(i+1,j),c=normal(i+1,j+1),d=normal(i,j+1);
+                m.smooth(shell,center+a*.081,center+b*.081,center+c*.081,center+d*.081,a,b,c,d);
+            }
+        }
+        m.tube(Silver,hub+V{0,0,.063},hub+V{0,0,.068},.022,20);
+    }else{
+        m.tube(shell,hub+V{0,0,.012},hub+V{0,0,.035},.078,28);
+        m.tube(Alloy,hub+V{0,0,.034},hub+V{0,0,.041},.055,20);
+        m.tube(Seal,hub+V{0,0,.041},hub+V{0,0,.044},.031,18);
+    }
+}
+
+Model desk::bulletHandle(const Spec& s,int index){
+    Model m;
+    const bool classic=linearSpeedometer(s);
+    const auto handle=s.series==Series::Bullet800?Timber:Rubber;
+    const auto style=consoleFor(s.series);
+    if(index){
+        V tip{0,-(classic?.265:.24)*s.halfWidth()/1.65,0};
+        m.tube(Silver,{},tip,.017,14);
+        m.tube(classic?Alloy:handle,tip*.39,tip*.94,.026,16);
+        m.tube(classic?Seal:handle,tip*.94,tip,.024,16);
+        m.tube(Seal,tip,tip*1.018,.014,12);
+        return m;
+    }
+    if(classic){
+        V tip{0,0,.185};
+        m.tube(Silver,{},tip,.015,14);
+        m.tube(Iron,tip-V{0,0,.048},tip,.028,14);
+        ball(m,tip,s.series==Series::Zero?Rubber:Linen,.047);
+        return m;
+    }
+    V boot{0,0,.039},end{0,0,style.eastern?.138:.147};
+    m.tube(Seal,{},boot,.013,12);
+    m.tube(Alloy,boot,end,.011,12);
+    m.tube(Iron,end-V{0,0,.037},end,.018,12);
+    if(style.eastern){
+        m.tube(handle,end-V{0,.055,0},end+V{0,.055,0},.032,16);
+        for(int k:{-1,1})ball(m,end+V{0,k*.055,0},handle,.032);
+    }else{
         auto at=[&](double d){return end+V{0,d,0};};
         m.tube(Iron,at(-.075),at(.075),.028,18);
         for(int k:{-1,1}){
@@ -50,12 +117,10 @@ void lever(Model& m,double x,double y,bool brake,bool bar,Surface handle){
             m.tube(Rubber,at(k*.076),at(k*.079),.026,16);
             m.tube(k==1?Silver:Seal,at(k*.079),at(k*.083),.014,12);
         }
-    }else{
-        m.tube(handle,end-v*.016,end+v*.042,.028,16);
-        m.tube(handle,end+v*.042,end+v*.046,.024,16);
-        m.tube(Silver,end+v*.046,end+v*.047,.014,12);
     }
+    return m;
 }
+namespace {
 
 void undertray(Model& m){
     m.box(Console,{1.148,0,1.913},{.232,2.117,1.073});
@@ -80,9 +145,7 @@ void undertray(Model& m){
 void bulletDesk(Model& m,const Spec& spec){
     const auto id=spec.series;
     const auto layout=consoleFor(id);
-    const bool jet=id==Series::Jet500, inspection=id==Series::Doctor;
-    const bool legacy=id==Series::E3 || id==Series::E2 || spec.maxSeries();
-    const bool twin=jet||!layout.eastern||legacy;
+    const bool inspection=id==Series::Doctor;
     const double shift=-spec.nose()+spec.deskAdvance();
     roundSpeedometer(m,spec,{shift+.937,.22,2.736+deskRise(spec)});
     Model desk;
@@ -174,9 +237,10 @@ void bulletDesk(Model& m,const Spec& spec){
             desk.tube(Rubber,at,at+V{-.029,0,.011},.008,8);
         }
     }
-    auto grips=id==Series::Bullet800?Timber:Rubber;
-    if(twin)lever(desk,.672,.59,true,!jet,grips);
-    lever(desk,.681,-.144,false,!layout.eastern,grips);
+    const V datum{.937,0,2.736};
+    leverGate(desk,datum+desk::pivot(spec,0),id==Series::N700S?13:10);
+    desk::brakeBase(desk,datum+desk::pivot(spec,1),layout.eastern?CabMist:layout.fascia,layout.eastern);
+    reverser(desk,{.713,-.346,2.479});
     desk.box(Seal,{.759,.218,2.484},{.115,.306,.008});
     desk.decal(Panel,{.811,.367,2.489},{.707,.367,2.489},{.707,.069,2.489},{.811,.069,2.489},
                .003,242./512.,.159,307./512.);
@@ -187,14 +251,6 @@ void bulletDesk(Model& m,const Spec& spec){
         desk.box(Silver,{.816,y,2.522},{.026,.004,.002});
     }
     desk::callSet(desk,{.574,.939,2.481},!layout.eastern);
-    if(!twin){
-        const V base{.679,.557,2.484};
-        desk.tube(Iron,base,base+V{0,0,.023},.063,32);
-        desk.tube(Seal,base+V{0,0,.023},base+V{0,0,.047},.043,24);
-        desk.tube(CabMist,base+V{0,0,.041},base+V{0,0,.072},.036,24);
-        desk.tube(CabMist,base+V{0,0,.071},base+V{0,0,.079},.03,24);
-        desk.tube(Silver,base+V{0,0,.078},base+V{0,0,.081},.024,20);
-    }
     // An extra bank at the far right of the inspection car, with
     // individual lamps for each of its seven cars.
     if(inspection){

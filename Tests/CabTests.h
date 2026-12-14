@@ -61,6 +61,13 @@ void checkCabSightlines(){
             if(s.steam())continue;
             for(int j=0;j<controllerCount(s,Car::Lead);j++){
                 Frame lever=handleFrame(s,{.acceleration=0.,.door=0.},false,j);
+                if(!s.conventional() && j==1){
+                    for(double a:{0.,-.64,-1.28}){
+                        Frame brake=handleFrame(s,{.acceleration=a,.door=0.},false,j);
+                        visible("brake bar",brake.point({0,-.18,0}));
+                    }
+                    continue;
+                }
                 visible("lever shaft",lever.point({0,0,.052}));
                 visible("lever grip",lever.point({0,0,.128}));
             }

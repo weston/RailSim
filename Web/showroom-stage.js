@@ -288,7 +288,7 @@ export function displayTrack(canvas, core, index, entry, route) {
           {
             code: series,
             speed,
-            acceleration: steam ? T.MathUtils.lerp(-1.28, 1.08, speed / entry.speed) : 0,
+            acceleration: core.modelAcceleration(speed),
             from: origin,
             to: destination,
             km: route.km,

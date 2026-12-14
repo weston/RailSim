@@ -233,7 +233,7 @@ static void checkInstruments(){
     }
     for(int i=0;i<fleetSize;i++){
         auto s=ridePreset(Series(i));
-        if(!s.powerDesk() && !s.expressDesk())continue;
+        if(s.conventional() && !s.powerDesk() && !s.expressDesk())continue;
         const bool pair=s.twinLevers();
         for(int length:{s.minNose(),s.noseCm,s.maxNose()}){
             s.noseCm=length;
@@ -253,7 +253,10 @@ static void checkInstruments(){
                     assert((throttle.origin-brake.origin).norm()<1.e-8);
                     double facing=rear?-1.:1.;
                     assert((throttle.up.x*facing<0)==(j==0));
-                    assert((brake.up.x*facing>0)==(!pair || j==1));
+                    if(!s.conventional() && j==1){
+                        assert(brake.left.x*facing>.72 && throttle.left.x==0);
+                        assert(brake.up.z==1. && brake.origin.y*facing>.59);
+                    }else assert((brake.up.x*facing>0)==(!pair || j==1));
                 }
                 assert(total==buildCar(s,role).triangles());
                 if(!s.powerDesk())continue;

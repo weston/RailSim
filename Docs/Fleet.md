@@ -61,6 +61,8 @@ Try the **EF210** or **EH500** in **Cab**. Drag the slider from left to right. O
 
 The **GSE** and **VSE** carry the driver above the first rows of passengers. In **Front**, turn the model sideways to see the two levels. In **Cab**, look over the long sloping deck. The **Rapi:t** and **Sunrise Express** use separate power and brake handles. Try sliding slowly through the middle of the speed test to see them take turns. The **Skyliner** uses one combined handle.
 
+On every **Shinkansen**, drag the **Cab** slider all the way left. The brake swings around its base. Move to the middle to release it, then to the right to pull the power handle toward you. In a real ride the handles and panel respond to the train's motion.
+
 ## Shinkansen lengths
 
 ![A 16-car N700S leaving a tunnel on the Tokaido Shinkansen in Fly view](Captures/N700S-Tokaido.jpg)

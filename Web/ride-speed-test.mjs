@@ -19,6 +19,7 @@ export async function rideSpeeds(page, engine) {
       'E233', 'E235', 'G1000', 'OM400', 'M250', 'E259', 'GSE', 'VSE', '001', 'E261', 'AE', 'N100', 'E001', '87',
     ]);
     const twinHandles = new Set(['EF210', 'EH500', 'Stars', '285', 'Rapit', 'K50000', 'K80000']);
+    const split = (m) => m.family === 0 || twinHandles.has(m.code);
     const desk = {
       code: 'DD51',
       speed: 47,
@@ -215,6 +216,13 @@ export async function rideSpeeds(page, engine) {
       const next = (index + 1) % models.length;
       const display = core.showModel(next);
       const expected = models[next];
+      if (
+        core.modelAcceleration(-1) !== -1.28 ||
+        core.modelAcceleration(expected.speed / 2) !== 0 ||
+        core.modelAcceleration(expected.speed) !== 1.08 ||
+        core.modelAcceleration(NaN) !== 0
+      )
+        throw Error('Invalid cab test drive range on ' + expected.code);
       const base = core.modelPose(0, 0, 0).slice();
       const rolled = core.modelPose(0.25, 0, 0).slice();
       const open = core.modelPose(0.25, 1, 0).slice();
@@ -248,20 +256,23 @@ export async function rideSpeeds(page, engine) {
             throw Error('Master controller did not travel from brake to power');
         }
       }
-      if (twinHandles.has(expected.code)) {
+      if (split(expected)) {
         for (const dial of [...pointers]) {
           const power = dial - 32;
           const brake = dial - 16;
           pointers.add(power);
           pointers.add(brake);
           const sign = dial === needle ? 1 : -1;
+          const axis = expected.family === 0 ? 4 : 8;
           if (
             base[power + 8] !== 0 ||
-            gauge[brake + 8] !== 0 ||
-            base[brake + 8] * sign < 0.49 ||
+            gauge[brake + axis] !== 0 ||
+            base[brake + axis] * sign < 0.49 ||
             gauge[power + 8] * sign > -0.49
           )
             throw Error('Power and brake should engage independently on ' + expected.code);
+          if (expected.family === 0 && (base[power + 13] * sign >= 0 || base[brake + 13] * sign < 0.6))
+            throw Error('Shinkansen power and brake controls are on the wrong side');
         }
       }
       const seat = display.cab;
@@ -352,7 +363,7 @@ export async function rideSpeeds(page, engine) {
       const hauled = (m.freight && m.code !== 'M250') || m.code === 'Stars' || m.family === 1;
       const rearPanels = m.freight ? 0 : m.family === 0 && !['E1', 'E4'].includes(m.code) ? 1 : 2;
       const handle = oneHandle.has(m.code);
-      const handles = twinHandles.has(m.code) ? 2 : Number(handle);
+      const handles = split(m) ? 2 : Number(handle);
       if (cars.at(-1).parts.length !== (hauled ? 4 : 5 + rearPanels + handles))
         throw Error('Unexpected equipment on the final wagon of ' + m.code);
       if (m.family === 0) {
@@ -375,11 +386,12 @@ export async function rideSpeeds(page, engine) {
           if (poses[front + 8] * s.acceleration >= 0 || poses[front + 8] !== -poses[rear + 8])
             throw Error('Controller moved the wrong way on ' + m.code);
         }
-        if (twinHandles.has(m.code) && Math.abs(s.acceleration) > 0.15 && s.door === 0) {
+        if (split(m) && Math.abs(s.acceleration) > 0.15 && s.door === 0) {
           const poses = core.pose(0);
           const power = 3 + (cars[0].parts.length - 2) * 16;
           const brake = power + 16;
-          if ((poses[power + 8] < 0) !== (s.acceleration > 0) || (poses[brake + 8] > 0) !== (s.acceleration < 0))
+          const axis = m.family === 0 ? 4 : 8;
+          if ((poses[power + 8] < 0) !== (s.acceleration > 0) || (poses[brake + axis] > 0) !== (s.acceleration < 0))
             throw Error('Power and brake are out of sync on ' + m.code);
         }
         if (!book.update(run.trip, s) || s.position < last || s.position - last > m.speed / 3.6 + 0.001)

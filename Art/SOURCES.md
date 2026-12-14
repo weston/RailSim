@@ -55,6 +55,8 @@ The older commuter and diesel desks draw on [Kuha 103-235](https://commons.wikim
 
 The newer Shinkansen consoles draw on views of the [E5 driving desk](https://f.hatena.ne.jp/iwase_akihiko/20090619192645), [500 Series at Kyoto Railway Museum](https://2nd-train.net/topicsphotos/id/100448/) and [N700S open day](https://jr-central.co.jp/news/release/_pdf/000040848.pdf#page=2). All shapes, switch layouts and gauges are original to the game. The photographs are reference material only.
 
+The [labelled E5 controls](https://edmont.metropolitan.jp/pamphlet/glqvem000000uhyk-att/2022_series_e5_shinkansen_simulator_web.pdf#page=2) and [JR West’s comparison of cab layouts](https://www.westjr.co.jp/safety/labs/result/pdf/report08/08.pdf#page=1) informed the separate swivelling brake handle and right-hand power lever. The [N700S driving description](https://dime.jp/genre/921225/) informed its 13-step scale. Travel, hand grips and detents are simplified for the game.
+
 ## City desks
 
 The [JR 205](https://commons.wikimedia.org/wiki/File:JR-East_205-0_Tc204-130_Controler.jpg) inspired the folded green hood, separate meter plates and two controllers. The [Ginza 1000](https://commons.wikimedia.org/wiki/File:Tokyo-Metro-Series1000_Cab.jpg) and [Osaka 400](https://commons.wikimedia.org/wiki/File:Osaka-Metro_Series400-409-07_Cab.jpg) informed the monitor layouts, microphone, telephone and right-hand console. The game adds an analogue speedometer to both subway cabs. All geometry and display textures are original. The photos are reference links only.

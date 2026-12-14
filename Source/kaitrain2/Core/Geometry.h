@@ -36,7 +36,8 @@ enum class Car { Lead, Coach, Tail };
 // steam regulator. Two-control cabs have power first and brake second.
 inline int controllerCount(const Spec& s,Car role){
     if(role==Car::Coach)return 0;
-    if(s.powerDesk() || s.expressDesk())return s.twinLevers()?2:1;
+    if(s.twinLevers())return 2;
+    if(s.powerDesk() || s.expressDesk())return 1;
     return (s.suburban() || s.metro() || (s.steam() && role==Car::Lead))?1:0;
 }
 inline Car roleOf(const Spec& s,int i){
