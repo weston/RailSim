@@ -603,8 +603,10 @@ void freightYard(Model& m,const Frame& f,int level){
 // sit outside the passenger envelope, between the rails and the feeder road.
 void equipment(Model& m,const Corridor& path,int segment){
     const double start=160.*segment;
-    const bool steep=path.section(segment).rightBank==Land::Elevated;
+    const auto cell=path.section(segment);
+    const bool steep=cell.rightBank==Land::Elevated;
     for(int i=0;i<8;++i){
+        if(cell.crossing&&std::abs(20*i-cell.crossing)<8)continue;
         const auto f=track(start+20*i,&path);
         auto point=[&](double x,double y,double z){return f.point({x,y,z});};
         m.beam(Concrete,point(0,-3.76,-.87),point(0,-3.76,.18),.16,.16);
@@ -742,6 +744,7 @@ Model buildCorridor(const Corridor& path,int segment,bool instanceTies){
     if(slab(survey.bed)||survey.bed==Bed::Direct)formationDeck(m,path,segment);
     if(!bridge)equipment(m,path,segment);
     if(survey.leftBank>=Land::Grass){
+        if(survey.crossing)buildCrossing(m,path,segment);
         buildWayside(m,path,segment);
         return m;
     }

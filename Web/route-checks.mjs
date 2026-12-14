@@ -20,6 +20,7 @@ import { unzlibSync } from 'fflate';
 import { woodland } from './woodland.js';
 import { wayside } from './wayside.js';
 import { sleepers } from './route-sleepers.js';
+import { checkCrossing, checkHinges } from './route-crossing-checks.mjs';
 import { railGeometry } from './sculpt.js';
 
 const core = await start({ wasmBinary: await readFile('BuildLocal/Web/core.wasm') });
@@ -36,7 +37,7 @@ for (const [name, peak] of peaks) {
   assert.ok(h > 950 && h < 3100, name);
 }
 const { models } = core.catalogue();
-const local = wayside(woodland(null));
+const local = wayside(woodland(null), undefined, models);
 checkStations();
 const positions = new Set(),
   sequences = new Set();
@@ -417,6 +418,10 @@ for (const id of ids) {
     }
     if (process.env.ALL_LENGTHS && !distances.has(run.km)) trains.add(code);
     distances.add(run.km);
+    if (plan.crossing) {
+      checkHinges(run, models);
+      checkHinges(ticket(id, true, code), models);
+    }
     if (run.scenery.meet) {
       assert.equal(run.tracks, 2, 'passing train on a single track');
       assert.ok(models.some((m) => m.code === run.scenery.meet.code));
@@ -434,6 +439,7 @@ for (const id of ids) {
     const a = shortProfile(route, km, false),
       b = shortProfile(route, km, true);
     checkWater(a);
+    checkCrossing(plan, a, b, route, m);
     assert.equal(a.tracks, b.tracks);
     assert.equal(a.openSpacing, b.openSpacing);
     assert.equal(a.approachLength, b.approachLength);

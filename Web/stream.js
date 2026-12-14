@@ -23,14 +23,14 @@ function signage(base, canvas) {
 
 // Only keep the small neighbourhood around the train resident. Chunk vertices
 // are local to their own rail origin. Slide that origin as the camera moves.
-export function streaming(core, root, model, base, scene, sun, faces, canopy) {
+export function streaming(core, root, model, base, scene, sun, faces, canopy, fleet) {
   const chunks = new Map();
   const woods = woodland(canopy);
   const marsh = wetlands();
   const falling = flurries(scene);
   const life = streets(core, root, base, faces);
   const city = districts();
-  const local = wayside(woods, city.glazing);
+  const local = wayside(woods, city.glazing, fleet);
   const lay = sleepers(core, model);
   const aspects = [0x43ffbd, 0xffc83e, 0xff3620].map(
     (color) => new T.MeshBasicMaterial({ color, side: T.DoubleSide, toneMapped: false }),

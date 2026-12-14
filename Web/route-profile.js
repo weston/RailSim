@@ -1,4 +1,6 @@
 import { journeys } from './route-scenery.js';
+import { crossingSite } from './route-crossings.js';
+export { barriers, passingPosition, passingRate } from './route-crossings.js';
 
 // Values match Land in Corridor.h. Sides refer to travel from A to B.
 // Street and Farm keep the game's existing districts, paddies and tea.
@@ -358,12 +360,18 @@ export function shortProfile(route, km, reverse, platform = 110, mapped) {
       sections[i] = 'shore';
   }
   const course = alignment(plan, length, route.fast, platform, sections, mapped);
+  const crossing = crossingSite(plan, sections, length);
   const profile = sections.map((name, i) => {
     let [left, right = left] = lands[name];
     if (reverse) [left, right] = [right, left];
     const wire = overhead(route, plan, name, ((i + 0.5) * 160 * 100) / length);
     const bed = formation(route.id, name, wire);
-    return [0, 0, structure[name] ?? 0, 0, 0, name === 'tea', left, right, wire, bed];
+    const cell = [0, 0, structure[name] ?? 0, 0, 0, name === 'tea', left, right, wire, bed];
+    if (crossing && Math.floor(crossing.at / 160) === i) {
+      const x = crossing.at - 160 * i;
+      cell.push(reverse ? 160 - x : x, crossing.kind === 'kuze');
+    }
+    return cell;
   });
   if (reverse) profile.reverse();
   // C++ expects the apron just beyond the destination as a final sample.
@@ -393,7 +401,7 @@ export function shortProfile(route, km, reverse, platform = 110, mapped) {
     profile,
     scenicFraction: plan.focus,
     scenicBearing: plan.bearing,
-    scenery: { sections, sights, meet, peak: plan.peak },
+    scenery: { sections, sights, meet, crossing, peak: plan.peak },
     riverStart: Math.round((length * 0.5 - 96) / 4) * 4,
   };
 }

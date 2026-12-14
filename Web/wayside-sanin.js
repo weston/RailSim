@@ -118,6 +118,7 @@ export function conveyor(p, s, side) {
 
 export function hokuei(p) {
   for (let j = 0; j < 10; j++) {
+    if (p.byRoad(j * 16 + 8, 8.6)) continue;
     const f = p.at(j * 16 + 8, 33, -1);
     f.solid('crop', 0, 0, 0, 16.42, 43, 0.78, j % 2 ? 0x81a148 : 0x60743b);
     f.tree(0, 17, 0, 4 + p.random() * 3, 0);

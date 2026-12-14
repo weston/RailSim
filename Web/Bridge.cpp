@@ -46,7 +46,7 @@ val catalogue() {
                               {"capacity",val(e.capacity)},{"freight",val(s.freight())},
                               {"price",val(double(e.build))},{"running",val(double(e.running()))},
                               {"length",val(s.trainLength())},
-                              {"ridePlatform",val(platformReach(ride))},
+                              {"ridePlatform",val(platformReach(ride))},{"rideLength",val(ride.trainLength())},
                               {"rideCars",val(ride.cars)},{"rideCapacity",val(estimate(ride).capacity)},
                               {"mass",val(p.tonnes*s.cars+8)},
                               {"accel",val(p.forceKN*s.cars/(p.tonnes*s.cars+8)-.016)},
@@ -629,6 +629,15 @@ bool useRoute(val args){
                 if(bed<int(Bed::Ballast)||bed>int(Bed::Timber))return false;
                 corridor.terrain.back().bed=Bed(bed);
                 if(slab(Bed(bed)))corridor.panels=true;
+            }
+            if(p["length"].as<int>()>10){
+                auto& cell=corridor.terrain.back();
+                const int x=p[10].as<int>();
+                if((x!=56&&x!=104)||cell.structure||cell.contact==Contact::Express||
+                   cell.leftBank!=Land::Grass||cell.rightBank!=Land::Grass||p["length"].as<int>()!=12)
+                    return false;
+                cell.crossing=x;
+                cell.footpath=p[11].as<bool>();
             }
         }
     }

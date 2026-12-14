@@ -134,6 +134,11 @@ V edge(const Corridor& line,int segment,int side,double s,const Frame& f,double 
         z-=easing((d-5.4)/2.1)*9.;
     }else if(kind==Land::Grass){
         z+=easing((d-62.)/107.)*(2.+wave*1.1);
+        // The street west of Kuze is below the railway. A short flight of
+        // steps leaves the level crossing, with tea on either side.
+        if(cell.footpath&&bank<0)
+            z-=3.33*easing((d-5.4)/6.6)*easing((49.-d)/16.)*
+                easing((26.-std::abs(u-cell.crossing))/14.);
     }
     // At the mouth of a cutting taper into the next plot. At a pier
     // or quay a retaining wall, not a ramp of water, closes the edge.
@@ -270,8 +275,14 @@ void bank(Model& m,const Corridor& line,int segment,int side,double s,const Fram
     }
     if(survey.contact==Contact::Open&&verge)return;
     const double y=base+side*5.78;
-    for(double z:{-.49,.12,.48})m.beam(Iron,a.point({0,y,z}),b.point({0,y,z}),.048,.044);
-    m.beam(Zinc,a.point({0,y,-1.2}),a.point({0,y,.59}),.098,.093);
+    // End the field fence at the road. The gap has a post on each side.
+    const double gap=survey.footpath?2.86:4.62;
+    const bool start=survey.crossing&&x==survey.crossing;
+    const bool end=survey.crossing&&x+8==survey.crossing;
+    const auto l=start?line.roadside(s+gap):a,r=end?line.roadside(s+8-gap):b;
+    for(double z:{-.49,.12,.48})m.beam(Iron,l.point({0,y,z}),r.point({0,y,z}),.048,.044);
+    m.beam(Zinc,l.point({0,y,-1.2}),l.point({0,y,.59}),.098,.093);
+    if(end)m.beam(Zinc,r.point({0,y,-1.2}),r.point({0,y,.59}),.098,.093);
 }
 }
 

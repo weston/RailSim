@@ -94,6 +94,7 @@ function canola(p) {
   const r = p.random;
   for (const side of [-1, 1]) {
     for (let k = 0; k < 10; k++) {
+      if (p.byRoad(8 + k * 16, 8.6)) continue;
       const f = p.at(8 + k * 16, side * 47, -0.97);
       const color = [0xffcf11, 0xf7be0a, 0xffd122, 0xebb70c][k % 4];
       f.solid('crop', 0, 0, 0, 17.03, 66, 1.31, color);
@@ -109,7 +110,9 @@ function canola(p) {
   }
 }
 export function tractor(p, s, side) {
-  const f = p.at(s, side * 11.72, -0.91, 0.13);
+  fieldTractor(p.at(s, side * 11.72, -0.91, 0.13));
+}
+export function fieldTractor(f) {
   f.box(0.61, 0, 1.54, 4.61, 2.03, 1.22, red);
   f.box(-0.71, 0, 2.86, 2.05, 1.92, 1.62, window);
   f.box(-0.71, 0, 3.72, 2.35, 2.23, 0.22, white);
@@ -142,14 +145,19 @@ function prairie(p) {
   for (const side of [-1, 1]) {
     const grass = p.fork();
     for (let i = 0; i < (p.compact ? 140 : 240); i++) {
-      const f = p.at(grass() * 160, side * (7.5 + grass() * 49), -1);
-      f.tree(0, 0, 0, 0.73 + grass() * 1.6, 3, i % 4 === 0 ? 4 : 3);
+      const x = grass() * 160;
+      const f = p.at(x, side * (7.5 + grass() * 49), -1);
+      const h = 0.73 + grass() * 1.6;
+      if (!p.byRoad(x, 1)) f.tree(0, 0, 0, h, 3, i % 4 === 0 ? 4 : 3);
     }
     for (let j = 0; j < 19; j++) {
-      const f = p.at(r() * 153, side * (11 + r() * 39), -1);
+      const x = r() * 153;
+      if (p.byRoad(x + 3.5, 5)) continue;
+      const f = p.at(x, side * (11 + r() * 39), -1);
       for (let i = 0; i < 7; i++) f.tree(r() * 7, r() * 4, 0, 0.82 + r() * 1.74, 2, 3);
     }
     for (let i = 0; i < 8; i++) {
+      if (p.byRoad(8 + i * 20, 1)) continue;
       const f = p.at(8 + i * 20, side * 7.8, -1);
       f.drum(0, 0, 1.47, 0.064, 2.99, white);
       f.drum(0, 0, 2.65, 0.074, 0.54, red);
@@ -160,6 +168,7 @@ function bales(p) {
   prairie(p);
   for (const side of [-1, 1]) {
     for (let j = 0; j < 8; j++) {
+      if (p.byRoad(6 + j * 20, 4)) continue;
       const f = p.at(6 + j * 20, side * (26 + 18 * p.random()), -0.94, 0.13);
       for (let i = 0; i < 4; i++) {
         f.oval(0, i * 2.77, 1.32, 1.38, 1.44, 1.4, white);

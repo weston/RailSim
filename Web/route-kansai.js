@@ -20,13 +20,13 @@ export const kansai = {
     sights:[[24,'harukas',-1],[34,'footbridge'],[45,'rapids',-1],[65,'granite',1],[76,'deer',-1],[83,'pagoda',1],[84,'deer',-1]],
   },
   30: { // Kyoto's Inari shrine path, Uji River crossing and tea country.
-    focus:.33,
+    focus:.33, crossing:[56,'matcha','kuze',-1],
     bends:[[19,10,7],[36,-9,-8],[43,-6,0],[54,-6,0],[65,4,16],[80,-6,-12]],
     places:[[0,'city'],[10,'homes'],[20,'inari'],[39,'river'],[51,'matcha'],[70,'forest'],[79,'temple'],[91,'town']],
     sights:[[17,'footbridge'],[24,'shrineGate',1],[46,'ujiBridge',-1],[65,'dryingHouse',-1],[84,'pagoda',-1]],
   },
   31: { // Hanwa. Part with the airport railway and climb into the Izumi hills.
-    focus:.59,
+    focus:.59, crossing:[66,'citrus','mikan',-1],
     bends:[[18,-4,3],[32,7,7],[46,14,22],[57,0,13],[67,-11,-21],[78,-3,-9],[84,-3,0]],
     places:[[0,'city'],[11,'homes'],[20,'branch'],[41,'cut'],[50,'tunnel'],[61,'citrus'],[80,'blueSpan'],[90,'town']],
     sights:[[31,'airportSpur'],[45,'boreHood'],[74,'mikanHut',-1],[85,'fishingSkiff',-1]],

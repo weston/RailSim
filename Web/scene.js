@@ -8,6 +8,7 @@ import { commuterSigns } from './commuter.js';
 import { paintPanel } from './instruments.js';
 import { exhaust } from './exhaust.js';
 import { streaming } from './stream.js';
+import { passingPosition, passingRate } from './route-profile.js';
 import { strait } from './strait.js';
 import { trainworks } from './trainworks.js';
 import { seating } from './seating.js';
@@ -471,7 +472,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
     };
   }
 
-  const travel = streaming(core, root, model, base, scene, sun, faces, canopy);
+  const travel = streaming(core, root, model, base, scene, sun, faces, canopy, catalog.models);
   travel.scenery.forEach(ranges.fade);
   const clamps = trackwork(core, root, model, tunnelLight);
   const exchange = interchange();
@@ -544,8 +545,8 @@ export async function createScene(canvas, core, catalog, progress, initial) {
     const meet = s.shift?.scenery?.meet;
     if (meet) {
       const model = catalog.models.findIndex((m) => m.code === meet.code);
-      const at = meet.at + (meet.at - s.position) * 0.85;
-      specs.push(core.passing(1, model, at, true, (s.speed / 3.6) * 0.85, true));
+      const at = passingPosition(meet, s.position);
+      specs.push(core.passing(1, model, at, true, (s.speed / 3.6) * passingRate, true));
     }
     if (s.shift?.passing) s.shift.passing.forEach((train, i) => specs.push(core.passing(i + 1, ...train)));
     while (trains.length > specs.length) trains.pop().dispose();

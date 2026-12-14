@@ -398,7 +398,57 @@ static void checkRunningLines(){
     }
 }
 
+// On an old Hanwa ticket a long train can leave a crossing in the part
+// where the two tracks converge. Check the real panel edges against
+// the rail webs at both ends of the walkway or road, in both directions.
+static void checkCrossings(){
+    for(int tracks:{1,2})for(bool reverse:{false,true})for(bool foot:{false,true}){
+        Corridor line;
+        line.distance=1600;
+        line.tracks=tracks;
+        line.approachLength=240;
+        line.openSpacing=tracks==2?4.4:0.;
+        line.returning=reverse;
+        line.course={{438,0,0},{630,.13,.009},{931,-.12,-.011},{1162,0,0}};
+        line.terrain.resize(11);
+        const int id=reverse?3:6;
+        line.base=160.*id;
+        auto& cell=line.terrain[id];
+        cell.crossing=reverse?56:104;
+        cell.footpath=foot;
+        cell.leftBank=cell.rightBank=Land::Grass;
+        cell.contact=Contact::Bracket;
+        line.prepare();
+        Model road;
+        buildCrossing(road,line,id);
+        checkMesh(road);
+        const auto& edge=road.meshes.at(Rubber).vertices;
+        assert(edge.size()==size_t(16*tracks));
+        const double s=id*160.+cell.crossing;
+        for(int d:{-1,1}){
+            const double t=s+d*(foot?1.57:3.24);
+            const auto f=track(t,&line);
+            for(int k=0;k<tracks;k++)for(int sign:{-1,1})for(double gap:{.614,.831}){
+                const auto p=f.point({0,k*line.trackSpacing(t)+sign*gap,-.031});
+                assert(std::any_of(edge.begin(),edge.end(),[&](const auto& v){
+                    return (V{v.x,v.y,v.z}-p).norm()<.0001;
+                }));
+            }
+        }
+        // Include the fences and equipment in the second pass.
+        auto chunk=buildCorridor(line,id,true);
+        checkMesh(chunk);
+        const auto mid=track(s,&line);
+        for(const auto& v:chunk.meshes.at(Zinc).vertices){
+            const auto offset=V{v.x,v.y,v.z}-mid.origin;
+            const double x=offset.x*mid.left.y-offset.y*mid.left.x;
+            assert(std::abs(x)>(foot?1.57:3.24)||offset.z>5.);
+        }
+    }
+}
+
 static void checkRouteScenery(){
+    checkCrossings();
     checkRunningLines();
     checkTeaRows();
     checkWinterBanks();

@@ -26,6 +26,7 @@ export function produce(p, kind) {
   const flower = kind === 'tulips';
   for (const side of [-1, 1]) {
     for (let j = 0; j < 10; j++) {
+      if (p.byRoad(j * 16 + 8, 8)) continue;
       const f = p.at(j * 16 + 8, side * 30, -0.94);
       const tone = flower
         ? [0xef3f4e, 0xfebe1c, 0xf8e5cd, 0xd13d77, 0xf0811f][(j + side + 7) % 5]

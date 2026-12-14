@@ -68,6 +68,7 @@ Model buildCorridor(const Corridor& path,int segment,bool instanceTies=false);
 void buildLineEquipment(Model&,const Corridor&,int segment);
 void parapet(Model&,const Corridor&,int side,double s,bool high);
 void buildWayside(Model&,const Corridor&,int segment);
+void buildCrossing(Model&,const Corridor&,int segment);
 void buildOpenBridge(Model&,const Corridor&,int segment);
 void buildTunnel(Model&,const Corridor&,int segment);
 void buildWetland(Model&,const Corridor&,int segment);

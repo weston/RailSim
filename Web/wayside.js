@@ -6,6 +6,7 @@ import { districtAt } from './route-profile.js';
 import { hokkaidoAreas, hokkaidoSights, hamlet } from './wayside-hokkaido.js';
 import { terminal } from './route-stations.js';
 import { waysideKit } from './wayside-kit.js';
+import { levelCrossing } from './wayside-crossing.js';
 import { houses, footbridge, waterfront } from './wayside-town.js';
 import { hanging } from './wayside-monorail.js';
 import { yard, crane, ship, gantry, towpath } from './wayside-port.js';
@@ -78,7 +79,7 @@ export const sights = {
   flock: flight,
 };
 
-export function wayside(woods, glazing) {
+export function wayside(woods, glazing, fleet) {
   const kit = waysideKit(woods, glazing);
   return {
     material: kit.material,
@@ -95,6 +96,7 @@ export function wayside(woods, glazing) {
         if (span ? p.block < span[0] || p.block > span[1] : Math.floor(at / 160) !== p.block) continue;
         sights[kind](p, at - p.start, side, span);
       }
+      if (p.gate !== null) levelCrossing(p, shift, fleet);
       const forecourt = terminal(p, shift);
       if (name === 'hamlet') hamlet(p, shift.wetland, forecourt);
       p.finish();

@@ -22,6 +22,7 @@ export const inland = {
   },
   45: { // Sanin. Daisen to the right, then windmills and dunes on the Japan Sea.
     focus:.001, bearing:1, peak:'daisen', single:true, unwired:[8,100],
+    crossing:[40,'hokuei','bus',1],
     bends:[[17,-6,9],[29,-4,-4],[42,9,-6],[53,3,12],[63,-4,7],[71,-9,4],[83,8,4],[91,3,-6]],
     places:[[0,'town'],[8,'fields'],[19,'river'],[26,'sanin'],[37,'hokuei'],[50,'pears'],[62,'cut'],[66,'dunes'],[84,'river'],[90,'town']],
     sights:[[16,'polyhouse',1],[23,'fishingSkiff',1],[32,'seaRocks',1],[44,'windTurbines',-1],[56,'pearStand',-1],[81,'strand',-1],[78,'sandLift',-1]],

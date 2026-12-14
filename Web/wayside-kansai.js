@@ -179,6 +179,7 @@ export function citrus(p) {
   // Orchard retaining courses rise away from the rail.
   for (const side of [-1, 1]) {
     for (let i = 0; i < 16; i++) {
+      if (p.byRoad(5 + 10 * i, 6)) continue;
       const g = p.at(5 + 10 * i, side * 13, -0.98);
       for (let j = 0; j < 4; j++) {
         const f = g.offset(0, side * j * 7, j * 1.41);

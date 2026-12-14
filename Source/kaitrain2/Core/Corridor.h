@@ -23,6 +23,8 @@ struct Survey {
     Contact contact=Contact::Legacy;
     std::optional<double> water{}; // World height of a connected lake, canal or crossing.
     Bed bed=Bed::Ballast;
+    int crossing=0; // Metres into the cell in the direction of travel.
+    bool footpath=false;
 };
 struct Tangent { double metres,angle,grade; };
 

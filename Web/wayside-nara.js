@@ -1,4 +1,5 @@
 import { gate } from './wayside-historic.js';
+import { lit } from './wayside-kit.js';
 import { grove } from './wayside-farms.js';
 
 const red = 0xec4319,
@@ -42,10 +43,48 @@ function lantern(g) {
   g.box(0, 0, 0.38, 1.2, 1.2, 0.76, stone);
   g.drum(0, 0, 1.49, 0.23, 1.61, stone);
   g.box(0, 0, 2.21, 1.06, 1.06, 0.24, stone);
-  g.box(0, 0, 2.78, 0.87, 0.87, 0.99, 0xffb544);
+  g.box(0, 0, 2.78, 0.87, 0.87, 0.99, lit(0xffb544, 3));
   for (let k = 0; k < 3; k++) g.box(0, 0, 3.29 + k * 0.19, 1.43 - 0.39 * k, 1.43 - 0.39 * k, 0.21, tile);
   g.oval(0, 0, 3.92, 0.18, 0.18, 0.23, stone);
 }
+// At Joyo the railway bisects the approach to Kuze Shrine. Looking
+// south from Kyoto, the stone gate and the street are down to the right.
+export function kuze(f) {
+  const rock = 0xb4b0a7,
+    iron = 0x686971;
+  for (let i = 0; i < 22; i++) {
+    const y = -11.77 - i * 0.38,
+      z = -0.19 - i * 0.15;
+    f.box(0, y, z - 0.7, 3.45, 0.387, 1.4, rock);
+    if (i % 3 === 0) for (const d of [-1, 1]) f.drum(1.55 * d, y, z + 0.43, 0.059, 0.97, iron);
+  }
+  for (const d of [-1, 1]) {
+    f.beam(1.55 * d, -11.69, 0.83, 1.55 * d, -19.94, -2.42, 0.094, iron);
+    f.beam(1.84 * d, -11.55, -0.44, 1.84 * d, -19.97, -3.74, 0.57, stone, 0.94);
+  }
+  f.box(0, -26.66, -3.94, 5.8, 13.65, 1.11, 0xbcaa89);
+  const g = f.offset(0, -25.74, -3.38);
+  for (const d of [-1, 1]) {
+    g.drum(2.08 * d, 0, 0.29, 0.49, 0.58, iron);
+    g.drum(2.08 * d, 0, 3.08, 0.33, 5.63, rock);
+    g.beam(2.73 * d, 0, 5.93, 4.17 * d, 0, 6.25, 0.84, iron, 0.43);
+  }
+  g.box(0, 0, 4.34, 6.29, 0.38, 0.43, stone);
+  g.box(0, 0, 5.64, 7.18, 0.62, 0.48, rock);
+  g.box(0, 0, 5.96, 5.59, 0.84, 0.42, iron);
+  g.box(0, 0, 4.98, 0.87, 0.54, 1.28, 0x34434b);
+  g.beam(-2, 0, 4.08, 0, 0, 3.72, 0.12, buff);
+  g.beam(0, 0, 3.72, 2, 0, 4.08, 0.12, buff);
+  for (let i = -2; i < 3; i++) g.box(i * 0.65, 0, 3.58 + Math.abs(i) * 0.13, 0.17, 0.06, 0.34, white);
+  const hut = f.offset(4.5, -20.8, -3.67);
+  hut.box(0, 0, 1.36, 2.61, 2.41, 2.72, wood);
+  for (const d of [-1, 1]) hut.beam(0, 0, 3.38, d * 1.86, 0, 2.47, 3.37, 0x874237, 0.28);
+  for (const d of [-1, 1]) {
+    for (let i = 0; i < 5; i++) lantern(f.offset(d * 2.62, 13.79 + i * 5.1, -0.89));
+    for (let i = 0; i < 9; i++) f.tree(d * (5.9 + (i % 3)), 14 + i * 3.89, -1, 11 + ((i * 7) % 8), i % 2);
+  }
+}
+
 export function shrineGate(p, s, side) {
   const f = p.at(s, side * 36, -1, 1.19);
   gate(f, 1.36);
@@ -81,6 +120,7 @@ export function matcha(p) {
   // Narrow rows clipped into rounded hedges, with reed shade frames.
   for (const side of [-1, 1]) {
     for (let j = 0; j < 20; j++) {
+      if (p.byRoad(4 + j * 8, side < 0 ? 20 : 14)) continue;
       const f = p.at(4 + j * 8, side * 27, -0.96);
       for (let k = -1; k <= 1; k++) {
         const x = k * 2.54;

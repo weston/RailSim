@@ -13,7 +13,7 @@ export const north = {
     sights:[[32,'reedIsland',-1],[66,'approachLights',-1],[74,'jet'],[86,'controlTower',-1],[87,'apron',1]],
   },
   7: { // The brick station at Fukaya framed by long rows of green onions.
-    focus:.69,
+    focus:.69, crossing:[39,'leeks','onions',-1],
     bends:[[17,-6,9],[26,7,4],[43,-10,0],[57,3,7],[72,10,0],[85,-8,-4]],
     places:[[0,'city'],[9,'homes'],[24,'fields'],[35,'leeks'],[52,'bricktown'],[65,'leeks'],[76,'river'],[84,'village'],[94,'town']],
     sights:[[31,'windbreak',1],[44,'polyhouse',-1],[59,'brickStation',-1],[69,'polyhouse',1]],
@@ -55,7 +55,7 @@ export const north = {
     sights:[[18,'pineRock',-1],[24,'pineRock',1],[28,'pineRock',-1],[42,'beacon',-1],[48,'seaRocks',-1],[67,'furnaces',-1],[74,'seaCrane',-1],[90,'flyover']],
   },
   14: { // Sorachi. Shelterbelts give way to a sea of flowers at Takikawa.
-    focus:.61,
+    focus:.61, crossing:[52,'canola','tractor',-1],
     bends:[[16,-7,5],[30,3,-7],[43,8,2],[53,2,0],[66,2,0],[78,-11,10],[89,4,-5]],
     places:[[0,'city'],[9,'homes'],[23,'fields'],[34,'grain'],[43,'canola'],[55,'river'],[62,'canola'],[75,'cedars'],[78,'mirrorPond'],[85,'kitasaito'],[94,'town']],
     sights:[[27,'windbreak',-1],[38,'elevators',-1],[47,'tractor',1],[68,'tractor',-1],[76,'windbreak',1],[89,'topiary',-1]],
@@ -64,6 +64,7 @@ export const north = {
   },
   15: { // Soya. Wide, open Sarobetsu with a last glimpse of the coast.
     focus:.81, bearing:171, peak:'rishiri', single:true, unwired:[8,100],
+    crossing:[55,'bales','milk',-1],
     bends:[[16,-5,10],[27,13,19],[40,-14,-17],[56,3,-7],[70,4,0],[82,-8,2],[90,-6,-3]],
     places:[[0,'town'],[9,'fields'],[17,'cedars'],[26,'snowFence'],[37,'forest'],[47,'bales'],[59,'plain'],[76,'northCoast'],[91,'hamlet']],
     sights:[[21,'timberStacks',-1],[32,'boreHood'],[52,'hay',-1],[64,'farmPond',1],[70,'windTurbines',-1],[81,'windTurbines',-1],[86,'breakwater',1]],
