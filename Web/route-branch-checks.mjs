@@ -1,10 +1,11 @@
-// Check the two moving branch services independently of their positioning
+// Check the moving branch services independently of their positioning
 // functions. Read rail heads and cars from the rendered buffers.
 import assert from 'node:assert/strict';
 import * as T from 'three';
 import { woodland } from './woodland.js';
 import { waysideKit } from './wayside-kit.js';
 import { switchback } from './wayside-obasute.js';
+import { turntable } from './wayside-tadotsu.js';
 import { airportSpur } from './wayside-hineno.js';
 
 const scratch = new T.Vector3();
@@ -84,10 +85,46 @@ function checkSwitchback(kit, reverse) {
   });
 }
 
+function checkTurntable(kit, reverse) {
+  const group = new T.Group();
+  const road = (group.userData.road = new Float32Array(1 + 21 * 6));
+  for (let i = 0; i <= 20; i++) road.set([8 * i, 0, 0, 0, 1, 0], 1 + 6 * i);
+  const plot = kit.plot(
+    group,
+    reverse ? 8 : 1,
+    { tracks: 2, km: 1.6, seed: 42, reverse, scenery: { sections: Array(10).fill('tadotsu') } },
+    true,
+  );
+  turntable(plot, 48, -1);
+  plot.finish();
+  const [bridge] = group.children.filter((obj) => obj.isGroup);
+  const pivot = bridge.position.clone();
+  const rotate = group.userData.motion[0];
+  const centre = plot.travel(48) - 98;
+  let previous;
+  for (let s = -225; s <= 225; s++) {
+    rotate(0, centre + s);
+    group.updateMatrixWorld();
+    assert.equal(bridge.position.distanceTo(pivot), 0, 'turntable changed pivot');
+    const yaw = bridge.rotation.z - (reverse ? Math.PI : 0);
+    if (s % 225 === 0) assert.ok(Math.abs(yaw - ((1 + s / 225) * Math.PI) / 2) < 1e-6, 'table missed a lead');
+    if (previous !== undefined)
+      assert.ok(yaw >= previous && yaw - previous < 0.012, 'discontinuous turntable');
+    previous = yaw;
+    const bounds = new T.Box3().setFromObject(bridge);
+    const clearance = reverse ? bounds.min.y - 12 : -bounds.max.y;
+    assert.ok(clearance > 7, 'rotating car outside the yard');
+  }
+  group.traverse((mesh) => {
+    if (mesh.isInstancedMesh) mesh.dispose();
+  });
+}
+
 export function checkBranches() {
   const kit = waysideKit(woodland(null));
   for (const reverse of [false, true]) {
     checkSwitchback(kit, reverse);
+    checkTurntable(kit, reverse);
     const group = new T.Group();
     const road = (group.userData.road = new Float32Array(1 + 21 * 6));
     for (let i = 0; i <= 20; i++) road.set([8 * i, 0, 0, 0, 1, 0], 1 + i * 6);

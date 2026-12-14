@@ -3,7 +3,7 @@ export const inland = {
     focus:.56, bearing:169,
     bends:[[12,-7,4],[25,4,-9],[39,-10,6],[48,3,1],[56,9,14],[67,8,-4],[78,-8,5],[88,6,-5]],
     places:[[0,'town'],[8,'tadotsu'],[17,'fields'],[24,'iyoSea'],[39,'paper'],[54,'tunnel'],[61,'citrus'],[69,'river'],[78,'katsuyama'],[92,'town']],
-    sights:[[13,'switchback',-1],[29,'pineRock',-1],[35,'inlandShip',-1],[47,'mill',-1],[66,'mikanHut',-1],[87,'matsuKeep',-1]],
+    sights:[[13,'turntable',-1],[29,'pineRock',-1],[35,'inlandShip',-1],[47,'mill',-1],[66,'mikanHut',-1],[87,'matsuKeep',-1]],
     // The locomotive emerges from the tunnel and passes the mill as the line straightens.
     meet:[48,'EF210'],
   },
@@ -11,7 +11,7 @@ export const inland = {
     focus:.53, single:true, unwired:[18,100],
     bends:[[14,-4,6],[22,-15,19],[33,6,8],[44,14,-12],[55,-7,9],[63,-12,21],[72,5,24],[83,11,-21],[90,-2,-11]],
     places:[[0,'town'],[9,'tadotsu'],[18,'forest'],[26,'tunnel'],[35,'oboke'],[54,'yoshino'],[62,'leftGorge'],[69,'tunnel'],[79,'terraces'],[90,'town']],
-    sights:[[13,'switchback',-1],[23,'rockNet',1],[39,'rapids',-1],[44,'gorgeBoat',-1],[50,'vineWalk',-1],[58,'carpStreamers',1],[65,'granite',1],[85,'paddyHut',-1]],
+    sights:[[13,'turntable',-1],[23,'rockNet',1],[39,'rapids',-1],[44,'gorgeBoat',-1],[50,'vineWalk',-1],[58,'carpStreamers',1],[65,'granite',1],[85,'paddyHut',-1]],
   },
   44: { // Hakubi. The Yakumo crosses and recrosses the Takahashi before Daisen.
     focus:.989, bearing:3, peak:'daisen',

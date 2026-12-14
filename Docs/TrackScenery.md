@@ -108,6 +108,12 @@ The [windscreen check](../Web/route-sight-checks.mjs) hides only the falling wat
 
 On Osaka → Nara, the last bend out of the Yamato gorge brings two groups of spotted deer into the cab window. A stag raises its head when a train draws near. On the return, watch the left fence as the line turns back to the river. The [Nara City deer photographs](https://narashikanko.or.jp/en/feature/deer) informed the spots, ears and forked antlers. The path of [Kasugataisha stone lanterns](https://narashikanko.or.jp/en/spot/detail_10058.html) runs behind the deer. This short ride brings the park and its festival lights up to the line. In Nara the [park is a walk from the station](https://www.japan.travel/en/spot/ma_150/).
 
+## Leaving Tadotsu on two different lines
+
+Watch the right-hand side after Takamatsu on the Yosan and Dosan rides. A green-striped railcar turns on the [Tadotsu workshop turntable](https://www.town.tadotsu.kagawa.jp/material/files/group/14/81768118.pdf). The rim, bridge and three leads use the [dimensions of the stone pit](https://japanheritage.jp/ja/kagawa/heritage/jr-tadotsu-station-turntable). The cab and gangway follow a [photograph of a single-ended KiHa 185](https://railf.jp/news/2018/06/08/140000.html). The rotation is timed to the passing train, inspired by [a recorded turnaround at Tadotsu](https://www.youtube.com/watch?v=yBgieCr4iTs).
+
+The [branch tests](../Web/route-branch-checks.mjs) check that the pivot stays put, the car stays in the yard and the rails line up at the beginning, middle and end of the turn. The two lines then separate towards the coast and the Yoshino gorge.
+
 ## Watch the local reverse at Obasute
 
 Coming from Matsumoto, look left above the descending railway. A two-car local runs past the footbridge, pauses on the headshunt, changes its lights and backs towards the platform. The benches face the other way, over the flooded terraces. These [views from the train and footbridge](https://www.rail-travel.net/archives/18522) show which side the station sits on and how the real switchback works. See also [JR East’s Obasute guide](https://www.jreast.co.jp/nagano/trip/obasute/).

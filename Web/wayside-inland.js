@@ -1,3 +1,4 @@
+import { turntable } from './wayside-tadotsu.js';
 import { hoist, hamamatsu, nagoya } from './wayside-tokaido.js';
 import {
   tadotsu,
@@ -115,6 +116,7 @@ export const inlandAreas = {
   yoshino,
 };
 export const inlandSights = {
+  turntable,
   hoist,
   distantGate,
   localService,

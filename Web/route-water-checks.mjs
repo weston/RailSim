@@ -96,6 +96,15 @@ export function waterfront(run) {
     for (const [i, site] of scenery.sights.entries()) {
       const cell = profile[Math.floor(site.at / 160)];
       if (site.kind === 'localService') localTrain(run, course, scenery, site.at);
+      if (site.kind === 'turntable') {
+        assert.equal(site.side, -1);
+        for (const edge of [-25, 25])
+          assert.equal(
+            scenery.sections[Math.floor((site.at + edge) / 160)],
+            'tadotsu',
+            'turntable outside works',
+          );
+      }
       if (site.kind === 'switchback') {
         assert.equal(site.side, 1, 'Obasute platforms are above the line on the left');
         for (const edge of [-96, 72]) {
