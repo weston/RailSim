@@ -198,10 +198,19 @@ try {
     check(core.command('factory', 0), 'Cannot open picker');
     check(!core.command('describe', 0) && !core.command('cycle', 1), 'Editor controls still active');
     let triangles = 0;
-    for (const [i, model] of core.catalogue().models.entries()) {
+    const roster = core.catalogue();
+    for (const [i, model] of roster.models.entries()) {
       check(core.command('select', i), 'Unknown model');
       const cars = core.assemble(0);
       check(cars.length === model.cars, 'Wrong count for ' + model.code);
+      if (roster.families[model.family] !== 'Steam') {
+        const { wiper, sweep } = cars[0];
+        check(wiper?.length === 13 && sweep.reach > 0, 'Missing sweep for ' + model.code);
+        check(sweep.top > sweep.bottom && Number.isFinite(sweep.offset), 'Invalid glass on ' + model.code);
+        const shape = (pose) => pose.map((part) => [part.id, part.vertices.length, part.indices.length]).join();
+        const start = shape(wiper[0]);
+        check(start.length && wiper.every((pose) => shape(pose) === start), 'Unmatched sweep on ' + model.code);
+      }
       if (['103', '201', '205', 'G1000', 'OM400', 'KiHa40', 'E233', 'E235'].includes(model.code)) {
         const { sign, wiper, sweep } = cars[0];
         check(sign && sign.destination.width > 0.5 && sign.number.width > 0.25, 'Missing route board');

@@ -194,6 +194,10 @@ static void checkExpress(Spec spec){
             };
             const auto p=at(0);
             V normal=(at(1)-p).cross(at(2)-p);
+            if(spec.series==Series::ShikiShima && p.z>spec.roof()-.127){
+                assert(normal.z>0.);
+                continue;
+            }
             if(std::abs(p.y)>1.647)continue;
             // Both halves must face the same way under two-sided lighting.
             assert(normal.x>0.);
@@ -267,15 +271,12 @@ static void checkFleet(){
         for(int cm:{s.minNose(),s.noseCm,s.maxNose()}){
             auto variation=s;variation.noseCm=cm;
             assert(valid(variation) && decode(encode(variation),read) && read==variation);
-            const bool express=id==Series::E259 || id==Series::Sunrise || id==Series::Rapit ||
-                id==Series::Laview || id==Series::Skyliner || id==Series::Saphir ||
-                id==Series::GSE || id==Series::VSE;
-            if(!variation.conventional() || variation.category()==Group::Local ||
-               (variation.locomotive() && !variation.steam()) || express)checkBlades(variation);
+            const bool express=variation.scenic() || id==Series::E259 || id==Series::Sunrise;
+            if(!variation.steam())checkBlades(variation);
             if(!variation.conventional())checkStreamliner(variation);
             if(express)checkExpress(variation);
             Seating seats;
-            auto body=buildCar(variation,Car::Lead,false,&seats);checkMesh(body);
+            auto body=buildCar(variation,Car::Lead,{.seats=&seats});checkMesh(body);
             if(variation.steam())checkSteamFace(variation,body);
             if(variation.locomotive() || variation.freight())assert(seats.empty());
             for(auto& a:seats){
@@ -310,8 +311,30 @@ static void checkFleet(){
             j.home();assert(j.train==variation && !j.onboard);
         }
         Seating seats(1);
+        if(s.freight()){
+            const bool powered=id==Series::M250;
+            assert(drivingCab(s,Car::Lead,true) && !drivingCab(s,Car::Coach,true));
+            assert(drivingCab(s,Car::Tail,false) && drivingCab(s,Car::Tail,true)==powered);
+            auto tail=buildCar(s,Car::Tail,{.seats=&seats,.oneWay=true});
+            checkMesh(tail);
+            assert(seats.empty());
+            assert(tail.meshes.contains(Glazing)==powered);
+            assert(buildCar(s,Car::Tail).meshes.contains(Glazing));
+            if(!powered){
+                // Two reflector faces, no spurious driver's desk or window
+                // over the brake deck. The first container clears the rail.
+                bool left=false,right=false;
+                for(auto& v:tail.meshes.at(Carmine).vertices)if(v.x< -s.length()){
+                    left|=v.y> .8;
+                    right|=v.y<-.8;
+                }
+                assert(left&&right);
+                for(auto& [key,piece]:tail.meshes)for(auto& v:piece.vertices)
+                    if(v.x< -s.length()+.916)assert(v.z<2.38);
+            }
+        }
         for(auto kind:{Car::Coach,Car::Tail}){
-            checkMesh(buildCar(s,kind,false,&seats));
+            checkMesh(buildCar(s,kind,{.seats=&seats}));
             assert(seats.empty()==(s.freight() || (s.series==Series::Sunrise && kind==Car::Coach)));
             for(auto& a:seats){
                 assert(a.position.x<0 && a.position.x>-s.length());

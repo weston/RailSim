@@ -11,7 +11,7 @@ clang++ -std=c++20 -O2 -Wall -Wextra -fobjc-arc -Wno-deprecated-declarations \
     -framework AVFoundation -o "$app/Contents/MacOS/kaitrain2"
 codesign --force -s - "$app"
 case "${1:-}" in
-  cards) RAIL_CARDS=1 RAIL_FLEET=1 "$app/Contents/MacOS/kaitrain2" --capture "Art/Fleet";;
+  cards) RAIL_CARDS=1 RAIL_FLEET=1 "$app/Contents/MacOS/kaitrain2" --capture "${2:-BuildLocal/MacCards}";;
   fleet) RAIL_FLEET=1 "$app/Contents/MacOS/kaitrain2" --capture "${2:-BuildLocal/Fleet}";;
   capture) "$app/Contents/MacOS/kaitrain2" --capture "${2:-BuildLocal/Shots}";;
   smoke)

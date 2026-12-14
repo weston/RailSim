@@ -1,5 +1,6 @@
 #include "Engines.h"
 #include "NumberPlate.h"
+#include "CabDetail.h"
 #include <algorithm>
 
 namespace rail {
@@ -55,6 +56,61 @@ void freightCollector(Model& m,double center,bool single){
 }
 namespace {
 
+// Exposed brake deck of the last flatcar. The end frame faces positive X
+// during construction. The complete wagon turns around with the tail.
+void brakeDeck(Model& m,const Spec& s){
+    drawgear(m,s);
+    m.box(Iron,{-.114,0,1.036},{.258,2.741,.267});
+    m.box(Alloy,{-.477,0,1.212},{.881,2.731,.031});
+    for(int i=0;i<15;i++)
+        m.box(Iron,{-.082-i*.054,0,1.229},{.013,2.644,.011});
+    m.box(Rubber,{.018,0,1.076},{.021,1.631,.204});
+    numberPlate(m,{.035,0,1.066},{1,0,0},{0,1,0},"107-28",.11,Shell,Iron,false);
+    // Bent yellow rail with broad corner radii, brackets and gussets.
+    auto bar=[&](V a,V b){m.tube(Yellow,a,b,.024,8);};
+    bar({-.166,-1.148,2.334},{-.166,1.148,2.334});
+    for(double side:{-1.,1.}){
+        double y=side*1.244;
+        auto bend=[&](double t){
+            return V{-.166,side*(1.148+.096*std::sin(t)),2.238+.096*std::cos(t)};
+        };
+        for(int i=0;i<5;i++)bar(bend(.1*pi*i),bend(.1*pi*(i+1)));
+        for(double dy:{side*.362,y}){
+            V bottom{-.166,dy,1.217};
+            bar(bottom,{-.166,dy,dy==y?2.25:2.334});
+            m.tube(Iron,bottom,bottom+V{0,0,.146},.044,9);
+            m.box(Alloy,bottom+V{0,0,.025},{.213,.122,.037});
+        }
+        // Corner steps open outwards to the track. No plate hides the hoses.
+        for(double dx:{-.144,-.794})
+            m.beam(Iron,{dx,y,1.057},{dx,1.457*side,.476},.057,.045);
+        for(double z:{.492,.771}){
+            m.box(Alloy,{-.472,1.457*side,z},{.703,.193,.042});
+            m.box(Yellow,{-.472,1.553*side,z},{.71,.021,.041});
+        }
+        const double disk=1.007*side;
+        m.box(Alloy,{-.074,disk,1.232},{.086,.092,.467});
+        m.tube(Iron,{-.107,disk,1.463},{-.012,disk,1.463},.196,28);
+        m.tube(Shell,{-.017,disk,1.463},{.003,disk,1.463},.19,28);
+        m.tube(Carmine,{0,disk,1.463},{.009,disk,1.463},.17,28);
+        for(double dz:{-.157,.157})
+            m.tube(Alloy,{.008,disk,1.463+dz},{.013,disk,1.463+dz},.009,6);
+        for(double z:{.989,1.095})for(double dy:{.892,1.196})
+            m.tube(Alloy,{.007,dy*side,z},{.035,dy*side,z},.019,6);
+    }
+    // Hand wheel on the inward side of the rail, with an exposed shaft.
+    m.box(Iron,{-.175,.358,1.991},{.117,.224,.321});
+    m.tube(Alloy,{-.387,.357,1.992},{-.085,.357,1.992},.05);
+    m.tube(Seal,{-.201,.351,1.228},{-.201,.351,1.902},.045);
+    V hub{-.362,.357,1.992};
+    auto rim=[&](int i){
+        return hub+V{0,.216*std::sin(i*pi/10),.216*std::cos(i*pi/10)};
+    };
+    for(int i=0;i<20;i++)m.tube(Yellow,rim(i),rim(i+1),.018,6);
+    for(int i=0;i<5;i++)m.tube(Yellow,hub,rim(i*4),.013,6);
+    m.tube(Iron,rim(0),rim(0)-V{.124,0,0},.022,8);
+}
+
 void bay(Model& m,const Spec& s,double start,double end){
     double span=end-start,x=-(start+end)*.5;
     m.box(Body,{x,0,2.417},{span,3.228,2.399});
@@ -95,7 +151,7 @@ void bay(Model& m,const Spec& s,double start,double end){
     m.box(Alloy,{-s.nose()-.043,0,.899},{2.871,2.562,.108});
 }
 
-void container(Model& m,double cx,double size,bool parcel,int i){
+void container(Model& m,double cx,double size,bool parcel,int i,bool exposed){
     const Surface color=parcel?Blue:i==2?Shell:i==1?Roof:Carmine;
     const Surface frame=parcel?Body:i==2?Zinc:color;
     double half=size*.5;
@@ -167,6 +223,37 @@ void container(Model& m,double cx,double size,bool parcel,int i){
     }
     for(double dx=-half+.27;dx<half-.11;dx+=.289)
         m.box(frame,{cx+dx,0,3.613},{.077,2.271,.031});
+    if(!exposed)return;
+    // The outward-facing doors warrant their own seals and locks. Avoid
+    // repeating hidden hardware between adjacent containers.
+    const double x=cx+half;
+    m.box(Rubber,{x+.032,0,2.409},{.027,.058,2.231});
+    for(double z:{1.27,3.547})m.box(frame,{x+.011,0,z},{.073,2.418,.102});
+    for(double side:{-1.,1.}){
+        m.box(Rubber,{x+.012,1.123*side,2.4},{.032,.033,2.252});
+        m.box(frame,{x+.044,1.177*side,2.4},{.076,.092,2.252});
+        for(double z:{1.419,2.387,3.352}){
+            m.box(Alloy,{x+.063,1.068*side,z},{.035,.246,.065});
+            m.tube(Iron,{x+.092,1.121*side,z-.063},{x+.092,1.121*side,z+.063},.029,8);
+        }
+        for(double y:{.267*side,.941*side}){
+            m.tube(Alloy,{x+.057,y,1.306},{x+.057,y,3.514},.025,8);
+            for(double z:{1.374,2.428,3.399})
+                m.box(Iron,{x+.081,y,z},{.036,.113,.065});
+            double far=y+(std::abs(y)<.3?.283:-.283)*side;
+            double z=std::abs(y)<.3?1.862:1.716;
+            m.beam(Alloy,{x+.071,y,z},{x+.126,far,z-.025},.03,.041);
+            m.box(Yellow,{x+.12,far,z-.033},{.055,.066,.113});
+        }
+        for(double dy:{.187,.386,.635,.831})
+            m.box(color,{x+.048,side*dy,2.36},{.023,.115,.497});
+    }
+    const auto ink=i==2?Blue:Shell;
+    numberPlate(m,{x+.046,.582,3.097},{1,0,0},{0,1,0},i==2?"20E":"20D",.144,ink,frame,false);
+    numberPlate(m,{x+.046,.582,2.927},{1,0,0},{0,1,0},"18452",.091,ink,frame,false);
+    m.box(Shell,{x+.05,-.605,3.041},{.024,.422,.312});
+    for(int j=0;j<5;j++)
+        m.box(Iron,{x+.066,-.605,3.143-j*.045},{.009,.352-.016*j,j?.018:.032});
 }
 }
 
@@ -189,7 +276,9 @@ void freightBed(Model& m,const Spec& s,double start,bool trailer){
         m.box(Iron,{-end+.051,0,.869},{.442,.354,.329});
         m.box(Seal,{-end-.032,0,.819},{.299,.52,.303});
     }
-    if(!start){
+    const bool last=trailer && !start;
+    if(last)brakeDeck(m,s);
+    else if(!start){
         m.box(Iron,{-.066,0,.853},{.372,.44,.328});
         m.box(Seal,{.023,0,.821},{.206,.562,.316});
     }
@@ -200,9 +289,16 @@ void freightBed(Model& m,const Spec& s,double start,bool trailer){
             m.tube(Alloy,{cx,y,.724},{cx,y+.057,.724},.249,12);
     }
     int count=parcel?(motor?1:2):std::clamp(int(span/3.827),1,5);
-    double pitch=(span-.466)/count;
-    for(int i=0;i<count;i++)
-        container(m,-start-.233-(i+.5)*pitch,pitch-.162,parcel,i);
+    const double first=start+(last?.98:.233);
+    double pitch=(end-.233-first)/count;
+    // Give each service its own load order. Keep a light or slate end
+    // behind the two red reflector discs on the trailing wagon.
+    const int order=s.series==Series::EF210?0:s.series==Series::EH500?1:3;
+    for(int i=0;i<count;i++){
+        int index=(i+order)%5;
+        if(last)index=(i+(s.series==Series::EH500?1:2))%5;
+        container(m,-first-(i+.5)*pitch,pitch-.162,parcel,index,last&&!i);
+    }
     for(int k:{-1,1}){
         double y=k*1.334;
         m.box(Iron,{x,y,1.093},{span,.102,.176});
@@ -221,7 +317,7 @@ void freightBed(Model& m,const Spec& s,double start,bool trailer){
         }
         for(double pos:{from,to})m.beam(Iron,{-pos,y,.534},{-pos+(pos==from?.54:-.54),y,.974},.119,.162);
         for(int i=0;i<count;i++){
-            double x=-start-.233-(i+.5)*pitch;
+            double x=-first-(i+.5)*pitch;
             for(double side:{-.467,.467})m.box(Yellow,{x+side*pitch,k*1.361,1.156},{.15,.092,.089});
         }
         m.box(Shell,{-end+.648,k*1.396,1.087},{.806,.019,.116});

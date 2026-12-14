@@ -5,12 +5,12 @@ using enum Series;
 double Window::lower(double y)const{
     const double v=std::min(std::abs(y),width);
     const double edge=corner>0.?corner*round(unit(1.-(width-v)/corner)):0.;
-    return bottom+lowerCurve*v*v/(width*width)+edge;
+    return bottom+lowerCurve*v*v/(width*width)+edge+std::max(0.,v-lowKnee)*lowSlope;
 }
 double Window::upper(double y)const{
     const double v=std::min(std::abs(y),width);
     const double edge=corner>0.?corner*round(unit(1.-(width-v)/corner)):0.;
-    return top+upperCurve*v*v/(width*width)-edge;
+    return top+upperCurve*v*v/(width*width)-edge+std::max(0.,v-highKnee)*highSlope;
 }
 double Hull::roof(double y)const{
     return height-.36+.36*std::sqrt(std::max(0.,1.-std::pow(y/1.65,6)));
@@ -60,6 +60,26 @@ V Hull::point(double y,double z,double raise)const{
         case VSE:
             x=.149*lip+1.098*arc(y)+.598*ease((z-1.326)/2.326)
                 +.375*length*ease((z-2.621)/2.157)+.166*cheek*ease((2.-z)/1.11);
+            break;
+        case Hinotori:
+            x=.286*lip+.107*y*y+.735*arc(y,1.179)+.447*length*ease((z-1.546)/2.879)
+                +.243*ease((cheek-1.186)/.469)*ease((z-1.446)/2.427);
+            break;
+        case Shimakaze:
+            // A pair of folded cheeks meet a shallow central bay.
+            x=.029*cheek+.649*std::max(0.,cheek-.659)+.095*arc(y,1.491)
+                +.093*std::max(z-1.,0.)+.149*length*ease((z-1.631)/2.587)+.116*lip;
+            break;
+        case Spacia:
+            x=.026*y*y+.551*arc(y,1.215)+.499*length*ease((z-1.237)/2.948)+.024*lip;
+            break;
+        case ShikiShima:
+            x=.031*y*y+.349*arc(y,1.32)+.104*length*ease((z-1.511)/2.763)
+                +.057*lip+.318*ease((z-3.474)/.564);
+            break;
+        case Mizukaze:
+            x=.184*lip+.829*arc(y)+.138*ease((z-1.69)/1.076)
+                +.413*length*ease((z-2.702)/1.792)+.126*y*y;
             break;
         default:x=.075*y*y+.419*arc(y,1.29)+.061*lip;break;
     }
@@ -172,6 +192,11 @@ void Hull::pilot(Model& m,double gap,Surface color,double sweep,double base,doub
             m.quad(Iron,a(0),b(0),b(0,.362),a(0,.362));
             if(i==0 && gap>0.)m.quad(Iron,a(0),a(1),a(1,.342),a(0,.362));
             if(i==17)m.quad(color,b(0),b(1),b(1,.384),b(0,.321));
+            if(id==Shimakaze && i>=2 && i<10){
+                V d{.009,0,0},e{.024,0,0};
+                m.quad(Seal,a(.579)+d,b(.579)+d,b(.842)+d,a(.842)+d);
+                if(i>=3 && i<8)m.quad(Carmine,a(.648)+e,b(.648)+e,b(.728)+e,a(.728)+e);
+            }
         }
         m.box(Shadow,{-.586,k*.476,.654},{.169,.415,.58});
     }
@@ -182,9 +207,11 @@ void Hull::shell(Model& m,Window front,Surface skin,Surface roofMat,Window lower
     // watertight. The values at the edges cluster around the corner radii.
     std::vector<double> stations;
     for(int i=0;i<=26;i++)stations.push_back(1.65*std::sin(pi*i/52.));
+    if(id==Shimakaze)stations.push_back(.659);
     for(auto window:{front,lower}){
         if(window.width==0.)continue;
         stations.push_back(window.width);
+        for(double knee:{window.lowKnee,window.highKnee})if(knee>0.)stations.push_back(knee);
         if(window.post>0.)stations.push_back(window.post);
         if(window.corner>0.)for(double a:{0.,.472,.793,.949})
             stations.push_back(window.width-window.corner*(1.-a));
@@ -234,7 +261,8 @@ void Hull::shell(Model& m,Window front,Surface skin,Surface roofMat,Window lower
                 }
                 start=high;finish=highB;
             }
-            band(skin,start,roof(a),finish,roof(b),9,true);
+            Surface cap=id==Shimakaze?Paint:id==ShikiShima?Seal:skin;
+            band(cap,start,roof(a),finish,roof(b),9,true);
             V p=point(a,roof(a)),q=point(b,roof(b));
             auto n=[&](double y){
                 return V{0,.66*std::pow(y/1.65,5),(roof(y)-height+.36)/.36}.unit();
@@ -254,11 +282,15 @@ void Hull::shell(Model& m,Window front,Surface skin,Surface roofMat,Window lower
             if(k<0)m.quad(mat,a,b,c,d);else m.quad(mat,d,c,b,a);
         };
         auto endGlass=[&](Window w,double colorStart){
-            const double z=w.lower(1.65),h=std::min(w.upper(1.65),roof(1.65)-.061);
+            const double z=id==Spacia?2.103:id==Shimakaze?1.984:w.lower(1.65);
+            const double h=id==Spacia?3.297:std::min(w.upper(1.65),roof(1.65)-.061);
             double rise=std::min(.23,(h-z)*.38);
             double a=.064,b=.812;
             if(id==E259 || id==Sunrise){a=.043;b=.755;}
             if(id==GSE || id==VSE){a=.026;b=.941;}
+            if(id==Spacia){a=.045;b=.911;rise=.018;}
+            if(id==Mizukaze || id==ShikiShima){a=.04;b=.901;rise=.042;}
+            if(id==Shimakaze){a=.045;b=.866;rise=.019;}
             for(int j=0;j<4;j++){
                 double t=j==0?0.:j==1?a:j==2?(a+b)/2:b;
                 double u=j==0?a:j==1?(a+b)/2:j==2?b:1.;
@@ -271,7 +303,8 @@ void Hull::shell(Model& m,Window front,Surface skin,Surface roofMat,Window lower
                 bool pane=j==1||j==2;
                 for(int i=0;i<8;i++){
                     auto q=[&](double v,int step){return side(v,std::lerp(sill(v),h,step/8.));};
-                    plate(pane?Glazing:skin,q(t,i),q(t,i+1),q(u,i+1),q(u,i));
+                    Surface end=id==Shimakaze?Paint:id==Hinotori?Seal:skin;
+                    plate(pane?Glazing:end,q(t,i),q(t,i+1),q(u,i+1),q(u,i));
                     if(j==1)for(double v:{a,b})m.beam(Seal,q(v,i),q(v,i+1),.035,.054);
                 }
                 if(pane){
@@ -285,7 +318,7 @@ void Hull::shell(Model& m,Window front,Surface skin,Surface roofMat,Window lower
         low=endGlass(front,low);
         for(int i=0;i<9;i++){
             double a=std::lerp(low,roof(1.65),i/9.),b=std::lerp(low,roof(1.65),(i+1)/9.);
-            plate(skin,side(0,a),side(0,b),side(1,b),side(1,a));
+            plate(id==Shimakaze?Paint:id==Hinotori?Seal:skin,side(0,a),side(0,b),side(1,b),side(1,a));
         }
     }
 }
@@ -323,6 +356,11 @@ WiperSweep expressGlass(const Spec& s){
         case Series::Laview:return {2.161,3.221,.451,true,.627};
         case Series::GSE:return {3.597,4.194,1.064,false};
         case Series::VSE:return {3.586,4.084,.889,false};
+        case Series::Hinotori:return {2.312,3.075,.86,false};
+        case Series::Shimakaze:return {2.024,3.227,.512,false};
+        case Series::Spacia:return {2.121,3.334,.702,false};
+        case Series::ShikiShima:return {2.532,3.442,.432,true,.564};
+        case Series::Mizukaze:return {3.234,3.938,.988,false};
         default:return {};
     }
 }
@@ -330,6 +368,9 @@ void expressFront(Model& m,const Spec& s,bool rear){
     express::Hull h(s);
     if(s.series==Series::Sunrise || s.series==Series::E259)express::highCab(m,h,rear);
     else if(s.series==Series::GSE || s.series==Series::VSE)express::romancecar(m,h,rear);
+    else if(s.series==Series::Hinotori || s.series==Series::Shimakaze || s.series==Series::Spacia)
+        express::faceted(m,h,rear);
+    else if(s.series==Series::Mizukaze || s.series==Series::ShikiShima)express::cruiseTrain(m,h,rear);
     else express::limitedExpress(m,h,rear);
 }
 }

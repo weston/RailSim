@@ -317,6 +317,9 @@ export async function createScene(canvas, core, catalog, progress, initial) {
     const entry = catalog.models[spec.series];
     const length = (entry.length - 0.55 * (entry.cars - 1)) / entry.cars;
     const manufacturing = !!latest.shift?.factory;
+    // On the Japan network a hauled set can end in a non-driving wagon.
+    // Its pose stream has no dial node. Rebuild on a move to/from Midori.
+    const oneWay = !!latest.shift;
     const scenicService = slot === 1 && !!latest.shift?.scenery?.meet;
     const shonan = !!latest.shift?.trip && entry.code === 'E233';
     let wiper, steam, sign;
@@ -416,6 +419,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
           .applyMatrix4(nodes[0].matrix)
           .applyAxisAngle(new T.Vector3(1, 0, 0), -Math.PI / 2),
       matches: (s) =>
+        oneWay === !!latest.shift &&
         scenicService === (slot === 1 && !!latest.shift?.scenery?.meet) &&
         destination === currentStop() &&
         manufacturing === !!latest.shift?.factory &&

@@ -25,7 +25,7 @@ All rail vehicles, buildings, track and landscape geometry are original procedur
 
 The original Aobane test sign and Midori Line signs for Aobane and Hinode use macOS system text drawing. Run Scripts/Sign.swift with Swift on macOS, passing Aobane, Midori or Hinode as the first argument to regenerate that PNG. No font files are bundled.
 
-Art/Fleet contains original thumbnails made with the kaitrain2 Mac renderer and a new C11 image from the browser game. [Model reference photographs](../Docs/Fleet.md) were used for visual comparison only. No reference photographs, operator logos or third-party train models are distributed.
+`Art/Fleet` contains 48 original WebGL game captures. [Model reference photographs](../Docs/Fleet.md) were used for visual comparison only. No reference photographs, operator logos or third-party train models are distributed.
 
 The expanded gallery uses the same original geometry and capture pipeline. The [fleet guide](../Docs/Fleet.md) links to design and photography references. The 35 additions use no downloaded train meshes, liveries, operator logos or sounds. Reference photographs are excluded from the app.
 
@@ -61,7 +61,7 @@ node Scripts/passenger-lod.mjs
 
 - `Highlands.bin` is a clipped and repacked elevation field from the same [Mapzen Terrarium release](https://registry.opendata.aws/terrain-tiles/) as the national grid. The [terrain credits](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) above also apply to this file. The twenty zoom 11 tiles cover the Fuji and Hakone area. The renderer computes snow cover, vegetation, atmosphere, local grades and track geometry. These details are artistic approximations.
 - `Canopy.webp` contains sixteen views rendered from four CC0 [Poly Haven](https://polyhaven.com/license) models. They are [Fir Tree 01](https://polyhaven.com/a/fir_tree_01), [Tree Small 02](https://polyhaven.com/a/tree_small_02), [Island Tree 02](https://polyhaven.com/a/island_tree_02) and [Shrub 01](https://polyhaven.com/a/shrub_01). `Tea.webp` layers leaves from the same shrub with baked contact shadows. These are visual stand-ins for local species.
-- `Spots/*.jpg` are captures of the kaitrain2 renderer on its own routes. The six `sky-*.jpg` weather previews show the E233 at 794 m on the short Tokyo shuttle. No third-party railway photographs are distributed.
+- `Spots/*.jpg` are captures of the kaitrain2 renderer on its own routes. The six `sky-*.jpg` weather previews show the E233 at the same point on the Tokyo shuttle. [Capture instructions](../Docs/Fleet.md#developer-checks) cover these, the two starter tickets and the fleet. No third-party railway photographs are distributed.
 
 The game reads the baked files locally. For an optional rebuild of the highland grid, create a Python 3 environment, install `pypng==0.20220715.0` and run `python Scripts/highlands.py`. Check `Art/SHA256SUMS` after downloading tiles. With the web dependencies installed, Node 22, curl and Chrome available, run `node Scripts/canopy.mjs`. It caches about 190 MB of source glTF meshes and maps in `BuildLocal/botany`. `Scripts/canopy.json` lists file URLs, range offsets and SHA-256 checksums. Rendered pixels can vary by GPU and browser version.
 

@@ -1,6 +1,10 @@
 # kaitrain2 fleet guide
 
-![Model picker in the Mac player](Captures/FleetUI.png)
+| [E5 Hayabusa](../Art/Fleet/E5.jpg) | [C62](../Art/Fleet/C62.jpg) | [JR E235](../Art/Fleet/E235.jpg) |
+|---|---|---|
+| ![E5 among the orchards](../Art/Fleet/E5.jpg) | ![C62 at speed](../Art/Fleet/C62.jpg) | ![E235 in Tokyo](../Art/Fleet/E235.jpg) |
+| [Nankai Rapi:t](../Art/Fleet/Rapit.jpg) | [Twilight Express Mizukaze](../Art/Fleet/87.jpg) | [DD51](../Art/Fleet/DD51.jpg) |
+| ![Rapi:t portholes](../Art/Fleet/Rapit.jpg) | ![Mizukaze observation deck](../Art/Fleet/87.jpg) | ![DD51 hauling containers](../Art/Fleet/DD51.jpg) |
 
 In the default browser game, **Train shop** lets you compare speeds, buy a train and watch its assembly. Pick a start and destination, then tap the train on the ticket to choose from your collection. Every train can use every open route.
 
@@ -104,9 +108,9 @@ The [Tokyo Metro design notes](https://www.tokyometro.jp/corporate/enterprise/pa
 | 32 | [Nankai 50000 Rapi:t](../Art/Fleet/Rapit.jpg) | Blue nose with a polished crest, portholes and stacked lamps |
 | 33 | [Odakyu 70000 Romancecar GSE](../Art/Fleet/GSE.jpg) | Red observation lounge, lights between decks and a raised driving cab |
 | 34 | [Odakyu 50000 Romancecar VSE](../Art/Fleet/VSE.jpg) | White sweep, vermilion line and a low cluster of four lamps |
-| 35 | [Kintetsu 80000 Hinotori](../Art/Fleet/K80000.jpg) | Deep red shell and diagonal lamps |
-| 36 | [Kintetsu 50000 Shimakaze](../Art/Fleet/K50000.jpg) | Faceted screen and blue lower band |
-| 37 | [Tobu N100 Spacia X](../Art/Fleet/N100.jpg) | Hexagonal side apertures |
+| 35 | [Kintetsu 80000 Hinotori](../Art/Fleet/K80000.jpg) | Deep red shell and two rows of individual lamps |
+| 36 | [Kintetsu 50000 Shimakaze](../Art/Fleet/K50000.jpg) | Faceted glass, Y-shaped posts and blue upper body |
+| 37 | [Tobu N100 Spacia X](../Art/Fleet/N100.jpg) | Tapered windshield and hexagonal side windows |
 | 38 | [Seibu 001 Laview](../Art/Fleet/001.jpg) | Silver rounded face, tall windows and yellow upholstery |
 | 39 | [Keisei AE Skyliner](../Art/Fleet/AE.jpg) | Indigo arrowhead around four center lamps |
 | 40 | [JR E261 Saphir Odoriko](../Art/Fleet/E261.jpg) | White windscreen surround, low lamp clusters and turquoise belt |
@@ -118,8 +122,8 @@ Use the operator or nickname to distinguish the three 50000 models. Try “Nanka
 | ID | Luxury and sleeper | Detail |
 | ---: | --- | --- |
 | 41 | [Seven Stars in Kyushu](../Art/Fleet/Stars.jpg) | Burgundy engine and table lamps in the coaches |
-| 42 | [Train Suite Shiki-shima](../Art/Fleet/E001.jpg) | Champagne paint and angled window openings |
-| 43 | [Twilight Express Mizukaze](../Art/Fleet/87.jpg) | Green end, brass observation rail and high lights |
+| 42 | [Train Suite Shiki-shima](../Art/Fleet/E001.jpg) | Champagne paint, two glazed roof panels and vertical lamp banks |
+| 43 | [Twilight Express Mizukaze](../Art/Fleet/87.jpg) | Five sweeping rails around the observation deck and four low lights |
 
 These join the existing 285 Sunrise Express. The [Japan National Tourism Organization overview](https://www.japan.travel/en/experiences-in-japan/2913/) gives context for the luxury trains. The game uses compact interiors with shared seating systems.
 
@@ -132,11 +136,15 @@ These join the existing 285 Sunrise Express. The [Japan National Tourism Organiz
 
 On a [company freight service](Captures/CargoUI.png), waiting goods and shipments use tonnes. The two towns generate goods independently of passengers. A shipment pays ¥950 per tonne upon arrival. The fare buttons affect passenger services only. A heavier load increases moving mass. **Crew seat** looks out from the engine. Containers remain on the wagons as the load counter changes. References include [Japan's transport ministry](https://www.mlit.go.jp/tetudo/tetudo_tk2_000022.html), the [JR Freight overview](https://www.carecprogram.org/uploads/2015-RWG-Meeting-P15_-JR-Freight_KNishimura_EN.pdf#page=16) and [DD51 photos](https://www.kanorail.com/DD51/DD51.htm).
 
-Look along the cooling vents on the [EF210](https://kanorail.com/EF210/EF210.htm), the joint between the two halves of the [EH500](https://kanorail.com/EH500/EH500.htm#EH500_21) and the walkways around the DD51’s long hoods. The [M250](https://railf.jp/news/2023/01/09/180000.html) carries parcel boxes on the power cars too. All four share open freight decks with locking corners, brake equipment and couplers. The game uses short driving trailers on locomotive-hauled sets to let you drive back.
+Look along the cooling vents on the [EF210](https://kanorail.com/EF210/EF210.htm), the joint between the two halves of the [EH500](https://kanorail.com/EH500/EH500.htm#EH500_21) and the walkways around the DD51’s long hoods. On the Japan routes, follow the containers to the rear and look for a hand wheel, steps and two red discs. The end deck draws from [photographs of a Koki flatcar](https://www.ku-ma.net/railroad/20130505/KOKI104.html) and [Koki 107 marker and handbrake references](https://ngauge.jp/wp-content/uploads/2022/12/10-1796_koki106_107_nojrlogo.pdf#page=1). The [M250](https://railf.jp/news/2023/01/09/180000.html) carries parcel boxes on its power cars and keeps both cabs. The Midori shuttle uses short driving trailers on locomotive-hauled sets so you can change ends and drive back.
 
 The [Seven Stars](https://railf.jp/news/2013/09/13/112000.html) locomotive has a wine-coloured body, a tapered grille, gold lamp bezels and a seven-point star. Its access doors have their own handrails and steps.
 
 The [GSE](https://railf.jp/news/2020/03/05/003000.html) and [VSE](https://railf.jp/news/2023/12/11/050500.html) have two levels of glass at each end. From outside you can look into the lower lounge. The single wiper clears the raised driving window in the browser game.
+
+The light panels of the [Hinotori](https://railf.jp/news/2020/06/03/000000.html) and [Spacia X](https://railf.jp/news/2023/04/24/123000.html) follow the slope of their respective cabs. Compare them with the two small pairs of lights tucked into the [Shimakaze](https://railf.jp/news/2023/05/17/112000.html) cheeks.
+
+Look down on [Shiki-shima](https://railf.jp/news/2017/05/02/163000.html) in Fly view to see the two roof lights. On [Mizukaze](https://railf.jp/news/2026/03/11/010000.html), you can follow the metal rails around the observation deck all the way back to the side windows.
 
 ## Things to try
 
@@ -147,4 +155,6 @@ The [GSE](https://railf.jp/news/2020/03/05/003000.html) and [VSE](https://railf.
 
 ## Developer checks
 
-Run `Scripts/test.sh` to exercise all models at their shortest, standard and longest front lengths. `Scripts/mac.sh smoke` checks the gallery, isolated save files, boarding and driving in the app. `Scripts/mac.sh fleet` renders exteriors, cab views and selected interior views into BuildLocal/Fleet. After visual review, `Scripts/mac.sh cards` regenerates the 48 JPEGs under Art/Fleet. Rebuild the app to bundle the new pictures.
+Run `Scripts/test.sh` to exercise all models at their shortest, standard and longest front lengths. `Scripts/mac.sh smoke` checks the gallery, isolated save files, boarding and driving in the app. `Scripts/mac.sh fleet` renders exteriors, cab views and selected interior views into BuildLocal/Fleet. `Scripts/mac.sh cards` writes native comparison shots to BuildLocal/MacCards.
+
+To refresh the shop, starter tickets and weather tiles, run `Scripts/web.sh build` and `node Web/fleet-captures.mjs` with Chrome installed. Inspect the in-game captures in `BuildLocal/fleet` for scenery in front of the camera. Use `ONLY=E5,C62` on both Node commands to restrict a refresh to particular images. Once reviewed, `node Web/fleet-captures.mjs --write` copies the approved files into Art and updates their checksums. Rebuild the game to include them.

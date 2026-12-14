@@ -46,9 +46,8 @@ void buildNose(Model& m,const Spec& spec,bool rear,bool animatedWiper){
     if(spec.series==Series::E233 || spec.series==Series::E235)commuterFront(m,spec,rear);
     else if(spec.category()==Group::Local)localFront(m,spec,rear);
     else if(spec.locomotive() && !spec.steam())powerCab(m,spec,rear);
-    else if(expressGlass(spec).reach>0.)expressFront(m,spec,rear);
-    else if(spec.scenic())buildPanorama(m,spec,rear);
     else if(spec.steam())heritage(m,spec,rear);
+    else if(spec.conventional())expressFront(m,spec,rear);
     else shinkansen(m,spec,rear);
     if(!animatedWiper)buildWiper(m,spec,-1);
 }
