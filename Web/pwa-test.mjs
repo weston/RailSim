@@ -51,6 +51,8 @@ for (const engine of [chromium, webkit]) {
     assert.ok(stored.some((v) => v.endsWith('core.wasm')));
     assert.ok(stored.some((v) => v.endsWith('Art/Seto.bin')));
     assert.ok(stored.some((v) => v.endsWith('Art/Travellers.bin')));
+    for (const file of ['Daylight.bin', 'Clothes.bin', 'Faces.bin', 'inflate.js'])
+      assert.ok(stored.some((v) => v.endsWith('/' + file)));
     assert.ok(stored.some((v) => v.endsWith('production.js')));
     assert.ok(!stored.some((v) => v.endsWith('.mp4')));
     assert.ok(stored.some((v) => v.endsWith('Art/Spots/seto.jpg')));

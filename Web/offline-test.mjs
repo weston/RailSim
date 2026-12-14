@@ -15,6 +15,11 @@ for (const engine of [chromium, webkit]) {
       viewport: { width: 1180, height: 780 },
     });
     await page.route(/^https?:/, (route) => route.abort());
+    // Verify the embedded decoder without native stream support as well.
+    if (engine === webkit)
+      await page.addInitScript(() =>
+        Object.defineProperty(window, 'DecompressionStream', { value: undefined }),
+      );
     await monitorBank(page);
     const errors = [];
     page.on('pageerror', (error) => {

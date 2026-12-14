@@ -43,9 +43,13 @@ if [[ "$mode" == package || "$mode" == profile || "$mode" == test* || "$mode" ==
     rm -f "$out"/Art/tree_small_02_leaves_*.jpg "$out/Art/Panel.png"
     cp Art/Fleet/*.jpg "$out/Art/Fleet/"
     three=Web/node_modules/three
-    cp "$three"/build/three.{module,core}.min.js "$three"/examples/jsm/loaders/HDRLoader.js "$out/vendor/"
+    cp "$three"/build/three.{module,core}.min.js "$out/vendor/"
+    cp Web/node_modules/fflate/LICENSE "$out/vendor/FFLATE-LICENSE.txt"
     cp "$three"/LICENSE "$out/vendor/THREE-LICENSE.txt"
     cp Web/*.js Web/*.css Web/index.html Web/*.webmanifest Web/icon-*.png "$out/"
+    node Web/assets-build.mjs
+    # Publish only the verified packed versions and remove the former web loader.
+    rm -f "$out"/Art/{Commuters.bin,Outfits.bin,sky.hdr} "$out/vendor/HDRLoader.js"
     node Web/client-build.mjs
     node Web/offline-build.mjs
     touch "$out/.built"

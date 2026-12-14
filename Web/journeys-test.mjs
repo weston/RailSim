@@ -60,7 +60,7 @@ async function journeys(browser, url, engine, full) {
       'elevation.js',
       'japan.js',
       'three.module.min.js',
-      'sky.hdr',
+      'Daylight.bin',
     ])
       assert.ok(!requests.has(file), 'Loaded before driving: ' + file);
     assert.equal(fresh.cash, 0);
