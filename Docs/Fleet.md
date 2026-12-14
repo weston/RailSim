@@ -1,6 +1,10 @@
 # kaitrain2 fleet guide
 
-![Model picker in the Mac player](Captures/FleetUI.png)
+| [E5 Hayabusa](../Art/Fleet/E5.jpg) | [C62](../Art/Fleet/C62.jpg) | [JR E235](../Art/Fleet/E235.jpg) |
+|---|---|---|
+| ![E5 among the orchards](../Art/Fleet/E5.jpg) | ![C62 at speed](../Art/Fleet/C62.jpg) | ![E235 in Tokyo](../Art/Fleet/E235.jpg) |
+| [Nankai Rapi:t](../Art/Fleet/Rapit.jpg) | [Twilight Express Mizukaze](../Art/Fleet/87.jpg) | [DD51](../Art/Fleet/DD51.jpg) |
+| ![Rapi:t portholes](../Art/Fleet/Rapit.jpg) | ![Mizukaze observation deck](../Art/Fleet/87.jpg) | ![DD51 hauling containers](../Art/Fleet/DD51.jpg) |
 
 In the default browser game, **Train shop** lets you compare speeds, buy a train and watch its assembly. Pick a start and destination, then tap the train on the ticket to choose from your collection. Every train can use every open route.
 
@@ -151,4 +155,6 @@ Look down on [Shiki-shima](https://railf.jp/news/2017/05/02/163000.html) in Fly 
 
 ## Developer checks
 
-Run `Scripts/test.sh` to exercise all models at their shortest, standard and longest front lengths. `Scripts/mac.sh smoke` checks the gallery, isolated save files, boarding and driving in the app. `Scripts/mac.sh fleet` renders exteriors, cab views and selected interior views into BuildLocal/Fleet. After visual review, `Scripts/mac.sh cards` regenerates the 48 JPEGs under Art/Fleet. Rebuild the app to bundle the new pictures.
+Run `Scripts/test.sh` to exercise all models at their shortest, standard and longest front lengths. `Scripts/mac.sh smoke` checks the gallery, isolated save files, boarding and driving in the app. `Scripts/mac.sh fleet` renders exteriors, cab views and selected interior views into BuildLocal/Fleet. `Scripts/mac.sh cards` writes native comparison shots to BuildLocal/MacCards.
+
+To refresh the shop, starter tickets and weather tiles, run `Scripts/web.sh build` and `node Web/fleet-captures.mjs` with Chrome installed. Inspect the in-game captures in `BuildLocal/fleet` for scenery in front of the camera. Use `ONLY=E5,C62` on both Node commands to restrict a refresh to particular images. Once reviewed, `node Web/fleet-captures.mjs --write` copies the approved files into Art and updates their checksums. Rebuild the game to include them.

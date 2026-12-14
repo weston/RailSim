@@ -1,0 +1,182 @@
+// Regenerate the shop photos from the same paused rides, lighting and
+// vehicle meshes as the playable game. No HUD, imported pictures or edits.
+// Run after Scripts/web.sh build. Review in BuildLocal before passing --write.
+import { createHash } from 'node:crypto';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { withGame } from './route-browser.mjs';
+
+const { OUT = 'BuildLocal/fleet', ONLY } = process.env;
+const select = ONLY?.split(',');
+const commit = process.argv.includes('--write');
+
+// Relative to the leading coupler, in metres. Distance, side, height,
+// distance back to the aim point, target height and horizontal field of view.
+const angles = {
+  dart: [6.52, 9.18, 2.41, 4.68, 1.84, 53],
+  fast: [7.89, 8.12, 2.83, 5.12, 1.82, 49],
+  low: [6.71, 8.76, 1.66, 4.09, 1.96, 55],
+  round: [6.88, 7.15, 2.22, 3.52, 1.91, 53],
+  face: [6.57, 5.08, 2.26, 2.86, 1.97, 57],
+  city: [5.82, 6.24, 1.85, 2.88, 1.973, 57],
+  high: [6.93, 6.84, 2.97, 3.12, 1.943, 54],
+  cabin: [6.56, 6.75, 2.07, 3.52, 2.07, 56],
+  steam: [6.59, 9.12, 1.679, 5.28, 2.177, 55],
+  stack: [7.15, 9.31, 2.65, 5.711, 2.211, 52],
+  heavy: [5.481, 8.9, 2.091, 4.61, 1.995, 53],
+  start: [6.982, 5.299, 1.751, 3.416, 1.913, 56],
+};
+
+// One frame per model. Route, percent along the line, camera and sky.
+// A leading minus in the camera name shoots from the other side. A
+// negative route number runs the service in the opposite direction.
+const shots = [
+  ['E5', 8, 64, 'dart'],
+  ['E6', 10, 66, '-dart'],
+  ['E7', 20, 62, 'low'],
+  ['N700S', 0, 45, 'dart'],
+  ['923', 27, 49, 'fast'],
+  ['0', 1, 42, '-round'],
+  ['500', 34, 56, 'low'],
+  ['E4', 17, 56, '-fast'],
+  ['E235', -2, 37, 'face'],
+  ['E233', 4, 22, '-city'],
+  ['E259', 6, 41, 'face'],
+  ['KiHa40', 16, 42, 'city', 1],
+  ['285', 44, 48, '-cabin', 1],
+  ['100', 48, 58, 'round'],
+  ['200', 9, 61, '-round', 5],
+  ['700', 0, 57, '-dart'],
+  ['800', 38, 48, 'round'],
+  ['E8', 8, 48, '-low'],
+  ['E3', 10, 27, 'round'],
+  ['E2', 18, 56, 'fast'],
+  ['D51', 24, 57, 'steam'],
+  ['C62', 13, 24, '-stack'],
+  ['C11', 50, 41, 'steam', 5],
+  ['C57', 21, 51, 'stack', 1],
+  ['C58', 9, 56, '-steam'],
+  ['8620', 37, 58, 'steam'],
+  ['9600', 14, 46, 'stack', 5],
+  ['103', 28, 62, 'face'],
+  ['201', -4, 39, '-city'],
+  ['205', -7, 43, 'high'],
+  ['G1000', -3, 46, 'city'],
+  ['OM400', -29, 48, '-city'],
+  ['Rapit', 31, 42, '-cabin'],
+  ['GSE', 1, 43, 'cabin'],
+  ['VSE', 5, 49, '-high'],
+  ['K80000', 29, 41, 'cabin'],
+  ['K50000', 30, 58, '-face'],
+  ['N100', 2, 23, 'city'],
+  ['001', 4, 58, '-high'],
+  ['AE', 6, 48, 'cabin'],
+  ['E261', 5, 39, 'high'],
+  ['Stars', 40, 28, '-cabin'],
+  ['E001', 11, 37, 'high'],
+  ['87', 46, 51, '-cabin'],
+  ['EF210', 33, 45, 'high'],
+  ['EH500', 11, 76, '-heavy'],
+  ['DD51', 16, 28, 'heavy'],
+  ['M250', 26, 27, '-heavy'],
+  ['shonan-yokohama', 1, 37, 'start', 1],
+  ['shonan-tokyo', -1, 43, 'start', 1],
+  ...Array.from({ length: 6 }, (_, sky) => ['sky-' + sky, 1, 37, 'start', sky]),
+];
+const planned = new Map();
+for (const [file, route, percent, perspective, sky = 0] of shots) {
+  const shonan = file.startsWith('shonan-');
+  const weather = file.startsWith('sky-');
+  const train = shonan || weather ? 'E233' : file;
+  const camera = angles[perspective.replace(/^-/, '')]?.slice();
+  if (!camera || planned.has(file)) throw Error('Invalid frame ' + file);
+  if (perspective.startsWith('-')) camera[1] *= -1;
+  planned.set(file, {
+    file,
+    run: { id: Math.abs(route), train, sky, progress: percent / 100, reverse: route < 0 },
+    camera,
+    shonan,
+    weather,
+  });
+}
+const selected = (select || [...planned.keys()]).map((id) => {
+  if (!planned.has(id)) throw Error('Unknown model ' + id);
+  return planned.get(id);
+});
+
+// Install exactly the reviewed images, even if a subsequent game run
+// would have put different traffic on the track.
+async function install() {
+  const manifest = 'Art/SHA256SUMS';
+  const hashes = new Map(
+    (await readFile(manifest, 'utf8'))
+      .trim()
+      .split('\n')
+      .map((line) => {
+        const [sha, file] = line.split('  ');
+        return [file, sha];
+      }),
+  );
+  const files = await Promise.all(
+    selected.map(async ({ file, shonan, weather }) => {
+      const bytes = await readFile(join(OUT, file + '.jpg'));
+      if (
+        bytes.length < 9000 ||
+        bytes.readUInt16BE() !== 0xffd8 ||
+        bytes.readUInt16BE(bytes.length - 2) !== 0xffd9
+      )
+        throw Error('Check the captured JPEG for ' + file);
+      return [(shonan || weather ? 'Spots/' : 'Fleet/') + file + '.jpg', bytes];
+    }),
+  );
+  for (const [file, bytes] of files) {
+    await writeFile(join('Art', file), bytes);
+    hashes.set(file, createHash('sha256').update(bytes).digest('hex'));
+  }
+  await writeFile(manifest, [...hashes].map(([file, sha]) => sha + '  ' + file + '\n').join(''));
+}
+
+if (commit) await install();
+else
+  await withGame(async (page, check) => {
+    const codes = await page.evaluate(() => benchmark.core.catalogue().models.map((m) => m.code));
+    if (planned.size !== codes.length + 8 || !codes.every((code) => planned.has(code)))
+      throw Error('Capture plan must cover the entire fleet');
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await mkdir(OUT, { recursive: true });
+    for (const entry of selected) {
+      const id = entry.file;
+      const data = await page.evaluate(async ({ run, file, camera, shonan, weather }) => {
+        await loadRide(run);
+        const { core, scene, run: trip } = benchmark;
+        if (shonan && file !== 'shonan-' + trip.destination.toLowerCase()) throw Error('Wrong destination');
+        core.command('view', 3);
+        core.step(0, 0, 0, false, false, 0, 0);
+        const state = core.status();
+        // The standard Chuo paint belongs to the company game. The two
+        // starter tickets carry the green/orange stripes and live trip board.
+        state.shift = file === 'E233' ? { ...trip, trip: undefined } : trip;
+        scene.sync(state);
+        const frame = core.pose(0).slice(3, 19);
+        const world = (x, y, z) =>
+          [0, 1, 2].map((i) => frame[12 + i] + x * frame[i] + y * frame[4 + i] + z * frame[8 + i]);
+        const [x, y, z, aim, target, lens] = camera;
+        const pose = [...world(x, y, z), ...world(-aim, 0, target), lens, 0, 0, 1];
+        // Fill all six faces of the local reflection probe at this pose.
+        for (let i = 0; i < 7; i++) scene.render(pose, 0, 0, 0, true);
+        const canvas = document.querySelector('#world');
+        const output = document.createElement('canvas');
+        output.width = shonan ? 1280 : weather ? 416 : 768;
+        output.height = (output.width * 9) / 16;
+        const ctx = output.getContext('2d', { alpha: false });
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(canvas, 0, 0, output.width, output.height);
+        return output.toDataURL('image/jpeg', shonan ? 0.9 : 0.84).split(',')[1];
+      }, entry);
+      check();
+      const bytes = Buffer.from(data, 'base64');
+      if (bytes.length < 9000) throw Error('Empty frame ' + id);
+      await writeFile(join(OUT, id + '.jpg'), bytes);
+      console.log(id, bytes.length);
+    }
+  }, true);
