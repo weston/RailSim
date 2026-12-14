@@ -33,8 +33,10 @@ async function inspect({ id, sky, reverse, progress, view, capture }) {
   const image = capture ? window.capture(view) : undefined;
   run.scenery.meet = null;
   const empty = frame();
+  const width = gl.drawingBufferWidth;
   let visible = 0,
-    drift = 0;
+    drift = 0,
+    margin = width;
   for (let i = 0; i < original.length; i += 4) {
     let control = 0,
       effect = 0;
@@ -43,10 +45,16 @@ async function inspect({ id, sky, reverse, progress, view, capture }) {
       effect = Math.max(effect, Math.abs(repeat[j] - empty[j]));
     }
     if (control > 8) drift++;
-    else if (effect > 16) visible++;
+    else if (effect > 16) {
+      visible++;
+      if (capture) {
+        const x = (i / 4) % width;
+        margin = Math.min(margin, x, width - 1 - x);
+      }
+    }
   }
   release();
-  return { ahead, visible, drift, total: original.length / 4, image };
+  return { ahead, visible, drift, total: original.length / 4, image, margin: margin / width };
 }
 
 const services = Object.keys(journeys)
@@ -80,8 +88,19 @@ await withGame(
             assert.ok(result.visible > Math.max(result.drift * 2, minimum), 'Missing service ' + details);
             samples.push({ id, reverse, view, ...result });
             if (capture) {
+              // The test above always uses the same distance. For the
+              // portrait sheet, step back on the bend if the train is
+              // already leaving the left edge of the narrow windscreen.
+              let shot = { image, ...result };
+              for (const metres of [55, 65, 80]) {
+                if (shot.margin >= 0.015) break;
+                const earlier = (reverse ? 1 - at : at) - metres / (distanceOf(id) * 1000);
+                shot = await page.evaluate(inspect, { ...args, progress: earlier });
+                check();
+              }
               const file = id + (reverse ? '-back' : '-out') + '.jpg';
-              await writeFile(OUT + '/' + file, Buffer.from(image, 'base64'));
+              assert.ok(shot.visible > Math.max(shot.drift * 2, minimum) && shot.margin >= 0.015, file);
+              await writeFile(OUT + '/' + file, Buffer.from(shot.image, 'base64'));
             }
           }
         }
