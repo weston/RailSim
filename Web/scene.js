@@ -323,6 +323,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       if (!['Paint', 'Ribbon', 'Body', 'Fabric', 'Glass', 'Zinc'].includes(s.name)) return base[i];
       const mat = stock.finish(s, spec.steam);
       tunnelLight.apply(mat);
+      if (scenicService) ranges.fade(mat);
       local.push(mat);
       return mat;
     });
@@ -392,6 +393,12 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       update(time, eye) {
         const frames = core.pose(slot);
         group.visible = national || Math.abs(frames[1] - 42 - eye.x) < 755;
+        if (scenicService) {
+          // The leading cab moves towards lower chainage. Keep the last
+          // coach until it too has disappeared into the distant landscape.
+          const ahead = frames[1] - latest.position;
+          group.visible = ahead < 980 && ahead + entry.length > -980;
+        }
         if (!group.visible) return;
         for (let i = 0; i < nodes.length; ++i) {
           nodes[i].matrix.fromArray(frames, 3 + 16 * i);

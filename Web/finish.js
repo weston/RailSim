@@ -16,6 +16,7 @@ export function rollingStock(renderer, scene) {
     ready = false,
     last = -Infinity,
     weather = '',
+    scenery,
     active;
   const location = new T.Vector3();
   const coatingPass = { value: 1 };
@@ -40,7 +41,11 @@ export function rollingStock(renderer, scene) {
       return;
     }
     const key = (s.shift?.sky ?? 0) + '/' + (s.shift?.profile[Math.floor(s.position / 160)]?.[2] ?? 0);
-    if (active !== train || weather !== key) {
+    // A new short ride can reuse the same train, weather and local
+    // coordinates. Never keep half a cube of the previous landscape
+    // (or a reflected passing service) in its windscreen.
+    if (active !== train || weather !== key || scenery !== s.shift?.scenery) {
+      scenery = s.shift?.scenery;
       weather = key;
       face = 0;
       active = train;

@@ -59,6 +59,14 @@ async function stream({ id, reverse, length, stop }) {
       at = s - cell * 160;
     state.shift = run;
     scene.sync(state);
+    if (run.scenery.meet) {
+      // On late and early encounters the opposite service must keep
+      // travelling through the throat beyond either passenger stop.
+      const meet = run.scenery.meet.at;
+      const expected = meet + 0.85 * (meet - s);
+      if ((i % 11 === 0 || cell !== previous) && Math.abs(s - expected) < 1000)
+        expect(Math.abs(core.pose(1)[1] - expected) < 0.002, 'stalled opposing train at ' + s);
+    }
     const crossing = cell !== previous;
     previous = cell;
     if (!i || crossing || i % 11 === 0) scene.render(camera, dt, 0, 0, !dt);

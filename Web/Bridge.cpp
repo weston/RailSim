@@ -214,7 +214,11 @@ val passing(int slot,int series,double position,bool reverse,double speed,bool o
     adjacent[slot-1]=otherTrack;
     peer.design=preset(Series(series));
     peer.direction=reverse?-1:1;
-    peer.run.position=std::clamp(position,0.,corridor.distance);
+    // Scenic traffic on the short railway continues on the straight
+    // approaches beyond the passenger stops. Otherwise a late encounter
+    // leaves a stationary nose in view until it reaches the ticket limit.
+    const double extension=corridor.shortRide&&!corridor.course.empty()?1280.:0.;
+    peer.run.position=std::clamp(position,-extension,corridor.distance+extension);
     peer.run.speed=speed;peer.run.door=0;
     return design(peer.design);
 }
