@@ -299,7 +299,90 @@ static void checkTeaRows(){
     }
 }
 
+// The same easement serves geometry, bogies and the overhead line. A
+// ten-car passing train may occupy both the straight and the fan at once.
+static void checkRunningLines(){
+    for(bool reverse:{false,true}){
+        Corridor line;
+        line.distance=1600;
+        line.tracks=2;
+        line.approachLength=240.;
+        line.openSpacing=4.4;
+        line.returning=reverse;
+        line.course={{132,0,0},{320,-.16,.01},{670,.17,-.012},{1100,-.14,.014},{1468,0,0}};
+        line.terrain.resize(11);
+        line.prepare();
+        V last;
+        for(int i=0;i<=1600;i++){
+            const auto f=track(i,&line), g=line.otherTrack(i,f);
+            const double d=std::min(i,1600-i),gap=line.trackSpacing(i);
+            assert(gap>=4.4&&gap<=12.);
+            assert(gap==line.trackSpacing(1600-i));
+            if(d<=132)assert(gap==12.);
+            if(d>=372)assert(gap==4.4);
+            assert((g.origin-f.point({0,gap,0})).norm()<1.e-8);
+            assert((line.roadside(i).point({0,6,0})-(g.origin+f.origin)*.5).norm()<1.e-8);
+            assert(std::abs(g.left.norm()-1)<1.e-7&&std::abs(g.forward.norm()-1)<1.e-7);
+            if(i)assert((g.forward-last).norm()<.003);
+            last=g.forward;
+        }
+        // Check the ends and midpoints of every body against the opposite
+        // railway. Use two nominally abreast cars on the tight approaches.
+        for(int series=0;series<fleetSize;series++){
+            const auto spec=ridePreset(Series(series));
+            const double length=spec.length();
+            for(double s=0;s<=line.distance;s+=5.){
+                const auto player=carriage(s,0,spec,0,&line);
+                const auto peer=carriage(s,0,spec,0,&line,true);
+                for(double x:{0.,-.5*length,-length}){
+                    const auto left=track(s+x,&line).left;
+                    const auto margin=peer.point({x,-spec.halfWidth(),0})-player.point({x,spec.halfWidth(),0});
+                    assert(margin.x*left.x+margin.y*left.y>.5);
+                }
+            }
+        }
+        // A short platform may put the transition in a tunnel or on a
+        // bridge. Check real wire vertices on both rails over the fan.
+        line.course={{132,0,0},{1468,0,0}};
+        line.prepare();
+        for(auto& cell:line.terrain)cell.contact=Contact::Truss;
+        line.base=160.;
+        for(int code:{0,2}){
+            line.terrain[1].structure=code;
+            Model m;
+            if(code)buildTunnel(m,line,1);
+            else buildLineEquipment(m,line,1);
+            checkMesh(m);
+            const auto& wire=m.meshes.at(Iron).vertices;
+            for(int i=0;i<=160;i+=code?8:5){
+                for(double y:{0.,line.trackSpacing(160+i)}){
+                    bool found=false;
+                    for(const auto& v:wire)
+                        if(std::abs(v.x-i)<.03&&std::abs(v.y-y)<.03&&std::abs(v.z-5.3)<.03){
+                            found=true;
+                            break;
+                        }
+                    assert(found);
+                }
+            }
+        }
+    }
+    for(auto bed:{Bed::Ballast,Bed::Direct,Bed::FlatSlab,Bed::FrameSlab,Bed::Timber}){
+        Model piece;
+        supportTie(piece,Frame{},bed);
+        if(slab(bed))trackPanel(piece,Frame{},bed==Bed::FrameSlab);
+        checkMesh(piece);
+        assert(piece.meshes.size()==2&&piece.meshes.count(Iron));
+        for(const auto& [_,mesh]:piece.meshes)for(const auto& v:mesh.vertices){
+            assert(v.z<=-.17&&v.z>-.44);
+            assert(std::abs(v.y)<1.31);
+            assert(v.nx*v.nx+v.ny*v.ny+v.nz*v.nz>.99);
+        }
+    }
+}
+
 static void checkRouteScenery(){
+    checkRunningLines();
     checkTeaRows();
     checkWinterBanks();
     checkContactWire();

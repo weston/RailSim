@@ -124,7 +124,10 @@ export function streaming(core, root, model, base, scene, sun, faces, canopy) {
     const entrance = group.children.find((n) => n.material.name === 'PortalName');
     if (entrance) entrance.material = group.userData.plate = plate(id);
     group.userData.road = core.vergeFrames(id);
-    if (shift.scenery) lay(group, id);
+    if (shift.scenery) {
+      const profile = shift.profile;
+      lay(group, id, profile[Math.max(0, Math.min(id, profile.length - 1))][9]);
+    }
     group.visible = false;
     chunks.set(id, group);
     root.add(group);

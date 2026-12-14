@@ -13,7 +13,7 @@ import { checkReflection } from './route-reversal.mjs';
 import { checkStations } from './route-station-checks.mjs';
 import { waterfront } from './route-water-checks.mjs';
 import { shots, galleries } from './route-frames.mjs';
-import { shortProfile, plotIndex, contact } from './route-profile.js';
+import { shortProfile, plotIndex, contact, beds, panel } from './route-profile.js';
 import { profile, terrainGrid } from './survey.js';
 import { cameraLocation, skyline, readPeaks, restorePeaks } from './geography.js';
 import { unzlibSync } from 'fflate';
@@ -136,21 +136,21 @@ function rail(road, i) {
   return Array.from(road.slice(1 + i * 6, 7 + i * 6));
 }
 
-// Each casting has two parts, concrete and rail seats. The streamed
+// Each casting has a support and a pair of steel rail seats. The streamed
 // matrices must agree with the survey every 16 m, and with near-field
 // fasteners computed in the current (not the future chunk's) origin.
-const casting = core.world('sleeper', 0, 0);
+const castings = Object.values(beds).map((bed) => core.world('sleeper', bed, 0));
 const surfaces = core.surfaces(0);
 const waterId = surfaces.findIndex((m) => m.name === 'Water');
-assert.equal(casting.length, 2);
+for (const casting of castings) assert.equal(casting.length, 2);
 function checkTies(chunk, run, road, verge, label, base) {
   const { tracks, openSpacing, course } = run;
-  const level = course[0][0], length = run.km * 1000;
+  const level = course[0][0], length = run.km * 1000, rows = 160 / run.railPitch;
   const normal = (m) => Math.hypot(m[0], m[1], m[2]);
   assert.ok(tracks === 1 ? !openSpacing : openSpacing >= 4.4 && openSpacing <= 12);
   if (tracks === 2 && level <= 132 && length >= 1280) assert.ok(openSpacing <= 5, label);
   const frames = core.sleeperFrames(chunk);
-  assert.equal(frames.length, 250 * tracks * 16, label);
+  assert.equal(frames.length, rows * tracks * 16, label);
   assert.ok(frames.every(Number.isFinite), label);
   for (let j = 0; j < 10; j++) {
     const p = rail(road, 2 * j), outer = rail(verge, 2 * j);
@@ -162,32 +162,43 @@ function checkTies(chunk, run, road, verge, label, base) {
     if (['seto', 'tama'].includes(run.scenery.sections[plotIndex(run, chunk)]))
       near(gap, openSpacing);
     for (let t = 0; t < tracks; t++) {
-      const i = 16 * (25 * j * tracks + t);
+      // A slab begins half a pitch before the first rail seat. Recover
+      // the pose at the same 16 m mark using the two nearest fixings.
+      const row = (16 * j) / run.railPitch - (rows === 256 ? 0.5 : 0);
+      const first = Math.max(0, Math.floor(row));
+      const i = 16 * (first * tracks + t);
+      const at = (k) => frames[i + k] + (row - first) * (frames[i + 16 * tracks + k] - frames[i + k]);
       const f = frames.subarray(i, i + 16);
       near(normal(f), 1);
       near(normal(f.subarray(4)), 1);
       near(normal(f.subarray(8)), 1);
       near(f[0] * f[4] + f[1] * f[5] + f[2] * f[6], 0);
       for (let k = 0; k < 3; k++) {
-        if (!t || d <= level || d >= level + run.approachLength) near(frames[i + 4 + k], p[k + 3]);
-        near(frames[i + 12 + k], p[k] + gap * t * p[k + 3]);
+        if (!t || d <= level || d >= level + run.approachLength) near(at(4 + k), p[k + 3]);
+        near(at(12 + k), p[k] + gap * t * p[k + 3], rows === 256 ? 0.001 : 0.0003);
       }
       assert.equal(frames[i + 15], 1);
     }
   }
   // Both views borrow the same scratch buffer. Keep a copy of one tie.
   const last = frames.slice(-16 * tracks);
-  const clips = core.fasteningFrames(250 * chunk + 249, 1);
+  const clips = core.fasteningFrames(rows * (chunk + 1) - 1, 1);
   for (let i = 0; i < last.length; i++)
     near(last[i] + (i % 16 === 12 ? chunk * 160 - base : 0), clips[i], 0.003);
 }
 
 // Compare real curved, graded vertices as well as anchor points. Native
 // meshes are track-major, instanced frames interleave the two tracks.
-function compareSleepers(chunk, tracks, parts, label) {
+function compareSleepers(chunk, run, parts, label) {
+  const { tracks } = run;
+  const bed = run.profile[chunk][9], rows = 160 / run.railPitch;
+  const count = panel(bed) ? 32 : rows;
+  const casting = castings[bed];
   const original = core.world('route', chunk, 0);
   const total = (pieces) => pieces.reduce((sum, m) => sum + m.indices.length, 0);
-  assert.equal(total(original) - total(parts), total(casting) * 250 * tracks, label);
+  const expected = casting.reduce((n, piece) => n + piece.indices.length *
+    (surfaces[piece.id].name === 'Iron' ? rows : count), 0);
+  assert.equal(total(original) - total(parts), expected * tracks, label);
   // All other surfaces must survive the change in element width exactly.
   for (const part of parts) {
     if (casting.some((piece) => piece.id === part.id)) continue;
@@ -195,14 +206,15 @@ function compareSleepers(chunk, tracks, parts, label) {
     assert.equal(source.indices.BYTES_PER_ELEMENT, 4);
     assert.deepEqual(new Uint32Array(part.indices), source.indices, label + ' triangle order');
   }
-  const id = surfaces.findIndex((m) => m.name === 'Sleeper');
+  const id = surfaces.findIndex((m) => m.name === (bed === beds.timber ? 'Timber' : 'Sleeper'));
   const concrete = casting.find((m) => m.id === id).vertices;
   const dense = original.find((m) => m.id === id).vertices;
-  const ties = core.sleeperFrames(chunk);
+  const ties = panel(bed) ? core.panelFrames(chunk) : core.sleeperFrames(chunk);
+  assert.equal(ties.length, count * 16 * tracks);
   for (let t = 0; t < tracks; t++)
-    for (const n of [0, 127, 249]) {
+    for (const n of [0, Math.floor(count / 2), count - 1]) {
       const start = 16 * (n * tracks + t);
-      const base = (250 * t + n) * concrete.length;
+      const base = (count * t + n) * concrete.length;
       for (let j = 0; j < concrete.length; j += 8)
         for (let k = 0; k < 3; k++) {
           const i = start + k;
@@ -279,7 +291,7 @@ function measure(run) {
     const compare = run.code === 'E233' && chunk === Math.floor(length / 320);
     if (run.code === 'E233' || type || chunk === 0 || chunk + 1 === length / 160) {
       const meshes = core.world('route', chunk, 1);
-      if (compare) compareSleepers(chunk, run.tracks, meshes, label);
+      if (compare) compareSleepers(chunk, run, meshes, label);
       if (water) {
         const waterMesh = meshes.find((m) => m.id === waterId);
         assert.ok(waterMesh, label + ' missing water');
@@ -407,6 +419,8 @@ for (const id of ids) {
       assert.equal(x[6], y[7]);
       assert.equal(x[7], y[6]);
       assert.equal(x[8], y[8]);
+      assert.equal(x[9], y[9]);
+      assert.ok(Object.values(beds).includes(x[9]));
       assert.ok(Object.values(contact).includes(x[8]));
       if (a.tracks === 1) assert.ok(x[8] === contact.open || x[8] === contact.bracket);
     }

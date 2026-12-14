@@ -301,6 +301,28 @@ function overhead(route, plan, name, percent) {
     : contact.bracket;
 }
 
+// Match Bed in Corridor.h. These are visual references for the condensed
+// lines. The same trains and the same running gauge work on every ticket.
+export const beds = { stone: 0, direct: 1, flat: 2, frame: 3, timber: 4 };
+export const panel = (bed) => bed === beds.flat || bed === beds.frame;
+function formation(id, section, wire) {
+  // The Tokaido Shinkansen still has a bed of loose stone. The Akita
+  // branch follows the older, conventional railway over the pass.
+  if (wire === contact.express && ![0, 27, 47].includes(id)) {
+    if ([8, 9, 11, 12, 17].includes(id)) return beds.flat;
+    if ([18, 19, 20, 21].includes(id) && ['alpine', 'larches', 'cut'].includes(section))
+      return beds.flat;
+    return beds.frame;
+  }
+  if ([15, 50].includes(id) && !['city', 'town', 'tunnel'].includes(section)) return beds.timber;
+  if (
+    ['highTown', 'chizuPiers', 'monorail', 'kokura', 'osakaLoop', 'seto'].includes(section) ||
+    (id === 6 && ['runway', 'terminal'].includes(section)) ||
+    ([1, 2, 3, 28, 29, 32].includes(id) && ['city', 'tama', 'redTruss', 'yodo'].includes(section))
+  ) return beds.direct;
+  return beds.stone;
+}
+
 // Keep both tracks parallel over rigid decks. A long formation on an old,
 // short ticket can leave only a few metres beyond the platform. Reduce
 // the lateral change quadratically to bound the curvature of the approach.
@@ -340,7 +362,8 @@ export function shortProfile(route, km, reverse, platform = 110, mapped) {
     let [left, right = left] = lands[name];
     if (reverse) [left, right] = [right, left];
     const wire = overhead(route, plan, name, ((i + 0.5) * 160 * 100) / length);
-    return [0, 0, structure[name] ?? 0, 0, 0, name === 'tea', left, right, wire];
+    const bed = formation(route.id, name, wire);
+    return [0, 0, structure[name] ?? 0, 0, 0, name === 'tea', left, right, wire, bed];
   });
   if (reverse) profile.reverse();
   // C++ expects the apron just beyond the destination as a final sample.
@@ -365,6 +388,7 @@ export function shortProfile(route, km, reverse, platform = 110, mapped) {
   return {
     course,
     ...trackPair(route, plan, length, sections, course[0][0]),
+    railPitch: profile.some((cell) => panel(cell[9])) ? 0.625 : 0.64,
     tracks: plan.single ? 1 : 2,
     profile,
     scenicFraction: plan.focus,

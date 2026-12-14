@@ -12,6 +12,8 @@ double bridgeElevation(double fromOkayama);
 // Remaining sections reserve the land beyond the railway for local scenery.
 enum class Land { Survey, Street, Farm, Grass, Yard, Cutting, Hill, Terrace, Canal, Coast, Gorge, Elevated, Shore, Ravine, Paddies };
 enum class Contact { Legacy, Truss, Bracket, Express, Open };
+enum class Bed { Ballast, Direct, FlatSlab, FrameSlab, Timber };
+inline bool slab(Bed bed){return bed==Bed::FlatSlab||bed==Bed::FrameSlab;}
 struct Survey {
     double height,heading;
     int structure;
@@ -20,6 +22,7 @@ struct Survey {
     Land leftBank=Land::Survey,rightBank=Land::Survey;
     Contact contact=Contact::Legacy;
     std::optional<double> water{}; // World height of a connected lake, canal or crossing.
+    Bed bed=Bed::Ballast;
 };
 struct Tangent { double metres,angle,grade; };
 
@@ -57,6 +60,10 @@ public:
     // The playing track is always the distance datum. The opposite track
     // closes in between stations, leaving the original platform untouched.
     double openSpacing=12,approachLength=0;
+    // Eight rail seats per five-metre panel. Apply a single pitch over
+    // a whole journey, so that fastenings line up through transitions.
+    bool panels=false;
+    int seatsPerCell()const{return panels?256:250;}
     double trackSpacing(double s)const;
     Frame otherTrack(double s,Frame f)const;
     Frame roadside(double s)const;

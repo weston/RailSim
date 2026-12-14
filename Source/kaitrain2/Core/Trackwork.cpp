@@ -48,6 +48,10 @@ void concreteTie(Model& m,const Frame& f){
         int side=j?-1:1;
         m.quad(Sleeper,section(j,-side,false),section(j,side,false),section(j,side,true),section(j,-side,true));
     }
+    railSeats(m,f);
+}
+
+void railSeats(Model& m,const Frame& f){
     for(double y:{-.75,.75})m.beam(Iron,f.point({0,y-.153,-.182}),f.point({0,y+.153,-.182}),.188,.018);
 }
 

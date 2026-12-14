@@ -298,13 +298,12 @@ val vergeFrames(int segment){return sampleRoad(segment,true);}
 
 // Share one survey of the ties with the near-field fasteners. The
 // former use the chunk origin and the latter the current view origin.
-constexpr int tiesPerCell=int(160./tieSpacing);
-static_assert(tiesPerCell*tieSpacing==160.);
-val tieFrames(int first,int count,double offset){
-    static float frames[16*tiesPerCell*2];
+val tieFrames(int first,int count,double offset,int rows){
+    static float frames[16*256*2];
+    const double pitch=160./rows;
     int n=0;
     for(int i=0;i<count;i++){
-        const double s=(first+i)*tieSpacing;
+        const double s=(first+i+(corridor.panels?.5:0.))*pitch;
         const auto primary=track(s,&corridor);
         for(int j=0;j<corridor.tracks;j++){
             auto f=j?corridor.otherTrack(s,primary):primary;
@@ -320,21 +319,30 @@ val tieFrames(int first,int count,double offset){
 
 val fasteningFrames(int first,int count){
     if(!play.game.line || count<1 || count>96 || first<-1800 ||
-        first>corridor.distance/tieSpacing+1800 || corridor.tracks<1 || corridor.tracks>2)
+        first>corridor.distance*corridor.seatsPerCell()/160.+1800 || corridor.tracks<1 || corridor.tracks>2)
         return val::null();
-    return tieFrames(first,count,0.);
+    return tieFrames(first,count,0.,corridor.seatsPerCell());
 }
 
 val sleeperFrames(int segment){
     if(!play.game.line || segment<-8 || segment>int(corridor.distance/160)+8 ||
        corridor.tracks<1 || corridor.tracks>2)return val::null();
-    return tieFrames(segment*tiesPerCell,tiesPerCell,corridor.base-segment*160.);
+    const int n=corridor.seatsPerCell();
+    return tieFrames(segment*n,n,corridor.base-segment*160.,n);
+}
+
+val panelFrames(int segment){
+    if(!play.game.line||!corridor.panels||segment<-8||segment>int(corridor.distance/160)+8)return val::null();
+    return tieFrames(segment*32,32,corridor.base-segment*160.,32);
 }
 
 val world(std::string kind,int a,int b) {
     if(kind=="sleeper"){
         Model tie;
-        concreteTie(tie,Frame{});
+        if(a<0||a>int(Bed::Timber))return val::array();
+        const auto bed=Bed(a);
+        supportTie(tie,Frame{},bed);
+        if(slab(bed))trackPanel(tie,Frame{},bed==Bed::FrameSlab);
         return mesh(tie);
     }
     if(kind=="fixture"&&a>=0&&a<int(Fixture::Total))return mesh(buildFixture(Fixture(a)));
@@ -616,6 +624,12 @@ bool useRoute(val args){
                 if(wire<int(Contact::Truss)||wire>int(Contact::Open))return false;
                 corridor.terrain.back().contact=Contact(wire);
             }
+            if(p["length"].as<int>()>9){
+                const int bed=p[9].as<int>();
+                if(bed<int(Bed::Ballast)||bed>int(Bed::Timber))return false;
+                corridor.terrain.back().bed=Bed(bed);
+                if(slab(Bed(bed)))corridor.panels=true;
+            }
         }
     }
     corridor.prepare();
@@ -697,6 +711,7 @@ EMSCRIPTEN_BINDINGS(kaitrain2) {
     function("seaOrigin",&seaOrigin);
     function("fasteningFrames",&fasteningFrames);
     function("sleeperFrames",&sleeperFrames);
+    function("panelFrames",&panelFrames);
     function("world",&world);
     function("assemble",&assemble);
     function("pose",&pose);

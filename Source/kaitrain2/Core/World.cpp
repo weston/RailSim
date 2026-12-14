@@ -399,13 +399,16 @@ void railway(Model& m,double start,int span,double offset,const Corridor* path=n
         auto shoulder=[&](double y,double z,double w,double h){
             m.decal(Roadbed,a.point({0,y,z}),b.point({0,y,z}),b.point({0,w,h}),a.point({0,w,h}),y,i,w,i+4);
         };
-        shoulder(-1.53,-.238,1.53,-.238);
-        for(int sign:{-1,1}){
-            shoulder(sign*1.53,-.238,sign*1.89,-.294);
-            shoulder(sign*1.89,-.294,sign*3.38,-.91);
-            if(!offset && !path)strip(Grass,sign*3.38,-.91,sign*110.,-1.06);
-            railHead(m,a,b,sign*.75);
+        if(slab(cell.bed)||cell.bed==Bed::Direct)foundationStrip(m,a,b,cell.bed);
+        else{
+            shoulder(-1.53,-.238,1.53,-.238);
+            for(int sign:{-1,1}){
+                shoulder(sign*1.53,-.238,sign*1.89,-.294);
+                shoulder(sign*1.89,-.294,sign*3.38,-.91);
+                if(!offset && !path)strip(Grass,sign*3.38,-.91,sign*110.,-1.06);
+            }
         }
+        for(int sign:{-1,1})railHead(m,a,b,sign*.75);
         if(cell.contact!=Contact::Legacy||overhead==2||overhead==inlandSea||overhead==doubleDeck||
            (path&&(path->wetland||(path->provingGround&&s<40))))continue;
         if(i%40==0){
@@ -430,7 +433,13 @@ void railway(Model& m,double start,int span,double offset,const Corridor* path=n
             m.beam(Iron,a.point({0,0,wire}),a.point({0,0,5.3}),.016,.016);
         }
     }
-    if(!instanceTies)for(int i=0;i<int(span/tieSpacing);i++)concreteTie(m,line(start+tieSpacing*i));
+    if(!instanceTies){
+        const bool panels=path&&path->panels;
+        const double pitch=panels?.625:tieSpacing;
+        for(int i=0;i<int(span/pitch);i++)supportTie(m,line(start+pitch*(i+(panels?.5:0.))),cell.bed);
+        if(slab(cell.bed))for(int i=0;i<span;i+=5)
+            trackPanel(m,line(start+i+2.5),cell.bed==Bed::FrameSlab);
+    }
 }
 }
 Model buildServiceSection(int index,int section){
