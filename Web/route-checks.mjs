@@ -302,8 +302,8 @@ assert.deepEqual(
   ids,
   'Two Driver views for every route',
 );
-for (const [id, out, back] of driverViews)
-  for (const point of [out, back])
+for (const [id, out, back, phone] of driverViews)
+  for (const point of [out, back, phone])
     assert.ok(Number.isInteger(point) && point > 0 && point < 100, 'Driver view on ' + id);
 assert.deepEqual(
   ids,

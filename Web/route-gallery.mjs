@@ -6,19 +6,25 @@ import { galleries } from './route-frames.mjs';
 import { routes } from './routes.js';
 import { launch } from './launch.mjs';
 
-const { AFTER = 'BuildLocal/after', OUT = 'Docs/Captures/Routes' } = process.env;
+const { AFTER = 'BuildLocal/after', OUT = 'Docs/Captures/Routes', PHONE } = process.env;
+const sheets = [...galleries];
+if (PHONE) {
+  const rows = galleries.flatMap(([, , group]) => group).sort(([a], [b]) => a - b);
+  sheets.push(['Phone', 'The view in portrait', rows]);
+}
 await mkdir(OUT, { recursive: true });
 const browser = await launch(chromium);
 try {
   const page = await browser.newPage();
-  for (const [region, title, rows] of galleries) {
+  for (const [region, title, rows] of sheets) {
+    const phone = region === 'Phone';
     const cards = [];
-    for (const [id, out, back] of rows) {
+    for (const [id, out, back, narrow] of rows) {
       const { a, b } = routes[id];
-      for (const reverse of [false, true]) {
-        const point = reverse ? back : out;
+      for (const reverse of phone ? [false] : [false, true]) {
+        const point = phone ? narrow : reverse ? back : out;
         const name = id + (reverse ? '-back' : '') + '-' + point + '-1.jpg';
-        const bytes = await readFile(AFTER + '/' + name);
+        const bytes = await readFile((phone ? PHONE : AFTER) + '/' + name);
         cards.push({
           id: String(id).padStart(2, '0'),
           from: reverse ? b : a,
@@ -29,14 +35,16 @@ try {
       }
     }
     const data = await page.evaluate(
-      async ({ title, cards }) => {
+      async ({ title, cards, phone }) => {
         const c = document.createElement('canvas');
-        const width = 912,
-          height = 316,
+        const width = phone ? 390 : 912,
+          height = phone ? 265 : 316,
+          columns = phone ? 3 : 2,
+          top = phone ? 67 : 105,
           gap = 20,
           row = height + 59;
-        c.width = width * 2 + gap * 3;
-        c.height = 105 + (row * cards.length) / 2 + gap;
+        c.width = (width + gap) * columns + gap;
+        c.height = top + row * Math.ceil(cards.length / columns) + gap;
         const ctx = c.getContext('2d');
         const ink = '#f3f7f9',
           accent = '#59e1bd',
@@ -58,25 +66,27 @@ try {
           secondary,
           'right',
         );
-        text('OUTBOUND', gap, 98, 18, ink);
-        text('RETURN', width + gap * 2, 98, 18, accent);
+        if (!phone) {
+          text('OUTBOUND', gap, 98, 18, ink);
+          text('RETURN', width + gap * 2, 98, 18, accent);
+        }
         for (const [i, card] of cards.entries()) {
-          const x = gap + (i % 2) * (width + gap);
-          const y = 105 + Math.floor(i / 2) * row;
-          const color = i % 2 ? accent : ink;
+          const x = gap + (i % columns) * (width + gap);
+          const y = top + Math.floor(i / columns) * row;
+          const color = !phone && i % 2 ? accent : ink;
           const frame = new Image();
           frame.src = card.image;
           await frame.decode();
-          if (frame.naturalWidth !== 1280 || frame.naturalHeight !== 720)
-            throw Error('Capture at the default desktop size for ' + card.from);
-          text(card.id, x, y + 37, 22, secondary);
-          text(card.from + ' → ' + card.to, x + 52, y + 37, 26, color);
-          text(card.point + '%', x + width, y + 37, 21, secondary, 'right');
-          ctx.drawImage(frame, 356, 147, width, height, x, y + 52, width, height);
+          if (frame.naturalWidth !== (phone ? 390 : 1280) || frame.naturalHeight !== (phone ? 844 : 720))
+            throw Error('Wrong screen size on ' + region + ' from ' + card.from);
+          text(card.id, x, y + 37, phone ? 17 : 22, phone ? accent : secondary);
+          text(card.from + ' → ' + card.to, x + (phone ? 39 : 52), y + 37, phone ? 19 : 26, color);
+          text(card.point + '%', x + width, y + 37, phone ? 17 : 21, secondary, 'right');
+          ctx.drawImage(frame, phone ? 0 : 356, phone ? 139 : 147, width, height, x, y + 52, width, height);
         }
         return c.toDataURL('image/webp', 0.85).split(',')[1];
       },
-      { title, cards },
+      { title, cards, phone },
     );
     await writeFile(OUT + '/Driver-' + region + '.webp', Buffer.from(data, 'base64'));
   }
