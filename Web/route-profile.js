@@ -287,8 +287,10 @@ export function stationReach(km, model, fleet) {
 // This models the railway only. Every train can still run every line.
 export const contact = { truss: 1, bracket: 2, express: 3, open: 4 };
 function overhead(route, plan, name, percent) {
-  const [from, to] = plan.unwired ?? [];
-  if (percent >= from && percent < to) return contact.open;
+  if (plan.unwired) {
+    const [from, to] = plan.unwired;
+    if (percent >= from && percent < to) return contact.open;
+  }
   if (plan.single) return contact.bracket;
   if (route.fast && percent >= (plan.expressFrom ?? 0)) return contact.express;
   return ['city', 'highTown', 'homes', 'works', 'wharf', 'freight', 'monorail', 'yahata'].includes(name)

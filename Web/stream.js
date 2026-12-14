@@ -240,5 +240,11 @@ export function streaming(core, root, model, base, scene, sun, faces, canopy) {
       marsh.light(shift, elapsed, shift.sky, scene, sun, chunks, Math.floor(position / 160));
     }
   }
-  return { sync, light, scenery: [...city.materials, woods.material, local.material, signs[0]], clear: () => reset(null) };
+  return {
+    sync,
+    light,
+    winterAtlas: marsh.prepare,
+    scenery: [...city.materials, woods.material, local.material, signs[0]],
+    clear: () => reset(null),
+  };
 }

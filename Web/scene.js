@@ -497,6 +497,10 @@ export async function createScene(canvas, core, catalog, progress, initial) {
     latest = s;
     national = !!s.shift;
     outdoors.update(s, elapsed);
+    // A fast train can spend the whole initial streaming window in
+    // Kushiro. Bake the shared reed atlas and the alders while boarding,
+    // before the first patch of open marsh arrives at speed.
+    if (departure && s.shift.wetland && s.shift.scenery) renderer.initTexture(travel.winterAtlas());
     surfaces = travel.sync(s, compact);
     // Repainted signs include the far station. Upload them before leaving
     // so the next approach never has to upload the full fixture atlas.

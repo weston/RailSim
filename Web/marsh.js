@@ -214,10 +214,7 @@ export function wetlands() {
     uFog: { value: new T.Color() },
     uAtlas: { value: null },
   };
-  function add(group, id, small, shortRide) {
-    if (group.userData.road[0]) return;
-    const ground = group.children.find((mesh) => mesh.material?.name === 'Snow');
-    if (!ground) return;
+  function prepare() {
     if (!material) {
       uniforms.uAtlas.value = canopy();
       uniforms.uCast = { value: 0.3 };
@@ -242,6 +239,13 @@ export function wetlands() {
         side: T.DoubleSide,
       });
     }
+    return uniforms.uAtlas.value;
+  }
+  function add(group, id, small, shortRide) {
+    if (group.userData.road[0]) return;
+    const ground = group.children.find((mesh) => mesh.material?.name === 'Snow');
+    if (!ground) return;
+    prepare();
     const p = ground.geometry.attributes.position;
     const random = stream(Math.imul(id + 115, 1924531));
     const points = [],
@@ -382,5 +386,5 @@ export function wetlands() {
       .addScalar(sky === 2 ? 0.051 : 0.28);
     uniforms.uFog.value.copy(scene.fog.color).multiplyScalar(0.6);
   }
-  return { add, light };
+  return { add, light, prepare };
 }
