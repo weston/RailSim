@@ -24,6 +24,8 @@ async function journeys(browser, url, engine, full) {
   });
   const page = await context.newPage(),
     errors = [];
+  const requests = new Set();
+  page.on('request', (r) => requests.add(new URL(r.url()).pathname.split('/').pop()));
   page.setDefaultTimeout(18000);
   page.on('pageerror', (e) => {
     errors.push(e.message);
@@ -51,6 +53,15 @@ async function journeys(browser, url, engine, full) {
     const fresh = await read();
     assert.equal(fresh.lines.length, 1);
     assert.deepEqual(fresh.trains, ['E233']);
+    for (const file of [
+      'core.wasm',
+      'scene.js',
+      'elevation.js',
+      'japan.js',
+      'three.module.min.js',
+      'sky.hdr',
+    ])
+      assert.ok(!requests.has(file), 'Loaded before driving: ' + file);
     assert.equal(fresh.cash, 0);
     assert.equal(await page.locator('#rr-actions button').count(), 1);
     assert.ok(await page.locator('#rr-tools').isHidden());
@@ -58,6 +69,7 @@ async function journeys(browser, url, engine, full) {
     await home('drive');
     await page.locator('#loading').waitFor({ state: 'hidden' });
     await shot('Ready');
+    assert.ok(requests.has('core.wasm') && requests.has('scene.js'));
     await drive('journeyPower', 1);
     await page.waitForFunction(() => Number(document.querySelector('#kph')?.textContent) > 10);
     await shot('Moving');

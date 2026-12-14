@@ -46,6 +46,7 @@ if [[ "$mode" == package || "$mode" == profile || "$mode" == test* || "$mode" ==
     cp "$three"/build/three.{module,core}.min.js "$three"/examples/jsm/loaders/HDRLoader.js "$out/vendor/"
     cp "$three"/LICENSE "$out/vendor/THREE-LICENSE.txt"
     cp Web/*.js Web/*.css Web/index.html Web/*.webmanifest Web/icon-*.png "$out/"
+    node Web/client-build.mjs
     node Web/offline-build.mjs
     touch "$out/.built"
 fi

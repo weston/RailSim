@@ -1,6 +1,5 @@
 import { offlineButton, setupOffline } from './offline.js';
-import { Network } from './network.js';
-import { btn, glyph, money, metric, n } from './playbook.js';
+import { btn, glyph, money, metric, n } from './labels.js';
 import { icon } from './hud.js';
 
 const names = ['Japan', 'Midori', 'Rides'];
@@ -192,12 +191,12 @@ export function midoriSlot(core, notice) {
     notice,
   );
 }
-export function japanSlot(game, notice) {
+export function japanSlot(game, notice, emptyNetwork) {
   return localSlot(
     0,
     () => game.save(),
     (data, apply) => {
-      const target = apply ? game : new Network(game.models);
+      const target = apply ? game : emptyNetwork();
       if (!target.restore(data)) return null;
       return {
         day: target.day,

@@ -71,6 +71,10 @@ The portable core uses right-handed meters with X forward, Y left and Z up. Unre
 
 ## Browser host
 
+On each build, `Web/client-build.mjs` instantiates the compiled simulation once to export its fleet catalogue. It bundles the catalogue and the map interface into the initial module. The first ride or factory visit loads the simulator, survey and renderer concurrently. Only company mode loads the timetable and station challenges. `Web/package.mjs` follows the same deferred imports when producing the standalone file. The browser tests check which resources a new player actually requests.
+
+The map applies every drag and zoom delta and draws once per animation frame. `Web/ride-terrain.js` clips the full-detail land polygons outside a padded viewport and reuses them while the player pans. The map and ride inset keep independent clipping bounds. A test compares land coverage to the uncut polygons for each track and screen size.
+
 Web/scenic.js forecasts a photo trip on a validated copy of the company. It advances fixed ticks up to the approach and checks the current leader's separation before setting the selected train's precise position within its tick. A changed source save invalidates the transaction. Web/landmarks.js owns the allowed coordinates, camera bounds for each composition, stamp checks and album validation. The optional album in version 3 stores one small JPEG per place and limits each encoded print to 48 KiB. Web/postcards.js owns the preview. Camera entry uses the same C++ ride and flight controls as an ordinary passenger.
 
 Web/geography.js maps each trip onto the national path. Web/horizon.js samples the [credited elevation textures](../Art/SOURCES.md#shizuoka-and-the-japanese-skyline) out to about 90 km. A short ride uses a fixed survey midpoint and stretches the terrain mesh along the entire track, allowing for the corridor's bends and grades. Only the coordinate origin changes when the ride crosses a 160 m section. Full-length journeys follow the survey at the train's interpolated position. Web/woodland.js plants instanced tree views on generated hill patches.

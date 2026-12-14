@@ -11,7 +11,6 @@ import {
   titleOf,
 } from './rides.js';
 import { rideMap } from './ride-map.js';
-import { rideTrip } from './ride-trip.js';
 import { testTrip } from './production.js';
 import { routes } from './routes.js';
 import { icon } from './hud.js';
@@ -24,12 +23,12 @@ const button = (name, label, cls = '', aria = '', disabled = false) =>
   `<button data-ride="${name}" class="${cls}" ${aria ? 'aria-label="' + aria + '"' : ''} ${disabled ? 'disabled' : ''}>${label}</button>`;
 export const yen = (n) => '¥' + n.toLocaleString('en-US');
 const coin = '<i class="rr-coin" aria-hidden="true">¥</i>';
-const photo = (m, to) => {
+const photo = (m, to, thumbnail = false) => {
   const local = m.code === firstTrain;
   const source = local
     ? 'Art/Spots/shonan-' + (to === 'Tokyo' ? 'tokyo' : 'yokohama') + '.jpg'
     : 'Art/Fleet/' + m.code + '.jpg';
-  return `<img draggable="false" class="${local ? 'rr-shonan' : ''}" alt="${titleOf(m)}" src="${file(source)}">`;
+  return `<img draggable="false" ${thumbnail ? 'loading="lazy" decoding="async"' : ''} class="${local ? 'rr-shonan' : ''}" alt="${titleOf(m)}" src="${file(source)}">`;
 };
 const arrow = icon('right'),
   check = icon('check');
@@ -231,7 +230,7 @@ export function createJourneys(catalog, enter, notice, sound) {
               : coin + yen(trainPrice(m)) + rating;
           return button(
             'train:' + m.code,
-            photo(m, picking ? endpoints(book.line)[1] : null) +
+            photo(m, picking ? endpoints(book.line)[1] : null, true) +
               `<strong>${titleOf(m)}</strong><small>${action}</small>`,
             'rr-model' + (selected ? ' chosen' : mine ? ' owned' : ''),
             (picking || mine ? 'Choose ' : 'View ') +
@@ -465,9 +464,7 @@ export function createJourneys(catalog, enter, notice, sound) {
     panel.scrollTop = 0;
   }
   function start() {
-    const run = rideTrip(book);
-    save();
-    enter(run.running ? 'ride' : 'drive', run);
+    enter('ticket', book);
   }
   function driveMap(key, arg) {
     if (key === 'settings') return settings();
