@@ -1,6 +1,6 @@
 # DreamRail for browsers
 
-![The N700S in a Chrome photo-mode capture](Captures/N700S-chase.jpg)
+![A 12-car E7 rounding a bend on the snowy Senmo Line in Fly view](Captures/E7-Senmo.jpg)
 
 ## Playing
 
@@ -44,7 +44,7 @@ Choose **Challenge** on an active train for a [station stop](Japan.md#station-st
 
 The camera on the opening train card starts a [photo trip](Japan.md#a-trip-to-mount-fuji). You can also open **Goals → Postcards** and tap a destination. [Mount Fuji on a daytime run](Captures/Tokaido-Fuji.jpg) shows the image saved by the shutter.
 
-[Play DreamRail on GitHub Pages](https://weston.github.io/RailSim/). The first visit downloads the game and assets. Progress is stored in the browser you use to play. The hosted game starts with a separate company from the local and offline editions.
+[Play DreamRail on GitHub Pages](https://weston.github.io/RailSim/). The game downloads the 3D assets when you first need them. Progress stays in the browser you use to play. The hosted game, the local server and the standalone HTML file each have their own saves. The hosted game uses the same save when you play it offline in the same browser.
 
 **Ride → Seats** opens the carriage map. The bars beneath car numbers show how full each car looks. Pick any seat, including an occupied window seat. Swapping with a passenger keeps every ticket and fare intact. Choose **Walk** to stand up. On connected single-level trains you stand in that car's aisle and can walk through the gangway while moving. On a locomotive or split-level train you return to the lead car. Sleeper berths, driver chairs and freight wagons do not offer seat selection. Your selected seat is saved when you close a national trip and choose **Continue** next time.
 
@@ -134,14 +134,14 @@ Run from the repository root in Bash on a Mac with Git, Python 3 and curl. The b
 | `Scripts/web.sh test` | Runs the Japan campaign, Midori, driving, rendering and save tests in installed Google Chrome |
 | `Scripts/web.sh profile` | Measures Tokyo departure frame intervals at a verified 2560 × 1440 in Chrome. Set `BROWSER=webkit` for Playwright WebKit, `REPEATS=3` for three fresh launches or `FRAMES=360` to sample six seconds at 60 Hz. JSON and captures go to `BuildLocal`. |
 | `VIEW=rides Scripts/web.sh profile` | Drives the starter E233 from Tokyo to Yokohama. Measures the driver, fly, bridge and arrival views separately at 1440p. Set `TOUCH=1 BROWSER=webkit` to run with a 390 × 844 touch viewport. |
-| `VIEW=map Scripts/web.sh profile` | Measures startup requests, dragging and zooming for the starter route and all 51 routes. Saves PNGs and frame intervals to `BuildLocal`. Set `TOUCH=1` for phone size or `TOUCH=tablet` for tablet size and `BROWSER=webkit` to test WebKit. |
+| `VIEW=map Scripts/web.sh profile` | Measures startup, dragging, wheel zoom, idle frames and redraws on the starter map and on all 51 routes. Set `TOUCH=1` or `TOUCH=tablet` to add two-finger pinch tests at phone or tablet size. Set `BROWSER=webkit` to test WebKit. Captures and timings go to `BuildLocal`. |
 | `VIEW=seto REPEATS=2 Scripts/web.sh profile` | Runs a 285 from the northern approach of the Great Seto Bridge through both shipping lanes and into Shikoku. |
 | `VIEW=winter REPEATS=2 Scripts/web.sh profile` | Runs the C11 across the Kushiro River and through the marsh at 1×, 8×, 32× and 96×. |
 | `BROWSER=webkit Scripts/web.sh test` | Downloads Playwright WebKit locally and runs the same tests |
 | `Scripts/web.sh test-mobile` | Exercises touch navigation, backups, two-tab protection, trip resume, walking, braking, fleet upgrades and timetable previews |
 | `Scripts/web.sh test-rides` | Tests touchscreen driving, stopping and resuming, buying a train and a second line, capped income, train swaps and file recovery in Chromium and WebKit. Set `COMPLETE_RIDES=1` to drive four complete journeys or `SAVES_ONLY=1` to focus on progress and backups. |
 | `ASSEMBLY_ONLY=1 Scripts/web.sh test-rides` | Buys every train from the shop in a fresh browser profile. Checks the full film, each purchase, quitting mid-build, preserving a ride, skip, reduced motion and reusing a train. Add `CAPTURE_SHOP=1` to capture the final reveals. |
-| `Scripts/web.sh test-pwa` | Caches the site, shuts down the server, reloads a company and plays and resumes a kid ride in Chrome and WebKit |
+| `Scripts/web.sh test-pwa` | Tests an interrupted update, repairs a damaged file, caches the site and plays both game modes offline in Chrome and WebKit |
 | `Scripts/web.sh test-offline` | Surveys a custom line, joins a national service and drives a D51 offline in both engines |
 | `Scripts/test.sh` | Runs the shared simulation tests with a C++20 compiler |
 

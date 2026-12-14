@@ -6,6 +6,8 @@ In the default browser game, **Train shop** lets you compare speeds, buy a train
 
 ## Shinkansen lengths
 
+![A 16-car N700S leaving a tunnel on the Tokaido Shinkansen in Fly view](Captures/N700S-Tokaido.jpg)
+
 The train shop and collection show how many cars each Shinkansen has. Short and full journeys use the same train. Fly looks along the whole formation and both platforms extend to the last car. For models with several variants, DreamRail picks one formation for play.
 
 | Cars | Models in the default game |

@@ -1,5 +1,35 @@
 # Build review · Aobane
 
+## Map, curves and longer trains · December 2026
+
+The [starter E233](Captures/E233-Tokyo.jpg), [16-car N700S](Captures/N700S-Tokaido.jpg) and [12-car E7](Captures/E7-Senmo.jpg) are Fly camera frames from the browser renderer. The three shots use the short Tokyo to Yokohama ride at 430 m, the Tokaido Shinkansen at 3,100 m and the Senmo Line at 2,920 m. The E7 is a player choice for that line. Rolling stock placement in kid mode is unrestricted.
+
+### First visit
+
+These are medians of three runs of each build on the same M4 Mac. Chrome used a fresh profile, a 390 × 844 viewport, an empty cache and a local server with 10 Mbps download speed and 65 ms latency. The test waits for the Tokyo Bay map and ticket photo before tapping Drive. The cab time includes the initial map visit.
+
+| Milestone | Before · `2ac0e18` | After · `9f53491` |
+| --- | ---: | ---: |
+| Map controls available | 4.40 s | 0.45 s |
+| Local map and ticket photo | 5.33 s | 1.38 s |
+| Tap Drive to cab controls | 22.86 s | 16.82 s |
+| Launch to cab controls | 28.25 s | 18.24 s |
+| Resources through cab opening, before HTTP compression | 33.48 MB | 21.46 MB |
+
+Run `VIEW=loading REPEATS=3 Scripts/web.sh profile` to repeat the test. Weather can change the audio files requested. On GitHub Pages, three returns to the same train in one session required no new downloads. From the tap to the second frame with cab controls, Chrome took 56 to 65 ms. After a page reload with cached files it took 699 ms.
+
+### Map gestures and visual checks
+
+The map profile sends three input events per frame. At 390 × 844 in WebKit, median intervals while dragging the starter map fell from 84 to 17 ms and wheel zoom from 117 to 17 ms. The 51-line map went from 67 to 17 ms for dragging and from 35 to 17 ms for zoom. At 1180 × 820 the new build measured 17 ms in all four cases. The idle map requested zero frames during each 350 ms observation. These tests use the Mac's GPU. They do not measure heat or battery life on physical phones and tablets.
+
+The pinch test sent three pairs of touch moves per frame on both maps at phone and tablet sizes. Each 100-frame sequence produced 100 redraws with a median interval of 17 ms. On a hosted Tokyo to Yokohama drive in rain, phone-sized WebKit recorded 4,288 intervals at normal speed. The median was 17 ms, the 95th percentile was 18 ms and the longest interval was 26 ms.
+
+In Fly view the 16-car N700S went from 630 to 333 median draw calls in the same phone-sized replay. Both runs rendered about 1.54 million triangles per frame. The renderer shares the meshes of matching coaches and wheelsets while keeping each car on its own stretch of rail.
+
+The build checks all 13,441 track and coastline points, terrain elevations, texture coefficients, sky lighting and passenger meshes. Both browsers compared the decoded material textures with the original art. All 72 ride images matched the build before the latest terrain and texture packing. Those checks used the E233, N700S, E5 and C11 at three distances in Driver, Outside and Fly, with daylight in Chrome and snow in WebKit.
+
+The curves follow smoothed railway traces. The station approaches stay straight. Tests cover all 51 routes, both directions and 833 route and distance combinations, including short rides scaled for fast trains. The long Shinkansen use the same bogie spacing and per-car geometry throughout each ride. The abbreviated train in the assembly hall and the company fleet retain their shorter formations.
+
 ## Tokyo to Yokohama and the train shop · December 2026
 
 [Watch the E5 purchase](https://weston.github.io/RailSim/Trainworks.mp4) from a test save on the hosted game. This 1280 × 720 recording includes the purchase, the full real-time assembly with sound, and the selected ticket. In [the E4 reveal on a landscape phone](Captures/E4-delivery.jpg), the shorter playback bar leaves the nose visible. The factory uses the shared machinery described below.
