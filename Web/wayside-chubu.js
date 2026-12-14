@@ -1,3 +1,4 @@
+import { lit } from './wayside-light.js';
 import { grove, produce, barn } from './wayside-farms.js';
 import { moat, uzumi } from './wayside-moat.js';
 import { block } from './wayside-rail.js';
@@ -57,11 +58,11 @@ function farmstead(p, s, side) {
 
 export function waterGate(p, s, side) {
   const f = p.water(s, side * 39, (side < 0 ? Math.PI : 0) - side * 0.69);
-  gate(f, 2.18);
+  gate(f, 2.18, lit(0xe04120, 0.2, 0xff5728));
   for (let j = -3; j <= 3; j++) {
     const g = f.offset(j * 3.25, -7, 0);
     g.drum(0, 0, 0.84, 0.099, 1.93, iron);
-    g.oval(0, 0, 1.84, 0.31, 0.31, 0.34, white);
+    g.oval(0, 0, 1.84, 0.31, 0.31, 0.34, lit(white, 1.36, 0xffc886));
   }
 }
 export function rafts(p, s, side) {

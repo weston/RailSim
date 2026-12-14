@@ -1,3 +1,4 @@
+import { lit } from './wayside-light.js';
 import { castle } from './wayside-plaza.js';
 import { gate } from './wayside-historic.js';
 import { siding } from './wayside-rail.js';
@@ -99,37 +100,40 @@ export function greatGate(p, s, side) {
   // two main trunks. Its separate island is visible through the arch.
   const f = p.water(s, side * 39, 1.23),
     scale = 2.63;
-  gate(f, scale);
+  const lacquer = lit(red, 0.39, 0xff5614);
+  gate(f, scale, lacquer);
   for (const d of [-1, 1]) {
-    f.box(d * 3 * scale, 0, 11.45, 1.82, 15.47, 1.26, red);
-    f.box(d * 3 * scale, 0, 14.49, 1.94, 15.39, 0.92, red);
+    f.box(d * 3 * scale, 0, 11.45, 1.82, 15.47, 1.26, lacquer);
+    f.box(d * 3 * scale, 0, 14.49, 1.94, 15.39, 0.92, lacquer);
     for (const k of [-1, 1]) {
-      f.drum(d * 3 * scale, k * 5.91, 7.34, 0.96, 15.26, red);
+      f.drum(d * 3 * scale, k * 5.91, 7.34, 0.96, 15.26, lacquer);
       f.drum(d * 3 * scale, k * 5.91, 15.21, 1.21, 0.46, slate);
     }
   }
-  f.box(0, 0, 20.18, 2.68, 2.09, 4.27, 0xe4ae33);
+  f.box(0, 0, 20.18, 2.68, 2.09, 4.27, lit(0xe4ae33, 0.51, 0xffb23c));
   f.box(0, 0, 20.18, 2.06, 2.17, 3.64, roof);
   crag(p.water(s, side * 184, 0.37), 88, 61, 59);
 }
 export function seaShrine(p, s, side) {
   const f = p.water(s, side * 63, side < 0 ? Math.PI : 0);
+  const posts = lit(red, 0.28, 0xff491b);
   for (let i = -4; i <= 4; i++) {
     const g = f.offset(i * 9, 0, 0);
     for (const d of [-1, 1]) {
       for (const k of [-1, 1]) {
         g.drum(k * 2.29, d * 3.42, 1.73, 0.26, 3.91, grey);
-        g.box(k * 2.29, d * 3.42, 6.58, 0.38, 0.41, 6.21, red);
+        g.box(k * 2.29, d * 3.42, 6.58, 0.38, 0.41, 6.21, posts);
       }
-      g.box(0, d * 3.42, 4.73, 9.16, 0.24, 0.31, red);
-      g.box(0, d * 3.42, 8.23, 9.09, 0.43, 0.83, red);
+      g.box(0, d * 3.42, 4.73, 9.16, 0.24, 0.31, posts);
+      g.box(0, d * 3.42, 8.23, 9.09, 0.43, 0.83, posts);
+      g.box(0, d * 3.42, 7.43, 0.63, 0.73, 0.91, lit(plaster, 1.14, 0xffcd84));
       g.beam(0, 0, 11.91, 0, d * 5.72, 8.86, 9.24, roof, 0.53);
     }
-    g.box(0, 0, 3.44, 9.18, 8.12, 0.67, red);
+    g.box(0, 0, 3.44, 9.18, 8.12, 0.67, posts);
     g.box(0, 0, 3.78, 9.19, 8.32, 0.21, plaster);
   }
   const g = f.offset(0, 9, 0);
-  g.box(0, 0, 7.55, 24, 15, 12.59, red);
+  g.box(0, 0, 7.55, 24, 15, 12.59, lit(red, 0.1, 0xff491b));
   for (const d of [-1, 1]) g.beam(0, 0, 20, 0, d * 10, 13.18, 29, roof, 0.76);
   g.box(0, 0, 20.36, 31, 1.28, 1.38, roof);
 }

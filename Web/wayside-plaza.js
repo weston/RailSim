@@ -1,3 +1,4 @@
+import { lit } from './wayside-light.js';
 import { block } from './wayside-rail.js';
 import { circle } from './wayside-kit.js';
 
@@ -28,7 +29,7 @@ export function tsuzumi(p, s, side) {
         5.38 * Math.sin(b),
         13.54,
         0.54,
-        j % 2 ? wood : 0x773c2c,
+        j % 2 ? lit(wood, 0.32, 0xff7c34) : lit(0x773c2c, 0.16, 0xff722f),
         0.81,
       );
     }
@@ -39,17 +40,17 @@ export function tsuzumi(p, s, side) {
   for (let x = -17; x < 17; x++) {
     const z = crown(x),
       z1 = crown(x + 1);
-    f.beam(x, 0, z, x + 1, 0, z1, 12.34, wood, 1.08);
+    f.beam(x, 0, z, x + 1, 0, z1, 12.34, lit(wood, 0.23, 0xff8534), 1.08);
     f.beam(x, 0, z + 1.22, x + 1, 0, z1 + 1.22, 12.9, 0x473734, 0.5);
     for (const sign of [-1, 1]) {
-      f.box(x, sign * 6.11, z + 0.38, 0.38, 1.4, 1.08, 0xbe8057);
-      f.box(x, sign * 6.63, z - 0.71, 0.43, 1.24, 0.53, wood);
+      f.box(x, sign * 6.11, z + 0.38, 0.38, 1.4, 1.08, lit(0xbe8057, 0.32, 0xff903a));
+      f.box(x, sign * 6.63, z - 0.71, 0.43, 1.24, 0.53, lit(wood, 0.38, 0xff8833));
     }
   }
   for (let i = -3; i <= 3; i++) {
     const g = f.offset(i * 9, 32, 0);
     for (const d of [-1, 1]) {
-      g.beam(0, 0, 21, 0, d * 17, 14, 8.92, 0x659098, 0.41);
+      g.beam(0, 0, 21, 0, d * 17, 14, 8.92, lit(0x659098, 0.23, 0x98dbff), 0.41);
       g.beam(-4.4, 0, 21.23, -4.4, d * 17, 14.27, 0.43, zinc, 0.31);
       g.box(-4.46, d * 17, 6.98, 0.43, 0.42, 14.11, zinc);
     }
@@ -74,6 +75,7 @@ export function stationCourt(p) {
 function donjon(f, floors, body, scale = 1) {
   const black = body === dark;
   const s = scale;
+  const lime = lit(white, 0.37, black ? 0xffdca5 : 0xd7e8ff);
   for (let i = 0; i < 6; i++) {
     const w = 29 - 1.41 * i;
     f.box(0, 0, (i + 0.5) * 1.29 * s, w * s, w * 0.82 * s, 1.32 * s, i % 2 ? stone : 0x68695e);
@@ -82,8 +84,8 @@ function donjon(f, floors, body, scale = 1) {
     const z = 7.78 + level * 5.36;
     const w = 10 - level * (4.23 / (floors - 1)),
       l = 0.8 * w;
-    f.box(0, 0, (z + 2.62) * s, w * 2 * s, l * 2 * s, 5.31 * s, body);
-    f.box(0, 0, (z + 3.36) * s, (w * 2 + 0.22) * s, (l * 2 + 0.2) * s, 1.81 * s, white);
+    f.box(0, 0, (z + 2.62) * s, w * 2 * s, l * 2 * s, 5.31 * s, black ? body : lime);
+    f.box(0, 0, (z + 3.36) * s, (w * 2 + 0.22) * s, (l * 2 + 0.2) * s, 1.81 * s, lime);
     for (let side = 0; side < 4; side++) {
       const g = f.offset(0, 0, z * s, (side * Math.PI) / 2);
       const u = side % 2 ? l : w,
@@ -155,7 +157,7 @@ function donjon(f, floors, body, scale = 1) {
     if (level === floors - 1) {
       for (const sign of [-1, 1]) {
         f.beam(0, sign * l * s, (z + 4.8) * s, 0, 0, (z + 9.11) * s, (2 * w + 1) * s, roof, 0.59 * s);
-        f.oval(w * s * sign, 0, (z + 9.78) * s, 0.59 * s, 0.52 * s, 1.27 * s, gold);
+        f.oval(w * s * sign, 0, (z + 9.78) * s, 0.59 * s, 0.52 * s, 1.27 * s, lit(gold, 0.51, 0xffbd59));
       }
       f.box(0, 0, (z + 9.22) * s, (2 * w + 1.64) * s, 0.88 * s, 0.71 * s, roof);
     }
@@ -166,7 +168,7 @@ export function castle(f, black = false, floors = 5) {
   const body = black ? dark : white;
   donjon(f, floors, body);
   for (const d of [-1, 1]) {
-    f.box(d * 19, 0, 4.2, 16, 9.4, 8.49, white);
+    f.box(d * 19, 0, 4.2, 16, 9.4, 8.49, lit(white, 0.21, 0xffe3be));
     f.box(d * 19, 0, 8.59, 16.22, 10.36, 1.25, roof);
     f.box(d * 19, 0, 2.59, 16.62, 9.83, 5.34, stone);
     donjon(f.offset(d * 27, -3, 0), 2, body, 0.6);

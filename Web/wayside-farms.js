@@ -184,7 +184,11 @@ export function blossoms(p, side) {
     // cherry trunks on the paving and repeat the row on the far bank.
     const s = 3.7 + j * 7.21;
     const y = side > 0 ? 8.58 + p.random() * 0.63 : 11.29 + p.random() * 1.37;
-    const f = p.at(s, side * y, -1);
+    // Peel the tree line back behind the festival lane. The opening
+    // follows both bends so the stalls show up from either approach.
+    const terrace =
+      side < 0 ? Math.max(0, Math.min(1, (119 - Math.abs(p.start + s - p.sight('festival'))) / 73)) : 0;
+    const f = p.at(s, side * (y + 24 * terrace), -1);
     const h = 5.44 + p.random() * 2.2;
     if (side > 0) {
       const bank = p.at(s, 51, -1.3);

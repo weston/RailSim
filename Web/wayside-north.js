@@ -1,3 +1,4 @@
+import { lit } from './wayside-light.js';
 import { houses, house } from './wayside-town.js';
 import { works, d51 } from './wayside-omiya.js';
 import { highTown, flyover, truss, fujiSpan, depot, trainshed, gallery, conduit } from './wayside-rail.js';
@@ -66,17 +67,55 @@ function carpStreamers(p, s, side) {
   }
 }
 function festival(p, s, side) {
+  const lantern = [lit(ivory, 0.93, 0xffcd71), lit(scarlet, 1.15, 0xff2714)];
+  // Follow the curve through the market. Each short string is hung
+  // between two poles, lower in the middle and clear of the booths.
+  for (let j = -4; j <= 4; j++) {
+    const x = s + j * 11;
+    const pole = p.at(x, side * 10.8, -0.96);
+    pole.drum(0, 0, 2.38, 0.087, 4.84, iron);
+    if (j === 4) continue;
+    const mid = p.at(x + 5.5, side * 10.8, 3.23);
+    const walk = (t) => p.at(t, side * 14.81, -0.87);
+    walk(x).join(walk(x + 11), 12.4, 0xbfa88a, 0.19);
+    pole.offset(0, 0, 4.74).join(mid, 0.058, iron);
+    mid.join(p.at(x + 11, side * 10.8, 3.78), 0.058, iron);
+    for (let k = 0; k < 4; k++) {
+      const h = 3.23 + 0.55 * Math.abs((k - 1.5) / 2);
+      const g = p.at(x + 1.375 + k * 2.75, side * 10.8, h);
+      g.drum(0, 0, -0.45, 0.32, 0.82, lantern[k % 2]);
+      for (const z of [-0.89, -0.06]) g.drum(0, 0, z, 0.22, 0.13, iron);
+    }
+  }
   for (let i = -4; i <= 4; i++) {
-    const f = p.at(s + i * 6.63, side * 23, -1);
+    const f = p.at(s + i * 6.63, side * 17.5, -1);
     const tone = [0xcf4443, 0xed9644, 0x38668a][(i + 4) % 3];
     for (const d of [-1, 1]) {
       f.beam(0, d * 2.71, 3.34, 0, 0, 4.76, 6.21, tone, 0.33);
       for (const sign of [-1, 1]) f.box(d * 2.7, sign * 2.28, 1.67, 0.118, 0.124, 3.44, iron);
     }
     f.box(0, 0, 0.71, 5.85, 4.2, 1.41, ivory);
+    f.box(0, side * 2.17, 2.12, 5.62, 0.13, 1.41, lit(ivory, 0.32, 0xffbc65));
+    // Trays on the counter under the awning.
+    for (let k = -2; k <= 2; k++) {
+      f.box(k, -side * 1.24, 1.5, 0.76, 0.89, 0.19, 0x724d34);
+      f.oval(k, -side * 1.24, 1.7, 0.33, 0.38, 0.19, (i + k) % 2 ? 0xffbd53 : 0xd75323);
+    }
     f.box(0, 0, 2.82, 6.02, 5.12, 0.87, tone);
-    for (let k = -2; k <= 2; k++)
-      f.oval(k * 1.23, -side * 2.62, 2.28, 0.33, 0.35, 0.5, k % 2 ? scarlet : ivory);
+    for (const k of [-1, 0, 1])
+      f.oval(k * 2.1, -side * 2.62, 2.53, 0.3, 0.32, 0.41, lantern[Math.abs((k + i) % 2)]);
+  }
+  for (const d of [-1, 1]) {
+    for (let i = 0; i < 3; i++) {
+      // The benches sit under paper parasols at both ends.
+      const f = p.at(s + d * (37 + 9 * i), side * 18.2, -0.93);
+      f.drum(0, 0, 1.78, 0.079, 3.67, iron);
+      f.oval(0, 0, 3.56, 2.71, 2.71, 0.47, i === 1 ? ivory : scarlet);
+      for (const sign of [-1, 1]) {
+        f.box(0, 1.21 * sign, 0.55, 3.03, 0.66, 0.19, 0x96472f);
+        for (const leg of [-1, 1]) f.box(leg, 1.21 * sign, 0.12, 0.27, 0.53, 0.73, iron);
+      }
+    }
   }
 }
 
