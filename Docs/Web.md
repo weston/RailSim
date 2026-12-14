@@ -10,6 +10,8 @@ After the first round trip, select **Start**, pick a **Destination** one track a
 
 When you buy a train, watch the cranes and robots assemble it. Pause, drag the time slider or tap **Skip**. On a keyboard use Space to pause and Enter to skip. Your train is saved before the animation starts. The ticket opens with your new train selected. Devices with reduced motion enabled skip the animation automatically.
 
+[Watch a purchase and the full E5 assembly](https://weston.github.io/RailSim/Trainworks.mp4) (22 seconds, with game audio). The clip is optional and stays out of the offline download.
+
 Each ride earns ¥100. A full passive meter adds another ¥100 after 100 minutes on or off the device. Finishing a ride reopens the meter. Spending or reloading does not reset it.
 
 Track costs ¥5 per route kilometre rounded up to the next ¥10. A new station is included. Tokyo to Omiya costs ¥150 for 30 km and Tokyo to Chiba costs ¥200 for 39 km. The starter track stays free. Short and full rides use the same map distance when building.
@@ -132,6 +134,7 @@ Run from the repository root in Bash on a Mac with Git, Python 3 and curl. The b
 | `BROWSER=webkit Scripts/web.sh test` | Downloads Playwright WebKit locally and runs the same tests |
 | `Scripts/web.sh test-mobile` | Exercises touch navigation, backups, two-tab protection, trip resume, walking, braking, fleet upgrades and timetable previews |
 | `Scripts/web.sh test-rides` | Tests touchscreen driving, stopping and resuming, buying a train and a second line, capped income, train swaps and file recovery in Chromium and WebKit. Set `COMPLETE_RIDES=1` to drive four complete journeys or `SAVES_ONLY=1` to focus on progress and backups. |
+| `ASSEMBLY_ONLY=1 Scripts/web.sh test-rides` | Buys every train from the shop in a fresh browser profile. Checks the full film, each purchase, quitting mid-build, preserving a ride, skip, reduced motion and reusing a train. Add `CAPTURE_SHOP=1` to capture the final reveals. |
 | `Scripts/web.sh test-pwa` | Caches the site, shuts down the server, reloads a company and plays and resumes a kid ride in Chrome and WebKit |
 | `Scripts/web.sh test-offline` | Surveys a custom line, joins a national service and drives a D51 offline in both engines |
 | `Scripts/test.sh` | Runs the shared simulation tests with a C++20 compiler |

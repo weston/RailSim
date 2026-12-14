@@ -32,7 +32,13 @@ export function factoryChecks(models) {
     assert.equal(run.profile.length, 114);
     assert.equal(run.t.model, i);
     assert.ok(run.factory && !run.order);
-    for (let t = 0; t <= 18; t += 0.25) assert.ok(dolly(t, model, 0.46).every(Number.isFinite));
+    for (const aspect of [0.46, 1.33, 1.78, 2.17]) {
+      for (let t = 0; t <= buildTime; t += 0.25) {
+        const shot = dolly(t, model, aspect);
+        assert.ok(shot.every(Number.isFinite));
+        assert.ok(shot[6] >= 45 && shot[6] <= 80);
+      }
+    }
   }
   assert.equal(trialTime(59.99), '1:00.0');
   const cash = g.s.cash,

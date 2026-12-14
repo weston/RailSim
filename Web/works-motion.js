@@ -67,6 +67,9 @@ export function dolly(t, m, aspect) {
   const stage = steps.findLastIndex(([s]) => s <= t);
   const f = clamp((t - steps[stage][0]) / ((steps[stage + 1]?.[0] ?? buildTime) - steps[stage][0]));
   const narrow = aspect < 0.69;
+  // The field of view is horizontal. On a phone held sideways the wheel
+  // sets and low Shinkansen noses would fall under the playback controls.
+  const wide = smooth(1.29, 1.97, aspect);
   switch (stage) {
     case 0:
       return [15 - f * 7, -7.16, 7.2 - f * 3.12, -length * 0.27, 0.41, 4.37 - f * 0.78, narrow ? 62 : 57];
@@ -88,8 +91,8 @@ export function dolly(t, m, aspect) {
         0.77 + f * 0.065,
         x - 0.33,
         -0.86,
-        1.63 - 0.83 * f,
-        narrow ? 61 : 49,
+        1.63 - 0.83 * f - wide * (0.54 - 0.4 * f),
+        narrow ? 61 : 49 + 10 * wide,
       ];
     }
     case 3:
@@ -99,18 +102,18 @@ export function dolly(t, m, aspect) {
         3.29 - 0.86 * f,
         -length * 0.535 + f * length * 0.39,
         0.16,
-        2.02,
-        61,
+        2.02 - 0.57 * wide * smooth(0.22, 0.75, f),
+        61 + 7 * wide,
       ];
     default:
       return [
-        7.52 - f * 2.76,
-        5.88,
+        7.52 - f * 2.76 + wide,
+        5.88 + 0.52 * wide,
         3.47 - f * 0.62,
         -5.8,
         0.85,
-        1.96,
-        mix(narrow ? 64 : 57, 70, smooth(0.44, 1, f)),
+        1.96 - 0.52 * wide,
+        mix(narrow ? 64 : 57, 70, smooth(0.44, 1, f)) + 5 * wide,
       ];
   }
 }

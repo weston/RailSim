@@ -8,6 +8,7 @@ import { rideSaves } from './ride-saves-test.mjs';
 import { rideLayout } from './ride-layout-test.mjs';
 import { lensTest } from './lens-test.mjs';
 import { rideSpeeds } from './ride-speed-test.mjs';
+import { purchases } from './purchase-test.mjs';
 const key = 'DreamRail.Rides.v1';
 const company = 'DreamRail.Japan.v1';
 
@@ -251,6 +252,10 @@ try {
     if (process.env.BROWSER && process.env.BROWSER !== engine.name()) continue;
     const b = await launch(engine);
     try {
+      if (process.env.ASSEMBLY_ONLY) {
+        await purchases(b, site, engine.name());
+        continue;
+      }
       if (!process.env.SAVES_ONLY) {
         await lensTest(b, site, engine.name());
         await rideLayout(b, site, engine.name());
