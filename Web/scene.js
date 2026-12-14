@@ -17,7 +17,16 @@ import { loadFaces } from './portraits.js';
 import { interchange } from './platform.js';
 import { file } from './files.js';
 import * as T from 'three';
-import { HDRLoader } from './vendor/HDRLoader.js';
+import { skyPixels, unpack } from './packed.js';
+
+async function daylight() {
+  const { data, width, height } = skyPixels(await unpack('Daylight.bin'));
+  const map = new T.DataTexture(data, width, height, T.RGBAFormat, T.HalfFloatType);
+  map.colorSpace = T.LinearSRGBColorSpace;
+  map.minFilter = map.magFilter = T.LinearFilter;
+  map.flipY = map.needsUpdate = true;
+  return map;
+}
 
 // The simulation is right-handed with Z up. Rotate the entire railway once,
 // keeping carriage transforms and interleaved vertex buffers in native space.
@@ -187,7 +196,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
   }
 
   progress('Lighting the valley');
-  const sky = new HDRLoader().loadAsync(file('Art/sky.hdr'));
+  const sky = daylight();
   const base = (initial?.palette ?? core.surfaces(0)).map(material);
   const outdoors = landscape(scene);
   base.forEach(outdoors.apply);

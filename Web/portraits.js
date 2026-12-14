@@ -1,6 +1,7 @@
 // Created by Scripts/passengers.py from the credited CC0 MakeHuman assets.
 // The four heads are reused across every train and every station.
 import { file } from './files.js';
+import { unpack, restoreMesh } from './packed.js';
 import * as T from 'three';
 
 export function readHeads(bytes) {
@@ -109,15 +110,9 @@ export function readDistant(bytes) {
 export async function loadFaces(renderer) {
   const [atlas, heads, cloth, outfits, distant] = await Promise.all([
     new T.TextureLoader().loadAsync(file('Art/Commuters.png')),
-    fetch(file('Art/Commuters.bin')).then(async (r) => {
-      if (!r.ok) throw Error('Could not download passenger models.');
-      return readHeads(await r.arrayBuffer());
-    }),
+    unpack('Faces.bin').then((data) => readHeads(restoreMesh(data, 14))),
     new T.TextureLoader().loadAsync(file('Art/Outfits.jpg')),
-    fetch(file('Art/Outfits.bin')).then(async (r) => {
-      if (!r.ok) throw Error('Could not download clothing.');
-      return readOutfits(await r.arrayBuffer());
-    }),
+    unpack('Clothes.bin').then((data) => readOutfits(restoreMesh(data, 17))),
     fetch(file('Art/Travellers.bin')).then(async (r) => {
       if (!r.ok) throw Error('Could not download distant passengers.');
       return readDistant(await r.arrayBuffer());

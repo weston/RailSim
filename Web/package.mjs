@@ -43,7 +43,11 @@ function makeFile(data, type) {
 }
 ${embedded.join('\n')}
 ${bundled.outputFiles[0].text}`;
-const notices = [await text('vendor/THREE-LICENSE.txt'), await text('Art/SOURCES.md')].join('\n');
+const notices = [
+  await text('vendor/THREE-LICENSE.txt'),
+  await text('vendor/FFLATE-LICENSE.txt'),
+  await text('Art/SOURCES.md'),
+].join('\n');
 const css = (await text('style.css')) + (await text('japan.css')) + (await text('rides.css'));
 const html = (await text('index.html'))
   .replace(/<link rel="(?:manifest|apple-touch-icon|icon)"[^>]*>/g, '')
