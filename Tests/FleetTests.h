@@ -89,7 +89,17 @@ static void checkGear(Spec s){
         const int counts[]={4,3,3,3,3,3,4};
         assert(drivers==counts[int(s.series)-int(Series::D51)]);
         for(int side:{-1,1})checkValveGear(gear,side);
-    }else assert(!drivers);
+    }else{
+        assert(!drivers);
+        if(s.locomotive()){
+            size_t expected=s.series==Series::EH500?8:s.series==Series::M250?4:6;
+            assert(gear.size()==expected);
+            for(size_t i=0;i<expected;i++){
+                assert(gear[i].kind==Part::Axle);
+                assert(std::abs(gear[i].x+gear[expected-1-i].x+s.length())<.00001);
+            }
+        }
+    }
 }
 // Check the winding as well as the normal. A mirrored strip with the old
 // winding looks like a hard reflection seam on half of the windscreen.
@@ -135,6 +145,8 @@ static void checkBlades(Spec spec){
         assert(board.width>.6 && board.runWidth>.28);
         assert(path.pair && path.bottom>2. && path.top<3.31 && path.top>path.bottom+.67);
         assert(path.offset>path.reach && path.offset+path.reach<1.396);
+    }else if(spec.locomotive()){
+        assert(path.pair && path.offset>path.reach && path.bottom>2.3 && path.top<3.7);
     }else{
         assert(path.bottom>.46 && path.top<.93 && path.top>path.bottom+.083);
         assert(path.reach>.28 && path.reach<1.21);
@@ -152,7 +164,8 @@ static void checkBlades(Spec spec){
             assert(mesh.indices==rest.indices && mesh.vertices.size()==rest.vertices.size());
             for(auto& v:mesh.vertices){
                 assert(v.z>1.65 && v.z<4.53 && std::abs(v.y)<1.46);
-                if(spec.category()==Group::Local)assert(v.x<.11 && v.x>-.38);
+                if(spec.locomotive())assert(v.x<.124 && v.x>-spec.nose());
+                else if(spec.category()==Group::Local)assert(v.x<.11 && v.x>-.38);
                 else assert(v.x<-.39*spec.nose() && v.x>-.943*spec.nose());
             }
         }
@@ -223,7 +236,8 @@ static void checkFleet(){
         for(int cm:{s.minNose(),s.noseCm,s.maxNose()}){
             auto variation=s;variation.noseCm=cm;
             assert(valid(variation) && decode(encode(variation),read) && read==variation);
-            if(!variation.conventional() || variation.category()==Group::Local)checkBlades(variation);
+            if(!variation.conventional() || variation.category()==Group::Local ||
+               (variation.locomotive() && !variation.steam()))checkBlades(variation);
             if(!variation.conventional())checkStreamliner(variation);
             Seating seats;
             auto body=buildCar(variation,Car::Lead,false,&seats);checkMesh(body);

@@ -17,7 +17,7 @@ SteamLayout steamLayout(Series s){
 std::vector<Mechanism> mechanism(const Spec& s,Car role){
     std::vector<Mechanism> list;
     auto axle=[&](double x,double r=.43){list.push_back({Part::Axle,x,r});};
-    if(role!=Car::Lead || !s.locomotive()){
+    if(role!=Car::Lead || !s.locomotive() || s.series==Series::M250){
         for(double x:axles(s))axle(x);
     }else if(s.steam()){
         auto g=steamLayout(s.series);
@@ -262,91 +262,5 @@ Model buildSteam(const Spec& s){
     steamDetails(m,s);
     steamCab(m,s);
     return m;
-}
-}
-
-namespace rail {
-namespace {
-void hood(Model& m,double start,double end,Surface paint,double high,double half){
-    double span=end-start,x=-start-span/2;
-    m.box(paint,{x,0,(1.21+high)/2},{span,half*2,high-1.21});
-    m.box(Alloy,{x,0,high},{span,half*2+.028,.103});
-    for(int k:{-1,1}){
-        m.box(Stripe,{x,k*(half+.011),1.622},{span,.016,.088});
-        for(double a=start+.81;a<end-.57;a+=1.42){
-            m.box(Iron,{-a,k*(half+.016),high-.522},{1.13,.03,.741});
-            for(int n=0;n<10;n++)m.box(Alloy,{-a,k*(half+.04),high-.84+n*.068},{1.084,.048,.016});
-            m.box(Silver,{-a+.685,k*(half+.018),1.991},{.033,.023,1.405});
-        }
-    }
-}
-}
-void powerUnit(Model& m,const Spec& s){
-    double end=s.length(),L=s.nose();
-    bool diesel=s.series==Series::DD51,stars=s.series==Series::SevenStars;
-    if(diesel){
-        hood(m,.452,L,Paint,2.72,.942);
-        for(double k:{-1.,1.}){
-            m.box(Stripe,{-.44,k*.547,1.619},{.026,.793,.094});
-            lamp(m,{-.449,k*.647,2.346},.117);
-            for(double x=.51;x<L;x+=1.013)
-                m.tube(Silver,{-x,k*1.312,1.27},{-x,k*1.312,2.204},.029);
-            m.tube(Silver,{-.49,k*1.312,2.204},{-L,k*1.312,2.204},.031);
-            m.tube(Stripe,{-.49,k*1.312,2.204},{-.49,k*.396,2.204},.031);
-            m.tube(Iron,{-L+1.32,k*.477,2.71},{-L+1.32,k*.477,3.313},.14,12);
-        }
-        steps(m,-.768,1.32);steps(m,-.768,-1.32);
-    }
-    m.box(Iron,{-end/2,0,1.104},{end-.24,2.768,.301});
-    double back=L+2.43;
-    if(s.series==Series::M250){
-        freightBed(m,s,back,false);
-        return;
-    }
-    if(s.series==Series::EH500){
-        hood(m,back,end*.5-.39,Paint,3.671,1.58);
-        hood(m,end*.5+.39,end-.32,Paint,3.671,1.58);
-        for(int i=-4;i<=4;i++)m.box(Rubber,{-end*.5+i*.092,0,2.336},{.055,2.65+i%2*.076,2.289});
-    }else hood(m,back,end-.271,Paint,diesel?2.661:3.627,diesel?.954:1.572);
-    for(double k:{-1.,1.}){
-        if(stars){
-            for(int j=0;j<7;j++)m.tube(Stripe,{-L-3.123-j*.112,k*1.609,2.104},{-L-3.63-j*.112,k*1.609,3.43},.025);
-            for(double z:{1.582,3.565})m.tube(Stripe,{-back,k*1.61,z},{-end+.27,k*1.61,z},.027);
-        }
-        if(diesel){
-            for(double x=back;x<end-.16;x+=1.017)m.tube(Alloy,{-x,k*1.362,1.23},{-x,k*1.362,2.231},.022);
-            m.tube(Alloy,{-back,k*1.362,2.231},{-end+.23,k*1.362,2.231},.025);
-        }
-        for(double x=-1.17;x>-end+1.3;x-=1.54)m.box(Iron,{x,k*.917,.811},{1.476,.582,.387});
-    }
-    if(!diesel)for(double x=back+1.533;x<end-1.14;x+=3.31){
-        m.tube(Iron,{-x,0,3.62},{-x,0,3.78},.614,36);
-        for(int i=-6;i<7;i++)m.box(Alloy,{-x+i*.087,0,3.783},{.014,.784,.016});
-    }
-    coupler(m,-end-.216);
-}
-void freightBed(Model& m,const Spec& s,double start,bool trailer){
-    double span=s.length()-start;
-    m.box(Iron,{-start-span*.5,0,1.019},{span,2.581,.235});
-    m.box(Alloy,{-start-span*.5,0,1.149},{span,2.688,.056});
-    if(!trailer)coupler(m,-s.length()-.21);
-    int count=s.series==Series::M250?1:int(span/4.);
-    double pitch=(span-.426)/count;
-    for(int i=0;i<count;i++){
-        double cx=-start-.213-(i+.5)*pitch;
-        Surface paint=s.series==Series::M250?Blue:i%3==1?Body:i%3==2?Paint:Roof;
-        m.box(paint,{cx,0,2.41},{pitch-.114,2.425,2.396});
-        for(int k:{-1,1}){
-            for(double z:{1.262,3.558})m.box(Alloy,{cx,k*1.238,z},{pitch-.081,.091,.123});
-            for(double p=.23;p<pitch-.138;p+=.182)m.box(paint,{cx+pitch*.5-p,k*1.229,2.397},{.077,.045,2.131});
-            for(double dx:{-.5,.5})m.box(Alloy,{cx+dx*(pitch-.19),k*1.224,2.41},{.115,.142,2.438});
-            for(double dy:{-.951,-.267,.267,.951})m.tube(Silver,{cx+k*(pitch*.5-.04),dy,1.302},{cx+k*(pitch*.5-.04),dy,3.494},.026);
-            m.box(Shell,{cx+pitch*.5-.586,k*1.266,3.16},{.574,.019,.341});
-            m.box(Yellow,{cx+pitch*.5-.448,k*1.267,2.846},{.188,.024,.176});
-            for(int n=0;n<7;n++)m.box(Iron,{cx+pitch*.5-.803+n*.068,k*1.285,3.147},{.024,.013,.169});
-            if(s.series==Series::M250)for(int j=0;j<3;j++)
-                m.beam(Shell,{cx-j*.46,k*1.276,1.492},{cx+1.35-j*.46,k*1.276,3.39},.112,.169);
-        }
-    }
 }
 }

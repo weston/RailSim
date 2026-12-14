@@ -29,5 +29,7 @@ void steamBoiler(Model&,const Spec&);
 void steamCab(Model&,const Spec&);
 void steamDetails(Model&,const Spec&);
 void freightBed(Model& m,const Spec&,double start,bool trailer);
+void freightCollector(Model& m,double center,bool single);
+void powerRoof(Model&,const Spec&);
 void powerUnit(Model& m,const Spec&);
 }

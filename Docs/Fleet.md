@@ -130,6 +130,10 @@ These join the existing 285 Sunrise Express. The [Japan National Tourism Organiz
 
 On a [company freight service](Captures/CargoUI.png), waiting goods and shipments use tonnes. The two towns generate goods independently of passengers. A shipment pays ¥950 per tonne upon arrival. The fare buttons affect passenger services only. A heavier load increases moving mass. **Crew seat** looks out from the engine. Containers remain on the wagons as the load counter changes. References include [Japan's transport ministry](https://www.mlit.go.jp/tetudo/tetudo_tk2_000022.html), the [JR Freight overview](https://www.carecprogram.org/uploads/2015-RWG-Meeting-P15_-JR-Freight_KNishimura_EN.pdf#page=16) and [DD51 photos](https://www.kanorail.com/DD51/DD51.htm).
 
+Look along the cooling vents on the [EF210](https://kanorail.com/EF210/EF210.htm), the joint between the two halves of the [EH500](https://kanorail.com/EH500/EH500.htm#EH500_21) and the walkways around the DD51’s long hoods. The [M250](https://railf.jp/news/2023/01/09/180000.html) carries parcel boxes on the power cars too. All four share open freight decks with locking corners, brake equipment and couplers. The game uses short driving trailers on locomotive-hauled sets to let you drive back.
+
+The [Seven Stars](https://railf.jp/news/2013/09/13/112000.html) locomotive has a wine-coloured body, a tapered grille, gold lamp bezels and a seven-point star. Its access doors have their own handrails and steps.
+
 ## Things to try
 
 * **Ride both levels.** On the 100 Series, E4 and 285, use at least three cars to include a double-deck coach. Board and press **2** repeatedly for the upper deck, lower deck and lead car. Mac buttons show the next available view. The deck views are seated perspectives. Walking remains in the lead car.

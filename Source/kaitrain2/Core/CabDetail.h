@@ -22,7 +22,10 @@ struct Headboard {
 };
 Headboard headboard(const Spec&);
 WiperSweep localGlass(const Spec&);
-void localWipers(Model&,const Spec&,double);
+void uprightBlades(Model&,const Spec&,double);
+V powerPoint(Series,double y,double z,double depth);
+WiperSweep powerGlass(const Spec&);
+void powerCab(Model&,const Spec&,bool rear);
 V suburbanPoint(Series,double y,double z,double depth);
 void crewDoor(Model&,const Spec&,int side,V(*edge)(Series,double,double,double));
 void destination(Model&,const char*,double x,double z,double cell,double y=0.);
