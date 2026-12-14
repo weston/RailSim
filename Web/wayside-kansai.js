@@ -1,3 +1,4 @@
+import { lit } from './wayside-light.js';
 import { airportSpur } from './wayside-hineno.js';
 import { kyoto } from './wayside-kyoto.js';
 import { block, truss } from './wayside-rail.js';
@@ -44,15 +45,16 @@ function sekigahara(p) {
 }
 function kilns(p, s, side) {
   const f = p.at(s, side * 37, -1, (side < 0 ? Math.PI : 0) - 0.17);
+  const pane = lit(dark, 0.3, 0xffc178);
   for (let j = -1; j <= 1; j++) {
     const g = f.offset(j * 18, 0, 0);
     g.box(0, 0, 6.5, 17.87, 16, 13.3, clay);
     g.box(0, 0, 1.6, 18, 16.31, 3.53, 0x7d4536);
+    g.solid('attic', 0, 0, 15.58, 17.88, 16.16, 5.32, clay);
     for (const d of [-1, 1]) {
       g.beam(0, 9 * d, 13, 0, 0, 18.33, 18.4, iron, 0.51);
-      for (let i = 0; i < 9; i++) g.box(0, 0, 13.29 + i * 0.54, 17.87, 16.83 - i * 1.87, 0.62, clay);
       for (let k = -2; k <= 2; k++) {
-        for (const a of [4, 9]) g.box(k * 3.46, 8 * d, a, 2.41, 0.22, 3.68, dark);
+        for (const a of [4, 9]) g.box(k * 3.46, 8 * d, a, 2.41, 0.22, 3.68, pane);
         g.box(k * 3.46, 8.02 * d, 10, 2.57, 0.24, 0.16, cream);
       }
     }
@@ -74,28 +76,55 @@ function kilns(p, s, side) {
     for (let k = 0; k < 5; k++) a.drum(0, 0, k * 3.9, 3.73, 0.19, iron);
   }
 }
+// Cant the end faces into the bend, like two stacks flanking the
+// entrance to the yard. The visitor centre stands behind the copper gate.
 function casks(p, s, side) {
-  const f = p.at(s, side * 15, -1, side < 0 ? Math.PI : 0);
-  barn(f.offset(0, 15, 0), 0x896048);
-  // The casks sit on timber sleepers above the verge. The stack narrows
-  // by one at each level, with the hoops resting on the pair below.
-  f.box(0, 0, -0.24, 38.64, 4.2, 1.03, grey);
+  const f = p.at(s, side * 17, -1, side < 0 ? Math.PI : 0);
+  const copper = lit(0xb76b41, 0.19, 0xffaf64),
+    lantern = lit(cream, 1.53, 0xffc478);
+  const g = f.offset(0, 20, 0);
+  g.box(0, 0, 5.41, 34, 15, 11.07, 0x824331);
+  g.box(0, 0, 0.76, 34.38, 15.39, 1.5, 0x633729);
   for (const d of [-1, 1]) {
-    f.box(0, 1.16 * d, 0.42, 38.54, 0.42, 0.3, 0x643e2c);
-    f.box(18.89 * d, 0, 0.95, 0.38, 3.2, 0.89, iron);
+    g.beam(0, d * 8.03, 10.9, 0, 0, 14.51, 35.17, iron, 0.56);
+    g.solid('attic', 16.6 * d, 0, 12.53, 0.71, 15.11, 3.58, 0x904833);
+    g.box(d * 17.11, 0, 10.08, 0.26, 15.4, 0.34, cream);
+    for (let k = -2; k <= 2; k++) {
+      g.box(d * 17.17, 2.77 * k, 6.11, 0.29, 1.91, 5.72, lit(dark, 0.34, 0xffc877));
+      g.box(d * 17.22, 2.77 * k, 3.28, 0.54, 2.05, 0.37, cream);
+    }
+    for (let k = -2; k <= 2; k++) {
+      g.box(k * 6.4, d * 7.55, 6.85, 3.31, 0.21, 4.12, lit(dark, 0.29, 0xffc686));
+      g.box(k * 6.4, d * 7.72, 7.84, 3.42, 0.19, 0.19, cream);
+    }
+    f.box(d * 5.01, 1.31, 2.65, 1.13, 1.14, 5.39, iron);
+    f.box(d * 5.01, 1.31, 5.57, 0.62, 0.71, 0.67, lantern);
+    for (let k = 1; k <= 13; k++) f.box(d * 0.34 * k, 1.31, 2.09, 0.27, 0.32, 4.19, copper);
+    rack(f.offset(d * 12.67, 0, 0, d * 1.05), p.compact);
   }
-  for (let j = 0; j < 3; j++) {
-    for (let k = j - 7; k <= 7; k++) {
-      const x = (k - j * 0.5) * 2.51;
-      const z = 1.68 + j * 2.03;
-      f.axle(x, 0, z, 1.15, 2.23, wood);
+  f.box(0, 0, -0.36, 43, 17, 0.7, grey);
+  f.box(0, 1.31, 4.83, 11.71, 1.26, 0.46, copper);
+}
+
+function rack(f, compact) {
+  const stave = 0x7c4a2b;
+  f.box(0, 0, -0.13, 15.82, 4.91, 0.86, grey);
+  for (const d of [-1, 1]) {
+    f.box(0, d * 1.16, 0.42, 15.58, 0.41, 0.33, stave);
+    f.box(7.62 * d, 0, 0.93, 0.51, 3.12, 1.01, iron);
+  }
+  for (let row = 0; row < 4; row++) {
+    for (let k = 0; k < 6 - row; k++) {
+      const x = (k - (5 - row) / 2) * 2.51,
+        z = 1.71 + row * 2.03;
+      f.axle(x, 0, z, 1.15, 2.23, stave);
       for (const d of [-1, 1]) {
         f.axle(x, 1.16 * d, z, 1.19, 0.21, iron);
         f.axle(x, 1.71 * d, z, 0.99, 1.05, wood);
-        if (!p.compact) f.axle(x, d * 2.16, z, 1.01, 0.13, iron);
+        if (d < 0 || !compact) f.axle(x, 2.16 * d, z, 1.06, 0.21, dark);
       }
-      f.axle(x, -2.24, z, 0.85, 0.09, k % 2 ? 0xc0874c : 0xb87f45);
-      if (!p.compact) f.axle(x, -2.31, z + 0.52, 0.08, 0.09, dark);
+      f.axle(x, -2.27, z, 0.87, 0.09, lit((k + row) % 2 ? 0xe2a059 : 0xb87b41, 0.31, 0xffaf52));
+      f.axle(x, -2.33, z + 0.47, 0.119, 0.09, dark);
     }
   }
 }
