@@ -86,6 +86,9 @@ function valid(s, models) {
       if (
         !object(p) ||
         typeof p.full !== 'boolean' ||
+        (p.running !== undefined && typeof p.running !== 'boolean') ||
+        (p.platform !== undefined && typeof p.platform !== 'boolean') ||
+        (p.platform && (p.position !== 0 || p.speed !== 0 || p.running || p.view !== 0)) ||
         !s.trains.includes(p.train) ||
         !inRange(p.position, distanceOf(l.id, p.full) * 1000) ||
         !inRange(p.speed, models.get(p.train).speed + 8) ||
@@ -215,7 +218,7 @@ export class Rides {
     const p = l.trip ?? { position: 0, speed: 0, view: 1, full: this.s.full };
     if (p.train !== this.s.train) {
       delete p.place;
-      p.view = 1;
+      p.view = p.platform ? 0 : 1;
       p.speed = Math.min(this.model.speed, p.speed);
       p.train = this.s.train;
     }
@@ -232,6 +235,11 @@ export class Rides {
       return false;
     trip.position = state.position;
     trip.speed = state.speed;
+    // A train can still be moving for several seconds after the player
+    // taps Stop. Keep their command even when leaving in that interval.
+    if (typeof state.auto === 'boolean') trip.running = state.auto;
+    if (state.onboard === false && !state.position && state.view === 0) trip.platform = true;
+    else delete trip.platform;
     if ([0, 1, 2, 3, 4, 6].includes(state.view)) trip.view = state.view;
     if (state.seatCar >= 0) trip.place = [state.seatCar, state.seatIndex];
     else delete trip.place;

@@ -324,7 +324,7 @@ export function createJourneys(catalog, enter, notice, sound) {
   function start() {
     const run = rideTrip(book);
     save();
-    enter(run.resumeSpeed > 0 ? 'ride' : 'drive', run);
+    enter(run.running ? 'ride' : 'drive', run);
   }
   function driveMap(key, arg) {
     if (key === 'settings') return settings();

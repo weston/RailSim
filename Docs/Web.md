@@ -8,9 +8,9 @@ Start in Tokyo. **Drive to Yokohama** opens the cab. Tap **Go** once to start th
 
 After the first round trip, open **Trains** to choose a train or **Build** to add a station and track. Each ride earns ¥100. A full passive meter adds another ¥100 after 100 minutes on or off the device. Finishing a ride reopens the meter. Spending or reloading does not reset it.
 
-Open **View** for passenger seats, walking or exterior cameras. **Pause** gives access to lighting, photo mode, audio and graphics. Rides are shortened by default. **Settings → Advanced → Ride length** selects the complete survey for future departures. Each line remembers any unfinished journey.
+Open **View** for passenger seats, walking or exterior cameras. **Pause** gives access to lighting, photo mode, audio and graphics. Rides are shortened by default. **Settings → Advanced → Ride length** selects the complete survey for future departures. Each line remembers its unfinished journey. If you tap **Stop** and leave while the train is still slowing down, the brakes stay on when you return.
 
-The browser keeps kid mode in a separate save. **Settings → Saved games** can export and restore backups. Run `Scripts/web.sh test-rides` for the touchscreen journey checks in Chromium and WebKit, or add `COMPLETE_RIDES=1` for four uninterrupted drives.
+The browser keeps kid mode in a separate save. Open **Settings → Saved games** and tap **Keep a copy** to pin a checkpoint here. Use **Save to Files** to keep a backup outside the game and **Load file** to move it to another device. **Download for offline play** caches the game on this device. Reopen it at the same address in the same browser.
 
 ## Railway Tycoon
 
@@ -116,7 +116,8 @@ Run from the repository root in Bash on a Mac with Git, Python 3 and curl. The b
 | `VIEW=winter REPEATS=2 Scripts/web.sh profile` | Runs the C11 across the Kushiro River and through the marsh at 1×, 8×, 32× and 96×. |
 | `BROWSER=webkit Scripts/web.sh test` | Downloads Playwright WebKit locally and runs the same tests |
 | `Scripts/web.sh test-mobile` | Exercises touch navigation, backups, two-tab protection, trip resume, walking, braking, fleet upgrades and timetable previews |
-| `Scripts/web.sh test-pwa` | Caches the site, shuts down the server, reloads a company and rides a train in Chrome and WebKit |
+| `Scripts/web.sh test-rides` | Tests touchscreen driving, stopping and resuming, buying a train and a second line, capped income, train swaps and file recovery in Chromium and WebKit. Set `COMPLETE_RIDES=1` to drive four complete journeys or `SAVES_ONLY=1` to focus on progress and backups. |
+| `Scripts/web.sh test-pwa` | Caches the site, shuts down the server, reloads a company and plays and resumes a kid ride in Chrome and WebKit |
 | `Scripts/web.sh test-offline` | Surveys a custom line, joins a national service and drives a D51 offline in both engines |
 | `Scripts/test.sh` | Runs the shared simulation tests with a C++20 compiler |
 

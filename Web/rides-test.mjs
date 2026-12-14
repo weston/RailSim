@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { cities, routes } from './routes.js';
 import { alignments, hubs } from './alignments.js';
+import { rideTrip } from './ride-trip.js';
 import { Rides, distanceOf, endpoints, passiveLimit, minute, fare } from './rides.js';
 
 export function checkRides(models) {
@@ -89,6 +90,15 @@ export function checkRides(models) {
   assert.equal(game.start().position, 600);
   assert.equal(game.start().speed, 120);
   assert.equal(game.start().place, undefined);
+  // Older checkpoints predate the explicit Go / Stop command.
+  assert.ok(rideTrip(game).running);
+  game.update(trip, { position: 610, speed: 75, view: 1, auto: false });
+  check();
+  assert.ok(!rideTrip(other).running);
+  assert.equal(rideTrip(other).resumeSpeed, 75);
+  game.update(trip, { position: 640, speed: 0, view: 1, auto: true });
+  check();
+  assert.ok(rideTrip(other).running);
   check();
   const before = other.save();
   for (const damage of [
@@ -98,6 +108,8 @@ export function checkRides(models) {
     (s) => (s.route = 0),
     (s) => (s.lines[1].id = 45),
     (s) => (s.lines[1].trip.speed = -1),
+    (s) => (s.lines[1].trip.running = 'false'),
+    (s) => (s.lines[1].trip.platform = true),
     (s) => (s.lines[1].trip.train = 'Nonsense'),
     (s) => (s.stamp = null),
     (s) => (s.passive = 101),

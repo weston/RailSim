@@ -3,6 +3,7 @@ import { monitorBank } from './sound-test.mjs';
 import { pathToFileURL } from 'node:url';
 import { chromium, webkit } from 'playwright-core';
 import { launch } from './launch.mjs';
+import { offlineRide } from './offline-rides.mjs';
 
 for (const engine of [chromium, webkit]) {
   const browser = await launch(engine);
@@ -66,10 +67,11 @@ for (const engine of [chromium, webkit]) {
     await page.locator('[data-action="auto"]').click();
     await page.waitForFunction(() => Number(document.getElementById('kph').textContent) > 2);
     await page.waitForFunction(() => window.decodedSound === 8);
+    await offlineRide(page, pathToFileURL('BuildLocal/DreamRail.html').href);
     assert.deepEqual(errors, []);
     console.log(
       engine.name(),
-      'offline route survey, national trip, Fuji lookout and D51 selected, boarded and moving without network requests',
+      'offline kid ride, autosave, route survey, Fuji lookout and D51 passed without network requests',
     );
   } finally {
     await browser.close();

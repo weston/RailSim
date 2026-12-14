@@ -100,6 +100,7 @@ async function play() {
           throw Error('Could not start the train.');
         shift = run;
         if (!core.useRoute(run)) throw Error('Could not prepare this survey. Return to the map.');
+        if (rides && !run.running && run.progress > 0) core.command('journeyPower', 0);
         if (run.view != null && !run.platform) core.command('view', run.view);
         if (run.lookout && !core.lookout(...run.lookout)) throw Error('This view is unavailable.');
       } else core.command(mode === 'test' ? 'test' : 'manage', 0);
@@ -306,6 +307,10 @@ async function play() {
       if (['finish', 'purchase', 'fare', 'manage', 'test'].includes(name)) save();
     }
     refresh();
+    if (rides && shift && ['journeyPower', 'view', 'leave', 'action', 'sky'].includes(name)) {
+      japan.tick(0, shift, state);
+      save();
+    }
   }
 
   hud.gallery.addEventListener('cancel', (event) => {

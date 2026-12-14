@@ -55,7 +55,9 @@ export function rideTrip(book) {
     sky: s.sky,
     view: trip.view,
     place: trip.place,
-    platform: false,
+    platform: !!trip.platform,
+    // Older saves only recorded speed. Keep their previous behaviour.
+    running: trip.running ?? trip.speed > 0,
     resumeSpeed: trip.speed,
     progress: trip.position / (km * 1000),
     manifest: load + (m.freight ? ' t' : ' riders'),

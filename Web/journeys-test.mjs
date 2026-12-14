@@ -4,6 +4,7 @@ import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import assert from 'node:assert/strict';
 import { launch } from './launch.mjs';
+import { rideSaves } from './ride-saves-test.mjs';
 const key = 'DreamRail.Rides.v1';
 const company = 'DreamRail.Japan.v1';
 
@@ -54,7 +55,16 @@ async function journeys(browser, url, engine, full) {
     await page.waitForFunction(() => Number(document.querySelector('#kph')?.textContent) > 10);
     await shot('Moving');
     await drive('journeyPower', 0);
+    await drive('japan');
+    const braking = (await read()).lines[0].trip;
+    assert.equal(braking.running, false);
+    assert.ok(braking.speed > 0);
+    await page.reload();
+    await home('drive');
+    await page.locator('#loading').waitFor({ state: 'hidden' });
     await page.waitForFunction(() => document.querySelector('#kph')?.textContent === '0');
+    await page.waitForTimeout(850);
+    assert.equal(await page.locator('#kph').textContent(), '0');
     await drive('japan');
     const stopped = await read();
     assert.ok(stopped.lines[0].trip.position > 0 && stopped.cash < 100);
@@ -83,7 +93,7 @@ async function journeys(browser, url, engine, full) {
         await page.evaluate((k) => {
           const d = JSON.parse(localStorage.getItem(k)),
             t = d.lines[0].trip;
-          Object.assign(t, { position: 1268, speed: 11 });
+          Object.assign(t, { position: 1268, speed: 11, running: true });
           localStorage.setItem(k, JSON.stringify(d));
         }, key);
         await page.reload();
@@ -156,7 +166,8 @@ try {
     if (process.env.BROWSER && process.env.BROWSER !== engine.name()) continue;
     const b = await launch(engine);
     try {
-      await journeys(b, site, engine.name(), !!process.env.COMPLETE_RIDES);
+      if (!process.env.SAVES_ONLY) await journeys(b, site, engine.name(), !!process.env.COMPLETE_RIDES);
+      if (!process.env.RIDES_ONLY) await rideSaves(b, site, engine.name());
     } finally {
       await b.close();
     }

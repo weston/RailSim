@@ -6,6 +6,7 @@ import { monitorBank } from './sound-test.mjs';
 import { spawn } from 'node:child_process';
 import { chromium, webkit } from 'playwright-core';
 import { launch } from './launch.mjs';
+import { offlineRide } from './offline-rides.mjs';
 for (const engine of [chromium, webkit]) {
   if (process.env.BROWSER && process.env.BROWSER !== engine.name()) continue;
   const server = spawn('python3', ['Scripts/web_server.py', 'serve', '0'], {
@@ -51,6 +52,9 @@ for (const engine of [chromium, webkit]) {
     assert.ok(stored.some((v) => v.endsWith('Art/Seto.bin')));
     assert.ok(stored.some((v) => v.endsWith('Art/Spots/seto.jpg')));
     assert.ok(stored.some((v) => v.endsWith('Art/Spots/winter.jpg')));
+    assert.ok(stored.some((v) => v.endsWith('Art/Spots/shonan-yokohama.jpg')));
+    assert.ok(stored.some((v) => v.endsWith('Art/Kanto.png')));
+    assert.ok(stored.some((v) => v.endsWith('alignments.js')));
     assert.ok(stored.some((v) => v.endsWith('Art/snow_01_diff_1k.jpg')));
     assert.equal(stored.filter((v) => v.includes('/Art/Sound/')).length, 8);
     assert.ok(stored.filter((v) => v.includes('/Art/Fleet/')).length === 48);
@@ -81,10 +85,15 @@ for (const engine of [chromium, webkit]) {
     await p.locator('.film [aria-label=Play]').waitFor();
     const resumed = await p.evaluate(() => JSON.parse(localStorage['DreamRail.Japan.v1']).resume);
     assert.equal(resumed.landmark, 'seto');
+    await offlineRide(p, url);
+    assert.equal(
+      await p.evaluate(() => JSON.parse(localStorage['DreamRail.Japan.v1']).resume.landmark),
+      'seto',
+    );
     assert.deepEqual(errors, []);
     console.log(
       engine.name(),
-      'offline map, reload, 3D trip and Inland Sea passed with the server shut down',
+      'offline kid ride, autosave, Tycoon map and Inland Sea passed with the server shut down',
     );
   } finally {
     await browser.close();
