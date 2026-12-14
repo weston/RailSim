@@ -68,14 +68,19 @@ struct Skin {
     V point(const Section& s,double t,double angle)const{
         double z=curve(std::cos(angle),s.power),y=curve(std::sin(angle),s.power);
         double height=s.belt+z*(z>0?s.roof-s.belt:s.belt-s.keel);
-        double narrowing=1-s.crown*std::max(0.,z);
+        double narrowing=1-s.crown*z*ease(z/.27);
         if(id==Series::N700S){
             double cut=ease((t-.218)/.269)*(1-ease((t-.565)/.214));
             narrowing-=.384*cut*ease((z-.31)/.49);
-            narrowing+=.041*cut*ease((z-.091)/.14)*(1-ease((z-.34)/.12));
+            // A broad, convex edge roll. The first two derivatives stay
+            // continuous as it merges into the shallow upper shelf.
+            double ridge=z-.261;
+            narrowing+=.029*cut*std::exp(-ridge*ridge/.033);
         }
-        if(id==Series::Doctor || id==Series::Bullet700)
-            narrowing-=.23*ease((t-.22)/.2)*(1-ease((t-.56)/.23))*ease((z-.20)/.45);
+        if(id==Series::Doctor || id==Series::Bullet700){
+            const double shoulder=(z-.472)*6.85;
+            narrowing-=.235*ease((t-.22)/.2)*(1-ease((t-.542)/.25))*(.5+.5*std::tanh(shoulder));
+        }
         double beam=s.breadth*narrowing;
         // The running gear occupies a wider section than the upper fairing.
         // Form a low shoulder, behind the coupling cover, around each truck.
@@ -84,7 +89,8 @@ struct Skin {
             double x=length*t;
             double seat=ease((x-.934)/2.754)*(1.-ease((x-6.39)/2.77))*(1.-ease((t-.683)/.241));
             double low=seat*(1.-ease((height-.69)/(round?.819:1.04)));
-            double spread=std::max(0.,(round?1.336:1.51)*1.65/spec.halfWidth()-beam);
+            double margin=(round?1.336:1.51)*1.65/spec.halfWidth()-beam;
+            double spread=.5*(margin+std::sqrt(margin*margin+.002));
             beam+=spread*low;
             y=std::lerp(y,curve(std::sin(angle),round?.354:.315),low);
             height=std::lerp(height,.254+(s.belt-.254)*(1.+z),seat*ease(-z));
@@ -153,21 +159,34 @@ Cab windshield(Series id){
 struct Meridians {
     double glass,cap,edge,belt,sill,pin,hem;
     Surface roof,trim,cheek,band,gap,fine,bottom;
+    double chin=0.,shoulder=0.;
+    bool silver=false;
     double arc(int k,double power)const{
         double angle;
         int j=std::abs(k);
+        // At the waist an equal angle step can span a quarter of a metre.
+        // Keep the sloping paint boundaries but sample evenly in height.
+        auto flank=[&](double a,double b,double f){
+            if(chin==0. || f==1.)return std::lerp(a,b,f);
+            double z=std::lerp(curve(std::cos(a),power),curve(std::cos(b),power),f);
+            return std::acos(curve(z,1./power));
+        };
         if(j<=10)angle=glass*std::pow(j/10.,.94/power);
         else if(j==11)angle=glass+.021;
         else if(j<=14)angle=std::lerp(glass+.021,cap,(j-11)/3.);
         else if(j<=16)angle=std::lerp(cap,edge,(j-14)/2.);
-        else if(j<=23)angle=std::lerp(edge,belt,(j-16)/7.);
-        else if(j<=25)angle=std::lerp(belt,sill,(j-23)/2.);
-        else if(j<=27)angle=std::lerp(sill,pin,(j-25)/2.);
+        else if(j<=23)angle=flank(edge,belt,(j-16)/7.);
+        else if(j<=25)angle=flank(belt,sill,(j-23)/2.);
+        else if(j<=27)angle=flank(sill,pin,(j-25)/2.);
         else if(j==28)angle=hem;
+        else if(chin>0. && j<=34)angle=flank(hem,shoulder,(j-28)/6.);
+        else if(chin>0. && j<=40)angle=std::lerp(shoulder,chin,(j-34)/6.);
+        else if(chin>0.)angle=std::lerp(chin,pi,(j-40)/8.);
         else angle=std::lerp(hem,pi,(j-28)/20.);
         return k<0?-angle:angle;
     }
     Surface color(int j)const{
+        if(silver && j>=40)return Zinc;
         return j<14?roof:j<16?trim:j<23?cheek:j<25?band:j<27?gap:j==27?fine:bottom;
     }
 };
@@ -194,16 +213,21 @@ Meridians paint(const Skin& skin,const Cab& cab,double t,const Section& q){
         double sweep=ease((t-.481)/.403);
         belt(2.027-.138*sweep,.258*ease((t-.531)/.221),Stripe);
         pinstripe(1.771-.13*sweep,.058*ease((t-.622)/.193),Stripe);
-        if(t<.531){p.belt=1.42;p.sill=1.526;}
-        if(t<.622){p.pin=1.714;p.hem=1.736;}
-        if(!yellow && t<.54){
-            // Fade the silver chin down into the keel before the first
-            // navy pinstripe. No vertical colour cut across the flank.
-            p.hem=std::lerp(1.584,2.69,ease((t-.201)/.339));
-            p.pin=p.hem-.017;
-            p.belt=1.217;p.sill=1.276;
-            p.bottom=Zinc;
+        if(t<.531){
+            double v=ease((t-.401)/.13);
+            p.belt=std::lerp(1.154,p.belt,v);p.sill=std::lerp(1.238,p.sill,v);
         }
+        if(t<.622){
+            double v=ease((t-.484)/.138);
+            p.pin=std::lerp(1.318,p.pin,v);p.hem=std::lerp(1.367,p.hem,v);
+        }
+        if(!yellow){
+            // Give the lower fairing its own longitudinal mesh line. The
+            // chin and the pinstripe previously shared one vertex, making
+            // it jump up a metre at the point where the blue line starts.
+            p.chin=std::lerp(1.584,2.762,ease((t-.171)/.369));
+            p.silver=t<.54;
+        }else p.chin=2.48;
     }else if(id==E5 || id==E2 || id==MaxE4){
         bool green=id==E5;
         p.roof=p.trim=p.cheek=green?Paint:Body;
@@ -276,12 +300,18 @@ Meridians paint(const Skin& skin,const Cab& cab,double t,const Section& q){
     p.sill=std::clamp(p.sill,p.belt+.002,2.37);
     p.pin=std::clamp(p.pin,p.sill+.009,2.59);
     p.hem=std::clamp(p.hem,p.pin+.002,2.712);
+    if(p.chin>0.){
+        double v=ease((t-.54)/.2);
+        p.chin=std::lerp(std::max(p.hem+.28,p.chin),std::lerp(p.hem,pi,.6),v);
+        p.shoulder=std::lerp(std::min(std::max(1.615,p.hem+.095),p.chin-.115),std::lerp(p.hem,pi,.3),v);
+    }
     return p;
 }
 
-// Cache three adjacent rings for shared normals. A 96-panel ring is
-// enough because the layout concentrates vertices on glazing and stripes.
-// Each of the 9,696 positions is evaluated once, including the underside.
+// Sample the two tangents at a fixed station and meridian. The adaptive
+// spacing changes quickly beside the windscreen and the tips of ribbons.
+// Deriving a normal from those long, skewed triangles kinks highlights.
+// Mirror one half of the cross section to keep the sampling cost bounded.
 constexpr int segments=96;
 struct Ring {
     Meridians scheme;
@@ -292,26 +322,34 @@ struct Ring {
         double t=i<16?.16*std::pow(i/16.,2)*(2.-i/16.):i*.01;
         auto q=section(s.id,t);
         scheme=paint(s,cab,t,q);
-        for(int j=0;j<segments;j++)p[j]=s.point(q,t,scheme.arc(j-48,q.power));
-    }
-    void shade(const Ring& back,const Ring& ahead,int i){
-        for(int j=0;j<segments;j++){
-            if(!i){normal[j]={1,0,0};continue;}
-            auto across=(p[(j+1)%segments]-p[j]).unit()+(p[j]-p[(j+segments-1)%segments]).unit();
-            V length=i==100?V{-1,0,0}:ahead.p[j]-back.p[j];
-            normal[j]=across.cross(length).unit();
+        constexpr double dt=.00013,da=.0021;
+        auto prev=section(s.id,std::max(0.,t-dt)),next=section(s.id,std::min(1.,t+dt));
+        for(int j=0;j<=segments/2;j++){
+            double a=scheme.arc(j-48,q.power);
+            p[j]=s.point(q,t,a);
+            if(!i)normal[j]={1,0,0};
+            else{
+                V across=s.point(q,t,a+da)-s.point(q,t,a-da);
+                V along=i==100?V{-1,0,0}:s.point(next,t+dt,a)-s.point(prev,t-dt,a);
+                normal[j]=across.cross(along).unit();
+            }
+            if(!j||j==segments/2){
+                p[j].y=0.;
+                normal[j].y=0.;
+                normal[j]=normal[j].unit();
+            }else{
+                p[segments-j]={p[j].x,-p[j].y,p[j].z};
+                normal[segments-j]={normal[j].x,-normal[j].y,normal[j].z};
+            }
         }
     }
 };
 void panels(Model& m,const Skin& skin,const Cab& cab){
-    Ring rings[3];
+    Ring rings[2];
     rings[0].sample(skin,cab,0);
-    rings[0].shade(rings[0],rings[0],0);
-    rings[1].sample(skin,cab,1);
     for(int i=0;i<100;i++){
-        auto& a=rings[i%3];auto& b=rings[(i+1)%3];auto& c=rings[(i+2)%3];
-        if(i<99)c.sample(skin,cab,i+2);
-        b.shade(a,c,i+1);
+        auto& a=rings[i%2];auto& b=rings[(i+1)%2];
+        b.sample(skin,cab,i+1);
         for(int j=0;j<segments;j++){
             int k=(j+1)%segments,lat=j<48?47-j:j-48;
             Surface s=a.scheme.color(lat);

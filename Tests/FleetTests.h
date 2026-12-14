@@ -216,6 +216,19 @@ static void checkStreamliner(Spec spec){
         assert(m.meshes.contains(rear?RedLight:Light));
         assert(!m.meshes.contains(rear?Light:RedLight));
         for(auto& [key,mesh]:m.meshes){
+            // The silver skirt on the 700s merges under two blue ribbons.
+            // Catch a longitudinal fold as the pinstripe begins. Include
+            // the diagonals of the quads as well as their outer edges.
+            if((spec.series==Series::N700S || spec.series==Series::Bullet700 || spec.series==Series::Doctor) &&
+               (key==Paint || key==Stripe || key==Zinc)){
+                for(size_t j=0;j<mesh.indices.size();j++){
+                    auto& a=mesh.vertices[mesh.indices[j]];
+                    auto& b=mesh.vertices[mesh.indices[j%3==2?j-2:j+1]];
+                    double t=-a.x/spec.nose();
+                    if(t>=.46 && t<=.60 && std::abs(std::abs(a.x-b.x)/spec.nose()-.01)<.000001)
+                        assert(std::abs(a.z-b.z)<.45);
+                }
+            }
             for(auto& vertex:mesh.vertices){
                 assert(std::abs(vertex.y)<1.766);
                 assert(vertex.x<=.3 && vertex.x>=-spec.nose()-.031);
