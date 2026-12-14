@@ -97,9 +97,9 @@ The short versions of the Akita, Soya, Ozora, Shinonoi, Dosan, Sanin and Senmo r
 
 The railway eases between headings and grades. The route map influences the sweep of each bend. At least 132 m at each end stays straight and level, with more room for long trains and their platforms. C++ integrates the path at metre scale and reverses those samples for the return. Every building keeps its orientation within the same local frame. The peak coordinates, geographic bearing and midpoint of a short ride stay fixed as the train moves.
 
-The renderer prepares track and scenery in two stages beyond the fog. Instanced objects share meshes and materials, and release their instance buffers when the cell unloads. The short ride renderer shares vertices across the rounded tea hedges and uses 16-bit indices for scenery meshes with up to 65,535 vertices. Mobile skips some rows of trees, fruit, containers and homes while keeping the remaining placements fixed. On lines with passing trains, boarding also prepares the paint shaders so the first view of a new train doesn’t delay a frame. Kushiro prepares the winter reed texture before a longer train leaves the city.
+The renderer prepares track and scenery in two stages beyond the fog. Instanced objects share meshes and materials, and release their instance buffers when the cell unloads. The short ride renderer shares vertices across the rounded tea hedges and uses 16-bit indices for scenery meshes with up to 65,535 vertices. Mobile skips some rows of trees, fruit, containers and homes while keeping the remaining placements fixed. The passing trains prepare their paint at boarding and share it across rides. When a train leaves, its geometry and instance buffers are released. Kushiro prepares the winter reed texture before a longer train leaves the city.
 
-The web build groups regional source files into small sets for download. The offline distribution grows from 32,840,958 to 33,270,691 bytes (1.31%). That includes 121,529 bytes of compressed elevation data for the nine local summits. The review images stay outside the game.
+The web build groups regional source files into small sets for download. The offline distribution grows from 32,840,958 to 33,271,742 bytes (1.31%). That includes 121,529 bytes of compressed elevation data for the nine local summits. The review images stay outside the game.
 
 ### Follow a landmark from the route to the screen
 
@@ -111,7 +111,7 @@ On [Tokyo → Chiba](../Web/route-scenery.js), the monorail crosses at 76% of th
 
 ## Reproduce the checks and images
 
-At the root of the checkout, build main first and copy its staged `BuildLocal/Web` to `BuildLocal/Before`. Switch back to this branch for the following commands. The comparison used [the scenery build at 7d19f7d](https://github.com/weston/RailSim/commit/7d19f7d5df858160a865ee7394c9825d918868eb).
+At the root of the checkout, build main first and copy its staged `BuildLocal/Web` to `BuildLocal/Before`. Switch back to this branch for the following commands. The comparison used [the scenery build at c88a20c](https://github.com/weston/RailSim/commit/c88a20c8cf7ad7959db932d10d191826996edb70).
 
 ```sh
 Scripts/test.sh
