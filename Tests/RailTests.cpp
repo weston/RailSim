@@ -233,11 +233,11 @@ static void checkInstruments(){
     }
     for(int i=0;i<fleetSize;i++){
         auto s=ridePreset(Series(i));
-        if(s.conventional() && !s.powerDesk() && !s.expressDesk())continue;
+        if(!s.twinLevers() && !s.powerDesk() && !s.expressDesk())continue;
         const bool pair=s.twinLevers();
         for(int length:{s.minNose(),s.noseCm,s.maxNose()}){
             s.noseCm=length;
-            assert(s.rearNoseCm()==(s.powerDesk() && pair?260:length));
+            assert(s.rearNoseCm()==(s.locomotive() && pair?260:length));
             for(bool rear:{false,true}){
                 Car role=rear?Car::Tail:Car::Lead;
                 auto cab=buildCar(s,role,{.movingHandle=true});
@@ -252,6 +252,12 @@ static void checkInstruments(){
                     auto brake=handleFrame(s,{.acceleration=-1.,.door=0.},rear,j);
                     assert((throttle.origin-brake.origin).norm()<1.e-8);
                     double facing=rear?-1.:1.;
+                    if(s.olderDesk() && s.rotaryHandle(j)){
+                        assert(throttle.up.z==1 && brake.up.z==1);
+                        assert((throttle.forward.y*facing<-.71)==(j==0));
+                        assert((brake.forward.y*facing>.62)==(j==1));
+                        continue;
+                    }
                     assert((throttle.up.x*facing<0)==(j==0));
                     if(!s.conventional() && j==1){
                         assert(brake.left.x*facing>.72 && throttle.left.x==0);

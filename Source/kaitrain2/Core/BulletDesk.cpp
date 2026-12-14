@@ -96,10 +96,7 @@ Model desk::bulletHandle(const Spec& s,int index){
         return m;
     }
     if(classic){
-        V tip{0,0,.185};
-        m.tube(Silver,{},tip,.015,14);
-        m.tube(Iron,tip-V{0,0,.048},tip,.028,14);
-        ball(m,tip,s.series==Series::Zero?Rubber:Linen,.047);
+        stick(m,{},{0,0,.185},s.series==Series::Zero?Rubber:Linen);
         return m;
     }
     V boot{0,0,.039},end{0,0,style.eastern?.138:.147};

@@ -111,9 +111,15 @@ struct Spec {
     bool expressDesk()const{return category()==Group::Express ||
                                    (category()==Group::Luxury && series!=Series::SevenStars);}
     bool loft()const{return series==Series::GSE || series==Series::VSE;}
-    bool twinLevers()const{return !conventional() || (powerDesk() && series!=Series::M250) ||
+    bool olderDesk()const{return series==Series::JNR103 || series==Series::JNR201 ||
+                                 series==Series::JR205 || series==Series::KiHa40 || series==Series::DD51;}
+    bool twinLevers()const{return !conventional() || olderDesk() || (powerDesk() && series!=Series::M250) ||
                                  series==Series::Rapit || series==Series::Sunrise ||
                                  series==Series::Hinotori || series==Series::Shimakaze;}
+    bool rotaryHandle(int index)const{
+        if(!conventional())return index==1;
+        return olderDesk() && (index==0?series!=Series::JR205:series!=Series::DD51);
+    }
     bool locomotive()const{return steam() || freight() || series==Series::SevenStars;}
     bool maxSeries()const{return series==Series::MaxE4 || series==Series::MaxE1;}
     bool splitLevel()const{return maxSeries() || series==Series::Sunrise || series==Series::Bullet100;}

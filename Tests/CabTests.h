@@ -59,8 +59,28 @@ void checkCabSightlines(){
             // Look over the stepped ceiling of the observation lounge.
             if(s.loft())visible("track",{eye.x+88.,0,0});
             if(s.steam())continue;
+            if(s.series==Series::DD51 || s.series==Series::KiHa40){
+                V rpm{.932-s.nose(),(meterOffset(s)-(s.series==Series::DD51?.302:.88))*s.halfWidth()/1.65,
+                      2.743+deskRise(s)};
+                for(double a:{-1.28,-.64,0.}){
+                    Model brake;
+                    brake.mount(masterHandle(s,1),handleFrame(s,{.acceleration=a,.door=0.},false,1));
+                    for(double z:{-.045,0.,.045}){
+                        V target=rpm+V{0,0,z};
+                        visible("tachometer",target);
+                        assert(cabObstruction(s,brake,eye,target)==Count);
+                    }
+                }
+            }
             for(int j=0;j<controllerCount(s,Car::Lead);j++){
                 Frame lever=handleFrame(s,{.acceleration=0.,.door=0.},false,j);
+                if(s.olderDesk() && s.rotaryHandle(j)){
+                    for(double a:{0.,j?-1.28:1.08}){
+                        Frame grip=handleFrame(s,{.acceleration=a,.door=0.},false,j);
+                        visible("controller end",grip.point({-.061,j?.221:-.221,0}));
+                    }
+                    continue;
+                }
                 if(!s.conventional() && j==1){
                     for(double a:{0.,-.64,-1.28}){
                         Frame brake=handleFrame(s,{.acceleration=a,.door=0.},false,j);

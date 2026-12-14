@@ -46,8 +46,10 @@ void rotary(Model&,V at,bool on);
 // is measured from the unscaled centreline like the rest of the desk.
 V pivot(const Spec&,int index);
 void ball(Model&,V center,Surface,double radius);
+void stick(Model&,V stem,V tilt,Surface tip);
 void brakeBase(Model&,V hub,Surface shell,bool dome);
 Model bulletHandle(const Spec&,int index);
+Model vintageHandle(const Spec&,int index);
 Model freightHandle(const Spec&,int index);
 void freight(Model&,const Spec&);
 void intercity(Model&,const Spec&);

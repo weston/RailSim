@@ -18,8 +18,11 @@ export async function rideSpeeds(page, engine) {
     const oneHandle = new Set([
       'E233', 'E235', 'G1000', 'OM400', 'M250', 'E259', 'GSE', 'VSE', '001', 'E261', 'AE', 'N100', 'E001', '87',
     ]);
-    const twinHandles = new Set(['EF210', 'EH500', 'Stars', '285', 'Rapit', 'K50000', 'K80000']);
-    const split = (m) => m.family === 0 || twinHandles.has(m.code);
+    // Read the rotating part's matrix in the correct direction. Older
+    // local trains can have two cranks or a crank paired with a stick.
+    const split = (m) => m.family !== 1 && !oneHandle.has(m.code);
+    const powerAxis = (m) => (['103', '201', 'KiHa40', 'DD51'].includes(m.code) ? 1 : 8);
+    const brakeAxis = (m) => (m.family === 0 ? 4 : ['103', '201', '205', 'KiHa40'].includes(m.code) ? 1 : 8);
     const desk = {
       code: 'DD51',
       speed: 47,
@@ -263,12 +266,13 @@ export async function rideSpeeds(page, engine) {
           pointers.add(power);
           pointers.add(brake);
           const sign = dial === needle ? 1 : -1;
-          const axis = expected.family === 0 ? 4 : 8;
+          const pa = powerAxis(expected);
+          const ba = brakeAxis(expected);
           if (
-            base[power + 8] !== 0 ||
-            gauge[brake + axis] !== 0 ||
-            base[brake + axis] * sign < 0.49 ||
-            gauge[power + 8] * sign > -0.49
+            base[power + pa] !== 0 ||
+            gauge[brake + ba] !== 0 ||
+            base[brake + ba] * sign < 0.49 ||
+            gauge[power + pa] * sign > -0.49
           )
             throw Error('Power and brake should engage independently on ' + expected.code);
           if (expected.family === 0 && (base[power + 13] * sign >= 0 || base[brake + 13] * sign < 0.6))
@@ -390,8 +394,10 @@ export async function rideSpeeds(page, engine) {
           const poses = core.pose(0);
           const power = 3 + (cars[0].parts.length - 2) * 16;
           const brake = power + 16;
-          const axis = m.family === 0 ? 4 : 8;
-          if ((poses[power + 8] < 0) !== (s.acceleration > 0) || (poses[brake + axis] > 0) !== (s.acceleration < 0))
+          if (
+            (poses[power + powerAxis(m)] < 0) !== (s.acceleration > 0) ||
+            (poses[brake + brakeAxis(m)] > 0) !== (s.acceleration < 0)
+          )
             throw Error('Power and brake are out of sync on ' + m.code);
         }
         if (!book.update(run.trip, s) || s.position < last || s.position - last > m.speed / 3.6 + 0.001)

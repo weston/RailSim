@@ -63,6 +63,8 @@ The **GSE** and **VSE** carry the driver above the first rows of passengers. In 
 
 On every **Shinkansen**, drag the **Cab** slider all the way left. The brake swings around its base. Move to the middle to release it, then to the right to pull the power handle toward you. In a real ride the handles and panel respond to the train's motion.
 
+Compare the **103**, **205** and **DD51**. On the 103, both grips swing sideways. The 205 uses a stick for power and the DD51 uses one for braking. Watch the small engine-speed dial above the DD51’s brake when you release it and move into power.
+
 ## Shinkansen lengths
 
 ![A 16-car N700S leaving a tunnel on the Tokaido Shinkansen in Fly view](Captures/N700S-Tokaido.jpg)
