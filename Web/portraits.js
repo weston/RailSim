@@ -107,7 +107,7 @@ export function readDistant(bytes) {
   return details;
 }
 
-export async function loadFaces(renderer) {
+export async function loadFaces() {
   const [atlas, heads, cloth, outfits, distant] = await Promise.all([
     new T.TextureLoader().loadAsync(file('Art/Commuters.png')),
     unpack('Faces.bin').then((data) => readHeads(restoreMesh(data, 14))),
@@ -122,7 +122,6 @@ export async function loadFaces(renderer) {
     map.flipY = false;
     map.colorSpace = T.SRGBColorSpace;
     map.anisotropy = 4;
-    renderer.initTexture(map);
   }
   return { heads, atlas, cloth, outfits, distant };
 }

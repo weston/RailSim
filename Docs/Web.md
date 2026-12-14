@@ -4,6 +4,8 @@
 
 ## Playing
 
+The small train on the first loading screen moves as the railway and scenery arrive. If the connection drops, tap **Try again** or **Back to map**. The game can reload the page to reopen your ticket. It checks that the map is reachable and your progress can be saved before it reloads.
+
 Start in Tokyo. **Drive to Yokohama** opens the cab. Tap **Go** once to start the train, or use the up arrow. **Stop**, Space or the down arrow holds the brake. At each station the train brakes for you. Choose **Back to map** or **Drive back** for a second fare.
 
 The first round trip opens **Build** and **Train shop** at the top of the map. **Build** adds a station and track. Tap **Change train** on the picture to pick a train you own. To plan a ride, pick **Start**, a **Destination** one track away, then a train. Each direction saves its own unfinished ride.

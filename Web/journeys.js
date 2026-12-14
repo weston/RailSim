@@ -465,10 +465,68 @@ export function createJourneys(catalog, enter, notice, sound) {
     render(keepMap);
     panel.scrollTop = 0;
   }
-  function start() {
-    enter('ticket', book);
+  // A failed ES module (including a failed elevation download during
+  // import) can stay failed for the lifetime of this document. Artwork
+  // requests can just be retried in place.
+  let reloadCode = false;
+  const retryKey = 'DreamRail.retry:' + location.pathname;
+  const ticketId = () => [book.line.id, book.line.reverse, book.model.code].join('/');
+  function loadFailed(code, purchase, error) {
+    reloadCode ||= code;
+    // A purchase is already complete. The normal ticket lets the player
+    // drive the new train, even if the factory film had to be skipped.
+    if (purchase) return;
+    const graphics = error?.message?.includes('WebGL 2');
+    windowOf(
+      'retry',
+      'Couldn’t load the train',
+      `<div class="rr-center">
+        ${graphics ? '<p>This device needs WebGL 2 to drive.</p>' : ''}
+        ${button('retry', icon('retry') + 'Try again', 'rr-primary')}
+        ${button('close', icon('map') + 'Back to map')}
+      </div>`,
+    );
+    modal.querySelector('[data-ride=retry]').focus();
+  }
+  function resumeRetry() {
+    try {
+      const data = sessionStorage.getItem(retryKey);
+      if (!data) return;
+      sessionStorage.removeItem(retryKey);
+      const { id, time } = JSON.parse(data);
+      const age = Date.now() - time;
+      if (id === ticketId() && age >= 0 && age < 60000) start();
+    } catch {
+      // Private browsing may disable session storage. Keep the map.
+    }
+  }
+  async function start() {
+    if (!reloadCode || location.protocol === 'file:') return enter('ticket', book);
+    // Keep the playable map in memory if the connection is still down.
+    // Never reload over unsaved progress or an edit from another tab.
+    windowOf(
+      'connecting',
+      'Connecting…',
+      `<div class="rr-center">${button('close', icon('map') + 'Back to map')}</div>`,
+    );
+    const pending = modal.querySelector('.rr-center');
+    try {
+      const check = await fetch('./index.html', { cache: 'no-cache' });
+      if (!check.ok) throw Error('Unavailable');
+      await check.text();
+      if (!modal.open || !pending.isConnected) return;
+      if (!save()) return modal.close();
+      sessionStorage.setItem(retryKey, JSON.stringify({ id: ticketId(), time: Date.now() }));
+      location.reload();
+    } catch {
+      if (modal.open && pending.isConnected) loadFailed(true);
+    }
   }
   function driveMap(key, arg) {
+    if (key === 'retry') {
+      modal.close();
+      return start();
+    }
     if (key === 'settings') return settings();
     if (key === 'unlimited') {
       book.unlimited = !book.unlimited;
@@ -575,7 +633,7 @@ export function createJourneys(catalog, enter, notice, sound) {
       // temporary view and must never replace either direction's trip.
       save();
       delivery = true;
-      if (!motion()) return show();
+      if (!motion() || reloadCode) return show();
       const run = testTrip(book.model, catalog.models.indexOf(book.model));
       run.delivery = true;
       enter('test', run);
@@ -629,6 +687,8 @@ export function createJourneys(catalog, enter, notice, sound) {
   }
   return {
     show,
+    loadFailed,
+    resumeRetry,
     tick,
     save,
     deliver,

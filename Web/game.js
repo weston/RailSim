@@ -99,7 +99,8 @@ async function play() {
     if (run || mode === 'test') sound.unlock();
     opening = true;
     lobby.inert = true;
-    let ticket;
+    let ticket,
+      loadingCode = false;
     try {
       const first = !scene;
       let createScene, palette;
@@ -107,8 +108,10 @@ async function play() {
         $('loading').hidden = false;
         if (mode === 'ticket') ticket = boarding(run);
         progress('Preparing the railway');
+        loadingCode = true;
         const jobs = [core ?? loadEngine(), import('./scene.js'), rides ? import('./ride-trip.js') : null];
         const [engine, graphics, service] = await Promise.all(ticket ? jobs.map(ticket.engine) : jobs);
+        loadingCode = false;
         core = engine;
         rideTrip = service?.rideTrip;
         createScene = graphics.createScene;
@@ -170,7 +173,8 @@ async function play() {
       tour.close();
       brakes?.end();
       console.error(e);
-      notice(e.message);
+      sound.park();
+      if (!rides) notice(e.message);
       if (shift) {
         scene?.release();
         core.endRun();
@@ -180,6 +184,7 @@ async function play() {
       onMap = true;
       $('ui').hidden = canvas.hidden = true;
       japan.show();
+      if (rides) japan.loadFailed(loadingCode, mode === 'test', e);
     } finally {
       ticket?.close();
       lobby.inert = false;
@@ -747,6 +752,7 @@ async function play() {
   japan.show();
   frame(performance.now());
   $('loading').hidden = true;
+  if (rides) japan.resumeRetry();
 }
 
 play().catch((error) => {
