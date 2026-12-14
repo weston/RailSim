@@ -6,6 +6,7 @@ on:
     paths:
       - .github/workflows/pages.yml
       - Art/**
+      - Docs/Captures/Trainworks-purchase.mp4
       - Scripts/web.sh
       - Source/DreamRail/Core/**
       - Web/**
@@ -37,6 +38,9 @@ jobs:
           for image in ../../Art/Fleet/*.jpg; do
             test -s "Art/Fleet/$(basename "$image")"
           done
+      # Keep the optional recording outside the game and offline asset list.
+      - name: Include the E5 purchase recording on Pages
+        run: cp Docs/Captures/Trainworks-purchase.mp4 BuildLocal/Web/Trainworks.mp4
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: BuildLocal/Web
