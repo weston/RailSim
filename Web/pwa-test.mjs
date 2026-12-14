@@ -5,12 +5,13 @@ import assert from 'node:assert/strict';
 import { monitorBank } from './sound-test.mjs';
 import { spawn } from 'node:child_process';
 import { chromium, webkit } from 'playwright-core';
+import { launch } from './launch.mjs';
 for (const engine of [chromium, webkit]) {
   if (process.env.BROWSER && process.env.BROWSER !== engine.name()) continue;
   const server = spawn('python3', ['Scripts/web_server.py', 'serve', '0'], {
     stdio: ['ignore', 'pipe', 'inherit'],
   });
-  const browser = await engine.launch(engine === chromium ? { channel: 'chrome' } : {});
+  const browser = await launch(engine);
   try {
     const url = (server.stdout.read() || (await once(server.stdout, 'data'))[0])
       .toString()

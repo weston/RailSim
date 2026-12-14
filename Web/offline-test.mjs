@@ -2,9 +2,10 @@ import assert from 'node:assert/strict';
 import { monitorBank } from './sound-test.mjs';
 import { pathToFileURL } from 'node:url';
 import { chromium, webkit } from 'playwright-core';
+import { launch } from './launch.mjs';
 
 for (const engine of [chromium, webkit]) {
-  const browser = await engine.launch(engine === chromium ? { channel: 'chrome' } : {});
+  const browser = await launch(engine);
   try {
     // Offline emulation in WebKit also blocks file: navigation, even to a text file.
     // Deny all network routes explicitly in both browser engines.

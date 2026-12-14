@@ -5,6 +5,7 @@ import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { writeFile } from 'node:fs/promises';
 import { chromium, webkit } from 'playwright-core';
+import { launch } from './launch.mjs';
 
 const engine = process.env.BROWSER === 'webkit' ? webkit : chromium;
 const server = spawn('python3', ['Scripts/web_server.py', 'serve', '0'], {
@@ -26,7 +27,7 @@ try {
   const [line] = await once(server.stdout, 'data');
   const url = line.toString().match(/http:\/\/127\.0\.0\.1:\d+\//)[0];
   for (let i = 1; i <= repeats; i++) {
-    const browser = await engine.launch(engine === chromium ? { channel: 'chrome' } : {});
+    const browser = await launch(engine);
     try {
       const p = await browser.newPage({ viewport: { width: 2560, height: 1440 }, deviceScaleFactor: 1 });
       const errors = [];

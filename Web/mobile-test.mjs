@@ -8,6 +8,7 @@ import { postcardTest } from './postcard-test.mjs';
 import { industryTest } from './industry-test.mjs';
 import { setoTest } from './seto-test.mjs';
 import { chromium, webkit } from 'playwright-core';
+import { launch } from './launch.mjs';
 
 const server = spawn('python3', ['Scripts/web_server.py', 'serve', '0'], {
   stdio: ['ignore', 'pipe', 'inherit'],
@@ -18,7 +19,7 @@ try {
   const url = line.toString().match(/http:\/\/127.0.0.1:\d+\//)[0];
   for (const engine of [chromium, webkit]) {
     if (process.env.BROWSER && process.env.BROWSER !== engine.name()) continue;
-    const browser = await engine.launch(engine === chromium ? { channel: 'chrome' } : {});
+    const browser = await launch(engine);
     try {
       const context = await browser.newContext({
         isMobile: true,

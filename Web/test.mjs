@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { chromium, webkit } from 'playwright-core';
+import { launch } from './launch.mjs';
 
 const server = spawn('python3', ['Scripts/web_server.py', 'serve', '0'], {
   stdio: ['ignore', 'pipe', 'inherit'],
@@ -15,7 +16,7 @@ try {
   const url = line.toString().match(/http:\/\/127.0.0.1:\d+\//)[0];
   const safariEngine = process.env.BROWSER === 'webkit';
   const prefix = 'BuildLocal/' + (safariEngine ? 'WebKit' : 'Chrome');
-  browser = await (safariEngine ? webkit.launch() : chromium.launch({ channel: 'chrome' }));
+  browser = await launch(safariEngine ? webkit : chromium);
   const page = await browser.newPage({ viewport: { width: 1360, height: 820 } });
   page.setDefaultTimeout(30000);
   const errors = [];
