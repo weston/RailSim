@@ -3,6 +3,7 @@
 // reversed placement can be compared, right down to individual beams.
 import assert from 'node:assert/strict';
 import * as T from 'three';
+import { checkBank } from './route-water-checks.mjs';
 
 const flat = new Float32Array(1 + 21 * 6);
 for (let i = 0; i <= 20; i++) flat.set([8 * i, 0, 0, 0, 1, 0], 1 + 6 * i);
@@ -89,6 +90,10 @@ export function checkReflection(wayside, out, back) {
           y.getMatrixAt(k, after);
           before.premultiply(x.matrixWorld);
           after.premultiply(y.matrixWorld);
+          if (x.name === 'office' || x.name === 'home') {
+            const m = before.elements;
+            checkBank(out, id, m[12], m[13], m[14] - m[10] / 2, x.name);
+          }
           for (let v = 0; v < 16; v++) close(before.elements[v], after.elements[v], tag);
         }
         x.dispose();
@@ -101,6 +106,7 @@ export function checkReflection(wayside, out, back) {
           q = ay.centre ?? ay.vent;
         assert.equal(p.count, q.count, tag);
         for (let k = 0; k < p.count; k++) {
+          if (ax.centre) checkBank(out, id, p.getX(k), p.getY(k), p.getZ(k), 'tree');
           close(p.getX(k), 160 - q.getX(k), tag);
           close(p.getY(k), (out.tracks === 2 ? 12 : 0) - q.getY(k), tag);
           close(p.getZ(k), q.getZ(k), tag);

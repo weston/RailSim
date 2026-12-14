@@ -138,7 +138,7 @@ export function kumamoto(p) {
     g.box(0, -side * 22, 0.02, 16.4, 4, 0.19, 0xb39f84);
     g.box(0, -side * 17, 0.58, 16.29, 2.1, 1.27, 0x597032);
   }
-  grove(p, -side, 44);
+  grove(p, -side, 51);
   grove(p, side, 134);
 }
 export function musha(p, s, side) {

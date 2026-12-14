@@ -146,7 +146,7 @@ function prairie(p) {
       f.tree(0, 0, 0, 0.73 + grass() * 1.6, 3, i % 4 === 0 ? 4 : 3);
     }
     for (let j = 0; j < 19; j++) {
-      const f = p.at(r() * 160, side * (11 + r() * 39), -1);
+      const f = p.at(r() * 153, side * (11 + r() * 39), -1);
       for (let i = 0; i < 7; i++) f.tree(r() * 7, r() * 4, 0, 0.82 + r() * 1.74, 2, 3);
     }
     for (let i = 0; i < 8; i++) {

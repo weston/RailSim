@@ -106,7 +106,7 @@ export function cedarTown(p) {
     grove(p, side, 81, true);
     for (let i = 0; i < 16; i++) {
       const g = p.at(i * 10 + 5, side * (58 + p.random() * 11), -1);
-      for (let j = 0; j < 4; j++) g.tree(j * 2, 0, 0, 19 + p.random() * 12, 0);
+      for (let j = 0; j < 4; j++) g.tree(j * 2 - 3, 0, 0, 19 + p.random() * 12, 0);
       if (i % 3 === 1) house(p.at(i * 10 + 5, side * 36, -1), p.random, false);
     }
   }

@@ -167,27 +167,34 @@ export function timberStacks(p, s, side) {
 }
 export function autumn(p, side) {
   for (let k = 0; k < 30; k++) {
-    const f = p.at(2.6 + k * 5.32, side * (8.8 + p.random() * 2), -1.72);
+    // On the gorge bank the ground drops fourteen metres. Root the
+    // second row below the first instead of carrying both over the slope.
+    const f = p.at(2.6 + k * 5.32, side * (8.43 + p.random() * 1.22), -1.72);
     const h = 7 + p.random() * 6;
     f.tree(0, 0, 0, h, k % 3 === 0 ? 1 : 2, k % 5 === 1 ? 4 : 2);
-    f.tree(2, side * 1.29, 0.21, h * 0.83, 1, 2);
+    f.tree(2, side * 1.29, side < 0 ? -1.5 : 0.21, h * 0.83, 1, 2);
     f.tree(-1, 0, 0.19, 3.29, 3, k % 3 === 0 ? 3 : 2);
   }
 }
 
 export function blossoms(p, side) {
   for (let j = 0; j < 22; j++) {
-    const f = p.at(3.7 + j * 7.21, side * (11.29 + p.random() * 1.37), -1);
+    // The near towpath ends ten metres from the outside rail. Keep its
+    // cherry trunks on the paving and repeat the row on the far bank.
+    const s = 3.7 + j * 7.21;
+    const y = side > 0 ? 8.58 + p.random() * 0.63 : 11.29 + p.random() * 1.37;
+    const f = p.at(s, side * y, -1);
     const h = 5.44 + p.random() * 2.2;
-    f.beam(0, 0, 0, -0.44, 0, h * 0.61, 0.45, 0x4d352c);
-    f.tree(0, 0, 0, h * 1.79, 2, 1);
-    for (let i = 0; i < 4; i++) {
-      const x = 1.98 * Math.cos(i * 2.4),
-        y = 1.94 * Math.sin(i * 2.4),
-        z = h + p.random();
-      f.beam(-0.39, 0, h * 0.42, x, y, z - 2.04, 0.18, 0x593836);
-      f.tree(x, y, z - 3.98, 6.9, 2, 1);
+    if (side > 0) {
+      const bank = p.at(s, 51, -1.3);
+      bank.tree(0, 0, 0, h * 1.94, 2, 1);
+      bank.tree(2, 3.7, 0, h * 1.9, 2, 1);
     }
+    // The atlas includes its own trunk. Layer full rooted trees of
+    // different heights instead of placing more trunks in mid-air.
+    f.tree(0, 0, 0, h * 1.79, 2, 1);
+    f.tree(2.64, side * 0.49, 0, h * 1.41, 2, 1);
+    if (side < 0) f.tree(-2.41, -3.31, 0, h * 1.64, 2, 1);
   }
   if (side === -1) grove(p, side, 68);
 }

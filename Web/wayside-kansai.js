@@ -201,7 +201,7 @@ export const kansaiAreas = {
   sekigahara,
   yamazaki(p) {
     grove(p, -1, 71, true);
-    grove(p, 1, 47);
+    grove(p, 1, 51);
   },
   yodo: (p) => truss(p, 0x547b78),
   osakaLoop,
@@ -236,7 +236,7 @@ export const kansaiAreas = {
   suma,
   heron(p) {
     grove(p, -1, 84);
-    grove(p, 1, 42);
+    grove(p, 1, 51);
   },
 };
 export const kansaiSights = {

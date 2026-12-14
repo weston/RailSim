@@ -42,3 +42,35 @@ export function waterfront(run) {
     }
   };
 }
+
+// On the straight reference corridor used by the reversal test, find
+// the actual owner of each root or foundation, not just its generating
+// cell. Water-based islets and the castle's masonry carry their own
+// plantings above or below street level. Test the ones at street level.
+export function checkBank(run, id, x, y, z, kind) {
+  if (z < -1.45 || z > -0.7) return;
+  const cell = id + Math.floor(x / 160);
+  const section = run.profile[cell];
+  if (!section) return;
+  const left = y > 0;
+  const d = Math.abs(y) - (left && run.tracks === 2 ? 12 : 0);
+  const land = section[left ? 6 : 7];
+  // Canal goes from a 10 m towpath to water, then rises back to
+  // street level at 49 m. The sea begins past the concrete verge.
+  const channel = land === 8 && d > 10 && d < 48;
+  const source = run.profile[id];
+  const fromLand = source && !source[2] && source[left ? 6 : 7] !== 9;
+  const spill = fromLand && id !== cell && (section[2] === 1 || (land === 9 && d > 10));
+  if (channel || spill)
+    assert.fail(
+      run.service +
+        ' ' +
+        kind +
+        ' above water in ' +
+        run.scenery.sections[cell] +
+        ' at ' +
+        (id * 160 + x) +
+        ' m, offset ' +
+        d,
+    );
+}
