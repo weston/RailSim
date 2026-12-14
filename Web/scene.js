@@ -499,7 +499,8 @@ export async function createScene(canvas, core, catalog, progress) {
     const aspect = Math.max(0.69, Math.min(viewWidth / viewHeight, 2.1));
     // In portrait the roof and the driver's legs used to take up most
     // of the image. Limit the vertical field on short rides.
-    const max = latest.shift?.trip && latest.view === 1 ? 0.52 : Infinity;
+    const driver = latest.shift?.trip && latest.view === 1;
+    const max = driver ? (latest.shift.code === 'E233' && width < height ? 0.36 : 0.52) : Infinity;
     const halfHeight = Math.min(max, (Math.tan((fov * Math.PI) / 360) / aspect) * (height / viewHeight));
     camera.fov = (360 * Math.atan(halfHeight)) / Math.PI;
     camera.updateProjectionMatrix();

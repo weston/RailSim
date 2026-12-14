@@ -176,5 +176,11 @@ export function paintPanel(canvas, state = {}) {
     text(['DREAMRAIL', 'CONTROL', 'CAR'][i], x + 126, 265, 18, dim, 'center');
     text([code, state.auto ? 'AUTO' : 'MANUAL', '01'][i], x + 126, 294, 22, light, 'center');
   }
+  // Vehicle and set identification. The sign is on the service cover
+  // above the left front window of the E233.
+  rect(0, 320, 298, 110, '#e0e3dd');
+  text('クハ E233', 149, 38 + 320, 31, '#1d2528', 'center', 282);
+  rect(8, 365, 281, 58, '#151f24');
+  text('D R   0 1', 149, 410, 48, '#f2eee1', 'center', 235);
   return canvas;
 }

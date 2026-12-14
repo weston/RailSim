@@ -58,7 +58,7 @@ case "$mode" in
     build) echo "Browser files in $out" ;;
     test) node Web/test.mjs ;;
     test-rides) node Web/journeys-test.mjs ;;
-    profile) node Web/profile.mjs ;;
+    profile) if [[ "${VIEW:-}" == rides ]]; then node Web/ride-profile.mjs; else node Web/profile.mjs; fi ;;
     test-mobile) node Web/mobile-test.mjs ;;
     test-pwa) node Web/pwa-test.mjs ;;
     package) node Web/package.mjs ;;

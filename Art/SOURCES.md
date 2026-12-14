@@ -56,6 +56,8 @@ The game reads the baked files locally. For an optional rebuild of the highland 
 
 The Shonan E233 departure and return portraits in `Art/Spots` are original WebGL game captures. The [JR East E233 guide](https://www.jreast.co.jp/train/local/e233.html) and [Railway Catalog](https://railway-catalog.com/02/0105e233.html) were visual references for the Tokaido Line livery. The game uses a short four-car formation.
 
+The E233 cab and console are original geometry. The arrangement of the windscreen, hatches, controller and instrument shrouds draws on [Kuha E233-7020](https://commons.wikimedia.org/wiki/File:JRE_Kuha-E233-7020_Cab.jpg) and [Kuha E233-8015](https://commons.wikimedia.org/wiki/File:JRE_Kuha-E233-8015_Cab.jpg). Both are different E233 variants. The game keeps its own displays and speed dial. No reference photo is distributed.
+
 ## Seto Inland Sea
 
 `Seto.bin` covers twelve zoom 12 [Mapzen Terrarium tiles](https://registry.opendata.aws/terrain-tiles/) around the crossing. The [terrain credits](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) above apply. Run `python Scripts/inlet.py` with the same Python setup as the highlands bake to reproduce the masked grid. `Spots/seto.jpg` is a reduced in-game capture. The bridge, island dwellings, ferry and coastal cargo vessel are original meshes. The [visual review](../Docs/Review.md) links the reference material.

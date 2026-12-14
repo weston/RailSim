@@ -37,13 +37,15 @@ Model buildDoor(Spec spec);
 void buildPanorama(Model&,const Spec&,bool rear);
 void buildNose(Model& m, const Spec& spec, bool rear,bool animatedWiper=false);
 void buildWiper(Model& m,const Spec& spec,double sweep);
+void suburbanCab(Model&,const Spec&);
 Model buildAxle();
 Model buildCrossing(const Corridor& line,int sector);
 void rigging(Model&,const Corridor& line,int segment);
 Model buildPointer();
+inline double deskRise(const Spec& s){return s.cabRise()-(s.series==Series::E233?.082:0.);}
 inline V speedDial(Spec s,bool rear=false){
     if(s.steam() && !rear)return {-s.nose()-.212,1.041,2.659};
-    return {-(rear?s.rearNose():s.nose())+.937,.22*s.halfWidth()/1.65,2.736+s.cabRise()};
+    return {-(rear?s.rearNose():s.nose())+.937,.22*s.halfWidth()/1.65,2.736+deskRise(s)};
 }
 // The physical dial stays with the vehicle even when a line limits speed.
 inline int dialRange(const Spec& s){return s.type().speed>200?400:200;}

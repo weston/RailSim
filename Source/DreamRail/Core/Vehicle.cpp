@@ -162,12 +162,13 @@ void seat(Model& m,double x,double y) {
     for(int side:{-1,1})m.box(Oak,{x,y+side*.25,1.93},{.43,.045,.064});
 }
 void cockpit(Model& m,const Spec& spec) {
-    double L=spec.nose(),rise=spec.cabRise();
+    bool suburban=spec.series==Series::E233;
+    double L=spec.nose(),rise=deskRise(spec);
     bool vintage=spec.classic() || spec.series==Series::KiHa40 || spec.series==Series::JNR103 || spec.series==Series::JNR201 || spec.steam() || spec.series==Series::DD51;
-    Surface dash=vintage?Moss:spec.commuter()?Alloy:Console;
+    Surface dash=vintage?Moss:suburban?Iron:spec.commuter()?Alloy:Console;
     std::map<Surface,size_t> offsets;
     for(auto& entry:m.meshes)offsets[entry.first]=entry.second.vertices.size();
-    m.box(Console,{-L+1.56,0,1.965},{.96,2.59,1.53});
+    m.box(suburban?Zinc:Console,{-L+1.56,0,1.965},{.96,2.59,1.53});
     m.box(Iron,{-L+1.51,0,2.74},{.91,2.45,.089});
     m.box(dash,{-L+1.14,0,2.68},{.29,2.33,.382});
     m.box(Rubber,{-L+1.184,0,2.884},{.46,2.39,.031});
@@ -252,16 +253,17 @@ void cockpit(Model& m,const Spec& spec) {
         m.box(Rubber,{-L+.621,0,2.465},{.057,2.394,.072});
         m.box(Silver,{-L+.649,0,2.486},{.008,2.386,.009});
     }
-    for(int k:{-1,1}){
+    if(!suburban)for(int k:{-1,1}){
         m.box(Seal,{-L+.8,k*1.042,2.502},{.32,.19,.08});
         m.tube(Iron,{-L+.8,k*1.042,2.53},{-L+.66,k*1.042,2.813},.023);
         m.tube(Rubber,{-L+.66,k*1.042-.102,2.813},{-L+.66,k*1.042+.102,2.813},.038);
     }
-    seat(m,-L+.29,0);
-    if(rise>0)for(auto& pair:m.meshes){
+    seat(m,-L+.29,suburban?.56:0);
+    if(rise!=0)for(auto& pair:m.meshes){
         auto& vertices=pair.second.vertices;
         for(size_t i=offsets[pair.first];i<vertices.size();i++)vertices[i].z+=float(rise);
     }
+    if(suburban)suburbanCab(m,spec);
 }
 void pantograph(Model& m,double roof){
     for(int i:{-1,1}){

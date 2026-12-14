@@ -40,12 +40,16 @@ static void checkInstruments(){
     assert(dialRange(city)==200);
     assert(speedAngle(-1,city)==speedAngle(0,city));
     assert(std::abs(speedAngle(100/3.6,city))<1.e-6);
-    for(auto spec:{express,city}){
+    for(auto spec:{express,city,preset(Series::E233)}){
         auto cab=buildCar(spec,Car::Lead);
         const auto& face=cab.meshes.at(Panel).vertices;
         assert(face.size()>=48*4+12);
         for(auto v:face)assert(v.u>=0 && v.u<=1 && v.v>=0 && v.v<=1);
         assert((face.front().v<.5f)==(spec.series==Series::N700S));
+        V center{};
+        for(int i=0;i<48*4;++i)center=center+V{face[i].x,face[i].y,face[i].z};
+        // Each lower or raised instrument panel takes its needle with it.
+        assert((center*(1./192.)-speedDial(spec)-V{.006,0,0}).norm()<.0001);
     }
     Model card;
     card.decal(Crown,{0,0,1},{0,0,0},{0,1,0},{0,1,1},0,0,1,1);

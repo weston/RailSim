@@ -281,7 +281,7 @@ void conventional(Model& m,const Spec& s,bool rear){
     bool old=s.series==Series::JNR103,orange=s.series==Series::JNR201,
          steel=s.series==Series::JR205,ginza=s.series==Series::Ginza,oct=s.series==Series::Osaka;
     double L=s.nose(),rise=s.cabRise(),height=s.roof();
-    double base=local?.98:.92, lower=2.15+rise,upper=3.335+rise;
+    double base=local?.98:.92, lower=2.15+rise,upper=(s.series==Series::E233?3.386:3.335)+rise;
     double taper=s.series==Series::M250?.873:s.series==Series::EH500?.19:old?.12:orange?.15:steel?.22:ginza?.34:oct?.44:airport?.64:sleep?.52:local?.24:loop?.28:.42;
     auto front=[&](double y,double z){
         double corner=1-std::sqrt(std::max(0.,1-std::pow(y/1.65,2)));
@@ -357,7 +357,7 @@ void conventional(Model& m,const Spec& s,bool rear){
                 m.box(Seal,{x,sy,2.345},{.015,.016,1.995});
                 m.box(Silver,{x+.016,sy+side*.005,2.34},{.012,.016,1.98});
             }
-            m.box(Seal,{-L+.58,sy,3.333},{.94,.012,.02});
+            m.box(Seal,{-L+.58,sy,upper},{.94,.012,.02});
             m.box(Seal,{-L+.58,sy,1.345},{.94,.012,.02});
             m.box(Seal,{-L+.25,sy,1.98},{.092,.035,.191});
             m.tube(Silver,{-L+.25,sy+side*.028,1.927},{-L+.25,sy+side*.028,2.048},.012,10);

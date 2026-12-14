@@ -165,7 +165,7 @@ void Journey::change(View target){
     deck=target==View::Seat && hasDecks?(deck+1)%3:0;
     view=target;assist=0;yaw=0;tilt=0;
     if(target==View::Seat){yaw=train.freight()?.786:1.31;tilt=-.025;}
-    if(target==View::Driver)tilt=-.092;
+    if(target==View::Driver)tilt=train.series==Series::E233?-.139:-.092;
     if(target==View::Walk && !onboard){yaw=-2.58;tilt=-.04;}
     if(target==View::Chase){yaw=line&&line->outing?-.093:-.165;tilt=.066;}
     if(target==View::Fly){
