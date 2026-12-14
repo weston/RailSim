@@ -58,7 +58,12 @@ Frame aligned(V p,V axis) {
     return {p,f,l,f.cross(l)};
 }
 }
-Frame track(double s,const Corridor* line){return aligned(center(s,line),center(s+.1,line)-center(s-.1,line));}
+Frame track(double s,const Corridor* line){
+    // A five-metre chord interpolates between integrated tangents. It
+    // keeps buildings, poles and the far ends of ground strips aligned.
+    const double half=line&&!line->bends.empty()?2.5:.1;
+    return aligned(center(s,line),center(s+half,line)-center(s-half,line));
+}
 Frame carriage(double distance,int index,const Spec& spec,double offset,const Corridor* line) {
     double length=spec.length(),pitch=length+.55,bogie=length*.5-(spec.conventional()?3.15:4.7);
     double m=distance-index*pitch-length*.5;

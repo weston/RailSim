@@ -500,6 +500,12 @@ bool useRoute(val args){
     corridor.boarding=j.train.door();
     corridor.tracks=args["tracks"].as<int>()==2?2:1;
     corridor.seed=args["seed"].as<int>();
+    if(corridor.outing && !args["bends"].isUndefined()){
+        const auto bends=args["bends"];
+        if(bends["length"].as<int>()!=int(std::round(km*25))+1)return false;
+        corridor.bends=emscripten::convertJSArrayToNumberVector<float>(bends);
+        for(float angle:corridor.bends)if(!std::isfinite(angle)||std::abs(angle)>.5)return false;
+    }
     if(!args["industry"].isUndefined())for(int i=0;i<2;++i)
         corridor.industry[i]=std::clamp(args["industry"][i].as<int>(),0,3);
     if(!args["works"].isUndefined())for(int i=0;i<2;++i)

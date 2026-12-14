@@ -8,6 +8,7 @@ import { rideSaves } from './ride-saves-test.mjs';
 import { rideLayout } from './ride-layout-test.mjs';
 import { lensTest } from './lens-test.mjs';
 import { rideSpeeds } from './ride-speed-test.mjs';
+import { rideCurves } from './ride-bends-test.mjs';
 import { purchases } from './purchase-test.mjs';
 import { weatherChecks } from './weather-test.mjs';
 import { backgroundChecks } from './background-test.mjs';
@@ -252,6 +253,7 @@ async function journeys(browser, url, engine, full) {
     assert.deepEqual(errors, []);
     console.log(engine, 'first train, weather, live map, two round trips, assembly and N700S passed');
     await rideSpeeds(page, engine);
+    await rideCurves(page, engine);
     await weatherChecks(page, engine);
     await backgroundChecks(page, engine);
     assert.deepEqual(errors, []);

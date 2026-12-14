@@ -34,14 +34,7 @@ void Corridor::prepare(){
         const auto v=section(int(s/160));
         const double margin=std::min(s,distance-s);
         double target=std::clamp((v.height*.2-samples.back().z)*.002,-.011,.011);
-        double bend=.109*std::sin(s/641+phase)+.057*std::sin(s/206+phase)+.09*std::sin(v.heading);
-        if(wetland){
-            const double x=chainage(s);
-            // The water level stays constant through each stretch of marsh.
-            target=0;
-            bend=.27*std::sin(x*.00183)+.121*std::sin(x*.00485);
-            if(x<2400)bend=0;
-        }
+        if(wetland)target=0;
         // Ease into a straight deck from either bank. The distance argument
         // measures track length, including the climb toward the shipping lane.
         if(v.structure==inlandSea){
@@ -55,9 +48,23 @@ void Corridor::prepare(){
         if(provingGround&&s<2400)target=0;
         if(across(s+640))target=0;
         slope+=std::clamp(target-slope,-.00042,.00042);
-        const double curve=margin<600||across(s+640)||(provingGround&&s<2400)?0:bend;
-        angle+=std::clamp(curve-angle,-.0028,.0028);
-        if(margin<160){angle=0;slope=0;}
+        if(margin<160)slope=0;
+        if(bends.size()>1){
+            const double p=std::clamp(chainage(s+2.5)/40.,0.,double(bends.size()-1));
+            const size_t i=std::min(size_t(p),bends.size()-2);
+            angle=std::lerp(bends[i],bends[i+1],p-i);
+        }else{
+            // The workshop and timetable simulator also support paths
+            // without a mapped alignment, including player drawings.
+            double bend=.109*std::sin(s/641+phase)+.057*std::sin(s/206+phase)+.09*std::sin(v.heading);
+            if(wetland){
+                const double x=chainage(s);
+                bend=x<2400?0.:.27*std::sin(x*.00183)+.121*std::sin(x*.00485);
+            }
+            const double curve=margin<600||across(s+640)||(provingGround&&s<2400)?0:bend;
+            angle+=std::clamp(curve-angle,-.0028,.0028);
+            if(margin<160)angle=0;
+        }
         V axis=V{std::cos(angle),std::sin(angle),slope}.unit();
         samples.push_back(samples.back()+axis*5.);
     }
