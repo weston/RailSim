@@ -2,12 +2,17 @@
 // comparison sheets. Crop all of them to the same E233 windscreen.
 import { chromium } from 'playwright-core';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { galleries } from './route-frames.mjs';
+import { galleries, highlight } from './route-frames.mjs';
 import { routes } from './routes.js';
 import { launch } from './launch.mjs';
 
-const { AFTER = 'BuildLocal/after', OUT = 'Docs/Captures/Routes', PHONE } = process.env;
+const { BEFORE, AFTER = 'BuildLocal/after', OUT = 'Docs/Captures/Routes', PHONE } = process.env;
 const sheets = [...galleries];
+if (BEFORE) {
+  // These five outbound highlights are already in both comparison sets.
+  const rows = [1, 3, 4, 41, 50].map((id) => [id, highlight(id, false)]);
+  sheets.push(['Five', 'Five short rides', rows]);
+}
 if (PHONE) {
   const rows = galleries.flatMap(([, , group]) => group).sort(([a], [b]) => a - b);
   sheets.push(['Phone', 'The view in portrait', rows]);
@@ -17,14 +22,17 @@ const browser = await launch(chromium);
 try {
   const page = await browser.newPage();
   for (const [region, title, rows] of sheets) {
-    const phone = region === 'Phone';
+    const phone = region === 'Phone',
+      compare = region === 'Five';
     const cards = [];
     for (const [id, out, back, narrow] of rows) {
       const { a, b } = routes[id];
-      for (const reverse of phone ? [false] : [false, true]) {
+      const columns = phone ? [PHONE] : compare ? [BEFORE, AFTER] : [AFTER, AFTER];
+      for (const [index, directory] of columns.entries()) {
+        const reverse = !compare && index === 1;
         const point = phone ? narrow : reverse ? back : out;
         const name = id + (reverse ? '-back' : '') + '-' + point + '-1.jpg';
-        const bytes = await readFile((phone ? PHONE : AFTER) + '/' + name);
+        const bytes = await readFile(directory + '/' + name);
         cards.push({
           id: String(id).padStart(2, '0'),
           from: reverse ? b : a,
@@ -35,7 +43,7 @@ try {
       }
     }
     const data = await page.evaluate(
-      async ({ title, cards, phone }) => {
+      async ({ title, cards, phone, compare }) => {
         const c = document.createElement('canvas');
         const width = phone ? 390 : 912,
           height = phone ? 265 : 316,
@@ -67,8 +75,8 @@ try {
           'right',
         );
         if (!phone) {
-          text('OUTBOUND', gap, 98, 18, ink);
-          text('RETURN', width + gap * 2, 98, 18, accent);
+          text(compare ? 'BEFORE' : 'OUTBOUND', gap, 98, 18, ink);
+          text(compare ? 'AFTER' : 'RETURN', width + gap * 2, 98, 18, accent);
         }
         for (const [i, card] of cards.entries()) {
           const x = gap + (i % columns) * (width + gap);
@@ -86,7 +94,7 @@ try {
         }
         return c.toDataURL('image/webp', 0.85).split(',')[1];
       },
-      { title, cards, phone },
+      { title, cards, phone, compare },
     );
     await writeFile(OUT + '/Driver-' + region + '.webp', Buffer.from(data, 'base64'));
   }

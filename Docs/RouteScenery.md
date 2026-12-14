@@ -4,16 +4,18 @@ All 51 short rides have their own track and sequence of places. These are conden
 
 ## Find a line from the cab
 
-Open a gallery for a view through the same E233 windscreen on the way out and back. For an easy first comparison, try the Tama, the Chiba monorail and the Kofu vineyards in the first gallery. Follow the Seto trusses in the last one and look for cranes along the snowy single track in the north.
+[Compare the first five rides before and after](Captures/Routes/Driver-Five.webp). Look for the train crossing the Tama, the suspended monorail, the vineyards below the line, the Seto trusses and cranes above the snow. The regional galleries show the same E233 windscreen on the way out and back.
 
-| Outbound and return | Lines |
-| --- | --- |
-| [Tokyo and Kanto](Captures/Routes/Driver-Kanto.webp) | 01–04, 06–07 |
-| [Tohoku and Hokkaido](Captures/Routes/Driver-North.webp) | 08–16, 50 |
-| [The mountains and the Sea of Japan](Captures/Routes/Driver-Chubu.webp) | 17–25 |
-| [The Tokaido and Kansai](Captures/Routes/Driver-Kansai.webp) | 00, 05, 26–32, 47 |
-| [The Sanyo coast and Kyushu](Captures/Routes/Driver-West.webp) | 33–40, 48–49 |
-| [Shikoku and the Sanin lines](Captures/Routes/Driver-Inland.webp) | 41–46 |
+| Driver, both ways | Track comparison | Lines |
+| --- | --- | --- |
+| [Tokyo and Kanto](Captures/Routes/Driver-Kanto.webp) | [Bends and climbs](Captures/Routes/Track-Kanto.webp) | 01–04, 06–07 |
+| [Tohoku and Hokkaido](Captures/Routes/Driver-North.webp) | [Bends and climbs](Captures/Routes/Track-North.webp) | 08–16, 50 |
+| [The mountains and the Sea of Japan](Captures/Routes/Driver-Chubu.webp) | [Bends and climbs](Captures/Routes/Track-Chubu.webp) | 17–25 |
+| [The Tokaido and Kansai](Captures/Routes/Driver-Kansai.webp) | [Bends and climbs](Captures/Routes/Track-Kansai.webp) | 00, 05, 26–32, 47 |
+| [The Sanyo coast and Kyushu](Captures/Routes/Driver-West.webp) | [Bends and climbs](Captures/Routes/Track-West.webp) | 33–40, 48–49 |
+| [Shikoku and the Sanin lines](Captures/Routes/Driver-Inland.webp) | [Bends and climbs](Captures/Routes/Track-Inland.webp) | 41–46 |
+
+The track diagrams use measurements from the WebAssembly railway every eight metres. The left graph shows the heading relative to departure. The right shows how far the train has climbed or descended. Each pair uses a common scale and labels the steepest grade of the new ride. The colored bands mark bridges and tunnels on the new route.
 
 The [portrait gallery](Captures/Routes/Driver-Phone.webp) shows all 51 outbound rides at phone width. Each view uses the full 390-pixel width of a 390 × 844 WebKit viewport, with a separate stopping point to catch each landmark through the narrower window.
 
@@ -45,7 +47,7 @@ Each ride opens a sheet with **12 pairs** of in-game frames. Driver and Outside 
 | 17 | [Takasaki → Niigata](Captures/Routes/17.webp) | Climb through the Joetsu tunnel. Look up as the red and blue Yuzawa gondolas pass on the cable, then descend past snow fences to paddies. | [Yuzawa Kogen](https://www.yuzawakogen.com/green/ropeway/) |
 | 18 | [Takasaki → Nagano](Captures/Routes/18.webp) | Climb past a compressed view of the historic brick viaduct, travel through the mountain and emerge among the larches at Karuizawa. | [Usui Third Bridge](https://www.japan.travel/en/spot/1507/), [Hokuriku rail views](https://commons.wikimedia.org/wiki/Category%3AViews_from_Hokuriku_Shinkansen) |
 | 19 | [Nagano → Toyama](Captures/Routes/19.webp) | Catch the Sea of Japan between three tunnels before the line sweeps out onto the low red stays of the Kurobe crossing. | [Hokuriku train journey](https://tokyotrain.net/hokuriku-shinkansen/), [View from the train](https://commons.wikimedia.org/wiki/Category%3AViews_from_Hokuriku_Shinkansen) |
-| 20 | [Toyama → Kanazawa](Captures/Routes/20.webp) | The river opens onto strips of tulips and sheltering farm groves. Look ahead for the twisting wooden pillars outside Kanazawa. | [Tonami Plain](https://www.gov-online.go.jp/hlj/en/may_2026/may_2026-04.html), [Tsuzumi-mon gate](https://visitkanazawa.jp/en/spot/detail_10050.html) |
+| 20 | [Toyama → Kanazawa](Captures/Routes/20.webp) | The river opens onto strips of tulips and sheltering farm groves. Look ahead for the twisting wooden pillars outside Kanazawa. | [Tonami Plain](https://www.gov-online.go.jp/hlj/en/may_2026/may_2026-04.html), [farm groves](https://visit-toyama-japan.com/en/travel-inspiration/sankyoson), [Tsuzumi-mon gate](https://visitkanazawa.jp/en/spot/detail_10050.html) |
 | 21 | [Kanazawa → Tsuruga](Captures/Routes/21.webp) | Look for three moving dinosaurs at Fukui. The raptor and long-necked Fukuititan face the outbound cab. Fukuisaurus turns its head on the way back. | [Fukui Dinosaur Plaza](https://www.fuku-e.com/en/attractions/detail_1669.html) |
 | 22 | [Tsuruga → Kyoto](Captures/Routes/22.webp) | Run down the wooded shore of Lake Biwa, then round the point to see a red gate in the water and sails through the side window. | [Lake Biwa](https://global.biwako-visitors.jp/travel-stories/20926/) |
 | 23 | [Kofu → Matsumoto](Captures/Routes/23.webp) | Follow greenhouses to a red arch above the valley. After a tunnel and the lakeshore, round the moat to see the red bridge and Matsumoto’s black keep. | [Matsumoto Castle](https://db.go-nagano.net/en/area-guide/cities/matsumoto_castle/), [Lake Suwa](https://www.japan.travel/en/spot/1362/), [JR East Azusa](https://www.jreast.co.jp/en/multi/traininformation/azusa_kaiji/) |
@@ -65,8 +67,8 @@ Each ride opens a sheet with **12 pairs** of in-game frames. Driver and Outside 
 | 37 | [Hakata → Kumamoto](Captures/Routes/37.webp) | Watch the high red lifting span across the Chikugo. The floodplain gives way to glasshouses and the curving stone walls of the black keep. | [Chikugo lift bridge](https://www.crossroadfukuoka.jp/en/spot/11199), [Kumamoto Castle](https://castle.kumamoto-guide.jp/en/spot/) |
 | 38 | [Kumamoto → Kagoshima](Captures/Routes/38.webp) | Leave a waiting relay train behind, climb through two bores and emerge beside a white ferry with Sakurajima across the bay. | [Southern Kyushu by rail](https://business.jnto.go.jp/en/itineraries/kyushus-hot-springs-by-rail/), [Sakurajima](https://www.kagoshima-kankou.com/for/photo/75) |
 | 39 | [Hakata → Nagasaki](Captures/Routes/39.webp) | Look out over the balloons at Saga before the river, pass the red upper storey of Takeo’s bath gate and come out by the islets of Omura Bay. | [Balloon fiesta](https://www.sibf.jp/en/visitors/faq.html), [Takeo gate](https://www.asobo-saga.jp/ehagaki/roumon.php), [Omura Bay](https://www.discover-nagasaki.com/en/sightseeing/62800) |
-| 40 | [Kokura → Beppu](Captures/Routes/40.webp) | Wind from fishing boats through woods to Beppu. Follow the coast past steaming pools, tiled bathhouses and steam vents. | [Sonic](https://www.jrkyushu.co.jp/english/train/sonic.html), [Steam at Kannawa](https://business.visit-oita.jp/resources/detail/92394c2c-0ce3-4135-b7aa-40a316e266a0) |
-| 41 | [Okayama → Takamatsu](Captures/Routes/41.webp) | Swing onto a straight double deck. White trusses frame small islands, fishing villages, a ferry and a coastal freighter. | [Minami Bisan-Seto drawings](https://www.jb-honshi.co.jp/english/corp_index/technology/introduction/introduction_minamibisan.html), [the six bridges](https://www.gov-online.go.jp/eng/publicity/book/hlj/html/202403/202403_04_en.html) |
+| 40 | [Kokura → Beppu](Captures/Routes/40.webp) | Wind from fishing boats through woods to Beppu. Follow the coast past steaming pools, tiled bathhouses and steam vents. | [Sonic](https://www.jrkyushu.co.jp/english/train/sonic.html), [Steam at Kannawa](https://oita-tourism.com/en/onsenArea/detail_1125.html) |
+| 41 | [Okayama → Takamatsu](Captures/Routes/41.webp) | Swing onto a straight double deck. White trusses frame small islands, fishing villages, a ferry and a coastal freighter. | [Minami Bisan-Seto drawings](https://www.jb-honshi.co.jp/english/corp_index/technology/introduction/introduction_minamibisan.html), [the six bridges](https://www.gov-online.go.jp/eng/publicity/book/hlj/html/202403/202403_04_en.html), [islands](https://www.japan.travel/en/spot/1983/) |
 | 42 | [Takamatsu → Matsuyama](Captures/Routes/42.webp) | Round the island-studded coast, meet a freight locomotive beside the paper mill, then come through the mikan terraces to the castle hill. | [Yosan photographs](https://rail.hobidas.com/guide/archives/0600jr/cat2310/), [Mishima paper mill](https://commons.wikimedia.org/wiki/File%3A%E5%A4%A7%E7%8E%8B%E8%A3%BD%E7%B4%99%E4%B8%89%E5%B3%B6%E5%B7%A5%E5%A0%B4.jpg), [Castle and chairlift](https://www.visitehimejapan.com/en/things-to-do/spots/0020/) |
 | 43 | [Takamatsu → Kochi](Captures/Routes/43.webp) | Climb into the Yoshino gorge. Look down to a roofed boat and hanging vine walkway, then pass the carp streamers and blue truss over the water. | [Second Yoshino bridge](https://getnavi.jp/capa/guide/dainiyoshinogawakyouryou/), [Dosan line](https://japanrailatlas.com/ja/lines/dosan-line), [Oboke gorge boats](https://shikoku-tourism.com/en/see-and-do/13516), [Iya vine bridges](https://shikoku-tourism.com/en/see-and-do/10036) |
 | 44 | [Okayama → Yonago](Captures/Routes/44.webp) | Cross two rust-red iron spans that bracket a narrow limestone gorge. See a little red walkway into the cliff before the tunnel opens on Daisen. | [Yakumo by rail](https://www.okayama-japan.jp/en/22513), [Ikura Cave](https://www.okayama-japan.jp/en/spot/10750), [Kishimoto and Daisen](https://rail.hobidas.com/guide2/archives/2015/11/post_777.html) |
@@ -89,11 +91,11 @@ The short versions of the Akita, Soya, Ozora, Shinonoi, Dosan, Sanin and Senmo r
 
 The railway eases between headings and grades. The route map influences the sweep of each bend. At least 132 m at each end stays straight and level, with more room for long trains and their platforms. C++ integrates the path at metre scale and reverses those samples for the return. Every building keeps its orientation within the same local frame. The peak coordinates, geographic bearing and midpoint of a short ride stay fixed as the train moves.
 
-The renderer prepares track and scenery in two stages beyond the fog. Instanced objects share meshes and materials, and release their instance buffers when the cell unloads. Mobile skips some rows of trees, fruit, containers and homes while keeping the remaining placements fixed. The web build groups regional source files into small sets for download. Review images stay outside the playable distribution.
+The renderer prepares track and scenery in two stages beyond the fog. Instanced objects share meshes and materials, and release their instance buffers when the cell unloads. Mobile skips some rows of trees, fruit, containers and homes while keeping the remaining placements fixed. Kushiro prepares the shared winter reed texture at boarding so a longer train can leave the city without waiting for it. The web build groups regional source files into small sets for download. The offline distribution grows from 32,840,958 to 33,249,634 bytes (1.24%). That includes 121,529 bytes of compressed elevation data for the nine local summits. The review images stay outside the game.
 
 ## Reproduce the checks and images
 
-At the root of the checkout, build main first and copy its staged `BuildLocal/Web` to `BuildLocal/Before`. Switch back to this branch for the following commands. The comparison used [the scenery build at e1e2266](https://github.com/weston/RailSim/commit/e1e2266e669f6727328c515407bced56d7f833ba).
+At the root of the checkout, build main first and copy its staged `BuildLocal/Web` to `BuildLocal/Before`. Switch back to this branch for the following commands. The comparison used [the scenery build at 532f24c](https://github.com/weston/RailSim/commit/532f24c1079a0bcd73fe58b7ea400259394c9f30).
 
 ```sh
 Scripts/test.sh
@@ -120,7 +122,9 @@ GALLERY=1 node Web/route-captures.mjs
 GALLERY=1 BACK=1 node Web/route-captures.mjs
 BROWSER=webkit DEVICE=phone GALLERY=phone OUT=BuildLocal/phone node Web/route-captures.mjs
 node Web/route-sheets.mjs
-PHONE=BuildLocal/phone node Web/route-gallery.mjs
+BEFORE=BuildLocal/before PHONE=BuildLocal/phone node Web/route-gallery.mjs
+BEFORE_BUILD=BuildLocal/Before node Web/route-traces.mjs
+BEFORE_BUILD=BuildLocal/Before node Web/route-full-checks.mjs
 ```
 
 To inspect just the first five, set `ROUTES=1,3,4,41,50` for the capture and comparison scripts. The regional galleries need all the routes. [The frame list](../Web/route-frames.mjs) sets both columns and the separate return views. The capture script also accepts `POINTS=20,45,70`, `VIEWS=1,3`, `TRAIN=N700S`, `FULL=1`, `SKY=3` and `DEVICE=phone`. Screenshots can differ slightly across GPUs. The checksums verify the copies attached here.
