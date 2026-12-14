@@ -29,7 +29,7 @@ for (const engine of [chromium, webkit]) {
     page.on('request', (r) => {
       if (/^https?:/.test(r.url())) errors.push(r.url());
     });
-    await page.goto(pathToFileURL('BuildLocal/DreamRail.html').href + '?mode=tycoon');
+    await page.goto(pathToFileURL('BuildLocal/kaitrain2.html').href + '?mode=tycoon');
     await page.locator('[data-j="guide"]').click({ timeout: 20000 });
     assert.match(await page.innerText('#jp-scroll'), /Kansai loop/);
     await page.waitForFunction(() => [...document.images].every((img) => img.complete));
@@ -72,7 +72,7 @@ for (const engine of [chromium, webkit]) {
     await page.locator('[data-action="auto"]').click();
     await page.waitForFunction(() => Number(document.getElementById('kph').textContent) > 2);
     await page.waitForFunction(() => window.decodedSound >= 5);
-    await offlineRide(page, pathToFileURL('BuildLocal/DreamRail.html').href);
+    await offlineRide(page, pathToFileURL('BuildLocal/kaitrain2.html').href);
     assert.deepEqual(errors, []);
     console.log(
       engine.name(),

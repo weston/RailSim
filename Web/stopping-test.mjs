@@ -21,7 +21,7 @@ export async function stoppingTest(browser, url, label) {
     });
     const tap = (s) => p.locator(s).first().tap();
     const jp = (id) => tap('[data-j="' + id + '"]');
-    const read = () => p.evaluate(() => JSON.parse(localStorage.getItem('DreamRail.Japan.v1')));
+    const read = () => p.evaluate(() => JSON.parse(localStorage.getItem('kaitrain2.Japan.v1')));
     const capture = async (tag, selector) => {
       if (process.env.TRACE_TOUCH) console.log(label, tag);
       assert.ok(

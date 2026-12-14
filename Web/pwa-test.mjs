@@ -47,7 +47,7 @@ for (const engine of [chromium, webkit]) {
     await tap('offline');
     await p.waitForFunction(() => navigator.serviceWorker.controller?.state === 'activated');
     const stored = await p.evaluate(async () => {
-      const cache = await caches.open((await caches.keys()).find((k) => k.startsWith('DreamRail:')));
+      const cache = await caches.open((await caches.keys()).find((k) => k.startsWith('kaitrain2:')));
       return (await cache.keys()).map((r) => r.url);
     });
     assert.ok(stored.some((v) => v.endsWith('core.wasm')));
@@ -95,11 +95,11 @@ for (const engine of [chromium, webkit]) {
     await tap('scenic:seto:41:0');
     await p.locator('[data-trip=travel]').tap();
     await p.locator('.film [aria-label=Play]').waitFor();
-    const resumed = await p.evaluate(() => JSON.parse(localStorage['DreamRail.Japan.v1']).resume);
+    const resumed = await p.evaluate(() => JSON.parse(localStorage['kaitrain2.Japan.v1']).resume);
     assert.equal(resumed.landmark, 'seto');
     await offlineRide(p, url);
     assert.equal(
-      await p.evaluate(() => JSON.parse(localStorage['DreamRail.Japan.v1']).resume.landmark),
+      await p.evaluate(() => JSON.parse(localStorage['kaitrain2.Japan.v1']).resume.landmark),
       'seto',
     );
     assert.deepEqual(errors, []);

@@ -14,7 +14,7 @@ class UAudioComponent;
 struct FRailState;
 
 UCLASS()
-class DREAMRAIL_API ARailGameMode : public AGameModeBase
+class KAITRAIN2_API ARailGameMode : public AGameModeBase
 {
     GENERATED_BODY()
 public:
@@ -22,7 +22,7 @@ public:
 };
 
 UCLASS()
-class DREAMRAIL_API ARailPawn : public APawn
+class KAITRAIN2_API ARailPawn : public APawn
 {
     GENERATED_BODY()
 public:
@@ -51,7 +51,7 @@ private:
 };
 
 UCLASS()
-class DREAMRAIL_API ARailHUD : public AHUD
+class KAITRAIN2_API ARailHUD : public AHUD
 {
     GENERATED_BODY()
 public:

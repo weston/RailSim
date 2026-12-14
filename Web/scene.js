@@ -37,7 +37,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
     alpha: false,
     powerPreference: 'high-performance',
   });
-  if (!context) throw Error('Enable WebGL 2 and hardware acceleration, then reload DreamRail.');
+  if (!context) throw Error('Enable WebGL 2 and hardware acceleration, then reload kaitrain2.');
   const renderer = new T.WebGLRenderer({ canvas, context, antialias: true });
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.92;
@@ -473,7 +473,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
   let national = false;
   let compact = matchMedia('(max-width: 720px), (pointer: coarse)').matches;
   try {
-    const setting = localStorage.getItem('DreamRail.quality');
+    const setting = localStorage.getItem('kaitrain2.quality');
     if (setting === 'light' || setting === 'high') compact = setting === 'light';
   } catch {
     /* Storage is optional. */
@@ -690,7 +690,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
     quality() {
       compact = !compact;
       try {
-        localStorage.setItem('DreamRail.quality', compact ? 'light' : 'high');
+        localStorage.setItem('kaitrain2.quality', compact ? 'light' : 'high');
       } catch {
         /* Session only. */
       }

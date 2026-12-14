@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { steps } from './works-motion.js';
 
-const key = 'DreamRail.Rides.v1';
+const key = 'kaitrain2.Rides.v1';
 const normalize = (text) => text.replace(/\s+/g, ' ').trim().toLowerCase();
 
 export async function purchases(browser, site, engine) {
@@ -128,7 +128,7 @@ export async function purchases(browser, site, engine) {
     assert.equal((await read()).train, owned[1]);
     assert.deepEqual((await read()).trains, owned);
     assert.deepEqual((await read()).lines, saved.lines);
-    assert.equal(await page.evaluate(() => localStorage.getItem('DreamRail.Japan.v1')), null);
+    assert.equal(await page.evaluate(() => localStorage.getItem('kaitrain2.Japan.v1')), null);
     // A player who requests reduced motion gets the train immediately.
     const quiet = await browser.newPage({ reducedMotion: 'reduce' });
     try {

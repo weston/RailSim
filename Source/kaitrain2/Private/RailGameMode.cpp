@@ -23,7 +23,7 @@
 #include "Sound/SoundWaveProcedural.h"
 #include "Async/Async.h"
 
-IMPLEMENT_PRIMARY_GAME_MODULE(FDefaultGameModuleImpl, DreamRail, "DreamRail");
+IMPLEMENT_PRIMARY_GAME_MODULE(FDefaultGameModuleImpl, kaitrain2, "kaitrain2");
 
 struct FRailState
 {
@@ -179,7 +179,7 @@ void ARailPawn::BeginPlay()
             Mat->SetScalarParameterValue(TEXT("Roughness"),P.rough);
         }
     }
-    if(!Surfaces[rail::Paint])UE_LOG(LogTemp,Error,TEXT("Generate DreamRail materials using Scripts/unreal.py first."));
+    if(!Surfaces[rail::Paint])UE_LOG(LogTemp,Error,TEXT("Generate kaitrain2 materials using Scripts/unreal.py first."));
     RenderModel(this,RootComponent,rail::buildStation(),Surfaces);
     for(int32 I=-1;I<2;++I)RenderModel(this,RootComponent,rail::buildLandscape(I),Surfaces);
     for(int32 I=2;I<=8;++I)State->Sections.Add(Async(EAsyncExecution::ThreadPool,[I](){return rail::buildLandscape(I);}));
@@ -622,7 +622,7 @@ void ARailHUD::DrawHUD()
         return;
     }
     DrawRect(Ink,24,24,340*Scale,78*Scale);
-    Line(TEXT("D R E A M R A I L     /    AOBANE"),24+15*Scale,24+9*Scale,Mint,1.f);
+    Line(TEXT("k a i t r a i n 2     /    AOBANE"),24+15*Scale,24+9*Scale,Mint,1.f);
     Line(FString::Printf(TEXT("%03d km/h     %d m     %s"),int(J.run.speed*3.6+.5),int(J.run.position),J.run.automatic?TEXT("AUTO"):TEXT("")),
         24+15*Scale,24+33*Scale,FLinearColor::White,1.44f);
     if(S.Drawing)

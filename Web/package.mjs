@@ -30,11 +30,11 @@ const embedded = [];
 for (const path of content) {
   const bytes = await readFile(resolve(root, path));
   embedded.push(
-    `dreamRailFiles[${JSON.stringify(path.replaceAll('\\', '/'))}] = makeFile('${bytes.toString('base64')}','${types[extname(path)]}');`,
+    `kaitrain2Files[${JSON.stringify(path.replaceAll('\\', '/'))}] = makeFile('${bytes.toString('base64')}','${types[extname(path)]}');`,
   );
 }
 const script = `
-globalThis.dreamRailFiles = Object.create(null);
+globalThis.kaitrain2Files = Object.create(null);
 function makeFile(data, type) {
   const source = atob(data);
   const bytes = new Uint8Array(source.length);
@@ -64,7 +64,7 @@ const html = (await text('index.html'))
       script.replaceAll('</script', '<\\/script') +
       '\n</script>',
   );
-if (!html.includes('globalThis.dreamRailFiles') || html.includes('./style.css'))
+if (!html.includes('globalThis.kaitrain2Files') || html.includes('./style.css'))
   throw Error('Unexpected HTML template');
-await writeFile('BuildLocal/DreamRail.html', html);
-console.log('Standalone browser game in BuildLocal/DreamRail.html');
+await writeFile('BuildLocal/kaitrain2.html', html);
+console.log('Standalone browser game in BuildLocal/kaitrain2.html');

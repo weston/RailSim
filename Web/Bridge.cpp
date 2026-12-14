@@ -667,7 +667,7 @@ val inspectCompany(std::string data,bool apply) {
 }
 }
 
-EMSCRIPTEN_BINDINGS(dreamrail) {
+EMSCRIPTEN_BINDINGS(kaitrain2) {
     using emscripten::function;
     function("catalogue",&catalogue);
     function("beginRun",&beginRun);

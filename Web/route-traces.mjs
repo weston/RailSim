@@ -85,7 +85,7 @@ function sheet({ title, rows }) {
   }
   rect(0, 0, canvas.width, canvas.height, '#0d1924');
   text(title, 42, 57, 38, white, 'left', 690);
-  text('DreamRail   /   E233    ·    Short ride    ·    Outbound', 1814, 55, 22, muted, 'right');
+  text('kaitrain2   /   E233    ·    Short ride    ·    Outbound', 1814, 55, 22, muted, 'right');
   for (const [x, old, label] of [
     [44, true, 'Before'],
     [228, false, 'After'],

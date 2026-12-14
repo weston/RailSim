@@ -18,7 +18,7 @@ export async function industryTest(browser, url, label) {
   const tap = (s) => p.locator(s).first().tap();
   const jp = (id) => tap('[data-j="' + id + '"]');
   const modal = (id) => tap('#jp-works [data-works="' + id + '"]');
-  const saved = () => p.evaluate(() => JSON.parse(localStorage.getItem('DreamRail.Japan.v1')));
+  const saved = () => p.evaluate(() => JSON.parse(localStorage.getItem('kaitrain2.Japan.v1')));
   async function fit(panel = '#jp-scroll') {
     const result = await p.locator(panel).evaluate((el) => {
       const bad = [];

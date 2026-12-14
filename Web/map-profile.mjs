@@ -27,7 +27,7 @@ const server = process.env.SITE
 const browser = await launch(engine);
 function railway(whole) {
   const s = {
-    kind: 'DreamRail.Rides',
+    kind: 'kaitrain2.Rides',
     version: 1,
     cash: 500,
     passive: 0,
@@ -73,7 +73,7 @@ async function run(url, whole) {
   }
   page.on('pageerror', (e) => errors.push(e.message));
   await page.addInitScript((s) => {
-    localStorage['DreamRail.Rides.v1'] = JSON.stringify(s);
+    localStorage['kaitrain2.Rides.v1'] = JSON.stringify(s);
     const watch = new MutationObserver(() => {
       if (!document.querySelector('#loading[hidden]') || !document.querySelector('[data-ride=drive]')) return;
       window.mapReady = performance.now();

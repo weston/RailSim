@@ -2,7 +2,7 @@
 
 This guide covers **Settings → Advanced → Railway Tycoon**. For the default Tokyo–Yokohama rides, see [Playing](Web.md#playing).
 
-[Play DreamRail](https://weston.github.io/RailSim/) · [Build and controls](Web.md)
+[Play kaitrain2](https://weston.github.io/kaitrain2/) · [Build and controls](Web.md)
 
 At **1×** a day takes eight minutes on the company map. The starting N700S takes 88 seconds each way. Tap **+1 day** (**+1d** on a phone) to run a day at once and see earnings. Pause and reload keep the train's place between timetable ticks.
 
@@ -209,7 +209,7 @@ Line and service references include [JR Central's network guide](https://global.
 
 ## Maintenance
 
-The route array in [routes.js](../Web/routes.js) and fleet enum are save IDs. Append entries or write a migration before changing their order. [network.js](../Web/network.js) advances 120 fixed steps per day. [patterns.js](../Web/patterns.js) checks simple circuits. The canvas and dashboard only read simulation state and issue commands. Local storage key `DreamRail.Japan.v1` holds cash in thousands of yen, stock, the clock, both directional queues, pending exchanges, trip manifests, settlement growth, rewards and victory. The version 2 save adds custom alignments, transfers, schedules, contracts, upgrades, industrial growth and records. Version 3 added dispatch signals and extra fleet slots. Version 4 adds Shibecha and preserves the names, services and stops of older custom junctions. Versions 1 through 3 migrate on load. The simulation checks connectivity, capacity, platform fit and circuits on load. An unreadable save or a write from another tab disables autosave for that session.
+The route array in [routes.js](../Web/routes.js) and fleet enum are save IDs. Append entries or write a migration before changing their order. [network.js](../Web/network.js) advances 120 fixed steps per day. [patterns.js](../Web/patterns.js) checks simple circuits. The canvas and dashboard only read simulation state and issue commands. Local storage key `kaitrain2.Japan.v1` holds cash in thousands of yen, stock, the clock, both directional queues, pending exchanges, trip manifests, settlement growth, rewards and victory. The version 2 save adds custom alignments, transfers, schedules, contracts, upgrades, industrial growth and records. Version 3 added dispatch signals and extra fleet slots. Version 4 adds Shibecha and preserves the names, services and stops of older custom junctions. Versions 1 through 3 migrate on load. The simulation checks connectivity, capacity, platform fit and circuits on load. An unreadable save or a write from another tab disables autosave for that session.
 
 Run `Scripts/web.sh test` and `BROWSER=webkit Scripts/web.sh test` for both browser suites. [Campaign tests](../Web/campaign-test.mjs) use the built WebAssembly catalogue. They cover invalid purchases, fares, queues, both directions of a loop, rolling stock changes, surveys, station placement, passenger and cargo transfers, industrial growth, dispatch, borrowing, save migration, round trips through saves, two paths to victory and a 102-train network. They drive a 515 km route to its terminal, check passing train transforms and verify that the player can leave the train. `Scripts/web.sh test-offline` checks the packaged game with network requests blocked.
 

@@ -57,7 +57,7 @@ try {
       await click('[data-j="speed:0"]');
       await p.evaluate(
         async ({ fuji, seto, winter }) => {
-          const key = 'DreamRail.Japan.v1';
+          const key = 'kaitrain2.Japan.v1';
           let s = JSON.parse(localStorage.getItem(key));
           if (seto || winter) {
             const { Network } = await import('./network.js');
@@ -75,7 +75,7 @@ try {
           t.ticks = Math.floor(t.precise * t.duration);
           t.speed = winter ? 60 : seto ? 120 : 278;
           localStorage.setItem(key, JSON.stringify(s));
-          localStorage.setItem('DreamRail.quality', 'high');
+          localStorage.setItem('kaitrain2.quality', 'high');
         },
         { fuji, seto, winter },
       );

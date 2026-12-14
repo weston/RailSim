@@ -120,7 +120,7 @@ export async function verifyUpdates(browser) {
     assert.deepEqual(requests, ['ticket.txt']);
     await activate();
     assert.equal(await ticket(), 'Chiba');
-    assert.deepEqual(await page.evaluate(() => caches.keys()), ['DreamRail:' + url + ':v3']);
+    assert.deepEqual(await page.evaluate(() => caches.keys()), ['kaitrain2:' + url + ':v3']);
     console.log('Offline updates reused the sky, repaired stale data and recovered from a failed deployment');
   } finally {
     await page.close();

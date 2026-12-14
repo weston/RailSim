@@ -1,7 +1,7 @@
 using UnrealBuildTool;
-public class DreamRail : ModuleRules
+public class kaitrain2 : ModuleRules
 {
-    public DreamRail(ReadOnlyTargetRules target) : base(target)
+    public kaitrain2(ReadOnlyTargetRules target) : base(target)
     {
         PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
         CppStandard = CppStandardVersion.Cpp20;

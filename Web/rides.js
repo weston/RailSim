@@ -2,6 +2,7 @@
 // ledger. A ticket covers one physical journey in either direction.
 import { routes, winterLine } from './routes.js';
 import { conditions } from './weather.js';
+import { former } from './legacy.js';
 export const firstLine = 1;
 export const firstTrain = 'E233';
 export const fare = 100;
@@ -61,7 +62,7 @@ const inRange = (x, max) => Number.isFinite(x) && x >= 0 && x <= max;
 function valid(s, models) {
   if (
     !object(s) ||
-    s.kind !== 'DreamRail.Rides' ||
+    s.kind !== 'kaitrain2.Rides' ||
     s.version !== 1 ||
     !natural(s.cash) ||
     !natural(s.stamp) ||
@@ -170,7 +171,7 @@ export class Rides {
     this.models = models;
     this.byCode = new Map(models.map((m) => [m.code, m]));
     this.s = {
-      kind: 'DreamRail.Rides',
+      kind: 'kaitrain2.Rides',
       version: 1,
       cash: 0,
       stamp: now,
@@ -352,6 +353,7 @@ export class Rides {
   read(data, apply = true) {
     try {
       const s = JSON.parse(data);
+      if (s?.kind === former + '.Rides') s.kind = 'kaitrain2.Rides';
       if (!valid(s, this.byCode)) return null;
       if (apply) {
         // Previous releases could save a seat or a walk on the platform.

@@ -80,7 +80,7 @@ export function createRideHud() {
     previous = '',
     route = null;
   try {
-    showMap = localStorage.getItem('DreamRail.hideRideMap') !== 'true';
+    showMap = localStorage.getItem('kaitrain2.hideRideMap') !== 'true';
   } catch {
     /* Session default. */
   }
@@ -192,7 +192,7 @@ export function createRideHud() {
       if (name === 'mapVisibility') {
         showMap = !showMap;
         try {
-          localStorage.setItem('DreamRail.hideRideMap', String(!showMap));
+          localStorage.setItem('kaitrain2.hideRideMap', String(!showMap));
         } catch {
           /* The switch still works until reload. */
         }

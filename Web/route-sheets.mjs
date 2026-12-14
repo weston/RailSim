@@ -46,7 +46,7 @@ try {
           ctx.fillText(msg, x, y);
         };
         text(a + ' → ' + b, 22, 44, 32, '#f3f7f9');
-        text('DreamRail   /   ' + String(id).padStart(2, '0') + '   /   ' + name, 22, 77, 19, '#b8c6d4');
+        text('kaitrain2   /   ' + String(id).padStart(2, '0') + '   /   ' + name, 22, 77, 19, '#b8c6d4');
         text('E233    ·    DAY    ·    SHORT RIDE', c.width - 328, 46, 18, '#b8c6d4');
         text('BEFORE', 22, 119, 21, '#d6dfe8');
         text('AFTER', w + 40, 119, 21, '#59e1bd');

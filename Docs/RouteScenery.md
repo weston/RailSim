@@ -1,4 +1,4 @@
-# Short rides in DreamRail
+# Short rides in kaitrain2
 
 All 51 short rides have their own track and sequence of places. These are condensed journeys. You can see a landmark much sooner or from a different side of the valley than on the real railway. The full-length option keeps the original regional survey, including Fuji, the Seto crossing and the Senmo marsh.
 
@@ -29,7 +29,7 @@ The 43 [station approaches](StationApproaches.md) keep their local landmarks acr
 
 ## Driver and Outside checklist
 
-Each ride opens a sheet with **12 pairs** of in-game frames. Driver and Outside each show departure, halfway, the final approach at 99% and three stops picked for that camera. Outside looks back, so its stops usually come a little later. Both columns use the E233 short ticket, clear daylight, the same percentage and the default camera at 1280 × 720. The left column is [main at e09a0ac](https://github.com/weston/RailSim/commit/e09a0ac02c66f29793bd81d4e28577715ee2af38). Only the lobby and HUD are omitted. The game supplies the instruments, C++ poses, scenery and WebGL rendering.
+Each ride opens a sheet with **12 pairs** of in-game frames. Driver and Outside each show departure, halfway, the final approach at 99% and three stops picked for that camera. Outside looks back, so its stops usually come a little later. Both columns use the E233 short ticket, clear daylight, the same percentage and the default camera at 1280 × 720. The left column is [main at e09a0ac](https://github.com/weston/kaitrain2/commit/e09a0ac02c66f29793bd81d4e28577715ee2af38). Only the lobby and HUD are omitted. The game supplies the instruments, C++ poses, scenery and WebGL rendering.
 
 | ID | Ride and comparisons | Watch from the cab | Visual and geographic references |
 | --- | --- | --- | --- |
@@ -111,7 +111,7 @@ On [Tokyo → Chiba](../Web/route-scenery.js), the monorail crosses at 76% of th
 
 ## Reproduce the checks and images
 
-At the root of the checkout, build main first and copy its staged `BuildLocal/Web` to `BuildLocal/Before`. Switch back to this branch for the following commands. The comparison used [the scenery build at c88a20c](https://github.com/weston/RailSim/commit/c88a20c8cf7ad7959db932d10d191826996edb70).
+At the root of the checkout, build main first and copy its staged `BuildLocal/Web` to `BuildLocal/Before`. Switch back to this branch for the following commands. The comparison used [the scenery build at c88a20c](https://github.com/weston/kaitrain2/commit/c88a20c8cf7ad7959db932d10d191826996edb70).
 
 ```sh
 Scripts/test.sh

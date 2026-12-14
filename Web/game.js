@@ -12,10 +12,11 @@ import { conditions } from './weather.js';
 import { cabinPicker } from './cabin.js';
 import { manufacturing } from './production.js';
 import { midoriSlot } from './saves.js';
+import { importPreferences } from './legacy.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('world');
-const dragKey = 'DreamRail.invertVerticalDrag';
+const dragKey = 'kaitrain2.invertVerticalDrag';
 const progress = (text) => {
   $('progress').textContent = text;
 };
@@ -29,6 +30,7 @@ async function loadEngine() {
   return start({ locateFile: file });
 }
 async function play() {
+  importPreferences();
   const rides = new URL(location.href).searchParams.get('mode') !== 'tycoon';
   // The map, collection and game saves use the catalogue exported by the
   // same build. Defer WebAssembly, elevation data and WebGL until a ride.
@@ -757,6 +759,6 @@ async function play() {
 
 play().catch((error) => {
   console.error(error);
-  progress(error.message || 'Could not start DreamRail. Reload the page to try again.');
+  progress(error.message || 'Could not start kaitrain2. Reload the page to try again.');
   $('loading').querySelector('progress').hidden = true;
 });

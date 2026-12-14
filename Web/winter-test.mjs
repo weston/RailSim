@@ -108,7 +108,7 @@ export async function winterTest(browser, url, label) {
     const jp = (cmd) => tap('[data-j="' + cmd + '"]');
     const act = (cmd, val) =>
       tap('[data-action="' + cmd + '"]' + (val === undefined ? '' : '[data-value="' + val + '"]'));
-    const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('DreamRail.Japan.v1')));
+    const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('kaitrain2.Japan.v1')));
     const fits = async (selector) => {
       const d = await page.locator(selector).evaluate((el) => el.scrollWidth - el.clientWidth);
       assert.ok(d <= 1, selector + ' overflowed by ' + d);
@@ -145,7 +145,7 @@ export async function winterTest(browser, url, label) {
     await page.waitForSelector('.film [aria-label=Play]');
     assert.deepEqual(await saved(), checkpoint);
     const [photo] = await Promise.all([page.waitForEvent('download'), tap('[data-shot=capture]')]);
-    assert.match(photo.suggestedFilename(), /^DreamRail-C11-\d+\.jpg$/);
+    assert.match(photo.suggestedFilename(), /^kaitrain2-C11-\d+\.jpg$/);
     assert.ok(readFileSync(await photo.path()).length > 14000);
     const printed = await saved();
     assert.equal(printed.album[0].id, 'winter');

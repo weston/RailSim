@@ -49,7 +49,7 @@ def row(weights):
     return "{" + ", ".join(f"{v:.10g}" for v in weights) + "}"
 
 
-path = Path(__file__).resolve().parents[1] / "Source/DreamRail/Core/SketchWeights.h"
+path = Path(__file__).resolve().parents[1] / "Source/kaitrain2/Core/SketchWeights.h"
 path.write_text("// Generated with Scripts/train_sketch.py\n#pragma once\nnamespace rail::sketch_model {\n"
                 "inline constexpr double hidden[10][17]={\n" +
                 ",\n".join("    " + row(weights) for weights in layer) +

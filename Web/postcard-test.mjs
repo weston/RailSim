@@ -20,10 +20,10 @@ export async function postcardTest(browser, url, name) {
     });
     const tap = (s) => page.locator(s).first().tap();
     const jp = (cmd) => tap('[data-j="' + cmd + '"]');
-    const saved = () => page.evaluate((k) => JSON.parse(localStorage.getItem(k)), 'DreamRail.Japan.v1');
+    const saved = () => page.evaluate((k) => JSON.parse(localStorage.getItem(k)), 'kaitrain2.Japan.v1');
     const take = async () => {
       const [picture] = await Promise.all([page.waitForEvent('download'), tap('[data-shot="capture"]')]);
-      assert.match(picture.suggestedFilename(), /^DreamRail-N700S-\d+\.jpg$/);
+      assert.match(picture.suggestedFilename(), /^kaitrain2-N700S-\d+\.jpg$/);
       const bytes = await readFile(await picture.path());
       assert.ok(bytes.byteLength > 16000);
       return bytes;

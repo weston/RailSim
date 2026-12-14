@@ -37,10 +37,14 @@ static void checkCompany(){
     auto state=c.save(custom);
     Company replica;Spec restored;
     assert(replica.load(state,restored) && custom==restored && state==replica.save(restored));
+    assert(state.starts_with("kaitrain2Company 2\n"));
+    auto beforeRename=state;
+    beforeRename.replace(0,beforeRename.find(' '),"DreamRailCompany");
+    assert(replica.load(beforeRename,restored) && state==replica.save(restored));
     replica.rate=c.rate;
     for(int i=0;i<10;i++){replica.tick(.1);p.tick(.1,{});}
     assert(c.save(custom)==replica.save(restored));
-    for(auto invalid:{state+"garbage",state.substr(0,state.size()/2),std::string("DreamRailCompany 9"),std::string(8193,'x')}){
+    for(auto invalid:{state+"garbage",state.substr(0,state.size()/2),std::string("kaitrain2Company 9"),std::string(8193,'x')}){
         assert(!replica.load(invalid,restored) && c.save(custom)==replica.save(restored));
     }
     assert(p.visit(0,true) && p.manual && p.game.view==View::Driver);

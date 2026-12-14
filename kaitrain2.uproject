@@ -2,8 +2,8 @@
   "FileVersion": 3,
   "EngineAssociation": "5.8",
   "Category": "Games",
-  "Description": "DreamRail • Aobane Test Line",
-  "Modules": [{ "Name": "DreamRail", "Type": "Runtime", "LoadingPhase": "Default" }],
+  "Description": "kaitrain2 • Aobane Test Line",
+  "Modules": [{ "Name": "kaitrain2", "Type": "Runtime", "LoadingPhase": "Default" }],
   "Plugins": [
     { "Name": "ProceduralMeshComponent", "Enabled": true },
     { "Name": "PythonScriptPlugin", "Enabled": true, "TargetAllowList": ["Editor"] },

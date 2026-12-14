@@ -36,7 +36,7 @@ The curves follow smoothed railway traces. The station approaches stay straight.
 
 ## Tokyo to Yokohama and the train shop · December 2026
 
-[Watch the E5 purchase](https://weston.github.io/RailSim/Trainworks.mp4) from a test save on the hosted game. This 1280 × 720 recording includes the purchase, the full real-time assembly with sound, and the selected ticket. In [the E4 reveal on a landscape phone](Captures/E4-delivery.jpg), the shorter playback bar leaves the nose visible. The factory uses the shared machinery described below.
+[Watch the E5 purchase](https://weston.github.io/kaitrain2/Trainworks.mp4) from a test save on the hosted game. This 1280 × 720 recording includes the purchase, the full real-time assembly with sound, and the selected ticket. In [the E4 reveal on a landscape phone](Captures/E4-delivery.jpg), the shorter playback bar leaves the nose visible. The factory uses the shared machinery described below.
 
 The E233 [before](Captures/E233-seats-before.jpg) and [after](Captures/E233-seats.jpg) views use the same inspection camera down the aisle. The collar fit now leaves the chin intact and the hands rest on the lap. Distant passengers use fewer triangles from their own meshes. Four base characters still repeat. This inspection angle is outside the three kid-mode cameras.
 
@@ -163,7 +163,7 @@ The Mac Metal test rendered to 2560 × 1440 textures. For each view it discarded
 
 The Mac capture command renders the actual shared geometry through SceneKit. UI shots come from the native view snapshot with the running AppKit panels drawn on top. They are not Unreal captures. No concept art stands in for gameplay.
 
-[Tokyo Station E5 reference](https://commons.wikimedia.org/wiki/File:Shinkansen_E5_at_Tokyo_Station_2025-03-13.jpg) shows long continuous reflected bands, recessed panels, a dark laminated windshield and clear shadow gradients below the canopy. DreamRail approximates the major profile, scale and color break. The body still needs subtler contours, material variation, fixtures, proper sill and roof transitions, and more convincing contact shadows. The graphic quality falls short of that photograph.
+[Tokyo Station E5 reference](https://commons.wikimedia.org/wiki/File:Shinkansen_E5_at_Tokyo_Station_2025-03-13.jpg) shows long continuous reflected bands, recessed panels, a dark laminated windshield and clear shadow gradients below the canopy. kaitrain2 approximates the major profile, scale and color break. The body still needs subtler contours, material variation, fixtures, proper sill and roof transitions, and more convincing contact shadows. The graphic quality falls short of that photograph.
 
 | View | Evidence and remaining work |
 | --- | --- |

@@ -1,4 +1,4 @@
-# DreamRail fleet guide
+# kaitrain2 fleet guide
 
 ![Model picker in the Mac player](Captures/FleetUI.png)
 
@@ -8,7 +8,7 @@ In the default browser game, **Train shop** lets you compare speeds, buy a train
 
 ![A 16-car N700S leaving a tunnel on the Tokaido Shinkansen in Fly view](Captures/N700S-Tokaido.jpg)
 
-The train shop and collection show how many cars each Shinkansen has. Short and full journeys use the same train. Fly looks along the whole formation and both platforms extend to the last car. For models with several variants, DreamRail picks one formation for play.
+The train shop and collection show how many cars each Shinkansen has. Short and full journeys use the same train. Fly looks along the whole formation and both platforms extend to the last car. For models with several variants, kaitrain2 picks one formation for play.
 
 | Cars | Models in the default game |
 | ---: | --- |

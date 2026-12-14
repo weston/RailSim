@@ -469,7 +469,7 @@ export function createJourneys(catalog, enter, notice, sound) {
   // import) can stay failed for the lifetime of this document. Artwork
   // requests can just be retried in place.
   let reloadCode = false;
-  const retryKey = 'DreamRail.retry:' + location.pathname;
+  const retryKey = 'kaitrain2.retry:' + location.pathname;
   const ticketId = () => [book.line.id, book.line.reverse, book.model.code].join('/');
   function loadFailed(code, purchase, error) {
     reloadCode ||= code;
@@ -543,7 +543,7 @@ export function createJourneys(catalog, enter, notice, sound) {
         'attribution',
         'Map credits',
         `<div class="rr-list">
-        <p>Railways and stations use Japan’s Ministry of Land, Infrastructure, Transport and Tourism (MLIT) <a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2024.html" target="_blank" rel="noreferrer">2024 railway data</a>. DreamRail simplifies the lines and groups nearby stations.</p>
+        <p>Railways and stations use Japan’s Ministry of Land, Infrastructure, Transport and Tourism (MLIT) <a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2024.html" target="_blank" rel="noreferrer">2024 railway data</a>. kaitrain2 simplifies the lines and groups nearby stations.</p>
         <p>Tokyo Bay uses a coloured, cropped version of MLIT’s <a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-L03-b-c-2021.html" target="_blank" rel="noreferrer">2021 land use grid</a>. Both data sets are licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>.</p>
         <p>National relief and coastline from Natural Earth.</p>
         ${button('advanced', icon('left') + ' Back')}</div>`,

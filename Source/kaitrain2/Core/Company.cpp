@@ -148,7 +148,7 @@ const char* Company::advice()const{
 std::string Company::save(const Spec& draft)const{
     std::ostringstream out;
     out.imbue(std::locale::classic());
-    out<<std::setprecision(17)<<"DreamRailCompany 2\n"<<encode(draft)
+    out<<std::setprecision(17)<<"kaitrain2Company 2\n"<<encode(draft)
        <<ticks<<' '<<remainder<<' '<<open<<' '<<count<<' '<<fare<<' '<<invested<<' '<<aid<<' '<<retiredCost<<'\n';
     auto ledger=[&](const Ledger& l){out<<l.tickets<<' '<<l.operations<<' '<<l.riders<<' '<<l.tonnes<<' '<<l.freight<<'\n';};
     ledger(today);ledger(total);
@@ -168,7 +168,7 @@ bool Company::load(std::string_view data,Spec& draft){
     std::istringstream in{std::string(data)};
     in.imbue(std::locale::classic());
     std::string word;Spec design;int version=0;
-    if(!(in>>word>>version) || word!="DreamRailCompany" || (version!=1 && version!=2) ||
+    if(!(in>>word>>version) || (word!="kaitrain2Company" && word!="DreamRailCompany") || (version!=1 && version!=2) ||
        !(in>>word) || !decode(word,design))return false;
     auto range=[](double value,double lo,double hi){return value>=lo && value<=hi;};
     auto ledger=[&](Ledger& l){

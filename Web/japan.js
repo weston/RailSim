@@ -107,7 +107,7 @@ export function createJapan(catalog, enter, notice, midori) {
   const root = $('japan');
   root.innerHTML = `
     <div id="jp-head">
-      <button class="brand" data-j="home" aria-label="DreamRail home">${document.querySelector('.brand').innerHTML}</button>
+      <button class="brand" data-j="home" aria-label="kaitrain2 home">${document.querySelector('.brand').innerHTML}</button>
       <nav id="jp-tabs" aria-label="Railway"></nav>
       <div id="jp-bank"></div>
       <button id="jp-saves" data-j="saves" aria-label="Saves">${icon('archive')}<span>Saves</span></button>

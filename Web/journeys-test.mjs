@@ -5,6 +5,7 @@ import { once } from 'node:events';
 import assert from 'node:assert/strict';
 import { launch } from './launch.mjs';
 import { rideSaves } from './ride-saves-test.mjs';
+import { renameTest } from './legacy-test.mjs';
 import { interruptedDeparture } from './recovery-test.mjs';
 import { rideLayout } from './ride-layout-test.mjs';
 import { lensTest } from './lens-test.mjs';
@@ -13,8 +14,8 @@ import { rideCurves } from './ride-bends-test.mjs';
 import { purchases } from './purchase-test.mjs';
 import { weatherChecks } from './weather-test.mjs';
 import { backgroundChecks } from './background-test.mjs';
-const key = 'DreamRail.Rides.v1';
-const company = 'DreamRail.Japan.v1';
+const key = 'kaitrain2.Rides.v1';
+const company = 'kaitrain2.Japan.v1';
 
 async function journeys(browser, url, engine, full) {
   const context = await browser.newContext({
@@ -368,6 +369,7 @@ try {
         await journeys(b, site, engine.name(), !!process.env.COMPLETE_RIDES);
       }
       if (!process.env.RIDES_ONLY) {
+        await renameTest(b, site, engine.name());
         await rideSaves(b, site, engine.name());
         await interruptedDeparture(b, site, engine.name());
       }

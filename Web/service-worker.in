@@ -1,6 +1,6 @@
 // Each distribution is cached atomically. A failed install leaves the
 // previous release in control, including during a GitHub Pages rollout.
-const PREFIX = 'DreamRail:' + self.registration.scope + ':';
+const PREFIX = 'kaitrain2:' + self.registration.scope + ':';
 const CACHE = PREFIX + BUILD_HASH;
 const ASSETS = BUILD_ASSETS;
 const base = new URL(self.registration.scope);

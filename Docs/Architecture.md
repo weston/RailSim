@@ -2,7 +2,7 @@
 
 ## The first ride and the train shop
 
-The browser opens `Web/journeys.js` by default. `Web/rides.js` owns the wallet, station income, trains, lines and saved tickets. `Web/saves.js` keeps `DreamRail.Rides.v1` separate from both company games. Each end of a line can have an unfinished ticket. Turning a line swaps the active ticket and the parked one. Only a stop within two metres of the destination can pay the ¥100 fare. A completed ticket is removed before the return trip.
+The browser opens `Web/journeys.js` by default. `Web/rides.js` owns the wallet, station income, trains, lines and saved tickets. `Web/saves.js` keeps `kaitrain2.Rides.v1` separate from both company games. Each end of a line can have an unfinished ticket. Turning a line swaps the active ticket and the parked one. Only a stop within two metres of the destination can pay the ¥100 fare. A completed ticket is removed before the return trip.
 
 `Web/ride-trip.js` converts a ticket into the same rail simulation used for national services. New fast departures can use a longer short route, calculated by `shortRideMetres` in C++. The saved length takes precedence mid-ride. The inset map follows distance along the active route. Landscape motion uses metres in world space.
 
@@ -48,7 +48,7 @@ Aobane is a fictional Japanese station on a dedicated test track. A single known
 
 [steel.js](../Web/steel.js) owns per-station inventory, batch progress and freight dispatch. Freight delivered to its final station may supply a furnace. Manufactured parts use real train capacity and can never become raw stock. Space is reserved for every in-flight order until delivery in case a schedule edit recalls the train. The save validator checks the mass balance across the fleet, stock, deliveries, production history and elapsed time.
 
-[steel-plan.js](../Web/steel-plan.js) uses temporary companies to compare two days of output and find a real freight departure. Travel commits only against an unchanged snapshot. [Steelworks.cpp](../Source/DreamRail/Core/Steelworks.cpp) builds the plant and its moving assemblies. [steel-yard.js](../Web/steel-yard.js) positions those meshes by the rail frames and reads production state. The crane's visual cycle is independent of the simulation clock.
+[steel-plan.js](../Web/steel-plan.js) uses temporary companies to compare two days of output and find a real freight departure. Travel commits only against an unchanged snapshot. [Steelworks.cpp](../Source/kaitrain2/Core/Steelworks.cpp) builds the plant and its moving assemblies. [steel-yard.js](../Web/steel-yard.js) positions those meshes by the rail frames and reads production state. The crane's visual cycle is independent of the simulation clock.
 
 The national campaign uses [through.js](../Web/through.js) for linear out-and-back services. The outbound legs form a simple path containing the home corridor. The return trip mirrors every direction. Both edge and direction identify the next leg. A train keeps its home slot when visiting another line. Each track can also stay open without a resident train. Saving verifies the ordered path, track ownership, compatibility, platform length and any deferred edit before replacing the live company.
 
@@ -56,7 +56,7 @@ The national campaign uses [through.js](../Web/through.js) for linear out-and-ba
 
 | Owner | Boundary |
 | --- | --- |
-| Source/DreamRail/Core/Design | Train schema, strict import, local text classifier and learned sketch regression |
+| Source/kaitrain2/Core/Design | Train schema, strict import, local text classifier and learned sketch regression |
 | Core/Company | Fixed-step service motion, passenger queues, fare contracts, accounting, growth, trade-ins and save validation |
 | Core/Play | Company view, prototype preservation, visits, control transfer and camera selection |
 | Core/Studio and SketchPad | Preview transactions, 32 changes of history, brush strokes and rasterization |
@@ -97,7 +97,7 @@ Save schema 3 records signal levels, priorities, departure offsets, track assign
 
 The engine supplies prices, capacity and formation physics through the fleet catalogue. The map loads before the 3D scene. A driving visit suspends the chosen train's scheduled leg and uses the C++ motion model for the full corridor. The active manifest is paid once, on arrival. Position and speed return to the map save on exit. The bridge restores the Midori company on exit. National services outside the cab continue on the fixed clock.
 
-Web/survey.js decodes only the needed elevation tiles and generates a height, heading and structure trace. Source/DreamRail/Core/Corridor.cpp integrates unit tangents every five metres with a grade limit of 1.1%. Web/stream.js retains nearby 160 m chunks, rebases their coordinates around the active train, and disposes obsolete GPU geometry. Web/life.js instances road vehicles and platform travelers. Scenery generation is deterministic for a given route and stage of city growth. Weather and traffic animation are visual effects.
+Web/survey.js decodes only the needed elevation tiles and generates a height, heading and structure trace. Source/kaitrain2/Core/Corridor.cpp integrates unit tangents every five metres with a grade limit of 1.1%. Web/stream.js retains nearby 160 m chunks, rebases their coordinates around the active train, and disposes obsolete GPU geometry. Web/life.js instances road vehicles and platform travelers. Scenery generation is deterministic for a given route and stage of city growth. Weather and traffic animation are visual effects.
 
 [Web/Bridge.cpp](../Web/Bridge.cpp) compiles the portable C++ sources with Emscripten. Embind provides a narrow command interface for model selection, service purchases, controls and validated company serialization. A short-lived typed array supplies camera and part transforms. Static mesh arrays are copied before the generating C++ object is destroyed. No mesh array points at resizable WebAssembly memory after assembly. A separate module instance owns each tab's simulation.
 
@@ -131,7 +131,7 @@ Short locomotive-hauled formations use a driving trailer for the return trip. St
 
 ### Company persistence
 
-The local company-v2.txt file begins with DreamRailCompany and format number 2. It adds goods queues, shipping revenue and tonnes to the ledgers. Format 1 remains readable and the hosts keep the original file on migration. It embeds ordinary train JSON records for the approved workshop design, active fleet and any pending exchange. Other fields record clock ticks and remainder, fares, investment, aid and trade-in costs, daily and lifetime ledgers, town queues and arrivals, and each service's motion, load, dwell and locked fare. The reader bounds input to 8 KiB and validates into a temporary company. It checks that fleet earnings sum to company earnings, arrivals match deliveries, and asset costs plus retired costs match investment. Corrupt saves cannot partially replace a live session. Both hosts protect an unreadable file from autosave. A reload starts in management at 1× with crew control and the saved positions. It does not simulate time spent outside the app.
+The local company-v2.txt file begins with kaitrain2Company and format number 2. It adds goods queues, shipping revenue and tonnes to the ledgers. Format 1 remains readable and the hosts keep the original file on migration. It embeds ordinary train JSON records for the approved workshop design, active fleet and any pending exchange. Other fields record clock ticks and remainder, fares, investment, aid and trade-in costs, daily and lifetime ledgers, town queues and arrivals, and each service's motion, load, dwell and locked fare. The reader bounds input to 8 KiB and validates into a temporary company. It checks that fleet earnings sum to company earnings, arrivals match deliveries, and asset costs plus retired costs match investment. Corrupt saves cannot partially replace a live session. Both hosts protect an unreadable file from autosave. A reload starts in management at 1× with crew control and the saved positions. It does not simulate time spent outside the app.
 
 ## Simulation and rendering
 

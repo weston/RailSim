@@ -4,7 +4,7 @@ import { routes } from './routes.js';
 import { checkInsets } from './inset-test.mjs';
 
 async function chooseRoutes(p, home, sizes) {
-  const state = () => p.evaluate(() => JSON.parse(localStorage['DreamRail.Rides.v1']));
+  const state = () => p.evaluate(() => JSON.parse(localStorage['kaitrain2.Rides.v1']));
   const ticket = () => p.locator('.rr-city b').allTextContents();
   const current = () => p.locator('#rr-main [aria-pressed=true]').getAttribute('data-ride');
   assert.deepEqual(await p.locator('#rr-tools button').allTextContents(), ['Build', 'Train shop']);
@@ -86,9 +86,9 @@ export async function rideLayout(browser, url, engine) {
   p.on('pageerror', (e) => errors.push(e.message));
   try {
     await p.addInitScript(() => {
-      const k = 'DreamRail.Rides.v1';
+      const k = 'kaitrain2.Rides.v1';
       localStorage[k] ??= JSON.stringify({
-        kind: 'DreamRail.Rides',
+        kind: 'kaitrain2.Rides',
         version: 1,
         train: 'E233',
         trains: ['E233'],
@@ -163,7 +163,7 @@ export async function rideLayout(browser, url, engine) {
     });
     await p.touchscreen.tap(x, y);
     await p.waitForTimeout(120);
-    assert.equal(await p.evaluate(() => JSON.parse(localStorage['DreamRail.Rides.v1']).route), 1);
+    assert.equal(await p.evaluate(() => JSON.parse(localStorage['kaitrain2.Rides.v1']).route), 1);
     assert.deepEqual(await p.evaluate(() => window.projection), projection);
     await home('start');
     assert.equal(await p.locator('[data-ride^="from:"]').count(), 3);
@@ -174,7 +174,7 @@ export async function rideLayout(browser, url, engine) {
     assert.equal(await own.count(), 2);
     assert.equal(await p.locator('#rr-modal select, [data-ride="train:N700S"]').count(), 0);
     await home('train:E233');
-    const selected = await p.evaluate(() => JSON.parse(localStorage['DreamRail.Rides.v1']));
+    const selected = await p.evaluate(() => JSON.parse(localStorage['kaitrain2.Rides.v1']));
     assert.equal(selected.route, 3);
     assert.ok(selected.lines[1].reverse);
     assert.equal(selected.train, 'E233');

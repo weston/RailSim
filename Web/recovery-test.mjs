@@ -16,7 +16,7 @@ export async function interruptedDeparture(browser, url, engine) {
     p.on('framenavigated', (frame) => {
       if (frame === p.mainFrame()) launches++;
     });
-    const read = () => p.evaluate(() => JSON.parse(localStorage['DreamRail.Rides.v1']));
+    const read = () => p.evaluate(() => JSON.parse(localStorage['kaitrain2.Rides.v1']));
     const action = (name) =>
       p
         .locator('[data-ride="' + name + '"]')

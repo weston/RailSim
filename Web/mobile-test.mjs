@@ -16,7 +16,7 @@ import { launch } from './launch.mjs';
 const server = spawn('python3', ['Scripts/web_server.py', 'serve', '0'], {
   stdio: ['ignore', 'pipe', 'inherit'],
 });
-const key = 'DreamRail.Japan.v1';
+const key = 'kaitrain2.Japan.v1';
 try {
   const [line] = await once(server.stdout, 'data');
   const url = line.toString().match(/http:\/\/127.0.0.1:\d+\//)[0] + '?mode=tycoon';
@@ -215,7 +215,7 @@ try {
         const [choose] = await Promise.all([page.waitForEvent('filechooser'), tap('import')]);
         await choose.setFiles({ name: 'Test.json', mimeType: 'application/json', buffer: data });
       };
-      await send(Buffer.from('{"format":"DreamRail.backup.v1","data":""}'));
+      await send(Buffer.from('{"format":"kaitrain2.backup.v1","data":""}'));
       await page
         .getByText(/could not be read/)
         .first()
@@ -323,7 +323,7 @@ try {
         page.waitForEvent('download'),
         page.locator('[data-shot="capture"]').tap(),
       ]);
-      assert.match(photo.suggestedFilename(), /^DreamRail-N700S-[0-9]+\.jpg$/);
+      assert.match(photo.suggestedFilename(), /^kaitrain2-N700S-[0-9]+\.jpg$/);
       await photo.saveAs('BuildLocal/' + engine.name() + 'Postcard.jpg');
       await page.touchscreen.tap(194, 361);
       await page.waitForSelector('.film', { state: 'hidden' });
@@ -424,7 +424,7 @@ try {
       assert.equal(await saved(), changed);
       assert.ok(
         await page.evaluate(() =>
-          localStorage.getItem('DreamRail.Midori.company-v2').startsWith('DreamRailCompany'),
+          localStorage.getItem('kaitrain2.Midori.company-v2').startsWith('kaitrain2Company'),
         ),
       );
       await tap('map');

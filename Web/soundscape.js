@@ -2,7 +2,7 @@ import { file } from './files.js';
 import { ambience, perspective } from './acoustics.js';
 import { machineLoops } from './tooling-sound.js';
 
-const muteKey = 'DreamRail.muted';
+const muteKey = 'kaitrain2.muted';
 const clips = ['opening', 'closing', 'hikari', 'metal', 'pass', 'cicadas', 'rain', 'evening'];
 
 // Seam on decoded samples, well inside the MP3 encoder delay and padding.

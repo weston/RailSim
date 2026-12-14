@@ -32,7 +32,7 @@ export function paintPanel(canvas, state = {}, displaysOnly = false) {
   }
   const speed = Math.round(state.speed || 0),
     rate = state.acceleration || 0;
-  const code = state.code || 'DR',
+  const code = state.code || 'KT',
     limit = state.limit || 0;
   const d = state.km || 1.28,
     km = Math.max(0, Math.min(d, state.position || 0)),
@@ -163,7 +163,7 @@ export function paintPanel(canvas, state = {}, displaysOnly = false) {
       if (i % 4 === 0) text((limit * i) / 40, x * 82, y * 82 + 6, 17, i >= 36 ? '#ffac87' : light, 'center');
     }
     text('km/h', 0, 66, 14, dim, 'center');
-    text('D R', 0, 88, 10, dim, 'center');
+    text('K T', 0, 88, 10, dim, 'center');
     c.restore();
   }
   const groups = [
@@ -181,7 +181,7 @@ export function paintPanel(canvas, state = {}, displaysOnly = false) {
   for (let i = 0; i < 3; i++) {
     const x = 256 * i;
     rect(x + 2, 242, 248, 65, '#111b1e');
-    text(['DREAMRAIL', 'CONTROL', 'CAR'][i], x + 126, 265, 18, dim, 'center');
+    text(['kaitrain2', 'CONTROL', 'CAR'][i], x + 126, 265, 18, dim, 'center');
     text([code, state.auto ? 'AUTO' : 'MANUAL', '01'][i], x + 126, 294, 22, light, 'center');
   }
   // Vehicle and set identification. The sign is on the service cover
@@ -189,6 +189,6 @@ export function paintPanel(canvas, state = {}, displaysOnly = false) {
   rect(0, 320, 298, 110, '#e0e3dd');
   text('クハ E233', 149, 38 + 320, 31, '#1d2528', 'center', 282);
   rect(8, 365, 281, 58, '#151f24');
-  text('D R   0 1', 149, 410, 48, '#f2eee1', 'center', 235);
+  text('K T   0 1', 149, 410, 48, '#f2eee1', 'center', 235);
   return canvas;
 }

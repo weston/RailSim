@@ -2,7 +2,7 @@
 
 In [short rides](RouteScenery.md), one city keeps the same frontage across lines and in either direction. For example, ride into Kofu from Tokyo and then head out towards Matsumoto. The bell tower stays on the same street as the train changes direction.
 
-DreamRail uses [city hubs](Japan.md). These scenes compress elements from station buildings, public squares and nearby streets onto the block facing the platforms. They are original, simplified models. The linked photographs are references only. No photo, logo, character or third-party station model is included in the game.
+kaitrain2 uses [city hubs](Japan.md). These scenes compress elements from station buildings, public squares and nearby streets onto the block facing the platforms. They are original, simplified models. The linked photographs are references only. No photo, logo, character or third-party station model is included in the game.
 
 | City | What to watch for | Reference |
 | --- | --- | --- |

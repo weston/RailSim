@@ -1,11 +1,11 @@
 using UnrealBuildTool;
-public class DreamRailTarget : TargetRules
+public class kaitrain2Target : TargetRules
 {
-    public DreamRailTarget(TargetInfo target) : base(target)
+    public kaitrain2Target(TargetInfo target) : base(target)
     {
         Type = TargetType.Game;
         DefaultBuildSettings = BuildSettingsVersion.Latest;
         IncludeOrderVersion = EngineIncludeOrderVersion.Latest;
-        ExtraModuleNames.Add("DreamRail");
+        ExtraModuleNames.Add("kaitrain2");
     }
 }

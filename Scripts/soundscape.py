@@ -1,4 +1,4 @@
-"""Optional offline audio bake for DreamRail. See Art/SOURCES.md for credits."""
+"""Optional offline audio bake for kaitrain2. See Art/SOURCES.md for credits."""
 
 from array import array
 from hashlib import sha256

@@ -26,12 +26,12 @@ setup() {
 
 if [[ "$mode" == package || "$mode" == profile || "$mode" == test* || "$mode" == build || ! -e "$out/.built" ]] ||
     [[ ! -f "$out/index.html" || ! -f "$out/core.wasm" || ! -f "$out/core.mjs" ]] ||
-    [[ -n "$(find Source/DreamRail/Core Art Web Scripts/web.sh -name node_modules -prune -o -type f -newer "$out/.built" -print -quit )" ]]; then
+    [[ -n "$(find Source/kaitrain2/Core Art Web Scripts/web.sh -name node_modules -prune -o -type f -newer "$out/.built" -print -quit )" ]]; then
     setup
     if [[ "$mode" == build || ! -f "$out/core.wasm" || ! -f "$out/core.mjs" ]] ||
-        [[ -n "$(find Source/DreamRail/Core Web/Bridge.cpp Scripts/web.sh -newer "$out/core.wasm" -print -quit)" ]]; then
-        em++ -std=c++20 -O3 -Wall -Wextra -Werror -ISource/DreamRail/Core \
-            Source/DreamRail/Core/*.cpp Web/Bridge.cpp -lembind -sMODULARIZE -sEXPORT_ES6 \
+        [[ -n "$(find Source/kaitrain2/Core Web/Bridge.cpp Scripts/web.sh -newer "$out/core.wasm" -print -quit)" ]]; then
+        em++ -std=c++20 -O3 -Wall -Wextra -Werror -ISource/kaitrain2/Core \
+            Source/kaitrain2/Core/*.cpp Web/Bridge.cpp -lembind -sMODULARIZE -sEXPORT_ES6 \
             -sALLOW_MEMORY_GROWTH -sINITIAL_MEMORY=32MB -sSTACK_SIZE=1MB \
             -sENVIRONMENT=web -sFILESYSTEM=0 -o "$out/core.mjs"
     fi

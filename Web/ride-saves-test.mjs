@@ -11,7 +11,7 @@ export async function rideSaves(browser, url, engine) {
     hasTouch: true,
     acceptDownloads: true,
   });
-  const key = 'DreamRail.Rides.v1',
+  const key = 'kaitrain2.Rides.v1',
     now = 1_800_000_000_000,
     errors = [];
   await context.addInitScript((start) => {
@@ -68,7 +68,7 @@ export async function rideSaves(browser, url, engine) {
   }
   async function load(data) {
     await p.locator('#jp-archive input[type=file]').setInputFiles({
-      name: 'DreamRail-Rides.json',
+      name: 'kaitrain2-Rides.json',
       mimeType: 'application/json',
       buffer: Buffer.from(data),
     });

@@ -1,8 +1,12 @@
-# DreamRail for browsers
+# kaitrain2 for browsers
 
 ![A 12-car E7 rounding a bend on the snowy Senmo Line in Fly view](Captures/E7-Senmo.jpg)
 
 ## Playing
+
+**Returning players** can open [kaitrain2](https://weston.github.io/kaitrain2/) in the browser that saved their railway. On the first visit the game reads previous saves, purchases, settings and pinned copies. It keeps the original files intact. Use the new address for bookmarks and home-screen icons.
+
+If your old home-screen app or standalone file has its own storage, open **Settings → Saved games → Save to Files** there first. In kaitrain2 choose **Settings → Saved games → Load file**. Check the preview before restoring. Keep the old copy until you see your trains in the new one.
 
 The small train on the first loading screen moves as the railway and scenery arrive. If the connection drops, tap **Try again** or **Back to map**. The game can reload the page to reopen your ticket. It checks that the map is reachable and your progress can be saved before it reloads.
 
@@ -14,7 +18,7 @@ After you build a second route, use the arrows beside **My routes** or the left 
 
 When you buy a train, watch the cranes and robots assemble it. Pause, drag the time slider or tap **Skip**. On a keyboard use Space to pause and Enter to skip. Your train is saved before the animation starts. The ticket opens with your new train selected. Devices with reduced motion enabled skip the animation automatically.
 
-[Watch a purchase and the full E5 assembly](https://weston.github.io/RailSim/Trainworks.mp4) (22 seconds, with game audio). The clip is optional and stays out of the offline download.
+[Watch a purchase and the full E5 assembly](https://weston.github.io/kaitrain2/Trainworks.mp4) (22 seconds, with game audio). The clip is optional and stays out of the offline download.
 
 Each ride earns ¥100. A full passive meter adds another ¥100 after 100 minutes on or off the device. Finishing a ride reopens the meter. Spending or reloading does not reset it.
 
@@ -46,13 +50,13 @@ Choose **Challenge** on an active train for a [station stop](Japan.md#station-st
 
 The camera on the opening train card starts a [photo trip](Japan.md#a-trip-to-mount-fuji). You can also open **Goals → Postcards** and tap a destination. [Mount Fuji on a daytime run](Captures/Tokaido-Fuji.jpg) shows the image saved by the shutter.
 
-[Play DreamRail on GitHub Pages](https://weston.github.io/RailSim/). The game downloads the 3D assets when you first need them. Progress stays in the browser you use to play. The hosted game, the local server and the standalone HTML file each have their own saves. The hosted game uses the same save when you play it offline in the same browser.
+[Play kaitrain2 on GitHub Pages](https://weston.github.io/kaitrain2/). The game downloads the 3D assets when you first need them. Progress stays in the browser you use to play. The hosted game, the local server and the standalone HTML file each have their own saves. The hosted game uses the same save when you play it offline in the same browser.
 
 **Ride → Seats** opens the carriage map. The bars beneath car numbers show how full each car looks. Pick any seat, including an occupied window seat. Swapping with a passenger keeps every ticket and fare intact. Choose **Walk** to stand up. On connected single-level trains you stand in that car's aisle and can walk through the gangway while moving. On a locomotive or split-level train you return to the lead car. Sleeper berths, driver chairs and freight wagons do not offer seat selection. Your selected seat is saved when you close a national trip and choose **Continue** next time.
 
 You can also tap the open door at departure to walk aboard, then tap a nearby passenger seat. Drag to look around. The company N700S has 212 seats across four cars. The [default game runs a 16-car N700S](Fleet.md#shinkansen-lengths). Its overhead screens show the destination in English and Japanese, the car number and a speed rounded to the nearest 5 km/h.
 
-Open a packaged **DreamRail.html** in a desktop browser to play directly from disk. The single file contains the simulation, scenery, textures, train gallery and renderer. No account or network connection is needed. You can also run the web launcher in a source checkout. Both editions require JavaScript, WebAssembly and ES modules. The 3D railway also needs hardware-accelerated WebGL 2.
+Open a packaged **kaitrain2.html** in a desktop browser to play directly from disk. The single file contains the simulation, scenery, textures, train gallery and renderer. No account or network connection is needed. You can also run the web launcher in a source checkout. Both editions require JavaScript, WebAssembly and ES modules. The 3D railway also needs hardware-accelerated WebGL 2.
 
 **Map** opens the [national campaign](Japan.md). Tap the train portrait or a moving train. **Drive** joins the cab. **Ride** joins the crew or passenger seat. **Board** puts you on the departure platform. Tap **Board** there to walk onto the train. **Japan** returns to management. On a phone, tap or drag the panel handle to resize the map.
 
@@ -105,8 +109,8 @@ Use **Saves** on the Japan map. The game saves to this browser on this device. T
 
 * **Keep a copy** pins the current state until you remove it. Each company has up to 24 pinned saves and ten rotating recovery points, including a copy before a restore. Use **Protect saves** where available to ask the browser for persistent storage.
 * **Save to Files** downloads a JSON backup. **Share** appears where file sharing is supported. Store the file somewhere safe before clearing site data or switching devices. Use **Load file** in the new browser, check the preview, then choose **Load game**. Choose **Japan** or **Midori** before exporting. They are separate companies.
-* The national campaign writes to `DreamRail.Japan.v1` every three seconds, after orders and when you leave. If you close a national trip, the next launch offers to continue it or go to the map. Train progress, control mode, view and weather resume. Walking position and camera angles reset.
-* Midori writes to `DreamRail.Midori.company-v2` every five seconds, after purchases and when you leave. An unreadable save or another tab's changes stop automatic writes to that company. An explicit recovery preserves the prior data in IndexedDB. If storage is blocked or full, export a file before leaving the session.
+* The national campaign writes to `kaitrain2.Japan.v1` every three seconds, after orders and when you leave. If you close a national trip, the next launch offers to continue it or go to the map. Train progress, control mode, view and weather resume. Walking position and camera angles reset.
+* Midori writes to `kaitrain2.Midori.company-v2` every five seconds, after purchases and when you leave. An unreadable save or another tab's changes stop automatic writes to that company. An explicit recovery preserves the prior data in IndexedDB. If storage is blocked or full, export a file before leaving the session.
 * Moving the standalone game or switching browser profiles, addresses or apps can open a different save. The native Mac player uses separate files.
 
 ### Offline play on phones and tablets
@@ -117,7 +121,7 @@ When online, **Check for updates** looks for a new build. The browser checks eac
 
 ## Build and test
 
-The [Publish DreamRail workflow](../.github/workflows/pages.yml) builds and deploys the contents of `BuildLocal/Web` to GitHub Pages when the browser code, simulation, artwork, web build script or workflow changes on `main`. To republish the current version, run **Publish DreamRail** from the repository's Actions tab on `main`.
+The [Publish kaitrain2 workflow](../.github/workflows/pages.yml) builds and deploys the contents of `BuildLocal/Web` to GitHub Pages when the browser code, simulation, artwork, web build script or workflow changes on `main`. To republish the current version, run **Publish kaitrain2** from the repository's Actions tab on `main`.
 
 Run from the repository root in Bash on a Mac with Git, Python 3 and curl. The build script fetches Emscripten SDK 4.0.23 into `BuildLocal/emsdk` and uses its Node.js installation. The npm lockfile pins Three.js 0.180.0, esbuild 0.25.11 and playwright-core 1.56.1. First build and WebKit test need network access. All other assets are in Git. No changes to shell startup files are needed.
 
@@ -131,7 +135,7 @@ Run from the repository root in Bash on a Mac with Git, Python 3 and curl. The b
 | `VIEW=factory Scripts/web.sh profile` | Measures up to 110 frames in each of five moving assembly shots at 1440p |
 | `VIEW=arrival Scripts/web.sh profile` | Measures entry, pressure change and final alignment in the Osaka driver challenge at 1440p |
 | `VIEW=fuji Scripts/web.sh profile` | Measures the same speeds starting by the Shizuoka tea fields and continuing through tunnel transitions |
-| `Scripts/web.sh package` | Creates a single portable `BuildLocal/DreamRail.html` |
+| `Scripts/web.sh package` | Creates a single portable `BuildLocal/kaitrain2.html` |
 | `VIEW=loading REPEATS=3 Scripts/web.sh profile` | Runs Chrome with a cold cache at 10 Mbps and 65 ms latency. Times the first map controls, the map with its ticket photo and the first cab. Saves timings and resource sizes to `BuildLocal/loading.json`. |
 | `Scripts/web.sh test` | Runs the Japan campaign, Midori, driving, rendering and save tests in installed Google Chrome |
 | `Scripts/web.sh profile` | Measures Tokyo departure frame intervals at a verified 2560 × 1440 in Chrome. Set `BROWSER=webkit` for Playwright WebKit, `REPEATS=3` for three fresh launches or `FRAMES=360` to sample six seconds at 60 Hz. JSON and captures go to `BuildLocal`. |

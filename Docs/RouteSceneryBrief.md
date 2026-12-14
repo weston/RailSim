@@ -1,6 +1,6 @@
-# Make every DreamRail ride recognizable
+# Make every kaitrain2 ride recognizable
 
-Take ownership of route scenery and track shape in [weston/RailSim](https://github.com/weston/RailSim). Implement the changes in the existing Three.js and C++/WebAssembly game. [Play the current build](https://weston.github.io/RailSim/) first. Work in a separate clone or worktree on `scenery/routes` from the latest `origin/main`. Push the branch regularly and open a pull request against `main`.
+Take ownership of route scenery and track shape in [weston/kaitrain2](https://github.com/weston/kaitrain2). Implement the changes in the existing Three.js and C++/WebAssembly game. [Play the current build](https://weston.github.io/kaitrain2/) first. Work in a separate clone or worktree on `scenery/routes` from the latest `origin/main`. Push the branch regularly and open a pull request against `main`.
 
 An eight-year-old should recognize the line from the driver's seat with the controls hidden. Give every route in `Web/routes.js` its own journey. Design the sequence of curves, gradients, cuttings, bridges, tunnels, openings in the skyline, passing activity and station approaches. Give each ride at least one memorable local moment visible through the windshield. Test in the default **Short** mode first. A new seed, sign or colour palette alone won't be enough.
 
@@ -20,7 +20,7 @@ Ship the five as a reviewable milestone. Continue in regional groups until every
 
 ## Work with the ride system
 
-- Read `Web/ride-trip.js`, `Web/survey.js`, `Web/stream.js`, `Web/geography.js`, `Web/horizon.js`, `Web/landscape.js` and `Source/DreamRail/Core/{Corridor.cpp,Corridor.h,World.cpp}`. The short ride currently adds bridges or tunnels at the middle of just a few lines. Replace that shortcut with deterministic, route-specific profiles and scenery. Keep new logic in focused modules keyed by route ID.
+- Read `Web/ride-trip.js`, `Web/survey.js`, `Web/stream.js`, `Web/geography.js`, `Web/horizon.js`, `Web/landscape.js` and `Source/kaitrain2/Core/{Corridor.cpp,Corridor.h,World.cpp}`. The short ride currently adds bridges or tunnels at the middle of just a few lines. Replace that shortcut with deterministic, route-specific profiles and scenery. Keep new logic in focused modules keyed by route ID.
 - Short ride length depends on the train and may be restored from a save. Use the active ride's length to place features in order. Keep objects and distant terrain fixed in world space at metre scale. Return trips should pass the same places in reverse order. Verify which functions already reverse the profile before transforming it.
 - Keep platforms level, bends and grades smooth, and buildings clear of trains and overhead lines. Maintain clearance and sight lines for the longest train. Avoid shake, sliding mountains, abrupt scenery changes and objects popping into view.
 - Preserve the full-distance rides, the existing Fuji, Seto and wetland scenes, and the live map. Leave train speeds, trip distances, ride timing, weather controls, passengers, purchases, UI, route IDs, gameplay modes and saved games intact. AI creation stays out of scope.

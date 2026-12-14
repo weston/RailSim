@@ -73,7 +73,7 @@ export function photoMode(ui, canvas, notify, onFreeze, postcard) {
         const file = URL.createObjectURL(image);
         const link = document.createElement('a');
         link.href = file;
-        link.download = 'DreamRail-' + code + '-' + Date.now() + '.jpg';
+        link.download = 'kaitrain2-' + code + '-' + Date.now() + '.jpg';
         document.body.append(link);
         link.click();
         link.remove();

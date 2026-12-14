@@ -6,7 +6,7 @@ import subprocess
 import sys
 
 root = Path(__file__).resolve().parents[1]
-project = root / "DreamRail.uproject"
+project = root / "kaitrain2.uproject"
 windows = sys.platform == "win32"
 platform = "Win64" if windows else "Mac"
 default = Path("C:/Program Files/Epic Games/UE_5.8" if windows else "/Users/Shared/Epic Games/UE_5.8")
@@ -39,11 +39,11 @@ def run(*arguments):
     subprocess.run([str(x) for x in arguments], check=True, cwd=root)
 
 
-run(build, "DreamRailEditor", platform, "Development", f"-Project={project}", "-WaitMutex")
+run(build, "kaitrain2Editor", platform, "Development", f"-Project={project}", "-WaitMutex")
 run(cmd, project, "-run=pythonscript", f"-script={root / 'Scripts/materials.py'}", "-unattended", "-nop4")
 for name in ("Rail", "Glass", "Aobane", "Midori", "Hinode", "Panel", "Fixtures", "Needles", "Meadow", "Crown", "concrete_pavement_02", "concrete_floor_02", "grass_path_2", "gravel_floor_02", "asphalt_02"):
     if not (root / "Content/RailMaterials" / f"M_{name}.uasset").exists():
-        sys.exit(f"Material M_{name} was not saved. Check Saved/Logs/DreamRail.log.")
+        sys.exit(f"Material M_{name} was not saved. Check Saved/Logs/kaitrain2.log.")
 if args.action == "editor":
     run(editor, project, "-log")
 elif args.action == "play":

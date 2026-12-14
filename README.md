@@ -1,6 +1,8 @@
-# DreamRail · Railways of Japan
+# kaitrain2 · Railways of Japan
 
-**[Play DreamRail on GitHub Pages](https://weston.github.io/RailSim/)** · [Watch an E5 being built](https://weston.github.io/RailSim/Trainworks.mp4) · [Browser controls](Docs/Web.md)
+**[Play kaitrain2 on GitHub Pages](https://weston.github.io/kaitrain2/)** · [Watch an E5 being built](https://weston.github.io/kaitrain2/Trainworks.mp4) · [Browser controls](Docs/Web.md)
+
+Using an older bookmark or home-screen app? [Bring your railway to the new address](Docs/Web.md#playing).
 
 Choose **Drive to Yokohama** and tap **Go**. The train will stop at the station for you. Drive back to Tokyo and start collecting trains and opening routes. Each arrival pays ¥100. Your first new train costs ¥400. Use any train you own on any route you open.
 
@@ -26,7 +28,7 @@ The [Japan campaign](Docs/Japan.md) starts with an N700S running between Tokyo a
 
 **Run a winter railway.** Open **Build → Kushiro – Shibecha**. The C11 and its track fit the starting budget. Tap **Kushiro** on the train to photograph it over the river, then close the camera to continue north. Deliver 1,000 riders for ¥26 million and two rail.
 
-![C11 crossing the icy Kushiro River in DreamRail](Docs/Captures/Kushiro-River.jpg)
+![C11 crossing the icy Kushiro River in kaitrain2](Docs/Captures/Kushiro-River.jpg)
 
 **Try the last 210 metres.** Tap **Challenge** on the Tokyo–Osaka service. Take the controls, slide the brake into the green band, then ease off when the second target appears. Hit the diamond within 25 cm to earn three stars, ¥6 million and a unit of rail. You can retry before keeping a run.
 
@@ -42,11 +44,11 @@ The [Japan campaign](Docs/Japan.md) starts with an N700S running between Tokyo a
 
 ## Play in a browser
 
-Open [DreamRail](https://weston.github.io/RailSim/). The map loads first. On the first departure, a small train moves between the two station names as the 3D railway loads. Later rides in the same session can reuse that scenery.
+Open [kaitrain2](https://weston.github.io/kaitrain2/). The map loads first. On the first departure, a small train moves between the two station names as the 3D railway loads. Later rides in the same session can reuse that scenery.
 
-On a phone or tablet, select **Settings → Saved games → Download for offline play**. Wait for **Offline ready** before disconnecting. You can also package a standalone copy with `Scripts/web.sh package` and double-click **BuildLocal/DreamRail.html**.
+On a phone or tablet, select **Settings → Saved games → Download for offline play**. Wait for **Offline ready** before disconnecting. You can also package a standalone copy with `Scripts/web.sh package` and double-click **BuildLocal/kaitrain2.html**.
 
-For local server play, double-click **Play DreamRail Web.command** on Mac. The first build downloads its tools. Keep the launcher window open while playing. The local address is [127.0.0.1:8787](http://127.0.0.1:8787/). The browser needs WebAssembly and uses WebGL 2 for the 3D railway. All train and company simulation runs on the device.
+For local server play, double-click **Play kaitrain2 Web.command** on Mac. The first build downloads its tools. Keep the launcher window open while playing. The local address is [127.0.0.1:8787](http://127.0.0.1:8787/). The browser needs WebAssembly and uses WebGL 2 for the 3D railway. All train and company simulation runs on the device.
 
 ### Optional company controls
 
@@ -72,7 +74,7 @@ For a freight challenge, open **Company → Steelworks**, start the Tokyo–Chib
 
 ## Play on this Mac
 
-Double-click **Play DreamRail.command** in Finder. The launcher reuses the local app and builds it when needed. You can also open **BuildLocal/DreamRail.app** directly after building.
+Double-click **Play kaitrain2.command** in Finder. The launcher reuses the local app and builds it when needed. You can also open **BuildLocal/kaitrain2.app** directly after building.
 
 ### Start your company
 
@@ -130,7 +132,7 @@ Scripts/mac.sh capture
 Scripts/mac.sh profile
 ```
 
-Smoke uses isolated saves in BuildLocal, starts a second process to check the company reload and closes both windows. Captures go to BuildLocal/Shots and the UI captures go to BuildLocal. Legacy train slots remain in `~/Library/Application Support/DreamRail/train-1.json` through `train-3.json`. The company autosaves separately to company-v2.txt in the same folder. The first launch imports a previous company-v1.txt if available and preserves the original. The company draft takes priority on launch. An unreadable company file disables autosaving to protect it.
+Smoke uses isolated saves in BuildLocal, starts a second process to check the company reload and closes both windows. Captures go to BuildLocal/Shots and the UI captures go to BuildLocal. Legacy train slots remain in `~/Library/Application Support/kaitrain2/train-1.json` through `train-3.json`. The company autosaves separately to company-v2.txt in the same folder. The first launch imports a previous company-v1.txt if available and preserves the original. The company draft takes priority on launch. An unreadable company file disables autosaving to protect it.
 
 ## Unreal Engine 5.8
 

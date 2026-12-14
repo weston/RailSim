@@ -386,7 +386,7 @@ export async function campaignTest(page, shot) {
       .locator('[data-j="' + id + '"]')
       .first()
       .click();
-  const read = () => page.evaluate(() => JSON.parse(localStorage.getItem('DreamRail.Japan.v1')));
+  const read = () => page.evaluate(() => JSON.parse(localStorage.getItem('kaitrain2.Japan.v1')));
   await click('speed:0');
   const models = await page.evaluate(async () => {
     const core = await (await import('./core.mjs')).default();
@@ -477,7 +477,7 @@ export async function campaignTest(page, shot) {
   await page.waitForSelector('#jp-panel');
   assert.equal((await read()).lines.length, 2);
   assert.match(await page.innerText('#jp-scroll'), /Tokyo – Chiba/);
-  assert.equal(await page.evaluate(() => localStorage.getItem('DreamRail.Midori.company-v2')), null);
+  assert.equal(await page.evaluate(() => localStorage.getItem('kaitrain2.Midori.company-v2')), null);
   await click('bank');
   await click('mode:2');
   await click('project:0');
@@ -502,7 +502,7 @@ export async function campaignTest(page, shot) {
   const before = (await read()).clock;
   await click('day');
   await page.waitForFunction(
-    (clock) => JSON.parse(localStorage.getItem('DreamRail.Japan.v1')).clock > clock + 100,
+    (clock) => JSON.parse(localStorage.getItem('kaitrain2.Japan.v1')).clock > clock + 100,
     before,
   );
   await click('speed:0');

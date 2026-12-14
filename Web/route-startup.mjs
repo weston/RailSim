@@ -45,7 +45,7 @@ async function measure(url, book) {
     page.on('response', (r) => {
       if (r.status() >= 400) errors.push(r.url());
     });
-    await page.addInitScript((save) => localStorage.setItem('DreamRail.Rides.v1', save), book.save());
+    await page.addInitScript((save) => localStorage.setItem('kaitrain2.Rides.v1', save), book.save());
     await page.goto(url);
     const drive = page.locator('[data-ride="drive"]').first();
     await drive.waitFor();

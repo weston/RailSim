@@ -201,7 +201,7 @@ function diagram(cars, code) {
   print('Place bags on the overhead shelf.', 365, 298, 17);
   ctx.fillStyle = '#263142';
   ctx.fillRect(22, 322, 724, 1.6);
-  print('夢鉄道   DreamRail', 25, 361, 22, 680);
+  print('kaitrain2', 25, 361, 22, 680);
   print('Enjoy your journey', 548, 361, 19, 510);
   const t = new T.CanvasTexture(canvas);
   t.colorSpace = T.SRGBColorSpace;
@@ -357,7 +357,7 @@ function overhead(body, list, car, tail) {
       display.visible = near;
       if (!near) return;
       const station =
-        s.shift?.destination ?? s.towns[s.trains[s.active]?.destination ?? 1]?.name ?? 'DreamRail';
+        s.shift?.destination ?? s.towns[s.trains[s.active]?.destination ?? 1]?.name ?? 'kaitrain2';
       const speed = Math.round(s.speed / 5) * 5;
       const key = station + speed + !!s.shift?.done;
       if (key === last) return;

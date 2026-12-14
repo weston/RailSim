@@ -122,7 +122,7 @@ export async function worksTest(browser, url, label) {
       assert.ok(width < 2, tag + ' too wide by ' + width);
       await p.screenshot({ path: 'BuildLocal/' + label + 'Works' + tag + '.jpg', quality: 91 });
     };
-    const read = () => p.evaluate(() => JSON.parse(localStorage.getItem('DreamRail.Japan.v1')));
+    const read = () => p.evaluate(() => JSON.parse(localStorage.getItem('kaitrain2.Japan.v1')));
     const test = async () => {
       await tap('[data-take=finish]');
       await act('runTest');

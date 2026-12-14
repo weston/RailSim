@@ -92,9 +92,9 @@ try {
   await shot('Service');
   await click('ride', 0);
   await click('sound');
-  assert.equal(await page.evaluate(() => localStorage.getItem('DreamRail.muted')), 'true');
+  assert.equal(await page.evaluate(() => localStorage.getItem('kaitrain2.muted')), 'true');
   await click('sound');
-  assert.equal(await page.evaluate(() => localStorage.getItem('DreamRail.muted')), 'false');
+  assert.equal(await page.evaluate(() => localStorage.getItem('kaitrain2.muted')), 'false');
   await shot('Seat');
   await click('view', 1);
   await shot('Cab');
@@ -177,7 +177,7 @@ try {
   await click('options');
   await click('quality');
   await page.getByRole('button', { name: 'Done' }).click();
-  await page.evaluate(() => localStorage.setItem('DreamRail.Midori.company-v2', 'broken save'));
+  await page.evaluate(() => localStorage.setItem('kaitrain2.Midori.company-v2', 'broken save'));
   await page.reload();
   await ready();
   await page.locator('[data-j="fleet"]').first().click();
@@ -185,7 +185,7 @@ try {
   await page.waitForSelector('#cash');
   await page.waitForSelector('#notice:visible');
   await click('purchase');
-  assert.equal(await page.evaluate(() => localStorage.getItem('DreamRail.Midori.company-v2')), 'broken save');
+  assert.equal(await page.evaluate(() => localStorage.getItem('kaitrain2.Midori.company-v2')), 'broken save');
   assert.deepEqual(errors, []);
   console.log('Boarding, acceleration, braking, Auto and narrow viewport passed');
   // Validate the shipped Wasm interface independently of UI frame timing.

@@ -14,13 +14,19 @@ using namespace rail;
 static NSString* fileFor(int slot){
     if(getenv("RAIL_SMOKE"))return [NSString stringWithFormat:@"BuildLocal/test-slot-%d.json",slot];
     NSURL* base=[NSFileManager.defaultManager URLsForDirectory:NSApplicationSupportDirectory inDomains:NSUserDomainMask].firstObject;
-    NSString* dir=[base.path stringByAppendingPathComponent:@"DreamRail"];
+    NSString* dir=[base.path stringByAppendingPathComponent:@"kaitrain2"];
     [NSFileManager.defaultManager createDirectoryAtPath:dir withIntermediateDirectories:YES attributes:nil error:nil];
     return [dir stringByAppendingPathComponent:[NSString stringWithFormat:@"train-%d.json",slot]];
 }
 static NSString* companyFile(){
     return getenv("RAIL_SMOKE")?@"BuildLocal/company-smoke.txt":
         [fileFor(1).stringByDeletingLastPathComponent stringByAppendingPathComponent:@"company-v2.txt"];
+}
+// Read earlier purchases and slot files in place. Save only under the new name.
+static NSString* readableSave(NSString* path){
+    if(getenv("RAIL_SMOKE") || [NSFileManager.defaultManager fileExistsAtPath:path])return path;
+    NSString* base=path.stringByDeletingLastPathComponent.stringByDeletingLastPathComponent;
+    return [[base stringByAppendingPathComponent:@"DreamRail"] stringByAppendingPathComponent:path.lastPathComponent];
 }
 @interface DrawingPad:NSView {
 @public
@@ -98,7 +104,7 @@ struct Mixer {std::atomic<Series> series{Series::E5};std::atomic<double> speed{0
     self.autoresizingMask=NSViewWidthSizable|NSViewHeightSizable;
     _slot=std::clamp(int([NSUserDefaults.standardUserDefaults integerForKey:@"slot"]),1,3);
     _badge=panel(self,NSMakeRect(24,717,328,68));_badge.autoresizingMask=NSViewMaxXMargin|NSViewMinYMargin;
-    _name=label(_badge,NSMakeRect(18,37,296,18),@"D R E A M R A I L    /    AOBANE",12,0x72dfc0);
+    _name=label(_badge,NSMakeRect(18,37,296,18),@"k a i t r a i n 2    /    AOBANE",12,0x72dfc0);
     _info=label(_badge,NSMakeRect(18,10,296,25),@"",18);
     _officeButton=button(self,Office,@"Company   B",NSMakeRect(1280,735,136,46),self,YES);
     _officeButton.autoresizingMask=NSViewMinXMargin|NSViewMinYMargin;
@@ -191,9 +197,9 @@ struct Mixer {std::atomic<Series> series{Series::E5};std::atomic<double> speed{0
     [self startAudio];
     if(!getenv("RAIL_SMOKE") || getenv("RAIL_VERIFY_COMPANY")){
         [self loadSlot];_studio.message.clear();
-        NSString* source=companyFile();
+        NSString* source=readableSave(companyFile());
         if(!getenv("RAIL_SMOKE") && ![NSFileManager.defaultManager fileExistsAtPath:source])
-            source=[source.stringByDeletingLastPathComponent stringByAppendingPathComponent:@"company-v1.txt"];
+            source=readableSave([companyFile().stringByDeletingLastPathComponent stringByAppendingPathComponent:@"company-v1.txt"]);
         if([NSFileManager.defaultManager fileExistsAtPath:source]){
             NSData* data=[NSData dataWithContentsOfFile:source];
             if(!data || !_studio.company.load({(const char*)data.bytes,data.length},_studio.game.train)){
@@ -224,7 +230,7 @@ struct Mixer {std::atomic<Series> series{Series::E5};std::atomic<double> speed{0
     [_office show:_studio issue:_issue];
     _studioPanel.hidden=!_studio.editing()||!_sheet.hidden||!_gallery.hidden;
     _choose.title=[NSString stringWithFormat:@"%s  ▾",s.type().title];
-    _name.stringValue=[NSString stringWithFormat:@"DREAMRAIL    /    %s",s.type().title];
+    _name.stringValue=[NSString stringWithFormat:@"kaitrain2    /    %s",s.type().title];
     if(!_gallery.hidden)for(int i=0;i<int(Group::Count);i++){
         auto tab=(NSButton*)[_gallery viewWithTag:70+i];
         tab.layer.backgroundColor=color(Group(i)==_tab?0x70e8c6:0x293946).CGColor;
@@ -248,7 +254,7 @@ struct Mixer {std::atomic<Series> series{Series::E5};std::atomic<double> speed{0
     _tip.stringValue=_studio.message.empty()?[NSString stringWithFormat:@"%d %s   ·   %@ to build   ·   %@ per trip",q.capacity,s.freight()?"tonnes":"riders",yen(q.build),yen(q.running())]:@(_studio.message.c_str());
 }
 - (void)loadSlot {
-    auto bytes=[NSData dataWithContentsOfFile:fileFor(_slot)];
+    auto bytes=[NSData dataWithContentsOfFile:readableSave(fileFor(_slot))];
     Spec s;
     if(bytes && bytes.length<=512 && decode({(const char*)bytes.bytes,bytes.length},s)){
         if(_studio.editing())_studio.preview({s,{}});
@@ -613,8 +619,8 @@ struct Mixer {std::atomic<Series> series{Series::E5};std::atomic<double> speed{0
 - (void)applicationWillTerminate:(NSNotification*)notification{[_player saveCompany];}
 - (BOOL)applicationShouldTerminateAfterLastWindowClosed:(NSApplication*)sender{return YES;}
 - (void)applicationDidFinishLaunching:(NSNotification*)notification{
-    NSMenu* menu=[NSMenu new];NSMenuItem* app=[menu addItemWithTitle:@"DreamRail" action:nil keyEquivalent:@""];
-    app.submenu=[NSMenu new];[app.submenu addItemWithTitle:@"Quit DreamRail" action:@selector(terminate:) keyEquivalent:@"q"];
+    NSMenu* menu=[NSMenu new];NSMenuItem* app=[menu addItemWithTitle:@"kaitrain2" action:nil keyEquivalent:@""];
+    app.submenu=[NSMenu new];[app.submenu addItemWithTitle:@"Quit kaitrain2" action:@selector(terminate:) keyEquivalent:@"q"];
     NSMenuItem* edit=[menu addItemWithTitle:@"Edit" action:nil keyEquivalent:@""];
     edit.submenu=[NSMenu new];
     [edit.submenu addItemWithTitle:@"Copy" action:@selector(copy:) keyEquivalent:@"c"];
@@ -624,7 +630,7 @@ struct Mixer {std::atomic<Series> series{Series::E5};std::atomic<double> speed{0
     _player=[[Player alloc]initWithRail:[RailScene new]];
     _player.showsStatistics=NSProcessInfo.processInfo.environment[@"RAIL_STATS"]!=nil;
     _window=[[NSWindow alloc]initWithContentRect:_player.frame styleMask:NSWindowStyleMaskTitled|NSWindowStyleMaskClosable|NSWindowStyleMaskResizable|NSWindowStyleMaskMiniaturizable backing:NSBackingStoreBuffered defer:NO];
-    _window.minSize=NSMakeSize(930,580);_window.title=@"DreamRail  ·  Aobane";
+    _window.minSize=NSMakeSize(930,580);_window.title=@"kaitrain2  ·  Aobane";
     _window.contentView=_player;_window.releasedWhenClosed=NO;
     [_window center];[_window makeKeyAndOrderFront:nil];[_window makeFirstResponder:_player];[NSApp activateIgnoringOtherApps:YES];
     if([NSProcessInfo.processInfo.arguments containsObject:@"--models"])[_player command:6];

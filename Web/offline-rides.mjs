@@ -7,7 +7,7 @@ export async function offlineRide(page, url) {
   const train = page.locator('.rr-portrait img');
   await train.evaluate((img) => img.decode());
   assert.ok(await train.evaluate((img) => img.naturalWidth > 720));
-  const cash = () => page.evaluate(() => JSON.parse(localStorage['DreamRail.Rides.v1']));
+  const cash = () => page.evaluate(() => JSON.parse(localStorage['kaitrain2.Rides.v1']));
   const fresh = await cash();
   assert.equal(fresh.lines[0].id, 1);
   assert.equal(fresh.cash, 0);

@@ -97,8 +97,8 @@ try {
           passing
             ? 'E233   /   Driver   ·   Day   ·   Both ways'
             : lengths
-              ? 'DreamRail   /   Driver   ·   Day   ·   Short ride'
-              : 'DreamRail   /   E233   ·   Driver   ·   Day   ·   Short ride',
+              ? 'kaitrain2   /   Driver   ·   Day   ·   Short ride'
+              : 'kaitrain2   /   E233   ·   Driver   ·   Day   ·   Short ride',
           c.width - gap,
           46,
           21,

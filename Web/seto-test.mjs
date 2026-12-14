@@ -22,7 +22,7 @@ export async function setoTest(browser, url, label) {
     });
     const tap = (s) => p.locator(s).first().tap();
     const jp = (cmd) => tap('[data-j="' + cmd + '"]');
-    const saved = () => p.evaluate(() => JSON.parse(localStorage.getItem('DreamRail.Japan.v1')));
+    const saved = () => p.evaluate(() => JSON.parse(localStorage.getItem('kaitrain2.Japan.v1')));
     const fits = async (selector) => {
       const d = await p.locator(selector).evaluate((el) => el.scrollWidth - el.clientWidth);
       assert.ok(d <= 1, selector + ' overflowed by ' + d);
@@ -76,7 +76,7 @@ export async function setoTest(browser, url, label) {
     await p.waitForTimeout(340);
     assert.deepEqual(await saved(), trip);
     const [download] = await Promise.all([p.waitForEvent('download'), tap('[data-shot=capture]')]);
-    assert.match(download.suggestedFilename(), /^DreamRail-285-\d+\.jpg$/);
+    assert.match(download.suggestedFilename(), /^kaitrain2-285-\d+\.jpg$/);
     assert.ok((await readFile(await download.path())).length > 14000);
     const printed = await saved();
     assert.equal(printed.rail, trip.rail + 1);

@@ -25,7 +25,7 @@ All rail vehicles, buildings, track and landscape geometry are original procedur
 
 The original Aobane test sign and Midori Line signs for Aobane and Hinode use macOS system text drawing. Run Scripts/Sign.swift with Swift on macOS, passing Aobane, Midori or Hinode as the first argument to regenerate that PNG. No font files are bundled.
 
-Art/Fleet contains original thumbnails made with the DreamRail Mac renderer and a new C11 image from the browser game. [Model reference photographs](../Docs/Fleet.md) were used for visual comparison only. No reference photographs, operator logos or third-party train models are distributed.
+Art/Fleet contains original thumbnails made with the kaitrain2 Mac renderer and a new C11 image from the browser game. [Model reference photographs](../Docs/Fleet.md) were used for visual comparison only. No reference photographs, operator logos or third-party train models are distributed.
 
 The expanded gallery uses the same original geometry and capture pipeline. The [fleet guide](../Docs/Fleet.md) links to design and photography references. The 35 additions use no downloaded train meshes, liveries, operator logos or sounds. Reference photographs are excluded from the app.
 
@@ -39,14 +39,14 @@ The offline survey grid in Web/elevation.js was derived from [Terrain Tiles on A
 
 Mapzen. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration. Global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey.
 
-DreamRail quantizes the heights, groups sea samples and estimates structure types for gameplay. Mapzen and the source agencies have no role in those estimates.
+kaitrain2 quantizes the heights, groups sea samples and estimates structure types for gameplay. Mapzen and the source agencies have no role in those estimates.
 
 ## Passenger characters
 
 `Commuters.bin`, `Commuters.png`, `Outfits.bin` and `Outfits.jpg` are game-specific adaptations of [MakeHuman Community core assets](https://www.makehumancommunity.org/about/license.html), released under [CC0](https://creativecommons.org/publicdomain/zero/1.0/). The mesh and material headers credit Data Collection AB, Joel Palmius and Jonas Hauquier. The source pack lists MakeHuman System as contributor.
 
 - The [MPFB base mesh and adult targets](https://github.com/makehumancommunity/mpfb2/tree/0bf1118c5918b60c6f86c7ad7f05fa3cf1012613/src/mpfb/data) supply head and hand positions, the Asian adult age blends and the `game_engine` rig weights.
-- The [CC0 system assets pack](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html) supplies the young and middle-age Asian skin colors, brown eyes, low-poly eye geometry, eyebrows 001–004, short01, short03, bob02 and ponytail01 hair, male_elegantsuit01, male_casualsuit01, male_casualsuit03, male_casualsuit05 and shoes04. DreamRail extracts just the clothed silhouettes, hands and portraits. The game uses its own poses, material shaders, wardrobe tints, distant meshes and animations.
+- The [CC0 system assets pack](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html) supplies the young and middle-age Asian skin colors, brown eyes, low-poly eye geometry, eyebrows 001–004, short01, short03, bob02 and ponytail01 hair, male_elegantsuit01, male_casualsuit01, male_casualsuit03, male_casualsuit05 and shoes04. kaitrain2 extracts just the clothed silhouettes, hands and portraits. The game uses its own poses, material shaders, wardrobe tints, distant meshes and animations.
 
 The four game files are checked in. For an optional rebuild run `python3 -m venv BuildLocal/artenv`, install `numpy==1.26.4` and `Pillow==11.3.0` in that environment and run `BuildLocal/artenv/bin/python Scripts/passengers.py` from the repository. Use Python 3.9 to 3.12 and curl. The first bake downloads around 275 MB into ignored local storage and checks SHA-256 on every input. Scripts/wardrobe.py computes garment deformation offline. No player data is sent to the source sites.
 
@@ -61,7 +61,7 @@ node Scripts/passenger-lod.mjs
 
 - `Highlands.bin` is a clipped and repacked elevation field from the same [Mapzen Terrarium release](https://registry.opendata.aws/terrain-tiles/) as the national grid. The [terrain credits](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) above also apply to this file. The twenty zoom 11 tiles cover the Fuji and Hakone area. The renderer computes snow cover, vegetation, atmosphere, local grades and track geometry. These details are artistic approximations.
 - `Canopy.webp` contains sixteen views rendered from four CC0 [Poly Haven](https://polyhaven.com/license) models. They are [Fir Tree 01](https://polyhaven.com/a/fir_tree_01), [Tree Small 02](https://polyhaven.com/a/tree_small_02), [Island Tree 02](https://polyhaven.com/a/island_tree_02) and [Shrub 01](https://polyhaven.com/a/shrub_01). `Tea.webp` layers leaves from the same shrub with baked contact shadows. These are visual stand-ins for local species.
-- `Spots/*.jpg` are captures of the DreamRail renderer on its own routes. The six `sky-*.jpg` weather previews show the E233 at 794 m on the short Tokyo shuttle. No third-party railway photographs are distributed.
+- `Spots/*.jpg` are captures of the kaitrain2 renderer on its own routes. The six `sky-*.jpg` weather previews show the E233 at 794 m on the short Tokyo shuttle. No third-party railway photographs are distributed.
 
 The game reads the baked files locally. For an optional rebuild of the highland grid, create a Python 3 environment, install `pypng==0.20220715.0` and run `python Scripts/highlands.py`. Check `Art/SHA256SUMS` after downloading tiles. With the web dependencies installed, Node 22, curl and Chrome available, run `node Scripts/canopy.mjs`. It caches about 190 MB of source glTF meshes and maps in `BuildLocal/botany`. `Scripts/canopy.json` lists file URLs, range offsets and SHA-256 checksums. Rendered pixels can vary by GPU and browser version.
 
@@ -83,7 +83,7 @@ The eight files under `Sound/` use field recordings released under [CC0 1.0](htt
 - `rain.mp3` uses [Gentle Rain from Window](https://freesound.org/people/YostPeter/sounds/523405/) by YostPeter.
 - `cicadas.mp3` uses [Cicadas in Japan](https://freesound.org/people/cartoonrob/sounds/643877/) by cartoonrob, recorded in Hiroshima. `evening.mp3` uses [Kashiwa at night](https://freesound.org/people/RutgerMuller/sounds/353551/) by RutgerMuller.
 
-The motor, chuffs and horns use DreamRail synthesis. Several recordings come from other railways and serve as shared sound effects. They cannot identify individual Japanese trains by sound. `Scripts/soundscape.py` specifies the exact preview bytes, edits and filters. The browser reads the encoded files locally. For an optional rebuild use Python 3.9+, curl and `imageio-ffmpeg==0.6.0` in a virtual environment, then run `python Scripts/soundscape.py`. Reference encodes used FFmpeg 7.1 on Apple Silicon.
+The motor, chuffs and horns use kaitrain2 synthesis. Several recordings come from other railways and serve as shared sound effects. They cannot identify individual Japanese trains by sound. `Scripts/soundscape.py` specifies the exact preview bytes, edits and filters. The browser reads the encoded files locally. For an optional rebuild use Python 3.9+, curl and `imageio-ffmpeg==0.6.0` in a virtual environment, then run `python Scripts/soundscape.py`. Reference encodes used FFmpeg 7.1 on Apple Silicon.
 
 ## Short ride scenery
 

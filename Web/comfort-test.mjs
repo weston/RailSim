@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 export async function paceTest(page) {
   const result = await page.evaluate(async () => {
     const click = (name) => document.querySelector('[data-j="' + name + '"]').click();
-    const read = () => JSON.parse(localStorage.getItem('DreamRail.Japan.v1'));
+    const read = () => JSON.parse(localStorage.getItem('kaitrain2.Japan.v1'));
     const at = () => read().clock + (read().phase ?? 0);
     click('speed:0');
     const start = at(),

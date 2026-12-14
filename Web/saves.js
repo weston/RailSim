@@ -1,14 +1,15 @@
 import { offlineButton, setupOffline } from './offline.js';
 import { btn, glyph, money, metric, n } from './labels.js';
 import { icon } from './hud.js';
+import { former, importHistory } from './legacy.js';
 
 const names = ['Japan', 'Midori', 'Rides'];
-const keys = ['DreamRail.Japan.v1', 'DreamRail.Midori.company-v2', 'DreamRail.Rides.v1'];
+const keys = ['kaitrain2.Japan.v1', 'kaitrain2.Midori.company-v2', 'kaitrain2.Rides.v1'];
 const limit = 4 * 1024 * 1024;
 const historySize = 10;
 const pinLimit = 24;
 const interval = 3 * 60 * 1000;
-const format = 'DreamRail.backup.v1';
+const format = 'kaitrain2.backup.v1';
 function checksum(text) {
   // Detect accidental file corruption. Independently validate the contents
   // against the game rules on every read, even for local recovery points.
@@ -21,12 +22,12 @@ export function backup(slot, data, at = Date.now()) {
 }
 export function decode(text) {
   if (typeof text !== 'string' || text.length > limit) throw Error('Invalid backup');
-  if (text.startsWith('DreamRailCompany ')) return backup(1, text);
+  if (text.startsWith('kaitrain2Company ') || text.startsWith(former + 'Company ')) return backup(1, text);
   const save = JSON.parse(text);
-  if (save?.kind === 'DreamRail.Rides') return backup(2, text);
+  if (save?.kind === 'kaitrain2.Rides' || save?.kind === former + '.Rides') return backup(2, text);
   if (save && Number.isInteger(save.version) && Array.isArray(save.lines)) return backup(0, text);
   if (
-    save?.format !== format ||
+    (save?.format !== format && save?.format !== former + '.backup.v1') ||
     !names.includes(save.company) ||
     typeof save.data !== 'string' ||
     !Number.isSafeInteger(save.at) ||
@@ -38,18 +39,25 @@ export function decode(text) {
   return save;
 }
 
-// The latest state stays under the original synchronous key for pagehide and
-// for backwards compatibility. Use independent, bounded IndexedDB history so
+// The latest state stays synchronous for pagehide. Use bounded IndexedDB history so
 // a failed archive or interrupted write cannot evict that latest state.
 function openArchive() {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open('DreamRail.Saves', 1);
-    request.onupgradeneeded = () =>
+    const request = indexedDB.open('kaitrain2.Saves', 1);
+    request.onupgradeneeded = () => {
       request.result.createObjectStore('copies', { autoIncrement: true, keyPath: 'id' });
+      request.result.createObjectStore('meta');
+    };
     request.onsuccess = () => {
       const db = request.result;
       db.onversionchange = () => db.close();
-      resolve(db);
+      importHistory(db).then(
+        () => resolve(db),
+        (error) => {
+          db.close();
+          reject(error);
+        },
+      );
     };
     request.onblocked = request.onerror = () => reject(Error('Recovery storage unavailable'));
   });
@@ -110,8 +118,15 @@ function localSlot(slot, get, inspect, notice) {
   }
   try {
     previous = localStorage.getItem(key);
-    if (previous !== null) {
-      if (!inspect(previous, true)) warn(names[slot] + ' save unreadable. Open Saves for recovery.');
+    const incoming = previous ?? localStorage.getItem(key.replace('kaitrain2', former));
+    if (incoming !== null) {
+      if (!inspect(incoming, true)) {
+        if (previous === null)
+          addCopy(slot, incoming, 'Original').catch(() => {
+            archiveOK = false;
+          });
+        warn(names[slot] + ' save unreadable. Open Saves for recovery.');
+      } else if (previous === null) write();
       else rotate(previous);
     }
   } catch {
@@ -227,7 +242,7 @@ function card(meta) {
 function shareFile(save) {
   return new File(
     [JSON.stringify(save)],
-    'DreamRail-' +
+    'kaitrain2-' +
       save.company +
       '-' +
       new Date(save.at).toISOString().slice(0, 16).replaceAll(':', '-') +
@@ -391,7 +406,7 @@ export function saveMenu(root, slots, reset, first = 0) {
       picker.value = '';
       if (!file) return;
       if (file.size > limit) {
-        message('This file is too large for a DreamRail backup.');
+        message('This file is too large for a kaitrain2 backup.');
         return;
       }
       const data = await file.text();

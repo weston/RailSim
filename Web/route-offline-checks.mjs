@@ -22,10 +22,10 @@ while (fleet.offers.length) assert.ok(fleet.build(fleet.offers[0].id));
 for (const { code } of models) if (!fleet.s.trains.includes(code)) assert.ok(fleet.buyTrain(code));
 assert.equal(fleet.s.lines.length, routes.length);
 
-const key = 'DreamRail.Rides.v1';
+const key = 'kaitrain2.Rides.v1';
 const ids = ROUTES?.split(',').map(Number) ?? routes.map((r) => r.id);
 const original = fleet.save();
-const url = pathToFileURL('BuildLocal/DreamRail.html').href;
+const url = pathToFileURL('BuildLocal/kaitrain2.html').href;
 const mobile = BROWSER === 'webkit';
 const browser = await launch(mobile ? webkit : chromium);
 const restored = new Set();

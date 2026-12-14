@@ -38,7 +38,7 @@ except OSError:
         sys.exit(0)
     raise
 url = f"http://127.0.0.1:{server.server_port}/"
-print(f"DreamRail is running at {url}   Press Ctrl+C to stop.", flush=True)
+print(f"kaitrain2 is running at {url}   Press Ctrl+C to stop.", flush=True)
 if auto_open:
     webbrowser.open(url)
 try:
