@@ -8,10 +8,13 @@ const white = 0xf2f2e8,
   orange = 0xee5732,
   blue = 0x1a64aa;
 
-export function turbines(p, s, side) {
+export function turbines(p, s, side, row = false) {
   for (let j = -1; j <= 1; j++) {
-    const h = j === 0 ? 30 : 22;
-    const f = p.at(s + j * 63, side * (j === 0 ? 78 : 60), -2, side * Math.PI * 0.32);
+    // Out on the Sarobetsu plain the rotors run in one long rank,
+    // unlike the staggered clusters by the strait and at Hokuei.
+    const h = row ? 21 : j === 0 ? 30 : 22;
+    const distance = row ? 39 : j === 0 ? 78 : 60;
+    const f = p.at(s + j * 63, side * distance, -2, side * Math.PI * 0.32);
     f.drum(0, 0, h * 0.5, 1.17, h, white);
     f.drum(0, 0, 2.07, 1.67, 4.2, steel);
     f.box(0, 0, h, 2.88, 6.37, 2.51, white);

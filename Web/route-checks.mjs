@@ -12,6 +12,7 @@ import { clearance } from './route-clearance.mjs';
 import { checkReflection } from './route-reversal.mjs';
 import { checkStations } from './route-station-checks.mjs';
 import { waterfront } from './route-water-checks.mjs';
+import { moments } from './route-sights.mjs';
 import { shots, galleries } from './route-frames.mjs';
 import { shortProfile, plotIndex, contact, beds, panel } from './route-profile.js';
 import { profile, terrainGrid } from './survey.js';
@@ -178,7 +179,9 @@ function checkTops(chunk, bed, verge) {
 function checkTies(chunk, run, road, verge, label, base) {
   checkTops(chunk, run.profile[chunk][9], verge);
   const { tracks, openSpacing, course } = run;
-  const level = course[0][0], length = run.km * 1000, rows = 160 / run.railPitch;
+  const level = course[0][0],
+    length = run.km * 1000,
+    rows = 160 / run.railPitch;
   const normal = (m) => Math.hypot(m[0], m[1], m[2]);
   assert.ok(tracks === 1 ? !openSpacing : openSpacing >= 4.4 && openSpacing <= 12);
   if (tracks === 2 && level <= 132 && length >= 1280) assert.ok(openSpacing <= 5, label);
@@ -186,14 +189,15 @@ function checkTies(chunk, run, road, verge, label, base) {
   assert.equal(frames.length, rows * tracks * 16, label);
   assert.ok(frames.every(Number.isFinite), label);
   for (let j = 0; j < 10; j++) {
-    const p = rail(road, 2 * j), outer = rail(verge, 2 * j);
-    const s = 160 * chunk + 16 * j, d = Math.min(s, length - s);
+    const p = rail(road, 2 * j),
+      outer = rail(verge, 2 * j);
+    const s = 160 * chunk + 16 * j,
+      d = Math.min(s, length - s);
     const gap = tracks === 1 ? 0 : 12 - 2 * Math.hypot(outer[0] - p[0], outer[1] - p[1]);
     assert.ok(gap + 0.0003 >= openSpacing && gap <= 12, label + ' track spacing');
     if (d <= level) near(gap, tracks === 1 ? 0 : 12);
     if (d >= level + run.approachLength || d === length / 2) near(gap, openSpacing);
-    if (['seto', 'tama'].includes(run.scenery.sections[plotIndex(run, chunk)]))
-      near(gap, openSpacing);
+    if (['seto', 'tama'].includes(run.scenery.sections[plotIndex(run, chunk)])) near(gap, openSpacing);
     for (let t = 0; t < tracks; t++) {
       // A slab begins half a pitch before the first rail seat. Recover
       // the pose at the same 16 m mark using the two nearest fixings.
@@ -224,13 +228,16 @@ function checkTies(chunk, run, road, verge, label, base) {
 // meshes are track-major, instanced frames interleave the two tracks.
 function compareSleepers(chunk, run, parts, label) {
   const { tracks } = run;
-  const bed = run.profile[chunk][9], rows = 160 / run.railPitch;
+  const bed = run.profile[chunk][9],
+    rows = 160 / run.railPitch;
   const count = panel(bed) ? 32 : rows;
   const casting = castings[bed];
   const original = core.world('route', chunk, 0);
   const total = (pieces) => pieces.reduce((sum, m) => sum + m.indices.length, 0);
-  const expected = casting.reduce((n, piece) => n + piece.indices.length *
-    (surfaces[piece.id].name === 'Iron' ? rows : count), 0);
+  const expected = casting.reduce(
+    (n, piece) => n + piece.indices.length * (surfaces[piece.id].name === 'Iron' ? rows : count),
+    0,
+  );
   assert.equal(total(original) - total(parts), expected * tracks, label);
   // All other surfaces must survive the change in element width exactly.
   for (const part of parts) {
@@ -389,6 +396,21 @@ assert.deepEqual(
   routes.map((route) => route.id),
   'Every ride must have a journey',
 );
+assert.deepEqual(
+  moments.map(([id]) => id),
+  routes.map(({ id }) => id),
+);
+assert.equal(new Set(moments.map(([, keys]) => keys)).size, routes.length);
+for (const [id, keys, out, back] of moments) {
+  const { sights, places } = journeys[id];
+  for (const key of keys.split(' '))
+    assert.ok(
+      [...sights, ...places].some(([, name]) => name === key),
+      id + ' ' + key,
+    );
+  for (const point of [out, back]) assert.ok(point > 0 && point < 100);
+}
+
 let lengths = 0,
   compatible = 0;
 for (const id of ids) {

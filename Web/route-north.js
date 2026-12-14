@@ -56,7 +56,7 @@ export const north = {
   },
   14: { // Sorachi. Shelterbelts give way to a sea of flowers at Takikawa.
     focus:.61, crossing:[52,'canola','tractor',-1],
-    bends:[[16,-7,5],[30,3,-7],[43,8,2],[53,2,0],[66,2,0],[78,-11,10],[89,4,-5]],
+    bends:[[16,-7,5],[30,3,-7],[43,8,2],[53,2,0],[66,2,0],[78,-10,10],[89,-1,-5]],
     places:[[0,'city'],[9,'homes'],[23,'fields'],[34,'grain'],[43,'canola'],[55,'river'],[62,'canola'],[75,'cedars'],[78,'mirrorPond'],[85,'kitasaito'],[94,'town']],
     sights:[[27,'windbreak',-1],[38,'elevators',-1],[47,'tractor',1],[68,'tractor',-1],[76,'windbreak',1],[89,'topiary',-1]],
     // Meet on the bend into the pond, while both cabs can see each other in portrait.
@@ -67,7 +67,7 @@ export const north = {
     crossing:[55,'bales','milk',-1],
     bends:[[16,-5,10],[27,13,19],[40,-14,-17],[56,3,-7],[70,4,0],[82,-8,2],[90,-6,-3]],
     places:[[0,'town'],[9,'fields'],[17,'cedars'],[26,'snowFence'],[37,'forest'],[47,'bales'],[59,'plain'],[76,'northCoast'],[91,'hamlet']],
-    sights:[[21,'timberStacks',-1],[32,'boreHood'],[52,'hay',-1],[64,'farmPond',1],[70,'windTurbines',-1],[81,'windTurbines',-1],[86,'breakwater',1]],
+    sights:[[21,'timberStacks',-1],[32,'boreHood'],[52,'hay',-1],[64,'farmPond',1],[70,'otonrui',-1],[81,'otonrui',-1],[86,'breakwater',1]],
   },
   16: { // Ozora. Over the divide, Tokachi horse farms, open Pacific shore.
     focus:.48, single:true, unwired:[14,100],

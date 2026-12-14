@@ -68,6 +68,10 @@ On Tokyo → Osaka, watch the right-hand window for the [tower north of Kyoto St
 
 On the other side of Tokyo, a shallow bend past the Omiya works opens a view of the steam engine in its brick shelter on the return as well. On the Kofu → Matsumoto ride the line now rounds the moat past the black keep and then the red bridge. See the [castle guide and site plan](https://www.matsumoto-castle.jp/wp/wp-content/themes/m-castle2023/img/info/pamphlet/2026/jp.pdf#page=1).
 
+## Across Hokkaido
+
+The turn out of Asahikawa opens onto the family of flower bears at [Kitasaito Garden](https://kawatabi-hokkaido.com/2022/03/09/14321/). The two cubs look in different directions along the track. Farther north on the Soya line, two groups of three turbines line up across the grass. This condenses the [Sarobetsu coast and Otonrui wind farm](https://www.north-hokkaido.com/itineraries/detail_10.html) into the train journey. The groups at Hokuei and the Tsugaru Strait keep their staggered spacing.
+
 ## Snow on the Senmo line
 
 Between Kushiro and Shibecha, watch the shallow snow between the rails. Groups of sleepers emerge on both sides of the river and the raised drifts leave the flangeways open. The same snow sits on the same sleepers on the way back. The birds keep their height above the rails and cross farther ahead so their wings are visible through the top of the windscreen. See [Seiya Nakai’s winter photographs of the line](https://www.sanyo-chemical.co.jp/magazine/wp/wp-content/uploads/2021/02/no524yurutetsu.pdf#page=2) and the [national park’s guide to winter birds](https://www.env.go.jp/nature/nationalparks/list/kushiro-shitsugen/try/course/01/).

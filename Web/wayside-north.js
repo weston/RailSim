@@ -202,5 +202,6 @@ export const northernSights = {
   fishMarket,
   appleBarn: (p, s, side) => barn(p.at(s, side * 55, -1, -0.39), 0xb12f27),
   windTurbines: turbines,
+  otonrui: (p, s, side) => turbines(p, s, side, true),
   boreHood: (p, s, side) => gallery(p, s, side, true),
 };

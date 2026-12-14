@@ -108,7 +108,8 @@ export function flight(p, s) {
     },
     (node, t, a, position = crossing) => {
       const travel = 0.39 * (position - crossing);
-      const lift = Math.min(12, Math.abs(travel) * 0.054);
+      // Coast level through the crossing before climbing over the reeds.
+      const lift = Math.min(12, (Math.hypot(travel, 18) - 18) * 0.054);
       node.position.set(a.x + travel * a.c, a.y + travel * a.s, a.z + lift + 0.12 * Math.cos(t * 6.08));
       if (!wings) {
         wings = node.getObjectByName('wing');
