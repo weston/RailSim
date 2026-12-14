@@ -28,11 +28,28 @@ The [Japan Railway Construction, Transport and Technology Agency photographs](ht
 
 Each panel has eight pairs of fastenings. The [instanced renderer](../Web/route-sleepers.js) uses one shared casting per type, with separate placements for plates and panels. Each 160 m section has 32 slabs per track on panelled lines. The near-camera stone chips stop at the change of surface. The distant timber and slab tops share the same vertices and texture coordinates as the close views. Their smaller index buffers leave out the sides and circular caps. Unloading a section releases its instance buffers.
 
+## Six crossings
+
+[Approach from the cab](Captures/Track/Crossings-Driver.webp) · [Look back on the return trip](Captures/Track/Crossings-Outside.webp)
+
+Percentages give the crossing itself on the default E233 ride from the first station. The cab photos stop just before that point. The returning train goes a little farther so you can still see the road over its shoulder.
+
+| Ticket | Where | Look beside the track |
+| --- | ---: | --- |
+| Omiya → Takasaki | 38.2% | A truck waits with crates of green onions just before the brick station. [Shibano crossing in Fukaya](https://www.ryuji.org/activity/2023/05/691/) shows the striped equipment and small vehicles. |
+| Sapporo → Asahikawa | 52.5% | A red tractor waits between [Takikawa’s yellow fields](https://www.city.takikawa.lg.jp/site/kanko/2209.html). The striped height bars borrow their shape from this [Hokkaido crossing at Futomi](https://photock.org/photo/tobetsu-futomi-gakuentoshi-crossing) on a different line. |
+| Asahikawa → Wakkanai | 53.6% | A blue-banded tanker collects milk near [Toyotomi’s pastures](https://toyotomi-milk.co.jp/production.html). Red-tipped snow poles mark the road. |
+| Kyoto → Nara | 56.5% | A stone torii, a little wooden shrine and a flight of steps lead up to a foot crossing. These [photos of Kuze Shrine in Joyo](https://www.rail-travel.net/archives/12921) show the approach from both sides. |
+| Osaka → Wakayama | 66.5% | A pale blue flatbed carries crates out of the orange groves, with the blue bridge ahead. [Wakayama harvest photos](https://wakayamafunbase.com/features/harvest) informed the load. |
+| Yonago → Tottori | 40.4% | A yellow bus stops below the turbines. [Hokuei’s local routes](https://www.e-hokuei.net/soshiki/3/1209.html) inspired the traffic. The bus has its own paint scheme. |
+
+The [location and animation code](../Web/route-crossings.js) selects a clear space in the same district on every ticket. Rails continue across the [road panels](../Source/kaitrain2/Core/Crossing.cpp), with gaps at the wheel flanges. The [striped arms and lamps](../Web/wayside-crossing.js) react to the nearer train. On the Sorachi ride the local from Asahikawa can hold the gates down too. The last car must pass before the arms rise. The figures are compressed for play. [JR East’s photographs](https://www.jreast.co.jp/en/company/csr/safe-cx/safety-efforts/crossing/) illustrate contemporary crossing equipment.
+
 ## Reproduce the comparisons
 
-The two sheets use the same E233 ticket, camera, percentage, clear day and hidden HUD. Driver crops the same part of each windscreen. Outside shows the full frame and looks back, so it often stops a little later.
+Each pair uses the same E233 ticket, direction, camera, percentage, clear day and hidden HUD. Driver crops the same part of each windscreen. Outside shows the full frame and looks back, so it often stops a little later.
 
-Build [main with the new E233](https://github.com/weston/kaitrain2/commit/72d52cbcacc24f961d3364b7adaf8cd6145e3563) separately with `Scripts/web.sh build`. Set `BEFORE_BUILD` to its staged `BuildLocal/Web` directory. Then run these commands from this checkout.
+Build [main with the new Shinkansen models](https://github.com/weston/kaitrain2/commit/8a2a2111319a46b53cec7e918fbaca32cdf7f811) separately with `Scripts/web.sh build`. Set `BEFORE_BUILD` to its staged `BuildLocal/Web` directory. Then run these commands from this checkout.
 
 ```sh
 Scripts/test.sh

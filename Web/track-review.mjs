@@ -1,5 +1,5 @@
 // Capture matching progress and weather from two independently staged
-// builds. Only the driver sheet crops the cab surround. The original
+// builds. Only the driver sheets crop the cab surround. The original
 // 1280 × 720 renders are kept under BuildLocal for closer inspection.
 import assert from 'node:assert/strict';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -26,9 +26,21 @@ const track = [
   [41, 51, 51, 'Between the Seto bridge walkways'],
   [3, 85, 88, 'The lines spread apart before the platform'],
 ];
+// Driver goes out, Outside takes the return. Each percentage is
+// measured from its boarding platform, including on the way back.
+const roads = [
+  [7, 36.7, 63.5, 'Green onions on a little flatbed'],
+  [14, 50.8, 49.7, 'The canola fields of Sorachi'],
+  [15, 52.3, 47.6, 'Milk collection below Mount Rishiri'],
+  [30, 53.4, 47.8, 'The steps up to the Kuze crossing'],
+  [31, 64.7, 35.4, 'Crates of oranges in the Izumi hills'],
+  [45, 38, 61.8, 'The bus by the Hokuei turbines'],
+];
 const sheets = [
   { name: 'Driver', title: 'From the cab', rows: track, view: 1, sky: 0 },
   { name: 'Outside', title: 'Beside the train', rows: track, view: 3, sky: 0 },
+  { name: 'Crossings-Driver', title: 'Six crossings from the cab', rows: roads, view: 1, sky: 0 },
+  { name: 'Crossings-Outside', title: 'The return trip', rows: roads, view: 3, sky: 0, reverse: true },
 ];
 const sides = ['before', 'after'];
 const file = (sheet, side, index) => FRAMES + '/' + sheet.name + '-' + index + '-' + side + '.jpg';
@@ -50,7 +62,7 @@ for (const side of sides) {
             view,
             sky,
             train: 'E233',
-            reverse: false,
+            reverse: !!sheet.reverse,
             full: false,
             progress: (view === 1 ? cab : outside) / 100,
           },
@@ -71,7 +83,12 @@ try {
     for (const [i, [id, cab, outside, caption]] of sheet.rows.entries()) {
       const { a, b } = routes[id];
       const files = await Promise.all(sides.map((s) => readFile(file(sheet, s, i), 'base64')));
-      cards.push({ line: a + ' → ' + b, caption, files, percent: sheet.view === 1 ? cab : outside });
+      cards.push({
+        line: sheet.reverse ? b + ' → ' + a : a + ' → ' + b,
+        caption,
+        files,
+        percent: sheet.view === 1 ? cab : outside,
+      });
     }
     const base64 = await page.evaluate(
       async ({ cards, title, view, light }) => {
