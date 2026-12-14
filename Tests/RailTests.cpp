@@ -168,6 +168,34 @@ static void checkInstruments(){
         // Each lower or raised instrument panel takes its needle with it.
         assert((center*(1./192.)-speedDial(spec)-V{.006,0,0}).norm()<.0001);
     }
+    for(auto type:{Series::JNR103,Series::JNR201,Series::KiHa40,Series::DD51}){
+        auto spec=preset(type);
+        assert(!linearSpeedometer(spec));
+        auto cab=buildCar(spec,Car::Lead);
+        std::array<int,5> tiles{};
+        int speedPoints=0,cardPoints=0;
+        V sum{};
+        for(auto v:cab.meshes.at(Panel).vertices){
+            double u=v.u*1024.,t=v.v*512.;
+            if(t>=203 && t<=235)cardPoints++;
+            if(t>=241 && t<=310){
+                auto id=int((u-256.)/72.);
+                assert(u>=256 && id>=0 && id<5);
+                tiles[id]++;
+            }
+            if(t>311 && std::abs(u-418)<96){
+                speedPoints++;
+                sum=sum+V{v.x,v.y,v.z};
+            }
+        }
+        assert(speedPoints==192);
+        assert((sum*(1./192.)-speedDial(spec)-V{.0063,0,0}).norm()<.0001);
+        assert(cardPoints==(type==Series::KiHa40?0:16));
+        assert(tiles[0]==192 && tiles[1]==192);
+        assert(tiles[2]==(type==Series::JNR201?192:0));
+        assert(tiles[3]==(spec.commuter()?192:0));
+        assert(tiles[4]==(spec.commuter()?0:192));
+    }
     Model card;
     card.decal(Crown,{0,0,1},{0,0,0},{0,1,0},{0,1,1},0,0,1,1);
     auto& pts=card.meshes.at(Crown).vertices;

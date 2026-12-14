@@ -11,7 +11,33 @@ export async function rideSpeeds(page, engine) {
     const { Group, Matrix4, Vector3 } = await import('three');
     const core = await (await import('./core.mjs')).default();
     const { models } = core.catalogue();
-    if (core.showModel(models.length) !== null || core.modelPose(0, 0) !== null)
+    const { paintPanel } = await import('./instruments.js');
+    const desk = {
+      code: 'DD51',
+      speed: 47,
+      acceleration: 0.82,
+      from: 'Tokyo',
+      to: 'Yokohama',
+      km: 1.6,
+      analogue: true,
+    };
+    const draw = (state, part = false) =>
+      paintPanel(document.createElement('canvas'), state, part).getContext('2d');
+    const pixels = (ctx, x, y, w, h) => ctx.getImageData(x, y, w, h).data;
+    const changes = (a, b) => a.reduce((n, v, i) => n + (Math.abs(v - b[i]) > 8 ? 1 : 0), 0);
+    const panel = draw(desk),
+      full = pixels(panel, 256, 240, 360, 72);
+    const meters = (state) => pixels(draw(state, 'meters'), 0, 0, 360, 72);
+    const card = (ctx) => pixels(ctx, 0, 203, 768, 32);
+    const braking = { ...desk, acceleration: -1.25 };
+    if (changes(full, meters(desk)) > full.length * 0.02 || changes(meters(desk), meters(braking)) < 100)
+      throw Error('Instrument patch disagrees with the full dashboard or does not respond to braking');
+    if (
+      changes(card(panel), card(draw(braking))) > 0 ||
+      changes(card(panel), card(draw({ ...desk, from: desk.to, to: desk.from }))) < 100
+    )
+      throw Error('Trip card should update on reversal and stay still under braking');
+    if (core.showModel(models.length) !== null || core.modelPose(0, 0, 0) !== null)
       throw Error('Unknown train in showroom');
     return models.map((m, index) => {
       let book = new Rides(models);
@@ -119,9 +145,35 @@ export async function rideSpeeds(page, engine) {
       const next = (index + 1) % models.length;
       const display = core.showModel(next);
       const expected = models[next];
-      const base = core.modelPose(0, 0).slice();
-      const rolled = core.modelPose(0.25, 0).slice();
-      const open = core.modelPose(0.25, 1).slice();
+      const base = core.modelPose(0, 0, 0).slice();
+      const rolled = core.modelPose(0.25, 0, 0).slice();
+      const open = core.modelPose(0.25, 1, 0).slice();
+      const gauge = core.modelPose(0, 0, expected.speed).slice();
+      const needle = display.cars[0].parts.length * 16;
+      const doubleEnded =
+        expected.family !== 1 && (!expected.freight || expected.code === 'M250') && expected.code !== 'Stars';
+      const pointers = new Set([needle]);
+      if (doubleEnded) pointers.add(gauge.length - 16);
+      const seat = display.cab;
+      if (
+        !(
+          seat.x < 0 &&
+          seat.x > -display.body &&
+          seat.z > 2.8 &&
+          seat.z < 4 &&
+          seat.y < 1.45 &&
+          Math.abs(seat.yaw) < 0.6 &&
+          seat.pitch < 0 &&
+          seat.pitch > -0.8
+        ) ||
+        !gauge.every(Number.isFinite) ||
+        !gauge.every((v, i) => pointers.has(i - (i % 16)) || v === base[i]) ||
+        [...pointers].some((p) => gauge.subarray(p, p + 16).every((v, i) => v === base[p + i])) ||
+        !core.modelPose(0, 0, 1000).every((v, i) => v === gauge[i]) ||
+        !core.modelPose(0, 0, -1).every((v, i) => v === base[i]) ||
+        core.modelPose(0, 0, NaN) !== null
+      )
+        throw Error('Invalid cab test position or speedometer on ' + expected.code);
       const count = display.cars.reduce((sum, c) => sum + c.parts.length + 1, 0);
       if (
         display.cars.length !== expected.rideCars ||
@@ -132,7 +184,7 @@ export async function rideSpeeds(page, engine) {
         base.every((v, i) => v === rolled[i]) ||
         rolled.every((v, i) => v === open[i]) ||
         !open.every(Number.isFinite) ||
-        core.modelPose(Infinity, 0) !== null
+        core.modelPose(Infinity, 0, 0) !== null
       )
         throw Error('Invalid showroom assembly for ' + expected.code);
       if (expected.family === 2 && expected.code !== 'KiHa40') {
@@ -157,7 +209,11 @@ export async function rideSpeeds(page, engine) {
       }
       core.showModel(-1);
       const after = core.pose(0);
-      if (core.modelPose(0, 0) || after.length !== frames.length || !after.every((v, i) => v === frames[i]))
+      if (
+        core.modelPose(0, 0, 0) ||
+        after.length !== frames.length ||
+        !after.every((v, i) => v === frames[i])
+      )
         throw Error('Showroom changed a parked ' + m.code);
       const hauled = (m.freight && m.code !== 'M250') || m.code === 'Stars' || m.family === 1;
       const paired = m.family === 2 && m.code !== 'KiHa40';

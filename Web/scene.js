@@ -6,7 +6,7 @@ import { rollingStock } from './finish.js';
 import { rainGlass, installWiper } from './rain.js';
 import { commuterSigns } from './commuter.js';
 import { carriageSigns } from './side-boards.js';
-import { paintPanel } from './instruments.js';
+import { instrumentPanel } from './panel.js';
 import { exhaust } from './exhaust.js';
 import { streaming } from './stream.js';
 import { passingPosition, passingRate } from './route-profile.js';
@@ -102,19 +102,8 @@ export async function createScene(canvas, core, catalog, progress, initial) {
     }
     return pending.length ? Promise.all(jobs(pending)) : null;
   }
-  const panelCanvas = paintPanel(document.createElement('canvas'));
-  const instruments = new T.CanvasTexture(panelCanvas);
-  const labels = ['code', 'auto', 'cars', 'open', 'freight', 'manifest'];
-  const analogue = new Set(['0', '100', '200', '103', '201', 'KiHa40', 'DD51']);
-  const meterOffset = new T.Vector2(256, 240);
-  instruments.colorSpace = T.SRGBColorSpace;
-  instruments.flipY = false;
-  instruments.anisotropy = 4;
-  let lastPanel = -Infinity,
-    lastReadings,
-    slowUploads = 0,
-    meters,
-    displays;
+  const panel = instrumentPanel(renderer);
+  let lastPanel = -Infinity;
   function updatePanel(s) {
     const now = performance.now();
     if (s.view !== 1 || s.office || s.editing) return;
@@ -147,43 +136,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       acceleration: s.acceleration,
       manifest: s.shift?.manifest ?? (service ? service.load + (m.freight ? ' t' : ' riders') : 'TEST'),
     };
-    // Avoid a 1024 x 512 canvas upload every eighth of a second while
-    // waiting at the platform with identical readings.
-    if (lastReadings && Object.keys(readings).every((key) => readings[key] === lastReadings[key])) return;
-    if (analogue.has(m.code) && lastReadings?.code === m.code) {
-      // A sliding speed indicator moves with the 3D train. Only repaint
-      // the five little dials, and only when one of their inputs changed.
-      if (['speed', 'acceleration', 'open'].some((key) => lastReadings[key] !== readings[key])) {
-        if (!meters) {
-          const patch = document.createElement('canvas');
-          patch.getContext('2d', { alpha: false, willReadFrequently: true });
-          meters = new T.CanvasTexture(patch);
-        }
-        paintPanel(meters.image, readings, 'meters');
-        renderer.copyTextureToTexture(meters, instruments, null, meterOffset);
-      }
-    } else if (displays && labels.every((key) => lastReadings[key] === readings[key])) {
-      // Only speed and position change most of the time. Keep the static
-      // dials and labels intact, including their full-resolution mipmaps.
-      paintPanel(displays.image, readings, true);
-      renderer.copyTextureToTexture(displays, instruments);
-    } else {
-      paintPanel(panelCanvas, readings);
-      instruments.needsUpdate = true;
-      // Some browsers copy a full canvas entirely on the GPU. When this
-      // repeatedly stalls, switch to a small CPU canvas for the two screens.
-      if (!displays) {
-        const start = performance.now();
-        renderer.initTexture(instruments);
-        slowUploads = Math.max(0, slowUploads + (performance.now() - start >= 2 ? 1 : -1));
-        if (slowUploads >= 3) {
-          const patch = document.createElement('canvas');
-          patch.getContext('2d', { alpha: false, willReadFrequently: true });
-          displays = new T.CanvasTexture(patch);
-        }
-      }
-    }
-    lastReadings = readings;
+    panel.update(readings, m.family === 1);
   }
   function material(s) {
     if (s.name === 'GroveShade')
@@ -207,14 +160,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
         gl_FragColor=vec4(.017,.029,.036,.5*fade*fade+.2*exp(-r*31.));
       }`,
       });
-    if (s.name === 'Panel') {
-      return new T.MeshBasicMaterial({
-        name: s.name,
-        map: instruments,
-        side: T.DoubleSide,
-        toneMapped: false,
-      });
-    }
+    if (s.name === 'Panel') return panel.material;
     const m = new T.MeshStandardMaterial({
       name: s.name,
       color: s.rgb,
@@ -264,6 +210,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
   ]).catch((error) => {
     // The next attempt uses this same canvas. Release the failed renderer
     // and its context listeners before the player can retry.
+    panel.dispose();
     renderer.dispose();
     throw error;
   });

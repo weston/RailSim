@@ -20,7 +20,7 @@ void attach(Model& body,const Model& plate,V origin,V up){
 void legend(Model& m,V at,int label,double width=.061){
     V dy{0,width*.5,0},dz{0,0,width*.171};
     m.decal(Panel,at+dy+dz,at+dy-dz,at-dy-dz,at-dy+dz,
-            (64*label+2)/1024.,213./512.,(64*label+62)/1024.,235./512.);
+            (64*label+2)/1024.,176./512.,(64*label+62)/1024.,198./512.);
 }
 void screw(Model& m,V p){
     m.tube(Alloy,p-V{.002,0,0},p+V{.003,0,0},.006,8);
@@ -165,5 +165,161 @@ void classicDesk(Model& m,const Spec& spec){
     m.box(Silver,{x+.878,y,2.485},{.056,.127,.015});
     m.decal(Panel,{x+.904,y+.061,2.494},{x+.852,y+.061,2.494},
             {x+.852,y-.061,2.494},{x+.904,y-.061,2.494},624./1024.,244./512.,759./1024.,305./512.);
+}
+
+namespace {
+// Inside the black instrument surround of a 103. The edges roll over the
+// front plate and continue into the demister shelf under the windscreen.
+void visor(Model& m,Surface finish,V p,double half,double depth,double h){
+    double r=.064;
+    for(int k:{-1,1}){
+        V last{p.x,p.y+k*(half-r),p.z+h};
+        for(int i=1;i<=8;i++){
+            V next{p.x,p.y+k*(half-r+r*std::sin(pi*i/16)),p.z+h-r+r*std::cos(pi*i/16)};
+            auto offset=V{depth,0,0};
+            m.quad(finish,last,last+offset,next+offset,next);
+            m.beam(Seal,last,next,.011,.012);
+            last=next;
+        }
+        m.box(finish,last+V{depth*.5,0,-h+r*.5},{depth,.014,2*h-r});
+    }
+    for(int k:{-1,1}){
+        double w=k>0?2*(half-r):2*half;
+        m.box(finish,p+V{depth*.5,0,h*k},{depth,w,.012});
+        m.box(Iron,p+V{0,0,h*k},{.016,w,.011});
+    }
+}
+void circularMeter(Model& m,V p){
+    m.tube(Seal,p+V{.001,0,0},p+V{.089,0,0},.141,48);
+    m.tube(Iron,p-V{.005,0,0},p+V{.02,0,0},.135,48);
+    // A raised rim surrounds the hand without capping the face.
+    for(int i=0;i<48;i++){
+        auto point=[&](int j,double r,double x){return p+V{x,std::sin(j*pi/24.)*r,std::cos(j*pi/24.)*r};};
+        m.quad(Alloy,point(i,.136,-.005),point(i+1,.136,-.005),point(i+1,.124,.001),point(i,.124,.001));
+    }
+    instrumentFace(m,p-V{.0057,0,0},.124,418,410,95);
+}
+void schedule(Model& m,V p,double w){
+    m.box(Seal,p,{.076,w+.03,.389});
+    m.box(Alloy,p-V{.041,0,0},{.014,w+.013,.365});
+    m.box(Linen,p-V{.05,0,0},{.008,w,.343});
+    V side{0,w*.49,0};
+    for(int i=0;i<4;i++){
+        auto edge=[&](int j){return p+V{-.055,0,.158-.081*j};};
+        auto a=edge(i),b=edge(i+1);
+        m.decal(Panel,a+side,b+side,b-side,a-side,
+                (192*i+1)/1024.,203./512.,(192*i+191)/1024.,235./512.);
+    }
+    m.box(Iron,p+V{-.063,0,.176},{.021,.122,.046});
+    m.box(Alloy,p+V{-.078,0,.176},{.014,.105,.029});
+    for(int k:{-1,1})screw(m,p+V{-.086,.037*k,.176});
+}
+void stand(Model& m,V p,Surface paint,bool left){
+    // Turned boss and a radial controller. Align the spindle with the
+    // selector plate, including on the offset left-hand driving seats.
+    const double k=left?1:-1;
+    m.tube(paint,p-V{0,0,.319},p,.136,24);
+    m.tube(Iron,p,p+V{0,0,.019},.138,24);
+    m.tube(Alloy,p+V{0,0,.019},p+V{0,0,.026},.117,24);
+    for(int i=0;i<9;i++){
+        double a=(i-4)*.224;
+        m.box(i==0?Carmine:Rubber,p+V{-.098*std::cos(a),.098*std::sin(a),.027},{.01,.009,.003});
+    }
+    V hub=p+V{0,0,.083},tip=hub+V{-.113,-k*.222,0};
+    m.tube(Rubber,p,hub,.059,16);
+    m.tube(Iron,hub,hub+V{0,0,.019},.056,16);
+    m.tube(Alloy,hub+V{0,0,.018},hub+V{0,0,.034},.026,10);
+    m.tube(Silver,hub,tip,.021,12);
+    m.tube(left?Rubber:Oak,(hub+tip)*.5,tip,.03,14);
+    if(left)ball(m,tip,Linen,.034);
+}
+void radio(Model& m,V p){
+    m.box(Iron,p,{.222,.339,.161});
+    m.box(Seal,p-V{.116,0,0},{.02,.332,.141});
+    for(int i=0;i<5;i++)m.box(Iron,p+V{-.13,.066,.038-.017*i},{.012,.126,.009});
+    m.box(Alloy,p+V{-.128,-.059,.035},{.013,.076,.027});
+    for(double y:{-.059,-.127})rotary(m,p+V{-.129,y,-.023},false);
+}
+}
+
+// Older suburban cabs use a narrow cluster with a separate timetable
+// holder. The DD51 puts the two brake gauges to the left of its speed dial.
+void vintageDesk(Model& m,const Spec& spec){
+    auto type=spec.series;
+    bool diesel=type==Series::DD51,local=type==Series::KiHa40;
+    bool early=type==Series::JNR103;
+    double x=-spec.nose(),y=meterOffset(spec);
+    Surface paint=early?Seal:type==Series::JNR201?Iron:CabGreen;
+    m.box(paint,{x+1.203,0,2.683},{.388,2.68,.421});
+    m.box(paint,{x+1.102,0,2.458},{.779,2.697,.106});
+    m.box(Rubber,{x+.727,0,2.466},{.047,2.714,.081});
+    m.box(paint,{x+1.196,0,2.898},{.539,2.715,.051});
+    m.box(Seal,{x+1.196,0,2.925},{.54,2.715,.011});
+    m.box(Alloy,{x+.918,0,2.901},{.024,2.701,.016});
+    V cluster{x+.991,y,2.714};
+    if(early){
+        m.box(Rubber,cluster+V{.048,-.409,0},{.092,1.193,.352});
+        visor(m,Rubber,cluster-V{.104,.409,0},.597,.161,.188);
+        radio(m,{x+1.196,1.246,3.011});
+        schedule(m,{x+.922,-.268,2.84},.258);
+    }
+    if(type==Series::JNR201){
+        visor(m,Seal,cluster-V{.094,.006,0},.73,.141,.193);
+        m.box(Seal,cluster+V{.03,0,0},{.059,1.403,.346});
+        schedule(m,{x+.922,-.537,2.732},.226);
+    }
+    if(local){
+        m.box(paint,cluster+V{.033,-.292,0},{.053,1.288,.392});
+        m.box(paint,{x+1.063,.71,2.927},{.391,1.366,.063});
+        m.box(Iron,{x+.858,.71,2.928},{.027,1.357,.035});
+        m.box(Seal,{x+.942,.504,2.896},{.074,.551,.052});
+        for(int j=0;j<8;j++)m.box(j==3?Carmine:j==5?Yellow:Rubber,
+            {x+.897,.736-.066*j,2.894},{.016,.041,.026});
+        radio(m,{x+1.173,1.307,3.037});
+    }
+    if(diesel){
+        m.box(paint,{x+1.041,.926,2.693},{.101,1.012,.43});
+        m.box(Seal,{x+.966,.76,2.904},{.12,.937,.058});
+        m.box(Iron,{x+.989,1.157,2.956},{.143,.204,.114});
+        m.tube(Rubber,{x+.911,1.157,2.957},{x+.899,1.157,2.957},.053,18);
+        m.tube(Carmine,{x+.899,1.157,2.957},{x+.879,1.157,2.957},.042,18);
+        schedule(m,{x+.951,-.053,2.754},.434);
+    }
+    circularMeter(m,cluster+V{-.042,0,.022});
+    int n=early?3:local?2:diesel?2:4;
+    for(int i=0;i<n;i++){
+        int slot=diesel?i+1:early||local?-1-i:i<2?i+1:1-i;
+        int kind=i;
+        if(early)kind=(i+3)%4;
+        if(type==Series::JNR201)kind=(i+2)%4;
+        auto p=cluster+V{-.032,.268*slot,.001};
+        dial(m,p,.122,kind);
+        legend(m,p+V{.027,0,-.144},kind?kind==1?11:kind-1:0,.069);
+        for(int k:{-1,1})screw(m,p+V{.028,k*.094,.112});
+    }
+    if(diesel||local){
+        double pos=y-(local?.88:.302);
+        V p{x+.953,pos,2.547};
+        m.box(Seal,p+V{.057,0,.03},{.096,.223,.242});
+        dial(m,p+V{0,0,.057},.081,4);
+        for(double sign:{-1.,1.})rotary(m,p+V{0,.049*sign,-.051},false);
+    }
+    for(int i=0;i<2;i++){
+        double dy=early||local?.502:diesel?.933:.344;
+        auto p=V{x+.884,dy+i*.161,2.524};
+        m.box(paint,p,{.235,.158,.092});
+        for(int k:{-1,1}){
+            V a=p+V{-.121,.034*k,0};
+            rotary(m,a,i==1);
+            m.box(Seal,p+V{.03,.032*k,.05},{.065,.026,.009});
+        }
+    }
+    for(double v:{-.946,.893}){
+        m.box(Seal,{x+1.264,v,2.931},{.119,.707,.011});
+        for(int i=-5;i<=5;i++)m.box(Iron,{x+1.264,v+.06*i,2.938},{.09,.019,.006});
+    }
+    stand(m,{x+.71,diesel?1.341:early||local?1.275:1.185,2.599},paint,true);
+    if(!diesel)stand(m,{x+.689,early||local?.071:-.29,2.594},paint,false);
+    else lever(m,x+.732,.348,.167,-.037,Rubber);
 }
 }

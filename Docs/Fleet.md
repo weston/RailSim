@@ -14,6 +14,7 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 
 * Drag to turn, pinch or scroll to zoom, and double-tap to reset the zoom. A keyboard also works with the arrow keys, +, − and 0.
 * **Front**, **Side** and **Back** jump to different angles. Drag the slider to see each car. Try the last car of Seven Stars at night.
+* **Cab** puts you in the driver's seat. Drag the slider to test the speedometer from zero to the train's top speed. Try the sliding pointer on the 0 Series, the round dial on D51 and the screens on N700S. Drag the view to look around or tap **Cab** again to center the dial. The route display uses the full distance between your selected stops. Your train on the map stays where you left it.
 * **Door** opens the entrance. Tap again to close it. On the seven commuter and subway models, move to any car to see the double doors slide apart. The Ginza Line has three pairs on the platform side of each car. The other six have four.
 * **Wheels** runs and pauses the moving parts. On streamlined trains a cutaway shows the wheels behind the outer cover.
 * The sides of all 15 Shinkansen and eight city and local trains carry car numbers and destination boards. Look for **横浜 / YOKOHAMA** on the outbound shuttle and **東京 / TOKYO** on the way back. Service names and vehicle codes are for the game. You can run any train on any line.
@@ -30,6 +31,8 @@ Clearances, axle spacing and equipment are adapted to the shared track gauge and
 ### Reading the cab
 
 Drive a **0 Series**, **100 Series** or **200 Series** and watch the red pointer travel along the cream speed scale. A tick is 5 km/h. The gauges on either side respond to braking and power in the browser. The main pointer shows simulated speed in all builds. Secondary readings are illustrations of how the controls affect the train, and use printed faces on native builds. See [cab design references](../Art/SOURCES.md#cab-instruments).
+
+The 103, 201 and KiHa 40 have four, five and three dials respectively in front of the driver. The diesels also have an engine speed gauge. Try a DD51 on the Tokyo shuttle. In the browser cab, the card beside the speedometer shows the two stations and the distance for that ride. Check the other direction after **Drive back**.
 
 ## Shinkansen lengths
 

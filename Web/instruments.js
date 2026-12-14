@@ -1,5 +1,5 @@
-// Original dashboard artwork. Vehicle.cpp and SteamBoiler.cpp select the
-// gauges. The web player refreshes only the active cab. The other
+// Original dashboard artwork shared by Vehicle, ClassicCab and SteamBoiler.
+// The web player refreshes only the active cab. The other
 // renderers can use a single atlas captured by instruments-build.mjs.
 export function paintPanel(canvas, state = {}, displaysOnly = false) {
   const meters = displaysOnly === 'meters';
@@ -226,15 +226,15 @@ export function paintPanel(canvas, state = {}, displaysOnly = false) {
   ];
   groups.forEach((labels, j) => {
     const x = j * 256;
-    rect(x, 168, 256, 40, '#1d2429');
-    labels.forEach((value, i) => text(value, x + 25 + 51 * i, 194, 15, light, 'center', 46));
+    rect(x, 147, 256, 26, '#1d2429');
+    labels.forEach((value, i) => text(value, x + 25 + 51 * i, 165, 15, light, 'center', 46));
   });
   // Stamped plate, test switch bank and illuminated annunciators.
   rect(0, 239, 760, 71, '#283137');
   rect(2, 242, 248, 65, '#111b1e');
   text('kaitrain2', 126, 265, 18, dim, 'center');
   text(code, 126, 294, 22, light, 'center');
-  auxiliary(256, 240);
+  if (state.analogue !== false) auxiliary(256, 240);
   rect(622, 242, 138, 65, '#ffd467');
   text('1 号車', 691, 286, 30, '#161d21', 'center');
   // Vehicle and set identification. The sign is on the service cover
@@ -264,10 +264,36 @@ export function paintPanel(canvas, state = {}, displaysOnly = false) {
   // Engraved labels for the manual switch banks.
   ['制動', '電圧', '電流', '電源', '照明', '前灯', '扉', '非常', '開', '切', '閉', '予備'].forEach(
     (label, i) => {
-      rect(i * 64, 212, 64, 24, '#efe3cd');
-      text(label, i * 64 + 32, 231, 18, '#272e2e', 'center', 56);
+      rect(i * 64, 175, 64, 24, '#efe3cd');
+      text(label, i * 64 + 32, 194, 18, '#272e2e', 'center', 56);
     },
   );
+  // Four horizontal bands of a printed working card, each with a gutter
+  // to keep the small mip levels free of neighbouring instruments.
+  if (state.analogue !== false) {
+    const ink = '#283039',
+      stamp = '#a32d23';
+    for (let row = 0; row < 4; ++row) {
+      c.save();
+      c.translate(192 * row, 203);
+      c.beginPath();
+      c.rect(0, -2, 192, 36);
+      c.clip();
+      c.translate(0, -32 * row);
+      rect(0, -2, 192, 132, '#eeeadd');
+      text('乗 務 票', 14, 23, 13, ink);
+      text(code, 177, 23, 13, stamp, 'right', 102);
+      for (const y of [30, 63, 96, 120]) rect(10, y, 172, 1, ink);
+      for (const x of [10, 51, 181]) rect(x, 30, 1, 90, ink);
+      text('始発', 30, 51, 12, ink, 'center');
+      text('終着', 30, 84, 12, ink, 'center');
+      text(from, 62, 53, 18, ink, 'left', 111);
+      text(to, 62, 86, 18, stamp, 'left', 111);
+      text('km', 30, 112, 11, ink, 'center');
+      text(d.toFixed(2), 114, 113, 14, ink, 'center', 110);
+      c.restore();
+    }
+  }
   // Enamel faces below the switch bank. The needle in front of the
   // speedometer is a separate rotating part in all three renderers.
   for (const pressure of [false, true]) {

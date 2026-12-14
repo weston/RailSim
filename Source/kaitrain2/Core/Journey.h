@@ -28,6 +28,9 @@ struct Controls {
 };
 enum class View { Walk, Driver, Seat, Chase, Trackside, Design, Fly };
 struct Camera { V eye, target; double fov; V up{0,0,1}; };
+// Relative to the leading end of the selected car. The shop uses the
+// same seated position as a driver setting out on a Japan route.
+V driverEye(const Spec& train,bool rear,bool outing);
 struct Motion {
     double speed=0,position=0,acceleration=0,door=1;
     bool open=true,automatic=false;

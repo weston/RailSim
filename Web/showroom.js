@@ -3,7 +3,7 @@ import { displayTrack } from './showroom-stage.js';
 
 // This module is only fetched on a deliberate tap. Keep all listeners
 // scoped to the dialog, and render on demand when the mechanisms stop.
-export function showroom(dialog, core, models, model, destination, icon, titleOf, inverted) {
+export function showroom(dialog, core, models, model, route, icon, titleOf, inverted) {
   const title = titleOf(model);
   const action = (key, name, glyph, text = '') =>
     `<button data-model="${key}" aria-label="${name}">${icon(glyph)}${text}</button>`;
@@ -20,11 +20,13 @@ export function showroom(dialog, core, models, model, destination, icon, titleOf
     <div class="rr-stand">
       <div class="rr-find-car" style="--cars:${model.rideCars}">
         <input type="range" aria-label="Move along the train" min="0" max="1000" step="1" value="0">
+        <span aria-hidden="true"></span>
       </div>
       <div class="rr-shots">
         ${action('front', 'Front', 'cab', 'Front')}
         ${action('side', 'Side', 'rail', 'Side')}
         ${action('rear', 'Back', 'return', 'Back')}
+        ${action('cab', 'Cab', 'pilot', 'Cab')}
         ${action('door', 'Door', 'doors', 'Door')}
         ${action('wheels', 'Wheels', 'play', 'Wheels')}
       </div>
@@ -41,7 +43,7 @@ export function showroom(dialog, core, models, model, destination, icon, titleOf
     frame.remove();
   }
   try {
-    stage = displayTrack(canvas, core, models.indexOf(model), model, destination);
+    stage = displayTrack(canvas, core, models.indexOf(model), model, route);
     const { length, body, nose, steam } = stage;
     const freight = model.freight;
     let selection,
@@ -49,6 +51,7 @@ export function showroom(dialog, core, models, model, destination, icon, titleOf
       spinning = false,
       open = false,
       door = 0,
+      speed = Math.round(model.speed * 0.5),
       metres = 0.629,
       last;
     const view = {};
@@ -57,6 +60,13 @@ export function showroom(dialog, core, models, model, destination, icon, titleOf
       if (!request && dialog.open) request = requestAnimationFrame(paint);
     }
     function turn(dx, dy) {
+      if (selection === 'cab') {
+        const scale = 1.72 / Math.min(canvas.clientWidth, canvas.clientHeight) / lens.target;
+        view.azimuth = Math.max(-1.15, Math.min(1.15, view.azimuth + dx * scale));
+        view.elevation = Math.max(-1.18, Math.min(0.49, view.elevation + dy * scale * (inverted ? -1 : 1)));
+        invalidate();
+        return;
+      }
       const scale = 4.35 / Math.max(320, Math.min(canvas.clientWidth, canvas.clientHeight));
       view.azimuth += dx * scale;
       view.elevation = Math.max(-0.09, Math.min(1.434, view.elevation + dy * scale * (inverted ? -1 : 1)));
@@ -73,10 +83,24 @@ export function showroom(dialog, core, models, model, destination, icon, titleOf
       const step = reduce.matches ? 1 : dt * 1.07;
       door += Math.max(-step, Math.min(step, target - door));
       const zoom = lens.scale(3, dt);
-      stage.draw({ ...view, zoom, distance: metres, door, dark, wheels: selection === 'wheels' });
+      const inside = selection === 'cab';
+      stage.draw({
+        ...view,
+        zoom,
+        distance: metres,
+        door,
+        dark,
+        wheels: selection === 'wheels',
+        inside,
+        speed: inside ? speed : 0,
+      });
       if (spinning || door !== target || zoom !== lens.target) invalidate();
     }
     function position(selection) {
+      if (selection === 'cab') {
+        const { x, z, yaw, pitch } = stage.cab;
+        return [x, z, yaw, pitch, 0, 9];
+      }
       if (selection === 'side') return [-body * 0.5, 1.94, -Math.PI / 2, 0.086, body * 1.52, body + 5.4];
       if (selection === 'door') return [stage.nearestDoor(view.x), 2.075, 1.124, 0.032, 8.39, 7.54];
       if (selection === 'wheels')
@@ -99,7 +123,7 @@ export function showroom(dialog, core, models, model, destination, icon, titleOf
       selection = id;
       spinning = id === 'wheels' && (!repeat || !spinning);
       open = id === 'door' && (!repeat || !open);
-      if (id === 'wheels') door = 0;
+      if (id === 'wheels' || id === 'cab') door = 0;
       if (!repeat || !['wheels', 'door'].includes(id)) {
         [view.x, view.z, view.azimuth, view.elevation, view.radius, view.span] = position(id);
         lens.reset();
@@ -110,9 +134,23 @@ export function showroom(dialog, core, models, model, destination, icon, titleOf
         const key = b.dataset.model;
         b.setAttribute('aria-pressed', key === 'wheels' ? spinning : key === 'door' ? open : key === id);
       }
-      cursor.value = id === 'rear' ? 1000 : id === 'front' ? 0 : (-1000 * view.x) / length;
-      updateCar();
+      const inside = id === 'cab';
+      frame.classList.toggle('in-cab', inside);
+      cursor.setAttribute('aria-label', inside ? 'Test speedometer' : 'Move along the train');
+      cursor.max = inside ? model.speed : 1000;
+      cursor.value = inside ? speed : id === 'rear' ? 1000 : id === 'front' ? 0 : (-1000 * view.x) / length;
+      if (inside) {
+        frame.querySelector('.rr-caption span').textContent = 'Cab · ' + model.speed + ' km/h';
+        updateSpeed();
+      } else updateCar();
       invalidate();
+    }
+    function updateSpeed() {
+      speed = cursor.valueAsNumber;
+      const value = speed + ' km/h';
+      cursor.setAttribute('aria-valuetext', value);
+      cursor.nextElementSibling.textContent = value;
+      cursor.parentElement.style.setProperty('--speed', (100 * speed) / model.speed + '%');
     }
     function updateCar() {
       const n = Math.max(1, Math.min(model.rideCars, 1 + Math.floor(-view.x / (body + 0.55))));
@@ -122,6 +160,11 @@ export function showroom(dialog, core, models, model, destination, icon, titleOf
       frame.querySelector('.rr-caption span').textContent = location + ' · ' + model.speed + ' km/h';
     }
     cursor.oninput = () => {
+      if (selection === 'cab') {
+        updateSpeed();
+        invalidate();
+        return;
+      }
       if (selection !== 'side') {
         const value = cursor.value;
         preset('side');
