@@ -451,6 +451,7 @@ async function play() {
     if (camera.adjust(code)) return;
     if (rides) {
       if (hud.paused) return;
+      if (code === 'Escape' && hud.shrinkMap()) return;
       if (code === 'Enter' && shift.done) return act('continue');
       if (code === 'KeyV') return act('views');
       if (code === 'Space' || (code === 'ArrowDown' && s.view !== 6)) return act('journeyPower', 0);

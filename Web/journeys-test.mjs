@@ -57,6 +57,21 @@ async function journeys(browser, url, engine, full) {
     await drive('journeyPower', 1);
     await page.waitForFunction(() => Number(document.querySelector('#kph')?.textContent) > 10);
     await shot('Moving');
+    const inset = page.locator('#rr-inset');
+    const width = (await inset.boundingBox()).width;
+    await tap('#rr-inset');
+    assert.ok((await inset.boundingBox()).width > width * 1.4);
+    const mark = () => inset.locator('i').evaluate((i) => i.style.transform);
+    const before = await mark();
+    const kph = Number(await page.locator('#kph').innerText());
+    await page.waitForFunction(
+      (initial) => Number(document.querySelector('#kph')?.textContent) > initial + 2,
+      kph,
+    );
+    assert.notEqual(await mark(), before);
+    await shot('Map');
+    await tap('#rr-inset');
+    assert.equal((await inset.boundingBox()).width, width);
     await drive('journeyPower', 0);
     await drive('japan');
     const braking = (await read()).lines[0].trip;
@@ -98,8 +113,10 @@ async function journeys(browser, url, engine, full) {
     await drive('more');
     assert.equal(await page.locator('[data-action="leave"]').count(), 0);
     const at = await page.locator('#kph').textContent();
+    const parked = await mark();
     await page.waitForTimeout(500);
     assert.equal(await page.locator('#kph').textContent(), at);
+    assert.equal(await mark(), parked);
     await drive('dismiss');
     for (let i = 0; i < 4; i++) {
       const end = i % 2 ? 'Tokyo' : 'Yokohama';
@@ -116,6 +133,7 @@ async function journeys(browser, url, engine, full) {
         await home('drive');
       }
       await page.locator('#rr-prize').waitFor({ timeout: full ? 160000 : 30000 });
+      assert.equal(await inset.count(), 0);
       await shot('Arrival' + i);
       assert.equal(await page.locator('[data-action="explore"]').count(), 0);
       assert.equal(await page.locator('[data-action="buildTracks"]').count(), +(i > 0));
@@ -130,6 +148,7 @@ async function journeys(browser, url, engine, full) {
       if (i === 3) break;
       await drive('continue');
       await page.locator('#loading').waitFor({ state: 'hidden' });
+      assert.ok((await inset.getAttribute('aria-label')).includes(end + ' to '));
       await drive('journeyPower', 1);
     }
     await drive('garage');

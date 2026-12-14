@@ -1,17 +1,11 @@
-import { coast } from './coast.js';
+import { mapTerrain } from './ride-terrain.js';
 import { routes } from './routes.js';
 import { hubs as cities, alignments } from './alignments.js';
 import { stationNames } from './wayfinding.js';
-import { file } from './files.js';
 import { rideKm } from './rides.js';
 
 // Station targets and traced alignments belong to the map. The simulation
 // keeps its own distance and profile for both ride lengths.
-const land = new Path2D();
-for (const ring of coast) {
-  ring.forEach(([x, y], i) => (i ? land.lineTo(x, -y) : land.moveTo(x, -y)));
-  land.closePath();
-}
 const dist = ([x, y], [a, b]) => Math.hypot(a - x, b - y);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const at = ([x, y], [u, v], t) => [x + (u - x) * t, y + (v - y) * t];
@@ -32,8 +26,7 @@ function along(points, k) {
 export function rideMap(canvas, book, select) {
   const g = canvas.getContext('2d', { alpha: false }),
     parent = canvas.parentElement,
-    relief = new Image(),
-    kanto = new Image();
+    terrain = mapTerrain(paint);
   let w = 0,
     h = 0,
     scale = 1,
@@ -178,45 +171,7 @@ export function rideMap(canvas, book, select) {
         '#ecfafe12',
         1,
       );
-    g.save();
-    g.translate(...xy([0, 0]));
-    g.scale(0.82 * scale, scale);
-    for (const [width, fill] of [
-      [36, '#52c7cc25'],
-      [20, '#62dadd32'],
-      [9, '#9eefe77a'],
-      [3, '#f4fbe4'],
-    ]) {
-      g.lineWidth = width / scale;
-      g.strokeStyle = fill;
-      g.stroke(land);
-    }
-    g.fillStyle = '#9abc96';
-    g.fill(land, 'evenodd');
-    g.clip(land, 'evenodd');
-    if (relief.naturalWidth) {
-      g.globalCompositeOperation = 'multiply';
-      g.drawImage(relief, 128, -46, 20, 16);
-      g.globalCompositeOperation = 'source-over';
-    }
-    g.scale(1 / (0.82 * scale), 1 / scale);
-    const [x, y] = xy([0, 0]);
-    g.translate(-x, -y);
-    streets();
-    g.restore();
-    if (kanto.naturalWidth && scale > 160) {
-      const [u, v] = xy([139, 36.1]);
-      const width = 1.5 * scale * 0.82,
-        height = 0.9 * scale;
-      if (u < w && v < h && u + width > 0 && v + height > 0) {
-        g.save();
-        g.globalAlpha = clamp((scale - 160) / 215, 0, 1);
-        g.imageSmoothingEnabled = true;
-        g.imageSmoothingQuality = 'high';
-        g.drawImage(kanto, u, v, width, height);
-        g.restore();
-      }
-    }
+    terrain(g, xy, scale, w, h, streets);
     g.fillStyle = '#e2f8ff9c';
     g.textAlign = 'center';
     g.font = 'italic 650 11px system-ui';
@@ -549,10 +504,6 @@ export function rideMap(canvas, book, select) {
     },
     { passive: false },
   );
-  relief.onload = paint;
-  relief.src = file('Art/Japan.jpg');
-  kanto.onload = paint;
-  kanto.src = file('Art/Kanto.png');
   new ResizeObserver(() => resize()).observe(parent);
   return { show, zoom, resize, openTrack };
 }

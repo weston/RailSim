@@ -1,6 +1,7 @@
 import { icon } from './hud.js';
 import { stationNames } from './wayfinding.js';
 import { savings, yen } from './journeys.js';
+import { rideInset } from './ride-inset.js';
 
 const $ = (id) => document.getElementById(id);
 const button = (name, key, text, value = 0, cls = '', aria = text) =>
@@ -52,6 +53,7 @@ function receipt(shift) {
 
 export function createRideHud() {
   const mount = $('transport');
+  const inset = rideInset();
   $('ui').dataset.riding = '';
   $('panel').hidden = true;
   let paused = false,
@@ -74,7 +76,7 @@ export function createRideHud() {
       mount.innerHTML = shift.done
         ? receipt(shift)
         : `<div id="rr-top">
-         ${button('japan', 'map', 'Map')}
+         ${button('japan', 'home', 'Home', 0, '', 'Back to the station map')}
          <div class="rr-journey"><b>${shift.origin}</b>${icon('right')}<b>${shift.destination}</b><i id="rr-track"></i></div>
          ${button('more', 'pause', '', 0, '', 'Pause and settings')}
        </div>
@@ -96,6 +98,7 @@ export function createRideHud() {
          </div></div>`
            : ''
        }`;
+      if (!shift.done) inset.attach($('rr-top'), shift);
     }
     if ($('kph')) {
       const v = Math.round(s.speed);
@@ -103,7 +106,9 @@ export function createRideHud() {
         $('kph').textContent = v;
         $('kph').parentNode.toggleAttribute('data-cruising', v >= shift.limit);
       }
-      $('rr-track').style.width = Math.max(0, Math.min(100, s.position / shift.km / 10)) + '%';
+      const fraction = Math.max(0, Math.min(1, s.position / (shift.km * 1000)));
+      $('rr-track').style.width = 100 * fraction + '%';
+      inset.update(fraction);
       const remaining = shift.km * 1000 - s.position;
       const arriving = remaining < Math.max(7, (s.speed * s.speed) / 22);
       mount.dataset.motion = shift.done
@@ -117,6 +122,7 @@ export function createRideHud() {
   }
   return {
     refresh,
+    shrinkMap: inset.shrink,
     gallery: $('gallery'),
     insets: () => [0, 0],
     get settingsOpen() {

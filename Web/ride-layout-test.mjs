@@ -1,6 +1,7 @@
 // Check what the canvas actually paints, including clipped small viewports.
 import assert from 'node:assert/strict';
 import { routes } from './routes.js';
+import { checkInsets } from './inset-test.mjs';
 
 export async function rideLayout(browser, url, engine) {
   const p = await browser.newPage({
@@ -147,6 +148,7 @@ export async function rideLayout(browser, url, engine) {
       if (bad.length) errors.push('missing station names at ' + width);
     }
     console.log(engine, 'checked', sizes.length * routes.length, 'map layouts');
+    await checkInsets(p, engine);
     assert.deepEqual(errors, []);
   } finally {
     await p.close();
