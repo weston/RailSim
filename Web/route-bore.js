@@ -1,6 +1,37 @@
 import * as T from 'three';
 import { tunnel } from './underground.js';
 
+// Isolate the connected run of tunnel on either side of the train.
+// A second entrance across a valley belongs to the open landscape.
+// Ranges are measured from the train, like the backdrop's distance fade.
+function through(profile, index, sign, stop) {
+  let last = tunnel(profile, index) ? index : index + sign;
+  if (!tunnel(profile, last)) return;
+  while (last !== stop && tunnel(profile, last + sign)) last += sign;
+  return last;
+}
+
+function edgeDistance(index, position, sign) {
+  return sign > 0 ? (index + 1) * 160 - position : position - index * 160;
+}
+
+const strength = (metres) => 1 - T.MathUtils.smoothstep(metres, 24, 160);
+
+export function coveredRange(out, shift, position) {
+  out.set(0, 0, 0, 0);
+  if (!shift?.scenery) return;
+  const index = Math.floor(position / 160);
+  const { profile } = shift;
+  const inside = tunnel(profile, index);
+  for (let sign = -1; sign <= 1; sign += 2) {
+    const end = through(profile, index, sign, index + 6 * sign);
+    if (end === undefined) continue;
+    const i = sign > 0 ? 0 : 2;
+    out.setComponent(i, edgeDistance(end, position, sign));
+    out.setComponent(i + 1, inside ? 1 : strength(edgeDistance(index, position, sign)));
+  }
+}
+
 // On a long, nearly straight descent the player can see past the last
 // resident piece of tunnel. Continue the lining's dark haze across the
 // opening. It thins as the real exit comes within a few hundred metres.
@@ -41,17 +72,14 @@ export function boreHaze(root) {
     mesh.visible = false;
     if (!shift?.scenery) return;
     const { profile, tracks } = shift;
-    const edge = sign > 0 ? 0 : 160;
     const stop = index + sign * window;
     // Only the occupied cell and its next neighbour can be within
     // the approach fade. Two bores separated by one cell never swap
     // their haze while either is visible.
-    const first = tunnel(profile, index) ? index : index + sign;
-    if (!tunnel(profile, first)) return;
-    const approach = Math.max(0, sign * (first * 160 + edge - position));
-    let last = first;
-    while (last !== stop && tunnel(profile, last + sign)) last += sign;
-    const depth = sign * ((last + 1) * 160 - edge - position) - approach;
+    const last = through(profile, index, sign, stop);
+    if (last === undefined) return;
+    const distance = tunnel(profile, index) ? 0 : edgeDistance(index, position, sign);
+    const depth = edgeDistance(last, position, sign) - distance;
     if (depth < 240) return;
     // Stay inside the last concrete ring, before the slotted canopy.
     const road = chunks.get(last).userData.road;
@@ -64,7 +92,7 @@ export function boreHaze(root) {
     );
     mesh.rotation.z = Math.atan2(-road[i + 3], road[i + 4]) + (sign > 0 ? Math.PI : 0);
     mesh.scale.y = tracks === 2 ? 11.93 : 5.94;
-    mesh.material.opacity = fade(depth, 240, 464) * (1 - fade(approach, 24, 160));
+    mesh.material.opacity = fade(depth, 240, 464) * strength(distance);
     mesh.visible = true;
   }
   return (chunks, shift, position, index, window) => {

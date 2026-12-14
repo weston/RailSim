@@ -45,7 +45,7 @@ async function inspect({ id, reverse, percent, keys, capture }) {
       register[key] = build;
     });
     register[key] = (plot, ...args) => {
-      const { at, moving } = plot;
+      const { at, moving, put } = plot;
       // A station or a tower behind the wheel cannot stand in for the
       // moving landmark. Keep those and the support structures in view.
       if (
@@ -58,6 +58,13 @@ async function inspect({ id, reverse, percent, keys, capture }) {
             update(node, ...params);
             node.position.x += 25000;
           });
+      } else if (key === 'falls') {
+        // Only the pale blue streams count. Keep the rocks, mist,
+        // trees and red footbridge in place across both frames.
+        plot.put = (type, color) => {
+          if (type === 'box' && (color & 255) > 160) return;
+          put(type, color);
+        };
       } else
         plot.at = (...offset) => {
           const frame = at(...offset);
@@ -69,6 +76,7 @@ async function inspect({ id, reverse, percent, keys, capture }) {
       } finally {
         plot.at = at;
         plot.moving = moving;
+        plot.put = put;
       }
     };
   }

@@ -51,7 +51,7 @@ export const moments = [
   [45, 'dunes', 73, 22],
   [46, 'koiShelters', 59, 32],
   [47, 'hamamatsu', 36, 47],
-  [48, 'falls', 26, 53],
+  [48, 'falls', 19, 54],
   [49, 'beamTrain', 75, 13],
   [50, 'flock', 37.5, 25.5],
 ];

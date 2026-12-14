@@ -44,9 +44,9 @@ export const west = {
   },
   48: { // Express via Shin-Kobe. A bright valley between Rokko tunnels.
     focus:.34, through:['nunobiki',33,'gorge'],
-    bends:[[13,1,7],[26,-9,0],[40,4,0],[46,9,-15],[58,-2,-8],[73,10,5],[85,1,-12]],
+    bends:[[13,-8,14],[21,-19,0],[45,18,0],[58,2,-15],[63,-2,-8],[74,7,5],[85,1,-12]],
     places:[[0,'city'],[8,'highTown'],[17,'tunnel'],[24,'nunobiki'],[43,'tunnel'],[52,'highTown'],[62,'heron'],[78,'cut'],[83,'river'],[90,'town']],
-    sights:[[13,'flyover'],[37,'falls',-1],[57,'flyover'],[74,'whiteHeron',-1],[86.5,'fujiSpan',1]],
+    sights:[[13,'flyover'],[33,'falls',-1],[57,'flyover'],[74,'whiteHeron',-1],[86.5,'fujiSpan',1]],
     meet:[39,'N700S'],
   },
   49: { // Tokuyama, Shin-Kanmon, Kokura's straddle-beam monorail and Hakata depot.

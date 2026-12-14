@@ -4,9 +4,9 @@
 import assert from 'node:assert/strict';
 import { withGame } from './route-browser.mjs';
 
-async function measure({ reverse, progress, view }) {
+async function measure({ id = 12, reverse, progress, view }) {
   const { Color } = await import('three');
-  await window.loadRide({ id: 12, train: 'E233', full: false, progress, reverse, sky: 0 });
+  await window.loadRide({ id, train: 'E233', full: false, progress, reverse, sky: 0 });
   const { core, scene, run, release } = window.benchmark;
   core.command('view', view);
   const camera = core.step(0, 0, 0, false, false, 0, 0).slice();
@@ -14,8 +14,9 @@ async function measure({ reverse, progress, view }) {
   state.shift = run;
   const renderer = window.benchmarkRenderer;
   const gl = renderer.getContext();
-  function draw() {
+  function draw(hidden) {
     scene.sync(state);
+    if (hidden) hidden.visible = false;
     scene.render(camera, 0, 0, 0, true);
     const w = gl.drawingBufferWidth,
       h = gl.drawingBufferHeight;
@@ -29,6 +30,27 @@ async function measure({ reverse, progress, view }) {
   let horizon = 0,
     changed = 0,
     drift = 0;
+  if (id === 48) {
+    // From the first exit the second bore lies across open air. Hide
+    // just its entry cell and count any dark silhouette against the sky.
+    const start = Math.floor(state.position / 160);
+    const far = run.profile.findIndex((cell, i) => i > start && cell[2] === 2 && run.profile[i - 1][2] !== 2);
+    const group = window.routeChunks.get(far);
+    if (!group?.visible) throw Error('Distant tunnel not loaded');
+    const probe = draw(group);
+    for (let i = 0; i < probe.length; i += 4) {
+      let lighter = 0,
+        noise = 0;
+      for (let j = i; j < i + 3; j++) {
+        lighter = Math.max(lighter, probe[j] - control[j]);
+        noise = Math.max(noise, Math.abs(snap[j] - control[j]));
+      }
+      if (noise > 8) drift++;
+      else if (lighter > 28) changed++;
+    }
+    release();
+    return { changed, drift, distance: far * 160 - state.position };
+  }
   renderer.render = function (layer, ...args) {
     if (this.getRenderTarget() && layer.children.some((m) => m.material?.defines?.HORIZON_PASS)) {
       const old = this.getClearColor(new Color()),
@@ -53,26 +75,42 @@ async function measure({ reverse, progress, view }) {
   }
   return { horizon, changed, drift, total: snap.length / 4 };
 }
-await withGame(async (page, check, browser) => {
-  if (browser.device === 'desktop') await page.setViewportSize({ width: 1280, height: 720 });
-  const failures = [];
-  let count = 0;
-  for (const reverse of [false, true])
-    for (const view of [1, 3])
-      for (const f of [0.32, 0.35, 0.39, 0.43, 0.46, 0.5, 0.56, 0.62, 0.67]) {
-        const spec = { reverse, view, progress: view === 1 ? f : 1 - f };
-        const result = await page.evaluate(measure, spec);
+await withGame(
+  async (page, check, browser) => {
+    if (browser.device === 'desktop') await page.setViewportSize({ width: 1280, height: 720 });
+    const failures = [];
+    let count = 0;
+    for (const reverse of [false, true])
+      for (const view of [1, 3])
+        for (const f of [0.32, 0.35, 0.39, 0.43, 0.46, 0.5, 0.56, 0.62, 0.67]) {
+          const spec = { reverse, view, progress: view === 1 ? f : 1 - f };
+          const result = await page.evaluate(measure, spec);
+          check();
+          const { horizon, changed, drift, total } = result;
+          if (process.env.DETAILS)
+            console.log(reverse ? 'back' : 'out', view, f, changed, drift, horizon, total);
+          if (
+            (f < 0.46 && changed > total * 0.000045 + drift) ||
+            (f > 0.6 && (horizon !== 1 || changed < total * 0.00019))
+          )
+            failures.push({ ...spec, ...result });
+          count++;
+        }
+    if (browser.device === 'phone') {
+      for (const progress of [0.17, 0.18, 0.19, 0.2, 0.24]) {
+        const result = await page.evaluate(measure, { id: 48, reverse: false, view: 1, progress });
         check();
-        const { horizon, changed, drift, total } = result;
-        if (process.env.DETAILS)
-          console.log(reverse ? 'back' : 'out', view, f, changed, drift, horizon, total);
-        if (
-          (f < 0.46 && changed > total * 0.000045 + drift) ||
-          (f > 0.6 && (horizon !== 1 || changed < total * 0.00019))
-        )
-          failures.push({ ...spec, ...result });
+        const { distance, changed, drift } = result;
+        // The compact view fades out by 560 m. The tunnel should emerge
+        // with its hillside once the cab is close enough to see both.
+        if (distance > 500 ? changed > drift + 10 : changed < 1000) failures.push({ progress, ...result });
+        if (process.env.DETAILS) console.log('valley', progress, Math.round(distance), changed, drift);
         count++;
       }
-  assert.deepEqual(failures, [], JSON.stringify(failures));
-  console.log(browser.device, count, 'bore and portal renders passed');
-}, true);
+    }
+    assert.deepEqual(failures, [], JSON.stringify(failures));
+    console.log(browser.device, count, 'bore and portal renders passed');
+  },
+  true,
+  true,
+);

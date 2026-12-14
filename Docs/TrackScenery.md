@@ -98,6 +98,12 @@ These are pass-through views. They do not add stops. The [survey](../Web/route-p
 
 The [platform checks](../Web/route-platform-checks.mjs) use both edges of the yellow strip from the WebAssembly meshes. They compare the height and distance to the rail across cells, in both directions, including a long train on a shorter saved ticket.
 
+## Shin-Kobe between the portals
+
+From Osaka, look right as the station comes into view. The taller stream tumbles down three ledges. From Okayama, the train looks up at the shorter drop across the same footpath. The [Nunobiki walk](https://www.city.kobe.lg.jp/d49614/kuyakusho/chuoku/shoukai/nunoichi/nunobikihiking.html) leads uphill from the station in real life. In this compressed valley, the two [falls and plunge pools](https://www.feel-kobe.jp/en/attractions/detail_1014.html) share a rocky outcrop next to the line.
+
+The [windscreen check](../Web/route-sight-checks.mjs) hides only the falling water. The spray, rocks and footbridges remain in view. The [portal check](../Web/route-bore-checks.mjs) also removes the far entrance in a test render, to check that the lining fades at the same distance as its hillside. Only the tunnel enclosing the train or immediately ahead or behind keeps its own dark haze.
+
 ## The Nara approach
 
 On Osaka → Nara, the last bend out of the Yamato gorge brings two groups of spotted deer into the cab window. A stag raises its head when a train draws near. On the return, watch the left fence as the line turns back to the river. The [Nara City deer photographs](https://narashikanko.or.jp/en/feature/deer) informed the spots, ears and forked antlers. The path of [Kasugataisha stone lanterns](https://narashikanko.or.jp/en/spot/detail_10058.html) runs behind the deer. This short ride brings the park and its festival lights up to the line. In Nara the [park is a walk from the station](https://www.japan.travel/en/spot/ma_150/).

@@ -23,6 +23,7 @@ const track = [
   [31, 21, 37, 'The airport express peels away at Hineno'],
   [41, 44.5, 47, 'Nabeshima on the open span at Seto'],
   [47, 36, 51, 'Two railways at Hamamatsu'],
+  [48, 22, 36, 'The waterfall at the Shin-Kobe exit'],
   [3, 85, 88, 'The lines spread apart before the platform'],
 ];
 // Driver goes out, Outside takes the return. Each percentage is
