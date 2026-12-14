@@ -33,7 +33,7 @@ struct Model {
 };
 enum class Car { Lead, Coach, Tail };
 inline bool movingController(const Spec& s,Car role){
-    return (s.suburban() && role!=Car::Coach) || (s.steam() && role==Car::Lead);
+    return ((s.suburban() || s.metro()) && role!=Car::Coach) || (s.steam() && role==Car::Lead);
 }
 inline Car roleOf(const Spec& s,int i){
     return i==0?Car::Lead:i==s.cars-1?Car::Tail:Car::Coach;
@@ -102,11 +102,13 @@ Model buildPointer(const Spec& s);
 void instrumentFace(Model&,V center,double radius,double u,double v,double pixels);
 inline double deskRise(const Spec& s){
     if(s.series==Series::GSE || s.series==Series::VSE)return s.cabRise()-.134;
-    if(s.suburban())return -.177;
+    if(s.suburban() || s.metro())return -.177;
     return s.cabRise()-(s.category()==Group::Local?.124:s.series==Series::Rapit?.157:0.);
 }
 inline double meterOffset(const Spec& s){
     if(s.suburban())return .592;
+    if(s.metro())return .728;
+    if(s.series==Series::JR205)return .747;
     if(s.series==Series::JNR103 || s.series==Series::KiHa40)return .797*1.65/s.halfWidth();
     // Keep the analogue dial below the driver's line of sight in portrait.
     if(s.conventional() && s.category()!=Group::Local && !s.steam() &&

@@ -161,12 +161,11 @@ export function createRideHud() {
             : 'ready';
     }
   }
-  // The low-mounted speedometer in the steam cab sits directly above
-  // the driving buttons. Measure the dock (including iOS safe area) once
-  // when the layout changes, never on the per-frame speed update.
+  // Keep the dials above the driving buttons. Measure the dock and iOS
+  // safe area on layout changes, never on the per-frame speed update.
   let dock, width, height, space;
   function insets(s) {
-    if (s.view !== 1 || !s.design.steam) return [0, 0];
+    if (s.view !== 1) return [0, 0];
     const controls = $('rr-bottom');
     if (!controls) return [0, 0];
     if (controls !== dock || width !== innerWidth || height !== innerHeight) {

@@ -31,6 +31,37 @@ async function daylight() {
   return map;
 }
 
+// This transform is fixed to the viewport and the selected cab. It must
+// not change as speed, wheel pose or the driver's gaze change.
+export function frameView(camera, latest, fov, width, height, left, bottom) {
+  camera.aspect = width / height;
+  const viewWidth = Math.max(width - left, 1),
+    viewHeight = Math.max(height - bottom, 1);
+  const aspect = Math.max(0.69, Math.min(viewWidth / viewHeight, 2.1));
+  let halfHeight = (Math.tan((fov * Math.PI) / 360) / aspect) * (height / viewHeight);
+  if (latest.shift?.trip && latest.view === 1) {
+    // A low speedometer needs space over the dock in landscape. On a
+    // narrow phone, keep the monitor or both ends of the scale in shot.
+    const code = latest.shift.code;
+    let min = bottom ? 0.51 : 0;
+    let max = 0.52;
+    if (latest.design.steam) {
+      min = bottom ? 0.55 : 0.48;
+      max = Math.max(max, min);
+    } else if (code === 'E233' || code === 'E235') {
+      max = T.MathUtils.clamp((0.189 * height) / width, 0.423, 0.51);
+    } else if (code === '0' || code === '100' || code === '200') {
+      max = T.MathUtils.clamp((0.255 * height) / width, 0.52, 0.65);
+    }
+    halfHeight = Math.min(max, Math.max(min, halfHeight));
+  }
+  camera.fov = (360 * Math.atan(halfHeight)) / Math.PI;
+  camera.updateProjectionMatrix();
+  camera.projectionMatrix.elements[8] -= left / width;
+  camera.projectionMatrix.elements[9] -= bottom / height;
+  camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+}
+
 // The simulation is right-handed with Z up. Rotate the entire railway once,
 // keeping carriage transforms and interleaved vertex buffers in native space.
 export async function createScene(canvas, core, catalog, progress, initial) {
@@ -605,34 +636,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
     const lift = crossing.camera(camera, latest);
     camera.position.y += lift;
     camera.lookAt(tx, tz + lift, -ty);
-    camera.aspect = width / height;
-    const viewWidth = Math.max(width - left, 1),
-      viewHeight = Math.max(height - bottom, 1);
-    const aspect = Math.max(0.69, Math.min(viewWidth / viewHeight, 2.1));
-    // In portrait the roof and the driver's legs used to take up most
-    // of the image. Limit the vertical field on short rides.
-    const driver = latest.shift?.trip && latest.view === 1;
-    const commuter = driver && (latest.shift.code === 'E233' || latest.shift.code === 'E235');
-    const steamCab = driver && latest.design.steam;
-    // In portrait fit the whole left monitor between the phone edges.
-    const max = !driver
-      ? Infinity
-      : commuter
-        ? T.MathUtils.clamp((0.189 * height) / width, 0.423, 0.51)
-        : 0.52;
-    const halfHeight = T.MathUtils.clamp(
-      (Math.tan((fov * Math.PI) / 360) / aspect) * (height / viewHeight),
-      steamCab ? 0.48 : 0,
-      max,
-    );
-    camera.fov = (360 * Math.atan(halfHeight)) / Math.PI;
-    camera.updateProjectionMatrix();
-    camera.projectionMatrix.elements[8] -= left / width;
-    camera.projectionMatrix.elements[9] -= bottom / height;
-    // Leave space for the driving buttons when the phone turns sideways.
-    if (commuter && !bottom)
-      camera.projectionMatrix.elements[9] -= 0.148 * T.MathUtils.smoothstep(width / height, 1.65, 2.13);
-    camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+    frameView(camera, latest, fov, width, height, left, bottom);
 
     // Keep the shadow volume near the viewer, including when driving the return cab.
     const distance = Math.hypot(x - tx, y - ty, z - tz);

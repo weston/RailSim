@@ -170,7 +170,7 @@ static void checkInstruments(){
         // Each lower or raised instrument panel takes its needle with it.
         assert((center*(1./192.)-speedDial(spec)-V{.006,0,0}).norm()<.0001);
     }
-    for(auto type:{Series::E233,Series::E235}){
+    for(auto type:{Series::E233,Series::E235,Series::Ginza,Series::Osaka}){
         auto s=ridePreset(type);
         auto handle=masterHandle(s);
         checkMesh(handle);
@@ -181,6 +181,15 @@ static void checkInstruments(){
                 auto deck=buildCar(s,car,{.movingHandle=true});
                 assert(deck.triangles()+handle.triangles()==buildCar(s,car).triangles());
                 auto dial=pointerPosition(s,0,rear);
+                V centre{};
+                int rim=0;
+                for(auto v:deck.meshes.at(Panel).vertices){
+                    if(v.u<.75)continue;
+                    centre=centre+V{v.x,v.y,v.z};
+                    rim++;
+                }
+                assert(rim==192);
+                assert((centre*(1./rim)-dial-V{rear?-.006:.006,0,0}).norm()<.0001);
                 for(double a:{-1.35,-.2,0.,.3,1.3}){
                     auto lever=handleFrame(s,{.acceleration=a,.door=0},rear);
                     assert(std::abs(lever.forward.cross(lever.left).z-lever.up.z)<1.e-8);
@@ -193,7 +202,7 @@ static void checkInstruments(){
             }
         }
     }
-    for(auto type:{Series::JNR103,Series::JNR201,Series::KiHa40,Series::DD51}){
+    for(auto type:{Series::JNR103,Series::JNR201,Series::JR205,Series::KiHa40,Series::DD51}){
         auto spec=preset(type);
         assert(!linearSpeedometer(spec));
         auto cab=buildCar(spec,Car::Lead);
@@ -216,9 +225,9 @@ static void checkInstruments(){
         assert(speedPoints==192);
         assert((sum*(1./192.)-speedDial(spec)-V{.0063,0,0}).norm()<.0001);
         assert(cardPoints==(type==Series::KiHa40?0:16));
-        assert(tiles[0]==192 && tiles[1]==192);
+        assert(tiles[0]==192 && tiles[1]==(type==Series::JR205?0:192));
         assert(tiles[2]==(type==Series::JNR201?192:0));
-        assert(tiles[3]==(spec.commuter()?192:0));
+        assert(tiles[3]==(type==Series::JNR103 || type==Series::JNR201?192:0));
         assert(tiles[4]==(spec.commuter()?0:192));
     }
     // All three raked displays face the same driver, but the outer

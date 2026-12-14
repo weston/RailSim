@@ -103,6 +103,7 @@ struct Spec {
     bool conventional()const{return category()!=Group::Bullet;}
     bool commuter()const{return category()==Group::Local && series!=Series::KiHa40;}
     bool suburban()const{return series==Series::E233 || series==Series::E235;}
+    bool metro()const{return series==Series::Ginza || series==Series::Osaka;}
     bool steam()const{return category()==Group::Steam;}
     bool freight()const{return category()==Group::Freight;}
     bool locomotive()const{return steam() || freight() || series==Series::SevenStars;}

@@ -7,7 +7,7 @@ export function instrumentPanel(renderer) {
   const panelCanvas = paintPanel(document.createElement('canvas'));
   const instruments = new T.CanvasTexture(panelCanvas);
   const labels = ['code', 'auto', 'cars', 'open', 'freight', 'manifest', 'from', 'to', 'km'];
-  const analogue = new Set(['0', '100', '200', '103', '201', 'KiHa40', 'DD51']);
+  const analogue = new Set(['0', '100', '200', '103', '201', '205', 'KiHa40', 'DD51']);
   const meterOffset = new T.Vector2(256, 240);
   instruments.colorSpace = T.SRGBColorSpace;
   instruments.flipY = false;

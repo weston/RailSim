@@ -10,10 +10,12 @@ export async function rideSpeeds(page, engine) {
     const { carriageSigns } = await import('./side-boards.js');
     const { fittingBatches } = await import('./coach.js');
     const { underground } = await import('./underground.js');
-    const { Group, Matrix4, MeshStandardMaterial, Vector3 } = await import('three');
+    const { Group, Matrix4, MeshStandardMaterial, PerspectiveCamera, Vector3 } = await import('three');
+    const { frameView } = await import('./scene.js');
     const core = await (await import('./core.mjs')).default();
     const { models } = core.catalogue();
     const { paintPanel } = await import('./instruments.js');
+    const oneHandle = new Set(['E233', 'E235', 'G1000', 'OM400']);
     const desk = {
       code: 'DD51',
       speed: 47,
@@ -120,6 +122,39 @@ export async function rideSpeeds(page, engine) {
           throw Error('Cab speed strip disagrees with ' + m.code + ' at ' + motion[2] + ' m/s');
       }
       if (linear) checkSlider();
+      // Use the shipped camera, the first bogie-aligned car and the actual
+      // needle pivot. Include both endpoints of a horizontal speed strip.
+      const pose = core.step(0, 0, 0, false, false, 0, 0).slice();
+      const camera = new PerspectiveCamera(50, 1, 0.035, 1650);
+      camera.position.fromArray(pose);
+      camera.up.fromArray(pose, 7);
+      camera.lookAt(...pose.slice(3, 6));
+      camera.updateMatrixWorld();
+      const frame = new Matrix4().fromArray(frames, 3);
+      const center = new Vector3().fromArray(frames, 3 + cars[0].parts.length * 16 + 12);
+      const extent = linear ? 0.076 : m.code === 'E233' || m.code === 'E235' ? 0.108 : 0.135;
+      const point = (y, z) => new Vector3(0, y, z).add(center).applyMatrix4(frame).project(camera);
+      // The bottom inset includes the safe area and 10 px of clearance.
+      for (const [w, h, inset] of [
+        [320, 568, 123],
+        [568, 320, 86],
+        [375, 886, 152],
+        [390, 844, 149],
+        [844, 390, 87],
+        [916, 414, 98],
+        [768, 1024, 111],
+        [1024, 768, 111],
+        [1360, 820, 109],
+      ]) {
+        frameView(camera, { view: 1, shift: run, design }, pose[6], w, h, 0, inset);
+        if (
+          point(linear ? 0.027 : extent, 0).x < -0.98 ||
+          point(linear ? -0.564 : -extent, 0).x > 0.98 ||
+          point(0, extent).y > 0.25 ||
+          point(0, -extent).y < (2 * inset) / h - 1
+        )
+          throw Error('Instrument obscured in ' + m.code + ' at ' + w + 'x' + h);
+      }
       for (const [n, car] of cars.entries()) {
         if (Math.abs(frames[offset + 12] - frames[15] + pitch * n) > 0.001)
           throw Error('Misplaced car ' + (n + 1) + ' on ' + m.code);
@@ -195,7 +230,7 @@ export async function rideSpeeds(page, engine) {
         )
           throw Error('Steam regulator did not move about its hinge on ' + expected.code);
       }
-      if (expected.code === 'E233' || expected.code === 'E235') {
+      if (oneHandle.has(expected.code)) {
         for (const dial of [...pointers]) {
           const handle = dial - 16;
           pointers.add(handle);
@@ -293,7 +328,7 @@ export async function rideSpeeds(page, engine) {
         throw Error('Showroom changed a parked ' + m.code);
       const hauled = (m.freight && m.code !== 'M250') || m.code === 'Stars' || m.family === 1;
       const rearPanels = m.freight ? 0 : m.family === 0 && !['E1', 'E4'].includes(m.code) ? 1 : 2;
-      const handle = m.code === 'E233' || m.code === 'E235';
+      const handle = oneHandle.has(m.code);
       if (cars.at(-1).parts.length !== (hauled ? 4 : 5 + rearPanels + Number(handle)))
         throw Error('Unexpected equipment on the final wagon of ' + m.code);
       if (m.family === 0) {
@@ -344,6 +379,6 @@ export async function rideSpeeds(page, engine) {
   }
   console.log(
     engine,
-    'all 50 formations, independent showroom poses, speed limits, distance integration, resume and station stops passed',
+    'all 50 formations, cab clearance at nine sizes, showroom poses, speed limits, distance integration, resume and station stops passed',
   );
 }

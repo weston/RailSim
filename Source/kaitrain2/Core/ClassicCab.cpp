@@ -1,4 +1,5 @@
 #include "Geometry.h"
+#include "CabDetail.h"
 namespace rail {
 namespace {
 void legend(Model& m,V at,int label,double width=.061){
@@ -225,6 +226,41 @@ void radio(Model& m,V p){
     m.box(Alloy,p+V{-.128,-.059,.035},{.013,.076,.027});
     for(double y:{-.059,-.127})rotary(m,p+V{-.129,y,-.023},false);
 }
+
+// Twin square meter plates and a shallow green cowl. Keep the loose
+// working card on a separate easel to the right of the needles.
+void urbanDesk(Model& m,double x,double y){
+    V p{x+.949,y,2.736};
+    circularMeter(m,p);
+    dial(m,p+V{-.01,-.323,0},.124,0);
+    for(double dy:{0.,-.323}){
+        m.box(Rubber,p+V{.064,dy,0},{.079,.289,.281});
+        for(int a:{-1,1})for(int b:{-1,1})
+            screw(m,p+V{.024,dy+a*.128,b*.123});
+    }
+    m.box(CabGreen,p+V{.107,-.011,.012},{.11,1.254,.416});
+    visor(m,CabGreen,p+V{-.073,-.011,.022},.627,.245,.217);
+    for(int bank=0;bank<2;bank++){
+        V q=p+V{.019,.305-bank*.556,.169};
+        m.box(Iron,q,{.024,.52,.054});
+        for(int i=-4;i<=4;i++)m.box(i==2-bank?Display:i==-3?Carmine:Seal,
+            q+V{-.013,.052*i,0},{.009,.034,.037});
+    }
+    m.box(Rubber,p+V{.04,.386,-.011},{.043,.163,.241});
+    for(int k=0;k<5;k++){
+        V q=p+V{.015,.416,.072-.042*k};
+        m.box(k==1?Yellow:Iron,q,{.01,.043,.031});
+        m.box(k==4?Display:Iron,q-V{0,.062,0},{.01,.043,.031});
+    }
+    for(int k:{-1,1})rotary(m,p+V{.038,.211,k*.069},k>0);
+    schedule(m,{x+.933,-.164,2.729},.354);
+    radio(m,{x+1.035,-.468,2.722});
+    desk::callSet(m,{x+.912,1.454,2.507},true);
+    stand(m,{x+.693,.282,2.571},CabGreen,false);
+    lever(m,x+.735,1.118,.172,-.106,Rubber);
+    desk::keys(m,{x+.824,.692,2.516},5,true);
+    for(int k=0;k<3;k++)rotary(m,{x+.707,.583+.083*k,2.459},k!=2);
+}
 }
 
 // Older suburban cabs use a narrow cluster with a separate timetable
@@ -238,6 +274,12 @@ void vintageDesk(Model& m,const Spec& spec){
     m.box(paint,{x+1.203,0,2.683},{.388,2.68,.421});
     m.box(paint,{x+1.102,0,2.458},{.779,2.697,.106});
     m.box(Rubber,{x+.727,0,2.466},{.047,2.714,.081});
+    if(type==Series::JR205){
+        m.box(paint,{x+1.266,0,2.939},{.414,2.715,.056});
+        m.box(Seal,{x+1.266,0,2.971},{.414,2.715,.01});
+        urbanDesk(m,x,y);
+        return;
+    }
     m.box(paint,{x+1.196,0,2.898},{.539,2.715,.051});
     m.box(Seal,{x+1.196,0,2.925},{.54,2.715,.011});
     m.box(Alloy,{x+.918,0,2.901},{.024,2.701,.016});

@@ -29,4 +29,14 @@ void powerCab(Model&,const Spec&,bool rear);
 V suburbanPoint(Series,double y,double z,double depth);
 void crewDoor(Model&,const Spec&,int side,V(*edge)(Series,double,double,double));
 void destination(Model&,const char*,double x,double z,double cell,double y=0.);
+namespace desk {
+Frame plane(V center,double yaw=0.,double rake=0.);
+// Instrument atlas order is speed, route and consist.
+void screen(Model&,const Frame&,int index,double width,bool narrow=false,bool covered=false);
+void callSet(Model&,V anchor,bool light);
+void masterStand(Model&,V base,Surface paint);
+void keys(Model&,V center,int n,bool dark=false);
+void indicator(Model&,V point,Surface color);
+void metro(Model&,const Spec&);
+}
 }
