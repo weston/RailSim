@@ -37,6 +37,16 @@ void callSet(Model&,V anchor,bool light);
 void masterStand(Model&,V base,Surface paint);
 void keys(Model&,V center,int n,bool dark=false);
 void indicator(Model&,V point,Surface color);
+void dial(Model&,V center,double radius,int type);
+void visor(Model&,Surface,V center,double halfWidth,double depth,double halfHeight);
+void circularMeter(Model&,V center);
+void schedule(Model&,V center,double width);
+void rotary(Model&,V at,bool on);
+// Pivot height and reach relative to the speedometer. Lateral position
+// is measured from the unscaled centreline like the rest of the desk.
+V pivot(const Spec&,int index);
+Model freightHandle(const Spec&,int index);
+void freight(Model&,const Spec&);
 void metro(Model&,const Spec&);
 }
 }

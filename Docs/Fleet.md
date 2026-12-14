@@ -53,6 +53,8 @@ The 103, 201 and KiHa 40 have four, five and three dials respectively in front o
 
 Try **Cab** on an E5, a 500 Series and an N700S. Look down to compare the controllers and the sweep of the console. The 923 has a bank of seven indicators, one for each car. The 800 has wood trim. These desks share a large round speedometer and three displays for readability. Their instruments and layouts are adaptations for the game.
 
+Try the **EF210** or **EH500** in **Cab**. Drag the slider from left to right. One handle releases the brake before the other applies power. In a ride, the handles follow acceleration and braking. The M250 has one combined handle and matching driving cabs at both ends. The vertical meters show estimates of current, voltage and air pressure in the browser. They’re there to watch as you drive.
+
 ## Shinkansen lengths
 
 ![A 16-car N700S leaving a tunnel on the Tokaido Shinkansen in Fly view](Captures/N700S-Tokaido.jpg)

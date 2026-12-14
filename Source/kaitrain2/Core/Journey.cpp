@@ -206,6 +206,7 @@ void Journey::change(View target){
     if(target==View::Seat){yaw=train.freight()?.786:1.31;tilt=-.025;}
     if(target==View::Driver)tilt=train.steam()?-.172:train.suburban()||train.metro()?-.186:
         train.series==Series::JR205?-.184:
+        train.powerDesk()?-.154:
         train.series==Series::KiHa40||train.series==Series::JNR103||train.series==Series::JNR201?-.157:
         train.category()==Group::Local?-.117:-.092;
     if(target==View::Walk && !onboard){yaw=-2.58;tilt=-.04;}

@@ -90,7 +90,7 @@ void metro(Model& m,const Spec& spec){
     m.box(enamel,face+V{-.118,-.026,-.217},{.545,1.602,.082});
     m.box(Rubber,face+V{-.368,-.026,-.243},{.056,1.616,.052});
     m.box(Silver,face+V{-.39,-.026,-.199},{.004,1.566,.008});
-    masterStand(m,face+V{-.27,0,-.157},tokyo?CabGreen:Console);
+    masterStand(m,face+V{0,-face.y,0}+pivot(spec,0),tokyo?CabGreen:Console);
     screen(m,plane(face+V{-.009,.387,0},0,tokyo?.224:.122),0,.439,true);
     m.box(Iron,face+V{.013,.683,.003},{.083,.117,.317});
     for(int i=-2;i<=2;i++)indicator(m,face+V{-.033,.683,.057*i},i==2?Yellow:i==0?Display:Seal);

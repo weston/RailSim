@@ -449,6 +449,11 @@ void cockpit(Model& m,const Spec& spec) {
         seat(m,-spec.nose()-.023,meterOffset(spec));
         return;
     }
+    if(spec.powerDesk()){
+        desk::freight(m,spec);
+        seat(m,-spec.nose()-.012,meterOffset(spec));
+        return;
+    }
     const bool upstairs=spec.series==Series::VSE || spec.series==Series::GSE;
     const bool touring=spec.scenic() || spec.series==Series::Sunrise || spec.series==Series::E259;
     double L=spec.nose(),rise=deskRise(spec);
@@ -539,7 +544,7 @@ void cockpit(Model& m,const Spec& spec) {
             }
         }
         m.box(Seal,{-L+.824,.213,2.481},{.16,.338,.012});
-        m.decal(Panel,{-L+.887,.377,2.488},{-L+.764,.377,2.488},{-L+.764,.05,2.488},{-L+.887,.05,2.488},.001,240./512.,.249,309./512.);
+        m.decal(Panel,{-L+.887,.377,2.488},{-L+.764,.377,2.488},{-L+.764,.05,2.488},{-L+.887,.05,2.488},.001,240./512.,.159,309./512.);
         m.box(Rubber,{-L+.621,0,2.465},{.057,2.394,.072});
         m.box(Silver,{-L+.649,0,2.486},{.008,2.386,.009});
     }
@@ -1072,7 +1077,7 @@ Model buildCar(Spec spec,Car role,CarBuild options){
         if(role==Car::Lead && spec.locomotive())(*doors)[0]=buildDoor(spec);
     }
     if(role==Car::Lead && spec.steam())return buildSteam(spec,movingHandle);
-    if(role==Car::Tail && spec.locomotive() && !(oneWay && spec.series==Series::M250))spec.noseCm=260;
+    if(role==Car::Tail)spec.noseCm=spec.rearNoseCm();
     Model m;
     const bool driving=drivingCab(spec,role,oneWay);
     const bool observation=role==Car::Tail && !driving && !spec.freight();
@@ -1292,8 +1297,8 @@ Model buildCar(Spec spec,Car role,CarBuild options){
         }
     }
     sizeBody(m,spec);
-    if(driving && movingController(spec,role) && !movingHandle)
-        m.mount(masterHandle(spec),handleFrame(spec,Motion{},false));
+    if(driving && !movingHandle)for(int j=0;j<controllerCount(spec,role);j++)
+        m.mount(masterHandle(spec,j),handleFrame(spec,Motion{},false,j));
     if(!spec.conventional())openWheelWells(m,spec);
     if(seats)for(auto& seat:*seats){
         seat.position.y*=spec.halfWidth()/1.65;

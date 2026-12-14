@@ -106,6 +106,8 @@ struct Spec {
     bool metro()const{return series==Series::Ginza || series==Series::Osaka;}
     bool steam()const{return category()==Group::Steam;}
     bool freight()const{return category()==Group::Freight;}
+    bool powerDesk()const{return series==Series::EF210 || series==Series::EH500 ||
+                                 series==Series::M250 || series==Series::SevenStars;}
     bool locomotive()const{return steam() || freight() || series==Series::SevenStars;}
     bool maxSeries()const{return series==Series::MaxE4 || series==Series::MaxE1;}
     bool splitLevel()const{return maxSeries() || series==Series::Sunrise || series==Series::Bullet100;}
@@ -136,8 +138,10 @@ struct Spec {
         if(series==Series::DD51 || series==Series::Hinotori || series==Series::Rapit || series==Series::ShikiShima)return .23;
         return 0.;
     }
-    // A short driving trailer faces the return direction on locomotive-hauled sets.
-    double rearNose()const{return locomotive()?2.6:nose();}
+    // Locomotive-hauled sets have a short driving trailer. The M250 has
+    // a matching powered cab at both ends, including on the shuttle.
+    int rearNoseCm()const{return locomotive() && series!=Series::M250?260:noseCm;}
+    double rearNose()const{return rearNoseCm()*.01;}
     double roof()const{return series==Series::MaxE1?4.46:series==Series::MaxE4?4.37:3.81+cabRise();}
     double halfWidth()const{return type().halfWidth;}
     double length()const{return type().length;}

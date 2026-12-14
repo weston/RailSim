@@ -230,6 +230,48 @@ static void checkInstruments(){
         assert(tiles[3]==(type==Series::JNR103 || type==Series::JNR201?192:0));
         assert(tiles[4]==(spec.commuter()?0:192));
     }
+    for(auto type:{Series::M250,Series::EF210,Series::EH500,Series::SevenStars}){
+        auto s=ridePreset(type);
+        const bool pair=type!=Series::M250;
+        for(int length:{s.minNose(),s.noseCm,s.maxNose()}){
+            s.noseCm=length;
+            assert(s.rearNoseCm()==(pair?260:length));
+            for(bool rear:{false,true}){
+                Car role=rear?Car::Tail:Car::Lead;
+                auto cab=buildCar(s,role,{.movingHandle=true});
+                auto total=cab.triangles();
+                int count=controllerCount(s,role);
+                assert(count==(pair?2:1));
+                for(int j=0;j<count;j++){
+                    const auto grip=masterHandle(s,j);
+                    checkMesh(grip);
+                    total+=grip.triangles();
+                    auto throttle=handleFrame(s,{.acceleration=1.,.door=0.},rear,j);
+                    auto brake=handleFrame(s,{.acceleration=-1.,.door=0.},rear,j);
+                    assert((throttle.origin-brake.origin).norm()<1.e-8);
+                    double facing=rear?-1.:1.;
+                    assert((throttle.up.x*facing<0)==(j==0));
+                    assert((brake.up.x*facing>0)==(!pair || j==1));
+                }
+                assert(total==buildCar(s,role).triangles());
+                // The rear pointer used to sit 1.15 m in front of the M250
+                // dial because it inherited a locomotive trailer length.
+                for(bool through:{false,true}){
+                    if(!drivingCab(s,role,through))continue;
+                    auto unit=buildCar(s,role,{.oneWay=through});
+                    V center{};
+                    int n=0;
+                    for(auto v:unit.meshes.at(Panel).vertices){
+                        if(v.v*512.<=311 || std::abs(v.u*1024.-418.)>96)continue;
+                        center=center+V{v.x,v.y,v.z};
+                        n++;
+                    }
+                    assert(n==192);
+                    assert((center*(1./n)-pointerPosition(s,0,rear)-V{rear?-.0063:.0063,0,0}).norm()<.0001);
+                }
+            }
+        }
+    }
     // All three raked displays face the same driver, but the outer
     // screens wrap around the seat. Changing nose length must move
     // all of the controls and the speed pointer with the seated eye.

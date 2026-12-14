@@ -59,6 +59,10 @@ The newer Shinkansen consoles draw on views of the [E5 driving desk](https://f.h
 
 The [JR 205](https://commons.wikimedia.org/wiki/File:JR-East_205-0_Tc204-130_Controler.jpg) inspired the folded green hood, separate meter plates and two controllers. The [Ginza 1000](https://commons.wikimedia.org/wiki/File:Tokyo-Metro-Series1000_Cab.jpg) and [Osaka 400](https://commons.wikimedia.org/wiki/File:Osaka-Metro_Series400-409-07_Cab.jpg) informed the monitor layouts, microphone, telephone and right-hand console. The game adds an analogue speedometer to both subway cabs. All geometry and display textures are original. The photos are reference links only.
 
+## Freight controls
+
+The original locomotive desks use [EF210 cab photography](https://commons.wikimedia.org/wiki/File:EF210_COCKPIT.jpg), [an EH500 open day](https://citroencx.seesaa.net/article/200906article_5.html) and [Rail Magazine’s M250 cab view](https://rail.hobidas.com/feature/539261/) for dial spacing, switches, hand grips and console outlines. The Seven Stars loco uses a game interpretation with extra wood and brass. Lever movement and auxiliary meter readings are visual approximations derived from motion. The references are linked for comparison. No photo pixels are included.
+
 ## Steam cabs
 
 The speedometer, pressure gauges, valves, regulator, side windows, seats and fire doors are original geometry. The layout draws on [Machida’s D51 862 diagram](https://kosodate-machida.tokyo.jp/material/files/group/6/D51P2-3.pdf), the [D51 452 cab](https://commons.wikimedia.org/wiki/File:D51_452_cab.jpg) and [8620 at Ome](https://asbalcony.com/railway-oume-8620/). The browser draws the embers and warm light on the metal procedurally. The photos and diagram are reference material only.

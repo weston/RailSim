@@ -1,7 +1,7 @@
 #include "Geometry.h"
 #include "CabDetail.h"
 namespace rail {
-namespace {
+namespace desk {
 void legend(Model& m,V at,int label,double width=.061){
     V dy{0,width*.5,0},dz{0,0,width*.171};
     m.decal(Panel,at+dy+dz,at+dy-dz,at-dy-dz,at-dy+dz,
@@ -87,6 +87,7 @@ void lever(Model& m,double x,double y,double h,double rake,Surface tip){
 }
 }
 void classicDesk(Model& m,const Spec& spec){
+    using namespace desk;
     const bool first=spec.series==Series::Zero;
     const Surface paint=first?CabTurquoise:spec.series==Series::Bullet100?Iron:Seal;
     double x=-spec.nose(),y=meterOffset(spec);
@@ -153,7 +154,7 @@ void classicDesk(Model& m,const Spec& spec){
             {x+.852,y-.061,2.494},{x+.904,y-.061,2.494},624./1024.,244./512.,759./1024.,305./512.);
 }
 
-namespace {
+namespace desk {
 // Inside the black instrument surround of a 103. The edges roll over the
 // front plate and continue into the demister shelf under the windscreen.
 void visor(Model& m,Surface finish,V p,double half,double depth,double h){
@@ -266,6 +267,7 @@ void urbanDesk(Model& m,double x,double y){
 // Older suburban cabs use a narrow cluster with a separate timetable
 // holder. The DD51 puts the two brake gauges to the left of its speed dial.
 void vintageDesk(Model& m,const Spec& spec){
+    using namespace desk;
     auto type=spec.series;
     bool diesel=type==Series::DD51,local=type==Series::KiHa40;
     bool early=type==Series::JNR103;

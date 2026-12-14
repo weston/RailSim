@@ -179,7 +179,7 @@ void bulletDesk(Model& m,const Spec& spec){
     lever(desk,.681,-.144,false,!layout.eastern,grips);
     desk.box(Seal,{.759,.218,2.484},{.115,.306,.008});
     desk.decal(Panel,{.811,.367,2.489},{.707,.367,2.489},{.707,.069,2.489},{.811,.069,2.489},
-               .003,242./512.,.243,307./512.);
+               .003,242./512.,.159,307./512.);
     // Pair of spring-loaded selectors.
     for(double y:{.05,.382}){
         desk.tube(Alloy,{.816,y,2.478},{.816,y,2.49},.025,16);

@@ -58,8 +58,10 @@ namespace {
 FVector ToUE(rail::V P) {return FVector(P.x*100.,-P.y*100.,P.z*100.);}
 void MoveHandles(const TArray<UProceduralMeshComponent*>& Handles,const rail::Spec& S,const rail::Motion& Run)
 {
+    const int32 Count=rail::controllerCount(S,rail::Car::Lead);
+    if(!Count)return;
     for(int32 I=0;I<Handles.Num();I++){
-        const auto Pose=rail::handleFrame(S,Run,I!=0);
+        const auto Pose=rail::handleFrame(S,Run,I>=Count,I%Count);
         Handles[I]->SetRelativeLocationAndRotation(ToUE(Pose.origin),ToUE(Pose.forward).Rotation());
     }
 }
@@ -240,8 +242,8 @@ void ARailPawn::Rebuild()
         rail::Doors Panels;
         auto* Car=RenderModel(this,RootComponent,rail::buildCar(S,Kind,{.doors=&Panels,.movingHandle=true}),Surfaces);
         Cars.Add(Car);
-        if(rail::movingController(S,Kind))
-            State->Handles.Add(RenderModel(this,Car,rail::masterHandle(S),Surfaces));
+        for(int J=0;J<rail::controllerCount(S,Kind);J++)
+            State->Handles.Add(RenderModel(this,Car,rail::masterHandle(S,J),Surfaces));
         for(int J=0;J<rail::doorGroups(S,Kind);J++)
             DoorPanels.Add(RenderModel(this,Car,Panels[J],Surfaces));
         for(const auto& Piece:rail::mechanism(S,Kind))
@@ -299,8 +301,8 @@ void ARailPawn::Services()
                 rail::Doors Panels;
                 auto* Car=RenderModel(this,RootComponent,rail::buildCar(S,Kind,{.doors=&Panels,.movingHandle=true}),Finish);
                 Parts.Bodies.Add(Car);
-                if(rail::movingController(S,Kind))
-                    Parts.Handles.Add(RenderModel(this,Car,rail::masterHandle(S),Finish));
+                for(int J=0;J<rail::controllerCount(S,Kind);J++)
+                    Parts.Handles.Add(RenderModel(this,Car,rail::masterHandle(S,J),Finish));
                 for(int J=0;J<rail::doorGroups(S,Kind);J++)
                     Parts.DoorPanels.Add(RenderModel(this,Car,Panels[J],Finish));
                 for(const auto& Piece:rail::mechanism(S,Kind))

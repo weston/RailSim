@@ -426,7 +426,8 @@ val formation(const Spec& s,Assembly& train,Stage stage){
                                     .oneWay=oneWay,.doors=&doors,.movingHandle=true});
         for(int j=0;j<doorGroups(s,role);j++)moving.set(index++,mesh(doors[j],true));
         if (drivingCab(s,role,oneWay)){
-            if(movingController(s,role))moving.set(index++,mesh(masterHandle(s),true));
+            for(int j=0;j<controllerCount(s,role);j++)
+                moving.set(index++,mesh(masterHandle(s,j),true));
             moving.set(index++,mesh(buildPointer(s),true));
         }
         auto item=object({{"body",mesh(body,true)},{"parts",moving},
@@ -492,7 +493,7 @@ void movingFrames(Assembly& train,const Spec& s,int i,const Motion& run,bool one
     for (auto& part:train.gear[int(role)]) train.frame(part.pose(run.position));
     for(int j=0;j<doorGroups(s,role);j++)train.frame({doorPosition(s,run.door,j,role)});
     if (!drivingCab(s,role,oneWay)) return;
-    if(movingController(s,role))train.frame(handleFrame(s,run,i!=0));
+    for(int j=0;j<controllerCount(s,role);j++)train.frame(handleFrame(s,run,i!=0,j));
     V dial=pointerPosition(s,run.speed,i!=0);
     double sign=i?-1.:1.,angle=-speedAngle(run.speed,s);
     train.frame({dial,{sign,0,0},{0,sign*std::cos(angle),std::sin(angle)},
@@ -531,7 +532,7 @@ val modelPose(double distance,double door,double kmh){
     train.data.clear();
     Motion run{.speed=std::clamp(kmh,0.,double(s.speedKmh))/3.6,.position=distance,.door=std::clamp(door,0.,1.)};
     // Demonstrate the travel of the combined handle on the test stand.
-    if(movingController(s,Car::Lead))run.acceleration=std::lerp(-1.28,1.08,run.speed*3.6/s.speedKmh);
+    if(controllerCount(s,Car::Lead))run.acceleration=std::lerp(-1.28,1.08,run.speed*3.6/s.speedKmh);
     for(int i=0;i<s.cars;i++){
         train.frame({{-i*(s.length()+.55),0,0}});
         movingFrames(train,s,i,run,true);

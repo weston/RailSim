@@ -15,7 +15,8 @@ export async function rideSpeeds(page, engine) {
     const core = await (await import('./core.mjs')).default();
     const { models } = core.catalogue();
     const { paintPanel } = await import('./instruments.js');
-    const oneHandle = new Set(['E233', 'E235', 'G1000', 'OM400']);
+    const oneHandle = new Set(['E233', 'E235', 'G1000', 'OM400', 'M250']);
+    const twinHandles = new Set(['EF210', 'EH500', 'Stars']);
     const desk = {
       code: 'DD51',
       speed: 47,
@@ -30,10 +31,12 @@ export async function rideSpeeds(page, engine) {
     const pixels = (ctx, x, y, w, h) => ctx.getImageData(x, y, w, h).data;
     const changes = (a, b) => a.reduce((n, v, i) => n + (Math.abs(v - b[i]) > 8 ? 1 : 0), 0);
     const panel = draw(desk),
-      full = pixels(panel, 256, 240, 360, 72);
-    const meters = (state) => pixels(draw(state, 'meters'), 0, 0, 360, 72);
+      full = pixels(panel, 168, 240, 448, 72);
+    const meters = (state) => pixels(draw(state, 'meters'), 0, 0, 448, 72);
     const card = (ctx) => pixels(ctx, 0, 203, 768, 32);
     const braking = { ...desk, acceleration: -1.25 };
+    if (changes(pixels(panel, 168, 240, 88, 72), pixels(draw(braking), 168, 240, 88, 72)) < 50)
+      throw Error('Locomotive meters did not respond to the controller');
     if (changes(full, meters(desk)) > full.length * 0.02 || changes(meters(desk), meters(braking)) < 100)
       throw Error('Instrument patch disagrees with the full dashboard or does not respond to braking');
     if (
@@ -219,6 +222,8 @@ export async function rideSpeeds(page, engine) {
         expected.family !== 1 && (!expected.freight || expected.code === 'M250') && expected.code !== 'Stars';
       const pointers = new Set([needle]);
       if (doubleEnded) pointers.add(gauge.length - 16);
+      if (expected.code === 'M250' && Math.abs(gauge[needle + 12] + gauge[gauge.length - 4] + display.body) > 1e-5)
+        throw Error('Powered cabs must be the same length at both ends of the M250');
       if (expected.family === 1) {
         const pivot = needle - 16;
         pointers.add(pivot);
@@ -239,6 +244,22 @@ export async function rideSpeeds(page, engine) {
             throw Error('Controller pivot detached from desk');
           if (base[handle + 8] * sign < 0.49 || gauge[handle + 8] * sign > -0.49)
             throw Error('Master controller did not travel from brake to power');
+        }
+      }
+      if (twinHandles.has(expected.code)) {
+        for (const dial of [...pointers]) {
+          const power = dial - 32;
+          const brake = dial - 16;
+          pointers.add(power);
+          pointers.add(brake);
+          const sign = dial === needle ? 1 : -1;
+          if (
+            base[power + 8] !== 0 ||
+            gauge[brake + 8] !== 0 ||
+            base[brake + 8] * sign < 0.49 ||
+            gauge[power + 8] * sign > -0.49
+          )
+            throw Error('Power and brake should engage independently on ' + expected.code);
         }
       }
       const seat = display.cab;
@@ -350,6 +371,13 @@ export async function rideSpeeds(page, engine) {
           const rear = poses.length - 32;
           if (poses[front + 8] * s.acceleration >= 0 || poses[front + 8] !== -poses[rear + 8])
             throw Error('Controller moved the wrong way on ' + m.code);
+        }
+        if (twinHandles.has(m.code) && Math.abs(s.acceleration) > 0.15 && s.door === 0) {
+          const poses = core.pose(0);
+          const power = 3 + (cars[0].parts.length - 2) * 16;
+          const brake = power + 16;
+          if ((poses[power + 8] < 0) !== (s.acceleration > 0) || (poses[brake + 8] > 0) !== (s.acceleration < 0))
+            throw Error('Power and brake are out of sync on ' + m.code);
         }
         if (!book.update(run.trip, s) || s.position < last || s.position - last > m.speed / 3.6 + 0.001)
           throw Error('Unexpected position ' + m.code);

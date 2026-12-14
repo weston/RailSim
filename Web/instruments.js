@@ -3,7 +3,7 @@
 // renderers can use a single atlas captured by instruments-build.mjs.
 export function paintPanel(canvas, state = {}, displaysOnly = false) {
   const meters = displaysOnly === 'meters';
-  const width = meters ? 360 : displaysOnly ? 512 : 1024;
+  const width = meters ? 448 : displaysOnly ? 512 : 1024;
   const height = meters ? 72 : displaysOnly ? 146 : 512;
   if (canvas.width !== width || canvas.height !== height) {
     canvas.width = width;
@@ -55,8 +55,23 @@ export function paintPanel(canvas, state = {}, displaysOnly = false) {
       ['A', 0.03 + power * 0.82, 500],
       ['rpm', rpm, 2000],
     ];
-    rect(x, y, 360, 72, '#282e2e');
+    rect(x - 88, y, 448, 72, '#282e2e');
     const ink = '#232826';
+    // Three moving strip meters on the locomotive desks. Keep the
+    // pointers and scales in the same small upload as the round gauges.
+    [3, 2, 1].forEach((field, i) => {
+      const [unit, fraction, end] = values[field];
+      const u = x - 86 + i * 29;
+      rect(u, y + 2, 25, 68, '#f6edcf');
+      rect(u + 16, y + 5, 2, 50, ink);
+      for (let j = 0; j <= 10; j++) {
+        const z = y + 54 - 4.8 * j;
+        rect(u + 15 - (j % 5 ? 2 : 5), z, j % 5 ? 3 : 6, 1, ink);
+        if (j % 5 === 0) text((j * end) / 10, u + 10, z + 2, 7, ink, 'right', 10);
+      }
+      text(unit, u + 12, y + 66, 9, ink, 'center', 22);
+      rect(u + 11, y + 53 - 48 * fraction, 13, 2, '#d13b22');
+    });
     values.forEach(([unit, fraction, end], i) => {
       c.save();
       c.translate(x + 36 + i * 72, y + 36);
@@ -90,7 +105,7 @@ export function paintPanel(canvas, state = {}, displaysOnly = false) {
     });
   }
   if (meters) {
-    auxiliary(0, 0);
+    auxiliary(88, 0);
     return canvas;
   }
   function display(i, title, label, paint) {
@@ -231,9 +246,9 @@ export function paintPanel(canvas, state = {}, displaysOnly = false) {
   });
   // Stamped plate, test switch bank and illuminated annunciators.
   rect(0, 239, 760, 71, '#283137');
-  rect(2, 242, 248, 65, '#111b1e');
-  text('kaitrain2', 126, 265, 18, dim, 'center');
-  text(code, 126, 294, 22, light, 'center');
+  rect(2, 242, 162, 65, '#111b1e');
+  text('kaitrain2', 83, 265, 18, dim, 'center', 156);
+  text(code, 83, 294, 22, light, 'center', 156);
   if (state.analogue !== false) auxiliary(256, 240);
   rect(622, 242, 138, 65, '#ffd467');
   text('1 号車', 691, 286, 30, '#161d21', 'center');
