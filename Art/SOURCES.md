@@ -89,6 +89,8 @@ The motor, chuffs and horns use kaitrain2 synthesis. Several recordings come fro
 
 The track curves, landforms, painted materials, buildings, bridges, vessels, suspended railway and wildlife for the short journeys are original procedural geometry. The renderer reuses the terrain, sky and foliage credited above. [Route notes and references](../Docs/RouteScenery.md) list the photographs and geographic guides consulted. No pixels from those photographs ship in the game. The [comparison sheets](../Docs/Captures/Routes/) contain original in-game captures and have a separate SHA-256 manifest. The offline distribution recalculates its own SHA-256 manifest at build time.
 
+[Track references and comparisons](../Docs/TrackScenery.md) cover the original rail seats, timber sleepers, direct fastenings and concrete slab types. The [new cab and exterior views](../Docs/Captures/Track/) have their own SHA-256 manifest.
+
 ## Skyline details for the short journeys
 
 `Peaks.bin` contains nine 256 × 256 elevation crops from [Mapzen Terrarium on AWS](https://registry.opendata.aws/terrain-tiles/). The [Mapzen attribution](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) and USGS and NOAA credits for the national grid above apply. `Scripts/peaks.py` joins zoom 11 tiles, crops them around each summit, clamps heights below sea level and quantizes to 12 m. Install `pypng==0.20220715.0` and run `python3 Scripts/peaks.py` from the repository root. The web build compresses the row differences in `Peaks.bin` and verifies the decoded file against the source byte for byte. The game shades these height fields with its own terrain, atmosphere and lighting.
