@@ -92,33 +92,38 @@ export function hanging(p, s) {
       for (const side of [-1, 1]) f.box(x, side * 4.79, 15.87, 1.38, 1, 4.5, zinc);
     }
   }
-  const anchor = f.offset(0, -2.4, 0);
-  const event = p.travel(s) - 164;
-  p.moving(
-    anchor,
-    (g) => {
-      for (const i of [-1, 1]) {
-        const car = g.offset(i * 7.5, 0, 0);
-        car.box(0, 0, 11.92, 14.77, 2.93, 3.55, 0x1d86ea);
-        car.box(i * 7.38, 0, 12.05, 0.55, 2.85, 2.64, 0x132642);
-        car.box(i * 7.49, 0, 10.89, 0.54, 2.89, 0.61, 0x449fea);
-        car.box(i * 7.69, 0, 12.92, 0.12, 0.8, 0.31, 0xfed489);
-        car.box(0, 0, 10.23, 14.6, 2.78, 0.37, 0x193c78);
-        car.box(0, 0, 12.08, 14.96, 2.967, 1.94, 0x163657);
-        car.box(0, 0, 11.04, 14.91, 3, 0.34, 0xd1f2ff);
-        car.box(0, 0, 13.49, 14.82, 3, 0.32, 0x49c2fc);
-        for (let k = -3; k <= 3; k++) car.box(k * 2.03, 0, 12.11, 0.15, 3, 1.97, 0x1a60ad);
-        for (const side of [-1, 1]) {
-          car.box(side * 4.93, 0, 14.15, 1.44, 0.64, 1.43, dark);
-          car.box(side * 3.15, 0, 11.86, 1.56, 3.03, 3.05, 0x64c7eb);
-          car.box(side * 3.15, 0, 12.13, 1.21, 3.05, 1.49, glass);
-          car.box(i * 7.75, 0.87 * side, 11.08, 0.14, 0.57, 0.32, 0xffedb8);
+  // A pair of two-car services pass above the railway on their way to
+  // opposite platforms. The second follows through the view behind the cab.
+  for (const direction of [-1, 1]) {
+    const event = p.travel(s) - direction * 164;
+    const body = direction > 0 ? 0x1d86ea : 0xe7eef1;
+    const doors = direction > 0 ? 0x64c7eb : 0x9aafb5;
+    p.moving(
+      f.offset(0, -direction * 2.4, 0),
+      (g) => {
+        for (const i of [-1, 1]) {
+          const car = g.offset(i * 7.5, 0, 0);
+          car.box(0, 0, 11.92, 14.77, 2.93, 3.55, body);
+          car.box(i * 7.38, 0, 12.05, 0.55, 2.85, 2.64, 0x132642);
+          car.box(i * 7.49, 0, 10.89, 0.54, 2.89, 0.61, 0x449fea);
+          car.box(i * 7.69, 0, 12.92, 0.12, 0.8, 0.31, 0xfed489);
+          car.box(0, 0, 10.23, 14.6, 2.78, 0.37, 0x193c78);
+          car.box(0, 0, 12.08, 14.96, 2.967, 1.94, 0x163657);
+          car.box(0, 0, 11.04, 14.91, 3, 0.34, direction > 0 ? 0xd1f2ff : 0x0076cb);
+          car.box(0, 0, 13.49, 14.82, 3, 0.32, 0x49c2fc);
+          for (let k = -3; k <= 3; k++) car.box(k * 2.03, 0, 12.11, 0.15, 3, 1.97, 0x1a60ad);
+          for (const side of [-1, 1]) {
+            car.box(side * 4.93, 0, 14.15, 1.44, 0.64, 1.43, dark);
+            car.box(side * 3.15, 0, 11.86, 1.56, 3.03, 3.05, doors);
+            car.box(side * 3.15, 0, 12.13, 1.21, 3.05, 1.49, glass);
+            car.box(i * 7.75, 0.87 * side, 11.08, 0.14, 0.57, 0.32, 0xffedb8);
+          }
         }
-      }
-    },
-    (node, time, a, position = event) => {
-      const x = 82 * Math.tanh((position - event) / 342);
-      node.position.set(a.x + x * a.c, a.y + x * a.s, a.z);
-    },
-  );
+      },
+      (node, time, a, position = event) => {
+        const x = direction * 82 * Math.tanh((position - event) / 342);
+        node.position.set(a.x + x * a.c, a.y + x * a.s, a.z);
+      },
+    );
+  }
 }
