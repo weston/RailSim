@@ -58,6 +58,9 @@ async function journeys(browser, url, engine, full) {
     for (const file of [
       'core.wasm',
       'scene.js',
+      'route-profile.js',
+      'route-stations.js',
+      'wayside.js',
       'elevation.js',
       'JapanRelief.bin',
       'Highlands.bin',
@@ -103,6 +106,10 @@ async function journeys(browser, url, engine, full) {
     assert.equal(requests.has('evening.mp3'), departure === 1 || departure === 2);
     assert.equal(requests.has('rain.mp3'), departure === 3);
     assert.ok(requests.has('core.wasm') && requests.has('scene.js'));
+    for (const file of ['route-profile.js', 'route-stations.js', 'wayside.js'])
+      assert.ok(requests.has(file), file);
+    for (const file of ['route-chubu.js', 'approach-west.js', 'wayside-kit.js'])
+      assert.ok(!requests.has(file), file);
     for (const file of ['JapanRelief.bin', 'Highlands.bin', 'Peaks.bin']) assert.ok(requests.has(file), file);
     assert.ok(!requests.has('Seto.bin'));
     for (const name of ['Midori.png', 'Hinode.png', 'Fixtures.png', 'Aobane.png'])

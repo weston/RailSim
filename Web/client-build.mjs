@@ -42,3 +42,25 @@ const result = await build({
   ],
 });
 await writeFile(resolve(root, 'game.js'), result.outputFiles[0].contents);
+
+// Keep the regional models in focused source files without a long chain
+// of requests on the first ride. Leave the three public modules separate
+// so the ticket can load the route profiles without the scenery meshes.
+const entries = ['route-profile.js', 'route-stations.js', 'wayside.js'];
+const scenery = await build({
+  entryPoints: entries.map((name) => 'Web/' + name),
+  outdir: root,
+  format: 'esm',
+  target: 'es2022',
+  bundle: true,
+  minify: true,
+  metafile: true,
+  external: ['three', ...entries.map((name) => './' + name)],
+});
+// Only prune the staged copies now included in the bundles. The service
+// worker would otherwise download the original source modules as well.
+for (const path of Object.keys(scenery.metafile.inputs)) {
+  const name = path.slice(4);
+  if (/^Web\/(?:route-|wayside-|approach-)[\w-]+\.js$/.test(path) && !entries.includes(name))
+    await rm(resolve(root, name), { force: true });
+}
