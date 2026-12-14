@@ -7,7 +7,7 @@ export const kansai = {
     meet:[46,'923'],
   },
   28: { // Yamazaki. Between wooded Tennozan and the rivers, then the Yodo.
-    focus:.43,
+    focus:.43, localPair:true,
     bends:[[21,-8,6],[32,4,9],[44,11,1],[57,-6,-11],[69,0,0],[80,0,0]],
     places:[[0,'city'],[12,'highTown'],[22,'homes'],[29,'yamazaki'],[51,'canal'],[60,'depot'],[69,'yodo'],[81,'highTown'],[90,'city']],
     sights:[[18,'flyover'],[37,'kilns',-1],[46,'casks',-1],[55,'barge',-1],[65,'trainshed',-1],[74,'fujiSpan',-1]],

@@ -199,9 +199,34 @@ function checkTies(chunk, run, road, verge, label, base) {
     rows = 160 / run.railPitch;
   const normal = (m) => Math.hypot(m[0], m[1], m[2]);
   assert.ok(tracks === 1 ? !openSpacing : openSpacing >= 4.4 && openSpacing <= 12);
-  if (tracks === 2 && level <= 132 && length >= 1280) assert.ok(openSpacing <= 5, label);
+  if (run.localPair) assert.equal(openSpacing, 12);
+  else if (tracks === 2 && level <= 132 && length >= 1280) assert.ok(openSpacing <= 5, label);
   const frames = core.sleeperFrames(chunk);
-  assert.equal(frames.length, rows * tracks * 16, label);
+  const outerCount = rows * tracks * 16;
+  let used = outerCount;
+  if (run.localPair) {
+    // The first two columns serve the through and oncoming trains.
+    // All full-length inner sleepers follow them in the same buffer.
+    const start = 40 * Math.ceil((level + 8) / 40);
+    for (let i = 0; i < rows; i++) {
+      const s = chunk * 160 + i * run.railPitch;
+      const u = Math.min(1, (Math.min(s, length - s) - start) / 120);
+      const gap = 4 * u * u * (3 - 2 * u);
+      if (u <= 0 || gap < 2.6) continue;
+      for (const t of [0, 1]) {
+        const index = 16 * (i * 2 + t);
+        for (let k = 0; k < 3; k++)
+          near(
+            frames[used + 12 + k],
+            frames[index + 12 + k] + (t ? -gap : gap) * frames[index + 4 + k],
+            0.00035,
+          );
+        near(normal(frames.subarray(used)), 1);
+        used += 16;
+      }
+    }
+  }
+  assert.equal(frames.length, used, label);
   assert.ok(frames.every(Number.isFinite), label);
   for (let j = 0; j < 10; j++) {
     const p = rail(road, 2 * j),
@@ -234,7 +259,7 @@ function checkTies(chunk, run, road, verge, label, base) {
     }
   }
   // Both views borrow the same scratch buffer. Keep a copy of one tie.
-  const last = frames.slice(-16 * tracks);
+  const last = frames.slice(outerCount - 16 * tracks, outerCount);
   const clips = core.fasteningFrames(rows * (chunk + 1) - 1, 1);
   for (let i = 0; i < last.length; i++)
     near(last[i] + (i % 16 === 12 ? chunk * 160 - base : 0), clips[i], 0.003);
@@ -254,7 +279,8 @@ function compareSleepers(chunk, run, parts, label) {
     (n, piece) => n + piece.indices.length * (surfaces[piece.id].name === 'Iron' ? rows : count),
     0,
   );
-  assert.equal(total(original) - total(parts), expected * tracks, label);
+  const columns = run.localPair ? 4 : tracks;
+  assert.equal(total(original) - total(parts), expected * columns, label);
   // All other surfaces must survive the change in element width exactly.
   for (const part of parts) {
     if (casting.some((piece) => piece.id === part.id)) continue;
@@ -266,7 +292,7 @@ function compareSleepers(chunk, run, parts, label) {
   const concrete = casting.find((m) => m.id === id).vertices;
   const dense = original.find((m) => m.id === id).vertices;
   const ties = panel(bed) ? core.panelFrames(chunk) : core.sleeperFrames(chunk);
-  assert.equal(ties.length, count * 16 * tracks);
+  assert.equal(ties.length, count * 16 * columns);
   for (let t = 0; t < tracks; t++)
     for (const n of [0, Math.floor(count / 2), count - 1]) {
       const start = 16 * (n * tracks + t);
@@ -480,6 +506,7 @@ for (const id of ids) {
     checkCrossing(plan, a, b, route, m);
     assert.equal(a.tracks, b.tracks);
     assert.equal(a.openSpacing, b.openSpacing);
+    for (const r of [a, b]) assert.equal(!!r.localPair, id === 28, 'four tracks at Yamazaki');
     assert.equal(a.approachLength, b.approachLength);
     assert.equal(a.tracks, [10, 15, 16, 24, 43, 45, 50].includes(id) ? 1 : 2);
     assert.equal(
@@ -499,6 +526,7 @@ for (const id of ids) {
       assert.ok(Object.values(beds).includes(x[9]));
       assert.equal(x[9] === beds.dual, id === 12, 'shared rails only on the short Seikan ride');
       assert.ok(Object.values(contact).includes(x[8]));
+      if (id === 28) assert.equal(x[8], contact.truss, 'one portal over all four tracks');
       if (a.tracks === 1) assert.ok(x[8] === contact.open || x[8] === contact.bracket);
     }
     for (const run of [a, b]) {

@@ -296,6 +296,7 @@ function overhead(route, plan, name, percent) {
     if (percent >= from && percent < to) return contact.open;
   }
   if (plan.single) return contact.bracket;
+  if (plan.localPair) return contact.truss;
   if (route.fast && percent >= (plan.expressFrom ?? 0)) return contact.express;
   return ['city', 'highTown', 'homes', 'works', 'wharf', 'freight', 'monorail', 'yahata'].includes(name)
     ? contact.truss
@@ -331,6 +332,9 @@ function formation(id, section, wire) {
 // the lateral change quadratically to bound the curvature of the approach.
 function trackPair(route, plan, length, sections, level) {
   if (plan.single) return { openSpacing: 0, approachLength: 0 };
+  // Kyoto line express services on the two outside tracks. The two
+  // local tracks occupy the middle of the station reservation in between.
+  if (plan.localPair) return {openSpacing:12,approachLength:0,localPair:true};
   const target = plan.deck === 'seto' ? 5 : route.fast ? 4.6 : 4.4;
   const run = route.fast ? 320 : 240;
   let room = length / 2 - level;

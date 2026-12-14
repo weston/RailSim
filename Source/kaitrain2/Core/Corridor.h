@@ -68,6 +68,10 @@ public:
     // The playing track is always the distance datum. The opposite track
     // closes in between stations, leaving the original platform untouched.
     double openSpacing=12,approachLength=0;
+    // Two scenic local lines between the outer tracks at Yamazaki.
+    bool localPair=false;
+    double localOffset(double s)const;
+    Frame localTrack(double s,bool other)const;
     // Eight rail seats per five-metre panel. Apply a single pitch over
     // a whole journey, so that fastenings line up through transitions.
     bool panels=false;

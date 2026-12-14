@@ -459,6 +459,58 @@ static void checkRunningLines(){
     }
 }
 
+// The local tracks split from the outside lines after the platform.
+// Inspect actual rail and wire vertices at both ends of the route.
+static void checkLocalLines(){
+    for(bool reverse:{false,true}){
+        Corridor line;
+        line.distance=1600;
+        line.tracks=2;
+        line.localPair=true;
+        line.returning=reverse;
+        line.course={{132,0,0},{1468,0,0}};
+        line.terrain.resize(11);
+        for(auto& cell:line.terrain)cell.contact=Contact::Truss;
+        line.prepare();
+        for(int id:{0,9}){
+            Model m;
+            buildLocalLines(m,line,id,false);
+            assert(m.meshes.empty());
+        }
+        for(int id:{1,8}){
+            line.base=160.*id;
+            Model part;
+            buildLocalLines(part,line,id,false);
+            buildLineEquipment(part,line,id);
+            checkMesh(part);
+            const auto& heads=part.meshes.at(RailCrown).vertices;
+            const auto& wires=part.meshes.at(Iron).vertices;
+            double prev=0;
+            for(int i=0;i<=160;i++){
+                const double x=id==1?i:160-i,s=line.base+x;
+                const double gap=line.localOffset(s);
+                assert(gap==line.localOffset(line.distance-s));
+                assert(gap>=prev&&gap-prev<.051);
+                if(i==0)assert(gap==0.);
+                if(i>=120)assert(gap==4.);
+                prev=gap;
+                if(i%20||i==0||i==160)continue;
+                for(double y:{gap,12.-gap}){
+                    for(int d:{-1,1}){
+                        const double edge=y+d*(.75+.023);
+                        assert(std::any_of(heads.begin(),heads.end(),[&](const auto& v){
+                            return std::abs(v.x-x)<.05&&std::abs(v.y-edge)<.002&&std::abs(v.z)<.005;
+                        }));
+                    }
+                    assert(std::any_of(wires.begin(),wires.end(),[&](const auto& v){
+                        return std::abs(v.x-x)<.03&&std::abs(v.y-y)<.03&&std::abs(v.z-5.3)<.03;
+                    }));
+                }
+            }
+        }
+    }
+}
+
 // On an old Hanwa ticket a long train can leave a crossing in the part
 // where the two tracks converge. Check the real panel edges against
 // the rail webs at both ends of the walkway or road, in both directions.
@@ -511,6 +563,7 @@ static void checkCrossings(){
 static void checkRouteScenery(){
     checkCrossings();
     checkRunningLines();
+    checkLocalLines();
     checkTeaRows();
     checkWinterBanks();
     checkWinterTrack();

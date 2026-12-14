@@ -19,9 +19,10 @@ const track = [
   [22, 43, 50, 'Lake Biwa and the fishing stakes'],
   [24, 50, 73, 'The reversing local above the terraces'],
   [26, 40, 49, 'Bentenjima on Lake Hamana'],
-  [47, 36, 51, 'Two railways at Hamamatsu'],
+  [28, 13, 22, 'Four tracks open out beyond Kyoto'],
   [31, 21, 37, 'The airport express peels away at Hineno'],
   [41, 44.5, 47, 'Nabeshima on the open span at Seto'],
+  [47, 36, 51, 'Two railways at Hamamatsu'],
   [3, 85, 88, 'The lines spread apart before the platform'],
 ];
 // Driver goes out, Outside takes the return. Each percentage is

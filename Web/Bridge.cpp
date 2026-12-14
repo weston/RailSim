@@ -299,24 +299,35 @@ val vergeFrames(int segment){return sampleRoad(segment,true);}
 
 // Share one survey of the ties with the near-field fasteners. The
 // former use the chunk origin and the latter the current view origin.
-val tieFrames(int first,int count,double offset,int rows){
-    static float frames[16*256*2];
+val tieFrames(int first,int count,double offset,int rows,bool inner=false){
+    static float frames[16*256*4];
     const double pitch=160./rows;
     // A dual-gauge ticket uses one three-rail casting throughout. The
     // 5 m base panels still face forward under both sets of fixings.
     const Bed bed=rows==32?Bed::FlatSlab:corridor.section(0).bed;
     int n=0;
+    auto add=[&](Frame f){
+        f.origin.x+=offset;
+        for(auto v:{f.forward,f.left,f.up,f.origin}){
+            frames[n++]=v.x;frames[n++]=v.y;frames[n++]=v.z;frames[n++]=0;
+        }
+        frames[n-1]=1;
+    };
     for(int i=0;i<count;i++){
         const double s=(first+i+(corridor.panels?.5:0.))*pitch;
         const auto primary=track(s,&corridor);
         for(int j=0;j<corridor.tracks;j++){
             auto f=j?corridor.otherTrack(s,primary):primary;
-            f=seatFrame(f,j!=0,bed);
-            f.origin.x+=offset;
-            for(auto v:{f.forward,f.left,f.up,f.origin}){
-                frames[n++]=v.x;frames[n++]=v.y;frames[n++]=v.z;frames[n++]=0;
-            }
-            frames[n-1]=1;
+            add(seatFrame(f,j!=0,bed));
+        }
+    }
+    // Append the inner sleepers to the same two instanced draws. The
+    // merging portion has continuous bearers in the rail mesh instead.
+    if(inner&&corridor.localPair){
+        for(int i=0;i<count;i++){
+            const double s=(first+i)*pitch;
+            if(corridor.localOffset(s)<2.6)continue;
+            for(bool other:{false,true})add(corridor.localTrack(s,other));
         }
     }
     return val(typed_memory_view(n,frames));
@@ -333,7 +344,7 @@ val sleeperFrames(int segment){
     if(!play.game.line || segment<-8 || segment>int(corridor.distance/160)+8 ||
        corridor.tracks<1 || corridor.tracks>2)return val::null();
     const int n=corridor.seatsPerCell();
-    return tieFrames(segment*n,n,corridor.base-segment*160.,n);
+    return tieFrames(segment*n,n,corridor.base-segment*160.,n,true);
 }
 
 val panelFrames(int segment){
@@ -633,6 +644,8 @@ bool useRoute(val args){
                 (i&&v.metres<=corridor.course.back().metres))return false;
             corridor.course.push_back(v);
         }
+        corridor.localPair=!args["localPair"].isUndefined()&&args["localPair"].as<bool>();
+        if(corridor.localPair&&(corridor.tracks!=2||corridor.openSpacing!=12.))return false;
         if(corridor.wetland)corridor.riverStart=args["riverStart"].as<double>();
         if(args["origin"].isString()&&args["destination"].isString())
             corridor.halls={stationHall(args["origin"].as<std::string>()),

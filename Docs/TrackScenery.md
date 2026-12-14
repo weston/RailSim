@@ -6,9 +6,11 @@ Start in Tokyo and head for Yokohama. The far line bends towards yours after the
 
 ## Where the lines meet
 
-On the 44 double-track short rides, the centres stay 12 metres apart over the full length of the platforms. Both ends allow room for the longest train that uses the ticket. The second line then eases in over 240 metres on a conventional railway or 320 metres on a high-speed line. The curve starts and ends with zero sideways slope and curvature.
+On the 44 short rides with an opposing track, the centres stay 12 metres apart over the full length of the platforms. Both ends allow room for the longest train that uses the ticket. The second line then eases in over 240 metres on a conventional railway or 320 metres on a high-speed line. The curve starts and ends with zero sideways slope and curvature.
 
-The game uses 4.4 metres between ordinary tracks, 4.6 on high-speed lines and 5 on the double-deck Seto crossing. These are scenery choices. They allow the widest trains in the game to pass on curves. The [Japanese railway engineering association’s examples](https://www.jrcea.or.jp/static/5fce728c72fc709171f74fc5ff9619cc/hosenkentei2025expert-kansen_1.pdf#page=9) give 4.2 metres for the Tokaido Shinkansen and 4.3 on later lines.
+On Kyoto → Osaka the player and the oncoming freight stay on the outside tracks. Two local tracks split off between them and run round the Yamazaki curve and over the Yodo. See [the four tracks from Yamazaki](https://express22.xsrv.jp/maintarminal/jrkyotolineguide/) and [a photograph of the curve](https://commons.wikimedia.org/wiki/File:JR_West_225_and_223_at_Suntory_Curve_2023-12-16.jpg). Beyond the platforms, 120-metre turnouts lead to four centres spaced 4 metres apart. The lattice portals carry all four wires. [The native builder](../Source/kaitrain2/Core/LocalLines.cpp) extends the bearers beside the switch rails and then the local lines share the existing sleeper draws.
+
+On the other routes the game uses 4.4 metres between ordinary tracks, 4.6 on high-speed lines and 5 on the double-deck Seto crossing. These are scenery choices. They allow the widest trains in the game to pass on curves. The [Japanese railway engineering association’s examples](https://www.jrcea.or.jp/static/5fce728c72fc709171f74fc5ff9619cc/hosenkentei2025expert-kansen_1.pdf#page=9) give 4.2 metres for the Tokaido Shinkansen and 4.3 on later lines.
 
 The Tama and Seto decks need two parallel straight tracks. When a saved ticket gives an unusually long train too little room to converge, the [route planner](../Web/route-profile.js) keeps those lines farther apart. Shortening the approach by half cuts the sideways move to a quarter. Both directions use the same layout.
 

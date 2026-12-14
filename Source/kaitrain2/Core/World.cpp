@@ -722,6 +722,7 @@ Model buildCorridor(const Corridor& path,int segment,bool instanceTies){
         return m;
     }
     if(path.tracks==2)railway(m,start,160,12,&path,instanceTies);
+    if(path.localPair)buildLocalLines(m,path,segment,instanceTies);
     if(!path.course.empty())buildPlatformCell(m,path,segment);
     if(survey.contact!=Contact::Legacy)buildLineEquipment(m,path,segment);
     if(survey.structure==inlandSea){
