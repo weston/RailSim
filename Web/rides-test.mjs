@@ -3,7 +3,7 @@ import { cities, routes } from './routes.js';
 import { alignments, hubs } from './alignments.js';
 import { rideTrip } from './ride-trip.js';
 import { cameraLocation, mercator } from './geography.js';
-import { Rides, distanceOf, endpoints, passiveLimit, minute, fare, trackPrice } from './rides.js';
+import { Rides, distanceOf, rideKm, endpoints, passiveLimit, minute, fare, trackPrice } from './rides.js';
 
 export function checkRides(models) {
   assert.equal(alignments.length, routes.length);
@@ -53,7 +53,7 @@ export function checkRides(models) {
     const l = game.line,
       start = endpoints(l),
       p = game.start();
-    const position = distanceOf(l.id, p.full) * 1000 - 1;
+    const position = rideKm(l.id, p) * 1000 - 1;
     assert.equal(game.finish(p, now), 0);
     game.update(p, { position, speed: 7 });
     assert.equal(game.finish(p, now), 0);
@@ -74,6 +74,23 @@ export function checkRides(models) {
   assert.ok(test.shops && test.build(0) && test.buyTrain('N700S'));
   assert.ok(test.s.cash === 0 && test.line.paid === 0);
   assert.ok(other.read(test.save()) && other.unlimited);
+  const express = rideTrip(other);
+  assert.ok(express.km > 6 && express.km < 8);
+  assert.equal(express.limit, 300);
+  assert.ok(other.update(express.trip, { position: 2950, speed: 300, auto: true }));
+  assert.equal(other.finish(express.trip), 0);
+  const halfway = new Rides(models);
+  assert.ok(halfway.read(other.save()));
+  assert.equal(rideTrip(halfway).km, express.km);
+  assert.ok(halfway.chooseTrain('E233'));
+  const swapped = rideTrip(halfway);
+  assert.equal(swapped.km, express.km);
+  assert.equal(swapped.resumeSpeed, 120);
+  assert.equal(swapped.trip.position, 2950);
+  assert.ok(halfway.chooseJourney('Osaka', 'Tokyo'));
+  halfway.s.full = true;
+  assert.equal(rideTrip(halfway).km, routes[0].km);
+  assert.ok(other.read(test.save()));
   assert.equal(other.collect(origin + 100 * minute), 100);
   other.unlimited = false;
   assert.ok(!other.buyTrain('C11') && !other.build(2));
@@ -194,6 +211,7 @@ export function checkRides(models) {
   ]) {
     const old = JSON.parse(game.save());
     const saved = Object.assign(old.lines[1].trip, legacy);
+    delete saved.metres;
     assert.ok(other.read(JSON.stringify(old)));
     assert.deepEqual(rideTrip(other).trip, {
       position: saved.position,
@@ -230,6 +248,9 @@ export function checkRides(models) {
     (s) => (s.lines[1].id = 45),
     (s) => (s.lines[1].paid = 1),
     (s) => (s.lines[1].trip.speed = -1),
+    (s) => (s.lines[1].trip.metres = 160),
+    (s) => (s.lines[1].trip.metres = 6401),
+    (s) => (s.lines[1].trip.metres = 32000),
     (s) => (s.lines[1].back = { ...s.lines[1].trip, position: 1e20 }),
     (s) => (s.lines[1].trip.running = 'false'),
     (s) => (s.lines[1].trip.platform = true),
@@ -270,7 +291,10 @@ export function checkRides(models) {
       assert.ok(game.chooseTrain(m.code));
       assert.equal(game.start().train, m.code);
       const p = game.line.trip;
-      game.update(p, { position: distanceOf(r.id, p.full) * 1000, speed: 0 });
+      // A swap underway must preserve the old span, even on a faster set.
+      if (p.position === 0 && m.code !== 'E233')
+        assert.ok(rideKm(r.id, p) * 1000 >= m.shortMetres - 0.01, r.name + ' ' + m.code);
+      game.update(p, { position: rideKm(r.id, p) * 1000, speed: 0 });
       assert.equal(game.finish(p, now), fare);
       combinations++;
     }

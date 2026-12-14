@@ -739,6 +739,32 @@
 .rr-model small {
   margin-top: auto;
   font-weight: 720;
+  gap: 5px;
+}
+.rr-rating {
+  white-space: nowrap;
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 620;
+  color: #3d6375;
+}
+#rr-modal[data-view='pickTrain'] .rr-rating {
+  margin: 0 auto 0 0;
+  font-size: 14px;
+  color: inherit;
+}
+@media (max-width: 365px) {
+  #rr-modal .rr-model .rr-coin {
+    display: none;
+  }
+  .rr-model small {
+    padding-inline: 7px;
+    gap: 2px;
+    font-size: 12px;
+  }
+  .rr-model .rr-rating {
+    font-size: 11px;
+  }
 }
 .rr-model .rr-coin {
   width: 20px;
@@ -1237,6 +1263,10 @@
   font-weight: 730;
   line-height: 1.24;
   letter-spacing: -1px;
+}
+.rr-dial[data-cruising] {
+  color: #76f5ce;
+  box-shadow: inset 0 0 0 2px #76f5ce;
 }
 .rr-dial span {
   font-size: 13px;

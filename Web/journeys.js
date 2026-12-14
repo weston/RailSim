@@ -4,7 +4,7 @@ import {
   firstPrice,
   firstTrain,
   passiveLimit,
-  distanceOf,
+  rideKm,
   endpoints,
   trainPrice,
   trackPrice,
@@ -219,12 +219,24 @@ export function createJourneys(catalog, enter, notice, sound) {
       <div class="rr-shelf">${list
         .map((m) => {
           const mine = owned.includes(m.code),
-            selected = m.code === book.model.code;
+            selected = m.code === book.model.code,
+            rating = `<span class="rr-rating">${m.speed} km/h</span>`;
+          const action = picking
+            ? rating + (selected ? check : arrow)
+            : mine
+              ? check + (selected ? ' Selected' : ' Use train')
+              : coin + yen(trainPrice(m)) + rating;
           return button(
             'train:' + m.code,
             photo(m, picking ? endpoints(book.line)[1] : null) +
-              `<strong>${titleOf(m)}</strong><small>${picking ? icon('cab') + ' Choose' : mine ? check + (selected ? ' Selected' : ' Use train') : coin + yen(trainPrice(m))}</small>`,
+              `<strong>${titleOf(m)}</strong><small>${action}</small>`,
             'rr-model' + (selected ? ' chosen' : mine ? ' owned' : ''),
+            (picking || mine ? 'Choose ' : 'View ') +
+              titleOf(m) +
+              ', ' +
+              m.speed +
+              ' km/h' +
+              (mine ? (selected ? ', selected' : '') : ', ' + yen(trainPrice(m))),
           );
         })
         .join('')}</div>`,
@@ -327,7 +339,7 @@ export function createJourneys(catalog, enter, notice, sound) {
       <div class="rr-stations">${city('start', 'Start', from)}${city('destination', 'Destination', to)}</div>
       <div class="rr-heading"><span>${icon('ticket')} ${l.trip ? 'Continue ride' : 'Your train'}</span><strong>+${yen(fare)}</strong></div>
       ${button('mine', img, 'rr-portrait', 'Choose your train, ' + titleOf(t))}
-      ${l.trip ? `<span class="rr-meter"><i style="width:${l.trip.position / distanceOf(l.id, l.trip.full) / 10}%"></i></span>` : ''}
+      ${l.trip ? `<span class="rr-meter"><i style="width:${l.trip.position / rideKm(l.id, l.trip) / 10}%"></i></span>` : ''}
       ${start ? savings(book.s.cash) : ''}
     </div>`;
     return `<div class="rr-ticket">
@@ -338,7 +350,7 @@ export function createJourneys(catalog, enter, notice, sound) {
         <i>${arrow}</i>
         <div><small>${stationNames[to]}</small><b>${to}</b></div>
       </div>
-      ${l.trip ? `<span class="rr-meter"><i style="width:${l.trip.position / distanceOf(l.id, l.trip.full) / 10}%"></i></span>` : ''}
+      ${l.trip ? `<span class="rr-meter"><i style="width:${l.trip.position / rideKm(l.id, l.trip) / 10}%"></i></span>` : ''}
       ${start ? savings(book.s.cash) : ''}
     </div>`;
   }

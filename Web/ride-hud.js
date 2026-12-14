@@ -99,7 +99,10 @@ export function createRideHud() {
     }
     if ($('kph')) {
       const v = Math.round(s.speed);
-      if ($('kph').textContent !== String(v)) $('kph').textContent = v;
+      if ($('kph').textContent !== String(v)) {
+        $('kph').textContent = v;
+        $('kph').parentNode.toggleAttribute('data-cruising', v >= shift.limit);
+      }
       $('rr-track').style.width = Math.max(0, Math.min(100, s.position / shift.km / 10)) + '%';
       const remaining = shift.km * 1000 - s.position;
       const arriving = remaining < Math.max(7, (s.speed * s.speed) / 22);

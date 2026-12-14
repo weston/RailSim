@@ -38,7 +38,7 @@ struct Profile {
 inline constexpr std::array<Profile,int(Series::Count)> fleet{{
     {"E5",   "E5   Hayabusa",       Finish::Jade,   0xeff2ed,0xf24468,0x2b526d,1080,3,320,25,1.65,42,52,1550},
     {"E6",   "E6   Komachi",        Finish::Ruby,   0xe2e6eb,0x999da9,0x905455,1300,3,320,23,1.51,41,51,1480},
-    {"E7",   "E7   Kagayaki",       Finish::Blue,   0xf6f3e9,0xc68252,0x374572,925,4,260,25,1.65,44,55,1470},
+    {"E7",   "E7   Kagayaki",       Finish::Blue,   0xf6f3e9,0xc68252,0x374572,925,4,275,25,1.65,44,55,1470},
     {"N700S","N700S   Nozomi",      Finish::Pearl,  0xf5f6ff,0x163480,0x275992,1100,4,300,25,1.65,41,54,1580},
     {"923",  "923   Doctor Yellow", Finish::Gold,   0xffce0f,0x172d66,0x484b52,950,3,270,25,1.65,45,49,1350},
     {"0",    "0 Series   Hikari",   Finish::Navy,   0xf1eedd,0x205d98,0x805641,515,4,210,25,1.65,54,38,740},
@@ -81,7 +81,7 @@ inline constexpr std::array<Profile,int(Series::Count)> fleet{{
     {"E001", "Shiki-shima",        Finish::Gold,    0xc8ba97,0x736947,0x795342,531,4,110,21,1.45,50,35,630},
     {"87",   "Mizukaze",           Finish::Jade,    0x184a3d,0xd3b16b,0x8f4b33,492,4,110,21,1.44,49,33,550},
     {"EF210","EF210   Momotaro",   Finish::Blue,    0x737d89,0xf3ede0,0x364865,282,4,110,20,1.44,62,54,1120},
-    {"EH500","EH500   Kintaro",    Finish::Ruby,    0x656875,0xeddcd3,0x733237,262,4,100,23,1.46,71,62,1290},
+    {"EH500","EH500   Kintaro",    Finish::Ruby,    0x656875,0xeddcd3,0x733237,262,4,110,23,1.46,71,62,1290},
     {"DD51", "DD51   Diesel",      Finish::Orange,  0x767b7c,0xf1efe5,0x544539,728,3,95,19,1.43,60,46,600},
     {"M250", "M250   Rail Cargo",  Finish::Blue,    0xb6c3ce,0xf1f5fa,0x2d5776,375,4,130,21,1.45,54,49,870}
 }};

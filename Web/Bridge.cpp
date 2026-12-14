@@ -41,6 +41,7 @@ val catalogue() {
                               {"length",val(p.length*s.cars+.55*(s.cars-1))},
                               {"mass",val(p.tonnes*s.cars+8)},
                               {"accel",val(p.forceKN*s.cars/(p.tonnes*s.cars+8)-.016)},
+                              {"shortMetres",val(shortRideMetres(s,s.freight()?e.capacity:0))},
                               {"speed",val(fleet[i].speed)}}));
     }
     for (size_t i=0; i<groups.size(); ++i) families.set(i, val(groups[i]));
@@ -471,6 +472,7 @@ bool useRoute(val args){
     corridor.distance=km*1000.;
     corridor.cityRenderer=true;
     corridor.outing=!args["trip"].isUndefined();
+    corridor.shortRide=corridor.outing&&!args["short"].isUndefined()&&args["short"].as<bool>();
     corridor.provingGround=!args["factory"].isUndefined()&&args["factory"].as<bool>();
     corridor.wetland=!args["wetland"].isUndefined()&&args["wetland"].as<bool>();
     corridor.returning=args["reverse"].as<bool>();
@@ -493,7 +495,8 @@ bool useRoute(val args){
     j.run.position=std::clamp(args["progress"].as<double>(),0.,.99999)*corridor.distance;
     if(j.run.position>0){
         j.run.door=0;j.run.open=false;
-        j.run.speed=std::min(j.train.speedKmh/3.6,std::sqrt((corridor.distance-j.run.position)*1.45));
+        const double stopRate=corridor.shortRide?(j.train.conventional()?1.82:2.5):1.45;
+        j.run.speed=std::min(j.train.speedKmh/3.6,std::sqrt((corridor.distance-j.run.position)*stopRate));
         if(!args["resumeSpeed"].isUndefined())
             j.run.speed=std::clamp(args["resumeSpeed"].as<double>()/3.6,0.,j.run.speed);
     }else if(args["platform"].as<bool>()){

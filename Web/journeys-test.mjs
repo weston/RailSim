@@ -7,6 +7,7 @@ import { launch } from './launch.mjs';
 import { rideSaves } from './ride-saves-test.mjs';
 import { rideLayout } from './ride-layout-test.mjs';
 import { lensTest } from './lens-test.mjs';
+import { rideSpeeds } from './ride-speed-test.mjs';
 const key = 'DreamRail.Rides.v1';
 const company = 'DreamRail.Japan.v1';
 
@@ -135,6 +136,7 @@ async function journeys(browser, url, engine, full) {
     const shelf = await page.locator('.rr-model').first().boundingBox();
     assert.ok(shelf.height > 120, 'Train cards must not collapse when the gallery scrolls');
     await shot('Shop');
+    assert.equal(await page.locator('[data-ride="train:N700S"] .rr-rating').innerText(), '300 km/h');
     const balance = (await read()).cash;
     await home('train:N700S');
     await shot('Buy');
@@ -168,6 +170,7 @@ async function journeys(browser, url, engine, full) {
     assert.equal(await page.evaluate((k) => localStorage.getItem(k), company), null);
     assert.deepEqual(errors, []);
     console.log(engine, 'first train, braking, resume, two round trips, first purchase and N700S passed');
+    await rideSpeeds(page, engine);
   } catch (e) {
     await shot('Error').catch(() => {});
     console.log(

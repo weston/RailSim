@@ -3,7 +3,7 @@ import { routes } from './routes.js';
 import { hubs as cities, alignments } from './alignments.js';
 import { stationNames } from './wayfinding.js';
 import { file } from './files.js';
-import { distanceOf } from './rides.js';
+import { rideKm } from './rides.js';
 
 // Station targets and traced alignments belong to the map. The simulation
 // keeps its own distance and profile for both ride lengths.
@@ -375,7 +375,7 @@ export function rideMap(canvas, book, select) {
     if (!build) line(path, '#047b726e', 4, [1, 11]);
     paths.unshift({ p: path, id: focus.id });
     const progress = first?.trip
-      ? Math.min(0.82, Math.max(0.18, first.trip.position / (1000 * distanceOf(focus.id, first.trip.full))))
+      ? Math.min(0.82, Math.max(0.18, first.trip.position / (1000 * rideKm(focus.id, first.trip))))
       : 0.48;
     const mid = along(path, progress),
       front = along(path, progress + 0.015);

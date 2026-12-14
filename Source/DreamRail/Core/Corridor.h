@@ -26,6 +26,7 @@ public:
     // while retaining survey, roads, utilities, platforms and yards.
     bool cityRenderer=false;
     bool outing=false;
+    bool shortRide=false;
     bool returning=false;
     bool provingGround=false;
     bool wetland=false;

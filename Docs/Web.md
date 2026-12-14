@@ -20,7 +20,7 @@ Tap **View**, press **V** or use the right bumper to cycle from **Driver** to **
 
 In **Outside** and **Fly**, pinch or scroll over the scenery to zoom. Double-tap to return to the normal view. On a keyboard use **+**, **−** and **0**. Each camera keeps its own zoom for the ride.
 
-Rides are shortened by default. **Settings → Advanced → Ride length** selects the complete survey for future departures. Each line remembers its unfinished journey. If you tap **Stop** and leave while the train is still slowing down, the brakes stay on when you return.
+Rides are shortened by default. Faster trains get [more room to accelerate](Fleet.md#speeds-on-short-rides). The speed display turns green at top speed. **Settings → Advanced → Ride length** selects the complete survey for future departures. Each line remembers its unfinished journey. If you tap **Stop** and leave while the train is still slowing down, the brakes stay on when you return.
 
 The browser keeps kid mode in a separate save. Open **Settings → Saved games** and tap **Keep a copy** to pin a checkpoint here. Use **Save to Files** to keep a backup outside the game and **Load file** to move it to another device. **Download for offline play** caches the game on this device. Reopen it at the same address in the same browser.
 

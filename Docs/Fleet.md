@@ -2,6 +2,18 @@
 
 ![Model picker in the Mac player](Captures/FleetUI.png)
 
+In the default browser game, **Train shop** lets you compare speeds, buy a train and watch its assembly. Pick a start and destination, then tap the train on the ticket to choose from your collection. Every train can use every open route.
+
+## Speeds on short rides
+
+The speedometer uses the simulated distance travelled per second. The game plans a short ride by running the model on level track, reserving room for cruising and braking, then rounding up to a 160 m track section. Freight planning uses a full load. The starter E233 keeps its original 1.28 km Tokyo shuttle. A fresh N700S departure there uses 6.56 km and an E5 uses 7.68 km. Neither the fare nor the construction price changes. An in-progress ride keeps its original distance when you change trains.
+
+Short rides use more motor power and quicker Shinkansen acceleration and braking. **Full** and the company simulation retain their usual traction curves. Kid mode allows the train's own top speed on any line for play. Real services also have track and timetable limits. Historical trains, variants and special services are approximate.
+
+The reference speeds include the [E5](https://www.jreast.co.jp/train/shinkan/e5.html) and [E6](https://www.jreast.co.jp/train/shinkan/e6.html) at 320 km/h, the [N700S](https://www.westjr.co.jp/company/info/issue/data/pdf/data2025.pdf#page=62) and [E8](https://www.jreast.co.jp/train/shinkan/e8.html) at 300, the [E7](https://www.jreast.co.jp/train/shinkan/e7.html) at 275 and the [E233](https://www.jreast.co.jp/train/local/e233.html) at 120. [JR Freight](https://www.jrfreight.co.jp/service/improvement/development) lists 110 km/h for both the EF210 and EH500 and 130 for the M250.
+
+## Company and test track
+
 Select **Choose train** in the browser or **Factory** on the Mac company dashboard, then select a family and a picture. **Use train** brings the model back for a quote. Buying a train starts its own service.
 
 On the test track select **Choose train** or press **M**. **Try train** puts the model on the platform. Return with **R** to pick another train. The preset picker leaves old custom train files alone.

@@ -1,4 +1,4 @@
-import { distanceOf, endpoints, firstLine } from './rides.js';
+import { rideKm, endpoints, firstLine } from './rides.js';
 import { routes, winterLine } from './routes.js';
 import { profile } from './survey.js';
 
@@ -9,7 +9,7 @@ export function rideTrip(book) {
   const { line: l, model: m, s } = book,
     r = routes[l.id],
     trip = book.start();
-  const km = distanceOf(l.id, trip.full),
+  const km = rideKm(l.id, trip),
     [origin, destination] = endpoints(l);
   const terrain = profile({ ...r, km }, l.reverse);
   if (!trip.full) {
