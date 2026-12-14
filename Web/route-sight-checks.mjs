@@ -5,13 +5,47 @@ import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { withGame } from './route-browser.mjs';
 import { routes } from './routes.js';
+import { distanceOf, firstTrain } from './rides.js';
+import { shortProfile } from './route-profile.js';
 import { moments } from './route-sights.mjs';
 
-async function inspect({ id, reverse, percent, keys, capture }) {
+// A train that covers more ground on a short ticket sees each
+// landmark from a different percentage. Keep the physical viewing
+// distance to the next matching site. Sections retain their progress.
+// Some long approaches frame a better view closer to the landmark.
+function checkpoint(id, keys, reverse, original, length) {
+  const starter = Math.round(distanceOf(id) * 1000);
+  if (length <= starter) return original;
+  const { scenery, profile } = shortProfile(routes[id], length / 1000, reverse);
+  if (keys === 'seikan') {
+    // The conduits begin at a whole-cell boundary inside the entrance.
+    return (100 * (160 * profile.findIndex((cell) => cell[2] === 2) - 26)) / length;
+  }
+  const ahead = scenery.sights
+    .filter(({ kind }) => keys.split(' ').includes(kind))
+    .map(({ at }) => (reverse ? length - at : at))
+    .filter((at) => at > (original * length) / 100);
+  if (!ahead.length) return original;
+  const site = Math.min(...ahead);
+  const standard = (site / length - original / 100) * starter;
+  const distances = {
+    appleBarn: [109, 109],
+    topiary: [112, 105],
+    switchback: [181, 53],
+    airportSpur: [132, 192],
+    cave: [179, 202],
+    falls: [314, 178],
+    flock: [50, 50],
+  };
+  const distance = distances[keys]?.[Number(reverse)] ?? standard;
+  return (100 * (site - distance)) / length;
+}
+
+async function inspect({ train, id, reverse, percent, keys, capture }) {
   const { sights, stretches } = await import('./wayside.js');
   const gl = window.benchmarkRenderer.getContext();
   const { core, scene, release } = window.benchmark;
-  const shot = { id, reverse, progress: percent / 100, sky: 0, train: 'E233', full: false };
+  const shot = { id, reverse, progress: percent / 100, sky: 0, train, full: false };
   let image, camera, state;
   async function board() {
     await window.loadRide(shot);
@@ -133,19 +167,28 @@ async function inspect({ id, reverse, percent, keys, capture }) {
   }
   return { visible, inner, drift, total: original.length / 4, image };
 }
-const { ROUTES, OUT, DETAILS } = process.env;
+const { ROUTES, OUT, DETAILS, TRAIN = firstTrain } = process.env;
 const ids = ROUTES?.split(',').map(Number);
 if (OUT) await mkdir(OUT, { recursive: true });
 await withGame(async (page, check, browser) => {
   if (browser.device === 'desktop') await page.setViewportSize({ width: 1280, height: 720 });
+  const length =
+    TRAIN === firstTrain
+      ? 0
+      : await page.evaluate(
+          (code) => window.benchmark.core.catalogue().models.find((m) => m.code === code)?.shortMetres,
+          TRAIN,
+        );
+  assert.ok(Number.isFinite(length), 'Unknown train ' + TRAIN);
   const results = [],
     failures = [];
   for (const [id, outbound, out, back, inbound = outbound] of moments) {
     if (ids && !ids.includes(id)) continue;
     for (const reverse of [false, true]) {
-      const percent = reverse ? back : out;
       const keys = reverse ? inbound : outbound;
-      const spec = { id, keys, reverse, percent };
+      const percent = +checkpoint(id, keys, reverse, reverse ? back : out, length).toFixed(2);
+      assert.ok(percent > 0 && percent < 100, 'Invalid position on ' + id);
+      const spec = { id, keys, reverse, percent, train: TRAIN };
       const { image, ...result } = await page.evaluate(inspect, { ...spec, capture: !!OUT });
       check();
       const { visible, inner, drift, total } = result;
@@ -165,6 +208,7 @@ await withGame(async (page, check, browser) => {
   console.log(
     browser.device,
     browser.name,
+    TRAIN,
     results.length,
     'landmark views passed',
     Math.min(...results.map((row) => row.inner)),

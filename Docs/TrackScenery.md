@@ -215,12 +215,15 @@ export PLAYWRIGHT_BROWSERS_PATH="$PWD/BuildLocal/playwright"
 node Web/route-horizon-checks.mjs
 node Web/route-depth-checks.mjs
 node Web/route-sight-checks.mjs
+TRAIN=E5 node Web/route-sight-checks.mjs
 node Web/route-light-checks.mjs
 node Web/route-bore-checks.mjs
 BEFORE_BUILD="$BEFORE_BUILD" node Web/track-review.mjs
 BEFORE_BUILD="$BEFORE_BUILD" node Web/track-phone-review.mjs
 OUT=Docs/Captures/Track BEFORE_BUILD="$BEFORE_BUILD" node Web/route-traces.mjs
 ```
+
+On the longer E5 tickets the test looks for the same landmarks in the same order. It measures back from each site in metres, with [separate distances for the approaches that frame differently](../Web/route-sight-checks.mjs). At Seikan the viewing position is 26 metres before the tunnel. The separate sky test looks at the same mouth from farther away. Both train tests keep the same minimum pixel counts and repeat each view to measure rendering noise.
 
 For the browser checks, use `BROWSER=webkit` with `DEVICE=phone`, `DEVICE=landscape` or `DEVICE=ipad` to exercise a touch layout. These use desktop WebKit with an emulated viewport.
 
