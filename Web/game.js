@@ -117,6 +117,7 @@ async function play() {
         mode = run.running ? 'ride' : 'drive';
         japan.save();
       }
+      sound.prepare(run);
       if (run) {
         if (!core.beginRun(run.t.model, run.limit, run.t.load, mode === 'drive'))
           throw Error('Could not start the train.');

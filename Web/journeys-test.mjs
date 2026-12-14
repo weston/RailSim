@@ -72,6 +72,11 @@ async function journeys(browser, url, engine, full) {
     await home('drive');
     await page.locator('#loading').waitFor({ state: 'hidden' });
     await shot('Ready');
+    const departure = (await read()).lines[0].trip.sky;
+    assert.ok(requests.has('hikari.mp3') && requests.has('metal.mp3'));
+    assert.equal(requests.has('cicadas.mp3'), departure === 0 || departure === 1);
+    assert.equal(requests.has('evening.mp3'), departure === 1 || departure === 2);
+    assert.equal(requests.has('rain.mp3'), departure === 3);
     assert.ok(requests.has('core.wasm') && requests.has('scene.js'));
     assert.ok(requests.has('JapanRelief.bin') && requests.has('Highlands.bin'));
     assert.ok(!requests.has('Seto.bin'));
@@ -186,6 +191,8 @@ async function journeys(browser, url, engine, full) {
       assert.ok(weather.lines[0].trip.running);
       await page.waitForTimeout(180);
     }
+    for (const name of ['cicadas', 'evening', 'rain'])
+      assert.ok(requests.has(name + '.mp3'), 'Missing weather recording ' + name);
     await shot('Snow');
     await drive('japan');
     await page.reload();

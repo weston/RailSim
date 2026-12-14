@@ -6,6 +6,17 @@ const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
 const falloff = (m) => 1 / Math.sqrt(1 + (m / 16) ** 2);
 const doppler = (radial) => 343 / (343 - clamp(radial, -76, 76));
 
+// Share the weather rules between the mixer and the sound loader. The
+// winter branch has its own ambience and uses snow for the rain preset.
+export function ambience(shift) {
+  const day = shift?.sky ?? 0;
+  return {
+    rain: raining(shift),
+    cicadas: (day === 0 || day === 1) && !shift?.wetland,
+    evening: (day === 2 || day === 1) && !shift?.wetland,
+  };
+}
+
 // Work in the same local, Z-up reference frame as the physical vehicle. As the
 // origin shifts on a long trip the camera and coach move together. Use the
 // actual listener's position for tunnel transitions, even in the last coach.
@@ -38,7 +49,7 @@ export function perspective(s, cam, p, models) {
     ? clamp((54 - s.position - along) / 17) * clamp((137 + s.position + along) / 10)
     : 0;
   const air = Math.max(hall * 0.81, darkness(s.shift?.profile, s.position + along));
-  const day = s.shift?.sky ?? 0;
+  const weather = ambience(s.shift);
   const pitch = passing ? doppler((kph / 3.6) * Math.tanh((along + 4) / 13)) : 1;
   const nature = outdoor * (1 - air) * (1 - 0.95 * motion);
   const local = inside ? 1 : rolling.level;
@@ -90,8 +101,8 @@ export function perspective(s, cam, p, models) {
       pitch * (0.71 + 0.41 * motion),
     ],
     traffic: [traffic.level * (inside ? 0.31 : 0.96), traffic.pan, traffic.pitch],
-    rain: [raining(s.shift) ? (1 - air) * (inside ? 0.64 : 1.05) : 0],
-    cicadas: [(day === 0 || day === 1) && !s.shift?.wetland ? 0.102 * nature : 0],
-    evening: [(day === 2 || day === 1) && !s.shift?.wetland ? 0.19 * nature : 0],
+    rain: [weather.rain ? (1 - air) * (inside ? 0.64 : 1.05) : 0],
+    cicadas: [weather.cicadas ? 0.102 * nature : 0],
+    evening: [weather.evening ? 0.19 * nature : 0],
   };
 }
