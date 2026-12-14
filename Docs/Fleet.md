@@ -19,6 +19,13 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 * The sides of all 15 Shinkansen and eight city and local trains carry car numbers and destination boards. Look for **横浜 / YOKOHAMA** on the outbound shuttle and **東京 / TOKYO** on the way back. Service names and vehicle codes are for the game. You can run any train on any line.
 * The viewer uses the same vehicle geometry and moving parts as a ride. It loads on demand, on a straight section of track with studio lighting, without loading a route or starting the train.
 
+### What to look for under the train
+
+* In **Wheels**, compare the paired springs and winged axle boxes on the 103 with the air suspension of the E235. Watch the small bright marks on the rims turn past the fixed bearings. The DD51 has three frames, including a free-rolling one in the middle.
+* In **Side**, compare how much of the wheel is visible on the E3 and E5. The outer covers have a different cut on each family. **Wheels** lifts the front cover in the viewer so you can see behind it.
+
+Clearances, axle spacing and equipment are adapted to the shared track gauge and curves. The [reference photographs](../Art/SOURCES.md#running-gear) show examples of the original running gear.
+
 ## Shinkansen lengths
 
 ![A 16-car N700S leaving a tunnel on the Tokaido Shinkansen in Fly view](Captures/N700S-Tokaido.jpg)

@@ -1,4 +1,5 @@
 #include "Engines.h"
+#include "Bogie.h"
 #include "Saloon.h"
 #include "Express.h"
 #include "NumberPlate.h"
@@ -676,6 +677,20 @@ Model buildAxle(){
         rim(Iron,.764,.33,.799,.114);
         m.tube(Alloy,{0,s*.783,0},{0,s*.814,0},.318,36);
         m.tube(Iron,{0,s*.815,0},{0,s*.844,0},.199,24);
+        // A swept brake face, paired cooling slots and an asymmetric
+        // witness mark. All three follow the wheel, never the axle box.
+        auto point=[&](double a,double r,double y){return V{std::sin(a)*r,s*y,std::cos(a)*r};};
+        auto annulus=[&](Surface mat,double a,double b,double inner,double outer,double y){
+            V p=point(a,inner,y),q=point(b,inner,y),r=point(b,outer,y),t=point(a,outer,y);
+            if(s<0)m.quad(mat,p,q,r,t);
+            else m.quad(mat,t,r,q,p);
+        };
+        for(int j=0;j<48;j++){
+            double a=pi*j/24.;
+            annulus(Silver,a,a+pi/24.,.249,.316,.816);
+            if(j%4<2)annulus(Iron,a,a+.038,.256,.289,.818);
+            if(j==5 || j==6)annulus(Silver,a,a+.115,.375,.412,.8);
+        }
         for(int k=0;k<10;++k) {
             V p{.23*std::sin(pi*k/5),s*.813,.23*std::cos(pi*k/5)};
             m.tube(Silver,p,p+V{0,.017*s,0},.018,6);
@@ -977,58 +992,6 @@ void skirtPanels(Model& m,const Spec& spec,int k,bool cab){
         }
     }
 }
-// Stationary components in the wheelset coordinate system. The journal
-// covers, speed pickups and dampers remain fixed as the axles turn.
-void truckFrame(Model& m,double cx,double halfSpacing=1.15){
-    for(int end:{-1,1}){
-        m.box(Iron,{cx+end*.36,0,.612},{.203,1.96,.299});
-        m.tube(Iron,{cx+end*.712,-.534,.425},{cx+end*.712,.534,.425},.264,14);
-        m.tube(Alloy,{cx+end*.712,-.21,.425},{cx+end*.712,.21,.425},.274,14);
-        m.box(Iron,{cx+end*.712,end*.491,.51},{.56,.211,.41});
-        m.box(Alloy,{cx+end*.712,end*.491,.723},{.31,.163,.036});
-        m.box(Iron,{cx+end*1.474,0,.714},{.108,1.983,.162});
-    }
-    m.tube(Iron,{cx,0,.58},{cx,0,.931},.228,16);
-    for(int k:{-1,1}){
-        double y=k*.998;
-        m.box(Iron,{cx,y,.528},{1.49,.228,.273});
-        m.box(Alloy,{cx,y,.672},{1.28,.254,.028});
-        m.tube(Iron,{cx,y,.671},{cx,y,.744},.33,18);
-        for(int h=0;h<3;h++)
-            m.tube(Rubber,{cx,y,.743+.079*h},{cx,y,.808+.079*h},.283+.023*(h%2),18);
-        m.tube(Alloy,{cx,y,.963},{cx,y,.997},.322,18);
-        m.tube(Iron,{cx,y,.996},{cx,y,1.04},.187,14);
-        for(int end:{-1,1}){
-            double x=cx+end*halfSpacing;
-            m.beam(Iron,{cx+end*.54,y,.52},{x,y,.761},.188,.199);
-            m.box(Iron,{x+end*.067,y,.776},{.761,.208,.179});
-            m.box(Alloy,{x,y,.878},{.449,.248,.036});
-            m.box(Iron,{x,y,.494},{.36,.26,.315});
-            for(int i=0;i<3;i++)
-                m.tube(Rubber,{x,y,.564+.047*i},{x,y,.605+.047*i},.151,12);
-            m.tube(Iron,{x,k*.87,.43},{x,k*1.147,.43},.177,18);
-            m.tube(Alloy,{x,k*1.146,.43},{x,k*1.18,.43},.155,18);
-            m.tube(Iron,{x,k*1.18,.43},{x,k*1.196,.43},.091,12);
-            // Exact symmetry across the cover. Avoid platform-dependent
-            // rounding of sin/cos at multiples of sixty degrees.
-            constexpr double z=.124*.86602540378443864676;
-            for(V bolt:{V{.124,0,0},V{.062,0,z},V{-.062,0,z},V{-.124,0,0},V{-.062,0,-z},V{.062,0,-z}}){
-                V p=V{x,k*1.179,.43}+bolt;
-                m.tube(Silver,p,p+V{0,k*.023,0},.017,6);
-            }
-            m.beam(Alloy,{x,k*1.112,.326},{cx+end*.48,k*1.112,.448},.065,.076);
-            m.tube(Iron,{cx+end*.36,k*1.207,.467},{cx+end*.688,k*1.207,.684},.074,10);
-            m.tube(Silver,{cx+end*.677,k*1.207,.677},{cx+end*.949,k*1.207,.846},.035,10);
-            m.box(Alloy,{x-end*.216,k*1.155,.842},{.112,.201,.114});
-            // Pneumatic line over the low point in the side frame.
-            auto hose=[&](int j){
-                double f=j*.125;
-                return V{cx+end*(.23+1.16*f),k*(1.143+.049*std::sin(pi*f)),.669+.205*f+.06*std::cos(2*pi*f)};
-            };
-            for(int j=0;j<8;j++)m.tube(Rubber,hose(j),hose(j+1),.025,6);
-        }
-    }
-}
 // Keep the reservoirs and cabinets between the moving bogies. The pipes
 // and braces hang from the body, so they rise with it in the workshop.
 void suburbanEquipment(Model& m,const Spec& s){
@@ -1077,9 +1040,9 @@ void suburbanEquipment(Model& m,const Spec& s){
         }
     }
 }
-void bogies(Model& m,const Spec& s,Model& trucks){
+void bogies(Model& m,const Spec& s,Model& trucks,Car role){
     double offset=s.bogieInset();
-    for(double cx:{-offset,-s.length()+offset})truckFrame(trucks,cx);
+    for(double cx:{-offset,-s.length()+offset})truckFrame(trucks,s,role,cx,bogiePitch(s)*.5);
     if(s.freight())return; // The open frame and air tanks belong to the flatcar.
     if(s.commuter()){
         suburbanEquipment(m,s);
@@ -1306,6 +1269,7 @@ Model buildCar(Spec spec,Car role,CarBuild options){
         }
     }
     sizeBody(m,spec);
+    if(!spec.conventional())openWheelWells(m,spec);
     if(seats)for(auto& seat:*seats){
         seat.position.y*=spec.halfWidth()/1.65;
         if(role==Car::Tail){
@@ -1320,9 +1284,9 @@ Model buildCar(Spec spec,Car role,CarBuild options){
         const auto gear=mechanism(spec,role);
         for(size_t j=1;j<gear.size();j+=2){
             double a=gear[j-1].x,b=gear[j].x;
-            truckFrame(trucks?*trucks:m,(a+b)*.5,std::abs(a-b)*.5);
+            truckFrame(trucks?*trucks:m,spec,role,(a+b)*.5,std::abs(a-b)*.5);
         }
-    }else bogies(m,spec,trucks?*trucks:m);
+    }else bogies(m,spec,trucks?*trucks:m,role);
     auto reverse=[&](Model& part){
         if(role==Car::Tail)for(auto& pair:part.meshes)for(auto& v:pair.second.vertices){
             v.x=-float(length)-v.x;v.y=-v.y;v.nx=-v.nx;v.ny=-v.ny;

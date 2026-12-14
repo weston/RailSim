@@ -287,6 +287,7 @@ static void checkTrainworks(){
             auto body=buildCar(design,role,{.trucks=&trucks});
             checkMesh(body);
             if(trucks.triangles())checkMesh(trucks);
+            checkRunningGear(design,role,body,trucks);
             assert(body.triangles()+trucks.triangles()==buildCar(design,role).triangles());
             for(auto& [key,mesh]:body.meshes)for(auto v:mesh.vertices)
                 assert(v.z+2.32<9.45);

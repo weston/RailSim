@@ -117,9 +117,15 @@ enum class Fixture { Factory, Bridge, Cradle, Ropes, Gate, Pedestal, Turret, Boo
                      Welder, Cart, Fork, Total };
 Model buildFixture(Fixture part);
 inline constexpr double tieSpacing=.64;
+// Distance between axle centres. Fixed and rotating parts must agree.
+inline double bogiePitch(const Spec& s){
+    if(!s.conventional())return 2.5;
+    if(s.commuter() || s.freight())return 2.1;
+    return 2.3;
+}
 inline std::array<double,4> axles(const Spec& s){
-    double offset=s.bogieInset();
-    return {-offset+1.15,-offset-1.15,offset+1.15-s.length(),offset-1.15-s.length()};
+    double offset=s.bogieInset(),half=bogiePitch(s)*.5;
+    return {-offset+half,-offset-half,offset+half-s.length(),offset-half-s.length()};
 }
 inline V doorPosition(const Spec& s,double fraction,int group=0){
     double t=std::clamp(fraction,0.,1.);

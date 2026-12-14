@@ -41,6 +41,10 @@ Mapzen. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Adminis
 
 kaitrain2 quantizes the heights, groups sea samples and estimates structure types for gameplay. Mapzen and the source agencies have no role in those estimates.
 
+## Running gear
+
+The suspension, wheels, brake discs and side fairings are original C++ geometry. The [DT33](https://kakeyama.fan.coocan.jp/parts/track/track3.htm), [TR201](https://kakeyama.fan.coocan.jp/parts/track/track4.htm), [Shinkansen bogie photographs](https://kakeyama.fan.coocan.jp/parts/track/track_tec.htm) and [Nippon Sharyo bogie exhibit](https://www.n-sharyo.co.jp/company/toyokawa/memorial_square/toyo-me-dai.htm) served as visual references. No photographs or scans from those collections ship in the game.
+
 ## Passenger characters
 
 `Commuters.bin`, `Commuters.png`, `Outfits.bin` and `Outfits.jpg` are game-specific adaptations of [MakeHuman Community core assets](https://www.makehumancommunity.org/about/license.html), released under [CC0](https://creativecommons.org/publicdomain/zero/1.0/). The mesh and material headers credit Data Collection AB, Joel Palmius and Jonas Hauquier. The source pack lists MakeHuman System as contributor.
