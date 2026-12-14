@@ -50,6 +50,12 @@ export function waterfront(run) {
           assert.equal(district, 'yahata', run.service + ' wagon beyond stop block');
         }
       }
+      if (site.kind === 'topiary') {
+        for (const edge of [-10, 10]) {
+          const district = scenery.sections[Math.floor((site.at + edge) / 160)];
+          assert.equal(district, 'kitasaito', run.service + ' bear garden outside the lawn');
+        }
+      }
       if (site.kind === 'ishitani') {
         for (const edge of [-24, 24]) {
           const district = scenery.sections[Math.floor((site.at + edge) / 160)];

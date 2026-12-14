@@ -27,8 +27,8 @@ export const chubu = {
   21: { // Fukui Station dinosaur plaza, farmland and the Shin-Hokuriku tunnel.
     focus:.54,
     bends:[[15,5,-3],[27,-6,8],[43,-4,2],[56,7,0],[68,2,14],[82,-3,-11],[90,-2,-6]],
-    places:[[0,'city'],[11,'fields'],[22,'cut'],[30,'river'],[39,'dinosaurPark'],[56,'fields'],[65,'cut'],[71,'tunnel'],[87,'depot'],[94,'town']],
-    sights:[[16,'polyhouse',1],[41.8,'raptor',-1],[47,'fukuisaurus',1],[51,'longNeck',-1],[68,'boreHood'],[90,'trainshed',-1]],
+    places:[[0,'city'],[11,'fields'],[22,'cut'],[30,'river'],[39,'dinosaurPark'],[56,'fields'],[65,'cut'],[71,'tunnel'],[87,'tsurugaYard'],[94,'town']],
+    sights:[[16,'polyhouse',1],[41.8,'raptor',-1],[47,'fukuisaurus',1],[51,'longNeck',-1],[68,'boreHood']],
   },
   22: { // Kosei. Descend to Lake Biwa, swing past a gate in the shallows.
     focus:.48,

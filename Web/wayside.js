@@ -12,6 +12,8 @@ import { yard, crane, ship, gantry, towpath } from './wayside-port.js';
 import { vineyard, greenhouse, winery, rockNet } from './wayside-country.js';
 import { tancho, flight } from './wayside-cranes.js';
 import { island, seto, tama } from './wayside-bridges.js';
+import { mirrorPond, kitasaito, topiary } from './wayside-kitasaito.js';
+import { tsurugaYard } from './wayside-tsuruga.js';
 import { northernAreas, northernSights } from './wayside-north.js';
 
 const stretches = {
@@ -21,6 +23,9 @@ const stretches = {
   ...chubuAreas,
   ...hokkaidoAreas,
   ...northernAreas,
+  kitasaito,
+  mirrorPond,
+  tsurugaYard,
   tama,
   homes: (p) => {
     houses(p, -1);
@@ -56,6 +61,7 @@ export const sights = {
   ...chubuSights,
   ...hokkaidoSights,
   ...northernSights,
+  topiary,
   footbridge,
   cosmo: waterfront,
   hanging,

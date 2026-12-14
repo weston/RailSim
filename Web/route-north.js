@@ -57,8 +57,8 @@ export const north = {
   14: { // Sorachi. Shelterbelts give way to a sea of flowers at Takikawa.
     focus:.61,
     bends:[[16,-7,5],[30,3,-7],[43,8,2],[53,2,0],[66,2,0],[78,-11,10],[89,4,-5]],
-    places:[[0,'city'],[9,'homes'],[23,'fields'],[34,'grain'],[43,'canola'],[55,'river'],[62,'canola'],[76,'cedars'],[82,'depot'],[92,'town']],
-    sights:[[27,'windbreak',-1],[38,'elevators',-1],[47,'tractor',1],[68,'tractor',-1],[78,'windbreak',1]],
+    places:[[0,'city'],[9,'homes'],[23,'fields'],[34,'grain'],[43,'canola'],[55,'river'],[62,'canola'],[75,'cedars'],[78,'mirrorPond'],[85,'kitasaito'],[94,'town']],
+    sights:[[27,'windbreak',-1],[38,'elevators',-1],[47,'tractor',1],[68,'tractor',-1],[76,'windbreak',1],[89,'topiary',-1]],
     meet:[84,'KiHa40'],
   },
   15: { // Soya. Wide, open Sarobetsu with a last glimpse of the coast.

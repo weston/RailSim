@@ -13,6 +13,7 @@ import {
 } from './wayside-land.js';
 import { vapour } from './wayside-mist.js';
 import { craneWing } from './wayside-cranes.js';
+import { inspectionCab } from './wayside-tsuruga.js';
 
 // The route root uses metres, X along the railway, Y to the left and Z up.
 // Road frames come from the same C++ spline that places wheels and sleepers.
@@ -187,6 +188,7 @@ export function waysideKit(woods, glazing) {
     balloon: balloonMesh(),
     dune: duneMesh(),
     wing: craneWing(),
+    nose: inspectionCab(),
   };
   for (const geo of Object.values(shapes))
     if (!geo.attributes.color)
@@ -308,6 +310,7 @@ export function waysideKit(woods, glazing) {
           balloon: [],
           dune: [],
           wing: [],
+          nose: [],
         };
         batches.push([parent, bins]);
       }
