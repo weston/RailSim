@@ -60,9 +60,17 @@ async function inspect({ id, reverse, percent, keys, capture }) {
       // A station or a tower behind the wheel cannot stand in for the
       // moving landmark. Keep those and the support structures in view.
       if (
-        ['cosmo', 'airportSpur', 'switchback', 'ropeway', 'hanging', 'jet', 'beamTrain', 'flock'].includes(
-          key,
-        )
+        [
+          'cosmo',
+          'airportSpur',
+          'switchback',
+          'ropeway',
+          'hanging',
+          'jet',
+          'beamTrain',
+          'sandLift',
+          'flock',
+        ].includes(key)
       ) {
         plot.moving = (frame, create, update) =>
           moving(frame, create, (node, ...params) => {

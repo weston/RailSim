@@ -120,6 +120,12 @@ From Kobe, look for the nearest suspension tower beside the green octagonal hall
 
 On Kokura → Hakata, count the three white stoves beside the dark ironwork. The return curve separates their rounded tops from the pale chimney as you come off the river. [Views of Higashida No. 1](https://kitakyu-fc.com/blog/?p=20142) and [a close look at the pipes and valves](https://ogino.c.ooco.jp/gijutu/hgsd.htm) informed the miniature. The [windscreen test](../Web/route-sight-checks.mjs) measures the Akashi towers and the Yahata stoves separately from the roadway and mill.
 
+## The sand lift before Tottori
+
+From Yonago, look left past the pear trellises for two rows of pink seats passing above the dune fences. The [city’s photographs of the lift](https://www.torican.jp/spot/detail_1065.html) show the shade roofs, curved hangers and the view from the hill. The real dunes are a bus ride from Tottori Station. The short trip brings this visit onto the railway.
+
+The [22 chairs](../Web/wayside-lift.js) travel on a continuous loop, flattening out at both boarding platforms and staying upright as the cable climbs. They share a single instanced draw. The [geometry check](../Web/route-lift-checks.mjs) tracks a chair around both ends and restarts the scene at the same instant partway round. The cab test removes just the moving chairs so the observation deck cannot stand in for them.
+
 ## Leaving Tadotsu on two different lines
 
 Watch the right-hand side after Takamatsu on the Yosan and Dosan rides. A green-striped railcar turns on the [Tadotsu workshop turntable](https://www.town.tadotsu.kagawa.jp/material/files/group/14/81768118.pdf). The rim, bridge and three leads use the [dimensions of the stone pit](https://japanheritage.jp/ja/kagawa/heritage/jr-tadotsu-station-turntable). The cab and gangway follow a [photograph of a single-ended KiHa 185](https://railf.jp/news/2018/06/08/140000.html). The rotation is timed to the passing train, inspired by [a recorded turnaround at Tadotsu](https://www.youtube.com/watch?v=yBgieCr4iTs).

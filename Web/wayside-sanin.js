@@ -1,7 +1,6 @@
 import { house } from './wayside-town.js';
 import { grove } from './wayside-farms.js';
 import { block } from './wayside-rail.js';
-import { circle } from './wayside-kit.js';
 
 const scarlet = 0xd7441e,
   umber = 0x534636,
@@ -9,8 +8,7 @@ const scarlet = 0xd7441e,
   orange = 0xe68f25;
 const stone = 0x938c84,
   glass = 0x284958,
-  white = 0xefebdb,
-  rope = 0x49443b;
+  white = 0xefebdb;
 
 export function limestone(p) {
   // Ikura's layered cliffs rise straight from the opposite bank, with
@@ -175,12 +173,16 @@ export function pearStand(p, s, side) {
 
 // Low hummocks inland of the dunes. Slatted fences trap moving sand.
 export function dunes(p) {
-  const side = -1;
+  const side = 1;
   for (let i = 0; i < 10; i++) {
-    const f = p.at(8 + 16 * i, side * 11, -1);
+    const s = 8 + 16 * i;
+    const f = p.at(s, side * 11, -1);
+    // Leave a path from the sand fence to the observation deck stairs.
+    const stairs = p.near('sandLift', s - 30, 18);
     f.box(0, side * 49, -0.05, 18, 105, 0.47, 0xc5a069);
-    f.solid('dune', 0, side * 15, 0.11, 22, 13, 0.65 + p.random() * 2.78, 0xffffff);
-    if (i % 2 === 1) f.solid('dune', 0, side * 69, 0.24, 53, 25, p.random() * 6 + 6, 0xffffff);
+    if (!stairs) f.solid('dune', 0, side * 15, 0.11, 22, 13, 0.65 + p.random() * 2.78, 0xffffff);
+    if (i % 2 === 1 && !p.near('sandLift', s, 105))
+      f.solid('dune', 0, side * 69, 0.24, 53, 25, p.random() * 6 + 6, 0xffffff);
     for (let k = 0; k < 16; k++) {
       const x = p.random() * 16 - 8,
         y = side * (3 * p.random() - 1),
@@ -188,13 +190,13 @@ export function dunes(p) {
       f.tree(x, y, 0.18, h, 3, 4);
       if (k % 5 === 0) f.oval(x, y, 0.15, 2.7, 1.41, 0.44, 0x7c813a);
     }
-    for (let k = 0; k < 2; k++) {
+    for (let k = 0; !stairs && k < 2; k++) {
       const g = f.offset(k * 4, side * (6 + 19 * k), 0, p.random() * 0.14);
       g.box(0, 0, 0.91, 15.33, 0.13, 0.19, umber);
       g.box(0, 0, 1.41, 15.33, 0.13, 0.17, umber);
       for (let j = -4; j <= 4; j++) g.box(j * 1.83, 0, 0.82, 0.19, 0.26, 1.74, 0x826345);
     }
-    if (i % 4 === 2) f.tree(0, side * 2.41, 0.27, 3 + p.random() * 4, 1);
+    if (i % 4 === 2 && !p.near('sandLift', s, 63)) f.tree(0, side * 2.41, 0.27, 3 + p.random() * 4, 1);
     const g = p.at(i * 16 + 8, -side * 35, -0.99);
     g.solid('dune', 0, 7 * side, 0, 24 + p.random() * 8, 17, 3 + p.random() * 4, 0xffffff);
     for (let k = -3; k <= 3; k++) g.tree(2 * k, -side * 1.74, 0, 6 + p.random() * 6, 0);
@@ -202,42 +204,8 @@ export function dunes(p) {
   grove(p, -side, 61, true);
 }
 export function strand(p, s, side) {
-  const f = p.at(s, side * 97, -0.97);
+  const f = p.at(s, side * 141, -0.97);
   f.solid('dune', 0, 0, 0, 104, 49, 23, 0xffffff);
   f.solid('dune', -71, 55 * side, 0, 114, 58, 31, 0xffffff);
   f.solid('dune', 51, 66 * side, 0, 101, 58, 21, 0xffffff);
-}
-export function sandLift(p, s, side) {
-  const f = p.at(s, side * 39, -1, -0.26);
-  // A pair of single chairs run up to the overlook above the sand.
-  const len = 106;
-  for (const d of [-1, 1]) {
-    const y = 3.68 * d;
-    f.beam(-53, y, 7, 53, y, 17, 0.13, rope);
-    for (let j = 0; j < 9; j++) {
-      const x = -49 + j * 12;
-      const g = f.offset(x, y, 7 + ((x + 53) * 10) / len);
-      g.box(0, 0, -1.68, 0.12, 0.11, 3.46, rope);
-      g.box(0, 0, -3.54, 1.69, 2.25, 0.22, j % 2 ? orange : 0x3594b6);
-      g.box(-d * 0.68, 0, -3.11, 0.19, 2.12, 0.98, j % 2 ? orange : 0x3594b6);
-    }
-    for (const k of [-1, 1]) {
-      const a = f.offset(k * 53, y, 0);
-      a.box(0, 0, 6 + k * 2.5, 0.59, 0.57, 12 + k * 5, steel);
-      a.box(0, 0, 12 + k * 5, 3.13, 2.43, 0.79, stone);
-    }
-  }
-  for (const d of [-1, 1]) {
-    const t = f.offset(d * 55, 0, 0);
-    const h = d > 0 ? 13 : 3;
-    t.box(0, 0, h * 0.5, 12, 13, h, stone);
-    t.box(0, 0, h + 0.46, 13, 14, 0.91, white);
-    t.box(0, 0, h + 5.41, 14, 14.8, 0.61, 0x256376);
-    for (const k of [-1, 1])
-      for (const l of [-1, 1]) t.box(k * 5.8, l * 6.52, h + 3, 0.41, 0.41, 5.41, steel);
-  }
-  f.box(0, 0, 6, 0.81, 0.76, 12.3, steel);
-  f.box(0, 0, 11.75, 1.01, 9.41, 0.68, steel);
-  for (let i = 0; i < 12; i++)
-    f.tree(51 + p.random() * 6, 16 * side * Math.cos((i * circle) / 12), 0, 5 + p.random() * 6, 0);
 }

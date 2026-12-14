@@ -5,6 +5,7 @@ import * as T from 'three';
 import { woodland } from './woodland.js';
 import { waysideKit } from './wayside-kit.js';
 import { switchback } from './wayside-obasute.js';
+import { checkLift } from './route-lift-checks.mjs';
 import { turntable } from './wayside-tadotsu.js';
 import { airportSpur } from './wayside-hineno.js';
 
@@ -123,6 +124,7 @@ function checkTurntable(kit, reverse) {
 export function checkBranches() {
   const kit = waysideKit(woodland(null));
   for (const reverse of [false, true]) {
+    checkLift(kit, reverse);
     checkSwitchback(kit, reverse);
     checkTurntable(kit, reverse);
     const group = new T.Group();

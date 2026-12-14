@@ -23,8 +23,8 @@ import {
   pearStand,
   dunes,
   strand,
-  sandLift,
 } from './wayside-sanin.js';
+import { sandLift } from './wayside-lift.js';
 import { chizuPiers, hillVillage, loveStation, koiShelters, cedarTown, ishitani } from './wayside-chizu.js';
 import { grove } from './wayside-farms.js';
 import { block, truss } from './wayside-rail.js';

@@ -46,7 +46,7 @@ export const daytime = [
   [42, 8, 16, 'A railcar turns at Tadotsu'],
   [43, 44, 54, 'The vine bridge across the gorge'],
   [44, 28, 45, 'The cave between the two river crossings'],
-  [45, 73, 84, 'The last dunes before Tottori'],
+  [45, 69, 86, 'Pink chairs over the Tottori dunes'],
   [46, 59, 68, 'The wooden shelters on the Chizu line'],
   [47, 36, 51, 'Two railways at Hamamatsu'],
   [48, 19, 36, 'The waterfall at the Shin-Kobe exit'],
