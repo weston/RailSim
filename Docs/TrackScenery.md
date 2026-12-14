@@ -62,6 +62,10 @@ Try these with the HUD hidden. Short rides combine sights you could see on sever
 
 The [lighting code](../Web/wayside-light.js) packs the lamp colour into the existing instance colours. The vertex shader recovers the paint separately, so red steel and amber walls can stay dark next to a lit window. It uses the existing day, sunset and night values, with no extra lights, render pass or per-lamp draw call. [Browser checks](../Web/route-light-checks.mjs) remove the emission from a disposable ticket to verify daylight paint and actual light through the windscreen. All shapes are original. These references supply no in-game images.
 
+## Snow on the Senmo line
+
+Between Kushiro and Shibecha, watch the shallow snow between the rails. Groups of sleepers emerge on both sides of the river and the raised drifts leave the flangeways open. The same snow sits on the same sleepers on the way back. The birds keep their height above the rails and cross farther ahead so their wings are visible through the top of the windscreen. See [Seiya Nakai’s winter photographs of the line](https://www.sanyo-chemical.co.jp/magazine/wp/wp-content/uploads/2021/02/no524yurutetsu.pdf#page=2) and the [national park’s guide to winter birds](https://www.env.go.jp/nature/nationalparks/list/kushiro-shitsugen/try/course/01/).
+
 ## Reproduce the comparisons
 
 Each pair uses the same E233 ticket, direction, camera, percentage, lighting and hidden HUD. Driver crops the same part of each windscreen. Outside shows the full frame and looks back, so it often stops a little later.

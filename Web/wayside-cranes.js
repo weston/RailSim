@@ -82,7 +82,9 @@ export function craneWing() {
 export function flight(p, s) {
   const first = p.start + s < p.length * 0.5;
   const f = p.at(s, 0, 6.21, first ? 1.29 : -1.18);
-  const crossing = p.travel(s) - 55;
+  // Cross far enough ahead that the leading wing clears the cab roof
+  // on a portrait display. Keep the same height over the running rails.
+  const crossing = p.travel(s) - 76;
   const birds = [];
   const joint = new T.Matrix4();
   let wings;

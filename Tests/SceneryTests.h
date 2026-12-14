@@ -208,6 +208,41 @@ static void checkContactWire(){
     }
 }
 
+// A short winter ticket keeps the gaps beside the rails open. At each
+// metre, the same side of the same sleeper shows through on the return.
+static void checkWinterTrack(){
+    using Key=std::pair<int,int>;
+    std::map<Key,double> heights;
+    for(bool back:{false,true}){
+        Corridor line;
+        line.distance=2560;
+        line.wetland=true;
+        line.tracks=1;
+        line.returning=back;
+        line.riverStart=1184;
+        line.course={{132.,0,0},{2428.,0,0}};
+        line.terrain.resize(17);
+        line.prepare();
+        const int id=back?12:3;
+        line.base=id*160.;
+        Model part;
+        buildWetland(part,line,id);
+        int covered=0,exposed=0;
+        for(const auto& v:part.meshes.at(Snow).vertices){
+            if(std::abs(v.y)>.90||v.z<-.3)continue;
+            assert(std::abs(v.y)<.57 && v.z<-.14 && v.z>-.25);
+            if(std::abs(v.y)>.5)continue;
+            const Key key{int(std::round(line.chainage(line.base+v.x))),
+                          (v.y>0)!=back?1:-1};
+            if(back)assert(std::abs(heights.at(key)-v.z)<.0001);
+            else heights[key]=v.z;
+            if(v.z>-.18)++covered;
+            if(v.z<-.20)++exposed;
+        }
+        assert(heights.size()==322 && covered>100 && exposed>100);
+    }
+}
+
 // The ice apron meets the water below the snow and stays at the same
 // physical station on the return, including on a longer ticket.
 static void checkWinterBanks(){
@@ -452,6 +487,7 @@ static void checkRouteScenery(){
     checkRunningLines();
     checkTeaRows();
     checkWinterBanks();
+    checkWinterTrack();
     checkContactWire();
     checkWaterfront();
     checkGorgeCrossing();

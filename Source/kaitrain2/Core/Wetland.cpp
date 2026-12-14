@@ -152,12 +152,22 @@ void banks(Model& m,const Corridor& line,double start,bool town){
             auto ribbon=[&](Surface mat,double y,double z,double h,double t,double slope,double gain){
                 auto v=[&](const Frame& axis,double x,double off,double up,double mult){
                     const double along=line.chainage(x);
-                    return axis.point({0,y0+off,up+mult*wave(along,off)});
+                    const double across=!line.course.empty()&&line.returning?-off:off;
+                    return axis.point({0,y0+off,up+mult*wave(along,across)});
                 };
                 m.decal(mat,v(a,d,y,z,slope),v(b,d+1,y,z,slope),
                     v(b,d+1,h,t,gain),v(a,d,h,t,gain),y/4,d/4,h/4,(d+1)/4);
             };
-            ribbon(DriftShade,-.52,-.147,.52,-.147,.009,.009);
+            if(line.course.empty())ribbon(DriftShade,-.52,-.147,.52,-.147,.009,.009);
+            else{
+                // Compressed snow collects between the timber sleepers.
+                // Vary its depth about the -191 mm rail seat so groups of
+                // sleepers show through, even on the plain white marsh.
+                // Keep clear of both flangeways and taper into the stone.
+                ribbon(Snow,-.56,-.241,-.41,-.194,0,.025);
+                ribbon(Snow,-.41,-.194,.41,-.194,.025,.025);
+                ribbon(Snow,.41,-.194,.56,-.241,.025,0);
+            }
             for(int side:{-1,1}){
                 auto s=[&](double y,double z,double h,double t,double a,double b){
                     ribbon(Snow,y*side,z,h*side,t,a,b);
