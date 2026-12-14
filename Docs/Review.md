@@ -6,6 +6,8 @@ The [six inspection views](Fleet.md#inspect-a-train) use the same meshes as the 
 
 For the WebGL batching comparison, the camera followed the train from outside on the Tokyo to Yokohama short ride. Chrome on an M4 Mac used a phone-sized 390 × 844 drawing buffer. The median number of draw calls fell from 377 to 281 on the N700S and from 268 to 216 on the E233, with the same number of triangles for each train. These measurements isolate the change in `f5f08f4`. They don't predict frame rates on an iPhone.
 
+The cab checks trace lines from the driver's eye to the speed scale and handles through the actual body mesh at three nose lengths. They also check the forward view over the GSE and VSE observation lounges. Browser checks cover the instrument's position against the ride controls at nine screen sizes for each train.
+
 The review entries below describe earlier builds. The Fly, factory and roster captures have been refreshed. Other historical comparisons retain the original visuals.
 
 ## Map, curves and longer trains · December 2026

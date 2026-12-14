@@ -116,7 +116,11 @@ void deckFloors(Model& m,const Spec& s,double height,double nose){
     }
     if(nose){
         m.box(Carpet,{-nose-.225,0,platform-.043},{.45,3.226,.086});
-        m.box(CabSlate,{-start+.045,0,2.574},{.084,3.163,2.746});
+        // The controls and eye move aft in the shortest workshop noses.
+        // Keep the passenger door fixed and draw the cab-side lining in
+        // towards it, leaving at least 75 mm clear behind the eye.
+        const double trim=std::clamp(start-nose+s.deskAdvance()-.29-.075,.012,.084);
+        m.box(CabSlate,{-start+.003+trim*.5,0,2.574},{trim,3.163,2.746});
         m.box(Linen,{-start-.01,0,2.437},{.036,3.163,2.37});
         m.box(Seal,{-start-.032,0,2.392},{.016,.811,2.212});
         m.box(CabMist,{-start-.044,0,2.393},{.012,.769,2.155});

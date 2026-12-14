@@ -108,6 +108,12 @@ struct Spec {
     bool freight()const{return category()==Group::Freight;}
     bool powerDesk()const{return series==Series::EF210 || series==Series::EH500 ||
                                  series==Series::M250 || series==Series::SevenStars;}
+    bool expressDesk()const{return category()==Group::Express ||
+                                   (category()==Group::Luxury && series!=Series::SevenStars);}
+    bool loft()const{return series==Series::GSE || series==Series::VSE;}
+    bool twinLevers()const{return (powerDesk() && series!=Series::M250) ||
+                                 series==Series::Rapit || series==Series::Sunrise ||
+                                 series==Series::Hinotori || series==Series::Shimakaze;}
     bool locomotive()const{return steam() || freight() || series==Series::SevenStars;}
     bool maxSeries()const{return series==Series::MaxE4 || series==Series::MaxE1;}
     bool splitLevel()const{return maxSeries() || series==Series::Sunrise || series==Series::Bullet100;}
@@ -132,7 +138,7 @@ struct Spec {
     double door()const{return -nose()-1.6;}
     double cabRise()const{
         if(series==Series::MaxE1)return .467;
-        if(series==Series::GSE || series==Series::VSE)return .71;
+        if(loft())return .71;
         if(series==Series::Sunrise || series==Series::Mizukaze)return .53;
         if(series==Series::E259 || series==Series::Shimakaze || series==Series::Saphir)return .36;
         if(series==Series::DD51 || series==Series::Hinotori || series==Series::Rapit || series==Series::ShikiShima)return .23;

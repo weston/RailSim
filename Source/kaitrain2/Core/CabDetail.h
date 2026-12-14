@@ -47,6 +47,7 @@ void rotary(Model&,V at,bool on);
 V pivot(const Spec&,int index);
 Model freightHandle(const Spec&,int index);
 void freight(Model&,const Spec&);
+void intercity(Model&,const Spec&);
 void metro(Model&,const Spec&);
 }
 }

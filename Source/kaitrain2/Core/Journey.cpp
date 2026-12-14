@@ -206,7 +206,7 @@ void Journey::change(View target){
     if(target==View::Seat){yaw=train.freight()?.786:1.31;tilt=-.025;}
     if(target==View::Driver)tilt=train.steam()?-.172:train.suburban()||train.metro()?-.186:
         train.series==Series::JR205?-.184:
-        train.powerDesk()?-.154:
+        train.loft()?-.204:train.powerDesk() || train.expressDesk()?-.154:
         train.series==Series::KiHa40||train.series==Series::JNR103||train.series==Series::JNR201?-.157:
         train.category()==Group::Local?-.117:-.092;
     if(target==View::Walk && !onboard){yaw=-2.58;tilt=-.04;}
@@ -399,10 +399,9 @@ V driverEye(const Spec& train,bool rear,bool outing){
         eye.z+=.065;
     }
     if(train.series==Series::Rapit)eye.z-=.116;
-    if(train.series==Series::GSE || train.series==Series::VSE){
-        eye.z-=.085;
-        eye.y=.22;
-    }
+    if(train.series==Series::ShikiShima || train.series==Series::E259)
+        eye.y=.385*train.halfWidth()/1.65;
+    if(train.loft()){eye.z+=.071;eye.y=.22;}
     if(train.category()==Group::Local){
         if(train.series==Series::KiHa40)eye.x+=.142;
         if(train.series==Series::JNR103||train.series==Series::KiHa40)eye.y=.797;

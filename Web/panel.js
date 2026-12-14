@@ -9,6 +9,7 @@ export function instrumentPanel(renderer) {
   const labels = ['code', 'auto', 'cars', 'open', 'freight', 'manifest', 'from', 'to', 'km'];
   const analogue = new Set([
     '0', '100', '200', '103', '201', '205', 'KiHa40', 'DD51', 'EF210', 'EH500', 'M250', 'Stars',
+    'Rapit', '285',
   ]);
   const meterOffset = new T.Vector2(168, 240);
   instruments.colorSpace = T.SRGBColorSpace;

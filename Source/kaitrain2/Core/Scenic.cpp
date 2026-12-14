@@ -123,20 +123,53 @@ void mizukaze(Model& m,const Hull& h,bool rear){
         h.line(m,Silver,0.,3.031,1.536*k,3.031,.017,.038,22);
         // An actual deck behind the rail, with front-facing chairs.
         for(double y:{.428,1.013}){
-            double x=std::max(-h.length+.4,-1.74);
-            m.box(Oak,{x,k*y,1.635},{.531,.462,.192});
-            m.box(Fabric,{x,k*y,1.766},{.542,.462,.087});
-            m.beam(Fabric,{x-.191,k*y,1.735},{x-.309,k*y,2.415},.485,.146);
-            m.box(Linen,{x-.246,k*y,2.348},{.031,.351,.145});
+            const double x=std::max(-h.length+.465,-1.74);
+            // The plinth overlaps the carpet. Hide the swivel behind a
+            // brass collar and wrap the cushion around the front rail.
+            const V foot{x,k*y,1.359};
+            m.box(Iron,foot,{.36,.382,.048});
+            m.tube(Seal,foot,foot+V{0,0,.215},.113,12);
+            m.tube(Stripe,foot+V{0,0,.022},foot+V{0,0,.056},.127,12);
+            m.box(Oak,{x,k*y,1.627},{.512,.462,.181});
+            m.box(Fabric,{x,k*y,1.762},{.517,.466,.108});
+            m.tube(Fabric,{x+.257,k*y-.233,1.762},{x+.257,k*y+.233,1.762},.054,10);
+            V low{x-.19,k*y,1.712},high{x-.307,k*y,2.425};
+            m.beam(Fabric,low,high,.463,.133);
+            m.tube(Fabric,high-V{0,.229,0},high+V{0,.229,0},.066,10);
+            m.beam(Linen,high+V{.093,0,-.153},high+V{.072,0,.034},.361,.035);
+            m.beam(Oak,low-V{.068,0,.108},high-V{.059,0,.167},.439,.044);
+            for(int j:{-1,1}){
+                const double side=k*y+j*.239;
+                m.box(Oak,{x+.011,side,1.755},{.456,.044,.329});
+                m.box(Stripe,{x+.011,side,1.919},{.466,.052,.018});
+                m.box(Fabric,{x+.011,side,1.941},{.463,.062,.038});
+            }
+            m.box(Stripe,{x-.362,k*y,2.239},{.029,.423,.017});
         }
     }
     m.box(Carpet,{-h.length*.5-.534,0,1.318},{h.length-1.071,2.929,.062});
-    // Fit a low ceiling under the upper control room.
+    // The driver's seat is behind this partition, just over the small
+    // vestibule. A recessed door covers the step into the lounge.
+    const double aft=-h.length;
+    m.box(Oak,{aft+.022,0,2.063},{.071,2.978,1.517});
+    m.box(Seal,{aft+.06,0,2.058},{.018,.828,1.445});
+    m.box(Timber,{aft+.071,0,2.058},{.014,.775,1.429});
+    for(int side:{-1,1}){
+        m.box(Stripe,{aft+.079,side*.374,2.058},{.012,.016,1.427});
+        m.box(Stripe,{aft+.069,side*.925,2.462},{.024,1.037,.039});
+        m.box(DeckLamp,{aft+.076,side*.925,2.493},{.024,.457,.023});
+    }
+    m.box(Stripe,{aft+.108,.29,2.031},{.062,.022,.225});
+    // Taper the lounge ceiling down under the instrument shelf, keeping
+    // the switchgear and the passenger seats on opposite sides.
     double z=3.021;
+    const double drop=-h.length+1.28;
     for(int i=-12;i<12;i++){
         auto p=[&](int j){return h.point(1.565*j/12.,z,-.041);};
         V a=p(i),b=p(i+1);
-        m.quad(Console,a,b,{-h.length,b.y,z},{-h.length,a.y,z});
+        V c{std::min(a.x,drop),a.y,2.814},d{std::min(b.x,drop),b.y,2.814};
+        m.quad(Console,a,b,d,c);
+        m.quad(Console,c,d,{-h.length,d.y,2.814},{-h.length,c.y,2.814});
     }
     h.pilot(m,.799,Paint,1.174,.218,.168);
     m.box(Paint,{-.481,0,.258},{.497,1.764,.087});

@@ -15,8 +15,10 @@ export async function rideSpeeds(page, engine) {
     const core = await (await import('./core.mjs')).default();
     const { models } = core.catalogue();
     const { paintPanel } = await import('./instruments.js');
-    const oneHandle = new Set(['E233', 'E235', 'G1000', 'OM400', 'M250']);
-    const twinHandles = new Set(['EF210', 'EH500', 'Stars']);
+    const oneHandle = new Set([
+      'E233', 'E235', 'G1000', 'OM400', 'M250', 'E259', 'GSE', 'VSE', '001', 'E261', 'AE', 'N100', 'E001', '87',
+    ]);
+    const twinHandles = new Set(['EF210', 'EH500', 'Stars', '285', 'Rapit', 'K50000', 'K80000']);
     const desk = {
       code: 'DD51',
       speed: 47,
@@ -350,7 +352,8 @@ export async function rideSpeeds(page, engine) {
       const hauled = (m.freight && m.code !== 'M250') || m.code === 'Stars' || m.family === 1;
       const rearPanels = m.freight ? 0 : m.family === 0 && !['E1', 'E4'].includes(m.code) ? 1 : 2;
       const handle = oneHandle.has(m.code);
-      if (cars.at(-1).parts.length !== (hauled ? 4 : 5 + rearPanels + Number(handle)))
+      const handles = twinHandles.has(m.code) ? 2 : Number(handle);
+      if (cars.at(-1).parts.length !== (hauled ? 4 : 5 + rearPanels + handles))
         throw Error('Unexpected equipment on the final wagon of ' + m.code);
       if (m.family === 0) {
         const axle = cars[0].parts[0];

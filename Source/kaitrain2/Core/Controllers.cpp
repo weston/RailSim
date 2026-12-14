@@ -3,6 +3,10 @@
 
 namespace rail {
 V desk::pivot(const Spec& s,int index){
+    if(s.expressDesk()){
+        if(s.twinLevers())return {-.27,index?.214:1.016,-.208};
+        return {-.27,meterOffset(s)+.076,-.206};
+    }
     if(s.powerDesk()){
         const double y=s.series==Series::M250?.916:index?.198:1.02;
         return {-.27,y,-.216};
@@ -11,7 +15,7 @@ V desk::pivot(const Spec& s,int index){
 }
 
 Model masterHandle(const Spec& s,int index){
-    if(s.powerDesk())return desk::freightHandle(s,index);
+    if(s.powerDesk() || s.twinLevers())return desk::freightHandle(s,index);
     if(s.steam())return regulator();
     Model m;
     const double span=.156*s.halfWidth()/1.65;

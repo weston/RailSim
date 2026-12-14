@@ -63,6 +63,10 @@ The [JR 205](https://commons.wikimedia.org/wiki/File:JR-East_205-0_Tc204-130_Con
 
 The original locomotive desks use [EF210 cab photography](https://commons.wikimedia.org/wiki/File:EF210_COCKPIT.jpg), [an EH500 open day](https://citroencx.seesaa.net/article/200906article_5.html) and [Rail Magazine’s M250 cab view](https://rail.hobidas.com/feature/539261/) for dial spacing, switches, hand grips and console outlines. The Seven Stars loco uses a game interpretation with extra wood and brass. Lever movement and auxiliary meter readings are visual approximations derived from motion. The references are linked for comparison. No photo pixels are included.
 
+## Express and sleeper cabs
+
+The angled instrument bays draw on this [Skyliner driving desk](https://commons.wikimedia.org/wiki/File:Cockpit_of_Keisei_AE_series_%282009%29.jpg). [Odakyu’s GSE layout](https://www.odakyu.jp/romancecar/features/line_up/70000/) and a [tour of the high cab](https://trafficnews.jp/post/104980) informed the stepped deck over the observation lounge. Controls, screens, seat fittings and materials are original game designs. They share a speed test and use simplified layouts for small screens. No photos or operator artwork are distributed with the models.
+
 ## Steam cabs
 
 The speedometer, pressure gauges, valves, regulator, side windows, seats and fire doors are original geometry. The layout draws on [Machida’s D51 862 diagram](https://kosodate-machida.tokyo.jp/material/files/group/6/D51P2-3.pdf), the [D51 452 cab](https://commons.wikimedia.org/wiki/File:D51_452_cab.jpg) and [8620 at Ome](https://asbalcony.com/railway-oume-8620/). The browser draws the embers and warm light on the metal procedurally. The photos and diagram are reference material only.

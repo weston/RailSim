@@ -3,6 +3,21 @@
 
 namespace rail::express {
 namespace {
+// The inner half of each bolster is buried in the upholstery. Keep the
+// curved face and end caps only, with normals tangent to the flat trim.
+void bolster(Model& m,V a,V b,V out,double radius,int steps){
+    V across=(b-a).unit().cross(out);
+    auto normal=[&](int i){
+        double angle=pi*(double(i)/steps-.5);
+        return out*std::cos(angle)+across*std::sin(angle);
+    };
+    for(int i=0;i<steps;i++){
+        V u=normal(i),v=normal(i+1),p=u*radius,q=v*radius;
+        m.smooth(Fabric,a+p,a+q,b+q,b+p,u,v,v,u);
+        m.triangle(Fabric,a,a+q,a+p);
+        m.triangle(Fabric,b,b+p,b+q);
+    }
+}
 void observationLounge(Model& m,const Hull& h,bool red){
     const double len=h.length;
     // The leading row is tucked inside the curved observation window. The
@@ -10,6 +25,9 @@ void observationLounge(Model& m,const Hull& h,bool red){
     const double first=std::min(1.48,len*.54),last=len-.512;
     const double deck=red?3.172:3.19;
     const double back=std::min(2.856,len*.61),stop=1.214;
+    // A stepped ceiling closes the underside of the driver's footwell.
+    m.box(Linen,{-len+stop*.5,0,2.945},{stop,2.945,.06});
+    m.box(Console,{-len+stop-.033,0,(deck+2.945)/2},{.065,2.942,deck-2.945+.061});
     m.box(Carpet,{-(len+.982)/2,0,1.166},{len-.982,3.026,.105});
     m.box(Console,{-len+(back+stop)*.5,0,deck+.017},{back-stop,2.963,.109});
     m.box(Linen,{-len+(back+stop)*.5,0,deck-.041},{back-stop,2.961,.023});
@@ -47,14 +65,23 @@ void observationLounge(Model& m,const Hull& h,bool red){
                 // and wood arm caps. No window textures or flat people.
                 m.box(Iron,{-x,y,1.391},{.287,.332,.382});
                 m.box(Fabric,{-x,y,1.583},{.549,.523,.146});
-                m.tube(Fabric,{-x+.272,y-.259,1.579},{-x+.272,y+.259,1.579},.071,10);
+                bolster(m,{-x+.274,y-.261,1.583},{-x+.274,y+.261,1.583},{1,0,0},.073,6);
                 V base{-x-.177,y,1.604},top{-x-.347,y,2.607};
                 m.beam(Fabric,base,top,.486,.139);
-                m.tube(Fabric,top-V{0,.24,0},top+V{0,.24,0},.069,10);
+                bolster(m,top-V{0,.243,0},top+V{0,.243,0},(top-base).unit(),.0695,6);
                 m.beam(Linen,top+V{.088,0,-.206},top+V{.073,0,.027},.371,.039);
+                // Recessed folding table with a catch at the top. Leave
+                // clearance at the back of the last row for the divider.
+                if(x+1.084<=last){
+                    const V edge=base+V{-.122,0,.225},lip=edge+V{-.059,0,.343};
+                    m.beam(Seal,edge,lip,.401,.023);
+                    m.beam(red?Console:Oak,edge+V{-.012,0,.011},lip-V{.008,0,.015},.379,.019);
+                    m.box(Silver,lip-V{.027,0,.021},{.017,.078,.049});
+                }
                 for(int j:{-1,1}){
-                    V v{0,j*.222,.0};
-                    m.tube(Fabric,base+v,top+v,.06,8);
+                    V v{0,j*.242,.0};
+                    bolster(m,base+v,top+v,{0,double(j),0},.054,5);
+                    m.box(Iron,{-x-.012,j*.249+y,1.711},{.34,.039,.226});
                     m.box(Oak,{-x,j*.249+y,1.842},{.49,.057,.057});
                 }
             }

@@ -17,6 +17,7 @@ static void checkMesh(const Model& m){
     }
 }
 #include "FleetTests.h"
+#include "CabTests.h"
 #include "CompanyTests.h"
 #include "SceneryTests.h"
 static void checkShortRides(){
@@ -230,12 +231,13 @@ static void checkInstruments(){
         assert(tiles[3]==(type==Series::JNR103 || type==Series::JNR201?192:0));
         assert(tiles[4]==(spec.commuter()?0:192));
     }
-    for(auto type:{Series::M250,Series::EF210,Series::EH500,Series::SevenStars}){
-        auto s=ridePreset(type);
-        const bool pair=type!=Series::M250;
+    for(int i=0;i<fleetSize;i++){
+        auto s=ridePreset(Series(i));
+        if(!s.powerDesk() && !s.expressDesk())continue;
+        const bool pair=s.twinLevers();
         for(int length:{s.minNose(),s.noseCm,s.maxNose()}){
             s.noseCm=length;
-            assert(s.rearNoseCm()==(pair?260:length));
+            assert(s.rearNoseCm()==(s.powerDesk() && pair?260:length));
             for(bool rear:{false,true}){
                 Car role=rear?Car::Tail:Car::Lead;
                 auto cab=buildCar(s,role,{.movingHandle=true});
@@ -254,6 +256,7 @@ static void checkInstruments(){
                     assert((brake.up.x*facing>0)==(!pair || j==1));
                 }
                 assert(total==buildCar(s,role).triangles());
+                if(!s.powerDesk())continue;
                 // The rear pointer used to sit 1.15 m in front of the M250
                 // dial because it inherited a locomotive trailer length.
                 for(bool through:{false,true}){
@@ -837,6 +840,7 @@ int main(){
     checkShortRides();
     checkRideAlignment();
     checkInstruments();
+    checkCabSightlines();
     checkCorridor();
     checkRouteScenery();
     checkCrossing();

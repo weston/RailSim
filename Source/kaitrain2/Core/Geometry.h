@@ -36,7 +36,7 @@ enum class Car { Lead, Coach, Tail };
 // steam regulator. Two-control cabs have power first and brake second.
 inline int controllerCount(const Spec& s,Car role){
     if(role==Car::Coach)return 0;
-    if(s.powerDesk())return s.series==Series::M250?1:2;
+    if(s.powerDesk() || s.expressDesk())return s.twinLevers()?2:1;
     return (s.suburban() || s.metro() || (s.steam() && role==Car::Lead))?1:0;
 }
 inline Car roleOf(const Spec& s,int i){
@@ -105,19 +105,21 @@ Model buildPointer(const Spec& s);
 // Driver's instrument atlas, specified in pixels on the 1024 x 512 sheet.
 void instrumentFace(Model&,V center,double radius,double u,double v,double pixels);
 inline double deskRise(const Spec& s){
-    if(s.series==Series::GSE || s.series==Series::VSE)return s.cabRise()-.134;
+    if(s.loft())return s.cabRise()-.093;
     if(s.suburban() || s.metro())return -.177;
     if(s.powerDesk())return s.series==Series::M250?-.088:-.05;
-    return s.cabRise()-(s.category()==Group::Local?.124:s.series==Series::Rapit?.157:0.);
+    if(s.expressDesk())return s.cabRise()-(s.series==Series::Rapit?.185:s.series==Series::E259?.035:.082);
+    return s.cabRise()-(s.category()==Group::Local?.124:0.);
 }
 inline double meterOffset(const Spec& s){
     if(s.suburban())return .592;
     if(s.metro())return .728;
     if(s.series==Series::JR205)return .747;
+    if(s.loft())return .22;
+    if(s.series==Series::E259 || s.series==Series::ShikiShima)return .385;
     if(s.series==Series::JNR103 || s.series==Series::KiHa40)return .797*1.65/s.halfWidth();
     // Keep the analogue dial below the driver's line of sight in portrait.
-    if(s.conventional() && s.category()!=Group::Local && !s.steam() &&
-       s.series!=Series::VSE && s.series!=Series::GSE)return .56*1.65/s.halfWidth();
+    if(s.conventional() && s.category()!=Group::Local && !s.steam())return .56*1.65/s.halfWidth();
     return s.series==Series::JNR201?.468:.22;
 }
 inline V speedDial(Spec s,bool rear=false){
