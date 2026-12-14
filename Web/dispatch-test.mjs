@@ -45,6 +45,20 @@ export function dispatchChecks(models) {
   const g = new Network(models),
     copy = new Network(models);
   const l = g.lines[0];
+  {
+    const t = l.fleet[0];
+    const progress = 0.12 / t.duration;
+    t.precise = progress;
+    t.handover = 0.72;
+    assert.equal(positions(g, 0.72).get(t), progress);
+    assert.equal(positions(g, 0.97, null, t).get(t), progress);
+    assert.ok(positions(g, 0.98).get(t) > progress);
+    assert.ok(copy.restore(g.save()));
+    copy.step();
+    assert.equal(copy.lines[0].fleet[0].handover, undefined);
+    delete t.precise;
+    delete t.handover;
+  }
   assert.equal(limit(l), 2);
   assert.equal(tracks(l), 1);
   assert.equal(sections(g, l), 1);

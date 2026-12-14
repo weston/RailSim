@@ -463,6 +463,7 @@ export async function campaignTest(page, shot) {
   await click('order');
   assert.equal((await read()).lines.length, 2);
   await click('speed:12');
+  await click('day');
   await page.waitForFunction(() => document.querySelector('#jp-clock b').textContent.includes('Day 2'));
   await click('speed:0');
   assert.ok((await read()).tonnes > 0);
@@ -497,6 +498,7 @@ export async function campaignTest(page, shot) {
   await shot('Journey');
   await click('speed:12');
   const before = (await read()).clock;
+  await click('day');
   await page.waitForFunction(
     (clock) => JSON.parse(localStorage.getItem('DreamRail.Japan.v1')).clock > clock + 100,
     before,

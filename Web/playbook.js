@@ -32,11 +32,11 @@ export const metric = (value, label) => `<span><b>${value}</b>${label}</span>`;
 const tag = (data) =>
   `<span class="jp-tag" style="--color:${levels[data.level].ink};--dot:${levels[data.level].color}"><i></i>${data.label}</span>`;
 const stops = (r, t) => (t.reverse ? [r.b, r.a] : [r.a, r.b]);
-function trainProgress(r, t) {
+function trainProgress(r, t, home, index) {
   const pct = 100 * (t.waiting ? 0 : (t.precise ?? t.ticks / t.duration));
   const [from, to] = stops(r, t);
   return `<div class="jp-progress"><b>${from}</b>
-    <span class="jp-way"><i style="width:${pct}%"></i><em style="left:${pct}%">${icon('right')}</em></span><b>${to}</b></div>`;
+    <span class="jp-way" data-motion="${home}:${index}:${+t.reverse}" style="--progress:${pct}%"><i></i><em>${icon('right')}</em></span><b>${to}</b></div>`;
 }
 export function controls(l, i, labels = true) {
   const t = l.fleet[i];
@@ -75,7 +75,7 @@ export function cover(g, l, i = 0, compact = false, viewed = l) {
       'jp-photo',
     )}
     ${m.freight ? btn('works:' + (g.s.works?.[r.b] && !g.s.works?.[r.a] ? r.b : r.a), icon('works') + 'Steelworks', 'jp-scenic jp-yard-badge') : vista ? btn('scenic:' + vista.id + ':' + l.id + ':' + i, icon('camera') + vista.short, 'jp-scenic', false, 'Photograph ' + vista.name) : ''}
-    ${trainProgress(r, t)}
+    ${trainProgress(r, t, l.id, i)}
     ${controls(l, i, canBoard(g, t))}</section>`;
 }
 export function suggestion(g, r, model, from = r.a) {

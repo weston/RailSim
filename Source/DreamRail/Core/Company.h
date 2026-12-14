@@ -62,6 +62,11 @@ public:
     Yen cash()const{return budget+aid+total.profit()-invested;}
     int day()const{return int(ticks/(daySeconds*120))+1;}
     int slots()const{return std::max(int(open),count);}
+    double substep()const{return remainder;}
+    Motion displayMotion(int index)const{
+        const auto& train=trains[index];
+        return train.run.displayed(remainder,train.direction,endOfLine);
+    }
     Yen price(const Spec& s)const{return estimate(s).build+(count?extraTrack:0);}
     bool connect();
     bool order(const Spec& design);

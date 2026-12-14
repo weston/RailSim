@@ -472,7 +472,7 @@ export async function createScene(canvas, core, catalog, progress) {
     return choice;
   }
   function render(cam, dt, left, bottom, paused) {
-    const [x, y, z, tx, ty, tz, fov] = cam;
+    const [x, y, z, tx, ty, tz, fov, ux = 0, uy = 0, uz = 1] = cam;
     const width = canvas.clientWidth,
       height = canvas.clientHeight;
     const ratio = Math.min(devicePixelRatio, compact ? 1 : 1.6, Math.sqrt(3840000 / (width * height)));
@@ -481,6 +481,7 @@ export async function createScene(canvas, core, catalog, progress) {
       renderer.setSize(width, height, false);
     }
     camera.position.set(x, z, -y);
+    camera.up.set(ux, uz, -uy);
     const lift = crossing.camera(camera, latest);
     camera.position.y += lift;
     camera.lookAt(tx, tz + lift, -ty);

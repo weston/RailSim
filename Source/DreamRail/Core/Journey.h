@@ -27,10 +27,11 @@ struct Controls {
     bool power=false, brake=false;
 };
 enum class View { Walk, Driver, Seat, Chase, Trackside, Design, Fly };
-struct Camera { V eye, target; double fov; };
+struct Camera { V eye, target; double fov; V up{0,0,1}; };
 struct Motion {
     double speed=0,position=0,acceleration=0,door=1;
     bool open=true,automatic=false;
+    Motion displayed(double fraction,int direction,double end)const;
     void advance(const Spec&,const Controls&,double dt,int direction=1,double freightTonnes=0,const Corridor* line=nullptr);
 };
 // Measurements start on first motion, independent of boarding or camera
@@ -58,6 +59,7 @@ struct StopAttempt {
     void advance(Motion& run,double step);
 };
 class Journey {
+    friend class Play;
     double remainder=0;
     int assist=0;
     void walk(double dt,const Controls& input);
@@ -76,13 +78,7 @@ public:
     int direction=1;
     // Inspect locomotives between gantries, away from the platform columns.
     // This is a display pose only. Cancelling cannot move the actual train.
-    Motion displayMotion()const{
-        auto shown=run;
-        if(view==View::Design && train.locomotive()){
-            shown.position=170;shown.open=false;shown.door=0;
-        }
-        return shown;
-    }
+    Motion displayMotion()const;
     Frame car(int index)const{return carriage(displayMotion().position,index,train,offset,line);}
     void walkAboard(double dt,Controls input);
     View view=View::Walk;

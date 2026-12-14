@@ -2,6 +2,8 @@
 
 [Play DreamRail](https://weston.github.io/RailSim/) · [Build and controls](Web.md)
 
+At **1×** a day takes eight minutes on the company map. The starting N700S takes 88 seconds each way. Tap **+1 day** (**+1d** on a phone) to run a day at once and see earnings. Pause and reload keep the train's place between timetable ticks.
+
 You own an N700S on the Tokaido Shinkansen between Tokyo and Osaka. The crew is already selling tickets. You have ¥164 million and eight units of rail to expand.
 
 **Unite Japan** by connecting Sapporo, Matsuyama and Kagoshima to Tokyo, carrying 100,000 passengers and delivering 5,000 tonnes. Open **Goals** to check progress and see one-time rewards. The game records your victory day and pauses when you win. Press **1×** to keep playing. There is no time limit.

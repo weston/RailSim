@@ -79,6 +79,52 @@ static void checkVerticalLook(){
         }
     }
 }
+static void checkCameraRide(){
+    Corridor path;
+    path.distance=5000;
+    path.seed=29;
+    path.terrain.resize(33,{120,.54,0,62,234});
+    path.terrain[8].structure=2;
+    path.prepare();
+    auto dot=[](V a,V b){return a.x*b.x+a.y*b.y+a.z*b.z;};
+    for(int i=0;i<fleetSize;i++)for(auto view:{View::Driver,View::Seat,View::Walk}){
+        Journey j;
+        j.train=preset(Series(i));
+        j.line=&path;
+        j.onboard=true;
+        j.foot={j.train.door(),0,platform};
+        j.run={22,950,0,0,false,false};
+        j.change(view);
+        V start,aim;
+        for(int sample=0;sample<170;++sample){
+            j.tick(sample%2==0?.0111:.0168,{});
+            j.run.position=950.+sample*8.46;
+            path.base=int(j.run.position/160.)*160;
+            const auto cam=j.camera();
+            auto f=j.car(j.interiorCar());
+            auto rel=[&](V d){return V{dot(d,f.forward),dot(d,f.left),dot(d,f.up)};};
+            V p=rel(cam.eye-f.origin),look=rel(cam.target-cam.eye);
+            if(!sample){start=p;aim=look;}
+            assert((p-start).norm()<1.e-7 && (look-aim).norm()<1.e-7 && (cam.up-f.up).norm()<1.e-8);
+        }
+    }
+    path.base=0;
+    for(auto view:{View::Chase,View::Fly}){
+        Journey j;
+        j.onboard=true;
+        j.line=&path;
+        j.run.position=1000;
+        j.change(view);
+        j.look(.73,-.24);
+        auto prev=j.camera();
+        for(int i=1;i<1400;i++){
+            j.run.position=1000.+.5*i;
+            auto next=j.camera();
+            assert((next.eye-prev.eye).norm()<.78 && std::abs(next.fov-prev.fov)<.086);
+            prev=next;
+        }
+    }
+}
 static void checkTrainworks(){
     size_t triangles=0;
     for(int i=0;i<int(Fixture::Total);i++){
@@ -495,6 +541,7 @@ int main(){
     checkTrainworks();
     checkApproach();
     checkVerticalLook();
+    checkCameraRide();
     checkCompany();
     checkFleet();
     Spec s;

@@ -90,11 +90,14 @@ export async function industryTest(browser, url, label) {
     await jp('bank');
     await jp('works');
     assert.equal(await choose.inputValue(), 'Tokyo');
-    await jp('speed:12');
-    await p.waitForFunction(() => {
-      const s = JSON.parse(localStorage.getItem('DreamRail.Japan.v1'));
-      return s.works.Tokyo.sold > 0 && s.cash >= 66000 && s.rail >= 3;
-    });
+    const runUntil = async (ready) => {
+      for (let i = 0; i < 24; i++) {
+        if (ready(await saved())) return;
+        await jp('day');
+      }
+      assert.fail('Expected production was not achieved after 24 company days');
+    };
+    await runUntil((s) => s.works.Tokyo.sold > 0 && s.cash >= 66000 && s.rail >= 3);
     await jp('speed:0');
     await jp('compareMill');
     await modal('rail');
@@ -104,10 +107,7 @@ export async function industryTest(browser, url, label) {
     assert.ok(w.earned > 0 && w.sold > 0 && w.spent > 0);
     assert.equal(w.level, 2);
     assert.equal(w.plan, 'rail');
-    await jp('speed:12');
-    await p.waitForFunction(
-      () => JSON.parse(localStorage.getItem('DreamRail.Japan.v1')).works.Tokyo.rails > 0,
-    );
+    await runUntil((s) => s.works.Tokyo.rails > 0);
     await jp('speed:0');
     await tap('#jp-scroll [data-works=parts]');
     const finish = await saved();

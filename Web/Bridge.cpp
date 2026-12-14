@@ -297,10 +297,12 @@ val world(std::string kind,int a,int b) {
 struct Assembly {
     std::array<std::vector<Mechanism>,4> gear;
     std::array<Seating,4> seats;
-    std::vector<float> data;
+    // Keep the transform at camera precision until the renderer has
+    // subtracted the eye position on long, winding routes.
+    std::vector<double> data;
     void frame(Frame f) {
         for (V a:{f.forward,f.left,f.up,f.origin}) {
-            data.push_back(float(a.x)); data.push_back(float(a.y)); data.push_back(float(a.z));
+            data.push_back(a.x); data.push_back(a.y); data.push_back(a.z);
             data.push_back(0);
         }
         data.back()=1;
@@ -366,13 +368,13 @@ val pose(int slot) {
     if (!validSlot(slot)) return val::null();
     const auto& s=spec(slot);
     const bool other=slot>0&&play.game.line;
-    const auto run=other?nearby[slot-1].run:slot?play.company.trains[slot-1].run:play.workshop().displayMotion();
+    const auto run=other?nearby[slot-1].run:slot?play.company.displayMotion(slot-1):play.workshop().displayMotion();
     auto& train=assemblies[slot];
     auto& out=train.data;
     out.clear();
     out.push_back(!play.office && play.active==slot-1?play.game.interiorCar():-1);
-    out.push_back(float(run.position));
-    out.push_back(float(run.speed));
+    out.push_back(run.position);
+    out.push_back(run.speed);
     for (int i=0;i<s.cars;++i) {
         if(other){
             const bool back=nearby[slot-1].direction<0;
@@ -416,11 +418,12 @@ val step(double dt,double forward,double side,bool power,bool brake,double dx,do
         auto f=play.game.car(0);
         cam={f.point({9,5.9,2.75}),f.point({-5.7,0,2.08}),48};
     }
-    static double data[7];
+    static double data[10];
     size_t i=0;
     for (V v:{cam.eye,cam.target}) {data[i++]=v.x;data[i++]=v.y;data[i++]=v.z;}
-    data[i]=cam.fov;
-    return val(typed_memory_view(7,data));
+    data[i++]=cam.fov;
+    data[i++]=cam.up.x;data[i++]=cam.up.y;data[i]=cam.up.z;
+    return val(typed_memory_view(10,data));
 }
 
 val samples(double rate,bool horn) {

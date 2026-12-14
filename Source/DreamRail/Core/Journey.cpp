@@ -10,6 +10,19 @@ double flightRange(const Corridor* line,double position){
     double u=std::clamp(std::min(d-30240.,44800.-d)/2250.,0.,1.);
     return u*u*(3.-2.*u);
 }
+// The chase camera can reach up to 35 metres past a portal. Ease its
+// orbit into the bore before the lens gets there, in either direction.
+double enclosed(const Corridor* line,double position){
+    if(!line)return 0;
+    const int section=int(std::floor(position/160));
+    double distance=160.;
+    for(int i=section-1;i<=section+1;i++){
+        if(line->section(i).structure==2)
+            distance=std::min(distance,std::max(i*160.-position,position-(i+1)*160.));
+    }
+    const double u=std::clamp((160.-distance)/124.,0.,1.);
+    return u*u*(3.-2.*u);
+}
 // A cosine easement keeps the station tangent and limits grade to 1.1%.
 V center(double s,const Corridor* line) {
     if(line)return line->point(s);
@@ -44,6 +57,27 @@ Frame carriage(double distance,int index,const Spec& spec,double offset,const Co
     frame.origin=frame.point({length*.5,0,0});
     frame.origin.y+=offset;
     return frame;
+}
+// Sample the unused fraction of the 120 Hz tick for display only. A 60 Hz
+// screen can receive alternately one and three physics ticks, or none on
+// high-refresh screens. Use one common pose for body, wheels and camera.
+Motion Motion::displayed(double fraction,int direction,double end)const{
+    auto shown=*this;
+    if(speed<=0 || fraction<=0)return shown;
+    const double dt=std::min(fraction,1./120.);
+    const double dx=dt*(speed+.5*dt*acceleration);
+    shown.position=std::clamp(position+direction*std::max(0.,dx),0.,std::max(position,end));
+    return shown;
+}
+Motion Journey::displayMotion()const{
+    if(view==View::Design && train.locomotive()){
+        auto shown=run;
+        shown.position=170;shown.open=false;shown.door=0;
+        return shown;
+    }
+    if(stop.active&&!stop.running)return run;
+    const double limit=line&&line->authority>=0?std::min(length(),line->authority):length();
+    return run.displayed(remainder,direction,limit);
 }
 void Motion::advance(const Spec& s,const Controls& input,double dt,int direction,double freightTonnes,const Corridor* line) {
     const double terminal=line?line->distance:endOfLine;
@@ -312,16 +346,17 @@ Camera Journey::camera()const {
         f.origin=f.point({-train.length(),0,0});
         f.forward=f.forward*(-1);f.left=f.left*(-1);
     }
-    double sway=std::sin(run.position*.39)*std::min(.018,run.speed*.0006);
     V dir{std::cos(yaw)*std::cos(tilt),std::sin(yaw)*std::cos(tilt),std::sin(tilt)};
     V eye=foot+V{0,0,1.58};
     if(view==View::Fly){
         // A bounded local flight volume follows the selected train even
         // while the streamed corridor changes coordinate origin.
         auto position=f.point(drone);
-        if(line && line->section(int((run.position+drone.x)/160)).structure==2){
-            const auto tube=track(run.position+drone.x,line);
-            position=tube.point({0,std::clamp(drone.y,-4.5,4.5),std::clamp(drone.z,1.07,6.28)});
+        const double at=displayMotion().position+drone.x;
+        if(const double blend=enclosed(line,at);blend>0){
+            const auto tube=track(at,line);
+            const auto confined=tube.point({0,std::clamp(drone.y,-4.5,4.5),std::clamp(drone.z,1.07,6.28)});
+            position=position+(confined-position)*blend;
         }
         return {position,position+f.forward*dir.x+f.left*dir.y+f.up*dir.z,lens};
     }
@@ -352,21 +387,15 @@ Camera Journey::camera()const {
     if(view==View::Chase || view==View::Design) {
         V focus=f.point({train.locomotive()?-8.9:view==View::Design?-8.:-5.,0,1.65});
         if(train.locomotive() && view==View::Design)return {f.point({8.9,10.8,3.16}),f.point({-7.15,0,1.982}),56};
-        if(line){
-            // Keep the orbit clear of tunnel liners even as the camera passes
-            // through a portal before the leading cab reaches it.
-            int i=int(run.position/160);
-            if(line->section(i).structure==2 || line->section(i+1).structure==2 || line->section(i-1).structure==2){
-                V eye=focus+dir*22.;
-                auto frame=track(run.position-5+dir.x*22.,line);
-                eye.y=std::clamp(eye.y,frame.origin.y-4.5,frame.origin.y+4.5);
-                eye.z=std::clamp(eye.z,frame.origin.z+1.48,frame.origin.z+6.3);
-                return {eye,focus,56};
-            }
-        }
         if(view==View::Design)return {focus+dir*21.,focus,49.};
-        V position=focus+(f.forward*dir.x+f.left*dir.y+f.up*dir.z)*25.;
-        return {position,focus,43.};
+        const double at=displayMotion().position,blend=enclosed(line,at);
+        V position=focus+(f.forward*dir.x+f.left*dir.y+f.up*dir.z)*(25.-3.*blend);
+        if(blend>0){
+            auto frame=track(at-(train.locomotive()?8.9:5.)+dir.x*22.,line);
+            position.y=std::lerp(position.y,std::clamp(position.y,frame.origin.y-4.5,frame.origin.y+4.5),blend);
+            position.z=std::lerp(position.z,std::clamp(position.z,frame.origin.z+1.48,frame.origin.z+6.3),blend);
+        }
+        return {position,focus,43.+13.*blend};
     }
     if(view==View::Trackside) {
         double marker=direction>0?std::floor((run.position+19)/100)*100+62:
@@ -376,8 +405,10 @@ Camera Journey::camera()const {
         const auto aim=f.point({-8,0,1.6});
         return {pos,aim,24+29*std::clamp(1.-(pos-aim).norm()/36.,0.,1.)};
     }
-    eye.y+=sway;eye.z+=sway*.45;
-    return {f.point(eye),f.point(eye+dir),view==View::Driver?76.:72.};
+    // Keep the whole image of a window or instrument fixed to the car,
+    // including its up direction on gradients. Only player input can move
+    // the eye relative to the cabin.
+    return {f.point(eye),f.point(eye+dir),view==View::Driver?76.:72.,f.up};
 }
 const char* Journey::hint()const {
     if(view==View::Design)return "Choose your train";

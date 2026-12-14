@@ -12,7 +12,7 @@ export const along = (t, f = 0) =>
 // Sample both views from one dispatch decision. Predict the next legal
 // tick before interpolating, so a stopped train cannot briefly be passed
 // between two updates. A manually driven train reports its exact position.
-export function positions(g, fraction, edge = null) {
+export function positions(g, fraction, edge = null, cab = null) {
   const moving = new Map(),
     lanes = new Map();
   for (const l of g.lines)
@@ -29,12 +29,19 @@ export function positions(g, fraction, edge = null) {
   for (const list of lanes.values()) {
     if (list.length > 1) list.sort((a, b) => progress(b) - progress(a));
     const gap = separation(g, g.byId.get(list[0].edge));
-    let bound = 1;
+    let bound = 1,
+      displayBound = 1;
     for (const t of list) {
       const proposed = (t.ticks + 1) / t.duration;
       const at = progress(t);
-      const target = t.precise === undefined && proposed <= bound + 1e-9 ? proposed : at;
-      moving.set(t, at + fraction * (target - at));
+      const target = t !== cab && proposed <= bound + 1e-9 ? proposed : at;
+      // Start a returned cab at its exact location, even mid-tick. Cap
+      // followers against the displayed leader as well as the next signal.
+      const start = t.handover ?? 0;
+      const f = Math.max(0, fraction - start) / (1 - start);
+      const shown = Math.max(at, Math.min(displayBound, at + f * (target - at)));
+      moving.set(t, shown);
+      displayBound = shown - gap;
       bound = target - gap;
     }
   }

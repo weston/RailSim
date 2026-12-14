@@ -15,6 +15,7 @@ class Play : public Studio {
             game.deck=0;game.change(game.view);
         }
         game.run=t.run;game.run.automatic=!manual;
+        game.remainder=company.substep();
         game.direction=t.direction;game.offset=serviceOffset(active);
     }
 public:
@@ -101,8 +102,7 @@ public:
             return {station.point({48,-54,56}),station.point({0,32,-11}),64};
         }
         if(!company.count)return {{29,-17,13},{-9,company.open?9.:2.,.25},60};
-        const auto& t=company.trains[focus];
-        Frame f=track(t.run.position-22.);
+        Frame f=track(company.displayMotion(focus).position-22.);
         f.origin.y+=serviceOffset(focus);
         return {f.point({43,51,34}),f.point({0,0,-4.-company.count*2.5}),58};
     }

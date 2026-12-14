@@ -72,7 +72,9 @@ export const strategy = () => ({
   lost: 0,
 });
 export const clockText = (t) =>
-  String(Math.floor((t % 120) / 5)).padStart(2, '0') + ':' + String((t % 5) * 12).padStart(2, '0');
+  String(Math.floor((t % 120) / 5)).padStart(2, '0') +
+  ':' +
+  String(Math.floor((t % 5) * 12)).padStart(2, '0');
 export function overhead(g) {
   if (g.creative) return 0;
   const upkeep = g.lines.reduce((sum, l) => sum + l.fleet.length * 80 + g.routes[l.id].km * 2, 0);

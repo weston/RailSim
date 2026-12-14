@@ -588,6 +588,7 @@ export class Network {
   // visiting service. Waiting trains retain only through bookings.
   release(t) {
     delete t.parts;
+    delete t.handover;
     delete t.precise;
     delete t.speed;
     t.waiting = true;
@@ -626,6 +627,7 @@ export class Network {
     t.restricted = false;
     dispatch.reserve(slots, t);
     slots.platform.set(from, platform + 1);
+    delete t.handover;
     delete t.precise;
     delete t.speed;
     t.waiting = false;
@@ -771,6 +773,7 @@ export class Network {
       let bound = 1;
       for (const t of trains) {
         if (t !== held) {
+          delete t.handover;
           t.restricted = (t.ticks + 1) / t.duration > bound + 1e-9;
           if (t.restricted) {
             this.delay(edge, null, true, false);
@@ -871,6 +874,7 @@ export class Network {
             !nat(s.contract.due) ||
             !nat(s.contract.base))) ||
         !rates.includes(s.rate) ||
+        (s.phase !== undefined && (!Number.isFinite(s.phase) || s.phase < 0 || s.phase >= 1)) ||
         !Number.isSafeInteger(s.cash) ||
         ![s.rail, s.clock, s.capital, s.tonnes, s.riders, s.won].every(nat) ||
         !ledger(s.today) ||
@@ -962,6 +966,11 @@ export class Network {
                 t.ticks)) ||
             (t.speed !== undefined &&
               (!Number.isFinite(t.speed) || t.speed < 0 || t.speed > 600 || t.precise === undefined)) ||
+            (t.handover !== undefined &&
+              (t.precise === undefined ||
+                !Number.isFinite(t.handover) ||
+                t.handover < 0 ||
+                t.handover >= 1)) ||
             (t.precise !== undefined &&
               (!Number.isFinite(t.precise) ||
                 t.precise < 0 ||

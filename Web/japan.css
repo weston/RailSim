@@ -226,6 +226,25 @@
   padding: 0 11px;
   text-align: center;
 }
+#jp-clock .jp-skip-day {
+  background: #e0f7ff16;
+  color: #bef6ee;
+  gap: 3px;
+  padding: 0 8px;
+  font-size: 13px;
+}
+@media (max-width: 1120px), (max-height: 520px) {
+  #jp-clock .jp-skip-day span {
+    display: none;
+  }
+  #jp-clock .jp-skip-day::after {
+    content: 'd';
+  }
+  #jp-clock .jp-skip-day {
+    gap: 0;
+    padding: 0;
+  }
+}
 .jp-time {
   margin-left: 7px;
   color: #c5dce2;
@@ -598,10 +617,12 @@ button.jp-primary {
 }
 .jp-way i {
   position: absolute;
+  width: var(--progress);
   inset: 0 auto 0 0;
   background: var(--jade);
 }
 .jp-way em {
+  left: var(--progress);
   background: #007e6c;
   color: white;
   transform: translate(-50%, -50%);

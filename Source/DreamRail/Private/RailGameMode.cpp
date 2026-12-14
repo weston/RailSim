@@ -16,6 +16,7 @@
 #include "GameFramework/PlayerController.h"
 #include "HAL/FileManager.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "Math/RotationMatrix.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "ProceduralMeshComponent.h"
@@ -280,9 +281,10 @@ void ARailPawn::Services()
             Parts.Dial=RenderModel(this,Parts.Bodies[0],rail::buildPointer(),Finish);
             Parts.RearDial=RenderModel(this,Parts.Bodies.Last(),rail::buildPointer(),Finish);
         }
+        const auto Shown=Play.company.displayMotion(Index);
         for(int32 I=0;I<S.cars;I++)
         {
-            auto Pose=rail::carriage(Train.run.position,I,S,rail::serviceOffset(Index));
+            auto Pose=rail::carriage(Shown.position,I,S,rail::serviceOffset(Index));
             Parts.Bodies[I]->SetWorldLocationAndRotation(ToUE(Pose.origin),ToUE(Pose.forward).Rotation());
         }
         int32 Interior=Play.active==Index?Play.game.interiorCar():-1;
@@ -292,7 +294,7 @@ void ARailPawn::Services()
             if(Parts.Bodies.IsValidIndex(Interior))Parts.Bodies[Interior]->SetMeshSectionVisible(rail::Glazing,false);
             Parts.Inside=Interior;
         }
-        MoveGear(Parts.Axles,Parts.Gear,Train.run.position);
+        MoveGear(Parts.Axles,Parts.Gear,Shown.position);
         Parts.Door->SetRelativeLocation(ToUE(rail::doorPosition(S,Train.run.door)));
         auto Dial=rail::speedDial(S);
         FQuat Angle(FVector::ForwardVector,rail::speedAngle(Train.run.speed,S));
@@ -323,7 +325,8 @@ void ARailPawn::UpdateScene()
     Needle->SetRelativeLocationAndRotation(ToUE(rail::speedDial(J.train)),FQuat(FVector::ForwardVector,rail::speedAngle(Shown.speed,J.train)));
     Door->SetRelativeLocation(ToUE(rail::doorPosition(J.train,Shown.door)));
     auto View=State->Studio.camera();
-    Lens->SetWorldLocationAndRotation(ToUE(View.eye),ToUE(View.target-View.eye).Rotation());
+    Lens->SetWorldLocationAndRotation(ToUE(View.eye),FRotationMatrix::MakeFromXZ(
+        ToUE(View.target-View.eye),ToUE(View.up)).Rotator());
     Lens->SetFieldOfView(float(View.fov));
 }
 void ARailPawn::CompanyFile(bool Save)

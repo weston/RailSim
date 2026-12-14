@@ -90,6 +90,7 @@ export function createAtlas(canvas, game, pick) {
   let drag = null,
     link = null;
   const fingers = new Map();
+  const callouts = new WeakMap();
   const night = '#092636',
     mint = '#5bf5c4',
     gold = '#ffd366';
@@ -569,15 +570,28 @@ export function createAtlas(canvas, game, pick) {
           (labels.some(covers) ? 1 : 0)
         );
       }
+      // A marker should follow its train. Moving past a label used to
+      // teleport the tap target to the other side of the track.
+      const now = performance.now(),
+        previous = callouts.get(train);
       let best = Infinity;
       for (const v of candidates) {
-        const rank = score(v);
+        const rank =
+          score(v) + (previous ? distance([v[0] - p[0], v[1] - p[1]], previous.offset) * 0.023 : 0);
         if (rank < best) {
           best = rank;
           loc = v;
         }
         if (!rank) break;
       }
+      let offset = [loc[0] - p[0], loc[1] - p[1]];
+      if (previous) {
+        const length = distance(offset, previous.offset);
+        const amount = length > 0 ? Math.min(1, (0.16 * (now - previous.time)) / length) : 1;
+        offset = between(previous.offset, offset, amount);
+        loc = [p[0] + offset[0], p[1] + offset[1]];
+      }
+      callouts.set(train, { time: now, offset });
       path([p, loc], c);
       c.lineWidth = 2.8;
       c.strokeStyle = night;
@@ -718,6 +732,7 @@ export function createAtlas(canvas, game, pick) {
         if (t !== active) vehicle(l, t, i, sample.get(t), false);
       });
     if (active) vehicle(game.byId.get(r.id), active, selectedSlot, sample.get(active), true);
+    return sample;
   }
   function hit(p, touch = false, onlyCity = false) {
     if (!onlyCity) {
@@ -807,7 +822,7 @@ export function createAtlas(canvas, game, pick) {
     if (fingers.size === 1) {
       const name = hit(p, e.pointerType === 'touch');
       if (!stops && !drawing && mode !== 'journey' && game.hubs.has(name)) link = { name };
-      drag = { start: p, moved: false };
+      drag = { start: p, moved: false, train: name?.home != null ? name : null };
     }
   };
   canvas.onpointermove = (e) => {
@@ -866,7 +881,7 @@ export function createAtlas(canvas, game, pick) {
       const end = hit(p, true, true);
       if (end && end !== link.name) pick({ start: link.name, end });
     } else if (drag && !drag.moved && distance(p, drag.start) < 9) {
-      const target = hit(p, touch);
+      const target = drag.train ?? hit(p, touch);
       if (drawing && typeof target !== 'string') {
         const coord = geo(p);
         g.save();

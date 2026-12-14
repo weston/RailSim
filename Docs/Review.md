@@ -1,5 +1,11 @@
 # Build review · Aobane
 
+## Ride comfort and winter line · December 2026
+
+The camera test replays five rides at mixed 60, 90 and 120 Hz frame intervals. It measures the eye, aim and up direction in the moving car's coordinates. In the first seat test at 282 km/h the old image moved about 37 mm across the carriage. A straight-track frame could deviate by 646 mm from the expected travel. After removing artificial sway, aligning the up vector with the carriage and sampling the unused fraction of a physics tick, movement relative to the carriage measured below 0.001 mm and straight-track error below 0.1 mm. This measures transforms. Comfort still depends on the screen, frame rate and viewer.
+
+[C11 at departure](Captures/C11-Snow.jpg) and [Kushiro River](Captures/Kushiro-River.jpg) are Chrome captures. [JR Hokkaido's photographs](https://www.jrhokkaido.co.jp/global/english/train/guide/sl.html) informed the tank engine profile, round headboard and open marsh setting. The side piping and connecting rods read well at train height. Snow banks, smoke, tree variation and distant marsh terrain still need work. Two 2560 × 1440 Chrome passes on the development M4 with `VIEW=winter REPEATS=2 Scripts/web.sh profile` recorded p95 frame intervals of 16.7–16.8 ms at 1×, 8×, 32× and 96×.
+
 ## Precision stops · December 2026
 
 The [Osaka approach](Captures/Precision-Osaka.jpg) shows the N700S braking in the Chrome build. The black rings, plates and off-track cantilever take their visual cues from the [Nagoya example](https://isok.jp/rail/term/term_re/stoppos.htm) and [Japanese railway signage](https://www.hoan-supply.co.jp/products/railway/). The diamond, companion square and their placement are simplified for play. The game uses fictional scoring tolerances. The cab surround still needs trim, reflected light and surface detail.

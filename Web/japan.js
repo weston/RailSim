@@ -99,7 +99,10 @@ export function createJapan(catalog, enter, notice, midori) {
   const models = catalog.models,
     game = new Network(models);
   const japan = japanSlot(game, notice);
-  const save = () => japan.write();
+  const save = () => {
+    game.s.phase = fraction;
+    return japan.write();
+  };
   const routes = game.routes;
   const root = $('japan');
   root.innerHTML = `
@@ -147,7 +150,7 @@ export function createJapan(catalog, enter, notice, midori) {
     waitingFor = null;
   }
 
-  let fraction = 0,
+  let fraction = game.s.phase ?? 0,
     refresh = 0,
     saveTime = 0,
     toastTime,
@@ -223,7 +226,8 @@ export function createJapan(catalog, enter, notice, midori) {
   const archive = saveMenu(root, [japan, midori], (restored, index) => {
     if (!restored) return new Network(models).save();
     if (index === 0) {
-      fraction = saveTime = 0;
+      fraction = game.s.phase ?? 0;
+      saveTime = 0;
       homeLine = null;
       winSeen = game.s.won;
       list();
@@ -234,6 +238,11 @@ export function createJapan(catalog, enter, notice, midori) {
     toast((index ? 'Midori' : 'Japan') + ' loaded');
   });
   function leave() {
+    const saved = game.s.resume;
+    if (saved) {
+      const t = game.byId.get(saved.home).fleet[saved.slot];
+      if (t.precise !== undefined) t.handover = fraction;
+    }
     delete game.s.resume;
     if (resume.open) resume.close();
   }
@@ -1226,7 +1235,7 @@ export function createJapan(catalog, enter, notice, midori) {
     );
     update(
       $('jp-clock'),
-      `<b>Day ${game.day}<small class="jp-time">${clockText(s.clock)}</small>${bar(s.clock % DAY, DAY)}</b>` +
+      `<b>Day ${game.day}<small class="jp-time">${clockText(s.clock + fraction)}</small>${bar((s.clock % DAY) + fraction, DAY)}</b>` +
         rates
           .map((rate) =>
             btn(
@@ -1237,7 +1246,14 @@ export function createJapan(catalog, enter, notice, midori) {
               rate ? 'Speed ' + rate : 'Pause',
             ),
           )
-          .join(''),
+          .join('') +
+        btn(
+          'day',
+          '+1<span> day</span>',
+          'jp-skip-day',
+          !!(edit || trialResult || section === 'departures'),
+          'Run one full day',
+        ),
     );
     update(
       $('jp-mission'),
@@ -1593,6 +1609,25 @@ export function createJapan(catalog, enter, notice, midori) {
         if (section === 'departures') goBack();
         game.s.rate = i;
         break;
+      case 'day': {
+        stopWaiting();
+        const before = game.s.cash,
+          riders = game.s.riders,
+          tonnes = game.s.tonnes;
+        for (let k = 0; k < DAY; k++) {
+          game.step();
+          if (game.s.won && !winSeen) break;
+        }
+        const change = game.s.cash - before;
+        const results = [
+          game.s.riders > riders && n(game.s.riders - riders) + ' riders',
+          game.s.tonnes > tonnes && n(game.s.tonnes - tonnes) + ' t',
+          (change > 0 ? '+' : '') + money(change),
+        ];
+        if (!game.events.length) toast(results.filter(Boolean).join(' · '));
+        events();
+        break;
+      }
       case 'in':
         atlas.zoom(1.6);
         break;
@@ -1813,6 +1848,15 @@ export function createJapan(catalog, enter, notice, midori) {
     };
     const line = game.lines.find((l) => l.fleet.includes(t));
     if (!line) return;
+    if (mode !== 'board' && !resuming) {
+      // Board the train where its marker is. The live signal, which uses
+      // committed movements only, always has the final say.
+      const at = dispatch.positions(game, fraction, t.edge).get(t);
+      const ahead = dispatch.ahead(game, t);
+      const position = Math.min(0.999999, at, ahead ? ahead.limit / (1000 * r.km) : 1);
+      if (position > dispatch.progress(t)) t.precise = position;
+    }
+    delete t.handover;
     game.s.resume = {
       home: line.id,
       slot: line.fleet.indexOf(t),
@@ -1907,7 +1951,11 @@ export function createJapan(catalog, enter, notice, midori) {
         fraction +=
           (dt * state.timeScale * t.duration * Math.min(shift.limit, models[t.model].speed)) /
           (3600 * shift.km);
-    } else if (!edit && !trialResult && section !== 'departures') fraction += ((dt * DAY) / 45) * game.s.rate;
+    } else if (!edit && !trialResult && section !== 'departures') {
+      // At 1× a twelve-minute slot takes four real seconds. Seeking a
+      // specific departure is an explicit shortcut and stops on that tick.
+      fraction += dt * (waitingFor ? 22 : game.s.rate / 4);
+    }
     while (fraction >= 1) {
       game.step(shift?.t);
       fraction--;
@@ -1928,7 +1976,7 @@ export function createJapan(catalog, enter, notice, midori) {
       shift.clearTo = ahead?.limit;
       shift.leader = ahead ? models[ahead.train.model].code : null;
       const near = [];
-      const sample = dispatch.positions(game, fraction, shift.edge);
+      const sample = dispatch.positions(game, fraction, shift.edge, shift.t);
       for (const line of game.lines)
         for (const train of line.fleet) {
           if (train === shift.t || train.edge !== shift.edge || train.waiting) continue;
@@ -1953,7 +2001,7 @@ export function createJapan(catalog, enter, notice, midori) {
       const active = route && game.byId.get(route.id)?.fleet[slot];
       const via =
         journey && (journey.freight ? game.shipments : game.trips).get(journey.from)?.get(journey.to);
-      atlas.draw(
+      const positions = atlas.draw(
         draft ? null : route,
         fraction,
         section === 'works' ? (yards.name ?? null) : city,
@@ -1974,6 +2022,13 @@ export function createJapan(catalog, enter, notice, midori) {
         render();
         refresh = 0.35;
       }
+      if (positions)
+        for (const marker of $('jp-scroll').querySelectorAll('[data-motion]')) {
+          const [home, index, reverse] = marker.dataset.motion.split(':').map(Number);
+          const train = game.byId.get(home)?.fleet[index];
+          if (train && +train.reverse === reverse && positions.has(train))
+            marker.style.setProperty('--progress', positions.get(train) * 100 + '%');
+        }
     }
     if ((saveTime += dt) >= 3) {
       save();

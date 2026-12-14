@@ -198,7 +198,7 @@ static SCNMaterial* surface(Surface s,const Spec& paint) {
 }
 - (void)look:(Camera)cam {
     for(int i=0;i<(int)_sections.count;i++)_sections[i].hidden=std::abs((i-1)*160.+80-cam.eye.x)>810;
-    _camera.position=pos(cam.eye);[_camera lookAt:pos(cam.target) up:SCNVector3Make(0,1,0) localFront:SCNVector3Make(0,0,-1)];_camera.camera.fieldOfView=cam.fov;
+    _camera.position=pos(cam.eye);[_camera lookAt:pos(cam.target) up:pos(cam.up) localFront:SCNVector3Make(0,0,-1)];_camera.camera.fieldOfView=cam.fov;
 }
 - (void)update:(const Journey&)j {
     [SCNTransaction begin];SCNTransaction.animationDuration=0;
@@ -237,7 +237,7 @@ static SCNMaterial* surface(Surface s,const Spec& paint) {
         }
         bool distant=std::abs(t.run.position-50-camera.eye.x)>820;
         for(SCNNode* car in _fleet[i]->cars)car.hidden=distant;
-        if(!distant)[self moveTrain:_fleet[i] motion:t.run offset:serviceOffset(i) inside:play.active==i?play.game.interiorCar():-1];
+        if(!distant)[self moveTrain:_fleet[i] motion:c.displayMotion(i) offset:serviceOffset(i) inside:play.active==i?play.game.interiorCar():-1];
     }
     [self look:camera];
     [SCNTransaction commit];
