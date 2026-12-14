@@ -14,6 +14,8 @@ Your station earns ¥1 a minute, including time away, up to ¥100 between comple
 
 Each departure brings a different sky. Pick **Fly** to watch the coaches follow a curve. All 15 [Shinkansen](Docs/Fleet.md#shinkansen-lengths) now have six to sixteen cars, even on a short ride.
 
+Can you tell where you are from the driver's seat? Look for the second train on the Tama River, a blue train hanging above the tracks in Chiba and three dinosaurs at Fukui. The [scenery guide to all 51 short rides](Docs/RouteScenery.md) shows what to spot in each direction.
+
 ### Railway Tycoon
 
 **Settings → Advanced → Railway Tycoon** opens the separate company game. Existing company saves are preserved. Choose **Saves → Back to kid mode** to return.

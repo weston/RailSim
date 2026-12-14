@@ -1,0 +1,399 @@
+#pragma once
+// Exercise the shared renderer without Three.js or the browser bridge.
+// Cross a sloping curve where a lake feeds a canal. Even with different
+// local origins the bridge water must share its vertices with each bank.
+static void checkWaterfront(){
+    for(int tracks:{1,2})for(int returning:{0,1}){
+        Corridor line;
+        line.distance=1920;
+        line.tracks=tracks;
+        line.returning=returning;
+        line.course={{132,0,0},{470,.17,.018},{800,-.16,-.013},{1330,.13,.009},{1788,0,0}};
+        line.terrain.resize(13);
+        const int bridge=returning?6:5;
+        for(int i=bridge-1;i<=bridge+1;i++){
+            auto& sample=line.terrain[i];
+            sample.leftBank=sample.rightBank=i==bridge?Land::Grass:i<bridge?Land::Coast:Land::Canal;
+            if(i==bridge)sample.structure=1;
+        }
+        line.prepare();
+        const auto height=line.terrain[bridge].water;
+        assert(height&&!line.terrain[bridge+2].water);
+        auto patch=[&](int id){
+            line.base=id*160.;
+            assert(line.terrain[id].water==height);
+            Model m;
+            if(id==bridge){
+                buildOpenBridge(m,line,id);
+                // Every pier and abutment stays under the actual deck,
+                // even over the single line through the Yoshino gorge.
+                for(auto v:m.meshes.at(Pier).vertices){
+                    auto f=track(line.base+v.x,&line);
+                    const auto delta=V{v.x,v.y,v.z}-f.origin;
+                    double y=delta.x*f.left.x+delta.y*f.left.y;
+                    assert(y>=-6.4 && y<=(tracks==2?18.4:6.4));
+                }
+            }else buildWayside(m,line,id);
+            checkMesh(m);
+            auto& water=m.meshes.at(Water);
+            for(auto& v:water.vertices){
+                assert(std::abs(v.z-*height)<.00002);
+                v.x+=float(line.base);
+            }
+            return water.vertices;
+        };
+        const auto crossing=patch(bridge);
+        for(int i:{bridge-1,bridge+1}){
+            const auto bank=patch(i);
+            int joined=0;
+            for(const auto& v:bank){
+                for(const auto& w:crossing)
+                    if(std::abs(v.x-w.x)<.00012&&std::abs(v.y-w.y)<.00012){joined++;break;}
+            }
+            assert(joined>=(i<bridge?30:8));
+        }
+    }
+}
+// On both railways through the gorges the valley floor comes up to
+// meet a level pool, even if the tracks beside it are climbing steeply.
+static void checkGorgeCrossing(){
+    for(int tracks:{1,2})for(bool reverse:{false,true}){
+        Corridor line;
+        line.distance=1760;
+        line.tracks=tracks;
+        line.returning=reverse;
+        line.course={{132,0,0},{380,.12,.02},{1340,-.17,.015},{1628,0,0}};
+        line.terrain.resize(12);
+        for(auto& cell:line.terrain)cell.leftBank=cell.rightBank=Land::Ravine;
+        line.terrain[5].structure=1;
+        line.prepare();
+        const double pool=*line.section(5).water;
+        for(int i:{4,5,6}){
+            Model m;
+            line.base=160.*i;
+            if(i==5){
+                buildOpenBridge(m,line,i);
+                // No middle pier below the single-track truss.
+                if(tracks==1)
+                    for(auto v:m.meshes.at(Pier).vertices)assert(v.x<40||v.x>120);
+            }else buildWayside(m,line,i);
+            checkMesh(m);
+            const auto& water=m.meshes.at(Water).vertices;
+            bool wooded=false;
+            for(auto v:m.meshes.at(Pine).vertices)wooded|=v.z>pool+14;
+            assert(wooded);
+            for(double s:{800.,960.}){
+                if(s<line.base||s>line.base+160)continue;
+                const auto f=track(s,&line);
+                for(double y:{-49.,-34.,-23.,-16.,16.,23.,34.,49.}){
+                    const V edge=f.point({0,y+(y>0&&tracks==2?12.:0.),0});
+                    bool joined=false;
+                    for(auto v:water){
+                        if(std::hypot(v.x-edge.x,v.y-edge.y)>.00004)continue;
+                        assert(std::abs(v.z-pool)<.00002);
+                        joined=true;
+                    }
+                    assert(joined);
+                }
+            }
+        }
+    }
+}
+
+// Between the Rokko high line and Himeji, the street below the viaduct
+// and the canal retain each other. At the middle of the canal there is
+// just one face, from the street to the lower lip of the quay.
+static void checkRetainingWall(){
+    for(bool back:{false,true}){
+        Corridor line;
+        line.distance=1600;
+        line.tracks=2;
+        line.returning=back;
+        line.course={{132,0,0},{1468,0,0}};
+        line.terrain.resize(11);
+        for(int i=0;i<=10;i++){
+            auto& cell=line.terrain[i];
+            cell.leftBank=cell.rightBank=(i<5)!=back?Land::Elevated:Land::Canal;
+        }
+        line.prepare();
+        int faces=0;
+        for(int cell:{4,5}){
+            line.base=cell*160.;
+            Model model;
+            buildWayside(model,line,cell);
+            checkMesh(model);
+            for(auto material:{Bank,Pier}){
+                const auto& vertices=model.meshes[material].vertices;
+                for(size_t i=0;i<vertices.size();i+=4){
+                    double low=0,high=-100;
+                    bool inside=true;
+                    for(int j=0;j<4;j++){
+                        const auto& v=vertices[i+j];
+                        if(std::abs(v.x+line.base-800.)>.001||v.y> -16.||v.y< -23.)inside=false;
+                        low=std::min(low,double(v.z));
+                        high=std::max(high,double(v.z));
+                    }
+                    if(!inside)continue;
+                    ++faces;
+                    assert(std::abs(low+9.94)<.001 && std::abs(high+4.74)<.001);
+                }
+            }
+        }
+        assert(faces==1);
+    }
+}
+
+// Look at the generated wire edges, including both streaming seams.
+// A mast must reach the narrowest bank and stay off the running lines.
+static void checkContactWire(){
+    for(int tracks:{1,2})for(bool reverse:{false,true}){
+        Corridor line;
+        line.distance=1920;
+        line.tracks=tracks;
+        line.returning=reverse;
+        line.course={{132,0,0},{1788,0,0}};
+        line.terrain.resize(13);
+        line.prepare();
+        line.base=800.;
+        for(auto kind:{Contact::Truss,Contact::Bracket,Contact::Express,Contact::Open}){
+            if(tracks==1 && (kind==Contact::Express||kind==Contact::Truss))continue;
+            for(auto& cell:line.terrain)cell.contact=kind;
+            line.terrain[4].structure=2;
+            line.terrain[6].contact=Contact::Open;
+            Model model;
+            buildLineEquipment(model,line,5);
+            if(kind==Contact::Open){assert(model.meshes.empty());continue;}
+            checkMesh(model);
+            assert(model.triangles()<6000);
+            for(int k=0;k<tracks;k++){
+                const double y=k*12.;
+                auto near=[&](double x,double z){
+                    for(const auto& v:model.meshes.at(Iron).vertices)
+                        if(std::abs(v.x-x)<.03 && std::abs(v.y-y)<.03 && std::abs(v.z-z)<.03)return true;
+                    return false;
+                };
+                assert(near(0,5.3)&&near(0,5.77));
+                assert(near(160,5.3)&&near(160,6.64));
+                bool supported=false;
+                for(const auto& v:model.meshes.at(Concrete).vertices){
+                    if(v.z>-.9)continue;
+                    assert(std::abs(v.y-y)>=4.);
+                    assert(v.y>=-5.1 && v.y<=(tracks==1?5.1:17.1));
+                    if(v.x>159&&std::abs(v.y-y)<5.1)supported=true;
+                }
+                assert(supported);
+            }
+        }
+        // The main line ends at the last free mast, 40 m clear of a
+        // tunnel without wire fittings. Check entry and exit at once.
+        for(auto& cell:line.terrain){cell.structure=2;cell.contact=Contact::Open;}
+        line.terrain[5].structure=0;
+        line.terrain[5].contact=Contact::Bracket;
+        Model last;
+        buildLineEquipment(last,line,5);
+        checkMesh(last);
+        for(const auto& [_,mesh]:last.meshes)
+            for(auto v:mesh.vertices)assert(v.x>39.5 && v.x<120.5);
+        // A non-electrified bore retains the lining and lighting. There
+        // must be no isolated contact wire or dangling roof hardware.
+        for(auto& cell:line.terrain){cell.structure=2;cell.contact=Contact::Open;}
+        Model tunnel;
+        buildTunnel(tunnel,line,5);
+        checkMesh(tunnel);
+        assert(tunnel.meshes.count(Lining));
+        for(const auto& [_,mesh]:tunnel.meshes)
+            for(const auto& v:mesh.vertices)
+                if(v.z>4.55&&v.z<6.92)
+                    for(int k=0;k<tracks;k++)assert(std::abs(v.y-k*12.)>1.32);
+    }
+}
+
+// The ice apron meets the water below the snow and stays at the same
+// physical station on the return, including on a longer ticket.
+static void checkWinterBanks(){
+    for(int length:{2560,3840,10240})for(int side:{-1,1}){
+        std::map<int,double> outbound;
+        for(bool back:{false,true}){
+            Corridor line;
+            line.distance=length;
+            line.wetland=true;
+            line.tracks=1;
+            line.returning=back;
+            const double centre=length*.5;
+            line.riverStart=centre-96.;
+            line.course={{132.,0,0},{centre-520.,.12,0},{centre-175.,0,0},
+                         {centre+175.,0,0},{centre+480.,-.21,0},{length-132.,0,0}};
+            const int cells=length/160;
+            line.terrain.resize(cells+1);
+            for(int i=0;i<=cells;++i)
+                line.terrain[i].leftBank=i<2||i>=cells-2?Land::Street:Land::Grass;
+            line.prepare();
+            const double bank=centre-side*96.;
+            const int id=int(line.chainage(bank+side*2.)/160);
+            line.base=id*160.;
+            const auto start=line.point(line.chainage(bank));
+            Model m;
+            buildWetland(m,line,id);
+            checkMesh(m);
+            const double sign=back?-1.:1.;
+            std::map<int,double> edge;
+            for(const auto& v:m.meshes.at(Ice).vertices){
+                if(v.z>-5.5)continue;
+                const double depth=sign*side*(v.x-start.x);
+                const int y=int(std::round(sign*(v.y-start.y)));
+                assert(depth>3 && depth<24);
+                edge[y]=depth;
+            }
+            // Every patch of water is level. At the station road and the
+            // raised crossing the upper channels end before the dry lip.
+            for(const int k:{id,2,cells-3}){
+                Model part;
+                line.base=k*160.;
+                buildWetland(part,line,k);
+                const auto& river=part.meshes.at(River);
+                const auto& vertices=river.vertices;
+                assert(!vertices.empty() && vertices.size()%4==0);
+                for(size_t i=0;i<vertices.size();i+=4){
+                    double z=vertices[i].z;
+                    assert(std::abs(z+5.41)<.0001||std::abs(z+2.41)<.0001);
+                    for(int n=1;n<4;n++)assert(vertices[i+n].z==z);
+                }
+            }
+            assert(edge.size()>150 && edge.contains(0));
+            assert(edge.at(30)>edge.at(0)+3);
+            if(!back)outbound=edge;
+            else{
+                assert(outbound.size()==edge.size());
+                for(auto [y,x]:edge)assert(std::abs(outbound.at(y)-x)<.0001);
+            }
+        }
+    }
+}
+
+// Replaying the same tangent with the legacy mesh must give exactly the
+// same triangles, including normals on the separately capped hedge ends.
+static void checkTeaRows(){
+    Corridor path;
+    path.distance=1600;
+    path.base=4*160;
+    path.tracks=2;
+    path.terrain.resize(11);
+    path.terrain[4].leftBank=path.terrain[4].rightBank=Land::Farm;
+    path.terrain[4].tea=true;
+    path.course={{132,0,0},{1468,0,0}};
+    path.prepare();
+    const auto indexed=buildCorridor(path,4);
+    checkMesh(indexed);
+    path.course.clear();
+    path.bends={0,0}; // Keep the legacy segment on the same straight track.
+    path.prepare();
+    const auto legacy=buildCorridor(path,4);
+    const auto& before=legacy.meshes.at(Tea);
+    const auto& after=indexed.meshes.at(Tea);
+    assert(after.indices.size()==before.indices.size());
+    assert(after.vertices.size()*2<before.vertices.size());
+    for(size_t i=0;i<after.indices.size();++i){
+        auto a=before.vertices[before.indices[i]],b=after.vertices[after.indices[i]];
+        assert(a.x==b.x && a.y==b.y && a.z==b.z);
+        assert(a.nx==b.nx && a.ny==b.ny && a.nz==b.nz);
+    }
+}
+
+static void checkRouteScenery(){
+    checkTeaRows();
+    checkWinterBanks();
+    checkContactWire();
+    checkWaterfront();
+    checkGorgeCrossing();
+    checkRetainingWall();
+    // The water in each rice paddy is level even on a falling curve.
+    for(bool back:{false,true}){
+        Corridor line;
+        line.distance=1920;
+        line.tracks=2;
+        line.returning=back;
+        line.course={{132,0,0},{750,.12,-.024},{1510,-.22,-.019},{1788,0,0}};
+        line.terrain.resize(13);
+        for(auto& sample:line.terrain)sample.leftBank=sample.rightBank=Land::Paddies;
+        line.prepare();
+        Model field;
+        buildWayside(field,line,back?5:6);
+        checkMesh(field);
+        const auto& water=field.meshes.at(Water);
+        assert(water.indices.size()>=120*6);
+        for(size_t j=0;j<water.indices.size();j+=3){
+            double z=water.vertices[water.indices[j]].z;
+            for(int k=1;k<3;k++)assert(water.vertices[water.indices[j+k]].z==z);
+        }
+    }
+    for(double metres:{1280.,10240.}){
+        Corridor out;
+        out.distance=metres;
+        out.course={{132,0,0},{.37*metres,.22,.016},{.71*metres,-.16,-.018},{metres-132,0,0}};
+        out.prepare();
+        Corridor back=out;
+        back.returning=true;
+        back.prepare();
+        for(int s=-120;s<=metres+120;++s){
+            auto a=out.point(s), b=back.point(metres-s);
+            assert((a+b-V{metres,0,2*a.z}).norm()<1.e-8);
+            // One 2 m sample either side of each knot participates in
+            // Hermite easing. All 130 m inside it must be exactly level.
+            if(s<130 || s>=metres-130)assert((out.point(s+1)-a-V{1,0,0}).norm()<1.e-8);
+        }
+    }
+    // Splitting an extended platform across the streaming grid must
+    // neither omit nor duplicate a bay, a door marker or an end gate.
+    for(int reach:{110,190,318,430}){
+        Corridor line;
+        line.distance=1920;
+        line.tracks=2;
+        line.halls={Hall::Branches,Hall::Ironwork};
+        line.platformReach=reach;
+        line.course={{442,0,0},{940,.18,.01},{1478,0,0}};
+        line.prepare();
+        Model whole;
+        buildPlatform(whole,0.,0.,Midori,&line);
+        buildPlatform(whole,line.distance,0.,Hinode,&line);
+        size_t total=0;
+        for(int j=-3;j<=12;j++){
+            Model cell;
+            buildPlatformCell(cell,line,j);
+            if(cell.meshes.empty())continue;
+            checkMesh(cell);
+            total+=cell.triangles();
+            for(const auto& part:cell.meshes)
+                for(const auto& v:part.second.vertices)assert(v.x>=j*160-24 && v.x<=(j+1)*160+24);
+        }
+        assert(total==whole.triangles());
+    }
+    assert(stationHall("Kofu")==Hall::Standard);
+    assert(stationHall("Shibecha")==Hall::Shelter);
+    for(int direction:{-1,1}){
+        Model end;
+        platformEnd(end,Frame{},direction);
+        checkMesh(end);
+        for(const auto& part:end.meshes)
+            for(const auto& v:part.second.vertices){
+                assert(v.y>2.1 && v.y<6.5 && v.z<2.6);
+                assert(v.x*direction>-.2 && v.x*direction<3.61);
+            }
+    }
+    for(auto city:{"Tokyo","Osaka","Asahikawa","Sapporo","Kochi","Nagasaki"}){
+        auto hall=stationHall(city);
+        assert(hall!=Hall::Standard && hall!=Hall::Shelter);
+        for(int bay:{0,1,13}){
+            Model part;
+            hallBay(part,Frame{},hall,bay);
+            checkMesh(part);
+            for(const auto& surface:part.meshes)
+                for(const auto& v:surface.second.vertices){
+                    // Inside the fences. All cross members clear even
+                    // the tops of the overhead wire supports.
+                    assert(v.y>-8.46 && v.y<20.46);
+                    assert(v.z>8.36 || v.y<-7.56 || v.y>19.56);
+                }
+        }
+    }
+    std::cout<<"Reversed track, flat station throats, platform steps and concourses passed\n";
+}

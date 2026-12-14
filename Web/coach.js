@@ -6,7 +6,7 @@ import { stationNames } from './wayfinding.js';
 // batch to nearby cars so a cab or a shadow pass can still cull the rest.
 // Each matrix is the physical pose of one car or one independently spinning
 // axle. Keep windows as individual meshes for sorting and the rain shader.
-export function coachBatches(train, build, manufacturing) {
+export function coachBatches(train, build, manufacturing, shared) {
   const templates = new Map(),
     finishes = new Map(),
     batches = [],
@@ -15,13 +15,17 @@ export function coachBatches(train, build, manufacturing) {
   // Keep separate program state for the instanced shader variant. The
   // original textures, reflection uniforms and tunnel lighting stay shared.
   function batchMaterial(material) {
-    if (!finishes.has(material)) {
-      const copy = material.clone();
+    // Only the marked passing-train finishes outlive this group. All
+    // other materials remain local, including the cab and saloon.
+    const palette = shared?.has(material) ? shared : finishes;
+    let copy = palette.get(material);
+    if (!copy) {
+      copy = material.clone();
       copy.onBeforeCompile = material.onBeforeCompile;
       copy.customProgramCacheKey = material.customProgramCacheKey;
-      finishes.set(material, copy);
+      palette.set(material, copy);
     }
-    return finishes.get(material);
+    return copy;
   }
   function batch(shape, poses) {
     const meshes = [],

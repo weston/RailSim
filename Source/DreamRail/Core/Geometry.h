@@ -57,12 +57,17 @@ inline double speedAngle(double mps,const Spec& s){
 Model buildRoadCar(bool van);
 Model buildTraveller(bool luggage);
 void buildPlatform(Model&,double end,double offset,Surface sign,const Corridor* path=nullptr);
+void buildPlatformCell(Model&,const Corridor&,int segment);
 Model buildStation();
 inline constexpr int lineSections=4;
 Model buildServiceSection(int index,int section);
 Model buildDistrict(int town,int level);
 Model buildLandscape(int segment);
-Model buildCorridor(const Corridor& path,int segment);
+Model buildCorridor(const Corridor& path,int segment,bool instanceTies=false);
+void buildLineEquipment(Model&,const Corridor&,int segment);
+void parapet(Model&,const Frame&,const Frame&,int side,double pad,bool high);
+void buildWayside(Model&,const Corridor&,int segment);
+void buildOpenBridge(Model&,const Corridor&,int segment);
 void buildTunnel(Model&,const Corridor&,int segment);
 void buildWetland(Model&,const Corridor&,int segment);
 void railHead(Model&,const Frame&,const Frame&,double y);

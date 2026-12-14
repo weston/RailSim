@@ -139,6 +139,7 @@ void teaPlot(Model& m,const Corridor& line,double start,int sign,double pad,int 
             double from=(bank?47.5:11.14)+.41*crop(),to=(bank?77.73:41.68)-.27*crop();
             const double h=.111*std::sin(.011*start+bank*.7+sign)+.055*crop();
             std::array<V,12> prev{},row;
+            uint32_t previousRing=0;
             // Follow the crown of the bed and turn the leaves over the ends.
             for(int j=0;j<=6;j++){
                 static constexpr double samples[]={0,.009,.25,.51,.74,.991,1};
@@ -147,7 +148,24 @@ void teaPlot(Model& m,const Corridor& line,double start,int sign,double pad,int 
                 V centre=f.point({.24*std::sin(y*.16),edge(y),-.30+h+.06*std::sin(y*.24+start*.048)
                                    +.039*crop()-(end?.115:0.)});
                 for(int i=0;i<12;i++)row[i]=centre+rim[i]*((end?.69:.92)+crop()*.102);
-                if(j)for(int i=0;i<11;i++){
+                if(!line.course.empty()){
+                    // Short rides can reveal several terraces at once. Tea
+                    // samples its colour in world space, so neighbouring
+                    // faces can share every position and normal on the rim.
+                    auto& leaves=m.meshes[Tea];
+                    auto ring=uint32_t(leaves.vertices.size());
+                    for(uint32_t i=0;i<12;++i){
+                        const auto v=row[i],n=normal[i];
+                        leaves.vertices.push_back({float(v.x),float(v.y),float(v.z),
+                            float(n.x),float(n.y),float(n.z),float(i)/11,float(t)});
+                    }
+                    if(j)for(uint32_t i=0;i<11;++i){
+                        auto a=previousRing+i,b=ring+i;
+                        leaves.indices.insert(leaves.indices.end(),{a,a+1,b+1,a,b+1,b});
+                    }
+                    // The flat, separately shaded caps follow this ring.
+                    previousRing=ring;
+                }else if(j)for(int i=0;i<11;i++){
                     auto u=normal[i],v=normal[i+1];
                     m.smooth(Tea,prev[i],prev[i+1],row[i+1],row[i],u,v,v,u);
                 }
@@ -361,9 +379,10 @@ Frame parallel(double s,double offset,const Corridor* path=nullptr){
     if(path){auto f=track(s,path);f.origin=f.point({0,offset,0});return f;}
     auto f=track(s);f.origin.y+=offset;return f;
 }
-void railway(Model& m,double start,int span,double offset,const Corridor* path=nullptr){
+void railway(Model& m,double start,int span,double offset,const Corridor* path=nullptr,bool instanceTies=false){
     auto line=[&](double d){return parallel(d,offset,path);};
-    const int overhead=path?path->section(int(start/160)).structure:0;
+    const auto cell=path?path->section(int(start/160)):Survey{};
+    const int overhead=cell.structure;
     for(int i=0;i<span;i+=4) {
         double s=start+i;
         Frame a=line(s),b=line(s+4);
@@ -382,7 +401,8 @@ void railway(Model& m,double start,int span,double offset,const Corridor* path=n
             if(!offset && !path)strip(Grass,sign*3.38,-.91,sign*110.,-1.06);
             railHead(m,a,b,sign*.75);
         }
-        if(overhead==2||overhead==inlandSea||(path&&(path->wetland||(path->provingGround&&s<40))))continue;
+        if(cell.contact!=Contact::Legacy||overhead==2||overhead==inlandSea||overhead==doubleDeck||
+           (path&&(path->wetland||(path->provingGround&&s<40))))continue;
         if(i%40==0){
             if(!offset)catenary(m,s,path);
             else{
@@ -405,7 +425,7 @@ void railway(Model& m,double start,int span,double offset,const Corridor* path=n
             m.beam(Iron,a.point({0,0,wire}),a.point({0,0,5.3}),.016,.016);
         }
     }
-    for(int i=0;i<int(span/tieSpacing);i++)concreteTie(m,line(start+tieSpacing*i));
+    if(!instanceTies)for(int i=0;i<int(span/tieSpacing);i++)concreteTie(m,line(start+tieSpacing*i));
 }
 }
 Model buildServiceSection(int index,int section){
@@ -569,12 +589,13 @@ void freightYard(Model& m,const Frame& f,int level){
 // sit outside the passenger envelope, between the rails and the feeder road.
 void equipment(Model& m,const Corridor& path,int segment){
     const double start=160.*segment;
+    const bool steep=path.section(segment).rightBank==Land::Elevated;
     for(int i=0;i<8;++i){
         const auto f=track(start+20*i,&path);
         auto point=[&](double x,double y,double z){return f.point({x,y,z});};
         m.beam(Concrete,point(0,-3.76,-.87),point(0,-3.76,.18),.16,.16);
         m.beam(Linen,point(0,-3.76,.19),point(0,-3.76,.33),.17,.17);
-        if(i==3){
+        if(i==3&&!steep){
             m.beam(Concrete,point(-.92,-6.8,-.61),point(.92,-6.8,-.61),1.,.61);
             m.beam(Zinc,point(-.7,-6.8,.342),point(.7,-6.8,.342),.73,1.4);
             for(int j=0;j<7;++j)m.beam(Iron,point(-.51,-6.42,.08+j*.056),point(.51,-6.42,.08+j*.056),.042,.024);
@@ -658,14 +679,14 @@ void viaduct(Model& m,const Frame& a,const Frame& b,int tracks,int index){
         m.quad(Water,water(a,lo),water(b,lo),water(b,hi),water(a,hi));
 }
 }
-Model buildCorridor(const Corridor& path,int segment){
+Model buildCorridor(const Corridor& path,int segment,bool instanceTies){
     Model m;
     const double start=segment*160.,remaining=path.distance-start;
     const auto survey=path.section(segment);
     const bool bridge=survey.structure==1, tunnel=survey.structure==2;
     const int density=remaining>start?path.departure:path.arrival;
     Noise rng{uint32_t(segment+13)*19349663u+uint32_t(path.seed)*73856093u};
-    railway(m,start,160,0,&path);
+    railway(m,start,160,0,&path,instanceTies);
     if(path.provingGround&&segment<1){
         if(segment>=-1){
             for(int j=0;j<20;j++){
@@ -680,7 +701,9 @@ Model buildCorridor(const Corridor& path,int segment){
         }
         return m;
     }
-    if(path.tracks==2)railway(m,start,160,12,&path);
+    if(path.tracks==2)railway(m,start,160,12,&path,instanceTies);
+    if(!path.course.empty())buildPlatformCell(m,path,segment);
+    if(survey.contact!=Contact::Legacy)buildLineEquipment(m,path,segment);
     if(survey.structure==inlandSea){
         rigging(m,path,segment);
         return m;
@@ -689,14 +712,24 @@ Model buildCorridor(const Corridor& path,int segment){
         buildTunnel(m,path,segment);
         return m;
     }
-    if(segment==0)buildPlatform(m,0.,0.,Midori,&path);
-    if(segment==int(path.distance/160))buildPlatform(m,path.distance,0.,Hinode,&path);
+    if(!path.course.empty()&&(bridge||survey.structure==doubleDeck)){
+        buildOpenBridge(m,path,segment);
+        return m;
+    }
+    if(path.course.empty()){
+        if(segment==0)buildPlatform(m,0.,0.,Midori,&path);
+        if(segment==int(path.distance/160))buildPlatform(m,path.distance,0.,Hinode,&path);
+    }
     if(path.wetland){
         buildWetland(m,path,segment);
         return m;
     }
     const bool urban=path.urban(segment);
     if(!bridge)equipment(m,path,segment);
+    if(survey.leftBank>=Land::Grass){
+        buildWayside(m,path,segment);
+        return m;
+    }
     for(int j=0;j<20;j++){
         const double s=start+j*8;
         auto a=track(s,&path),b=track(s+8,&path);
@@ -716,6 +749,7 @@ Model buildCorridor(const Corridor& path,int segment){
             strip(Gravel,3.37,4.68,-.9,-.85);
             strip(Iron,4.71,4.91,-.82,-.82);
             strip(Concrete,4.73,4.87,-.81,-.81);
+            if(survey.contact==Contact::Express)parapet(m,a,b,side,pad,urban);
             if(urban){
                 // Two spans across the street and eight between lamps.
                 // UV space tracks the road around bends without stretching.

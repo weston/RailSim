@@ -1,7 +1,8 @@
-import { rideKm, endpoints, firstLine } from './rides.js';
+import { rideKm, endpoints } from './rides.js';
 import { routes, winterLine } from './routes.js';
 import { rideBends } from './ride-bends.js';
 import { profile } from './survey.js';
+import { shortProfile, stationReach } from './route-profile.js';
 
 // A short outing keeps metres, braking and rail gauge at their usual scale.
 // Only the distance between the named stops is compressed. A full survey is
@@ -12,17 +13,7 @@ export function rideTrip(book) {
     trip = book.start();
   const km = rideKm(l.id, trip),
     [origin, destination] = endpoints(l);
-  const terrain = profile({ ...r, km }, l.reverse);
-  if (!trip.full) {
-    const middle = Math.floor(terrain.length / 2);
-    // A short crossing can fit a river span. The full Seto trip streams
-    // the original six bridge sections and the archipelago.
-    if ([firstLine, 2, 3, 41, 42].includes(l.id)) {
-      for (const i of [middle - 1, middle]) terrain[i][2] = 1;
-    } else if (l.id === 12 || l.id === 4 || l.id === 10) {
-      for (const i of [middle - 2, middle - 1, middle, middle + 1]) terrain[i][2] = 2;
-    }
-  }
+  const bends = rideBends(r, km, trip.full);
   const size = (city) =>
     ['Tokyo', 'Yokohama', 'Osaka', 'Nagoya', 'Kyoto', 'Sapporo', 'Hakata'].includes(city)
       ? 3
@@ -36,8 +27,6 @@ export function rideTrip(book) {
   return {
     trip,
     short: !trip.full,
-    // A short Tokaido outing passes the Fuji viewpoint in Shizuoka.
-    scenicFraction: l.id === 0 ? 127.336 / r.km : undefined,
     t: { model: book.models.indexOf(m), load },
     edge: l.id,
     reverse: l.reverse,
@@ -48,11 +37,12 @@ export function rideTrip(book) {
     service: r.name,
     code: m.code,
     seed: l.id + 1,
-    bends: rideBends(r, km, trip.full),
+    bends,
     wetland: l.id === winterLine,
     track: 0,
-    tracks: l.id === winterLine ? 1 : 2,
-    profile: terrain,
+    ...(trip.full
+      ? { profile: profile(r, l.reverse), tracks: l.id === winterLine ? 1 : 2 }
+      : shortProfile(r, km, l.reverse, stationReach(km, m, book.models), bends)),
     path: r.path,
     start: size(origin),
     end: size(destination),

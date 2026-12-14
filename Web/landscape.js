@@ -368,6 +368,32 @@ const waterNormal = `
     wave+=.8*sin(ripple+vec2(.94,-2.4)*uGameTime+eddy*3.6)*(1.-smoothstep(vec2(1.3),vec2(3.1),fwidth(ripple)));
   normal=normalize(normal+mat3(viewMatrix)*vec3(.019*wave.x,0.,.023*wave.y));
 `;
+// At the shallow angle through the windscreen, a direct reflection of
+// the HDR sun used to turn the whole surface white. Keep the wavelets
+// and specular highlights, but separate them from the water column.
+const openWater = (winter) => `
+  if(uScenic>0.5){
+    vec2 sea=vTerrain.xz;
+    float tide=earthNoise(sea*.041+vec2(uGameTime*.041,0.));
+    // Average the unresolved highlights too. Without the footprint
+    // test, a distant glitter pattern moves with every pixel of travel.
+    vec2 broad=sea*vec2(.35,1.37),fine=sea*vec2(1.62,6.5);
+    float swell=earthNoise(broad+vec2(-.22,.17)*uGameTime);
+    float chop=earthNoise(fine+vec2(.27,.87)*uGameTime);
+    swell=mix(swell,.5,smoothstep(.41,1.52,length(fwidth(broad))));
+    chop=mix(chop,.5,smoothstep(.41,1.52,length(fwidth(fine))));
+    float sun=smoothstep(.65,.95,swell*.58+chop*.42);
+    float fresnel=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),4.);
+    vec3 shoal=mix(vec3(.011,.114,.142),vec3(.046,.269,.307),tide);
+    vec3 deep=mix(vec3(.006,.07,.117),vec3(.023,.194,.254),tide);
+    vec3 color=mix(shoal,deep,smoothstep(5.,16.,-vTerrain.y));
+    color=mix(color,vec3(.091,.248,.39),fresnel*.71)*(.69+.39*swell+.24*chop);
+    color+=vec3(.53,.69,.81)*sun;
+    ${winter ? 'color=mix(color,vec3(.019,.051,.073),.49)*vec3(.82,.83,1.);' : ''}
+    color*=1.-.93*uNight;
+    outgoingLight=color*(.92-.37*uWetness)+min(outgoingLight,vec3(.6,.69,.72))*.108;
+  }
+`;
 const teaNormal = `
   vec2 coord=(vTerrain.xz+vTerrain.y*vec2(.65,.68))*.81;
   vec2 tip=texture2D(map,coord,-.6).rg;
@@ -400,6 +426,7 @@ export function landscape(scene) {
   const river = {};
   const reflection = mirror(scene, river, true);
   const uOrigin = { value: 0 },
+    uScenic = { value: 0 },
     uGameTime = { value: 0 },
     uNight = { value: 0 },
     uPowder = { value: 0 },
@@ -438,9 +465,9 @@ export function landscape(scene) {
     }
     m.customProgramCacheKey = () => 'landscape/' + name;
     m.onBeforeCompile = (shader) => {
-      Object.assign(shader.uniforms, { uOrigin, uGameTime, uWetness, uNight, uPowder });
+      Object.assign(shader.uniforms, { uOrigin, uGameTime, uWetness, uNight, uPowder, uScenic });
       const common =
-        'uniform float uOrigin, uGameTime, uWetness, uNight, uPowder; varying vec3 vTerrain; varying float vCanopy;\n';
+        'uniform float uOrigin, uGameTime, uWetness, uNight, uPowder, uScenic; varying vec3 vTerrain; varying float vCanopy;\n';
       shader.vertexShader =
         common +
         shader.vertexShader.replace(
@@ -448,7 +475,11 @@ export function landscape(scene) {
           `
         #include <begin_vertex>
         vCanopy=normal.z;
-        vTerrain=(modelMatrix*vec4(transformed,1.)).xyz;
+        vec4 localPoint=vec4(transformed,1.);
+        #ifdef USE_INSTANCING
+          localPoint=instanceMatrix*localPoint;
+        #endif
+        vTerrain=(modelMatrix*localPoint).xyz;
         vTerrain.x+=uOrigin;
         ${['Hoist', 'HotSteel', 'MillGlass'].includes(name) ? 'vTerrain=transformed.xzy;' : ''}
         ${
@@ -505,6 +536,11 @@ export function landscape(scene) {
                     ? teaNormal
                     : ''),
           );
+      if (name === 'Water' || name === 'River')
+        shader.fragmentShader = shader.fragmentShader.replace(
+          '#include <opaque_fragment>',
+          openWater(name === 'River') + '\n#include <opaque_fragment>',
+        );
       if (name === 'River') {
         Object.assign(shader.uniforms, river);
         shader.fragmentShader =
@@ -521,10 +557,12 @@ export function landscape(scene) {
     reflect(renderer, camera, compact, s, time) {
       if (!s.shift?.wetland) return;
       const x = s.shift.reverse ? s.shift.km * 1000 - s.position : s.position;
-      if (Math.abs(x - 1296) > 514 || camera.position.y < -5.4) reflection.reset();
+      const middle = (s.shift.riverStart ?? 1200) + 96;
+      if (Math.abs(x - middle) > 514 || camera.position.y < -5.4) reflection.reset();
       else reflection.capture(renderer, camera, -5.41, compact, s, time);
     },
     update(s, time) {
+      uScenic.value = s.shift?.scenery ? 1 : 0;
       uOrigin.value = s.shift ? Math.floor(s.position / 160) * 160 : 0;
       uGameTime.value = time;
       uWetness.value = raining(s.shift) ? 1 : 0;

@@ -1,0 +1,356 @@
+import { journeys } from './route-scenery.js';
+
+// Values match Land in Corridor.h. Sides refer to travel from A to B.
+// Street and Farm keep the game's existing districts, paddies and tea.
+const street = 1,
+  farm = 2,
+  grass = 3,
+  yard = 4,
+  cut = 5,
+  hill = 6,
+  terrace = 7,
+  canal = 8,
+  coast = 9,
+  gorge = 10,
+  elevated = 11,
+  shore = 12,
+  ravine = 13,
+  paddies = 14;
+const lands = {
+  tadotsu: [yard, grass],
+  iyoSea: [hill, coast],
+  paper: [grass, yard],
+  katsuyama: [canal, grass],
+  oboke: [hill, ravine],
+  yoshino: [ravine],
+  hakubi: [ravine],
+  limestone: [hill, ravine],
+  quarry: [yard, hill],
+  hinogawa: [grass],
+  sanin: [coast, hill],
+  hokuei: [grass],
+  pears: [grass],
+  dunes: [grass],
+  chizuPiers: [elevated],
+  loveStation: [grass],
+  cedarTown: [grass],
+  fujiMills: [yard, grass],
+  hamamatsu: [yard],
+  nagoya: [yard, grass],
+  benten: [grass],
+  meieki: [yard],
+  fukuyama: [yard, grass],
+  channel: [yard, coast],
+  miyajima: [coast, hill],
+  kanmon: [hill],
+  chikugo: [grass],
+  yahata: [yard],
+  stadium: [coast, grass],
+  kumamoto: [canal, grass],
+  connection: [yard],
+  bay: [grass, coast],
+  fiesta: [grass],
+  onsenGate: [grass],
+  omura: [hill, coast],
+  springs: [coast, grass],
+  nunobiki: [ravine, grass],
+  refinery: [coast, yard],
+  kokura: [yard],
+  sekigahara: [hill, grass],
+  yamazaki: [canal, grass],
+  yodo: [grass],
+  osakaLoop: [yard],
+  leftGorge: [ravine, hill],
+  deerPark: [grass],
+  inari: [grass],
+  matcha: [grass],
+  branch: [yard, grass],
+  citrus: [grass],
+  blueSpan: [grass],
+  portApproach: [coast, grass],
+  kobeQuay: [coast, hill],
+  suma: [coast, hill],
+  heron: [canal, grass],
+  alpine: [hill, grass],
+  oldPass: [hill, gorge],
+  larches: [grass],
+  kurobe: [grass],
+  tulips: [grass],
+  stationCourt: [yard],
+  dinosaurPark: [grass],
+  lakeside: [coast, hill],
+  lakeDeck: [grass],
+  glassFarms: [grass],
+  suwa: [coast, grass],
+  moat: [grass, canal],
+  terraces: [hill, paddies],
+  overlook: [hill, grass],
+  postTown: [grass],
+  narrows: [hill, ravine],
+  hamana: [grass],
+  carPort: [coast, yard],
+  onuma: [coast],
+  steelPort: [coast, yard],
+  grain: [grass],
+  canola: [grass],
+  mirrorPond: [yard, canal],
+  kitasaito: [yard, grass],
+  tsurugaYard: [yard],
+  snowFence: [hill, grass],
+  bales: [grass],
+  plain: [grass],
+  northCoast: [coast, grass],
+  resort: [hill, terrace],
+  horses: [grass],
+  city: [street],
+  town: [street],
+  hamlet: [street],
+  homes: [yard],
+  village: [grass],
+  marsh: [grass],
+  riverside: [yard],
+  canal: [yard, canal],
+  wharf: [yard, canal],
+  freight: [yard],
+  monorail: [yard],
+  vineyard: [hill, terrace],
+  cut: [cut],
+  forest: [hill],
+  gorge: [hill, gorge],
+  headland: [hill, coast],
+  port: [coast, yard],
+  fields: [farm],
+  tea: [farm],
+  river: [grass],
+  tama: [grass],
+  fishPort: [coast, yard],
+  tunnel: [hill],
+  seto: [grass],
+  shore: [shore],
+  highTown: [elevated],
+  temple: [grass],
+  levee: [grass],
+  redTruss: [grass],
+  depot: [yard],
+  works: [yard],
+  cliffs: [coast, hill],
+  vermilion: [grass],
+  fishing: [coast, grass],
+  pools: [grass, coast],
+  runway: [grass],
+  terminal: [yard],
+  leeks: [grass],
+  bricktown: [yard],
+  dairy: [grass],
+  peaches: [grass],
+  sakura: [canal, grass],
+  autumn: [hill, gorge],
+  cedars: [grass],
+  apples: [grass],
+  windCoast: [grass, coast],
+  seikan: [hill],
+};
+const structure = {
+  yoshino: 1,
+  hakubi: 1,
+  hinogawa: 1,
+  benten: 1,
+  kanmon: 2,
+  chikugo: 1,
+  yodo: 1,
+  blueSpan: 1,
+  kurobe: 1,
+  lakeDeck: 1,
+  hamana: 1,
+  river: 1,
+  tama: 1,
+  redTruss: 1,
+  vermilion: 1,
+  tunnel: 2,
+  seikan: 2,
+  seto: 4,
+};
+
+// A concrete snow gallery is 60 m long. When a portal rounds to a
+// neighbouring 160 m cell, keep the gallery on the open side of it.
+// A free-standing shelter (e.g. on the Soya line) stays in its field.
+function galleryPosition(sections, at) {
+  let nearest = Infinity,
+    place = at;
+  for (let i = 1; i < sections.length; i++) {
+    const before = structure[sections[i - 1]] === 2;
+    const after = structure[sections[i]] === 2;
+    if (before === after) continue;
+    const edge = i * 160,
+      distance = Math.abs(edge - at);
+    if (distance < nearest) {
+      nearest = distance;
+      place = edge + (before ? 34 : -34);
+    }
+  }
+  return place;
+}
+
+// Ease from a flat tangent long enough for the platform at either end.
+// Cap peak curvature (1.5 times the mean for smoothstep) on very short
+// tickets. Scale all headings together to preserve their relative shape.
+function alignment({ bends, deck }, length, fast, platform, sections, mapped) {
+  // The open-air extension, access steps and one spline sample all
+  // need a tangent. Reserve both ends so returning uses the same line.
+  const end = Math.max(132, platform + 8);
+  const middle = length / 2;
+  // A saved short ticket can be resumed with a much longer train.
+  // Keep the authored percentages whenever there is room. Otherwise
+  // squeeze the bends about the centre, preserving order and sign.
+  const outer = (Math.max(50 - bends[0][0], bends.at(-1)[0] - 50) * length) / 100;
+  const room = middle - end;
+  const fit = platform <= 110 ? 1 : Math.min(1, (room - Math.min(96, room / 4)) / outer);
+  const knots = [
+    [end, 0, 0],
+    ...bends.map(([percent, degrees, grade]) => [
+      middle + fit * ((percent * length) / 100 - middle),
+      (degrees * Math.PI) / 180,
+      grade / 1000,
+    ]),
+    [length - end, 0, 0],
+  ];
+  // The suspended truss and the neighbouring Tama steelwork are built
+  // on a single tangent. Even a short saved ticket with a 16-car train
+  // needs that tangent from the very first pier to the very last one.
+  if (deck) {
+    const approach = (i, direction, edge) => {
+      const start = knots[i],
+        bend = knots[i + direction],
+        level = knots[i + 2 * direction];
+      const limit = edge - direction * 6;
+      if ((level[0] - limit) * direction <= 0) return;
+      level[0] = limit;
+      bend[0] = (start[0] + limit) / 2;
+    };
+    approach(0, 1, sections.indexOf(deck) * 160);
+    approach(knots.length - 1, -1, (sections.lastIndexOf(deck) + 1) * 160);
+  }
+  // Sample the mapped railway at each authored bend before limiting
+  // curvature. Let the trace tighten or open the sweep by up to a third.
+  // Keep the intended side of a reveal, and all straight tangents.
+  if (mapped)
+    for (const knot of knots) {
+      const u = knot[0] / 40;
+      const i = Math.floor(u);
+      const local = mapped[i] + (mapped[i + 1] - mapped[i]) * (u - i);
+      const limit = Math.abs(knot[1]) / 3;
+      knot[1] += Math.min(limit, Math.max(-limit, local * 0.24));
+    }
+  const radius = fast ? 960 : 460;
+  let scale = 1,
+    rise = 1;
+  for (let i = 1; i < knots.length; i++) {
+    const turn = Math.abs(knots[i][1] - knots[i - 1][1]);
+    const run = knots[i][0] - knots[i - 1][0];
+    if (turn) scale = Math.min(scale, run / (1.5 * radius * turn));
+    // Cap vertical curvature too when a longer platform leaves a
+    // particularly short run from the platform to a fixed deck.
+    const grade = Math.abs(knots[i][2] - knots[i - 1][2]);
+    if (grade) rise = Math.min(rise, run / (1.5 * 3000 * grade));
+  }
+  for (const k of knots) {
+    k[1] *= scale;
+    k[2] *= rise;
+  }
+  return knots;
+}
+
+// The track builder and train positions use distance from the boarding
+// station. Every artist-authored metre of scenery is measured from A,
+// including the local offsets *within* an asymmetrical building or yard.
+export function plotIndex(shift, id) {
+  return shift.reverse ? shift.scenery.sections.length - 1 - id : id;
+}
+
+// Continue the local streetscape past a terminal, including the view
+// beyond the stopping mark and the first view out of a reversing train.
+export function districtAt(shift, id) {
+  const sections = shift.scenery?.sections;
+  if (sections) return sections[Math.max(0, Math.min(sections.length - 1, plotIndex(shift, id)))];
+}
+
+// Leave room for every regular formation that can receive this length
+// of ticket. Changing to a shorter train midway must not move the line.
+// An unusually long train resuming an older ticket can need more room.
+export function stationReach(km, model, fleet) {
+  let reach = model.ridePlatform ?? 110;
+  for (const m of fleet) {
+    if (m.shortMetres <= km * 1000) reach = Math.max(reach, m.ridePlatform ?? 110);
+  }
+  return reach;
+}
+
+// Match the support types in Corridor.h. End overhead wiring on a
+// support at a cell boundary, in the same place in either direction.
+// This models the railway only. Every train can still run every line.
+export const contact = { truss: 1, bracket: 2, express: 3, open: 4 };
+function overhead(route, plan, name, percent) {
+  if (plan.unwired) {
+    const [from, to] = plan.unwired;
+    if (percent >= from && percent < to) return contact.open;
+  }
+  if (plan.single) return contact.bracket;
+  if (route.fast && percent >= (plan.expressFrom ?? 0)) return contact.express;
+  return ['city', 'highTown', 'homes', 'works', 'wharf', 'freight', 'monorail', 'yahata'].includes(name)
+    ? contact.truss
+    : contact.bracket;
+}
+
+export function shortProfile(route, km, reverse, platform = 110, mapped) {
+  const plan = journeys[route.id];
+  const length = km * 1000,
+    count = Math.ceil(length / 160);
+  const sections = Array.from({ length: count }, (_, j) => {
+    const fraction = ((j + 0.5) * 160) / length;
+    if (!j) return plan.places[0][1];
+    if (j === count - 1) return plan.places.at(-1)[1];
+    return plan.places.findLast(([start]) => start <= fraction * 100)[1];
+  });
+  // The last plot on each headland sweeps down to the lower sea level
+  // beneath the expressway. The adjacent plots stay at town height.
+  for (let i = 1; i < count - 1; i++) {
+    if (sections[i] !== 'seto' && (sections[i - 1] === 'seto' || sections[i + 1] === 'seto'))
+      sections[i] = 'shore';
+  }
+  const course = alignment(plan, length, route.fast, platform, sections, mapped);
+  const profile = sections.map((name, i) => {
+    let [left, right = left] = lands[name];
+    if (reverse) [left, right] = [right, left];
+    const wire = overhead(route, plan, name, ((i + 0.5) * 160 * 100) / length);
+    return [0, 0, structure[name] ?? 0, 0, 0, name === 'tea', left, right, wire];
+  });
+  if (reverse) profile.reverse();
+  // C++ expects the apron just beyond the destination as a final sample.
+  profile.push(profile.at(-1).slice());
+  const sights = plan.sights.map(([percent, kind, side = 1]) => {
+    const at = (percent * length) / 100;
+    if (kind === 'fujiSpan') {
+      // The percentage picks the river, not the length of its companion
+      // bridge. Stream one truss per cell from abutment to abutment.
+      let first = Math.floor(at / 160),
+        last = first;
+      while (first > 0 && sections[first - 1] === sections[first]) first--;
+      while (last + 1 < sections.length && sections[last + 1] === sections[last]) last++;
+      return { at, kind, side, span: [first, last] };
+    }
+    return { at: kind === 'boreHood' ? galleryPosition(sections, at) : at, kind, side };
+  });
+  const meet = plan.meet && {
+    at: ((reverse ? 100 - plan.meet[0] : plan.meet[0]) * length) / 100,
+    code: plan.meet[1],
+  };
+  return {
+    course,
+    tracks: plan.single ? 1 : 2,
+    profile,
+    scenicFraction: plan.focus,
+    scenicBearing: plan.bearing,
+    scenery: { sections, sights, meet, peak: plan.peak },
+    riverStart: Math.round((length * 0.5 - 96) / 4) * 4,
+  };
+}

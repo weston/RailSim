@@ -6,6 +6,51 @@ import { unzlibSync } from 'fflate';
 const radians = Math.PI / 180;
 const earth = 40075016.686;
 
+// A row of corrupt sea samples off Harima puts peaks up to 3,048 m
+// behind the Akashi bridge. The median of the corresponding 16 × 16
+// Terrarium z11 samples is sea level in each of these z7 cells. A more
+// general filter would also remove real narrow islands in the Inland Sea.
+export function skyline(survey) {
+  const heights = survey.slice();
+  for (let x = 751; x <= 766; x++) {
+    const i = 1499 * 2048 + x;
+    if (heights[i] >= 22) heights[i] = 0;
+  }
+  return heights;
+}
+
+// In the browser pack each byte is predicted by the one 256 places
+// earlier, the previous row in each 256-wide height field. Treat the
+// few header bytes just like samples to keep the decoder a single pass.
+export function restorePeaks(bytes) {
+  for (let i = 256; i < bytes.length; i++) bytes[i] += bytes[i - 256];
+  return bytes;
+}
+
+// Small, independent zoom 11 windows. Keep the packed array as a view.
+// The horizon uploads only the single texture used by the chosen ride.
+export function readPeaks(bytes) {
+  const v = new DataView(bytes);
+  const size = 256,
+    stride = 20 + size * size;
+  if (bytes.byteLength < 4 || v.getUint32(0) !== 0x44525031 || (bytes.byteLength - 4) % stride)
+    throw Error('Invalid peak data');
+  const result = new Map(),
+    names = new TextDecoder();
+  for (let i = 4; i < bytes.byteLength; i += stride) {
+    const name = names.decode(new Uint8Array(bytes, i, 12)).replace(/\0+$/, '');
+    if (!/^[a-z]+$/.test(name) || result.has(name)) throw Error('Invalid peak label');
+    result.set(name, {
+      x: v.getUint32(i + 12, true) / 256,
+      y: v.getUint32(i + 16, true) / 256,
+      width: size,
+      height: size,
+      data: new Uint8Array(bytes, i + 20, size * size),
+    });
+  }
+  return result;
+}
+
 export function readHeights(bytes, zoom = 11) {
   if (bytes.byteLength < 12) throw Error('Incomplete mountain data');
   const v = new DataView(bytes);
@@ -83,7 +128,10 @@ export function cameraLocation(shift) {
       b = at(f + 0.035);
     const lat = 360 / earth,
       lon = lat / Math.cos(origin[1] * radians);
-    const heading = Math.atan2((b[1] - a[1]) / lat, (b[0] - a[0]) / lon) + (shift.reverse ? Math.PI : 0);
+    const heading =
+      (shift.scenicBearing === undefined
+        ? Math.atan2((b[1] - a[1]) / lat, (b[0] - a[0]) / lon)
+        : shift.scenicBearing * radians) + (shift.reverse ? Math.PI : 0);
     const u = Math.cos(heading),
       v = Math.sin(heading);
     return (metres, side = 0) => {

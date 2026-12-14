@@ -28,6 +28,12 @@ val object(std::initializer_list<std::pair<const char*, val>> fields) {
     return result;
 }
 
+// Share the usable platform length with the short-ride alignment.
+int platformReach(const Spec& train){
+    if(train.trainLength()<=100)return 110;
+    return 110+16*int(std::ceil((train.trainLength()-100.)/16.));
+}
+
 val catalogue() {
     auto models = val::array(), families = val::array();
     for (int i=0; i<fleetSize; ++i) {
@@ -40,6 +46,7 @@ val catalogue() {
                               {"capacity",val(e.capacity)},{"freight",val(s.freight())},
                               {"price",val(double(e.build))},{"running",val(double(e.running()))},
                               {"length",val(s.trainLength())},
+                              {"ridePlatform",val(platformReach(ride))},
                               {"rideCars",val(ride.cars)},{"rideCapacity",val(estimate(ride).capacity)},
                               {"mass",val(p.tonnes*s.cars+8)},
                               {"accel",val(p.forceKN*s.cars/(p.tonnes*s.cars+8)-.016)},
@@ -184,7 +191,7 @@ bool command(std::string name, int n) {
 }
 
 // Geometry outlives the temporary Model and any later Wasm memory growth.
-val mesh(const Model& model) {
+val mesh(const Model& model,bool shortSection=false) {
     static_assert(sizeof(Vertex)==8*sizeof(float));
     auto parts = val::array();
     int i=0;
@@ -192,8 +199,12 @@ val mesh(const Model& model) {
         if (m.indices.empty()) continue;
         auto vertices=typed_memory_view(m.vertices.size()*8,reinterpret_cast<const float*>(m.vertices.data()));
         auto indices=typed_memory_view(m.indices.size(),m.indices.data());
+        // Most streamed scenery fits in a 16-bit element buffer. Copy
+        // straight from the borrowed view. WebGL 2 reserves index 0xffff.
+        auto owned=shortSection&&m.vertices.size()<=65535
+            ?val::global("Uint16Array").new_(val(indices)):val(indices).call<val>("slice");
         parts.set(i++,object({{"id",val(int(id))},{"vertices",val(vertices).call<val>("slice")},
-                              {"indices",val(indices).call<val>("slice")}}));
+                              {"indices",owned}}));
     }
     return parts;
 }
@@ -207,7 +218,11 @@ val passing(int slot,int series,double position,bool reverse,double speed,bool o
     adjacent[slot-1]=otherTrack;
     peer.design=preset(Series(series));
     peer.direction=reverse?-1:1;
-    peer.run.position=std::clamp(position,0.,corridor.distance);
+    // Scenic traffic on the short railway continues on the straight
+    // approaches beyond the passenger stops. Otherwise a late encounter
+    // leaves a stationary nose in view until it reaches the ticket limit.
+    const double extension=corridor.shortRide&&!corridor.course.empty()?1280.:0.;
+    peer.run.position=std::clamp(position,-extension,corridor.distance+extension);
     peer.run.speed=speed;peer.run.door=0;
     return design(peer.design);
 }
@@ -234,7 +249,9 @@ val surfaces(int slot) {
 // texture sets without postponing a download until the train is underway.
 val routeTextures(){
     if(!play.game.line)return val::null();
-    bool canopy=false,meadow=false,tea=false;
+    // The street trees and windbreaks in the short routes use the same
+    // atlas as the native forest, even on a snowy or all-urban stretch.
+    bool canopy=!corridor.course.empty(),meadow=false,tea=false;
     if(!corridor.wetland)for(int i=-5;i<=int(corridor.distance/160)+5;++i){
         const auto cell=corridor.section(i);
         if(cell.structure==2)canopy=true;
@@ -259,7 +276,7 @@ val seaOrigin(){
 // A sparse copy per chunk keeps traffic on the same curves and grades
 // as the road mesh, without a per-vehicle round trip across the JS bridge.
 val roadside(int segment){
-    static float frames[1+21*6];
+    static float frames[1+21*6+1];
     frames[0]=corridor.urban(segment);
     int n=1;
     for(int i=0;i<=20;++i){
@@ -269,19 +286,22 @@ val roadside(int segment){
             frames[n++]=v.x;frames[n++]=v.y;frames[n++]=v.z;
         }
     }
+    // An optional world elevation after the twenty-one road samples.
+    // Boats and water share the same datum, even on a climbing coast.
+    if(const auto height=corridor.section(segment).water)frames[n++]=*height;
     return val(typed_memory_view(n,frames)).call<val>("slice");
 }
 
-// Reuse one near-field fastener mesh. The returned matrices use exactly
-// the sleeper transforms, including the grade through each 160 m seam.
-val fasteningFrames(int first,int count){
-    static float frames[16*96*2];
-    if(!play.game.line || count<1 || count>96 || first<-1800 ||
-        first>corridor.distance/tieSpacing+1800 || corridor.tracks<1 || corridor.tracks>2)
-        return val::null();
+// Share one survey of the ties with the near-field fasteners. The
+// former use the chunk origin and the latter the current view origin.
+constexpr int tiesPerCell=int(160./tieSpacing);
+static_assert(tiesPerCell*tieSpacing==160.);
+val tieFrames(int first,int count,double offset){
+    static float frames[16*tiesPerCell*2];
     int n=0;
     for(int i=0;i<count;i++){
         auto f=track((first+i)*tieSpacing,&corridor);
+        f.origin.x+=offset;
         for(int j=0;j<corridor.tracks;j++){
             for(auto v:{f.forward,f.left,f.up,f.point({0,12.*j,0})}){
                 frames[n++]=v.x;frames[n++]=v.y;frames[n++]=v.z;frames[n++]=0;
@@ -292,7 +312,25 @@ val fasteningFrames(int first,int count){
     return val(typed_memory_view(n,frames));
 }
 
+val fasteningFrames(int first,int count){
+    if(!play.game.line || count<1 || count>96 || first<-1800 ||
+        first>corridor.distance/tieSpacing+1800 || corridor.tracks<1 || corridor.tracks>2)
+        return val::null();
+    return tieFrames(first,count,0.);
+}
+
+val sleeperFrames(int segment){
+    if(!play.game.line || segment<-8 || segment>int(corridor.distance/160)+8 ||
+       corridor.tracks<1 || corridor.tracks>2)return val::null();
+    return tieFrames(segment*tiesPerCell,tiesPerCell,corridor.base-segment*160.);
+}
+
 val world(std::string kind,int a,int b) {
+    if(kind=="sleeper"){
+        Model tie;
+        concreteTie(tie,Frame{});
+        return mesh(tie);
+    }
     if(kind=="fixture"&&a>=0&&a<int(Fixture::Total))return mesh(buildFixture(Fixture(a)));
     if(kind=="vessel")return mesh(buildVessel(a==1));
     if(kind=="harbour")return mesh(buildHarbour(a));
@@ -308,9 +346,10 @@ val world(std::string kind,int a,int b) {
     if (kind=="route" && play.game.line && a>=-8 && a<=int(corridor.distance/160)+8){
         double base=corridor.base;
         corridor.base=a*160.;
-        auto part=buildCorridor(corridor,a);
+        const bool shortSection=b==1&&!corridor.course.empty();
+        auto part=buildCorridor(corridor,a,shortSection);
         corridor.base=base;
-        return mesh(part);
+        return mesh(part,shortSection);
     }
     if (kind=="car") return mesh(buildRoadCar(a!=0));
     if (kind=="traveller") return mesh(buildTraveller(a!=0));
@@ -516,8 +555,7 @@ bool useRoute(val args){
     corridor.cityRenderer=true;
     corridor.outing=!args["trip"].isUndefined();
     j.train.cars=(corridor.outing?ridePreset(j.train.series):preset(j.train.series)).cars;
-    if(corridor.outing && j.train.trainLength()>100)
-        corridor.platformReach=110+16*int(std::ceil((j.train.trainLength()-100.)/16.));
+    if(corridor.outing)corridor.platformReach=platformReach(j.train);
     corridor.shortRide=corridor.outing&&!args["short"].isUndefined()&&args["short"].as<bool>();
     corridor.provingGround=!args["factory"].isUndefined()&&args["factory"].as<bool>();
     corridor.wetland=!args["wetland"].isUndefined()&&args["wetland"].as<bool>();
@@ -537,10 +575,35 @@ bool useRoute(val args){
         corridor.works[i]=std::clamp(args["works"][i].as<int>(),0,2);
     corridor.departure=std::clamp(args["start"].as<int>(),0,6);
     corridor.arrival=std::clamp(args["end"].as<int>(),0,6);
+    auto course=args["course"];
+    if(!course.isUndefined()){
+        const int count=course["length"].as<int>();
+        if(count<2||count>128)return false;
+        for(int i=0;i<count;++i){
+            const auto k=course[i];
+            const Tangent v{k[0].as<double>(),k[1].as<double>(),k[2].as<double>()};
+            if(!std::isfinite(v.metres+v.angle+v.grade)||std::abs(v.grade)>.035||
+                (i&&v.metres<=corridor.course.back().metres))return false;
+            corridor.course.push_back(v);
+        }
+        if(corridor.wetland)corridor.riverStart=args["riverStart"].as<double>();
+        if(args["origin"].isString()&&args["destination"].isString())
+            corridor.halls={stationHall(args["origin"].as<std::string>()),
+                            stationHall(args["destination"].as<std::string>())};
+    }
     for(int i=0;i<data["length"].as<int>();++i){
         auto p=data[i];
         corridor.terrain.push_back({p[0].as<double>(),p[1].as<double>(),p[2].as<int>(),
             p[3].as<double>(),p[4].as<double>(),p["length"].as<int>()>5&&p[5].as<bool>()});
+        if(!corridor.course.empty()){
+            corridor.terrain.back().leftBank=Land(p[6].as<int>());
+            corridor.terrain.back().rightBank=Land(p[7].as<int>());
+            if(p["length"].as<int>()>8){
+                const int wire=p[8].as<int>();
+                if(wire<int(Contact::Truss)||wire>int(Contact::Open))return false;
+                corridor.terrain.back().contact=Contact(wire);
+            }
+        }
     }
     corridor.prepare();
     j.line=&corridor;
@@ -619,6 +682,7 @@ EMSCRIPTEN_BINDINGS(dreamrail) {
     function("routeTextures",&routeTextures);
     function("seaOrigin",&seaOrigin);
     function("fasteningFrames",&fasteningFrames);
+    function("sleeperFrames",&sleeperFrames);
     function("world",&world);
     function("assemble",&assemble);
     function("pose",&pose);

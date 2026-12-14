@@ -1,0 +1,105 @@
+// Exercise the actual model builders once per site to find which bank
+// needs water. A ferry can be on the far side of a fish market. Checking
+// just the side of the market would miss a boat stranded on dry ground.
+import assert from 'node:assert/strict';
+import * as T from 'three';
+import { waysideKit } from './wayside-kit.js';
+import { woodland } from './woodland.js';
+import { sights } from './wayside.js';
+
+const kit = waysideKit(woodland(null));
+const flat = new Float32Array(1 + 21 * 6 + 1);
+for (let i = 0; i <= 20; i++) flat.set([8 * i, 0, 0, 0, 1, 0], 1 + i * 6);
+flat[127] = -8;
+
+function banks(run, { kind, at, side, span }) {
+  const group = new T.Group();
+  group.userData.road = flat;
+  const p = kit.plot(group, Math.floor(at / 160), run, false);
+  const water = p.water,
+    used = new Set();
+  p.water = (x, y, ...rest) => {
+    used.add(Math.sign(y));
+    const f = water(x, y, ...rest);
+    assert.ok(Number.isFinite(f.z));
+    return f;
+  };
+  sights[kind](p, at - p.start, side, span);
+  return used;
+}
+
+export function waterfront(run) {
+  const needs = run.scenery.sights.map((site) => banks(run, site));
+  return ({ scenery, profile }) => {
+    for (const [i, site] of scenery.sights.entries()) {
+      const cell = profile[Math.floor(site.at / 160)];
+      if (site.kind === 'fujiSpan') {
+        const [lo, hi] = site.span;
+        assert.ok(lo * 160 <= site.at && (hi + 1) * 160 > site.at);
+        for (let j = lo; j <= hi; j++)
+          assert.equal(profile[j][2], 1, run.service + ' parallel bridge over land');
+        assert.notEqual(profile[lo - 1][2], 1);
+        assert.notEqual(profile[hi + 1][2], 1);
+      }
+      // The plant's industrial roads finish inside the yard. Check the
+      // couplers as well as the vehicle centres at every saved length.
+      if (site.kind === 'coal' || site.kind === 'blastFurnace') {
+        const ends = site.kind === 'coal' ? [-49, 49] : [-57, 22];
+        for (const edge of ends) {
+          const district = scenery.sections[Math.floor((site.at + edge + Math.sign(edge) * 6) / 160)];
+          assert.equal(district, 'yahata', run.service + ' wagon beyond stop block');
+        }
+      }
+      if (site.kind === 'topiary') {
+        for (const edge of [-10, 10]) {
+          const district = scenery.sections[Math.floor((site.at + edge) / 160)];
+          assert.equal(district, 'kitasaito', run.service + ' bear garden outside the lawn');
+        }
+      }
+      if (site.kind === 'ishitani') {
+        for (const edge of [-24, 24]) {
+          const district = scenery.sections[Math.floor((site.at + edge) / 160)];
+          assert.equal(district, 'cedarTown', run.service + ' timber residence crosses river');
+        }
+      }
+      if (cell[2] === 1 || cell[2] === 4) continue;
+      for (const side of needs[i]) {
+        const bank = cell[side > 0 ? 6 : 7];
+        // Land::Canal, Coast or Shore. A river bridge opens on both sides.
+        assert.ok([8, 9, 12].includes(bank), run.service + ' ' + site.kind + ' dry bank at ' + site.at);
+      }
+    }
+  };
+}
+
+// On the straight reference corridor used by the reversal test, find
+// the actual owner of each root or foundation, not just its generating
+// cell. Water-based islets and the castle's masonry carry their own
+// plantings above or below street level. Test the ones at street level.
+export function checkBank(run, id, x, y, z, kind) {
+  if (z < -1.45 || z > -0.7) return;
+  const cell = id + Math.floor(x / 160);
+  const section = run.profile[cell];
+  if (!section) return;
+  const left = y > 0;
+  const d = Math.abs(y) - (left && run.tracks === 2 ? 12 : 0);
+  const land = section[left ? 6 : 7];
+  // Canal goes from a 10 m towpath to water, then rises back to
+  // street level at 49 m. The sea begins past the concrete verge.
+  const channel = land === 8 && d > 10 && d < 48;
+  const source = run.profile[id];
+  const fromLand = source && !source[2] && source[left ? 6 : 7] !== 9;
+  const spill = fromLand && id !== cell && (section[2] === 1 || (land === 9 && d > 10));
+  if (channel || spill)
+    assert.fail(
+      run.service +
+        ' ' +
+        kind +
+        ' above water in ' +
+        run.scenery.sections[cell] +
+        ' at ' +
+        (id * 160 + x) +
+        ' m, offset ' +
+        d,
+    );
+}

@@ -11,6 +11,7 @@ bool Corridor::urban(int segment)const{
     if(provingGround&&segment<3)return false;
     const auto s=section(segment);
     if(s.structure)return false;
+    if(s.leftBank!=Land::Survey)return s.leftBank==Land::Street;
     const double metres=segment*160.;
     if(wetland){
         const double here=chainage(metres+80.);
@@ -23,9 +24,39 @@ bool Corridor::urban(int segment)const{
     return s.height<80 && std::sin(std::floor(metres/800)*47.913+seed*7.03)>.59;
 }
 
+// The control points describe the outbound railway, even on the return.
+// Integrate the unit tangent once per ride, keeping arc length independent
+// of grade. Centre the railway on the fixed geographic origin of the sky.
+void Corridor::align(){
+    const int n=2*int(std::ceil(distance/4.));
+    stride=distance/n;
+    size_t next=1;
+    samples.reserve(n+1);
+    for(int i=0;i<n;++i){
+        const double s=(i+.5)*stride;
+        while(next+1<course.size() && course[next].metres<s)++next;
+        const auto a=course[next-1],b=course[next];
+        const double t=std::clamp((s-a.metres)/(b.metres-a.metres),0.,1.);
+        const double ease=t*t*(3.-2.*t);
+        const double angle=std::lerp(a.angle,b.angle,ease);
+        const double slope=std::lerp(a.grade,b.grade,ease);
+        const V axis{std::cos(angle),std::sin(angle),slope};
+        samples.push_back(samples.back()+axis.unit()*stride);
+    }
+    const V middle=samples[n/2];
+    if(returning)std::reverse(samples.begin(),samples.end());
+    const double sign=returning?-1.:1.;
+    for(auto& p:samples){
+        p=p-middle;
+        p={distance*.5+sign*p.x,sign*p.y,p.z};
+    }
+}
+
 void Corridor::prepare(){
     samples.clear();
     samples.push_back({});
+    if(course.size()>1){align();levelWater();return;}
+    stride=5;
     // Integrate unit tangents, rather than advancing along a world axis.
     // Filter noisy height data and ease to flat, straight station throats.
     double slope=0, angle=0;
@@ -71,8 +102,18 @@ void Corridor::prepare(){
 }
 V Corridor::point(double s)const{
     if(samples.size()<2)return {s-base,0,0};
-    const auto i=size_t(std::clamp(std::floor(s/5.),0.,double(samples.size()-2)));
-    auto p=samples[i]+(samples[i+1]-samples[i])*(s/5.-i);
+    const double u=s/stride;
+    const auto i=size_t(std::clamp(std::floor(u),0.,double(samples.size()-2)));
+    const double t=u-i;
+    const V delta=samples[i+1]-samples[i];
+    auto p=samples[i]+delta*t;
+    // Continuous derivatives also matter at the camera's sub-metre scale.
+    // The station tangents extend linearly out to the last carriage.
+    if(!course.empty() && i>0 && i+2<samples.size()){
+        const V a=(samples[i+1]-samples[i-1])*.5-delta;
+        const V b=(samples[i+2]-samples[i])*.5-delta;
+        p=p+(a*(1.-t)-b*t)*(t*(1.-t));
+    }
     p.x-=base;
     return p;
 }

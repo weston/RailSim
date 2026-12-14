@@ -8,6 +8,7 @@ attribute vec4 seed;
 uniform float uTime;
 varying vec2 vUV;
 varying vec3 vTint;
+varying vec3 vSeason;
 varying float vDepth;
 void main(){
   vec3 p=(modelMatrix*vec4(centre,1.)).xyz;
@@ -17,7 +18,15 @@ void main(){
   float width=seed.y;
   float wind=sin(uTime*1.51+seed.w*10.)*.063*position.y*position.y;
   vec3 world=p+vec3(0.,(position.y-.115)*height,0.)+right*(position.x*width+wind);
-  float which=floor(seed.z);
+  // Local plantings can use the same tree atlas and instanced draw for
+  // blossom, maple and fruit. IDs 0..15 are the original summer trees.
+  float season=floor(seed.z*.0625);
+  float which=mod(floor(seed.z),16.);
+  vSeason=season==1. ? mix(vec3(.78,.21,.28),vec3(1.,.62,.7),seed.w)
+        : season==2. ? mix(vec3(.46,.016,.002),vec3(.98,.31,.016),seed.w)
+        : season==3. ? mix(vec3(.1,.19,.003),vec3(.31,.39,.052),seed.w)
+        : season==4. ? mix(vec3(.55,.25,.021),vec3(.97,.71,.091),seed.w)
+        : vec3(0.);
   vUV=(vec2(mod(which,4.),floor(which*.25))+vec2(.005)+vec2(position.x+.5,1.-position.y)*.99)*.25;
   vTint=mix(vec3(.73,.86,.91),vec3(1.64,1.44,.85),seed.w)*(.59+.58*position.y);
   vec4 view=viewMatrix*vec4(world,1.);
@@ -32,6 +41,7 @@ uniform vec3 uAir;
 uniform float uLimit,uMist,uRime;
 varying vec2 vUV;
 varying vec3 vTint;
+varying vec3 vSeason;
 varying float vDepth;
 void main(){
   vec4 texel=texture2D(uAtlas,vUV,-.64);
@@ -39,6 +49,12 @@ void main(){
   if(alpha<.26)discard;
   vec3 colour=texel.rgb*vTint*uLight;
   float needles=smoothstep(.09,.28,texel.g+.17*texel.r);
+  if(vSeason.r>0.){
+    float leaf=smoothstep(.002,.035,texel.g-texel.b);
+    vec3 tint=vSeason*(.29+2.03*texel.g+.37*needles);
+    if(vSeason.b>.2)tint+=vec3(.26,.18,.24);
+    colour=mix(colour,tint*uLight,leaf);
+  }
   colour=mix(colour,vec3(.78,.86,.97)*uLight,needles*.83*uRime);
   float haze=mix(.015+.18*smoothstep(68.,690.,vDepth),smoothstep(8.,255.,vDepth),uMist);
   gl_FragColor=vec4(mix(colour,uAir,haze),smoothstep(.22,.49,alpha));

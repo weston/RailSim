@@ -1,23 +1,38 @@
 #pragma once
 #include "Journey.h"
+#include "StationHalls.h"
+#include <optional>
 #include <vector>
 
 namespace rail {
 inline constexpr int inlandSea=3;
+inline constexpr int doubleDeck=4;
 double bridgeElevation(double fromOkayama);
+// The first three use the existing national lot, rice and tea builders.
+// Remaining sections reserve the land beyond the railway for local scenery.
+enum class Land { Survey, Street, Farm, Grass, Yard, Cutting, Hill, Terrace, Canal, Coast, Gorge, Elevated, Shore, Ravine, Paddies };
+enum class Contact { Legacy, Truss, Bracket, Express, Open };
 struct Survey {
     double height,heading;
     int structure;
     double left,right;
     bool tea=false;
+    Land leftBank=Land::Survey,rightBank=Land::Survey;
+    Contact contact=Contact::Legacy;
+    std::optional<double> water{}; // World height of a connected lake, canal or crossing.
 };
+struct Tangent { double metres,angle,grade; };
 
 // One instance per journey. Geometry chunks and the moving camera each
 // choose a nearby X origin, keeping millimetre rail details at 500+ km.
 class Corridor {
     std::vector<V> samples;
+    double stride=5;
+    void align();
+    void levelWater();
 public:
     std::vector<Survey> terrain;
+    std::vector<Tangent> course;
     double distance=0,base=0,boarding=-12.6;
     // Metres of usable platform behind each stopping mark.
     int platformReach=110;
@@ -34,7 +49,9 @@ public:
     bool returning=false;
     bool provingGround=false;
     bool wetland=false;
+    double riverStart=1200;
     int seed=0,departure=0,arrival=0,tracks=1;
+    std::array<Hall,2> halls{};
     std::array<int,2> industry{};
     std::array<int,2> works{};
     bool urban(int segment)const;

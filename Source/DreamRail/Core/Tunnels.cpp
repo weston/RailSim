@@ -203,9 +203,11 @@ void mantle(Model& m,const Corridor& line,double start,const Tube& arch,bool fir
         const double flank=std::clamp((w-r-8.)/67.,0.,1.);
         double roof=std::clamp((d-1.)/(hood-1.+flank*120.),0.,1.);
         double width=std::min(1.,w/67.);
-        double detail=std::sin(.048*s+.089*y)+.6*std::sin(.137*s-.096*y)+
-            .4*std::cos(.18*y+.235*s)+.37*std::sin(s*.93+y*.129);
-        double swell=std::cos(s*.016-.027*y)+.53*std::cos(s*.041+.016*y);
+        const bool local=!line.course.empty();
+        const double t=local?line.chainage(s):s,bank=local&&line.returning?-y:y;
+        double detail=std::sin(.048*t+.089*bank)+.6*std::sin(.137*t-.096*bank)+
+            .4*std::cos(.18*bank+.235*t)+.37*std::sin(t*.93+bank*.129);
+        double swell=std::cos(t*.016-.027*bank)+.53*std::cos(t*.041+.016*bank);
         double skirt=roof*std::clamp((w-r)*.083,0.,1.);
         const double taper=std::clamp((w-132.)/274.,0.,1.);
         double peak=std::min(1.,edge*1.2)*(.91-.32*flank)*(1.-taper*taper*(3.-2.*taper));
@@ -218,7 +220,21 @@ void mantle(Model& m,const Corridor& line,double start,const Tube& arch,bool fir
             z+=shoulder*(20.+8.*swell+detail*2.55);
             z+=taper*taper*(3.-2.*taper)*(-1.13-z);
         }
-        return track(s,&line).point({0,arch.centre+y,z});
+        const auto f=track(s,&line);
+        if(local && w>r+13.){
+            // A portal seen across open water needs a wooded headland,
+            // with a saddle along its outer edge. Stay clear of the hood.
+            const double spread=std::clamp((w-r-13.)/54.,0.,1.);
+            const double shore=std::clamp((w-93.)/287.,0.,1.);
+            const double rise=d*(.72+.17*swell+.069*detail);
+            z+=spread*(std::min(z, rise-1.13)-z);
+            z+=shore*shore*(3.-2.*shore)*(-1.13-z);
+            // Parallel strips beyond 315 m cannot fold over a sharp bend.
+            const double u=std::clamp((w-70.)/245.,0.,1.);
+            const double mix=u*u*(3.-2.*u);
+            return f.point({0,arch.centre+y,z})+(V{0,1,0}-f.left)*(mix*y);
+        }
+        return f.point({0,arch.centre+y,z});
     };
     for(int side:{-1,1}){
         for(int j=0;j<20;j++){
@@ -246,6 +262,7 @@ void buildTunnel(Model& m,const Corridor& line,int segment){
         bool entry=(x<hood && first)||(x>=160-hood && last);
         if(!entry)lining(m,a,b,arch,x);
         fittings(m,a,b,arch,x,entry);
+        if(line.section(segment).contact==Contact::Open)continue;
         for(int lane=0;lane<line.tracks;lane++){
             double y=12.*lane;
             overhead(m,a,b,y,entry?9.3:arch.ceiling(y),x%16==0);

@@ -82,7 +82,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
   // Give materials stable texture objects. Populate each image once,
   // before its first journey, even after a change of route or mode.
   function prepare(run) {
-    const required = run && !run.scenery ? core.routeTextures() : null;
+    const required = run ? core.routeTextures() : null;
     const pending = [];
     for (const { name, group, map } of textures.values()) {
       if (map.image || required?.[group] === false || (run && group === 'signs')) continue;
@@ -307,10 +307,16 @@ export async function createScene(canvas, core, catalog, progress, initial) {
     });
   }
 
+  // Only fixed liveries from the route definitions use these palettes.
+  // Keep the compiled paint, including the instanced variant, across
+  // rides. The passing train and all its buffers still leave at release.
+  const servicePaint = new Map(),
+    serviceCopies = new Map();
   function assemble(slot, spec) {
     const entry = catalog.models[spec.series];
     const length = (entry.length - 0.55 * (entry.cars - 1)) / entry.cars;
     const manufacturing = !!latest.shift?.factory;
+    const scenicService = slot === 1 && !!latest.shift?.scenery?.meet;
     const shonan = !!latest.shift?.trip && catalog.models[spec.series].code === 'E233';
     let wiper, steam;
     const group = new T.Group(),
@@ -327,12 +333,23 @@ export async function createScene(canvas, core, catalog, progress, initial) {
         return mat;
       }
       if (!['Paint', 'Ribbon', 'Body', 'Fabric', 'Glass', 'Zinc'].includes(s.name)) return base[i];
-      const mat = stock.finish(s, spec.steam);
+      const key = scenicService && [s.name, s.rgb, s.rough, s.metal, spec.steam].join('/');
+      if (key && servicePaint.has(key)) return servicePaint.get(key);
+      const mat = stock.finish(s, spec.steam, scenicService);
       tunnelLight.apply(mat);
-      local.push(mat);
+      if (scenicService) {
+        ranges.fade(mat);
+        servicePaint.set(key, mat);
+        serviceCopies.set(mat, null);
+      } else local.push(mat);
       return mat;
     });
-    const batches = coachBatches(group, (parts) => model(parts, materials), manufacturing);
+    const batches = coachBatches(
+      group,
+      (parts) => model(parts, materials),
+      manufacturing,
+      scenicService ? serviceCopies : null,
+    );
     for (const [carIndex, car] of core.assemble(slot).entries()) {
       const body = batches.piece(car.body, carIndex);
       group.add(body);
@@ -358,8 +375,8 @@ export async function createScene(canvas, core, catalog, progress, initial) {
         nodes.push(piece);
       }
     }
-    const destination = shonan ? latest.shift.destination : null;
-    if (shonan) shonanCab(coaches[0].body, latest.shift, local);
+    const destination = shonan ? (scenicService ? latest.shift.origin : latest.shift.destination) : null;
+    if (shonan) shonanCab(coaches[0].body, { destination }, local);
     for (const node of nodes) node.matrixAutoUpdate = false;
     batches.finish();
     const focus = new T.Vector3();
@@ -377,9 +394,18 @@ export async function createScene(canvas, core, catalog, progress, initial) {
     );
     group.traverse((n) => n.layers.set(1));
     root.add(group);
+    // On later tickets the initial preload has already run. A passing
+    // train can be outside the fog for several cells, so compile its paint
+    // now and let the usual opening frames prepare the uniform locations.
+    if (scenicService) {
+      const first = renderer.info.programs.length;
+      renderer.compile(group, camera, scene);
+      warming.push(...renderer.info.programs.slice(first));
+    }
     return {
       seats,
       coaches,
+      scenicService,
       focus: () =>
         focus
           .set(-6.7, 0, 2.28)
@@ -387,7 +413,8 @@ export async function createScene(canvas, core, catalog, progress, initial) {
           .applyAxisAngle(new T.Vector3(1, 0, 0), -Math.PI / 2),
       matches: (s) =>
         shonan === (!!latest.shift?.trip && catalog.models[s.series].code === 'E233') &&
-        (!shonan || destination === latest.shift.destination) &&
+        scenicService === (slot === 1 && !!latest.shift?.scenery?.meet) &&
+        (!shonan || destination === (scenicService ? latest.shift.origin : latest.shift.destination)) &&
         manufacturing === !!latest.shift?.factory &&
         spec.series === s.series &&
         spec.nose === s.nose &&
@@ -396,6 +423,12 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       update(time, eye) {
         const frames = core.pose(slot);
         group.visible = national || Math.abs(frames[1] - 42 - eye.x) < 755;
+        if (scenicService) {
+          // The leading cab moves towards lower chainage. Keep the last
+          // coach until it too has disappeared into the distant landscape.
+          const ahead = frames[1] - latest.position;
+          group.visible = ahead < 980 && ahead + entry.length > -980;
+        }
         if (!group.visible) return;
         for (let i = 0; i < nodes.length; ++i) {
           nodes[i].matrix.fromArray(frames, 3 + 16 * i);
@@ -487,6 +520,10 @@ export async function createScene(canvas, core, catalog, progress, initial) {
     latest = s;
     national = !!s.shift;
     outdoors.update(s, elapsed);
+    // A fast train can spend the whole initial streaming window in
+    // Kushiro. Bake the shared reed atlas and the alders while boarding,
+    // before the first patch of open marsh arrives at speed.
+    if (departure && s.shift.wetland && s.shift.scenery) renderer.initTexture(travel.winterAtlas());
     surfaces = travel.sync(s, compact);
     // Repainted signs include the far station. Upload them before leaving
     // so the next approach never has to upload the full fixture atlas.
@@ -495,6 +532,15 @@ export async function createScene(canvas, core, catalog, progress, initial) {
     ranges.sync(s, compact, core.roadside);
     crossing.sync(s, compact);
     const specs = [s.prototype, ...s.trains.map((t) => t.design)];
+    // A decorative local service crosses the opposite track at the
+    // same landmark on either ticket. Use the existing articulated model
+    // and wheel transforms, without registering it in the timetable.
+    const meet = s.shift?.scenery?.meet;
+    if (meet) {
+      const model = catalog.models.findIndex((m) => m.code === meet.code);
+      const at = meet.at + (meet.at - s.position) * 0.85;
+      specs.push(core.passing(1, model, at, true, (s.speed / 3.6) * 0.85, true));
+    }
     if (s.shift?.passing) s.shift.passing.forEach((train, i) => specs.push(core.passing(i + 1, ...train)));
     while (trains.length > specs.length) trains.pop().dispose();
     if (!national) midori(s);
@@ -632,6 +678,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
     prepare,
     inlet: crossing.prepare,
     release: () => {
+      if (trains.at(-1)?.scenicService) trains.pop().dispose();
       plant?.stop();
       crossing.clear();
       travel.clear();

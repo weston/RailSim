@@ -1,5 +1,6 @@
 #include "Geometry.h"
 #include "Corridor.h"
+#include <algorithm>
 
 namespace rail {
 namespace {
@@ -121,7 +122,8 @@ void stoppingMark(Model& m,const Frame& f){
     m.beam(Yellow,p(0,1.847,1.299),p(0,2.274,1.299),.168,.011);
 }
 }
-void buildPlatform(Model& m,double end,double offset,Surface sign,const Corridor* path){
+static void platformRange(Model& m,double end,double offset,Surface sign,const Corridor* path,
+                          int first,int last){
     auto line=[&](double d){
         Frame f=track(d,path);
         if(path)f.origin=f.point({0,offset,0});
@@ -130,8 +132,13 @@ void buildPlatform(Model& m,double end,double offset,Surface sign,const Corridor
     };
     int density=path?(sign==Hinode?path->arrival:path->departure):0;
     const bool city=density>=2;
+    const bool shortLine=path&&!path->course.empty();
+    const auto hall=shortLine?path->halls[sign==Hinode]:Hall::Standard;
+    const bool shelter=hall==Hall::Shelter;
+    if(shortLine&&first==-path->platformReach)platformEnd(m,line(end+first),-1);
+    if(shortLine&&last==12)platformEnd(m,line(end+12),1);
     // Extra cars stop on the open-air part beyond the station hall.
-    for(int n=path?-path->platformReach:-110;n<12;n+=2){
+    for(int n=first;n<last;n+=2){
         Frame a=line(end+n),b=line(end+n+2);
         auto beam=[&](Surface mat,double y,double z,double w,double h){
             m.beam(mat,a.point({0,y,z}),b.point({0,y,z}),w,h);
@@ -154,10 +161,13 @@ void buildPlatform(Model& m,double end,double offset,Surface sign,const Corridor
             m.beam(Light,a.point({0,4.82,5.08}),a.point({0,3.55,5.08}),.175,.066);
         }
         const int bay=(n+104)/8;
-        if(density>=3 && n>=-104 && n<8 && n%8==0)vault(m,a,path->tracks==2,bay);
-        if(n<(city?-104:-80) || n>=(city?8:-8))continue;
-        beam(Zinc,4.09,5.68,5.132,.141);
-        beam(sign==Hinode?Rust:Blue,1.507,5.556,.14,.342);
+        if(n>=-104 && n<8 && n%8==0){
+            if(hall!=Hall::Standard && !shelter)hallBay(m,a,hall,bay);
+            else if(density>=3)vault(m,a,path->tracks==2,bay);
+        }
+        if(n<(shelter?-40:city?-104:-80) || n>=(city?8:-8))continue;
+        beam(shelter?Snow:Zinc,4.09,5.68,5.132,.141);
+        beam(shelter?Timber:sign==Hinode?Rust:Blue,1.507,5.556,.14,.342);
         beam(Alloy,1.511,5.364,.174,.042);
         for(double y:{1.861,2.66,3.46,4.26,5.06,5.86,6.453}){
             beam(Alloy,y,5.54,.068,.159);
@@ -171,7 +181,7 @@ void buildPlatform(Model& m,double end,double offset,Surface sign,const Corridor
         m.beam(Iron,a.point({0,5.506,5.316}),a.point({0,6.013,5.316}),.084,.056);
         if(n%8)continue;
         auto p=[&](double x,double y,double z){return a.point({x,y,z});};
-        m.beam(Zinc,p(0,5.4,1.26),p(0,5.4,5.51),.318,.322);
+        m.beam(shelter?Timber:Zinc,p(0,5.4,1.26),p(0,5.4,5.51),.318,.322);
         m.beam(Concrete,p(0,5.4,1.26),p(0,5.4,1.681),.442,.453);
         for(double z:{2.956,4.009})m.beam(Blue,p(0,5.4,z),p(0,5.4,z+.057),.351,.349);
         for(double dy:{.241,-.241})m.tube(Iron,p(0,5.4+dy,1.261),p(0,5.4+dy,5.366),.046,8);
@@ -192,8 +202,24 @@ void buildPlatform(Model& m,double end,double offset,Surface sign,const Corridor
         }
         streetFurniture(m,a,bay,city);
     }
+    if(last<12)return;
     Frame door=line(end+(path?path->boarding:-12.6));
     graphic(m,door.point({0,3.41,1.278}),door.forward*(-.992),door.left*(-.248),boarding);
     if(path&&end>0)stoppingMark(m,line(end-1.));
+}
+
+void buildPlatform(Model& m,double end,double offset,Surface sign,const Corridor* path){
+    platformRange(m,end,offset,sign,path,path?-path->platformReach:-110,12);
+}
+
+// A long formation can occupy three cells before its stopping mark.
+// Let each cell own its local portion so the far end never materialises
+// hundreds of metres inside the fog. Short tickets end on a cell seam.
+void buildPlatformCell(Model& m,const Corridor& path,int segment){
+    for(double end:{0.,path.distance}){
+        const int from=160*segment-int(std::round(end));
+        const int first=std::max(-path.platformReach,from),last=std::min(12,from+160);
+        if(first<last)platformRange(m,end,0.,end>0?Hinode:Midori,&path,first,last);
+    }
 }
 }

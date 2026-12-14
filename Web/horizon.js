@@ -2,8 +2,9 @@ import * as T from 'three';
 import { backdrop } from './backdrop.js';
 import { daylight } from './underground.js';
 import { file } from './files.js';
-import { terrainGrid } from './survey.js';
-import { cameraLocation, mercator, readHeights } from './geography.js';
+import { terrainGrid } from './terrain-grid.js';
+import { cameraLocation, mercator, readHeights, readPeaks, restorePeaks, skyline } from './geography.js';
+import { unpack } from './decode.js';
 
 // Render the distant landscape behind the metre-scale railway, without
 // sacrificing precision at the cab's 35 mm near plane. Draw outside in.
@@ -126,10 +127,10 @@ void main(){
 `;
 
 const ridgeVertex = `
-uniform sampler2D uLand,uFuji;
+uniform sampler2D uLand,uSummit;
 uniform vec2 uRotation;
 uniform vec3 uCentre,uDetail;
-uniform vec2 uDetailSize;
+uniform vec2 uDetailSize,uUnits;
 uniform vec3 uTrain;
 uniform float uBase;
 uniform vec3 uSpan;
@@ -141,8 +142,8 @@ float terrain(vec2 back){
   vec2 border=min(nearPixel,uDetailSize-nearPixel);
   float fade=min(border.x,border.y);
   if(fade>0.){
-    vec2 v=texture2D(uFuji,nearPixel/uDetailSize).rg;
-    h=mix(h,dot(v,vec2(65280.,255.)),smoothstep(0.,48.,fade));
+    vec2 v=texture2D(uSummit,nearPixel/uDetailSize).rg;
+    h=mix(h,dot(v,uUnits),smoothstep(0.,48.,fade));
   }
   return h;
 }
@@ -240,27 +241,37 @@ void main(){
 `;
 
 export async function highlands() {
-  const response = await fetch(file('Art/Highlands.bin'));
-  if (!response.ok) throw Error('Could not load the mountain survey. Reload to try again.');
-  const map = readHeights(await response.arrayBuffer());
+  async function highlandMap() {
+    const response = await fetch(file('Art/Highlands.bin'));
+    if (!response.ok) throw Error('Could not load the mountain survey. Reload to try again.');
+    return readHeights(await response.arrayBuffer());
+  }
+  const [map, slopes] = await Promise.all([highlandMap(), unpack('Peaks.bin')]);
+  const peaks = readPeaks(restorePeaks(slopes).buffer);
   function grid(bytes, w, h, format) {
     const m = new T.DataTexture(bytes, w, h, format);
     m.minFilter = m.magFilter = T.LinearFilter;
     m.needsUpdate = true;
     return m;
   }
-  const japan = grid(terrainGrid(), 2048, 2048, T.RedFormat);
+  const shortHeights = skyline(terrainGrid());
+  const japan = grid(shortHeights, 2048, 2048, T.RedFormat);
   const fuji = grid(map.data, map.width, map.height, T.RGFormat);
-  return { map, japan, fuji };
+  for (const peak of peaks.values()) peak.grid = grid(peak.data, peak.width, peak.height, T.RedFormat);
+  return { map, japan, fuji, peaks, shortHeights };
 }
 
-export function horizon(scene, sky, { map, japan, fuji }) {
+export function horizon(scene, sky, { map, japan, fuji, peaks, shortHeights }) {
   const uniforms = {};
   const bind = (name, value) => (uniforms[name] = { value });
+  // The equirectangular sky drifts through the longitude seam. Allow
+  // linear filtering across it, even when looking back after a long run.
+  sky.wrapS = T.RepeatWrapping;
   bind('uSky', sky);
   bind('uLand', japan);
-  bind('uFuji', fuji);
-  bind('uDetailSize', new T.Vector2(map.width, map.height));
+  const summit = bind('uSummit', fuji);
+  const units = bind('uUnits', new T.Vector2(65280, 255));
+  const size = bind('uDetailSize', new T.Vector2(map.width, map.height));
   bind('uApex', new T.Vector2(...map.apex));
   bind('uFog', scene.fog.color);
   const centre = bind('uCentre', new T.Vector3()),
@@ -300,7 +311,9 @@ export function horizon(scene, sky, { map, japan, fuji }) {
   const mountains = mesh(high, ridgeVertex, ridgeFragment, 9001);
   const distance = backdrop(scene, [skyDome, mountains]);
   const underground = new T.Color(0x101722);
-  let shift, locate;
+  let shift,
+    locate,
+    area = map;
   const altitudes = (uv) => {
     const [x, y] = uv;
     if (x < 1 || x >= 2047 || y < 1 || y >= 2047) return 0;
@@ -325,7 +338,21 @@ export function horizon(scene, sky, { map, japan, fuji }) {
           span.value.z = Math.min(span.value.z, p[3]);
         }
       }
+      // Reuse the same GPU texture. Only switch the backing array at
+      // boarding when a trip switches between the short and full survey.
+      if (shift?.path) {
+        const heights = shift.scenery ? shortHeights : terrainGrid();
+        if (japan.image.data !== heights) {
+          japan.image.data = heights;
+          japan.needsUpdate = true;
+        }
+      }
       locate = shift?.path ? cameraLocation(shift) : null;
+      area = peaks.get(shift?.scenery?.peak) ?? map;
+      summit.value = area.grid ?? fuji;
+      if (area === map) units.value.set(65280, 255);
+      else units.value.set(3060, 0);
+      size.value.set(area.width, area.height);
     }
     mountains.geometry = compact ? low : high;
     const visible = distance.light(locate ? daylight(shift.profile, s.position) : 0);
@@ -341,7 +368,7 @@ export function horizon(scene, sky, { map, japan, fuji }) {
     const middle = shift.km * 500;
     const { point, heading } = locate(shift.short ? middle : pose[1]);
     const co = mercator(point),
-      near = mercator(point, 11, map.x, map.y);
+      near = mercator(point, 11, area.x, area.y);
     centre.value.fromArray(co);
     detail.value.fromArray(near);
     if (shift.short) anchor.value.set(middle - Math.floor(s.position / 160) * 160, 0, 0);
