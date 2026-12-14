@@ -1,0 +1,61 @@
+// Exercise the actual packaged bridge. Sample once per simulated second,
+// including the transfer between a saved trip and a fresh Wasm dispatch.
+import assert from 'node:assert/strict';
+
+export async function rideSpeeds(page, engine) {
+  const results = await page.evaluate(async () => {
+    const { Rides } = await import('./rides.js');
+    const { rideTrip } = await import('./ride-trip.js');
+    const core = await (await import('./core.mjs')).default();
+    const { models } = core.catalogue();
+    return models.map((m) => {
+      let book = new Rides(models);
+      book.unlimited = true;
+      if (book.model !== m && !book.buyTrain(m.code)) throw Error(m.code);
+      const depart = () => {
+        const run = rideTrip(book);
+        if (
+          !core.beginRun(run.t.model, run.limit, run.t.load, true) ||
+          !core.useRoute(run) ||
+          !core.command('journeyPower', 1)
+        )
+          throw Error('Dispatch failed ' + m.code);
+        core.command('warp', 8);
+        return run;
+      };
+      let run = depart(),
+        peak = 0,
+        seconds = 0,
+        last = 0,
+        resumed = false;
+      for (; seconds < 180; seconds++) {
+        core.step(0.125, 0, 0, false, false, 0, 0);
+        const s = core.status();
+        if (!book.update(run.trip, s) || s.position < last || s.position - last > m.speed / 3.6 + 0.001)
+          throw Error('Unexpected position ' + m.code);
+        last = s.position;
+        peak = Math.max(s.speed, peak);
+        if (s.speed === 0 && s.position >= run.km * 1000 - 2) break;
+        if (!resumed && s.position >= run.km * 400) {
+          core.endRun();
+          const previous = book.save();
+          book = new Rides(models);
+          if (!book.read(previous)) throw Error('Bad checkpoint ' + m.code);
+          run = depart();
+          const check = core.status();
+          if (Math.abs(check.position - last) > 0.01 || Math.abs(check.speed - s.speed) > 0.1)
+            throw Error('Resume jumped ' + m.code);
+          resumed = true;
+        }
+      }
+      core.endRun();
+      return { code: m.code, peak, limit: m.speed, resumed, seconds, paid: book.finish(run.trip) };
+    });
+  });
+  assert.equal(results.length, 48);
+  for (const r of results) {
+    assert.ok(r.peak <= r.limit + 0.001 && Math.round(r.peak) === r.limit, JSON.stringify(r));
+    assert.ok(r.resumed && r.paid === 100 && r.seconds < 170, JSON.stringify(r));
+  }
+  console.log(engine, 'all 48 speed limits, distance integration, resume and station stops passed');
+}

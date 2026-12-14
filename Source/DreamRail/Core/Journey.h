@@ -34,6 +34,8 @@ struct Motion {
     Motion displayed(double fraction,int direction,double end)const;
     void advance(const Spec&,const Controls&,double dt,int direction=1,double freightTonnes=0,const Corridor* line=nullptr);
 };
+// Distance in streamed sections needed for a short trip at rated speed.
+int shortRideMetres(const Spec& spec,double freightTonnes);
 // Measurements start on first motion, independent of boarding or camera
 // time. Sample speed by distance so even unlike trains can share a trace.
 struct Trial {

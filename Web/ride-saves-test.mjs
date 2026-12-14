@@ -119,6 +119,18 @@ export async function rideSaves(browser, url, engine) {
     const bought = await read();
     assert.equal(bought.train, 'C11');
     assert.equal(bought.cash, 200);
+    await p.locator('#assembly-tour').waitFor();
+    assert.match(await p.locator('.works-name').innerText(), /C11/);
+    // Let the last shot end naturally. The works are not a new line,
+    // a test run, a ride checkpoint or a second payment.
+    await p.locator('#assembly-tour input').evaluate((input) => {
+      input.value = (+input.max - 1.5).toString();
+      input.dispatchEvent(new Event('input'));
+    });
+    assert.equal(await p.locator('.works-playback strong').innerText(), 'Ready to ride');
+    await tap('[data-take="toggle"]');
+    await p.locator('#assembly-tour').waitFor({ state: 'hidden', timeout: 7000 });
+    assert.deepEqual(await read(), bought);
     await home('drive');
     await p.locator('#loading').waitFor({ state: 'hidden' });
     await p.locator('.rr-go').tap();
@@ -137,6 +149,8 @@ export async function rideSaves(browser, url, engine) {
     await home('route:3');
     await home('trains');
     await home('train:E233');
+    assert.ok(await p.locator('#assembly-tour').isHidden());
+    assert.deepEqual((await read()).trains, ['E233', 'C11']);
     await home('drive');
     await p.locator('#loading').waitFor({ state: 'hidden' });
     await control('japan');

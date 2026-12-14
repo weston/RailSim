@@ -7,6 +7,7 @@ import { launch } from './launch.mjs';
 import { rideSaves } from './ride-saves-test.mjs';
 import { rideLayout } from './ride-layout-test.mjs';
 import { lensTest } from './lens-test.mjs';
+import { rideSpeeds } from './ride-speed-test.mjs';
 const key = 'DreamRail.Rides.v1';
 const company = 'DreamRail.Japan.v1';
 
@@ -56,6 +57,21 @@ async function journeys(browser, url, engine, full) {
     await drive('journeyPower', 1);
     await page.waitForFunction(() => Number(document.querySelector('#kph')?.textContent) > 10);
     await shot('Moving');
+    const inset = page.locator('#rr-inset');
+    const width = (await inset.boundingBox()).width;
+    await tap('#rr-inset');
+    assert.ok((await inset.boundingBox()).width > width * 1.4);
+    const mark = () => inset.locator('i').evaluate((i) => i.style.transform);
+    const before = await mark();
+    const kph = Number(await page.locator('#kph').innerText());
+    await page.waitForFunction(
+      (initial) => Number(document.querySelector('#kph')?.textContent) > initial + 2,
+      kph,
+    );
+    assert.notEqual(await mark(), before);
+    await shot('Map');
+    await tap('#rr-inset');
+    assert.equal((await inset.boundingBox()).width, width);
     await drive('journeyPower', 0);
     await drive('japan');
     const braking = (await read()).lines[0].trip;
@@ -97,8 +113,10 @@ async function journeys(browser, url, engine, full) {
     await drive('more');
     assert.equal(await page.locator('[data-action="leave"]').count(), 0);
     const at = await page.locator('#kph').textContent();
+    const parked = await mark();
     await page.waitForTimeout(500);
     assert.equal(await page.locator('#kph').textContent(), at);
+    assert.equal(await mark(), parked);
     await drive('dismiss');
     for (let i = 0; i < 4; i++) {
       const end = i % 2 ? 'Tokyo' : 'Yokohama';
@@ -115,6 +133,7 @@ async function journeys(browser, url, engine, full) {
         await home('drive');
       }
       await page.locator('#rr-prize').waitFor({ timeout: full ? 160000 : 30000 });
+      assert.equal(await inset.count(), 0);
       await shot('Arrival' + i);
       assert.equal(await page.locator('[data-action="explore"]').count(), 0);
       assert.equal(await page.locator('[data-action="buildTracks"]').count(), +(i > 0));
@@ -129,17 +148,30 @@ async function journeys(browser, url, engine, full) {
       if (i === 3) break;
       await drive('continue');
       await page.locator('#loading').waitFor({ state: 'hidden' });
+      assert.ok((await inset.getAttribute('aria-label')).includes(end + ' to '));
       await drive('journeyPower', 1);
     }
     await drive('garage');
     const shelf = await page.locator('.rr-model').first().boundingBox();
     assert.ok(shelf.height > 120, 'Train cards must not collapse when the gallery scrolls');
     await shot('Shop');
+    assert.equal(await page.locator('[data-ride="train:N700S"] .rr-rating').innerText(), '300 km/h');
     const balance = (await read()).cash;
     await home('train:N700S');
     await shot('Buy');
     await home('buy:N700S');
     assert.equal((await read()).cash, balance - 400);
+    const tour = page.locator('#assembly-tour');
+    await tour.waitFor();
+    assert.match(await tour.locator('.works-name').innerText(), /N700S/);
+    assert.equal((await read()).train, 'N700S');
+    await tap('[data-take="toggle"]');
+    await shot('Assembly');
+    await tap('[data-take="finish"]');
+    await tour.waitFor({ state: 'hidden' });
+    await page.locator('[data-ride="drive"]').waitFor();
+    assert.equal((await read()).lines[0].rides, 4);
+    assert.equal((await read()).lines[0].trip, undefined);
     await home('tracks');
     await shot('Track');
     assert.equal(await page.locator('[data-ride="build:2"]').count(), 0);
@@ -157,6 +189,7 @@ async function journeys(browser, url, engine, full) {
     assert.equal(await page.evaluate((k) => localStorage.getItem(k), company), null);
     assert.deepEqual(errors, []);
     console.log(engine, 'first train, braking, resume, two round trips, first purchase and N700S passed');
+    await rideSpeeds(page, engine);
   } catch (e) {
     await shot('Error').catch(() => {});
     console.log(

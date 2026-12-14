@@ -4,7 +4,7 @@ import {
   firstPrice,
   firstTrain,
   passiveLimit,
-  distanceOf,
+  rideKm,
   endpoints,
   trainPrice,
   trackPrice,
@@ -12,6 +12,7 @@ import {
 } from './rides.js';
 import { rideMap } from './ride-map.js';
 import { rideTrip } from './ride-trip.js';
+import { testTrip } from './production.js';
 import { routes } from './routes.js';
 import { icon } from './hud.js';
 import { file } from './files.js';
@@ -66,6 +67,7 @@ export function createJourneys(catalog, enter, notice, sound) {
     origin = null,
     preview = null,
     wanted = null,
+    delivery = false,
     all = false,
     filter = 0,
     messageTimer,
@@ -217,12 +219,24 @@ export function createJourneys(catalog, enter, notice, sound) {
       <div class="rr-shelf">${list
         .map((m) => {
           const mine = owned.includes(m.code),
-            selected = m.code === book.model.code;
+            selected = m.code === book.model.code,
+            rating = `<span class="rr-rating">${m.speed} km/h</span>`;
+          const action = picking
+            ? rating + (selected ? check : arrow)
+            : mine
+              ? check + (selected ? ' Selected' : ' Use train')
+              : coin + yen(trainPrice(m)) + rating;
           return button(
             'train:' + m.code,
             photo(m, picking ? endpoints(book.line)[1] : null) +
-              `<strong>${titleOf(m)}</strong><small>${picking ? icon('cab') + ' Choose' : mine ? check + (selected ? ' Selected' : ' Use train') : coin + yen(trainPrice(m))}</small>`,
+              `<strong>${titleOf(m)}</strong><small>${action}</small>`,
             'rr-model' + (selected ? ' chosen' : mine ? ' owned' : ''),
+            (picking || mine ? 'Choose ' : 'View ') +
+              titleOf(m) +
+              ', ' +
+              m.speed +
+              ' km/h' +
+              (mine ? (selected ? ', selected' : '') : ', ' + yen(trainPrice(m))),
           );
         })
         .join('')}</div>`,
@@ -325,7 +339,7 @@ export function createJourneys(catalog, enter, notice, sound) {
       <div class="rr-stations">${city('start', 'Start', from)}${city('destination', 'Destination', to)}</div>
       <div class="rr-heading"><span>${icon('ticket')} ${l.trip ? 'Continue ride' : 'Your train'}</span><strong>+${yen(fare)}</strong></div>
       ${button('mine', img, 'rr-portrait', 'Choose your train, ' + titleOf(t))}
-      ${l.trip ? `<span class="rr-meter"><i style="width:${l.trip.position / distanceOf(l.id, l.trip.full) / 10}%"></i></span>` : ''}
+      ${l.trip ? `<span class="rr-meter"><i style="width:${l.trip.position / rideKm(l.id, l.trip) / 10}%"></i></span>` : ''}
       ${start ? savings(book.s.cash) : ''}
     </div>`;
     return `<div class="rr-ticket">
@@ -336,7 +350,7 @@ export function createJourneys(catalog, enter, notice, sound) {
         <i>${arrow}</i>
         <div><small>${stationNames[to]}</small><b>${to}</b></div>
       </div>
-      ${l.trip ? `<span class="rr-meter"><i style="width:${l.trip.position / distanceOf(l.id, l.trip.full) / 10}%"></i></span>` : ''}
+      ${l.trip ? `<span class="rr-meter"><i style="width:${l.trip.position / rideKm(l.id, l.trip) / 10}%"></i></span>` : ''}
       ${start ? savings(book.s.cash) : ''}
     </div>`;
   }
@@ -513,10 +527,14 @@ export function createJourneys(catalog, enter, notice, sound) {
     if (key === 'buy' && book.buyTrain(arg)) {
       wanted = null;
       modal.close();
-      screen('ride', true);
-      sound.cue([523, 659, 784, 1046]);
-      toast('New train!', icon('check'));
-      if (motion()) panel.querySelector('.rr-portrait').classList.add('rr-new');
+      // The purchase is final before the first frame. Assembly is a
+      // temporary view and must never replace either direction's trip.
+      save();
+      delivery = true;
+      if (!motion()) return show();
+      const run = testTrip(book.model, catalog.models.indexOf(book.model));
+      run.delivery = true;
+      enter('test', run);
     }
   }
   root.addEventListener('click', (e) => {
@@ -530,9 +548,15 @@ export function createJourneys(catalog, enter, notice, sound) {
   function show() {
     root.hidden = false;
     const amount = book.collect();
-    screen('ride');
+    screen('ride', delivery);
     map.resize();
-    if (amount) toast('+' + yen(amount), coin);
+    if (delivery) {
+      delivery = false;
+      sound.unlock();
+      sound.cue([523, 659, 784, 1046]);
+      toast('New train!', icon('check'));
+      if (motion()) panel.querySelector('.rr-portrait').classList.add('rr-new');
+    } else if (amount) toast('+' + yen(amount), coin);
   }
   function tick(dt, shift, state) {
     collect();

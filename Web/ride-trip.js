@@ -1,4 +1,4 @@
-import { distanceOf, endpoints } from './rides.js';
+import { rideKm, endpoints } from './rides.js';
 import { routes, winterLine } from './routes.js';
 import { profile } from './survey.js';
 import { shortProfile } from './route-profile.js';
@@ -10,7 +10,7 @@ export function rideTrip(book) {
   const { line: l, model: m, s } = book,
     r = routes[l.id],
     trip = book.start();
-  const km = distanceOf(l.id, trip.full),
+  const km = rideKm(l.id, trip),
     [origin, destination] = endpoints(l);
   const local = !trip.full && shortProfile(r, km, l.reverse);
   const size = (city) =>

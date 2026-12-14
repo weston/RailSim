@@ -36,6 +36,9 @@ export function distanceOf(id, full = false) {
   if (id === winterLine) return 2.56;
   return r.km < 70 ? 1.6 : r.km < 170 ? 2.24 : 2.88;
 }
+// Checkpoint the simulated distance at departure. Older saves keep their
+// existing track, as does a train swapped halfway through a journey.
+export const rideKm = (id, trip) => (trip.metres ? trip.metres / 1000 : distanceOf(id, trip.full));
 const track = (id, reverse = false) => ({ id, reverse, rides: 0 });
 // Both directions can be in progress. Choosing the opposite direction
 // parks the old checkpoint without finishing it or awarding a fare.
@@ -119,7 +122,13 @@ function valid(s, models) {
         (p.platform !== undefined && typeof p.platform !== 'boolean') ||
         (p.platform && (p.position !== 0 || p.speed !== 0 || p.running || p.view !== 0)) ||
         !s.trains.includes(p.train) ||
-        !inRange(p.position, distanceOf(l.id, p.full) * 1000) ||
+        (p.metres !== undefined &&
+          (p.full ||
+            !natural(p.metres) ||
+            p.metres % 160 !== 0 ||
+            p.metres <= distanceOf(l.id) * 1000 ||
+            p.metres > 10240)) ||
+        !inRange(p.position, rideKm(l.id, p) * 1000) ||
         !inRange(p.speed, models.get(p.train).speed + 8) ||
         !natural(p.view) ||
         p.view > 6 ||
@@ -276,6 +285,13 @@ export class Rides {
     const l = this.line;
     const p = l.trip ?? { position: 0, speed: 0, view: 1, full: this.s.full };
     if (p.train !== this.s.train) {
+      if (!p.full && p.position === 0) {
+        delete p.metres;
+        const distance = this.model.shortMetres;
+        // Keep the original first lesson and the saved length of each
+        // train already on the line. New fast departures need more room.
+        if (this.s.train !== firstTrain && distance > distanceOf(l.id) * 1000) p.metres = distance;
+      }
       p.view = 1;
       p.speed = Math.min(this.model.speed, p.speed);
       p.train = this.s.train;
@@ -287,7 +303,7 @@ export class Rides {
     if (
       !trip ||
       this.line.trip !== trip ||
-      !inRange(state.position, distanceOf(this.line.id, trip.full) * 1000) ||
+      !inRange(state.position, rideKm(this.line.id, trip) * 1000) ||
       !inRange(state.speed, this.model.speed + 8)
     )
       return false;
@@ -306,7 +322,7 @@ export class Rides {
       trip !== l.trip ||
       trip.train !== this.s.train ||
       trip.speed > 0.049 ||
-      trip.position < distanceOf(l.id, trip.full) * 1000 - 2
+      trip.position < rideKm(l.id, trip) * 1000 - 2
     )
       return 0;
     this.collect(now);

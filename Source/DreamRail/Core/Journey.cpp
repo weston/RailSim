@@ -90,20 +90,43 @@ void Motion::advance(const Spec& s,const Controls& input,double dt,int direction
     if(door>0 || open) {acceleration=0;return;}
     const double mass=1000.*(s.type().tonnes*s.cars+std::max(0.,freightTonnes))+8000, grade=track(position,line).forward.z*direction;
     const double resistance=mass*9.81*(.00165+grade)+mass*.00013*speed+4.7*speed*speed;
-    const double traction=std::min({mass*9.81*.16,s.type().forceKN*1000.*s.cars,s.type().powerKW*1000.*s.cars/std::max(1.,speed)});
+    // Short journeys compress the run-up and braking zones. Keep real
+    // metres, seconds, wheel speeds and traction limits at the rail.
+    const bool quick=line&&line->shortRide;
+    const bool express=quick&&!s.conventional();
+    const double force=s.type().forceKN*1000.*s.cars*(express?1.35:1.);
+    const double powerW=s.type().powerKW*1000.*s.cars*(express?3.25:quick?1.24:1.);
+    const double traction=std::min({mass*9.81*.16,force,powerW/std::max(1.,speed)});
     const double distance=direction>0?end-position:position;
     const double cap=s.speedKmh/3.6;
-    const double safe=std::sqrt(std::max(0.,2.*.91*(distance-1.)));
+    const double safe=std::sqrt(std::max(0.,2.*(express?1.25:.91)*(distance-1.)));
     const bool stop=distance<1.5 || speed>=safe || input.brake;
     const bool power=(automatic||input.power) && speed<cap;
     double goal=((power?traction:0.)-resistance)/mass;
-    if(stop) goal=-1.28;
+    if(stop) goal=express?-1.65:-1.28;
+    else if(quick&&power)goal=std::min(goal,(cap-speed)*1.08);
     else if(speed>=cap) goal=std::min(goal,-.15);
     acceleration+=std::clamp(goal-acceleration,-1.4*dt,.92*dt);
     double next=std::max(0.,speed+acceleration*dt);
+    if(quick&&next>cap){next=cap;acceleration=0;}
     position=std::clamp(position+direction*.5*(speed+next)*dt,0.,end);
     speed=(direction>0?position>=end:position<=0)?0.:next;
     if(!speed){acceleration=0;if(!following&&distance<2.)automatic=false;}
+}
+int shortRideMetres(const Spec& spec,double freightTonnes){
+    // Once per model, run the actual controller on level track. Reserve
+    // the approach plus a little cruise, then align the platform to a
+    // 160 m streaming boundary. Freight plans assume a full load.
+    Corridor road;
+    road.shortRide=true;
+    road.distance=30000;
+    Motion run;
+    run.automatic=true;
+    const double cap=spec.speedKmh/3.6;
+    for(int i=0;i<30*180&&run.speed<cap-.05;++i)
+        run.advance(spec,{},1./30,1,freightTonnes,&road);
+    const double braking=cap*cap/(2.*(spec.conventional()?.91:1.25));
+    return 160*int(std::ceil((run.position+braking+cap*14.)/160.));
 }
 void Trial::measure(double distance,double speed,const Motion& after,double dt,double terminal){
     if(finished||(!elapsed&&!after.speed))return;

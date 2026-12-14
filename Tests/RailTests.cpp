@@ -18,6 +18,40 @@ static void checkMesh(const Model& m){
 }
 #include "FleetTests.h"
 #include "CompanyTests.h"
+static void checkShortRides(){
+    assert(profile(Series::E7).speed==275 && profile(Series::EH500).speed==110);
+    for(int i=0;i<fleetSize;++i){
+        auto s=preset(Series(i));
+        double freight=s.freight()?estimate(s).capacity:0;
+        int metres=std::max(1280,shortRideMetres(s,freight));
+        if(s.series==Series::E233)metres=1280;
+        assert(metres%160==0&&metres<=10240);
+        for(double height:{0.,1000.}){
+            Corridor path;
+            path.outing=path.shortRide=true;
+            path.distance=metres;
+            path.terrain.assign(1+metres/160,{height,0,0,0,0});
+            path.prepare();
+            Motion run;
+            run.automatic=true;
+            double peak=0,elapsed=0,cruising=0;
+            constexpr double step=1./120;
+            do{
+                const auto prior=run;
+                run.advance(s,{},step,1,freight,&path);
+                assert(run.position>=prior.position && run.position<=metres);
+                assert(run.speed>=0 && run.speed*3.6<=s.speedKmh+.0001);
+                assert(std::abs(run.speed-prior.speed)<=1.66*step);
+                peak=std::max(peak,run.speed*3.6);
+                if(run.speed*3.6>=s.speedKmh-.5)cruising+=step;
+                elapsed+=step;
+            }while(elapsed<200 && (run.position<1||run.speed>0));
+            assert(std::round(peak)==s.speedKmh);
+            assert(cruising>(s.series==Series::E233?1.:6.));
+            assert(elapsed<170 && run.position>=metres-2 && run.speed==0);
+        }
+    }
+}
 static void checkInstruments(){
     Spec express=preset(Series::N700S);
     express.speedKmh=120;
@@ -538,6 +572,7 @@ static void checkApproach(){
     std::cout<<"All models, variable pressure, prediction, stop protection, retry and timing passed\n";
 }
 int main(){
+    checkShortRides();
     checkInstruments();
     checkCorridor();
     checkCrossing();

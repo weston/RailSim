@@ -8,17 +8,21 @@ Start in Tokyo. **Drive to Yokohama** opens the cab. Tap **Go** once to start th
 
 After the first round trip, select **Start**, pick a **Destination** one track away, then choose a train you own. Tap a station on the map to pick it, or tap a track to highlight it without changing the zoom. Each direction saves its own unfinished ride. **Build** adds a station and track. **Train shop** has more trains to buy.
 
+When you buy a train, watch the cranes and robots assemble it. Pause, drag the time slider or tap **Skip**. On a keyboard use Space to pause and Enter to skip. Your train is saved before the animation starts. The ticket opens with your new train selected. Devices with reduced motion enabled skip the animation automatically.
+
 Each ride earns ¥100. A full passive meter adds another ¥100 after 100 minutes on or off the device. Finishing a ride reopens the meter. Spending or reloading does not reset it.
 
 Track costs ¥5 per route kilometre rounded up to the next ¥10. A new station is included. Tokyo to Omiya costs ¥150 for 30 km and Tokyo to Chiba costs ¥200 for 39 km. The starter track stays free. Short and full rides use the same map distance when building.
 
 For testing, turn on **Settings → Unlimited money**. The ∞ in the wallet means that trains and track are free, including before the first departure. Turning it off keeps the trains and tracks you added. Your actual earnings continue to accumulate separately.
 
+The little map follows your train. Tap it to see both station names. Tap it again to shrink it. The yellow dot is your destination. **Home** takes you back to the station map and saves your place.
+
 Tap **View**, press **V** or use the right bumper to cycle from **Driver** to **Outside**, **Fly** and back. The train keeps going as you change cameras. **Pause** gives access to lighting, photo mode, audio and graphics.
 
 In **Outside** and **Fly**, pinch or scroll over the scenery to zoom. Double-tap to return to the normal view. On a keyboard use **+**, **−** and **0**. Each camera keeps its own zoom for the ride.
 
-Rides are shortened by default. **Settings → Advanced → Ride length** selects the complete survey for future departures. Each line remembers its unfinished journey. If you tap **Stop** and leave while the train is still slowing down, the brakes stay on when you return.
+Rides are shortened by default. Faster trains get [more room to accelerate](Fleet.md#speeds-on-short-rides). The speed display turns green at top speed. **Settings → Advanced → Ride length** selects the complete survey for future departures. Each line remembers its unfinished journey. If you tap **Stop** and leave while the train is still slowing down, the brakes stay on when you return.
 
 The browser keeps kid mode in a separate save. Open **Settings → Saved games** and tap **Keep a copy** to pin a checkpoint here. Use **Save to Files** to keep a backup outside the game and **Load file** to move it to another device. **Download for offline play** caches the game on this device. Reopen it at the same address in the same browser.
 
