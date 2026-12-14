@@ -316,6 +316,8 @@ export async function createScene(canvas, core, catalog, progress, initial) {
     // Its pose stream has no dial node. Rebuild on a move to/from Midori.
     const oneWay = !!latest.shift;
     const scenicService = slot === 1 && !!latest.shift?.scenery?.meet;
+    const waiting = scenicService && latest.shift.scenery.meet.waiting;
+    const serviceLength = waiting ? entry.rideLength : entry.length;
     const shonan = !!latest.shift?.trip && entry.code === 'E233';
     let wiper, steam, sign;
     const group = new T.Group(),
@@ -386,7 +388,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
     }
     const currentStop = () =>
       (sign || entry.family === 0) && latest.shift?.trip
-        ? scenicService
+        ? scenicService && !(waiting && latest.shift.reverse)
           ? latest.shift.origin
           : latest.shift.destination
         : null;
@@ -442,8 +444,9 @@ export async function createScene(canvas, core, catalog, progress, initial) {
         if (scenicService) {
           // The leading cab moves towards lower chainage. Keep the last
           // coach until it too has disappeared into the distant landscape.
-          const ahead = frames[1] - latest.position;
-          group.visible = ahead < 980 && ahead + entry.length > -980;
+          const rearFirst = waiting && latest.shift.reverse;
+          const ahead = frames[1] - latest.position - (rearFirst ? serviceLength : 0);
+          group.visible = ahead < 980 && ahead + serviceLength > -980;
         }
         if (!group.visible) return;
         for (let i = 0; i < nodes.length; ++i) {
@@ -555,8 +558,13 @@ export async function createScene(canvas, core, catalog, progress, initial) {
     const meet = s.shift?.scenery?.meet;
     if (meet) {
       const model = catalog.models.findIndex((m) => m.code === meet.code);
-      const at = passingPosition(meet, s.position);
-      specs.push(core.passing(1, model, at, true, (s.speed / 3.6) * passingRate, true));
+      // The train at Shidonai waits between the switches. Its cab
+      // faces Morioka even when the player boards at the other end.
+      const back = !meet.waiting || !s.shift.reverse;
+      const at = meet.waiting
+        ? meet.at + (back ? -0.5 : 0.5) * catalog.models[model].rideLength
+        : passingPosition(meet, s.position);
+      specs.push(core.passing(1, model, at, back, meet.waiting ? 0 : (s.speed / 3.6) * passingRate, true));
     }
     if (s.shift?.passing) s.shift.passing.forEach((train, i) => specs.push(core.passing(i + 1, ...train)));
     while (trains.length > specs.length) trains.pop().dispose();

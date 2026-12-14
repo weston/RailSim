@@ -8,6 +8,7 @@ import { terminal } from './route-stations.js';
 import { waysideKit } from './wayside-kit.js';
 import { levelCrossing } from './wayside-crossing.js';
 import { houses, footbridge, waterfront } from './wayside-town.js';
+import { shidonai } from './wayside-shidonai.js';
 import { minato } from './wayside-yokohama.js';
 import { hanging } from './wayside-monorail.js';
 import { yard, crane, ship, gantry, towpath } from './wayside-port.js';
@@ -104,6 +105,7 @@ export function wayside(woods, glazing, fleet, conduitPaint) {
         if (span ? p.block < span[0] || p.block > span[1] : Math.floor(at / 160) !== p.block) continue;
         sights[kind](p, at - p.start, side, span);
       }
+      if (p.loop) shidonai(p, name);
       if (p.gate !== null) levelCrossing(p, shift, fleet);
       const forecourt = terminal(p, shift);
       if (name === 'hamlet') hamlet(p, shift.wetland, forecourt);

@@ -326,6 +326,7 @@ export function waysideKit(woods, glazing) {
       const plot = {
         compact,
         spacing,
+        loop: shift.loop,
         length,
         block,
         start: block * 160,

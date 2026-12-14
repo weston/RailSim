@@ -611,7 +611,9 @@ void equipment(Model& m,const Corridor& path,int segment){
     const bool steep=cell.rightBank==Land::Elevated;
     for(int i=0;i<8;++i){
         if(cell.crossing&&std::abs(20*i-cell.crossing)<8)continue;
-        const auto f=track(start+20*i,&path);
+        const double s=start+20*i;
+        auto f=track(s,&path);
+        if(path.loop&&path.returning)f.origin=f.point({0,path.trackSpacing(s),0});
         auto point=[&](double x,double y,double z){return f.point({x,y,z});};
         m.beam(Concrete,point(0,-3.76,-.87),point(0,-3.76,.18),.16,.16);
         m.beam(Linen,point(0,-3.76,.19),point(0,-3.76,.33),.17,.17);
@@ -629,6 +631,7 @@ void equipment(Model& m,const Corridor& path,int segment){
     const bool terminal=start<=end&&end<start+160;
     if(!terminal&&(segment<0||segment%6||start+160>=path.distance))return;
     auto f=track(terminal?end:start+27,&path);
+    if(path.loop&&path.returning&&!terminal)f.origin=f.point({0,path.trackSpacing(start+27),0});
     auto p=[&](double x,double y,double z){return f.point({x,y-3.35,z});};
     m.tube(Zinc,p(0,0,-.85),p(0,0,3.96),.1);
     m.tube(Concrete,p(0,0,-.87),p(0,0,.02),.31);
@@ -722,7 +725,7 @@ Model buildCorridor(const Corridor& path,int segment,bool instanceTies){
         return m;
     }
     if(path.tracks==2)railway(m,start,160,12,&path,instanceTies);
-    if(path.localPair)buildLocalLines(m,path,segment,instanceTies);
+    if(path.localPair||path.loop)buildLocalLines(m,path,segment,instanceTies);
     if(!path.course.empty())buildPlatformCell(m,path,segment);
     if(survey.contact!=Contact::Legacy)buildLineEquipment(m,path,segment);
     if(survey.structure==inlandSea){

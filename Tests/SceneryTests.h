@@ -511,6 +511,63 @@ static void checkLocalLines(){
     }
 }
 
+// A seven-car Komachi waits on the same physical loop from either
+// approach. Check the rail crowns, second wire and all fourteen bogies.
+static void checkShidonai(){
+    const auto train=ridePreset(Series::E6);
+    assert(train.cars==7&&train.trainLength()<240.);
+    for(bool reverse:{false,true}){
+        Corridor line;
+        line.distance=2240;
+        line.loop=1360;
+        line.returning=reverse;
+        line.course={{132,0,0},{2108,0,0}};
+        line.terrain.resize(15);
+        for(auto& cell:line.terrain)cell.contact=Contact::Bracket;
+        line.prepare();
+        const double centre=line.chainage(line.loop);
+        const double sign=reverse?-1.:1.;
+        for(int j=0;j<14;j++){
+            line.base=j*160.;
+            Model part;
+            buildLocalLines(part,line,j,false);
+            if(std::abs(line.base+80.-centre)>=320.){
+                assert(part.meshes.empty());
+                continue;
+            }
+            buildLineEquipment(part,line,j);
+            checkMesh(part);
+            const auto& heads=part.meshes.at(RailCrown).vertices;
+            const auto& wires=part.meshes.at(Iron).vertices;
+            for(int i=20;i<160;i+=20){
+                const double s=line.base+i,d=std::abs(s-centre);
+                const double gap=line.trackSpacing(s);
+                if(d>=240.){assert(gap==0.);continue;}
+                if(d<=120.)assert(gap==4.4*sign);
+                assert(gap*sign>0.&&gap*sign<=4.4);
+                for(double y:{gap-.773,gap+.773})assert(std::any_of(heads.begin(),heads.end(),[&](const auto& v){
+                    return std::abs(v.x-i)<.05&&std::abs(v.y-y)<.002&&std::abs(v.z)<.005;
+                }));
+                assert(std::any_of(wires.begin(),wires.end(),[&](const auto& v){
+                    return std::abs(v.x-i)<.03&&std::abs(v.y-gap)<.03&&std::abs(v.z-5.3)<.03;
+                }));
+            }
+        }
+        line.base=0;
+        line.course={{132,0,0},{1130,.21,-.011},{1460,-.16,-.002},{2108,0,0}};
+        line.prepare();
+        const double length=train.length(),front=centre-sign*train.trainLength()*.5;
+        for(int j=0;j<train.cars;j++){
+            const auto car=carriage(front+(reverse?0.:length),reverse?j:-j,train,0.,&line,true);
+            const double s=front+sign*(j*(length+.55)+length*.5);
+            for(double x:{train.bogieInset(),length-train.bogieInset()}){
+                const auto seat=line.localTrack(s+length*.5-x,false);
+                assert((car.point({-x,0,0})-seat.origin).norm()<.1);
+            }
+        }
+    }
+}
+
 // On an old Hanwa ticket a long train can leave a crossing in the part
 // where the two tracks converge. Check the real panel edges against
 // the rail webs at both ends of the walkway or road, in both directions.
@@ -630,6 +687,7 @@ static void checkRouteScenery(){
     checkCrossings();
     checkRunningLines();
     checkLocalLines();
+    checkShidonai();
     checkTeaRows();
     checkWinterBanks();
     checkWinterTrack();

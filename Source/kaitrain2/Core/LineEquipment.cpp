@@ -93,6 +93,7 @@ void support(Model& m,const Corridor& line,double s,Contact kind){
     const auto platform=[&](double stop){return s>=stop-line.platformReach-1&&s<=stop+13;};
     const double side=line.returning&&!platform(0)&&!platform(line.distance)?1.:-1.;
     bracket(m,f,0,side,false);
+    if(line.loop&&line.localOffset(s)>0.)bracket(m,f,line.trackSpacing(s),-side,false);
 }
 
 // The tunnel hanger and the roof of the double deck bridge supply
@@ -117,6 +118,10 @@ void span(Model& m,const Corridor& line,double s,double from,double to){
         };
         wires(0.,0.);
         if(line.tracks==2)wires(line.trackSpacing(s+i),line.trackSpacing(s+i+5));
+        if(line.loop){
+            const double u=line.trackSpacing(s+i),v=line.trackSpacing(s+i+5);
+            if(u||v)wires(u,v);
+        }
         if(line.localPair){
             const double u=line.localOffset(s+i),v=line.localOffset(s+i+5);
             if(u||v){

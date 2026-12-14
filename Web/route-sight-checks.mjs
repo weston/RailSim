@@ -17,6 +17,7 @@ function checkpoint(id, keys, reverse, original, length) {
   const starter = Math.round(distanceOf(id) * 1000);
   if (length <= starter) return original;
   const { scenery, profile } = shortProfile(routes[id], length / 1000, reverse);
+  if (keys === scenery.meet?.code && scenery.meet.waiting) return (100 * (scenery.meet.at - 126)) / length;
   if (keys === 'seikan') {
     // The conduits begin at a whole-cell boundary inside the entrance.
     return (100 * (160 * profile.findIndex((cell) => cell[2] === 2) - 26)) / length;
@@ -48,13 +49,14 @@ async function inspect({ train, id, reverse, percent, keys, capture }) {
   const { core, scene, release } = window.benchmark;
   const shot = { id, reverse, progress: percent / 100, sky: 0, train, full: false };
   let image, camera, state;
-  async function board() {
+  async function board(hideTrain = false) {
     await window.loadRide(shot);
     if (!core.command('view', 1)) throw Error('Driver camera missing');
     camera = core.step(0, 0, 0, false, false, 0, 0).slice();
     state = core.status();
     if (state.view !== 1) throw Error('Wrong view');
     state.shift = window.benchmark.run;
+    if (hideTrain) state.shift.scenery.meet = null;
     scene.sync(state);
   }
   function render() {
@@ -67,6 +69,8 @@ async function inspect({ train, id, reverse, percent, keys, capture }) {
   const original = render(),
     repeat = render();
   if (capture) image = gl.canvas.toDataURL('image/jpeg', 0.93).split(',')[1];
+  const service = state.shift.scenery.meet;
+  const waiting = service?.waiting && service.code === keys;
   release();
   // Rebuild the same scene with just the named landmark beyond the
   // far plane. Let its builder consume the same random numbers, so the
@@ -84,7 +88,7 @@ async function inspect({ train, id, reverse, percent, keys, capture }) {
     blastFurnace: (type, paint) => (type === 'drum' || type === 'oval') && paint.isColor,
   };
   const restore = [];
-  for (const key of keys.split(' ')) {
+  for (const key of waiting ? [] : keys.split(' ')) {
     const register = sights[key] ? sights : stretches;
     const build = register[key];
     if (!build) throw Error('Unknown landmark ' + key);
@@ -142,7 +146,7 @@ async function inspect({ train, id, reverse, percent, keys, capture }) {
   }
   let empty;
   try {
-    await board();
+    await board(waiting);
     empty = render();
   } finally {
     for (const undo of restore) undo();

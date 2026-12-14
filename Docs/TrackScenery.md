@@ -180,6 +180,12 @@ Count the rails on the approach to Seikan. [JR Hokkaido](https://www.jrhokkaido.
 
 In the long Seikan and Kanmon bores, the last visible ring of the lining fades into shadow. The fade recedes as the actual exit comes within range. A [browser check](../Web/route-bore-checks.mjs) changes the colour of the sky behind the tunnel and counts the pixels that change in the cab and Outside. It checks for darkness inside and daylight through both portals.
 
+## A Komachi in the maples
+
+On Morioka → Akita the single line curves through the mountain and divides under a pitched snow shed. A seven-car Komachi waits on the uphill track at Shidonai. Follow the red arch over the valley, then watch the rails come together beneath the second roof. [A photograph from the 1970s](https://kumanotaira.com/chiisanatabi-2.htm) shows the roof over the points and the long screen beside the railway. [Autumn views of the pass](https://ameblo.jp/tokyo-traing/entry-12091038922.html) show the Komachi on the approach. The short ride brings the bridge and the maples closer together.
+
+The [turnouts](../Source/kaitrain2/Core/LocalLines.cpp) and overhead wire follow the same curve for 120 metres at each end. The waiting train uses the existing E6 model. Both driving ends stay between the points. The leading cab faces Morioka in both directions. The [clearance check](../Web/route-clearance.mjs) follows the diverging line under both [snow sheds](../Web/wayside-shidonai.js). The cab test hides the train and leaves the surrounding trees and track in place.
+
 ## North through the farms
 
 On Omiya → Sendai, look for both red domes as the pasture comes into view. A Guernsey looks up beside its calf and the water trough, then lowers its muzzle again. The herd takes its markings from the [spring turnout at Minamigaoka Farm](https://www.minamigaoka.co.jp/info/detail/314) in the Nasu highlands. The silhouettes, fences and farm buildings are a composite.
@@ -204,7 +210,7 @@ The [horizon test](../Web/route-horizon-checks.mjs) reads the sky and terrain be
 
 ## How to read the track diagrams
 
-The [regional diagrams](TrackChecklist.md) show heading, elevation and spacing along the same ticket. The [plotter](../Web/route-traces.mjs) samples the native railway every eight metres and measures the shift of the formation centre. At Kyoto the two local lines use the [turnout curve](../Source/kaitrain2/Core/LocalLines.cpp) between the outside tracks. A dashed line can disappear underneath the solid one where the two versions agree. Shading marks spans, bores, intermediate platforms and crossings on the new alignment.
+The [regional diagrams](TrackChecklist.md) show heading, elevation and spacing along the same ticket. The [plotter](../Web/route-traces.mjs) samples the native railway every eight metres and measures the shift of the formation centre. At Kyoto the two local lines use the [turnout curve](../Source/kaitrain2/Core/LocalLines.cpp) between the outside tracks. On the Akita diagram the second line appears only at Shidonai. A dashed line can disappear underneath the solid one where the two versions agree. Shading marks spans, bores, intermediate platforms and crossings on the new alignment.
 
 ## Reproduce the comparisons
 

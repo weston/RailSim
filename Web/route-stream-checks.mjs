@@ -50,6 +50,9 @@ async function stream({ id, reverse, length, stop, train }) {
   const span = scene.compact ? 4 : 5;
   await window.loadRide({ id, reverse, progress: 16 / length, sky: 0, train, full: false });
   const run = window.benchmark.run;
+  const waitingLength = run.scenery.meet?.waiting
+    ? core.catalogue().models.find((m) => m.code === run.scenery.meet.code).rideLength
+    : 0;
   expect(run.km * 1000 === length, 'ticket length');
   core.command('view', reverse ? 3 : 1);
   core.command('journeyPower', 1);
@@ -80,7 +83,9 @@ async function stream({ id, reverse, length, stop, train }) {
       // On late and early encounters the opposite service must keep
       // travelling through the throat beyond either passenger stop.
       const meet = run.scenery.meet.at;
-      const expected = meet + 0.85 * (meet - s);
+      const expected = run.scenery.meet.waiting
+        ? meet + (reverse ? 0.5 : -0.5) * waitingLength
+        : meet + 0.85 * (meet - s);
       if ((i % 11 === 0 || cell !== previous) && Math.abs(s - expected) < 1000)
         expect(Math.abs(core.pose(1)[1] - expected) < 0.002, 'stalled opposing train at ' + s);
     }

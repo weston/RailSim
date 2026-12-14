@@ -11,7 +11,7 @@ export const daytime = [
   [7, 51, 67, 'Fukaya’s brick arches'],
   [8, 25, 44, 'The two red domes at the Nasu dairy'],
   [9, 53, 62, 'Festival stalls along the Kitakami'],
-  [10, 56, 66, 'Autumn trees beyond Sengan Pass'],
+  [10, 55.3, 64.5, 'A Komachi waits at Shidonai'],
   [11, 78, 87, 'An apple harvest below Hakkoda'],
   [12, 28, 32, 'Three rails under the Tsugaru Strait'],
   [13, 60, 79, 'The furnaces and suspension bridge at Muroran'],

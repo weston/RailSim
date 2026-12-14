@@ -14,6 +14,7 @@ import { throughPlatform } from './route-platform-checks.mjs';
 import { checkBranches } from './route-branch-checks.mjs';
 import { checkStations } from './route-station-checks.mjs';
 import { waterfront, checkDock } from './route-water-checks.mjs';
+import { checkLoop, loopOffset } from './route-loop-checks.mjs';
 import { moments } from './route-sights.mjs';
 import { shots, galleries } from './route-frames.mjs';
 import { shortProfile, plotIndex, contact, beds, panel } from './route-profile.js';
@@ -212,6 +213,18 @@ function checkTies(chunk, run, road, verge, label, base) {
   const frames = core.sleeperFrames(chunk);
   const outerCount = rows * tracks * 16;
   let used = outerCount;
+  if (run.loop) {
+    for (let i = 0; i < rows; i++) {
+      const gap = loopOffset(run, chunk * 160 + i * run.railPitch);
+      if (Math.abs(gap) < 2.6) continue;
+      for (let k = 0; k < 3; k++) {
+        const index = 16 * i + k;
+        near(frames[used + 12 + k], frames[index + 12] + gap * frames[index + 4], 0.00035);
+      }
+      near(normal(frames.subarray(used)), 1);
+      used += 16;
+    }
+  }
   if (run.localPair) {
     // The first two columns serve the through and oncoming trains.
     // All full-length inner sleepers follow them in the same buffer.
@@ -288,7 +301,10 @@ function compareSleepers(chunk, run, parts, label) {
     0,
   );
   const columns = run.localPair ? 4 : tracks;
-  assert.equal(total(original) - total(parts), expected * columns, label);
+  // The switching section adds only the ties beyond the long bearers.
+  const extra = run.loop ? core.sleeperFrames(chunk).length / 16 - rows : 0;
+  const added = extra * casting.reduce((n, part) => n + part.indices.length, 0);
+  assert.equal(total(original) - total(parts), expected * columns + added, label);
   // All other surfaces must survive the change in element width exactly.
   for (const part of parts) {
     if (casting.some((piece) => piece.id === part.id)) continue;
@@ -300,7 +316,7 @@ function compareSleepers(chunk, run, parts, label) {
   const concrete = casting.find((m) => m.id === id).vertices;
   const dense = original.find((m) => m.id === id).vertices;
   const ties = panel(bed) ? core.panelFrames(chunk) : core.sleeperFrames(chunk);
-  assert.equal(ties.length, count * 16 * columns);
+  assert.equal(ties.length, 16 * (count * columns + extra));
   for (let t = 0; t < tracks; t++)
     for (const n of [0, Math.floor(count / 2), count - 1]) {
       const start = 16 * (n * tracks + t);
@@ -326,6 +342,7 @@ function measure(run) {
   const base = Math.floor(core.status().position / 160) * 160;
   const textures = core.routeTextures();
   assert.ok(textures.Canopy, name + ' wayside tree texture');
+  if (run.loop) checkLoop(run, models, core);
   const inspect = clearance(core, run);
   const intermediate = throughPlatform(run, surfaces, name);
   const reach = models[run.t.model].ridePlatform;
@@ -459,7 +476,7 @@ for (const [id, keys, out, back, returning = keys] of moments) {
   const { sights, places } = journeys[id];
   for (const key of new Set((keys + ' ' + returning).split(' ')))
     assert.ok(
-      [...sights, ...places].some(([, name]) => name === key),
+      journeys[id].loop?.[1] === key || [...sights, ...places].some(([, name]) => name === key),
       id + ' ' + key,
     );
   for (const point of [out, back]) assert.ok(point > 0 && point < 100);
@@ -499,7 +516,8 @@ for (const id of ids) {
       checkHinges(ticket(id, true, code), models);
     }
     if (run.scenery.meet) {
-      assert.equal(run.tracks, 2, 'passing train on a single track');
+      if (run.scenery.meet.waiting) checkLoop(run, models);
+      else assert.equal(run.tracks, 2, 'passing train on a single track');
       assert.ok(models.some((m) => m.code === run.scenery.meet.code));
     }
   }
@@ -517,6 +535,8 @@ for (const id of ids) {
     checkWater(a);
     checkCrossing(plan, a, b, route, m);
     assert.deepEqual(a.through, b.through);
+    assert.equal(!!a.loop, id === 10);
+    assert.equal(a.loop, b.loop);
     assert.equal(a.tracks, b.tracks);
     assert.equal(a.openSpacing, b.openSpacing);
     for (const r of [a, b]) assert.equal(!!r.localPair, id === 28, 'four tracks at Yamazaki');

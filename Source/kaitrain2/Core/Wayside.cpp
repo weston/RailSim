@@ -279,15 +279,18 @@ void bank(Model& m,const Corridor& line,int segment,int side,double s,const Fram
         return;
     }
     if(survey.contact==Contact::Open&&verge)return;
-    const double y=base+side*5.78;
+    // The uphill fence follows the outside of the loop in both directions.
+    const bool loop=line.loop&&side==(line.returning?-1:1);
+    const double y=base+side*5.78+(loop?line.trackSpacing(s):0.);
+    const double v=loop?side*5.78+line.trackSpacing(s+8.):y;
     // End the field fence at the road. The gap has a post on each side.
     const double gap=survey.footpath?2.86:4.62;
     const bool start=survey.crossing&&x==survey.crossing;
     const bool end=survey.crossing&&x+8==survey.crossing;
     const auto l=start?line.roadside(s+gap):a,r=end?line.roadside(s+8-gap):b;
-    for(double z:{-.49,.12,.48})m.beam(Iron,l.point({0,y,z}),r.point({0,y,z}),.048,.044);
+    for(double z:{-.49,.12,.48})m.beam(Iron,l.point({0,y,z}),r.point({0,v,z}),.048,.044);
     m.beam(Zinc,l.point({0,y,-1.2}),l.point({0,y,.59}),.098,.093);
-    if(end)m.beam(Zinc,r.point({0,y,-1.2}),r.point({0,y,.59}),.098,.093);
+    if(end)m.beam(Zinc,r.point({0,v,-1.2}),r.point({0,v,.59}),.098,.093);
 }
 }
 

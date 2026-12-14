@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import * as T from 'three';
 import { OBB } from 'three/addons/math/OBB.js';
+import { loopOffset } from './route-loop-checks.mjs';
 import { contact } from './route-profile.js';
 
 const local = new T.Matrix4(),
@@ -27,11 +28,16 @@ export function clearance(core, run) {
     const verge = core.vergeFrames(base / 160);
     function sample(i, track, p) {
       const j = 1 + i * 6;
-      const offset = (k) => 2 * (verge[j + k] - road[j + k]) + 12 * road[j + k + 3];
+      const offset = (k) =>
+        run.loop
+          ? loopOffset(run, base + 8 * i) * road[j + k + 3]
+          : 2 * (verge[j + k] - road[j + k]) + 12 * road[j + k + 3];
       p.set(road[j] + base + track * offset(0), road[j + 1] + track * offset(1), road[j + 2]);
     }
     for (let i = 0; i < 20; i++) {
-      for (let track = 0; track < run.tracks; track++) {
+      const at = base + i * 8;
+      const split = run.loop && (loopOffset(run, at) || loopOffset(run, at + 8));
+      for (let track = 0; track < (split ? 2 : run.tracks); track++) {
         sample(i, track, from);
         sample(i + 1, track, to);
         tangent.subVectors(to, from).normalize();

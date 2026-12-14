@@ -6,6 +6,7 @@ namespace rail {
 // ticket has a shorter distance than the current train normally uses.
 // Use a quintic so curvature as well as direction agrees at both joins.
 double Corridor::trackSpacing(double s)const{
+    if(loop)return returning?-localOffset(s):localOffset(s);
     if(tracks!=2)return 0.;
     if(course.empty()||openSpacing==12.)return 12.;
     const double end=course.front().metres;

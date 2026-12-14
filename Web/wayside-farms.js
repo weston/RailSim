@@ -140,7 +140,10 @@ export function autumn(p, side) {
   for (let k = 0; k < 30; k++) {
     // On the gorge bank the ground drops fourteen metres. Root the
     // second row below the first instead of carrying both over the slope.
-    const f = p.at(2.6 + k * 5.32, side * (8.43 + p.random() * 1.22), -1.72);
+    const s = 2.6 + k * 5.32;
+    const offset =
+      !p.loop || side < 0 ? 0 : 7 * Math.min(1, Math.max(0, (309 - Math.abs(p.start + s - p.loop)) / 48));
+    const f = p.at(s, side * (8.43 + offset + p.random() * 1.22), -1.72);
     const h = 7 + p.random() * 6;
     f.tree(0, 0, 0, h, k % 3 === 0 ? 1 : 2, k % 5 === 1 ? 4 : 2);
     f.tree(2, side * 1.29, side < 0 ? -1.5 : 0.21, h * 0.83, 1, 2);

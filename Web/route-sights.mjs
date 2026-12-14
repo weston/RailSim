@@ -13,7 +13,7 @@ export const moments = [
   [7, 'brickStation', 51, 31],
   [8, 'dairySilos', 25, 54],
   [9, 'festival', 53, 38],
-  [10, 'autumn', 56, 34],
+  [10, 'E6', 55, 34],
   [11, 'appleBarn', 76, 14],
   [12, 'seikan', 28, 28],
   [13, 'furnaces', 58, 18, 'hakucho'],

@@ -218,7 +218,8 @@ val passing(int slot,int series,double position,bool reverse,double speed,bool o
         ||slot<1||slot>maxServices)return val::null();
     auto& peer=nearby[slot-1];
     adjacent[slot-1]=otherTrack;
-    peer.design=preset(Series(series));
+    // The train waiting between the snow sheds occupies the whole loop.
+    peer.design=corridor.loop&&otherTrack?ridePreset(Series(series)):preset(Series(series));
     peer.direction=reverse?-1:1;
     // Scenic traffic on the short railway continues on the straight
     // approaches beyond the passenger stops. Otherwise a late encounter
@@ -325,11 +326,12 @@ val tieFrames(int first,int count,double offset,int rows,bool inner=false){
     }
     // Append the inner sleepers to the same two instanced draws. The
     // merging portion has continuous bearers in the rail mesh instead.
-    if(inner&&corridor.localPair){
+    if(inner&&(corridor.localPair||corridor.loop)){
         for(int i=0;i<count;i++){
             const double s=(first+i)*pitch;
             if(corridor.localOffset(s)<2.6)continue;
-            for(bool other:{false,true})add(corridor.localTrack(s,other));
+            add(corridor.localTrack(s,false));
+            if(corridor.localPair)add(corridor.localTrack(s,true));
         }
     }
     return val(typed_memory_view(n,frames));
@@ -590,7 +592,7 @@ val pose(int slot) {
     for (int i=0;i<s.cars;++i) {
         if(other){
             const bool back=nearby[slot-1].direction<0;
-            const bool paired=adjacent[slot-1]&&corridor.openSpacing<12.;
+            const bool paired=adjacent[slot-1]&&(corridor.openSpacing<12.||corridor.loop);
             auto f=carriage(run.position+(back?s.length():0),back?-i:i,s,0,play.game.line,paired);
             f.origin=f.point({back?-s.length():0.,adjacent[slot-1]&&!paired?12.:0.,0});
             if(back){f.forward=f.forward*(-1);f.left=f.left*(-1);}
@@ -707,6 +709,11 @@ bool useRoute(val args){
         }
         corridor.localPair=!args["localPair"].isUndefined()&&args["localPair"].as<bool>();
         if(corridor.localPair&&(corridor.tracks!=2||corridor.openSpacing!=12.))return false;
+        if(!args["loop"].isUndefined()){
+            const int centre=args["loop"].as<int>();
+            if(corridor.tracks!=1||centre%40||centre<320||centre>corridor.distance-320)return false;
+            corridor.loop=centre;
+        }
         auto station=args["through"];
         if(!station.isUndefined()){
             const int begin=station["begin"].as<int>(),end=station["end"].as<int>();

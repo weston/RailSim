@@ -37,7 +37,11 @@ async function sample(ids) {
         const at = 1 + 6 * j;
         heading.push((Math.atan2(-row[at + 3], row[at + 4]) * 180) / Math.PI);
         centres.push(tracks === 1 ? 0 : 12 - 2 * Math.hypot(road[at] - row[at], road[at + 1] - row[at + 1]));
-        if (localPair) {
+        if (run.loop) {
+          const d = Math.abs(i * 160 + j * 8 - run.loop);
+          const t = Math.max(0, Math.min(1, (240 - d) / 120));
+          inner.push(4.4 * t * t * (3 - 2 * t));
+        } else if (localPair) {
           // The switch rails share long bearers, then split into two
           // streams of shorter sleepers. Use the same cubic as LocalLines.cpp.
           const start = 40 * Math.ceil((run.course[0][0] + 8) / 40);
@@ -189,7 +193,7 @@ function sheet({ title, rows }) {
       );
       const split = item.new.inner;
       if (split.length)
-        for (const d of [1, -1]) {
+        for (const d of item.new.tracks === 1 ? [1] : [1, -1]) {
           const points = split.map((v, j) => [
             x + (width * j) / (split.length - 1),
             at(d === 1 ? v : 12 - v),
@@ -218,7 +222,9 @@ function sheet({ title, rows }) {
     const gap = Math.min(...item.new.centres);
     text(
       tracks === 1
-        ? 'Single track'
+        ? item.new.inner.length
+          ? 'Passing loop · 4.4 m'
+          : 'Single track'
         : item.new.inner.length
           ? 'Four tracks · 4.0 m'
           : 'Two tracks · ' + gap.toFixed(1) + ' m',

@@ -423,13 +423,19 @@ export function shortProfile(route, km, reverse, platform = 110, mapped) {
     }
     return { at: kind === 'boreHood' ? galleryPosition(sections, at) : at, kind, side };
   });
-  const meet = plan.meet && {
-    at: ((reverse ? 100 - plan.meet[0] : plan.meet[0]) * length) / 100,
-    code: plan.meet[1],
-  };
+  // Fit the loop between snow sheds on the 40 m catenary grid.
+  // Its centre is measured from Morioka, even when boarding at Akita.
+  const loop = plan.loop && 40 * Math.round((plan.loop[0] * length) / 4000);
+  const meet = loop
+    ? { at: reverse ? length - loop : loop, code: plan.loop[1], waiting: true }
+    : plan.meet && {
+        at: ((reverse ? 100 - plan.meet[0] : plan.meet[0]) * length) / 100,
+        code: plan.meet[1],
+      };
   return {
     course,
     through,
+    loop,
     ...trackPair(route, plan, length, sections, course[0][0]),
     railPitch: profile.some((cell) => panel(cell[9])) ? 0.625 : 0.64,
     tracks: plan.single ? 1 : 2,
