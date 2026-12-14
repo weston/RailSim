@@ -238,6 +238,56 @@ export function bayIslets(p, s, side) {
     crag(f, 35 + 8 * j, 22, 31 + 8 * j);
   }
 }
+// A double-ended car ferry in the bay below Sakurajima. The two bridges
+// and raked pink supports are based on the city's Sakura Angel.
+export function kagoFerry(p, s, side) {
+  const f = p.water(s, side * 42, 0.67);
+  const pink = lit(0xbd2869, 0.18, 0xfb3483);
+  const windows = lit(0x183544, 0.56, 0xffcf85);
+  f.box(0, 0, 0.54, 56.9, 13.53, 2.1, 0x144880);
+  f.box(0, 0, 3.68, 57.07, 13.57, 4.74, white);
+  f.box(0, 0, 2, 57.13, 13.65, 0.32, pink);
+  f.box(0, 0, 8.74, 33.6, 9.68, 6.43, white);
+  for (let k = 0; k < 3; k++) {
+    const z = 6.09 + 2.84 * k;
+    const length = 53 - 5.1 * k;
+    f.box(0, 0, z, length, 13.94, 0.45, k ? pink : white);
+    f.box(0, 0, z + 1.52, length - 5.6, 10.72, 1.64, windows);
+    for (const d of [-1, 1]) {
+      const y = d * 6.72;
+      f.box(0, y, z + 1.04, length, 0.13, 0.14, white);
+      for (let j = -4; j <= 4; j++) f.box(j * length * 0.11, y, z + 1.55, 0.19, 0.19, 2.86, white);
+    }
+  }
+  f.box(0, 0, 14.54, 42.59, 13.86, 0.47, pink);
+  for (const d of [-1, 1]) {
+    // Vehicle gates, wheelhouse glazing, running lights and paired masts.
+    f.box(d * 28.59, 0, 3.76, 0.23, 10.67, 4.59, 0xc3d3da);
+    f.box(d * 27.51, 0, 6.27, 2.59, 10.67, 0.31, dark);
+    f.box(d * 19.21, 0, 12.96, 3.48, 12.81, 2.36, white);
+    f.box(d * 19.21, 0, 13.42, 3.83, 13.15, 1.19, windows);
+    f.drum(d * 14.58, 0, 19.18, 0.24, 9.12, white);
+    f.drum(d * 14.58, 0, 23.69, 0.34, 0.39, lit(white, 2.73));
+    f.box(d * 14.58, 0, 20.72, 0.26, 4.93, 0.21, white);
+    const y = d * 6.89;
+    for (let i = -8; i <= 8; i++) {
+      if (Math.abs(i) < 1) continue;
+      f.box(i * 3.21, y, 4.36, 2.68, 0.19, 1.93, windows);
+    }
+    for (let i = -2; i <= 2; i++) {
+      f.axle(i * 10.17, d * 6.82, 1.42, 0.5, 0.41, dark);
+      f.axle(i * 10.17, d * 6.82, 1.42, 0.23, 0.49, 0x174771);
+    }
+    f.box(0, d * 5.57, 12.13, 3.86, 2.56, 6.88, pink);
+    f.box(0, d * 5.57, 15.92, 4.19, 2.87, 0.92, dark);
+    for (const end of [-1, 1]) {
+      f.beam(end * 24.31, y, 6.12, end * 16.3, y, 8.91, 0.32, pink, 1.37);
+      f.beam(end * 16.3, y, 8.91, end * 13.74, y, 14.54, 0.32, pink, 1.37);
+      f.box(end * 20.57, y, 14.85, 0.49, 0.37, 0.39, lit(d > 0 ? 0xff2a1a : 0x13cd75, 2.31));
+    }
+  }
+}
+
 export function kagoPalms(p, s, side) {
   for (let j = -6; j <= 6; j++) palm(p.at(s + j * 12, side * 15, -1), 9.41 + p.random() * 3);
 }

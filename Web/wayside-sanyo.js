@@ -67,7 +67,7 @@ export function fukuyamaKeep(p, s, side) {
 export function dryDock(p, s, side) {
   // An unfinished hull in an Onomichi building berth. The red gantry
   // straddles open ribs and the blue slipway reaches the channel.
-  const f = p.water(s, side * 45, 0.11);
+  const f = p.water(s, side * 43, 0.09);
   f.box(0, 0, 1.18, 103, 43, 3, grey);
   f.box(0, 3 * side, 2.69, 100, 20, 0.21, teal);
   f.box(-4, 0, 6.18, 67, 13.31, 6.98, slate);

@@ -1,14 +1,14 @@
 export const west = {
   34: { // Fukuyama's platform keep, a look into the Onomichi shipyards, Aki tunnel.
     focus:.47, bearing:201,
-    bends:[[14,-6,3],[25,2,-4],[36,7,6],[47,-8,-9],[59,9,13],[71,1,7],[82,4,-13],[89,-1,-4]],
-    places:[[0,'town'],[8,'fields'],[17,'river'],[25,'fukuyama'],[43,'cut'],[49,'channel'],[65,'tunnel'],[81,'depot'],[91,'city']],
-    sights:[[12,'polyhouse',1],[34,'fukuyamaKeep',-1],[58,'dryDock',-1],[58,'containerCrane',1],[86,'trainshed',-1]],
+    bends:[[14,-6,3],[25,2,-4],[36,7,6],[47,-9,-9],[59,4,13],[71,10,7],[82,4,-13],[89,-1,-4]],
+    places:[[0,'town'],[8,'fields'],[17,'river'],[25,'fukuyama'],[39,'cut'],[46,'channel'],[70,'tunnel'],[81,'depot'],[91,'city']],
+    sights:[[12,'polyhouse',1],[34,'fukuyamaKeep',-1],[57,'dryDock',-1],[58,'containerCrane',1],[86,'trainshed',-1]],
     meet:[32,'500'],
   },
   35: { // Local Sanyo west. Shore shrine, rocky coves, Ube and the old Kanmon bore.
     focus:.16,
-    bends:[[11,6,-4],[23,-17,-8],[34,-6,9],[43,8,16],[54,-12,-13],[65,7,6],[75,1,-22],[83,-12,13],[90,1,5]],
+    bends:[[11,11,-4],[23,-3,-8],[34,-17,9],[43,8,16],[54,-12,-13],[65,7,6],[75,1,-22],[83,-12,13],[90,1,5]],
     places:[[0,'city'],[8,'miyajima'],[29,'headland'],[38,'tunnel'],[46,'lakeside'],[60,'steelPort'],[69,'cut'],[75,'kanmon'],[87,'port'],[94,'town']],
     sights:[[13,'kobeFerry',1],[22,'greatGate',1],[26,'seaShrine',1],[33,'seaRocks',-1],[49,'pineRock',1],[54,'freighter',1],[65,'furnaces',-1],[72,'boreHood'],[91,'seaCrane',-1]],
   },
@@ -26,9 +26,9 @@ export const west = {
   },
   38: { // Shin-Yatsushiro, long alternating bores, then Sakurajima across the bay.
     focus:.95, bearing:-12, peak:'sakurajima',
-    bends:[[14,-3,4],[26,5,12],[37,10,23],[47,2,-9],[60,-7,16],[74,-1,-16],[84,4,-7]],
-    places:[[0,'town'],[9,'fields'],[16,'connection'],[25,'river'],[34,'tunnel'],[46,'cedars'],[53,'tunnel'],[64,'cut'],[71,'bay'],[90,'town']],
-    sights:[[18,'relayTrain',-1],[29,'fujiSpan',1],[49,'cedarLodge',-1],[67,'boreHood'],[78,'kagoFerry',-1],[85,'kagoPalms',1]],
+    bends:[[14,-3,4],[26,5,12],[37,10,23],[47,2,-9],[60,-15,16],[74,-5.5,-16],[87,5,-7]],
+    places:[[0,'town'],[9,'fields'],[16,'connection'],[25,'river'],[34,'tunnel'],[46,'cedars'],[53,'tunnel'],[60,'bay'],[90,'town']],
+    sights:[[18,'relayTrain',-1],[29,'fujiSpan',1],[49,'cedarLodge',-1],[62,'boreHood'],[74.5,'kagoFerry',-1],[85,'kagoPalms',1]],
   },
   39: { // Saga balloon fiesta, Takeo's red gate, Omura Bay and the port.
     focus:.79, expressFrom:55,

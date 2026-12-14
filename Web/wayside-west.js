@@ -29,6 +29,7 @@ import {
   balloons,
   romon,
   bayIslets,
+  kagoFerry,
   kagoPalms,
   springs,
   bathhouse,
@@ -125,9 +126,7 @@ export const westSights = {
       for (const d of [-1, 1]) f.box(0, d * 4.71, 1.37, 13.43, 0.37, 3.01, 0x979490);
     }
   },
-  kagoFerry(p, s, side) {
-    ship(p.water(s, side * 65, 0.47));
-  },
+  kagoFerry,
   freighter(p, s, side) {
     ship(p.water(s, side * 42, -0.36), false);
   },

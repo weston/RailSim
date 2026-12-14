@@ -1,7 +1,7 @@
 export const inland = {
   42: { // Yosan. Tadotsu junction, Minoura coast, paper works, Ehime mikan.
     focus:.56, bearing:169,
-    bends:[[12,-7,4],[25,12,-9],[39,4,6],[48,-13,1],[56,-3,14],[67,8,-4],[78,-8,5],[88,6,-5]],
+    bends:[[12,-7,4],[25,4,-9],[39,-10,6],[48,3,1],[56,9,14],[67,8,-4],[78,-8,5],[88,6,-5]],
     places:[[0,'town'],[8,'tadotsu'],[17,'fields'],[24,'iyoSea'],[39,'paper'],[54,'tunnel'],[61,'citrus'],[69,'river'],[78,'katsuyama'],[92,'town']],
     sights:[[13,'switchback',-1],[29,'pineRock',-1],[35,'inlandShip',-1],[47,'mill',-1],[66,'mikanHut',-1],[87,'matsuKeep',-1]],
     // The locomotive emerges from the tunnel and passes the mill as the line straightens.

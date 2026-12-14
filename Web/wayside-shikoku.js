@@ -1,3 +1,4 @@
+import { lit } from './wayside-light.js';
 import { crag } from './wayside-land.js';
 import { castle } from './wayside-plaza.js';
 import { ship } from './wayside-port.js';
@@ -54,9 +55,19 @@ export function millYard(p, side) {
       for (const d of [-1, 1]) f.box(d * 6, 0, 0.41, 3, 2.11, 0.85, iron);
       if (i % 3) {
         for (let j = -2; j < 3; j++) {
-          f.drum(j * 2.71, 0, 2.31, 1.25, 2.43, i % 2 ? 0xe1c090 : plaster);
-          f.drum(j * 2.71, 0, 3.56, 0.34, 0.09, wood);
-          f.drum(j * 2.71, 0, 2.13, 1.29, 0.21, 0x14718b);
+          const x = j * 3.04;
+          if (side < 0 && i % 2 !== 0) {
+            // At Mishima, a row of reels lies in low timber cradles.
+            for (const sign of [-1, 1]) f.box(x + sign * 0.88, 0, 1.36, 0.49, 2.57, 0.49, wood);
+            f.axle(x, 0, 2.42, 1.29, 2.52, white);
+            f.axle(x, 0, 2.42, 1.32, 0.19, blue);
+            f.axle(x, 0, 2.42, 0.42, 2.61, 0xb78f53);
+            f.axle(x, 0, 2.42, 0.28, 2.62, top);
+          } else {
+            f.drum(x, 0, 2.31, 1.25, 2.43, i % 2 ? 0xe1c090 : plaster);
+            f.drum(x, 0, 3.56, 0.34, 0.09, wood);
+            f.drum(x, 0, 2.13, 1.29, 0.21, 0x14718b);
+          }
         }
       } else {
         for (let j = -1; j <= 1; j++)
@@ -78,7 +89,7 @@ export function millYard(p, side) {
     }
     const g = p.at(i * 20 + 10, side * 81, -1);
     g.box(0, 0, 6.62, 20.53, 31, 13.77, 0x9dabae);
-    g.box(0, 0, 8.26, 20.57, 31.24, 3.15, glass);
+    g.box(0, 0, 8.26, 20.57, 31.24, 3.15, i % 3 ? lit(glass, 0.31, 0xffdfae) : glass);
     g.box(0, 0, 13.76, 20.67, 33, 0.76, 0x646765);
     g.box(0, -side * 15.61, 3.46, 8.61, 0.29, 6.96, iron);
     g.drum(0, side * 22, 13, 6.51, 26, concrete);
@@ -93,6 +104,7 @@ export function mill(p, s, side) {
     for (let k = 0; k < 8; k++)
       stack.drum(0, 0, (h * (k + 0.5)) / 8, 4.41 - 0.31 * k, h / 8 + 0.12, 0xd9d6c5);
     stack.drum(0, 0, h, 2.57, 1.02, top);
+    for (const sign of [-1, 1]) stack.box(sign * 2.48, 0, h, 0.49, 0.57, 0.49, lit(0xd93528, 1.84));
     p.plume(stack.offset(0, 0, h), 40, 12.37, 25);
     for (let k = 0; k < 4; k++) {
       const g = stack.offset(15 * d + k * 7 * d, 0, 0);
@@ -120,6 +132,7 @@ export function mill(p, s, side) {
     g.box(0, 0, 4, 0.56, 3.71, 8.04, iron);
     g.box(0, 0, 8, 12.41, 4.12, 0.58, iron);
     for (const d of [-1, 1]) g.box(0, d, 9, 12.44, 1.39, 1.42, 0xc0b3a1);
+    g.box(0, -side * 1.87, 7.65, 1.68, 0.39, 0.29, lit(white, 1.67, 0xffdc94));
   }
 }
 
