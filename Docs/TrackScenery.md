@@ -114,6 +114,12 @@ The [windscreen check](../Web/route-sight-checks.mjs) hides only the falling wat
 
 On Osaka → Nara, the last bend out of the Yamato gorge brings two groups of spotted deer into the cab window. A stag raises its head when a train draws near. On the return, watch the left fence as the line turns back to the river. The [Nara City deer photographs](https://narashikanko.or.jp/en/feature/deer) informed the spots, ears and forked antlers. The path of [Kasugataisha stone lanterns](https://narashikanko.or.jp/en/spot/detail_10058.html) runs behind the deer. This short ride brings the park and its festival lights up to the line. In Nara the [park is a walk from the station](https://www.japan.travel/en/spot/ma_150/).
 
+## Towers at Maiko and Yahata
+
+From Kobe, look for the nearest suspension tower beside the green octagonal hall. From Okayama, the curve opens up the anchorage above fishing boats. [The view from the JR Kobe Line](https://kobe.ikidane.com/jr/) informed the proportions. The bridge also crosses the Kyoto → Tottori ride, where the next bend takes the train into the hills.
+
+On Kokura → Hakata, count the three white stoves beside the dark ironwork. The return curve separates their rounded tops from the pale chimney as you come off the river. [Views of Higashida No. 1](https://kitakyu-fc.com/blog/?p=20142) and [a close look at the pipes and valves](https://ogino.c.ooco.jp/gijutu/hgsd.htm) informed the miniature. The [windscreen test](../Web/route-sight-checks.mjs) measures the Akashi towers and the Yahata stoves separately from the roadway and mill.
+
 ## Leaving Tadotsu on two different lines
 
 Watch the right-hand side after Takamatsu on the Yosan and Dosan rides. A green-striped railcar turns on the [Tadotsu workshop turntable](https://www.town.tadotsu.kagawa.jp/material/files/group/14/81768118.pdf). The rim, bridge and three leads use the [dimensions of the stone pit](https://japanheritage.jp/ja/kagawa/heritage/jr-tadotsu-station-turntable). The cab and gangway follow a [photograph of a single-ended KiHa 185](https://railf.jp/news/2018/06/08/140000.html). The rotation is timed to the passing train, inspired by [a recorded turnaround at Tadotsu](https://www.youtube.com/watch?v=yBgieCr4iTs).

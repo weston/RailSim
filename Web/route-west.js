@@ -14,7 +14,7 @@ export const west = {
   },
   36: { // Yahata. Preserved blast furnace, coal hoppers and the Fukuoka dome.
     focus:.77,
-    bends:[[19,-4,8],[33,8,0],[45,3,16],[54,-8,8],[65,4,-10],[76,8,-5],[84,3,3]],
+    bends:[[17,-6,15],[31,4,-8],[44,11,12],[55,17,-18],[65,4,-10],[76,-8,-5],[84,3,3]],
     places:[[0,'town'],[10,'yahata'],[42,'river'],[55,'stadium'],[83,'highTown'],[93,'city']],
     sights:[[19,'coal',1],[35,'blastFurnace',-1],[48,'freighter',1],[74,'dome',-1],[85,'flyover']],
   },

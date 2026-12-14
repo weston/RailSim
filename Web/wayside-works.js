@@ -21,47 +21,61 @@ function walkway(f, x, height, length, side) {
     f.box(x + j * length * 0.234, side * 1.26, height + 0.68, 0.12, 0.17, 1.34, pipe);
 }
 
-// Higashida No. 1 is preserved. Three pale hot-blast stoves stand beside
-// the open steel frame. Active stacks appear farther down the Sanyo line.
-export function blastFurnace(p, s, side) {
-  const f = p.at(s, side * 41, -0.99, (side > 0 ? Math.PI : 0) + 0.51);
-  for (let i = 0; i < 3; i++) {
-    const g = f.offset(18 + i * 11, 0, 0);
-    g.drum(0, 0, 12.51, 4.71, 25.2, lit(0xd7d1bd, 0.13, 0xffcb93));
-    g.oval(0, 0, 25.2, 4.73, 4.73, 2.92, lit(0xd7d1bd, 0.13, 0xffcb93));
-    g.drum(0, 0, 1.62, 4.97, 3.31, cement);
-    g.box(0, -5, 8.21, 1.21, 1.61, 16.9, iron);
-    g.beam(0, 0, 28.2, -6, -13, 21.89, 1.85, pipe);
+// Higashida No. 1 is preserved. Its three white hot-blast stoves
+// have round shoulders and a common row of valves at ground level.
+function hotStoves(f) {
+  const enamel = lit(0xe5e4de, 0.19, 0xffdfac);
+  for (const x of [12, 20, 28]) {
+    const g = f.offset(x, 0, 0);
+    g.drum(0, 0, 8.68, 2.96, 17.46, enamel);
+    g.oval(0, 0, 17.32, 2.97, 2.97, 2.38, enamel);
+    g.drum(0, 0, 1.05, 3.16, 2.23, cement);
+    g.drum(0, 0, 19.67, 0.43, 0.23, iron);
+    g.axle(0, 2.99, 5.87, 0.55, 0.26, cement);
+    for (const h of [5.04, 16.97]) g.drum(0, 0, h, 3.02, 0.14, 0xc3beb0);
+    g.axle(0, 4, 2.26, 0.85, 5.88, pipe);
+    g.drum(0, 5.4, 3.18, 0.48, 3.87, iron);
+    for (const h of [3.13, 4.34]) g.drum(0, 5.4, h, 0.77, 0.22, cement);
   }
-  f.drum(49, 0, 20, 2.27, 40, pipe);
-  f.box(-25, -5, 5.71, 43, 19, 11.43, 0xb6a481);
-  for (let j = -4; j <= 4; j++)
-    f.box(-25 + 4.4 * j, -5, 7.37, 3.81, 19.22, 4.14, j % 3 ? 0x3c5363 : lit(0x3c5363, 0.14, 0xffedca));
-  f.box(-25, -5, 11.81, 47, 21, 0.69, iron);
-  for (const d of [-1, 1]) f.beam(-25, -5 + d * 10, 12, -25, -5, 16, 46, pipe, 0.44);
-  f.drum(0, 0, 10.21, 6.7, 20.51, iron);
-  f.drum(0, 0, 21.2, 5.61, 7.6, iron);
-  f.drum(0, 0, 29.8, 3.67, 10.33, iron);
-  f.box(0, 0, 41, 7.45, 7.65, 11.5, iron);
+  f.offset(20, 6.94, 2.26, Math.PI / 2).axle(0, 0, 0, 0.91, 20, pipe);
+  f.drum(35, -1, 12.75, 1.32, 25.5, pipe);
+  f.drum(35, -1, 25.38, 1.4, 0.37, iron);
+}
+
+// The gantry and downcomer flank the dark lattice. Turn the works
+// towards the line so the three stoves separate on both approaches.
+export function blastFurnace(p, s, side) {
+  const f = p.at(s, side * 44, -1, 0.69);
+  hotStoves(f);
+  f.box(-18, -2, 3.86, 26, 13, 7.83, 0xcebf9e);
+  for (let j = -3; j <= 3; j++)
+    f.box(-18 + 3.45 * j, -2, 5.02, 2.93, 13.26, 2.39, j % 3 ? 0x3c5363 : lit(0x3c5363, 0.14, 0xffedca));
+  for (const d of [-1, 1]) f.beam(-18, -2 + d * 7.21, 7.8, -18, -2, 10.56, 27, pipe, 0.44);
+  f.drum(0, 0, 6.4, 3.88, 12.9, iron);
+  f.drum(0, 0, 14.42, 3.13, 5.17, iron);
+  f.drum(0, 0, 19.71, 2.13, 5.68, iron);
+  f.box(0, 0, 24.8, 4.38, 4.39, 4.87, iron);
   for (let j = 0; j < 4; j++) {
     const g = f.offset(0, 0, 0, (j * Math.PI) / 2);
     for (let k = 0; k < 7; k++) {
-      const a = k < 3 ? 8 : 8 - (k - 3) * 1.16;
-      const b = k < 3 ? 8 : 8 - (k - 2) * 1.16;
-      const z = k * 6.1;
-      g.beam(-a, a, z, -b, b, z + 6.1, 0.44, iron);
-      g.beam(a, a, z, -b, b, z + 6.1, 0.32, iron);
-      g.beam(-a, a, z, b, b, z + 6.1, 0.34, iron);
-      g.box(0, a, z, a * 2 + 0.48, 0.53, 0.51, cement);
+      const a = 5.34 - Math.max(0, k - 3) * 0.71;
+      const b = 5.34 - Math.max(0, k - 2) * 0.71;
+      const z = k * 3.86;
+      g.beam(-a, a, z, -b, b, z + 3.86, 0.36, iron);
+      g.beam(a, a, z, -b, b, z + 3.86, 0.27, iron);
+      g.beam(-a, a, z, b, b, z + 3.86, 0.25, iron);
+      g.box(0, a, z, a * 2 + 0.39, 0.36, 0.31, cement);
     }
-    g.drum(3.91, 3.91, 41, 0.37, 15, iron);
-    g.box(0, 4.6, 36, 8.71, 0.46, 3.43, clear);
-    g.box(0, 4.95, 36, 7.91, 0.34, 2.76, iron);
+    g.drum(2.5, 2.5, 27.7, 0.33, 8.38, iron);
+    g.beam(2.5, 2.5, 28.7, 0, 0, 31.08, 0.89, pipe);
+    g.box(0, 3.03, 23.18, 6.51, 0.44, 2.09, clear);
   }
-  for (const z of [14.42, 21.33, 26.8]) walkway(f.offset(0, 8.46, 0), 0, z, 19, 1);
-  f.beam(0, -4, 33, 19, -12, 19, 2.41, iron);
-  f.box(19, -12, 10, 2.23, 2.18, 19, iron);
-  for (let j = -4; j < 5; j++) f.tree(j * 10, 10, -0.2, 6 + p.random() * 3, 1);
+  for (const z of [9.6, 15.44, 19.3]) walkway(f.offset(0, 5.49, 0), 0, z, 12, 1);
+  f.beam(0, -2.4, 30.45, 12, -8.7, 14.9, 1.43, pipe);
+  f.drum(12, -8.7, 7.58, 0.86, 15.29, pipe);
+  for (const d of [-1, 1]) f.beam(d * 1.86, 2.57, 22.28, d * 1.86, 16.63, 0, 0.47, iron);
+  for (let i = 0; i <= 11; ++i) f.box(0, 2.57 + 1.24 * i, 22.28 - 1.96 * i, 3.86, 0.62, 0.36, cement);
+  for (const x of [-21, -13, -6, 7, 13, 21]) f.tree(x, 10, -0.1, 3.6 + p.random() * 2, 1);
 }
 export function yahata(p, id, sections) {
   plantTrack(p, id, sections, -14);

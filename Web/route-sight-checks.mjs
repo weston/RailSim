@@ -36,6 +36,15 @@ async function inspect({ id, reverse, percent, keys, capture }) {
   // Rebuild the same scene with just the named landmark beyond the
   // far plane. Let its builder consume the same random numbers, so the
   // rest of the ticket, including trees and parked vehicles, is unchanged.
+  // Count only the landmark itself. Keep such things as the baskets,
+  // vegetation, approach deck at Maiko and workshops at Yahata.
+  const parts = {
+    balloons: (type) => type === 'balloon' || type === 'patchwork',
+    vineWalk: (type, paint) => type === 'box' && paint.isColor,
+    falls: (type, paint) => type === 'box' && (paint & 255) > 160,
+    akashi: (_, paint) => paint === 0x72849b || paint === 0x6e7f92 || paint === 0x8597af,
+    blastFurnace: (type, paint) => (type === 'drum' || type === 'oval') && paint.isColor,
+  };
   const restore = [];
   for (const key of keys.split(' ')) {
     const register = sights[key] ? sights : stretches;
@@ -58,14 +67,9 @@ async function inspect({ id, reverse, percent, keys, capture }) {
             update(node, ...params);
             node.position.x += 25000;
           });
-      } else if (['balloons', 'vineWalk', 'falls'].includes(key)) {
-        // Only the envelopes, the ropes and planks or the pale blue
-        // cascade count. Keep the baskets, rocks, foliage and red bridge.
+      } else if (parts[key]) {
         plot.put = (type, color) => {
-          if (key === 'balloons' && (type === 'balloon' || type === 'patchwork')) return;
-          if (key === 'vineWalk' && type === 'box' && color.isColor) return;
-          if (key === 'falls' && type === 'box' && (color & 255) > 160) return;
-          put(type, color);
+          if (!parts[key](type, color)) put(type, color);
         };
       } else
         plot.at = (...offset) => {

@@ -137,7 +137,7 @@ export function akashi(p, s, side) {
   // The railway passes under the shore end at Maiko. A high concrete
   // approach clears both catenaries. The long suspended span points
   // away from the tracks across the strait to Awaji.
-  const f = p.centre(s).offset(0, 0, 0, 1.31);
+  const f = p.centre(s).offset(0, 0, 0, 1.47);
   // Akashi's on-the-hour rainbow, continuous along the anchor cables.
   const rainbow = [0xff052b, 0xff6105, 0xffc711, 0x13ef2a, 0x09d4ff, 0x2445ff, 0xb20cf5].map((hue) =>
     lit(0x74879e, 1.51, hue),
@@ -147,8 +147,8 @@ export function akashi(p, s, side) {
   // catenary below the concrete approach at the shoreline.
   const deck = 12.24,
     span = 197,
-    apron = 83;
-  const height = (x) => deck + 2.81 + 16.67 * ((x - apron - span * 0.5) / (span * 0.5)) ** 2;
+    apron = 89;
+  const height = (x) => deck + 2.81 + 12.54 * ((x - apron - span * 0.5) / (span * 0.5)) ** 2;
   f.box(153, 0, deck, 502, 12.62, 3.66, grey);
   for (const x of [-79, -24, 44]) {
     f.box(x, 0, 0.36, 4.77, 10.87, 23.18, grey);
@@ -157,14 +157,14 @@ export function akashi(p, s, side) {
   for (const a of [apron, apron + span]) {
     f.drum(a, 0, water * 0.5, 14, 3 - water, grey);
     for (const d of [-1, 1]) {
-      f.box(a, 8.37 * d, 15.44, 3.54, 3.17, 35.64, 0x72849b);
-      f.box(a, d * 8.37, 32.23, 3.76, 3.54, 1.46, 0x8597af);
-      f.box(a - 1.81, 8.36 * d, 15.44, 0.16, 1.53, 35.31, lit(metal, 0.32, 0xa4ccfa));
-      f.drum(a, 8.37 * d, 33.64, 0.48, 1.06, lit(red, 1.65, 0xff241d));
+      f.box(a, 8.37 * d, 13.37, 3.54, 3.17, 31.5, 0x72849b);
+      f.box(a, d * 8.37, 28.1, 3.76, 3.54, 1.46, 0x8597af);
+      f.box(a - 1.81, 8.36 * d, 13.37, 0.16, 1.53, 31.17, lit(metal, 0.32, 0xa4ccfa));
+      f.drum(a, 8.37 * d, 29.51, 0.48, 1.06, lit(red, 1.65, 0xff241d));
     }
-    for (const z of [6, 16, 23, 30]) {
+    for (const z of [6, 16, 21, 26]) {
       f.box(a, 0, z, 3.38, 17, 1.22, 0x6e7f92);
-      if (z > 7 && z < 30) for (const d of [-1, 1]) f.beam(a, 7 * d, z, a, -7 * d, z + 7, 0.86, blue);
+      if (z > 7 && z < 26) for (const d of [-1, 1]) f.beam(a, 7 * d, z, a, -7 * d, z + 5, 0.86, blue);
     }
   }
   for (const d of [-1, 1]) {
