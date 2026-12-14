@@ -4,7 +4,6 @@
 
 namespace rail {
 namespace {
-constexpr double nearBank=1200.,farBank=1392.;
 struct Random {
     uint32_t seed;
     double operator()(){seed=seed*1664525u+1013904223u;return double(seed>>8)/16777216.;}
@@ -42,7 +41,7 @@ void riverSpan(Model& m,const Corridor& line,double origin){
                 }
             }
         }
-        if(origin>nearBank){
+        if(origin>line.riverStart){
             m.box(Concrete,p(0,0,-3.14),{2.34,6.36,.81});
             m.box(Rime,p(0,0,-2.707),{2.39,6.41,.14});
             m.box(Concrete,p(0,0,-4.99),{1.82,5.15,3.24});
@@ -59,6 +58,7 @@ void riverSpan(Model& m,const Corridor& line,double origin){
 
 void channel(Model& m,const Corridor& line,double start){
     const double w=192.;
+    const double nearBank=line.riverStart,farBank=nearBank+w;
     auto p=[&](double x,double y,double z){
         return line.point(line.chainage(x))+V{0,y,z};
     };
@@ -143,6 +143,8 @@ void banks(Model& m,const Corridor& line,double start,bool town){
 // At a distance the marsh is wide enough that a curved cross-section would
 // fold over itself. Blend to world-aligned strips past the near embankment.
 void marsh(Model& m,const Corridor& line,double start,int side,bool town){
+    const double nearBank=line.riverStart,farBank=nearBank+192.;
+    const bool shortRide=!line.course.empty();
     const double pad=side>0&&line.tracks>1?12.:0.;
     const int bank=line.returning?-side:side;
     const Frame first=track(start,&line),last=track(start+4,&line);
@@ -196,10 +198,12 @@ void marsh(Model& m,const Corridor& line,double start,int side,bool town){
     flat(Snow,5.,-.996,8.,-1.36);
     auto level=[&](double x){
         const double bend=std::sin(x*.00331)+.36*std::sin(x*.00926)+.076*std::sin(x*.031);
-        const double channel=std::clamp((x-2650.)/1100.,0.,1.)*std::clamp((46400.-x)/970.,0.,1.);
-        const double y=bank==1?80.+46.*bend:198.+58.*bend;
-        const double w=(bank==1?44.:13.)*(1.03+.39*std::sin(x*.0014)+.39*std::cos(x*.0085));
-        const double inner=std::max(19.,y+(.5-channel)*12.);
+        const double channel=shortRide?1.:std::clamp((x-2650.)/1100.,0.,1.)*std::clamp((46400.-x)/970.,0.,1.);
+        const double y=shortRide?32.+18.*std::sin(x*.014+bank*1.74)+8.*std::cos(x*.033):
+            bank==1?80.+46.*bend:198.+58.*bend;
+        const double w=(shortRide?(bank>0?19.:42.):bank==1?44.:13.)*
+            (1.03+.39*std::sin(x*.0014)+.39*std::cos(x*.0085));
+        const double inner=std::max(shortRide?11.:19.,y+(.5-channel)*12.);
         const double outer=inner+10+w;
         const double low=-1.47-channel*.59;
         const double rise=.32+.29*std::sin(x*.021)+.11*std::sin(x*.11);
@@ -211,7 +215,7 @@ void marsh(Model& m,const Corridor& line,double start,int side,bool town){
     };
     const auto f=level(a),l=level(b);
     for(int i=0;i<12;i++){
-        const bool water=std::min(a,b)>2750&&std::max(a,b)<46400;
+        const bool water=shortRide||(std::min(a,b)>2750&&std::max(a,b)<46400);
         const auto mat=water&&i==4?River:water&&(i==3||i==5)?Ice:Snow;
         fill(mat,f[i],l[i],f[i+1],l[i+1]);
     }
@@ -240,6 +244,7 @@ void fence(Model& m,const Corridor& path,double s,int side){
 }
 }
 void buildWetland(Model& m,const Corridor& line,int segment){
+    const double nearBank=line.riverStart,farBank=nearBank+192.;
     const bool town=line.urban(segment);
     for(int i=0;i<160;i+=4){
         const double start=160.*segment+i;

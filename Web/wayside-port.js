@@ -1,0 +1,133 @@
+const navy = 0x1d394d,
+  steel = 0x6c7b84,
+  pearl = 0xd5dbd9,
+  orange = 0xe4562a,
+  safety = 0xffbb35;
+const boxes = [0x88384d, 0x9a3d50, 0x872f46, 0x305875, 0xd1cfbd, 0x318d8c];
+
+export function towpath(p) {
+  const side = -p.direction;
+  for (let j = 0; j < 20; j++) {
+    const f = p.at(j * 8 + 4, side * 42, -2.41);
+    f.box(0, 0, 0, 8.22, 5, 0.45, 0x948e83);
+    f.tree(0, side * 7.53, 0.4, 5 + p.random() * 5, 1);
+    if (j % 4 === 0) f.drum(0, -side * 1.67, 2.55, 0.1, 5.3, steel);
+    if (j % 2) f.oval(0, side * 4.61, 0.5, 4.56, 2.94, 2.2, 0x607530);
+  }
+  for (let j = 0; j < 5; j++) {
+    const f = p.at(16 + j * 32, side * 71, -1);
+    const h = 7 + p.random() * 10;
+    f.box(0, 0, h * 0.5, 27, 26, h, j % 2 ? 0x9ba7ac : 0xd8cfc1);
+    f.box(0, 0, h, 28, 27, 0.65, steel);
+    f.box(0, 0, h * 0.76, 27.2, 26.3, 2, navy);
+    f.box(3, 1, h + 1.3, 8, 7, 2.8, pearl);
+    for (let k = -1; k <= 1; k++) f.box(k * 7.5, 0, 2.3, 6.36, 26.4, 4.7, 0x67787e);
+  }
+}
+
+export function container(f, x, y, z, color, detail) {
+  f.box(x, y, z + 1.32, 6, 2.45, 2.64, color);
+  if (!detail) return;
+  for (const d of [-1, 1]) {
+    f.box(x + d * 2.91, y, z + 1.33, 0.17, 2.5, 2.68, steel);
+    f.box(x, y, z + 1.33 + d * 1.25, 6.05, 2.51, 0.12, pearl);
+  }
+  for (let i = -2; i <= 2; i++) f.box(x + i * 0.9, y, z + 1.33, 0.092, 2.54, 2.47, color);
+  f.box(x - 1.49, y, z + 1.73, 1.59, 2.558, 0.49, pearl);
+}
+
+export function yard(p, side, tracks) {
+  const r = p.random;
+  for (let row = 0; row < (p.compact ? 3 : 5); row++) {
+    const distance = 11 + row * 5.6;
+    for (let j = 0; j < 8; j++) {
+      const x = 10 + j * 20;
+      const f = p.at(x, side * distance, -0.91);
+      if (row < 2 && tracks) {
+        for (const k of [-1, 1]) f.box(0, k * 0.73, 0.09, 20.16, 0.16, 0.16, steel);
+        if (j === 7 || (row === 0 && j === 3)) continue;
+        f.box(0, 0, 1.02, 19.62, 2.72, 0.36, 0x343e40);
+        for (const k of [-1, 1]) {
+          f.box(k * 6.48, 0, 0.59, 3.4, 1.97, 0.76, navy);
+          for (const w of [-1, 1]) f.oval(k * 6.48 + w, 0, 0.57, 0.51, 1.04, 0.51, 0x23282a);
+        }
+      }
+      const level = tracks && row < 2 ? 1 : 1 + Math.floor(r() * 3);
+      for (let a = 0; a < level; a++)
+        for (let i = -1; i <= 1; i++) {
+          if (r() < 0.13) continue;
+          container(
+            f,
+            6.26 * i,
+            0,
+            a * 2.72 + (tracks && row < 2 ? 1.21 : 0),
+            boxes[Math.floor(r() * boxes.length)],
+            row === 0 && a === 0,
+          );
+        }
+    }
+  }
+  for (let j = 0; j < 3; j++) {
+    const f = p.at(26 + 53 * j, side * 56, -1);
+    f.box(0, 0, 5, 47, 27, 10, pearl);
+    f.box(0, 0, 10, 49, 29, 0.58, steel);
+    f.box(0, 0, 8.61, 47.18, 27.2, 1.03, navy);
+    for (let i = -3; i <= 3; i++) f.box(i * 6, 0, 3.44, 4.6, 27.19, 6.96, steel);
+  }
+}
+
+export function gantry(p, s, side) {
+  const f = p.at(s, side * 24, -1);
+  for (const w of [-1, 1]) {
+    for (const d of [-1, 1]) {
+      f.beam(w * 5, d * 16, 0, w * 2.3, d * 14, 15, 0.93, safety);
+      f.box(w * 5, d * 16, 0.65, 3.3, 1.63, 1.3, navy);
+    }
+    f.box(w * 2.21, 0, 15, 1.3, 37, 1.74, orange);
+  }
+  f.box(0, side * 6, 16.1, 6, 6, 2.3, safety);
+  f.box(3.7, side * 6, 15, 2.53, 3, 2.6, navy);
+  for (const x of [-2, 2]) f.box(x, side * 6, 12, 0.094, 0.25, 7, steel);
+  container(f, 0, side * 6, 6.6, 0xd1973c, true);
+}
+export function crane(f) {
+  // Contrasting bands let the long jib read against hills or sky.
+  for (const x of [-1, 1]) {
+    for (const y of [-1, 1]) {
+      f.beam(x * 6, y * 9, 0, x * 3, y * 6, 21, 1.42, orange);
+      f.box(x * 6, y * 9, 0.9, 4, 2.8, 1.79, steel);
+    }
+    f.beam(x * 3, -6, 21, x * 1.3, 0, 36, 0.95, orange);
+    f.beam(x * 3, 6, 21, x * 1.3, 0, 36, 0.95, orange);
+    f.beam(x * 1.3, 0, 36, x * 2.35, -28, 21, 0.16, steel);
+    f.beam(x * 1.3, 0, 36, x * 2.35, 15, 21, 0.16, steel);
+    for (let i = 0; i < 8; i++) f.box(x * 2.35, 13 - i * 5.8, 21, 1.3, 5.83, 1.88, i % 2 ? pearl : orange);
+    f.box(x * 2, -19, 15.3, 0.1, 0.1, 11.46, steel);
+  }
+  f.box(0, 8, 22, 7, 9, 6, pearl);
+  f.box(0, 8, 23, 7.1, 9.1, 1.2, navy);
+  f.box(0, -19, 20, 6, 4, 2.1, orange);
+  f.box(0, -19, 10, 6.6, 3.4, 0.59, safety);
+  f.box(0, 0, 36, 4, 2.6, 0.9, orange);
+}
+export function ship(f, ferry = true) {
+  const hull = ferry ? pearl : navy;
+  f.box(0, 0, 0.95, 32, 8, 2.26, hull);
+  f.oval(15, 0, 0.99, 6, 4, 1.15, hull);
+  f.box(0, 0, 0.39, 32.11, 8.07, 0.44, orange);
+  f.box(-10, 0, 4, 8, 7.6, 4.1, pearl);
+  f.box(-10, 0, 5.2, 8.22, 7.81, 0.92, navy);
+  f.box(-12, 0, 7, 2.46, 2.6, 3, orange);
+  f.box(-12, 0, 8.6, 2.51, 2.69, 0.36, navy);
+  f.drum(-8, 0, 7, 0.134, 6, pearl);
+  if (ferry) {
+    f.box(0, 0, 3.34, 28, 7.85, 2.7, pearl);
+    f.box(0, 0, 3.5, 28.17, 8.05, 1.39, navy);
+    for (let i = -7; i <= 7; i++) f.box(1.8 * i, 0, 3.5, 0.19, 8.12, 1.61, pearl);
+    f.box(2, 0, 5, 27, 8.23, 0.49, pearl);
+    f.box(9, 0, 6.34, 7, 7.33, 2.31, pearl);
+    f.box(9, 0, 6.47, 7.2, 7.55, 1.24, navy);
+  } else
+    for (let i = 0; i < 3; i++)
+      for (let k = -1; k <= 1; k++) container(f, -3 + i * 6.3, k * 2.51, 2.11, boxes[i + 2], false);
+}

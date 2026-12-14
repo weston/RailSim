@@ -483,10 +483,27 @@ bool useRoute(val args){
         corridor.works[i]=std::clamp(args["works"][i].as<int>(),0,2);
     corridor.departure=std::clamp(args["start"].as<int>(),0,6);
     corridor.arrival=std::clamp(args["end"].as<int>(),0,6);
+    auto course=args["course"];
+    if(!course.isUndefined()){
+        const int count=course["length"].as<int>();
+        if(count<2||count>128)return false;
+        for(int i=0;i<count;++i){
+            const auto k=course[i];
+            const Tangent v{k[0].as<double>(),k[1].as<double>(),k[2].as<double>()};
+            if(!std::isfinite(v.metres+v.angle+v.grade)||std::abs(v.grade)>.035||
+                (i&&v.metres<=corridor.course.back().metres))return false;
+            corridor.course.push_back(v);
+        }
+        if(corridor.wetland)corridor.riverStart=args["riverStart"].as<double>();
+    }
     for(int i=0;i<data["length"].as<int>();++i){
         auto p=data[i];
         corridor.terrain.push_back({p[0].as<double>(),p[1].as<double>(),p[2].as<int>(),
             p[3].as<double>(),p[4].as<double>(),p["length"].as<int>()>5&&p[5].as<bool>()});
+        if(!corridor.course.empty()){
+            corridor.terrain.back().leftBank=Land(p[6].as<int>());
+            corridor.terrain.back().rightBank=Land(p[7].as<int>());
+        }
     }
     corridor.prepare();
     j.line=&corridor;

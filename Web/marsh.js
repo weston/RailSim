@@ -214,7 +214,7 @@ export function wetlands() {
     uFog: { value: new T.Color() },
     uAtlas: { value: null },
   };
-  function add(group, id, small) {
+  function add(group, id, small, shortRide) {
     if (group.userData.road[0]) return;
     const ground = group.children.find((mesh) => mesh.material?.name === 'Snow');
     if (!ground) return;
@@ -318,7 +318,7 @@ export function wetlands() {
             );
         }
       }
-      if (forest > 0.33 || random() < 0.061) {
+      if ((!shortRide || offset > 29) && (forest > 0.33 || random() < 0.061)) {
         const count = Math.max(1, Math.floor(forest * 2.6));
         const v = 0.18 + random() * 0.64;
         for (let k = 0; k < count; k++)

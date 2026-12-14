@@ -1,0 +1,102 @@
+import { journeys } from './route-scenery.js';
+
+// Values match Land in Corridor.h. Sides refer to travel from A to B.
+// Street and Farm keep the game's existing districts, paddies and tea.
+const street = 1,
+  farm = 2,
+  grass = 3,
+  yard = 4,
+  cut = 5,
+  hill = 6,
+  terrace = 7,
+  canal = 8,
+  coast = 9,
+  gorge = 10;
+const lands = {
+  city: [street],
+  town: [street],
+  hamlet: [street],
+  homes: [yard],
+  village: [grass],
+  marsh: [grass],
+  riverside: [yard],
+  canal: [yard, canal],
+  wharf: [yard, canal],
+  freight: [yard],
+  monorail: [yard],
+  vineyard: [hill, terrace],
+  cut: [cut],
+  forest: [hill],
+  gorge: [hill, gorge],
+  headland: [hill, coast],
+  port: [coast, yard],
+  fields: [farm],
+  tea: [farm],
+  river: [grass],
+  tunnel: [hill],
+  seto: [grass],
+};
+const structure = { river: 1, tunnel: 2, seto: 4 };
+
+// Ease from a flat tangent long enough for the platform at either end.
+// Cap peak curvature (1.5 times the mean for smoothstep) on very short
+// tickets. Scale all headings together to preserve their relative shape.
+function alignment(bends, length, fast) {
+  const knots = [
+    [132, 0, 0],
+    ...bends.map(([percent, degrees, grade]) => [
+      (percent * length) / 100,
+      (degrees * Math.PI) / 180,
+      grade / 1000,
+    ]),
+    [length - 132, 0, 0],
+  ];
+  const radius = fast ? 960 : 460;
+  let scale = 1;
+  for (let i = 1; i < knots.length; i++) {
+    const turn = Math.abs(knots[i][1] - knots[i - 1][1]);
+    if (turn) scale = Math.min(scale, (knots[i][0] - knots[i - 1][0]) / (1.5 * radius * turn));
+  }
+  for (const k of knots) k[1] *= scale;
+  return knots;
+}
+
+export function shortProfile(route, km, reverse) {
+  const plan = journeys[route.id];
+  if (!plan) return null;
+  const length = km * 1000,
+    count = Math.ceil(length / 160);
+  const course = alignment(plan.bends, length, route.fast);
+  // Structures occupy whole streaming cells. Reverse the intervals, not
+  // the vertices bounding them. Keep the last station's apron beyond B.
+  const sections = [];
+  const profile = [];
+  for (let i = 0; i <= count; i++) {
+    const j = Math.max(0, Math.min(count - 1, reverse ? count - 1 - i : i));
+    const fraction = ((j + 0.5) * 160) / length;
+    const area = !j
+      ? plan.places[0]
+      : j === count - 1
+        ? plan.places.at(-1)
+        : plan.places.findLast(([start]) => start <= fraction * 100);
+    const name = area[1];
+    let [left, right = left] = lands[name];
+    if (reverse) [left, right] = [right, left];
+    sections.push(name);
+    profile.push([0, 0, structure[name] ?? 0, 0, 0, name === 'tea', left, right]);
+  }
+  const distances = (percent) => length * (reverse ? 1 - percent / 100 : percent / 100);
+  const sights = plan.sights.map(([p, kind, side = 1]) => ({
+    at: distances(p),
+    kind,
+    side: reverse ? -side : side,
+  }));
+  const meet = plan.meet && { at: distances(plan.meet[0]), code: plan.meet[1] };
+  return {
+    course,
+    profile,
+    scenicFraction: plan.focus,
+    scenery: { sections, sights, meet },
+    riverStart: Math.round((length * 0.5 - 96) / 4) * 4,
+  };
+}

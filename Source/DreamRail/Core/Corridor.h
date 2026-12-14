@@ -4,20 +4,29 @@
 
 namespace rail {
 inline constexpr int inlandSea=3;
+inline constexpr int doubleDeck=4;
 double bridgeElevation(double fromOkayama);
+// The first three use the existing national lot, rice and tea builders.
+// Remaining sections reserve the land beyond the railway for local scenery.
+enum class Land { Survey, Street, Farm, Grass, Yard, Cutting, Hill, Terrace, Canal, Coast, Gorge };
 struct Survey {
     double height,heading;
     int structure;
     double left,right;
     bool tea=false;
+    Land leftBank=Land::Survey,rightBank=Land::Survey;
 };
+struct Tangent { double metres,angle,grade; };
 
 // One instance per journey. Geometry chunks and the moving camera each
 // choose a nearby X origin, keeping millimetre rail details at 500+ km.
 class Corridor {
     std::vector<V> samples;
+    double stride=5;
+    void align();
 public:
     std::vector<Survey> terrain;
+    std::vector<Tangent> course;
     double distance=0,base=0,boarding=-12.6;
     // Moving end of the reserved path in metres. A negative value means
     // that the destination is the next compulsory stop.
@@ -29,6 +38,7 @@ public:
     bool returning=false;
     bool provingGround=false;
     bool wetland=false;
+    double riverStart=1200;
     int seed=0,departure=0,arrival=0,tracks=1;
     std::array<int,2> industry{};
     std::array<int,2> works{};

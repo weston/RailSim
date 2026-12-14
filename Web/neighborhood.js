@@ -397,7 +397,8 @@ export function neighborhood(frames, run, id, light = false) {
   const end = run.km * 1000;
   const reverse = id * 160 + 80 > end * 0.5;
   const station = reverse ? run.destination : run.origin;
-  const density = reverse ? run.end : run.start;
+  const district = run.scenery?.sections[id];
+  const density = district === 'hamlet' ? 0 : district === 'town' ? 1 : reverse ? run.end : run.start;
   const industrial = run.industry?.[+reverse] || 0;
   const b = new Block();
   const origin = reverse ? end - id * 160 : 0;

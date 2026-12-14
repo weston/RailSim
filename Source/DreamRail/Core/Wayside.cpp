@@ -1,0 +1,161 @@
+#include "Corridor.h"
+#include "Geometry.h"
+#include <algorithm>
+
+namespace rail {
+namespace {
+// Distances from the outside rail centre. Using the same cross-section
+// everywhere lets two independently streamed cells share their last edge.
+constexpr double rows[]={5.4,7.5,10.,12.,16.,23.,34.,49.,76.,114.,172.,260.,420.,760.};
+double easing(double t){
+    t=std::clamp(t,0.,1.);
+    return t*t*(3.-2.*t);
+}
+Land land(const Survey& v,int side){return side>0?v.leftBank:v.rightBank;}
+bool water(Land kind){return kind==Land::Canal||kind==Land::Coast||kind==Land::Gorge;}
+
+// Use vertical cuts where rail and valley diverge. On the far side of a
+// curve, fan the last strips out parallel to the world Y axis to avoid
+// folding terrain back over the line.
+V edge(const Corridor& line,int segment,int side,double s,const Frame& f,double d){
+    const Land kind=land(line.section(segment),side);
+    const double pad=side>0&&line.tracks==2?12.:0.;
+    const double u=s-160.*segment;
+    const double x=line.chainage(s);
+    const int bank=line.returning?-side:side;
+    const double wave=std::sin(x*.017+bank*.7)+.36*std::cos(x*.033+d*.063)+.22*std::sin(x*.13+bank*d);
+    const double k=easing((d-70.)/245.);
+    const V across=f.left*(1.-k)+V{0,k,0};
+    const V p=f.origin+across*(side*(d+pad));
+    double z=-.94;
+    if(kind==Land::Cutting){
+        z+=easing((d-7.5)/9.)*(8.+wave*1.4)+easing((d-14.)/95.)*(22.+wave*7.);
+    }else if(kind==Land::Hill){
+        z+=easing((d-10.)/41.)*(15.+wave*3.6)+easing((d-37.)/128.)*(31.+wave*13.);
+    }else if(kind==Land::Terrace){
+        z-=easing((d-7.5)/8.5)*2.7+easing((d-34.)/15.)*3.6+easing((d-76.)/38.)*5.2;
+        z+=easing((d-170.)/220.)*(28.+wave*9.);
+    }else if(kind==Land::Canal){
+        z-=easing((d-10.)/2.)*(1.-easing((d-34.)/15.))*3.8;
+    }else if(kind==Land::Coast){
+        z-=easing((d-7.5)/8.5)*6.6;
+    }else if(kind==Land::Gorge){
+        z-=easing((d-7.5)/15.5)*14.;
+        z+=easing((d-49.)/27.)*(26.+wave*6.)+easing((d-76.)/96.)*(51.+wave*13.);
+    }else if(kind==Land::Grass){
+        z+=easing((d-62.)/107.)*(2.+wave*1.1);
+    }
+    // At the mouth of a cutting taper into the next plot. At a pier
+    // or quay a retaining wall, not a ramp of water, closes the edge.
+    if(!water(kind)){
+        const double width=std::min(68.,19.+d*.31);
+        const double fade=(land(line.section(segment-1),side)==kind?1.:easing(u/width))*
+                          (land(line.section(segment+1),side)==kind?1.:easing((160.-u)/width));
+        z=-.94+(z+.94)*fade;
+    }
+    return p+V{0,0,z};
+}
+
+Surface cover(Land kind,double d){
+    switch(kind){
+    case Land::Yard:return Concrete;
+    case Land::Cutting:return d<7.5?Gravel:d<12.?Headwall:d<16.?Bank:d<114.?Pine:Moss;
+    case Land::Hill:return d<10.?Grass:d<23.?Bank:d<114.?Pine:Moss;
+    case Land::Terrace:return d==7.5||d==10.||d==12.||d==34.||d==76.?Bank:d>=172.?Moss:Grass;
+    case Land::Canal:return d==10.||d==34.?Pier:d<10.?Concrete:d<34.?Water:Grass;
+    case Land::Coast:return d<10.?Concrete:d<16.?Bank:Water;
+    case Land::Gorge:return d<7.5?Grass:d<23.?Bank:d<49.?Water:d<76.?Bank:d<172.?Pine:Moss;
+    default:return Grass;
+    }
+}
+
+void bank(Model& m,const Corridor& line,int segment,int side,double s,const Frame& a,const Frame& b){
+    const Land kind=land(line.section(segment),side);
+    const double offset=line.tracks==2&&side>0?12.:0.;
+    const double base=offset*side;
+    auto strip=[&](Surface mat,double y,double z,double v,double h){
+        m.quad(mat,a.point({0,base+side*y,z}),b.point({0,base+side*y,z}),
+            b.point({0,base+side*v,h}),a.point({0,base+side*v,h}));
+    };
+    strip(Gravel,-offset,-.91,3.4,-.9);
+    strip(Gravel,3.4,-.9,5.4,-.94);
+    const auto p=[&](double d){return edge(line,segment,side,s,a,d);};
+    const auto q=[&](double d){return edge(line,segment,side,s+8,b,d);};
+    auto prev=p(rows[0]),next=q(rows[0]);
+    for(size_t j=1;j<std::size(rows);++j){
+        const double d=rows[j-1];
+        auto u=p(rows[j]),v=q(rows[j]);
+        m.quad(cover(kind,d),prev,next,v,u);
+        if(water(kind)){
+            auto close=[&](int neighbor,V l,V r){
+                if(land(line.section(neighbor),side)==kind)return;
+                const double z=(neighbor<segment?a:b).origin.z-.94;
+                m.quad(kind==Land::Canal?Pier:Bank,l,r,{r.x,r.y,z},{l.x,l.y,z});
+            };
+            if(s==segment*160.)close(segment-1,prev,u);
+            if(s+8==(segment+1)*160.)close(segment+1,next,v);
+        }
+        prev=u;
+        next=v;
+    }
+    const double y=base+side*5.78;
+    for(double z:{-.49,.12,.48})m.beam(Iron,a.point({0,y,z}),b.point({0,y,z}),.048,.044);
+    m.beam(Zinc,a.point({0,y,-1.2}),a.point({0,y,.59}),.098,.093);
+}
+}
+
+void buildWayside(Model& m,const Corridor& line,int segment){
+    for(int j=0;j<20;j++){
+        const double s=segment*160.+j*8.;
+        auto a=track(s,&line),b=track(s+8.,&line);
+        for(int side:{-1,1})bank(m,line,segment,side,s,a,b);
+    }
+}
+
+// Low parallel plate girders keep the river in view. The sea crossing
+// also carries the underslung equipment from the full-length bridge.
+void buildOpenBridge(Model& m,const Corridor& line,int segment){
+    const bool sea=line.section(segment).structure==doubleDeck;
+    if(sea)rigging(m,line,segment);
+    const double width=sea?12.4:11.7;
+    const double water=sea?-24.:-8.;
+    const double start=160.*segment;
+    for(int i=0;i<20;++i){
+        const double s=start+8.*i;
+        const auto a=track(s,&line),b=track(s+8.,&line);
+        auto deck=[&](Surface mat,double y,double z,double w,double h){
+            m.beam(mat,a.point({0,6+y,z}),b.point({0,6+y,z}),w,h);
+        };
+        deck(sea?BeamShadow:Concrete,0,-1.29,width*2,.81);
+        for(int side:{-1,1}){
+            const double y=side*(width-.31);
+            deck(sea?Enamel:Iron,y,-1.96,.35,2.43);
+            deck(sea?Enamel:Zinc,y,-2.98,.76,.29);
+            if(!sea){
+                for(double z:{-.19,.37,.76})deck(Alloy,y,z,.078,.067);
+                for(double dx:{0.,4.}){
+                    auto p=track(s+dx,&line);
+                    m.beam(Zinc,p.point({0,6+y,-.95}),p.point({0,6+y,.84}),.093,.094);
+                }
+            }
+        }
+        if(!sea&&i%4==0){
+            m.beam(Pier,a.point({0,-5,-2.18}),a.point({0,17,-2.18}),3.6,1.4);
+            for(double y:{0.,12.})m.tube(Pier,a.point({0,y,water-1}),a.point({0,y,-2.7}),1.57,12);
+        }
+        // World-aligned water strips have no overlapping triangles on curves.
+        auto fill=[&](Surface surface,V u,V v){
+            m.quad(surface,u+V{0,-920,0},v+V{0,-920,0},v+V{0,920,0},u+V{0,920,0});
+        };
+        fill(Water,a.origin+V{0,0,water},b.origin+V{0,0,water});
+        auto abutment=[&](double x,int side){
+            if(line.section(segment+side).structure==line.section(segment).structure)return;
+            const auto f=track(x,&line);
+            fill(Bank,f.origin+V{0,0,-.92},f.origin+V{-side*8.,0,water-.4});
+            m.beam(Pier,f.point({0,-6,water*.5-1.2}),f.point({0,18,water*.5-1.2}),3.,-water);
+        };
+        if(i==0)abutment(s,-1);
+        if(i==19)abutment(s+8.,1);
+    }
+}
+}

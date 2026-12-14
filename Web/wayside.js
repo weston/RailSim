@@ -1,0 +1,71 @@
+import { waysideKit } from './wayside-kit.js';
+import { houses, footbridge, waterfront, hanging } from './wayside-town.js';
+import { yard, crane, ship, gantry, towpath } from './wayside-port.js';
+import { vineyard, greenhouse, winery, rockNet, tancho, flight } from './wayside-country.js';
+import { island, seto, tama } from './wayside-bridges.js';
+
+const stretches = {
+  homes: (p) => {
+    houses(p, -1);
+    houses(p, 1);
+  },
+  village: (p) => {
+    houses(p, -1, true);
+    houses(p, 1, true);
+  },
+  canal: (p) => {
+    houses(p, p.direction);
+    towpath(p);
+  },
+  wharf: (p) => {
+    yard(p, p.direction, false);
+    towpath(p);
+  },
+  freight: (p) => {
+    yard(p, -p.direction, true);
+    yard(p, p.direction, false);
+  },
+  monorail: (p) => {
+    for (const side of [-1, 1]) houses(p, side, true);
+  },
+  vineyard: (p) => vineyard(p, -p.direction),
+  port: (p) => yard(p, -p.direction, true),
+  seto,
+};
+const sights = {
+  footbridge,
+  cosmo: waterfront,
+  hanging,
+  containerCrane: (p, s, side) => crane(p.at(s, side * 27, -1, side < 0 ? Math.PI : 0)),
+  gantry,
+  barge: (p, s, side) => ship(p.at(s, side * 22, -4.8), false),
+  rockNet,
+  wineCellar: (p, s, side) => winery(p.at(s, side * 62, -7.25, side < 0 ? Math.PI : 0)),
+  glasshouse: (p, s, side) => greenhouse(p.at(s, side * 62, -7.25, side < 0 ? Math.PI : 0)),
+  islet: (p, s, side) => island(p.at(s, side * 146, 0, side < 0 ? Math.PI : 0), -24, 94),
+  ferry: (p, s, side) => ship(p.at(s, side * 62, -24, 0.52)),
+  coaster: (p, s, side) => ship(p.at(s, side * 72, -24, -0.36), false),
+  tancho,
+  flock: flight,
+};
+
+export function wayside(woods) {
+  const kit = waysideKit(woods);
+  return {
+    material: kit.material,
+    light: kit.light,
+    add(group, shift, id, compact) {
+      const route = shift.scenery;
+      if (!route || id < 0 || id * 160 >= shift.km * 1000) return;
+      const p = kit.plot(group, id, shift, compact);
+      const name = route.sections[id];
+      stretches[name]?.(p, id, route.sections);
+      if (name === 'river' && route.sights.some((v) => v.kind === 'tama')) tama(p);
+      for (const { at, kind, side } of route.sights) {
+        if (Math.floor(at / 160) !== id || kind === 'tama') continue;
+        sights[kind](p, at - p.start, side);
+      }
+      p.finish();
+    },
+  };
+}

@@ -1,0 +1,238 @@
+import * as T from 'three';
+
+// The route root uses metres, X along the railway, Y to the left and Z up.
+// Road frames come from the same C++ spline that places wheels and sleepers.
+// A lot has one rigid, upright frame, even on superelevated terrain.
+const point = new T.Vector3(),
+  forward = new T.Vector3(),
+  left = new T.Vector3(),
+  up = new T.Vector3();
+const matrix = new T.Matrix4(),
+  tint = new T.Color();
+const tau = Math.PI * 2;
+export function randomStream(seed) {
+  let state = seed | 0;
+  return () => ((state = (Math.imul(1664525, state) + 1013904223) | 0) >>> 0) / 4294967296;
+}
+
+class Lot {
+  constructor(plot, x, y, z, angle) {
+    this.plot = plot;
+    this.x = x;
+    this.y = y;
+    this.z = z;
+    this.c = Math.cos(angle);
+    this.s = Math.sin(angle);
+    this.angle = angle;
+  }
+  offset(x, y, z, angle = 0) {
+    return new Lot(
+      this.plot,
+      this.x + x * this.c - y * this.s,
+      this.y + x * this.s + y * this.c,
+      this.z + z,
+      this.angle + angle,
+    );
+  }
+  // Each instance stores a matrix and a linear tint. No objects per post,
+  // window or tree in the scene graph.
+  solid(type, x, y, z, length, width, height, color) {
+    const a = this.c,
+      b = this.s;
+    matrix.set(
+      a * length,
+      -b * width,
+      0,
+      this.x + x * a - y * b,
+      b * length,
+      a * width,
+      0,
+      this.y + x * b + y * a,
+      0,
+      0,
+      height,
+      this.z + z,
+      0,
+      0,
+      0,
+      1,
+    );
+    this.plot.put(type, color);
+  }
+  box(...args) {
+    this.solid('box', ...args);
+  }
+  oval(...args) {
+    this.solid('oval', ...args);
+  }
+  drum(x, y, z, r, h, color) {
+    this.solid('drum', x, y, z, r, r, h, color);
+  }
+  beam(x, y, z, x2, y2, z2, width, color, depth = width) {
+    const a = this.c,
+      b = this.s,
+      dx = x2 - x,
+      dy = y2 - y,
+      dz = z2 - z;
+    forward.set(dx * a - dy * b, dx * b + dy * a, dz);
+    left.set(-forward.y, forward.x, 0);
+    if (left.lengthSq() < 0.0000001) left.set(-b, a, 0);
+    up.crossVectors(forward, left).normalize().multiplyScalar(depth);
+    left.normalize().multiplyScalar(width);
+    point.set(this.x + x * a - y * b, this.y + x * b + y * a, this.z + z).addScaledVector(forward, 0.5);
+    matrix.makeBasis(forward, left, up).setPosition(point);
+    this.plot.put('box', color);
+  }
+  tree(x, y, z, h, species = 1) {
+    const { plots, growth, random } = this.plot;
+    plots.push(this.x + x * this.c - y * this.s, this.y + x * this.s + y * this.c, this.z + z);
+    growth.push(h, h * [0.44, 0.89, 1.18, 0.56][species], 4 * species + Math.floor(4 * random()), random());
+  }
+}
+
+// One shared set of primitives and materials for the entire line. The
+// existing stream disposer owns the per-cell instance and foliage buffers.
+export function waysideKit(woods) {
+  const shapes = {
+    box: new T.BoxGeometry(),
+    oval: new T.IcosahedronGeometry(1, 1),
+    drum: new T.CylinderGeometry(1, 1, 1, 14).rotateX(Math.PI / 2),
+  };
+  const material = new T.MeshStandardMaterial({
+    name: 'Wayside',
+    roughness: 0.76,
+    metalness: 0.042,
+    envMapIntensity: 0.86,
+  });
+  const afterDark = { value: 0 };
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uLate = afterDark;
+    shader.vertexShader =
+      'varying vec3 vLotPoint;\n' +
+      shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        `
+        #include <begin_vertex>
+        #ifdef USE_INSTANCING
+          vLotPoint=(instanceMatrix*vec4(position,1.)).xyz;
+        #else
+          vLotPoint=position;
+        #endif
+      `,
+      );
+    shader.fragmentShader =
+      `
+      varying vec3 vLotPoint;
+      uniform float uLate;
+      float grain(vec2 p) {
+        vec3 a=fract(p.xyx*vec3(.1031,.1099,.1057));
+        a+=dot(a,a.yzx+31.32);
+        return fract((a.x+a.y)*a.z);
+      }
+      float fleck(vec2 p) {
+        vec2 i=floor(p), f=fract(p);
+        f=f*f*(3.-2.*f);
+        return mix(mix(grain(i),grain(i+vec2(1,0)),f.x),mix(grain(i+vec2(0,1)),grain(i+1.),f.x),f.y);
+      }
+    ` +
+      shader.fragmentShader.replace(
+        '#include <color_fragment>',
+        `
+      #include <color_fragment>
+      vec2 proj=vLotPoint.xy+vLotPoint.z*vec2(.35,.81);
+      float leafy=step(max(diffuseColor.r*1.14,diffuseColor.b*1.17),diffuseColor.g);
+      float mottle=fleck(proj*.46)*.46+fleck(proj*1.49)*.35+fleck(proj*6.37)*.19;
+      diffuseColor.rgb*=1.+(mottle-.48)*(.25+leafy*1.17);
+      float blue=step(diffuseColor.r*1.27,diffuseColor.b)*step(diffuseColor.b,.18);
+      float lamp=step(.49,grain(floor(vLotPoint.xy*.35)+floor(vLotPoint.z*.31)));
+      totalEmissiveRadiance+=uLate*vec3(.44,.25,.108)*lamp*blue;
+    `,
+      );
+  };
+  return {
+    material,
+    light(sky) {
+      afterDark.value = sky === 2 ? 1 : sky === 1 ? 0.36 : 0;
+    },
+    plot(group, id, shift, compact) {
+      const road = group.userData.road;
+      const direction = shift.reverse ? -1 : 1;
+      const length = shift.km * 1000;
+      const block = shift.reverse ? Math.ceil(length / 160) - 1 - id : id;
+      const batches = [];
+      let bins;
+      function batch(parent) {
+        bins = { box: [], oval: [], drum: [] };
+        batches.push([parent, bins]);
+      }
+      batch(group);
+      const plot = {
+        direction,
+        compact,
+        length,
+        block,
+        start: id * 160,
+        random: randomStream(Math.imul(block + 11, 147001) ^ Math.imul(shift.seed, 4541)),
+        plots: [],
+        growth: [],
+        put(type, color) {
+          const list = bins[type];
+          matrix.toArray(list, list.length);
+          tint.setHex(color).toArray(list, list.length);
+        },
+        // s is a local offset, measured from the start of this cell.
+        at(s, y = 0, z = 0, angle = 0) {
+          const j = Math.max(0, Math.min(19, Math.floor(s / 8)));
+          const t = s / 8 - j,
+            i = 1 + 6 * j;
+          const v = (k) => road[i + k] * (1 - t) + road[i + k + 6] * t;
+          const a = Math.atan2(-v(3), v(4));
+          const lateral = y + (y > 0 && shift.tracks === 2 ? 12 : 0);
+          return new Lot(
+            plot,
+            v(0) - Math.sin(a) * lateral,
+            v(1) + Math.cos(a) * lateral,
+            v(2) + z,
+            a + angle,
+          );
+        },
+        // Most props use an offset from either outside track. A crossing
+        // needs the centre of the entire pair instead.
+        centre(s) {
+          const origin = plot.at(s);
+          return shift.tracks === 2 ? origin.offset(0, 6, 0) : origin;
+        },
+        moving(anchor, build, update) {
+          const parent = bins;
+          const node = new T.Group();
+          node.position.set(anchor.x, anchor.y, anchor.z);
+          node.rotation.z = anchor.angle;
+          group.add(node);
+          (group.userData.motion ??= []).push((time) => update(node, time, anchor));
+          batch(node);
+          build(new Lot(plot, 0, 0, 0, 0));
+          bins = parent;
+        },
+        finish() {
+          for (const [parent, collection] of batches)
+            for (const [name, data] of Object.entries(collection)) {
+              if (!data.length) continue;
+              const count = data.length / 19;
+              const mesh = new T.InstancedMesh(shapes[name], material, count);
+              mesh.userData.shared = true;
+              mesh.castShadow = mesh.receiveShadow = true;
+              mesh.instanceColor = new T.InstancedBufferAttribute(new Float32Array(count * 3), 3);
+              for (let i = 0; i < count; i++) {
+                mesh.setMatrixAt(i, matrix.fromArray(data, i * 19));
+                mesh.setColorAt(i, tint.fromArray(data, i * 19 + 16));
+              }
+              parent.add(mesh);
+            }
+          if (plot.plots.length) woods.scatter(group, plot.plots, plot.growth);
+        },
+      };
+      return plot;
+    },
+  };
+}
+export const circle = tau;

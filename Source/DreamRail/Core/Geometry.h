@@ -62,6 +62,8 @@ Model buildServiceSection(int index,int section);
 Model buildDistrict(int town,int level);
 Model buildLandscape(int segment);
 Model buildCorridor(const Corridor& path,int segment);
+void buildWayside(Model&,const Corridor&,int segment);
+void buildOpenBridge(Model&,const Corridor&,int segment);
 void buildTunnel(Model&,const Corridor&,int segment);
 void buildWetland(Model&,const Corridor&,int segment);
 void railHead(Model&,const Frame&,const Frame&,double y);

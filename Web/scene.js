@@ -415,6 +415,15 @@ export async function createScene(canvas, core, catalog, progress) {
     ranges.sync(s, compact);
     crossing.sync(s, compact);
     const specs = [s.prototype, ...s.trains.map((t) => t.design)];
+    // A decorative local service crosses the opposite track at the
+    // same landmark on either ticket. Use the existing articulated model
+    // and wheel transforms, without registering it in the timetable.
+    const meet = s.shift?.scenery?.meet;
+    if (meet) {
+      const model = catalog.models.findIndex(m => m.code === meet.code);
+      const at = meet.at + (meet.at - s.position) * 0.85;
+      specs.push(core.passing(1, model, at, true, (s.speed / 3.6) * 0.85, true));
+    }
     if (s.shift?.passing) s.shift.passing.forEach((train, i) => specs.push(core.passing(i + 1, ...train)));
     while (trains.length > specs.length) trains.pop().dispose();
     if (!national) midori(s);

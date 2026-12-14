@@ -1,6 +1,7 @@
-import { distanceOf, endpoints, firstLine } from './rides.js';
+import { distanceOf, endpoints } from './rides.js';
 import { routes, winterLine } from './routes.js';
 import { profile } from './survey.js';
+import { shortProfile } from './route-profile.js';
 
 // A short outing keeps metres, braking and rail gauge at their usual scale.
 // Only the distance between the named stops is compressed. A full survey is
@@ -11,17 +12,7 @@ export function rideTrip(book) {
     trip = book.start();
   const km = distanceOf(l.id, trip.full),
     [origin, destination] = endpoints(l);
-  const terrain = profile({ ...r, km }, l.reverse);
-  if (!trip.full) {
-    const middle = Math.floor(terrain.length / 2);
-    // A short crossing can fit a river span. The full Seto trip streams
-    // the original six bridge sections and the archipelago.
-    if ([firstLine, 2, 3, 41, 42].includes(l.id)) {
-      for (const i of [middle - 1, middle]) terrain[i][2] = 1;
-    } else if (l.id === 12 || l.id === 4 || l.id === 10) {
-      for (const i of [middle - 2, middle - 1, middle, middle + 1]) terrain[i][2] = 2;
-    }
-  }
+  const local = !trip.full && shortProfile(r, km, l.reverse);
   const size = (city) =>
     ['Tokyo', 'Yokohama', 'Osaka', 'Nagoya', 'Kyoto', 'Sapporo', 'Hakata'].includes(city)
       ? 3
@@ -47,7 +38,7 @@ export function rideTrip(book) {
     wetland: l.id === winterLine,
     track: 0,
     tracks: l.id === winterLine ? 1 : 2,
-    profile: terrain,
+    ...(local || { profile: profile({ ...r, km }, l.reverse) }),
     path: r.path,
     start: size(origin),
     end: size(destination),
