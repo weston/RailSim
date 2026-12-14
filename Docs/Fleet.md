@@ -40,6 +40,10 @@ Clearances, axle spacing and equipment are adapted to the shared track gauge and
 | ![Regulator, pressure gauges and fire doors of the D51](Captures/Fleet/D51-cab.jpg) | ![E233 driver’s desk with the speed test at 60 km/h](Captures/Fleet/E233-cab.jpg) |
 | **0 Series · Sliding pointer** | **N700S · Digital displays** |
 | ![0 Series with a cream horizontal scale](Captures/Fleet/0-cab.jpg) | ![N700S with live speed, route and car displays](Captures/Fleet/N700S-cab.jpg) |
+| **JR 205 · Paper trip card** | **EF210 · Freight controls** |
+| ![JR 205 timetable and speedometer](Captures/Fleet/205-cab.jpg) | ![EF210 power and brake handles](Captures/Fleet/EF210-cab.jpg) |
+| **Rapi:t · Five dials** | **GSE · Above the lounge** |
+| ![Dark blue Rapi:t desk with a row of gauges](Captures/Fleet/Rapit-cab.jpg) | ![Raised Romancecar desk with a central control](Captures/Fleet/GSE-cab.jpg) |
 
 In the **JR 205**, look under the curved green hood. The large dial is your speed. The small one shows brake pressure. The paper card to the right shows the two stations in the browser. Compare it with the **Ginza 1000** and **Osaka 400**. Both subway trains use a single moving handle. The Ginza has a flexible microphone and the Osaka has an angled route screen and a small display showing whether the doors are open.
 
@@ -52,6 +56,14 @@ Drive a **0 Series**, **100 Series** or **200 Series** and watch the red pointer
 The 103, 201 and KiHa 40 have four, five and three dials respectively in front of the driver. The diesels also have an engine speed gauge. Try a DD51 on the Tokyo shuttle. In the browser cab, the card beside the speedometer shows the two stations and the distance for that ride. Check the other direction after **Drive back**.
 
 Try **Cab** on an E5, a 500 Series and an N700S. Look down to compare the controllers and the sweep of the console. The 923 has a bank of seven indicators, one for each car. The 800 has wood trim. These desks share a large round speedometer and three displays for readability. Their instruments and layouts are adaptations for the game.
+
+Try the **EF210** or **EH500** in **Cab**. Drag the slider from left to right. One handle releases the brake before the other applies power. In a ride, the handles follow acceleration and braking. The M250 has one combined handle and matching driving cabs at both ends. The vertical meters show estimates of current, voltage and air pressure in the browser. They’re there to watch as you drive.
+
+The **GSE** and **VSE** carry the driver above the first rows of passengers. In **Front**, turn the model sideways to see the two levels. In **Cab**, look over the long sloping deck. The **Rapi:t** and **Sunrise Express** use separate power and brake handles. Try sliding slowly through the middle of the speed test to see them take turns. The **Skyliner** uses one combined handle.
+
+On every **Shinkansen**, drag the **Cab** slider all the way left. The brake swings around its base. Move to the middle to release it, then to the right to pull the power handle toward you. In a real ride the handles and panel respond to the train's motion.
+
+Compare the **103**, **205** and **DD51**. On the 103, both grips swing sideways. The 205 uses a stick for power and the DD51 uses one for braking. Watch the small engine-speed dial above the DD51’s brake when you release it and move into power.
 
 ## Shinkansen lengths
 

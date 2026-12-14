@@ -17,6 +17,7 @@ static void checkMesh(const Model& m){
     }
 }
 #include "FleetTests.h"
+#include "CabTests.h"
 #include "CompanyTests.h"
 #include "SceneryTests.h"
 static void checkShortRides(){
@@ -229,6 +230,59 @@ static void checkInstruments(){
         assert(tiles[2]==(type==Series::JNR201?192:0));
         assert(tiles[3]==(type==Series::JNR103 || type==Series::JNR201?192:0));
         assert(tiles[4]==(spec.commuter()?0:192));
+    }
+    for(int i=0;i<fleetSize;i++){
+        auto s=ridePreset(Series(i));
+        if(!s.twinLevers() && !s.powerDesk() && !s.expressDesk())continue;
+        const bool pair=s.twinLevers();
+        for(int length:{s.minNose(),s.noseCm,s.maxNose()}){
+            s.noseCm=length;
+            assert(s.rearNoseCm()==(s.locomotive() && pair?260:length));
+            for(bool rear:{false,true}){
+                Car role=rear?Car::Tail:Car::Lead;
+                auto cab=buildCar(s,role,{.movingHandle=true});
+                auto total=cab.triangles();
+                int count=controllerCount(s,role);
+                assert(count==(pair?2:1));
+                for(int j=0;j<count;j++){
+                    const auto grip=masterHandle(s,j);
+                    checkMesh(grip);
+                    total+=grip.triangles();
+                    auto throttle=handleFrame(s,{.acceleration=1.,.door=0.},rear,j);
+                    auto brake=handleFrame(s,{.acceleration=-1.,.door=0.},rear,j);
+                    assert((throttle.origin-brake.origin).norm()<1.e-8);
+                    double facing=rear?-1.:1.;
+                    if(s.olderDesk() && s.rotaryHandle(j)){
+                        assert(throttle.up.z==1 && brake.up.z==1);
+                        assert((throttle.forward.y*facing<-.71)==(j==0));
+                        assert((brake.forward.y*facing>.62)==(j==1));
+                        continue;
+                    }
+                    assert((throttle.up.x*facing<0)==(j==0));
+                    if(!s.conventional() && j==1){
+                        assert(brake.left.x*facing>.72 && throttle.left.x==0);
+                        assert(brake.up.z==1. && brake.origin.y*facing>.59);
+                    }else assert((brake.up.x*facing>0)==(!pair || j==1));
+                }
+                assert(total==buildCar(s,role).triangles());
+                if(!s.powerDesk())continue;
+                // The rear pointer used to sit 1.15 m in front of the M250
+                // dial because it inherited a locomotive trailer length.
+                for(bool through:{false,true}){
+                    if(!drivingCab(s,role,through))continue;
+                    auto unit=buildCar(s,role,{.oneWay=through});
+                    V center{};
+                    int n=0;
+                    for(auto v:unit.meshes.at(Panel).vertices){
+                        if(v.v*512.<=311 || std::abs(v.u*1024.-418.)>96)continue;
+                        center=center+V{v.x,v.y,v.z};
+                        n++;
+                    }
+                    assert(n==192);
+                    assert((center*(1./n)-pointerPosition(s,0,rear)-V{rear?-.0063:.0063,0,0}).norm()<.0001);
+                }
+            }
+        }
     }
     // All three raked displays face the same driver, but the outer
     // screens wrap around the seat. Changing nose length must move
@@ -795,6 +849,7 @@ int main(){
     checkShortRides();
     checkRideAlignment();
     checkInstruments();
+    checkCabSightlines();
     checkCorridor();
     checkRouteScenery();
     checkCrossing();

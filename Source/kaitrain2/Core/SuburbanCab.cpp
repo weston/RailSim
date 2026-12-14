@@ -251,34 +251,7 @@ void suburbanCab(Model& m,const Spec& spec){
     controls(m,v,loop);
     stool(m,-spec.nose()-.079,loop);
     // One-handle controller, notched quadrant and polished end caps.
-    V base=v+V{-.27,.728,-.157};
+    V base=v+desk::pivot(spec,0);
     desk::masterStand(m,base,loop?CabSlate:Iron);
-}
-
-Model masterHandle(const Spec& s){
-    if(s.steam())return regulator();
-    Model m;
-    const double span=.156*s.halfWidth()/1.65;
-    m.box(Alloy,{0,0,.063},{.036,.041,.126});
-    m.tube(Seal,{0,-span,.128},{0,span,.128},.032,20);
-    for(int k:{-1,1}){
-        m.tube(Silver,{0,k*span,.128},{0,k*(span+.009),.128},.033,20);
-        m.tube(Rubber,{0,k*span,.128},{0,k*(span+.012),.128},.024,20);
-    }
-    return m;
-}
-
-Frame handleFrame(const Spec& s,const Motion& run,bool rear){
-    if(s.steam())return regulatorPose(s,run);
-    // A visual proxy for a combined controller. Pull for power and
-    // push for braking. Hold the train with the doors open.
-    const double brake=std::max(.66*run.door,-run.acceleration/1.28);
-    const double angle=.524*std::clamp(brake>0.?brake:-run.acceleration/1.08,-1.,1.);
-    const double d=rear?-1.:1.,c=std::cos(angle),a=std::sin(angle);
-    V p=pointerPosition(s,0,rear);
-    p.x-=d*.27;
-    p.y=d*.728*s.halfWidth()/1.65;
-    p.z-=.157;
-    return {p,{d*c,0,-a},{0,d,0},{d*a,0,c}};
 }
 }

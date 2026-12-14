@@ -1,7 +1,7 @@
 #include "Geometry.h"
 #include "CabDetail.h"
 namespace rail {
-namespace {
+namespace desk {
 void legend(Model& m,V at,int label,double width=.061){
     V dy{0,width*.5,0},dz{0,0,width*.171};
     m.decal(Panel,at+dy+dz,at+dy-dz,at-dy-dz,at-dy+dz,
@@ -72,21 +72,21 @@ void ball(Model& m,V center,Surface finish,double radius){
     m.tube(finish,center+V{0,0,.985*radius},center+V{0,0,.989*radius},.157*radius,lathe);
 }
 
-void lever(Model& m,double x,double y,double h,double rake,Surface tip){
-    V stem{x,y,2.484};
+void gate(Model& m,V stem){
     m.box(Alloy,stem,{.258,.112,.012});
     m.box(Rubber,stem+V{0,0,.007},{.228,.029,.005});
-    V top=stem+V{rake,0,h};
+    for(int i=0;i<9;i++)
+        m.box(Seal,stem+V{-.103+.025*i,-.038,.007},{.005,i%4?.014:.024,.001});
+}
+void stick(Model& m,V stem,V tilt,Surface tip){
+    V top=stem+tilt;
     m.tube(Silver,stem,top,.015,14);
     m.tube(Iron,top-V{0,0,.048},top,.028,14);
     ball(m,top,tip,.047);
-    for(int i=0;i<9;i++){
-        double dx=x-.103+.025*i;
-        m.box(Seal,{dx,y-.038,2.491},{.005,i%4?.014:.024,.001});
-    }
 }
 }
 void classicDesk(Model& m,const Spec& spec){
+    using namespace desk;
     const bool first=spec.series==Series::Zero;
     const Surface paint=first?CabTurquoise:spec.series==Series::Bullet100?Iron:Seal;
     double x=-spec.nose(),y=meterOffset(spec);
@@ -136,24 +136,19 @@ void classicDesk(Model& m,const Spec& spec){
     m.box(Rubber,{x+.813,.769,2.479},{.359,.004,.002});
     for(double dx:{.657,.831})for(double dz:{.753,.785})
         m.tube(Silver,{x+dx,dz,2.478},{x+dx,dz,2.481},.007,8);
+    brakeBase(m,V{x+.937,0,2.736}+pivot(spec,1),paint,false);
     if(first){
-        // Brake controller with a polished radial bar and dark end cap.
-        V base{x+.759,.785,2.478};
-        m.tube(Iron,base,base+V{0,0,.059},.078,28);
-        m.tube(paint,base+V{0,0,.059},base+V{0,0,.093},.081,28);
-        V p=base+V{0,0,.054},end=p-V{.027,.238,0};
-        m.tube(Silver,p,end,.021,14);
-        m.tube(Seal,end,end-V{.003,.027,0},.026,14);
-        m.tube(Alloy,base+V{0,0,.092},base+V{0,0,.098},.051,20);
-        lever(m,x+.74,.012,.107,.003,Rubber);
+        const V small{x+.74,.012,2.484};
+        gate(m,small);
+        stick(m,small,{.003,0,.107},Rubber);
     }
-    lever(m,x+.733,-.102,.185,-.043,first?Rubber:Linen);
+    gate(m,V{x+.937,0,2.736}+pivot(spec,0));
     m.box(Silver,{x+.878,y,2.485},{.056,.127,.015});
     m.decal(Panel,{x+.904,y+.061,2.494},{x+.852,y+.061,2.494},
             {x+.852,y-.061,2.494},{x+.904,y-.061,2.494},624./1024.,244./512.,759./1024.,305./512.);
 }
 
-namespace {
+namespace desk {
 // Inside the black instrument surround of a 103. The edges roll over the
 // front plate and continue into the demister shelf under the windscreen.
 void visor(Model& m,Surface finish,V p,double half,double depth,double h){
@@ -200,24 +195,52 @@ void schedule(Model& m,V p,double w){
     m.box(Alloy,p+V{-.078,0,.176},{.014,.105,.029});
     for(int k:{-1,1})screw(m,p+V{-.086,.037*k,.176});
 }
-void stand(Model& m,V p,Surface paint,bool left){
-    // Turned boss and a radial controller. Align the spindle with the
-    // selector plate, including on the offset left-hand driving seats.
-    const double k=left?1:-1;
-    m.tube(paint,p-V{0,0,.319},p,.136,24);
-    m.tube(Iron,p,p+V{0,0,.019},.138,24);
-    m.tube(Alloy,p+V{0,0,.019},p+V{0,0,.026},.117,24);
-    for(int i=0;i<9;i++){
-        double a=(i-4)*.224;
-        m.box(i==0?Carmine:Rubber,p+V{-.098*std::cos(a),.098*std::sin(a),.027},{.01,.009,.003});
-    }
-    V hub=p+V{0,0,.083},tip=hub+V{-.113,-k*.222,0};
-    m.tube(Rubber,p,hub,.059,16);
-    m.tube(Iron,hub,hub+V{0,0,.019},.056,16);
-    m.tube(Alloy,hub+V{0,0,.018},hub+V{0,0,.034},.026,10);
+void crank(Model& m,V hub,bool power){
+    V tip=hub+V{-.061,power?-.221:.221,0};
     m.tube(Silver,hub,tip,.021,12);
-    m.tube(left?Rubber:Oak,(hub+tip)*.5,tip,.03,14);
-    if(left)ball(m,tip,Linen,.034);
+    m.tube(power?Rubber:Oak,(hub+tip)*.5,tip,.03,14);
+    if(power)ball(m,tip,Linen,.034);
+    else {
+        m.tube(Iron,tip,tip+V{-.002,.008,0},.029,14);
+        m.tube(Silver,tip+V{-.002,.008,0},tip+V{-.004,.015,0},.019,14);
+    }
+}
+Model vintageHandle(const Spec& s,int index){
+    Model m;
+    if(s.rotaryHandle(index))crank(m,{},!index);
+    else stick(m,{},{0,0,s.series==Series::JR205?.172:.167},Rubber);
+    return m;
+}
+
+void vintageStands(Model& m,const Spec& s,Surface paint){
+    // Locate each base from the same pivot used to move the handles.
+    // Steam return trailers retain a pair of fixed auxiliary controls.
+    const V datum{.937-s.nose(),0,2.736};
+    for(int j=0;j<2;j++){
+        const bool fixed=s.steam();
+        if(!fixed && !s.rotaryHandle(j)){
+            V slot=datum+pivot(s,j);
+            m.box(paint,slot-V{0,0,.059},{.28,.146,.105});
+            m.box(Iron,slot-V{.135,0,.049},{.021,.154,.087});
+            for(int side:{-1,1})screw(m,slot+V{-.145,side*.048,-.049});
+            gate(m,slot);
+            continue;
+        }
+        const V offset=j?V{.689-.937,-.29,2.677-2.736}:V{.71-.937,1.185,2.682-2.736};
+        const V hub=datum+(fixed?offset:pivot(s,j)),p=hub-V{0,0,.083};
+        m.tube(paint,p-V{0,0,.319},p,.136,24);
+        m.tube(Iron,p,p+V{0,0,.019},.138,24);
+        m.tube(Alloy,p+V{0,0,.019},p+V{0,0,.026},.117,24);
+        for(int i=0;i<9;i++){
+            double a=.27+i*.89/8.;
+            V at{-.098*std::sin(a),(j?1:-1)*.098*std::cos(a),.027};
+            m.box(i==8?Carmine:Rubber,p+at,{.01,.009,.003});
+        }
+        m.tube(Rubber,p,hub,.059,16);
+        m.tube(Iron,hub,hub+V{0,0,.019},.056,16);
+        m.tube(Alloy,hub+V{0,0,.018},hub+V{0,0,.034},.026,10);
+        if(fixed)crank(m,hub,!j);
+    }
 }
 void radio(Model& m,V p){
     m.box(Iron,p,{.222,.339,.161});
@@ -256,8 +279,6 @@ void urbanDesk(Model& m,double x,double y){
     schedule(m,{x+.933,-.164,2.729},.354);
     radio(m,{x+1.035,-.468,2.722});
     desk::callSet(m,{x+.912,1.454,2.507},true);
-    stand(m,{x+.693,.282,2.571},CabGreen,false);
-    lever(m,x+.735,1.118,.172,-.106,Rubber);
     desk::keys(m,{x+.824,.692,2.516},5,true);
     for(int k=0;k<3;k++)rotary(m,{x+.707,.583+.083*k,2.459},k!=2);
 }
@@ -266,6 +287,7 @@ void urbanDesk(Model& m,double x,double y){
 // Older suburban cabs use a narrow cluster with a separate timetable
 // holder. The DD51 puts the two brake gauges to the left of its speed dial.
 void vintageDesk(Model& m,const Spec& spec){
+    using namespace desk;
     auto type=spec.series;
     bool diesel=type==Series::DD51,local=type==Series::KiHa40;
     bool early=type==Series::JNR103;
@@ -274,6 +296,7 @@ void vintageDesk(Model& m,const Spec& spec){
     m.box(paint,{x+1.203,0,2.683},{.388,2.68,.421});
     m.box(paint,{x+1.102,0,2.458},{.779,2.697,.106});
     m.box(Rubber,{x+.727,0,2.466},{.047,2.714,.081});
+    vintageStands(m,spec,paint);
     if(type==Series::JR205){
         m.box(paint,{x+1.266,0,2.939},{.414,2.715,.056});
         m.box(Seal,{x+1.266,0,2.971},{.414,2.715,.01});
@@ -326,7 +349,9 @@ void vintageDesk(Model& m,const Spec& spec){
     }
     if(diesel||local){
         double pos=y-(local?.88:.302);
-        V p{x+.953,pos,2.547};
+        // Raise the tachometer past the top of the brake handle. The
+        // original console's low row would be hidden at maximum travel.
+        V p{x+.953,pos,2.686};
         m.box(Seal,p+V{.057,0,.03},{.096,.223,.242});
         dial(m,p+V{0,0,.057},.081,4);
         for(double sign:{-1.,1.})rotary(m,p+V{0,.049*sign,-.051},false);
@@ -345,8 +370,5 @@ void vintageDesk(Model& m,const Spec& spec){
         m.box(Seal,{x+1.264,v,2.931},{.119,.707,.011});
         for(int i=-5;i<=5;i++)m.box(Iron,{x+1.264,v+.06*i,2.938},{.09,.019,.006});
     }
-    stand(m,{x+.71,diesel?1.341:early||local?1.275:1.185,2.599},paint,true);
-    if(!diesel)stand(m,{x+.689,early||local?.071:-.29,2.594},paint,false);
-    else lever(m,x+.732,.348,.167,-.037,Rubber);
 }
 }

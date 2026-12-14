@@ -131,7 +131,7 @@ static void checkSteamFace(const Spec& s,const Model& body){
     assert((sum*(1./points)-speedDial(s)-V{.007,0,0}).norm()<.0001);
     assert(dialRange(s)==200);
     assert(body.meshes.contains(Hearth) && body.meshes.contains(Copper));
-    assert(movingController(s,Car::Lead) && !movingController(s,Car::Tail));
+    assert(controllerCount(s,Car::Lead)==1 && !controllerCount(s,Car::Tail));
     auto handle=masterHandle(s);checkMesh(handle);
     auto valve=[&](double power,double doors){
         Motion run;

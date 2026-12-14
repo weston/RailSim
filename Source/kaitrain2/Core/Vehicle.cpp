@@ -449,113 +449,31 @@ void cockpit(Model& m,const Spec& spec) {
         seat(m,-spec.nose()-.023,meterOffset(spec));
         return;
     }
-    const bool upstairs=spec.series==Series::VSE || spec.series==Series::GSE;
-    const bool touring=spec.scenic() || spec.series==Series::Sunrise || spec.series==Series::E259;
-    double L=spec.nose(),rise=deskRise(spec);
-    bool vintage=spec.category()==Group::Local || spec.steam() || spec.series==Series::DD51;
-    std::map<Surface,size_t> offsets;
-    for(auto& entry:m.meshes)offsets[entry.first]=entry.second.vertices.size();
-    auto raise=[&](){
-        if(rise!=0)for(auto& pair:m.meshes){
-            auto& vertices=pair.second.vertices;
-            for(size_t i=offsets[pair.first];i<vertices.size();i++)vertices[i].z+=float(rise);
-        }
-    };
-    if(upstairs){
-        m.box(Console,{-L+1.512,0,2.554},{.89,2.408,.351});
-    }else m.box(Console,{-L+1.56,0,1.965},{.96,2.59,1.53});
-    if(spec.category()==Group::Local || (touring && !upstairs)){
-        // Exposed back of the driving desk as seen through the cab glass.
-        double x=-L+2.049;
-        m.box(Shadow,{x,0,2.359},{.031,2.592,.748});
-        for(int i=-1;i<=1;i++){
-            m.box(Console,{x+.02,.846*i,2.38},{.042,.818,.657});
-            for(int j=0;j<8;j++)
-                m.box(Rubber,{x+.044,.846*i,2.427+.03*j},{.014,.626,.014});
-        }
-    }
-    if(vintage){
-        vintageDesk(m,spec);
-        seat(m,-L+.29,meterOffset(spec));
-        raise();
+    if(spec.powerDesk()){
+        desk::freight(m,spec);
+        seat(m,-spec.nose()-.012,meterOffset(spec));
         return;
     }
-    if(touring){
-        // A partition above the vestibule and a pair of driver's headrests
-        // keep the bright ceiling of the saloon out of the windscreen.
-        m.box(Console,{-L-.596,0,3.231},{.094,3.08,.41});
-        m.box(Iron,{-L-.542,0,3.074},{.059,3.094,.069});
-        for(int k:{-1,1}){
-            double y=k*.912;
-            m.box(Console,{-L-.597,k*1.145,2.494},{.112,.802,1.075});
-            m.box(Rubber,{-L-.528,k*1.017,2.629},{.036,.507,.624});
-            m.box(Seal,{-L-.516,k*1.017,2.637},{.034,.454,.565});
-            m.tube(Silver,{-L-.29,y,2.285},{-L-.29,y,2.775},.03,8);
-            m.box(Rubber,{-L-.281,y,2.862},{.126,.43,.241});
-            m.box(Fabric,{-L-.206,y,2.864},{.049,.408,.199});
-            m.box(Rubber,{-L+2.087,k*1.237,2.519},{.027,.08,.432});
+    if(spec.expressDesk()){
+        desk::intercity(m,spec);
+        return;
+    }
+    Model cab;
+    const double L=spec.nose();
+    cab.box(Console,{-L+1.56,0,1.965},{.96,2.59,1.53});
+    if(spec.category()==Group::Local){
+        // Exposed back of the driving desk as seen through the cab glass.
+        double x=-L+2.049;
+        cab.box(Shadow,{x,0,2.359},{.031,2.592,.748});
+        for(int i=-1;i<=1;i++){
+            cab.box(Console,{x+.02,.846*i,2.38},{.042,.818,.657});
+            for(int j=0;j<8;j++)
+                cab.box(Rubber,{x+.044,.846*i,2.427+.03*j},{.014,.626,.014});
         }
     }
-    m.box(Iron,{-L+1.51,0,2.74},{.91,2.45,.089});
-    m.box(Console,{-L+1.14,0,2.68},{.29,2.33,.382});
-    m.box(Rubber,{-L+1.184,0,2.884},{.46,2.39,.031});
-    m.box(Alloy,{-L+.93,0,2.455},{.63,2.42,.042});
-    const V gauge{-L+.937,meterOffset(spec),2.736};
-    roundSpeedometer(m,spec,gauge);
-    for(double y:{-.785,-.267,meterOffset(spec)>.5?.22:.715}){
-        double dx=-L+.973;
-        int monitor=y>0?0:y>-.5?1:2;
-        double u=double(monitor)*.25;
-        auto label=[&](double x,double z,double w,double h,double top,double bottom){
-            m.decal(Panel,{x,y+w,z+h},{x,y+w,z-h},{x,y-w,z-h},{x,y-w,z+h},u+.001,top/512.,u+.249,bottom/512.);
-        };
-        m.box(Seal,{dx+.004,y,2.708},{.065,.467,.303});
-        m.box(Rubber,{dx-.026,y,2.708},{.018,.444,.265});
-        label(dx-.0352,2.708,.205,.115,1,143);
-        for(int side:{-1,1}){
-            m.box(Console,{dx-.039,y+.218*side,2.708},{.016,.016,.257});
-            m.box(Console,{dx-.039,y,2.708+side*.124},{.016,.443,.018});
-            for(int edge:{-1,1}){
-                V screw{dx-.049,y+.218*side,2.708+edge*.125};
-                m.tube(Alloy,screw,screw+V{.003,0,0},.0036,8);
-            }
-        }
-        label(dx-.029,2.527,.199,.019,148,172);
-        for(int j=0;j<5;j++){
-            V key{-L+.851,y+.08*j-.16,2.478};
-            m.tube(Seal,key,key+V{0,0,.009},.029,12);
-            m.tube(Iron,key+V{0,0,.009},key+V{0,0,.021},.024,12);
-            m.tube(j==1?RedLight:j==4?Display:Silver,key+V{0,0,.021},key+V{0,0,.027},.019,12);
-        }
-    }
-    {
-        // Vents, annunciators, recessed edges and an engraved desk plate.
-        for(int i=0;i<14;i++)m.box(Rubber,{-L+.988,-.017,2.562+i*.019},{.019,.071,.007});
-        for(int side:{-1,1}){
-            for(int i=0;i<5;i++){
-                V p{-L+.975,.22+side*.181,2.596+i*.045};
-                m.box(Seal,p,{.037,.043,.034});
-                m.box(i==2?Display:i==3?Yellow:Iron,p-V{.02,0,0},{.01,.03,.017});
-            }
-        }
-        m.box(Seal,{-L+.824,.213,2.481},{.16,.338,.012});
-        m.decal(Panel,{-L+.887,.377,2.488},{-L+.764,.377,2.488},{-L+.764,.05,2.488},{-L+.887,.05,2.488},.001,240./512.,.249,309./512.);
-        m.box(Rubber,{-L+.621,0,2.465},{.057,2.394,.072});
-        m.box(Silver,{-L+.649,0,2.486},{.008,2.386,.009});
-    }
-    for(int k:{-1,1}){
-        double y=k>0 && meterOffset(spec)>.5?1.266:k*1.042;
-        if(y>1.18)m.box(Alloy,{-L+.935,1.224,2.452},{.647,.306,.051});
-        m.box(Seal,{-L+.8,y,2.502},{.32,.19,.08});
-        m.tube(Iron,{-L+.8,y,2.53},{-L+.66,y,2.813},.023);
-        m.tube(Rubber,{-L+.66,y-.102,2.813},{-L+.66,y+.102,2.813},.038);
-    }
-    if(!upstairs)seat(m,-L+.29,0);
-    else{
-        m.box(Fabric,{-L-.25,.56,2.216},{.136,.486,.457});
-        m.box(Rubber,{-L+.047,.56,2.135},{.456,.494,.124});
-    }
-    raise();
+    vintageDesk(cab,spec);
+    seat(cab,-L+.29,meterOffset(spec));
+    m.mount(cab,{{0,0,deskRise(spec)}});
 }
 void pantograph(Model& m,double roof){
     for(int i:{-1,1}){
@@ -1072,7 +990,7 @@ Model buildCar(Spec spec,Car role,CarBuild options){
         if(role==Car::Lead && spec.locomotive())(*doors)[0]=buildDoor(spec);
     }
     if(role==Car::Lead && spec.steam())return buildSteam(spec,movingHandle);
-    if(role==Car::Tail && spec.locomotive() && !(oneWay && spec.series==Series::M250))spec.noseCm=260;
+    if(role==Car::Tail)spec.noseCm=spec.rearNoseCm();
     Model m;
     const bool driving=drivingCab(spec,role,oneWay);
     const bool observation=role==Car::Tail && !driving && !spec.freight();
@@ -1292,8 +1210,8 @@ Model buildCar(Spec spec,Car role,CarBuild options){
         }
     }
     sizeBody(m,spec);
-    if(driving && movingController(spec,role) && !movingHandle)
-        m.mount(masterHandle(spec),handleFrame(spec,Motion{},false));
+    if(driving && !movingHandle)for(int j=0;j<controllerCount(spec,role);j++)
+        m.mount(masterHandle(spec,j),handleFrame(spec,Motion{},false,j));
     if(!spec.conventional())openWheelWells(m,spec);
     if(seats)for(auto& seat:*seats){
         seat.position.y*=spec.halfWidth()/1.65;

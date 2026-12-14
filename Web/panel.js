@@ -7,8 +7,11 @@ export function instrumentPanel(renderer) {
   const panelCanvas = paintPanel(document.createElement('canvas'));
   const instruments = new T.CanvasTexture(panelCanvas);
   const labels = ['code', 'auto', 'cars', 'open', 'freight', 'manifest', 'from', 'to', 'km'];
-  const analogue = new Set(['0', '100', '200', '103', '201', '205', 'KiHa40', 'DD51']);
-  const meterOffset = new T.Vector2(256, 240);
+  const analogue = new Set([
+    '0', '100', '200', '103', '201', '205', 'KiHa40', 'DD51', 'EF210', 'EH500', 'M250', 'Stars',
+    'Rapit', '285',
+  ]);
+  const meterOffset = new T.Vector2(168, 240);
   instruments.colorSpace = T.SRGBColorSpace;
   instruments.flipY = false;
   instruments.anisotropy = 4;
@@ -35,7 +38,7 @@ export function instrumentPanel(renderer) {
       lastReadings.km === readings.km
     ) {
       // The speed pointer moves with the 3D train. Only repaint
-      // the five little dials, and only when one of their inputs changed.
+      // the small gauges, and only when one of their inputs changed.
       if (['speed', 'acceleration', 'open'].some((key) => lastReadings[key] !== readings[key])) {
         if (!meters) {
           const patch = document.createElement('canvas');

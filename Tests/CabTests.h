@@ -1,0 +1,97 @@
+#pragma once
+#include "Geometry.h"
+#include <cassert>
+#include <iostream>
+
+namespace {
+// The web player renders interior trim and body shells double sided.
+// Test the open segment from the driver's eye to the front of the part.
+Surface cabObstruction(const Spec& s,const Model& car,V eye,V target){
+    V ray=target-eye;
+    auto dot=[](V a,V b){return a.x*b.x+a.y*b.y+a.z*b.z;};
+    for(const auto& [surface,mesh]:car.meshes){
+        if(surface==Glazing || material(surface,s).alpha<.5)continue;
+        auto point=[&](size_t i){
+            const auto& v=mesh.vertices[mesh.indices[i]];
+            return V{v.x,v.y,v.z};
+        };
+        for(size_t i=0;i<mesh.indices.size();i+=3){
+            V a=point(i),b=point(i+1),c=point(i+2);
+            if(std::max({a.x,b.x,c.x})<eye.x || std::min({a.x,b.x,c.x})>target.x)continue;
+            V ab=b-a,ac=c-a,h=ray.cross(ac);
+            double det=dot(ab,h);
+            if(std::abs(det)<1.e-10)continue;
+            V diff=eye-a,r=diff.cross(ab);
+            double u=dot(diff,h)/det,v=dot(ray,r)/det;
+            if(u<0 || v<0 || u+v>1.)continue;
+            double t=dot(ac,r)/det;
+            if(t>1.e-6 && t<1.-1.e-6)return surface;
+        }
+    }
+    return Count;
+}
+
+void checkCabSightlines(){
+    for(int i=0;i<fleetSize;i++){
+        Spec s=ridePreset(Series(i));
+        for(int length:{s.minNose(),s.noseCm,s.maxNose()}){
+            s.noseCm=length;
+            const auto shell=buildCar(s,Car::Lead,{.animatedWiper=true,.movingHandle=true});
+            const V eye=driverEye(s,false,true);
+            auto visible=[&](const char* part,V target){
+                assert(target.x>eye.x);
+                auto hit=cabObstruction(s,shell,eye,target);
+                if(hit!=Count)
+                    std::cerr<<s.type().code<<" at "<<length<<" cm, "<<material(hit,s).name
+                             <<" blocks the "<<part<<"\n";
+                assert(hit==Count);
+            };
+            V dial=speedDial(s)-V{.012,0,0};
+            visible("speedometer",dial);
+            for(int k:{-1,1}){
+                if(linearSpeedometer(s)){
+                    visible("scale",dial+V{0,k*.255,0});
+                }else{
+                    visible("dial edge",dial+V{0,k*.09,0});
+                    visible("dial edge",dial+V{0,0,k*.09});
+                }
+            }
+            // Look over the stepped ceiling of the observation lounge.
+            if(s.loft())visible("track",{eye.x+88.,0,0});
+            if(s.steam())continue;
+            if(s.series==Series::DD51 || s.series==Series::KiHa40){
+                V rpm{.932-s.nose(),(meterOffset(s)-(s.series==Series::DD51?.302:.88))*s.halfWidth()/1.65,
+                      2.743+deskRise(s)};
+                for(double a:{-1.28,-.64,0.}){
+                    Model brake;
+                    brake.mount(masterHandle(s,1),handleFrame(s,{.acceleration=a,.door=0.},false,1));
+                    for(double z:{-.045,0.,.045}){
+                        V target=rpm+V{0,0,z};
+                        visible("tachometer",target);
+                        assert(cabObstruction(s,brake,eye,target)==Count);
+                    }
+                }
+            }
+            for(int j=0;j<controllerCount(s,Car::Lead);j++){
+                Frame lever=handleFrame(s,{.acceleration=0.,.door=0.},false,j);
+                if(s.olderDesk() && s.rotaryHandle(j)){
+                    for(double a:{0.,j?-1.28:1.08}){
+                        Frame grip=handleFrame(s,{.acceleration=a,.door=0.},false,j);
+                        visible("controller end",grip.point({-.061,j?.221:-.221,0}));
+                    }
+                    continue;
+                }
+                if(!s.conventional() && j==1){
+                    for(double a:{0.,-.64,-1.28}){
+                        Frame brake=handleFrame(s,{.acceleration=a,.door=0.},false,j);
+                        visible("brake bar",brake.point({0,-.18,0}));
+                    }
+                    continue;
+                }
+                visible("lever shaft",lever.point({0,0,.052}));
+                visible("lever grip",lever.point({0,0,.128}));
+            }
+        }
+    }
+}
+}
