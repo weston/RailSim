@@ -53,6 +53,9 @@ if [[ "$mode" == test-pwa || "$mode" == test-mobile || "$mode" == test-rides || 
     export PLAYWRIGHT_BROWSERS_PATH="$PWD/BuildLocal/playwright"
     node Web/node_modules/playwright-core/cli.js install webkit
 fi
+if [[ "$mode" == profile && "${VIEW:-}" == map ]]; then
+    exec node Web/map-profile.mjs
+fi
 case "$mode" in
     test-offline) node Web/package.mjs && node Web/offline-test.mjs ;;
     build) echo "Browser files in $out" ;;

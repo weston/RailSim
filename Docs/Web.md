@@ -131,6 +131,7 @@ Run from the repository root in Bash on a Mac with Git, Python 3 and curl. The b
 | `Scripts/web.sh test` | Runs the Japan campaign, Midori, driving, rendering and save tests in installed Google Chrome |
 | `Scripts/web.sh profile` | Measures Tokyo departure frame intervals at a verified 2560 × 1440 in Chrome. Set `BROWSER=webkit` for Playwright WebKit, `REPEATS=3` for three fresh launches or `FRAMES=360` to sample six seconds at 60 Hz. JSON and captures go to `BuildLocal`. |
 | `VIEW=rides Scripts/web.sh profile` | Drives the starter E233 from Tokyo to Yokohama. Measures the driver, fly, bridge and arrival views separately at 1440p. Set `TOUCH=1 BROWSER=webkit` to run with a 390 × 844 touch viewport. |
+| `VIEW=map Scripts/web.sh profile` | Measures startup requests, dragging and zooming for the starter route and all 51 routes. Saves PNGs and frame intervals to `BuildLocal`. Set `TOUCH=1` for phone size or `TOUCH=tablet` for tablet size and `BROWSER=webkit` to test WebKit. |
 | `VIEW=seto REPEATS=2 Scripts/web.sh profile` | Runs a 285 from the northern approach of the Great Seto Bridge through both shipping lanes and into Shikoku. |
 | `VIEW=winter REPEATS=2 Scripts/web.sh profile` | Runs the C11 across the Kushiro River and through the marsh at 1×, 8×, 32× and 96×. |
 | `BROWSER=webkit Scripts/web.sh test` | Downloads Playwright WebKit locally and runs the same tests |
