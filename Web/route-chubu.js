@@ -1,0 +1,63 @@
+export const chubu = {
+  17: { // Joetsu. Ski ropeway above the Yuzawa exit, rice country below.
+    focus:.45,
+    bends:[[15,6,15],[25,-3,23],[38,-3,8],[47,7,-14],[57,-4,-17],[72,1,0],[84,3,5]],
+    places:[[0,'town'],[10,'cut'],[17,'tunnel'],[37,'alpine'],[51,'snowFence'],[59,'fields'],[73,'river'],[81,'highTown'],[92,'town']],
+    sights:[[15,'boreHood'],[47,'ropeway'],[54,'shed'],[66,'polyhouse',1],[84,'flyover']],
+  },
+  18: { // Usui. Gain height beneath the disused brick railway.
+    focus:.24, bearing:179,
+    bends:[[16,-6,18],[25,4,25],[41,9,22],[56,-4,14],[66,-6,-12],[78,3,-17],[88,5,0]],
+    places:[[0,'town'],[9,'village'],[19,'oldPass'],[33,'tunnel'],[49,'larches'],[63,'cut'],[71,'fields'],[82,'homes'],[92,'town']],
+    sights:[[27,'brickArches'],[56,'mountainHotel',-1],[75,'windbreak',1]],
+    meet:[73,'E7'],
+  },
+  19: { // Itoigawa. Steep coastal walls and tunnels before the Kurobe.
+    focus:.79, bearing:-94,
+    bends:[[16,8,16],[29,-5,-12],[40,-9,-8],[51,4,9],[63,-6,-14],[72,0,0],[82,0,0],[89,5,4]],
+    places:[[0,'town'],[10,'cut'],[15,'tunnel'],[25,'headland'],[32,'tunnel'],[38,'headland'],[48,'tunnel'],[58,'cedars'],[69,'kurobe'],[83,'fields'],[92,'town']],
+    sights:[[29,'seaRocks',-1],[43,'breakwater',-1],[63,'timberStacks',1],[87,'windbreak',-1]],
+  },
+  20: { // Bright rows of tulips and scattered farmsteads of the Tonami plain.
+    focus:.52,
+    bends:[[19,-4,8],[33,5,0],[43,5,0],[57,-7,5],[72,-2,-4],[83,3,0]],
+    places:[[0,'town'],[10,'highTown'],[22,'river'],[31,'tulips'],[58,'fields'],[70,'stationCourt'],[90,'city']],
+    sights:[[16,'flyover'],[40,'farmstead',-1],[51,'farmstead',1],[65,'windbreak',-1],[82,'tsuzumi',-1]],
+  },
+  21: { // Fukui Station dinosaur plaza, farmland and the Shin-Hokuriku tunnel.
+    focus:.54,
+    bends:[[15,5,-3],[27,-6,8],[43,-4,2],[56,7,0],[68,2,14],[82,-3,-11],[90,-2,-6]],
+    places:[[0,'city'],[11,'fields'],[22,'cut'],[30,'river'],[39,'dinosaurPark'],[56,'fields'],[65,'cut'],[71,'tunnel'],[87,'depot'],[94,'town']],
+    sights:[[16,'polyhouse',1],[42,'raptor',-1],[51,'longNeck',-1],[68,'boreHood'],[90,'trainshed',-1]],
+  },
+  22: { // Kosei. Descend to Lake Biwa, swing past a gate in the shallows.
+    focus:.48,
+    bends:[[16,-7,13],[27,12,-14],[41,-9,-12],[50,0,0],[61,0,0],[70,11,7],[81,-8,-8]],
+    places:[[0,'town'],[10,'cut'],[17,'tunnel'],[27,'lakeside'],[46,'lakeDeck'],[57,'lakeside'],[71,'forest'],[81,'temple'],[92,'city']],
+    sights:[[32,'regatta',1],[41,'pineRock',1],[52,'waterGate',-1],[64,'regatta',1],[85,'pagoda',1]],
+  },
+  23: { // Yatsugatake foothills, Lake Suwa and the black keep at Matsumoto.
+    focus:.21, bearing:135,
+    bends:[[19,10,19],[33,-7,15],[47,-13,-22],[59,8,-7],[71,-5,4],[85,6,-3]],
+    places:[[0,'town'],[9,'glassFarms'],[25,'gorge'],[36,'tunnel'],[47,'suwa'],[65,'village'],[70,'moat'],[91,'town']],
+    sights:[[16,'polyhouse',-1],[29,'redArch',-1],[54,'regatta',1],[60,'geyser',1],[85,'crowCastle',-1]],
+  },
+  24: { // Shinonoi. Descending view over the Obasute terraces and siding.
+    focus:.78,
+    bends:[[18,9,17],[30,-12,24],[46,13,-6],[61,-7,-23],[74,-10,-17],[86,8,-3]],
+    places:[[0,'town'],[11,'forest'],[23,'tunnel'],[36,'terraces'],[60,'overlook'],[69,'terraces'],[80,'fields'],[91,'town']],
+    sights:[[17,'shed'],[49,'paddyHut',-1],[64,'switchback',-1],[73,'paddyHut',-1],[85,'windbreak',1]],
+  },
+  25: { // The Shinano. Follow the Kiso through post towns and granite narrows.
+    focus:.45,
+    bends:[[13,-8,14],[25,12,-8],[36,-11,-15],[47,9,-1],[59,-14,-12],[71,6,-7],[82,9,5],[90,-5,-2]],
+    places:[[0,'town'],[9,'cedars'],[16,'postTown'],[28,'tunnel'],[37,'narrows'],[50,'river'],[57,'narrows'],[70,'cut'],[76,'postTown'],[86,'highTown'],[94,'city']],
+    sights:[[13,'timberStacks',-1],[24,'torii',1],[46,'rapids',-1],[62,'granite',-1],[67,'timberWalk'],[91,'footbridge']],
+  },
+  26: { // Tokaido local. Bentenjima, raft farms and the Toyohashi motor port.
+    focus:.47,
+    bends:[[17,5,6],[31,-9,-8],[43,1,0],[58,1,0],[71,-10,5],[83,7,-6]],
+    places:[[0,'town'],[9,'tea'],[21,'village'],[30,'pools'],[40,'hamana'],[60,'fishing'],[69,'carPort'],[81,'highTown'],[94,'city']],
+    sights:[[16,'teaHouse',1],[36,'rafts',-1],[48,'bentenjima',1],[56,'rafts',-1],[64,'boats',1],[75,'carShip',1],[86,'flyover']],
+  },
+};

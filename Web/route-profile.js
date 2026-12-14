@@ -13,8 +13,28 @@ const street = 1,
   coast = 9,
   gorge = 10,
   elevated = 11,
-  shore = 12;
+  shore = 12,
+  ravine = 13,
+  paddies = 14;
 const lands = {
+  alpine: [hill, grass],
+  oldPass: [hill, gorge],
+  larches: [grass],
+  kurobe: [grass],
+  tulips: [grass],
+  stationCourt: [yard],
+  dinosaurPark: [grass],
+  lakeside: [coast, hill],
+  lakeDeck: [grass],
+  glassFarms: [grass],
+  suwa: [coast, grass],
+  moat: [grass, canal],
+  terraces: [hill, paddies],
+  overlook: [hill, grass],
+  postTown: [grass],
+  narrows: [hill, ravine],
+  hamana: [grass],
+  carPort: [coast, yard],
   onuma: [coast],
   steelPort: [coast, yard],
   grain: [grass],
@@ -72,7 +92,18 @@ const lands = {
   windCoast: [grass, coast],
   seikan: [hill],
 };
-const structure = { river: 1, tama: 1, redTruss: 1, vermilion: 1, tunnel: 2, seikan: 2, seto: 4 };
+const structure = {
+  kurobe: 1,
+  lakeDeck: 1,
+  hamana: 1,
+  river: 1,
+  tama: 1,
+  redTruss: 1,
+  vermilion: 1,
+  tunnel: 2,
+  seikan: 2,
+  seto: 4,
+};
 
 // Ease from a flat tangent long enough for the platform at either end.
 // Cap peak curvature (1.5 times the mean for smoothstep) on very short

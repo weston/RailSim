@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { islandMesh, cropMesh } from './wayside-land.js';
+import { islandMesh, cropMesh, graniteMesh } from './wayside-land.js';
 
 // The route root uses metres, X along the railway, Y to the left and Z up.
 // Road frames come from the same C++ spline that places wheels and sleepers.
@@ -105,6 +105,7 @@ export function waysideKit(woods) {
     drum: new T.CylinderGeometry(1, 1, 1, 14).rotateX(Math.PI / 2),
     rocky: islandMesh(),
     crop: cropMesh(),
+    granite: graniteMesh(),
   };
   for (const geo of Object.values(shapes))
     if (!geo.attributes.color)
@@ -199,7 +200,7 @@ export function waysideKit(woods) {
       const batches = [];
       let bins;
       function batch(parent) {
-        bins = { box: [], oval: [], drum: [], rocky: [], crop: [] };
+        bins = { box: [], oval: [], drum: [], rocky: [], crop: [], granite: [] };
         batches.push([parent, bins]);
       }
       batch(group);
@@ -238,6 +239,12 @@ export function waysideKit(woods) {
         centre(s) {
           const origin = plot.at(s);
           return shift.tracks === 2 ? origin.offset(0, 6, 0) : origin;
+        },
+        // A slanted overpass or sloping cable faces the outbound
+        // direction, irrespective of which train is looking at it.
+        canonical(s) {
+          const pair = plot.centre(s);
+          return direction > 0 ? pair : pair.offset(0, 0, 0, Math.PI);
         },
         moving(anchor, build, update) {
           const parent = bins;

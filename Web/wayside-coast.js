@@ -145,3 +145,17 @@ export function regatta(p, s, side) {
   for (let i = -1; i <= 1; i++)
     sailboat(p.at(s + i * 43, side * (i === 0 ? 48 : 108 + i * 18), sea, 0.19 + i * 0.49), i === 0 ? 1.4 : 1);
 }
+
+export function palm(f, h = 10) {
+  const r = f.plot.random;
+  f.beam(0, 0, -0.3, 0.68, 0, h, 0.41, 0x846247, 0.39);
+  for (let i = 1; i < 11; i++) f.drum(0.06 * i, 0, (h * i) / 11, 0.29, 0.16, 0x664729);
+  for (let j = 0; j < 11; j++) {
+    const g = f.offset(0.68, 0, h, j * 2.4);
+    const z = 0.5 + 1.06 * r(),
+      length = 3.4 + r() * 1.51;
+    const green = [0x427437, 0x647d32, 0x334d30][j % 3];
+    g.beam(0, 0, 0, 1.67, 0, z, 0.39, green, 0.18);
+    g.beam(1.44, 0, z, length, 0, z - 0.91 - r() * 1.21, 0.91, green, 0.16);
+  }
+}

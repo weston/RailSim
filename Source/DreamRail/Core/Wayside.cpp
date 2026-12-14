@@ -12,7 +12,7 @@ double easing(double t){
     return t*t*(3.-2.*t);
 }
 Land land(const Survey& v,int side){return side>0?v.leftBank:v.rightBank;}
-bool water(Land kind){return kind==Land::Canal||kind==Land::Coast||kind==Land::Gorge;}
+bool hasWater(Land kind){return kind==Land::Canal||kind==Land::Coast||kind==Land::Gorge||kind==Land::Ravine;}
 
 // At either end of the two-level bridge the sea wraps behind the abutment.
 // The coast fans out to meet the next level plot over one streaming cell.
@@ -28,6 +28,9 @@ V edge(const Corridor& line,int segment,int side,double s,const Frame& f,double 
     const Land kind=land(line.section(segment),side);
     const double pad=side>0&&line.tracks==2?12.:0.;
     const double u=s-160.*segment;
+    const double width=std::min(68.,19.+d*.31);
+    const double fade=(land(line.section(segment-1),side)==kind?1.:easing(u/width))*
+                      (land(line.section(segment+1),side)==kind?1.:easing((160.-u)/width));
     const double x=line.chainage(s);
     const int bank=line.returning?-side:side;
     const double wave=std::sin(x*.017+bank*.7)+.36*std::cos(x*.033+d*.063)+.22*std::sin(x*.13+bank*d);
@@ -43,16 +46,16 @@ V edge(const Corridor& line,int segment,int side,double s,const Frame& f,double 
         z+=easing((d-7.5)/9.)*(8.+wave*1.4)+easing((d-14.)/95.)*(22.+wave*7.);
     }else if(kind==Land::Hill){
         z+=easing((d-10.)/41.)*(15.+wave*3.6)+easing((d-37.)/128.)*(31.+wave*13.);
-    }else if(kind==Land::Terrace){
+    }else if(kind==Land::Terrace||kind==Land::Paddies){
         z-=easing((d-7.5)/8.5)*2.7+easing((d-34.)/15.)*3.6+easing((d-76.)/38.)*5.2;
         z+=easing((d-170.)/220.)*(28.+wave*9.);
     }else if(kind==Land::Canal){
         z-=easing((d-10.)/2.)*(1.-easing((d-34.)/15.))*3.8;
     }else if(kind==Land::Coast){
         z-=easing((d-7.5)/8.5)*6.6;
-    }else if(kind==Land::Gorge){
-        z-=easing((d-7.5)/15.5)*14.;
-        z+=easing((d-49.)/27.)*(26.+wave*6.)+easing((d-76.)/96.)*(51.+wave*13.);
+    }else if(kind==Land::Gorge||kind==Land::Ravine){
+        z-=kind==Land::Gorge?easing((d-7.5)/15.5)*14.:easing((d-7.5)/8.5)*7.06;
+        z+=fade*(easing((d-49.)/27.)*(26.+wave*6.)+easing((d-76.)/96.)*(51.+wave*13.));
     }else if(kind==Land::Elevated){
         z-=easing((d-5.4)/2.1)*9.;
     }else if(kind==Land::Grass){
@@ -60,10 +63,7 @@ V edge(const Corridor& line,int segment,int side,double s,const Frame& f,double 
     }
     // At the mouth of a cutting taper into the next plot. At a pier
     // or quay a retaining wall, not a ramp of water, closes the edge.
-    if(!water(kind)&&kind!=Land::Elevated&&kind!=Land::Shore){
-        const double width=std::min(68.,19.+d*.31);
-        const double fade=(land(line.section(segment-1),side)==kind?1.:easing(u/width))*
-                          (land(line.section(segment+1),side)==kind?1.:easing((160.-u)/width));
+    if(!hasWater(kind)&&kind!=Land::Elevated&&kind!=Land::Shore&&kind!=Land::Paddies){
         z=-.94+(z+.94)*fade;
     }
     return p+V{0,0,z};
@@ -75,10 +75,14 @@ Surface cover(Land kind,double d){
     case Land::Yard:return Concrete;
     case Land::Cutting:return d<7.5?Gravel:d<12.?Headwall:d<16.?Bank:d<114.?Pine:Moss;
     case Land::Hill:return d<10.?Grass:d<23.?Bank:d<114.?Pine:Moss;
+    case Land::Paddies:
+        if(d==16.||d==23.||d==49.||d==114.)return Water;
+        [[fallthrough]];
     case Land::Terrace:return d==7.5||d==10.||d==12.||d==34.||d==76.?Bank:d>=172.?Moss:Grass;
     case Land::Canal:return d==10.||d==34.?Pier:d<10.?Concrete:d<34.?Water:Grass;
     case Land::Coast:return d<10.?Concrete:d<16.?Bank:Water;
     case Land::Gorge:return d<7.5?Grass:d<23.?Bank:d<49.?Water:d<76.?Bank:d<172.?Pine:Moss;
+    case Land::Ravine:return d<7.5?Grass:d<16.?Bank:d<49.?Water:d<76.?Bank:d<172.?Pine:Moss;
     default:return Grass;
     }
 }
@@ -110,10 +114,15 @@ void bank(Model& m,const Corridor& line,int segment,int side,double s,const Fram
             surface=d>shelf-4.?Bank:d>16.?Pine:Grass;
         }
         m.quad(surface,prev,next,v,u);
-        if(water(kind)||kind==Land::Elevated){
+        if(hasWater(kind)||kind==Land::Elevated||kind==Land::Paddies){
             auto close=[&](int neighbor,V l,V r){
                 if(land(line.section(neighbor),side)==kind)return;
-                const double z=(neighbor<segment?a:b).origin.z-.94;
+                const double at=line.section(neighbor).structure==1?-8.:-.94;
+                const double z=(neighbor<segment?a:b).origin.z+at;
+                // quad computes its face normal at the first corner.
+                // Use the open end of a wedge, skip an already closed seam.
+                if(std::abs(r.z-z)>std::abs(l.z-z))std::swap(l,r);
+                if(std::abs(l.z-z)<.0001)return;
                 m.quad(kind==Land::Canal?Pier:Bank,l,r,{r.x,r.y,z},{l.x,l.y,z});
             };
             if(s==segment*160.)close(segment-1,prev,u);
@@ -175,7 +184,15 @@ void buildOpenBridge(Model& m,const Corridor& line,int segment){
         auto abutment=[&](double x,int side){
             if(line.section(segment+side).structure==line.section(segment).structure)return;
             const auto f=track(x,&line);
-            if(!sea)fill(Bank,f.origin+V{0,0,-.92},f.origin+V{-side*8.,0,water-.4});
+            if(!sea){
+                // Where the deck follows a bank, continue the inlet
+                // instead of raising a straight wall across the water.
+                const auto next=line.section(segment+side);
+                const double lo=hasWater(next.rightBank)?-5.4:-920.;
+                const double hi=hasWater(next.leftBank)?17.4:920.;
+                m.quad(Bank,f.point({0,lo,-.92}),f.point({0,hi,-.92}),
+                    f.point({-side*8.,hi,water-.4}),f.point({-side*8.,lo,water-.4}));
+            }
             m.beam(Pier,f.point({0,-6,water*.5-1.2}),f.point({0,18,water*.5-1.2}),3.,-water);
         };
         if(i==0)abutment(s,-1);

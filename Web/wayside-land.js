@@ -80,3 +80,19 @@ export function cropMesh() {
   mesh.computeVertexNormals();
   return mesh;
 }
+
+// Large, split granite blocks have a few broad planes with chipped edges.
+// Vary their orientation and size at each bank rather than adding meshes.
+export function graniteMesh() {
+  const rock = new T.DodecahedronGeometry(1, 0);
+  const v = rock.attributes.position;
+  const base = (x) => Math.sign(x) * Math.abs(x) ** 0.58;
+  for (let j = 0; j < v.count; j++) {
+    const x = v.getX(j),
+      y = v.getY(j),
+      z = v.getZ(j);
+    v.setXYZ(j, base(x) + 0.13 * z, base(y) + 0.11 * x, base(z) + 0.081 * Math.sin(7 * x + 5 * y));
+  }
+  rock.computeVertexNormals();
+  return rock;
+}

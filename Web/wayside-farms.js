@@ -35,8 +35,16 @@ export function produce(p, kind) {
       for (let k = 0; k < 9; k++) {
         const x = (k - 4) * 1.59;
         f.box(x, 0, 0.28, 1.19, 37.1, 0.46, leaf);
-        for (const d of [-1, 1])
-          f.beam(x + d * 0.32, 0, 0.26, x + d * 0.59, 0, 0.82, 37, tone, flower ? 0.75 : 0.22);
+        if (flower) {
+          f.box(x, 0, 0.67, 1.13, 36.1, 0.28, tone);
+          if (!p.compact || k % 2 === 0)
+            for (let q = 0; q < 5; q++) {
+              const a = x + 0.81 * (p.random() - 0.5),
+                b = side * (-18.5 + 1.31 * p.random());
+              f.drum(a, b, 0.41, 0.038, 0.85, leaf);
+              f.oval(a, b, 0.86, 0.18, 0.19, 0.22, tone);
+            }
+        } else for (const d of [-1, 1]) f.beam(x + d * 0.32, 0, 0.26, x + d * 0.59, 0, 0.82, 37, tone, 0.22);
       }
     }
     grove(p, side, 91);

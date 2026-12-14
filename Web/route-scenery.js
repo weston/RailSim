@@ -1,3 +1,4 @@
+import { chubu } from './route-chubu.js';
 import { north } from './route-north.js';
 
 // Locations are percentages from the first named station in routes.js.
@@ -5,6 +6,7 @@ import { north } from './route-north.js';
 // The repeated heading of a straight deck is intentional. A heading or a
 // grade changes gradually over the *whole* interval between adjacent marks.
 export const journeys = {
+  ...chubu,
   ...north,
   0: { // Through Nozomi. Tea rows and frost fans, the Fuji River, then Kansai.
     focus: .14, bearing:199,
