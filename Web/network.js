@@ -9,6 +9,7 @@ import {
   connectionsWaiting,
 } from './capacity.js';
 import { circuits, itinerary } from './patterns.js';
+import { assignStops, journeys, nextStop, quotePath, validLinear } from './through.js';
 import { survey } from './survey.js';
 import { timetable, addDemand, boardConnections, unload } from './traffic.js';
 import {
@@ -338,10 +339,23 @@ export class Network {
       this.routes,
     );
   }
-  // A schedule change cancels a partial leg without paying for it.
+  routeTrain(home, t, ids, reverse = false) {
+    const q = quotePath(this, home, t, ids, reverse);
+    if (!q?.ok || !this.pay(q.cash, q.rail)) return false;
+    for (const work of q.works) {
+      const l = work.build ? this.openTrack(this.routes[work.id]) : this.byId.get(work.id);
+      if (work.build) l.trackOnly = true;
+      if (work.extension) l.extended = true;
+    }
+    assignStops(this, t, q.legs);
+    this.checkGoals();
+    return true;
+  }
+  // Switching between loops and shuttles cancels a partial leg without paying for it.
   // Everyone aboard re-enters the correct directional queue first.
   schedule(l, t, ids, reverse = false) {
     if (this.byId.get(l.id) !== l || !l.fleet.includes(t) || t.next !== null) return false;
+    if (t.stops) return ids === null && this.routeTrain(l, t, [l.id]);
     const loop = ids === null ? null : itinerary(ids, reverse, this.routes);
     if (
       ids !== null &&
@@ -417,9 +431,9 @@ export class Network {
       l.fleet.forEach((t, i) => {
         const other = this.models[t.next ?? t.model];
         if ((l.id === r.id && i === slot) || other.freight !== m.freight) return;
-        if (t.loop) {
-          const leg = t.loop.find((v) => v.id === r.id);
-          if (leg) share[+leg.reverse] += (DAY * other.capacity) / this.cycleTime(t);
+        if (journeys(t)) {
+          for (const leg of journeys(t))
+            if (leg.id === r.id) share[+leg.reverse] += (DAY * other.capacity) / this.cycleTime(t);
         } else if (l.id === r.id) {
           const seats = (other.capacity * DAY) / this.service(r, other, fare).duration;
           share[0] += seats / 2;
@@ -439,7 +453,7 @@ export class Network {
     };
   }
   cycleTime(t) {
-    return t.loop.reduce(
+    return journeys(t).reduce(
       (sum, leg) => sum + this.service(this.routes[leg.id], this.models[t.model], 1).duration,
       0,
     );
@@ -461,7 +475,7 @@ export class Network {
       reason = 'No track available';
     else if (l && !signal && slot >= dispatch.limit(l))
       reason = l.signals < 2 ? 'Upgrade signals first' : 'Fleet full';
-    else if (old?.loop) reason = 'Switch back to shuttle first';
+    else if (old && journeys(old)) reason = 'Switch back to shuttle first';
     else if (old?.next != null) reason = 'Train exchange pending';
     else if (old?.model === model) reason = 'Already in service';
     return {
@@ -475,18 +489,20 @@ export class Network {
       ok: !reason && (this.creative || (cash <= this.s.cash && rail <= this.s.rail)),
     };
   }
+  openTrack(r) {
+    const l = line(r);
+    for (const name of [r.a, r.b]) this.s.towns[name].growth += 1200;
+    this.lines.push(l);
+    this.reindex();
+    return l;
+  }
   order(id, model, slot = 0, includeSignals = false) {
     const r = this.routes[id];
     if (!r || !this.models[model] || !Number.isInteger(id) || !Number.isInteger(model)) return false;
     const q = this.quote(r, model, slot, includeSignals);
     if (!q.ok || !this.pay(q.cash, q.rail)) return false;
-    let l = this.byId.get(id);
-    if (!l) {
-      l = line(r);
-      for (const name of [r.a, r.b]) this.s.towns[name].growth += 1200;
-      this.lines.push(l);
-      this.reindex();
-    }
+    const l = this.byId.get(id) ?? this.openTrack(r);
+    delete l.trackOnly;
     if (q.extension) l.extended = true;
     if (q.signal) l.signals = q.signal.level;
     if (l.fleet[slot]) l.fleet[slot].next = model;
@@ -523,7 +539,7 @@ export class Network {
     this.dispatch(t);
   }
   // Single-line blocks and station slots are shared by every shuttle and
-  // visiting loop. A waiting train owns no load, revenue or block.
+  // visiting service. Waiting trains retain only through bookings.
   release(t) {
     delete t.precise;
     delete t.speed;
@@ -567,14 +583,13 @@ export class Network {
     delete t.speed;
     t.waiting = false;
     t.ticks = 0;
-    t.through = {};
-    t.load = 0;
-    if (Object.keys(m.freight ? origin.depot : origin.wait).length)
+    const vacant = m.capacity - t.load;
+    if (vacant && Object.keys(m.freight ? origin.depot : origin.wait).length)
       boardConnections(
         this,
         t,
         from,
-        Math.max(Math.floor(m.capacity * 0.4), m.capacity - Math.floor(queue[+m.freight])),
+        Math.max(Math.floor(vacant * 0.4), vacant - Math.floor(queue[+m.freight])),
       );
     const local = Math.min(m.capacity - t.load, Math.floor(queue[+m.freight]));
     t.load += local;
@@ -612,7 +627,9 @@ export class Network {
     this.record('span', Math.round(m.length * 10) / 10, t);
     this.record('distance', r.km, t);
     arrived(this, leg, freight, t);
-    const final = unload(this, t, to);
+    const next = nextStop(t),
+      staying = {};
+    const final = unload(this, t, to, next, staying);
     if (freight)
       s.rail += Math.floor((s.tonnes + final) / supplyTonnes) - Math.floor(s.tonnes / supplyTonnes);
     s[field] += final;
@@ -630,10 +647,10 @@ export class Network {
       dest.delivered += final;
       if (last < industrialLevel(dest)) this.events.push(to + ' expanded · +12% base outbound freight');
     }
-    if (t.loop) {
-      const next = t.loop[(t.loop.findIndex((v) => v.id === t.edge) + 1) % t.loop.length];
+    if (next) {
       t.edge = next.id;
       t.reverse = next.reverse;
+      if (t.change) assignStops(this, t, t.change);
     } else t.reverse = !t.reverse;
     if (t.next !== null) {
       t.model = t.next;
@@ -642,6 +659,8 @@ export class Network {
       this.table = null;
     }
     this.release(t);
+    t.through = staying;
+    t.load = Object.values(staying).reduce((a, b) => a + b, 0);
     if (!slots) {
       // Cab driving can finish earlier or later than the estimated schedule.
       t.ready = s.clock + (t.wear === 0 ? 2 : 0);
@@ -854,7 +873,7 @@ export class Network {
           !Array.isArray(l.fleet) ||
           ![0, 1, 2].includes(l.signals) ||
           ![0, 1, 2].includes(l.priority) ||
-          l.fleet.length < 1 ||
+          (l.fleet.length === 0 ? l.trackOnly !== true || l.id === 0 : l.trackOnly !== undefined) ||
           l.fleet.length > dispatch.limit(l)
         )
           return false;
@@ -882,7 +901,11 @@ export class Network {
             Array.isArray(t.through) ||
             Object.entries(t.through).some(([k, v]) => !Object.hasOwn(cities, k) || !nat(v)) ||
             Object.values(t.through).reduce((a, b) => a + b, 0) > t.load ||
-            (t.waiting && (t.load || t.pay || t.cost || t.ticks)) ||
+            (t.waiting &&
+              (t.load !== Object.values(t.through).reduce((a, b) => a + b, 0) ||
+                t.pay ||
+                t.cost ||
+                t.ticks)) ||
             (t.speed !== undefined &&
               (!Number.isFinite(t.speed) || t.speed < 0 || t.speed > 600 || t.precise === undefined)) ||
             (t.precise !== undefined &&
@@ -898,6 +921,21 @@ export class Network {
             t.load > this.models[t.model].capacity
           )
             return false;
+          if (t.stops !== undefined) {
+            const validate = (legs) =>
+              validLinear(legs, l, s.lines, routes, this.models[t.model], this.compatible);
+            if (
+              t.loop !== null ||
+              t.next !== null ||
+              !validate(t.stops) ||
+              t.stops.length < 4 ||
+              !t.stops.some((v) => v.id === t.edge && v.reverse === t.reverse) ||
+              (t.change !== undefined && (!validate(t.change) || t.change.some((v) => v.id === t.edge)))
+            )
+              return false;
+            continue;
+          }
+          if (t.change !== undefined) return false;
           if (t.loop === null) {
             if (t.edge !== l.id) return false;
           } else {

@@ -81,6 +81,7 @@ export function createAtlas(canvas, game, pick) {
     highlight = [],
     selection = null;
   let layer = 'lines',
+    stops = null,
     drawing = null,
     mode = 'map',
     lastBin = -1,
@@ -290,6 +291,18 @@ export function createAtlas(canvas, game, pick) {
   function track(r) {
     const points = r.path.map(xy),
       l = game.byId.get(r.id);
+    if (stops && !highlight.includes(r.id)) {
+      const offer = stops.offers.some((o) => o.id === r.id);
+      if (offer || l) {
+        path(points);
+        if (offer) {
+          lines.push({ r, path: points });
+          stroke(night, 9);
+          stroke(mint, 5, [8, 5]);
+        } else stroke('#d6f3fa59', 3);
+      }
+      return;
+    }
     const connected = game.connected(r),
       emph = active(r);
     const visible =
@@ -326,6 +339,13 @@ export function createAtlas(canvas, game, pick) {
     }
   }
   function stationStyle(name) {
+    if (stops)
+      return {
+        owned: false,
+        star: false,
+        active: stops.names.includes(name),
+        future: stops.offers.some((o) => o.to === name),
+      };
     const owned = game.hubs.has(name),
       star = destinations.includes(name),
       active =
@@ -340,7 +360,18 @@ export function createAtlas(canvas, game, pick) {
     const p = xy(cities[name]),
       { owned, star, active, future } = stationStyle(name);
     if (p[0] < -15 || p[0] > w + 15 || p[1] < -15 || p[1] > h + 15) return;
+    if (stops && !active && !future) return;
     spots.push({ name, p });
+    if (stops) {
+      const ink = future ? mint : gold;
+      circle(p, 20, ink + '42');
+      circle(p, 13, ink, night, 2.5);
+      g.textAlign = 'center';
+      g.fillStyle = night;
+      g.font = '800 ' + (future ? 20 : 14) + 'px system-ui';
+      g.fillText(future ? '+' : String(stops.names.indexOf(name) + 1), p[0], p[1] + (future ? 7 : 5));
+      return;
+    }
     if (active || owned || star || future) {
       const color = active ? gold : owned ? mint : star ? gold : '#ffffff',
         size = z > 2 ? 9 : 6;
@@ -356,17 +387,18 @@ export function createAtlas(canvas, game, pick) {
   }
   function label(name) {
     const { owned, star, active, future } = stationStyle(name);
+    if (stops && !active && !future) return;
     const [x, y] = xy(cities[name]);
     if (x < 0 || x > w || y < 0 || y > h) return;
-    const featured = active || star || owned;
+    const featured = active || star || owned || (stops && future);
     if (!featured && !future && z < 1.8 && !priority.includes(name)) return;
-    const big = featured && z >= 2.2 && h > 216;
+    const big = featured && (stops || z >= 2.2) && h > 182;
     const size = (big ? 16 : featured ? 14 : z > 2 ? 13 : 12) - (w < 530 ? 1 : 0);
     g.font = (featured ? '750 ' : '650 ') + size + 'px system-ui';
     const width = g.measureText(name).width + (big ? 24 : 6),
       height = big ? 32 : size + 6;
     const side = x > w * 0.68 ? -1 : 1;
-    const gap = height / 2 + (big ? 16 : 7);
+    const gap = height / 2 + (stops ? 20 : big ? 16 : 7);
     const offsets = big
       ? [
           [0, -1],
@@ -409,7 +441,7 @@ export function createAtlas(canvas, game, pick) {
       )
         continue;
       labels.push({ a, b, width, height, name });
-      const ink = active || star ? gold : owned ? mint : '#fff';
+      const ink = active || star ? gold : owned || stops ? mint : '#fff';
       g.textAlign = 'center';
       if (big) {
         g.beginPath();
@@ -459,6 +491,7 @@ export function createAtlas(canvas, game, pick) {
     const all = Object.keys(cities);
     all.forEach(spot);
     const keyNames = [
+      ...(stops?.offers.map((o) => o.to) ?? []),
       origin,
       selection?.a,
       selection?.b,
@@ -594,8 +627,15 @@ export function createAtlas(canvas, game, pick) {
     }
     if (!drawing && mode === 'map') trains.push({ p: loc, r: big ? 23 : 10, home: l.id, slot });
   }
-  function draw(r, fraction, city, highlighted, view = 'map', selectedSlot = -1) {
-    if (highlight.join() !== highlighted.join() || mode !== view || origin !== city || selection !== r) {
+  function draw(r, fraction, city, highlighted, view = 'map', selectedSlot = -1, edit = null) {
+    if (
+      stops !== edit ||
+      highlight.join() !== highlighted.join() ||
+      mode !== view ||
+      origin !== city ||
+      selection !== r
+    ) {
+      stops = edit;
       highlight = highlighted;
       mode = view;
       origin = city;
@@ -625,7 +665,9 @@ export function createAtlas(canvas, game, pick) {
         const f = pending;
         pending = null;
         f();
-      } else if (selection) focus(selection);
+      } else if (stops)
+        focus({ path: [...stops.q.ids, ...stops.offers.map((o) => o.id)].flatMap((id) => routes[id].path) });
+      else if (selection) focus(selection);
     }
     if (!w || !h) return;
     if (dirty) redraw();
@@ -657,6 +699,7 @@ export function createAtlas(canvas, game, pick) {
       circle(link.p, 12, gold, night, 2, c);
     }
     trains = [];
+    if (stops) return;
     const sample = positions(game, fraction);
     const active = r && game.byId.get(r.id)?.fleet[selectedSlot];
     for (const l of game.lines)
@@ -752,7 +795,7 @@ export function createAtlas(canvas, game, pick) {
     drag = null;
     if (fingers.size === 1) {
       const name = hit(p, e.pointerType === 'touch');
-      if (!drawing && mode !== 'journey' && game.hubs.has(name)) link = { name };
+      if (!stops && !drawing && mode !== 'journey' && game.hubs.has(name)) link = { name };
       drag = { start: p, moved: false };
     }
   };

@@ -208,11 +208,11 @@ async function play() {
       return;
     }
     if (shift && name === 'continue') {
-      const mode = shift.t.waiting ? 'map' : 'ride';
-      const next = shift.t;
-      toMap();
-      if (mode === 'ride') japan.visit(next, mode);
-      return;
+      return japan.continueRide(shift, () => {
+        scene.release();
+        core.endRun();
+        shift = null;
+      });
     }
     if (shift && name === 'view' && value === 1 && state.auto) core.command('auto', 0);
     if (name === 'gallery') {

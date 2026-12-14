@@ -30,6 +30,20 @@ Shuttles serve both directions. A loop calls at each station and boards from the
 
 Use **Company** to manage any owned service. Raise ticket prices to earn more per rider or lower them to attract more riders. The next departure uses the new ticket price. A second train adds a parallel track. Signal upgrades let you assign up to eight trains to one corridor. A trade-in credits 65% of the old model's purchase price. The current trip completes before the new train starts. Return a loop to a shuttle before exchanging the train.
 
+## Serving more stops with one train
+
+Choose **Add stops** on the opening card and tap the green plus at **Okayama**. The numbers on the map show the order of stops. The N700S will turn at Okayama and call at Osaka in both directions. This extension costs ¥164m and seven rail. You can also reach this option from a line's train card or a compatible new line order.
+
+![Adding Okayama in Chrome](Captures/Through-service.jpg)
+
+The game pauses while you choose. Compare two simulations of the next 24 hours. The first row shows departures on the original line. Deliveries count completed journeys across the company in the chosen traffic type. Operating profit covers the whole company including daily overhead. Construction, awards, new loans and contract bonuses are separate. The longer service may earn more while leaving longer queues on the old line.
+
+Add calls at either end, use **−** to shorten a branch or undo and redo edits. The home corridor stays in the service. **Build & run** pays for missing track and platform work once. Other trains can use the same rails if their class, length and cargo fit. Trains share the dispatcher's tracks and blocks. During a trip, a shortened service takes effect when the train reaches a leg shared by both patterns.
+
+**Find a journey** shows a direct train when one service covers the suggested journey in order. Passengers and freight stay on board when the next leg matches their path, even during a wait for a signal. At the end of a 3D trip choose the next destination to continue in the same seat with your current lighting and driver. **Wait for** advances company time to the available departure. Individual corridors stream separately, so the view changes when you continue.
+
+To return to a two-station shuttle, choose **Edit stops** and remove the extra ends. The track stays available. Choose an idle line under **Company** and tap **Add train** to base a new train there. Switching between a loop and a shuttle still restarts a trip. Return to a shuttle to trade in a train.
+
 ## Draw your own railway
 
 Open **Build → Draw**. Choose one of your stations and tap the map to add bends. Tap a city or use **New station** and place it on land. For a first project, try Tokyo to Narita on regional track. **Undo** removes the destination first, then the last bend. Drag to pan and use the zoom controls for precision.

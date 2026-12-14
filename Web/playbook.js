@@ -4,6 +4,7 @@ import { file } from './files.js';
 import { Network, DAY } from './network.js';
 import { projects } from './strategy.js';
 import { canBoard, upgrade } from './dispatch.js';
+import { visitors } from './through.js';
 
 export const n = (x) => Math.round(x).toLocaleString('en-US');
 export const money = (x) =>
@@ -42,18 +43,27 @@ export function controls(l, i, labels = true) {
     ${btn('ride:' + i + ':' + l.id, icon('seat') + ' Ride')}
     ${labels ? btn('board:' + i + ':' + l.id, icon('walk') + ' Board') : ''}</div>`;
 }
-export function cover(g, l, i = 0, compact = false) {
+export function cover(g, l, i = 0, compact = false, viewed = l) {
+  if (!l.fleet.length) {
+    const call = visitors(g, l)[0];
+    if (call) return cover(g, call.home, call.slot, compact, l);
+    return `<section class="jp-cover jp-parked"><b>${title(g.routes[l.id])}</b>
+      <span>${icon('tracks')} Idle track</span>
+      ${btn('line:' + l.id, icon('plus') + ' Start a service', 'jp-primary')}</section>`;
+  }
   const t = l.fleet[i],
     m = g.models[t.model],
     r = g.routes[t.edge];
-  const label = compact ? 'line:' + l.id : 'service:' + l.id + ':' + i;
+  const label = compact ? 'line:' + viewed.id : 'service:' + l.id + ':' + i;
+  const service = t.stops ? t.stops[0].from + ' ↔ ' + t.stops[t.stops.length / 2 - 1].to : title(r);
+  const heading = compact && viewed !== l ? title(g.routes[viewed.id]) : service;
   const life = t.waiting ? 'Waiting' : m.freight ? n(t.load) + ' t' : n(t.load) + ' riders';
   return `<section class="jp-cover ${compact ? 'is-compact' : ''}">
     ${btn(
       label,
       `${img(m)}
     <span class="jp-live ${t.waiting || t.restricted ? 'is-paused' : ''}"><i></i>${t.waiting ? 'Waiting' : t.restricted ? 'Signal hold' : 'In service'}</span>
-    <span class="jp-cover-text"><small>${m.title} · ${life}</small><b>${title(r)}</b></span>${icon('right')}`,
+    <span class="jp-cover-text"><small>${m.title} · ${viewed === l ? life : 'Visiting service'}</small><b>${heading}</b></span>${icon('right')}`,
       'jp-photo',
     )}
     ${trainProgress(r, t)}
@@ -78,10 +88,11 @@ export function suggestion(g, r, model, from = r.a) {
 export function lineRow(g, l, data = usage(g, l)) {
   const r = g.routes[l.id],
     part = data.parts[data.focus],
-    m = g.models[l.fleet[0].model];
+    m = g.models[l.fleet[0]?.model ?? visitors(g, l)[0]?.train.model],
+    trains = data.parts[0].services + data.parts[1].services;
   return btn(
     'line:' + l.id,
-    `${img(m)}<span><b>${title(r)}</b><small>${l.fleet.length} train${l.fleet.length === 1 ? '' : 's'} · ${sign(data.net)}</small></span>
+    `${m ? img(m) : icon('tracks')}<span><b>${title(r)}</b><small>${trains} train${trains === 1 ? '' : 's'} · ${sign(data.net)}</small></span>
     <span class="jp-right">${tag(data)}${bar(part.fill, 1, levels[data.level].color)}</span>${icon('right')}`,
     'jp-choice jp-owned',
   );

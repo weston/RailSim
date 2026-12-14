@@ -15,6 +15,7 @@ For offline play, double-click **BuildLocal/DreamRail.html** after packaging wit
 For local server play, double-click **Play DreamRail Web.command** on Mac. The first build downloads its tools. Keep the launcher window open while playing. The local address is [127.0.0.1:8787](http://127.0.0.1:8787/). The browser needs WebAssembly and uses WebGL 2 for the 3D railway. All train and company simulation runs on the device.
 
 * Choose **Build** to compare nearby lines or drag between stations. Try **Tokyo → Chiba** for freight or **Tokyo → Yokohama** for commuters. Pick a train, check the total cost and press **Build & run**.
+* Choose **Add stops** to run the same train farther. Tap **Okayama** to preview a longer N700S service. Compare the cost, passenger count and trips on the original line before you commit.
 * **Capacity** ranks your lines by demand on the available trains, queues and delays. Choose **Compare the next 24 hours** to try improvements on a copy of the railway.
 * **Trains** opens the fleet, free test track and separate Midori company. Tap a moving train or choose **Drive**, **Ride** or **Board**. On touchscreens, walk with the left thumbstick and drag to look around.
 * **Saves** keeps local recovery points. Use **Save to Files** and **Load file** to move a company between browsers or devices. On a supported HTTPS host, choose **Download for offline play** to cache the game.

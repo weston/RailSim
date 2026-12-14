@@ -2,7 +2,7 @@
 // tick is twelve timetable minutes. The renderer samples the same lanes.
 export const kinds = ['Single block', 'Section signals', 'Close spacing'];
 export const directions = ['In turn', 'Riders first', 'Freight first'];
-export const tracks = (l) => Math.min(2, l.fleet.length);
+export const tracks = (l) => Math.max(1, Math.min(2, l.fleet.length));
 export const limit = (l) => 2 << l.signals;
 export const sections = (g, l) => (1 << l.signals) + Number(g.has('control'));
 export const progress = (t) => (t.waiting ? 0 : (t.precise ?? t.ticks / t.duration));

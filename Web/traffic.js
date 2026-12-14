@@ -1,3 +1,5 @@
+import { journeys } from './through.js';
+
 // Only trains actually calling in a given direction create transport arcs.
 // Each station retains a queue of travellers keyed by final destination.
 export function timetable(g, freight = false) {
@@ -7,7 +9,7 @@ export function timetable(g, freight = false) {
     for (const train of l.fleet) {
       const m = g.models[train.model];
       if (m.freight !== freight) continue;
-      const legs = train.loop || [
+      const legs = journeys(train) || [
         { id: l.id, reverse: false },
         { id: l.id, reverse: true },
       ];
@@ -106,7 +108,7 @@ export function boardConnections(g, t, from, seats) {
     if (!leg || leg.id !== t.edge || leg.reverse !== t.reverse) continue;
     const units = Math.min(seats, pool[dest]);
     if (!units) continue;
-    t.through[dest] = units;
+    t.through[dest] = (t.through[dest] || 0) + units;
     pool[dest] -= units;
     if (!pool[dest]) delete pool[dest];
     seats -= units;
@@ -114,20 +116,27 @@ export function boardConnections(g, t, from, seats) {
     if (!seats) break;
   }
 }
-export function unload(g, t, to) {
+export function unload(g, t, to, next = null, staying = {}) {
   let final = t.load;
   for (const [dest, units] of Object.entries(t.through)) {
     if (dest === to) continue;
     const town = g.s.towns[to];
     const freight = g.models[t.model].freight,
       pool = freight ? town.depot : town.wait;
+    final -= units;
+    if (next) {
+      const hop = (freight ? g.shipments : g.trips).get(to)?.get(dest)?.legs[0];
+      if (hop?.id === next.id && hop.reverse === next.reverse) {
+        staying[dest] = units;
+        continue;
+      }
+    }
     pool[dest] = (pool[dest] || 0) + units;
     if (freight) g.s.transshipments += units;
     else {
       town.changes += units;
       g.s.transfers += units;
     }
-    final -= units;
   }
   return final;
 }

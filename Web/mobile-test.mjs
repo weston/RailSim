@@ -94,7 +94,61 @@ try {
         await tap('map');
         await fits();
         if (width === 390 || width === 820 || width === 844) await shot('Home' + width);
+        await tap('stops:0');
+        await tap('append:48');
+        await fits();
+        if (width === 820) await shot('ExtendedService');
+        await tap('back');
       }
+      const firstDay = await saved();
+      await tap('stops:0');
+      await page.waitForTimeout(220);
+      // Use the actual station marker at the western end of the proposal.
+      const map = await page.locator('#jp-canvas').boundingBox();
+      await page.touchscreen.tap(map.x + map.width * 0.168, map.y + map.height * 0.61);
+      await button('runStops').waitFor();
+      assert.match(await page.innerText('#jp-scroll'), /Company profit/);
+      await tap('undoStop');
+      assert.equal(await button('runStops').count(), 0);
+      await tap('redoStop');
+      await tap('append:34');
+      assert.ok(await button('runStops').isDisabled());
+      await tap('trim:0');
+      assert.deepEqual(await saved(), firstDay);
+      await tap('runStops');
+      const extended = JSON.parse(await saved());
+      assert.equal(extended.lines.length, 2);
+      assert.equal(extended.lines[1].fleet.length, 0);
+      assert.equal(extended.lines[0].fleet[0].stops[1].to, 'Okayama');
+      await page.reload();
+      await tap('bank');
+      await tap('line:48');
+      assert.match(await page.innerText('#jp-scroll'), /Visiting service/);
+      await tap('departures');
+      await fits();
+      await tap('back');
+      await tap('map');
+      await tap('find');
+      await tap('to:Okayama');
+      assert.match(await page.innerText('#jp-scroll'), /N700S · Direct/);
+      await tap('service:0:0');
+      await tap('stops:0');
+      await tap('trim:0');
+      await tap('runStops');
+      await tap('bank');
+      await tap('line:48');
+      assert.match(await page.innerText('#jp-scroll'), /Idle track/);
+      await tap('plan:0');
+      await fits();
+      await tap('map');
+      await tap('saves');
+      await tap('restart');
+      await tap('confirmLoad');
+      await tap('speed:0');
+      console.log(
+        engine.name(),
+        'two-ended stop planner, map tap, quote, undo, new line, through service and restore passed',
+      );
       await tap('sheet');
       await tap('sheet');
       await tap('fit');

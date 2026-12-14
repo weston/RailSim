@@ -2,6 +2,8 @@
 
 ## Playable now
 
+The national train planner supports multi-stop out-and-back passenger and freight services. It shows the impact of a new stop on the original line, simulates a full day and lets one train use several corridors. Riders can continue in the same seat at a station.
+
 The browser has an occupied carriage view, interactive seating, a saved seat on national trips, animated station arrivals and an N700S interior with 212 places. Town growth is visible in streamed shops, offices, housing and night lighting. The visual review and repeatable browser frame tests are in [Review.md](Review.md).
 
 The [browser campaign](Japan.md) starts with Tokyo–Osaka and supports 50 corridors, directional demand, 42 growing hubs, freight, shuttles, circular schedules, optional milestones and a victory condition. Players can add 32 custom links and place stations. Both passengers and freight can transfer. Track blocks, station slots, maintenance, contracts, loans, upgrades and three difficulty modes affect dispatch and finance. Each 3D trip streams its full game distance, with neighborhoods and industry derived from town growth. National network simulation currently runs in the browser editions.

@@ -1,5 +1,8 @@
 import { file } from './files.js';
 const paths = {
+  undo: 'M9 5 3 11l6 6M3 11h11a6 6 0 0 1 6 6v2',
+  redo: 'm15 5 6 6-6 6m6-6H10a6 6 0 0 0-6 6v2',
+  return: 'M3 8h18l-4-4m4 12H3l4 4',
   person: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21c0-9 16-9 16 0',
   drone: 'M8 5h8v4H8zM2 4h4M18 4h4M4 4v5l5 3h6l5-3V4M7 17l2-5m8 5-2-5M10 15h4v4h-4z',
   sun: 'M8 12a4 4 0 1 0 8 0 4 4 0 1 0-8 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5',
@@ -187,7 +190,7 @@ export function createHud(catalog) {
       ${!service && !shift ? btn('home', icon('home') + ' Reset') : ''}
       ${service && s.trains.length > 1 ? btn('next', icon('rail') + ' Next') : ''}
       ${platform ? btn('leave', icon('walk') + ' Step out') : ''}
-      ${shift?.done ? btn('continue', 'Next trip ' + icon('right'), 0, 'primary') : ''}`.trim();
+      ${shift?.done ? btn('continue', (shift.t.waiting ? 'Wait for ' : 'To ') + shift.onward + ' ' + icon('right'), 0, 'primary') : ''}`.trim();
     const views = aboard
       ? view('cab', 'Drive', 1) +
         view('seat', seat, 2) +

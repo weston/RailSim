@@ -174,7 +174,7 @@ export function board(g, l, panel) {
   return `<div class="jp-between"><span class="jp-pill">Next 24 hours</span><small>Day ${g.day} · ${clockText(p.clock)}</small></div>
     <h2>${r.a} – ${r.b}</h2>
     <div class="jp-actions jp-choices">${choices
-      .filter(([key]) => l.fleet.length > 1 || key !== 'space')
+      .filter(([key]) => (l.fleet.length ? l.fleet.length > 1 || key !== 'space' : key === 'current'))
       .map(([key, text]) => btn('preview:' + key, text, plan === key ? 'jp-picked' : ''))
       .join('')}</div>
     <div class="jp-stats jp-outlook">

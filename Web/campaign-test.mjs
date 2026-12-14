@@ -2,6 +2,7 @@ import { stationNames } from './wayfinding.js';
 import { dispatchChecks } from './dispatch-test.mjs';
 import { districtChecks } from './district-test.mjs';
 import { coachChecks } from './seating-test.mjs';
+import { throughChecks } from './through-test.mjs';
 import { usage } from './capacity.js';
 import { trial } from './playbook.js';
 import { backup, decode } from './saves.js';
@@ -217,6 +218,7 @@ export function exercise(models) {
   dispatchChecks(models);
   districtChecks();
   coachChecks(models);
+  throughChecks(models);
   capacityChecks(models);
   expansion(models);
   assert.equal(models.length, 48);
@@ -421,6 +423,12 @@ export async function campaignTest(page, shot) {
   exercise(models);
   for (const hub of Object.keys(cities)) assert.ok(stationNames[hub]);
   await shot('Japan');
+  await click('stops:0');
+  await click('append:48');
+  await shot('MoreStops');
+  assert.match(await page.innerText('#jp-scroll'), /Hiroshima/);
+  await click('back');
+  await click('map');
   await click('guide');
   assert.match(await page.innerText('#jp-scroll'), /Kansai loop/);
   await click('line:28');

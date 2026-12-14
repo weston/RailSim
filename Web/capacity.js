@@ -1,3 +1,5 @@
+import { serves } from './through.js';
+
 // Capacity is observed at the loading platform. The rolling window follows
 // the physical track even when a service's home station is on another line.
 const BUCKET = 10; // two in-game hours
@@ -91,7 +93,7 @@ function calls(g, l, freight) {
   for (const home of g.lines)
     for (const train of home.fleet) {
       if (g.models[train.model].freight !== freight) continue;
-      if (train.loop ? train.loop.some((leg) => leg.id === l.id) : home === l) count++;
+      if (serves(train, home, l.id)) count++;
     }
   return count;
 }
@@ -158,8 +160,9 @@ export function usage(g, l) {
     block: sum[BLOCK] * 12,
     platform: sum[PLATFORM] * 12,
     net: sum[INCOME] - sum[COST],
-    label:
-      !parts[focus].capacity && level === 0
+    label: !parts[focus].services
+      ? 'Idle'
+      : !parts[focus].capacity && level === 0
         ? 'Starting'
         : level === 0 && focus
           ? 'Spare capacity'
