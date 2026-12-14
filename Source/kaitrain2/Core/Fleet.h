@@ -119,7 +119,7 @@ struct Spec {
         if(series==Series::GSE || series==Series::VSE)return .71;
         if(series==Series::Sunrise || series==Series::Mizukaze)return .53;
         if(series==Series::E259 || series==Series::Shimakaze || series==Series::Saphir)return .36;
-        if(series==Series::DD51 || series==Series::Hinotori || series==Series::Rapit)return .23;
+        if(series==Series::DD51 || series==Series::Hinotori || series==Series::Rapit || series==Series::ShikiShima)return .23;
         return 0.;
     }
     // A short driving trailer faces the return direction on locomotive-hauled sets.

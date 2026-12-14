@@ -36,7 +36,6 @@ using Seating=std::vector<SeatLocation>;
 Model buildCar(Spec,Car,bool animatedWiper=false,Seating* seating=nullptr,bool separateChairs=false,Model* trucks=nullptr,
                bool collector=true);
 Model buildDoor(Spec spec);
-void buildPanorama(Model&,const Spec&,bool rear);
 void buildNose(Model& m, const Spec& spec, bool rear,bool animatedWiper=false);
 void buildWiper(Model& m,const Spec& spec,double sweep);
 void suburbanCab(Model&,const Spec&);

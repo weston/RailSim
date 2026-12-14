@@ -19,6 +19,8 @@ struct Window {
     // run blends into the end post without stair steps in the seal.
     double lowerCurve,upperCurve,corner;
     double post=0.;
+    // Creases in the two edges, measured from the centreline.
+    double lowKnee=0.,lowSlope=0.,highKnee=0.,highSlope=0.;
     double lower(double y)const;
     double upper(double y)const;
 };
@@ -45,6 +47,8 @@ struct Hull {
 void highCab(Model&,const Hull&,bool rear);
 void limitedExpress(Model&,const Hull&,bool rear);
 void romancecar(Model&,const Hull&,bool rear);
+void faceted(Model&,const Hull&,bool rear);
+void cruiseTrain(Model&,const Hull&,bool rear);
 }
 namespace rail {
 WiperSweep expressGlass(const Spec&);

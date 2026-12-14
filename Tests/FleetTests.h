@@ -194,6 +194,10 @@ static void checkExpress(Spec spec){
             };
             const auto p=at(0);
             V normal=(at(1)-p).cross(at(2)-p);
+            if(spec.series==Series::ShikiShima && p.z>spec.roof()-.127){
+                assert(normal.z>0.);
+                continue;
+            }
             if(std::abs(p.y)>1.647)continue;
             // Both halves must face the same way under two-sided lighting.
             assert(normal.x>0.);
@@ -267,11 +271,8 @@ static void checkFleet(){
         for(int cm:{s.minNose(),s.noseCm,s.maxNose()}){
             auto variation=s;variation.noseCm=cm;
             assert(valid(variation) && decode(encode(variation),read) && read==variation);
-            const bool express=id==Series::E259 || id==Series::Sunrise || id==Series::Rapit ||
-                id==Series::Laview || id==Series::Skyliner || id==Series::Saphir ||
-                id==Series::GSE || id==Series::VSE;
-            if(!variation.conventional() || variation.category()==Group::Local ||
-               (variation.locomotive() && !variation.steam()) || express)checkBlades(variation);
+            const bool express=variation.scenic() || id==Series::E259 || id==Series::Sunrise;
+            if(!variation.steam())checkBlades(variation);
             if(!variation.conventional())checkStreamliner(variation);
             if(express)checkExpress(variation);
             Seating seats;

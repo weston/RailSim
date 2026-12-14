@@ -104,9 +104,9 @@ The [Tokyo Metro design notes](https://www.tokyometro.jp/corporate/enterprise/pa
 | 32 | [Nankai 50000 Rapi:t](../Art/Fleet/Rapit.jpg) | Blue nose with a polished crest, portholes and stacked lamps |
 | 33 | [Odakyu 70000 Romancecar GSE](../Art/Fleet/GSE.jpg) | Red observation lounge, lights between decks and a raised driving cab |
 | 34 | [Odakyu 50000 Romancecar VSE](../Art/Fleet/VSE.jpg) | White sweep, vermilion line and a low cluster of four lamps |
-| 35 | [Kintetsu 80000 Hinotori](../Art/Fleet/K80000.jpg) | Deep red shell and diagonal lamps |
-| 36 | [Kintetsu 50000 Shimakaze](../Art/Fleet/K50000.jpg) | Faceted screen and blue lower band |
-| 37 | [Tobu N100 Spacia X](../Art/Fleet/N100.jpg) | Hexagonal side apertures |
+| 35 | [Kintetsu 80000 Hinotori](../Art/Fleet/K80000.jpg) | Deep red shell and two rows of individual lamps |
+| 36 | [Kintetsu 50000 Shimakaze](../Art/Fleet/K50000.jpg) | Faceted glass, Y-shaped posts and blue upper body |
+| 37 | [Tobu N100 Spacia X](../Art/Fleet/N100.jpg) | Tapered windshield and hexagonal side windows |
 | 38 | [Seibu 001 Laview](../Art/Fleet/001.jpg) | Silver rounded face, tall windows and yellow upholstery |
 | 39 | [Keisei AE Skyliner](../Art/Fleet/AE.jpg) | Indigo arrowhead around four center lamps |
 | 40 | [JR E261 Saphir Odoriko](../Art/Fleet/E261.jpg) | White windscreen surround, low lamp clusters and turquoise belt |
@@ -118,8 +118,8 @@ Use the operator or nickname to distinguish the three 50000 models. Try “Nanka
 | ID | Luxury and sleeper | Detail |
 | ---: | --- | --- |
 | 41 | [Seven Stars in Kyushu](../Art/Fleet/Stars.jpg) | Burgundy engine and table lamps in the coaches |
-| 42 | [Train Suite Shiki-shima](../Art/Fleet/E001.jpg) | Champagne paint and angled window openings |
-| 43 | [Twilight Express Mizukaze](../Art/Fleet/87.jpg) | Green end, brass observation rail and high lights |
+| 42 | [Train Suite Shiki-shima](../Art/Fleet/E001.jpg) | Champagne paint, two glazed roof panels and vertical lamp banks |
+| 43 | [Twilight Express Mizukaze](../Art/Fleet/87.jpg) | Five sweeping rails around the observation deck and four low lights |
 
 These join the existing 285 Sunrise Express. The [Japan National Tourism Organization overview](https://www.japan.travel/en/experiences-in-japan/2913/) gives context for the luxury trains. The game uses compact interiors with shared seating systems.
 
@@ -137,6 +137,10 @@ Look along the cooling vents on the [EF210](https://kanorail.com/EF210/EF210.htm
 The [Seven Stars](https://railf.jp/news/2013/09/13/112000.html) locomotive has a wine-coloured body, a tapered grille, gold lamp bezels and a seven-point star. Its access doors have their own handrails and steps.
 
 The [GSE](https://railf.jp/news/2020/03/05/003000.html) and [VSE](https://railf.jp/news/2023/12/11/050500.html) have two levels of glass at each end. From outside you can look into the lower lounge. The single wiper clears the raised driving window in the browser game.
+
+The light panels of the [Hinotori](https://railf.jp/news/2020/06/03/000000.html) and [Spacia X](https://railf.jp/news/2023/04/24/123000.html) follow the slope of their respective cabs. Compare them with the two small pairs of lights tucked into the [Shimakaze](https://railf.jp/news/2023/05/17/112000.html) cheeks.
+
+Look down on [Shiki-shima](https://railf.jp/news/2017/05/02/163000.html) in Fly view to see the two roof lights. On [Mizukaze](https://railf.jp/news/2026/03/11/010000.html), you can follow the metal rails around the observation deck all the way back to the side windows.
 
 ## Things to try
 

@@ -40,8 +40,8 @@ Livery scheme(Series id){
         case Series::Ginza:return {Stripe,Paint,Paint,Stripe,Paint};
         case Series::Rapit:return {Paint,Paint,Paint,Paint,Paint};
         case Series::GSE:case Series::VSE:return {Paint,Paint,Paint,Stripe,Paint};
-        case Series::Hinotori:return {Paint,Seal,Paint,Stripe,Paint};
-        case Series::Shimakaze:return {Paint,Seal,Body,Stripe,Paint};
+        case Series::Hinotori:return {Seal,Seal,Paint,Stripe,Paint};
+        case Series::Shimakaze:return {Paint,Paint,Body,Stripe,Body};
         case Series::Spacia:case Series::Laview:return {Paint,Paint,Paint,Stripe,Paint};
         case Series::Skyliner:return {Paint,Body,Body,Stripe,Body};
         case Series::Saphir:return {Body,Seal,Paint,Stripe,Paint};
@@ -60,12 +60,17 @@ Livery scheme(Series id){
         default:return {Paint,Paint,Body,Stripe,Body};
     }
 }
-void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,bool windows,bool entry=false,bool crew=false) {
+enum class Opening { Filler, Passenger, Entry, CrewPanel, CrewEntry, Coach };
+void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,Opening kind) {
+    const bool windows=kind==Opening::Passenger || kind==Opening::Coach;
+    const bool entry=kind==Opening::Entry || kind==Opening::CrewEntry;
+    const bool crew=kind==Opening::CrewPanel || kind==Opening::CrewEntry;
     double span=back-front,x=-(front+back)/2,y=sign*1.65;
     if(span<.001)return;
     auto id=spec.series;
     auto l=scheme(id);
     if(id==Series::E259 && !windows)l.windows=Body;
+    if(kind==Opening::Coach && id==Series::Spacia)l.windows=Seal;
     if(entry && (id==Series::E235 || id==Series::Osaka))l={Alloy,Paint,Paint,Paint,Paint};
     auto sheet=[&](Surface s,double bottom,double top){
         if(top>bottom)m.box(s,{x,y-sign*.027,(bottom+top)*.5},{span,.054,top-bottom});
@@ -101,6 +106,22 @@ void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,bool 
         if(stars)for(double z:{1.28,2.383})m.box(Stripe,{x,y+.044*sign,z},{span,.015,.017});
         return;
     }
+    if(windows && (id==Series::Hinotori || id==Series::Shimakaze)){
+        bool bird=id==Series::Hinotori,raised=!bird && kind!=Opening::Coach;
+        double z=bird?2.614:raised?2.64:2.574,half=bird?.685:raised?.68:.557;
+        const int n=std::max(1,int(span/(bird?1.692:1.39)));
+        if(!bird && !raised){
+            sheet(Body,1.27,1.804);sheet(Paint,1.804,1.879);sheet(Body,1.879,z-half);
+        }else sheet(l.sill,1.27,z-half);
+        sheet(l.windows,z+half,3.32);
+        m.box(Stripe,{x,y+.009*sign,bird?1.747:1.879},{span,.021,bird?.052:.044});
+        for(int i=0;i<n;i++){
+            double pitch=span/n;
+            window(m,-front-(i+.5)*pitch,y,pitch-(bird?.108:raised?.139:.433),z,2*half-.114,
+                   pitch,bird?Seal:raised?Paint:Body,half,bird?.073:.14);
+        }
+        return;
+    }
     if(windows && (id==Series::GSE || id==Series::VSE)){
         bool dome=id==Series::GSE;
         const double z=dome?2.491:2.612,half=dome?.746:.573;
@@ -130,7 +151,7 @@ void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,bool 
         }
         return;
     }
-    if(windows && (id==Series::Laview || id==Series::Spacia || id==Series::ShikiShima)){
+    if(windows && (id==Series::Laview || (id==Series::Spacia && kind!=Opening::Coach) || id==Series::ShikiShima)){
         bool wide=id==Series::Laview,angled=id==Series::Spacia;
         double centre=wide?2.397:2.56,half=wide?.863:.714;
         sheet(l.sill,1.27,centre-half);sheet(l.windows,centre+half,3.32);
@@ -143,8 +164,8 @@ void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,bool 
                 double halfW=pitch*(angled?.44:k%2?.29:.192);
                 for(int side:{-1,1}){
                     auto pt=[&](double xPos,double z){return V{mid+side*xPos,y,centre+z};};
-                    V a=pt(0,-half+.11),b=pt(halfW*.76,-half+.11),c=pt(halfW,angled?0:.34);
-                    V d=pt(halfW*(angled?.76:.47),half-.10),e=pt(0,half-.10);
+                    V a=pt(0,-half+.066),b=pt(halfW*(angled?.561:.76),-half+.066),c=pt(halfW,angled?0:.34);
+                    V d=pt(halfW*(angled?.561:.47),half-.062),e=pt(0,half-.062);
                     V boundary[]={pt(0,-half),pt(pitch*.4,-half),pt(pitch*.5,0),pt(pitch*.4,half),pt(0,half)};
                     V pane[]={a,b,c,d,e};
                     for(int z=0;z<4;z++){
@@ -163,7 +184,12 @@ void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,bool 
         sheet(Body,1.27,3.32);
         return;
     }
-    if(id==Series::Rapit || id==Series::Laview || id==Series::GSE){
+    if(id==Series::Hinotori || id==Series::Shimakaze){
+        bool bird=id==Series::Hinotori;
+        sheet(l.sill,1.27,1.912);
+        sheet(l.windows,1.912,2.07);
+        m.box(Stripe,{x,y+.009*sign,bird?1.747:1.879},{span,.021,bird?.052:.044});
+    }else if(id==Series::Rapit || id==Series::Laview || id==Series::GSE || id==Series::Spacia){
         sheet(Paint,1.27,2.07);
         if(id==Series::GSE)m.box(Stripe,{x,y+sign*.006,1.775},{span,.018,.026});
     }else if(id==Series::Skyliner){
@@ -488,7 +514,7 @@ Model buildDoor(Spec spec){
         m.box(Paint,{0,1.624,1.775},{1.254,.052,1.012});
         window(m,0,1.65,.885,2.798,.798,1.254,Paint,.528);
         m.tube(Stripe,{.489,1.695,1.892},{.489,1.695,2.286},.023);
-    }else sidePanel(m,spec,-.625,.625,1,false,true,spec.locomotive());
+    }else sidePanel(m,spec,-.625,.625,1,spec.locomotive()?Opening::CrewEntry:Opening::Entry);
     sizeBody(m,spec);
     return m;
 }
@@ -961,9 +987,9 @@ Model buildCar(Spec spec,Car role,bool animatedWiper,Seating* seats,bool separat
             m.box(Paint,{-L-2.372,0,2.454},{.098,3.201,2.387});
             powerRoof(m,spec);
             for(int k:{-1,1}){
-                sidePanel(m,spec,L,L+.971,k,false,false,true);
-                if(!engine || k<0)sidePanel(m,spec,L+.971,L+2.23,k,false,true,true);
-                sidePanel(m,spec,L+2.23,L+2.421,k,false,false,true);
+                sidePanel(m,spec,L,L+.971,k,Opening::CrewPanel);
+                if(!engine || k<0)sidePanel(m,spec,L+.971,L+2.23,k,Opening::CrewEntry);
+                sidePanel(m,spec,L+2.23,L+2.421,k,Opening::CrewPanel);
             }
             cockpit(m,spec);
             if(engine){
@@ -986,14 +1012,16 @@ Model buildCar(Spec spec,Car role,bool animatedWiper,Seating* seats,bool separat
         }else m.box(Carpet,{x,0,1.219},{span,3.25,.102});
         m.box(Linen,{x,0,h-.38},{span,2.78,.059});
         for(int k:{-1,1}){
-            if(spec.series==Series::GSE || spec.series==Series::VSE)skirtPanels(m,spec,k,L>0.);
+            if(spec.series==Series::GSE || spec.series==Series::VSE || spec.series==Series::ShikiShima)
+                skirtPanels(m,spec,k,L>0.);
             if(!spec.conventional()){
                 bulletFairings(m,spec,L,split,k);
                 if(L>0)cabHatch(m,spec,k);
             }
             bool active=role==Car::Lead && k==1;
             auto panel=[&](double a,double b,bool glazed,bool entry=false){
-                sidePanel(m,spec,a,b,k,glazed,entry);
+                const auto windows=role==Car::Coach?Opening::Coach:Opening::Passenger;
+                sidePanel(m,spec,a,b,k,entry?Opening::Entry:glazed?windows:Opening::Filler);
             };
             if(split){
                 splitCoach(m,spec,k,h,seats);
