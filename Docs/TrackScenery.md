@@ -92,11 +92,17 @@ On the other side of Tokyo, a shallow bend past the Omiya works opens a view of 
 These are pass-through views. They do not add stops. The [survey](../Web/route-platforms.js) fits an intermediate platform to the available level ground and the [deck](../Source/kaitrain2/Core/ThroughStation.cpp) follows the outside rail round the bend. The roof stays behind the wire supports. Its columns, windbreaks, benches and ends belong to the same eight-metre sections as the ballast.
 
 - On Okayama → Hiroshima, the blue fascia opens onto the white wall by [Fukuyama Castle](https://www.city.fukuyama.hiroshima.jp/uploaded/attachment/74603.pdf#page=6).
-- On Kumamoto → Kagoshima, the red shelter at Shin-Yatsushiro recalls [the old change for the Relay Tsubame](https://www.mlit.go.jp/hakusyo/mlit/h15/hakusho/h16/html/F2062c10.html).
+- On Kumamoto → Kagoshima look right for the park and left for the train waiting across the platform at Shin-Yatsushiro.
 - On Osaka → Okayama, look across the piers at [Shin-Kobe, between two tunnels](https://trainfrontview.sakura.ne.jp/ssj/kobe.htm).
 - On Hakata → Nagasaki, open scaffolding and an uncovered deck mark [the seasonal Balloon Saga platform](https://www.sibf.jp/access/jr.html) near [the Kase River bridge](https://commons.wikimedia.org/wiki/File:Kasegawa_Bridge_of_Nagasaki_Main_Line_from_Balloon_Saga_Station.jpg). Look for patchwork and striped balloons in two rows, based on [the festival’s aerial photograph](https://www.sibf.jp/assets/img/top/main2_2_pc.jpg).
 
 The [platform checks](../Web/route-platform-checks.mjs) use both edges of the yellow strip from the WebAssembly meshes. They compare the height and distance to the rail across cells, in both directions, including a long train on a shorter saved ticket.
+
+## The old transfer at Shin-Yatsushiro
+
+For a few years passengers on the new Kyushu Shinkansen stepped across the same platform to reach the [Relay Tsubame](https://www.mlit.go.jp/hakusyo/mlit/h15/hakusho/h16/html/F2062c10.html). The return from Kagoshima gives a particularly clear view of its [sloping cab and four lamps](https://www.uraken.net/railstation/ressha/ltdexp_rtsubame.html). This short ride combines that historic view with the later [Miyazaki highway bus](https://en.www.sankobus.jp/bus/bsmiyazaki/) and the [park south of the station](https://www.city.yatsushiro.lg.jp/kiji00319394/index.html). The bronze dragon-turtle and the red roofs over the shelter reflect the [Gamesan Park photographs](https://cxc-kumamoto.com/gamesanpark/).
+
+The [siding](../Source/kaitrain2/Core/RelaySiding.cpp) follows the bend along the second edge of the island platform. Each parked car sits across two eight-metre bays. The tests check both yellow strips and the two narrow-gauge rail heads, including their joins across streamed cells.
 
 ## Shin-Kobe between the portals
 

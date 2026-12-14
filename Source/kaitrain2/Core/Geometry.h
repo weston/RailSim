@@ -118,6 +118,7 @@ Model buildDistrict(int town,int level);
 Model buildLandscape(int segment);
 Model buildCorridor(const Corridor& path,int segment,bool instanceTies=false);
 void buildLineEquipment(Model&,const Corridor&,int segment);
+void buildRelayBay(Model&,const Frame&,const Frame&,const Frame&,int bay,int count);
 void buildThroughStationBay(Model&,const Corridor&,double s);
 void buildLocalLines(Model&,const Corridor&,int segment,bool instanceTies);
 void parapet(Model&,const Corridor&,int side,double s,bool high);

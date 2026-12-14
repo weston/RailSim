@@ -1,7 +1,6 @@
 import { lit } from './wayside-light.js';
 import { castle } from './wayside-plaza.js';
 import { gate } from './wayside-historic.js';
-import { siding } from './wayside-rail.js';
 import { crag } from './wayside-land.js';
 import { ship } from './wayside-port.js';
 import { grove } from './wayside-farms.js';
@@ -12,8 +11,7 @@ const red = 0xe34820,
   plaster = 0xf9f3df,
   teal = 0x287b82;
 const slate = 0x363e4a,
-  rust = 0xba4732,
-  chrome = 0xb7c3c5;
+  rust = 0xba4732;
 
 export function fukuyama(p) {
   for (let j = 0; j < 8; j++) {
@@ -138,12 +136,3 @@ export function nunobiki(p) {
   }
 }
 export { falls } from './wayside-nunobiki.js';
-
-export function relayTrain(p, s, side) {
-  siding(p.at(s, side * 18, -0.81), 6, 0x148987);
-  const f = p.at(s, side * 39, -1);
-  f.box(0, 0, 4.37, 117, 16, 8.83, chrome);
-  f.box(0, 0, 5.76, 117.23, 16.21, 3.71, 0x426479);
-  f.box(0, 0, 9.13, 119, 18, 0.72, slate);
-  for (let i = -6; i <= 6; i++) f.box(i * 9.14, 0, 4.49, 0.6, 16.3, 8.97, plaster);
-}

@@ -147,6 +147,13 @@ export function waterfront(run) {
           assert.equal(district, 'yahata', run.service + ' wagon beyond stop block');
         }
       }
+      if (site.kind === 'gamesanPark')
+        for (const edge of [-60, 60])
+          assert.equal(
+            scenery.sections[Math.floor((site.at + edge) / 160)],
+            'connection',
+            'hall outside station grounds',
+          );
       if (site.kind === 'topiary') {
         for (const edge of [-10, 10]) {
           const district = scenery.sections[Math.floor((site.at + edge) / 160)];

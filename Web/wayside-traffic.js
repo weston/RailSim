@@ -117,6 +117,26 @@ function tanker(f) {
   lamps(f, -4.13, 1.16, 0.88, true);
 }
 
+// Full-length highway coach in the bus bays by Shin-Yatsushiro.
+export function highwayCoach(f, paint, stripe) {
+  f.box(0, 0, 1.22, 11.78, 2.46, 1.48, paint);
+  f.box(0, 0, 2.55, 11.74, 2.44, 1.21, glass);
+  f.box(0, 0, 3.26, 11.83, 2.48, 0.23, paint);
+  f.box(-0.44, 0, 3.51, 4.41, 2.13, 0.29, metal);
+  f.box(-5.82, 0, 2.51, 0.19, 2.48, 1.26, paint);
+  for (let i = -3; i <= 3; i++) f.box(i * 1.39, 0, 2.58, 0.095, 2.48, 1.24, rubber);
+  for (const d of [-1, 1]) {
+    f.beam(-5.87, 1.24 * d, 1.61, -0.13, 1.24 * d, 0.97, 0.07, stripe, 0.19);
+    f.beam(-0.13, 1.24 * d, 0.97, 5.84, 1.24 * d, 1.46, 0.07, stripe, 0.17);
+    f.box(5.71, d * 1.39, 2.62, 0.24, 0.29, 0.38, rubber);
+  }
+  f.box(5.1, 1.26, 1.8, 1.05, 0.12, 2.46, glass);
+  f.box(5.81, 0, 3.01, 0.19, 1.89, 0.28, lit(0xffd36b, 0.63));
+  wheels(f, 1.24, 0.54, -3.28, 3.22);
+  lamps(f, 5.91, 1.18, 0.91, false);
+  lamps(f, -5.91, 1.18, 0.91, true);
+}
+
 function bus(f) {
   const paint = 0xf0b738;
   f.box(0, 0, 1.13, 7.33, 2.28, 1.19, paint);

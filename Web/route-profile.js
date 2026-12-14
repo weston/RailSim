@@ -336,7 +336,7 @@ function trackPair(route, plan, length, sections, level) {
   if (plan.single) return { openSpacing: 0, approachLength: 0 };
   // Kyoto line express services on the two outside tracks. The two
   // local tracks occupy the middle of the station reservation in between.
-  if (plan.localPair) return {openSpacing:12,approachLength:0,localPair:true};
+  if (plan.localPair) return { openSpacing: 12, approachLength: 0, localPair: true };
   const target = plan.deck === 'seto' ? 5 : route.fast ? 4.6 : 4.4;
   const run = route.fast ? 320 : 240;
   let room = length / 2 - level;
@@ -386,6 +386,12 @@ export function shortProfile(route, km, reverse, platform = 110, mapped) {
   profile.push(profile.at(-1).slice());
   const sights = plan.sights.map(([percent, kind, side = 1]) => {
     const at = (percent * length) / 100;
+    if (kind === 'gamesanPark') {
+      // Keep both ends of the hall in the station grounds.
+      const lo = 160 * sections.indexOf('connection') + 64;
+      const hi = 160 * (sections.lastIndexOf('connection') + 1) - 64;
+      return { at: Math.max(lo, Math.min(hi, at)), kind, side };
+    }
     if (kind === 'deer') {
       // The gorge and town meet the lawn at whole cell boundaries.
       // Leave room for the last pair of hooves on very short tickets.

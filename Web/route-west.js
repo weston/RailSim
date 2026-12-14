@@ -26,9 +26,9 @@ export const west = {
   },
   38: { // Shin-Yatsushiro, long alternating bores, then Sakurajima across the bay.
     focus:.95, bearing:-12, peak:'sakurajima', through:['connection',20,'relay'],
-    bends:[[14,-3,0],[26,5,0],[37,10,23],[47,2,-9],[60,-15,16],[74,-5.5,-16],[87,5,-7]],
+    bends:[[14,8,0],[26,-7,0],[37,10,23],[47,2,-9],[60,-15,16],[74,-5.5,-16],[87,5,-7]],
     places:[[0,'town'],[9,'fields'],[16,'connection'],[25,'river'],[34,'tunnel'],[46,'cedars'],[53,'tunnel'],[60,'bay'],[90,'town']],
-    sights:[[18,'relayTrain',-1],[29,'fujiSpan',1],[49,'cedarLodge',-1],[62,'boreHood'],[74.5,'kagoFerry',-1],[85,'kagoPalms',1]],
+    sights:[[20,'gamesanPark',-1],[29,'fujiSpan',1],[49,'cedarLodge',-1],[62,'boreHood'],[74.5,'kagoFerry',-1],[85,'kagoPalms',1]],
   },
   39: { // Saga balloon fiesta, Takeo's red gate, Omura Bay and the port.
     focus:.79, expressFrom:55, through:['fiesta',31,'temporary'],

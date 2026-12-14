@@ -575,7 +575,7 @@ static void checkThroughStations(){
         line.approachLength=320;
         line.prepare();
         const auto height=line.point(line.chainage(700)).z;
-        int panels=0;
+        int panels=0,parked=0;
         for(int s=0;s<line.distance;s+=8){
             if(!line.through->contains(line.chainage(s+4.)))continue;
             line.base=(s/160)*160.;
@@ -584,8 +584,30 @@ static void checkThroughStations(){
             checkMesh(platformBay);
             for(const auto& v:platformBay.meshes.at(Yellow).vertices)
                 assert(std::abs(v.z-height-platform)<.0001);
-            assert(platformBay.meshes.at(Yellow).indices.size()==6);
+            const bool relay=roof==Canopy::Relay;
+            assert(platformBay.meshes.at(Yellow).indices.size()==(relay?12:6));
+            assert(platformBay.meshes.count(RailCrown)==size_t(relay));
             const auto f=track(s+4.,&line);
+            if(platformBay.meshes.count(Seal)){
+                // The first bay of each parked car owns its wheels and
+                // both windows. No body or tyre can cross the island edge.
+                assert(relay);
+                parked++;
+                // The taper can change the offset over the length of
+                // a car. Measure against both platform chords it spans.
+                auto face=[&](double u){
+                    return track(u,&line).point({0,back?-10.:line.trackSpacing(u)+10.,0});
+                };
+                const auto x=back?s+8:s,ds=back?-8:8;
+                const auto a=face(x),b=face(x+ds),c=face(x+2*ds);
+                auto dot=[](V p,V q){return p.x*q.x+p.y*q.y;};
+                for(const auto& v:platformBay.meshes.at(Seal).vertices){
+                    const auto offset=V{v.x,v.y,v.z}-b;
+                    const auto tangent=dot(offset,c-a)<0.?b-a:c-b;
+                    const double gap=dot(offset, V{0,0,1}.cross(tangent.unit()));
+                    assert(gap>.25 && gap<3.66);
+                }
+            }
             for(const auto& [surface,mesh]:platformBay.meshes){
                 (void)surface;
                 for(const auto& v:mesh.vertices){
@@ -599,6 +621,7 @@ static void checkThroughStations(){
             panels++;
         }
         assert(panels==24);
+        assert(parked==(roof==Canopy::Relay?6:0));
     }
 }
 

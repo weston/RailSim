@@ -1,14 +1,6 @@
+import { gamesanPark } from './wayside-yatsushiro.js';
 import { house, houses } from './wayside-town.js';
-import {
-  fukuyama,
-  fukuyamaKeep,
-  dryDock,
-  greatGate,
-  seaShrine,
-  nunobiki,
-  falls,
-  relayTrain,
-} from './wayside-sanyo.js';
+import { fukuyama, fukuyamaKeep, dryDock, greatGate, seaShrine, nunobiki, falls } from './wayside-sanyo.js';
 import {
   blastFurnace,
   yahata,
@@ -106,7 +98,7 @@ export const westSights = {
   dome,
   liftBridge,
   musha,
-  relayTrain,
+  gamesanPark,
   balloons,
   romon,
   bayIslets,

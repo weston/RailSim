@@ -46,7 +46,12 @@ void buildThroughStationBay(Model& m,const Corridor& line,double s){
     strip(fair?Zinc:Concrete,rim,low,rim,platform);
     strip(Tile,rim,platform,2.43,platform);
     strip(Yellow,2.43,platform,2.84,platform);
-    strip(fair?Timber:Paving,2.84,platform,back,platform);
+    if(relay){
+        strip(Paving,2.84,platform,back-.93,platform);
+        strip(Yellow,back-.93,platform,back-.52,platform);
+        strip(Tile,back-.52,platform,back,platform);
+        buildRelayBay(m,a,b,edge(line,x+2.*step),bay,count);
+    }else strip(fair?Timber:Paving,2.84,platform,back,platform);
     strip(Concrete,back,platform,back,low);
     rail(Iron,rim-.018,1.16,.059,.053);
     if(!bay)m.quad(Concrete,p(rim,low),p(rim,platform),p(back,platform),p(back,low));
@@ -60,8 +65,10 @@ void buildThroughStationBay(Model& m,const Corridor& line,double s){
         }
     }
     const double fence=back-.17;
-    for(double z:{1.79,2.42})rail(Zinc,fence,z,.11,.087);
-    m.beam(Zinc,p(fence,platform),p(fence,2.48),.11,.11);
+    if(!relay){
+        for(double z:{1.79,2.42})rail(Zinc,fence,z,.11,.087);
+        m.beam(Zinc,p(fence,platform),p(fence,2.48),.11,.11);
+    }
     if(!bay||bay+1==count){
         const auto& f=bay?b:a;
         for(double z:{1.79,2.42})
@@ -102,11 +109,13 @@ void buildThroughStationBay(Model& m,const Corridor& line,double s){
         m.beam(Zinc,mid.point({0,7.9,4.38}),tip,.14,.14);
     }
     m.beam(Concrete,mid.point({0,7.9,platform}),mid.point({0,7.9,crown}),.38,.38);
-    if(bay%3==1){
+    if(!relay&&bay%3==1){
         rail(trim,9.86,3.24,.16,3.91);
         rail(Plaster,9.75,3.52,.13,3.03);
         rail(trim,9.66,3.39,.074,.43);
-    }else{
+    }else if(!relay||(bay>=count/3 && bay<2*count/3)){
+        // On the island platform keep the transfer paths open at the
+        // ends. Group the shared seats beside the middle carriages.
         auto slat=[&](double y,double z,double w,double h){
             m.beam(Oak,mid.point({-1.85,y,z}),mid.point({1.85,y,z}),w,h);
         };
