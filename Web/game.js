@@ -230,12 +230,6 @@ async function play() {
         refresh();
         return;
       }
-      if (name === 'garage' || name === 'buildTracks') {
-        toMap();
-        if (name === 'buildTracks') japan.openTracks();
-        else japan.openTrains();
-        return;
-      }
       if (name === 'auto') {
         name = 'journeyPower';
         value = +!state.auto;

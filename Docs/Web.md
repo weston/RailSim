@@ -4,9 +4,11 @@
 
 ## Playing
 
-Start in Tokyo. **Drive to Yokohama** opens the cab. Tap **Go** once to start the train, or use the up arrow. **Stop**, Space or the down arrow holds the brake. At each station the train brakes for you. The return trip earns a second fare.
+Start in Tokyo. **Drive to Yokohama** opens the cab. Tap **Go** once to start the train, or use the up arrow. **Stop**, Space or the down arrow holds the brake. At each station the train brakes for you. Choose **Back to map** or **Drive back** for a second fare.
 
-After the first round trip, select **Start**, pick a **Destination** one track away, then choose a train you own. Tap a station on the map to pick it, or tap a track to highlight it without changing the zoom. Each direction saves its own unfinished ride. **Build** adds a station and track. **Train shop** has more trains to buy.
+The first round trip opens **Build** and **Train shop** at the top of the map. **Build** adds a station and track. Tap **Change train** on the picture to pick a train you own. To plan a ride, pick **Start**, a **Destination** one track away, then a train. Each direction saves its own unfinished ride.
+
+After you build a second route, use the arrows beside **My routes** or the left and right arrow keys to switch routes. Open **My routes** to preview a line on the map. Tap **Select route** to use it or close the list to keep your current ride. You can also tap a track directly on the map without changing the zoom.
 
 When you buy a train, watch the cranes and robots assemble it. Pause, drag the time slider or tap **Skip**. On a keyboard use Space to pause and Enter to skip. Your train is saved before the animation starts. The ticket opens with your new train selected. Devices with reduced motion enabled skip the animation automatically.
 

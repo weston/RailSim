@@ -3,6 +3,77 @@ import assert from 'node:assert/strict';
 import { routes } from './routes.js';
 import { checkInsets } from './inset-test.mjs';
 
+async function chooseRoutes(p, home, sizes) {
+  const state = () => p.evaluate(() => JSON.parse(localStorage['DreamRail.Rides.v1']));
+  const ticket = () => p.locator('.rr-city b').allTextContents();
+  const current = () => p.locator('#rr-main [aria-pressed=true]').getAttribute('data-ride');
+  assert.deepEqual(await p.locator('#rr-tools button').allTextContents(), ['Build', 'Train shop']);
+  assert.equal(await p.locator('#rr-panel [data-ride="tracks"], #rr-panel [data-ride="trains"]').count(), 0);
+  assert.equal(await p.locator('[data-ride="mine"] .rr-change').textContent(), 'Change train');
+  await home('mine');
+  assert.deepEqual(
+    await p.locator('#rr-modal .rr-model').evaluateAll((els) => els.map((el) => el.dataset.ride)),
+    ['train:E233', 'train:C11'],
+  );
+  await home('train:E233');
+  assert.equal((await state()).train, 'E233');
+  await home('settings');
+  await home('unlimited');
+  await home('close');
+  await home('tracks');
+  await home('preview:50');
+  await home('build:50');
+  assert.deepEqual(await ticket(), ['Kushiro', 'Shibecha']);
+  await home('nextRoute');
+  assert.deepEqual(await ticket(), ['Tokyo', 'Yokohama']);
+  await home('prevRoute');
+  assert.equal((await state()).route, 50);
+  await p.keyboard.press('ArrowLeft');
+  assert.deepEqual(await ticket(), ['Chiba', 'Tokyo']);
+  assert.equal((await state()).train, 'E233');
+  await p.keyboard.press('ArrowRight');
+  const original = await state();
+  assert.equal(original.route, 50);
+  await home('lines');
+  assert.equal(await current(), 'route:50');
+  await home('route:1');
+  assert.equal(await current(), 'route:1');
+  assert.deepEqual(await state(), original);
+  assert.deepEqual(await p.locator('#rr-actions button').allTextContents(), ['Select route']);
+  await home('home');
+  assert.deepEqual(await ticket(), ['Kushiro', 'Shibecha']);
+  await home('lines');
+  await home('route:3');
+  await p.reload();
+  await p.locator('[data-ride="drive"]').waitFor();
+  assert.deepEqual(await ticket(), ['Kushiro', 'Shibecha']);
+  await home('lines');
+  await home('route:1');
+  await home('selectRoute');
+  assert.deepEqual(await ticket(), ['Tokyo', 'Yokohama']);
+  assert.equal((await state()).route, 1);
+  for (const [width, height] of sizes) {
+    await p.setViewportSize({ width, height });
+    const bad = await p.evaluate(() => {
+      const controls = document.querySelectorAll('#rr-tools button, #rr-panel button');
+      return [...controls]
+        .filter((el) => {
+          const r = el.getBoundingClientRect();
+          return (
+            r.width < 44 ||
+            r.height < 44 ||
+            r.left < -1 ||
+            r.right > innerWidth + 1 ||
+            r.bottom > innerHeight + 1 ||
+            !el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))
+          );
+        })
+        .map((el) => el.dataset.ride);
+    });
+    assert.deepEqual(bad, [], 'Reachable targets at ' + width + '×' + height);
+  }
+}
+
 export async function rideLayout(browser, url, engine) {
   const p = await browser.newPage({
     isMobile: true,
@@ -107,7 +178,6 @@ export async function rideLayout(browser, url, engine) {
     await home('to:Yokohama');
     await home('train:C11');
     assert.match(await p.locator('#rr-main').innerText(), /C11/);
-    await home('tracks');
     const sizes = [
       [320, 568],
       [375, 667],
@@ -117,6 +187,8 @@ export async function rideLayout(browser, url, engine) {
       [820, 1180],
       [1180, 820],
     ];
+    await chooseRoutes(p, home, sizes);
+    await home('tracks');
     for (const [width, height] of sizes) {
       await p.setViewportSize({ width, height });
       const bad = await p.evaluate(async () => {

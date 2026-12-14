@@ -244,12 +244,16 @@ export function rideMap(canvas, book, select) {
         continue;
       const covers = ([u, v], margin) =>
         u > left - margin && u < left + width + margin && v > top - margin && v < top + height + margin;
-      if (hitBoxes.some((p) => covers(p, 16))) continue;
+      if (covers(p, gap - 2) || hitBoxes.some((p) => covers(p, 16))) continue;
       // The closest free side often faces straight back along the track.
       // Prefer the opposite side so even short phone routes remain legible.
       let score = 0;
       for (const point of paths[0].p) if (covers(point, 6)) score++;
-      if (score >= best || (dim && score > 0)) continue;
+      if (dim && score > 0) continue;
+      // Leave neighbouring tracks tappable as well. On a small screen
+      // the Tokyo label can otherwise cover the entire Yokohama branch.
+      for (let i = 1; i < paths.length; i++) if (paths[i].p.some((point) => covers(point, 5))) score += 0.25;
+      if (score >= best) continue;
       rect = { x: left, y: top, w: width, h: height };
       best = score;
       if (!score) break;

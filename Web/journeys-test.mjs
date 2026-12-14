@@ -53,6 +53,7 @@ async function journeys(browser, url, engine, full) {
     assert.deepEqual(fresh.trains, ['E233']);
     assert.equal(fresh.cash, 0);
     assert.equal(await page.locator('#rr-actions button').count(), 1);
+    assert.ok(await page.locator('#rr-tools').isHidden());
     assert.match(await page.locator('#rr-actions').innerText(), /Yokohama/);
     await home('drive');
     await page.locator('#loading').waitFor({ state: 'hidden' });
@@ -173,7 +174,10 @@ async function journeys(browser, url, engine, full) {
       assert.equal(await inset.count(), 0);
       await shot('Arrival' + i);
       assert.equal(await page.locator('[data-action="explore"]').count(), 0);
-      assert.equal(await page.locator('[data-action="buildTracks"]').count(), +(i > 0));
+      assert.deepEqual(
+        (await page.locator('#rr-prize button').allTextContents()).map((s) => s.trim()),
+        ['Back to map', 'Drive back'],
+      );
       assert.equal(await page.locator('#rr-prize h2').textContent(), end);
       const after = await read();
       assert.equal(after.lines[0].rides, i + 1);
@@ -188,7 +192,8 @@ async function journeys(browser, url, engine, full) {
       assert.ok((await inset.getAttribute('aria-label')).includes(end + ' to '));
       await drive('journeyPower', 1);
     }
-    await drive('garage');
+    await drive('japan');
+    await home('trains');
     const shelf = await page.locator('.rr-model').first().boundingBox();
     assert.ok(shelf.height > 120, 'Train cards must not collapse when the gallery scrolls');
     await shot('Shop');

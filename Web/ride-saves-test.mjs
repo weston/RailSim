@@ -107,8 +107,10 @@ export async function rideSaves(browser, url, engine) {
     await p.reload();
     await home('lines');
     await home('route:1');
+    await home('selectRoute');
     await home('lines');
     await home('route:3');
+    await home('selectRoute');
     await away(4300);
     await finish('Chiba');
     await away(4500);
@@ -140,6 +142,7 @@ export async function rideSaves(browser, url, engine) {
     assert.ok(checkpoint.position > 0 && checkpoint.running);
     await home('lines');
     await home('route:1');
+    await home('selectRoute');
     await home('drive');
     await p.locator('#loading').waitFor({ state: 'hidden' });
     await control('japan');
@@ -147,6 +150,7 @@ export async function rideSaves(browser, url, engine) {
     assert.deepEqual((await read()).lines[1].trip, checkpoint);
     await home('lines');
     await home('route:3');
+    await home('selectRoute');
     await home('trains');
     await home('train:E233');
     assert.ok(await p.locator('#assembly-tour').isHidden());

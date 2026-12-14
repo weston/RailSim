@@ -35,7 +35,6 @@ const arrow = icon('right'),
   check = icon('check');
 const close = button('close', icon('close'), 'rr-square', 'Close');
 const earn = () => button('earn', icon('cab') + 'Drive to earn ' + yen(fare), 'rr-primary');
-const buildAction = () => button('tracks', icon('tracks') + 'Build', 'rr-primary rr-build');
 const count = (k, item) => k + ' ' + item + (k === 1 ? '' : 's');
 const lineLabel = (a, b) => `<span class="rr-pair"><b>${a}</b>${arrow}<b>${b}</b></span>`;
 export function savings(cash, price = firstPrice) {
@@ -51,6 +50,10 @@ export function createJourneys(catalog, enter, notice, sound) {
   root.innerHTML = `<div id="rr-head">
     <div id="rr-mark"><div class="brand">${document.querySelector('#ui .brand').innerHTML}</div>
     <div id="rr-alert" role="status" hidden></div></div>
+    <nav id="rr-tools" aria-label="Railway tools" hidden>
+      ${button('tracks', icon('tracks') + 'Build', 'rr-build')}
+      ${button('trains', icon('rail') + 'Train shop')}
+    </nav>
     <div id="rr-total"></div>
     <button id="rr-cash" data-ride="money" aria-label="Your money">${coin}<b></b><i></i></button>
     <button id="jp-saves" data-ride="settings" class="rr-square" aria-label="Settings">${icon('settings')}</button>
@@ -66,7 +69,7 @@ export function createJourneys(catalog, enter, notice, sound) {
   let tab = 'ride',
     origin = null,
     preview = null,
-    wanted = null,
+    highlighted = null,
     delivery = false,
     all = false,
     filter = 0,
@@ -83,13 +86,13 @@ export function createJourneys(catalog, enter, notice, sound) {
       tab = 'ride';
       all = false;
       preview = null;
-      wanted = null;
       show();
     },
     2,
   );
   const map = rideMap($('rr-map'), book, (id, station) => {
     if (!book.shops || tab === 'build') return;
+    if (tab === 'lines') return highlight(id, true);
     if (tab === 'destination') {
       const stop = station ?? book.departures(origin).find((d) => d.id === id)?.to;
       if (stop && stop !== origin) chooseDestination(stop, true);
@@ -239,7 +242,9 @@ export function createJourneys(catalog, enter, notice, sound) {
               (mine ? (selected ? ', selected' : '') : ', ' + yen(trainPrice(m))),
           );
         })
-        .join('')}</div>`,
+        .join(
+          '',
+        )}</div>${picking && owned.length === 1 ? button('browse', icon('rail') + 'Train shop', 'rr-more') : ''}`,
     );
     const shelf = modal.querySelector('.rr-shelf');
     shelf.scrollTop = galleryScroll;
@@ -277,11 +282,11 @@ export function createJourneys(catalog, enter, notice, sound) {
       : book.stations.has(r.b) && !book.stations.has(r.a)
         ? [r.b, r.a]
         : [r.a, r.b];
-    const chosen = build ? id === preview : id === book.s.route;
+    const chosen = build ? id === preview : id === highlighted;
     return button(
       (build ? 'preview:' : 'route:') + id,
       `<span>${lineLabel(a, b)}<small>${r.km} km · ${l?.trip ? 'Continue ride' : r.name}</small></span>
-      ${build ? '<strong>' + yen(trackPrice(r)) + '</strong>' : chosen ? check : arrow}`,
+      ${build ? '<strong>' + yen(trackPrice(r)) + '</strong>' : '<i class="rr-radio">' + check + '</i>'}`,
       'rr-row' + (chosen ? ' current' : ''),
     );
   }
@@ -297,6 +302,38 @@ export function createJourneys(catalog, enter, notice, sound) {
     if (!book.chooseJourney(origin, name)) return;
     screen('ride', keep);
     driveMap('mine');
+  }
+  // Browsing the list must never change the active ticket or a saved trip.
+  function highlight(id, fromMap = false) {
+    if (!book.s.lines.some((l) => l.id === id)) return;
+    highlighted = id;
+    for (const el of panel.querySelectorAll('.rr-row')) {
+      const active = el.dataset.ride === 'route:' + id;
+      el.classList.toggle('current', active);
+      el.setAttribute('aria-pressed', String(active));
+      if (active && fromMap) el.scrollIntoView({ block: 'nearest' });
+    }
+    if (!fromMap) all = false;
+    map.show(id, all, fromMap);
+  }
+  function cycle(direction) {
+    const { lines, route } = book.s;
+    if (lines.length < 2) return;
+    const next = (lines.findIndex((l) => l.id === route) + direction + lines.length) % lines.length;
+    const focus = document.activeElement?.closest('.rr-routes button')?.dataset.ride;
+    book.chooseLine(lines[next].id);
+    screen('ride');
+    if (focus) panel.querySelector(`[data-ride="${focus}"]`)?.focus({ preventScroll: true });
+  }
+  function routeChooser() {
+    const { lines, route } = book.s;
+    if (lines.length < 2) return '';
+    const current = lines.findIndex((l) => l.id === route) + 1;
+    return `<nav class="rr-routes" aria-label="Your routes">
+      ${button('prevRoute', icon('left'), 'rr-square', 'Previous route')}
+      ${button('lines', icon('route') + 'My routes <span>' + current + ' / ' + lines.length + '</span>')}
+      ${button('nextRoute', arrow, 'rr-square', 'Next route')}
+    </nav>`;
   }
   function stations() {
     const first = tab === 'start';
@@ -325,7 +362,7 @@ export function createJourneys(catalog, enter, notice, sound) {
     const l = book.line,
       [from, to] = endpoints(l),
       t = book.model;
-    const img = photo(t, to) + `<b>${titleOf(t)}${book.shops ? arrow : ''}</b>`;
+    const img = photo(t, to) + `<b>${titleOf(t)}</b>`;
     const start = !book.unlimited && book.s.lines.length === 1 && book.s.trains.length === 1;
     const city = (action, label, name) =>
       button(
@@ -335,10 +372,9 @@ export function createJourneys(catalog, enter, notice, sound) {
         label + ' ' + name,
       );
     if (book.shops)
-      return `<div class="rr-ticket rr-book">
-      <div class="rr-stations">${city('start', 'Start', from)}${city('destination', 'Destination', to)}</div>
-      <div class="rr-heading"><span>${icon('ticket')} ${l.trip ? 'Continue ride' : 'Your train'}</span><strong>+${yen(fare)}</strong></div>
-      ${button('mine', img, 'rr-portrait', 'Choose your train, ' + titleOf(t))}
+      return `${routeChooser()}<div class="rr-ticket rr-book">
+      <div class="rr-stations" aria-live="polite" aria-atomic="true">${city('start', 'Start', from)}${city('destination', 'Destination', to)}</div>
+      ${button('mine', img + '<span class="rr-change">' + icon('return') + 'Change train</span>', 'rr-portrait', 'Change train, ' + titleOf(t))}
       ${l.trip ? `<span class="rr-meter"><i style="width:${l.trip.position / rideKm(l.id, l.trip) / 10}%"></i></span>` : ''}
       ${start ? savings(book.s.cash) : ''}
     </div>`;
@@ -367,31 +403,32 @@ export function createJourneys(catalog, enter, notice, sound) {
         (afford ? button('build:' + preview, icon('tracks') + label, 'rr-primary rr-build') : earn());
       return;
     }
-    if (tab === 'lines' || tab === 'start' || tab === 'destination') {
+    if (tab === 'lines') {
+      actions.innerHTML = button('selectRoute', check + 'Select route', 'rr-primary');
+      return;
+    }
+    if (tab === 'start' || tab === 'destination') {
       actions.innerHTML =
-        (tab === 'destination' ? button('start', icon('left') + 'Change start', 'rr-muted') : '') +
-        (book.offers.length ? buildAction() : '');
+        tab === 'destination' ? button('start', icon('left') + 'Change start', 'rr-muted') : '';
       return;
     }
     const [, to] = endpoints(book.line);
-    const drive = button(
+    const label = (book.line.trip ? 'Continue to ' : 'Drive to ') + to;
+    actions.innerHTML = button(
       'drive',
-      icon('cab') + (book.line.trip ? 'Continue' : 'Drive') + (book.shops ? '' : ' to ' + to + arrow),
+      icon('cab') + label + (book.shops ? `<span class="rr-fare">+${yen(fare)}</span>` : arrow),
       'rr-primary',
-      (book.line.trip ? 'Continue to ' : 'Drive to ') + to,
+      label,
     );
-    actions.innerHTML =
-      (book.offers.length ? `<div class="rr-start">${drive}${buildAction()}</div>` : drive) +
-      (book.shops
-        ? `<div class="rr-options">${
-            button('trains', icon('rail') + 'Train shop') +
-            (s.lines.length > 1 ? button('lines', icon('route') + 'Routes') : '')
-          }</div>`
-        : '');
   }
+  const mapFocus = () => (tab === 'build' ? preview : tab === 'lines' ? highlighted : book.s.route);
   function render(keepMap = false) {
     root.dataset.page = tab;
     $('rr-zoom').hidden = !book.shops;
+    const tools = $('rr-tools');
+    tools.hidden = !book.shops;
+    tools.firstElementChild.hidden = !book.offers.length;
+    tools.firstElementChild.setAttribute('aria-pressed', String(tab === 'build'));
     if (tab === 'ride') panel.innerHTML = home();
     if (tab === 'start' || tab === 'destination') panel.innerHTML = stations();
     if (tab === 'build')
@@ -400,25 +437,29 @@ export function createJourneys(catalog, enter, notice, sound) {
         '<div class="rr-scroll">' +
         book.offers.map((r) => row(r.id, true)).join('') +
         '</div>';
-    if (tab === 'lines')
+    if (tab === 'lines') {
       panel.innerHTML =
         pageTitle('My routes') +
         '<div class="rr-scroll">' +
         book.s.lines.map((l) => row(l.id)).join('') +
         '</div>';
+      for (const el of panel.querySelectorAll('.rr-row'))
+        el.setAttribute('aria-pressed', String(el.classList.contains('current')));
+      panel.querySelector('.current')?.scrollIntoView({ block: 'nearest' });
+    }
     updateWallet();
     footer();
     const picking = tab === 'start' || tab === 'destination';
     map.show(
-      tab === 'build' ? preview : book.s.route,
-      all || tab === 'lines' || picking,
+      mapFocus(),
+      all || picking,
       keepMap,
       picking ? { origin: tab === 'destination' ? origin : null } : null,
     );
   }
   function screen(next, keepMap = false) {
     tab = next;
-    if (!keepMap) all = false;
+    if (!keepMap) all = tab === 'lines';
     save();
     render(keepMap);
     panel.scrollTop = 0;
@@ -473,7 +514,6 @@ export function createJourneys(catalog, enter, notice, sound) {
     if (key === 'money') return money();
     if (key === 'close') return modal.close();
     if (key === 'earn') {
-      if (modal.open && modal.dataset.view === 'train') wanted = modal.dataset.code;
       if (modal.open) modal.close();
       return start();
     }
@@ -483,10 +523,16 @@ export function createJourneys(catalog, enter, notice, sound) {
     if (key === 'from') return chooseOrigin(arg);
     if (key === 'destination') return chooseOrigin(endpoints(book.line)[0]);
     if (key === 'to') return chooseDestination(arg);
-    if (key === 'lines') screen('lines');
+    if (key === 'prevRoute' || key === 'nextRoute') return cycle(key === 'prevRoute' ? -1 : 1);
+    if (key === 'lines') {
+      highlighted = book.s.route;
+      return screen('lines');
+    }
     if (key === 'home') screen('ride');
-    if (key === 'route' && book.chooseLine(Number(arg))) screen('ride', true);
+    if (key === 'route' && tab === 'lines') return highlight(Number(arg));
+    if (key === 'selectRoute' && tab === 'lines' && book.chooseLine(highlighted)) screen('ride');
     if (key === 'tracks' && book.offers.length) {
+      if (tab === 'build') return screen('ride');
       if (!book.offers.some((r) => r.id === preview)) preview = book.offers[0].id;
       screen('build');
       panel.querySelector('.current')?.scrollIntoView({ block: 'nearest' });
@@ -507,10 +553,10 @@ export function createJourneys(catalog, enter, notice, sound) {
     if (key === 'focus') {
       if (tab === 'start' || tab === 'destination') return render();
       all = !all;
-      map.show(tab === 'build' ? preview : book.s.route, all);
+      map.show(mapFocus(), all);
     }
     if (key === 'zoom' || key === 'unzoom') map.zoom(key === 'zoom' ? 1.4 : 1 / 1.4);
-    if (key === 'trains' || key === 'mine' || key === 'shelf') {
+    if (key === 'trains' || key === 'browse' || key === 'mine' || key === 'shelf') {
       if (key !== 'shelf') {
         filter = key === 'mine' ? 1 : 0;
         galleryScroll = 0;
@@ -525,7 +571,6 @@ export function createJourneys(catalog, enter, notice, sound) {
       } else trainDetail(arg);
     }
     if (key === 'buy' && book.buyTrain(arg)) {
-      wanted = null;
       modal.close();
       // The purchase is final before the first frame. Assembly is a
       // temporary view and must never replace either direction's trip.
@@ -577,11 +622,7 @@ export function createJourneys(catalog, enter, notice, sound) {
       paid,
       cash: book.s.cash,
       first: !book.unlimited && book.s.trains.length === 1 && book.s.lines.length === 1,
-      shops: book.shops,
-      canBuy: catalog.models.some((m) => !book.s.trains.includes(m.code) && book.canPay(trainPrice(m))),
-      tracks: !!book.offers.length,
     };
-    shift.onward = shift.origin;
     save();
     sound.cue([493.88, 659.25, 783.99, 987.77]);
   }
@@ -593,18 +634,6 @@ export function createJourneys(catalog, enter, notice, sound) {
     leave() {
       save();
     },
-    openTrains() {
-      if (wanted && !book.s.trains.includes(wanted)) {
-        const code = wanted;
-        wanted = null;
-        filter = galleryScroll = 0;
-        return trainDetail(code);
-      }
-      driveMap('trains');
-    },
-    openTracks() {
-      driveMap('tracks');
-    },
     continueRide(shift, release) {
       if (!shift.done) return;
       release();
@@ -612,6 +641,8 @@ export function createJourneys(catalog, enter, notice, sound) {
     },
     shortcut(code) {
       if (archive.active || modal.open) return;
+      if (tab === 'ride' && (code === 'ArrowLeft' || code === 'ArrowRight'))
+        return cycle(code === 'ArrowLeft' ? -1 : 1);
       if (code === 'Escape' && tab !== 'ride') screen('ride');
       if (code === 'Enter' && tab === 'ride' && !document.activeElement?.matches('button')) start();
     },
