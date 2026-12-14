@@ -58,10 +58,11 @@ async function inspect({ id, reverse, percent, keys, capture }) {
             update(node, ...params);
             node.position.x += 25000;
           });
-      } else if (['vineWalk', 'falls'].includes(key)) {
-        // Only count the woven span and timbers or the pale blue
-        // cascade. Keep the rocks, foliage, steps and red bridge.
+      } else if (['balloons', 'vineWalk', 'falls'].includes(key)) {
+        // Only the envelopes, the ropes and planks or the pale blue
+        // cascade count. Keep the baskets, rocks, foliage and red bridge.
         plot.put = (type, color) => {
+          if (key === 'balloons' && (type === 'balloon' || type === 'patchwork')) return;
           if (key === 'vineWalk' && type === 'box' && color.isColor) return;
           if (key === 'falls' && type === 'box' && (color & 255) > 160) return;
           put(type, color);

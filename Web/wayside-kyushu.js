@@ -184,27 +184,33 @@ export function fiesta(p) {
 export function balloons(p, s, side) {
   // Tie-downs close to the line, rising envelopes farther across the field.
   for (const [x, y, h, r, color] of [
-    [-91, 54, 1, 9, 0xee6336],
-    [-46, 104, 8, 12, 0x308cbe],
-    [1, 44, 2, 11, 0xffb02a],
-    [54, 74, 9, 8, 0x8351b7],
+    [-92, 46, 0.56, 7.6, 0xee6336],
+    [-46, 104, 8, 12, white],
+    [3, 23, 0.72, 8, 0xffb02a],
+    [59, 77, 5, 8, 0x8351b7],
     [89, 131, 18, 11, 0xed465b],
-    [133, 46, 1, 9, 0x13a18e],
-    [-48, -81, 6, 9, 0xffc034],
+    [122, 41, 0.45, 7.8, white],
+    [-37, -71, 5, 9, white],
     [23, -95, 13, 11, 0xba3036],
     [116, -134, 30, 10, 0x1977b0],
   ]) {
     const f = p.at(s, side * 4).offset(x, side * y, h - 1);
     // Night mooring in Saga. Keep the three tethered envelopes bright
     // and let the distant ones recede into the unlit countryside.
-    f.solid('balloon', 0, 0, 4, r, r, r, lit(color, h < 4 ? 0.92 : h < 10 ? 0.43 : 0.19));
+    const patchwork = color === white;
+    const glow = lit(color, h < 4 ? 1.27 : h < 10 ? 0.48 : 0.23, patchwork ? 0xffe7b6 : color);
+    f.solid(patchwork ? 'patchwork' : 'balloon', 0, 0, 4, r, r, r, glow);
     f.box(0, 0, 0.71, 2.23, 1.87, 1.47, wood);
     f.box(0, 0, 1.39, 2.42, 2.06, 0.28, dark);
     f.drum(0, 0, 2.57, 0.48, 0.61, steel);
     f.oval(0, 0, 3.51, 0.41, 0.41, 1.18, lit(0xffad26, 2.85, 0xffac29));
     for (const d of [-1, 1])
       for (const k of [-1, 1]) f.beam(1.02 * d, 0.91 * k, 1.31, 1.3 * d, 1.15 * k, 4.52, 0.073, steel);
-    if (h < 4) for (const d of [-1, 1]) f.beam(0, d * r * 0.96, r * 1.6 + 4, 5, d * 17, -h, 0.069, cream);
+    if (h < 4)
+      for (const d of [-1, 1]) {
+        f.beam(0, d * r * 0.96, r * 1.6 + 4, 5, d * 11, -h, 0.091, cream);
+        f.box(5, d * 11, 0.32 - h, 0.71, 0.68, 0.74, wood);
+      }
   }
 }
 

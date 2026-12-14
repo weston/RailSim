@@ -117,7 +117,7 @@ export function graniteMesh() {
 
 // Shared, stitched envelope for Saga. Alternating fabric panels narrow
 // toward the burner, so a low balloon reads clearly against a hillside.
-export function balloonMesh() {
+export function balloonMesh(patchwork = false) {
   const profile = [
     [0.14, 0],
     [0.16, 0.09],
@@ -138,13 +138,34 @@ export function balloonMesh() {
   );
   const mesh = envelope.rotateX(Math.PI / 2).toNonIndexed();
   envelope.dispose();
+  const positions = mesh.attributes.position;
+  const panels = [
+    [1, 0.05, 0.04],
+    [1, 0.88, 0.54],
+    [1, 0.38, 0.017],
+    [0.032, 0.23, 1],
+    [1, 0.93, 0.66],
+    [0.045, 0.68, 0.37],
+  ];
   const colors = [];
   for (let i = 0; i < 24; i++)
     for (let j = 0; j < profile.length - 1; j++) {
       const panel = (Math.floor(i / 2) + (j === 5 || j === 6 ? 1 : 0)) % 2;
       const fabric = panel ? 1 : 0.38;
-      for (let n = 0; n < 6; n++) colors.push(fabric, fabric, fabric);
+      // A slight tuck at the seam between gores gives the envelope
+      // its scalloped outline without adding triangles.
+      const tile = (Math.floor(i / 2) + j + (i % 4 < 2 ? 0 : 2)) % panels.length;
+      const rgb = patchwork ? panels[tile] : [fabric, fabric, fabric];
+      for (let n = 0; n < 6; n++) {
+        const k = colors.length / 3;
+        const x = positions.getX(k),
+          y = positions.getY(k);
+        const seam = Math.round((Math.atan2(y, x) * 12) / Math.PI) % 2 === 0;
+        if (seam) positions.setXY(k, 0.954 * x, 0.954 * y);
+        colors.push(...rgb);
+      }
     }
+  mesh.computeVertexNormals();
   mesh.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
   return mesh;
 }
