@@ -85,7 +85,12 @@ struct CarBuild {
     bool oneWay=false;
     Doors* doors=nullptr;
     bool movingHandle=false;
+    Model* pantograph=nullptr;
 };
+// The two coach variants share their seats and running gear. Equipment
+// above freight cabs is part of those locomotives and uses its own mounts.
+bool collectorOn(const Spec&,int car);
+void roofEquipment(Model&,const Spec&,Car,double roof,bool collector,Model* separate=nullptr);
 Model buildCar(Spec,Car,CarBuild options={});
 Model buildDoor(Spec spec);
 void buildNose(Model& m, const Spec& spec, bool rear,bool animatedWiper=false);

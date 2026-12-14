@@ -424,12 +424,9 @@ val formation(const Spec& s,Assembly& train,Stage stage){
     std::map<std::tuple<Part,double,WheelCentre>,val> wheelsets;
     for (int i=0;i<s.cars;++i) {
         Car role=roleOf(s,i);
-        // Space two collectors along a long set instead of duplicating
-        // the entire roof assembly above every intermediate coach.
-        const int inset=s.cars/4;
-        const bool collector=s.cars<=4 || i==inset || i==s.cars-1-inset;
+        const bool collector=collectorOn(s,i);
         auto& coach=collector?powered:plain;
-        if(role==Car::Coach&&!coach.isUndefined()){
+        if(role==Car::Coach && !coach.isUndefined()){
             cars.set(i,coach);
             continue;
         }
@@ -450,11 +447,16 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         const bool chairs=!shop && !s.commuter() && !hasDecks(s,role);
         // Only lift the skirt for the front bogie in the inspection view.
         const bool splitTrucks=factory || (shop && !i && s.bogieInset()>3.2 && !s.steam());
-        Model trucks;
+        Model trucks,arm;
+        // Intermediate cars share the entire saloon, bogies and doors.
+        // A detachable roof assembly avoids rebuilding those buffers just
+        // to change the two cars that collect power on a long train.
+        const bool sharedCoach=role==Car::Coach && s.cars>3;
         Doors doors;
         auto body=buildCar(s,role,{.animatedWiper=!shop,.seats=shop?nullptr:&seats,.separateChairs=chairs,
-                                    .trucks=splitTrucks?&trucks:nullptr,.collector=collector,
-                                    .oneWay=oneWay,.doors=&doors,.movingHandle=true});
+                                    .trucks=splitTrucks?&trucks:nullptr,.collector=sharedCoach || collector,
+                                    .oneWay=oneWay,.doors=&doors,.movingHandle=true,
+                                    .pantograph=sharedCoach?&arm:nullptr});
         for(int j=0;j<doorGroups(s,role);j++)moving.set(index++,mesh(doors[j],true));
         if (drivingCab(s,role,oneWay)){
             for(int j=0;j<controllerCount(s,role);j++)
@@ -463,14 +465,12 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         }
         auto item=object({{"body",mesh(body,true)},{"parts",moving},
                           {"chairs",val(chairs)},{"width",val(s.halfWidth()/1.65)}});
-        if(s.commuter() || (shop && !s.locomotive())){
+        if(!s.locomotive()){
             auto openings=val::array();
             const int count=s.commuter()?localEntries(s):doorGroups(s,role);
             for(int j=0;j<count;j++)openings.set(j,entryCenter(s,role,j));
             item.set(s.commuter()?"entries":"singleDoors",openings);
-        }
-        if(!s.conventional() || s.series==Series::KiHa40){
-            item.set("doorCenter",entryCenter(s,role,0));
+            item.set("upperWindows",hasDecks(s,role) || s.series==Series::Sunrise);
         }
         if(i==0&&s.steam())item.set("driverRadius",steamLayout(s.series).radius);
         if(splitTrucks){
@@ -508,7 +508,14 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             }
             item.set("wiper",poses);
         }
-        if(role==Car::Coach)coach=item;
+        if(sharedCoach){
+            plain=item;
+            if(!arm.meshes.empty()){
+                powered=val::global("Object").call<val>("assign",val::object(),plain);
+                powered.set("pantograph",mesh(arm,true));
+            }else powered=plain;
+            item=coach;
+        }
         cars.set(i,item);
     }
     return cars;
