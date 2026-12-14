@@ -1,4 +1,5 @@
 #include "Corridor.h"
+#include "Saloon.h"
 #include <algorithm>
 namespace rail {
 namespace {
@@ -387,7 +388,8 @@ void Journey::tick(double dt,Controls c){
     }
 }
 V driverEye(const Spec& train,bool rear,bool outing){
-    V eye={-(rear?train.rearNose():train.nose())-.29,train.conventional()?.56:.22,3.092+train.cabRise()};
+    V eye={-(rear?train.rearNose():train.nose())+train.deskAdvance()-.29,
+           train.conventional()?.56:.22,3.092+train.cabRise()};
     // A forward driving posture opens the sight line past the desk.
     if(outing&&train.commuter()){
         // Leave the whole dial above the phone controls in a deep
@@ -454,9 +456,7 @@ Camera Journey::camera()const {
     }
     if(view==View::Seat && deck){
         f=car(1);
-        double windowSpan=train.length()-4.6;
-        int bays=int(windowSpan/(train.series==Series::Sunrise?1.74:1.35));
-        double centre=-2.3-(bays/2+.5)*windowSpan/bays;
+        double centre=deckBay(train,splitRows(train)/2);
         eye={centre+.08,.82,deck==1?3.26:1.574};
     }
     if(view==View::Seat && seatCar>=0){

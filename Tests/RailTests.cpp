@@ -196,6 +196,42 @@ static void checkInstruments(){
         assert(tiles[3]==(spec.commuter()?192:0));
         assert(tiles[4]==(spec.commuter()?0:192));
     }
+    // All three raked displays face the same driver, but the outer
+    // screens wrap around the seat. Changing nose length must move
+    // all of the controls and the speed pointer with the seated eye.
+    int modern=0;
+    for(int i=0;i<fleetSize;i++){
+        auto s=ridePreset(Series(i));
+        if(s.conventional() || linearSpeedometer(s))continue;
+        modern++;
+        for(int length:{s.minNose(),s.noseCm,s.maxNose()}){
+            s.noseCm=length;
+            Model desk;
+            bulletDesk(desk,s);
+            checkMesh(desk);
+            auto lead=pointerPosition(s,0.),tail=pointerPosition(s,0.,true);
+            auto eye=driverEye(s,false,true);
+            assert(std::abs(lead.x-eye.x-1.227)<1.e-6);
+            assert(std::abs(lead.x+tail.x+s.length())<1.e-6);
+            std::array<int,3> screens{};
+            int dial=0;
+            V center{};
+            for(auto& v:desk.meshes.at(Panel).vertices){
+                if(v.u>=.75){
+                    center=center+V{v.x,v.y,v.z};
+                    dial++;
+                }else if(v.v<146./512.){
+                    screens[int(v.u*4)]++;
+                    assert(v.nx<-.72 && v.nz>.04 && v.z<2.9 && v.x>eye.x);
+                    assert(v.u<.25?v.ny<-.03:v.ny>.03);
+                }
+            }
+            assert(dial==192 && screens[0]==4 && screens[1]==4 && screens[2]==4);
+            auto nominal=lead+V{.006,meterOffset(s)-lead.y,0.};
+            assert((center*(1./dial)-nominal).norm()<.0001);
+        }
+    }
+    assert(modern==12);
     Model card;
     card.decal(Crown,{0,0,1},{0,0,0},{0,1,0},{0,1,1},0,0,1,1);
     auto& pts=card.meshes.at(Crown).vertices;

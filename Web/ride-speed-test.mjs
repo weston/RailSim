@@ -8,7 +8,9 @@ export async function rideSpeeds(page, engine) {
     const { rideTrip } = await import('./ride-trip.js');
     const { railGeometry } = await import('./sculpt.js');
     const { carriageSigns } = await import('./side-boards.js');
-    const { Group, Matrix4, Vector3 } = await import('three');
+    const { fittingBatches } = await import('./coach.js');
+    const { underground } = await import('./underground.js');
+    const { Group, Matrix4, MeshStandardMaterial, Vector3 } = await import('three');
     const core = await (await import('./core.mjs')).default();
     const { models } = core.catalogue();
     const { paintPanel } = await import('./instruments.js');
@@ -72,6 +74,34 @@ export async function rideSpeeds(page, engine) {
         throw Error('Wrong formation ' + m.code);
       if (new Set(cars).size > 4 || cars[0] === cars.at(-1))
         throw Error('Coach templates were lost ' + m.code);
+      // The same mesh may appear in many poses. Check each distinct
+      // template once, including the fallback to 32-bit indices.
+      const tunnel = underground();
+      const palette = core.surfaces(0).map(({ name }) => {
+        const mat = new MeshStandardMaterial({ name });
+        tunnel.apply(mat);
+        return mat;
+      });
+      const merge = fittingBatches(palette, () => {});
+      const pieces = new Set(cars.flatMap((c) => [c.body, ...c.parts]));
+      const size = (parts, key) => parts.reduce((n, p) => n + p[key].length, 0);
+      for (const original of pieces) {
+        const packed = merge(original);
+        if (
+          size(original, 'vertices') !== size(packed, 'vertices') ||
+          size(original, 'indices') !== size(packed, 'indices') ||
+          (original === cars[0].body && packed.length >= original.length)
+        )
+          throw Error('Lost parts or batching on ' + m.code);
+        for (const part of packed) {
+          const count = part.vertices.length / 8;
+          if (count <= 65535 !== part.indices instanceof Uint16Array)
+            throw Error('Wrong width for index buffer on ' + m.code);
+          if (palette[part.id].name !== 'Fittings') continue;
+          for (const index of part.indices) if (index >= count) throw Error('Bad fitting on ' + m.code);
+        }
+      }
+      palette.forEach((p) => p.dispose());
       for (const part of [...cars[0].body, ...core.world('route', design.series % 8, 0)]) {
         const geometry = railGeometry(part);
         const before = geometry.boundingSphere.clone();
@@ -206,6 +236,27 @@ export async function rideSpeeds(page, engine) {
             throw Error('Door panels did not clear the opening on ' + expected.code);
           start += (1 + car.parts.length) * 16;
         }
+      } else if (doubleEnded && !expected.freight) {
+        let start = 0;
+        for (const [j, car] of display.cars.entries()) {
+          const rear = j === display.cars.length - 1;
+          const two = expected.family !== 0 || (j > 0 && !rear && ['100', 'E4'].includes(expected.code));
+          if (car.singleDoors.length !== (two ? 2 : 1)) throw Error('Missing entry on ' + expected.code);
+          for (const [i, d] of car.singleDoors.entries()) {
+            const index = start + (5 + i) * 16 + 12;
+            const side = rear !== (i === 1) ? 1 : -1;
+            if (
+              d >= 0 ||
+              d <= -display.body ||
+              rolled[index] !== 0 ||
+              open[index] * side < 1.32 ||
+              open[index + 1] < 0.1 ||
+              !car.parts[4 + i]?.length
+            )
+              throw Error('Single sliding panel on ' + expected.code + ' car ' + (j + 1));
+          }
+          start += (1 + car.parts.length) * 16;
+        }
       }
       core.showModel(-1);
       const after = core.pose(0);
@@ -216,8 +267,8 @@ export async function rideSpeeds(page, engine) {
       )
         throw Error('Showroom changed a parked ' + m.code);
       const hauled = (m.freight && m.code !== 'M250') || m.code === 'Stars' || m.family === 1;
-      const paired = m.family === 2 && m.code !== 'KiHa40';
-      if (cars.at(-1).parts.length !== (hauled ? 4 : paired ? 7 : 5))
+      const rearPanels = m.freight ? 0 : m.family === 0 ? 1 : 2;
+      if (cars.at(-1).parts.length !== (hauled ? 4 : 5 + rearPanels))
         throw Error('Unexpected equipment on the final wagon of ' + m.code);
       if (m.family === 0) {
         const axle = cars[0].parts[0];

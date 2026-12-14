@@ -2,6 +2,123 @@ import * as T from 'three';
 import { Sculpt } from './sculpt.js';
 import { stationNames } from './wayfinding.js';
 
+// These untextured finishes are fixed across every livery. While a train
+// is moving the rings, handles and seals on a given part never move
+// relative to each other. Draw them once per lighting program. Leave
+// moving joints, transparent glass, decals and reflective paint alone.
+const fittings = new Set([
+  'Seal',
+  'Bright',
+  'Alloy',
+  'Iron',
+  'Tyre',
+  'Porcelain',
+  'Indigo',
+  'Oxide',
+  'Lamp',
+  'Tail',
+  'Display',
+  'Oak',
+  'Console',
+  'Timber',
+  'Plaster',
+  'Carmine',
+  'CabTurquoise',
+  'CabGreen',
+  'CabSlate',
+  'CabBlue',
+  'CabMist',
+]);
+
+function fittingMaterial(group) {
+  const first = group[0],
+    n = group.length;
+  const m = first.clone();
+  m.name = 'Fittings';
+  m.customProgramCacheKey = () => first.customProgramCacheKey() + '/fittings/' + n;
+  m.onBeforeCompile = function (shader, renderer) {
+    first.onBeforeCompile.call(this, shader, renderer);
+    shader.uniforms.uTrimColours = { value: group.map((p) => p.color) };
+    shader.uniforms.uTrimPBR = {
+      value: group.map((p) => new T.Vector3(p.roughness, p.metalness, p.emissiveIntensity)),
+    };
+    // All three corners of each face have the same material index.
+    const varyings = 'flat varying vec3 vTrimColour; flat varying vec3 vTrimPBR;\n';
+    shader.vertexShader =
+      varyings +
+      `uniform vec3 uTrimColours[${n}], uTrimPBR[${n}];\n` +
+      shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+        vTrimColour=uTrimColours[int(uv.x)];
+        vTrimPBR=uTrimPBR[int(uv.x)];`,
+      );
+    shader.fragmentShader =
+      varyings +
+      shader.fragmentShader
+        .replace('#include <color_fragment>', 'diffuseColor.rgb=vTrimColour;')
+        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=vTrimPBR.x;')
+        .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=vTrimPBR.y;')
+        .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance=vTrimColour*vTrimPBR.z;');
+  };
+  return m;
+}
+
+export function fittingBatches(materials, keep) {
+  const groups = new Map(),
+    byID = new Map();
+  // The main game shades some metals differently in tunnels. The
+  // inspection track has a single lighting rig for the whole train.
+  materials.forEach((material, id) => {
+    if (!fittings.has(material.name)) return;
+    const key = material.customProgramCacheKey();
+    if (!groups.has(key)) groups.set(key, { palette: [] });
+    const group = groups.get(key);
+    byID.set(id, { group, slot: group.palette.length });
+    group.palette.push(material);
+  });
+  return (parts) => {
+    const result = [],
+      sets = new Map();
+    for (const part of parts) {
+      const entry = byID.get(part.id);
+      if (!entry) result.push(part);
+      else {
+        if (!sets.has(entry.group)) sets.set(entry.group, []);
+        sets.get(entry.group).push(part);
+      }
+    }
+    for (const [group, pieces] of sets) {
+      if (pieces.length === 1) {
+        result.push(pieces[0]);
+        continue;
+      }
+      if (group.id === undefined) {
+        const m = fittingMaterial(group.palette);
+        group.id = materials.push(m) - 1;
+        keep(m);
+      }
+      const vertices = new Float32Array(pieces.reduce((n, p) => n + p.vertices.length, 0));
+      const Index = vertices.length / 8 <= 65535 ? Uint16Array : Uint32Array;
+      const indices = new Index(pieces.reduce((n, p) => n + p.indices.length, 0));
+      let v = 0,
+        i = 0;
+      for (const p of pieces) {
+        // Reuse the first unused texture coordinate. No additional GPU
+        // attribute and no change in vertex stride, normals or precision.
+        const slot = byID.get(p.id).slot;
+        vertices.set(p.vertices, v);
+        for (let j = v + 6; j < v + p.vertices.length; j += 8) vertices[j] = slot;
+        const base = v / 8;
+        for (let j = 0; j < p.indices.length; j++) indices[i++] = base + p.indices[j];
+        v += p.vertices.length;
+      }
+      result.push({ id: group.id, vertices, indices });
+    }
+    return result;
+  };
+}
+
 // Share GPU draws across repeated coach shells and wheelsets. Restrict a
 // batch to nearby cars so a cab or a shadow pass can still cull the rest.
 // Each matrix is the physical pose of one car or one independently spinning

@@ -138,11 +138,11 @@ Cab windshield(Series id){
         case Series::E6:       return {65,89,.418,.368,.265};
         case Series::E7:       return {56,84,.493,.35,.21};
         case Series::N700S:    return {61,84,.428,.437,.434};
-        case Series::Doctor:
-        case Series::Bullet700:return {59,82,.57,.473,.178};
+        case Series::Doctor:   return {59,84,.57,.47,.178};
+        case Series::Bullet700:return {59,85,.57,.482,.178};
         case Series::Zero:
         case Series::Bullet200:return {62,84,.934,.791,.116};
-        case Series::Jet500:   return {53,85,.507,.352,.343};
+        case Series::Jet500:   return {53,87,.507,.356,.343};
         case Series::MaxE4:    return {61,84,.614,.332,.336};
         case Series::Bullet100:return {58,76,.831,.672,.097};
         case Series::Bullet800:return {60,84,.554,.402,.147};
@@ -345,6 +345,9 @@ struct Ring {
     }
 };
 void panels(Model& m,const Skin& skin,const Cab& cab){
+    const auto id=skin.id;
+    const bool mist=id==Series::E5 || id==Series::E6 || id==Series::E7 || id==Series::E8;
+    const Surface liner=mist?CabMist:id==Series::Jet500?CabSlate:linearSpeedometer(skin.spec)?Console:Alloy;
     Ring rings[2];
     rings[0].sample(skin,cab,0);
     for(int i=0;i<100;i++){
@@ -360,8 +363,11 @@ void panels(Model& m,const Skin& skin,const Cab& cab){
             // Insulate the cab from the outside paint. The inner window
             // trim is also the backing plate for roof-mounted lamps.
             if(i>=cab.first-4 && lat<29 && s!=Glazing){
-                Surface mat=lat==10 || (lat<10 && (i==cab.first || i==cab.last-1))?Rubber:
-                            lat==11 || i==cab.last?Iron:Console;
+                const bool edge=i>=cab.first && i<cab.last;
+                // Only the narrow meridian follows the window itself.
+                // The next spans a variable angle to reach the paint
+                // boundary and would leave a conspicuous triangular fin.
+                Surface mat=edge && lat<11?Rubber:liner;
                 auto lining=[](const Ring& r,int h){return r.p[h]-r.normal[h]*.031;};
                 m.smooth(mat,lining(a,j),lining(b,j),lining(b,k),lining(a,k),
                     a.normal[j]*-1.,b.normal[j]*-1.,b.normal[k]*-1.,a.normal[k]*-1.);
@@ -433,6 +439,60 @@ void joints(Model& m,const Skin& s,const Cab& cab){
             double t=std::lerp(cab.first,cab.last,u)*.01;
             return seam(t,sign*(cab.width(t)+.016),.011);
         });
+    }
+}
+
+// Interior weather seal, blind guide and retained fasteners. All follow
+// the same curved glass edge as the exterior. No second flat windscreen.
+void windowTrim(Model& m,const Skin& s,const Cab& cab){
+    if(linearSpeedometer(s.spec))return;
+    const double back=cab.last*.01;
+    auto inside=[&](double t,double a,double d){
+        auto n=s.normal(t,a)*-1.;
+        return std::pair{s.point(t,a)+n*d,n};
+    };
+    for(int k:{-1,1}){
+        bead(m,Alloy,20,.009,[&](double u){
+            const double t=back+.003;
+            return inside(t,k*u*cab.back,.041);
+        });
+        bead(m,Iron,38,.018,[&](double u){
+            const double t=std::lerp(cab.first*.01+.005,back-.006,u);
+            return inside(t,k*(cab.width(t)+.018),.045);
+        });
+        for(int i=0;i<7;i++){
+            const double t=std::lerp(cab.first*.01+.025,back-.013,i/6.);
+            const auto [p,n]=inside(t,k*cab.width(t),.04);
+            m.tube(Alloy,p-n*.018,p+n*.002,.011,8);
+            m.tube(Seal,p+n*.002,p+n*.004,.005,6);
+        }
+        // Liner seams fall away from the upper corners of the opening.
+        bead(m,Iron,26,.009,[&](double u){
+            return inside(std::lerp(back+.009,.995,u),k*(cab.back+.012+.298*u),.039);
+        });
+    }
+    // The roller is set just above the opening, clear of the wipers
+    // even on the shortest noses.
+    const double t=back+.018;
+    // The outer supports sit lower than the crown, particularly on the
+    // rounder E2 and 800 roofs. Fit the bracket to the lower corner.
+    double low=0.,high=pi*.5;
+    const double edge=t-.039/s.length;
+    auto cross=section(s.id,edge);
+    for(int i=0;i<14;i++){
+        double a=(low+high)*.5;
+        if(s.point(cross,edge,a).y<.511)low=a;
+        else high=a;
+    }
+    V center{-s.length*t,0,s.point(cross,edge,high).z-.057},half{0,.485,0};
+    m.tube(Rubber,center-half,center+half,.027,14);
+    m.tube(Iron,center-half*.878,center+half*.878,.03,14);
+    m.box(Alloy,center+V{-.025,0,-.022},{.014,.827,.011});
+    m.box(Seal,center+V{-.035,0,-.027},{.026,.131,.016});
+    for(int k:{-1,1}){
+        V end=center+half*k;
+        m.tube(Seal,end-V{0,.021,0},end+V{0,.021,0},.039,12);
+        m.box(Seal,end+V{0,0,.012},{.058,.047,.067});
     }
 }
 
@@ -671,6 +731,7 @@ void shinkansen(Model& m,const Spec& spec,bool rear){
     const Cab cab=windshield(skin.id);
     panels(m,skin,cab);
     joints(m,skin,cab);
+    windowTrim(m,skin,cab);
     if(spec.classic())roundFront(m,skin,rear);else lighting(m,skin,rear);
     pilot(m,skin);
 }

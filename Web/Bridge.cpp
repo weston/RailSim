@@ -201,7 +201,7 @@ val mesh(const Model& model,bool shortSection=false) {
         if (m.indices.empty()) continue;
         auto vertices=typed_memory_view(m.vertices.size()*8,reinterpret_cast<const float*>(m.vertices.data()));
         auto indices=typed_memory_view(m.indices.size(),m.indices.data());
-        // Most streamed scenery fits in a 16-bit element buffer. Copy
+        // Most scenery and moving parts fit in a 16-bit element buffer. Copy
         // straight from the borrowed view. WebGL 2 reserves index 0xffff.
         auto owned=shortSection&&m.vertices.size()<=65535
             ?val::global("Uint16Array").new_(val(indices)):val(indices).call<val>("slice");
@@ -396,9 +396,6 @@ val world(std::string kind,int a,int b) {
 // Slot zero is the prototype. One through three are the company's trains.
 // Only structural changes rebuild meshes. Every frame streams the corresponding
 // local matrices in assembly order, including animated steam linkages.
-Car roleOf(const Spec& s,int i){
-    return i==0?Car::Lead:i==s.cars-1?Car::Tail:Car::Coach;
-}
 struct Assembly {
     // All coaches have the same running gear and seat anchors. Positions
     // and occupants are independent even when the source meshes are shared.
@@ -443,9 +440,9 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             // drivers and crossheads without sharing their moving frames.
             if(part.kind==Part::Axle || part.kind==Part::Driver || part.kind==Part::Piston){
                 const auto key=std::tuple{part.kind,part.radius,part.centre};
-                if(!wheelsets.contains(key))wheelsets.emplace(key,mesh(part.mesh()));
+                if(!wheelsets.contains(key))wheelsets.emplace(key,mesh(part.mesh(),true));
                 moving.set(index++,wheelsets.at(key));
-            }else moving.set(index++,mesh(part.mesh()));
+            }else moving.set(index++,mesh(part.mesh(),true));
         }
         auto& seats=train.seats[int(role)];
         const bool chairs=!shop && !s.commuter() && !(s.splitLevel() && role==Car::Coach);
@@ -456,27 +453,23 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         auto body=buildCar(s,role,{.animatedWiper=!shop,.seats=shop?nullptr:&seats,.separateChairs=chairs,
                                     .trucks=splitTrucks?&trucks:nullptr,.collector=collector,
                                     .oneWay=oneWay,.doors=&doors});
-        for(int j=0;j<doorGroups(s,role);j++)moving.set(index++,mesh(doors[j]));
-        if (drivingCab(s,role,oneWay)) moving.set(index++,mesh(buildPointer(s)));
-        auto item=object({{"body",mesh(body)},{"parts",moving},
+        for(int j=0;j<doorGroups(s,role);j++)moving.set(index++,mesh(doors[j],true));
+        if (drivingCab(s,role,oneWay)) moving.set(index++,mesh(buildPointer(s),true));
+        auto item=object({{"body",mesh(body,true)},{"parts",moving},
                           {"chairs",val(chairs)},{"width",val(s.halfWidth()/1.65)}});
-        if(s.commuter()){
+        if(s.commuter() || (shop && !s.locomotive())){
             auto openings=val::array();
-            for(int j=0;j<localEntries(s);j++){
-                double x=localEntry(s,role,j);
-                openings.set(j,role==Car::Tail?x-s.length():-x);
-            }
-            item.set("entries",openings);
+            const int count=s.commuter()?localEntries(s):doorGroups(s,role);
+            for(int j=0;j<count;j++)openings.set(j,entryCenter(s,role,j));
+            item.set(s.commuter()?"entries":"singleDoors",openings);
         }
         if(!s.conventional() || s.series==Series::KiHa40){
-            // The entry on the bi-level coach is nearer the gangway.
-            const double d=role!=Car::Coach?-s.door():s.splitLevel()?1.15:1.6;
-            item.set("doorCenter",role==Car::Tail?d-s.length():-d);
+            item.set("doorCenter",entryCenter(s,role,0));
         }
         if(i==0&&s.steam())item.set("driverRadius",steamLayout(s.series).radius);
         if(splitTrucks){
             item.set("axles",int(gear.size()));
-            item.set("trucks",mesh(trucks));
+            item.set("trucks",mesh(trucks,true));
         }
         std::vector<float> layout;
         layout.reserve(seats.size()*4);
@@ -505,7 +498,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             for(int k=0;k<=12;++k){
                 Model wiper;
                 buildWiper(wiper,s,k/6.-1.);
-                poses.set(k,mesh(wiper));
+                poses.set(k,mesh(wiper,true));
             }
             item.set("wiper",poses);
         }
@@ -523,7 +516,7 @@ val assemble(int slot) {
 void movingFrames(Assembly& train,const Spec& s,int i,const Motion& run,bool oneWay){
     auto role=roleOf(s,i);
     for (auto& part:train.gear[int(role)]) train.frame(part.pose(run.position));
-    for(int j=0;j<doorGroups(s,role);j++)train.frame({doorPosition(s,run.door,j)});
+    for(int j=0;j<doorGroups(s,role);j++)train.frame({doorPosition(s,run.door,j,role)});
     if (!drivingCab(s,role,oneWay)) return;
     V dial=pointerPosition(s,run.speed,i!=0);
     double sign=i?-1.:1.,angle=-speedAngle(run.speed,s);

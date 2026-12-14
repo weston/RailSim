@@ -4,6 +4,7 @@
 #include "Engines.h"
 #include "CabDetail.h"
 #include "Bogie.h"
+#include "Saloon.h"
 
 static void checkOpening(const Spec& s,const Model& shell){
     auto well=wheelWell(s.series);
@@ -409,6 +410,60 @@ static void checkSlidingDoors(const Spec& s){
 }
 
 // Exercise all profile-dependent behavior, including coupled frames at a curve.
+static void checkPassengerDoors(const Spec& s){
+    for(auto role:{Car::Lead,Car::Coach,Car::Tail}){
+        Doors leaves;
+        Seating seats;
+        auto fixed=buildCar(s,role,{.seats=&seats,.doors=&leaves});
+        const bool deck=s.splitLevel() && role==Car::Coach;
+        int count=s.conventional() || deck?2:1;
+        assert(doorGroups(s,role)==count);
+        size_t all=fixed.triangles();
+        for(int j=0;j<count;j++){
+            const auto& leaf=leaves[j];
+            checkMesh(leaf);
+            all+=leaf.triangles();
+            const double center=entryCenter(s,role,j);
+            const double side=(role==Car::Tail)!=(j==1)?1.:-1.;
+            double min=0,max=-s.length();
+            for(const auto& [key,mesh]:leaf.meshes)for(auto& v:mesh.vertices){
+                assert(v.y>=s.halfWidth()-.089 && v.y<=s.halfWidth()+.055);
+                min=std::min(min,double(v.x));
+                max=std::max(max,double(v.x));
+            }
+            assert(std::abs((min+max)*.5-center)<.002 && max-min>1.22 && max-min<1.35);
+            double prior=-1;
+            for(int k=0;k<=40;++k){
+                V p=doorPosition(s,k/40.,j,role);
+                assert(side*p.x>=prior && p.y>=0. && p.y<.12 && p.z==0.);
+                assert(p.x==0. || p.y>.10);
+                assert(min+p.x>-s.length() && max+p.x<0.);
+                prior=side*p.x;
+            }
+            assert(prior>max-min);
+            if(!deck)continue;
+            // A solid upstairs floor used to cross the door at shoulder
+            // height. Keep the whole transverse walkway clear.
+            for(const auto& [key,mesh]:fixed.meshes){
+                for(size_t i=0;i<mesh.indices.size();i+=3){
+                    V lo{1,2,5},hi{-s.length(),-2,0};
+                    for(int k=0;k<3;k++){
+                        auto v=mesh.vertices[mesh.indices[i+k]];
+                        lo={std::min(lo.x,double(v.x)),std::min(lo.y,double(v.y)),std::min(lo.z,double(v.z))};
+                        hi={std::max(hi.x,double(v.x)),std::max(hi.y,double(v.y)),std::max(hi.z,double(v.z))};
+                    }
+                    assert(hi.x<center-.54 || lo.x>center+.54 || lo.y>1.38 || hi.y< -1.38 ||
+                           hi.z<platform+.023 || lo.z>3.08);
+                }
+            }
+        }
+        assert(all==buildCar(s,role).triangles());
+        if(deck && s.series!=Series::Sunrise){
+            assert(int(seats.size())==splitRows(s)*8);
+            for(auto& p:seats)assert(p.position.x< -deckEnd && p.position.x>deckEnd-s.length());
+        }
+    }
+}
 static void checkFleet(){
     checkCommuterFront();
     checkFairingCut();
@@ -566,6 +621,7 @@ static void checkFleet(){
         }
         checkMesh(buildDoor(s));
         if(s.commuter())checkSlidingDoors(s);
+        else if(!s.locomotive())checkPassengerDoors(s);
         rail::Sound sound;
         double energy=0;
         for(int step=0;step<12000;step++){

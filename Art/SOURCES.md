@@ -53,6 +53,12 @@ The early Shinkansen desks use original geometry, enamel scales and lettering. T
 
 The older commuter and diesel desks draw on [Kuha 103-235](https://commons.wikimedia.org/wiki/File:JNR_Tc103-235cab.jpg), [KiHa 40-1755](https://commons.wikimedia.org/wiki/File:Kiha40-1755_Cab.jpg), the [KiHa 40 instrument faces](https://commons.wikimedia.org/wiki/File:Meters_of_kiha_40_(14894619647).jpg) and [DD51 cab photographs](https://2427junction.com/thailandreportjrhdd51.html). The 201 uses a five-gauge variation. The models, controller positions, scales, working card and artwork are original game interpretations. Reference images are not redistributed.
 
+The newer Shinkansen consoles draw on views of the [E5 driving desk](https://f.hatena.ne.jp/iwase_akihiko/20090619192645), [500 Series at Kyoto Railway Museum](https://2nd-train.net/topicsphotos/id/100448/) and [N700S open day](https://jr-central.co.jp/news/release/_pdf/000040848.pdf#page=2). All shapes, switch layouts and gauges are original to the game. The photographs are reference material only.
+
+## Double-deck entrances
+
+The centre cabinet, yellow rails and two stairways on the E4 are adapted from [Sonic Rail Garden’s E4 deck photos](https://sonicrailgarden.sakura.ne.jp/seat_e4.html). The 100 Series and Sunrise double-deck vestibules use this game layout with their own finishes. All parts are generated in code. No photos are included.
+
 ## Passenger characters
 
 `Commuters.bin`, `Commuters.png`, `Outfits.bin` and `Outfits.jpg` are game-specific adaptations of [MakeHuman Community core assets](https://www.makehumancommunity.org/about/license.html), released under [CC0](https://creativecommons.org/publicdomain/zero/1.0/). The mesh and material headers credit Data Collection AB, Joel Palmius and Jonas Hauquier. The source pack lists MakeHuman System as contributor.

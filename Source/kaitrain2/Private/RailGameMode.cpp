@@ -57,8 +57,13 @@ namespace {
 FVector ToUE(rail::V P) {return FVector(P.x*100.,-P.y*100.,P.z*100.);}
 template<typename T> void MoveDoors(const T& Panels,const rail::Spec& S,double Fraction)
 {
-    for(int32 I=0;I<Panels.Num();I++)
-        Panels[I]->SetRelativeLocation(ToUE(rail::doorPosition(S,Fraction,I%2)));
+    int32 Index=0;
+    for(int32 I=0;I<S.cars;I++)
+    {
+        auto Role=rail::roleOf(S,I);
+        for(int32 J=0;J<rail::doorGroups(S,Role) && Index<Panels.Num();J++)
+            Panels[Index++]->SetRelativeLocation(ToUE(rail::doorPosition(S,Fraction,J,Role)));
+    }
 }
 template<typename T> void MoveGear(const T& Parts,const TArray<rail::Mechanism>& Gear,double Distance)
 {

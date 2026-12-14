@@ -194,7 +194,8 @@ static SCNMaterial* surface(Surface s,const Spec& paint) {
         int doorIndex=0;
         for(SCNNode* part in car.childNodes) {
             if([part.name isEqual:@"Wheel"])part.simdTransform=frameMatrix(train->gear[index][partIndex++].pose(run.position));
-            if([part.name isEqual:@"Door"])part.position=pos(doorPosition(train->spec,run.door,doorIndex++));
+            if([part.name isEqual:@"Door"])
+                part.position=pos(doorPosition(train->spec,run.door,doorIndex++,roleOf(train->spec,index)));
             if([part.name isEqual:@"Glass"])part.hidden=index==inside;
         }
     }

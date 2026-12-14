@@ -1,4 +1,5 @@
 #pragma once
+#include <algorithm>
 #include <array>
 #include <string_view>
 
@@ -114,6 +115,12 @@ struct Spec {
         return scenic()?700:conventional()?420:classic()?750:1450;
     }
     double nose()const{return noseCm*.01;}
+    // Position the seat and console together under the windscreen. Long
+    // fairings have room for the driver ahead of the cylindrical saloon.
+    double deskAdvance()const{
+        if(conventional() || classic() || series==Series::Bullet100)return 0.;
+        return std::clamp((nose()-6.75)*.112,-.1,.574);
+    }
     double door()const{return -nose()-1.6;}
     double cabRise()const{
         if(series==Series::GSE || series==Series::VSE)return .71;

@@ -12,7 +12,7 @@ enum Surface {
     Enamel, BeamShadow, Cable, Pier, Catwalk, Highway, Beacon, DeckLamp,
     Resin, WebSteel, Cladding, Skylight, PlantGlass, PlantLight, Crane, Robot, Walkway,
     ShopSign, BayMark, Snow, Rime, Ice, River, Reed, DriftShade, Girder, Carmine,
-    CabTurquoise, CabGreen, Count
+    CabTurquoise, CabGreen, CabSlate, CabBlue, CabMist, Count
 };
 struct PBR { const char* name; unsigned rgb; float metal,rough,alpha=1,glow=0; const char* map=""; };
 PBR material(Surface id,const Spec& spec);
@@ -28,9 +28,13 @@ struct Model {
     void box(Surface,V center,V size);
     void tube(Surface,V from,V to,double radius,int steps=10);
     void beam(Surface,V from,V to,double width,double depth);
+    void mount(const Model& part,const Frame& axes);
     size_t triangles()const;
 };
 enum class Car { Lead, Coach, Tail };
+inline Car roleOf(const Spec& s,int i){
+    return i==0?Car::Lead:i==s.cars-1?Car::Tail:Car::Coach;
+}
 // Local space at the top of the cushion. Facing is measured from forward
 // around the carriage up axis. Only ticketed passenger seats are reported.
 struct SeatLocation { V position; double facing; };
@@ -41,15 +45,25 @@ using Seating=std::vector<SeatLocation>;
 inline bool drivingCab(const Spec& s,Car role,bool oneWay){
     return role==Car::Lead || (role==Car::Tail && (!oneWay || !s.locomotive() || s.series==Series::M250));
 }
-// All panels moving in the same direction on a car share one transform.
-// The first car of other trains has a single sliding cab or entry door.
+// Paired leaves share two transforms on a commuter car. Single sliding
+// panels move toward the saloon from one or both ends of the car.
 using Doors=std::array<Model,2>;
-inline int doorGroups(const Spec& s,Car role){return s.commuter()?2:role==Car::Lead?1:0;}
+inline int doorGroups(const Spec& s,Car role){
+    if(s.locomotive())return role==Car::Lead?1:0;
+    return s.conventional() || (s.splitLevel() && role==Car::Coach)?2:1;
+}
 inline int localEntries(const Spec& s){return s.series==Series::Ginza?3:4;}
 // A positive distance from the cab end, before reversing the tail car.
 inline double localEntry(const Spec& s,Car role,int i){
     double first=role==Car::Coach?1.6:-s.door();
     return std::lerp(first,s.length()-1.62,double(i)/(localEntries(s)-1));
+}
+// Door centres in the finished car, after turning the last cab around.
+inline double entryCenter(const Spec& s,Car role,int i){
+    const bool stairs=role==Car::Coach && s.splitLevel();
+    double depth=s.commuter()?localEntry(s,role,i):
+                 i?s.length()-(stairs?1.15:1.48):stairs?1.15:role==Car::Coach?1.6:-s.door();
+    return role==Car::Tail?depth-s.length():-depth;
 }
 struct CarBuild {
     bool animatedWiper=false;
@@ -72,6 +86,8 @@ Model buildCrossing(const Corridor& line,int sector);
 void rigging(Model&,const Corridor& line,int segment);
 void classicDesk(Model& m,const Spec& spec);
 void vintageDesk(Model& m,const Spec& spec);
+void bulletDesk(Model&,const Spec&);
+void roundSpeedometer(Model&,const Spec&,V center);
 Model buildPointer(const Spec& s);
 // Driver's instrument atlas, specified in pixels on the 1024 x 512 sheet.
 void instrumentFace(Model&,V center,double radius,double u,double v,double pixels);
@@ -88,7 +104,8 @@ inline double meterOffset(const Spec& s){
 }
 inline V speedDial(Spec s,bool rear=false){
     if(s.steam() && !rear)return {-s.nose()-.212,1.041,2.659};
-    return {-(rear?s.rearNose():s.nose())+.937,meterOffset(s)*s.halfWidth()/1.65,2.736+deskRise(s)};
+    return {-(rear?s.rearNose():s.nose())+s.deskAdvance()+.937,
+            meterOffset(s)*s.halfWidth()/1.65,2.736+deskRise(s)};
 }
 // The physical dial stays with the vehicle even when a line limits speed.
 inline bool linearSpeedometer(const Spec& s){return s.classic() || s.series==Series::Bullet100;}
@@ -156,7 +173,7 @@ inline std::array<double,4> axles(const Spec& s){
     double offset=s.bogieInset(),half=bogiePitch(s)*.5;
     return {-offset+half,-offset-half,offset+half-s.length(),offset-half-s.length()};
 }
-inline V doorPosition(const Spec& s,double fraction,int group=0){
+inline V doorPosition(const Spec& s,double fraction,int group=0,Car role=Car::Lead){
     double t=std::clamp(fraction,0.,1.);
     if(s.commuter()){
         // Unseat first, slide into pockets behind the body, and ease
@@ -164,6 +181,11 @@ inline V doorPosition(const Spec& s,double fraction,int group=0){
         double v=std::max(0.,(t-.096)/.904);
         return {(group?.669:-.669)*v*v*(3.-2.*v),-.098*std::min(1.,t/.096),0};
     }
-    return {s.door()-1.33*t,.103*std::min(t*7.,1.),0};
+    if(s.locomotive())return {s.door()-1.33*t,.103*std::min(t*7.,1.),0};
+    // Unseat a flush single door before sliding it outside the fluted
+    // body. The control trailer opens toward its saloon too.
+    double lift=std::min(1.,t/.156),v=std::max(0.,(t-.156)/.844);
+    double direction=(role==Car::Tail)!=(group==1)?1.:-1.;
+    return {direction*1.346*v*v*(3.-2.*v),.111*lift*lift*(3.-2.*lift),0};
 }
 }
