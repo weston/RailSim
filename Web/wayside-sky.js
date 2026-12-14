@@ -135,8 +135,10 @@ function airliner(g, accent = blue, parked = false) {
 }
 
 export function jet(p, s) {
-  const f = p.centre(s).offset(0, 0, 16.1, -1.22);
-  const event = p.travel(s) - 212;
+  const f = p.centre(s).offset(0, 0, 15.6, -1.22);
+  // Let the whole tail clear the upper edge of the driver's window
+  // before the nose passes the approach lights.
+  const event = p.travel(s) - 319;
   // Tie the fly-by to the approach, so even a resumed ride and a long
   // express ticket get the crossing. Only the jet moves, never the sky.
   p.moving(f, airliner, (node, time, a, position = event) => {

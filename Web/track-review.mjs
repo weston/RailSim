@@ -29,7 +29,7 @@ const roads = [
 ];
 const nights = [
   [1, 37, 55, 'The wheel beyond the Tama crossing'],
-  [3, 67, 30, 'The suspended train beyond the freight yard'],
+  [3, 64, 34, 'The suspended train beyond the freight yard'],
   [4, 58, 38, 'Lights in the Katsunuma cellar'],
   [9, 53, 44, 'Lanterns along the Kitakami'],
   [32, 37, 54, 'Kobe’s red tower and white sails'],

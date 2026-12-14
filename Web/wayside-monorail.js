@@ -96,7 +96,7 @@ export function hanging(p, s) {
   // A pair of two-car services pass above the railway on their way to
   // opposite platforms. The second follows through the view behind the cab.
   for (const direction of [-1, 1]) {
-    const event = p.travel(s) - direction * 164;
+    const event = p.travel(s) - direction * 205;
     const body = direction > 0 ? 0x1d86ea : 0xe7eef1;
     const doors = direction > 0 ? 0x64c7eb : 0x9aafb5;
     p.moving(

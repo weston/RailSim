@@ -62,7 +62,7 @@ async function compare({ id, progress, reverse, sky }) {
 const pairs = [
   [0, 72, 6],
   [1, 35, 14],
-  [3, 65, 14],
+  [3, 64, 12],
   [4, 58, 19],
   [7, 51, 31],
   [9, 53, 38],
