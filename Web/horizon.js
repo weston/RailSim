@@ -296,14 +296,17 @@ export function horizon(scene, sky, { map, japan, fuji }) {
   }
   function update(s, pose, source, time) {
     if (!skyDome.visible) return;
-    const { point, heading } = locate(s.position);
+    // Pose is relative to the current streaming cell. Remove the same
+    // origin used by the track before looking up the terrain below it.
+    const x = Math.floor(s.position / 160) * 160 + pose[15];
+    const { point, heading, origin } = shift.short ? locate(x, pose[16]) : locate(s.position);
     const co = mercator(point),
       near = mercator(point, 11, map.x, map.y);
     centre.value.fromArray(co);
     detail.value.fromArray(near);
-    train.value.set(pose[15], pose[17], -pose[16]);
+    train.value.set(pose[15], origin ? 0 : pose[17], -pose[16]);
     rotation.value.set(Math.cos(heading), Math.sin(heading));
-    base.value = altitudes(co);
+    base.value = altitudes(origin ? mercator(origin) : co);
     clock.value = time;
     const key = shift.sky;
     winter.value = shift.wetland ? 1 : 0;

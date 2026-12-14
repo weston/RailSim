@@ -2,11 +2,27 @@ import assert from 'node:assert/strict';
 import { cities, routes } from './routes.js';
 import { alignments, hubs } from './alignments.js';
 import { rideTrip } from './ride-trip.js';
+import { cameraLocation, mercator } from './geography.js';
 import { Rides, distanceOf, endpoints, passiveLimit, minute, fare, trackPrice } from './rides.js';
 
 export function checkRides(models) {
   assert.equal(alignments.length, routes.length);
   for (const r of routes) {
+    const short = { ...r, km: distanceOf(r.id), short: true };
+    const out = cameraLocation(short);
+    const back = cameraLocation({ ...short, reverse: true });
+    for (let x = 0; x < short.km * 1000; x += 37) {
+      const a = out(x),
+        b = out(x + 1),
+        c = back(short.km * 1000 - x);
+      const p = mercator(a.point),
+        q = mercator(b.point);
+      const distance = Math.hypot(q[0] - p[0], q[1] - p[1]) / p[2];
+      assert.ok(Math.abs(distance - 1) < 0.001, r.name + ' terrain scale ' + distance);
+      assert.equal(a.heading, b.heading);
+      assert.ok(Math.abs(c.heading - a.heading - Math.PI) < 1e-10);
+      assert.ok(Math.hypot(a.point[0] - c.point[0], a.point[1] - c.point[1]) < 1e-10);
+    }
     const price = trackPrice(r);
     if (r.id === 1) assert.equal(price, 0);
     else assert.ok(price >= r.km * 5 && price < r.km * 5 + 10);

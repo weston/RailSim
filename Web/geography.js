@@ -56,8 +56,31 @@ export function mercator([lon, lat], level = 7, x = 109, y = 45) {
 }
 
 export function cameraLocation(shift) {
-  const sampleAt = sample(shift.reverse ? [...shift.path].reverse() : shift.path);
   const length = shift.km * 1000;
+  if (shift.short) {
+    // The ticket and route map span the entire line, but mountains belong
+    // to one physical place. Fix the local east / north axes once. Neither
+    // reversing a trip nor rounding a bend should rotate the mountains.
+    const at = sample(shift.path);
+    const f = shift.scenicFraction ?? 0.5;
+    const origin = at(f),
+      a = at(f - 0.035),
+      b = at(f + 0.035);
+    const lat = 360 / earth,
+      lon = lat / Math.cos(origin[1] * radians);
+    const heading = Math.atan2((b[1] - a[1]) / lat, (b[0] - a[0]) / lon) + (shift.reverse ? Math.PI : 0);
+    const u = Math.cos(heading),
+      v = Math.sin(heading);
+    return (metres, side = 0) => {
+      const x = metres - length / 2;
+      return {
+        point: [origin[0] + (x * u - side * v) * lon, origin[1] + (x * v + side * u) * lat],
+        heading,
+        origin,
+      };
+    };
+  }
+  const sampleAt = sample(shift.reverse ? [...shift.path].reverse() : shift.path);
   return (metres) => {
     // Blend several kilometres of survey at a time. The short railway
     // curves still come from the cab and never spin the entire skyline.

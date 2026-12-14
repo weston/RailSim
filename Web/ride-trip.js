@@ -32,6 +32,8 @@ export function rideTrip(book) {
   return {
     trip,
     short: !trip.full,
+    // A short Tokaido outing passes the Fuji viewpoint in Shizuoka.
+    scenicFraction: l.id === 0 ? 127.336 / r.km : undefined,
     t: { model: book.models.indexOf(m), load },
     edge: l.id,
     reverse: l.reverse,
