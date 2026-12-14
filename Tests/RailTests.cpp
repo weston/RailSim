@@ -435,7 +435,21 @@ static void checkCorridor(){
         for(auto p:single.meshes.at(RailCrown).vertices)assert(p.y>=.7174 && p.y<=.7826 && p.z<=0);
         assert(250*tieSpacing==160.);
     }
-    assert(!buildCorridor(path,17).meshes.count(Tea)); // No crops through the viaduct
+    {
+        auto single=buildCorridor(path,17);
+        assert(!single.meshes.count(Tea)); // No crops through the viaduct
+        const auto banks=single.meshes.at(Bank).vertices.size();
+        assert(banks>0);
+        path.terrain[16].structure=path.terrain[18].structure=1;
+        for(int segment:{16,17,18}){
+            auto bridge=buildCorridor(path,segment);
+            checkMesh(bridge);
+            assert(bridge.meshes.count(Water));
+            if(segment==17)assert(!bridge.meshes.count(Bank));
+            else assert(bridge.meshes.at(Bank).vertices.size()*2==banks);
+        }
+        path.terrain[16].structure=path.terrain[18].structure=0;
+    }
     for(int lanes:{1,2}){
         path.tracks=lanes;
         auto bore=buildCorridor(path,8);

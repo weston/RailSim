@@ -298,7 +298,12 @@ const surfaces = {
     totalEmissiveRadiance+=.27*uWetness*lamp*(uNight+.16)*vec3(1.,.86,.69)*(1.-smoothstep(.01,.9,abs(offset.x)));
   `,
   Water: `
-    float disturbance=earthNoise(vTerrain.xz*.71+vec2(-.072,.045)*uGameTime);
+    vec2 p=vTerrain.xz;
+    float drift=earthNoise(p*.11+vec2(.024,.017)*uGameTime);
+    vec2 current=mat2(.26,.44,-.16,.78)*p+vec2(-.072,.045)*uGameTime;
+    float ripple=earthNoise(current+drift*.9);
+    float detail=1.-smoothstep(.27,1.2,length(fwidth(current)));
+    float disturbance=mix(drift,ripple,.62*detail);
     diffuseColor.rgb=mix(vec3(.021,.10,.105),vec3(.083,.19,.212),disturbance);
   `,
 };
@@ -354,8 +359,13 @@ const woodlandFog = `
 `;
 const waterNormal = `
   vec2 waterCoord=vTerrain.xz;
-  vec2 wave=vec2(sin(10.7*waterCoord.x+1.75*uGameTime),sin(9.6*waterCoord.y-.98*uGameTime));
-  wave+=.8*vec2(sin(dot(waterCoord,vec2(21.,14.))+.94*uGameTime),cos(dot(waterCoord,vec2(27.,16.))-2.4*uGameTime));
+    // Fade individual waves as the projected wavelength falls below
+    // two pixels. Otherwise they appear to race backwards on a bridge.
+    float eddy=earthNoise(waterCoord*.37+vec2(.051,-.061)*uGameTime);
+    vec2 broad=mat2(8.4,3.75,-5.37,9.1)*waterCoord+eddy*2.7;
+    vec2 ripple=vec2(dot(waterCoord,vec2(21.,14.)),dot(waterCoord,vec2(27.,16.)));
+    vec2 wave=sin(broad+vec2(1.75,-.98)*uGameTime)*(1.-smoothstep(vec2(1.3),vec2(3.1),fwidth(broad)));
+    wave+=.8*sin(ripple+vec2(.94,-2.4)*uGameTime+eddy*3.6)*(1.-smoothstep(vec2(1.3),vec2(3.1),fwidth(ripple)));
   normal=normalize(normal+mat3(viewMatrix)*vec3(.019*wave.x,0.,.023*wave.y));
 `;
 const teaNormal = `

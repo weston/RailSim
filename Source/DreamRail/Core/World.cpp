@@ -600,6 +600,37 @@ void equipment(Model& m,const Corridor& path,int segment){
     }
 }
 
+// Land ends just below rail level, ten metres above the river. Join it to
+// the water on the two outer ends of a crossing. Otherwise the distant
+// elevation field is visible under the city through the open bank.
+void embankment(Model& m,const Frame& f,int inward,int tracks){
+    const double mid=tracks>1?6.:0., width=tracks>1?22.:12.;
+    auto p=[&](double x,double y,double h){
+        const double fall=.0021*std::min(124.,std::abs(y))+.0042*std::max(0.,std::abs(y)-124.);
+        return f.point({inward*x,y,h-fall});
+    };
+    for(int y=-720;y<720;y+=8){
+        auto strip=[&](Surface mat,double x,double z,double end,double height){
+            auto a=p(x,y,z),b=p(end,y,height),c=p(end,y+8,height),d=p(x,y+8,z);
+            if(inward>0)m.quad(mat,a,b,c,d);
+            else m.quad(mat,d,c,b,a);
+        };
+        // Return the lip into the slab. The lower face continues below
+        // the waterline even on a descending grade.
+        // Past the last city lot, turn the bank into the distant ground.
+        if(std::abs(y+4.)>320.)strip(Grass,-84.,-28.,-2.,-1.71);
+        strip(Concrete,-2.,-1.71,0.,-.86);
+        strip(Headwall,0.,-.86,.8,-2.66);
+        strip(Paving,.8,-2.66,4.7,-2.7);
+        strip(Bank,4.7,-2.7,16.8,-8.34);
+        strip(Concrete,16.8,-8.34,19.1,-8.43);
+        strip(Headwall,19.1,-8.43,21.6,-12.25);
+        if(std::abs(y+4.-mid)<width*.5+3.||std::abs(y+4.)>328.)continue;
+        for(double h:{-2.12,-1.68})m.beam(Zinc,p(4.54,y,h),p(4.54,y+8,h),.068,.068);
+        for(int j=0;j<8;j+=2)m.beam(Iron,p(4.54,y+j,-2.75),p(4.54,y+j,-1.65),.08,.08);
+    }
+    m.beam(Concrete,p(.7,mid,-12.3),p(.7,mid,-1.8),width,3.85);
+}
 void viaduct(Model& m,const Frame& a,const Frame& b,int tracks,int index){
     const double width=tracks>1?20.:10.;
     double mid=tracks>1?6.:0.;
@@ -660,7 +691,12 @@ Model buildCorridor(const Corridor& path,int segment){
     for(int j=0;j<20;j++){
         const double s=start+j*8;
         auto a=track(s,&path),b=track(s+8,&path);
-        if(bridge){viaduct(m,a,b,path.tracks,j);continue;}
+        if(bridge){
+            viaduct(m,a,b,path.tracks,j);
+            if(j==0&&path.section(segment-1).structure!=1)embankment(m,a,1,path.tracks);
+            if(j==19&&path.section(segment+1).structure!=1)embankment(m,b,-1,path.tracks);
+            continue;
+        }
         for(int side:{-1,1}){
             const double pad=side>0&&path.tracks==2?12.:0.;
             auto strip=[&](Surface mat,double y1,double y2,double low,double high){
