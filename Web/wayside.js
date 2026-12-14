@@ -3,6 +3,7 @@ import { westAreas, westSights } from './wayside-west.js';
 import { kansaiAreas, kansaiSights } from './wayside-kansai.js';
 import { chubuAreas, chubuSights } from './wayside-chubu.js';
 import { hokkaidoAreas, hokkaidoSights } from './wayside-hokkaido.js';
+import { terminal } from './route-stations.js';
 import { waysideKit } from './wayside-kit.js';
 import { houses, footbridge, waterfront } from './wayside-town.js';
 import { hanging } from './wayside-monorail.js';
@@ -85,6 +86,7 @@ export function wayside(woods) {
         if (Math.floor(at / 160) !== p.block) continue;
         sights[kind](p, at - p.start, side);
       }
+      terminal(p, shift);
       p.finish();
     },
   };
