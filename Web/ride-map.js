@@ -9,11 +9,30 @@ import { rideKm } from './rides.js';
 const dist = ([x, y], [a, b]) => Math.hypot(a - x, b - y);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const at = ([x, y], [u, v], t) => [x + (u - x) * t, y + (v - y) * t];
+const arrowRadius = 16;
 const extents = alignments.map((track) => {
   const x = track.map((p) => p[0]),
     y = track.map((p) => p[1]);
   return { west: Math.min(...x), south: Math.min(...y), east: Math.max(...x), north: Math.max(...y) };
 });
+// Street positions repeat at every town. Reuse four paths, one for each
+// direction and road width. Keep the stroke widths in screen pixels.
+function streetGrid(radius) {
+  const rows = new Path2D(),
+    avenues = new Path2D(),
+    columns = new Path2D(),
+    boulevards = new Path2D();
+  for (let d = -radius; d <= radius; d += 0.0064) {
+    const i = Math.round(d / 0.0064);
+    const across = i % 6 ? rows : avenues,
+      down = i % 5 ? columns : boulevards;
+    across.moveTo(-radius, d);
+    across.lineTo(radius, d);
+    down.moveTo(d, -radius);
+    down.lineTo(d, radius);
+  }
+  return { radius, rows, avenues, columns, boulevards };
+}
 function nearest(p, a, b) {
   const t = ((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1])) / (dist(a, b) ** 2 || 1);
   return dist(p, at(a, b, clamp(t, 0, 1)));
@@ -32,6 +51,9 @@ export function rideMap(canvas, book, select) {
   const g = canvas.getContext('2d', { alpha: false }),
     parent = canvas.parentElement,
     terrain = mapTerrain(paint);
+  const city = streetGrid(0.25),
+    town = streetGrid(0.081);
+  const projected = [];
   let w = 0,
     h = 0,
     scale = 1,
@@ -53,7 +75,9 @@ export function rideMap(canvas, book, select) {
       const a = canvas.getBoundingClientRect();
       return [e.clientX - a.left, e.clientY - a.top];
     };
-  const xy = ([x, y]) => [w * 0.5 + (x - center[0]) * scale * 0.82, h * 0.5 + (center[1] - y) * scale];
+  const screenX = (x) => w * 0.5 + (x - center[0]) * scale * 0.82;
+  const screenY = (y) => h * 0.5 + (center[1] - y) * scale;
+  const xy = ([x, y]) => [screenX(x), screenY(y)];
   const geo = ([x, y]) => [center[0] + (x - w * 0.5) / (scale * 0.82), center[1] - (y - h * 0.5) / scale];
   function fit() {
     if (!focus) return;
@@ -77,15 +101,17 @@ export function rideMap(canvas, book, select) {
     center[0] += reserve / (2 * scale * 0.82);
     center[1] -= (h - sheetEdge) / (2 * scale);
   }
-  function line(p, color, width, dots = []) {
+  function trace(p) {
     g.beginPath();
-    p.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
-    g.lineCap = g.lineJoin = 'round';
-    g.setLineDash(dots);
+    g.moveTo(p[0][0], p[0][1]);
+    for (let i = 1; i < p.length; i++) g.lineTo(p[i][0], p[i][1]);
+  }
+  function stroke(color, width, dots) {
+    if (dots) g.setLineDash(dots);
     g.lineWidth = width;
     g.strokeStyle = color;
     g.stroke();
-    g.setLineDash([]);
+    if (dots) g.setLineDash([]);
   }
   function circle(p, r, color) {
     g.beginPath();
@@ -98,7 +124,8 @@ export function rideMap(canvas, book, select) {
     for (const [name, pos] of Object.entries(cities)) {
       const [x, y] = xy(pos);
       const hub = ['Tokyo', 'Yokohama', 'Osaka', 'Chiba', 'Nagoya', 'Omiya'].includes(name);
-      const r = scale * (hub ? 0.25 : 0.081);
+      const grid = hub ? city : town;
+      const r = scale * grid.radius;
       if (x < -r || y < -r || x > w + r || y > h + r) continue;
       const shade = g.createRadialGradient(x, y, 0, x, y, r);
       shade.addColorStop(0, '#f5eac1c4');
@@ -106,35 +133,26 @@ export function rideMap(canvas, book, select) {
       shade.addColorStop(1, '#f2eed900');
       g.fillStyle = shade;
       g.fillRect(x - r, y - r, 2 * r, 2 * r);
-      if (scale < 208) continue;
-      g.save();
-      g.translate(x, y);
-      g.rotate(-0.2 + (name.charCodeAt(1) % 7) * 0.094);
-      if (r > 40) {
+      if (scale >= 208 && r > 40) {
+        g.save();
+        g.translate(x, y);
+        g.rotate(-0.2 + (name.charCodeAt(1) % 7) * 0.094);
         g.beginPath();
         g.arc(0, 0, r * 0.85, 0, Math.PI * 2);
         g.clip();
-        for (let d = -r; d <= r; d += scale * 0.0064) {
-          const i = Math.round(d / (scale * 0.0064));
-          line(
-            [
-              [-r, d],
-              [r, d],
-            ],
-            i % 6 ? '#fff7d832' : '#fffdeb70',
-            i % 6 ? 0.8 : 1.9,
-          );
-          line(
-            [
-              [d, -r],
-              [d, r],
-            ],
-            i % 5 ? '#fff7d838' : '#fffdeb72',
-            i % 5 ? 0.8 : 1.9,
-          );
-        }
+        g.scale(scale, scale);
+        g.lineWidth = 0.8 / scale;
+        g.strokeStyle = '#fff7d832';
+        g.stroke(grid.rows);
+        g.strokeStyle = '#fff7d838';
+        g.stroke(grid.columns);
+        g.lineWidth = 1.9 / scale;
+        g.strokeStyle = '#fffdeb70';
+        g.stroke(grid.avenues);
+        g.strokeStyle = '#fffdeb72';
+        g.stroke(grid.boulevards);
+        g.restore();
       }
-      g.restore();
       if (scale < 338) continue;
       for (const k of [0, 1, 2, 3, 4, 5]) {
         const angle = k * 1.047 + pos[1];
@@ -146,8 +164,9 @@ export function rideMap(canvas, book, select) {
           [x + u * 0.6, y + v * 0.6],
           [x + u, y + v],
         ];
-        line(pts, '#76918540', 4);
-        line(pts, '#faf4d5ad', 2.5);
+        trace(pts);
+        stroke('#76918540', 4);
+        stroke('#faf4d5ad', 2.5);
       }
     }
   }
@@ -160,24 +179,18 @@ export function rideMap(canvas, book, select) {
     const step =
       scale * (scale > 540 ? 0.05 : scale > 200 ? 0.125 : scale > 75 ? 0.25 : scale > 35 ? 0.5 : 2);
     const origin = xy([139, 36]);
-    for (let i = origin[0] % (step * 0.82); i < w; i += step * 0.82)
-      line(
-        [
-          [i, 0],
-          [i, h],
-        ],
-        '#ecfafe12',
-        1,
-      );
-    for (let j = origin[1] % step; j < h; j += step)
-      line(
-        [
-          [0, j],
-          [w, j],
-        ],
-        '#ecfafe12',
-        1,
-      );
+    g.beginPath();
+    for (let i = origin[0] % (step * 0.82); i < w; i += step * 0.82) {
+      g.moveTo(i, 0);
+      g.lineTo(i, h);
+    }
+    stroke('#ecfafe12', 1);
+    g.beginPath();
+    for (let j = origin[1] % step; j < h; j += step) {
+      g.moveTo(0, j);
+      g.lineTo(w, j);
+    }
+    stroke('#ecfafe12', 1);
     terrain(g, xy, scale, w, h, streets);
     g.fillStyle = '#e2f8ff9c';
     g.textAlign = 'center';
@@ -310,14 +323,28 @@ export function rideMap(canvas, book, select) {
       paint();
     });
   }
+  // Draw and hit-test against the same points, reusing the storage across
+  // frames. Always read the original alignment, even on a return trip.
+  function routePoints(id, reverse = false) {
+    const points = alignments[id];
+    const p = (projected[id] ??= points.map(() => [0, 0]));
+    for (let i = 0; i < points.length; i++) {
+      const q = points[reverse ? points.length - 1 - i : i];
+      p[i][0] = screenX(q[0]);
+      p[i][1] = screenY(q[1]);
+    }
+    return p;
+  }
   // At city scale most of a large railway is off-screen. The margin
   // includes the touch radius and every stroke on the track.
   function project(id) {
     const r = extents[id];
-    const [x0, y0] = xy([r.west, r.north]),
-      [x1, y1] = xy([r.east, r.south]);
+    const x0 = screenX(r.west),
+      y0 = screenY(r.north),
+      x1 = screenX(r.east),
+      y1 = screenY(r.south);
     if (x1 < -24 || x0 > w + 24 || y1 < -24 || y0 > h + 24) return;
-    const p = alignments[id].map(xy);
+    const p = routePoints(id);
     paths.push({ id, p, x0, x1, y0, y1 });
     return p;
   }
@@ -341,9 +368,10 @@ export function rideMap(canvas, book, select) {
         const { a, b } = routes[id];
         names.add(a);
         names.add(b);
-        line(p, '#08314055', 14);
-        line(p, '#073746', 10);
-        line(p, '#43f2bf', 6);
+        trace(p);
+        stroke('#08314055', 14);
+        stroke('#073746', 10);
+        stroke('#43f2bf', 6);
       }
       if (!paths.length) return;
       hitBoxes = [...names].map((name) => xy(cities[name]));
@@ -357,20 +385,21 @@ export function rideMap(canvas, book, select) {
       if (r === focus) continue;
       const p = project(r.id);
       if (!p) continue;
-      line(p, '#073752a6', 7);
-      line(p, '#fff', 4);
+      trace(p);
+      stroke('#073752a6', 7);
+      stroke('#fff', 4);
       for (const name of [r.a, r.b])
         if (!ordered.has(name) || [focus.a, focus.b].includes(name === r.a ? r.b : r.a))
           ordered.set(name, l.id);
     }
-    const path = alignments[focus.id].map(xy);
-    if (reverse) path.reverse();
+    const path = routePoints(focus.id, reverse);
     const start = reverse ? focus.b : focus.a,
       end = reverse ? focus.a : focus.b;
-    line(path, '#0831404a', 17);
-    line(path, '#073746', 12);
-    line(path, build ? '#ffc657' : '#43f2bf', 8, build ? [9, 10] : []);
-    if (!build) line(path, '#047b726e', 4, [1, 11]);
+    trace(path);
+    stroke('#0831404a', 17);
+    stroke('#073746', 12);
+    stroke(build ? '#ffc657' : '#43f2bf', 8, build ? [9, 10] : undefined);
+    if (!build) stroke('#047b726e', 4, [1, 11]);
     paths.unshift({ p: path, id: focus.id });
     const progress = first?.trip
       ? Math.min(0.82, Math.max(0.18, first.trip.position / (1000 * rideKm(focus.id, first.trip))))
@@ -380,19 +409,16 @@ export function rideMap(canvas, book, select) {
     hitBoxes = [path[0], path.at(-1)];
     if (dist(path[0], path.at(-1)) > 78) {
       hitBoxes.push(mid);
-      circle(mid, 16, '#073746');
+      circle(mid, arrowRadius, '#073746');
       g.save();
       g.translate(...mid);
       g.rotate(Math.atan2(front[1] - mid[1], front[0] - mid[0]));
-      line(
-        [
-          [-3, -6],
-          [4, 0],
-          [-3, 6],
-        ],
-        '#fff',
-        3.3,
-      );
+      trace([
+        [-3, -6],
+        [4, 0],
+        [-3, 6],
+      ]);
+      stroke('#fff', 3.3);
       g.restore();
     }
     label(start, path[0], 1, focus.id);
@@ -426,6 +452,7 @@ export function rideMap(canvas, book, select) {
     canvas.width = Math.floor(w * dpr);
     canvas.height = Math.floor(h * dpr);
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.lineCap = g.lineJoin = 'round';
     ready = true;
     if (!keep) fit();
     paint();
@@ -451,7 +478,7 @@ export function rideMap(canvas, book, select) {
     mark.setAttribute('aria-hidden', 'true');
     mark.innerHTML = `<defs><mask id="rr-cutout" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}">
        <rect fill="white" width="100%" height="100%"/>
-       ${hitBoxes.map(([a, b], i) => `<circle cx="${a}" cy="${b}" r="${i === 2 ? 16 : 12}" fill="black"/>`).join('')}
+      ${hitBoxes.map(([a, b], i) => `<circle cx="${a}" cy="${b}" r="${i === 2 ? arrowRadius : 12}" fill="black"/>`).join('')}
      </mask></defs>
      <polyline points="${points.join(' ')}" mask="url(#rr-cutout)" fill="none" stroke="#ffc24f" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" pathLength="100" stroke-dasharray="100 100"/>
      <circle cx="${x}" cy="${y}" r="13" stroke="#ffb727" fill="none" stroke-width="4" opacity="0"/>`;
@@ -481,6 +508,10 @@ export function rideMap(canvas, book, select) {
       if (dist(s.p, p) < 23 || (b && p[0] >= b.x && p[0] <= b.x + b.w && p[1] >= b.y && p[1] <= b.y + b.h))
         return { id: s.id, station: s.name };
     }
+    // A local ticket can share its entire track with a longer route.
+    // The arrow on top belongs to the displayed ticket, even if the
+    // nearest surveyed point on the other route is a fraction closer.
+    if (!chooser && hitBoxes[2] && dist(p, hitBoxes[2]) <= arrowRadius) return { id: focus.id };
     let best = 17,
       id;
     for (const l of paths) {

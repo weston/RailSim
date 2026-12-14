@@ -24,6 +24,10 @@ The map profile sends three input events per frame. At 390 × 844 in WebKit, med
 
 The pinch test sent three pairs of touch moves per frame on both maps at phone and tablet sizes. Each 100-frame sequence produced 100 redraws with a median interval of 17 ms. On a hosted Tokyo to Yokohama drive in rain, phone-sized WebKit recorded 4,288 intervals at normal speed. The median was 17 ms, the 95th percentile was 18 ms and the longest interval was 26 ms.
 
+The final map pass grouped streets by width and direction and reused projected track points. In a separate 1180 × 820 Chrome run with sixfold CPU slowdown, median time in the drawing callback during a drag fell from 2.2 to 0.9 ms in Tokyo and from 6.6 to 2.8 ms on all 51 lines. Across 960 frames of dragging, wheel zoom and pinching, two intervals exceeded 25 ms. The GPU ran at normal speed. Repeat with `VIEW=map TOUCH=tablet CPU_SLOWDOWN=6 FRAMES=160 Scripts/web.sh profile`.
+
+On the shared Nagoya to Kyoto section, four of five WebKit taps on the highlighted arrow previously chose the longer Tokyo to Osaka ticket. After giving the arrow priority over the rails beneath it, all five selected the highlighted route in both engines. The map tests check this after zooming.
+
 In Fly view the 16-car N700S went from 630 to 333 median draw calls in the same phone-sized replay. Both runs rendered about 1.54 million triangles per frame. The renderer shares the meshes of matching coaches and wheelsets while keeping each car on its own stretch of rail.
 
 The build checks all 13,441 track and coastline points, terrain elevations, texture coefficients, sky lighting and passenger meshes. Both browsers compared the decoded material textures with the original art. All 72 ride images matched the build before the latest terrain and texture packing. Those checks used the E233, N700S, E5 and C11 at three distances in Driver, Outside and Fly, with daylight in Chrome and snow in WebKit.
