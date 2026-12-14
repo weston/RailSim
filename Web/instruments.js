@@ -1,10 +1,12 @@
 // Original dashboard artwork. Geometry and UV regions live in cockpit()
 // in Vehicle.cpp. The web player refreshes only the active cab. The other
 // renderers can use a single atlas captured by instruments-build.mjs.
-export function paintPanel(canvas, state = {}) {
-  if (canvas.width !== 1024 || canvas.height !== 512) {
-    canvas.width = 1024;
-    canvas.height = 512;
+export function paintPanel(canvas, state = {}, displaysOnly = false) {
+  const width = displaysOnly ? 512 : 1024;
+  const height = displaysOnly ? 146 : 512;
+  if (canvas.width !== width || canvas.height !== height) {
+    canvas.width = width;
+    canvas.height = height;
   }
   const c = canvas.getContext('2d', { alpha: false });
   const light = '#def3f4',
@@ -59,7 +61,7 @@ export function paintPanel(canvas, state = {}) {
     for (let y = 1; y < 144; y += 3) rect(0, y, 256, 1, '#000a141a');
     c.restore();
   }
-  rect(0, 0, 1024, 512, '#10161a');
+  rect(0, 0, width, height, '#10161a');
   // Looking forward, +Y is the left-hand side of the desk.
   display(0, '速度   SPEED', state.auto ? 'AUTO' : 'MANUAL', () => {
     text(speed, 107, 86, 62, light, 'right', 99);
@@ -124,17 +126,23 @@ export function paintPanel(canvas, state = {}) {
     text(from, 10, 125, 15, dim, 'left', 110);
     text(to, 246, 125, 15, blue, 'right', 110);
   });
+  if (displaysOnly) return canvas;
   display(2, '車両   CONSIST', cars + ' CARS', () => {
     const door = state.open ? 'OPEN' : 'CLOSED';
     text(door, 11, 50, 17, state.open ? amber : green);
     text('DOORS', 246, 49, 13, dim, 'right');
-    const w = 234 / cars;
+    // Keep the car numbers legible on the longest Shinkansen sets.
+    const twoRows = cars > 9;
+    const columns = twoRows ? Math.ceil(cars / 2) : cars;
+    const w = 234 / columns;
+    const h = twoRows ? 21 : 34;
     for (let i = 0; i < cars; i++) {
-      const x = 11 + i * w;
-      rect(x, 66, w - 3, 34, blue);
-      rect(x + 2, 68, w - 7, 30, '#0b2434');
-      rect(x + 3, 69, 4, 27, state.open && i === 0 ? amber : green);
-      text(i + 1, x + w * 0.54, 90, 18, light, 'center');
+      const x = 11 + (i % columns) * w;
+      const y = twoRows ? 59 + 25 * Math.floor(i / columns) : 66;
+      rect(x, y, w - 3, h, blue);
+      rect(x + 2, y + 2, w - 7, h - 4, '#0b2434');
+      rect(x + 3, y + 3, 4, h - 7, state.open && i === 0 ? amber : green);
+      text(i + 1, x + w * 0.54, y + (twoRows ? 16 : 24), twoRows ? 14 : 18, light, 'center', w - 13);
     }
     text(state.freight ? 'CARGO' : 'ON BOARD', 10, 129, 13, dim);
     text(state.manifest || '—', 246, 129, 16, green, 'right', 130);

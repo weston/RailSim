@@ -74,6 +74,12 @@ async function run(url, whole) {
     });
     watch.observe(document, { subtree: true, attributes: true });
     const ctx = CanvasRenderingContext2D.prototype;
+    const request = window.requestAnimationFrame.bind(window);
+    window.mapFrames = 0;
+    window.requestAnimationFrame = (fn) => {
+      window.mapFrames++;
+      return request(fn);
+    };
     const prev = ctx.fillText;
     window.mapCounter = 0;
     ctx.fillText = function (name, ...args) {
@@ -90,10 +96,13 @@ async function run(url, whole) {
     await document.fonts.ready;
   });
   await page.waitForTimeout(350);
-  const start = await page.evaluate(() => {
+  const start = await page.evaluate(async () => {
+    const frames = window.mapFrames;
+    await new Promise((done) => setTimeout(done, 350));
     const entries = performance.getEntriesByType('resource');
     const bytes = entries.reduce((n, r) => n + r.decodedBodySize, 0);
     return {
+      idleFrames: window.mapFrames - frames,
       mapMs: Math.round(window.mapReady),
       requests: entries.length,
       bytes,
@@ -101,6 +110,7 @@ async function run(url, whole) {
     };
   });
   const { assets, ...info } = start;
+  assert.ok(start.idleFrames < 3, 'Game loop continued on an idle map');
   console.log(whole ? 'Japan' : 'Tokyo', info);
   const mode = whole ? 'japan' : 'tokyo';
   await page.screenshot({ path: prefix + '-' + mode + '.png' });
