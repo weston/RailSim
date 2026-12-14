@@ -14,6 +14,7 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 
 * Drag to turn, pinch or scroll to zoom, and double-tap to reset the zoom. A keyboard also works with the arrow keys, +, − and 0.
 * **Front**, **Side** and **Back** jump to different angles. Drag the slider to see each car. Try the last car of Seven Stars at night.
+* **Cab** puts you in the driver's seat. Drag the slider to test the speedometer from zero to the train's top speed. Try the sliding pointer on the 0 Series, the round dial on D51 and the screens on N700S. Drag the view to look around or tap **Cab** again to center the dial. The route display uses the full distance between your selected stops. Your train on the map stays where you left it.
 * **Door** opens the entrance. Tap again to close it. On the seven commuter and subway models, move to any car to see the double doors slide apart. The Ginza Line has three pairs on the platform side of each car. The other six have four.
 * **Wheels** runs and pauses the moving parts. On streamlined trains a cutaway shows the wheels behind the outer cover.
 * The sides of all 15 Shinkansen and eight city and local trains carry car numbers and destination boards. Look for **横浜 / YOKOHAMA** on the outbound shuttle and **東京 / TOKYO** on the way back. Service names and vehicle codes are for the game. You can run any train on any line.

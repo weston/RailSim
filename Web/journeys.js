@@ -231,7 +231,7 @@ export function createJourneys(catalog, enter, notice, sound, loadEngine, invert
           core,
           catalog.models,
           model,
-          endpoints(book.line)[1],
+          { stops: endpoints(book.line), km: rideKm(book.line.id, { full: true }) },
           icon,
           titleOf,
           inverted(),

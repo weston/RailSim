@@ -380,6 +380,31 @@ void Journey::tick(double dt,Controls c){
         if(line&&line->provingGround)trial.measure(distance,before,run,step,line->distance);
     }
 }
+V driverEye(const Spec& train,bool rear,bool outing){
+    V eye={-(rear?train.rearNose():train.nose())-.29,train.conventional()?.56:.22,3.092+train.cabRise()};
+    // A forward driving posture opens the sight line past the desk.
+    if(outing&&train.commuter()){
+        // Leave the whole dial above the phone controls in a deep
+        // instrument hood. Newer cars have a lower desk and wider glass.
+        bool deep=train.series==Series::JNR103 || train.series==Series::JNR201;
+        eye.x+=deep?.139:.41;
+        eye.z+=.065;
+    }
+    if(train.series==Series::Rapit)eye.z-=.116;
+    if(train.series==Series::GSE || train.series==Series::VSE){
+        eye.z-=.085;
+        eye.y=.22;
+    }
+    if(train.category()==Group::Local && train.series!=Series::E233){
+        if(train.series==Series::KiHa40)eye.x+=.142;
+        if(train.series==Series::JNR103||train.series==Series::KiHa40)eye.y=.797;
+        if(train.series==Series::Ginza)eye.y=.648;
+        if(train.series==Series::JNR201||train.series==Series::JR205)eye.y=.406;
+        eye.z=3.046;
+    }
+    if(!rear && train.steam())eye={-train.nose()-1.246,1.066,3.146};
+    return eye;
+}
 Camera Journey::camera()const {
     Frame f=car(0);
     if(direction<0 && (view==View::Driver || view==View::Chase || view==View::Trackside || view==View::Fly)){
@@ -414,30 +439,7 @@ Camera Journey::camera()const {
         if(!onboard && !line)return {eye,eye+dir,70};
         f=car(walkCar);
     }
-    if(view==View::Driver){
-        eye={-(direction<0?train.rearNose():train.nose())-.29,train.conventional()?.56:.22,3.092+train.cabRise()};
-        // A forward driving posture opens the sight line past the desk.
-        if(line&&line->outing&&train.commuter()){
-            // Leave the whole dial above the phone controls in a deep
-            // instrument hood. Newer cars have a lower desk and wider glass.
-            bool deep=train.series==Series::JNR103 || train.series==Series::JNR201;
-            eye.x+=deep?.139:.41;
-            eye.z+=.065;
-        }
-        if(train.series==Series::Rapit)eye.z-=.116;
-        if(train.series==Series::GSE || train.series==Series::VSE){
-            eye.z-=.085;
-            eye.y=.22;
-        }
-        if(train.category()==Group::Local && train.series!=Series::E233){
-            if(train.series==Series::KiHa40)eye.x+=.142;
-            if(train.series==Series::JNR103||train.series==Series::KiHa40)eye.y=.797;
-            if(train.series==Series::Ginza)eye.y=.648;
-            if(train.series==Series::JNR201||train.series==Series::JR205)eye.y=.406;
-            eye.z=3.046;
-        }
-        if(direction>0 && train.steam())eye={-train.nose()-1.246,1.066,3.146};
-    }
+    if(view==View::Driver)eye=driverEye(train,direction<0,line&&line->outing);
     if(view==View::Seat)eye=train.commuter()?V{train.door()-2.41,-1.05,2.47}:V{train.door()-3.06,.99,2.56};
     if(view==View::Seat && train.freight())eye={-train.nose()+.582,.713,3.037+train.cabRise()};
     if(view==View::Seat && train.locomotive() && !train.freight()){

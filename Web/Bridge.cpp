@@ -516,18 +516,23 @@ val showModel(int series){
     auto& s=view.design;
     s=ridePreset(Series(series));
     Model rail;
+    const auto eye=driverEye(s,false,true);
+    const auto dial=speedDial(s)-eye;
     for(double y:{-.75,.75})railHead(rail,{{-s.trainLength()-65.,0,0}},{{65,0,0}},y);
     return object({{"cars",formation(s,view.train,Stage::Shop)},{"surfaces",palette(s)},
                    {"rail",mesh(rail)},{"clip",mesh(buildFastening())},{"spacing",val(tieSpacing)},
                    {"length",val(s.trainLength())},{"nose",val(s.nose())},{"body",val(s.length())},
-                   {"inset",val(s.bogieInset())}});
+                   {"inset",val(s.bogieInset())},
+                   {"cab",object({{"x",val(eye.x)},{"y",val(eye.y)},{"z",val(eye.z)},
+                                  {"yaw",val(std::atan2(dial.y,dial.x))},
+                                  {"pitch",val(std::atan2(dial.z,std::hypot(dial.x,dial.y)))}})}});
 }
-val modelPose(double distance,double door){
-    if(!exhibit || !std::isfinite(distance) || !std::isfinite(door))return val::null();
+val modelPose(double distance,double door,double kmh){
+    if(!exhibit || !std::isfinite(distance) || !std::isfinite(door) || !std::isfinite(kmh))return val::null();
     const auto& s=exhibit->design;
     auto& train=exhibit->train;
     train.data.clear();
-    Motion run{.position=distance,.door=std::clamp(door,0.,1.)};
+    Motion run{.speed=std::clamp(kmh,0.,double(s.speedKmh))/3.6,.position=distance,.door=std::clamp(door,0.,1.)};
     for(int i=0;i<s.cars;i++){
         train.frame({{-i*(s.length()+.55),0,0}});
         movingFrames(train,s,i,run,true);

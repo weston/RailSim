@@ -6,6 +6,7 @@ import { railGeometry } from './sculpt.js';
 import { commuterSigns } from './commuter.js';
 import { carriageSigns } from './side-boards.js';
 import { rollingStock } from './finish.js';
+import { instrumentPanel } from './panel.js';
 
 // Long diffusers trace the curvature of the bodywork. The environment is
 // for specular and indirect light only. It never sits behind the train.
@@ -97,7 +98,7 @@ function wheelHatch(shell, inset, trash) {
   };
 }
 
-export function displayTrack(canvas, core, index, entry, destination) {
+export function displayTrack(canvas, core, index, entry, route) {
   const gl = canvas.getContext('webgl2', {
     antialias: true,
     alpha: false,
@@ -133,7 +134,10 @@ export function displayTrack(canvas, core, index, entry, destination) {
   try {
     const data = core.showModel(index);
     if (!data?.cars?.length) throw Error('Unknown train');
-    const { cars, length, nose, body, spacing, inset } = data;
+    const { cars, length, nose, body, spacing, inset, cab } = data;
+    const [origin, destination] = route.stops;
+    const panel = instrumentPanel(renderer);
+    trash.add(panel);
     const mobile = matchMedia('(pointer:coarse)').matches;
     const sky = studioLight();
     trash.add(sky);
@@ -163,6 +167,7 @@ export function displayTrack(canvas, core, index, entry, destination) {
     const series = entry.code;
     const steam = entry.family === 1;
     const materials = data.surfaces.map((s) => {
+      if (s.name === 'Panel') return panel.material;
       if (series === 'E233' && s.name === 'Ribbon') s.rgb = 0x18723e;
       if (series === 'E233' && s.name === 'Paint') s.rgb = 0xf2771d;
       let m;
@@ -240,9 +245,24 @@ export function displayTrack(canvas, core, index, entry, destination) {
     for (const obj of nodes) obj.matrixAutoUpdate = false;
     batches.finish();
     const hatch = cars[0].trucks && wheelHatch(coaches[0].body, inset, trash);
+    const glass = coaches[0].body.children.filter((m) => m.material?.name === 'Glass');
     renderer.localClippingEnabled = !!hatch;
-    let lastDistance, lastDoor, lastX, night;
-    function draw({ x, z, distance, door, azimuth, elevation, zoom, radius, dark, span, wheels }) {
+    let lastDistance, lastDoor, lastX, night, lastSpeed;
+    function draw({
+      x,
+      z,
+      distance,
+      door,
+      azimuth,
+      elevation,
+      zoom,
+      radius,
+      dark,
+      span,
+      wheels,
+      inside,
+      speed,
+    }) {
       const w = canvas.clientWidth,
         h = canvas.clientHeight;
       if (!w || !h) return;
@@ -260,13 +280,30 @@ export function displayTrack(canvas, core, index, entry, destination) {
         scene.background.setHex(dark ? 0x132b40 : 0xd6e4eb);
         scene.fog.color.copy(scene.background);
       }
-      if (lastDistance !== distance || lastDoor !== door) {
-        const frames = core.modelPose(distance, door);
+      if (lastSpeed !== speed) {
+        panel.update(
+          {
+            code: series,
+            speed,
+            from: origin,
+            to: destination,
+            km: route.km,
+            cars: cars.length,
+            limit: entry.speed,
+            freight: entry.freight,
+            manifest: 'TEST',
+          },
+          steam,
+        );
+      }
+      if (lastDistance !== distance || lastDoor !== door || lastSpeed !== speed) {
+        const frames = core.modelPose(distance, door, speed);
         if (frames?.length !== nodes.length * 16) throw Error('Train pose changed during inspection');
         for (let i = 0; i < nodes.length; i++) {
           nodes[i].matrix.fromArray(frames, i * 16);
           nodes[i].matrixWorldNeedsUpdate = true;
         }
+        lastSpeed = speed;
         lastDistance = distance;
         lastDoor = door;
         batches.update();
@@ -292,22 +329,36 @@ export function displayTrack(canvas, core, index, entry, destination) {
       camera.aspect = w / h;
       const tall = T.MathUtils.smoothstep(h / w, 1.12, 1.96);
       const compact = 1 - T.MathUtils.smoothstep(h, 340, 605);
-      elevation += tall * 0.07;
-      const reach = radius * Math.cos(elevation);
-      const forward = x + reach * Math.cos(azimuth),
-        across = reach * Math.sin(azimuth);
-      const eye = z + radius * Math.sin(elevation);
-      // Stay above the roof as an orbit crosses the train centreline.
-      const clear =
-        1 - T.MathUtils.smoothstep(Math.hypot(across, Math.max(0, forward, -length - forward)), 1.64, 3.92);
-      camera.position.set(forward, Math.max(eye, 0.42 + 5.49 * clear), -across);
-      camera.lookAt(x, z, 0);
-      hatch?.(wheels, across);
-      // Leave the dock below the axles, even on short landscape phones.
-      const fit = Math.max(span / camera.aspect, wheels ? 4.48 : 6.32) * (1 + 0.201 * compact - 0.121 * tall);
-      camera.fov = T.MathUtils.radToDeg(2 * Math.atan(fit / (2 * zoom * radius)));
+      for (const pane of glass) pane.visible = !inside;
+      if (inside) {
+        // Look from a fixed seat rather than orbiting through the shell.
+        // A slight downward pitch keeps the controls above the dock.
+        hatch?.(false, 0);
+        camera.position.set(cab.x, cab.z, -cab.y);
+        camera.lookAt(cab.x + Math.cos(azimuth), cab.z + Math.tan(elevation), -cab.y - Math.sin(azimuth));
+        const field = T.MathUtils.clamp(0.97 / camera.aspect, 0.48, 0.663);
+        camera.fov = T.MathUtils.radToDeg(2 * Math.atan(field / zoom));
+      } else {
+        elevation += tall * 0.07;
+        const reach = radius * Math.cos(elevation);
+        const forward = x + reach * Math.cos(azimuth),
+          across = reach * Math.sin(azimuth);
+        const eye = z + radius * Math.sin(elevation);
+        // Stay above the roof as an orbit crosses the train centreline.
+        const clear =
+          1 - T.MathUtils.smoothstep(Math.hypot(across, Math.max(0, forward, -length - forward)), 1.64, 3.92);
+        camera.position.set(forward, Math.max(eye, 0.42 + 5.49 * clear), -across);
+        camera.lookAt(x, z, 0);
+        hatch?.(wheels, across);
+        // Leave the dock below the axles, even on short landscape phones.
+        const fit =
+          Math.max(span / camera.aspect, wheels ? 4.48 : 6.32) * (1 + 0.201 * compact - 0.121 * tall);
+        camera.fov = T.MathUtils.radToDeg(2 * Math.atan(fit / (2 * zoom * radius)));
+      }
       camera.updateProjectionMatrix();
-      camera.projectionMatrix.elements[9] = -0.185 * compact - 0.056 * tall;
+      camera.projectionMatrix.elements[9] = inside
+        ? -0.076 - 0.117 * compact
+        : -0.185 * compact - 0.056 * tall;
       camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
       renderer.render(scene, camera);
     }
@@ -317,7 +368,7 @@ export function displayTrack(canvas, core, index, entry, destination) {
       const doors = cars[i].entries.map((d) => d - i * (body + 0.55));
       return doors.reduce((a, b) => (Math.abs(a - x) <= Math.abs(b - x) ? a : b));
     }
-    return { length, nose, body, steam, inset, draw, discard, nearestDoor };
+    return { length, nose, body, steam, inset, cab, draw, discard, nearestDoor };
   } catch (e) {
     discard();
     throw e;

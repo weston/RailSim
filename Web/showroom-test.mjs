@@ -94,6 +94,8 @@ export async function showroomTest(browser, url, engine) {
             n: (window.frameCheck?.n || 0) + 1,
             focal: camera.projectionMatrix.elements[0],
             x: camera.position.x,
+            eye: camera.position.y,
+            pitch: camera.quaternion.y,
             night: scene.background.getHex(),
             clipped: 0,
           };
@@ -126,6 +128,26 @@ export async function showroomTest(browser, url, engine) {
     await fits(844, 390);
     await action('wheels');
     await p.waitForFunction(() => window.frameCheck.clipped > 0);
+    await action('cab');
+    await p.waitForFunction(() => window.frameCheck.eye > 3 && window.frameCheck.clipped === 0);
+    const seated = await sample();
+    assert.equal(await slider.getAttribute('max'), '300');
+    assert.equal(await slider.getAttribute('aria-label'), 'Test speedometer');
+    await slider.fill('268');
+    assert.equal(await slider.getAttribute('aria-valuetext'), '268 km/h');
+    assert.equal(await p.locator('.rr-find-car span').textContent(), '268 km/h');
+    await fits(320, 568);
+    await fits(568, 320);
+    await fits(390, 844);
+    await p.locator('#rr-exhibit canvas').press('ArrowRight');
+    await p.waitForFunction((q) => Math.abs(window.frameCheck.pitch - q) > 0.001, seated.pitch);
+    assert.equal((await sample()).x, seated.x);
+    await action('in');
+    await action('cab');
+    assert.equal(await slider.getAttribute('aria-valuetext'), '268 km/h');
+    await action('wheels');
+    assert.equal(await slider.getAttribute('max'), '1000');
+    assert.equal(await slider.getAttribute('aria-label'), 'Move along the train');
     await action('wheels');
     await action('door');
     await p.waitForFunction(() => window.frameCheck.clipped === 0);
@@ -148,6 +170,9 @@ export async function showroomTest(browser, url, engine) {
     const top = await scroll();
     await tap('look:9600');
     await ready();
+    await action('cab');
+    await slider.fill('27');
+    assert.equal(await slider.getAttribute('aria-valuetext'), '27 km/h');
     await action('wheels');
     await p.keyboard.press('Escape');
     await closed();
@@ -194,7 +219,7 @@ export async function showroomTest(browser, url, engine) {
     assert.deepEqual(errors, []);
     console.log(
       engine,
-      'shop models, orbit, zoom, cutaway, carriage slider, idle rendering and recovery passed',
+      'shop models, cab instruments, orbit, zoom, cutaway, carriage slider, idle rendering and recovery passed',
     );
   } finally {
     await p.close();

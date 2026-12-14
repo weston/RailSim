@@ -2445,12 +2445,37 @@
   border: 3px solid var(--rr-water);
   border-radius: 50%;
 }
+.rr-find-car span {
+  display: none;
+}
+.in-cab .rr-find-car {
+  margin-right: 94px;
+}
+.in-cab .rr-find-car span {
+  display: block;
+  position: absolute;
+  left: calc(100% + 11px);
+  color: #fff;
+  font-weight: 800;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  line-height: 45px;
+  white-space: nowrap;
+}
+.in-cab .rr-find-car::before {
+  background: #dcf6f756;
+}
+.in-cab .rr-find-car::after {
+  left: 0;
+  width: var(--speed);
+}
 .rr-shots {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 5px;
 }
 #rr-exhibit .rr-shots button {
+  min-width: 44px;
   min-height: 54px;
   padding: 5px;
   flex-direction: column;
@@ -2458,9 +2483,18 @@
   font-size: 13px;
   line-height: 1.1;
 }
-@media (max-width: 376px) {
+@media (max-width: 392px) {
+  .rr-stand {
+    width: 99%;
+    padding: 0 4px 4px;
+  }
+  .rr-shots {
+    gap: 3px;
+  }
   #rr-exhibit .rr-shots button {
-    font-size: 12px;
+    font-size: 11px;
+    padding: 3px 0;
+    border-radius: 12px;
   }
 }
 @media (max-height: 510px) and (orientation: landscape) {
@@ -2469,7 +2503,7 @@
     border-radius: 17px;
   }
   .rr-stand {
-    width: min(445px, calc(100% - 112px));
+    width: min(523px, calc(100% - 112px));
     bottom: 4px;
     padding: 0 4px 4px;
     border-radius: 16px;
@@ -2497,5 +2531,13 @@
   }
   .rr-caption span {
     font-size: 13px;
+  }
+}
+@media (max-height: 510px) and (orientation: landscape) and (max-width: 636px) {
+  #rr-exhibit .rr-shots button {
+    flex-direction: column;
+    font-size: 11px;
+    gap: 2px;
+    padding: 3px 0;
   }
 }
