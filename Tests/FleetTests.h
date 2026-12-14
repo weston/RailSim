@@ -123,12 +123,65 @@ static void checkSteamFace(const Spec& s,const Model& body){
     assert(dialRange(s)==200);
 }
 
+static void checkDriver(const Spec& s,const Mechanism& part,int index,const Model& model){
+    const bool box=s.series==Series::C57 || s.series==Series::C58 || s.series==Series::C62 || s.series==Series::D51;
+    assert(part.centre==(box?(index==1?WheelCentre::MainBox:WheelCentre::Box)
+                            :(index==1?WheelCentre::MainSpokes:WheelCentre::Spokes)));
+    // Cast face, bore and tyre must have consistent winding from either
+    // side. A folded quad can leave a bright slash as the wheel turns.
+    for(auto& [mat,mesh]:model.meshes){
+        for(size_t i=0;i<mesh.indices.size();i+=3){
+            auto at=[&](int j){
+                const auto& v=mesh.vertices.at(mesh.indices[i+j]);
+                return V{v.x,v.y,v.z};
+            };
+            const auto& p=mesh.vertices[mesh.indices[i]];
+            auto n=(at(1)-at(0)).cross(at(2)-at(0));
+            assert(n.x*p.nx+n.y*p.ny+n.z*p.nz>1.e-10);
+        }
+    }
+    for(int k:{-1,1}){
+        // Crankpin cap at the exact vertex used by the linkage.
+        auto& pins=model.meshes.at(Silver).vertices;
+        assert(std::any_of(pins.begin(),pins.end(),[&](const Vertex& v){
+            V pin=k>0?V{part.radius*.414,1.126,0}:V{0,-1.126,-part.radius*.414};
+            return (pin-V{v.x,v.y,v.z}).norm()<1.e-6;
+        }));
+        // Cross the wheel along the axle. Test daylight through the
+        // casting and the solid rib between two neighbouring openings.
+        if(!box)continue;
+        auto daylight=[&](double a){
+            if(k<0)a+=pi/2;
+            V p{part.radius*.57*std::cos(a),0,-part.radius*.57*std::sin(a)};
+            for(auto& [mat,mesh]:model.meshes)for(size_t i=0;i<mesh.indices.size();i+=3){
+                auto at=[&](int j){
+                    const auto& v=mesh.vertices.at(mesh.indices[i+j]);
+                    return V{v.x,v.y,v.z};
+                };
+                if(at(0).y*k<=.62)continue;
+                bool left=false,right=false;
+                for(int j=0;j<3;j++){
+                    double dir=(at(j)-p).cross(at((j+1)%3)-p).y;
+                    left|=dir< -1.e-8;right|=dir>1.e-8;
+                }
+                if(!(left && right))return false;
+            }
+            return true;
+        };
+        assert(daylight(.91) && daylight(-.91) && !daylight(1.36));
+        // Only the main driver's larger weight reaches this part of the hole.
+        assert(daylight(2.609)==(index!=1));
+    }
+}
+
 static void checkGear(Spec s){
     auto gear=mechanism(s,Car::Lead);
     int drivers=0;
     for(auto& part:gear){
-        checkMesh(part.mesh());
-        if(part.kind==Part::Driver)drivers++;
+        auto model=part.mesh();
+        checkMesh(model);
+        if(part.kind==Part::Driver)checkDriver(s,part,drivers++,model);
+        if(part.kind==Part::Axle && s.steam())assert(part.centre==WheelCentre::Spokes);
         for(int tick=-24;tick<=24;tick++){
             double distance=151.91+tick*.145;
             Frame pose=part.pose(distance);

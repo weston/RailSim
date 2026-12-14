@@ -64,6 +64,7 @@ static SCNMaterial* surface(Surface s,const Spec& paint) {
     RollingStock* _prototype;
     NSMutableArray<RollingStock*>* _fleet;
     SCNNode* _axle;
+    SCNNode* _plainAxle;
     NSMutableArray<SCNNode*>* _sections;
     SCNNode* _track[maxServices][lineSections];
     int _lines,_districts[2];
@@ -121,6 +122,7 @@ static SCNMaterial* surface(Surface s,const Spec& paint) {
     }
     [_scene.rootNode addChildNode:[self node:buildStation()]];
     _axle=[self node:buildAxle()];
+    _plainAxle=[self node:buildAxle(WheelCentre::Plain)];
     [self rebuild:Spec{}];
     return self;
 }
@@ -146,7 +148,10 @@ static SCNMaterial* surface(Surface s,const Spec& paint) {
                 panel.name=@"Door";[car addChildNode:panel];
             }
             for(auto& piece:train->gear[i]){
-                SCNNode* wheel=piece.kind==Part::Axle && piece.radius==.43?_axle.clone:[self node:piece.mesh()];
+                SCNNode* wheel;
+                if(piece.kind==Part::Axle && piece.radius==.43)
+                    wheel=piece.centre==WheelCentre::Disc?_axle.clone:_plainAxle.clone;
+                else wheel=[self node:piece.mesh()];
                 wheel.name=@"Wheel";[car addChildNode:wheel];
             }
             if(s.steam() && !i){

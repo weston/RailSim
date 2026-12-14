@@ -650,54 +650,6 @@ Model buildPointer(){
     m.tube(Silver,{-.007,0,0},{.004,0,0},.014,18);
     return m;
 }
-Model buildAxle(){
-    Model m;
-    m.tube(Iron,{0,-1.04,0},{0,1.04,0},.106,18);
-    for(double s:{-1.,1.}){
-        // Turned tread, flange and dished wheel centre. Radial sections
-        // avoid stacking solid end caps over the brake rotor.
-        auto radial=[](int n) {return V{std::sin(pi*n/24),0,std::cos(pi*n/24)};};
-        auto rim=[&](Surface metal,double y,double r,double end,double radius){
-            auto pt=[&](int k,double j,double a){return radial(k)*a+V{0,s*j,0};};
-            auto normal=[&](int k){return (radial(k)*(end-y)+V{0,s*(r-radius),0}).unit();};
-            for(int k=0;k<48;k++){
-                auto a=pt(k,y,r),b=pt(k+1,y,r),c=pt(k+1,end,radius),d=pt(k,end,radius);
-                auto p=normal(k),q=normal(k+1);
-                if(s>0)m.smooth(metal,a,b,c,d,p,q,q,p);
-                else m.smooth(metal,d,c,b,a,p,q,q,p);
-            }
-        };
-        rim(Iron,.635,.1,.635,.449);
-        rim(Alloy,.635,.449,.655,.452);
-        rim(Silver,.655,.452,.671,.432);
-        rim(Silver,.671,.432,.788,.428);
-        rim(Alloy,.788,.428,.797,.418);
-        rim(Alloy,.797,.418,.797,.374);
-        rim(Iron,.797,.374,.764,.33);
-        rim(Iron,.764,.33,.799,.114);
-        m.tube(Alloy,{0,s*.783,0},{0,s*.814,0},.318,36);
-        m.tube(Iron,{0,s*.815,0},{0,s*.844,0},.199,24);
-        // A swept brake face, paired cooling slots and an asymmetric
-        // witness mark. All three follow the wheel, never the axle box.
-        auto point=[&](double a,double r,double y){return V{std::sin(a)*r,s*y,std::cos(a)*r};};
-        auto annulus=[&](Surface mat,double a,double b,double inner,double outer,double y){
-            V p=point(a,inner,y),q=point(b,inner,y),r=point(b,outer,y),t=point(a,outer,y);
-            if(s<0)m.quad(mat,p,q,r,t);
-            else m.quad(mat,t,r,q,p);
-        };
-        for(int j=0;j<48;j++){
-            double a=pi*j/24.;
-            annulus(Silver,a,a+pi/24.,.249,.316,.816);
-            if(j%4<2)annulus(Iron,a,a+.038,.256,.289,.818);
-            if(j==5 || j==6)annulus(Silver,a,a+.115,.375,.412,.8);
-        }
-        for(int k=0;k<10;++k) {
-            V p{.23*std::sin(pi*k/5),s*.813,.23*std::cos(pi*k/5)};
-            m.tube(Silver,p,p+V{0,.017*s,0},.018,6);
-        }
-    }
-    return m;
-}
 namespace {
 void vestibule(Model& m,double x,double limit,bool front){
     // Offset passage between the two- and three-seat banks. Keep a clear

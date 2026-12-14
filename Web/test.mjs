@@ -207,9 +207,13 @@ try {
         const { wiper, sweep } = cars[0];
         check(wiper?.length === 13 && sweep.reach > 0, 'Missing sweep for ' + model.code);
         check(sweep.top > sweep.bottom && Number.isFinite(sweep.offset), 'Invalid glass on ' + model.code);
-        const shape = (pose) => pose.map((part) => [part.id, part.vertices.length, part.indices.length]).join();
+        const shape = (pose) =>
+          pose.map((part) => [part.id, part.vertices.length, part.indices.length]).join();
         const start = shape(wiper[0]);
-        check(start.length && wiper.every((pose) => shape(pose) === start), 'Unmatched sweep on ' + model.code);
+        check(
+          start.length && wiper.every((pose) => shape(pose) === start),
+          'Unmatched sweep on ' + model.code,
+        );
       }
       if (['103', '201', '205', 'G1000', 'OM400', 'KiHa40', 'E233', 'E235'].includes(model.code)) {
         const { sign, wiper, sweep } = cars[0];
@@ -220,8 +224,10 @@ try {
         const parts = cars[0].parts;
         const drivers = parts.slice(1, 5);
         check(
-          drivers.every((driver) => driver === drivers[0]) && drivers[0] !== parts[0],
-          'D51 wheelsets should share one driving wheel mesh, separate from the pilot',
+          drivers[0] === drivers[2] &&
+            drivers[2] === drivers[3] &&
+            new Set([drivers[0], drivers[1], parts[0]]).size === 3,
+          'D51 needs a pilot, a heavier main driver and one shared coupled wheel mesh',
         );
       }
       if (['GSE', 'VSE'].includes(model.code)) {

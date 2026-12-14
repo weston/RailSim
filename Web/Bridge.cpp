@@ -5,6 +5,7 @@
 #include "Corridor.h"
 #include "Sound.h"
 #include <emscripten/bind.h>
+#include <tuple>
 
 namespace {
 using namespace rail;
@@ -392,7 +393,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
     const bool shop=stage==Stage::Shop,oneWay=stage!=Stage::Shuttle,factory=stage==Stage::Factory;
     auto cars=val::array();
     auto plain=val::undefined(),powered=val::undefined();
-    std::map<std::pair<Part,double>,val> wheelsets;
+    std::map<std::tuple<Part,double,WheelCentre>,val> wheelsets;
     for (int i=0;i<s.cars;++i) {
         Car role=roleOf(s,i);
         // Space two collectors along a long set instead of duplicating
@@ -412,7 +413,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             // Reuse the JS object so the renderer can instance identical
             // drivers and crossheads without sharing their moving frames.
             if(part.kind==Part::Axle || part.kind==Part::Driver || part.kind==Part::Piston){
-                const auto key=std::pair{part.kind,part.radius};
+                const auto key=std::tuple{part.kind,part.radius,part.centre};
                 if(!wheelsets.contains(key))wheelsets.emplace(key,mesh(part.mesh()));
                 moving.set(index++,wheelsets.at(key));
             }else moving.set(index++,mesh(part.mesh()));
