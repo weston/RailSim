@@ -1,5 +1,4 @@
 import * as T from 'three';
-import { scenicHaze } from './scenery-fog.js';
 import { neighborhood, stride } from './neighborhood.js';
 
 // Original tenant signage, kept sharp in the handheld view. No external
@@ -212,15 +211,8 @@ export function districts() {
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=lotRoughness;')
         .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=lotMetal;');
   };
-  const scenic = mat.clone();
-  scenic.name = 'Approach';
-  scenic.transparent = true;
-  scenic.onBeforeCompile = (shader) => {
-    mat.onBeforeCompile(shader);
-    shader.fragmentShader = shader.fragmentShader.replace('#include <fog_fragment>', scenicHaze);
-  };
   return {
-    materials: [mat, scenic, halos],
+    materials: [mat, halos],
     add(group, run, id, light) {
       const data = neighborhood(group.userData.road, run, id, light);
       if (!data) return;
@@ -235,8 +227,7 @@ export function districts() {
       ])
         geo.setAttribute(name, new T.InterleavedBufferAttribute(interleaved, size, offset));
       geo.setIndex(new T.BufferAttribute(data.indices, 1));
-      const mesh = new T.Mesh(geo, run.scenery ? scenic : mat);
-      if (run.scenery) mesh.renderOrder = -4;
+      const mesh = new T.Mesh(geo, mat);
       mesh.castShadow = true;
       mesh.receiveShadow = true;
       group.add(mesh);

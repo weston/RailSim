@@ -3,7 +3,6 @@ import * as T from 'three';
 import { islandMesh, cropMesh, graniteMesh, balloonMesh, duneMesh } from './wayside-land.js';
 import { vapour } from './wayside-mist.js';
 import { craneWing } from './wayside-cranes.js';
-import { scenicHaze } from './scenery-fog.js';
 
 // The route root uses metres, X along the railway, Y to the left and Z up.
 // Road frames come from the same C++ spline that places wheels and sleepers.
@@ -140,7 +139,6 @@ export function waysideKit(woods) {
       );
   const material = new T.MeshStandardMaterial({
     name: 'Wayside',
-    transparent: true,
     vertexColors: true,
     roughness: 0.76,
     metalness: 0.042,
@@ -196,7 +194,6 @@ export function waysideKit(woods) {
       totalEmissiveRadiance+=uLate*vec3(.44,.25,.108)*lamp*blue;
     `,
       );
-    shader.fragmentShader = shader.fragmentShader.replace('#include <fog_fragment>', scenicHaze);
   };
   return {
     material,
@@ -311,7 +308,6 @@ export function waysideKit(woods) {
               const count = data.length / 19;
               const mesh = new T.InstancedMesh(shapes[name], material, count);
               mesh.name = name;
-              mesh.renderOrder = -4;
               mesh.userData.shared = true;
               mesh.castShadow = mesh.receiveShadow = true;
               mesh.instanceColor = new T.InstancedBufferAttribute(new Float32Array(count * 3), 3);
