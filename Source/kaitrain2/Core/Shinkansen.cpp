@@ -640,6 +640,7 @@ void shinkansen(Model& m,const Spec& spec,bool rear){
 // construction coordinates. Mini-Shinkansen are sized with their body.
 WiperSweep windscreen(const Spec& s){
     if(s.category()==Group::Local)return localGlass(s);
+    if(s.locomotive() && !s.steam())return powerGlass(s);
     if(s.conventional())return {};
     if(s.series==Series::N700S)return {.643,.781,.872,false};
     const Skin skin(s);
@@ -657,7 +658,7 @@ WiperSweep windscreen(const Spec& s){
 // Resolve the blade against the actual loft. A rigid pivot straight through
 // this compound curve would cut through the centre and float near each end.
 void buildWiper(Model& m,const Spec& spec,double sweep){
-    if(spec.category()==Group::Local)return localWipers(m,spec,sweep);
+    if(spec.conventional() && windscreen(spec).offset>0.)return uprightBlades(m,spec,sweep);
     if(spec.conventional())return;
     const Skin skin(spec);
     const WiperSweep w=windscreen(spec);

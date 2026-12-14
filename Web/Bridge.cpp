@@ -447,7 +447,7 @@ val assemble(int slot) {
             item.set("sign",object({{"destination",place(board.center,board.width,board.height)},
                                     {"number",place(board.run,board.runWidth,board.runHeight)}}));
         }
-        if(!i && (!s.conventional() || s.category()==Group::Local)){
+        if(!i && windscreen(s).reach>0.){
             auto wipe=windscreen(s);
             item.set("sweep",object({{"bottom",val(wipe.bottom)},{"top",val(wipe.top)},
                 {"reach",val(wipe.reach*s.halfWidth()/1.65)},{"pair",val(wipe.pair)},

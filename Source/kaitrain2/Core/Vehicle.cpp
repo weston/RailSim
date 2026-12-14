@@ -58,7 +58,7 @@ Livery scheme(Series id){
         default:return {Paint,Paint,Body,Stripe,Body};
     }
 }
-void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,bool windows,bool entry=false) {
+void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,bool windows,bool entry=false,bool crew=false) {
     double span=back-front,x=-(front+back)/2,y=sign*1.65;
     if(span<.001)return;
     auto id=spec.series;
@@ -67,6 +67,37 @@ void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,bool 
     auto sheet=[&](Surface s,double bottom,double top){
         if(top>bottom)m.box(s,{x,y-sign*.027,(bottom+top)*.5},{span,.054,top-bottom});
     };
+    if(crew){
+        const bool diesel=id==Series::DD51,stars=id==Series::SevenStars;
+        const double out=y+sign*.016;
+        if(id==Series::M250){
+            sheet(Body,1.27,1.649);
+            sheet(Paint,1.649,2.07);
+        }else sheet(Paint,1.27,2.07);
+        sheet(Paint,3.21,3.32);
+        if(entry){
+            window(m,x,y,.57,2.64,.887,span,Paint,.57,.235);
+            for(double dir:{-1.,1.}){
+                double px=x+dir*.49*span;
+                m.box(Seal,{px,out,2.301},{.015,.018,2.048});
+                m.box(Paint,{px-dir*.126,out,2.301},{.246,.026,2.03});
+                m.box(diesel?Stripe:Iron,{px-dir*.233,out+sign*.014,2.297},{.019,.027,2.019});
+                if(!diesel){
+                    V lower{px-dir*.128,out+sign*.101,1.385};
+                    V upper=lower+V{0,0,1.591};
+                    m.tube(stars?Stripe:Alloy,lower,upper,.021);
+                    for(auto v:{lower,upper})m.tube(Alloy,v,v-V{0,sign*.112,0},.024,7);
+                }
+                if(dir<0)for(double z:{1.671,2.184,3.055})
+                    m.tube(Iron,{px+.242,out+sign*.022,z},{px+.242,out+sign*.022,z+.116},.02,7);
+            }
+            m.box(Rubber,{x,out+sign*.021,3.306},{span,.046,.049});
+            m.box(Silver,{x+.296,out+sign*.061,2.036},{.173,.068,.033});
+        }else sheet(Paint,2.07,3.21);
+        if(diesel)m.box(Stripe,{x,y+.041*sign,2.245},{span,.014,.13});
+        if(stars)for(double z:{1.28,2.383})m.box(Stripe,{x,y+.044*sign,z},{span,.015,.017});
+        return;
+    }
     if(windows && (id==Series::Laview || id==Series::Spacia || id==Series::ShikiShima)){
         bool wide=id==Series::Laview,angled=id==Series::Spacia;
         double centre=wide?2.397:2.56,half=wide?.863:.714;
@@ -391,7 +422,7 @@ Model buildDoor(Spec spec){
         m.box(Paint,{0,1.624,1.775},{1.254,.052,1.012});
         window(m,0,1.65,.885,2.798,.798,1.254,Paint,.528);
         m.tube(Stripe,{.489,1.695,1.892},{.489,1.695,2.286},.023);
-    }else sidePanel(m,spec,-.625,.625,1,false,true);
+    }else sidePanel(m,spec,-.625,.625,1,false,true,spec.locomotive());
     sizeBody(m,spec);
     return m;
 }
@@ -678,7 +709,7 @@ void bodyProfile(Model& m,const Spec& s,double L,double h,bool split){
 }
 // Stationary components in the wheelset coordinate system. The journal
 // covers, speed pickups and dampers remain fixed as the axles turn.
-void truckFrame(Model& m,double cx){
+void truckFrame(Model& m,double cx,double halfSpacing=1.15){
     for(int end:{-1,1}){
         m.box(Iron,{cx+end*.36,0,.612},{.203,1.96,.299});
         m.tube(Iron,{cx+end*.712,-.534,.425},{cx+end*.712,.534,.425},.264,14);
@@ -698,7 +729,7 @@ void truckFrame(Model& m,double cx){
         m.tube(Alloy,{cx,y,.963},{cx,y,.997},.322,18);
         m.tube(Iron,{cx,y,.996},{cx,y,1.04},.187,14);
         for(int end:{-1,1}){
-            double x=cx+end*1.15;
+            double x=cx+end*halfSpacing;
             m.beam(Iron,{cx+end*.54,y,.52},{x,y,.761},.188,.199);
             m.box(Iron,{x+end*.067,y,.776},{.761,.208,.179});
             m.box(Alloy,{x,y,.878},{.449,.248,.036});
@@ -779,6 +810,7 @@ void suburbanEquipment(Model& m,const Spec& s){
 void bogies(Model& m,const Spec& s,Model& trucks){
     double offset=s.conventional()?3.15:4.7;
     for(double cx:{-offset,-s.length()+offset})truckFrame(trucks,cx);
+    if(s.freight())return; // The open frame and air tanks belong to the flatcar.
     if(s.commuter()){
         suburbanEquipment(m,s);
         return;
@@ -810,16 +842,15 @@ Model buildCar(Spec spec,Car role,bool animatedWiper,Seating* seats,bool separat
             bool diesel=engine && spec.series==Series::DD51;
             Spec cab=spec;
             if(diesel)cab.noseCm=240;
-            buildNose(m,cab,role==Car::Tail);
+            buildNose(m,cab,role==Car::Tail,animatedWiper && engine);
             if(diesel)for(auto& part:m.meshes)for(auto& v:part.second.vertices)v.x-=float(L-cab.nose());
             m.box(Carpet,{-L-.412,0,1.219},{4.011,3.256,.102});
-            m.box(Body,{-L-2.372,0,2.547},{.098,3.216,2.582});
-            m.box(Body,{-L-1.2,0,h-.203},{2.4,3.274,.407});
+            m.box(Paint,{-L-2.372,0,2.454},{.098,3.201,2.387});
+            powerRoof(m,spec);
             for(int k:{-1,1}){
-                sidePanel(m,spec,L,L+.971,k,false);
-                if(!engine || k<0)sidePanel(m,spec,L+.971,L+2.23,k,false,true);
-                sidePanel(m,spec,L+2.23,L+2.421,k,false);
-                m.box(Body,{-L-1.206,k*1.624,(3.32+h)/2},{2.42,.052,h-3.32});
+                sidePanel(m,spec,L,L+.971,k,false,false,true);
+                if(!engine || k<0)sidePanel(m,spec,L+.971,L+2.23,k,false,true,true);
+                sidePanel(m,spec,L+2.23,L+2.421,k,false,false,true);
             }
             cockpit(m,spec);
             if(engine){
@@ -827,21 +858,13 @@ Model buildCar(Spec spec,Car role,bool animatedWiper,Seating* seats,bool separat
                 m.box(Alloy,{spec.door(),(reach+1.44)*.5,1.245},{1.25,reach-1.44,.045});
             }
         }
-        if(engine){
-            powerUnit(m,spec);
-            if(spec.series==Series::EF210 || spec.series==Series::EH500 || spec.series==Series::M250){
-                for(double shift:{0.,1.}){
-                    Model rig;pantograph(rig,3.81);
-                    double dx=spec.series==Series::M250?8.27:shift?5.81:-3.41;
-                    for(auto& pair:rig.meshes){
-                        auto& dest=m.meshes[pair.first];uint32_t base=uint32_t(dest.vertices.size());
-                        for(auto v:pair.second.vertices){v.x+=float(dx);dest.vertices.push_back(v);}
-                        for(auto i:pair.second.indices)dest.indices.push_back(i+base);
-                    }
-                    if(spec.series==Series::M250)break;
-                }
-            }
-        }else freightBed(m,spec,role==Car::Tail?L+2.43:0.,role==Car::Tail);
+        if(engine)powerUnit(m,spec);
+        else freightBed(m,spec,role==Car::Tail?L+2.43:0.,role==Car::Tail);
+        if(engine && (spec.series==Series::EF210 || spec.series==Series::EH500)){
+            freightCollector(m,6.081,false);
+            freightCollector(m,spec.length()-6.081,false);
+        }
+        if(spec.series==Series::M250 && role!=Car::Coach)freightCollector(m,5.432,true);
     }else{
         if(L)buildNose(m,spec,role==Car::Tail,animatedWiper && role==Car::Lead);
         bodyProfile(m,spec,L,h,split);
@@ -971,8 +994,13 @@ Model buildCar(Spec spec,Car role,bool animatedWiper,Seating* seats,bool separat
         }
     }
     if(engine){
-        for(auto part:mechanism(spec,role))for(int k:{-1,1})
-            (trucks?*trucks:m).box(Iron,{part.x,k*1.044,.601},{1.743,.224,.273});
+        // Build each frame around its actual wheelset centres, including
+        // the shorter wheelbase on the two sections of the EH500.
+        const auto gear=mechanism(spec,role);
+        for(size_t j=1;j<gear.size();j+=2){
+            double a=gear[j-1].x,b=gear[j].x;
+            truckFrame(trucks?*trucks:m,(a+b)*.5,std::abs(a-b)*.5);
+        }
     }else bogies(m,spec,trucks?*trucks:m);
     if(role==Car::Tail)for(auto& pair:m.meshes)for(auto& v:pair.second.vertices){
         v.x=-float(length)-v.x;v.y=-v.y;v.nx=-v.nx;v.ny=-v.ny;

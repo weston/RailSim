@@ -411,18 +411,22 @@ WiperSweep localGlass(const Spec& s){
     }
 }
 
-void localWipers(Model& m,const Spec& s,double sweep){
-    const WiperSweep w=localGlass(s);
-    const ShellFace f{s.series};
+void uprightBlades(Model& m,const Spec& s,double sweep){
+    const WiperSweep w=windscreen(s);
+    auto p=[&](double y,double z,double depth){
+        if(s.category()==Group::Local)return point(s.series,y,z,depth);
+        double offset=s.series==DD51 && s.nose()>5.?s.nose()-2.4:0.;
+        return powerPoint(s.series,y,z,depth-offset);
+    };
     const double u=std::clamp(sweep,-1.,1.);
     for(int k:{-1,1}){
         double y=k*(w.offset-u*w.reach);
         double x=k*(w.offset-w.reach*.62),z=w.bottom-.138;
-        V pivot=f.p(x,z,.064);
+        V pivot=p(x,z,.064);
         m.tube(Rubber,pivot-V{.093,0,0},pivot,.049,12);
         m.tube(Alloy,pivot,pivot+V{.015,0,0},.032,7);
         auto blade=[&](double t,bool upper){
-            return f.p(y-k*u*(t-.5)*.051,w.bottom+t*(w.top-w.bottom),
+            return p(y-k*u*(t-.5)*.051,w.bottom+t*(w.top-w.bottom),
                 .013+(upper?.018+.023*std::sin(pi*t):0.));
         };
         V joint=blade(.397,true);
