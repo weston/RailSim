@@ -76,6 +76,11 @@ export async function rideSaves(browser, url, engine) {
   try {
     await p.goto(url);
     await ready();
+    // The map has no continuous animation loop. The wallet must still
+    // collect in place, without a gesture, departure or page reload.
+    await p.evaluate((stamp) => localStorage.setItem('testNow', String(stamp)), now + minute);
+    await p.waitForFunction((k) => JSON.parse(localStorage.getItem(k))?.passive === 1, key);
+    assert.equal((await read()).cash, 1);
     await away(27.5);
     assert.equal((await read()).cash, 27);
     await away(28);

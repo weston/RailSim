@@ -133,7 +133,23 @@ async function journeys(browser, url, engine, full) {
     assert.equal(await page.locator('[data-action="leave"]').count(), 0);
     const at = await page.locator('#kph').textContent();
     const parked = await mark();
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(160);
+    const pausedDraws = await page.evaluate(async () => {
+      const gl = document.querySelector('#world').getContext('webgl2');
+      const draw = gl.drawElements;
+      let count = 0;
+      gl.drawElements = function (...args) {
+        count++;
+        return draw.apply(this, args);
+      };
+      try {
+        await new Promise((done) => setTimeout(done, 340));
+        return count;
+      } finally {
+        gl.drawElements = draw;
+      }
+    });
+    assert.equal(pausedDraws, 0, 'Rendering continued while paused');
     assert.equal(await page.locator('#kph').textContent(), at);
     assert.equal(await mark(), parked);
     await drive('mapVisibility');

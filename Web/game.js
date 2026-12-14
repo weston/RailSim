@@ -91,6 +91,7 @@ async function play() {
     if (rides || onMap || shift) japan.save();
     else midori.write();
   }
+  let walletTimer;
   async function enter(mode, run) {
     if (opening) return;
     if (run || mode === 'test') sound.unlock();
@@ -179,6 +180,11 @@ async function play() {
       opening = false;
       $('loading').hidden = true;
       last = performance.now();
+      if (walletTimer) {
+        clearTimeout(walletTimer);
+        walletTimer = undefined;
+        requestAnimationFrame(frame);
+      }
     }
   }
   function toMap() {
@@ -618,14 +624,23 @@ async function play() {
     const dt = frozen ? 0 : Math.min(0.25, Math.max(0, (now - last) / 1000));
     last = now;
     if (!document.hidden && !opening) {
-      if (onMap) japan.tick(dt);
       if (onMap) {
-        requestAnimationFrame(frame);
+        japan.tick(dt);
+        // The children's map draws directly on input. Only the wallet
+        // needs a clock while idle. Keep Tycoon dispatch running normally.
+        if (rides) {
+          walletTimer = setTimeout(() => {
+            walletTimer = undefined;
+            frame(performance.now());
+          }, 1000);
+        } else requestAnimationFrame(frame);
         return;
       }
       const pad = film.active || places?.open || score?.open ? {} : gamepad(dt),
         held = new Set(pressed.values());
-      if (onMap) {
+      // Keep polling the controller. A paused cab needs a new image only
+      // after a resize or an option change, both of which set dirty.
+      if (onMap || (hud.paused && !dirty)) {
         requestAnimationFrame(frame);
         return;
       }

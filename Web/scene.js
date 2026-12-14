@@ -100,19 +100,30 @@ export async function createScene(canvas, core, catalog, progress, initial) {
   }
   const panelCanvas = paintPanel(document.createElement('canvas'));
   const instruments = new T.CanvasTexture(panelCanvas);
+  const labels = ['code', 'auto', 'cars', 'open', 'freight', 'manifest'];
   instruments.colorSpace = T.SRGBColorSpace;
   instruments.flipY = false;
   instruments.anisotropy = 4;
-  let lastPanel = -Infinity;
+  let lastPanel = -Infinity,
+    lastReadings,
+    slowUploads = 0,
+    displays;
   function updatePanel(s) {
     const now = performance.now();
-    if (s.view !== 1 || s.office || s.editing || now - lastPanel < 125) return;
+    if (s.view !== 1 || s.office || s.editing) return;
+    if (
+      now - lastPanel < 125 &&
+      s.shift === latest?.shift &&
+      latest?.view === 1 &&
+      s.design.series === latest.design.series
+    )
+      return;
     lastPanel = now;
     const m = catalog.models[s.design.series],
       service = s.trains[s.active];
     const reverse = service?.destination === 0;
     const km = s.shift?.km ?? catalog.distance / 1000;
-    paintPanel(panelCanvas, {
+    const readings = {
       from: s.shift?.origin ?? s.towns[reverse ? 1 : 0].name,
       to: s.shift?.destination ?? s.towns[reverse ? 0 : 1].name,
       km,
@@ -128,8 +139,32 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       open: s.openDoor,
       acceleration: s.acceleration,
       manifest: s.shift?.manifest ?? (service ? service.load + (m.freight ? ' t' : ' riders') : 'TEST'),
-    });
-    instruments.needsUpdate = true;
+    };
+    // Avoid a 1024 x 512 canvas upload every eighth of a second while
+    // waiting at the platform with identical readings.
+    if (lastReadings && Object.keys(readings).every((key) => readings[key] === lastReadings[key])) return;
+    if (displays && labels.every((key) => lastReadings[key] === readings[key])) {
+      // Only speed and position change most of the time. Keep the static
+      // dials and labels intact, including their full-resolution mipmaps.
+      paintPanel(displays.image, readings, true);
+      renderer.copyTextureToTexture(displays, instruments);
+    } else {
+      paintPanel(panelCanvas, readings);
+      instruments.needsUpdate = true;
+      // Some browsers copy a full canvas entirely on the GPU. When this
+      // repeatedly stalls, switch to a small CPU canvas for the two screens.
+      if (!displays) {
+        const start = performance.now();
+        renderer.initTexture(instruments);
+        slowUploads = Math.max(0, slowUploads + (performance.now() - start >= 2 ? 1 : -1));
+        if (slowUploads >= 3) {
+          const patch = document.createElement('canvas');
+          patch.getContext('2d', { alpha: false, willReadFrequently: true });
+          displays = new T.CanvasTexture(patch);
+        }
+      }
+    }
+    lastReadings = readings;
   }
   function material(s) {
     if (s.name === 'GroveShade')
@@ -441,9 +476,9 @@ export async function createScene(canvas, core, catalog, progress, initial) {
   let latest;
   function sync(s) {
     const departure = s.shift && s.shift !== latest?.shift;
+    updatePanel(s);
     latest = s;
     national = !!s.shift;
-    updatePanel(s);
     outdoors.update(s, elapsed);
     surfaces = travel.sync(s, compact);
     // Repainted signs include the far station. Upload them before leaving
