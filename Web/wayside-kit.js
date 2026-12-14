@@ -1,6 +1,14 @@
 import { plotIndex } from './route-profile.js';
 import * as T from 'three';
-import { islandMesh, cropMesh, graniteMesh, balloonMesh, duneMesh } from './wayside-land.js';
+import {
+  islandMesh,
+  cropMesh,
+  vineMesh,
+  bunchMesh,
+  graniteMesh,
+  balloonMesh,
+  duneMesh,
+} from './wayside-land.js';
 import { vapour } from './wayside-mist.js';
 import { craneWing } from './wayside-cranes.js';
 
@@ -130,6 +138,8 @@ export function waysideKit(woods, glazing) {
     arch: new T.CylinderGeometry(1, 1, 1, 24, 1, false, -Math.PI / 2, Math.PI),
     rocky: islandMesh(),
     crop: cropMesh(),
+    vine: vineMesh(),
+    bunch: bunchMesh(),
     granite: graniteMesh(),
     balloon: balloonMesh(),
     dune: duneMesh(),
@@ -227,6 +237,8 @@ export function waysideKit(woods, glazing) {
           arch: [],
           rocky: [],
           crop: [],
+          vine: [],
+          bunch: [],
           granite: [],
           balloon: [],
           dune: [],

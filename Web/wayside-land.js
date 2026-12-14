@@ -154,3 +154,57 @@ export function duneMesh() {
   mesh.computeVertexNormals();
   return mesh;
 }
+
+// A section of a flat grape pergola. Give the two edges drooping leaves
+// with a patchwork of light through the top. End vertices meet their
+// neighbours on the next trellis. Instances share these 76 triangles.
+export function vineMesh() {
+  const geo = new T.BoxGeometry(1, 1, 1, 4, 3, 1);
+  const v = geo.attributes.position,
+    colors = [];
+  for (let i = 0; i < v.count; i++) {
+    const x = v.getX(i),
+      y = v.getY(i),
+      z = v.getZ(i);
+    const n = Math.sin(x * 11 + y * 9) * Math.cos(y * 15 - x * 19);
+    const droop = 4 * y * y * (0.28 + 0.63 * Math.abs(n));
+    const shade = 0.76 + 0.29 * z + 0.27 * n;
+    v.setXYZ(i, x, y * (1 + 0.14 * n), z + 0.45 * n - droop);
+    colors.push(shade, shade * (1.01 - 0.12 * n), shade * 0.84);
+  }
+  geo.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
+  geo.computeVertexNormals();
+  return geo;
+}
+
+// One instance per cluster including all the individual berries.
+export function bunchMesh() {
+  const balls = new T.OctahedronGeometry(1),
+    points = [],
+    colors = [];
+  const vertex = balls.attributes.position;
+  for (let row = 0; row < 3; row++) {
+    const count = [4, 3, 1][row],
+      radius = [0.49, 0.45, 0.37][row];
+    for (let j = 0; j < count; j++) {
+      const a = (tau * j) / count + row,
+        offset = [0.51, 0.34, 0][row];
+      for (let k = 0; k < vertex.count; k++) {
+        const up = vertex.getZ(k);
+        points.push(
+          offset * Math.cos(a) + radius * vertex.getX(k),
+          offset * Math.sin(a) + radius * vertex.getY(k),
+          0.47 - row * 0.56 + up * radius,
+        );
+        const light = 0.74 + up * 0.42 + 0.16 * Math.cos(a * 3);
+        colors.push(light, light, light);
+      }
+    }
+  }
+  const geo = new T.BufferGeometry();
+  geo.setAttribute('position', new T.Float32BufferAttribute(points, 3));
+  geo.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
+  geo.computeVertexNormals();
+  balls.dispose();
+  return geo;
+}

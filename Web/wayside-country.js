@@ -9,32 +9,79 @@ export function vineyard(p, side) {
   const r = p.random,
     fruit = p.fork();
   for (let i = 0; i < 20; i++) {
-    if (i === 7 || i === 15) continue;
     const f = p.at(i * 8 + 4, side * 23.7, -3.64, side < 0 ? Math.PI : 0);
+    if (i === 7 || i === 15) {
+      f.box(0, 1, 0, 6.8, 18, 0.12, 0xb2a385);
+      if (i === (p.block % 2 ? 7 : 15)) harvest(f.offset(0, -4.65, 0, side * 0.34));
+      continue;
+    }
     const post = i % 2 === 0;
-    f.box(0, 1, 2.24, 8, 0.15, 0.13, timber);
     for (let j = -1; j <= 1; j++) {
-      const y = 1 + j * 5.7;
-      f.box(0, y, 1, 0.18, 0.18, 2.1, timber);
-      if (post) f.box(0, y, 2.07, 0.17, 6.1, 0.14, iron);
+      const y = 1 + j * 5.9;
+      f.box(0, y, 1, 0.16, 0.16, 2.25, timber);
+      f.box(0, y, 2.18, 8.02, 0.12, 0.13, timber);
+      if (post) f.box(0, y, 2.09, 0.13, 4.4, 0.14, iron);
       const tone = grape[Math.floor(r() * grape.length)];
       for (let k = 0; k < 3; k++) {
-        const x = 2.55 * k - 2.53;
-        f.oval(x, y, 2.25 + r() * 0.36, 2.34, 2.97, 0.8 + r() * 0.73, tone);
-        if (j === -1 && !p.compact)
-          for (let u = 0; u < 3; u++)
-            f.oval(x + fruit(), y - 1.14, 1.68 - fruit() * 0.5, 0.16, 0.16, 0.31, 0x4d345a);
+        const x = (k - 1) * 2.67;
+        f.solid('vine', x, y, 2.44 + 0.075 * r(), 2.83, 4.05 + r() * 0.32, 0.48, tone);
+        if (j === -1) {
+          for (let u = 0; u < 3; u++) {
+            const v = x + (u - 1) * 0.78 + 0.19 * fruit();
+            const z = 1.68 + 0.19 * fruit(),
+              front = y - 1.61 - 0.32 * fruit();
+            if (p.compact && u === 1) continue;
+            f.solid(
+              'bunch',
+              v,
+              front,
+              z,
+              0.24,
+              0.24,
+              0.36,
+              k === 2 && i % 4 === 0 ? 0xbacc4e : u ? 0x65308f : 0x502367,
+            );
+          }
+        }
       }
       const g = p.at(i * 8 + 4, side * (142 + 19 * j), -12.5);
-      g.oval(0, 0, 1.56, 5, 8.4, 2.49, tone);
+      g.solid('vine', 0, 0, 2.34, 8.43, 15, 1.38, tone);
       g.tree(-2, 7, 0, 4 + r() * 4, 2);
     }
-    f.box(0, -7.45, 2.19, 8, 0.103, 0.11, iron);
-    if (post) f.beam(0, -8.1, -0.12, 0, -7.45, 2.24, 0.16, pale);
+    f.box(0, -7.08, 2.08, 8.05, 0.076, 0.07, iron);
+    if (post || i === 6 || i === 14 || i === 19) {
+      f.beam(0, -7.86, -0.19, 0, -7.08, 2.21, 0.14, pale);
+      f.beam(0, -7.08, 2.11, 0, -4.9, 1.3, 0.075, iron);
+    }
   }
   for (let j = 0; j < 13; j++) {
     const f = p.at(j * 12 + 7, side * 83, -8);
     f.tree(0, r() * 14, -2, 7 + r() * 6, j % 3);
+  }
+}
+
+// Small flatbed in the access lane, with stackable vineyard crates.
+function harvest(f) {
+  const white = 0xe6ebeb,
+    glass = 0x294456;
+  f.box(0, 0, 0.49, 3.49, 1.55, 0.46, white);
+  f.box(-1.07, 0, 0.98, 1.32, 1.55, 0.81, white);
+  f.box(-1.04, 0, 1.49, 1.29, 1.57, 0.69, glass);
+  f.box(-1.04, 0, 1.88, 1.3, 1.64, 0.12, white);
+  f.box(-0.42, 0, 1.39, 0.11, 1.6, 0.91, white);
+  f.box(0.67, 0, 0.78, 2.12, 1.58, 0.32, 0x9dadb4);
+  for (const side of [-1, 1]) {
+    f.box(-1.73, 0.56 * side, 0.88, 0.12, 0.34, 0.22, 0xffeaa6);
+    f.box(0.67, 0.76 * side, 0.89, 2.11, 0.11, 0.43, white);
+    for (const x of [-1.24, 1.19]) {
+      f.oval(x, side * 0.73, 0.38, 0.32, 0.17, 0.32, 0x282b2e);
+      f.oval(x, side * 0.881, 0.38, 0.16, 0.035, 0.16, 0x949d9e);
+    }
+    for (let i = 0; i < 3; i++) {
+      const x = 0.02 + i * 0.67;
+      f.box(x, side * 0.36, 1.14, 0.63, 0.63, 0.43, 0xe59b24);
+      f.box(x, side * 0.36, 1.36, 0.51, 0.49, 0.04, 0x592572);
+    }
   }
 }
 

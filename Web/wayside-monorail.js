@@ -59,12 +59,15 @@ function crossing(f) {
 export function hanging(p, s) {
   // The bogies run *inside* a paired box beam, with the floor clear of
   // the railway's contact wires. The direction of the crossing is oblique.
-  const f = p.centre(s).offset(0, 0, 0, 1.06);
+  // Roof of the local railway's tallest gantry is 8.26 m. Keep the
+  // underside at 9 m so the hanging car is framed in the cab window.
+  const drop = 1.03;
+  const f = p.centre(s).offset(0, 0, -drop, 1.06);
   crossing(f);
   for (const side of [-1, 1]) {
     const stop = f.offset(side * 82, 0, 0, side < 0 ? Math.PI : 0);
     concourse(stop);
-    const street = f.offset(side * 68, 0, -0.92);
+    const street = f.offset(side * 68, 0, drop - 0.92);
     street.box(0, 0, 0.18, 66, 10, 0.16, 0x4b5056);
     for (const d of [-1, 1]) {
       street.box(0, 4.28 * d, 0.28, 66, 0.19, 0.05, enamel);
@@ -96,17 +99,20 @@ export function hanging(p, s) {
     (g) => {
       for (const i of [-1, 1]) {
         const car = g.offset(i * 7.5, 0, 0);
-        car.box(0, 0, 11.92, 14.77, 2.93, 3.55, 0x1878d6);
+        car.box(0, 0, 11.92, 14.77, 2.93, 3.55, 0x1d86ea);
+        car.box(i * 7.38, 0, 12.05, 0.55, 2.85, 2.64, 0x132642);
+        car.box(i * 7.49, 0, 10.89, 0.54, 2.89, 0.61, 0x449fea);
+        car.box(i * 7.69, 0, 12.92, 0.12, 0.8, 0.31, 0xfed489);
         car.box(0, 0, 10.23, 14.6, 2.78, 0.37, 0x193c78);
-        car.box(0, 0, 12.08, 14.96, 2.967, 1.94, 0x10263c);
-        car.box(0, 0, 11.04, 14.91, 3, 0.147, 0xb9f0ff);
+        car.box(0, 0, 12.08, 14.96, 2.967, 1.94, 0x163657);
+        car.box(0, 0, 11.04, 14.91, 3, 0.34, 0xd1f2ff);
         car.box(0, 0, 13.49, 14.82, 3, 0.32, 0x49c2fc);
         for (let k = -3; k <= 3; k++) car.box(k * 2.03, 0, 12.11, 0.15, 3, 1.97, 0x1a60ad);
         for (const side of [-1, 1]) {
           car.box(side * 4.93, 0, 14.15, 1.44, 0.64, 1.43, dark);
-          car.box(side * 3.15, 0, 11.86, 1.56, 3.03, 3.05, 0x125fbd);
+          car.box(side * 3.15, 0, 11.86, 1.56, 3.03, 3.05, 0x64c7eb);
           car.box(side * 3.15, 0, 12.13, 1.21, 3.05, 1.49, glass);
-          car.box(i * 7.46, 0.84 * side, 11.08, 0.14, 0.53, 0.24, 0xffedb8);
+          car.box(i * 7.75, 0.87 * side, 11.08, 0.14, 0.57, 0.32, 0xffedb8);
         }
       }
     },
