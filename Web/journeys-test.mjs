@@ -10,6 +10,7 @@ import { lensTest } from './lens-test.mjs';
 import { rideSpeeds } from './ride-speed-test.mjs';
 import { purchases } from './purchase-test.mjs';
 import { weatherChecks } from './weather-test.mjs';
+import { backgroundChecks } from './background-test.mjs';
 const key = 'DreamRail.Rides.v1';
 const company = 'DreamRail.Japan.v1';
 
@@ -227,6 +228,7 @@ async function journeys(browser, url, engine, full) {
     console.log(engine, 'first train, weather, live map, two round trips, assembly and N700S passed');
     await rideSpeeds(page, engine);
     await weatherChecks(page, engine);
+    await backgroundChecks(page, engine);
     assert.deepEqual(errors, []);
   } catch (e) {
     await shot('Error').catch(() => {});

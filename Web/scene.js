@@ -193,6 +193,7 @@ export async function createScene(canvas, core, catalog, progress) {
   scene.environmentIntensity = 0.65;
   scene.backgroundIntensity = 0.8;
   const ranges = horizon(scene, environment, terrain);
+  base.forEach(ranges.fade);
   const crossing = strait(core, root, model, base, scene, sun, canopy, renderer, camera);
 
   function model(parts, materials = base) {
@@ -366,6 +367,7 @@ export async function createScene(canvas, core, catalog, progress) {
   }
 
   const travel = streaming(core, root, model, base, scene, sun, faces, canopy);
+  travel.scenery.forEach(ranges.fade);
   const clamps = trackwork(core, root, model, tunnelLight);
   const exchange = interchange();
   let flow;
@@ -412,7 +414,7 @@ export async function createScene(canvas, core, catalog, progress) {
     updatePanel(s);
     outdoors.update(s, elapsed);
     travel.sync(s, compact);
-    ranges.sync(s, compact);
+    ranges.sync(s, compact, core.roadside);
     crossing.sync(s, compact);
     const specs = [s.prototype, ...s.trains.map((t) => t.design)];
     // A decorative local service crosses the opposite track at the
@@ -541,7 +543,7 @@ export async function createScene(canvas, core, catalog, progress) {
     outdoors.reflect(renderer, camera, compact, latest, elapsed);
     if (latest.shift?.factory) plant.mirror(renderer, camera, compact, latest, elapsed);
     stock.capture(compact, elapsed, trains[latest.active + 1] ?? trains[0], latest);
-    renderer.render(scene, camera);
+    ranges.render(renderer, camera, anchor, compact);
     // Return the same borrowed pose to the listener before the next Wasm call.
     return anchor ?? (latest.office || latest.editing ? null : core.pose(latest.active + 1));
   }

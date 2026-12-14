@@ -4,7 +4,7 @@
 const span = 160;
 export const tunnel = (profile, i) => profile?.[i]?.[2] === 2;
 const fade = (d) => {
-  const f = Math.max(0, Math.min(1, (d + 1.5) / 21));
+  const f = Math.max(0, Math.min(1, d / 18));
   return f * f * (3 - 2 * f);
 };
 export function darkness(profile, distance) {
@@ -15,6 +15,18 @@ export function darkness(profile, distance) {
     tunnel(profile, index - 1) ? 1 : fade(local),
     tunnel(profile, index + 1) ? 1 : fade(span - local),
   );
+}
+// Even a distant opening can be visible down a straight bore. Close the
+// view gradually with distance from the nearest mouth, in either direction.
+export function daylight(profile, distance) {
+  const i = Math.floor(distance / span);
+  if (!tunnel(profile, i)) return 1;
+  let back = distance - i * span,
+    ahead = span - back;
+  for (let j = i - 1; back < 640 && tunnel(profile, j); j--) back += span;
+  for (let j = i + 1; ahead < 640 && tunnel(profile, j); j++) ahead += span;
+  const f = Math.min(1, Math.max(0, (Math.min(back, ahead) - 320) / 320));
+  return 1 - f * f * (3 - 2 * f);
 }
 export function bands(profile, index, out) {
   for (let i = 0; i < out.length / 2; i++) {
@@ -36,7 +48,7 @@ void railPosition(vec3 p){
   int band=int(clamp(floor(along/160.)+7.,0.,14.));
   vec2 edges=uHoles[band];
   float depth=min(along-edges.x,edges.y-along);
-  float enclosed=smoothstep(-1.5,19.5,depth);
+  float enclosed=smoothstep(0.,18.,depth);
   vBore=vec4(along,delta.y-dot(delta,uForward)*uForward.y,
          dot(delta.xz,vec2(uForward.z,-uForward.x)),enclosed);
 }
