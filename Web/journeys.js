@@ -231,6 +231,7 @@ export function createJourneys(catalog, enter, notice, sound) {
           return button(
             'train:' + m.code,
             photo(m, picking ? endpoints(book.line)[1] : null, true) +
+              (m.rideCars > m.cars ? `<span class="rr-cars">${m.rideCars} cars</span>` : '') +
               `<strong>${titleOf(m)}</strong><small>${action}</small>`,
             'rr-model' + (selected ? ' chosen' : mine ? ' owned' : ''),
             (picking || mine ? 'Choose ' : 'View ') +
@@ -238,6 +239,7 @@ export function createJourneys(catalog, enter, notice, sound) {
               ', ' +
               m.speed +
               ' km/h' +
+              (m.rideCars > m.cars ? ', ' + m.rideCars + ' cars' : '') +
               (mine ? (selected ? ', selected' : '') : ', ' + yen(trainPrice(m))),
           );
         })
@@ -265,7 +267,7 @@ export function createJourneys(catalog, enter, notice, sound) {
       'train',
       titleOf(m),
       `<div class="rr-detail">${photo(m)}
-      <div class="rr-pay"><b>${catalog.families[m.family]}</b><b>${m.speed} km/h</b></div>
+      <div class="rr-pay"><b>${catalog.families[m.family]}</b><b>${m.rideCars} cars</b><b>${m.speed} km/h</b></div>
       <div class="rr-pay"><b>${coin} ${yen(cost)}</b><b>${book.unlimited ? 'Unlimited money' : enough ? 'After buying ' + yen(book.s.cash - cost) : yen(cost - book.s.cash) + ' to go'}</b></div>
       <span class="rr-meter"><i style="width:${book.unlimited ? 100 : Math.min(100, (100 * book.s.cash) / cost)}%"></i></span>
       ${enough ? button('buy:' + code, icon('rail') + (book.unlimited ? ' Add train' : ' Buy train · ' + yen(cost)), 'rr-primary') : earn()}

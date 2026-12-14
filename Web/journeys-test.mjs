@@ -216,8 +216,10 @@ async function journeys(browser, url, engine, full) {
     assert.ok(shelf.height > 120, 'Train cards must not collapse when the gallery scrolls');
     await shot('Shop');
     assert.equal(await page.locator('[data-ride="train:N700S"] .rr-rating').innerText(), '300 km/h');
+    assert.equal(await page.locator('[data-ride="train:N700S"] .rr-cars').innerText(), '16 cars');
     const balance = (await read()).cash;
     await home('train:N700S');
+    assert.match(await page.locator('.rr-detail').innerText(), /16 cars/);
     await shot('Buy');
     await home('buy:N700S');
     assert.equal((await read()).cash, balance - 400);

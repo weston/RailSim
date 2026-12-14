@@ -273,8 +273,19 @@ export async function createScene(canvas, core, catalog, progress) {
       local.push(mat);
       return mat;
     });
+    // The bridge reuses each coach type. Clone only the transform nodes,
+    // keeping a single copy of its interleaved buffers on both CPU and GPU.
+    const templates = new Map();
+    function pieceFor(parts) {
+      let template = templates.get(parts);
+      if (!template) {
+        template = model(parts, materials);
+        templates.set(parts, template);
+      }
+      return template.clone();
+    }
     for (const car of core.assemble(slot)) {
-      const body = model(car.body, materials);
+      const body = pieceFor(car.body);
       group.add(body);
       coaches.push({ body, anchors: car.seats, chairs: car.chairs, width: car.width, length });
       nodes.push(body);
@@ -286,14 +297,14 @@ export async function createScene(canvas, core, catalog, progress) {
       if (car.driverRadius) steam = exhaust(body, car.driverRadius, sun, local);
       if (car.wiper) wiper = installWiper(body, car.wiper, materials);
       stock.contact(body, length);
-      const trucks = car.trucks ? model(car.trucks, materials) : null;
+      const trucks = car.trucks ? pieceFor(car.trucks) : null;
       if (trucks) {
         coaches.at(-1).trucks = trucks;
         body.add(trucks);
       }
       let index = 0;
       for (const part of car.parts) {
-        const piece = model(part, materials);
+        const piece = pieceFor(part);
         (trucks && index++ < car.axles ? trucks : body).add(piece);
         nodes.push(piece);
       }
@@ -361,9 +372,11 @@ export async function createScene(canvas, core, catalog, progress) {
       dispose() {
         chairsLOD?.dispose();
         root.remove(group);
+        const buffers = new Set();
         group.traverse((node) => {
-          if (node.isMesh) node.geometry.dispose();
+          if (node.isMesh) buffers.add(node.geometry);
         });
+        for (const buffer of buffers) buffer.dispose();
         for (const mat of local) mat.dispose();
       },
     };

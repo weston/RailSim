@@ -2,6 +2,11 @@
 #include <algorithm>
 namespace rail {
 namespace {
+// Look back along long Shinkansen sets. Keep the nose and the receding
+// coaches in frame on narrow phones, including during the portal blend.
+double flyAim(const Corridor* line,const Spec& train){
+    return line && line->outing && train.cars>4?33.:11.;
+}
 // Bring a wide fly-by back toward the railway before the inland terrain
 // resumes. Both banks use the same distances in either direction.
 double flightRange(const Corridor* line,double position){
@@ -198,9 +203,10 @@ void Journey::change(View target){
     if(target==View::Chase){yaw=line&&line->outing?-.093:-.165;tilt=.066;}
     if(target==View::Fly){
         lens=59;
-        drone=atPlatform()?V{29,-4.01,7.72}:V{33.,-24.,15.};
-        yaw=std::atan2(-drone.y,-drone.x-11.);
-        tilt=std::atan2(1.8-drone.z,std::hypot(drone.x+11.,drone.y));
+        const double aim=flyAim(line,train);
+        drone=aim>11.?V{33.,-21.,15.3}:atPlatform()?V{29,-4.01,7.72}:V{33.,-24.,15.};
+        yaw=std::atan2(-drone.y,-drone.x-aim);
+        tilt=std::atan2(1.8-drone.z,std::hypot(drone.x+aim,drone.y));
     }
     if(target==View::Design){yaw=.28;tilt=.07;}
 }
@@ -385,7 +391,7 @@ Camera Journey::camera()const {
         if(const double blend=enclosed(line,at);blend>0){
             const auto tube=track(at,line);
             const auto confined=inBore(tube,drone.y,drone.z);
-            const auto focus=f.point({-11.,0,1.8});
+            const auto focus=f.point({-flyAim(line,train),0,1.8});
             const auto original=(focus-position).unit();
             position=position+(confined-position)*blend;
             // Preserve the framing of the lead car as the camera moves

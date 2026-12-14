@@ -32,16 +32,18 @@ val catalogue() {
     auto models = val::array(), families = val::array();
     for (int i=0; i<fleetSize; ++i) {
         const auto s=preset(Series(i));
+        const auto ride=ridePreset(Series(i));
         const auto e=estimate(s);
         const auto& p=s.type();
         models.set(i, object({{"code",val(fleet[i].code)}, {"title",val(fleet[i].title)},
                               {"family",val(int(group(Series(i))))},{"cars",val(fleet[i].cars)},
                               {"capacity",val(e.capacity)},{"freight",val(s.freight())},
                               {"price",val(double(e.build))},{"running",val(double(e.running()))},
-                              {"length",val(p.length*s.cars+.55*(s.cars-1))},
+                              {"length",val(s.trainLength())},
+                              {"rideCars",val(ride.cars)},{"rideCapacity",val(estimate(ride).capacity)},
                               {"mass",val(p.tonnes*s.cars+8)},
                               {"accel",val(p.forceKN*s.cars/(p.tonnes*s.cars+8)-.016)},
-                              {"shortMetres",val(shortRideMetres(s,s.freight()?e.capacity:0))},
+                              {"shortMetres",val(shortRideMetres(ride,s.freight()?e.capacity:0))},
                               {"speed",val(fleet[i].speed)}}));
     }
     for (size_t i=0; i<groups.size(); ++i) families.set(i, val(groups[i]));
@@ -322,9 +324,14 @@ val world(std::string kind,int a,int b) {
 // Slot zero is the prototype. One through three are the company's trains.
 // Only structural changes rebuild meshes. Every frame streams the corresponding
 // local matrices in assembly order, including animated steam linkages.
+Car roleOf(const Spec& s,int i){
+    return i==0?Car::Lead:i==s.cars-1?Car::Tail:Car::Coach;
+}
 struct Assembly {
-    std::array<std::vector<Mechanism>,4> gear;
-    std::array<Seating,4> seats;
+    // All coaches have the same running gear and seat anchors. Positions
+    // and occupants are independent even when the source meshes are shared.
+    std::array<std::vector<Mechanism>,3> gear;
+    std::array<Seating,3> seats;
     // Keep the transform at camera precision until the renderer has
     // subtracted the eye position on long, winding routes.
     std::vector<double> data;
@@ -343,20 +350,30 @@ val assemble(int slot) {
     auto& s=spec(slot);
     auto& train=assemblies[slot];
     auto cars=val::array();
+    auto plain=val::undefined(),powered=val::undefined();
     for (int i=0;i<s.cars;++i) {
-        Car role=i==0?Car::Lead:i==s.cars-1?Car::Tail:Car::Coach;
-        auto& gear=train.gear[i];
+        Car role=roleOf(s,i);
+        // Space two collectors along a long set instead of duplicating
+        // the entire roof assembly above every intermediate coach.
+        const int inset=s.cars/4;
+        const bool collector=s.cars<=4 || i==inset || i==s.cars-1-inset;
+        auto& coach=collector?powered:plain;
+        if(role==Car::Coach&&!coach.isUndefined()){
+            cars.set(i,coach);
+            continue;
+        }
+        auto& gear=train.gear[int(role)];
         gear=mechanism(s,role);
         auto moving=val::array();
         int index=0;
         for (auto& part:gear) moving.set(index++,mesh(part.mesh()));
         if (!i) moving.set(index++,mesh(buildDoor(s)));
         if (role!=Car::Coach) moving.set(index++,mesh(buildPointer()));
-        auto& seats=train.seats[i];
+        auto& seats=train.seats[int(role)];
         const bool chairs=!s.commuter() && !(s.splitLevel() && role==Car::Coach);
         Model trucks;
         const bool factory=play.game.line&&play.game.line->provingGround;
-        auto item=object({{"body",mesh(buildCar(s,role,true,&seats,chairs,factory?&trucks:nullptr))},{"parts",moving},
+        auto item=object({{"body",mesh(buildCar(s,role,true,&seats,chairs,factory?&trucks:nullptr,collector))},{"parts",moving},
                           {"chairs",val(chairs)},{"width",val(s.halfWidth()/1.65)}});
         if(i==0&&s.steam())item.set("driverRadius",steamLayout(s.series).radius);
         if(factory){
@@ -379,6 +396,7 @@ val assemble(int slot) {
             }
             item.set("wiper",poses);
         }
+        if(role==Car::Coach)coach=item;
         cars.set(i,item);
     }
     return cars;
@@ -387,7 +405,7 @@ val assemble(int slot) {
 bool sit(int car,int index){
     int slot=play.active+1;
     if(play.office || !validSlot(slot) || car<0 || car>=spec(slot).cars)return false;
-    const auto& seats=assemblies[slot].seats[car];
+    const auto& seats=assemblies[slot].seats[int(roleOf(spec(slot),car))];
     if(index<0 || size_t(index)>=seats.size())return false;
     const auto& a=seats[index];
     return play.game.sit(car,index,a.position,a.facing);
@@ -411,7 +429,7 @@ val pose(int slot) {
             if(back){f.forward=f.forward*(-1);f.left=f.left*(-1);}
             train.frame(f);
         }else train.frame(carriage(run.position,i,s,slot?serviceOffset(slot-1):0,play.game.line));
-        for (auto& part:train.gear[i]) train.frame(part.pose(run.position));
+        for (auto& part:train.gear[int(roleOf(s,i))]) train.frame(part.pose(run.position));
         if (!i) train.frame({doorPosition(s,run.door)});
         if (!i || i==s.cars-1) {
             V dial=speedDial(s,i!=0);
@@ -467,7 +485,7 @@ val samples(double rate,bool horn) {
 bool beginRun(int series,int limit,int load,bool drive) {
     if(midori || !known(Series(series)) || limit<=0 || load<0)return false;
     const auto s=preset(Series(series));
-    if(load>estimate(s).capacity)return false;
+    if(load>estimate(ridePreset(s.series)).capacity)return false;
     midori=play;
     play=Play{};
     play.explore();
@@ -490,6 +508,9 @@ bool useRoute(val args){
     corridor.distance=km*1000.;
     corridor.cityRenderer=true;
     corridor.outing=!args["trip"].isUndefined();
+    j.train.cars=(corridor.outing?ridePreset(j.train.series):preset(j.train.series)).cars;
+    if(corridor.outing && j.train.trainLength()>100)
+        corridor.platformReach=110+16*int(std::ceil((j.train.trainLength()-100.)/16.));
     corridor.shortRide=corridor.outing&&!args["short"].isUndefined()&&args["short"].as<bool>();
     corridor.provingGround=!args["factory"].isUndefined()&&args["factory"].as<bool>();
     corridor.wetland=!args["wetland"].isUndefined()&&args["wetland"].as<bool>();

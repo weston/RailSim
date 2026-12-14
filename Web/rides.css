@@ -851,6 +851,17 @@
 .rr-model .rr-shonan {
   object-position: 28% center;
 }
+.rr-model .rr-cars {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  border-radius: 8px;
+  padding: 4px 7px;
+  font-size: 12px;
+  font-weight: 720;
+  background: #092a3de6;
+  color: white;
+}
 .rr-model strong,
 .rr-model small {
   padding: 0 11px;

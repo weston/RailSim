@@ -1,4 +1,5 @@
 #include "Engines.h"
+#include "Saloon.h"
 #include <algorithm>
 namespace rail {
 namespace {
@@ -410,7 +411,7 @@ void splitCoach(Model& m,const Spec& spec,int sign,double height,Seating* seats)
     Surface top=sleeper?Paint:Body,bottom=sleeper?Body:Paint;
     panel(bottom,.905,1.07);panel(bottom,2.07,2.43);panel(Stripe,2.43,2.518);
     panel(top,2.518,2.774);panel(top,3.774,height-.36);
-    int n=int(span/(sleeper?1.74:1.35));
+    int n=splitRows(spec);
     for(int i=0;i<n;++i){
         double cx=-2.3-(i+.5)*span/n;
         window(m,cx,y,sleeper?.78:1.04,1.57,.711,span/n,bottom,.50);
@@ -439,7 +440,7 @@ void airUnit(Model& m,double x,double z,double len){
         for(int k=-5;k<=5;k++)m.box(Silver,{cx+k*.07,0,z+.322},{.011,.76,.009});
     }
 }
-void roofEquipment(Model& m,const Spec& s,Car role,double h){
+void roofEquipment(Model& m,const Spec& s,Car role,double h,bool collector){
     double length=s.length();
     if(s.steam() || s.series==Series::SevenStars){
         for(double x=3;x<length-1;x+=2.04){
@@ -470,7 +471,7 @@ void roofEquipment(Model& m,const Spec& s,Car role,double h){
         for(int k=0;k<4;++k)airUnit(m,-9-k*3.58,h,2.71);
     }
     if(s.series==Series::Ginza || s.series==Series::Osaka || s.series==Series::Mizukaze)return;
-    if(role==Car::Coach || (role==Car::Lead && s.cars==2)){
+    if(collector && (role==Car::Coach || (role==Car::Lead && s.cars==2))){
         // Keep the collector over a full-height roof on short formations.
         Model rig;pantograph(rig,h);
         double dx=s.series==Series::Doctor?4.4:role==Car::Lead?-6.5:0.;
@@ -573,7 +574,7 @@ void bogies(Model& m,const Spec& s,Model& trucks){
     }
 }
 }
-Model buildCar(Spec spec,Car role,bool animatedWiper,Seating* seats,bool separateChairs,Model* trucks){
+Model buildCar(Spec spec,Car role,bool animatedWiper,Seating* seats,bool separateChairs,Model* trucks,bool collector){
     if(seats)seats->clear();
     if(role==Car::Lead && spec.steam())return buildSteam(spec);
     if(role==Car::Tail && spec.locomotive())spec.noseCm=260;
@@ -654,10 +655,8 @@ Model buildCar(Spec spec,Car role,bool animatedWiper,Seating* seats,bool separat
                     }
                     panel(start,length,false);
                 }else{
-                    double back=spec.conventional()?length-2.1:length-.2;
-                    const double front=L+2.23+(spec.fiveAcross() && !L?3.46:0.);
+                    const auto [front,back,pitch,first,last]=saloon(spec,L);
                     if(spec.fiveAcross()){
-                        back=std::min(back-.15,front+(L?8:14)*1.04);
                         panel(L+2.23,front,false);
                         if(k==1){
                             vestibule(m,-front,-L-2.23,true);
@@ -667,11 +666,7 @@ Model buildCar(Spec spec,Car role,bool animatedWiper,Seating* seats,bool separat
                     panel(front,back,true);
                     if(spec.conventional())panel(back,back+1.24,false,true);
                     panel(spec.conventional()?back+1.24:back,length,false);
-                    const double rowSpan=back-front;
-                    const double pitch=spec.fiveAcross()?rowSpan/(L?8:14):
-                       spec.category()==Group::Luxury?2.28:spec.scenic()?1.54:spec.series==Series::E259?1.39:1.19;
-                    const double first=spec.fiveAcross()?front+pitch*.5+.091:L+3.25;
-                    for(double offset=first;offset<back-(spec.fiveAcross()?.345:.48);offset+=pitch){
+                    for(double offset=first;offset<last;offset+=pitch){
                         auto passenger=[&](double y){
                             if(!separateChairs || !seats)seat(m,-offset,k*y);
                             if(seats)seats->push_back({{-offset,k*y,1.805},0});
@@ -706,7 +701,7 @@ Model buildCar(Spec spec,Car role,bool animatedWiper,Seating* seats,bool separat
             m.box(Light,{x,k*.65,h-.42},{span,.076,.023});
         }
         if(L)cockpit(m,spec);
-        roofEquipment(m,spec,role,h);
+        roofEquipment(m,spec,role,h,collector);
         const bool connected=!spec.locomotive()&&!spec.splitLevel();
         auto endWall=[&](double edge){
             if(!connected){m.box(Linen,{edge,0,2.27},{.08,3.12,2.37});return;}

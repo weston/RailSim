@@ -133,11 +133,13 @@ void buildPlatform(Model& m,double end,double offset,Surface sign,const Corridor
     const bool shortLine=path&&!path->course.empty();
     const auto hall=shortLine?path->halls[sign==Hinode]:Hall::Standard;
     const bool shelter=hall==Hall::Shelter;
+    const int reach=path?path->platformReach:110;
     if(shortLine){
-        platformEnd(m,line(end-110),-1);
+        platformEnd(m,line(end-reach),-1);
         platformEnd(m,line(end+12),1);
     }
-    for(int n=-110;n<12;n+=2){
+    // Extra cars stop on the open-air part beyond the station hall.
+    for(int n=-reach;n<12;n+=2){
         Frame a=line(end+n),b=line(end+n+2);
         auto beam=[&](Surface mat,double y,double z,double w,double h){
             m.beam(mat,a.point({0,y,z}),b.point({0,y,z}),w,h);
@@ -154,6 +156,11 @@ void buildPlatform(Model& m,double end,double offset,Surface sign,const Corridor
         for(double y:{1.849,1.897,2.153})beam(Iron,y,1.292,.011,.014);
         for(double z:{1.6,2.,2.4})beam(Iron,6.38,z,.05,.05);
         m.beam(Alloy,a.point({0,6.38,1.26}),a.point({0,6.38,2.44}),.065,.065);
+        if(n< -110 && n%16==0){
+            m.beam(Zinc,a.point({0,6.12,1.26}),a.point({0,6.12,5.16}),.134,.134);
+            m.beam(Iron,a.point({0,6.12,5.16}),a.point({0,3.55,5.16}),.148,.096);
+            m.beam(Light,a.point({0,4.82,5.08}),a.point({0,3.55,5.08}),.175,.066);
+        }
         const int bay=(n+104)/8;
         if(n>=-104 && n<8 && n%8==0){
             if(hall!=Hall::Standard && !shelter)hallBay(m,a,hall,bay);
