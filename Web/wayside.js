@@ -71,8 +71,8 @@ const sights = {
   flock: flight,
 };
 
-export function wayside(woods) {
-  const kit = waysideKit(woods);
+export function wayside(woods, glazing) {
+  const kit = waysideKit(woods, glazing);
   return {
     material: kit.material,
     light: kit.light,

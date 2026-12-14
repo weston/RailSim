@@ -66,6 +66,9 @@ class Lot {
   box(...args) {
     this.solid('box', ...args);
   }
+  windows(...args) {
+    this.solid('glazing', ...args);
+  }
   oval(...args) {
     this.solid('oval', ...args);
   }
@@ -118,12 +121,13 @@ class Lot {
 
 // One shared set of primitives and materials for the entire line. The
 // existing stream disposer owns the per-cell instance and foliage buffers.
-export function waysideKit(woods) {
+export function waysideKit(woods, glazing) {
   const mist = vapour();
   const shapes = {
     box: new T.BoxGeometry(),
     oval: new T.IcosahedronGeometry(1, 1),
     drum: new T.CylinderGeometry(1, 1, 1, 14).rotateX(Math.PI / 2),
+    arch: new T.CylinderGeometry(1, 1, 1, 24, 1, false, -Math.PI / 2, Math.PI),
     rocky: islandMesh(),
     crop: cropMesh(),
     granite: graniteMesh(),
@@ -137,6 +141,7 @@ export function waysideKit(woods) {
         'color',
         new T.BufferAttribute(new Float32Array(geo.attributes.position.count * 3).fill(1), 3),
       );
+  shapes.glazing = shapes.box;
   const material = new T.MeshStandardMaterial({
     name: 'Wayside',
     vertexColors: true,
@@ -216,8 +221,10 @@ export function waysideKit(woods) {
       function batch(parent) {
         bins = {
           box: [],
+          glazing: [],
           oval: [],
           drum: [],
+          arch: [],
           rocky: [],
           crop: [],
           granite: [],
@@ -306,7 +313,8 @@ export function waysideKit(woods) {
             for (const [name, data] of Object.entries(collection)) {
               if (!data.length) continue;
               const count = data.length / 19;
-              const mesh = new T.InstancedMesh(shapes[name], material, count);
+              const skin = name === 'glazing' && glazing ? glazing : material;
+              const mesh = new T.InstancedMesh(shapes[name], skin, count);
               mesh.name = name;
               mesh.userData.shared = true;
               mesh.castShadow = mesh.receiveShadow = true;

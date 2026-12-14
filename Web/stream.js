@@ -29,11 +29,11 @@ function signage(base, canvas) {
 export function streaming(core, root, model, base, scene, sun, faces, canopy) {
   const chunks = new Map();
   const woods = woodland(canopy);
-  const local = wayside(woods);
   const marsh = wetlands();
   const falling = flurries(scene);
   const life = streets(core, root, base, faces);
   const city = districts();
+  const local = wayside(woods, city.glazing);
   const aspects = [0x43ffbd, 0xffc83e, 0xff3620].map(
     (color) => new T.MeshBasicMaterial({ color, side: T.DoubleSide, toneMapped: false }),
   );

@@ -1,4 +1,4 @@
-import { circle } from './wayside-kit.js';
+const circle = 2 * Math.PI;
 
 const cream = 0xeee6d6,
   enamel = 0xe2edf1,
@@ -87,7 +87,7 @@ export function footbridge(p, s) {
   }
 }
 
-// A slender rim and individual gondolas against the Yokohama waterfront.
+// Shared by the Yokohama waterfront and Kagoshima's station roof.
 export function wheel(f, r) {
   const red = 0xe4412c;
   for (const sign of [-1, 1])

@@ -432,7 +432,7 @@ export function neighborhood(frames, run, id, light = false) {
       const lots = 8;
       const forecourt = run.scenery && block === 0 && stations[station]?.[0] === parity;
       for (let i = 0; i < lots && !yard; i++) {
-        if (forecourt && i > 0 && i < lots - 1) continue;
+        if (forecourt && i >= 2) continue;
         const rng = noise(seed ^ Math.imul(i + 1, 0x5f3729ce));
         const w = 160 / lots,
           d = 10 + rng() * 5;

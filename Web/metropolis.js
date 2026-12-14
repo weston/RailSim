@@ -51,6 +51,23 @@ varying vec2 vBays;
 varying vec3 vLot;
 `;
 
+// Station glass shares the parallax interiors, weather and lights of
+// the surrounding city. Fit complete bays to the four vertical faces
+// of an instanced box, in its own local frame, even on the way back.
+const windows = `
+#include <begin_vertex>
+#ifdef USE_INSTANCING
+  bool endWall=abs(normal.x)>.5;
+  float lengthOfWall=endWall?length(instanceMatrix[1].xyz):length(instanceMatrix[0].xyz);
+  vec2 across=vec2(endWall?position.y:position.x,position.z)+.5;
+  vec2 size=vec2(lengthOfWall,length(instanceMatrix[2].xyz));
+  vBays=across*max(floor(size/vec2(2.28,3.84)+.5),1.);
+  vLot=vec3(1.-abs(normal.z),fract(instanceMatrix[3].z*.391),1.);
+#else
+  vLot=lot; vBays=uv;
+#endif
+`;
+
 const functions = `
 uniform sampler2D uShops;
 uniform float uAfterHours;
@@ -201,8 +218,8 @@ export function districts() {
     Object.assign(shader.uniforms, uniforms);
     shader.vertexShader =
       inputs +
-      'attribute vec3 lot;\n' +
-      shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvLot=lot; vBays=uv;');
+      '#ifndef USE_INSTANCING\nattribute vec3 lot;\n#endif\n' +
+      shader.vertexShader.replace('#include <begin_vertex>', windows);
     shader.fragmentShader =
       inputs +
       functions +
@@ -213,6 +230,7 @@ export function districts() {
   };
   return {
     materials: [mat, halos],
+    glazing: mat,
     add(group, run, id, light) {
       const data = neighborhood(group.userData.road, run, id, light);
       if (!data) return;

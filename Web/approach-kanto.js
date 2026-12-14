@@ -29,7 +29,7 @@ export function Tokyo(f) {
       const x = side * (10.7 + i * 4.42);
       for (const z of [3.22, 8.36, 13.92]) {
         if (!f.plot.compact) f.box(x, -6.99, z, 2.42, 0.22, 3.3, stone);
-        f.box(x, -7.12, z, 1.77, 0.17, 2.81, dark);
+        f.windows(x, -7.12, z, 1.77, 0.17, 2.81, dark);
       }
       if (i % 2) f.box(x + side * 2.18, -7.08, 8.43, 0.62, 0.46, 16.3, stone);
     }
@@ -41,7 +41,7 @@ export function Tokyo(f) {
       for (const d of [-1, 1]) {
         bay.box(d * 3.74, -9.46, 9.42, 0.73, 0.59, 18.81, stone);
         bay.box(d * 3.74, 9.46, 9.42, 0.73, 0.59, 18.81, stone);
-        for (const z of [3.58, 9.44, 15.66]) bay.box(d * 1.71, 0, z, 1.96, 19.04, 3.75, dark);
+        for (const z of [3.58, 9.44, 15.66]) bay.windows(d * 1.71, 0, z, 1.96, 19.04, 3.75, dark);
       }
     }
     g.drum(0, 0, 20.53, 8.74, 1.64, roof);
@@ -57,7 +57,7 @@ export function Tokyo(f) {
   f.box(0, 0, 8.67, 16.67, 17.16, 17.64, brick);
   for (let j = 0; j < 6; j++) f.box(0, 0, 17.8 + 1.42 * j, 16.87 - 2.77 * j, 17.21, 1.49, brick);
   for (let i = -1; i <= 1; i++) {
-    f.box(i * 4, -8.72, 6, 3.04, 0.58, 10.65, dark);
+    f.windows(i * 4, -8.72, 6, 3.04, 0.58, 10.65, dark);
     f.oval(i * 4, -8.72, 11.19, 1.52, 0.29, 1.49, dark);
   }
   f.box(0, -9.1, 6, 16, 2.8, 0.45, stone);
@@ -79,7 +79,7 @@ export function Yokohama(f) {
     f.box(x, 0, 25, 16, 11, 1.72, 0x48643c);
   }
   f.box(54.32, 1, 14, 3.5, 16.4, 28.4, slate);
-  for (let i = 0; i < 5; i++) f.box(56.1, 1, 4.26 + i * 4.55, 0.24, 15, 2.87, sky);
+  for (let i = 0; i < 5; i++) f.windows(56.1, 1, 4.26 + i * 4.55, 0.24, 15, 2.87, sky);
   porch(f, 0, -9.32, 77, 5.34, 8);
 }
 
@@ -128,7 +128,7 @@ export function Kofu(f) {
     g.box(0, 0, h + 3, w + 0.84, 0.52, 0.61, slate);
     pane(g, 0, -7.08, 2.03, w - 1.36, 3.31, 6, 1, dark, wood);
     g.beam(0, -7, 4.81, 0, -9.34, 4.12, w + 0.6, slate, 0.35);
-    for (let i = -1; i <= 1; i++) g.box(i * w * 0.27, -7.08, h * 0.76, 2.3, 0.43, 1.7, dark);
+    for (let i = -1; i <= 1; i++) g.windows(i * w * 0.27, -7.08, h * 0.76, 2.3, 0.43, 1.7, dark);
   }
   const b = f.offset(6.5, -0.45, 1);
   for (let j = 0; j < 7; j++) {
@@ -142,10 +142,74 @@ export function Kofu(f) {
     const g = b.offset(0, 0, 0, (i * Math.PI) / 2);
     g.beam(5.37, -5.37, 0, 2.66, -2.66, 24, 0.54, dark);
     g.box(0, -3.66, 16.1, 1.69, 0.23, 3.07, pale);
-    g.box(0, -3.81, 16.1, 1.15, 0.26, 2.54, dark);
+    g.windows(0, -3.81, 16.1, 1.15, 0.26, 2.54, dark);
     g.beam(0, -5.81, 24, 0, 0, 26, 11.62, slate, 0.51);
   }
   b.drum(0, 0, 22.57, 1.3, 2.6, 0x74663d);
   b.box(0, 0, 20.97, 8, 8, 0.68, dark);
   for (const x of [-55, -18, 15, 37, 52]) f.tree(x, -8.83, 1, 5.7, 1);
+}
+
+export function Omiya(f) {
+  // Broad horizontal ribbons at the west exit, over the connecting deck.
+  storeys(f.offset(0, 1, 0), 111, 16, 3, 5.11, pale, 0x2f4557, 1.85);
+  for (const z of [5.14, 10.22, 15.44]) f.box(0, 1, z, 112, 17.54, 2.18, pale);
+  for (let i = -14; i <= 14; i++) f.box(i * 3.81, -7.19, 10.31, 0.21, 0.28, 10.13, steel);
+  const g = f.offset(-18, -9.22, 0);
+  g.box(0, 0, 4.7, 58, 5, 0.79, steel);
+  for (let j = -3; j <= 3; j++) g.box(9.34 * j, 0, 2, 0.7, 0.7, 4.4, frame);
+  for (const s of [-1, 1]) {
+    g.beam(s * 28.9, -0.4, 4.73, s * 38.66, -0.4, -0.08, 3.78, pale, 0.75);
+    g.beam(s * 28.9, -2.34, 5.42, s * 38.66, -2.34, 0.61, 0.23, steel, 1.43);
+  }
+  g.box(0, -2.34, 5.71, 58, 0.25, 1.37, sky);
+  for (let i = -4; i <= 4; i++) g.box(i * 6.42, -2.34, 5.71, 0.21, 0.39, 1.37, frame);
+}
+
+export function Takasaki(f) {
+  // The pale vertical end wall and dark, deeply recessed cornice.
+  const tile = 0xd5cbb8;
+  f.box(0, 0, 11.03, 103, 16, 22.37, tile);
+  pane(f, -6, -8.14, 8.3, 73, 14.64, 15, 3, glass, slate);
+  f.box(-8, -8.72, 10.7, 73, 1.64, 7.83, tile);
+  f.box(-5, -8.46, 16.72, 83, 1.23, 1.74, dark);
+  f.box(-4, 0.44, 22.4, 88, 14, 0.54, pale);
+  for (const s of [-1, 1]) {
+    const x = s * 47;
+    f.box(x, 0.2, 12.42, 13, 18, 25.03, tile);
+    f.box(x - s * 6, -8.92, 11.67, 1.33, 0.46, 17.78, slate);
+    for (let j = -2; j <= 2; j++) f.box(x + 2.19 * j, -9, 13.26, 0.24, 0.46, 23, frame);
+    f.box(x, 0, 25.17, 13.4, 18.45, 0.56, pale);
+  }
+  porch(f, -5, -9.6, 72, 5.11, 9);
+}
+
+export function Narita(f) {
+  // Omotesando's clock and the timber shop roofs on the approach to Naritasan.
+  for (const x of [-47, -30, -13, 21, 40]) {
+    const h = x === -30 || x === 40 ? 9.36 : 7.98;
+    const shop = f.offset(x, 1, 0);
+    shop.box(0, 0, h * 0.5, 15.7, 13.1, h, pale);
+    for (const s of [-1, 1]) {
+      shop.beam(0, 0, h + 2.7, 0, s * 7.46, h, 16.61, slate, 0.39);
+      shop.box(s * 7.43, -6.76, h / 2, 0.52, 0.42, h, wood);
+      shop.box(s * 7.6, 0, h + 0.77, 0.29, 7.3, 1.7, wood);
+    }
+    pane(shop, 0, -6.61, h - 2, 13, 2.76, 7, 1, dark, wood);
+    pane(shop, 0, -6.63, 1.98, 13.62, 3.6, 5, 1, glass, wood);
+    shop.beam(0, -6.55, 4.77, 0, -9, 3.93, 16.22, slate, 0.27);
+    for (const d of [-1, 1]) shop.oval(d * 6, -8.46, 3.28, 0.54, 0.54, 0.76, 0xd04226);
+  }
+  const g = f.offset(4, 0, 0);
+  g.box(0, 0, 7.2, 11.31, 13, 14.74, 0x674436);
+  g.box(0, 0, 6.32, 12, 14, 0.66, wood);
+  pane(g, 0, -6.61, 2.91, 9.44, 5.81, 4, 2, glass, copper);
+  dial(g, 0, -6.56, 10.65, 2.94);
+  for (const s of [-1, 1]) {
+    g.beam(0, 0, 18, 0, s * 8, 14.6, 15.43, slate, 0.65);
+    g.beam(0, 8 * s, 14.64, 0, 9.93 * s, 14.82, 15.47, slate, 0.59);
+    g.oval(s * 7, -9.3, 13.71, 0.59, 0.59, 0.95, pale);
+  }
+  g.box(0, 0, 18.03, 15.44, 0.93, 0.77, dark);
+  for (const x of [-54, -21, 13, 31, 52]) f.tree(x, -8.75, 0, 6.35, 1);
 }
