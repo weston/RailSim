@@ -111,6 +111,8 @@ const lands = {
   village: [grass],
   marsh: [grass],
   riverside: [yard],
+  dock: [canal, yard],
+  promenade: [grass, yard],
   canal: [yard, canal],
   wharf: [yard, canal],
   freight: [yard],
@@ -365,6 +367,17 @@ export function shortProfile(route, km, reverse, platform = 110, mapped) {
   for (let i = 1; i < count - 1; i++) {
     if (sections[i] !== 'seto' && (sections[i - 1] === 'seto' || sections[i + 1] === 'seto'))
       sections[i] = 'shore';
+  }
+  if (plan.deck === 'tama') {
+    // On longer tickets there is room for the memorial ship in a
+    // separate dock just beyond the wheel. Keep the plaza on dry land.
+    const plaza = Math.floor((plan.sights.find(([, key]) => key === 'cosmo')[0] * count) / 100);
+    // Split the remaining quay so that the ship clears the wheel
+    // before the return approach on a long, shallow bend.
+    const basin = Math.ceil((plaza + sections.lastIndexOf('riverside')) / 2);
+    for (let i = 0; i < count; i++) {
+      if (sections[i] === 'riverside' && i !== plaza) sections[i] = i === basin ? 'dock' : 'promenade';
+    }
   }
   const through = throughSite(plan, sections, length, platform);
   const course = alignment(plan, length, route.fast, platform, sections, mapped, through);

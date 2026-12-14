@@ -29,6 +29,7 @@ function checkpoint(id, keys, reverse, original, length) {
   const site = Math.min(...ahead);
   const standard = (site / length - original / 100) * starter;
   const distances = {
+    cosmo: [238, 246],
     appleBarn: [109, 109],
     topiary: [112, 105],
     switchback: [181, 53],

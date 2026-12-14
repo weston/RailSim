@@ -14,6 +14,7 @@ import {
 } from './wayside-land.js';
 import { vapour } from './wayside-mist.js';
 import { craneWing } from './wayside-cranes.js';
+import { squareSail } from './wayside-nippon-maru.js';
 import { inspectionCab } from './wayside-tsuruga.js';
 
 // The route root uses metres, X along the railway, Y to the left and Z up.
@@ -191,6 +192,7 @@ export function waysideKit(woods, glazing) {
     dune: duneMesh(),
     wing: craneWing(),
     nose: inspectionCab(),
+    cloth: squareSail(),
   };
   for (const geo of Object.values(shapes))
     if (!geo.attributes.color)
@@ -316,6 +318,7 @@ export function waysideKit(woods, glazing) {
           dune: [],
           wing: [],
           nose: [],
+          cloth: [],
         };
         batches.push([parent, bins]);
       }

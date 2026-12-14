@@ -89,10 +89,50 @@ function localTrain(run, course, scenery, at) {
     assert.ok(Math.abs(x - samples[1][i]) < 0.001, 'local changed position on return');
 }
 
+// Sample the rendered hull against the actual canal, including on
+// curved approaches. The two banks start 12 and 34 metres from the
+// edge of the reservation. The hull must touch the native waterline.
+export function checkDock(group, reverse, label) {
+  const road = group.userData.road;
+  assert.ok(Number.isFinite(road[127]), label + ' dry harbour');
+  assert.equal(group.children.find((m) => m.name === 'cloth')?.count, 16, label + ' sails');
+  const boxes = group.children.find((m) => m.name === 'box');
+  const hull = new T.Matrix4(),
+    point = new T.Vector3();
+  for (let i = 0; i < boxes.count; i++) {
+    boxes.getMatrixAt(i, hull);
+    point.setFromMatrixScale(hull);
+    if (Math.abs(point.x - 64) > 0.01 || Math.abs(point.y - 9.86) > 0.01) continue;
+    assert.ok(Math.abs(hull.elements[14] - 1.97 - road[127]) < 0.001, label + ' hull level');
+    for (let j = -4; j <= 4; j++) {
+      const k = 1 + (10 + (reverse ? -j : j)) * 6;
+      for (const side of [-0.5, 0.5]) {
+        point.set(j / 8, side, 0).applyMatrix4(hull);
+        const lateral = (point.x - road[k]) * road[k + 3] + (point.y - road[k + 1]) * road[k + 4];
+        const distance = reverse ? -lateral : lateral - 12;
+        assert.ok(distance > 12 && distance < 34, label + ' ship crosses the quay');
+      }
+    }
+    return;
+  }
+  assert.fail(label + ' missing ship');
+}
+
 export function waterfront(run) {
   const needs = run.scenery.sights.map((site) => banks(run, site));
   return ({ scenery, profile, course }) => {
     if (scenery.sections.includes('seto')) archipelago(scenery);
+    if (run.edge === 1) {
+      const plaza = Math.floor(scenery.sights.find((site) => site.kind === 'cosmo').at / 160);
+      assert.equal(scenery.sections[plaza], 'riverside');
+      const dock = scenery.sections.indexOf('dock');
+      if (dock >= 0) {
+        assert.ok(dock > plaza);
+        const last = scenery.sections.lastIndexOf('promenade');
+        if (last >= plaza + 3) assert.ok(dock >= plaza + 2);
+        assert.equal(profile[dock][6], 8);
+      }
+    }
     for (const [i, site] of scenery.sights.entries()) {
       const cell = profile[Math.floor(site.at / 160)];
       if (site.kind === 'localService') localTrain(run, course, scenery, site.at);

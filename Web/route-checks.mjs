@@ -13,7 +13,7 @@ import { checkReflection } from './route-reversal.mjs';
 import { throughPlatform } from './route-platform-checks.mjs';
 import { checkBranches } from './route-branch-checks.mjs';
 import { checkStations } from './route-station-checks.mjs';
-import { waterfront } from './route-water-checks.mjs';
+import { waterfront, checkDock } from './route-water-checks.mjs';
 import { moments } from './route-sights.mjs';
 import { shots, galleries } from './route-frames.mjs';
 import { shortProfile, plotIndex, contact, beds, panel } from './route-profile.js';
@@ -367,6 +367,7 @@ function measure(run) {
     const group = new T.Group();
     group.userData.road = verge;
     local.add(group, run, chunk, run.reverse);
+    if (run.scenery.sections[plotIndex(run, chunk)] === 'dock') checkDock(group, run.reverse, label);
     group.userData.motion?.forEach((move) => move(0));
     instances += inspect(group, chunk, label);
     // Sample articulated scenery through its range of movement. This

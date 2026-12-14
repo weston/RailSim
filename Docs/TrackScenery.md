@@ -67,6 +67,12 @@ Try these with the HUD hidden. Short rides combine sights you could see on sever
 
 The [lighting code](../Web/wayside-light.js) packs the lamp colour into the existing instance colours. The vertex shader recovers the paint separately, so red steel and amber walls can stay dark next to a lit window. It uses the existing day, sunset and night values, with no extra lights, render pass or per-lamp draw call. [Browser checks](../Web/route-light-checks.mjs) remove the emission from a disposable ticket to verify daylight paint and actual light through the windscreen. All shapes are original. These references supply no in-game images.
 
+## Along the Tama and into Yokohama
+
+Look behind the rim of the wheel for the bowed edge of the [sail-shaped hotel](https://www.icyokohama-grand.com/en/aboutus/). On the longer short rides, the near bank of the river has room for a baseball diamond, backstop and dugouts, modelled on [Ota’s riverside ball fields](https://www.city.ota.tokyo.jp/shisetsu/sports/baseball/tamagawa_rokugoubashi.html). Past the wheel, look for the white sails of [Nippon Maru](https://www.nippon-maru.or.jp/english/) in [No. 1 Dock](https://minatomirai21.com/special/154026). The rails set into the boardwalk follow the old freight line along [Kishamichi](https://www.yokohamajapan.com/things-to-do/detail.php?bbid=738).
+
+The compressed layout brings the waterfront up to the line. The planner reserves the dry plaza first. It adds the dock only if another cell is available and moves it farther down the quay on long approaches, so the return driver can see the wheel. The hull test measures both sides against the curved banks and the water level supplied by the native renderer.
+
 ## The islands under Seto Ohashi
 
 Coming from Okayama, first watch for cables fanning out from the towers. The trusses then open to reveal the stepped houses and boats on the right. On the left, a short causeway leads from Yoshima to the white dome of Nabeshima lighthouse. The diagonal braces close in again under the last suspension span. Look through the right-hand openings for the lantern on the way back.

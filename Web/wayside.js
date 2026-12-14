@@ -8,6 +8,7 @@ import { terminal } from './route-stations.js';
 import { waysideKit } from './wayside-kit.js';
 import { levelCrossing } from './wayside-crossing.js';
 import { houses, footbridge, waterfront } from './wayside-town.js';
+import { minato } from './wayside-yokohama.js';
 import { hanging } from './wayside-monorail.js';
 import { yard, crane, ship, gantry, towpath } from './wayside-port.js';
 import { vineyard, greenhouse, winery, rockNet } from './wayside-country.js';
@@ -29,6 +30,9 @@ export const stretches = {
   mirrorPond,
   tsurugaYard,
   tama,
+  riverside: minato,
+  promenade: minato,
+  dock: minato,
   homes: (p) => {
     houses(p, -1);
     houses(p, 1);

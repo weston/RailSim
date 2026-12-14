@@ -1,4 +1,5 @@
 import { lit } from './wayside-light.js';
+import { rokugo } from './wayside-rokugo.js';
 import { causeway } from './wayside-shiwaku.js';
 
 const enamel = 0xe7ece9,
@@ -157,6 +158,7 @@ export function seto(p, id, sections) {
 }
 
 export function tama(p, id, sections) {
+  if (sections[id - 1] !== 'tama' && sections[id + 4] === 'tama') rokugo(p);
   // Alongside Rokugo, a separate green line skims the floodplain.
   const f = p.at(0, -38);
   for (const side of [-1, 1]) {
