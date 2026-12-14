@@ -437,10 +437,21 @@ val assemble(int slot) {
             for(double v:{p.x,p.y,p.z,seat.facing})layout.push_back(float(v));
         }
         if(!layout.empty())item.set("seats",val(typed_memory_view(layout.size(),layout.data())).call<val>("slice"));
-        if(!i && !s.conventional()){
+        if(!i && s.category()==Group::Local){
+            const auto board=headboard(s);
+            double scale=s.halfWidth()/1.65;
+            auto place=[&](V p,double width,double height){
+                return object({{"x",val(p.x)},{"y",val(p.y*scale)},{"z",val(p.z)},
+                               {"width",val(width*scale)},{"height",val(height)}});
+            };
+            item.set("sign",object({{"destination",place(board.center,board.width,board.height)},
+                                    {"number",place(board.run,board.runWidth,board.runHeight)}}));
+        }
+        if(!i && (!s.conventional() || s.category()==Group::Local)){
             auto wipe=windscreen(s);
             item.set("sweep",object({{"bottom",val(wipe.bottom)},{"top",val(wipe.top)},
-                {"reach",val(wipe.reach*s.halfWidth()/1.65)},{"pair",val(wipe.pair)}}));
+                {"reach",val(wipe.reach*s.halfWidth()/1.65)},{"pair",val(wipe.pair)},
+                {"offset",val(wipe.offset*s.halfWidth()/1.65)}}));
             auto poses=val::array();
             for(int k=0;k<=12;++k){
                 Model wiper;

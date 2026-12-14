@@ -85,6 +85,9 @@ PBR material(Surface id,const Spec& spec) {
             case Series::Hinotori:result.rgb=0x870f23;break;
             case Series::GSE:result.rgb=0xe3391a;break;
             case Series::JNR103:result.rgb=0x7ea936;break;
+            case Series::Osaka:result.rgb=0x08b575;break;
+            case Series::Ginza:result.rgb=0xf8b527;break;
+            case Series::JNR201:result.rgb=0xf2591b;break;
             case Series::E8:case Series::E3:result.rgb=0x48287a;break;
             case Series::DD51:result.rgb=0xcd3c22;break;
             case Series::EH500:result.rgb=0xb70c30;break;

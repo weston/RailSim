@@ -203,7 +203,9 @@ void Journey::change(View target){
     deck=target==View::Seat && hasDecks?(deck+1)%3:0;
     view=target;assist=0;yaw=0;tilt=0;
     if(target==View::Seat){yaw=train.freight()?.786:1.31;tilt=-.025;}
-    if(target==View::Driver)tilt=train.steam()?-.172:train.series==Series::E233?-.139:-.092;
+    if(target==View::Driver)tilt=train.steam()?-.172:train.series==Series::E233?-.139:
+        train.series==Series::KiHa40||train.series==Series::JNR103||train.series==Series::JNR201?-.157:
+        train.category()==Group::Local?-.117:-.092;
     if(target==View::Walk && !onboard){yaw=-2.58;tilt=-.04;}
     if(target==View::Chase){yaw=line&&line->outing?-.093:-.165;tilt=.066;}
     if(target==View::Fly){
@@ -416,6 +418,13 @@ Camera Journey::camera()const {
         eye={-(direction<0?train.rearNose():train.nose())-.29,train.conventional()?.56:.22,3.092+train.cabRise()};
         // A forward driving posture opens the sight line past the desk.
         if(line&&line->outing&&train.commuter()){eye.x+=.41;eye.z+=.065;}
+        if(train.category()==Group::Local && train.series!=Series::E233){
+            if(train.series==Series::KiHa40)eye.x+=.441;
+            if(train.series==Series::JNR103||train.series==Series::KiHa40)eye.y=.797;
+            if(train.series==Series::Ginza)eye.y=.648;
+            if(train.series==Series::JNR201||train.series==Series::JR205)eye.y=.406;
+            eye.z=3.046;
+        }
         if(direction>0 && train.steam())eye={-train.nose()-1.246,1.066,3.146};
     }
     if(view==View::Seat)eye=train.commuter()?V{train.door()-2.41,-1.05,2.47}:V{train.door()-3.06,.99,2.56};

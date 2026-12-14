@@ -126,10 +126,19 @@ static void checkCommuterFront(){
     }
 }
 
-static void checkStreamliner(Spec spec){
+static void checkBlades(Spec spec){
     const auto path=windscreen(spec);
-    assert(path.bottom>.46 && path.top<.93 && path.top>path.bottom+.083);
-    assert(path.reach>.28 && path.reach<1.21);
+    if(spec.category()==Group::Local){
+        auto board=headboard(spec);
+        for(auto p:{board.center,board.run})
+            assert(p.x>-.35 && p.x<.22 && p.z>1.498 && p.z<spec.roof());
+        assert(board.width>.6 && board.runWidth>.28);
+        assert(path.pair && path.bottom>2. && path.top<3.31 && path.top>path.bottom+.67);
+        assert(path.offset>path.reach && path.offset+path.reach<1.396);
+    }else{
+        assert(path.bottom>.46 && path.top<.93 && path.top>path.bottom+.083);
+        assert(path.reach>.28 && path.reach<1.21);
+    }
     Model parked;
     buildWiper(parked,spec,-1.);
     for(int pose=0;pose<=12;pose++){
@@ -143,10 +152,14 @@ static void checkStreamliner(Spec spec){
             assert(mesh.indices==rest.indices && mesh.vertices.size()==rest.vertices.size());
             for(auto& v:mesh.vertices){
                 assert(v.z>1.65 && v.z<4.53 && std::abs(v.y)<1.46);
-                assert(v.x<-.39*spec.nose() && v.x>-.943*spec.nose());
+                if(spec.category()==Group::Local)assert(v.x<.11 && v.x>-.38);
+                else assert(v.x<-.39*spec.nose() && v.x>-.943*spec.nose());
             }
         }
     }
+}
+
+static void checkStreamliner(Spec spec){
     for(bool rear:{false,true}){
         Model m;
         buildNose(m,spec,rear,true);
@@ -210,6 +223,7 @@ static void checkFleet(){
         for(int cm:{s.minNose(),s.noseCm,s.maxNose()}){
             auto variation=s;variation.noseCm=cm;
             assert(valid(variation) && decode(encode(variation),read) && read==variation);
+            if(!variation.conventional() || variation.category()==Group::Local)checkBlades(variation);
             if(!variation.conventional())checkStreamliner(variation);
             Seating seats;
             auto body=buildCar(variation,Car::Lead,false,&seats);checkMesh(body);

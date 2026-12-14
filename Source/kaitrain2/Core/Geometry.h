@@ -46,10 +46,16 @@ void rigging(Model&,const Corridor& line,int segment);
 Model buildPointer();
 // Driver's instrument atlas, specified in pixels on the 1024 x 512 sheet.
 void instrumentFace(Model&,V center,double radius,double u,double v,double pixels);
-inline double deskRise(const Spec& s){return s.cabRise()-(s.series==Series::E233?.082:0.);}
+inline double deskRise(const Spec& s){
+    return s.cabRise()-(s.series==Series::E233?.082:s.category()==Group::Local?.124:0.);
+}
+inline double meterOffset(const Spec& s){
+    if(s.series==Series::JNR103 || s.series==Series::KiHa40)return .797*1.65/s.halfWidth();
+    return s.series==Series::JNR201?.468:.22;
+}
 inline V speedDial(Spec s,bool rear=false){
     if(s.steam() && !rear)return {-s.nose()-.212,1.041,2.659};
-    return {-(rear?s.rearNose():s.nose())+.937,.22*s.halfWidth()/1.65,2.736+deskRise(s)};
+    return {-(rear?s.rearNose():s.nose())+.937,meterOffset(s)*s.halfWidth()/1.65,2.736+deskRise(s)};
 }
 // The physical dial stays with the vehicle even when a line limits speed.
 inline int dialRange(const Spec& s){return s.type().speed>200?400:200;}

@@ -8,8 +8,22 @@ void shinkansen(Model&,const Spec&,bool rear);
 struct WiperSweep {
     double bottom,top,reach;
     bool pair;
+    // Positive offset selects a pair of upright blades on a flat cab.
+    double offset=0.;
 };
 WiperSweep windscreen(const Spec&);
 void commuterFront(Model&,const Spec&,bool rear);
-void destination(Model&,const char*,double x,double z,double cell);
+void localFront(Model&,const Spec&,bool rear);
+struct Headboard {
+    V center;
+    double width,height;
+    V run;
+    double runWidth,runHeight;
+};
+Headboard headboard(const Spec&);
+WiperSweep localGlass(const Spec&);
+void localWipers(Model&,const Spec&,double);
+V suburbanPoint(Series,double y,double z,double depth);
+void crewDoor(Model&,const Spec&,int side,V(*edge)(Series,double,double,double));
+void destination(Model&,const char*,double x,double z,double cell,double y=0.);
 }
