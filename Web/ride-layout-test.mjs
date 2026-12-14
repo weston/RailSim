@@ -209,7 +209,9 @@ export async function rideLayout(browser, url, engine) {
           const source = document.getElementById('rr-map'),
             canvas = source.cloneNode();
           source.replaceWith(canvas);
-          window.previewMap = rideMap(canvas, book, () => {});
+          window.previewBook = book;
+          window.previewHits = [];
+          window.previewMap = rideMap(canvas, book, (id) => window.previewHits.push(id));
           const { coast } = await import('./coast.js');
           window.reference = new Path2D();
           for (const ring of coast) {
@@ -250,6 +252,34 @@ export async function rideLayout(browser, url, engine) {
       if (bad.length) errors.push('station label or coast mismatch at ' + width);
     }
     console.log(engine, 'checked', sizes.length * routes.length, 'map layouts');
+    // Both Tokaido tickets follow the same rails here. A tap anywhere on
+    // the return arrow belongs to Nagoya–Kyoto, including after zooming.
+    const marker = await p.evaluate(async () => {
+      const canvas = document.getElementById('rr-map');
+      const g = canvas.getContext('2d');
+      const arc = g.arc;
+      let point;
+      g.arc = function (x, y, radius, ...args) {
+        if (radius === 16) point = [x, y];
+        return arc.call(this, x, y, radius, ...args);
+      };
+      window.previewBook.s.lines.push({ id: 0 }, { id: 27, reverse: true });
+      window.previewMap.show(27);
+      window.previewMap.zoom(1.18, point);
+      await new Promise(requestAnimationFrame);
+      g.arc = arc;
+      const r = canvas.getBoundingClientRect();
+      return [r.left + point[0], r.top + point[1]];
+    });
+    for (const [dx, dy] of [
+      [0, 0],
+      [9, 0],
+      [0, 9],
+      [-9, 0],
+      [0, -9],
+    ])
+      await p.touchscreen.tap(marker[0] + dx, marker[1] + dy);
+    assert.deepEqual(await p.evaluate(() => window.previewHits), [27, 27, 27, 27, 27]);
     await checkInsets(p, engine);
     assert.deepEqual(errors, []);
   } finally {

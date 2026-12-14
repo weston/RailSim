@@ -12,6 +12,9 @@ const tablet = process.env.TOUCH === 'tablet';
 const touch = tablet || !!process.env.TOUCH;
 const frames = Number(process.env.FRAMES || 80);
 const engine = process.env.BROWSER === 'webkit' ? webkit : chromium;
+const slowdown = Number(process.env.CPU_SLOWDOWN || 1);
+assert.ok(Number.isFinite(slowdown) && slowdown >= 1, 'CPU_SLOWDOWN must be at least 1');
+assert.ok(slowdown === 1 || engine === chromium, 'CPU throttling requires Chrome');
 const prefix =
   'BuildLocal/' +
   (process.env.LABEL || 'map') +
@@ -64,6 +67,10 @@ async function run(url, whole) {
     reducedMotion: 'reduce',
   });
   const errors = [];
+  if (slowdown > 1) {
+    const session = await page.context().newCDPSession(page);
+    await session.send('Emulation.setCPUThrottlingRate', { rate: slowdown });
+  }
   page.on('pageerror', (e) => errors.push(e.message));
   await page.addInitScript((s) => {
     localStorage['DreamRail.Rides.v1'] = JSON.stringify(s);
@@ -76,9 +83,17 @@ async function run(url, whole) {
     const ctx = CanvasRenderingContext2D.prototype;
     const request = window.requestAnimationFrame.bind(window);
     window.mapFrames = 0;
+    window.paintTimes = [];
     window.requestAnimationFrame = (fn) => {
       window.mapFrames++;
-      return request(fn);
+      // Time only callbacks that draw the map. GPU work can continue
+      // afterwards, so also record the interval between displayed frames.
+      return request((time) => {
+        const before = window.mapCounter;
+        const start = performance.now();
+        fn(time);
+        if (window.mapCounter !== before) window.paintTimes.push(performance.now() - start);
+      });
     };
     // Count the ocean background once per repaint, even if a pinch
     // moves Tokyo and its label entirely off the screen.
@@ -150,6 +165,7 @@ async function run(url, whole) {
         }
         let stamp = await next();
         const first = window.mapCounter;
+        window.paintTimes.length = 0;
         for (let i = 0; i < frames; i++) {
           const begin = performance.now();
           for (let step = 1; step <= 3; step++) {
@@ -196,6 +212,7 @@ async function run(url, whole) {
           frames,
           interval: stats(times),
           dispatch: stats(cpu),
+          paint: stats(window.paintTimes),
           draws: window.mapCounter - first,
         };
       },
@@ -214,7 +231,7 @@ try {
   const url =
     process.env.SITE ||
     (await once(server.stdout, 'data'))[0].toString().match(/http:\/\/127\.0\.0\.1:\d+\//)[0];
-  const report = { browser: browser.version(), runs: [] };
+  const report = { browser: browser.version(), slowdown, runs: [] };
   for (const whole of [false, true]) report.runs.push(await run(url, whole));
   await writeFile(prefix + '.json', JSON.stringify(report, null, 2));
 } finally {

@@ -137,6 +137,7 @@ Run from the repository root in Bash on a Mac with Git, Python 3 and curl. The b
 | `Scripts/web.sh profile` | Measures Tokyo departure frame intervals at a verified 2560 × 1440 in Chrome. Set `BROWSER=webkit` for Playwright WebKit, `REPEATS=3` for three fresh launches or `FRAMES=360` to sample six seconds at 60 Hz. JSON and captures go to `BuildLocal`. |
 | `VIEW=rides Scripts/web.sh profile` | Drives the starter E233 from Tokyo to Yokohama. Measures the driver, fly, bridge and arrival views separately at 1440p. Set `TOUCH=1 BROWSER=webkit` to run with a 390 × 844 touch viewport. |
 | `VIEW=map Scripts/web.sh profile` | Measures startup, dragging, wheel zoom, idle frames and redraws on the starter map and on all 51 routes. Set `TOUCH=1` or `TOUCH=tablet` to add two-finger pinch tests at phone or tablet size. Set `BROWSER=webkit` to test WebKit. Captures and timings go to `BuildLocal`. |
+| `VIEW=map TOUCH=tablet CPU_SLOWDOWN=6 FRAMES=160 Scripts/web.sh profile` | Slows Chrome's CPU for a tablet-sized stress test. Reports event handling, time spent drawing the map and frame intervals separately. The GPU still runs at normal speed. |
 | `VIEW=seto REPEATS=2 Scripts/web.sh profile` | Runs a 285 from the northern approach of the Great Seto Bridge through both shipping lanes and into Shikoku. |
 | `VIEW=winter REPEATS=2 Scripts/web.sh profile` | Runs the C11 across the Kushiro River and through the marsh at 1×, 8×, 32× and 96×. |
 | `BROWSER=webkit Scripts/web.sh test` | Downloads Playwright WebKit locally and runs the same tests |

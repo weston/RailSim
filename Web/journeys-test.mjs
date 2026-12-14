@@ -282,12 +282,14 @@ async function journeys(browser, url, engine, full) {
     await shot('Shop');
     assert.equal(await page.locator('[data-ride="train:N700S"] .rr-rating').innerText(), '300 km/h');
     assert.equal(await page.locator('[data-ride="train:N700S"] .rr-cars').innerText(), '16 cars');
-    const balance = (await read()).cash;
+    const balance = await read();
     await home('train:N700S');
     assert.match(await page.locator('.rr-detail').innerText(), /16 cars/);
     await shot('Buy');
     await home('buy:N700S');
-    assert.equal((await read()).cash, balance - 400);
+    // A minute of station income can arrive during the shop screenshot.
+    const bought = await read();
+    assert.equal(bought.cash - balance.cash, bought.passive - balance.passive - 400);
     const tour = page.locator('#assembly-tour');
     await tour.waitFor();
     assert.match(await tour.locator('.works-name').innerText(), /N700S/);
