@@ -17,6 +17,31 @@ static void checkRouteScenery(){
             if(s<130 || s>=metres-130)assert((out.point(s+1)-a-V{1,0,0}).norm()<1.e-8);
         }
     }
+    // Splitting an extended platform across the streaming grid must
+    // neither omit nor duplicate a bay, a door marker or an end gate.
+    for(int reach:{110,190,318,430}){
+        Corridor line;
+        line.distance=1920;
+        line.tracks=2;
+        line.halls={Hall::Branches,Hall::Ironwork};
+        line.platformReach=reach;
+        line.course={{442,0,0},{940,.18,.01},{1478,0,0}};
+        line.prepare();
+        Model whole;
+        buildPlatform(whole,0.,0.,Midori,&line);
+        buildPlatform(whole,line.distance,0.,Hinode,&line);
+        size_t total=0;
+        for(int j=-3;j<=12;j++){
+            Model cell;
+            buildPlatformCell(cell,line,j);
+            if(cell.meshes.empty())continue;
+            checkMesh(cell);
+            total+=cell.triangles();
+            for(const auto& part:cell.meshes)
+                for(const auto& v:part.second.vertices)assert(v.x>=j*160-24 && v.x<=(j+1)*160+24);
+        }
+        assert(total==whole.triangles());
+    }
     assert(stationHall("Kofu")==Hall::Standard);
     assert(stationHall("Shibecha")==Hall::Shelter);
     for(int direction:{-1,1}){

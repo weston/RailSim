@@ -673,6 +673,7 @@ Model buildCorridor(const Corridor& path,int segment,bool instanceTies){
         return m;
     }
     if(path.tracks==2)railway(m,start,160,12,&path,instanceTies);
+    if(!path.course.empty())buildPlatformCell(m,path,segment);
     if(survey.structure==inlandSea){
         rigging(m,path,segment);
         return m;
@@ -685,8 +686,10 @@ Model buildCorridor(const Corridor& path,int segment,bool instanceTies){
         buildOpenBridge(m,path,segment);
         return m;
     }
-    if(segment==0)buildPlatform(m,0.,0.,Midori,&path);
-    if(segment==int(path.distance/160))buildPlatform(m,path.distance,0.,Hinode,&path);
+    if(path.course.empty()){
+        if(segment==0)buildPlatform(m,0.,0.,Midori,&path);
+        if(segment==int(path.distance/160))buildPlatform(m,path.distance,0.,Hinode,&path);
+    }
     if(path.wetland){
         buildWetland(m,path,segment);
         return m;

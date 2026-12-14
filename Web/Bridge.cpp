@@ -28,6 +28,12 @@ val object(std::initializer_list<std::pair<const char*, val>> fields) {
     return result;
 }
 
+// Share the usable platform length with the short-ride alignment.
+int platformReach(const Spec& train){
+    if(train.trainLength()<=100)return 110;
+    return 110+16*int(std::ceil((train.trainLength()-100.)/16.));
+}
+
 val catalogue() {
     auto models = val::array(), families = val::array();
     for (int i=0; i<fleetSize; ++i) {
@@ -40,6 +46,7 @@ val catalogue() {
                               {"capacity",val(e.capacity)},{"freight",val(s.freight())},
                               {"price",val(double(e.build))},{"running",val(double(e.running()))},
                               {"length",val(s.trainLength())},
+                              {"ridePlatform",val(platformReach(ride))},
                               {"rideCars",val(ride.cars)},{"rideCapacity",val(estimate(ride).capacity)},
                               {"mass",val(p.tonnes*s.cars+8)},
                               {"accel",val(p.forceKN*s.cars/(p.tonnes*s.cars+8)-.016)},
@@ -509,8 +516,7 @@ bool useRoute(val args){
     corridor.cityRenderer=true;
     corridor.outing=!args["trip"].isUndefined();
     j.train.cars=(corridor.outing?ridePreset(j.train.series):preset(j.train.series)).cars;
-    if(corridor.outing && j.train.trainLength()>100)
-        corridor.platformReach=110+16*int(std::ceil((j.train.trainLength()-100.)/16.));
+    if(corridor.outing)corridor.platformReach=platformReach(j.train);
     corridor.shortRide=corridor.outing&&!args["short"].isUndefined()&&args["short"].as<bool>();
     corridor.provingGround=!args["factory"].isUndefined()&&args["factory"].as<bool>();
     corridor.wetland=!args["wetland"].isUndefined()&&args["wetland"].as<bool>();

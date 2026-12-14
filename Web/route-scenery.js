@@ -23,7 +23,7 @@ export const journeys = {
     meet: [44,'N700S'],
   },
   1: { // Tokyo – Yokohama. A low, open deck at Rokugo between two curves.
-    focus: .58,
+    focus: .58, deck:'tama',
     bends: [[24, 7, 11], [36, 0, 0], [64, 0, 0], [80, -9, -12]],
     places: [[0,'city'], [12,'homes'], [37,'tama'], [63,'riverside'], [77,'city']],
     sights: [[28,'footbridge'], [71,'cosmo',1]],
@@ -49,7 +49,7 @@ export const journeys = {
     sights: [[27,'rockNet',-1],[60,'wineCellar',-1],[76,'glasshouse',-1]],
   },
   41: { // Kojima approach, double-deck Bisan crossing, Shikoku shore.
-    focus: .52,
+    focus: .52, deck:'seto',
     bends: [[12,-6,15],[18,0,0],[82,0,0],[88,7,-18]],
     places: [[0,'town'],[8,'headland'],[22,'seto'],[78,'port'],[92,'town']],
     sights: [[29,'islet',1],[38,'ferry',-1],[44,'islet',-1],[55,'islet',1],[64,'coaster',1],

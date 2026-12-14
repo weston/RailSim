@@ -103,6 +103,24 @@ function resumed(id) {
   }
 }
 
+// Resume a first-lesson ticket with the longest Shinkansen. The train
+// may change, the saved metres and the sites along the way may not.
+function longerFormation(id, reverse) {
+  const book = testBook(id, reverse, 'E233');
+  const trip = rideTrip(book);
+  const position = Math.floor(trip.km * 400);
+  assert.ok(book.update(trip.trip, { position, speed: 32, auto: true, view: 1 }));
+  const restored = new Rides(models);
+  assert.ok(restored.read(book.save()));
+  assert.ok(restored.chooseTrain('N700S'));
+  const run = rideTrip(restored);
+  assert.equal(run.km, trip.km);
+  near(run.progress * run.km * 1000, position);
+  assert.deepEqual(run.scenery, trip.scenery);
+  assert.equal(run.code, 'N700S');
+  return run;
+}
+
 function rail(road, i) {
   return Array.from(road.slice(1 + i * 6, 7 + i * 6));
 }
@@ -112,7 +130,7 @@ function rail(road, i) {
 // fasteners computed in the current (not the future chunk's) origin.
 const casting = core.world('sleeper', 0, 0);
 assert.equal(casting.length, 2);
-function checkTies(chunk, tracks, road, label) {
+function checkTies(chunk, tracks, road, label, base) {
   const frames = core.sleeperFrames(chunk);
   assert.equal(frames.length, 250 * tracks * 16, label);
   assert.ok(frames.every(Number.isFinite), label);
@@ -130,7 +148,7 @@ function checkTies(chunk, tracks, road, label) {
   // Both views borrow the same scratch buffer. Keep a copy of one tie.
   const last = frames.slice(-16 * tracks);
   const clips = core.fasteningFrames(250 * chunk + 249, 1);
-  for (let i = 0; i < last.length; i++) near(last[i] + (i % 16 === 12 ? chunk * 160 : 0), clips[i], 0.003);
+  for (let i = 0; i < last.length; i++) near(last[i] + (i % 16 === 12 ? chunk * 160 - base : 0), clips[i], 0.003);
 }
 
 // Compare real curved, graded vertices as well as anchor points. Native
@@ -165,7 +183,10 @@ function measure(run) {
   const name = run.origin + '–' + run.destination + ' ' + run.code + ' ' + run.km + 'km';
   const length = run.km * 1000;
   assert.ok(core.beginRun(run.t.model, run.limit, run.t.load, true) && core.useRoute(run), name);
+  const base = Math.floor(core.status().position / 160) * 160;
   const inspect = clearance(core, run);
+  const reach = models[run.t.model].ridePlatform;
+  assert.ok(reach >= 110 && run.course[0][0] >= reach + 8, name);
   const points = [];
   for (let chunk = 0; chunk < length / 160; chunk++) {
     const road = core.roadside(chunk);
@@ -186,11 +207,12 @@ function measure(run) {
         assert.ok(Math.abs(z - prev[2]) < 0.25, label + ' grade');
         assert.ok(Math.abs(lx - prev[3]) < 0.018, label + ' abrupt turn');
       }
-      if (points.length * 8 <= 120 || points.length * 8 >= length - 120) near(lx, 0);
+      const at = points.length * 8;
+      if (at <= reach + 8 || at >= length - reach - 8) near(lx, 0);
       points.push(sample);
     }
     cells++;
-    checkTies(chunk, run.tracks, road, label);
+    checkTies(chunk, run.tracks, road, label, base);
     const group = new T.Group();
     group.userData.road = road;
     local.add(group, run, chunk, run.reverse);
@@ -224,7 +246,8 @@ function measure(run) {
       if (o.isInstancedMesh) o.dispose();
     });
   }
-  for (const side of [points.slice(0, 16), points.slice(-16)])
+  const depth = 1 + Math.floor((reach + 8) / 8);
+  for (const side of [points.slice(0, depth), points.slice(-depth)])
     for (const sample of side) near(sample[2], side[0][2]);
   assert.ok(
     points.some((sample) => Math.abs(sample[3]) > 0.025),
@@ -273,6 +296,12 @@ for (const id of ids) {
   const trains = new Set(['E233', 'N700S', 'C11']);
   for (const { code } of models) {
     const run = ticket(id, false, code);
+    const platform = models[run.t.model].ridePlatform;
+    const count = run.scenery.sections.length;
+    for (let j = 0; j < Math.ceil((platform + 4) / 160); j++) {
+      assert.equal(run.profile[j][2], 0, 'structure at ' + run.origin + ' for ' + code);
+      assert.equal(run.profile[count - 1 - j][2], 0, 'structure at ' + run.destination + ' for ' + code);
+    }
     if (process.env.ALL_LENGTHS && !distances.has(run.km)) trains.add(code);
     distances.add(run.km);
     if (run.scenery.meet) assert.ok(models.some((m) => m.code === run.scenery.meet.code));
@@ -302,6 +331,7 @@ for (const id of ids) {
     }
   }
   for (const reverse of [false, true]) {
+    measure(longerFormation(id, reverse));
     const survey = profile(route, reverse);
     for (const code of ['E233', 'N700S', 'C11']) {
       const full = ticket(id, reverse, code, true);

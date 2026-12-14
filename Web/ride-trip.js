@@ -1,7 +1,7 @@
 import { rideKm, endpoints } from './rides.js';
 import { routes, winterLine } from './routes.js';
 import { profile } from './survey.js';
-import { shortProfile } from './route-profile.js';
+import { shortProfile, stationReach } from './route-profile.js';
 
 // A short outing keeps metres, braking and rail gauge at their usual scale.
 // Only the distance between the named stops is compressed. A full survey is
@@ -38,7 +38,9 @@ export function rideTrip(book) {
     wetland: l.id === winterLine,
     track: 0,
     tracks: l.id === winterLine ? 1 : 2,
-    ...(trip.full ? { profile: profile(r, l.reverse) } : shortProfile(r, km, l.reverse)),
+    ...(trip.full
+      ? { profile: profile(r, l.reverse) }
+      : shortProfile(r, km, l.reverse, stationReach(km, m, book.models))),
     path: r.path,
     start: size(origin),
     end: size(destination),

@@ -57,6 +57,7 @@ inline double speedAngle(double mps,const Spec& s){
 Model buildRoadCar(bool van);
 Model buildTraveller(bool luggage);
 void buildPlatform(Model&,double end,double offset,Surface sign,const Corridor* path=nullptr);
+void buildPlatformCell(Model&,const Corridor&,int segment);
 Model buildStation();
 inline constexpr int lineSections=4;
 Model buildServiceSection(int index,int section);

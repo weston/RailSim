@@ -1,5 +1,6 @@
 #include "Geometry.h"
 #include "Corridor.h"
+#include <algorithm>
 
 namespace rail {
 namespace {
@@ -121,7 +122,8 @@ void stoppingMark(Model& m,const Frame& f){
     m.beam(Yellow,p(0,1.847,1.299),p(0,2.274,1.299),.168,.011);
 }
 }
-void buildPlatform(Model& m,double end,double offset,Surface sign,const Corridor* path){
+static void platformRange(Model& m,double end,double offset,Surface sign,const Corridor* path,
+                          int first,int last){
     auto line=[&](double d){
         Frame f=track(d,path);
         if(path)f.origin=f.point({0,offset,0});
@@ -133,13 +135,10 @@ void buildPlatform(Model& m,double end,double offset,Surface sign,const Corridor
     const bool shortLine=path&&!path->course.empty();
     const auto hall=shortLine?path->halls[sign==Hinode]:Hall::Standard;
     const bool shelter=hall==Hall::Shelter;
-    const int reach=path?path->platformReach:110;
-    if(shortLine){
-        platformEnd(m,line(end-reach),-1);
-        platformEnd(m,line(end+12),1);
-    }
+    if(shortLine&&first==-path->platformReach)platformEnd(m,line(end+first),-1);
+    if(shortLine&&last==12)platformEnd(m,line(end+12),1);
     // Extra cars stop on the open-air part beyond the station hall.
-    for(int n=-reach;n<12;n+=2){
+    for(int n=first;n<last;n+=2){
         Frame a=line(end+n),b=line(end+n+2);
         auto beam=[&](Surface mat,double y,double z,double w,double h){
             m.beam(mat,a.point({0,y,z}),b.point({0,y,z}),w,h);
@@ -203,8 +202,24 @@ void buildPlatform(Model& m,double end,double offset,Surface sign,const Corridor
         }
         streetFurniture(m,a,bay,city);
     }
+    if(last<12)return;
     Frame door=line(end+(path?path->boarding:-12.6));
     graphic(m,door.point({0,3.41,1.278}),door.forward*(-.992),door.left*(-.248),boarding);
     if(path&&end>0)stoppingMark(m,line(end-1.));
+}
+
+void buildPlatform(Model& m,double end,double offset,Surface sign,const Corridor* path){
+    platformRange(m,end,offset,sign,path,path?-path->platformReach:-110,12);
+}
+
+// A long formation can occupy three cells before its stopping mark.
+// Let each cell own its local portion so the far end never materialises
+// hundreds of metres inside the fog. Short tickets end on a cell seam.
+void buildPlatformCell(Model& m,const Corridor& path,int segment){
+    for(double end:{0.,path.distance}){
+        const int from=160*segment-int(std::round(end));
+        const int first=std::max(-path.platformReach,from),last=std::min(12,from+160);
+        if(first<last)platformRange(m,end,0.,end>0?Hinode:Midori,&path,first,last);
+    }
 }
 }

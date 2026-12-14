@@ -170,23 +170,58 @@ const structure = {
 // Ease from a flat tangent long enough for the platform at either end.
 // Cap peak curvature (1.5 times the mean for smoothstep) on very short
 // tickets. Scale all headings together to preserve their relative shape.
-function alignment(bends, length, fast) {
+function alignment({ bends, deck }, length, fast, platform, sections) {
+  // The open-air extension, access steps and one spline sample all
+  // need a tangent. Reserve both ends so returning uses the same line.
+  const end = Math.max(132, platform + 10);
+  const middle = length / 2;
+  // A saved short ticket can be resumed with a much longer train.
+  // Keep the authored percentages whenever there is room. Otherwise
+  // squeeze the bends about the centre, preserving order and sign.
+  const outer = (Math.max(50 - bends[0][0], bends.at(-1)[0] - 50) * length) / 100;
+  const room = middle - end;
+  const fit = platform <= 110 ? 1 : Math.min(1, (room - Math.min(96, room / 4)) / outer);
   const knots = [
-    [132, 0, 0],
+    [end, 0, 0],
     ...bends.map(([percent, degrees, grade]) => [
-      (percent * length) / 100,
+      middle + fit * ((percent * length) / 100 - middle),
       (degrees * Math.PI) / 180,
       grade / 1000,
     ]),
-    [length - 132, 0, 0],
+    [length - end, 0, 0],
   ];
+  // The suspended truss and the neighbouring Tama steelwork are built
+  // on a single tangent. Even a short saved ticket with a 16-car train
+  // needs that tangent from the very first pier to the very last one.
+  if (deck) {
+    const approach = (i, direction, edge) => {
+      const start = knots[i],
+        bend = knots[i + direction],
+        level = knots[i + 2 * direction];
+      const limit = edge - direction * 3;
+      if ((level[0] - limit) * direction <= 0) return;
+      level[0] = limit;
+      bend[0] = (start[0] + limit) / 2;
+    };
+    approach(0, 1, sections.indexOf(deck) * 160);
+    approach(knots.length - 1, -1, (sections.lastIndexOf(deck) + 1) * 160);
+  }
   const radius = fast ? 960 : 460;
-  let scale = 1;
+  let scale = 1,
+    rise = 1;
   for (let i = 1; i < knots.length; i++) {
     const turn = Math.abs(knots[i][1] - knots[i - 1][1]);
-    if (turn) scale = Math.min(scale, (knots[i][0] - knots[i - 1][0]) / (1.5 * radius * turn));
+    const run = knots[i][0] - knots[i - 1][0];
+    if (turn) scale = Math.min(scale, run / (1.5 * radius * turn));
+    // Cap vertical curvature too when a longer platform leaves a
+    // particularly short run from the platform to a fixed deck.
+    const grade = Math.abs(knots[i][2] - knots[i - 1][2]);
+    if (grade) rise = Math.min(rise, run / (1.5 * 3000 * grade));
   }
-  for (const k of knots) k[1] *= scale;
+  for (const k of knots) {
+    k[1] *= scale;
+    k[2] *= rise;
+  }
   return knots;
 }
 
@@ -204,11 +239,21 @@ export function districtAt(shift, id) {
   if (sections) return sections[Math.max(0, Math.min(sections.length - 1, plotIndex(shift, id)))];
 }
 
-export function shortProfile(route, km, reverse) {
+// Leave room for every regular formation that can receive this length
+// of ticket. Changing to a shorter train midway must not move the line.
+// An unusually long train resuming an older ticket can need more room.
+export function stationReach(km, model, fleet) {
+  let reach = model.ridePlatform ?? 110;
+  for (const m of fleet) {
+    if (m.shortMetres <= km * 1000) reach = Math.max(reach, m.ridePlatform ?? 110);
+  }
+  return reach;
+}
+
+export function shortProfile(route, km, reverse, platform = 110) {
   const plan = journeys[route.id];
   const length = km * 1000,
     count = Math.ceil(length / 160);
-  const course = alignment(plan.bends, length, route.fast);
   const sections = Array.from({ length: count }, (_, j) => {
     const fraction = ((j + 0.5) * 160) / length;
     if (!j) return plan.places[0][1];
@@ -221,6 +266,7 @@ export function shortProfile(route, km, reverse) {
     if (sections[i] !== 'seto' && (sections[i - 1] === 'seto' || sections[i + 1] === 'seto'))
       sections[i] = 'shore';
   }
+  const course = alignment(plan, length, route.fast, platform, sections);
   const profile = sections.map((name) => {
     let [left, right = left] = lands[name];
     if (reverse) [left, right] = [right, left];

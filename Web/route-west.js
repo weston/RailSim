@@ -45,14 +45,14 @@ export const west = {
   48: { // Express via Shin-Kobe. A bright valley between Rokko tunnels.
     focus:.34,
     bends:[[13,4,7],[26,-4,18],[37,1,4],[46,-5,-15],[58,4,-8],[73,10,5],[85,1,-12]],
-    places:[[0,'city'],[8,'highTown'],[17,'tunnel'],[24,'nunobiki'],[43,'tunnel'],[52,'highTown'],[62,'heron'],[78,'cut'],[85,'river'],[93,'town']],
-    sights:[[13,'flyover'],[37,'falls',-1],[57,'flyover'],[74,'whiteHeron',-1],[89,'fujiSpan',1]],
+    places:[[0,'city'],[8,'highTown'],[17,'tunnel'],[24,'nunobiki'],[43,'tunnel'],[52,'highTown'],[62,'heron'],[78,'cut'],[84,'river'],[90,'town']],
+    sights:[[13,'flyover'],[37,'falls',-1],[57,'flyover'],[74,'whiteHeron',-1],[87,'fujiSpan',1]],
     meet:[39,'N700S'],
   },
   49: { // Tokuyama, Shin-Kanmon, Kokura's straddle-beam monorail and Hakata depot.
     focus:.38,
     bends:[[13,-4,14],[24,1,-11],[35,10,3],[48,5,-5],[57,-4,-16],[68,3,13],[79,-6,7],[90,2,-5]],
-    places:[[0,'city'],[9,'tunnel'],[18,'refinery'],[42,'river'],[48,'cut'],[56,'kanmon'],[66,'kokura'],[84,'depot'],[93,'city']],
+    places:[[0,'city'],[10,'tunnel'],[18,'refinery'],[42,'river'],[48,'cut'],[56,'kanmon'],[66,'kokura'],[84,'depot'],[93,'city']],
     sights:[[28,'oilTanks',-1],[38,'distillation',-1],[46,'freighter',1],[52,'boreHood'],[81,'beamTrain'],[88,'trainshed',-1]],
     meet:[89,'800'],
   },

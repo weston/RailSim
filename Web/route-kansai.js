@@ -2,7 +2,7 @@ export const kansai = {
   27: { // Sekigahara. Test jets along the snow-clearing main, then Maibara.
     focus:.27, bearing:170, peak:'ibuki',
     bends:[[16,4,9],[28,-4,17],[42,4,7],[54,-4,-17],[67,-8,1],[78,3,-12],[89,4,-4]],
-    places:[[0,'city'],[9,'river'],[17,'fields'],[24,'cut'],[31,'sekigahara'],[50,'snowFence'],[57,'headland'],[70,'fields'],[78,'tunnel'],[84,'temple'],[94,'city']],
+    places:[[0,'city'],[10,'river'],[17,'fields'],[24,'cut'],[31,'sekigahara'],[50,'snowFence'],[57,'headland'],[70,'fields'],[78,'tunnel'],[84,'temple'],[94,'city']],
     sights:[[13,'fujiSpan',1],[27,'rockNet',-1],[54,'shed'],[65,'regatta',-1],[91,'pagoda',-1]],
     meet:[46,'923'],
   },
@@ -28,7 +28,7 @@ export const kansai = {
   31: { // Hanwa. Part with the airport railway and climb into the Izumi hills.
     focus:.59,
     bends:[[18,-4,3],[32,7,7],[46,14,22],[57,0,13],[67,-11,-21],[78,-3,-9],[84,-3,0]],
-    places:[[0,'city'],[11,'homes'],[20,'branch'],[41,'cut'],[50,'tunnel'],[61,'citrus'],[80,'blueSpan'],[91,'town']],
+    places:[[0,'city'],[11,'homes'],[20,'branch'],[41,'cut'],[50,'tunnel'],[61,'citrus'],[80,'blueSpan'],[90,'town']],
     sights:[[31,'airportSpur'],[45,'boreHood'],[74,'mikanHut',-1],[85,'fishingSkiff',-1]],
   },
   32: { // Rokko on the right, the Kobe waterfront and Meriken Park on the left.
