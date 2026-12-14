@@ -85,10 +85,35 @@ export function footbridge(p, s) {
   }
 }
 
+// Two fixed clock faces span the legs below the moving rim. Their
+// amber display uses the same instanced boxes as the warehouse lights.
+function clockFace(f, r) {
+  const frame = lit(0x8798a1, 0.33, 0x73afff);
+  const led = lit(0xffd45a, 2.54, 0xffba54, true);
+  for (const side of [-1, 1]) {
+    const g = f.offset(0, side * 3, 1.03 * r, side > 0 ? Math.PI : 0);
+    g.box(0, 0, 0, 7.91, 0.64, 3.07, dark);
+    g.box(0, -1.27, -9.49, 12.61, 0.39, 0.28, frame);
+    for (const d of [-1, 1]) {
+      g.box(0, 0, 1.54 * d, 8.12, 0.73, 0.21, frame);
+      g.box(0, -0.37, d * 0.49, 0.25, 0.14, 0.25, led);
+      g.beam(d * 2.49, 0, -1.47, -d * 6.31, -1.27, -9.49, 0.31, frame);
+    }
+    for (const x of [-2.83, -1.14, 1.14, 2.83]) {
+      for (const d of [-1, 1]) {
+        g.box(x, -0.36, d * 0.99, 1.19, 0.13, 0.18, led);
+        g.box(x + d * 0.53, -0.36, 0, 0.19, 0.13, 1.97, led);
+      }
+      if (x === -1.14 || x === 2.83) g.box(x, -0.36, 0, 1.23, 0.13, 0.19, led);
+    }
+  }
+}
+
 // Shared by the Yokohama waterfront and Kagoshima's station roof.
 export function wheel(f, r, clock = false) {
   const red = 0xe4412c;
   const count = clock ? 60 : 36;
+  const height = r + (clock ? 3.7 : 5);
   // Four fans of light turn with the spokes at Minato Mirai. The
   // rooftop wheel in Kagoshima has a simpler two-colour rim.
   const spokes = (
@@ -107,13 +132,14 @@ export function wheel(f, r, clock = false) {
         0,
         0,
         sign * 2,
-        r + 5,
+        height,
         1.15,
-        lit(red, 0.62, clock ? 0x2571ea : 0xff4937),
+        clock ? lit(0xb7c2c9, 0.62, 0x2571ea) : lit(red, 0.62, 0xff4937),
       );
   f.box(0, 0, 1, r * 1.43, 12, 2, cream);
+  if (clock) clockFace(f, r);
   f.plot.moving(
-    f.offset(0, 0, r + 5),
+    f.offset(0, 0, height),
     (g) => {
       for (let i = 0; i < count; i++) {
         const a = (i * circle) / count,
@@ -142,9 +168,9 @@ export function wheel(f, r, clock = false) {
           x,
           0,
           z,
-          clock ? 0.84 : 1.33,
+          clock ? 0.64 : 1.33,
           2.24,
-          clock ? 0.95 : 1.58,
+          clock ? 0.72 : 1.58,
           [red, 0x27b4d4, 0xffc239, 0xf26391, 0x4fbd8e, 0x7f5fba][Math.floor((i * 6) / count)],
         );
       }
@@ -159,7 +185,7 @@ export function wheel(f, r, clock = false) {
 }
 
 export function waterfront(p, s, side) {
-  wheel(p.at(s, side * 49, -1, -side * 1.06), 19.5, true);
+  wheel(p.at(s, side * 24, -1, -side * 1.49), 13.45, true);
   // Setback office slabs of Minato Mirai, with a split crown.
   const tower = p.at(s, -side * 106, -1, 0.31);
   for (const d of [-1, 1]) {

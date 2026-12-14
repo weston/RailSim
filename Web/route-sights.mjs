@@ -4,7 +4,7 @@
 // A fifth field selects a different sight on the return approach.
 export const moments = [
   [0, 'toji', 72, 5],
-  [1, 'cosmo', 39, 15],
+  [1, 'cosmo', 41, 4],
   [2, 'd51', 62, 21],
   [3, 'hanging', 64, 12],
   [4, 'wineCellar', 58, 19],

@@ -36,7 +36,7 @@ const roads = [
   [45, 38, 61.8, 'The bus by the Hokuei turbines'],
 ];
 const nights = [
-  [1, 37, 55, 'The wheel beyond the Tama crossing'],
+  [1, 41, 55, 'The wheel beyond the Tama crossing'],
   [3, 64, 34, 'The suspended train beyond the freight yard'],
   [4, 58, 38, 'Lights in the Katsunuma cellar'],
   [9, 53, 44, 'Lanterns along the Kitakami'],

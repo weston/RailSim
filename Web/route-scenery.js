@@ -24,9 +24,9 @@ export const journeys = {
   },
   1: { // Tokyo – Yokohama. A low, open deck at Rokugo between two curves.
     focus: .58, deck:'tama',
-    bends: [[24, 7, 11], [36, 0, 0], [64, 0, 0], [80, -9, -12]],
+    bends: [[24, 7, 11], [36, 0, 0], [64, 0, 0], [80, 8, -12]],
     places: [[0,'city'], [12,'homes'], [37,'tama'], [63,'riverside'], [77,'city']],
-    sights: [[28,'footbridge'], [71,'cosmo',1]],
+    sights: [[28,'footbridge'], [69,'cosmo',1]],
     meet: [53,'E233'],
   },
   2: { // Arakawa levees and the approaches to Omiya Works.

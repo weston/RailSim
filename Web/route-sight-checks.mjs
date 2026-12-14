@@ -46,9 +46,13 @@ async function inspect({ id, reverse, percent, keys, capture }) {
     });
     register[key] = (plot, ...args) => {
       const { at, moving } = plot;
-      // Leave the stations, wires and track in place. A visible support
-      // cannot stand in for a gondola or a departing train.
-      if (['airportSpur', 'switchback', 'ropeway', 'hanging', 'jet', 'beamTrain', 'flock'].includes(key)) {
+      // A station or a tower behind the wheel cannot stand in for the
+      // moving landmark. Keep those and the support structures in view.
+      if (
+        ['cosmo', 'airportSpur', 'switchback', 'ropeway', 'hanging', 'jet', 'beamTrain', 'flock'].includes(
+          key,
+        )
+      ) {
         plot.moving = (frame, create, update) =>
           moving(frame, create, (node, ...params) => {
             update(node, ...params);

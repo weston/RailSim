@@ -62,7 +62,7 @@ async function compare({ id, progress, reverse, sky }) {
 const requested = process.env.ROUTES?.split(',').map(Number);
 const pairs = [
   [0, 72, 6],
-  [1, 35, 14],
+  [1, 41, 4],
   [3, 64, 12],
   [4, 58, 19],
   [7, 51, 31],
