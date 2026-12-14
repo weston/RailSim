@@ -22,6 +22,20 @@ function mesh(g) {
   g.computeBoundingBox();
   return g.boundingBox;
 }
+// This checks the fitted, packaged head. The collar fit used to collapse the
+// lower jaw by several centimetres because it used height alone.
+function checkJaw(g, standing) {
+  const { position, region } = g.attributes;
+  let chin = 0,
+    lips = 0;
+  for (let i = 0; i < position.count; i++) {
+    if (region.getX(i) !== 2 || Math.abs(position.getY(i)) > 0.015) continue;
+    const z = position.getZ(i) - (standing ? 0.824 : 0);
+    if (z > 0.626 && z < 0.652) chin = Math.max(chin, position.getX(i));
+    if (z > 0.665 && z < 0.685) lips = Math.max(lips, position.getX(i));
+  }
+  assert.ok(chin > 0.09 && lips > 0.1 && lips - chin < 0.022, JSON.stringify({ chin, lips }));
+}
 export function coachChecks(models) {
   const heads = readHeads(binary('Commuters.bin')),
     outfits = readOutfits(binary('Outfits.bin'));
@@ -30,7 +44,9 @@ export function coachChecks(models) {
   for (const [i, head] of heads.entries())
     for (const standing of [true, false]) {
       for (const rich of [true, false]) {
-        const box = mesh(traveller(standing, i, rich ? head : null, rich ? outfits[i] : null));
+        const person = traveller(standing, i, rich ? head : null, rich ? outfits[i] : null);
+        const box = mesh(person);
+        if (rich) checkJaw(person, standing);
         assert.ok(box.max.z < (standing ? 1.9 : 1) && box.min.z > (standing ? -0.1 : -0.62));
         assert.ok(
           box.min.x > -0.31 && box.max.x < 0.661 && box.max.y < 0.4 && box.min.y > -0.4,
