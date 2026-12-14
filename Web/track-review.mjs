@@ -29,23 +29,23 @@ const roads = [
   [15, 52.3, 47.6, 'Milk collection below Mount Rishiri'],
   [30, 53.4, 47.8, 'The steps up to the Kuze crossing'],
   [31, 64.7, 35.4, 'Crates of oranges in the Izumi hills'],
-  [45, 38, 61.8, 'The bus by the Hokuei turbines'],
+  [45, 37, 61.8, 'The bus by the Hokuei turbines'],
 ];
 const nights = [
   [1, 41, 55, 'The wheel beyond the Tama crossing'],
-  [3, 64, 34, 'The suspended train beyond the freight yard'],
+  [3, 65, 32, 'The suspended train beyond the freight yard'],
   [4, 58, 38, 'Lights in the Katsunuma cellar'],
   [9, 53, 44, 'Lanterns along the Kitakami'],
-  [13, 58, 28, 'The furnaces across from Hakucho Bridge'],
-  [20, 61, 28, 'The glass dome and drums at Kanazawa'],
+  [13, 60, 36, 'The furnaces across from Hakucho Bridge'],
+  [20, 61, 30, 'The glass dome and drums at Kanazawa'],
   [28, 35, 60, 'The cask yard on the Yamazaki bend'],
   [29, 74, 23, 'The deer and lanterns of Nara'],
-  [32, 37, 54, 'Kobe’s red tower and white sails'],
-  [33, 19, 75, 'The cables by Maiko'],
+  [32, 37, 58, 'Kobe’s red tower and white sails'],
+  [33, 19, 80, 'The cables by Maiko'],
   [35, 13, 85, 'The gate in the shallows at Miyajima'],
   [38, 63, 33, 'Two wheelhouses on the bay ferry'],
   [39, 8, 84, 'Tethered balloons on the Saga plain'],
-  [41, 39, 58, 'The lights of Iwakuro under Seto Ohashi'],
+  [41, 39, 62, 'The lights of Iwakuro under Seto Ohashi'],
   [43, 44, 54, 'Illuminated vines above the Yoshino'],
 ];
 const sheets = [
@@ -100,7 +100,7 @@ try {
       async ({ cards, title, view, light }) => {
         const c = document.createElement('canvas');
         const cab = view === 1;
-        const w = cab ? 912 : 800,
+        const w = cab ? 880 : 800,
           h = cab ? 316 : 450,
           pad = 24,
           step = h + 71;
@@ -131,7 +131,7 @@ try {
             await img.decode();
             if (img.naturalWidth !== 1280 || img.naturalHeight !== 720) throw Error('Unexpected view size');
             const x = pad + j * (pad + w);
-            if (cab) ctx.drawImage(img, 356, 147, w, h, x, y, w, h);
+            if (cab) ctx.drawImage(img, 392, 100, w, h, x, y, w, h);
             else ctx.drawImage(img, x, y, w, h);
           }
           text(row.line, pad, y + h + 37, 23, ink);

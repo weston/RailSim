@@ -2,6 +2,8 @@
 
 All 51 short rides have their own track and sequence of places. These are condensed journeys. You can see a landmark much sooner or from a different side of the valley than on the real railway. The full-length option keeps the original regional survey, including Fuji, the Seto crossing and the Senmo marsh.
 
+This page records the first scenery pass. The [follow-up checklist](TrackChecklist.md) has updated Driver, Outside and phone comparisons for all 51 short rides.
+
 [Track comparisons](TrackScenery.md) · [All 51 comparisons](#driver-and-outside-checklist) · [Frame times and geometry storage](RoutePerformance.md) · [Per-route measurements](RouteTimings.csv)
 
 ## Find a line from the cab

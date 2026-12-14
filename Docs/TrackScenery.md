@@ -1,6 +1,6 @@
 # The railway from the cab
 
-[Driver comparisons](Captures/Track/Driver.webp) · [Outside comparisons](Captures/Track/Outside.webp) · [First pass on all 51 routes](RouteScenery.md)
+[Checklist and diagrams for all 51 rides](TrackChecklist.md) · [Driver comparisons](Captures/Track/Driver.webp) · [Outside comparisons](Captures/Track/Outside.webp) · [First pass on all 51 routes](RouteScenery.md)
 
 Start in Tokyo and head for Yokohama. The far line bends towards yours after the platform. Look through the windscreen for the second E233 crossing the Tama. The two tracks used to stay 12 metres apart even here.
 
@@ -52,7 +52,7 @@ The [location and animation code](../Web/route-crossings.js) selects a clear spa
 
 ## After dark
 
-[Ten outbound views from the cab](Captures/Track/Night-Driver.webp) · [Ten returning views from Outside](Captures/Track/Night-Outside.webp)
+[Fifteen outbound views from the cab](Captures/Track/Night-Driver.webp) · [Fifteen returning views from Outside](Captures/Track/Night-Outside.webp)
 
 Try these with the HUD hidden. Short rides combine sights you could see on several different days, from the blossom festival to the autumn balloon fiesta. The same applies to special illuminations. There is no calendar or timetable for them in the game.
 
@@ -180,7 +180,6 @@ On Morioka → Aomori the tunnel opens into the apple harvest. Look for a little
 
 On the Ozora, the two [Tomamu hotel towers](https://www.snowtomamu.jp/winter/hotel/tower/) appear together below the cab roof. The green and red walls break into pale panels towards the top. The two silhouettes separate in the view from either tunnel. The height field uses a fixed point near Tomamu for the whole short ride, even as the line sweeps into the Tokachi pasture. The [resort access guide](https://www.snowtomamu.jp/summer/en/access/) locates the resort on the train journey.
 
-
 On the Hokuto, coming from Hakodate, the tunnel mouth frames the three furnaces of Muroran. Coming from Sapporo, the line bends around the quay and reveals white suspension cables. The [city’s night photographs](https://www.city.muroran.lg.jp/gallery/p01/) and [Hakucho Bridge guide](https://muro-kanko.com/see/hakuchouoohashi.html) informed the towers and lights. This is a compressed harbour view. The bridge crosses the bay beside the railway. On the Sanyo ride through Ube, the mill still stands alone.
 
 The turn out of Asahikawa opens onto the family of flower bears at [Kitasaito Garden](https://kawatabi-hokkaido.com/2022/03/09/14321/). The two cubs look in different directions along the track. Farther north on the Soya line, two groups of three turbines line up across the grass. This condenses the [Sarobetsu coast and Otonrui wind farm](https://www.north-hokkaido.com/itineraries/detail_10.html) into the train journey. The groups at Hokuei and the Tsugaru Strait keep their staggered spacing.
@@ -189,11 +188,15 @@ The turn out of Asahikawa opens onto the family of flower bears at [Kitasaito Ga
 
 Between Kushiro and Shibecha, watch the shallow snow between the rails. Groups of sleepers emerge on both sides of the river and the raised drifts leave the flangeways open. The same snow sits on the same sleepers on the way back. The birds keep their height above the rails and cross farther ahead so their wings are visible through the top of the windscreen. See [Seiya Nakai’s winter photographs of the line](https://www.sanyo-chemical.co.jp/magazine/wp/wp-content/uploads/2021/02/no524yurutetsu.pdf#page=2) and the [national park’s guide to winter birds](https://www.env.go.jp/nature/nationalparks/list/kushiro-shitsugen/try/course/01/).
 
+## How to read the track diagrams
+
+The [regional diagrams](TrackChecklist.md) show heading, elevation and spacing along the same ticket. The [plotter](../Web/route-traces.mjs) samples the native railway every eight metres and measures the shift of the formation centre. At Kyoto the two local lines use the [turnout curve](../Source/kaitrain2/Core/LocalLines.cpp) between the outside tracks. A dashed line can disappear underneath the solid one where the two versions agree. Shading marks spans, bores, intermediate platforms and crossings on the new alignment.
+
 ## Reproduce the comparisons
 
 Each pair uses the same E233 ticket, direction, camera, percentage, lighting and hidden HUD. Driver crops the same part of each windscreen. Outside shows the full frame and looks back, so it often stops a little later. The five starter comparisons use frames from the regional sheets. For the crossings and night rides, Outside shows the return journey.
 
-Build [the main branch used for these comparisons](https://github.com/weston/kaitrain2/commit/ffd3b04aa512481144d8bc8b4fe9ac276a469d2c) separately with `Scripts/web.sh build`. Set `BEFORE_BUILD` to its staged `BuildLocal/Web` directory. Then run these commands from this checkout.
+Build [the main branch used for these comparisons](https://github.com/weston/kaitrain2/commit/edfd01c2c4ac0a4dd99340fd9a58a2c8e64353be) separately with `Scripts/web.sh build`. Set `BEFORE_BUILD` to its staged `BuildLocal/Web` directory. The published sheets use the game from [ced4be9](https://github.com/weston/kaitrain2/commit/ced4be94aaaf7da3da9ab44a58ef6df1a99538d6) and the [desktop](../Web/track-views.mjs) and [phone](../Web/route-sights.mjs) review positions from this checkout. Run these commands here to compare the same views with the current code.
 
 ```sh
 Scripts/test.sh
@@ -203,5 +206,7 @@ source BuildLocal/emsdk/emsdk_env.sh
 export PLAYWRIGHT_BROWSERS_PATH="$PWD/BuildLocal/playwright"
 BEFORE_BUILD="$BEFORE_BUILD" node Web/track-review.mjs
 BEFORE_BUILD="$BEFORE_BUILD" node Web/track-phone-review.mjs
-(cd Docs/Captures/Track && shasum -a 256 -c SHA256SUMS)
+OUT=Docs/Captures/Track BEFORE_BUILD="$BEFORE_BUILD" node Web/route-traces.mjs
 ```
+
+Use `(cd Docs/Captures/Track && shasum -a 256 -c SHA256SUMS)` on a clean checkout to verify the stored sheets. Fresh renders can differ with browser, graphics hardware and fonts.

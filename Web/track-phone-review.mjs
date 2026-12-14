@@ -90,7 +90,7 @@ try {
               img.src = 'data:image/jpeg;base64,' + data;
               await img.decode();
               if (img.naturalWidth !== w || img.naturalHeight !== 844) throw Error('Unexpected phone size');
-              ctx.drawImage(img, 0, 170, w, h, x + k * (w + gap), y, w, h);
+              ctx.drawImage(img, 0, 132, w, h, x + k * (w + gap), y, w, h);
             }
             label(String(id).padStart(2, '0'), x, y + h + 36, 23, dim);
             label(journey, x + 51, y + h + 36, 24, ink);
