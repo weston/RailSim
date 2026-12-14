@@ -73,12 +73,15 @@ struct CarBuild {
     bool collector=true;
     bool oneWay=false;
     Doors* doors=nullptr;
+    bool movingHandle=false;
 };
 Model buildCar(Spec,Car,CarBuild options={});
 Model buildDoor(Spec spec);
 void buildNose(Model& m, const Spec& spec, bool rear,bool animatedWiper=false);
 void buildWiper(Model& m,const Spec& spec,double sweep);
 void suburbanCab(Model&,const Spec&);
+Model masterHandle(const Spec&);
+Frame handleFrame(const Spec&,const Motion&,bool rear);
 enum class WheelCentre { Disc, Plain, Spokes, MainSpokes, Box, MainBox };
 Model buildAxle(WheelCentre centre=WheelCentre::Disc);
 Model buildDrivers(WheelCentre centre,double radius);
@@ -93,9 +96,11 @@ Model buildPointer(const Spec& s);
 void instrumentFace(Model&,V center,double radius,double u,double v,double pixels);
 inline double deskRise(const Spec& s){
     if(s.series==Series::GSE || s.series==Series::VSE)return s.cabRise()-.134;
-    return s.cabRise()-(s.series==Series::E233?.082:s.category()==Group::Local?.124:s.series==Series::Rapit?.157:0.);
+    if(s.suburban())return -.177;
+    return s.cabRise()-(s.category()==Group::Local?.124:s.series==Series::Rapit?.157:0.);
 }
 inline double meterOffset(const Spec& s){
+    if(s.suburban())return .592;
     if(s.series==Series::JNR103 || s.series==Series::KiHa40)return .797*1.65/s.halfWidth();
     // Keep the analogue dial below the driver's line of sight in portrait.
     if(s.conventional() && s.category()!=Group::Local && !s.steam() &&

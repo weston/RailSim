@@ -31,6 +31,8 @@ Clearances, axle spacing and equipment are adapted to the shared track gauge and
 
 ### Reading the cab
 
+The starter **E233** and the green **E235** have a single handle for power and braking. In the browser, look below the left speed display. The handle comes towards you as the train accelerates and moves away as you slow down. In **Train shop → 3D → Cab**, dragging the slider demonstrates the full range. Turn to the right to see the next station, doors and car numbers. The handle follows acceleration, with an extra brake position when the doors are open.
+
 Drive a **0 Series**, **100 Series** or **200 Series** and watch the red pointer travel along the cream speed scale. A tick is 5 km/h. The gauges on either side respond to braking and power in the browser. The main pointer shows simulated speed in all builds. Secondary readings are illustrations of how the controls affect the train, and use printed faces on native builds. See [cab design references](../Art/SOURCES.md#cab-instruments).
 
 The 103, 201 and KiHa 40 have four, five and three dials respectively in front of the driver. The diesels also have an engine speed gauge. Try a DD51 on the Tokyo shuttle. In the browser cab, the card beside the speedometer shows the two stations and the distance for that ride. Check the other direction after **Drive back**.

@@ -29,11 +29,12 @@ struct FRailState
 {
     rail::Play Studio;
     TArray<rail::Mechanism> Gear;
+    TArray<UProceduralMeshComponent*> Handles;
     struct FServiceMeshes
     {
         int32 Inside=-1;
         rail::Spec Built;
-        TArray<UProceduralMeshComponent*> Bodies, Axles, DoorPanels;
+        TArray<UProceduralMeshComponent*> Bodies, Axles, DoorPanels, Handles;
         TArray<rail::Mechanism> Gear;
         UProceduralMeshComponent *Dial=nullptr,*RearDial=nullptr;
     };
@@ -55,6 +56,13 @@ struct FRailState
 
 namespace {
 FVector ToUE(rail::V P) {return FVector(P.x*100.,-P.y*100.,P.z*100.);}
+void MoveHandles(const TArray<UProceduralMeshComponent*>& Handles,const rail::Spec& S,const rail::Motion& Run)
+{
+    for(int32 I=0;I<Handles.Num();I++){
+        const auto Pose=rail::handleFrame(S,Run,I!=0);
+        Handles[I]->SetRelativeLocationAndRotation(ToUE(Pose.origin),ToUE(Pose.forward).Rotation());
+    }
+}
 template<typename T> void MoveDoors(const T& Panels,const rail::Spec& S,double Fraction)
 {
     int32 Index=0;
@@ -220,6 +228,8 @@ void ARailPawn::Rebuild()
     State->Cars=S.cars;State->Nose=S.noseCm;
     for(auto& Panel:DoorPanels)Panel->DestroyComponent();
     DoorPanels.Reset();
+    for(auto* Handle:State->Handles)Handle->DestroyComponent();
+    State->Handles.Reset();
     if(Needle)Needle->DestroyComponent();
     for(auto& W:Wheels)W->DestroyComponent();
     for(auto& C:Cars)C->DestroyComponent();
@@ -228,8 +238,10 @@ void ARailPawn::Rebuild()
     {
         auto Kind=I==0?rail::Car::Lead:I==S.cars-1?rail::Car::Tail:rail::Car::Coach;
         rail::Doors Panels;
-        auto* Car=RenderModel(this,RootComponent,rail::buildCar(S,Kind,{.doors=&Panels}),Surfaces);
+        auto* Car=RenderModel(this,RootComponent,rail::buildCar(S,Kind,{.doors=&Panels,.movingHandle=true}),Surfaces);
         Cars.Add(Car);
+        if(S.suburban() && Kind!=rail::Car::Coach)
+            State->Handles.Add(RenderModel(this,Car,rail::masterHandle(S),Surfaces));
         for(int J=0;J<rail::doorGroups(S,Kind);J++)
             DoorPanels.Add(RenderModel(this,Car,Panels[J],Surfaces));
         for(const auto& Piece:rail::mechanism(S,Kind))
@@ -261,6 +273,7 @@ void ARailPawn::Services()
         if(!Parts.Bodies.IsEmpty() && Parts.Built!=S)
         {
             for(auto* Panel:Parts.DoorPanels)Panel->DestroyComponent();
+            for(auto* Handle:Parts.Handles)Handle->DestroyComponent();
             Parts.Dial->DestroyComponent();Parts.RearDial->DestroyComponent();
             for(auto* Wheel:Parts.Axles)Wheel->DestroyComponent();
             for(auto* Car:Parts.Bodies)Car->DestroyComponent();
@@ -284,8 +297,10 @@ void ARailPawn::Services()
             {
                 auto Kind=I==0?rail::Car::Lead:I==S.cars-1?rail::Car::Tail:rail::Car::Coach;
                 rail::Doors Panels;
-                auto* Car=RenderModel(this,RootComponent,rail::buildCar(S,Kind,{.doors=&Panels}),Finish);
+                auto* Car=RenderModel(this,RootComponent,rail::buildCar(S,Kind,{.doors=&Panels,.movingHandle=true}),Finish);
                 Parts.Bodies.Add(Car);
+                if(S.suburban() && Kind!=rail::Car::Coach)
+                    Parts.Handles.Add(RenderModel(this,Car,rail::masterHandle(S),Finish));
                 for(int J=0;J<rail::doorGroups(S,Kind);J++)
                     Parts.DoorPanels.Add(RenderModel(this,Car,Panels[J],Finish));
                 for(const auto& Piece:rail::mechanism(S,Kind))
@@ -312,6 +327,7 @@ void ARailPawn::Services()
         }
         MoveGear(Parts.Axles,Parts.Gear,Shown.position);
         MoveDoors(Parts.DoorPanels,S,Train.run.door);
+        MoveHandles(Parts.Handles,S,Shown);
         auto Dial=rail::pointerPosition(S,Train.run.speed);
         FQuat Angle(FVector::ForwardVector,rail::speedAngle(Train.run.speed,S));
         Parts.Dial->SetRelativeLocationAndRotation(ToUE(Dial),Angle);
@@ -340,6 +356,7 @@ void ARailPawn::UpdateScene()
     MoveGear(Wheels,State->Gear,Shown.position);
     Needle->SetRelativeLocationAndRotation(ToUE(rail::pointerPosition(J.train,Shown.speed)),FQuat(FVector::ForwardVector,rail::speedAngle(Shown.speed,J.train)));
     MoveDoors(DoorPanels,J.train,Shown.door);
+    MoveHandles(State->Handles,J.train,Shown);
     auto View=State->Studio.camera();
     Lens->SetWorldLocationAndRotation(ToUE(View.eye),FRotationMatrix::MakeFromXZ(
         ToUE(View.target-View.eye),ToUE(View.up)).Rotator());

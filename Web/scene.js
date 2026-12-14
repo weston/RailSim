@@ -611,12 +611,21 @@ export async function createScene(canvas, core, catalog, progress, initial) {
     // In portrait the roof and the driver's legs used to take up most
     // of the image. Limit the vertical field on short rides.
     const driver = latest.shift?.trip && latest.view === 1;
-    const max = driver ? (latest.shift.code === 'E233' && width < height ? 0.36 : 0.52) : Infinity;
+    const commuter = driver && (latest.shift.code === 'E233' || latest.shift.code === 'E235');
+    // In portrait fit the whole left monitor between the phone edges.
+    const max = !driver
+      ? Infinity
+      : commuter
+        ? T.MathUtils.clamp((0.189 * height) / width, 0.423, 0.51)
+        : 0.52;
     const halfHeight = Math.min(max, (Math.tan((fov * Math.PI) / 360) / aspect) * (height / viewHeight));
     camera.fov = (360 * Math.atan(halfHeight)) / Math.PI;
     camera.updateProjectionMatrix();
     camera.projectionMatrix.elements[8] -= left / width;
     camera.projectionMatrix.elements[9] -= bottom / height;
+    // Leave space for the driving buttons when the phone turns sideways.
+    if (commuter && !bottom)
+      camera.projectionMatrix.elements[9] -= 0.148 * T.MathUtils.smoothstep(width / height, 1.65, 2.13);
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
 
     // Keep the shadow volume near the viewer, including when driving the return cab.

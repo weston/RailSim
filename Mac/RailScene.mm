@@ -141,7 +141,13 @@ static SCNMaterial* surface(Surface s,const Spec& paint) {
         if(role==Car::Coach && coach)car=coach.clone;
         else {
             Doors doors;
-            car=[self node:buildCar(s,role,{.doors=&doors})];
+            car=[self node:buildCar(s,role,{.doors=&doors,.movingHandle=true})];
+            if(s.suburban() && role!=Car::Coach){
+                SCNNode* handle=[self node:masterHandle(s)];
+                handle.name=@"MasterHandle";
+                handle.simdTransform=frameMatrix(handleFrame(s,Motion{},role==Car::Tail));
+                [car addChildNode:handle];
+            }
             for(int j=0;j<doorGroups(s,role);j++){
                 SCNNode* panel=[self node:doors[j]];
                 panel.name=@"Door";[car addChildNode:panel];
@@ -196,6 +202,8 @@ static SCNMaterial* surface(Surface s,const Spec& paint) {
             if([part.name isEqual:@"Wheel"])part.simdTransform=frameMatrix(train->gear[index][partIndex++].pose(run.position));
             if([part.name isEqual:@"Door"])
                 part.position=pos(doorPosition(train->spec,run.door,doorIndex++,roleOf(train->spec,index)));
+            if([part.name isEqual:@"MasterHandle"])
+                part.simdTransform=frameMatrix(handleFrame(train->spec,run,index!=0));
             if([part.name isEqual:@"Glass"])part.hidden=index==inside;
         }
     }

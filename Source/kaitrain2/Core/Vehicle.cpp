@@ -427,12 +427,15 @@ void cockpit(Model& m,const Spec& spec) {
         seat(m,-spec.nose()+spec.deskAdvance()+.073,meterOffset(spec));
         return;
     }
-    bool suburban=spec.series==Series::E233;
+    if(spec.suburban()){
+        suburbanCab(m,spec);
+        return;
+    }
     const bool upstairs=spec.series==Series::VSE || spec.series==Series::GSE;
     const bool touring=spec.scenic() || spec.series==Series::Sunrise || spec.series==Series::E259;
     double L=spec.nose(),rise=deskRise(spec);
     bool vintage=spec.series==Series::KiHa40 || spec.series==Series::JNR103 || spec.series==Series::JNR201 || spec.steam() || spec.series==Series::DD51;
-    Surface dash=suburban?Iron:spec.commuter()?Alloy:Console;
+    Surface dash=spec.commuter()?Alloy:Console;
     std::map<Surface,size_t> offsets;
     for(auto& entry:m.meshes)offsets[entry.first]=entry.second.vertices.size();
     auto raise=[&](){
@@ -443,7 +446,7 @@ void cockpit(Model& m,const Spec& spec) {
     };
     if(upstairs){
         m.box(Console,{-L+1.512,0,2.554},{.89,2.408,.351});
-    }else m.box(suburban?Zinc:Console,{-L+1.56,0,1.965},{.96,2.59,1.53});
+    }else m.box(Console,{-L+1.56,0,1.965},{.96,2.59,1.53});
     if(spec.category()==Group::Local || (touring && !upstairs)){
         // Exposed back of the driving desk as seen through the cab glass.
         double x=-L+2.049;
@@ -523,14 +526,14 @@ void cockpit(Model& m,const Spec& spec) {
         m.box(Rubber,{-L+.621,0,2.465},{.057,2.394,.072});
         m.box(Silver,{-L+.649,0,2.486},{.008,2.386,.009});
     }
-    if(!suburban)for(int k:{-1,1}){
+    for(int k:{-1,1}){
         double y=k>0 && meterOffset(spec)>.5?1.266:k*1.042;
         if(y>1.18)m.box(Alloy,{-L+.935,1.224,2.452},{.647,.306,.051});
         m.box(Seal,{-L+.8,y,2.502},{.32,.19,.08});
         m.tube(Iron,{-L+.8,y,2.53},{-L+.66,y,2.813},.023);
         m.tube(Rubber,{-L+.66,y-.102,2.813},{-L+.66,y+.102,2.813},.038);
     }
-    if(spec.category()==Group::Local && !suburban){
+    if(spec.category()==Group::Local){
         // Vented switch hood and turned-over edges to the instrument shelf.
         for(int k:{-1,1}){
             double y=k*.591;
@@ -549,13 +552,12 @@ void cockpit(Model& m,const Spec& spec) {
             }
         }
     }
-    if(!upstairs)seat(m,-L+.29,suburban?.56:0);
+    if(!upstairs)seat(m,-L+.29,0);
     else{
         m.box(Fabric,{-L-.25,.56,2.216},{.136,.486,.457});
         m.box(Rubber,{-L+.047,.56,2.135},{.456,.494,.124});
     }
     raise();
-    if(suburban)suburbanCab(m,spec);
 }
 void pantograph(Model& m,double roof){
     for(int i:{-1,1}){
@@ -668,6 +670,10 @@ Model buildPointer(const Spec& s){
     }
     m.box(RedLight,{0,0,.044},{.003,.008,.129});
     m.tube(Silver,{-.007,0,0},{.004,0,0},.014,18);
+    if(s.suburban())for(auto& entry:m.meshes)for(auto& p:entry.second.vertices){
+        p.y*=.785f;
+        p.z*=.785f;
+    }
     return m;
 }
 namespace {
@@ -1050,7 +1056,7 @@ void bogies(Model& m,const Spec& s,Model& trucks,Car role){
 }
 }
 Model buildCar(Spec spec,Car role,CarBuild options){
-    const auto [animatedWiper,seats,separateChairs,trucks,collector,oneWay,doors]=options;
+    const auto [animatedWiper,seats,separateChairs,trucks,collector,oneWay,doors,movingHandle]=options;
     if(seats)seats->clear();
     if(doors){
         *doors={};
@@ -1267,6 +1273,8 @@ Model buildCar(Spec spec,Car role,CarBuild options){
         }
     }
     sizeBody(m,spec);
+    if(driving && spec.suburban() && !movingHandle)
+        m.mount(masterHandle(spec),handleFrame(spec,Motion{},false));
     if(!spec.conventional())openWheelWells(m,spec);
     if(seats)for(auto& seat:*seats){
         seat.position.y*=spec.halfWidth()/1.65;
