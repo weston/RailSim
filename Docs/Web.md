@@ -6,7 +6,9 @@
 
 Start in Tokyo. **Drive to Yokohama** opens the cab. Tap **Go** once to start the train, or use the up arrow. **Stop**, Space or the down arrow holds the brake. At each station the train brakes for you. The return trip earns a second fare.
 
-After the first round trip, open **Trains** to choose a train or **Build** to add a station and track. Each ride earns ¥100. A full passive meter adds another ¥100 after 100 minutes on or off the device. Finishing a ride reopens the meter. Spending or reloading does not reset it.
+After the first round trip, select **Start**, pick a **Destination** one track away, then choose a train you own. Tap a station on the map to pick it, or tap a track to highlight it without changing the zoom. Each direction saves its own unfinished ride. **Build** adds a station and track. **Train shop** has more trains to buy.
+
+Each ride earns ¥100. A full passive meter adds another ¥100 after 100 minutes on or off the device. Finishing a ride reopens the meter. Spending or reloading does not reset it.
 
 Track costs ¥5 per route kilometre rounded up to the next ¥10. A new station is included. Tokyo to Omiya costs ¥150 for 30 km and Tokyo to Chiba costs ¥200 for 39 km. The starter track stays free. Short and full rides use the same map distance when building.
 

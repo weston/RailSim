@@ -81,6 +81,8 @@ export function checkRides(models) {
   assert.equal(other.s.cash, 100);
   assert.deepEqual(endpoints(game.line), ['Tokyo', 'Yokohama']);
   assert.equal(game.s.train, 'E233');
+  assert.equal(game.departures('Yokohama').length, 0);
+  assert.ok(!game.chooseJourney('Yokohama', 'Tokyo'));
   assert.deepEqual(game.offers, []);
   assert.ok(!game.swap() && !game.build(0) && !game.chooseTrain('N700S'));
   finish();
@@ -96,6 +98,33 @@ export function checkRides(models) {
   assert.equal(early.s.cash, 0);
   assert.equal(early.line.paid, 200);
   assert.ok(other.read(early.save()));
+  assert.deepEqual(
+    early.departures('Tokyo').map((d) => d.to),
+    ['Yokohama', 'Chiba'],
+  );
+  assert.deepEqual(
+    early.departures('Chiba').map((d) => d.to),
+    ['Tokyo'],
+  );
+  assert.ok(!early.chooseJourney('Chiba', 'Yokohama') && !early.chooseJourney('Tokyo', 'Osaka'));
+  assert.ok(early.chooseJourney('Chiba', 'Tokyo'));
+  const inbound = early.start();
+  early.update(inbound, { position: 51, speed: 10, view: 3, auto: true });
+  assert.ok(early.chooseJourney('Tokyo', 'Chiba'));
+  const outbound = early.start();
+  assert.equal(outbound.position, 0);
+  assert.ok(!early.update(inbound, { position: 400, speed: 87 }));
+  early.update(outbound, { position: 810, speed: 0, view: 1, auto: false });
+  assert.ok(other.read(early.save()));
+  assert.equal(other.start().position, 810);
+  assert.ok(other.chooseJourney('Chiba', 'Tokyo'));
+  const saved = other.start();
+  assert.deepEqual(saved, inbound);
+  other.update(saved, { position: distanceOf(3) * 1000, speed: 0 });
+  assert.equal(other.finish(saved, now), fare);
+  assert.equal(other.finish(saved, now), 0);
+  assert.deepEqual(other.start(), outbound);
+  assert.equal(other.s.cash, fare);
   finish();
   finish();
   assert.ok(game.buyTrain('N700S'));
@@ -185,6 +214,7 @@ export function checkRides(models) {
     (s) => (s.lines[1].id = 45),
     (s) => (s.lines[1].paid = 1),
     (s) => (s.lines[1].trip.speed = -1),
+    (s) => (s.lines[1].back = { ...s.lines[1].trip, position: 1e20 }),
     (s) => (s.lines[1].trip.running = 'false'),
     (s) => (s.lines[1].trip.platform = true),
     (s) => (s.lines[1].trip.train = 'Nonsense'),

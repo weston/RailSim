@@ -39,7 +39,8 @@ export function rideMap(canvas, book, select) {
     scale = 1,
     center = [139.7, 35.57],
     focus = null,
-    overview = false;
+    overview = false,
+    chooser = null;
   let stops = [],
     paths = [],
     hitBoxes = [],
@@ -57,7 +58,11 @@ export function rideMap(canvas, book, select) {
   const geo = ([x, y]) => [center[0] + (x - w * 0.5) / (scale * 0.82), center[1] - (y - h * 0.5) / scale];
   function fit() {
     if (!focus) return;
-    const points = overview ? book.s.lines.flatMap((l) => alignments[l.id]) : alignments[focus.id];
+    const points = chooser?.origin
+      ? book.departures(chooser.origin).flatMap((l) => alignments[l.id])
+      : overview
+        ? book.s.lines.flatMap((l) => alignments[l.id])
+        : alignments[focus.id];
     const xs = points.map((p) => p[0]),
       ys = points.map((p) => p[1]);
     const a = [Math.min(...xs), Math.min(...ys)],
@@ -329,6 +334,25 @@ export function rideMap(canvas, book, select) {
       reverse = first?.reverse ?? (!book.stations.has(focus.a) && book.stations.has(focus.b));
     paths = [];
     stops = [];
+    if (chooser) {
+      const from = chooser.origin;
+      const options = from ? book.departures(from) : book.s.lines;
+      const names = new Set();
+      for (const { id } of options) {
+        const p = alignments[id].map(xy);
+        paths.push({ p, id });
+        const { a, b } = routes[id];
+        names.add(a);
+        names.add(b);
+        line(p, '#08314055', 14);
+        line(p, '#073746', 10);
+        line(p, '#43f2bf', 6);
+      }
+      hitBoxes = [...names].map((name) => xy(cities[name]));
+      if (from) label(from, xy(cities[from]), 1, null);
+      for (const name of names) if (name !== from) label(name, xy(cities[name]), 2, null);
+      return;
+    }
     const ordered = new Map();
     for (const l of book.s.lines) {
       const r = routes[l.id];
@@ -408,10 +432,11 @@ export function rideMap(canvas, book, select) {
     if (!keep) fit();
     paint();
   }
-  function show(id, all = false, keep = false) {
+  function show(id, all = false, keep = false, pick = null) {
     opening?.remove();
     focus = routes[id];
     overview = all;
+    chooser = pick;
     if (canvas.clientWidth !== w || canvas.clientHeight !== h) return resize(keep);
     measure();
     if (!keep) fit();
@@ -456,7 +481,7 @@ export function rideMap(canvas, book, select) {
     for (const s of stops) {
       const b = s.rect;
       if (dist(s.p, p) < 23 || (b && p[0] >= b.x && p[0] <= b.x + b.w && p[1] >= b.y && p[1] <= b.y + b.h))
-        return s.id;
+        return { id: s.id, station: s.name };
     }
     let best = 17,
       id;
@@ -469,7 +494,7 @@ export function rideMap(canvas, book, select) {
         }
       }
     }
-    return id;
+    if (id != null) return { id };
   }
   function zoom(mult, p = [w / 2, h / 2]) {
     opening?.remove();
@@ -506,7 +531,7 @@ export function rideMap(canvas, book, select) {
   });
   canvas.addEventListener('pointerup', (e) => {
     const p = pointer(e);
-    if (drag && dist(drag.p, p) < 7 && drag.target != null) select(drag.target);
+    if (drag && dist(drag.p, p) < 7 && drag.target != null) select(drag.target.id, drag.target.station);
     drag = null;
     pins.delete(e.pointerId);
   });

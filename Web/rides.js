@@ -37,6 +37,16 @@ export function distanceOf(id, full = false) {
   return r.km < 70 ? 1.6 : r.km < 170 ? 2.24 : 2.88;
 }
 const track = (id, reverse = false) => ({ id, reverse, rides: 0 });
+// Both directions can be in progress. Choosing the opposite direction
+// parks the old checkpoint without finishing it or awarding a fare.
+function turn(l) {
+  l.reverse = !l.reverse;
+  const { trip, back } = l;
+  if (back) l.trip = back;
+  else delete l.trip;
+  if (trip) l.back = trip;
+  else delete l.back;
+}
 const natural = (x) => Number.isSafeInteger(x) && x >= 0;
 const object = (x) => x && typeof x === 'object' && !Array.isArray(x);
 const joins = (stations, r) => r.id === winterLine || stations.has(r.a) || stations.has(r.b);
@@ -100,8 +110,8 @@ function valid(s, models) {
     earned += l.rides * fare;
     if (l.paid !== undefined && l.paid !== trackPrice(r) && !(test && l.paid === 0)) return false;
     spent += l.paid ?? oldPrice(r);
-    if (l.trip !== undefined) {
-      const p = l.trip;
+    for (const p of [l.trip, l.back]) {
+      if (p === undefined) continue;
       if (
         !object(p) ||
         typeof p.full !== 'boolean' ||
@@ -235,6 +245,21 @@ export class Rides {
     this.s.route = id;
     return true;
   }
+  departures(from) {
+    const options = [];
+    for (const line of this.s.lines) {
+      const [a, b] = endpoints(line);
+      if (a === from) options.push({ id: line.id, to: b, trip: line.trip });
+      else if (b === from && this.shops) options.push({ id: line.id, to: a, trip: line.back });
+    }
+    return options;
+  }
+  chooseJourney(from, to) {
+    const next = this.departures(from).find((d) => d.to === to);
+    if (!next || !this.chooseLine(next.id)) return false;
+    if (endpoints(this.line)[0] !== from) turn(this.line);
+    return true;
+  }
   chooseTrain(code) {
     if (!this.s.trains.includes(code)) return false;
     this.s.train = code;
@@ -242,7 +267,7 @@ export class Rides {
   }
   swap() {
     if (!this.shops || this.line.trip) return false;
-    this.line.reverse = !this.line.reverse;
+    turn(this.line);
     return true;
   }
   // Each line keeps its place. A child can leave, try another one, even
@@ -289,8 +314,8 @@ export class Rides {
     if (this.s.passive === passiveLimit) this.s.stamp = now;
     this.s.passive = 0;
     l.rides++;
-    l.reverse = !l.reverse;
     delete l.trip;
+    turn(l);
     return fare;
   }
   save() {
@@ -303,7 +328,7 @@ export class Rides {
       if (apply) {
         // Previous releases could save a seat or a walk on the platform.
         // Keep every line's position, braking command and purchases.
-        for (const { trip } of s.lines) {
+        for (const trip of s.lines.flatMap((l) => [l.trip, l.back])) {
           if (!trip) continue;
           if (!rideViews.includes(trip.view)) trip.view = trip.view === 4 ? 3 : 1;
           delete trip.platform;

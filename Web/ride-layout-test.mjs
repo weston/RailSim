@@ -86,6 +86,26 @@ export async function rideLayout(browser, url, engine) {
     await p.waitForTimeout(120);
     assert.equal(await p.evaluate(() => JSON.parse(localStorage['DreamRail.Rides.v1']).route), 1);
     assert.deepEqual(await p.evaluate(() => window.projection), projection);
+    await home('start');
+    assert.equal(await p.locator('[data-ride^="from:"]').count(), 3);
+    await home('from:Chiba');
+    assert.equal(await p.locator('[data-ride^="to:"]').count(), 1);
+    await home('to:Tokyo');
+    const own = p.locator('#rr-modal .rr-model');
+    assert.equal(await own.count(), 2);
+    assert.equal(await p.locator('#rr-modal select, [data-ride="train:N700S"]').count(), 0);
+    await home('train:E233');
+    const selected = await p.evaluate(() => JSON.parse(localStorage['DreamRail.Rides.v1']));
+    assert.equal(selected.route, 3);
+    assert.ok(selected.lines[1].reverse);
+    assert.equal(selected.train, 'E233');
+    assert.equal(selected.cash, 800);
+    await home('start');
+    await home('from:Tokyo');
+    assert.equal(await p.locator('[data-ride^="to:"]').count(), 2);
+    await home('to:Yokohama');
+    await home('train:C11');
+    assert.match(await p.locator('#rr-main').innerText(), /C11/);
     await home('tracks');
     const sizes = [
       [320, 568],

@@ -520,13 +520,98 @@
 #rr-modal::backdrop {
   background: #051d2cd9;
 }
-#rr-modal[data-view='trains'] {
+#rr-modal:is([data-view='trains'], [data-view='pickTrain']) {
   width: min(960px, 95vw);
   overflow: hidden;
 }
-#rr-modal[data-view='trains'][open] {
+#rr-modal:is([data-view='trains'], [data-view='pickTrain'])[open] {
   display: flex;
   flex-direction: column;
+}
+#rr-modal[data-view='pickTrain'] {
+  width: min(740px, 95vw);
+}
+#rr-modal[data-view='pickTrain'] .rr-shelf {
+  grid-template-columns: repeat(auto-fit, minmax(min(175px, 100%), 1fr));
+}
+#rr-modal[data-view='pickTrain'] .rr-model:only-child {
+  width: min(100%, 400px);
+  justify-self: center;
+}
+#rr-modal[data-view='pickTrain'] .rr-model:only-child img {
+  height: min(32vh, 222px);
+}
+#rides[data-page='destination'] #rr-actions {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+#rides[data-page='destination'] #rr-actions button {
+  gap: 6px;
+  padding-inline: 4px;
+  justify-content: center;
+  font-size: clamp(14px, 3.6vw, 17px);
+  min-height: 48px;
+}
+.rr-place > span {
+  flex: 1;
+}
+.rr-place > span small {
+  display: inline;
+  letter-spacing: 0.06em;
+}
+.rr-place > small {
+  text-align: right;
+  margin: 0;
+}
+.rr-place > svg {
+  width: 18px;
+}
+.rr-dot {
+  width: 17px;
+  height: 17px;
+  border: 4px solid #07566a;
+  border-radius: 50%;
+  background: #f7fffa;
+}
+#rides[data-page='destination'] .rr-dot {
+  background: #ffcd55;
+  border-color: #87582e;
+}
+.rr-book {
+  grid-template-rows: auto auto minmax(110px, 1fr);
+  grid-auto-rows: auto;
+  gap: clamp(10px, 1.6vh, 20px);
+}
+.rr-book .rr-stations {
+  gap: 9px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.rr-city {
+  justify-content: space-between;
+  gap: 3px;
+  white-space: normal;
+  text-align: left;
+  min-height: 70px;
+  padding: 8px 12px;
+  color: var(--rr-ink);
+  background: #e3f4f0;
+  box-shadow: inset 0 0 0 1.5px #589e964d;
+}
+.rr-city:last-child {
+  background: #fff2c9;
+  box-shadow: inset 0 0 0 1.5px #a7822440;
+}
+.rr-city small {
+  letter-spacing: 0;
+  font-size: 13px;
+}
+.rr-city b {
+  font-size: clamp(17px, 1.65vw, 25px);
+  letter-spacing: -0.6px;
+}
+.rr-city svg {
+  width: 19px;
+  color: #395c61;
 }
 #rr-modal .rr-heading {
   margin-bottom: 14px;
@@ -973,6 +1058,83 @@
 @media (prefers-reduced-motion: reduce) {
   .rr-meter i {
     transition: none;
+  }
+}
+
+@media (max-width: 760px) and (orientation: portrait),
+  (max-aspect-ratio: 4/5),
+  (orientation: landscape) and (max-height: 660px) {
+  .rr-ticket.rr-book {
+    grid-template-rows: auto minmax(80px, min(21svh, 200px));
+    --stops: 58px;
+  }
+  .rr-book .rr-city {
+    height: var(--stops);
+    min-height: 0;
+    padding: 6px 10px;
+    border-radius: 13px;
+  }
+  .rr-book .rr-stations {
+    gap: 7px;
+  }
+  .rr-book .rr-city b {
+    font-size: clamp(16px, 4.4vw, 21px);
+    letter-spacing: -0.45px;
+  }
+  .rr-book .rr-city small {
+    font-size: 12px;
+    font-weight: 680;
+  }
+  .rr-book .rr-heading {
+    top: calc(var(--stops) + 20px);
+    right: 9px;
+  }
+}
+@media (max-width: 385px),
+  (max-height: 735px) and (orientation: portrait),
+  (orientation: landscape) and (max-height: 660px) {
+  .rr-ticket.rr-book {
+    grid-template-rows: auto minmax(70px, 16svh);
+    --stops: 50px;
+  }
+  .rr-book .rr-city {
+    padding: 4px 7px;
+    gap: 2px;
+  }
+  .rr-book .rr-city svg {
+    width: 15px;
+  }
+  .rr-book .rr-city b {
+    font-size: 16px;
+  }
+  .rr-book .rr-heading {
+    top: calc(var(--stops) + 14px);
+  }
+  .rr-place > span small {
+    display: none;
+  }
+}
+@media (orientation: landscape) and (max-height: 660px) {
+  .rr-ticket.rr-book {
+    grid-template-rows: auto minmax(46px, 1fr);
+  }
+  .rr-book .rr-heading strong {
+    font-size: 12px;
+    padding: 3px 7px;
+  }
+  #rr-modal[data-view='pickTrain'] .rr-model:only-child img {
+    height: 26vh;
+  }
+}
+@media (max-height: 350px) and (orientation: landscape) {
+  .rr-book .rr-heading {
+    display: none;
+  }
+  .rr-ticket.rr-book {
+    gap: 6px;
+  }
+  .rr-book .rr-city b {
+    font-size: 15px;
   }
 }
 
