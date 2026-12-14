@@ -16,6 +16,7 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 * **Front**, **Side** and **Back** jump to different angles. Drag the slider to see each car. Try the last car of Seven Stars at night.
 * **Door** opens the entrance. Tap again to close it. On the seven commuter and subway models, move to any car to see the double doors slide apart. The Ginza Line has three pairs on the platform side of each car. The other six have four.
 * **Wheels** runs and pauses the moving parts. On streamlined trains a cutaway shows the wheels behind the outer cover.
+* The sides of all 15 Shinkansen and eight city and local trains carry car numbers and destination boards. Look for **横浜 / YOKOHAMA** on the outbound shuttle and **東京 / TOKYO** on the way back. Service names and vehicle codes are for the game. You can run any train on any line.
 * The viewer uses the same vehicle geometry and moving parts as a ride. It loads on demand, on a straight section of track with studio lighting, without loading a route or starting the train.
 
 ## Shinkansen lengths

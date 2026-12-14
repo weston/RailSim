@@ -467,6 +467,11 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             }
             item.set("entries",openings);
         }
+        if(!s.conventional() || s.series==Series::KiHa40){
+            // The entry on the bi-level coach is nearer the gangway.
+            const double d=role!=Car::Coach?-s.door():s.splitLevel()?1.15:1.6;
+            item.set("doorCenter",role==Car::Tail?d-s.length():-d);
+        }
         if(i==0&&s.steam())item.set("driverRadius",steamLayout(s.series).radius);
         if(splitTrucks){
             item.set("axles",int(gear.size()));

@@ -5,6 +5,7 @@ import { highlands, horizon } from './horizon.js';
 import { rollingStock } from './finish.js';
 import { rainGlass, installWiper } from './rain.js';
 import { commuterSigns } from './commuter.js';
+import { carriageSigns } from './side-boards.js';
 import { paintPanel } from './instruments.js';
 import { exhaust } from './exhaust.js';
 import { streaming } from './stream.js';
@@ -357,7 +358,15 @@ export async function createScene(canvas, core, catalog, progress, initial) {
     for (const [carIndex, car] of core.assemble(slot).entries()) {
       const body = batches.piece(car.body, carIndex);
       group.add(body);
-      coaches.push({ body, anchors: car.seats, chairs: car.chairs, width: car.width, length });
+      coaches.push({
+        body,
+        anchors: car.seats,
+        chairs: car.chairs,
+        width: car.width,
+        length,
+        entries: car.entries,
+        doorCenter: car.doorCenter,
+      });
       nodes.push(body);
       glass.push(
         body.children
@@ -381,9 +390,14 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       }
     }
     const currentStop = () =>
-      sign && latest.shift?.trip ? (scenicService ? latest.shift.origin : latest.shift.destination) : null;
+      (sign || entry.family === 0) && latest.shift?.trip
+        ? scenicService
+          ? latest.shift.origin
+          : latest.shift.destination
+        : null;
     const destination = currentStop();
-    if (destination) commuterSigns(coaches, entry.code, destination, local, sign);
+    if (destination && sign) commuterSigns(coaches, entry.code, destination, local, sign);
+    const signs = destination && carriageSigns(group, coaches, entry.code, destination, local);
     for (const node of nodes) node.matrixAutoUpdate = false;
     batches.finish();
     const focus = new T.Vector3();
@@ -450,6 +464,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
         }
         rain.windows(glass, frames[0], wiper, spec.nose / 100);
         batches.update();
+        signs?.();
         chairsLOD?.update(eye, frames[0], compact, latest);
         const { shift, trains, active, seatCar, seatIndex } = latest;
         const count = shift ? (slot === 0 ? flow.onboard : shift.loads?.[slot - 1]) : trains[slot - 1]?.load;

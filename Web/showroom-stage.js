@@ -4,6 +4,7 @@ import * as T from 'three';
 import { coachBatches } from './coach.js';
 import { railGeometry } from './sculpt.js';
 import { commuterSigns } from './commuter.js';
+import { carriageSigns } from './side-boards.js';
 import { rollingStock } from './finish.js';
 
 // Long diffusers trace the curvature of the bodywork. The environment is
@@ -218,7 +219,13 @@ export function displayTrack(canvas, core, index, entry, destination) {
       train.add(shell);
       nodes.push(shell);
       if (car.trucks) shell.add(shape(car.trucks));
-      coaches.push({ body: shell, length: body });
+      coaches.push({
+        body: shell,
+        length: body,
+        width: car.width,
+        entries: car.entries,
+        doorCenter: car.doorCenter,
+      });
       stock.contact(shell, body);
       for (const part of car.parts) {
         const piece = batches.piece(part, i, shell);
@@ -226,11 +233,10 @@ export function displayTrack(canvas, core, index, entry, destination) {
         nodes.push(piece);
       }
     }
-    if (cars[0].sign) {
-      const signs = [];
-      commuterSigns(coaches, series, destination, signs, cars[0].sign);
-      for (const item of signs) trash.add(item);
-    }
+    const signs = [];
+    if (cars[0].sign) commuterSigns(coaches, series, destination, signs, cars[0].sign);
+    const updateSigns = carriageSigns(train, coaches, series, destination, signs);
+    for (const item of signs) trash.add(item);
     for (const obj of nodes) obj.matrixAutoUpdate = false;
     batches.finish();
     const hatch = cars[0].trucks && wheelHatch(coaches[0].body, inset, trash);
@@ -264,6 +270,7 @@ export function displayTrack(canvas, core, index, entry, destination) {
         lastDistance = distance;
         lastDoor = door;
         batches.update();
+        updateSigns?.();
         renderer.shadowMap.needsUpdate = true;
       }
       const size = Math.min(25, Math.max(12, span * 0.74));
