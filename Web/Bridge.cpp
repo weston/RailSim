@@ -416,7 +416,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             }else moving.set(index++,mesh(part.mesh(),true));
         }
         auto& seats=train.seats[int(role)];
-        const bool chairs=!shop && !s.commuter() && !(s.splitLevel() && role==Car::Coach);
+        const bool chairs=!shop && !s.commuter() && !hasDecks(s,role);
         // Only lift the skirt for the front bogie in the inspection view.
         const bool splitTrucks=factory || (shop && !i && s.bogieInset()>3.2 && !s.steam());
         Model trucks;

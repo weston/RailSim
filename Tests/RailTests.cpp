@@ -23,6 +23,8 @@ static void checkShortRides(){
     assert(profile(Series::E7).speed==275 && profile(Series::EH500).speed==110);
     assert(ridePreset(Series::N700S).cars==16 && ridePreset(Series::E5).cars==10);
     assert(ridePreset(Series::E6).cars==7 && ridePreset(Series::Jet500).cars==8);
+    assert(ridePreset(Series::Bullet300).cars==16 && ridePreset(Series::Bullet300).speedKmh==270);
+    assert(ridePreset(Series::MaxE1).cars==12 && ridePreset(Series::MaxE1).speedKmh==240);
     for(int i=0;i<fleetSize;++i){
         auto s=ridePreset(Series(i));
         auto batch=preset(Series(i));
@@ -245,7 +247,7 @@ static void checkInstruments(){
                     dial++;
                 }else if(v.v<146./512.){
                     screens[int(v.u*4)]++;
-                    assert(v.nx<-.72 && v.nz>.04 && v.z<2.9 && v.x>eye.x);
+                    assert(v.nx<-.72 && v.nz>.04 && v.z<2.9+deskRise(s) && v.x>eye.x);
                     assert(v.u<.25?v.ny<-.03:v.ny>.03);
                 }
             }
@@ -254,7 +256,7 @@ static void checkInstruments(){
             assert((center*(1./dial)-nominal).norm()<.0001);
         }
     }
-    assert(modern==12);
+    assert(modern==14);
     Model card;
     card.decal(Crown,{0,0,1},{0,0,0},{0,1,0},{0,1,1},0,0,1,1);
     auto& pts=card.meshes.at(Crown).vertices;

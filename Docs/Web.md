@@ -76,7 +76,7 @@ While you ride a company train, **Drive** takes control and **Auto** hands it ba
 | Driver, seat, chase, trackside, walk | 1 through 5 |
 | Fly beside the train | 6, WASD to move, arrows ↑ and ↓ to change height |
 | Open and exit photo mode | Camera button, P or Escape to exit |
-| Change decks on a 100, E4 or 285 | Repeat 2 |
+| Change decks on a 100, E1, E4 or 285 | Repeat 2 |
 | Power, brake, horn | Hold ↑, ↓ or H |
 | Switch driver | A outside walking mode |
 | Return to the test station | R on the test track |
@@ -101,7 +101,7 @@ The camera icon at the top opens **Photo mode** and pauses the trip. Drag the sc
 
 ![Driving the N700S in rain in WebKit](Captures/N700S-rain.jpg)
 
-The cab shows speed, acceleration, the current speed limit and the passenger or freight load. All 15 Shinkansen have moving windscreen wipers that clear a matching path in rain. Light graphics retains the window droplets, ground contact shadows and analog speedometer, and skips local reflection captures, refraction and directional shadow maps.
+The cab shows speed, acceleration, the current speed limit and the passenger or freight load. All 17 Shinkansen have moving windscreen wipers that clear a matching path in rain. Light graphics retains the window droplets, ground contact shadows and analog speedometer, and skips local reflection captures, refraction and directional shadow maps.
 
 ### Saves
 

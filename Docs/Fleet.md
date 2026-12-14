@@ -18,7 +18,7 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 * **Door** opens the entrance. Tap again to close it. On the seven commuter and subway models, move to any car to see the double doors slide apart. The Ginza Line has three pairs on the platform side of each car. The other six have four.
 * Try **Door** on car 4 of the E4 Max. Look for the blue service cabinet, 1F and 2F plates and stairs on each side. You can inspect every car on the Shinkansen, KiHa 40, commuter and express trains and self-propelled sleepers. Steam engines, freight trains and Seven Stars show the locomotive entrance. The stairs are model details. Boarding in the company game is still at the first car.
 * **Wheels** runs and pauses the moving parts. On streamlined trains a cutaway shows the wheels behind the outer cover.
-* The sides of all 15 Shinkansen and eight city and local trains carry car numbers and destination boards. Look for **横浜 / YOKOHAMA** on the outbound shuttle and **東京 / TOKYO** on the way back. Service names and vehicle codes are for the game. You can run any train on any line.
+* The sides of all 17 Shinkansen and eight city and local trains carry car numbers and destination boards. Look for **横浜 / YOKOHAMA** on the outbound shuttle and **東京 / TOKYO** on the way back. Service names and vehicle codes are for the game. You can run any train on any line.
 * The viewer uses the same vehicle geometry and moving parts as a ride. It loads on demand, on a straight section of track with studio lighting, without loading a route or starting the train.
 
 ### What to look for under the train
@@ -47,8 +47,8 @@ The train shop and collection show how many cars each Shinkansen has. Short and 
 
 | Cars | Models in the default game |
 | ---: | --- |
-| 16 | [N700S](https://jr-central.co.jp/news/release/_pdf/000036551.pdf), 100, 700 |
-| 12 | [E7](https://www.jreast.co.jp/train/shinkan/e7.html), 0 |
+| 16 | [N700S](https://jr-central.co.jp/news/release/_pdf/000036551.pdf), 100, [300](https://www.westjr.co.jp/press/article/2011/10/page_921.html), 700 |
+| 12 | [E7](https://www.jreast.co.jp/train/shinkan/e7.html), 0, [E1 Max](https://sonicrailgarden.sakura.ne.jp/seat_e1.html) |
 | 10 | [E5](https://www.jreast.co.jp/train/shinkan/e5.html), E2, 200 |
 | 8 | [500 Kodama](https://www.jr-odekake.net/train/500/), E4 Max |
 | 7 | [E6](https://www.jreast.co.jp/train/shinkan/e6.html), E3, E8, [923 Doctor Yellow](https://www.jr-odekake.net/navi/the_last_run/project-t5/) |
@@ -85,7 +85,7 @@ These are original interpretations adapted to one fictional line. The names belo
 | 4 | [923 Doctor Yellow](../Art/Fleet/923.jpg) | Yellow inspection train with roof pods and fewer passenger windows | [923 photo](https://commons.wikimedia.org/wiki/File:Type923-T4.jpg) |
 | 5 | [0 Series Hikari](../Art/Fleet/0.jpg) | Rounded nose cover, circular lights and analog cab | [0 Series photo](https://commons.wikimedia.org/wiki/File:Shinkansen_Series0_R67_JNRcolor.jpg) |
 | 6 | [500 Series Kodama](../Art/Fleet/500.jpg) | Long silver taper, rounded sections and dark canopy | [500 Series photo](https://commons.wikimedia.org/wiki/File:JRW-500-nozomi.jpg) |
-| 7 | [E4 Max](../Art/Fleet/E4.jpg) | High shoulder, pink waist and double-deck center coach | [E4 photo](https://commons.wikimedia.org/wiki/File:Series-E4-P20.jpg) |
+| 7 | [E4 Max](../Art/Fleet/E4.jpg) | High shoulder, pink waist and two levels in every car | [E4 photo](https://commons.wikimedia.org/wiki/File:Series-E4-P20.jpg) |
 | 8 | [E235 Yamanote](../Art/Fleet/E235.jpg) | Green door panels, dot pattern, benches and hanging straps | [JR East E235](https://www.jreast.co.jp/train/local/e235.html) |
 | 9 | [E233 Chuo](../Art/Fleet/E233.jpg) | Orange bands, angled windshield and twin lamp pairs | [JR East E233](https://www.jreast.co.jp/train/local/e233.html) |
 | 10 | [E259 Narita](../Art/Fleet/E259.jpg) | Raised airport cab, split dark gangway, stacked lights and red roof stripe | [E259 photo](https://commons.wikimedia.org/wiki/File:Series-E259_NE018.jpg) |
@@ -94,7 +94,7 @@ These are original interpretations adapted to one fictional line. The names belo
 
 ### Expanded roster
 
-The six tabs now hold 48 trains, including the existing KiHa 40 in City & local. Numbers in the first column are stable save IDs. Click a name for a rendered preview.
+The six tabs now hold 50 trains, including the existing KiHa 40 in City & local. Numbers in the first column are stable save IDs. Click a name for a rendered preview.
 
 | ID | Shinkansen | Detail |
 | ---: | --- | --- |
@@ -105,6 +105,10 @@ The six tabs now hold 48 trains, including the existing KiHa 40 in City & local.
 | 17 | [E8 Tsubasa](../Art/Fleet/E8.jpg) | Long violet upper shell and orange sweep |
 | 18 | [E3 Tsubasa](../Art/Fleet/E3.jpg) | Shorter rise, curved white lower face |
 | 19 | [E2 Asama](../Art/Fleet/E2.jpg) | Rounded blue shoulders and pink belt |
+| 48 | [300 Series Nozomi](../Art/Fleet/300.jpg) | Long white wedge, twin navy stripes, horizontal lamp band and paired wipers |
+| 49 | [E1 Max](../Art/Fleet/E1.jpg) | Original silver and turquoise finish, raised blue-grey cab and two levels in every car |
+
+Try the **300 Series** and the **E1 Max** on the same route. Compare the [300's low wedge](https://kanorail.com/TEC/300kei.htm) at 270 km/h with the [earlier of the two E1 paint schemes](https://www.uraken.net/rail/alltrain/uratetsu-e1.html) at 240 km/h. In **3D**, choose **Door** on either Max. You can see the twin stairways even behind the cab. The game uses a common four-across layout for both decks. The [real E1](https://sonicrailgarden.sakura.ne.jp/seat_e1.html) included several different seating arrangements.
 
 The historical trains draw on the [Shinkansen design timeline](https://www.jttri.or.jp/members2/semi/tanaka.pdf#page=15). All use the shared fictional line, including the narrower bodies.
 
@@ -181,7 +185,7 @@ Look down on [Shiki-shima](https://railf.jp/news/2017/05/02/163000.html) in Fly 
 
 ## Things to try
 
-* **Ride both levels.** On the 100 Series, E4 and 285, use at least three cars to include a double-deck coach. Board and press **2** repeatedly for the upper deck, lower deck and lead car. Mac buttons show the next available view. The deck views are seated perspectives. Walking remains in the lead car.
+* **Ride both levels.** On the 100 Series, E1, E4 and 285, use at least three cars to select a middle coach. Board and press **2** repeatedly for the upper deck, lower deck and lead car. Mac buttons show the next available view. The deck views are seated perspectives. Walking remains in the lead car.
 * **Walk the commuter aisle in the Mac game.** Board the E235 through the first platform-side doorway and turn around to see the benches and grab loops. The other doors on that side open and close with it. Walking across the platform threshold is supported at the first doorway.
 * **Compare acceleration.** Use Auto from the station in the KiHa 40 and then the N700S. Mass, tractive effort and power vary. The short line limits peak speed.
 * **Keep an older train.** Version 1 files load into the E5 profile with the previous paint and dimensions. Upgrading a file on disk requires explicitly saving that slot.

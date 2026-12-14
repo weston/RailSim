@@ -415,7 +415,7 @@ static void checkPassengerDoors(const Spec& s){
         Doors leaves;
         Seating seats;
         auto fixed=buildCar(s,role,{.seats=&seats,.doors=&leaves});
-        const bool deck=s.splitLevel() && role==Car::Coach;
+        const bool deck=s.maxSeries() || (s.splitLevel() && role==Car::Coach);
         int count=s.conventional() || deck?2:1;
         assert(doorGroups(s,role)==count);
         size_t all=fixed.triangles();
@@ -459,7 +459,7 @@ static void checkPassengerDoors(const Spec& s){
         }
         assert(all==buildCar(s,role).triangles());
         if(deck && s.series!=Series::Sunrise){
-            assert(int(seats.size())==splitRows(s)*8);
+            assert(int(seats.size())==splitRows(s,role==Car::Coach?0.:s.nose())*8);
             for(auto& p:seats)assert(p.position.x< -deckEnd && p.position.x>deckEnd-s.length());
         }
     }
@@ -483,10 +483,11 @@ static void checkFleet(){
         "Kintetsu 80000 Series Hinotori","Kintetsu 50000 Series Shimakaze","Tobu N100 Series Spacia X",
         "Seibu 001 Series Laview","Keisei AE Series Skyliner","JR E261 Series Saphir Odoriko",
         "Seven Stars in Kyushu","Train Suite Shiki-shima","Twilight Express Mizukaze","EF210 Momotaro",
-        "EH500 Kintaro","DD51 Diesel Locomotive","M250 Series Super Rail Cargo"};
+        "EH500 Kintaro","DD51 Diesel Locomotive","M250 Series Super Rail Cargo",
+        "300 Series Nozomi","E1 Max"};
     static_assert(sizeof(cases)/sizeof(*cases)==fleetSize);
     Studio gallery;assert(gallery.begin());
-    gallery.next(-1);assert(gallery.game.train.series==Series::M250);
+    gallery.next(-1);assert(gallery.game.train.series==Series::MaxE1);
     gallery.next(1);assert(gallery.game.train==Spec{});
     std::set<size_t> unique;
     std::array<int,6> families{};
@@ -524,7 +525,10 @@ static void checkFleet(){
                 // Half the 1.26 m clear opening plus an adult shoulder.
                 assert(a.position.x<=variation.door()-.89 && a.position.x>-variation.length());
                 assert(std::abs(a.position.y)<variation.halfWidth() && std::abs(a.position.y)>.29);
-                assert(a.position.z>1.7 && a.position.z<1.81);
+                if(variation.maxSeries()){
+                    assert(a.position.x<-deckStart(variation.nose())-deckEnd && a.position.x>deckEnd-variation.length());
+                    assert(std::abs(a.position.z-1.2355)<.001 || std::abs(a.position.z-2.9565)<.001);
+                }else assert(a.position.z>1.7 && a.position.z<1.81);
             }
             if(cm==s.noseCm){
                 size_t hash=0;
@@ -649,9 +653,9 @@ static void checkFleet(){
         std::cout<<s.type().code<<"  "<<s.length()<<" m  design, mesh and ride passed\n";
     }
     assert(unique.size()==fleetSize);
-    assert((families==std::array<int,6>{15,7,8,10,4,4}));
+    assert((families==std::array<int,6>{17,7,8,10,4,4}));
     assert(ai.interpret("Blue C62 with two cars",{}).spec.series==Series::C62);
-    for(int n:{87,100,103,200,201,205,285,400,500}){
+    for(int n:{87,100,103,200,201,205,285,300,400,500}){
         auto proposal=ai.interpret("go "+std::to_string(n)+" km/h",{});
         assert(proposal && proposal.spec.series==Series::E5 && proposal.spec.speedKmh==n);
     }

@@ -251,7 +251,10 @@ export async function rideSpeeds(page, engine) {
         let start = 0;
         for (const [j, car] of display.cars.entries()) {
           const rear = j === display.cars.length - 1;
-          const two = expected.family !== 0 || (j > 0 && !rear && ['100', 'E4'].includes(expected.code));
+          const two =
+            expected.family !== 0 ||
+            ['E1', 'E4'].includes(expected.code) ||
+            (j > 0 && !rear && expected.code === '100');
           if (car.singleDoors.length !== (two ? 2 : 1)) throw Error('Missing entry on ' + expected.code);
           for (const [i, d] of car.singleDoors.entries()) {
             const index = start + (5 + i) * 16 + 12;
@@ -278,7 +281,7 @@ export async function rideSpeeds(page, engine) {
       )
         throw Error('Showroom changed a parked ' + m.code);
       const hauled = (m.freight && m.code !== 'M250') || m.code === 'Stars' || m.family === 1;
-      const rearPanels = m.freight ? 0 : m.family === 0 ? 1 : 2;
+      const rearPanels = m.freight ? 0 : m.family === 0 && !['E1', 'E4'].includes(m.code) ? 1 : 2;
       const handle = m.code === 'E233' || m.code === 'E235';
       if (cars.at(-1).parts.length !== (hauled ? 4 : 5 + rearPanels + Number(handle)))
         throw Error('Unexpected equipment on the final wagon of ' + m.code);
@@ -323,13 +326,13 @@ export async function rideSpeeds(page, engine) {
       return { code: m.code, peak, limit: m.speed, resumed, seconds, paid: book.finish(run.trip) };
     });
   });
-  assert.equal(results.length, 48);
+  assert.equal(results.length, 50);
   for (const r of results) {
     assert.ok(r.peak <= r.limit + 0.001 && Math.round(r.peak) === r.limit, JSON.stringify(r));
     assert.ok(r.resumed && r.paid === 100 && r.seconds < 170, JSON.stringify(r));
   }
   console.log(
     engine,
-    'all 48 formations, independent showroom poses, speed limits, distance integration, resume and station stops passed',
+    'all 50 formations, independent showroom poses, speed limits, distance integration, resume and station stops passed',
   );
 }

@@ -25,9 +25,9 @@ All rail vehicles, buildings, track and landscape geometry are original procedur
 
 The original Aobane test sign and Midori Line signs for Aobane and Hinode use macOS system text drawing. Run Scripts/Sign.swift with Swift on macOS, passing Aobane, Midori or Hinode as the first argument to regenerate that PNG. No font files are bundled.
 
-`Art/Fleet` contains 48 original WebGL game captures. [Model reference photographs](../Docs/Fleet.md) were used for visual comparison only. No reference photographs, operator logos or third-party train models are distributed.
+`Art/Fleet` contains 50 original WebGL game captures. [Model reference photographs](../Docs/Fleet.md) were used for visual comparison only. No reference photographs, operator logos or third-party train models are distributed.
 
-The expanded gallery uses the same original geometry and capture pipeline. The [fleet guide](../Docs/Fleet.md) links to design and photography references. The 35 additions use no downloaded train meshes, liveries, operator logos or sounds. Reference photographs are excluded from the app.
+The expanded gallery uses the same original geometry and capture pipeline. The [fleet guide](../Docs/Fleet.md) links to design and photography references. The 37 additions use no downloaded train meshes, liveries, operator logos or sounds. Reference photographs are excluded from the app.
 
 The Japan map uses Natural Earth [1:10m country boundaries](https://naturalearth.s3.amazonaws.com/10m_cultural/ne_10m_admin_0_countries.zip) and [shaded relief](https://naturalearth.s3.amazonaws.com/10m_raster/SR_HR.zip). Both datasets are [public domain](https://www.naturalearthdata.com/about/terms-of-use/). Web/coast.js contains reduced coastline rings and Art/Japan.jpg contains a georeferenced crop. [Rebuild instructions and operator references](../Docs/Japan.md) accompany the campaign.
 
@@ -56,6 +56,8 @@ The older commuter and diesel desks draw on [Kuha 103-235](https://commons.wikim
 The newer Shinkansen consoles draw on views of the [E5 driving desk](https://f.hatena.ne.jp/iwase_akihiko/20090619192645), [500 Series at Kyoto Railway Museum](https://2nd-train.net/topicsphotos/id/100448/) and [N700S open day](https://jr-central.co.jp/news/release/_pdf/000040848.pdf#page=2). All shapes, switch layouts and gauges are original to the game. The photographs are reference material only.
 
 ## Double-deck entrances
+
+The 300 Series wedge, lamp bridge and paint are based on [photos of several production trains](https://kanorail.com/TEC/300kei.htm). For the E1, see [the two paint schemes](https://www.uraken.net/rail/alltrain/uratetsu-e1.html), [the preserved cab at Omiya](https://news.mynavi.jp/article/20180314-600369/) and [the original interior](https://sonicrailgarden.sakura.ne.jp/seat_e1.html). These are visual references only.
 
 The centre cabinet, yellow rails and two stairways on the E4 are adapted from [Sonic Rail Garden’s E4 deck photos](https://sonicrailgarden.sakura.ne.jp/seat_e4.html). The 100 Series and Sunrise double-deck vestibules use this game layout with their own finishes. All parts are generated in code. No photos are included.
 

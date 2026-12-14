@@ -37,7 +37,8 @@ Livery scheme(Series id){
         case Series::Mogul:case Series::Consolidation:return {Iron,Body,Body,Stripe,Body};
         case Series::DD51:case Series::EF210:case Series::EH500:case Series::M250:return {Body,Paint,Paint,Stripe,Body};
         case Series::Bullet100:case Series::Bullet200:return {Body,Paint,Body,Stripe,Paint};
-        case Series::Bullet700:case Series::Bullet800:return {Paint,Paint,Paint,Stripe,Paint};
+        case Series::Bullet300:case Series::Bullet700:case Series::Bullet800:return {Paint,Paint,Paint,Stripe,Paint};
+        case Series::MaxE1:return {Paint,Body,Body,Stripe,Body};
         case Series::E8:case Series::E3:return {Paint,Body,Body,Body,Body};
         case Series::E2:return {Body,Body,Paint,Stripe,Paint};
         case Series::JNR103:case Series::JNR201:return {Alloy,Paint,Paint,Paint,Paint};
@@ -301,6 +302,11 @@ void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,Openi
         if(id==Series::GSE)m.box(Stripe,{x,y+sign*.006,1.775},{span,.018,.026});
     }else if(id==Series::Skyliner){
         sheet(Body,1.27,1.494);sheet(Paint,1.494,1.531);sheet(Body,1.531,2.07);
+    }else if(id==Series::Bullet300){
+        sheet(Paint,1.27,1.524);sheet(Stripe,1.524,1.882);
+        sheet(Paint,1.882,1.937);sheet(Stripe,1.937,1.995);sheet(Paint,1.995,2.07);
+    }else if(id==Series::MaxE1){
+        sheet(Body,1.27,1.89);sheet(Stripe,1.89,2.059);sheet(Body,2.059,2.07);
     }else if(id==Series::N700S || id==Series::Doctor || id==Series::E7 || id==Series::Bullet700){
         sheet(l.sill,1.27,1.612);sheet(id==Series::E7?Paint:Stripe,1.612,1.67);
         sheet(l.sill,1.67,1.76);sheet(Stripe,1.76,id==Series::E7?1.866:2.018);
@@ -424,7 +430,13 @@ void cockpit(Model& m,const Spec& spec) {
     }
     if(!spec.conventional()){
         bulletDesk(m,spec);
-        seat(m,-spec.nose()+spec.deskAdvance()+.073,meterOffset(spec));
+        const double x=-spec.nose()+spec.deskAdvance()+.073;
+        if(spec.cabRise()>0.){
+            Model chair;
+            seat(chair,x,meterOffset(spec));
+            m.mount(chair,{{0,0,spec.cabRise()}});
+            m.box(Carpet,{x+.56,0,1.27+spec.cabRise()*.5},{1.93,2.56,spec.cabRise()});
+        }else seat(m,x,meterOffset(spec));
         return;
     }
     if(spec.suburban()){
@@ -740,35 +752,36 @@ void bench(Model& m,double x,double span,int sign,Seating* seats){
         m.box(Linen,{a,sign*1.266,1.772},{.044,.635,.947});
     }
 }
-void splitCoach(Model& m,const Spec& spec,int sign,double height,Seating* seats){
+void splitCoach(Model& m,const Spec& spec,int sign,double height,double nose,Seating* seats){
     bool sleeper=spec.series==Series::Sunrise;
-    double span=spec.length()-4.6,y=sign*1.65,x=-spec.length()*.5;
+    const double start=deckStart(nose);
+    double span=spec.length()-start-4.6,y=sign*1.65,x=-(spec.length()+start)*.5;
     auto panel=[&](Surface mat,double bot,double top){
         m.box(mat,{x,y-sign*.025,(bot+top)/2},{span,.05,top-bot});
     };
-    const bool max=spec.series==Series::MaxE4;
-    const Surface top=max?Body:Paint,bottom=sleeper?Body:Paint;
-    const double lowerSill=1.07,lowerHead=max?1.95:2.07;
-    // Carry the Max's pink stripe through the entire set. On Series 100
+    const bool max=spec.maxSeries(),first=spec.series==Series::MaxE1;
+    const Surface top=max?Body:Paint,bottom=sleeper||first?Body:Paint;
+    const double lowerSill=1.07,lowerHead=first?1.89:max?1.95:2.07;
+    // Carry the Max's stripe through the entire set. On Series 100
     // each window row has its own blue band, separated by a white sill.
-    panel(max?Paint:Body,.905,lowerSill);
+    panel(max?bottom:Body,.905,lowerSill);
     if(max){
-        panel(Stripe,lowerHead,2.038);
-        panel(Body,2.038,2.774);
+        panel(Stripe,lowerHead,first?2.059:2.038);
+        panel(Body,first?2.059:2.038,2.774);
     }else if(sleeper){
         panel(Body,lowerHead,2.667);panel(Stripe,2.667,2.719);panel(Paint,2.719,2.774);
     }else panel(Body,lowerHead,2.774);
-    panel(sleeper?Paint:Body,3.774,height-.36);
-    int n=splitRows(spec);
+    panel(sleeper||first?Paint:Body,3.774,height-.36);
+    int n=splitRows(spec,nose);
     // End pockets beside the two stairways replace the window rows
     // that would otherwise cut through the landing.
-    double pitch=deckPitch(spec);
-    for(double d:{(2.3+deckEnd)*.5,spec.length()-(2.3+deckEnd)*.5}){
-        m.box(max?Paint:Body,{-d,y-sign*.025,(lowerSill+lowerHead)/2},{deckEnd-2.3,.05,lowerHead-lowerSill});
+    double pitch=deckPitch(spec,nose);
+    for(double d:{start+(2.3+deckEnd)*.5,spec.length()-(2.3+deckEnd)*.5}){
+        m.box(max?bottom:Body,{-d,y-sign*.025,(lowerSill+lowerHead)/2},{deckEnd-2.3,.05,lowerHead-lowerSill});
         m.box(sleeper?Paint:Body,{-d,y-sign*.025,3.274},{deckEnd-2.3,.05,1.});
     }
     for(int i=0;i<n;++i){
-        double cx=deckBay(spec,i);
+        double cx=deckBay(spec,i,nose);
         double opening=std::min(1.04,pitch-.171);
         window(m,cx,y,sleeper?.78:opening,(lowerSill+lowerHead)/2,max?.662:.711,pitch,bottom,(lowerHead-lowerSill)/2);
         window(m,cx,y,sleeper?.86:opening,3.274,.758,pitch,top,.5);
@@ -931,7 +944,17 @@ void bodyProfile(Model& m,const Spec& s,double L,double h,bool split){
     for(bool top:{false,true})for(int i=0;i<48;++i){
         V a=edge(i,top),b=edge(i+1,top),d{-span,0,0};
         if(!top)std::swap(a,b);
-        m.quad(top?f.roof:f.skirt,a,a+d,b+d,b);
+        if(split && L && !top){
+            // Blend the low nose undertray into the shorter skirt below
+            // the lower windows before the first passenger door.
+            auto fair=[&](V p){
+                p.z=1.27+(p.z-.905)*(.98/.31);
+                return p;
+            };
+            V join{-.45,0,0};
+            m.quad(f.skirt,fair(a),a+join,b+join,fair(b));
+            m.quad(f.skirt,a+join,a+d,b+d,b+join);
+        }else m.quad(top?f.roof:f.skirt,a,a+d,b+d,b);
     }
     if(!split){
         for(int k:{-1,1}) {
@@ -1070,7 +1093,7 @@ Model buildCar(Spec spec,Car role,CarBuild options){
     // Preserve the seating plan beyond the end vestibule in every mode.
     double L=(driving||observation)?spec.nose():0.,length=spec.length();
     double span=length-L,x=-L-span/2;
-    bool split=spec.splitLevel() && role==Car::Coach;
+    bool split=hasDecks(spec,role);
     double h=split?std::max(4.35,spec.roof()):spec.roof();
     bool engine=role==Car::Lead && spec.locomotive();
     bool wagon=spec.freight() && !engine;
@@ -1108,14 +1131,14 @@ Model buildCar(Spec spec,Car role,CarBuild options){
         if(observation)observationEnd(m,spec);
         bodyProfile(m,spec,observation?0.:L,h,split);
         if(split){
-            deckFloors(m,spec,h);
+            deckFloors(m,spec,h,L);
         }else m.box(Carpet,{x,0,1.219},{span,3.25,.102});
         m.box(Linen,{x,0,h-.38},{span,2.78,.059});
         for(int k:{-1,1}){
             if(spec.series==Series::GSE || spec.series==Series::VSE || spec.series==Series::ShikiShima)
                 skirtPanels(m,spec,k,L>0.);
             if(!spec.conventional()){
-                bulletFairings(m,spec,L,split,k);
+                bulletFairings(m,spec,split?deckStart(L):L,split,k);
                 if(L>0)cabHatch(m,spec,k);
             }
             auto panel=[&](double a,double b,bool glazed,bool entry=false){
@@ -1151,7 +1174,7 @@ Model buildCar(Spec spec,Car role,CarBuild options){
                     entryTrim(m,spec,a,b,k);
                     if(doors && k==(role==Car::Tail?-1:1)){
                         // The second opening is beside the rear gangway.
-                        int index=doorGroups(spec,role)==2 && a>length*.5?1:0;
+                        int index=doorGroups(spec,role)==2 && a>length-3.?1:0;
                         sidePanel((*doors)[index],spec,a,b,k,Opening::Entry);
                         return;
                     }
@@ -1160,11 +1183,21 @@ Model buildCar(Spec spec,Car role,CarBuild options){
                 sidePanel(m,spec,a,b,k,entry?Opening::Entry:glazed?windows:Opening::Filler);
             };
             if(split){
-                splitCoach(m,spec,k,h,seats);
-                for(double d:{0.,length-2.3}){
+                splitCoach(m,spec,k,h,L,seats);
+                if(L){
+                    panel(L,deckStart(L),false);
+                    const double y=k*1.65;
+                    m.triangle(scheme(spec.series).skirt,{-L,y,1.27},{-deckStart(L),y,1.27},{-deckStart(L),y,.905});
+                }
+                for(double d:{deckStart(L),length-2.3}){
                     panel(d,d+.49,false);panel(d+.49,d+1.81,false,true);panel(d+1.81,d+2.3,false);
                     m.box(spec.series==Series::MaxE4?Paint:Body,{-d-1.15,k*1.624,1.0875},{2.3,.052,.365});
-                    m.box(spec.series==Series::Sunrise?Paint:Body,{-d-1.15,k*1.624,3.32+(h-3.68)/2},{2.3,.052,h-3.68});
+                    const double width=d==deckStart(L)?d-L+2.3:2.3;
+                    const double c=width*.5-d-2.3;
+                    if(spec.series==Series::MaxE1){
+                        m.box(Body,{c,k*1.624,3.547},{width,.052,.454});
+                        m.box(Paint,{c,k*1.624,3.774+(h-4.134)/2},{width,.052,h-4.134});
+                    }else m.box(spec.series==Series::Sunrise?Paint:Body,{c,k*1.624,3.32+(h-3.68)/2},{width,.052,h-3.68});
                 }
             }else{
                 if(!observation){

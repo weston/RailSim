@@ -40,7 +40,7 @@ export async function purchases(browser, site, engine) {
       return core.catalogue().models.map(({ code, title }) => ({ code, title }));
     });
     const shop = models.filter((m) => !saved.trains.includes(m.code));
-    assert.equal(shop.length, 47);
+    assert.equal(shop.length, 49);
     const owned = [...saved.trains];
     const tour = page.locator('#assembly-tour');
     for (const [i, { code, title }] of shop.entries()) {
@@ -147,7 +147,7 @@ export async function purchases(browser, site, engine) {
     assert.deepEqual(errors, []);
     console.log(
       engine,
-      '47 new assemblies, complete film, interrupt, checkpoint, skip, reduced motion and reuse passed',
+      '49 new assemblies, complete film, interrupt, checkpoint, skip, reduced motion and reuse passed',
     );
   } catch (e) {
     console.error(errors.slice(-5));

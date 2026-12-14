@@ -11,11 +11,13 @@ const services = {
   0: ['ひかり', 'HIKARI', '#da3042'],
   100: ['ひかり', 'HIKARI', '#da3042'],
   200: ['やまびこ', 'YAMABIKO', '#208256'],
+  300: ['のぞみ', 'NOZOMI', '#efcf38'],
   500: ['こだま', 'KODAMA', '#2876e6'],
   700: ['ひかり', 'HIKARI', '#e12c45'],
   800: ['つばめ', 'TSUBAME', '#b93f54'],
   923: ['検測', 'INSPECTION', '#ffdc32'],
   E4: ['Ｍａｘ', 'MAX', '#db467f'],
+  E1: ['Ｍａｘ', 'MAX', '#008e82'],
   E8: ['つばさ', 'TSUBASA', '#975fee'],
   E3: ['つばさ', 'TSUBASA', '#9742c6'],
   E2: ['あさま', 'ASAMA', '#385faa'],
@@ -23,7 +25,7 @@ const services = {
 const local = ['普 通', 'LOCAL', '#318954'];
 
 function atlas(code, destination, cars) {
-  const paper = ['0', '100', '200', '103', '201', '205', 'KiHa40'].includes(code);
+  const paper = ['0', '100', '200', '300', '103', '201', '205', 'KiHa40'].includes(code);
   const c = document.createElement('canvas');
   c.width = 1024;
   c.height = 512;
@@ -46,7 +48,7 @@ function atlas(code, destination, cars) {
   g.fillRect(10, 10, 1004, 144);
   g.fillStyle = accent;
   g.fillRect(16, 15, 382, 134);
-  g.fillStyle = ['923', 'N700S'].includes(code) ? '#10151f' : '#fff';
+  g.fillStyle = ['923', 'N700S', '300'].includes(code) ? '#10151f' : '#fff';
   g.textAlign = 'center';
   g.textBaseline = 'middle';
   function line(str, x, y, size, w) {
@@ -122,7 +124,7 @@ export function carriageSigns(parent, coaches, code, destination, disposables) {
       }
     }
     const city = !!coach.entries;
-    const deck = (code === 'E4' || code === '100') && i !== 0 && !rear;
+    const deck = code === 'E4' || code === 'E1' || (code === '100' && i !== 0 && !rear);
     // Clear an outward sliding door in its open position. On the Max and
     // Series 100 place the board above the steps, outside both window rows.
     const offset = city ? 1.49 : deck ? 0 : 2.874;

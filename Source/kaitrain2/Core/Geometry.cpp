@@ -78,6 +78,8 @@ PBR material(Surface id,const Spec& spec) {
         if(spec.steam()){result.rgb=0x202325;result.rough=.37;result.metal=.47;}
         switch(spec.series){
             case Series::E2:result.rgb=0x1b3568;break;
+            case Series::MaxE1:result.rgb=0x8eaabd;result.metal=.42;break;
+            case Series::Bullet300:result.rgb=0xf8f8f4;result.metal=.29;break;
             case Series::E5:result.rgb=0x008d83;break;
             case Series::E6:result.rgb=0xcd112b;break;
             case Series::E7:result.rgb=0x144d9b;break;

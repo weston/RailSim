@@ -10,31 +10,37 @@ struct Saloon {
 inline Saloon saloon(const Spec& s,double nose){
     double back=s.length()-(s.conventional()?2.1:.2);
     const double front=nose+2.23+(s.fiveAcross() && !nose?3.46:0.);
-    if(s.fiveAcross())back=std::min(back-.15,front+(nose?8:14)*1.04);
-    const double pitch=s.fiveAcross()?(back-front)/(nose?8:14):
+    const int count=!nose?14:s.series==Series::Bullet300?std::clamp(int((back-front-1.8)/1.04),5,13):8;
+    if(s.fiveAcross())back=std::min(back-.15,front+count*1.04);
+    const double pitch=s.fiveAcross()?(back-front)/count:
         s.category()==Group::Luxury?2.28:s.scenic()?1.54:s.series==Series::E259?1.39:1.19;
     const double first=s.fiveAcross()?front+pitch*.5+.091:nose+3.25;
     return {front,back,pitch,first,back-(s.fiveAcross()?.345:.48)};
-}
-inline int splitRows(const Spec& s){
-    return int((s.length()-4.6)/(s.series==Series::Sunrise?1.74:1.35));
 }
 // Platform-level landings and paired stairs at both ends. Keep all the
 // reserved rows, with their windows, in the uninterrupted central span.
 inline constexpr double deckLanding=1.967,deckEnd=3.789;
 inline constexpr double lowerDeck=.911,upperDeck=2.546;
-inline double deckPitch(const Spec& s){
-    return (s.length()-2*deckEnd)/splitRows(s);
+// The Max driving cars have a short double-deck section between the
+// cab vestibule and the end gangway. Its front door stays at nose+1.6.
+inline double deckStart(double nose){return nose>0.?nose+.45:0.;}
+inline int splitRows(const Spec& s,double nose=0.){
+    const int rows=int((s.length()-4.6)/(s.series==Series::Sunrise?1.74:1.35));
+    if(!nose)return rows;
+    return std::max(1,int((s.length()-deckStart(nose)-2*deckEnd)/1.148));
 }
-inline double deckBay(const Spec& s,int row){
-    return -deckEnd-(row+.5)*deckPitch(s);
+inline double deckPitch(const Spec& s,double nose=0.){
+    return (s.length()-deckStart(nose)-2*deckEnd)/splitRows(s,nose);
+}
+inline double deckBay(const Spec& s,int row,double nose=0.){
+    return -deckStart(nose)-deckEnd-(row+.5)*deckPitch(s,nose);
 }
 struct Model;
-void deckFloors(Model&,const Spec&,double height);
+void deckFloors(Model&,const Spec&,double height,double nose);
 void entryTrim(Model&,const Spec&,double a,double b,int side);
 inline int bulletSeats(const Spec& s){
     auto places=[&](double nose){
-        if(!nose && s.splitLevel())return 8*splitRows(s);
+        if(s.maxSeries() || (!nose && s.splitLevel()))return 8*splitRows(s,nose);
         const auto rows=saloon(s,nose);
         int seats=0;
         for(double x=rows.first;x<rows.last;x+=rows.pitch){

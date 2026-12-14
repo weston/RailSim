@@ -104,18 +104,27 @@ void landing(Model& m,const Spec& s,double height){
 }
 }
 
-void deckFloors(Model& m,const Spec& s,double height){
-    const double length=s.length();
+void deckFloors(Model& m,const Spec& s,double height,double nose){
+    const double length=s.length(),start=deckStart(nose),span=length-start-2*deckEnd;
+    const double centre=-(length+start)*.5;
     for(double z:{lowerDeck,upperDeck}){
-        m.box(Carpet,{-length*.5,0,z-.042},{length-2*deckEnd,3.237,.084});
+        m.box(Carpet,{centre,0,z-.042},{span,3.237,.084});
         if(z==upperDeck){
             for(int k:{-1,1})
-                m.box(Light,{-length*.5,k*.881,z-.095},{length-2*deckEnd,.091,.018});
+                m.box(Light,{centre,k*.881,z-.095},{span,.091,.018});
         }
+    }
+    if(nose){
+        m.box(Carpet,{-nose-.225,0,platform-.043},{.45,3.226,.086});
+        m.box(CabSlate,{-start+.045,0,2.574},{.084,3.163,2.746});
+        m.box(Linen,{-start-.01,0,2.437},{.036,3.163,2.37});
+        m.box(Seal,{-start-.032,0,2.392},{.016,.811,2.212});
+        m.box(CabMist,{-start-.044,0,2.393},{.012,.769,2.155});
+        m.box(Iron,{-start-.059,-.298,2.328},{.024,.036,.237});
     }
     Model end;
     landing(end,s,height);
-    m.mount(end,{{0,0,0},{-1,0,0},{0,-1,0}});
+    m.mount(end,{{-start,0,0},{-1,0,0},{0,-1,0}});
     m.mount(end,{{-length,0,0}});
 }
 }
