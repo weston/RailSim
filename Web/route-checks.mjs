@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 import * as T from 'three';
 import start from '../BuildLocal/Web/core.mjs';
 import { routes } from './routes.js';
-import { Rides } from './rides.js';
+import { Rides, distanceOf } from './rides.js';
 import { rideTrip } from './ride-trip.js';
 import { journeys } from './route-scenery.js';
 import { shortProfile } from './route-profile.js';
@@ -74,7 +74,7 @@ function clearance(group, road, run, label) {
   });
 }
 
-function measure(run, geometry) {
+function measure(run) {
   const name = run.origin + '–' + run.destination + ' ' + run.code;
   const length = run.km * 1000;
   assert.ok(core.beginRun(run.t.model, run.limit, run.t.load, true) && core.useRoute(run), name);
@@ -101,7 +101,6 @@ function measure(run, geometry) {
       if (points.length * 8 <= 120 || points.length * 8 >= length - 120) near(lx, 0);
       points.push(sample);
     }
-    if (!geometry) continue;
     cells++;
     const group = new T.Group();
     group.userData.road = road;
@@ -135,10 +134,46 @@ function measure(run, geometry) {
 }
 
 const ids = Object.keys(journeys).map(Number);
+let lengths = 0;
 for (const id of ids) {
   const route = routes[id];
   const plan = journeys[id];
   assert.ok(plan.sights.length > 0 && plan.places.length >= 3, route.name);
+  for (const series of [plan.bends, plan.places]) {
+    for (let i = 1; i < series.length; i++) assert.ok(series[i][0] > series[i - 1][0], route.name + ' order');
+    assert.ok(series[0][0] >= 0 && series.at(-1)[0] < 100);
+  }
+  // Check all real ticket lengths. Two train classes get a second pass
+  // through the native track builder and both versions of the scenery.
+  const distances = new Set([distanceOf(id)]);
+  for (const { code } of models) {
+    const run = ticket(id, false, code);
+    distances.add(run.km);
+    if (run.scenery.meet) assert.ok(models.some((m) => m.code === run.scenery.meet.code));
+  }
+  for (const km of distances) {
+    lengths++;
+    const a = shortProfile(route, km, false),
+      b = shortProfile(route, km, true);
+    assert.equal(a.profile.length, Math.round((km * 1000) / 160) + 1);
+    for (let i = 0; i < a.profile.length - 1; i++) {
+      const x = a.profile[i],
+        y = b.profile.at(-i - 2);
+      assert.equal(x[2], y[2]);
+      assert.equal(x[6], y[7]);
+      assert.equal(x[7], y[6]);
+    }
+    for (const run of [a, b]) {
+      for (const sight of run.scenery.sights) {
+        const group = run.profile[Math.floor(sight.at / 160)];
+        assert.notEqual(group[2], 2, route.name + ' at ' + km + ' km buried ' + sight.kind);
+      }
+      for (const [j, k] of run.course.entries()) {
+        assert.ok(k.every(Number.isFinite));
+        if (j) assert.ok(k[0] > run.course[j - 1][0], route.name + ' ordered course');
+      }
+    }
+  }
   for (const reverse of [false, true]) {
     const full = ticket(id, reverse, 'E233', true);
     assert.equal(full.km, route.km);
@@ -164,8 +199,8 @@ for (const id of ids) {
       positions.add(JSON.stringify(out.course));
       sequences.add(JSON.stringify([out.scenery.sections, out.scenery.sights.map((v) => v.kind)]));
     }
-    const a = measure(out, train === 'E233'),
-      b = measure(back, train === 'E233').reverse();
+    const a = measure(out),
+      b = measure(back).reverse();
     const geo = cameraLocation(out),
       rev = cameraLocation(back);
     for (let i = 0; i < a.length; i++) {
@@ -184,7 +219,9 @@ assert.equal(positions.size, ids.length);
 assert.equal(sequences.size, ids.length);
 console.log(
   ids.length +
-    ' routes in both directions, two short tickets and full surveys, ' +
+    ' routes in both directions, ' +
+    lengths +
+    ' short ticket lengths and full surveys, ' +
     cells +
     ' cells, ' +
     instances +

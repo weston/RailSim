@@ -25,15 +25,15 @@ const {
 } = process.env;
 const dir = OUT;
 await mkdir(dir, { recursive: true });
-const server = spawn(
-  'python3',
-  ['-u', '-m', 'http.server', '0', '--bind', '127.0.0.1', '--directory', BUILD],
-  { stdio: ['ignore', 'pipe', 'ignore'] },
-);
+// The module graph opens a burst of connections. Use the same queue as
+// the game tests (including for a saved build from an earlier checkout).
+const server = spawn('python3', ['Scripts/web_server.py', 'serve', '0'], {
+  stdio: ['ignore', 'pipe', 'inherit'],
+});
 const errors = [];
 let browser;
 try {
-  const port = (await once(server.stdout, 'data'))[0].toString().match(/port (\d+)/)[1];
+  const url = (await once(server.stdout, 'data'))[0].toString().match(/http:\/\/127\.0\.0\.1:\d+\//)[0];
   browser = await launch(BROWSER === 'webkit' ? webkit : chromium);
   const page = await browser.newPage({
     viewport: TOUCH ? { width: 390, height: 844 } : { width: 1280, height: 720 },
@@ -45,10 +45,18 @@ try {
   page.on('console', (m) => {
     if (m.type() === 'error' || /INVALID_|OUT_OF_MEMORY/.test(m.text())) errors.push(m.text().slice(0, 300));
   });
+  if (BUILD !== 'BuildLocal/Web') {
+    // Playwright supplies the MIME type from the file extension. Serve
+    // the archived files only to this new local browser page.
+    await page.route(url + '**', (route) => {
+      const pathname = new URL(route.request().url()).pathname;
+      return route.fulfill({ path: BUILD + (pathname === '/' ? '/index.html' : pathname) });
+    });
+  }
   await page.route('**/game.js', (route) =>
     route.fulfill({ contentType: 'application/javascript', body: '' }),
   );
-  await page.goto('http://127.0.0.1:' + port + '/');
+  await page.goto(url);
   await page.evaluate(async () => {
     const [{ default: start }, { createScene }, { rideTrip }, { file }, { Rides }] = await Promise.all([
       import('./core.mjs'),

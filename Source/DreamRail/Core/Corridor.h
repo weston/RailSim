@@ -8,7 +8,7 @@ inline constexpr int doubleDeck=4;
 double bridgeElevation(double fromOkayama);
 // The first three use the existing national lot, rice and tea builders.
 // Remaining sections reserve the land beyond the railway for local scenery.
-enum class Land { Survey, Street, Farm, Grass, Yard, Cutting, Hill, Terrace, Canal, Coast, Gorge, Elevated };
+enum class Land { Survey, Street, Farm, Grass, Yard, Cutting, Hill, Terrace, Canal, Coast, Gorge, Elevated, Shore };
 struct Survey {
     double height,heading;
     int structure;

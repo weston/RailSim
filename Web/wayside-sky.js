@@ -9,7 +9,7 @@ const white = 0xf2f2e8,
 
 export function turbines(p, s, side) {
   for (let j = -1; j <= 1; j++) {
-    const h = j === 0 ? 36 : 26;
+    const h = j === 0 ? 30 : 22;
     const f = p.at(s + j * 63, side * (j === 0 ? 78 : 60), -2, side * Math.PI * 0.32);
     f.drum(0, 0, h * 0.5, 1.17, h, white);
     f.drum(0, 0, 2.07, 1.67, 4.2, steel);

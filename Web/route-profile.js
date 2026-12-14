@@ -12,8 +12,19 @@ const street = 1,
   canal = 8,
   coast = 9,
   gorge = 10,
-  elevated = 11;
+  elevated = 11,
+  shore = 12;
 const lands = {
+  onuma: [coast],
+  steelPort: [coast, yard],
+  grain: [grass],
+  canola: [grass],
+  snowFence: [hill, grass],
+  bales: [grass],
+  plain: [grass],
+  northCoast: [coast, grass],
+  resort: [hill, terrace],
+  horses: [grass],
   city: [street],
   town: [street],
   hamlet: [street],
@@ -38,6 +49,7 @@ const lands = {
   fishPort: [coast, yard],
   tunnel: [hill],
   seto: [grass],
+  shore: [shore],
   highTown: [elevated],
   temple: [grass],
   levee: [grass],
@@ -108,6 +120,14 @@ export function shortProfile(route, km, reverse) {
     if (reverse) [left, right] = [right, left];
     sections.push(name);
     profile.push([0, 0, structure[name] ?? 0, 0, 0, name === 'tea', left, right]);
+  }
+  // The last plot on each headland sweeps down to the lower sea level
+  // beneath the expressway. The adjacent plots stay at town height.
+  for (let i = 1; i < count - 1; i++) {
+    if (sections[i] !== 'seto' && (sections[i - 1] === 'seto' || sections[i + 1] === 'seto')) {
+      sections[i] = 'shore';
+      profile[i][6] = profile[i][7] = shore;
+    }
   }
   const distances = (percent) => {
     const at = (percent * length) / 100;

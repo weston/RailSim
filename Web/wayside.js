@@ -1,3 +1,4 @@
+import { hokkaidoAreas, hokkaidoSights } from './wayside-hokkaido.js';
 import { waysideKit } from './wayside-kit.js';
 import { houses, footbridge, waterfront, hanging } from './wayside-town.js';
 import { yard, crane, ship, gantry, towpath } from './wayside-port.js';
@@ -6,6 +7,7 @@ import { island, seto, tama } from './wayside-bridges.js';
 import { northernAreas, northernSights } from './wayside-north.js';
 
 const stretches = {
+  ...hokkaidoAreas,
   ...northernAreas,
   tama,
   homes: (p) => {
@@ -36,6 +38,7 @@ const stretches = {
   seto,
 };
 const sights = {
+  ...hokkaidoSights,
   ...northernSights,
   footbridge,
   cosmo: waterfront,

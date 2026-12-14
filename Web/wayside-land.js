@@ -59,3 +59,24 @@ export function crag(f, rx, ry, height) {
     f.oval(x * rx, y * ry, -0.23 * a, 1.26 * a, a, a * r(), i % 3 === 0 ? 0x968e82 : 0x746f67);
   }
 }
+
+// A shared corrugated crop canopy. Points on the sides meet the soil,
+// while identical ends hide the seams between planted rows.
+export function cropMesh() {
+  const mesh = new T.PlaneGeometry(1, 1, 18, 25);
+  const v = mesh.attributes.position;
+  const rgb = [];
+  for (let i = 0; i < v.count; i++) {
+    const x = v.getX(i),
+      y = v.getY(i);
+    const n = Math.sin(18 * Math.PI * x + 2.47) * Math.cos(94 * y) + Math.sin(53 * y + 17 * x) * 0.53;
+    const e = Math.min(1, (0.5 - Math.abs(y)) * 22);
+    const h = 1 + 0.15 * n - 0.09 * Math.cos(x * Math.PI * 18);
+    v.setZ(i, h * e);
+    const k = 0.77 + 0.16 * n;
+    rgb.push(0.12 + (k - 0.12) * e, 0.49 + (k - 0.49) * e, k);
+  }
+  mesh.setAttribute('color', new T.Float32BufferAttribute(rgb, 3));
+  mesh.computeVertexNormals();
+  return mesh;
+}

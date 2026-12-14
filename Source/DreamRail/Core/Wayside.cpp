@@ -14,6 +14,13 @@ double easing(double t){
 Land land(const Survey& v,int side){return side>0?v.leftBank:v.rightBank;}
 bool water(Land kind){return kind==Land::Canal||kind==Land::Coast||kind==Land::Gorge;}
 
+// At either end of the two-level bridge the sea wraps behind the abutment.
+// The coast fans out to meet the next level plot over one streaming cell.
+double beach(const Corridor& line,int segment,double u){
+    const double away=line.section(segment-1).structure==doubleDeck?u:160.-u;
+    return 5.4+away*(.43+.029*away);
+}
+
 // Use vertical cuts where rail and valley diverge. On the far side of a
 // curve, fan the last strips out parallel to the world Y axis to avoid
 // folding terrain back over the line.
@@ -28,7 +35,11 @@ V edge(const Corridor& line,int segment,int side,double s,const Frame& f,double 
     const V across=f.left*(1.-k)+V{0,k,0};
     const V p=f.origin+across*(side*(d+pad));
     double z=-.94;
-    if(kind==Land::Cutting){
+    if(kind==Land::Shore){
+        const double shelf=beach(line,segment,u);
+        z-=25.*easing((d-shelf)/19.);
+        z+=easing((d-16.)/22.)*easing((shelf-d)/26.)*easing((756.-shelf)/485.)*(15.+wave*4.8);
+    }else if(kind==Land::Cutting){
         z+=easing((d-7.5)/9.)*(8.+wave*1.4)+easing((d-14.)/95.)*(22.+wave*7.);
     }else if(kind==Land::Hill){
         z+=easing((d-10.)/41.)*(15.+wave*3.6)+easing((d-37.)/128.)*(31.+wave*13.);
@@ -49,7 +60,7 @@ V edge(const Corridor& line,int segment,int side,double s,const Frame& f,double 
     }
     // At the mouth of a cutting taper into the next plot. At a pier
     // or quay a retaining wall, not a ramp of water, closes the edge.
-    if(!water(kind)&&kind!=Land::Elevated){
+    if(!water(kind)&&kind!=Land::Elevated&&kind!=Land::Shore){
         const double width=std::min(68.,19.+d*.31);
         const double fade=(land(line.section(segment-1),side)==kind?1.:easing(u/width))*
                           (land(line.section(segment+1),side)==kind?1.:easing((160.-u)/width));
@@ -84,11 +95,21 @@ void bank(Model& m,const Corridor& line,int segment,int side,double s,const Fram
     strip(Gravel,3.4,-.9,5.4,-.94);
     const auto p=[&](double d){return edge(line,segment,side,s,a,d);};
     const auto q=[&](double d){return edge(line,segment,side,s+8,b,d);};
+    if(kind==Land::Shore){
+        // Intersect a water plane with the uneven bank. Applying the
+        // water shader to sloping quads would paint it up the cliff.
+        strip(Water,0,-24.,920.,-24.);
+    }
     auto prev=p(rows[0]),next=q(rows[0]);
     for(size_t j=1;j<std::size(rows);++j){
         const double d=rows[j-1];
         auto u=p(rows[j]),v=q(rows[j]);
-        m.quad(cover(kind,d),prev,next,v,u);
+        auto surface=cover(kind,d);
+        if(kind==Land::Shore){
+            const double shelf=beach(line,segment,s+4.-segment*160.);
+            surface=d>shelf-4.?Bank:d>16.?Pine:Grass;
+        }
+        m.quad(surface,prev,next,v,u);
         if(water(kind)||kind==Land::Elevated){
             auto close=[&](int neighbor,V l,V r){
                 if(land(line.section(neighbor),side)==kind)return;
@@ -154,7 +175,7 @@ void buildOpenBridge(Model& m,const Corridor& line,int segment){
         auto abutment=[&](double x,int side){
             if(line.section(segment+side).structure==line.section(segment).structure)return;
             const auto f=track(x,&line);
-            fill(Bank,f.origin+V{0,0,-.92},f.origin+V{-side*8.,0,water-.4});
+            if(!sea)fill(Bank,f.origin+V{0,0,-.92},f.origin+V{-side*8.,0,water-.4});
             m.beam(Pier,f.point({0,-6,water*.5-1.2}),f.point({0,18,water*.5-1.2}),3.,-water);
         };
         if(i==0)abutment(s,-1);

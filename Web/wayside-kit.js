@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { islandMesh } from './wayside-land.js';
+import { islandMesh, cropMesh } from './wayside-land.js';
 
 // The route root uses metres, X along the railway, Y to the left and Z up.
 // Road frames come from the same C++ spline that places wheels and sleepers.
@@ -104,6 +104,7 @@ export function waysideKit(woods) {
     oval: new T.IcosahedronGeometry(1, 1),
     drum: new T.CylinderGeometry(1, 1, 1, 14).rotateX(Math.PI / 2),
     rocky: islandMesh(),
+    crop: cropMesh(),
   };
   for (const geo of Object.values(shapes))
     if (!geo.attributes.color)
@@ -118,9 +119,11 @@ export function waysideKit(woods) {
     metalness: 0.042,
     envMapIntensity: 0.86,
   });
-  const afterDark = { value: 0 };
+  const afterDark = { value: 0 },
+    frost = { value: 0 };
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uLate = afterDark;
+    shader.uniforms.uLotSnow = frost;
     shader.vertexShader =
       'varying vec3 vLotPoint;\n' +
       shader.vertexShader.replace(
@@ -137,7 +140,7 @@ export function waysideKit(woods) {
     shader.fragmentShader =
       `
       varying vec3 vLotPoint;
-      uniform float uLate;
+      uniform float uLate,uLotSnow;
       float grain(vec2 p) {
         vec3 a=fract(p.xyx*vec3(.1031,.1099,.1057));
         a+=dot(a,a.yzx+31.32);
@@ -157,16 +160,36 @@ export function waysideKit(woods) {
       float leafy=step(max(diffuseColor.r*1.14,diffuseColor.b*1.17),diffuseColor.g);
       float mottle=fleck(proj*.46)*.46+fleck(proj*1.49)*.35+fleck(proj*6.37)*.19;
       diffuseColor.rgb*=1.+(mottle-.48)*(.25+leafy*1.17);
+      if (uLotSnow>0.) {
+        float settle=smoothstep(.24,.86,(inverseTransformDirection(vNormal,viewMatrix)).y);
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.72,.815,.938),settle*(.5+.47*mottle));
+      }
       float blue=step(diffuseColor.r*1.27,diffuseColor.b)*step(diffuseColor.b,.18);
       float lamp=step(.49,grain(floor(vLotPoint.xy*.35)+floor(vLotPoint.z*.31)));
       totalEmissiveRadiance+=uLate*vec3(.44,.25,.108)*lamp*blue;
     `,
       );
+    // Screen-door the last few pixels of distant details before their
+    // streaming cell leaves the window. Do not fog a whole island white.
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <fog_fragment>',
+      `
+      #ifdef USE_FOG
+        float weather=1.-smoothstep(398.,540.,fogFar);
+        float fogWeight=smoothstep(fogNear,fogFar,vFogDepth);
+        float edge=smoothstep(fogFar*.75,fogFar,vFogDepth);
+        if(edge>0. && grain(floor(gl_FragCoord.xy))<edge)discard;
+        vec3 haze=mix(fogColor*vec3(.72,.82,.88),fogColor,weather);
+        gl_FragColor.rgb=mix(gl_FragColor.rgb,haze,fogWeight*(.45+.55*weather));
+      #endif
+    `,
+    );
   };
   return {
     material,
     light(sky) {
       afterDark.value = sky === 2 ? 1 : sky === 1 ? 0.36 : 0;
+      frost.value = sky === 5 ? 1 : 0;
     },
     plot(group, id, shift, compact) {
       const road = group.userData.road;
@@ -176,7 +199,7 @@ export function waysideKit(woods) {
       const batches = [];
       let bins;
       function batch(parent) {
-        bins = { box: [], oval: [], drum: [], rocky: [] };
+        bins = { box: [], oval: [], drum: [], rocky: [], crop: [] };
         batches.push([parent, bins]);
       }
       batch(group);
