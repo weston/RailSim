@@ -48,7 +48,23 @@ const nights = [
   [41, 39, 62, 'The lights of Iwakuro under Seto Ohashi'],
   [43, 44, 54, 'Illuminated vines above the Yoshino'],
 ];
+// These are still short tickets. The E5 covers more ground, including
+// a separate dock on the Yokohama approach. Board there for row three.
+const extended = [
+  [1, 52.86, 53.1, 'An E233 on the Tama crossing'],
+  [1, 66.4, 72, 'A turn of the wheel above the quay'],
+  [1, 25.74, 29.24, 'Leaving Yokohama past the white sails', true],
+  [3, 73.8, 77.55, 'A suspended monorail crosses the line'],
+  [4, 66, 68.9, 'Rows of vines below the wooded cut'],
+  [12, 30.08, 31.8, 'Into the Seikan tunnel'],
+  [24, 61.8, 64.47, 'The reversing station at Obasute'],
+  [31, 30.42, 32.7, 'The airport branch alongside the depot'],
+  [41, 42, 54.8, 'Iwakuro and the Nabeshima lighthouse'],
+  [50, 39.32, 40.4, 'The river winds through the snow'],
+];
 const sheets = [
+  { name: 'E5-Driver', title: 'Longer tickets · Driver', rows: extended, view: 1, sky: 0, train: 'E5' },
+  { name: 'E5-Outside', title: 'Longer tickets · Outside', rows: extended, view: 3, sky: 0, train: 'E5' },
   { name: 'Night-Driver', title: 'After dark', rows: nights, view: 1, sky: 2 },
   { name: 'Night-Outside', title: 'The return at night', rows: nights, view: 3, sky: 2, reverse: true },
   ...all,
@@ -58,11 +74,12 @@ const sheets = [
 const file = (sheet, side, index) => FRAMES + '/' + sheet.name + '-' + index + '-' + side + '.jpg';
 await matchedRides(
   sheets.flatMap((sheet) =>
-    sheet.rows.map(([id, cab, outside], i) => ({
+    sheet.rows.map(([id, cab, outside, , reverse = sheet.reverse], i) => ({
       id,
       view: sheet.view,
       sky: sheet.sky,
-      reverse: !!sheet.reverse,
+      reverse: !!reverse,
+      train: sheet.train,
       percent: sheet.view === 1 ? cab : outside,
       file: (side) => file(sheet, side, i),
     })),
@@ -82,7 +99,7 @@ try {
   const page = await browser.newPage();
   for (const sheet of sheets) {
     const cards = [];
-    for (const [i, [id, cab, outside, caption]] of sheet.rows.entries()) {
+    for (const [i, [id, cab, outside, caption, reverse = sheet.reverse]] of sheet.rows.entries()) {
       const { a, b } = routes[id];
       const source = sheet.sampler
         ? all.find((s) => s.view === sheet.view && s.rows.includes(daytime[id]))
@@ -90,14 +107,14 @@ try {
       const index = sheet.sampler ? source.rows.indexOf(daytime[id]) : i;
       const files = await Promise.all(sides.map((s) => readFile(file(source, s, index), 'base64')));
       cards.push({
-        line: sheet.reverse ? b + ' → ' + a : a + ' → ' + b,
+        line: reverse ? b + ' → ' + a : a + ' → ' + b,
         caption,
         files,
         percent: sheet.view === 1 ? cab : outside,
       });
     }
     const base64 = await page.evaluate(
-      async ({ cards, title, view, light }) => {
+      async ({ cards, title, view, light, train }) => {
         const c = document.createElement('canvas');
         const cab = view === 1;
         const w = cab ? 880 : 800,
@@ -120,7 +137,7 @@ try {
           ink = '#eff4f6',
           dim = '#b5c5d4';
         text(title, pad, 52, 38, ink);
-        text('E233   /   ' + light + '   /   HUD hidden', c.width - pad, 49, 23, dim, 'right');
+        text(train + '   /   ' + light + '   /   HUD hidden', c.width - pad, 49, 23, dim, 'right');
         text('BEFORE', pad, 105, 20, dim);
         text('AFTER', 2 * pad + w, 105, 20, accent);
         for (const [i, row] of cards.entries()) {
@@ -131,8 +148,10 @@ try {
             await img.decode();
             if (img.naturalWidth !== 1280 || img.naturalHeight !== 720) throw Error('Unexpected view size');
             const x = pad + j * (pad + w);
-            if (cab) ctx.drawImage(img, 392, 100, w, h, x, y, w, h);
-            else ctx.drawImage(img, x, y, w, h);
+            if (cab) {
+              const [left, top] = train === 'E5' ? [308, 95] : [392, 100];
+              ctx.drawImage(img, left, top, w, h, x, y, w, h);
+            } else ctx.drawImage(img, x, y, w, h);
           }
           text(row.line, pad, y + h + 37, 23, ink);
           text(row.caption, w + pad * 1.5, y + h + 37, 22, dim, 'center');
@@ -140,7 +159,13 @@ try {
         }
         return c.toDataURL('image/webp', 0.84).split(',')[1];
       },
-      { cards, title: sheet.title, view: sheet.view, light: sheet.sky === 2 ? 'Night' : 'Day' },
+      {
+        cards,
+        train: sheet.train ?? 'E233',
+        title: sheet.title,
+        view: sheet.view,
+        light: sheet.sky === 2 ? 'Night' : 'Day',
+      },
     );
     await writeFile(OUT + '/' + sheet.name + '.webp', Buffer.from(base64, 'base64'));
     console.log(sheet.name, cards.length, 'matched pairs');

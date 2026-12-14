@@ -4,7 +4,7 @@
 
 Try the two rides from Takamatsu. Both pass a railcar turning at Tadotsu. One stays on the coast and meets a freight train at the paper mill. The other loses its wires and winds into the gorge below the vine bridge.
 
-The six galleries compare [main at edfd01c](https://github.com/weston/kaitrain2/commit/edfd01c2c4ac0a4dd99340fd9a58a2c8e64353be) with [the scenery branch at a233c33](https://github.com/weston/kaitrain2/commit/a233c335896c9cd8e96968e7937575c6926067c1). Main already includes the [first round of scenery](https://github.com/weston/kaitrain2/pull/1). Each line name in the tables opens that earlier sheet so you can also compare it with the original common ride.
+The comparison sheets show [main at 1e1371a](https://github.com/weston/kaitrain2/commit/1e1371a0610f4f21d7704d77225170f6338e4fc1) beside [the scenery branch at 64be4fa](https://github.com/weston/kaitrain2/commit/64be4fab76cf038e5b138e6dcace6125fdacc9dc). Main already includes the [first round of scenery](https://github.com/weston/kaitrain2/pull/1). Each line name in the tables opens that earlier sheet so you can also compare it with the original common ride.
 
 ## Reading the sheets
 
@@ -12,6 +12,7 @@ The six galleries compare [main at edfd01c](https://github.com/weston/kaitrain2/
 - The last two numeric columns give percentages from the **boarding station**. A return view at 10 means 10% of the way back. The camera often sees the same place before reaching it in either direction. The [visibility test](../Web/route-sight-checks.mjs) checks the [phone positions](../Web/route-sights.mjs) in all four layouts.
 - The first two numeric columns describe the outbound E233. The number of tracks counts the open running lines. The two grades give the steepest planned climb and descent in metres per kilometre. The diagrams sample the built track every eight metres. Their right panel shows where the other tracks move closer or farther away. Other trains can have different distances and approaches.
 - Another **42 pairs** cover six crossings and fifteen night rides. In these sheets Outside shows the return. The five-ride samplers reuse frames from the regional galleries.
+- The [longer E5 tickets from Driver](Captures/Track/E5-Driver.webp) and [Outside](Captures/Track/E5-Outside.webp) add **20 more pairs**. Look for the airport train on the rising branch at Hineno, and try both directions along Yokohama’s waterfront. These are still short rides. The game selects a longer stretch of track for this train.
 
 | Special views | Driver, outbound | Outside, return |
 | --- | --- | --- |

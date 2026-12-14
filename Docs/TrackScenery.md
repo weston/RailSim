@@ -208,9 +208,9 @@ The [regional diagrams](TrackChecklist.md) show heading, elevation and spacing a
 
 ## Reproduce the comparisons
 
-Each pair uses the same E233 ticket, direction, camera, percentage, lighting and hidden HUD. Driver crops the same part of each windscreen. Outside shows the full frame and looks back, so it often stops a little later. The five starter comparisons use frames from the regional sheets. For the crossings and night rides, Outside shows the return journey.
+Each pair uses the same short ticket, train, direction, camera, percentage, lighting and hidden HUD. The regional, crossing and night sheets use an E233. The [longer ticket comparisons](../Web/track-review.mjs) use an E5 and include the return from Yokohama. Driver crops the same part of each windscreen. Outside shows the full frame and looks back, so it often stops a little later. The five starter comparisons use frames from the regional sheets. For the crossings and night rides, Outside shows the return journey.
 
-Build [the main branch used for these comparisons](https://github.com/weston/kaitrain2/commit/edfd01c2c4ac0a4dd99340fd9a58a2c8e64353be) separately with `Scripts/web.sh build`. Set `BEFORE_BUILD` to its staged `BuildLocal/Web` directory. The published sheets use the game from [a233c33](https://github.com/weston/kaitrain2/commit/a233c335896c9cd8e96968e7937575c6926067c1) and the [desktop](../Web/track-views.mjs) and [phone](../Web/route-sights.mjs) review positions from this checkout. Run these commands here to compare the same views with the current code.
+Build [the main branch used for these comparisons](https://github.com/weston/kaitrain2/commit/1e1371a0610f4f21d7704d77225170f6338e4fc1) separately with `Scripts/web.sh build`. Set `BEFORE_BUILD` to its staged `BuildLocal/Web` directory. The published sheets use the game from [64be4fa](https://github.com/weston/kaitrain2/commit/64be4fab76cf038e5b138e6dcace6125fdacc9dc) and the [desktop](../Web/track-views.mjs), [phone](../Web/route-sights.mjs) and [special](../Web/track-review.mjs) review positions from this checkout. Run these commands here to compare the same views with the current code.
 
 ```sh
 Scripts/test.sh
