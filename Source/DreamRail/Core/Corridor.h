@@ -26,6 +26,7 @@ public:
     // while retaining survey, roads, utilities, platforms and yards.
     bool cityRenderer=false;
     bool returning=false;
+    bool provingGround=false;
     int seed=0,departure=0,arrival=0,tracks=1;
     std::array<int,2> industry{};
     std::array<int,2> works{};

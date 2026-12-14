@@ -141,7 +141,7 @@ export function streaming(core, root, model, base, scene, sun, faces, canopy) {
           entrance.material = group.userData.plate = plate(id);
         }
         group.userData.road = core.roadside(id);
-        city.add(group, shift, id, compact);
+        if (!shift.factory || id >= 2) city.add(group, shift, id, compact);
         woods.add(group, shift, id, compact);
         group.userData.lamps = group.children.filter((n) => n.material.name === 'Display');
         group.userData.mill = steelYard(core, model, materials, group, shift, id, compact);

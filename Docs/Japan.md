@@ -8,6 +8,20 @@ You own an N700S on the Tokaido Shinkansen between Tokyo and Osaka. The crew is 
 
 ![Campaign overview in Chrome](Captures/Japan.jpg)
 
+## Train factory
+
+Open **Trains → Train factory** or choose **Watch it built & try it** on a train order. Tap a picture. You can pause, drag the timeline to inspect the machinery or press **Skip**. Your company pauses for the visit and pays nothing. Leaving an order for the test keeps that train selected when you return.
+
+![The arm welding a raised body in the assembly hall](Captures/Trainworks-welding.jpg)
+
+Walk along the inspection deck, down the ramp or across the front of the train. **Board** takes you to the door. Choose **Drive** and hold **Power** or tap **Auto**. For a quick ride, press **Run test** on the deck. It walks you aboard and drives to Mikawa, first at 8× and then at 32×. Change the speed with the clock. You can switch views or take over at any time.
+
+![Speed by distance and a two-train results comparison](Captures/Trainworks-results.jpg)
+
+Stop at Mikawa to save the result. **Records** in the factory ranks your fastest completed runs. Pick **Compare** on a card, then select another train in the gold menu. Each line shows speed along the same fictional 18 km course, sampled every 500 m. Compare the first kilometre for short hops and top speed for express routes. The last row measures how far the train travelled from 60 km/h to its final stop. The course uses empty trains, so check the route estimate for loaded capacity, limits and operating costs. These are game measurements.
+
+Your first three different families earn **¥22m and 3 rail** once per company. Completed results travel with your company backups. An unfinished test restarts from the factory.
+
 ## A trip to Mount Fuji
 
 Tap **Mt Fuji** on the Tokyo–Osaka train. Pick **Mount Fuji** for tea country in daylight or **Tokyo lights** for a night run. If more than one train serves that stretch you can choose which to follow. The trip uses the next passage in either direction. The time, cash and rail forecast includes all the other services. Close the preview to leave your company untouched.

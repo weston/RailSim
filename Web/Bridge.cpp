@@ -69,7 +69,7 @@ val status() {
             {"position",val(t.run.position)},{"profit",val(double(t.total.profit()))},
             {"replacement",val(t.replacement ? int(t.replacement->series) : -1)}}));
     }
-    return object({
+    auto result=object({
         {"office",val(play.office)},{"editing",val(play.editing())},{"ordering",val(ordering)},
         {"active",val(play.active)},{"focus",val(play.focus)},{"survey",val(play.survey)},
         {"quote",val(double(play.quote()))},{"advice",val(std::string(c.advice()))},
@@ -83,6 +83,17 @@ val status() {
         {"riders",val(double(c.today.riders))},{"tonnes",val(double(c.today.tonnes))},
         {"towns",towns},{"trains",trains}
     });
+    if(j.line&&j.line->provingGround){
+        const auto& t=j.trial;
+        auto trace=val::array();
+        for(int i=0;i<=t.sampled;i++)trace.set(i,t.trace[i]);
+        result.set("trial",object({
+            {"elapsed",val(t.elapsed)},{"peak",val(t.peak)},{"sixty",val(t.sixty)},
+            {"kilometre",val(t.kilometre)},{"braking",val(t.braking)},{"finished",val(t.finished)},
+            {"trace",trace}
+        }));
+    }
+    return result;
 }
 
 bool command(std::string name, int n) {
@@ -220,6 +231,7 @@ val fasteningFrames(int first,int count){
 }
 
 val world(std::string kind,int a,int b) {
+    if(kind=="fixture"&&a>=0&&a<int(Fixture::Total))return mesh(buildFixture(Fixture(a)));
     if(kind=="vessel")return mesh(buildVessel(a==1));
     if(kind=="harbour")return mesh(buildHarbour(a));
     if(kind=="span" && play.game.line && a>=0 && a*640.<corridor.distance){
@@ -281,8 +293,14 @@ val assemble(int slot) {
         if (role!=Car::Coach) moving.set(index++,mesh(buildPointer()));
         auto& seats=train.seats[i];
         const bool chairs=!s.commuter() && !(s.splitLevel() && role==Car::Coach);
-        auto item=object({{"body",mesh(buildCar(s,role,true,&seats,chairs))},{"parts",moving},
+        Model trucks;
+        const bool factory=play.game.line&&play.game.line->provingGround;
+        auto item=object({{"body",mesh(buildCar(s,role,true,&seats,chairs,factory?&trucks:nullptr))},{"parts",moving},
                           {"chairs",val(chairs)},{"width",val(s.halfWidth()/1.65)}});
+        if(factory){
+            item.set("axles",int(gear.size()));
+            item.set("trucks",mesh(trucks));
+        }
         std::vector<float> layout;
         layout.reserve(seats.size()*4);
         for(auto& seat:seats){
@@ -407,6 +425,7 @@ bool useRoute(val args){
     corridor=Corridor{};
     corridor.distance=km*1000.;
     corridor.cityRenderer=true;
+    corridor.provingGround=!args["factory"].isUndefined()&&args["factory"].as<bool>();
     corridor.returning=args["reverse"].as<bool>();
     corridor.boarding=j.train.door();
     corridor.tracks=args["tracks"].as<int>()==2?2:1;
@@ -434,6 +453,12 @@ bool useRoute(val args){
         j.run.automatic=false;j.onboard=false;j.change(View::Walk);
         j.foot={5.3,4.62,platform};
         j.yaw=-2.79;j.tilt=.04;
+        if(corridor.provingGround){
+            j.run.open=false;
+            j.run.door=0;
+            j.foot={4.76,5.88,platform};
+            j.yaw=-2.697;j.tilt=-.076;
+        }
     }
     corridor.base=std::floor(j.run.position/160)*160.;
     return true;

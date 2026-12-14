@@ -1,5 +1,6 @@
 import { file } from './files.js';
 import { perspective } from './acoustics.js';
+import { machineLoops } from './tooling-sound.js';
 
 const muteKey = 'DreamRail.muted';
 const clips = ['opening', 'closing', 'hikari', 'metal', 'pass', 'cicadas', 'rain', 'evening'];
@@ -123,6 +124,8 @@ export function studio(ctx, bank = {}) {
     if (name === 'pass') add('traffic', clip);
   }
   for (const name in bank) add(name, bank[name]);
+  let machines,
+    tooling = false;
   let playing = false,
     previous,
     oneShot;
@@ -144,6 +147,14 @@ export function studio(ctx, bank = {}) {
       rail.frequency.setTargetAtTime(data.cutoff, time, 0.045);
       wet.setTargetAtTime(data.air * 0.56, time, 0.067);
       for (const name in layers) layers[name].set(data[name], time);
+      if (data.tools) {
+        machines ??= machineLoops(ctx).map((buffer) => voice(ctx, rail, buffer, 0));
+        for (const [i, voice] of machines.entries()) voice.set(data.tools[i], time);
+        tooling = true;
+      } else if (tooling) {
+        for (const voice of machines) voice.set([0], time);
+        tooling = false;
+      }
       if (previous !== undefined && previous !== open) {
         const clip = bank[open ? 'opening' : 'closing'];
         if (clip) {

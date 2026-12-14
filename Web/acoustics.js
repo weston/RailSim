@@ -1,4 +1,5 @@
 import { darkness } from './underground.js';
+import { machineMix } from './tooling-sound.js';
 
 const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
 const falloff = (m) => 1 / Math.sqrt(1 + (m / 16) ** 2);
@@ -32,7 +33,10 @@ export function perspective(s, cam, p, models) {
   const rolling = source(clamp(along, -length + 3, -3));
   const outdoor = inside ? 0.055 + 0.56 * s.door : 1;
   const passing = s.view === 4;
-  const air = darkness(s.shift?.profile, s.position + along);
+  const hall = s.shift?.factory
+    ? clamp((54 - s.position - along) / 17) * clamp((137 + s.position + along) / 10)
+    : 0;
+  const air = Math.max(hall * 0.81, darkness(s.shift?.profile, s.position + along));
   const day = s.shift?.sky ?? 0;
   const pitch = passing ? doppler((kph / 3.6) * Math.tanh((along + 4) / 13)) : 1;
   const nature = outdoor * (1 - air) * (1 - 0.95 * motion);
@@ -40,6 +44,15 @@ export function perspective(s, cam, p, models) {
   const open = Math.max(outdoor, 0.12);
   const weight = model.freight || s.design.steam ? 1.25 : model.family === 0 ? 0.58 : 1;
   const doorway = source(-s.design.nose / 100 - 1.6, 1.55);
+  const tools = s.shift?.filming
+    ? machineMix(
+        s.shift,
+        source((-length * 0.685) / model.cars, -1.74),
+        source((-length * 0.39) / model.cars, -1.42),
+        source(38),
+        hall,
+      )
+    : null;
 
   // Dispatch supplies the trains actually in sight, including their direction
   // and track assignment. Crossfade to the loudest passing consist.
@@ -57,8 +70,12 @@ export function perspective(s, cam, p, models) {
   }
   return {
     air,
+    tools,
     cutoff: inside ? 2150 + 8600 * s.door : 15000,
-    motor: [(inside ? (s.design.steam ? 0.82 : 0.58) : 0.87) * local, inside ? 0 : nose.pan],
+    motor: [
+      s.shift?.filming ? 0 : (inside ? (s.design.steam ? 0.82 : 0.58) : 0.87) * local,
+      inside ? 0 : nose.pan,
+    ],
     door: [doorway.level * (inside ? 0.7 : 0.85), doorway.pan],
     hikari: [inside ? (0.09 + 0.59 * motion) * (s.design.steam ? 0.56 : 1) : 0, 0, 0.83 + 0.26 * motion],
     metal: [

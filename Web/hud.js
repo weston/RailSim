@@ -1,7 +1,9 @@
 import { file } from './files.js';
+import { trialTime } from './trials.js';
 const paths = {
   works: 'M2 21V10l6-4v5l6-4v5l7-4v13ZM17 10l.5-7h3l.45 5M6 16h1m4 0h1m4 0h1',
-  flame: 'M12 22c5 0 8-3.6 8-8 0-3.6-1.3-6.7-5.5-10-.4 2-1.3 3.8-2.8 4.9C11.9 6 10 3.5 8 2c.4 5.4-4 7.8-4 12a8 8 0 0 0 8 8Zm0 0c-4 0-4-4-2.5-6l2.7-3 2.5 3.3c1.1 2.1.5 5.7-2.7 5.7Z',
+  flame:
+    'M12 22c5 0 8-3.6 8-8 0-3.6-1.3-6.7-5.5-10-.4 2-1.3 3.8-2.8 4.9C11.9 6 10 3.5 8 2c.4 5.4-4 7.8-4 12a8 8 0 0 0 8 8Zm0 0c-4 0-4-4-2.5-6l2.7-3 2.5 3.3c1.1 2.1.5 5.7-2.7 5.7Z',
   undo: 'M9 5 3 11l6 6M3 11h11a6 6 0 0 1 6 6v2',
   redo: 'm15 5 6 6-6 6m6-6H10a6 6 0 0 0-6 6v2',
   return: 'M3 8h18l-4-4m4 12H3l4 4',
@@ -192,7 +194,7 @@ export function createHud(catalog) {
       ${!service && !shift ? btn('home', icon('home') + ' Reset') : ''}
       ${service && s.trains.length > 1 ? btn('next', icon('rail') + ' Next') : ''}
       ${platform ? btn('leave', icon('walk') + ' Step out') : ''}
-      ${shift?.done ? btn('continue', (shift.t.waiting ? 'Wait for ' : 'To ') + shift.onward + ' ' + icon('right'), 0, 'primary') : ''}`.trim();
+      ${shift?.done ? btn(shift.factory ? 'scores' : 'continue', shift.factory ? icon('chart') + ' Results' : (shift.t.waiting ? 'Wait for ' : 'To ') + shift.onward + ' ' + icon('right'), 0, 'primary') : ''}`.trim();
     const views = aboard
       ? view('cab', 'Drive', 1) +
         view('seat', seat, 2) +
@@ -218,7 +220,15 @@ export function createHud(catalog) {
           ${
             !aboard
               ? (shift ? '' : btn('gallery', icon('grid') + ' Trains')) +
-                btn('action', icon('walk') + (s.view === 0 ? ' Board' : ' Platform'), 0, 'primary')
+                btn(
+                  'action',
+                  icon('walk') + (s.view === 0 ? ' Board' : ' Platform'),
+                  0,
+                  shift?.factory ? '' : 'primary',
+                ) +
+                (shift?.factory && !shift.done && s.view === 0
+                  ? btn('runTest', icon('play') + ' Run test', 0, 'primary')
+                  : '')
               : s.view === 6
                 ? hold('rise', 'up', 'Rise') +
                   hold('lower', 'down', 'Lower') +
@@ -243,6 +253,8 @@ export function createHud(catalog) {
   function refresh(s, muted, compact, inverted) {
     const key = [
       !!s.shift,
+      !!s.shift?.factory,
+      !!s.shift?.order,
       s.shift?.done,
       s.shift?.sky,
       s.timeScale,
@@ -272,7 +284,7 @@ export function createHud(catalog) {
       $('ui').className = s.office ? 'company' : s.editing ? 'picker' : 'trip';
       $('nav').innerHTML = s.editing
         ? '<b>Train preview</b>'
-        : btn('japan', icon('map') + ' Japan') +
+        : btn('japan', icon('map') + (s.shift?.order ? ' Order' : ' Japan')) +
           (s.shift
             ? ''
             : btn('manage', icon('building') + ' Midori', 0, sel(s.office || s.active >= 0)) +
@@ -375,7 +387,9 @@ export function createHud(catalog) {
       write(
         'travel',
         (s.shift
-          ? s.shift.destination + ' · ' + s.shift.manifest
+          ? s.trial?.elapsed
+            ? trialTime(s.trial.elapsed)
+            : s.shift.destination + ' · ' + s.shift.manifest
           : train
             ? 'To ' + s.towns[train.destination].name
             : 'Test track') +
@@ -412,6 +426,11 @@ export function createHud(catalog) {
         hint = s.onboard ? 'Car ' + (s.walkCar + 1) + ' of ' + s.design.cars : '';
       }
       if (s.view === 6) hint = touch ? '' : 'WASD to fly · ↑ ↓ to change height';
+      if (s.shift?.factory) {
+        if (s.shift.done) hint = 'Test complete';
+        else if (s.hint === 'Boarding') hint = 'Boarding';
+        else if (!s.onboard) hint = 'Board to drive or run an automatic test';
+      }
       write('hint', hint);
     }
   }

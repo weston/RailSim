@@ -17,10 +17,11 @@ const cabin = process.env.VIEW === 'aisle';
 const fuji = process.env.VIEW === 'fuji';
 const yard = process.env.VIEW === 'yard';
 const seto = process.env.VIEW === 'seto';
+const works = process.env.VIEW === 'factory';
 const output =
   'BuildLocal/' +
   engine.name() +
-  (cabin ? '-aisle' : fuji ? '-fuji' : yard ? '-yard' : seto ? '-seto' : '') +
+  (cabin ? '-aisle' : fuji ? '-fuji' : yard ? '-yard' : seto ? '-seto' : works ? '-factory' : '') +
   '-frames';
 const report = [];
 try {
@@ -76,7 +77,13 @@ try {
         await click('[data-j="yard"]');
       }
       const start = performance.now();
-      await click(yard ? '[data-works="travel"]' : seto ? '[data-j="drive:0:41"]' : '[data-j="drive:0:0"]');
+      if (works) {
+        await click('[data-j="fleet"]');
+        await click('[data-j="trainworks"]');
+        await click('[data-j="make:3"]');
+        await p.locator('#assembly-tour input').waitFor({ timeout: 60000 });
+      } else
+        await click(yard ? '[data-works="travel"]' : seto ? '[data-j="drive:0:41"]' : '[data-j="drive:0:0"]');
       await p.locator('#loading').waitFor({ state: 'hidden', timeout: 60000 });
       if (cabin) {
         await click('[data-action="view"][data-value="2"]');
@@ -84,14 +91,14 @@ try {
         await click('#coach-plan [data-car="1"]');
         await click('#coach-plan [data-seat="37"]');
         await click('[data-action="view"][data-value="0"]');
-      } else if (!yard) await click('[data-action="view"][data-value="3"]');
-      if (!yard) {
+      } else if (!yard && !works) await click('[data-action="view"][data-value="3"]');
+      if (!yard && !works) {
         await click('[data-action="auto"]');
         await p.waitForFunction(
           (threshold) => document.getElementById('kph')?.textContent > threshold,
           seto ? 92 : 200,
         );
-      } else await p.locator('#speed').waitFor();
+      } else if (!works) await p.locator('#speed').waitFor();
       const timeToPlay = Math.round(performance.now() - start);
       const actual = await p.evaluate(() => {
         const gl = document.getElementById('world').getContext('webgl2');
@@ -100,64 +107,83 @@ try {
       assert.deepEqual(actual, [2560, 1440]);
       const row = {
         iteration: i,
-        camera: cabin
-          ? 'aisle'
-          : fuji
-            ? 'Fuji chase'
-            : yard
-              ? 'Tokyo works'
-              : seto
-                ? 'Seto crossing'
-                : 'chase',
+        camera: works
+          ? 'Assembly'
+          : cabin
+            ? 'aisle'
+            : fuji
+              ? 'Fuji chase'
+              : yard
+                ? 'Tokyo works'
+                : seto
+                  ? 'Seto crossing'
+                  : 'chase',
         browser: browser.version(),
         size: actual,
         timeToPlay,
         frames,
         speeds: {},
       };
-      for (const rate of yard ? ['Day', 'Sunset', 'Night', 'Rain'] : [1, 8, 32, 96]) {
+      const shots = { hall: 0, arc: 3.35, axles: 7.65, coat: 11.84, open: 15.26 };
+      for (const rate of works
+        ? Object.keys(shots)
+        : yard
+          ? ['Day', 'Sunset', 'Night', 'Rain']
+          : [1, 8, 32, 96]) {
         const control = yard ? 'sky' : 'warp',
-          value = yard ? rate : rate + '×';
-        if (rate !== 1 && rate !== 'Day') await click('[data-action="' + control + '"]');
-        await p
-          .locator('[data-action="' + control + '"]')
-          .filter({ hasText: value })
-          .waitFor();
-        const result = await p.evaluate(async (count) => {
-          const times = [],
-            hitches = [];
-          let stamp = await new Promise(requestAnimationFrame);
-          while (times.length < count) {
-            const next = await new Promise(requestAnimationFrame);
-            times.push(next - stamp);
-            if (next - stamp > 50.05)
-              hitches.push([
-                times.length,
-                Math.round(next - stamp),
-                document.getElementById('travel').textContent,
-              ]);
-            stamp = next;
-          }
-          times.sort((a, b) => a - b);
-          const at = (p) => Math.round(times[Math.ceil(times.length * p) - 1] * 10) / 10;
-          return {
-            median: at(0.5),
-            p95: at(0.95),
-            p99: at(0.99),
-            max: at(1),
-            over50: times.filter((t) => t > 50.05).length,
-            hitches,
-            route: document.getElementById('travel').textContent,
-          };
-        }, frames);
-        assert.equal(
+          value = yard || works ? rate : rate + '×';
+        if (works) {
+          await p.locator('#assembly-tour input').evaluate((el, t) => {
+            el.value = t;
+            el.dispatchEvent(new Event('input'));
+          }, shots[rate]);
+          await click('[data-take="toggle"]');
+        } else {
+          if (rate !== 1 && rate !== 'Day') await click('[data-action="' + control + '"]');
           await p
             .locator('[data-action="' + control + '"]')
-            .textContent()
-            .then((t) => t.trim()),
-          value,
-          'Automatic clock reset during profiling',
+            .filter({ hasText: value })
+            .waitFor();
+        }
+        const result = await p.evaluate(
+          async (count) => {
+            const times = [],
+              hitches = [];
+            let stamp = await new Promise(requestAnimationFrame);
+            while (times.length < count) {
+              const next = await new Promise(requestAnimationFrame);
+              times.push(next - stamp);
+              if (next - stamp > 50.05)
+                hitches.push([
+                  times.length,
+                  Math.round(next - stamp),
+                  document.getElementById('travel').textContent,
+                ]);
+              stamp = next;
+            }
+            times.sort((a, b) => a - b);
+            const at = (p) => Math.round(times[Math.ceil(times.length * p) - 1] * 10) / 10;
+            return {
+              median: at(0.5),
+              p95: at(0.95),
+              p99: at(0.99),
+              max: at(1),
+              over50: times.filter((t) => t > 50.05).length,
+              hitches,
+              route: document.getElementById('travel').textContent,
+            };
+          },
+          works ? Math.min(110, frames) : frames,
         );
+        if (!works)
+          assert.equal(
+            await p
+              .locator('[data-action="' + control + '"]')
+              .textContent()
+              .then((t) => t.trim()),
+            value,
+            'Automatic clock reset during profiling',
+          );
         row.speeds[rate] = result;
         console.log(engine.name(), i, value, JSON.stringify(result));
         await p.screenshot({ path: output + '-' + rate + 'x.jpg', quality: 92 });

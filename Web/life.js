@@ -139,6 +139,7 @@ export function streets(core, root, materials, faces) {
     station.start(time, night.value, compact, eye, gaze);
     for (const mesh of batches) mesh.count = 0;
     for (const [id, chunk] of chunks) {
+      if (shift.factory && id < 2) continue;
       const frames = chunk.userData.road;
       const x = chunk.position.x;
       if (shift.profile?.[id]?.[2] === 3) {

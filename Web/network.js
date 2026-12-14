@@ -25,6 +25,7 @@ import {
 import { routes as stock, cities as hubs, destinations } from './routes.js';
 import * as dispatch from './dispatch.js';
 import { atPlace, validPostcards } from './landmarks.js';
+import { kindsTested, validTrials } from './trials.js';
 import { loadParts, pricePerTonne, supply, forge, validWorks, freightStock } from './steel.js';
 
 export const DAY = 120;
@@ -60,6 +61,7 @@ const goals = [
   ['Reach 10 cities', (g) => g.hubs.size, 10, 95000, 6],
   ...destinations.map((city) => ['Reach ' + city, (g) => +g.hubs.has(city), 1, 125000, 8]),
   shipmentGoal,
+  ['Test three train families', kindsTested, 3, 22000, 3],
 ];
 export const supplyCost = 48000;
 export const supplyTonnes = 1800;
@@ -986,6 +988,7 @@ export class Network {
       }
       if (routes.slice(stock.length).some((r) => !used.has(r.id))) return false;
       if (!validPostcards(s.album, s.clock, this.models)) return false;
+      if (!validTrials(s.trials, this.models)) return false;
       if (!validWorks(s, routes, used, reached, this.models)) return false;
       if (s.resume !== undefined) {
         const resume = s.resume;

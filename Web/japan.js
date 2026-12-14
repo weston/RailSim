@@ -57,6 +57,9 @@ import { usage } from './capacity.js';
 import { stamp, pose } from './landmarks.js';
 import { album, photoTrips } from './postcards.js';
 import { savingUp } from './saving-up.js';
+import { testTrip } from './production.js';
+import { finishTrial, trialTime, kindsTested } from './trials.js';
+import { scorecard } from './scorecard.js';
 const pathText = (legs) => [legs[0].from, ...legs.map((v) => v.to)].join(' → ');
 const $ = (id) => document.getElementById(id);
 
@@ -146,6 +149,7 @@ export function createJapan(catalog, enter, notice, midori) {
     winSeen = game.s.won;
   const atlas = createAtlas($('jp-canvas'), game, pick);
   const dialog = $('jp-chooser');
+  let results;
   const budget = savingUp(root, game, () => {
     fraction = 0;
     waitingFor = null;
@@ -741,8 +745,10 @@ export function createJapan(catalog, enter, notice, midori) {
       }`;
   }
   function fleet() {
-    return `<div class="jp-between"><h2>My trains</h2><span class="jp-pill">${game.lines.reduce((n, l) => n + l.fleet.length, 0)} trains</span></div>
-      <div class="jp-actions jp-gap">${btn('test', icon('rail') + ' Test track', 'jp-primary')}${btn('midori', icon('building') + ' Midori')}</div>
+    const count = game.lines.reduce((n, l) => n + l.fleet.length, 0);
+    return `<div class="jp-between"><h2>My trains</h2><span class="jp-pill">${count} ${count === 1 ? 'train' : 'trains'}</span></div>
+      <div class="jp-actions jp-gap">${btn('trainworks', icon('works') + ' Train factory', 'jp-primary')}${btn('test', icon('rail') + ' Test track')}</div>
+      ${btn('midori', icon('building') + ' Midori', 'jp-flat')}
       ${btn('find', icon('route') + ' Find a journey', 'jp-flat')}
       <div class="jp-caption">Choose your train</div>
       ${game.lines
@@ -859,6 +865,7 @@ export function createJapan(catalog, enter, notice, midori) {
         <div class="jp-between"><b>${m.title}</b><strong>${money(m.price)}</strong></div>
         <div class="jp-specs">${metric(capacity(m), 'Capacity')}${metric(f.speed + ' km/h', 'On this line')}${metric(n(100 * f.fill) + '%', 'Est. full')}</div>
       </div>
+      ${game.s.trials?.[model] ? `<div class="jp-actions">${btn('prototype', icon('works') + ' Test again', 'jp-flat')}${btn('results:' + model, icon('clock') + ' ' + trialTime(game.s.trials[model].best.elapsed), 'jp-flat')}</div>` : btn('prototype', icon('works') + ' Watch it built & try it ' + icon('right'), 'jp-guide jp-reach')}
       ${!l && !draft ? reuseOffer(game, r, m.freight) : ''}
       ${q.signal ? '<div class="jp-box jp-bundle">' + pair('Train', money(m.price)) + pair('Signals · room for ' + q.signal.slots + ' trains', money(q.signal.cash)) + '</div>' : ''}
       ${btn('cost', `<span>${icon('chart')} Estimated profit</span><b>${signProfit(f.profit)}/day</b>${icon('down')}`, 'jp-estimate')}
@@ -1114,6 +1121,56 @@ export function createJapan(catalog, enter, notice, midori) {
         .join('')}</div>`;
     if (!dialog.open) dialog.showModal();
     dialog.querySelector('.jp-grid').scrollTop = 0;
+  }
+
+  function showFactory(family = -1) {
+    const ranks = Object.keys(game.s.trials ?? {})
+      .map(Number)
+      .sort((a, b) => game.s.trials[a].best.elapsed - game.s.trials[b].best.elapsed);
+    const cards =
+      family === -2 ? ranks : [...models.keys()].filter((i) => family < 0 || family === models[i].family);
+    const done = kindsTested(game);
+    dialog.innerHTML = `<div class="jp-between"><h2>Train factory</h2>${glyph('close', 'close', 'Close')}</div>
+    <div class="factory-progress"><span>18 km · Free tests</span><span>${done < 3 ? done + ' / 3 families · +3 rail' : icon('check') + ' ' + done + ' families tested'}</span></div>
+    <div class="jp-filters">${[-1, ...(ranks.length ? [-2] : []), ...catalog.families.keys()].map((i) => btn('factoryType:' + i, i === -1 ? 'All trains' : i === -2 ? icon('clock') + ' Records' : catalog.families[i], family === i ? 'jp-picked' : '')).join('')}</div>
+    <div class="jp-grid">${cards
+      .map((i) => {
+        const m = models[i],
+          tested = game.s.trials?.[i];
+        return `<div class="factory-item">${btn(
+          'make:' + i,
+          `${img(m)}<div class="jp-between"><b>${m.title}</b>${icon('right')}</div>
+        <small>${capacity(m)} · ${m.speed} km/h · ${m.cars} cars</small>`,
+          'jp-option',
+        )}${tested ? btn('results:' + i, `<b>#${ranks.indexOf(i) + 1}   ${trialTime(tested.best.elapsed)}</b>Compare ${icon('chart')}`, 'jp-flat test-history') : ''}</div>`;
+      })
+      .join('')}</div>`;
+    if (!dialog.open) dialog.showModal();
+    dialog.querySelector('.jp-grid').scrollTop = 0;
+    dialog.querySelector('.jp-picked')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+  function testTrain(id, order) {
+    if (!models[id]) return;
+    if (dialog.open) dialog.close();
+    save();
+    enter('test', testTrip(models[id], id, order));
+  }
+  function scores(id, order, review = false, next) {
+    results = scorecard(game, id, order, review);
+    results?.addEventListener(
+      'close',
+      (e) => {
+        if (e.currentTarget.returnValue === 'next') {
+          if (review) testTrain(id, order);
+          else {
+            next();
+            if (!order) showFactory();
+          }
+        }
+      },
+      { once: true },
+    );
+    return results;
   }
 
   function render() {
@@ -1437,6 +1494,21 @@ export function createJapan(catalog, enter, notice, midori) {
       case 'repay':
         game.repay();
         break;
+      case 'trainworks':
+        showFactory();
+        return;
+      case 'factoryType':
+        showFactory(i);
+        return;
+      case 'results':
+        scores(i, !!plan && !dialog.open, true);
+        return;
+      case 'prototype':
+      case 'make': {
+        const order = cmd === 'prototype';
+        testTrain(order ? plan?.model : i, order);
+        return;
+      }
       case 'midori':
       case 'test':
         save();
@@ -1894,8 +1966,13 @@ export function createJapan(catalog, enter, notice, midori) {
   }
   return {
     leave,
+    scores,
+    finishTest(run, trial) {
+      if (finishTrial(game, run.t.model, trial)) save();
+      else notice('Could not save this test');
+    },
     postcard(shift, thumb) {
-      if (!shift || shift.done) return;
+      if (!shift || shift.factory || shift.done) return;
       const result = stamp(game, shift.t, shift.sky, thumb);
       if (result) {
         save();
@@ -1909,7 +1986,15 @@ export function createJapan(catalog, enter, notice, midori) {
     deliver,
     continueRide,
     shortcut(code) {
-      if (dialog.open || archive.active || resume.open || trips.active || yards.active || budget.active)
+      if (
+        dialog.open ||
+        results?.open ||
+        archive.active ||
+        resume.open ||
+        trips.active ||
+        yards.active ||
+        budget.active
+      )
         return;
       waitingFor = null;
       if (code === 'Escape') {

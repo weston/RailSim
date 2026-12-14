@@ -71,6 +71,31 @@ void Motion::advance(const Spec& s,const Controls& input,double dt,int direction
     speed=(direction>0?position>=end:position<=0)?0.:next;
     if(!speed){acceleration=0;if(!following&&distance<2.)automatic=false;}
 }
+void Trial::measure(double distance,double speed,const Motion& after,double dt,double terminal){
+    if(finished||(!elapsed&&!after.speed))return;
+    const double travel=after.position-distance;
+    constexpr double target=60/3.6;
+    if(!sixty&&speed<target&&after.speed>=target)
+        sixty=elapsed+dt*(target-speed)/(after.speed-speed);
+    if(speed>=target&&after.speed<target)
+        brakeAt=distance+travel*(speed-target)/(speed-after.speed);
+    if(!kilometre&&distance<1000&&after.position>=1000)
+        kilometre=elapsed+dt*(1000-distance)/travel;
+    while(travel>0&&sampled<sections-1){
+        const double mark=terminal*(sampled+1)/sections;
+        if(after.position<mark)break;
+        trace[++sampled]=int(std::round(3.6*(speed+(after.speed-speed)*(mark-distance)/travel)));
+    }
+    elapsed+=dt;
+    peak=std::max(peak,after.speed*3.6);
+    if(after.speed==0){
+        if(after.position>=terminal-2){
+            if(brakeAt>0)braking=after.position-brakeAt;
+            sampled=sections;
+            finished=true;
+        }else brakeAt=0;
+    }
+}
 double Journey::length()const{return line?line->distance:endOfLine;}
 bool Journey::atPlatform()const{return run.speed==0 && (run.position==0||(line&&run.position>=length()-2.));}
 bool Journey::stepOut(){
@@ -156,11 +181,17 @@ void Journey::doors(){
 void Journey::action(){
     if(view!=View::Walk){change(View::Walk);return;}
     if(assist){assist=0;return;}
-    if(!onboard){run.open=true;assist=foot.y>5.2?3:1;}
+    if(!onboard){
+        run.open=true;
+        if(line&&line->provingGround&&run.position==0){
+            assist=foot.y<1.93?5:foot.x>12.1?7:foot.y>5.2?3:1;
+        }else assist=foot.y>5.2?3:1;
+    }
     else change(View::Driver);
 }
 void Journey::walk(double dt,const Controls& c){
     double door=train.door();
+    const bool plant=line&&line->provingGround&&run.position==0;
     V move{c.forward*std::cos(yaw)+c.side*std::sin(yaw),c.forward*std::sin(yaw)-c.side*std::cos(yaw),0};
     if(move.norm()>.01)assist=0;
     if(assist==4){
@@ -174,7 +205,12 @@ void Journey::walk(double dt,const Controls& c){
     if(assist) {
         // Reach the clear strip in front of the canopy columns before following the platform.
         V to=V{assist==3?foot.x:door,assist==3?4.8:assist==1?2.55:0.,platform}-foot;
-        if(assist==3){
+        // Cross the embedded rails beyond the lifting jacks, turn up
+        // the ramp, then walk along the inspection deck to the cab.
+        if(assist==5)to={29.1-foot.x,-2.68-foot.y,0};
+        if(assist==6)to={29.1-foot.x,4.22-foot.y,0};
+        if(assist==7)to={11.6-foot.x,4.22-foot.y,0};
+        if(assist==3&&!plant){
             for(int i=0;i<14;i++){
                 double dx=foot.x-(-1.-8*i);
                 double obstacle=foot.y>=8.24 && i%2?1.84:foot.y>=6.87?.45:0.;
@@ -182,7 +218,8 @@ void Journey::walk(double dt,const Controls& c){
             }
         }
         if(to.norm()<.025) {
-            if(assist==3)assist=1;
+            if(assist==5||assist==6)assist++;
+            else if(assist==3||assist==7)assist=1;
             else if(assist==1){if(run.door>=.999)assist=2;}
             else {assist=0;foot={door,0,platform};yaw=0;tilt=-.04;}
             return;
@@ -195,6 +232,18 @@ void Journey::walk(double dt,const Controls& c){
     V p=foot+move*(dt*(assist?3.7:2.85));
     bool through=offset==0 && walkCar==0 && std::abs(p.x-door)<.43 && run.door>=.999 && atPlatform();
     if(!onboard){
+        if(plant){
+            p.x=std::clamp(p.x,-111.33,34.74);
+            if(foot.x>=26.4 && p.x<26.4 && foot.y<2.01&&foot.y>-2.01)p.x=26.4;
+            if(p.x>=26.4)p.y=std::clamp(p.y,-3.21,7.57);
+            else if(foot.y<0)p.y=std::clamp(p.y,-3.21,-2.01);
+            else p.y=std::clamp(p.y,through?0.:2.01,7.57);
+            const double f=p.y<0?1.:std::clamp((p.x-12.)/14.,0.,1.);
+            p.z=std::lerp(platform,-.04,f);
+            if(through && p.y>=0 && p.y<train.halfWidth()+.02)onboard=true;
+            foot=p;
+            return;
+        }
         p.x=std::clamp(p.x,-109.,12.); p.y=std::clamp(p.y,through?0.:2.01,line?5.01:8.3);
         // Slide along the support columns and benches instead of crossing their footprints.
         for(int i=0;i<14;i++){
@@ -247,7 +296,9 @@ void Journey::tick(double dt,Controls c){
         if(view==View::Walk)walk(step,c);
         bool safe=onboard && !assist && (run.door==0 || foot.y<1.11);
         if(!safe){run.automatic=false;c.power=false;}
+        const double distance=run.position,before=run.speed;
         run.advance(train,c,step,1,freightTonnes,line);
+        if(line&&line->provingGround)trial.measure(distance,before,run,step,line->distance);
     }
 }
 Camera Journey::camera()const {

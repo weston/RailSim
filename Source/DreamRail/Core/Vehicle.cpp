@@ -285,12 +285,32 @@ Model buildAxle(){
     Model m;
     m.tube(Iron,{0,-1.04,0},{0,1.04,0},.106,18);
     for(double s:{-1.,1.}){
-        m.tube(Alloy,{0,s*.652,0},{0,s*.796,0},.43,48);
-        m.tube(Iron,{0,s*.64,0},{0,s*.66,0},.452,48);
-        m.tube(Iron,{0,s*.798,0},{0,s*.831,0},.349,36);
-        for(int k=0;k<8;++k) {
-            V p{.24*std::sin(pi*k/4),s*.83,.24*std::cos(pi*k/4)};
-            m.tube(Silver,p,p+V{0,.03*s,0},.024,7);
+        // Turned tread, flange and dished wheel centre. Radial sections
+        // avoid stacking solid end caps over the brake rotor.
+        auto radial=[](int n) {return V{std::sin(pi*n/24),0,std::cos(pi*n/24)};};
+        auto rim=[&](Surface metal,double y,double r,double end,double radius){
+            auto pt=[&](int k,double j,double a){return radial(k)*a+V{0,s*j,0};};
+            auto normal=[&](int k){return (radial(k)*(end-y)+V{0,s*(r-radius),0}).unit();};
+            for(int k=0;k<48;k++){
+                auto a=pt(k,y,r),b=pt(k+1,y,r),c=pt(k+1,end,radius),d=pt(k,end,radius);
+                auto p=normal(k),q=normal(k+1);
+                if(s>0)m.smooth(metal,a,b,c,d,p,q,q,p);
+                else m.smooth(metal,d,c,b,a,p,q,q,p);
+            }
+        };
+        rim(Iron,.635,.1,.635,.449);
+        rim(Alloy,.635,.449,.655,.452);
+        rim(Silver,.655,.452,.671,.432);
+        rim(Silver,.671,.432,.788,.428);
+        rim(Alloy,.788,.428,.797,.418);
+        rim(Alloy,.797,.418,.797,.374);
+        rim(Iron,.797,.374,.764,.33);
+        rim(Iron,.764,.33,.799,.114);
+        m.tube(Alloy,{0,s*.783,0},{0,s*.814,0},.318,36);
+        m.tube(Iron,{0,s*.815,0},{0,s*.844,0},.199,24);
+        for(int k=0;k<10;++k) {
+            V p{.23*std::sin(pi*k/5),s*.813,.23*std::cos(pi*k/5)};
+            m.tube(Silver,p,p+V{0,.017*s,0},.018,6);
         }
     }
     return m;
@@ -463,16 +483,59 @@ void bodyProfile(Model& m,const Spec& s,double L,double h,bool split){
         }
     }
 }
-void bogies(Model& m,const Spec& s){
-    double offset=s.conventional()?3.15:4.7;
+// Stationary components in the wheelset coordinate system. The journal
+// covers, speed pickups and dampers remain fixed as the axles turn.
+void truckFrame(Model& m,double cx){
+    for(int end:{-1,1}){
+        m.box(Iron,{cx+end*.36,0,.612},{.203,1.96,.299});
+        m.tube(Iron,{cx+end*.712,-.534,.425},{cx+end*.712,.534,.425},.264,14);
+        m.tube(Alloy,{cx+end*.712,-.21,.425},{cx+end*.712,.21,.425},.274,14);
+        m.box(Iron,{cx+end*.712,end*.491,.51},{.56,.211,.41});
+        m.box(Alloy,{cx+end*.712,end*.491,.723},{.31,.163,.036});
+        m.box(Iron,{cx+end*1.474,0,.714},{.108,1.983,.162});
+    }
+    m.tube(Iron,{cx,0,.58},{cx,0,.931},.228,16);
     for(int k:{-1,1}){
-        for(double cx:{-offset,-s.length()+offset}){
-            m.box(Iron,{cx,k*.99,.59},{3.08,.18,.24});
-            for(double dx:{-1.15,1.15}){
-                m.tube(Alloy,{cx+dx,k*.96,.43},{cx+dx,k*1.136,.43},.166,20);
-                for(int j=0;j<5;j++)m.tube(Rubber,{cx+.58*dx,double(k),.62+.067*j},{cx+.58*dx,double(k),.669+.067*j},.14);
+        double y=k*.998;
+        m.box(Iron,{cx,y,.528},{1.49,.228,.273});
+        m.box(Alloy,{cx,y,.672},{1.28,.254,.028});
+        m.tube(Iron,{cx,y,.671},{cx,y,.744},.33,18);
+        for(int h=0;h<3;h++)
+            m.tube(Rubber,{cx,y,.743+.079*h},{cx,y,.808+.079*h},.283+.023*(h%2),18);
+        m.tube(Alloy,{cx,y,.963},{cx,y,.997},.322,18);
+        m.tube(Iron,{cx,y,.996},{cx,y,1.04},.187,14);
+        for(int end:{-1,1}){
+            double x=cx+end*1.15;
+            m.beam(Iron,{cx+end*.54,y,.52},{x,y,.761},.188,.199);
+            m.box(Iron,{x+end*.067,y,.776},{.761,.208,.179});
+            m.box(Alloy,{x,y,.878},{.449,.248,.036});
+            m.box(Iron,{x,y,.494},{.36,.26,.315});
+            for(int i=0;i<3;i++)
+                m.tube(Rubber,{x,y,.564+.047*i},{x,y,.605+.047*i},.151,12);
+            m.tube(Iron,{x,k*.87,.43},{x,k*1.147,.43},.177,18);
+            m.tube(Alloy,{x,k*1.146,.43},{x,k*1.18,.43},.155,18);
+            m.tube(Iron,{x,k*1.18,.43},{x,k*1.196,.43},.091,12);
+            for(int j=0;j<6;j++){
+                V p{x+.124*std::cos(j*pi/3),k*1.179,.43+.124*std::sin(j*pi/3)};
+                m.tube(Silver,p,p+V{0,k*.023,0},.017,6);
             }
+            m.beam(Alloy,{x,k*1.112,.326},{cx+end*.48,k*1.112,.448},.065,.076);
+            m.tube(Iron,{cx+end*.36,k*1.207,.467},{cx+end*.688,k*1.207,.684},.074,10);
+            m.tube(Silver,{cx+end*.677,k*1.207,.677},{cx+end*.949,k*1.207,.846},.035,10);
+            m.box(Alloy,{x-end*.216,k*1.155,.842},{.112,.201,.114});
+            // Pneumatic line over the low point in the side frame.
+            auto hose=[&](int j){
+                double f=j*.125;
+                return V{cx+end*(.23+1.16*f),k*(1.143+.049*std::sin(pi*f)),.669+.205*f+.06*std::cos(2*pi*f)};
+            };
+            for(int j=0;j<8;j++)m.tube(Rubber,hose(j),hose(j+1),.025,6);
         }
+    }
+}
+void bogies(Model& m,const Spec& s,Model& trucks){
+    double offset=s.conventional()?3.15:4.7;
+    for(double cx:{-offset,-s.length()+offset})truckFrame(trucks,cx);
+    for(int k:{-1,1}){
         for(double pos=offset+2.8;pos<s.length()-offset-1.9;pos+=1.55){
             double y=s.conventional()?1.06:1.52;
             m.box(Alloy,{-pos,k*y,.896},{1.52,.025,.49});
@@ -485,7 +548,7 @@ void bogies(Model& m,const Spec& s){
     }
 }
 }
-Model buildCar(Spec spec,Car role,bool animatedWiper,Seating* seats,bool separateChairs){
+Model buildCar(Spec spec,Car role,bool animatedWiper,Seating* seats,bool separateChairs,Model* trucks){
     if(seats)seats->clear();
     if(role==Car::Lead && spec.steam())return buildSteam(spec);
     if(role==Car::Tail && spec.locomotive())spec.noseCm=260;
@@ -665,8 +728,8 @@ Model buildCar(Spec spec,Car role,bool animatedWiper,Seating* seats,bool separat
     }
     if(engine){
         for(auto part:mechanism(spec,role))for(int k:{-1,1})
-            m.box(Iron,{part.x,k*1.044,.601},{1.743,.224,.273});
-    }else bogies(m,spec);
+            (trucks?*trucks:m).box(Iron,{part.x,k*1.044,.601},{1.743,.224,.273});
+    }else bogies(m,spec,trucks?*trucks:m);
     if(role==Car::Tail)for(auto& pair:m.meshes)for(auto& v:pair.second.vertices){
         v.x=-float(length)-v.x;v.y=-v.y;v.nx=-v.nx;v.ny=-v.ny;
     }

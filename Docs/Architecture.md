@@ -1,5 +1,11 @@
 # Architecture and design
 
+## Assembly hall and proving ground
+
+`Core/Trainworks.cpp` builds the hall, deck and reusable machinery in metres. A `Corridor` flag substitutes the straight approach with an inspection walk and ramp for the first part of a test trip. `buildCar` can separate the bogie frame from the shell. The browser parents the existing animated axles to that frame. The lift subtracts body height from the truck transform until the car settles. The closing clamps, paint, gate, sparks, machine audio and camera cuts share a scrub clock in `Web/works-motion.js`. The factory instantiates reusable parts and uses a reflected camera for selected objects on the resin floor.
+
+The national game lends the scene an empty vehicle for a test. The campaign clock and dispatch stop during assembly and testing. `Trial::measure` runs at the same 120 Hz as wheel motion. It starts on first movement, interpolates threshold crossings and seals the result only at the far platform. `Web/trials.js` verifies bounded traces and stores each model's best run, last run, previous best time and count under optional `trials` in the version 3 save. The three-family reward uses the existing milestone ledger. The scorecard only reads saved results. Tests cover timeline scrubbing, equipment clearance, multiple frame rates, malformed saves, closing without a purchase and returning to an order.
+
 ## Inland Sea and savings
 
 `Web/investment.js` restores a private network from the active save and steps it until the order can be funded. It returns a bounded daily history and a proposed save. `advance` compares the original save before applying the forecast and stopping the clock. Contract failure, a recovery payment or additional debt disqualifies the projection. The order screen still calls `Network.quote` and `Network.order` after the clock stops.

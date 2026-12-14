@@ -17,6 +17,7 @@ export function rollingStock(renderer, scene) {
     weather = '',
     active;
   const location = new T.Vector3();
+  const coatingPass = { value: 1 };
   // Reflected scenery compiles a separate linear-output program. A train
   // can travel for kilometres before the first city enters a cube face.
   async function prime(samples) {
@@ -29,6 +30,7 @@ export function rollingStock(renderer, scene) {
     }
   }
   function capture(compact, t, train, s) {
+    coatingPass.value = s.shift?.install?.coating ?? 1;
     wet.value = s.shift?.sky === 3 ? 1 : 0;
     const near =
       s.office || s.editing || s.view === 3 || s.view === 4 || s.view === 6 || (s.view === 0 && !s.onboard);
@@ -95,6 +97,23 @@ export function rollingStock(renderer, scene) {
     m.customProgramCacheKey = () => 'car/' + s.name;
     m.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, { uLocal: cabin, uReflection: weight, uRaining: wet });
+      if (s.name === 'Paint' || s.name === 'Ribbon' || s.name === 'Body') {
+        shader.uniforms.uCoat = coatingPass;
+        shader.fragmentShader =
+          'uniform float uCoat;\n' +
+          shader.fragmentShader.replace(
+            '#include <color_fragment>',
+            `
+          #include <color_fragment>
+          if(uCoat<1.) {
+            float stripe=sin(vRail.z*84.)*.022+sin(vRail.x*12.)*.013;
+            vec3 bare=vec3(.381,.406,.423)+stripe;
+            float sweep=abs(vRail.x)+2.+vRail.z*.29-uCoat*33.;
+            diffuseColor.rgb=mix(diffuseColor.rgb,bare,smoothstep(-1.,.46,sweep));
+          }
+        `,
+          );
+      }
       shader.vertexShader =
         'varying vec3 vRail;\n' +
         shader.vertexShader.replace(

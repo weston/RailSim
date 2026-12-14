@@ -8,7 +8,9 @@ enum Surface {
     Roof, Zinc, Blue, Moss, Pine, Leaf, SunLeaf, Field, Water, Timber, Plaster, Shadow, Needles, Board, Body, Midori, Hinode, Panel, Paving, Crown, Meadow, Fixtures, Asphalt, Shade, Tea, Furrow,
     Lining, Headwall, Bank, StripLamp, PortalName, RailCrown, RailWeb, Sleeper, Roadbed,
     Siding, DustSteel, MillGlass, HotSteel, Hoist, Brick, MillSign,
-    Enamel, BeamShadow, Cable, Pier, Catwalk, Highway, Beacon, DeckLamp, Count
+    Enamel, BeamShadow, Cable, Pier, Catwalk, Highway, Beacon, DeckLamp,
+    Resin, WebSteel, Cladding, Skylight, PlantGlass, PlantLight, Crane, Robot, Walkway,
+    ShopSign, BayMark, Count
 };
 struct PBR { const char* name; unsigned rgb; float metal,rough,alpha=1,glow=0; const char* map=""; };
 PBR material(Surface id,const Spec& spec);
@@ -30,7 +32,7 @@ enum class Car { Lead, Coach, Tail };
 // around the carriage up axis. Only ticketed passenger seats are reported.
 struct SeatLocation { V position; double facing; };
 using Seating=std::vector<SeatLocation>;
-Model buildCar(Spec,Car,bool animatedWiper=false,Seating* seating=nullptr,bool separateChairs=false);
+Model buildCar(Spec,Car,bool animatedWiper=false,Seating* seating=nullptr,bool separateChairs=false,Model* trucks=nullptr);
 Model buildDoor(Spec spec);
 void buildPanorama(Model&,const Spec&,bool rear);
 void buildNose(Model& m, const Spec& spec, bool rear,bool animatedWiper=false);
@@ -65,6 +67,9 @@ Model buildFastening();
 Model buildSteelworks(int level,int assembly=0);
 Model buildVessel(bool ferry);
 Model buildHarbour(int style);
+enum class Fixture { Factory, Bridge, Cradle, Ropes, Gate, Pedestal, Turret, Boom, Forearm,
+                     Welder, Cart, Fork, Total };
+Model buildFixture(Fixture part);
 inline constexpr double tieSpacing=.64;
 inline std::array<double,4> axles(const Spec& s){
     double offset=s.conventional()?3.15:4.7;

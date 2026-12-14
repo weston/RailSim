@@ -79,6 +79,75 @@ static void checkVerticalLook(){
         }
     }
 }
+static void checkTrainworks(){
+    size_t triangles=0;
+    for(int i=0;i<int(Fixture::Total);i++){
+        auto group=buildFixture(Fixture(i));
+        checkMesh(group);
+        triangles+=group.triangles();
+    }
+    Corridor path;
+    path.provingGround=true;
+    path.distance=18000;
+    path.terrain.resize(114,{132,.51,0,32,67});
+    path.prepare();
+    for(int d=-130;d<2400;d+=5)assert((path.point(d)-V{double(d),0,0}).norm()<1.e-6);
+    for(int id:{-1,0,1,2,3,112})checkMesh(buildCorridor(path,id));
+    for(int i=0;i<fleetSize;++i){
+        auto design=preset(Series(i));
+        auto trial=[&](double dt){
+            Journey test;
+            test.line=&path;
+            test.train=design;
+            test.onboard=true;
+            test.change(View::Driver);
+            test.tick(.25,{});
+            assert(!test.trial.elapsed);
+            test.run.automatic=true;
+            test.run.open=false;
+            while(test.time<1800&&!test.trial.finished)test.tick(dt,{});
+            auto result=test.trial;
+            assert(result.finished&&test.atPlatform()&&result.peak>=55);
+            assert(result.sixty>0&&result.sixty<result.kilometre&&result.kilometre<result.elapsed);
+            assert(result.braking>90&&result.braking<200&&result.sampled==Trial::sections);
+            assert(!result.trace[0]&&!result.trace.back());
+            for(int a=1;a<result.sampled;a++)assert(result.trace[a]>0&&result.trace[a]<=result.peak+.5);
+            test.tick(.25,{});
+            assert(test.trial.elapsed==result.elapsed);
+            return result;
+        };
+        auto timed=trial(.25);
+        if(i%8==0){
+            auto low=trial(1./57.);
+            assert(low.trace==timed.trace&&low.sixty==timed.sixty&&low.elapsed==timed.elapsed);
+        }
+        for(Car role:{Car::Lead,Car::Coach,Car::Tail}){
+            Model trucks;
+            auto body=buildCar(design,role,false,nullptr,false,&trucks);
+            checkMesh(body);
+            if(trucks.triangles())checkMesh(trucks);
+            assert(body.triangles()+trucks.triangles()==buildCar(design,role).triangles());
+            for(auto& [key,mesh]:body.meshes)for(auto v:mesh.vertices)
+                assert(v.z+2.32<9.45);
+        }
+        for(auto foot:{V{4.76,5.88,platform},V{-106.,-2.86,-.04},V{29.4,.7,-.04},V{19.,4.09,.615}}){
+            Journey j;
+            j.line=&path;
+            j.train=design;
+            j.foot=foot;
+            j.run.door=0;
+            j.run.open=false;
+            j.action();
+            for(int k=0;k<610&&(!j.onboard||j.foot.y>.01);k++){
+                auto before=j.foot;
+                j.tick(.1,{});
+                assert((j.foot-before).norm()<.405);
+            }
+            assert(j.onboard&&j.run.door>.999&&j.foot.y<.05&&j.run.position==0);
+        }
+    }
+    std::cout<<"Assembly hall, cranes, lift clearance, ramp and boarding passed ("<<triangles<<" triangles)\n";
+}
 static void checkCrossing(){
     for(int i=0;i<4;i++)checkMesh(buildHarbour(i));
     for(bool ferry:{false,true}){
@@ -290,6 +359,7 @@ int main(){
     checkInstruments();
     checkCorridor();
     checkCrossing();
+    checkTrainworks();
     checkVerticalLook();
     checkCompany();
     checkFleet();

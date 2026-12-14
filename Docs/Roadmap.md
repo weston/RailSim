@@ -2,6 +2,8 @@
 
 ## Playable now
 
+The Japan campaign opens a walkable factory with a skippable assembly sequence for all 48 models. The 18 km test line measures acceleration, speed and braking. Players can compare stored runs or return to an open purchase.
+
 The Seto trip links company growth to a new playable location. Choose between expanding through Kobe and building the Shinkansen to Okayama, review a savings forecast, then take the Sunrise over the Inland Sea. The browser includes six distinct spans, a second road deck, moving ships, island communities and a sunset postcard.
 
 The Japan campaign has freight-fed steelworks, a two-day production forecast, buyer choice, a delivery milestone and a second furnace upgrade. The yard and its machinery appear on the 3D route. A player can inspect a working shift and take over the actual departing service.
@@ -36,8 +38,8 @@ The map now includes direct train and station selection, a touch sheet and a 24-
 
 ## Second simulator milestone after visual acceptance
 
-Make the maintenance hall explorable with a skippable build sequence. Extend gangway walking to double-deck and locomotive-hauled passenger stock. Improve modular interiors, steam valve gear, the boiler model, UE exhaust and weather transitions. Profile every addition against the 1440p target.
+Add model-specific assembly steps for steam engines and freight locomotives. Extend gangway walking to double-deck and locomotive-hauled passenger stock. Improve modular interiors, steam valve gear, the boiler model, UE exhaust and weather transitions. Profile every addition against the 1440p target.
 
 ## Later
 
-Expand freight into specific commodities and factory production chains. Extend the company records with a dedicated testing facility, acceleration trials and energy measurements. Add assisted and simulation driving controls, more Japanese train families and competitors. Keep all services independent of camera distance.
+Expand freight into specific commodities and factory production chains. Extend the proving ground to measure loaded performance and energy use. Add assisted and simulation driving controls, more Japanese train families and competitors. Keep all services independent of camera distance.

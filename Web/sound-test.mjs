@@ -129,6 +129,54 @@ export async function soundChecks(page) {
   assert.ok(result.enclosed.spread > 0.001);
   assert.ok(result.all.peak < 0.98 && result.silence.peak < 0.00001);
   console.log('Stereo render and pause passed', result.all);
+  const hall = await page.evaluate(async () => {
+    const [{ studio }, { testTrip }, { installation, dolly }, { perspective }] = await Promise.all(
+      ['./soundscape.js', './production.js', './works-motion.js', './acoustics.js'].map((key) => import(key)),
+    );
+    const rate = 24000;
+    const ctx = new OfflineAudioContext(2, rate * 19, rate);
+    const mix = studio(ctx);
+    const model = { length: 101.65, cars: 4, family: 0 };
+    const shift = testTrip(model, 0);
+    const pose = new Float32Array(19);
+    pose[3] = pose[8] = pose[13] = 1;
+    for (let i = 0; i < 540; i++) {
+      const t = i / 30;
+      shift.seconds = t;
+      shift.install = installation(t);
+      const state = {
+        view: 0,
+        position: 0,
+        speed: 0,
+        door: 0,
+        onboard: false,
+        shift,
+        design: { series: 0, cars: 4, nose: 1100 },
+      };
+      const data = perspective(state, dolly(t, model, 1.77), pose, [model]);
+      mix.set(data, false, t);
+    }
+    mix.quiet(18);
+    const rendered = await ctx.startRendering();
+    const L = rendered.getChannelData(0),
+      R = rendered.getChannelData(1);
+    const stats = (a, b) => {
+      let squared = 0,
+        spread = 0,
+        peak = 0;
+      for (let i = rate * a; i < rate * b; i++) {
+        peak = Math.max(peak, Math.abs(L[i]), Math.abs(R[i]));
+        squared += L[i] ** 2 + R[i] ** 2;
+        spread += Math.abs(L[i] - R[i]);
+      }
+      return { peak, rms: Math.sqrt(squared / ((b - a) * rate * 2)), spread: spread / ((b - a) * rate) };
+    };
+    return [stats(0, 1), stats(4, 6), stats(8, 11), stats(12, 14), stats(18.5, 19)];
+  });
+  assert.ok(hall[1].rms > 2 * hall[0].rms);
+  for (const v of hall.slice(1, 4)) assert.ok(v.peak < 0.98 && v.spread > 0.001 && v.rms > 0.01);
+  assert.ok(hall.at(-1).peak < 0.00001);
+  console.log('Stereo welding, winch, spray and pause passed');
 }
 
 // Observe actual game decodes in a fresh automation context, including

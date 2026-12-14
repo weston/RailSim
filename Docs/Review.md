@@ -1,5 +1,13 @@
 # Build review · Aobane
 
+## Trainworks · December 2026
+
+The [assembly hall](Captures/Trainworks.jpg) and [welding shot](Captures/Trainworks-welding.jpg) are real-time renders from the N700S test in Chrome. [Nippon Sharyo’s production photographs](https://www.n-sharyo.co.jp/business/tetsudo/making/maiking.htm) informed the wheel installation, underframe details, overhead lifting gear and industrial palette. The model and textures are original or use existing licensed materials. The photographs are reference only.
+
+The follow-up pass corrected the sign orientation, opened the suspended forks above the deck, brought the arc to the width of each body and added contact shading, journal covers, dampers, air suspension and piping. The 18-second sequence compresses and stylizes assembly. Train families share its machinery, the cabin is already fitted, and some rods and bodywork meet imperfectly. The gallery windows and work areas repeat, the floor reflects a subset of objects and there are no people on the work floor. The test course has invented terrain. The [comparison](Captures/Trainworks-results.jpg) shows measured game speeds and braking distances.
+
+On the development M4, `VIEW=factory REPEATS=2 Scripts/web.sh profile` measured 110 intervals per shot with a moving camera at 2560 × 1440. Two Chrome runs took about 1.36 seconds each to enter from a locally served map. The p95 across the five shots was 16.7–16.8 ms. Two `VIEW=fuji` runs with the revised underframes also recorded 16.7–16.8 ms p95 at 1×, 8×, 32× and 96×. These samples exclude the loading screen, the very first frames after a cut and sustained physical phone use.
+
 ## Inland Sea · December 2026
 
 The browser [Sunrise screenshot](Captures/Seto-Sunrise.jpg) is an in-game camera at 39.43 km on the outbound Okayama service. The [bridge operator’s route guide](https://www.jb-honshi.co.jp/english/customer_index/guide/route-guide/use_d.html) supplied bridge and main-span lengths. The [Minami Bisan drawing and photographs](https://www.jb-honshi.co.jp/english/corp_index/technology/introduction/introduction_minamibisan.html) guided the double deck, truss panels and tower bracing. The [Kagawa exhibition](https://www.pref.kagawa.lg.jp/kouryu/park/setooohashi/tenjimokei_en.html) informed the grade and clearance treatment. Artist-built vessels draw on the proportions and deck layouts in [Shikoku Kisen’s fleet](https://shikokukisen.com/about_ship/) and [Imoto’s container ships](https://www.imotoline.co.jp/news/202611241501715/).

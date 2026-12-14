@@ -2896,3 +2896,46 @@ button.jp-primary {
     padding: 11px;
   }
 }
+
+#jp-chooser .factory-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+#jp-chooser .factory-item .jp-option {
+  display: block;
+  text-align: left;
+  width: 100%;
+  min-height: 0;
+}
+#jp-chooser .test-history {
+  justify-content: space-between;
+  margin: 0;
+  width: 100%;
+  min-height: 44px;
+}
+#jp-chooser .test-history b {
+  margin-right: auto;
+  color: #066f6b;
+}
+.factory-progress,
+.factory-progress span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.factory-progress {
+  justify-content: space-between;
+  font-size: 14px;
+  color: #244558;
+  margin: 8px 0 13px;
+}
+.factory-progress span:last-child {
+  color: #086f63;
+  font-weight: 680;
+}
+@media (max-width: 440px) {
+  .factory-progress {
+    font-size: 12px;
+  }
+}

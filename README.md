@@ -10,6 +10,10 @@ The [Japan campaign](Docs/Japan.md) starts with an N700S running between Tokyo a
 
 ![Great Seto Bridge and the Sunrise service in the browser game](Docs/Captures/Seto-Sunrise.jpg)
 
+**Try a train before buying it.** Open **Trains → Train factory** and pick any of the 48 models. Watch the assembly, walk aboard and drive the 18 km course. **Run test** handles boarding and driving. [Compare two trains](Docs/Japan.md#train-factory) and earn rail by testing three families.
+
+![The N700S in the assembly hall](Docs/Captures/Trainworks.jpg)
+
 **Midori** keeps the original Aobane–Hinode company and its save. Choose from [48 Japanese-inspired models](Docs/Fleet.md) and try them on the free 1.28 km test track. Use ticket sales and delivery payments to grow your fleet. The graphics are still in development and remain below the photographic target.
 
 ## Play in a browser

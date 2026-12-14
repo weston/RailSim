@@ -382,7 +382,7 @@ void railway(Model& m,double start,int span,double offset,const Corridor* path=n
             if(!offset && !path)strip(Grass,sign*3.38,-.91,sign*110.,-1.06);
             railHead(m,a,b,sign*.75);
         }
-        if(overhead==2||overhead==inlandSea)continue; // Wires hang from the structure.
+        if(overhead==2||overhead==inlandSea||(path&&path->provingGround&&s<40))continue;
         if(i%40==0){
             if(!offset)catenary(m,s,path);
             else{
@@ -626,6 +626,20 @@ Model buildCorridor(const Corridor& path,int segment){
     const int density=remaining>start?path.departure:path.arrival;
     Noise rng{uint32_t(segment+13)*19349663u+uint32_t(path.seed)*73856093u};
     railway(m,start,160,0,&path);
+    if(path.provingGround&&segment<1){
+        if(segment>=-1){
+            for(int j=0;j<20;j++){
+                auto a=track(start+j*8,&path),b=track(start+(j+1)*8,&path);
+                for(int side:{-1,1}){
+                    m.quad(Concrete,a.point({0,side*1.54,-.61}),b.point({0,side*1.54,-.61}),
+                           b.point({0,side*23.,-.61}),a.point({0,side*23.,-.61}));
+                    m.quad(Grass,a.point({0,side*23.,-.79}),b.point({0,side*23.,-.79}),
+                           b.point({0,side*380.,-1.26}),a.point({0,side*380.,-1.26}));
+                }
+            }
+        }
+        return m;
+    }
     if(path.tracks==2)railway(m,start,160,12,&path);
     if(survey.structure==inlandSea){
         rigging(m,path,segment);

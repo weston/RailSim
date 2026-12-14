@@ -1727,3 +1727,329 @@ dialog .row small {
 .film output:empty {
   display: none;
 }
+
+/* The build is a real-time shot. Leave its middle clear for the
+   mechanical work and keep the controls reachable above the home bar. */
+#ui[data-assembly] > :not(#assembly-tour) {
+  visibility: hidden;
+  pointer-events: none;
+}
+#assembly-tour {
+  z-index: 8;
+  position: fixed;
+  inset: 0;
+  color: white;
+  pointer-events: auto;
+  background: linear-gradient(#08111e72, transparent 21%, transparent 73%, #040e1aa6);
+}
+#assembly-tour button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid #d7eeff40;
+  background: #102232ac;
+  color: white;
+  min-width: 46px;
+  min-height: 46px;
+  padding: 9px;
+  border-radius: 24px;
+  font-size: 15px;
+}
+#assembly-tour svg {
+  width: 22px;
+  height: 22px;
+}
+.works-name,
+.works-name span,
+.works-playback,
+.works-playback > div {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.works-name,
+.works-playback {
+  position: absolute;
+}
+.works-name {
+  left: max(18px, env(safe-area-inset-left));
+  top: max(20px, env(safe-area-inset-top));
+  text-shadow: 0 2px 8px #05131e9e;
+}
+.works-name span {
+  display: grid;
+  gap: 2px;
+}
+.works-name b {
+  font-size: clamp(18px, 2.1vw, 27px);
+}
+.works-name small,
+.works-playback small {
+  color: #e4f4f6;
+  font-size: 12px;
+  font-weight: 780;
+  letter-spacing: 1.8px;
+}
+.works-playback {
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: max(22px, env(safe-area-inset-bottom));
+  width: min(520px, 94vw);
+  background: #0a2033dc;
+  backdrop-filter: blur(19px);
+  border-radius: 19px;
+  padding: 14px 15px 12px;
+  border: 1px solid #ffffff32;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+.works-playback > div {
+  justify-content: space-between;
+}
+.works-playback > div:first-child {
+  padding-inline: 5px;
+}
+.works-playback input {
+  width: 100%;
+  height: 32px;
+  min-width: 30px;
+  accent-color: #5fe0c7;
+  touch-action: none;
+}
+.works-playback strong {
+  font-size: 17px;
+  font-weight: 690;
+}
+#assembly-tour [data-take='finish'] {
+  padding: 9px 12px 9px 16px;
+  background: #70ecd1;
+  color: #082e3b;
+  font-weight: 710;
+}
+@media (max-height: 465px) {
+  .works-playback {
+    bottom: max(6px, env(safe-area-inset-bottom));
+    padding: 6px 10px;
+    gap: 3px;
+  }
+  .works-name {
+    top: max(6px, env(safe-area-inset-top));
+  }
+  .works-playback strong {
+    font-size: 14px;
+  }
+}
+
+/* The scorecard can open over the cab or over the train chooser. */
+#test-score {
+  color: #f5fcfd;
+  background: linear-gradient(131deg, #173a4a, #0c2537 65%);
+  border: 1px solid #c8efff35;
+  border-radius: 24px;
+  max-height: calc(100dvh - max(16px, env(safe-area-inset-top)) - max(16px, env(safe-area-inset-bottom)));
+  width: min(510px, 95vw);
+  padding: clamp(13px, 2.6vw, 24px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  box-shadow: 0 26px 80px #0610215c;
+  font-variant-numeric: tabular-nums;
+  margin: auto;
+  pointer-events: auto;
+}
+#test-score::backdrop {
+  background: #04182387;
+  backdrop-filter: blur(5px);
+}
+#test-score .test-head,
+#test-score .test-compare,
+#test-score .test-buttons,
+#test-score .test-data div,
+.test-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+}
+#test-score .test-head {
+  margin-bottom: 14px;
+}
+#test-score small {
+  font-size: 13px;
+  color: #b1cfdb;
+  font-weight: 600;
+}
+#test-score .test-head small {
+  font-weight: 700;
+  color: #71f3d8;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  font-size: 11px;
+}
+#test-score h2 {
+  color: #fff;
+  font-size: clamp(20px, 4vw, 26px);
+  font-weight: 680;
+  margin: 3px 0 0;
+}
+#test-score button {
+  border-radius: 13px;
+  min-height: 46px;
+}
+#test-score [data-result='close'] {
+  background: #ffffff18;
+  color: #effafd;
+  border: 1px solid #aec4d33d;
+}
+#test-score [data-result='close']:hover {
+  background: #ffffff2e;
+}
+#test-score .test-head button {
+  border-radius: 50%;
+  padding: 10px;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+}
+.test-cover {
+  height: clamp(84px, 16vh, 142px);
+  position: relative;
+  overflow: hidden;
+  border-radius: 13px;
+}
+.test-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 51%;
+}
+.test-cover div {
+  display: grid;
+  align-content: center;
+  gap: 2px;
+  padding: 16px;
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(93deg, #071727f7, #0a192caa 32%, transparent 74%);
+}
+.test-cover b {
+  font-size: clamp(27px, 6vw, 36px);
+  letter-spacing: -1.3px;
+}
+.test-compare {
+  margin: 7px 0 2px;
+  min-height: 35px;
+  font-size: 14px;
+}
+.test-compare b,
+.test-data strong {
+  color: #69efd0;
+}
+.test-compare label {
+  color: #bfdae4;
+  font-size: 13px;
+}
+.test-compare select {
+  appearance: auto;
+  font: inherit;
+  font-weight: 700;
+  color: #ffd387;
+  background: #081e2f;
+  border: 1px solid #d8ecff28;
+  border-radius: 9px;
+  padding: 5px 9px;
+  min-height: 42px;
+}
+#test-score .test-graph {
+  display: block;
+  width: 100%;
+  max-height: 126px;
+  fill: none;
+  overflow: visible;
+}
+.test-data div {
+  padding: 8px 0;
+  border-bottom: 1px solid #e0f3ff1a;
+  font-size: clamp(13px, 2vw, 15px);
+}
+.test-data span {
+  flex: 1;
+  color: #ebf5fa;
+}
+.test-data b,
+.test-data strong {
+  width: 30%;
+  text-align: right;
+  white-space: nowrap;
+  font-weight: 650;
+}
+.test-data b {
+  color: #ffd387;
+}
+#test-score .test-note {
+  justify-content: center;
+  color: #a5cbd5;
+  font-size: 13px;
+  margin: 15px 0;
+}
+#test-score .test-note svg {
+  height: 18px;
+  width: 18px;
+}
+.test-buttons button {
+  flex: 1 1 auto;
+}
+@media (max-height: 550px) and (min-width: 640px) {
+  #test-score {
+    width: min(760px, 94vw);
+    display: grid;
+    grid-template-columns: 2fr 3fr;
+    column-gap: 20px;
+    align-items: center;
+    padding: 12px 16px;
+    border-radius: 16px;
+  }
+  #test-score .test-head {
+    grid-column: 1;
+    grid-row: 1;
+    margin: 0;
+  }
+  #test-score .test-head button {
+    display: none;
+  }
+  #test-score .test-cover {
+    grid-column: 1;
+    grid-row: 2;
+    height: 88px;
+  }
+  #test-score .test-note {
+    grid-column: 1;
+    grid-row: 3;
+    margin: 0;
+  }
+  #test-score .test-buttons {
+    grid-column: 1;
+    grid-row: 4;
+  }
+  #test-score .test-buttons button {
+    font-size: 13px;
+    padding: 6px 9px;
+  }
+  #test-score .test-compare {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+  }
+  #test-score .test-data {
+    grid-column: 2;
+    grid-row: 2 / 5;
+  }
+  #test-score .test-data div {
+    padding: 4px 0;
+    font-size: 13px;
+  }
+  #test-score .test-graph {
+    height: 86px;
+  }
+}

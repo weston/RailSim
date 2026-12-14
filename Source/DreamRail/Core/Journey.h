@@ -1,5 +1,6 @@
 #pragma once
 #include "Design.h"
+#include <array>
 #include <cmath>
 
 namespace rail {
@@ -32,6 +33,16 @@ struct Motion {
     bool open=true,automatic=false;
     void advance(const Spec&,const Controls&,double dt,int direction=1,double freightTonnes=0,const Corridor* line=nullptr);
 };
+// Measurements start on first motion, independent of boarding or camera
+// time. Sample speed by distance so even unlike trains can share a trace.
+struct Trial {
+    static constexpr int sections=36;
+    std::array<int,sections+1> trace{};
+    int sampled=0;
+    double elapsed=0,peak=0,sixty=0,kilometre=0,braking=0,brakeAt=0;
+    bool finished=false;
+    void measure(double distance,double speed,const Motion& after,double dt,double terminal);
+};
 class Journey {
     double remainder=0;
     int assist=0;
@@ -45,6 +56,7 @@ public:
     int walkCar=0;
     double freightTonnes=0;
     Motion run;
+    Trial trial;
     double offset=0;
     int direction=1;
     // Inspect locomotives between gantries, away from the platform columns.

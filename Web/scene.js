@@ -7,6 +7,7 @@ import { rainGlass, installWiper } from './rain.js';
 import { paintPanel } from './instruments.js';
 import { streaming } from './stream.js';
 import { strait } from './strait.js';
+import { trainworks } from './trainworks.js';
 import { seating } from './seating.js';
 import { chairs } from './coach.js';
 import { passengers } from './travellers.js';
@@ -36,6 +37,7 @@ export async function createScene(canvas, core, catalog, progress) {
   root.rotation.x = -Math.PI / 2;
   scene.add(root);
   const stock = rollingStock(renderer, scene);
+  let plant;
   const rain = rainGlass(renderer);
   camera.layers.enable(1);
   scene.fog = new T.Fog(0xc8d7df, 80, 650);
@@ -112,7 +114,11 @@ export async function createScene(canvas, core, catalog, progress) {
         depthWrite: false,
         vertexShader: `varying vec2 local; void main(){
         local=uv*2.-1.;
-        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+        vec4 p=vec4(position,1.);
+        #ifdef USE_INSTANCING
+          p=instanceMatrix*p;
+        #endif
+        gl_Position=projectionMatrix*modelViewMatrix*p;
       }`,
         fragmentShader: `varying vec2 local;void main(){
         float r=dot(local,local);
@@ -246,6 +252,7 @@ export async function createScene(canvas, core, catalog, progress) {
   const vapor = new T.CanvasTexture(puff);
 
   function assemble(slot, spec) {
+    const manufacturing = !!latest.shift?.factory;
     let wiper;
     const group = new T.Group(),
       nodes = [],
@@ -278,9 +285,15 @@ export async function createScene(canvas, core, catalog, progress) {
       if (car.wiper) wiper = installWiper(body, car.wiper, materials);
       const entry = catalog.models[spec.series];
       stock.contact(body, (entry.length - 0.55 * (entry.cars - 1)) / entry.cars);
+      const trucks = car.trucks ? model(car.trucks, materials) : null;
+      if (trucks) {
+        coaches.at(-1).trucks = trucks;
+        body.add(trucks);
+      }
+      let index = 0;
       for (const part of car.parts) {
         const piece = model(part, materials);
-        body.add(piece);
+        (trucks && index++ < car.axles ? trucks : body).add(piece);
         nodes.push(piece);
       }
     }
@@ -319,7 +332,11 @@ export async function createScene(canvas, core, catalog, progress) {
           .applyMatrix4(nodes[0].matrix)
           .applyAxisAngle(new T.Vector3(1, 0, 0), -Math.PI / 2),
       matches: (s) =>
-        spec.series === s.series && spec.nose === s.nose && spec.paint === s.paint && spec.cars === s.cars,
+        manufacturing === !!latest.shift?.factory &&
+        spec.series === s.series &&
+        spec.nose === s.nose &&
+        spec.paint === s.paint &&
+        spec.cars === s.cars,
       update(time, eye) {
         const frames = core.pose(slot);
         group.visible = national || Math.abs(frames[1] - 42 - eye.x) < 755;
@@ -327,6 +344,13 @@ export async function createScene(canvas, core, catalog, progress) {
         for (let i = 0; i < nodes.length; ++i) {
           nodes[i].matrix.fromArray(frames, 3 + 16 * i);
           nodes[i].matrixWorldNeedsUpdate = true;
+        }
+        if (manufacturing) {
+          const h = latest.shift.install.lift;
+          for (const { body, trucks } of coaches) {
+            body.matrix.elements[14] += h;
+            trucks.position.z = -h;
+          }
         }
         rain.windows(glass, frames[0], wiper, spec.nose / 100);
         chairsLOD?.update(eye, frames[0], compact, latest);
@@ -336,6 +360,7 @@ export async function createScene(canvas, core, catalog, progress) {
         seats.fill(count ?? 0, aboard ? seatCar : -1, aboard ? seatIndex : -1);
         if (count) riders.load(coaches, seats.cars);
         smoke.forEach((sprite, i) => {
+          sprite.visible = !latest.shift?.filming;
           const age = (time * 0.63 + i / smoke.length) % 1;
           sprite.position
             .set(-2.28 - age * (1 + Math.min(frames[2], 24)), Math.sin(i * 1.7) * age, 4.24 + age * 5.1)
@@ -413,6 +438,10 @@ export async function createScene(canvas, core, catalog, progress) {
       trains[i]?.dispose();
       trains[i] = assemble(i, spec);
     });
+    if (s.shift?.factory) {
+      plant ??= trainworks(core, root, model, base, scene, sun);
+      plant.start(s.shift, catalog.models[s.design.series], trains[0]);
+    }
   }
 
   let elapsed = 0;
@@ -508,7 +537,9 @@ export async function createScene(canvas, core, catalog, progress) {
     tunnelLight.update(latest, anchor);
     if (national) ranges.update(latest, anchor, sun, elapsed);
     crossing.light(latest, elapsed);
+    if (latest.shift?.factory) plant.animate(latest, elapsed);
     crossing.reflect(renderer, camera, latest, elapsed);
+    if (latest.shift?.factory) plant.mirror(renderer, camera, compact, latest, elapsed);
     stock.capture(compact, elapsed, trains[latest.active + 1] ?? trains[0], latest);
     renderer.render(scene, camera);
     // Return the same borrowed pose to the listener before the next Wasm call.
@@ -522,6 +553,7 @@ export async function createScene(canvas, core, catalog, progress) {
     preload,
     inlet: crossing.prepare,
     release: () => {
+      plant?.stop();
       crossing.clear();
       travel.clear();
     },

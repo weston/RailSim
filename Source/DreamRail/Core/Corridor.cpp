@@ -8,6 +8,7 @@ Survey Corridor::section(int i)const{
 }
 
 bool Corridor::urban(int segment)const{
+    if(provingGround&&segment<3)return false;
     const auto s=section(segment);
     if(s.structure)return false;
     const double metres=segment*160.;
@@ -40,9 +41,10 @@ void Corridor::prepare(){
             continue;
         }
         if(margin<480)target=0;
+        if(provingGround&&s<2400)target=0;
         if(across(s+640))target=0;
         slope+=std::clamp(target-slope,-.00042,.00042);
-        const double curve=margin<600||across(s+640)?0:bend;
+        const double curve=margin<600||across(s+640)||(provingGround&&s<2400)?0:bend;
         angle+=std::clamp(curve-angle,-.0028,.0028);
         if(margin<160){angle=0;slope=0;}
         V axis=V{std::cos(angle),std::sin(angle),slope}.unit();

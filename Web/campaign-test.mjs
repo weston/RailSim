@@ -6,6 +6,7 @@ import { throughChecks } from './through-test.mjs';
 import { scenicChecks } from './scenic-test.mjs';
 import { tunnelChecks } from './sound-test.mjs';
 import { steelChecks } from './steel-test.mjs';
+import { factoryChecks } from './works-test.mjs';
 import { usage } from './capacity.js';
 import { trial } from './playbook.js';
 import { backup, decode } from './saves.js';
@@ -225,6 +226,7 @@ export function exercise(models) {
   scenicChecks(models);
   tunnelChecks(models);
   steelChecks(models);
+  factoryChecks(models);
   capacityChecks(models);
   expansion(models);
   assert.equal(models.length, 48);
