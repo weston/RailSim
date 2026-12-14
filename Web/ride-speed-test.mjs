@@ -184,6 +184,17 @@ export async function rideSpeeds(page, engine) {
         expected.family !== 1 && (!expected.freight || expected.code === 'M250') && expected.code !== 'Stars';
       const pointers = new Set([needle]);
       if (doubleEnded) pointers.add(gauge.length - 16);
+      if (expected.family === 1) {
+        const pivot = needle - 16;
+        pointers.add(pivot);
+        if (
+          Math.abs(gauge[pivot + 12] + display.nose + 0.413) > 0.00001 ||
+          Math.abs(gauge[pivot + 13] - 0.417) > 0.00001 ||
+          gauge[pivot + 4] >= -0.9 ||
+          base[pivot + 4] < -0.08
+        )
+          throw Error('Steam regulator did not move about its hinge on ' + expected.code);
+      }
       if (expected.code === 'E233' || expected.code === 'E235') {
         for (const dial of [...pointers]) {
           const handle = dial - 16;

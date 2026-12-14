@@ -12,7 +12,7 @@ enum Surface {
     Enamel, BeamShadow, Cable, Pier, Catwalk, Highway, Beacon, DeckLamp,
     Resin, WebSteel, Cladding, Skylight, PlantGlass, PlantLight, Crane, Robot, Walkway,
     ShopSign, BayMark, Snow, Rime, Ice, River, Reed, DriftShade, Girder, Carmine,
-    CabTurquoise, CabGreen, CabSlate, CabBlue, CabMist, Count
+    CabTurquoise, CabGreen, CabSlate, CabBlue, CabMist, Copper, Bronze, BoilerBlack, Hearth, FireDoor, Count
 };
 struct PBR { const char* name; unsigned rgb; float metal,rough,alpha=1,glow=0; const char* map=""; };
 PBR material(Surface id,const Spec& spec);
@@ -32,6 +32,9 @@ struct Model {
     size_t triangles()const;
 };
 enum class Car { Lead, Coach, Tail };
+inline bool movingController(const Spec& s,Car role){
+    return (s.suburban() && role!=Car::Coach) || (s.steam() && role==Car::Lead);
+}
 inline Car roleOf(const Spec& s,int i){
     return i==0?Car::Lead:i==s.cars-1?Car::Tail:Car::Coach;
 }

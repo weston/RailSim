@@ -1,4 +1,4 @@
-#include "Geometry.h"
+#include "Engines.h"
 
 namespace rail {
 namespace {
@@ -260,6 +260,7 @@ void suburbanCab(Model& m,const Spec& spec){
 }
 
 Model masterHandle(const Spec& s){
+    if(s.steam())return regulator();
     Model m;
     const double span=.156*s.halfWidth()/1.65;
     m.box(Alloy,{0,0,.063},{.036,.041,.126});
@@ -272,6 +273,7 @@ Model masterHandle(const Spec& s){
 }
 
 Frame handleFrame(const Spec& s,const Motion& run,bool rear){
+    if(s.steam())return regulatorPose(s,run);
     // A visual proxy for a combined controller. Pull for power and
     // push for braking. Hold the train with the doors open.
     const double brake=std::max(.66*run.door,-run.acceleration/1.28);

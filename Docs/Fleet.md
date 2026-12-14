@@ -31,6 +31,8 @@ Clearances, axle spacing and equipment are adapted to the shared track gauge and
 
 ### Reading the cab
 
+In **Train shop → 3D → Cab**, compare the D51 and 8620. Look to the right and down to see the coal fire through the two cast doors, then up to the water glasses and the valve wheels. Move the speed slider to see the wooden regulator swing around its pivot. In a ride the handle responds to acceleration, and closing the throttle or opening the doors returns it to rest. The two small air gauges in the browser show approximate brake and reservoir readings. The other pressure gauges and water level are decorative. These details leave the **Go** and **Stop** controls unchanged.
+
 The starter **E233** and the green **E235** have a single handle for power and braking. In the browser, look below the left speed display. The handle comes towards you as the train accelerates and moves away as you slow down. In **Train shop → 3D → Cab**, dragging the slider demonstrates the full range. Turn to the right to see the next station, doors and car numbers. The handle follows acceleration, with an extra brake position when the doors are open.
 
 Drive a **0 Series**, **100 Series** or **200 Series** and watch the red pointer travel along the cream speed scale. A tick is 5 km/h. The gauges on either side respond to braking and power in the browser. The main pointer shows simulated speed in all builds. Secondary readings are illustrations of how the controls affect the train, and use printed faces on native builds. See [cab design references](../Art/SOURCES.md#cab-instruments).
@@ -191,6 +193,8 @@ Look down on [Shiki-shima](https://railf.jp/news/2017/05/02/163000.html) in Fly 
 * **Keep an older train.** Version 1 files load into the E5 profile with the previous paint and dimensions. Upgrading a file on disk requires explicitly saving that slot.
 
 ## Developer checks
+
+After a browser build, `node Web/steam-cab-test.mjs` compares rendered pixels in front of the fire doors before, during and after pausing. Use `BROWSER=webkit` for the WebKit pass. The simulation tests exercise the regulator hinge and gauge positions at all three tested boiler lengths.
 
 Run `Scripts/test.sh` to exercise all models at their shortest, standard and longest front lengths. `Scripts/mac.sh smoke` checks the gallery, isolated save files, boarding and driving in the app. `Scripts/mac.sh fleet` renders exteriors, cab views and selected interior views into BuildLocal/Fleet. `Scripts/mac.sh cards` writes native comparison shots to BuildLocal/MacCards.
 

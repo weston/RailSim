@@ -1085,7 +1085,7 @@ Model buildCar(Spec spec,Car role,CarBuild options){
         *doors={};
         if(role==Car::Lead && spec.locomotive())(*doors)[0]=buildDoor(spec);
     }
-    if(role==Car::Lead && spec.steam())return buildSteam(spec);
+    if(role==Car::Lead && spec.steam())return buildSteam(spec,movingHandle);
     if(role==Car::Tail && spec.locomotive() && !(oneWay && spec.series==Series::M250))spec.noseCm=260;
     Model m;
     const bool driving=drivingCab(spec,role,oneWay);

@@ -55,7 +55,11 @@ The older commuter and diesel desks draw on [Kuha 103-235](https://commons.wikim
 
 The newer Shinkansen consoles draw on views of the [E5 driving desk](https://f.hatena.ne.jp/iwase_akihiko/20090619192645), [500 Series at Kyoto Railway Museum](https://2nd-train.net/topicsphotos/id/100448/) and [N700S open day](https://jr-central.co.jp/news/release/_pdf/000040848.pdf#page=2). All shapes, switch layouts and gauges are original to the game. The photographs are reference material only.
 
-## Double-deck entrances
+## Steam cabs
+
+The speedometer, pressure gauges, valves, regulator, side windows, seats and fire doors are original geometry. The layout draws on [Machida’s D51 862 diagram](https://kosodate-machida.tokyo.jp/material/files/group/6/D51P2-3.pdf), the [D51 452 cab](https://commons.wikimedia.org/wiki/File:D51_452_cab.jpg) and [8620 at Ome](https://asbalcony.com/railway-oume-8620/). The browser draws the embers and warm light on the metal procedurally. The photos and diagram are reference material only.
+
+## Shinkansen and double-deck entrances
 
 The 300 Series wedge, lamp bridge and paint are based on [photos of several production trains](https://kanorail.com/TEC/300kei.htm). For the E1, see [the two paint schemes](https://www.uraken.net/rail/alltrain/uratetsu-e1.html), [the preserved cab at Omiya](https://news.mynavi.jp/article/20180314-600369/) and [the original interior](https://sonicrailgarden.sakura.ne.jp/seat_e1.html). These are visual references only.
 

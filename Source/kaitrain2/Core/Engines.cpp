@@ -177,7 +177,7 @@ void coal(Model& m,double x,double span,double z){
     }
 }
 }
-Model buildSteam(const Spec& s){
+Model buildSteam(const Spec& s,bool movingHandle){
     Model m;
     auto g=steamLayout(s.series);
     double L=s.nose(),length=s.length(),r=g.barrel,h=2.425+r*.25,w=s.halfWidth();
@@ -223,16 +223,11 @@ Model buildSteam(const Spec& s){
         m.box(Paint,{-L,k*.363,3.326},{.109,.763,1.422});
         m.box(Paint,{-L,k*1.417,3.392},{.103,.114,1.344});
         steps(m,-L-1.6,y*.95);
-        m.box(Fabric,{-L-1.12,k*.948,1.815},{.491,.61,.145});
-        m.box(Oak,{-L-1.325,k*.948,2.121},{.087,.619,.68});
     }
-    m.box(Oak,{-L-1.338,0,1.219},{2.791,w*2,.102});
+    m.box(BoilerBlack,{-L-1.338,0,1.208},{2.791,w*2,.08});
     m.box(Alloy,{s.door(),(1.79+w)/2,1.243},{1.251,1.79-w,.048});
     m.box(Paint,{-L-1.25,0,3.84},{2.73,w*2,.346});
     m.box(Paint,{-L-2.599,0,2.561},{.084,w*2,2.671});
-    m.box(Iron,{-L-.109,0,1.808},{.212,1.08,.963});
-    m.box(RedLight,{-L-.224,0,1.802},{.018,.697,.384});
-    for(int i=-4;i<=4;i++)m.box(i%2?Light:Iron,{-L-.244,i*.079,1.755},{.024,.034,.316});
     double start=tank?L+2.61:L+2.908,span=length-start-.166,mid=-start-span*.5;
     m.box(Paint,{mid,0,1.672},{span,2.65,1.489});
     for(int k:{-1,1}){
@@ -243,6 +238,8 @@ Model buildSteam(const Spec& s){
     if(tank)coal(m,mid,span,2.718);
     steamDetails(m,s);
     steamCab(m,s);
+    backplate(m,s);
+    if(!movingHandle)m.mount(regulator(),regulatorPose(s,Motion{}));
     return m;
 }
 }

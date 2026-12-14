@@ -32,7 +32,10 @@ struct Mechanism {
     Model mesh()const;
 };
 std::vector<Mechanism> mechanism(const Spec& spec,Car role);
-Model buildSteam(const Spec&);
+Model buildSteam(const Spec&,bool movingHandle=false);
+void backplate(Model&,const Spec&);
+Model regulator();
+Frame regulatorPose(const Spec&,const Motion&);
 void steamBoiler(Model&,const Spec&);
 void steamCab(Model&,const Spec&);
 void steamDetails(Model&,const Spec&);

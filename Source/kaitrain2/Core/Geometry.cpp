@@ -69,7 +69,12 @@ PBR material(Surface id,const Spec& spec) {
         {"CabGreen",0x3d665b,.19,.429},
         {"CabSlate",0x546172,.18,.47},
         {"CabBlue",0x245081,.19,.36},
-        {"CabMist",0xa2b8ba,.14,.43}
+        {"CabMist",0xa2b8ba,.14,.43},
+        {"Copper",0xbe704a,.74,.311},
+        {"Bronze",0xd09c52,.71,.251},
+        {"BoilerBlack",0x282a2d,.49,.283},
+        {"Hearth",0xff5b0a,.09,.71,1,2.13},
+        {"FireDoor",0x9c9993,.51,.53}
     };
     static_assert(sizeof(table)/sizeof(PBR)==Count);
     PBR result=table[id];
