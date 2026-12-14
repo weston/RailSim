@@ -154,6 +154,11 @@ export async function showroomTest(browser, url, engine) {
     await action('door');
     await slider.fill('430');
     assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 7 of 16');
+    await action('door');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 7 of 16');
+    await action('rear');
+    await action('door');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 16 of 16');
     await fits(320, 568);
     await fits(1024, 768);
     await p.waitForTimeout(180);

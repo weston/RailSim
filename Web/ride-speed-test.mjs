@@ -206,6 +206,27 @@ export async function rideSpeeds(page, engine) {
             throw Error('Door panels did not clear the opening on ' + expected.code);
           start += (1 + car.parts.length) * 16;
         }
+      } else if (doubleEnded && !expected.freight) {
+        let start = 0;
+        for (const [j, car] of display.cars.entries()) {
+          const rear = j === display.cars.length - 1;
+          const two = expected.family !== 0 || (j > 0 && !rear && ['100', 'E4'].includes(expected.code));
+          if (car.singleDoors.length !== (two ? 2 : 1)) throw Error('Missing entry on ' + expected.code);
+          for (const [i, d] of car.singleDoors.entries()) {
+            const index = start + (5 + i) * 16 + 12;
+            const side = rear !== (i === 1) ? 1 : -1;
+            if (
+              d >= 0 ||
+              d <= -display.body ||
+              rolled[index] !== 0 ||
+              open[index] * side < 1.32 ||
+              open[index + 1] < 0.1 ||
+              !car.parts[4 + i]?.length
+            )
+              throw Error('Single sliding panel on ' + expected.code + ' car ' + (j + 1));
+          }
+          start += (1 + car.parts.length) * 16;
+        }
       }
       core.showModel(-1);
       const after = core.pose(0);
@@ -216,8 +237,8 @@ export async function rideSpeeds(page, engine) {
       )
         throw Error('Showroom changed a parked ' + m.code);
       const hauled = (m.freight && m.code !== 'M250') || m.code === 'Stars' || m.family === 1;
-      const paired = m.family === 2 && m.code !== 'KiHa40';
-      if (cars.at(-1).parts.length !== (hauled ? 4 : paired ? 7 : 5))
+      const rearPanels = m.freight ? 0 : m.family === 0 ? 1 : 2;
+      if (cars.at(-1).parts.length !== (hauled ? 4 : 5 + rearPanels))
         throw Error('Unexpected equipment on the final wagon of ' + m.code);
       if (m.family === 0) {
         const axle = cars[0].parts[0];

@@ -19,6 +19,19 @@ inline Saloon saloon(const Spec& s,double nose){
 inline int splitRows(const Spec& s){
     return int((s.length()-4.6)/(s.series==Series::Sunrise?1.74:1.35));
 }
+// Platform-level landings and paired stairs at both ends. Keep all the
+// reserved rows, with their windows, in the uninterrupted central span.
+inline constexpr double deckLanding=1.967,deckEnd=3.789;
+inline constexpr double lowerDeck=.911,upperDeck=2.546;
+inline double deckPitch(const Spec& s){
+    return (s.length()-2*deckEnd)/splitRows(s);
+}
+inline double deckBay(const Spec& s,int row){
+    return -deckEnd-(row+.5)*deckPitch(s);
+}
+struct Model;
+void deckFloors(Model&,const Spec&,double height);
+void entryTrim(Model&,const Spec&,double a,double b,int side);
 inline int bulletSeats(const Spec& s){
     auto places=[&](double nose){
         if(!nose && s.splitLevel())return 8*splitRows(s);

@@ -367,9 +367,6 @@ val world(std::string kind,int a,int b) {
 // Slot zero is the prototype. One through three are the company's trains.
 // Only structural changes rebuild meshes. Every frame streams the corresponding
 // local matrices in assembly order, including animated steam linkages.
-Car roleOf(const Spec& s,int i){
-    return i==0?Car::Lead:i==s.cars-1?Car::Tail:Car::Coach;
-}
 struct Assembly {
     // All coaches have the same running gear and seat anchors. Positions
     // and occupants are independent even when the source meshes are shared.
@@ -431,18 +428,14 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         if (drivingCab(s,role,oneWay)) moving.set(index++,mesh(buildPointer(s)));
         auto item=object({{"body",mesh(body)},{"parts",moving},
                           {"chairs",val(chairs)},{"width",val(s.halfWidth()/1.65)}});
-        if(s.commuter()){
+        if(s.commuter() || (shop && !s.locomotive())){
             auto openings=val::array();
-            for(int j=0;j<localEntries(s);j++){
-                double x=localEntry(s,role,j);
-                openings.set(j,role==Car::Tail?x-s.length():-x);
-            }
-            item.set("entries",openings);
+            const int count=s.commuter()?localEntries(s):doorGroups(s,role);
+            for(int j=0;j<count;j++)openings.set(j,entryCenter(s,role,j));
+            item.set(s.commuter()?"entries":"singleDoors",openings);
         }
         if(!s.conventional() || s.series==Series::KiHa40){
-            // The entry on the bi-level coach is nearer the gangway.
-            const double d=role!=Car::Coach?-s.door():s.splitLevel()?1.15:1.6;
-            item.set("doorCenter",role==Car::Tail?d-s.length():-d);
+            item.set("doorCenter",entryCenter(s,role,0));
         }
         if(i==0&&s.steam())item.set("driverRadius",steamLayout(s.series).radius);
         if(splitTrucks){
@@ -494,7 +487,7 @@ val assemble(int slot) {
 void movingFrames(Assembly& train,const Spec& s,int i,const Motion& run,bool oneWay){
     auto role=roleOf(s,i);
     for (auto& part:train.gear[int(role)]) train.frame(part.pose(run.position));
-    for(int j=0;j<doorGroups(s,role);j++)train.frame({doorPosition(s,run.door,j)});
+    for(int j=0;j<doorGroups(s,role);j++)train.frame({doorPosition(s,run.door,j,role)});
     if (!drivingCab(s,role,oneWay)) return;
     V dial=pointerPosition(s,run.speed,i!=0);
     double sign=i?-1.:1.,angle=-speedAngle(run.speed,s);

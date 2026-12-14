@@ -102,7 +102,10 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         return [x, z, yaw, pitch, 0, 9];
       }
       if (selection === 'side') return [-body * 0.5, 1.94, -Math.PI / 2, 0.086, body * 1.52, body + 5.4];
-      if (selection === 'door') return [stage.nearestDoor(view.x), 2.075, 1.124, 0.032, 8.39, 7.54];
+      if (selection === 'door') {
+        const { center, reverse } = stage.nearestDoor(view.x);
+        return [center, 2.075, reverse ? Math.PI - 1.124 : 1.124, 0.032, 8.39, 7.54];
+      }
       if (selection === 'wheels')
         return [steam ? -6.1 : -stage.inset, steam ? 1.337 : 0.864, -1.465, 0.054, 9.5, steam ? 10.4 : 7.69];
       const back = selection === 'rear';

@@ -1,0 +1,121 @@
+#include "Saloon.h"
+#include "NumberPlate.h"
+
+namespace rail {
+void entryTrim(Model& m,const Spec& spec,double a,double b,int k){
+    const double span=b-a,x=-(a+b)/2;
+    const bool warm=spec.category()==Group::Luxury;
+    auto lining=warm?Timber:Linen;
+    for(int j:{-1,1}){
+        double edge=x+j*span*.5;
+        m.box(Seal,{edge,1.608*k,2.293},{.039,.116,2.043});
+        m.box(Alloy,{edge,1.666*k,2.295},{.026,.013,2.038});
+        m.box(lining,{edge+j*.081,1.547*k,2.311},{.186,.078,2.118});
+        m.box(Rubber,{edge+j*.017,1.504*k,2.299},{.023,.013,2.084});
+        // Return both ends of the interior grab rail into the jamb.
+        double px=edge+.063*j;
+        Surface hand=warm?Stripe:spec.classic()?Silver:Yellow;
+        V p{px,k*1.442,1.93},q{px,k*1.442,2.682};
+        m.tube(hand,p,q,.016,8);
+        for(auto at:{p,q}){
+            m.tube(hand,at,at+V{0,k*.067,0},.016,8);
+            m.tube(Alloy,at+V{0,k*.059,0},at+V{0,k*.073,0},.033,8);
+        }
+    }
+    m.box(Seal,{x,k*1.583,3.307},{span,.147,.032});
+    m.box(lining,{x,k*1.548,3.372},{span+.35,.139,.116});
+    m.box(Iron,{x,k*1.473,3.359},{.586,.024,.074});
+    m.box(Light,{x,k*1.457,3.353},{.514,.014,.025});
+    m.box(Alloy,{x,1.591*k,1.257},{span+.019,.181,.039});
+    for(double y:{1.533,1.56,1.587,1.614})
+        m.box(Iron,{x,k*y,1.278},{span-.045,.009,.003});
+    m.box(Yellow,{x,k*1.648,1.28},{span-.051,.033,.005});
+    m.box(lining,{x,1.393*k,3.356},{span+.351,.258,.07});
+    m.box(Light,{x,1.356*k,3.316},{span-.177,.045,.013});
+}
+namespace {
+// One local end module, looking along +X into the carriage. The raised
+// flight is to the right of the service lift, the lower flight to its left.
+void stairs(Model& m,bool upper,bool sleeper){
+    const double k=upper?-1.:1.;
+    const double finish=upper?upperDeck:lowerDeck;
+    const int count=upper?7:3;
+    const double start=upper?deckLanding:deckEnd-.912;
+    const double run=(deckEnd-start)/count;
+    const double rise=(finish-platform)/count;
+    const double y=.936*k;
+    const auto stripe=sleeper?Alloy:Yellow;
+    if(!upper)m.box(Carpet,{(start+deckLanding)*.5,y,platform-.044},{start-deckLanding,1.205,.088});
+    for(int i=0;i<count;i++){
+        const double x=start+run*i,top=platform+rise*(i+1);
+        m.box(Iron,{x+.013,y,top-rise*.5-.017},{.026,1.205,std::abs(rise)+.034});
+        m.box(Carpet,{x+.5*run,y,top-.021},{run,1.205,.042});
+        double edge=x+(upper?.019:run-.019);
+        m.box(stripe,{edge,y,top+.002},{.037,1.195,.005});
+        m.box(Seal,{edge+(upper?.034:-.034),y,top+.002},{.014,1.195,.005});
+    }
+    const double a=upper?deckLanding+.021:start-.104;
+    V delta{deckEnd-a,0,finish-platform};
+    auto hand=sleeper?Silver:Yellow;
+    for(double side:{.413,1.44}){
+        V p{a,k*side,platform+.835},q=p+delta;
+        m.tube(hand,p,q,.02,9);
+        for(int j=0;j<2;j++){
+            V end=(j?q:p)+V{j?.085:-.1,0,0};
+            m.tube(hand,j?q:p,end,.02,9);
+            double d=side<1?-.101:.101;
+            m.tube(hand,end,end+V{0,k*d,0},.018,8);
+        }
+    }
+}
+
+void landing(Model& m,const Spec& s,double height){
+    bool sleeper=s.series==Series::Sunrise;
+    Surface wall=sleeper?Timber:Linen;
+    Surface lift=sleeper?Oak:s.series==Series::MaxE4?CabBlue:CabTurquoise;
+    // Flat, flush threshold across the entire opening. The space directly
+    // over the near bogie is closed off under the first stair.
+    m.box(Carpet,{deckLanding/2,0,platform-.043},{deckLanding,3.226,.086});
+    m.box(Iron,{deckLanding/2,0,1.035},{deckLanding,3.117,.281});
+    m.box(wall,{deckLanding/2,0,3.612},{deckLanding,3.15,.091});
+    m.box(Light,{1.122,0,3.557},{.128,2.769,.024});
+    // Service lift cabinet, edge guards and split inspection hatch.
+    double mid=(deckLanding+deckEnd)/2,span=deckEnd-deckLanding;
+    m.box(wall,{mid,0,2.401},{span,.691,3.155});
+    m.box(Iron,{deckLanding-.014,0,2.375},{.036,.727,2.21});
+    m.box(lift,{deckLanding-.038,0,2.827},{.025,.679,1.255});
+    m.box(lift,{deckLanding-.038,0,1.733},{.025,.679,.907});
+    m.box(Seal,{deckLanding-.053,-.239,1.945},{.021,.054,.219});
+    m.box(Alloy,{deckLanding-.07,-.239,1.941},{.018,.014,.179});
+    for(int k:{-1,1}){
+        m.tube(Alloy,{deckLanding,k*.363,1.279},{deckLanding,k*.363,3.492},.047,14);
+        m.box(wall,{mid,1.548*k,2.418},{span,.113,3.127});
+        m.box(Seal,{deckLanding+.147,k*.784,3.458},{.341,.573,.168});
+        m.box(Light,{deckLanding+.147,k*.784,3.363},{.196,.457,.022});
+        numberPlate(m,{deckLanding-.055,k*.152,2.921},{-1,0,0},{0,-1,0},
+                    k<0?"2F":"1F",.094,Light,Seal);
+        m.box(Iron,{deckLanding-.062,k*.135,2.47},{.018,.109,.177});
+        for(double dz:{-.037,.037})m.tube(dz<0?Silver:Display,
+              {deckLanding-.085,k*.135,2.467+dz},{deckLanding-.071,k*.135,2.467+dz},.02,8);
+    }
+    m.box(wall,{(deckEnd+deckLanding)*.5,0,height-.465},{span,3.126,.1});
+    stairs(m,true,sleeper);
+    stairs(m,false,sleeper);
+}
+}
+
+void deckFloors(Model& m,const Spec& s,double height){
+    const double length=s.length();
+    for(double z:{lowerDeck,upperDeck}){
+        m.box(Carpet,{-length*.5,0,z-.042},{length-2*deckEnd,3.237,.084});
+        if(z==upperDeck){
+            for(int k:{-1,1})
+                m.box(Light,{-length*.5,k*.881,z-.095},{length-2*deckEnd,.091,.018});
+        }
+    }
+    Model end;
+    landing(end,s,height);
+    m.mount(end,{{0,0,0},{-1,0,0},{0,-1,0}});
+    m.mount(end,{{-length,0,0}});
+}
+}

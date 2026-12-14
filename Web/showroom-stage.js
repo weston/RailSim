@@ -364,9 +364,14 @@ export function displayTrack(canvas, core, index, entry, route) {
     }
     function nearestDoor(x) {
       const i = T.MathUtils.clamp(Math.floor(-x / (body + 0.55)), 0, cars.length - 1);
-      if (!cars[i].entries) return -nose - 1.6;
-      const doors = cars[i].entries.map((d) => d - i * (body + 0.55));
-      return doors.reduce((a, b) => (Math.abs(a - x) <= Math.abs(b - x) ? a : b));
+      const gates = cars[i].entries ?? cars[i].singleDoors;
+      if (!gates) return { center: -nose - 1.6, reverse: false };
+      const doors = gates.map((d) => d - i * (body + 0.55));
+      const center = doors.reduce((a, b) => (Math.abs(a - x) <= Math.abs(b - x) ? a : b));
+      // Look through either end toward the saloon and the deck stairs.
+      const aftDoor = !!cars[i].singleDoors && center === doors[1];
+      const reverse = (i === cars.length - 1) !== aftDoor;
+      return { center, reverse };
     }
     return { length, nose, body, steam, inset, cab, draw, discard, nearestDoor };
   } catch (e) {

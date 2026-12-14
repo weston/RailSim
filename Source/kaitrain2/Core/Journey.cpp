@@ -1,4 +1,5 @@
 #include "Corridor.h"
+#include "Saloon.h"
 #include <algorithm>
 namespace rail {
 namespace {
@@ -449,9 +450,7 @@ Camera Journey::camera()const {
     }
     if(view==View::Seat && deck){
         f=car(1);
-        double windowSpan=train.length()-4.6;
-        int bays=int(windowSpan/(train.series==Series::Sunrise?1.74:1.35));
-        double centre=-2.3-(bays/2+.5)*windowSpan/bays;
+        double centre=deckBay(train,splitRows(train)/2);
         eye={centre+.08,.82,deck==1?3.26:1.574};
     }
     if(view==View::Seat && seatCar>=0){
