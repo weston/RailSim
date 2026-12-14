@@ -12,6 +12,7 @@ import { strait } from './strait.js';
 import { trainworks } from './trainworks.js';
 import { seating } from './seating.js';
 import { chairs, coachBatches } from './coach.js';
+import { railGeometry } from './sculpt.js';
 import { passengers } from './travellers.js';
 import { loadFaces } from './portraits.js';
 import { interchange } from './platform.js';
@@ -221,12 +222,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
   function model(parts, materials = base) {
     const group = new T.Group();
     for (const part of parts) {
-      const geometry = new T.BufferGeometry();
-      const data = new T.InterleavedBuffer(part.vertices, 8);
-      geometry.setAttribute('position', new T.InterleavedBufferAttribute(data, 3, 0));
-      geometry.setAttribute('normal', new T.InterleavedBufferAttribute(data, 3, 3));
-      geometry.setAttribute('uv', new T.InterleavedBufferAttribute(data, 2, 6));
-      geometry.setIndex(new T.BufferAttribute(part.indices, 1));
+      const geometry = railGeometry(part);
       const mat = materials[part.id];
       const mesh = new T.Mesh(geometry, mat);
       mesh.castShadow =
@@ -411,12 +407,14 @@ export async function createScene(canvas, core, catalog, progress, initial) {
     /* Storage is optional. */
   }
   renderer.shadowMap.enabled = !compact;
+  let surfaces,
+    warming = [];
   async function preload() {
     const samples = new T.Group(),
       plane = new T.PlaneGeometry(1, 1);
     if (canopy.image) renderer.initTexture(canopy);
     const seen = new Set([canopy]);
-    for (const m of [...base, ...travel.scenery]) {
+    for (const m of [...travel.scenery, ...(surfaces ?? base)]) {
       if (!m.onBeforeCompile || (m.map && !m.map.image)) continue;
       for (const texture of [m.map, m.normalMap, m.roughnessMap, m.alphaMap]) {
         if (texture && !seen.has(texture)) {
@@ -434,17 +432,27 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       await renderer.compileAsync(samples, camera, scene);
       if (!compact) await stock.prime(samples);
       await renderer.compileAsync(scene, camera);
+      // WebKit can spend several milliseconds discovering the uniform
+      // locations of each linked program on its first visible frame. Spread
+      // this over the opening frames, starting with scenery left out of
+      // the opening view on a mid-route resume.
+      warming = renderer.info.programs.slice().reverse();
     } finally {
       plane.dispose();
     }
   }
   let latest;
   function sync(s) {
+    const departure = s.shift && s.shift !== latest?.shift;
     latest = s;
     national = !!s.shift;
     updatePanel(s);
     outdoors.update(s, elapsed);
-    travel.sync(s, compact);
+    surfaces = travel.sync(s, compact);
+    // Repainted signs include the far station. Upload them before leaving
+    // so the next approach never has to upload the full fixture atlas.
+    if (departure)
+      for (const m of surfaces) if (m.map?.isCanvasTexture && m.name !== 'Panel') renderer.initTexture(m.map);
     ranges.sync(s, compact, core.roadside);
     crossing.sync(s, compact);
     const specs = [s.prototype, ...s.trains.map((t) => t.design)];
@@ -575,6 +583,13 @@ export async function createScene(canvas, core, catalog, progress, initial) {
     if (latest.shift?.factory) plant.mirror(renderer, camera, compact, latest, elapsed);
     stock.capture(compact, elapsed, trains[latest.active + 1] ?? trains[0], latest);
     ranges.render(renderer, camera, anchor, compact);
+    if (warming.length) {
+      const start = performance.now();
+      do {
+        const program = warming.pop();
+        if (program.usedTimes > 0) program.getUniforms?.();
+      } while (warming.length && performance.now() - start < 1);
+    }
     // Return the same borrowed pose to the listener before the next Wasm call.
     return anchor ?? (latest.office || latest.editing ? null : core.pose(latest.active + 1));
   }

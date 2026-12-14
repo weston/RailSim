@@ -1,5 +1,43 @@
 import * as T from 'three';
 
+// Wasm supplies immutable, interleaved XYZ, normal and UV records. Find the
+// same sphere Three uses for visibility while building the mesh, before its
+// first frame. Reading the packed coordinates directly keeps a 160 m track
+// section from spending several milliseconds in per-vertex accessors.
+export function railGeometry({ vertices, indices }) {
+  const geometry = new T.BufferGeometry();
+  const data = new T.InterleavedBuffer(vertices, 8);
+  geometry.setAttribute('position', new T.InterleavedBufferAttribute(data, 3, 0));
+  geometry.setAttribute('normal', new T.InterleavedBufferAttribute(data, 3, 3));
+  geometry.setAttribute('uv', new T.InterleavedBufferAttribute(data, 2, 6));
+  geometry.setIndex(new T.BufferAttribute(indices, 1));
+  if (!vertices.length) return geometry;
+  let x0 = Infinity,
+    y0 = Infinity,
+    z0 = Infinity,
+    x1 = -Infinity,
+    y1 = -Infinity,
+    z1 = -Infinity;
+  for (let i = 0; i < vertices.length; i += 8) {
+    x0 = Math.min(x0, vertices[i]);
+    x1 = Math.max(x1, vertices[i]);
+    y0 = Math.min(y0, vertices[i + 1]);
+    y1 = Math.max(y1, vertices[i + 1]);
+    z0 = Math.min(z0, vertices[i + 2]);
+    z1 = Math.max(z1, vertices[i + 2]);
+  }
+  const center = new T.Vector3((x0 + x1) * 0.5, (y0 + y1) * 0.5, (z0 + z1) * 0.5);
+  let squared = 0;
+  for (let i = 0; i < vertices.length; i += 8) {
+    const dx = vertices[i] - center.x,
+      dy = vertices[i + 1] - center.y,
+      dz = vertices[i + 2] - center.z;
+    squared = Math.max(squared, dx * dx + dy * dy + dz * dz);
+  }
+  geometry.boundingSphere = new T.Sphere(center, Math.sqrt(squared));
+  return geometry;
+}
+
 // Author one indexed model in railway coordinates, in metres. Index sharing
 // around each continuous section smooths silhouettes without a runtime rig.
 export class Sculpt {
