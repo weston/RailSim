@@ -363,11 +363,13 @@ export async function createScene(canvas, core, catalog, progress, initial) {
         upperWindows: car.upperWindows,
       });
       nodes.push(body);
+      const windows = car.windows ? batches.piece(car.windows, carIndex, body) : null;
       glass.push(
-        body.children
+        (windows ? body.children.concat(windows.children) : body.children)
           .filter((m) => m.material.name === 'Glass')
           .map((mesh) => ({ mesh, exterior: mesh.material })),
       );
+      if (windows) body.add(windows);
       if (car.driverRadius) steam = exhaust(body, car.driverRadius, sun, local);
       if (car.sign) sign = car.sign;
       if (car.wiper) wiper = installWiper(body, car, materials);

@@ -16,7 +16,20 @@ export async function rideSpeeds(page, engine) {
     const { models } = core.catalogue();
     const { paintPanel } = await import('./instruments.js');
     const oneHandle = new Set([
-      'E233', 'E235', 'G1000', 'OM400', 'M250', 'E259', 'GSE', 'VSE', '001', 'E261', 'AE', 'N100', 'E001', '87',
+      'E233',
+      'E235',
+      'G1000',
+      'OM400',
+      'M250',
+      'E259',
+      'GSE',
+      'VSE',
+      '001',
+      'E261',
+      'AE',
+      'N100',
+      'E001',
+      '87',
     ]);
     // Read the rotating part's matrix in the correct direction. Older
     // local trains can have two cranks or a crank paired with a stick.
@@ -84,13 +97,26 @@ export async function rideSpeeds(page, engine) {
         (m.family === 0 ? cars.length < 6 || cars.length > 16 : cars.length !== m.cars)
       )
         throw Error('Wrong formation ' + m.code);
-      if (new Set(cars).size > 4 || cars[0] === cars.at(-1))
+      if ((m.code !== 'E956' && new Set(cars).size > 4) || cars[0] === cars.at(-1))
         throw Error('Coach templates were lost ' + m.code);
       const middle = cars.slice(1, -1);
       if (middle.some((car) => car.body !== middle[0].body || car.parts !== middle[0].parts))
         throw Error('Duplicated intermediate car geometry on ' + m.code);
+      if (m.code === 'E956') {
+        const strips = middle.map((c) => c.windows);
+        if (strips.some((w) => !w?.length) || new Set(strips).size !== 7 || strips[2] !== strips[4])
+          throw Error('ALFA-X window layouts were lost');
+      } else if (cars.some((c) => c.windows)) throw Error('Unexpected test windows on ' + m.code);
       const arms = cars.flatMap((car, index) => (car.pantograph ? [index + 1] : []));
-      const expectedArms = { E5: '3,7', N700S: '5,12', E233: '2', E235: '2', OM400: '', 0: '2,4,6,8,10' }[m.code];
+      const expectedArms = {
+        E5: '3,7',
+        E956: '3,7',
+        N700S: '5,12',
+        E233: '2',
+        E235: '2',
+        OM400: '',
+        0: '2,4,6,8,10',
+      }[m.code];
       if (expectedArms !== undefined && arms.join(',') !== expectedArms)
         throw Error('Wrong cars fitted with pantographs on ' + m.code);
       // The same mesh may appear in many poses. Check each distinct
@@ -102,7 +128,9 @@ export async function rideSpeeds(page, engine) {
         return mat;
       });
       const merge = fittingBatches(palette, () => {});
-      const pieces = new Set(cars.flatMap((c) => [c.body, ...c.parts, c.pantograph].filter(Boolean)));
+      const pieces = new Set(
+        cars.flatMap((c) => [c.body, ...c.parts, c.pantograph, c.windows].filter(Boolean)),
+      );
       const size = (parts, key) => parts.reduce((n, p) => n + p[key].length, 0);
       for (const original of pieces) {
         const packed = merge(original);
@@ -196,7 +224,7 @@ export async function rideSpeeds(page, engine) {
           );
           update();
           let seen = 0;
-          for (const car of coaches) {
+          for (const [i, car] of coaches.entries()) {
             inv.copy(car.body.matrix).invert();
             const markers = car.entries ? 2 + car.entries.length : 2 * car.singleDoors.length + 1;
             const last = seen + 8 * markers;
@@ -217,8 +245,12 @@ export async function rideSpeeds(page, engine) {
               // another 1.346 m. All signs must be visible throughout.
               if (
                 car.singleDoors &&
-                p.z > 1.24 && p.z < 3.5 &&
-                car.singleDoors.some((x) => Math.abs(p.x - x) < 2)
+                p.z > 1.24 &&
+                p.z < 3.5 &&
+                car.singleDoors.some((x, j) => {
+                  const sweep = (p.x - x) * ((i === coaches.length - 1) !== (j === 1) ? 1 : -1);
+                  return sweep > -0.66 && sweep < 2;
+                })
               )
                 throw Error('Door obscures a side board on ' + m.code);
             }
@@ -250,9 +282,22 @@ export async function rideSpeeds(page, engine) {
       const needle = display.cars[0].parts.length * 16;
       const doubleEnded =
         expected.family !== 1 && (!expected.freight || expected.code === 'M250') && expected.code !== 'Stars';
+      if (doubleEnded !== !!display.rearCab) throw Error('Incorrect rear cab access on ' + expected.code);
+      if (doubleEnded) {
+        const rear = display.rearCab;
+        const inset = display.length + rear.x;
+        if (!(inset > 0 && inset < display.body && rear.z === display.cab.z && rear.y === -display.cab.y))
+          throw Error('Rear seat is outside the driving compartment on ' + expected.code);
+        const difference = expected.code === 'E956' ? 6 : 0;
+        if (Math.abs(inset + display.cab.x - difference) > 0.001)
+          throw Error('Cab separation does not match the two noses on ' + expected.code);
+      }
       const pointers = new Set([needle]);
       if (doubleEnded) pointers.add(gauge.length - 16);
-      if (expected.code === 'M250' && Math.abs(gauge[needle + 12] + gauge[gauge.length - 4] + display.body) > 1e-5)
+      if (
+        expected.code === 'M250' &&
+        Math.abs(gauge[needle + 12] + gauge[gauge.length - 4] + display.body) > 1e-5
+      )
         throw Error('Powered cabs must be the same length at both ends of the M250');
       if (expected.family === 1) {
         const pivot = needle - 16;
@@ -409,8 +454,8 @@ export async function rideSpeeds(page, engine) {
           const power = 3 + (cars[0].parts.length - 2) * 16;
           const brake = power + 16;
           if (
-            (poses[power + powerAxis(m)] < 0) !== (s.acceleration > 0) ||
-            (poses[brake + brakeAxis(m)] > 0) !== (s.acceleration < 0)
+            poses[power + powerAxis(m)] < 0 !== s.acceleration > 0 ||
+            poses[brake + brakeAxis(m)] > 0 !== s.acceleration < 0
           )
             throw Error('Power and brake are out of sync on ' + m.code);
         }
@@ -435,13 +480,13 @@ export async function rideSpeeds(page, engine) {
       return { code: m.code, peak, limit: m.speed, resumed, seconds, paid: book.finish(run.trip) };
     });
   });
-  assert.equal(results.length, 50);
+  assert.equal(results.length, 51);
   for (const r of results) {
     assert.ok(r.peak <= r.limit + 0.001 && Math.round(r.peak) === r.limit, JSON.stringify(r));
     assert.ok(r.resumed && r.paid === 100 && r.seconds < 170, JSON.stringify(r));
   }
   console.log(
     engine,
-    'all 50 formations, cab clearance at nine sizes, showroom poses, speed limits, distance integration, resume and station stops passed',
+    'all 51 formations, cab clearance at nine sizes, showroom poses, speed limits, distance integration, resume and station stops passed',
   );
 }

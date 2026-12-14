@@ -131,7 +131,8 @@ struct End {
 void gangwayEnd(Model& m,const Spec& s,double height,bool split,Car role,Surface metal){
     const bool open=!s.locomotive() && !s.splitLevel();
     const auto id=s.series;
-    bool hood=id==Series::N700S || id==Series::E5 || id==Series::E6 || id==Series::E7 || id==Series::E8;
+    bool hood=id==Series::N700S || id==Series::E5 || id==Series::E6 || id==Series::E7 ||
+              id==Series::E8 || id==Series::E956;
     for(bool front:{false,true}){
         if(front && role!=Car::Coach)continue;
         End end{m,s,height,split,front,front || role==Car::Tail};

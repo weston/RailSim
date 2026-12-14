@@ -21,6 +21,7 @@ ConsoleLayout consoleFor(Series id){
         case Doctor: return {Console,CabSlate,Yellow,.067,.305,.106,.114};
         case Bullet800: return {Console,Timber,Iron,.187,.39,.145,.145};
         case E5: return {CabSlate,CabMist,CabMist,.229,.625,.24,.266,true};
+        case E956: return {CabSlate,CabTurquoise,CabMist,.261,.649,.23,.276,true};
         case E6: return {CabSlate,CabMist,Iron,.266,.691,.208,.251,true};
         case E8: return {CabSlate,CabMist,CabSlate,.196,.625,.205,.224,true};
         case E7: return {Iron,CabMist,CabSlate,.178,.545,.23,.237,true};

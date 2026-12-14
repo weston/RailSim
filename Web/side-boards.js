@@ -6,6 +6,7 @@ import { stationNames } from './wayfinding.js';
 const services = {
   N700S: ['のぞみ', 'NOZOMI', '#eed547'],
   E5: ['はやぶさ', 'HAYABUSA', '#00ad95'],
+  E956: ['試験', 'ALFA-X', '#087e76'],
   E6: ['こまち', 'KOMACHI', '#e34454'],
   E7: ['かがやき', 'KAGAYAKI', '#5090dd'],
   0: ['ひかり', 'HIKARI', '#da3042'],
@@ -151,7 +152,11 @@ export function carriageSigns(parent, coaches, code, destination, disposables) {
       for (const [j, x] of gates.entries()) {
         const inward = j === 0 ? -sign : sign;
         const z = deck ? 3.624 : express[code] ? 3.358 : 3.316;
-        if (deck) {
+        if (code === 'E956' && rear) {
+          // The 22 m trial nose leaves a single window behind the door.
+          mark(x - inward * 1.124, 3.342, 0.834, 0.158, board);
+          mark(x + inward * 2.184, z, 0.183, 0.183, tile(i));
+        } else if (deck) {
           mark(x + inward * 0.113, z, 1.137, 0.213, board);
           mark(x - inward * 0.592, z, 0.183, 0.183, tile(i));
         } else {

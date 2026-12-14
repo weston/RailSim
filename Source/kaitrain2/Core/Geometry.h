@@ -74,9 +74,14 @@ inline double localEntry(const Spec& s,Car role,int i){
 inline double entryCenter(const Spec& s,Car role,int i){
     const bool stairs=hasDecks(s,role);
     double depth=s.commuter()?localEntry(s,role,i):
-                 i?s.length()-(stairs?1.15:rearLanding-rearDoorWidth/2):role==Car::Coach?(stairs?1.15:1.6):-s.door();
+                 i?s.length()-(stairs?1.15:rearLanding-rearDoorWidth/2):
+                 role==Car::Coach?(stairs?1.15:1.6):role==Car::Tail?s.rearNose()+1.6:-s.door();
     return role==Car::Tail?depth-s.length():-depth;
 }
+// The ALFA-X tests several window arrangements on the same coach shell.
+enum class TrialGlass { Standard, Close, Small, Meeting, Tall, Split, Wide };
+TrialGlass trialGlass(int carIndex);
+Model trialWindows(const Spec&,TrialGlass);
 struct CarBuild {
     bool animatedWiper=false;
     Seating* seats=nullptr;
@@ -87,6 +92,8 @@ struct CarBuild {
     Doors* doors=nullptr;
     bool movingHandle=false;
     Model* pantograph=nullptr;
+    int carIndex=1;
+    bool separateWindows=false;
 };
 // The two coach variants share their seats and running gear. Equipment
 // above freight cabs is part of those locomotives and uses its own mounts.

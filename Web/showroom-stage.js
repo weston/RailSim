@@ -134,7 +134,7 @@ export function displayTrack(canvas, core, index, entry, route) {
   try {
     const data = core.showModel(index);
     if (!data?.cars?.length) throw Error('Unknown train');
-    const { cars, length, nose, body, spacing, inset, cab } = data;
+    const { cars, length, nose, rearNose, body, spacing, inset, cab, rearCab } = data;
     const [origin, destination] = route.stops;
     const panel = instrumentPanel(renderer);
     trash.add(panel);
@@ -224,6 +224,7 @@ export function displayTrack(canvas, core, index, entry, route) {
     batches = coachBatches(train, (parts) => shape(merge(parts)), false);
     for (const [i, car] of cars.entries()) {
       const shell = batches.piece(car.body, i);
+      if (car.windows) shell.add(batches.piece(car.windows, i, shell));
       if (car.pantograph) shell.add(batches.piece(car.pantograph, i, shell));
       train.add(shell);
       nodes.push(shell);
@@ -250,9 +251,12 @@ export function displayTrack(canvas, core, index, entry, route) {
     for (const obj of nodes) obj.matrixAutoUpdate = false;
     batches.finish();
     const hatch = cars[0].trucks && wheelHatch(coaches[0].body, inset, trash);
-    const glass = coaches[0].body.children.filter((m) => m.material?.name === 'Glass');
+    const glass = (coach) => coach.body.children.filter((m) => m.material?.name === 'Glass');
+    const frontPanes = glass(coaches[0]);
+    const backPanes = rearCab ? glass(coaches.at(-1)) : [];
+    const cabAt = (x) => (rearCab && x <= body - length ? rearCab : cab);
     renderer.localClippingEnabled = !!hatch;
-    let lastDistance, lastDoor, lastX, night, lastSpeed;
+    let lastDistance, lastDoor, lastX, night, lastSpeed, lastRear;
     function draw({
       x,
       z,
@@ -285,14 +289,16 @@ export function displayTrack(canvas, core, index, entry, route) {
         scene.background.setHex(dark ? 0x132b40 : 0xd6e4eb);
         scene.fog.color.copy(scene.background);
       }
-      if (lastSpeed !== speed) {
+      const rear = inside && cabAt(x) === rearCab;
+      if (lastSpeed !== speed || rear !== lastRear) {
+        lastRear = rear;
         panel.update(
           {
             code: series,
             speed,
             acceleration: core.modelAcceleration(speed),
-            from: origin,
-            to: destination,
+            from: rear ? destination : origin,
+            to: rear ? origin : destination,
             km: route.km,
             cars: cars.length,
             limit: entry.speed,
@@ -335,13 +341,16 @@ export function displayTrack(canvas, core, index, entry, route) {
       camera.aspect = w / h;
       const tall = T.MathUtils.smoothstep(h / w, 1.12, 1.96);
       const compact = 1 - T.MathUtils.smoothstep(h, 340, 605);
-      for (const pane of glass) pane.visible = !inside;
+      for (const pane of frontPanes) pane.visible = !inside || rear;
+      for (const pane of backPanes) pane.visible = !rear;
       if (inside) {
         // Look from a fixed seat rather than orbiting through the shell.
         // A slight downward pitch keeps the controls above the dock.
         hatch?.(false, 0);
-        camera.position.set(cab.x, cab.z, -cab.y);
-        camera.lookAt(cab.x + Math.cos(azimuth), cab.z + Math.tan(elevation), -cab.y - Math.sin(azimuth));
+        const seat = cabAt(x);
+        const facing = rear ? azimuth + Math.PI : azimuth;
+        camera.position.set(seat.x, seat.z, -seat.y);
+        camera.lookAt(seat.x + Math.cos(facing), seat.z + Math.tan(elevation), -seat.y - Math.sin(facing));
         const field = T.MathUtils.clamp(0.97 / camera.aspect, 0.48, 0.663);
         camera.fov = T.MathUtils.radToDeg(2 * Math.atan(field / zoom));
       } else {
@@ -379,7 +388,7 @@ export function displayTrack(canvas, core, index, entry, route) {
       const reverse = (i === cars.length - 1) !== aftDoor;
       return { center, reverse };
     }
-    return { length, nose, body, steam, inset, cab, draw, discard, nearestDoor };
+    return { length, nose, rearNose, body, steam, inset, cabAt, draw, discard, nearestDoor };
   } catch (e) {
     discard();
     throw e;

@@ -12,7 +12,7 @@ bool collectorOn(const Spec& s,int i){
     // enough for the entire rig. Other trains use the intermediate roofs.
     if(s.cars==2)return i==0;
     if(i==0 || i==s.cars-1)return false;
-    if(s.series==Series::E5 && s.cars==10)return i==2 || i==6;
+    if((s.series==Series::E5 || s.series==Series::E956) && s.cars==10)return i==2 || i==6;
     if(s.series==Series::Zero)return i%2==1;
     if(s.cars<=4)return i==1;
     const int inset=s.cars/4;
@@ -154,7 +154,7 @@ void expressCollector(Model& m,const Spec& s,double roof){
         m.box(Alloy,{-13,side*.506,upper+.068},{1.78,.105,.089});
         // Aerodynamic baffles shield the base from the slipstream.
         {
-            double h=s.series==Series::E5||s.series==Series::E6?.78:.447;
+            double h=s.series==Series::E5||s.series==Series::E6||s.series==Series::E956?.78:.447;
             auto top=[&](double t,double y,double v){
                 double height=h*easeIn(t/.267)*easeIn((1.-t)/.246);
                 return V{-15.52+t*6.77,side*(1.065+y-.091*v),roof-.044+(.144+height)*v};

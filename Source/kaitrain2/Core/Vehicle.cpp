@@ -41,6 +41,7 @@ Livery scheme(Series id){
         case Series::Bullet100:case Series::Bullet200:return {Body,Paint,Body,Stripe,Paint};
         case Series::Bullet300:case Series::Bullet700:case Series::Bullet800:return {Paint,Paint,Paint,Stripe,Paint};
         case Series::MaxE1:return {Paint,Body,Body,Stripe,Body};
+        case Series::E956:return {Paint,Paint,Paint,Stripe,Paint};
         case Series::E8:case Series::E3:return {Paint,Body,Body,Body,Body};
         case Series::E2:return {Body,Body,Paint,Stripe,Paint};
         case Series::JNR103:case Series::JNR201:return {Alloy,Paint,Paint,Paint,Paint};
@@ -322,6 +323,9 @@ void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,Openi
         if(id==Series::GSE)m.box(Stripe,{x,y+sign*.006,1.775},{span,.018,.026});
     }else if(id==Series::Skyliner){
         sheet(Body,1.27,1.494);sheet(Paint,1.494,1.531);sheet(Body,1.531,2.07);
+    }else if(id==Series::E956){
+        sheet(Paint,1.27,1.358);sheet(Stripe,1.358,1.446);sheet(Paint,1.446,2.07);
+        m.box(Stripe,{x,y+sign*.004,3.248},{span,.009,.044});
     }else if(id==Series::Bullet300){
         sheet(Paint,1.27,1.524);sheet(Stripe,1.524,1.882);
         sheet(Paint,1.882,1.937);sheet(Stripe,1.937,1.995);sheet(Paint,1.995,2.07);
@@ -408,10 +412,12 @@ void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,Openi
             m.box(Linen,{x,y-sign*.059,1.67},{span,.008,.8});
             m.box(Alloy,{x,y-sign*.065,2.054},{span,.016,.039});
         }
+        if(id==Series::E956 && kind==Opening::Coach)return; // Detachable test panels
         double interval=spec.commuter()?1.68:id==Series::Doctor?2.34:id==Series::E259?2.03:id==Series::KiHa40?1.12:1.38;
         if(spec.scenic())interval=id==Series::Rapit?1.51:id==Series::Saphir?2.41:2.04;
         if(spec.category()==Group::Luxury && !spec.splitLevel())interval=2.28;
         if(spec.fiveAcross())interval=1.04;
+        if(id==Series::E956)interval=1.237;
         int n=std::max(1,int(span/interval+.38));
         double size=spec.commuter()?1.67:id==Series::Doctor?.56:id==Series::E259?1.94:id==Series::E7?.78:.99;
         for(int i=0;i<n;i++){
@@ -419,6 +425,7 @@ void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,Openi
             if(spec.scenic() && id!=Series::Rapit)size=interval-.15;
             if(id==Series::Skyliner)size=1.476;
             if(spec.fiveAcross())size=.706;
+            if(id==Series::E956)size=.587;
             const bool sliding=id==Series::KiHa40 || id==Series::JNR103 || id==Series::JNR201 || id==Series::JR205;
             double opening=std::min(size,span/n-.186);
             window(m,cx,y,opening,2.64,id==Series::Skyliner?.722:spec.conventional()?.957:id==Series::Jet500?.624:.752,span/n,l.windows,.57,
@@ -523,6 +530,55 @@ void sizeBody(Model& m,const Spec& spec){
         v.nx=float(n.x);v.ny=float(n.y);v.nz=float(n.z);
     }
 }
+}
+TrialGlass trialGlass(int carIndex){
+    switch(carIndex+1){
+        case 2:return TrialGlass::Close;
+        case 3:return TrialGlass::Small;
+        case 5:return TrialGlass::Meeting;
+        case 7:return TrialGlass::Tall;
+        case 8:return TrialGlass::Split;
+        case 9:return TrialGlass::Wide;
+        default:return TrialGlass::Standard;
+    }
+}
+Model trialWindows(const Spec& s,TrialGlass layout){
+    Model m;
+    const auto bay=saloon(s,0.);
+    const double a=bay.front,b=bay.back;
+    for(int side:{-1,1}){
+        auto blank=[&](double from,double to){
+            m.box(Paint,{-(from+to)*.5,side*1.623,2.64},{to-from,.054,1.14});
+        };
+        auto run=[&](double from,double to,int count,double w,double h){
+            const double pitch=(to-from)/count;
+            for(int i=0;i<count;i++)
+                window(m,-from-(i+.5)*pitch,side*1.65,w,2.64,h,pitch,Paint,.57,.27);
+        };
+        switch(layout){
+            case TrialGlass::Close:run(a,b,24,.56,.75);break;
+            case TrialGlass::Small:run(a,b,22,.407,.484);break;
+            case TrialGlass::Tall:run(a,b,22,.327,.821);break;
+            case TrialGlass::Meeting:
+                run(a,a+1.21,1,.52,.75);
+                blank(a+1.21,b-1.21);
+                run(b-1.21,b,1,.52,.75);
+                break;
+            case TrialGlass::Split:
+                run(a,a+7.2,6,.66,.75);
+                blank(a+7.2,b-7.2);
+                run(b-7.2,b,6,.66,.75);
+                break;
+            case TrialGlass::Wide:
+                blank(a,a+1.12);
+                run(a+1.12,b-1.12,14,1.16,.75);
+                blank(b-1.12,b);
+                break;
+            case TrialGlass::Standard:run(a,b,22,.60,.75);break;
+        }
+    }
+    saloonGlass(m,s,0);
+    return m;
 }
 Model buildDoor(Spec spec){
     Model m;
@@ -876,7 +932,7 @@ void bogies(Model& m,const Spec& s,Model& trucks,Car role){
 }
 }
 Model buildCar(Spec spec,Car role,CarBuild options){
-    const auto [animatedWiper,seats,separateChairs,trucks,collector,oneWay,doors,movingHandle,arm]=options;
+    const auto [animatedWiper,seats,separateChairs,trucks,collector,oneWay,doors,movingHandle,arm,carIndex,separateWindows]=options;
     if(arm)arm->meshes.clear();
     if(seats)seats->clear();
     if(doors){
@@ -1030,7 +1086,18 @@ Model buildCar(Spec spec,Car role,CarBuild options){
                             vestibule(m,-back,-landing,false);
                         }
                     }
-                    panel(front,back,true);
+                    if(spec.series==Series::E956 && L>0.){
+                        panel(front,front+.894,false);
+                        // Leave a full-height solid bay between the
+                        // glazed entrance and the first test window.
+                        auto ribbon=[&](double a,double b,double band,Surface finish){
+                            auto p=[&](double u,double z){return V{-front-u,k*(finish==Body?1.657:1.664),z};};
+                            m.quad(finish,p(a,1.358),p(a+band,1.358),p(b+band,3.27),p(b,3.27));
+                        };
+                        ribbon(.079,.759,.056,Body);
+                        ribbon(.721,.111,.127,Stripe);
+                        panel(front+.894,back,true);
+                    }else panel(front,back,true);
                     if(aft){
                         if(landing>back+.001)panel(back,landing,false);
                         panel(landing,landing+rearDoorWidth,false,true);
@@ -1073,6 +1140,8 @@ Model buildCar(Spec spec,Car role,CarBuild options){
             m.box(Light,{x,k*.65,h-.42},{span,.076,.023});
         }
         saloonGlass(m,spec,cabPanes);
+        if(role==Car::Coach && spec.series==Series::E956 && !separateWindows)
+            m.mount(trialWindows(spec,trialGlass(carIndex)),{});
         if(driving)cockpit(m,spec);
         roofEquipment(m,spec,role,h,collector,arm);
         gangwayEnd(m,spec,h,split,role,scheme(spec.series).roof);

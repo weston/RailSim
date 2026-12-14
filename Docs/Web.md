@@ -14,6 +14,8 @@ Start in Tokyo. **Drive to Yokohama** opens the cab. Tap **Go** once to start th
 
 The first round trip opens **Build** and **Train shop** at the top of the map. **Build** adds a station and track. Tap **Change train** on the picture to pick a train you own. To plan a ride, pick **Start**, a **Destination** one track away, then a train. Each direction saves its own unfinished ride.
 
+Tap **3D** on a card in **Train shop** to [inspect a train](Fleet.md#inspect-a-train) for free. Drag to turn it, pinch to zoom and move the slider along its length. Try **Back → Cab** on the E956 ALFA-X to look out from the other end.
+
 After you build a second route, use the arrows beside **My routes** or the left and right arrow keys to switch routes. Open **My routes** to preview a line on the map. Tap **Select route** to use it or close the list to keep your current ride. You can also tap a track directly on the map without changing the zoom.
 
 When you buy a train, watch the cranes and robots assemble it. Pause, drag the time slider or tap **Skip**. On a keyboard use Space to pause and Enter to skip. Your train is saved before the animation starts. The ticket opens with your new train selected. Devices with reduced motion enabled skip the animation automatically.
@@ -101,7 +103,7 @@ The camera icon at the top opens **Photo mode** and pauses the trip. Drag the sc
 
 ![Driving the N700S in rain in WebKit](Captures/N700S-rain.jpg)
 
-The cab shows speed, acceleration, the current speed limit and the passenger or freight load. All 17 Shinkansen have moving windscreen wipers that clear a matching path in rain. Light graphics retains the window droplets, ground contact shadows and analog speedometer, and skips local reflection captures, refraction and directional shadow maps.
+The cab shows speed, acceleration, the current speed limit and the passenger or freight load. All 18 Shinkansen have moving windscreen wipers that clear a matching path in rain. Light graphics retains the window droplets, ground contact shadows and analog speedometer, and skips local reflection captures, refraction and directional shadow maps.
 
 ### Saves
 

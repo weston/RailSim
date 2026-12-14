@@ -19,12 +19,24 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 * Try **Door** on car 4 of the E4 Max. Look for the blue service cabinet, 1F and 2F plates and stairs on each side. You can inspect every car on the Shinkansen, KiHa 40, commuter and express trains and self-propelled sleepers. Steam engines, freight trains and Seven Stars show the locomotive entrance. The stairs are model details. Boarding in the company game is still at the first car.
 * On the N700S and 300 Series, try **Door** near the middle of the long train. Each of the 16 cars has an entrance at both ends. Drag the slider past a window row and try **Door** again to see the opposite entrance.
 * **Wheels** runs and pauses the moving parts. On streamlined trains a cutaway shows the wheels behind the outer cover.
-* All 38 self-propelled passenger sets have car numbers and bilingual destination boards. Look for **横浜 / YOKOHAMA** on the outbound shuttle and **東京 / TOKYO** on the way back. On the 285 Sunrise, look above the steps between the two rows of windows. The service names and equipment codes are for the game. You can run any train on any line.
+* All 39 self-propelled passenger sets have car numbers and bilingual destination boards. Look for **横浜 / YOKOHAMA** on the outbound shuttle and **東京 / TOKYO** on the way back. On the 285 Sunrise, look above the steps between the two rows of windows. The service names and equipment codes are for the game. You can run any train on any line.
 * The viewer uses the same vehicle geometry and moving parts as a ride. It loads on demand, on a straight section of track with studio lighting, without loading a route or starting the train.
 
 | E1 Max · Stairs behind the door | D51 · Rods and driving wheels |
 |---|---|
 | ![Open E1 Max entrance with a staircase and a green service cabinet](Captures/Fleet/E1-door.jpg) | ![D51 running gear in Wheels view](Captures/Fleet/D51-wheels.jpg) |
+
+### Two ends of the ALFA-X
+
+| Car 1 · Low headlamps and a 16 m nose | Car 10 · High tail lights and a 22 m nose |
+|---|---|
+| [![ALFA-X front in the shop](Captures/Fleet/E956-front.jpg)](Captures/Fleet/E956-front.jpg) | [![ALFA-X rear in the shop](Captures/Fleet/E956-rear.jpg)](Captures/Fleet/E956-rear.jpg) |
+
+Try **Front → Cab**, then **Back → Cab**. Compare the view over the hood and the direction on the route screen. This works on any train with a driving cab at each end. On a steam train, **Cab** always takes you to the locomotive.
+
+Switch to **Side** and drag along the train. Compare the small windows of car 3 with the narrow upright windows of car 7. The nearly solid wall on car 5 marks the meeting room. Cars 3 and 7 carry the pantographs. Seven window layouts fit the same middle coach body.
+
+[JR East’s design drawings](https://www.jreast.co.jp/press/2018/20181003.pdf) and [test programme](https://www.jreast.co.jp/press/2018/20190315.pdf) describe the experimental train. We compared [car 1](https://commons.wikimedia.org/wiki/File:ALFA-X_Car_1_closeup.jpg), [car 10](https://commons.wikimedia.org/wiki/File:E956-10Sendai.jpg) and the [coach windows](https://trafficnews.jp/photo/133875) with the game. The game uses a 360 km/h limit, a common car length and a passenger seating plan so you can run this research train on any unlocked line.
 
 ### What to look for under the train
 
@@ -94,7 +106,7 @@ The train shop and collection show how many cars each Shinkansen has. Short and 
 | ---: | --- |
 | 16 | [N700S](https://jr-central.co.jp/news/release/_pdf/000036551.pdf), 100, [300](https://www.westjr.co.jp/press/article/2011/10/page_921.html), 700 |
 | 12 | [E7](https://www.jreast.co.jp/train/shinkan/e7.html), 0, [E1 Max](https://sonicrailgarden.sakura.ne.jp/seat_e1.html) |
-| 10 | [E5](https://www.jreast.co.jp/train/shinkan/e5.html), E2, 200 |
+| 10 | [E5](https://www.jreast.co.jp/train/shinkan/e5.html), E2, 200, [E956 ALFA-X](#two-ends-of-the-alfa-x) |
 | 8 | [500 Kodama](https://www.jr-odekake.net/train/500/), E4 Max |
 | 7 | [E6](https://www.jreast.co.jp/train/shinkan/e6.html), E3, E8, [923 Doctor Yellow](https://www.jr-odekake.net/navi/the_last_run/project-t5/) |
 | 6 | 800 |
@@ -139,7 +151,7 @@ These are original interpretations adapted to one fictional line. The names belo
 
 ### Expanded roster
 
-The six tabs now hold 50 trains, including the existing KiHa 40 in City & local. Numbers in the first column are stable save IDs. Click a name for a rendered preview.
+The six tabs now hold 51 trains, including the existing KiHa 40 in City & local. Numbers in the first column are stable save IDs. Click a name for a rendered preview.
 
 | ID | Shinkansen | Detail |
 | ---: | --- | --- |
@@ -152,6 +164,7 @@ The six tabs now hold 50 trains, including the existing KiHa 40 in City & local.
 | 19 | [E2 Asama](../Art/Fleet/E2.jpg) | Rounded blue shoulders and pink belt |
 | 48 | [300 Series Nozomi](../Art/Fleet/300.jpg) | Long white wedge, twin navy stripes, horizontal lamp band and paired wipers |
 | 49 | [E1 Max](../Art/Fleet/E1.jpg) | Original silver and turquoise finish, raised blue-grey cab and two levels in every car |
+| 50 | [E956 ALFA-X](../Art/Fleet/E956.jpg) | Different noses at each end, silver sides and a turquoise flash under the windscreen |
 
 Try the **300 Series** and the **E1 Max** on the same route. Compare the [300's low wedge](https://kanorail.com/TEC/300kei.htm) at 270 km/h with the [earlier of the two E1 paint schemes](https://www.uraken.net/rail/alltrain/uratetsu-e1.html) at 240 km/h. In **3D**, choose **Door** on either Max. You can see the twin stairways even behind the cab. The game uses a common four-across layout for both decks. The [real E1](https://sonicrailgarden.sakura.ne.jp/seat_e1.html) included several different seating arrangements.
 

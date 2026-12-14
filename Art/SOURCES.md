@@ -25,7 +25,9 @@ All rail vehicles, buildings, track and landscape geometry are original procedur
 
 The original Aobane test sign and Midori Line signs for Aobane and Hinode use macOS system text drawing. Run Scripts/Sign.swift with Swift on macOS, passing Aobane, Midori or Hinode as the first argument to regenerate that PNG. No font files are bundled.
 
-`Art/Fleet` contains 50 original WebGL game captures. [Model reference photographs](../Docs/Fleet.md) were used for visual comparison only. No reference photographs, operator logos or third-party train models are distributed.
+`Art/Fleet` contains 51 original WebGL game captures. [Model reference photographs](../Docs/Fleet.md) were used for visual comparison only. No reference photographs, operator logos or third-party train models are distributed.
+
+The E956 uses original geometry informed by [JR East’s ALFA-X design](https://www.jreast.co.jp/press/2018/20181003.pdf) and [coach photographs](https://trafficnews.jp/photo/133875). Both end views in the [fleet guide](../Docs/Fleet.md#two-ends-of-the-alfa-x) are in-game renders.
 
 The expanded gallery uses the same original geometry and capture pipeline. The [fleet guide](../Docs/Fleet.md) links to design and photography references. The 37 additions use no downloaded train meshes, liveries, operator logos or sounds. Reference photographs are excluded from the app.
 

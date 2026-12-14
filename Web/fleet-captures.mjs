@@ -15,6 +15,7 @@ const commit = process.argv.includes('--write');
 const angles = {
   dart: [6.52, 9.18, 2.41, 4.68, 1.84, 53],
   fast: [7.89, 8.12, 2.83, 5.12, 1.82, 49],
+  trial: [8.48, 10.62, 2.54, 6.23, 1.74, 51],
   low: [6.71, 8.76, 1.66, 4.09, 1.96, 55],
   round: [6.88, 7.15, 2.22, 3.52, 1.91, 53],
   face: [6.57, 5.08, 2.26, 2.86, 1.97, 57],
@@ -81,6 +82,7 @@ const shots = [
   ['M250', 26, 27, '-heavy'],
   ['300', 0, 57, 'round'],
   ['E1', 11, 35, '-cabin'],
+  ['E956', 1, 39, 'trial'],
   ['shonan-yokohama', 1, 37, 'start', 1],
   ['shonan-tokyo', -1, 43, 'start', 1],
   ...Array.from({ length: 6 }, (_, sky) => ['sky-' + sky, 1, 37, 'start', sky]),

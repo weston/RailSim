@@ -56,6 +56,6 @@ inline int bulletSeats(const Spec& s){
         }
         return seats;
     };
-    return 2*places(s.nose())+(s.cars-2)*places(0.);
+    return places(s.nose())+places(s.rearNose())+(s.cars-2)*places(0.);
 }
 }

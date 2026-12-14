@@ -26,6 +26,8 @@ static void checkShortRides(){
     assert(ridePreset(Series::E6).cars==7 && ridePreset(Series::Jet500).cars==8);
     assert(ridePreset(Series::Bullet300).cars==16 && ridePreset(Series::Bullet300).speedKmh==270);
     assert(ridePreset(Series::MaxE1).cars==12 && ridePreset(Series::MaxE1).speedKmh==240);
+    auto trial=ridePreset(Series::E956);
+    assert(trial.cars==10 && trial.speedKmh==360 && trial.noseCm==1600 && trial.rearNoseCm()==2200);
     for(int i=0;i<fleetSize;++i){
         auto s=ridePreset(Series(i));
         auto batch=preset(Series(i));
@@ -270,7 +272,7 @@ static void checkInstruments(){
         const bool pair=s.twinLevers();
         for(int length:{s.minNose(),s.noseCm,s.maxNose()}){
             s.noseCm=length;
-            assert(s.rearNoseCm()==(s.locomotive() && pair?260:length));
+            assert(s.rearNoseCm()==(s.series==Series::E956?2200:s.locomotive() && pair?260:length));
             for(bool rear:{false,true}){
                 Car role=rear?Car::Tail:Car::Lead;
                 auto cab=buildCar(s,role,{.movingHandle=true});
@@ -333,7 +335,7 @@ static void checkInstruments(){
             auto lead=pointerPosition(s,0.),tail=pointerPosition(s,0.,true);
             auto eye=driverEye(s,false,true);
             assert(std::abs(lead.x-eye.x-1.227)<1.e-6);
-            assert(std::abs(lead.x+tail.x+s.length())<1.e-6);
+            assert(std::abs(lead.x+tail.x+s.length()-(s.rearNose()-s.nose()))<1.e-6);
             std::array<int,3> screens{};
             int dial=0;
             V center{};
@@ -352,7 +354,7 @@ static void checkInstruments(){
             assert((center*(1./dial)-nominal).norm()<.0001);
         }
     }
-    assert(modern==14);
+    assert(modern==15);
     Model card;
     card.decal(Crown,{0,0,1},{0,0,0},{0,1,0},{0,1,1},0,0,1,1);
     auto& pts=card.meshes.at(Crown).vertices;

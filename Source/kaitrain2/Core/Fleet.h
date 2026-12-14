@@ -10,7 +10,7 @@ enum class Series { E5, E6, E7, N700S, Doctor, Zero, Jet500, MaxE4, E235, E233, 
     D51, C62, C11, C57, C58, Mogul, Consolidation,
     JNR103, JNR201, JR205, Ginza, Osaka,
     Rapit, GSE, VSE, Hinotori, Shimakaze, Spacia, Laview, Skyliner, Saphir,
-    SevenStars, ShikiShima, Mizukaze, EF210, EH500, DD51, M250, Bullet300, MaxE1, Count };
+    SevenStars, ShikiShima, Mizukaze, EF210, EH500, DD51, M250, Bullet300, MaxE1, E956, Count };
 enum class Finish { Jade, Blue, Ruby, Gold, Pearl, Violet, Graphite, Lime, Orange, Wine, Navy, Count };
 inline constexpr std::array<const char*,11> names{"Jade","Blue","Ruby","Gold","Pearl","Violet","Graphite","Lime","Orange","Wine","Navy"};
 inline constexpr std::array<unsigned,11> colors{0x079d99,0x126bcc,0xd81d40,0xffcf19,0xe5edf0,0x6944ad,0x293746,0x89c943,0xf05a21,0xa21e3a,0x163f80};
@@ -21,7 +21,7 @@ inline constexpr std::array<const char*,int(Group::Count)> groups{
     "Shinkansen","Steam","City & local","Express","Luxury","Freight"};
 inline constexpr Group group(Series id){
     if(id<=Series::MaxE4 || (id>=Series::Bullet100 && id<=Series::E2) ||
-       id==Series::Bullet300 || id==Series::MaxE1)return Group::Bullet;
+       id==Series::Bullet300 || id==Series::MaxE1 || id==Series::E956)return Group::Bullet;
     if(id>=Series::D51 && id<=Series::Consolidation)return Group::Steam;
     if(id==Series::E259 || (id>=Series::Rapit && id<=Series::Saphir))return Group::Express;
     if(id==Series::Sunrise || (id>=Series::SevenStars && id<=Series::Mizukaze))return Group::Luxury;
@@ -87,7 +87,8 @@ inline constexpr std::array<Profile,int(Series::Count)> fleet{{
     {"DD51", "DD51   Diesel",      Finish::Orange,  0x767b7c,0xf1efe5,0x544539,728,3,95,19,1.43,60,46,600},
     {"M250", "M250   Rail Cargo",  Finish::Blue,    0xb6c3ce,0xf1f5fa,0x2d5776,375,4,130,21,1.45,54,49,870},
     {"300",  "300 Series Nozomi",  Finish::Pearl,   0xeaecec,0x143b7f,0x755047,666,4,270,25,1.65,44,44,1060},
-    {"E1",   "E1 Max",             Finish::Blue,    0xe1e6e6,0x13bba8,0x534768,759,4,240,25,1.65,57,48,1040}
+    {"E1",   "E1 Max",             Finish::Blue,    0xe1e6e6,0x13bba8,0x534768,759,4,240,25,1.65,57,48,1040},
+    {"E956", "E956   ALFA-X",      Finish::Pearl,   0x153858,0x21e4be,0x23505e,1600,4,360,26.25,1.65,44,61,1900}
 }};
 static_assert(fleet.size()==int(Series::Count));
 inline constexpr int fleetSize=int(fleet.size());
@@ -127,10 +128,12 @@ struct Spec {
     bool classic()const{return series==Series::Zero || series==Series::Bullet200;}
     bool scenic()const{return series>=Series::Rapit && series<=Series::Mizukaze && !locomotive();}
     int minNose()const{
+        if(series==Series::E956)return 1450;
         if(steam() || series==Series::DD51)return type().noseCm-60;
         return scenic()?250:conventional()?220:classic()?435:600;
     }
     int maxNose()const{
+        if(series==Series::E956)return 1750;
         if(steam() || series==Series::DD51)return type().noseCm+60;
         return scenic()?700:conventional()?420:classic()?750:1450;
     }
@@ -152,7 +155,10 @@ struct Spec {
     }
     // Locomotive-hauled sets have a short driving trailer. The M250 has
     // a matching powered cab at both ends, including on the shuttle.
-    int rearNoseCm()const{return locomotive() && series!=Series::M250?260:noseCm;}
+    int rearNoseCm()const{
+        if(series==Series::E956)return 2200;
+        return locomotive() && series!=Series::M250?260:noseCm;
+    }
     double rearNose()const{return rearNoseCm()*.01;}
     double roof()const{return series==Series::MaxE1?4.46:series==Series::MaxE4?4.37:3.81+cabRise();}
     double halfWidth()const{return type().halfWidth;}
@@ -178,7 +184,7 @@ inline Spec ridePreset(Series id){
     switch(id){
         case Series::N700S: case Series::Bullet100: case Series::Bullet300: case Series::Bullet700:train.cars=16;break;
         case Series::Zero: case Series::E7: case Series::MaxE1:train.cars=12;break;
-        case Series::Bullet200: case Series::E5: case Series::E2:train.cars=10;break;
+        case Series::Bullet200: case Series::E5: case Series::E2: case Series::E956:train.cars=10;break;
         case Series::Jet500: case Series::MaxE4:train.cars=8;break;
         case Series::E3: case Series::E6: case Series::E8: case Series::Doctor:train.cars=7;break;
         case Series::Bullet800:train.cars=6;break;

@@ -71,7 +71,7 @@ try {
       [...document.querySelectorAll('.card img')].every((img) => img.naturalWidth),
     );
   }
-  assert.equal(total, 50);
+  assert.equal(total, 51);
   await click('group', 1);
   await click('select', 20);
   await shot('Steam');
@@ -263,7 +263,7 @@ try {
   });
   assert(result > 10000);
   console.log(
-    'All 50 browser assemblies, moving parts and audio blocks passed.',
+    'All 51 browser assemblies, moving parts and audio blocks passed.',
     result,
     'triangles in total',
   );

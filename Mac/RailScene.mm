@@ -142,7 +142,7 @@ static SCNMaterial* surface(Surface s,const Spec& paint) {
         if(role==Car::Coach && coaches[collector])car=coaches[collector].clone;
         else {
             Doors doors;
-            car=[self node:buildCar(s,role,{.collector=collector,.doors=&doors,.movingHandle=true})];
+            car=[self node:buildCar(s,role,{.collector=collector,.doors=&doors,.movingHandle=true,.separateWindows=true})];
             for(int j=0;j<controllerCount(s,role);j++){
                 SCNNode* handle=[self node:masterHandle(s,j)];
                 handle.name=j==0?@"MasterHandle":@"BrakeHandle";
@@ -175,8 +175,10 @@ static SCNMaterial* surface(Surface s,const Spec& paint) {
                 puff.blendMode=SCNParticleBlendModeAlpha;puff.local=NO;
                 [stack addParticleSystem:puff];[car addChildNode:stack];train->vapor=puff;
             }
-            if(role==Car::Coach)coaches[collector]=car;
+            if(role==Car::Coach)coaches[collector]=s.series==Series::E956?car.clone:car;
         }
+        if(s.series==Series::E956 && role==Car::Coach)
+            [car addChildNode:[self node:trialWindows(s,trialGlass(i))]];
         if(!i)[car addChildNode:train->needle];
         if(role==Car::Tail)[car addChildNode:train->rearNeedle];
         [train->cars addObject:car];[_scene.rootNode addChildNode:car];
