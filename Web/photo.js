@@ -24,14 +24,15 @@ export function photoMode(ui, canvas, notify, onFreeze, postcard) {
     time.innerHTML = icon(frozen ? 'play' : 'pause');
     time.setAttribute('aria-label', frozen ? 'Play' : 'Pause');
   }
-  function toggle(open) {
+  function toggle(open, lens = null) {
     active = open;
     frozen = open;
     if (open) ui.append(strip);
     else strip.remove();
     strip.hidden = !open;
     ui.toggleAttribute('data-photo', open);
-    slider.value = 1;
+    slider.min = lens == null ? 1 : 0.6;
+    slider.value = lens ?? 1;
     result.textContent = '';
     update();
     if (open) time.focus({ preventScroll: true });
@@ -104,6 +105,9 @@ export function photoMode(ui, canvas, notify, onFreeze, postcard) {
     },
     get zoom() {
       return active ? Number(slider.value) : 1;
+    },
+    set zoom(value) {
+      if (active) slider.value = value;
     },
   };
 }

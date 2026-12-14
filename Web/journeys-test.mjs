@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { launch } from './launch.mjs';
 import { rideSaves } from './ride-saves-test.mjs';
 import { rideLayout } from './ride-layout-test.mjs';
+import { lensTest } from './lens-test.mjs';
 const key = 'DreamRail.Rides.v1';
 const company = 'DreamRail.Japan.v1';
 
@@ -183,6 +184,7 @@ try {
     const b = await launch(engine);
     try {
       if (!process.env.SAVES_ONLY) {
+        await lensTest(b, site, engine.name());
         await rideLayout(b, site, engine.name());
         await journeys(b, site, engine.name(), !!process.env.COMPLETE_RIDES);
       }

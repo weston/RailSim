@@ -8,6 +8,7 @@ import { createRideHud } from './ride-hud.js';
 import { nextRideView, rideViews } from './rides.js';
 import { createHud } from './hud.js';
 import { photoMode } from './photo.js';
+import { cameraInput, exterior } from './lens.js';
 import { cabinPicker } from './cabin.js';
 import { manufacturing } from './production.js';
 import { stoppingDesk } from './station-game.js';
@@ -106,6 +107,7 @@ async function play() {
         if (run.lookout && !core.lookout(...run.lookout)) throw Error('This view is unavailable.');
       } else core.command(mode === 'test' ? 'test' : 'manage', 0);
       clear();
+      camera.reset();
       onMap = false;
       lobby.hidden = true;
       $('ui').hidden = canvas.hidden = false;
@@ -168,7 +170,6 @@ async function play() {
   let state,
     score,
     places,
-    drag,
     dx = 0,
     dy = 0,
     wasEditing = false,
@@ -176,6 +177,17 @@ async function play() {
   let last = performance.now(),
     uiTime = 0,
     saveTime = last;
+  const camera = cameraInput(
+    canvas,
+    () =>
+      onMap || hud.paused || shift?.filming || shift?.approach || (rides && shift?.done) ? null : state?.view,
+    film,
+    (x, y) => {
+      dx -= x * 0.004;
+      dy -= y * (inverted ? -0.004 : 0.004);
+      dirty = true;
+    },
+  );
   function refresh() {
     state = core.status();
     state.shift = shift;
@@ -245,7 +257,7 @@ async function play() {
     if (name === 'photo' && !state.office && !state.editing) {
       clear();
       if (rides) refresh();
-      film.toggle(true);
+      film.toggle(true, exterior(state.view) ? camera.target : null);
       return;
     }
     if (name === 'recenter') name = 'view';
@@ -368,18 +380,8 @@ async function play() {
       hold.classList.add('pressed');
       pressed.set(event.pointerId, hold.dataset.hold);
     } else if (event.target === canvas && !state.office) {
-      drag = { id: event.pointerId, x: event.clientX, y: event.clientY, travel: 0 };
-      canvas.setPointerCapture(drag.id);
+      camera.start(event);
     }
-  });
-  canvas.addEventListener('pointermove', (event) => {
-    if (drag?.id !== event.pointerId) return;
-    drag.travel += Math.hypot(event.clientX - drag.x, event.clientY - drag.y);
-    dx -= (event.clientX - drag.x) * 0.004;
-    dy += (drag.y - event.clientY) * (inverted ? -0.004 : 0.004);
-    drag.x = event.clientX;
-    drag.y = event.clientY;
-    dirty = true;
   });
   function release(event) {
     if (stick?.id === event.pointerId) resetStick();
@@ -387,16 +389,13 @@ async function play() {
     pressed.delete(event.pointerId);
     if (name && ![...pressed.values()].includes(name))
       transport.querySelector('[data-hold="' + name + '"]')?.classList.remove('pressed');
-    if (drag?.id === event.pointerId) {
-      if (event.type === 'pointerup' && drag.travel < 6) {
-        if (film.active) film.touch();
-        else if (!onMap && state?.view === 0) {
-          const choice = scene.pick(event.clientX, event.clientY);
-          if (choice === 'board') act('action');
-          else if (choice) chooseSeat(choice.car, choice.index);
-        }
+    if (camera.release(event)) {
+      if (film.active) film.touch();
+      else if (!onMap && state?.view === 0) {
+        const choice = scene.pick(event.clientX, event.clientY);
+        if (choice === 'board') act('action');
+        else if (choice) chooseSeat(choice.car, choice.index);
       }
-      drag = null;
     }
   }
   for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'])
@@ -406,7 +405,8 @@ async function play() {
     pressed.clear();
     resetStick();
     transport.querySelectorAll('.pressed').forEach((el) => el.classList.remove('pressed'));
-    drag = null;
+    camera.clear();
+    dx = dy = 0;
     sound.stop();
   };
   window.addEventListener('blur', clear);
@@ -446,6 +446,7 @@ async function play() {
       return;
     }
     if (code === 'Escape' && hud.settingsOpen) return act('options');
+    if (camera.adjust(code)) return;
     if (rides) {
       if (hud.paused) return;
       if (code === 'Enter' && shift.done) return act('continue');
@@ -607,7 +608,7 @@ async function play() {
       const shot = shift?.filming
         ? tour.capture(dt, canvas.clientWidth / Math.max(1, canvas.clientHeight))
         : null;
-      const camera = core.step(
+      const framePose = core.step(
         shot ? 0 : dt,
         +keys.has('KeyW') - keys.has('KeyS') + (pad.forward || 0) + (stick?.forward || 0),
         +keys.has('KeyD') - keys.has('KeyA') + (pad.side || 0) + (stick?.side || 0),
@@ -618,7 +619,7 @@ async function play() {
       );
       dx = dy = 0;
       // Copy this borrowed view before sync can allocate new Wasm memory.
-      const cam = shot ?? camera.slice();
+      const cam = shot ?? framePose.slice();
       state = core.status();
       if (shift?.approach) brakes.update(state);
       else if (shift?.factory) {
@@ -664,7 +665,8 @@ async function play() {
       const running = state.trains.length && state.rate;
       if (dirty || manual || running || state.design.steam) {
         const [left, bottom] = shot || shift?.approach ? [0, 0] : hud.insets(state);
-        cam[6] = (Math.atan(Math.tan((cam[6] * Math.PI) / 360) / film.zoom) * 360) / Math.PI;
+        const zoom = shot || shift?.approach ? 1 : camera.scale(state.view, dt);
+        cam[6] = (Math.atan(Math.tan((cam[6] * Math.PI) / 360) / zoom) * 360) / Math.PI;
         const pose = scene.render(cam, dt, left, bottom, frozen || (state.office && !state.rate));
         if (!silent && !score?.open)
           sound.update(state, cam, pose, keys.has('KeyH') || held.has('horn') || !!pad.horn);
