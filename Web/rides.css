@@ -253,6 +253,9 @@
   object-fit: cover;
   object-position: 48% center;
 }
+.rr-portrait .rr-shonan {
+  object-position: 30% 18%;
+}
 .rr-portrait::after {
   content: '';
   position: absolute;
@@ -570,6 +573,9 @@
   aspect-ratio: 1.7;
   object-fit: cover;
 }
+.rr-model .rr-shonan {
+  object-position: 28% center;
+}
 .rr-model strong,
 .rr-model small {
   padding: 0 11px;
@@ -717,6 +723,11 @@
   #rides:not([data-page='ride']) #rr-panel {
     height: 51dvh;
     gap: 10px;
+  }
+}
+@media (min-width: 530px) and (max-aspect-ratio: 4/5) {
+  .rr-ticket {
+    grid-template-rows: min(45vw, 29svh) auto;
   }
 }
 @media (max-width: 640px) {

@@ -367,7 +367,7 @@ Camera Journey::camera()const {
     if(view==View::Driver){
         eye={-(direction<0?train.rearNose():train.nose())-.29,train.conventional()?.56:.22,3.092+train.cabRise()};
         // A forward driving posture opens the sight line past the desk.
-        if(line&&line->outing&&train.commuter()){eye.x+=.71;eye.z+=.041;}
+        if(line&&line->outing&&train.commuter()){eye.x+=.41;eye.z+=.065;}
         if(direction>0 && train.steam())eye={-train.nose()-.903,1.064,3.213};
     }
     if(view==View::Seat)eye=train.commuter()?V{train.door()-2.41,-1.05,2.47}:V{train.door()-3.06,.99,2.56};

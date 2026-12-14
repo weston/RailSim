@@ -4,6 +4,7 @@ import { trackwork } from './trackwork.js';
 import { highlands, horizon } from './horizon.js';
 import { rollingStock } from './finish.js';
 import { rainGlass, installWiper } from './rain.js';
+import { shonanCab } from './shonan.js';
 import { paintPanel } from './instruments.js';
 import { exhaust } from './exhaust.js';
 import { streaming } from './stream.js';
@@ -295,6 +296,8 @@ export async function createScene(canvas, core, catalog, progress) {
         nodes.push(piece);
       }
     }
+    const destination = shonan ? latest.shift.destination : null;
+    if (shonan) shonanCab(coaches[0].body, latest.shift, local);
     for (const node of nodes) node.matrixAutoUpdate = false;
     const focus = new T.Vector3();
     const seats = seating(
@@ -321,6 +324,7 @@ export async function createScene(canvas, core, catalog, progress) {
           .applyAxisAngle(new T.Vector3(1, 0, 0), -Math.PI / 2),
       matches: (s) =>
         shonan === (!!latest.shift?.trip && catalog.models[s.series].code === 'E233') &&
+        (!shonan || destination === latest.shift.destination) &&
         manufacturing === !!latest.shift?.factory &&
         spec.series === s.series &&
         spec.nose === s.nose &&

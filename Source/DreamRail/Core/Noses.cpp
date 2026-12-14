@@ -291,7 +291,8 @@ void conventional(Model& m,const Spec& s,bool rear){
     auto normal=[&](double y,double z){
         return (front(y+.0001,z)-front(y-.0001,z)).cross(front(y,z+.0001)-front(y,z-.0001)).unit();
     };
-    const double levels[]={base,1.19,1.33,1.57,1.78,lower-.09,lower,upper,upper+.06,height-.36};
+    const bool e233=s.series==Series::E233;
+    const double levels[]={base,1.19,e233?1.38:1.33,e233?1.566:1.57,e233?1.775:1.78,lower-.09,lower,upper,upper+.06,height-.36};
     auto widthAt=[&](int j){return 1.65*std::sin((j-32)*pi/64.);};
     for(int j=0;j<64;++j){
         double a=widthAt(j),b=widthAt(j+1),y=std::abs((a+b)*.5);
@@ -307,7 +308,7 @@ void conventional(Model& m,const Spec& s,bool rear){
             else if(steel)mat=i==3?Paint:i>3?Seal:Body;
             else if(oct)mat=i>1 && y<1.42?Seal:Body;
             else if(loop)mat=y>1.51||i<3?Paint:Seal;
-            else if(s.commuter())mat=y>1.41?Body:i==3?Paint:i==2?Stripe:i>3?Seal:Alloy;
+            else if(s.commuter())mat=y>1.41&&!(e233&&(i==2||i==3))?Body:i==3?Paint:i==2?Stripe:i>3?Seal:Alloy;
             else if(airport && y<.72)mat=Seal;
             else if(sleep && i==0)mat=Paint;
             if(i==6){
@@ -331,6 +332,7 @@ void conventional(Model& m,const Spec& s,bool rear){
         for(int i=0;i<9;++i){
             double z=levels[i],top=levels[i+1];
             Surface mat=(local||ginza||orange||old)?Paint:i==3&&(s.series==Series::E233||steel)?Paint:Body;
+            if(e233&&i==2)mat=Stripe;
             V a=front(side*1.65,z),b=front(side*1.65,top);
             auto sidePoint=[&](double t,double h,V v){return V{v.x-(L+v.x)*t,side*1.65,h};};
             if(i==6){
@@ -348,6 +350,25 @@ void conventional(Model& m,const Spec& s,bool rear){
         V from=front(side*1.16,lower+.04),to=front(side*.66,lower+.19);
         m.tube(Rubber,from+V{.038,0,0},to+V{.038,0,0},.018,8);
         m.tube(Rubber,to+V{.07,-side*.32,0},to+V{.07,side*.32,0},.018,7);
+        if(e233){
+            // Narrow weather seal, washer feed and the side cab door.
+            const double sy=side*1.651;
+            for(double x:{-L+.12,-L+1.04}){
+                m.box(Seal,{x,sy,2.345},{.015,.016,1.995});
+                m.box(Silver,{x+.016,sy+side*.005,2.34},{.012,.016,1.98});
+            }
+            m.box(Seal,{-L+.58,sy,3.333},{.94,.012,.02});
+            m.box(Seal,{-L+.58,sy,1.345},{.94,.012,.02});
+            m.box(Seal,{-L+.25,sy,1.98},{.092,.035,.191});
+            m.tube(Silver,{-L+.25,sy+side*.028,1.927},{-L+.25,sy+side*.028,2.048},.012,10);
+            for(double x:{-L+.12,-L+1.04})
+                m.box(Alloy,{x,sy,1.206},{.08,.174,.097});
+            m.box(Iron,{-L+.58,sy,1.161},{1.,.2,.047});
+            m.tube(Seal,front(side*.97,lower+.14),front(side*1.27,lower+.86),.014,8);
+            m.tube(Rubber,front(side*1.27,lower+.86),front(side*1.126,lower+.16),.019,8);
+            for(double y:{.36,.57,.9,1.14,1.27})
+                m.tube(Silver,front(side*y,1.043),front(side*y,1.043)+V{.028,0,0},.013,8);
+        }
         if(loop){
             for(int i=0;i<11;i++)for(int k=0;k<18;k++){
                 auto tile=front(side*(.04+.079*k),1.59+i*.039);

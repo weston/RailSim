@@ -12,7 +12,7 @@ import {
 } from './rides.js';
 import { rideMap } from './ride-map.js';
 import { rideTrip } from './ride-trip.js';
-import { routes, winterLine } from './routes.js';
+import { routes } from './routes.js';
 import { icon } from './hud.js';
 import { file } from './files.js';
 import { rideSlot, saveMenu } from './saves.js';
@@ -23,8 +23,13 @@ const button = (name, label, cls = '', aria = '', disabled = false) =>
   `<button data-ride="${name}" class="${cls}" ${aria ? 'aria-label="' + aria + '"' : ''} ${disabled ? 'disabled' : ''}>${label}</button>`;
 export const yen = (n) => '¥' + n.toLocaleString('en-US');
 const coin = '<i class="rr-coin" aria-hidden="true">¥</i>';
-const photo = (m) =>
-  `<img draggable="false" alt="${titleOf(m)}" src="${file('Art/Fleet/' + m.code + '.jpg')}">`;
+const photo = (m, to) => {
+  const local = m.code === firstTrain;
+  const source = local
+    ? 'Art/Spots/shonan-' + (to === 'Tokyo' ? 'tokyo' : 'yokohama') + '.jpg'
+    : 'Art/Fleet/' + m.code + '.jpg';
+  return `<img draggable="false" class="${local ? 'rr-shonan' : ''}" alt="${titleOf(m)}" src="${file(source)}">`;
+};
 const arrow = icon('right'),
   check = icon('check');
 const close = button('close', icon('close'), 'rr-square', 'Close');
@@ -240,7 +245,7 @@ export function createJourneys(catalog, enter, notice, sound) {
     const l = book.line,
       [from, to] = endpoints(l),
       t = book.model;
-    const img = photo(t) + `<b>${titleOf(t)}${book.s.trains.length > 1 ? arrow : ''}</b>`;
+    const img = photo(t, to) + `<b>${titleOf(t)}${book.s.trains.length > 1 ? arrow : ''}</b>`;
     const start = book.s.lines.length === 1 && book.s.trains.length === 1;
     return `<div class="rr-ticket">
       <div class="rr-heading"><span>${icon('ticket')} ${l.trip ? 'Continue ride' : l.rides === 0 ? 'First ride' : 'Next ride'}</span><strong>+${yen(fare)}</strong></div>

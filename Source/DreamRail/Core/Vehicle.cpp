@@ -98,12 +98,32 @@ void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,bool 
         sheet(l.sill,1.27,1.612);sheet(id==Series::E7?Paint:Stripe,1.612,1.67);
         sheet(l.sill,1.67,1.76);sheet(Stripe,1.76,id==Series::E7?1.866:2.018);
         sheet(l.sill,id==Series::E7?1.866:2.018,2.07);
-    }else if(id==Series::E233 || id==Series::JR205 || id==Series::Osaka){
+    }else if(id==Series::E233){
+        sheet(Body,1.27,1.38);
+        sheet(Stripe,1.38,1.566);
+        sheet(Paint,1.566,1.775);
+        sheet(Body,1.775,2.07);
+        // Pressed sill and two shallow reveals at the lower body seam.
+        m.box(Alloy,{x,y+sign*.001,1.321},{span,.012,.025});
+        m.box(Silver,{x,y+sign*.004,1.291},{span,.014,.009});
+        if(entry)for(int side:{-1,1}){
+            m.box(Silver,{x+side*.477*span,y+sign*.008,2.273},{.011,.012,1.94});
+            m.box(Seal,{x+side*.278*span,y+sign*.006,2.096},{.087,.014,.153});
+            m.box(Silver,{x+side*.278*span,y+sign*.016,2.097},{.046,.021,.127});
+        }
+    }else if(id==Series::JR205 || id==Series::Osaka){
         sheet(Body,1.27,1.54);sheet(Stripe,1.54,1.599);sheet(Paint,1.599,1.84);sheet(Body,1.84,2.07);
     }else{
         sheet(l.sill,1.27,1.95);sheet(l.line,1.95,2.038);sheet(l.windows,2.038,2.07);
     }
     sheet(l.windows,3.21,3.32);
+    if(id==Series::E233){
+        m.box(Alloy,{x,y+sign*.006,3.28},{span,.024,.035});
+        if(!entry){
+            m.box(Stripe,{x,y+sign*.003,3.225},{span,.011,.025});
+            m.box(Paint,{x,y+sign*.003,3.249},{span,.011,.023});
+        }
+    }
     if(entry){
         bool paired=spec.commuter();
         int n=paired?2:1;
