@@ -134,7 +134,7 @@ export function postTown(p) {
       }
       if (h > 5) {
         f.beam(0, -5.12, 4.07, 0, -7.16, 3.31, 13.7, iron, 0.3);
-        f.box(0, -5.18, 5.14, 12, 0.24, 1.67, 0xeadac1);
+        f.box(0, -5.18, 5.14, 12, 0.24, 1.67, j % 4 ? lit(0xeadac1, 0.14, 0xffbb62) : 0xeadac1);
         for (let i = -11; i <= 11; i++) f.box(i * 0.52, -5.33, 5.17, 0.23, 0.27, 1.67, timber);
       }
       for (const d of [-1, 1]) {
@@ -143,7 +143,7 @@ export function postTown(p) {
       }
       const tone = [0xa92f24, 0x283e60, 0x615b39][j % 3];
       for (let k = -1; k <= 1; k++) f.box(k * 0.59, -5.62, 2.51, 0.54, 0.14, 1.02, tone);
-      f.oval(5.59, -6, 2.47, 0.38, 0.42, 0.68, 0xe64a2b);
+      f.oval(5.59, -6, 2.47, 0.38, 0.42, 0.68, lit(0xe64a2b, 0.93, 0xff4819));
       f.box(0, -7.56, 0.11, 14.7, 0.51, 0.26, 0x77706b);
       if (!main) f.tree(0, -11, 0, 6 + 5 * r(), 1);
     }

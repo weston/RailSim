@@ -6,7 +6,7 @@ const grape = [0x537627, 0x67962b, 0x8a9d34, 0x719337, 0x477627];
 
 // The level fruit tables around Katsunuma sit above rows of bare trunks.
 // Lower plots step down the basin side, leaving views across the canopies.
-export function vineyard(p, side) {
+export function vineyard(p, side, sections) {
   const r = p.random,
     fruit = p.fork();
   for (let i = 0; i < 20; i++) {
@@ -55,6 +55,31 @@ export function vineyard(p, side) {
       f.beam(0, -7.08, 2.11, 0, -4.9, 1.3, 0.075, iron);
     }
   }
+  // Farmsteads on the ledge between the two rows of vines. Below
+  // Katsunuma the basin is dotted with houses long before the city.
+  const homes = p.fork();
+  for (let j = 0; j < 8; j++) {
+    const along = 10 + j * 20;
+    const d = 96 + homes() * 9;
+    const high = 5.4 + homes() * 4.5;
+    const roof = [0x485363, 0x695752, 0x69888f, 0x864543][Math.floor(homes() * 4)];
+    if (
+      j === 3 ||
+      (j < 3 && sections[p.block - 1] !== 'vineyard') ||
+      (j > 4 && sections[p.block + 1] !== 'vineyard')
+    )
+      continue;
+    const f = p.at(along, side * d, -7.24 - ((d - 76) * 5.2) / 38, side < 0 ? Math.PI : 0);
+    f.box(0, 0, high / 2 - 2.14, 14.84, 10.86, high + 4.3, j % 3 ? 0xd6cfb6 : 0xb5a597);
+    f.solid('attic', 0, 0, high + 1.22, 14.82, 10.88, 2.5, 0xd6cfb6);
+    for (const sign of [-1, 1]) f.beam(0, sign * 5.92, high, 0, 0, high + 2.54, 15.88, roof, 0.44);
+    for (let k = -1; k <= 1; k++) {
+      const lamp = (j + k) % 3 ? lit(0x4b5f6a, 0.38, 0xffc688) : 0x4b5f6a;
+      f.box(k * 4.57, -5.47, high - 1.51, 2.59, 0.29, 1.68, lamp);
+      f.box(7.45, k * 3.16, high - 1.51, 0.29, 1.86, 1.68, lamp);
+      f.box(-7.45, k * 3.16, high - 1.51, 0.29, 1.86, 1.68, lamp);
+    }
+  }
   for (let j = 0; j < 13; j++) {
     const f = p.at(j * 12 + 7, side * 83, -8);
     f.tree(0, r() * 14, -2, 7 + r() * 6, j % 3);
@@ -88,8 +113,25 @@ function harvest(f) {
 
 export function winery(f) {
   f.box(0, 0, 5, 34, 16, 10, 0xb87b58);
+  f.box(0, 0, 0.17, 35.7, 17.51, 1.31, 0x898177);
   f.box(0, 0, 10, 36, 17.4, 0.73, 0x553e3c);
-  for (let i = 0; i < 6; i++) f.box(0, 0, 10 + i * 0.67, 36, 17.4 - i * 2.78, 0.74, 0x7c4a3d);
+  f.solid('attic', 0, 0, 11.92, 34, 16, 3.85, 0xa55236);
+  const window = lit(0x283b4a, 0.47, 0xffc16e);
+  for (const side of [-1, 1]) {
+    f.beam(0, 8.7 * side, 10.13, 0, 0, 13.88, 35.57, 0x82422c, 0.53);
+    const g = f.offset(side * 17.03, 0, 0, (side * Math.PI) / 2);
+    for (let i = -1; i <= 1; i++) {
+      const x = i * 4.87;
+      g.box(x, 0, 4.68, 3.28, 0.37, 6.69, 0xf6d3a4);
+      g.axle(x, 0, 7.97, 1.64, 0.38, 0xf6d3a4);
+      g.box(x, -0.21, 4.67, 2.66, 0.23, 6.21, window);
+      g.axle(x, -0.21, 7.74, 1.33, 0.23, window);
+      g.box(x, -0.39, 5.34, 0.15, 0.15, 7.31, iron);
+      for (const z of [4.5, 7.61]) g.box(x, -0.39, z, 2.74, 0.15, 0.19, iron);
+    }
+    g.axle(0, -0.03, 11.18, 1.09, 0.31, 0xf6d3a4);
+    g.axle(0, -0.19, 11.18, 0.79, 0.31, window);
+  }
   for (let i = -3; i <= 3; i++) {
     f.box(4.67 * i, 0, 3.2, 2.64, 16.3, 5.7, 0x462f24);
     f.box(
@@ -106,6 +148,7 @@ export function winery(f) {
   }
   f.drum(12, 5, 11, 1.31, 22, 0x986755);
   f.drum(12, 5, 21.74, 1.66, 1.31, 0x4a4042);
+  for (const z of [14.48, 17.78, 21.09]) f.drum(12, 5, z, 1.4, 0.21, 0xe3c49c);
   for (let k = -1; k <= 1; k++) {
     f.drum(-22 + k * 4.2, 5, 5, 1.93, 10, 0xaab8b8);
     f.oval(-22 + k * 4.2, 5, 10, 1.96, 1.96, 1.17, 0x839498);

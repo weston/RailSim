@@ -17,7 +17,7 @@ import { mirrorPond, kitasaito, topiary } from './wayside-kitasaito.js';
 import { tsurugaYard } from './wayside-tsuruga.js';
 import { northernAreas, northernSights } from './wayside-north.js';
 
-const stretches = {
+export const stretches = {
   ...inlandAreas,
   ...westAreas,
   ...kansaiAreas,
@@ -51,7 +51,7 @@ const stretches = {
   monorail: (p) => {
     for (const side of [-1, 1]) houses(p, side, true);
   },
-  vineyard: (p) => vineyard(p, -1),
+  vineyard: (p, id, sections) => vineyard(p, -1, sections),
   port: (p) => yard(p, -1, true),
   seto,
 };
@@ -70,7 +70,7 @@ export const sights = {
   gantry,
   barge: (p, s, side) => ship(p.water(s, side * 22), false),
   rockNet,
-  wineCellar: (p, s, side) => winery(p.at(s, side * 62, -7.25, side < 0 ? Math.PI : 0)),
+  wineCellar: (p, s, side) => winery(p.at(s, side * 56, -7.25, side < 0 ? Math.PI : 0)),
   glasshouse: (p, s, side) => greenhouse(p.at(s, side * 62, -7.25, side < 0 ? Math.PI : 0)),
   islet: (p, s, side) => island(p.water(s, side * 146, side < 0 ? Math.PI : 0), 94),
   ferry: (p, s, side) => ship(p.water(s, side * 62, 0.52)),

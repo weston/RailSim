@@ -44,9 +44,9 @@ export const journeys = {
   },
   4: { // Chuo. West through the wooded pass, down to Katsunuma.
     focus: .82,
-    bends: [[17,9,15],[31,-12,24],[48,-3,22],[57,5,11],[72,17,-19],[89,-4,-9]],
-    places: [[0,'city'],[10,'homes'],[19,'cut'],[35,'tunnel'],[55,'vineyard'],[82,'village'],[91,'town']],
-    sights: [[27,'rockNet',-1],[60,'wineCellar',-1],[76,'glasshouse',-1]],
+    bends: [[17,9,15],[31,-12,24],[48,-9,22],[57,-15,8],[69,2,-16],[82,19,-21],[89,7,-8]],
+    places: [[0,'city'],[10,'homes'],[19,'cut'],[35,'tunnel'],[55,'vineyard'],[85,'village'],[91,'town']],
+    sights: [[27,'rockNet',-1],[69,'wineCellar',-1],[61,'glasshouse',-1]],
   },
   41: { // Kojima approach, double-deck Bisan crossing, Shikoku shore.
     focus: .52, deck:'seto',
