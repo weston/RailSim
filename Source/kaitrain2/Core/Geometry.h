@@ -34,9 +34,10 @@ enum class Car { Lead, Coach, Tail };
 struct SeatLocation { V position; double facing; };
 using Seating=std::vector<SeatLocation>;
 // The local shuttle needs a cab at both ends. On a through journey the
-// locomotive leads in either direction and the last wagon can be a flatcar.
+// locomotive leads in either direction. Use a brake deck or observation
+// saloon in place of the return cab and its moving gauge.
 inline bool drivingCab(const Spec& s,Car role,bool oneWay){
-    return role==Car::Lead || (role==Car::Tail && (!oneWay || !s.freight() || s.series==Series::M250));
+    return role==Car::Lead || (role==Car::Tail && (!oneWay || !s.locomotive() || s.series==Series::M250));
 }
 struct CarBuild {
     bool animatedWiper=false;

@@ -277,6 +277,15 @@ static void checkFleet(){
             if(express)checkExpress(variation);
             Seating seats;
             auto body=buildCar(variation,Car::Lead,{.seats=&seats});checkMesh(body);
+            if(body.meshes.contains(Glazing)){
+                bool saloon=false;
+                for(auto v:body.meshes.at(Glazing).vertices)if(v.u<0){
+                    assert((v.u==-1 || v.u==-2) && v.v>=0 && v.v<=1);
+                    assert(v.x< -variation.nose() && !variation.locomotive());
+                    saloon=true;
+                }
+                assert(saloon==!variation.locomotive());
+            }
             if(variation.steam())checkSteamFace(variation,body);
             if(variation.locomotive() || variation.freight())assert(seats.empty());
             for(auto& a:seats){
@@ -311,6 +320,24 @@ static void checkFleet(){
             j.home();assert(j.train==variation && !j.onboard);
         }
         Seating seats(1);
+        if(s.steam() || id==Series::SevenStars){
+            Seating shuttle,excursion;
+            assert(drivingCab(s,Car::Tail,false) && !drivingCab(s,Car::Tail,true));
+            auto cab=buildCar(s,Car::Tail,{.seats=&shuttle});
+            auto deck=buildCar(s,Car::Tail,{.seats=&excursion,.oneWay=true});
+            checkMesh(deck);
+            assert(cab.triangles()!=deck.triangles());
+            assert(!excursion.empty() && shuttle.size()==excursion.size());
+            for(size_t j=0;j<shuttle.size();++j)
+                assert((shuttle[j].position-excursion[j].position).norm()<1e-6);
+            assert(deck.meshes.contains(Glazing) && deck.meshes.contains(RedLight));
+            // The steam guard rail leaves open air above it. On the sleeper
+            // that space belongs to the full-height picture window.
+            bool wide=false;
+            for(auto v:deck.meshes.at(Glazing).vertices)
+                if(v.x< -s.length()+.13 && std::abs(v.y)>1. && v.z>2.6)wide=true;
+            assert(wide==(id==Series::SevenStars));
+        }
         if(s.freight()){
             const bool powered=id==Series::M250;
             assert(drivingCab(s,Car::Lead,true) && !drivingCab(s,Car::Coach,true));

@@ -11,6 +11,7 @@ export function rollingStock(renderer, scene) {
   cube.updateCoordinateSystem();
   const cabin = { value: probe.texture },
     weight = { value: 0 },
+    lamps = { value: 0 },
     wet = { value: 0 };
   let face = 0,
     ready = false,
@@ -34,6 +35,7 @@ export function rollingStock(renderer, scene) {
   function capture(compact, t, train, s) {
     coatingPass.value = s.shift?.install?.coating ?? 1;
     wet.value = raining(s.shift) ? 1 : 0;
+    lamps.value = s.shift?.sky === 2 ? 1 : s.shift?.sky === 1 ? 0.21 : 0;
     const near =
       s.office || s.editing || s.view === 3 || s.view === 4 || s.view === 6 || (s.view === 0 && !s.onboard);
     if (!train || !near || compact) {
@@ -107,6 +109,15 @@ export function rollingStock(renderer, scene) {
     m.customProgramCacheKey = () => 'car/' + key + (steam ? '/steam' : '');
     m.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, { uLocal: cabin, uReflection: weight, uRaining: wet });
+      if (window) {
+        // Negative U belongs to the passenger panes only. Keep the
+        // headlights, cab glass and driver view independent of the saloon.
+        shader.uniforms.uLamps = lamps;
+        shader.vertexShader =
+          'varying vec2 vPane;\n' +
+          shader.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\nvPane = uv;');
+        shader.fragmentShader = 'varying vec2 vPane;uniform float uLamps;\n' + shader.fragmentShader;
+      }
       if (panel) {
         shader.uniforms.uCoat = coatingPass;
         shader.fragmentShader =
@@ -144,6 +155,14 @@ export function rollingStock(renderer, scene) {
             ? `
           outgoingLight=mix(outgoingLight*.26,reflection*vec3(.285,.439,.468),(.32+.52*edge)*film);
           diffuseColor.a=clamp(.789+edge*.177,.79,.98);
+          if(uLamps>0. && vPane.x<0.) {
+            vec3 temp=mix(vec3(.77,.91,1.),vec3(1.,.636,.312),-vPane.x-1.);
+            float glow=uLamps*(1.-.72*edge);
+            float ceiling=smoothstep(.24,1.,vPane.y);
+            float shade=.83+.17*cos(vRail.x*2.821);
+            outgoingLight+=temp*glow*shade*(.156+.55*ceiling);
+            diffuseColor.a-=glow*.353;
+          }
         `
             : `
           float lines=.54+.39*sin(vRail.x*.92)+.067*sin(vRail.x*31.14);
