@@ -1,7 +1,7 @@
 import * as T from 'three';
 import { file } from './files.js';
 import { terrainGrid } from './survey.js';
-import { cameraLocation, mercator, readHeights, skyline } from './geography.js';
+import { cameraLocation, mercator, readHeights, readPeaks, skyline } from './geography.js';
 
 // Render the distant landscape behind the metre-scale railway, without
 // sacrificing precision at the cab's 35 mm near plane. Rings run from
@@ -110,10 +110,10 @@ void main(){
 `;
 
 const ridgeVertex = `
-uniform sampler2D uLand,uFuji;
+uniform sampler2D uLand,uSummit;
 uniform vec2 uRotation;
 uniform vec3 uCentre,uDetail;
-uniform vec2 uDetailSize;
+uniform vec2 uDetailSize,uUnits;
 uniform vec3 uTrain;
 uniform float uBase;
 varying vec3 vPoint,vNormalGeo,vGeo;
@@ -125,8 +125,8 @@ float terrain(vec2 back){
   vec2 border=min(nearPixel,uDetailSize-nearPixel);
   float fade=min(border.x,border.y);
   if(fade>0.){
-    vec2 v=texture2D(uFuji,nearPixel/uDetailSize).rg;
-    h=mix(h,dot(v,vec2(65280.,255.)),smoothstep(0.,48.,fade));
+    vec2 v=texture2D(uSummit,nearPixel/uDetailSize).rg;
+    h=mix(h,dot(v,uUnits),smoothstep(0.,48.,fade));
   }
   return h;
 }
@@ -222,9 +222,12 @@ void main(){
 `;
 
 export async function highlands() {
-  const response = await fetch(file('Art/Highlands.bin'));
-  if (!response.ok) throw Error('Could not load the mountain survey. Reload to try again.');
-  const map = readHeights(await response.arrayBuffer());
+  async function load(name, decode) {
+    const response = await fetch(file('Art/' + name + '.bin'));
+    if (!response.ok) throw Error('Could not load the mountain survey. Reload to try again.');
+    return decode(await response.arrayBuffer());
+  }
+  const [map, peaks] = await Promise.all([load('Highlands', readHeights), load('Peaks', readPeaks)]);
   function grid(bytes, w, h, format) {
     const m = new T.DataTexture(bytes, w, h, format);
     m.minFilter = m.magFilter = T.LinearFilter;
@@ -233,16 +236,18 @@ export async function highlands() {
   }
   const japan = grid(skyline(terrainGrid()), 2048, 2048, T.RedFormat);
   const fuji = grid(map.data, map.width, map.height, T.RGFormat);
-  return { map, japan, fuji };
+  for (const peak of peaks.values()) peak.grid = grid(peak.data, peak.width, peak.height, T.RedFormat);
+  return { map, japan, fuji, peaks };
 }
 
-export function horizon(scene, sky, { map, japan, fuji }) {
+export function horizon(scene, sky, { map, japan, fuji, peaks }) {
   const uniforms = {};
   const bind = (name, value) => (uniforms[name] = { value });
   bind('uSky', sky);
   bind('uLand', japan);
-  bind('uFuji', fuji);
-  bind('uDetailSize', new T.Vector2(map.width, map.height));
+  const summit = bind('uSummit', fuji);
+  const units = bind('uUnits', new T.Vector2(65280, 255));
+  const size = bind('uDetailSize', new T.Vector2(map.width, map.height));
   bind('uApex', new T.Vector2(...map.apex));
   bind('uFog', scene.fog.color);
   const centre = bind('uCentre', new T.Vector3()),
@@ -280,7 +285,9 @@ export function horizon(scene, sky, { map, japan, fuji }) {
     low = rings(432, 96);
   const mountains = mesh(high, ridgeVertex, ridgeFragment, 9001);
   const underground = new T.Color(0x101722);
-  let shift, locate;
+  let shift,
+    locate,
+    area = map;
   const altitudes = (uv) => {
     const [x, y] = uv;
     if (x < 1 || x >= 2047 || y < 1 || y >= 2047) return 0;
@@ -295,6 +302,11 @@ export function horizon(scene, sky, { map, japan, fuji }) {
     if (s.shift !== shift) {
       shift = s.shift;
       locate = shift?.path ? cameraLocation(shift) : null;
+      area = peaks.get(shift?.scenery?.peak) ?? map;
+      summit.value = area.grid ?? fuji;
+      if (area === map) units.value.set(65280, 255);
+      else units.value.set(3060, 0);
+      size.value.set(area.width, area.height);
     }
     mountains.geometry = compact ? low : high;
     const i = Math.floor(s.position / 160);
@@ -311,7 +323,7 @@ export function horizon(scene, sky, { map, japan, fuji }) {
     const x = Math.floor(s.position / 160) * 160 + pose[15];
     const { point, heading, origin } = shift.short ? locate(x, pose[16]) : locate(s.position);
     const co = mercator(point),
-      near = mercator(point, 11, map.x, map.y);
+      near = mercator(point, 11, area.x, area.y);
     centre.value.fromArray(co);
     detail.value.fromArray(near);
     train.value.set(pose[15], origin ? 0 : pose[17], -pose[16]);

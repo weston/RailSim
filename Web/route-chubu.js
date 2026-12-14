@@ -6,7 +6,7 @@ export const chubu = {
     sights:[[15,'boreHood'],[47,'ropeway'],[54,'shed'],[66,'polyhouse',1],[84,'flyover']],
   },
   18: { // Usui. Gain height beneath the disused brick railway.
-    focus:.24, bearing:179,
+    focus:.095, bearing:184, peak:'asama',
     bends:[[16,-6,18],[25,4,25],[41,9,22],[56,-4,14],[66,-6,-12],[78,3,-17],[88,5,0]],
     places:[[0,'town'],[9,'village'],[19,'oldPass'],[33,'tunnel'],[49,'larches'],[63,'cut'],[71,'fields'],[82,'homes'],[92,'town']],
     sights:[[27,'brickArches'],[56,'mountainHotel',-1],[75,'windbreak',1]],
@@ -37,7 +37,7 @@ export const chubu = {
     sights:[[32,'regatta',1],[41,'pineRock',1],[52,'waterGate',-1],[64,'regatta',1],[85,'pagoda',1]],
   },
   23: { // Yatsugatake foothills, Lake Suwa and the black keep at Matsumoto.
-    focus:.21, bearing:135,
+    focus:.115, bearing:127, peak:'yatsugatake',
     bends:[[19,10,19],[33,-7,15],[47,-13,-22],[59,8,-7],[71,-5,4],[85,6,-3]],
     places:[[0,'town'],[9,'glassFarms'],[25,'gorge'],[36,'tunnel'],[47,'suwa'],[65,'village'],[70,'moat'],[91,'town']],
     sights:[[16,'polyhouse',-1],[29,'redArch',-1],[54,'regatta',1],[60,'geyser',1],[85,'crowCastle',-1]],

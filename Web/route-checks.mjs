@@ -10,11 +10,21 @@ import { rideTrip } from './ride-trip.js';
 import { journeys } from './route-scenery.js';
 import { shortProfile } from './route-profile.js';
 import { profile, terrainGrid } from './survey.js';
-import { cameraLocation, skyline } from './geography.js';
+import { cameraLocation, skyline, readPeaks } from './geography.js';
 import { woodland } from './woodland.js';
 import { wayside } from './wayside.js';
 
 const core = await start({ wasmBinary: await readFile('BuildLocal/Web/core.wasm') });
+const data = await readFile('BuildLocal/Web/Art/Peaks.bin');
+const elevations = data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength);
+const peaks = readPeaks(elevations);
+assert.equal(peaks.size, 9);
+assert.throws(() => readPeaks(elevations.slice(0, -1)));
+for (const [name, peak] of peaks) {
+  assert.ok(peak.x > 1740 && peak.x < 1870 && peak.y > 720 && peak.y < 860, name);
+  const h = Math.max(...peak.data) * 12;
+  assert.ok(h > 950 && h < 3100, name);
+}
 const { models } = core.catalogue();
 const local = wayside(woodland(null));
 const positions = new Set(),
@@ -211,6 +221,7 @@ let lengths = 0;
 for (const id of ids) {
   const route = routes[id];
   const plan = journeys[id];
+  if (plan.peak) assert.ok(peaks.has(plan.peak), plan.peak);
   resumed(id);
   assert.ok(plan.sights.length > 0 && plan.places.length >= 3, route.name);
   for (const series of [plan.bends, plan.places]) {

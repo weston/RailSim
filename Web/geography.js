@@ -19,6 +19,30 @@ export function skyline(grid) {
   return grid;
 }
 
+// Small, independent zoom 11 windows. Keep the packed array as a view.
+// The horizon uploads only the single texture used by the chosen ride.
+export function readPeaks(bytes) {
+  const v = new DataView(bytes);
+  const size = 256,
+    stride = 20 + size * size;
+  if (bytes.byteLength < 4 || v.getUint32(0) !== 0x44525031 || (bytes.byteLength - 4) % stride)
+    throw Error('Invalid peak data');
+  const result = new Map(),
+    names = new TextDecoder();
+  for (let i = 4; i < bytes.byteLength; i += stride) {
+    const name = names.decode(new Uint8Array(bytes, i, 12)).replace(/\0+$/, '');
+    if (!/^[a-z]+$/.test(name) || result.has(name)) throw Error('Invalid peak label');
+    result.set(name, {
+      x: v.getUint32(i + 12, true) / 256,
+      y: v.getUint32(i + 16, true) / 256,
+      width: size,
+      height: size,
+      data: new Uint8Array(bytes, i + 20, size * size),
+    });
+  }
+  return result;
+}
+
 export function readHeights(bytes, zoom = 11) {
   if (bytes.byteLength < 12) throw Error('Incomplete mountain data');
   const v = new DataView(bytes);

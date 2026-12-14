@@ -14,6 +14,13 @@ double easing(double t){
 Land land(const Survey& v,int side){return side>0?v.leftBank:v.rightBank;}
 bool hasWater(Land kind){return kind==Land::Canal||kind==Land::Coast||kind==Land::Gorge||kind==Land::Ravine;}
 
+// Turn the far shore of a bay into a shallow, uneven beach. Both sides
+// of a crossing should stay open to the same expanse of water.
+bool headland(const Corridor& line,int i,int side){
+    const auto neighbor=line.section(i);
+    return neighbor.structure!=1 && land(neighbor,side)!=Land::Coast;
+}
+
 // At either end of the two-level bridge the sea wraps behind the abutment.
 // The coast fans out to meet the next level plot over one streaming cell.
 double beach(const Corridor& line,int segment,double u){
@@ -99,6 +106,9 @@ void bank(Model& m,const Corridor& line,int segment,int side,double s,const Fram
     strip(Gravel,3.4,-.9,5.4,-.94);
     const auto p=[&](double d){return edge(line,segment,side,s,a,d);};
     const auto q=[&](double d){return edge(line,segment,side,s+8,b,d);};
+    const double x=s-160.*segment;
+    const bool from=kind==Land::Coast&&x<48.&&headland(line,segment-1,side);
+    const bool to=kind==Land::Coast&&x>=112.&&headland(line,segment+1,side);
     if(kind==Land::Shore){
         // Intersect a water plane with the uneven bank. Applying the
         // water shader to sloping quads would paint it up the cliff.
@@ -109,6 +119,17 @@ void bank(Model& m,const Corridor& line,int segment,int side,double s,const Fram
         const double d=rows[j-1];
         auto u=p(rows[j]),v=q(rows[j]);
         auto surface=cover(kind,d);
+        if((from||to)&&d>=7.5){
+            auto sand=[&](V point,double across,double t){
+                const double away=from?t:160.-t;
+                const double slope=12.+easing((across-16.)/52.)*
+                    (20.+7.*std::sin(across*.031)+5.*std::cos(across*.117));
+                point.z+=6.6*easing((across-7.5)/8.5)-8.7*easing(away/slope);
+                return point;
+            };
+            m.quad(Bank,sand(prev,d,x),sand(next,d,x+8.),
+                sand(v,rows[j],x+8.),sand(u,rows[j],x));
+        }
         if(kind==Land::Shore){
             const double shelf=beach(line,segment,s+4.-segment*160.);
             surface=d>shelf-4.?Bank:d>16.?Pine:Grass;

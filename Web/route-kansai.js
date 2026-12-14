@@ -1,6 +1,6 @@
 export const kansai = {
   27: { // Sekigahara. Test jets along the snow-clearing main, then Maibara.
-    focus:.39,
+    focus:.27, bearing:170, peak:'ibuki',
     bends:[[16,4,9],[28,-4,17],[42,4,7],[54,-4,-17],[67,-8,1],[78,3,-12],[89,4,-4]],
     places:[[0,'city'],[9,'river'],[17,'fields'],[24,'cut'],[31,'sekigahara'],[50,'snowFence'],[57,'headland'],[70,'fields'],[78,'tunnel'],[84,'temple'],[94,'city']],
     sights:[[13,'fujiSpan',1],[27,'rockNet',-1],[54,'shed'],[65,'regatta',-1],[91,'pagoda',-1]],

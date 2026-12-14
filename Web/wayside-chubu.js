@@ -2,7 +2,7 @@ import { grove, produce, barn } from './wayside-farms.js';
 import { block } from './wayside-rail.js';
 import { regatta, palm } from './wayside-coast.js';
 import { greenhouse } from './wayside-country.js';
-import { house, houses } from './wayside-town.js';
+import { house } from './wayside-town.js';
 import { gate } from './wayside-historic.js';
 import {
   kurobe,
@@ -190,10 +190,19 @@ export const chubuAreas = {
   tulips: (p) => produce(p, 'tulips'),
   stationCourt,
   dinosaurPark,
-  suwa: (p) => houses(p, -p.direction, true),
+  suwa(p) {
+    for (let i = 0; i < 5; i++)
+      house(p.at(i * 32 + 16, -p.direction * 47, -1, p.direction > 0 ? Math.PI : 0), p.random);
+    for (let i = 0; i < 10; i++) {
+      const f = p.at(i * 16 + 8, -p.direction * 19, -0.99);
+      f.box(0, 0, 0.13, 16.33, 7.7, 0.19, 0x6f7475);
+      f.box(0, 0, 0.24, 8.42, 0.16, 0.03, white);
+      if (i % 3 === 0) f.tree(0, -p.direction * 9, 0, 5, 1, 1);
+    }
+  },
   glassFarms(p) {
     for (let j = 0; j < 3; j++) greenhouse(p.at(j * 53 + 26, p.direction * 32, -1));
-    grove(p, -p.direction, 94, true);
+    grove(p, -p.direction, 178, true);
   },
   moat(p) {
     grove(p, p.direction, 19);

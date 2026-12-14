@@ -192,7 +192,7 @@ export function shortProfile(route, km, reverse) {
     profile,
     scenicFraction: plan.focus,
     scenicBearing: plan.bearing,
-    scenery: { sections, sights, meet },
+    scenery: { sections, sights, meet, peak: plan.peak },
     riverStart: Math.round((length * 0.5 - 96) / 4) * 4,
   };
 }
