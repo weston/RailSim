@@ -6,6 +6,10 @@ The [Japan campaign](Docs/Japan.md) starts with an N700S running between Tokyo a
 
 ![An in-game N700S crossing the tea fields below Mount Fuji](Docs/Captures/Tokaido-Fuji.jpg)
 
+**Cross to Shikoku.** Tap **Mt Fuji → Seto** on your first train. Take the Shinkansen west or start with a freight line through Kobe. **Save up** shows when ticket and cargo earnings will pay for the order. Build to Okayama, then open the line to Takamatsu and photograph the 285 Sunrise at sunset.
+
+![Great Seto Bridge and the Sunrise service in the browser game](Docs/Captures/Seto-Sunrise.jpg)
+
 **Midori** keeps the original Aobane–Hinode company and its save. Choose from [48 Japanese-inspired models](Docs/Fleet.md) and try them on the free 1.28 km test track. Use ticket sales and delivery payments to grow your fleet. The graphics are still in development and remain below the photographic target.
 
 ## Play in a browser

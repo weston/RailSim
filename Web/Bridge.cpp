@@ -175,6 +175,14 @@ val surfaces(int slot) {
     return result;
 }
 
+// Fixed origin for the local sea plane, independent of the active chunk.
+val seaOrigin(){
+    if(!play.game.line || !corridor.across(corridor.chainage(36000)))return val::null();
+    V p=corridor.point(corridor.chainage(36000));
+    auto v=val::array();
+    v.call<void>("push",p.x+corridor.base,p.y,p.z-bridgeElevation(36000));
+    return v;
+}
 // A sparse copy per chunk keeps traffic on the same curves and grades
 // as the road mesh, without a per-vehicle round trip across the JS bridge.
 val roadside(int segment){
@@ -212,6 +220,15 @@ val fasteningFrames(int first,int count){
 }
 
 val world(std::string kind,int a,int b) {
+    if(kind=="vessel")return mesh(buildVessel(a==1));
+    if(kind=="harbour")return mesh(buildHarbour(a));
+    if(kind=="span" && play.game.line && a>=0 && a*640.<corridor.distance){
+        const double base=corridor.base;
+        corridor.base=corridor.chainage(a*640.);
+        auto part=buildCrossing(corridor,a);
+        corridor.base=base;
+        return mesh(part);
+    }
     if (kind=="works" && (a==1||a==2) && b>=0 && b<=6) return mesh(buildSteelworks(a,b));
     if (kind=="clamp") return mesh(buildFastening());
     if (kind=="route" && play.game.line && a>=-8 && a<=int(corridor.distance/160)+8){
@@ -390,6 +407,7 @@ bool useRoute(val args){
     corridor=Corridor{};
     corridor.distance=km*1000.;
     corridor.cityRenderer=true;
+    corridor.returning=args["reverse"].as<bool>();
     corridor.boarding=j.train.door();
     corridor.tracks=args["tracks"].as<int>()==2?2:1;
     corridor.seed=args["seed"].as<int>();
@@ -467,6 +485,7 @@ EMSCRIPTEN_BINDINGS(dreamrail) {
     function("command",&command);
     function("surfaces",&surfaces);
     function("roadside",&roadside);
+    function("seaOrigin",&seaOrigin);
     function("fasteningFrames",&fasteningFrames);
     function("world",&world);
     function("assemble",&assemble);

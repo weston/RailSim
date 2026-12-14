@@ -15,8 +15,12 @@ const repeats = Number(process.env.REPEATS || 1),
 const cabin = process.env.VIEW === 'aisle';
 const fuji = process.env.VIEW === 'fuji';
 const yard = process.env.VIEW === 'yard';
+const seto = process.env.VIEW === 'seto';
 const output =
-  'BuildLocal/' + engine.name() + (cabin ? '-aisle' : fuji ? '-fuji' : yard ? '-yard' : '') + '-frames';
+  'BuildLocal/' +
+  engine.name() +
+  (cabin ? '-aisle' : fuji ? '-fuji' : yard ? '-yard' : seto ? '-seto' : '') +
+  '-frames';
 const report = [];
 try {
   const [line] = await once(server.stdout, 'data');
@@ -33,17 +37,33 @@ try {
       const click = async (selector) => p.locator(selector).first().click();
       await p.goto(url);
       await click('[data-j="speed:0"]');
-      await p.evaluate((fuji) => {
-        const key = 'DreamRail.Japan.v1';
-        const s = JSON.parse(localStorage.getItem(key));
-        const t = s.lines[0].fleet[0];
-        t.precise = (fuji ? 126400 : 20) / 515000;
-        t.ticks = Math.floor(t.precise * t.duration);
-        t.speed = 278;
-        localStorage.setItem(key, JSON.stringify(s));
-        localStorage.setItem('DreamRail.quality', 'high');
-      }, fuji);
+      await p.evaluate(
+        async ({ fuji, seto }) => {
+          const key = 'DreamRail.Japan.v1';
+          let s = JSON.parse(localStorage.getItem(key));
+          if (seto) {
+            const { Network } = await import('./network.js');
+            const { default: start } = await import('./core.mjs');
+            const game = new Network((await start()).catalogue().models);
+            game.s.mode = 2;
+            if (!game.order(48, 0) || !game.order(41, 12)) throw Error('Seto service unavailable');
+            s = game.s;
+            s.rate = 0;
+          }
+          const t = s.lines[seto ? 2 : 0].fleet[0];
+          t.precise = seto ? 31300 / 72000 : (fuji ? 126400 : 20) / 515000;
+          t.ticks = Math.floor(t.precise * t.duration);
+          t.speed = seto ? 120 : 278;
+          localStorage.setItem(key, JSON.stringify(s));
+          localStorage.setItem('DreamRail.quality', 'high');
+        },
+        { fuji, seto },
+      );
       await p.reload();
+      if (seto) {
+        await click('[data-j="fleet"]');
+        await click('[data-j="service:41:0"]');
+      }
       if (yard) {
         for (const key of ['bank', 'mode:2', 'works', 'freightLine:3', 'order', 'works:Tokyo'])
           await click('[data-j="' + key + '"]');
@@ -55,7 +75,7 @@ try {
         await click('[data-j="yard"]');
       }
       const start = performance.now();
-      await click(yard ? '[data-works="travel"]' : '[data-j="drive:0:0"]');
+      await click(yard ? '[data-works="travel"]' : seto ? '[data-j="drive:0:41"]' : '[data-j="drive:0:0"]');
       await p.locator('#loading').waitFor({ state: 'hidden', timeout: 60000 });
       if (cabin) {
         await click('[data-action="view"][data-value="2"]');
@@ -66,7 +86,10 @@ try {
       } else if (!yard) await click('[data-action="view"][data-value="3"]');
       if (!yard) {
         await click('[data-action="auto"]');
-        await p.waitForFunction(() => document.getElementById('kph')?.textContent > 200);
+        await p.waitForFunction(
+          (threshold) => document.getElementById('kph')?.textContent > threshold,
+          seto ? 92 : 200,
+        );
       } else await p.locator('#speed').waitFor();
       const timeToPlay = Math.round(performance.now() - start);
       const actual = await p.evaluate(() => {
@@ -76,7 +99,15 @@ try {
       assert.deepEqual(actual, [2560, 1440]);
       const row = {
         iteration: i,
-        camera: cabin ? 'aisle' : fuji ? 'Fuji chase' : yard ? 'Tokyo works' : 'chase',
+        camera: cabin
+          ? 'aisle'
+          : fuji
+            ? 'Fuji chase'
+            : yard
+              ? 'Tokyo works'
+              : seto
+                ? 'Seto crossing'
+                : 'chase',
         browser: browser.version(),
         size: actual,
         timeToPlay,

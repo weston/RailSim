@@ -47,6 +47,8 @@ for (const engine of [chromium, webkit]) {
       return (await cache.keys()).map((r) => r.url);
     });
     assert.ok(stored.some((v) => v.endsWith('core.wasm')));
+    assert.ok(stored.some((v) => v.endsWith('Art/Seto.bin')));
+    assert.ok(stored.some((v) => v.endsWith('Art/Spots/seto.jpg')));
     assert.equal(stored.filter((v) => v.includes('/Art/Sound/')).length, 8);
     assert.ok(stored.filter((v) => v.includes('/Art/Fleet/')).length === 48);
     console.log(engine.name(), stored.length, 'assets ready');
@@ -62,8 +64,25 @@ for (const engine of [chromium, webkit]) {
     await p.locator('#speed').waitFor();
     await p.waitForFunction(() => +document.getElementById('kph').textContent > 0);
     await p.waitForFunction(() => window.decodedSound === 8);
+    await p.locator('#nav [data-action="japan"]').tap();
+    await tap('bank');
+    await tap('mode:2');
+    await tap('goals');
+    for (let i = 0; i < 2; i++) {
+      await tap('scenic:seto');
+      await p.locator('[data-trip=line]').tap();
+      await tap('order');
+    }
+    await tap('scenic:seto:41:0');
+    await p.locator('[data-trip=travel]').tap();
+    await p.locator('.film [aria-label=Play]').waitFor();
+    const resumed = await p.evaluate(() => JSON.parse(localStorage['DreamRail.Japan.v1']).resume);
+    assert.equal(resumed.landmark, 'seto');
     assert.deepEqual(errors, []);
-    console.log(engine.name(), 'offline map, company reload and 3D trip passed with the server shut down');
+    console.log(
+      engine.name(),
+      'offline map, reload, 3D trip and Inland Sea passed with the server shut down',
+    );
   } finally {
     await browser.close();
     if (!server.killed) server.kill();

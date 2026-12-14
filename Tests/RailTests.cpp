@@ -79,6 +79,62 @@ static void checkVerticalLook(){
         }
     }
 }
+static void checkCrossing(){
+    for(int i=0;i<4;i++)checkMesh(buildHarbour(i));
+    for(bool ferry:{false,true}){
+        auto ship=buildVessel(ferry);
+        checkMesh(ship);
+        for(auto& [key,mesh]:ship.meshes)for(auto v:mesh.vertices)
+            assert(std::abs(v.x)<57 && std::abs(v.y)<12 && v.z<33 && v.z>-5);
+    }
+    for(bool reverse:{false,true}){
+        Corridor line;
+        line.returning=reverse;
+        line.distance=72000.;
+        line.terrain.resize(451);
+        for(int i=0;i<450;i++){
+            double d=line.chainage(i*160.+80);
+            line.terrain[i].structure=d>=30240&&d<44800?inlandSea:0;
+        }
+        line.prepare();
+        const double sea=line.point(36000).z-bridgeElevation(36000);
+        Journey ride;
+        ride.line=&line;ride.onboard=true;ride.run.position=line.chainage(39430);
+        assert(ride.lookout({-218,237,16},-.61,-.109,74));
+        assert(!ride.lookout({0,945,11},0.,0.,51));
+        assert(ride.lookout({0,940,285},0.,0.,51));
+        for(int d=39430;reverse?d>=30200:d<=44850;d+=reverse?-5:5){
+            ride.run.position=line.chainage(d);
+            auto previous=ride.drone;
+            ride.fly(.05,0,0,0);
+            assert((previous-ride.drone).norm()<3.);
+        }
+        assert(ride.drone.y<=79 && ride.drone.z<=86);
+        for(int d=30240;d<44800;d+=5){
+            auto a=line.point(line.chainage(d)),b=line.point(line.chainage(d+5));
+            assert(std::abs((b-a).norm()-5)<.00001);
+            assert(std::abs(a.z-sea-bridgeElevation(d))<.0001);
+            assert(std::abs(b.z-a.z)<=.05001);
+            if(d>=37300&&d<=40570)assert(a.z-sea>69.);
+        }
+        for(int n:{1,2}){
+            line.tracks=n;
+            for(int sector=47;sector<70;sector++){
+                line.base=line.chainage(sector*640.);
+                auto group=buildCrossing(line,sector);
+                checkMesh(group);
+                assert(group.meshes.count(Highway)&&group.meshes.count(Enamel));
+                for(auto& part:group.meshes)for(auto v:part.second.vertices)
+                    assert(std::abs(v.x)<1360&&v.z-sea<200);
+            }
+            int id=int(line.chainage(39200.)/160);
+            line.base=id*160.;
+            auto rail=buildCorridor(line,id);
+            checkMesh(rail);
+            assert(rail.meshes.count(DeckLamp)&&!rail.meshes.count(Grass));
+        }
+    }
+}
 static void checkCorridor(){
     Corridor path;
     path.distance=5000;
@@ -233,6 +289,7 @@ static void checkCorridor(){
 int main(){
     checkInstruments();
     checkCorridor();
+    checkCrossing();
     checkVerticalLook();
     checkCompany();
     checkFleet();

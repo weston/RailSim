@@ -61,6 +61,11 @@ async function play() {
         scene = await createScene(canvas, core, catalog, progress);
       }
       if (run) {
+        if (run.edge === 41) {
+          $('loading').hidden = false;
+          progress('Preparing the Seto Inland Sea');
+          await scene.inlet();
+        }
         if (!core.beginRun(run.t.model, run.limit, run.t.load, mode === 'drive')) return;
         shift = run;
         if (!core.useRoute(run)) throw Error('Could not prepare this survey. Return to the map.');

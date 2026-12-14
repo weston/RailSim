@@ -6,6 +6,7 @@ import { rollingStock } from './finish.js';
 import { rainGlass, installWiper } from './rain.js';
 import { paintPanel } from './instruments.js';
 import { streaming } from './stream.js';
+import { strait } from './strait.js';
 import { seating } from './seating.js';
 import { chairs } from './coach.js';
 import { passengers } from './travellers.js';
@@ -182,6 +183,7 @@ export async function createScene(canvas, core, catalog, progress) {
   scene.environmentIntensity = 0.65;
   scene.backgroundIntensity = 0.8;
   const ranges = horizon(scene, environment, terrain);
+  const crossing = strait(core, root, model, base, scene, sun, canopy, renderer, camera);
 
   function model(parts, materials = base) {
     const group = new T.Group();
@@ -387,6 +389,7 @@ export async function createScene(canvas, core, catalog, progress) {
     // in a dense city. Share the lighting and fog of the actual scene.
     try {
       await renderer.compileAsync(samples, camera, scene);
+      if (!compact) await stock.prime(samples);
       await renderer.compileAsync(scene, camera);
     } finally {
       plane.dispose();
@@ -400,6 +403,7 @@ export async function createScene(canvas, core, catalog, progress) {
     outdoors.update(s, elapsed);
     travel.sync(s, compact);
     ranges.sync(s, compact);
+    crossing.sync(s, compact);
     const specs = [s.prototype, ...s.trains.map((t) => t.design)];
     if (s.shift?.passing) s.shift.passing.forEach((train, i) => specs.push(core.passing(i + 1, ...train)));
     while (trains.length > specs.length) trains.pop().dispose();
@@ -471,7 +475,9 @@ export async function createScene(canvas, core, catalog, progress) {
       renderer.setSize(width, height, false);
     }
     camera.position.set(x, z, -y);
-    camera.lookAt(tx, tz, -ty);
+    const lift = crossing.camera(camera, latest);
+    camera.position.y += lift;
+    camera.lookAt(tx, tz + lift, -ty);
     camera.aspect = width / height;
     const viewWidth = Math.max(width - left, 1),
       viewHeight = Math.max(height - bottom, 1);
@@ -501,6 +507,8 @@ export async function createScene(canvas, core, catalog, progress) {
     clamps(latest, eye, anchor, compact);
     tunnelLight.update(latest, anchor);
     if (national) ranges.update(latest, anchor, sun, elapsed);
+    crossing.light(latest, elapsed);
+    crossing.reflect(renderer, camera, latest, elapsed);
     stock.capture(compact, elapsed, trains[latest.active + 1] ?? trains[0], latest);
     renderer.render(scene, camera);
     // Return the same borrowed pose to the listener before the next Wasm call.
@@ -512,7 +520,11 @@ export async function createScene(canvas, core, catalog, progress) {
     pick,
     seats: () => trains[latest.active + 1]?.seats.cars ?? [],
     preload,
-    release: travel.clear,
+    inlet: crossing.prepare,
+    release: () => {
+      crossing.clear();
+      travel.clear();
+    },
     render,
     get compact() {
       return compact;

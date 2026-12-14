@@ -17,19 +17,19 @@ ORIGIN = (1811, 807)
 WIDTH, HEIGHT = 5, 4
 
 
-def tile(coord):
+def tile(coord, origin=ORIGIN, zoom=11, cache=CACHE, minimum=0):
     i, j = coord
-    x, y = ORIGIN[0] + i, ORIGIN[1] + j
-    path = CACHE / f"{x}_{y}.png"
+    x, y = origin[0] + i, origin[1] + j
+    path = cache / f"{x}_{y}.png"
     if not path.exists():
         temp = path.with_suffix(".part")
-        url = f"https://s3.amazonaws.com/elevation-tiles-prod/terrarium/11/{x}/{y}.png"
+        url = f"https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{zoom}/{x}/{y}.png"
         subprocess.run(["curl", "-fsSL", "--retry", "3", url, "-o", str(temp)], check=True)
         temp.replace(path)
     w, h, rows, _ = png.Reader(filename=str(path)).asRGB8()
     if (w, h) != (256, 256):
         raise ValueError(f"Unexpected grid dimensions for {path}")
-    return [[max(0, row[x] * 256 + row[x+1] - 32768)
+    return [[max(minimum, row[x] * 256 + row[x+1] - 32768)
              for x in range(0, 768, 3)] for row in rows]
 
 

@@ -363,7 +363,7 @@ Frame parallel(double s,double offset,const Corridor* path=nullptr){
 }
 void railway(Model& m,double start,int span,double offset,const Corridor* path=nullptr){
     auto line=[&](double d){return parallel(d,offset,path);};
-    const bool bore=path && path->section(int(start/160)).structure==2;
+    const int overhead=path?path->section(int(start/160)).structure:0;
     for(int i=0;i<span;i+=4) {
         double s=start+i;
         Frame a=line(s),b=line(s+4);
@@ -382,7 +382,7 @@ void railway(Model& m,double start,int span,double offset,const Corridor* path=n
             if(!offset && !path)strip(Grass,sign*3.38,-.91,sign*110.,-1.06);
             railHead(m,a,b,sign*.75);
         }
-        if(bore)continue; // The tunnel carries its wires on the lining.
+        if(overhead==2||overhead==inlandSea)continue; // Wires hang from the structure.
         if(i%40==0){
             if(!offset)catenary(m,s,path);
             else{
@@ -627,6 +627,10 @@ Model buildCorridor(const Corridor& path,int segment){
     Noise rng{uint32_t(segment+13)*19349663u+uint32_t(path.seed)*73856093u};
     railway(m,start,160,0,&path);
     if(path.tracks==2)railway(m,start,160,12,&path);
+    if(survey.structure==inlandSea){
+        rigging(m,path,segment);
+        return m;
+    }
     if(tunnel){
         buildTunnel(m,path,segment);
         return m;

@@ -56,6 +56,7 @@ import {
 import { usage } from './capacity.js';
 import { stamp, pose } from './landmarks.js';
 import { album, photoTrips } from './postcards.js';
+import { savingUp } from './saving-up.js';
 const pathText = (legs) => [legs[0].from, ...legs.map((v) => v.to)].join(' → ');
 const $ = (id) => document.getElementById(id);
 
@@ -145,6 +146,14 @@ export function createJapan(catalog, enter, notice, midori) {
     winSeen = game.s.won;
   const atlas = createAtlas($('jp-canvas'), game, pick);
   const dialog = $('jp-chooser');
+  const budget = savingUp(root, game, () => {
+    fraction = 0;
+    waitingFor = null;
+    atlas.invalidate();
+    events();
+    save();
+    render();
+  });
   const resume = document.createElement('dialog');
   resume.id = 'jp-resume';
   resume.setAttribute('aria-label', 'Continue journey');
@@ -183,9 +192,14 @@ export function createJapan(catalog, enter, notice, midori) {
       atlas.focus(routes[spot.edge]);
       visit(t, 'ride', { view: 6, sky: spot.sky, landmark: spot.id });
     },
-    (id) => {
+    (id, model) => {
       list();
       pick(routes[id]);
+      if (model != null && !game.byId.get(id)?.fleet.length) {
+        plan = { slot: 0, model };
+        sheet('open');
+        render();
+      }
     },
   );
   const archive = saveMenu(root, [japan, midori], (restored, index) => {
@@ -608,7 +622,9 @@ export function createJapan(catalog, enter, notice, midori) {
       );
     if (!candidates.length) return;
     if (kind !== null) {
-      const prefer = models.findIndex((m) => m.code === (kind ? 'EF210' : route.fast ? 'N700S' : 'E233'));
+      const prefer = models.findIndex(
+        (m) => m.code === (kind ? 'EF210' : route.fast ? 'N700S' : route.id === 41 ? '285' : 'E233'),
+      );
       plan.model = candidates.includes(prefer) ? prefer : candidates[0];
     } else
       plan.model =
@@ -621,13 +637,15 @@ export function createJapan(catalog, enter, notice, midori) {
       r.goods && (r.market === 'Port' || old?.length) && !old?.some((t) => models[t.model].freight);
     const code = r.fast
       ? 'N700S'
-      : cargo
-        ? 'EF210'
-        : r.market === 'Scenic'
-          ? 'C57'
-          : r.market === 'Airport'
-            ? 'E259'
-            : 'E233';
+      : r.id === 41 && !old?.length
+        ? '285'
+        : cargo
+          ? 'EF210'
+          : r.market === 'Scenic'
+            ? 'C57'
+            : r.market === 'Airport'
+              ? 'E259'
+              : 'E233';
     const index = models.findIndex((m) => m.code === code);
     if (old?.[slot]?.model !== index) return index;
     return models.findIndex((m, i) => i !== index && !game.compatible(r, m));
@@ -874,6 +892,13 @@ export function createJapan(catalog, enter, notice, midori) {
         : game.s.rail < q.rail
           ? 'Need ' + (q.rail - game.s.rail) + ' rail'
           : 'Unavailable';
+    if (!q.ok && !q.reason && !game.creative) {
+      return btn(
+        'saveUp',
+        `<span>${icon('clock')} Save up</span><span>${need} ${icon('right')}</span>`,
+        'jp-primary jp-confirm jp-save-up',
+      );
+    }
     return btn(
       'order',
       `<span>${q.ok ? icon('check') : icon('lock')}${q.ok ? action : need}</span><span>${left}</span>`,
@@ -977,6 +1002,11 @@ export function createJapan(catalog, enter, notice, midori) {
       <span class="jp-pill">${r.km} km · ${game.limit(r)} km/h</span></div>
       ${selector(game, l, slot)}
       ${cover(game, l, slot)}
+      ${
+        section === 'line' && [32, 33, 48].includes(r.id) && !game.byId.has(41)
+          ? btn('scenic:seto', icon('camera') + ' Continue to Seto ' + icon('right'), 'jp-guide jp-reach')
+          : ''
+      }
       <div class="jp-actions jp-switcher">${['Line', 'Schedule', 'Stats'].map((name, i) => btn('page:' + i, name, ['line', 'schedule', 'performance'][i] === section ? 'jp-picked' : '')).join('')}</div>
       ${
         section === 'schedule'
@@ -1214,6 +1244,9 @@ export function createJapan(catalog, enter, notice, midori) {
         return;
       case 'scenic':
         trips.show(arg, Number(index), Number(direction));
+        return;
+      case 'saveUp':
+        if (route && plan) budget.show(route, plan, game.quote(route, plan.model, plan.slot, true));
         return;
       case 'stops':
         beginService(l ?? game.byId.get(homeLine) ?? game.lines.at(-1), i);
@@ -1715,7 +1748,7 @@ export function createJapan(catalog, enter, notice, midori) {
     });
   }
   function tick(dt, shift, state) {
-    if (dialog.open || archive.active || resume.open || trips.active || yards.active) return;
+    if (dialog.open || archive.active || resume.open || trips.active || yards.active || budget.active) return;
     if (shift) {
       const t = shift.t;
       if (!shift.done) {
@@ -1876,7 +1909,8 @@ export function createJapan(catalog, enter, notice, midori) {
     deliver,
     continueRide,
     shortcut(code) {
-      if (dialog.open || archive.active || resume.open || trips.active || yards.active) return;
+      if (dialog.open || archive.active || resume.open || trips.active || yards.active || budget.active)
+        return;
       waitingFor = null;
       if (code === 'Escape') {
         if (route || city) goBack();

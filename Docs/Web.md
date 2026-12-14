@@ -92,6 +92,7 @@ Run from the repository root in Bash on a Mac with Git, Python 3 and curl. The b
 | `Scripts/web.sh package` | Creates a single portable `BuildLocal/DreamRail.html` |
 | `Scripts/web.sh test` | Runs the Japan campaign, Midori, driving, rendering and save tests in installed Google Chrome |
 | `Scripts/web.sh profile` | Measures Tokyo departure frame intervals at a verified 2560 × 1440 in Chrome. Set `BROWSER=webkit` for Playwright WebKit, `REPEATS=3` for three fresh launches or `FRAMES=360` to sample six seconds at 60 Hz. JSON and captures go to `BuildLocal`. |
+| `VIEW=seto REPEATS=2 Scripts/web.sh profile` | Runs a 285 from the northern approach of the Great Seto Bridge through both shipping lanes and into Shikoku. |
 | `BROWSER=webkit Scripts/web.sh test` | Downloads Playwright WebKit locally and runs the same tests |
 | `Scripts/web.sh test-mobile` | Exercises touch navigation, backups, two-tab protection, trip resume, walking, braking, fleet upgrades and timetable previews |
 | `Scripts/web.sh test-pwa` | Caches the site, shuts down the server, reloads a company and rides a train in Chrome and WebKit |

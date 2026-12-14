@@ -7,7 +7,8 @@ enum Surface {
     Linen, Fabric, Carpet, Oak, Console, Display, Concrete, Gravel, Grass, Tile, Yellow, Rust,
     Roof, Zinc, Blue, Moss, Pine, Leaf, SunLeaf, Field, Water, Timber, Plaster, Shadow, Needles, Board, Body, Midori, Hinode, Panel, Paving, Crown, Meadow, Fixtures, Asphalt, Shade, Tea, Furrow,
     Lining, Headwall, Bank, StripLamp, PortalName, RailCrown, RailWeb, Sleeper, Roadbed,
-    Siding, DustSteel, MillGlass, HotSteel, Hoist, Brick, MillSign, Count
+    Siding, DustSteel, MillGlass, HotSteel, Hoist, Brick, MillSign,
+    Enamel, BeamShadow, Cable, Pier, Catwalk, Highway, Beacon, DeckLamp, Count
 };
 struct PBR { const char* name; unsigned rgb; float metal,rough,alpha=1,glow=0; const char* map=""; };
 PBR material(Surface id,const Spec& spec);
@@ -35,6 +36,8 @@ void buildPanorama(Model&,const Spec&,bool rear);
 void buildNose(Model& m, const Spec& spec, bool rear,bool animatedWiper=false);
 void buildWiper(Model& m,const Spec& spec,double sweep);
 Model buildAxle();
+Model buildCrossing(const Corridor& line,int sector);
+void rigging(Model&,const Corridor& line,int segment);
 Model buildPointer();
 inline V speedDial(Spec s,bool rear=false){
     if(s.steam() && !rear)return {-s.nose()-.212,1.041,2.659};
@@ -60,6 +63,8 @@ void railHead(Model&,const Frame&,const Frame&,double y);
 void concreteTie(Model&,const Frame&);
 Model buildFastening();
 Model buildSteelworks(int level,int assembly=0);
+Model buildVessel(bool ferry);
+Model buildHarbour(int style);
 inline constexpr double tieSpacing=.64;
 inline std::array<double,4> axles(const Spec& s){
     double offset=s.conventional()?3.15:4.7;

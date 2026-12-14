@@ -17,6 +17,17 @@ export function rollingStock(renderer, scene) {
     weather = '',
     active;
   const location = new T.Vector3();
+  // Reflected scenery compiles a separate linear-output program. A train
+  // can travel for kilometres before the first city enters a cube face.
+  async function prime(samples) {
+    const target = renderer.getRenderTarget();
+    try {
+      renderer.setRenderTarget(probe, 0);
+      await renderer.compileAsync(samples, cube.children[0], scene);
+    } finally {
+      renderer.setRenderTarget(target);
+    }
+  }
   function capture(compact, t, train, s) {
     wet.value = s.shift?.sky === 3 ? 1 : 0;
     const near =
@@ -194,5 +205,5 @@ export function rollingStock(renderer, scene) {
     foot.renderOrder = 1;
     body.add(foot);
   }
-  return { capture, finish, contact, saloon };
+  return { capture, prime, finish, contact, saloon };
 }

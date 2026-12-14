@@ -1,5 +1,11 @@
 # Architecture and design
 
+## Inland Sea and savings
+
+`Web/investment.js` restores a private network from the active save and steps it until the order can be funded. It returns a bounded daily history and a proposed save. `advance` compares the original save before applying the forecast and stopping the clock. Contract failure, a recovery payment or additional debt disqualifies the projection. The order screen still calls `Network.quote` and `Network.order` after the clock stops.
+
+The dual-deck crossing uses 160 m survey intervals and 640 m bridge sectors measured from Okayama in both directions. `Core/InlandSea.cpp` fits the deck to the distance-integrated track frame, carrying the 1% grades into traction and braking. `Web/strait.js` keeps distant trusses and towers visible beyond the ordinary track window. `Web/inlet.js` renders a local elevation grid, the shoreline and the sea. `Web/shores.js` samples the matching triangles for village lots and canopy instances. The crossing, four vessel paths and local camera share the same coordinate origin and water level when the player rides back to Honshu.
+
 ## Company and test track
 
 Midori Railway starts with two towns, a factory design and a cash budget. The management screen follows a service or inspects a town. The model picker uses the existing Studio preview transaction. A purchased train owns a copy of the approved design. Changing a preview or overwriting a slot cannot alter a running service. All hosts keep the same company alive while changing cameras and editing.

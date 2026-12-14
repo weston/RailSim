@@ -123,14 +123,15 @@ export function streets(core, root, materials, faces) {
     const a = value(3),
       b = value(4);
     pose.position.set(x + value(0) + y * a, value(1) + y * b, value(2) + height);
-    pose.rotation.z = Math.atan2(-a, b) + angle;
+    const grade = height > 10 ? (frames[offset + 8] - frames[offset + 2]) / 8 : 0;
+    pose.rotation.set(0, -grade * Math.cos(angle), Math.atan2(-a, b) + angle, 'ZYX');
     pose.scale.setScalar(size);
     pose.updateMatrix();
     if (mesh) {
       mesh.setMatrixAt(mesh.count, pose.matrix);
       mesh.setColorAt(mesh.count++, swatch.setHex(tint));
     } else if (!station.add(pose.matrix, tint, speed)) return;
-    const shadow = footprints[height < 0 ? 0 : 1];
+    const shadow = footprints[mesh ? 0 : 1];
     if (shadow.count < shadow.instanceMatrix.count) shadow.setMatrixAt(shadow.count++, pose.matrix);
   }
   function draw(chunks, shift, index, time, compact, eye, gaze, flow) {
@@ -138,9 +139,37 @@ export function streets(core, root, materials, faces) {
     station.start(time, night.value, compact, eye, gaze);
     for (const mesh of batches) mesh.count = 0;
     for (const [id, chunk] of chunks) {
-      if (Math.abs(id - index) > 2) continue;
       const frames = chunk.userData.road;
       const x = chunk.position.x;
+      if (shift.profile?.[id]?.[2] === 3) {
+        // Left-hand traffic on the upper road. A slot stays tied to its
+        // direction and lane across chunk boundaries and day/night changes.
+        for (const dir of [-1, 1])
+          for (let lane = 0; lane < 2; lane++) {
+            const centre = shift.tracks === 2 ? 6 : 0;
+            const y = centre + dir * (lane === 0 ? 8.27 : 3.87);
+            const phase = dir * (time * (lane === 0 ? 19.1 : 24.2) + lane * 53 + 15);
+            const gap = lane === 0 ? 76 : 95;
+            for (let n = Math.ceil((id * 160 - phase) / gap); n * gap + phase < (id + 1) * 160; n++) {
+              const seed = Math.imul(n + 4096 * dir + lane, 2654435769) >>> 0;
+              if (seed % 7 === 0) continue;
+              const s = n * gap + phase - id * 160;
+              place(
+                groups[+(seed % 4 === 1)],
+                frames,
+                x,
+                s,
+                y,
+                11.643,
+                dir > 0 ? 0 : Math.PI,
+                0.98 + (seed % 19) * 0.006,
+                palette[(seed >>> 11) % palette.length],
+              );
+            }
+          }
+        continue;
+      }
+      if (Math.abs(id - index) > 2) continue;
       if (frames[0])
         for (const side of [-1, 1])
           for (const dir of [-1, 1]) {

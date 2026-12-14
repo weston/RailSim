@@ -14,6 +14,60 @@ float earthNoise(vec2 p){
 }
 `;
 const surfaces = {
+  Pier: `
+    vec2 p=vec2(vTerrain.x+vTerrain.z,vTerrain.y);
+    float drip=earthNoise(p*vec2(4.57,.074));
+    float wash=earthNoise(p*vec2(.16,.087));
+    vec2 joints=abs(fract(p/vec2(4.4,2.06))-.5)*vec2(4.4,2.06);
+    float joint=1.-smoothstep(.009,.045+min(.08,.1*fwidth(p.y)),min(joints.x,joints.y));
+    vec3 shell=texture2D(map,p*.14).rgb;
+    vec3 tint=mix(vec3(.136,.128,.11),vec3(.303,.289,.247),wash*.72+drip*.28);
+    diffuseColor.rgb=(tint+shell*.31)*(.65+.26*drip+.17*wash)*(1.-.26*joint);
+  `,
+  Enamel: `
+    vec2 p=vec2(vTerrain.x+vTerrain.z,vTerrain.y);
+    float chalk=earthNoise(p*vec2(.19,.065));
+    float dirt=earthNoise(p*vec2(6.82,.31));
+    vec2 web=abs(fract(p*vec2(.69,.5))-.5);
+    float seam=1.-smoothstep(.002,.017,min(web.x,web.y));
+    float rivet=length(abs(web)-vec2(.046,.039));
+    float fine=1.-smoothstep(.017,.062,fwidth(p.x));
+    vec3 paint=mix(vec3(.55,.62,.68),vec3(.862,.884,.849),chalk);
+    diffuseColor.rgb=paint*(.77+.27*dirt)*(.95-.31*seam*fine)*
+      (1.-.48*(1.-smoothstep(.009,.023,rivet))*fine);
+    float uplight=clamp(abs(vTerrain.y)*.012,.12,.8);
+    totalEmissiveRadiance+=mix(vec3(.11,.125,.15),vec3(.19,.253,.31),uplight)*
+      (uNight+.05)*(.58+.58*chalk);
+  `,
+  Cable: `
+    float wear=earthNoise(vec2(vTerrain.x*.912,vTerrain.y*.677));
+    diffuseColor.rgb*=.86+wear*.24;
+    totalEmissiveRadiance+=vec3(.54,.41,.273)*uNight*(.58+.71*wear);
+  `,
+  BeamShadow: `
+    float strip=abs(fract(vTerrain.x/3.2)-.5);
+    float web=abs(fract(vTerrain.z/1.53)-.5);
+    float edge=1.-smoothstep(.006,.026,min(strip,web));
+    float wear=earthNoise(vTerrain.xz*.65);
+    float dapple=earthNoise(vTerrain.xz*6.);
+    vec3 base=mix(vec3(.113,.107,.088),vec3(.17,.184,.187),wear);
+    diffuseColor.rgb=base*(.58+.41*wear+.19*dapple)*(1.-.47*edge);
+    totalEmissiveRadiance+=vec3(.125,.097,.06)*uNight*(.37+.63*wear);
+  `,
+  Catwalk: `
+    vec2 p=vTerrain.xz+vec2(-.039,.183)*vTerrain.y;
+    float gap=abs(fract(p.x*5.)-.5);
+    float slats=smoothstep(.03,.14,gap)*(1.-smoothstep(.049,.11,fwidth(p.x)));
+    diffuseColor.rgb*=.53+.56*slats;
+  `,
+  Highway: `
+    vec2 p=vTerrain.xz;
+    vec3 grain=texture2D(map,p*.109).rgb;
+    float tar=earthNoise(p*vec2(.076,.96));
+    diffuseColor.rgb=vec3(.022,.024,.027)+grain*(.38+.38*tar);
+    float halo=1.-smoothstep(0.,22.,abs(fract(p.x/64.+.5)-.5)*64.);
+    totalEmissiveRadiance+=vec3(.121,.087,.042)*uNight*(.18+.82*halo);
+  `,
   Hoist: `
     vec2 p=vec2(vTerrain.x+vTerrain.z,vTerrain.y);
     float grime=earthNoise(p*vec2(2.91,.76));
@@ -293,7 +347,7 @@ export function landscape() {
         vCanopy=normal.z;
         vTerrain=(modelMatrix*vec4(transformed,1.)).xyz;
         vTerrain.x+=uOrigin;
-        ${['Hoist','HotSteel','MillGlass'].includes(name)?'vTerrain=transformed.xzy;':''}
+        ${['Hoist', 'HotSteel', 'MillGlass'].includes(name) ? 'vTerrain=transformed.xzy;' : ''}
         ${
           plant
             ? `

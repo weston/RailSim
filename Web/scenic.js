@@ -64,3 +64,30 @@ export function travel(g, plan) {
   g.events.push(...plan.events);
   return g.byId.get(plan.home).fleet[plan.slot];
 }
+
+// A postcard can also be a reason to expand. Offer the next missing
+// service and its exact train quote without spending any company money.
+export function approaches(g, id) {
+  const place = placeById(id);
+  if (!place || trainsAt(g, id).length) return [];
+  const goal = g.routes[place.edge];
+  const direct = g.connected(goal);
+  const step = (name, ids) => {
+    const first = g.routes[ids[0]];
+    if (!g.connected(first)) return null;
+    const code = first.id === 41 ? '285' : first.fast ? 'N700S' : 'EF210';
+    const model = g.models.findIndex((v) => v.code === code);
+    const path = [first.a, ...ids.map((edge) => g.routes[edge].b)];
+    return { name, first, model, path, price: g.quote(first, model) };
+  };
+  if (direct) return [step(goal.name, [place.edge])];
+  if (id === 'seto') {
+    const short = g.hubs.has('Kobe');
+    const paths = [
+      step('Shinkansen', [48, 41]),
+      step('Port freight', short ? [33, 41] : [32, 33, 41]),
+    ].filter(Boolean);
+    return short ? paths.reverse() : paths;
+  }
+  return [];
+}

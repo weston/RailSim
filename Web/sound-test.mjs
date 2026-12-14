@@ -12,7 +12,14 @@ export function tunnelChecks(models) {
       r = profile(route, true);
     for (let i = 0; i < f.length; i++) {
       const j = f.length - 1 - i;
-      assert.equal(f[i][2], r[j][2], route.a + ' ↔ ' + route.b + ' structure mismatch');
+      // Inland Sea spans occupy full intervals [i,i+1). A reversed
+      // interval starts at j-1, unlike a point sample for a portal.
+      if (f[i][2] === 3 || r[j][2] === 3) {
+        if (f[i][2] === 3) assert.equal(r[j - 1][2], 3);
+        if (r[j][2] === 3) assert.equal(f[i - 1][2], 3);
+        assert.notEqual(f[i][2], 2);
+        assert.notEqual(r[j][2], 2);
+      } else assert.equal(f[i][2], r[j][2], route.a + ' ↔ ' + route.b + ' structure mismatch');
       if (f[i][2] === 2 && f[i - 1]?.[2] !== 2)
         assert.deepEqual(portalLocation({ profile: f }, i), portalLocation({ profile: r, reverse: true }, j));
     }

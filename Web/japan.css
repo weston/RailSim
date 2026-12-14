@@ -2324,6 +2324,7 @@ button.jp-primary {
   height: 19px;
   color: #80f8dd;
 }
+#jp-funding,
 #jp-vista {
   width: min(498px, 94vw);
   max-height: 92dvh;
@@ -2337,6 +2338,7 @@ button.jp-primary {
   padding: 12px 18px 18px;
   box-shadow: 0 28px 98px #02162583;
 }
+#jp-funding::backdrop,
 #jp-vista::backdrop {
   background: #001b2cb8;
   backdrop-filter: blur(6px);
@@ -2391,12 +2393,30 @@ button.jp-primary {
   font-size: 13px;
   font-weight: 660;
 }
+#jp-funding .jp-primary,
 #jp-vista .jp-primary {
   width: 100%;
   min-height: 50px;
 }
 #jp-vista p:empty {
   display: none;
+}
+#jp-funding .jp-box svg {
+  display: block;
+  width: 100%;
+  margin-block: 12px;
+}
+#jp-funding [role='status'] {
+  display: block;
+  margin-top: 12px;
+  text-align: center;
+  font-size: 14px;
+}
+#jp-funding .jp-specs {
+  padding-block: 16px;
+}
+#japan .jp-save-up {
+  background: #19577b;
 }
 #jp-vista select {
   margin-top: 12px;
@@ -2434,6 +2454,84 @@ button.jp-primary {
 #japan .jp-trip-picks button {
   font-size: 14px;
 }
+.jp-trip-picks {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.jp-connection {
+  margin-top: 15px;
+}
+.jp-fare-label {
+  margin-bottom: 7px;
+  font-size: 13px;
+  font-weight: 640;
+  color: #456378;
+}
+#japan .jp-connection [data-way] {
+  display: grid;
+  flex: 1;
+  gap: 4px;
+  padding: 11px 5px;
+  line-height: 1.2;
+  font-size: 15px;
+  border: 1px solid #ccd9de;
+  background: white;
+}
+#japan .jp-connection [data-way][aria-pressed='true'] {
+  border: 2px solid #008473;
+  color: #00574b;
+  background: #e5faf4;
+  padding-block: 10px;
+}
+.jp-connection small {
+  font-size: 12px;
+  font-weight: 550;
+}
+.jp-connection ol {
+  display: flex;
+  padding: 0;
+  margin-block: 17px;
+}
+.jp-connection li {
+  list-style: none;
+  flex: 1;
+  position: relative;
+  text-align: center;
+  color: #456378;
+  font-size: clamp(11px, 3.3vw, 14px);
+  font-weight: 640;
+}
+.jp-connection li:before {
+  content: '';
+  display: block;
+  width: 9px;
+  height: 9px;
+  margin: 0 auto 6px;
+  position: relative;
+  z-index: 1;
+  border: 3px solid #9eb4c0;
+  background: white;
+  border-radius: 50%;
+}
+.jp-connection li + li:after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  right: 50%;
+  width: 100%;
+  height: 3px;
+  background: #b9cbd3;
+}
+.jp-connection li.next-stops:before {
+  border-color: #008372;
+}
+.jp-connection li.next-stops:after {
+  background: #008372;
+}
+#japan button.jp-reach {
+  margin: 10px 0 0;
+  width: 100%;
+  min-height: 44px;
+}
 .jp-trip-picks button[aria-pressed='true'] {
   background: #cef2e8;
   color: #006655;
@@ -2444,6 +2542,12 @@ button.jp-primary {
   padding: 5px;
   background: white;
   box-shadow: 0 1px 5px #06243129;
+}
+.jp-album button:last-child:nth-child(odd) {
+  grid-column: 1/-1;
+}
+.jp-album button:last-child:nth-child(odd) img {
+  aspect-ratio: 2.45;
 }
 .jp-album img {
   display: block;

@@ -5,7 +5,7 @@ import { sample } from './survey.js';
 const radians = Math.PI / 180;
 const earth = 40075016.686;
 
-export function readHeights(bytes) {
+export function readHeights(bytes, zoom = 11) {
   if (bytes.byteLength < 12) throw Error('Incomplete mountain data');
   const v = new DataView(bytes);
   if (v.getUint32(0) !== 0x44524d31) throw Error('Unsupported mountain data');
@@ -37,9 +37,10 @@ export function readHeights(bytes) {
   }
   if (p !== v.byteLength) throw Error('Inconsistent elevation area');
   // Sub-pixel centre in the same z7 coordinate frame as the national grid.
+  const scale = 2 ** (zoom - 7);
   const apex = [
-    (x * 256 + (summit % width) + 0.5) / 16 - 109 * 256,
-    (y * 256 + Math.floor(summit / width) + 0.5) / 16 - 45 * 256,
+    (x * 256 + (summit % width) + 0.5) / scale - 109 * 256,
+    (y * 256 + Math.floor(summit / width) + 0.5) / scale - 45 * 256,
   ];
   return { x, y, width, height, data, peak, apex };
 }

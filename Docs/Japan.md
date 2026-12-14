@@ -16,6 +16,17 @@ Confirm to arrive with the view paused. Drag to frame the shot, zoom with the sl
 
 The first photo at each location grants one rail. Further visits update the print in **Goals → Postcards**. The game also recognizes shots taken during an ordinary ride in the Fuji area or around the Tokyo end of this line at night. The album stores a small copy in your save, including backups. The browser handles the full-size JPEG as a download.
 
+## A railway to Shikoku
+
+1. Tap **Mt Fuji → Seto** or open **Goals → Postcards → Great Seto Bridge**. The colored part of the itinerary shows the next line. Its price includes the proposed train. Choose **Shinkansen** to go straight from Osaka to Okayama or **Port freight** to serve Kobe on the way.
+2. Tap the station pair to open an order. Change the train or traffic type if you prefer. If you are short on funds, tap **Save up**. The game runs your actual services on a copy of your company. Check the chart, then either close it for free or run the company until you have enough cash and rail. At that point the map pauses. The purchase still needs your confirmation.
+3. Press **Build & run**, then **Continue to Seto**. Repeat until you reach Okayama. The final leg uses the Seto Ohashi Line to Takamatsu. Its suggested passenger train is the 285 Sunrise.
+4. Tap **Seto** on the train or choose the bridge in **Postcards**. Take the next available trip to the southern suspension bridge at sunset. Grab a photo or press play to see ferries and container ships under the railway. The cab and seats are on the lower deck of the crossing. Cars travel above.
+
+The savings preview includes overhead, maintenance, station queues, rewards, transfers and works production. It can project up to 45 days on a small network. It stops before an emergency loan, recovery payment or failed contract and never places an order for you. You can use **Save up** on other orders too.
+
+![A sunset trip aboard the Sunrise](Captures/Seto-Sunrise.jpg)
+
 ## Choosing a line
 
 1. Tap **Build** to see nearby routes. Choose a starting station to narrow the list, or drag from a connected station to another stop on the map. Pinch to zoom, drag open land or water to pan and tap the inset map to see all Japan. Use the panel handle on a phone to make more room.

@@ -33,6 +33,24 @@ export const places = [
       [7, 5.5, 2, -2.75, 0.064, 56],
     ],
   },
+  {
+    id: 'seto',
+    name: 'Great Seto Bridge',
+    short: 'Seto',
+    region: 'Inland Sea',
+    edge: 41,
+    km: 39.43,
+    radius: 4.15,
+    sky: 1,
+    angles: [
+      [-172, 213, 24, -0.6, -0.14, 63],
+      [167, -209, 23, 2.633, -0.114, 57],
+    ],
+    portrait: [
+      [-218, 237, 16, -0.61, -0.109, 74],
+      [171, -222, 16, 2.62, -0.109, 64],
+    ],
+  },
 ];
 
 export const placeById = (id) => places.find((v) => v.id === id);

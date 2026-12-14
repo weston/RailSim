@@ -166,6 +166,10 @@ export function profile(route, reverse) {
       // Both directions use the Aomori end to locate the undersea bore.
       const fromA = (reverse ? count - i : i) / count;
       if (route.id === 12 && fromA > 0.26 && fromA < 0.66) type = 2;
+      // A segment begins at its near end. Mirror the complete interval
+      // when approaching the Inland Sea from Takamatsu.
+      const metres = 160 * (reverse ? count - i - 1 : i);
+      if (route.id === 41 && metres >= 30240 && metres < 44800) type = 3;
     }
     const flank = [p[0] - 0.022 * Math.sin(heading), p[1] + 0.017 * Math.cos(heading)];
     const other = [p[0] + 0.022 * Math.sin(heading), p[1] - 0.017 * Math.cos(heading)];

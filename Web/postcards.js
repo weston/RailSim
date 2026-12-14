@@ -3,7 +3,7 @@ import { btn, money, n } from './playbook.js';
 import { file } from './files.js';
 import { clockText } from './strategy.js';
 import { places, placeById } from './landmarks.js';
-import { forecast, trainsAt, travel } from './scenic.js';
+import { approaches, forecast, trainsAt, travel } from './scenic.js';
 import { DAY } from './network.js';
 
 const capture = (g, id) => g.s.album?.find((v) => v.id === id);
@@ -38,7 +38,12 @@ export function photoTrips(root, g, depart, build) {
   modal.id = 'jp-vista';
   modal.setAttribute('aria-label', 'Photo trip');
   root.append(modal);
-  let current, train, options, plan;
+  let current,
+    train,
+    options,
+    plan,
+    way = 0,
+    next;
   const render = () => {
     const spot = placeById(current);
     const card = capture(g, current);
@@ -47,6 +52,26 @@ export function photoTrips(root, g, depart, build) {
     const stock = plan && g.models[plan.model];
     const route = g.routes[spot.edge];
     const destination = plan?.reverse ? route.a : route.b;
+    const paths = picked ? [] : approaches(g, current);
+    next = paths[way] ?? paths[0];
+    const stage = next
+      ? `<div class="jp-connection">
+      ${
+        paths.length > 1
+          ? `<div class="jp-between jp-fare-label">Next line <span>Train + track</span></div>
+      <div class="jp-actions">${paths
+        .map(
+          (path, i) => `<button type="button" data-way="${i}" aria-pressed="${next === path}">
+            <span>${path.name}</span><small>${g.creative ? 'Free' : money(path.price.cash) + ' · ' + path.price.rail + ' rail'}</small>
+          </button>`,
+        )
+        .join('')}</div>`
+          : ''
+      }
+      <ol>${next.path.map((name, k) => `<li class="${k < 2 ? 'next-stops' : ''}">${name}</li>`).join('')}</ol>
+      <button type="button" data-trip="line" class="jp-primary">${icon('tracks')} ${g.byId.has(next.first.id) ? 'Start service' : next.first.a + ' – ' + next.first.b} ${icon('right')}</button>
+      </div>`
+      : '';
     const later = plan?.minutes;
     const changes =
       plan && (plan.cash || plan.rail)
@@ -76,7 +101,7 @@ export function photoTrips(root, g, depart, build) {
    <div class="jp-trip-picks">${places
      .map(
        (p) => `<button type="button" data-place="${p.id}" aria-pressed="${current === p.id}">
-     ${p.name}${capture(g, p.id) ? ' ✓' : ''}</button>`,
+     ${p.short}${capture(g, p.id) ? ' ✓' : ''}</button>`,
      )
      .join('')}</div>
    ${choose}
@@ -87,13 +112,15 @@ export function photoTrips(root, g, depart, build) {
       <span><b>Day ${plan.day} · ${clockText(plan.clock)}</b><small>${changes || 'No change in cash'}</small></span>
     </div>
     <button type="button" data-trip="travel" class="jp-primary">${icon('camera')} ${later ? 'Advance ' + duration(later) + ' & view' : 'View now'}</button>`
-       : `<button type="button" data-trip="line" class="jp-primary">${icon('tracks')} ${picked ? 'Check timetable' : g.byId.has(spot.edge) ? 'Start service' : 'Build ' + route.a + ' – ' + route.b}</button>`
+       : stage ||
+         `<button type="button" data-trip="line" class="jp-primary">${icon('tracks')} ${picked ? 'Check timetable' : g.byId.has(spot.edge) ? 'Start service' : 'Build ' + route.a + ' – ' + route.b}</button>`
    }
    <p role="status"></p>`;
   };
   function show(id, home, slot) {
     if (!placeById(id)) return;
     current = id;
+    way = 0;
     options = trainsAt(g, id);
     train = Math.max(
       0,
@@ -117,13 +144,19 @@ export function photoTrips(root, g, depart, build) {
       modal.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
       return;
     }
+    if (target.dataset.way !== undefined) {
+      way = Number(target.dataset.way);
+      render();
+      modal.querySelector('[data-way][aria-pressed="true"]').focus({ preventScroll: true });
+      return;
+    }
     switch (target.dataset.trip) {
       case 'close':
         modal.close();
         return;
       case 'line':
         modal.close();
-        build(placeById(current).edge);
+        build(next?.first.id ?? placeById(current).edge, next?.model);
         return;
       case 'travel': {
         const t = travel(g, plan);

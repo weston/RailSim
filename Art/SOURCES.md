@@ -49,6 +49,10 @@ The four game files are checked in. For an optional rebuild run `python3 -m venv
 
 The game reads the baked files locally. For an optional rebuild of the highland grid, create a Python 3 environment, install `pypng==0.20220715.0` and run `python Scripts/highlands.py`. Check `Art/SHA256SUMS` after downloading tiles. With the web dependencies installed, Node 22, curl and Chrome available, run `node Scripts/canopy.mjs`. It caches about 190 MB of source glTF meshes and maps in `BuildLocal/botany`. `Scripts/canopy.json` lists file URLs, range offsets and SHA-256 checksums. Rendered pixels can vary by GPU and browser version.
 
+## Seto Inland Sea
+
+`Seto.bin` covers twelve zoom 12 [Mapzen Terrarium tiles](https://registry.opendata.aws/terrain-tiles/) around the crossing. The [terrain credits](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) above apply. Run `python Scripts/inlet.py` with the same Python setup as the highlands bake to reproduce the masked grid. `Spots/seto.jpg` is a reduced in-game capture. The bridge, island dwellings, ferry and coastal cargo vessel are original meshes. The [visual review](../Docs/Review.md) links the reference material.
+
 ## Train and outdoor sound
 
 The eight files under `Sound/` use field recordings released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Each link points to its source and license on Freesound. The browser edition mixes the following edited excerpts.

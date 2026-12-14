@@ -2,6 +2,14 @@
 #include <algorithm>
 namespace rail {
 namespace {
+// Bring a wide fly-by back toward the railway before the inland terrain
+// resumes. Both banks use the same distances in either direction.
+double flightRange(const Corridor* line,double position){
+    if(!line||!line->across(position))return 0;
+    const double d=line->chainage(position);
+    double u=std::clamp(std::min(d-30240.,44800.-d)/2250.,0.,1.);
+    return u*u*(3.-2.*u);
+}
 // A cosine easement keeps the station tangent and limits grade to 1.1%.
 V center(double s,const Corridor* line) {
     if(line)return line->point(s);
@@ -124,18 +132,22 @@ bool Journey::sit(int carIndex,int seat,V cushion,double facing){
     return true;
 }
 bool Journey::lookout(V p,double heading,double pitch,double fov){
-    if(!onboard || !std::isfinite(heading) || !(p.x>=-225 && p.x<=172 && std::abs(p.y)<=79 &&
-       p.z>=1.08 && p.z<=86 && std::abs(pitch)<=1.31 && fov>=24 && fov<=80))return false;
+    const auto range=flightRange(line,run.position);
+    if(!onboard || !std::isfinite(heading) || !(p.x>=-225 && p.x<=172 && std::abs(p.y)<=79.+range*861. &&
+       p.z>=1.08 && p.z<=86.+range*199. && std::abs(pitch)<=1.31 && fov>=24 && fov<=80))return false;
     change(View::Fly);
     drone=p;yaw=std::remainder(heading,2*pi);tilt=pitch;lens=fov;
     return true;
 }
 void Journey::fly(double dt,double forward,double side,double up){
     if(view!=View::Fly)return;
-    const double scale=std::clamp(dt,0.,.10)*17./std::max(1.,std::hypot(forward,side));
+    const double range=flightRange(line,run.position);
+    const double reach=79.+range*861.;
+    const double pace=17.+range*std::min(91.,5.+.35*std::abs(drone.y));
+    const double scale=std::clamp(dt,0.,.10)*pace/std::max(1.,std::hypot(forward,side));
     drone.x=std::clamp(drone.x+scale*(forward*std::cos(yaw)+side*std::sin(yaw)),-225.,172.);
-    drone.y=std::clamp(drone.y+scale*(forward*std::sin(yaw)-side*std::cos(yaw)),-79.,79.);
-    drone.z=std::clamp(drone.z+scale*up*.68,1.08,86.);
+    drone.y=std::clamp(drone.y+scale*(forward*std::sin(yaw)-side*std::cos(yaw)),-reach,reach);
+    drone.z=std::clamp(drone.z+scale*up*.68,1.08,86.+range*199.);
 }
 void Journey::doors(){
     if(atPlatform() && !run.automatic && !assist && std::abs(foot.y-train.halfWidth())>.55)

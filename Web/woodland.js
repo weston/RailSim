@@ -108,6 +108,9 @@ export function woodland(atlas) {
         }
       }
     }
+    scatter(group, positions, values);
+  }
+  function scatter(group, positions, values) {
     const geometry = new T.InstancedBufferGeometry();
     geometry.setAttribute(
       'position',
@@ -122,14 +125,15 @@ export function woodland(atlas) {
     // Render after rooflines and the train have already filled depth.
     forest.renderOrder = 5;
     group.add(forest);
+    return forest;
   }
-  function light(shift, time, compact) {
+  function light(shift, time, compact, limit) {
     const key = shift.sky;
     uniforms.uTime.value = time;
     uniforms.uLight.value.setHex([0xe4edd0, 0xf5bc7c, 0x344050, 0xb1c1ce, 0xd5d9df][key]);
     uniforms.uAir.value.setHex([0x9abacf, 0xc88056, 0x19283d, 0x8a99ab, 0xcfd9de][key]);
-    uniforms.uLimit.value = compact ? 538 : 710;
+    uniforms.uLimit.value = limit ?? (compact ? 538 : 710);
     uniforms.uMist.value = key === 4 ? 1 : key === 3 ? 0.45 : 0;
   }
-  return { add, light, material: mat };
+  return { add, scatter, light, material: mat };
 }

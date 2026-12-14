@@ -30,9 +30,19 @@ void Corridor::prepare(){
         const double margin=std::min(s,distance-s);
         double target=std::clamp((v.height*.2-samples.back().z)*.002,-.011,.011);
         const double bend=.109*std::sin(s/641+phase)+.057*std::sin(s/206+phase)+.09*std::sin(v.heading);
+        // Ease into a straight deck from either bank. The distance argument
+        // measures track length, including the climb toward the shipping lane.
+        if(v.structure==inlandSea){
+            double delta=bridgeElevation(chainage(s+5))-bridgeElevation(chainage(s));
+            angle=0;
+            slope=delta/std::sqrt(25.-delta*delta);
+            samples.push_back(samples.back()+V{std::sqrt(25.-delta*delta),0,delta});
+            continue;
+        }
         if(margin<480)target=0;
+        if(across(s+640))target=0;
         slope+=std::clamp(target-slope,-.00042,.00042);
-        const double curve=margin<600?0:bend;
+        const double curve=margin<600||across(s+640)?0:bend;
         angle+=std::clamp(curve-angle,-.0028,.0028);
         if(margin<160){angle=0;slope=0;}
         V axis=V{std::cos(angle),std::sin(angle),slope}.unit();

@@ -3,6 +3,8 @@
 #include <vector>
 
 namespace rail {
+inline constexpr int inlandSea=3;
+double bridgeElevation(double fromOkayama);
 struct Survey {
     double height,heading;
     int structure;
@@ -23,10 +25,13 @@ public:
     // A host with its own streamed city renderer can replace the lots
     // while retaining survey, roads, utilities, platforms and yards.
     bool cityRenderer=false;
+    bool returning=false;
     int seed=0,departure=0,arrival=0,tracks=1;
     std::array<int,2> industry{};
     std::array<int,2> works{};
     bool urban(int segment)const;
+    double chainage(double s)const{return returning?distance-s:s;}
+    bool across(double s)const{return section(int(s/160.)).structure==inlandSea;}
     void prepare();
     V point(double s)const;
     Survey section(int i)const;

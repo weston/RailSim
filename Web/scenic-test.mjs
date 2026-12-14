@@ -2,12 +2,86 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Network } from './network.js';
 import { places, atPlace, stamp, pose } from './landmarks.js';
-import { trainsAt, forecast, travel } from './scenic.js';
+import { approaches, trainsAt, forecast, travel } from './scenic.js';
+import { funding, advance } from './investment.js';
+import { heights, islands } from './shores.js';
+import { lanes } from './shipping.js';
 import { cameraLocation, mercator, readHeights } from './geography.js';
 import { terrainGrid, elevation, profile } from './survey.js';
 import { backup, decode } from './saves.js';
 
+function inlandSea(models) {
+  const bytes = readFileSync(new URL('../Art/Seto.bin', import.meta.url));
+  const area = readHeights(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), 12);
+  assert.deepEqual([area.width, area.height, area.peak], [768, 1024, 460]);
+  const floor = heights(area);
+  for (const [x] of lanes)
+    for (let y = -2900; y < 2900; y += 8)
+      for (const side of [-11, 0, 11]) assert.ok(floor(x - 36000 + side, y) < 0, 'Vessel intersects land');
+  const shore = islands(floor);
+  assert.deepEqual(
+    shore.map((v) => v.lots),
+    islands(floor).map((v) => v.lots),
+  );
+  for (const block of shore) {
+    assert.equal(block.positions.length * 4, block.values.length * 3);
+    for (const [x, y, z] of block.lots) {
+      assert.ok(Math.abs(y) >= 56 && z > 1.4 && floor(x, y) > 0);
+    }
+  }
+  const g = new Network(models);
+  const route = g.routes[41],
+    forward = profile(route, false).slice(0, -1),
+    reverse = profile(route, true).slice(0, -1);
+  assert.deepEqual(
+    forward.map((v) => v[2] === 3),
+    reverse.reverse().map((v) => v[2] === 3),
+  );
+  assert.equal(forward.filter((v) => v[2] === 3).length, 91);
+  const [sanyo, port] = approaches(g, 'seto');
+  assert.deepEqual(sanyo.path, ['Osaka', 'Okayama', 'Takamatsu']);
+  assert.deepEqual(port.path, ['Osaka', 'Kobe', 'Okayama', 'Takamatsu']);
+  assert.equal(port.price.ok, true);
+  assert.equal(sanyo.price.ok, false);
+  const start = g.save();
+  const plan = funding(g, sanyo.price);
+  assert.ok(plan.day >= 2 && plan.cash >= sanyo.price.cash && plan.rail >= sanyo.price.rail);
+  assert.equal(g.save(), start);
+  const control = new Network(models);
+  for (let n = 0; n < plan.clock; n++) control.step();
+  control.s.rate = 0;
+  assert.equal(plan.after, control.save());
+  assert.ok(g.order(port.first.id, port.model));
+  assert.equal(approaches(g, 'seto')[0].first.id, 33);
+  assert.ok(!advance(g, plan));
+  assert.ok(g.restore(start));
+  assert.ok(g.sign(1));
+  const signed = g.save();
+  assert.match(funding(g, sanyo.price).blocked, /contract/);
+  assert.equal(g.save(), signed);
+  assert.ok(g.restore(start));
+  assert.ok(advance(g, plan));
+  assert.ok(!advance(g, plan));
+  assert.ok(g.order(sanyo.first.id, sanyo.model));
+  const [next] = approaches(g, 'seto');
+  assert.equal(next.first.id, 41);
+  assert.equal(models[next.model].code, '285');
+  const seto = funding(g, next.price);
+  assert.ok(advance(g, seto));
+  assert.ok(g.order(next.first.id, next.model));
+  assert.deepEqual(approaches(g, 'seto'), []);
+  for (const side of [false, true]) {
+    const view = forecast(g, 41, 0, 'seto');
+    assert.equal(view.reverse, side);
+    const t = travel(g, view);
+    assert.ok(atPlace(g, t, 'seto'));
+    g.step();
+  }
+  console.log('Inland Sea, shipping lanes, route choice, forecast equivalence, paid return crossing passed');
+}
+
 export function scenicChecks(models) {
+  inlandSea(models);
   const bytes = readFileSync(new URL('../Art/Highlands.bin', import.meta.url));
   const input = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
   const mountains = readHeights(input);

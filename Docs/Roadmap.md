@@ -2,6 +2,8 @@
 
 ## Playable now
 
+The Seto trip links company growth to a new playable location. Choose between expanding through Kobe and building the Shinkansen to Okayama, review a savings forecast, then take the Sunrise over the Inland Sea. The browser includes six distinct spans, a second road deck, moving ships, island communities and a sunset postcard.
+
 The Japan campaign has freight-fed steelworks, a two-day production forecast, buyer choice, a delivery milestone and a second furnace upgrade. The yard and its machinery appear on the 3D route. A player can inspect a working shift and take over the actual departing service.
 
 The web release adds stereo field recordings, moving train sounds, acoustic transitions and lighting at individual tunnel portals. National routes have local 3D fasteners, gravel and tunnel fittings. The native build shares the sleeper and rail sections and uses synthesized locomotive audio.
