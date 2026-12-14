@@ -191,7 +191,28 @@ val roadside(int segment){
     return val(typed_memory_view(n,frames)).call<val>("slice");
 }
 
+// Reuse one near-field fastener mesh. The returned matrices use exactly
+// the sleeper transforms, including the grade through each 160 m seam.
+val fasteningFrames(int first,int count){
+    static float frames[16*96*2];
+    if(!play.game.line || count<1 || count>96 || first<-1800 ||
+        first>corridor.distance/tieSpacing+1800 || corridor.tracks<1 || corridor.tracks>2)
+        return val::null();
+    int n=0;
+    for(int i=0;i<count;i++){
+        auto f=track((first+i)*tieSpacing,&corridor);
+        for(int j=0;j<corridor.tracks;j++){
+            for(auto v:{f.forward,f.left,f.up,f.point({0,12.*j,0})}){
+                frames[n++]=v.x;frames[n++]=v.y;frames[n++]=v.z;frames[n++]=0;
+            }
+            frames[n-1]=1;
+        }
+    }
+    return val(typed_memory_view(n,frames));
+}
+
 val world(std::string kind,int a,int b) {
+    if (kind=="clamp") return mesh(buildFastening());
     if (kind=="route" && play.game.line && a>=-8 && a<=int(corridor.distance/160)+8){
         double base=corridor.base;
         corridor.base=a*160.;
@@ -443,6 +464,7 @@ EMSCRIPTEN_BINDINGS(dreamrail) {
     function("command",&command);
     function("surfaces",&surfaces);
     function("roadside",&roadside);
+    function("fasteningFrames",&fasteningFrames);
     function("world",&world);
     function("assemble",&assemble);
     function("pose",&pose);

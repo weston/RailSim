@@ -20,6 +20,7 @@ const types = {
   '.bin': 'application/octet-stream',
   '.hdr': 'application/octet-stream',
   '.jpg': 'image/jpeg',
+  '.mp3': 'audio/mpeg',
   '.webp': 'image/webp',
   '.png': 'image/png',
 };

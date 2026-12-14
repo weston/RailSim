@@ -91,7 +91,7 @@ export function woodland(atlas) {
           dy = p.getY(patch + 1) - y0,
           dz = p.getZ(patch + 1) - z0;
         const mix = 0.49 + 0.31 * Math.sin((x0 + id * 160) * 0.034 + y0 * 0.021) + 0.15 * Math.cos(y0 * 0.15);
-        const size = near ? 1 : 1.21;
+        const size = shift.profile[id]?.[2] === 2 && near ? 0.79 : near ? 1 : 1.21;
         for (let k = 0; k < count; k++) {
           const t = random(),
             s = random();

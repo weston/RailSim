@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { monitorBank } from './sound-test.mjs';
 import { pathToFileURL } from 'node:url';
 import { chromium, webkit } from 'playwright-core';
 
@@ -12,6 +13,7 @@ for (const engine of [chromium, webkit]) {
       viewport: { width: 1180, height: 780 },
     });
     await page.route(/^https?:/, (route) => route.abort());
+    await monitorBank(page);
     const errors = [];
     page.on('pageerror', (error) => {
       console.error(error);
@@ -62,6 +64,7 @@ for (const engine of [chromium, webkit]) {
     await page.locator('[data-action="view"][data-value="1"]').click();
     await page.locator('[data-action="auto"]').click();
     await page.waitForFunction(() => Number(document.getElementById('kph').textContent) > 2);
+    await page.waitForFunction(() => window.decodedSound === 8);
     assert.deepEqual(errors, []);
     console.log(
       engine.name(),

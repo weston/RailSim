@@ -2,6 +2,8 @@
 
 ## Playable now
 
+The web release adds stereo field recordings, moving train sounds, acoustic transitions and lighting at individual tunnel portals. National routes have local 3D fasteners, gravel and tunnel fittings. The native build shares the sleeper and rail sections and uses synthesized locomotive audio.
+
 The Tokaido service offers two photo trips using the operating timetable. The browser renders a moving skyline from the Japanese elevation grid with a higher resolution inset around Mount Fuji and new Shizuoka fields. Players can revisit saved shots through Goals.
 
 The national train planner supports multi-stop out-and-back passenger and freight services. It shows the impact of a new stop on the original line, simulates a full day and lets one train use several corridors. Riders can continue in the same seat at a station.
@@ -18,7 +20,7 @@ The map now includes direct train and station selection, a touch sheet and a 24-
 
 1. **Verify the Unreal target.** Build on a UE 5.8 Windows workstation, run the import commandlet, verify the Entry map bootstrap, test controller input and capture the same seven views. Check shader logs, input conflicts and cooked material references. Record frame pacing and memory before a visual sign-off.
 2. **Match the photographic reference.** Keep the short line. Refine the nose, recessed windshield, flush lamp lenses, door seals, wheel housings and mechanical clearances. Validate PBR exposure and reflection response under the canopy. Replace temporary trees, mountains, houses, field rows, console bars, seating and depot fixtures with art-directed geometry and scanned materials. Bake suitable static meshes and inspect Nanite and Lumen results.
-3. **Validate the full ride.** Test boarding at each nose length with a physical gamepad, moving passenger views, stopping, reset and recovery. Fix any clipping in the operating envelope. Add door edge sensors for real character volumes, audio based on licensed recordings and a supported interior glass material.
+3. **Validate the full ride.** Test boarding at each nose length with a physical gamepad, moving passenger views, stopping, reset and recovery. Fix any clipping in the operating envelope. Add door edge sensors for real character volumes, train-specific licensed recordings and a supported interior glass material.
 4. **Check devices.** Exercise storage pressure, thermal limits, home-screen launch and cross-device file transfer on physical iPhones and iPads.
 
 ## P1 · Strengthen the company loop

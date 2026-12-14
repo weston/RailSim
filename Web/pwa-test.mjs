@@ -2,6 +2,7 @@
 // game and browser save after losing a connection, including WebGL assets.
 import { once } from 'node:events';
 import assert from 'node:assert/strict';
+import { monitorBank } from './sound-test.mjs';
 import { spawn } from 'node:child_process';
 import { chromium, webkit } from 'playwright-core';
 for (const engine of [chromium, webkit]) {
@@ -33,6 +34,7 @@ for (const engine of [chromium, webkit]) {
         .locator('[data-j="' + id + '"]')
         .first()
         .tap();
+    await monitorBank(p);
     await p.goto(url);
     await tap('speed:0');
     await tap('line:3');
@@ -45,6 +47,7 @@ for (const engine of [chromium, webkit]) {
       return (await cache.keys()).map((r) => r.url);
     });
     assert.ok(stored.some((v) => v.endsWith('core.wasm')));
+    assert.equal(stored.filter((v) => v.includes('/Art/Sound/')).length, 8);
     assert.ok(stored.filter((v) => v.includes('/Art/Fleet/')).length === 48);
     console.log(engine.name(), stored.length, 'assets ready');
     server.kill();
@@ -58,6 +61,7 @@ for (const engine of [chromium, webkit]) {
     await tap('ride:0:0');
     await p.locator('#speed').waitFor();
     await p.waitForFunction(() => +document.getElementById('kph').textContent > 0);
+    await p.waitForFunction(() => window.decodedSound === 8);
     assert.deepEqual(errors, []);
     console.log(engine.name(), 'offline map, company reload and 3D trip passed with the server shut down');
   } finally {

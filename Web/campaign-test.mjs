@@ -4,6 +4,7 @@ import { districtChecks } from './district-test.mjs';
 import { coachChecks } from './seating-test.mjs';
 import { throughChecks } from './through-test.mjs';
 import { scenicChecks } from './scenic-test.mjs';
+import { tunnelChecks } from './sound-test.mjs';
 import { usage } from './capacity.js';
 import { trial } from './playbook.js';
 import { backup, decode } from './saves.js';
@@ -221,6 +222,7 @@ export function exercise(models) {
   coachChecks(models);
   throughChecks(models);
   scenicChecks(models);
+  tunnelChecks(models);
   capacityChecks(models);
   expansion(models);
   assert.equal(models.length, 48);

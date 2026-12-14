@@ -163,7 +163,9 @@ export function profile(route, reverse) {
     if (border > 6) {
       if (h < 0) type = 1;
       if (h > (route.fast ? 260 : 420)) type = 2;
-      if (route.id === 12 && f > 0.26 && f < 0.66) type = 2;
+      // Both directions use the Aomori end to locate the undersea bore.
+      const fromA = (reverse ? count - i : i) / count;
+      if (route.id === 12 && fromA > 0.26 && fromA < 0.66) type = 2;
     }
     const flank = [p[0] - 0.022 * Math.sin(heading), p[1] + 0.017 * Math.cos(heading)];
     const other = [p[0] + 0.022 * Math.sin(heading), p[1] - 0.017 * Math.cos(heading)];

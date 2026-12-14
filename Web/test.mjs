@@ -1,5 +1,6 @@
 // Runs the public distribution on an isolated loopback port with a fresh browser profile.
 import { campaignTest } from './campaign-test.mjs';
+import { soundChecks } from './sound-test.mjs';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
@@ -43,6 +44,7 @@ try {
   await page.goto(url);
   await ready();
   console.log('Startup to Japan map:', Date.now() - start, 'ms');
+  await soundChecks(page);
   await campaignTest(page, shot);
   await page.locator('[data-j="fleet"]').first().click();
   await page.locator('[data-j="midori"]').click();
@@ -81,6 +83,10 @@ try {
   console.log('Gallery, model confirmation, line purchase and passenger income passed');
   await shot('Service');
   await click('ride', 0);
+  await click('sound');
+  assert.equal(await page.evaluate(() => localStorage.getItem('DreamRail.muted')), 'true');
+  await click('sound');
+  assert.equal(await page.evaluate(() => localStorage.getItem('DreamRail.muted')), 'false');
   await shot('Seat');
   await click('view', 1);
   await shot('Cab');

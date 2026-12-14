@@ -178,3 +178,44 @@ export function fixtures(canvas, from = 'Aobane', to = 'Hinode', service = 'Mido
   draw('▲      乗車口    Board here', 1280, 980, 44, white, 462, true);
   return canvas;
 }
+
+// Count distinct runs of underground track, using the modelled length.
+// No real tunnel name is implied by this game's compressed approach.
+export function portalLocation({ profile, reverse }, segment) {
+  const inside = (i) => profile[i]?.[2] === 2;
+  if (!inside(segment)) return null;
+  let from = segment,
+    to = segment;
+  while (inside(from - 1)) from--;
+  while (inside(to + 1)) to++;
+  let number = 1;
+  if (reverse) {
+    for (let i = to + 1; i < profile.length; i++) if (inside(i) && !inside(i - 1)) number++;
+  } else {
+    for (let i = 0; i < from; i++) if (inside(i) && !inside(i - 1)) number++;
+  }
+  return { number, length: (to - from + 1) * 160 };
+}
+
+export function portalSign(canvas, run, id) {
+  const { number, length } = portalLocation(run, id);
+  canvas.width = 768;
+  canvas.height = 166;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#122529';
+  ctx.fillRect(0, 0, 768, 166);
+  ctx.strokeStyle = '#8ea6a3';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(4, 4, 760, 158);
+  ctx.fillStyle = '#fff8e6';
+  ctx.textAlign = 'center';
+  ctx.font = '650 76px system-ui,sans-serif';
+  ctx.fillText('第 ' + number + ' トンネル', 384, 87, 704);
+  ctx.font = '640 41px system-ui,sans-serif';
+  ctx.fillText(
+    'TUNNEL  ' + String(number).padStart(2, '0') + '    •    ' + length.toLocaleString('en-US') + ' m',
+    384,
+    139,
+  );
+  return canvas;
+}

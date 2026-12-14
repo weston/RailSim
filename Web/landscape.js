@@ -14,6 +14,43 @@ float earthNoise(vec2 p){
 }
 `;
 const surfaces = {
+  Lining: `
+    vec2 p=vMapUv;
+    float streak=earthNoise(p*vec2(3.7,.16));
+    float stain=earthNoise(p*vec2(.46,.29));
+    vec3 chalk=texture2D(map,p*.34).rgb;
+    float width=.013+min(.085,fwidth(p.x)*.36);
+    float ring=abs(fract(p.x*.125+.5)-.5)*8.;
+    float form=abs(fract((p.y-.38)*.752+.5)-.5)*1.33;
+    float joint=1.-smoothstep(.011,width+.019,ring);
+    float tie=length((fract(p*vec2(.71,.75))-.5)*1.36);
+    float fastener=(1.-smoothstep(.017,.034+width,tie))*(1.-smoothstep(.02,.12,width));
+    float pour=1.-smoothstep(.007,.026,form);
+    float wet=smoothstep(.41,.71,stain*.64+streak*.36);
+    float grub=smoothstep(2.,5.5,p.y)*(1.-smoothstep(6.,9.8,p.y));
+    vec3 base=mix(vec3(.32,.287,.238),vec3(.126,.147,.171),wet*.76);
+    diffuseColor.rgb=(base*.87+chalk*.11)*(.75+.32*streak)*
+      (.73+.28*grub)*(1.-.68*joint)*(1.-.27*pour)*(1.-.48*fastener);
+  `,
+  Headwall: `
+    vec2 p=vec2(vTerrain.x*.84+vTerrain.z,vTerrain.y);
+    float pour=earthNoise(p*.43);
+    float run=earthNoise(p*vec2(7.,.14));
+    float dark=smoothstep(.38,.73,pour*.51+run*.49);
+    vec3 chalk=texture2D(map,p*.27).rgb;
+    float seam=(1.-smoothstep(.004,.021,abs(fract(p.y*.58)-.5)))*
+      (1.-smoothstep(.032,.21,fwidth(p.y)));
+    diffuseColor.rgb=mix(vec3(.414,.383,.328),vec3(.124,.117,.102),dark*.52)*
+      (.65+.23*run+.38*chalk)*(1.-.39*seam);
+  `,
+  Bank: `
+    vec2 p=vTerrain.xz+vTerrain.y*vec2(.33,.71);
+    float weather=earthNoise(p*.26);
+    float canopy=earthNoise(p*.054);
+    vec3 turf=texture2D(map,p*.23+weather*.17).rgb;
+    vec3 tone=mix(vec3(.041,.069,.028),vec3(.171,.197,.103),canopy*.64+weather*.36);
+    diffuseColor.rgb=tone*(.4+.38*weather+turf*1.6);
+  `,
   Tea: `
     vec2 p=vTerrain.xz+vTerrain.y*vec2(.65,.68);
     float season=earthNoise(p*.076);
@@ -72,6 +109,44 @@ const surfaces = {
     vec3 stones=texture2D(map,p*.32).rgb;
     float bed=earthNoise(p*1.72);
     diffuseColor.rgb=mix(diffuseColor.rgb,stones*.31,.52)*mix(vec3(.94,.9,.83),vec3(.55,.513,.481),wear)*(.72+bed*.56);
+  `,
+  RailCrown: `
+    float shine=earthNoise(vTerrain.xz*1.85);
+    diffuseColor.rgb*=.53+shine*.25;
+  `,
+  RailWeb: `
+    float patina=earthNoise(vTerrain.xz*vec2(1.9,2.)+vTerrain.y*6.);
+    float pits=earthNoise(vTerrain.xz*18.+vTerrain.y*56.);
+    diffuseColor.rgb=mix(vec3(.067,.049,.042),vec3(.189,.073,.041),patina)*
+        (.43+.77*pits);
+  `,
+  Sleeper: `
+    vec2 p=vMapUv;
+    float rub=abs(abs(p.x)-.75);
+    float grain=earthNoise(vTerrain.xz*24.);
+    float stain=earthNoise(vTerrain.xz*.79);
+    vec3 calcium=texture2D(map,vTerrain.xz*.74).rgb;
+    float seat=1.-smoothstep(.128,.31,rub);
+    float side=smoothstep(-.06,.01,p.y);
+    vec3 concrete=vec3(.141,.128,.114)+calcium*.34;
+    diffuseColor.rgb=concrete*mix(vec3(1.),vec3(.38,.241,.165),seat)*(.37+.63*side)*
+       (.68+grain*.47+stain*.31);
+  `,
+  Roadbed: `
+    vec2 p=vMapUv;
+    float side=abs(p.x);
+    float seam=abs(fract(p.y/.64+.5)-.5)*.64;
+    float local=1.-smoothstep(.084,.214,fwidth(p.y));
+    float shade=(1.-smoothstep(.093,.192,seam))*(1.-smoothstep(1.22,1.355,side))*local;
+    float dirt=earthNoise(vTerrain.xz*.39);
+    float grain=earthNoise(vTerrain.xz*13.76);
+    vec3 rock=texture2D(map,p*.15625,-.43).rgb;
+    vec3 stone=texture2D(map,vTerrain.xz*.116,-.33).rgb;
+    float stain=1.-smoothstep(.031,.44,abs(side-.75)+.19*(grain-.5));
+    vec3 tone=mix(vec3(.81,.842,.91),vec3(.74,.63,.49),dirt);
+    vec3 rust=mix(tone,vec3(.57,.325,.21),stain*.76);
+    diffuseColor.rgb=mix(rock,stone,.08+.12*grain)*rust*(.153+.164*grain+.052*dirt)*
+        (1.-.65*shade);
   `,
   Concrete: `
     vec2 p=vTerrain.xz;
@@ -137,8 +212,20 @@ export function landscape() {
   const apply = (m) => {
     const name = m.name;
     const plant = ['Crown', 'Needles', 'Meadow'].includes(name);
-    const hillside = plant || ['Cedar', 'Slope', 'Grass', 'Rice', 'Water', 'Tea', 'Furrow'].includes(name);
-    const damp = ['Paving', 'Concrete', 'Tile', 'Slate', 'Asphalt', 'Ballast', 'Tactile'].includes(name);
+    const hillside =
+      plant || ['Bank', 'Cedar', 'Slope', 'Grass', 'Rice', 'Water', 'Tea', 'Furrow'].includes(name);
+    const damp = [
+      'Paving',
+      'Concrete',
+      'Tile',
+      'Slate',
+      'Asphalt',
+      'Ballast',
+      'Tactile',
+      'Roadbed',
+      'Sleeper',
+      'RailWeb',
+    ].includes(name);
     if (!surfaces[name] && !damp && !plant) return;
     if (name === 'Water') {
       m.roughness = 0.11;
@@ -179,6 +266,16 @@ export function landscape() {
         diffuseColor.rgb*=mix(vec3(.64,.78,.62),vec3(1.54,1.27,.83),tone)*(.61+.65*growth);
       `
         : surfaces[name] || '';
+      if (name === 'Roadbed') {
+        shader.vertexShader = shader.vertexShader.replace(
+          '#include <uv_vertex>',
+          `
+          #include <uv_vertex>
+          vNormalMapUv=uv*.15625;
+          vRoughnessMapUv=uv*.15625;
+        `,
+        );
+      }
       shader.fragmentShader =
         common +
         noise +
@@ -186,7 +283,10 @@ export function landscape() {
           .replace('#include <fog_fragment>', hillside ? woodlandFog : '#include <fog_fragment>')
           .replace(
             '#include <map_fragment>',
-            (name === 'Grass' || name === 'Tea' ? '' : '#include <map_fragment>') + '\n{' + inject + '}\n',
+            (['Grass', 'Tea', 'Lining', 'Headwall', 'Bank'].includes(name) ? '' : '#include <map_fragment>') +
+              '\n{' +
+              inject +
+              '}\n',
           )
           .replace(
             '#include <roughnessmap_fragment>',

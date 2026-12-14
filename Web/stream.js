@@ -1,8 +1,9 @@
-import { stationSign, fixtures } from './wayfinding.js';
+import { stationSign, fixtures, portalSign } from './wayfinding.js';
 import * as T from 'three';
 import { districts } from './metropolis.js';
 import { streets } from './life.js';
 import { woodland } from './woodland.js';
+import { darkness } from './underground.js';
 
 function sign(base, city, next) {
   const canvas = stationSign(document.createElement('canvas'), city, next);
@@ -53,8 +54,24 @@ export function streaming(core, root, model, base, scene, sun, faces, canopy) {
   const beam = new T.SpotLight(0xffebbd, 0, 160, 0.48, 0.65, 1.6);
   scene.add(beam, beam.target);
   const ambient = scene.children.find((v) => v.isHemisphereLight);
+  // Keep a warm material and recycle nameplates across successive portals.
+  // Only the canvas changes. Discarding the last copy of a material would
+  // let the renderer release its shader during a long stretch in the open.
+  const board = base.find((m) => m.name === 'PortalName');
+  const blank = () =>
+    signage(board, Object.assign(document.createElement('canvas'), { width: 768, height: 166 }));
+  const signs = [blank()];
+  function plate(id) {
+    const material = signs.pop() ?? blank();
+    portalSign(material.map.image, shift, id);
+    material.map.anisotropy = 4;
+    material.map.needsUpdate = true;
+    return material;
+  }
   function discard(id, group) {
     root.remove(group);
+    const sign = group.userData.plate;
+    if (sign) signs.push(sign);
     group.traverse((n) => n.geometry?.dispose());
     chunks.delete(id);
   }
@@ -117,6 +134,10 @@ export function streaming(core, root, model, base, scene, sun, faces, canopy) {
     for (let id = index - window; id <= index + window; id++) {
       if (!chunks.has(id)) {
         const group = model(core.world('route', id, 0), materials);
+        const entrance = group.children.find((n) => n.material.name === 'PortalName');
+        if (entrance) {
+          entrance.material = group.userData.plate = plate(id);
+        }
         group.userData.road = core.roadside(id);
         city.add(group, shift, id, compact);
         woods.add(group, shift, id, compact);
@@ -136,27 +157,26 @@ export function streaming(core, root, model, base, scene, sun, faces, canopy) {
     chunks.forEach((group, id) => {
       group.visible = Math.abs(id - index) <= window;
     });
-    const tunnel = shift.profile[index]?.[2] === 2;
-    const key = shift.sky + '/' + tunnel;
+    const covered = darkness(shift.profile, position);
+    const key = shift.sky + '/' + compact;
     if (key !== weather) {
       weather = key;
       const dark = shift.sky === 2,
         sunset = shift.sky === 1,
         wet = shift.sky === 3,
         mist = shift.sky === 4;
-      night = dark || tunnel;
+      night = dark;
       city.light(dark ? 1 : sunset ? 0.35 : 0, wet ? 1 : 0);
-      sun.intensity = tunnel ? 0.04 : dark ? 0.13 : wet ? 0.65 : sunset ? 1.84 : 2.54;
+      sun.intensity = dark ? 0.13 : wet ? 0.65 : sunset ? 1.84 : 2.54;
       sun.color.setHex(sunset ? 0xffa259 : dark ? 0x8dbeff : wet ? 0xc9defc : 0xffedcf);
       ambient.intensity = night ? 0.23 : sunset ? 0.54 : 0.75;
       scene.environmentIntensity = night ? 0.19 : wet ? 0.51 : 0.73;
-      scene.backgroundIntensity = tunnel ? 0.01 : dark ? 0.039 : sunset ? 0.4 : wet ? 0.29 : 0.86;
+      scene.backgroundIntensity = dark ? 0.039 : sunset ? 0.4 : wet ? 0.29 : 0.86;
       scene.fog.color.setHex(
-        tunnel ? 0x171f25 : dark ? 0x152538 : sunset ? 0xe1ad87 : wet ? 0x8ea0b1 : mist ? 0xd3dce0 : 0xd1e3f2,
+        dark ? 0x152538 : sunset ? 0xe1ad87 : wet ? 0x8ea0b1 : mist ? 0xd3dce0 : 0xd1e3f2,
       );
-      scene.fog.near = tunnel ? 22 : mist ? 5 : 90;
-      scene.fog.far = tunnel ? 164 : mist ? 215 : wet ? 398 : compact ? 560 : 705;
-      rain.visible = wet && !tunnel;
+      scene.fog.near = mist ? 5 : 90;
+      scene.fog.far = mist ? 215 : wet ? 398 : compact ? 560 : 705;
       materials.forEach((m, i) => {
         if (base[i] === m) return;
         if (['Concrete', 'Paving', 'Tile', 'Slate'].includes(m.name))
@@ -165,7 +185,9 @@ export function streaming(core, root, model, base, scene, sun, faces, canopy) {
         if (m.name === 'Lamp') m.emissiveIntensity = night ? 4 : 2.5;
       });
     }
-    beam.intensity = night ? 5400 : 0;
+    rain.visible = shift.sky === 3 && covered < 0.3;
+    beam.angle = 0.48 - 0.105 * covered;
+    beam.intensity = (night ? 2350 : 0) * (1 - covered) + covered * 14600;
   }
   function light(camera, elapsed, compact, eye, gaze, flow) {
     if (!shift) return;
@@ -187,5 +209,5 @@ export function streaming(core, root, model, base, scene, sun, faces, canopy) {
       attr.needsUpdate = true;
     }
   }
-  return { sync, light, scenery: [...city.materials, woods.material], clear: () => reset(null) };
+  return { sync, light, scenery: [...city.materials, woods.material, signs[0]], clear: () => reset(null) };
 }

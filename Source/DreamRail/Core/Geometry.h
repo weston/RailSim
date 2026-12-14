@@ -5,7 +5,8 @@ namespace rail {
 enum Surface {
     Paint, Shell, Stripe, Glazing, Seal, Silver, Alloy, Iron, Rubber, Light, RedLight,
     Linen, Fabric, Carpet, Oak, Console, Display, Concrete, Gravel, Grass, Tile, Yellow, Rust,
-    Roof, Zinc, Blue, Moss, Pine, Leaf, SunLeaf, Field, Water, Timber, Plaster, Shadow, Needles, Board, Body, Midori, Hinode, Panel, Paving, Crown, Meadow, Fixtures, Asphalt, Shade, Tea, Furrow, Count
+    Roof, Zinc, Blue, Moss, Pine, Leaf, SunLeaf, Field, Water, Timber, Plaster, Shadow, Needles, Board, Body, Midori, Hinode, Panel, Paving, Crown, Meadow, Fixtures, Asphalt, Shade, Tea, Furrow,
+    Lining, Headwall, Bank, StripLamp, PortalName, RailCrown, RailWeb, Sleeper, Roadbed, Count
 };
 struct PBR { const char* name; unsigned rgb; float metal,rough,alpha=1,glow=0; const char* map=""; };
 PBR material(Surface id,const Spec& spec);
@@ -53,6 +54,11 @@ Model buildServiceSection(int index,int section);
 Model buildDistrict(int town,int level);
 Model buildLandscape(int segment);
 Model buildCorridor(const Corridor& path,int segment);
+void buildTunnel(Model&,const Corridor&,int segment);
+void railHead(Model&,const Frame&,const Frame&,double y);
+void concreteTie(Model&,const Frame&);
+Model buildFastening();
+inline constexpr double tieSpacing=.64;
 inline std::array<double,4> axles(const Spec& s){
     double offset=s.conventional()?3.15:4.7;
     return {-offset+1.15,-offset-1.15,offset+1.15-s.length(),offset-1.15-s.length()};

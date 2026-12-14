@@ -1,3 +1,4 @@
+import { audio } from './soundscape.js';
 import { file } from './files.js';
 import start from './core.mjs';
 import { createScene } from './scene.js';
@@ -17,53 +18,6 @@ const notice = (text) => {
   $('notice').hidden = false;
   $('notice').textContent = text;
 };
-
-// Queue short blocks of the same synthesized audio as the native player.
-// A user gesture must enable the audio context before any sounds are played.
-function audio(core) {
-  let context,
-    cursor = 0,
-    muted = false,
-    horn = false,
-    playing = false;
-  function unlock() {
-    if (muted || document.hidden || !window.AudioContext) return;
-    if (!context) {
-      context = new AudioContext();
-      setInterval(() => {
-        if (context.state !== 'running' || !playing || muted || document.hidden) return;
-        const now = context.currentTime;
-        cursor = Math.max(cursor, now);
-        while (cursor < now + 0.085) {
-          const pcm = core.samples(context.sampleRate, horn);
-          const buffer = context.createBuffer(1, pcm.length, context.sampleRate);
-          buffer.copyToChannel(pcm, 0);
-          const source = context.createBufferSource();
-          source.buffer = buffer;
-          source.connect(context.destination);
-          source.start(cursor);
-          cursor += buffer.duration;
-        }
-      }, 25);
-    }
-    if (context.state === 'suspended') context.resume().catch(() => {});
-  }
-  return {
-    unlock,
-    get muted() {
-      return muted;
-    },
-    toggle() {
-      muted = !muted;
-      if (muted) context?.suspend();
-      else unlock();
-    },
-    update(ride, whistle) {
-      playing = ride;
-      horn = whistle;
-    },
-  };
-}
 
 async function play() {
   const core = await start({ locateFile: file });
@@ -85,7 +39,7 @@ async function play() {
     (thumb) => japan.postcard(shift, thumb),
   );
   const hud = createHud(catalog),
-    sound = audio(core);
+    sound = audio(core, catalog.models);
   let scene,
     shift,
     opening = false,
@@ -97,6 +51,7 @@ async function play() {
   }
   async function enter(mode, run) {
     if (opening) return;
+    if (run || mode === 'test') sound.unlock();
     opening = true;
     try {
       const first = !scene;
@@ -143,6 +98,7 @@ async function play() {
     }
   }
   function toMap() {
+    sound.park();
     film.toggle(false);
     if (shift) japan.leave();
     save();
@@ -353,7 +309,7 @@ async function play() {
     resetStick();
     transport.querySelectorAll('.pressed').forEach((el) => el.classList.remove('pressed'));
     drag = null;
-    sound.update(false, false);
+    sound.stop();
   };
   window.addEventListener('blur', clear);
   window.addEventListener('resize', () => {
@@ -364,8 +320,9 @@ async function play() {
     last = performance.now();
     if (document.hidden) {
       clear();
+      sound.park();
       save();
-    }
+    } else if (!onMap) sound.unlock();
     dirty = true;
   });
   canvas.addEventListener('webglcontextlost', (event) => {
@@ -499,7 +456,7 @@ async function play() {
       const power = manual && (keys.has('ArrowUp') || held.has('power') || !!pad.power);
       const brake =
         manual && (keys.has('ArrowDown') || keys.has('Space') || held.has('brake') || !!pad.brake);
-      sound.update(manual && !frozen, keys.has('KeyH') || held.has('horn') || !!pad.horn);
+      if (frozen || !manual) sound.stop();
       if (stick && state.view !== 0 && state.view !== 6) resetStick();
       if (shift) core.authority(shift.clearTo ?? -1);
       const camera = core.step(
@@ -533,7 +490,9 @@ async function play() {
       if (dirty || manual || running || state.design.steam) {
         const [left, bottom] = hud.insets(state);
         cam[6] = (Math.atan(Math.tan((cam[6] * Math.PI) / 360) / film.zoom) * 360) / Math.PI;
-        scene.render(cam, dt, left, bottom, frozen || (state.office && !state.rate));
+        const pose = scene.render(cam, dt, left, bottom, frozen || (state.office && !state.rate));
+        if (manual && !frozen)
+          sound.update(state, cam, pose, keys.has('KeyH') || held.has('horn') || !!pad.horn);
         film.finish(catalog.models[state.design.series].code);
         dirty = false;
       }

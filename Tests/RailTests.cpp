@@ -112,7 +112,38 @@ static void checkCorridor(){
     auto crop=buildCorridor(path,16);
     checkMesh(crop);
     assert(crop.meshes.count(Tea) && crop.meshes.count(Furrow));
+    {
+        auto fastener=buildFastening();
+        checkMesh(fastener);
+        for(auto& [part,data]:fastener.meshes)
+            for(auto p:data.vertices)assert(p.z<-.07 && p.z>-.2 && std::abs(p.y)<.96);
+        assert(crop.meshes.count(RailCrown) && crop.meshes.count(RailWeb));
+        assert(crop.meshes.count(Roadbed) && crop.meshes.count(Sleeper));
+        Model single;
+        railHead(single,Frame{},Frame{{4,0,0}},.75);
+        for(auto p:single.meshes.at(RailCrown).vertices)assert(p.y>=.7174 && p.y<=.7826 && p.z<=0);
+        assert(250*tieSpacing==160.);
+    }
     assert(!buildCorridor(path,17).meshes.count(Tea)); // No crops through the viaduct
+    for(int lanes:{1,2}){
+        path.tracks=lanes;
+        auto bore=buildCorridor(path,8);
+        checkMesh(bore);
+        assert(bore.meshes.count(Headwall) && bore.meshes.count(StripLamp) && bore.meshes.count(Pine));
+        assert(bore.meshes.at(PortalName).vertices.size()==8);
+        auto& shell=bore.meshes.at(Lining);
+        assert(shell.vertices.size()==16*30*4);
+        for(const auto& v:shell.vertices){
+            assert(v.u>=16. && v.u<=144.);
+            assert(std::abs(v.nx*v.nx+v.ny*v.ny+v.nz*v.nz-1.)<.001);
+        }
+        path.terrain[7].structure=path.terrain[9].structure=2;
+        auto deep=buildCorridor(path,8);checkMesh(deep);
+        assert(deep.meshes.at(Lining).vertices.size()==20*30*4);
+        assert(!deep.meshes.count(Pine));
+        assert(!deep.meshes.count(PortalName));
+        path.terrain[7].structure=path.terrain[9].structure=0;
+    }
     const auto& hedge=crop.meshes.at(Tea);
     for(size_t i=0;i<hedge.indices.size();i+=3){
         auto p=[&](size_t j){

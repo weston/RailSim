@@ -363,23 +363,26 @@ Frame parallel(double s,double offset,const Corridor* path=nullptr){
 }
 void railway(Model& m,double start,int span,double offset,const Corridor* path=nullptr){
     auto line=[&](double d){return parallel(d,offset,path);};
+    const bool bore=path && path->section(int(start/160)).structure==2;
     for(int i=0;i<span;i+=4) {
         double s=start+i;
         Frame a=line(s),b=line(s+4);
         auto strip=[&](Surface mat,double y1,double z1,double y2,double z2){
             m.quad(mat,a.point({0,y1,z1}),b.point({0,y1,z1}),b.point({0,y2,z2}),a.point({0,y2,z2}));
         };
-        strip(Gravel,-2,-.35,2,-.35);
+        // Roadbed UVs are in metres. Let the shader align grime and
+        // occlusion with every sleeper without extra shadow geometry.
+        auto shoulder=[&](double y,double z,double w,double h){
+            m.decal(Roadbed,a.point({0,y,z}),b.point({0,y,z}),b.point({0,w,h}),a.point({0,w,h}),y,i,w,i+4);
+        };
+        shoulder(-1.53,-.238,1.53,-.238);
         for(int sign:{-1,1}){
-            strip(Gravel,sign*2.,-.35,sign*3.38,-.91);
+            shoulder(sign*1.53,-.238,sign*1.89,-.294);
+            shoulder(sign*1.89,-.294,sign*3.38,-.91);
             if(!offset && !path)strip(Grass,sign*3.38,-.91,sign*110.,-1.06);
-            double y=sign*.753;
-            for(double z:{-.19,-.073,0.})strip(z==0?Silver:Rust,y-.037,z,y+.037,z);
-            for(double offset:{-.037,.037}){
-                strip(Iron,y+offset,-.074,y+offset,0);
-                strip(Rust,y+offset*.38,-.19,y+offset*.38,-.073);
-            }
+            railHead(m,a,b,sign*.75);
         }
+        if(bore)continue; // The tunnel carries its wires on the lining.
         if(i%40==0){
             if(!offset)catenary(m,s,path);
             else{
@@ -402,11 +405,7 @@ void railway(Model& m,double start,int span,double offset,const Corridor* path=n
             m.beam(Iron,a.point({0,0,wire}),a.point({0,0,5.3}),.016,.016);
         }
     }
-    for(int i=0;i<int(span/.64);i++){
-        Frame f=line(start+.64*i);
-        m.beam(Concrete,f.point({0,-1.27,-.264}),f.point({0,1.27,-.264}),.255,.156);
-        for(double y:{-.753,.753})m.beam(Iron,f.point({0,y-.126,-.17}),f.point({0,y+.126,-.17}),.21,.049);
-    }
+    for(int i=0;i<int(span/tieSpacing);i++)concreteTie(m,line(start+tieSpacing*i));
 }
 }
 Model buildServiceSection(int index,int section){
@@ -601,23 +600,6 @@ void equipment(Model& m,const Corridor& path,int segment){
     }
 }
 
-void passage(Model& m,const Frame& a,const Frame& b,int tracks,int index){
-    const double radius=tracks>1?12.8:6.2, middle=tracks>1?6.1:0;
-    auto edge=[&](const Frame& f,int n){
-        double t=pi*n/20.;
-        return f.point({0,middle+radius*std::cos(t),2.8+7.5*std::sin(t)});
-    };
-    for(int n=0;n<20;n++){
-        m.quad(Iron,edge(a,n),edge(b,n),edge(b,n+1),edge(a,n+1));
-        if(index%3==0)m.beam(Concrete,edge(a,n),edge(a,n+1),.23,.23);
-    }
-    for(int side:{-1,1}){
-        const double y=middle+side*radius;
-        m.quad(Concrete,a.point({0,y,-1}),b.point({0,y,-1}),b.point({0,y,2.8}),a.point({0,y,2.8}));
-        m.beam(Rubber,a.point({0,y-side*.72,.55}),b.point({0,y-side*.72,.55}),1.4,.34);
-        if(index%2==0)m.beam(Light,a.point({0,y-side*.49,3.62}),a.point({3,y-side*.49,3.62}),.15,.13);
-    }
-}
 void viaduct(Model& m,const Frame& a,const Frame& b,int tracks,int index){
     const double width=tracks>1?20.:10.;
     double mid=tracks>1?6.:0.;
@@ -645,28 +627,28 @@ Model buildCorridor(const Corridor& path,int segment){
     Noise rng{uint32_t(segment+13)*19349663u+uint32_t(path.seed)*73856093u};
     railway(m,start,160,0,&path);
     if(path.tracks==2)railway(m,start,160,12,&path);
+    if(tunnel){
+        buildTunnel(m,path,segment);
+        return m;
+    }
     if(segment==0)buildPlatform(m,0.,0.,Midori,&path);
     if(segment==int(path.distance/160))buildPlatform(m,path.distance,0.,Hinode,&path);
     const bool urban=path.urban(segment);
-    if(!tunnel&&!bridge)equipment(m,path,segment);
+    if(!bridge)equipment(m,path,segment);
     for(int j=0;j<20;j++){
         const double s=start+j*8;
         auto a=track(s,&path),b=track(s+8,&path);
         if(bridge){viaduct(m,a,b,path.tracks,j);continue;}
-        if(tunnel)passage(m,a,b,path.tracks,j);
         for(int side:{-1,1}){
             const double pad=side>0&&path.tracks==2?12.:0.;
             auto strip=[&](Surface mat,double y1,double y2,double low,double high){
                 const double l=side*(pad+y1),r=side*(pad+y2);
                 m.quad(mat,a.point({0,l,low}),b.point({0,l,low}),b.point({0,r,high}),a.point({0,r,high}));
             };
-            strip(tunnel?Gravel:urban?Concrete:Grass,-pad,124,-.91,-1.17);
-            if(!tunnel){
-                strip(Gravel,3.37,4.68,-.9,-.85);
-                strip(Iron,4.71,4.91,-.82,-.82);
-                strip(Concrete,4.73,4.87,-.81,-.81);
-            }
-            if(tunnel)continue;
+            strip(urban?Concrete:Grass,-pad,124,-.91,-1.17);
+            strip(Gravel,3.37,4.68,-.9,-.85);
+            strip(Iron,4.71,4.91,-.82,-.82);
+            strip(Concrete,4.73,4.87,-.81,-.81);
             if(urban){
                 // Two spans across the street and eight between lamps.
                 // UV space tracks the road around bends without stretching.
@@ -741,7 +723,7 @@ Model buildCorridor(const Corridor& path,int segment){
             }
         }
     }
-    if(!bridge&&!tunnel)for(int side:{-1,1}){
+    if(!bridge)for(int side:{-1,1}){
         double pad=path.tracks==2&&side>0?12.:0.;
         auto shade=[&](const Frame& f,double y,double radius){
             if(!path.cityRenderer)return;

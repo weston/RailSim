@@ -49,6 +49,8 @@ Tap the speaker to mute audio. The settings button switches between **High detai
 
 ### From the train
 
+Your speaker setting follows you between trips and survives a reload. For a listening tour, try **Drive**, **Ride** and **Trackside** at speed. Each uses the camera location. The horn, rolling sound and a passing train reflect off tunnel walls. Close the doors to hear the cabin quiet down. The outdoor ambience changes with the lighting and rain. [Sound credits and rebuild instructions](../Art/SOURCES.md#train-and-outdoor-sound) cover the recordings. The microphone is never used.
+
 Choose **Fly** for a camera that moves with the train. On a touchscreen use the left stick to move, drag on the right to look, and hold **Rise** or **Lower**. **Center** brings you back to the train. The camera stays close to the active section of scenery and fits inside tunnels.
 
 The camera icon at the top opens **Photo mode** and pauses the trip. Drag the scene to look around, use the slider to zoom and press the shutter to save a JPEG. Select Play to keep rolling. Tap the view to hide or show controls. On a keyboard, Space pauses and plays and H hides and shows controls. Photo mode captures the game canvas locally without the controls.

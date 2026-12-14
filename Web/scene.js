@@ -1,4 +1,6 @@
 import { landscape } from './landscape.js';
+import { underground } from './underground.js';
+import { trackwork } from './trackwork.js';
 import { highlands, horizon } from './horizon.js';
 import { rollingStock } from './finish.js';
 import { rainGlass, installWiper } from './rain.js';
@@ -48,8 +50,11 @@ export async function createScene(canvas, core, catalog, progress) {
   scene.add(sun, sun.target, new T.HemisphereLight(0xe3efff, 0xd5bca3, 0.7));
 
   const loader = new T.TextureLoader(),
-    pending = [];
+    pending = [],
+    textures = new Map();
   function texture(name, color = false) {
+    const key = name + '/' + color;
+    if (textures.has(key)) return textures.get(key);
     let map;
     pending.push(
       new Promise((resolve, reject) => {
@@ -62,6 +67,7 @@ export async function createScene(canvas, core, catalog, progress) {
     map.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
     map.flipY = false;
     if (color) map.colorSpace = T.SRGBColorSpace;
+    textures.set(key, map);
     return map;
   }
   const panelCanvas = paintPanel(document.createElement('canvas'));
@@ -161,6 +167,8 @@ export async function createScene(canvas, core, catalog, progress) {
   const base = core.surfaces(0).map(material);
   const outdoors = landscape();
   base.forEach(outdoors.apply);
+  const tunnelLight = underground();
+  base.forEach(tunnelLight.apply);
   const canopy = texture('Canopy.webp', true);
   const [environment, faces, terrain] = await Promise.all([
     sky,
@@ -251,6 +259,7 @@ export async function createScene(canvas, core, catalog, progress) {
       }
       if (!['Paint', 'Ribbon', 'Body', 'Fabric', 'Glass', 'Zinc'].includes(s.name)) return base[i];
       const mat = stock.finish(s);
+      tunnelLight.apply(mat);
       local.push(mat);
       return mat;
     });
@@ -345,6 +354,7 @@ export async function createScene(canvas, core, catalog, progress) {
   }
 
   const travel = streaming(core, root, model, base, scene, sun, faces, canopy);
+  const clamps = trackwork(core, root, model, tunnelLight);
   const exchange = interchange();
   let flow;
   let national = false;
@@ -487,9 +497,14 @@ export async function createScene(canvas, core, catalog, progress) {
     for (const train of trains) train.update(elapsed, eye);
     riders.finish();
     travel.light(camera, elapsed, compact, eye, gaze, flow);
-    if (national) ranges.update(latest, core.pose(0), sun, elapsed);
+    const anchor = national ? core.pose(0) : null;
+    clamps(latest, eye, anchor, compact);
+    tunnelLight.update(latest, anchor);
+    if (national) ranges.update(latest, anchor, sun, elapsed);
     stock.capture(compact, elapsed, trains[latest.active + 1] ?? trains[0], latest);
     renderer.render(scene, camera);
+    // Return the same borrowed pose to the listener before the next Wasm call.
+    return anchor ?? (latest.office || latest.editing ? null : core.pose(latest.active + 1));
   }
 
   return {

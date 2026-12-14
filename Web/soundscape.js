@@ -1,0 +1,250 @@
+import { file } from './files.js';
+import { perspective } from './acoustics.js';
+
+const muteKey = 'DreamRail.muted';
+const clips = ['opening', 'closing', 'hikari', 'metal', 'pass', 'cicadas', 'rain', 'evening'];
+
+// Seam on decoded samples, well inside the MP3 encoder delay and padding.
+// Blend the final half second into the unused attack before wrapping.
+function blend(context, decoded) {
+  const margin = Math.round(decoded.sampleRate * 0.12);
+  const count = decoded.length - 2 * margin;
+  const length = Math.min(count >> 2, Math.round(decoded.sampleRate * 0.57));
+  const loop = context.createBuffer(decoded.numberOfChannels, count - length, decoded.sampleRate);
+  for (let c = 0; c < decoded.numberOfChannels; c++) {
+    const from = decoded.getChannelData(c).subarray(margin, margin + count);
+    const out = loop.getChannelData(c);
+    out.set(from.subarray(length));
+    for (let j = 0; j < length; j++) {
+      const i = out.length - length + j;
+      const a = (Math.PI * 0.5 * j) / (length - 1);
+      out[i] = out[i] * Math.cos(a) + from[j] * Math.sin(a);
+    }
+  }
+  return loop;
+}
+
+export async function soundBank(context, accept) {
+  const bank = {};
+  await Promise.all(
+    clips.map(async (name) => {
+      try {
+        const response = await fetch(file('Art/Sound/' + name + '.mp3'));
+        if (!response.ok) return;
+        const decoded = await context.decodeAudioData(await response.arrayBuffer());
+        bank[name] = name === 'opening' || name === 'closing' ? decoded : blend(context, decoded);
+        accept?.(name, bank[name]);
+      } catch {
+        // A missing codec or partial download should never block a departure.
+      }
+    }),
+  );
+  return bank;
+}
+
+function voice(ctx, destination, buffer, offset) {
+  const gain = ctx.createGain();
+  gain.gain.value = 0;
+  const pan = ctx.createStereoPanner();
+  gain.connect(pan).connect(destination);
+  const source = ctx.createBufferSource();
+  if (buffer) {
+    source.buffer = buffer;
+    source.loop = true;
+    source.connect(gain);
+    source.start(0, offset);
+  }
+  return {
+    input: gain,
+    set([level, balance = 0, pitch = 1], time) {
+      gain.gain.setTargetAtTime(level, time, 0.043);
+      pan.pan.setTargetAtTime(balance, time, 0.041);
+      if (buffer) source.playbackRate.setTargetAtTime(pitch, time, 0.036);
+    },
+  };
+}
+
+// Short lateral reflections give the first echoes a direction. Low-pass
+// feedback produces a diffuse tail without a long mobile convolution.
+function reflections(ctx, bus, mix) {
+  const wet = ctx.createGain();
+  wet.gain.value = 0;
+  wet.connect(mix);
+  for (const [t, pan, k] of [
+    [0.019, -0.85, 0.5],
+    [0.031, 0.85, 0.45],
+    [0.073, 0.17, 0.36],
+  ]) {
+    const wall = ctx.createDelay(0.2);
+    wall.delayTime.value = t;
+    const loss = ctx.createGain();
+    loss.gain.value = k;
+    const air = ctx.createBiquadFilter();
+    air.frequency.value = 5400;
+    const position = ctx.createStereoPanner();
+    position.pan.value = pan;
+    bus.connect(wall).connect(air).connect(loss);
+    loss.connect(wall);
+    loss.connect(position).connect(wet);
+  }
+  return wet.gain;
+}
+
+export function studio(ctx, bank = {}) {
+  const limiter = ctx.createDynamicsCompressor();
+  limiter.threshold.value = -12;
+  limiter.knee.value = 8;
+  limiter.ratio.value = 8;
+  limiter.attack.value = 0.0025;
+  limiter.release.value = 0.18;
+  limiter.connect(ctx.destination);
+  const main = ctx.createGain();
+  main.gain.value = 0;
+  main.connect(limiter);
+  const rail = ctx.createBiquadFilter();
+  rail.type = 'lowpass';
+  rail.Q.value = -3;
+  rail.connect(main);
+  const wet = reflections(ctx, rail, main);
+  const motor = voice(ctx, rail);
+  const door = voice(ctx, rail);
+  const layers = { motor, door };
+  function add(name, clip) {
+    if (name === 'opening' || name === 'closing') {
+      bank[name] = clip;
+      return;
+    }
+    layers[name] = voice(
+      ctx,
+      ['cicadas', 'rain', 'evening', 'hikari'].includes(name) ? main : rail,
+      clip,
+      name === 'traffic' ? 1.73 : 0,
+    );
+    if (name === 'pass') add('traffic', clip);
+  }
+  for (const name in bank) add(name, bank[name]);
+  let playing = false,
+    previous,
+    oneShot;
+  return {
+    add,
+    motor: motor.input,
+    quiet(time = ctx.currentTime) {
+      if (playing) main.gain.setTargetAtTime(0, time, 0.009);
+      playing = false;
+      previous = undefined;
+      if (oneShot) {
+        oneShot.stop(time + 0.045);
+        oneShot = undefined;
+      }
+    },
+    set(data, open, time = ctx.currentTime) {
+      if (!playing) main.gain.setTargetAtTime(0.87, time, 0.03);
+      playing = true;
+      rail.frequency.setTargetAtTime(data.cutoff, time, 0.045);
+      wet.setTargetAtTime(data.air * 0.56, time, 0.067);
+      for (const name in layers) layers[name].set(data[name], time);
+      if (previous !== undefined && previous !== open) {
+        const clip = bank[open ? 'opening' : 'closing'];
+        if (clip) {
+          oneShot?.stop(time);
+          oneShot = ctx.createBufferSource();
+          oneShot.buffer = clip;
+          oneShot.connect(door.input);
+          oneShot.start(time);
+        }
+      }
+      previous = open;
+    },
+  };
+}
+
+// Unlock in a user gesture. Play the same generated locomotive audio as the
+// native player in short blocks. All the other voices run on the audio thread.
+export function audio(core, models) {
+  let ctx,
+    mix,
+    timer,
+    suspend,
+    playing = false,
+    muted = false,
+    horn = false,
+    cursor = 0,
+    updateAt = 0,
+    lastOpen;
+  try {
+    muted = localStorage.getItem(muteKey) === 'true';
+  } catch {
+    /* Session only. */
+  }
+
+  function queue() {
+    if (!mix || ctx.state !== 'running' || !playing || muted || document.hidden) return;
+    const now = ctx.currentTime;
+    cursor = Math.max(now, cursor);
+    while (cursor < now + 0.085) {
+      const pcm = core.samples(ctx.sampleRate, horn);
+      const buffer = ctx.createBuffer(1, pcm.length, ctx.sampleRate);
+      buffer.copyToChannel(pcm, 0);
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      source.connect(mix.motor);
+      source.start(cursor);
+      cursor += buffer.duration;
+    }
+  }
+  function unlock() {
+    if (muted || document.hidden || !window.AudioContext) return;
+    clearTimeout(suspend);
+    if (!ctx) {
+      try {
+        ctx = new AudioContext();
+        mix = studio(ctx);
+      } catch {
+        return;
+      }
+      // Keep the driver's horn responsive while media downloads.
+      soundBank(ctx, mix.add);
+    }
+    if (ctx.state !== 'running') ctx.resume().catch(() => {});
+  }
+  function stop() {
+    mix?.quiet();
+    if (playing) clearInterval(timer);
+    playing = false;
+    updateAt = 0;
+  }
+  function park() {
+    stop();
+    clearTimeout(suspend);
+    if (ctx) suspend = setTimeout(() => ctx.suspend().catch(() => {}), 80);
+  }
+  return {
+    unlock,
+    stop,
+    park,
+    get muted() {
+      return muted;
+    },
+    toggle() {
+      muted = !muted;
+      try {
+        localStorage.setItem(muteKey, String(muted));
+      } catch {
+        /* Session only. */
+      }
+      if (muted) park();
+      else unlock();
+    },
+    update(s, cam, frame, whistle) {
+      if (!mix || muted || !frame) return;
+      horn = whistle;
+      if (!playing) timer = setInterval(queue, 25);
+      playing = true;
+      if (ctx.currentTime < updateAt && lastOpen === s.openDoor) return;
+      mix.set(perspective(s, cam, frame, models), s.openDoor);
+      updateAt = ctx.currentTime + 0.025;
+      lastOpen = s.openDoor;
+    },
+  };
+}

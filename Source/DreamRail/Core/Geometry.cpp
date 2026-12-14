@@ -21,7 +21,16 @@ PBR material(Surface id,const Spec& spec) {
         {"Crown",0xffffff,0,.94},{"Meadow",0xffffff,0,.94},{"Fixtures",0xffffff,.12,.24},
         {"Asphalt",0xdadce2,.03,.91,1,0,"asphalt_02"},
         {"GroveShade",0x0a190e,0,1,.48},
-        {"Tea",0x7eac38,0,.81},{"Furrow",0x433920,0,.95}
+        {"Tea",0x7eac38,0,.81},{"Furrow",0x433920,0,.95},
+        {"Lining",0x898781,.02,.76,1,0,"concrete_floor_02"},
+        {"Headwall",0xaea99f,0,.84,1,0,"concrete_floor_02"},
+        {"Bank",0x47623a,0,.96,1,0,"grass_path_2"},
+        {"StripLamp",0xfff9ee,.07,.17,1,3.1},
+        {"PortalName",0xffffff,.08,.41},
+        {"RailCrown",0xc2c1b9,.88,.243},
+        {"RailWeb",0x6b4d3e,.49,.63},
+        {"Sleeper",0xaeaba6,.03,.79,1,0,"concrete_floor_02"},
+        {"Roadbed",0x897d72,.01,.89,1,0,"gravel_floor_02"}
     };
     static_assert(sizeof(table)/sizeof(PBR)==Count);
     PBR result=table[id];

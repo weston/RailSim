@@ -48,3 +48,15 @@ The four game files are checked in. For an optional rebuild run `python3 -m venv
 - `Spots/*.jpg` are downscaled captures of the DreamRail renderer on its own routes. No third-party railway photographs are distributed.
 
 The game reads the baked files locally. For an optional rebuild of the highland grid, create a Python 3 environment, install `pypng==0.20220715.0` and run `python Scripts/highlands.py`. Check `Art/SHA256SUMS` after downloading tiles. With the web dependencies installed, Node 22, curl and Chrome available, run `node Scripts/canopy.mjs`. It caches about 190 MB of source glTF meshes and maps in `BuildLocal/botany`. `Scripts/canopy.json` lists file URLs, range offsets and SHA-256 checksums. Rendered pixels can vary by GPU and browser version.
+
+## Train and outdoor sound
+
+The eight files under `Sound/` use field recordings released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Each link points to its source and license on Freesound. The browser edition mixes the following edited excerpts.
+
+- `hikari.mp3` uses [Koime Matsuchiya’s Hikari Green Car interior ambience](https://freesound.org/people/KoimeMatsuchiya/sounds/872228/).
+- `opening.mp3` and `closing.mp3` use [Tilt Train Door Open 2A](https://freesound.org/people/Yoyodaman234/sounds/349135/) and [Tilt Train Door Close 2B](https://freesound.org/people/Yoyodaman234/sounds/349137/) by Yoyodaman234.
+- `metal.mp3` uses [Train Wheels Clacking](https://freesound.org/people/craigsmith/sounds/480813/) by craigsmith. `pass.mp3` uses a short section of wheel and air noise from [C-V’s high-speed passenger train pass](https://freesound.org/people/C-V/sounds/752165/).
+- `rain.mp3` uses [Gentle Rain from Window](https://freesound.org/people/YostPeter/sounds/523405/) by YostPeter.
+- `cicadas.mp3` uses [Cicadas in Japan](https://freesound.org/people/cartoonrob/sounds/643877/) by cartoonrob, recorded in Hiroshima. `evening.mp3` uses [Kashiwa at night](https://freesound.org/people/RutgerMuller/sounds/353551/) by RutgerMuller.
+
+The motor, chuffs and horns use DreamRail synthesis. Several recordings come from other railways and serve as shared sound effects. They cannot identify individual Japanese trains by sound. `Scripts/soundscape.py` specifies the exact preview bytes, edits and filters. The browser reads the encoded files locally. For an optional rebuild use Python 3.9+, curl and `imageio-ffmpeg==0.6.0` in a virtual environment, then run `python Scripts/soundscape.py`. Reference encodes used FFmpeg 7.1 on Apple Silicon.
