@@ -127,10 +127,27 @@ struct Spec {
     double roof()const{return series==Series::MaxE4?4.37:3.81+cabRise();}
     double halfWidth()const{return type().halfWidth;}
     double length()const{return type().length;}
+    double trainLength()const{return length()*cars+.55*(cars-1);}
     bool operator==(const Spec&)const=default;
 };
 inline Spec preset(Series id){
     auto& p=profile(id);
     return {2,p.finish,p.noseCm,p.cars,p.speed,id};
+}
+
+// Choose one service formation per Shinkansen. Keep workshop batches,
+// company orders and saved custom designs on their existing contract.
+inline Spec ridePreset(Series id){
+    auto train=preset(id);
+    switch(id){
+        case Series::N700S: case Series::Bullet100: case Series::Bullet700:train.cars=16;break;
+        case Series::Zero: case Series::E7:train.cars=12;break;
+        case Series::Bullet200: case Series::E5: case Series::E2:train.cars=10;break;
+        case Series::Jet500: case Series::MaxE4:train.cars=8;break;
+        case Series::E3: case Series::E6: case Series::E8: case Series::Doctor:train.cars=7;break;
+        case Series::Bullet800:train.cars=6;break;
+        default:break;
+    }
+    return train;
 }
 }

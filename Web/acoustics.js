@@ -26,7 +26,7 @@ export function perspective(s, cam, p, models) {
   }
 
   const model = models[s.design.series];
-  const length = (model.length * s.design.cars) / model.cars;
+  const length = ((model.length + 0.55) * s.design.cars) / model.cars - 0.55;
   const inside = s.onboard && s.view <= 2;
   const kph = s.speed;
   const motion = Math.sqrt(clamp(kph / 225));

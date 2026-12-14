@@ -142,8 +142,8 @@ function valid(s, models) {
         (!Array.isArray(p.place) ||
           p.place.length !== 2 ||
           !p.place.every(natural) ||
-          p.place[0] >= models.get(p.train).cars ||
-          p.place[1] >= models.get(p.train).capacity)
+          p.place[0] >= (models.get(p.train).rideCars ?? models.get(p.train).cars) ||
+          p.place[1] >= (models.get(p.train).rideCapacity ?? models.get(p.train).capacity))
       )
         return false;
     }
@@ -294,6 +294,7 @@ export class Rides {
       const sky = options[Math.floor(random() * options.length)];
       p = { position: 0, speed: 0, view: 1, full: this.s.full, sky };
     }
+    p.sky ??= this.s.sky;
     this.s.sky = p.sky;
     if (p.train !== this.s.train) {
       if (!p.full && p.position === 0) {

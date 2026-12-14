@@ -1,4 +1,5 @@
 #include "Company.h"
+#include "Saloon.h"
 #include <algorithm>
 #include <iomanip>
 #include <sstream>
@@ -14,7 +15,8 @@ Estimate estimate(const Spec& s){
     // Seated + standing capacity. Both driving cabs displace paying passengers.
     int perCar=s.commuter()?98:s.series==Series::Sunrise?44:s.series==Series::E259?52:64;
     int capacity=perCar*s.cars-int(s.nose()*4)+(s.series==Series::MaxE4?54*(s.cars-2):0);
-    if(s.freight())capacity=(s.cars-1)*(s.series==Series::EH500?38:30)+(s.series==Series::M250?16:0);
+    if(!s.conventional() && s.cars>4)capacity=bulletSeats(s);
+    else if(s.freight())capacity=(s.cars-1)*(s.series==Series::EH500?38:30)+(s.series==Series::M250?16:0);
     else if(s.steam())capacity=(s.cars-1)*52;
     else if(s.category()==Group::Luxury && !s.splitLevel())capacity=32*(s.cars-int(s.locomotive()));
     else if(s.scenic())capacity=(s.cars*44)-int(s.nose()*2);

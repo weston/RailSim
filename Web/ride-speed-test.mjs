@@ -28,6 +28,33 @@ export async function rideSpeeds(page, engine) {
         seconds = 0,
         last = 0,
         resumed = false;
+      const cars = core.assemble(0),
+        frames = core.pose(0),
+        design = core.status().design;
+      if (
+        cars.length !== m.rideCars ||
+        design.cars !== m.rideCars ||
+        design.capacity !== m.rideCapacity ||
+        run.t.load > design.capacity ||
+        (m.family === 0 ? cars.length < 6 || cars.length > 16 : cars.length !== m.cars)
+      )
+        throw Error('Wrong formation ' + m.code);
+      if (new Set(cars).size > 4 || cars[0] === cars.at(-1))
+        throw Error('Coach templates were lost ' + m.code);
+      const pitch = (m.length + 0.55) / m.cars;
+      let offset = 3;
+      for (const [n, car] of cars.entries()) {
+        if (Math.abs(frames[offset + 12] - frames[15] + pitch * n) > 0.001)
+          throw Error('Misplaced car ' + (n + 1) + ' on ' + m.code);
+        offset += (car.parts.length + 1) * 16;
+      }
+      if (offset !== frames.length || !frames.every(Number.isFinite)) throw Error('Missing poses ' + m.code);
+      if (m.family === 0) {
+        const places = cars.reduce((sum, c) => sum + c.seats.length / 4, 0);
+        if (!core.sit(cars.length - 1, 0) || places !== m.rideCapacity)
+          throw Error(m.code + ' seating ' + places + ' vs ' + m.rideCapacity);
+        core.command('view', 1);
+      }
       for (; seconds < 180; seconds++) {
         core.step(0.125, 0, 0, false, false, 0, 0);
         const s = core.status();
@@ -57,5 +84,8 @@ export async function rideSpeeds(page, engine) {
     assert.ok(r.peak <= r.limit + 0.001 && Math.round(r.peak) === r.limit, JSON.stringify(r));
     assert.ok(r.resumed && r.paid === 100 && r.seconds < 170, JSON.stringify(r));
   }
-  console.log(engine, 'all 48 speed limits, distance integration, resume and station stops passed');
+  console.log(
+    engine,
+    'all 48 formations, speed limits, distance integration, resume and station stops passed',
+  );
 }

@@ -4,9 +4,24 @@
 
 In the default browser game, **Train shop** lets you compare speeds, buy a train and watch its assembly. Pick a start and destination, then tap the train on the ticket to choose from your collection. Every train can use every open route.
 
+## Shinkansen lengths
+
+The train shop and collection show how many cars each Shinkansen has. Short and full journeys use the same train. Fly looks along the whole formation and both platforms extend to the last car. For models with several variants, DreamRail picks one formation for play.
+
+| Cars | Models in the default game |
+| ---: | --- |
+| 16 | [N700S](https://jr-central.co.jp/news/release/_pdf/000036551.pdf), 100, 700 |
+| 12 | [E7](https://www.jreast.co.jp/train/shinkan/e7.html), 0 |
+| 10 | [E5](https://www.jreast.co.jp/train/shinkan/e5.html), E2, 200 |
+| 8 | [500 Kodama](https://www.jr-odekake.net/train/500/), E4 Max |
+| 7 | [E6](https://www.jreast.co.jp/train/shinkan/e6.html), E3, E8, [923 Doctor Yellow](https://www.jr-odekake.net/navi/the_last_run/project-t5/) |
+| 6 | 800 |
+
+Each car follows the rails on its own bogies. The intermediate coaches share geometry and have individual wheel poses, seats and riders. The purchase animation shows a small batch in the assembly hall. The company game and test track keep their compact sets, platform limits and prices.
+
 ## Speeds on short rides
 
-The speedometer uses the simulated distance travelled per second. The game plans a short ride by running the model on level track, reserving room for cruising and braking, then rounding up to a 160 m track section. Freight planning uses a full load. The starter E233 keeps its original 1.28 km Tokyo shuttle. A fresh N700S departure there uses 6.56 km and an E5 uses 7.68 km. Neither the fare nor the construction price changes. An in-progress ride keeps its original distance when you change trains.
+The speedometer uses the simulated distance travelled per second. The game plans a short ride by running the model on level track, reserving room for cruising and braking, then rounding up to a 160 m track section. Freight planning uses a full load. The starter E233 keeps its original 1.28 km Tokyo shuttle. A fresh N700S departure there uses 6.56 km and an E5 uses 7.36 km. Neither the fare nor the construction price changes. An in-progress ride keeps its original distance when you change trains.
 
 Short rides use more motor power and quicker Shinkansen acceleration and braking. **Full** and the company simulation retain their usual traction curves. Kid mode allows the train's own top speed on any line for play. Real services also have track and timetable limits. Historical trains, variants and special services are approximate.
 

@@ -28,7 +28,10 @@ export function rideTrip(book) {
       : city === 'Shibecha'
         ? 0
         : 1;
-  const load = Math.max(1, Math.round(m.capacity * (0.5 + 0.05 * ((l.id * 11 + l.rides * 3) % 9))));
+  const load = Math.max(
+    1,
+    Math.round((m.rideCapacity ?? m.capacity) * (0.5 + 0.05 * ((l.id * 11 + l.rides * 3) % 9))),
+  );
   return {
     trip,
     short: !trip.full,

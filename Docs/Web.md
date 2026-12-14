@@ -46,7 +46,7 @@ The camera on the opening train card starts a [photo trip](Japan.md#a-trip-to-mo
 
 **Ride → Seats** opens the carriage map. The bars beneath car numbers show how full each car looks. Pick any seat, including an occupied window seat. Swapping with a passenger keeps every ticket and fare intact. Choose **Walk** to stand up. On connected single-level trains you stand in that car's aisle and can walk through the gangway while moving. On a locomotive or split-level train you return to the lead car. Sleeper berths, driver chairs and freight wagons do not offer seat selection. Your selected seat is saved when you close a national trip and choose **Continue** next time.
 
-You can also tap the open door at departure to walk aboard, then tap a nearby passenger seat. Drag to look around. The N700S has 212 seats across four cars in this game. Its overhead screens show the destination in English and Japanese, the car number and a speed rounded to the nearest 5 km/h.
+You can also tap the open door at departure to walk aboard, then tap a nearby passenger seat. Drag to look around. The company N700S has 212 seats across four cars. The [default game runs a 16-car N700S](Fleet.md#shinkansen-lengths). Its overhead screens show the destination in English and Japanese, the car number and a speed rounded to the nearest 5 km/h.
 
 Open a packaged **DreamRail.html** in a desktop browser to play directly from disk. The single file contains the simulation, scenery, textures, train gallery and renderer. No account or network connection is needed. You can also run the web launcher in a source checkout. Both editions require JavaScript, WebAssembly and ES modules. The 3D railway also needs hardware-accelerated WebGL 2.
 

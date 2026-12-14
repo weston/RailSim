@@ -20,8 +20,18 @@ static void checkMesh(const Model& m){
 #include "CompanyTests.h"
 static void checkShortRides(){
     assert(profile(Series::E7).speed==275 && profile(Series::EH500).speed==110);
+    assert(ridePreset(Series::N700S).cars==16 && ridePreset(Series::E5).cars==10);
+    assert(ridePreset(Series::E6).cars==7 && ridePreset(Series::Jet500).cars==8);
     for(int i=0;i<fleetSize;++i){
-        auto s=preset(Series(i));
+        auto s=ridePreset(Series(i));
+        auto batch=preset(Series(i));
+        if(s.conventional())assert(s==batch);
+        else {
+            assert(s.cars>=6 && s.cars<=16 && s.cars>batch.cars);
+            assert(estimate(s).capacity>estimate(batch).capacity);
+            auto last=carriage(0,s.cars-1,s).point({-s.length(),0,0});
+            assert(std::abs(last.x+s.trainLength())<.001);
+        }
         double freight=s.freight()?estimate(s).capacity:0;
         int metres=std::max(1280,shortRideMetres(s,freight));
         if(s.series==Series::E233)metres=1280;
