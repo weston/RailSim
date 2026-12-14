@@ -7,6 +7,8 @@ export async function rideSpeeds(page, engine) {
     const { Rides } = await import('./rides.js');
     const { rideTrip } = await import('./ride-trip.js');
     const { railGeometry } = await import('./sculpt.js');
+    const { carriageSigns } = await import('./side-boards.js');
+    const { Group, Matrix4, Vector3 } = await import('three');
     const core = await (await import('./core.mjs')).default();
     const { models } = core.catalogue();
     if (core.showModel(models.length) !== null || core.modelPose(0, 0) !== null)
@@ -59,6 +61,50 @@ export async function rideSpeeds(page, engine) {
         offset += (car.parts.length + 1) * 16;
       }
       if (offset !== frames.length || !frames.every(Number.isFinite)) throw Error('Missing poses ' + m.code);
+      // One board batch per train. Exercise both sides and the reversed
+      // cab with deliberately different headings and a floating origin.
+      if (m.family === 0 || m.family === 2) {
+        const train = new Group(),
+          local = [];
+        const coaches = cars.map((car) => ({ ...car, body: new Group() }));
+        const update = carriageSigns(train, coaches, m.code, 'Tokyo', local);
+        if (!update || train.children.length !== 1) throw Error('Missing side boards on ' + m.code);
+        const geom = train.children[0].geometry,
+          pos = geom.attributes.position;
+        const inv = new Matrix4(),
+          p = new Vector3();
+        for (const dx of [0, 35]) {
+          coaches.forEach(({ body }, i) =>
+            body.matrix.makeRotationZ(0.07 * i).setPosition(dx - i * pitch, 4 * i, 0),
+          );
+          update();
+          let seen = 0;
+          for (const car of coaches) {
+            inv.copy(car.body.matrix).invert();
+            const last = seen + 8 * (2 + (car.entries?.length ?? 1));
+            for (; seen < last; seen++) {
+              p.fromBufferAttribute(pos, seen).applyMatrix4(inv);
+              const side = seen % 8 < 4 ? -1 : 1;
+              if (
+                !(
+                  p.x < 0 &&
+                  p.x > -pitch + 0.55 &&
+                  p.z > 1 &&
+                  p.z < 4 &&
+                  Math.abs(p.y - side * car.width * 1.678) < 0.0002
+                )
+              )
+                throw Error('Detached side board on ' + m.code);
+            }
+          }
+          if (seen !== pos.count) throw Error('Unassigned side board on ' + m.code);
+          const version = pos.version;
+          update();
+          if (version !== pos.version) throw Error('Unnecessary upload of parked side boards');
+        }
+        geom.dispose();
+        local.forEach((m) => m.dispose());
+      }
       // Preview a different, possibly unowned train without touching an
       // assembled ride. Cycle the complete roster including both end cars.
       const next = (index + 1) % models.length;
