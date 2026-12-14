@@ -59,6 +59,7 @@ async function compare({ id, progress, reverse, sky }) {
 }
 
 // Independent points in each direction, measured from the departure.
+const requested = process.env.ROUTES?.split(',').map(Number);
 const pairs = [
   [0, 72, 6],
   [1, 35, 14],
@@ -69,6 +70,7 @@ const pairs = [
   [13, 58, 18],
   [20, 61, 3],
   [25, 16, 76],
+  [31, 18, 56],
   [32, 38, 15],
   [33, 18, 53],
   [35, 12, 68],
@@ -77,7 +79,8 @@ const pairs = [
   [39, 7, 53],
   [41, 39, 39],
   [49, 75, 13],
-];
+].filter(([id]) => !requested || requested.includes(id));
+if (requested) assert.equal(pairs.length, requested.length, 'Missing night checkpoint');
 await withGame(
   async (page, check, browser) => {
     if (browser.device === 'desktop') await page.setViewportSize({ width: 1280, height: 720 });

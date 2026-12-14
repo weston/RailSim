@@ -45,16 +45,26 @@ async function inspect({ id, reverse, percent, keys, capture }) {
       register[key] = build;
     });
     register[key] = (plot, ...args) => {
-      const at = plot.at;
-      plot.at = (...offset) => {
-        const frame = at(...offset);
-        frame.x += 25000;
-        return frame;
-      };
+      const { at, moving } = plot;
+      // Leave the stations, wires and track in place. A visible support
+      // cannot stand in for a gondola or a departing train.
+      if (['airportSpur', 'ropeway', 'hanging', 'jet', 'beamTrain', 'flock'].includes(key)) {
+        plot.moving = (frame, create, update) =>
+          moving(frame, create, (node, ...params) => {
+            update(node, ...params);
+            node.position.x += 25000;
+          });
+      } else
+        plot.at = (...offset) => {
+          const frame = at(...offset);
+          frame.x += 25000;
+          return frame;
+        };
       try {
         return build(plot, ...args);
       } finally {
         plot.at = at;
+        plot.moving = moving;
       }
     };
   }

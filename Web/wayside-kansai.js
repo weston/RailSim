@@ -1,5 +1,6 @@
+import { airportSpur } from './wayside-hineno.js';
 import { kyoto } from './wayside-kyoto.js';
-import { block, siding, truss } from './wayside-rail.js';
+import { block, truss } from './wayside-rail.js';
 import { grove, barn } from './wayside-farms.js';
 import { houses } from './wayside-town.js';
 import { palm, boats } from './wayside-coast.js';
@@ -125,57 +126,6 @@ function harukas(p, s, side) {
     if (i < 2) for (let k = -4; k < 5; k++) g.tree(k * len * 0.1, -width * 0.39, 29.11, 4, 1);
   }
 }
-function airportSpur(p, s) {
-  const f = p.centre(s);
-  // Allow the main line to bend back towards the 47 m canopy of
-  // the Hineno branch, including on a saved 1.76 km return trip.
-  const y = (x) => -29 - 0.00233 * (x + 98) ** 2;
-  const z = (x) => -0.54 + (x + 98) * 0.044;
-  for (let x = -98; x < 142; x += 8) {
-    const a = y(x),
-      b = y(x + 8);
-    f.beam(x, a, z(x) - 0.65, x + 8, b, z(x + 8) - 0.65, 9, grey, 1.62);
-    if ((x + 98) % 32 === 0) {
-      f.box(x, a, (z(x) - 2.42) / 2, 3.05, 5, z(x) + 0.4, silver);
-      f.box(x, a, z(x) - 1.39, 4.2, 9.5, 0.96, grey);
-    }
-    for (const d of [-1, 1]) {
-      f.beam(x, a + d * 4.16, z(x) + 0.61, x + 8, b + d * 4.16, z(x + 8) + 0.61, 0.29, cream, 1.29);
-      f.beam(x, a + d * 0.73, z(x) + 0.29, x + 8, b + d * 0.73, z(x + 8) + 0.29, 0.089, iron, 0.18);
-      if ((x + 98) % 24 === 0) {
-        f.box(x, a + 3.72 * d, z(x) + 3.8, 0.19, 0.19, 7.82, iron);
-        f.box(x, a, z(x) + 7.61, 0.25, 7.65, 0.22, iron);
-      }
-    }
-    f.beam(x, a, z(x) + 6.3, x + 8, b, z(x + 8) + 6.3, 0.05, iron);
-  }
-  // Carry the siding out of a covered platform and land the far
-  // end of the viaduct on a tree-lined embankment.
-  const hub = f.offset(-106, y(-98), -0.94);
-  hub.box(0, 0, -0.71, 47, 13.41, 3.07, grey);
-  for (const d of [-1, 1]) hub.box(0, d * 0.73, 0.81, 47, 0.15, 0.24, iron);
-  hub.box(0, 0, 8.62, 47, 14, 0.73, iron);
-  for (const d of [-1, 1]) {
-    hub.box(0, d * 5.37, 1.1, 46, 2.2, 0.71, cream);
-    hub.box(0, d * 5.37, 1.53, 46.1, 2.29, 0.16, 0xe2a938);
-    for (let x = -22; x < 23; x += 7.4) hub.box(x, 5.61 * d, 4.16, 0.35, 0.42, 8.57, iron);
-    hub.box(0, 6.81 * d, 8.06, 47, 0.4, 1.49, cream);
-    hub.box(0, 7.09 * d, 8.19, 47, 0.25, 0.53, blue);
-    hub.box(23.42, d * 4.83, 3.83, 0.69, 1.63, 8.41, silver);
-  }
-  hub.box(23.5, 0, 7.26, 0.97, 13.72, 2.4, blue);
-  hub.box(-23, 0, 1.52, 0.61, 11.3, 2.4, grey);
-  const h = f.offset(142, y(142), -1, -0.84);
-  h.box(22, 0, 3.97, 48, 15, 8.38, grey);
-  h.box(22, 0, 8.33, 48, 16, 1, 0x65753b);
-  for (let i = 0; i < 27; i++) h.tree(p.random() * 29 + 5, p.random() * 12 - 6, 8, 15 + 8 * p.random(), 0);
-  // The blue window band turns away on the Hineno branch. Each car
-  // follows the curve on its own tangent.
-  for (let i = -2; i <= 2; i++) {
-    const x = 8 + i * 16.7;
-    siding(f.offset(x, y(x), z(x) + 0.19, Math.atan(-0.00466 * (x + 98))), 1, blue);
-  }
-}
 export function citrus(p) {
   // Orchard retaining courses rise away from the rail.
   for (const side of [-1, 1]) {
@@ -226,8 +176,8 @@ export const kansaiAreas = {
   matcha,
   branch(p) {
     houses(p, 1, true);
-    grove(p, -1, 98);
-    for (let i = 0; i < 4; i++) block(p.at(20 + 40 * i, -122, -1), 26, 14, 2 + (i % 2), cream);
+    grove(p, -1, 177);
+    for (let i = 0; i < 4; i++) block(p.at(20 + 40 * i, -184, -1), 26, 14, 2 + (i % 2), cream);
   },
   citrus,
   blueSpan: (p) => truss(p, blue, true),

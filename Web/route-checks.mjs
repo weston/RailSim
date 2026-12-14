@@ -10,6 +10,7 @@ import { rideTrip } from './ride-trip.js';
 import { journeys } from './route-scenery.js';
 import { clearance } from './route-clearance.mjs';
 import { checkReflection } from './route-reversal.mjs';
+import { checkAirportBranch } from './route-branch-checks.mjs';
 import { checkStations } from './route-station-checks.mjs';
 import { waterfront } from './route-water-checks.mjs';
 import { moments } from './route-sights.mjs';
@@ -40,6 +41,7 @@ for (const [name, peak] of peaks) {
 const { models } = core.catalogue();
 const local = wayside(woodland(null), undefined, models);
 checkStations();
+checkAirportBranch();
 const positions = new Set(),
   sequences = new Set();
 let cells = 0,

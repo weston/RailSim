@@ -83,6 +83,12 @@ On Tokyo → Osaka, watch the right-hand window for the [tower north of Kyoto St
 
 On the other side of Tokyo, a shallow bend past the Omiya works opens a view of the steam engine in its brick shelter on the return as well. On the Kofu → Matsumoto ride the line now rounds the moat past the black keep and then the red bridge. See the [castle guide and site plan](https://www.matsumoto-castle.jp/wp/wp-content/themes/m-castle2023/img/info/pamphlet/2026/jp.pdf#page=1).
 
+## A departure at Hineno
+
+On Osaka → Wakayama watch the train on the right. Its red tail lamps turn away on a climbing pair of tracks as the Hanwa line heads into the hills. From the other direction the same curve shows the white nose and blue skirt. [A photograph at Hineno](https://www.uraken.net/rail/station/jrw/line_kansaikuko.html) informed the appearance of the train. The [station guide](https://train.skygrass.net/railway/jrw/st27/hineno.html) explains the actual division of trains. The game condenses the junction into a covered platform and a separate airport service.
+
+Each car follows the two bogie positions on the outside track. A [test of the actual rail and vehicle meshes](../Web/route-branch-checks.mjs) checks the gaps and wheel contact through the bend. The [windscreen test](../Web/route-sight-checks.mjs) hides just the moving train for its comparison. It does the same with the suspended train in Chiba, the jet at Narita, the Yuzawa gondolas, the Kokura monorail and the Kushiro cranes.
+
 ## Mountain and station approaches
 
 Coming out of the Joetsu tunnel, look for two cabins passing above the wires. The lower cabin crosses on the town side and the higher one climbs into the trees. Moving the snow shed farther down the slope gives the return trip a clear view too. See the [Yuzawa Kogen ropeway](https://www.yuzawakogen.com/green/ropeway/).

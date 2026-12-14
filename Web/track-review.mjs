@@ -19,6 +19,7 @@ const track = [
   [22, 43, 50, 'Lake Biwa and the fishing stakes'],
   [26, 40, 49, 'Bentenjima on Lake Hamana'],
   [47, 36, 51, 'Two railways at Hamamatsu'],
+  [31, 21, 37, 'The airport express peels away at Hineno'],
   [41, 44.5, 47, 'Nabeshima on the open span at Seto'],
   [3, 85, 88, 'The lines spread apart before the platform'],
 ];
