@@ -1,3 +1,4 @@
+import { lit } from './wayside-light.js';
 const navy = 0x1d394d,
   steel = 0x6c7b84,
   pearl = 0xd5dbd9,
@@ -19,7 +20,7 @@ export function towpath(p) {
     f.tree(0, side * 12.14, 0.54, 5 + p.random() * 5, 1);
     if (j % 4 === 0) {
       f.drum(0, -side * 2.64, 2.44, 0.1, 5.12, steel);
-      f.oval(0, -side * 2.64, 5.14, 0.34, 0.34, 0.43, pearl);
+      f.oval(0, -side * 2.64, 5.14, 0.34, 0.34, 0.43, lit(pearl, 2.27, 0xffdc93));
     }
     if (j % 2) f.oval(0, side * 4.61, 0.3, 4.56, 2.94, 2.2, 0x607530);
   }
@@ -28,7 +29,7 @@ export function towpath(p) {
     const h = 7 + p.random() * 10;
     f.box(0, 0, h * 0.5, 27, 26, h, j % 2 ? 0x9ba7ac : 0xd8cfc1);
     f.box(0, 0, h, 28, 27, 0.65, steel);
-    f.box(0, 0, h * 0.76, 27.2, 26.3, 2, navy);
+    f.box(0, 0, h * 0.76, 27.2, 26.3, 2, j % 3 === 0 ? navy : lit(navy, 0.15, 0xffdb99));
     f.box(3, 1, h + 1.3, 8, 7, 2.8, pearl);
     for (let k = -1; k <= 1; k++) f.box(k * 7.5, 0, 2.3, 6.36, 26.4, 4.7, 0x67787e);
   }
@@ -85,7 +86,7 @@ export function yard(p, side, tracks) {
     const f = p.at(26 + 53 * j, side * 56, -1);
     f.box(0, 0, 5, 47, 27, 10, pearl);
     f.box(0, 0, 10, 49, 29, 0.58, steel);
-    f.box(0, 0, 8.61, 47.18, 27.2, 1.03, navy);
+    f.box(0, 0, 8.61, 47.18, 27.2, 1.03, lit(navy, 0.24, 0xffd390));
     for (let i = -3; i <= 3; i++) f.box(i * 6, 0, 3.44, 4.6, 27.19, 6.96, steel);
   }
 }
@@ -101,6 +102,7 @@ export function gantry(p, s, side) {
   }
   f.box(0, side * 6, 16.1, 6, 6, 2.3, safety);
   f.box(3.7, side * 6, 15, 2.53, 3, 2.6, navy);
+  f.box(3.71, side * 6, 15.22, 2.67, 3.08, 1.21, lit(navy, 0.65, 0xfbe4b7));
   for (const x of [-2, 2]) f.box(x, side * 6, 12, 0.094, 0.25, 7, steel);
   container(f, 0, side * 6, 6.6, 0xd1973c, true);
 }
@@ -119,10 +121,13 @@ export function crane(f) {
     f.box(x * 2, -19, 15.3, 0.1, 0.1, 11.46, steel);
   }
   f.box(0, 8, 22, 7, 9, 6, pearl);
-  f.box(0, 8, 23, 7.1, 9.1, 1.2, navy);
+  f.box(0, 8, 23, 7.1, 9.1, 1.2, lit(navy, 0.55, 0xffd69a));
   f.box(0, -19, 20, 6, 4, 2.1, orange);
   f.box(0, -19, 10, 6.6, 3.4, 0.59, safety);
   f.box(0, 0, 36, 4, 2.6, 0.9, orange);
+  f.box(0, 0, 36.75, 0.63, 0.63, 0.66, lit(orange, 2, 0xff331a));
+  for (const x of [-2.35, 2.35])
+    for (const y of [-29, -11, 6]) f.box(x, y, 19.91, 0.94, 1.16, 0.32, lit(pearl, 1.86, 0xffebbc));
 }
 export function ship(f, ferry = true) {
   const hull = ferry ? pearl : navy;
@@ -130,17 +135,18 @@ export function ship(f, ferry = true) {
   f.oval(15, 0, 0.99, 6, 4, 1.15, hull);
   f.box(0, 0, 0.39, 32.11, 8.07, 0.44, orange);
   f.box(-10, 0, 4, 8, 7.6, 4.1, pearl);
-  f.box(-10, 0, 5.2, 8.22, 7.81, 0.92, navy);
+  f.box(-10, 0, 5.2, 8.22, 7.81, 0.92, lit(navy, 0.36, 0xffcc7e));
   f.box(-12, 0, 7, 2.46, 2.6, 3, orange);
   f.box(-12, 0, 8.6, 2.51, 2.69, 0.36, navy);
   f.drum(-8, 0, 7, 0.134, 6, pearl);
+  f.box(-8, 0, 10.11, 0.45, 0.45, 0.43, lit(pearl, 2.15, 0xffebcb));
   if (ferry) {
     f.box(0, 0, 3.34, 28, 7.85, 2.7, pearl);
-    f.box(0, 0, 3.5, 28.17, 8.05, 1.39, navy);
+    f.box(0, 0, 3.5, 28.17, 8.05, 1.39, lit(navy, 1.14, 0xffcc8e));
     for (let i = -7; i <= 7; i++) f.box(1.8 * i, 0, 3.5, 0.19, 8.12, 1.61, pearl);
     f.box(2, 0, 5, 27, 8.23, 0.49, pearl);
     f.box(9, 0, 6.34, 7, 7.33, 2.31, pearl);
-    f.box(9, 0, 6.47, 7.2, 7.55, 1.24, navy);
+    f.box(9, 0, 6.47, 7.2, 7.55, 1.24, lit(navy, 0.58, 0xffebce));
   } else
     for (let i = 0; i < 3; i++)
       for (let k = -1; k <= 1; k++) container(f, -3 + i * 6.3, k * 2.51, 2.11, boxes[i + 2], false);

@@ -135,6 +135,10 @@ export function akashi(p, s, side) {
   // approach clears both catenaries. The long suspended span points
   // away from the tracks across the strait to Awaji.
   const f = p.centre(s).offset(0, 0, 0, 1.31);
+  // Akashi's on-the-hour rainbow, continuous along the anchor cables.
+  const rainbow = [0xff052b, 0xff6105, 0xffc711, 0x13ef2a, 0x09d4ff, 0x2445ff, 0xb20cf5].map((hue) =>
+    lit(0x74879e, 1.51, hue),
+  );
   const water = p.water(s, side * 94).z - f.z;
   // About a tenth of the span and tower height. Keep the whole
   // catenary below the concrete approach at the shoreline.
@@ -152,8 +156,8 @@ export function akashi(p, s, side) {
     for (const d of [-1, 1]) {
       f.box(a, 8.37 * d, 15.44, 3.54, 3.17, 35.64, 0x72849b);
       f.box(a, d * 8.37, 32.23, 3.76, 3.54, 1.46, 0x8597af);
-      f.box(a - 1.81, 8.36 * d, 15.44, 0.16, 1.53, 35.31, metal);
-      f.drum(a, 8.37 * d, 33.64, 0.48, 1.06, red);
+      f.box(a - 1.81, 8.36 * d, 15.44, 0.16, 1.53, 35.31, lit(metal, 0.32, 0xa4ccfa));
+      f.drum(a, 8.37 * d, 33.64, 0.48, 1.06, lit(red, 1.65, 0xff241d));
     }
     for (const z of [6, 16, 23, 30]) {
       f.box(a, 0, z, 3.38, 17, 1.22, 0x6e7f92);
@@ -170,7 +174,16 @@ export function akashi(p, s, side) {
       const x = apron + (j * span) / 34,
         next = apron + ((j + 1) * span) / 34;
       f.beam(x, y, height(x), next, y, height(next), 1.13, blue);
+      const mid = (x + next) / 2;
+      f.box(mid, y, height(mid) + 0.59, 1.26, 1.33, 1.16, rainbow[Math.floor(j / 5)]);
       f.beam(x, y, height(x), x, y, deck + 1, 0.49, blue);
+    }
+    for (let j = 0; j < 16; j++) {
+      const t = (j + 0.5) / 16;
+      const z = deck + 2.59 + t * (height(apron) - deck - 2);
+      const light = rainbow[Math.floor(((15 - j) * rainbow.length) / 16)];
+      f.box(-12 + (apron + 12) * t, y, z, 1.24, 1.25, 1.16, light);
+      f.box(405 + (apron + span - 405) * t, y, z, 1.24, 1.25, 1.16, light);
     }
     for (let j = 0; j < 99; j++) {
       const x = -96 + 5 * j;
