@@ -2,31 +2,46 @@
 // The detailed area uses signed deltas in metres. Split heights into two
 // linear channels so texture filtering preserves the height at subpixel scale.
 import { sample } from './survey.js';
+import { unzlibSync } from 'fflate';
 const radians = Math.PI / 180;
 const earth = 40075016.686;
 
 export function readHeights(bytes, zoom = 11) {
   if (bytes.byteLength < 12) throw Error('Incomplete mountain data');
   const v = new DataView(bytes);
-  if (v.getUint32(0) !== 0x44524d31) throw Error('Unsupported mountain data');
+  const packed = v.getUint32(0) === 0x44524d32;
+  if (!packed && v.getUint32(0) !== 0x44524d31) throw Error('Unsupported mountain data');
   const x = v.getUint16(4, true),
     y = v.getUint16(6, true),
     width = v.getUint16(8, true),
     height = v.getUint16(10, true);
   if (width < 1 || height < 1 || width * height > 4e6) throw Error('Invalid mountain area');
-  const data = new Uint8Array(width * height * 2);
+  const size = width * height;
+  const residuals = packed ? unzlibSync(new Uint8Array(bytes, 12)) : null;
+  if (packed && residuals.length !== 2 * size) throw Error('Incomplete elevation data');
+  const data = new Uint8Array(size * 2);
   let p = 12,
+    vertical = 0,
     h = 0,
     peak = 0,
     summit = 0;
   for (let i = 0; i < data.length; i += 2) {
-    if (p >= v.byteLength) throw Error('Incomplete mountain data');
-    const code = v.getUint8(p++);
-    if (code === 255) {
-      if (p + 2 > v.byteLength) throw Error('Incomplete elevation sample');
-      h = v.getUint16(p, true);
-      p += 2;
-    } else h += code - 127;
+    if (packed) {
+      // The browser pack stores differences in both directions, with
+      // separate low and high bytes. Undo zigzag and the two differences.
+      const delta = residuals[i / 2] | (residuals[i / 2 + size] << 8);
+      vertical += (delta >>> 1) ^ -(delta & 1);
+      const above = i - 2 * width;
+      h = vertical + (above < 0 ? 0 : data[above] * 256 + data[above + 1]);
+    } else {
+      if (p >= v.byteLength) throw Error('Incomplete mountain data');
+      const code = v.getUint8(p++);
+      if (code === 255) {
+        if (p + 2 > v.byteLength) throw Error('Incomplete elevation sample');
+        h = v.getUint16(p, true);
+        p += 2;
+      } else h += code - 127;
+    }
     if (h < 0 || h > 4800) throw Error('Invalid elevation sample');
     if (h > peak) {
       peak = h;
@@ -35,7 +50,7 @@ export function readHeights(bytes, zoom = 11) {
     data[i] = h >> 8;
     data[i + 1] = h & 255;
   }
-  if (p !== v.byteLength) throw Error('Inconsistent elevation area');
+  if (!packed && p !== v.byteLength) throw Error('Inconsistent elevation area');
   // Sub-pixel centre in the same z7 coordinate frame as the national grid.
   const scale = 2 ** (zoom - 7);
   const apex = [

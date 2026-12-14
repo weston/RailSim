@@ -1,11 +1,13 @@
 // Keep the map independent of the simulation download. Build the small
 // catalogue directly from the exact Wasm binary that will drive the trains.
 import { build } from 'esbuild';
-import { readFile, writeFile } from 'node:fs/promises';
+import { copyFile, readFile, rm, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import start from '../BuildLocal/Web/core.mjs';
 
 const root = resolve('BuildLocal/Web');
+await copyFile('Web/terrain-client.mjs', resolve(root, 'terrain-grid.js'));
+await rm(resolve(root, 'elevation.js'), { force: true });
 const core = await start({ wasmBinary: await readFile(resolve(root, 'core.wasm')) });
 const catalog = JSON.stringify(core.catalogue());
 const result = await build({

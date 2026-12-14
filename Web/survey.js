@@ -1,43 +1,18 @@
-import { tiles } from './elevation.js';
+import { terrainGrid as surveyHeights } from './terrain-grid.js';
 import { winterLine } from './routes.js';
 
 // Terrarium z7, quantized to 12 m with zero reserved for open water.
-// Decode only the tiles crossed by the player's railway.
-const cache = new Map();
+// Keep the source data intact when preparing a rendering texture.
+export function terrainGrid() {
+  return surveyHeights().slice();
+}
+
 export function elevation([lon, lat]) {
   const x = Math.floor(((lon + 180) * 32768) / 360) - 109 * 256;
   const y = Math.floor((1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI) * 16384) - 45 * 256;
   if (x < 0 || x >= 2048 || y < 0 || y >= 2048) return -1;
-  const index = (y >> 8) * 8 + (x >> 8);
-  const height = tile(index)[(y & 255) * 256 + (x & 255)];
+  const height = surveyHeights()[y * 2048 + x];
   return height ? (height - 1) * 12 : -1;
-}
-function tile(index) {
-  if (!cache.has(index)) {
-    const data = new Uint8Array(65536),
-      source = atob(tiles[index]);
-    let j = 0;
-    for (let i = 0; i < source.length; i++) {
-      const b = source.charCodeAt(i);
-      if (b) data[j++] = b;
-      else j += source.charCodeAt(++i);
-    }
-    cache.set(index, data);
-  }
-  return cache.get(index);
-}
-
-// One byte per cell. Hardware bilinear filtering joins neighboring tiles
-// in the background landscape without loading the 3D layer on the map.
-export function terrainGrid() {
-  const pixels = new Uint8Array(2048 * 2048);
-  for (let i = 0; i < tiles.length; i++) {
-    const data = tile(i);
-    for (let row = 0; row < 256; row++) {
-      pixels.set(data.subarray(row * 256, (row + 1) * 256), ((i >> 3) * 256 + row) * 2048 + (i & 7) * 256);
-    }
-  }
-  return pixels;
 }
 const km = (a, b) =>
   111.2 * Math.hypot((a[0] - b[0]) * Math.cos(((a[1] + b[1]) * Math.PI) / 360), a[1] - b[1]);
