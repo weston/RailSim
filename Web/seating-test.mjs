@@ -36,6 +36,44 @@ function checkJaw(g, standing) {
   }
   assert.ok(chin > 0.09 && lips > 0.1 && lips - chin < 0.022, JSON.stringify({ chin, lips }));
 }
+
+// Cast vertically from the packed hand vertices to the upper surface of
+// the trousers (or the other hand). Allow 5 mm for creases in the clothing.
+function lapContact(g, hand, folded) {
+  const { position, region } = g.attributes;
+  const points = [],
+    floor = (i) => (folded ? region.getX(i) === 27 : [20, 21].includes(region.getX(i)));
+  for (let i = 0; i < position.count; i++)
+    if (region.getX(i) === hand) points.push([position.getX(i), position.getY(i), position.getZ(i)]);
+  const faces = g.index.array;
+  let gap = Infinity;
+  for (let i = 0; i < faces.length; i += 3) {
+    const a = faces[i],
+      b = faces[i + 1],
+      c = faces[i + 2];
+    if (!floor(a) || !floor(b) || !floor(c)) continue;
+    const ax = position.getX(a),
+      ay = position.getY(a),
+      az = position.getZ(a);
+    const bx = position.getX(b) - ax,
+      by = position.getY(b) - ay,
+      bz = position.getZ(b) - az;
+    const cx = position.getX(c) - ax,
+      cy = position.getY(c) - ay,
+      cz = position.getZ(c) - az;
+    if (az + Math.max(0, bz, cz) < 0.09) continue;
+    const area = bx * cy - by * cx;
+    if (Math.abs(area) < 1e-12) continue;
+    for (const [x, y, z] of points) {
+      const u = ((x - ax) * cy - (y - ay) * cx) / area;
+      if (u < 0 || u > 1) continue;
+      const v = ((y - ay) * bx - (x - ax) * by) / area;
+      if (v >= 0 && u + v <= 1) gap = Math.min(gap, z - az - u * bz - v * cz);
+    }
+  }
+  assert.ok(Math.abs(gap) < 0.005, JSON.stringify({ hand, folded, gap }));
+}
+
 export function coachChecks(models) {
   const heads = readHeads(binary('Commuters.bin')),
     outfits = readOutfits(binary('Outfits.bin'));
@@ -47,6 +85,10 @@ export function coachChecks(models) {
         const person = traveller(standing, i, rich ? head : null, rich ? outfits[i] : null);
         const box = mesh(person);
         if (rich) checkJaw(person, standing);
+        if (rich && !standing) {
+          lapContact(person, 26, i === 1);
+          lapContact(person, 27, false);
+        }
         assert.ok(box.max.z < (standing ? 1.9 : 1) && box.min.z > (standing ? -0.1 : -0.62));
         assert.ok(
           box.min.x > -0.31 && box.max.x < 0.661 && box.max.y < 0.4 && box.min.y > -0.4,

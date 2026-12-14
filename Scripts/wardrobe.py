@@ -35,6 +35,49 @@ def axis_rotation(a, b):
     return (np.eye(3) + skew + skew @ skew/(1+u.dot(v))) * np.linalg.norm(b)/np.linalg.norm(a)
 
 
+def unit(axis):
+    return axis / np.linalg.norm(axis)
+
+
+def palm_transform(joint, side, sign, wrist, direction, inward, size, curl, fold):
+    """Fit the whole palm. A single wrist axis cannot specify the thumb side."""
+    along = unit(joint(side+'finger-3-1')-wrist)
+    across = joint(side+'finger-2-1') - joint(side+'finger-5-1')
+    across = unit(across-along*along.dot(across))
+    rest = np.column_stack([along, across, sign*np.cross(along, across)])
+    forward = unit(direction)
+    thumb = sign*unit(np.cross(inward, forward))
+    placed = np.stack([forward, thumb, sign*np.cross(forward, thumb)])*size
+
+    def fit(points):
+        # Bring the widely spread fingers of the rest mesh together past
+        # the knuckles. Let them curl a little more when hanging at the side.
+        local = points @ rest
+        reach, lateral, depth = local.T
+        bend = np.clip((reach-.074)/.097, 0, 1)
+        if fold:
+            # Open the thumb out so it can lie alongside the other palm.
+            thumb = np.clip((lateral-.034)/.033, 0, 1)
+            depth -= .033*thumb*thumb*(3.-2.*thumb)
+        lateral += (.006-.335*lateral)*bend
+        depth += curl*bend**2
+        reach -= curl*.68*bend**2
+        return local @ placed
+
+    return fit
+
+
+# Each jacket and pair of trousers has its own thickness. Wrist positions
+# are in metres from the seat cushion. Each pair gives the left then right
+# wrist with its finger direction. The second passenger folds hands in the lap.
+LAP = (
+    ((.213, .104, .215, 1, -.21, -.12), (.256, -.109, .205, 1, .03, -.165)),
+    ((.216, .068, .253, .61, -.77, -.261), (.182, -.082, .209, .66, .75, -.14)),
+    ((.257, .133, .2, 1, -.12, -.161), (.245, -.127, .198, 1, .16, -.148)),
+    ((.173, .081, .219, .91, -.40, -.11), (.246, -.118, .211, 1, .28, -.174)),
+)
+
+
 def posing(index, human, groups, standing):
     def joint(name):
         return human[np.array(groups['joint-'+name])[:, :, 0]].mean(axis=(0, 1))
@@ -44,41 +87,46 @@ def posing(index, human, groups, standing):
     lift = np.array([0, 0, down])
     torso = np.array([-.043, 0, .073]) + lift
     scale = (.621-torso[2]+down)/(joint('neck')[2]-base_hip[2])
-    transforms = [(base_hip, torso, np.diag([1.0, .90, scale]))]
-    phone = index in (0, 3)
+    transforms = [(base_hip, torso, np.diag([1.0, .90, scale]))] + [None]*12
     for side, sign in [('l-', 1), ('r-', -1)]:
-        shoulder, elbow, wrist, palm, hip, knee, ankle = (joint(side+k) for k in
-            ('shoulder', 'elbow', 'hand', 'hand-3', 'upper-leg', 'knee', 'ankle'))
+        shoulder, elbow, wrist, hip, knee, ankle = (joint(side+k) for k in
+            ('shoulder', 'elbow', 'hand', 'upper-leg', 'knee', 'ankle'))
         root = (shoulder-base_hip) @ transforms[0][2] + torso
-        top = root
         if standing:
             mid = np.array([-.068, .219*sign, .258])+lift
-            end = np.array([.037, .235*sign, .018])+lift
-            tips = end+[.003, .003*sign, -.038]
+            end = np.array([.012, .223*sign, .018])+lift
+            direction = [.13, .035*sign, -1.]
+            inward = [-.28, -sign, 0.]
+            curl = .032
             upper = np.array([-.04, .09*sign, .892])
             lower = np.array([-.015, .098*sign, .484])
             heel = np.array([-.017, .096*sign, .081])
         else:
-            mid = np.array([.008, sign*.181, .258])
-            end = np.array([.234, sign*(.076 if phone else .098), .284 if phone else .192])
-            tips = end+[.03, -.015*sign, .016 if phone else -.005]
+            placement = LAP[index][int(sign == -1)]
+            end, direction = np.array(placement[:3]), placement[3:]
+            mid = np.array([end[0]-.215, sign*.181, .255])
+            inward = [0., (-.05 if index == 1 else -.21)*sign, -1.]
+            curl = (.012, .003, .018, .005)[index]
             upper = np.array([-.046, .085*sign, .085])
             lower = np.array([.346, .085*sign, .066])
             heel = np.array([.324+sign*.029, .096*sign, -.444])
-        for n, (a, b, p, q) in enumerate(((shoulder, elbow, top, mid), (elbow, wrist, mid, end),
-                     (wrist, palm, end, tips), (hip, knee, upper, lower), (knee, ankle, lower, heel),
-                     (ankle, ankle+[1, 0, 0], heel, heel+[1, 0, 0]))):
-            idx = n*2+1+int(sign == -1)
-            while len(transforms) <= idx:
-                transforms.append(None)
-            transforms[idx] = (a, p, axis_rotation(b-a, q-p))
+        slot = 1+int(sign == -1)
+        transforms[slot] = shoulder, root, axis_rotation(elbow-shoulder, mid-root)
+        transforms[slot+2] = elbow, mid, axis_rotation(wrist-elbow, end-mid)
+        transforms[slot+4] = wrist, end, palm_transform(
+            joint, side, sign, wrist, direction, inward, .95 if index%2 else .90, curl,
+            index == 1 and not standing)
+        transforms[slot+6] = hip, upper, axis_rotation(knee-hip, lower-upper)
+        transforms[slot+8] = knee, lower, axis_rotation(ankle-knee, heel-lower)
+        transforms[slot+10] = ankle, heel, np.eye(3)
 
     def pose(points, weights):
         w = np.maximum(weights, 0)
         w /= np.maximum(1e-5, w.sum(axis=1, keepdims=True))
         out = np.zeros_like(points)
         for i, (a, b, rotate) in enumerate(transforms):
-            out += w[:, i:i+1] * ((points-a) @ rotate.T + b)
+            local = rotate(points-a) if callable(rotate) else (points-a) @ rotate.T
+            out += w[:, i:i+1] * (local+b)
         if not standing:
             out[:, 0] = np.maximum(out[:, 0], -.145)
             out[:, 2] = np.where((out[:, 0]<.25) & (out[:, 2]<-.005), -.005, out[:, 2])

@@ -81,10 +81,6 @@ export function traveller(standing = false, style = 0, head, outfit) {
     portrait(m, style, head, skin);
     if (standing) for (let i = 2; i < m.point.length; i += 3) m.point[i] += 0.824;
     outfit(m, standing, skin);
-    if (!standing && (style === 0 || style === 3)) {
-      m.box([0.303, 0, 0.336], [0.009, 0.079, 0.142], 0x232426, 0.003, 0.43, 5);
-      m.box([0.298, 0, 0.337], [0.002, 0.07, 0.124], 0x496278, 0, 0.43, 5);
-    }
     return m.finish();
   }
   const n = 7;
@@ -139,7 +135,6 @@ export function traveller(standing = false, style = 0, head, outfit) {
       dress,
       region,
     );
-    const phone = (style === 0 || style === 3) && !standing;
     if (standing) {
       m.loft(
         [
@@ -154,30 +149,29 @@ export function traveller(standing = false, style = 0, head, outfit) {
       );
       m.shell([0.033, y * 1.16, -0.092], [0.039, 0.026, 0.082], skin, s < 0 ? 11 : 12, n);
     } else {
-      // Elbow to cuff, resting on the lap or reading a phone.
-      const h = phone ? 0.318 : 0.204;
+      // Preserve the seated silhouette as the coach moves away. One
+      // passenger folds their hands, the others rest them on their knees.
+      const folded = style === 1;
+      const wrist = folded ? 0.19 : 0.222 + s * 0.012;
+      const h = folded && s > 0 ? 0.232 : 0.196;
       m.loft(
         [
-          [0.206, 0.03, y, 0.039, 0.043, 0.68],
-          [0.229, 0.057, y, 0.057, 0.051, 0.76],
-          [0.241 + (h - 0.2) * 0.43, 0.134, y * 0.82, 0.057, 0.048],
-          [0.251 + (h - 0.2) * 0.72, 0.188, y * 0.67, 0.043, 0.043],
-          [0.267 + (h - 0.2) * 0.74, 0.216, y * 0.52, 0.037, 0.037],
+          [0.241, 0.026, y, 0.04, 0.043, 0.74],
+          [0.231, 0.057, y, 0.055, 0.05, 0.81],
+          [0.22, 0.124, y * 0.79, 0.055, 0.048],
+          [0.215, wrist - 0.033, y * 0.65, 0.044, 0.044],
+          [h, wrist, s * (folded ? 0.067 : 0.109), 0.037, 0.038],
         ],
         n,
         dress,
         1,
         (p, c, si, i) => {
-          p[2] -= c * 0.031;
-          if (!phone) p[2] -= i * 0.016;
+          p[0] -= c * (i < 2 ? 0.026 : 0.034);
+          p[2] -= c * 0.038;
         },
       );
-      m.shell([0.241, y * 0.323, h], [0.055, 0.045, 0.023], skin, 5, n);
+      m.shell([wrist + 0.052, s * (folded ? 0.027 : 0.098), h - 0.021], [0.083, 0.046, 0.023], skin, 5, n);
     }
-  }
-  if (!standing && (style === 0 || style === 3)) {
-    m.box([0.278, 0, 0.362], [0.008, 0.078, 0.137], 0x212737, 0.003, 0.45, 5);
-    m.box([0.273, 0, 0.365], [0.003, 0.069, 0.12], 0x668692, 0, 0.45, 5);
   }
 
   if (standing) for (let i = 2; i < m.point.length; i += 3) m.point[i] += 0.825;
@@ -253,6 +247,7 @@ function crowdMaterial(standing, clock, night, atlas, cloth) {
         vPortrait=vec4(uv,region,motion.z);
         if(abs(region-1.)<.1 || abs(region-9.5)<.6) vColor.rgb*=instanceColor;
         else if(region>17.5 && region<23.5) vColor.rgb*=.32+sqrt(instanceColor)*2.2;
+        else if(region>25.5) vColor.rgb*=vec3(.73,.645,.57)*(.84+motion.z*.25);
         else if(abs(region-2.)<.1 || abs(region-3.)<.1 || region>10.5) vColor.rgb*=.84+motion.z*.25;
       `,
         )
@@ -391,7 +386,7 @@ export function passengers(root, faces, standing = false) {
     if (dist > (standing ? 18000 : 9700) || delta.dot(ahead) < -2) return;
     if (dist < 3.05 && Math.hypot(delta.x, delta.y) < (standing ? 0.615 : 0.422)) return false;
     const detail = dist < (high ? 34 : 14);
-    const variant = detail ? key % 4 : 4 + (key % 2);
+    const variant = detail ? key % 4 : key % 4 === 1 ? 5 : 4;
     const group = groups[variant];
     const i = group.count;
     if (i === group.instanceMatrix.count) return;
