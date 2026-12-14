@@ -4,7 +4,7 @@ export const exterior = (view) => view === 3 || view === 4 || view === 6;
 const bound = (n) => Math.max(0.6, Math.min(3.6, n));
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
-export function cameraInput(canvas, current, film, look) {
+export function cameraInput(canvas, current, film, look, invalidate) {
   const fingers = new Map();
   const targets = new Map();
   let lastTap,
@@ -22,6 +22,7 @@ export function cameraInput(canvas, current, film, look) {
     const next = bound(value() * factor);
     targets.set(id, next);
     if (instant) showing = next;
+    invalidate?.();
   }
 
   canvas.addEventListener(

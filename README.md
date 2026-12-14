@@ -8,6 +8,8 @@ Choose **Drive to Yokohama** and tap **Go**. The train will stop at the station 
 
 After the first round trip, pick **Start → Destination → Train**. **Build** opens routes from your stations. A new track includes the station and costs about ¥5 per kilometre. Tokyo to Omiya costs ¥150, and Tokyo to Chiba costs ¥200.
 
+Tap **Train shop → 3D** on any of the 48 trains for a free look. Turn the train with a drag and pinch to zoom. Try **Wheels** on a steam locomotive, or slide along the cars and switch on the night lights.
+
 Each new purchase takes you to the factory. Watch the train come together, drag the slider back to your favourite part, or tap **Skip**. Your train is saved before the cranes start moving. Devices with reduced motion enabled go straight to the ticket.
 
 Your station earns ¥1 a minute, including time away, up to ¥100 between completed rides. The limit applies only to station income. **Settings → Saved games** keeps copies and exports your progress. **Settings → Unlimited money** lets you try free trains and tracks while keeping your earned balance.

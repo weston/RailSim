@@ -9,7 +9,9 @@ export async function rideSpeeds(page, engine) {
     const { railGeometry } = await import('./sculpt.js');
     const core = await (await import('./core.mjs')).default();
     const { models } = core.catalogue();
-    return models.map((m) => {
+    if (core.showModel(models.length) !== null || core.modelPose(0, 0) !== null)
+      throw Error('Unknown train in showroom');
+    return models.map((m, index) => {
       let book = new Rides(models);
       book.unlimited = true;
       if (book.model !== m && !book.buyTrain(m.code)) throw Error(m.code);
@@ -57,6 +59,31 @@ export async function rideSpeeds(page, engine) {
         offset += (car.parts.length + 1) * 16;
       }
       if (offset !== frames.length || !frames.every(Number.isFinite)) throw Error('Missing poses ' + m.code);
+      // Preview a different, possibly unowned train without touching an
+      // assembled ride. Cycle the complete roster including both end cars.
+      const next = (index + 1) % models.length;
+      const display = core.showModel(next);
+      const expected = models[next];
+      const base = core.modelPose(0, 0).slice();
+      const rolled = core.modelPose(0.25, 0).slice();
+      const open = core.modelPose(0.25, 1).slice();
+      const count = display.cars.reduce((sum, c) => sum + c.parts.length + 1, 0);
+      if (
+        display.cars.length !== expected.rideCars ||
+        Math.abs(display.length + 0.55 - (display.body + 0.55) * expected.rideCars) > 0.001 ||
+        (expected.family === 0 && !display.cars[0].trucks?.length) ||
+        display.cars.slice(1).some((c) => c.trucks) ||
+        base.length !== count * 16 ||
+        base.every((v, i) => v === rolled[i]) ||
+        rolled.every((v, i) => v === open[i]) ||
+        !open.every(Number.isFinite) ||
+        core.modelPose(Infinity, 0) !== null
+      )
+        throw Error('Invalid showroom assembly for ' + expected.code);
+      core.showModel(-1);
+      const after = core.pose(0);
+      if (core.modelPose(0, 0) || after.length !== frames.length || !after.every((v, i) => v === frames[i]))
+        throw Error('Showroom changed a parked ' + m.code);
       const hauled = (m.freight && m.code !== 'M250') || m.code === 'Stars' || m.family === 1;
       if (cars.at(-1).parts.length !== (hauled ? 4 : 5))
         throw Error('Unexpected equipment on the final wagon of ' + m.code);
@@ -100,6 +127,6 @@ export async function rideSpeeds(page, engine) {
   }
   console.log(
     engine,
-    'all 48 formations, speed limits, distance integration, resume and station stops passed',
+    'all 48 formations, independent showroom poses, speed limits, distance integration, resume and station stops passed',
   );
 }

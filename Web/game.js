@@ -25,9 +25,16 @@ const notice = (text) => {
   $('notice').textContent = text;
 };
 
-async function loadEngine() {
-  const { default: start } = await import('./core.mjs');
-  return start({ locateFile: file });
+let engineReady;
+function loadEngine() {
+  // A first look in the shop can warm the same simulation used later by
+  // a departure. A failed or interrupted initial download is retryable.
+  return (engineReady ??= import('./core.mjs')
+    .then(({ default: start }) => start({ locateFile: file }))
+    .catch((error) => {
+      engineReady = null;
+      throw error;
+    }));
 }
 async function play() {
   importPreferences();
@@ -65,7 +72,7 @@ async function play() {
     opening = false,
     onMap = true;
   const japan = rides
-    ? createJourneys(catalog, enter, notice, sound)
+    ? createJourneys(catalog, enter, notice, sound, loadEngine, () => inverted)
     : company.createJapan(catalog, enter, notice, midori);
   const brakes = challenges?.stoppingDesk(
     $('ui'),

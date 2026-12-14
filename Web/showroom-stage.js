@@ -1,0 +1,312 @@
+// A stationary inspection track. Build only the train, rail section and
+// light rig. The ride renderer, terrain and timetable stay asleep.
+import * as T from 'three';
+import { coachBatches } from './coach.js';
+import { railGeometry } from './sculpt.js';
+import { commuterSigns } from './commuter.js';
+import { rollingStock } from './finish.js';
+
+// Long diffusers trace the curvature of the bodywork. The environment is
+// for specular and indirect light only. It never sits behind the train.
+function studioLight() {
+  const w = 512,
+    h = 256;
+  const data = new Uint16Array(w * h * 4);
+  for (let j = 0; j < h; j++) {
+    const pitch = Math.PI * ((j + 0.5) / h - 0.5);
+    for (let i = 0; i < w; i++) {
+      const azimuth = (Math.PI * 2 * (i + 0.5)) / w;
+      const y = Math.sin(pitch);
+      const x = Math.cos(pitch) * Math.sin(azimuth);
+      const z = Math.cos(pitch) * Math.cos(azimuth);
+      const soft = 0.095 + 0.37 * Math.max(0, y) + 0.13 * Math.max(0, -y);
+      const panel = y > 0.19 && y < 0.62 && Math.abs(z) > 0.49 && Math.abs(x % 0.28) > 0.019;
+      const strip = y > 0.849 && Math.abs(x) > 0.095 && Math.abs(x) < 0.19;
+      const side = y > -0.03 && y < 0.073 && z < -0.65;
+      const fill = panel ? 2.95 : strip ? 7.9 : side ? 1.84 : 0;
+      const n = (j * w + i) * 4;
+      data[n] = T.DataUtils.toHalfFloat(soft + fill * (z < 0 ? 0.931 : 1.06));
+      data[n + 1] = T.DataUtils.toHalfFloat(soft + fill);
+      data[n + 2] = T.DataUtils.toHalfFloat(soft * 1.08 + fill * (z < 0 ? 1.12 : 0.916));
+      data[n + 3] = T.DataUtils.toHalfFloat(1);
+    }
+  }
+  const map = new T.DataTexture(data, w, h, T.RGBAFormat, T.HalfFloatType);
+  map.mapping = T.EquirectangularReflectionMapping;
+  map.colorSpace = T.LinearSRGBColorSpace;
+  map.minFilter = map.magFilter = T.LinearFilter;
+  map.needsUpdate = true;
+  return map;
+}
+
+function floorFinish() {
+  const floor = new T.MeshStandardMaterial({ color: 0x9baeb5, metalness: 0.12, roughness: 0.69 });
+  floor.onBeforeCompile = (shader) => {
+    shader.vertexShader =
+      'varying vec2 vSite;\n' +
+      shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvSite=position.xy;');
+    shader.fragmentShader =
+      'varying vec2 vSite;\n' +
+      shader.fragmentShader.replace(
+        '#include <color_fragment>',
+        `
+      #include <color_fragment>
+      // Inlaid edge strips, concrete panel joints and a darker track bed.
+      vec2 tile=abs(fract(vSite/3.5+.5)-.5)*3.5;
+      float joint=min(tile.x,tile.y);
+      float width=max(.002,fwidth(joint));
+      float seam=1.-smoothstep(.005,.005+width,joint);
+      float d=abs(vSite.y);
+      float stripe=1.-smoothstep(.027,.027+fwidth(d),abs(d-2.069));
+      diffuseColor.rgb*=1.-.18*seam/(1.+width*12.);
+      diffuseColor.rgb*=.36+.64*smoothstep(1.256,1.314,d);
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.72,.82,.8),stripe*.74);
+      diffuseColor.rgb*=.78+.22*smoothstep(1.,3.5,d);
+    `,
+      );
+  };
+  return floor;
+}
+
+// Inspect one side of a covered bogie. Clip the shell alone, keeping the
+// opposite skirt intact behind the moving axles and suspension. A shared
+// material on a coach further down the train must never acquire this cut.
+function wheelHatch(shell, inset, trash) {
+  const outside = new T.Plane(new T.Vector3(0, 0, -1), 0.08);
+  const planes = [
+    outside,
+    new T.Plane(new T.Vector3(0, 1, 0), -1.127),
+    new T.Plane(new T.Vector3(1, 0, 0), inset - 2.106),
+    new T.Plane(new T.Vector3(-1, 0, 0), -inset - 2.106),
+  ];
+  const body = shell.children.filter((part) => part.isMesh && !part.material.transparent);
+  const panels = body.map((part) => {
+    const original = part.material;
+    const cut = original.clone();
+    cut.onBeforeCompile = original.onBeforeCompile;
+    cut.customProgramCacheKey = original.customProgramCacheKey;
+    cut.clipIntersection = true;
+    cut.clippingPlanes = planes;
+    trash.add(cut);
+    return { part, original, cut };
+  });
+  return (open, across) => {
+    outside.normal.z = across < 0 ? -1 : 1;
+    for (const { part, original, cut } of panels) part.material = open ? cut : original;
+  };
+}
+
+export function displayTrack(canvas, core, index, entry, destination) {
+  const gl = canvas.getContext('webgl2', {
+    antialias: true,
+    alpha: false,
+    powerPreference: 'high-performance',
+  });
+  if (!gl) throw Error('3D requires WebGL 2');
+  const renderer = new T.WebGLRenderer({ canvas, context: gl, antialias: true });
+  const scene = new T.Scene(),
+    track = new T.Group();
+  scene.add(track);
+  track.rotation.x = -Math.PI / 2;
+  const camera = new T.PerspectiveCamera(40, 1, 0.051, 610);
+  const stock = rollingStock(renderer, scene);
+  const sun = new T.DirectionalLight(0xfff3dd, 2.336);
+  const rim = new T.DirectionalLight(0xcae6ff, 1.32);
+  const trash = new Set();
+  let batches;
+  function discard() {
+    core.showModel(-1);
+    batches?.dispose();
+    scene.traverse((obj) => {
+      if (obj.isMesh) trash.add(obj.geometry);
+      if (obj.isInstancedMesh) trash.add(obj);
+    });
+    for (const item of trash) item.dispose();
+    sun.shadow.dispose();
+    stock.dispose();
+    renderer.dispose();
+    // This renderer owns a short-lived canvas. Release its context even
+    // when browsing the entire fleet on a low-memory phone.
+    renderer.forceContextLoss();
+  }
+  try {
+    const data = core.showModel(index);
+    if (!data?.cars?.length) throw Error('Unknown train');
+    const { cars, length, nose, body, spacing, inset } = data;
+    const mobile = matchMedia('(pointer:coarse)').matches;
+    const sky = studioLight();
+    trash.add(sky);
+    scene.environment = sky;
+    scene.environmentIntensity = 0.907;
+    scene.background = new T.Color(0xd6e4eb);
+    scene.fog = new T.Fog(scene.background, 32, 118);
+    renderer.toneMapping = T.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.04;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = T.PCFShadowMap;
+    renderer.shadowMap.autoUpdate = false;
+    sun.castShadow = true;
+    const resolution = mobile ? 1024 : 2048;
+    sun.shadow.mapSize.set(resolution, resolution);
+    sun.shadow.normalBias = 0.024;
+    sun.shadow.bias = -0.00014;
+    sun.shadow.radius = 2.45;
+    rim.position.set(-3, 7, -9);
+    scene.add(sun, sun.target, rim);
+    const floor = new T.Mesh(new T.PlaneGeometry(1300, 1100), floorFinish());
+    floor.position.z = -0.281;
+    floor.receiveShadow = true;
+    track.add(floor);
+    trash.add(floor.material);
+
+    const series = entry.code;
+    const steam = entry.family === 1;
+    const materials = data.surfaces.map((s) => {
+      if (series === 'E233' && s.name === 'Ribbon') s.rgb = 0x18723e;
+      if (series === 'E233' && s.name === 'Paint') s.rgb = 0xf2771d;
+      let m;
+      if (['Paint', 'Ribbon', 'Body', 'Fabric', 'Glass', 'Zinc'].includes(s.name)) m = stock.finish(s, steam);
+      else {
+        m = new T.MeshStandardMaterial({
+          name: s.name,
+          color: s.rgb,
+          metalness: s.metal,
+          roughness: s.rough,
+          side: T.DoubleSide,
+          emissive: s.rgb,
+          emissiveIntensity: s.glow,
+        });
+        if (s.name === 'Linen' || s.name === 'Carpet') m = stock.saloon(m, series, body);
+      }
+      trash.add(m);
+      return m;
+    });
+    const shape = (parts) => {
+      const g = new T.Group();
+      for (const p of parts) {
+        const m = materials[p.id],
+          item = new T.Mesh(railGeometry(p), m);
+        item.castShadow = !m.transparent;
+        item.receiveShadow = true;
+        g.add(item);
+      }
+      return g;
+    };
+    track.add(shape(data.rail));
+    // Rolling test. Only instance the sleepers and clips near the eye.
+    const bed = new T.Group();
+    const template = new T.Matrix4();
+    const ties = (parts, repeats) => {
+      for (const p of parts) {
+        const m = new T.InstancedMesh(railGeometry(p), materials[p.id], 2 * repeats + 1);
+        for (let i = -repeats; i <= repeats; i++)
+          m.setMatrixAt(i + repeats, template.makeTranslation(i * spacing, 0, 0));
+        m.receiveShadow = true;
+        bed.add(m);
+      }
+    };
+    ties(core.world('sleeper', 0, 0), 126);
+    ties(data.clip, 25);
+    track.add(bed);
+    const train = new T.Group(),
+      nodes = [],
+      coaches = [];
+    track.add(train);
+    batches = coachBatches(train, shape, false);
+    for (const [i, car] of cars.entries()) {
+      const shell = batches.piece(car.body, i);
+      train.add(shell);
+      nodes.push(shell);
+      if (car.trucks) shell.add(shape(car.trucks));
+      coaches.push({ body: shell, length: body });
+      stock.contact(shell, body);
+      for (const part of car.parts) {
+        const piece = batches.piece(part, i, shell);
+        shell.add(piece);
+        nodes.push(piece);
+      }
+    }
+    if (cars[0].sign) {
+      const signs = [];
+      commuterSigns(coaches, series, destination, signs, cars[0].sign);
+      for (const item of signs) trash.add(item);
+    }
+    for (const obj of nodes) obj.matrixAutoUpdate = false;
+    batches.finish();
+    const hatch = cars[0].trucks && wheelHatch(coaches[0].body, inset, trash);
+    renderer.localClippingEnabled = !!hatch;
+    let lastDistance, lastDoor, lastX, night;
+    function draw({ x, z, distance, door, azimuth, elevation, zoom, radius, dark, span, wheels }) {
+      const w = canvas.clientWidth,
+        h = canvas.clientHeight;
+      if (!w || !h) return;
+      const dpr = Math.min(devicePixelRatio, 2, Math.sqrt((mobile ? 1.68e6 : 3e6) / (w * h)));
+      if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+        renderer.setPixelRatio(dpr);
+        renderer.setSize(w, h, false);
+      }
+      if (dark !== night) {
+        night = dark;
+        stock.capture(true, 0, null, { shift: { sky: night ? 2 : 0 } });
+        scene.environmentIntensity = dark ? 0.133 : 0.907;
+        sun.intensity = dark ? 0.45 : 2.336;
+        rim.intensity = dark ? 0.646 : 1.32;
+        scene.background.setHex(dark ? 0x132b40 : 0xd6e4eb);
+        scene.fog.color.copy(scene.background);
+      }
+      if (lastDistance !== distance || lastDoor !== door) {
+        const frames = core.modelPose(distance, door);
+        if (frames?.length !== nodes.length * 16) throw Error('Train pose changed during inspection');
+        for (let i = 0; i < nodes.length; i++) {
+          nodes[i].matrix.fromArray(frames, i * 16);
+          nodes[i].matrixWorldNeedsUpdate = true;
+        }
+        lastDistance = distance;
+        lastDoor = door;
+        batches.update();
+        renderer.shadowMap.needsUpdate = true;
+      }
+      const size = Math.min(25, Math.max(12, span * 0.74));
+      if (x !== lastX || sun.shadow.camera.right !== size) {
+        sun.target.position.x = lastX = x;
+        sun.position.set(x + 14, 29, 16);
+        Object.assign(sun.shadow.camera, {
+          left: -size,
+          right: size,
+          bottom: -size,
+          top: size,
+          near: 1,
+          far: 95,
+        });
+        sun.shadow.camera.updateProjectionMatrix();
+        renderer.shadowMap.needsUpdate = true;
+      }
+      bed.position.x = spacing * Math.round((x - distance) / spacing) + distance;
+      camera.aspect = w / h;
+      const tall = T.MathUtils.smoothstep(h / w, 1.12, 1.96);
+      const compact = 1 - T.MathUtils.smoothstep(h, 340, 605);
+      elevation += tall * 0.07;
+      const reach = radius * Math.cos(elevation);
+      const forward = x + reach * Math.cos(azimuth),
+        across = reach * Math.sin(azimuth);
+      const eye = z + radius * Math.sin(elevation);
+      // Stay above the roof as an orbit crosses the train centreline.
+      const clear =
+        1 - T.MathUtils.smoothstep(Math.hypot(across, Math.max(0, forward, -length - forward)), 1.64, 3.92);
+      camera.position.set(forward, Math.max(eye, 0.42 + 5.49 * clear), -across);
+      camera.lookAt(x, z, 0);
+      hatch?.(wheels, across);
+      // Leave the dock below the axles, even on short landscape phones.
+      const fit = Math.max(span / camera.aspect, wheels ? 4.48 : 6.32) * (1 + 0.201 * compact - 0.121 * tall);
+      camera.fov = T.MathUtils.radToDeg(2 * Math.atan(fit / (2 * zoom * radius)));
+      camera.updateProjectionMatrix();
+      camera.projectionMatrix.elements[9] = -0.185 * compact - 0.056 * tall;
+      camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+      renderer.render(scene, camera);
+    }
+    return { length, nose, body, steam, inset, draw, discard };
+  } catch (e) {
+    discard();
+    throw e;
+  }
+}
