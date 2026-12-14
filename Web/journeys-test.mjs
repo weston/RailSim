@@ -139,14 +139,16 @@ async function journeys(browser, url, engine, full) {
     assert.equal(await inset.count(), 1);
     await drive('dismiss');
     const skies = ['Sunny', 'Sunset', 'Night', 'Rain', 'Fog', 'Snow'];
+    const initial = (await read()).lines[0].trip.sky;
+    assert.equal(await page.locator('.rr-sky').getAttribute('aria-label'), 'Weather, ' + skies[initial]);
     await drive('weather');
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('.rr-shade').count(), 0);
-    for (let i = 1; i < skies.length; ++i) {
+    for (let i = 0; i < skies.length; ++i) {
       await drive('weather');
       const tiles = page.locator('.rr-skies button');
       assert.equal(await tiles.count(), skies.length);
-      assert.equal(await tiles.nth(i - 1).getAttribute('aria-pressed'), 'true');
+      assert.equal(await tiles.nth(i === 0 ? initial : i - 1).getAttribute('aria-pressed'), 'true');
       if (i === 1) {
         await page.waitForFunction(() =>
           [...document.querySelectorAll('.rr-skies img')].every((el) => el.naturalWidth > 0),
@@ -157,6 +159,7 @@ async function journeys(browser, url, engine, full) {
       assert.equal(await page.locator('.rr-sky').getAttribute('aria-label'), 'Weather, ' + skies[i]);
       const weather = await read();
       assert.equal(weather.sky, i);
+      assert.equal(weather.lines[0].trip.sky, i);
       assert.ok(weather.lines[0].trip.running);
       await page.waitForTimeout(180);
     }
@@ -201,6 +204,9 @@ async function journeys(browser, url, engine, full) {
       if (i === 3) break;
       await drive('continue');
       await page.locator('#loading').waitFor({ state: 'hidden' });
+      const nextSky = (await read()).lines[0].trip.sky;
+      assert.notEqual(nextSky, after.sky);
+      assert.equal(await page.locator('.rr-sky').getAttribute('aria-label'), 'Weather, ' + skies[nextSky]);
       assert.ok((await inset.getAttribute('aria-label')).includes(end + ' to '));
       await drive('journeyPower', 1);
     }

@@ -22,7 +22,7 @@ For testing, turn on **Settings → Unlimited money**. The ∞ in the wallet mea
 
 The little map follows your train. Tap it to see both station names. Tap it again to shrink it. The yellow dot is your destination. **Home** takes you back to the station map and saves your place.
 
-Tap **View**, press **V** or use the right bumper to cycle from **Driver** to **Outside**, **Fly** and back. Tap the weather icon below Pause to choose Sunny, Sunset, Night, Rain, Fog or Snow. The train keeps going as you change cameras or weather. The game remembers your last choice. **Pause** lets you hide the map, take a photo and adjust audio or graphics.
+Tap **View**, press **V** or use the right bumper to cycle from **Driver** to **Outside**, **Fly** and back. Each new ride draws a random sky, skipping the one you just had. Tap the weather icon below Pause to choose Sunny, Sunset, Night, Rain, Fog or Snow. The train keeps going, and the game remembers the weather on each unfinished ride. **Pause** lets you hide the map, take a photo and adjust audio or graphics.
 
 In **Outside** and **Fly**, pinch or scroll over the scenery to zoom. Double-tap to return to the normal view. On a keyboard use **+**, **−** and **0**. Each camera keeps its own zoom for the ride.
 

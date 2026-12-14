@@ -603,8 +603,10 @@ export function createJourneys(catalog, enter, notice, sound) {
   function tick(dt, shift, state) {
     collect();
     if (!shift) return;
-    book.s.sky = shift.sky;
-    if (!shift.done) book.update(shift.trip, state);
+    if (!shift.done && shift.trip) {
+      shift.trip.sky = book.s.sky = shift.sky;
+      book.update(shift.trip, state);
+    }
     if ((sinceSave += dt) > 2) {
       save();
       sinceSave = 0;

@@ -6,7 +6,7 @@ import { profile } from './survey.js';
 // Only the distance between the named stops is compressed. A full survey is
 // selectable before setting out and is retained for an unfinished journey.
 export function rideTrip(book) {
-  const { line: l, model: m, s } = book,
+  const { line: l, model: m } = book,
     r = routes[l.id],
     trip = book.start();
   const km = rideKm(l.id, trip),
@@ -54,7 +54,7 @@ export function rideTrip(book) {
     industry: [0, 0],
     works: [0, 0],
     crowd: m.freight ? 0 : load,
-    sky: s.sky,
+    sky: trip.sky,
     view: trip.view,
     platform: false,
     // Older saves only recorded speed. Keep their previous behaviour.

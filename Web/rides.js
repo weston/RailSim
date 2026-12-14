@@ -119,6 +119,7 @@ function valid(s, models) {
       if (
         !object(p) ||
         typeof p.full !== 'boolean' ||
+        (p.sky !== undefined && (!natural(p.sky) || p.sky >= conditions.length)) ||
         (p.running !== undefined && typeof p.running !== 'boolean') ||
         (p.platform !== undefined && typeof p.platform !== 'boolean') ||
         (p.platform && (p.position !== 0 || p.speed !== 0 || p.running || p.view !== 0)) ||
@@ -282,9 +283,18 @@ export class Rides {
   }
   // Each line keeps its place. A child can leave, try another one, even
   // swap trains and carry on towards the original destination.
-  start() {
+  start(random = Math.random) {
     const l = this.line;
-    const p = l.trip ?? { position: 0, speed: 0, view: 1, full: this.s.full };
+    let p = l.trip;
+    if (!p) {
+      // The first trip can start under any sky. On later departures pick
+      // uniformly from the others, so a round trip always has variety.
+      const previous = this.s.lines.some((line) => line.rides || line.trip || line.back) ? this.s.sky : null;
+      const options = conditions.map((_, i) => i).filter((i) => i !== previous);
+      const sky = options[Math.floor(random() * options.length)];
+      p = { position: 0, speed: 0, view: 1, full: this.s.full, sky };
+    }
+    this.s.sky = p.sky;
     if (p.train !== this.s.train) {
       if (!p.full && p.position === 0) {
         delete p.metres;
@@ -347,6 +357,8 @@ export class Rides {
         // Keep every line's position, braking command and purchases.
         for (const trip of s.lines.flatMap((l) => [l.trip, l.back])) {
           if (!trip) continue;
+          // Earlier saves kept a single weather choice for all journeys.
+          trip.sky ??= s.sky;
           if (!rideViews.includes(trip.view)) trip.view = trip.view === 4 ? 3 : 1;
           delete trip.platform;
           delete trip.place;

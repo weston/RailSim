@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { cities, routes } from './routes.js';
 import { alignments, hubs } from './alignments.js';
 import { rideTrip } from './ride-trip.js';
+import { conditions } from './weather.js';
 import { cameraLocation, mercator } from './geography.js';
 import { Rides, distanceOf, rideKm, endpoints, passiveLimit, minute, fare, trackPrice } from './rides.js';
 
@@ -43,6 +44,24 @@ export function checkRides(models) {
     game = new Rides(models, origin),
     other = new Rides(models);
   let now = origin;
+  const skies = conditions.map((_, i) => i);
+  for (const sky of skies) {
+    const runs = new Set();
+    for (let i = 0; i < skies.length - 1; i++) {
+      const railway = new Rides(models, origin);
+      const ticket = railway.start(() => (sky + 0.5) / skies.length);
+      assert.equal(ticket.sky, sky);
+      assert.equal(rideTrip(railway).sky, sky);
+      assert.equal(
+        railway.start(() => assert.fail('Resume must not roll weather')),
+        ticket,
+      );
+      railway.update(ticket, { position: rideKm(1, ticket) * 1000, speed: 0 });
+      assert.equal(railway.finish(ticket, now), fare);
+      runs.add(railway.start(() => (i + 0.5) / (skies.length - 1)).sky);
+    }
+    assert.deepEqual(runs, new Set(skies.filter((n) => n !== sky)));
+  }
   const later = (m) => (now += minute * m);
   const check = () => {
     assert.ok(other.read(game.save()));
@@ -145,6 +164,7 @@ export function checkRides(models) {
   early.update(inbound, { position: 51, speed: 10, view: 3, auto: true });
   assert.ok(early.chooseJourney('Tokyo', 'Chiba'));
   const outbound = early.start();
+  assert.notEqual(outbound.sky, inbound.sky);
   assert.equal(outbound.position, 0);
   assert.ok(!early.update(inbound, { position: 400, speed: 87 }));
   early.update(outbound, { position: 810, speed: 0, view: 1, auto: false });
@@ -212,6 +232,7 @@ export function checkRides(models) {
     const old = JSON.parse(game.save());
     const saved = Object.assign(old.lines[1].trip, legacy);
     delete saved.metres;
+    delete saved.sky;
     assert.ok(other.read(JSON.stringify(old)));
     assert.deepEqual(rideTrip(other).trip, {
       position: saved.position,
@@ -219,6 +240,7 @@ export function checkRides(models) {
       running: saved.running,
       train: saved.train,
       full: saved.full,
+      sky: old.sky,
       view: legacy.view === 4 ? 3 : 1,
     });
     assert.equal(other.s.cash, old.cash);
@@ -248,6 +270,9 @@ export function checkRides(models) {
     (s) => (s.lines[1].id = 45),
     (s) => (s.lines[1].paid = 1),
     (s) => (s.lines[1].trip.speed = -1),
+    (s) => (s.lines[1].trip.sky = 6),
+    (s) => (s.lines[1].trip.sky = '1'),
+    (s) => (s.lines[1].back = { ...s.lines[1].trip, sky: -1 }),
     (s) => (s.lines[1].trip.metres = 160),
     (s) => (s.lines[1].trip.metres = 6401),
     (s) => (s.lines[1].trip.metres = 32000),
