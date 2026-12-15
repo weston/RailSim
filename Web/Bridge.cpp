@@ -424,7 +424,7 @@ struct Assembly {
     std::map<int,Seating> cabins;
     Seating& places(const Spec& s,int car){
         const auto role=roleOf(s,car);
-        if(shonanGreen(s,car))return cabins[car];
+        if(suburbanGreen(s,car) || chuoToilet(s,car))return cabins[car];
         if(shonanBoxes(s,car) && role==Car::Coach)return cabins[1];
         if(offsetTrailer(s,car))return cabins[car];
         if(rowByCar(s) && role==Car::Coach)return cabins[cabinKey(s,car)];
@@ -490,6 +490,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
     const bool operate=shop && s.hayabusa();
     auto cars=val::array();
     const auto step=s.mini()?mesh(platformStep(),true):val::undefined();
+    const auto swivel=chuo(s) && count>3?mesh(rapidSeat(),true):val::undefined();
     struct Shell {val plain=val::undefined(),powered=val::undefined();};
     Shell boxes,benches;
     std::map<int,val> specials;
@@ -499,7 +500,8 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         const bool collector=collectorOn(s,i);
         const bool vDeck=hikariDeck(s,i);
         const bool dedicated=vDeck || buffetCar(s,i);
-        const bool unique=dedicated || offsetTrailer(s,i) || shonanGreen(s,i);
+        const bool deckSeats=chuo(s) && suburbanGreen(s,i);
+        const bool unique=dedicated || offsetTrailer(s,i) || suburbanGreen(s,i) || chuoToilet(s,i);
         if(dedicated && specials.contains(cabinKey(s,i))){
             cars.set(i,specials.at(cabinKey(s,i)));
             continue;
@@ -523,21 +525,27 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         int index=0;
         for (auto& part:gear){
             // Reuse the JS object so the renderer can instance identical
-            // drivers and crossheads without sharing their moving frames.
-            if(part.kind==Part::Axle || part.kind==Part::Driver || part.kind==Part::Piston){
+            // wheelsets without sharing their moving frames. The two
+            // crossheads have handed drop arms for the union links.
+            if(part.kind==Part::Axle || part.kind==Part::Driver){
                 const auto key=std::tuple{part.kind,part.radius,part.centre};
                 if(!wheelsets.contains(key))wheelsets.emplace(key,mesh(part.mesh(),true));
                 moving.set(index++,wheelsets.at(key));
-            }else moving.set(index++,mesh(part.mesh(),true));
+            }else{
+                auto piece=part.mesh();
+                if(shop && (part.kind==Part::Piston || part.kind==Part::Valve))
+                    pistonRings(piece,part);
+                moving.set(index++,mesh(piece,true));
+            }
         }
         auto& seats=train.places(s,i);
         const bool suite=granClass(s,i) && !factory;
-        const bool fitted=s.tsubame() || s.mini() || s.set500() || s.supreme() || s.kamome() ||
+        const bool fitted=deckSeats || s.tsubame() || s.mini() || s.set500() || s.supreme() || s.kamome() ||
                           (s.hayabusa() && !granClass(s,i));
         const bool chairs=!shop && !s.commuter() && !hasDecks(s,role,i) && !granClass(s,i) && !fitted;
         // Only lift the skirt for the front bogie in the inspection view.
         const bool splitTrucks=factory || (shop && !i && s.bogieInset()>3.2 && !s.steam());
-        Model trucks,arm;
+        Model trucks,arm,cover;
         // Intermediate cars share the entire saloon, bogies and doors.
         // A detachable roof assembly avoids rebuilding those buffers just
         // to change the two cars that collect power on a long train.
@@ -547,7 +555,8 @@ val formation(const Spec& s,Assembly& train,Stage stage){
                                     .trucks=splitTrucks?&trucks:nullptr,.collector=!operate && (sharedCoach || collector),
                                     .oneWay=oneWay,.doors=&doors,.movingHandle=true,
                                     .pantograph=sharedCoach || (firstHikari(s) && collector)?&arm:nullptr,
-                                    .carIndex=i,.separatePanels=true,.animateJunior=shop});
+                                    .carIndex=i,.separatePanels=true,.animateJunior=shop,
+                                    .cylinderCover=shop && s.steam() && !i?&cover:nullptr});
         for(int j=0;j<doorGroups(s,role,i);j++)moving.set(index++,mesh(doors[j],true));
         if(s.mini())moving.set(index++,step);
         if(buffetCar(s,i))moving.set(index++,mesh(buffetPointer(),true));
@@ -561,6 +570,11 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         }
         auto item=object({{"body",mesh(body,true)},{"parts",moving},
                           {"chairs",val(chairs)},{"width",val(s.halfWidth()/1.65)}});
+        if(!cover.meshes.empty()){
+            item.set("jacket",mesh(cover,true));
+            item.set("cylinder",chestCenter);
+            item.set("stroke",int(std::round(1000.*steamLayout(s.series).stroke)));
+        }
         if(!body.lamps.empty()){
             std::vector<float> lamps;
             lamps.reserve(body.lamps.size()*7);
@@ -572,10 +586,16 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         }
         if(!s.locomotive()){
             auto openings=val::array();
-            const int gates=pairedDoors(s,i)?localEntries(s):doorGroups(s,role,i);
+            const int gates=pairedDoors(s,i)?localEntries(s,i):doorGroups(s,role,i);
             for(int j=0;j<gates;j++)openings.set(j,entryCenter(s,role,j,i));
             item.set(pairedDoors(s,i)?"entries":"singleDoors",openings);
             item.set("upperWindows",hasDecks(s,role,i) || s.series==Series::Sunrise);
+            if(deckSeats){
+                item.set("swivel",swivel);
+                item.set("pivot",rapidPivot*s.halfWidth()/1.65);
+                item.set("deckRows",10);
+                item.set("style",0);
+            }
             if(vDeck || (role!=Car::Coach && aftOnly(s,i)))item.set("aftOnly",true);
             if(diningCar(s,i))item.set("restaurant",true);
             if(buffetCar(s,i))item.set("buffet",true);
@@ -593,7 +613,17 @@ val formation(const Spec& s,Assembly& train,Stage stage){
                 wheels.set(n++,part.x);
             item.set("wheels",wheels);
         }
-        if(i==0&&s.steam())item.set("driverRadius",steamLayout(s.series).radius);
+        if(i==0&&s.steam()){
+            item.set("driverRadius",steamLayout(s.series).radius);
+            // The works lifts whole assemblies, so it keeps its normal
+            // chassis nodes. Elsewhere the motion shares one rigid rig.
+            if(!factory){
+                auto start=std::find_if(gear.begin(),gear.end(),[](const Mechanism& p){
+                    return p.kind==Part::CouplingRod;
+                });
+                item.set("rods",object({{"start",val(int(start-gear.begin()))},{"end",val(int(gear.size()))}}));
+            }
+        }
         if(splitTrucks){
             item.set("axles",int(gear.size()));
             item.set("trucks",mesh(trucks,true));
@@ -637,6 +667,12 @@ val formation(const Spec& s,Assembly& train,Stage stage){
                 powered.set("pantograph",mesh(arm,true));
             }else powered=plain;
             item=coach;
+            // Car 2 of T1 has the standby arm. Keep a single-arm roof
+            // ready for cars 7 and 10, sharing the rest of this coach.
+            if(chuo(s) && i==1 && !arm.meshes.empty()){
+                powered=val::global("Object").call<val>("assign",val::object(),plain);
+                powered.set("pantograph",mesh(coachArm(s,6),true));
+            }
         }else if(!arm.meshes.empty())item.set("pantograph",mesh(arm,true));
         if(dedicated)specials.emplace(cabinKey(s,i),item);
         cars.set(i,item);

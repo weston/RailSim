@@ -22,13 +22,19 @@ inline bool offsetTrailer(const Spec& s,int car){return yamanote(s) && car==9;}
 // The base E-01 formation starts at the Atami end. Cars 4 and 5
 // have end saloons above the bogies and two decks between them.
 inline bool shonan(const Spec& s){return s.series==Series::E233 && s.cars==10;}
-inline bool citySet(const Spec& s){return yamanote(s) || shonan(s);}
-inline bool shonanGreen(const Spec& s,int car){return shonan(s) && (car==3 || car==4);}
+// T1 starts at the Tokyo end. Both Green Cars have two-leaf doors.
+inline bool chuo(const Spec& s){return s.series==Series::Chuo && s.cars==12;}
+inline bool citySet(const Spec& s){return yamanote(s) || shonan(s) || chuo(s);}
+inline bool chuoToilet(const Spec& s,int car){return chuo(s) && car==5;}
+inline bool suburbanGreen(const Spec& s,int car){return (shonan(s) || chuo(s)) && (car==3 || car==4);}
 inline bool shonanBoxes(const Spec& s,int car){return shonan(s) && (car<2 || car>=8);}
-inline bool pairedDoors(const Spec& s,int car){return s.commuter() && !shonanGreen(s,car);}
+inline bool pairedDoors(const Spec& s,int car){return s.commuter() && (chuo(s) || !suburbanGreen(s,car));}
 inline constexpr double greenDoor=4.063,greenOpening=.942,greenUpper=2.314,greenLower=.524;
+inline constexpr double rapidDoor=3.207,rapidOpening=1.30;
+inline constexpr double rapidPivot=.903,rapidPitch=.97;
 inline bool standbyArm(const Spec& s,int car){
     if(shonan(s))return car==6;
+    if(chuo(s))return car==1;
     return s.suburban() && (!yamanote(s) || car==5);
 }
 // Full-length N1, J70 and V9 formations. The shorter workshop consists use

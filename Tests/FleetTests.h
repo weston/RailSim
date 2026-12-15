@@ -114,25 +114,62 @@ static void checkValveGear(const std::vector<Mechanism>& gear,int side){
     const auto& rocker=get(Part::ExpansionLink);
     const auto& rod=get(Part::RadiusRod);
     const auto& valve=get(Part::Valve);
+    const auto& unionRod=get(Part::UnionLink);
+    const auto& lever=get(Part::CombinationLever);
+    const auto& piston=get(Part::Piston);
+    const auto& coupling=get(Part::CouplingRod);
+    for(auto part:{piston,valve}){
+        Model head;
+        pistonRings(head,part);
+        checkMesh(head);
+        const bool main=part.kind==Part::Piston;
+        const double y=main?0.:-.107*side;
+        for(auto& [_,shell]:head.meshes)for(auto& v:shell.vertices){
+            assert(std::hypot(v.y-y,v.z)<(main?piston.bore*.5:.105));
+            const double offset=v.x+(main?slideCenter:valveCenter)-chestCenter;
+            assert(std::abs(offset)+(main?piston.crank:.112)<.448);
+        }
+    }
     V bearing=rockerBearing(main.x,main.radius,side);
-    double low=0.,high=-100.;
+    double low=0.,high=-100.,back=0.,front=-100.;
     for(int step=-180;step<=180;step++){
         double distance=main.radius*step*pi/180.;
         auto pin=main.pose(distance).origin;
         pin.y=bearing.y;
         auto a=arm.pose(distance),e=eccentric.pose(distance),b=rocker.pose(distance);
         auto c=rod.pose(distance),v=valve.pose(distance);
+        auto u=unionRod.pose(distance),l=lever.pose(distance),h=piston.pose(distance);
         assert((a.origin-pin).norm()<1e-8);
-        assert((a.point({-.414*main.radius,0,.138*main.radius})-e.origin).norm()<1e-8);
+        assert((a.point({-main.crank,0,eccentricity})-e.origin).norm()<1e-8);
         assert((e.point({eccentric.length,0,0})-b.origin).norm()<1e-8);
         assert((b.point({rockerPin,0,0})-bearing).norm()<1e-8);
-        assert((b.point({rocker.length,0,0})-c.origin).norm()<1e-8);
-        assert((c.point({rod.length,0,0})-v.origin).norm()<1e-8);
-        assert(std::abs(v.origin.z-main.radius-.498)<1e-8);
+        assert((b.point({diePin,0,0})-c.origin).norm()<1e-8);
+        assert((c.point({rod.length,0,0})-l.point({lever.length,0,0})).norm()<1e-8);
+        assert((l.point({leverLow,0,0})-v.origin).norm()<1e-8);
+        assert((u.point({unionRod.length,0,0})-l.origin).norm()<1e-8);
+        assert((crossPin(h.origin,side)-u.origin).norm()<1e-8);
+        assert(std::abs(v.origin.z-main.radius-valveHeight)<1e-8);
+        assert(std::abs(v.origin.x-valveCenter)<.112);
+        // The union link head clears the rear plate at forward dead centre.
+        assert(l.origin.x+.048< -2.727 && h.origin.x< -2.94);
+        assert(l.origin.z>.31 && l.up.norm()>.99);
+        // A common side rod has to meet every driver, including the two
+        // inner bearings on the four-axle machines.
+        auto bar=coupling.pose(distance);
+        int j=0;
+        for(const auto& part:gear)if(part.kind==Part::Driver){
+            auto p=part.pose(distance).point(side<0?V{0,-1.047,-main.crank}:V{main.crank,1.047,0});
+            assert((bar.point({-coupling.length*j/(coupling.bearings-1),0,0})-p).norm()<1e-8);
+            ++j;
+        }
+        assert(j==coupling.bearings);
+        back=std::min(back,h.origin.x);
+        front=std::max(front,h.origin.x);
         low=std::min(low,v.origin.x);
         high=std::max(high,v.origin.x);
     }
-    assert(high-low>.054 && high< -2.93 && low> -3.24);
+    assert(std::abs(front-back-2*main.crank)<1e-8);
+    assert(high-low>.09 && high<valveCenter+.096 && low>valveCenter-.096);
 }
 
 static void checkSteamFace(const Spec& s,const Model& body){
@@ -194,7 +231,7 @@ static void checkDriver(const Spec& s,const Mechanism& part,int index,const Mode
         // Crankpin cap at the exact vertex used by the linkage.
         auto& pins=model.meshes.at(Silver).vertices;
         assert(std::any_of(pins.begin(),pins.end(),[&](const Vertex& v){
-            V pin=k>0?V{part.radius*.414,1.126,0}:V{0,-1.126,-part.radius*.414};
+            V pin=k>0?V{part.crank,1.126,0}:V{0,-1.126,-part.crank};
             return (pin-V{v.x,v.y,v.z}).norm()<1.e-6;
         }));
         // Cross the wheel along the axle. Test daylight through the
@@ -248,7 +285,7 @@ static void checkGear(Spec s){
                     }
                     if(other.kind==Part::Driver && other.x==part.x){
                         double a=part.side<0?rail::pi/2:0.;
-                        double r=part.radius*.414;
+                        double r=part.crank;
                         auto pin=other.pose(distance).point({r*std::cos(a),part.side*1.184,-r*std::sin(a)});
                         crank=(pin-pose.origin).norm()<1e-8;
                     }
@@ -260,6 +297,26 @@ static void checkGear(Spec s){
     if(s.steam()){
         const int counts[]={4,3,3,3,3,3,4};
         assert(drivers==counts[int(s.series)-int(Series::D51)]);
+        constexpr int dimensions[][3]={{1400,550,660},{1750,520,660},{1520,450,610},{1750,500,660},
+                                        {1520,480,610},{1600,470,610},{1250,508,610}};
+        auto sizes=dimensions[int(s.series)-int(Series::D51)];
+        Model cover,cutaway,closed;
+        auto layout=steamLayout(s.series);
+        steamCylinders(closed,layout,nullptr);
+        steamCylinders(cutaway,layout,&cover);
+        checkMesh(closed);checkMesh(cutaway);checkMesh(cover);
+        assert(cover.triangles()+cutaway.triangles()>closed.triangles());
+        int sides=0;
+        for(auto& [_,shell]:cover.meshes)for(auto& v:shell.vertices){
+            assert(v.x> -2.563 && v.x< -1.535 && std::abs(v.y)>1.17);
+            sides|=v.y>0.?1:2;
+        }
+        assert(sides==3);
+        for(auto& p:gear)if(p.kind!=Part::Axle){
+            assert(std::abs(2000*p.radius-sizes[0])<1.e-8);
+            assert(std::abs(1000*p.bore-sizes[1])<1.e-8);
+            assert(std::abs(2000*p.crank-sizes[2])<1.e-8);
+        }
         for(int side:{-1,1})checkValveGear(gear,side);
     }else{
         assert(!drivers);
@@ -276,7 +333,7 @@ static void checkGear(Spec s){
 // Check the winding as well as the normal. A mirrored strip with the old
 // winding looks like a hard reflection seam on half of the windscreen.
 static void checkCommuterFront(){
-    for(auto series:{Series::E233,Series::E235})for(bool rear:{false,true}){
+    for(auto series:{Series::E233,Series::E235,Series::Chuo})for(bool rear:{false,true}){
         auto spec=preset(series);
         Model model;buildNose(model,spec,rear);
         checkMesh(model);
@@ -1451,6 +1508,78 @@ static void checkGrandHikari(){
     assert(estimate(s).capacity==tickets && bulletSeats(s)==tickets);
 }
 
+static void checkChuo(){
+    const auto s=ridePreset(Series::Chuo);
+    assert(chuo(s) && !chuo(preset(s.series)) && estimate(s).capacity==1739);
+    constexpr int seated[]={39,54,54,86,94,48,54,54,54,54,54,39};
+    int places=0,entries=0;
+    for(int i=0;i<s.cars;++i){
+        const auto role=roleOf(s,i);
+        bool split=i==3 || i==4,collector=collectorOn(s,i);
+        assert(collector==(i==1 || i==6 || i==9));
+        assert(hasDecks(s,role,i)==split && pairedDoors(s,i));
+        Model arm,trucks;
+        Seating seats;
+        Doors groups;
+        auto coach=buildCar(s,role,{.seats=&seats,.trucks=&trucks,.collector=collector,.doors=&groups,
+                                    .pantograph=&arm,.carIndex=i});
+        checkMesh(coach);
+        checkRunningGear(s,role,coach,trucks);
+        assert(int(seats.size())==seated[i]);
+        places+=int(seats.size());
+        int upper=0,lower=0;
+        for(auto& seat:seats){
+            const auto p=seat.position;
+            assert(p.x<0 && p.x>-s.length() && std::abs(p.y)<s.halfWidth());
+            if(p.z>2.)upper++;
+            if(p.z<1.4)lower++;
+        }
+        assert(upper==(split?40:0) && lower==(split?38:0));
+        if(collector){
+            bool folded=false;
+            for(const auto& v:arm.meshes.at(Seal).vertices)
+                if(v.x>-7. && v.z>3.9)folded=true;
+            assert(folded==(i==1));
+        }else assert(arm.meshes.empty());
+        for(int j=0;j<(split?2:4);j++){
+            double x=entryCenter(s,role,j,i);
+            for(auto& seat:seats)assert(std::abs(x-seat.position.x)>.74);
+            for(int group=0;group<2;group++){
+                checkMesh(groups[group]);
+                const auto shift=doorPosition(s,1.,group,role,i);
+                bool filled=false;
+                for(const auto& v:groups[group].meshes.at(Glazing).vertices){
+                    if(std::abs(v.x-x)>.66)continue;
+                    filled=true;
+                    assert(std::abs(v.x+shift.x-x)>.65);
+                }
+                assert(filled);
+            }
+            ++entries;
+        }
+    }
+    assert(places==684 && entries==44);
+    // One pair turns while the next rests. Check the swept length against
+    // the adjacent backs, stair handrails and luggage unit. The slight
+    // slide towards the aisle keeps the upholstery off the curved glass.
+    const auto chair=rapidSeat();
+    checkMesh(chair);
+    const double width=s.halfWidth()/1.65;
+    double depth=0.,sweep=0.;
+    for(auto& [_,mesh]:chair.meshes)for(const auto& v:mesh.vertices){
+        depth=std::max(depth,std::abs(double(v.x)));
+        for(int k:{-1,1})for(int i=0;i<=48;i++){
+            const auto f=turntable(0,i/96.);
+            auto p=f.point({v.x,(v.y+k*.269)*width,v.z});
+            const double center=rapidPivot*width-.098*std::abs(f.forward.y);
+            double t=std::max(0.,(greenUpper+.483+v.z-3.08)/1.01);
+            assert(center+std::abs(p.y)<width*(1.65-t*(.417+.102*t*t)-.01));
+            sweep=std::max(sweep,std::abs(p.x));
+        }
+    }
+    assert(sweep+depth<rapidPitch && sweep<.595);
+}
+
 static void checkShonan(){
     const auto s=ridePreset(Series::E233);
     assert(shonan(s) && !shonan(preset(s.series)) && estimate(s).capacity==1412);
@@ -1565,6 +1694,7 @@ static void checkYamanote(){
 
 static void checkRoofGear(){
     checkShonan();
+    checkChuo();
     checkYamanote();
     checkGrandHikari();
     checkFirstHikari();
@@ -1745,7 +1875,7 @@ static void checkFleet(){
     assert(!decode(R"({"version":2,"series":8,"paint":0,"noseCm":1080,"cars":3,"speedKmh":320})",migrated));
     assert(!decode(R"({"version":2,"series":8,"paint":0,"noseCm":240,"cars":3,"speedKmh":320,"extra":1})",migrated));
     const char* cases[]={"Hayabusa","Komachi","Kagayaki","Nozomi","Doctor Yellow","0 series","500 series",
-                         "Double-decker","Yamanote","Chuo","Narita Express","KiHa 40","Sunrise Express",
+                         "Double-decker","Yamanote","Shonan","Narita Express","KiHa 40","Sunrise Express",
         "100 Series Shinkansen","200 Series","700 series","800 series","E8 Series Tsubasa","E3 Series","E2 Series",
         "D51 Degoichi","C62","C11","C57","C58","8620 Class","9600 Class",
         "JNR 103 Series","JNR 201 Series","JR 205 Series","Tokyo Metro 1000 Series Ginza Line","Osaka Metro 400 Series",
@@ -1754,10 +1884,11 @@ static void checkFleet(){
         "Seibu 001 Series Laview","Keisei AE Series Skyliner","JR E261 Series Saphir Odoriko",
         "Seven Stars in Kyushu","Train Suite Shiki-shima","Twilight Express Mizukaze","EF210 Momotaro",
         "EH500 Kintaro","DD51 Diesel Locomotive","M250 Series Super Rail Cargo",
-        "300 Series Nozomi","E1 Max","E956 ALFA-X","500W Nozomi","H5 Hayabusa","N700S-8000 Kamome"};
+        "300 Series Nozomi","E1 Max","E956 ALFA-X","500W Nozomi","H5 Hayabusa","N700S-8000 Kamome",
+        "E233-0 Chuo Rapid"};
     static_assert(sizeof(cases)/sizeof(*cases)==fleetSize);
     Studio gallery;assert(gallery.begin());
-    gallery.next(-1);assert(gallery.game.train.series==Series::Kamome);
+    gallery.next(-1);assert(gallery.game.train.series==Series::Chuo);
     gallery.next(1);assert(gallery.game.train==Spec{});
     std::set<size_t> unique;
     std::array<int,6> families{};
@@ -1935,7 +2066,7 @@ static void checkFleet(){
         std::cout<<s.type().code<<"  "<<s.length()<<" m  design, mesh and ride passed\n";
     }
     assert(unique.size()==fleetSize);
-    assert((families==std::array<int,6>{21,7,8,10,4,4}));
+    assert((families==std::array<int,6>{21,7,9,10,4,4}));
     assert(ai.interpret("Blue C62 with two cars",{}).spec.series==Series::C62);
     for(int n:{87,100,103,200,201,205,285,300,400,500}){
         auto proposal=ai.interpret("go "+std::to_string(n)+" km/h",{});

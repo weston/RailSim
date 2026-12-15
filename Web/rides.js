@@ -29,7 +29,7 @@ export function trackPrice(r) {
 // Saves made before distance pricing have no receipt. Count what was
 // actually spent then, including lines now much cheaper or more expensive.
 const oldPrice = (r) => (r.id === firstLine ? 0 : r.km <= 60 ? 400 : r.km <= 170 ? 500 : 600);
-export const titleOf = (m) => (m.code === firstTrain ? 'E233 Shonan' : m.title.replace(/\s+/g, ' '));
+export const titleOf = (m) => m.title.replace(/\s+/g, ' ');
 export const endpoints = (line) => {
   const r = routes[line.id];
   return line.reverse ? [r.b, r.a] : [r.a, r.b];

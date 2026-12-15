@@ -1,5 +1,5 @@
 #pragma once
-#include "Fleet.h"
+#include "SteamLayout.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -32,9 +32,8 @@ public:
         if(suburban)whistle=.089*level*(tone(440*t)+tone(554.37*t)+.36*tone(880*t));
         if(steam){
             // Four exhaust beats per revolution, with a breathier whistle than the EMUs.
-            constexpr double driverRadius[]={.7,.875,.69,.875,.76,.8,.625};
             int index=int(series)-int(Series::D51);
-            double beat=std::fmod(axle*2/(3.14159265*driverRadius[index]),1.);
+            double beat=std::fmod(axle*2/(3.14159265*steamLayout(series).radius),1.);
             double chuff=std::exp(-beat*5.3)*std::min(1.,speed*1.51);
             double pitch=308-index*11;
             whistle=.096*level*(tone(pitch*t)+.78*tone(1.251*pitch*t)+.63*tone(1.5*pitch*t)+wind*.65);

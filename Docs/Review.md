@@ -2,6 +2,21 @@
 
 ## Fleet and 3D viewer · December 2026
 
+### Steam motion and model switches
+
+I compared the renderer at `8736d68` with rigid batching of the 20 moving links on the same steam meshes. The test ran `DEVICE=phone TRAINS=D51,C11,C62,8620 FRAMES=90 REPEATS=2 node Web/fleet-profile.mjs` on an M4 Mac, at 390 × 844. Both browsers drew the same triangle counts before and after.
+
+| Steam model | Draw calls before → after | Live buffers before → after |
+|---|---:|---:|
+| D51 | 203 → 177 | 556 → 508 |
+| C11 | 200 → 174 | 550 → 502 |
+| C62 | 182 → 156 | 522 → 474 |
+| 8620 | 192 → 166 | 554 → 506 |
+
+The first version of the rig increased the time to switch trains. The renderer now releases the old train's geometry immediately and keeps its materials through the next draw so shared shaders stay linked. In the paired run, the median time to the first draw across the seven switches fell from 331 to 138 ms in Chromium and from 622 to 235 ms in WebKit. Frame rates were similar, around 60 and 58 fps respectively. The first D51 draw in a fresh renderer was slower in that run (845 to 2006 ms and 1544 to 1668 ms). That measurement varied substantially across runs. These are short desktop tests with a phone-sized canvas.
+
+I also compared 12 fixed showroom views of the D51, C11 and 9600, including three crank positions with the cylinders exposed. Each pair of JPEGs differed by less than 0.021 per colour channel on average on a 0–255 scale. The browser test checks the resulting vertex positions against the individual link transforms on both sides of every steam engine.
+
 ### Mini-Shinkansen and Tsubame seat detail
 
 I compared the new seat rendering with `3cdee0e` using `DEVICE=phone TRAINS=E3,E6,E8,800 FRAMES=50 node Web/fleet-profile.mjs`. The outside camera, journey, weather and rider load stayed the same. Each row is a short 390 × 844 Chromium run on an M4 Mac. Both builds averaged 60 fps after warmup. The gain here is less work for the renderer, measured independently of frame rate. Phone size is a viewport setting. Physical phone GPU performance and sustained frame times still need device tests.

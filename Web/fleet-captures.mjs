@@ -41,7 +41,8 @@ const shots = [
   ['500', 34, 56, 'low'],
   ['E4', 17, 56, '-fast'],
   ['E235', -2, 37, 'face'],
-  ['E233', 4, 22, '-city'],
+  ['E233', 1, 45, '-city'],
+  ['Chuo',4,22,'-city'],
   ['E259', 6, 41, 'face'],
   ['KiHa40', 16, 42, 'city', 1],
   ['285', 44, 48, '-cabin', 1],
@@ -160,9 +161,7 @@ else
         core.command('view', 3);
         core.step(0, 0, 0, false, false, 0, 0);
         const state = core.status();
-        // The standard Chuo paint belongs to the company game. The two
-        // starter tickets carry the green/orange stripes and live trip board.
-        state.shift = file === 'E233' ? { ...trip, trip: undefined } : trip;
+        state.shift = trip;
         scene.sync(state);
         const frame = core.pose(0).slice(3, 19);
         const world = (x, y, z) =>

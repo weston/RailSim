@@ -228,7 +228,7 @@ void Journey::change(View target){
     if(target==View::Design){yaw=.28;tilt=.07;}
 }
 bool Journey::sit(int carIndex,int seat,V cushion,double facing){
-    const double lowestSeat=shonanGreen(train,carIndex)?greenLower+.412:1.1;
+    const double lowestSeat=suburbanGreen(train,carIndex)?greenLower+.412:1.1;
     if(!onboard || assist || train.freight() || carIndex<0 || carIndex>=train.cars || seat<0 ||
        !std::isfinite(facing) || !std::isfinite(cushion.norm()) || cushion.x>=0 ||
        cushion.x<=-train.length(carIndex) || std::abs(cushion.y)>=train.halfWidth() ||

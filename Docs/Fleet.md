@@ -18,8 +18,9 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 * Tap **Roof** from the front or back to find the nearest pantograph. Slide along the roof, then tap **Roof** again to centre the view on the equipment. **Side** keeps you on the same car.
 * Zoom in on **Front** on the [0 Series](../Art/Fleet/0.jpg) and the [200 Series](../Art/Fleet/200.jpg). Look below the two pairs of lamps. The blue train has a V-shaped steel rib and two little bolted plates. The green one has a projecting snowplough. Watch the wipers in **Cab** on a rainy ride.
 * **Cab** puts you in the driver's seat. Drag the slider to test the speedometer from zero to the train's top speed. Try the sliding pointer on the 0 Series, the round dial on D51 and the screens on N700S. Drag the view to look around or tap **Cab** again to center the dial. The route display uses the full distance between your selected stops. Your train on the map stays where you left it.
-* **Door** opens the entrance. Tap again to close it. Most commuter and subway cars have four pairs of sliding doors on the platform side. The Ginza Line has three pairs. The E233 Green Cars have a single sliding door at each end.
+* **Door** opens the entrance. Tap again to close it. Most commuter and subway cars have four pairs of sliding doors on the platform side. The Ginza Line has three pairs. Each Shonan Green Car entrance has one sliding door. On the Chuo Rapid a pair of doors opens at the same spot.
 * On the [E233 Shonan](#two-floors-on-the-starter-train), **Inside** takes you into the selected car. **Green Car** jumps to the double-decker. Switch between **Downstairs** and **Upstairs** to see the same row on the other level.
+* On the orange [Chuo Rapid](#turn-the-chuo-seats), tap **Green Car → Turn seats**. Can you see which rows start moving first?
 * On the **E235 Yamanote**, slide to a car, tap **Inside** and drag the slider again to travel down its aisle. Turn to look at the route screens above each door. **Outside** keeps the same car selected.
 * On **E3**, **E6** and **E8**, tap **Inside → Lower blinds**. Turn towards a window and tap **Raise blinds**. **Outside** returns to the same car. Slide from car 11 to 17 to see the other interiors.
 * On the **800 Tsubame** tap **Inside → Turn seats**. Tap **Turn back** for the return trip. Try **Outside**, slide to another car and tap **Inside** to find a new fabric.
@@ -34,12 +35,25 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 * On the **E2** compare car 8 with car 9 using **Side**. In car 8 two rows of seats share each wide window. The Green Car has a window for each row, wider spacing and a single entrance at the back. Tap **Door** to find the green number 9. Try **Roof** on cars 4 and 6 to find the two pantographs.
 * Tap the moon for **Night lights**. Turn the train to see the glow fade as the nose hides the headlamps. The last container wagon on the EF210, EH500 and DD51 carries red reflector discs.
 * **Wheels** runs and pauses the moving parts. On streamlined trains a cutaway shows the wheels behind the outer cover.
-* All 40 self-propelled passenger sets have car numbers and bilingual destination boards. Look for **横浜 / YOKOHAMA** on the outbound shuttle and **東京 / TOKYO** on the way back. On the 285 Sunrise, look above the steps between the two rows of windows. The service names and equipment codes are for the game. You can run any train on any line.
+* On steam engines, **[Pistons](#inside-a-steam-engine)** opens the cylinders. Slide the wheel through a full turn, or tap **Play** to keep it going.
+* All 41 self-propelled passenger sets have car numbers and bilingual destination boards. Look for **横浜 / YOKOHAMA** on the outbound shuttle and **東京 / TOKYO** on the way back. On the 285 Sunrise, look above the steps between the two rows of windows. The service names and equipment codes are for the game. You can run any train on any line.
 * The viewer uses the same vehicle geometry and moving parts as a ride. It loads on demand, on a straight section of track with studio lighting, without loading a route or starting the train.
 
 | E1 Max · Stairs behind the door | D51 · Rods and driving wheels |
 |---|---|
 | ![Open E1 Max entrance with a staircase and a green service cabinet](Captures/Fleet/E1-door.jpg) | ![D51 running gear in Wheels view](Captures/Fleet/D51-wheels.jpg) |
+
+### Inside a steam engine
+
+Open **Train shop → D51 → 3D → Pistons**. Drag the slider to **0°** and then **180°**. Watch the big piston change ends. Can you spot the smaller valve above it moving at a different time?
+
+| Crank forward · 0° | Half a turn later · 180° |
+|---|---|
+| ![D51 piston at the front, with the upper valve slightly forward](Captures/Fleet/D51-front-stroke.jpg) | ![Piston at the back and the lower link pulled towards the wheel](Captures/Fleet/D51-back-stroke.jpg) |
+
+**Play** turns the wheels slowly. Pinch out to see the piston rings or pinch in until you can follow the rod all the way to the second driving axle. Turn the engine around to see why the two sides move a quarter turn apart. Tap **Wheels** to put the covers back on.
+
+The [cylinder dimensions](../Art/SOURCES.md#steam-motion) differ across the fleet. On a D51, C62 or C57 the piston travels 660 mm. The other four engines have a 610 mm stroke. The simulated mechanism uses a fixed setting for steam admission. The cutaway shows the moving steel parts and omits steam flow.
 
 ### Ride the Nozomi in two classes
 
@@ -187,7 +201,17 @@ After the first round trip, try **Train shop → E233 → 3D → Green Car**. Dr
 
 Look for **E-01** by the front window. Cars 1, 2, 9 and 10 have groups of four seats facing each other. Cars 3, 6, 7 and 8 have benches along the walls. The Green Cars have 36 seats upstairs, 34 downstairs and another 20 on the ends. The full formation has 596 seats and room for standing riders. The game draws a sample of riders and leaves the tour empty so you can see the fittings.
 
-The [reference notes](../Art/SOURCES.md#shonan-e-01) link to the original seating plan and photos. Shorter company trains keep the Chuo colours.
+The [reference notes](../Art/SOURCES.md#shonan-e-01) link to the original seating plan and photos. Both the starter and the shorter company version wear the green and orange stripes.
+
+### Turn the Chuo seats
+
+Open **E233-0 Chuo Rapid → 3D → Green Car**. Tap **Turn seats**. Every other pair slides towards the aisle and turns around. The remaining pairs follow. Try **Downstairs** to see the luggage shelf by the stairs. To see the entrance from the platform, tap **Outside → Door**.
+
+| Upstairs · Before | Upstairs · After | At the platform |
+|---|---|---|
+| ![Trays and leaflet pockets along the aisle](Captures/Fleet/Chuo-level.jpg) | ![The same seats facing towards the viewer](Captures/Fleet/Chuo-turn.jpg) | ![Double doors open beside the stairs in car 5](Captures/Fleet/Chuo-door.jpg) |
+
+The [twelve-car T1](../Art/SOURCES.md#chuo-rapid) has 684 seats. Look for the all-orange stripe, the small **T1** on the cab, the spare folded pantograph on car 2 and a pair of doors at each Green Car entrance. Car 4 has 86 seats and a washroom. Car 5 has 94 seats. Both have ten rows upstairs.
 
 ### Spot the odd car on the Yamanote
 
@@ -357,14 +381,14 @@ These are original interpretations adapted to one fictional line. The names belo
 | 6 | [500 Series Kodama](../Art/Fleet/500.jpg) | V9 · Rounded silver taper, single-arm collectors, three seating layouts | [JR West](https://www.jr-odekake.net/railroad/train/500/) |
 | 7 | [E4 Max](../Art/Fleet/E4.jpg) | P20, raised lamp housings and two levels in every car | [E4 photo](https://commons.wikimedia.org/wiki/File:Series-E4-P20.jpg) |
 | 8 | [E235 Yamanote](../Art/Fleet/E235.jpg) | Set 47, 11 cars, [converted trailer](#spot-the-odd-car-on-the-yamanote) and green handgrips | [JR East E235](https://www.jreast.co.jp/train/local/e235.html) |
-| 9 | [E233 Shonan](../Art/Spots/shonan-yokohama.jpg) | [E-01, ten cars and two decks](#two-floors-on-the-starter-train) in rides, [Chuo](../Art/Fleet/E233.jpg) in the company | [JR East E233](https://www.jreast.co.jp/train/local/e233.html) |
+| 9 | [E233 Shonan](../Art/Fleet/E233.jpg) | [E-01, ten cars and two decks](#two-floors-on-the-starter-train) in rides and four cars in the company | [JR East E233](https://www.jreast.co.jp/train/local/e233.html) |
 | 10 | [E259 Narita](../Art/Fleet/E259.jpg) | Raised airport cab, split dark gangway, stacked lights and red roof stripe | [E259 photo](https://commons.wikimedia.org/wiki/File:Series-E259_NE018.jpg) |
 | 11 | [KiHa 40 Local](../Art/Fleet/KiHa40.jpg) | Central cab door, exposed jumper hoses and low diesel motor note | [KiHa 40 photo](https://commons.wikimedia.org/wiki/File:JRE-Kiha40-1005.jpg) |
 | 12 | [285 Sunrise](../Art/Fleet/285.jpg) | Rounded cream cab, rising sun, twin lamp pairs, claret upper storey and sleeping berths | [285 photo](https://commons.wikimedia.org/wiki/File:Series285-0_I2.jpg) |
 
 ### Expanded roster
 
-The six tabs now hold 54 trains, including the existing KiHa 40 in City & local. Numbers in the first column are stable save IDs. Click a name for a rendered preview.
+The six tabs now hold 55 trains, including the existing KiHa 40 in City & local. Numbers in the first column are stable save IDs. Click a name for a rendered preview.
 
 | ID | Shinkansen | Detail |
 | ---: | --- | --- |
@@ -407,6 +431,7 @@ The cast numbers and fittings take cues from [preserved engines at Kyoto](https:
 | 29 | [JR 205 Series](../Art/Fleet/205.jpg) | Steel sides and green belt |
 | 30 | [Tokyo Metro 1000 Ginza](../Art/Fleet/G1000.jpg) | Yellow three-door cars, offset escape door and twin upper lamps |
 | 31 | [Osaka Metro 400](../Art/Fleet/OM400.jpg) | Octagonal rim and four corner light arrays |
+| 54 | [E233-0 Chuo Rapid](../Art/Fleet/Chuo.jpg) | T1 · Twelve cars, twin LCDs, sliding double doors and [180 turning seats](#turn-the-chuo-seats) |
 
 Compare the [Chuo line photo collection](https://commons.wikimedia.org/wiki/Category:JNR_201_(Ch%C5%AB%C5%8D_Rapid_Line)), [Ginza Line](https://travel.watch.impress.co.jp/docs/news/1605748.html) and [Osaka 400 front](https://www.asahi.com/ajw/articles/14796357).
 

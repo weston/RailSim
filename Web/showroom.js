@@ -46,12 +46,21 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
   }
   try {
     stage = displayTrack(canvas, core, models.indexOf(model), model, route);
-    const { length, body, nose, steam, tour } = stage;
+    const { length, body, nose, steam, tour, engine } = stage;
     const { arms } = stage;
     const seats = tour?.motion;
     const joining = ['E5', 'H5', 'E6'].includes(model.code);
     let join;
     const hands = [];
+    if (engine) {
+      frame.insertAdjacentHTML(
+        'beforeend',
+        `<div class="rr-tours rr-engine">${action('pistons', 'Pistons', 'piston', 'Pistons')}${action('revolve', 'Pause', 'pause', 'Pause')}</div>`,
+      );
+    }
+    let revolving = false,
+      cycleStart = 0,
+      degrees = 0;
     if (tour?.junior) {
       canvas.insertAdjacentHTML(
         'afterend',
@@ -66,7 +75,8 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
     if (tour) {
       const jump =
         tour.green >= 0
-          ? action('level', 'Green Car', 'double', 'Green Car')
+          ? action('level', 'Green Car', 'double', 'Green Car') +
+            (seats ? action(seats.id, seats.title, seats.icon, seats.title) : '')
           : tour.meter
             ? action('meter', 'Test dial', 'pilot')
             : seats
@@ -145,6 +155,14 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         joinSlider();
       }
       if (spinning) metres += dt * (steam ? 1.63 : 2.31);
+      if (revolving) {
+        degrees += dt * 54;
+        if (degrees >= 360) {
+          degrees -= 360;
+          cycleStart += Math.PI * 2 * engine.radius;
+        }
+        pistonSlider();
+      }
       const target = Number(open);
       const step = reduce.matches ? 1 : dt * 1.07;
       door += Math.max(-step, Math.min(step, target - door));
@@ -167,10 +185,12 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         door,
         dark,
         wheels: selection === 'wheels',
+        pistons: selection === 'pistons',
         arm: !!arm,
         inside,
         touring: selection === 'tour' || selection === 'meter',
         recess: selection === 'tour' && aisle.recess ? aisle.curve : 0,
+        aisleTurn: selection === 'tour' ? (aisle.curve ?? 0) : 0,
         meter: selection === 'meter',
         speed: inside || selection === 'meter' || (selection === 'tour' && tour.meter) ? speed : 0,
       });
@@ -187,6 +207,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       }
       if (
         (join && !join.paused) ||
+        revolving ||
         spinning ||
         door !== target ||
         motion !== Number(moved) ||
@@ -197,6 +218,8 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         invalidate();
     }
     function position(selection, downstairs) {
+      if (selection === 'pistons')
+        return [engine.x - 0.681, engine.radius + 0.094, -Math.PI / 2, 0.02, 6.55, 3.295];
       if (selection === 'join') return [view.x, 1.205, -Math.PI / 2, 0.143, 7, 10];
       if (selection === 'meter' && tour.junior) {
         const seat = tour.junior;
@@ -248,9 +271,15 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         frame.querySelector('.rr-caption h2').textContent = title;
       }
       selection = id;
+      const section = id === 'pistons';
+      if (engine) {
+        command('pistons').setAttribute('aria-pressed', section);
+        command('revolve').hidden = !section;
+        playCycle(section && !reduce.matches);
+      }
       spinning = id === 'wheels' && (!repeat || !spinning);
       open = id === 'door' && (!repeat || !open);
-      if (id === 'wheels' || id === 'cab' || id === 'tour' || id === 'meter') door = 0;
+      if (id === 'wheels' || id === 'cab' || id === 'tour' || id === 'meter' || section) door = 0;
       if (!repeat || !['wheels', 'door'].includes(id)) {
         [view.x, view.z, view.azimuth, view.elevation, view.radius, view.span] = position(id, downstairs);
         lens.reset();
@@ -290,7 +319,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         b.setAttribute('aria-label', touring || meter ? 'Outside' : tour.title);
         if (seats) {
           const jump = command(seats.id);
-          jump.hidden = !touring && !seats.shortcut;
+          jump.hidden = (!touring && !seats.shortcut) || (seats.deckOnly && !aisle?.hasMotion);
           if (seats.shortcut && (!touring || !aisle.hasMotion)) {
             jump.removeAttribute('aria-pressed');
             jump.innerHTML = icon('coach') + seats.shortcut;
@@ -312,7 +341,18 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
           jump.setAttribute('aria-label', title);
         }
       }
-      frame.classList.toggle('in-cab', inside || id === 'join');
+      frame.classList.toggle('in-cab', inside || id === 'join' || section);
+      if (section) {
+        frame.querySelector('.rr-caption span').textContent = 'Pistons · ' + engine.stroke + ' mm stroke';
+        cursor.max = 360;
+        cursor.setAttribute('aria-label', 'Turn the driving wheels');
+        // The near crank is a quarter of a turn ahead of the far one.
+        degrees = ((metres * 180) / (Math.PI * engine.radius) + 450) % 360;
+        cycleStart = metres - (engine.radius * degrees * Math.PI) / 180;
+        pistonSlider();
+        invalidate();
+        return;
+      }
       if (id === 'join') {
         const duration = stage.joining();
         join = { duration, time: 0, direction: 1, paused: false, both: false };
@@ -340,7 +380,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
             ? 0
             : (-1000 * (view.x + 2)) / (length - 4);
       if (touring) {
-        cursor.value = 0;
+        cursor.value = aisle.initial ?? 0;
         frame.querySelector('.rr-caption span').textContent =
           (aisle.title ?? tour.title) + ' · Car ' + (aisle.car + (tour.firstNumber ?? 1));
         updateTour();
@@ -373,6 +413,23 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       cursor.setAttribute('aria-valuetext', label);
       cursor.nextElementSibling.textContent = label;
       cursor.parentElement.style.setProperty('--speed', n / 10 + '%');
+    }
+    function playCycle(active) {
+      revolving = active;
+      const button = command('revolve');
+      const text = active ? 'Pause' : 'Play';
+      button.setAttribute('aria-label', text);
+      button.innerHTML = icon(active ? 'pause' : 'play') + text;
+    }
+    function pistonSlider() {
+      // The slider wraps at 360°. Keep the pilot wheels and sleepers
+      // advancing continuously even though the dial starts over.
+      metres = cycleStart + (engine.radius * degrees * Math.PI) / 180;
+      const angle = Math.round(degrees);
+      cursor.value = angle;
+      cursor.setAttribute('aria-valuetext', angle + ' degrees');
+      cursor.nextElementSibling.textContent = angle + '°';
+      cursor.parentElement.style.setProperty('--speed', angle / 3.6 + '%');
     }
     function updateSpeed() {
       speed = cursor.valueAsNumber;
@@ -408,6 +465,13 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       cursor.setAttribute('aria-valuetext', (aisle.unit ?? tour.unit) + ' ' + (row + 1) + ' of ' + count);
     }
     cursor.oninput = () => {
+      if (selection === 'pistons') {
+        if (revolving) playCycle(false);
+        degrees = cursor.valueAsNumber;
+        pistonSlider();
+        invalidate();
+        return;
+      }
       if (join) {
         join.paused = true;
         join.time = join.duration * (cursor.valueAsNumber / 1000);
@@ -453,7 +517,9 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       button.setAttribute('aria-label', title);
     }
     function actionFor(id) {
-      if (id === 'couple' && join) {
+      if (id === 'revolve' && selection === 'pistons') playCycle(!revolving);
+      else if (id === 'pistons' && selection === 'pistons') preset('front');
+      else if (id === 'couple' && join) {
         join.paused = !join.paused;
         if (!join.paused && (join.time === join.duration || (join.time === 0 && !reduce.matches)))
           effect?.(releaseAir);

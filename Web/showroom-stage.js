@@ -231,6 +231,8 @@ function interiorTour(cars, body, code) {
         return {
           car,
           count: rows,
+          // Open past the luggage rack. Row 1 stays at the start of the slider.
+          initial: kamome ? Math.round(3000 / (rows - 1)) : 0,
           title: kamome
             ? tables
               ? 'Reserved'
@@ -321,27 +323,40 @@ function interiorTour(cars, body, code) {
       },
     };
   }
+  const quick = code === 'Chuo' && cars.length === 12;
   const shonan = code === 'E233' && cars.length === 10;
-  if (shonan || (code === 'E235' && cars.length === 11)) {
+  const commuter = shonan || quick;
+  if (commuter || (code === 'E235' && cars.length === 11)) {
     return {
       title: 'Inside',
       icon: 'coach',
       label: 'Move along the aisle',
       unit: 'Section',
       count: 4,
-      green: shonan ? cars.findIndex((car) => car.upperWindows) : -1,
+      motion: quick
+        ? {
+            id: 'turn',
+            title: 'Turn seats',
+            back: 'Turn back',
+            icon: 'return',
+            duration: 2.24,
+            deckOnly: true,
+          }
+        : undefined,
+      green: commuter ? cars.findIndex((car) => car.upperWindows) : -1,
       path(car, downstairs = false) {
-        if (shonan && cars[car].upperWindows) {
+        if (commuter && cars[car].upperWindows) {
           return {
             car,
             title: downstairs ? 'Downstairs' : 'Upstairs',
-            count: 9,
+            count: quick ? 10 : 9,
             unit: 'Row',
-            start: -car * pitch - body + 6.14,
-            distance: 7.76,
+            hasMotion: quick,
+            start: -car * pitch - body + (quick ? 5.635 : 6.14),
+            distance: quick ? 8.73 : 7.76,
             eye: downstairs ? 1.804 : 3.594,
-            tilt: -0.153,
-            yaw: 0,
+            tilt: quick ? -0.261 : -0.153,
+            yaw: quick ? 0.24 : 0,
           };
         }
         const gates = cars[car].entries;
@@ -441,8 +456,6 @@ export function displayTrack(canvas, core, index, entry, route) {
     const steam = entry.family === 1;
     const finish = (s, series) => {
       if (s.name === 'Panel') return panel.material;
-      if (series === 'E233' && s.name === 'Ribbon') s.rgb = 0x18723e;
-      if (series === 'E233' && s.name === 'Paint') s.rgb = 0xf2771d;
       let m;
       if (s.name.endsWith('Weave')) m = weave(s, series);
       else if (series === 'H5' && s.name !== 'Carpet' && s.name.endsWith('Carpet')) m = hokkaidoCarpet(s);
@@ -450,7 +463,7 @@ export function displayTrack(canvas, core, index, entry, route) {
       else if (s.name === 'Hearth' || s.name === 'FireDoor') m = stock.hearth(s);
       else if (
         ['Paint', 'Ribbon', 'Body', 'Fabric', 'Glass', 'Zinc', 'Safflower'].includes(s.name) ||
-        (series === 'E233' && s.name === 'Carmine')
+        ((series === 'E233' || series === 'Chuo') && s.name === 'Carmine')
       )
         m = stock.finish(s, steam, series);
       else {
@@ -568,8 +581,7 @@ export function displayTrack(canvas, core, index, entry, route) {
       });
       stock.contact(shell, car.span ?? body);
       if (car.lamps) lamps.push(stock.headlamps(shell, car.lamps, i > 0));
-      for (const [j, part] of car.parts.entries()) {
-        const piece = batches.piece(part, i, shell);
+      for (const [j, piece] of batches.parts(car, i, shell).entries()) {
         if (car.junior && j >= car.junior.first && j < car.junior.first + 2) handles.push(piece);
         shell.add(piece);
         nodes.push(piece);
@@ -585,6 +597,11 @@ export function displayTrack(canvas, core, index, entry, route) {
     for (const obj of nodes) obj.matrixAutoUpdate = false;
     batches.finish();
     const hatch = cars[0].trucks && wheelHatch(coaches[0].body, inset, trash);
+    const jacket = cars[0].jacket && shape(merge(cars[0].jacket));
+    if (jacket) {
+      jacket.name = 'Cylinder jacket';
+      coaches[0].body.add(jacket);
+    }
     const glass = (coach) => coach.body.children.filter((m) => m.material?.name === 'Glass');
     const frontPanes = glass(coaches[0]);
     const backPanes = rearCab ? glass(coaches.at(-1)) : [];
@@ -606,11 +623,13 @@ export function displayTrack(canvas, core, index, entry, route) {
       dark,
       span,
       wheels,
+      pistons,
       arm,
       inside,
       join,
       touring,
       recess = 0,
+      aisleTurn = 0,
       motion,
       roller = 0,
       lift = 0,
@@ -662,6 +681,10 @@ export function displayTrack(canvas, core, index, entry, route) {
         );
       }
       const seatsMoved = lastMotion !== motion;
+      if (jacket && jacket.visible === pistons) {
+        jacket.visible = !pistons;
+        renderer.shadowMap.needsUpdate = true;
+      }
       lastMotion = motion;
       if (trays && seatsMoved) trays(motion);
       const shade = tour?.rollers ? roller : motion;
@@ -746,7 +769,9 @@ export function displayTrack(canvas, core, index, entry, route) {
         sun.shadow.camera.updateProjectionMatrix();
         renderer.shadowMap.needsUpdate = true;
       }
-      bed.position.x = spacing * Math.round((x - distance) / spacing) + distance;
+      // At rail height the tread moves towards the rear of the model.
+      // Wrap only by a whole sleeper pitch to preserve rolling contact.
+      bed.position.x = spacing * Math.round((x + distance) / spacing) - distance;
       camera.aspect = w / h;
       const tall = T.MathUtils.smoothstep(h / w, 1.12, 1.96);
       const compact = 1 - T.MathUtils.smoothstep(h, 340, 605);
@@ -756,6 +781,12 @@ export function displayTrack(canvas, core, index, entry, route) {
         hatch?.(false, 0);
         const child = meter && tour.junior;
         const side = child ? -child.y : meter ? 1.013 : (tour.offsets?.[carAt(x)] ?? tour.side ?? 0);
+        if (series === 'Kamome' && carAt(x) < 3) {
+          // Aim between the cushion and the tray on narrow portrait screens.
+          const frame = tall * (1 - aisleTurn);
+          elevation -= 0.221 * frame;
+          azimuth -= 0.307 * frame;
+        }
         if (child) azimuth += Math.PI;
         if (recess) {
           x -= recess * 0.794;
@@ -781,19 +812,20 @@ export function displayTrack(canvas, core, index, entry, route) {
         const field = T.MathUtils.clamp(0.97 / camera.aspect, 0.48, 0.663);
         camera.fov = T.MathUtils.radToDeg(2 * Math.atan(field / zoom));
       } else {
-        elevation += tall * 0.07;
+        if (!pistons) elevation += tall * 0.07;
         const reach = radius * Math.cos(elevation);
+        const focusY = pistons ? 1.184 * Math.tanh(5 * Math.sin(azimuth)) : 0;
         const forward = x + reach * Math.cos(azimuth),
-          across = reach * Math.sin(azimuth);
+          across = focusY + reach * Math.sin(azimuth);
         const eye = z + radius * Math.sin(elevation);
         // Stay above the roof as an orbit crosses the train centreline.
         const beyond = join ? 0 : Math.max(0, forward, -length - forward);
         const clear = 1 - T.MathUtils.smoothstep(Math.hypot(across, beyond), 1.64, 3.92);
         camera.position.set(forward, Math.max(eye, 0.42 + 5.49 * clear), -across);
-        camera.lookAt(x, z, 0);
+        camera.lookAt(x, z, -focusY);
         hatch?.(wheels, across);
         // Leave the dock below the axles, even on short landscape phones.
-        const field = join && !join.both ? 2.974 : wheels || arm ? 4.48 : 6.32;
+        const field = pistons ? 1.804 : join && !join.both ? 2.974 : wheels || arm ? 4.48 : 6.32;
         const fit = Math.max(span / camera.aspect, field) * (1 + 0.201 * compact - 0.121 * tall);
         camera.fov = T.MathUtils.radToDeg(2 * Math.atan(fit / (2 * zoom * radius)));
       }
@@ -868,7 +900,8 @@ export function displayTrack(canvas, core, index, entry, route) {
       const doors = gates.map((d) => d - head(i));
       const center = doors.reduce((a, b) => (Math.abs(a - x) <= Math.abs(b - x) ? a : b));
       // Look through either end toward the saloon and the deck stairs.
-      const aftDoor = !!cars[i].singleDoors && (cars[i].aftOnly || center === doors[1]);
+      const aftDoor =
+        (!!cars[i].singleDoors || !!cars[i].deckRows) && (cars[i].aftOnly || center === doors[1]);
       const reverse = (i === cars.length - 1) !== aftDoor;
       return { center, reverse };
     }
@@ -878,6 +911,7 @@ export function displayTrack(canvas, core, index, entry, route) {
       rearNose,
       body,
       steam,
+      engine: jacket && { radius: cars[0].driverRadius, x: cars[0].cylinder, stroke: cars[0].stroke },
       inset,
       tour,
       gripAt,

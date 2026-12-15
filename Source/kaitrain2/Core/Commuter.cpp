@@ -27,7 +27,7 @@ void fastener(Model& m,V p,double radius=.013) {
 // Centre coupler with a cast socket, guide horn, air connectors and draft
 // gear. Keep the open spaces between the snow guard and coupler see-through.
 void drawgear(Model& m,const Spec& s) {
-    const bool emu=s.series==Series::E233||s.series==Series::E235;
+    const bool emu=s.suburban();
     const bool heavy=s.locomotive();
     m.box(Shadow,{-.507,0,.801},{.392,1.72,.396});
     m.box(Iron,{-.179,0,.767},{.735,.286,.208});
@@ -87,12 +87,21 @@ void drawgear(Model& m,const Spec& s) {
     for(int k:{-1,1}){
         double side=k;
         m.beam(Iron,{-.429,side*.946,.961},{-.221,side*.89,.372},.157,.115);
-        if(s.series==Series::E233){
+        if(s.bodySeries()==Series::E233){
             const V guard[]={{.085,side*.447,.735},{.049,side*.889,.756},
                 {-.029,side*1.46,.708},{-.214,side*1.603,.643},{-.219,side*1.59,.402},
                 {-.038,side*1.492,.32},{.038,side*.833,.278}};
             plate(m,Shell,guard,.236);
-            for(int i=0;i<2;i++){
+            if(s.series==Series::Chuo){
+                // T1's asymmetric access slots and the rolled edge below
+                // the two wings of the obstacle deflector.
+                if(side<0)for(double z:{.558,.632}){
+                    m.beam(Seal,{.045,side*1.036,z},{.009,side*1.331,z},.014,.038);
+                    m.beam(Alloy,{.047,side*1.035,z-.019},{.013,side*1.334,z-.019},.013,.009);
+                }
+                m.beam(Silver,{.092,side*.458,.733},{.044,side*.837,.281},.033,.024);
+                m.beam(Plaster,{-.041,side*1.478,.313},{.042,side*.836,.272},.18,.026);
+            }else for(int i=0;i<2;i++){
                 double z=.577+.076*i;
                 m.beam(Iron,{.005,side*1.261,z},{-.017,side*1.424,z},.021,.029);
             }
@@ -137,16 +146,16 @@ struct Mask {
     }
 };
 
-void lamps(Model& m,const Mask& mask,int side,bool rear){
+void lamps(Model& m,const Mask& mask,int side,bool rear,bool rapid){
     double y=side*(mask.loop?1.057:1.095),z=mask.loop?3.514:3.536;
-    const int count=mask.loop?1:2;
+    const int count=mask.loop || rapid?1:2;
     for(int i=0;i<count;i++){
         double mid=y+(i-.5*(count-1))*side*.182;
-        double width=mask.loop?.161:.136, height=mask.loop?.138:.167;
+        double width=mask.loop?.161:rapid?.145:.136, height=mask.loop?.138:rapid?.146:.167;
         m.lamps.push_back({mask.point(mid,z,.018),width*.47,mask.normal(mid,z)});
         auto ring=[&](int j,double scale,double depth){
             double t=j*pi/12;
-            auto sidewall=[&](double a){return std::copysign(std::pow(std::abs(a),mask.loop?.38:.76),a);};
+            auto sidewall=[&](double a){return std::copysign(std::pow(std::abs(a),mask.loop?.38:rapid?1.:.76),a);};
             return mask.point(mid+sidewall(std::cos(t))*scale*width*.5,
                     z+sidewall(std::sin(t))*scale*height*.5,depth);
         };
@@ -159,7 +168,15 @@ void lamps(Model& m,const Mask& mask,int side,bool rear){
             border(Iron,1.03,.024,.94,.013);
             m.triangle(rear?RedLight:Light,ring(j,0.,.018),ring(j,.94,.013),ring(j+1,.94,.013));
         }
-        if(mask.loop){
+        if(rapid){
+            m.beam(Alloy,mask.point(mid-.069,z,.023),mask.point(mid+.069,z,.023),.008,.006);
+            m.beam(Alloy,mask.point(mid,z-.069,.023),mask.point(mid,z+.069,.023),.008,.006);
+            // Recessed side reflector beside the round insert.
+            double at=mid+side*.131;
+            mask.strip(m,Iron,at-.024,at+.024,z-.072,z+.072,.008);
+            for(int r=-2;r<=2;r++)
+                mask.strip(m,rear?Carmine:Seal,at-.016,at+.016,z+.025*r-.009,z+.025*r+.009,.012);
+        }else if(mask.loop){
             for(int row:{-1,0,1})
                 m.beam(Silver,mask.point(mid-.076,z+row*.037,.024),mask.point(mid+.076,z+row*.037,.024),.008,.008);
             m.beam(Silver,mask.point(mid,z-.071,.024),mask.point(mid,z+.071,.024),.006,.007);
@@ -205,7 +222,7 @@ V suburbanPoint(Series id,double y,double z,double depth){
 }
 void crewDoor(Model& m,const Spec& spec,int side,V(*edgeAt)(Series,double,double,double)){
     const double length=spec.nose();
-    const auto id=spec.series;
+    const auto id=spec.bodySeries();
     const bool steel=id==Series::JR205;
     const bool painted=id==Series::JNR103 || id==Series::JNR201 || id==Series::Ginza || id==Series::KiHa40;
     auto point=[&](double y,double z){return edgeAt(id,y,z,0.);};
@@ -234,6 +251,7 @@ void crewDoor(Model& m,const Spec& spec,int side,V(*edgeAt)(Series,double,double
         if(low==2.105||low==3.205)mat=Seal;
         Surface corner=id==Series::E235?Paint:id==Series::E233?Shell:
             id==Series::Osaka && low>=2.105 && low<3.263?Seal:mat;
+        if(spec.series==Series::Chuo && low>=1.38 && low<1.775)corner=Paint;
         band(low,z[i+1],mat,corner);
     }
     double out=y+side*.012;
@@ -298,6 +316,7 @@ void commuterFront(Model& m,const Spec& s,bool rear){
                 else if(base>=2.121 && top<=3.319)skin=Glazing;
                 else if(loop)skin=base<1.492?Paint:Seal;
                 else skin=base<1.28?Alloy:base<1.38?Iron:base<1.566?Stripe:base<1.775?Paint:Seal;
+                if(s.series==Series::Chuo && base>=1.38 && top<=1.775)skin=cheek?Paint:Shell;
                 mask.strip(m,skin,a,b,base,top,0.);
             }
             for(double z:{2.088,3.339})if(!cheek)mask.strip(m,Rubber,a,b,z,z+.012,.009);
@@ -319,7 +338,7 @@ void commuterFront(Model& m,const Spec& s,bool rear){
             m.quad(Iron,mask.point(b,.938),mask.point(a,.938),{-length,a,.938},{-length,b,.938});
         }
         surround(m,mask,side);
-        lamps(m,mask,side,rear);
+        lamps(m,mask,side,rear,s.series==Series::Chuo);
         crewDoor(m,s,side,suburbanPoint);
         if(!loop)for(double y:{.454,.722,1.235})fastener(m,mask.point(side*y,1.034,.002));
         V p{-length+.351,side*1.223,3.757};
@@ -333,14 +352,14 @@ void commuterFront(Model& m,const Spec& s,bool rear){
         numberPlate(m,mask.point(-1.356,1.978,.008),normal,{-normal.y,normal.x,0},
                     "47",.064,Shell,Seal,false);
     }
-    if(shonan(s)){
+    if(shonan(s) || s.series==Series::Chuo){
         const auto normal=mask.normal(.985,1.987);
         numberPlate(m,mask.point(.985,1.987,.017),normal,{-normal.y,normal.x,0},
-                    "E-01",.074,Shell,Seal,false);
+                    s.series==Series::Chuo?"T1":"E-01",.074,Shell,Seal,false);
     }
     drawgear(m,s);
     double x=loop?-.093:-.247;
     m.box(Rubber,{x-.009,0,3.543},{.069,1.651,.302});
-    destination(m,loop?"YAMANOTE":shonan(s)?"SHONAN":"CHUO",x,3.543,.031);
+    destination(m,loop?"YAMANOTE":s.series==Series::E233?"SHONAN":"CHUO",x,3.543,.031);
 }
 }

@@ -73,7 +73,7 @@ export async function showroomTest(browser, url, engine) {
     await tap('unlimited');
     await tap('close');
     await tap('trains');
-    assert.equal(await p.locator('.rr-peek').count(), 54);
+    assert.equal(await p.locator('.rr-peek').count(), 55);
     for (const width of [320, 390, 768, 1024]) {
       await p.setViewportSize({ width, height: 700 });
       const good = await p
@@ -122,6 +122,7 @@ export async function showroomTest(browser, url, engine) {
             pans: [],
           };
           scene.traverse((o) => {
+            if (o.name === 'Cylinder jacket') window.frameCheck.covered = o.visible;
             if (o.name === 'Coupler face' && o.parent.parent.visible)
               window.frameCheck.heads.push(o.matrixWorld.elements[12]);
             if (o.name === 'Contact head') window.frameCheck.pans.push(o.matrix.elements[14]);
@@ -150,7 +151,7 @@ export async function showroomTest(browser, url, engine) {
               window.frameCheck.blinds += o.count;
             if (
               o.isInstancedMesh &&
-              /^(Moss|Violet|Red)Fabric$/.test(o.material?.name) &&
+              /^(?:(Moss|Violet|Red)Fabric|PlumWeave)$/.test(o.material?.name) &&
               o.instanceMatrix.array[0] < -0.999
             )
               window.frameCheck.turned += o.count;
@@ -546,6 +547,10 @@ export async function showroomTest(browser, url, engine) {
     assert.equal(await tray.getAttribute('aria-label'), 'Tables');
     await action('tour');
     assert.equal(await p.locator('.rr-caption span').textContent(), 'Reserved · Car 1');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 4 of 11');
+    await slider.fill('0');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 1 of 11');
+    await slider.fill('300');
     await fits(320, 568);
     await action('table');
     await p.waitForFunction(() => window.frameCheck.tables === 158);
@@ -568,9 +573,33 @@ export async function showroomTest(browser, url, engine) {
     await action('close');
     await closed();
     assert.deepEqual(await state(), initial);
+    const turn = p.locator('[data-model=turn]');
+    await tap('look:Chuo');
+    await ready();
+    await action('tour');
+    assert.equal(await turn.isVisible(), false);
+    await action('tour');
+    await action('level');
+    assert.equal(await p.locator('.rr-caption span').textContent(), 'Upstairs · Car 4');
+    await fits(320, 568);
+    await action('turn');
+    await p.waitForFunction(() => window.frameCheck.turned === 180);
+    await action('level');
+    assert.equal(await p.locator('.rr-caption span').textContent(), 'Downstairs · Car 4');
+    await slider.fill('1000');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 10 of 10');
+    await fits(568, 320);
+    await action('tour');
+    await slider.fill('366');
+    await action('level');
+    assert.equal(await p.locator('.rr-caption span').textContent(), 'Upstairs · Car 5');
+    await action('turn');
+    await p.waitForFunction(() => window.frameCheck.turned === 0);
+    await action('close');
+    await closed();
+    assert.deepEqual(await state(), initial);
     await tap('look:800');
     await ready();
-    const turn = p.locator('[data-model=turn]');
     assert.equal(await turn.isVisible(), false);
     await action('door');
     await p.waitForFunction(() => window.frameCheck.x < -20 && window.frameCheck.x > -31);
@@ -672,7 +701,29 @@ export async function showroomTest(browser, url, engine) {
     const top = await scroll();
     await tap('look:9600');
     await ready();
+    await p.waitForFunction(() => window.frameCheck.covered === true);
+    await action('pistons');
+    await p.waitForFunction(() => window.frameCheck.covered === false);
+    assert.equal(await p.locator('.rr-caption span').textContent(), 'Pistons · 610 mm stroke');
+    await fits(320, 568);
+    const revolve = p.locator('[data-model=revolve]');
+    assert.equal(await slider.getAttribute('max'), '360');
+    await slider.fill('180');
+    assert.equal(await slider.getAttribute('aria-valuetext'), '180 degrees');
+    assert.equal(await revolve.getAttribute('aria-label'), 'Play');
+    await fits(568, 320);
+    await slider.fill('359');
+    await action('revolve');
+    await p.waitForFunction(() => document.querySelector('#rr-exhibit input').valueAsNumber < 135);
+    await action('revolve');
+    const heldAngle = await slider.inputValue();
+    await p.waitForTimeout(130);
+    assert.equal(await slider.inputValue(), heldAngle);
+    await p.setViewportSize({ width: 390, height: 844 });
     await action('rear');
+    await p.waitForFunction(() => window.frameCheck.covered === true);
+    assert.equal(await slider.getAttribute('max'), '1000');
+    assert.equal(await revolve.isVisible(), false);
     await action('cab');
     await p.waitForFunction(() => window.frameCheck.x > -19 && window.frameCheck.eye > 3);
     assert.doesNotMatch(await p.locator('.rr-caption span').textContent(), /Rear cab/);

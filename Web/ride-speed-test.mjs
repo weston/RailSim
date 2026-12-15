@@ -10,7 +10,7 @@ export async function rideSpeeds(page, engine) {
     const { dolly } = await import('./works-motion.js');
     const { railGeometry } = await import('./sculpt.js');
     const { carriageSigns } = await import('./side-boards.js');
-    const { fittingBatches, slidingDoors } = await import('./coach.js');
+    const { coachBatches, fittingBatches, slidingDoors } = await import('./coach.js');
     const { chairRows } = await import('./mini-cars.js');
     const { rollingStock } = await import('./finish.js');
     const { underground } = await import('./underground.js');
@@ -30,6 +30,7 @@ export async function rideSpeeds(page, engine) {
     const { paintPanel } = await import('./instruments.js');
     const oneHandle = new Set([
       'E233',
+      'Chuo',
       'E235',
       'G1000',
       'OM400',
@@ -167,6 +168,68 @@ export async function rideSpeeds(page, engine) {
       }
       for (const a of trash) a.dispose();
     }
+    function checkMotion({ cars, surfaces }, poses, code) {
+      const engine = cars[0];
+      const { start, end } = engine.rods;
+      if (end - start !== 20 || cars.slice(1).some((c) => c.rods))
+        throw Error('Incorrect steam linkage range on ' + code);
+      const finishes = surfaces.map(({ name }) => new MeshStandardMaterial({ name }));
+      const merge = fittingBatches(finishes, () => {});
+      const car = new Group(),
+        railway = new Group();
+      const batches = coachBatches(
+        railway,
+        (parts) => {
+          const group = new Group();
+          for (const p of merge(parts)) group.add(new Mesh(railGeometry(p), finishes[p.id]));
+          return group;
+        },
+        false,
+      );
+      railway.add(car);
+      const moving = batches.parts(engine, 0, car);
+      for (const piece of moving) {
+        piece.matrixAutoUpdate = false;
+        car.add(piece);
+      }
+      batches.finish();
+      const layers = car.children.filter((c) => c.isSkinnedMesh);
+      if (layers.length !== 1) throw Error('Unbatched motion on ' + code);
+      const mesh = layers[0];
+      const { position, skinIndex, skinWeight } = mesh.geometry.attributes;
+      const seen = new Set();
+      const fixed = new Vector3(),
+        actual = new Vector3(),
+        expected = new Vector3();
+      const matrices = moving.map(() => new Matrix4());
+      // Compare sampled vertices at all four quarters of a turn. Include
+      // a translated and rotated parent, as on a curving route.
+      for (const [j, pose] of poses.entries()) {
+        car.rotation.z = 0.73 * j;
+        car.position.set(170 - 19 * j, 86 * j, 0.42 * j);
+        for (const [i, piece] of moving.entries()) {
+          piece.matrix.fromArray(pose, 16 * (i + 1));
+          piece.matrixWorldNeedsUpdate = true;
+          matrices[i].copy(piece.matrix);
+        }
+        railway.updateMatrixWorld(true);
+        for (let i = 0; i < position.count; i += 7) {
+          const joint = skinIndex.getX(i);
+          if (joint >= end - start || skinWeight.getX(i) !== 1 || skinWeight.getY(i) !== 0)
+            throw Error('Steam gear lost its rigid transform on ' + code);
+          seen.add(joint);
+          fixed.fromBufferAttribute(position, i);
+          mesh.applyBoneTransform(i, actual.copy(fixed));
+          expected.copy(fixed).applyMatrix4(matrices[start + joint]);
+          if (!(expected.distanceTo(actual) < 1e-5) || !mesh.boundingSphere.containsPoint(actual))
+            throw Error('Invalid link pose or bounds on ' + code);
+        }
+      }
+      if (seen.size !== 20) throw Error('Missing links on ' + code);
+      batches.dispose();
+      railway.traverse((p) => p.geometry?.dispose());
+      for (const material of finishes) material.dispose();
+    }
     function checkDoors({ cars, surfaces }, code, frames, opened, closed) {
       const finishes = surfaces.map(
         ({ name }) => new MeshStandardMaterial({ name, transparent: name === 'Glass' }),
@@ -271,7 +334,8 @@ export async function rideSpeeds(page, engine) {
         run.t.load > design.capacity ||
         (m.family === 0
           ? cars.length < 6 || cars.length > 16
-          : cars.length !== (m.code === 'E235' ? 11 : m.code === 'E233' ? 10 : m.cars))
+          : cars.length !==
+            (m.code === 'E235' ? 11 : m.code === 'E233' ? 10 : m.code === 'Chuo' ? 12 : m.cars))
       )
         throw Error('Wrong formation ' + m.code);
       const testSet = m.code === 'E956' || m.code === '923';
@@ -289,6 +353,7 @@ export async function rideSpeeds(page, engine) {
       const hikari = m.code === '100';
       const yamanote = m.code === 'E235';
       const shonan = m.code === 'E233';
+      const rapid = m.code === 'Chuo';
       if (
         (!testSet &&
           !yamabiko &&
@@ -302,7 +367,7 @@ export async function rideSpeeds(page, engine) {
           !kamome &&
           !hikari &&
           !n1 &&
-          new Set(cars).size > (yamanote ? 6 : shonan ? 9 : 4)) ||
+          new Set(cars).size > (yamanote ? 6 : shonan ? 9 : rapid ? 8 : 4)) ||
         cars[0] === cars.at(-1)
       )
         throw Error('Coach templates were lost ' + m.code);
@@ -343,6 +408,7 @@ export async function rideSpeeds(page, engine) {
       }
       if (
         !shonan &&
+        !rapid &&
         middle.some(
           (car, i) =>
             !deck(m, i + 1) &&
@@ -353,6 +419,24 @@ export async function rideSpeeds(page, engine) {
         )
       )
         throw Error('Duplicated intermediate car geometry on ' + m.code);
+      if (rapid) {
+        if (
+          m.rideCapacity !== 1739 ||
+          cars.map((c) => c.seats.length / 4).join(',') !== '39,54,54,86,94,48,54,54,54,54,54,39' ||
+          cars.some(
+            (c, i) =>
+              !!c.upperWindows !== [3, 4].includes(i) || c.entries.length !== (c.upperWindows ? 2 : 4),
+          ) ||
+          cars[3].deckRows !== 10 ||
+          !cars[3].swivel ||
+          cars[3].swivel !== cars[4].swivel ||
+          cars[2].body === cars[5].body ||
+          cars[6] !== cars[9] ||
+          cars[6].pantograph === cars[1].pantograph ||
+          cars[2] !== cars[7]
+        )
+          throw Error('Incorrect T1 saloons, shared furniture or collector layout');
+      }
       if (shonan) {
         if (
           m.rideCapacity !== 1412 ||
@@ -608,6 +692,7 @@ export async function rideSpeeds(page, engine) {
         N700S: '5,12',
         Kamome: '2,5',
         E233: '3,7,9',
+        Chuo: '2,7,10',
         E235: '3,6,9',
         OM400: '',
         0: '2,4,6,8,10,12',
@@ -630,6 +715,11 @@ export async function rideSpeeds(page, engine) {
         colours = [];
       const palette = core.surfaces(0).map((surface, id) => {
         const { name } = surface;
+        if (shonan || rapid) {
+          const expected = { Paint: shonan ? 0xf2771d : 0xf97915, Ribbon: shonan ? 0x18723e : 0xf97915 };
+          if (expected[name] && surface.rgb !== expected[name])
+            throw Error('Incorrect E233 livery on ' + m.code);
+        }
         if (name === 'Safflower' && m.code === 'E3') {
           const mat = stock.finish(surface);
           const shader = { ...ShaderLib.physical, uniforms: {} };
@@ -747,7 +837,7 @@ export async function rideSpeeds(page, engine) {
       camera.updateMatrixWorld();
       const frame = new Matrix4().fromArray(frames, 3);
       const center = new Vector3().fromArray(frames, 3 + cars[0].parts.length * 16 + 12);
-      const extent = linear ? 0.076 : m.code === 'E233' || m.code === 'E235' ? 0.108 : 0.135;
+      const extent = linear ? 0.076 : shonan || yamanote || rapid ? 0.108 : 0.135;
       const point = (y, z) => new Vector3(0, y, z).add(center).applyMatrix4(frame).project(camera);
       // The bottom inset includes the safe area and 10 px of clearance.
       for (const [w, h, inset] of [
@@ -816,7 +906,7 @@ export async function rideSpeeds(page, engine) {
                 }
               }
             const markers = car.entries
-              ? 2 + car.entries.length
+              ? (rapid && car.upperWindows ? 3 : 2) + car.entries.length
               : (shonan ? 3 : 2) * car.singleDoors.length +
                 1 +
                 (kamome ? [3, 2, 4, 3, 3, 2][i] : 0) +
@@ -824,7 +914,7 @@ export async function rideSpeeds(page, engine) {
                   (yamabiko && i === 8) || (kagayaki && i === 10) || (mini && !i) || (hayabusa && i >= 8),
                 );
             const firstScreen = seen + 8 * markers;
-            const perDoor = yamanote ? 16 : shonan ? 8 : 0;
+            const perDoor = yamanote || (rapid && !car.upperWindows) ? 16 : shonan ? 8 : 0;
             const last = firstScreen + (car.entries?.length ?? 0) * perDoor;
             for (; seen < last; seen++) {
               p.fromBufferAttribute(pos, seen).applyMatrix4(inv);
@@ -885,6 +975,40 @@ export async function rideSpeeds(page, engine) {
       const next = (index + 1) % models.length;
       const display = core.showModel(next);
       const expected = models[next];
+      const engine = display.cars[0];
+      if (display.cars.slice(1).some((c) => c.jacket) || cars.some((c) => c.jacket))
+        throw Error('Detached cylinder sleeve outside the showroom');
+      if (expected.family === 1) {
+        const wide = ['D51', 'C62', 'C57'].includes(expected.code);
+        if (!engine.jacket?.length || engine.stroke !== (wide ? 660 : 610) || engine.cylinder !== -2.063)
+          throw Error('Missing cylinder sleeve or wrong stroke on ' + expected.code);
+        // Both pistons and their valves live in separate translating frames.
+        // Find the frames by their motion instead of assuming an axle count.
+        const poses = Array.from({ length: 5 }, (_, j) =>
+          core.modelPose((engine.driverRadius * j * Math.PI) / 2, 0, 0).slice(),
+        );
+        checkMotion(display, poses, expected.code);
+        const piston = [];
+        for (let j = 0; j < engine.parts.length; j++) {
+          const start = 16 * (1 + j),
+            x = start + 12;
+          if (
+            poses.some(
+              (p) =>
+                p[start] !== 1 ||
+                Math.abs(p[x + 2] - engine.driverRadius) > 0.001 ||
+                Math.abs(Math.abs(p[x + 1]) - 1.184) > 0.001,
+            )
+          )
+            continue;
+          const track = poses.map((p) => p[x]);
+          const stroke = Math.max(...track) - Math.min(...track);
+          if (Math.abs(stroke * 1000 - engine.stroke) > 0.01 || track[0] !== track[4])
+            throw Error('Incorrect piston travel on ' + expected.code);
+          piston.push(track.indexOf(Math.max(...track)));
+        }
+        if (piston.sort().join(',') !== '0,3') throw Error('Crankpins out of phase on ' + expected.code);
+      } else if (engine.jacket) throw Error('Cylinder on ' + expected.code);
       if (expected.code === 'N700S') {
         const tilt = core.comfort(1);
         if (
@@ -1098,7 +1222,8 @@ export async function rideSpeeds(page, engine) {
             )
               throw Error('Green Car plug doors did not clear both vestibules');
           } else if (
-            car.entries.length !== (expected.code === 'G1000' ? 3 : 4) ||
+            car.entries.length !==
+              (expected.code === 'G1000' ? 3 : expected.code === 'Chuo' && car.upperWindows ? 2 : 4) ||
             car.entries.some((d) => !(d < -1 && d > 1 - display.body)) ||
             rolled[left] !== 0 ||
             rolled[right] !== 0 ||
@@ -1166,7 +1291,7 @@ export async function rideSpeeds(page, engine) {
       const handles = split(m) ? 2 : Number(handle);
       if (cars.at(-1).parts.length !== (hauled ? 4 : 5 + rearPanels + handles + Number(mini)))
         throw Error('Unexpected equipment on the final wagon of ' + m.code);
-      if (yamanote || shonan || tsubame || mini || kodama || w9) {
+      if (yamanote || shonan || rapid || tsubame || mini || kodama || w9) {
         for (const [i, car] of cars.entries()) {
           const count = car.seats.length / 4;
           if (!core.sit(i, count - 1) || core.sit(i, count))
@@ -1310,7 +1435,7 @@ export async function rideSpeeds(page, engine) {
     stock.dispose();
     return rides;
   });
-  assert.equal(results.length, 54);
+  assert.equal(results.length, 55);
   for (const r of results) {
     assert.ok(r.peak <= r.limit + 0.001 && Math.round(r.peak) === r.limit, JSON.stringify(r));
     assert.ok(r.resumed && r.paid === 100 && r.seconds < 170, JSON.stringify(r));

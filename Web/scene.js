@@ -50,7 +50,7 @@ export function frameView(camera, latest, fov, width, height, left, bottom) {
     if (latest.design.steam) {
       min = bottom ? 0.55 : 0.48;
       max = Math.max(max, min);
-    } else if (code === 'E233' || code === 'E235') {
+    } else if (code === 'E233' || code === 'Chuo' || code === 'E235') {
       max = T.MathUtils.clamp((0.189 * height) / width, 0.423, 0.51);
     } else if (code === '0' || code === '100' || code === '200') {
       max = T.MathUtils.clamp((0.255 * height) / width, 0.52, 0.65);
@@ -318,6 +318,14 @@ export async function createScene(canvas, core, catalog, progress, initial) {
   // rides. The passing train and all its buffers still leave at release.
   const servicePaint = new Map(),
     serviceBatches = { liveries: new Map(), copies: new Map() };
+  // Keep the program references for one draw when changing trains. A
+  // matching finish on the next train can take its own reference before
+  // three.js deletes the linked program. Geometry and maps leave at once.
+  const retiring = [];
+  function retire(resource) {
+    if (resource.isMaterial && retiring.length < 128) retiring.push(resource);
+    else resource.dispose();
+  }
   function assemble(slot, spec) {
     const entry = catalog.models[spec.series];
     const length = (entry.length - 0.55 * (entry.cars - 1)) / entry.cars;
@@ -328,7 +336,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
     const scenicService = slot === 1 && !!latest.shift?.scenery?.meet;
     const waiting = scenicService && latest.shift.scenery.meet.waiting;
     const serviceLength = waiting ? entry.rideLength : entry.length;
-    const shonan = !!latest.shift?.trip && entry.code === 'E233';
+    const e233 = entry.code === 'E233' || entry.code === 'Chuo';
     let wiper, steam, sign;
     const group = new T.Group(),
       nodes = [],
@@ -351,10 +359,9 @@ export async function createScene(canvas, core, catalog, progress, initial) {
         local.push(mat);
         return mat;
       }
-      if (shonan && s.name === 'Ribbon') s.rgb = 0x18723e;
-      if (shonan && s.name === 'Paint') s.rgb = 0xf2771d;
       if (
         (s.name === 'Carmine' && ['100', '0', 'E7'].includes(entry.code)) ||
+        (entry.code === 'Chuo' && s.name === 'Timber') ||
         (['E5', 'H5', 'N700S'].includes(entry.code) && ['Timber', 'Plaster', 'Carmine'].includes(s.name))
       ) {
         const mat = base[i].clone();
@@ -366,12 +373,13 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       }
       if (['Linen', 'Carpet'].includes(s.name)) {
         const mat = stock.saloon(base[i], entry.code, length);
-        if (entry.code === 'E5' || entry.code === 'H5' || entry.code === 'N700S') mat.color.setHex(s.rgb);
+        if (['E5', 'H5', 'N700S', 'Chuo'].includes(entry.code)) mat.color.setHex(s.rgb);
+        if (entry.code === 'Chuo' && s.name === 'Carpet') mat.roughness = s.rough;
         local.push(mat);
         return mat;
       }
       if (
-        !(shonan && s.name === 'Carmine') &&
+        !(e233 && s.name === 'Carmine') &&
         !['Paint', 'Ribbon', 'Body', 'Fabric', 'Glass', 'Zinc', 'Safflower'].includes(s.name)
       )
         return base[i];
@@ -451,8 +459,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
         body.add(trucks);
       }
       let index = 0;
-      for (const part of car.parts) {
-        const piece = batches.piece(part, carIndex, body);
+      for (const piece of batches.parts(car, carIndex, body)) {
         (trucks && index++ < car.axles ? trucks : body).add(piece);
         nodes.push(piece);
       }
@@ -573,22 +580,21 @@ export async function createScene(canvas, core, catalog, progress, initial) {
         steam?.(time, frames, shift);
       },
       dispose() {
-        const pending = linking ? local : undefined;
+        // A replacement player train can reuse warm programs on the next
+        // draw. Passing trains already share their fixed finishes. Keep
+        // only their local materials alive until asynchronous linking ends.
+        const finish = scenicService ? (resource) => resource.dispose() : retire;
+        const pending = linking ? (material) => local.push(material) : undefined;
         chairsLOD?.dispose(pending);
-        batches.dispose(pending);
+        batches.dispose(pending ?? finish);
         root.remove(group);
         const buffers = new Set();
         group.traverse((node) => {
           if (node.isMesh) buffers.add(node.geometry);
         });
         for (const buffer of buffers) buffer.dispose();
-        // A quick exit can remove a passing train before its paint finishes
-        // linking. Chromium still queries the programs until that completes.
-        function freePaint() {
-          for (const mat of local) mat.dispose();
-        }
-        if (linking) linking.then(freePaint);
-        else freePaint();
+        if (linking) linking.then(() => local.forEach(finish));
+        else local.forEach(finish);
       },
     };
   }
@@ -779,6 +785,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
     if (latest.shift?.factory) plant.mirror(renderer, camera, compact, latest, elapsed);
     stock.capture(compact, elapsed, trains[latest.active + 1] ?? trains[0], latest);
     ranges.render(renderer, camera, anchor, compact);
+    while (retiring.length) retiring.pop().dispose();
     if (warming.length) {
       const start = performance.now();
       do {
