@@ -89,6 +89,7 @@ const subjects = {
   akashi: 'Towers of Akashi Kaikyo Bridge',
   dryDock: 'Red gantries at the Onomichi shipyard',
   greatGate: 'Great gate off Miyajima',
+  seaCrane: 'Red dock crane before the Kanmon tunnel',
   blastFurnace: 'White stoves at Yahata',
   liftBridge: 'Chikugo lift bridge',
   kagoFerry: 'Two wheelhouses on the bay ferry',
@@ -123,7 +124,8 @@ function span({ approach, percent }, metres) {
 
 const rows = [
   [
-    'route_id', 'origin', 'destination', 'train', 'length_m', 'landmark', 'check_pct',
+    'route_id', 'origin', 'destination', 'train', 'length_m', 'landmark',
+    'desktop_check_pct', 'phone_check_pct',
     'desktop_from_pct', 'desktop_to_pct', 'desktop_span_m', 'phone_from_pct', 'phone_to_pct', 'phone_span_m',
   ],
 ];
@@ -143,16 +145,26 @@ for (const train of trains) {
     const metres = Math.max(longer, Math.round(distanceOf(id) * 1000));
     const route = routes[id];
     for (const reverse of [false, true]) {
-      const { keys: key, percent } = viewpoint(train, id, reverse, longer);
+      const points = ['desktop', 'phone'].map((device) => viewpoint(train, id, reverse, longer, device));
+      const key = points[0].keys;
+      assert.equal(points[1].keys, key, 'Use the same landmark on both screens');
       assert.ok(subjects[key], key);
       const stops = reverse ? [route.b, route.a] : [route.a, route.b];
       const matches = runs.map((run) => run.find((p) => p.id === id && p.reverse === reverse));
-      for (const p of matches) {
+      for (const [i, p] of matches.entries()) {
         assert.equal(p.train, train);
         assert.equal(p.keys, key);
-        assert.equal(p.percent, percent);
+        assert.equal(p.percent, points[i].percent);
       }
-      rows.push([id, ...stops, train, metres, subjects[key], percent, ...matches.flatMap((p) => span(p, metres))]);
+      rows.push([
+        id,
+        ...stops,
+        train,
+        metres,
+        subjects[key],
+        ...points.map((p) => p.percent),
+        ...matches.flatMap((p) => span(p, metres)),
+      ]);
     }
   }
 }

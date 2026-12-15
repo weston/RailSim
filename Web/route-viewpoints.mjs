@@ -113,17 +113,44 @@ const hinotori = {
   },
 };
 
+// On these engines the moving citrus crates pass the side window
+// just after leaving the windscreen. Portrait keeps the forward view.
+const sideWindow = {
+  ...steam.outbound,
+  31: (device) => (device === 'desktop' ? ['mikanRail', 38] : steam.outbound[31]),
+};
+const c11Cab = {
+  outbound: sideWindow,
+  returning: { ...steam.returning, 45: ['windTurbines', 309], 48: 50, 50: 25 },
+};
+const c57Cab = { outbound: sideWindow, returning: { ...steam.returning, 48: 50 } };
+const gunma = {
+  outbound: { ...steam.outbound, 31: ['mikanRail', 164], 47: -50 },
+  returning: { ...steam.returning, 6: ['jet', 309], 35: ['seaCrane', 159] },
+};
+
 const cabs = {
   D51: steam,
   C62: steam,
+  C11: c11Cab,
+  C57: c57Cab,
+  C58: c11Cab,
+  8620: c57Cab,
+  9600: c11Cab,
+  Gunma: gunma,
   K80000: hinotori,
+  '001': {
+    outbound: { 33: ['whiteHeron', 216], 41: ['iwakuro', 241] },
+    returning: { 14: 50, 48: ['N700S', 38] },
+  },
   AE: { outbound: { 33: ['whiteHeron', 215] }, returning: { 28: ['EF210', 35], 42: 50 } },
   E926: { returning: { 14: 60, 24: -10 } },
 };
 
-export function viewpoint(train, id, reverse, length) {
+export function viewpoint(train, id, reverse, length, device = 'desktop') {
   const [, out, first, last, back = out] = moments[id];
-  const rule = cabs[train]?.[reverse ? 'returning' : 'outbound']?.[id];
+  const entry = cabs[train]?.[reverse ? 'returning' : 'outbound']?.[id];
+  const rule = typeof entry === 'function' ? entry(device) : entry;
   const metres = Math.max(length, Math.round(distanceOf(id) * 1000));
   if (Array.isArray(rule)) {
     const [keys, distance, percent] = rule;

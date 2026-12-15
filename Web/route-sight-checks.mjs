@@ -196,7 +196,7 @@ await withGame(async (page, check, browser) => {
   for (const [id] of moments) {
     if (ids && !ids.includes(id)) continue;
     for (const reverse of [false, true]) {
-      const { keys, percent } = viewpoint(TRAIN, id, reverse, length);
+      const { keys, percent } = viewpoint(TRAIN, id, reverse, length, browser.device);
       assert.ok(percent > 0 && percent < 100, 'Invalid position on ' + id);
       const spec = { id, keys, reverse, percent, train: TRAIN };
       const { image, ...result } = await page.evaluate(inspect, { ...spec, capture: !!OUT });
