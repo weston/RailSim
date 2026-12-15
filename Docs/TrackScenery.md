@@ -28,7 +28,7 @@ The [platform test](../Web/route-platform-checks.mjs) checks both edges of the y
 
 The [arrival test](../Web/route-arrival-checks.mjs) drives each of the 51 formations over every short ride in both directions. It starts from rest, checks the cab camera and speed on the way and asks the game to let the driver step off at the far end. All 5,202 journeys on each build stopped within 1.19 metres of the target. Every ticket matched the distance on [the main build](TrackChecklist.md#reading-the-sheets).
 
-A different climb changes how hard the existing controller has to work. Of the 5,202 comparisons, 4,041 arrived on the same simulation step. The time difference was under 0.2 seconds for 95% of the pairs. The largest change came on Kumamoto → Kagoshima, where the 8620 took 126.45 seconds instead of 127.92. For the E233 the largest change was 0.37 seconds on Kobe → Osaka.
+A different climb changes how hard the existing controller has to work. Of the 5,202 comparisons, 3,782 arrived on the same simulation step. The time difference was under 0.2 seconds for 95% of the pairs. The largest change came on Kumamoto → Kagoshima, where the 8620 took 126.38 seconds instead of 127.72. For the E233 the largest change was 0.083 seconds on Kobe → Osaka.
 
 The test counts simulation steps of 1/120 second. It groups steps with the normal speed controls away from the stop and takes them one at a time on the last few metres. An independent pass with single steps throughout gave the same arrival step and final position on 140 journeys.
 
@@ -244,9 +244,9 @@ The [regional diagrams](TrackChecklist.md) show heading, elevation and spacing a
 
 ## Reproduce the comparisons
 
-Each pair uses the same short ticket, train, direction, camera, percentage, lighting and hidden HUD. The regional, crossing and night sheets use an E233. The [longer ticket comparisons](../Web/track-review.mjs) use an E5 and include the return from Yokohama. Driver crops the same part of each windscreen. Outside shows the full frame and looks back, so it often stops a little later. The five starter comparisons use frames from the regional sheets. For the crossings and night rides, Outside shows the return journey.
+Each pair uses the same short ticket, train, direction, camera, percentage, lighting and hidden HUD. The regional, crossing and night sheets use an E233. The [longer ticket comparisons](../Web/track-review.mjs) use an E5 and include the return from Yokohama. Driver crops the same part of each windscreen. Outside shows the full frame and looks back, so it often stops a little later. The [six views of each line](TrackChecklist.md#reading-the-sheets) reuse both regional frames and add two more points in each camera. The five starter comparisons use frames from the regional sheets. For the crossings and night rides, Outside shows the return journey.
 
-Build [the main branch used for these comparisons](https://github.com/weston/kaitrain2/commit/d1522824200d03a61ee48fec5171ff14a7ef5322) separately with `Scripts/web.sh build`. Set `BEFORE_BUILD` to its staged `BuildLocal/Web` directory. The published sheets use the game from [cd0612b](https://github.com/weston/kaitrain2/commit/cd0612b59865852a7e49ef1ec87fb7e57c11779a) and the [desktop](../Web/track-views.mjs), [phone](../Web/route-sights.mjs) and [special](../Web/track-review.mjs) review positions from this checkout. Run these commands here to compare the same views with the current code.
+Build [the main branch used for these comparisons](https://github.com/weston/kaitrain2/commit/6571b561dde9c686f5640531f331ebe13ab25791) separately with `Scripts/web.sh build`. Set `BEFORE_BUILD` to its staged `BuildLocal/Web` directory. The published sheets use the game from [1d8020d](https://github.com/weston/kaitrain2/commit/1d8020d9dcb659b6ce14fb71c1947b611b948deb) and the [desktop](../Web/track-views.mjs), [phone](../Web/route-sights.mjs) and [special](../Web/track-review.mjs) review positions from this checkout. Run these commands here to compare the same views with the current code.
 
 ```sh
 Scripts/test.sh
@@ -266,6 +266,7 @@ TRAIN=E5 node Web/route-sight-checks.mjs
 node Web/route-light-checks.mjs
 node Web/route-bore-checks.mjs
 BEFORE_BUILD="$BEFORE_BUILD" node Web/track-review.mjs
+BEFORE_BUILD="$BEFORE_BUILD" node Web/track-sequences.mjs
 BEFORE_BUILD="$BEFORE_BUILD" node Web/track-phone-review.mjs
 OUT=Docs/Captures/Track BEFORE_BUILD="$BEFORE_BUILD" node Web/route-traces.mjs
 ```
