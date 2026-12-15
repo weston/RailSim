@@ -110,6 +110,45 @@ As the Saphir straightens up, look beyond the wipers for two pink shrimp. The [S
 
 On a 2.24 km ticket the boats are 1,680 m from Yokohama and the arch is 1,736 m along the line. The approach through the tunnel turns the windscreen towards the arch. The sides exchange places on the return. Both views use the same models, built from the existing instances in [the harbour scenery](../Web/wayside-yui.js). The boats and mooring lines use the water height from the survey.
 
+## Between the mountains and the sea
+
+### A second railway at Maruyama
+
+On the way from Takasaki to Nagano, look for the shorter train below the arches. Two coaches and a diesel engine climb a green girder bridge in front of two brick halls. The coach facing up the pass has open windows. The nearer end of the trolley line disappears first when the main line turns towards the viaduct.
+
+The [Usui Pass Railway Heritage Park](https://www.usuitouge.com/bunkamura/installation/installation9/) shows the old track and the observation end of the trolley. [Annaka’s photographs](https://www.city.annaka.lg.jp/page/2062.html) show the battery room and machine hall at Maruyama. The short ride draws those places together. The trolley stays on its own incline below the disused arches. Its six axles follow the same slope as its rail heads.
+
+### The road out at sea
+
+From Nagano the first headland opens onto bare rocks. At the second opening a highway bows away from the cliff on concrete piers. An orange coach and a blue one follow the outer curve of the cliff. A tanker passes them on the seaward side. The red stays of the Kurobe bridge follow the next tunnel.
+
+The reference is the [Niigata civil engineers’ gallery of the Oyashirazu viaduct](https://jsce-niigata.com/introduction/article/011/art011.html). The curved road over the sea and the columns appear at a smaller scale here, beside the train. The [motion check](../Web/route-mountain-checks.mjs) follows all three vehicles across the join between sections of road loaded separately. At a shared boundary only one section holds each moving vehicle.
+
+### The wooden bridge at Narai
+
+Between Matsumoto and Nagoya, the dark shop fronts of the old post town reach almost to the railway. Across the track a timber arch rises above the Narai River. Look beneath the handrails for the criss-crossed beams. Stone steps land on each bank. The river is clear under the middle of the bridge.
+
+[Shiojiri’s photographs of Kiso no Ohashi](https://tokimeguri.jp/guide/narai-ohashi/) show the cypress arch near Narai Station in different seasons and after dark. Follow the roofs of the post town into the pass. Look for the [overhanging upper storeys](https://www.naraijuku.com/narai/point/) and [water troughs](https://www.naraijuku.com/narai/charm/) between shops. Beyond the bridge, the railway enters a tunnel and the granite narrows of the Kiso valley.
+
+The bridge, roadside traffic and trolley use the existing instanced scenery shapes. The photographs provided visual references. All three scenes are drawn in code.
+
+### What fits through the window
+
+The [extra cab checks](../Web/route-sight-checks.mjs) measure these three sights separately from the brick arches, the Kurobe crossing and the post town. At Maruyama the check counts only the trolley. At Oyashirazu it counts only moving vehicles. The rest of each view stays in place.
+
+Distances below are the continuous stretch of good E233 views sampled every 20 metres around the checkpoint. The test looks up to 80 metres either side, so a reading of 160 metres means all nine positions passed. Each pair gives the outward and return values in that order. Percentages start at the boarding station.
+
+| Sight | Where to look | Desktop in metres | Portrait phone in metres |
+| --- | --- | --- | --- |
+| Maruyama trolley | 8.4% / 78.6% | 100 / 80 | 120 / 120 |
+| Traffic at Oyashirazu | 39.49% / 52.1% | 140 / 120 | 140 / 140 |
+| Kiso no Ohashi | 20% / 70.1% | 160 / 140 | 160 / 140 |
+
+```sh
+RIDGES=1 APPROACH=1 DETAILS=1 node Web/route-sight-checks.mjs
+RIDGES=1 APPROACH=1 DETAILS=1 DEVICE=phone BROWSER=webkit node Web/route-sight-checks.mjs
+```
+
 ## The islands under Seto Ohashi
 
 Coming from Okayama, first watch for cables fanning out from the towers. The trusses then open to reveal the stepped houses and boats on the right. On the left, a short causeway leads from Yoshima to the white dome of Nabeshima lighthouse. The diagonal braces close in again under the last suspension span. Look through the right-hand openings for the lantern on the way back.

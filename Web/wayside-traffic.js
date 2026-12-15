@@ -103,7 +103,7 @@ export function pickup(f, crop) {
     }
 }
 
-function tanker(f) {
+export function tanker(f) {
   f.box(0, 0, 0.86, 8.26, 2.34, 0.48, rubber);
   f.box(3.16, 0, 1.23, 2.08, 2.42, 1.25, white);
   f.box(3.16, 0, 2.39, 2.04, 2.35, 1.16, glass);

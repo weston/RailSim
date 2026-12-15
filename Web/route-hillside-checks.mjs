@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import * as T from 'three';
 import { woodland } from './woodland.js';
 import { waysideKit } from './wayside-kit.js';
+import { checkMountainTraffic } from './route-mountain-checks.mjs';
 import { checkCarriers } from './route-motion-checks.mjs';
 import { waterwheels } from './wayside-asakura.js';
 
@@ -96,6 +97,7 @@ export function checkPlantings() {
     }
     wheels(kit, reverse);
     checkCarriers(kit, road, reverse);
+    checkMountainTraffic(kit, road, reverse);
   }
   woods.material.dispose();
   kit.material.dispose();

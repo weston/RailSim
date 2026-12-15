@@ -6,6 +6,8 @@ import { mikanRail } from './wayside-mikan.js';
 import { lakeCruise } from './wayside-tourboat.js';
 
 const footprints = new Map([
+  ['sherpa', ['maruyama', 76]],
+  ['kisoArch', ['narai', 14]],
   ['sakuraArch', ['yui', 16]],
   ['shrimpFleet', ['yui', 34]],
   ['sannai', ['apples', 32]],

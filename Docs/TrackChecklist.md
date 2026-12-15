@@ -194,14 +194,14 @@ The [five-train cab guide](https://github.com/weston/kaitrain2/blob/110ed664cfb8
 | Line | km · tracks | Up / down (‰) | Driver / Outside | Phone out / back | What to find with the HUD hidden |
 | --- | ---: | ---: | ---: | ---: | --- |
 | [17 Takasaki → Niigata](Captures/Routes/17.webp) | [2.88 · 2](Captures/Track/Line-17.webp) | 23 / 17 | 40 / 58 | 39 / 45 | Climb from the cutting into the tunnel. Watch two Yuzawa ropeway cabins pass over the tracks before the snow fences. |
-| [18 Takasaki → Nagano](Captures/Routes/18.webp) | [2.24 · 2](Captures/Track/Line-18.webp) | 25 / 17 | 14 / 36 | 14 / 62 | Follow the old Usui alignment past brick arches, then climb away through the tunnel and larches. |
-| [19 Nagano → Toyama](Captures/Routes/19.webp) | [2.88 · 2](Captures/Track/Line-19.webp) | 16 / 14 | 66 / 83 | 66 / 15 | Come out of the headland and line up with the red stays of the Kurobe crossing before the fields. |
+| [18 Takasaki → Nagano](Captures/Routes/18.webp) | [2.24 · 2](Captures/Track/Line-18.webp) | 24 / 17 | 14 / 36 | 14 / 62 | Watch the [Maruyama trolley](TrackScenery.md#a-second-railway-at-maruyama) climb beside two brick halls. The old arches frame the tunnel up to the larches. |
+| [19 Nagano → Toyama](Captures/Routes/19.webp) | [2.88 · 2](Captures/Track/Line-19.webp) | 16 / 14 | 66 / 83 | 66 / 15 | After the second headland two coaches and a tanker follow [a road out over the sea](TrackScenery.md#the-road-out-at-sea). The next tunnel leads to the red Kurobe crossing. |
 | [20 Toyama → Kanazawa](Captures/Routes/20.webp) | [1.60 · 2](Captures/Track/Line-20.webp) | 8 / 4 | 63 / 94 | 61 / 3 | Cross the river towards [three flowers on a tower](Captures/Track/Tonami-Driver.webp). Follow the striped fields to Kanazawa’s drum gate, glass canopy and fountain. |
 | [21 Kanazawa → Tsuruga](Captures/Routes/21.webp) | [2.24 · 2](Captures/Track/Line-21.webp) | 14 / 11 | 40 / 59 | 43 / 40 | After the river watch for the long neck and two smaller dinosaurs, then the tunnel into the Tsuruga yard. |
 | [22 Tsuruga → Kyoto](Captures/Routes/22.webp) | [2.24 · 2](Captures/Track/Line-22.webp) | 13 / 14 | 42 / 58 | 43 / 36 | Emerge beside Lake Biwa. Find the gate between the fish traps on the left. Match it to the smaller gate and two lanterns on the right. |
 | [23 Kofu → Matsumoto](Captures/Routes/23.webp) | [2.24 · 2](Captures/Track/Line-23.webp) | 19 / 22 | 62 / 90 | 61 / 7 | Greenhouses give way to a gorge and tunnel. Follow Lake Suwa to the black keep beside the moat. |
 | [24 Matsumoto → Nagano](Captures/Routes/24.webp) | [1.60 · 1](Captures/Track/Line-24.webp) | 24 / 23 | 51 / 64.5 | 50 / 30 | Watch the local train reverse at Obasute. On the other side, rice dries on poles above the flooded terraces. |
-| [25 Matsumoto → Nagoya](Captures/Routes/25.webp) | [2.88 · 2](Captures/Track/Line-25.webp) | 14 / 15 | 16 / 26 | 16 / 76 | Pass the dark timber shopfronts at Narai, duck into the mountain and run through the narrow Kiso valley. |
+| [25 Matsumoto → Nagoya](Captures/Routes/25.webp) | [2.88 · 2](Captures/Track/Line-25.webp) | 14 / 15 | 16 / 26 | 16 / 76 | Look across from the shopfronts to the [wooden arch at Narai](TrackScenery.md#the-wooden-bridge-at-narai). Beyond the tunnel the Kiso valley narrows. |
 
 ## The Tokaido and Kansai
 

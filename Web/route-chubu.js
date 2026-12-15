@@ -5,17 +5,17 @@ export const chubu = {
     places:[[0,'town'],[10,'cut'],[17,'tunnel'],[37,'alpine'],[51,'snowFence'],[59,'fields'],[73,'river'],[81,'highTown'],[92,'town']],
     sights:[[15,'boreHood'],[47,'ropeway'],[56,'shed'],[66,'polyhouse',1],[84,'flyover']],
   },
-  18: { // Usui. Gain height beneath the disused brick railway.
+  18: { // Usui. Climb past the Maruyama trolley to the disused viaduct.
     focus:.095, bearing:184, peak:'asama',
-    bends:[[16,-6,18],[25,4,25],[41,9,22],[56,-4,14],[66,-6,-12],[78,3,-17],[88,5,0]],
-    places:[[0,'town'],[9,'village'],[19,'oldPass'],[33,'tunnel'],[49,'larches'],[63,'cut'],[71,'fields'],[82,'homes'],[92,'town']],
-    sights:[[27,'brickArches'],[56,'mountainHotel',-1],[75,'windbreak',1]],
+    bends:[[11,-7,12],[22,15,23],[41,6,24],[56,-4,14],[66,-6,-12],[78,3,-17],[88,5,0]],
+    places:[[0,'town'],[8.5,'maruyama'],[19.5,'oldPass'],[33,'tunnel'],[49,'larches'],[63,'cut'],[71,'fields'],[82,'homes'],[92,'town']],
+    sights:[[14,'sherpa',-1],[27,'brickArches'],[56,'mountainHotel',-1],[75,'windbreak',1]],
     meet:[73,'E7'],
   },
   19: { // Itoigawa. Steep coastal walls and tunnels before the Kurobe.
     focus:.79, bearing:-94,
-    bends:[[16,8,16],[29,-5,-12],[40,-9,-8],[51,4,9],[63,-6,-14],[72,0,0],[82,0,0],[89,5,4]],
-    places:[[0,'town'],[10,'cut'],[15,'tunnel'],[25,'headland'],[32,'tunnel'],[38,'headland'],[48,'tunnel'],[58,'cedars'],[69,'kurobe'],[83,'fields'],[92,'town']],
+    bends:[[16,8,16],[29,-5,-10],[37,-10,-8],[48,10,5],[63,-6,-14],[72,0,0],[82,0,0],[89,5,4]],
+    places:[[0,'town'],[10,'cut'],[15,'tunnel'],[25,'headland'],[32,'tunnel'],[38,'oyashirazu'],[48,'tunnel'],[58,'cedars'],[69,'kurobe'],[83,'fields'],[92,'town']],
     sights:[[29,'seaRocks',-1],[43,'breakwater',-1],[63,'timberStacks',1],[87,'windbreak',-1]],
   },
   20: { // Bright rows of tulips and scattered farmsteads of the Tonami plain.
@@ -50,9 +50,9 @@ export const chubu = {
   },
   25: { // The Shinano. Follow the Kiso through post towns and granite narrows.
     focus:.45,
-    bends:[[13,-8,14],[25,12,-8],[36,-11,-15],[47,9,-1],[59,-14,-12],[71,6,-7],[82,9,5],[90,-5,-2]],
-    places:[[0,'town'],[9,'cedars'],[16,'postTown'],[28,'tunnel'],[37,'narrows'],[50,'river'],[57,'narrows'],[70,'cut'],[76,'postTown'],[86,'highTown'],[94,'city']],
-    sights:[[13,'timberStacks',-1],[24,'torii',1],[46,'rapids',-1],[62,'granite',-1],[67,'timberWalk'],[91,'footbridge']],
+    bends:[[14,11,14],[30,-14,-11],[38,-5,-15],[47,9,-1],[59,-14,-12],[71,6,-7],[82,9,5],[90,-5,-2]],
+    places:[[0,'town'],[9,'cedars'],[15.2,'postTown'],[21.6,'narai'],[29,'tunnel'],[37,'narrows'],[50,'river'],[57,'narrows'],[70,'cut'],[76,'postTown'],[86,'highTown'],[94,'city']],
+    sights:[[12.1,'timberStacks',-1],[18.4,'torii',1],[25.3,'kisoArch',1],[46,'rapids',-1],[62,'granite',-1],[67,'timberWalk'],[91,'footbridge']],
   },
   26: { // Tokaido local. Bentenjima, raft farms and the Toyohashi motor port.
     focus:.47,

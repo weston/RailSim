@@ -91,6 +91,8 @@ async function inspect({ train, id, reverse, percent, keys, capture }) {
         [
           'waterwheels',
           'mikanRail',
+          'sherpa',
+          'oyashirazu',
           'cosmo',
           'airportSpur',
           'switchback',
@@ -187,7 +189,18 @@ async function approach(page, check, spec, result, metres) {
   return { span: samples[last].offset - samples[first].offset, samples };
 }
 
-const { ROUTES, OUT, DETAILS, APPROACH, TRAIN = firstTrain } = process.env;
+// Check the extra views separately so a good score for the brick
+// viaduct, Kurobe bridge or post town cannot conceal a missed sight.
+// Both road traffic and the trolley are measured without their supports.
+const { ROUTES, OUT, DETAILS, APPROACH, RIDGES, TRAIN = firstTrain } = process.env;
+const ridges = [
+  [18, 'sherpa', 8.4, 78.6],
+  [19, 'oyashirazu', 39.49, 52.1],
+  [25, 'kisoArch', 20, 70.1],
+];
+const extra = RIDGES === '1';
+if (extra) assert.equal(TRAIN, firstTrain, 'The extra checkpoints use the E233 cab');
+const views = extra ? ridges : moments;
 const ids = ROUTES?.split(',').map(Number);
 if (OUT) await mkdir(OUT, { recursive: true });
 await withGame(async (page, check, browser) => {
@@ -195,10 +208,12 @@ await withGame(async (page, check, browser) => {
   const length = await trainMetres(page, TRAIN);
   const results = [],
     failures = [];
-  for (const [id] of moments) {
+  for (const [id, nameOfSight, out, back] of views) {
     if (ids && !ids.includes(id)) continue;
     for (const reverse of [false, true]) {
-      const { keys, percent } = viewpoint(TRAIN, id, reverse, length, browser.device);
+      const { keys, percent } = extra
+        ? { keys: nameOfSight, percent: reverse ? back : out }
+        : viewpoint(TRAIN, id, reverse, length, browser.device);
       assert.ok(percent > 0 && percent < 100, 'Invalid position on ' + id);
       const spec = { id, keys, reverse, percent, train: TRAIN };
       const { image, ...result } = await page.evaluate(inspect, { ...spec, capture: !!OUT });
@@ -219,7 +234,7 @@ await withGame(async (page, check, browser) => {
     }
   }
   if (OUT) await writeFile(OUT + '/summary.json', JSON.stringify(results, null, 2) + '\n');
-  assert.equal(results.length, 2 * (ids?.length ?? routes.length));
+  assert.equal(results.length, 2 * (ids?.length ?? (extra ? ridges.length : routes.length)));
   if (APPROACH) {
     const spans = results.map((r) => r.approach.span);
     const frames = results.reduce((sum, r) => sum + r.approach.samples.length, 0);
