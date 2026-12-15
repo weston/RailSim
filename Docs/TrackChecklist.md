@@ -28,11 +28,20 @@ The [cab guide](TrackSightlines.csv) lists 612 trips on six trains. Choose E233 
 
 **Open the distance next to any line for a six-view journey.** Each sheet follows one ride through three Driver views and three Outside views. For example, follow [the Tama crossing into Yokohama](Captures/Track/Line-01.webp), [the climb to Kofu](Captures/Track/Line-04.webp) or [the crossings and dunes before Tottori](Captures/Track/Line-45.webp). Each row compares the same moment on both builds. The galleries contain **473 distinct matching pairs**. A separate [sequence in motion](Captures/Track/Reflections.webp) adds **nine pairs** from the Tama and Seto bridges and a tunnel in the mountains on the way to Kofu. Watch the reflection in the middle frame. For **six more pairs**, [follow the cranes](Captures/Track/Cranes.webp) from both directions on the E5. Together with the **12 pairs** in [Left or right?](#left-or-right), that makes **500 matched pairs**.
 
-The next **24 pairs** use [main at 32c2cee](https://github.com/weston/kaitrain2/commit/32c2ceeb38c3eeb5f96f408a6b9ad974013f0452) and [scenery at 18505d5](https://github.com/weston/kaitrain2/commit/18505d547c1bafe6f04da494af64e964f95781a6), both with 57 trains. That gives **524 pairs** against the two main builds.
+The next **24 pairs** use [main at 32c2cee](https://github.com/weston/kaitrain2/commit/32c2ceeb38c3eeb5f96f408a6b9ad974013f0452) and [scenery at 18505d5](https://github.com/weston/kaitrain2/commit/18505d547c1bafe6f04da494af64e964f95781a6), both with 57 trains.
 
 - Take the 12-car Chuo Rapid over the pass to Kofu and back in [Driver](Captures/Track/Chuo-Driver.webp) and [Outside](Captures/Track/Chuo-Outside.webp). Both cameras visit the same four places in reverse order. The chimney appears above the vines to your right as you leave the tunnel. Look to the left on the return.
 - On the Hakubi Line, look for the seven-car Sunrise coming towards the cab near Yonago in [daylight](Captures/Track/Sunrise-Driver.webp). Take [the same line at night](Captures/Track/Sunrise-Outside.webp) and watch the two rows of lit windows.
-- A separate [close look at Seto Ohashi](Captures/Track/Seto-Walkway.webp) shows why a small patch at the end of the bridge used to flicker. It compares two revisions of the scenery branch.
+
+The next **32 pairs** bring the total to **556 comparisons with main**. Both [main at 837e5ae](https://github.com/weston/kaitrain2/commit/837e5aea50d7714191af22f60c2fe4d14b601868) and [scenery at 98f7e5c](https://github.com/weston/kaitrain2/commit/98f7e5cdb49ff092a43632754cd2394fe3ed9de9) have the raised observation cabs. Read down each sheet to visit four points, then the same four in reverse.
+
+- On the red GSE, the E233 passes the cab with the big wheel behind it. On the way back the wheel is on the other side. Follow the Tama crossing in [Driver](Captures/Track/GSE-Driver.webp) or [Outside](Captures/Track/GSE-Outside.webp).
+- On the white VSE, look for the red bridge at the far end of the tunnel on the return from Shizuoka. In [Driver](Captures/Track/VSE-Driver.webp) the striped beacon comes after the bridge. In [Outside](Captures/Track/VSE-Outside.webp) you can see the curve of the train beside the bay.
+
+**Close views of three repairs** compare revisions of this branch separately.
+
+- The first three birds pass ahead of the larger flock over Kushiro Marsh. See them through the [GSE](Captures/Track/Cranes-GSE.webp) and [VSE](Captures/Track/Cranes-VSE.webp) windscreens in 12 pairs from moving trains.
+- A [close look at Seto Ohashi](Captures/Track/Seto-Walkway.webp) shows why a small patch at the end of the bridge used to flicker. It compares two revisions of the scenery branch.
 - Watch [the station signs at Yokohama](Captures/Track/Yokohama-Boards.webp) from the 323 in portrait. The two close views on each side are only 0.4 mm apart on the track. On the left, the name disappears behind its casing. On the right, it stays on the board.
 
 The [five-train cab guide](https://github.com/weston/kaitrain2/blob/110ed664cfb83678a3071c6a91c1818b0c03cef2/Docs/TrackSightlines.csv) goes with the first 500 pairs. The [earlier Chuo round trip](https://github.com/weston/kaitrain2/blob/2e8dd835d20de1fc95b93f0e8009594837771964/Docs/TrackChecklist.md#reading-the-sheets) used the 55-train builds.

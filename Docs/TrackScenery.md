@@ -234,6 +234,17 @@ On the longer tickets, watch [the flight from both directions in the E5](Capture
 
 The [moving test](../Web/route-flight-checks.mjs) starts 205 metres before the first flock. It drives at normal E5 speed and checks the birds every three frames, once with the groups in view and once with just those groups hidden. Each qualifying view must pass the same size and screen position thresholds as the other landmarks. In desktop Chromium the longest run of consecutive samples spanned 1.85 seconds towards Shibecha and 1.75 on the return. On the earlier build the figures were 0.70 and 0.50 seconds. Portrait WebKit measured 2.20 and 2.25 seconds on the revised ride. The sheet uses matching positions and simulation steps on the two builds.
 
+The shallow windows of the raised observation cabs made the first flock brief on the return from Shibecha. On the 2,560 m ride I tried spacing the leading trio about 28 m, 40 m and 55 m ahead of the V. At 55 m, the uninterrupted run of 20 m samples doubled from 40 m to 80 m in both raised cabs on desktop. The first group now leads by at least 55 m, increasing to 82 m on longer rides. All twelve birds still share the wing geometry.
+
+These are the longest uninterrupted views in seconds on the moving train. Each cell compares [the earlier flight](https://github.com/weston/kaitrain2/commit/6bebf5f517e6325a00a3e39e9d91dcca83c785e8) with [the revised flight](https://github.com/weston/kaitrain2/commit/98f7e5cdb49ff092a43632754cd2394fe3ed9de9). Both runs use the same daylight, tick rate, camera and train. The photos show three instants per direction, starting about 132 m from the crossing. The new group has already flown past by the third frame.
+
+| Cab and photos | Layout | To Shibecha | To Kushiro |
+| --- | --- | ---: | ---: |
+| [GSE](Captures/Track/Cranes-GSE.webp) | Desktop | 3.45 → 4.70 | 2.25 → 3.30 |
+| [VSE](Captures/Track/Cranes-VSE.webp) | Desktop | 3.30 → 4.40 | 2.15 → 3.15 |
+| GSE | Phone | 5.00 → 5.85 | 3.60 → 5.40 |
+| VSE | Phone | 5.05 → 5.85 | 3.65 → 5.40 |
+
 ## A steadier view into the station
 
 On the Shizuoka approach, watch the strip of dark glass run around the cream building. The windows and the ceramic wall used to overlap. From far away the renderer could draw either surface in front. The glass now sits in its own opening, like the end windows in the vaulted halls at Kanazawa and Takamatsu. At Shibecha you can see the red edge of the roof under a single blanket of snow.
@@ -264,7 +275,9 @@ On the Hakubi Line from Okayama, the Sunrise sleeper comes towards the cab north
 
 Each car rests on two bogies. Their centres can be at different distances from the ends of the car. The six-car Rapi:t, for example, has more overhang under the cab than at the gangway. The [carriage calculation](../Source/kaitrain2/Core/Journey.cpp) counts cars from the leading end and places each bogie in the direction the train actually faces. It takes the chord between them to turn the car body. Car zero needs an explicit direction too. Changing the sign of a zero index used to leave that information out.
 
-The [native check](../Tests/SceneryTests.h) walks the 500 Series and the airport express from the leading coupler. At four positions across the two station approaches it compares the midpoint and direction of every bogie pair with the rails beneath them. It covers both tracks, both directions and the reversed route. A test build that kept the offset facing forwards failed on the reversed train.
+On the ten-car VSE, consecutive cars share a bogie. The [articulation check](../Tests/VseTests.h) follows the joints and both wheelsets over the station curves. It checks the shared pivots to within 1 mm and the wheel contacts to within 4 mm.
+
+The [native check](../Tests/SceneryTests.h) walks the 500 Series, Rapi:t, GSE and VSE from the leading coupler. At four positions across the two station approaches it compares the midpoint and direction of every bogie pair with the rails beneath them. It covers both tracks, both directions and the reversed route. A test build that kept the offset facing forwards failed on the reversed train.
 
 The [Seto walkway comparison](Captures/Track/Seto-Walkway.webp) shows the Sunrise nearing Takamatsu. In Outside, the concrete and steel at the lower left of the picture used to share an end face. At the 1,920 m boundary in Chromium, a ray from the camera hit both surfaces at 20.62584 m. The walkway now fits between the concrete kerb and the outer girder, and the concrete sits on the slab. The full-length Bisan crossing keeps its deeper deck.
 
@@ -353,6 +366,16 @@ For the next 24 pairs use [main at 32c2cee](https://github.com/weston/kaitrain2/
 
 ```sh
 FLEET=1 BEFORE_BUILD="$MAIN_57" AFTER_BUILD="$SCENERY_57" node Web/track-review.mjs
+```
+
+For the [GSE](Captures/Track/GSE-Driver.webp) and [VSE](Captures/Track/VSE-Driver.webp) comparisons build [main at 837e5ae](https://github.com/weston/kaitrain2/commit/837e5aea50d7714191af22f60c2fe4d14b601868) and [scenery at 98f7e5c](https://github.com/weston/kaitrain2/commit/98f7e5cdb49ff092a43632754cd2394fe3ed9de9). Set `MAIN_OBS` and `SCENERY_OBS` to those Web directories. For the crane sequences only, use [the scenery revision before the change to the flock](https://github.com/weston/kaitrain2/commit/6bebf5f517e6325a00a3e39e9d91dcca83c785e8) as `EARLY_FLIGHT`. All three builds have the same raised cabs. The GSE uses a 1,600 m ticket to Yokohama. The VSE uses 2,240 m to Shizuoka. Each camera measures from the boarding station and checks its position to within a millimetre.
+
+```sh
+OBSERVATION=1 BEFORE_BUILD="$MAIN_OBS" AFTER_BUILD="$SCENERY_OBS" node Web/track-review.mjs
+for train in GSE VSE; do
+  TRAIN="$train" BEFORE_BUILD="$EARLY_FLIGHT" BUILD="$SCENERY_OBS" OUT=BuildLocal/Flights node Web/route-flight-checks.mjs
+  TRAIN="$train" BUILD="$SCENERY_OBS" BROWSER=webkit DEVICE=phone node Web/route-flight-checks.mjs
+done
 ```
 
 To reproduce the [earlier Chuo sheets](https://github.com/weston/kaitrain2/blob/2e8dd835d20de1fc95b93f0e8009594837771964/Docs/TrackChecklist.md#reading-the-sheets) on the 55-train pair, set `CHUO=1` in place of `FLEET=1` and use the two staged Web directories from [Changing trains between rides](#changing-trains-between-rides).

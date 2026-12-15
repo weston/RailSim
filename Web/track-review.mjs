@@ -78,21 +78,26 @@ const kofu = [
   [4, 58, 60, 'The tunnel above the vines'],
   [4, 79, 80, 'Between the vineyards and Kofu'],
 ];
-const back = [...kofu]
-  .reverse()
-  .map(([id, cab, outside, caption]) => [id, 100 - cab, 100 - outside, caption, true]);
-const chuo = [
-  [1, 'Driver'],
-  [3, 'Outside'],
-].map(([view, label]) => ({
-  name: 'Chuo-' + label,
-  title: 'Over the pass and back · ' + label,
-  rows: [...kofu, ...back],
-  view,
-  sky: 0,
-  train: 'Chuo',
-  metres: 2240,
-}));
+function roundTrip(train, metres, title, points) {
+  const fromEnd = (p) => Number((100 - p).toFixed(2));
+  const back = [...points]
+    .reverse()
+    .map(([id, cab, outside, label]) => [id, fromEnd(cab), fromEnd(outside), label, true]);
+  return [1, 3].map((view) => {
+    const camera = view === 1 ? 'Driver' : 'Outside';
+    return {
+      name: train + '-' + camera,
+      title: title + ' · ' + camera,
+      rows: [...points, ...back],
+      train,
+      metres,
+      view,
+      sky: 0,
+    };
+  });
+}
+
+const chuo = roundTrip('Chuo', 2240, 'Over the pass and back', kofu);
 // The seven-car Sunrise is the approaching service. Keep the E233
 // and the same marked position in both builds. The daylight cab sees
 // the train coming, then Outside looks past its lit windows at night.
@@ -119,6 +124,23 @@ const sleeper = [
     metres: 2240,
   },
 ];
+// Both trains have a raised cab. Use short rides on either side of
+// Yokohama. Each camera visits its own four positions in reverse order
+// on the way back, with the distance checked inside the game.
+const raised = [
+  ...roundTrip('GSE', 1600, 'Across the Tama and back', [
+    [1, 24, 24, 'The curve between the houses'],
+    [1, 37, 46.7, 'The Tokyo end of the crossing'],
+    [1, 52.2, 53.7, 'Two tracks over the Tama'],
+    [1, 75, 75, 'Along the Yokohama waterfront'],
+  ]),
+  ...roundTrip('VSE', 2240, 'Between the bay and the hill', [
+    [5, 36.5, 36.5, 'The coast by the striped beacon'],
+    [5, 47, 50.5, 'Vermilion trusses at Nebukawa'],
+    [5, 61, 58.4, 'Under the hill beside the bridge'],
+    [5, 77, 77, 'The fishing inlet on the Shizuoka side'],
+  ]),
+];
 const standard = [
   { name: 'E5-Windscreen', title: 'Past the window pillars', rows: pillars, view: 1, sky: 0, train: 'E5' },
   { name: 'E5-Driver', title: 'Longer tickets · Driver', rows: extended, view: 1, sky: 0, train: 'E5' },
@@ -129,7 +151,9 @@ const standard = [
   { name: 'Crossings-Driver', title: 'Six crossings from the cab', rows: roads, view: 1, sky: 0 },
   { name: 'Crossings-Outside', title: 'The return trip', rows: roads, view: 3, sky: 0, reverse: true },
 ];
-const sheets = process.env.FLEET === '1' ? [...chuo, ...sleeper] : chuoOnly ? chuo : standard;
+let sheets = chuoOnly ? chuo : standard;
+if (process.env.FLEET === '1') sheets = [...chuo, ...sleeper];
+if (process.env.OBSERVATION === '1') sheets = raised;
 const file = (sheet, side, index) => FRAMES + '/' + sheet.name + '-' + index + '-' + side + '.jpg';
 await matchedRides(
   sheets.flatMap((sheet) =>
