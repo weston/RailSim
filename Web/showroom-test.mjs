@@ -106,6 +106,7 @@ export async function showroomTest(browser, url, engine) {
           window.frameCheck = {
             n: (window.frameCheck?.n || 0) + 1,
             focal: camera.projectionMatrix.elements[0],
+            side: camera.position.z,
             x: camera.position.x,
             eye: camera.position.y,
             pitch: camera.quaternion.y,
@@ -135,6 +136,16 @@ export async function showroomTest(browser, url, engine) {
             lidsOpen: 0,
           };
           scene.traverse((o) => {
+            if (o.name === 'Window view' && o.visible) {
+              // The middle backrest on the left-hand side of the first
+              // bay in car 4. Use the real touch path from the aisle.
+              const pt = new Vector3(-56.65 - 4.562667 - 0.212, 2.138, -0.985).project(camera);
+              const r = renderer.domElement.getBoundingClientRect();
+              window.frameCheck.single = {
+                x: r.left + r.width * (1 + pt.x) * 0.5,
+                y: r.top + r.height * (1 - pt.y) * 0.5,
+              };
+            }
             if (o.material?.name === 'DeckLamp') {
               const pt = new Vector3(-13.824, 2.557, -1.091).project(camera);
               const r = renderer.domElement.getBoundingClientRect();
@@ -1045,6 +1056,37 @@ export async function showroomTest(browser, url, engine) {
     await action('rear');
     await action('tour');
     assert.match(await p.locator('.rr-caption span').textContent(), /Premium.*8/);
+    await action('close');
+    await closed();
+    await p.setViewportSize({ width: 390, height: 844 });
+    await tap('look:OM400');
+    await ready();
+    await action('sit');
+    await p.waitForFunction(
+      () => window.frameCheck.windowView === 'harbor.webp' && window.frameCheck.x < -59,
+    );
+    await fits(320, 568);
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Single seats · Car 4');
+    const put = (await sample()).single;
+    await p.touchscreen.tap(put.x, put.y);
+    await p.waitForFunction(
+      () => Math.abs(window.frameCheck.eye - 2.525) < 0.001 && window.frameCheck.side < -0.96,
+    );
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Seat 3 · Car 4');
+    await fits(568, 320);
+    await action('room');
+    await p.waitForFunction(() => window.frameCheck.side > 0.96);
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Seat 4 · Car 4');
+    await action('light');
+    await p.waitForFunction(() => window.frameCheck.windowView === 'harbor-moon.webp');
+    await action('sit');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Single seats · Car 4');
+    await action('room');
+    await action('room');
+    await action('sit');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Seat 15 · Car 4');
+    await slider.fill('1000');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Cab window · Car 6');
     await action('close');
     await closed();
     await p.setViewportSize({ width: 390, height: 844 });

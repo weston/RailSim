@@ -4,6 +4,7 @@ import { file } from './files.js';
 // The full panorama stays in world space when you turn your head.
 // Preview the pass while walking around a train with an observation end.
 const views = {
+  harbor: ['harbor', 'harbor-moon'],
   beppu: ['beppu', 'beppu-moon'],
   sengan: ['sengan', 'sengan-moon'],
   miyajima: ['miyajima', 'miyajima-moon'],

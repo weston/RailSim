@@ -82,26 +82,28 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       for (const hand of hands) hand.hidden = true;
     }
     if (tour) {
-      const cafe = tour.lamps
-        ? action('lamps', 'Lamps', 'sun', 'Lamps')
-        : tour.tip
-          ? action('tip', 'Seats', 'coach', 'Seats')
-          : tour.fans
-            ? action('fans', 'Fans', 'fan', 'Fans')
-            : tour.balcony
-              ? action('balcony', 'Deck', 'doors', 'Deck')
-              : piano
-                ? action('piano', 'Piano', 'piano', 'Piano') +
-                  (tour.beds ? action('beds', 'Beds', 'bed', 'Beds') : '')
-                : tour.ocean
-                  ? action('ocean', 'Premium', 'coach', 'Premium')
-                  : tour.skylight
-                    ? action('sky', 'Sky window', 'sun', 'Sky window')
-                    : curtain
-                      ? action('mark', 'Sign', 'rail', 'Sign')
-                      : tour.cafe
-                        ? action('cafe', 'Café', 'dining', 'Café')
-                        : '';
+      const cafe = tour.windowSeats
+        ? action('sit', 'Car 4', 'coach', 'Car 4')
+        : tour.lamps
+          ? action('lamps', 'Lamps', 'sun', 'Lamps')
+          : tour.tip
+            ? action('tip', 'Seats', 'coach', 'Seats')
+            : tour.fans
+              ? action('fans', 'Fans', 'fan', 'Fans')
+              : tour.balcony
+                ? action('balcony', 'Deck', 'doors', 'Deck')
+                : piano
+                  ? action('piano', 'Piano', 'piano', 'Piano') +
+                    (tour.beds ? action('beds', 'Beds', 'bed', 'Beds') : '')
+                  : tour.ocean
+                    ? action('ocean', 'Premium', 'coach', 'Premium')
+                    : tour.skylight
+                      ? action('sky', 'Sky window', 'sun', 'Sky window')
+                      : curtain
+                        ? action('mark', 'Sign', 'rail', 'Sign')
+                        : tour.cafe
+                          ? action('cafe', 'Café', 'dining', 'Café')
+                          : '';
       const jump =
         tour.green >= 0
           ? action('level', 'Green Car', 'double', 'Green Car') +
@@ -262,7 +264,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         arm: !!arm,
         inside,
         touring: selection === 'tour' || selection === 'meter',
-        room: selection === 'tour' && tour.rooms && !doorway ? aisle.stop : null,
+        room: selection === 'tour' && tour.rooms && !doorway ? (aisle.chair ?? aisle.stop) : null,
         lounge: selection === 'tour' && (tour.panorama || tour.choices) ? aisle : null,
         doorway,
         recess: selection === 'tour' && aisle.recess ? aisle.curve : 0,
@@ -449,6 +451,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
           if (piano) pianoButton(null);
           if (tour.beds) bedButton(null);
           if (tour.tip) tipButton(null);
+          if (tour.windowSeats) singleButton(null);
           if (tour.lamps) lampsButton(touring);
           if (tour.fans) fanButton(null);
           if (tour.balcony) deckButton(null);
@@ -680,6 +683,31 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       if (stop?.fan && !reduce.matches) target.setAttribute('aria-pressed', fanOn);
       else target.removeAttribute('aria-pressed');
     }
+    function singleButton(stop) {
+      const here = stop?.single;
+      const seated = here && !!aisle.chair;
+      const b = command('sit'),
+        label = here ? (seated ? 'Stand up' : 'Sit down') : 'Car 4';
+      b.innerHTML = icon(seated ? 'up' : 'coach') + label;
+      b.setAttribute('aria-label', label);
+      if (here) b.setAttribute('aria-pressed', seated);
+      else b.removeAttribute('aria-pressed');
+      const next = command('room');
+      const text = seated ? 'Across' : 'Next room';
+      next.innerHTML = icon(seated ? 'return' : 'right') + text;
+      next.setAttribute('aria-label', text);
+    }
+    function sitAt(index) {
+      const chair = tour.windowSeats[index]?.room;
+      const room = chair ?? aisle.stop;
+      aisle.place = index;
+      aisle.chair = chair;
+      singleButton(aisle.stop);
+      roomCaption(room);
+      Object.assign(view, { x: room.x, z: room.eye, azimuth: room.yaw, elevation: room.tilt });
+      lens.reset();
+      invalidate();
+    }
     function lampsButton(inside) {
       const b = command('lamps');
       const label = inside ? (moved ? 'Ceiling' : 'Side lamps') : 'Lamps';
@@ -743,6 +771,10 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
           doorButton();
         }
         aisle.stop = stop;
+        if (tour.windowSeats) {
+          aisle.chair = null;
+          singleButton(stop);
+        }
         if (tour.cafe) {
           moved = false;
           motion = 0;
@@ -902,7 +934,14 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       } else if (id === 'partner' && arm) {
         view.x = stage.carCenter(partner.car);
         preset('roof');
+      } else if (id === 'sit') {
+        if (selection === 'tour' && aisle.stop?.single) sitAt(aisle.chair ? undefined : aisle.stop.place);
+        else {
+          view.x = stage.carCenter(3);
+          preset('tour', true);
+        }
       } else if (id === 'room' && selection === 'tour') {
+        if (aisle.chair) return sitAt(aisle.place ^ 1);
         const index = (tour.rooms.indexOf(aisle.stop) + 1) % tour.count;
         cursor.value = Math.round((1000 * index) / (tour.count - 1));
         updateTour();
@@ -1070,6 +1109,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         selection !== 'tour' ||
         (aisle.item === undefined &&
           !tour.desk &&
+          !aisle.stop?.single &&
           !tour.lamps &&
           !tour.cloth &&
           !tour.privacy &&
@@ -1084,6 +1124,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         return;
       const index = stage.itemAt(event.clientX, event.clientY);
       if (index === undefined) return;
+      if (aisle.stop?.single) return sitAt(index);
       if (tour.lamps && index === 'lamps') return actionFor('lamps');
       if (tour.cloth && index === 'cloth') return actionFor('cloth');
       if (aisle.stop?.deck) return actionFor('balcony');

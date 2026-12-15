@@ -97,7 +97,7 @@ void ginza(Model& m,V face){
 }
 
 void metro(Model& m,const Spec& spec){
-    if(spec.ginzaSet())operatorSeat(m,spec);
+    if(spec.metroSet())operatorSeat(m,spec);
     bool tokyo=spec.bodySeries()==Series::Ginza;
     V face{-spec.nose()+.937,meterOffset(spec),2.736+deskRise(spec)};
     const Surface enamel=tokyo?CabGreen:Seal;

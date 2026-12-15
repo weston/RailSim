@@ -9,6 +9,7 @@ import { joiningDisplay } from './morioka.js';
 import { railGeometry } from './sculpt.js';
 import { commuterSigns, inspectionStop } from './commuter.js';
 import { carriageSigns } from './side-boards.js';
+import { osakaTour } from './osaka400.js';
 import { ginzaTour, ginzaLights } from './ginza.js';
 import { rollingStock, veneer } from './finish.js';
 import { arrivalLights, hinotoriTour } from './hinotori.js';
@@ -125,6 +126,7 @@ function wheelHatch(shell, inset, trash) {
 // A loop train can be inspected in any car. At the far end turn
 // around to keep the cab partition ahead of the viewer.
 function interiorTour(cars, body, code, head) {
+  if (code === 'OM400' && cars.length === 6) return osakaTour(cars);
   if ((code === 'G1000' || code === 'G1140') && cars.length === 6) return ginzaTour(cars, code === 'G1140');
   if (code === 'E926' && cars.length === 6) return inspectionDesk(cars);
   if (cars[3]?.vending) return skylinerTour(cars);
@@ -1276,12 +1278,21 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
       },
       itemAt(clientX, clientY) {
         const box = canvas.getBoundingClientRect();
-        if (relight || fans || benches || tour?.cloth || balcony || (beds && !keyboard?.live)) {
+        if (
+          tour?.windowSeats ||
+          relight ||
+          fans ||
+          benches ||
+          tour?.cloth ||
+          balcony ||
+          (beds && !keyboard?.live)
+        ) {
           const ray = new T.Raycaster();
           ray.setFromCamera(
             { x: (2 * (clientX - box.left)) / box.width - 1, y: 1 - (2 * (clientY - box.top)) / box.height },
             camera,
           );
+          if (tour?.windowSeats) return tour.seatAt(ray.ray);
           if (relight) return relight.hit(ray) ? 'lamps' : undefined;
           if (tour?.cloth) {
             const d = ray.ray.direction;

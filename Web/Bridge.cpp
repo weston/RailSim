@@ -418,6 +418,7 @@ struct Assembly {
     Seating& places(const Spec& s,int car){
         const auto role=roleOf(s,car);
         if(s.seto() || s.fittedExpress() || s.eastI() || s.nanatsu() || s.sixDoor(car))return cabins[car];
+        if(s.osaka400() && car==3)return cabins[car];
         if(s.takasaki())return cabins[takasakiShell(car)];
         if(suburbanGreen(s,car) || chuoToilet(s,car) || loopCarFour(s,car))return cabins[car];
         if(shonanBoxes(s,car) && role==Car::Coach)return cabins[1];
@@ -580,7 +581,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             cars.set(i,copy);
             continue;
         }
-        const bool unique=s.jnrLocal() || folding || s.eastI() || s.fittedExpress() || s.seto() || s.nanatsu() ||
+        const bool unique=(s.osaka400() && i==3) || s.jnrLocal() || folding || s.eastI() || s.fittedExpress() || s.seto() || s.nanatsu() ||
                           loopCarFour(s,i) || dedicated || offsetTrailer(s,i) || suburbanGreen(s,i) || chuoToilet(s,i);
         if(dedicated && specials.contains(cabinKey(s,i))){
             cars.set(i,specials.at(cabinKey(s,i)));
@@ -590,8 +591,8 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         auto& coach=collector?powered:plain;
         const bool sharedCoach=role==Car::Coach && !unique && s.cars>3;
         if(sharedCoach && !coach.isUndefined()){
-            if(s.ginzaSet()){
-                // The four saloons share one shell and one set of
+            if(s.metroSet()){
+                // The matching saloons share a shell and one set of
                 // door and wheel buffers. Keep their actual car origins.
                 auto copy=val::global("Object").call<val>("assign",val::object(),coach);
                 copy.set("offset",s.carOffset(i));
@@ -638,7 +639,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         Doors doors;
         FoldingDoors leaves;
         Model sash;
-        auto body=buildCar(s,role,{.animatedWiper=!shop,.seats=shop&&!suite&&!fitted&&!s.eastI()&&!s.jnrLocal()&&!s.ginzaSet()?nullptr:&seats,
+        auto body=buildCar(s,role,{.animatedWiper=!shop,.seats=shop&&!suite&&!fitted&&!s.eastI()&&!s.jnrLocal()&&!s.metroSet()?nullptr:&seats,
                                     .separateChairs=chairs||suite||fitted,
                                     .trucks=splitTrucks?&trucks:nullptr,.collector=!operate && (sharedCoach || collector),
                                     .oneWay=oneWay,.doors=&doors,.movingHandle=true,
@@ -765,8 +766,8 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             item.set("fan",object({{"centers",centers},{"z",val(kokuden::fanHeight)},
                 {"tilt",val(kokuden::fanTilt)},{"rotor",mesh(kokuden::rotor(),true)}}));
         }
-        if(s.eastI() || s.jnrLocal() || s.ginzaSet())item.set("offset",s.carOffset(i));
-        if(factory || s.osakaLoop() || s.seto() || s.eastI() || s.jnrLocal() || s.ginzaSet())item.set("span",s.length(i));
+        if(s.eastI() || s.jnrLocal() || s.metroSet())item.set("offset",s.carOffset(i));
+        if(factory || s.osakaLoop() || s.seto() || s.eastI() || s.jnrLocal() || s.metroSet())item.set("span",s.length(i));
         if(factory){
             auto wheels=val::array();
             int n=0;

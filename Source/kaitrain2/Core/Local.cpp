@@ -1,6 +1,7 @@
 #include "CabDetail.h"
 #include "Express.h"
 #include "NumberPlate.h"
+#include "Osaka400.h"
 #include <algorithm>
 
 // Conventional Japanese cab fronts. All dimensions are metres before the
@@ -558,6 +559,7 @@ void signCabinet(Model& m,Series id){
 }
 
 Headboard headboard(const Spec& s){
+    if(s.osaka400())return {{-.031,.63,3.32},.784,.199,{-.064,-.63,1.62},.581,.103};
     switch(s.bodySeries()){
         case E233:return {{-.213,0,3.543},1.587,.267,{-.025,-1.065,1.988},.387,.098};
         case Loop323:return {{-.168,-.957,3.36},.814,.2,{-.069,0,3.39},.648,.218,.157};
@@ -573,6 +575,7 @@ Headboard headboard(const Spec& s){
 }
 
 void localFront(Model& m,const Spec& s,bool rear){
+    if(s.osaka400())return osaka400::front(m,s,rear);
     const auto id=s.bodySeries();
     const ShellFace f{id};
     shell(m,s,f);
@@ -603,6 +606,7 @@ void localFront(Model& m,const Spec& s,bool rear){
     }
 }
 WiperSweep localGlass(const Spec& s){
+    if(s.osaka400())return {2.023,3.131,.436,true,.641,true};
     switch(s.bodySeries()){
         case JNR103:return {2.309,3.219,.337,true,.951};
         case JNR201:return {2.293,3.194,.342,true,.956};
@@ -618,7 +622,8 @@ WiperSweep localGlass(const Spec& s){
 void uprightBlades(Model& m,const Spec& s,double sweep){
     const WiperSweep w=windscreen(s);
     auto p=[&](double y,double z,double depth){
-        if(s.category()==Group::Local)return point(s.series,y,z,depth);
+        if(s.osaka400())return osaka400::glassPoint(y,z,depth);
+        if(s.category()==Group::Local)return point(s.bodySeries(),y,z,depth);
         if(!s.locomotive())return express::Hull(s).point(y,z,depth);
         double offset=s.series==DD51 && s.nose()>5.?s.nose()-2.4:0.;
         return powerPoint(s.series,y,z,depth-offset);
@@ -628,6 +633,7 @@ void uprightBlades(Model& m,const Spec& s,double sweep){
         if(k<0 && !w.pair)continue;
         double y=w.pair?k*(w.offset-u*w.reach):u*w.reach;
         double x=w.pair?k*(w.offset-w.reach*.62):0.,z=w.bottom-.138;
+        if(s.osaka400()){x=k*.703;z=1.786;}
         if(s.laview()){x=k*.678;z=1.821;}
         if(s.shiki()){x=k*.347;z=1.928;}
         if(s.mizukaze()){x=k*.354;z=3.359;}

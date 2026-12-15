@@ -5,6 +5,7 @@
 #include "SevenStars.h"
 #include "Kokuden.h"
 #include "Ginza.h"
+#include "Osaka400.h"
 #include "Saloon.h"
 #include "Express.h"
 #include "NumberPlate.h"
@@ -751,7 +752,7 @@ void cockpit(Model& m,const Spec& spec,bool rear=false,bool animateJunior=false)
     }
     if(spec.metro()){
         desk::metro(m,spec);
-        if(!spec.ginzaSet())seat(m,-spec.nose()-.023,meterOffset(spec));
+        if(!spec.metroSet())seat(m,-spec.nose()-.023,meterOffset(spec));
         return;
     }
     if(spec.powerDesk()){
@@ -791,7 +792,7 @@ void saloonGlass(Model& m,const Spec& s,size_t first,bool twoDeck=false){
     for(size_t i=first;i<vertices.size();i++){
         auto& v=vertices[i];
         if(v.z<1.18)continue;
-        if((citySet(s) || s.osakaLoop() || s.ginzaSet() || s.laview() || s.spacia() || s.saphir() || s.shiki()) && std::abs(v.nx)>.99 && std::abs(v.y)<1.555){
+        if((citySet(s) || s.osakaLoop() || s.metroSet() || s.laview() || s.spacia() || s.saphir() || s.shiki()) && std::abs(v.nx)>.99 && std::abs(v.y)<1.555){
             v.u=-3.f;v.v=0.f;
             continue;
         }
@@ -1439,7 +1440,7 @@ void bogies(Model& m,const Spec& s,Model& trucks,Car role,int car){
     const int local=role==Car::Coach?car:0;
     for(double cx:{-s.truckInset(local,false),-s.length(local)+s.truckInset(local,true)})
         truckFrame(trucks,s,role,cx,bogiePitch(s,local)*.5,car);
-    if(s.ginzaSet() || s.jnrLocal())return;
+    if(s.metroSet() || s.jnrLocal())return;
     if(s.fittedExpress() && !s.articulated())return;
     if(s.seto()){
         if(car==2 || car==4)suburbanEquipment(m,s);
@@ -1614,14 +1615,15 @@ Model buildCar(Spec spec,Car role,CarBuild options){
         saloonGlass(m,spec,cab,true);
         if(driving)cockpit(m,spec,role==Car::Tail);
         roofEquipment(m,spec,role,spec.roof(),collector,arm,car);
-    }else if(spec.ginzaSet()){
+    }else if(spec.metroSet()){
         const int car=role==Car::Lead?0:role==Car::Tail?spec.cars-1:carIndex;
         if(driving)buildNose(m,spec,role==Car::Tail,animatedWiper && role==Car::Lead);
         const auto cab=m.meshes.contains(Glazing)?m.meshes.at(Glazing).vertices.size():0;
-        ginza::saloon(m,spec,car,seats,doors);
+        if(spec.osaka400())osaka400::saloon(m,spec,car,seats,doors);
+        else ginza::saloon(m,spec,car,seats,doors);
         saloonGlass(m,spec,cab);
         if(driving)cockpit(m,spec,role==Car::Tail);
-        gangwayEnd(m,spec,h,false,role,Paint);
+        gangwayEnd(m,spec,h,false,role,spec.osaka400()?Body:Paint);
     }else if(spec.jnrLocal()){
         const int car=role==Car::Lead?0:role==Car::Tail?spec.cars-1:carIndex;
         if(driving)buildNose(m,spec,role==Car::Tail,animatedWiper && role==Car::Lead);

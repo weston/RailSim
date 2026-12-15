@@ -51,7 +51,7 @@ static void checkShortRides(){
         auto s=ridePreset(Series(i));
         auto batch=preset(Series(i));
         if(s.conventional() && !citySet(s) && !s.takasaki() && !ls01(s) && !s.seto() &&
-           !s.fittedExpress() && !s.nanatsu() && !s.jnrLocal() && !s.ginzaSet())assert(s==batch);
+           !s.fittedExpress() && !s.nanatsu() && !s.jnrLocal() && !s.metroSet())assert(s==batch);
         else {
             assert(s.cars>=6 && s.cars<=16 && s.cars>batch.cars);
             if(s.shima())assert(estimate(s).capacity==138);
@@ -1115,6 +1115,7 @@ int main(){
     checkSevenStars();
     checkKokuden();
     checkGinza();
+    checkOsaka400();
     checkInstruments();
     checkCabSightlines();
     checkCorridor();

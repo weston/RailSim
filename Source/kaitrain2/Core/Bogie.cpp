@@ -1,5 +1,6 @@
 #include "Bogie.h"
 #include "Ginza.h"
+#include "Osaka400.h"
 #include "EastI.h"
 #include "Seto.h"
 #include "Kansai.h"
@@ -388,6 +389,10 @@ void truckFrame(Model& m,const Spec& s,Car role,double cx,double halfSpacing,int
     for(int k:{-1,1}){
         if(vintage || container){
             bolster(m,cx,halfSpacing,k,diesel,hub);
+            continue;
+        }
+        if(s.osaka400()){
+            osaka400::truck(m,cx,k,role==Car::Coach && car!=3);
             continue;
         }
         if(s.ginzaSet()){

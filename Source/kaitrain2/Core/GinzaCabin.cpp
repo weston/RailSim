@@ -55,6 +55,7 @@ void divider(Model& m,double x,int k,Surface panel,Surface moulding){
     m.tube(moulding,p(0,18,toe(18)),p(0,18,top(18)),.023,9);
 }
 
+}
 void handle(Model& m,V center,Surface grip,bool ring){
     m.box(Linen,center+V{0.,0.,.192},{.028,.012,.269});
     m.box(Alloy,center+V{0.,0.,.106},{.039,.017,.022});
@@ -73,6 +74,7 @@ void handle(Model& m,V center,Surface grip,bool ring){
     }
 }
 
+namespace {
 void railTop(Model& m,const Spec& s,double x,int k,double w,int places,bool priority){
     const bool heritage=s.ginzaRetro();
     const Surface trim=heritage?Bronze:Silver;

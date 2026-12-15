@@ -102,6 +102,10 @@ inline int doorGroups(const Spec& s,Car role,int car=1){
 inline int localEntries(const Spec& s,int car=1){return s.sixDoor(car)?6:suburbanGreen(s,car)?2:s.bodySeries()==Series::Ginza || s.osakaLoop()?3:4;}
 // A positive distance from the cab end, before reversing the tail car.
 inline double localEntry(const Spec& s,Car role,int i,int car=1){
+    if(s.osaka400()){
+        const double first=role==Car::Coach?2.344:-s.door();
+        return first+(18.-2.*2.344)*(i/3.);
+    }
     if(s.ginzaSet()){
         const double lead=role==Car::Coach?2.93:-s.door();
         return std::lerp(lead,s.length(role==Car::Coach?1:0)-2.93,.5*i);
@@ -379,7 +383,7 @@ inline V doorPosition(const Spec& s,double fraction,int group=0,Car role=Car::Le
     if(aftOnly(s,car))group=1;
     double t=std::clamp(fraction,0.,1.);
     // These leaves run in the wall, inboard of the fixed pocket lights.
-    if(s.ginzaSet() || s.jnrLocal())return {(group?.669:-.669)*t*t*(3.-2.*t),0.,0.};
+    if(s.metroSet() || s.jnrLocal())return {(group?.669:-.669)*t*t*(3.-2.*t),0.,0.};
     if(pairedDoors(s,car)){
         // Unseat first, slide into pockets behind the body, and ease
         // to a stop. Negative travel is toward the rear of the train.

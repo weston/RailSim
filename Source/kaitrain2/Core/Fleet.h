@@ -141,6 +141,8 @@ struct Spec {
     }
     bool osakaLoop()const{return series==Series::Loop323;}
     bool suburban()const{return osakaLoop() || bodySeries()==Series::E233 || series==Series::E235;}
+    bool osaka400()const{return series==Series::Osaka && cars==6;}
+    bool metroSet()const{return metro() && cars==6;}
     bool ginzaRetro()const{return series==Series::GinzaRetro;}
     bool metro()const{return bodySeries()==Series::Ginza || series==Series::Osaka;}
     bool ginzaSet()const{return bodySeries()==Series::Ginza && cars==6;}
@@ -167,6 +169,7 @@ struct Spec {
     bool classic()const{return series==Series::Zero || series==Series::Bullet200;}
     bool scenic()const{return (series>=Series::Rapit && series<=Series::Mizukaze && !locomotive()) || series==Series::LSE;}
     int minNose()const{
+        if(osaka400())return 203;
         if(ginzaSet())return 213;
         if(jnrLocal())return 220;
         if(nanatsu())return 250;
@@ -189,6 +192,7 @@ struct Spec {
         return scenic()?250:conventional()?220:classic()?435:600;
     }
     int maxNose()const{
+        if(osaka400())return 218;
         if(ginzaSet())return 233;
         if(jnrLocal())return 239;
         if(nanatsu())return 287;
@@ -257,6 +261,7 @@ struct Spec {
     bool rearBoarding()const{return tsubame() || set500() || (mini() && series!=Series::E8);}
     // The Seto's single passenger entrance is well behind the raised cab.
     double door()const{
+        if(osaka400())return -2.894;
         if(ginzaSet())return -3.055;
         if(jnrLocal())return -3.098;
         if(mizukaze())return -4.531;
@@ -323,12 +328,15 @@ struct Spec {
         if(series==Series::MaxE4)return 4.37;
         return 3.81+cabRise();
     }
-    double halfWidth()const{return ginzaSet()?1.275:t101() || yate25()?1.4:yate70()?1.4025:nanatsu()?1.468:mizukaze()?1.45:laview()?1.4:skyliner()?1.38:narita()?1.473:seto()?1.4675:type().halfWidth;}
+    double halfWidth()const{return ginzaSet()?1.275:t101() || yate25() || osaka400()?1.4:yate70()?1.4025:nanatsu()?1.468:mizukaze()?1.45:laview()?1.4:skyliner()?1.38:narita()?1.473:seto()?1.4675:type().halfWidth;}
     // A body stops at the gangway. The LSE uses a 400 mm joint.
-    double gap()const{return lse()?.4:hinotori() || narita() || skyliner() || laview() || spacia() || saphir() || shiki() || mizukaze() || nanatsu() || jnrLocal() || ginzaSet()?.5:.55;}
+    double gap()const{return osaka400()?.7:lse()?.4:hinotori() || narita() || skyliner() || laview() || spacia() || saphir() || shiki() || mizukaze() || nanatsu() || jnrLocal() || ginzaSet()?.5:.55;}
     double length(int car=0)const{
         // Keep both extreme coupler faces in the envelope. The intermediate
         // joints split a half metre between the two adjoining bodies.
+        // End bodies include the outer coupling allowance. The
+        // 700 mm gaps put the trailer centres 18.7 m apart.
+        if(osaka400())return car==0 || car==cars-1?18.55:18.;
         if(ginzaSet())return car==0 || car==cars-1?15.75:15.5;
         if(jnrLocal())return car==0 || car==cars-1?19.75:19.5;
         if(nanatsu())return !car?19.75:car==7?20.25:20.;
@@ -358,6 +366,7 @@ struct Spec {
         return length()+gap()+(car-1)*(length(1)+gap());
     }
     double bogieInset()const{
+        if(osaka400())return 3.25;
         if(ginzaSet())return 2.55;
         if(jnrLocal())return 3.10;
         if(nanatsu())return 3.675;
@@ -381,6 +390,7 @@ struct Spec {
     // The airport express has more overhang under its visor than at
     // the gangway. Work in the finished car's direction at both ends.
     double truckInset(int car,bool back)const{
+        if(osaka400())return car==(back?cars-1:0)?bogieInset():2.7;
         if(ginzaSet())return car==(back?cars-1:0)?bogieInset():2.3;
         if(jnrLocal())return car==(back?cars-1:0)?bogieInset():2.85;
         if(nanatsu())return car?3.+(car==7 && back?.25:0.):bogieInset();
@@ -415,6 +425,7 @@ inline Spec ridePreset(Series id){
         case Series::JNR103:train.cars=10;break;
         case Series::JNR201:train.noseCm=229;train.cars=10;break;
         case Series::Ginza:case Series::GinzaRetro:train.noseCm=224;train.cars=6;break;
+        case Series::Osaka:train.noseCm=211;train.cars=6;break;
         case Series::JR205:train.noseCm=229;train.cars=11;break;
         case Series::Chuo:train.cars=12;break;
         case Series::E235:train.cars=11;break;

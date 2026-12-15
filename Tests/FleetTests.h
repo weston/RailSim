@@ -391,7 +391,7 @@ static void checkBlades(Spec spec){
     Model parked;
     buildWiper(parked,spec,-1.);
     assert(path.parkRight==(spec.series==Series::Doctor || spec.series==Series::Bullet700 ||
-        spec.series==Series::MaxE4 || spec.series==Series::Bullet800 || spec.nanatsu()));
+        spec.series==Series::MaxE4 || spec.series==Series::Bullet800 || spec.nanatsu() || spec.osaka400()));
     for(int pose=0;pose<=12;pose++){
         Model sweep;
         buildWiper(sweep,spec,pose/6.-1.);
@@ -419,7 +419,12 @@ static void checkBlades(Spec spec){
             assert(mesh.indices==rest.indices && mesh.vertices.size()==rest.vertices.size());
             for(auto& v:mesh.vertices){
                 assert(v.z>1.65 && v.z<4.53 && std::abs(v.y)<1.46);
-                if(spec.nanatsu()){
+                if(spec.osaka400()){
+                    if(key==Iron && v.z>2.73){
+                        if(pose==0)assert(std::abs(v.y)<.22);
+                        if(pose==12)assert(std::abs(v.y)>.861);
+                    }
+                }else if(spec.nanatsu()){
                     if(key==Iron && pose==0 && v.z<2.83)assert(std::abs(v.y)<.38);
                     if(key==Iron && pose==12 && v.z<2.83)assert(std::abs(v.y)>1.086);
                 }else{

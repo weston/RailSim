@@ -8,6 +8,7 @@ export function commuterSigns(coaches, series, destination, disposables, sign) {
   const loop = series === 'E235';
   const rapid = series === 'Chuo';
   const osaka = series === '323';
+  const metro400 = series === 'OM400' && coaches.length === 6;
   const yate25 = series === '205' && coaches.length === 11;
   const chuoBlind = series === '201' && coaches.length === 10;
   const farewell = series === '103' && coaches.length === 10;
@@ -28,7 +29,7 @@ export function commuterSigns(coaches, series, destination, disposables, sign) {
   ctx.fillText(rapid ? '快 速' : '普 通', 122, 53, 192);
   ctx.font = 'bold 34px system-ui';
   ctx.fillText(rapid ? 'RAPID' : 'LOCAL', 122, 106);
-  ctx.fillStyle = farewell ? '#232722' : printed ? '#fff7dc' : '#ffdd97';
+  ctx.fillStyle = farewell ? '#232722' : printed ? '#fff7dc' : metro400 ? '#dcecff' : '#ffdd97';
   ctx.font = 'bold 70px system-ui';
   ctx.fillText(stationNames[destination] ?? destination, 497, 49, 505);
   ctx.font = '650 38px system-ui';
@@ -110,7 +111,7 @@ export function commuterSigns(coaches, series, destination, disposables, sign) {
     indices.push(n, n + 1, n + 2, n, n + 2, n + 3);
   }
   display(sign.destination, wide ? 0 : 237 / 768, 1, 1 / 3, 1);
-  display(sign.number, 0, 244 / 768, osaka ? 1 / 3 : 0, osaka ? 1 : 1 / 3);
+  if (!metro400) display(sign.number, 0, 244 / 768, osaka ? 1 / 3 : 0, osaka ? 1 : 1 / 3);
   if (yate25) {
     display({ x: 0.005, y: 0.304, z: 2.213, width: 0.471, height: 0.161 }, 303 / 768, 520 / 768, 0, 71 / 216);
   }
@@ -171,9 +172,11 @@ export function inspectionStop(origin, destination, code, trash) {
   root.name = 'Test platform';
   const matrix = new T.Matrix4();
   const parts = [];
-  const line = code === '323' ? 0xed5e21 : code === 'G1000' ? 0xef9211 : 0x87bf32;
+  const line =
+    code === '323' ? 0xed5e21 : code === 'G1000' ? 0xef9211 : code === 'OM400' ? 0x0dbc69 : 0x87bf32;
   // Match the platform to the narrower Ginza body.
   if (code === 'G1000') root.position.y = -0.262;
+  if (code === 'OM400') root.position.y = -0.146;
   const block = (finish, x, y, z, w, d, h, rake = 0) => {
     matrix
       .makeRotationX(rake)

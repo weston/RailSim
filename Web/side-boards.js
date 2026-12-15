@@ -254,7 +254,7 @@ function atlas(code, destination, cars, origin, rowLabels) {
   }
   // Two adjacent LCDs above the boarding doors, packed beyond the
   // twelfth number. The two ends of the ticket swap on the way home.
-  const monitors = (loop || code === 'Chuo' || code === '323') && origin;
+  const monitors = (loop || code === 'Chuo' || code === '323' || (code === 'OM400' && cars === 6)) && origin;
   const expressScreen = code === '001' && cars === 8 && origin;
   if (monitors || expressScreen) {
     for (const [i, stop] of [origin, destination].entries()) {
@@ -404,6 +404,7 @@ function atlas(code, destination, cars, origin, rowLabels) {
       'モハ103-911',
       'クハ103-747',
     ],
+    OM400: ['409-02', '402-02', '403-02', '408-02', '401-02', '406-02'],
     G1000: ['1108', '1208', '1308', '1408', '1508', '1008'],
     G1140: ['1140', '1240', '1340', '1440', '1540', '1040'],
     205: [
@@ -576,6 +577,26 @@ export function carriageSigns(parent, coaches, code, destination, disposables, o
         faces.push(n, n + 1, n + 2, n, n + 2, n + 3);
       }
     }
+    if (code === 'G1000' && coaches.length === 6) {
+      const front = i === 0 ? 2.24 : 0,
+        back = coach.length - (rear ? 2.24 : 0);
+      for (let j = 0; j < 3; j++) {
+        const x = -front - ((j + 0.5) * (back - front)) / 3;
+        for (const dir of [-1, 1]) {
+          const n = points.length / 3;
+          for (const [a, b] of [
+            [0, 0],
+            [1, 0],
+            [1, 1],
+            [0, 1],
+          ]) {
+            points.push(x + 0.022 * dir, (a - 0.5) * dir * 1.051 * coach.width, 3.221 + 0.329 * (b - 0.5));
+            uv.push((3 + 340 * ((i + j) % 3) + 334 * a) / 1024, 1 - (517 + (1 - b) * 130) / map.image.height);
+          }
+          faces.push(n, n + 1, n + 2, n, n + 2, n + 3);
+        }
+      }
+    }
     if (expressScreen && coach.rows) {
       // The pair of 23-inch LCDs above each partition run in the
       // same draw call as the exterior destination and car number.
@@ -718,32 +739,12 @@ export function carriageSigns(parent, coaches, code, destination, disposables, o
     } else if (code === 'Rapit' && coaches.length === 6) {
       mark(first - sign * 1.354, 3.282, 0.998, 0.159, board);
       mark(first + sign * 0.669, 2.487, 0.182, 0.182, tile(i));
+    } else if (code === 'OM400' && coaches.length === 6) {
+      mark((gates[1] + gates[2]) * 0.5, 3.161, 0.934, 0.158, board);
+      for (const x of gates) mark(x - sign * 0.862, 2.934, 0.178, 0.18, tile(i));
     } else if (['G1000', 'G1140'].includes(code) && coaches.length === 6) {
       mark((gates[0] + gates[1]) * 0.5, 3.24, 1.013, 0.163, board);
       for (const x of gates) mark(x - sign * 0.828, 3.02, 0.159, 0.159, tile(i));
-      if (code === 'G1000') {
-        const front = i === 0 ? 2.24 : 0,
-          back = coach.length - (rear ? 2.24 : 0);
-        for (let j = 0; j < 3; j++) {
-          const x = -front - ((j + 0.5) * (back - front)) / 3;
-          for (const dir of [-1, 1]) {
-            const n = points.length / 3;
-            for (const [a, b] of [
-              [0, 0],
-              [1, 0],
-              [1, 1],
-              [0, 1],
-            ]) {
-              points.push(x + 0.022 * dir, (a - 0.5) * dir * 1.051 * coach.width, 3.221 + 0.329 * (b - 0.5));
-              uv.push(
-                (3 + 340 * ((i + j) % 3) + 334 * a) / 1024,
-                1 - (517 + (1 - b) * 130) / map.image.height,
-              );
-            }
-            faces.push(n, n + 1, n + 2, n, n + 2, n + 3);
-          }
-        }
-      }
     } else if (yate25) {
       const mid = (gates[1] + gates[2]) * 0.5;
       mark(mid, 3.091, 0.843, 0.126, board);
@@ -861,10 +862,11 @@ export function carriageSigns(parent, coaches, code, destination, disposables, o
         38,
       ]);
     if (shonan && city) for (const x of gates) mark(x, 3.239, 0.691, 0.198, [658, 314, 360, 103], 0);
+    const lcd = code === 'OM400' ? 3.352 : 3.236;
     if (monitors && !deck)
       for (const x of gates) {
-        mark(x, 3.236, 0.482, 0.255, [537, 308, 214, 116], -1);
-        mark(x, 3.236, 0.482, 0.255, [775, 308, 214, 116], 1);
+        mark(x, lcd, 0.482, 0.255, [537, 308, 214, 116], -1);
+        mark(x, lcd, 0.482, 0.255, [775, 308, 214, 116], 1);
       }
     ranges.push({ body: coach.body, start, end: points.length, last: new T.Matrix4().makeScale(0, 0, 0) });
   }

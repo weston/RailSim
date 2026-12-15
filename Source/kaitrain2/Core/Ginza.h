@@ -16,5 +16,6 @@ inline double jamb(const Spec& s,Car role,int i){return localEntry(s,role,i);}
 void saloon(Model&,const Spec&,int car,Seating*,Doors*);
 void bench(Model&,const Spec&,Car,int gap,int k,double a,double b,Seating*);
 void cabin(Model&,const Spec&,Car role);
+void handle(Model&,V center,Surface grip,bool ring);
 void truck(Model&,Car role,double x,int k);
 }

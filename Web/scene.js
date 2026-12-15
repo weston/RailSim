@@ -51,7 +51,14 @@ export function frameView(camera, latest, fov, width, height, left, bottom) {
     if (latest.design.steam) {
       min = bottom ? 0.55 : 0.48;
       max = Math.max(max, min);
-    } else if (code === '103' || code === '201' || code === '205' || code === 'G1000' || code === 'G1140') {
+    } else if (
+      code === '103' ||
+      code === '201' ||
+      code === '205' ||
+      code === 'G1000' ||
+      code === 'G1140' ||
+      code === 'OM400'
+    ) {
       // The motor controller and clock sit under a deep metal hood.
       min = bottom ? 0.607 : 0.519;
       max = T.MathUtils.clamp((0.277 * height) / width, 0.617, 0.673);
@@ -368,6 +375,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
         (arrival && ['Seal', 'CherryWood'].includes(s.name)) ||
         (entry.code === '001' && ['Bright', 'CabSlate', 'Tactile'].includes(s.name)) ||
         (['N100', 'E261', 'E001', '87', 'Stars', 'G1140'].includes(entry.code) && s.name === 'DeckLamp') ||
+        (entry.code === 'OM400' && ['CabBlue', 'CabSlate', 'Shell'].includes(s.name)) ||
         (['G1000', 'G1140'].includes(entry.code) &&
           ['Shell', 'Bronze', 'CabMist', 'PersimmonWood'].includes(s.name)) ||
         (entry.code === 'K50000' && ['CabMist', 'CherryWood'].includes(s.name)) ||

@@ -43,6 +43,10 @@ Mapzen. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Adminis
 
 kaitrain2 quantizes the heights, groups sea samples and estimates structure types for gameplay. Mapzen and the source agencies have no role in those estimates.
 
+## Osaka Metro 400 series
+
+All geometry, pictograms, seat shaders, displays and window views are original. The [Osaka Metro presentation to the Japan Aluminium Association](https://www.aluminum.or.jp/railway_vehicle/meeting/20/files/20_02.pdf) shows the octagonal glazing, lamp assemblies, livery, priority bays, displays and opposing rows in car 4 on slides 16 to 27. The [Osaka-Subway series guide](https://osaka-subway.com/post-31103/) and [MyNavi launch report](https://news.mynavi.jp/article/20221207-osakametro400/) informed the seat plan, vehicle lengths, formation and passenger allowance. The [interior photo gallery](https://ja.wikipedia.org/wiki/大阪市高速電気軌道400系電車) helped with colours, grip shapes and the counter. See also [Osaka Metro’s design tour](https://subway.osakametro.co.jp/news/news/other/20230413_omnews_s22.php). No reference images or operator marks are distributed with the train.
+
 ## Ginza Line 1000 series
 
 The models, upholstery shaders, travel posters, platform and light transition are original work. [Tokyo Metro’s design notes](https://www.tokyometro.jp/corporate/enterprise/passenger_rail/cars/working/ginza_1000/index.html) and [equipment drawings](https://www.tokyometro.jp/corporate/enterprise/passenger_rail/cars/working/ginza_1000/pdf/specifications.pdf) informed the three doors, six-car formation and equipment layout. [The special car announcement](https://www.tokyometro.jp/news/images_h/metroNews20161117_106v2.pdf) shows the single headlight, wood tones, brass and side lighting on sets 39 and 40. [The SC101 description](https://rail.hobidas.com/library/7755/) informed the wheelbase, pickup shoes and visible steering links. Compare the [formation table and interior photographs](https://ja.wikipedia.org/wiki/東京メトロ1000系電車) for seating changes between batches. The train diagrams and photos remain with their respective owners.

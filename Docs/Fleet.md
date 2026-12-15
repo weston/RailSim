@@ -37,6 +37,7 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 * On the [Nankai Rapi:t](#open-the-overhead-bins), choose **Super Seat → Open bins** and look for a suitcase with a red tag.
 * On the [285 Sunrise](#a-night-on-the-sunrise), choose **Inside → Next room** to find the bunk beds, lounge and carpet berths. Tap the moon to see the lights outside.
 * On the orange [Chuo Rapid](#turn-the-chuo-seats), tap **Green Car → Turn seats**. Can you see which rows start moving first?
+* Pick [a window seat in Osaka](#choose-a-seat-in-osaka). Press **Across** to see what’s on the other side of the railway.
 * Find the two yellow [Ginza trains](#light-up-the-ginza-line). Which one has a lamp you can switch on by tapping the wall?
 * Try the [205’s six-door car](#make-standing-room). Tap the middle seat and watch all ten benches fold.
 * On the [orange 201](#change-the-sign-and-seats), tap the service sign to roll it up. Tap the seats to see the older fabric.
@@ -74,6 +75,18 @@ Open **Train shop → D51 → 3D → Pistons**. Drag the slider to **0°** and t
 **Play** turns the wheels slowly. Pinch out to see the piston rings or pinch in until you can follow the rod all the way to the second driving axle. Turn the engine around to see why the two sides move a quarter turn apart. Tap **Wheels** to put the covers back on.
 
 The [cylinder dimensions](../Art/SOURCES.md#steam-motion) differ across the fleet. On a D51, C62 or C57 the piston travels 660 mm. The other four engines have a 610 mm stroke. The simulated mechanism uses a fixed setting for steam admission. The cutaway shows the moving steel parts and omits steam flow.
+
+### Choose a seat in Osaka
+
+Open **Train shop → City & local → 400 Osaka → 3D → Car 4**. Tap a gray seat or choose **Sit down**. Press **Across** to hop to its partner facing the other way. Turn to look for a crane and a blue bridge. Try the moon for the night view. Press **Stand up** and **Next room** to try another group of seats.
+
+| Green five-seat benches | Singles in car 4 |
+|---|---|
+| ![Green and lime upholstery with glass dividers](Captures/Fleet/OM400-green.jpg) | ![Single seats facing opposite ways on each side](Captures/Fleet/OM400-single.jpg) |
+
+Try **Inside** from the front car to find its USB counter, then the blue priority benches behind the blue doors in car 2. Look for the pairs of ticket displays over the doors. **Back** shows the red lights in the four corner clusters. Each cluster has two red lamps lit at the back and four white lights lit at the front.
+
+[Set 02](../Art/SOURCES.md#osaka-metro-400-series) runs from 409-02 to 406-02. The six cars have 198 seats, including the 18 fixed singles in car 4. With standing room the game carries 807 riders at up to 95 km/h. Its 112.6 m length includes the coupling spaces. Truck positions, the boarding height and some fittings are approximations. The viewer pairs the subway with the game’s Osaka–Kobe waterfront. The real 400 series runs on the Chūō and Keihanna lines.
 
 ### Light up the Ginza Line
 
@@ -714,7 +727,7 @@ The cast numbers and fittings take cues from [preserved engines at Kyoto](https:
 | 28 | [JNR 201 Series](../Art/Fleet/201.jpg) | [Chūō T101](#change-the-sign-and-seats), ten cars, five rolling signs and two seat fabrics |
 | 29 | [JR 205 Series](../Art/Fleet/205.jpg) | [Yamanote 25](#make-standing-room), eleven cars, steel ribs, six doors and folding benches in car 10 |
 | 30 | [Tokyo Metro 1000 Ginza](../Art/Fleet/G1000.jpg) | [Set 08](#light-up-the-ginza-line), twin headlamps, brick upholstery, three doors per side |
-| 31 | [Osaka Metro 400](../Art/Fleet/OM400.jpg) | Octagonal rim and four corner light arrays |
+| 31 | [Osaka Metro 400](../Art/Fleet/OM400.jpg) | [Set 02](#choose-a-seat-in-osaka), four corner light clusters, color-coded doors and 18 individual seats in car 4 |
 | 54 | [E233-0 Chuo Rapid](../Art/Fleet/Chuo.jpg) | T1 · Twelve cars, twin LCDs, sliding double doors and [180 turning seats](#turn-the-chuo-seats) |
 | 56 | [323 Series Osaka Loop](../Art/Fleet/323.jpg) | LS01 · Three pairs of [sliding doors](#open-the-osaka-loop-doors) per side and an open layout in car 8 |
 | 59 | [Tokyo Metro Ginza Retro](../Art/Fleet/G1140.jpg) | [Set 40](#light-up-the-ginza-line), single headlight, wood interior and switchable wall lamps |

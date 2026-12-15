@@ -332,6 +332,21 @@ PBR material(Surface id,const Spec& spec) {
         if(id==Linen){result.rgb=0xf7edd8;result.rough=.818;}
         if(id==Fabric){result.rgb=0xcac7af;result.rough=.856;}
     }
+    if(spec.osaka400()){
+        if(id==Paint && spec.paint==Finish::Lime){result.rgb=0x12c875;result.metal=.227;result.rough=.244;}
+        if(id==Body){result.rgb=0xcfd1d6;result.metal=.612;result.rough=.347;}
+        if(id==Shell){result.rgb=0xeeeef2;result.rough=.455;}
+        if(id==Carpet){result.rgb=0x9998a0;result.rough=.61;}
+        if(id==CabBlue){result.rgb=0x203bc2;result.metal=.212;result.rough=.29;}
+        if(id==CabSlate){result.rgb=0x505769;result.metal=.429;result.rough=.349;}
+        if(id==CharcoalWeave)result.rgb=0x525865;
+        if(id==PlumWeave)result.rgb=0xaaa9b2;
+        if(id==RiverWeave)result.rgb=0x36b480;
+        if(id==SandWeave)result.rgb=0xa9db32;
+        if(id==GoldWeave)result.rgb=0x77bf37;
+        if(id==IndigoWeave)result.rgb=0x31599c;
+        if(id==LilacWeave)result.rgb=0x6093ec;
+    }
     if(spec.bodySeries()==Series::Ginza){
         if(id==Stripe){result.rgb=spec.ginzaRetro()?0xaa3532:0xae2831;result.metal=.252;result.rough=.331;}
         if(id==Paint && spec.paint==Finish::Gold){result.rgb=0xffc01c;result.metal=.216;result.rough=.269;}
