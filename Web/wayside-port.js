@@ -117,12 +117,14 @@ export function crane(f) {
     f.beam(x * 3, 6, 21, x * 1.3, 0, 36, 0.95, orange);
     f.beam(x * 1.3, 0, 36, x * 2.35, -28, 21, 0.16, steel);
     f.beam(x * 1.3, 0, 36, x * 2.35, 15, 21, 0.16, steel);
-    for (let i = 0; i < 8; i++) f.box(x * 2.35, 13 - i * 5.8, 21, 1.3, 5.83, 1.88, i % 2 ? pearl : orange);
+    for (let i = 0; i < 8; i++) f.box(x * 2.35, 13 - i * 5.8, 21, 1.3, 5.8, 1.88, i % 2 ? pearl : orange);
     f.box(x * 2, -19, 15.3, 0.1, 0.1, 11.46, steel);
   }
   f.box(0, 8, 22, 7, 9, 6, pearl);
   f.box(0, 8, 23, 7.1, 9.1, 1.2, lit(navy, 0.55, 0xffd69a));
-  f.box(0, -19, 20, 6, 4, 2.1, orange);
+  // Hang the trolley under the two girders. Its sides used to share
+  // the same plane as the white stripe on the boom.
+  f.box(0, -19, 19.01, 5.6, 4, 2.1, orange);
   f.box(0, -19, 10, 6.6, 3.4, 0.59, safety);
   f.box(0, 0, 36, 4, 2.6, 0.9, orange);
   f.box(0, 0, 36.75, 0.63, 0.63, 0.66, lit(orange, 2, 0xff331a));

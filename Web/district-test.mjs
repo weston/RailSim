@@ -50,6 +50,31 @@ export function districtChecks() {
     }
     return observed.sort();
   }
+  // For the same shopping street, printing onto the sign box should
+  // remove exactly one backing quad per label. Check the winding too.
+  const previous = neighborhood(road, run, 1);
+  const street = neighborhood(road, { ...run, scenery: { sections: ['city', 'city'] } }, 1);
+  assert.equal(street.buildings, previous.buildings);
+  assert.deepEqual(street.lights, previous.lights);
+  const { vertices: v, indices } = street;
+  let labels = 0,
+    east = 0,
+    west = 0;
+  for (let i = 0; i < indices.length; i += 3) {
+    const a = stride * indices[i],
+      b = stride * indices[i + 1],
+      c = stride * indices[i + 2];
+    if (v[a + 11] !== 7) continue;
+    const cross = (p, q) =>
+      (v[b + p] - v[a + p]) * (v[c + q] - v[a + q]) - (v[c + p] - v[a + p]) * (v[b + q] - v[a + q]);
+    assert.ok(cross(1, 2) * v[a + 3] + cross(2, 0) * v[a + 4] > 0, 'inward-facing shop sign');
+    if (v[a + 3] > 0.9) east++;
+    if (v[a + 3] < -0.9) west++;
+    labels++;
+  }
+  assert.ok(east > 0 && east === west);
+  assert.equal(previous.indices.length - indices.length, labels * 3);
+
   const layout = skyline(data);
   assert.ok(layout.length > 500);
   const reverse = { ...run, origin: 'Osaka', destination: 'Tokyo' };
