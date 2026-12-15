@@ -60,6 +60,7 @@ const fabrics = {
     ['LilacWeave', 'Console', 'Porcelain'],
     ['IndigoWeave', 'Plaster', 'Porcelain'],
     ['IvoryWeave', 'Iron', 'Porcelain'],
+    ['SandWeave', 'CherryWood', 'Porcelain'],
   ],
   // Upholstery, seat shell and head cloth, using the model palette.
   800: [
@@ -85,9 +86,11 @@ function distantChair(series, variant, finishes) {
   const s = new Sculpt();
   const tsubame = series === '800',
     old = series === 'E3';
-  const green = variant === 0 && !tsubame && series !== '500';
+  const green = variant === 0 && !tsubame && series !== '500' && series !== '500W';
   const safflower = series === 'E8' && !green;
-  const [cloth, shell, linen] = fabrics[series][variant].map((name) => finishes[name]);
+  const [cloth, shell, linen] = fabrics[series === '500W' ? '500' : series][variant].map(
+    (name) => finishes[name],
+  );
   const base = old ? finishes.CharcoalWeave : safflower ? 0xbb1419 : cloth;
   const head = green && series !== 'E8' ? finishes.CharcoalWeave : safflower ? 0xffdb25 : cloth;
   const cover = safflower ? head : linen;

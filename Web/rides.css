@@ -2390,11 +2390,11 @@
 #rr-exhibit .rr-tours [hidden] {
   display: none;
 }
-#rr-exhibit .rr-tours :is([data-model='level'], [data-model='meter']) {
+#rr-exhibit .rr-tours :is([data-model='level'], [data-model='meter'], [data-model='table']) {
   background: #0b6248;
   color: white;
 }
-#rr-exhibit .rr-tours :is([data-model='level'], [data-model='meter']):hover {
+#rr-exhibit .rr-tours :is([data-model='level'], [data-model='meter'], [data-model='table']):hover {
   background: #117a58;
 }
 #rr-exhibit .in-tour [data-model='tour'] {

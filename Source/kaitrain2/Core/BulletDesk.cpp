@@ -141,7 +141,7 @@ void undertray(Model& m){
 }
 
 void bulletDesk(Model& m,const Spec& spec,bool rear){
-    const auto id=spec.series;
+    const auto id=spec.bodySeries();
     const auto layout=consoleFor(id);
     const bool inspection=id==Series::Doctor;
     const double shift=-spec.nose()+spec.deskAdvance(rear);

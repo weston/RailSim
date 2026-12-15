@@ -14,6 +14,7 @@ const services = {
   200: ['やまびこ', 'YAMABIKO', '#208256'],
   300: ['のぞみ', 'NOZOMI', '#efcf38'],
   500: ['こだま', 'KODAMA', '#2876e6'],
+  '500W': ['のぞみ', 'NOZOMI', '#eed547'],
   700: ['ひかり', 'HIKARI', '#e12c45'],
   800: ['つばめ', 'TSUBAME', '#b93f54'],
   923: ['検測', 'INSPECTION', '#ffdc32'],
@@ -201,6 +202,7 @@ function atlas(code, destination, cars, origin) {
       (mini && !i) ||
       (yamabiko && i === 8) ||
       (kagayaki && i === 10) ||
+      (code === '500W' && i >= 7 && i <= 9) ||
       (grand && [6, 8, 9].includes(i)) ||
       (shonan && [3, 4].includes(i))
     )
@@ -256,6 +258,24 @@ function atlas(code, destination, cars, origin) {
     0: n1,
     100: v9,
     500: kodama,
+    '500W': [
+      '521-9',
+      '526-25',
+      '527-17',
+      '528-9',
+      '525-17',
+      '526-26',
+      '527-409',
+      '518-9',
+      '515-9',
+      '516-9',
+      '527-709',
+      '528-709',
+      '525-18',
+      '526-27',
+      '527-18',
+      '522-9',
+    ],
     800: u001,
     E2: j70,
     E7: f1,

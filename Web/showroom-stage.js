@@ -4,6 +4,7 @@ import * as T from 'three';
 import { coachBatches, fittingBatches, recliners, slidingDoors } from './coach.js';
 import { isSeatFinish, seatFinish } from './tsubame.js';
 import { weave, chairRows, windowBlinds } from './mini-cars.js';
+import { armrestTables } from './armrest-tables.js';
 import { railGeometry } from './sculpt.js';
 import { commuterSigns } from './commuter.js';
 import { carriageSigns } from './side-boards.js';
@@ -108,7 +109,8 @@ function interiorTour(cars, body, code) {
   const pitch = body + 0.55;
   const suite = cars.findIndex((car) => car.recliner);
   if (cars[0].chair) {
-    const kodama = code === '500';
+    const series500 = code === '500' || code === '500W';
+    const green = code === '500W' ? cars.findIndex((c) => c.style === 3) : -1;
     const junior = cars.at(-1).junior;
     return {
       title: 'Inside',
@@ -117,28 +119,41 @@ function interiorTour(cars, body, code) {
       unit: 'Row',
       junior,
       meter: !!junior,
-      motion: kodama
-        ? undefined
-        : { id: 'shade', title: 'Lower blinds', back: 'Raise blinds', icon: 'shade', duration: 0.97 },
-      firstNumber: kodama ? undefined : 11,
-      offsets: kodama ? cars.map((v) => (v.style ? 0 : -0.24)) : undefined,
+      motion:
+        green >= 0
+          ? {
+              id: 'table',
+              title: 'Open tables',
+              back: 'Fold tables',
+              icon: 'dining',
+              duration: 1.49,
+              shortcut: 'Green Car',
+              target: green,
+            }
+          : series500
+            ? undefined
+            : { id: 'shade', title: 'Lower blinds', back: 'Raise blinds', icon: 'shade', duration: 0.97 },
+      firstNumber: series500 ? undefined : 11,
+      offsets: series500 ? cars.map((v) => (v.style ? 0 : -0.24)) : undefined,
       path(car) {
         const { start, rows, pitch: step } = cars[car];
         const rear = car === cars.length - 1;
+        const tables = green >= 0 && cars[car].style === 3;
         return {
           car,
           count: rows,
-          title: car || kodama ? 'Inside' : 'Green Car',
+          title: tables || (!car && !series500) ? 'Green Car' : 'Inside',
+          tables,
           start:
             -(cars[car].offset ?? car * pitch) +
             (rear ? start + (rows - 0.5) * step - body : -start - 0.5 * step) +
-            0.38,
+            (tables ? 0.633 : 0.38),
           distance: -(rows - 1) * step,
           turn: rear && junior ? 0.778 : 0,
           recess: rear && !!junior,
-          eye: 2.563,
-          tilt: -0.17,
-          yaw: Math.PI,
+          eye: tables ? 2.858 : 2.563,
+          tilt: tables ? -0.812 : -0.17,
+          yaw: Math.PI - (tables ? 1.014 : 0),
         };
       },
     };
@@ -450,6 +465,7 @@ export function displayTrack(canvas, core, index, entry, route) {
       }
     }
     const blinds = tour?.motion?.id === 'shade' ? windowBlinds(cars, coaches, body, series, trash) : null;
+    const trays = tour?.motion?.id === 'table' ? armrestTables(cars, coaches) : null;
     const signs = [];
     if (cars[0].sign) commuterSigns(coaches, series, destination, signs, cars[0].sign);
     const updateSigns = carriageSigns(train, coaches, series, destination, signs, origin);
@@ -524,6 +540,7 @@ export function displayTrack(canvas, core, index, entry, route) {
       }
       const seatsMoved = lastMotion !== motion;
       lastMotion = motion;
+      if (trays && seatsMoved) trays(motion);
       if (blinds && seatsMoved) {
         blinds(motion);
         renderer.shadowMap.needsUpdate = true;

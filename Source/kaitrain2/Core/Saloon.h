@@ -11,6 +11,10 @@ struct Saloon {
 inline constexpr double rearLanding=2.1,rearDoorWidth=1.24;
 // Behind the driving seat, immediately ahead of the first platform door.
 inline constexpr double cabPartition=.783;
+// W9 still has the two extra rows later taken out for the car 8 desk.
+inline double cabLining(const Spec& s,bool rear){
+    return s.nozomi500() && rear?.124:cabPartition;
+}
 // The 4600 trailer has to line up with platform gates for the shorter
 // train that shares the track. Its fourth doorway sits closer to the third.
 inline bool yamanote(const Spec& s){return s.series==Series::E235 && s.cars==11;}
@@ -39,7 +43,7 @@ inline bool buffetCar(const Spec& s,int car){return firstHikari(s) && (car==4 ||
 inline constexpr double buffetDoor=11.16,buffetExit=21.08;
 inline bool grandHikariSet(const Spec& s){return s.series==Series::Bullet100 && s.cars==16;}
 inline bool rowByCar(const Spec& s){
-    return yamabiko(s) || grandHikariSet(s) || firstHikari(s) || kagayakiSet(s) || s.tsubame() || s.mini() || s.kodama();
+    return yamabiko(s) || grandHikariSet(s) || firstHikari(s) || kagayakiSet(s) || s.tsubame() || s.mini() || s.set500();
 }
 inline bool hikariDeck(const Spec& s,int car){return grandHikariSet(s) && car>=6 && car<=9;}
 inline bool diningCar(const Spec& s,int car){return grandHikariSet(s) && car==7;}
@@ -52,12 +56,13 @@ inline bool foreOnly(const Spec& s,int car){
     return firstHikari(s) && (car==6 || car==7);
 }
 inline bool greenCar(const Spec& s,int car){
+    if(s.nozomi500())return car>=7 && car<=9;
     if(s.mini())return car==0;
     return (yamabiko(s) && car==8) || foreOnly(s,car) || (kagayakiSet(s) && car==10);
 }
 inline bool aftOnly(const Spec& s,int car){
     if(s.mini())return !foreOnly(s,car);
-    if(s.kodama())return car==0 || car==7;
+    if(s.set500())return car==0 || car==s.cars-1 || greenCar(s,car);
     return (greenCar(s,car) && !foreOnly(s,car)) || hikariDeck(s,car) ||
            (s.tsubame() && (car==0 || car==5));
 }
@@ -100,13 +105,22 @@ struct RowPlan {
 // A, B, C, D, E. Omit C in the short rows on either side of a
 // vestibule. In the four-across cars the first and last rows lose
 // the aisle seat on the two-seat side of the original floor plan.
-inline int kodamaPlaces(int car,int row){
+inline int places500(const Spec& s,int car,int row){
+    if(s.nozomi500()){
+        if(greenCar(s,car))return 0b1111;
+        if(car==10 && row==0)return 0b00111;
+        if((car==0 || car==15) && row<2)return 0b11011;
+        return 0b11111;
+    }
     if(car==5)return 0b1111;
     if(car==3 || car==4)return row==0 || row==(car==3?19:18)?0b1011:0b1111;
     if(((car==0 || car==2 || car==6) && row<2) || (car==6 && row>=9))return 0b11011;
     return 0b11111;
 }
-inline int kodamaChairStyle(int car){return car==5?2:car==3 || car==4?1:0;}
+inline int style500(const Spec& s,int car){
+    if(s.nozomi500())return greenCar(s,car)?3:0;
+    return car==5?2:car==3 || car==4?1:0;
+}
 inline RowPlan rowPlan(const Spec& s,int car){
     constexpr int n1[]={15,20,20,22,8,22,16,17,8,20,20,16};
     constexpr int f1[]={10,20,17,20,17,18,12,20,17,20,16,6};
@@ -115,19 +129,23 @@ inline RowPlan rowPlan(const Spec& s,int car){
     const bool hikari=grandHikariSet(s),early=firstHikari(s);
     const bool green=greenCar(s,car),end=car==0 || car==s.cars-1;
     const double nose=end?s.nose():0.;
-    if(s.kodama()){
-        constexpr int rowsByCar[]={11,20,16,20,19,17,11,11};
-        const int rows=rowsByCar[std::clamp(car,0,7)];
-        const int style=kodamaChairStyle(car),across=style?4:5;
+    if(s.set500()){
+        constexpr int kodama[]={11,20,16,20,19,17,11,11};
+        constexpr int w9[]={11,20,18,20,19,20,15,17,16,17,13,20,19,20,18,13};
+        const int rows=(s.kodama()?kodama:w9)[std::clamp(car,0,s.cars-1)];
+        const int style=style500(s,car),across=style?4:5;
         int omitted=0;
-        for(int r=0;r<rows;++r)omitted+=across-std::popcount(unsigned(kodamaPlaces(car,r)));
-        const double first=end?nose+.789:2.23;
+        for(int r=0;r<rows;++r)omitted+=across-std::popcount(unsigned(places500(s,car,r)));
+        const double first=end?nose+cabLining(s,car==s.cars-1)+.006:green?.254:2.23;
         const double room=s.length(car)-rearLanding-first;
-        const double pitch=std::min(style==2?1.16:1.02,(room-.24)/rows);
+        // Car 16 keeps the same doorway clearance despite the final
+        // two rows. Reserve more space beyond the shorter half-pitch.
+        const double clearance=s.nozomi500() && car==15?.328:.24;
+        const double pitch=std::min(style>=2?1.16:1.02,(room-clearance)/rows);
         // The former service counter and accessible facilities are
         // behind the last window of car 7.
-        const double lead=car==6?.73:car==2?.64:(room-rows*pitch)*.5;
-        return {rows,omitted,false,first+lead,pitch,false,false,false,style!=0};
+        const double lead=s.kodama() && car==6?.73:s.kodama() && car==2?.64:(room-rows*pitch)*.5;
+        return {rows,omitted,green,first+lead,pitch,false,false,false,style!=0};
     }
     if(s.mini()){
         constexpr int l63[]={6,17,15,17,16,15,13};
@@ -183,6 +201,10 @@ inline RowPlan rowPlan(const Spec& s,int car){
 // layouts. The restaurant and the two sizes of two-storey car have
 // their own floors, glazing, platform doors and upholstery.
 inline int cabinKey(const Spec& s,int car){
+    if(s.nozomi500()){
+        const auto plan=rowPlan(s,car);
+        return 1500+plan.rows+(plan.green?100:0);
+    }
     if(s.kodama())return 500+car;
     if(s.tsubame())return 800+car;
     if(s.mini()){

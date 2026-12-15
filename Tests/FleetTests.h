@@ -504,7 +504,7 @@ static void checkStreamliner(Spec spec){
         }
         auto& light=m.meshes.at(rear?RedLight:Light);
         if(!spec.classic() && spec.series!=Series::Bullet300 && !(spec.series==Series::Bullet800 && rear))
-            checkProjectors(light,spec.series==Series::Jet500 && !rear);
+            checkProjectors(light,spec.bodySeries()==Series::Jet500 && !rear);
         if(spec.series==Series::Bullet800){
             assert(m.lamps.size()==size_t(rear?2:6));
             for(auto& l:m.lamps){
@@ -867,21 +867,42 @@ static void checkFirstHikari(){
     for(auto& v:arm.meshes.at(Seal).vertices)assert(v.x> -6 && v.x<0);
 }
 
-static void checkKodama(){
-    const auto s=ridePreset(Series::Jet500);
-    assert(!preset(Series::Jet500).kodama() && s.kodama());
-    assert(std::abs(s.trainLength()-203.85)<1.e-8 && estimate(s).capacity==557);
-    constexpr int counts[]={53,100,78,78,74,68,51,55};
+static void checkSeries500(Series id){
+    const auto s=ridePreset(id);
+    const bool w=id==Series::Nozomi500;
+    assert(!preset(id).set500() && s.kodama()!=w && s.nozomi500()==w);
+    assert(s.cars==(w?16:8) && s.speedKmh==(w?300:285));
+    assert(std::abs(s.trainLength()-(w?403.85:203.85))<1.e-8 && estimate(s).capacity==(w?1324:557));
+    constexpr int v9[]={53,100,78,78,74,68,51,55};
+    constexpr int w9[]={53,100,90,100,95,100,75,68,64,68,63,100,95,100,90,63};
+    auto counts=w?w9:v9;
     double offset=0.;
-    for(int i=0;i<8;i++){
+    for(int i=0;i<s.cars;i++){
         const auto role=roleOf(s,i);
         const auto layout=rowPlan(s,i);
         const auto x=s.length(i);
         const bool coach=role==Car::Coach;
         assert(x==(coach?24.45:26.65) && std::abs(s.carOffset(i)-offset)<1.e-8);
-        assert(doorGroups(s,role,i)==(coach?2:1) && collectorOn(s,i)==(i==1 || i==6));
-        assert(layout.places()==counts[i] && layout.pitch>=.8);
-        assert(layout.paired==(i>=3 && i<=5));
+        const bool green=w && i>=7 && i<=9;
+        assert(doorGroups(s,role,i)==(coach && !green?2:1));
+        assert(collectorOn(s,i)==(w?(i==4 || i==12):(i==1 || i==6)));
+        assert(layout.places()==counts[i] && layout.pitch>=(w && i==15?.737:.8));
+        assert(layout.paired==(w?green:i>=3 && i<=5));
+        assert(layout.green==green);
+        if(w && collectorOn(s,i)){
+            auto wing=coachArm(s,i);
+            checkMesh(wing);
+            for(auto v:wing.meshes.at(Seal).vertices)
+                if(v.z>5.28)assert(std::abs(v.x+x-3.679)<.107);
+            // The telescoping column stays beneath the wing, centred
+            // on its contact strips along the length of the car.
+            const auto& mast=wing.meshes.at(Zinc);
+            assert(!mast.vertices.empty());
+            for(auto v:mast.vertices){
+                assert(std::abs(v.x+x-3.679)<.254 && std::abs(v.y)<.16);
+                assert(v.z>4.39 && v.z<5.19);
+            }
+        }
         for(int d=-300;d<=1800;d+=11){
             const auto frame=carriage(d,i,s);
             if(i+1<s.cars){
@@ -890,7 +911,7 @@ static void checkKodama(){
                 assert(gap>.537 && gap<.563);
             }
         }
-        auto chair=kodamaChair(kodamaChairStyle(i));
+        auto chair=chair500(style500(s,i));
         checkMesh(chair);
         double radius=0;
         for(auto& [_,mesh]:chair.meshes)for(auto v:mesh.vertices){
@@ -929,6 +950,10 @@ static void checkKodama(){
         offset+=x+.55;
     }
     assert(std::abs(offset-.55-s.trainLength())<1.e-8);
+    if(w){
+        assert(!juniorCar(s,7) && !juniorCar(s,15));
+        return;
+    }
     assert(juniorCar(s,7) && !juniorCar(s,0));
     const auto eye=juniorEye(s);
     const auto rear=driverEye(s,true,true);
@@ -1372,7 +1397,8 @@ static void checkRoofGear(){
     checkGrandHikari();
     checkFirstHikari();
     checkMiniShinkansen();
-    checkKodama();
+    checkSeries500(Series::Jet500);
+    checkSeries500(Series::Nozomi500);
     checkTsubame();
     checkKagayaki();
     checkYamabiko();
@@ -1461,10 +1487,10 @@ static void checkFleet(){
         "Seibu 001 Series Laview","Keisei AE Series Skyliner","JR E261 Series Saphir Odoriko",
         "Seven Stars in Kyushu","Train Suite Shiki-shima","Twilight Express Mizukaze","EF210 Momotaro",
         "EH500 Kintaro","DD51 Diesel Locomotive","M250 Series Super Rail Cargo",
-        "300 Series Nozomi","E1 Max","E956 ALFA-X"};
+        "300 Series Nozomi","E1 Max","E956 ALFA-X","500W Nozomi"};
     static_assert(sizeof(cases)/sizeof(*cases)==fleetSize);
     Studio gallery;assert(gallery.begin());
-    gallery.next(-1);assert(gallery.game.train.series==Series::E956);
+    gallery.next(-1);assert(gallery.game.train.series==Series::Nozomi500);
     gallery.next(1);assert(gallery.game.train==Spec{});
     std::set<size_t> unique;
     std::array<int,6> families{};
@@ -1642,7 +1668,7 @@ static void checkFleet(){
         std::cout<<s.type().code<<"  "<<s.length()<<" m  design, mesh and ride passed\n";
     }
     assert(unique.size()==fleetSize);
-    assert((families==std::array<int,6>{18,7,8,10,4,4}));
+    assert((families==std::array<int,6>{19,7,8,10,4,4}));
     assert(ai.interpret("Blue C62 with two cars",{}).spec.series==Series::C62);
     for(int n:{87,100,103,200,201,205,285,300,400,500}){
         auto proposal=ai.interpret("go "+std::to_string(n)+" km/h",{});

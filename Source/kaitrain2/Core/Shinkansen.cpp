@@ -12,7 +12,7 @@ double curve(double x,double power){return std::copysign(std::pow(std::abs(x),po
 // t is distance back from the coupler as a fraction of the adjustable nose length.
 struct Section {double roof,keel,belt,breadth,crown,power;};
 Section section(const Spec& spec,double t){
-    auto id=spec.series;
+    auto id=spec.bodySeries();
     double tip=1.38,cap=.165,beam=.84,flare=.67,upper=.57,step=.51,rise=.485;
     double tuck=.22,power=.575,base=.71,roof=3.81;
     switch(id){
@@ -193,7 +193,7 @@ struct Skin {
     const Spec& spec;
     double length;
     Series id;
-    explicit Skin(const Spec& s):spec(s),length(s.nose()),id(s.series){}
+    explicit Skin(const Spec& s):spec(s),length(s.nose()),id(s.bodySeries()){}
     V point(const Section& s,double t,double angle)const{
         // The side panes sweep back into the shoulders. Reparameterise
         // the meridians on the existing shell so the window, gasket and
@@ -400,7 +400,7 @@ struct Cab {
     }
 };
 Cab windshield(const Spec& s){
-    auto id=s.series;
+    auto id=s.bodySeries();
     if(id==Series::E956)return s.noseCm>2000?Cab{74,94,.63,.487,.116}:Cab{65,92,.748,.551,.178};
     switch(id){
         case Series::E5:       return {64,86,.464,.442,.267};
@@ -928,13 +928,15 @@ void windowTrim(Model& m,const Skin& s,const Cab& cab){
 void billFittings(Model& m,const Skin& skin,const Cab& cab){
     const double t=cab.last*.01-.029,angle=-.174;
     const V normal=skin.normal(t,angle),up=normal.cross({0,1,0}).unit();
-    const auto code=skin.id==Series::Doctor?"T4":skin.id==Series::MaxE4?"P20":skin.id==Series::E2?"J70":
+    const auto code=skin.spec.series==Series::Nozomi500?"W9":skin.id==Series::Jet500?"V9":
+                    skin.id==Series::Doctor?"T4":skin.id==Series::MaxE4?"P20":skin.id==Series::E2?"J70":
                     skin.id==Series::E3?"L63":skin.id==Series::E8?"G7":"C37";
     Model tag;
     tag.box(Seal,{0,0,0},{.007,.298,.14});
     numberPlate(tag,{.004,0,0},{1,0,0},{0,1,0},code,.096,Shell,Seal,false);
     m.mount(tag,{skin.raised(t,angle,.012),normal,up.cross(normal),up});
-    if(skin.id==Series::MaxE4 || skin.id==Series::E2 || skin.id==Series::E3 || skin.id==Series::E8)return;
+    if(skin.id==Series::MaxE4 || skin.id==Series::E2 || skin.id==Series::E3 ||
+       skin.id==Series::E8 || skin.id==Series::Jet500)return;
     for(int k:{-1,1}){
         // Twin washer nozzles on raised sockets above the rubber seal.
         const double x=cab.last*.01+.012,a=k*.311;
@@ -1341,7 +1343,7 @@ void shinkansen(Model& m,const Spec& spec,bool rear){
     joints(m,skin,cab);
     skirtVents(m,skin);
     windowTrim(m,skin,cab);
-    if(spec.series==Series::Bullet700 || spec.series==Series::Doctor || spec.series==Series::MaxE4 ||
+    if(skin.id==Series::Jet500 || spec.series==Series::Bullet700 || spec.series==Series::Doctor || spec.series==Series::MaxE4 ||
        spec.series==Series::E2 || spec.series==Series::E3 || spec.series==Series::E8)
         billFittings(m,skin,cab);
     if(spec.series==Series::Bullet300)nozomiFront(m,skin,rear);

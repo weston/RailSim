@@ -18,6 +18,7 @@ bool collectorOn(const Spec& s,int i){
     if(yamabiko(s))return i==3 || i==5;
     if(s.mini())return i==1 || i==(s.series==Series::E3?3:5);
     if(s.kodama())return i==1 || i==6;
+    if(s.nozomi500())return i==4 || i==12;
     if(kagayakiSet(s))return i==2 || i==6;
     if(yamanote(s))return i==2 || i==5 || i==8;
     if(shonan(s))return i==2 || i==6 || i==8;
@@ -148,6 +149,94 @@ void singleArm(Model& m,V base,int facing,bool folded){
 }
 
 namespace {
+// WPS204 on the original 500. A telescoping oval mast rises through
+// an open well. The side walls dip beside the post, exposing the
+// zigzag ridges. Two narrow carbon strips meet the contact wire.
+void wingCollector(Model& m,V base){
+    const double cap=wire-base.z;
+    constexpr double half=.786;
+    auto shroud=[&](double a,double t,double recess=0.){
+        auto pinch=[](double x,double p){return std::copysign(std::pow(std::abs(x),p),x);};
+        double x=pinch(std::cos(a),.677),y=pinch(std::sin(a),.72);
+        double u=std::clamp((std::abs(x)-.167)/.247,0.,1.);
+        double height=.452+.202*u*u*(3.-2.*u);
+        double reach=std::lerp(3.168,1.526,1.09*t-.09*t*t);
+        double width=std::lerp(1.273,.843,t*t);
+        return base+V{x*(reach-recess),y*(width-recess),std::lerp(-.079,height,t)};
+    };
+    constexpr int sections=72;
+    auto normal=[&](double a,double v){
+        return (shroud(a+.002,v)-shroud(a-.002,v)).cross(shroud(a,v+.004)-shroud(a,v-.004)).unit();
+    };
+    for(int j=0;j<sections;j++){
+        const double a=j*2*pi/sections,b=(j+1)*2*pi/sections;
+        for(int i=0;i<5;++i){
+            const double u=i*.2,v=(i+1)*.2;
+            m.smooth(Roof,shroud(a,u),shroud(b,u),shroud(b,v),shroud(a,v),
+                     normal(a,u),normal(b,u),normal(b,v),normal(a,v));
+        }
+        m.quad(Silver,shroud(a,1.),shroud(b,1.),shroud(b,1.,.032),shroud(a,1.,.032));
+        auto wall=[&](double angle){
+            auto p=shroud(angle,1.,.032);
+            return V{p.x,p.y,base.z+.056};
+        };
+        m.quad(Iron,wall(a),shroud(a,1.,.032),shroud(b,1.,.032),wall(b));
+        m.triangle(Seal,base+V{0,0,.056},wall(a),wall(b));
+        if(j%9==3)for(int i=0;i<4;i++)
+            m.tube(Iron,shroud(a,i*.25),shroud(a,(i+1)*.25),.008,5);
+    }
+    V platform=base+V{0,0,.065};
+    for(int k:{-1,1}){
+        for(int t:{-1,1}){
+            V foot=platform+V{k*.934,t*.404,0};
+            bracket(m,foot,.315);
+            m.beam(Alloy,foot+V{0,0,.322},platform+V{k*.529,t*.311,.111},.066,.064);
+            m.tube(Silver,foot+V{0,0,.32},foot+V{0,0,.36},.056,9);
+            m.tube(Iron,foot+V{0,0,.356},foot+V{-.248*k,0,.357},.009,6);
+        }
+        m.box(Alloy,platform+V{0,k*.273,.117},{1.427,.092,.112});
+        m.tube(Iron,platform+V{k*.387,0,.081},platform+V{k*.773,0,.11},.049,10);
+    }
+    upholster(m,Stripe,platform+V{0,0,.177},{.681,.423,.154},{.216,.087,.103},false);
+    auto ring=[&](double width,double depth,double low,double high,Surface material){
+        for(int i=0;i<32;i++){
+            auto sample=[&](int n){return V{width*std::cos(n*pi/16),depth*std::sin(n*pi/16),0};};
+            auto p=sample(i),q=sample(i+1);
+            auto side=[&](V v){return V{v.x/(width*width),v.y/(depth*depth),0}.unit();};
+            auto bottom=base+V{0,0,low},top=base+V{0,0,high};
+            m.smooth(material,bottom+p,bottom+q,top+q,top+p,side(p),side(q),side(q),side(p));
+            m.triangle(Alloy,top,top+p,top+q);
+        }
+    };
+    ring(.21,.129,.333,.647,Alloy);
+    ring(.252,.156,.591,cap-.111,Zinc);
+    ring(.266,.162,.584,.617,Iron);
+    ring(.254,.164,cap-.132,cap-.089,Iron);
+    for(double k:{-1.,1.}){
+        for(double edge:{-1.,1.}){
+            auto ridge=[&](int j){
+                double x=edge*(j%2?.126:.071);
+                double y=.156*std::sqrt(1.-x*x/(.252*.252));
+                return base+V{x,k*y,std::lerp(.644,cap-.144,j/14.)};
+            };
+            for(int j=0;j<14;j++)m.tube(Silver,ridge(j),ridge(j+1),.009,6);
+        }
+        auto p=base+V{0,k*.112,cap-.089};
+        m.beam(Iron,p,p+V{0,k*.137,.029},.105,.062);
+        // Horns sweep down at the outer ends of the contact head.
+        auto horn=[&](int j){
+            double t=j/13.;
+            return base+V{0,k*(half+.444*t),cap-.037-.348*t*t};
+        };
+        for(int j=0;j<13;++j)m.tube(Alloy,horn(j),horn(j+1),.023,8);
+    }
+    m.box(Iron,base+V{0,0,cap-.051},{.219,2.*half,.057});
+    for(double dx:{-.076,.076}){
+        m.box(Seal,base+V{dx,0,cap-.0115},{.054,2.*half,.023});
+        m.tube(Alloy,base+V{1.37*dx,-half,cap-.053},base+V{1.37*dx,half,cap-.053},.021,10);
+    }
+}
+
 // The contact head stays at wire height as the roof height changes.
 // High-speed sets use a single articulated arm behind the wind shields.
 void expressCollector(Model& m,const Spec& s,double roof){
@@ -395,6 +484,10 @@ void roofEquipment(Model& m,const Spec& s,Car role,double h,bool collector,Model
     }
     if(!active)return;
     auto& arm=separate?*separate:m;
+    if(s.series==Series::Nozomi500){
+        wingCollector(arm,{-length+3.679,0,h});
+        return;
+    }
     if(!s.conventional() && !linearSpeedometer(s)){
         Model rig;
         expressCollector(rig,s,h);

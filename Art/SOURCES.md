@@ -75,6 +75,12 @@ The E3-2000 L63 and E8 G7 are separate, original body lofts. [JR East’s compar
 
 The lamp banks follow the [E3 subseries comparison](https://aoba-trfc.sakura.ne.jp/publications/gakusai-aoba/pdf/gakusaiaoba2024.pdf#page=80) and the [six markers over the E8 windshield](https://www.katomodels.com/product/n/e8_tsubasa). Both models simplify the internal reflectors. No paint samples, artwork or model data were taken from the references.
 
+## 500 Series Nozomi
+
+[RailLab’s W9 list](https://raillab.jp/carset/4732) supplies the car numbers. [Vehicle data](https://type82.k-hsu.net/railway/tecnic/reference/tec500.htm) and [the original formation table](https://en.wikipedia.org/wiki/500_Series_Shinkansen#16-car_W_sets) describe the 300 km/h service, 1,324 seats and the conversion to shorter V sets. [Train photographs](https://kanorail.com/TEC/500kei.htm) show the end cars with passenger boarding only at the inner end. The 403.85 m model uses the same simplified end-car geometry as V9, with compressed row spacing. The seats and accessible spaces are approximate.
+
+The WPS204 takes its T shape, oval mast and ridges from the [design description](https://www.toretabi.jp/train/vol22/01.html), [museum views](https://www.uraken.net/rail/alltrain/uratetsu-500.html) and [roof photographs](https://kakeyama.fan.coocan.jp/parts/pan/tec_p2.htm). The [Nozomi interior photographs](https://sonicrailgarden.sakura.ne.jp/seat_500.html) informed the plum seats, Green Car cushions, reading lamps, footrests and tables. The game animates the two hinged leaves together in the shop. All geometry and lettering were made for kaitrain2.
+
 ## 500 Series Kodama
 
 The [500-7000 overview](https://jrrollingstock.travel.coocan.jp/Shinkansen/500-7000~jp.html) and [V9 car list](https://2nd-train.net/formations/series/4/500%E7%B3%BB/) informed the body lengths, car numbers and single-arm collectors. Body lengths of 26.65 m and 24.45 m plus the game’s 55 cm gangway gaps keep the existing 203.85 m train length for saved rides. End-car row spacing is compressed to fit the model’s cab and boarding areas.

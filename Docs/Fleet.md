@@ -41,6 +41,24 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 |---|---|
 | ![Open E1 Max entrance with a staircase and a green service cabinet](Captures/Fleet/E1-door.jpg) | ![D51 running gear in Wheels view](Captures/Fleet/D51-wheels.jpg) |
 
+### Two generations of the 500 Series
+
+The [original W9](https://raillab.jp/carset/4732) and [shortened V9](https://2nd-train.net/formations/series/4/500%E7%B3%BB/) share the same curved windscreen and silver nose. Look for **W9** or **V9** near the top of the glass. The shop has a separate card for each train. If you already own a 500, it stays in your collection as the Kodama.
+
+| In the game | [Nozomi · W9](../Art/Fleet/500W.jpg) | [Kodama · V9](../Art/Fleet/500.jpg) |
+|---|---|---|
+| Cars | 16 | 8 |
+| Seats | 1,324 | 557 |
+| Top speed | 300 km/h | 285 km/h |
+| Roof collectors | T-shaped on cars 5 and 13 | Single-arm on cars 2 and 7 |
+| Car 8 | Green Car | Kids’ cab |
+
+| Nozomi · **Roof** | Nozomi · **Green Car → Open tables** |
+|---|---|
+| ![T-shaped collector and the opening in the roof fairing](Captures/Fleet/500W-roof.jpg) | ![The two leaves meet over each Green Car seat](Captures/Fleet/500W-tables.jpg) |
+
+Tap **Green Car** on the Nozomi to go straight to car 8. Tap **Open tables** and watch the tray lift out of the armrest and unfold. Move along the aisle to see the footrests. Cars 9 and 10 have the same fittings. Car 10 later became car 6 in the Kodama.
+
 ### Kodama car by car
 
 | Car 8 · From the aisle | At the controls |
@@ -231,7 +249,7 @@ The train shop and collection show how many cars each Shinkansen has. Short and 
 
 | Cars | Models in the default game |
 | ---: | --- |
-| 16 | [N700S](https://jr-central.co.jp/news/release/_pdf/000036551.pdf), 100, [300](https://www.westjr.co.jp/press/article/2011/10/page_921.html), 700 |
+| 16 | [N700S](https://jr-central.co.jp/news/release/_pdf/000036551.pdf), 100, [300](https://www.westjr.co.jp/press/article/2011/10/page_921.html), [500 Nozomi](#two-generations-of-the-500-series), 700 |
 | 12 | [E7](https://www.jreast.co.jp/train/shinkan/e7.html), 0, [E1 Max](https://sonicrailgarden.sakura.ne.jp/seat_e1.html) |
 | 10 | [E5](https://www.jreast.co.jp/train/shinkan/e5.html), E2, 200, [E956 ALFA-X](#two-ends-of-the-alfa-x) |
 | 8 | [500 Kodama](https://www.jr-odekake.net/railroad/train/500/), E4 Max |
@@ -278,7 +296,7 @@ These are original interpretations adapted to one fictional line. The names belo
 
 ### Expanded roster
 
-The six tabs now hold 51 trains, including the existing KiHa 40 in City & local. Numbers in the first column are stable save IDs. Click a name for a rendered preview.
+The six tabs now hold 52 trains, including the existing KiHa 40 in City & local. Numbers in the first column are stable save IDs. Click a name for a rendered preview.
 
 | ID | Shinkansen | Detail |
 | ---: | --- | --- |
@@ -292,6 +310,7 @@ The six tabs now hold 51 trains, including the existing KiHa 40 in City & local.
 | 48 | [300 Series Nozomi](../Art/Fleet/300.jpg) | Long white wedge, twin navy stripes, horizontal lamp band and paired wipers |
 | 49 | [E1 Max](../Art/Fleet/E1.jpg) | Original silver and turquoise finish, raised blue-grey cab and two levels in every car |
 | 50 | [E956 ALFA-X](../Art/Fleet/E956.jpg) | Different noses at each end, silver sides and a turquoise flash under the windscreen |
+| 51 | [500 Series Nozomi](../Art/Fleet/500W.jpg) | W9 · 16 cars, wing-shaped collectors, three Green Cars and [folding tables](#two-generations-of-the-500-series) | [W9 references](../Art/SOURCES.md#500-series-nozomi) |
 
 Try the **300 Series** and the **E1 Max** on the same route. Compare the [300's low wedge](https://kanorail.com/TEC/300kei.htm) at 270 km/h with the [earlier of the two E1 paint schemes](https://www.uraken.net/rail/alltrain/uratetsu-e1.html) at 240 km/h. In **3D**, choose **Door** on either Max. You can see the twin stairways even behind the cab. The game uses a common four-across layout for both decks. The [real E1](https://sonicrailgarden.sakura.ne.jp/seat_e1.html) included several different seating arrangements.
 

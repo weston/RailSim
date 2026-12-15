@@ -218,8 +218,12 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         b.setAttribute('aria-label', touring || meter ? 'Outside' : tour.title);
         if (seats) {
           const jump = command(seats.id);
-          jump.hidden = !touring;
-          jump.setAttribute('aria-pressed', moved);
+          jump.hidden = !touring && !seats.shortcut;
+          if (seats.shortcut && (!touring || !aisle.tables)) {
+            jump.removeAttribute('aria-pressed');
+            jump.innerHTML = icon('coach') + seats.shortcut;
+            jump.setAttribute('aria-label', seats.shortcut);
+          } else updateMotion();
         }
         if (tour.meter) {
           const jump = command('meter');
@@ -319,6 +323,13 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       updateCar();
       invalidate();
     };
+    function updateMotion() {
+      const button = command(seats.id);
+      button.setAttribute('aria-pressed', moved);
+      const title = moved ? seats.back : seats.title;
+      button.innerHTML = icon(seats.icon) + title;
+      button.setAttribute('aria-label', title);
+    }
     function actionFor(id) {
       if (id === 'power' || id === 'brake') {
         cursor.value = speed + (id === 'power' ? 25 : -25);
@@ -329,12 +340,13 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         command('light').setAttribute('aria-pressed', dark);
         command('light').innerHTML = icon(dark ? 'sun' : 'moon');
       } else if (id === seats?.id) {
-        moved = !moved;
-        const button = command(id);
-        button.setAttribute('aria-pressed', moved);
-        const title = moved ? seats.back : seats.title;
-        button.innerHTML = icon(seats.icon) + title;
-        button.setAttribute('aria-label', title);
+        if (seats.shortcut && (selection !== 'tour' || !aisle.tables)) {
+          if (!tour.path(stage.carAt(view.x)).tables) view.x = stage.carCenter(seats.target);
+          preset('tour');
+        } else {
+          moved = !moved;
+          updateMotion();
+        }
       } else if (id === 'meter' && selection === 'meter') {
         preset('tour');
         cursor.value = 1000;

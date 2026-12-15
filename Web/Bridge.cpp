@@ -461,7 +461,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         }
         auto& seats=train.places(s,i);
         const bool suite=granClass(s,i) && !factory;
-        const bool fitted=s.tsubame() || s.mini() || s.kodama();
+        const bool fitted=s.tsubame() || s.mini() || s.set500();
         const bool chairs=!shop && !s.commuter() && !hasDecks(s,role,i) && !granClass(s,i) && !fitted;
         // Only lift the skirt for the front bogie in the inspection view.
         const bool splitTrucks=factory || (shop && !i && s.bogieInset()>3.2 && !s.steam());
@@ -570,7 +570,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             if(!cabins.contains(key)){
                 auto& places=train.places(s,i);
                 auto cabin=val::object();
-                bool fixed=shop && !s.tsubame() && !s.mini() && !s.kodama();
+                bool fixed=shop && !s.tsubame() && !s.mini() && !s.set500();
                 cabin.set("windows",mesh(saloonPanels(s,i,fixed?nullptr:&places),true));
                 if(!fixed)setSeats(cabin,places);
                 cabins.emplace(key,cabin);
@@ -591,19 +591,21 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             cars.set(i,car);
         }
     }
-    if(s.kodama()){
-        std::array<val,3> colours{mesh(kodamaChair(0),true),mesh(kodamaChair(1),true),mesh(kodamaChair(2),true)};
+    if(s.set500()){
+        std::map<int,val> colours;
         for(int i=0;i<s.cars;i++){
             auto car=cars[i];
             const auto layout=rowPlan(s,i);
             car.set("span",s.length(i));
             car.set("offset",s.carOffset(i));
-            car.set("chair",colours[kodamaChairStyle(i)]);
-            car.set("style",kodamaChairStyle(i));
+            const int style=style500(s,i);
+            if(!colours.contains(style))colours.emplace(style,mesh(chair500(style),true));
+            car.set("chair",colours.at(style));
+            car.set("style",style);
             car.set("rows",layout.rows);
             car.set("start",layout.start);
             car.set("pitch",layout.pitch);
-            if(i==6)car.set("pantograph",mesh(coachArm(s,i),true));
+            if(s.kodama() && i==6)car.set("pantograph",mesh(coachArm(s,i),true));
         }
     }
     if(s.mini()){

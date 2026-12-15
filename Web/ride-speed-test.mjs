@@ -47,7 +47,7 @@ export async function rideSpeeds(page, engine) {
     const split = (m) => m.family !== 1 && !oneHandle.has(m.code);
     const twinEntrances = (m) =>
       m.family !== 0 ||
-      ['E1', 'E4', 'E2', 'E7', 'N700S', '0', '100', '300', '500', '700', '800'].includes(m.code);
+      ['E1', 'E4', 'E2', 'E7', 'N700S', '0', '100', '300', '500', '500W', '700', '800'].includes(m.code);
     const deck = (m, i) => m.code === '100' && i >= 6 && i <= 9;
     const miniSet = (m) => ['E3', 'E6', 'E8'].includes(m.code);
     const aftOnly = (m, i) =>
@@ -56,6 +56,7 @@ export async function rideSpeeds(page, engine) {
       (m.code === 'E7' && i === 10) ||
       (m.code === '800' && (i === 0 || i === 5)) ||
       (m.code === '500' && (i === 0 || i === 7)) ||
+      (m.code === '500W' && (i === 0 || i === 15 || (i >= 7 && i <= 9))) ||
       deck(m, i);
     const foreOnly = (m, i) => (miniSet(m) && !aftOnly(m, i)) || (m.code === '0' && (i === 6 || i === 7));
     const powerAxis = (m) => (['103', '201', 'KiHa40', 'DD51'].includes(m.code) ? 1 : 8);
@@ -259,7 +260,8 @@ export async function rideSpeeds(page, engine) {
       const tsubame = m.code === '800';
       const mini = miniSet(m);
       const kodama = m.code === '500';
-      if (tsubame || mini || kodama) checkSeatRange(m.code, cars);
+      const w9 = m.code === '500W';
+      if (tsubame || mini || kodama || w9) checkSeatRange(m.code, cars);
       const n1 = m.code === '0';
       const hikari = m.code === '100';
       const yamanote = m.code === 'E235';
@@ -271,6 +273,7 @@ export async function rideSpeeds(page, engine) {
           !tsubame &&
           !mini &&
           !kodama &&
+          !w9 &&
           !hikari &&
           !n1 &&
           new Set(cars).size > (yamanote ? 6 : shonan ? 9 : 4)) ||
@@ -379,6 +382,7 @@ export async function rideSpeeds(page, engine) {
           throw Error('N1 lost a shared coach, first-class entrance or buffet');
       } else if (kodama) {
         if (
+          m.speed !== 285 ||
           m.rideCapacity !== 557 ||
           cars.map((c) => c.seats.length / 4).join(',') !== '53,100,78,78,74,68,51,55' ||
           cars.some(
@@ -392,6 +396,27 @@ export async function rideSpeeds(page, engine) {
           new Set(cars.map((c) => c.chair)).size !== 3
         )
           throw Error('Kodama car lengths, chairs or pantographs changed');
+      } else if (w9) {
+        if (
+          m.speed !== 300 ||
+          m.rideCapacity !== 1324 ||
+          cars.map((c) => c.seats.length / 4).join(',') !==
+            '53,100,90,100,95,100,75,68,64,68,63,100,95,100,90,63' ||
+          cars.some(
+            (c, i) =>
+              c.junior ||
+              c.chairs ||
+              !c.chair?.length ||
+              c.style !== (i >= 7 && i <= 9 ? 3 : 0) ||
+              c.span !== (i === 0 || i === 15 ? 26.65 : 24.45) ||
+              c.offset === undefined,
+          ) ||
+          !cars[4].pantograph ||
+          cars[4].pantograph !== cars[12].pantograph ||
+          new Set(cars.map((c) => c.chair)).size !== 2 ||
+          new Set(middle.map((c) => c.windows)).size !== 7
+        )
+          throw Error('W9 car lengths, Green Cars, shared parts or seat maps changed');
       } else if (tsubame) {
         const turning = core.turnSeats(0.5);
         if (
@@ -482,6 +507,7 @@ export async function rideSpeeds(page, engine) {
       const expectedArms = {
         100: '4,6,12,14',
         500: '2,7',
+        '500W': '5,13',
         E2: '4,6',
         E3: '2,4',
         E6: '2,6',
@@ -976,7 +1002,7 @@ export async function rideSpeeds(page, engine) {
       const handles = split(m) ? 2 : Number(handle);
       if (cars.at(-1).parts.length !== (hauled ? 4 : 5 + rearPanels + handles + Number(mini)))
         throw Error('Unexpected equipment on the final wagon of ' + m.code);
-      if (yamanote || shonan || tsubame || mini || kodama) {
+      if (yamanote || shonan || tsubame || mini || kodama || w9) {
         for (const [i, car] of cars.entries()) {
           const count = car.seats.length / 4;
           if (!core.sit(i, count - 1) || core.sit(i, count))
@@ -1074,13 +1100,13 @@ export async function rideSpeeds(page, engine) {
     stock.dispose();
     return rides;
   });
-  assert.equal(results.length, 51);
+  assert.equal(results.length, 52);
   for (const r of results) {
     assert.ok(r.peak <= r.limit + 0.001 && Math.round(r.peak) === r.limit, JSON.stringify(r));
     assert.ok(r.resumed && r.paid === 100 && r.seconds < 170, JSON.stringify(r));
   }
   console.log(
     engine,
-    'all 51 formations, cab clearance at nine sizes, showroom poses, speed limits, distance integration, resume and station stops passed',
+    `all ${results.length} formations, cab clearance at nine sizes, showroom poses, speed limits, distance integration, resume and station stops passed`,
   );
 }

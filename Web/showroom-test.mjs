@@ -72,7 +72,7 @@ export async function showroomTest(browser, url, engine) {
     await tap('unlimited');
     await tap('close');
     await tap('trains');
-    assert.equal(await p.locator('.rr-peek').count(), 51);
+    assert.equal(await p.locator('.rr-peek').count(), 52);
     for (const width of [320, 390, 768, 1024]) {
       await p.setViewportSize({ width, height: 700 });
       const good = await p
@@ -113,8 +113,26 @@ export async function showroomTest(browser, url, engine) {
             tilted: false,
             turned: 0,
             blinds: 0,
+            tables: 0,
+            leaves: 0,
           };
           scene.traverse((o) => {
+            if (o.isInstancedMesh && o.material?.name === 'Folding table' && o.visible) {
+              window.frameCheck.leaves += o.count;
+              const transforms = o.instanceMatrix.array;
+              for (let i = 0; i < o.count; i += 2) {
+                // Both leaves of a table are horizontal and on the same
+                // level when open, one on each side of the centre hinge.
+                const start = i * 16;
+                if (
+                  transforms[start + 10] > 0.999 &&
+                  transforms[start + 26] > 0.999 &&
+                  Math.abs(transforms[start + 14] - transforms[start + 30]) < 0.0001 &&
+                  Math.abs(Math.abs(transforms[start + 13] - transforms[start + 29]) - 0.233) < 0.0001
+                )
+                  window.frameCheck.tables++;
+              }
+            }
             if (o.isInstancedMesh && o.material?.name === 'Sun blind' && o.visible && o.scale.z > 0.999)
               window.frameCheck.blinds += o.count;
             if (
@@ -339,6 +357,34 @@ export async function showroomTest(browser, url, engine) {
     assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 11 of 11');
     await action('tour');
     assert.match(await p.locator('.rr-caption span').textContent(), /Car 8 of 8/);
+    await action('close');
+    await closed();
+    assert.deepEqual(await state(), initial);
+    await tap('look:500W');
+    await ready();
+    const tray = p.locator('[data-model=table]');
+    assert.equal(await tray.getAttribute('aria-label'), 'Green Car');
+    assert.equal(await p.locator('[data-model=meter]').count(), 0);
+    await action('roof');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 5 of 16');
+    await action('table');
+    assert.equal(await p.locator('.rr-caption span').textContent(), 'Green Car · Car 8');
+    assert.equal(await tray.getAttribute('aria-label'), 'Open tables');
+    await fits(320, 568);
+    await action('table');
+    await p.waitForFunction(() => window.frameCheck.tables === 200);
+    assert.equal((await sample()).leaves, 400);
+    assert.equal(await tray.getAttribute('aria-label'), 'Fold tables');
+    await action('tour');
+    await slider.fill('530');
+    await action('table');
+    assert.equal(await p.locator('.rr-caption span').textContent(), 'Green Car · Car 9');
+    await fits(568, 320);
+    await action('table');
+    await p.waitForFunction(() => window.frameCheck.leaves === 0);
+    await action('rear');
+    await action('roof');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 13 of 16');
     await action('close');
     await closed();
     assert.deepEqual(await state(), initial);

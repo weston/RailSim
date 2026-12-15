@@ -16,7 +16,7 @@ enum Surface {
     CabTurquoise, CabGreen, CabSlate, CabBlue, CabMist, Copper, Bronze, BoilerBlack, Hearth, FireDoor,
     MossFabric, VioletFabric, RedFabric, CherryWood, PersimmonWood, CamphorWood, Safflower,
     CharcoalWeave, PlumWeave, GoldWeave, RiverWeave, SafflowerWeave, CocoaWeave,
-    LilacWeave, IndigoWeave, IvoryWeave, Count
+    LilacWeave, IndigoWeave, IvoryWeave, SandWeave, Count
 };
 struct PBR { const char* name; unsigned rgb; float metal,rough,alpha=1,glow=0; const char* map=""; };
 PBR material(Surface id,const Spec& spec);
@@ -142,8 +142,8 @@ Model coachArm(const Spec&,int car);
 Model miniDoor(const Spec&,int car);
 Model platformStep();
 V stepPosition(const Spec&,int car,double open);
-Model kodamaChair(int style);
-void kodamaSaloon(Model&,const Spec&,const RowPlan&,int car,Seating*,bool draw);
+Model chair500(int style);
+void saloon500(Model&,const Spec&,const RowPlan&,int car,Seating*,bool draw);
 // The replica in car 8 is a separate toy. Its two handles and three
 // readouts are at rest unless a child is trying it in the shop.
 inline constexpr int juniorParts=6;
