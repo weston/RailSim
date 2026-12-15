@@ -7,7 +7,7 @@ import { routes } from './routes.js';
 import assert from 'node:assert/strict';
 
 const {
-  ROUTES = '0,1,3,4,5,12,17,21,23,24,28,33,41,48,49,50',
+  ROUTES = '0,1,3,4,5,12,17,21,23,24,28,31,33,41,48,49,50',
   ALL_ROUTES,
   ALL_SEAMS,
   TRAIN = firstTrain,
@@ -135,6 +135,10 @@ async function stream({ id, reverse, length, stop, train }) {
   const edges = [];
   for (let i = 1; i < length / 160; i++)
     if (run.profile[i - 1][2] !== run.profile[i][2]) edges.push(i * 160);
+  // Hineno's blue end beam fills a corner of Outside as we draw
+  // level with the platform canopy. Check the next change of origin.
+  const airport = run.scenery.sights.find((s) => s.kind === 'airportSpur');
+  if (airport) edges.push(160 * Math.ceil((reverse ? length - airport.at : airport.at) / 160));
   return { ...totals, buffers: window.liveBuffers, edges };
 }
 

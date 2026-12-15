@@ -54,7 +54,9 @@ function canopy(f) {
       g.box(x, y, 6.92, 4.23, 0.29, 0.16, lamp);
     }
   }
-  g.box(40, 0, 6.84, 1.2, 12.6, 0.74, blue);
+  // Recess both ends into the white fascia. A flush blue face
+  // flickers as the track origin moves past the airport platforms.
+  g.box(40, 0, 6.84, 1.2, 12.24, 0.74, blue);
   g.box(40, 0, 7.47, 1.23, 12.61, 0.58, fascia);
 }
 
