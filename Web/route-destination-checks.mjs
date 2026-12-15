@@ -22,7 +22,7 @@ async function signs(ticket) {
     // independent of each model's service name and car numbering.
     ctx.fillText = function (label, x, y, ...rest) {
       if (this.canvas.width === 1024 && x === 708 && y === 123) destinations.push(label);
-      if (this.canvas.width === 768 && this.canvas.height === 600 && /^[A-Z ]+$/.test(label))
+      if (this.canvas.width === 768 && [600, 1000].includes(this.canvas.height) && /^[A-Z ]+$/.test(label))
         roll.push(label.replaceAll(' ', ''));
       return draw.call(this, label, x, y, ...rest);
     };
@@ -44,6 +44,11 @@ async function signs(ticket) {
 }
 
 await withGame(async (page, check, browser) => {
+  // Steam and freight workings have no passenger destination. Seven
+  // Stars leads with the DF200 and its fixed number plate.
+  const fleet = await page.evaluate(() => window.benchmark.core.catalogue().models);
+  const unmarked = new Set(fleet.filter((m) => m.family === 1 || m.freight).map((m) => m.code));
+  unmarked.add('Stars');
   let count = 0;
   const crossings = routes.filter(({ id }) => journeys[id].loop || journeys[id].meet);
   assert.equal(crossings.length, 14);
@@ -56,15 +61,16 @@ await withGame(async (page, check, browser) => {
         const result = await page.evaluate(signs, { id, train, reverse, progress, sky: 0, full: false });
         check();
         const [origin, destination] = reverse ? [b, a] : [a, b];
-        const rolling = train === 'LSE';
-        // Seven Stars starts with the DF200. Its number plate is fixed
-        // geometry. Only the train that meets it paints a destination.
-        const destinations = rolling || train === 'Stars' ? [] : [destination.toUpperCase()];
-        if (other !== 'EF210') destinations.push((loop ? a : origin).toUpperCase());
-        const roll = rolling ? ['HAKONE', 'SAGAMI', 'ENOSHIMA'] : [];
+        // The LSE's service blind replaces the destination board. The
+        // 201 has a separate class blind below its route destination.
+        const lse = train === 'LSE',
+          chuo = train === '201';
+        const destinations = lse || unmarked.has(train) ? [] : [destination.toUpperCase()];
+        if (!unmarked.has(other)) destinations.push((loop ? a : origin).toUpperCase());
+        const roll = lse ? ['HAKONE', 'SAGAMI', 'ENOSHIMA'] : chuo ? ['HOLIDAYRAPID'] : [];
         assert.deepEqual(
           result,
-          { destinations, roll, ends: rolling ? 2 : 0, sheets: rolling ? 1 : 0 },
+          { destinations, roll, ends: lse || chuo ? 2 : 0, sheets: lse || chuo ? 1 : 0 },
           `${train} from ${origin} to ${destination} alongside ${other}`,
         );
         count++;
