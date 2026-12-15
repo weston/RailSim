@@ -24,6 +24,8 @@ On a short ride from Osaka to Wakayama, the fishing boats now lie between two or
 
 The [platform test](../Web/route-platform-checks.mjs) checks both edges of the yellow strip at two-metre intervals. It also checks for obstacles above the open walkway. A separate test checks that bridges and tunnels stay clear of the longest platform and its approach steps at every supported distance.
 
+The 500 Series Kodama has longer end cars. A [native test](../Tests/SceneryTests.h) walks from one coupler to the next and uses the two bogie positions to check where each car sits and which way it points. It checks all eight cars in both directions on each track as the lines come together and spread apart.
+
 ## Arriving at the platform
 
 The [arrival test](../Web/route-arrival-checks.mjs) drives each of the 51 formations over every short ride in both directions. It starts from rest, checks the cab camera and speed on the way and asks the game to let the driver step off at the far end. All 5,202 journeys on each build stopped within 1.19 metres of the target. Every ticket matched the distance on [the main build](TrackChecklist.md#reading-the-sheets).
@@ -266,7 +268,7 @@ In the [six side-by-side comparisons](TrackChecklist.md#left-or-right), the [cap
 
 Each pair uses the same short ticket, train, direction, camera, percentage, lighting and hidden HUD. The regional, crossing and night sheets use an E233. The [longer ticket comparisons](../Web/track-review.mjs) use an E5 and include the return from Yokohama. Driver crops the same part of each windscreen. Outside shows the full frame and looks back, so it often stops a little later. The [six views of each line](TrackChecklist.md#reading-the-sheets) reuse both regional frames and add two more points in each camera. The five starter comparisons use frames from the regional sheets. For the crossings and night rides, Outside shows the return journey.
 
-Build [the main branch used for these comparisons](https://github.com/weston/kaitrain2/commit/6571b561dde9c686f5640531f331ebe13ab25791) separately with `Scripts/web.sh build`. Set `BEFORE_BUILD` to its staged `BuildLocal/Web` directory. The published sheets use the game from [75bd174](https://github.com/weston/kaitrain2/commit/75bd174421eb7076b4a0050b1e302fefe4f895ff) and the [desktop](../Web/track-views.mjs), [phone](../Web/route-sights.mjs) and [special](../Web/track-review.mjs) review positions from this checkout. Run these commands here to compare the same views with the current code.
+Build [the main branch used for these comparisons](https://github.com/weston/kaitrain2/commit/c62d75284e1e9ed3257be3372b951860a9187a3f) separately with `Scripts/web.sh build`. Set `BEFORE_BUILD` to its staged `BuildLocal/Web` directory. The published sheets use the game from [9245645](https://github.com/weston/kaitrain2/commit/9245645e37ceac932684015784f6ee7ae44c5bfa) and the [desktop](../Web/track-views.mjs), [phone](../Web/route-sights.mjs) and [special](../Web/track-review.mjs) review positions from this checkout. Run these commands here to compare the same views with the current code.
 
 ```sh
 Scripts/test.sh
