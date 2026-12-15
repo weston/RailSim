@@ -529,16 +529,55 @@ static void checkPassengerDoors(const Spec& s){
         }
     }
 }
+static void checkInspectionCars(){
+    const auto s=ridePreset(Series::Doctor);
+    assert(s.cars==7 && hasTestPanels(s));
+    const int panes[]={7,4,7,6,6,6,11};
+    const auto shell=buildCar(s,Car::Coach,{.collector=false,.separatePanels=true});
+    std::set<TrialPanel> layouts;
+    for(int i=1;i<=5;i++){
+        const auto type=trialPanel(s,i);
+        assert(layouts.insert(type).second);
+        const auto panel=trialPanels(s,type);
+        const auto car=buildCar(s,Car::Coach,{.collector=false,.carIndex=i});
+        assert(shell.triangles()+panel.triangles()==car.triangles());
+        int windows=0,dome=0,white=0,sensors=0,arms=0;
+        for(const auto& [surface,mesh]:panel.meshes)for(const auto& v:mesh.vertices){
+            assert(v.x<0 && v.x>-s.length() && std::abs(v.y)<1.8 && v.z>.27 && v.z<5.);
+            if(surface==Glazing && v.u<0)windows++;
+            if(surface==Glazing && v.z>s.roof()){
+                assert(v.u>=0 && (i==2?v.x>-6:v.x < -19));
+                dome++;
+            }
+            if(surface==Shell && v.z>s.roof())white++;
+            if(v.z<.58)sensors++;
+            if(surface==Seal && v.z>s.roof()+.77)arms++;
+        }
+        assert(windows==panes[i]*2*16*4);
+        assert(dome==((i==2 || i==4)?4:0));
+        assert((white>0)==(i==3) && (sensors>0)==(i==3));
+        assert((arms>0)==collectorOn(s,i));
+    }
+    for(int i:{0,6}){
+        Doors doors;
+        auto cab=buildCar(s,roleOf(s,i),{.doors=&doors});
+        int panesPlusFixedDoor=0;
+        for(const auto& v:cab.meshes.at(Glazing).vertices)if(v.u<0.)panesPlusFixedDoor++;
+        assert(panesPlusFixedDoor==(panes[i]*2+1)*16*4);
+    }
+}
+
 static void checkRoofGear(){
+    checkInspectionCars();
     {
         const auto s=ridePreset(Series::E956);
         Doors doors;
-        const auto shell=buildCar(s,Car::Coach,{.doors=&doors,.separateWindows=true});
+        const auto shell=buildCar(s,Car::Coach,{.doors=&doors,.separatePanels=true});
         const int panes[]={24,22,22,2,22,22,12,14};
         // The fixed door opposite the platform retains its own pane.
         for(const auto& v:shell.meshes.at(Glazing).vertices)assert(v.x>-2.23 && v.y<0.);
         for(int car=1;car+1<s.cars;car++){
-            const auto part=trialWindows(s,trialGlass(car));
+            const auto part=trialPanels(s,trialPanel(s,car));
             const auto built=buildCar(s,Car::Coach,{.doors=&doors,.carIndex=car});
             assert(shell.triangles()+part.triangles()==built.triangles());
             const auto& glass=part.meshes.at(Glazing);
@@ -584,6 +623,7 @@ static void checkRoofGear(){
             }
             assert(live.empty()!=overhead);
             if(s.series==Series::N700S && count==16)assert(live==std::set<int>({5,12}));
+            if(s.series==Series::Doctor && count==7)assert(live==std::set<int>({2,6}));
             if((s.series==Series::E5 || s.series==Series::E956) && count==10)
                 assert(live==std::set<int>({3,7}));
         }

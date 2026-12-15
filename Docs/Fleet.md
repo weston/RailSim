@@ -58,6 +58,10 @@ In **3D**, drag the slider to the middle of the E5 and zoom in on the narrow joi
 
 ### Above the windows
 
+**923 Doctor Yellow** has seven different cars. Count the widely spaced windows in the first car and the close row in the last. On cars 2 and 6, a spare pantograph folds down next to the raised one. The two wiper-equipped observation windows on cars 3 and 5 face the pantographs. Look for the white roof and the silver measuring equipment between the wheels of car 4.
+
+Compare the [real cars and their equipment](https://travel.watch.impress.co.jp/docs/news/1600349.html) with the model. The game lets this inspection train carry riders and keeps the boarding doors on the same side as other trains. The measuring instruments are visual details.
+
 | E233 · Single arm | 103 · Diamond frame |
 |---|---|
 | ![E233 contact strips on the wire above the river](Captures/Fleet/E233-roof.jpg) | ![The two knuckles and crossing supports of the 103](Captures/Fleet/103-roof.jpg) |

@@ -101,7 +101,8 @@ function atlas(code, destination, cars) {
     g.fillStyle = '#222e36';
     g.fillRect(x + 1, y + 1, 126, 38);
     g.fillStyle = '#e0e3db';
-    line(code + '-' + String(i + 1).padStart(2, '0'), x + 64, y + 21, 26, 116);
+    const t4 = code === '923' && cars === 7;
+    line(t4 ? 'T4' : code + '-' + String(i + 1).padStart(2, '0'), x + 64, y + 21, 26, 116);
   }
   const map = new T.CanvasTexture(c);
   map.colorSpace = T.SRGBColorSpace;
@@ -165,10 +166,11 @@ export function carriageSigns(parent, coaches, code, destination, disposables) {
         }
       }
     }
-    mark(deck ? first : first - sign * (city ? 1.143 : 2.31), deck ? 1.149 : 1.338, 0.451, 0.121, [
-      (i % 8) * 128 + 1,
+    const width = code === '923' && coaches.length === 7 ? 64 : 126;
+    mark(deck ? first : first - sign * (city ? 1.143 : 2.31), deck ? 1.149 : 1.338, width * 0.00358, 0.121, [
+      (i % 8) * 128 + 64 - width / 2,
       432 + 40 * Math.floor(i / 8) + 1,
-      126,
+      width,
       38,
     ]);
     ranges.push({ body: coach.body, start, end: points.length, last: new T.Matrix4().makeScale(0, 0, 0) });

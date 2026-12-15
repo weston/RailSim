@@ -425,7 +425,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         auto body=buildCar(s,role,{.animatedWiper=!shop,.seats=shop?nullptr:&seats,.separateChairs=chairs,
                                     .trucks=splitTrucks?&trucks:nullptr,.collector=sharedCoach || collector,
                                     .oneWay=oneWay,.doors=&doors,.movingHandle=true,
-                                    .pantograph=sharedCoach?&arm:nullptr,.separateWindows=true});
+                                    .pantograph=sharedCoach?&arm:nullptr,.separatePanels=true});
         for(int j=0;j<doorGroups(s,role);j++)moving.set(index++,mesh(doors[j],true));
         if (drivingCab(s,role,oneWay)){
             for(int j=0;j<controllerCount(s,role);j++)
@@ -487,13 +487,13 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         }
         cars.set(i,item);
     }
-    if(s.series==Series::E956){
-        // Give each car its own window strip while retaining the same
+    if(hasTestPanels(s)){
+        // Give each car its own test panels while retaining the same
         // shell, running gear, doors and seat buffers as the shared coach.
-        std::map<TrialGlass,val> panels;
+        std::map<TrialPanel,val> panels;
         for(int i=1;i+1<s.cars;i++){
-            const auto key=trialGlass(i);
-            if(!panels.contains(key))panels.emplace(key,mesh(trialWindows(s,key),true));
+            const auto key=trialPanel(s,i);
+            if(!panels.contains(key))panels.emplace(key,mesh(trialPanels(s,key),true));
             auto car=val::global("Object").call<val>("assign",val::object(),cars[i]);
             car.set("windows",panels.at(key));
             cars.set(i,car);

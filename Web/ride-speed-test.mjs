@@ -107,20 +107,27 @@ export async function rideSpeeds(page, engine) {
         (m.family === 0 ? cars.length < 6 || cars.length > 16 : cars.length !== m.cars)
       )
         throw Error('Wrong formation ' + m.code);
-      if ((m.code !== 'E956' && new Set(cars).size > 4) || cars[0] === cars.at(-1))
+      const testSet = m.code === 'E956' || m.code === '923';
+      if ((!testSet && new Set(cars).size > 4) || cars[0] === cars.at(-1))
         throw Error('Coach templates were lost ' + m.code);
       const middle = cars.slice(1, -1);
       if (middle.some((car) => car.body !== middle[0].body || car.parts !== middle[0].parts))
         throw Error('Duplicated intermediate car geometry on ' + m.code);
-      if (m.code === 'E956') {
+      if (testSet) {
         const strips = middle.map((c) => c.windows);
-        if (strips.some((w) => !w?.length) || new Set(strips).size !== 7 || strips[2] !== strips[4])
-          throw Error('ALFA-X window layouts were lost');
+        const alfa = m.code === 'E956';
+        if (
+          strips.some((w) => !w?.length) ||
+          new Set(strips).size !== (alfa ? 7 : 5) ||
+          (alfa && strips[2] !== strips[4])
+        )
+          throw Error('Missing test panels on ' + m.code);
       } else if (cars.some((c) => c.windows)) throw Error('Unexpected test windows on ' + m.code);
       const arms = cars.flatMap((car, index) => (car.pantograph ? [index + 1] : []));
       const expectedArms = {
         E5: '3,7',
         E956: '3,7',
+        923: '2,6',
         N700S: '5,12',
         E233: '2',
         E235: '2',

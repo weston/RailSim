@@ -1,4 +1,4 @@
-#include "Geometry.h"
+#include "Roof.h"
 
 namespace rail {
 namespace {
@@ -108,6 +108,8 @@ void diamondArm(Model& m,V base,bool express){
     shoe(m,{base.x,0,wire},true);
 }
 
+}
+
 // The operating and standby arms share their lower and upper link lengths.
 // As they fold, the contact head travels a few centimetres along the roof.
 void singleArm(Model& m,V base,int facing,bool folded){
@@ -136,6 +138,7 @@ void singleArm(Model& m,V base,int facing,bool folded){
     shoe(m,{end.x,0,z},false);
 }
 
+namespace {
 // The contact head stays at wire height as the roof height changes.
 // High-speed sets use a single articulated arm behind the wind shields.
 void expressCollector(Model& m,const Spec& s,double roof){
@@ -335,11 +338,12 @@ void roofEquipment(Model& m,const Spec& s,Car role,double h,bool collector,Model
     const bool active=overhead(s) && collector && (coach || (role==Car::Lead && s.cars==2));
     const double edge=coach?.287:s.nose()+.357;
     if(s.series==Series::Doctor){
-        for(double x:{-13.,-18.}){
-            if(-x<edge+1.28 || (active && !coach))continue;
-            m.box(Paint,{x,0,h+.166},{2.56,1.42,.415});
-            m.box(Seal,{x+.967,0,h+.228},{.672,1.457,.177});
-            for(int k:{-1,1})m.tube(Seal,{x,k*.453,h+.392},{x,k*.453,h+.575},.115,12);
+        if(!coach && !active)inspectionHatches(m,s);
+        if(coach && hasTestPanels(s)){
+            // Each live collector occupies the inboard end of its well.
+            // The opposite standby arms and fairings travel with the bays.
+            if(active)singleArm(separate?*separate:m,{-length*.5,0,h+.061},1,false);
+            return;
         }
     }else if(s.commuter()){
         commuterCooler(m,{-length*.5,0,h},s);
@@ -359,7 +363,7 @@ void roofEquipment(Model& m,const Spec& s,Car role,double h,bool collector,Model
     if(!s.conventional() && !linearSpeedometer(s)){
         Model rig;
         expressCollector(rig,s,h);
-        const double dx=!coach?17.042-length:s.series==Series::Doctor?4.4:0.;
+        const double dx=!coach?17.042-length:0.;
         arm.mount(rig,{{dx,0,0}});
         return;
     }
