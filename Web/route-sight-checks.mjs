@@ -36,7 +36,9 @@ function checkpoint(id, keys, reverse, original, length) {
     switchback: [181, 53],
     airportSpur: [132, 192],
     cave: [179, 202],
-    falls: [314, 178],
+    // Catch the lower drop across the platform before the N700S
+    // windscreen pillar crosses it on the return through Shin-Kobe.
+    falls: [314, 240],
     flock: [50, 50],
   };
   const distance = distances[keys]?.[Number(reverse)] ?? standard;

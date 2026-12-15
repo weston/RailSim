@@ -147,7 +147,10 @@ export function akashi(p, s, side) {
   // catenary below the concrete approach at the shoreline.
   const deck = 12.24,
     span = 197,
-    apron = 80;
+    // The longer tickets straighten the approach beside Maiko Park.
+    // Bring the first tower one metre inshore per extra 160 m cell
+    // so the braces clear the cab pillar before the overhead crossing.
+    apron = 80 - Math.min(20, Math.max(0, (p.length - 2880) / 160));
   const height = (x) => deck + 2.81 + 15.88 * ((x - apron - span * 0.5) / (span * 0.5)) ** 2;
   f.box(153, 0, deck, 502, 12.62, 3.66, grey);
   for (const x of [-79, -24, 44]) {
