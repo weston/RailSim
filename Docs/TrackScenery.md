@@ -16,7 +16,15 @@ On the other routes the game uses 4.4 metres between ordinary tracks, 4.6 on hig
 
 The Tama and Seto decks need two parallel straight tracks. When a saved ticket gives an unusually long train too little room to converge, the [route planner](../Web/route-profile.js) keeps those lines farther apart. Shortening the approach by half cuts the sideways move to a quarter. Both directions use the same layout.
 
-The [track layout](../Source/kaitrain2/Core/TrackLayout.cpp) keeps the player's line as the distance reference. Buildings, banks and bridges follow the centre of the pair. The other line, its wires, the sleepers and the bogies of each approaching train follow the same curve. The seven single lines keep their alignments. Full-length trips, driving controls and journey times are unchanged.
+The [track layout](../Source/kaitrain2/Core/TrackLayout.cpp) keeps the player's line as the distance reference. Buildings, banks and bridges follow the centre of the pair. The other line, its wires, the sleepers and the bogies of each approaching train follow the same curve. The seven single lines centre the scenery on the running line. The full surveys, driving controls, train physics and rules for ticket length stay the same.
+
+## Arriving at the platform
+
+The [arrival test](../Web/route-arrival-checks.mjs) drives each of the 51 formations over every short ride in both directions. It starts from rest, checks the cab camera and speed on the way and asks the game to let the driver step off at the far end. All 5,202 journeys on each build stopped within 1.19 metres of the target. Every ticket matched the distance on [the main build](TrackChecklist.md#reading-the-sheets).
+
+A different climb changes how hard the existing controller has to work. Of the 5,202 comparisons, 4,041 arrived on the same simulation step. The time difference was under 0.2 seconds for 95% of the pairs. The largest change came on Kumamoto → Kagoshima, where the 8620 took 126.45 seconds instead of 127.92. For the E233 the largest change was 0.37 seconds on Kobe → Osaka.
+
+The test counts simulation steps of 1/120 second. It groups steps with the normal speed controls away from the stop and takes them one at a time on the last few metres. An independent pass with single steps throughout gave the same arrival step and final position on 140 journeys.
 
 ## What lies under the rails
 
@@ -238,6 +246,9 @@ Scripts/web.sh build
 Scripts/web.sh test-rides
 source BuildLocal/emsdk/emsdk_env.sh
 export PLAYWRIGHT_BROWSERS_PATH="$PWD/BuildLocal/playwright"
+REPORT=BuildLocal/arrivals.json node Web/route-arrival-checks.mjs
+CHECKOUT="$BEFORE_BUILD/../.." REPORT=BuildLocal/arrivals-main.json node Web/route-arrival-checks.mjs
+SINGLE_STEP=1 ROUTES=0,1,3,4,10,12,24,28,32,37,38,41,43,50 TRAINS=E233,E5,C11,EF210,N700S node Web/route-arrival-checks.mjs
 node Web/route-horizon-checks.mjs
 node Web/route-depth-checks.mjs
 node Web/route-cab-checks.mjs
