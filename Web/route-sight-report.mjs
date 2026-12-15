@@ -1,4 +1,4 @@
-// Turn the four APPROACH=1 runs into a guide for actually driving a line.
+// Pair the two APPROACH=1 runs per train to make a driver's guide.
 // Only join successive visible samples on the same side of an obstruction.
 // See Docs/TrackScenery.md for the input directory names.
 import assert from 'node:assert/strict';
@@ -8,7 +8,13 @@ import { distanceOf, firstTrain } from './rides.js';
 import { moments } from './route-sights.mjs';
 import { routes } from './routes.js';
 
-const { INPUT = 'BuildLocal/sights', REPORT = 'BuildLocal/TrackSightlines.csv' } = process.env;
+const {
+  INPUT = 'BuildLocal/sights',
+  REPORT = 'BuildLocal/TrackSightlines.csv',
+  TRAINS = firstTrain + ',E5',
+} = process.env;
+const trains = TRAINS.split(',');
+assert.equal(new Set(trains).size, trains.length, 'Duplicate train in guide');
 const core = await start({ wasmBinary: await readFile('BuildLocal/Web/core.wasm') });
 const { models } = core.catalogue();
 const subjects = {
@@ -87,8 +93,10 @@ const rows = [
     'desktop_from_pct', 'desktop_to_pct', 'desktop_span_m', 'phone_from_pct', 'phone_to_pct', 'phone_span_m',
   ],
 ];
-for (const train of [firstTrain, 'E5']) {
-  const longer = train === firstTrain ? 0 : models.find((m) => m.code === train).shortMetres;
+for (const train of trains) {
+  const model = models.find((m) => m.code === train);
+  assert.ok(model, 'Unknown train ' + train);
+  const longer = train === firstTrain ? 0 : model.shortMetres;
   const runs = await Promise.all(
     ['desktop', 'phone'].map(async (device) => {
       const file = INPUT + '/' + train + '-' + device + '/summary.json';
@@ -116,7 +124,7 @@ for (const train of [firstTrain, 'E5']) {
     }
   }
 }
-assert.equal(rows.length, 1 + 4 * routes.length);
+assert.equal(rows.length, 1 + 2 * trains.length * routes.length);
 const field = (s) => (/[",\n]/.test(s) ? '"' + s.replaceAll('"', '""') + '"' : s);
 await writeFile(REPORT, rows.map((row) => row.map(field).join(',')).join('\n') + '\n');
 console.log(rows.length - 1, 'ticket directions with desktop and phone approaches');

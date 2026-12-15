@@ -167,7 +167,7 @@ route_id,origin,destination,train,length_m,landmark,check_pct,desktop_from_pct,d
 31,Wakayama,Osaka,E5,7360,Airport train on the Hineno branch,65.39,65.12,66.21,80,64.85,65.93,80
 32,Osaka,Kobe,E5,7360,Red lattice of Kobe Port Tower,56,54.91,57.09,160,54.91,57.09,160
 32,Kobe,Osaka,E5,7360,Red lattice of Kobe Port Tower,34,32.91,35.09,160,32.91,35.09,160
-33,Kobe,Okayama,E5,7360,Towers of Akashi Kaikyo Bridge,29.83,29.56,30.92,100,29.01,30.37,100
+33,Kobe,Okayama,E5,7360,Towers of Akashi Kaikyo Bridge,29.83,29.29,30.92,120,28.74,30.92,160
 33,Okayama,Kobe,E5,7360,Towers of Akashi Kaikyo Bridge,59.67,58.58,60.76,160,58.85,60.76,140
 34,Okayama,Hiroshima,E5,7360,Red gantries at the Onomichi shipyard,53.65,52.56,54.74,160,52.56,54.74,160
 34,Hiroshima,Okayama,E5,7360,Red gantries at the Onomichi shipyard,37.9,36.81,38.99,160,36.81,38.99,160
@@ -198,8 +198,314 @@ route_id,origin,destination,train,length_m,landmark,check_pct,desktop_from_pct,d
 47,Tokyo,Nagoya,E5,7360,Orange transfer gantry at Hamamatsu,40.48,39.39,41.57,160,39.39,41.57,160
 47,Nagoya,Tokyo,E5,7360,Orange transfer gantry at Hamamatsu,51.7,50.61,52.79,160,50.61,52.79,160
 48,Osaka,Okayama,E5,7360,Waterfall between the portals at Shin-Kobe,34.73,34.73,35.82,80,33.64,35.82,160
-48,Okayama,Osaka,E5,7360,Waterfall between the portals at Shin-Kobe,58.58,57.49,59.67,160,57.49,58.58,80
+48,Okayama,Osaka,E5,7360,Waterfall between the portals at Shin-Kobe,57.74,56.65,58.83,160,56.65,58.83,160
 49,Hiroshima,Hakata,E5,7360,Monorail on the Kokura approach,77.48,76.39,78.57,160,76.39,78.57,160
 49,Hakata,Hiroshima,E5,7360,Monorail on the Kokura approach,15.48,14.39,16.57,160,14.39,16.57,160
 50,Kushiro,Shibecha,E5,7360,Cranes above the reeds at Kushiro,39.32,38.23,39.86,120,38.23,39.86,120
 50,Shibecha,Kushiro,E5,7360,Cranes above the reeds at Kushiro,27.32,26.23,28.14,140,26.23,27.86,120
+0,Tokyo,Osaka,H5,7360,Five-storey pagoda at Toji,78.09,77.00,79.18,160,77.00,79.18,160
+0,Osaka,Tokyo,H5,7360,Five-storey pagoda at Toji,12.91,11.82,14.00,160,11.82,14.00,160
+1,Tokyo,Yokohama,H5,7360,Ferris wheel on the waterfront,65.77,64.68,66.86,160,64.68,66.86,160
+1,Yokohama,Tokyo,H5,7360,Ferris wheel on the waterfront,27.66,26.57,28.75,160,26.57,28.75,160
+2,Tokyo,Omiya,H5,7360,Steam engine on display at Omiya,68.26,67.17,69.35,160,67.17,69.35,160
+2,Omiya,Tokyo,H5,7360,Steam engine on display at Omiya,28.04,27.22,29.13,140,26.95,28.86,140
+3,Tokyo,Chiba,H5,7360,Suspended monorail above the sidings,73.39,72.30,74.48,160,72.30,74.48,160
+3,Chiba,Tokyo,H5,7360,Suspended monorail above the sidings,21.39,20.30,22.48,160,20.30,22.48,160
+4,Tokyo,Kofu,H5,7360,Brick cellar above the vineyards,64.61,63.52,65.70,160,63.52,64.88,100
+4,Kofu,Tokyo,H5,7360,Brick cellar above the vineyards,28.7,27.61,29.79,160,27.61,29.24,120
+5,Yokohama,Shizuoka,H5,7360,Red bridge at Nebukawa,41,39.91,42.09,160,39.91,42.09,160
+5,Shizuoka,Yokohama,H5,7360,Red bridge at Nebukawa,42,41.46,43.09,120,41.18,43.09,140
+6,Chiba,Narita,H5,7360,Aircraft on final approach,70.3,69.21,71.39,160,69.21,70.57,100
+6,Narita,Chiba,H5,7360,Aircraft on final approach,21.43,21.16,22.52,100,20.61,22.52,140
+7,Omiya,Takasaki,H5,7360,Brick arches at Fukaya,56.57,55.48,57.66,160,55.48,57.66,160
+7,Takasaki,Omiya,H5,7360,Brick arches at Fukaya,37.96,36.87,39.05,160,36.87,39.05,160
+8,Omiya,Sendai,H5,7360,Two red domes by the dairy,31.7,30.61,32.79,160,30.61,32.79,160
+8,Sendai,Omiya,H5,7360,Two red domes by the dairy,60.09,59.00,61.18,160,59.00,61.18,160
+9,Sendai,Morioka,H5,7360,Lanterns beside the Kitakami,55.43,54.34,56.52,160,54.34,56.52,160
+9,Morioka,Sendai,H5,7360,Lanterns beside the Kitakami,41.04,39.95,42.13,160,39.95,42.13,160
+10,Morioka,Akita,H5,7360,Komachi waiting at Shidonai,59.16,58.07,60.25,160,58.07,60.25,160
+10,Akita,Morioka,H5,7360,Komachi waiting at Shidonai,37.42,36.33,38.51,160,36.33,38.51,160
+11,Morioka,Aomori,H5,7360,Orchard ladders and crates,79.52,78.70,80.61,140,78.43,80.34,140
+11,Aomori,Morioka,H5,7360,Orchard ladders and crates,17.52,16.70,18.61,140,16.43,18.06,120
+12,Aomori,Hakodate,H5,7360,Mouth of the Seikan Tunnel,30.08,29.54,31.17,120,29.26,31.17,140
+12,Hakodate,Aomori,H5,7360,Mouth of the Seikan Tunnel,30.08,29.81,31.17,100,28.99,31.17,160
+13,Hakodate,Sapporo,H5,7360,Furnaces at Muroran,64.09,63.00,65.18,160,63.00,65.18,160
+13,Sapporo,Hakodate,H5,7360,White towers and cables of Hakucho Bridge,26.38,25.29,27.47,160,25.29,27.47,160
+14,Sapporo,Asahikawa,H5,7360,Flower bears at Kitasaito,87.48,86.39,88.57,160,86.39,88.30,140
+14,Asahikawa,Sapporo,H5,7360,Flower bears at Kitasaito,8.65,8.11,9.74,120,7.56,9.74,160
+15,Asahikawa,Wakkanai,H5,7360,Wind turbines at Otonrui,64.91,63.82,66.00,160,63.82,66.00,160
+15,Wakkanai,Asahikawa,H5,7360,Wind turbines at Otonrui,14.3,13.21,15.39,160,13.21,15.39,160
+16,Sapporo,Kushiro,H5,7360,Twin towers of Tomamu,33.61,32.52,34.70,160,32.52,34.70,160
+16,Kushiro,Sapporo,H5,7360,Twin towers of Tomamu,56.22,55.13,57.31,160,55.13,57.31,160
+17,Takasaki,Niigata,H5,7360,Ropeway between the portals,43.87,42.78,44.96,160,42.78,44.96,160
+17,Niigata,Takasaki,H5,7360,Ropeway between the portals,49.87,48.78,50.96,160,48.78,50.96,160
+18,Takasaki,Nagano,H5,7360,Brick arches at Usui,23.04,21.95,24.13,160,21.95,24.13,160
+18,Nagano,Takasaki,H5,7360,Brick arches at Usui,69.65,68.56,70.74,160,68.56,70.74,160
+19,Nagano,Toyama,H5,7360,Red stays over the Kurobe,66,64.91,67.09,160,64.91,67.09,160
+19,Toyama,Nagano,H5,7360,Red stays over the Kurobe,15,13.91,16.09,160,13.91,16.09,160
+20,Toyama,Kanazawa,H5,7360,Wooden drum gate at Kanazawa,73.52,72.43,74.61,160,72.43,74.61,160
+20,Kanazawa,Toyama,H5,7360,Wooden drum gate at Kanazawa,18.65,17.56,19.74,160,17.56,19.74,160
+21,Kanazawa,Tsuruga,H5,7360,Dinosaurs at Fukui,45.78,44.69,46.32,120,44.69,46.87,160
+21,Tsuruga,Kanazawa,H5,7360,Dinosaurs at Fukui,46.26,45.17,47.35,160,45.17,47.35,160
+22,Tsuruga,Kyoto,H5,7360,Gate in the shallows of Lake Biwa,49.26,48.17,50.35,160,48.17,50.08,140
+22,Kyoto,Tsuruga,H5,7360,Gate in the shallows of Lake Biwa,44.35,43.26,45.44,160,43.26,45.44,160
+23,Kofu,Matsumoto,H5,7360,Black keep of Matsumoto Castle,71.43,70.34,72.52,160,70.34,72.52,160
+23,Matsumoto,Kofu,H5,7360,Black keep of Matsumoto Castle,18.83,17.74,19.92,160,17.74,19.92,160
+24,Matsumoto,Nagano,H5,7360,Local train reversing at Obasute,61.54,60.45,62.63,160,60.45,62.36,140
+24,Nagano,Matsumoto,H5,7360,Local train reversing at Obasute,35.28,35.01,36.10,80,34.46,35.55,80
+25,Matsumoto,Nagoya,H5,7360,Timber shopfronts at Narai,16,14.91,17.09,160,14.91,17.09,160
+25,Nagoya,Matsumoto,H5,7360,Timber shopfronts at Narai,76,74.91,77.09,160,74.91,77.09,160
+26,Shizuoka,Nagoya,H5,7360,Gate at Bentenjima,46.09,45.00,47.18,160,45.00,47.18,160
+26,Nagoya,Shizuoka,H5,7360,Gate at Bentenjima,45.7,44.61,46.79,160,44.61,46.79,160
+27,Nagoya,Kyoto,H5,7360,Snow-clearing jets at Sekigahara,34,32.91,35.09,160,32.91,35.09,160
+27,Kyoto,Nagoya,H5,7360,Snow-clearing jets at Sekigahara,56,54.91,57.09,160,54.91,57.09,160
+28,Kyoto,Osaka,H5,7360,Barrels at the Yamazaki bend,37.04,35.95,38.13,160,35.95,38.13,160
+28,Osaka,Kyoto,H5,7360,Barrels at the Yamazaki bend,55.35,54.26,56.44,160,54.53,56.44,140
+29,Osaka,Nara,H5,7360,Deer of Nara,77.91,77.09,79.00,140,76.82,78.73,140
+29,Nara,Osaka,H5,7360,Deer of Nara,27.7,26.88,28.52,120,26.61,28.24,120
+30,Kyoto,Nara,H5,7360,Vermilion gates at Inari,24,22.91,25.09,160,22.91,25.09,160
+30,Nara,Kyoto,H5,7360,Vermilion gates at Inari,68,66.91,69.09,160,66.91,69.09,160
+31,Osaka,Wakayama,H5,7360,Airport train on the Hineno branch,30.21,29.67,31.30,120,29.12,30.75,120
+31,Wakayama,Osaka,H5,7360,Airport train on the Hineno branch,65.39,65.12,66.21,80,64.85,65.93,80
+32,Osaka,Kobe,H5,7360,Red lattice of Kobe Port Tower,56,54.91,57.09,160,54.91,57.09,160
+32,Kobe,Osaka,H5,7360,Red lattice of Kobe Port Tower,34,32.91,35.09,160,32.91,35.09,160
+33,Kobe,Okayama,H5,7360,Towers of Akashi Kaikyo Bridge,29.83,29.29,30.92,120,28.74,30.92,160
+33,Okayama,Kobe,H5,7360,Towers of Akashi Kaikyo Bridge,59.67,58.58,60.76,160,58.85,60.76,140
+34,Okayama,Hiroshima,H5,7360,Red gantries at the Onomichi shipyard,53.65,52.56,54.74,160,52.56,54.74,160
+34,Hiroshima,Okayama,H5,7360,Red gantries at the Onomichi shipyard,37.9,36.81,38.99,160,36.81,38.99,160
+35,Hiroshima,Kokura,H5,7360,Great gate off Miyajima,18.09,17.00,19.18,160,17.00,19.18,160
+35,Kokura,Hiroshima,H5,7360,Great gate off Miyajima,74.09,73.00,75.18,160,73.00,75.18,160
+36,Kokura,Hakata,H5,7360,White stoves at Yahata,31.96,30.87,33.05,160,30.87,33.05,160
+36,Hakata,Kokura,H5,7360,White stoves at Yahata,61.41,60.32,62.50,160,60.32,62.50,160
+37,Hakata,Kumamoto,H5,7360,Chikugo lift bridge,39.35,38.26,40.44,160,38.26,40.44,160
+37,Kumamoto,Hakata,H5,7360,Chikugo lift bridge,52.74,51.65,53.83,160,51.65,53.83,160
+38,Kumamoto,Kagoshima,H5,7360,Two wheelhouses on the bay ferry,70.39,69.30,71.48,160,69.30,71.48,160
+38,Kagoshima,Kumamoto,H5,7360,Two wheelhouses on the bay ferry,21.7,20.61,22.79,160,20.61,22.79,160
+39,Hakata,Nagasaki,H5,7360,Balloons on the Saga plain,20.52,19.43,21.61,160,19.43,21.61,160
+39,Nagasaki,Hakata,H5,7360,Balloons on the Saga plain,67.3,66.21,68.39,160,66.21,68.39,160
+40,Kokura,Beppu,H5,7360,Steam above the baths at Beppu,71,69.91,72.09,160,69.91,72.09,160
+40,Beppu,Kokura,H5,7360,Steam above the baths at Beppu,20,18.91,21.09,160,18.91,21.09,160
+41,Okayama,Takamatsu,H5,7360,White lighthouse on Nabeshima,50.76,49.67,51.85,160,49.67,51.85,160
+41,Takamatsu,Okayama,H5,7360,White lighthouse on Nabeshima,44.07,42.98,45.16,160,42.98,45.16,160
+42,Takamatsu,Matsuyama,H5,7360,Paper mill on the coast,43.48,42.39,44.57,160,42.39,44.57,160
+42,Matsuyama,Takamatsu,H5,7360,Paper mill on the coast,48.7,47.61,49.79,160,47.61,49.79,160
+43,Takamatsu,Kochi,H5,7360,Vine bridge over the Yoshino,48.17,47.08,49.26,160,47.08,49.26,160
+43,Kochi,Takamatsu,H5,7360,Vine bridge over the Yoshino,46.96,45.87,48.05,160,45.87,48.05,160
+44,Okayama,Yonago,H5,7360,Waterfall at the Ikura footbridge,33.57,32.48,34.66,160,32.48,34.39,140
+44,Yonago,Okayama,H5,7360,Waterfall at the Ikura footbridge,61.26,60.17,62.35,160,60.17,61.53,100
+45,Yonago,Tottori,H5,7360,Chairlift above the Tottori dunes,73.17,72.08,74.26,160,72.08,74.26,160
+45,Tottori,Yonago,H5,7360,Chairlift above the Tottori dunes,22.11,21.02,23.20,160,21.02,23.20,160
+46,Kyoto,Tottori,H5,7360,Pink shelters at Koi-Yamagata,60.83,59.74,61.92,160,59.74,61.37,120
+46,Tottori,Kyoto,H5,7360,Pink shelters at Koi-Yamagata,35.65,34.56,36.74,160,34.56,36.74,160
+47,Tokyo,Nagoya,H5,7360,Orange transfer gantry at Hamamatsu,40.48,39.39,41.57,160,39.39,41.57,160
+47,Nagoya,Tokyo,H5,7360,Orange transfer gantry at Hamamatsu,51.7,50.61,52.79,160,50.61,52.79,160
+48,Osaka,Okayama,H5,7360,Waterfall between the portals at Shin-Kobe,34.73,34.73,35.82,80,33.64,35.82,160
+48,Okayama,Osaka,H5,7360,Waterfall between the portals at Shin-Kobe,57.74,56.65,58.83,160,56.65,58.83,160
+49,Hiroshima,Hakata,H5,7360,Monorail on the Kokura approach,77.48,76.39,78.57,160,76.39,78.57,160
+49,Hakata,Hiroshima,H5,7360,Monorail on the Kokura approach,15.48,14.39,16.57,160,14.39,16.57,160
+50,Kushiro,Shibecha,H5,7360,Cranes above the reeds at Kushiro,39.32,38.23,39.86,120,38.23,39.86,120
+50,Shibecha,Kushiro,H5,7360,Cranes above the reeds at Kushiro,27.32,26.23,28.14,140,26.23,27.86,120
+0,Tokyo,Osaka,N700S,6560,Five-storey pagoda at Toji,77.61,76.39,78.83,160,76.39,78.83,160
+0,Osaka,Tokyo,N700S,6560,Five-storey pagoda at Toji,12.29,11.07,13.51,160,11.07,13.51,160
+1,Tokyo,Yokohama,N700S,6560,Ferris wheel on the waterfront,65.37,64.15,66.59,160,64.15,66.59,160
+1,Yokohama,Tokyo,N700S,6560,Ferris wheel on the waterfront,27.25,26.03,28.47,160,26.03,28.47,160
+2,Tokyo,Omiya,N700S,6560,Steam engine on display at Omiya,68.05,66.83,69.27,160,66.83,69.27,160
+2,Omiya,Tokyo,N700S,6560,Steam engine on display at Omiya,27.8,26.89,29.02,140,26.58,28.71,140
+3,Tokyo,Chiba,N700S,6560,Suspended monorail above the sidings,73.07,71.85,74.29,160,71.85,74.29,160
+3,Chiba,Tokyo,N700S,6560,Suspended monorail above the sidings,21.07,19.85,22.29,160,19.85,22.29,160
+4,Tokyo,Kofu,N700S,6560,Brick cellar above the vineyards,64.26,63.04,65.48,160,63.04,64.56,100
+4,Kofu,Tokyo,N700S,6560,Brick cellar above the vineyards,28.23,27.01,29.45,160,27.01,28.84,120
+5,Yokohama,Shizuoka,N700S,6560,Red bridge at Nebukawa,41,39.78,42.22,160,39.78,42.22,160
+5,Shizuoka,Yokohama,N700S,6560,Red bridge at Nebukawa,42,40.78,43.22,160,40.78,43.22,160
+6,Chiba,Narita,N700S,6560,Aircraft on final approach,69.85,68.63,71.07,160,68.63,70.15,100
+6,Narita,Chiba,N700S,6560,Aircraft on final approach,20.88,20.27,22.10,120,19.97,21.79,120
+7,Omiya,Takasaki,N700S,6560,Brick arches at Fukaya,56.27,55.05,57.49,160,55.05,57.49,160
+7,Takasaki,Omiya,N700S,6560,Brick arches at Fukaya,37.59,36.37,38.81,160,36.37,38.81,160
+8,Omiya,Sendai,N700S,6560,Two red domes by the dairy,31.17,29.95,32.39,160,29.95,32.39,160
+8,Sendai,Omiya,N700S,6560,Two red domes by the dairy,59.61,58.39,60.83,160,58.39,60.83,160
+9,Sendai,Morioka,N700S,6560,Lanterns beside the Kitakami,55.24,54.02,56.46,160,54.02,56.46,160
+9,Morioka,Sendai,N700S,6560,Lanterns beside the Kitakami,40.8,39.58,42.02,160,39.58,42.02,160
+10,Morioka,Akita,N700S,6560,Komachi waiting at Shidonai,59.05,57.83,60.27,160,57.83,60.27,160
+10,Akita,Morioka,N700S,6560,Komachi waiting at Shidonai,37.1,35.88,38.32,160,35.88,38.32,160
+11,Morioka,Aomori,N700S,6560,Orchard ladders and crates,79.34,78.43,80.56,140,78.12,80.25,140
+11,Aomori,Morioka,N700S,6560,Orchard ladders and crates,17.34,16.43,18.56,140,16.12,17.95,120
+12,Aomori,Hakodate,N700S,6560,Mouth of the Seikan Tunnel,31.31,30.70,32.53,120,30.09,32.53,160
+12,Hakodate,Aomori,N700S,6560,Mouth of the Seikan Tunnel,31.31,30.70,32.53,120,30.09,32.53,160
+13,Hakodate,Sapporo,N700S,6560,Furnaces at Muroran,63.61,62.39,64.83,160,62.39,64.83,160
+13,Sapporo,Hakodate,N700S,6560,White towers and cables of Hakucho Bridge,25.94,24.72,27.16,160,24.72,27.16,160
+14,Sapporo,Asahikawa,N700S,6560,Flower bears at Kitasaito,87.29,86.07,88.51,160,86.07,88.20,140
+14,Asahikawa,Sapporo,N700S,6560,Flower bears at Kitasaito,8.36,7.45,9.58,140,7.14,9.58,160
+15,Asahikawa,Wakkanai,N700S,6560,Wind turbines at Otonrui,64.29,63.07,65.51,160,63.07,65.51,160
+15,Wakkanai,Asahikawa,N700S,6560,Wind turbines at Otonrui,13.73,12.51,14.95,160,12.51,14.95,160
+16,Sapporo,Kushiro,N700S,6560,Twin towers of Tomamu,33.01,31.79,34.23,160,31.79,34.23,160
+16,Kushiro,Sapporo,N700S,6560,Twin towers of Tomamu,55.57,54.35,56.79,160,54.35,56.79,160
+17,Takasaki,Niigata,N700S,6560,Ropeway between the portals,43.49,42.27,44.71,160,42.27,44.71,160
+17,Niigata,Takasaki,N700S,6560,Ropeway between the portals,49.49,48.27,50.71,160,48.27,50.71,160
+18,Takasaki,Nagano,N700S,6560,Brick arches at Usui,22.56,21.34,23.78,160,21.34,23.78,160
+18,Nagano,Takasaki,N700S,6560,Brick arches at Usui,69.24,68.02,70.46,160,68.02,70.46,160
+19,Nagano,Toyama,N700S,6560,Red stays over the Kurobe,66,64.78,67.22,160,64.78,67.22,160
+19,Toyama,Nagano,N700S,6560,Red stays over the Kurobe,15,13.78,16.22,160,13.78,16.22,160
+20,Toyama,Kanazawa,N700S,6560,Wooden drum gate at Kanazawa,73.1,71.88,74.32,160,71.88,74.32,160
+20,Kanazawa,Toyama,N700S,6560,Wooden drum gate at Kanazawa,18.12,16.90,19.34,160,16.90,19.34,160
+21,Kanazawa,Tsuruga,N700S,6560,Dinosaurs at Fukui,45.63,44.41,46.85,160,44.41,46.85,160
+21,Tsuruga,Kanazawa,N700S,6560,Dinosaurs at Fukui,45.93,44.71,47.15,160,44.71,47.15,160
+22,Tsuruga,Kyoto,N700S,6560,Gate in the shallows of Lake Biwa,48.93,47.71,50.15,160,47.71,49.54,120
+22,Kyoto,Tsuruga,N700S,6560,Gate in the shallows of Lake Biwa,43.9,42.68,45.12,160,42.68,45.12,160
+23,Kofu,Matsumoto,N700S,6560,Black keep of Matsumoto Castle,70.88,69.66,72.10,160,69.66,72.10,160
+23,Matsumoto,Kofu,N700S,6560,Black keep of Matsumoto Castle,18.2,16.98,19.42,160,16.98,19.42,160
+24,Matsumoto,Nagano,N700S,6560,Local train reversing at Obasute,61.24,60.02,62.46,160,60.02,62.15,140
+24,Nagano,Matsumoto,N700S,6560,Local train reversing at Obasute,35.19,34.89,36.10,80,33.97,35.49,100
+25,Matsumoto,Nagoya,N700S,6560,Timber shopfronts at Narai,16,14.78,17.22,160,14.78,17.22,160
+25,Nagoya,Matsumoto,N700S,6560,Timber shopfronts at Narai,76,74.78,77.22,160,74.78,77.22,160
+26,Shizuoka,Nagoya,N700S,6560,Gate at Bentenjima,45.61,44.39,46.83,160,44.39,46.83,160
+26,Nagoya,Shizuoka,N700S,6560,Gate at Bentenjima,45.17,43.95,46.39,160,43.95,46.39,160
+27,Nagoya,Kyoto,N700S,6560,Snow-clearing jets at Sekigahara,34,32.78,35.22,160,32.78,35.22,160
+27,Kyoto,Nagoya,N700S,6560,Snow-clearing jets at Sekigahara,56,54.78,57.22,160,54.78,57.22,160
+28,Kyoto,Osaka,N700S,6560,Barrels at the Yamazaki bend,36.8,35.58,38.02,160,35.58,38.02,160
+28,Osaka,Kyoto,N700S,6560,Barrels at the Yamazaki bend,54.66,53.44,55.88,160,53.75,55.88,140
+29,Osaka,Nara,N700S,6560,Deer of Nara,77.78,76.87,79.00,140,76.56,78.39,120
+29,Nara,Osaka,N700S,6560,Deer of Nara,27.54,26.63,28.76,140,26.32,28.45,140
+30,Kyoto,Nara,N700S,6560,Vermilion gates at Inari,24,22.78,25.22,160,22.78,25.22,160
+30,Nara,Kyoto,N700S,6560,Vermilion gates at Inari,68,66.78,69.22,160,66.78,69.22,160
+31,Osaka,Wakayama,N700S,6560,Airport train on the Hineno branch,29.99,29.69,31.21,100,28.77,30.60,120
+31,Wakayama,Osaka,N700S,6560,Airport train on the Hineno branch,65.07,64.77,66.29,100,64.16,65.37,80
+32,Osaka,Kobe,N700S,6560,Red lattice of Kobe Port Tower,55.39,54.17,56.61,160,54.17,56.61,160
+32,Kobe,Osaka,N700S,6560,Red lattice of Kobe Port Tower,33.39,32.17,34.61,160,32.17,34.61,160
+33,Kobe,Okayama,N700S,6560,Towers of Akashi Kaikyo Bridge,29.2,27.98,30.42,160,28.29,30.42,140
+33,Okayama,Kobe,N700S,6560,Towers of Akashi Kaikyo Bridge,59.02,57.80,60.24,160,58.41,60.24,120
+34,Okayama,Hiroshima,N700S,6560,Red gantries at the Onomichi shipyard,53.24,52.02,54.46,160,52.02,54.46,160
+34,Hiroshima,Okayama,N700S,6560,Red gantries at the Onomichi shipyard,37.28,36.06,38.50,160,36.06,38.50,160
+35,Hiroshima,Kokura,N700S,6560,Great gate off Miyajima,17.61,16.39,18.83,160,16.39,18.83,160
+35,Kokura,Hiroshima,N700S,6560,Great gate off Miyajima,73.61,72.39,74.83,160,72.39,74.83,160
+36,Kokura,Hakata,N700S,6560,White stoves at Yahata,31.59,30.37,32.81,160,30.37,32.81,160
+36,Hakata,Kokura,N700S,6560,White stoves at Yahata,60.98,59.76,62.20,160,59.76,62.20,160
+37,Hakata,Kumamoto,N700S,6560,Chikugo lift bridge,38.9,37.68,40.12,160,37.68,40.12,160
+37,Kumamoto,Hakata,N700S,6560,Chikugo lift bridge,52.22,51.00,53.44,160,51.00,53.44,160
+38,Kumamoto,Kagoshima,N700S,6560,Two wheelhouses on the bay ferry,69.89,68.67,71.11,160,68.67,71.11,160
+38,Kagoshima,Kumamoto,N700S,6560,Two wheelhouses on the bay ferry,21.23,20.01,22.45,160,20.01,22.45,160
+39,Hakata,Nagasaki,N700S,6560,Balloons on the Saga plain,19.85,18.63,21.07,160,18.63,21.07,160
+39,Nagasaki,Hakata,N700S,6560,Balloons on the Saga plain,66.49,65.27,67.71,160,65.27,67.71,160
+40,Kokura,Beppu,N700S,6560,Steam above the baths at Beppu,71,69.78,72.22,160,69.78,72.22,160
+40,Beppu,Kokura,N700S,6560,Steam above the baths at Beppu,20,18.78,21.22,160,18.78,21.22,160
+41,Okayama,Takamatsu,N700S,6560,White lighthouse on Nabeshima,50.43,49.21,51.65,160,49.21,51.34,140
+41,Takamatsu,Okayama,N700S,6560,White lighthouse on Nabeshima,43.77,42.55,44.99,160,42.55,44.99,160
+42,Takamatsu,Matsuyama,N700S,6560,Paper mill on the coast,43.05,41.83,44.27,160,41.83,44.27,160
+42,Matsuyama,Takamatsu,N700S,6560,Paper mill on the coast,48.17,46.95,49.39,160,46.95,49.39,160
+43,Takamatsu,Kochi,N700S,6560,Vine bridge over the Yoshino,47.95,46.73,49.17,160,46.73,49.17,160
+43,Kochi,Takamatsu,N700S,6560,Vine bridge over the Yoshino,46.59,45.37,47.81,160,45.37,47.81,160
+44,Okayama,Yonago,N700S,6560,Waterfall at the Ikura footbridge,33.27,32.05,34.49,160,32.05,34.18,140
+44,Yonago,Okayama,N700S,6560,Waterfall at the Ikura footbridge,60.92,59.70,60.92,80,59.70,61.53,120
+45,Yonago,Tottori,N700S,6560,Chairlift above the Tottori dunes,72.95,71.73,74.17,160,71.73,73.86,140
+45,Tottori,Yonago,N700S,6560,Chairlift above the Tottori dunes,21.76,20.54,22.98,160,20.54,22.98,160
+46,Kyoto,Tottori,N700S,6560,Pink shelters at Koi-Yamagata,60.68,59.46,61.90,160,59.46,61.29,120
+46,Tottori,Kyoto,N700S,6560,Pink shelters at Koi-Yamagata,35.37,34.15,36.59,160,34.15,36.59,160
+47,Tokyo,Nagoya,N700S,6560,Orange transfer gantry at Hamamatsu,40.05,38.83,41.27,160,38.83,41.27,160
+47,Nagoya,Tokyo,N700S,6560,Orange transfer gantry at Hamamatsu,51.17,49.95,52.39,160,49.95,52.39,160
+48,Osaka,Okayama,N700S,6560,Waterfall between the portals at Shin-Kobe,34.21,33.91,35.43,100,32.99,35.43,160
+48,Okayama,Osaka,N700S,6560,Waterfall between the portals at Shin-Kobe,57.34,56.43,57.95,100,56.12,57.95,120
+49,Hiroshima,Hakata,N700S,6560,Monorail on the Kokura approach,77.05,75.83,78.27,160,75.83,78.27,160
+49,Hakata,Hiroshima,N700S,6560,Monorail on the Kokura approach,15.05,13.83,16.27,160,13.83,16.27,160
+50,Kushiro,Shibecha,N700S,6560,Cranes above the reeds at Kushiro,39.24,38.02,39.85,120,38.02,39.85,120
+50,Shibecha,Kushiro,N700S,6560,Cranes above the reeds at Kushiro,27.24,26.02,28.15,140,26.02,27.85,120
+0,Tokyo,Osaka,Kamome,5120,Five-storey pagoda at Toji,76.37,74.81,77.93,160,74.81,77.93,160
+0,Osaka,Tokyo,Kamome,5120,Five-storey pagoda at Toji,10.69,9.13,12.25,160,9.13,12.25,160
+1,Tokyo,Yokohama,Kamome,5120,Ferris wheel on the waterfront,64.35,62.79,65.91,160,62.79,65.91,160
+1,Yokohama,Tokyo,Kamome,5120,Ferris wheel on the waterfront,26.2,24.64,27.76,160,24.64,27.76,160
+2,Tokyo,Omiya,Kamome,5120,Steam engine on display at Omiya,67.5,65.94,69.06,160,65.94,69.06,160
+2,Omiya,Tokyo,Kamome,5120,Steam engine on display at Omiya,27.19,26.02,28.75,140,25.63,28.75,160
+3,Tokyo,Chiba,Kamome,5120,Suspended monorail above the sidings,72.25,70.69,73.81,160,70.69,73.81,160
+3,Chiba,Tokyo,Kamome,5120,Suspended monorail above the sidings,20.25,18.69,21.81,160,18.69,21.81,160
+4,Tokyo,Kofu,Kamome,5120,Brick cellar above the vineyards,63.34,61.78,64.90,160,61.78,64.12,120
+4,Kofu,Tokyo,Kamome,5120,Brick cellar above the vineyards,27.03,25.47,28.59,160,25.47,28.20,140
+5,Yokohama,Shizuoka,Kamome,5120,Red bridge at Nebukawa,41,39.44,42.56,160,39.44,42.56,160
+5,Shizuoka,Yokohama,Kamome,5120,Red bridge at Nebukawa,42,40.44,43.56,160,40.44,43.56,160
+6,Chiba,Narita,Kamome,5120,Aircraft on final approach,68.69,67.13,70.25,160,67.13,69.08,100
+6,Narita,Chiba,Kamome,5120,Aircraft on final approach,19.44,18.66,21.00,120,18.27,20.61,120
+7,Omiya,Takasaki,Kamome,5120,Brick arches at Fukaya,55.5,53.94,57.06,160,53.94,57.06,160
+7,Takasaki,Omiya,Kamome,5120,Brick arches at Fukaya,36.62,35.06,38.18,160,35.06,38.18,160
+8,Omiya,Sendai,Kamome,5120,Two red domes by the dairy,29.81,28.25,31.37,160,28.25,31.37,160
+8,Sendai,Omiya,Kamome,5120,Two red domes by the dairy,58.38,56.82,59.94,160,56.82,59.94,160
+9,Sendai,Morioka,Kamome,5120,Lanterns beside the Kitakami,54.75,53.19,56.31,160,53.19,56.31,160
+9,Morioka,Sendai,Kamome,5120,Lanterns beside the Kitakami,40.19,38.63,41.75,160,38.63,41.75,160
+10,Morioka,Akita,Kamome,5120,Komachi waiting at Shidonai,58.48,56.92,60.04,160,56.92,60.04,160
+10,Akita,Morioka,Kamome,5120,Komachi waiting at Shidonai,36.6,35.04,38.16,160,35.04,38.16,160
+11,Morioka,Aomori,Kamome,5120,Orchard ladders and crates,78.87,77.70,80.43,140,77.31,80.04,140
+11,Aomori,Morioka,Kamome,5120,Orchard ladders and crates,16.87,15.70,18.43,140,15.31,17.65,120
+12,Aomori,Hakodate,Kamome,5120,Mouth of the Seikan Tunnel,30.74,29.96,32.30,120,29.57,32.30,140
+12,Hakodate,Aomori,Kamome,5120,Mouth of the Seikan Tunnel,30.74,29.96,32.30,120,29.18,32.30,160
+13,Hakodate,Sapporo,Kamome,5120,Furnaces at Muroran,62.38,60.82,63.94,160,60.82,63.94,160
+13,Sapporo,Hakodate,Kamome,5120,White towers and cables of Hakucho Bridge,24.8,23.24,26.36,160,23.24,26.36,160
+14,Sapporo,Asahikawa,Kamome,5120,Flower bears at Kitasaito,86.81,85.25,88.37,160,85.25,87.98,140
+14,Asahikawa,Sapporo,Kamome,5120,Flower bears at Kitasaito,7.62,6.45,9.18,140,6.06,9.18,160
+15,Asahikawa,Wakkanai,Kamome,5120,Wind turbines at Otonrui,62.69,61.13,64.25,160,61.13,64.25,160
+15,Wakkanai,Asahikawa,Kamome,5120,Wind turbines at Otonrui,12.25,10.69,13.81,160,10.69,13.81,160
+16,Sapporo,Kushiro,Kamome,5120,Twin towers of Tomamu,31.47,29.91,33.03,160,29.91,33.03,160
+16,Kushiro,Sapporo,Kamome,5120,Twin towers of Tomamu,53.91,52.35,55.47,160,52.35,55.47,160
+17,Takasaki,Niigata,Kamome,5120,Ropeway between the portals,42.5,40.94,44.06,160,40.94,44.06,160
+17,Niigata,Takasaki,Kamome,5120,Ropeway between the portals,48.5,46.94,50.06,160,46.94,50.06,160
+18,Takasaki,Nagano,Kamome,5120,Brick arches at Usui,21.31,19.75,22.87,160,19.75,22.87,160
+18,Nagano,Takasaki,Kamome,5120,Brick arches at Usui,68.19,66.63,69.75,160,66.63,69.75,160
+19,Nagano,Toyama,Kamome,5120,Red stays over the Kurobe,66,64.44,67.56,160,64.44,67.56,160
+19,Toyama,Nagano,Kamome,5120,Red stays over the Kurobe,15,13.44,16.56,160,13.44,16.56,160
+20,Toyama,Kanazawa,Kamome,5120,Wooden drum gate at Kanazawa,72,70.44,73.56,160,70.44,73.56,160
+20,Kanazawa,Toyama,Kamome,5120,Wooden drum gate at Kanazawa,16.75,15.19,18.31,160,15.19,18.31,160
+21,Kanazawa,Tsuruga,Kamome,5120,Dinosaurs at Fukui,45.25,43.69,46.81,160,43.69,46.81,160
+21,Tsuruga,Kanazawa,Kamome,5120,Dinosaurs at Fukui,45.06,43.50,46.62,160,43.50,46.62,160
+22,Tsuruga,Kyoto,Kamome,5120,Gate in the shallows of Lake Biwa,48.06,46.50,49.62,160,46.50,49.23,140
+22,Kyoto,Tsuruga,Kamome,5120,Gate in the shallows of Lake Biwa,42.75,41.19,44.31,160,41.19,44.31,160
+23,Kofu,Matsumoto,Kamome,5120,Black keep of Matsumoto Castle,69.44,67.88,71.00,160,67.88,71.00,160
+23,Matsumoto,Kofu,Kamome,5120,Black keep of Matsumoto Castle,16.56,15.00,18.12,160,15.00,18.12,160
+24,Matsumoto,Nagano,Kamome,5120,Local train reversing at Obasute,60.46,58.90,62.02,160,58.90,61.63,140
+24,Nagano,Matsumoto,Kamome,5120,Local train reversing at Obasute,34.96,34.57,36.13,80,33.40,35.35,100
+25,Matsumoto,Nagoya,Kamome,5120,Timber shopfronts at Narai,16,14.44,17.56,160,14.44,17.56,160
+25,Nagoya,Matsumoto,Kamome,5120,Timber shopfronts at Narai,76,74.44,77.56,160,74.44,77.56,160
+26,Shizuoka,Nagoya,Kamome,5120,Gate at Bentenjima,44.38,42.82,45.94,160,42.82,45.94,160
+26,Nagoya,Shizuoka,Kamome,5120,Gate at Bentenjima,43.81,42.25,45.37,160,42.25,45.37,160
+27,Nagoya,Kyoto,Kamome,5120,Snow-clearing jets at Sekigahara,34,32.44,35.56,160,32.44,35.56,160
+27,Kyoto,Nagoya,Kamome,5120,Snow-clearing jets at Sekigahara,56,54.44,57.56,160,54.44,57.56,160
+28,Kyoto,Osaka,Kamome,5120,Barrels at the Yamazaki bend,36.19,34.63,37.75,160,34.63,37.75,160
+28,Osaka,Kyoto,Kamome,5120,Barrels at the Yamazaki bend,52.88,52.49,54.44,100,52.10,54.44,120
+29,Osaka,Nara,Kamome,5120,Deer of Nara,77.44,76.27,79.00,140,75.88,78.22,120
+29,Nara,Osaka,Kamome,5120,Deer of Nara,27.13,25.96,28.69,140,25.57,28.30,140
+30,Kyoto,Nara,Kamome,5120,Vermilion gates at Inari,24,22.44,25.56,160,22.44,25.56,160
+30,Nara,Kyoto,Kamome,5120,Vermilion gates at Inari,68,66.44,69.56,160,66.44,69.56,160
+31,Osaka,Wakayama,Kamome,5120,Airport train on the Hineno branch,29.42,28.64,30.98,120,27.86,30.20,120
+31,Wakayama,Osaka,Kamome,5120,Airport train on the Hineno branch,64.25,63.86,65.81,100,63.08,64.64,80
+32,Osaka,Kobe,Kamome,5120,Red lattice of Kobe Port Tower,53.81,52.25,55.37,160,52.25,55.37,160
+32,Kobe,Osaka,Kamome,5120,Red lattice of Kobe Port Tower,31.81,30.25,33.37,160,30.25,33.37,160
+33,Kobe,Okayama,Kamome,5120,Towers of Akashi Kaikyo Bridge,27.56,26.00,29.12,160,26.39,29.12,140
+33,Okayama,Kobe,Kamome,5120,Towers of Akashi Kaikyo Bridge,57.34,55.78,58.90,160,56.17,58.90,140
+34,Okayama,Hiroshima,Kamome,5120,Red gantries at the Onomichi shipyard,52.19,50.63,53.75,160,50.63,53.75,160
+34,Hiroshima,Okayama,Kamome,5120,Red gantries at the Onomichi shipyard,35.67,34.11,37.23,160,34.11,37.23,160
+35,Hiroshima,Kokura,Kamome,5120,Great gate off Miyajima,16.38,14.82,17.94,160,14.82,17.94,160
+35,Kokura,Hiroshima,Kamome,5120,Great gate off Miyajima,72.38,70.82,73.94,160,70.82,73.94,160
+36,Kokura,Hakata,Kamome,5120,White stoves at Yahata,30.63,29.07,32.19,160,29.07,32.19,160
+36,Hakata,Kokura,Kamome,5120,White stoves at Yahata,59.84,58.28,61.40,160,58.28,61.40,160
+37,Hakata,Kumamoto,Kamome,5120,Chikugo lift bridge,37.75,36.19,39.31,160,36.19,39.31,160
+37,Kumamoto,Hakata,Kamome,5120,Chikugo lift bridge,50.88,49.32,52.44,160,49.32,52.44,160
+38,Kumamoto,Kagoshima,Kamome,5120,Two wheelhouses on the bay ferry,68.59,67.03,70.15,160,67.03,70.15,160
+38,Kagoshima,Kumamoto,Kamome,5120,Two wheelhouses on the bay ferry,20.03,18.47,21.59,160,18.47,21.59,160
+39,Hakata,Nagasaki,Kamome,5120,Balloons on the Saga plain,18.13,16.57,19.69,160,16.57,19.69,160
+39,Nagasaki,Hakata,Kamome,5120,Balloons on the Saga plain,64.38,62.82,65.94,160,62.82,65.94,160
+40,Kokura,Beppu,Kamome,5120,Steam above the baths at Beppu,71,69.44,72.56,160,69.44,72.56,160
+40,Beppu,Kokura,Kamome,5120,Steam above the baths at Beppu,20,18.44,21.56,160,18.44,21.56,160
+41,Okayama,Takamatsu,Kamome,5120,White lighthouse on Nabeshima,49.56,48.00,51.12,160,48.00,51.12,160
+41,Takamatsu,Okayama,Kamome,5120,White lighthouse on Nabeshima,43,41.44,44.56,160,41.44,44.56,160
+42,Takamatsu,Matsuyama,Kamome,5120,Paper mill on the coast,41.94,40.38,43.50,160,40.38,43.50,160
+42,Matsuyama,Takamatsu,Kamome,5120,Paper mill on the coast,46.81,45.25,48.37,160,45.25,48.37,160
+43,Takamatsu,Kochi,Kamome,5120,Vine bridge over the Yoshino,47.38,45.82,48.94,160,45.82,48.94,160
+43,Kochi,Takamatsu,Kamome,5120,Vine bridge over the Yoshino,45.63,44.07,47.19,160,44.07,47.19,160
+44,Okayama,Yonago,Kamome,5120,Waterfall at the Ikura footbridge,32.5,30.94,34.06,160,30.94,34.06,160
+44,Yonago,Okayama,Kamome,5120,Waterfall at the Ikura footbridge,60.05,58.49,61.61,160,58.49,60.83,120
+45,Yonago,Tottori,Kamome,5120,Chairlift above the Tottori dunes,72.38,70.82,73.94,160,70.82,73.55,140
+45,Tottori,Yonago,Kamome,5120,Chairlift above the Tottori dunes,20.84,19.28,22.40,160,19.28,22.40,160
+46,Kyoto,Tottori,Kamome,5120,Pink shelters at Koi-Yamagata,60.31,58.75,61.87,160,58.75,61.09,120
+46,Tottori,Kyoto,Kamome,5120,Pink shelters at Koi-Yamagata,34.63,33.07,36.19,160,33.07,36.19,160
+47,Tokyo,Nagoya,Kamome,5120,Orange transfer gantry at Hamamatsu,38.94,37.38,40.50,160,37.38,40.50,160
+47,Nagoya,Tokyo,Kamome,5120,Orange transfer gantry at Hamamatsu,49.81,48.25,51.37,160,48.25,51.37,160
+48,Osaka,Okayama,Kamome,5120,Waterfall between the portals at Shin-Kobe,32.87,32.09,34.43,120,31.31,34.43,160
+48,Okayama,Osaka,Kamome,5120,Waterfall between the portals at Shin-Kobe,56.31,55.14,57.87,140,54.75,57.48,140
+49,Hiroshima,Hakata,Kamome,5120,Monorail on the Kokura approach,75.94,74.38,77.50,160,74.38,77.50,160
+49,Hakata,Hiroshima,Kamome,5120,Monorail on the Kokura approach,13.94,12.38,15.50,160,12.38,15.50,160
+50,Kushiro,Shibecha,Kamome,5120,Cranes above the reeds at Kushiro,39.02,37.46,39.80,120,37.46,39.80,120
+50,Shibecha,Kushiro,Kamome,5120,Cranes above the reeds at Kushiro,27.02,25.85,27.80,100,25.46,27.41,100
