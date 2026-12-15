@@ -1,4 +1,6 @@
 #include "Bogie.h"
+#include "Ginza.h"
+#include "Osaka400.h"
 #include "EastI.h"
 #include "Seto.h"
 #include "Kansai.h"
@@ -256,6 +258,59 @@ namespace {
 // 285 series. The low horizontal yaw damper reaches from the centre
 // bracket to a tapered hanger, with an anti-roll link behind the rod.
 // Its safe envelope stops short of the low floor between the two trucks.
+// DT50 and TR235. Unlike the earlier swing bolster, each journal
+// hangs between two short stacks below a straight welded side beam.
+void yamanoteTruck(Model& m,double cx,double half,int k,bool six){
+    auto at=[&](double x,double y,double z){return V{cx+x,k*y,z};};
+    auto pin=[&](V p,double r,double depth,Surface mat){
+        m.tube(mat,p,p+V{0,k*depth,0},r,r>.091?18:9);
+    };
+    m.box(Iron,at(0,1.012,.741),{2*half+.727,.242,.156});
+    m.box(Iron,at(0,1.008,.629),{.654,.252,.182});
+    m.box(Alloy,at(0,1.021,.814),{2*half+.753,.268,.026});
+    m.tube(Iron,at(0,1.009,.784),at(0,1.009,.85),.314,24);
+    m.tube(Rubber,at(0,1.009,.843),at(0,1.009,.966),.364,24);
+    m.tube(Alloy,at(0,1.009,.959),at(0,1.009,.993),.319,24);
+    m.tube(Iron,at(0,1.009,.988),at(0,1.009,1.071),.212,18);
+    m.box(Body,at(0,1.138,.657),{.471,.065,.211});
+    for(int n:{-1,1}){
+        m.beam(Iron,at(n*.285,1.011,.615),at(n*.823,1.011,.736),.215,.121);
+        pin(at(n*.23,1.125,.64),.106,.077,Alloy);
+        pin(at(n*.626,1.138,.724),.061,.028,Alloy);
+        pin(at(n*.626,1.162,.724),.038,.008,Seal);
+        const double x=n*half;
+        // The trailer uses rolling rubber supports under tapered caps.
+        for(int j:{-1,1}){
+            const double d=x+j*.296;
+            m.beam(Iron,at(x,1.027,.331),at(d,1.027,.36),.173,.092);
+            m.tube(Iron,at(d,1.027,.326),at(d,1.027,.417),.093,9);
+            m.tube(Rubber,at(d,1.027,.394),at(d,1.027,.678),six?.112:.131,14);
+            for(int i=0;i<3;i++){
+                double z=.461+i*.066;
+                m.tube(six && i==2?Iron:Alloy,at(d,1.027,z),at(d,1.027,z+.019),
+                       six?.141-.015*i:.158-.009*i,14);
+            }
+            m.box(Iron,at(d,1.043,.655),{.158,.222,.084});
+        }
+        m.box(Body,at(x,1.122,.638),{.173,.083,.318});
+        m.box(Rubber,at(x,1.167,.724),{.089,.016,.086});
+        pin(at(x,.898,.43),.165,.24,Iron);
+        pin(at(x,1.122,.43),.152,.048,Body);
+        pin(at(x,1.165,.43),.119,.028,Rubber);
+        pin(at(x,1.19,.43),.098,.029,Alloy);
+        pin(at(x,1.218,.43),.069,.017,Iron);
+        for(double a:{0.,2*pi/3,4*pi/3})
+            pin(at(x+.06*std::cos(a),1.231,.43+.06*std::sin(a)),.014,.015,Silver);
+    }
+    const double dir=k>0?1.:-1.;
+    m.tube(Iron,at(dir*.392,1.193,.416),at(dir*.392,1.193,.901),.021,9);
+    m.tube(Silver,at(dir*.392,1.197,.416),at(dir*.428,1.197,.844),.013,8);
+    pin(at(dir*.392,1.19,.433),.035,.034,Alloy);
+    if(six){
+        m.beam(Alloy,at(-dir*.371,.66,.445),at(dir*.303,.239,.389),.105,.084);
+        pin(at(-dir*.371,.615,.445),.088,.112,Iron);
+    }
+}
 void setoDamper(Model& m,double x,double half,int side){
     const double y=side*1.323;
     auto at=[&](double u,double z){return V{x+side*u,y,z};};
@@ -300,7 +355,8 @@ void truckFrame(Model& m,const Spec& s,Car role,double cx,double halfSpacing,int
     const bool diesel=hauler && id==Series::DD51;
     const bool idler=diesel && std::abs(cx+s.length()*.5)<.01;
     if(s.eastI() && car==2)easti::measuringTruck(m,cx);
-    const bool powered=s.jnrLocal()?role==Car::Coach && s.localMotor(car):
+    const bool powered=s.kihaPair()?cx>-s.length()*.5:
+        s.jnrLocal()?role==Car::Coach && s.localMotor(car):
         s.mizukaze()?car==0 || car==4 || car==5 || car==9:
         s.shiki()?car<3 || car>=7:
         s.saphir()?role==Car::Coach && car!=3:
@@ -334,6 +390,18 @@ void truckFrame(Model& m,const Spec& s,Car role,double cx,double halfSpacing,int
     for(int k:{-1,1}){
         if(vintage || container){
             bolster(m,cx,halfSpacing,k,diesel,hub);
+            continue;
+        }
+        if(s.osaka400()){
+            osaka400::truck(m,cx,k,role==Car::Coach && car!=3);
+            continue;
+        }
+        if(s.ginzaSet()){
+            ginza::truck(m,role,cx,k);
+            continue;
+        }
+        if(s.yate25()){
+            yamanoteTruck(m,cx,halfSpacing,k,s.sixDoor(car));
             continue;
         }
         double y=k*.998;

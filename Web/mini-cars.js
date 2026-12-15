@@ -1,6 +1,9 @@
 import * as T from 'three';
 import { starCloth } from './seven-stars-fabric.js';
 import { mizuCloth } from './mizukaze-fabric.js';
+import { osakaWeave } from './osaka400.js';
+import { brickSeats, retroVelvet } from './ginza.js';
+import { chuoCloth } from './kokuden.js';
 import { Sculpt } from './sculpt.js';
 import { swivels } from './tsubame.js';
 
@@ -161,7 +164,17 @@ const hakone = `
 `;
 
 // Each patterned interior supplies one shader fragment per fabric.
-const patterns = { Stars: starCloth, 87: mizuCloth, E001: shikiCloth, E261: izuCloth, N100: spaciaCloth };
+const patterns = {
+  OM400: osakaWeave,
+  G1000: brickSeats,
+  G1140: retroVelvet,
+  201: chuoCloth,
+  Stars: starCloth,
+  87: mizuCloth,
+  E001: shikiCloth,
+  E261: izuCloth,
+  N100: spaciaCloth,
+};
 
 export function weave(s, series) {
   const cloth = new T.MeshStandardMaterial({
@@ -219,7 +232,12 @@ export function weave(s, series) {
             ? '/50706/'
             : '') +
     (sun ? 'safflower' : green ? 'river' : twill ? 'twill' : diamond ? 'diamond' : blue ? 'blue' : 'dots');
+  if (series === '201') cloth.userData.originalFabric = { value: 0 };
   cloth.onBeforeCompile = (shader) => {
+    if (series === '201') {
+      shader.uniforms.originalFabric = cloth.userData.originalFabric;
+      shader.fragmentShader = 'uniform float originalFabric;\n' + shader.fragmentShader;
+    }
     // Local chair coordinates keep the weave fixed as the car travels.
     shader.vertexShader =
       'varying vec3 vTuft;\n' +

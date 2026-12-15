@@ -10,8 +10,8 @@ struct WiperSweep {
     bool pair;
     // Upright blades are measured from the centreline of the windscreen.
     double offset=0.;
-    // Seen from outside, the single arm on the 700 family rests on
-    // the right. Its motor and the pattern it clears are both reversed.
+    // Reverse the motor and the sweep on the glass together. Used by
+    // right-parking arms and units that park both blades in the middle.
     bool parkRight=false;
     // Positive for a radial sweep on the two flat panes of a V screen.
     // The shader uses the same change in depth per metre across the cab.

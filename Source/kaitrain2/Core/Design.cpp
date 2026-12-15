@@ -9,7 +9,7 @@
 
 namespace rail {
 bool valid(const Spec& s) {
-    return s.version==2 && known(s.series) && int(s.paint)>=0 && s.paint<Finish::Count && s.noseCm>=s.minNose() &&
+    return s.version==2 && known(s.series) && !s.kihaPair() && int(s.paint)>=0 && s.paint<Finish::Count && s.noseCm>=s.minNose() &&
         s.noseCm<=s.maxNose() && s.cars>=2 && s.cars<=4 && s.speedKmh>=60 && s.speedKmh<=500;
 }
 std::string encode(const Spec& s) {
@@ -109,7 +109,7 @@ Proposal LocalDesigner::interpret(std::string_view prompt,Spec s) const {
         {"seven stars",Series::SevenStars},{"shiki shima",Series::ShikiShima},{"shikishima",Series::ShikiShima},{"mizukaze",Series::Mizukaze},
         {"momotaro",Series::EF210},{"kintaro",Series::EH500},{"dd51",Series::DD51},{"super rail cargo",Series::M250},
         {"d51 498",Series::Gunma},{"d51498",Series::Gunma},
-        {"degoichi",Series::D51},{"ginza",Series::Ginza},{"metro 1000",Series::Ginza},
+        {"degoichi",Series::D51},{"ginza retro",Series::GinzaRetro},{"ginza",Series::Ginza},{"metro 1000",Series::Ginza},
         {"osaka loop",Series::Loop323},{"osaka",Series::Osaka},
         {"tsubame",Series::Bullet800},{"e3",Series::E3},{"tsubasa",Series::E8},
         {"yamabiko",Series::E2},{"asama",Series::E2},

@@ -166,7 +166,7 @@ void ducts(Model& m,double begin,double L){
 }
 }
 
-void ceilingFittings(Model& m,const Spec& s,int car,bool separate){
+void ceilingFittings(Model& m,const Spec& s,int car,bool separate,bool numbers){
     bool cab=roleOf(s,car)!=Car::Coach;
     double L=s.length(car),a=cab?s.nose():0.;
     if(cab)screen(m,-.084-a);
@@ -176,7 +176,7 @@ void ceilingFittings(Model& m,const Spec& s,int car,bool separate){
             double x=k>0?.102-L:-.102;
             for(int n:{-1,1})m.box(Shell,{x,n*.974,2.375},{.038,.991,2.284});
             m.box(Shell,{x,0,3.406},{.038,.977,.226});
-            numberPlate(m,{x+k*.024,0,3.402},{double(k),0,0},{0,double(k),0},
+            if(numbers)numberPlate(m,{x+k*.024,0,3.402},{double(k),0,0},{0,double(k),0},
                 std::to_string(car+1),.107,Linen,CabGreen);
         }
         lights(m,a,L,k);
@@ -184,6 +184,16 @@ void ceilingFittings(Model& m,const Spec& s,int car,bool separate){
     bool vintage=uncooled(s,car);
     if(vintage)fans(m,s.halfWidth()/1.65,separate && car==fanCar);
     else ducts(m,a,L);
+    if(s.sixDoor(car)){
+        // Circulating fans over each of the twelve doors.
+        for(int j=0;j<6;j++)for(int k:{-1,1}){
+            double x=-localEntry(s,Car::Coach,j,car);
+            m.box(Body,{x,1.178*k,3.449},{.752,.356,.106});
+            m.box(Iron,{x,1.178*k,3.389},{.716,.319,.019});
+            for(int u=-4;u<=4;u++)m.box(Linen,{x,(1.178+.035*u)*k,3.375},{.704,.021,.018});
+        }
+        return;
+    }
     // Mount the posters across the centreline between fans or below the duct.
     for(int j=0;j<5;j+=2)
         holiday(m,-.5*(fanCentre(j)+fanCentre(j+1)),(j/2+car)%2,vintage?3.274:3.125);

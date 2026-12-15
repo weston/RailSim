@@ -73,7 +73,7 @@ export async function showroomTest(browser, url, engine) {
     await tap('unlimited');
     await tap('close');
     await tap('trains');
-    assert.equal(await p.locator('.rr-peek').count(), 59);
+    assert.equal(await p.locator('.rr-peek').count(), 60);
     for (const width of [320, 390, 768, 1024]) {
       await p.setViewportSize({ width, height: 700 });
       const good = await p
@@ -106,6 +106,7 @@ export async function showroomTest(browser, url, engine) {
           window.frameCheck = {
             n: (window.frameCheck?.n || 0) + 1,
             focal: camera.projectionMatrix.elements[0],
+            side: camera.position.z,
             x: camera.position.x,
             eye: camera.position.y,
             pitch: camera.quaternion.y,
@@ -128,6 +129,7 @@ export async function showroomTest(browser, url, engine) {
             loungeSeats: [],
             bags: [],
             flavors: [],
+            stamps: [],
             channels: [],
             signs: [],
             lockers: new Set(),
@@ -135,6 +137,42 @@ export async function showroomTest(browser, url, engine) {
             lidsOpen: 0,
           };
           scene.traverse((o) => {
+            if (o.name === 'Spreader' && o.parent.parent.parent.visible)
+              window.frameCheck.spreader = o.getWorldPosition(new Vector3()).toArray();
+            if (o.name.startsWith('Container ')) {
+              const at = o.getWorldPosition(new Vector3());
+              const rect = renderer.domElement.getBoundingClientRect();
+              const pt = at
+                .clone()
+                .add(new Vector3(0, 1.216, 0))
+                .project(camera);
+              (window.frameCheck.parcels ??= []).push({
+                deck: at.y,
+                lane: at.z,
+                x: rect.x + ((pt.x + 1) * rect.width) / 2,
+                y: rect.y + ((1 - pt.y) * rect.height) / 2,
+              });
+            }
+            if (o.name === 'Window view' && o.visible) {
+              // The middle backrest on the left-hand side of the first
+              // bay in car 4. Use the real touch path from the aisle.
+              const pt = new Vector3(-56.65 - 4.562667 - 0.212, 2.138, -0.985).project(camera);
+              const r = renderer.domElement.getBoundingClientRect();
+              window.frameCheck.single = {
+                x: r.left + r.width * (1 + pt.x) * 0.5,
+                y: r.top + r.height * (1 - pt.y) * 0.5,
+              };
+            }
+            if (o.material?.name === 'DeckLamp') {
+              const pt = new Vector3(-13.824, 2.557, -1.091).project(camera);
+              const r = renderer.domElement.getBoundingClientRect();
+              window.frameCheck.sconce = {
+                level: o.material.emissiveIntensity,
+                x: r.left + r.width * (1 + pt.x) * 0.5,
+                y: r.top + r.height * (1 - pt.y) * 0.5,
+              };
+            }
+            if (o.material?.name === 'StripLamp') window.frameCheck.ceiling = o.material.emissiveIntensity;
             if (o.name.startsWith('Ceiling fan ')) {
               const rect = renderer.domElement.getBoundingClientRect();
               const point = new Vector3().applyMatrix4(o.matrixWorld).project(camera);
@@ -193,6 +231,23 @@ export async function showroomTest(browser, url, engine) {
               };
               if (o.name.startsWith('Drink key ')) window.frameCheck.flavors.push(location);
               else window.frameCheck.can = location;
+            }
+            if (
+              o.visible &&
+              o.parent?.visible &&
+              (o.name.startsWith('Stamp key ') || o.name.startsWith('Ticket '))
+            ) {
+              const printed = o.name.startsWith('Ticket ');
+              const center = printed ? o.geometry.boundingSphere.center : o.position.clone().set(0, 0, 0);
+              const point = center.clone().applyMatrix4(o.matrixWorld).project(camera);
+              const box = renderer.domElement.getBoundingClientRect();
+              const spot = {
+                x: box.left + 0.5 * box.width * (1 + point.x),
+                y: box.top + 0.5 * box.height * (1 - point.y),
+                name: o.name,
+              };
+              if (printed) window.frameCheck.ticket = spot;
+              else window.frameCheck.stamps.push(spot);
             }
             if (o.name === 'Saphir premium seats' && o.parent?.visible) {
               const a = o.instanceMatrix.array;
@@ -277,6 +332,16 @@ export async function showroomTest(browser, url, engine) {
               for (let i = 0; i < o.count; i++)
                 if (o.instanceMatrix.array[i * 16 + 10] < -0.62) window.frameCheck.lidsOpen++;
             }
+            if (o.name.startsWith('Folding bench ')) {
+              const p = new Vector3(0, -0.284, 0.014).applyMatrix4(o.matrixWorld).project(camera);
+              const r = renderer.domElement.getBoundingClientRect();
+              const seats = (window.frameCheck.pads ??= []);
+              seats.push({
+                z: o.matrix.elements[6],
+                x: r.left + 0.5 * (1 + p.x) * r.width,
+                y: r.top + 0.5 * (1 - p.y) * r.height,
+              });
+            }
             if (o.name === 'Balcony door') {
               const pt = new Vector3(-16.486, 0.812, 2.348).applyMatrix4(o.matrixWorld).project(camera);
               const bounds = renderer.domElement.getBoundingClientRect();
@@ -289,7 +354,32 @@ export async function showroomTest(browser, url, engine) {
             if (o.name === 'Lower sash') window.frameCheck.sashes.push(o.matrix.elements[14]);
             if (o.name === 'Cab ladder hinge') window.frameCheck.ladders.push(o.rotation.y);
             if (o.name === 'Cab ladder lower section') window.frameCheck.slides.push(o.position.x);
-            if (o.name === 'Service curtain') window.frameCheck.signs.push(o.material.map.offset.y);
+            if (o.material?.userData.originalFabric) {
+              const value = o.material.userData.originalFabric.value;
+              if (window.frameCheck.original !== undefined && value !== window.frameCheck.original)
+                throw Error('Fabric switch lost between car bodies');
+              window.frameCheck.original = value;
+              const rect = renderer.domElement.getBoundingClientRect();
+              const point = new Vector3(-5.359, 2.027, -1.094).project(camera);
+              window.frameCheck.middle = {
+                x: rect.left + ((1 + point.x) * rect.width) / 2,
+                y: rect.top + ((1 - point.y) * rect.height) / 2,
+              };
+            }
+            if (o.name === 'Service curtain') {
+              window.frameCheck.signs.push(o.material.map.offset.y);
+              const pos = o.geometry.attributes.position,
+                rect = renderer.domElement.getBoundingClientRect();
+              const p = new Vector3()
+                .fromBufferAttribute(pos, 12)
+                .lerp(new Vector3().fromBufferAttribute(pos, 13), 0.5)
+                .applyMatrix4(o.matrixWorld)
+                .project(camera);
+              (window.frameCheck.blindsAt ??= []).push({
+                x: rect.left + ((1 + p.x) * rect.width) / 2,
+                y: rect.top + ((1 - p.y) * rect.height) / 2,
+              });
+            }
             if (o.name === 'Dessert service' && o.visible) window.frameCheck.tray = o.position.y;
             if (o.name === 'Observation pairs') {
               const seats = o.instanceMatrix.array;
@@ -1000,6 +1090,273 @@ export async function showroomTest(browser, url, engine) {
     await action('rear');
     await action('tour');
     assert.match(await p.locator('.rr-caption span').textContent(), /Premium.*8/);
+    await action('close');
+    await closed();
+    await p.setViewportSize({ width: 390, height: 844 });
+    await tap('look:EF210');
+    await ready();
+    await action('yard');
+    await p.waitForFunction(() => window.frameCheck.spreader && window.frameCheck.parcels?.length === 60);
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Box 1 of 60');
+    // Empty just the five slots of the first wagon. Its neighbour
+    // remains full, even though they share the same shell and boxes.
+    for (let i = 0; i < 5; i++) {
+      await action('hoist');
+      await action('nextbox');
+    }
+    await p.waitForFunction(() =>
+      window.frameCheck.parcels.every((box, i) => (i < 5 ? box.lane > 4.97 : Math.abs(box.lane) < 0.01)),
+    );
+    assert.match(await p.locator('.rr-caption span').textContent(), /Car 3.*55 on board/);
+    await slider.fill('59');
+    assert.match(await p.locator('.rr-caption span').textContent(), /Car 13.*55 on board/);
+    await action('nextbox');
+    await action('hoist');
+    await p.waitForFunction(() => window.frameCheck.parcels[0].deck === 1);
+    assert.match(await p.locator('.rr-caption span').textContent(), /Car 2.*56 on board/);
+    await action('close');
+    await closed();
+    await tap('look:M250');
+    await ready();
+    await action('yard');
+    await p.waitForFunction(() => window.frameCheck.spreader);
+    assert.equal((await sample()).parcels.length, 28);
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Box 1 of 28');
+    for (const size of [
+      [320, 568],
+      [568, 320],
+      [390, 844],
+    ])
+      await fits(...size);
+    const craneTap = async (i) => {
+      const { x, y } = (await sample()).parcels[i];
+      await p.touchscreen.tap(x, y);
+    };
+    await craneTap(0);
+    await p.waitForFunction(
+      () => window.frameCheck.parcels[0].lane > 4.95 && window.frameCheck.parcels[0].deck < 0.05,
+    );
+    assert.match(await p.locator('.rr-caption span').textContent(), /27 on board/);
+    assert.equal(await p.locator('[data-model=hoist]').getAttribute('aria-label'), 'Load');
+    await action('nextbox');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Box 2 of 28');
+    await slider.fill('27');
+    await action('hoist');
+    await p.waitForFunction(() => window.frameCheck.parcels[27].lane > 4.95);
+    assert.match(await p.locator('.rr-caption span').textContent(), /Car 16.*26 on board/);
+    await action('nextbox');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Box 1 of 28');
+    await p.waitForFunction(() => window.frameCheck.spreader[0] > -15);
+    await craneTap(0);
+    await p.waitForFunction(() => window.frameCheck.parcels[0].deck === 1);
+    await p.emulateMedia({ reducedMotion: 'no-preference' });
+    await action('hoist');
+    await p.waitForFunction(() => window.frameCheck.parcels[0].deck > 1.45);
+    const lifting = await sample();
+    assert.ok(
+      Math.abs(lifting.spreader[1] - lifting.parcels[0].deck - 2.641) < 0.001,
+      'Locked to the box corners',
+    );
+    await action('hoist');
+    await p.waitForFunction(() => window.frameCheck.parcels[0].deck === 1);
+    await p.emulateMedia({ reducedMotion: 'reduce' });
+    await action('yard');
+    await p.waitForFunction(
+      () =>
+        !window.frameCheck.spreader &&
+        window.frameCheck.parcels.every((c) => c.deck === 1 && Math.abs(c.lane) < 0.001),
+    );
+    assert.equal(await slider.getAttribute('aria-label'), 'Move along the train');
+    await action('close');
+    await closed();
+    await tap('look:KiHa40');
+    await ready();
+    await action('tour');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Bay 1 of 13');
+    await slider.fill('1000');
+    await p.waitForFunction(() => window.frameCheck.x < -21.42);
+    await action('tickets');
+    await p.waitForFunction(() => window.frameCheck.stamps.length === 3);
+    const printKey = p.locator('[data-model=tickets]');
+    for (const [i, size] of [
+      [0, [390, 844]],
+      [1, [568, 320]],
+      [2, [320, 568]],
+    ]) {
+      await fits(...size);
+      const city = ['Tokyo', 'Kyoto', 'Fuji'][i];
+      const key = (await sample()).stamps[i];
+      await p.touchscreen.tap(key.x, key.y);
+      await p.waitForFunction(
+        (name) => window.frameCheck.ticket?.name === name,
+        'Ticket ' + (i + 1) + ' ' + city,
+      );
+      assert.equal(await slider.getAttribute('aria-valuetext'), city);
+      assert.equal(await printKey.getAttribute('aria-label'), 'Take ticket');
+      const card = (await sample()).ticket;
+      await p.touchscreen.tap(card.x, card.y);
+      await p.waitForFunction(() => !window.frameCheck.ticket);
+      assert.equal(await printKey.getAttribute('aria-label'), 'Print ' + city);
+    }
+    await action('tickets');
+    await p.waitForFunction(() => window.frameCheck.ticket?.name === 'Ticket 4 Fuji');
+    await action('tour');
+    await p.waitForFunction(() => !window.frameCheck.ticket && !window.frameCheck.stamps.length);
+    await action('close');
+    await closed();
+    assert.deepEqual(await state(), initial);
+    await p.setViewportSize({ width: 390, height: 844 });
+    await tap('look:OM400');
+    await ready();
+    await action('sit');
+    await p.waitForFunction(
+      () => window.frameCheck.windowView === 'harbor.webp' && window.frameCheck.x < -59,
+    );
+    await fits(320, 568);
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Single seats · Car 4');
+    const put = (await sample()).single;
+    await p.touchscreen.tap(put.x, put.y);
+    await p.waitForFunction(
+      () => Math.abs(window.frameCheck.eye - 2.525) < 0.001 && window.frameCheck.side < -0.96,
+    );
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Seat 3 · Car 4');
+    await fits(568, 320);
+    await action('room');
+    await p.waitForFunction(() => window.frameCheck.side > 0.96);
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Seat 4 · Car 4');
+    await action('light');
+    await p.waitForFunction(() => window.frameCheck.windowView === 'harbor-moon.webp');
+    await action('sit');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Single seats · Car 4');
+    await action('room');
+    await action('room');
+    await action('sit');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Seat 15 · Car 4');
+    await slider.fill('1000');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Cab window · Car 6');
+    await action('close');
+    await closed();
+    await p.setViewportSize({ width: 390, height: 844 });
+    await tap('look:G1140');
+    await ready();
+    await action('lamps');
+    await p.waitForFunction(
+      () =>
+        window.frameCheck.x < -14.7 && window.frameCheck.sconce?.level === 0 && window.frameCheck.ceiling > 3,
+    );
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Side lamps · Car 1');
+    await fits(320, 568);
+    const bulb = (await sample()).sconce;
+    await p.touchscreen.tap(bulb.x, bulb.y);
+    await p.waitForFunction(() => window.frameCheck.sconce.level > 5 && !window.frameCheck.ceiling);
+    assert.equal(await p.locator('[data-model=lamps]').getAttribute('aria-label'), 'Ceiling');
+    await action('room');
+    await p.waitForFunction(() => window.frameCheck.x < -20 && window.frameCheck.sconce.level > 5);
+    await fits(568, 320);
+    await action('lamps');
+    await p.waitForFunction(() => window.frameCheck.sconce.level === 0 && window.frameCheck.ceiling > 3);
+    await action('lamps');
+    await action('tour');
+    await p.waitForFunction(() => window.frameCheck.sconce.level === 0 && window.frameCheck.ceiling > 3);
+    await action('close');
+    await closed();
+    await p.setViewportSize({ width: 390, height: 844 });
+    await tap('look:G1000');
+    await ready();
+    await action('tour');
+    await fits(320, 568);
+    await action('bell');
+    await p.waitForFunction(() => Math.abs(window.frameCheck.platform + 3.055) < 0.001);
+    await action('room');
+    await p.waitForFunction(() => window.frameCheck.platform === undefined);
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Priority seats · Car 1');
+    assert.equal(await p.locator('[data-model=bell]').getAttribute('aria-label'), 'Open doors');
+    await slider.fill('1000');
+    await action('bell');
+    await p.waitForFunction(() => Math.abs(window.frameCheck.platform + 96 - 3.055) < 0.001);
+    await fits(568, 320);
+    await action('close');
+    await closed();
+    await p.setViewportSize({ width: 390, height: 844 });
+    await tap('look:205');
+    await ready();
+    await fits(320, 568);
+    await action('tip');
+    const pansAt = async (folded) =>
+      p.waitForFunction((folded) => {
+        const f = window.frameCheck;
+        return (
+          f.pads?.length === 10 &&
+          f.x < -189 &&
+          f.x > -192 &&
+          f.pads.every((p) => Math.abs(p.z - (folded ? Math.sin(1.54) : 0)) < 0.001)
+        );
+      }, folded);
+    await pansAt(false);
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Folding seats · Car 10');
+    const pan = (await sample()).pads[4];
+    await p.touchscreen.tap(pan.x, pan.y);
+    await pansAt(true);
+    assert.equal(await p.locator('[data-model=tip]').getAttribute('aria-label'), 'Seats out');
+    await fits(568, 320);
+    await action('tip');
+    await pansAt(false);
+    await action('room');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Six doors · Car 10');
+    await action('tip');
+    await action('room');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Standing room · Car 10');
+    await p.waitForFunction(() => window.frameCheck.pads?.every((p) => p.z > 0.99));
+    await slider.fill('1000');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Rear cab · Car 11');
+    await action('close');
+    await closed();
+    await p.setViewportSize({ width: 390, height: 844 });
+    await tap('look:201');
+    await ready();
+    await fits(320, 568);
+    const classAt = (row) =>
+      p.waitForFunction(
+        (i) =>
+          window.frameCheck.signs.length === 2 &&
+          window.frameCheck.signs.every((y) => Math.abs(y * 5 + i - 4) < 0.000001),
+        row,
+      );
+    await action('mark');
+    await classAt(0);
+    await p.waitForFunction(() => window.frameCheck.x > 4 && window.frameCheck.x < 6);
+    const blind = (await sample()).blindsAt[0];
+    await p.touchscreen.tap(blind.x, blind.y);
+    await classAt(1);
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Ōme Special Rapid');
+    await fits(568, 320);
+    await slider.fill('4');
+    await classAt(4);
+    await action('rear');
+    await action('mark');
+    await classAt(4);
+    assert.match(await p.locator('.rr-caption span').textContent(), /Car 10$/);
+    await p.waitForFunction(() => window.frameCheck.x < -204 && window.frameCheck.x > -206);
+    const backBlind = (await sample()).blindsAt[1];
+    await p.touchscreen.tap(backBlind.x, backBlind.y);
+    await classAt(5);
+    await action('front');
+    await action('tour');
+    await fits(390, 844);
+    await p.waitForFunction(
+      () => window.frameCheck.original === 0 && window.frameCheck.x < -6 && window.frameCheck.x > -7,
+    );
+    const bench = (await sample()).middle;
+    await p.touchscreen.tap(bench.x, bench.y);
+    await p.waitForFunction(() => window.frameCheck.original === 1);
+    assert.equal(await p.locator('[data-model=cloth]').getAttribute('aria-label'), 'Blue seats');
+    await action('room');
+    await fits(320, 568);
+    assert.equal((await sample()).original, 1);
+    await action('cloth');
+    await p.waitForFunction(() => window.frameCheck.original === 0);
+    await slider.fill('1000');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Rear cab · Car 10');
     await action('close');
     await closed();
     await p.setViewportSize({ width: 390, height: 844 });

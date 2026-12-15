@@ -43,6 +43,44 @@ Mapzen. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Adminis
 
 kaitrain2 quantizes the heights, groups sea samples and estimates structure types for gameplay. Mapzen and the source agencies have no role in those estimates.
 
+## EF210 Momotaro and Koki 107
+
+The EF210-2 body, peach badge, equipment, FD7E and FD8 frames, Koki 107, FT3A and 19D-style boxes are original geometry. For the early series see [JR Rolling Stock](https://jrrollingstock.travel.coocan.jp/loco/EF210~jp.html), the [EF210 data and variants](https://ja.wikipedia.org/wiki/JR貨物EF210形電気機関車), [iTreni](https://www.itreni.net/jnrkeishikipage/el/jref210.html) and [Kano Rail](https://kanorail.com/EF210/EF210.htm). Compare the [FD7E](https://commons.wikimedia.org/wiki/File:JRF-EF210-FD7E-01.jpg) with the [FD8](https://commons.wikimedia.org/wiki/File:JRF-EF210-FD8-01.jpg) under the middle of the locomotive.
+
+The [Koki 100 series data](https://ja.wikipedia.org/wiki/JR貨物コキ100系貨車), [Tokyo terminal photographs](https://www.ku-ma.net/railroad/20130505/KOKI107.html) and [FT3A](https://commons.wikimedia.org/wiki/File:JRF-FT3A-Bogie-Truck.jpg) informed the deck, brake fittings and wheel frames. The [JR Freight logistics listing](https://www.jrf-kanloji.co.jp/business/container.html) gives 19D dimensions. Container colors, lettering, serials, load and train length are game selections. No reference artwork or photos are distributed.
+
+## M250 Super Rail Cargo
+
+The Mc250, M251, T260 and T261 bodies, loading frames, running gear, containers and gantry are original geometry. [JR Freight](https://www.jrfreight.co.jp/service/improvement/development) describes the express freight service. The [M250 data sheet](https://traintips.taka843.net/jr/jrf/jrfM250.htm) and [side photographs](https://tnk-ko.a.la9.jp/M250/M250.html) informed the 16-car formation, power, loaded weights, container spacing and body dimensions. See the [FT130](https://rail.hobidas.com/bogie/archives/2006/01/ft130jrm250.html) and [individual vehicle photos](https://ja.wikipedia.org/wiki/JR貨物M250系電車) for frame and equipment references.
+
+The artwork uses fictional Kai Express lettering. The yard is a playable interpretation for the viewer. It does not depict a specific terminal or its operating procedure. No reference photos, company logo artwork or third-party models are shipped.
+
+## KiHa 40-2000
+
+The two power cars, underfloor engine, seats, station stamps, print animation and sound are original. [iTreni](https://www.itreni.net/jnrkeishikipage/dc/dc40/jnrdc40_2000.html) and [Kanorail](https://www.kanorail.com/DC_local/kiha40kei.htm) informed the warm-region car, mixed seating and capacity. [Shikoku's World](https://www.shikoku.org.uk/JR/CAR/DC40.htm) gives dimensions and bogie centres. [Hobidas](https://rail.hobidas.com/bogie/archives/2007/07/dt22d_jr47.html) gives the DT22D wheelbase and wheel diameter. [Interior views](https://ja.wikipedia.org/wiki/国鉄キハ40系気動車_(2代)) informed the double sashes, railings and seat partitions. No source images are included.
+
+The game pairs 2001 with 2002 to show how inner cabs connect. The controls, steps, underframe and equipment are simplified. The souvenir printer is our own play feature inspired by [local train boarding slips](https://www.jr-shikoku.co.jp/global/pdf_guide/english.pdf). Its three illustrated stamps, numbers and sound have no real ticketing function.
+
+## Osaka Metro 400 series
+
+All geometry, pictograms, seat shaders, displays and window views are original. The [Osaka Metro presentation to the Japan Aluminium Association](https://www.aluminum.or.jp/railway_vehicle/meeting/20/files/20_02.pdf) shows the octagonal glazing, lamp assemblies, livery, priority bays, displays and opposing rows in car 4 on slides 16 to 27. The [Osaka-Subway series guide](https://osaka-subway.com/post-31103/) and [MyNavi launch report](https://news.mynavi.jp/article/20221207-osakametro400/) informed the seat plan, vehicle lengths, formation and passenger allowance. The [interior photo gallery](https://ja.wikipedia.org/wiki/大阪市高速電気軌道400系電車) helped with colours, grip shapes and the counter. See also [Osaka Metro’s design tour](https://subway.osakametro.co.jp/news/news/other/20230413_omnews_s22.php). No reference images or operator marks are distributed with the train.
+
+## Ginza Line 1000 series
+
+The models, upholstery shaders, travel posters, platform and light transition are original work. [Tokyo Metro’s design notes](https://www.tokyometro.jp/corporate/enterprise/passenger_rail/cars/working/ginza_1000/index.html) and [equipment drawings](https://www.tokyometro.jp/corporate/enterprise/passenger_rail/cars/working/ginza_1000/pdf/specifications.pdf) informed the three doors, six-car formation and equipment layout. [The special car announcement](https://www.tokyometro.jp/news/images_h/metroNews20161117_106v2.pdf) shows the single headlight, wood tones, brass and side lighting on sets 39 and 40. [The SC101 description](https://rail.hobidas.com/library/7755/) informed the wheelbase, pickup shoes and visible steering links. Compare the [formation table and interior photographs](https://ja.wikipedia.org/wiki/東京メトロ1000系電車) for seating changes between batches. The train diagrams and photos remain with their respective owners.
+
+## JR 205 series on the Yamanote Line
+
+[Set 25](https://raillab.jp/carset/1135) supplied the car order. The [205 technical guide](https://jrrollingstock.travel.coocan.jp/Urban/205-0~jp.html) and [six-door trailer photo register](https://www.itreni.net/jnrkeishikipage/ec/ec205/jnrec205_saha204.html) describe the 6M5T formation, window sizes, DT50 and TR235 running gear, PS21 collectors and car 10's cooling and suspension.
+
+Visual references include the [front of set 3](https://commons.wikimedia.org/wiki/File:Yamanote_Line_205_series_set_3_Tabata_Station_20030202.JPG), [stainless six-door car](https://commons.wikimedia.org/wiki/File:Yamanote_205_SaHa_204-40_Tabata_20030202.JPG), [cushions out](https://commons.wikimedia.org/wiki/File:Jr_t204sitting.jpg), [cushions stowed](https://commons.wikimedia.org/wiki/File:Jr_t204standing.jpg), [DT50](https://commons.wikimedia.org/wiki/File:JNR205-DT50.jpg) and [TR241B](https://commons.wikimedia.org/wiki/File:JNR205-TR241B.jpg). The lettering, seat colours, stickers, folding mechanism and cooling grilles are original interpretations. Suspension and cab heights accommodate the shared track and platforms. The showroom can fold and lower the seats freely.
+
+## JNR 201 series on the Chūō Line
+
+The [Toyoda car order](https://krfj.net/hatenaki/jre/201.html) and [201 series guide](https://itreni.net/jnrkeishikipage/ec/ec201/jnrec201_0.html) informed the ten-car T101 and the mixture of diamond and single-arm collectors. The [DT46 photos and measurements](https://www.jumper-coupler.com/bogie/DT46.html) informed the running gear.
+
+The [original seating pattern](https://ja.wikipedia.org/wiki/国鉄201系電車#車内), [later blue interior](https://ameblo.jp/keihin205forhigashijujo/entry-12558994003.html), [service sign photos](https://jr201-chuorapid.hatenablog.com/entry/2023/06/20/200004) and [Toyoda curtain register](https://www.rzf.jp/jimaku/data/jr/jre/hachioji/x-tota201t.html) are references. The two fabrics, five service panels and posters are original artwork. The web tour lets players try the earlier upholstery on the later train. The fictional Holiday Rapid graphic, cab dimensions and coupling details are artistic adaptations.
+
 ## JNR 103 series on the Yamanote Line
 
 The [June 1988 formation chart and photographs](https://www.gatangotonsound1.com/jryamanote19880625.htm) and [history of set 70](https://ameblo.jp/mohane5812002/entry-12488047873.html) informed the ten car numbers, high cab, farewell board and mixture of coolers and older vents. See also the [motor cars](https://itreni.net/jnrkeishikipage/ec/ec103/jnrmoha103_0.html), [driving trailers](https://www.itreni.net/jnrkeishikipage/ec/ec103/jnrkuha103.html) and [103 series technical tables](https://isok.jp/rail/car/jrec/103spec.htm) for the bogies, wheel sizes and seating counts.

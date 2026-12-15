@@ -2390,6 +2390,26 @@
 #rr-exhibit .rr-tours [hidden] {
   display: none;
 }
+#rr-exhibit .rr-yard [data-model='yard'][aria-pressed=true] {
+  background: var(--rr-mint);
+  color: #033e35;
+}
+#rr-exhibit .rr-yard [data-model='hoist'] {
+  min-width: 107px;
+  color: white;
+  background: #0b6248;
+}
+@media (max-width: 394px), (max-height: 510px) and (max-width: 685px) {
+  #rr-exhibit .rr-tours.rr-yard {
+    gap: 4px;
+  }
+  #rr-exhibit .rr-tours.rr-yard button {
+    padding: 0 8px;
+    font-size: 14px;
+    gap: 4px;
+  }
+  #rr-exhibit .rr-yard [data-model='hoist'] {min-width: 91px}
+}
 @media (max-width: 395px), (max-height: 510px) and (max-width: 610px) {
   #rr-exhibit .rr-tours:has([data-model='sash']) {
     gap: 4px;
@@ -2434,17 +2454,17 @@
   }
 }
 @media (max-width: 456px), (max-height: 510px) and (max-width: 610px) {
-  #rr-exhibit .rr-tours:is(:has([data-model='level']):has([data-model='turn']), :has([data-model='locker']), :has([data-model='panorama']), :has([data-model='room']):has(:is([data-model='cafe'], [data-model='sky'], [data-model='ocean'], [data-model='piano'], [data-model='balcony']))) {
+  #rr-exhibit .rr-tours:is(:has([data-model='level']):has([data-model='turn']), :has([data-model='locker']), :has([data-model='panorama']), :has([data-model='room'] + button)) {
     gap: 4px;
   }
-  #rr-exhibit .rr-tours:is(:has([data-model='level']):has([data-model='turn']), :has([data-model='locker']), :has([data-model='panorama']), :has([data-model='room']):has(:is([data-model='cafe'], [data-model='sky'], [data-model='ocean'], [data-model='piano'], [data-model='balcony']))) button {
+  #rr-exhibit .rr-tours:is(:has([data-model='level']):has([data-model='turn']), :has([data-model='locker']), :has([data-model='panorama']), :has([data-model='room'] + button)) button {
     padding: 0 7px;
     font-size: 14px;
     gap: 4px;
   }
 }
 @media (max-width: 374px), (max-height: 510px) and (max-width: 580px) {
-  #rr-exhibit .rr-tours:is(:has([data-model='level']):has([data-model='turn']), :has([data-model='locker']), :has([data-model='panorama']), :has([data-model='room']):has(:is([data-model='cafe'], [data-model='sky'], [data-model='ocean'], [data-model='piano'], [data-model='balcony']))) :is([data-model='tour'], [data-model='level'], [data-model='special'], [data-model='panorama'], [data-model='room']) svg {
+  #rr-exhibit .rr-tours:is(:has([data-model='level']):has([data-model='turn']), :has([data-model='locker']), :has([data-model='panorama']), :has([data-model='room'] + button)) :is([data-model='tour'], [data-model='level'], [data-model='special'], [data-model='panorama'], [data-model='room']) svg {
     display: none;
   }
 }
@@ -2500,7 +2520,11 @@
   color: white;
   background: #091525e3;
 }
+.rr-zoom-model button {
+  pointer-events: auto;
+}
 .rr-zoom-model {
+  pointer-events: none;
   position: absolute;
   right: var(--margin);
   bottom: calc(122px + var(--margin));

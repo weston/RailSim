@@ -13,6 +13,7 @@ In the default browser game, **Train shop** lets you compare speeds, buy a train
 After your first round trip, open **Train shop**. Tap **3D** on a card, or **View in 3D** on its larger photo. This works on trains you haven't bought. Closing the viewer returns you to the same page in the shop.
 
 * Drag to turn, pinch or scroll to zoom, and double-tap to reset the zoom. A keyboard also works with the arrow keys, +, − and 0.
+* Choose the **M250** or **EF210** and try the [container crane](#move-a-container). Tap a box to move it on or off the train.
 * On **E926 East i**, try **Inspect**. Tap the monitor or the three colored camera keys to [look under the train](#switch-inspection-cameras).
 * **Front**, **Side** and **Back** jump to different angles. Drag the slider to see each car. Try the last car of Seven Stars at night.
 * Compare the **E3** and **E8** Tsubasa. Tap the moon, then **Back**. On the E3 look for two red lights in the middle of the nose. The E8 has a row of six above the driver.
@@ -37,11 +38,16 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 * On the [Nankai Rapi:t](#open-the-overhead-bins), choose **Super Seat → Open bins** and look for a suitcase with a red tag.
 * On the [285 Sunrise](#a-night-on-the-sunrise), choose **Inside → Next room** to find the bunk beds, lounge and carpet berths. Tap the moon to see the lights outside.
 * On the orange [Chuo Rapid](#turn-the-chuo-seats), tap **Green Car → Turn seats**. Can you see which rows start moving first?
+* Pick [a window seat in Osaka](#choose-a-seat-in-osaka). Press **Across** to see what’s on the other side of the railway.
+* Find the two yellow [Ginza trains](#light-up-the-ginza-line). Which one has a lamp you can switch on by tapping the wall?
+* Try the [205’s six-door car](#make-standing-room). Tap the middle seat and watch all ten benches fold.
+* On the [orange 201](#change-the-sign-and-seats), tap the service sign to roll it up. Tap the seats to see the older fabric.
 * On the [green 103](#spin-the-ceiling-fans), choose **Fans** and tap the wire guard to start or stop the blades.
 * On the **E235 Yamanote**, slide to a car, tap **Inside** and drag the slider again to travel down its aisle. Turn to look at the route screens above each door. **Outside** keeps the same car selected.
 * On **E3**, **E6** and **E8**, tap **Inside → Lower blinds**. Turn towards a window and tap **Raise blinds**. **Outside** returns to the same car. Slide from car 11 to 17 to see the other interiors.
 * On the **800 Tsubame** tap **Inside → Turn seats**. Tap **Turn back** for the return trip. Try **Outside**, slide to another car and tap **Inside** to find a new fabric.
 * Open **E7 Kagayaki → 3D → GranClass** and tap **Recline**. Look at the backrests and leg rests, then tap **Sit up**. The slider moves you between six rows. **Outside** returns you to car 12.
+* Take a souvenir [ticket](#print-a-ticket-on-the-kiha-40) on the orange **KiHa 40**. Each stamp has a different picture.
 * Try **Door** on car 4 of the E4 Max. Look for the blue service cabinet, 1F and 2F plates and stairs on each side. You can inspect every car on the Shinkansen, KiHa 40, commuter and express trains and all four sleepers. Steam engines and freight trains show the locomotive entrance. The stairs are model details. Boarding in the company game is still at the first car.
 * On the N700S, 300 Series and 700 Series, try **Door** near the middle of the long train. Each of the 16 cars has an entrance at both ends. Drag the slider past a window row and try **Door** again to see the opposite entrance.
 * Compare the **700 Series** with **923 Doctor Yellow**. Look above the two pairs of lights for the set numbers **C37** and **T4**, then tap **Back**. The little outer lamps glow red. Watch the wiper in the rain from **Cab** on a ride.
@@ -71,6 +77,90 @@ Open **Train shop → D51 → 3D → Pistons**. Drag the slider to **0°** and t
 **Play** turns the wheels slowly. Pinch out to see the piston rings or pinch in until you can follow the rod all the way to the second driving axle. Turn the engine around to see why the two sides move a quarter turn apart. Tap **Wheels** to put the covers back on.
 
 The [cylinder dimensions](../Art/SOURCES.md#steam-motion) differ across the fleet. On a D51, C62 or C57 the piston travels 660 mm. The other four engines have a 610 mm stroke. The simulated mechanism uses a fixed setting for steam admission. The cutaway shows the moving steel parts and omits steam flow.
+
+### Move a container
+
+In **Train shop → M250 → 3D**, tap **Crane**. Touch the blue box or tap **Unload**. Follow the four corner locks down onto the roof. Once they catch, the crane lifts the box over the train and sets it in the yellow markings. Tap **Load** to put it back. Tapping twice reverses a lift.
+
+| Moving a 31-foot box | Night shift |
+|---|---|
+| ![A blue and silver container clear of the M250 driving car](Captures/Fleet/M250-crane.jpg) | ![Crane work lights above the middle flat cars](Captures/Fleet/M250-night.jpg) |
+
+Choose another container with **Next**, a tap or the slider. The count shows what's left on the train. Try emptying both halves of the same wagon, then look for the equipment box underneath. Switching boxes finishes the current lift. Leaving **Crane** fills the train again. This is a practice yard. Your saved loads and money stay the same.
+
+In the browser the M250 runs as a 327.2 m electric freight train. Look for a pair of powered cars at each end, four single-arm collectors and twelve lower flat cars. The driving cars have a raised windscreen, a small crew door, matched wipers and a white parcel badge. Each power car carries one box. The trailers each have room for two. Pinch in close to compare the slotted and solid underframes and the different wheel diameters.
+
+The full train weighs 406 tonnes empty. The game uses the 322-tonne difference to loaded weight as its cargo limit, including the container shells. Full-distance runs use 3,520 kW with estimated starting effort. Short rides boost acceleration to fit the climb and braking zone. The classic workshop keeps its four-car version for existing designs.
+
+#### Try the shorter boxes
+
+Pick **EF210 Momotaro → 3D → Crane** and try to clear just the first wagon. Each of the twelve flat wagons has space for five 12-foot boxes. When the count reaches 55, look down through the open frame to see the track below. Slide to box 60 and turn the camera to see the brake wheel and both red discs.
+
+| Three powered bogies | Short spreader over the first wagon |
+|---|---|
+| ![EF210-2 and its matching driving cabs](Captures/Fleet/EF210-side.jpg) | ![The first maroon container lifted from the grey frame](Captures/Fleet/EF210-load.jpg) |
+
+The browser uses a 263 m mixed-color container train. Based on the early blue and grey EF210-2, the locomotive has a second cab facing the wagons, two crossing-frame collectors and six 1,120 mm driving wheelsets. Compare those to the 810 mm wheels on a Koki 107. The flat wagons have different numbers, pressed side frames, steps and handbrakes. Empty box weight is estimated at 1.95 t per container. Five tonnes of goods per box gives a 300 t payload. The full route uses the 3,390 kW one-hour rating. The day-trip timetable includes the same acceleration boost as the M250.
+
+### Print a ticket on the KiHa 40
+
+Open **Train shop → City & local → KiHa 40 Local → 3D → Tickets**. Tap the red tower, green pagoda or blue mountain. Take the printed ticket with a tap. Try another stamp and look at the number. The souvenirs are free and the counter resets when you close the model.
+
+| Blue seats with steel grab rails | A fresh Tokyo print |
+|---|---|
+| ![KiHa 40 aisle with facing seats](Captures/Fleet/KiHa40-inside.jpg) | ![Tokyo Tower stamp on the paper ticket](Captures/Fleet/KiHa40-tokyo.jpg) |
+
+Press **Outside**, then **Front → Inside**. Move the slider to the end to see through the two parked cabs into car 2. From outside, look for a crew hatch ahead of each sliding door. The two cars have four cabs in all. Only the two outer ends light up.
+
+The [warm-region KiHa 40-2000](../Art/SOURCES.md#kiha-40-2000) cars have 52 seats in facing bays and 14 sideways seats apiece. With standing riders the pair carries 192 people. The game adds a souvenir printer by the inner door of car 1.
+
+### Choose a seat in Osaka
+
+Open **Train shop → City & local → 400 Osaka → 3D → Car 4**. Tap a gray seat or choose **Sit down**. Press **Across** to hop to its partner facing the other way. Turn to look for a crane and a blue bridge. Try the moon for the night view. Press **Stand up** and **Next room** to try another group of seats.
+
+| Green five-seat benches | Singles in car 4 |
+|---|---|
+| ![Green and lime upholstery with glass dividers](Captures/Fleet/OM400-green.jpg) | ![Single seats facing opposite ways on each side](Captures/Fleet/OM400-single.jpg) |
+
+Try **Inside** from the front car to find its USB counter, then the blue priority benches behind the blue doors in car 2. Look for the pairs of ticket displays over the doors. **Back** shows the red lights in the four corner clusters. Each cluster has two red lamps lit at the back and four white lights lit at the front.
+
+[Set 02](../Art/SOURCES.md#osaka-metro-400-series) runs from 409-02 to 406-02. The six cars have 198 seats, including the 18 fixed singles in car 4. With standing room the game carries 807 riders at up to 95 km/h. Its 112.6 m length includes the coupling spaces. Truck positions, the boarding height and some fittings are approximations. The viewer pairs the subway with the game’s Osaka–Kobe waterfront. The real 400 series runs on the Chūō and Keihanna lines.
+
+### Light up the Ginza Line
+
+Choose **Train shop → City & local → Ginza Retro → 3D → Lamps**. Tap the little light beside the window or press **Side lamps**. Watch the ceiling lights fade and the gold handrails catch the light. Try **Next room** or tap the moon. **Ceiling** turns the main lights back on.
+
+| Overhead strips | Side lamps |
+|---|---|
+| ![Unlit lamp beside the priority bench](Captures/Fleet/G1140-ceiling.jpg) | ![Light on the timber and brass](Captures/Fleet/G1140-side.jpg) |
+
+Compare **1000 Ginza → 3D → Inside**. Look up for a travel poster. Try **Open doors** in the first and last cars. The doors slide apart at the nearest entrance. The sign on the platform points to your next stop.
+
+The [two sets](../Art/SOURCES.md#ginza-line-1000-series) are both 96 m long and carry up to 610 riders including standing passengers. Set 08 has 216 seats. In set 40, four open bays replace 16 seats. Its single lamp, timber trim and green benches recall the earliest cars, but both trains use modern electric equipment. The model shows the pickup shoes and steering links on the trucks. It uses the game’s standard track and boarding height and can run away from the subway. The lamp change is a special event you can replay in the shop.
+
+### Make standing room
+
+Choose **Train shop → City & local → JR 205 → 3D → Seats**. Tap the bench or press **Fold away**. Choose **Next room** to look down the full length of car 10, then **Seats out** to bring back all 30 places.
+
+| Three seats between doors | Ready for the rush |
+| --- | --- |
+| ![Red seats with orange centre cushion](Captures/Fleet/205-out.jpg) | ![Folded seats above the heater grille](Captures/Fleet/205-away.jpg) |
+| ![Black poles and three rows of triangular grips](Captures/Fleet/205-aisle.jpg) | ![Two axles and the suspension below a cab](Captures/Fleet/205-truck.jpg) |
+
+Look for the **6 DOORS** notice below the windscreen. Only car 10 has six doors per side. The others have four. Count five poles in the aisle and 150 triangular grips overhead. The [Yamanote set 25](../Art/SOURCES.md#jr-205-series-on-the-yamanote-line) runs with eleven cars, 558 seats, space for 1,578 riders including those standing and a top speed of 100 km/h. Folding the benches in the showroom leaves your ride unchanged.
+
+### Change the sign and seats
+
+Choose **Train shop → City & local → JNR 201 → 3D → Sign**. Tap the sign or **Next sign**. Try all five services, then go to **Back → Sign** to see the same choice on car 10. You can also tap the sign on the LSE. Changing a service doesn't change your ride destination.
+
+| Chūō Special Rapid | Holiday Rapid |
+| --- | --- |
+| ![Blue and red lettering on a white blind](Captures/Fleet/201-chuo.jpg) | ![Green curtain with a mountain design](Captures/Fleet/201-holiday.jpg) |
+| ![Turquoise bench with a subtle weave](Captures/Fleet/201-blue.jpg) | ![Chocolate bench with a pale middle seat](Captures/Fleet/201-brown.jpg) |
+
+Choose **Inside**. Tap a bench or **Old seats** to find the middle of each group of seven. Use **Next room** to travel through the train and **Blue seats** to change back. In **Roof**, look for the two different kinds of arms that touch the wire. Only car 2 has a diamond frame.
+
+The [T101 formation](../Art/SOURCES.md#jnr-201-series-on-the-chūō-line) runs with ten cars, six powered, at up to 100 km/h. The train has 528 seats and space for 1,424 riders including standing passengers.
 
 ### Spin the ceiling fans
 
@@ -626,12 +716,12 @@ These are original interpretations adapted to one fictional line. The names belo
 | 8 | [E235 Yamanote](../Art/Fleet/E235.jpg) | Set 47, 11 cars, [converted trailer](#spot-the-odd-car-on-the-yamanote) and green handgrips | [JR East E235](https://www.jreast.co.jp/train/local/e235.html) |
 | 9 | [E233 Shonan](../Art/Fleet/E233.jpg) | [E-01, ten cars and two decks](#two-floors-on-the-starter-train) in rides and four cars in the company | [JR East E233](https://www.jreast.co.jp/train/local/e233.html) |
 | 10 | [E259 Narita](../Art/Fleet/E259.jpg) | Six-car Ne008 with red roof panels, a raised cab and [luggage racks](#pack-for-the-airport) | [E259 photo](https://commons.wikimedia.org/wiki/File:Series-E259_NE018.jpg) |
-| 11 | [KiHa 40 Local](../Art/Fleet/KiHa40.jpg) | Central cab door, exposed jumper hoses and low diesel motor note | [KiHa 40 photo](https://commons.wikimedia.org/wiki/File:JRE-Kiha40-1005.jpg) |
+| 11 | [KiHa 40 Local](../Art/Fleet/KiHa40.jpg) | Two 2000-series diesels, four cabs, 132 seats and a [ticket printer](#print-a-ticket-on-the-kiha-40) | [KiHa 40 photo](https://commons.wikimedia.org/wiki/File:JRE-Kiha40-1005.jpg) |
 | 12 | [285 Sunrise](../Art/Fleet/285.jpg) | Seven cars, staggered rooms, folded bedding, twin bunks and [a 12-stop tour](#a-night-on-the-sunrise) | [285 photo](https://commons.wikimedia.org/wiki/File:Series285-0_I2.jpg) |
 
 ### Expanded roster
 
-The six tabs now hold 59 trains, including the existing KiHa 40 in City & local. Numbers in the first column are stable save IDs. Click a name for a rendered preview.
+The six tabs now hold 60 trains, including the existing KiHa 40 in City & local. Numbers in the first column are stable save IDs. Click a name for a rendered preview.
 
 | ID | Shinkansen | Detail |
 | ---: | --- | --- |
@@ -672,12 +762,13 @@ The cast numbers and fittings take cues from [preserved engines at Kyoto](https:
 | ID | City & local | Detail |
 | ---: | --- | --- |
 | 27 | [JNR 103 Series](../Art/Fleet/103.jpg) | [Yamanote 70](#spin-the-ceiling-fans), ten cars, farewell board, split panes and working ceiling fans |
-| 28 | [JNR 201 Series](../Art/Fleet/201.jpg) | Orange face with black mask |
-| 29 | [JR 205 Series](../Art/Fleet/205.jpg) | Steel sides and green belt |
-| 30 | [Tokyo Metro 1000 Ginza](../Art/Fleet/G1000.jpg) | Yellow three-door cars, offset escape door and twin upper lamps |
-| 31 | [Osaka Metro 400](../Art/Fleet/OM400.jpg) | Octagonal rim and four corner light arrays |
+| 28 | [JNR 201 Series](../Art/Fleet/201.jpg) | [Chūō T101](#change-the-sign-and-seats), ten cars, five rolling signs and two seat fabrics |
+| 29 | [JR 205 Series](../Art/Fleet/205.jpg) | [Yamanote 25](#make-standing-room), eleven cars, steel ribs, six doors and folding benches in car 10 |
+| 30 | [Tokyo Metro 1000 Ginza](../Art/Fleet/G1000.jpg) | [Set 08](#light-up-the-ginza-line), twin headlamps, brick upholstery, three doors per side |
+| 31 | [Osaka Metro 400](../Art/Fleet/OM400.jpg) | [Set 02](#choose-a-seat-in-osaka), four corner light clusters, color-coded doors and 18 individual seats in car 4 |
 | 54 | [E233-0 Chuo Rapid](../Art/Fleet/Chuo.jpg) | T1 · Twelve cars, twin LCDs, sliding double doors and [180 turning seats](#turn-the-chuo-seats) |
 | 56 | [323 Series Osaka Loop](../Art/Fleet/323.jpg) | LS01 · Three pairs of [sliding doors](#open-the-osaka-loop-doors) per side and an open layout in car 8 |
+| 59 | [Tokyo Metro Ginza Retro](../Art/Fleet/G1140.jpg) | [Set 40](#light-up-the-ginza-line), single headlight, wood interior and switchable wall lamps |
 
 Compare the [Chuo line photo collection](https://commons.wikimedia.org/wiki/Category:JNR_201_(Ch%C5%AB%C5%8D_Rapid_Line)), [Ginza Line](https://travel.watch.impress.co.jp/docs/news/1605748.html) and [Osaka 400 front](https://www.asahi.com/ajw/articles/14796357).
 
@@ -710,10 +801,10 @@ These join the existing 285 Sunrise Express. The [Japan National Tourism Organiz
 
 | ID | Freight | Detail |
 | ---: | --- | --- |
-| 44 | [EF210 Momotaro](../Art/Fleet/EF210.jpg) | Blue body, vents and dual collectors |
+| 44 | [EF210 Momotaro](../Art/Fleet/EF210.jpg) | Twin cabs on a six-axle engine, twelve Koki 107s and [60 short boxes](#try-the-shorter-boxes) |
 | 45 | [EH500 Kintaro](../Art/Fleet/EH500.jpg) | Red twin section and eight axles |
 | 46 | [DD51 Diesel Locomotive](../Art/Fleet/DD51.jpg) | Center cab, twin hoods and handrails |
-| 47 | [M250 Super Rail Cargo](../Art/Fleet/M250.jpg) | Sloping power car with integrated container space |
+| 47 | [M250 Super Rail Cargo](../Art/Fleet/M250.jpg) | 16 cars, 28 removable containers and a [working crane](#move-a-container) |
 
 On a [company freight service](Captures/CargoUI.png), waiting goods and shipments use tonnes. The two towns generate goods independently of passengers. A shipment pays ¥950 per tonne upon arrival. The fare buttons affect passenger services only. A heavier load increases moving mass. **Crew seat** looks out from the engine. Containers remain on the wagons as the load counter changes. References include [Japan's transport ministry](https://www.mlit.go.jp/tetudo/tetudo_tk2_000022.html), the [JR Freight overview](https://www.carecprogram.org/uploads/2015-RWG-Meeting-P15_-JR-Freight_KNishimura_EN.pdf#page=16) and [DD51 photos](https://www.kanorail.com/DD51/DD51.htm).
 

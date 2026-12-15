@@ -17,6 +17,7 @@ std::string_view strokes(char c){
         case '8':return "1506091A5A6966551504011050616455";
         case '9':return "01104062695A1A0906155566";
         case 'B':return "000A4A69664505/054563615000";
+        case 'c':return "6556160501105061";
         case 'C':return "685A2A0901105062";
         case 'D':return "000A4A68624000";
         case 'E':return "6A0A0060/0555";

@@ -115,14 +115,19 @@ void Motion::advance(const Spec& s,const Controls& input,double dt,int direction
     if(speed>0) open=false;
     door=std::clamp(door+dt*(open?1.35:-1.35),0.,1.);
     if(door>0 || open) {acceleration=0;return;}
-    const double mass=1000.*(s.type().tonnes*s.cars+std::max(0.,freightTonnes))+8000, grade=track(position,line).forward.z*direction;
+    const double mass=1000.*(s.tareTonnes()+std::max(0.,freightTonnes)), grade=track(position,line).forward.z*direction;
     const double resistance=mass*9.81*(.00165+grade)+mass*.00013*speed+4.7*speed*speed;
     // Short journeys compress the run-up and braking zones. Keep real
     // metres, seconds, wheel speeds and traction limits at the rail.
     const bool quick=line&&line->shortRide;
     const bool express=quick&&!s.conventional();
-    const double force=s.type().forceKN*1000.*s.cars*(express?1.35:1.);
-    const double powerW=s.type().powerKW*1000.*s.cars*(express?3.25:quick?1.24:1.);
+    // Starting effort on the four M250 motors is a gameplay estimate.
+    // Full runs reach the rated 168 kN at about 75 km/h. Short rides
+    // give heavy freight a longer power band to fit the run-up.
+    const bool heavy=s.momotaro() || s.railCargo();
+    const double startKN=s.momotaro()?294.:s.railCargo()?289.:s.type().forceKN*s.cars;
+    const double force=startKN*1000.*(express || (quick && heavy)?1.35:1.);
+    const double powerW=s.installedKW()*1000.*(express?3.25:quick?(heavy?2.76:1.24):1.);
     const double traction=std::min({mass*9.81*.16,force,powerW/std::max(1.,speed)});
     const double distance=direction>0?end-position:position;
     const double cap=s.speedKmh/3.6;
@@ -215,8 +220,8 @@ void Journey::change(View target){
     deck=target==View::Seat && hasDecks?(deck+1)%3:0;
     view=target;assist=0;yaw=0;tilt=0;
     if(target==View::Seat){yaw=train.freight()?.786:1.31;tilt=-.025;}
-    if(target==View::Driver)tilt=train.steam()?-.172:train.suburban()||train.metro()?-.186:
-        train.series==Series::JR205?-.184:
+    if(target==View::Driver)tilt=train.steam()?-.172:train.metro()?-.212:train.suburban()?-.186:
+        train.series==Series::JR205 || train.kihaPair()?-.184:
         train.loft()?-.204:train.powerDesk() || train.expressDesk()?-.154:
         train.series==Series::KiHa40||train.series==Series::JNR103||train.series==Series::JNR201?-.157:
         train.category()==Group::Local?-.117:-.092;
@@ -413,11 +418,13 @@ V driverEye(const Spec& train,bool rear,bool outing){
            train.conventional()?.56:.22,3.092+train.cabRise()};
     // Sit directly behind the left screen and the single controller.
     if(train.suburban())return {eye.x-.072,.734*train.halfWidth()/1.65,3.096};
+    if(train.kihaPair())return {-train.nose()+.131,.797,3.011};
+    if(train.metroSet())return {-train.nose()+.043,.728*train.halfWidth()/1.65,3.057};
     if(train.metro())return {eye.x+.094,.728*train.halfWidth()/1.65,3.103};
     // In the long commuter sets the partition is a real wall just
     // behind the driver. Keep the eye on the cab side of that wall.
     if(train.jnrLocal())eye.x=-train.nose()+.043;
-    if(train.series==Series::JR205)return {eye.x+.072,.747*train.halfWidth()/1.65,3.067};
+    if(train.series==Series::JR205)return {eye.x+(train.yate25()?-.02:.072),.747*train.halfWidth()/1.65,3.067};
     // A forward driving posture opens the sight line past the desk.
     if(outing && train.commuter() && !train.jnrLocal()){
         // Leave the whole dial above the phone controls in a deep

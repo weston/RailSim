@@ -50,7 +50,8 @@ bool collectorOn(const Spec& s,int i){
     if(s.kodama())return i==1 || i==6;
     if(s.nozomi500())return i==4 || i==12;
     if(kagayakiSet(s))return i==2 || i==6;
-    if(yamanote(s) || s.yate70())return i==2 || i==5 || i==8;
+    if(s.t101())return i==1 || i==4 || i==7;
+    if(yamanote(s) || s.yate70() || s.yate25())return i==2 || i==5 || i==8;
     if(shonan(s))return i==2 || i==6 || i==8;
     if(chuo(s))return i==1 || i==6 || i==9;
     if(grandHikariSet(s))return i==3 || i==5 || i==11 || i==13;
@@ -449,8 +450,12 @@ void roofEquipment(Model& m,const Spec& s,Car role,double h,bool collector,Model
     if(s.jnrLocal()){
         car=role==Car::Lead?0:role==Car::Tail?s.cars-1:car;
         kokuden::roof(m,s,car);
-        if(collector && collectorOn(s,car))
-            diamondArm(separate?*separate:m,{-s.length(car)+2.432,0,h+.024},false);
+        if(collector && collectorOn(s,car)){
+            Model& arm=separate?*separate:m;
+            const double d=s.t101()?2.403:s.length(car)-2.432;
+            if(s.t101() && car!=1)singleArm(arm,{-d,0,h+.024},1,false);
+            else diamondArm(arm,{-d,0,h+.024},false);
+        }
         return;
     }
     if(s.eastI()){

@@ -49,7 +49,7 @@ enum class Car { Lead, Coach, Tail };
 // Indexed in assembly order. Single controls are combined handles or a
 // steam regulator. Two-control cabs have power first and brake second.
 inline int controllerCount(const Spec& s,Car role){
-    if(role==Car::Coach || (role==Car::Tail && s.nanatsu()))return 0;
+    if(role==Car::Coach || (role==Car::Tail && (s.koki() || s.nanatsu())))return 0;
     if(s.twinLevers())return 2;
     if(s.powerDesk() || s.expressDesk())return 1;
     return (s.suburban() || s.metro() || (s.steam() && role==Car::Lead))?1:0;
@@ -65,7 +65,7 @@ using Seating=std::vector<SeatLocation>;
 // locomotive leads in either direction. Use a brake deck or observation
 // saloon in place of the return cab and its moving gauge.
 inline bool drivingCab(const Spec& s,Car role,bool oneWay){
-    if(s.nanatsu())return role==Car::Lead;
+    if(s.koki() || s.nanatsu())return role==Car::Lead;
     return role==Car::Lead || (role==Car::Tail && (!oneWay || !s.locomotive() || s.series==Series::M250));
 }
 // Paired leaves share two transforms on a commuter car. Single sliding
@@ -99,9 +99,18 @@ inline int doorGroups(const Spec& s,Car role,int car=1){
     if(s.locomotive())return role==Car::Lead?1:0;
     return hasDecks(s,role,car) || rearEntry(s,role==Car::Coach?0.:s.nose())?2:1;
 }
-inline int localEntries(const Spec& s,int car=1){return suburbanGreen(s,car)?2:s.series==Series::Ginza || s.osakaLoop()?3:4;}
+inline int localEntries(const Spec& s,int car=1){return s.sixDoor(car)?6:suburbanGreen(s,car)?2:s.bodySeries()==Series::Ginza || s.osakaLoop()?3:4;}
 // A positive distance from the cab end, before reversing the tail car.
 inline double localEntry(const Spec& s,Car role,int i,int car=1){
+    if(s.osaka400()){
+        const double first=role==Car::Coach?2.344:-s.door();
+        return first+(18.-2.*2.344)*(i/3.);
+    }
+    if(s.ginzaSet()){
+        const double lead=role==Car::Coach?2.93:-s.door();
+        return std::lerp(lead,s.length(role==Car::Coach?1:0)-2.93,.5*i);
+    }
+    if(s.sixDoor(car))return 1.75+3.2*i;
     if(s.jnrLocal()){
         if(!i && role!=Car::Coach)return -s.door();
         return s.length(role==Car::Coach?1:0)-2.61-4.76*(3-i);
@@ -120,6 +129,11 @@ inline double localEntry(const Spec& s,Car role,int i,int car=1){
 }
 // Door centres in the finished car, after turning the last cab around.
 inline double entryCenter(const Spec& s,Car role,int i,int car=1){
+    if(s.kihaPair()){
+        const double pocket=-s.length()-s.door();
+        // The outer end includes 25 cm from the face to the coupler.
+        return role==Car::Tail?(i?pocket:s.door()+.25):(i?pocket-.25:s.door());
+    }
     if(s.nanatsu()){
         if(role==Car::Lead)return s.door();
         return role==Car::Tail?-1.007:aftOnly(s,car)?-18.963:-1.037;
@@ -248,6 +262,7 @@ struct CarBuild {
     Model* sash=nullptr;
     bool separateInterior=false;
     bool steerTrucks=false;
+    bool separateFreight=false;
 };
 // The two coach variants share their seats and running gear. Equipment
 // above freight cabs is part of those locomotives and uses its own mounts.
@@ -368,6 +383,8 @@ Model buildFixture(Fixture part);
 inline constexpr double tieSpacing=.64;
 // Distance between axle centres. Fixed and rotating parts must agree.
 inline double bogiePitch(const Spec& s,int car=0){
+    if(s.ginzaSet())return 2.;
+    if(s.kihaPair() || s.railCargo())return 2.1;
     if(s.yate70() && s.localMotor(car))return 2.3;
     if(s.nanatsu())return 2.1;
     if(s.articulated() || s.kintetsu())return 2.2;
@@ -385,13 +402,15 @@ inline V doorPosition(const Spec& s,double fraction,int group=0,Car role=Car::Le
     if(aftOnly(s,car))group=1;
     double t=std::clamp(fraction,0.,1.);
     // These leaves run in the wall, inboard of the fixed pocket lights.
-    if(s.jnrLocal())return {(group?.669:-.669)*t*t*(3.-2.*t),0.,0.};
+    if(s.kihaPair())return {(group?1.025:-1.025)*t*t*(3.-2.*t),0.,0.};
+    if(s.metroSet() || s.jnrLocal())return {(group?.669:-.669)*t*t*(3.-2.*t),0.,0.};
     if(pairedDoors(s,car)){
         // Unseat first, slide into pockets behind the body, and ease
         // to a stop. Negative travel is toward the rear of the train.
         double v=std::max(0.,(t-.096)/.904);
         return {(group?.669:-.669)*v*v*(3.-2.*v),-.098*std::min(1.,t/.096),0};
     }
+    if(s.koki() || s.railCargo())return {s.door()-.796*t,.112*std::min(t*7.,1.),0.};
     if(s.locomotive() && (!s.nanatsu() || role==Car::Lead))return {s.door()-1.33*t,.103*std::min(t*7.,1.),0};
     // Unseat a flush single door before sliding it outside the fluted
     // body. The control trailer opens toward its saloon too.

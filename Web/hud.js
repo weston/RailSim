@@ -74,6 +74,7 @@ const paths = {
   tracks: 'M8 3 5 21M16 3l3 18M5 6h14M4 12h16M3 18h18',
   couple: 'M2 5h3q4 0 5 10H2m20-10h-3q-4 0-5 10h8M3 19h18M2 10h5m10 0h5m-7 4h-6',
   piston: 'M5 3h14v8H5zM5 6h14M9 11v5a3 3 0 1 0 6 0v-5m-3 5v.2',
+  crane: 'M2 21V5h20v16M1 21h3m16 0h3M8 5V3h8v2M10 5v7m4-7v7M6 12h12v6H6zM9 14v2m3-2v2m3-2v2',
   map: 'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16M15 5v16',
   info: 'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0ZM12 11v5m0-9v.5',
 };

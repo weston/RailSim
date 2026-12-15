@@ -2,6 +2,31 @@
 
 namespace rail::desk {
 namespace {
+// The glass partition on a subway cab sits very close to the operator.
+// Use a short adjustable seat, with its headrest just ahead of the wall.
+void operatorSeat(Model& m,const Spec& s){
+    auto p=[&](double x,double y,double z){return V{x-s.nose(),meterOffset(s)+y,z};};
+    m.box(Rubber,p(.314,0,1.27),{.399,.432,.048});
+    for(int k:{-1,1}){
+        m.box(Silver,p(.316,k*.153,1.303),{.373,.036,.024});
+        for(double x:{.154,.478})m.tube(Iron,p(x,k*.153,1.308),p(x,k*.153,1.323),.017,6);
+    }
+    m.tube(Iron,p(.316,0,1.304),p(.316,0,1.517),.094,16);
+    m.tube(Alloy,p(.316,0,1.507),p(.316,0,1.708),.06,16);
+    m.box(Seal,p(.313,0,1.701),{.348,.412,.039});
+    m.tube(Silver,p(.326,.163,1.684),p(.444,.337,1.63),.012,9);
+    m.tube(Rubber,p(.429,.321,1.632),p(.473,.384,1.608),.023,9);
+    upholster(m,CabSlate,p(.338,0,1.787),{.237,.31,.082},{.052,.069,.064});
+    upholster(m,Seal,p(.066,0,2.091),{.062,.317,.352},{.038,.066,.052});
+    upholster(m,CabSlate,p(.12,0,2.102),{.07,.292,.318},{.05,.078,.081});
+    upholster(m,CabSlate,p(.074,0,2.554),{.078,.236,.102},{.051,.068,.059});
+    for(int k:{-1,1}){
+        m.tube(Alloy,p(.066,.143*k,2.4),p(.066,.143*k,2.493),.014,10);
+        m.beam(Iron,p(.136,.29*k,1.753),p(.23,.317*k,1.97),.045,.046);
+        upholster(m,Seal,p(.301,.316*k,1.982),{.171,.051,.033},{.027,.028,.018},false);
+    }
+}
+
 void gooseneck(Model& m,V at){
     m.tube(Silver,at,at+V{0,0,.017},.038,14);
     V prev=at;
@@ -72,7 +97,8 @@ void ginza(Model& m,V face){
 }
 
 void metro(Model& m,const Spec& spec){
-    bool tokyo=spec.series==Series::Ginza;
+    if(spec.metroSet())operatorSeat(m,spec);
+    bool tokyo=spec.bodySeries()==Series::Ginza;
     V face{-spec.nose()+.937,meterOffset(spec),2.736+deskRise(spec)};
     const Surface enamel=tokyo?CabGreen:Seal;
     roundSpeedometer(m,spec,face);

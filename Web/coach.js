@@ -258,6 +258,9 @@ export function coachBatches(train, build, manufacturing, shared) {
       copy = material.clone();
       copy.onBeforeCompile = material.onBeforeCompile;
       copy.customProgramCacheKey = material.customProgramCacheKey;
+      // Material.clone deep-copies userData. The repeated coaches
+      // need the same live cloth setting as the cab car's shader.
+      if (material.userData.originalFabric) copy.userData.originalFabric = material.userData.originalFabric;
       palette.set(material, copy);
     }
     return copy;
@@ -341,6 +344,18 @@ export function coachBatches(train, build, manufacturing, shared) {
   }
   return {
     piece,
+    cargo(car, index, body) {
+      // Reuse the steel box across the formation. Keep the local pose
+      // separate for each bay, including the two on each low trailer.
+      return car.bays.map((x, slot) => {
+        const node = piece(car.cargo[slot], index, body);
+        node.name = 'Container ' + index + '-' + slot;
+        node.position.set(x, 0, car.deck);
+        node.updateMatrix();
+        body.add(node);
+        return { node, x, deck: car.deck, car: index, slot };
+      });
+    },
     parts(car, index, body) {
       const { start = 0, end = 0 } = car.rods ?? {};
       const bones = end && motion(car.parts.slice(start, end), body);

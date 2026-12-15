@@ -36,6 +36,10 @@ static void checkMesh(const Model& m){
 #include "MizukazeTests.h"
 #include "SevenStarsTests.h"
 #include "KokudenTests.h"
+#include "MetroTests.h"
+#include "KihaTests.h"
+#include "ParcelTests.h"
+#include "KokiTests.h"
 #include "CompanyTests.h"
 #include "SceneryTests.h"
 static void checkShortRides(){
@@ -49,8 +53,9 @@ static void checkShortRides(){
     for(int i=0;i<fleetSize;++i){
         auto s=ridePreset(Series(i));
         auto batch=preset(Series(i));
-        if(s.conventional() && !citySet(s) && !s.takasaki() && !ls01(s) && !s.seto() &&
-           !s.fittedExpress() && !s.nanatsu() && !s.jnrLocal())assert(s==batch);
+        if(s.kihaPair())assert(s.cars==batch.cars && estimate(s).capacity==192 && !valid(s));
+        else if(s.conventional() && !citySet(s) && !s.takasaki() && !ls01(s) && !s.seto() &&
+           !s.fittedExpress() && !s.nanatsu() && !s.jnrLocal() && !s.metroSet() && !s.railCargo() && !s.koki())assert(s==batch);
         else {
             assert(s.cars>=6 && s.cars<=16 && s.cars>batch.cars);
             if(s.shima())assert(estimate(s).capacity==138);
@@ -269,6 +274,7 @@ static void checkGangways(){
         if(s.freight())continue;
         for(Car role:{Car::Lead,Car::Coach,Car::Tail}){
             if(s.locomotive() && role==Car::Lead)continue;
+            if(s.cars==2 && role==Car::Coach)continue;
             const auto shell=buildCar(s,role,{.oneWay=true});
             // The LSE cab and air conditioners sit above the gangway roof.
             double h=s.lse()?lse::arch:shellHeight(s,role);
@@ -413,7 +419,7 @@ static void checkInstruments(){
         // Each lower or raised instrument panel takes its needle with it.
         assert((center*(1./192.)-speedDial(spec)-V{.006,0,0}).norm()<.0001);
     }
-    for(auto type:{Series::E233,Series::E235,Series::Ginza,Series::Osaka}){
+    for(auto type:{Series::E233,Series::E235,Series::Ginza,Series::GinzaRetro,Series::Osaka}){
         auto s=ridePreset(type);
         auto handle=masterHandle(s);
         checkMesh(handle);
@@ -485,7 +491,7 @@ static void checkInstruments(){
                 auto cab=buildCar(s,role,{.movingHandle=true});
                 auto total=cab.triangles();
                 int count=controllerCount(s,role);
-                assert(count==(s.nanatsu() && rear?0:pair?2:1));
+                assert(count==((s.nanatsu() || s.koki()) && rear?0:pair?2:1));
                 for(int j=0;j<count;j++){
                     const auto grip=masterHandle(s,j);
                     checkMesh(grip);
@@ -514,11 +520,23 @@ static void checkInstruments(){
                     if(!drivingCab(s,role,through))continue;
                     auto unit=buildCar(s,role,{.oneWay=through});
                     V center{};
+                    V secondCenter{};
+                    int second=0;
                     int n=0;
                     for(auto v:unit.meshes.at(Panel).vertices){
                         if(v.v*512.<=311 || std::abs(v.u*1024.-418.)>96)continue;
+                        if(s.momotaro() && v.x<-9.1){
+                            secondCenter=secondCenter+V{v.x,v.y,v.z};
+                            second++;
+                            continue;
+                        }
                         center=center+V{v.x,v.y,v.z};
                         n++;
+                    }
+                    if(s.momotaro()){
+                        assert(second==192);
+                        auto p=pointerPosition(s,0);
+                        assert((secondCenter*(1./second)-V{-18.2063-p.x,-p.y,p.z}).norm()<.0001);
                     }
                     assert(n==192);
                     assert((center*(1./n)-pointerPosition(s,0,rear)-V{rear?-.0063:.0063,0,0}).norm()<.0001);
@@ -1113,6 +1131,11 @@ int main(){
     checkMizukaze();
     checkSevenStars();
     checkKokuden();
+    checkGinza();
+    checkOsaka400();
+    checkKiha();
+    checkParcels();
+    checkKoki();
     checkInstruments();
     checkCabSightlines();
     checkCorridor();

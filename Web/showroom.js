@@ -1,6 +1,6 @@
 import { musicBox } from './piano.js';
 import { cameraInput } from './lens.js';
-import { roll } from './headboard.js';
+import { chuoRoll, roll as hakoneRoll } from './headboard.js';
 import { displayTrack } from './showroom-stage.js';
 import { releaseAir, lockCoupler } from './morioka.js';
 import { openChime, closeChime } from './commuter.js';
@@ -52,9 +52,17 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
     stage = displayTrack(canvas, core, models.indexOf(model), model, route, invalidate);
     const { length, body, nose, steam, tour, engine } = stage;
     const { arms } = stage;
+    const { boxes } = stage;
+    let yard;
+    if (boxes.length)
+      frame.insertAdjacentHTML(
+        'beforeend',
+        `<div class="rr-tours rr-yard">${action('yard', 'Crane', 'crane', 'Crane')}${action('hoist', 'Unload', 'up', 'Unload')}${action('nextbox', 'Next box', 'right', 'Next')}</div>`,
+      );
     const seats = tour?.motion;
     if (stage.keyboard) piano = musicBox(stage.keyboard, effect, () => pianoButton(aisle?.stop));
-    const curtain = model.code === 'LSE';
+    const curtain = model.code === 'LSE' || tour?.cloth;
+    const roll = tour?.cloth ? chuoRoll : hakoneRoll;
     let notice = 0,
       selectedSign = 0;
     const joining = ['E5', 'H5', 'E6'].includes(model.code);
@@ -81,22 +89,28 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       for (const hand of hands) hand.hidden = true;
     }
     if (tour) {
-      const cafe = tour.fans
-        ? action('fans', 'Fans', 'fan', 'Fans')
-        : tour.balcony
-          ? action('balcony', 'Deck', 'doors', 'Deck')
-          : piano
-            ? action('piano', 'Piano', 'piano', 'Piano') +
-              (tour.beds ? action('beds', 'Beds', 'bed', 'Beds') : '')
-            : tour.ocean
-              ? action('ocean', 'Premium', 'coach', 'Premium')
-              : tour.skylight
-                ? action('sky', 'Sky window', 'sun', 'Sky window')
-                : curtain
-                  ? action('mark', 'Sign', 'rail', 'Sign')
-                  : tour.cafe
-                    ? action('cafe', 'Café', 'dining', 'Café')
-                    : '';
+      const cafe = tour.windowSeats
+        ? action('sit', 'Car 4', 'coach', 'Car 4')
+        : tour.lamps
+          ? action('lamps', 'Lamps', 'sun', 'Lamps')
+          : tour.tip
+            ? action('tip', 'Seats', 'coach', 'Seats')
+            : tour.fans
+              ? action('fans', 'Fans', 'fan', 'Fans')
+              : tour.balcony
+                ? action('balcony', 'Deck', 'doors', 'Deck')
+                : piano
+                  ? action('piano', 'Piano', 'piano', 'Piano') +
+                    (tour.beds ? action('beds', 'Beds', 'bed', 'Beds') : '')
+                  : tour.ocean
+                    ? action('ocean', 'Premium', 'coach', 'Premium')
+                    : tour.skylight
+                      ? action('sky', 'Sky window', 'sun', 'Sky window')
+                      : curtain
+                        ? action('mark', 'Sign', 'rail', 'Sign')
+                        : tour.cafe
+                          ? action('cafe', 'Café', 'dining', 'Café')
+                          : '';
       const jump =
         tour.green >= 0
           ? action('level', 'Green Car', 'double', 'Green Car') +
@@ -105,16 +119,14 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
             ? action('meter', 'Test dial', 'pilot')
             : seats
               ? action(seats.id, seats.title, seats.icon, seats.title)
-              : tour.doorTest
-                ? action('bell', 'Open doors', 'doors', 'Open doors')
-                : tour.rooms
+              : (tour.rooms
                   ? action('room', tour.next ?? 'Next room', 'right', tour.next ?? 'Next room')
-                  : '';
+                  : '') + (tour.doorTest ? action('bell', 'Open doors', 'doors', 'Open doors') : '');
       frame.insertAdjacentHTML(
         'beforeend',
         `<div class="rr-tours">${action('tour', tour.title, tour.icon, tour.title)}${tour.special ? action('special', 'Super Seat', 'coach', 'Super Seat') : ''}${tour.panorama ? action('panorama', 'Front row', 'coach', 'Front row') : ''}${jump}${
           tour.rollers ? action('blinds', 'Lower blinds', 'shade', '<span>Blinds</span>') : ''
-        }${cafe}${joining ? action('join', 'Join trains', 'couple', 'Join') : ''}</div>`,
+        }${cafe}${tour.cloth ? action('cloth', 'Old seats', 'coach', 'Old seats') : ''}${joining ? action('join', 'Join trains', 'couple', 'Join') : ''}</div>`,
       );
       if (engine) {
         const controls = frame.querySelector('.rr-engine');
@@ -184,6 +196,17 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       if (!dialog.open) return;
       const dt = Math.max(0.001, Math.min(0.055, (now - (last ?? now - 17)) / 1000));
       last = now;
+      if (yard && yard.time !== yard.target) {
+        const speed = reduce.matches ? 1 : dt / 3.92;
+        const before = yard.time;
+        yard.time += Math.max(-speed, Math.min(speed, yard.target - before));
+        if ((before < 0.158 && yard.time >= 0.158) || (before > 0.858 && yard.time <= 0.858))
+          effect?.(lockCoupler);
+        if (yard.time === yard.target) {
+          effect?.(releaseAir);
+          boxLabel();
+        }
+      }
       if (join && !join.paused) {
         const delta = reduce.matches ? join.duration : dt;
         join.time = Math.max(0, Math.min(join.duration, join.time + join.direction * delta));
@@ -219,13 +242,15 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         ? 1
         : tour?.balcony
           ? dt / 2.78
-          : tour?.ocean || tour?.beds
-            ? dt / 1.23
-            : tour?.rooms && tour.cafe
-              ? dt / 0.78
-              : !seats
-                ? 1
-                : dt / seats.duration;
+          : tour?.cloth || tour?.lamps
+            ? dt / 0.479
+            : tour?.ocean || tour?.beds || tour?.tip
+              ? dt / 1.23
+              : tour?.rooms && tour.cafe
+                ? dt / 0.78
+                : !seats
+                  ? 1
+                  : dt / seats.duration;
       motion += Math.max(-shift, Math.min(shift, Number(moved) - motion));
       const drop = reduce.matches ? 1 : dt / 0.97;
       roller += Math.max(-drop, Math.min(drop, Number(lowered) - roller));
@@ -254,10 +279,11 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         front: selection === 'front',
         wheels: selection === 'wheels',
         pistons: selection === 'pistons',
+        yard,
         arm: !!arm,
         inside,
         touring: selection === 'tour' || selection === 'meter',
-        room: selection === 'tour' && tour.rooms ? aisle.stop : null,
+        room: selection === 'tour' && tour.rooms && !doorway ? (aisle.chair ?? aisle.stop) : null,
         lounge: selection === 'tour' && (tour.panorama || tour.choices) ? aisle : null,
         doorway,
         recess: selection === 'tour' && aisle.recess ? aisle.curve : 0,
@@ -278,6 +304,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       }
       if (
         (join && !join.paused) ||
+        (yard && yard.time !== yard.target) ||
         revolving ||
         spinning ||
         fanRate > 0 ||
@@ -291,16 +318,23 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         invalidate();
     }
     function markSlider() {
-      const name = roll[Math.round(notice) % roll.length][1];
+      const [text, name] = roll[Math.round(notice) % roll.length];
       cursor.value = Math.round(notice) % roll.length;
       cursor.setAttribute('aria-valuetext', name);
-      cursor.nextElementSibling.textContent = name;
+      // The 201's long English service name fits the caption. Mirror
+      // the short text on the blind next to its slider.
+      cursor.nextElementSibling.textContent = tour.cloth ? (text.length > 4 ? 'Holiday' : text) : name;
+      if (tour.cloth)
+        frame.querySelector('.rr-caption span').textContent =
+          name + ' · Car ' + (view.x < -length / 2 ? model.rideCars : 1);
       cursor.parentElement.style.setProperty(
         '--speed',
         (100 * cursor.valueAsNumber) / (roll.length - 1) + '%',
       );
     }
     function position(selection, downstairs) {
+      if (selection === 'yard')
+        return [boxes[yard.i].center, 4.693, -1.425, 0.274, 24.86, boxes[yard.i].length < 5 ? 13.98 : 19.44];
       if (selection === 'mark') {
         const rear = view.x < -length / 2;
         return [rear ? 0.16 - length : -0.16, 1.579, rear ? Math.PI : 0, 0.169, 5.252, 3.491];
@@ -355,18 +389,41 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
     }
     function preset(id, downstairs = false) {
       const repeat = selection === id;
+      const loading = id === 'yard';
+      if (boxes.length) {
+        command('hoist').hidden = command('nextbox').hidden = !loading;
+        command('yard').setAttribute('aria-pressed', loading);
+        if (loading) {
+          const nearest = boxes.reduce(
+            (best, b, i) => (Math.abs(b.center - view.x) < Math.abs(boxes[best].center - view.x) ? i : best),
+            0,
+          );
+          yard = { i: nearest, time: 0, target: 0, off: new Set() };
+          door = 0;
+        } else yard = undefined;
+      }
       doorway = false;
       if (join) {
         join = undefined;
         frame.querySelector('.rr-caption h2').textContent = title;
       }
       if (curtain) {
+        command('mark').hidden = tour.cloth && id === 'tour';
+        if (tour.cloth) clothButton(id === 'tour');
         const b = command('mark'),
           label = id === 'mark' ? 'Next sign' : 'Sign';
         b.innerHTML = icon(id === 'mark' ? 'right' : 'rail') + label;
         b.setAttribute('aria-label', label);
       }
-      if ((tour?.rooms && tour.cafe) || tour?.privacy || tour?.balcony || tour?.beds) {
+      if (
+        (tour?.rooms && tour.cafe) ||
+        tour?.privacy ||
+        tour?.balcony ||
+        tour?.beds ||
+        tour?.tip ||
+        tour?.lamps ||
+        tour?.cloth
+      ) {
         moved = false;
         motion = 0;
       }
@@ -403,7 +460,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       frame.classList.toggle('joining', id === 'join');
       frame.classList.toggle('in-tour', touring || meter);
       frame.classList.toggle('has-bags', touring && aisle.mode === 'bags');
-      frame.classList.toggle('has-drinks', touring && aisle.mode === 'drinks');
+      frame.classList.toggle('has-drinks', touring && (aisle.mode === 'drinks' || aisle.mode === 'tickets'));
       if (arms.length) {
         arm = id === 'roof' && arms.find((item) => item.car === stage.carAt(view.x));
         frame.classList.toggle('has-arm', !!arm);
@@ -428,6 +485,9 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
           if (tour.skylight) skyButton(null);
           if (piano) pianoButton(null);
           if (tour.beds) bedButton(null);
+          if (tour.tip) tipButton(null);
+          if (tour.windowSeats) singleButton(null);
+          if (tour.lamps) lampsButton(touring);
           if (tour.fans) fanButton(null);
           if (tour.balcony) deckButton(null);
           if (tour.ocean) oceanButton(null);
@@ -483,7 +543,14 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
           jump.setAttribute('aria-label', title);
         }
       }
-      frame.classList.toggle('in-cab', inside || id === 'join' || section || id === 'mark');
+      frame.classList.toggle('in-cab', inside || id === 'join' || section || id === 'mark' || loading);
+      if (loading) {
+        cursor.setAttribute('aria-label', 'Choose a container');
+        cursor.max = boxes.length - 1;
+        boxLabel();
+        invalidate();
+        return;
+      }
       if (id === 'mark') {
         frame.querySelector('.rr-caption span').textContent =
           'Service sign · Car ' + (view.x < -length / 2 ? model.rideCars : 1);
@@ -565,6 +632,30 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       cursor.nextElementSibling.textContent = label;
       cursor.parentElement.style.setProperty('--speed', n / 10 + '%');
     }
+    function boxLabel() {
+      const label = 'Box ' + (yard.i + 1);
+      cursor.value = yard.i;
+      cursor.setAttribute('aria-valuetext', label + ' of ' + boxes.length);
+      cursor.nextElementSibling.textContent = label;
+      cursor.parentElement.style.setProperty('--speed', (100 * yard.i) / (boxes.length - 1) + '%');
+      const aboard = boxes.length - yard.off.size;
+      const where =
+        yard.target !== yard.time ? (yard.target ? 'Unloading' : 'Loading') : aboard + ' on board';
+      frame.querySelector('.rr-caption span').textContent = 'Car ' + (boxes[yard.i].car + 1) + ' · ' + where;
+      const name = yard.target ? 'Load' : 'Unload';
+      command('hoist').innerHTML = icon(yard.target ? 'down' : 'up') + name;
+      command('hoist').setAttribute('aria-label', name);
+    }
+    function selectBox(i) {
+      if (i === yard.i) return;
+      // Finish a transfer when jumping to a different wagon. No box
+      // should be left hanging in the air without the crane.
+      yard.i = i;
+      yard.time = yard.target = Number(yard.off.has(i));
+      view.x = boxes[i].center;
+      boxLabel();
+      invalidate();
+    }
     function playCycle(active) {
       revolving = active;
       const button = command('revolve');
@@ -638,6 +729,14 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       if (stop?.swivel) target.setAttribute('aria-pressed', moved);
       else target.removeAttribute('aria-pressed');
     }
+    function clothButton(visible) {
+      const target = command('cloth');
+      target.hidden = !visible;
+      const label = moved ? 'Blue seats' : 'Old seats';
+      target.innerHTML = icon('coach') + label;
+      target.setAttribute('aria-label', label);
+      target.setAttribute('aria-pressed', moved);
+    }
     function fanButton(stop) {
       if (!stop?.fan) {
         fanOn = false;
@@ -649,6 +748,47 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       target.setAttribute('aria-label', label);
       if (stop?.fan && !reduce.matches) target.setAttribute('aria-pressed', fanOn);
       else target.removeAttribute('aria-pressed');
+    }
+    function singleButton(stop) {
+      const here = stop?.single;
+      const seated = here && !!aisle.chair;
+      const b = command('sit'),
+        label = here ? (seated ? 'Stand up' : 'Sit down') : 'Car 4';
+      b.innerHTML = icon(seated ? 'up' : 'coach') + label;
+      b.setAttribute('aria-label', label);
+      if (here) b.setAttribute('aria-pressed', seated);
+      else b.removeAttribute('aria-pressed');
+      const next = command('room');
+      const text = seated ? 'Across' : 'Next room';
+      next.innerHTML = icon(seated ? 'return' : 'right') + text;
+      next.setAttribute('aria-label', text);
+    }
+    function sitAt(index) {
+      const chair = tour.windowSeats[index]?.room;
+      const room = chair ?? aisle.stop;
+      aisle.place = index;
+      aisle.chair = chair;
+      singleButton(aisle.stop);
+      roomCaption(room);
+      Object.assign(view, { x: room.x, z: room.eye, azimuth: room.yaw, elevation: room.tilt });
+      lens.reset();
+      invalidate();
+    }
+    function lampsButton(inside) {
+      const b = command('lamps');
+      const label = inside ? (moved ? 'Ceiling' : 'Side lamps') : 'Lamps';
+      b.innerHTML = icon('sun') + label;
+      b.setAttribute('aria-label', label);
+      if (inside) b.setAttribute('aria-pressed', moved);
+      else b.removeAttribute('aria-pressed');
+    }
+    function tipButton(stop) {
+      const b = command('tip');
+      const label = stop?.tip ? (moved ? 'Seats out' : 'Fold away') : 'Seats';
+      b.innerHTML = icon(stop?.tip ? (moved ? 'up' : 'down') : 'coach') + label;
+      b.setAttribute('aria-label', label);
+      if (stop?.tip) b.setAttribute('aria-pressed', moved);
+      else b.removeAttribute('aria-pressed');
     }
     function bedButton(stop) {
       const target = command('beds');
@@ -690,8 +830,17 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       if (tour.rooms) {
         const index = Math.round(((tour.count - 1) * cursor.valueAsNumber) / 1000);
         const stop = tour.rooms[index];
-        if (aisle.stop === stop) return;
+        if (aisle.stop === stop && !doorway) return;
+        if (doorway) {
+          doorway = open = false;
+          door = 0;
+          doorButton();
+        }
         aisle.stop = stop;
+        if (tour.windowSeats) {
+          aisle.chair = null;
+          singleButton(stop);
+        }
         if (tour.cafe) {
           moved = false;
           motion = 0;
@@ -704,6 +853,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         }
         if (piano) pianoButton(stop);
         if (tour.fans) fanButton(stop);
+        if (tour.tip) tipButton(stop);
         if (tour.beds) {
           moved = false;
           motion = 0;
@@ -741,7 +891,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       const row = aisle.lateral ? Math.round((count - 1) * t) : Math.min(count - 1, Math.floor(count * t));
       if (tour.choices && aisle.hasMotion && aisle.item !== row) {
         aisle.item = row;
-        if (tour.vending) tour.choices.fill(false);
+        if (tour.vending || tour.printer) tour.choices.fill(false);
         moved = tour.choices[row];
         motion = Number(moved);
         updateMotion();
@@ -761,6 +911,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       );
     }
     cursor.oninput = () => {
+      if (yard) return selectBox(cursor.valueAsNumber);
       if (selection === 'mark') {
         selectedSign = notice = cursor.valueAsNumber;
         markSlider();
@@ -817,13 +968,22 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       const title = moved
         ? seats.back
         : seats.labels
-          ? 'Get ' + seats.labels[aisle.item ?? 0].toLowerCase()
+          ? tour.printer
+            ? 'Print ' + seats.labels[aisle.item ?? 0]
+            : 'Get ' + seats.labels[aisle.item ?? 0].toLowerCase()
           : seats.title;
       button.innerHTML = icon(seats.icon) + title;
       button.setAttribute('aria-label', title);
     }
     function actionFor(id) {
-      if (id === 'revolve' && selection === 'pistons') playCycle(!revolving);
+      if (id === 'yard' && yard) preset('side');
+      else if (id === 'hoist' && yard) {
+        yard.target = 1 - yard.target;
+        if (yard.target) yard.off.add(yard.i);
+        else yard.off.delete(yard.i);
+        boxLabel();
+      } else if (id === 'nextbox' && yard) selectBox((yard.i + 1) % boxes.length);
+      else if (id === 'revolve' && selection === 'pistons') playCycle(!revolving);
       else if (id === 'pistons' && selection === 'pistons') preset('front');
       else if (id === 'couple' && join) {
         join.paused = !join.paused;
@@ -850,7 +1010,14 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       } else if (id === 'partner' && arm) {
         view.x = stage.carCenter(partner.car);
         preset('roof');
+      } else if (id === 'sit') {
+        if (selection === 'tour' && aisle.stop?.single) sitAt(aisle.chair ? undefined : aisle.stop.place);
+        else {
+          view.x = stage.carCenter(3);
+          preset('tour', true);
+        }
       } else if (id === 'room' && selection === 'tour') {
+        if (aisle.chair) return sitAt(aisle.place ^ 1);
         const index = (tour.rooms.indexOf(aisle.stop) + 1) % tour.count;
         cursor.value = Math.round((1000 * index) / (tour.count - 1));
         updateTour();
@@ -888,6 +1055,10 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
           view.x = stage.carCenter(9);
           preset('tour', true);
         }
+      } else if (id === 'cloth' && selection === 'tour') {
+        moved = !moved;
+        clothButton(true);
+        invalidate();
       } else if (id === 'fans') {
         if (selection === 'tour' && aisle.stop.fan) {
           if (reduce.matches) fanAngle += Math.PI / 3;
@@ -896,6 +1067,24 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
           invalidate();
         } else {
           view.x = stage.carCenter(tour.rooms.find((r) => r.fan).car);
+          preset('tour', true);
+        }
+      } else if (id === 'lamps') {
+        if (selection === 'tour') {
+          moved = !moved;
+          lampsButton(true);
+          invalidate();
+        } else {
+          view.x = stage.carCenter(tour.rooms.find((r) => r.bulb).car);
+          preset('tour', true);
+        }
+      } else if (id === 'tip') {
+        if (selection === 'tour' && aisle.stop?.tip) {
+          moved = !moved;
+          tipButton(aisle.stop);
+          invalidate();
+        } else {
+          view.x = stage.carCenter(tour.rooms.find((r) => r.tip).car);
           preset('tour', true);
         }
       } else if (id === 'beds') {
@@ -985,24 +1174,44 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
     };
     canvas.addEventListener('pointerdown', lens.start);
     function release(event) {
+      if (!lens.release(event)) return;
+      if (yard) {
+        const tap = stage.boxAt(event.clientX, event.clientY);
+        if (tap === yard.i) actionFor('hoist');
+        else if (tap >= 0) selectBox(tap);
+        return;
+      }
       if (
-        !lens.release(event) ||
+        curtain &&
+        ['front', 'rear', 'mark'].includes(selection) &&
+        stage.signAt(event.clientX, event.clientY)
+      )
+        return actionFor('mark');
+      if (
         selection !== 'tour' ||
         (aisle.item === undefined &&
           !tour.desk &&
+          !aisle.stop?.single &&
+          !tour.lamps &&
+          !tour.cloth &&
           !tour.privacy &&
           !aisle.stop?.sky &&
           !aisle.stop?.swivel &&
           !aisle.stop?.deck &&
           !aisle.stop?.beds &&
+          !aisle.stop?.tip &&
           !aisle.stop?.fan &&
           !aisle.stop?.keys)
       )
         return;
       const index = stage.itemAt(event.clientX, event.clientY);
       if (index === undefined) return;
+      if (aisle.stop?.single) return sitAt(index);
+      if (tour.lamps && index === 'lamps') return actionFor('lamps');
+      if (tour.cloth && index === 'cloth') return actionFor('cloth');
       if (aisle.stop?.deck) return actionFor('balcony');
       if (aisle.stop?.beds && index === 'beds') return actionFor('beds');
+      if (aisle.stop?.tip && index === 'tip') return actionFor('tip');
       if (aisle.stop?.fan && index === 'fans') return actionFor('fans');
       if (aisle.stop?.keys) return piano.tap(index);
       if (aisle.stop?.sky) return actionFor('sky');

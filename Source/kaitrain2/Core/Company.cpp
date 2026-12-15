@@ -33,11 +33,16 @@ Estimate estimate(const Spec& s){
     else if(s.spacia())capacity=20+35+2*56+22+23;
     else if(s.hinotori())capacity=21*2+52*3+40+48+41;
     else if(s.shima())capacity=27+28+26+30+27; // Café chairs are shared.
-    else if(s.yate70())capacity=2*136+8*144;
+    else if(s.kihaPair())capacity=2*96;
+    else if(s.osaka400())capacity=2*125+3*139+140;
+    else if(s.ginzaSet())capacity=2*93+4*106;
+    else if(s.jnrLocal())capacity=2*136+8*144+(s.yate25()?154:0);
     else if(ls01(s))capacity=1197;
     else if(yamanote(s))capacity=142*2+160*9;
     else if(shonan(s))capacity=135*2+161*2+160*4+90*2;
     else if(chuo(s))capacity=142*2+160*7+155+86+94;
+    else if(s.momotaro())capacity=(s.cars-1)*5*5;
+    else if(s.railCargo())capacity=322; // 28 loaded units at 11.5 t gross
     else if(s.freight())capacity=(s.cars-1)*(s.series==Series::EH500?38:30)+(s.series==Series::M250?16:0);
     else if(s.takasaki())capacity=2*80+4*88;
     else if(s.steam())capacity=(s.cars-1)*52;

@@ -293,19 +293,33 @@ void vintageDesk(Model& m,const Spec& spec){
     bool early=type==Series::JNR103;
     double x=-spec.nose(),y=meterOffset(spec);
     Surface paint=early?Seal:type==Series::JNR201?Iron:CabGreen;
-    m.box(paint,{x+1.203,0,2.683},{.388,2.68,.421});
-    m.box(paint,{x+1.102,0,2.458},{.779,2.697,.106});
-    m.box(Rubber,{x+.727,0,2.466},{.047,2.714,.081});
-    vintageStands(m,spec,paint);
+    if(spec.kihaPair()){
+        // Compact desk to the left of the centre gangway. The gauges,
+        // brake stand and speed needle use the active cab pivots.
+        m.box(paint,{x+1.203,.784,2.681},{.381,1.414,.419});
+        m.box(paint,{x+.994,.784,2.431},{.774,1.441,.104});
+        m.box(Rubber,{x+.603,.784,2.429},{.034,1.445,.077});
+        m.box(paint,{x+1.181,.784,2.893},{.489,1.449,.042});
+        m.box(Seal,{x+1.196,.784,2.916},{.519,1.453,.014});
+        m.box(Alloy,{x+.927,.784,2.905},{.027,1.454,.038});
+        vintageStands(m,spec,paint);
+    }else{
+        m.box(paint,{x+1.203,0,2.683},{.388,2.68,.421});
+        m.box(paint,{x+1.102,0,2.458},{.779,2.697,.106});
+        m.box(Rubber,{x+.727,0,2.466},{.047,2.714,.081});
+        vintageStands(m,spec,paint);
+    }
     if(type==Series::JR205){
         m.box(paint,{x+1.266,0,2.939},{.414,2.715,.056});
         m.box(Seal,{x+1.266,0,2.971},{.414,2.715,.01});
         urbanDesk(m,x,y);
         return;
     }
-    m.box(paint,{x+1.196,0,2.898},{.539,2.715,.051});
-    m.box(Seal,{x+1.196,0,2.925},{.54,2.715,.011});
-    m.box(Alloy,{x+.918,0,2.901},{.024,2.701,.016});
+    if(!spec.kihaPair()){
+        m.box(paint,{x+1.196,0,2.898},{.539,2.715,.051});
+        m.box(Seal,{x+1.196,0,2.925},{.54,2.715,.011});
+        m.box(Alloy,{x+.918,0,2.901},{.024,2.701,.016});
+    }
     V cluster{x+.991,y,2.714};
     if(early){
         m.box(Rubber,cluster+V{.048,-.409,0},{.092,1.193,.352});
@@ -325,7 +339,7 @@ void vintageDesk(Model& m,const Spec& spec){
         m.box(Seal,{x+.942,.504,2.896},{.074,.551,.052});
         for(int j=0;j<8;j++)m.box(j==3?Carmine:j==5?Yellow:Rubber,
             {x+.897,.736-.066*j,2.894},{.016,.041,.026});
-        radio(m,{x+1.173,1.307,3.037});
+        radio(m,{x+1.173,spec.kihaPair()?1.405:1.307,3.037});
     }
     if(diesel){
         m.box(paint,{x+1.041,.926,2.693},{.101,1.012,.43});
@@ -348,7 +362,7 @@ void vintageDesk(Model& m,const Spec& spec){
         for(int k:{-1,1})screw(m,p+V{.028,k*.094,.112});
     }
     if(diesel||local){
-        double pos=y-(local?.88:.302);
+        double pos=y-(spec.kihaPair()?.762:local?.88:.302);
         // Raise the tachometer past the top of the brake handle. The
         // original console's low row would be hidden at maximum travel.
         V p{x+.953,pos,2.686};
@@ -367,6 +381,7 @@ void vintageDesk(Model& m,const Spec& spec){
         }
     }
     for(double v:{-.946,.893}){
+        if(spec.kihaPair() && v<0)continue;
         m.box(Seal,{x+1.264,v,2.931},{.119,.707,.011});
         for(int i=-5;i<=5;i++)m.box(Iron,{x+1.264,v+.06*i,2.938},{.09,.019,.006});
     }
