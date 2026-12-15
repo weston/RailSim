@@ -168,11 +168,16 @@ export async function withGame(use, profile = false, observeStream = false) {
           throw Error('Could not board ' + id);
         core.command('journeyPower', 0);
       };
-      window.capture = (view) => {
+      window.capture = (view, expectedMetres) => {
         core.command('view', view);
         const cam = core.step(0, 0, 0, false, false, 0, 0).slice();
         const state = core.status();
         if (state.view !== view) throw Error('Wrong camera');
+        if (expectedMetres !== undefined) {
+          const delta = Math.abs(state.position - shift.progress * expectedMetres);
+          if (shift.km * 1000 !== expectedMetres || !Number.isFinite(delta) || delta >= 0.001)
+            throw Error('Unequal tickets or positions on ' + shift.origin + ' to ' + shift.destination);
+        }
         state.shift = shift;
         scene.sync(state);
         // Fill the exterior reflection probe before taking the picture.

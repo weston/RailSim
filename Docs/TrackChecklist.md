@@ -6,6 +6,22 @@ Try the two rides from Takamatsu. Both pass a railcar turning at Tadotsu. One st
 
 The comparison sheets show [main at 6571b56](https://github.com/weston/kaitrain2/commit/6571b561dde9c686f5640531f331ebe13ab25791) beside [the scenery branch at 75bd174](https://github.com/weston/kaitrain2/commit/75bd174421eb7076b4a0050b1e302fefe4f895ff). Main already includes the [first round of scenery](https://github.com/weston/kaitrain2/pull/1). Each line name in the tables opens that earlier sheet so you can also compare it with the original common ride.
 
+## Left or right?
+
+[Try six questions from the cab](Captures/Track/WhichLine-After.webp) before looking at the line names. In each row two E233 trains have travelled exactly the same distance on different lines. The tickets are equally long. The game uses the same daylight and the crop hides the destination display. [Try the same twelve views on main](Captures/Track/WhichLine-Before.webp).
+
+<details>
+<summary>Reveal the answers and follow each train</summary>
+
+1. [**Right**](Captures/Track/Line-03.webp) Chiba’s blue monorail hangs above the container yard. Omiya’s steam engine stands by the red workshop.
+2. [**Left**](Captures/Track/Line-47.webp) The yellow inspection train is at Hamamatsu on the Tokyo ticket. The train from Shizuoka runs past the red gate in Lake Hamana.
+3. [**Right**](Captures/Track/Line-33.webp) The Kobe train follows the shore under Akashi Kaikyo Bridge. The Osaka train comes out of a tunnel beside the waterfall at Shin-Kobe.
+4. [**Right**](Captures/Track/Line-41.webp) White trusses carry the train to Takamatsu over the sea. On the way to Yonago a green footbridge crosses the river at Ikura.
+5. [**Left**](Captures/Track/Line-29.webp) Deer stand beside the curve from Osaka. The train from Kyoto passes the red pagoda.
+6. [**Left**](Captures/Track/Line-28.webp) The Osaka train runs between green girders over the Yodo. The two wooden drums mark the approach to Kanazawa.
+
+</details>
+
 ## Reading the sheets
 
 The [E233 and E5 cab guide](TrackSightlines.csv) lists 204 trips. Pick a train and direction, then look for the landmark near the listed percentage of the ride. The desktop and phone columns give the stretch where consecutive samples showed it. Each sample is 20 metres from the next. The guide checks up to 80 metres on either side of the listed point.

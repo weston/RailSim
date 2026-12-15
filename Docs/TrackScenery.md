@@ -260,6 +260,8 @@ The [shape check](../Web/route-shape-checks.mjs) reads the direction of the rail
 
 Across all 833 combinations of route and current ticket length, the closest match was Morioka → Aomori and Okayama → Takamatsu. On an M250 they run for 2.88 and 2.72 km. Their greatest heading difference at the sampled points was 2.64°, at 40% of the journey.
 
+In the [six side-by-side comparisons](TrackChecklist.md#left-or-right), the [capture script](../Web/track-pairs.mjs) puts two E233 trains at the same distance on different lines. It checks the actual ticket length and the position in the simulation to within a millimetre. The first pair is exactly one kilometre out of Tokyo. The last pair shows the two closest E233 track shapes at 1,048 metres.
+
 ## Reproduce the comparisons
 
 Each pair uses the same short ticket, train, direction, camera, percentage, lighting and hidden HUD. The regional, crossing and night sheets use an E233. The [longer ticket comparisons](../Web/track-review.mjs) use an E5 and include the return from Yokohama. Driver crops the same part of each windscreen. Outside shows the full frame and looks back, so it often stops a little later. The [six views of each line](TrackChecklist.md#reading-the-sheets) reuse both regional frames and add two more points in each camera. The five starter comparisons use frames from the regional sheets. For the crossings and night rides, Outside shows the return journey.
@@ -292,6 +294,7 @@ node Web/route-light-checks.mjs
 node Web/route-bore-checks.mjs
 BEFORE_BUILD="$BEFORE_BUILD" node Web/track-review.mjs
 BEFORE_BUILD="$BEFORE_BUILD" node Web/track-sequences.mjs
+BEFORE_BUILD="$BEFORE_BUILD" node Web/track-pairs.mjs
 BEFORE_BUILD="$BEFORE_BUILD" node Web/track-phone-review.mjs
 OUT=Docs/Captures/Track BEFORE_BUILD="$BEFORE_BUILD" node Web/route-traces.mjs
 ```

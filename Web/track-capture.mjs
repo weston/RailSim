@@ -16,13 +16,13 @@ export async function matchedRides(tickets) {
   for (const side of sides) {
     process.env.BUILD = side === 'before' ? BEFORE_BUILD : AFTER_BUILD;
     await withGame(async (page, check) => {
-      for (const { id, view, sky, reverse, percent, file, train = 'E233' } of tickets) {
+      for (const { id, view, sky, reverse, percent, file, train = 'E233', metres } of tickets) {
         const shot = await page.evaluate(
-          async ({ view, ...args }) => {
+          async ({ view, metres, ...args }) => {
             await window.loadRide(args);
-            return window.capture(view);
+            return window.capture(view, metres);
           },
-          { id, view, sky, reverse, train, full: false, progress: percent / 100 },
+          { id, view, sky, reverse, train, metres, full: false, progress: percent / 100 },
         );
         check();
         assert.ok(shot.length > 4000);
@@ -42,7 +42,7 @@ export async function comparisonSheet({ cards, title, view, light, train }) {
     pad = 24,
     step = h + 71;
   c.width = 2 * w + 3 * pad;
-  c.height = 126 + cards.length * step;
+  c.height = (cards[0].question ? 75 : 126) + cards.length * step;
   const ctx = c.getContext('2d');
   ctx.fillStyle = '#0c1924';
   ctx.fillRect(0, 0, c.width, c.height);
@@ -58,8 +58,10 @@ export async function comparisonSheet({ cards, title, view, light, train }) {
     dim = '#b5c5d4';
   text(title, pad, 52, 38, ink);
   text(train + '   /   ' + light + '   /   HUD hidden', c.width - pad, 49, 23, dim, 'right');
-  text('BEFORE', pad, 105, 20, dim);
-  text('AFTER', 2 * pad + w, 105, 20, accent);
+  if (!cards[0].question) {
+    text('BEFORE', pad, 105, 20, dim);
+    text('AFTER', 2 * pad + w, 105, 20, accent);
+  }
   for (const [i, row] of cards.entries()) {
     const y = 122 + i * step;
     for (const [j, data] of row.files.entries()) {
@@ -72,6 +74,12 @@ export async function comparisonSheet({ cards, title, view, light, train }) {
         const [left, top] = train === 'E5' ? [308, 95] : [392, 100];
         ctx.drawImage(img, left, top, w, h, x, y, w, h);
       } else ctx.drawImage(img, x, y, w, h);
+    }
+    if (row.question) {
+      text(String(i + 1).padStart(2, '0'), pad, y - 16, 26, accent);
+      text(row.question, pad + 55, y - 16, 32, ink);
+      text(row.caption, c.width - pad, y - 16, 26, dim, 'right');
+      continue;
     }
     text(row.line, pad, y + h + 37, 23, ink);
     text(row.caption, w + pad * 1.5, y + h + 37, 22, dim, 'center');
