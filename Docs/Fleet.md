@@ -53,6 +53,16 @@ Tap **GranClass → Recline**. Watch the cushion slide forward and the leg rest 
 
 This 253 m model follows U38 with 723 seats, including 55 in the Green Car and 18 in GranClass. The game shortens some row spacing to keep its moving doors and aisles clear.
 
+### Find the snowflakes
+
+Look for the **purple stripe** on the H5. Open **3D → Inside**, turn to a window and tap **Blinds**. On a small screen, tap the window-shade icon. Try the same thing on the pink-striped E5. Both have 304 working blinds.
+
+The [Hokkaido train](../Art/SOURCES.md#h5-hayabusa) has three different carpets. Look down in cars 1, 9 and 10 for snowflakes, broken sea ice and the blue of the Tsugaru Strait. Can you find the two trains with matching arms on the roof?
+
+| Ordinary car · Snowflakes | Green Car · Drift ice | GranClass · Tsugaru Strait |
+|---|---|---|
+| ![A blind behind the rounded window liner](Captures/Fleet/H5-blinds.jpg) | ![Pale grey facets along the middle aisle](Captures/Fleet/H5-green.jpg) | ![Blue runner beside the single seats](Captures/Fleet/H5-granclass.jpg) |
+
 ### Catch the wire
 
 Choose **E5 Hayabusa → 3D → Roof**. The red arm on car 3 starts folded. Tap **Raise arm** and watch the black strips on top stay level as the elbow opens. Tap **Car 7** to jump to the other arm. Try raising that one, then check car 3 again.
@@ -273,7 +283,7 @@ The train shop and collection show how many cars each Shinkansen has. Short and 
 | ---: | --- |
 | 16 | [N700S](https://jr-central.co.jp/news/release/_pdf/000036551.pdf), 100, [300](https://www.westjr.co.jp/press/article/2011/10/page_921.html), [500 Nozomi](#two-generations-of-the-500-series), 700 |
 | 12 | [E7](https://www.jreast.co.jp/train/shinkan/e7.html), 0, [E1 Max](https://sonicrailgarden.sakura.ne.jp/seat_e1.html) |
-| 10 | [E5](https://www.jreast.co.jp/train/shinkan/e5.html), E2, 200, [E956 ALFA-X](#two-ends-of-the-alfa-x) |
+| 10 | [E5](https://www.jreast.co.jp/train/shinkan/e5.html), [H5](#find-the-snowflakes), E2, 200, [E956 ALFA-X](#two-ends-of-the-alfa-x) |
 | 8 | [500 Kodama](https://www.jr-odekake.net/railroad/train/500/), E4 Max |
 | 7 | [E6](https://www.jreast.co.jp/train/shinkan/e6.html), E3, E8, [923 Doctor Yellow](https://www.jr-odekake.net/navi/the_last_run/project-t5/) |
 | 6 | 800 |
@@ -318,7 +328,7 @@ These are original interpretations adapted to one fictional line. The names belo
 
 ### Expanded roster
 
-The six tabs now hold 52 trains, including the existing KiHa 40 in City & local. Numbers in the first column are stable save IDs. Click a name for a rendered preview.
+The six tabs now hold 53 trains, including the existing KiHa 40 in City & local. Numbers in the first column are stable save IDs. Click a name for a rendered preview.
 
 | ID | Shinkansen | Detail |
 | ---: | --- | --- |
@@ -333,6 +343,7 @@ The six tabs now hold 52 trains, including the existing KiHa 40 in City & local.
 | 49 | [E1 Max](../Art/Fleet/E1.jpg) | Original silver and turquoise finish, raised blue-grey cab and two levels in every car |
 | 50 | [E956 ALFA-X](../Art/Fleet/E956.jpg) | Different noses at each end, silver sides and a turquoise flash under the windscreen |
 | 51 | [500 Series Nozomi](../Art/Fleet/500W.jpg) | W9 · 16 cars, wing-shaped collectors, three Green Cars and [folding tables](#two-generations-of-the-500-series) | [W9 references](../Art/SOURCES.md#500-series-nozomi) |
+| 52 | [H5 Hayabusa](../Art/Fleet/H5.jpg) | H1 · Lavender stripe, snowflake blinds, [three northern carpets](#find-the-snowflakes) and two working pantographs | [H1 references](../Art/SOURCES.md#h5-hayabusa) |
 
 Try the **300 Series** and the **E1 Max** on the same route. Compare the [300's low wedge](https://kanorail.com/TEC/300kei.htm) at 270 km/h with the [earlier of the two E1 paint schemes](https://www.uraken.net/rail/alltrain/uratetsu-e1.html) at 240 km/h. In **3D**, choose **Door** on either Max. You can see the twin stairways even behind the cab. The game uses a common four-across layout for both decks. The [real E1](https://sonicrailgarden.sakura.ne.jp/seat_e1.html) included several different seating arrangements.
 

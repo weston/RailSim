@@ -305,7 +305,7 @@ export function rollingStock(renderer, scene) {
     const grand = code === '100';
     const city = code === 'E235' || code === 'E233';
     const m = base.clone();
-    const offset = code === 'N700S' || code === 'E5' ? 0.255 : 0;
+    const offset = ['N700S', 'E5', 'H5'].includes(code) ? 0.255 : 0;
     if (kyushu) {
       m.color.setHex(0xc7b48f);
       m.roughness = 0.637;

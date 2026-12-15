@@ -6,6 +6,7 @@ import { stationNames } from './wayfinding.js';
 const services = {
   N700S: ['のぞみ', 'NOZOMI', '#eed547'],
   E5: ['はやぶさ', 'HAYABUSA', '#00ad95'],
+  H5: ['はやぶさ', 'HAYABUSA', '#7854b2'],
   E956: ['試験', 'ALFA-X', '#087e76'],
   E6: ['こまち', 'KOMACHI', '#e34454'],
   E7: ['かがやき', 'KAGAYAKI', '#5090dd'],
@@ -143,7 +144,7 @@ const express = {
 function atlas(code, destination, cars, origin) {
   const mini = cars === 7 && miniSets[code];
   const yamabiko = code === 'E2' && cars === j70.length;
-  const hayabusa = code === 'E5' && cars === 10;
+  const hayabusa = (code === 'E5' || code === 'H5') && cars === 10;
   const kagayaki = code === 'E7' && cars === f1.length;
   const grand = code === '100' && cars === v9.length;
   const loop = code === 'E235' && cars === set47.length;
@@ -287,6 +288,18 @@ function atlas(code, destination, cars, origin) {
     ],
     800: u001,
     E2: j70,
+    H5: [
+      'H523-1',
+      'H526-101',
+      'H525-1',
+      'H526-201',
+      'H525-401',
+      'H526-301',
+      'H525-101',
+      'H526-401',
+      'H515-1',
+      'H514-1',
+    ],
     E5: [
       'E523-38',
       'E526-138',
@@ -364,7 +377,7 @@ export function carriageSigns(parent, coaches, code, destination, disposables, o
     const board = [0, 0, 1024, 164];
     // On U38 mount a copy of the current destination at either end
     // of the saloon. The sign and the number share the exterior atlas.
-    if (code === 'E5' && coaches.length === 10 && coach.rows && !rear) {
+    if (['E5', 'H5'].includes(code) && coaches.length === 10 && coach.rows && !rear) {
       const { rows, pitch, start: front, style } = coach;
       for (const d of [-1, 1]) {
         const x = -front - (d === 1 ? pitch * rows : 0) + d * 0.006;
@@ -420,7 +433,7 @@ export function carriageSigns(parent, coaches, code, destination, disposables, o
           mark(x + inward * 2.109, z, 0.183, 0.183, tile(i));
           if (['E2', 'E7'].includes(code) && coach.aftOnly)
             mark(x + inward * 2.874, 2.762, 0.776, 0.206, [274, 318, 362, 96]);
-          if (code === 'E5' && coach.aftOnly)
+          if (['E5', 'H5'].includes(code) && coach.aftOnly)
             mark(x + inward * 2.874, 2.219, 0.602, 0.166, rear ? [658, 314, 360, 103] : [274, 318, 362, 96]);
           if (!i && coaches.length === 7 && miniSets[code]) {
             // On G7 the hatch next to the passenger entrance has glass.

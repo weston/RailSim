@@ -507,7 +507,7 @@ static void checkStreamliner(Spec spec){
         auto& light=m.meshes.at(rear?RedLight:Light);
         if(!spec.classic() && spec.series!=Series::Bullet300 && !(spec.series==Series::Bullet800 && rear))
             checkProjectors(light,spec.bodySeries()==Series::Jet500 && !rear);
-        if(spec.series==Series::E5){
+        if(spec.bodySeries()==Series::E5){
             // U38 lights four white projectors over the cab and uses
             // the smaller outboard apertures only as red tail markers.
             assert(m.lamps.size()==size_t(rear?2:4));
@@ -667,7 +667,7 @@ static void checkStreamliner(Spec spec){
         double low=1.,high=-1.;
         for(auto& v:light.vertices){
             low=std::min<double>(low,v.y);high=std::max<double>(high,v.y);
-            if(spec.series==Series::E5 || spec.series==Series::E2)assert(v.z>3.217);
+            if(spec.bodySeries()==Series::E5 || spec.series==Series::E2)assert(v.z>3.217);
             if(spec.series==Series::E956)assert(rear?v.z>1.91:v.z<1.422);
         }
         assert(low<-.15 && high>.15);
@@ -1151,10 +1151,11 @@ static void checkTsubame(){
     assert(turntable(0,NAN).forward.x==1.);
 }
 
-static void checkHayabusa(){
-    const auto s=ridePreset(Series::E5);
+static void checkHayabusa(Series id){
+    const auto s=ridePreset(id);
     constexpr int places[]={29,98,85,98,59,98,85,98,55,18};
-    assert(s.hayabusa() && !preset(Series::E5).hayabusa());
+    assert(s.hayabusa() && !preset(id).hayabusa());
+    assert(material(Stripe,s).rgb==(id==Series::H5?0x993cc3:0xd61067));
     assert(s.cars==10 && bulletSeats(s)==723 && estimate(s).capacity==723);
     assert(std::abs(s.trainLength()-253.)<1e-8);
     int entrances=0;
@@ -1166,6 +1167,8 @@ static void checkHayabusa(){
         Doors doors;
         auto car=buildCar(s,role,{.seats=&seats,.separateChairs=true,.doors=&doors,.carIndex=i});
         checkMesh(car);
+        const Surface runner=i==9?StraitCarpet:i==8?DriftIceCarpet:SnowflakeCarpet;
+        assert(car.meshes.contains(runner)==(id==Series::H5));
         assert(seats.size()==size_t(places[i]) && layout.places()==places[i]);
         assert(layout.suite==(i==9) && layout.green==(i==8));
         int glazed=0;
@@ -1455,7 +1458,8 @@ static void checkRoofGear(){
     checkSeries500(Series::Nozomi500);
     checkTsubame();
     checkKagayaki();
-    checkHayabusa();
+    checkHayabusa(Series::E5);
+    checkHayabusa(Series::H5);
     checkYamabiko();
     checkInspectionCars();
     {
@@ -1517,7 +1521,7 @@ static void checkRoofGear(){
                 assert(live==std::set<int>({5,12}));
             if(s.series==Series::Doctor && count==7)assert(live==std::set<int>({2,6}));
             if(firstHikari(s))assert(live==std::set<int>({2,4,6,8,10,12}));
-            if((s.series==Series::E5 || s.series==Series::E956) && count==10)
+            if((s.bodySeries()==Series::E5 || s.series==Series::E956) && count==10)
                 assert(live==std::set<int>({3,7}));
         }
     }
@@ -1576,10 +1580,10 @@ static void checkFleet(){
         "Seibu 001 Series Laview","Keisei AE Series Skyliner","JR E261 Series Saphir Odoriko",
         "Seven Stars in Kyushu","Train Suite Shiki-shima","Twilight Express Mizukaze","EF210 Momotaro",
         "EH500 Kintaro","DD51 Diesel Locomotive","M250 Series Super Rail Cargo",
-        "300 Series Nozomi","E1 Max","E956 ALFA-X","500W Nozomi"};
+        "300 Series Nozomi","E1 Max","E956 ALFA-X","500W Nozomi","H5 Hayabusa"};
     static_assert(sizeof(cases)/sizeof(*cases)==fleetSize);
     Studio gallery;assert(gallery.begin());
-    gallery.next(-1);assert(gallery.game.train.series==Series::Nozomi500);
+    gallery.next(-1);assert(gallery.game.train.series==Series::H5);
     gallery.next(1);assert(gallery.game.train==Spec{});
     std::set<size_t> unique;
     std::array<int,6> families{};
@@ -1757,7 +1761,7 @@ static void checkFleet(){
         std::cout<<s.type().code<<"  "<<s.length()<<" m  design, mesh and ride passed\n";
     }
     assert(unique.size()==fleetSize);
-    assert((families==std::array<int,6>{19,7,8,10,4,4}));
+    assert((families==std::array<int,6>{20,7,8,10,4,4}));
     assert(ai.interpret("Blue C62 with two cars",{}).spec.series==Series::C62);
     for(int n:{87,100,103,200,201,205,285,300,400,500}){
         auto proposal=ai.interpret("go "+std::to_string(n)+" km/h",{});

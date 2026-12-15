@@ -106,6 +106,29 @@ export function checkRides(models) {
   assert.deepEqual(updated.line.trip, { ...ticket500, speed: 285 });
   assert.deepEqual(updated.line.back, { ...old500.line.back, speed: 285 });
   assert.ok(!updated.s.trains.includes('500W'));
+  // Same name and top speed, separate tickets and ownership. Buy H5
+  // while the E5 is still away, then save one trip in each direction.
+  const pair = new Rides(models, origin);
+  pair.line.rides = 14;
+  pair.s.cash = 1400;
+  assert.ok(pair.buyTrain('E5'));
+  const south = pair.start();
+  assert.equal(south.train, 'E5');
+  assert.ok(pair.update(south, { position: 813, speed: 103 }));
+  assert.ok(pair.buyTrain('H5'));
+  assert.equal(pair.s.cash, 0);
+  assert.ok(pair.chooseJourney('Yokohama', 'Tokyo'));
+  const north = pair.start();
+  assert.equal(north.train, 'H5');
+  assert.ok(pair.update(north, { position: 716, speed: 97 }));
+  const twins = new Rides(models, origin);
+  assert.ok(twins.read(pair.save()));
+  assert.deepEqual(twins.s.trains, ['E233', 'E5', 'H5']);
+  assert.equal(twins.model.code, 'H5');
+  assert.deepEqual(twins.line.trip, north);
+  assert.deepEqual(twins.line.back, south);
+  assert.ok(twins.chooseJourney('Tokyo', 'Yokohama') && twins.chooseTrain('E5'));
+  assert.deepEqual(twins.start(), south);
   ticket500.speed = 309;
   assert.equal(updated.read(old500.save()), null);
   assert.ok(!test.unlimited);

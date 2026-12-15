@@ -14,7 +14,7 @@ namespace rail {
 namespace {
 // A continuous panel with radiused seal and an actual glazed aperture.
 void window(Model& m,double x,double y,double width,double z,double h,double span,Surface surround,
-            double band=.57,double exponent=.39,bool inside=false) {
+            double band=.57,double exponent=.39,bool inside=false,bool reveal=false) {
     constexpr int n=32;
     double side=(y>0?1:-1)*(inside?-1:1);
     auto edge=[&](int i,double offset,double out) {
@@ -28,8 +28,16 @@ void window(Model& m,double x,double y,double width,double z,double h,double spa
     };
     for(int i=0;i<n;++i){
         m.quad(surround,outside(i+1),outside(i),edge(i,.055,0),edge(i+1,.055,0));
-        const double depth=inside?-.033:-.026;
-        m.quad(Seal,edge(i+1,.055,0),edge(i,.055,0),edge(i,0,depth),edge(i+1,0,depth));
+        // On the Hayabusa the roller runs inside the cream reveal,
+        // between a chamfered liner and the outer pane.
+        if(reveal){
+            m.quad(Linen,edge(i+1,.055,0),edge(i,.055,0),edge(i,.009,-.011),edge(i+1,.009,-.011));
+            m.quad(Plaster,edge(i+1,.009,-.011),edge(i,.009,-.011),edge(i,.002,-.013),edge(i+1,.002,-.013));
+            m.quad(Seal,edge(i+1,.002,-.013),edge(i,.002,-.013),edge(i,0,-.033),edge(i+1,0,-.033));
+        }else{
+            const double depth=inside?-.033:-.026;
+            m.quad(Seal,edge(i+1,.055,0),edge(i,.055,0),edge(i,0,depth),edge(i+1,0,depth));
+        }
     }
     if(inside)return;
     for(int i=0;i<n/2;i++) {
@@ -494,7 +502,7 @@ void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,Openi
                     const double mid=-front-pitch*.5;
                     const double w=layout->suite?.588:.566;
                     window(m,mid,y,w,2.64,.507,pitch,Paint,.57,.37);
-                    window(m,mid,y-.059*sign,w,2.64,.507,pitch,Linen,.57,.37,true);
+                    window(m,mid,y-.059*sign,w,2.64,.507,pitch,Linen,.57,.37,true,true);
                     m.box(Linen,{mid,y-.059*sign,3.265},{pitch,.009,.111});
                     m.box(Plaster,{mid,y-.096*sign,2.348},{pitch,.089,.042});
                 }else if(spec.set500()){
@@ -970,11 +978,11 @@ void saloonWall(Model* shell,const Spec& s,int car,int k,Seating* seats,bool dra
         return;
     }
     if(layout.suite){
-        if(k>0)granSaloon(m,layout,seats,drawSeats,s.hayabusa());
+        if(k>0)granSaloon(m,s,layout,seats,drawSeats);
         return;
     }
     if(s.hayabusa()){
-        if(k>0)hayabusaSaloon(m,layout,car,seats,drawSeats);
+        if(k>0)hayabusaSaloon(m,s,layout,car,seats,drawSeats);
         return;
     }
     luggageRack(m,k,-(layout.start+layout.back())*.5,layout.back()-layout.start-.094,true);
@@ -1219,7 +1227,7 @@ void cabHatch(Model& m,const Spec& s,int k){
         m.triangle(Seal,{x,y+k*.01,2.677},corner(j,0,.01),corner(j+1,0,.01));
     }
     m.box(Seal,{x+.247,y+.007*k,2.074},{.079,.017,.147});
-    if(s.series==Series::E7 || s.series==Series::E5)
+    if(s.series==Series::E7 || s.bodySeries()==Series::E5)
         numberPlate(m,{x,y+k*.019,2.473},{0,double(k),0},{-double(k),0,0},
                     s.series==Series::E7?"F1":"U38",.063,Linen,Seal,false);
     m.box(Silver,{x+.256,y+.018*k,2.074},{.034,.021,.119});
@@ -1234,7 +1242,7 @@ void cabHatch(Model& m,const Spec& s,int k){
 void bodyProfile(Model& m,const Spec& s,double L,double h,bool split,double length){
     auto f=scheme(s.series);
     double span=length-L;
-    const bool lowCab=L && s.series==Series::E5;
+    const bool lowCab=L && s.bodySeries()==Series::E5;
     const double ramp=std::min(3.,span);
     auto rise=[&](double t){return V{-ramp*t,0,-.13*(1.-t)*(1.-t)};};
     auto edge=[&](int j,bool top){return coachEdge(s,-L,h,split,top,j);};

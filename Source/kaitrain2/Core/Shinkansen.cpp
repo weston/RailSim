@@ -987,7 +987,7 @@ void billFittings(Model& m,const Skin& skin,const Cab& cab){
     const V normal=skin.normal(t,angle),up=normal.cross({0,1,0}).unit();
     const auto code=skin.spec.series==Series::Nozomi500?"W9":skin.id==Series::Jet500?"V9":
                     skin.id==Series::Doctor?"T4":skin.id==Series::MaxE4?"P20":skin.id==Series::E2?"J70":
-                    skin.id==Series::E5?"U38":skin.id==Series::E3?"L63":skin.id==Series::E8?"G7":"C37";
+                    skin.spec.series==Series::H5?"H1":skin.id==Series::E5?"U38":skin.id==Series::E3?"L63":skin.id==Series::E8?"G7":"C37";
     Model tag;
     tag.box(Seal,{0,0,0},{.007,.298,.14});
     numberPlate(tag,{.004,0,0},{1,0,0},{0,1,0},code,.096,Shell,Seal,false);
@@ -1416,7 +1416,7 @@ void shinkansen(Model& m,const Spec& spec,bool rear){
     skirtVents(m,skin);
     windowTrim(m,skin,cab);
     if(skin.id==Series::Jet500 || spec.series==Series::Bullet700 || spec.series==Series::Doctor || spec.series==Series::MaxE4 ||
-       spec.series==Series::E2 || spec.series==Series::E3 || spec.series==Series::E8 || spec.series==Series::E5)
+       spec.series==Series::E2 || spec.series==Series::E3 || spec.series==Series::E8 || spec.bodySeries()==Series::E5)
         billFittings(m,skin,cab);
     if(spec.series==Series::Bullet300)nozomiFront(m,skin,rear);
     else lighting(m,skin,rear);
@@ -1438,7 +1438,7 @@ WiperSweep windscreen(const Spec& s){
     double bottom=cab.first*.01+.028,top=cab.last*.01-.045;
     if(s.series==Series::MaxE4){bottom-=.007;top+=.011;}
     bool pair=s.series==Series::E956 || s.series==Series::E2 || s.series==Series::E3 || s.series==Series::E8 ||
-        s.series==Series::E5 || s.series==Series::E6 || s.series==Series::E7 ||
+        s.bodySeries()==Series::E5 || s.series==Series::E6 || s.series==Series::E7 ||
         s.series==Series::Bullet300 || s.series==Series::MaxE1;
     double width=1.066;
     for(int i=0;i<=8;i++){
@@ -1449,7 +1449,7 @@ WiperSweep windscreen(const Spec& s){
         s.series==Series::Bullet800;
     // Sweep the main screen between the two narrow quarter posts.
     if(right)width*=.692;
-    if(s.series==Series::E2 || s.series==Series::E5)width*=.719;
+    if(s.series==Series::E2 || s.bodySeries()==Series::E5)width*=.719;
     if(s.series==Series::E7)width*=.722;
     if(s.series==Series::E3)width*=.751;
     if(s.series==Series::E8)width*=.68;
@@ -1468,7 +1468,7 @@ void buildWiper(Model& m,const Spec& spec,double sweep){
     double top=w.top-.017*u*u,bottom=w.bottom-.004*u*u;
     for(int side:{1,-1}){
         if(side<0 && !w.pair)break;
-        const double pivot=side*(spec.series==Series::E2?.626:spec.series==Series::E5?.493:
+        const double pivot=side*(spec.series==Series::E2?.626:spec.bodySeries()==Series::E5?.493:
                                  spec.series==Series::E3?.142:
                                  w.pair?w.reach*.477:w.parkRight?.412:0.);
         const double reach=w.reach*(w.pair?side*(.51-.434*u):u);
