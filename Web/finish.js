@@ -46,7 +46,11 @@ export function rollingStock(renderer, scene) {
       return;
     }
     const cell = Math.floor(s.position / 160);
-    const key = (s.shift?.sky ?? 0) + '/' + (s.shift?.profile[cell]?.[2] ?? 0);
+    // Crossing a bridge or a portal on the same short ticket doesn't
+    // invalidate the reflection. Keep the last view in the glass while
+    // the six new faces arrive, so it never goes dark for six frames.
+    const structure = s.shift?.scenery ? 'short' : (s.shift?.profile[cell]?.[2] ?? 0);
+    const key = (s.shift?.sky ?? 0) + '/' + structure;
     // A new short ride can reuse the same train, weather and local
     // coordinates. Never keep half a cube of the previous landscape
     // (or a reflected passing service) in its windscreen.
