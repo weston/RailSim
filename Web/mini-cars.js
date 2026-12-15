@@ -164,7 +164,41 @@ const hakone = `
 `;
 
 // Each patterned interior supplies one shader fragment per fabric.
+// Kushiro's box-seat cloth carries a repeated winter medallion. Use the
+// dominant plane so the same weave wraps the tops and backs of the seats.
+function craneCloth(name) {
+  if (name === 'SandWeave') return '';
+  return `
+    vec3 nCloth=abs(cross(dFdx(vTuft),dFdy(vTuft)));
+    vec2 field=nCloth.z>=max(nCloth.x,nCloth.y)?vTuft.xy:
+        (nCloth.x>nCloth.y?vTuft.yz:vTuft.xz);
+    vec2 repeatAt=field*4.13;
+    float pixel=max(.004,max(length(dFdx(repeatAt)),length(dFdy(repeatAt))));
+    vec2 snow=fract(repeatAt+.5)-.5;
+    vec2 badge=abs(fract(repeatAt)-.5);
+    float spoke=dot(badge,vec2(.5,.866));
+    float flake=1.-smoothstep(.017,.017+pixel,min(badge.x,abs(spoke-badge.x)));
+    flake*=1.-smoothstep(.098,.113+pixel,length(badge));
+    float r=length(snow);
+    float angle=atan(snow.y,abs(snow.x)+.00001);
+    float dots=length(vec2(r-.379,.379*(mod(angle+.09817,.19635)-.09817)));
+    float stitch=1.-smoothstep(.017,.018+pixel,dots);
+    float edge=1.-smoothstep(.004,.004+pixel,abs(r-.323));
+    float x=abs(snow.x);
+    float wing=abs(snow.y+.024-.128*sin(x*11.39));
+    float bird=(1.-smoothstep(.006,.006+pixel,wing-.061*max(0.,1.-x*4.1)))*
+      (1.-smoothstep(.218,.25,x));
+    bird=max(bird,1.-smoothstep(.024,.024+pixel,abs(snow.x+.091*snow.y) + max(0.,abs(snow.y+.069)-.061)));
+    float blossom=(1.-smoothstep(.011,.01+pixel,abs(r-.186)))*smoothstep(.1,.96,cos(angle*12.));
+    float silk=${name === 'MossFabric' ? '.27*(stitch+flake)' : '.419*bird+.277*edge+.516*stitch+.715*flake+.368*blossom'};
+    diffuseColor.rgb*=${name === 'PlumWeave' ? 'vec3(1.46,1.27,1.06)' : 'vec3(1.)'};
+    diffuseColor.rgb+=vec3(.72,.538,.38)*silk*(1.-smoothstep(.022,.074,pixel));
+    diffuseColor.rgb*=.94+.058*cos(field.x*1326.)*(1.-smoothstep(.007,.023,pixel));
+  `;
+}
+
 const patterns = {
+  C11: craneCloth,
   OM400: osakaWeave,
   G1000: brickSeats,
   G1140: retroVelvet,

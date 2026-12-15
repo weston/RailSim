@@ -65,7 +65,7 @@ using Seating=std::vector<SeatLocation>;
 // locomotive leads in either direction. Use a brake deck or observation
 // saloon in place of the return cab and its moving gauge.
 inline bool drivingCab(const Spec& s,Car role,bool oneWay){
-    if(s.hauledGoods() || s.nanatsu() || s.yamaguchi())return role==Car::Lead;
+    if(s.hauledGoods() || s.nanatsu() || s.heritage())return role==Car::Lead;
     return role==Car::Lead || (role==Car::Tail && (!oneWay || !s.locomotive() || s.series==Series::M250));
 }
 // Paired leaves share two transforms on a commuter car. Single sliding
@@ -87,6 +87,7 @@ inline double shellHeight(const Spec& s,Car role,int car=1){
     return grandHikariSet(s)?4.49:std::max(4.35,s.roof());
 }
 inline int doorGroups(const Spec& s,Car role,int car=1){
+    if(s.shitsugen())return role==Car::Coach && car!=1?2:1;
     if(s.yamaguchi())return role==Car::Coach && (s.number35(car)==2 || s.number35(car)==4)?2:1;
     if(s.nanatsu())return 1;
     // The observation cars and car 7 have no passenger gates. Two
@@ -130,6 +131,13 @@ inline double localEntry(const Spec& s,Car role,int i,int car=1){
 }
 // Door centres in the finished car, after turning the last cab around.
 inline double entryCenter(const Spec& s,Car role,int i,int car=1){
+    if(s.shitsugen()){
+        if(role==Car::Lead)return s.door();
+        if(role==Car::Tail)return -2.876;
+        if(car==1)return -17.924;
+        if(car==2)return i?-18.846:-1.875;
+        return i?-18.68:-1.124;
+    }
     if(s.yamaguchi()){
         if(role==Car::Lead)return s.door();
         if(s.helper(car) && role==Car::Coach)return preset(Series::C57).door();
@@ -381,6 +389,7 @@ Model buildFixture(Fixture part);
 inline constexpr double tieSpacing=.64;
 // Distance between axle centres. Fixed and rotating parts must agree.
 inline double bogiePitch(const Spec& s,int car=0){
+    if(s.shitsugen() && car)return car==2?2.45:2.1;
     if(s.number35(car))return 2.1;
     if(s.aichi())return car?1.9:2.2;
     if(s.kintaro())return car<2?2.5:s.annaka()?1.9:2.1;
@@ -412,6 +421,11 @@ inline V doorPosition(const Spec& s,double fraction,int group=0,Car role=Car::Le
         return {(group?.669:-.669)*v*v*(3.-2.*v),-.098*std::min(1.,t/.096),0};
     }
     if(s.hauledGoods() || s.railCargo())return {s.door()-.796*t,.112*std::min(t*7.,1.),0.};
+    if(s.shitsugen() && role!=Car::Lead){
+        double dx=car==2?.914:.962;
+        if(group==0 && (role==Car::Tail || car!=1))dx=-dx;
+        return {dx*t*t*(3.-2.*t),0.,0.};
+    }
     if(s.yamaguchi() && role!=Car::Lead){
         if(s.helper(car) && role==Car::Coach)return {preset(Series::C57).door()-1.33*t,.103*std::min(t*7.,1.),0};
         const bool wide=(role==Car::Tail?s.number35(s.cars-1):s.number35(car))==5;

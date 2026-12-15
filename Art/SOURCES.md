@@ -43,6 +43,12 @@ Mapzen. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Adminis
 
 kaitrain2 quantizes the heights, groups sea samples and estimates structure types for gameplay. Mapzen and the source agencies have no role in those estimates.
 
+## C11 171 and the Winter Marsh train
+
+The tank engine takes cues from [the museum register](https://sts.kahaku.go.jp/sts/detail.php?c=&city=&id=&no=100910131084&org=&p=223&pref=&word=&y1=&y2=). The coach order and seat layout follow [JR Hokkaido’s formation notice](https://www.jrhokkaido.co.jp/CM/Info/press/pdf/20241212_KO_winter_east_hokkaido.pdf#page=2), [seating chart](https://www.jrhokkaido.co.jp/travel/sl/pdf/seat2022.pdf) and [interior photographs](https://www.jrhokkaido.co.jp/travel/sl/intro.html). See also the [14 Series reference](https://www.shikoku.org.uk/JR/CAR/PC14.htm), [SuHaShi 44 side view](https://commons.wikimedia.org/wiki/File:JR_PC_suhashi44-1.jpg), [lookout passage](https://odekake.life/jrhokkaido_slfuyunoshitugen_2023/) and [stove snack](https://odekake.life/jrhokkaido_sl_fuyunoshitugen/).
+
+The crane badge, coach lettering, woven motifs, cast stoves and curling squid are original. The meshes approximate the windows, fittings, mass and dimensions. The game uses its common track gauge and simplifies the generator rooms and platform doors. The river outside the windows is the game’s own Kushiro panorama.
+
 ## Automatic couplers
 
 The [plan and side photos of conventional Japanese automatic couplers](https://isok.jp/rail/term/term_na/cautcp.htm) guided the shape of the casting, pivot pin and recesses. The game uses a common 880 mm centre height for these models, a simplification of the [different heights in the 1958 Railway Dictionary](https://transport.or.jp/tetsudoujiten/pages/leaves/1958_鉄道辞典_下巻_P1795.pdf). Both the detailed and simplified versions are drawn in code. The couplers are visual details with fixed pivots.

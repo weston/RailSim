@@ -6,6 +6,8 @@ import { withGame } from './route-browser.mjs';
 
 const dir = 'BuildLocal/windows';
 const shots = [
+  { file: 'kushiro', id: 50, progress: 0.712, sky: 0, side: true },
+  { file: 'kushiro-moon', id: 50, progress: 0.712, sky: 2, side: true },
   { file: 'harbor', id: 32, progress: 0.384, sky: 1, side: true },
   { file: 'harbor-moon', id: 32, progress: 0.384, sky: 2, side: true },
   { file: 'beppu', id: 40, progress: 0.712, sky: 1, side: false },

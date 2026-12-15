@@ -324,6 +324,16 @@ export async function showroomTest(browser, url, engine) {
               if (tilt > 0.8) window.frameCheck.shellLegs += o.count;
             }
             if (o.name === 'Test platform' && o.visible) window.frameCheck.platform = o.position.x;
+            if (o.name === 'Daruma stove' && o.visible) {
+              const pt = new Vector3(0, 0, 0).applyMatrix4(o.matrixWorld).project(camera);
+              const box = renderer.domElement.getBoundingClientRect();
+              const snack = o.getObjectByName('Dried squid');
+              window.frameCheck.stove = {
+                x: box.left + 0.5 * (1 + pt.x) * box.width,
+                y: box.top + 0.5 * (1 - pt.y) * box.height,
+                curl: snack?.visible ? snack.morphTargetInfluences[0] : 0,
+              };
+            }
             if (o.name === 'Museum locomotive' && o.visible) {
               const pt = new Vector3(-5.14, 0, 2.075).applyMatrix4(o.matrixWorld).project(camera);
               const box = renderer.domElement.getBoundingClientRect();
@@ -1105,6 +1115,44 @@ export async function showroomTest(browser, url, engine) {
     await action('rear');
     await action('tour');
     assert.match(await p.locator('.rr-caption span').textContent(), /Premium.*8/);
+    await action('close');
+    await closed();
+    await p.setViewportSize({ width: 390, height: 844 });
+    await tap('look:C11');
+    await ready();
+    await fits(320, 568);
+    await action('pistons');
+    assert.equal(await p.locator('[data-model=grill]').isVisible(), false);
+    await p.setViewportSize({ width: 390, height: 844 });
+    await action('tour');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Tancho car · Car 1');
+    await p.waitForFunction(() => window.frameCheck.windowView === 'kushiro.webp');
+    await action('grill');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Coal stove · Car 2');
+    await fits(320, 568);
+    await fits(568, 320);
+    await p.setViewportSize({ width: 390, height: 844 });
+    await p.waitForFunction(() => window.frameCheck.stove?.y > 320);
+    const stove = (await sample()).stove;
+    await p.touchscreen.tap(stove.x, stove.y);
+    await p.waitForFunction(() => window.frameCheck.stove?.curl > 0.99);
+    await action('grill');
+    await p.waitForFunction(() => window.frameCheck.stove?.curl < -0.99);
+    await action('grill');
+    await p.waitForFunction(() => window.frameCheck.stove?.curl === 0);
+    await action('room');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Blue saloon · Car 3');
+    await p.waitForFunction(() => !window.frameCheck.stove);
+    await action('light');
+    await p.waitForFunction(() => window.frameCheck.windowView === 'kushiro-moon.webp');
+    await action('room');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Coal stove · Car 3');
+    await action('grill');
+    await p.waitForFunction(() => window.frameCheck.stove?.curl > 0.99);
+    await action('room');
+    await action('room');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Coal stove · Car 4');
+    await p.waitForFunction(() => window.frameCheck.stove?.curl === 0);
     await action('close');
     await closed();
     await p.setViewportSize({ width: 390, height: 844 });

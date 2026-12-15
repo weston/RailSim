@@ -47,6 +47,7 @@ Estimate estimate(const Spec& s){
     else if(s.momotaro())capacity=(s.cars-1)*5*5;
     else if(s.railCargo())capacity=322; // 28 loaded units at 11.5 t gross
     else if(s.freight())capacity=(s.cars-1)*(s.bodySeries()==Series::EH500?38:30)+(s.series==Series::M250?16:0);
+    else if(s.shitsugen())capacity=2*36+40+2*64;
     else if(s.yamaguchi())capacity=46+72+40+64+23;
     else if(s.takasaki())capacity=2*80+4*88;
     else if(s.steam())capacity=(s.cars-1)*52;

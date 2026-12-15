@@ -9,6 +9,7 @@
 #include "GranClass.h"
 #include "Gunma.h"
 #include "Yamaguchi.h"
+#include "Kushiro.h"
 #include "Hayabusa.h"
 #include "Supreme.h"
 #include "PS208.h"
@@ -414,7 +415,7 @@ struct Assembly {
     auto& runningGear(const Spec& s,int car){
         // The TR8012 and the 103 motor cars have their own axle radii
         // and rolling phases, different from their trailer bogies.
-        bool different=s.helper(car) || (s.kintaro() && car==1) || (s.railCargo() && !s.parcelMotor(car)) || (s.eastI() && car==2) || (s.yate70() && s.localMotor(car));
+        bool different=s.helper(car) || (s.shitsugen() && car==2) || (s.kintaro() && car==1) || (s.railCargo() && !s.parcelMotor(car)) || (s.eastI() && car==2) || (s.yate70() && s.localMotor(car));
         return gear[different?3:int(roleOf(s,car))];
     }
     std::array<Seating,3> seats;
@@ -422,7 +423,7 @@ struct Assembly {
     std::map<int,Seating> cabins;
     Seating& places(const Spec& s,int car){
         const auto role=roleOf(s,car);
-        if(s.yamaguchi() || s.seto() || s.fittedExpress() || s.eastI() || s.nanatsu() || s.sixDoor(car))return cabins[car];
+        if(s.heritage() || s.seto() || s.fittedExpress() || s.eastI() || s.nanatsu() || s.sixDoor(car))return cabins[car];
         if(s.osaka400() && car==3)return cabins[car];
         if(s.takasaki())return cabins[takasakiShell(car)];
         if(suburbanGreen(s,car) || chuoToilet(s,car) || loopCarFour(s,car))return cabins[car];
@@ -590,7 +591,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             cars.set(i,cars[parcel::copyOf(i)]);
             continue;
         }
-        const bool unique=(s.kintaro() && i==1) || s.railCargo() || (s.osaka400() && i==3) || s.jnrLocal() || folding || s.yamaguchi() || s.eastI() || s.fittedExpress() || s.seto() || s.nanatsu() ||
+        const bool unique=(s.kintaro() && i==1) || s.railCargo() || (s.osaka400() && i==3) || s.jnrLocal() || folding || s.heritage() || s.eastI() || s.fittedExpress() || s.seto() || s.nanatsu() ||
                           loopCarFour(s,i) || dedicated || offsetTrailer(s,i) || suburbanGreen(s,i) || chuoToilet(s,i);
         if(dedicated && specials.contains(cabinKey(s,i))){
             cars.set(i,specials.at(cabinKey(s,i)));
@@ -636,7 +637,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         }
         auto& seats=train.places(s,i);
         const bool suite=granClass(s,i) && !factory;
-        const bool fitted=folding || s.yamaguchi() || s.fittedExpress() || s.nanatsu() || deckSeats || s.tsubame() || s.mini() || s.set500() || s.supreme() || s.kamome() ||
+        const bool fitted=folding || s.heritage() || s.fittedExpress() || s.nanatsu() || deckSeats || s.tsubame() || s.mini() || s.set500() || s.supreme() || s.kamome() ||
                           (s.hayabusa() && !granClass(s,i));
         const bool chairs=!shop && !s.eastI() && !s.seto() && !s.commuter() && !hasDecks(s,role,i) && !granClass(s,i) && !fitted;
         // Only lift the skirt for the front bogie in the inspection view.
@@ -656,7 +657,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
                                     .carIndex=i,.separatePanels=true,.animateJunior=shop,
                                     .cylinderCover=shop && (s.steam() || s.aichi()) && !i?&cover:nullptr,
                                     .folds=folding || s.lse()?&leaves:nullptr,.sash=shop && folding?&sash:nullptr,
-                                    .separateInterior=shop && (s.yamaguchi() || s.jnrLocal() || s.kansai() || s.gse() || s.spacia() || s.shiki() || s.mizukaze() || s.nanatsu()),
+                                    .separateInterior=shop && (s.heritage() || s.jnrLocal() || s.kansai() || s.gse() || s.spacia() || s.shiki() || s.mizukaze() || s.nanatsu()),
                                     .steerTrucks=train.steer,.separateFreight=s.railCargo() || s.hauledGoods()});
         if(train.steer)for(int j=0;j<int(gear.size())/2;j++){
             const auto type=jacobs::truck(s,i,j);
@@ -716,7 +717,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             }
             item.set("lamps",val(typed_memory_view(lamps.size(),lamps.data())).call<val>("slice"));
         }
-        if(!s.locomotive() || ((s.nanatsu() || s.yamaguchi()) && i)){
+        if(!s.locomotive() || ((s.nanatsu() || s.heritage()) && i)){
             auto openings=val::array();
             const int gates=pairedDoors(s,i)?localEntries(s,i):doorGroups(s,role,i);
             for(int j=0;j<gates;j++)openings.set(j,entryCenter(s,role,j,i));
@@ -737,11 +738,19 @@ val formation(const Spec& s,Assembly& train,Stage stage){
                                           {"first",val(juniorFirst)}}));
             }
         }
-        if(s.yamaguchi()){
+        if(s.heritage()){
             item.set("span",s.length(i));
             item.set("offset",s.carOffset(i));
-            if(s.number35(i) && doorGroups(s,role,i)==1 && entryCenter(s,role,0,i)<-10)item.set("aftOnly",true);
-            if(shop && i==s.cars-1)item.set("balcony",mesh(yama::deckDoor(),true));
+            if(i && doorGroups(s,role,i)==1 && entryCenter(s,role,0,i)<-10)item.set("aftOnly",true);
+            if(shop && s.yamaguchi() && i==s.cars-1)item.set("balcony",mesh(yama::deckDoor(),true));
+            if(shop && i && s.shitsugen()){
+                item.set("marsh",true);
+                kushiro::Plan plan{i};
+                if(!plan.crane()){
+                    V p=plan.grill();
+                    item.set("grill",object({{"x",val(p.x)},{"side",val(p.y)},{"height",val(p.z)}}));
+                }
+            }
             if(s.number35(i))item.set("coach35",s.number35(i));
         }
         if(s.nanatsu()){

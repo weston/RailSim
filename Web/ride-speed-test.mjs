@@ -59,6 +59,7 @@ export async function rideSpeeds(page, engine) {
             : [
                   '103',
                   'C57',
+                  'C11',
                   'Yama',
                   '201',
                   '205',
@@ -425,9 +426,17 @@ export async function rideSpeeds(page, engine) {
                           ? 7
                           : ['323', 'K80000', 'AE', '001', 'E261', 'Stars'].includes(m.code)
                             ? 8
-                            : ['Rapit', 'K50000', 'E259', 'N100', 'G1000', 'G1140', 'OM400', 'C57'].includes(
-                                  m.code,
-                                )
+                            : [
+                                  'Rapit',
+                                  'K50000',
+                                  'E259',
+                                  'N100',
+                                  'G1000',
+                                  'G1140',
+                                  'OM400',
+                                  'C11',
+                                  'C57',
+                                ].includes(m.code)
                               ? 6
                               : m.cars))
       )
@@ -511,6 +520,7 @@ export async function rideSpeeds(page, engine) {
           !kintaro &&
           !momotaro &&
           m.code !== 'DD51' &&
+          m.code !== 'C11' &&
           m.code !== 'C57' &&
           m.code !== 'Yama' &&
           !parcel &&
@@ -583,6 +593,7 @@ export async function rideSpeeds(page, engine) {
         !gse &&
         !articulated &&
         m.code !== 'Gunma' &&
+        m.code !== 'C11' &&
         m.code !== 'C57' &&
         m.code !== 'Yama' &&
         middle.some(
@@ -1110,6 +1121,29 @@ export async function rideSpeeds(page, engine) {
             )
         )
           throw Error('Incorrect double-header, gates, or return-trip coach order');
+      }
+      if (m.code === 'C11') {
+        if (
+          m.speed !== 75 ||
+          m.rideCapacity !== 240 ||
+          cars[0].span !== 12.4 ||
+          cars[2].span !== 19.5 ||
+          cars.at(-1).span !== 21.05 ||
+          Math.abs(cars.at(-1).offset + cars.at(-1).span - 117.85) > 1e-5 ||
+          cars.map((c) => c.seats?.length / 4 || 0).join(',') !== '0,36,40,64,64,36' ||
+          cars
+            .slice(1)
+            .some(
+              (c, i) =>
+                c.chairs ||
+                c.grill ||
+                c.marsh ||
+                c.parts.length !== (i === 0 || i === 4 ? 5 : 6) ||
+                !!c.aftOnly !== (i === 0) ||
+                c.singleDoors.length !== (i === 0 || i === 4 ? 1 : 2),
+            )
+        )
+          throw Error('Wrong SL Winter Marsh consist, doors or seating');
       }
       if (m.code === 'C57') {
         if (
@@ -2391,6 +2425,23 @@ export async function rideSpeeds(page, engine) {
         if (fans.filter(Boolean).length !== 1 || fans[4]?.centers.length !== 6 || !fans[4].rotor.length)
           throw Error('103 ceiling fans missing');
       }
+      if (expected.code === 'C11') {
+        if (
+          display.cars.some(
+            (c, i) =>
+              !!c.marsh !== i > 0 ||
+              !!c.grill !== (i > 1 && i < 5) ||
+              (c.grill &&
+                !(
+                  c.grill.x < 0 &&
+                  c.grill.x > -c.span &&
+                  c.grill.height > 1.7 &&
+                  Math.abs(c.grill.side) < 1.34
+                )),
+          )
+        )
+          throw Error('Winter stove or observation seats missing');
+      }
       if (expected.code === 'Stars') {
         const piano = display.cars[1].piano;
         const beds = display.cars[3].beds;
@@ -2427,7 +2478,7 @@ export async function rideSpeeds(page, engine) {
         (m.code === 'Gunma'
           ? 8
           : hauled
-            ? stars || m.code === 'C57' || m.code === 'Yama'
+            ? stars || m.code === 'C11' || m.code === 'C57' || m.code === 'Yama'
               ? 5
               : 4
             : (articulated ? 4 : 5) + (lse ? 2 : rearPanels) + handles + Number(mini))

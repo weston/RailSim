@@ -95,23 +95,25 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
           ? action('lamps', 'Lamps', 'sun', 'Lamps')
           : tour.tip
             ? action('tip', 'Seats', 'coach', 'Seats')
-            : tour.fans
-              ? action('fans', 'Fans', 'fan', 'Fans')
-              : tour.balcony
-                ? action('balcony', 'Deck', 'doors', 'Deck') +
-                  (tour.miniature ? action('miniature', 'Model train', 'rail', 'Model') : '')
-                : piano
-                  ? action('piano', 'Piano', 'piano', 'Piano') +
-                    (tour.beds ? action('beds', 'Beds', 'bed', 'Beds') : '')
-                  : tour.ocean
-                    ? action('ocean', 'Premium', 'coach', 'Premium')
-                    : tour.skylight
-                      ? action('sky', 'Sky window', 'sun', 'Sky window')
-                      : curtain
-                        ? action('mark', 'Sign', 'rail', 'Sign')
-                        : tour.cafe
-                          ? action('cafe', 'Café', 'dining', 'Café')
-                          : '';
+            : tour.grill
+              ? action('grill', 'Stove', 'dining', 'Stove')
+              : tour.fans
+                ? action('fans', 'Fans', 'fan', 'Fans')
+                : tour.balcony
+                  ? action('balcony', 'Deck', 'doors', 'Deck') +
+                    (tour.miniature ? action('miniature', 'Model train', 'rail', 'Model') : '')
+                  : piano
+                    ? action('piano', 'Piano', 'piano', 'Piano') +
+                      (tour.beds ? action('beds', 'Beds', 'bed', 'Beds') : '')
+                    : tour.ocean
+                      ? action('ocean', 'Premium', 'coach', 'Premium')
+                      : tour.skylight
+                        ? action('sky', 'Sky window', 'sun', 'Sky window')
+                        : curtain
+                          ? action('mark', 'Sign', 'rail', 'Sign')
+                          : tour.cafe
+                            ? action('cafe', 'Café', 'dining', 'Café')
+                            : '';
       const jump =
         tour.green >= 0
           ? action('level', 'Green Car', 'double', 'Green Car') +
@@ -246,7 +248,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
           ? dt / 2.78
           : tour?.cloth || tour?.lamps
             ? dt / 0.479
-            : tour?.ocean || tour?.beds || tour?.tip
+            : tour?.ocean || tour?.beds || tour?.tip || tour?.grill
               ? dt / 1.23
               : tour?.rooms && tour.cafe
                 ? dt / 0.78
@@ -428,6 +430,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         tour?.privacy ||
         tour?.balcony ||
         tour?.beds ||
+        tour?.grill ||
         tour?.tip ||
         tour?.lamps ||
         tour?.cloth
@@ -493,6 +496,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
           if (tour.skylight) skyButton(null);
           if (piano) pianoButton(null);
           if (tour.beds) bedButton(null);
+          if (tour.grill) stoveButton(null, section);
           if (tour.tip) tipButton(null);
           if (tour.windowSeats) singleButton(null);
           if (tour.lamps) lampsButton(touring);
@@ -823,6 +827,13 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       if (inside) b.setAttribute('aria-pressed', moved);
       else b.removeAttribute('aria-pressed');
     }
+    function stoveButton(stop, cutaway = false) {
+      const b = command('grill');
+      b.hidden = !!cutaway;
+      const label = stop?.grill ? ['Grill squid', 'Flip', 'Take'][Number(moved)] : 'Stove';
+      b.innerHTML = icon(stop?.grill && moved === 1 ? 'return' : 'dining') + label;
+      b.setAttribute('aria-label', label);
+    }
     function tipButton(stop) {
       const b = command('tip');
       const label = stop?.tip ? (moved ? 'Seats out' : 'Fold away') : 'Seats';
@@ -896,6 +907,11 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         if (piano) pianoButton(stop);
         if (tour.fans) fanButton(stop);
         if (tour.tip) tipButton(stop);
+        if (tour.grill) {
+          moved = false;
+          motion = 0;
+          stoveButton(stop);
+        }
         if (tour.beds) {
           moved = false;
           motion = 0;
@@ -1139,6 +1155,16 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
           view.x = stage.carCenter(tour.rooms.find((r) => r.tip).car);
           preset('tour', true);
         }
+      } else if (id === 'grill') {
+        if (selection === 'tour' && aisle.stop.grill) {
+          moved = (Number(moved) + 1) % 3;
+          if (!moved) motion = 0;
+          stoveButton(aisle.stop);
+          invalidate();
+        } else {
+          view.x = stage.carCenter(tour.rooms.find((r) => r.grill).car);
+          preset('tour', true);
+        }
       } else if (id === 'beds') {
         if (selection === 'tour' && aisle.stop.beds) {
           moved = !moved;
@@ -1251,6 +1277,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
           !aisle.stop?.swivel &&
           !aisle.stop?.deck &&
           !aisle.stop?.miniature &&
+          !aisle.stop?.grill &&
           !aisle.stop?.beds &&
           !aisle.stop?.tip &&
           !aisle.stop?.fan &&
@@ -1264,6 +1291,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       if (tour.cloth && index === 'cloth') return actionFor('cloth');
       if (aisle.stop?.miniature && index === 'miniature') return actionFor('miniature');
       if (aisle.stop?.deck) return actionFor('balcony');
+      if (aisle.stop?.grill && index === 'grill') return actionFor('grill');
       if (aisle.stop?.beds && index === 'beds') return actionFor('beds');
       if (aisle.stop?.tip && index === 'tip') return actionFor('tip');
       if (aisle.stop?.fan && index === 'fans') return actionFor('fans');

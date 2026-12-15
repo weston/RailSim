@@ -356,7 +356,10 @@ export async function createScene(canvas, core, catalog, progress, initial) {
         local.push(arrival.material);
         return arrival.material;
       }
-      const woven = s.name.endsWith('Weave') || (entry.code === '87' && isMizuFabric(s.name));
+      const woven =
+        s.name.endsWith('Weave') ||
+        (entry.code === 'C11' && s.name === 'MossFabric') ||
+        (entry.code === '87' && isMizuFabric(s.name));
       if (entry.code === 'H5' && s.name !== 'Carpet' && s.name.endsWith('Carpet')) {
         const mat = hokkaidoCarpet(s);
         tunnelLight.apply(mat);

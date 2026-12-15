@@ -11,6 +11,7 @@
 #include "Koki.h"
 #include "Kintaro.h"
 #include "Aichi.h"
+#include "Kushiro.h"
 #include "Saloon.h"
 #include "Express.h"
 #include "NumberPlate.h"
@@ -1558,6 +1559,10 @@ Model buildCar(Spec spec,Car role,CarBuild options){
         if(doors)(*doors)[0]=std::move(door);
         else m.mount(door,{doorPosition(helper,0)});
         return m;
+    }
+    if(spec.shitsugen()){
+        int car=role==Car::Tail?5:carIndex;
+        return kushiro::coach(spec,car,seats,trucks,doors);
     }
     if(spec.yamaguchi()){
         int car=role==Car::Tail?spec.cars-1:carIndex;
