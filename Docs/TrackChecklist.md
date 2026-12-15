@@ -57,10 +57,11 @@ The D51 adds **48 pairs**, bringing the total to **644 comparisons with main**. 
 
 ### Comparing revisions
 
-**Five close looks** compare revisions of this branch separately.
+**Six close looks** compare scenery revisions separately.
+
+- On the return from Yokohama see how [one reflected mast](Captures/Track/Glass.webp) could darken the windscreens of both the Shimakaze and Hinotori.
 
 - Follow the [final approach at Narita](Captures/Track/Narita-Chuo.webp) from the Chuo Rapid in both directions. The jet now takes longer to clear the windscreen on the way back.
-
 - The first three birds pass ahead of the larger flock over Kushiro Marsh. See them through the [GSE](Captures/Track/Cranes-GSE.webp) and [VSE](Captures/Track/Cranes-VSE.webp) windscreens in 12 pairs from moving trains.
 - A [close look at Seto Ohashi](Captures/Track/Seto-Walkway.webp) shows why a small patch at the end of the bridge used to flicker. It compares two revisions of the scenery branch.
 - Check the top of the red [container beside the Chiba canal](Captures/Track/Chiba-Freight.webp). In the LSE the patch switched between steel and red before the repair.

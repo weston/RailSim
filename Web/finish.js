@@ -1,6 +1,25 @@
 import * as T from 'three';
 import { raining } from './weather.js';
 
+// A single mast can occupy just one column in the small reflection
+// and fill a whole section of the glass. Four bilinear samples half a
+// texel to either side of the ray share that edge. The offsets work on
+// every face without selecting an axis or rendering the scene again.
+const glassReflection = `
+  uniform float uFootprint;
+  vec3 landscapeReflection(vec3 ray) {
+    if(uFootprint==0. || uReflection==0.) return textureCube(uLocal,ray).rgb;
+    vec3 m=abs(ray);
+    float r=uFootprint*max(m.x,max(m.y,m.z));
+    return .25*(
+      textureCube(uLocal,ray+vec3( r, r, r)).rgb+
+      textureCube(uLocal,ray+vec3(-r,-r, r)).rgb+
+      textureCube(uLocal,ray+vec3( r,-r,-r)).rgb+
+      textureCube(uLocal,ray+vec3(-r, r,-r)).rgb
+    );
+  }
+`;
+
 // Paint sees the local platform, canopy, buildings and tree line. Update one
 // small face at a time and never include the train that owns the probe. The
 // sky HDR continues to supply diffuse lighting and rough reflections.
@@ -11,6 +30,7 @@ export function rollingStock(renderer, scene) {
   cube.updateCoordinateSystem();
   const cabin = { value: probe.texture },
     weight = { value: 0 },
+    footprint = { value: 0 },
     lamps = { value: 0 },
     wet = { value: 0 };
   let face = 0,
@@ -36,6 +56,7 @@ export function rollingStock(renderer, scene) {
   }
   function capture(compact, t, train, s) {
     fireTime.value = t;
+    footprint.value = s.shift?.scenery && !compact ? 1 / probe.width : 0;
     coatingPass.value = s.shift?.install?.coating ?? 1;
     wet.value = raining(s.shift) ? 1 : 0;
     lamps.value = s.shift?.sky === 2 ? 1 : s.shift?.sky === 1 ? 0.21 : 0;
@@ -188,6 +209,7 @@ export function rollingStock(renderer, scene) {
       if (window) {
         // Negative U belongs to the passenger panes only. Keep the
         // headlights, cab glass and driver view independent of the saloon.
+        shader.uniforms.uFootprint = footprint;
         shader.uniforms.uLamps = lamps;
         shader.vertexShader =
           'varying vec2 vPane;\n' +
@@ -237,7 +259,7 @@ export function rollingStock(renderer, scene) {
       const paint = `
         vec3 reflected=inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);
         float edge=pow(1.-max(0.,dot(normalize(vViewPosition),normal)),3.);
-        vec3 reflection=textureCube(uLocal,reflected).rgb;
+        vec3 reflection=${window ? 'landscapeReflection(reflected)' : 'textureCube(uLocal,reflected).rgb'};
         float occlusion=1.-smoothstep(.15,1.17,vRail.z);
         float film=(1.+.34*uRaining)*uReflection;
         ${
@@ -270,6 +292,7 @@ export function rollingStock(renderer, scene) {
       `;
       shader.fragmentShader =
         'varying vec3 vRail;\nuniform samplerCube uLocal;\nuniform float uReflection,uRaining;\n' +
+        (window ? glassReflection : '') +
         shader.fragmentShader.replace(
           '#include <opaque_fragment>',
           (cloth
