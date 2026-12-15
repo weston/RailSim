@@ -180,6 +180,43 @@ PBR material(Surface id,const Spec& spec) {
         if(id==CharcoalWeave)result.rgb=0x59595c;
         if(id==SandWeave)result.rgb=0xe7ce9d;
     }
+    if(spec.nanatsu()){
+        if(id==Paint && spec.paint==Finish::Wine){result.rgb=0x472029;result.metal=.445;result.rough=.154;}
+        if(id==Body){result.rgb=0x31182a;result.metal=.366;result.rough=.187;}
+        if(id==Stripe){result.rgb=0xf4c875;result.metal=.72;result.rough=.226;}
+        if(id==CherryWood)result.rgb=0x804327;
+        if(id==CamphorWood)result.rgb=0xb07141;
+        if(id==Carpet)result.rgb=0x6a3427;
+        if(id==PlumWeave)result.rgb=0x78392d;
+        if(id==GoldWeave)result.rgb=0xb69055;
+        if(id==CharcoalWeave)result.rgb=0x473027;
+        if(id==DeckLamp){result.rgb=0xffd398;result.glow=1.486;}
+    }
+    if(spec.mizukaze()){
+        if(id==Paint && spec.paint==Finish::Jade){result.rgb=0x105343;result.metal=.463;result.rough=.163;}
+        if(id==Body){result.rgb=0x092d28;result.metal=.381;result.rough=.17;}
+        if(id==Stripe){result.rgb=0xf6d593;result.metal=.643;result.rough=.21;}
+        if(id==Linen)result.rgb=0xf1debc;
+        if(id==CherryWood)result.rgb=0x693827;
+        if(id==CamphorWood)result.rgb=0xbc9054;
+        if(id==Carpet)result.rgb=0x18443b;
+        if(id==CocoaWeave)result.rgb=0xb68a4d;
+        if(id==MossFabric)result.rgb=0x226961;
+        if(id==DeckLamp){result.rgb=0xffdfaa;result.glow=1.357;}
+    }
+    if(spec.shiki()){
+        if(id==Paint && spec.paint==Finish::Gold){result.rgb=0xd9cb9e;result.metal=.587;result.rough=.243;}
+        if(id==Body){result.rgb=0x14191d;result.metal=.355;result.rough=.168;}
+        if(id==Stripe){result.rgb=0x84622e;result.metal=.639;result.rough=.27;}
+        if(id==Linen)result.rgb=0xefe9da;
+        if(id==Carpet)result.rgb=0x564f4b;
+        if(id==MossFabric)result.rgb=0x718453;
+        if(id==RiverWeave)result.rgb=0x17607a;
+        if(id==IvoryWeave)result.rgb=0xece3cf;
+        if(id==CocoaWeave)result.rgb=0x736158;
+        if(id==CherryWood)result.rgb=0x75472b;
+        if(id==CamphorWood)result.rgb=0xb07a46;
+    }
     if(spec.saphir()){
         if(id==Paint && spec.paint==Finish::Navy){result.rgb=0x105582;result.rough=.193;result.metal=.527;}
         if(id==Body){result.rgb=0x304052;result.rough=.24;result.metal=.56;}
@@ -294,6 +331,16 @@ PBR material(Surface id,const Spec& spec) {
         if(id==Carpet){result.rgb=0x74554c;result.rough=.817;}
         if(id==Linen){result.rgb=0xf7edd8;result.rough=.818;}
         if(id==Fabric){result.rgb=0xcac7af;result.rough=.856;}
+    }
+    if(spec.yate70()){
+        if(id==Paint && spec.paint==Finish::Lime){result.rgb=0x87b753;result.metal=.185;result.rough=.337;}
+        if(id==Shell){result.rgb=0xb6c8b8;result.rough=.413;result.metal=.081;}
+        if(id==Linen){result.rgb=0xebe7ca;result.rough=.614;}
+        if(id==Body){result.rgb=0x9da399;result.rough=.651;result.metal=.223;}
+        if(id==Carpet){result.rgb=0x946f50;result.rough=.509;}
+        if(id==IndigoWeave){result.rgb=0x233858;result.rough=.801;}
+        if(id==RiverWeave){result.rgb=0x214385;result.rough=.821;}
+        if(id==CabGreen){result.rgb=0x376c61;result.metal=.271;}
     }
     if(spec.osakaLoop()){
         if(id==Paint && spec.paint==Finish::Orange){result.rgb=0xff591e;result.metal=.238;}

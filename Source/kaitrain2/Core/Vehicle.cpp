@@ -2,6 +2,8 @@
 #include "Gangway.h"
 #include "CabDetail.h"
 #include "Bogie.h"
+#include "SevenStars.h"
+#include "Kokuden.h"
 #include "Saloon.h"
 #include "Express.h"
 #include "NumberPlate.h"
@@ -26,6 +28,8 @@
 #include "Laview.h"
 #include "Spacia.h"
 #include "Saphir.h"
+#include "Shiki.h"
+#include "Mizukaze.h"
 #include <algorithm>
 namespace rail {
 // A continuous panel with radiused seal and an actual glazed aperture.
@@ -772,7 +776,7 @@ void cockpit(Model& m,const Spec& spec,bool rear=false,bool animateJunior=false)
         }
     }
     vintageDesk(cab,spec);
-    seat(cab,-L+.29,meterOffset(spec));
+    seat(cab,-L+(spec.jnrLocal()?.412:.29),meterOffset(spec));
     m.mount(cab,{{0,0,deskRise(spec)}});
 }
 // Untextured train glass uses the spare UV channel for the saloon light.
@@ -786,7 +790,7 @@ void saloonGlass(Model& m,const Spec& s,size_t first,bool twoDeck=false){
     for(size_t i=first;i<vertices.size();i++){
         auto& v=vertices[i];
         if(v.z<1.18)continue;
-        if((citySet(s) || s.osakaLoop() || s.laview() || s.spacia() || s.saphir()) && std::abs(v.nx)>.99 && std::abs(v.y)<1.555){
+        if((citySet(s) || s.osakaLoop() || s.laview() || s.spacia() || s.saphir() || s.shiki()) && std::abs(v.nx)>.99 && std::abs(v.y)<1.555){
             v.u=-3.f;v.v=0.f;
             continue;
         }
@@ -1433,7 +1437,8 @@ void bogies(Model& m,const Spec& s,Model& trucks,Car role,int car){
     // The tail frame is built as a second leading cab before reversal.
     const int local=role==Car::Coach?car:0;
     for(double cx:{-s.truckInset(local,false),-s.length(local)+s.truckInset(local,true)})
-        truckFrame(trucks,s,role,cx,bogiePitch(s)*.5,car);
+        truckFrame(trucks,s,role,cx,bogiePitch(s,local)*.5,car);
+    if(s.jnrLocal())return;
     if(s.fittedExpress() && !s.articulated())return;
     if(s.seto()){
         if(car==2 || car==4)suburbanEquipment(m,s);
@@ -1499,6 +1504,23 @@ Model buildCar(Spec spec,Car role,CarBuild options){
     if(folds)*folds={};
     if(sash)*sash={};
     if(role==Car::Lead && spec.steam())return buildSteam(spec,movingHandle,trucks,cylinderCover);
+    // The Seven Stars has a full-height picture window at each end of
+    // the rake. Both are built in train coordinates, with no second cab.
+    if(spec.nanatsu() && role!=Car::Lead){
+        const int car=role==Car::Tail?7:carIndex;
+        Model coach;
+        stars::coach(coach,spec,{car},doors,seats,separateInterior);
+        saloonGlass(coach,spec,0);
+        sizeBody(coach,spec);
+        if(seats)for(auto& seat:*seats)seat.position.y*=stars::scale;
+        if(doors){
+            saloonGlass(doors->front(),spec,0);
+            sizeBody(doors->front(),spec);
+        }
+        const auto gear=axles(spec,role);
+        for(int j:{0,2})truckFrame(trucks?*trucks:coach,spec,role,(gear[j]+gear[j+1])*.5,bogiePitch(spec)*.5,car);
+        return coach;
+    }
     if(spec.takasaki()){
         int car=role==Car::Tail?6:carIndex;
         auto coach=takasakiCoach(spec,car,seats,trucks,folds,sash);
@@ -1575,6 +1597,8 @@ Model buildCar(Spec spec,Car role,CarBuild options){
         else if(spec.narita())narita::body(m,spec,car,doors,seats,separateChairs && seats);
         else if(spec.skyliner())ae::body(m,spec,car,doors,seats,separateChairs && seats);
         else if(spec.laview())laview::body(m,spec,car,doors,seats,separateChairs && seats);
+        else if(spec.mizukaze())mizu::body(m,spec,car,doors,seats,separateInterior);
+        else if(spec.shiki())shiki::body(m,spec,car,doors,seats,separateInterior);
         else if(spec.saphir())izu::body(m,spec,car,doors,seats,separateChairs && seats);
         else if(spec.spacia())spx::body(m,spec,car,doors,seats,separateChairs && seats,separateInterior);
         else kansai::body(m,spec,car,doors,seats,separateChairs && seats,separateInterior);
@@ -1589,6 +1613,17 @@ Model buildCar(Spec spec,Car role,CarBuild options){
         saloonGlass(m,spec,cab,true);
         if(driving)cockpit(m,spec,role==Car::Tail);
         roofEquipment(m,spec,role,spec.roof(),collector,arm,car);
+    }else if(spec.jnrLocal()){
+        const int car=role==Car::Lead?0:role==Car::Tail?spec.cars-1:carIndex;
+        if(driving)buildNose(m,spec,role==Car::Tail,animatedWiper && role==Car::Lead);
+        const auto cab=m.meshes.contains(Glazing)?m.meshes.at(Glazing).vertices.size():0;
+        kokuden::hull(m,spec,car);
+        for(int k:{-1,1})kokuden::side(m,spec,role,car,k,seats,doors);
+        kokuden::ceilingFittings(m,spec,car,separateInterior);
+        saloonGlass(m,spec,cab);
+        if(driving)cockpit(m,spec,role==Car::Tail);
+        roofEquipment(m,spec,role,h,collector,arm,car);
+        gangwayEnd(m,spec,h,false,role,Paint);
     }else if(split && suburbanGreen(spec,carIndex)){
         // The roof arches over the upper windows, then drops to the
         // height of an ordinary car above each platform vestibule.

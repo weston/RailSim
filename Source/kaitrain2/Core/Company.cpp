@@ -24,11 +24,16 @@ Estimate estimate(const Spec& s){
     else if(s.narita())capacity=40+56*3+54+28;
     else if(s.skyliner())capacity=40*2+56*4+52+42;
     else if(s.laview())capacity=26+5*60+2*48;
+    // The two observation decks, lounge and dining places aren't berths.
+    else if(s.nanatsu())capacity=2*(1+2+3+2+2);
+    else if(s.shiki())capacity=5*6+4;
+    else if(s.mizukaze())capacity=5*6+4; // 13 twins, two bunks and a suite with two fold-outs.
     // In car 4 café places are shared by passengers with a seat elsewhere.
     else if(s.saphir())capacity=20+2*20+14+36+30+24;
     else if(s.spacia())capacity=20+35+2*56+22+23;
     else if(s.hinotori())capacity=21*2+52*3+40+48+41;
     else if(s.shima())capacity=27+28+26+30+27; // Café chairs are shared.
+    else if(s.yate70())capacity=2*136+8*144;
     else if(ls01(s))capacity=1197;
     else if(yamanote(s))capacity=142*2+160*9;
     else if(shonan(s))capacity=135*2+161*2+160*4+90*2;

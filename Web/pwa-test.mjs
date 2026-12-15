@@ -65,6 +65,8 @@ for (const engine of [chromium, webkit]) {
     assert.ok(stored.some((v) => v.endsWith('Art/Spots/seto.jpg')));
     assert.ok(stored.some((v) => v.endsWith('Art/Spots/winter.jpg')));
     assert.ok(stored.some((v) => v.endsWith('Art/Spots/shonan-yokohama.jpg')));
+    assert.ok(stored.some((v) => v.endsWith('Art/Spots/beppu.webp')));
+    assert.ok(!stored.some((v) => v.endsWith('Art/Spots/beppu.jpg')));
     assert.ok(stored.some((v) => v.endsWith('Art/Kanto.png')));
     assert.ok(stored.some((v) => v.endsWith('alignments.js')));
     assert.ok(stored.some((v) => v.endsWith('Art/snow_01_diff_1k.jpg')));

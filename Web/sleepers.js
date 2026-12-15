@@ -1,28 +1,35 @@
 import * as T from 'three';
 import { file } from './files.js';
 
-// Only load a view when someone visits a room. Keep both hemispheres
-// stationary in world space while they turn their head. Show no geometry
-// outside the windows on a failed load, leaving the studio in place.
-export function cabinWindows(
-  scene,
-  floor,
-  trash,
-  invalidate,
-  forward = false,
-  islands = false,
-  ocean = false,
-) {
+// The full panorama stays in world space when you turn your head.
+// Preview the pass while walking around a train with an observation end.
+const views = {
+  beppu: ['beppu', 'beppu-moon'],
+  sengan: ['sengan', 'sengan-moon'],
+  miyajima: ['miyajima', 'miyajima-moon'],
+  sagami: ['sagami', 'sagami-moon'],
+  hills: ['torii', 'moonrise'],
+  islands: ['minoura', 'coaster'],
+  sunrise: ['dawn', 'twilight'],
+};
+export function cabinWindows(scene, floor, trash, invalidate, { forward, islands, ocean, pass }) {
   const loader = new T.TextureLoader();
   const maps = new Map();
+  // Cylindrical equal-area projection, paired with window-captures.mjs.
+  // Share the same sphere across every room. The horizon gets the most
+  // detail and the rear windows see the other side of the railway.
+  const radius = 26;
+  const geometry = new T.SphereGeometry(radius, 96, 56);
+  const { position, uv } = geometry.attributes;
+  for (let i = 0; i < uv.count; i++) uv.setY(i, 0.5 + (0.5 * position.getY(i)) / radius);
   const sphere = new T.Mesh(
-    new T.SphereGeometry(26, 72, 42),
+    geometry,
     new T.MeshBasicMaterial({ side: T.BackSide, toneMapped: false, fog: false }),
   );
   let disposed = false;
   sphere.name = 'Window view';
   sphere.visible = false;
-  if (ocean) sphere.rotation.y = -0.631;
+  if (ocean) sphere.rotation.y = -0.657;
   scene.add(sphere);
   trash.add(sphere.material);
   trash.add({
@@ -32,40 +39,33 @@ export function cabinWindows(
   });
   return (room, night, eye) => {
     const along = forward || (islands && (room?.car == null || room.car === 0 || room.car === 5));
-    const name = ocean
-      ? night
-        ? 'sagami-moon'
-        : 'sagami'
-      : along
-        ? night
-          ? 'moonrise'
-          : 'torii'
-        : islands
-          ? night
-            ? 'coaster'
-            : 'minoura'
-          : night
-            ? 'twilight'
-            : 'dawn';
-    if (room && !maps.has(name)) {
-      const map = loader.load(file('Art/Spots/' + name + '.jpg'), () => {
+    const location = pass || (ocean ? 'sagami' : along ? 'hills' : islands ? 'islands' : 'sunrise');
+    const name = views[location][night ? 1 : 0];
+    if ((room || pass) && !maps.has(name)) {
+      const map = loader.load(file('Art/Spots/' + name + '.webp'), () => {
         if (!disposed) invalidate();
       });
       map.colorSpace = T.SRGBColorSpace;
-      map.wrapS = along ? T.MirroredRepeatWrapping : T.RepeatWrapping;
-      if (along) map.offset.x = 1.5;
-      map.repeat.x = -2;
+      map.wrapS = T.RepeatWrapping;
+      // Frame the rear lounges on Beppu and Miyajima. On the Sunrise
+      // the upstairs berth faces back toward Yokohama's Ferris wheel.
+      map.offset.x = ['beppu', 'miyajima'].includes(location) || name === 'twilight' ? 0.5 : 1;
+      map.repeat.x = -1;
       maps.set(name, map);
       trash.add(map);
     }
     const map = maps.get(name);
-    sphere.visible = !!(room && map?.image);
+    // Avoid flashing the workshop floor when switching day and night.
+    if (room && map?.image) {
+      sphere.material.map = map;
+      sphere.userData.location = location;
+      sphere.material.color.setScalar(night ? 1.24 : 0.96);
+    }
+    sphere.visible = !!room && sphere.userData.location === location;
     floor.visible = !sphere.visible;
     if (!sphere.visible) return;
     sphere.position.copy(eye);
-    if (!along) sphere.position.y -= ocean ? 0.785 : islands ? 1.173 : night ? 3.49 : 1.528;
-    sphere.material.map = map;
-    sphere.material.color.setScalar(night ? 1.24 : 0.96);
+    if (!along) sphere.position.y -= ocean ? 1.331 : islands ? 1.173 : night ? 3.49 : 1.528;
   };
 }
 

@@ -27,6 +27,9 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 * On the orange [Odakyu LSE](#roll-the-service-sign), try **Sign → Next sign**. Can you find Enoshima?
 * On the silver [Seibu Laview](#look-through-the-partition), tap **Front row**. Touch the glass between you and the driver to turn it cloudy. Tap again to look through.
 * On [Spacia X](#change-the-season), try **Sky window**. Tap the ceiling to turn cherry blossoms into green leaves.
+* On [Shiki-shima](#play-the-lounge-piano), tap **Piano** to play the instrument in the tree-lined lounge.
+* On [Mizukaze](#step-onto-the-rear-deck), choose **Deck** and touch the door to step outside.
+* On [Seven Stars](#fold-down-the-beds), choose **Beds** and turn two sofas into a bedroom.
 * On [Saphir Odoriko](#turn-towards-the-sea), tap **Premium → Next room → Turn seats** to look for the striped lighthouse.
 * Try the two airport trains. [Pack your bags](#pack-for-the-airport) on the Narita Express or [choose a drink](#choose-a-drink) on the Skyliner.
 * Visit the red [Hinotori](#a-seat-that-slides-forward) and watch the seats slide as you tap **Premium → Recline**.
@@ -34,11 +37,12 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 * On the [Nankai Rapi:t](#open-the-overhead-bins), choose **Super Seat → Open bins** and look for a suitcase with a red tag.
 * On the [285 Sunrise](#a-night-on-the-sunrise), choose **Inside → Next room** to find the bunk beds, lounge and carpet berths. Tap the moon to see the lights outside.
 * On the orange [Chuo Rapid](#turn-the-chuo-seats), tap **Green Car → Turn seats**. Can you see which rows start moving first?
+* On the [green 103](#spin-the-ceiling-fans), choose **Fans** and tap the wire guard to start or stop the blades.
 * On the **E235 Yamanote**, slide to a car, tap **Inside** and drag the slider again to travel down its aisle. Turn to look at the route screens above each door. **Outside** keeps the same car selected.
 * On **E3**, **E6** and **E8**, tap **Inside → Lower blinds**. Turn towards a window and tap **Raise blinds**. **Outside** returns to the same car. Slide from car 11 to 17 to see the other interiors.
 * On the **800 Tsubame** tap **Inside → Turn seats**. Tap **Turn back** for the return trip. Try **Outside**, slide to another car and tap **Inside** to find a new fabric.
 * Open **E7 Kagayaki → 3D → GranClass** and tap **Recline**. Look at the backrests and leg rests, then tap **Sit up**. The slider moves you between six rows. **Outside** returns you to car 12.
-* Try **Door** on car 4 of the E4 Max. Look for the blue service cabinet, 1F and 2F plates and stairs on each side. You can inspect every car on the Shinkansen, KiHa 40, commuter and express trains and self-propelled sleepers. Steam engines, freight trains and Seven Stars show the locomotive entrance. The stairs are model details. Boarding in the company game is still at the first car.
+* Try **Door** on car 4 of the E4 Max. Look for the blue service cabinet, 1F and 2F plates and stairs on each side. You can inspect every car on the Shinkansen, KiHa 40, commuter and express trains and all four sleepers. Steam engines and freight trains show the locomotive entrance. The stairs are model details. Boarding in the company game is still at the first car.
 * On the N700S, 300 Series and 700 Series, try **Door** near the middle of the long train. Each of the 16 cars has an entrance at both ends. Drag the slider past a window row and try **Door** again to see the opposite entrance.
 * Compare the **700 Series** with **923 Doctor Yellow**. Look above the two pairs of lights for the set numbers **C37** and **T4**, then tap **Back**. The little outer lamps glow red. Watch the wiper in the rain from **Cab** on a ride.
 * On the **800 Tsubame**, tap the moon and compare **Front** with **Back**. At the rear the three lights on each side go dark. The narrow strips just above the numbers glow red.
@@ -67,6 +71,58 @@ Open **Train shop → D51 → 3D → Pistons**. Drag the slider to **0°** and t
 **Play** turns the wheels slowly. Pinch out to see the piston rings or pinch in until you can follow the rod all the way to the second driving axle. Turn the engine around to see why the two sides move a quarter turn apart. Tap **Wheels** to put the covers back on.
 
 The [cylinder dimensions](../Art/SOURCES.md#steam-motion) differ across the fleet. On a D51, C62 or C57 the piston travels 660 mm. The other four engines have a 610 mm stroke. The simulated mechanism uses a fixed setting for steam admission. The cutaway shows the moving steel parts and omits steam flow.
+
+### Spin the ceiling fans
+
+Choose **Train shop → City & local → JNR 103 → 3D → Fans**. Tap the fan in car 5 or press **Spin**. The three blades turn behind the guard. Tap again and watch them coast to a stop. With reduced motion a tap turns them through 60 degrees.
+
+| Yamanote set 70 | Inside car 5 |
+| --- | --- |
+| ![Lime-green cab with a blue farewell board](Captures/Fleet/103-70.jpg) | ![White fan and wire cage](Captures/Fleet/103-fans.jpg) |
+| ![Blue benches, luggage racks, travel posters and rings](Captures/Fleet/103-straps.jpg) | ![Air conditioner between the roof vents on car 7](Captures/Fleet/103-AU75.jpg) |
+
+Use **Next room** to look down the aisle, or drag the slider to car 7. Can you spot what took the place of the fans? Check **Outside → Roof**. Cars 4 to 6 have a long row of little vents. The other cars have a large silver air conditioner in the middle.
+
+The [June 1988 farewell train](../Art/SOURCES.md#jnr-103-series-on-the-yamanote-line) inspired the board and car order. The Japan rides use ten cars with 528 seats, space for 1,424 passengers including standing riders and a top speed of 100 km/h. The four-car test shuttle is still available in the original company game.
+
+### Fold down the beds
+
+Choose **Train shop → Seven Stars → 3D → Beds**. Tap either sofa in Suite 301 or choose **Fold down**. The backs turn over and bring out two beds. Try the moon button. Tap a mattress to fold the beds away.
+
+Tap **Piano** to play the keys in Blue Moon, just behind the engine. Use **Next room** or drag the slider to find tea and sweets, a ceramics gallery and a bedroom with a view out of the very back of the train. Look for the clouds of steam beside the track at Beppu.
+
+| By day | After dark |
+| --- | --- |
+| ![Two sofas in Suite 301](Captures/Fleet/Stars-sofas.jpg) | ![Turned-down beds in Suite 301](Captures/Fleet/Stars-beds.jpg) |
+
+| Blue Moon and Jupiter | Gallery and suite |
+| --- | --- |
+| ![Lounge with a curved lattice ceiling](Captures/Fleet/Stars-BlueMoon.jpg) | ![Glazed displays of porcelain bowls](Captures/Fleet/Stars-gallery.jpg) |
+| ![Kettle and sweets in the tea room](Captures/Fleet/Stars-tea.jpg) | ![The Nippō Main Line seen from Suite 701](Captures/Fleet/Stars-701.jpg) |
+
+### Step onto the rear deck
+
+Choose **Train shop → Mizukaze → 3D → Deck**. Touch the door or tap **Step out**. Watch the door slide away as you go down the steps and past the cab. Look between the five rails for the big red gate in the water. Try the moon button. **Go back** works even halfway through the door.
+
+Tap **Next room** to wrap around to the other end of the train. There are 18 places to stop across ten cars. Look for the bunk beds in car 4, the tea counter in car 5 and the open kitchen in car 6. The suite takes up a whole carriage. Can you find its bathtub?
+
+| Inside Mizukaze | Along the train |
+|---|---|
+| ![Lounge seats under curved windows](Captures/Fleet/Mizu-observation.jpg) | ![Bunk beds in a Royal Single](Captures/Fleet/Mizu-bunk.jpg) |
+| ![Four round stools at the tea counter](Captures/Fleet/Mizu-tea.jpg) | ![Green sofa in the raised suite](Captures/Fleet/Mizu-suite.jpg) |
+| ![Daylight through the balcony rails](Captures/Fleet/Mizu-deck.jpg) | ![View of the water after dark](Captures/Fleet/Mizu-night.jpg) |
+
+### Play the lounge piano
+
+Choose **Train shop → Shiki-shima → 3D → Piano**. Tap the black or white keys, or use `A W S E D F T G Y H U J K` for the octave starting at middle C. **Play tune** plays a short melody. Watch which keys light up and press one to take over. **Stop** silences the tune.
+
+Tap **Next room** for dinner. Three more taps take you to the tatami room above the beds. Use the slider to visit all 17 viewpoints, including both glass observation cars. Try the moon button in the lounge to see the bridge lights through the branches.
+
+| View from the train | Inside the carriage |
+|---|---|
+| ![Maples around the front observation car](Captures/Fleet/Shiki-terrace.jpg) | ![Arched lounge with a piano at the far end](Captures/Fleet/Shiki-lounge.jpg) |
+| ![Dessert for two beside the river](Captures/Fleet/Shiki-dining.jpg) | ![Playing a green-lit key in car 5](Captures/Fleet/Shiki-piano.jpg) |
+| ![Tea table on tatami in car 7](Captures/Fleet/Shiki-upstairs.jpg) | ![Beds below the tea room](Captures/Fleet/Shiki-downstairs.jpg) |
 
 ### Turn towards the sea
 
@@ -484,7 +540,7 @@ Compare the [real cars and their equipment](https://travel.watch.impress.co.jp/d
 |---|---|
 | ![E233 contact strips on the wire above the river](Captures/Fleet/E233-roof.jpg) | ![The two knuckles and crossing supports of the 103](Captures/Fleet/103-roof.jpg) |
 
-In **3D**, tap **Roof**. The **E235** has raised pantographs on cars 3, 6 and 9. There is also a folded spare on car 6. On the **E233** and **E235**, the two fans are together under one end of the cover. On the **103**, look for one fan at each end and the pair of elbows on the diamond frame.
+In **3D**, tap **Roof**. The **E235** has raised pantographs on cars 3, 6 and 9. There is also a folded spare on car 6. On the **E233** and **E235**, the two fans are together under one end of the cover. On car 3 of the **103**, look for a fan near each end of the cooler and the pair of elbows on the diamond frame.
 
 Try finding the raised arms on a longer train. The 16-car **N700S** has them on cars 5 and 12. On the **E5**, look on cars 3 and 7. The two subway sets use clear roofs without overhead collectors.
 
@@ -615,7 +671,7 @@ The cast numbers and fittings take cues from [preserved engines at Kyoto](https:
 
 | ID | City & local | Detail |
 | ---: | --- | --- |
-| 27 | [JNR 103 Series](../Art/Fleet/103.jpg) | Green front, split panes, center lights |
+| 27 | [JNR 103 Series](../Art/Fleet/103.jpg) | [Yamanote 70](#spin-the-ceiling-fans), ten cars, farewell board, split panes and working ceiling fans |
 | 28 | [JNR 201 Series](../Art/Fleet/201.jpg) | Orange face with black mask |
 | 29 | [JR 205 Series](../Art/Fleet/205.jpg) | Steel sides and green belt |
 | 30 | [Tokyo Metro 1000 Ginza](../Art/Fleet/G1000.jpg) | Yellow three-door cars, offset escape door and twin upper lamps |
@@ -646,9 +702,9 @@ Use the operator or nickname to distinguish the three 50000 models. Try “Nanka
 
 | ID | Luxury and sleeper | Detail |
 | ---: | --- | --- |
-| 41 | [Seven Stars in Kyushu](../Art/Fleet/Stars.jpg) | Burgundy engine and table lamps in the coaches |
-| 42 | [Train Suite Shiki-shima](../Art/Fleet/E001.jpg) | Champagne paint, two glazed roof panels and vertical lamp banks |
-| 43 | [Twilight Express Mizukaze](../Art/Fleet/87.jpg) | Five sweeping rails around the observation deck and four low lights |
+| 41 | [Seven Stars in Kyushu](../Art/Fleet/Stars.jpg) | Six-axle diesel, ten suites, [folding beds](#fold-down-the-beds) and a playable piano |
+| 42 | [Train Suite Shiki-shima](../Art/Fleet/E001.jpg) | Branch windows, 17 suites, paired view terraces and a [playable piano](#play-the-lounge-piano) |
+| 43 | [Twilight Express Mizukaze](../Art/Fleet/87.jpg) | [Open rear deck](#step-onto-the-rear-deck), five sweeping rails and an entire coach for one suite |
 
 These join the existing 285 Sunrise Express. The [Japan National Tourism Organization overview](https://www.japan.travel/en/experiences-in-japan/2913/) gives context for the luxury trains. The game uses compact interiors with shared seating systems.
 
@@ -663,7 +719,7 @@ On a [company freight service](Captures/CargoUI.png), waiting goods and shipment
 
 Look along the cooling vents on the [EF210](https://kanorail.com/EF210/EF210.htm), the joint between the two halves of the [EH500](https://kanorail.com/EH500/EH500.htm#EH500_21) and the walkways around the DD51’s long hoods. On the Japan routes, follow the containers to the rear and look for a hand wheel, steps and two red discs. The end deck draws from [photographs of a Koki flatcar](https://www.ku-ma.net/railroad/20130505/KOKI104.html) and [Koki 107 marker and handbrake references](https://ngauge.jp/wp-content/uploads/2022/12/10-1796_koki106_107_nojrlogo.pdf#page=1). The [M250](https://railf.jp/news/2023/01/09/180000.html) carries parcel boxes on its power cars and keeps both cabs. The Midori shuttle uses short driving trailers on locomotive-hauled sets so you can change ends and drive back.
 
-The [Seven Stars](https://railf.jp/news/2013/09/13/112000.html) locomotive has a wine-coloured body, a tapered grille, gold lamp bezels and a seven-point star. Its access doors have their own handrails and steps. The sleeping cars have different [window layouts](https://railfile.jp/kyushu/car/2013/10/77-7007.html). The [panoramic end](https://news.mynavi.jp/article/trainphoto-270/) looks into a wood-panelled lounge with curtains and two reading lamps.
+The [Seven Stars](https://railf.jp/news/2013/09/13/112000.html) locomotive has a wine-coloured body, a tapered grille, gold lamp bezels and a seven-point star. Its access doors have their own handrails and steps. The sleeping cars have different [window layouts](https://railfile.jp/kyushu/car/2013/10/77-7007.html). The [panoramic end](https://news.mynavi.jp/article/trainphoto-270/) looks into Suite 701. On Japan routes the locomotive pulls seven coaches with ten suites and room for 20 guests. The four-car test shuttle keeps its return cab.
 
 On the Japan routes, fly around the brown-coach D51 to spot its class number on the balcony railing. The last coach takes cues from the [open observation decks of SL Yamaguchi](https://www.c571.jp/slinfo/passenger.html). Seven engines share this excursion layout with different coach colours. D51 498 hauls the blue 12 Series. The formations are game interpretations. At night the browser game changes the passenger window lighting separately from the windscreen and lamp lenses.
 
@@ -681,6 +737,10 @@ Look down on [Shiki-shima](https://railf.jp/news/2017/05/02/163000.html) in Fly 
 * **Keep an older train.** Version 1 files load into the E5 profile with the previous paint and dimensions. Upgrading a file on disk requires explicitly saving that slot.
 
 ## Developer checks
+
+The shop tours use stationary 360° views captured inside the game. Compare the front and rear lounges of Shiki-shima. Look up through the curved glazing, then try the moon button. The same track should run past both ends without repeating the bridge.
+
+After a browser build, use `node Web/window-captures.mjs` to render the panoramas. Check the images in `BuildLocal/windows` before running the same command with `--write`. Set `ONLY=sengan,sengan-moon` on both commands to regenerate just the Akita views. Rebuild to include them.
 
 After a browser build, `node Web/steam-cab-test.mjs` compares rendered pixels in front of the fire doors before, during and after pausing. Use `BROWSER=webkit` for the WebKit pass. The simulation tests exercise the regulator hinge and gauge positions at all three tested boiler lengths.
 

@@ -43,6 +43,30 @@ Mapzen. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Adminis
 
 kaitrain2 quantizes the heights, groups sea samples and estimates structure types for gameplay. Mapzen and the source agencies have no role in those estimates.
 
+## JNR 103 series on the Yamanote Line
+
+The [June 1988 formation chart and photographs](https://www.gatangotonsound1.com/jryamanote19880625.htm) and [history of set 70](https://ameblo.jp/mohane5812002/entry-12488047873.html) informed the ten car numbers, high cab, farewell board and mixture of coolers and older vents. See also the [motor cars](https://itreni.net/jnrkeishikipage/ec/ec103/jnrmoha103_0.html), [driving trailers](https://www.itreni.net/jnrkeishikipage/ec/ec103/jnrkuha103.html) and [103 series technical tables](https://isok.jp/rail/car/jrec/103spec.htm) for the bogies, wheel sizes and seating counts.
+
+The [passenger compartment](https://commons.wikimedia.org/wiki/File:JNR_103_interior.jpg) and [wire fan guard](https://ameblo.jp/sasakazu103-107/entry-12091653151.html) are visual references for original mesh work. The posters, English headboard design, fabric shades, seat assignments and exact fan layout are artistic choices. The model uses the player's destination for the roll signs. No photographs, logos, scans or sounds were imported from these references.
+
+## JR Kyushu Seven Stars in Kyushu
+
+The gold-on-wine touring set uses the [2022 renewal](https://www.jrkyushu.co.jp/news/__icsFiles/afieldfile/2022/10/12/20221012_seven_stars.pdf#page=4). The [floor plans](https://www.jtbusa.com/doc/JTB_Seven_Star_in_Kyushu_Broshure.pdf#page=4), [room numbers](https://media.wwpkg.com.hk/live/Resources/Tour/20230824/400625d6-c89a-4e92-bed7-890770b2ff5c.pdf#page=6) and [Blue Moon lounge photos](https://hodo.blue.coocan.jp/s/burutore/nanatsu4/lobby/nnbm_01.htm) informed the ten suites, salon, ceramics gallery and piano room. The two sofas in Suite 301 use a simplified hinge mechanism. The wide opening to the hall lets the camera see both seats at once.
+
+The [DF200-7000](https://jrrollingstock.travel.coocan.jp/loco/DF200-7000~jp.html) has three two-axle bogies, twin grilles and lamps, and a third high light. The model uses the [77 Series dimensions](https://ja.wikipedia.org/wiki/ななつ星_in_九州#使用車両) and [TR407K](https://rail.hobidas.com/bogie/archives/2014/11/tr407k_jr77.html) wheelbase as guides. The fittings, seven-point compass, marquetry, woven rosettes and simplified underframes are original work. The daylight and night views of Beppu are 360° game renders taken on the Nippō Main Line at 71.2% and 72% with `Web/window-captures.mjs`.
+
+## JR West 87 Series Twilight Express Mizukaze
+
+[JR West’s carriage plans](https://twilightexpress-mizukaze.jp/en/about/train/cars.html) informed the sequence of thirteen twin rooms, two singles, lounge, dining room and full-car suite. The game uses [the maximum 34 guests including extra beds](https://www.westjr.co.jp/press/article/2026/03/26/items/260326_00_press_twilightexpressmizukaze.pdf). The [JR West engineering paper](https://www.westjr.co.jp/company/action/technology/technical/pdf/37_3.pdf), [rolling stock data](https://jrrollingstock.travel.coocan.jp/intercity/87~en.html) and [Travel Watch press photos](https://travel.watch.impress.co.jp/docs/news/1046307.html) guided the power cars, profiles, lighting and railings.
+
+The car spacing, interior clearances, doors, instruments, bogies, woven fabrics and furnishings are original approximations. The two window maps are original renders from the San’yō Main Line at 20.2% and 20.6%, made with `Web/window-captures.mjs`. The deck movement is a guided view in the shop.
+
+## JR East E001 Train Suite Shiki-shima
+
+The 10-car order, 17 twin suites, observation cars, lounge and dining layouts follow [JR East’s illustrated brochure](https://www.jre-cruisetrain.com/contents/pdf/202607_brochure.pdf). [Kawasaki’s exterior photographs](https://www.khi.co.jp/news/detail/20160824_1.html) and [individual coach views and dimensions](https://ja.wikipedia.org/wiki/JR東日本E001形電車) informed the glazing, lamps and underframe. The game shows the four current collectors up together.
+
+All geometry, furnishings, wood grain, instrument sounds and music were made for kaitrain2. The glazing outlines, suite fittings, controls and roof equipment are interpretations. The two maple panoramas are renders of the Akita route at 52.1% from `Web/window-captures.mjs`. They stand in for the view on the 3D room tour. During a ride the scenery comes from the route you choose.
+
 ## JR East E261 Saphir Odoriko
 
 [JR East’s guide](https://www.jreast.co.jp/saphir/en/cars/) shows the 164 passenger places, café and seating classes. The rows, accessible bays, compartments and café follow [Izukyu’s seat plan](https://www.izukyu.co.jp/train/pdf/sheet_saphir.pdf). The [RS1 photographs](https://railfile.jp/east/formation/2020/03/e261_rs1_a.html) and [technical description](https://ja.wikipedia.org/wiki/JR東日本E261系電車) informed the different window arrangements, pantographs, profiles and dimensions. The [designer’s presentation on page 18](https://alumi.or.jp/wp-content/uploads/2022/07/395.pdf#page=18) describes the turn towards the window.
@@ -117,7 +141,7 @@ Original meshes and shader patterns. The game fits the wheels and collectors to 
 
 The seven-car 285 uses [JR West’s room plans](https://www.jr-odekake.net/railroad/train/sunriseseto_izumo/) and the [I1 car sequence and dimensions](https://iamreck.g2.xrea.com/ec285/shogen.html). The [car-by-car profiles](https://www.shikoku.org.uk/JR/CAR/EC285TYPE.htm), [RailFile side views](https://railfile.jp/west/series/285/) and [technical overview](https://jrrollingstock.travel.coocan.jp/intercity/285~jp.html) informed the two different window bands, the raised cab and the WDT58 and WTR242 running gear. [Sonic Rail Garden’s room photographs](https://sonicrailgarden.sakura.ne.jp/seat_285.html) informed the bedding, reading lamps, control panels, washbasin, lounge and dividers.
 
-The meshes, fabric shader, number plates and dawn motif are original. The game fits the trucks to the common game track, compresses some rooms and omits the washroom and shower interiors. It shows a single seven-car section. The two window views in the shop are stationary hemispheres rendered in kaitrain2. The bridge is from the Tokaido route and the wheel is from Tokyo–Yokohama. To reproduce them, run `node Web/window-captures.mjs` after a web build, inspect `BuildLocal/windows`, then repeat with `--write` to install the pair in `Art/Spots` and update the checksums.
+The meshes, fabric shader, number plates and dawn motif are original. The game fits the trucks to the common game track, compresses some rooms and omits the washroom and shower interiors. It shows a single seven-car section. The two window views in the shop are stationary panoramas rendered in kaitrain2. The bridge is from the Tokaido route and the wheel is from Tokyo–Yokohama. To reproduce them, run `ONLY=dawn,twilight node Web/window-captures.mjs` after a web build, inspect `BuildLocal/windows`, then repeat with `--write` to install the pair in `Art/Spots` and update the checksums.
 
 ## Osaka Loop Line
 
@@ -333,6 +357,7 @@ node Scripts/passenger-lod.mjs
 
 - `Highlands.bin` is a clipped and repacked elevation field from the same [Mapzen Terrarium release](https://registry.opendata.aws/terrain-tiles/) as the national grid. The [terrain credits](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) above also apply to this file. The twenty zoom 11 tiles cover the Fuji and Hakone area. The renderer computes snow cover, vegetation, atmosphere, local grades and track geometry. These details are artistic approximations.
 - `Canopy.webp` contains sixteen views rendered from four CC0 [Poly Haven](https://polyhaven.com/license) models. They are [Fir Tree 01](https://polyhaven.com/a/fir_tree_01), [Tree Small 02](https://polyhaven.com/a/tree_small_02), [Island Tree 02](https://polyhaven.com/a/island_tree_02) and [Shrub 01](https://polyhaven.com/a/shrub_01). `Tea.webp` layers leaves from the same shrub with baked contact shadows. These are visual stand-ins for local species.
+- `Spots/*.webp` are full 360° panoramas for the model viewer. `Web/window-captures.mjs` renders all six directions from one point in a kaitrain2 route. A cylindrical equal-area projection gives the window views more detail at the horizon.
 - `Spots/*.jpg` are captures of the kaitrain2 renderer on its own routes. The six `sky-*.jpg` weather previews show the E233 at the same point on the Tokyo shuttle. [Capture instructions](../Docs/Fleet.md#developer-checks) cover these, the two starter tickets and the fleet. No third-party railway photographs are distributed.
 
 The game reads the baked files locally. For an optional rebuild of the highland grid, create a Python 3 environment, install `pypng==0.20220715.0` and run `python Scripts/highlands.py`. Check `Art/SHA256SUMS` after downloading tiles. With the web dependencies installed, Node 22, curl and Chrome available, run `node Scripts/canopy.mjs`. It caches about 190 MB of source glTF meshes and maps in `BuildLocal/botany`. `Scripts/canopy.json` lists file URLs, range offsets and SHA-256 checksums. Rendered pixels can vary by GPU and browser version.

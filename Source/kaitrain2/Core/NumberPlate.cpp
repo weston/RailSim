@@ -43,6 +43,7 @@ std::string_view strokes(char c){
         case 'R':return "000A5A69665505/3560";
         case 'P':return "000A5A69665505";
         case ':':return "3736/3433";
+        case '.':return "3130";
         case '-':return "0565";
         default:return "";
     }

@@ -391,7 +391,7 @@ static void checkBlades(Spec spec){
     Model parked;
     buildWiper(parked,spec,-1.);
     assert(path.parkRight==(spec.series==Series::Doctor || spec.series==Series::Bullet700 ||
-        spec.series==Series::MaxE4 || spec.series==Series::Bullet800));
+        spec.series==Series::MaxE4 || spec.series==Series::Bullet800 || spec.nanatsu()));
     for(int pose=0;pose<=12;pose++){
         Model sweep;
         buildWiper(sweep,spec,pose/6.-1.);
@@ -419,8 +419,13 @@ static void checkBlades(Spec spec){
             assert(mesh.indices==rest.indices && mesh.vertices.size()==rest.vertices.size());
             for(auto& v:mesh.vertices){
                 assert(v.z>1.65 && v.z<4.53 && std::abs(v.y)<1.46);
-                if(path.parkRight && pose==0)assert(v.y>.34 && v.y<.84);
-                if(path.parkRight && pose==12 && key==Iron)assert(v.y<-.31 && v.y>-.84);
+                if(spec.nanatsu()){
+                    if(key==Iron && pose==0 && v.z<2.83)assert(std::abs(v.y)<.38);
+                    if(key==Iron && pose==12 && v.z<2.83)assert(std::abs(v.y)>1.086);
+                }else{
+                    if(path.parkRight && pose==0)assert(v.y>.34 && v.y<.84);
+                    if(path.parkRight && pose==12 && key==Iron)assert(v.y<-.31 && v.y>-.84);
+                }
                 if(spec.locomotive())assert(v.x<.124 && v.x>-spec.nose());
                 else if(spec.category()==Group::Local)assert(v.x<.11 && v.x>-.38);
                 else if(spec.conventional())assert(v.x<.128 && v.x>-spec.nose());
@@ -1790,7 +1795,7 @@ static void checkRoofGear(){
         const bool overhead=!s.metro() && s.series!=Series::KiHa40 && s.series!=Series::Mizukaze;
         if(s.cars>3){
             Model arm;
-            const int coach=s.seto() || s.vse() || s.narita() || s.spacia() || s.saphir()?2:1;
+            const int coach=s.yate70() || s.seto() || s.vse() || s.narita() || s.spacia() || s.saphir()?2:1;
             auto shared=buildCar(s,Car::Coach,{.pantograph=&arm,.carIndex=coach});
             assert(arm.meshes.empty()!=overhead);
             assert(shared.triangles()==buildCar(s,Car::Coach,{.collector=false,.carIndex=coach}).triangles());
@@ -1828,6 +1833,7 @@ static void checkRoofGear(){
             if((s.series==Series::N700S || s.series==Series::Bullet700) && count==16)
                 assert(live==std::set<int>({5,12}));
             if(s.series==Series::Doctor && count==7)assert(live==std::set<int>({2,6}));
+            if(s.yate70())assert(live==std::set<int>({3,6,9}));
             if(ls01(s))assert(live==std::set<int>({2,5,8}));
             if(s.seto())assert(live==std::set<int>({3,5}));
             if(s.kansai())assert(live==std::set<int>({2,5}));
@@ -1836,6 +1842,7 @@ static void checkRoofGear(){
             if(s.narita())assert(live==std::set<int>({3,5}));
             if(s.skyliner())assert(live==std::set<int>({2,4,6,8}));
             if(s.laview())assert(live==std::set<int>({2,4,6}));
+            if(s.shiki())assert(live==std::set<int>({2,3,8,9}));
             if(s.saphir())assert(live==std::set<int>({3,5,7}));
             if(s.spacia())assert(live==std::set<int>({3,5}));
             if(s.gse())assert(live==std::set<int>({2,4,6}));

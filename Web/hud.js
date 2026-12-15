@@ -1,6 +1,9 @@
 import { file } from './files.js';
 import { trialTime } from './trials.js';
 const paths = {
+  fan: 'M10 12a2 2 0 1 0 4 0 2 2 0 0 0-4 0Zm0-1C4 7 6 2 12 2c5 0 6 4 3 5L12 10m2 2c6-4 10 1 7 6-3 5-6 3-6 0l-2-4m-2 0c0 6-6 8-9 3-2-5 1-7 4-5l4 1',
+  bed: 'M2 5v15m20 0V12a3 3 0 0 0-3-3h-8v6H2m0 2h20M5 9h3v3H5zM11 15h11',
+  piano: 'M2 4h20v16H2ZM6 4v8h2V4M7 12v8m3-16v8h2V4m-1 8v8m4-16v16m3-16v8h2V4m-1 8v8',
   orbit: 'M7 13V6l5-3 5 3v7l-5 3-5-3Zm0-7 5 3 5-3m-5 3v7M4 11c-5 5 1 9 11 8m5-8c4 3 1 6-1 7m-6-2 3 3-3 3',
   works: 'M2 21V10l6-4v5l6-4v5l7-4v13ZM17 10l.5-7h3l.45 5M6 16h1m4 0h1m4 0h1',
   flame:
