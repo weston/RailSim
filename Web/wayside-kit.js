@@ -1,6 +1,7 @@
 import { decodeLight } from './wayside-light.js';
 import { plotIndex } from './route-profile.js';
 import * as T from 'three';
+import { cedarMesh } from './wayside-sugi.js';
 import {
   islandMesh,
   cropMesh,
@@ -183,6 +184,7 @@ export function waysideKit(woods, glazing) {
     rocky: islandMesh(),
     crop: cropMesh(),
     cargo: cargoMesh(),
+    sugi: cedarMesh(),
     vine: vineMesh(),
     bunch: bunchMesh(),
     rice: riceMesh(),
@@ -309,6 +311,7 @@ export function waysideKit(woods, glazing) {
           rocky: [],
           crop: [],
           cargo: [],
+          sugi: [],
           vine: [],
           bunch: [],
           rice: [],

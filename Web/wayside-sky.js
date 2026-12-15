@@ -143,9 +143,14 @@ export function jet(p, s) {
   // express ticket get the crossing. Only the jet moves, never the sky.
   p.moving(f, airliner, (node, time, a, position = event) => {
     const x = (position - event) * 1.18;
-    node.position.set(a.x + x * a.c, a.y + x * a.s, a.z - Math.min(9.9, x * 0.053));
+    // A larger airliner on final approach than the one at the stand.
+    // Ease the slope to zero over 72 m once it has cleared the railway.
+    const flare = Math.max(0, Math.min(1, (x - 138) / 72));
+    const drop = 0.053 * (Math.min(210, x) - 36 * flare * flare);
+    node.scale.setScalar(1.28);
+    node.position.set(a.x + x * a.c, a.y + x * a.s, a.z - drop);
     node.rotation.order = 'ZYX';
-    node.rotation.y = 0.053;
+    node.rotation.y = 0.053 * (1 - flare);
   });
 }
 

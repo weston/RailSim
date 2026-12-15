@@ -1,3 +1,4 @@
+import { nearCedars } from './wayside-sugi.js';
 import { house } from './wayside-town.js';
 import { circle } from './wayside-kit.js';
 const leaf = 0x4e7838,
@@ -122,8 +123,9 @@ export function hay(p, s, side) {
   }
 }
 export function cedars(p) {
-  grove(p, 1, 13, true);
-  grove(p, -1, 39, true);
+  grove(p, 1, 40);
+  grove(p, -1, 39);
+  nearCedars(p);
 }
 export function timberStacks(p, s, side) {
   const f = p.at(s, side * 16, -0.73);

@@ -1,3 +1,4 @@
+import { cedarSteps } from './wayside-sugi.js';
 import { appleBarn } from './wayside-apples.js';
 import { silos, pasture } from './wayside-nasu.js';
 import { lit } from './wayside-light.js';
@@ -196,6 +197,7 @@ export const northernSights = {
     for (let i = -1; i <= 1; i++) f.tree(i * 4, 0, 4, 11 + i, 1);
   },
   redArch,
+  cedarSteps,
   cedarLodge: (p, s, side) => house(p.at(s, side * 22, -1, side < 0 ? Math.PI : 0), p.random),
   timberStacks,
   fishMarket,

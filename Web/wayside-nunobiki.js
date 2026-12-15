@@ -6,7 +6,7 @@ const slate = 0x554f48,
 
 // A high chute with a ledge and a lower, broader spill into the
 // plunge pool. Spray and foam sit at the foot of each drop.
-function cascade(p, f, ledges) {
+function cascade(p, f, ledges, spread) {
   for (let j = 0; j + 1 < ledges.length; j++) {
     const [x, y, z] = ledges[j],
       [a, b, c] = ledges[j + 1];
@@ -17,11 +17,11 @@ function cascade(p, f, ledges) {
       f.solid('granite', a + 4, b + 1.71, c - 1.74, 3.24, 3.96, 3.8, 0x4b4742);
     }
     for (let i = -5; i <= 5; i++) {
-      const off = i * (j ? 0.48 : 0.39);
+      const off = i * (j ? 0.48 : 0.39) * spread;
       const lip = y - 0.29 - p.random(),
         foot = b - 1 - p.random() * 1.07;
       const lower = a + off * 1.52 + p.random() * 0.52;
-      const scale = 0.29 + p.random() * 0.48;
+      const scale = (0.29 + p.random() * 0.48) * spread;
       const foam = [0x72a4ad, 0xf4fcfc, 0x9cc9d3, 0xdceceb][(i + 5) % 4];
       f.beam(
         x + off,
@@ -51,9 +51,9 @@ function cascade(p, f, ledges) {
     if (j + 2 < ledges.length) {
       // The water collects on a shelf. Leave the middle broken into
       // separate fingers, with boulders framing the next lip.
-      f.oval(a, b - 1.1, c, 3.81, 1.66, 0.22, 0x548e8a);
+      f.oval(a, b - 1.1, c, 3.81 * spread, 1.66, 0.22, 0x548e8a);
       for (const d of [-1, 1]) {
-        const edge = f.offset(a + d * 4.43, b - 1.87, c - 0.73, 0.36 * d);
+        const edge = f.offset(a + d * 4.43 * spread, b - 1.87, c - 0.73, 0.36 * d);
         edge.solid('granite', 0, 0, 0, 1.79, 2.04, 1.15, d < 0 ? 0x747369 : slate);
         edge.oval(0, 0, 0.81, 1.46, 1.37, 0.53, 0x435927);
       }
@@ -119,7 +119,9 @@ export function falls(p, s, side) {
             [1.82, -2.37, 6.14],
             [0, -7, 0.61],
           ];
-    cascade(p, g, ledges);
+    // Fan out the higher drop over its ledges. The shorter stream
+    // keeps its narrow channel on the opposite side of the ridge.
+    cascade(p, g, ledges, d > 0 ? 1.55 : 1);
     lookout(g.offset(0, -14.21, 0));
   }
 }

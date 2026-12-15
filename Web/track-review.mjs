@@ -80,15 +80,18 @@ const kofu = [
 ];
 function roundTrip(train, metres, title, points) {
   const fromEnd = (p) => Number((100 - p).toFixed(2));
-  const back = [...points]
-    .reverse()
-    .map(([id, cab, outside, label]) => [id, fromEnd(cab), fromEnd(outside), label, true]);
+  // All positions in the table are measured from the first station.
+  const out = points.map(([id, cab, outside, label]) => [id, cab, outside, label, false]);
+  const back = [...points].reverse().map(([id, cab, outside, label, returning]) => {
+    const [driver, exterior] = returning || [cab, outside];
+    return [id, fromEnd(driver), fromEnd(exterior), label, true];
+  });
   return [1, 3].map((view) => {
     const camera = view === 1 ? 'Driver' : 'Outside';
     return {
       name: train + '-' + camera,
       title: title + ' · ' + camera,
-      rows: [...points, ...back],
+      rows: [...out, ...back],
       train,
       metres,
       view,
@@ -141,6 +144,15 @@ const raised = [
     [5, 77, 77, 'The fishing inlet on the Shizuoka side'],
   ]),
 ];
+// The single track splits under the snow sheds. Approach the E6 from
+// either end of the loop. The last two pictures look towards a subject
+// from opposite sides, so each direction needs its own lookout point.
+const akita = roundTrip('LSE', 2240, 'Under the snow sheds at Shidonai', [
+  [10, 23, 25, 'Maples on the climb out of Morioka'],
+  [10, 48, 51, 'The snow shed at the bend'],
+  [10, 56, 64.75, 'A Komachi waits in the loop', [66.5, 56.7]],
+  [10, 76, 81, 'Cedar grove and stone gate', [80, 75]],
+]);
 const standard = [
   { name: 'E5-Windscreen', title: 'Past the window pillars', rows: pillars, view: 1, sky: 0, train: 'E5' },
   { name: 'E5-Driver', title: 'Longer tickets · Driver', rows: extended, view: 1, sky: 0, train: 'E5' },
@@ -154,6 +166,7 @@ const standard = [
 let sheets = chuoOnly ? chuo : standard;
 if (process.env.FLEET === '1') sheets = [...chuo, ...sleeper];
 if (process.env.OBSERVATION === '1') sheets = raised;
+if (process.env.OBSERVATION === 'LSE') sheets = akita;
 const file = (sheet, side, index) => FRAMES + '/' + sheet.name + '-' + index + '-' + side + '.jpg';
 await matchedRides(
   sheets.flatMap((sheet) =>

@@ -34,7 +34,7 @@ export const north = {
     focus:.45, single:true, loop:[61,'E6'],
     bends:[[15,11,16],[29,-14,22],[43,8,9],[53,14,-11],[59,5,-2],[64,1,-2],[73,-14,-19],[81,7,-8],[89,6,0]],
     places:[[0,'town'],[10,'forest'],[21,'autumn'],[32,'tunnel'],[46,'autumn'],[61,'gorge'],[74,'cedars'],[87,'village'],[94,'town']],
-    sights:[[15,'shed'],[26,'maples',-1],[54,'redArch',-1],[77,'cedarLodge',-1],[83,'timberStacks',-1]],
+    sights:[[15,'shed'],[26,'maples',-1],[54,'redArch',-1],[77,'cedarLodge',-1],[78,'cedarSteps',1],[83,'timberStacks',-1]],
   },
   11: { // The northern tunnels and bright fruit orchards beside Hakkoda.
     focus:.8, bearing:226, peak:'hakkoda',
