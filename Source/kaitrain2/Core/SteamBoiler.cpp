@@ -45,6 +45,7 @@ void lantern(Model& m,V p,double r,bool brass){
     m.tube(Seal,p+axis*.028,p+axis*.039,r*1.157,36);
     spin(m,Silver,p+axis*.04,p+axis*.009,r*1.096,r*.81,36);
     m.tube(Light,p+axis*.041,p+axis*.047,r*.906,32);
+    m.lamps.push_back({p+axis*.047,r*.906});
     for(double y:{-r,r})m.tube(Iron,p+V{-.034,y,0},p+V{-.037,y*1.42,0},r*.117,9);
     m.tube(Paint,p+V{-.127,0,r},p+V{-.127,0,r*1.43},r*.31,10);
 }

@@ -13,6 +13,7 @@ void ledArray(Model& m,const Hull& h,double z,double spacing,int half,int rows,b
         auto lens=rear?(marker?RedLight:Iron):(marker?Carmine:Light);
         const double radius=bird?.021:.022;
         const auto center=h.point(y,height,.081);
+        if(j==rows/2 && marker==rear)m.lamps.push_back({center,.034,h.normal(y,height)});
         auto p=[&](int q,double r,double d){
             double a=q*pi/4.;
             return h.point(y+r*std::cos(a),height+r*std::sin(a),d);

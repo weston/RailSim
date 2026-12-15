@@ -143,6 +143,7 @@ void lens(Model& m,V center,double r,bool on,bool tail=false,Surface rim=Alloy){
     ring(Rubber,.336,.427,1.001);
     ring(tail?(on?RedLight:Carmine):(on?Light:Alloy),.418,.499,.865);
     ring(tail?(on?RedLight:Carmine):(on?Light:Seal),.498,.559,.582);
+    if(on)m.lamps.push_back({center+V{.559*r,0,0},r*.865});
     if(on && !tail)for(double dy:{-.36,0.,.36})
         m.beam(Silver,center+V{.56*r,dy*r,-r*.689},center+V{.56*r,dy*r,r*.689},.003,.004);
 }
@@ -306,6 +307,7 @@ void octagon(Model& m,ShellFace f,bool rear){
             for(int j=0;j<3;j++){
                 for(double row:{.28,.59}){
                     V center=pad(.315+j*.207,row);
+                    m.lamps.push_back({center+V{.033,0,0},.028});
                     m.tube(Iron,center-V{.037,0,0},center+V{.023,0,0},.044,9);
                     m.tube(rear?RedLight:Light,center+V{.024,0,0},center+V{.033,0,0},.028,10);
                 }

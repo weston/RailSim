@@ -184,6 +184,7 @@ void laview(Model& m,const Hull& h,bool rear){
         V p{-.309,k*1.031,.912};
         m.box(Rubber,p,{.246,.342,.074});
         m.box(rear?RedLight:Carmine,p+V{.121,0,0},{.032,.281,.041});
+        if(rear)m.lamps.push_back({p+V{.137,0,0},.059});
         // Locking points at each side of the snow guard.
         for(double z:{.495,.627,.759}){
             V v{-.461,k*1.135,z};

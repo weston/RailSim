@@ -21,9 +21,64 @@ const services = {
   E1: ['Ｍａｘ', 'MAX', '#008e82'],
   E8: ['つばさ', 'TSUBASA', '#975fee'],
   E3: ['つばさ', 'TSUBASA', '#9742c6'],
-  E2: ['あさま', 'ASAMA', '#385faa'],
+  E2: ['やまびこ', 'YAMABIKO', '#385faa'],
 };
 const local = ['普 通', 'LOCAL', '#318954'];
+const e01 = [
+  'クハE232-3001',
+  'モハE232-3401',
+  'モハE233-3401',
+  'サロE232-3001',
+  'サロE233-3001',
+  'モハE232-3001',
+  'モハE233-3001',
+  'モハE232-3201',
+  'モハE233-3201',
+  'クハE233-3001',
+];
+const set47 = [
+  'クハE234-47',
+  'モハE234-141',
+  'モハE235-141',
+  'サハE235-47',
+  'モハE234-140',
+  'モハE235-140',
+  'サハE234-47',
+  'モハE234-139',
+  'モハE235-139',
+  'サハE235-4651',
+  'クハE235-47',
+];
+const v9 = [
+  '121-3009',
+  '126-3041',
+  '125-3025',
+  '126-3042',
+  '125-3809',
+  '126-3043',
+  '179-3009',
+  '168-3009',
+  '179-3109',
+  '178-3009',
+  '125-3709',
+  '126-3044',
+  '125-3026',
+  '126-3045',
+  '125-3027',
+  '122-3009',
+];
+const j70 = [
+  'E223-1020',
+  'E226-1120',
+  'E225-1020',
+  'E226-1220',
+  'E225-1420',
+  'E226-1320',
+  'E225-1120',
+  'E226-1420',
+  'E215-1020',
+  'E224-1120',
+];
 const express = {
   GSE: ['ロマンスカー', 'GSE', '#b3321f'],
   VSE: ['ロマンスカー', 'VSE', '#bc5126'],
@@ -40,13 +95,19 @@ const express = {
   285: ['サンライズ', 'SUNRISE', '#963447'],
 };
 
-function atlas(code, destination, cars) {
-  const paper = ['0', '100', '200', '300', '103', '201', '205', 'KiHa40'].includes(code);
+function atlas(code, destination, cars, origin) {
+  const yamabiko = code === 'E2' && cars === j70.length;
+  const grand = code === '100' && cars === v9.length;
+  const loop = code === 'E235' && cars === set47.length;
+  const shonan = code === 'E233' && cars === e01.length;
+  const paper = !grand && ['0', '100', '200', '300', '103', '201', '205', 'KiHa40'].includes(code);
   const c = document.createElement('canvas');
   c.width = 1024;
   c.height = 512;
   const g = c.getContext('2d');
-  const [label, english, accent] = express[code] ?? services[code] ?? local;
+  const [label, english, accent] = grand
+    ? ['グランドひかり', 'GRAND HIKARI', '#bd302c']
+    : (express[code] ?? services[code] ?? local);
   const brass = ['E001', '87', '285', 'K80000', 'N100'].includes(code);
   const metal = g.createLinearGradient(0, 0, 0, 164);
   for (const [n, color] of [
@@ -90,9 +151,53 @@ function atlas(code, destination, cars) {
     g.fillStyle = brass ? '#e9c582' : '#cad1d2';
     g.fillRect(x, y, 120, 120);
     g.fillStyle = paper ? '#f9f4e3' : express[code] ? accent : services[code] ? '#163960' : '#253038';
+    if ((yamabiko && i === 8) || (grand && [6, 8, 9].includes(i)) || (shonan && [3, 4].includes(i)))
+      g.fillStyle = '#08663d';
+    if (grand && i === 7) g.fillStyle = '#8c2738';
+    if (loop) g.fillStyle = '#294238';
     g.fillRect(x + 4, y + 4, 112, 112);
     g.fillStyle = paper ? '#101c2b' : brass ? '#fff0be' : '#ffffff';
     line(i + 1, x + 60, y + 64, 103, 98);
+  }
+  // The remaining area after the tenth number has room for a class sign.
+  if (yamabiko || shonan) {
+    g.fillStyle = '#08663d';
+    g.fillRect(274, 318, 362, 96);
+    g.fillStyle = '#fff';
+    line('グリーン車', 455, 348, 49, 339);
+    line('GREEN CAR', 455, 392, 32, 334);
+  }
+  // The earlier suburban cars use one two-line LED display per door.
+  if (shonan) {
+    g.fillStyle = '#141617';
+    g.fillRect(658, 314, 360, 103);
+    g.fillStyle = '#8dea62';
+    line('行先', 707, 343, 34, 87);
+    g.fillStyle = '#ffac49';
+    line(stationNames[destination] ?? destination, 880, 344, 49, 244);
+    line(destination.toUpperCase(), 838, 394, 36, 341);
+    g.fillStyle = '#14161766';
+    for (let i = 318; i < 415; i += 5) g.fillRect(661, i, 354, 1);
+    for (let i = 661; i < 1014; i += 5) g.fillRect(i, 319, 1, 96);
+  }
+  // Two adjacent LCDs above the boarding doors, packed beyond the
+  // eleventh number. The two ends of the ticket swap on the way home.
+  const monitors = loop && origin;
+  if (monitors) {
+    for (const [i, stop] of [origin, destination].entries()) {
+      const x = 403 + i * 238;
+      g.fillStyle = '#eaf5f6';
+      g.fillRect(x, 308, 214, 116);
+      g.fillStyle = i ? '#256645' : '#20323d';
+      g.fillRect(x, 308, 214, 31);
+      g.fillStyle = '#fff';
+      line(i ? '行先  TO' : '出発  FROM', x + 107, 325, 22, 172);
+      g.fillStyle = '#11242e';
+      line(stationNames[stop] ?? stop, x + 107, 366, 44, 194);
+      line(stop.toUpperCase(), x + 107, 405, 24, 192);
+      g.fillStyle = '#70be42';
+      g.fillRect(x, 338, 214, 5);
+    }
   }
   // Small painted equipment identity below the window line.
   for (let i = 0; i < cars; i++) {
@@ -102,19 +207,26 @@ function atlas(code, destination, cars) {
     g.fillRect(x + 1, y + 1, 126, 38);
     g.fillStyle = '#e0e3db';
     const t4 = code === '923' && cars === 7;
-    line(t4 ? 'T4' : code + '-' + String(i + 1).padStart(2, '0'), x + 64, y + 21, 26, 116);
+    const number = t4
+      ? 'T4'
+      : yamabiko
+        ? j70[i]
+        : grand
+          ? v9[i]
+          : code + '-' + String(i + 1).padStart(2, '0');
+    line(loop ? set47[i] : shonan ? e01[i] : number, x + 64, y + 21, 26, 116);
   }
   const map = new T.CanvasTexture(c);
   map.colorSpace = T.SRGBColorSpace;
   map.anisotropy = 4;
-  return { map, tile };
+  return { map, tile, monitors, shonan };
 }
 
 // One draw call for both sides of all cars. Bake each small plate into
 // its own coach frame. Only update positions when that frame changes.
-export function carriageSigns(parent, coaches, code, destination, disposables) {
+export function carriageSigns(parent, coaches, code, destination, disposables, origin) {
   if (!coaches[0]?.entries && !coaches[0]?.singleDoors) return;
-  const { map, tile } = atlas(code, destination, coaches.length);
+  const { map, tile, monitors, shonan } = atlas(code, destination, coaches.length, origin);
   const led = new T.MeshBasicMaterial({ map, toneMapped: false });
   const points = [],
     uv = [],
@@ -123,10 +235,10 @@ export function carriageSigns(parent, coaches, code, destination, disposables) {
   for (const [i, coach] of coaches.entries()) {
     const start = points.length;
     const rear = i === coaches.length - 1;
-    const sign = rear ? -1 : 1;
+    const sign = rear || coach.aftOnly ? -1 : 1;
     const gates = coach.entries ?? coach.singleDoors;
     const first = gates[0];
-    function mark(x, z, w, h, [u, v, s, t]) {
+    function mark(x, z, w, h, [u, v, s, t], screen) {
       for (const side of [-1, 1]) {
         const n = points.length / 3;
         for (const [a, b] of [
@@ -135,7 +247,14 @@ export function carriageSigns(parent, coaches, code, destination, disposables) {
           [1, 1],
           [0, 1],
         ]) {
-          points.push(x + side * (0.5 - a) * w, side * coach.width * 1.678, z + (b - 0.5) * h);
+          // Face the interior pairs inward. Keep FROM on the viewer's
+          // left, including on the opposite side and in the rear car.
+          const offset = screen !== undefined ? screen * 0.263 + (a - 0.5) * w : (0.5 - a) * w;
+          points.push(
+            x + side * offset,
+            side * coach.width * (screen !== undefined ? 1.16 : 1.678),
+            z + (b - 0.5) * h,
+          );
           uv.push((u + 1 + a * (s - 2)) / 1024, 1 - (v + 1 + (1 - b) * (t - 2)) / 512);
         }
         faces.push(n, n + 1, n + 2, n, n + 2, n + 3);
@@ -147,6 +266,15 @@ export function carriageSigns(parent, coaches, code, destination, disposables) {
     if (city) {
       mark(first - sign * 1.49, 3.316, 1.204, 0.213, board);
       for (const x of gates) mark(x + sign * 0.861, 2.933, 0.183, 0.183, tile(i));
+    } else if (shonan) {
+      // Keep the number and route over the short end saloons. The
+      // larger section in the centre carries the orange and green belt.
+      for (const [j, x] of gates.entries()) {
+        const end = j ? -1 : 1;
+        mark(x + end * 1.52, 3.274, 1.04, 0.173, board);
+        mark(x + end * 0.791, 3.269, 0.181, 0.181, tile(i));
+        mark(x + end * 2.73, 3.263, 0.613, 0.168, [274, 318, 362, 96]);
+      }
     } else {
       // Keep both boards clear when the plug doors slide toward the
       // saloon. On double-deckers the wall over the steps is clear.
@@ -163,16 +291,25 @@ export function carriageSigns(parent, coaches, code, destination, disposables) {
         } else {
           mark(x + inward * 2.874, z, 1.204, express[code] ? 0.186 : 0.213, board);
           mark(x + inward * 2.109, z, 0.183, 0.183, tile(i));
+          if (code === 'E2' && coach.aftOnly)
+            mark(x + inward * 2.874, 2.762, 0.776, 0.206, [274, 318, 362, 96]);
         }
       }
     }
     const width = code === '923' && coaches.length === 7 ? 64 : 126;
-    mark(deck ? first : first - sign * (city ? 1.143 : 2.31), deck ? 1.149 : 1.338, width * 0.00358, 0.121, [
+    const xPlate = shonan && deck ? first + 1.449 : deck ? first : first - sign * (city ? 1.143 : 2.31);
+    mark(xPlate, deck ? 1.149 : 1.338, width * 0.00358, 0.121, [
       (i % 8) * 128 + 64 - width / 2,
       432 + 40 * Math.floor(i / 8) + 1,
       width,
       38,
     ]);
+    if (shonan && city) for (const x of gates) mark(x, 3.239, 0.691, 0.198, [658, 314, 360, 103], 0);
+    if (monitors)
+      for (const x of gates) {
+        mark(x, 3.236, 0.482, 0.255, [403, 308, 214, 116], -1);
+        mark(x, 3.236, 0.482, 0.255, [641, 308, 214, 116], 1);
+      }
     ranges.push({ body: coach.body, start, end: points.length, last: new T.Matrix4().makeScale(0, 0, 0) });
   }
   const geom = new T.BufferGeometry();

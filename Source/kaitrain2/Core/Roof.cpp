@@ -13,6 +13,10 @@ bool collectorOn(const Spec& s,int i){
     if(s.cars==2)return i==0;
     if(i==0 || i==s.cars-1)return false;
     if((s.series==Series::E5 || s.series==Series::E956) && s.cars==10)return i==2 || i==6;
+    if(yamabiko(s))return i==3 || i==5;
+    if(yamanote(s))return i==2 || i==5 || i==8;
+    if(shonan(s))return i==2 || i==6 || i==8;
+    if(grandHikariSet(s))return i==3 || i==5 || i==11 || i==13;
     if(s.series==Series::Zero)return i%2==1;
     if(s.cars<=4)return i==1;
     const int inset=s.cars/4;
@@ -312,7 +316,11 @@ void conduits(Model& m,double first,double last,double h){
 }
 }
 
-void roofEquipment(Model& m,const Spec& s,Car role,double h,bool collector,Model* separate){
+void cityCollectors(Model& m,const Spec& s,int car,bool coach){
+    singleArm(m,{-s.length()+3.411,0,s.roof()+.016},1,false);
+    if(coach && standbyArm(s,car))singleArm(m,{-3.411,0,s.roof()+.016},-1,true);
+}
+void roofEquipment(Model& m,const Spec& s,Car role,double h,bool collector,Model* separate,int car){
     const double length=s.length();
     if(s.series==Series::SevenStars){
         for(int i=0;i<5;i++)airUnit(m,-3.3-3.571*i,h-.093,2.06);
@@ -345,6 +353,9 @@ void roofEquipment(Model& m,const Spec& s,Car role,double h,bool collector,Model
             if(active)singleArm(separate?*separate:m,{-length*.5,0,h+.061},1,false);
             return;
         }
+    }else if(shonanGreen(s,car)){
+        for(double x:{-2.08,2.08-length})airUnit(m,x,h,3.14);
+        return;
     }else if(s.commuter()){
         commuterCooler(m,{-length*.5,0,h},s);
         conduits(m,-edge,-length+.354,h);
@@ -370,9 +381,7 @@ void roofEquipment(Model& m,const Spec& s,Car role,double h,bool collector,Model
     V base{-length+3.411,0,h+.016};
     const bool vintage=s.olderDesk() || linearSpeedometer(s) || s.series==Series::Rapit;
     if(vintage)diamondArm(arm,base,!s.conventional());
-    else {
-        singleArm(arm,base,1,false);
-        if(coach && s.suburban())singleArm(arm,{-3.411,0,h+.016},-1,true);
-    }
+    else if(s.suburban())cityCollectors(arm,s,car,coach);
+    else singleArm(arm,base,1,false);
 }
 }

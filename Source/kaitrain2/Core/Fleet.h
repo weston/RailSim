@@ -57,7 +57,7 @@ inline constexpr std::array<Profile,int(Series::Count)> fleet{{
     {"800", "800   Tsubame",       Finish::Pearl,   0xfffbed,0x8e1c25,0x9a5832,806,3,260,25,1.64,45,52,1360},
     {"E8",  "E8   Tsubasa",        Finish::Violet,  0xe5e8e9,0xe89024,0x826448,925,3,300,23,1.48,40,53,1440},
     {"E3",  "E3   Tsubasa",        Finish::Violet,  0xf9f9f6,0xda5a24,0x6b618d,635,3,275,23,1.48,42,48,1110},
-    {"E2",  "E2   Asama",          Finish::Blue,    0xf2f3f6,0xd63778,0x565689,872,4,275,25,1.65,46,50,1320},
+    {"E2",  "E2   Yamabiko",       Finish::Blue,    0xf2f3f6,0xd63778,0x565689,872,4,275,25,1.65,46,50,1320},
     {"D51", "D51   Degoichi",      Finish::Graphite,0x392f2d,0xb08648,0x6d3035,1020,4,85,21,1.45,63,40,465},
     {"C62", "C62   Hudson",        Finish::Graphite,0x293c54,0xd0ab65,0x31516d,1150,4,110,22,1.47,66,41,565},
     {"C11", "C11   Tank",          Finish::Graphite,0x5c3932,0xcbab6c,0x804541,812,3,75,12.75,1.42,51,32,320},
@@ -124,7 +124,7 @@ struct Spec {
     bool locomotive()const{return steam() || freight() || series==Series::SevenStars;}
     bool maxSeries()const{return series==Series::MaxE4 || series==Series::MaxE1;}
     bool splitLevel()const{return maxSeries() || series==Series::Sunrise || series==Series::Bullet100;}
-    bool fiveAcross()const{return series==Series::N700S || series==Series::Bullet300;}
+    bool fiveAcross()const{return series==Series::N700S || series==Series::Bullet300 || series==Series::Bullet700;}
     bool classic()const{return series==Series::Zero || series==Series::Bullet200;}
     bool scenic()const{return series>=Series::Rapit && series<=Series::Mizukaze && !locomotive();}
     int minNose()const{
@@ -177,11 +177,13 @@ inline Spec preset(Series id){
     return {2,p.finish,p.noseCm,p.cars,p.speed,id};
 }
 
-// Choose one service formation per Shinkansen. Keep workshop batches,
+// Choose service formations for rides and the shop. Keep workshop batches,
 // company orders and saved custom designs on their existing contract.
 inline Spec ridePreset(Series id){
     auto train=preset(id);
     switch(id){
+        case Series::E233:train.cars=10;break;
+        case Series::E235:train.cars=11;break;
         case Series::N700S: case Series::Bullet100: case Series::Bullet300: case Series::Bullet700:train.cars=16;break;
         case Series::Zero: case Series::E7: case Series::MaxE1:train.cars=12;break;
         case Series::Bullet200: case Series::E5: case Series::E2: case Series::E956:train.cars=10;break;

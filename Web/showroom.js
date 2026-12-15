@@ -18,7 +18,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       ${action('out', 'Zoom out', 'minus')}
     </div>
     <div class="rr-stand">
-      <div class="rr-find-car" style="--cars:${model.rideCars}">
+      <div class="rr-find-car">
         <input type="range" aria-label="Move along the train" min="0" max="1000" step="1" value="0">
         <span aria-hidden="true"></span>
       </div>
@@ -45,7 +45,15 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
   }
   try {
     stage = displayTrack(canvas, core, models.indexOf(model), model, route);
-    const { length, body, nose, steam } = stage;
+    const { length, body, nose, steam, tour } = stage;
+    if (tour) {
+      const jump = tour.green >= 0 ? action('level', 'Green Car', 'double', 'Green Car') : '';
+      frame.insertAdjacentHTML(
+        'beforeend',
+        `<div class="rr-tours">${action('tour', tour.title, tour.icon, tour.title)}${jump}</div>`,
+      );
+    }
+    let aisle;
     const freight = model.freight;
     let selection,
       dark = false,
@@ -61,9 +69,10 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       if (!request && dialog.open) request = requestAnimationFrame(paint);
     }
     function turn(dx, dy) {
-      if (selection === 'cab') {
+      if (selection === 'cab' || selection === 'tour') {
         const scale = 1.72 / Math.min(canvas.clientWidth, canvas.clientHeight) / lens.target;
-        view.azimuth = Math.max(-1.15, Math.min(1.15, view.azimuth + dx * scale));
+        const angle = view.azimuth + dx * scale;
+        view.azimuth = selection === 'tour' ? angle : Math.max(-1.15, Math.min(1.15, angle));
         view.elevation = Math.max(-1.18, Math.min(0.49, view.elevation + dy * scale * (inverted ? -1 : 1)));
         invalidate();
         return;
@@ -93,11 +102,16 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         dark,
         wheels: selection === 'wheels',
         inside,
+        touring: selection === 'tour',
         speed: inside ? speed : 0,
       });
       if (spinning || door !== target || zoom !== lens.target) invalidate();
     }
-    function position(selection) {
+    function position(selection, downstairs) {
+      if (selection === 'tour') {
+        aisle = tour.path(stage.carAt(view.x), downstairs);
+        return [aisle.start, aisle.eye, aisle.yaw, aisle.tilt, 0, 12];
+      }
       if (selection === 'cab') {
         const { x, z, yaw, pitch } = stage.cabAt(view.x);
         return [x, z, yaw, pitch, 0, 9];
@@ -130,14 +144,14 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         long ? Math.max(16.012, reach * 1.066) : 13.385,
       ];
     }
-    function preset(id) {
+    function preset(id, downstairs = false) {
       const repeat = selection === id;
       selection = id;
       spinning = id === 'wheels' && (!repeat || !spinning);
       open = id === 'door' && (!repeat || !open);
-      if (id === 'wheels' || id === 'cab') door = 0;
+      if (id === 'wheels' || id === 'cab' || id === 'tour') door = 0;
       if (!repeat || !['wheels', 'door'].includes(id)) {
-        [view.x, view.z, view.azimuth, view.elevation, view.radius, view.span] = position(id);
+        [view.x, view.z, view.azimuth, view.elevation, view.radius, view.span] = position(id, downstairs);
         lens.reset();
       }
       command('wheels').innerHTML = icon(spinning ? 'pause' : 'play') + 'Wheels';
@@ -147,8 +161,29 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         b.setAttribute('aria-pressed', key === 'wheels' ? spinning : key === 'door' ? open : key === id);
       }
       const inside = id === 'cab';
+      const touring = id === 'tour';
+      frame.classList.toggle('in-tour', touring);
+      cursor.parentElement.style.setProperty(
+        '--cars',
+        touring ? (aisle.count ?? tour.count) : model.rideCars,
+      );
+      if (tour) {
+        const b = command('tour');
+        b.innerHTML = touring ? icon('orbit') + 'Outside' : icon(tour.icon) + tour.title;
+        b.setAttribute('aria-label', touring ? 'Outside' : tour.title);
+        if (tour.green >= 0) {
+          const onDeck = touring && aisle.title;
+          const title = onDeck ? (downstairs ? 'Upstairs' : 'Downstairs') : 'Green Car';
+          const jump = command('level');
+          jump.innerHTML = icon(onDeck ? (downstairs ? 'climb' : 'descend') : 'double') + title;
+          jump.setAttribute('aria-label', title);
+        }
+      }
       frame.classList.toggle('in-cab', inside);
-      cursor.setAttribute('aria-label', inside ? 'Test speedometer' : 'Move along the train');
+      cursor.setAttribute(
+        'aria-label',
+        touring ? tour.label : inside ? 'Test speedometer' : 'Move along the train',
+      );
       cursor.max = inside ? model.speed : 1000;
       cursor.value = inside
         ? speed
@@ -157,7 +192,12 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
           : id === 'front'
             ? 0
             : (-1000 * (view.x + 2)) / (length - 4);
-      if (inside) {
+      if (touring) {
+        cursor.value = 0;
+        frame.querySelector('.rr-caption span').textContent =
+          (aisle.title ?? tour.title) + ' · Car ' + (aisle.car + 1);
+        updateTour();
+      } else if (inside) {
         const seat = view.x <= body - length ? 'Rear cab' : 'Cab';
         frame.querySelector('.rr-caption span').textContent = seat + ' · ' + model.speed + ' km/h';
         updateSpeed();
@@ -178,7 +218,20 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       cursor.parentElement.style.setProperty('--car', n - 1);
       frame.querySelector('.rr-caption span').textContent = location + ' · ' + model.speed + ' km/h';
     }
+    function updateTour() {
+      const t = cursor.valueAsNumber / 1000;
+      view.x = aisle.start + t * aisle.distance;
+      const count = aisle.count ?? tour.count;
+      const row = Math.min(count - 1, Math.floor(count * t));
+      cursor.parentElement.style.setProperty('--car', row);
+      cursor.setAttribute('aria-valuetext', (aisle.unit ?? tour.unit) + ' ' + (row + 1) + ' of ' + count);
+    }
     cursor.oninput = () => {
+      if (selection === 'tour') {
+        updateTour();
+        invalidate();
+        return;
+      }
       if (selection === 'cab') {
         updateSpeed();
         invalidate();
@@ -201,8 +254,17 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         frame.classList.toggle('is-dark', dark);
         command('light').setAttribute('aria-pressed', dark);
         command('light').innerHTML = icon(dark ? 'sun' : 'moon');
+      } else if (id === 'level') {
+        const car = stage.carAt(view.x);
+        const inGreenCar = car === tour.green || car === tour.green + 1;
+        const changeLevel = inGreenCar && selection === 'tour';
+        const row = changeLevel ? cursor.value : '0';
+        if (!inGreenCar) view.x = -tour.green * (body + 0.55) - body / 2;
+        preset('tour', changeLevel && aisle.title === 'Upstairs');
+        cursor.value = row;
+        updateTour();
       } else if (id === 'in' || id === 'out') lens.adjust(id === 'in' ? 'Equal' : 'Minus');
-      else preset(id);
+      else preset(id === 'tour' && selection === 'tour' ? 'side' : id);
       invalidate();
     }
     frame.onclick = (e) => {

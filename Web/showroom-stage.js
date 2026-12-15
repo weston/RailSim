@@ -98,6 +98,73 @@ function wheelHatch(shell, inset, trash) {
   };
 }
 
+// Inspection views use the same local axes as the vehicle mesh.
+// A loop train can be inspected in any car. At the far end turn
+// around to keep the cab partition ahead of the viewer.
+function interiorTour(cars, body, code) {
+  const restaurant = cars.findIndex((c) => c.restaurant);
+  const pitch = body + 0.55;
+  if (restaurant >= 0) {
+    return {
+      title: 'Dining car',
+      icon: 'dining',
+      label: 'Move through the dining car',
+      unit: 'Row',
+      count: 6,
+      path() {
+        // Stop with the last pair of tables in sight.
+        return {
+          car: restaurant,
+          start: -restaurant * pitch - body + 4.55,
+          distance: 5 * 2.665,
+          eye: 3.703,
+          tilt: -0.176,
+          yaw: 0,
+        };
+      },
+    };
+  }
+  const shonan = code === 'E233' && cars.length === 10;
+  if (shonan || (code === 'E235' && cars.length === 11)) {
+    return {
+      title: 'Inside',
+      icon: 'coach',
+      label: 'Move along the aisle',
+      unit: 'Section',
+      count: 4,
+      green: shonan ? cars.findIndex((car) => car.upperWindows) : -1,
+      path(car, downstairs = false) {
+        if (shonan && cars[car].upperWindows) {
+          return {
+            car,
+            title: downstairs ? 'Downstairs' : 'Upstairs',
+            count: 9,
+            unit: 'Row',
+            start: -car * pitch - body + 6.14,
+            distance: 7.76,
+            eye: downstairs ? 1.804 : 3.594,
+            tilt: -0.153,
+            yaw: 0,
+          };
+        }
+        const gates = cars[car].entries;
+        const direction = gates[0] > gates.at(-1) ? 1 : -1;
+        const start = gates.at(-1) - direction * 0.713;
+        const stop = gates[0] - direction * 1.47;
+        return {
+          car,
+          start: start - car * pitch,
+          distance: stop - start,
+          eye: 2.572,
+          tilt: -0.114,
+          yaw: direction < 0 ? Math.PI : 0,
+        };
+      },
+    };
+  }
+  return null;
+}
+
 export function displayTrack(canvas, core, index, entry, route) {
   const gl = canvas.getContext('webgl2', {
     antialias: true,
@@ -135,6 +202,13 @@ export function displayTrack(canvas, core, index, entry, route) {
     const data = core.showModel(index);
     if (!data?.cars?.length) throw Error('Unknown train');
     const { cars, length, nose, rearNose, body, spacing, inset, cab, rearCab } = data;
+    const tour = interiorTour(cars, body, entry.code);
+    const ceiling =
+      tour &&
+      (tour.icon === 'dining'
+        ? new T.HemisphereLight(0xffe6c2, 0x9b705a, 0)
+        : new T.HemisphereLight(0xf6fbff, 0x958b7e, 0));
+    if (ceiling) scene.add(ceiling);
     const [origin, destination] = route.stops;
     const panel = instrumentPanel(renderer);
     trash.add(panel);
@@ -172,8 +246,11 @@ export function displayTrack(canvas, core, index, entry, route) {
       if (series === 'E233' && s.name === 'Paint') s.rgb = 0xf2771d;
       let m;
       if (s.name === 'Hearth' || s.name === 'FireDoor') m = stock.hearth(s);
-      else if (['Paint', 'Ribbon', 'Body', 'Fabric', 'Glass', 'Zinc'].includes(s.name))
-        m = stock.finish(s, steam);
+      else if (
+        ['Paint', 'Ribbon', 'Body', 'Fabric', 'Glass', 'Zinc'].includes(s.name) ||
+        (series === 'E233' && s.name === 'Carmine')
+      )
+        m = stock.finish(s, steam, series);
       else {
         m = new T.MeshStandardMaterial({
           name: s.name,
@@ -218,6 +295,7 @@ export function displayTrack(canvas, core, index, entry, route) {
     track.add(bed);
     const train = new T.Group(),
       nodes = [],
+      lamps = [],
       coaches = [];
     track.add(train);
     const merge = fittingBatches(materials, (m) => trash.add(m));
@@ -235,9 +313,11 @@ export function displayTrack(canvas, core, index, entry, route) {
         width: car.width,
         entries: car.entries,
         singleDoors: car.singleDoors,
+        aftOnly: car.aftOnly,
         upperWindows: car.upperWindows,
       });
       stock.contact(shell, body);
+      if (car.lamps) lamps.push(stock.headlamps(shell, car.lamps, i > 0));
       for (const part of car.parts) {
         const piece = batches.piece(part, i, shell);
         shell.add(piece);
@@ -246,7 +326,7 @@ export function displayTrack(canvas, core, index, entry, route) {
     }
     const signs = [];
     if (cars[0].sign) commuterSigns(coaches, series, destination, signs, cars[0].sign);
-    const updateSigns = carriageSigns(train, coaches, series, destination, signs);
+    const updateSigns = carriageSigns(train, coaches, series, destination, signs, origin);
     for (const item of signs) trash.add(item);
     for (const obj of nodes) obj.matrixAutoUpdate = false;
     batches.finish();
@@ -256,6 +336,7 @@ export function displayTrack(canvas, core, index, entry, route) {
     const backPanes = rearCab ? glass(coaches.at(-1)) : [];
     const cabAt = (x) => (rearCab && x <= body - length ? rearCab : cab);
     renderer.localClippingEnabled = !!hatch;
+    const eyeRail = new T.Vector3();
     let lastDistance, lastDoor, lastX, night, lastSpeed, lastRear;
     function draw({
       x,
@@ -270,6 +351,7 @@ export function displayTrack(canvas, core, index, entry, route) {
       span,
       wheels,
       inside,
+      touring,
       speed,
     }) {
       const w = canvas.clientWidth,
@@ -289,6 +371,7 @@ export function displayTrack(canvas, core, index, entry, route) {
         scene.background.setHex(dark ? 0x132b40 : 0xd6e4eb);
         scene.fog.color.copy(scene.background);
       }
+      if (ceiling) ceiling.intensity = touring ? (dark ? 1.98 : 0.64) : 0;
       const rear = inside && cabAt(x) === rearCab;
       if (lastSpeed !== speed || rear !== lastRear) {
         lastRear = rear;
@@ -343,7 +426,13 @@ export function displayTrack(canvas, core, index, entry, route) {
       const compact = 1 - T.MathUtils.smoothstep(h, 340, 605);
       for (const pane of frontPanes) pane.visible = !inside || rear;
       for (const pane of backPanes) pane.visible = !rear;
-      if (inside) {
+      if (touring) {
+        hatch?.(false, 0);
+        camera.position.set(x, z, 0);
+        camera.lookAt(x + Math.cos(azimuth), z + Math.tan(elevation), -Math.sin(azimuth));
+        const field = T.MathUtils.clamp(1.021 / camera.aspect, 0.514, 0.938);
+        camera.fov = T.MathUtils.radToDeg(2 * Math.atan(field / zoom));
+      } else if (inside) {
         // Look from a fixed seat rather than orbiting through the shell.
         // A slight downward pitch keeps the controls above the dock.
         hatch?.(false, 0);
@@ -370,6 +459,9 @@ export function displayTrack(canvas, core, index, entry, route) {
           Math.max(span / camera.aspect, wheels ? 4.48 : 6.32) * (1 + 0.201 * compact - 0.121 * tall);
         camera.fov = T.MathUtils.radToDeg(2 * Math.atan(fit / (2 * zoom * radius)));
       }
+      eyeRail.set(camera.position.x, -camera.position.z, camera.position.y);
+      for (const lights of lamps)
+        lights.visible = dark && !inside && !touring && stock.facesViewer(lights, eyeRail);
       camera.updateProjectionMatrix();
       camera.projectionMatrix.elements[9] = inside
         ? -0.076 - 0.117 * compact
@@ -417,11 +509,25 @@ export function displayTrack(canvas, core, index, entry, route) {
       const doors = gates.map((d) => d - i * (body + 0.55));
       const center = doors.reduce((a, b) => (Math.abs(a - x) <= Math.abs(b - x) ? a : b));
       // Look through either end toward the saloon and the deck stairs.
-      const aftDoor = !!cars[i].singleDoors && center === doors[1];
+      const aftDoor = !!cars[i].singleDoors && (cars[i].aftOnly || center === doors[1]);
       const reverse = (i === cars.length - 1) !== aftDoor;
       return { center, reverse };
     }
-    return { length, nose, rearNose, body, steam, inset, cabAt, draw, discard, carAt, roofAt, nearestDoor };
+    return {
+      length,
+      nose,
+      rearNose,
+      body,
+      steam,
+      inset,
+      tour,
+      cabAt,
+      draw,
+      discard,
+      carAt,
+      roofAt,
+      nearestDoor,
+    };
   } catch (e) {
     discard();
     throw e;

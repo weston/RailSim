@@ -138,13 +138,16 @@ export function rollingStock(renderer, scene) {
     };
     return m;
   }
-  function finish(s, steam = false) {
+  function finish(s, steam = false, series = '') {
     const window = s.name === 'Glass',
-      cloth = s.name === 'Fabric',
+      plum = series === 'E233' && s.name === 'Carmine',
+      cloth = s.name === 'Fabric' || plum,
+      green = cloth && series === 'E235',
+      fleck = cloth && series === 'E233',
       panel = s.name === 'Paint' || s.name === 'Ribbon' || s.name === 'Body';
     const coating = window ? 0.91 : cloth ? 0 : s.name === 'Zinc' ? 0.13 : steam ? 0.28 : 0.64;
     const m = new T.MeshPhysicalMaterial({
-      name: s.name,
+      name: plum ? 'Plum' : s.name,
       color: window ? 0x195363 : s.rgb,
       side: T.DoubleSide,
       roughness: window ? 0.097 : s.rough,
@@ -161,7 +164,7 @@ export function rollingStock(renderer, scene) {
     if (window) m.forceSinglePass = true;
     // The body, nose and stripes use the same coating, reflections and
     // assembly sweep. Each finish keeps its own colour and metalness.
-    const key = panel ? 'Paint' : s.name;
+    const key = panel ? 'Paint' : green ? 'lime' : fleck ? 'fleck' : s.name;
     m.customProgramCacheKey = () => 'car/' + key + (steam ? '/steam' : '');
     m.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, { uLocal: cabin, uReflection: weight, uRaining: wet });
@@ -211,7 +214,10 @@ export function rollingStock(renderer, scene) {
             ? `
           outgoingLight=mix(outgoingLight*.26,reflection*vec3(.285,.439,.468),(.32+.52*edge)*film);
           diffuseColor.a=clamp(.789+edge*.177,.79,.98);
-          if(uLamps>0. && vPane.x<0.) {
+          if(vPane.x < -2.5) {
+            outgoingLight=mix(outgoingLight,vec3(.482,.526,.511),.75);
+            diffuseColor.a=.38;
+          } else if(uLamps>0. && vPane.x<0.) {
             vec3 temp=mix(vec3(.77,.91,1.),vec3(1.,.636,.312),-vPane.x-1.);
             float glow=uLamps*(1.-.72*edge);
             float ceiling=smoothstep(.24,1.,vPane.y);
@@ -237,6 +243,35 @@ export function rollingStock(renderer, scene) {
           vec2 section=(vRail.xz+vec2(vRail.y*.31,vRail.y))*885.;
           float mask=1.-smoothstep(.5,2.4,max(fwidth(section.x),fwidth(section.y)));
           outgoingLight*=.978+.096*sin(section.x)*cos(section.y)*mask;
+          ${
+            green
+              ? `
+          vec2 cloth=vec2(vRail.x*62.,vRail.z*51.);
+          vec2 bias=vec2(cloth.x+cloth.y,cloth.x-cloth.y);
+          vec2 check=abs(fract(bias)-.5);
+          float thread=1.-smoothstep(.11,.79,max(fwidth(cloth.x),fwidth(cloth.y)));
+          float dots=smoothstep(.186,.244,max(check.x,check.y));
+          outgoingLight*=vec3(.93,1.05,.714)*(.92+.327*thread*(dots-.63));
+          `
+              : fleck
+                ? `
+          // Short coloured tufts woven in alternating diamond rows.
+          // Sampling in coach space anchors the pattern to moving seats.
+          vec2 yarn = vec2(vRail.y-.213*vRail.x, vRail.z+vRail.x*.54);
+          float close = 1.-smoothstep(.002,.011,max(fwidth(yarn.x),fwidth(yarn.y)));
+          vec2 lattice=vec2(yarn.x+yarn.y,yarn.y-yarn.x)*49.;
+          vec2 a=floor(lattice);
+          vec2 b=fract(lattice)-.5;
+          float seed=fract(sin(dot(a,vec2(34.23,5.143)))*479.43);
+          float tuft=1.-smoothstep(.19,.57,length(b));
+          float glint=sin(316.*yarn.y+17.*cos(yarn.x*64.))*cos(yarn.x*152.);
+          float dye=tuft*(seed-.5)*.77+glint*.126;
+          float fold= .937+.063*cos(45.*yarn.x+16.*sin(yarn.y*13.));
+          outgoingLight*=fold*(.786+.89*close*dye);
+          outgoingLight+=vec3(.029,.033,.049)*tuft*step(.63,seed)*close;
+          `
+              : ''
+          }
         `
             : paint) + '\n#include <opaque_fragment>',
         );
@@ -246,10 +281,17 @@ export function rollingStock(renderer, scene) {
 
   function saloon(base, code, length) {
     const floor = base.name === 'Carpet';
+    const grand = code === '100';
+    const city = code === 'E235' || code === 'E233';
     const m = base.clone();
     const offset = code === 'N700S' ? 0.255 : 0;
     if (floor && offset) m.color.setHex(0x65605d);
-    m.customProgramCacheKey = () => (floor ? 'aisle' : 'soffit');
+    if (floor && city) {
+      m.color.setHex(0x676c70);
+      m.roughness = 0.41;
+      m.metalness = 0.12;
+    }
+    m.customProgramCacheKey = () => (floor ? 'aisle' : 'soffit') + (grand ? '/v9' : city ? '/loop' : '');
     m.onBeforeCompile = (shader) => {
       shader.uniforms.uAisle = { value: offset };
       shader.uniforms.uLength = { value: length };
@@ -266,7 +308,35 @@ export function rollingStock(renderer, scene) {
           float fuzzy=(sin(vLocal.x*971.)*sin(vLocal.y*843.)+.5*cos(vLocal.x*216.))*(1.-smoothstep(.0008,.009,fwidth(vLocal.x)));
           float aisle=1.-smoothstep(.15,.74,d);
           float pool=.91+.09*cos(vLocal.x*4.3);
+          ${
+            city
+              ? `
+          float brushed=1.-smoothstep(.001,.019,fwidth(vLocal.x));
+          float dapple=fract(sin(dot(floor(vLocal.xy*228.),vec2(.167,1.543)))*6553.)-.5;
+          aisle=.71-.44*smoothstep(.48,.945,d);
+          outgoingLight+=.063*(1.+.479*dapple*brushed)+.087*exp(-8.*abs(d-.54));
+          `
+              : ''
+          }
           outgoingLight=(outgoingLight+vec3(.049,.038,.025))*pool*(.26+.91*aisle+.063*fuzzy);
+          ${
+            grand
+              ? `
+          // Mirrored fronds woven into the upper deck runner. Fade the
+          // small details before they alias at the other end of the car.
+          float thread=max(fwidth(vLocal.x),fwidth(vLocal.y));
+          vec2 weave=vec2(vLocal.x*3.27,abs(vLocal.y)*3.58);
+          vec2 cell=fract(weave-vec2(.37*floor(weave.y),0.))-.5;
+          vec2 leaf=vec2(.87*cell.y+.49*cell.x,.87*cell.x-.49*cell.y);
+          float outline=abs(leaf.y-.062*cos(leaf.x*6.1))+.69*leaf.x*leaf.x;
+          float sprig=1.-smoothstep(.173,.198,outline);
+          float ribs=.77+.21*cos(72.*(leaf.x-abs(leaf.y)*.81))*(1.-smoothstep(.001,.008,thread));
+          float pattern=mix(.135,sprig*ribs,1.-smoothstep(.012,.058,thread));
+          vec3 wool=vec3(.53,.29,.236)+pattern*vec3(2.1,1.47,.824);
+          if(vLocal.z>2.5) outgoingLight*=wool;
+          `
+              : ''
+          }
         `
             : `
           float height=smoothstep(1.41,3.38,vLocal.z);
@@ -278,6 +348,19 @@ export function rollingStock(renderer, scene) {
           outgoingLight=outgoingLight*shade*(.39+.22*height-.13*shelf)*vec3(1.,.88,.74)+
              vec3(1.,.77,.53)*shade*(.15+.26*height+light*2.7);
           outgoingLight+=.16*smoothstep(3.13,3.16,vLocal.z)*shelf;
+          ${city ? 'outgoingLight*=vec3(.812,.938,1.22);' : ''}
+          ${
+            grand
+              ? `
+          // The upper deck has a shallow ceiling with warm strips
+          // beside the windows. Keep the cloth on the tables diffuse.
+          float upper=smoothstep(3.87,4.,vLocal.z);
+          float wash=exp(-abs(abs(vLocal.y)-.98)*8.);
+          outgoingLight=mix(outgoingLight,outgoingLight*.37+vec3(.72,.52,.28)*wash,upper);
+          outgoingLight*=.72+.28*upper;
+          `
+              : ''
+          }
         `) + '\n#include <opaque_fragment>',
         );
     };
@@ -309,10 +392,108 @@ export function rollingStock(renderer, scene) {
     foot.renderOrder = 1;
     body.add(foot);
   }
+  // Local light scatter on the actual projector centres. All the lenses
+  // on one end share a single depth-tested draw. Keep the geometry in
+  // the car frame so curves, suspension and the moving origin agree.
+  const scatter = new T.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    toneMapped: false,
+    blending: T.AdditiveBlending,
+    uniforms: { uStrength: { value: 1 } },
+    vertexShader: `
+      attribute float radius;
+      varying vec2 point;
+      varying vec3 tint;
+      varying float power;
+      void main() {
+        vec4 p = modelViewMatrix * vec4(position,1.);
+        vec3 axis = sign(radius)*normalize(modelViewMatrix[0].xyz);
+        float facing = max(0.,dot(axis,normalize(-p.xyz)));
+        // A lamp on the far cheek can be behind the hood while the
+        // train itself still faces us. Fade the whole patch together.
+        float exposed = dot(normalize(normalMatrix*normal),normalize(-p.xyz));
+        float distanceToLens = length(p.xyz);
+        // A distant lens can shrink below a pixel. Bound its apparent
+        // size on small screens and let it die away with distance.
+        float physical = radius<0. ? max(.26,-radius*5.1) : radius*5.1;
+        float apparent = max(physical, -.032*p.z/projectionMatrix[1][1]);
+        power = smoothstep(.04,.43,facing)*(.42+.58*facing*facing);
+        power *= smoothstep(.018,.276,exposed);
+        power *= (1.-smoothstep(68.,295.,distanceToLens))*smoothstep(.1,.65,distanceToLens);
+        power *= min(1., .38 + physical/apparent);
+        point = uv;
+        tint = radius<0. ? vec3(1.,.056,.012) : vec3(1.,.89,.711);
+        // Put the centre just above the curved glass. Closer scenery
+        // and other cars still occlude it through the depth buffer.
+        p.xyz *= 1.-min(.018,(.012+.48*abs(radius))/max(.1,distanceToLens));
+        p.xy += uv*apparent;
+        gl_Position = projectionMatrix*p;
+      }`,
+    fragmentShader: `
+      uniform float uStrength;
+      varying vec2 point;
+      varying vec3 tint;
+      varying float power;
+      void main(){
+        float r = dot(point,point);
+        float light = .37*exp(-r*6.)+1.12*exp(-r*37.);
+        gl_FragColor = vec4(tint,light*power*uStrength);
+      }`,
+  });
+  function headlamps(body, lenses, rear) {
+    const xyz = [],
+      uv = [],
+      normals = [],
+      radii = [],
+      indices = [];
+    for (let i = 0; i < lenses.length; i += 7) {
+      const v = radii.length;
+      for (let j = 0; j < 4; j++) {
+        xyz.push(lenses[i], lenses[i + 1], lenses[i + 2]);
+        radii.push(lenses[i + 3] * (rear ? -1 : 1));
+        normals.push(lenses[i + 4], lenses[i + 5], lenses[i + 6]);
+      }
+      uv.push(-1, -1, 1, -1, 1, 1, -1, 1);
+      indices.push(v, v + 1, v + 2, v, v + 2, v + 3);
+    }
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.Float32BufferAttribute(xyz, 3));
+    g.setAttribute('normal', new T.Float32BufferAttribute(normals, 3));
+    g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+    g.setAttribute('radius', new T.Float32BufferAttribute(radii, 1));
+    g.setIndex(indices);
+    g.computeBoundingSphere();
+    g.boundingSphere.radius += 1;
+    const lights = new T.Mesh(g, scatter);
+    lights.renderOrder = 2;
+    lights.visible = false;
+    lights.userData.strength = 1;
+    lights.userData.direction = rear ? -1 : 1;
+    lights.onBeforeRender = () => {
+      scatter.uniforms.uStrength.value = lights.userData.strength;
+      scatter.uniformsNeedUpdate = true;
+    };
+    body.add(lights);
+    return lights;
+  }
+  // The camera and the car pose are both in railway coordinates before
+  // the root group turns them into Three coordinates. Use the local
+  // sight line to skip a whole bank before it reaches the renderer.
+  function facesViewer(lights, eye) {
+    const m = lights.parent.matrix.elements;
+    const x = eye.x - m[12],
+      y = eye.y - m[13],
+      z = eye.z - m[14];
+    const bounds = lights.geometry.boundingSphere;
+    const along = x * m[0] + y * m[1] + z * m[2] - bounds.center.x;
+    return along * lights.userData.direction > -bounds.radius && Math.abs(along) < 295 + bounds.radius;
+  }
   function dispose() {
+    scatter.dispose();
     probe.dispose();
     texture.dispose();
     shadow.dispose();
   }
-  return { capture, prime, finish, hearth, contact, saloon, dispose };
+  return { capture, prime, finish, hearth, contact, saloon, headlamps, facesViewer, dispose };
 }

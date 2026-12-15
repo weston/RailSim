@@ -2,6 +2,8 @@
 
 ## Fleet and 3D viewer · December 2026
 
+I checked the [700 Series leaving a tunnel](Fleet.md#coming-out-of-a-tunnel) in both directions, by day and at night. Each end uses its own position on the route. For a performance comparison against `7b712c8`, I ran `TOUCH=1 SKY=2 TRAINS=700,N700S,E5,D51,E233,OM400,E956 FRAMES=64 REPEATS=2 VIEW=fleet Scripts/web.sh profile` and repeated with `SKY=0`. At night, the glow added one draw call and 4–48 triangles per frame in the measured view. In sunshine the counts stayed the same. On the second pass all seven trains averaged 60 fps over 64 frames, with a 95th percentile frame interval of 16.7–16.8 ms in Chrome at 390 × 844 on the M4 Mac. This test uses a mobile viewport on desktop hardware.
+
 The [E956](Fleet.md#two-ends-of-the-alfa-x) has different cab positions and separate window strips. The 500 Series and E6 use arched roofs. A head-on camera revealed that the wheelhouse liner protruded through the 500 Series nose. The revised liner tapers around the front truck. Native tests intersect its edges with the actual nose triangles on all 18 Shinkansen at three lengths.
 
 With the two-door N700S and the revised noses, `TOUCH=1 REPEATS=2 VIEW=fleet Scripts/web.sh profile` measured 14 models on the same sunny stretch between Tokyo and Yokohama. Chrome on an M4 Mac used a 390 × 844 drawing buffer. Each sample covers 104 display intervals after 16 warm-up frames. The median interval was 16.7 ms and the 95th percentile was at most 16.8 ms. On the second pass, each train used the same number of live GPU buffers as on the first pass. These figures apply to the tested Mac and viewport. Physical Apple phones and tablets still need testing.

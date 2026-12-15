@@ -43,7 +43,10 @@ export async function rideSpeeds(page, engine) {
     // Read the rotating part's matrix in the correct direction. Older
     // local trains can have two cranks or a crank paired with a stick.
     const split = (m) => m.family !== 1 && !oneHandle.has(m.code);
-    const twinEntrances = (m) => m.family !== 0 || ['E1', 'E4', 'N700S', '300'].includes(m.code);
+    const twinEntrances = (m) =>
+      m.family !== 0 || ['E1', 'E4', 'E2', 'N700S', '100', '300', '700'].includes(m.code);
+    const deck = (m, i) => m.code === '100' && i >= 6 && i <= 9;
+    const aftOnly = (m, i) => (m.code === 'E2' && i === 8) || deck(m, i);
     const powerAxis = (m) => (['103', '201', 'KiHa40', 'DD51'].includes(m.code) ? 1 : 8);
     const brakeAxis = (m) => (m.family === 0 ? 4 : ['103', '201', '205', 'KiHa40'].includes(m.code) ? 1 : 8);
     const desk = {
@@ -104,16 +107,117 @@ export async function rideSpeeds(page, engine) {
         design.cars !== m.rideCars ||
         design.capacity !== m.rideCapacity ||
         run.t.load > design.capacity ||
-        (m.family === 0 ? cars.length < 6 || cars.length > 16 : cars.length !== m.cars)
+        (m.family === 0
+          ? cars.length < 6 || cars.length > 16
+          : cars.length !== (m.code === 'E235' ? 11 : m.code === 'E233' ? 10 : m.cars))
       )
         throw Error('Wrong formation ' + m.code);
       const testSet = m.code === 'E956' || m.code === '923';
-      if ((!testSet && new Set(cars).size > 4) || cars[0] === cars.at(-1))
+      const yamabiko = m.code === 'E2';
+      const hikari = m.code === '100';
+      const yamanote = m.code === 'E235';
+      const shonan = m.code === 'E233';
+      if (
+        (!testSet && !yamabiko && !hikari && new Set(cars).size > (yamanote ? 6 : shonan ? 9 : 4)) ||
+        cars[0] === cars.at(-1)
+      )
         throw Error('Coach templates were lost ' + m.code);
       const middle = cars.slice(1, -1);
-      if (middle.some((car) => car.body !== middle[0].body || car.parts !== middle[0].parts))
+      for (const [i, car] of cars.entries()) {
+        const tail = i === cars.length - 1;
+        const active = !i || (tail && !['EF210', 'EH500', 'DD51'].includes(m.code));
+        if (!!car.lamps !== active) throw Error('Wrong lit end on ' + m.code);
+        if (!active) continue;
+        const lights = car.lamps;
+        if (!lights.length || lights.length % 7 || !lights.every(Number.isFinite))
+          throw Error('Invalid lamp list on ' + m.code);
+        const body = new Group();
+        const halo = stock.headlamps(body, lights, tail);
+        const g = halo.geometry;
+        const n = lights.length / 7;
+        if (g.index.count !== 6 * n || g.attributes.position.count !== 4 * n || halo.visible)
+          throw Error('Invalid light batch on ' + m.code);
+        const sight = (distance) =>
+          stock.facesViewer(halo, {
+            x: g.boundingSphere.center.x + (tail ? -distance : distance),
+            y: 1.2,
+            z: 2.4,
+          });
+        if (sight(-15) || !sight(15) || sight(320)) throw Error('Lamp visibility mismatch on ' + m.code);
+        for (let j = 0; j < n; j++) {
+          const v = 4 * j;
+          const axis = g.attributes.normal;
+          const norm = Math.hypot(axis.getX(v), axis.getY(v), axis.getZ(v));
+          if (Math.abs(norm - 1) > 1e-5 || Math.sign(g.attributes.radius.getX(v)) !== (tail ? -1 : 1))
+            throw Error('Invalid light direction or colour on ' + m.code);
+        }
+        g.dispose();
+      }
+      if (
+        !shonan &&
+        middle.some(
+          (car, i) =>
+            !deck(m, i + 1) &&
+            !(yamanote && i === 8) &&
+            (car.body !== middle[0].body || (!aftOnly(m, i + 1) && car.parts !== middle[0].parts)),
+        )
+      )
         throw Error('Duplicated intermediate car geometry on ' + m.code);
-      if (testSet) {
+      if (shonan) {
+        if (
+          m.rideCapacity !== 1412 ||
+          cars.map((c) => c.seats.length / 4).join(',') !== '40,60,54,90,90,54,54,54,60,40'
+        )
+          throw Error('Lost E-01 facing seats, end saloons or seats between the wheels');
+        if (
+          cars[1].body !== cars[8].body ||
+          cars[5] !== cars[7] ||
+          [5, 6, 7].some((i) => cars[i].body !== cars[2].body || cars[i].parts !== cars[2].parts) ||
+          cars[2].body === cars[1].body ||
+          new Set(middle.map((c) => c.body)).size !== 4 ||
+          cars.some((c, i) => !!c.upperWindows !== (i === 3 || i === 4)) ||
+          cars[6].pantograph === cars[2].pantograph
+        )
+          throw Error('Incorrect Shonan coach reuse or Green Car placement');
+      }
+      if (yamanote) {
+        const pattern = cars.map((c) => c.seats.length / 4).join(',');
+        if (
+          pattern !== '39,51,51,51,51,51,51,51,51,48,39' ||
+          m.rideCapacity !== 1724 ||
+          cars[8].body === cars[9].body ||
+          cars[8].entries[3] + 0.9 >= cars[9].entries[3] ||
+          cars[2].pantograph !== cars[8].pantograph ||
+          cars[5].pantograph === cars[2].pantograph
+        )
+          throw Error('Yamanote layout, car 10 doors or standby collector mismatch');
+      }
+      if (hikari) {
+        const low = middle.filter((_, i) => !deck(m, i + 1));
+        if (
+          low.some((c) => !c.windows?.length || !c.chairs) ||
+          new Set(low.map((c) => c.windows)).size !== 4 ||
+          new Set(middle.map((c) => c.body)).size !== 4 ||
+          cars[6] !== cars[8] ||
+          cars.some(
+            (c, i) =>
+              !!c.restaurant !== (i === 7) || !!c.upperWindows !== deck(m, i) || !!c.aftOnly !== deck(m, i),
+          )
+        )
+          throw Error('Incorrect Grand Hikari car order or template reuse');
+      } else if (yamabiko) {
+        const windows = middle.map((c) => c.windows);
+        if (
+          windows.some((w) => !w?.length) ||
+          new Set(windows).size !== 4 ||
+          windows[0] !== windows[2] ||
+          windows[0] !== windows[4] ||
+          windows[0] !== windows[6] ||
+          windows[1] !== windows[5] ||
+          cars[8].parts.at(-1) !== cars[1].parts.at(-1)
+        )
+          throw Error('Missing or duplicated E2 panels or door');
+      } else if (testSet) {
         const strips = middle.map((c) => c.windows);
         const alfa = m.code === 'E956';
         if (
@@ -125,12 +229,15 @@ export async function rideSpeeds(page, engine) {
       } else if (cars.some((c) => c.windows)) throw Error('Unexpected test windows on ' + m.code);
       const arms = cars.flatMap((car, index) => (car.pantograph ? [index + 1] : []));
       const expectedArms = {
+        100: '4,6,12,14',
+        E2: '4,6',
         E5: '3,7',
         E956: '3,7',
         923: '2,6',
+        700: '5,12',
         N700S: '5,12',
-        E233: '2',
-        E235: '2',
+        E233: '3,7,9',
+        E235: '3,6,9',
         OM400: '',
         0: '2,4,6,8,10',
       }[m.code];
@@ -276,7 +383,7 @@ export async function rideSpeeds(page, engine) {
         const train = new Group(),
           local = [];
         const coaches = cars.map((car) => ({ ...car, body: new Group() }));
-        const update = carriageSigns(train, coaches, m.code, 'Tokyo', local);
+        const update = carriageSigns(train, coaches, m.code, 'Tokyo', local, 'Yokohama');
         if (!update || train.children.length !== 1) throw Error('Missing side boards on ' + m.code);
         const geom = train.children[0].geometry,
           pos = geom.attributes.position;
@@ -290,11 +397,29 @@ export async function rideSpeeds(page, engine) {
           let seen = 0;
           for (const [i, car] of coaches.entries()) {
             inv.copy(car.body.matrix).invert();
-            const markers = car.entries ? 2 + car.entries.length : 2 * car.singleDoors.length + 1;
-            const last = seen + 8 * markers;
+            const markers = car.entries
+              ? 2 + car.entries.length
+              : (shonan ? 3 : 2) * car.singleDoors.length + 1 + Number(yamabiko && i === 8);
+            const firstScreen = seen + 8 * markers;
+            const perDoor = yamanote ? 16 : shonan ? 8 : 0;
+            const last = firstScreen + (car.entries?.length ?? 0) * perDoor;
             for (; seen < last; seen++) {
               p.fromBufferAttribute(pos, seen).applyMatrix4(inv);
               const side = seen % 8 < 4 ? -1 : 1;
+              if (seen >= firstScreen) {
+                const monitor = seen - firstScreen;
+                const dx = (p.x - car.entries[Math.floor(monitor / perDoor)]) * side;
+                const offset =
+                  (shonan ? 0 : monitor % 16 < 8 ? -0.263 : 0.263) +
+                  (shonan ? 0.3455 : 0.241) * ([0, 3].includes(monitor % 4) ? -1 : 1);
+                if (
+                  Math.abs(dx - offset) > 0.0002 ||
+                  Math.abs(p.y - side * car.width * 1.16) > 0.0002 ||
+                  Math.abs(Math.abs(p.z - (shonan ? 3.239 : 3.236)) - (shonan ? 0.099 : 0.1275)) > 0.0002
+                )
+                  throw Error('Misaligned interior display ' + m.code);
+                continue;
+              }
               if (
                 !(
                   p.x < 0 &&
@@ -312,7 +437,8 @@ export async function rideSpeeds(page, engine) {
                 p.z > 1.24 &&
                 p.z < 3.5 &&
                 car.singleDoors.some((x, j) => {
-                  const sweep = (p.x - x) * ((i === coaches.length - 1) !== (j === 1) ? 1 : -1);
+                  const sweep =
+                    (p.x - x) * ((i === coaches.length - 1) !== (j === 1 || aftOnly(m, i)) ? 1 : -1);
                   return sweep > -0.66 && sweep < 2;
                 })
               )
@@ -440,11 +566,24 @@ export async function rideSpeeds(page, engine) {
         throw Error('Invalid showroom assembly for ' + expected.code);
       if (expected.family === 2 && expected.code !== 'KiHa40') {
         let start = 0;
-        for (const car of display.cars) {
+        for (const [j, car] of display.cars.entries()) {
           // Four axles, then the two sliding groups in the car's frame.
           const left = start + 5 * 16 + 12,
             right = left + 16;
-          if (
+          if (expected.code === 'E233' && [3, 4].includes(j)) {
+            if (
+              car.entries ||
+              car.singleDoors?.length !== 2 ||
+              car.singleDoors[0] !== -4.063 ||
+              rolled[left] !== 0 ||
+              rolled[right] !== 0 ||
+              open[left] > -0.94 ||
+              open[right] < 0.94 ||
+              open[left + 1] < 0.1 ||
+              open[right + 1] < 0.1
+            )
+              throw Error('Green Car plug doors did not clear both vestibules');
+          } else if (
             car.entries.length !== (expected.code === 'G1000' ? 3 : 4) ||
             car.entries.some((d) => !(d < -1 && d > 1 - display.body)) ||
             rolled[left] !== 0 ||
@@ -461,11 +600,12 @@ export async function rideSpeeds(page, engine) {
         let start = 0;
         for (const [j, car] of display.cars.entries()) {
           const rear = j === display.cars.length - 1;
-          const two = twinEntrances(expected) || (j > 0 && !rear && expected.code === '100');
+          const aft = aftOnly(expected, j);
+          const two = !aft && twinEntrances(expected);
           if (car.singleDoors.length !== (two ? 2 : 1)) throw Error('Missing entry on ' + expected.code);
           for (const [i, d] of car.singleDoors.entries()) {
             const index = start + (5 + i) * 16 + 12;
-            const side = rear !== (i === 1) ? 1 : -1;
+            const side = rear !== (i === 1 || aft) ? 1 : -1;
             if (
               d >= 0 ||
               d <= -display.body ||
@@ -493,11 +633,44 @@ export async function rideSpeeds(page, engine) {
       const handles = split(m) ? 2 : Number(handle);
       if (cars.at(-1).parts.length !== (hauled ? 4 : 5 + rearPanels + handles))
         throw Error('Unexpected equipment on the final wagon of ' + m.code);
+      if (yamanote || shonan) {
+        for (const [i, car] of cars.entries()) {
+          const count = car.seats.length / 4;
+          if (!core.sit(i, count - 1) || core.sit(i, count))
+            throw Error('Incorrect ' + m.code + ' seat map in car ' + (i + 1));
+        }
+        core.command('view', 1);
+      }
       if (m.family === 0) {
         const axle = cars[0].parts[0];
         if (cars.some((c) => c.parts.length < 4 || c.parts.slice(0, 4).some((p) => p !== axle)))
           throw Error('Wheelset template lost on ' + m.code);
-        const places = cars.reduce((sum, c) => sum + c.seats.length / 4, 0);
+        const places = cars.reduce((sum, c) => sum + (c.seats?.length ?? 0) / 4, 0);
+        if (hikari) {
+          const counts = cars.map((c) => (c.seats?.length ?? 0) / 4);
+          if (places !== 1285 || counts.join(',') !== '65,100,90,100,80,100,80,0,80,72,73,100,90,100,90,65')
+            throw Error('Dining places counted as tickets or missing Grand Hikari seats');
+          for (const [i, n] of counts.entries()) {
+            if ((n > 0 && !core.sit(i, n - 1)) || core.sit(i, n))
+              throw Error('Wrong seat anchors in Grand Hikari car ' + (i + 1));
+          }
+        }
+        if (m.code === '700' && (places !== 1282 || cars[1].seats.length !== 85 * 4))
+          throw Error('700 Series saloon no longer fits the ticket capacity');
+        if (yamabiko) {
+          const lengths = cars.map((c) => c.seats.length / 4);
+          if (
+            lengths.join(',') !== '54,100,85,100,75,100,85,100,51,64' ||
+            cars[1].seats !== cars[3].seats ||
+            cars.some((c, i) => !!c.aftOnly !== (i === 8)) ||
+            cars[8].singleDoors.length !== 1 ||
+            Math.abs(cars[8].singleDoors[0] + 23.52) > 0.01
+          )
+            throw Error('Wrong J70 seating or door layout');
+          for (const [i, n] of lengths.entries()) {
+            if (!core.sit(i, n - 1) || core.sit(i, n)) throw Error('Seat map mismatch on E2 car ' + (i + 1));
+          }
+        }
         if (!core.sit(cars.length - 1, 0) || places !== m.rideCapacity)
           throw Error(m.code + ' seating ' + places + ' vs ' + m.rideCapacity);
         core.command('view', 1);

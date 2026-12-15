@@ -20,8 +20,16 @@ PBR material(Surface id,const Spec& spec);
 inline constexpr Surface livery[]={Paint,Stripe,Body,Fabric};
 struct Vertex {float x,y,z,nx,ny,nz,u,v;};
 struct Mesh { std::vector<Vertex> vertices; std::vector<uint32_t> indices; };
+// Active exterior lamps only. An emissive surface can also be a gauge,
+// destination board or ceiling light, none of which face down the track.
+struct Lamp {
+    V center;
+    double radius;
+    V normal{1,0,0};
+};
 struct Model {
     std::map<Surface,Mesh> meshes;
+    std::vector<Lamp> lamps;
     void triangle(Surface,V a,V b,V c);
     void quad(Surface,V a,V b,V c,V d);
     void decal(Surface,V a,V b,V c,V d,double u0,double v0,double u1,double v1);
@@ -57,23 +65,33 @@ inline bool drivingCab(const Spec& s,Car role,bool oneWay){
 // Paired leaves share two transforms on a commuter car. Single sliding
 // panels move toward the saloon from one or both ends of the car.
 using Doors=std::array<Model,2>;
-inline bool hasDecks(const Spec& s,Car role){
+inline bool hasDecks(const Spec& s,Car role,int car=1){
+    if(shonanGreen(s,car))return role==Car::Coach;
+    if(grandHikariSet(s))return role==Car::Coach && hikariDeck(s,car);
     return s.maxSeries() || (s.splitLevel() && role==Car::Coach);
 }
-inline int doorGroups(const Spec& s,Car role){
+inline int doorGroups(const Spec& s,Car role,int car=1){
+    if(rowByCar(s))return aftOnly(s,car)?1:2;
     if(s.locomotive())return role==Car::Lead?1:0;
-    return hasDecks(s,role) || rearEntry(s,role==Car::Coach?0.:s.nose())?2:1;
+    return hasDecks(s,role,car) || rearEntry(s,role==Car::Coach?0.:s.nose())?2:1;
 }
 inline int localEntries(const Spec& s){return s.series==Series::Ginza?3:4;}
 // A positive distance from the cab end, before reversing the tail car.
-inline double localEntry(const Spec& s,Car role,int i){
+inline double localEntry(const Spec& s,Car role,int i,int car=1){
+    if(citySet(s)){
+        if(i==0 && role!=Car::Coach)return -s.door();
+        if(i==3 && role==Car::Coach && offsetTrailer(s,car))return 16.57;
+        return 2.485+5.01*i;
+    }
     double first=role==Car::Coach?1.6:-s.door();
     return std::lerp(first,s.length()-1.62,double(i)/(localEntries(s)-1));
 }
 // Door centres in the finished car, after turning the last cab around.
-inline double entryCenter(const Spec& s,Car role,int i){
-    const bool stairs=hasDecks(s,role);
-    double depth=s.commuter()?localEntry(s,role,i):
+inline double entryCenter(const Spec& s,Car role,int i,int car=1){
+    if(shonanGreen(s,car))return i?greenDoor-s.length():-greenDoor;
+    if(aftOnly(s,car))i=1;
+    const bool stairs=hasDecks(s,role,car);
+    double depth=s.commuter()?localEntry(s,role,i,car):
                  i?s.length()-(stairs?1.15:rearLanding-rearDoorWidth/2):
                  role==Car::Coach?(stairs?1.15:1.6):role==Car::Tail?s.rearNose()+1.6:-s.door();
     return role==Car::Tail?depth-s.length():-depth;
@@ -86,6 +104,12 @@ enum class TrialPanel { Standard, Close, Small, Meeting, Tall, Split, Wide,
                         Supply, ForwardDome, Survey, RearDome, Briefing };
 TrialPanel trialPanel(const Spec& s,int carIndex);
 Model trialPanels(const Spec&,TrialPanel);
+// The single-deck seating layouts share the car body and bogies.
+Model saloonPanels(const Spec&,int car,Seating* seats);
+void hikariInterior(Model&,const Spec&,int car,Seating* seats);
+void cityBay(Model&,const Spec&,Car role,int car,int gap,int side,double nearEnd,double farEnd,Seating* seats);
+void cityThreshold(Model&,const Spec&,double center,int side,double width);
+void greenCoach(Model&,const Spec&,int car,Doors*,Seating*);
 struct CarBuild {
     bool animatedWiper=false;
     Seating* seats=nullptr;
@@ -102,7 +126,8 @@ struct CarBuild {
 // The two coach variants share their seats and running gear. Equipment
 // above freight cabs is part of those locomotives and uses its own mounts.
 bool collectorOn(const Spec&,int car);
-void roofEquipment(Model&,const Spec&,Car,double roof,bool collector,Model* separate=nullptr);
+void roofEquipment(Model&,const Spec&,Car,double roof,bool collector,Model* separate=nullptr,int car=1);
+Model commuterArm(const Spec&,int car);
 Model buildCar(Spec,Car,CarBuild options={});
 Model buildDoor(Spec spec);
 void buildNose(Model& m, const Spec& spec, bool rear,bool animatedWiper=false);
@@ -211,9 +236,10 @@ inline std::array<double,4> axles(const Spec& s){
     double offset=s.bogieInset(),half=bogiePitch(s)*.5;
     return {-offset+half,-offset-half,offset+half-s.length(),offset-half-s.length()};
 }
-inline V doorPosition(const Spec& s,double fraction,int group=0,Car role=Car::Lead){
+inline V doorPosition(const Spec& s,double fraction,int group=0,Car role=Car::Lead,int car=1){
+    if(aftOnly(s,car))group=1;
     double t=std::clamp(fraction,0.,1.);
-    if(s.commuter()){
+    if(pairedDoors(s,car)){
         // Unseat first, slide into pockets behind the body, and ease
         // to a stop. Negative travel is toward the rear of the train.
         double v=std::max(0.,(t-.096)/.904);
@@ -224,6 +250,7 @@ inline V doorPosition(const Spec& s,double fraction,int group=0,Car role=Car::Le
     // body. The control trailer opens toward its saloon too.
     double lift=std::min(1.,t/.156),v=std::max(0.,(t-.156)/.844);
     double direction=(role==Car::Tail)!=(group==1)?1.:-1.;
-    return {direction*1.346*v*v*(3.-2.*v),.111*lift*lift*(3.-2.*lift),0};
+    double travel=shonanGreen(s,car)?greenOpening+.026:1.346;
+    return {direction*travel*v*v*(3.-2.*v),.111*lift*lift*(3.-2.*lift),0};
 }
 }

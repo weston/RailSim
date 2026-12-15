@@ -93,6 +93,7 @@ PBR material(Surface id,const Spec& spec) {
             case Series::E259:result.rgb=0xe32636;break;
             case Series::Sunrise:result.rgb=0xa21f3b;break;
             case Series::Bullet200:result.rgb=0x137955;break;
+            case Series::Bullet100:result.rgb=0x1b3883;result.metal=.278;result.rough=.254;break;
             case Series::Rapit:result.rgb=0x173782;result.rough=.154;break;
             case Series::Saphir:result.rgb=0x114878;break;
             case Series::Skyliner:result.rgb=0x142f68;break;
@@ -128,6 +129,16 @@ PBR material(Surface id,const Spec& spec) {
         result.metal=.74;result.rough=.319;
     }
     if(id==Fabric)result.rgb=spec.type().seats;
+    if(id==Fabric && yamanote(spec))result.rgb=0x65a936;
+    if(shonan(spec)){
+        if(id==Fabric)result.rgb=0x273e82;
+        if(id==Carmine){result.rgb=0x96204f;result.rough=.83;result.metal=.02;}
+    }
+    if(id==Carmine && grandHikariSet(spec)){
+        result.rgb=0x7a2431;
+        result.metal=.05;
+        result.rough=.72;
+    }
     if(id==Stripe && spec.series==Series::E5 && spec.paint!=Finish::Jade)
         result.rgb=spec.paint==Finish::Blue?0x79e6f0:0xdaa94e;
     return result;
@@ -156,6 +167,8 @@ void Model::triangle(Surface s,V a,V b,V c){
 // Rigid subassemblies share their parent's material batches. Transform
 // normals in the same orthonormal basis without translating them.
 void Model::mount(const Model& part,const Frame& axes){
+    for(auto& lamp:part.lamps)
+        lamps.push_back({axes.point(lamp.center),lamp.radius,axes.point(lamp.normal)-axes.origin});
     for(auto& [key,source]:part.meshes){
         auto& target=meshes[key];
         uint32_t base=uint32_t(target.vertices.size());

@@ -33,6 +33,18 @@ Surface obstruction(const Spec& s,const Model& car,V eye,V target){
 }
 
 void checkCabSightlines(){
+    {
+        const auto s=ridePreset(Series::E2);
+        Doors leaves;
+        const auto green=buildCar(s,Car::Coach,{.doors=&leaves,.carIndex=8});
+        for(double z:{1.54,2.02,2.64,3.16}){
+            assert(obstruction(s,green,{-1.61,1.51,z},{-1.59,2.02,z})!=Count);
+            const double x=entryCenter(s,Car::Coach,0,8);
+            assert(obstruction(s,green,{x-.01,1.51,z},{x+.01,2.02,z})==Count);
+            const bool visible=obstruction(s,leaves[0],{x-.01,1.51,z},{x+.01,2.02,z})==Count;
+            assert(visible==(z==2.64)); // closed door with a glazed inset
+        }
+    }
     for(int i=0;i<fleetSize;i++){
         Spec s=ridePreset(Series(i));
         for(int length:{s.minNose(),s.noseCm,s.maxNose()}){
@@ -49,6 +61,31 @@ void checkCabSightlines(){
             };
             V dial=speedDial(s)-V{.012,0,0};
             visible("speedometer",dial);
+            if(!s.conventional() && !s.maxSeries()){
+                const double wall=-s.nose()-cabPartition;
+                const auto across=[&](double y,double z){
+                    return obstruction(s,shell,{wall-.13,y,z},{wall+.13,y,z});
+                };
+                // The two lockers should screen the saloon without
+                // putting the driver's seat or the passage inside one.
+                assert(eye.x>wall+.21 && across(0,3.207)!=Count);
+                for(int side:{-1,1}){
+                    const double x=.177-s.nose();
+                    assert(obstruction(s,shell,{x,side*.718,1.16},{x+.02,side*.718,1.35})==Carpet);
+                    for(double z:{1.46,2.136,2.985}){
+                        assert(across(side*.67,z)!=Count);
+                        assert(across(side*.383,z)==Count);
+                    }
+                    Journey j;
+                    j.train=s;j.onboard=true;j.yaw=0.;
+                    j.foot={s.door(),side*.984,platform};
+                    for(int step=0;step<29;step++){
+                        j.tick(1./60.,{1});
+                        if(std::abs(j.foot.x-wall)<.12)assert(std::abs(j.foot.y)<.30);
+                    }
+                    assert(j.onboard && j.foot.x>wall+.408);
+                }
+            }
             for(int k:{-1,1}){
                 if(linearSpeedometer(s)){
                     visible("scale",dial+V{0,k*.255,0});
@@ -58,7 +95,8 @@ void checkCabSightlines(){
                 }
             }
             // Look over the stepped ceiling of the observation lounge.
-            if(s.loft())visible("track",{eye.x+88.,0,0});
+            if(s.loft() || s.series==Series::E2 || s.series==Series::MaxE4)
+                visible("track",{eye.x+88.,0,0});
             if(s.steam())continue;
             if(s.series==Series::DD51 || s.series==Series::KiHa40){
                 V rpm{.932-s.nose(),(meterOffset(s)-(s.series==Series::DD51?.302:.88))*s.halfWidth()/1.65,

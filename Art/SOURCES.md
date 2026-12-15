@@ -43,9 +43,39 @@ Mapzen. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Adminis
 
 kaitrain2 quantizes the heights, groups sea samples and estimates structure types for gameplay. Mapzen and the source agencies have no role in those estimates.
 
+## Shonan E-01
+
+The starter train in the browser uses the ten-car main section of [E-01](https://tochiyo-shiryo.hatenablog.com/entry/TcE233-3001). [ITRENI’s side photographs and seat counts](https://itreni.net/jnrkeishikipage/ec/ece233/jrece233_3000.html) show the different window posts in the motor cars, the two types of end room and the spare collector on car 7. The [ordinary car photos](https://railway.yukimizake.net/jree233-index.html) show the facing seats, handgrips and double line display. The [Green Car interior photos](https://nukezo.sakura.ne.jp/train/shanai/jr/j-east/e233_3000.html) informed the blue and plum seat fabrics, overhead readers, folding tables and stair lighting.
+
+The mesh, woven patterns, plates and display graphics are original. The references remain on their owners’ sites. The game adapts the cabin lengths, end room partitions, height of the vestibules and spacing of doors to fit its own 20 m coach bodies. The ticket selects the destination. The readers and tables are decorative.
+
+## Yamanote Line
+
+The E235 ride and 3D viewer use the numbers and order of [set 47](https://raillab.jp/carset/18272). [JR East](https://www.jreast.co.jp/train/local/e235.html), [car details and capacities](https://itreni.net/jnrkeishikipage/ec/ece235/jrece235_0.html), [collector positions](https://en.wikipedia.org/wiki/E235_series#Formations) and [interior photographs](https://style.design-the-sight.com/?p=8978) informed the train. The unusual end window, gutter and shorter bench on car 10 follow [this comparison](https://tetsudoulab.com/e235-shanai/). The [Ministry of Land, Infrastructure, Transport and Tourism](https://www.mlit.go.jp/common/000145491.pdf#page=12) illustrates the alignment problem at shared platform gates.
+
+The geometry, seat fabric, interior displays and handgrips are original. Door positions are fitted to the game's standard car length. The route screens use the two stops on the player's ticket. The simulation allows for standing capacity and draws a sample of seated riders.
+
+## 100 Series
+
+The original pointed hood, glazing, corner posts, lamp recesses, number and pilot follow photographs of [V9 in Tokyo](https://commons.wikimedia.org/wiki/File:100_V9_Grand_Hikari_Tokyo_199701.jpg) and [V5 from the opposite platform](https://commons.wikimedia.org/wiki/File:JR_West_grand_HIKARI_V5.jpg). The [Kano Rail collection](https://www.kanorail.com/TEC/100kei.htm) shows the 230 km/h V sets. The model uses hand-shaped sections, with length adjustments for the workshop. The photographs are visual references only.
+
+The [V9 formation list](https://raillab.jp/carset/12998) supplies the car numbers. [Toretabi](https://www.toretabi.jp/train/vol29/01.html) describes the positions of the restaurant and the three Green Cars. The [seating and formation tables](https://ja.wikipedia.org/wiki/新幹線100系電車#100N系「グランドひかり」（V編成）) informed the totals for the 16-car train. The model fits those totals to equal-length car bodies. Individual rows, partitions, doors and service spaces are approximations.
+
+Side views of the [179](https://kakeyama.image.coocan.jp/tec/179_3.htm) and [168](https://kakeyama.image.coocan.jp/tec/168_3.htm) informed the two window layouts. Two views of the restaurant, [looking down the aisle](https://commons.wikimedia.org/wiki/File:100_V_restaurant_car_19990714.jpg) and [toward the counter](https://commons.wikimedia.org/wiki/File:Grand-shokudo.jpg), inspired the chairs, curtains, lighting and floral panel. The carpet, panel and place settings are original designs. No photograph is included in the train.
+
+## E2 and E4
+
+The 10-car E2 uses the J70 number, pink band, upper lamp recess and divided windscreen from [this view of J70](https://commons.wikimedia.org/wiki/File:Series-E2-1000-J70.jpg). [JR East](https://www.jreast.co.jp/train/shinkan/e2.html) describes the 10-car sets and their 275 km/h service speed. The [J70 formation history](https://2nd-train.net/formations/data/id/7467/) includes its use on Yamabiko.
+
+The J70 equipment plates follow the same formation list. The [E2 seating plan](https://news.expnews.net/blog-entry-188.html), [JR East guide](https://www.jreast.co.jp/shinkansen_traininfo/pdf/pamphlet_e2.pdf), [saloon photographs](https://sonicrailgarden.sakura.ne.jp/seat_e2hayate.html), [window comparison](https://railway-catalog.com/01/0101e2.html) and [J set formation table](https://en.wikipedia.org/wiki/E2_Series_Shinkansen#E2-1000_series_10-car_%22J%22_sets) inform the wide and single windows, 19 entrances per side, 814 seats and roof collectors. The game keeps equal-length cars with a shorter row pitch in the rear cab car. The Green Car sign is original lettering. No graphic or seat diagram from those sources ships with the game.
+
+The E4 uses the later livery in [this photograph of P20](https://commons.wikimedia.org/wiki/File:Series-E4-P20.jpg). [P17 in Tokyo](https://commons.wikimedia.org/wiki/File:Series_E4_P17_in_Tokyo_Station_02.jpg) and [E444-12 at Kumagaya](https://commons.wikimedia.org/wiki/File:E444-12_Kumagaya_20210918.JPG) show the raised shoulders, visor and lower access grilles. These photographs served as visual references. The models, markings and shop pictures are original to kaitrain2.
+
 ## 700 family
 
 The [700 Series design notes](https://jr-central.co.jp/news/release/_pdf/000020076.pdf) and [700 Series photographs](https://kanorail.com/TEC/700kei.htm) informed the width of the nose, changes in slope, shape of the front glass and wiper position. The 700 and 923 use original curved panels with separately modelled bezels and lamps. The set numbers C37 and T4 use strokes from the game's own lettering.
+
+The [700 Series seating comparison](https://sonicrailgarden.sakura.ne.jp/seat_700west.html) describes the ordinary cars’ 2+3 seating and 1.04 m pitch. The [C-series photos](https://isok.jp/rail/car/tec/700.htm) show a passenger cabin and its windows. The game uses one representative ordinary coach with 17 rows between two working entrances. The end cars have shorter seating areas. The total of 1,282 seats describes this model.
 
 ## Roof equipment
 

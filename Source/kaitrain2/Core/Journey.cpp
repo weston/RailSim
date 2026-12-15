@@ -3,7 +3,7 @@
 #include <algorithm>
 namespace rail {
 namespace {
-// Look back along long Shinkansen sets. Keep the nose and the receding
+// Look back along longer trains. Keep the nose and the receding
 // coaches in frame on narrow phones, including during the portal blend.
 double flyAim(const Corridor* line,const Spec& train){
     return line && line->outing && train.cars>4?33.:11.;
@@ -227,10 +227,11 @@ void Journey::change(View target){
     if(target==View::Design){yaw=.28;tilt=.07;}
 }
 bool Journey::sit(int carIndex,int seat,V cushion,double facing){
+    const double lowestSeat=shonanGreen(train,carIndex)?greenLower+.412:1.1;
     if(!onboard || assist || train.freight() || carIndex<0 || carIndex>=train.cars || seat<0 ||
        !std::isfinite(facing) || !std::isfinite(cushion.norm()) || cushion.x>=0 ||
        cushion.x<=-train.length() || std::abs(cushion.y)>=train.halfWidth() ||
-       cushion.z<1.1 || cushion.z>3.)return false;
+       cushion.z<lowestSeat || cushion.z>3.)return false;
     change(View::Seat);
     seatCar=carIndex;seatIndex=seat;
     deck=cushion.z>2.?1:cushion.z<1.4?2:0;
@@ -353,9 +354,15 @@ void Journey::walk(double dt,const Controls& c){
             if(walkCar==train.cars-1)p.x=std::max(p.x,-train.length()+train.rearNose()+.72);
         }
         double cabin=walkCar||p.x<door-.95?(train.commuter()?.81:.31):1.12;
+        if(!walkCar && !train.conventional() && !train.maxSeries() && !through){
+            // Guide a walking player into the opening behind the driver's
+            // seat without narrowing the platform entrance or the desk.
+            const double away=std::abs(p.x+train.nose()+cabPartition);
+            cabin=std::min(cabin,.294+std::max(0.,away-.124)*2.77);
+        }
         if(!train.locomotive()&&(p.x< -train.length()+.75 || (walkCar&&p.x>-.75)))cabin=.29;
         p.y=std::clamp(p.y,-cabin,through?2.1:cabin);
-        if(train.fiveAcross() && !through){
+        if((train.fiveAcross() || (rowByCar(train) && !greenCar(train,walkCar))) && !through){
             bool rear=walkCar==train.cars-1;
             double x=rear?-train.length()-p.x:p.x;
             double start=(walkCar==0 || rear?train.nose():0.)+2.18;
@@ -459,8 +466,8 @@ Camera Journey::camera()const {
         eye={train.cars==2?-train.length()+7.105:-4.231,.96,2.511};
     }
     if(view==View::Seat && deck){
-        f=car(1);
-        double centre=deckBay(train,splitRows(train)/2);
+        f=car(grandHikariSet(train)?6:1);
+        double centre=grandHikariSet(train)?-train.length()*.5:deckBay(train,splitRows(train)/2);
         eye={centre+.08,.82,deck==1?3.26:1.574};
     }
     if(view==View::Seat && seatCar>=0){

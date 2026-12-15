@@ -43,6 +43,7 @@ void sideBay(Model& m,double k,double start,double end,double width,double sill,
     }
 }
 void marker(Model& m,V p,double size){
+    m.lamps.push_back({p+V{.034,0,0},size*.629});
     for(auto [material,offset,radius]:{std::tuple{Iron,.008,1.21},std::tuple{Alloy,.018,1.03},
                                      std::tuple{Carmine,.027,.88},std::tuple{RedLight,.034,.629}})
         m.tube(material,p-V{.026,0,0},p+V{offset,0,0},size*radius,14);

@@ -31,7 +31,7 @@ static void checkShortRides(){
     for(int i=0;i<fleetSize;++i){
         auto s=ridePreset(Series(i));
         auto batch=preset(Series(i));
-        if(s.conventional())assert(s==batch);
+        if(s.conventional() && !citySet(s))assert(s==batch);
         else {
             assert(s.cars>=6 && s.cars<=16 && s.cars>batch.cars);
             assert(estimate(s).capacity>estimate(batch).capacity);

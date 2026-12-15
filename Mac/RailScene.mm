@@ -52,7 +52,7 @@ static SCNMaterial* surface(Surface s,const Spec& paint) {
     NSMutableArray<SCNNode*>* cars;
     SCNNode *needle,*rearNeedle;
     Spec spec;
-    std::vector<Mechanism> gear[4];
+    std::vector<std::vector<Mechanism>> gear;
     SCNParticleSystem* vapor;
 }
 @end
@@ -129,6 +129,7 @@ static SCNMaterial* surface(Surface s,const Spec& paint) {
 - (RollingStock*)assemble:(const Spec&)s {
     RollingStock* train=[RollingStock new];
     train->spec=s;train->cars=[NSMutableArray array];
+    train->gear.resize(s.cars);
     train->needle=[self node:buildPointer(s)];
     train->rearNeedle=[train->needle clone];
     train->needle.position=pos(pointerPosition(s,0));
@@ -139,17 +140,18 @@ static SCNMaterial* surface(Surface s,const Spec& paint) {
         const bool collector=collectorOn(s,i);
         SCNNode* car;
         train->gear[i]=mechanism(s,role);
-        if(role==Car::Coach && coaches[collector])car=coaches[collector].clone;
+        if(role==Car::Coach && coaches[collector] && !rowByCar(s) && !yamanote(s))car=coaches[collector].clone;
         else {
             Doors doors;
-            car=[self node:buildCar(s,role,{.collector=collector,.doors=&doors,.movingHandle=true,.separatePanels=true})];
+            car=[self node:buildCar(s,role,{.collector=collector,.doors=&doors,.movingHandle=true,
+                                         .carIndex=i,.separatePanels=hasTestPanels(s)})];
             for(int j=0;j<controllerCount(s,role);j++){
                 SCNNode* handle=[self node:masterHandle(s,j)];
                 handle.name=j==0?@"MasterHandle":@"BrakeHandle";
                 handle.simdTransform=frameMatrix(handleFrame(s,Motion{},role==Car::Tail,j));
                 [car addChildNode:handle];
             }
-            for(int j=0;j<doorGroups(s,role);j++){
+            for(int j=0;j<doorGroups(s,role,i);j++){
                 SCNNode* panel=[self node:doors[j]];
                 panel.name=@"Door";[car addChildNode:panel];
             }
@@ -204,7 +206,7 @@ static SCNMaterial* surface(Surface s,const Spec& paint) {
         for(SCNNode* part in car.childNodes) {
             if([part.name isEqual:@"Wheel"])part.simdTransform=frameMatrix(train->gear[index][partIndex++].pose(run.position));
             if([part.name isEqual:@"Door"])
-                part.position=pos(doorPosition(train->spec,run.door,doorIndex++,roleOf(train->spec,index)));
+                part.position=pos(doorPosition(train->spec,run.door,doorIndex++,roleOf(train->spec,index),index));
             if([part.name isEqual:@"MasterHandle"])
                 part.simdTransform=frameMatrix(handleFrame(train->spec,run,index!=0));
             if([part.name isEqual:@"BrakeHandle"])

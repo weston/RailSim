@@ -1,4 +1,5 @@
 #include "CabDetail.h"
+#include "NumberPlate.h"
 #include <algorithm>
 
 namespace rail {
@@ -142,6 +143,7 @@ void lamps(Model& m,const Mask& mask,int side,bool rear){
     for(int i=0;i<count;i++){
         double mid=y+(i-.5*(count-1))*side*.182;
         double width=mask.loop?.161:.136, height=mask.loop?.138:.167;
+        m.lamps.push_back({mask.point(mid,z,.018),width*.47,mask.normal(mid,z)});
         auto ring=[&](int j,double scale,double depth){
             double t=j*pi/12;
             auto sidewall=[&](double a){return std::copysign(std::pow(std::abs(a),mask.loop?.38:.76),a);};
@@ -326,9 +328,19 @@ void commuterFront(Model& m,const Spec& s,bool rear){
         m.tube(Iron,p+V{0,0,.108},p+V{0,0,.281},.027,10);
     }
     if(loop)screenPrint(m,mask);
+    if(yamanote(s)){
+        const auto normal=mask.normal(-1.356,1.978);
+        numberPlate(m,mask.point(-1.356,1.978,.008),normal,{-normal.y,normal.x,0},
+                    "47",.064,Shell,Seal,false);
+    }
+    if(shonan(s)){
+        const auto normal=mask.normal(.985,1.987);
+        numberPlate(m,mask.point(.985,1.987,.017),normal,{-normal.y,normal.x,0},
+                    "E-01",.074,Shell,Seal,false);
+    }
     drawgear(m,s);
     double x=loop?-.093:-.247;
     m.box(Rubber,{x-.009,0,3.543},{.069,1.651,.302});
-    destination(m,loop?"YAMANOTE":"CHUO",x,3.543,.031);
+    destination(m,loop?"YAMANOTE":shonan(s)?"SHONAN":"CHUO",x,3.543,.031);
 }
 }

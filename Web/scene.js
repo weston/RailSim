@@ -1,5 +1,5 @@
 import { landscape } from './landscape.js';
-import { underground } from './underground.js';
+import { darkness, underground } from './underground.js';
 import { trackwork } from './trackwork.js';
 import { highlands, horizon } from './horizon.js';
 import { rollingStock } from './finish.js';
@@ -332,19 +332,32 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       nodes = [],
       coaches = [],
       glass = [],
+      lamps = [],
       local = [];
     const materials = core.surfaces(slot).map((s, i) => {
       if (shonan && s.name === 'Ribbon') s.rgb = 0x18723e;
       if (shonan && s.name === 'Paint') s.rgb = 0xf2771d;
+      if (s.name === 'Carmine' && entry.code === '100') {
+        const mat = base[i].clone();
+        mat.color.setHex(s.rgb);
+        mat.metalness = s.metal;
+        mat.roughness = s.rough;
+        local.push(mat);
+        return mat;
+      }
       if (['Linen', 'Carpet'].includes(s.name)) {
         const mat = stock.saloon(base[i], entry.code, length);
         local.push(mat);
         return mat;
       }
-      if (!['Paint', 'Ribbon', 'Body', 'Fabric', 'Glass', 'Zinc'].includes(s.name)) return base[i];
+      if (
+        !(shonan && s.name === 'Carmine') &&
+        !['Paint', 'Ribbon', 'Body', 'Fabric', 'Glass', 'Zinc'].includes(s.name)
+      )
+        return base[i];
       const key = scenicService && [s.name, s.rgb, s.rough, s.metal, spec.steam].join('/');
       if (key && servicePaint.has(key)) return servicePaint.get(key);
-      const mat = stock.finish(s, spec.steam);
+      const mat = stock.finish(s, spec.steam, entry.code);
       tunnelLight.apply(mat);
       if (scenicService) {
         ranges.fade(mat);
@@ -371,6 +384,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
         length,
         entries: car.entries,
         singleDoors: car.singleDoors,
+        aftOnly: car.aftOnly,
         upperWindows: car.upperWindows,
       });
       nodes.push(body);
@@ -385,6 +399,13 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       if (car.sign) sign = car.sign;
       if (car.wiper) wiper = installWiper(body, car, materials);
       stock.contact(body, length);
+      if (car.lamps && !manufacturing) {
+        const lights = stock.headlamps(body, car.lamps, carIndex > 0);
+        // The centre of each cluster may be many metres behind its
+        // coupler. Long trains cross the same portal at different times.
+        const offset = lights.geometry.boundingSphere.center.x - carIndex * (length + 0.55);
+        lamps.push({ lights, offset });
+      }
       if (car.pantograph) body.add(batches.piece(car.pantograph, carIndex, body));
       const trucks = car.trucks ? batches.piece(car.trucks, carIndex) : null;
       if (trucks) {
@@ -406,7 +427,16 @@ export async function createScene(canvas, core, catalog, progress, initial) {
         : null;
     const destination = currentStop();
     if (destination && sign) commuterSigns(coaches, entry.code, destination, local, sign);
-    const signs = destination && carriageSigns(group, coaches, entry.code, destination, local);
+    const signs =
+      destination &&
+      carriageSigns(
+        group,
+        coaches,
+        entry.code,
+        destination,
+        local,
+        scenicService ? latest.shift.destination : latest.shift.origin,
+      );
     for (const node of nodes) node.matrixAutoUpdate = false;
     batches.finish();
     const focus = new T.Vector3();
@@ -473,6 +503,22 @@ export async function createScene(canvas, core, catalog, progress, initial) {
           }
         }
         rain.windows(glass, frames[0], wiper, spec.nose / 100);
+        const sky = latest.shift?.sky;
+        const ambient = sky === 2 ? 1 : sky === 1 ? 0.21 : 0;
+        // Passing services can travel toward the start of the route.
+        // Read the service direction independently of the track's bends.
+        const returning = slot > 0 && (scenicService || latest.shift?.passing?.[slot - 1]?.[2]);
+        for (const { lights, offset } of lamps) {
+          lights.visible = false;
+          if (frames[0] >= 0 || !stock.facesViewer(lights, eye)) continue;
+          const cover =
+            latest.shift?.profile && ambient < 1
+              ? darkness(latest.shift.profile, frames[1] + (returning ? -offset : offset))
+              : 0;
+          const strength = Math.max(ambient, 0.83 * cover);
+          lights.visible = strength > 0.001;
+          lights.userData.strength = strength;
+        }
         batches.update();
         signs?.();
         chairsLOD?.update(eye, frames[0], compact, latest);
