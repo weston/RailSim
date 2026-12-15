@@ -33,6 +33,7 @@ The next **24 pairs** use [main at 32c2cee](https://github.com/weston/kaitrain2/
 - Take the 12-car Chuo Rapid over the pass to Kofu and back in [Driver](Captures/Track/Chuo-Driver.webp) and [Outside](Captures/Track/Chuo-Outside.webp). Both cameras visit the same four places in reverse order. The chimney appears above the vines to your right as you leave the tunnel. Look to the left on the return.
 - On the Hakubi Line, look for the seven-car Sunrise coming towards the cab near Yonago in [daylight](Captures/Track/Sunrise-Driver.webp). Take [the same line at night](Captures/Track/Sunrise-Outside.webp) and watch the two rows of lit windows.
 - A separate [close look at Seto Ohashi](Captures/Track/Seto-Walkway.webp) shows why a small patch at the end of the bridge used to flicker. It compares two revisions of the scenery branch.
+- Watch [the station signs at Yokohama](Captures/Track/Yokohama-Boards.webp) from the 323 in portrait. The two close views on each side are only 0.4 mm apart on the track. On the left, the name disappears behind its casing. On the right, it stays on the board.
 
 The [five-train cab guide](https://github.com/weston/kaitrain2/blob/110ed664cfb83678a3071c6a91c1818b0c03cef2/Docs/TrackSightlines.csv) goes with the first 500 pairs. The [earlier Chuo round trip](https://github.com/weston/kaitrain2/blob/2e8dd835d20de1fc95b93f0e8009594837771964/Docs/TrackChecklist.md#reading-the-sheets) used the 55-train builds.
 

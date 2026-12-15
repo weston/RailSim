@@ -242,6 +242,10 @@ To draw these fine details from the cab, [the renderer](../Web/scene.js) uses th
 
 At each 160 m boundary the [streaming test](../Web/route-stream-checks.mjs) compares both camera views over 0.4 mm of travel. It checks the whole frame and every 12 × 12 square within it. Even a single window that flashes can fail the test.
 
+The [approach to Yokohama](Captures/Track/Yokohama-Boards.webp) shows a smaller change. Look inside the square on the hanging board. At 1,120 m the 323 driver is still 77 m from the board. In the [earlier view](https://github.com/weston/kaitrain2/commit/18505d547c1bafe6f04da494af64e964f95781a6) the dark casing sits 3 mm behind the printed name. Sometimes it covers the lettering. On the [revised platform](https://github.com/weston/kaitrain2/commit/c434f047e30958c2fb4e0869b52fad4569b31d48) the print closes an opening in the frame. The exit signs and timetables use the same construction.
+
+The two close views are 0.4 mm apart on the 1,280 m ticket. Both use daylight in portrait WebKit at 390 × 844 with the HUD hidden. Of the 144 pixels inside the small square, 94 changed in the first build and one in the second. The count uses the original frames and a change greater than 32 on any colour channel. The upper views crop the windscreen. The lower ones enlarge the same 48 × 46 pixels without smoothing. The [geometry test](../Tests/SceneryTests.h) also checks the reverse face of each sign at both ends of the line.
+
 The front glass also reflects the landscape. On the snow at Kushiro, the first face of the reflection cube could pick up a shadow from 160 m away. On short rides [the reflection](../Web/finish.js) now waits one frame at boarding and when the local origin changes. The normal frame updates the shadow map, so no extra shadow pass is needed.
 
 Follow the [windscreen through the Tama crossing, Seto Ohashi and the Kofu tunnel](Captures/Track/Reflections.webp). A bridge or tunnel used to reset the reflection, so the glass went dark for six frames. The previous reflection now stays visible while the train moves across. The [moving test](../Web/route-reflection-checks.mjs) runs the E233 at normal speed and samples the same rectangle in Outside, one frame apart. It checks every change between open track, bridge and tunnel in each direction, plus the first 160 m boundary on every trip. The sheet shows the same crop of the train from both builds.
@@ -324,6 +328,9 @@ TRAIN=E5 node Web/route-horizon-checks.mjs
 node Web/route-depth-checks.mjs
 node Web/route-cab-checks.mjs
 ALL_ROUTES=1 ALL_SEAMS=1 node Web/route-stream-checks.mjs
+# From each cab, check the last 160 m boundary before every stop.
+FLEET_ARRIVALS=1 ALL_ROUTES=1 node Web/route-stream-checks.mjs
+BROWSER=webkit DEVICE=phone FLEET_ARRIVALS=1 ALL_ROUTES=1 node Web/route-stream-checks.mjs
 BEFORE_BUILD="$BEFORE_BUILD" OUT=Docs/Captures/Track node Web/route-reflection-checks.mjs
 BEFORE_BUILD="$BEFORE_BUILD" OUT=Docs/Captures/Track node Web/route-flight-checks.mjs
 DEVICE=phone BROWSER=webkit node Web/route-flight-checks.mjs
