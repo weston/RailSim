@@ -76,6 +76,15 @@ export function pickup(f, crop) {
   wheels(f, 0.82, 0.33, -1.13, 1.19);
   lamps(f, 1.68, 0.79, 0.81, false);
   lamps(f, -1.7, 0.79, 0.61, true);
+  if (crop === 'fish') {
+    // Insulated boxes by the ice house at Yui.
+    for (const x of [-1.29, -0.66, -0.03])
+      for (let i = 0; i < 3; i++) {
+        f.box(x, 0, 0.85 + 0.36 * i, 0.57, 1.32, 0.32, white);
+        f.box(x, 0, 1.01 + 0.36 * i, 0.61, 1.36, 0.07, 0xa3c9ce);
+      }
+    return;
+  }
   for (const d of [-1, 1])
     for (let i = 0; i < 3; i++) {
       const g = f.offset(-1.29 + i * 0.63, d * 0.36, 0.68);

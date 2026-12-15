@@ -2,6 +2,7 @@ import { cedarSteps } from './wayside-sugi.js';
 import { sannai } from './wayside-sannai.js';
 import { appleBarn } from './wayside-apples.js';
 import { silos, pasture } from './wayside-nasu.js';
+import { yui, sakuraArch, shrimpFleet } from './wayside-yui.js';
 import { lit } from './wayside-light.js';
 import { houses, house } from './wayside-town.js';
 import { works, d51 } from './wayside-omiya.js';
@@ -131,6 +132,7 @@ export const northernAreas = {
     grove(p, -1, 62);
   },
   fishing: (p) => houses(p, -1, true),
+  yui,
   pools: (p) => grove(p, 1, 38),
   runway,
   terminal,
@@ -176,6 +178,8 @@ export const northernSights = {
   seaRocks,
   beacon,
   boats,
+  shrimpFleet,
+  sakuraArch,
   breakwater,
   reedIsland,
   approachLights,

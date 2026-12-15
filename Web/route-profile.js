@@ -143,6 +143,7 @@ const lands = {
   cliffs: [coast, hill],
   vermilion: [grass],
   fishing: [coast, grass],
+  yui: [coast, grass],
   pools: [grass, coast],
   runway: [grass],
   terminal: [yard],

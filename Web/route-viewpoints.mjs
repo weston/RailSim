@@ -138,6 +138,7 @@ const cabs = {
   8620: c57Cab,
   9600: c11Cab,
   Gunma: gunma,
+  E261: { outbound: { 5: ['sakuraArch', 100] }, returning: { 5: ['sakuraArch', 130] } },
   K80000: hinotori,
   '001': {
     outbound: { 33: ['whiteHeron', 216], 41: ['iwakuro', 241] },

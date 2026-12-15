@@ -2,9 +2,9 @@
 export const north = {
   5: { // Tokaido local. Sagami Bay on the left around the cliffs of Nebukawa.
     focus:.46,
-    bends:[[19,-8,9],[31,13,3],[44,-7,0],[54,-7,0],[68,14,15],[81,-11,-14]],
-    places:[[0,'city'],[9,'village'],[22,'cliffs'],[43,'vermilion'],[55,'tunnel'],[68,'fishing'],[86,'tea'],[94,'town']],
-    sights:[[29,'beacon',1],[39,'seaRocks',1],[74,'boats',1],[83,'breakwater',1]],
+    bends:[[19,-8,9],[31,13,3],[44,-7,0],[54,-7,0],[62,3,9],[71,-11,12],[84,4,-13]],
+    places:[[0,'city'],[9,'village'],[22,'cliffs'],[43,'vermilion'],[55,'tunnel'],[68,'yui'],[86,'tea'],[94,'town']],
+    sights:[[29,'beacon',1],[39,'seaRocks',1],[75,'shrimpFleet',1],[77.5,'sakuraArch',-1],[83,'breakwater',1]],
   },
   6: { // Sakura and Inba lowlands before the approach lights of Narita.
     focus:.58,

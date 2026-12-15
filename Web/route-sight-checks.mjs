@@ -46,6 +46,8 @@ async function inspect({ train, id, reverse, percent, keys, capture }) {
   const parts = {
     // Count the structures themselves and only the loaded carts on
     // the orchard slope. Leave the clearing, banks and wake in place.
+    // At Yui count the shrimp above the arch without the posts or street.
+    sakuraArch: (type) => type === 'oval',
     sannai: (_, paint) =>
       [0x78503c, 0x9a7053, 0x543f33, 0x876047, 0xc39b6e, 0xd0ad83, 0xa48360].includes(paint),
     tulipTower: (type, paint) => type === 'drum' || paint.isColor || paint === 0x5a933e || paint === 0x82b549,

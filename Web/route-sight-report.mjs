@@ -58,6 +58,7 @@ const subjects = {
   hanging: 'Suspended monorail above the sidings',
   wineCellar: 'Brick cellar above the vineyards',
   vermilion: 'Red bridge at Nebukawa',
+  sakuraArch: 'Two pink shrimp over the street in Yui',
   jet: 'Aircraft on final approach',
   brickStation: 'Brick arches at Fukaya',
   dairySilos: 'Two red domes by the dairy',

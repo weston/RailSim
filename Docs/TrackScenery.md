@@ -102,6 +102,14 @@ Watch [six frames from the Chuo Rapid](Captures/Track/Narita-Chuo.webp). The [fl
 | Chromium desktop | 4.55 → 4.65 | 2.25 → 5.35 |
 | WebKit portrait | 2.70 → 2.90 | 3.65 → 3.80 |
 
+## Between Sagami Bay and Yui
+
+On Yokohama → Shizuoka, follow the coast onto the red bridge at Nebukawa. [This Rail Hobidas photograph](https://rail.hobidas.com/todaysshot/535547/) shows the bridge and Sagami Bay from a farm road above the citrus groves. The short ride compresses the distance between the two bays. After the tunnel, the water beside the train represents Suruga Bay.
+
+As the Saphir straightens up, look beyond the wipers for two pink shrimp. The [Shizuoka tourism board’s walk from Yui Station](https://www.hellonavi.jp/article/yui_shizuoka-port-walk) shows the arch over the old Tokaido, the pink and blue shutters and the yellow floats on the white fishing boats. The game brings the street and quay closer to the line. On the way back, the boats are on the right and the fish market is on the left.
+
+On a 2.24 km ticket the boats are 1,680 m from Yokohama and the arch is 1,736 m along the line. The approach through the tunnel turns the windscreen towards the arch. The sides exchange places on the return. Both views use the same models, built from the existing instances in [the harbour scenery](../Web/wayside-yui.js). The boats and mooring lines use the water height from the survey.
+
 ## The islands under Seto Ohashi
 
 Coming from Okayama, first watch for cables fanning out from the towers. The trusses then open to reveal the stepped houses and boats on the right. On the left, a short causeway leads from Yoshima to the white dome of Nabeshima lighthouse. The diagonal braces close in again under the last suspension span. Look through the right-hand openings for the lantern on the way back.

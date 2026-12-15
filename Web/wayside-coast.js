@@ -46,7 +46,7 @@ export function beacon(p, s, side) {
     );
   }
 }
-function fishingBoat(f, tone) {
+export function fishingBoat(f, tone) {
   f.oval(0, 0, 0.69, 8.6, 2.34, 1.76, tone);
   f.box(0, 0, 1.65, 13.17, 4.18, 0.43, foam);
   f.box(2, 0, 2.96, 4.94, 3.81, 2.71, foam);
