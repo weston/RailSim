@@ -66,8 +66,9 @@ Frame track(double s,const Corridor* line){
     return aligned(center(s,line),center(s+half,line)-center(s-half,line));
 }
 Frame carriage(double distance,int index,const Spec& spec,double offset,const Corridor* line,bool otherTrack) {
-    double length=spec.length(),pitch=length+.55,bogie=length*.5-spec.bogieInset();
-    double m=distance-index*pitch-length*.5;
+    const int car=std::abs(index);
+    const double length=spec.length(car),bogie=length*.5-spec.bogieInset();
+    const double m=distance-std::copysign(spec.carOffset(car),index)-length*.5;
     // Each bogie on a passing train follows the other railway, including
     // the reverse curves at either end of an island platform.
     auto ride=[&](double s){
@@ -230,7 +231,7 @@ bool Journey::sit(int carIndex,int seat,V cushion,double facing){
     const double lowestSeat=shonanGreen(train,carIndex)?greenLower+.412:1.1;
     if(!onboard || assist || train.freight() || carIndex<0 || carIndex>=train.cars || seat<0 ||
        !std::isfinite(facing) || !std::isfinite(cushion.norm()) || cushion.x>=0 ||
-       cushion.x<=-train.length() || std::abs(cushion.y)>=train.halfWidth() ||
+       cushion.x<=-train.length(carIndex) || std::abs(cushion.y)>=train.halfWidth() ||
        cushion.z<lowestSeat || cushion.z>3.)return false;
     change(View::Seat);
     seatCar=carIndex;seatIndex=seat;
@@ -347,27 +348,32 @@ void Journey::walk(double dt,const Controls& c){
         if(train.locomotive())p.x=std::clamp(p.x,-train.nose()-2.097,-train.nose()-.42);
         else if(train.splitLevel())p.x=std::clamp(p.x,-train.length()+.65,-train.nose()+.62);
         else{
-            const double pitch=train.length()+.55;
-            if(walkCar+1<train.cars && p.x< -train.length()-.275){++walkCar;p.x+=pitch;}
-            else if(walkCar>0 && p.x>.275){--walkCar;p.x-=pitch;}
+            if(walkCar+1<train.cars && p.x< -train.length(walkCar)-.275){
+                p.x+=train.length(walkCar)+.55;
+                ++walkCar;
+            }else if(walkCar>0 && p.x>.275){
+                --walkCar;
+                p.x-=train.length(walkCar)+.55;
+            }
             if(!walkCar)p.x=std::min(p.x,-train.nose()+.62);
             if(walkCar==train.cars-1)p.x=std::max(p.x,-train.length()+train.rearNose()+.72);
         }
         double cabin=walkCar||p.x<door-.95?(train.commuter()?.81:.31):1.12;
+        if(train.tsubame() && !through)cabin=.236;
         if(!walkCar && !train.conventional() && !train.maxSeries() && !through){
             // Guide a walking player into the opening behind the driver's
             // seat without narrowing the platform entrance or the desk.
             const double away=std::abs(p.x+train.nose()+cabPartition);
             cabin=std::min(cabin,.294+std::max(0.,away-.124)*2.77);
         }
-        if(!train.locomotive()&&(p.x< -train.length()+.75 || (walkCar&&p.x>-.75)))cabin=.29;
+        if(!train.locomotive()&&(p.x< -train.length(walkCar)+.75 || (walkCar&&p.x>-.75)))cabin=.29;
         p.y=std::clamp(p.y,-cabin,through?2.1:cabin);
-        if((train.fiveAcross() || (rowByCar(train) && !greenCar(train,walkCar))) && !through){
+        if((train.fiveAcross() || (rowByCar(train) && !greenCar(train,walkCar) && !train.tsubame())) && !through){
             bool rear=walkCar==train.cars-1;
             double x=rear?-train.length()-p.x:p.x;
             double start=(walkCar==0 || rear?train.nose():0.)+2.18;
-            double blend=std::clamp(std::min(-x-start,train.length()+x-.23)*1.6,0.,1.);
-            double center=(rear?-.255:.255)*blend;
+            double blend=std::clamp(std::min(-x-start,train.length(walkCar)+x-.23)*1.6,0.,1.);
+            double center=(granClass(train,walkCar)?-.361:rear?-.255:.255)*blend;
             double room=cabin*(1.-blend)+.147*blend;
             p.y=std::clamp(p.y,center-room,center+room);
         }
@@ -459,7 +465,8 @@ Camera Journey::camera()const {
         f=car(walkCar);
     }
     if(view==View::Driver)eye=driverEye(train,direction<0,line&&line->outing);
-    if(view==View::Seat)eye=train.commuter()?V{train.door()-2.41,-1.05,2.47}:V{train.door()-3.06,.99,2.56};
+    if(view==View::Seat)eye=train.commuter()?V{train.door()-2.41,-1.05,2.47}:
+        train.rearBoarding()?V{train.door()+3.06,.99,2.56}:V{train.door()-3.06,.99,2.56};
     if(view==View::Seat && train.freight())eye={-train.nose()+.582,.713,3.037+train.cabRise()};
     if(view==View::Seat && train.locomotive() && !train.freight()){
         f=car(1);
@@ -491,7 +498,7 @@ Camera Journey::camera()const {
     }
     if(view==View::Trackside) {
         double marker=direction>0?std::floor((run.position+19)/100)*100+62:
-            std::ceil((run.position-train.cars*(train.length()+.55)-19)/100)*100-62;
+            std::ceil((run.position-train.trainLength()-.55-19)/100)*100-62;
         V pos=track(marker,line).point({0,line?-4.18:-6.,1.75});
         pos.y+=offset;
         const auto aim=f.point({-8,0,1.6});

@@ -78,7 +78,7 @@ static void checkGangways(){
             double h=hasDecks(s,role)?std::max(4.35,s.roof()):s.roof();
             for(bool front:{true,false}){
                 if((front && role==Car::Lead) || (!front && role==Car::Tail))continue;
-                double end=front?0:-s.length();
+                double end=front?0:-s.length(role==Car::Coach?1:0);
                 auto through=[&](double y,double z){
                     return obstruction(s,shell,{end-.107,y,z},{end+.107,y,z})==Count;
                 };

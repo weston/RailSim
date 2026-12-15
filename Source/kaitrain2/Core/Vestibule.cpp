@@ -2,6 +2,34 @@
 #include "NumberPlate.h"
 
 namespace rail {
+// Origin on the outside lip, in metres. The tray slides under the
+// fixed sill. Its dimensions stay the same on the wider Komachi.
+Model platformStep(){
+    Model m;
+    m.box(Iron,{0,-.177,1.211},{2.006,.348,.051});
+    m.box(Alloy,{0,-.004,1.217},{2.007,.008,.055});
+    m.box(Silver,{0,-.183,1.239},{1.998,.352,.009});
+    m.box(Rubber,{0,-.187,1.246},{1.964,.321,.007});
+    for(int i=0;i<15;++i)m.box(Console,{0,-.043-.02*i,1.25},{1.958,.007,.003});
+    for(int side:{-1,1}){
+        m.box(Alloy,{side*.994,-.178,1.237},{.018,.342,.02});
+        m.box(Seal,{side*.802,-.224,1.176},{.118,.196,.021});
+        for(double x:{.925,.963}){
+            m.tube(Iron,{side*x,0,1.211},{side*x,.003,1.211},.008,8);
+            m.tube(Silver,{side*x,.003,1.211},{side*x,.005,1.211},.004,6);
+        }
+    }
+    return m;
+}
+
+V stepPosition(const Spec& s,int car,double open){
+    // Finish extending while the plug door unseats. The reverse
+    // sequence keeps the step available until the opening is sealed.
+    double t=std::isfinite(open)?std::clamp(open/.156,0.,1.):0.;
+    double y=std::lerp(s.halfWidth()+.019,1.744,t*t*(3.-2.*t));
+    return {entryCenter(s,roleOf(s,car),0,car),y,0.};
+}
+
 void entryTrim(Model& m,const Spec& spec,double a,double b,int k){
     const double span=b-a,x=-(a+b)/2;
     const bool warm=spec.category()==Group::Luxury;
@@ -30,6 +58,13 @@ void entryTrim(Model& m,const Spec& spec,double a,double b,int k){
     for(double y:{1.533,1.56,1.587,1.614})
         m.box(Iron,{x,k*y,1.278},{span-.045,.009,.003});
     m.box(Yellow,{x,k*1.648,1.28},{span-.051,.033,.005});
+    if(spec.mini()){
+        // Black slot below the door with a steel return and two strips
+        // of non-slip flooring inside the vestibule.
+        m.box(Seal,{x,k*1.658,1.218},{2.073,.019,.094});
+        m.box(Alloy,{x,k*1.666,1.169},{2.106,.022,.019});
+        for(double y:{1.246,1.377})m.box(Rubber,{x,k*y,1.276},{span-.063,.063,.007});
+    }
     m.box(lining,{x,1.393*k,3.356},{span+.351,.258,.07});
     m.box(Light,{x,1.356*k,3.316},{span-.177,.045,.013});
 }

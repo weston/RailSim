@@ -155,6 +155,18 @@ static SCNMaterial* surface(Surface s,const Spec& paint) {
                 SCNNode* panel=[self node:doors[j]];
                 panel.name=@"Door";[car addChildNode:panel];
             }
+            if(s.mini()){
+                SCNNode* step=[self node:platformStep()];
+                step.name=@"PlatformStep";
+                step.position=pos(stepPosition(s,i,0));
+                [car addChildNode:step];
+            }
+            if(buffetCar(s,i)){
+                SCNNode* dial=[self node:buffetPointer()];
+                dial.name=@"BuffetDial";
+                dial.simdTransform=frameMatrix(buffetSpeed(0));
+                [car addChildNode:dial];
+            }
             for(auto& piece:train->gear[i]){
                 SCNNode* wheel;
                 if(piece.kind==Part::Axle && piece.radius==.43)
@@ -207,10 +219,14 @@ static SCNMaterial* surface(Surface s,const Spec& paint) {
             if([part.name isEqual:@"Wheel"])part.simdTransform=frameMatrix(train->gear[index][partIndex++].pose(run.position));
             if([part.name isEqual:@"Door"])
                 part.position=pos(doorPosition(train->spec,run.door,doorIndex++,roleOf(train->spec,index),index));
+            if([part.name isEqual:@"PlatformStep"])
+                part.position=pos(stepPosition(train->spec,index,run.door));
             if([part.name isEqual:@"MasterHandle"])
                 part.simdTransform=frameMatrix(handleFrame(train->spec,run,index!=0));
             if([part.name isEqual:@"BrakeHandle"])
                 part.simdTransform=frameMatrix(handleFrame(train->spec,run,index!=0,1));
+            if([part.name isEqual:@"BuffetDial"])
+                part.simdTransform=frameMatrix(buffetSpeed(run.speed));
             if([part.name isEqual:@"Glass"])part.hidden=index==inside;
         }
     }

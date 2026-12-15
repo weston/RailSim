@@ -3,6 +3,8 @@ import { darkness, underground } from './underground.js';
 import { trackwork } from './trackwork.js';
 import { highlands, horizon } from './horizon.js';
 import { rollingStock } from './finish.js';
+import { isSeatFinish, seatFinish } from './tsubame.js';
+import { weave, chairRows } from './mini-cars.js';
 import { rainGlass, installWiper } from './rain.js';
 import { commuterSigns } from './commuter.js';
 import { carriageSigns } from './side-boards.js';
@@ -13,7 +15,7 @@ import { passingPosition, passingRate } from './route-profile.js';
 import { strait } from './strait.js';
 import { trainworks } from './trainworks.js';
 import { seating } from './seating.js';
-import { chairs, coachBatches, fittingBatches, slidingDoors } from './coach.js';
+import { chairs, coachBatches, fittingBatches, recliners, slidingDoors } from './coach.js';
 import { railGeometry } from './sculpt.js';
 import { passengers } from './travellers.js';
 import { loadFaces } from './portraits.js';
@@ -334,10 +336,18 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       glass = [],
       lamps = [],
       local = [];
-    const materials = core.surfaces(slot).map((s, i) => {
+    const palette = core.surfaces(slot);
+    const materials = palette.map((s, i) => {
+      const woven = s.name.endsWith('Weave');
+      if (woven || (entry.code === '800' && isSeatFinish(s.name))) {
+        const mat = woven ? weave(s) : seatFinish(s);
+        tunnelLight.apply(mat);
+        local.push(mat);
+        return mat;
+      }
       if (shonan && s.name === 'Ribbon') s.rgb = 0x18723e;
       if (shonan && s.name === 'Paint') s.rgb = 0xf2771d;
-      if (s.name === 'Carmine' && entry.code === '100') {
+      if (s.name === 'Carmine' && ['100', '0', 'E7'].includes(entry.code)) {
         const mat = base[i].clone();
         mat.color.setHex(s.rgb);
         mat.metalness = s.metal;
@@ -352,7 +362,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       }
       if (
         !(shonan && s.name === 'Carmine') &&
-        !['Paint', 'Ribbon', 'Body', 'Fabric', 'Glass', 'Zinc'].includes(s.name)
+        !['Paint', 'Ribbon', 'Body', 'Fabric', 'Glass', 'Zinc', 'Safflower'].includes(s.name)
       )
         return base[i];
       const key = scenicService && [s.name, s.rgb, s.rough, s.metal, spec.steam].join('/');
@@ -377,6 +387,13 @@ export async function createScene(canvas, core, catalog, progress, initial) {
     const { cars, update: updateDoors } = manufacturing
       ? { cars: assembly }
       : slidingDoors(assembly, materials);
+    const detail = chairRows(
+      entry.code,
+      palette,
+      (parts) => model(merge(parts), materials),
+      (mesh) => local.push(mesh),
+      tunnelLight.apply,
+    );
     for (const [carIndex, car] of cars.entries()) {
       const body = batches.piece(car.body, carIndex);
       group.add(body);
@@ -385,7 +402,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
         anchors: car.seats,
         chairs: car.chairs,
         width: car.width,
-        length,
+        length: car.span ?? length,
         entries: car.entries,
         singleDoors: car.singleDoors,
         aftOnly: car.aftOnly,
@@ -395,19 +412,21 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       const windows = car.windows ? batches.piece(car.windows, carIndex, body) : null;
       glass.push(
         (windows ? body.children.concat(windows.children) : body.children)
-          .filter((m) => m.material.name === 'Glass')
+          .filter((m) => m.material?.name === 'Glass')
           .map((mesh) => ({ mesh, exterior: mesh.material })),
       );
       if (windows) body.add(windows);
+      if (car.recliner) recliners(batches, car, carIndex, body, core)(0);
+      detail.fit(car, body, carIndex)?.(core.turnSeats(0));
       if (car.driverRadius) steam = exhaust(body, car.driverRadius, sun, local);
       if (car.sign) sign = car.sign;
       if (car.wiper) wiper = installWiper(body, car, materials);
-      stock.contact(body, length);
+      stock.contact(body, car.span ?? length);
       if (car.lamps && !manufacturing) {
         const lights = stock.headlamps(body, car.lamps, carIndex > 0);
         // The centre of each cluster may be many metres behind its
         // coupler. Long trains cross the same portal at different times.
-        const offset = lights.geometry.boundingSphere.center.x - carIndex * (length + 0.55);
+        const offset = lights.geometry.boundingSphere.center.x - (car.offset ?? carIndex * (length + 0.55));
         lamps.push({ lights, offset });
       }
       if (car.pantograph) body.add(batches.piece(car.pantograph, carIndex, body));
@@ -526,6 +545,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
         updateDoors?.(nodes);
         batches.update();
         signs?.();
+        detail.update(eye, compact, frames[0]);
         chairsLOD?.update(eye, frames[0], compact, latest);
         const { shift, trains, active, seatCar, seatIndex } = latest;
         const count = shift ? (slot === 0 ? flow.onboard : shift.loads?.[slot - 1]) : trains[slot - 1]?.load;

@@ -1,6 +1,8 @@
 // Browser bridge for the fleet, 3D game and Midori company. Japan dispatches use the same vehicles.
 #include "Engines.h"
 #include "CabDetail.h"
+#include "GranClass.h"
+#include "Tsubame.h"
 #include "Play.h"
 #include "Corridor.h"
 #include "Sound.h"
@@ -435,20 +437,32 @@ void setSeats(val& item,const Seating& seats){
     }
     item.set("seats",val(typed_memory_view(layout.size(),layout.data())).call<val>("slice"));
 }
+val recline(double fraction){
+    Assembly train;
+    for(auto f:reclinerFrames(fraction))train.frame(f);
+    return val(typed_memory_view(train.data.size(),train.data.data())).call<val>("slice");
+}
+val turnSeats(double fraction){
+    Assembly train;
+    for(int row:{0,1})train.frame(turntable(row,fraction));
+    return val(typed_memory_view(train.data.size(),train.data.data())).call<val>("slice");
+}
 val formation(const Spec& s,Assembly& train,Stage stage){
     const bool shop=stage==Stage::Shop,oneWay=stage!=Stage::Shuttle,factory=stage==Stage::Factory;
     auto cars=val::array();
+    const auto step=s.mini()?mesh(platformStep(),true):val::undefined();
     struct Shell {val plain=val::undefined(),powered=val::undefined();};
-    Shell benches,boxes;
-    std::map<int,val> deckCars;
+    Shell boxes,benches;
+    std::map<int,val> specials;
     std::map<std::tuple<Part,double,WheelCentre>,val> wheelsets;
     for (int i=0;i<s.cars;++i) {
         Car role=roleOf(s,i);
         const bool collector=collectorOn(s,i);
         const bool vDeck=hikariDeck(s,i);
-        const bool unique=vDeck || offsetTrailer(s,i) || shonanGreen(s,i);
-        if(vDeck && deckCars.contains(cabinKey(s,i))){
-            cars.set(i,deckCars.at(cabinKey(s,i)));
+        const bool dedicated=vDeck || buffetCar(s,i);
+        const bool unique=dedicated || offsetTrailer(s,i) || shonanGreen(s,i);
+        if(dedicated && specials.contains(cabinKey(s,i))){
+            cars.set(i,specials.at(cabinKey(s,i)));
             continue;
         }
         auto& [plain,powered]=shonanBoxes(s,i)?boxes:benches;
@@ -458,7 +472,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             if(collector && citySet(s) && standbyArm(s,i)){
                 // One motor car has a spare collector above an ordinary saloon.
                 auto extra=val::global("Object").call<val>("assign",val::object(),plain);
-                extra.set("pantograph",mesh(commuterArm(s,i),true));
+                extra.set("pantograph",mesh(coachArm(s,i),true));
                 cars.set(i,extra);
             }else cars.set(i,coach);
             continue;
@@ -477,7 +491,9 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             }else moving.set(index++,mesh(part.mesh(),true));
         }
         auto& seats=train.places(s,i);
-        const bool chairs=!shop && !s.commuter() && !hasDecks(s,role,i);
+        const bool suite=granClass(s,i) && !factory;
+        const bool fitted=s.tsubame() || s.mini() || s.kodama();
+        const bool chairs=!shop && !s.commuter() && !hasDecks(s,role,i) && !granClass(s,i) && !fitted;
         // Only lift the skirt for the front bogie in the inspection view.
         const bool splitTrucks=factory || (shop && !i && s.bogieInset()>3.2 && !s.steam());
         Model trucks,arm;
@@ -485,11 +501,15 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         // A detachable roof assembly avoids rebuilding those buffers just
         // to change the two cars that collect power on a long train.
         Doors doors;
-        auto body=buildCar(s,role,{.animatedWiper=!shop,.seats=shop?nullptr:&seats,.separateChairs=chairs,
+        auto body=buildCar(s,role,{.animatedWiper=!shop,.seats=shop&&!suite&&!fitted?nullptr:&seats,
+                                    .separateChairs=chairs||suite||fitted,
                                     .trucks=splitTrucks?&trucks:nullptr,.collector=sharedCoach || collector,
                                     .oneWay=oneWay,.doors=&doors,.movingHandle=true,
-                                    .pantograph=sharedCoach?&arm:nullptr,.carIndex=i,.separatePanels=true});
+                                    .pantograph=sharedCoach || (firstHikari(s) && collector)?&arm:nullptr,
+                                    .carIndex=i,.separatePanels=true});
         for(int j=0;j<doorGroups(s,role,i);j++)moving.set(index++,mesh(doors[j],true));
+        if(s.mini())moving.set(index++,step);
+        if(buffetCar(s,i))moving.set(index++,mesh(buffetPointer(),true));
         if (drivingCab(s,role,oneWay)){
             for(int j=0;j<controllerCount(s,role);j++)
                 moving.set(index++,mesh(masterHandle(s,j),true));
@@ -512,8 +532,9 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             for(int j=0;j<count;j++)openings.set(j,entryCenter(s,role,j,i));
             item.set(pairedDoors(s,i)?"entries":"singleDoors",openings);
             item.set("upperWindows",hasDecks(s,role,i) || s.series==Series::Sunrise);
-            if(vDeck)item.set("aftOnly",true);
+            if(vDeck || (role!=Car::Coach && aftOnly(s,i)))item.set("aftOnly",true);
             if(diningCar(s,i))item.set("restaurant",true);
+            if(buffetCar(s,i))item.set("buffet",true);
         }
         if(i==0&&s.steam())item.set("driverRadius",steamLayout(s.series).radius);
         if(splitTrucks){
@@ -521,6 +542,12 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             item.set("trucks",mesh(trucks,true));
         }
         setSeats(item,seats);
+        if(suite){
+            auto pieces=val::array();
+            int k=0;
+            for(const auto& p:buildRecliner())pieces.set(k++,mesh(p,true));
+            item.set("recliner",pieces);
+        }
         if(!i && s.category()==Group::Local){
             const auto board=headboard(s);
             double scale=s.halfWidth()/1.65;
@@ -535,7 +562,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             auto wipe=windscreen(s);
             item.set("sweep",object({{"bottom",val(wipe.bottom)},{"top",val(wipe.top)},
                 {"reach",val(wipe.reach*s.halfWidth()/1.65)},{"pair",val(wipe.pair)},
-                {"parkRight",val(wipe.parkRight)},
+                {"parkRight",val(wipe.parkRight)},{"rake",val(wipe.rake)},
                 {"upright",val(s.conventional())},{"tip",val(.051*s.halfWidth()/1.65)},
                 {"offset",val(wipe.offset*s.halfWidth()/1.65)}}));
             auto poses=val::array();
@@ -553,36 +580,98 @@ val formation(const Spec& s,Assembly& train,Stage stage){
                 powered.set("pantograph",mesh(arm,true));
             }else powered=plain;
             item=coach;
-        }
-        if(vDeck)deckCars.emplace(cabinKey(s,i),item);
+        }else if(!arm.meshes.empty())item.set("pantograph",mesh(arm,true));
+        if(dedicated)specials.emplace(cabinKey(s,i),item);
         cars.set(i,item);
     }
     if(rowByCar(s)){
         // A roof collector does not change the underlying saloon.
         std::map<int,val> cabins;
         for(int i=1;i+1<s.cars;i++){
-            if(hikariDeck(s,i))continue;
+            if(hikariDeck(s,i) || buffetCar(s,i))continue;
             const auto key=cabinKey(s,i);
             if(!cabins.contains(key)){
                 auto& places=train.places(s,i);
                 auto cabin=val::object();
-                cabin.set("windows",mesh(saloonPanels(s,i,shop?nullptr:&places),true));
-                if(!shop)setSeats(cabin,places);
+                bool fixed=shop && !s.tsubame() && !s.mini() && !s.kodama();
+                cabin.set("windows",mesh(saloonPanels(s,i,fixed?nullptr:&places),true));
+                if(!fixed)setSeats(cabin,places);
                 cabins.emplace(key,cabin);
             }
             auto car=val::global("Object").call<val>("assign",val::object(),cars[i],cabins.at(key));
-            if(greenCar(s,i)){
-                // There is no front door in car 9. Keep the shared
-                // axle meshes and the last leaf in their original order.
+            if(!s.mini() && (aftOnly(s,i) || foreOnly(s,i))){
+                // Keep the shared axles and the correct leaf. N1's
+                // first class loads at the opposite end to J70's.
+                const int gate=aftOnly(s,i)?1:0;
                 const auto parts=car["parts"];
                 const int axles=int(train.gear[int(Car::Coach)].size());
                 auto moving=parts.call<val>("slice",0,axles);
-                moving.set(axles,parts[axles+1]);
+                moving.set(axles,parts[axles+gate]);
                 car.set("parts",moving);
-                car.set("singleDoors",car["singleDoors"].call<val>("slice",1));
-                car.set("aftOnly",true);
+                car.set("singleDoors",car["singleDoors"].call<val>("slice",gate,gate+1));
+                if(gate)car.set("aftOnly",true);
             }
             cars.set(i,car);
+        }
+    }
+    if(s.kodama()){
+        std::array<val,3> colours{mesh(kodamaChair(0),true),mesh(kodamaChair(1),true),mesh(kodamaChair(2),true)};
+        for(int i=0;i<s.cars;i++){
+            auto car=cars[i];
+            const auto layout=rowPlan(s,i);
+            car.set("span",s.length(i));
+            car.set("offset",s.carOffset(i));
+            car.set("chair",colours[kodamaChairStyle(i)]);
+            car.set("style",kodamaChairStyle(i));
+            car.set("rows",layout.rows);
+            car.set("start",layout.start);
+            car.set("pitch",layout.pitch);
+            if(i==6)car.set("pantograph",mesh(coachArm(s,i),true));
+        }
+    }
+    if(s.mini()){
+        auto green=mesh(miniChair(s.series,true),true);
+        auto ordinary=mesh(miniChair(s.series,false),true);
+        // All five trailers share the same running gear and shell.
+        // Only the leaf moves when a larger washroom shifts the door.
+        std::map<double,val> groups{{gateOffset(s,1),cars[1]["parts"]}};
+        for(int i=0;i<s.cars;i++){
+            auto car=cars[i];
+            const auto layout=rowPlan(s,i);
+            car.set("chair",i?ordinary:green);
+            car.set("step",true);
+            car.set("rows",layout.rows);
+            car.set("places",layout.places());
+            car.set("start",layout.start);
+            car.set("pitch",layout.pitch);
+            if(i>1 && i<s.cars-1){
+                const auto key=gateOffset(s,i);
+                if(!groups.contains(key)){
+                    auto group=car["parts"].call<val>("slice",0,4);
+                    group.set(4,mesh(miniDoor(s,i),true));
+                    group.set(5,step);
+                    groups.emplace(key,group);
+                }
+                car.set("parts",groups.at(key));
+                auto opening=val::array();
+                opening.set(0,entryCenter(s,Car::Coach,0,i));
+                car.set("singleDoors",opening);
+                if(collectorOn(s,i))car.set("pantograph",mesh(coachArm(s,i),true));
+            }
+        }
+    }
+    if(s.tsubame()){
+        for(int i=0;i<s.cars;++i){
+            auto car=cars[i];
+            auto layout=rowPlan(s,i);
+            car.set("swivel",mesh(tsubameSeat(i,layout.pitch),true));
+            car.set("pivot",pairPivot);
+            car.set("rows",layout.rows);
+            if(i==4){
+                // The second unit faces the other way and sits over the
+                // opposite bogie. The four centre cars keep a shared body.
+                car.set("pantograph",mesh(coachArm(s,i),true));
+            }
         }
     }
     if(hasTestPanels(s)){
@@ -609,6 +698,8 @@ void movingFrames(Assembly& train,const Spec& s,int i,const Motion& run,bool one
     auto role=roleOf(s,i);
     for (auto& part:train.gear[int(role)]) train.frame(part.pose(run.position));
     for(int j=0;j<doorGroups(s,role,i);j++)train.frame({doorPosition(s,run.door,j,role,i)});
+    if(s.mini())train.frame({stepPosition(s,i,run.door)});
+    if(buffetCar(s,i))train.frame(buffetSpeed(run.speed));
     if (!drivingCab(s,role,oneWay)) return;
     for(int j=0;j<controllerCount(s,role);j++)train.frame(handleFrame(s,run,i!=0,j));
     V dial=pointerPosition(s,run.speed,i!=0);
@@ -664,7 +755,7 @@ val modelPose(double distance,double door,double kmh){
     Motion run{.speed=std::clamp(kmh,0.,double(s.speedKmh))/3.6,.position=distance,.door=std::clamp(door,0.,1.)};
     run.acceleration=modelAcceleration(kmh);
     for(int i=0;i<s.cars;i++){
-        train.frame({{-i*(s.length()+.55),0,0}});
+        train.frame({{-s.carOffset(i),0,0}});
         movingFrames(train,s,i,run,true);
     }
     return val(typed_memory_view(train.data.size(),train.data.data()));
@@ -693,8 +784,8 @@ val pose(int slot) {
         if(other){
             const bool back=nearby[slot-1].direction<0;
             const bool paired=adjacent[slot-1]&&(corridor.openSpacing<12.||corridor.loop);
-            auto f=carriage(run.position+(back?s.length():0),back?-i:i,s,0,play.game.line,paired);
-            f.origin=f.point({back?-s.length():0.,adjacent[slot-1]&&!paired?12.:0.,0});
+            auto f=carriage(run.position+(back?s.length(i):0),back?-i:i,s,0,play.game.line,paired);
+            f.origin=f.point({back?-s.length(i):0.,adjacent[slot-1]&&!paired?12.:0.,0});
             if(back){f.forward=f.forward*(-1);f.left=f.left*(-1);}
             train.frame(f);
         }else train.frame(carriage(run.position,i,s,slot?serviceOffset(slot-1):0,play.game.line));
@@ -941,6 +1032,8 @@ EMSCRIPTEN_BINDINGS(kaitrain2) {
     function("showModel",&showModel);
     function("modelAcceleration",&modelAcceleration);
     function("modelPose",&modelPose);
+    function("recline",&recline);
+    function("turnSeats",&turnSeats);
     function("pose",&pose);
     function("passing",&passing);
     function("sit",&sit);

@@ -36,22 +36,24 @@ export async function showroomTest(browser, url, engine) {
   const fits = async (width, height) => {
     await p.setViewportSize({ width, height });
     await p.waitForFunction(() => document.querySelector('#rr-exhibit canvas').width > 0);
-    const missed = await p.locator('#rr-exhibit button, #rr-exhibit input').evaluateAll((buttons) =>
-      buttons
-        .filter((b) => {
-          const r = b.getBoundingClientRect();
-          return (
-            r.width < 44 ||
-            r.height < 44 ||
-            r.bottom > innerHeight + 1 ||
-            r.right > innerWidth + 1 ||
-            r.top < -1 ||
-            r.left < -1 ||
-            !b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))
-          );
-        })
-        .map((b) => b.getAttribute('aria-label')),
-    );
+    const missed = await p
+      .locator('#rr-exhibit button:not([hidden]), #rr-exhibit input')
+      .evaluateAll((buttons) =>
+        buttons
+          .filter((b) => {
+            const r = b.getBoundingClientRect();
+            return (
+              r.width < 44 ||
+              r.height < 44 ||
+              r.bottom > innerHeight + 1 ||
+              r.right > innerWidth + 1 ||
+              r.top < -1 ||
+              r.left < -1 ||
+              !b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))
+            );
+          })
+          .map((b) => b.getAttribute('aria-label')),
+      );
     assert.deepEqual(missed, [], 'Viewer targets at ' + width + '×' + height);
     const clear = await p.locator('.rr-stand').evaluate((dock) => {
       const label = dock.querySelector('.rr-find-car span').getBoundingClientRect();
@@ -104,8 +106,25 @@ export async function showroomTest(browser, url, engine) {
             pitch: camera.quaternion.y,
             night: scene.background.getHex(),
             clipped: 0,
+            tilted: false,
+            turned: 0,
+            blinds: 0,
           };
           scene.traverse((o) => {
+            if (o.isInstancedMesh && o.material?.name === 'Sun blind' && o.visible && o.scale.z > 0.999)
+              window.frameCheck.blinds += o.count;
+            if (
+              o.isInstancedMesh &&
+              /^(Moss|Violet|Red)Fabric$/.test(o.material?.name) &&
+              o.instanceMatrix.array[0] < -0.999
+            )
+              window.frameCheck.turned += o.count;
+            if (
+              o.isInstancedMesh &&
+              o.count === 18 &&
+              Math.abs(o.instanceMatrix.array[2] - Math.SQRT1_2) < 1e-5
+            )
+              window.frameCheck.tilted = true;
             if (o.material?.clippingPlanes?.length) window.frameCheck.clipped++;
           });
         }
@@ -241,6 +260,134 @@ export async function showroomTest(browser, url, engine) {
     // Car 9 only has its aft entrance. Look toward the Green Car from behind.
     await p.waitForFunction(() => window.frameCheck.x < -230 && window.frameCheck.x > -233);
     assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 9 of 10');
+    await action('close');
+    await closed();
+    assert.deepEqual(await state(), initial);
+    await tap('look:E8');
+    await ready();
+    const blinds = p.locator('[data-model=shade]');
+    assert.equal(await blinds.isVisible(), false);
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 11 · 1 of 7');
+    await action('tour');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 1 of 7');
+    await fits(320, 568);
+    await fits(568, 320);
+    await action('shade');
+    await p.waitForFunction(() => window.frameCheck.blinds === 186);
+    assert.equal(await blinds.getAttribute('aria-label'), 'Raise blinds');
+    await action('tour');
+    await slider.fill('200');
+    await action('tour');
+    await slider.fill('1000');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 11 of 11');
+    await action('shade');
+    await p.waitForFunction(() => window.frameCheck.blinds === 0);
+    await action('tour');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 12 · 2 of 7');
+    await action('rear');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 17 · 7 of 7');
+    await action('door');
+    await action('tour');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 1 of 11');
+    await action('close');
+    await closed();
+    assert.deepEqual(await state(), initial);
+    await tap('look:500');
+    await ready();
+    await action('roof');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 2 of 8');
+    await slider.fill('437');
+    await action('tour');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 1 of 20');
+    await slider.fill('1000');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 20 of 20');
+    await action('tour');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 4 of 8');
+    await action('rear');
+    await action('roof');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 7 of 8');
+    await action('rear');
+    await action('tour');
+    await slider.fill('1000');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 11 of 11');
+    await action('tour');
+    assert.match(await p.locator('.rr-caption span').textContent(), /Car 8 of 8/);
+    await action('close');
+    await closed();
+    assert.deepEqual(await state(), initial);
+    await tap('look:800');
+    await ready();
+    const turn = p.locator('[data-model=turn]');
+    assert.equal(await turn.isVisible(), false);
+    await action('door');
+    await p.waitForFunction(() => window.frameCheck.x < -20 && window.frameCheck.x > -31);
+    await action('tour');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 1 of 12');
+    await fits(320, 568);
+    await fits(568, 320);
+    await action('turn');
+    await p.waitForFunction(() => window.frameCheck.turned === 392);
+    assert.equal(await turn.getAttribute('aria-label'), 'Turn back');
+    await action('tour');
+    await action('rear');
+    await action('tour');
+    await slider.fill('1000');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 14 of 14');
+    await action('turn');
+    await p.waitForFunction(() => window.frameCheck.turned === 0);
+    await action('tour');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 6 of 6');
+    await action('close');
+    await closed();
+    assert.deepEqual(await state(), initial);
+    await tap('look:E7');
+    await ready();
+    const tilt = p.locator('[data-model=recline]');
+    assert.equal(await tilt.isVisible(), false);
+    await action('tour');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 1 of 6');
+    assert.equal(await tilt.getAttribute('aria-label'), 'Recline');
+    await fits(320, 568);
+    await fits(568, 320);
+    await action('recline');
+    await p.waitForFunction(() => window.frameCheck.tilted);
+    assert.equal(await tilt.getAttribute('aria-label'), 'Sit up');
+    assert.equal(await tilt.getAttribute('aria-pressed'), 'true');
+    await slider.fill('1000');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 6 of 6');
+    await p.waitForFunction(() => window.frameCheck.x > -289 && window.frameCheck.x < -287);
+    await action('recline');
+    await p.waitForFunction(() => !window.frameCheck.tilted);
+    await action('tour');
+    assert.equal(await tilt.isVisible(), false);
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 12 of 12');
+    await action('close');
+    await closed();
+    assert.deepEqual(await state(), initial);
+    await tap('look:0');
+    await ready();
+    await action('tour');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Stool 1 of 13');
+    await p.waitForFunction(() => Math.abs(window.frameCheck.x + 112.578) < 0.01);
+    await fits(320, 568);
+    await fits(568, 320);
+    await slider.fill('1000');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Stool 13 of 13');
+    await action('meter');
+    assert.equal(await slider.getAttribute('max'), '210');
+    await slider.fill('210');
+    assert.equal(await slider.getAttribute('aria-valuetext'), '210 km/h');
+    await fits(390, 844);
+    await action('meter');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Stool 13 of 13');
+    await action('tour');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 5 of 12');
+    await action('rear');
+    await action('tour');
+    await p.waitForFunction(() => Math.abs(window.frameCheck.x + 214.778) < 0.01);
+    await action('meter');
+    await action('tour');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 9 of 12');
     await action('close');
     await closed();
     assert.deepEqual(await state(), initial);

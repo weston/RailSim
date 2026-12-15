@@ -20,13 +20,18 @@ std::string_view strokes(char c){
         case 'D':return "000A4A68624000";
         case 'E':return "6A0A0060/0555";
         case 'F':return "6A0A00/0555";
+        case 'G':return "685A2A09011050626535";
         case 'H':return "000A/0565/606A";
         case 'I':return "0A6A/3A30/0060";
         case 'J':return "1A6A61501002";
+        case 'K':return "000A/6A0550";
+        case 'L':return "0A0060";
+        case '/':return "006A";
         case 'M':return "000A356A60";
         case 'N':return "000A606A";
         case 'U':return "0A011050616A";
         case 'V':return "0A306A";
+        case 'Z':return "0A6A0060";
         case 'S':return "696A1A090615556461501001";
         case 'T':return "0A6A/3A30";
         case 'A':return "002A4A60/1454";

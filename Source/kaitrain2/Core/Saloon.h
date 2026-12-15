@@ -1,6 +1,7 @@
 #pragma once
 #include "Fleet.h"
 #include <algorithm>
+#include <bit>
 
 namespace rail {
 // Coach dimensions used by both the seat anchors and the ride manifest.
@@ -26,47 +27,172 @@ inline bool standbyArm(const Spec& s,int car){
     if(shonan(s))return car==6;
     return s.suburban() && (!yamanote(s) || car==5);
 }
-// Full-length J70 and V9 formations. The shorter workshop consists use
+// Full-length N1, J70 and V9 formations. The shorter workshop consists use
 // their original saloon and door layout, including in existing saves.
 inline bool yamabiko(const Spec& s){return s.series==Series::E2 && s.cars==10;}
+inline bool kagayakiSet(const Spec& s){return s.series==Series::E7 && s.cars==12;}
+inline bool granClass(const Spec& s,int car){return kagayakiSet(s) && car==11;}
+inline bool firstHikari(const Spec& s){return s.series==Series::Zero && s.cars==12;}
+inline bool buffetCar(const Spec& s,int car){return firstHikari(s) && (car==4 || car==8);}
+// On a type 35, the two entrances flank the forty-seat saloon.
+// The first is in the middle of the car, next to the buffet.
+inline constexpr double buffetDoor=11.16,buffetExit=21.08;
 inline bool grandHikariSet(const Spec& s){return s.series==Series::Bullet100 && s.cars==16;}
-inline bool rowByCar(const Spec& s){return yamabiko(s) || grandHikariSet(s);}
+inline bool rowByCar(const Spec& s){
+    return yamabiko(s) || grandHikariSet(s) || firstHikari(s) || kagayakiSet(s) || s.tsubame() || s.mini() || s.kodama();
+}
 inline bool hikariDeck(const Spec& s,int car){return grandHikariSet(s) && car>=6 && car<=9;}
 inline bool diningCar(const Spec& s,int car){return grandHikariSet(s) && car==7;}
 // Car 10 loses a row on each deck to the conductor's compartment.
 inline int hikariRows(int car){return car==7?0:car==9?9:10;}
-inline bool greenCar(const Spec& s,int car){return yamabiko(s) && car==8;}
-inline bool aftOnly(const Spec& s,int car){return greenCar(s,car) || hikariDeck(s,car);}
+// The last car is assembled from its own cab end and then turned around.
+// "Fore" always means toward that end, even on car 17.
+inline bool foreOnly(const Spec& s,int car){
+    if(s.mini())return s.series==Series::E8 || (car>0 && car<6);
+    return firstHikari(s) && (car==6 || car==7);
+}
+inline bool greenCar(const Spec& s,int car){
+    if(s.mini())return car==0;
+    return (yamabiko(s) && car==8) || foreOnly(s,car) || (kagayakiSet(s) && car==10);
+}
+inline bool aftOnly(const Spec& s,int car){
+    if(s.mini())return !foreOnly(s,car);
+    if(s.kodama())return car==0 || car==7;
+    return (greenCar(s,car) && !foreOnly(s,car)) || hikariDeck(s,car) ||
+           (s.tsubame() && (car==0 || car==5));
+}
+inline double aftLanding(const Spec& s,int car){
+    if(s.mini() && car==0 && aftOnly(s,car))return s.length()+s.door()+rearDoorWidth/2;
+    return rearLanding;
+}
+// Move the door past the accessible washroom on the E6 and E8, and
+// the smaller washrooms in the middle of the E8.
+inline double gateOffset(const Spec& s,int car){
+    if(!s.mini() || s.series==Series::E3)return 0.;
+    if(car==1)return 4.484;
+    if(s.series==Series::E8 && (car==3 || car==4))return 2.187;
+    return 0.;
+}
+// Seat masks in A, B, C, D order, from Tokyo toward the other end.
+// These represent missing seats, luggage racks and the spaces for a
+// wheelchair in car 12. The last cab is built in reverse row order.
+inline int miniPlaces(const Spec& s,int car,int row,int rows){
+    const int number=car==6?rows-row:row+1;
+    if(car==0 && number==rows)return s.series==Series::E3?0b1011:0b1001;
+    if(s.series==Series::E3)return car==1 && number==1?0b1011:0b1111;
+    if(car==1){
+        if(number==rows)return 0b1100;
+        if(number==1)return 0b1001;
+        if(s.series==Series::E8 && number<=3)return number==2?0b1001:0b1100;
+    }
+    if(car==6 && s.series==Series::E8)return number==rows?0b1100:0b1111;
+    if(car>=2 && number==1)return 0b0011;
+    return 0b1111;
+}
 struct RowPlan {
     int rows,omitted;
     bool green;
     double start,pitch;
+    bool suite=false,swivel=false,mini=false,paired=false;
     double back()const{return start+pitch*rows;}
-    int places()const{return rows*(green?4:5)-omitted;}
+    int places()const{return rows*(suite?3:(green||swivel||mini||paired)?4:5)-omitted;}
 };
+// A, B, C, D, E. Omit C in the short rows on either side of a
+// vestibule. In the four-across cars the first and last rows lose
+// the aisle seat on the two-seat side of the original floor plan.
+inline int kodamaPlaces(int car,int row){
+    if(car==5)return 0b1111;
+    if(car==3 || car==4)return row==0 || row==(car==3?19:18)?0b1011:0b1111;
+    if(((car==0 || car==2 || car==6) && row<2) || (car==6 && row>=9))return 0b11011;
+    return 0b11111;
+}
+inline int kodamaChairStyle(int car){return car==5?2:car==3 || car==4?1:0;}
 inline RowPlan rowPlan(const Spec& s,int car){
+    constexpr int n1[]={15,20,20,22,8,22,16,17,8,20,20,16};
+    constexpr int f1[]={10,20,17,20,17,18,12,20,17,20,16,6};
     constexpr int j70[]={11,20,17,20,15,20,17,20,13,13};
     constexpr int v9[]={13,20,18,20,16,20,0,0,0,0,15,20,18,20,18,13};
-    const bool hikari=grandHikariSet(s);
+    const bool hikari=grandHikariSet(s),early=firstHikari(s);
     const bool green=greenCar(s,car),end=car==0 || car==s.cars-1;
     const double nose=end?s.nose():0.;
+    if(s.kodama()){
+        constexpr int rowsByCar[]={11,20,16,20,19,17,11,11};
+        const int rows=rowsByCar[std::clamp(car,0,7)];
+        const int style=kodamaChairStyle(car),across=style?4:5;
+        int omitted=0;
+        for(int r=0;r<rows;++r)omitted+=across-std::popcount(unsigned(kodamaPlaces(car,r)));
+        const double first=end?nose+.789:2.23;
+        const double room=s.length(car)-rearLanding-first;
+        const double pitch=std::min(style==2?1.16:1.02,(room-.24)/rows);
+        // The former service counter and accessible facilities are
+        // behind the last window of car 7.
+        const double lead=car==6?.73:car==2?.64:(room-rows*pitch)*.5;
+        return {rows,omitted,false,first+lead,pitch,false,false,false,style!=0};
+    }
+    if(s.mini()){
+        constexpr int l63[]={6,17,15,17,16,15,13};
+        constexpr int g7[]={7,11,17,16,16,15,11};
+        constexpr int komachi[]={6,9,15,15,17,15,8};
+        const int count=(s.series==Series::E3?l63:s.series==Series::E8?g7:komachi)[std::clamp(car,0,6)];
+        const double front=nose+(aftOnly(s,car)?1.04:2.23+gateOffset(s,car));
+        const double room=s.length()-front-(foreOnly(s,car)?.513:aftLanding(s,car));
+        const int rows=std::clamp(int((room-.379)/.806),1,count);
+        const double pitch=std::min(green?1.16:.98,(room-.379)/rows);
+        int omitted=0;
+        for(int row=0;row<rows;row++)omitted+=4-std::popcount(unsigned(miniPlaces(s,car,row,rows)));
+        const double margin=room-rows*pitch;
+        const double offset=green || end?.46:car==1?.38:.186;
+        return {rows,omitted,green,front+margin*offset,pitch,false,false,true};
+    }
+    if(s.tsubame()){
+        // Original 392-seat formation. Leave space for the crew and the
+        // turning seats on the shorter in-game driving car bodies.
+        constexpr int u001[]={12,20,18,18,17,14};
+        const double first=end?nose+.937:2.23;
+        const double space=s.length()-rearLanding-first;
+        const int rows=std::clamp(int((space-.449)/.857),1,u001[std::clamp(car,0,5)]);
+        const double pitch=std::min(1.04,(space-.449)/rows);
+        const double offset=car==2?.17:car==3?.42:car==4?.31:.5;
+        return {rows,car==0 || car==4?2:0,false,first+(space-rows*pitch)*offset,pitch,false,true};
+    }
     // Keep the platform door and a clear gangway on our equal-length
     // car bodies. Tighten the spacing at the cabs if necessary.
-    const double front=nose+(green?1.29:2.23);
-    const double room=s.length()-rearLanding-front;
-    const int count=hikari?v9[std::clamp(car,0,15)]:j70[std::clamp(car,0,9)];
+    if(buffetCar(s,car))return {8,0,false,(buffetDoor+buffetExit-8*.94)/2,.94};
+    const double front=nose+(aftOnly(s,car)?1.29:2.23);
+    const double room=s.length()-(foreOnly(s,car)?.78:rearLanding)-front;
+    if(kagayakiSet(s)){
+        // Early 934-seat layout. Leave two places clear in car 7 and
+        // one in car 11. A stretched cab still needs legroom to recline.
+        const int count=f1[std::clamp(car,0,11)];
+        if(granClass(s,car)){
+            const int rows=std::clamp(int((room-1.07)/1.3),1,count);
+            return {rows,0,false,front+.919,1.3,true};
+        }
+        const int rows=std::clamp(int((room-.28)/.879),1,count);
+        const double pitch=std::min(green?1.16:1.04,(room-.28)/rows);
+        return {rows,car==6?2:int(green),green,front+std::min((room-rows*pitch)*.5,1.41),pitch};
+    }
+    const int count=early?n1[std::clamp(car,0,11)]:hikari?v9[std::clamp(car,0,15)]:j70[std::clamp(car,0,9)];
     const int rows=std::max(1,std::min(count,int((room-.28)/.879)));
-    const double pitch=std::min(green?1.16:hikari?1.04:.98,(room-.28)/rows);
+    const double pitch=std::min(green?1.16:early?.94:hikari?1.04:.98,(room-.28)/rows);
     const double margin=room-rows*pitch;
-    const int omitted=hikari?(car==10?2:0):int(green || end);
+    const int omitted=early?0:hikari?(car==10?2:0):int(green || end);
     return {rows,omitted,green,front+std::min(margin*.5,.641),pitch};
 }
 // Shared coach buffers use positive keys for single-deck window
 // layouts. The restaurant and the two sizes of two-storey car have
 // their own floors, glazing, platform doors and upholstery.
 inline int cabinKey(const Spec& s,int car){
+    if(s.kodama())return 500+car;
+    if(s.tsubame())return 800+car;
+    if(s.mini()){
+        const auto plan=rowPlan(s,car);
+        return 1100+plan.rows*10+plan.omitted;
+    }
     if(hikariDeck(s,car))return -1-hikariRows(car);
-    return rowPlan(s,car).rows;
+    if(buffetCar(s,car))return -35;
+    const auto plan=rowPlan(s,car);
+    return plan.rows+(plan.green?100:0);
 }
 inline Saloon saloon(const Spec& s,double nose){
     double back=s.length()-(s.conventional()?rearLanding:.2);

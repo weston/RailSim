@@ -14,14 +14,20 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 
 * Drag to turn, pinch or scroll to zoom, and double-tap to reset the zoom. A keyboard also works with the arrow keys, +, − and 0.
 * **Front**, **Side** and **Back** jump to different angles. Drag the slider to see each car. Try the last car of Seven Stars at night.
+* Compare the **E3** and **E8** Tsubasa. Tap the moon, then **Back**. On the E3 look for two red lights in the middle of the nose. The E8 has a row of six above the driver.
 * Tap **Roof** from the front or back to find the nearest pantograph. Slide along the roof, then tap **Roof** again to centre the view on the equipment. **Side** keeps you on the same car.
+* Zoom in on **Front** on the [0 Series](../Art/Fleet/0.jpg) and the [200 Series](../Art/Fleet/200.jpg). Look below the two pairs of lamps. The blue train has a V-shaped steel rib and two little bolted plates. The green one has a projecting snowplough. Watch the wipers in **Cab** on a rainy ride.
 * **Cab** puts you in the driver's seat. Drag the slider to test the speedometer from zero to the train's top speed. Try the sliding pointer on the 0 Series, the round dial on D51 and the screens on N700S. Drag the view to look around or tap **Cab** again to center the dial. The route display uses the full distance between your selected stops. Your train on the map stays where you left it.
 * **Door** opens the entrance. Tap again to close it. Most commuter and subway cars have four pairs of sliding doors on the platform side. The Ginza Line has three pairs. The E233 Green Cars have a single sliding door at each end.
 * On the [E233 Shonan](#two-floors-on-the-starter-train), **Inside** takes you into the selected car. **Green Car** jumps to the double-decker. Switch between **Downstairs** and **Upstairs** to see the same row on the other level.
 * On the **E235 Yamanote**, slide to a car, tap **Inside** and drag the slider again to travel down its aisle. Turn to look at the route screens above each door. **Outside** keeps the same car selected.
+* On **E3**, **E6** and **E8**, tap **Inside → Lower blinds**. Turn towards a window and tap **Raise blinds**. **Outside** returns to the same car. Slide from car 11 to 17 to see the other interiors.
+* On the **800 Tsubame** tap **Inside → Turn seats**. Tap **Turn back** for the return trip. Try **Outside**, slide to another car and tap **Inside** to find a new fabric.
+* Open **E7 Kagayaki → 3D → GranClass** and tap **Recline**. Look at the backrests and leg rests, then tap **Sit up**. The slider moves you between six rows. **Outside** returns you to car 12.
 * Try **Door** on car 4 of the E4 Max. Look for the blue service cabinet, 1F and 2F plates and stairs on each side. You can inspect every car on the Shinkansen, KiHa 40, commuter and express trains and self-propelled sleepers. Steam engines, freight trains and Seven Stars show the locomotive entrance. The stairs are model details. Boarding in the company game is still at the first car.
 * On the N700S, 300 Series and 700 Series, try **Door** near the middle of the long train. Each of the 16 cars has an entrance at both ends. Drag the slider past a window row and try **Door** again to see the opposite entrance.
 * Compare the **700 Series** with **923 Doctor Yellow**. Look above the two pairs of lights for the set numbers **C37** and **T4**, then tap **Back**. The little outer lamps glow red. Watch the wiper in the rain from **Cab** on a ride.
+* On the **800 Tsubame**, tap the moon and compare **Front** with **Back**. At the rear the three lights on each side go dark. The narrow strips just above the numbers glow red.
 * On the **100 Series** look for **V9** near the corner of the windscreen. Tap the moon and compare **Front** with **Back**. At the front the horizontal housings show four white lamps on each side. At the back, only the outer two in each housing light up red.
 * On the same train, tap **Dining car** to step inside car 8. Drag the slider to move past the tables. Drag the picture to look around. Try the moon, then **Outside** to see the restaurant windows and **Door** to find the stairs.
 * Look for **J70** on the **E2 Yamabiko** and **P20** on the **E4 Max**. The E2 has four lights over the glass and two wipers. The E4 has a pair of lamps on each shoulder and one wiper on two arms.
@@ -34,6 +40,46 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 | E1 Max · Stairs behind the door | D51 · Rods and driving wheels |
 |---|---|
 | ![Open E1 Max entrance with a staircase and a green service cabinet](Captures/Fleet/E1-door.jpg) | ![D51 running gear in Wheels view](Captures/Fleet/D51-wheels.jpg) |
+
+### Kodama car by car
+
+| Car 1 · Five abreast | Car 4 · Reserved | Car 6 · Former Green Car |
+|---|---|---|
+| ![Lilac seats with the aisle off centre](Captures/Fleet/500-lilac.jpg) | ![Two pairs of indigo seats](Captures/Fleet/500-indigo.jpg) | ![Ivory seats with wings on the headrests](Captures/Fleet/500-ivory.jpg) |
+
+Open the **500 Series Kodama** and choose **Inside**. Move through the rows with the slider, tap **Outside** and slide along the train to try another car. Cars 4 and 5 have wider seats than the standard cars. Car 6 has the most legroom. The [V9 model](../Art/SOURCES.md#500-series-kodama) has 557 passenger seats in eight cars.
+
+Try **Roof** from the front to see the single arm on car 2. From **Back** the same button finds the one on car 7. The two end cars are longer than the middle six. Their platform doors are at the inner ends, leaving room for the long noses.
+
+### Inside the Mini-Shinkansen
+
+| Train | Green Car · 11 | Standard · 12 |
+|---|---|---|
+| E3 Tsubasa · L63 | ![Charcoal and gold seats beside a striped aisle](Captures/Fleet/E3-green.jpg) | ![Two pairs of plum seats in each row](Captures/Fleet/E3-standard.jpg) |
+| E6 Komachi · Z8 | ![Dark brown seats with pale head cloths](Captures/Fleet/E6-green.jpg) | ![Gold seats in the Komachi](Captures/Fleet/E6-standard.jpg) |
+| E8 Tsubasa · G7 | ![Green seats with timber armrest caps](Captures/Fleet/E8-green.jpg) | ![Safflower yellow fading into red on each seat](Captures/Fleet/E8-standard.jpg) |
+
+All three have seven cars and two seats on each side of the aisle. Look for differences in the [seating plans](../Art/SOURCES.md#mini-shinkansen-interiors). Try the front of car 12 on the E8 to see the two wheelchair spaces. Lower the blinds, tap **Outside**, then slide to a window to see the other side.
+
+Try **Door** on any car. Watch the step below the yellow threshold move out before the door slides away. Tap **Door** again and the step waits until the entrance is clear to retract.
+
+![E8 Green Car boarding step extended below the door](Captures/Fleet/E8-step.jpg)
+
+### Turning the seats on the 800
+
+| 800 · Ready for departure | 800 · Ready to go back |
+|---|---|
+| ![Green woven seats in car 1 of the Tsubame](Captures/Fleet/800-seats.jpg) | ![Wooden seat backs after both sets of rows swivel](Captures/Fleet/800-wood.jpg) |
+
+The [early U001 set](../Art/SOURCES.md#kyushu-800-series) seats 392 people. Look for green in cars 1 and 4, blue in 2 and 6, red in 3 and 5. Each pair swivels together. Watch every other row turn first to give the corners room to swing. Try **Roof** to see how the two pantographs face opposite ways on cars 2 and 5.
+
+### A seat in GranClass
+
+| E7 · Seats up | E7 · Fully reclined |
+|---|---|
+| ![Window seats and quilted leather in car 12](Captures/Fleet/E7-upright.jpg) | ![Sliding seat pans, tilted backs and extended leg rests](Captures/Fleet/E7-reclined.jpg) |
+
+The [early F1 set](../Art/SOURCES.md#e7-series) has room for 934 people. Look for the burgundy seats in cars 1–10, blue Green Car seats in car 11 and 18 cream seats in car 12. In GranClass each backrest tilts within its own fixed shell. The game moves all the seats together so you can try the same motion from any row.
 
 ### Two floors on the starter train
 
@@ -64,6 +110,16 @@ Look for **47** by the front windscreen. The train has 11 cars, including a conv
 | ![Green straps, bench seats and luggage racks in the Yamanote](Captures/Fleet/E235-inside.jpg) | ![Two screens with Tokyo and Yokohama in Japanese and English](Captures/Fleet/E235-screens.jpg) |
 
 The doors open in pairs. The displays follow the ticket, including the ride home. The [reference notes](../Art/SOURCES.md#yamanote-line) link to photos of the real train.
+
+### Coffee on the original Hikari
+
+| A seat by the window | A speedometer for passengers |
+|---|---|
+| ![The two red counters and thirteen stools on a 0 Series buffet car](Captures/Fleet/0-cafe.jpg) | ![The wall gauge at 210 km/h in car 5](Captures/Fleet/0-dial.jpg) |
+
+Try **Train shop → 0 Series → 3D → Café car**. Drag the slider along the counter, then tap **Test dial** and slide up to 210 km/h. **Counter** returns to the last stool. Tap **Outside**, **Back**, then **Café car** to find the second café in car 9. The shop runs a test speed independently of your saved trip.
+
+The 12-car model follows the [1964 layout and N1 roster](../Art/SOURCES.md#0-and-200-series). Look for broad windows shared by two rows, first class in cars 7 and 8, and a diamond pantograph even on the last cab. Each buffet car has 40 regular seats and 13 counter stools. Only the regular seats count toward the train's 987 tickets. The game keeps its standard body lengths and boarding clearances. It approximates the fit-out from a preserved car.
 
 ### A restaurant on the Grand Hikari
 
@@ -172,7 +228,7 @@ The train shop and collection show how many cars each Shinkansen has. Short and 
 | 16 | [N700S](https://jr-central.co.jp/news/release/_pdf/000036551.pdf), 100, [300](https://www.westjr.co.jp/press/article/2011/10/page_921.html), 700 |
 | 12 | [E7](https://www.jreast.co.jp/train/shinkan/e7.html), 0, [E1 Max](https://sonicrailgarden.sakura.ne.jp/seat_e1.html) |
 | 10 | [E5](https://www.jreast.co.jp/train/shinkan/e5.html), E2, 200, [E956 ALFA-X](#two-ends-of-the-alfa-x) |
-| 8 | [500 Kodama](https://www.jr-odekake.net/train/500/), E4 Max |
+| 8 | [500 Kodama](https://www.jr-odekake.net/railroad/train/500/), E4 Max |
 | 7 | [E6](https://www.jreast.co.jp/train/shinkan/e6.html), E3, E8, [923 Doctor Yellow](https://www.jr-odekake.net/navi/the_last_run/project-t5/) |
 | 6 | 800 |
 
@@ -201,12 +257,12 @@ These are original interpretations adapted to one fictional line. The names belo
 | Save ID | Model and render | Look for | Photo or operator reference |
 | ---: | --- | --- | --- |
 | 0 | [E5 Hayabusa](../Art/Fleet/E5.jpg) | Jade shoulders and pink belt, long tapered nose | [E5 at Tokyo](https://commons.wikimedia.org/wiki/File:Shinkansen_E5_at_Tokyo_Station_2025-03-13.jpg) |
-| 1 | [E6 Komachi](../Art/Fleet/E6.jpg) | Swept crimson hood, narrow body and tall headlight clusters | [JR East E6](https://www.jreast.co.jp/train/shinkan/e6.html) |
-| 2 | [E7 Kagayaki](../Art/Fleet/E7.jpg) | Blue crown, copper pinstripes and ivory flanks | [JR East E7](https://www.jreast.co.jp/train/shinkan/e7.html) |
+| 1 | [E6 Komachi](../Art/Fleet/E6.jpg) | Z8, swept crimson hood, tall headlight clusters and [gold seats](#inside-the-mini-shinkansen) | [JR East E6](https://www.jreast.co.jp/train/shinkan/e6.html) |
+| 2 | [E7 Kagayaki](../Art/Fleet/E7.jpg) | Copper ribbons, paired wipers, diamond lamp clusters and [reclining GranClass seats](#a-seat-in-granclass) | [JR East E7](https://www.jreast.co.jp/train/shinkan/e7.html) |
 | 3 | [N700S Nozomi](../Art/Fleet/N700S.jpg) | Wide bill, sculpted shoulders and twin navy lines | [N700S photo](https://commons.wikimedia.org/wiki/File:JR_Series-N700S-J30_Nozomi-4.jpg) |
 | 4 | [923 Doctor Yellow](../Art/Fleet/923.jpg) | Yellow inspection train with roof pods and fewer passenger windows | [923 photo](https://commons.wikimedia.org/wiki/File:Type923-T4.jpg) |
-| 5 | [0 Series Hikari](../Art/Fleet/0.jpg) | Rounded nose cover, circular lights and analog cab | [0 Series photo](https://commons.wikimedia.org/wiki/File:Shinkansen_Series0_R67_JNRcolor.jpg) |
-| 6 | [500 Series Kodama](../Art/Fleet/500.jpg) | Long silver taper, rounded sections and dark canopy | [500 Series photo](https://commons.wikimedia.org/wiki/File:JRW-500-nozomi.jpg) |
+| 5 | [0 Series Hikari](../Art/Fleet/0.jpg) | Domed coupling cover, six diamonds and two [café cars](#coffee-on-the-original-hikari) | [0 Series photos](https://kanorail.com/TEC/0kei.htm) |
+| 6 | [500 Series Kodama](../Art/Fleet/500.jpg) | V9 · Rounded silver taper, single-arm collectors, three seating layouts | [JR West](https://www.jr-odekake.net/railroad/train/500/) |
 | 7 | [E4 Max](../Art/Fleet/E4.jpg) | P20, raised lamp housings and two levels in every car | [E4 photo](https://commons.wikimedia.org/wiki/File:Series-E4-P20.jpg) |
 | 8 | [E235 Yamanote](../Art/Fleet/E235.jpg) | Set 47, 11 cars, [converted trailer](#spot-the-odd-car-on-the-yamanote) and green handgrips | [JR East E235](https://www.jreast.co.jp/train/local/e235.html) |
 | 9 | [E233 Shonan](../Art/Spots/shonan-yokohama.jpg) | [E-01, ten cars and two decks](#two-floors-on-the-starter-train) in rides, [Chuo](../Art/Fleet/E233.jpg) in the company | [JR East E233](https://www.jreast.co.jp/train/local/e233.html) |
@@ -221,11 +277,11 @@ The six tabs now hold 51 trains, including the existing KiHa 40 in City & local.
 | ID | Shinkansen | Detail |
 | ---: | --- | --- |
 | 13 | [100 Series](../Art/Fleet/100.jpg) | V9, swept cab posts, horizontal lamps, four double-deckers and a [dining car](#a-restaurant-on-the-grand-hikari) | [V9 at Tokyo](https://commons.wikimedia.org/wiki/File:100_V9_Grand_Hikari_Tokyo_199701.jpg) |
-| 14 | [200 Series](../Art/Fleet/200.jpg) | Green belt, broad round cap and analog instruments |
+| 14 | [200 Series](../Art/Fleet/200.jpg) | [Early green finish](https://kanorail.com/TEC/200kei.htm), V-shaped screen, cheek vents and a winged snowplough |
 | 15 | [700 Series](../Art/Fleet/700.jpg) | Broad bill, paired light pods, C37 on the glass and twin blue lines |
-| 16 | [800 Series Tsubame](../Art/Fleet/800.jpg) | White rounded hood, dark crown and red ribbons |
-| 17 | [E8 Tsubasa](../Art/Fleet/E8.jpg) | Long violet upper shell and orange sweep |
-| 18 | [E3 Tsubasa](../Art/Fleet/E3.jpg) | Shorter rise, curved white lower face |
+| 16 | [800 Series Tsubame](../Art/Fleet/800.jpg) | U001, sloping white hood, two low tail lights and [swivelling seat pairs](#turning-the-seats-on-the-800) | [Kyushu 800](../Art/SOURCES.md#kyushu-800-series) |
+| 17 | [E8 Tsubasa](../Art/Fleet/E8.jpg) | G7, 9 m nose, six high tail lights and [safflower seats](#inside-the-mini-shinkansen) | [Yamagata Tsubasa](../Art/SOURCES.md#yamagata-tsubasa) |
+| 18 | [E3 Tsubasa](../Art/Fleet/E3.jpg) | L63, 6 m nose, white wings outlined in safflower red and gold and [working blinds](#inside-the-mini-shinkansen) | [Yamagata Tsubasa](../Art/SOURCES.md#yamagata-tsubasa) |
 | 19 | [E2 Yamabiko](../Art/Fleet/E2.jpg) | J70, four lamps above the cab and a pink belt | [E2 photo](https://commons.wikimedia.org/wiki/File:Series-E2-1000-J70.jpg) |
 | 48 | [300 Series Nozomi](../Art/Fleet/300.jpg) | Long white wedge, twin navy stripes, horizontal lamp band and paired wipers |
 | 49 | [E1 Max](../Art/Fleet/E1.jpg) | Original silver and turquoise finish, raised blue-grey cab and two levels in every car |

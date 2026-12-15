@@ -40,7 +40,7 @@ struct Profile {
 inline constexpr std::array<Profile,int(Series::Count)> fleet{{
     {"E5",   "E5   Hayabusa",       Finish::Jade,   0xeff2ed,0xf24468,0x2b526d,1080,3,320,25,1.65,42,52,1550},
     {"E6",   "E6   Komachi",        Finish::Ruby,   0xe2e6eb,0x999da9,0x905455,1300,3,320,23,1.51,41,51,1480},
-    {"E7",   "E7   Kagayaki",       Finish::Blue,   0xf6f3e9,0xc68252,0x374572,925,4,275,25,1.65,44,55,1470},
+    {"E7",   "E7   Kagayaki",       Finish::Blue,   0xf6f3e9,0xc68252,0x374572,910,4,275,25,1.65,44,55,1470},
     {"N700S","N700S   Nozomi",      Finish::Pearl,  0xf5f6ff,0x163480,0x275992,1100,4,300,25,1.65,41,54,1580},
     {"923",  "923   Doctor Yellow", Finish::Gold,   0xffce0f,0x172d66,0x484b52,950,3,270,25,1.65,45,49,1350},
     {"0",    "0 Series   Hikari",   Finish::Navy,   0xf1eedd,0x205d98,0x805641,515,4,210,25,1.65,54,38,740},
@@ -54,9 +54,9 @@ inline constexpr std::array<Profile,int(Series::Count)> fleet{{
     {"100", "100 Series",          Finish::Blue,    0xf5f3e9,0x164585,0x745243,685,4,230,25,1.65,52,41,850},
     {"200", "200 Series",          Finish::Jade,    0xf1eddb,0x268163,0x406455,556,3,240,25,1.65,55,43,920},
     {"700", "700 Series",          Finish::Pearl,   0xf7f8f8,0x154380,0x525d90,940,4,285,25,1.65,43,49,1190},
-    {"800", "800   Tsubame",       Finish::Pearl,   0xfffbed,0x8e1c25,0x9a5832,806,3,260,25,1.64,45,52,1360},
-    {"E8",  "E8   Tsubasa",        Finish::Violet,  0xe5e8e9,0xe89024,0x826448,925,3,300,23,1.48,40,53,1440},
-    {"E3",  "E3   Tsubasa",        Finish::Violet,  0xf9f9f6,0xda5a24,0x6b618d,635,3,275,23,1.48,42,48,1110},
+    {"800", "800   Tsubame",       Finish::Pearl,   0xfdfbf5,0x9c202c,0x9a5832,950,3,260,25,1.65,45,52,1360},
+    {"E8",  "E8   Tsubasa",        Finish::Violet,  0xf5f6f4,0xf59921,0x826448,900,3,300,23,1.48,40,53,1440},
+    {"E3",  "E3   Tsubasa",        Finish::Violet,  0xf9f9f6,0xf69923,0x6b618d,600,3,275,23,1.48,42,48,1110},
     {"E2",  "E2   Yamabiko",       Finish::Blue,    0xf2f3f6,0xd63778,0x565689,872,4,275,25,1.65,46,50,1320},
     {"D51", "D51   Degoichi",      Finish::Graphite,0x392f2d,0xb08648,0x6d3035,1020,4,85,21,1.45,63,40,465},
     {"C62", "C62   Hudson",        Finish::Graphite,0x293c54,0xd0ab65,0x31516d,1150,4,110,22,1.47,66,41,565},
@@ -144,7 +144,15 @@ struct Spec {
         if(conventional() || classic() || series==Series::Bullet100)return 0.;
         return std::clamp((nose()-6.75)*.112,-.1,.574);
     }
-    double door()const{return -nose()-1.6;}
+    // U001 has a crew hatch behind the cab. Passengers board by the gangway.
+    bool tsubame()const{return series==Series::Bullet800 && cars==6;}
+    bool kodama()const{return series==Series::Jet500 && cars==8;}
+    bool mini()const{return cars==7 && (series==Series::E3 || series==Series::E6 || series==Series::E8);}
+    bool rearBoarding()const{return tsubame() || kodama() || (mini() && series!=Series::E8);}
+    double door()const{
+        if(mini() && series==Series::E3)return -length()+4.338;
+        return rearBoarding()?-length()+1.48:-nose()-1.6;
+    }
     double cabRise()const{
         if(series==Series::MaxE1)return .467;
         if(loft())return .71;
@@ -162,14 +170,23 @@ struct Spec {
     double rearNose()const{return rearNoseCm()*.01;}
     double roof()const{return series==Series::MaxE1?4.46:series==Series::MaxE4?4.37:3.81+cabRise();}
     double halfWidth()const{return type().halfWidth;}
-    double length()const{return type().length;}
+    // Vehicle body, excluding the 550 mm gangway gap. The Kodama's
+    // longer cabs keep the original 203.85 m train and platform length.
+    double length(int car=0)const{
+        if(kodama())return car==0 || car==cars-1?26.65:24.45;
+        return type().length;
+    }
+    double carOffset(int car)const{
+        if(!car)return 0.;
+        return length()+.55+(car-1)*(length(1)+.55);
+    }
     double bogieInset()const{
         // Keep the suspension and journal covers clear of long closed skirts.
         if(series==Series::Rapit)return 4.59;
         if(series==Series::Skyliner || series==Series::GSE || series==Series::VSE)return 3.88;
         return conventional()?3.15:4.7;
     }
-    double trainLength()const{return length()*cars+.55*(cars-1);}
+    double trainLength()const{return kodama()?carOffset(cars-1)+length():length()*cars+.55*(cars-1);}
     bool operator==(const Spec&)const=default;
 };
 inline Spec preset(Series id){

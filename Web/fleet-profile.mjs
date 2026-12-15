@@ -5,7 +5,7 @@ import { withGame } from './route-browser.mjs';
 import { conditions } from './weather.js';
 
 const {
-  TRAINS = 'E233,103,N700S,0,E5,E1,300,D51,E956,E6,500,GSE,Stars,M250',
+  TRAINS = 'E233,103,N700S,0,E5,E7,E1,300,D51,E956,E6,500,GSE,Stars,M250',
   FRAMES = '104',
   REPEATS = '1',
   SKY = '0',

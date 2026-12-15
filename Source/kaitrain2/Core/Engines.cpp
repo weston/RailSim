@@ -21,7 +21,7 @@ std::vector<Mechanism> mechanism(const Spec& s,Car role){
     const auto centre=s.steam() && role==Car::Lead?WheelCentre::Spokes:plain?WheelCentre::Plain:WheelCentre::Disc;
     auto axle=[&](double x,double r=.43){list.push_back({Part::Axle,x,r,0,0,centre});};
     if(role!=Car::Lead || !s.locomotive() || s.series==Series::M250){
-        for(double x:axles(s))axle(x);
+        for(double x:axles(s,role))axle(x);
     }else if(s.steam()){
         auto g=steamLayout(s.series);
         for(int i=0;i<g.pilot;i++)axle(g.pilotX(i),g.pilotRadius);

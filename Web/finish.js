@@ -159,7 +159,8 @@ export function rollingStock(renderer, scene) {
       cloth = s.name === 'Fabric' || plum,
       green = cloth && series === 'E235',
       fleck = cloth && series === 'E233',
-      panel = s.name === 'Paint' || s.name === 'Ribbon' || s.name === 'Body';
+      safflower = s.name === 'Safflower',
+      panel = safflower || s.name === 'Paint' || s.name === 'Ribbon' || s.name === 'Body';
     const coating = window ? 0.91 : cloth ? 0 : s.name === 'Zinc' ? 0.13 : steam ? 0.28 : 0.64;
     const m = new T.MeshPhysicalMaterial({
       name: plum ? 'Plum' : s.name,
@@ -179,7 +180,7 @@ export function rollingStock(renderer, scene) {
     if (window) m.forceSinglePass = true;
     // The body, nose and stripes use the same coating, reflections and
     // assembly sweep. Each finish keeps its own colour and metalness.
-    const key = panel ? 'Paint' : green ? 'lime' : fleck ? 'fleck' : s.name;
+    const key = panel && !safflower ? 'Paint' : green ? 'lime' : fleck ? 'fleck' : s.name;
     m.customProgramCacheKey = () => 'car/' + key + (steam ? '/steam' : '');
     m.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, { uLocal: cabin, uReflection: weight, uRaining: wet });
@@ -191,6 +192,20 @@ export function rollingStock(renderer, scene) {
           'varying vec2 vPane;\n' +
           shader.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\nvPane = uv;');
         shader.fragmentShader = 'varying vec2 vPane;uniform float uLamps;\n' + shader.fragmentShader;
+      }
+      if (safflower) {
+        // The brush follows the E3's two ribbons at different rates.
+        // Mirrored tail panels retain the same red-to-yellow transition.
+        shader.uniforms.uGold = { value: new T.Color(0xf69923) };
+        shader.vertexShader =
+          'varying float vGold;\n' +
+          shader.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\nvGold = uv.x;');
+        shader.fragmentShader =
+          'varying float vGold; uniform vec3 uGold;\n' +
+          shader.fragmentShader.replace(
+            '#include <color_fragment>',
+            'diffuseColor.rgb = mix(diffuseColor.rgb, uGold, vGold);\n#include <color_fragment>',
+          );
       }
       if (panel) {
         shader.uniforms.uCoat = coatingPass;
@@ -240,6 +255,9 @@ export function rollingStock(renderer, scene) {
             outgoingLight+=temp*glow*shade*(.156+.55*ceiling);
             diffuseColor.a-=glow*.353;
           }
+          // In the shop, a visitor standing inside sees the studio
+          // through the panes with much less exterior reflection.
+          if(vPane.x<0.) diffuseColor.a*=opacity/.71;
         `
             : `
           float lines=.54+.39*sin(vRail.x*.92)+.067*sin(vRail.x*31.14);
@@ -285,7 +303,7 @@ export function rollingStock(renderer, scene) {
           outgoingLight*=fold*(.786+.89*close*dye);
           outgoingLight+=vec3(.029,.033,.049)*tuft*step(.63,seed)*close;
           `
-              : ''
+                : ''
           }
         `
             : paint) + '\n#include <opaque_fragment>',
@@ -296,17 +314,29 @@ export function rollingStock(renderer, scene) {
 
   function saloon(base, code, length) {
     const floor = base.name === 'Carpet';
+    const kyushu = code === '800' && floor;
+    const river = code === 'E8' && floor;
+    const akita = code === 'E6' && floor;
     const grand = code === '100';
     const city = code === 'E235' || code === 'E233';
     const m = base.clone();
     const offset = code === 'N700S' ? 0.255 : 0;
+    if (kyushu) {
+      m.color.setHex(0xc7b48f);
+      m.roughness = 0.637;
+    }
     if (floor && offset) m.color.setHex(0x65605d);
+    if (river) m.color.setHex(0x914735);
+    if (akita) m.color.setHex(0x423e4e);
+    if (floor && code === 'E3') m.color.setHex(0x865e3f);
     if (floor && city) {
       m.color.setHex(0x676c70);
       m.roughness = 0.41;
       m.metalness = 0.12;
     }
-    m.customProgramCacheKey = () => (floor ? 'aisle' : 'soffit') + (grand ? '/v9' : city ? '/loop' : '');
+    m.customProgramCacheKey = () =>
+      (floor ? 'aisle' : 'soffit') +
+      (kyushu ? '/kyushu' : grand ? '/v9' : city ? '/loop' : river ? '/river' : akita ? '/akita' : '');
     m.onBeforeCompile = (shader) => {
       shader.uniforms.uAisle = { value: offset };
       shader.uniforms.uLength = { value: length };
@@ -334,6 +364,37 @@ export function rollingStock(renderer, scene) {
               : ''
           }
           outgoingLight=(outgoingLight+vec3(.049,.038,.025))*pool*(.26+.91*aisle+.063*fuzzy);
+          ${
+            river
+              ? `
+          // Winding bands inspired by the Mogami River in the aisle.
+          float flow=vLocal.y+.029*sin(vLocal.x*3.183)+.013*sin(vLocal.x*7.76);
+          float trace=flow+.053*sin(vLocal.x*2.213+flow*6.1);
+          float yarn=1.-smoothstep(.002,.036,fwidth(flow));
+          float band=cos(trace*32.6)*.08+.096*cos(trace*137.)*yarn;
+          outgoingLight*=vec3(1.092,.634,.614)*(.899+band+.391*exp(-17.*trace*trace));
+          `
+              : akita
+                ? `
+          float thread=1.-smoothstep(.002,.025,fwidth(vLocal.y));
+          outgoingLight*=.794+.107*thread*cos(vLocal.y*271.);
+          `
+                : ''
+          }
+          ${
+            kyushu
+              ? `
+          // Narrow strips of dark flooring under the seat frames.
+          vec2 tile=vLocal.xy*19.4;
+          vec2 grout=abs(fract(tile)-.5),texel=max(fwidth(tile),vec2(.001));
+          vec2 joint=1.-smoothstep(vec2(.008),texel+.021,grout);
+          vec2 grid=joint*(1.-smoothstep(.1,.49,texel));
+          float line=max(grid.x,grid.y);
+          float edge=smoothstep(.482,.503,d);
+          outgoingLight*=mix(vec3(1.14,1.02,.863),vec3(.217,.142,.121),edge)*(1.-.411*line);
+          `
+              : ''
+          }
           ${
             grand
               ? `

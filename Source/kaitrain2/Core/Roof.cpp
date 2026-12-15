@@ -11,9 +11,14 @@ bool collectorOn(const Spec& s,int i){
     // For two-car models the flat patch behind the leading cab is long
     // enough for the entire rig. Other trains use the intermediate roofs.
     if(s.cars==2)return i==0;
+    // Type 22 at the Tokyo end carried its own PS200 diamond.
+    if(firstHikari(s))return i%2==1;
     if(i==0 || i==s.cars-1)return false;
     if((s.series==Series::E5 || s.series==Series::E956) && s.cars==10)return i==2 || i==6;
     if(yamabiko(s))return i==3 || i==5;
+    if(s.mini())return i==1 || i==(s.series==Series::E3?3:5);
+    if(s.kodama())return i==1 || i==6;
+    if(kagayakiSet(s))return i==2 || i==6;
     if(yamanote(s))return i==2 || i==5 || i==8;
     if(shonan(s))return i==2 || i==6 || i==8;
     if(grandHikariSet(s))return i==3 || i==5 || i==11 || i==13;
@@ -321,7 +326,7 @@ void cityCollectors(Model& m,const Spec& s,int car,bool coach){
     if(coach && standbyArm(s,car))singleArm(m,{-3.411,0,s.roof()+.016},-1,true);
 }
 void roofEquipment(Model& m,const Spec& s,Car role,double h,bool collector,Model* separate,int car){
-    const double length=s.length();
+    const double length=s.length(role==Car::Coach?1:0);
     if(s.series==Series::SevenStars){
         for(int i=0;i<5;i++)airUnit(m,-3.3-3.571*i,h-.093,2.06);
         return;
@@ -343,7 +348,8 @@ void roofEquipment(Model& m,const Spec& s,Car role,double h,bool collector,Model
         return;
     }
     const bool coach=role==Car::Coach;
-    const bool active=overhead(s) && collector && (coach || (role==Car::Lead && s.cars==2));
+    const bool active=overhead(s) && collector &&
+                      (coach || (role==Car::Lead && s.cars==2) || (role==Car::Tail && firstHikari(s)));
     const double edge=coach?.287:s.nose()+.357;
     if(s.series==Series::Doctor){
         if(!coach && !active)inspectionHatches(m,s);
@@ -365,6 +371,24 @@ void roofEquipment(Model& m,const Spec& s,Car role,double h,bool collector,Model
         if(!coach && !active)airUnit(m,-length*.786,h,2.77);
         conduits(m,-edge,-length+.354,h);
     }else if(s.series==Series::Zero){
+        if(!coach){
+            // White swept radio fin immediately behind the cab roof.
+            V foot{-s.nose()-.26,0,h+.024};
+            m.box(Alloy,foot-V{0,0,.008},{.589,.186,.038});
+            auto rim=[&](int side,bool top,bool aft){
+                return foot+V{(top?.038:0.)+(aft?-.249:top?-.026:.251),
+                    side*(top?.016:.046),top?.398:0.};
+            };
+            for(int k:{-1,1}){
+                m.quad(Body,rim(k,false,false),rim(k,false,true),rim(k,true,true),rim(k,true,false));
+                for(double x:{-.227,.213}){
+                    auto base=foot+V{x,k*.069,0.};
+                    m.tube(Iron,base,base+V{0,0,.019},.014,6);
+                }
+            }
+            for(bool end:{false,true})m.quad(Body,rim(-1,false,end),rim(1,false,end),rim(1,true,end),rim(-1,true,end));
+            m.quad(Body,rim(-1,true,false),rim(1,true,false),rim(1,true,true),rim(-1,true,true));
+        }
         // Keep the rear diamond clear of the distributed coolers, even
         // with a longer driving cab or a two-car test formation.
         for(double x=length-6.389;x>edge+1.46;x-=3.463)airUnit(m,-x,h,2.71);
@@ -374,6 +398,14 @@ void roofEquipment(Model& m,const Spec& s,Car role,double h,bool collector,Model
     if(!s.conventional() && !linearSpeedometer(s)){
         Model rig;
         expressCollector(rig,s,h);
+        if((s.tsubame() || s.mini() || s.kodama()) && coach){
+            // Place the heads over the inner bogies of the two collectors.
+            const bool ahead=car!=1;
+            const double d=ahead?-1.:1.;
+            const double center=ahead?-3.68:-length+3.68;
+            arm.mount(rig,{{center+12.879*d,0,0},{d,0,0},{0,d,0},{0,0,1}});
+            return;
+        }
         const double dx=!coach?17.042-length:0.;
         arm.mount(rig,{{dx,0,0}});
         return;

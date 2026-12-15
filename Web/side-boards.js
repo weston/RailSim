@@ -24,6 +24,20 @@ const services = {
   E2: ['やまびこ', 'YAMABIKO', '#385faa'],
 };
 const local = ['普 通', 'LOCAL', '#318954'];
+const n1 = [
+  '21-1',
+  '26-1',
+  '25-9',
+  '26-209',
+  '35-9',
+  '26-210',
+  '15-5',
+  '16-1',
+  '35-2',
+  '26-10',
+  '25-2',
+  '22-1',
+];
 const e01 = [
   'クハE232-3001',
   'モハE232-3401',
@@ -67,6 +81,36 @@ const v9 = [
   '125-3027',
   '122-3009',
 ];
+const u001 = ['821-1', '826-1', '827-1', '827-101', '826-101', '822-101'];
+const kodama = [
+  '521-7009',
+  '526-7025',
+  '527-7017',
+  '528-7009',
+  '525-7018',
+  '526-7209',
+  '527-7709',
+  '522-7009',
+];
+const miniSets = {
+  E3: ['E311-2003', 'E326-2003', 'E329-2003', 'E326-2103', 'E328-2003', 'E325-2003', 'E322-2003'],
+  E6: ['E611-8', 'E628-8', 'E625-8', 'E625-108', 'E627-8', 'E629-8', 'E621-8'],
+  E8: ['E811-7', 'E828-7', 'E825-7', 'E825-107', 'E827-7', 'E829-7', 'E821-7'],
+};
+const f1 = [
+  'E723-1',
+  'E726-101',
+  'E725-1',
+  'E726-201',
+  'E725-101',
+  'E726-301',
+  'E725-401',
+  'E726-401',
+  'E725-201',
+  'E726-501',
+  'E715-1',
+  'E714-1',
+];
 const j70 = [
   'E223-1020',
   'E226-1120',
@@ -96,7 +140,9 @@ const express = {
 };
 
 function atlas(code, destination, cars, origin) {
+  const mini = cars === 7 && miniSets[code];
   const yamabiko = code === 'E2' && cars === j70.length;
+  const kagayaki = code === 'E7' && cars === f1.length;
   const grand = code === '100' && cars === v9.length;
   const loop = code === 'E235' && cars === set47.length;
   const shonan = code === 'E233' && cars === e01.length;
@@ -151,16 +197,22 @@ function atlas(code, destination, cars, origin) {
     g.fillStyle = brass ? '#e9c582' : '#cad1d2';
     g.fillRect(x, y, 120, 120);
     g.fillStyle = paper ? '#f9f4e3' : express[code] ? accent : services[code] ? '#163960' : '#253038';
-    if ((yamabiko && i === 8) || (grand && [6, 8, 9].includes(i)) || (shonan && [3, 4].includes(i)))
+    if (
+      (mini && !i) ||
+      (yamabiko && i === 8) ||
+      (kagayaki && i === 10) ||
+      (grand && [6, 8, 9].includes(i)) ||
+      (shonan && [3, 4].includes(i))
+    )
       g.fillStyle = '#08663d';
     if (grand && i === 7) g.fillStyle = '#8c2738';
     if (loop) g.fillStyle = '#294238';
     g.fillRect(x + 4, y + 4, 112, 112);
     g.fillStyle = paper ? '#101c2b' : brass ? '#fff0be' : '#ffffff';
-    line(i + 1, x + 60, y + 64, 103, 98);
+    line(i + (mini ? 11 : 1), x + 60, y + 64, 103, 98);
   }
   // The remaining area after the tenth number has room for a class sign.
-  if (yamabiko || shonan) {
+  if (yamabiko || kagayaki || shonan || mini) {
     g.fillStyle = '#08663d';
     g.fillRect(274, 318, 362, 96);
     g.fillStyle = '#fff';
@@ -200,6 +252,18 @@ function atlas(code, destination, cars, origin) {
     }
   }
   // Small painted equipment identity below the window line.
+  const rosters = {
+    0: n1,
+    100: v9,
+    500: kodama,
+    800: u001,
+    E2: j70,
+    E7: f1,
+    E235: set47,
+    E233: e01,
+    ...miniSets,
+  };
+  const ids = rosters[code];
   for (let i = 0; i < cars; i++) {
     const x = (i % 8) * 128,
       y = 432 + 40 * Math.floor(i / 8);
@@ -207,14 +271,8 @@ function atlas(code, destination, cars, origin) {
     g.fillRect(x + 1, y + 1, 126, 38);
     g.fillStyle = '#e0e3db';
     const t4 = code === '923' && cars === 7;
-    const number = t4
-      ? 'T4'
-      : yamabiko
-        ? j70[i]
-        : grand
-          ? v9[i]
-          : code + '-' + String(i + 1).padStart(2, '0');
-    line(loop ? set47[i] : shonan ? e01[i] : number, x + 64, y + 21, 26, 116);
+    const fallback = t4 ? 'T4' : code + '-' + String(i + 1).padStart(2, '0');
+    line(ids?.length === cars ? ids[i] : fallback, x + 64, y + 21, 26, 116);
   }
   const map = new T.CanvasTexture(c);
   map.colorSpace = T.SRGBColorSpace;
@@ -235,7 +293,7 @@ export function carriageSigns(parent, coaches, code, destination, disposables, o
   for (const [i, coach] of coaches.entries()) {
     const start = points.length;
     const rear = i === coaches.length - 1;
-    const sign = rear || coach.aftOnly ? -1 : 1;
+    const sign = rear !== !!coach.aftOnly ? -1 : 1;
     const gates = coach.entries ?? coach.singleDoors;
     const first = gates[0];
     function mark(x, z, w, h, [u, v, s, t], screen) {
@@ -291,8 +349,15 @@ export function carriageSigns(parent, coaches, code, destination, disposables, o
         } else {
           mark(x + inward * 2.874, z, 1.204, express[code] ? 0.186 : 0.213, board);
           mark(x + inward * 2.109, z, 0.183, 0.183, tile(i));
-          if (code === 'E2' && coach.aftOnly)
+          if (['E2', 'E7'].includes(code) && coach.aftOnly)
             mark(x + inward * 2.874, 2.762, 0.776, 0.206, [274, 318, 362, 96]);
+          if (!i && coaches.length === 7 && miniSets[code]) {
+            // On G7 the hatch next to the passenger entrance has glass.
+            // Use the painted panel under the first passenger window.
+            const badge = [274, 318, 362, 96];
+            if (code === 'E8') mark(x + inward * 2.524, 1.954, 0.364, 0.126, badge);
+            else mark(x - inward * 0.869, 2.487, 0.364, 0.126, badge);
+          }
         }
       }
     }
