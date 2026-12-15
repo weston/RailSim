@@ -68,7 +68,8 @@ async function inspect({ train, id, reverse, percent, keys, capture }) {
     falls: (type, paint) => type === 'box' && (paint & 255) > 160,
     // Keep the wooded shore behind the torii and the rocky islands
     // under the village and lighthouse while measuring the buildings.
-    greatGate: (type, paint) => type === 'box' || (type === 'drum' && paint.isColor),
+    greatGate: (type) => type === 'box' || type === 'drum',
+    miyajimaFerry: (_, paint) => paint !== 0xd6f4ee,
     iwakuro: (type, paint) =>
       type === 'box' && (paint.isColor || [0xf4f1e5, 0xe1c594, 0x3b4854, 0xab5534, 0x674f3e].includes(paint)),
     nabeshima: (_, paint) => paint.isColor || [0xf4f1e5, 0x3b4854, 0x98aaa3].includes(paint),
@@ -213,7 +214,7 @@ async function approach(page, check, spec, result, metres) {
 // Check the extra views separately so a good score for the brick
 // viaduct, Kurobe bridge or post town cannot conceal a missed sight.
 // Both road traffic and the trolley are measured without their supports.
-const { ROUTES, OUT, DETAILS, APPROACH, RIDGES, MARSH, TRAIN = firstTrain } = process.env;
+const { ROUTES, OUT, DETAILS, APPROACH, RIDGES, MARSH, MIYAJIMA, TRAIN = firstTrain } = process.env;
 const ridges = [
   [18, 'sherpa', 8.4, 78.6],
   [19, 'oyashirazu', 39.49, 52.1],
@@ -223,9 +224,20 @@ const marsh = [
   [50, 'kayanuma', 62.84, 32.95],
   [50, 'feedingGround', 63.1, 33.1],
 ];
-const extra = RIDGES === '1' || MARSH === '1';
+// The ferry passes behind the gate on the way back. Measure the
+// hull and superstructure separately from the gate and the wake.
+const coast = [
+  [35, 'miyajimaFerry', 5.07, 72.08],
+  [35, 'greatGate', 12, 68],
+];
+const selectedViews = [
+  [RIDGES, ridges],
+  [MARSH, marsh],
+  [MIYAJIMA, coast],
+].flatMap(([enabled, rows]) => (enabled === '1' ? rows : []));
+const extra = selectedViews.length > 0;
 if (extra) assert.equal(TRAIN, firstTrain, 'The extra checkpoints use the E233 cab');
-const views = MARSH === '1' ? marsh : extra ? ridges : moments;
+const views = extra ? selectedViews : moments;
 const ids = ROUTES?.split(',').map(Number);
 if (OUT) await mkdir(OUT, { recursive: true });
 await withGame(async (page, check, browser) => {

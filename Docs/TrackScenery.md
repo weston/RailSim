@@ -208,6 +208,28 @@ On the return from Hiroshima, the top of the red gantry and the ribs of a ship c
 
 On Kokura → Hakata, count the three white stoves beside the dark ironwork. The return curve separates their rounded tops from the pale chimney as you come off the river. [Views of Higashida No. 1](https://kitakyu-fc.com/blog/?p=20142) and [a close look at the pipes and valves](https://ogino.c.ooco.jp/gijutu/hgsd.htm) informed the miniature. The [windscreen test](../Web/route-sight-checks.mjs) measures the Akashi towers and the Yahata stoves separately from the roadway and mill. The [clearance check](../Web/route-branch-checks.mjs) measures the furnace, chimney and shed against the siding and pipe rack in both directions.
 
+## A ferry through the gate at Miyajima
+
+On the local line from Hiroshima, look left as the platform ends. A white car ferry with orange shoulders crosses the bay. The track eases right and the red gate stays in the front window before the shrine passes the side window. In Outside, look back from the train at 27% to see both against open water. From Kokura the shrine comes first. Around 72% of the E233 ride the boat crosses the gap between the red pillars in the right half of the windscreen.
+
+[Views from the Sanyo Line](https://allabout.co.jp/gm/gc/63207/) show where the sea opens up after Miyajimaguchi. [Iwakuni’s photographs](https://www.city.iwakuni.lg.jp/site/myiwakuni/26606.html) show the rails against the shore, islands and the factories on the return. The short ride brings the channel much closer. The through-the-gate view borrows the perspective of [the ferry from Miyajimaguchi](https://jr-miyajimaferry.co.jp/point/).
+
+The [Miyajima Tourist Association’s close view](https://www.miyajima.or.jp/sightseeing/ss_ootorii.html) informed the two main trunks, four smaller supports, upswept ridge and framed plaque. [JR West’s ferry photographs](https://jr-miyajimaferry.co.jp/ferry/) show the Misen Maru’s paired loading ramps and open decks. The game builds both with its own instanced shapes. The photographs are references only.
+
+The [water checks](../Web/route-water-checks.mjs) count the six posts at sea level and check their clearance from the sloping bank. The [motion checks](../Web/route-motion-checks.mjs) sample the ferry from both directions, check that its wake stays in line and return to the original spot after a jump forward.
+
+The E233 cab test samples every 20 m from 80 m before to 80 m after each viewing point. It counts the boat without the foam and the gate without the island.
+
+| Sight | Towards Kokura | Towards Hiroshima | Desktop span out / back | Phone span out / back |
+| --- | ---: | ---: | ---: | ---: |
+| Car ferry | 5.07% | 72.08% | 160 / 160 m | 160 / 140 m |
+| Gate | 12% | 68% | 160 / 160 m | 160 / 160 m |
+
+```sh
+MIYAJIMA=1 APPROACH=1 DETAILS=1 node Web/route-sight-checks.mjs
+MIYAJIMA=1 APPROACH=1 DETAILS=1 DEVICE=phone BROWSER=webkit node Web/route-sight-checks.mjs
+```
+
 ## Two kinds of monorail
 
 On Tokyo → Chiba the cars hang from paired runways. On the Hiroshima → Hakata short ride, a four-car monorail rides astride one of two beams. Watch it leave the curved canopy and enter the larger building opposite. On the return trip, look above the approaching Shinkansen.

@@ -1,6 +1,5 @@
 import { lit } from './wayside-light.js';
 import { castle } from './wayside-plaza.js';
-import { gate } from './wayside-historic.js';
 import { crag } from './wayside-land.js';
 import { ship } from './wayside-port.js';
 import { grove } from './wayside-farms.js';
@@ -68,23 +67,46 @@ export function dryDock(p, s, side) {
   ship(f.offset(16, 62 * side, 0, 0.46), false);
 }
 
+const lacquer = lit(red, 0.39, 0xff5614),
+  gold = lit(0xf3bb49, 0.47, 0xffb23c),
+  patina = 0x578880;
+
 export function greatGate(p, s, side) {
-  // The floating O-torii has four auxiliary pillars either side of the
-  // two main trunks. Its separate island is visible through the arch.
-  const f = p.water(s, side * 39, 1.23),
-    scale = 2.63;
-  const lacquer = lit(red, 0.39, 0xff5614);
-  gate(f, scale, lacquer);
+  // Miyajima's two camphor trunks each have a pair of smaller props
+  // fore and aft. All six tide marks share the native sea level.
+  const f = p.water(s, side * 35, 1.23);
   for (const d of [-1, 1]) {
-    f.box(d * 3 * scale, 0, 11.45, 1.82, 15.47, 1.26, lacquer);
-    f.box(d * 3 * scale, 0, 14.49, 1.94, 15.39, 0.92, lacquer);
-    for (const k of [-1, 1]) {
-      f.drum(d * 3 * scale, k * 5.91, 7.34, 0.96, 15.26, lacquer);
-      f.drum(d * 3 * scale, k * 5.91, 15.21, 1.21, 0.46, slate);
+    const x = d * 7;
+    f.drum(x, 0, 10.4, 1.46, 16.42, lacquer);
+    f.drum(x, 0, 0.76, 1.58, 2.89, 0x59362a);
+    f.drum(x, 0, 18.28, 1.76, 0.59, lacquer);
+    f.box(x, 0, 9.31, 1.11, 13.51, 0.88, lacquer);
+    f.box(x, 0, 11.78, 1.22, 13.44, 0.93, lacquer);
+    for (const y of [-5.4, 5.4]) {
+      f.drum(x, y, 7.3, 0.79, 10.22, lacquer);
+      f.drum(x, y, 0.76, 0.86, 2.89, 0x59362a);
+      f.drum(x, y, 12.44, 1.13, 0.52, lacquer);
+      f.drum(x, y, 12.83, 1.42, 0.34, roof);
+      f.box(x, y + Math.sign(y) * 0.84, 10.48, 0.42, 0.32, 1.53, gold);
     }
+    // The dark lintel rises in two stages at each end. A narrow
+    // green edge follows it all the way out to the projecting tips.
+    f.beam(d * 6, 0, 20.38, d * 13, 0, 20.9, 2.63, roof, 1.34);
+    f.beam(d * 13, 0, 20.9, d * 16, 0, 21.52, 2.63, roof, 1.35);
+    f.beam(d * 6, 0, 21.12, d * 13, 0, 21.64, 3.29, patina, 0.39);
+    f.beam(d * 13, 0, 21.64, d * 16.48, 0, 22.36, 3.29, patina, 0.39);
   }
-  f.box(0, 0, 20.18, 2.68, 2.09, 4.27, lit(0xe4ae33, 0.51, 0xffb23c));
-  f.box(0, 0, 20.18, 2.06, 2.17, 3.64, roof);
+  f.box(0, 0, 15.25, 25.3, 1.37, 1.59, lacquer);
+  f.box(0, 0, 19.3, 27.62, 2.16, 1.73, lacquer);
+  f.box(0, 0, 20.38, 12.08, 2.63, 1.34, roof);
+  f.box(0, 0, 21.12, 12.08, 3.29, 0.39, patina);
+  // Frame the plaque with four strips. Overlapping front faces
+  // shimmer when the plaque is only a few pixels across the bay.
+  f.box(0, 0, 16.99, 1.86, 1.78, 2.8, 0x25262a);
+  for (const d of [-1, 1]) {
+    f.box(d * 1.07, 0, 16.99, 0.28, 1.96, 2.8, gold);
+    f.box(0, 0, 16.99 + d * 1.54, 2.42, 1.96, 0.28, gold);
+  }
   crag(p.water(s, side * 184, 0.37), 88, 61, 59);
 }
 export function seaShrine(p, s, side) {

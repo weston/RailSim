@@ -1,4 +1,5 @@
 import { asakura, waterwheels } from './wayside-asakura.js';
+import { miyajimaFerry } from './wayside-misen.js';
 import { gamesanPark } from './wayside-yatsushiro.js';
 import { house, houses } from './wayside-town.js';
 import { fukuyama, fukuyamaKeep, dryDock, greatGate, seaShrine, nunobiki, falls } from './wayside-sanyo.js';
@@ -88,6 +89,7 @@ export const westSights = {
   waterwheels,
   fukuyamaKeep,
   dryDock,
+  miyajimaFerry,
   greatGate,
   seaShrine,
   blastFurnace,

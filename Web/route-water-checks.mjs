@@ -111,6 +111,33 @@ function localTrain(run, course, scenery, at) {
     assert.ok(Math.abs(x - samples[1][i]) < 0.001, 'local changed position on return');
 }
 
+// Count only the posts which break the surface, clear of the sloping
+// bank. The outermost track is on opposite sides of the two runs.
+export function checkGreatGate(group, run, plot, label) {
+  const at = run.scenery.sights.find((site) => site.kind === 'greatGate').at;
+  if (Math.floor(at / 160) !== plot) return;
+  const road = group.userData.road;
+  const water = road[127];
+  assert.ok(Number.isFinite(water), label + ' dry bay');
+  const posts = group.children.find((m) => m.name === 'drum');
+  const matrix = new T.Matrix4(),
+    scale = new T.Vector3();
+  const x = at - 160 * plot;
+  const i = 1 + 6 * Math.round((run.reverse ? 160 - x : x) / 8);
+  let feet = 0;
+  for (let j = 0; j < posts.count; j++) {
+    posts.getMatrixAt(j, matrix);
+    scale.setFromMatrixScale(matrix);
+    const m = matrix.elements;
+    if (Math.abs(m[14] - water) >= scale.z / 2 || scale.x < 0.5) continue;
+    const y = (m[12] - road[i]) * road[i + 3] + (m[13] - road[i + 1]) * road[i + 4];
+    const lateral = run.reverse ? -y : y - 12;
+    assert.ok(lateral - scale.x > 16, label + ' gate runs aground');
+    feet++;
+  }
+  assert.equal(feet, 6, label + ' two main pillars and four auxiliary posts in the water');
+}
+
 // Sample the rendered hull against the actual canal, including on
 // curved approaches. The two banks start 12 and 34 metres from the
 // edge of the reservation. The hull must touch the native waterline.
@@ -157,6 +184,11 @@ export function waterfront(run) {
     }
     for (const [i, site] of scenery.sights.entries()) {
       const cell = profile[Math.floor(site.at / 160)];
+      if (site.kind === 'greatGate') {
+        // The first and last 48 metres of a cove can still be beach.
+        for (const edge of [-64, 64])
+          assert.equal(scenery.sections[Math.floor((site.at + edge) / 160)], 'miyajima');
+      }
       if (site.kind === 'localService') localTrain(run, course, scenery, site.at);
       if (site.kind === 'gorgeBoat' || site.kind === 'vineWalk') {
         // A ravine has a sloping water surface. The adjacent bridge

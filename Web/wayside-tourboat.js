@@ -50,10 +50,14 @@ function hibiscus(f) {
 }
 
 export function lakeCruise(p, s) {
+  sail(p, s, p.water(s, -39, 0.81), hibiscus);
+}
+
+// Keep both wakes in their channels on every ticket. Locating the
+// boat by distance also keeps a resumed crossing in sync.
+export function sail(p, s, anchor, build) {
   const event = p.travel(s);
-  // Keep the entire wake within the open channel between the rafts
-  // on any ticket. Distance also keeps a resumed crossing in sync.
-  p.moving(p.water(s, -39, 0.81), hibiscus, (node, time, f, position = event) => {
+  p.moving(anchor, build, (node, time, f, position = event) => {
     const along = 21 * Math.tanh((position - event + 63) / 142);
     node.position.set(f.x + f.c * along, f.y + f.s * along, f.z + 0.046 * Math.sin(time * 1.58));
   });

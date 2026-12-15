@@ -8,10 +8,12 @@ export const west = {
     meet:[32,'500'],
   },
   35: { // Local Sanyo west. Shore shrine, rocky coves, Ube and the old Kanmon bore.
+    // Turn away from Hiroshima in a shallow arc. The gate stays in
+    // the front window across the bay before the turn to the cape.
     focus:.16,
-    bends:[[11,11,-4],[23,-3,-8],[34,-17,9],[43,8,16],[54,-12,-13],[65,7,6],[75,1,-22],[83,-12,13],[90,1,5]],
+    bends:[[11,-6,-4],[21,-4,-8],[34,-17,9],[43,8,16],[54,-12,-13],[65,7,6],[75,1,-22],[83,-12,13],[90,1,5]],
     places:[[0,'city'],[8,'miyajima'],[29,'headland'],[38,'tunnel'],[46,'lakeside'],[60,'steelPort'],[69,'cut'],[75,'kanmon'],[86,'port'],[94,'town']],
-    sights:[[13,'kobeFerry',1],[22,'greatGate',1],[26,'seaShrine',1],[33,'seaRocks',-1],[49,'pineRock',1],[54,'freighter',1],[65,'furnaces',-1],[72,'boreHood'],[91,'seaCrane',-1]],
+    sights:[[17.5,'miyajimaFerry',1],[22,'greatGate',1],[26,'seaShrine',1],[33,'seaRocks',-1],[49,'pineRock',1],[54,'freighter',1],[65,'furnaces',-1],[72,'boreHood'],[91,'seaCrane',-1]],
   },
   36: { // Yahata. Preserved blast furnace, coal hoppers and the Fukuoka dome.
     focus:.77,

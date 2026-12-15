@@ -16,7 +16,7 @@ import { checkFootprint } from './route-motion-checks.mjs';
 import { checkPlantings } from './route-hillside-checks.mjs';
 import { checkBranches } from './route-branch-checks.mjs';
 import { checkStations } from './route-station-checks.mjs';
-import { waterfront, checkDock, checkContainers } from './route-water-checks.mjs';
+import { waterfront, checkDock, checkContainers, checkGreatGate } from './route-water-checks.mjs';
 import { checkLoop, loopOffset } from './route-loop-checks.mjs';
 import { moments } from './route-sights.mjs';
 import { shots, galleries } from './route-frames.mjs';
@@ -391,6 +391,7 @@ function measure(run) {
     group.userData.road = verge;
     local.add(group, run, chunk, run.reverse);
     if (run.scenery.sections[plotIndex(run, chunk)] === 'dock') checkDock(group, run.reverse, label);
+    if (run.edge === 35) checkGreatGate(group, run, plotIndex(run, chunk), label);
     group.userData.motion?.forEach((move) => move(0));
     instances += inspect(group, chunk, label);
     // Sample articulated scenery through its range of movement. This
