@@ -38,7 +38,15 @@ The next **32 pairs** bring the total to **556 comparisons with main**. Both [ma
 - On the red GSE, the E233 passes the cab with the big wheel behind it. On the way back the wheel is on the other side. Follow the Tama crossing in [Driver](Captures/Track/GSE-Driver.webp) or [Outside](Captures/Track/GSE-Outside.webp).
 - On the white VSE, look for the red bridge at the far end of the tunnel on the return from Shizuoka. In [Driver](Captures/Track/VSE-Driver.webp) the striped beacon comes after the bridge. In [Outside](Captures/Track/VSE-Outside.webp) you can see the curve of the train beside the bay.
 
-**Close views of four repairs** compare revisions of this branch separately.
+The **40 LSE pairs** bring the total to **596 comparisons with main**. The eleven-car train has the same cab on [main at b2b5648](https://github.com/weston/kaitrain2/commit/b2b5648e48160cc984bff649729547b6c89e8235) and [scenery at 7aae997](https://github.com/weston/kaitrain2/commit/7aae997c7fbe242814ee80da52bf72cc9082b9a0). Follow the line in both directions.
+
+- On the way to Akita, find the red nose of the waiting Komachi among the maples. After the second snow shed look for a stone gate in the cedars. [Driver](Captures/Track/LSE-Driver.webp) · [Outside](Captures/Track/LSE-Outside.webp)
+- At Narita a blue-tailed jet descends over the lights. Another aircraft with a red tail waits for passengers beside the station. [Driver](Captures/Track/Narita-Driver.webp) · [Outside](Captures/Track/Narita-Outside.webp)
+- Follow the waterfall past the window divider between the two tunnels at Shin-Kobe. A white train meets you at the platform. [Driver](Captures/Track/Nunobiki-Driver.webp) · [Outside](Captures/Track/Nunobiki-Outside.webp)
+
+**Five close looks** compare revisions of this branch separately.
+
+- Follow the [final approach at Narita](Captures/Track/Narita-Chuo.webp) from the Chuo Rapid in both directions. The jet now takes longer to clear the windscreen on the way back.
 
 - The first three birds pass ahead of the larger flock over Kushiro Marsh. See them through the [GSE](Captures/Track/Cranes-GSE.webp) and [VSE](Captures/Track/Cranes-VSE.webp) windscreens in 12 pairs from moving trains.
 - A [close look at Seto Ohashi](Captures/Track/Seto-Walkway.webp) shows why a small patch at the end of the bridge used to flicker. It compares two revisions of the scenery branch.
@@ -81,7 +89,7 @@ The [five-train cab guide](https://github.com/weston/kaitrain2/blob/110ed664cfb8
 | --- | ---: | ---: | ---: | ---: | --- |
 | [08 Omiya → Sendai](Captures/Routes/08.webp) | [2.88 · 2](Captures/Track/Line-08.webp) | 16 / 11 | 25 / 44 | 25 / 54 | Count both red silo caps on the dairy curve. A cow lifts her head by the calf before the line dips towards the peach rows. |
 | [09 Sendai → Morioka](Captures/Routes/09.webp) | [2.88 · 2](Captures/Track/Line-09.webp) | 7 / 3 | 53 / 62 | 53 / 38 | Beyond the carp streamers, follow the avenue of cherry trees to the riverside festival. Try the lanterns at night. |
-| [10 Morioka → Akita](Captures/Routes/10.webp) | [2.24 · 1](Captures/Track/Line-10.webp) | 22 / 19 | 55.3 / 64.5 | 55 / 34 | The line splits under a snow shed. Pass the red and white Komachi waiting among the maples at Shidonai. Look for the road arch behind it on the return. |
+| [10 Morioka → Akita](Captures/Routes/10.webp) | [2.24 · 1](Captures/Track/Line-10.webp) | 22 / 19 | 55.3 / 64.5 | 55 / 34 | The line splits under a snow shed. Pass the red and white Komachi waiting among the maples at Shidonai. Look for the stone gate under the cedars, then the road arch behind the Komachi on the return. |
 | [11 Morioka → Aomori](Captures/Routes/11.webp) | [2.88 · 2](Captures/Track/Line-11.webp) | 18 / 16 | 78 / 87 | 76 / 14 | After the two tunnels, look for picking ladders, wooden apple boxes and a white farm truck below Hakkoda. |
 | [12 Aomori → Hakodate](Captures/Routes/12.webp) | [2.24 · 2](Captures/Track/Line-12.webp) | 21 / 21 | 28 / 32 | 28 / 28 | Count three rails on one track. Descend from the coastal turbines into Seikan, then climb back towards the fishing shore. |
 | [13 Hakodate → Sapporo](Captures/Routes/13.webp) | [2.88 · 2](Captures/Track/Line-13.webp) | 13 / 11 | 58.9 / 80 | 58 / 20.75 | Wind past the Onuma islets. From Hakodate the portal frames the Muroran furnaces. On the return look for the white bridge beside the blue crane. |

@@ -89,6 +89,19 @@ Look behind the rim of the wheel for the bowed edge of the [sail-shaped hotel](h
 
 The compressed layout brings the waterfront up to the line. The planner reserves the dry plaza first. It adds the dock only if another cell is available and moves it farther down the quay on long approaches, so the return driver can see the wheel. The hull test measures both sides against the curved banks and the water level supplied by the native renderer.
 
+## Landing at Narita
+
+From Chiba, watch for the blue tail crossing the wires. The jet flattens out over the runway while the track curves towards a second aircraft, parked beside the terminal. On the way back, the jet crosses the windscreen while the baggage carts are still in view. Try it from the LSE in [Driver](Captures/Track/Narita-Driver.webp) or [Outside](Captures/Track/Narita-Outside.webp).
+
+The [photos from Sakura-no-Yama](https://www.nrtk.jp/enjoy/shikisaisai/sakura-kan.html) show aircraft low over the approach to Narita. The short ride brings the runway and lights up to the line. The [airliner](../Web/wayside-sky.js) crossing the line has a longer wingspan than the parked one. Its path depends on the train’s distance from the crossing, so loading the same ticket brings it back to the same position.
+
+Watch [six frames from the Chuo Rapid](Captures/Track/Narita-Chuo.webp). The [flight test](../Web/route-flight-checks.mjs) measures how long the moving aircraft stays in the window, including any interruption from a pillar. It takes two exposures every three frames at 60 Hz. Only the moving plane disappears from the second exposure. The values below give the longest continuous stretch in seconds, before and after changing the aircraft and its descent.
+
+| Layout | Chiba → Narita | Narita → Chiba |
+| --- | ---: | ---: |
+| Chromium desktop | 4.55 → 4.65 | 2.25 → 5.35 |
+| WebKit portrait | 2.70 → 2.90 | 3.65 → 3.80 |
+
 ## The islands under Seto Ohashi
 
 Coming from Okayama, first watch for cables fanning out from the towers. The trusses then open to reveal the stepped houses and boats on the right. On the left, a short causeway leads from Yoshima to the white dome of Nabeshima lighthouse. The diagonal braces close in again under the last suspension span. Look through the right-hand openings for the lantern on the way back.
@@ -131,6 +144,8 @@ The [siding](../Source/kaitrain2/Core/RelaySiding.cpp) follows the bend along th
 ## Shin-Kobe between the portals
 
 From Osaka, look right as the station comes into view. The taller stream tumbles down three ledges. From Okayama, the train looks up at the shorter drop across the same footpath. The [Nunobiki walk](https://www.city.kobe.lg.jp/d49614/kuyakusho/chuoku/shoukai/nunoichi/nunobikihiking.html) leads uphill from the station in real life. In this compressed valley, the two [falls and plunge pools](https://www.feel-kobe.jp/en/attractions/detail_1014.html) share a rocky outcrop next to the line.
+
+In the [LSE cab](Captures/Track/Nunobiki-Driver.webp) the window divider passes across the water just after the tunnel. The upper stream now spreads over a broader shelf, with rocks to either side, as in these [photographs from the footpath](https://www.feel-kobe.jp/column/nunobikifalls_morning/). On the way out of Osaka the stretch of consecutive desktop samples that showed the falling water grew from 60 to 120 metres. [Look back from Outside](Captures/Track/Nunobiki-Outside.webp) to see the pool beyond the passing train.
 
 The [windscreen check](../Web/route-sight-checks.mjs) hides only the falling water. The spray, rocks and footbridges remain in view. The [portal check](../Web/route-bore-checks.mjs) also removes the far entrance in a test render, to check that the lining fades at the same distance as its hillside. Only the tunnel enclosing the train or immediately ahead or behind keeps its own dark haze.
 
@@ -211,6 +226,8 @@ The E5 and H5 have side windows high enough to show the sky above the cutting. F
 On Morioka → Akita the single line curves through the mountain and divides under a pitched snow shed. A seven-car Komachi waits on the uphill track at Shidonai. Follow the red arch over the valley, then watch the rails come together beneath the second roof. [A photograph from the 1970s](https://kumanotaira.com/chiisanatabi-2.htm) shows the roof over the points and the long screen beside the railway. [Autumn views of the pass](https://ameblo.jp/tokyo-traing/entry-12091038922.html) show the Komachi on the approach. The short ride brings the bridge and the maples closer together.
 
 The [turnouts](../Source/kaitrain2/Core/LocalLines.cpp) and overhead wire follow the same curve for 120 metres at each end. The waiting train uses the existing E6 model. Both driving ends stay between the points. The leading cab faces Morioka in both directions. The [clearance check](../Web/route-clearance.mjs) follows the diverging line under both [snow sheds](../Web/wayside-shidonai.js). The cab test hides the train and leaves the surrounding trees and track in place.
+
+After the loop, look through the trunks on the left for a stone gate and steps leading into the cedar grove. The [Tohoku Regional Forest Office photographs](https://www.rinya.maff.go.jp/tohoku/introduction/gaiyou_kyoku/annai/midokoro/midokoro_kinpoujinjyanosuginamiki.html) show rows of tall sugi at a shrine in Semboku, a drive from Kakunodate. The condensed ride puts a shorter avenue beside the railway. The [trees](../Web/wayside-sugi.js) share a single trunk and canopy mesh. A gap in the rows opens the view towards the steps. Compare both directions through the [LSE windscreen](Captures/Track/LSE-Driver.webp) or [look back at the loop](Captures/Track/LSE-Outside.webp).
 
 ## North through the farms
 
@@ -384,6 +401,14 @@ for train in GSE VSE; do
   TRAIN="$train" BEFORE_BUILD="$EARLY_FLIGHT" BUILD="$SCENERY_OBS" OUT=BuildLocal/Flights node Web/route-flight-checks.mjs
   TRAIN="$train" BUILD="$SCENERY_OBS" BROWSER=webkit DEVICE=phone node Web/route-flight-checks.mjs
 done
+```
+
+For the eleven-car LSE, build [main at b2b5648](https://github.com/weston/kaitrain2/commit/b2b5648e48160cc984bff649729547b6c89e8235) and [scenery at 7aae997](https://github.com/weston/kaitrain2/commit/7aae997c7fbe242814ee80da52bf72cc9082b9a0). Set `MAIN_LSE` and `SCENERY_LSE` to their staged Web directories. The [LSE comparison](../Web/track-review.mjs) takes 40 pairs with the HUD hidden. Narita uses 2,080 metres, Akita and Shin-Kobe each use 2,240 metres. The return trip visits the same places in reverse order. A few locations have different capture points for each direction so the driver can see the landmark approaching. Each pair keeps the same distance on both builds. To compare the two Narita flights from the Chuo Rapid, set `EARLY_JET` to the staged Web directory from [the previous descent](https://github.com/weston/kaitrain2/commit/0cf91e2f0441bf7477f7d445b0b11a7904ecd1be).
+
+```sh
+OBSERVATION=LSE BEFORE_BUILD="$MAIN_LSE" AFTER_BUILD="$SCENERY_LSE" node Web/track-review.mjs
+AIRPORT=1 BUILD="$SCENERY_LSE" BEFORE_BUILD="$EARLY_JET" OUT=Docs/Captures/Track node Web/route-flight-checks.mjs
+AIRPORT=1 DEVICE=phone BROWSER=webkit BUILD="$SCENERY_LSE" node Web/route-flight-checks.mjs
 ```
 
 To reproduce the [earlier Chuo sheets](https://github.com/weston/kaitrain2/blob/2e8dd835d20de1fc95b93f0e8009594837771964/Docs/TrackChecklist.md#reading-the-sheets) on the 55-train pair, set `CHUO=1` in place of `FLEET=1` and use the two staged Web directories from [Changing trains between rides](#changing-trains-between-rides).

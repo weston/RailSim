@@ -78,7 +78,7 @@ const kofu = [
   [4, 58, 60, 'The tunnel above the vines'],
   [4, 79, 80, 'Between the vineyards and Kofu'],
 ];
-function roundTrip(train, metres, title, points) {
+function roundTrip(train, metres, title, points, name = train) {
   const fromEnd = (p) => Number((100 - p).toFixed(2));
   // All positions in the table are measured from the first station.
   const out = points.map(([id, cab, outside, label]) => [id, cab, outside, label, false]);
@@ -89,7 +89,7 @@ function roundTrip(train, metres, title, points) {
   return [1, 3].map((view) => {
     const camera = view === 1 ? 'Driver' : 'Outside';
     return {
-      name: train + '-' + camera,
+      name: name + '-' + camera,
       title: title + ' · ' + camera,
       rows: [...out, ...back],
       train,
@@ -153,6 +153,20 @@ const akita = roundTrip('LSE', 2240, 'Under the snow sheds at Shidonai', [
   [10, 56, 64.75, 'A Komachi waits in the loop', [66.5, 56.7]],
   [10, 76, 81, 'Cedar grove and stone gate', [80, 75]],
 ]);
+// Run these approaches with the same eleven cars and both cameras.
+// The Outside view looks back along the line from ahead of the cab.
+const approaches = [
+  ...roundTrip('LSE', 2080, 'Across the approach lights at Narita', [
+    [6, 59.75, 72, 'The striped approach lights', [70, 64]],
+    [6, 64, 87, 'Beside the runway', [88.25, 74]],
+    [6, 78, 96, 'An aircraft at the stand', [94, 80]],
+  ], 'Narita'),
+  ...roundTrip('LSE', 2240, 'Between the tunnels at Shin-Kobe', [
+    [48, 26.7, 31, 'The Osaka side', [40, 33.6]],
+    [48, 34, 40, 'Passing below Nunobiki', [45.4, 37]],
+    [48, 38.3, 45.45, 'The far end of the platform', [52.15, 48]],
+  ], 'Nunobiki'),
+];
 const standard = [
   { name: 'E5-Windscreen', title: 'Past the window pillars', rows: pillars, view: 1, sky: 0, train: 'E5' },
   { name: 'E5-Driver', title: 'Longer tickets · Driver', rows: extended, view: 1, sky: 0, train: 'E5' },
@@ -166,7 +180,7 @@ const standard = [
 let sheets = chuoOnly ? chuo : standard;
 if (process.env.FLEET === '1') sheets = [...chuo, ...sleeper];
 if (process.env.OBSERVATION === '1') sheets = raised;
-if (process.env.OBSERVATION === 'LSE') sheets = akita;
+if (process.env.OBSERVATION === 'LSE') sheets = [...akita, ...approaches];
 const file = (sheet, side, index) => FRAMES + '/' + sheet.name + '-' + index + '-' + side + '.jpg';
 await matchedRides(
   sheets.flatMap((sheet) =>
