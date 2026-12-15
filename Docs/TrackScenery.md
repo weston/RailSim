@@ -422,6 +422,12 @@ AIRPORT=1 BUILD="$SCENERY_LSE" BEFORE_BUILD="$EARLY_JET" OUT=Docs/Captures/Track
 AIRPORT=1 DEVICE=phone BROWSER=webkit BUILD="$SCENERY_LSE" node Web/route-flight-checks.mjs
 ```
 
+For the [steam cab comparisons](TrackChecklist.md#the-view-beside-the-boiler), keep the same main build used for the LSE. Set `SCENERY_D51` to the staged Web directory from [scenery at 827dc0d](https://github.com/weston/kaitrain2/commit/827dc0d01978957cdeb9be937c77dabe063b27e1). Matsumoto to Nagano uses a 1,600-metre ticket. The other three journeys use 2,240 metres. The Driver sheets include the lower part of the side window where the rice drying racks pass close to the D51.
+
+```sh
+STEAM=1 BEFORE_BUILD="$MAIN_LSE" AFTER_BUILD="$SCENERY_D51" node Web/track-review.mjs
+```
+
 To reproduce the [earlier Chuo sheets](https://github.com/weston/kaitrain2/blob/2e8dd835d20de1fc95b93f0e8009594837771964/Docs/TrackChecklist.md#reading-the-sheets) on the 55-train pair, set `CHUO=1` in place of `FLEET=1` and use the two staged Web directories from [Changing trains between rides](#changing-trains-between-rides).
 
 For the [five-train cab guide](https://github.com/weston/kaitrain2/blob/110ed664cfb83678a3071c6a91c1818b0c03cef2/Docs/TrackSightlines.csv) on the earlier build, omit `Chuo`, `GSE`, `VSE` and `LSE` from both train lists above. For the [six-train measurements](https://github.com/weston/kaitrain2/blob/9e687cccdb4942b24621f1e2ef95e577f8b22d10/Docs/TrackSightlines.csv), omit `GSE`, `VSE` and `LSE` and use the [build with the revised station signs](https://github.com/weston/kaitrain2/commit/c434f047e30958c2fb4e0869b52fad4569b31d48). For the [eight-train guide](https://github.com/weston/kaitrain2/blob/acf0c26f784c8bbc7b6bc770d95a10fcbcec8fdf/Docs/TrackSightlines.csv), omit `LSE` and use [the build with the GSE and VSE](https://github.com/weston/kaitrain2/commit/98f7e5cdb49ff092a43632754cd2394fe3ed9de9).

@@ -83,8 +83,8 @@ function roundTrip(train, metres, title, points, name = train) {
   // All positions in the table are measured from the first station.
   const out = points.map(([id, cab, outside, label]) => [id, cab, outside, label, false]);
   const back = [...points].reverse().map(([id, cab, outside, label, returning]) => {
-    const [driver, exterior] = returning || [cab, outside];
-    return [id, fromEnd(driver), fromEnd(exterior), label, true];
+    const [driver, exterior, backLabel = label] = returning || [cab, outside];
+    return [id, fromEnd(driver), fromEnd(exterior), backLabel, true];
   });
   return [1, 3].map((view) => {
     const camera = view === 1 ? 'Driver' : 'Outside';
@@ -177,10 +177,36 @@ const standard = [
   { name: 'Crossings-Driver', title: 'Six crossings from the cab', rows: roads, view: 1, sky: 0 },
   { name: 'Crossings-Outside', title: 'The return trip', rows: roads, view: 3, sky: 0, reverse: true },
 ];
+// Keep both the front and side windows beside the boiler in the crop.
+// A return from Kofu frames the cellar where the outward ride saw
+// the portal. Describe each direction from its own side of the cab.
+const steam = [
+  ...roundTrip('D51', 2240, 'Through the pass to Kofu', [
+    [4, 32, 35, 'The cutting on the climb', [59, 32, 'Back through the mountain']],
+    [4, 78, 76, 'Brickwork above the vines', [71, 70, 'Below the cellar']],
+    [4, 81.5, 87, 'The old railway beside the trellis', [84, 79, 'The other side of the vineyard']],
+  ], 'Ohikage'),
+  ...roundTrip('D51', 2240, 'Two gates at Lake Biwa', [
+    [22, 34, 32, 'Out of the hill towards the lake', [26, 26, 'Into the hillside']],
+    [22, 43, 57, 'A gate in the shallows', [53.5, 49.5, 'Shrine steps beside the line']],
+    [22, 53.5, 68, 'Sails beyond the fishing stakes', [58, 42, 'Facing the shore gate']],
+  ], 'Shirahige'),
+  ...roundTrip('D51', 1600, 'The terraces below Obasute', [
+    [24, 33, 38, 'Light at the end of the bore', [33, 38, 'Back into the pass']],
+    [24, 57.5, 66, 'The blue and white local', [57.5, 61.5, 'Rice drying over timber racks']],
+    [24, 61.5, 69, 'The hillside platform', [69, 69, 'A view across the terraces']],
+  ], 'Obasute'),
+  ...roundTrip('D51', 2240, 'From the canal to the Chikugo', [
+    [37, 15.5, 21.25, 'The city gives way to fields', [21, 15, 'Paddies on the edge of town']],
+    [37, 21, 27.4, 'Three wheels lift water', [42, 34, 'Beside the lifting span']],
+    [37, 38, 54, 'The river crossing', [54, 38, 'Steel towers across the fields']],
+  ], 'Asakura'),
+];
 let sheets = chuoOnly ? chuo : standard;
 if (process.env.FLEET === '1') sheets = [...chuo, ...sleeper];
 if (process.env.OBSERVATION === '1') sheets = raised;
 if (process.env.OBSERVATION === 'LSE') sheets = [...akita, ...approaches];
+if (process.env.STEAM === '1') sheets = steam;
 const file = (sheet, side, index) => FRAMES + '/' + sheet.name + '-' + index + '-' + side + '.jpg';
 await matchedRides(
   sheets.flatMap((sheet) =>

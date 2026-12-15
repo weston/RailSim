@@ -38,11 +38,24 @@ The next **32 pairs** bring the total to **556 comparisons with main**. Both [ma
 - On the red GSE, the E233 passes the cab with the big wheel behind it. On the way back the wheel is on the other side. Follow the Tama crossing in [Driver](Captures/Track/GSE-Driver.webp) or [Outside](Captures/Track/GSE-Outside.webp).
 - On the white VSE, look for the red bridge at the far end of the tunnel on the return from Shizuoka. In [Driver](Captures/Track/VSE-Driver.webp) the striped beacon comes after the bridge. In [Outside](Captures/Track/VSE-Outside.webp) you can see the curve of the train beside the bay.
 
-The **40 LSE pairs** bring the total to **596 comparisons with main**. The eleven-car train has the same cab on [main at b2b5648](https://github.com/weston/kaitrain2/commit/b2b5648e48160cc984bff649729547b6c89e8235) and [scenery at 7aae997](https://github.com/weston/kaitrain2/commit/7aae997c7fbe242814ee80da52bf72cc9082b9a0). Follow the line in both directions.
+The **40 LSE pairs** cover three more round trips. The eleven-car train has the same cab on [main at b2b5648](https://github.com/weston/kaitrain2/commit/b2b5648e48160cc984bff649729547b6c89e8235) and [scenery at 7aae997](https://github.com/weston/kaitrain2/commit/7aae997c7fbe242814ee80da52bf72cc9082b9a0). Follow the line in both directions.
 
 - On the way to Akita, find the red nose of the waiting Komachi among the maples. After the second snow shed look for a stone gate in the cedars. [Driver](Captures/Track/LSE-Driver.webp) · [Outside](Captures/Track/LSE-Outside.webp)
 - At Narita a blue-tailed jet descends over the lights. Another aircraft with a red tail waits for passengers beside the station. [Driver](Captures/Track/Narita-Driver.webp) · [Outside](Captures/Track/Narita-Outside.webp)
 - Follow the waterfall past the window divider between the two tunnels at Shin-Kobe. A white train meets you at the platform. [Driver](Captures/Track/Nunobiki-Driver.webp) · [Outside](Captures/Track/Nunobiki-Outside.webp)
+
+### The view beside the boiler
+
+The D51 adds **48 pairs**, bringing the total to **644 comparisons with main**. Each row has the same train, ticket length, direction, position and daylight on [main at b2b5648](https://github.com/weston/kaitrain2/commit/b2b5648e48160cc984bff649729547b6c89e8235) and [scenery at 827dc0d](https://github.com/weston/kaitrain2/commit/827dc0d01978957cdeb9be937c77dabe063b27e1). The HUD stays hidden. Look out through both windows beside the boiler.
+
+| D51 round trip | From the left side of the cab | Three views in each direction |
+| --- | --- | --- |
+| Tokyo → Kofu | Look past the left cab post for the disused tunnel. On the way back the winery fills the side window. | [Driver](Captures/Track/Ohikage-Driver.webp) · [Outside](Captures/Track/Ohikage-Outside.webp) |
+| Tsuruga → Kyoto | Match the gate in Lake Biwa to the gates and steps on the shore. | [Driver](Captures/Track/Shirahige-Driver.webp) · [Outside](Captures/Track/Shirahige-Outside.webp) |
+| Matsumoto → Nagano | A blue and white local waits on the hillside. On the return, bundles of rice hang over the terraces. | [Driver](Captures/Track/Obasute-Driver.webp) · [Outside](Captures/Track/Obasute-Outside.webp) |
+| Hakata → Kumamoto | Count the three wheels that lift water into the fields, then find the red towers of the Chikugo lift bridge. | [Driver](Captures/Track/Asakura-Driver.webp) · [Outside](Captures/Track/Asakura-Outside.webp) |
+
+### Comparing revisions
 
 **Five close looks** compare revisions of this branch separately.
 

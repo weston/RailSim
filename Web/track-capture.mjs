@@ -45,10 +45,12 @@ export async function comparisonSheet({ cards, title, view, light, train }) {
     GSE: [104, 43, 1072],
     VSE: [269, 51, 992],
     LSE: [120, 65, 1040],
+    D51: [0, 86, 812],
   };
   const [left, top, width] = windows[train] ?? [392, 100, 880];
   const w = cab ? 880 : 800,
-    h = cab ? 316 : 450,
+    // The steam cab looks down through an open side window as well.
+    h = cab ? (train === 'D51' ? 424 : 316) : 450,
     pad = 24,
     step = h + 71;
   c.width = 2 * w + 3 * pad;
