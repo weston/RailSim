@@ -43,6 +43,12 @@ Mapzen. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Adminis
 
 kaitrain2 quantizes the heights, groups sea samples and estimates structure types for gameplay. Mapzen and the source agencies have no role in those estimates.
 
+## Keisei AE Skyliner
+
+[Keisei’s AE booklet](https://www.keisei.co.jp/keisei/keisei_museum/pictbook/g_ae.pdf) illustrates the service counter and the cab and gives dimensioned drawings of both sides of the formation on pages 12–14. The [Keisei museum](https://www.keisei.co.jp/keisei/keisei_museum/pictbook/), [Nippon Sharyo](https://www.n-sharyo.co.jp/business/tetsudo/pages/keisae200.htm), [seating plan](https://yamatyuu.net/other/train/keiseiAE/index.html) and [SS170M and SS170T reference](https://rail.hobidas.com/library/7633/) informed the speed, seating and running gear. See also the [front of AE1-8](https://commons.wikimedia.org/wiki/File:Keisei_AE_series_(2009)_AE1-8_front_mask2.jpg) and [seat profile](https://commons.wikimedia.org/wiki/File:Keisei_AE_series_(2009)_seat.jpg).
+
+AE01 has 19.25 m cab cars and 18.5 m centre cars joined at half-metre intervals. The model uses a 12.5 m bogie spacing and 1.05 m seating pitch. Fittings, glass, body contours and the fabric and carpet patterns are original approximations. The shop adds an interactive version of the drinks machine with original fictional refreshments and synthesised sounds. No drawings, labels, photos or audio from the references are bundled.
+
 ## JR East E259 Narita Express
 
 The train wears the black front and red shoulders from before [JR East's 2023 change of livery](https://www.jreast.co.jp/press/2022/20230324_ho05.pdf). The split door, angled lookout, 11 platform entrances on each side, underfloor units and roof equipment follow [RailFile's Ne008 photographs](https://railfile.jp/east/formation/2022/07/e259_ne008b.html). The 2.1 m wheelbase and wheel diameter follow the [DT77 and TR262 bogie reference](https://rail.hobidas.com/library/7628/). See [JR East's seating information](https://www.jreast.co.jp/train/express/nex.html), [the interior photos](https://sonicrailgarden.sakura.ne.jp/seat_e259.html) and [seat maps](https://sonicrailgarden.sakura.ne.jp/seat_e259seatmap.html) for the distribution of 262 standard seats and 28 Green Car places.

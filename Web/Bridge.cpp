@@ -15,6 +15,7 @@
 #include "Shima.h"
 #include "Hinotori.h"
 #include "Narita.h"
+#include "Skyliner.h"
 #include "Jacobs.h"
 #include "Tsubame.h"
 #include "Play.h"
@@ -825,6 +826,21 @@ val formation(const Spec& s,Assembly& train,Stage stage){
                 val::global("Object").call<val>("assign",car,layout.green?first:ordinary);
                 car.set("style",layout.green?0:1);
             }
+        }
+    }
+    if(s.skyliner()){
+        const auto seat=mesh(ae::chair(),true);
+        for(int i=0;i<count;i++){
+            auto car=cars[i];
+            const auto p=ae::plan(i);
+            car.set("span",s.length(i));
+            car.set("offset",s.carOffset(i));
+            car.set("start",p.first);
+            car.set("rows",p.rows);
+            car.set("pitch",ae::pitch);
+            car.set("style",0);
+            car.set("chair",seat);
+            if(shop && i==3)car.set("vending",val(-s.carOffset(i)-ae::service));
         }
     }
     if(s.narita()){

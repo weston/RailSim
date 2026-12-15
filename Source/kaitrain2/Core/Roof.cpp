@@ -6,6 +6,7 @@
 #include "Lse.h"
 #include "Shima.h"
 #include "Hinotori.h"
+#include "Skyliner.h"
 #include "Kintetsu.h"
 #include "PS208.h"
 
@@ -21,7 +22,7 @@ bool collectorOn(const Spec& s,int i){
     // enough for the entire rig. Other trains use the intermediate roofs.
     if(s.cars==2)return i==0;
     // Type 22 at the Tokyo end carried its own PS200 diamond.
-    if(firstHikari(s))return i%2==1;
+    if(firstHikari(s) || s.skyliner())return i%2==1;
     if(s.seto() || s.narita())return i==2 || i==4;
     if(s.gse())return i==1 || i==3 || i==5;
     if(s.lse())return lse::collector(i);
@@ -449,6 +450,14 @@ void roofEquipment(Model& m,const Spec& s,Car role,double h,bool collector,Model
         odakyu::roof(m,s,car);
         if(collector && car%2==1)
             singleArm(separate?*separate:m,{car==5?2.61-s.length(car):-2.61,0,h+.052},car==5?1:-1,false);
+        return;
+    }
+    if(s.skyliner()){
+        ae::roof(m,car);
+        if(collector && collectorOn(s,car)){
+            const bool rear=car==7;
+            singleArm(separate?*separate:m,{rear?2.552-s.length(car):-2.552,0,h+.057},rear?1:-1,false);
+        }
         return;
     }
     if(s.narita()){

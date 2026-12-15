@@ -1803,7 +1803,7 @@ static void checkRoofGear(){
                 auto role=roleOf(s,car);
                 bool active=collectorOn(s,car);
                 if(active)live.insert(car+1);
-                if(count>2)assert(!active || role==Car::Coach || ((firstHikari(s) || ls01(s)) && role==Car::Tail));
+                if(count>2)assert(!active || role==Car::Coach || ((firstHikari(s) || ls01(s) || s.skyliner()) && role==Car::Tail));
                 const double h=shellHeight(s,role,car);
                 Model roof;
                 roofEquipment(roof,s,role,h,active,nullptr,car);
@@ -1832,6 +1832,7 @@ static void checkRoofGear(){
             if(s.shima())assert(live==std::set<int>({2,4,5}));
             if(s.hinotori())assert(live==std::set<int>({2,3,5,7}));
             if(s.narita())assert(live==std::set<int>({3,5}));
+            if(s.skyliner())assert(live==std::set<int>({2,4,6,8}));
             if(s.gse())assert(live==std::set<int>({2,4,6}));
             if(s.vse())assert(live==std::set<int>({3,8}));
             if(s.lse())assert(live==std::set<int>({2,5,7,10}));

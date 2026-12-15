@@ -5,6 +5,7 @@
 #include "Shima.h"
 #include "Hinotori.h"
 #include "Narita.h"
+#include "Skyliner.h"
 
 namespace rail::express {
 using enum Series;
@@ -68,6 +69,7 @@ V Hull::point(double y,double z,double raise)const{
             break;
         }
         case Skyliner:
+            if(s.skyliner())return ae::point(y,z,raise);
             x=.153*cheek+.083*y*y+.706*arc(y,1.24)+.491*length*ease((z-1.316)/2.751)
                 +.844*ease((cheek-.972)/.678)*ease((z-.951)/1.687)+.033*lip;
             break;
@@ -400,7 +402,7 @@ WiperSweep expressGlass(const Spec& s){
                                            :WiperSweep{3.186,3.902,.475,true,.643};
         case Series::Rapit:return s.kansai()?WiperSweep{2.468,3.244,.466,true,.636}
                                                :WiperSweep{2.566,3.384,.449,true,.604};
-        case Series::Skyliner:return {2.495,3.368,.461,true,.619};
+        case Series::Skyliner:return s.skyliner()?WiperSweep{2.468,3.204,.535,true,.685}:WiperSweep{2.495,3.368,.461,true,.619};
         case Series::Saphir:return {2.482,3.662,.49,true,.632};
         case Series::Laview:return {2.161,3.221,.451,true,.627};
         case Series::GSE:return s.gse()?WiperSweep{3.608,3.872,.952,false}
@@ -420,6 +422,7 @@ WiperSweep expressGlass(const Spec& s){
 void expressFront(Model& m,const Spec& s,bool rear){
     express::Hull h(s);
     if(s.narita())narita::cab(m,s,rear);
+    else if(s.skyliner())ae::cab(m,s,rear);
     else if(s.shima())shima::cab(m,s,rear);
     else if(s.hinotori())hino::cab(m,s,rear);
     else if(s.gse())odakyu::cab(m,s,rear);

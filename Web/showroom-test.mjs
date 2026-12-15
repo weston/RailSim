@@ -127,12 +127,29 @@ export async function showroomTest(browser, url, engine) {
             slides: [],
             loungeSeats: [],
             bags: [],
+            flavors: [],
             signs: [],
             lockers: new Set(),
             lids: 0,
             lidsOpen: 0,
           };
           scene.traverse((o) => {
+            if (
+              o.visible &&
+              o.parent?.visible &&
+              (o.name.startsWith('Dispensed ') || o.name.startsWith('Drink key '))
+            ) {
+              const point = o.position.clone().project(camera);
+              const box = renderer.domElement.getBoundingClientRect();
+              const location = {
+                x: box.left + box.width * (1 + point.x) * 0.5,
+                y: box.top + box.height * (1 - point.y) * 0.5,
+                flavor: o.name.split(' ').at(-1),
+                height: o.position.y,
+              };
+              if (o.name.startsWith('Drink key ')) window.frameCheck.flavors.push(location);
+              else window.frameCheck.can = location;
+            }
             if (o.visible && o.name.startsWith('Airport suitcase ')) {
               const point = o.position.clone();
               point.y += 0.338;
@@ -877,6 +894,44 @@ export async function showroomTest(browser, url, engine) {
     await action('rear');
     await action('tour');
     assert.match(await p.locator('.rr-caption span').textContent(), /Premium.*8/);
+    await action('close');
+    await closed();
+    await p.setViewportSize({ width: 390, height: 844 });
+    await tap('look:AE');
+    await ready();
+    await action('tour');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 1 of 10');
+    const dispenser = p.locator('[data-model=drinks]');
+    await action('drinks');
+    await p.waitForFunction(() => window.frameCheck.flavors.length === 3);
+    assert.match(await p.locator('.rr-caption span').textContent(), /Drinks.*4/);
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Orange');
+    const flavors = ['Orange', 'Melon', 'Soda'];
+    for (const [i, size] of [
+      [0, [390, 844]],
+      [1, [568, 320]],
+      [2, [320, 568]],
+    ]) {
+      await fits(...size);
+      const { x, y } = (await sample()).flavors[i];
+      await p.touchscreen.tap(x, y);
+      await p.waitForFunction((name) => window.frameCheck.can?.flavor === name, flavors[i]);
+      assert.equal(await slider.getAttribute('aria-valuetext'), flavors[i]);
+      assert.equal(await dispenser.getAttribute('aria-label'), 'Take can');
+      const can = (await sample()).can;
+      assert.ok(Math.abs(can.height - 1.593) < 0.001);
+      await p.touchscreen.tap(can.x, can.y);
+      await p.waitForFunction(() => !window.frameCheck.can);
+      assert.equal(await dispenser.getAttribute('aria-label'), 'Get ' + flavors[i].toLowerCase());
+    }
+    await action('drinks');
+    await p.waitForFunction(() => window.frameCheck.can?.flavor === 'Soda');
+    await action('tour');
+    await p.waitForFunction(() => !window.frameCheck.can && !window.frameCheck.flavors.length);
+    await slider.fill('562');
+    await action('tour');
+    assert.match(await p.locator('.rr-caption span').textContent(), /Inside.*5/);
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 1 of 11');
     await action('close');
     await closed();
     await p.setViewportSize({ width: 390, height: 844 });

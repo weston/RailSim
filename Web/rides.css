@@ -2548,6 +2548,10 @@
 .has-bags .rr-find-car::before {
   background: linear-gradient(to right, #ff634e 0 32.7%, transparent 32.7% 33.33%, #16b5b2 33.33% 66%, transparent 66% 66.66%, #ffbf29 66.66%);
 }
+.has-drinks .rr-find-car::before {
+  background: linear-gradient(to right, #ffac21 0 32.7%, transparent 32.7% 33.33%, #74ce46 33.33% 66%, transparent 66% 66.66%, #67bcff 66.66%);
+}
+.has-drinks .rr-find-car::after,
 .has-bags .rr-find-car::after {
   background: none;
   outline: 2px solid white;

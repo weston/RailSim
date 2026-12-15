@@ -96,6 +96,7 @@ export function weave(s, series) {
   const rapid = series === 'Chuo';
   const lounge = series === 'GSE' && green;
   const airport = series === 'E259';
+  const cobalt = series === 'AE' && s.name === 'SandWeave';
   const seatCheck = airport && s.name === 'CharcoalWeave';
   const floorCheck = airport && s.name === 'SandWeave';
   const checkedFloor = series === 'K80000' && s.name === 'PlumWeave';
@@ -107,6 +108,7 @@ export function weave(s, series) {
   const floor = supreme && s.name === 'SandWeave';
   const diamond = (hayabusa || supreme) && s.name === 'CocoaWeave';
   cloth.customProgramCacheKey = () =>
+    (cobalt ? 'AE01/tiles/' : '') +
     (seatCheck ? 'Ne008/seat/' : floorCheck ? 'Ne008/floor/' : '') +
     (checkedFloor
       ? 'HV51/'
@@ -149,8 +151,19 @@ export function weave(s, series) {
         );
       shader.fragmentShader = 'varying float vRepeat;\n' + shader.fragmentShader;
     }
-    const paint =
-      seatCheck || floorCheck
+    const paint = cobalt
+      ? `
+      // Blue pixels fade to dark, both along and across the aisle.
+      vec2 cell=vTuft.xy*vec2(69.,68.);
+      vec2 tile=floor(cell);
+      float value=fract(52.982*(fract(dot(tile,vec2(.0671,.00584)))));
+      float stripe=.5+.5*cos(tile.x*.094+tile.y*.016);
+      float strength=value*.78+stripe*.62;
+      float scale=1.-smoothstep(.36,1.16,length(fwidth(cell)));
+      diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.006,.011,.046),vec3(.019,.147,.552),
+        smoothstep(.49,1.29,strength)),scale);
+    `
+      : seatCheck || floorCheck
         ? `
       // Broad checks in the aisle, silver threads in the moquette.
       vec2 cell=${floorCheck ? 'vTuft.xy*vec2(7.1,6.1)' : 'vec2(vTuft.y,vTuft.z+vTuft.x*.91)*vec2(21.,24.)'};
@@ -301,6 +314,7 @@ export function weave(s, series) {
 // the window. Keep the seat's colours, shape and exact transform,
 // but draw an entire car's seats as a single instanced mesh.
 const fabrics = {
+  AE: [['IndigoWeave', 'Silver', 'RiverWeave']],
   E259: [
     ['CocoaWeave', 'Console', 'PlumWeave'],
     ['CharcoalWeave', 'Console', 'PlumWeave'],

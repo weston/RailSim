@@ -9,7 +9,7 @@ export function naritaTour(cars) {
     label: 'Move along the Narita Express',
     unit: 'Row',
     luggage,
-    packed: [false, false, false],
+    choices: [false, false, false],
     motion: {
       id: 'bags',
       icon: 'bags',
@@ -141,7 +141,7 @@ export function suitcaseService(scene, trash, tour) {
   function move(current, motion) {
     for (const [i, { bag, pull, d, h }] of luggage.entries()) {
       // Finish stowing the previous bag before starting a new one.
-      const t = i === current ? motion : Number(tour.packed[i]);
+      const t = i === current ? motion : Number(tour.choices[i]);
       bag.visible = i === current || t > 0;
       if (!bag.visible) continue;
       // Retract, lift, line up in the aisle, push back and set down.

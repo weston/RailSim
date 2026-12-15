@@ -24,7 +24,7 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 * On the [Odakyu GSE](#two-views-from-the-front), try **Front row → Ladder** to see how the driver gets upstairs.
 * On the white [Odakyu VSE](#turn-the-observation-seats), try **Front row → Turn seats**. Then tap **Outside → Café** to see where the tea comes from.
 * On the orange [Odakyu LSE](#roll-the-service-sign), try **Sign → Next sign**. Can you find Enoshima?
-* On the [Narita Express](#pack-for-the-airport) try **Bags**. Can you fit all three on the shelf?
+* Try the two airport trains. [Pack your bags](#pack-for-the-airport) on the Narita Express or [choose a drink](#choose-a-drink) on the Skyliner.
 * Visit the red [Hinotori](#a-seat-that-slides-forward) and watch the seats slide as you tap **Premium → Recline**.
 * On the blue and white [Kintetsu Shimakaze](#dessert-with-a-sea-view), tap **Café → Dessert**. Can you find the ship at night?
 * On the [Nankai Rapi:t](#pack-for-the-airport), choose **Super Seat → Open bins** and look for a suitcase with a red tag.
@@ -63,6 +63,16 @@ Open **Train shop → D51 → 3D → Pistons**. Drag the slider to **0°** and t
 **Play** turns the wheels slowly. Pinch out to see the piston rings or pinch in until you can follow the rod all the way to the second driving axle. Turn the engine around to see why the two sides move a quarter turn apart. Tap **Wheels** to put the covers back on.
 
 The [cylinder dimensions](../Art/SOURCES.md#steam-motion) differ across the fleet. On a D51, C62 or C57 the piston travels 660 mm. The other four engines have a 610 mm stroke. The simulated mechanism uses a fixed setting for steam admission. The cutaway shows the moving steel parts and omits steam flow.
+
+### Choose a drink
+
+Choose **Train shop → AE Skyliner → 3D → Drinks**. In car 4, tap an orange, melon or soda can. Listen for the chime and watch the tray. Tap the can to pick it up. You can also slide to a colour and use the button at the top. Everything in the preview is free.
+
+| A seat on the Skyliner | The service corner in car 4 |
+| --- | --- |
+| ![Silver grab loops beside the blue headrests](Captures/Fleet/Skyliner-aisle.jpg) | ![The drinks machine with a can in the tray](Captures/Fleet/Skyliner-drinks.jpg) |
+
+The [eight-car AE01](../Art/SOURCES.md#keisei-ae-skyliner) has 398 seats. It can reach 160 km/h. Turn around in the service corner to find three round windows. On the outside, look for the four centre lamps, the different door positions on the two driving cars and the pantographs on every even-numbered car.
 
 ### Pack for the airport
 
@@ -576,7 +586,7 @@ The [Tokyo Metro design notes](https://www.tokyometro.jp/corporate/enterprise/pa
 | 36 | [Kintetsu 50000 Shimakaze](../Art/Fleet/K50000.jpg) | SV01 with raised observation seats, a [two-level café](#dessert-with-a-sea-view), private rooms and three salons |
 | 37 | [Tobu N100 Spacia X](../Art/Fleet/N100.jpg) | Tapered windshield and hexagonal side windows |
 | 38 | [Seibu 001 Laview](../Art/Fleet/001.jpg) | Silver rounded face, tall windows and yellow upholstery |
-| 39 | [Keisei AE Skyliner](../Art/Fleet/AE.jpg) | Indigo arrowhead around four center lamps |
+| 39 | [Keisei AE Skyliner](../Art/Fleet/AE.jpg) | Eight-car AE01 with four central lamps, 398 seats and a [working drinks machine](#choose-a-drink) |
 | 40 | [JR E261 Saphir Odoriko](../Art/Fleet/E261.jpg) | White windscreen surround, low lamp clusters and turquoise belt |
 | 57 | [Odakyu 7000 Romancecar LSE](../Art/Fleet/LSE.jpg) | Vermilion 7004, eleven cars, two observation lounges and a [rolling service sign](#roll-the-service-sign) |
 

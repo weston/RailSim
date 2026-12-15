@@ -386,6 +386,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
             'K50000',
             'K80000',
             'E259',
+            'AE',
           ].includes(entry.code)
         )
           mat.color.setHex(s.rgb);

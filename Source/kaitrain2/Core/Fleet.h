@@ -153,6 +153,7 @@ struct Spec {
     bool classic()const{return series==Series::Zero || series==Series::Bullet200;}
     bool scenic()const{return (series>=Series::Rapit && series<=Series::Mizukaze && !locomotive()) || series==Series::LSE;}
     int minNose()const{
+        if(skyliner())return 338;
         if(narita())return 241;
         if(hinotori())return 366;
         if(shima())return 290;
@@ -165,6 +166,7 @@ struct Spec {
         return scenic()?250:conventional()?220:classic()?435:600;
     }
     int maxNose()const{
+        if(skyliner())return 365;
         if(narita())return 271;
         if(hinotori())return 396;
         if(shima())return 323;
@@ -207,13 +209,15 @@ struct Spec {
     bool hinotori()const{return series==Series::Hinotori && cars==8;}
     bool kintetsu()const{return shima() || hinotori();}
     bool narita()const{return series==Series::E259 && cars==6;}
+    bool skyliner()const{return series==Series::Skyliner && cars==8;}
     // Each coach has its own floor plan, boarding position and equipment.
-    bool fittedExpress()const{return kansai() || gse() || articulated() || kintetsu() || narita();}
+    bool fittedExpress()const{return kansai() || gse() || articulated() || kintetsu() || narita() || skyliner();}
     bool takasaki()const{return series==Series::Gunma && cars==7;}
     bool mini()const{return cars==7 && (series==Series::E3 || series==Series::E6 || series==Series::E8);}
     bool rearBoarding()const{return tsubame() || set500() || (mini() && series!=Series::E8);}
     // The Seto's single passenger entrance is well behind the raised cab.
     double door()const{
+        if(skyliner())return -5.97;
         if(narita())return -3.782;
         if(hinotori())return -length()+3.532;
         if(shima())return -length()+2.854;
@@ -226,6 +230,7 @@ struct Spec {
         return rearBoarding()?-length()+1.48:-nose()-1.6;
     }
     double cabRise()const{
+        if(skyliner())return -.386;
         if(narita())return .447;
         if(kintetsu())return -.186;
         if(lse())return .548;
@@ -248,6 +253,7 @@ struct Spec {
     }
     double rearNose()const{return rearNoseCm()*.01;}
     double roof()const{
+        if(skyliner())return 3.64;
         if(narita())return 4.0525;
         if(hinotori())return 4.135;
         if(shima())return 4.15;
@@ -258,10 +264,11 @@ struct Spec {
         if(series==Series::MaxE4)return 4.37;
         return 3.81+cabRise();
     }
-    double halfWidth()const{return narita()?1.473:seto()?1.4675:type().halfWidth;}
+    double halfWidth()const{return skyliner()?1.38:narita()?1.473:seto()?1.4675:type().halfWidth;}
     // A body stops at the gangway. The LSE uses a 400 mm joint.
-    double gap()const{return lse()?.4:hinotori() || narita()?.5:.55;}
+    double gap()const{return lse()?.4:hinotori() || narita() || skyliner()?.5:.55;}
     double length(int car=0)const{
+        if(skyliner())return car==0 || car==7?19.25:18.5;
         if(narita())return car==0 || car==5?21.:20.;
         if(hinotori())return car==0 || car==7?21.35:20.;
         if(shima())return car==0 || car==5?21.325:19.95;
@@ -281,6 +288,7 @@ struct Spec {
         return length()+gap()+(car-1)*(length(1)+gap());
     }
     double bogieInset()const{
+        if(skyliner())return 3.75;
         if(narita())return 3.925;
         if(kintetsu())return 4.35;
         if(lse())return 3.79;
@@ -294,6 +302,7 @@ struct Spec {
     // The airport express has more overhang under its visor than at
     // the gangway. Work in the finished car's direction at both ends.
     double truckInset(int car,bool back)const{
+        if(skyliner())return car==(back?7:0)?bogieInset():3.;
         if(narita())return car==(back?5:0)?bogieInset():2.925;
         if(kintetsu())return car==(back?cars-1:0)?bogieInset():hinotori()?3.:2.975;
         // A shared truck sits midway through the gap, beyond the shell.
@@ -335,6 +344,7 @@ inline Spec ridePreset(Series id){
         case Series::Shimakaze:train.noseCm=304;train.cars=6;break;
         case Series::Hinotori:train.noseCm=381;train.cars=8;break;
         case Series::E259:train.noseCm=253;train.cars=6;break;
+        case Series::Skyliner:train.noseCm=349;train.cars=8;break;
         case Series::E3: case Series::E6: case Series::E8: case Series::Doctor:
         case Series::Gunma:train.cars=7;break;
         case Series::Kamome: case Series::Bullet800:train.cars=6;break;

@@ -224,7 +224,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         inside,
         touring: selection === 'tour' || selection === 'meter',
         room: selection === 'tour' && tour.rooms ? aisle.stop : null,
-        lounge: selection === 'tour' && (tour.panorama || tour.luggage) ? aisle : null,
+        lounge: selection === 'tour' && (tour.panorama || tour.choices) ? aisle : null,
         doorway,
         recess: selection === 'tour' && aisle.recess ? aisle.curve : 0,
         aisleTurn: selection === 'tour' ? (aisle.curve ?? 0) : 0,
@@ -368,6 +368,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       frame.classList.toggle('joining', id === 'join');
       frame.classList.toggle('in-tour', touring || meter);
       frame.classList.toggle('has-bags', touring && aisle.mode === 'bags');
+      frame.classList.toggle('has-drinks', touring && aisle.mode === 'drinks');
       if (arms.length) {
         arm = id === 'roof' && arms.find((item) => item.car === stage.carAt(view.x));
         frame.classList.toggle('has-arm', !!arm);
@@ -422,7 +423,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
           }
           if (seats.shortcut && (!touring || !aisle.hasMotion)) {
             jump.removeAttribute('aria-pressed');
-            jump.innerHTML = icon(tour.luggage ? 'bags' : 'coach') + seats.shortcut;
+            jump.innerHTML = icon(tour.choices ? seats.icon : 'coach') + seats.shortcut;
             jump.setAttribute('aria-label', seats.shortcut);
           } else updateMotion();
         }
@@ -621,9 +622,10 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       }
       const count = aisle.count ?? tour.count;
       const row = aisle.lateral ? Math.round((count - 1) * t) : Math.min(count - 1, Math.floor(count * t));
-      if (aisle.mode === 'bags' && aisle.bag !== row) {
-        aisle.bag = row;
-        moved = tour.packed[row];
+      if (tour.choices && aisle.hasMotion && aisle.item !== row) {
+        aisle.item = row;
+        if (tour.vending) tour.choices.fill(false);
+        moved = tour.choices[row];
         motion = Number(moved);
         updateMotion();
       }
@@ -636,7 +638,10 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         aisle.side = a + (b - a) * (index - i);
       }
       cursor.parentElement.style.setProperty('--car', row);
-      cursor.setAttribute('aria-valuetext', (aisle.unit ?? tour.unit) + ' ' + (row + 1) + ' of ' + count);
+      cursor.setAttribute(
+        'aria-valuetext',
+        seats?.labels?.[aisle.item] ?? (aisle.unit ?? tour.unit) + ' ' + (row + 1) + ' of ' + count,
+      );
     }
     cursor.oninput = () => {
       if (selection === 'mark') {
@@ -692,7 +697,11 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
     function updateMotion() {
       const button = command(seats.id);
       button.setAttribute('aria-pressed', moved);
-      const title = moved ? seats.back : seats.title;
+      const title = moved
+        ? seats.back
+        : seats.labels
+          ? 'Get ' + seats.labels[aisle.item ?? 0].toLowerCase()
+          : seats.title;
       button.innerHTML = icon(seats.icon) + title;
       button.setAttribute('aria-label', title);
     }
@@ -772,10 +781,11 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         if (seats.shortcut && (selection !== 'tour' || !aisle.hasMotion)) {
           if (seats.everyRow || !tour.path(stage.carAt(view.x)).hasMotion)
             view.x = stage.carCenter(seats.target);
-          preset('tour', tour.luggage ? seats.id : false);
+          preset('tour', tour.choices ? seats.id : false);
         } else {
           moved = !moved;
-          if (tour.luggage) tour.packed[aisle.bag] = moved;
+          if (tour.choices) tour.choices[aisle.item] = moved;
+          if (moved && seats.cue) effect?.(seats.cue);
           updateMotion();
         }
       } else if (id === 'meter' && selection === 'meter') {
@@ -804,12 +814,12 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
     };
     canvas.addEventListener('pointerdown', lens.start);
     function release(event) {
-      if (!lens.release(event) || selection !== 'tour' || aisle.mode !== 'bags') return;
-      const index = stage.bagAt(event.clientX, event.clientY);
+      if (!lens.release(event) || selection !== 'tour' || aisle.item === undefined) return;
+      const index = stage.itemAt(event.clientX, event.clientY);
       if (index === undefined) return;
-      cursor.value = index * 500;
+      cursor.value = (index * 1000) / (aisle.count - 1);
       updateTour();
-      actionFor('bags');
+      actionFor(seats.id);
     }
     for (const event of ['pointerup', 'pointercancel', 'lostpointercapture'])
       canvas.addEventListener(event, release);

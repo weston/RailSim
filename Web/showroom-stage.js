@@ -13,6 +13,7 @@ import { rollingStock } from './finish.js';
 import { arrivalLights, hinotoriTour } from './hinotori.js';
 import { instrumentPanel } from './panel.js';
 import { panoramaTour, accessLadders } from './observation-lounge.js';
+import { drinksMachine, skylinerTour } from './skyliner.js';
 import { naritaTour, suitcaseService } from './narita.js';
 import { islandTour, trayService } from './shimakaze.js';
 import { hatRacks } from './hat-racks.js';
@@ -112,6 +113,7 @@ function wheelHatch(shell, inset, trash) {
 // A loop train can be inspected in any car. At the far end turn
 // around to keep the cab partition ahead of the viewer.
 function interiorTour(cars, body, code, head) {
+  if (cars[3]?.vending) return skylinerTour(cars);
   if (cars[0].luggage) return naritaTour(cars);
   if (code === 'K80000' && cars.length === 8) return hinotoriTour(cars);
   if (code === 'K50000' && cars.length === 6) return islandTour(cars);
@@ -497,7 +499,8 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
     const head = (i) => cars[i].offset ?? i * (body + 0.55);
     const tour = interiorTour(cars, body, entry.code, head);
     const dessert = tour?.cafe && tour.rooms ? trayService(scene, trash) : null;
-    const bags = tour?.luggage ? suitcaseService(scene, trash, tour) : null;
+    const activity = tour?.choices;
+    let machine;
     const ceiling =
       tour &&
       (tour.icon === 'dining' || tour.motion || tour.rooms
@@ -510,7 +513,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
         tour?.rooms ||
         tour?.special ||
         tour?.panorama ||
-        bags) &&
+        activity) &&
       new T.PointLight(tour?.rooms ? 0xffdb9f : 0xffefd5, 0, 5, 1.75);
     if (downlight) scene.add(downlight);
     const [origin, destination] = route.stops;
@@ -546,7 +549,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
     const arrival = series === 'K80000' && cars.length === 8 ? arrivalLights() : null;
     const lookout = !!(tour?.panorama || arrival);
     const cabins =
-      tour?.rooms || tour?.special || lookout || bags
+      tour?.rooms || tour?.special || lookout || activity
         ? cabinWindows(scene, floor, trash, invalidate, lookout, !!dessert)
         : null;
     const finish = (s, series) => {
@@ -941,7 +944,9 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
       const throughGlass =
         inside || (lookout && touring) || (dessert && room && (room.car === 0 || room.car === 5));
       dessert?.(room?.meal, motion);
-      bags?.move(lounge?.mode === 'bags' ? lounge.bag : -1, motion);
+      if (activity && lounge?.item !== undefined && !machine)
+        machine = (tour.luggage ? suitcaseService : drinksMachine)(scene, trash, tour);
+      machine?.move(lounge?.item ?? -1, motion);
       const fromRear = throughGlass && cabAt(x) === rearCab;
       for (const pane of frontPanes) pane.visible = !throughGlass || fromRear;
       for (const pane of backPanes) pane.visible = !fromRear;
@@ -967,6 +972,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
           azimuth -= (0.794 + 0.133 * tall) * look * (1 - aisleTurn);
         }
         if (child) azimuth += Math.PI;
+        if (lounge?.mode === 'drinks') elevation += compact * .104;
         if (recess) {
           x -= recess * 0.794;
           z += recess * 0.2;
@@ -993,23 +999,25 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
         camera.position.set(x, z, side);
         camera.lookAt(x + Math.cos(azimuth), z + Math.tan(elevation), side - Math.sin(azimuth));
         const field =
-          lounge?.mode === 'bags'
-            ? T.MathUtils.clamp(0.849 / camera.aspect, 0.917 + 0.213 * compact, 1.363)
-            : lounge?.mode === 'cafe'
-              ? T.MathUtils.clamp(1.18 / camera.aspect, 0.808, 1.239)
-              : lounge?.mode === 'front'
-                ? T.MathUtils.clamp(1.316 / camera.aspect, 0.642, 1.297)
-                : lounge?.mode === 'ladder'
-                  ? T.MathUtils.clamp(0.961 / camera.aspect, 0.616, 1.167)
-                  : room
-                    ? T.MathUtils.clamp(1.129 / camera.aspect, 0.724 + compact * 0.193, 1.51)
-                    : doorway
-                      ? T.MathUtils.clamp(0.496 / camera.aspect, 0.68 + 0.154 * compact, 1.28)
-                      : child
-                        ? T.MathUtils.clamp(0.809 / camera.aspect, 0.545 + compact * 0.154, 1.99)
-                        : meter
-                          ? T.MathUtils.clamp(0.53 / camera.aspect, 0.294, 1.285)
-                          : T.MathUtils.clamp(1.021 / camera.aspect, 0.514, 0.938);
+          lounge?.mode === 'drinks'
+            ? T.MathUtils.clamp(0.826 / camera.aspect, 1.019 + 0.235 * compact, 1.421)
+            : lounge?.mode === 'bags'
+              ? T.MathUtils.clamp(0.849 / camera.aspect, 0.917 + 0.213 * compact, 1.363)
+              : lounge?.mode === 'cafe'
+                ? T.MathUtils.clamp(1.18 / camera.aspect, 0.808, 1.239)
+                : lounge?.mode === 'front'
+                  ? T.MathUtils.clamp(1.316 / camera.aspect, 0.642, 1.297)
+                  : lounge?.mode === 'ladder'
+                    ? T.MathUtils.clamp(0.961 / camera.aspect, 0.616, 1.167)
+                    : room
+                      ? T.MathUtils.clamp(1.129 / camera.aspect, 0.724 + compact * 0.193, 1.51)
+                      : doorway
+                        ? T.MathUtils.clamp(0.496 / camera.aspect, 0.68 + 0.154 * compact, 1.28)
+                        : child
+                          ? T.MathUtils.clamp(0.809 / camera.aspect, 0.545 + compact * 0.154, 1.99)
+                          : meter
+                            ? T.MathUtils.clamp(0.53 / camera.aspect, 0.294, 1.285)
+                            : T.MathUtils.clamp(1.021 / camera.aspect, 0.514, 0.938);
         camera.fov = T.MathUtils.radToDeg(2 * Math.atan((field + recess * 0.219) / zoom));
       } else if (inside) {
         // Look from a fixed seat rather than orbiting through the shell.
@@ -1048,7 +1056,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
         camera.fov = T.MathUtils.radToDeg(2 * Math.atan(fit / (2 * zoom * radius)));
       }
       cabins?.(
-        room || (inside && dessert) || ((bins || bags) && touring) || (lookout && (inside || touring)),
+        room || (inside && dessert) || ((bins || activity) && touring) || (lookout && (inside || touring)),
         dark,
         camera.position,
       );
@@ -1145,9 +1153,9 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
       engine: jacket && { radius: cars[0].driverRadius, x: cars[0].cylinder, stroke: cars[0].stroke },
       inset,
       tour,
-      bagAt(clientX, clientY) {
+      itemAt(clientX, clientY) {
         const box = canvas.getBoundingClientRect();
-        return bags.pick(camera, {
+        return machine?.pick(camera, {
           x: (2 * (clientX - box.left)) / box.width - 1,
           y: 1 - (2 * (clientY - box.top)) / box.height,
         });
