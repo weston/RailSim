@@ -89,7 +89,7 @@ PBR material(Surface id,const Spec& spec) {
             case Series::E5:result.rgb=0x008d83;break;
             case Series::E6:result.rgb=0xc91137;result.metal=.266;result.rough=.214;break;
             case Series::Doctor:result.rgb=0xffde04;result.metal=.346;result.rough=.226;break;
-            case Series::E7:result.rgb=0x144d9b;break;
+            case Series::E7:result.rgb=0x164bb0;result.metal=.321;result.rough=.212;break;
             case Series::E259:result.rgb=0xe32636;break;
             case Series::Sunrise:result.rgb=0xa21f3b;break;
             case Series::Zero:result.rgb=0x1b438a;result.metal=.243;result.rough=.277;break;
@@ -123,6 +123,7 @@ PBR material(Surface id,const Spec& spec) {
         if(spec.paint==Finish::Gold)result.rgb=0xe7a826;
     }
     if(id==Stripe)result.rgb=spec.type().trim;
+    if(id==Stripe && spec.series==Series::E7){result.rgb=0xc48660;result.metal=.583;result.rough=.292;}
     if(id==Stripe && spec.series==Series::E956){result.metal=.13;result.rough=.27;}
     if(id==Body)result.rgb=spec.type().shell;
     if(id==Body && spec.series==Series::M250)result.rgb=0x134f9a;

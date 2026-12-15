@@ -284,7 +284,7 @@ static void checkCommuterFront(){
 static void checkBlades(Spec spec){
     const auto path=windscreen(spec);
     assert((path.rake>0.)==spec.classic());
-    if(spec.series==Series::E6)assert(path.pair);
+    if(spec.series==Series::E6 || spec.series==Series::E7)assert(path.pair);
     if(spec.category()==Group::Local){
         auto board=headboard(spec);
         for(auto p:{board.center,board.run})
@@ -501,6 +501,20 @@ static void checkStreamliner(Spec spec){
         auto& light=m.meshes.at(rear?RedLight:Light);
         if(!spec.classic() && spec.series!=Series::Bullet300)
             checkProjectors(light,spec.series==Series::Jet500 && !rear);
+        if(spec.series==Series::E7){
+            assert(m.lamps.size()==size_t(rear?2:6));
+            for(auto& l:m.lamps){
+                const auto t=-l.center.x/spec.nose();
+                assert(t>.201 && t<.352 && l.center.z>1.49 && l.center.z<2.15);
+            }
+            // Look head-on at the nose. Blue paint reaches the very
+            // front below the line of the two lamp clusters.
+            double foremost=-1.;
+            for(const auto& v:m.meshes.at(Paint).vertices)if(v.z<1.1)
+                foremost=std::max(foremost,double(v.x));
+            assert(foremost>-.001);
+            for(const auto& v:m.meshes.at(Body).vertices)if(v.x>-.257)assert(v.z<.906);
+        }
         if(spec.classic()){
             int lamps[2][2]{};
             const bool snow=spec.series==Series::Bullet200;

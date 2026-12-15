@@ -69,6 +69,10 @@ The [V9 formation list](https://raillab.jp/carset/12998) supplies the car number
 
 Side views of the [179](https://kakeyama.image.coocan.jp/tec/179_3.htm) and [168](https://kakeyama.image.coocan.jp/tec/168_3.htm) informed the two window layouts. Two views of the restaurant, [looking down the aisle](https://commons.wikimedia.org/wiki/File:100_V_restaurant_car_19990714.jpg) and [toward the counter](https://commons.wikimedia.org/wiki/File:Grand-shokudo.jpg), inspired the chairs, curtains, lighting and floral panel. The carpet, panel and place settings are original designs. No photograph is included in the train.
 
+## E7 series
+
+The blue crown and paired copper lines follow [JR East’s exterior description](https://www.jreast.co.jp/train/shinkan/e7.html). The [9.1 m profile comparison](https://rail.hobidas.com/feature/370774/), [F1 at Omiya](https://commons.wikimedia.org/wiki/File:E7_F1_nose_Omiya_20140209.jpg), [low side view at Tabata](https://commons.wikimedia.org/wiki/File:E7_F1_nose_tabata_20140118.jpg), [front three-quarter view](https://commons.wikimedia.org/wiki/File:E7系先頭車両.JPG) and [Tokyo platform view](https://commons.wikimedia.org/wiki/File:E7_Series.JPG) informed the shape of the fairing, joint in the cover, lamps, dip in the lower skirt and cab glass. The original model approximates the projector layout and washer sweep. Reference images stay outside the game.
+
 ## E2 and E4
 
 The 10-car E2 uses the J70 number, pink band, upper lamp recess and divided windscreen from [this view of J70](https://commons.wikimedia.org/wiki/File:Series-E2-1000-J70.jpg). [JR East](https://www.jreast.co.jp/train/shinkan/e2.html) describes the 10-car sets and their 275 km/h service speed. The [J70 formation history](https://2nd-train.net/formations/data/id/7467/) includes its use on Yamabiko.

@@ -213,7 +213,7 @@ These are original interpretations adapted to one fictional line. The names belo
 | ---: | --- | --- | --- |
 | 0 | [E5 Hayabusa](../Art/Fleet/E5.jpg) | Jade shoulders and pink belt, long tapered nose | [E5 at Tokyo](https://commons.wikimedia.org/wiki/File:Shinkansen_E5_at_Tokyo_Station_2025-03-13.jpg) |
 | 1 | [E6 Komachi](../Art/Fleet/E6.jpg) | Swept crimson hood, narrow body and tall headlight clusters | [JR East E6](https://www.jreast.co.jp/train/shinkan/e6.html) |
-| 2 | [E7 Kagayaki](../Art/Fleet/E7.jpg) | Blue crown, copper pinstripes and ivory flanks | [JR East E7](https://www.jreast.co.jp/train/shinkan/e7.html) |
+| 2 | [E7 Kagayaki](../Art/Fleet/E7.jpg) | Blue coupling cover, copper ribbons, diamond lamp clusters and paired wipers | [JR East E7](https://www.jreast.co.jp/train/shinkan/e7.html) |
 | 3 | [N700S Nozomi](../Art/Fleet/N700S.jpg) | Wide bill, sculpted shoulders and twin navy lines | [N700S photo](https://commons.wikimedia.org/wiki/File:JR_Series-N700S-J30_Nozomi-4.jpg) |
 | 4 | [923 Doctor Yellow](../Art/Fleet/923.jpg) | Yellow inspection train with roof pods and fewer passenger windows | [923 photo](https://commons.wikimedia.org/wiki/File:Type923-T4.jpg) |
 | 5 | [0 Series Hikari](../Art/Fleet/0.jpg) | Domed coupling cover, six diamonds and two [café cars](#coffee-on-the-original-hikari) | [0 Series photos](https://kanorail.com/TEC/0kei.htm) |

@@ -1140,6 +1140,8 @@ void cabHatch(Model& m,const Spec& s,int k){
         m.triangle(Seal,{x,y+k*.01,2.677},corner(j,0,.01),corner(j+1,0,.01));
     }
     m.box(Seal,{x+.247,y+.007*k,2.074},{.079,.017,.147});
+    if(s.series==Series::E7)
+        numberPlate(m,{x,y+k*.019,2.473},{0,double(k),0},{-double(k),0,0},"F1",.063,Linen,Seal,false);
     m.box(Silver,{x+.256,y+.018*k,2.074},{.034,.021,.119});
     m.box(Iron,{x,y,1.269},{.68,.028,.029});
     m.box(Silver,{x,y+.017*k,1.272},{.659,.015,.015});
