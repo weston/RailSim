@@ -8,15 +8,24 @@ struct Saloon {
     double front,back,pitch,first,last;
 };
 inline constexpr double rearLanding=2.1,rearDoorWidth=1.24;
+// Behind the driving seat, immediately ahead of the first platform door.
+inline constexpr double cabPartition=.783;
 inline Saloon saloon(const Spec& s,double nose){
     double back=s.length()-(s.conventional()?rearLanding:.2);
-    const double front=nose+2.23+(s.fiveAcross() && !nose?3.46:0.);
-    const int count=!nose?14:s.series==Series::Bullet300?std::clamp(int((back-front-1.8)/1.04),5,13):8;
-    if(s.fiveAcross())back=std::min(back-.15,front+count*1.04);
-    const double pitch=s.fiveAcross()?(back-front)/count:
-        s.category()==Group::Luxury?2.28:s.scenic()?1.54:s.series==Series::E259?1.39:1.19;
-    const double first=s.fiveAcross()?front+pitch*.5+.091:nose+3.25;
-    return {front,back,pitch,first,back-(s.fiveAcross()?.345:.48)};
+    if(s.fiveAcross()){
+        // The 700's shorter luggage bay leaves space for three more
+        // ordinary rows. Each window lines up with a row of five seats.
+        constexpr double spacing=1.04;
+        const bool hikari=s.series==Series::Bullet700;
+        const double front=nose?nose+2.23:(hikari?4.22:5.69);
+        int count=hikari?17:14;
+        if(nose)count=s.series==Series::N700S?8:std::clamp(int((back-front-1.8)/spacing),5,13);
+        back=std::min(back-.15,front+count*spacing);
+        const double pitch=(back-front)/count;
+        return {front,back,pitch,front+pitch*.5+.091,back-.345};
+    }
+    const double pitch=s.category()==Group::Luxury?2.28:s.scenic()?1.54:s.series==Series::E259?1.39:1.19;
+    return {nose+2.23,back,pitch,nose+3.25,back-.48};
 }
 // In the two-plus-three coaches, keep a second landing behind the
 // luggage racks. A long custom nose can use up that room in a cab car.

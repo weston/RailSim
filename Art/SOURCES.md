@@ -47,6 +47,8 @@ kaitrain2 quantizes the heights, groups sea samples and estimates structure type
 
 The [700 Series design notes](https://jr-central.co.jp/news/release/_pdf/000020076.pdf) and [700 Series photographs](https://kanorail.com/TEC/700kei.htm) informed the width of the nose, changes in slope, shape of the front glass and wiper position. The 700 and 923 use original curved panels with separately modelled bezels and lamps. The set numbers C37 and T4 use strokes from the game's own lettering.
 
+The [700 Series seating comparison](https://sonicrailgarden.sakura.ne.jp/seat_700west.html) describes the ordinary cars’ 2+3 seating and 1.04 m pitch. The [C-series photos](https://isok.jp/rail/car/tec/700.htm) show a passenger cabin and its windows. The game uses one representative ordinary coach with 17 rows between two working entrances. The end cars have shorter seating areas. The total of 1,282 seats describes this model.
+
 ## Roof equipment
 
 The [seven cars of Doctor Yellow](https://travel.watch.impress.co.jp/docs/news/1600349.html) informed the window spacing, instrumented wheelsets, paired collectors, domes and white roof. The [T4 equipment list](https://kanorail.com/TEC/Kensoku_sya.htm#923_T4) identifies the cars. The gold paint setting uses a low-metallic yellow on the 923. All meshes are original. The reference photos are excluded from the game and repository.

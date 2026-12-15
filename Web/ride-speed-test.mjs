@@ -43,7 +43,7 @@ export async function rideSpeeds(page, engine) {
     // Read the rotating part's matrix in the correct direction. Older
     // local trains can have two cranks or a crank paired with a stick.
     const split = (m) => m.family !== 1 && !oneHandle.has(m.code);
-    const twinEntrances = (m) => m.family !== 0 || ['E1', 'E4', 'N700S', '300'].includes(m.code);
+    const twinEntrances = (m) => m.family !== 0 || ['E1', 'E4', 'N700S', '300', '700'].includes(m.code);
     const powerAxis = (m) => (['103', '201', 'KiHa40', 'DD51'].includes(m.code) ? 1 : 8);
     const brakeAxis = (m) => (m.family === 0 ? 4 : ['103', '201', '205', 'KiHa40'].includes(m.code) ? 1 : 8);
     const desk = {
@@ -128,6 +128,7 @@ export async function rideSpeeds(page, engine) {
         E5: '3,7',
         E956: '3,7',
         923: '2,6',
+        700: '5,12',
         N700S: '5,12',
         E233: '2',
         E235: '2',
@@ -498,6 +499,8 @@ export async function rideSpeeds(page, engine) {
         if (cars.some((c) => c.parts.length < 4 || c.parts.slice(0, 4).some((p) => p !== axle)))
           throw Error('Wheelset template lost on ' + m.code);
         const places = cars.reduce((sum, c) => sum + c.seats.length / 4, 0);
+        if (m.code === '700' && (places !== 1282 || cars[1].seats.length !== 85 * 4))
+          throw Error('700 Series saloon no longer fits the ticket capacity');
         if (!core.sit(cars.length - 1, 0) || places !== m.rideCapacity)
           throw Error(m.code + ' seating ' + places + ' vs ' + m.rideCapacity);
         core.command('view', 1);

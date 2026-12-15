@@ -49,6 +49,31 @@ void checkCabSightlines(){
             };
             V dial=speedDial(s)-V{.012,0,0};
             visible("speedometer",dial);
+            if(!s.conventional() && !s.maxSeries()){
+                const double wall=-s.nose()-cabPartition;
+                const auto across=[&](double y,double z){
+                    return obstruction(s,shell,{wall-.13,y,z},{wall+.13,y,z});
+                };
+                // The two lockers should screen the saloon without
+                // putting the driver's seat or the passage inside one.
+                assert(eye.x>wall+.21 && across(0,3.207)!=Count);
+                for(int side:{-1,1}){
+                    const double x=.177-s.nose();
+                    assert(obstruction(s,shell,{x,side*.718,1.16},{x+.02,side*.718,1.35})==Carpet);
+                    for(double z:{1.46,2.136,2.985}){
+                        assert(across(side*.67,z)!=Count);
+                        assert(across(side*.383,z)==Count);
+                    }
+                    Journey j;
+                    j.train=s;j.onboard=true;j.yaw=0.;
+                    j.foot={s.door(),side*.984,platform};
+                    for(int step=0;step<29;step++){
+                        j.tick(1./60.,{1});
+                        if(std::abs(j.foot.x-wall)<.12)assert(std::abs(j.foot.y)<.30);
+                    }
+                    assert(j.onboard && j.foot.x>wall+.408);
+                }
+            }
             for(int k:{-1,1}){
                 if(linearSpeedometer(s)){
                     visible("scale",dial+V{0,k*.255,0});

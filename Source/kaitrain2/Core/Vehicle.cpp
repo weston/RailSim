@@ -468,7 +468,50 @@ void seat(Model& m,double x,double y) {
     m.box(Linen,{x-.248,y,2.48},{.032,.33,.21});
     for(int side:{-1,1})m.box(Oak,{x,y+side*.25,1.93},{.43,.045,.064});
 }
+// A dark equipment wall behind the driving seat shields the glass from
+// saloon light. Keep the central passage open through both cab cars. The
+// Max sets have their own taller end wall at the split-level landing.
+void cabBulkhead(Model& m,const Spec& spec){
+    const double x=-spec.nose()-cabPartition;
+    const Surface finish=linearSpeedometer(spec)?CabGreen:Console;
+    // Carry the floor forward from the cylindrical body under the chair
+    // and footrest. Stop the bright saloon ceiling at the partition.
+    const double under=1.11+spec.deskAdvance();
+    m.box(Carpet,{-spec.nose()+under*.5,0,1.22},{under,2.71,.10});
+    const double lining=x+cabPartition*.5;
+    m.box(finish,{lining,0,3.413},{cabPartition,3.145,.031});
+    for(int k:{-1,1}){
+        const double y=k*1.035;
+        m.box(finish,{lining,k*1.553,2.345},{cabPartition,.022,2.148});
+        m.box(finish,{x,y,2.345},{.066,1.112,2.15});
+        m.box(Linen,{x-.039,y,2.345},{.012,1.111,2.15});
+        m.box(Iron,{x,k*.479,2.218},{.081,.044,1.893});
+        m.box(Seal,{x,k*.455,2.218},{.064,.014,1.893});
+        m.box(Alloy,{x-.057,y,1.335},{.025,1.111,.13});
+        // Two inset instrument lockers. The handles face the cab.
+        m.box(Seal,{x+.035,y,2.434},{.016,.878,1.58});
+        m.box(finish,{x+.045,y,2.434},{.012,.861,1.561});
+        const auto pull=V{x+.084,k*.681,2.286};
+        m.tube(Alloy,pull,pull+V{0,0,.166},.011,8);
+        for(double z:{0.,.166})
+            m.tube(Alloy,pull+V{0,0,z},pull+V{-.035,0,z},.011,8);
+        for(int n=0;n<5;n++)
+            m.box(Shadow,{x+.052,y,3.011+n*.029},{.004,.603,.015});
+        // Recessed metal handhold beside the entrance, on the
+        // vestibule face. Leave the platform door's full width clear.
+        m.box(Seal,{x-.047,k*.594,2.243},{.006,.119,.537});
+        m.tube(Silver,{x-.077,k*.594,1.982},{x-.077,k*.594,2.506},.017,10);
+        for(double z:{1.99,2.498})
+            m.tube(Alloy,{x-.077,k*.594,z},{x-.041,k*.594,z},.021,8);
+    }
+    m.box(finish,{x,0,3.287},{.066,.961,.266});
+    m.box(Linen,{x-.039,0,3.287},{.012,.961,.266});
+    m.box(Seal,{x,0,3.164},{.088,.944,.032});
+    m.box(Alloy,{x-.055,0,3.272},{.027,.583,.092});
+    m.box(Iron,{x-.071,0,3.272},{.008,.556,.067});
+}
 void cockpit(Model& m,const Spec& spec) {
+    if(!spec.conventional() && !spec.maxSeries())cabBulkhead(m,spec);
     if(linearSpeedometer(spec)){
         classicDesk(m,spec);
         seat(m,-spec.nose()+.29,.22);
@@ -1031,7 +1074,10 @@ Model buildCar(Spec spec,Car role,CarBuild options){
         if(split){
             deckFloors(m,spec,h,L);
         }else m.box(Carpet,{x,0,1.219},{span,3.25,.102});
-        m.box(Linen,{x,0,h-.38},{span,2.78,.059});
+        const bool divider=driving && !spec.conventional() && !split;
+        const double cabin=divider?cabPartition+.039:0.;
+        const double ceilingX=x-cabin*.5,litSpan=span-cabin;
+        m.box(Linen,{ceilingX,0,h-.38},{litSpan,2.78,.059});
         for(int k:{-1,1}){
             if(spec.series==Series::GSE || spec.series==Series::VSE || spec.series==Series::ShikiShima)
                 skirtPanels(m,spec,k,L>0.);
@@ -1170,17 +1216,17 @@ Model buildCar(Spec spec,Car role,CarBuild options){
                 }
                 const bool express=!spec.conventional();
                 if(spec.series!=Series::Sunrise){
-                    m.box(express?Linen:Oak,{x,k*1.31,3.16},{span,.46,.033});
-                    m.box(express?Linen:Silver,{x,k*1.09,3.2},{span,.024,.07});
+                    m.box(express?Linen:Oak,{ceilingX,k*1.31,3.16},{litSpan,.46,.033});
+                    m.box(express?Linen:Silver,{ceilingX,k*1.09,3.2},{litSpan,.024,.07});
                 }
                 if(express){
-                    m.box(Zinc,{x,k*1.075,3.21},{span,.012,.021});
-                    m.box(Light,{x,k*1.115,3.195},{span,.022,.013});
-                    m.box(Linen,{x,k*.812,h-.407},{span,.288,.056});
-                    if(k>0)m.box(Alloy,{x,0,h-.413},{span,.016,.009});
+                    m.box(Zinc,{ceilingX,k*1.075,3.21},{litSpan,.012,.021});
+                    m.box(Light,{ceilingX,k*1.115,3.195},{litSpan,.022,.013});
+                    m.box(Linen,{ceilingX,k*.812,h-.407},{litSpan,.288,.056});
+                    if(k>0)m.box(Alloy,{ceilingX,0,h-.413},{litSpan,.016,.009});
                 }
             }
-            m.box(Light,{x,k*.65,h-.42},{span,.076,.023});
+            m.box(Light,{ceilingX,k*.65,h-.42},{litSpan,.076,.023});
         }
         saloonGlass(m,spec,cabPanes);
         if(driving)cockpit(m,spec);

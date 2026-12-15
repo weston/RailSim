@@ -524,7 +524,7 @@ static void checkPassengerDoors(const Spec& s){
         Seating seats;
         auto fixed=buildCar(s,role,{.seats=&seats,.doors=&leaves});
         const bool deck=s.maxSeries() || (s.splitLevel() && role==Car::Coach);
-        const bool express=s.series==Series::N700S || s.series==Series::Bullet300;
+        const bool express=s.series==Series::N700S || s.series==Series::Bullet300 || s.series==Series::Bullet700;
         const bool longCab=role!=Car::Coach && s.noseCm==s.maxNose();
         int count=s.conventional() || deck || (express && !longCab)?2:1;
         assert(doorGroups(s,role)==count);
@@ -566,6 +566,19 @@ static void checkPassengerDoors(const Spec& s){
             }
         }
         assert(all==buildCar(s,role).triangles());
+        if(s.series==Series::Bullet700 && role==Car::Coach){
+            assert(seats.size()==85);
+            const auto row=saloon(s,0.);
+            for(int i=0;i<17;i++){
+                int left=0,right=0;
+                for(auto& seat:seats){
+                    auto p=seat.position;
+                    if(std::abs(p.x+row.first+i*1.04)>.001)continue;
+                    if(p.y<0)left++;else right++;
+                }
+                assert(left==3 && right==2);
+            }
+        }
         if(deck && s.series!=Series::Sunrise){
             assert(int(seats.size())==splitRows(s,role==Car::Coach?0.:s.nose())*8);
             for(auto& p:seats)assert(p.position.x< -deckEnd && p.position.x>deckEnd-s.length());
@@ -665,7 +678,8 @@ static void checkRoofGear(){
                 else assert(!strips && highest<5.1);
             }
             assert(live.empty()!=overhead);
-            if(s.series==Series::N700S && count==16)assert(live==std::set<int>({5,12}));
+            if((s.series==Series::N700S || s.series==Series::Bullet700) && count==16)
+                assert(live==std::set<int>({5,12}));
             if(s.series==Series::Doctor && count==7)assert(live==std::set<int>({2,6}));
             if((s.series==Series::E5 || s.series==Series::E956) && count==10)
                 assert(live==std::set<int>({3,7}));
