@@ -242,6 +242,15 @@ export async function showroomTest(browser, url, engine) {
               for (let i = 0; i < o.count; i++)
                 if (o.instanceMatrix.array[i * 16 + 10] < -0.62) window.frameCheck.lidsOpen++;
             }
+            if (o.name === 'Balcony door') {
+              const pt = new Vector3(-16.486, 0.812, 2.348).applyMatrix4(o.matrixWorld).project(camera);
+              const bounds = renderer.domElement.getBoundingClientRect();
+              window.frameCheck.balcony = {
+                slide: o.matrix.elements[13],
+                x: bounds.left + bounds.width * (1 + pt.x) * 0.5,
+                y: bounds.top + bounds.height * (1 - pt.y) * 0.5,
+              };
+            }
             if (o.name === 'Lower sash') window.frameCheck.sashes.push(o.matrix.elements[14]);
             if (o.name === 'Cab ladder hinge') window.frameCheck.ladders.push(o.rotation.y);
             if (o.name === 'Cab ladder lower section') window.frameCheck.slides.push(o.position.x);
@@ -958,6 +967,44 @@ export async function showroomTest(browser, url, engine) {
     assert.match(await p.locator('.rr-caption span').textContent(), /Premium.*8/);
     await action('close');
     await closed();
+    await p.setViewportSize({ width: 390, height: 844 });
+    await tap('look:87');
+    await ready();
+    await action('door');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 5 of 10');
+    await action('tour');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Salon · Car 5');
+    await action('balcony');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Deck stairs · Car 10');
+    await fits(390, 844);
+    await p.waitForFunction(
+      () =>
+        window.frameCheck.x < -201 &&
+        window.frameCheck.eye > 3.1 &&
+        window.frameCheck.windowView === 'miyajima.jpg',
+    );
+    const stairs = await sample();
+    assert.equal(Math.abs(stairs.balcony.slide), 0);
+    await p.touchscreen.tap(stairs.balcony.x, stairs.balcony.y);
+    await p.waitForFunction(() => window.frameCheck.balcony.slide < -0.87 && window.frameCheck.x < -206.9);
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Open deck · Car 10');
+    assert.equal(await p.locator('[data-model=balcony]').getAttribute('aria-label'), 'Go back');
+    await fits(320, 568);
+    await action('light');
+    await p.waitForFunction(() => window.frameCheck.windowView === 'miyajima-moon.jpg');
+    await action('balcony');
+    await p.waitForFunction(
+      (x) => Math.abs(window.frameCheck.x - x) < 0.0001 && !window.frameCheck.balcony.slide,
+      stairs.x,
+    );
+    await fits(568, 320);
+    await action('balcony');
+    await action('room');
+    await p.waitForFunction(() => !window.frameCheck.balcony.slide && window.frameCheck.x > -6);
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Observation · Car 1');
+    await action('close');
+    await closed();
+    assert.deepEqual(await state(), initial);
     await p.setViewportSize({ width: 390, height: 844 });
     await tap('look:E001');
     await ready();

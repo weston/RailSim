@@ -20,6 +20,7 @@
 #include "Spacia.h"
 #include "Saphir.h"
 #include "Shiki.h"
+#include "Mizukaze.h"
 #include "Jacobs.h"
 #include "Tsubame.h"
 #include "Play.h"
@@ -628,7 +629,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
                                     .carIndex=i,.separatePanels=true,.animateJunior=shop,
                                     .cylinderCover=shop && s.steam() && !i?&cover:nullptr,
                                     .folds=folding || s.lse()?&leaves:nullptr,.sash=shop && folding?&sash:nullptr,
-                                    .separateInterior=shop && (s.kansai() || s.gse() || s.spacia() || s.shiki()),.steerTrucks=train.steer});
+                                    .separateInterior=shop && (s.kansai() || s.gse() || s.spacia() || s.shiki() || s.mizukaze()),.steerTrucks=train.steer});
         if(train.steer)for(int j=0;j<int(gear.size())/2;j++){
             const auto type=jacobs::truck(s,i,j);
             if(!trucksByType.contains(type))trucksByType.emplace(type,mesh(jacobs::chassis(type),true));
@@ -699,6 +700,11 @@ val formation(const Spec& s,Assembly& train,Stage stage){
                 item.set("junior",object({{"x",val(eye.x-s.carOffset(i))},{"y",val(eye.y)},{"z",val(eye.z)},
                                           {"first",val(juniorFirst)}}));
             }
+        }
+        if(s.mizukaze()){
+            item.set("span",s.length(i));
+            item.set("offset",s.carOffset(i));
+            if(shop && i==9)item.set("balcony",mesh(mizu::balconyDoor(true),true));
         }
         if(s.shiki()){
             item.set("span",s.length(i));

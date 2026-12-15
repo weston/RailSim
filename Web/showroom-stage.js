@@ -17,6 +17,8 @@ import { inspectionDesk, surveyCamera } from './east-i.js';
 import { drinksMachine, skylinerTour } from './skyliner.js';
 import { laviewTour, privacyGlass } from './laview.js';
 import { naritaTour, suitcaseService } from './narita.js';
+import { balconyView, mizukazeTour } from './mizukaze.js';
+import { isMizuFabric } from './mizukaze-fabric.js';
 import { upright } from './piano.js';
 import { roomLight } from './room-light.js';
 import { shikiTour } from './shiki.js';
@@ -122,6 +124,7 @@ function wheelHatch(shell, inset, trash) {
 function interiorTour(cars, body, code, head) {
   if (code === 'E926' && cars.length === 6) return inspectionDesk(cars);
   if (cars[3]?.vending) return skylinerTour(cars);
+  if (cars.at(-1)?.balcony) return mizukazeTour(cars);
   if (cars[4]?.piano) return shikiTour(cars);
   if (cars[0]?.ocean) return saphirTour(cars);
   if (cars[0]?.skylight) return spaciaTour(cars);
@@ -515,7 +518,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
     const tour = interiorTour(cars, body, entry.code, head);
     const dessert = tour?.cafe && tour.rooms ? trayService(scene, trash) : null;
     const activity = tour?.choices;
-    let machine, inspector, shadeRoom;
+    let machine, inspector, shadeRoom, balcony;
     const ceiling =
       tour &&
       (tour.icon === 'dining' || tour.motion || tour.rooms
@@ -565,7 +568,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
     const privacy = tour?.privacy ? privacyGlass(scene, trash) : null;
     const keyboard = tour?.board ? upright(scene, cars[4], trash, invalidate) : null;
     const canopy = tour?.skylight ? ceilingArt(scene, trash, cars) : null;
-    const lookout = !!(tour?.board || tour?.panorama || arrival || privacy || canopy);
+    const lookout = !!(tour?.pass || tour?.panorama || arrival || privacy || canopy);
     const cabins =
       (tour?.rooms && !tour.desk) || tour?.special || lookout || activity
         ? cabinWindows(scene, floor, trash, invalidate, {
@@ -578,12 +581,13 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
     const finish = (s, series) => {
       if (s.name === 'Panel') return panel.material;
       let m;
-      if (['E261', 'E001'].includes(series) && ['CherryWood', 'CamphorWood'].includes(s.name)) m = veneer(s);
+      if (['E261', 'E001', '87'].includes(series) && ['CherryWood', 'CamphorWood'].includes(s.name))
+        m = veneer(s);
       else if (arrival && s.name === 'CabMist') m = arrival.material;
       else if (series === 'E001' && s.name === 'MossFabric') m = bedLinen(s);
       else if (series === '285' && tour?.rooms && ['Linen', 'Fabric', 'IvoryWeave'].includes(s.name))
         m = bedLinen(s);
-      else if (s.name.endsWith('Weave')) m = weave(s, series);
+      else if (s.name.endsWith('Weave') || (series === '87' && isMizuFabric(s.name))) m = weave(s, series);
       else if (series === 'H5' && s.name !== 'Carpet' && s.name.endsWith('Carpet')) m = hokkaidoCarpet(s);
       else if ((series === '800' || series === '285') && isSeatFinish(s.name)) m = seatFinish(s);
       else if (s.name === 'Hearth' || s.name === 'FireDoor') m = stock.hearth(s);
@@ -682,6 +686,12 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
       if (rotate) turn.push(rotate);
       if (car.windows) shell.add(batches.piece(car.windows, i, shell));
       if (car.insignia) shell.add(batches.piece(car.insignia, i, shell));
+      if (car.balcony) {
+        balcony = batches.piece(car.balcony, i, shell);
+        balcony.name = 'Balcony door';
+        balcony.matrixAutoUpdate = false;
+        shell.add(balcony);
+      }
       if (car.sash) {
         const sash = batches.piece(car.sash, i, shell);
         sash.name = 'Lower sash';
@@ -869,6 +879,12 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
         batches.update();
         renderer.shadowMap.needsUpdate = true;
       }
+      const stroll = room?.deck && balconyView(motion);
+      if (balcony && balcony.matrix.elements[13] !== -(stroll?.slide ?? 0)) {
+        balcony.matrix.makeTranslation(0, -(stroll?.slide ?? 0), 0);
+        balcony.matrixWorldNeedsUpdate = true;
+        renderer.shadowMap.needsUpdate = true;
+      }
       const shade = tour?.rollers ? roller : motion;
       if (blinds && lastBlind !== shade) {
         blinds(shade);
@@ -1028,6 +1044,15 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
           x += (room.across.x - x) * sweep;
           z += (room.across.eye - z) * sweep;
           side += (room.across.side - side) * sweep;
+          if (stroll) {
+            x -= stroll.distance;
+            side += stroll.side;
+            z += stroll.rise;
+            elevation += stroll.tilt;
+            azimuth += stroll.yaw;
+            downlight.position.set(x - 0.42, Math.min(3.04, z + 0.33), side);
+            downlight.intensity *= 1 - T.MathUtils.smoothstep(motion, 0.52, 0.86) * 0.868;
+          }
         }
         camera.position.set(x, z, side);
         camera.lookAt(x + Math.cos(azimuth), z + Math.tan(elevation), side - Math.sin(azimuth));
@@ -1124,7 +1149,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
       if (room && tour.desk && !inspector) inspector = surveyCamera(scene, trash, tour.desk);
       inspector?.frame(renderer, room, dark);
       privacy?.frame(renderer, touring ? cars[carAt(x)].partition : undefined, fromRear, dark, motion);
-      if (room && tour.board) shadeRoom ??= roomLight(renderer, trash);
+      if (room && tour.pass) shadeRoom ??= roomLight(renderer, trash);
       if (room && shadeRoom) shadeRoom(scene, camera);
       else renderer.render(scene, camera);
     }
@@ -1176,7 +1201,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
     function nearestDoor(x) {
       let i = carAt(x);
       // A sealed observation or duplex car boards through the central lounge.
-      if (series === 'E001' && !cars[i].singleDoors?.length) i = 4;
+      if (['E001', '87'].includes(series) && !cars[i].singleDoors?.length) i = 4;
       const gates = cars[i].entries ?? cars[i].singleDoors ?? cars[i].folding;
       if (!gates) return { center: -nose - 1.6, reverse: false };
       const doors = gates.map((d) => d - head(i));
@@ -1201,6 +1226,15 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
       keyboard,
       itemAt(clientX, clientY) {
         const box = canvas.getBoundingClientRect();
+        if (balcony) {
+          const ray = new T.Raycaster();
+          ray.setFromCamera(
+            { x: (2 * (clientX - box.left)) / box.width - 1, y: 1 - (2 * (clientY - box.top)) / box.height },
+            camera,
+          );
+          if (ray.intersectObject(balcony, true).length) return 'deck';
+          return;
+        }
         return (machine ?? inspector ?? privacy ?? canopy ?? keyboard ?? (tour?.ocean ? detail : null))?.pick(
           camera,
           {

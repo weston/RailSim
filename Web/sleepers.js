@@ -5,6 +5,7 @@ import { file } from './files.js';
 // Preview the pass while walking around a train with an observation end.
 const views = {
   sengan: ['sengan', 'sengan-moon'],
+  miyajima: ['miyajima', 'miyajima-moon'],
   sagami: ['sagami', 'sagami-moon'],
   hills: ['torii', 'moonrise'],
   islands: ['minoura', 'coaster'],

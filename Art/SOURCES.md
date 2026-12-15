@@ -43,6 +43,12 @@ Mapzen. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Adminis
 
 kaitrain2 quantizes the heights, groups sea samples and estimates structure types for gameplay. Mapzen and the source agencies have no role in those estimates.
 
+## JR West 87 Series Twilight Express Mizukaze
+
+[JR West’s carriage plans](https://twilightexpress-mizukaze.jp/en/about/train/cars.html) informed the sequence of thirteen twin rooms, two singles, lounge, dining room and full-car suite. The game uses [the maximum 34 guests including extra beds](https://www.westjr.co.jp/press/article/2026/03/26/items/260326_00_press_twilightexpressmizukaze.pdf). The [JR West engineering paper](https://www.westjr.co.jp/company/action/technology/technical/pdf/37_3.pdf), [rolling stock data](https://jrrollingstock.travel.coocan.jp/intercity/87~en.html) and [Travel Watch press photos](https://travel.watch.impress.co.jp/docs/news/1046307.html) guided the power cars, profiles, lighting and railings.
+
+The car spacing, interior clearances, doors, instruments, bogies, woven fabrics and furnishings are original approximations. The two window maps are original renders from the San’yō Main Line at 20.2% and 20.6%, made with `Web/window-captures.mjs`. The deck movement is a guided view in the shop.
+
 ## JR East E001 Train Suite Shiki-shima
 
 The 10-car order, 17 twin suites, observation cars, lounge and dining layouts follow [JR East’s illustrated brochure](https://www.jre-cruisetrain.com/contents/pdf/202607_brochure.pdf). [Kawasaki’s exterior photographs](https://www.khi.co.jp/news/detail/20160824_1.html) and [individual coach views and dimensions](https://ja.wikipedia.org/wiki/JR東日本E001形電車) informed the glazing, lamps and underframe. The game shows the four current collectors up together.

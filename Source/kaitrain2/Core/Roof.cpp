@@ -12,6 +12,7 @@
 #include "Spacia.h"
 #include "Saphir.h"
 #include "Shiki.h"
+#include "Mizukaze.h"
 #include "Kintetsu.h"
 #include "PS208.h"
 
@@ -470,6 +471,10 @@ void roofEquipment(Model& m,const Spec& s,Car role,double h,bool collector,Model
         odakyu::roof(m,s,car);
         if(collector && car%2==1)
             singleArm(separate?*separate:m,{car==5?2.61-s.length(car):-2.61,0,h+.052},car==5?1:-1,false);
+        return;
+    }
+    if(s.mizukaze()){
+        mizu::roof(m,car);
         return;
     }
     if(s.shiki()){

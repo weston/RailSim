@@ -27,6 +27,7 @@
 #include "Spacia.h"
 #include "Saphir.h"
 #include "Shiki.h"
+#include "Mizukaze.h"
 #include <algorithm>
 namespace rail {
 // A continuous panel with radiused seal and an actual glazed aperture.
@@ -1576,6 +1577,7 @@ Model buildCar(Spec spec,Car role,CarBuild options){
         else if(spec.narita())narita::body(m,spec,car,doors,seats,separateChairs && seats);
         else if(spec.skyliner())ae::body(m,spec,car,doors,seats,separateChairs && seats);
         else if(spec.laview())laview::body(m,spec,car,doors,seats,separateChairs && seats);
+        else if(spec.mizukaze())mizu::body(m,spec,car,doors,seats,separateInterior);
         else if(spec.shiki())shiki::body(m,spec,car,doors,seats,separateInterior);
         else if(spec.saphir())izu::body(m,spec,car,doors,seats,separateChairs && seats);
         else if(spec.spacia())spx::body(m,spec,car,doors,seats,separateChairs && seats,separateInterior);

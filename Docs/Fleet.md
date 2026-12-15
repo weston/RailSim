@@ -28,6 +28,7 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 * On the silver [Seibu Laview](#look-through-the-partition), tap **Front row**. Touch the glass between you and the driver to turn it cloudy. Tap again to look through.
 * On [Spacia X](#change-the-season), try **Sky window**. Tap the ceiling to turn cherry blossoms into green leaves.
 * On [Shiki-shima](#play-the-lounge-piano), tap **Piano** to play the instrument in the tree-lined lounge.
+* On [Mizukaze](#step-onto-the-rear-deck), choose **Deck** and touch the door to step outside.
 * On [Saphir Odoriko](#turn-towards-the-sea), tap **Premium → Next room → Turn seats** to look for the striped lighthouse.
 * Try the two airport trains. [Pack your bags](#pack-for-the-airport) on the Narita Express or [choose a drink](#choose-a-drink) on the Skyliner.
 * Visit the red [Hinotori](#a-seat-that-slides-forward) and watch the seats slide as you tap **Premium → Recline**.
@@ -68,6 +69,18 @@ Open **Train shop → D51 → 3D → Pistons**. Drag the slider to **0°** and t
 **Play** turns the wheels slowly. Pinch out to see the piston rings or pinch in until you can follow the rod all the way to the second driving axle. Turn the engine around to see why the two sides move a quarter turn apart. Tap **Wheels** to put the covers back on.
 
 The [cylinder dimensions](../Art/SOURCES.md#steam-motion) differ across the fleet. On a D51, C62 or C57 the piston travels 660 mm. The other four engines have a 610 mm stroke. The simulated mechanism uses a fixed setting for steam admission. The cutaway shows the moving steel parts and omits steam flow.
+
+### Step onto the rear deck
+
+Choose **Train shop → Mizukaze → 3D → Deck**. Touch the door or tap **Step out**. Watch the door slide away as you go down the steps and past the cab. Look between the five rails for the big red gate in the water. Try the moon button. **Go back** works even halfway through the door.
+
+Tap **Next room** to wrap around to the other end of the train. There are 18 places to stop across ten cars. Look for the bunk beds in car 4, the tea counter in car 5 and the open kitchen in car 6. The suite takes up a whole carriage. Can you find its bathtub?
+
+| Inside Mizukaze | Along the train |
+|---|---|
+| ![Lounge seats under curved windows](Captures/Fleet/Mizu-observation.jpg) | ![Bunk beds in a Royal Single](Captures/Fleet/Mizu-bunk.jpg) |
+| ![Four round stools at the tea counter](Captures/Fleet/Mizu-tea.jpg) | ![Green sofa in the raised suite](Captures/Fleet/Mizu-suite.jpg) |
+| ![Daylight through the balcony rails](Captures/Fleet/Mizu-deck.jpg) | ![View of the water after dark](Captures/Fleet/Mizu-night.jpg) |
 
 ### Play the lounge piano
 
@@ -661,7 +674,7 @@ Use the operator or nickname to distinguish the three 50000 models. Try “Nanka
 | ---: | --- | --- |
 | 41 | [Seven Stars in Kyushu](../Art/Fleet/Stars.jpg) | Burgundy engine and table lamps in the coaches |
 | 42 | [Train Suite Shiki-shima](../Art/Fleet/E001.jpg) | Branch windows, 17 suites, paired view terraces and a [playable piano](#play-the-lounge-piano) |
-| 43 | [Twilight Express Mizukaze](../Art/Fleet/87.jpg) | Five sweeping rails around the observation deck and four low lights |
+| 43 | [Twilight Express Mizukaze](../Art/Fleet/87.jpg) | [Open rear deck](#step-onto-the-rear-deck), five sweeping rails and an entire coach for one suite |
 
 These join the existing 285 Sunrise Express. The [Japan National Tourism Organization overview](https://www.japan.travel/en/experiences-in-japan/2913/) gives context for the luxury trains. The game uses compact interiors with shared seating systems.
 

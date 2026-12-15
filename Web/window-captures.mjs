@@ -11,6 +11,8 @@ const shots = [
   { file: 'twilight', id: 1, progress: 0.652, sky: 2, side: 1 },
   { file: 'torii', id: 22, progress: 0.464, sky: 1, side: 0 },
   { file: 'moonrise', id: 1, progress: 0.644, sky: 2, side: 0 },
+  { file: 'miyajima', id: 35, progress: 0.202, sky: 1, side: 0 },
+  { file: 'miyajima-moon', id: 35, progress: 0.206, sky: 2, side: 0 },
   { file: 'sengan', id: 10, progress: 0.521, sky: 1, side: 0 },
   { file: 'sengan-moon', id: 10, progress: 0.521, sky: 2, side: 0 },
   { file: 'sagami', id: 5, progress: 0.291, sky: 0, side: 1 },

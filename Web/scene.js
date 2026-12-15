@@ -1,3 +1,4 @@
+import { isMizuFabric } from './mizukaze-fabric.js';
 import { landscape } from './landscape.js';
 import { darkness, underground } from './underground.js';
 import { trackwork } from './trackwork.js';
@@ -342,7 +343,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
         local.push(arrival.material);
         return arrival.material;
       }
-      const woven = s.name.endsWith('Weave');
+      const woven = s.name.endsWith('Weave') || (entry.code === '87' && isMizuFabric(s.name));
       if (entry.code === 'H5' && s.name !== 'Carpet' && s.name.endsWith('Carpet')) {
         const mat = hokkaidoCarpet(s);
         tunnelLight.apply(mat);
@@ -358,10 +359,10 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       if (
         (s.name === 'Carmine' && ['100', '0', 'E7'].includes(entry.code)) ||
         (entry.code === 'Chuo' && s.name === 'Timber') ||
-        (['E261', 'E001'].includes(entry.code) && ['CherryWood', 'CamphorWood'].includes(s.name)) ||
+        (['E261', 'E001', '87'].includes(entry.code) && ['CherryWood', 'CamphorWood'].includes(s.name)) ||
         (arrival && ['Seal', 'CherryWood'].includes(s.name)) ||
         (entry.code === '001' && ['Bright', 'CabSlate', 'Tactile'].includes(s.name)) ||
-        (['N100', 'E261', 'E001'].includes(entry.code) && s.name === 'DeckLamp') ||
+        (['N100', 'E261', 'E001', '87'].includes(entry.code) && s.name === 'DeckLamp') ||
         (entry.code === 'K50000' && ['CabMist', 'CherryWood'].includes(s.name)) ||
         (entry.code === '323' && ['Enamel', 'Seal', 'Carmine'].includes(s.name)) ||
         (['E5', 'H5', 'N700S'].includes(entry.code) && ['Timber', 'Plaster', 'Carmine'].includes(s.name))
@@ -396,6 +397,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
             'N100',
             'E261',
             'E001',
+            '87',
           ].includes(entry.code)
         )
           mat.color.setHex(s.rgb);
@@ -609,7 +611,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
         if (
           count &&
           !(entry.code === '285' && coaches.length === 7) &&
-          !(entry.code === 'E001' && coaches.length === 10)
+          !(['E001', '87'].includes(entry.code) && coaches.length === 10)
         )
           riders.load(coaches, seats.cars);
         steam?.(time, frames, shift);

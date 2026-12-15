@@ -10,6 +10,7 @@
 #include "Spacia.h"
 #include "Saphir.h"
 #include "Shiki.h"
+#include "Mizukaze.h"
 
 namespace rail::express {
 using enum Series;
@@ -122,6 +123,7 @@ V Hull::point(double y,double z,double raise)const{
                 +.057*lip+.318*ease((z-3.474)/.564);
             break;
         case Mizukaze:
+            if(s.mizukaze())return mizu::point(y,z,raise);
             x=.184*lip+.829*arc(y)+.138*ease((z-1.69)/1.076)
                 +.413*length*ease((z-2.702)/1.792)+.126*y*y;
             break;
@@ -425,7 +427,9 @@ WiperSweep expressGlass(const Spec& s){
         case Series::ShikiShima:
             if(s.shiki())return {2.105,3.319,.522,true,.604};
             return {2.532,3.442,.432,true,.564};
-        case Series::Mizukaze:return {3.234,3.938,.988,false};
+        case Series::Mizukaze:
+            if(s.mizukaze())return {3.467,3.898,.473,true,.531};
+            return {3.234,3.938,.988,false};
         default:return {};
     }
 }
@@ -434,6 +438,7 @@ void expressFront(Model& m,const Spec& s,bool rear){
     if(s.narita())narita::cab(m,s,rear);
     else if(s.skyliner())ae::cab(m,s,rear);
     else if(s.laview())laview::cab(m,s,rear);
+    else if(s.mizukaze())mizu::cab(m,s,rear);
     else if(s.shiki())shiki::cab(m,s,rear);
     else if(s.saphir())izu::cab(m,s,rear);
     else if(s.spacia())spx::cab(m,s,rear);

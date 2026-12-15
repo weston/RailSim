@@ -26,6 +26,7 @@ Estimate estimate(const Spec& s){
     else if(s.laview())capacity=26+5*60+2*48;
     // The two observation decks, lounge and dining places aren't berths.
     else if(s.shiki())capacity=5*6+4;
+    else if(s.mizukaze())capacity=5*6+4; // 13 twins, two bunks and a suite with two fold-outs.
     // In car 4 café places are shared by passengers with a seat elsewhere.
     else if(s.saphir())capacity=20+2*20+14+36+30+24;
     else if(s.spacia())capacity=20+35+2*56+22+23;

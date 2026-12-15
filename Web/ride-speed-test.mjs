@@ -51,13 +51,14 @@ export async function rideSpeeds(page, engine) {
     const couplingGap = (code) =>
       code === 'LSE'
         ? 0.4
-        : ['E001', 'E261', 'N100', '001', 'AE', 'E259', 'K80000'].includes(code)
+        : ['87', 'E001', 'E261', 'N100', '001', 'AE', 'E259', 'K80000'].includes(code)
           ? 0.5
           : 0.55;
     const split = (m) => m.family !== 1 && !oneHandle.has(m.code);
     const twinEntrances = (m) =>
       (m.family !== 0 &&
         ![
+          '87',
           'E001',
           'E261',
           'N100',
@@ -94,6 +95,7 @@ export async function rideSpeeds(page, engine) {
       (m.code === 'Rapit' && (i % 2 === 0 || i === 5)) ||
       (['K50000', 'GSE'].includes(m.code) && (!i || i >= 4)) ||
       (['K80000', '001'].includes(m.code) && (i === 0 || i === 7)) ||
+      (m.code === '87' && i >= 2 && i <= 7) ||
       (m.code === 'E001' && [1, 5, 8].includes(i)) ||
       (m.code === 'E261' && i !== 3 && i !== 4) ||
       (m.code === 'N100' && i !== 1) ||
@@ -385,7 +387,7 @@ export async function rideSpeeds(page, engine) {
           : cars.length !==
             (['E235', 'LSE'].includes(m.code)
               ? 11
-              : ['E233', 'VSE', 'E001'].includes(m.code)
+              : ['E233', 'VSE', 'E001', '87'].includes(m.code)
                 ? 10
                 : m.code === 'Chuo'
                   ? 12
@@ -427,6 +429,7 @@ export async function rideSpeeds(page, engine) {
       const ls01 = m.code === '323';
       const seto = m.code === '285';
       const shiki = m.code === 'E001';
+      const mizu = m.code === '87';
       const saphir = m.code === 'E261';
       const spacia = m.code === 'N100';
       const laview = m.code === '001';
@@ -457,6 +460,7 @@ export async function rideSpeeds(page, engine) {
           !hinotori &&
           !narita &&
           !shiki &&
+          !mizu &&
           !saphir &&
           !spacia &&
           !laview &&
@@ -513,6 +517,7 @@ export async function rideSpeeds(page, engine) {
         !hinotori &&
         !narita &&
         !shiki &&
+        !mizu &&
         !saphir &&
         !spacia &&
         !laview &&
@@ -632,6 +637,17 @@ export async function rideSpeeds(page, engine) {
           )
         )
           throw Error('GSE cabin layout, deck or entrance');
+      }
+      if (mizu) {
+        if (
+          cars.map((c) => c.seats?.length / 4 || 0).join() !== '0,6,6,6,0,0,4,6,6,0' ||
+          m.rideCapacity !== 34 ||
+          m.speed !== 110 ||
+          Math.abs(cars.at(-1).offset + cars.at(-1).span - 208) > 1e-4 ||
+          cars.some((c, i) => c.chair || c.chairs || c.balcony || !!c.aftOnly !== aftOnly(m, i)) ||
+          cars.map((c) => c.singleDoors.length).join() !== '0,1,1,1,1,1,1,1,1,0'
+        )
+          throw Error('Mizukaze dimensions, beds or car doors');
       }
       if (shiki) {
         if (
@@ -1374,25 +1390,24 @@ export async function rideSpeeds(page, engine) {
                     throw Error(m.code + ' destination screen left the vestibule wall');
                 }
               }
-            const markers = shiki
-              ? i === 0 || i === 9
-                ? 3
-                : 2
-              : s51
-                ? 2
-                : narita
-                  ? 2 + car.singleDoors.length
-                  : car.entries
-                    ? (rapid && car.upperWindows ? 3 : 2) + car.entries.length
-                    : (shonan ? 3 : 2) * car.singleDoors.length +
-                      1 +
-                      (kamome ? [3, 2, 4, 3, 3, 2][i] : 0) +
-                      Number(
-                        (yamabiko && i === 8) ||
-                          (kagayaki && i === 10) ||
-                          (mini && !i) ||
-                          (hayabusa && i >= 8),
-                      );
+            const markers =
+              shiki || mizu
+                ? 2 + Number(i === 0 || i === 9 ? shiki : mizu)
+                : s51
+                  ? 2
+                  : narita
+                    ? 2 + car.singleDoors.length
+                    : car.entries
+                      ? (rapid && car.upperWindows ? 3 : 2) + car.entries.length
+                      : (shonan ? 3 : 2) * car.singleDoors.length +
+                        1 +
+                        (kamome ? [3, 2, 4, 3, 3, 2][i] : 0) +
+                        Number(
+                          (yamabiko && i === 8) ||
+                            (kagayaki && i === 10) ||
+                            (mini && !i) ||
+                            (hayabusa && i >= 8),
+                        );
             const firstScreen = seen + 8 * markers;
             const perDoor = yamanote || ls01 || (rapid && !car.upperWindows) ? 16 : shonan ? 8 : 0;
             const last = firstScreen + (car.entries?.length ?? 0) * perDoor;
@@ -1435,6 +1450,7 @@ export async function rideSpeeds(page, engine) {
                   const sweep =
                     (p.x - x) * ((i === coaches.length - 1) !== (j === 1 || aftOnly(m, i)) ? 1 : -1);
                   if (s51) return Math.abs(sweep) < (i === 2 ? 1.962 : 1.455);
+                  if (mizu) return Math.abs(sweep) < (i === 3 || i === 4 ? 0.524 : 0.423);
                   if (shiki) return Math.abs(sweep) < (i === 4 ? 1.878 : 0.538);
                   if (saphir) return Math.abs(sweep) < 0.508;
                   if (spacia) return Math.abs(sweep) < 0.47;
@@ -1825,7 +1841,10 @@ export async function rideSpeeds(page, engine) {
           const rear = j === display.cars.length - 1;
           const aft = aftOnly(expected, j);
           const two = !aft && !foreOnly(expected, j) && twinEntrances(expected);
-          if (expected.code === 'E001') {
+          if (expected.code === '87') {
+            if (!!car.balcony?.length !== rear || car.singleDoors.length !== (!j || rear ? 0 : 1))
+              throw Error('Mizukaze deck door or passenger gates');
+          } else if (expected.code === 'E001') {
             if (!!car.piano !== (j === 4) || car.singleDoors.length !== [0, 1, 1, 1, 2, 1, 0, 1, 1, 0][j])
               throw Error('Shiki-shima moving parts');
           } else if (car.singleDoors.length !== (two ? 2 : 1))
@@ -1882,49 +1901,53 @@ export async function rideSpeeds(page, engine) {
               d <= -display.body ||
               rolled[index] !== 0 ||
               open[index] * side <
-                (expected.code === 'E001'
-                  ? j === 4
-                    ? 0.952
-                    : 1.105
-                  : expected.code === 'E261'
-                    ? 1.045
-                    : expected.code === 'N100'
-                      ? 1.026
-                      : expected.code === '001'
-                        ? j
-                          ? 0.974
-                          : 1.078
-                        : expected.code === 'E926'
-                          ? !j
-                            ? 0.853
-                            : j === 2
-                              ? 1.325
-                              : 0.947
-                          : expected.code === 'VSE'
-                            ? !j || rear
-                              ? 0.968
-                              : j === 2 || j === 7
-                                ? 1.206
-                                : 1.077
-                            : expected.code === 'GSE'
-                              ? j === 3
-                                ? 1.018
-                                : 0.957
-                              : expected.code === 'AE'
-                                ? 1.031
-                                : expected.code === 'E259'
-                                  ? 0.957
-                                  : expected.code === 'K80000'
-                                    ? 0.925
-                                    : expected.code === 'K50000'
-                                      ? 0.935
-                                      : expected.code === 'Rapit'
-                                        ? 1.028
-                                        : expected.code === '285'
-                                          ? j === 1
-                                            ? 1.04
-                                            : 0.78
-                                          : 1.32) ||
+                (expected.code === '87'
+                  ? j === 3 || j === 4
+                    ? 1.078
+                    : 0.872
+                  : expected.code === 'E001'
+                    ? j === 4
+                      ? 0.952
+                      : 1.105
+                    : expected.code === 'E261'
+                      ? 1.045
+                      : expected.code === 'N100'
+                        ? 1.026
+                        : expected.code === '001'
+                          ? j
+                            ? 0.974
+                            : 1.078
+                          : expected.code === 'E926'
+                            ? !j
+                              ? 0.853
+                              : j === 2
+                                ? 1.325
+                                : 0.947
+                            : expected.code === 'VSE'
+                              ? !j || rear
+                                ? 0.968
+                                : j === 2 || j === 7
+                                  ? 1.206
+                                  : 1.077
+                              : expected.code === 'GSE'
+                                ? j === 3
+                                  ? 1.018
+                                  : 0.957
+                                : expected.code === 'AE'
+                                  ? 1.031
+                                  : expected.code === 'E259'
+                                    ? 0.957
+                                    : expected.code === 'K80000'
+                                      ? 0.925
+                                      : expected.code === 'K50000'
+                                        ? 0.935
+                                        : expected.code === 'Rapit'
+                                          ? 1.028
+                                          : expected.code === '285'
+                                            ? j === 1
+                                              ? 1.04
+                                              : 0.78
+                                            : 1.32) ||
               (expected.code === 'E261'
                 ? Math.abs(open[index + 1] + 0.109) > 0.0001
                 : expected.code === 'N100'
@@ -1956,7 +1979,7 @@ export async function rideSpeeds(page, engine) {
         throw Error('Showroom changed a parked ' + m.code);
       const hauled = (m.freight && m.code !== 'M250') || m.code === 'Stars' || m.family === 1;
       const rearPanels =
-        m.freight || shiki
+        m.freight || shiki || mizu
           ? 0
           : twinEntrances(m) && !foreOnly(m, cars.length - 1) && !aftOnly(m, cars.length - 1)
             ? 2

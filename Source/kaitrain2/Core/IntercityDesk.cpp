@@ -127,6 +127,14 @@ void chair(Model& m,const Spec& s,const Trim& t){
         if(s.gse())m.box(Console,{-1.665,0,.152},{.069,2.972,1.092});
         return;
     }
+    if(s.mizukaze()){
+        // The 87's suspended seat sits directly over the deck passage.
+        m.box(Seal,{-1.239,y,-.428},{.475,.526,.091});
+        upholster(m,Fabric,{-1.218,y,-.368},{.235,.247,.057},{.045,.02,.031});
+        m.beam(Fabric,{-1.445,y,-.374},{-1.53,y,.363},.488,.129);
+        upholster(m,Fabric,{-1.531,y,.399},{.069,.183,.096},{.017,.041,.045});
+        return;
+    }
     if(s.loft() || s.series==Mizukaze){
         // The folding seat rides in the aft recess, behind the wall of
         // the observation room, with the driver's legs under the desk.
