@@ -88,6 +88,11 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
           tour.rollers ? action('blinds', 'Lower blinds', 'shade', '<span>Blinds</span>') : ''
         }${joining ? action('join', 'Join trains', 'couple', 'Join') : ''}</div>`,
       );
+      if (engine) {
+        const controls = frame.querySelector('.rr-engine');
+        command('tour').parentElement.append(...controls.children);
+        controls.remove();
+      }
     }
     if (joining)
       frame.insertAdjacentHTML(
@@ -184,6 +189,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         join,
         door,
         dark,
+        front: selection === 'front',
         wheels: selection === 'wheels',
         pistons: selection === 'pistons',
         arm: !!arm,
@@ -245,7 +251,8 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         return [center, 3.68, reverse ? -2.24 : -0.902, 0.605, 12.65, 14.74];
       }
       if (selection === 'door') {
-        const { center, reverse } = stage.nearestDoor(view.x);
+        const { center, reverse, folding } = stage.nearestDoor(view.x);
+        if (folding) return [center, 2.077, reverse ? Math.PI - 1.246 : 1.246, 0.038, 5.067, 4.857];
         return [center, 2.075, reverse ? Math.PI - 1.124 : 1.124, 0.032, 8.39, 7.54];
       }
       if (selection === 'wheels')
@@ -273,6 +280,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       selection = id;
       const section = id === 'pistons';
       if (engine) {
+        command('pistons').hidden = id === 'tour';
         command('pistons').setAttribute('aria-pressed', section);
         command('revolve').hidden = !section;
         playCycle(section && !reduce.matches);
@@ -440,9 +448,14 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
     }
     function updateCar() {
       const n = stage.carAt(view.x) + 1;
-      const location = tour?.firstNumber
-        ? 'Car ' + (tour.firstNumber + n - 1) + ' · ' + n + ' of ' + model.rideCars
-        : 'Car ' + n + ' of ' + model.rideCars;
+      const location =
+        tour?.firstNumber === 0
+          ? n === 1
+            ? 'Engine'
+            : 'Car ' + (n - 1) + ' of ' + (model.rideCars - 1)
+          : tour?.firstNumber
+            ? 'Car ' + (tour.firstNumber + n - 1) + ' · ' + n + ' of ' + model.rideCars
+            : 'Car ' + n + ' of ' + model.rideCars;
       cursor.setAttribute('aria-valuetext', location);
       cursor.parentElement.style.setProperty('--car', n - 1);
       frame.querySelector('.rr-caption span').textContent = location + ' · ' + model.speed + ' km/h';

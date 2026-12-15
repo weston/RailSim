@@ -189,6 +189,12 @@ The suspension, wheels, brake discs and side fairings are original C++ geometry.
 
 For steam wheel centres, compare the [spoked and box wheel diagrams](https://www.over-rabbit.com/railway/live-steam/mecha/runningdevice/8524/), including the large balance weight on the second C62 driving axle. The crank bosses, openings and counterweights are modelled in `Core/Wheels.cpp` using the same pin position as the animation.
 
+## SL Gunma
+
+The 2017 Takasaki 12 Series has SuHaFu 12-161, OHa 12-369, 368, 367, 366 and SuHaFu 12-162. The six-car train in [JR East’s spring guide](https://www.jreast.co.jp/takasaki/special_train/pdf/2017spring.pdf#page=2) gives 512 places. [JR East’s excursion page](https://www.jreast.co.jp/train/fun/slgunma.html), [Kano Rail’s D51 498 views](https://www.kanorail.com/D51498/d51498page.htm), [12 Series ends](https://www.torepa21.com/html/c-pc12.htm) and [interior and side views](https://tetsudou-tabi.com/sl-takasaki/) informed the fittings, folded gangway, paired doors, window shelves and blue benches. [JNR Site](https://jnrsite.net/PC/12k/htm/12k.htm) describes the 5 and 6 roof coolers and underfloor generators. See also the [body dimensions and 1.58 m seating bays](https://ja.wikipedia.org/wiki/国鉄12系客車) and [differences between the ventilation grilles](https://www.katomodels.com/product/n/12kei_jre).
+
+The game combines features seen on different outings. The mountain and sun badge is my own design. In the game car 1 follows the tender, the washrooms face inwards by groups of three and each coach uses a 20.75 m body plus the standard gangway gap. The artwork, meshes and material layouts were made here. External images were used as references only.
+
 ## Steam motion
 
 Driving wheel diameters, piston bore and stroke follow the specification tables for the [D51](https://www.kurogane-rail.jp/kurogane-doc/sl/locod51b.html), [C62](https://www.kurogane-rail.jp/kurogane-doc/sl/lococ62.html), [C11](https://www.kurogane-rail.jp/kurogane-doc/sl/lococ11.html), [C57](https://www.kurogane-rail.jp/kurogane-doc/sl/lococ57.html), [C58](https://www.kurogane-rail.jp/kurogane-doc/sl/lococ58.html), [8620](https://www.kurogane-rail.jp/kurogane-doc/sl/loco8620.html) and [9600](https://www.kurogane-rail.jp/kurogane-doc/sl/loco9600.html).

@@ -2390,6 +2390,16 @@
 #rr-exhibit .rr-tours [hidden] {
   display: none;
 }
+@media (max-width: 395px), (max-height: 510px) and (max-width: 610px) {
+  #rr-exhibit .rr-tours:has([data-model='sash']) {
+    gap: 4px;
+  }
+  #rr-exhibit .rr-tours:has([data-model='sash']) button {
+    gap: 4px;
+    padding: 0 8px;
+    font-size: 14px;
+  }
+}
 #rr-exhibit .rr-tours [data-model='blinds'][aria-pressed=true] {
   background:#134e50;
   color:white;

@@ -10,6 +10,7 @@
 #include "Hayabusa.h"
 #include "Supreme.h"
 #include "Tsubame.h"
+#include "Gunma.h"
 #include <algorithm>
 namespace rail {
 namespace {
@@ -48,7 +49,7 @@ void window(Model& m,double x,double y,double width,double z,double h,double spa
 struct Livery {Surface roof,windows,sill,line,skirt;};
 Livery scheme(Series id){
     switch(id){
-        case Series::D51:case Series::C11:case Series::C62:case Series::C57:case Series::C58:
+        case Series::Gunma:case Series::D51:case Series::C11:case Series::C62:case Series::C57:case Series::C58:
         case Series::Mogul:case Series::Consolidation:return {Iron,Body,Body,Stripe,Body};
         case Series::DD51:case Series::EF210:case Series::EH500:case Series::M250:return {Body,Paint,Paint,Stripe,Body};
         case Series::Bullet100:return {Body,Paint,Body,Stripe,Iron};
@@ -1450,7 +1451,7 @@ Model saloonPanels(const Spec& spec,int car,Seating* seats){
 }
 Model buildCar(Spec spec,Car role,CarBuild options){
     const auto [animatedWiper,seats,separateChairs,trucks,collector,oneWay,doors,movingHandle,arm,
-                carIndex,separatePanels,animateJunior,noseDoors,cylinderCover]=options;
+                carIndex,separatePanels,animateJunior,noseDoors,cylinderCover,folds,sash]=options;
     if(noseDoors)*noseDoors={};
     if(arm)arm->meshes.clear();
     if(seats)seats->clear();
@@ -1459,7 +1460,18 @@ Model buildCar(Spec spec,Car role,CarBuild options){
         if(role==Car::Lead && spec.locomotive())(*doors)[0]=buildDoor(spec);
     }
     if(cylinderCover)*cylinderCover={};
+    if(folds)*folds={};
+    if(sash)*sash={};
     if(role==Car::Lead && spec.steam())return buildSteam(spec,movingHandle,trucks,cylinderCover);
+    if(spec.takasaki()){
+        int car=role==Car::Tail?6:carIndex;
+        auto coach=takasakiCoach(spec,car,seats,trucks,folds,sash);
+        if(!separatePanels)coach.mount(takasakiNumbers(spec,car),{});
+        saloonGlass(coach,spec,0);
+        if(sash)saloonGlass(*sash,spec,0);
+        if(folds)for(auto& leaf:*folds)saloonGlass(leaf,spec,0);
+        return coach;
+    }
     if(role==Car::Tail)spec.noseCm=spec.rearNoseCm();
     Model m;
     const bool driving=drivingCab(spec,role,oneWay);

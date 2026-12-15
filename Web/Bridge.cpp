@@ -2,6 +2,7 @@
 #include "Engines.h"
 #include "CabDetail.h"
 #include "GranClass.h"
+#include "Gunma.h"
 #include "Hayabusa.h"
 #include "Supreme.h"
 #include "PS208.h"
@@ -392,6 +393,7 @@ struct Assembly {
     std::map<int,Seating> cabins;
     Seating& places(const Spec& s,int car){
         const auto role=roleOf(s,car);
+        if(s.takasaki())return cabins[takasakiShell(car)];
         if(suburbanGreen(s,car) || chuoToilet(s,car))return cabins[car];
         if(shonanBoxes(s,car) && role==Car::Coach)return cabins[1];
         if(offsetTrailer(s,car))return cabins[car];
@@ -469,7 +471,14 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         const bool vDeck=hikariDeck(s,i);
         const bool dedicated=vDeck || buffetCar(s,i);
         const bool deckSeats=chuo(s) && suburbanGreen(s,i);
-        const bool unique=dedicated || offsetTrailer(s,i) || suburbanGreen(s,i) || chuoToilet(s,i);
+        const bool folding=s.takasaki() && i>0;
+        if(folding && takasakiShell(i)!=i){
+            auto copy=val::global("Object").call<val>("assign",val::object(),cars[takasakiShell(i)]);
+            copy.set("insignia",mesh(takasakiNumbers(s,i),true));
+            cars.set(i,copy);
+            continue;
+        }
+        const bool unique=folding || dedicated || offsetTrailer(s,i) || suburbanGreen(s,i) || chuoToilet(s,i);
         if(dedicated && specials.contains(cabinKey(s,i))){
             cars.set(i,specials.at(cabinKey(s,i)));
             continue;
@@ -508,7 +517,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         }
         auto& seats=train.places(s,i);
         const bool suite=granClass(s,i) && !factory;
-        const bool fitted=deckSeats || s.tsubame() || s.mini() || s.set500() || s.supreme() || s.kamome() ||
+        const bool fitted=folding || deckSeats || s.tsubame() || s.mini() || s.set500() || s.supreme() || s.kamome() ||
                           (s.hayabusa() && !granClass(s,i));
         const bool chairs=!shop && !s.commuter() && !hasDecks(s,role,i) && !granClass(s,i) && !fitted;
         // Only lift the skirt for the front bogie in the inspection view.
@@ -518,14 +527,18 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         // A detachable roof assembly avoids rebuilding those buffers just
         // to change the two cars that collect power on a long train.
         Doors doors;
+        FoldingDoors leaves;
+        Model sash;
         auto body=buildCar(s,role,{.animatedWiper=!shop,.seats=shop&&!suite&&!fitted?nullptr:&seats,
                                     .separateChairs=chairs||suite||fitted,
                                     .trucks=splitTrucks?&trucks:nullptr,.collector=!operate && (sharedCoach || collector),
                                     .oneWay=oneWay,.doors=&doors,.movingHandle=true,
                                     .pantograph=sharedCoach || (firstHikari(s) && collector)?&arm:nullptr,
                                     .carIndex=i,.separatePanels=true,.animateJunior=shop,
-                                    .cylinderCover=shop && s.steam() && !i?&cover:nullptr});
+                                    .cylinderCover=shop && s.steam() && !i?&cover:nullptr,
+                                    .folds=folding?&leaves:nullptr,.sash=shop && folding?&sash:nullptr});
         for(int j=0;j<doorGroups(s,role,i);j++)moving.set(index++,mesh(doors[j],true));
+        if(folding)for(const auto& part:leaves)moving.set(index++,mesh(part,true));
         if(s.mini())moving.set(index++,step);
         if(buffetCar(s,i))moving.set(index++,mesh(buffetPointer(),true));
         const int juniorFirst=index;
@@ -538,6 +551,19 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         }
         auto item=object({{"body",mesh(body,true)},{"parts",moving},
                           {"chairs",val(chairs)},{"width",val(s.halfWidth()/1.65)}});
+        if(folding){
+            const auto plan=takasakiPlan(s,i);
+            auto entries=val::array();
+            for(int j:{0,1})entries.set(j,-plan.gate(j));
+            item.set("folding",entries);
+            item.set("insignia",mesh(takasakiNumbers(s,i),true));
+            if(shop){
+                item.set("sash",mesh(sash,true));
+                item.set("rows",plan.bays);
+                item.set("start",plan.window(0));
+                item.set("pitch",plan.pitch);
+            }
+        }
         if(!cover.meshes.empty()){
             item.set("jacket",mesh(cover,true));
             item.set("cylinder",chestCenter);
@@ -819,6 +845,7 @@ void movingFrames(Assembly& train,const Spec& s,int i,const Motion& run,bool one
     auto role=roleOf(s,i);
     for (auto& part:train.gear[int(role)]) train.frame(part.pose(run.position));
     for(int j=0;j<doorGroups(s,role,i);j++)train.frame({doorPosition(s,run.door,j,role,i)});
+    if(s.takasaki() && i)for(int j=0;j<4;j++)train.frame(foldingPose(s,i,j,run.door));
     if(s.mini())train.frame({stepPosition(s,i,run.door)});
     if(buffetCar(s,i))train.frame(buffetSpeed(run.speed));
     if(shop && juniorCar(s,i))

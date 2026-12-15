@@ -70,6 +70,7 @@ inline bool drivingCab(const Spec& s,Car role,bool oneWay){
 // Paired leaves share two transforms on a commuter car. Single sliding
 // panels move toward the saloon from one or both ends of the car.
 using Doors=std::array<Model,2>;
+using FoldingDoors=std::array<Model,4>;
 inline bool hasDecks(const Spec& s,Car role,int car=1){
     if(suburbanGreen(s,car))return role==Car::Coach;
     if(grandHikariSet(s))return role==Car::Coach && hikariDeck(s,car);
@@ -144,6 +145,9 @@ struct CarBuild {
     // The workshop can expose the bore of a steam engine by lifting
     // off the outer half of both jackets.
     Model* cylinderCover=nullptr;
+    // Two leaves per doorway. Only the platform side opens.
+    FoldingDoors* folds=nullptr;
+    Model* sash=nullptr;
 };
 // The two coach variants share their seats and running gear. Equipment
 // above freight cabs is part of those locomotives and uses its own mounts.

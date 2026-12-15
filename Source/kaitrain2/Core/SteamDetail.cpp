@@ -1,4 +1,5 @@
 #include "Engines.h"
+#include "NumberPlate.h"
 #include <algorithm>
 #include <tuple>
 
@@ -52,7 +53,7 @@ void railings(Model& m,double height,int side){
 void auxiliaries(Model& m,const Spec& s,double r,double h){
     const double L=s.nose();
     const bool old=s.series==Series::Mogul || s.series==Series::Consolidation;
-    const bool heavy=s.series==Series::D51 || s.series==Series::C62;
+    const bool heavy=s.bodySeries()==Series::D51 || s.series==Series::C62;
     // The feedwater heater sits across the pilot on these two classes.
     if(s.series==Series::C57 || s.series==Series::C58){
         m.tube(Paint,{-.659,-.817,1.729},{-.659,.817,1.729},.203,24);
@@ -141,6 +142,66 @@ void auxiliaries(Model& m,const Spec& s,double r,double h){
                 V a{-2.127,k*(1.118+dy),height};
                 m.tube(Stripe,a,a+V{0,0,.132},.066,10);
             }
+        }
+    }
+}
+
+// Original enamel artwork for the excursion. The sun rises through
+// the valley behind two overlapping ridges of the Tanigawa range.
+void gunmaMark(Model& m,double z){
+    const V c{-.541,0,z},n{1,0,0};
+    m.beam(Paint,c-n*.461,c,.133,.154);
+    m.tube(Rubber,c-n*.045,c,.381,60);
+    m.tube(Silver,c,c+n*.031,.374,60);
+    m.tube(Stripe,c+n*.032,c+n*.043,.351,60);
+    m.tube(CabBlue,c+n*.043,c+n*.047,.334,60);
+    auto p=[&](double y,double dz,double depth=.052){return c+V{depth,y,dz};};
+    m.tube(Plaster,p(.091,.139),p(.091,.139,.055),.099,36);
+    for(int i=0;i<10;i++){
+        double a=i*.68-.695;
+        m.tube(Plaster,p(.091+.113*std::cos(a),.139+.113*std::sin(a)),
+               p(.091+.141*std::cos(a),.139+.141*std::sin(a)),.0033,5);
+    }
+    auto peak=[&](Surface mat,double a,double b,double x,double h,double d){
+        m.triangle(mat,p(a,-.024,d),p(b,-.024,d),p(x,h,d));
+        m.quad(Shell,p(std::lerp(x,a,.4),std::lerp(h,-.024,.4),d+.001),
+               p(x,h,d+.001),p(std::lerp(x,b,.47),std::lerp(h,-.024,.47),d+.001),
+               p(x+.008,h-.047,d+.001));
+    };
+    peak(CabMist,-.161,.302,.175,.148,.058);
+    peak(CabTurquoise,-.329,.083,-.127,.204,.061);
+    peak(Blue,-.236,.277,-.035,.117,.064);
+    for(double k:{1.,-1.})
+        for(int j=0;j<4;j++){
+            double y=k*(.216+j*.027),h=.043-(j%3)*.017;
+            m.triangle(CabGreen,p(y-.028,-.029,.068),p(y+.028,-.029,.068),p(y,h,.068));
+        }
+    m.beam(Stripe,p(-.321,-.031,.07),p(.321,-.031,.07),.009,.009);
+    numberPlate(m,p(0,-.105,.069),n,{0,1,0},"SL GUNMA",.069,Shell,Paint,false);
+    numberPlate(m,p(0,-.217,.069),n,{0,1,0},"498",.081,Stripe,Paint,false);
+}
+
+void snowPlough(Model& m){
+    // A shallow two-wing blade below the pocket. The face rolls
+    // forward to a separate replaceable cutting edge at rail level.
+    for(double k:{1.,-1.}){
+        auto p=[&](double t,double u){
+            return V{.252-.327*u+.068*std::cos(t*pi*1.57)-.197*t,
+                     k*1.357*u,.186+.426*t+.157*u*u*u*u*u*u*u};
+        };
+        for(int i=0;i<12;i++){
+            double u=i/12.,v=(i+1)/12.;
+            for(int j=0;j<5;j++){
+                double t=j*.2;
+                m.quad(!j?Iron:Paint,p(t,u),p(t,v),p(t+.2,v),p(t+.2,u));
+            }
+            V stud=p(.097,v-.039);
+            m.tube(Iron,stud-V{.004,0,0},stud+V{.006,0,0},.012,6);
+            m.beam(Iron,p(1.,u),p(1.,v),.041,.023);
+        }
+        for(double t:{.229,.606,.885}){
+            m.beam(Iron,p(.467,t)-V{.041,0,0},{-.531,k*t*1.21,.946},.084,.072);
+            m.beam(Paint,p(.865,t)-V{.017,0,0},{-.571,k*t*1.21,.859},.063,.054);
         }
     }
 }
@@ -305,6 +366,10 @@ void steamDetails(Model& m,const Spec& s,Model& frame){
     }
     if(!winter){
         auxiliaries(m,s,r,h);
+        if(s.series==Series::Gunma){
+            gunmaMark(m,h-.695);
+            snowPlough(frame);
+        }
         return;
     }
 

@@ -20,6 +20,7 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 * **Cab** puts you in the driver's seat. Drag the slider to test the speedometer from zero to the train's top speed. Try the sliding pointer on the 0 Series, the round dial on D51 and the screens on N700S. Drag the view to look around or tap **Cab** again to center the dial. The route display uses the full distance between your selected stops. Your train on the map stays where you left it.
 * **Door** opens the entrance. Tap again to close it. Most commuter and subway cars have four pairs of sliding doors on the platform side. The Ginza Line has three pairs. Each Shonan Green Car entrance has one sliding door. On the Chuo Rapid a pair of doors opens at the same spot.
 * On the [E233 Shonan](#two-floors-on-the-starter-train), **Inside** takes you into the selected car. **Green Car** jumps to the double-decker. Switch between **Downstairs** and **Upstairs** to see the same row on the other level.
+* On [D51 498](#open-the-blue-coach-windows) try **Inside → Open windows**. Slide to the last bay to look across the little table.
 * On the orange [Chuo Rapid](#turn-the-chuo-seats), tap **Green Car → Turn seats**. Can you see which rows start moving first?
 * On the **E235 Yamanote**, slide to a car, tap **Inside** and drag the slider again to travel down its aisle. Turn to look at the route screens above each door. **Outside** keeps the same car selected.
 * On **E3**, **E6** and **E8**, tap **Inside → Lower blinds**. Turn towards a window and tap **Raise blinds**. **Outside** returns to the same car. Slide from car 11 to 17 to see the other interiors.
@@ -54,6 +55,18 @@ Open **Train shop → D51 → 3D → Pistons**. Drag the slider to **0°** and t
 **Play** turns the wheels slowly. Pinch out to see the piston rings or pinch in until you can follow the rod all the way to the second driving axle. Turn the engine around to see why the two sides move a quarter turn apart. Tap **Wheels** to put the covers back on.
 
 The [cylinder dimensions](../Art/SOURCES.md#steam-motion) differ across the fleet. On a D51, C62 or C57 the piston travels 660 mm. The other four engines have a 610 mm stroke. The simulated mechanism uses a fixed setting for steam admission. The cutaway shows the moving steel parts and omits steam flow.
+
+### Open the blue coach windows
+
+Find **D51 498 SL Gunma** in **Train shop → Steam**. Open **3D** and tap **Inside** to see the blue seats in the first coach. Each group of four has its own little table. Move the slider all the way to the right to look out of the window. Tap **Open windows** and watch the latches move with the bottom pane.
+
+| Inside the 12 Series | Window open |
+|---|---|
+| ![Facing blue benches, silver racks and pale armrests on the aisle](Captures/Fleet/Gunma-tour.jpg) | ![The raised window over the little table in a group of four](Captures/Fleet/Gunma-open.jpg) |
+
+Go back **Outside**, slide along the train and tap **Door** to fold the nearest pair of blue panels. Tap **Pistons** for a look inside the engine. Compare it with D51 1, the brown-coach **D51 Degoichi**. One has a long cover on top of the boiler. The other has a separate round heater just behind the headlight.
+
+The [2017 seating plan](https://www.jreast.co.jp/takasaki/special_train/pdf/2017spring.pdf#page=2) inspired the six passenger cars. The two end cars have space for a guard and 80 travellers each. Each of the four middle cars has 88 seats. The [mountain headboard and coaches](../Art/SOURCES.md#sl-gunma) are original models. On Japan rides the end of the train has a blue gangway door and two red lights. Midori keeps the shorter four-vehicle version with a driving trailer.
 
 ### Ride the Nozomi in two classes
 
@@ -388,7 +401,7 @@ These are original interpretations adapted to one fictional line. The names belo
 
 ### Expanded roster
 
-The six tabs now hold 55 trains, including the existing KiHa 40 in City & local. Numbers in the first column are stable save IDs. Click a name for a rendered preview.
+The six tabs now hold 56 trains, including the existing KiHa 40 in City & local. Numbers in the first column are stable save IDs. Click a name for a rendered preview.
 
 | ID | Shinkansen | Detail |
 | ---: | --- | --- |
@@ -419,6 +432,7 @@ The historical trains draw on the [Shinkansen design timeline](https://www.jttri
 | 24 | [C58](../Art/Fleet/C58.jpg) | 2-6-2 |
 | 25 | [8620 Class](../Art/Fleet/8620.jpg) | 2-6-0 |
 | 26 | [9600 Class](../Art/Fleet/9600.jpg) | 2-8-0 |
+| 55 | [D51 498 SL Gunma](../Art/Fleet/Gunma.jpg) | 2-8-2 · [Six blue coaches](#open-the-blue-coach-windows) |
 
 For the [steam roster](Captures/Steam.png), the numbers count leading, driving and trailing wheels. The coupled rods, crossheads and pistons follow wheel phase. Try the whistle from the cab, then watch the [D51 from outside](Captures/SteamChase.png). The boiler length control moves the cab and boarding position together. The tender shares the locomotive frame. The C11 carries its supplies on the engine. References include the [Kyoto Railway Museum roundhouse](https://www.kyotorailwaymuseum.jp/enjoying/watching/vehicle/roundhouse-platform/), [JSME historical examples](https://www.jstage.jst.go.jp/article/jsmetsd/2006/0/2006_55/_pdf#page=2) and [C11 description](https://www.kurogane-rail.jp/kurogane-doc/sl/elococ11.html).
 
@@ -474,7 +488,7 @@ Look along the cooling vents on the [EF210](https://kanorail.com/EF210/EF210.htm
 
 The [Seven Stars](https://railf.jp/news/2013/09/13/112000.html) locomotive has a wine-coloured body, a tapered grille, gold lamp bezels and a seven-point star. Its access doors have their own handrails and steps. The sleeping cars have different [window layouts](https://railfile.jp/kyushu/car/2013/10/77-7007.html). The [panoramic end](https://news.mynavi.jp/article/trainphoto-270/) looks into a wood-panelled lounge with curtains and two reading lamps.
 
-On the Japan routes, fly around a steam train to spot its class number on the balcony railing. The last coach takes cues from the [open observation decks of SL Yamaguchi](https://www.c571.jp/slinfo/passenger.html). The seven engines use their own coach colours and the same excursion layout. The formations are game interpretations. At night the browser game changes the passenger window lighting separately from the windscreen and lamp lenses.
+On the Japan routes, fly around the brown-coach D51 to spot its class number on the balcony railing. The last coach takes cues from the [open observation decks of SL Yamaguchi](https://www.c571.jp/slinfo/passenger.html). Seven engines share this excursion layout with different coach colours. D51 498 hauls the blue 12 Series. The formations are game interpretations. At night the browser game changes the passenger window lighting separately from the windscreen and lamp lenses.
 
 The [GSE](https://railf.jp/news/2020/03/05/003000.html) and [VSE](https://railf.jp/news/2023/12/11/050500.html) have two levels of glass at each end. From outside you can look into the lower lounge. The single wiper clears the raised driving window in the browser game.
 

@@ -20,6 +20,7 @@ Estimate estimate(const Spec& s){
     else if(shonan(s))capacity=135*2+161*2+160*4+90*2;
     else if(chuo(s))capacity=142*2+160*7+155+86+94;
     else if(s.freight())capacity=(s.cars-1)*(s.series==Series::EH500?38:30)+(s.series==Series::M250?16:0);
+    else if(s.takasaki())capacity=2*80+4*88;
     else if(s.steam())capacity=(s.cars-1)*52;
     else if(s.category()==Group::Luxury && !s.splitLevel())capacity=32*(s.cars-int(s.locomotive()));
     else if(s.scenic())capacity=(s.cars*44)-int(s.nose()*2);

@@ -18,7 +18,7 @@ std::vector<Mechanism> mechanism(const Spec& s,Car role){
     }else if(s.steam()){
         auto g=steamLayout(s.series);
         for(int i=0;i<g.pilot;i++)axle(g.pilotX(i),g.pilotRadius);
-        const bool box=s.series==Series::D51 || s.series==Series::C57 || s.series==Series::C58 || s.series==Series::C62;
+        const bool box=s.bodySeries()==Series::D51 || s.series==Series::C57 || s.series==Series::C58 || s.series==Series::C62;
         for(int i=0;i<g.drivers;i++){
             auto style=box?(i==1?WheelCentre::MainBox:WheelCentre::Box)
                 :(i==1?WheelCentre::MainSpokes:WheelCentre::Spokes);

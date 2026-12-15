@@ -11,7 +11,7 @@ enum class Series { E5, E6, E7, N700S, Doctor, Zero, Jet500, MaxE4, E235, E233, 
     JNR103, JNR201, JR205, Ginza, Osaka,
     Rapit, GSE, VSE, Hinotori, Shimakaze, Spacia, Laview, Skyliner, Saphir,
     SevenStars, ShikiShima, Mizukaze, EF210, EH500, DD51, M250, Bullet300, MaxE1, E956, Nozomi500, H5,
-    Kamome, Chuo, Count };
+    Kamome, Chuo, Gunma, Count };
 enum class Finish { Jade, Blue, Ruby, Gold, Pearl, Violet, Graphite, Lime, Orange, Wine, Navy, Count };
 inline constexpr std::array<const char*,11> names{"Jade","Blue","Ruby","Gold","Pearl","Violet","Graphite","Lime","Orange","Wine","Navy"};
 inline constexpr std::array<unsigned,11> colors{0x079d99,0x126bcc,0xd81d40,0xffcf19,0xe5edf0,0x6944ad,0x293746,0x89c943,0xf05a21,0xa21e3a,0x163f80};
@@ -24,7 +24,7 @@ inline constexpr Group group(Series id){
     if(id<=Series::MaxE4 || (id>=Series::Bullet100 && id<=Series::E2) ||
        id==Series::Bullet300 || id==Series::MaxE1 || id==Series::E956 || id==Series::Nozomi500 ||
        id==Series::H5 || id==Series::Kamome)return Group::Bullet;
-    if(id>=Series::D51 && id<=Series::Consolidation)return Group::Steam;
+    if(id==Series::Gunma || (id>=Series::D51 && id<=Series::Consolidation))return Group::Steam;
     if(id==Series::E259 || (id>=Series::Rapit && id<=Series::Saphir))return Group::Express;
     if(id==Series::Sunrise || (id>=Series::SevenStars && id<=Series::Mizukaze))return Group::Luxury;
     if(id>=Series::EF210 && id<=Series::M250)return Group::Freight;
@@ -94,7 +94,8 @@ inline constexpr std::array<Profile,int(Series::Count)> fleet{{
     {"500W", "500 Series   Nozomi",Finish::Navy,    0xd1d8e2,0x566893,0x674974,1450,4,300,25,1.61,43,51,1824},
     {"H5",   "H5   Hayabusa",      Finish::Jade,    0xe2e5ef,0x993cc3,0x524a4d,1080,3,320,25,1.65,42,52,1550},
     {"Kamome","N700S-8000   Kamome",Finish::Pearl,  0xb51525,0xad1224,0x8c722c,768,3,260,25,1.68,41,55,1600},
-    {"Chuo","E233-0   Chuo Rapid",  Finish::Orange, 0xc4cbd0,0xfb7316,0xa74538,270,4,120,20,1.48,34,40,735}
+    {"Chuo","E233-0   Chuo Rapid",  Finish::Orange, 0xc4cbd0,0xfb7316,0xa74538,270,4,120,20,1.48,34,40,735},
+    {"Gunma","D51 498   SL Gunma",   Finish::Graphite,0x114b98,0xc99450,0x1a4d82,1020,4,85,20.75,1.472,63,40,465}
 }};
 static_assert(fleet.size()==int(Series::Count));
 inline constexpr int fleetSize=int(fleet.size());
@@ -112,6 +113,7 @@ struct Spec {
         if(series==Series::H5)return Series::E5;
         if(series==Series::Kamome)return Series::N700S;
         if(series==Series::Chuo)return Series::E233;
+        if(series==Series::Gunma)return Series::D51;
         return series;
     }
     Group category()const{return group(series);}
@@ -171,6 +173,7 @@ struct Spec {
     bool kodama()const{return series==Series::Jet500 && cars==8;}
     bool nozomi500()const{return series==Series::Nozomi500 && cars==16;}
     bool set500()const{return kodama() || nozomi500();}
+    bool takasaki()const{return series==Series::Gunma && cars==7;}
     bool mini()const{return cars==7 && (series==Series::E3 || series==Series::E6 || series==Series::E8);}
     bool rearBoarding()const{return tsubame() || set500() || (mini() && series!=Series::E8);}
     double door()const{
@@ -238,7 +241,7 @@ inline Spec ridePreset(Series id){
         case Series::H5: case Series::E5:train.noseCm=1200;train.cars=10;break;
         case Series::Bullet200: case Series::E2: case Series::E956:train.cars=10;break;
         case Series::Jet500: case Series::MaxE4:train.cars=8;break;
-        case Series::E3: case Series::E6: case Series::E8: case Series::Doctor:train.cars=7;break;
+        case Series::E3: case Series::E6: case Series::E8: case Series::Doctor: case Series::Gunma:train.cars=7;break;
         case Series::Kamome: case Series::Bullet800:train.cars=6;break;
         default:break;
     }

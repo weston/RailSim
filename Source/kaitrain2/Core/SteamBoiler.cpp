@@ -8,6 +8,7 @@ using enum Series;
 const char* identity(Series id){
     switch(id){
         case D51:return "D51 1";
+        case Gunma:return "D51 498";
         case C62:return "C62 2";
         case C11:return "C11 171";
         case C57:return "C57 1";
@@ -95,12 +96,28 @@ void smokebox(Model& m,const Spec& s,double h,double r){
         if(i%8==4)m.tube(Stripe,center,center+(rim(i)-center)*1.641,.013,7);
     }
     m.tube(Alloy,center-V{.036,0,0},center+V{.034,0,0},.038,8);
-    m.tube(Silver,{-.879,0,h-.006},{-.896,0,h-.331},.023);
+    if(s.series==Gunma){
+        for(V lever: {V{-.892,0,h-.313},V{-.892,-.214,h-.244}}){
+            m.tube(Stripe,{-.896,0,h},lever,.016);
+            m.tube(Stripe,lever,lever+V{.051,0,0},.026);
+        }
+    }else m.tube(Silver,{-.879,0,h-.006},{-.896,0,h-.331},.023);
     bool red=s.series==Consolidation;
-    numberPlate(m,{-.933,0,h+.374},{1,0,0},{0,1,0},identity(s.series),s.series==C11?.123:.139,
+    numberPlate(m,{-.933,0,h+.374},{1,0,0},{0,1,0},identity(s.series),s.series==C11 || s.series==Gunma?.123:.139,
                 Stripe,red?Carmine:Rubber);
     lantern(m,{-.914,0,h+r+.186},early?.184:.159,s.series==Mogul);
-    if(s.series==D51||s.series==C62||red)lantern(m,{-1.032,-.35,h+r+.181},red?.136:.108,false);
+    if(s.bodySeries()==D51||s.series==C62||red)lantern(m,{-1.032,-.35,h+r+.181},red?.136:.108,false);
+    if(s.series==Gunma){
+        // Curved hood over the main lamp, clear of the smaller backup.
+        auto edge=[&](double a,double x){
+            return V{x+.096*std::sin(a),.218*std::cos(a),h+r+.186+.218*std::sin(a)};
+        };
+        for(int j=0;j<18;j++){
+            double a=.193+j*.153,b=a+.153;
+            m.quad(Paint,edge(a,-1.064),edge(a,-.875),edge(b,-.875),edge(b,-1.064));
+            m.tube(Iron,edge(a,-.875),edge(b,-.875),.009,5);
+        }
+    }
     if(red){
         for(int k:{-1,1}){
             m.tube(Paint,{-.701,k*1.234,1.551},{-.701,k*1.234,2.408},.03,8);
@@ -173,6 +190,39 @@ void stackAndDomes(Model& m,const Spec& s,double h,double r){
                 m.tube(Iron,p,p+V{0,side*.024,0},.012,5);
             }
         }
+    }else if(s.series==Gunma){
+        // On the standard D51, the heater sits transversely ahead of
+        // the stack. Leave clear daylight up to the separate sand dome.
+        const V heater{-1.565,0,h+r+.086};
+        const V side{0,1,0};
+        m.tube(Paint,heater-side*.784,heater+side*.784,.224,36);
+        for(double k:{-1.,1.}){
+            V dir=side*k;
+            m.tube(Iron,heater+dir*.727,heater+dir*.761,.239,36);
+            m.tube(Stripe,heater+dir*.662,heater+dir*.711,.229,36);
+            m.tube(Iron,heater+dir*.766,heater+dir*.812,.211,36);
+            m.tube(Paint,heater+dir*.811,heater+dir*.824,.183,36);
+            for(int i=0;i<12;i++){
+                double a=pi*i/6.;
+                bolt(m,heater+dir*.812+V{.193*std::cos(a),0,.193*std::sin(a)},dir,.011);
+            }
+            V joint=heater+dir*.83;
+            m.tube(Iron,joint-dir*.029,joint+dir*.082,.092,16);
+            m.tube(Iron,joint+dir*.069,{-1.776,k*.939,h+.404},.057,12);
+            m.tube(Paint,{-1.776,k*.939,h+.404},{-2.56,k*.889,h+.252},.064,12);
+            m.box(Paint,{heater.x,.472*k,base+.018},{.334,.137,.319});
+        }
+        double cx=-L*.554;
+        bonnet(m,cx,base+.336,2.433,.934,.259);
+        for(double x:{cx-.51,cx+.51}){
+            m.tube(Iron,{x,0,base+.503},{x,0,base+.608},.186,24);
+            m.tube(Paint,{x,0,base+.602},{x,0,base+.625},.204,24);
+        }
+        for(double k:{-1.,1.})for(int i=0;i<4;i++){
+            const V p{cx+.493-.173*i,k*.455,base+.264};
+            m.tube(Iron,p,p+V{0,k*.086,0},.052,12);
+            m.tube(Stripe,p+V{0,k*.055,0},p+V{0,k*.071,0},.053,12);
+        }
     }else if(early||s.series==C11){
         double u=s.series==Consolidation?.468:.406;
         bonnet(m,-L*.45,base+.252,u*2.13,u*2.,s.series==Mogul?.34:.327);
@@ -208,13 +258,34 @@ void stackAndDomes(Model& m,const Spec& s,double h,double r){
 // the C57 leave the compressor visible underneath.
 void deflectors(Model& m,Series id,int side){
     if(id==Mogul || id==Consolidation)return;
-    const double front=id==C58?-1.76:id==C57?-1.375:-1.24;
+    const double front=id==C58?-1.76:id==C57?-1.375:id==Gunma?-.883:-1.24;
     const double rear=id==C11?-3.264:id==C58?-3.69:id==C62?-4.322:-4.044;
     const double low=id==C57?2.314:id==C11?2.19:1.763;
-    const double high=id==C62?3.798:id==C11?3.297:id==D51?3.657:3.537;
+    const double high=id==C62?3.798:id==C11?3.297:id==D51?3.657:id==Gunma?3.762:3.537;
     const double y=side*1.224;
     V a{front-.151,y,low},b{front,y,low+.218},c{front,y,high-.394};
     V d{front-.377,y,high},e{rear,y,high},f{rear,y,low};
+    if(id==Gunma){
+        // Folded head and swept bottom edge. There is no square
+        // maintenance hatch over the cylinder on these plates.
+        a.z=1.519;b.z=1.635;c.z=high-.556;d.x-=.223;
+        V g{front-1.023,y,low+.335};
+        m.quad(Paint,a,b,c,d);m.triangle(Paint,a,d,g);m.quad(Paint,g,d,e,f);
+        V up{0,-.101*side,.162};
+        m.quad(Iron,d,d+up,e+up,e);
+        V path[]={a,b,c,d,d+up,e+up,e,f,g,a};
+        for(int j=0;j<9;j++)m.tube(Iron,path[j],path[j+1],.017,8);
+        for(double x:{front-.689,rear+.211}){
+            m.beam(Iron,{x,y,high-.151},{x,.685*side,3.048},.041,.041);
+            m.beam(Paint,{x,y,low+.344},{x,side*1.191,1.754},.07,.063);
+        }
+        for(int i=0;i<16;i++){
+            V p=d+(e-d)*((i+.5)/16.);
+            p.z-=.037;
+            m.tube(Iron,p,p+V{0,.019*side,0},.011,6);
+        }
+        return;
+    }
     if(id==C57){
         f.x+=.28;d.x-=.032;c.x-=.146;
         f.z+=.338;
@@ -296,7 +367,7 @@ void bunker(Model& m,const Spec& s,Model& frame){
     double length=s.length()-.166,span=length-start;
     double mid=-(start+length)*.5;
     const bool early=s.series==Series::Mogul||s.series==Series::Consolidation;
-    const double crown=s.series==Series::C62?3.636:s.series==Series::D51?3.477:early?3.084:3.298;
+    const double crown=s.series==Series::C62?3.636:s.bodySeries()==Series::D51?3.477:early?3.084:3.298;
     // A flared coal space over the forward part of the water tank.
     frame.box(Iron,{mid,0,.983},{span+.083,2.717,.162});
     m.box(Paint,{mid,0,2.698},{span,2.546,.113});

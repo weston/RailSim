@@ -422,6 +422,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       });
       nodes.push(body);
       const windows = car.windows ? batches.piece(car.windows, carIndex, body) : null;
+      if (car.insignia) body.add(batches.piece(car.insignia, carIndex, body));
       glass.push(
         (windows ? body.children.concat(windows.children) : body.children)
           .filter((m) => m.material?.name === 'Glass')

@@ -73,7 +73,7 @@ export async function showroomTest(browser, url, engine) {
     await tap('unlimited');
     await tap('close');
     await tap('trains');
-    assert.equal(await p.locator('.rr-peek').count(), 55);
+    assert.equal(await p.locator('.rr-peek').count(), 56);
     for (const width of [320, 390, 768, 1024]) {
       await p.setViewportSize({ width, height: 700 });
       const good = await p
@@ -120,9 +120,11 @@ export async function showroomTest(browser, url, engine) {
             leaves: 0,
             heads: [],
             pans: [],
+            sashes: [],
           };
           scene.traverse((o) => {
             if (o.name === 'Cylinder jacket') window.frameCheck.covered = o.visible;
+            if (o.name === 'Lower sash') window.frameCheck.sashes.push(o.matrix.elements[14]);
             if (o.name === 'Coupler face' && o.parent.parent.visible)
               window.frameCheck.heads.push(o.matrixWorld.elements[12]);
             if (o.name === 'Contact head') window.frameCheck.pans.push(o.matrix.elements[14]);
@@ -734,6 +736,39 @@ export async function showroomTest(browser, url, engine) {
     await closed();
     assert.ok(Math.abs(top - (await scroll())) < 2);
     assert.equal(await p.locator('.rr-shelf-head select').inputValue(), '3');
+    await tap('look:Gunma');
+    await ready();
+    await p.waitForFunction(() => window.frameCheck.sashes.length === 6);
+    await fits(320, 568);
+    await action('pistons');
+    await fits(320, 568);
+    await p.waitForFunction(() => window.frameCheck.covered === false);
+    assert.equal(await p.locator('.rr-caption span').textContent(), 'Pistons · 660 mm stroke');
+    await action('tour');
+    assert.equal(await p.locator('[data-model=pistons]').isVisible(), false);
+    assert.equal(await p.locator('.rr-caption span').innerText(), 'Inside · Car 1');
+    await slider.fill('1000');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Bay 10 of 10');
+    await action('sash');
+    await p.waitForFunction(
+      () =>
+        window.frameCheck.sashes.length === 6 &&
+        window.frameCheck.sashes.every((z) => Math.abs(z - 0.445) < 0.0001),
+    );
+    assert.equal(await p.locator('[data-model=sash]').getAttribute('aria-label'), 'Close windows');
+    await fits(568, 320);
+    await action('sash');
+    await p.waitForFunction(() => window.frameCheck.sashes.every((z) => z === 0));
+    await action('door');
+    await p.waitForFunction(() => window.frameCheck.covered === true);
+    assert.equal(await p.locator('[data-model=sash]').isVisible(), false);
+    assert.equal(await p.locator('[data-model=pistons]').isVisible(), true);
+    await action('rear');
+    await action('tour');
+    assert.equal(await p.locator('.rr-caption span').innerText(), 'Inside · Car 6');
+    await action('close');
+    await closed();
+    await p.setViewportSize({ width: 390, height: 844 });
     await p.locator('.rr-shelf-head select').selectOption('0');
     await tap('look:E233');
     await ready();
