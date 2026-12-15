@@ -49,7 +49,7 @@ export async function rideSpeeds(page, engine) {
     // local trains can have two cranks or a crank paired with a stick.
     const split = (m) => m.family !== 1 && !oneHandle.has(m.code);
     const twinEntrances = (m) =>
-      m.family !== 0 ||
+      (m.family !== 0 && m.code !== '285') ||
       [
         'E1',
         'E4',
@@ -70,7 +70,7 @@ export async function rideSpeeds(page, engine) {
     const deck = (m, i) => m.code === '100' && i >= 6 && i <= 9;
     const miniSet = (m) => ['E3', 'E6', 'E8'].includes(m.code);
     const aftOnly = (m, i) =>
-      (['E3', 'E6'].includes(m.code) && (i === 0 || i === 6)) ||
+      (['E3', 'E6', '285'].includes(m.code) && (i === 0 || i === 6)) ||
       (m.code === 'E2' && i === 8) ||
       (['E5', 'H5'].includes(m.code) && i >= 8) ||
       (m.code === 'E7' && i === 10) ||
@@ -356,7 +356,7 @@ export async function rideSpeeds(page, engine) {
                 ? 10
                 : m.code === 'Chuo'
                   ? 12
-                  : m.code === 'Gunma'
+                  : ['Gunma', '285'].includes(m.code)
                     ? 7
                     : m.code === '323'
                       ? 8
@@ -380,6 +380,7 @@ export async function rideSpeeds(page, engine) {
       const shonan = m.code === 'E233';
       const rapid = m.code === 'Chuo';
       const ls01 = m.code === '323';
+      const seto = m.code === '285';
       if (
         (!testSet &&
           !yamabiko &&
@@ -393,6 +394,7 @@ export async function rideSpeeds(page, engine) {
           !kamome &&
           !hikari &&
           !n1 &&
+          !seto &&
           new Set(m.code === 'Gunma' || ls01 ? cars.map((c) => c.body) : cars).size >
             (m.code === 'Gunma' ? 5 : yamanote ? 6 : shonan ? 9 : rapid ? 8 : 4)) ||
         cars[0] === cars.at(-1)
@@ -436,6 +438,7 @@ export async function rideSpeeds(page, engine) {
       if (
         !shonan &&
         !rapid &&
+        !seto &&
         m.code !== 'Gunma' &&
         middle.some(
           (car, i) =>
@@ -448,6 +451,26 @@ export async function rideSpeeds(page, engine) {
         )
       )
         throw Error('Duplicated intermediate car geometry on ' + m.code);
+      if (seto) {
+        if (
+          cars.map((c) => c.seats.length / 4).join(',') !== '21,26,20,14,30,26,21' ||
+          m.rideCapacity !== 158 ||
+          m.speed !== 130 ||
+          m.rideCars !== 7 ||
+          Math.abs(cars.at(-1).offset + cars.at(-1).span - 149.84) > 0.0001 ||
+          cars.some(
+            (c, i) =>
+              c.chairs ||
+              c.rooms ||
+              c.width !== 1.4675 / 1.65 ||
+              c.singleDoors.length !== 1 ||
+              c.span !== (i === 0 || i === 6 ? 21.395 : 20.75) ||
+              !c.upperWindows ||
+              !!c.aftOnly !== aftOnly(m, i),
+          )
+        )
+          throw Error('Incorrect Sunrise sleeper formation, entrances or berths');
+      }
       if (m.code === 'Gunma') {
         if (
           m.rideCapacity !== 512 ||
@@ -752,6 +775,7 @@ export async function rideSpeeds(page, engine) {
         E233: '3,7,9',
         Chuo: '2,7,10',
         323: '2,5,8',
+        285: '3,5',
         E235: '3,6,9',
         OM400: '',
         0: '2,4,6,8,10,12',
@@ -998,7 +1022,7 @@ export async function rideSpeeds(page, engine) {
                   p.x > -(car.span ?? pitch - 0.55) &&
                   p.z > 1 &&
                   p.z < 4 &&
-                  Math.abs(p.y - side * car.width * 1.678) < 0.0002
+                  Math.abs(p.y - side * car.width * (seto ? 1.659 : 1.678)) < 0.0002
                 )
               )
                 throw Error('Detached side board on ' + m.code);
@@ -1013,7 +1037,8 @@ export async function rideSpeeds(page, engine) {
                 car.singleDoors.some((x, j) => {
                   const sweep =
                     (p.x - x) * ((i === coaches.length - 1) !== (j === 1 || aftOnly(m, i)) ? 1 : -1);
-                  return sweep > -0.66 && sweep < 2;
+                  const half = seto ? (i === 1 ? 0.508 : 0.375) : 0.66;
+                  return sweep > -half && sweep < half + (seto ? (i === 1 ? 1.041 : 0.781) : 1.34);
                 })
               )
                 throw Error(
@@ -1299,6 +1324,24 @@ export async function rideSpeeds(page, engine) {
           start += (1 + car.parts.length) * 16;
         }
       } else if (doubleEnded && !expected.freight) {
+        if (expected.code === '285') {
+          const stops = display.cars.flatMap((car) => car.rooms);
+          if (
+            stops.length !== 12 ||
+            !stops.every(({ x, side, eye, car, lamp }) => {
+              const { offset, span } = display.cars[car];
+              return (
+                [x, side, eye, lamp.x, lamp.eye, lamp.side].every(Number.isFinite) &&
+                x < -offset &&
+                x > -offset - span &&
+                Math.abs(side) < 1.4675 &&
+                eye > 0.4 &&
+                eye < 4.09
+              );
+            })
+          )
+            throw Error('Sunrise cabin tour clipped outside the train');
+        }
         const stepReady = miniSet(expected) ? core.modelPose(0.25, 0.156, 0).slice() : null;
         let start = 0;
         for (const [j, car] of display.cars.entries()) {
@@ -1330,8 +1373,8 @@ export async function rideSpeeds(page, engine) {
               d >= 0 ||
               d <= -display.body ||
               rolled[index] !== 0 ||
-              open[index] * side < 1.32 ||
-              open[index + 1] < 0.1 ||
+              open[index] * side < (expected.code === '285' ? (j === 1 ? 1.04 : 0.78) : 1.32) ||
+              open[index + 1] < (expected.code === '285' ? 0.083 : 0.1) ||
               !car.parts[4 + i]?.length
             )
               throw Error('Single sliding panel on ' + expected.code + ' car ' + (j + 1));

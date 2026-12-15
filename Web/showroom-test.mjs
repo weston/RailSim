@@ -123,6 +123,8 @@ export async function showroomTest(browser, url, engine) {
             sashes: [],
           };
           scene.traverse((o) => {
+            if (o.name === 'Window view' && o.visible)
+              window.frameCheck.windowView = o.material.map.image.src.split('/').at(-1);
             if (o.name === 'Test platform' && o.visible) window.frameCheck.platform = o.position.x;
             if (o.name === 'Cylinder jacket') window.frameCheck.covered = o.visible;
             if (o.name === 'Lower sash') window.frameCheck.sashes.push(o.matrix.elements[14]);
@@ -771,6 +773,47 @@ export async function showroomTest(browser, url, engine) {
     await closed();
     await p.setViewportSize({ width: 390, height: 844 });
     await p.locator('.rr-shelf-head select').selectOption('0');
+    await tap('look:285');
+    await ready();
+    const nextRoom = p.locator('[data-model=room]');
+    assert.equal(await nextRoom.isVisible(), false);
+    await action('tour');
+    await p.waitForFunction(() => window.frameCheck.windowView === 'dawn.jpg');
+    await fits(320, 568);
+    await action('light');
+    await p.waitForFunction(() => window.frameCheck.windowView === 'twilight.jpg');
+    for (const [i, title] of [
+      'Upstairs',
+      'Downstairs',
+      'Bunk beds',
+      'Solo',
+      'Upper Solo',
+      'Mini lounge',
+      'Single Deluxe',
+      'Sunrise Twin',
+      'Nobi Nobi',
+      'Carpet berth',
+      'Single',
+      'Top bunk',
+    ].entries()) {
+      const caption = title + ' · Car ' + [1, 1, 2, 3, 3, 3, 4, 4, 5, 5, 6, 7][i];
+      assert.equal(await p.locator('.rr-caption span').innerText(), caption);
+      assert.equal(await slider.getAttribute('aria-valuetext'), caption);
+      await action('room');
+    }
+    assert.equal(await slider.inputValue(), '0');
+    await slider.fill('550');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Single Deluxe · Car 4');
+    await fits(568, 320);
+    await action('tour');
+    assert.equal(await nextRoom.isVisible(), false);
+    await p.waitForFunction(() => !window.frameCheck.windowView);
+    await action('rear');
+    await action('tour');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Top bunk · Car 7');
+    await action('close');
+    await closed();
+    await p.setViewportSize({ width: 390, height: 844 });
     await tap('look:E233');
     await ready();
     const level = p.locator('[data-model=level]');

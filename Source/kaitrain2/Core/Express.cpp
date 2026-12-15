@@ -25,6 +25,12 @@ V Hull::point(double y,double z,double raise)const{
                 +.34*ease((z-2.986)/1.241)+.394*ease((z-3.05)/1.12)*ease((cheek-.69)/.95)+.083*lip;
             break;
         case Sunrise:
+            if(s.seto()){
+                const double screen=ease((z-2.709)/1.418);
+                x=.051*y*y+.521*arc(y,.843)+.776*screen+
+                  .082*screen*ease((cheek-.773)/.77)+.091*lip;
+                break;
+            }
             x=.063*y*y+.611*arc(y,.876)+.568*ease((z-2.955)/1.408)
                 +.198*ease((z-3.13)/1.13)*ease((cheek-.64)/.981)+.067*lip;
             break;
@@ -289,6 +295,7 @@ void Hull::shell(Model& m,Window front,Surface skin,Surface roofMat,Window lower
             double rise=std::min(.23,(h-z)*.38);
             double a=.064,b=.812;
             if(id==E259 || id==Sunrise){a=.043;b=.755;}
+            if(s.seto()){a=.078;b=.929;rise=.092;}
             if(id==GSE || id==VSE){a=.026;b=.941;}
             if(id==Spacia){a=.045;b=.911;rise=.018;}
             if(id==Mizukaze || id==ShikiShima){a=.04;b=.901;rise=.042;}
@@ -351,7 +358,8 @@ namespace rail {
 WiperSweep expressGlass(const Spec& s){
     switch(s.series){
         case Series::E259:return {3.146,3.863,.369,true,.466};
-        case Series::Sunrise:return {3.186,3.902,.475,true,.643};
+        case Series::Sunrise:return s.seto()?WiperSweep{3.027,3.653,.451,true,.622}
+                                           :WiperSweep{3.186,3.902,.475,true,.643};
         case Series::Rapit:return {2.566,3.384,.449,true,.604};
         case Series::Skyliner:return {2.495,3.368,.461,true,.619};
         case Series::Saphir:return {2.482,3.662,.49,true,.632};

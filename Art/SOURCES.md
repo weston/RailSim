@@ -43,6 +43,12 @@ Mapzen. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Adminis
 
 kaitrain2 quantizes the heights, groups sea samples and estimates structure types for gameplay. Mapzen and the source agencies have no role in those estimates.
 
+## Sunrise Express
+
+The seven-car 285 uses [JR West’s room plans](https://www.jr-odekake.net/railroad/train/sunriseseto_izumo/) and the [I1 car sequence and dimensions](https://iamreck.g2.xrea.com/ec285/shogen.html). The [car-by-car profiles](https://www.shikoku.org.uk/JR/CAR/EC285TYPE.htm), [RailFile side views](https://railfile.jp/west/series/285/) and [technical overview](https://jrrollingstock.travel.coocan.jp/intercity/285~jp.html) informed the two different window bands, the raised cab and the WDT58 and WTR242 running gear. [Sonic Rail Garden’s room photographs](https://sonicrailgarden.sakura.ne.jp/seat_285.html) informed the bedding, reading lamps, control panels, washbasin, lounge and dividers.
+
+The meshes, fabric shader, number plates and dawn motif are original. The game fits the trucks to the common game track, compresses some rooms and omits the washroom and shower interiors. It shows a single seven-car section. The two window views in the shop are stationary hemispheres rendered in kaitrain2. The bridge is from the Tokaido route and the wheel is from Tokyo–Yokohama. To reproduce them, run `node Web/window-captures.mjs` after a web build, inspect `BuildLocal/windows`, then repeat with `--write` to install the pair in `Art/Spots` and update the checksums.
+
 ## Osaka Loop Line
 
 The eight-car 323 Series LS01 follows the [JR West fleet table](https://www.westjr.co.jp/company/info/issue/data/pdf/data2025_15.pdf#page=5), [2016 presentation](https://www.westjr.co.jp/press/article/items/160624_00_323.pdf), [2nd-train formation](https://2nd-train.net/formations/data/id/10471/) and [car dimensions](https://osakaloop.mi-ktt.ne.jp/sharyo/train_323/). [Travel Watch’s photographs](https://travel.watch.impress.co.jp/docs/news/1007170.html) and [Mynavi’s report](https://news.mynavi.jp/article/20160626-a016/) informed the swept lamp housings, console, door pockets, seating and handholds. The game uses 550 mm gaps between the modelled bodies. The silver panels, seat weave, Osaka ring artwork, station stand and door chimes are original work. No source image, logo file or recording is distributed.

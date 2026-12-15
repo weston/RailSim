@@ -2,6 +2,7 @@
 #include "Corridor.h"
 #include "SketchPad.h"
 #include "Studio.h"
+#include "Seto.h"
 #include <cassert>
 #include <chrono>
 #include <iostream>
@@ -31,7 +32,7 @@ static void checkShortRides(){
     for(int i=0;i<fleetSize;++i){
         auto s=ridePreset(Series(i));
         auto batch=preset(Series(i));
-        if(s.conventional() && !citySet(s) && !s.takasaki() && !ls01(s))assert(s==batch);
+        if(s.conventional() && !citySet(s) && !s.takasaki() && !ls01(s) && !s.seto())assert(s==batch);
         else {
             assert(s.cars>=6 && s.cars<=16 && s.cars>batch.cars);
             assert(estimate(s).capacity>estimate(batch).capacity);
@@ -68,6 +69,56 @@ static void checkShortRides(){
         }
     }
 }
+static void checkSunrise(){
+    const Spec s=ridePreset(Series::Sunrise);
+    assert(s.seto() && s.cars==7 && std::abs(s.trainLength()-149.84)<1.e-5);
+    assert(!preset(Series::Sunrise).seto() && preset(Series::Sunrise).cars==3);
+    assert(s.halfWidth()==1.4675 && s.speedKmh==130);
+    constexpr int counts[]={21,26,20,14,30,26,21};
+    int places=0;
+    for(int car=0;car<s.cars;++car){
+        const auto role=roleOf(s,car);
+        const auto plan=seto::plan(car);
+        int beds=0;
+        for(auto r:plan){
+            assert(r.at>1. && r.at<s.length(car)-1.);
+            assert(r.floor>=seto::lower && r.floor<3.);
+            if(r.kind==seto::Kind::Lounge)assert(car==2 && !r.guests());
+            if(r.kind==seto::Kind::Twin)assert(car==3 && r.guests()==2);
+            if(r.kind==seto::Kind::Nobi)assert(car==4 && r.number<14);
+            beds+=r.guests();
+        }
+        Seating seats;
+        Doors doors;
+        auto shell=buildCar(s,role,{.seats=&seats,.doors=&doors,.carIndex=car});
+        checkMesh(shell);checkMesh(doors[0]);
+        assert(counts[car]==beds && seats.size()==size_t(beds));
+        places+=beds;
+        for(auto& seat:seats){
+            auto p=seat.position;
+            assert(p.x<0 && p.x>-s.length(car) && std::abs(p.y)<s.halfWidth());
+            assert(p.z>seto::lower && p.z<3.15);
+        }
+        const double x=entryCenter(s,role,0,car);
+        assert(doorGroups(s,role,car)==1 && !doors[1].triangles());
+        const auto slide=doorPosition(s,1.,0,role,car);
+        assert(std::abs(slide.x)>seto::opening(car) && slide.y>.08 && (slide.x>0)==(car==0));
+        for(double z:{1.61,2.501}){
+            for(double edge:{-.34,0.,.34}){
+                const double at=x+edge*seto::opening(car);
+                V a{at-.001,1.234,z},b{at+.001,1.652,z};
+                assert(obstruction(s,shell,a,b)==Count);
+                if(z<2. || edge==0.)assert((obstruction(s,doors[0],a,b)==Count)==(z>2.));
+            }
+        }
+        if(!car || car==6)assert(shell.lamps.size()==(car?2:4));
+        if(!car){
+            const auto eye=driverEye(s,false,true);
+            assert(obstruction(s,shell,eye,{eye.x+82,0.,0.})==Count);
+        }
+    }
+    assert(places==158 && estimate(s).capacity==places);
+}
 static void checkGangways(){
     for(int i=0;i<fleetSize;i++){
         const Spec s=ridePreset(Series(i));
@@ -75,7 +126,7 @@ static void checkGangways(){
         for(Car role:{Car::Lead,Car::Coach,Car::Tail}){
             if(s.locomotive() && role==Car::Lead)continue;
             const auto shell=buildCar(s,role,{.oneWay=true});
-            double h=hasDecks(s,role)?std::max(4.35,s.roof()):s.roof();
+            double h=shellHeight(s,role);
             for(bool front:{true,false}){
                 if((front && role==Car::Lead) || (!front && role==Car::Tail))continue;
                 double end=front?0:-s.length(role==Car::Coach?1:0);
@@ -897,6 +948,7 @@ int main(){
     checkShortRides();
     checkRideAlignment();
     checkGangways();
+    checkSunrise();
     checkInstruments();
     checkCabSightlines();
     checkCorridor();

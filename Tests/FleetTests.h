@@ -1790,10 +1790,11 @@ static void checkRoofGear(){
         const bool overhead=!s.metro() && s.series!=Series::KiHa40 && s.series!=Series::Mizukaze;
         if(s.cars>3){
             Model arm;
-            auto shared=buildCar(s,Car::Coach,{.pantograph=&arm});
+            const int coach=s.seto()?2:1;
+            auto shared=buildCar(s,Car::Coach,{.pantograph=&arm,.carIndex=coach});
             assert(arm.meshes.empty()!=overhead);
-            assert(shared.triangles()==buildCar(s,Car::Coach,{.collector=false}).triangles());
-            assert(shared.triangles()+arm.triangles()==buildCar(s,Car::Coach).triangles());
+            assert(shared.triangles()==buildCar(s,Car::Coach,{.collector=false,.carIndex=coach}).triangles());
+            assert(shared.triangles()+arm.triangles()==buildCar(s,Car::Coach,{.carIndex=coach}).triangles());
         }
         for(int count:{s.cars,2,3,4}){
             s.cars=count;
@@ -1803,7 +1804,7 @@ static void checkRoofGear(){
                 bool active=collectorOn(s,car);
                 if(active)live.insert(car+1);
                 if(count>2)assert(!active || role==Car::Coach || ((firstHikari(s) || ls01(s)) && role==Car::Tail));
-                const double h=hasDecks(s,role,car)?std::max(4.35,s.roof()):s.roof();
+                const double h=shellHeight(s,role,car);
                 Model roof;
                 roofEquipment(roof,s,role,h,active,nullptr,car);
                 double highest=0;
@@ -1826,6 +1827,7 @@ static void checkRoofGear(){
                 assert(live==std::set<int>({5,12}));
             if(s.series==Series::Doctor && count==7)assert(live==std::set<int>({2,6}));
             if(ls01(s))assert(live==std::set<int>({2,5,8}));
+            if(s.seto())assert(live==std::set<int>({3,5}));
             if(firstHikari(s))assert(live==std::set<int>({2,4,6,8,10,12}));
             if((s.bodySeries()==Series::E5 || s.series==Series::E956) && count==10)
                 assert(live==std::set<int>({3,7}));

@@ -152,7 +152,7 @@ struct Spec {
     }
     int maxNose()const{
         if(series==Series::E956)return 1750;
-        if(osakaLoop())return 260;
+        if(osakaLoop() || seto())return 260;
         if(steam() || series==Series::DD51)return type().noseCm+60;
         return scenic()?700:conventional()?420:classic()?750:1450;
     }
@@ -176,14 +176,18 @@ struct Spec {
     bool kodama()const{return series==Series::Jet500 && cars==8;}
     bool nozomi500()const{return series==Series::Nozomi500 && cars==16;}
     bool set500()const{return kodama() || nozomi500();}
+    bool seto()const{return series==Series::Sunrise && cars==7;}
     bool takasaki()const{return series==Series::Gunma && cars==7;}
     bool mini()const{return cars==7 && (series==Series::E3 || series==Series::E6 || series==Series::E8);}
     bool rearBoarding()const{return tsubame() || set500() || (mini() && series!=Series::E8);}
+    // The Seto's single passenger entrance is well behind the raised cab.
     double door()const{
+        if(seto())return -length()+2.602;
         if(mini() && series==Series::E3)return -length()+4.338;
         return rearBoarding()?-length()+1.48:-nose()-1.6;
     }
     double cabRise()const{
+        if(seto())return .28;
         if(series==Series::MaxE1)return .467;
         if(loft())return .71;
         if(series==Series::Sunrise || series==Series::Mizukaze)return .53;
@@ -199,10 +203,11 @@ struct Spec {
     }
     double rearNose()const{return rearNoseCm()*.01;}
     double roof()const{return series==Series::MaxE1?4.46:series==Series::MaxE4?4.37:3.81+cabRise();}
-    double halfWidth()const{return type().halfWidth;}
+    double halfWidth()const{return seto()?1.4675:type().halfWidth;}
     // Vehicle body, excluding the 550 mm gangway gap. The longer
     // end cars carry half a gap at their inner end.
     double length(int car=0)const{
+        if(seto())return car==0 || car==6?21.395:20.75;
         if(osakaLoop() && (car==0 || car==cars-1))return 19.57;
         if(supreme() || kamome())return car==0 || car==cars-1?27.075:24.45;
         if(hayabusa())return car==0 || car==cars-1?26.225:24.45;
@@ -245,7 +250,9 @@ inline Spec ridePreset(Series id){
         case Series::H5: case Series::E5:train.noseCm=1200;train.cars=10;break;
         case Series::Bullet200: case Series::E2: case Series::E956:train.cars=10;break;
         case Series::Loop323: case Series::Jet500: case Series::MaxE4:train.cars=8;break;
-        case Series::E3: case Series::E6: case Series::E8: case Series::Doctor: case Series::Gunma:train.cars=7;break;
+        case Series::Sunrise:train.noseCm=236;train.cars=7;break;
+        case Series::E3: case Series::E6: case Series::E8: case Series::Doctor:
+        case Series::Gunma:train.cars=7;break;
         case Series::Kamome: case Series::Bullet800:train.cars=6;break;
         default:break;
     }

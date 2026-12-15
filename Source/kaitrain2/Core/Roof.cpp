@@ -1,4 +1,5 @@
 #include "Roof.h"
+#include "Seto.h"
 #include "PS208.h"
 
 namespace rail {
@@ -14,6 +15,7 @@ bool collectorOn(const Spec& s,int i){
     if(s.cars==2)return i==0;
     // Type 22 at the Tokyo end carried its own PS200 diamond.
     if(firstHikari(s))return i%2==1;
+    if(s.seto())return i==2 || i==4;
     if(ls01(s))return i==1 || i==4 || i==7;
     if(i==0 || i==s.cars-1)return false;
     if((s.bodySeries()==Series::E5 || s.series==Series::E956) && s.cars==10)return i==2 || i==6;
@@ -419,6 +421,11 @@ void cityCollectors(Model& m,const Spec& s,int car,bool coach){
 }
 void roofEquipment(Model& m,const Spec& s,Car role,double h,bool collector,Model* separate,int car){
     const double length=s.length(role==Car::Coach?1:0);
+    if(s.seto()){
+        seto::roof(m,s,car);
+        if(collector && seto::motor(car))seto::collector(separate?*separate:m,s,car);
+        return;
+    }
     if(s.series==Series::SevenStars){
         for(int i=0;i<5;i++)airUnit(m,-3.3-3.571*i,h-.093,2.06);
         return;

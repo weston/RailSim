@@ -1,4 +1,5 @@
 #include "Bogie.h"
+#include "Seto.h"
 
 namespace rail {
 WheelWell wheelWell(Series id){
@@ -246,16 +247,53 @@ void yawDamper(Model& m,double center,int k,bool mini){
 }
 }
 
+namespace {
+// 285 series. The low horizontal yaw damper reaches from the centre
+// bracket to a tapered hanger, with an anti-roll link behind the rod.
+// Its safe envelope stops short of the low floor between the two trucks.
+void setoDamper(Model& m,double x,double half,int side){
+    const double y=side*1.323;
+    auto at=[&](double u,double z){return V{x+side*u,y,z};};
+    m.box(Iron,at(0,.563),{.401,.206,.231});
+    m.tube(Alloy,at(.0,.386),at(.0,.585),.063,9);
+    m.tube(Alloy,at(.0,.381),at(.161,.381),.054,9);
+    m.tube(Zinc,at(.101,.381),at(.536,.381),.068,12);
+    m.tube(Alloy,at(.514,.381),at(.561,.381),.074,12);
+    m.tube(Silver,at(.55,.381),at(.795,.381),.031,10);
+    for(int i=0;i<4;i++){
+        auto a=.564+.031*i;
+        m.tube(Rubber,at(a,.381),at(a+.028,.381),.051,8);
+    }
+    for(double u:{.71,.864})m.beam(Alloy,at(.789,.377),at(u,.937),.067,.064);
+    m.box(Alloy,at(.787,.906),{.24,.148,.062});
+    m.tube(Alloy,at(.789,.381),at(.789,.381)+V{0,side*.089,0},.052,9);
+    m.tube(Iron,at(.789,.381),at(.789,.381)+V{0,side*.102,0},.026,7);
+    V pin=at(-half-.331,.408);
+    m.tube(Rubber,pin,pin+V{0,0,.502},.045,8);
+    m.tube(Alloy,pin+V{0,0,.112},pin+V{0,0,.366},.064,9);
+    m.beam(Iron,pin,pin+V{0,-side*.331,0},.091,.083);
+    // A slack cable connects the speed pickup to the frame. The axle
+    // rotates independently behind the pickup.
+    auto cable=[&](int j){
+        const double t=j*.1;
+        return V{x+side*(-half+.412*t),side*(1.209+.081*std::sin(pi*t)),
+                 .431+.221*t-.201*std::sin(pi*t)};
+    };
+    m.tube(Alloy,cable(0),cable(0)+V{0,-side*.055,0},.077,10);
+    for(int i=0;i<10;i++)m.tube(Rubber,cable(i),cable(i+1),.017,6);
+}
+}
+
 // Stationary components in the wheelset coordinate system. The journal
 // covers, speed pickups and dampers remain fixed as the axles turn.
-void truckFrame(Model& m,const Spec& s,Car role,double cx,double halfSpacing){
+void truckFrame(Model& m,const Spec& s,Car role,double cx,double halfSpacing,int car){
     const auto id=s.series;
     const bool vintage=id==Series::JNR103 || id==Series::KiHa40 || id==Series::DD51 || s.steam();
     const bool hauler=role==Car::Lead && s.locomotive();
     const bool container=s.freight() && role!=Car::Lead && !(id==Series::M250 && role==Car::Tail);
     const bool diesel=hauler && id==Series::DD51;
     const bool idler=diesel && std::abs(cx+s.length()*.5)<.01;
-    const bool powered=!container && !s.steam() && !idler &&
+    const bool powered=s.seto()?seto::motor(car):!container && !s.steam() && !idler &&
         (!s.locomotive() || hauler || id==Series::M250);
     for(int end:{-1,1}){
         m.box(Iron,{cx+end*.36,0,.612},{.203,1.96,.299});
@@ -281,6 +319,7 @@ void truckFrame(Model& m,const Spec& s,Car role,double cx,double halfSpacing){
             continue;
         }
         double y=k*.998;
+        if(s.seto())setoDamper(m,cx,halfSpacing,k);
         if(!s.conventional())yawDamper(m,cx,k,id!=Series::Bullet700 && id!=Series::Doctor);
         if(hauler){
             // Tall traction frame, external equalizer and a service step.
@@ -321,6 +360,10 @@ void truckFrame(Model& m,const Spec& s,Car role,double cx,double halfSpacing){
                 m.tube(Silver,p,p+V{0,k*.023,0},.017,6);
             }
             m.beam(Alloy,{x,k*1.112,.326},{cx+end*.48,k*1.112,.448},.065,.076);
+            if(s.seto()){
+                m.beam(Iron,{x,k*1.159,.451},{cx+end*.586,k*1.144,.588},.091,.141);
+                continue;
+            }
             m.tube(Iron,{cx+end*.36,k*1.207,.467},{cx+end*.688,k*1.207,.684},.074,10);
             m.tube(Silver,{cx+end*.677,k*1.207,.677},{cx+end*.949,k*1.207,.846},.035,10);
             m.box(Alloy,{x-end*.216,k*1.155,.842},{.112,.201,.114});

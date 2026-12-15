@@ -1,0 +1,136 @@
+// Render a hemisphere through a side window. Four partial cube faces and
+// the centre face share one origin on the live route. Review the output
+// in BuildLocal, then use --write to update the shop's two small maps.
+import { createHash } from 'node:crypto';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { withGame } from './route-browser.mjs';
+
+const dir = 'BuildLocal/windows';
+const shots = [
+  { file: 'dawn', id: 0, progress: 0.409, sky: 1, side: -1 },
+  { file: 'twilight', id: 1, progress: 0.652, sky: 2, side: 1 },
+];
+if (process.argv.includes('--write')) {
+  const manifest = 'Art/SHA256SUMS';
+  const sums = new Map(
+    (await readFile(manifest, 'utf8'))
+      .trim()
+      .split('\n')
+      .map((line) => line.split('  ').reverse()),
+  );
+  for (const { file } of shots) {
+    const path = 'Spots/' + file + '.jpg',
+      image = await readFile(dir + '/' + file + '.jpg');
+    if (
+      image.length < 9000 ||
+      image.readUInt16BE() !== 0xffd8 ||
+      image.readUInt16BE(image.length - 2) !== 0xffd9
+    )
+      throw Error('Invalid image ' + file);
+    sums.set(path, createHash('sha256').update(image).digest('hex'));
+    await writeFile('Art/' + path, image);
+  }
+  await writeFile(manifest, Array.from(sums, ([path, digest]) => digest + '  ' + path + '\n').join(''));
+} else {
+  await mkdir(dir, { recursive: true });
+  await withGame(async (page, check) => {
+    await page.setViewportSize({ width: 1280, height: 1280 });
+    for (const shot of shots) {
+      const jpeg = await page.evaluate(async ({ id, progress, sky, side }) => {
+        await loadRide({ id, progress, sky, train: 'E233', reverse: false, full: false });
+        const { core, scene, run } = benchmark;
+        core.command('view', 3);
+        core.step(0, 0, 0, false, false, 0, 0);
+        const state = core.status();
+        state.shift = run;
+        scene.sync(state);
+        const frame = core.pose(0).slice(3, 19);
+        const world = (x, y, z) =>
+          [0, 1, 2].map((i) => frame[12 + i] + x * frame[i] + y * frame[4 + i] + z * frame[8 + i]);
+        const eye = world(12, 2.6 * side, 3);
+        const canvas = document.querySelector('canvas');
+        const source = document.createElement('canvas');
+        const c = source.getContext('2d', { willReadFrequently: true });
+        // Local x runs along the railway toward the viewer's right,
+        // y up and z through the window. Use a slight overscan for seams.
+        const faces = [
+          [
+            [0, 0, 1],
+            [1, 0, 0],
+            [0, 1, 0],
+          ],
+          [
+            [1, 0, 0],
+            [0, 0, -1],
+            [0, 1, 0],
+          ],
+          [
+            [-1, 0, 0],
+            [0, 0, 1],
+            [0, 1, 0],
+          ],
+          [
+            [0, 1, 0],
+            [1, 0, 0],
+            [0, 0, -1],
+          ],
+          [
+            [0, -1, 0],
+            [1, 0, 0],
+            [0, 0, 1],
+          ],
+        ];
+        const fov = 91;
+        const scale = 1 / Math.tan((fov * Math.PI) / 360);
+        for (const [forward, , up] of faces) {
+          const aim = world(12 + forward[0] * 18 * side, (2.6 + forward[2] * 18) * side, 3 + forward[1] * 18);
+          const vector = [up[0] * side, up[2] * side, up[1]];
+          for (let i = 0; i < 4; i++) scene.render([...eye, ...aim, fov, ...vector], 0, 0, 0, true);
+          if (canvas.width !== canvas.height) throw Error('Use a square viewport');
+          source.width = source.height = canvas.width;
+          c.drawImage(canvas, 0, 0);
+          forward.pixels = c.getImageData(0, 0, canvas.width, canvas.height).data;
+        }
+        const n = 1024,
+          res = canvas.width;
+        source.width = source.height = n;
+        const output = c.createImageData(n, n);
+        for (let j = 0; j < n; j++) {
+          const pitch = (0.5 - (j + 0.5) / n) * Math.PI;
+          const y = Math.sin(pitch),
+            d = Math.cos(pitch);
+          for (let i = 0; i < n; i++) {
+            const yaw = ((i + 0.5) / n - 0.5) * Math.PI;
+            const x = d * Math.sin(yaw),
+              z = d * Math.cos(yaw);
+            const depth = Math.max(Math.abs(x), Math.abs(y), z);
+            const [camera, right, up] =
+              faces[depth === z ? 0 : depth === x ? 1 : depth === -x ? 2 : depth === y ? 3 : 4];
+            const dot = (v) => (scale * (x * v[0] + y * v[1] + z * v[2])) / depth;
+            const u = (1 + dot(right)) * res * 0.5 - 0.5,
+              v = (1 - dot(up)) * res * 0.5 - 0.5;
+            const a = Math.floor(u),
+              b = Math.floor(v),
+              t = u - a,
+              f = v - b;
+            const k = 4 * (b * res + a),
+              p = camera.pixels;
+            for (let channel = 0; channel < 3; channel++) {
+              const r = k + channel;
+              output.data[4 * (j * n + i) + channel] =
+                ((1 - t) * p[r] + t * p[r + 4]) * (1 - f) +
+                ((1 - t) * p[r + 4 * res] + t * p[r + 4 * res + 4]) * f;
+            }
+            output.data[4 * (j * n + i) + 3] = 255;
+          }
+        }
+        c.putImageData(output, 0, 0);
+        return source.toDataURL('image/jpeg', 0.813).split(',')[1];
+      }, shot);
+      check();
+      const bytes = Buffer.from(jpeg, 'base64');
+      await writeFile(dir + '/' + shot.file + '.jpg', bytes);
+      console.log(shot.file, bytes.length);
+    }
+  }, true);
+}

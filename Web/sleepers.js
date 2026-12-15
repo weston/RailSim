@@ -1,0 +1,108 @@
+import * as T from 'three';
+import { file } from './files.js';
+
+// Only load a view when someone visits a room. Keep both hemispheres
+// stationary in world space while they turn their head. Show no geometry
+// outside the windows on a failed load, leaving the studio in place.
+export function cabinWindows(scene, floor, trash, invalidate) {
+  const loader = new T.TextureLoader();
+  const maps = new Map();
+  const sphere = new T.Mesh(
+    new T.SphereGeometry(26, 72, 42),
+    new T.MeshBasicMaterial({ side: T.BackSide, toneMapped: false, fog: false }),
+  );
+  let disposed = false;
+  sphere.name = 'Window view';
+  sphere.visible = false;
+  scene.add(sphere);
+  trash.add(sphere.material);
+  trash.add({
+    dispose: () => {
+      disposed = true;
+    },
+  });
+  return (room, night, eye) => {
+    const name = night ? 'twilight' : 'dawn';
+    if (room && !maps.has(name)) {
+      const map = loader.load(file('Art/Spots/' + name + '.jpg'), () => {
+        if (!disposed) invalidate();
+      });
+      map.colorSpace = T.SRGBColorSpace;
+      map.wrapS = T.RepeatWrapping;
+      map.repeat.x = -2;
+      maps.set(name, map);
+      trash.add(map);
+    }
+    const map = maps.get(name);
+    sphere.visible = !!(room && map?.image);
+    floor.visible = !sphere.visible;
+    if (!sphere.visible) return;
+    sphere.position.copy(eye);
+    sphere.position.y -= night ? 3.49 : 1.528;
+    sphere.material.map = map;
+    sphere.material.color.setScalar(night ? 1.24 : 0.96);
+  };
+}
+
+// Mattress coordinates survive the rotated beds in the Twin. The
+// other linens carry the occlusion of each individual rolled edge.
+// Do not apply the shared ceiling-light strip to the linen sheets.
+export function bedLinen(s) {
+  const shirt = s.name === 'IvoryWeave';
+  const m = new T.MeshStandardMaterial({
+    name: s.name,
+    color: s.rgb,
+    roughness: 0.886,
+    metalness: 0,
+    side: T.DoubleSide,
+  });
+  m.customProgramCacheKey = () => (shirt ? 'night-clothes' : 'cotton');
+  m.onBeforeCompile = (shader) => {
+    shader.vertexShader =
+      'varying vec3 vThread; varying vec2 vBed;\n' +
+      shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\nvBed=uv; vThread=position;',
+      );
+    shader.fragmentShader =
+      'varying vec3 vThread; varying vec2 vBed;\n' +
+      shader.fragmentShader.replace(
+        '#include <color_fragment>',
+        `
+      #include <color_fragment>
+      vec2 st=vec2(vThread.x+.817*vThread.z,vThread.y+.421*vThread.z);
+      vec2 fibre=st*1303.;
+      float width=max(fwidth(st.x),fwidth(st.y));
+      float crisp=1.-smoothstep(.0007,.003,width);
+      float thread=sin(fibre.x)*sin(fibre.y);
+      float weave=.98+.057*thread*crisp;
+      float shade=1.;
+      if(vBed.x<-4.5){
+        shade=clamp(vBed.x+6.,.31,1.04);
+        weave*=.94+.054*sin(st.y*91.+st.x*74.)+.029*cos(57.*st.y-81.*st.x);
+        ${
+          shirt
+            ? `
+          float stripe=.5+.5*sin((st.y+st.x*.084)*619.);
+          diffuseColor.rgb=mix(vec3(.302,.402,.492),vec3(.886,.858,.818),
+            .5+(smoothstep(.27,.711,stripe)-.5)*(1.-smoothstep(.003,.01,width)));
+        `
+            : ''
+        }
+      } else if(vBed.x< -1.5){
+        vec2 p=vBed+vec2(3.,0.);
+        vec2 edge=abs(p);
+        shade=.71+.29*(1.-smoothstep(.73,1.,max(edge.x,edge.y)));
+        // Contact shadow under the stack of folded blankets.
+        vec2 box=abs(p-vec2(.574,.011))-vec2(.343,.689);
+        float spread=length(max(box,0.));
+        shade*=.37+.63*smoothstep(.0,.188,spread);
+        float tuck=smoothstep(.42,1.,edge.y);
+        weave*=.972+tuck*(.062*cos(81.*p.x+12.*edge.y)+.047*sin(43.*p.x-15.*edge.y));
+      }
+      diffuseColor.rgb*=weave*shade;
+      `,
+      );
+  };
+  return m;
+}

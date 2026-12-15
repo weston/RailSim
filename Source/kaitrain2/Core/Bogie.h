@@ -12,5 +12,5 @@ struct WheelWell {
 };
 WheelWell wheelWell(Series);
 void openWheelWells(Model&,const Spec&,bool cab=false);
-void truckFrame(Model&,const Spec&,Car,double center,double halfSpacing);
+void truckFrame(Model&,const Spec&,Car,double center,double halfSpacing,int car=1);
 }

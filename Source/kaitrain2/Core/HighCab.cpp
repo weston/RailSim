@@ -44,7 +44,56 @@ void airport(Model& m,const Hull& h,bool rear){
     }
     drawgear(m,h.s);
 }
+void sunriseEnd(Model& m,Hull h,bool rear){
+    // The quarter window ends just ahead of the inset crew door.
+    // Continue the barrel from there in SetoShell.cpp.
+    h.length=2.113;
+    const Window pane{1.392,2.962,3.817,.038,-.169,.187,.009};
+    h.shell(m,pane,Body,Body);
+    h.visor(m,pane);
+    for(int k:{-1,1}){
+        // The centre door is flush. The sloping relief at the corners
+        // ends above a pair of round projectors and a red LED strip.
+        h.line(m,Alloy,k*.809,1.042,k*.809,2.609,.006,.006);
+        h.line(m,Body,k*.837,1.053,k*.837,2.627,.012,.004);
+        for(int i=0;i<8;i++){
+            auto p=[&](int j){
+                const double a=pi*j/16.;
+                return h.point(k*(.694+.115*std::sin(a)),2.608+.112*std::cos(a),.008);
+            };
+            m.beam(Alloy,p(i),p(i+1),.01,.012);
+        }
+        h.line(m,Alloy,0,2.72,k*.694,2.72,.006,.008);
+        for(int j=0;j<2;j++){
+            const double y=k*(1.049+j*.263);
+            h.projector(m,y,1.421,.097,rear?Iron:Light,.019,j?Iron:Stripe);
+        }
+        h.oval(m,Iron,k*1.165,1.199,.451,.108,.624,.015);
+        h.oval(m,rear?RedLight:Carmine,k*1.165,1.199,.417,.067,.563,.023);
+        for(int i=0;i<30;i++){
+            auto y=[&](int j){return k*1.65*std::sin(pi*j/60.);};
+            h.sheet(m,Paint,y(i),y(i+1),.918,1.039,.004);
+        }
+        const V p=h.point(k*.324,3.937,.015);
+        m.tube(Iron,p,p+V{.03,0,0},.017,10);
+    }
+    h.line(m,Alloy,0,1.047,0,2.717,.006,.01);
+    for(int i=-5;i<=5;i++){
+        double w=.411*std::sqrt(1.-i*i/32.),z=2.251+.042*i;
+        for(int j=-6;j<6;j++)h.sheet(m,Paint,j*w/6.,(j+1)*w/6.,z-.014,z+.014,.01);
+    }
+    numberPlate(m,{.009,0,1.886},{1,0,0},{0,1,0},"SUNRISE EXPRESS",.082,Paint,Body,false);
+    h.oval(m,Stripe,0,3.954,.284,.095,.733,.023);
+    h.oval(m,Seal,0,3.954,.222,.062,.741,.037);
+    h.pilot(m,.484,Paint,1.042,.307,.132);
+    drawgear(m,h.s);
+    // Alloy face plate and two sealed jumper sockets at the bottom.
+    m.box(Alloy,{.275,0,.751},{.16,.443,.344});
+    m.box(Body,{.294,.036,.752},{.118,.305,.306});
+    for(int i=0;i<3;i++)m.beam(Iron,{.373,-.151,.664+.081*i},{.373,.139,.664+.081*i},.017,.013);
+}
 void sleeper(Model& m,const Hull& h,bool rear){
+    if(h.s.seto()){sunriseEnd(m,h,rear);return;}
     const Window pane{1.411,3.133,4.057,-.007,-.223,.139,.029};
     h.shell(m,pane,Body,Body);
     h.visor(m,pane);

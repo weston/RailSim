@@ -342,7 +342,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
         local.push(mat);
         return mat;
       }
-      if (woven || (entry.code === '800' && isSeatFinish(s.name))) {
+      if (woven || (['800', '285'].includes(entry.code) && isSeatFinish(s.name))) {
         const mat = woven ? weave(s, entry.code) : seatFinish(s);
         tunnelLight.apply(mat);
         local.push(mat);
@@ -363,7 +363,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       }
       if (['Linen', 'Carpet'].includes(s.name)) {
         const mat = stock.saloon(base[i], entry.code, length);
-        if (['E5', 'H5', 'N700S', 'Chuo', '323'].includes(entry.code)) mat.color.setHex(s.rgb);
+        if (['E5', 'H5', 'N700S', 'Chuo', '323', '285'].includes(entry.code)) mat.color.setHex(s.rgb);
         if (['Chuo', '323'].includes(entry.code) && s.name === 'Carpet') mat.roughness = s.rough;
         local.push(mat);
         return mat;
@@ -563,7 +563,9 @@ export async function createScene(canvas, core, catalog, progress, initial) {
         const count = shift ? (slot === 0 ? flow.onboard : shift.loads?.[slot - 1]) : trains[slot - 1]?.load;
         const aboard = active === slot - 1 && latest.onboard;
         seats.fill(count ?? 0, aboard ? seatCar : -1, aboard ? seatIndex : -1);
-        if (count) riders.load(coaches, seats.cars);
+        // A sleeping berth is a valid ticket, but the seated pose would
+        // put people's legs through mattresses and through the low deck.
+        if (count && !(entry.code === '285' && coaches.length === 7)) riders.load(coaches, seats.cars);
         steam?.(time, frames, shift);
       },
       dispose() {

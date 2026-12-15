@@ -21,6 +21,7 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 * **Door** opens the entrance. Tap again to close it. Most commuter and subway cars have four pairs of sliding doors on the platform side. The Ginza Line has three pairs. Each Shonan Green Car entrance has one sliding door. On the Chuo Rapid a pair of doors opens at the same spot.
 * On the [E233 Shonan](#two-floors-on-the-starter-train), **Inside** takes you into the selected car. **Green Car** jumps to the double-decker. Switch between **Downstairs** and **Upstairs** to see the same row on the other level.
 * On [D51 498](#open-the-blue-coach-windows) try **Inside → Open windows**. Slide to the last bay to look across the little table.
+* On the [285 Sunrise](#a-night-on-the-sunrise), choose **Inside → Next room** to find the bunk beds, lounge and carpet berths. Tap the moon to see the lights outside.
 * On the orange [Chuo Rapid](#turn-the-chuo-seats), tap **Green Car → Turn seats**. Can you see which rows start moving first?
 * On the **E235 Yamanote**, slide to a car, tap **Inside** and drag the slider again to travel down its aisle. Turn to look at the route screens above each door. **Outside** keeps the same car selected.
 * On **E3**, **E6** and **E8**, tap **Inside → Lower blinds**. Turn towards a window and tap **Raise blinds**. **Outside** returns to the same car. Slide from car 11 to 17 to see the other interiors.
@@ -55,6 +56,20 @@ Open **Train shop → D51 → 3D → Pistons**. Drag the slider to **0°** and t
 **Play** turns the wheels slowly. Pinch out to see the piston rings or pinch in until you can follow the rod all the way to the second driving axle. Turn the engine around to see why the two sides move a quarter turn apart. Tap **Wheels** to put the covers back on.
 
 The [cylinder dimensions](../Art/SOURCES.md#steam-motion) differ across the fleet. On a D51, C62 or C57 the piston travels 660 mm. The other four engines have a 610 mm stroke. The simulated mechanism uses a fixed setting for steam admission. The cutaway shows the moving steel parts and omits steam flow.
+
+### A night on the Sunrise
+
+Choose **Train shop → 285 Sunrise → 3D → Inside**. Tap **Next room** twice to reach the bunks in car 2. Drag to turn around, or slide along the bottom to jump straight to another room. Each stop keeps the camera inside the room as you turn. **Outside** takes you back to the same car.
+
+| Upstairs at dawn | At night |
+|---|---|
+| ![Single room with the river crossing outside](Captures/Fleet/285-upstairs.jpg) | ![Lights of Yokohama through the rolled glass](Captures/Fleet/285-night.jpg) |
+| **Car 4** | **Car 5** |
+| ![Sunrise Twin, a bed on either side of the alarm](Captures/Fleet/285-twin.jpg) | ![The two decks of open carpet berths](Captures/Fleet/285-nobi.jpg) |
+
+There are twelve stops in the tour. Look for the counter and six stools in car 3, a washbasin in the upstairs Single Deluxe and the low dividers at the heads of the Nobi Nobi spaces. Tap **Back → Inside** to look down from the top bunk in car 7. The bridge and city lights are still views made from the game’s own routes.
+
+The [I1 train](../Art/SOURCES.md#sunrise-express) runs as a single seven-car unit on normal rides. It has 158 places with all the folding bunks in use. The lounge adds no tickets. The train uses the existing Sunrise purchase and saved ownership. The short workshop and company designs keep their old configuration.
 
 ### Open the Osaka Loop doors
 
@@ -407,7 +422,7 @@ These are original interpretations adapted to one fictional line. The names belo
 | 9 | [E233 Shonan](../Art/Fleet/E233.jpg) | [E-01, ten cars and two decks](#two-floors-on-the-starter-train) in rides and four cars in the company | [JR East E233](https://www.jreast.co.jp/train/local/e233.html) |
 | 10 | [E259 Narita](../Art/Fleet/E259.jpg) | Raised airport cab, split dark gangway, stacked lights and red roof stripe | [E259 photo](https://commons.wikimedia.org/wiki/File:Series-E259_NE018.jpg) |
 | 11 | [KiHa 40 Local](../Art/Fleet/KiHa40.jpg) | Central cab door, exposed jumper hoses and low diesel motor note | [KiHa 40 photo](https://commons.wikimedia.org/wiki/File:JRE-Kiha40-1005.jpg) |
-| 12 | [285 Sunrise](../Art/Fleet/285.jpg) | Rounded cream cab, rising sun, twin lamp pairs, claret upper storey and sleeping berths | [285 photo](https://commons.wikimedia.org/wiki/File:Series285-0_I2.jpg) |
+| 12 | [285 Sunrise](../Art/Fleet/285.jpg) | Seven cars, staggered rooms, folded bedding, twin bunks and [a 12-stop tour](#a-night-on-the-sunrise) | [285 photo](https://commons.wikimedia.org/wiki/File:Series285-0_I2.jpg) |
 
 ### Expanded roster
 

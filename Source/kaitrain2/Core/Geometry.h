@@ -76,7 +76,13 @@ inline bool hasDecks(const Spec& s,Car role,int car=1){
     if(grandHikariSet(s))return role==Car::Coach && hikariDeck(s,car);
     return s.maxSeries() || (s.splitLevel() && role==Car::Coach);
 }
+// The sleeper fits two levels under a conventional-line roof.
+inline double shellHeight(const Spec& s,Car role,int car=1){
+    if(!hasDecks(s,role,car) || s.seto())return s.roof();
+    return grandHikariSet(s)?4.49:std::max(4.35,s.roof());
+}
 inline int doorGroups(const Spec& s,Car role,int car=1){
+    if(s.seto())return 1;
     if(rowByCar(s))return aftOnly(s,car) || foreOnly(s,car)?1:2;
     if(s.locomotive())return role==Car::Lead?1:0;
     return hasDecks(s,role,car) || rearEntry(s,role==Car::Coach?0.:s.nose())?2:1;
@@ -98,6 +104,10 @@ inline double localEntry(const Spec& s,Car role,int i,int car=1){
 }
 // Door centres in the finished car, after turning the last cab around.
 inline double entryCenter(const Spec& s,Car role,int i,int car=1){
+    if(s.seto()){
+        if(role!=Car::Coach)return role==Car::Lead?s.door():-s.length()-s.door();
+        return car==1?-1.913:car==2 || car==4?-3.762:-2.603;
+    }
     if(suburbanGreen(s,car)){
         const double at=chuo(s)?rapidDoor:greenDoor;
         return i?at-s.length():-at;
@@ -284,6 +294,10 @@ inline V doorPosition(const Spec& s,double fraction,int group=0,Car role=Car::Le
     // body. The control trailer opens toward its saloon too.
     double lift=std::min(1.,t/.156),v=std::max(0.,(t-.156)/.844);
     double direction=(role==Car::Tail)!=(group==1)?1.:-1.;
+    if(s.seto()){
+        const double travel=role==Car::Coach && car==1?1.041:.781;
+        return {(role==Car::Lead?1.:-1.)*travel*v*v*(3.-2.*v),.084*lift*lift*(3.-2.*lift),0};
+    }
     double travel=suburbanGreen(s,car)?greenOpening+.026:1.346;
     return {direction*travel*v*v*(3.-2.*v),.111*lift*lift*(3.-2.*lift),0};
 }

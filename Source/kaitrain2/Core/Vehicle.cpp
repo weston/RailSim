@@ -12,6 +12,7 @@
 #include "Tsubame.h"
 #include "Gunma.h"
 #include "CarGlass.h"
+#include "Seto.h"
 #include <algorithm>
 namespace rail {
 // A continuous panel with radiused seal and an actual glazed aperture.
@@ -1411,7 +1412,11 @@ void suburbanEquipment(Model& m,const Spec& s){
 }
 void bogies(Model& m,const Spec& s,Model& trucks,Car role,int car){
     double offset=s.bogieInset();
-    for(double cx:{-offset,-s.length(role==Car::Coach?1:0)+offset})truckFrame(trucks,s,role,cx,bogiePitch(s)*.5);
+    for(double cx:{-offset,-s.length(role==Car::Coach?1:0)+offset})truckFrame(trucks,s,role,cx,bogiePitch(s)*.5,car);
+    if(s.seto()){
+        if(car==2 || car==4)suburbanEquipment(m,s);
+        return;
+    }
     if(s.freight())return; // The open frame and air tanks belong to the flatcar.
     if(s.commuter()){
         if(!suburbanGreen(s,car))suburbanEquipment(m,s);
@@ -1490,7 +1495,7 @@ Model buildCar(Spec spec,Car role,CarBuild options){
     // shelves and ceiling flush with the end stamping caused flicker.
     double span=length-L-(L?.027:.054),x=-length+.027+span/2;
     bool split=hasDecks(spec,role,carIndex);
-    double h=split?(grandHikariSet(spec)?4.49:std::max(4.35,spec.roof())):spec.roof();
+    double h=shellHeight(spec,role,carIndex);
     bool engine=role==Car::Lead && spec.locomotive();
     bool wagon=spec.freight() && !engine;
     if(engine || wagon){
@@ -1521,6 +1526,14 @@ Model buildCar(Spec spec,Car role,CarBuild options){
             freightCollector(m,spec.length()-6.081,false);
         }
         if(spec.series==Series::M250 && role!=Car::Coach)freightCollector(m,5.432,true);
+    }else if(spec.seto()){
+        const int car=driving?role==Car::Lead?0:6:carIndex;
+        if(driving)buildNose(m,spec,role==Car::Tail,animatedWiper && role==Car::Lead);
+        const auto cab=m.meshes.contains(Glazing)?m.meshes.at(Glazing).vertices.size():0;
+        seto::sleeper(m,spec,car,seats,doors);
+        saloonGlass(m,spec,cab,true);
+        if(driving)cockpit(m,spec,role==Car::Tail);
+        roofEquipment(m,spec,role,spec.roof(),collector,arm,car);
     }else if(split && suburbanGreen(spec,carIndex)){
         // The roof arches over the upper windows, then drops to the
         // height of an ordinary car above each platform vestibule.

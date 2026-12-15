@@ -46,7 +46,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
     frame.remove();
   }
   try {
-    stage = displayTrack(canvas, core, models.indexOf(model), model, route);
+    stage = displayTrack(canvas, core, models.indexOf(model), model, route, invalidate);
     const { length, body, nose, steam, tour, engine } = stage;
     const { arms } = stage;
     const seats = tour?.motion;
@@ -84,7 +84,9 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
               ? action(seats.id, seats.title, seats.icon, seats.title)
               : tour.doorTest
                 ? action('bell', 'Open doors', 'doors', 'Open doors')
-                : '';
+                : tour.rooms
+                  ? action('room', 'Next room', 'right', 'Next room')
+                  : '';
       frame.insertAdjacentHTML(
         'beforeend',
         `<div class="rr-tours">${action('tour', tour.title, tour.icon, tour.title)}${jump}${
@@ -199,6 +201,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         arm: !!arm,
         inside,
         touring: selection === 'tour' || selection === 'meter',
+        room: selection === 'tour' && tour.rooms ? aisle.stop : null,
         doorway,
         recess: selection === 'tour' && aisle.recess ? aisle.curve : 0,
         aisleTurn: selection === 'tour' ? (aisle.curve ?? 0) : 0,
@@ -329,6 +332,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       if (tour) {
         const b = command('tour');
         if (tour.rollers) command('blinds').hidden = !touring;
+        if (tour.rooms) command('room').hidden = !touring;
         if (tour.doorTest) {
           command('bell').hidden = !touring;
           doorButton();
@@ -478,6 +482,19 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       button.innerHTML = icon('doors') + label;
     }
     function updateTour() {
+      if (tour.rooms) {
+        const index = Math.round(((tour.count - 1) * cursor.valueAsNumber) / 1000);
+        const stop = tour.rooms[index];
+        if (aisle.stop === stop) return;
+        aisle.stop = stop;
+        const caption = stop.title + ' · Car ' + (stop.car + 1);
+        frame.querySelector('.rr-caption span').textContent = caption;
+        cursor.parentElement.style.setProperty('--car', index);
+        cursor.setAttribute('aria-valuetext', caption);
+        Object.assign(view, { x: stop.x, z: stop.eye, azimuth: stop.yaw, elevation: stop.tilt });
+        lens.reset();
+        return;
+      }
       if (doorway) {
         doorway = open = false;
         door = 0;
@@ -583,6 +600,10 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       } else if (id === 'partner' && arm) {
         view.x = stage.carCenter(partner.car);
         preset('roof');
+      } else if (id === 'room' && selection === 'tour') {
+        const index = (tour.rooms.indexOf(aisle.stop) + 1) % tour.count;
+        cursor.value = Math.round((1000 * index) / (tour.count - 1));
+        updateTour();
       } else if (id === 'bell' && selection === 'tour') {
         // Face the nearest entrance on the platform side. The reversed
         // cab's leaves and vestibule have already been turned together.

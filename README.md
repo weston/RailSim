@@ -22,6 +22,8 @@ Try [**E5 Hayabusa → 3D → Join**](Docs/Fleet.md#join-two-trains-at-morioka).
 
 On the [E5 Hayabusa](Docs/Fleet.md#catch-the-wire), tap **3D → Roof → Raise arm**. Watch the red elbow unfold. Tap **Car 7** to see what happened at the other end.
 
+For a night on the [285 Sunrise](Docs/Fleet.md#a-night-on-the-sunrise), tap **3D → Inside → Next room**. Find the bunk beds, lounge and two floors of open sleeping bays. Tap the moon to see Yokohama light up.
+
 On [Doctor Yellow](Docs/Fleet.md#above-the-windows), tap **Roof** to find the two arms on car 2. Slide to car 3 and tap **Roof** again to see the little window where the crew watches the wires.
 
 Each new purchase takes you to the factory. Watch the train come together, drag the slider back to your favourite part, or tap **Skip**. Your train is saved before the cranes start moving. Devices with reduced motion enabled go straight to the ticket.
