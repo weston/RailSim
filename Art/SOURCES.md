@@ -43,6 +43,10 @@ Mapzen. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Adminis
 
 kaitrain2 quantizes the heights, groups sea samples and estimates structure types for gameplay. Mapzen and the source agencies have no role in those estimates.
 
+## Automatic couplers
+
+The [plan and side photos of conventional Japanese automatic couplers](https://isok.jp/rail/term/term_na/cautcp.htm) guided the shape of the casting, pivot pin and recesses. The game uses a common 880 mm centre height for these models, a simplification of the [different heights in the 1958 Railway Dictionary](https://transport.or.jp/tetsudoujiten/pages/leaves/1958_鉄道辞典_下巻_P1795.pdf). Both the detailed and simplified versions are drawn in code. The couplers are visual details with fixed pivots.
+
 ## D51 200 and C57 1
 
 The two engines recall [the 26 November 2017 excursion](https://www.trainphoto.jp/archives/73817581html). A [photographic account of both directions](https://ameblo.jp/t-furu70281ameba/entry-12913337120.html) shows D51 200 leading on the return to Shin-Yamaguchi. The [D51 200 photo collection](https://ja.wikipedia.org/wiki/国鉄D51形蒸気機関車200号機) guided the paired generators, deflectors, running plate and red number board. See also [D51 dimensions](https://ja.wikipedia.org/wiki/国鉄D51形蒸気機関車) and [Yamaguchi City’s excursion poster](https://www.city.yamaguchi.lg.jp/uploaded/attachment/18129.pdf#page=12).

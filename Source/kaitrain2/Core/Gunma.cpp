@@ -1,4 +1,5 @@
 #include "Gunma.h"
+#include "Janney.h"
 #include "Bogie.h"
 #include "NumberPlate.h"
 
@@ -321,14 +322,8 @@ void vestibule(Model& m,const Spec& s,const TakasakiPlan& plan,int direction){
     Face{end(0,2.568,-.012),n}.plain(m,.314,.443,.096,Linen,.067);
     m.box(Seal,end(0,3.366,.079),{.162,1.04,.11});
     m.box(Alloy,end(0,1.231,.112),{.264,1.037,.047});
-    m.box(Iron,end(0,.937,.081),{.393,.219,.188});
-    m.box(Seal,end(0,.922,.266),{.125,.281,.222});
-    if(guard && !front){
-        m.box(Iron,end(-.061,.918,.353),{.126,.148,.221});
-        m.beam(Iron,end(-.073,.918,.37),end(.079,.918,.46),.086,.207);
-        m.tube(Seal,end(.11,.842,.299),end(.11,1.063,.299),.044,8);
-        m.tube(Iron,end(.2,1.007,.087),end(1.219,1.007,.087),.021,8);
-    }
+    knuckle(m,x+direction*s.gap()*.5,direction,guard);
+    if(guard && !front)m.tube(Iron,end(.2,1.007,.087),end(1.219,1.007,.087),.021,8);
     // Opposed interior sliding doors separate the saloon and deck.
     const double d=front?plan.near:plan.far;
     const V p{-d,0,2.526};

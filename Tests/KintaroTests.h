@@ -1,5 +1,6 @@
 #pragma once
 #include "Kintaro.h"
+#include "JanneyTests.h"
 #include "Parcels.h"
 #include "Koki.h"
 
@@ -73,7 +74,7 @@ static void checkKintaro(){
                 assert(shell.triangles()==bare.triangles()+extra);
                 assert(shell.meshes.contains(Beacon)==(i==13));
                 if(tank)for(const auto& [surface,mesh]:shell.meshes)for(auto v:mesh.vertices){
-                    assert(v.x<=.4001 && v.x>=-10.901 && std::abs(v.y)<1.295);
+                    assert(hookClearance(v,10.9) && std::abs(v.y)<1.295);
                     assert(v.z>0 && v.z<3.387);
                 }
             }

@@ -1,4 +1,5 @@
 #include "Engines.h"
+#include "Janney.h"
 #include <algorithm>
 namespace rail {
 namespace {
@@ -188,10 +189,6 @@ Model Mechanism::mesh()const{
     return m;
 }
 namespace {
-void coupler(Model& m,double x){
-    m.box(Iron,{x,0,.786},{.79,.36,.295});
-    m.box(Alloy,{x,0,.808},{.36,.51,.214});
-}
 void lamp(Model& m,V p,double r,bool tail=false){
     m.tube(Paint,p,p+V{.162,0,0},r*1.3,32);
     m.tube(Stripe,p+V{.16,0,0},p+V{.214,0,0},r*1.086,32);
@@ -220,7 +217,11 @@ Model buildSteam(const Spec& s,bool movingHandle,Model* chassis,Model* cover,boo
     double end=tank?L+3.14:L+2.65;
     frame.box(Iron,{-(end+.41)*.5,0,1.095},{end-.41,1.29,.457});
     frame.box(Paint,{-.551,0,1.058},{.484,2.64,.386});
-    coupler(frame,-length-.281);
+    const double link=length+(s.tandem()?.357:s.gap()*.5);
+    knuckle(frame,-link,-1);
+    trainPipe(frame,-length,-1,.522);
+    frame.tube(Iron,{-length-.041,-1.064,1.081},{-length-.041,1.064,1.081},.018,8);
+    frame.tube(Iron,{-length-.041,-.167,1.081},{-link+.181,-.018,1.047},.016,7);
     steamBoiler(m,s);
     steamCylinders(frame,g,cover);
     for(int k:{-1,1}){

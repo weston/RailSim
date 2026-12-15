@@ -1,4 +1,5 @@
 #include "Koki.h"
+#include "Janney.h"
 #include "Parcels.h"
 #include "NumberPlate.h"
 
@@ -127,10 +128,7 @@ Model wagon(const Spec& s,int car,bool empty,Model* trucks){
     for(double d:{0.,body}){
         const double k=d?-1.:1.;
         m.box(CabSlate,{-d-k*.088,0,.819},{.174,2.319,.334});
-        m.box(Iron,{-d+k*.062,0,.817},{.51,.249,.184});
-        m.box(Iron,{-d+k*.306,0,.821},{.189,.343,.255});
-        m.tube(CabSlate,{-d+k*.298,0,.804},{-d+k*.298,0,.966},.073,8);
-        m.box(Seal,{-d+k*.388,.043*k,.809},{.024,.177,.106});
+        knuckle(m,-d+k*.4,int(k),tail && d>0);
     }
     if(!empty){
         m.mount(number(car),{});

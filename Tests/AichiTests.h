@@ -1,5 +1,6 @@
 #pragma once
 #include "Aichi.h"
+#include "JanneyTests.h"
 
 static void checkAichi(){
     auto s=ridePreset(Series::DD51),legacy=preset(Series::DD51);
@@ -24,7 +25,7 @@ static void checkAichi(){
             assert(empty.triangles()+oil::numbers(i).triangles()==shell.triangles());
             for(auto& [surface,mesh]:shell.meshes)for(auto& v:mesh.vertices){
                 assert(v.z>0 && v.z<3.96 && std::abs(v.y)<1.598);
-                assert(v.x<=.4001 && v.x>=-13.171);
+                assert(hookClearance(v,13.17));
             }
         }else{
             Model hood;

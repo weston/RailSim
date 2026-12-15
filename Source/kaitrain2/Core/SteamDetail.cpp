@@ -1,4 +1,5 @@
 #include "Engines.h"
+#include "Janney.h"
 #include "Yamaguchi.h"
 #include "NumberPlate.h"
 #include <algorithm>
@@ -34,11 +35,17 @@ void railings(Model& m,double height,int side){
         m.beam(Paint,post(x,1.432,.391),post(x,1.354,1.276),.043,.043);
     m.tube(Iron,post(-1.261,.636,1.406),post(-1.261,.636,2.52),.067);
     m.beam(Paint,post(-.967,.663,1.581),post(-1.462,1.188,2.082),.072,.052);
-    for(int i=0;i<3;i++){
-        const double y=.47+i*.146;
-        m.tube(Iron,post(-.289,y,.736),post(-.289,y,1.014),.05);
-        m.tube(Alloy,post(-.289,y,.766),post(-.289,y,.845),.056,8);
-        pipe(m,Rubber,post(-.289,y,.736),post(-.087,y,.091),post(-.702,y+.181,.528),.038);
+    // The larger train pipe occupies the driver's side. The remaining
+    // hoses return beneath the footplate through separate elbows.
+    for(int i=0;i<2;i++){
+        const double y=.779+i*.153;
+        m.tube(Iron,post(-.384,y,.954),post(-.232,y,.954),.059,10);
+        m.tube(Seal,post(-.263,y,.954),post(-.175,y,.851),.042,8);
+        m.tube(Iron,post(-.175,y,.851),post(-.164,y,.755),.047,8);
+        m.tube(Alloy,post(-.17,y,.814),post(-.163,y,.776),.049,8);
+        pipe(m,Rubber,post(-.164,y,.76),post(.027,y,.067),post(-.536,y+.119,.502),.032);
+        m.tube(Iron,post(-.519,y+.119,.496),post(-.618,y+.129,.587),.048,9);
+        m.tube(Paint,post(-.618,y+.129,.591),post(-.618,y+.129,.995),.043,8);
     }
     m.tube(Seal,post(-.201,1.115,1.161),post(-.201,1.115,.648),.042);
     m.tube(Paint,post(-.418,1.115,1.166),post(-.174,1.115,1.166),.066);
@@ -254,22 +261,19 @@ void steamDetails(Model& m,const Spec& s,Model& frame,bool helper){
         if(std::abs(i)<2)continue;
         for(double z:{.947,1.177})frame.tube(Iron,{-.325,i*.131,z},{-.284,i*.131,z},.029,7);
     }
-    frame.tube(Seal,{-.087,0,.607},{-.087,0,.983},.092,14);
-    frame.box(Iron,{-.358,0,.85},{.612,.386,.317});
-    frame.box(Seal,{-.208,0,.839},{.187,.458,.392});
-    frame.box(Iron,{.012,0,.786},{.323,.312,.266});
-    frame.beam(Paint,{-.015,-.086,.77},{.233,-.172,.77},.16,.211);
-    frame.tube(Iron,{.19,-.13,.649},{.19,-.13,.903},.099,10);
+    knuckle(frame,.143,1);
+    trainPipe(frame,-.316,1,-.513);
+    frame.box(Seal,{-.315,0,.867},{.067,.416,.291});
+    frame.box(Iron,{-.224,0,.749},{.203,.309,.075});
+    for(double y:{-.168,.168}){
+        frame.box(Iron,{-.254,y,.842},{.128,.036,.232});
+        for(double z:{.77,.92})frame.tube(Alloy,{-.191,y,z},{-.171,y,z},.017,6);
+    }
     frame.tube(Alloy,{-.151,-.854,1.195},{-.151,.796,1.195},.02,8);
-    frame.tube(Iron,{-.162,.216,1.195},{-.156,.019,.881},.022,8);
+    frame.tube(Iron,{-.162,.216,1.195},{-.036,.019,1.045},.014,8);
     for(double y:{-.791,-.259,.259,.736}){
         frame.tube(Paint,{-.322,y,1.195},{-.137,y,1.195},.034,8);
     }
-    frame.box(Paint,{.141,.169,.757},{.33,.161,.279});
-    frame.box(Paint,{.285,.091,.757},{.122,.173,.234});
-    frame.box(Iron,{.241,-.158,.765},{.145,.147,.243});
-    frame.tube(Alloy,{.21,.131,.625},{.21,.131,.946},.049,10);
-    for(double z:{.944,.618})frame.tube(Iron,{.21,.131,z},{.21,.131,z+.025},.067,10);
 
     // Carry the pilot wheels on an inside frame below the cylinder block.
     const double pivotX=(g.pilotX(0)+g.pilotX(g.pilot-1))*.5;

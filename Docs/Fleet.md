@@ -108,6 +108,14 @@ Look for **D51 200 Yamaguchi** in the steam collection. Pick any unlocked track.
 
 This [2017 return trip](../Art/SOURCES.md#d51-200-and-c57-1) reverses the same five coaches as the C57 excursion. Choose **Inside** and you’ll find the red seats of car 1 nearest the locomotives. Try **Deck → Step out** from car 5, or **Model** to spin the wheels of the little D51. **Pistons** cuts away the leading engine’s cylinder.
 
+### Look between the engines
+
+Use **Fly** to look just below the headboard. See the big hook beside the curved guard? Follow the train to the gap between the engines to see the two hooks fit together. The D51s, C-series engines, 8620, 9600, DD51, EF210, EH500 and their new freight wagons share this [cast coupler design](../Art/SOURCES.md#automatic-couplers).
+
+| Leading end | Between the D51 and C57 |
+|---|---|
+| ![Knuckle, release linkage and brake pipe below the D51](Captures/Fleet/D51-hook.jpg) | ![Coupled heads under the tender of D51 200](Captures/Fleet/Yama-linked.jpg) |
+
 ### Inside a diesel engine
 
 Choose **Train shop → DD51 → 3D → V12 engine**. The red side panel lifts away. Look for six brass piston tops. Drag the picture around to see the other six. Tap the moon to turn on the work light. Try **Pause**, then drag the slider to see how one crankshaft moves both rows.

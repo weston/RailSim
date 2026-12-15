@@ -1,4 +1,5 @@
 #include "Aichi.h"
+#include "Janney.h"
 #include "Kintaro.h"
 #include "NumberPlate.h"
 
@@ -152,10 +153,7 @@ void frame(Model& m,int k,bool last){
     m.box(Body,p(5.179,0,.861),{2.411,1.731,.131});
     m.box(Zinc,p(5.932,0,.957),{.897,2.414,.077});
     m.box(Alloy,p(6.312,0,.828),{.145,2.384,.243});
-    m.box(Iron,p(6.473,0,.811),{.489,.216,.169});
-    m.box(Iron,p(6.681,.014,.821),{.207,.361,.238});
-    m.tube(CabSlate,p(6.693,.084,.769),p(6.693,.084,.967),.073,8);
-    m.box(Seal,p(6.77,.013,.814),{.022,.177,.115});
+    knuckle(m,centre+k*6.785,k,last && k<0);
     m.tube(Rubber,p(6.336,-.541,.85),p(6.481,-.541,.641),.028,7);
     m.tube(Rubber,p(6.481,-.541,.641),p(6.527,-.178,.597),.028,7);
     for(int j:{-1,1}){

@@ -1,4 +1,5 @@
 #include "Kintaro.h"
+#include "Janney.h"
 #include "NumberPlate.h"
 
 namespace rail::taki {
@@ -139,10 +140,7 @@ void ends(Model& m,int k,bool last){
     m.box(Copper,p(4.138,0,.909),{2.224,1.821,.129});
     m.box(Carmine,p(4.731,0,.976),{1.022,2.303,.044});
     m.box(Copper,p(5.177,0,.831),{.146,2.239,.259});
-    m.box(Iron,p(5.352,0,.814),{.48,.224,.148});
-    m.box(Iron,p(5.568,0,.812),{.16,.357,.257});
-    m.tube(CabSlate,p(5.571,.052,.791),p(5.571,.052,.989),.078,8);
-    m.box(Seal,p(5.639,0,.802),{.021,.192,.099});
+    knuckle(m,cx+k*5.65,k,last && k<0);
     m.tube(Rubber,p(5.171,-.493,.832),p(5.445,-.417,.534),.027,7);
     for(int j:{-1,1}){
         m.box(Copper,p(5.018,j*1.119,.729),{.443,.041,.434});

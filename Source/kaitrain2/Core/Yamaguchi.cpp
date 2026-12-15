@@ -1,4 +1,5 @@
 #include "Yamaguchi.h"
+#include "Janney.h"
 #include "NumberPlate.h"
 #include "Bogie.h"
 
@@ -364,8 +365,7 @@ void underframe(Model& m,Model& trucks,const Spec& s,int car,Plan plan){
     for(double k:{-1.,1.}){
         auto p=[&](double x,double y,double z){return V{centre+k*(10.4+x),k*y,z};};
         m.box(BoilerBlack,p(-.125,0,.874),{.315,2.487,.232});
-        m.box(Iron,p(-.009,0,.738),{.406,.26,.237});
-        m.box(CabSlate,p(.166,0,.737),{.172,.266,.218});
+        knuckle(m,p(.25,0,0).x,int(k),plan.wood() || plan.green());
         for(double y:{-.777,.777}){
             V start=p(-.021,y,.829);
             for(int j=1;j<=7;j++){
@@ -374,7 +374,11 @@ void underframe(Model& m,Model& trucks,const Spec& s,int car,Plan plan){
                 m.tube(Rubber,start,next,.029,7);
                 start=next;
             }
-            m.box(Silver,start,{.074,.074,.082});
+            m.tube(Iron,start,p(.172,y-.474,.731),.041,9);
+            m.tube(Alloy,p(.172,y-.474,.719),p(.168,y-.431,.753),.046,9);
+            m.tube(Iron,p(.168,y-.431,.751),p(.033,y-.451,.924),.008,6);
+            m.tube(CabSlate,p(.037,y,.729),p(.033,y,.858),.042,10);
+            m.tube(Iron,p(.026,y,.857),p(.079,y,.857),.061,9);
         }
         if((k<0 && plan.green()) || (k>0 && plan.wood()))
             for(double y:{-1.12,1.12})for(double a:{-.105,.105})

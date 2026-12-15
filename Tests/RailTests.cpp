@@ -40,6 +40,7 @@ static void checkMesh(const Model& m){
 #include "KihaTests.h"
 #include "ParcelTests.h"
 #include "KokiTests.h"
+#include "JanneyTests.h"
 #include "KintaroTests.h"
 #include "AichiTests.h"
 #include "YamaguchiTests.h"
@@ -1142,6 +1143,7 @@ int main(){
     checkKiha();
     checkParcels();
     checkKoki();
+    checkCouplers();
     checkKintaro();
     checkAichi();
     checkYamaguchi();

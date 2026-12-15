@@ -1,4 +1,5 @@
 #include "Aichi.h"
+#include "Janney.h"
 #include "CoachPanes.h"
 #include "NumberPlate.h"
 
@@ -328,12 +329,8 @@ void endPlatform(Model& m,bool rear){
         }
         m.tube(CabSlate,p(.377,.181,.89),p(.387,.551,1.084),.018,7);
     }
-    m.box(Iron,{-.356,0,.825},{.531,.28,.164});
-    m.box(Iron,{-.153,.023,.823},{.298,.391,.234});
-    m.box(Rubber,{-.031,0,.811},{.061,.168,.134});
-    m.tube(CabSlate,{-.101,-.097,.695},{-.101,-.097,.977},.083,11);
-    m.tube(CabSlate,{-.159,.192,.694},{-.159,.192,.972},.059,9);
-    m.tube(Iron,{-.16,.191,.953},{-.256,.548,1.12},.023,7);
+    knuckle(m,0,1);
+    m.tube(Iron,{-.181,.022,1.044},{-.256,.548,1.12},.018,7);
     for(int j=-10;j<10;j++){
         auto p=[&](int i){return V{-.41,.034*i,2.091+.00123*i*i};};
         m.tube(CabSlate,p(j),p(j+1),j%2?.012:.015,6);

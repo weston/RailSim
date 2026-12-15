@@ -1,4 +1,5 @@
 #include "Kintaro.h"
+#include "Janney.h"
 #include "Koki.h"
 #include "NumberPlate.h"
 #include "CoachPanes.h"
@@ -197,12 +198,7 @@ void cab(Model& m,bool red,bool rear){
     }
     lamp(m,point(0,3.552,.047),0,true,rear);
     numberPlate(m,point(.827,red?2.263:2.29,.008),{1,0,0},{0,1,0},serial(red),.137,Stripe,Paint,false);
-    m.box(Iron,{-.379,.031,.813},{.381,.237,.201});
-    m.box(Iron,{-.16,0,.819},{.319,.376,.262});
-    m.box(Seal,{-.014,.026,.811},{.034,.206,.166});
-    m.tube(Rust,{-.079,.119,.684},{-.079,.119,.968},.076,12);
-    m.tube(CabSlate,{-.176,-.126,.669},{-.176,-.126,.998},.073,11);
-    m.tube(Silver,{-.092,.13,.945},{-.092,.13,1.043},.019,7);
+    knuckle(m,0,1);
     // Separate rear wall and roof lining keep daylight out of the
     // equipment room behind the driver's seat.
     m.box(CabSlate,{-3.125,0,2.412},{.071,3.207,2.323});

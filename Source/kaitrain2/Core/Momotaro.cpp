@@ -1,4 +1,5 @@
 #include "Koki.h"
+#include "Janney.h"
 #include "CoachPanes.h"
 #include "NumberPlate.h"
 #include "Engines.h"
@@ -205,13 +206,8 @@ void efCab(Model& m,const Spec&,bool rear){
     const V n=V{1,.027,.384}.unit(),right=V{-.027,1,0}.unit();
     m.mount(plate,{point(.861,2.494,.008),n,right,n.cross(right)});
     m.tube(Iron,{-.496,-1.186,1.278},{-.496,1.186,1.278},.022,7);
-    m.box(Iron,{-.343,0,.815},{.672,.227,.174});
-    m.box(Iron,{-.186,0,.81},{.335,.379,.284});
-    m.box(Seal,{-.016,-.018,.822},{.031,.199,.154});
-    m.tube(Rust,{-.104,.143,.683},{-.104,.143,1.013},.063,12);
-    m.tube(Iron,{-.171,-.167,.672},{-.171,-.167,.972},.072,13);
-    m.tube(Zinc,{-.104,.146,.967},{-.104,.146,1.087},.016,8);
-    m.tube(CabSlate,{-.106,.143,1.051},{-.291,.709,1.102},.013,6);
+    knuckle(m,0,1);
+    m.tube(CabSlate,{-.182,.019,1.044},{-.291,.709,1.102},.013,6);
     m.tube(CabSlate,{-.291,.709,1.102},{-.54,.754,1.161},.013,6);
 }
 
