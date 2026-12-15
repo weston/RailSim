@@ -28,9 +28,9 @@ The 500 Series Kodama has longer end cars. A [native test](../Tests/SceneryTests
 
 ## Arriving at the platform
 
-The [arrival test](../Web/route-arrival-checks.mjs) drives each of the 52 formations over every short ride in both directions. It starts from rest, checks the cab camera and speed on the way and asks the game to let the driver step off at the far end. All 5,304 journeys on each build stopped within 1.19 metres of the target. Every ticket matched the distance on [the main build](TrackChecklist.md#reading-the-sheets).
+The [arrival test](../Web/route-arrival-checks.mjs) drives each of the 54 formations over every short ride in both directions. It starts from rest, checks the cab camera and speed on the way and asks the game to let the driver step off at the far end. All 5,508 journeys on each build stopped within 1.19 metres of the target. Every ticket matched the distance on [the main build](TrackChecklist.md#reading-the-sheets).
 
-A different climb changes how hard the existing controller has to work. Of the 5,304 comparisons, 3,860 arrived on the same simulation step. The time difference was under 0.2 seconds for 95% of the pairs. The largest change came on Kumamoto → Kagoshima, where the 8620 took 126.38 seconds instead of 127.72. For the E233 the largest change was 0.083 seconds on Kobe → Osaka.
+A different climb changes how hard the existing controller has to work. Of the 5,508 comparisons, 4,020 arrived on the same simulation step. The time difference was under 0.2 seconds for 95% of the pairs. The largest change came on Kumamoto → Kagoshima, where the 8620 took 126.38 seconds instead of 127.72. For the E233 the largest change was 0.083 seconds on Kobe → Osaka.
 
 The test counts simulation steps of 1/120 second. It groups steps with the normal speed controls away from the stop and takes them one at a time on the last few metres. An independent pass with single steps throughout gave the same arrival step and final position on 140 journeys.
 
@@ -186,6 +186,8 @@ The playable line stays on its grade. Both station roads and the brick platform 
 
 On Osaka → Wakayama watch the train on the right. Its red tail lamps turn away on a climbing pair of tracks as the Hanwa line heads into the hills. From the other direction the same curve shows the white nose and blue skirt. [A photograph at Hineno](https://www.uraken.net/rail/station/jrw/line_kansaikuko.html) informed the appearance of the train. The [station guide](https://train.skygrass.net/railway/jrw/st27/hineno.html) explains the actual division of trains. The game condenses the junction into a covered platform and a separate airport service.
 
+In Outside on the E5 back towards Osaka, look up to the right as the train draws level with the platforms. The blue beam at the end of the roof sits inside the white trim. When both surfaces lined up, the beam could flash as the origin shifted by 160 metres. The [camera test](../Web/route-stream-checks.mjs) includes that point on both approaches to Hineno.
+
 On the way out, the two parked trains sit to the left of the airport ramp, as in [the view from the end of the platforms](https://nacl.sakura.ne.jp/rosen/hanwakansaikukosen/025hineno.htm). The longer ride opens up more of the Izumisano plain. Look for pale spans of plastic over the fields and rows of vegetables outside. The [Kinki agriculture bureau’s visit to a grower in Izumisano](https://www.maff.go.jp/kinki/tiiki/osaka/2025photo/5_mizunasu/sensyu.html) shows the two ways of growing Senshu eggplants.
 
 On the shortest ticket, the branch curves from a point 24 metres to the right of the centreline. The last car clears the canopy just as the rails start to turn away in a portrait phone view. From a Shinkansen the approach is a broader curve. The station and the ramp turn together to keep the roof from hiding the departing train. Each car follows the two bogie positions on the outside track. A [test of the actual rail and vehicle meshes](../Web/route-branch-checks.mjs) checks the gaps and wheel contact through the bend. The [windscreen test](../Web/route-sight-checks.mjs) hides just the moving train for its comparison. It does the same with the suspended train in Chiba, the jet at Narita, the Yuzawa gondolas, the Kokura monorail and the Kushiro cranes.
@@ -272,7 +274,7 @@ In the [six side-by-side comparisons](TrackChecklist.md#left-or-right), the [cap
 
 Each pair uses the same short ticket, train, direction, camera, percentage, lighting and hidden HUD. The regional, crossing and night sheets use an E233. The [longer ticket comparisons](../Web/track-review.mjs) use an E5 and include the return from Yokohama. Driver crops the same part of each windscreen. Outside shows the full frame and looks back, so it often stops a little later. The [six views of each line](TrackChecklist.md#reading-the-sheets) reuse both regional frames and add two more points in each camera. The five starter comparisons use frames from the regional sheets. For the crossings and night rides, Outside shows the return journey.
 
-Build [the main branch used for these comparisons](https://github.com/weston/kaitrain2/commit/345d77fe52cbdddb08d2bdffb1c8f8981982e779) separately with `Scripts/web.sh build`. Set `BEFORE_BUILD` to its staged `BuildLocal/Web` directory. The published sheets use the game from [6877836](https://github.com/weston/kaitrain2/commit/6877836c77c3248f8045cc153f8d321b88461a68) and the [desktop](../Web/track-views.mjs), [phone](../Web/route-sights.mjs) and [special](../Web/track-review.mjs) review positions from this checkout. Run these commands here to compare the same views with the current code.
+Build [the main branch used for these comparisons](https://github.com/weston/kaitrain2/commit/0908fc7528f6172e95d69a7da901d4dc4e6f9fc6) separately with `Scripts/web.sh build`. Set `BEFORE_BUILD` to its staged `BuildLocal/Web` directory. The published sheets use the game from [52d5d5d](https://github.com/weston/kaitrain2/commit/52d5d5d90b91e5e0808db500ce2ce46efed3d4fb) and the [desktop](../Web/track-views.mjs), [phone](../Web/route-sights.mjs) and [special](../Web/track-review.mjs) review positions from this checkout. Run these commands here to compare the same views with the current code.
 
 ```sh
 Scripts/test.sh
@@ -292,14 +294,14 @@ ALL_ROUTES=1 ALL_SEAMS=1 node Web/route-stream-checks.mjs
 BEFORE_BUILD="$BEFORE_BUILD" OUT=Docs/Captures/Track node Web/route-reflection-checks.mjs
 BEFORE_BUILD="$BEFORE_BUILD" OUT=Docs/Captures/Track node Web/route-flight-checks.mjs
 DEVICE=phone BROWSER=webkit node Web/route-flight-checks.mjs
-for train in E233 E5; do
+for train in E233 E5 H5 N700S Kamome; do
   TRAIN="$train" APPROACH=1 OUT="BuildLocal/sights/$train-desktop" node Web/route-sight-checks.mjs
   TRAIN="$train" APPROACH=1 DEVICE=phone BROWSER=webkit OUT="BuildLocal/sights/$train-phone" node Web/route-sight-checks.mjs
 done
-REPORT=BuildLocal/TrackSightlines.csv node Web/route-sight-report.mjs
+TRAINS=E233,E5,H5,N700S,Kamome REPORT=BuildLocal/TrackSightlines.csv node Web/route-sight-report.mjs
 node Web/route-light-checks.mjs
 node Web/route-bore-checks.mjs
-TRAIN=H5 node Web/route-bore-checks.mjs  # When using the fleet with the H5
+TRAIN=H5 node Web/route-bore-checks.mjs
 BEFORE_BUILD="$BEFORE_BUILD" node Web/track-review.mjs
 BEFORE_BUILD="$BEFORE_BUILD" node Web/track-sequences.mjs
 BEFORE_BUILD="$BEFORE_BUILD" node Web/track-pairs.mjs
@@ -311,7 +313,7 @@ With `APPROACH=1`, the test checks the landmark at 20-metre intervals up to 80 m
 
 The [cab guide](TrackSightlines.csv) gives a point to look up and a continuous run of successful samples around it. Read each percentage from the station where you boarded. For example, on the E233 from Hiroshima, watch the mouth of the tunnel a quarter of the way to Okayama. A subject may stay visible beyond either end of the sampled stretch. The [report script](../Web/route-sight-report.mjs) checks the direction, train and selected landmark before joining the two sets of measurements.
 
-On the longer E5 tickets the test looks for the same landmarks in the same order. It measures back from each site in metres, with [separate distances for the approaches that frame differently](../Web/route-sight-checks.mjs). At Seikan the viewing position is 26 metres before the tunnel. The separate sky test looks at the same mouth from farther away. Both train tests keep the same minimum pixel counts and repeat each view to measure rendering noise.
+On longer tickets the E5, H5, N700S and Kamome checks look for the same landmarks in the same order. It measures back from each site in metres, with [separate distances for the approaches that frame differently](../Web/route-sight-checks.mjs). At Seikan the viewing position is 26 metres before the tunnel. The separate sky test looks at the same mouth from farther away. Both train tests keep the same minimum pixel counts and repeat each view to measure rendering noise.
 
 For the browser checks, use `BROWSER=webkit` with `DEVICE=phone`, `DEVICE=landscape` or `DEVICE=ipad` to exercise a touch layout. These use desktop WebKit with an emulated viewport.
 
