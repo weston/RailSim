@@ -13,7 +13,11 @@ std::vector<Mechanism> mechanism(const Spec& s,Car role,int car){
     const bool plain=wagon || s.steam() || s.series==Series::JNR103 || s.series==Series::KiHa40 || s.series==Series::DD51;
     const auto centre=s.steam() && role==Car::Lead?WheelCentre::Spokes:plain?WheelCentre::Plain:WheelCentre::Disc;
     auto axle=[&](double x,double r=.43){list.push_back({Part::Axle,x,r,0,0,centre});};
-    if(s.railCargo()){
+    if(s.momotaro()){
+        if(role==Car::Lead){
+            for(double d:{3.7,9.1,14.5})for(double x:{1.25,-1.25})axle(x-d,.56);
+        }else for(double x:axles(s,role,car))axle(x,.405);
+    }else if(s.railCargo()){
         const int index=role==Car::Lead?0:role==Car::Coach?car:15;
         bool powered=s.parcelMotor(index);
         for(double x:axles(s,role,index))list.push_back({Part::Axle,x,powered?.43:.405,0,0,WheelCentre::Disc});

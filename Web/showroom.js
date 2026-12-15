@@ -333,7 +333,8 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       );
     }
     function position(selection, downstairs) {
-      if (selection === 'yard') return [boxes[yard.i].center, 4.693, -1.425, 0.274, 24.86, 19.44];
+      if (selection === 'yard')
+        return [boxes[yard.i].center, 4.693, -1.425, 0.274, 24.86, boxes[yard.i].length < 5 ? 13.98 : 19.44];
       if (selection === 'mark') {
         const rear = view.x < -length / 2;
         return [rear ? 0.16 - length : -0.16, 1.579, rear ? Math.PI : 0, 0.169, 5.252, 3.491];

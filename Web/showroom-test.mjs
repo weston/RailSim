@@ -1093,6 +1093,29 @@ export async function showroomTest(browser, url, engine) {
     await action('close');
     await closed();
     await p.setViewportSize({ width: 390, height: 844 });
+    await tap('look:EF210');
+    await ready();
+    await action('yard');
+    await p.waitForFunction(() => window.frameCheck.spreader && window.frameCheck.parcels?.length === 60);
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Box 1 of 60');
+    // Empty just the five slots of the first wagon. Its neighbour
+    // remains full, even though they share the same shell and boxes.
+    for (let i = 0; i < 5; i++) {
+      await action('hoist');
+      await action('nextbox');
+    }
+    await p.waitForFunction(() =>
+      window.frameCheck.parcels.every((box, i) => (i < 5 ? box.lane > 4.97 : Math.abs(box.lane) < 0.01)),
+    );
+    assert.match(await p.locator('.rr-caption span').textContent(), /Car 3.*55 on board/);
+    await slider.fill('59');
+    assert.match(await p.locator('.rr-caption span').textContent(), /Car 13.*55 on board/);
+    await action('nextbox');
+    await action('hoist');
+    await p.waitForFunction(() => window.frameCheck.parcels[0].deck === 1);
+    assert.match(await p.locator('.rr-caption span').textContent(), /Car 2.*56 on board/);
+    await action('close');
+    await closed();
     await tap('look:M250');
     await ready();
     await action('yard');

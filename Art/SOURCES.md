@@ -43,6 +43,12 @@ Mapzen. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Adminis
 
 kaitrain2 quantizes the heights, groups sea samples and estimates structure types for gameplay. Mapzen and the source agencies have no role in those estimates.
 
+## EF210 Momotaro and Koki 107
+
+The EF210-2 body, peach badge, equipment, FD7E and FD8 frames, Koki 107, FT3A and 19D-style boxes are original geometry. For the early series see [JR Rolling Stock](https://jrrollingstock.travel.coocan.jp/loco/EF210~jp.html), the [EF210 data and variants](https://ja.wikipedia.org/wiki/JR貨物EF210形電気機関車), [iTreni](https://www.itreni.net/jnrkeishikipage/el/jref210.html) and [Kano Rail](https://kanorail.com/EF210/EF210.htm). Compare the [FD7E](https://commons.wikimedia.org/wiki/File:JRF-EF210-FD7E-01.jpg) with the [FD8](https://commons.wikimedia.org/wiki/File:JRF-EF210-FD8-01.jpg) under the middle of the locomotive.
+
+The [Koki 100 series data](https://ja.wikipedia.org/wiki/JR貨物コキ100系貨車), [Tokyo terminal photographs](https://www.ku-ma.net/railroad/20130505/KOKI107.html) and [FT3A](https://commons.wikimedia.org/wiki/File:JRF-FT3A-Bogie-Truck.jpg) informed the deck, brake fittings and wheel frames. The [JR Freight logistics listing](https://www.jrf-kanloji.co.jp/business/container.html) gives 19D dimensions. Container colors, lettering, serials, load and train length are game selections. No reference artwork or photos are distributed.
+
 ## M250 Super Rail Cargo
 
 The Mc250, M251, T260 and T261 bodies, loading frames, running gear, containers and gantry are original geometry. [JR Freight](https://www.jrfreight.co.jp/service/improvement/development) describes the express freight service. The [M250 data sheet](https://traintips.taka843.net/jr/jrf/jrfM250.htm) and [side photographs](https://tnk-ko.a.la9.jp/M250/M250.html) informed the 16-car formation, power, loaded weights, container spacing and body dimensions. See the [FT130](https://rail.hobidas.com/bogie/archives/2006/01/ft130jrm250.html) and [individual vehicle photos](https://ja.wikipedia.org/wiki/JR貨物M250系電車) for frame and equipment references.

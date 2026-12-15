@@ -141,7 +141,7 @@ function trolley(m) {
 }
 
 function spreader(m, len, width) {
-  m.box([0, 0, 0.371], [3.927, 1.635, 0.359], gold, 0.048);
+  m.box([0, 0, 0.371], [Math.min(len - 0.118, 3.927), 1.635, 0.359], gold, 0.048);
   for (const k of [-1, 1]) {
     const x = (len * 0.5 - 0.084) * k;
     m.box([x, 0, 0.17], [0.276, width, 0.284], amber, 0.045);

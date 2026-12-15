@@ -13,7 +13,7 @@ In the default browser game, **Train shop** lets you compare speeds, buy a train
 After your first round trip, open **Train shop**. Tap **3D** on a card, or **View in 3D** on its larger photo. This works on trains you haven't bought. Closing the viewer returns you to the same page in the shop.
 
 * Drag to turn, pinch or scroll to zoom, and double-tap to reset the zoom. A keyboard also works with the arrow keys, +, − and 0.
-* Choose the **M250** and try the [container crane](#move-a-container). Tap a box to move it on or off the train.
+* Choose the **M250** or **EF210** and try the [container crane](#move-a-container). Tap a box to move it on or off the train.
 * On **E926 East i**, try **Inspect**. Tap the monitor or the three colored camera keys to [look under the train](#switch-inspection-cameras).
 * **Front**, **Side** and **Back** jump to different angles. Drag the slider to see each car. Try the last car of Seven Stars at night.
 * Compare the **E3** and **E8** Tsubasa. Tap the moon, then **Back**. On the E3 look for two red lights in the middle of the nose. The E8 has a row of six above the driver.
@@ -91,6 +91,16 @@ Choose another container with **Next**, a tap or the slider. The count shows wha
 In the browser the M250 runs as a 327.2 m electric freight train. Look for a pair of powered cars at each end, four single-arm collectors and twelve lower flat cars. The driving cars have a raised windscreen, a small crew door, matched wipers and a white parcel badge. Each power car carries one box. The trailers each have room for two. Pinch in close to compare the slotted and solid underframes and the different wheel diameters.
 
 The full train weighs 406 tonnes empty. The game uses the 322-tonne difference to loaded weight as its cargo limit, including the container shells. Full-distance runs use 3,520 kW with estimated starting effort. Short rides boost acceleration to fit the climb and braking zone. The classic workshop keeps its four-car version for existing designs.
+
+#### Try the shorter boxes
+
+Pick **EF210 Momotaro → 3D → Crane** and try to clear just the first wagon. Each of the twelve flat wagons has space for five 12-foot boxes. When the count reaches 55, look down through the open frame to see the track below. Slide to box 60 and turn the camera to see the brake wheel and both red discs.
+
+| Three powered bogies | Short spreader over the first wagon |
+|---|---|
+| ![EF210-2 and its matching driving cabs](Captures/Fleet/EF210-side.jpg) | ![The first maroon container lifted from the grey frame](Captures/Fleet/EF210-load.jpg) |
+
+The browser uses a 263 m mixed-color container train. Based on the early blue and grey EF210-2, the locomotive has a second cab facing the wagons, two crossing-frame collectors and six 1,120 mm driving wheelsets. Compare those to the 810 mm wheels on a Koki 107. The flat wagons have different numbers, pressed side frames, steps and handbrakes. Empty box weight is estimated at 1.95 t per container. Five tonnes of goods per box gives a 300 t payload. The full route uses the 3,390 kW one-hour rating. The day-trip timetable includes the same acceleration boost as the M250.
 
 ### Print a ticket on the KiHa 40
 
@@ -791,7 +801,7 @@ These join the existing 285 Sunrise Express. The [Japan National Tourism Organiz
 
 | ID | Freight | Detail |
 | ---: | --- | --- |
-| 44 | [EF210 Momotaro](../Art/Fleet/EF210.jpg) | Blue body, vents and dual collectors |
+| 44 | [EF210 Momotaro](../Art/Fleet/EF210.jpg) | Twin cabs on a six-axle engine, twelve Koki 107s and [60 short boxes](#try-the-shorter-boxes) |
 | 45 | [EH500 Kintaro](../Art/Fleet/EH500.jpg) | Red twin section and eight axles |
 | 46 | [DD51 Diesel Locomotive](../Art/Fleet/DD51.jpg) | Center cab, twin hoods and handrails |
 | 47 | [M250 Super Rail Cargo](../Art/Fleet/M250.jpg) | 16 cars, 28 removable containers and a [working crane](#move-a-container) |

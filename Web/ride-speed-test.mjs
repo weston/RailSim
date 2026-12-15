@@ -50,7 +50,7 @@ export async function rideSpeeds(page, engine) {
     // Read the rotating part's matrix in the correct direction. Older
     // local trains can have two cranks or a crank paired with a stick.
     const couplingGap = (code) =>
-      code === 'M250'
+      ['EF210', 'M250'].includes(code)
         ? 0.8
         : code === 'OM400'
           ? 0.7
@@ -407,21 +407,23 @@ export async function rideSpeeds(page, engine) {
         (m.family === 0
           ? cars.length < 6 || cars.length > 16
           : cars.length !==
-            (m.code === 'M250'
-              ? 16
-              : ['E235', 'LSE', '205'].includes(m.code)
-                ? 11
-                : ['103', '201', 'E233', 'VSE', 'E001', '87'].includes(m.code)
-                  ? 10
-                  : m.code === 'Chuo'
-                    ? 12
-                    : ['Gunma', '285', 'GSE'].includes(m.code)
-                      ? 7
-                      : ['323', 'K80000', 'AE', '001', 'E261', 'Stars'].includes(m.code)
-                        ? 8
-                        : ['Rapit', 'K50000', 'E259', 'N100', 'G1000', 'G1140', 'OM400'].includes(m.code)
-                          ? 6
-                          : m.cars))
+            (m.code === 'EF210'
+              ? 13
+              : m.code === 'M250'
+                ? 16
+                : ['E235', 'LSE', '205'].includes(m.code)
+                  ? 11
+                  : ['103', '201', 'E233', 'VSE', 'E001', '87'].includes(m.code)
+                    ? 10
+                    : m.code === 'Chuo'
+                      ? 12
+                      : ['Gunma', '285', 'GSE'].includes(m.code)
+                        ? 7
+                        : ['323', 'K80000', 'AE', '001', 'E261', 'Stars'].includes(m.code)
+                          ? 8
+                          : ['Rapit', 'K50000', 'E259', 'N100', 'G1000', 'G1140', 'OM400'].includes(m.code)
+                            ? 6
+                            : m.cars))
       )
         throw Error('Wrong formation ' + m.code);
       const yate70 = m.code === '103';
@@ -429,6 +431,7 @@ export async function rideSpeeds(page, engine) {
       const ginza = ['G1000', 'G1140'].includes(m.code);
       const kiha = m.code === 'KiHa40';
       const parcel = m.code === 'M250';
+      const momotaro = m.code === 'EF210';
       const osaka400 = m.code === 'OM400';
       const kokuden = yate70 || m.code === '201' || yate25;
       const s51 = m.code === 'E926';
@@ -498,6 +501,7 @@ export async function rideSpeeds(page, engine) {
           !spacia &&
           !laview &&
           !skyliner &&
+          !momotaro &&
           !parcel &&
           !kokuden &&
           !ginza &&
@@ -591,7 +595,8 @@ export async function rideSpeeds(page, engine) {
           cars.some((c, i) => {
             const motor = i < 2 || i > 13;
             return (
-              c.cargo !== cars[0].cargo ||
+              c.cargo.length !== c.bays.length ||
+              c.cargo.some((box) => box !== cars[0].cargo[0]) ||
               c.deck !== 1 ||
               c.span !== (i === 0 || i === 15 ? 19.9 : motor ? 19.5 : 19.7) ||
               c.bays.length !== (motor ? 1 : 2) ||
@@ -604,6 +609,36 @@ export async function rideSpeeds(page, engine) {
           }))
       )
         throw Error('M250 container, lamps or wheel set');
+      if (momotaro) {
+        const wagons = cars.slice(1),
+          loads = wagons.flatMap((w) => w.cargo);
+        if (
+          m.speed !== 110 ||
+          m.rideCapacity !== 300 ||
+          cars[0].span !== 17.8 ||
+          Math.abs(wagons.at(-1).offset + wagons.at(-1).span - 263) > 0.0001 ||
+          loads.length !== 60 ||
+          new Set(loads).size !== 3 ||
+          new Set(wagons.map((w) => w.insignia)).size !== 12 ||
+          new Set(wagons.map((w) => w.body)).size !== 2 ||
+          cars[0].cargo ||
+          cars[0].lamps.length !== 14 ||
+          cars[0].parts[0] === cars[1].parts[0] ||
+          wagons.some(
+            (w, i) =>
+              w.lamps ||
+              w.bays.length !== 5 ||
+              w.parts[0] !== cars[1].parts[0] ||
+              w.span !== (i === 11 ? 20 : 19.6) ||
+              w.deck !== 1 ||
+              w.cargoLength !== 3.715 ||
+              w.cargoWidth !== 2.45 ||
+              w.cargoHeight !== 2.5 ||
+              w.bays.some((x, j) => Math.abs(x + 2.0055 + 3.776 * j) > 0.001),
+          )
+        )
+          throw Error('EF210 traction or Koki 107 wagon');
+      }
       if (
         kiha &&
         (m.speed !== 95 ||

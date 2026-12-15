@@ -117,8 +117,10 @@ void Motion::advance(const Spec& s,const Controls& input,double dt,int direction
     // Starting effort on the four M250 motors is a gameplay estimate.
     // Full runs reach the rated 168 kN at about 75 km/h. Short rides
     // give heavy freight a longer power band to fit the run-up.
-    const double force=s.railCargo()?(quick?388000.:289000.):s.type().forceKN*1000.*s.cars*(express?1.35:1.);
-    const double powerW=s.installedKW()*1000.*(express?3.25:quick?(s.railCargo()?2.76:1.24):1.);
+    const bool heavy=s.momotaro() || s.railCargo();
+    const double startKN=s.momotaro()?294.:s.railCargo()?289.:s.type().forceKN*s.cars;
+    const double force=startKN*1000.*(express || (quick && heavy)?1.35:1.);
+    const double powerW=s.installedKW()*1000.*(express?3.25:quick?(heavy?2.76:1.24):1.);
     const double traction=std::min({mass*9.81*.16,force,powerW/std::max(1.,speed)});
     const double distance=direction>0?end-position:position;
     const double cap=s.speedKmh/3.6;

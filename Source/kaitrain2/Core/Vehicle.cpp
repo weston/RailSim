@@ -8,6 +8,7 @@
 #include "Osaka400.h"
 #include "Kiha.h"
 #include "Parcels.h"
+#include "Koki.h"
 #include "Saloon.h"
 #include "Express.h"
 #include "NumberPlate.h"
@@ -905,7 +906,8 @@ Model trialPanels(const Spec& s,TrialPanel layout){
 }
 Model buildDoor(Spec spec){
     Model m;
-    if(spec.railCargo())parcel::door(m,1,0.);
+    if(spec.koki())koki::gangwayDoor(m,1,0.);
+    else if(spec.railCargo())parcel::door(m,1,0.);
     else if(spec.steam()){
         m.box(Paint,{0,1.624,1.775},{1.254,.052,1.012});
         window(m,0,1.65,.885,2.798,.798,1.254,Paint,.528);
@@ -1543,6 +1545,8 @@ Model buildCar(Spec spec,Car role,CarBuild options){
         if(folds)for(auto& leaf:*folds)saloonGlass(leaf,spec,0);
         return coach;
     }
+    if(spec.koki() && role!=Car::Lead)
+        return koki::wagon(spec,role==Car::Tail?spec.cars-1:carIndex,separateFreight,trucks);
     if(role==Car::Tail)spec.noseCm=spec.rearNoseCm();
     Model m;
     const bool driving=drivingCab(spec,role,oneWay);
@@ -1556,7 +1560,15 @@ Model buildCar(Spec spec,Car role,CarBuild options){
     double h=shellHeight(spec,role,carIndex);
     bool engine=role==Car::Lead && spec.locomotive();
     bool wagon=spec.freight() && !engine;
-    if(spec.railCargo()){
+    if(spec.momotaro()){
+        buildNose(m,spec,false,animatedWiper);
+        cockpit(m,spec);
+        Model back;
+        buildNose(back,spec,true);
+        cockpit(back,spec);
+        m.mount(back,{{-18.2,0,0},{-1,0,0},{0,-1,0}});
+        koki::efBody(m,spec);
+    }else if(spec.railCargo()){
         if(driving){
             buildNose(m,spec,role==Car::Tail,animatedWiper && engine);
             cockpit(m,spec);
@@ -1912,6 +1924,18 @@ Model buildCar(Spec spec,Car role,CarBuild options){
     }
     sizeBody(m,spec);
     if(arm)sizeBody(*arm,spec);
+    if(spec.momotaro()){
+        // Cab 2 stays with the locomotive. The driver uses cab 1 on
+        // through journeys, leaving the other desk at rest.
+        const Frame rear={{-18.2,0,0},{-1,0,0},{0,-1,0}};
+        Model controls;
+        for(int i=0;i<controllerCount(spec,role);i++)
+            controls.mount(masterHandle(spec,i),handleFrame(spec,{},false,i));
+        double a=-speedAngle(0,spec);
+        controls.mount(buildPointer(spec),{pointerPosition(spec,0),{1,0,0},{0,std::cos(a),std::sin(a)},
+                                          {0,-std::sin(a),std::cos(a)}});
+        m.mount(controls,rear);
+    }
     if(spec.railCargo() && !separateFreight){
         const auto box=parcel::container();
         const int local=role==Car::Coach?carIndex:0;
@@ -1934,7 +1958,9 @@ Model buildCar(Spec spec,Car role,CarBuild options){
             seat.facing+=pi;
         }
     }
-    if(spec.railCargo()){
+    if(spec.momotaro()){
+        for(double d:{3.7,9.1,14.5})koki::driveTruck(trucks?*trucks:m,-d,d==9.1);
+    }else if(spec.railCargo()){
         const int local=role==Car::Coach?carIndex:0;
         for(bool back:{false,true}){
             double inset=spec.truckInset(local,back);

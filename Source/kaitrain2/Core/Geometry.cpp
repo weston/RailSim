@@ -332,6 +332,19 @@ PBR material(Surface id,const Spec& spec) {
         if(id==Linen){result.rgb=0xf7edd8;result.rough=.818;}
         if(id==Fabric){result.rgb=0xcac7af;result.rough=.856;}
     }
+    if(spec.koki()){
+        if(id==Carmine){result.rgb=0x822845;result.metal=.205;result.rough=.457;}
+        if(id==Copper){result.rgb=0x67283b;result.metal=.253;result.rough=.529;}
+        if(id==Beacon){result.rgb=0xb82032;result.metal=.215;result.rough=.247;result.glow=.109;}
+        if(id==Alloy){result.rgb=0x888c90;result.metal=.377;result.rough=.538;}
+        if(id==CabSlate){result.rgb=0x424851;result.metal=.46;result.rough=.593;}
+    }
+    if(spec.momotaro()){
+        if(id==Paint){result.rgb=0x115cb0;result.metal=.391;result.rough=.272;}
+        if(id==Body){result.rgb=0x747b82;result.metal=.281;result.rough=.414;}
+        if(id==CabBlue){result.rgb=0x103872;result.metal=.254;result.rough=.31;}
+        if(id==Shell || id==Stripe){result.rgb=0xf5f2e7;result.metal=.201;result.rough=.351;}
+    }
     if(spec.railCargo()){
         if(id==Paint){result.rgb=0x55b6ed;result.metal=.257;result.rough=.275;}
         if(id==Body){result.rgb=0x223b79;result.metal=.315;result.rough=.38;}

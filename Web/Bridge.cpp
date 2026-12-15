@@ -3,6 +3,7 @@
 #include "CabDetail.h"
 #include "Kokuden.h"
 #include "Parcels.h"
+#include "Koki.h"
 #include "GranClass.h"
 #include "Gunma.h"
 #include "Hayabusa.h"
@@ -653,7 +654,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
                                     .cylinderCover=shop && s.steam() && !i?&cover:nullptr,
                                     .folds=folding || s.lse()?&leaves:nullptr,.sash=shop && folding?&sash:nullptr,
                                     .separateInterior=shop && (s.jnrLocal() || s.kansai() || s.gse() || s.spacia() || s.shiki() || s.mizukaze() || s.nanatsu()),
-                                    .steerTrucks=train.steer,.separateFreight=s.railCargo()});
+                                    .steerTrucks=train.steer,.separateFreight=s.railCargo() || s.koki()});
         if(train.steer)for(int j=0;j<int(gear.size())/2;j++){
             const auto type=jacobs::truck(s,i,j);
             if(!trucksByType.contains(type))trucksByType.emplace(type,mesh(jacobs::chassis(type),true));
@@ -1225,15 +1226,43 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         const auto box=mesh(parcel::container(),true);
         for(int i=0;i<count;i++){
             auto placed=val::global("Object").call<val>("assign",val::object(),cars[i]);
-            auto bays=val::array();
-            for(int j=0;j<parcel::count(i);j++)bays.set(j,-parcel::bay(i,j));
-            placed.set("cargo",box);
+            auto bays=val::array(),loads=val::array();
+            for(int j=0;j<parcel::count(i);j++){
+                bays.set(j,-parcel::bay(i,j));
+                loads.set(j,box);
+            }
+            placed.set("cargo",loads);
             placed.set("bays",bays);
             placed.set("deck",parcel::deck);
             placed.set("cargoLength",parcel::length);
             placed.set("cargoWidth",parcel::width);
             placed.set("cargoHeight",parcel::height);
             if(s.parcelMotor(i))placed.set("collectorD",parcel::pan(i));
+            placed.set("offset",s.carOffset(i));
+            placed.set("span",s.length(i));
+            cars.set(i,placed);
+        }
+    }
+    if(s.koki()){
+        // Sixty boxes share three sets of vertices. A car holds its
+        // own slot assignments and stencilled vehicle number.
+        std::array<val,3> shells{mesh(koki::dryBox(0),true),mesh(koki::dryBox(1),true),mesh(koki::dryBox(2),true)};
+        for(int i=0;i<count;i++){
+            auto placed=val::global("Object").call<val>("assign",val::object(),cars[i]);
+            if(i){
+                auto bays=val::array(),loads=val::array();
+                for(int j=0;j<5;j++){
+                    bays.set(j,-koki::bay(j));
+                    loads.set(j,shells[koki::color(i,j)]);
+                }
+                placed.set("insignia",mesh(koki::number(i),true));
+                placed.set("cargo",loads);
+                placed.set("bays",bays);
+                placed.set("deck",koki::deck);
+                placed.set("cargoLength",koki::boxLength);
+                placed.set("cargoWidth",koki::boxWidth);
+                placed.set("cargoHeight",koki::boxHeight);
+            }else placed.set("collectorD",4.867);
             placed.set("offset",s.carOffset(i));
             placed.set("span",s.length(i));
             cars.set(i,placed);

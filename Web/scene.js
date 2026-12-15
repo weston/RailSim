@@ -244,7 +244,8 @@ export async function createScene(canvas, core, catalog, progress, initial) {
 
   progress('Loading the scenery');
   const sky = daylight();
-  const base = (initial?.palette ?? core.surfaces(0)).map(material);
+  const sceneryPalette = initial?.palette ?? core.surfaces(0);
+  const base = sceneryPalette.map(material);
   const outdoors = landscape(scene);
   base.forEach(outdoors.apply);
   const tunnelLight = underground();
@@ -367,30 +368,6 @@ export async function createScene(canvas, core, catalog, progress, initial) {
         local.push(mat);
         return mat;
       }
-      if (
-        (s.name === 'Carmine' && ['100', '0', 'E7'].includes(entry.code)) ||
-        (entry.code === 'Chuo' && s.name === 'Timber') ||
-        (['E261', 'E001', '87', 'Stars', 'G1140'].includes(entry.code) &&
-          ['CherryWood', 'CamphorWood'].includes(s.name)) ||
-        (arrival && ['Seal', 'CherryWood'].includes(s.name)) ||
-        (entry.code === '001' && ['Bright', 'CabSlate', 'Tactile'].includes(s.name)) ||
-        (['N100', 'E261', 'E001', '87', 'Stars', 'G1140'].includes(entry.code) && s.name === 'DeckLamp') ||
-        (entry.code === 'OM400' && ['CabBlue', 'CabSlate', 'Shell'].includes(s.name)) ||
-        (['G1000', 'G1140'].includes(entry.code) &&
-          ['Shell', 'Bronze', 'CabMist', 'PersimmonWood'].includes(s.name)) ||
-        (entry.code === 'K50000' && ['CabMist', 'CherryWood'].includes(s.name)) ||
-        (entry.code === '323' && ['Enamel', 'Seal', 'Carmine'].includes(s.name)) ||
-        (['E5', 'H5', 'N700S'].includes(entry.code) && ['Timber', 'Plaster', 'Carmine'].includes(s.name))
-      ) {
-        const mat = base[i].clone();
-        mat.color.setHex(s.rgb);
-        mat.metalness = s.metal;
-        mat.roughness = s.rough;
-        mat.emissive.setHex(s.rgb);
-        mat.emissiveIntensity = s.glow;
-        local.push(mat);
-        return mat;
-      }
       if (['Linen', 'Carpet'].includes(s.name)) {
         const mat = stock.saloon(base[i], entry.code, length);
         if (
@@ -426,8 +403,25 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       if (
         !(e233 && s.name === 'Carmine') &&
         !['Paint', 'Ribbon', 'Body', 'Fabric', 'Glass', 'Zinc', 'Safflower'].includes(s.name)
-      )
-        return base[i];
+      ) {
+        // The scene can outlive the selected train. Only share a finish
+        // with buildings and passing stock if the actual recipe matches.
+        // A common name alone turns maroon freight boxes orange, for example.
+        const common = sceneryPalette[i];
+        if (
+          s.rgb === common.rgb &&
+          s.glow === common.glow &&
+          s.rough === common.rough &&
+          s.metal === common.metal &&
+          s.alpha === common.alpha &&
+          s.map === common.map
+        )
+          return base[i];
+        const mat = material(s);
+        tunnelLight.apply(mat);
+        local.push(mat);
+        return mat;
+      }
       const key = scenicService && [s.name, s.rgb, s.rough, s.metal, spec.steam].join('/');
       if (key && servicePaint.has(key)) return servicePaint.get(key);
       const mat = stock.finish(s, spec.steam, entry.code);

@@ -4,6 +4,7 @@
 #include "Osaka400.h"
 #include "Kiha.h"
 #include "Parcels.h"
+#include "Koki.h"
 #include <algorithm>
 
 // Conventional Japanese cab fronts. All dimensions are metres before the
@@ -627,6 +628,7 @@ WiperSweep localGlass(const Spec& s){
 void uprightBlades(Model& m,const Spec& s,double sweep){
     const WiperSweep w=windscreen(s);
     auto p=[&](double y,double z,double depth){
+        if(s.momotaro())return koki::point(y,z,depth);
         if(s.railCargo())return parcel::point(y,z,depth);
         if(s.kihaPair())return V{kiha::face+depth,y,z};
         if(s.osaka400())return osaka400::glassPoint(y,z,depth);
@@ -640,6 +642,7 @@ void uprightBlades(Model& m,const Spec& s,double sweep){
         if(k<0 && !w.pair)continue;
         double y=w.pair?k*(w.offset-u*w.reach):u*w.reach;
         double x=w.pair?k*(w.offset-w.reach*.62):0.,z=w.bottom-.138;
+        if(s.momotaro()){x=k*1.207;z=2.669;}
         if(s.railCargo()){x=k*.925;z=2.611;}
         if(s.kihaPair()){x=k*.804;z=2.331;}
         if(s.osaka400()){x=k*.703;z=1.786;}

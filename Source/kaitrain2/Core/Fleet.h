@@ -152,11 +152,20 @@ struct Spec {
     bool steam()const{return category()==Group::Steam;}
     bool freight()const{return category()==Group::Freight;}
     bool railCargo()const{return series==Series::M250 && cars==16;}
+    bool momotaro()const{return series==Series::EF210 && cars==13;}
+    bool koki()const{return momotaro();}
     bool parcelMotor(int car)const{return railCargo() && (car<2 || car>=14);}
     // The full M250 has four powered vehicles. Ten more trailers
     // change the empty weight and load without adding traction motors.
-    double tareTonnes()const{return railCargo()?4*38.5+12*21.:type().tonnes*cars+8.;}
-    double installedKW()const{return railCargo()?16*220.:type().powerKW*cars;}
+    double tareTonnes()const{
+        // Use a 1.95 t container tare for the mixed 12-foot load.
+        if(momotaro())return 100.8+12*(18.6+5*1.95);
+        return railCargo()?4*38.5+12*21.:type().tonnes*cars+8.;
+    }
+    double installedKW()const{
+        if(momotaro())return 6*565.;
+        return railCargo()?16*220.:type().powerKW*cars;
+    }
     bool powerDesk()const{return series==Series::EF210 || series==Series::EH500 ||
                                  series==Series::M250 || series==Series::SevenStars;}
     bool expressDesk()const{return category()==Group::Express ||
@@ -178,6 +187,7 @@ struct Spec {
     bool classic()const{return series==Series::Zero || series==Series::Bullet200;}
     bool scenic()const{return (series>=Series::Rapit && series<=Series::Mizukaze && !locomotive()) || series==Series::LSE;}
     int minNose()const{
+        if(momotaro())return 239;
         if(railCargo())return 249;
         if(kihaPair())return 204;
         if(osaka400())return 203;
@@ -203,6 +213,7 @@ struct Spec {
         return scenic()?250:conventional()?220:classic()?435:600;
     }
     int maxNose()const{
+        if(momotaro())return 265;
         if(railCargo())return 282;
         if(kihaPair())return 215;
         if(osaka400())return 218;
@@ -275,6 +286,7 @@ struct Spec {
     bool rearBoarding()const{return tsubame() || set500() || (mini() && series!=Series::E8);}
     // The Seto's single passenger entrance is well behind the raised cab.
     double door()const{
+        if(momotaro())return -3.103;
         if(railCargo())return -3.394;
         if(kihaPair())return -2.718;
         if(osaka400())return -2.894;
@@ -327,6 +339,7 @@ struct Spec {
     }
     double rearNose()const{return rearNoseCm()*.01;}
     double roof()const{
+        if(momotaro())return 3.98;
         if(railCargo())return 3.792;
         if(kihaPair())return 3.65;
         if(nanatsu())return 3.905;
@@ -346,14 +359,15 @@ struct Spec {
         if(series==Series::MaxE4)return 4.37;
         return 3.81+cabRise();
     }
-    double halfWidth()const{return railCargo()?1.4:kihaPair()?1.45:ginzaSet()?1.275:t101() || yate25() || osaka400()?1.4:yate70()?1.4025:nanatsu()?1.468:mizukaze()?1.45:laview()?1.4:skyliner()?1.38:narita()?1.473:seto()?1.4675:type().halfWidth;}
+    double halfWidth()const{return momotaro()?1.4435:railCargo()?1.4:kihaPair()?1.45:ginzaSet()?1.275:t101() || yate25() || osaka400()?1.4:yate70()?1.4025:nanatsu()?1.468:mizukaze()?1.45:laview()?1.4:skyliner()?1.38:narita()?1.473:seto()?1.4675:type().halfWidth;}
     // A body stops at the gangway. The LSE uses a 400 mm joint.
-    double gap()const{return railCargo()?.8:osaka400()?.7:lse()?.4:hinotori() || narita() || skyliner() || laview() || spacia() || saphir() || shiki() || mizukaze() || nanatsu() || jnrLocal() || ginzaSet() || kihaPair()?.5:.55;}
+    double gap()const{return koki() || railCargo()?.8:osaka400()?.7:lse()?.4:hinotori() || narita() || skyliner() || laview() || spacia() || saphir() || shiki() || mizukaze() || nanatsu() || jnrLocal() || ginzaSet() || kihaPair()?.5:.55;}
     double length(int car=0)const{
         // Keep both extreme coupler faces in the envelope. The intermediate
         // joints split a half metre between the two adjoining bodies.
         // End bodies include the outer coupling allowance. The
         // 700 mm gaps put the trailer centres 18.7 m apart.
+        if(momotaro())return car==0?17.8:car==cars-1?20.:19.6;
         if(railCargo())return car==0 || car==15?19.9:parcelMotor(car)?19.5:19.7;
         if(kihaPair())return 21.05;
         if(osaka400())return car==0 || car==cars-1?18.55:18.;
@@ -392,6 +406,7 @@ struct Spec {
         return length()+gap()+(car-1)*(length(1)+gap());
     }
     double bogieInset()const{
+        if(momotaro())return 3.7;
         if(railCargo())return 3.35;
         if(kihaPair())return 3.45;
         if(osaka400())return 3.25;
@@ -418,6 +433,7 @@ struct Spec {
     // The airport express has more overhang under its visor than at
     // the gangway. Work in the finished car's direction at both ends.
     double truckInset(int car,bool back)const{
+        if(momotaro())return car?2.7+(back && car==cars-1?.4:0.):back?3.3:3.7;
         if(railCargo())return car==(back?15:0)?bogieInset():parcelMotor(car)?2.95:3.05;
         if(kihaPair())return car==int(back)?bogieInset():3.2;
         if(osaka400())return car==(back?cars-1:0)?bogieInset():2.7;
@@ -456,6 +472,7 @@ inline Spec ridePreset(Series id){
         case Series::JNR201:train.noseCm=229;train.cars=10;break;
         case Series::Ginza:case Series::GinzaRetro:train.noseCm=224;train.cars=6;break;
         case Series::M250:train.cars=16;train.noseCm=269;break;
+        case Series::EF210:train.cars=13;train.noseCm=251;break;
         case Series::KiHa40:train.noseCm=209;break;
         case Series::Osaka:train.noseCm=211;train.cars=6;break;
         case Series::JR205:train.noseCm=229;train.cars=11;break;

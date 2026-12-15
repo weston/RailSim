@@ -331,7 +331,7 @@ export function coachBatches(train, build, manufacturing, shared) {
       // Reuse the steel box across the formation. Keep the local pose
       // separate for each bay, including the two on each low trailer.
       return car.bays.map((x, slot) => {
-        const node = piece(car.cargo, index, body);
+        const node = piece(car.cargo[slot], index, body);
         node.name = 'Container ' + index + '-' + slot;
         node.position.set(x, 0, car.deck);
         node.updateMatrix();

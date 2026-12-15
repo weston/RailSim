@@ -49,7 +49,7 @@ enum class Car { Lead, Coach, Tail };
 // Indexed in assembly order. Single controls are combined handles or a
 // steam regulator. Two-control cabs have power first and brake second.
 inline int controllerCount(const Spec& s,Car role){
-    if(role==Car::Coach || (role==Car::Tail && s.nanatsu()))return 0;
+    if(role==Car::Coach || (role==Car::Tail && (s.koki() || s.nanatsu())))return 0;
     if(s.twinLevers())return 2;
     if(s.powerDesk() || s.expressDesk())return 1;
     return (s.suburban() || s.metro() || (s.steam() && role==Car::Lead))?1:0;
@@ -65,7 +65,7 @@ using Seating=std::vector<SeatLocation>;
 // locomotive leads in either direction. Use a brake deck or observation
 // saloon in place of the return cab and its moving gauge.
 inline bool drivingCab(const Spec& s,Car role,bool oneWay){
-    if(s.nanatsu())return role==Car::Lead;
+    if(s.koki() || s.nanatsu())return role==Car::Lead;
     return role==Car::Lead || (role==Car::Tail && (!oneWay || !s.locomotive() || s.series==Series::M250));
 }
 // Paired leaves share two transforms on a commuter car. Single sliding
@@ -398,7 +398,7 @@ inline V doorPosition(const Spec& s,double fraction,int group=0,Car role=Car::Le
         double v=std::max(0.,(t-.096)/.904);
         return {(group?.669:-.669)*v*v*(3.-2.*v),-.098*std::min(1.,t/.096),0};
     }
-    if(s.railCargo())return {s.door()-.796*t,.112*std::min(t*7.,1.),0.};
+    if(s.koki() || s.railCargo())return {s.door()-.796*t,.112*std::min(t*7.,1.),0.};
     if(s.locomotive() && (!s.nanatsu() || role==Car::Lead))return {s.door()-1.33*t,.103*std::min(t*7.,1.),0};
     // Unseat a flush single door before sliding it outside the fluted
     // body. The control trailer opens toward its saloon too.
