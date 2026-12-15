@@ -254,6 +254,12 @@ The [horizon test](../Web/route-horizon-checks.mjs) reads the sky and terrain be
 
 The [regional diagrams](TrackChecklist.md) show heading, elevation and spacing along the same ticket. The [plotter](../Web/route-traces.mjs) samples the native railway every eight metres and measures the shift of the formation centre. At Kyoto the two local lines use the [turnout curve](../Source/kaitrain2/Core/LocalLines.cpp) between the outside tracks. On the Akita diagram the second line appears only at Shidonai. A dashed line can disappear underneath the solid one where the two versions agree. Shading marks spans, bores, intermediate platforms and crossings on the new alignment.
 
+On the E233, try [Toyama → Kanazawa](Captures/Track/Line-20.webp) and [Kyoto → Osaka](Captures/Track/Line-28.webp). These 1.60 km rides have the most similar sequence of turns on the starter train by the measure below. At 65% of the ride the first train heads 3.24° off its departure bearing. The second has straightened out. In the first cab, look for the wooden drums of Tsuzumimon. In the second, count the four tracks over the Yodo.
+
+The [shape check](../Web/route-shape-checks.mjs) reads the direction of the rails from WebAssembly every 5% of each ticket, from 5% to 95%. A longer version of the same curve would have the same readings. It checks each return in reverse order and compares both directions against every other line, including different ticket lengths. At least one reading has to differ by more than 2°. This is a check for repeated track shapes. The [cab guide](TrackSightlines.csv) and the screenshots check the actual view.
+
+Across all 833 combinations of route and current ticket length, the closest match was Morioka → Aomori and Okayama → Takamatsu. On an M250 they run for 2.88 and 2.72 km. Their greatest heading difference at the sampled points was 2.64°, at 40% of the journey.
+
 ## Reproduce the comparisons
 
 Each pair uses the same short ticket, train, direction, camera, percentage, lighting and hidden HUD. The regional, crossing and night sheets use an E233. The [longer ticket comparisons](../Web/track-review.mjs) use an E5 and include the return from Yokohama. Driver crops the same part of each windscreen. Outside shows the full frame and looks back, so it often stops a little later. The [six views of each line](TrackChecklist.md#reading-the-sheets) reuse both regional frames and add two more points in each camera. The five starter comparisons use frames from the regional sheets. For the crossings and night rides, Outside shows the return journey.

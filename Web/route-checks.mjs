@@ -9,6 +9,7 @@ import { Rides, distanceOf } from './rides.js';
 import { rideTrip } from './ride-trip.js';
 import { journeys } from './route-scenery.js';
 import { clearance } from './route-clearance.mjs';
+import { compareShapes } from './route-shape-checks.mjs';
 import { checkReflection } from './route-reversal.mjs';
 import { terminalPlatform, throughPlatform } from './route-platform-checks.mjs';
 import { checkBranches } from './route-branch-checks.mjs';
@@ -44,6 +45,7 @@ const { models } = core.catalogue();
 const local = wayside(woodland(null), undefined, models);
 checkStations();
 checkBranches();
+const checkShape = compareShapes(core);
 const positions = new Set(),
   sequences = new Set();
 let cells = 0,
@@ -511,7 +513,10 @@ for (const id of ids) {
     const run = ticket(id, false, code);
     if (alignments.has(run.km))
       assert.deepEqual(run.course, alignments.get(run.km), 'train-dependent course');
-    else alignments.set(run.km, run.course);
+    else {
+      alignments.set(run.km, run.course);
+      checkShape(id, run, ticket(id, true, code));
+    }
     const platform = models[run.t.model].ridePlatform;
     const count = run.scenery.sections.length;
     for (let j = 0; j < Math.ceil((platform + 4) / 160); j++) {
