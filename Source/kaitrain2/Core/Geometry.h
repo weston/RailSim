@@ -70,19 +70,30 @@ inline bool drivingCab(const Spec& s,Car role,bool oneWay){
 // Paired leaves share two transforms on a commuter car. Single sliding
 // panels move toward the saloon from one or both ends of the car.
 using Doors=std::array<Model,2>;
+using FoldingDoors=std::array<Model,4>;
 inline bool hasDecks(const Spec& s,Car role,int car=1){
     if(suburbanGreen(s,car))return role==Car::Coach;
     if(grandHikariSet(s))return role==Car::Coach && hikariDeck(s,car);
     return s.maxSeries() || (s.splitLevel() && role==Car::Coach);
 }
+// The sleeper fits two levels under a conventional-line roof.
+inline double shellHeight(const Spec& s,Car role,int car=1){
+    if(!hasDecks(s,role,car) || s.seto())return s.roof();
+    return grandHikariSet(s)?4.49:std::max(4.35,s.roof());
+}
 inline int doorGroups(const Spec& s,Car role,int car=1){
+    if(s.seto() || s.kansai())return 1;
     if(rowByCar(s))return aftOnly(s,car) || foreOnly(s,car)?1:2;
     if(s.locomotive())return role==Car::Lead?1:0;
     return hasDecks(s,role,car) || rearEntry(s,role==Car::Coach?0.:s.nose())?2:1;
 }
-inline int localEntries(const Spec& s,int car=1){return suburbanGreen(s,car)?2:s.series==Series::Ginza?3:4;}
+inline int localEntries(const Spec& s,int car=1){return suburbanGreen(s,car)?2:s.series==Series::Ginza || s.osakaLoop()?3:4;}
 // A positive distance from the cab end, before reversing the tail car.
 inline double localEntry(const Spec& s,Car role,int i,int car=1){
+    if(s.osakaLoop()){
+        const double first=role==Car::Coach?3.034:-s.door();
+        return std::lerp(first,s.length(role==Car::Coach?1:0)-3.034,.5*i);
+    }
     if(citySet(s)){
         if(i==0 && role!=Car::Coach)return -s.door();
         if(i==3 && role==Car::Coach && offsetTrailer(s,car))return 16.57;
@@ -93,6 +104,14 @@ inline double localEntry(const Spec& s,Car role,int i,int car=1){
 }
 // Door centres in the finished car, after turning the last cab around.
 inline double entryCenter(const Spec& s,Car role,int i,int car=1){
+    if(s.kansai()){
+        if(role!=Car::Coach)return role==Car::Lead?s.door():-s.length()-s.door();
+        return car%2==0?1.321-s.length(car):-1.291;
+    }
+    if(s.seto()){
+        if(role!=Car::Coach)return role==Car::Lead?s.door():-s.length()-s.door();
+        return car==1?-1.913:car==2 || car==4?-3.762:-2.603;
+    }
     if(suburbanGreen(s,car)){
         const double at=chuo(s)?rapidDoor:greenDoor;
         return i?at-s.length():-at;
@@ -121,6 +140,7 @@ void buffetInterior(Model& m);
 Model buffetPointer();
 Frame buffetSpeed(double metresPerSecond);
 void hikariInterior(Model&,const Spec&,int car,Seating* seats);
+void loopWall(Model&,const Spec&,Car,int car,int side,Seating*,Doors*);
 void cityBay(Model&,const Spec&,Car role,int car,int gap,int side,double nearEnd,double farEnd,Seating* seats);
 void cityThreshold(Model&,const Spec&,double center,int side,double width);
 void greenCoach(Model&,const Spec&,int car,Doors*,Seating*,bool separateChairs);
@@ -144,6 +164,10 @@ struct CarBuild {
     // The workshop can expose the bore of a steam engine by lifting
     // off the outer half of both jackets.
     Model* cylinderCover=nullptr;
+    // Two leaves per doorway. Only the platform side opens.
+    FoldingDoors* folds=nullptr;
+    Model* sash=nullptr;
+    bool movingBins=false;
 };
 // The two coach variants share their seats and running gear. Equipment
 // above freight cabs is part of those locomotives and uses its own mounts.
@@ -190,6 +214,7 @@ inline double deskRise(const Spec& s){
     return s.cabRise()-(s.category()==Group::Local?.124:0.);
 }
 inline double meterOffset(const Spec& s){
+    if(s.osakaLoop())return .864;
     if(s.suburban())return .592;
     if(s.metro())return .728;
     if(s.series==Series::JR205)return .747;
@@ -268,8 +293,9 @@ inline double bogiePitch(const Spec& s){
     return 2.3;
 }
 inline std::array<double,4> axles(const Spec& s,Car role=Car::Lead){
-    double offset=s.bogieInset(),half=bogiePitch(s)*.5;
-    const double rear=offset-s.length(role==Car::Coach?1:0);
+    const int car=role==Car::Lead?0:role==Car::Coach?1:s.cars-1;
+    double offset=s.truckInset(car,false),half=bogiePitch(s)*.5;
+    const double rear=s.truckInset(car,true)-s.length(car);
     return {-offset+half,-offset-half,rear+half,rear-half};
 }
 inline V doorPosition(const Spec& s,double fraction,int group=0,Car role=Car::Lead,int car=1){
@@ -286,6 +312,11 @@ inline V doorPosition(const Spec& s,double fraction,int group=0,Car role=Car::Le
     // body. The control trailer opens toward its saloon too.
     double lift=std::min(1.,t/.156),v=std::max(0.,(t-.156)/.844);
     double direction=(role==Car::Tail)!=(group==1)?1.:-1.;
+    if(s.kansai())return {direction*1.029*v*v*(3.-2.*v),.113*lift*lift*(3.-2.*lift),0};
+    if(s.seto()){
+        const double travel=role==Car::Coach && car==1?1.041:.781;
+        return {(role==Car::Lead?1.:-1.)*travel*v*v*(3.-2.*v),.084*lift*lift*(3.-2.*lift),0};
+    }
     double travel=suburbanGreen(s,car)?greenOpening+.026:1.346;
     return {direction*travel*v*v*(3.-2.*v),.111*lift*lift*(3.-2.*lift),0};
 }

@@ -2390,6 +2390,16 @@
 #rr-exhibit .rr-tours [hidden] {
   display: none;
 }
+@media (max-width: 395px), (max-height: 510px) and (max-width: 610px) {
+  #rr-exhibit .rr-tours:has([data-model='sash']) {
+    gap: 4px;
+  }
+  #rr-exhibit .rr-tours:has([data-model='sash']) button {
+    gap: 4px;
+    padding: 0 8px;
+    font-size: 14px;
+  }
+}
 #rr-exhibit .rr-tours [data-model='blinds'][aria-pressed=true] {
   background:#134e50;
   color:white;
@@ -2424,17 +2434,17 @@
   }
 }
 @media (max-width: 456px), (max-height: 510px) and (max-width: 610px) {
-  #rr-exhibit .rr-tours:has([data-model='level']):has([data-model='turn']) {
+  #rr-exhibit .rr-tours:is(:has([data-model='level']):has([data-model='turn']), :has([data-model='locker'])) {
     gap: 4px;
   }
-  #rr-exhibit .rr-tours:has([data-model='level']):has([data-model='turn']) button {
+  #rr-exhibit .rr-tours:is(:has([data-model='level']):has([data-model='turn']), :has([data-model='locker'])) button {
     padding: 0 7px;
     font-size: 14px;
     gap: 4px;
   }
 }
 @media (max-width: 374px), (max-height: 510px) and (max-width: 580px) {
-  #rr-exhibit .rr-tours:has([data-model='level']):has([data-model='turn']) :is([data-model='tour'], [data-model='level']) svg {
+  #rr-exhibit .rr-tours:is(:has([data-model='level']):has([data-model='turn']), :has([data-model='locker'])) :is([data-model='tour'], [data-model='level'], [data-model='special']) svg {
     display: none;
   }
 }
@@ -2442,11 +2452,11 @@
   background: #0b6248;
   color: white;
 }
-#rr-exhibit .rr-tours :is([data-model='level'], [data-model='meter'], [data-model='table']) {
+#rr-exhibit .rr-tours :is([data-model='level'], [data-model='meter'], [data-model='table'], [data-model='special']) {
   background: #0b6248;
   color: white;
 }
-#rr-exhibit .rr-tours :is([data-model='level'], [data-model='meter'], [data-model='table']):hover {
+#rr-exhibit .rr-tours :is([data-model='level'], [data-model='meter'], [data-model='table'], [data-model='special']):hover {
   background: #117a58;
 }
 #rr-exhibit .in-tour [data-model='tour'] {

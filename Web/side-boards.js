@@ -5,6 +5,7 @@ import { stationNames } from './wayfinding.js';
 // comes from the ticket, including the return trip and opposing service.
 const services = {
   N700S: ['のぞみ', 'NOZOMI', '#eed547'],
+  323: ['普 通', 'LOCAL', '#ac262e'],
   Chuo: ['快 速', 'RAPID', '#cb4b14'],
   Kamome: ['かもめ', 'KAMOME', '#b21d2d'],
   E5: ['はやぶさ', 'HAYABUSA', '#00ad95'],
@@ -249,7 +250,7 @@ function atlas(code, destination, cars, origin, rowLabels) {
   }
   // Two adjacent LCDs above the boarding doors, packed beyond the
   // twelfth number. The two ends of the ticket swap on the way home.
-  const monitors = (loop || code === 'Chuo') && origin;
+  const monitors = (loop || code === 'Chuo' || code === '323') && origin;
   if (monitors) {
     for (const [i, stop] of [origin, destination].entries()) {
       const x = 537 + i * 238;
@@ -268,6 +269,16 @@ function atlas(code, destination, cars, origin, rowLabels) {
   }
   // Small painted equipment identity below the window line.
   const rosters = {
+    Rapit: ['50706', '50206', '50606', '50106', '50006', '50506'],
+    285: [
+      'クハネ285-2',
+      'サハネ285-201',
+      'モハネ285-1',
+      'サロハネ285-1',
+      'モハネ285-201',
+      'サハネ285-1',
+      'クハネ285-1',
+    ],
     Kamome: ['721-8001', '727-8001', '725-8001', '725-8101', '727-8101', '722-8101'],
     N700S: [
       '743-1',
@@ -335,6 +346,16 @@ function atlas(code, destination, cars, origin, rowLabels) {
       'E514-38',
     ],
     E7: f1,
+    323: [
+      'クモハ322-1',
+      'モハ323-2',
+      'モハ322-4',
+      'モハ322-3',
+      'モハ323-501',
+      'モハ322-2',
+      'モハ322-1',
+      'クモハ323-1',
+    ],
     E235: set47,
     E233: e01,
     Chuo: [
@@ -411,6 +432,7 @@ function atlas(code, destination, cars, origin, rowLabels) {
 export function carriageSigns(parent, coaches, code, destination, disposables, origin, inspect = false) {
   if (!coaches[0]?.entries && !coaches[0]?.singleDoors) return;
   const kamome = code === 'Kamome' && coaches.length === 6;
+  const sleeper = code === '285' && coaches.length === 7;
   const labels = inspect && (kamome || (code === 'N700S' && coaches.length === 16));
   const { map, tile, monitors, shonan, rowTile } = atlas(code, destination, coaches.length, origin, labels);
   const led = new T.MeshBasicMaterial({ map, toneMapped: false, alphaTest: kamome ? 0.24 : 0 });
@@ -438,7 +460,7 @@ export function carriageSigns(parent, coaches, code, destination, disposables, o
           const offset = screen !== undefined ? screen * 0.263 + (a - 0.5) * w : (0.5 - a) * w;
           points.push(
             x + side * offset,
-            side * coach.width * (screen !== undefined ? inside : 1.678),
+            side * coach.width * (screen !== undefined ? inside : sleeper ? 1.659 : 1.678),
             z + (b - 0.5) * h,
           );
           uv.push((u + 1 + a * (s - 2)) / 1024, 1 - (v + 1 + (1 - b) * (t - 2)) / map.image.height);
@@ -506,7 +528,17 @@ export function carriageSigns(parent, coaches, code, destination, disposables, o
       if (i === 0 || i === 2 || i === 4) mark(1.022 - coach.length, 2.661, 1.332, 0.598, [7, 648, 475, 194]);
       if (i === 2 || i === 3) mark(-1.517, 2.61, 1.92, 0.776, [514, 646, 504, 200]);
     }
-    if (code === 'Chuo' && deck) {
+    if (sleeper) {
+      // Flat vestibule, clear of the upper berth and of the open leaf.
+      mark(i === 0 ? 0.732 - coach.length : -0.732, 2.743, 0.898, 0.179, board);
+      mark(first + (i === 0 ? -1 : 1) * (i === 1 ? 0.677 : 0.576), 2.688, 0.181, 0.181, tile(i));
+    } else if (code === 'Rapit' && coaches.length === 6) {
+      mark(first - sign * 1.354, 3.282, 0.998, 0.159, board);
+      mark(first + sign * 0.669, 2.487, 0.182, 0.182, tile(i));
+    } else if (code === '323') {
+      mark((gates[0] + gates[1]) * 0.5, 3.238, 1.237, 0.21, board);
+      for (const x of gates) mark(x - sign * 0.84, 3.263, 0.204, 0.204, tile(i));
+    } else if (code === 'Chuo' && deck) {
       for (const [j, x] of gates.entries()) {
         const edge = j ? -1 : 1;
         mark(x + edge * 1.52, 3.274, 1.04, 0.173, board);
@@ -555,13 +587,16 @@ export function carriageSigns(parent, coaches, code, destination, disposables, o
       }
     }
     const width = code === '923' && coaches.length === 7 ? 64 : 126;
-    const xPlate =
-      (shonan || code === 'Chuo') && deck
+    const xPlate = sleeper
+      ? i === 0
+        ? 1.007 - coach.length
+        : -1.007
+      : (shonan || code === 'Chuo') && deck
         ? first + 1.449
         : deck
           ? first
           : first - sign * (city ? 1.143 : 2.31);
-    mark(xPlate, deck ? 1.149 : 1.338, width * 0.00358, 0.121, [
+    mark(xPlate, sleeper ? 1.442 : deck ? 1.149 : 1.338, width * 0.00358, 0.121, [
       (i % 8) * 128 + 64 - width / 2,
       432 + 40 * Math.floor(i / 8) + 1,
       width,

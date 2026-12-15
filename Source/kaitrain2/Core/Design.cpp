@@ -106,7 +106,9 @@ Proposal LocalDesigner::interpret(std::string_view prompt,Spec s) const {
         {"laview",Series::Laview},{"skyliner",Series::Skyliner},{"saphir",Series::Saphir},{"odoriko",Series::Saphir},
         {"seven stars",Series::SevenStars},{"shiki shima",Series::ShikiShima},{"shikishima",Series::ShikiShima},{"mizukaze",Series::Mizukaze},
         {"momotaro",Series::EF210},{"kintaro",Series::EH500},{"dd51",Series::DD51},{"super rail cargo",Series::M250},
-        {"degoichi",Series::D51},{"ginza",Series::Ginza},{"metro 1000",Series::Ginza},{"osaka",Series::Osaka},
+        {"d51 498",Series::Gunma},{"d51498",Series::Gunma},
+        {"degoichi",Series::D51},{"ginza",Series::Ginza},{"metro 1000",Series::Ginza},
+        {"osaka loop",Series::Loop323},{"osaka",Series::Osaka},
         {"tsubame",Series::Bullet800},{"e3",Series::E3},{"tsubasa",Series::E8},
         {"yamabiko",Series::E2},{"asama",Series::E2},
         {"hayabusa",Series::E5},{"e5",Series::E5},{"komachi",Series::E6},{"e6",Series::E6},
@@ -129,6 +131,8 @@ Proposal LocalDesigner::interpret(std::string_view prompt,Spec s) const {
         // Hyphenated subseries names are split during tokenization.
         if(Series(i)==Series::N700S && (sentence.find(" n700s 8000 ")!=std::string::npos ||
                                       sentence.find(" kamome ")!=std::string::npos))continue;
+        if(Series(i)==Series::D51 && (sentence.find(" d51 498 ")!=std::string::npos ||
+                                    sentence.find(" gunma ")!=std::string::npos))continue;
         if(Series(i)==Series::E233 && (sentence.find(" e233 0 ")!=std::string::npos ||
                                      sentence.find(" chuo rapid ")!=std::string::npos))continue;
         std::string code=profile(Series(i)).code;

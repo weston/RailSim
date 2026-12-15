@@ -34,12 +34,14 @@ std::string_view strokes(char c){
         case 'U':return "0A011050616A";
         case 'V':return "0A306A";
         case 'W':return "0A1036506A";
+        case 'X':return "006A/0A60";
         case 'Z':return "0A6A0060";
         case 'S':return "696A1A090615556461501001";
         case 'T':return "0A6A/3A30";
         case 'A':return "002A4A60/1454";
         case 'R':return "000A5A69665505/3560";
         case 'P':return "000A5A69665505";
+        case ':':return "3736/3433";
         case '-':return "0565";
         default:return "";
     }

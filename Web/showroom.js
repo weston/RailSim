@@ -1,6 +1,7 @@
 import { cameraInput } from './lens.js';
 import { displayTrack } from './showroom-stage.js';
 import { releaseAir, lockCoupler } from './morioka.js';
+import { openChime, closeChime } from './commuter.js';
 
 // This module is only fetched on a deliberate tap. Keep all listeners
 // scoped to the dialog, and render on demand when the mechanisms stop.
@@ -45,7 +46,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
     frame.remove();
   }
   try {
-    stage = displayTrack(canvas, core, models.indexOf(model), model, route);
+    stage = displayTrack(canvas, core, models.indexOf(model), model, route, invalidate);
     const { length, body, nose, steam, tour, engine } = stage;
     const { arms } = stage;
     const seats = tour?.motion;
@@ -81,13 +82,22 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
             ? action('meter', 'Test dial', 'pilot')
             : seats
               ? action(seats.id, seats.title, seats.icon, seats.title)
-              : '';
+              : tour.doorTest
+                ? action('bell', 'Open doors', 'doors', 'Open doors')
+                : tour.rooms
+                  ? action('room', 'Next room', 'right', 'Next room')
+                  : '';
       frame.insertAdjacentHTML(
         'beforeend',
-        `<div class="rr-tours">${action('tour', tour.title, tour.icon, tour.title)}${jump}${
+        `<div class="rr-tours">${action('tour', tour.title, tour.icon, tour.title)}${tour.special ? action('special', 'Super Seat', 'coach', 'Super Seat') : ''}${jump}${
           tour.rollers ? action('blinds', 'Lower blinds', 'shade', '<span>Blinds</span>') : ''
         }${joining ? action('join', 'Join trains', 'couple', 'Join') : ''}</div>`,
       );
+      if (engine) {
+        const controls = frame.querySelector('.rr-engine');
+        command('tour').parentElement.append(...controls.children);
+        controls.remove();
+      }
     }
     if (joining)
       frame.insertAdjacentHTML(
@@ -109,6 +119,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
     let selection,
       dark = false,
       spinning = false,
+      doorway = false,
       open = false,
       moved = false,
       motion = 0,
@@ -184,11 +195,14 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         join,
         door,
         dark,
+        front: selection === 'front',
         wheels: selection === 'wheels',
         pistons: selection === 'pistons',
         arm: !!arm,
         inside,
         touring: selection === 'tour' || selection === 'meter',
+        room: selection === 'tour' && tour.rooms ? aisle.stop : null,
+        doorway,
         recess: selection === 'tour' && aisle.recess ? aisle.curve : 0,
         aisleTurn: selection === 'tour' ? (aisle.curve ?? 0) : 0,
         meter: selection === 'meter',
@@ -245,7 +259,8 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         return [center, 3.68, reverse ? -2.24 : -0.902, 0.605, 12.65, 14.74];
       }
       if (selection === 'door') {
-        const { center, reverse } = stage.nearestDoor(view.x);
+        const { center, reverse, folding } = stage.nearestDoor(view.x);
+        if (folding) return [center, 2.077, reverse ? Math.PI - 1.246 : 1.246, 0.038, 5.067, 4.857];
         return [center, 2.075, reverse ? Math.PI - 1.124 : 1.124, 0.032, 8.39, 7.54];
       }
       if (selection === 'wheels')
@@ -266,6 +281,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
     }
     function preset(id, downstairs = false) {
       const repeat = selection === id;
+      doorway = false;
       if (join) {
         join = undefined;
         frame.querySelector('.rr-caption h2').textContent = title;
@@ -273,6 +289,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       selection = id;
       const section = id === 'pistons';
       if (engine) {
+        command('pistons').hidden = id === 'tour';
         command('pistons').setAttribute('aria-pressed', section);
         command('revolve').hidden = !section;
         playCycle(section && !reduce.matches);
@@ -315,6 +332,17 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       if (tour) {
         const b = command('tour');
         if (tour.rollers) command('blinds').hidden = !touring;
+        if (tour.rooms) command('room').hidden = !touring;
+        if (tour.special) {
+          const target = command('special');
+          const label = touring && aisle.car >= tour.special ? 'Regular' : 'Super Seat';
+          target.innerHTML = icon('coach') + label;
+          target.setAttribute('aria-label', label);
+        }
+        if (tour.doorTest) {
+          command('bell').hidden = !touring;
+          doorButton();
+        }
         b.innerHTML = touring || meter ? icon('orbit') + 'Outside' : icon(tour.icon) + tour.title;
         b.setAttribute('aria-label', touring || meter ? 'Outside' : tour.title);
         if (seats) {
@@ -440,14 +468,48 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
     }
     function updateCar() {
       const n = stage.carAt(view.x) + 1;
-      const location = tour?.firstNumber
-        ? 'Car ' + (tour.firstNumber + n - 1) + ' · ' + n + ' of ' + model.rideCars
-        : 'Car ' + n + ' of ' + model.rideCars;
+      const location =
+        tour?.firstNumber === 0
+          ? n === 1
+            ? 'Engine'
+            : 'Car ' + (n - 1) + ' of ' + (model.rideCars - 1)
+          : tour?.firstNumber
+            ? 'Car ' + (tour.firstNumber + n - 1) + ' · ' + n + ' of ' + model.rideCars
+            : 'Car ' + n + ' of ' + model.rideCars;
       cursor.setAttribute('aria-valuetext', location);
       cursor.parentElement.style.setProperty('--car', n - 1);
       frame.querySelector('.rr-caption span').textContent = location + ' · ' + model.speed + ' km/h';
     }
+    function doorButton() {
+      const label = doorway && open ? 'Close doors' : 'Open doors';
+      const button = command('bell');
+      button.setAttribute('aria-label', label);
+      button.setAttribute('aria-pressed', doorway && open);
+      button.innerHTML = icon('doors') + label;
+    }
     function updateTour() {
+      if (tour.rooms) {
+        const index = Math.round(((tour.count - 1) * cursor.valueAsNumber) / 1000);
+        const stop = tour.rooms[index];
+        if (aisle.stop === stop) return;
+        aisle.stop = stop;
+        const caption = stop.title + ' · Car ' + (stop.car + 1);
+        frame.querySelector('.rr-caption span').textContent = caption;
+        cursor.parentElement.style.setProperty('--car', index);
+        cursor.setAttribute('aria-valuetext', caption);
+        Object.assign(view, { x: stop.x, z: stop.eye, azimuth: stop.yaw, elevation: stop.tilt });
+        lens.reset();
+        return;
+      }
+      if (doorway) {
+        doorway = open = false;
+        door = 0;
+        view.azimuth = aisle.yaw;
+        view.elevation = aisle.tilt;
+        view.z = aisle.eye;
+        lens.reset();
+        doorButton();
+      }
       const t = cursor.valueAsNumber / 1000;
       view.x = aisle.start + t * aisle.distance;
       // Turn gently toward the buffet gauge or the small desk. Keep any
@@ -544,6 +606,23 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       } else if (id === 'partner' && arm) {
         view.x = stage.carCenter(partner.car);
         preset('roof');
+      } else if (id === 'room' && selection === 'tour') {
+        const index = (tour.rooms.indexOf(aisle.stop) + 1) % tour.count;
+        cursor.value = Math.round((1000 * index) / (tour.count - 1));
+        updateTour();
+      } else if (id === 'bell' && selection === 'tour') {
+        // Face the nearest entrance on the platform side. The reversed
+        // cab's leaves and vestibule have already been turned together.
+        const { center } = stage.nearestDoor(view.x);
+        view.x = center;
+        view.z = 2.346;
+        view.azimuth = Math.PI / 2;
+        view.elevation = -0.021;
+        lens.reset();
+        doorway = true;
+        open = !open;
+        if (door === 0 || door === 1) effect?.(open ? openChime : closeChime);
+        doorButton();
       } else if (id === 'blinds') {
         lowered = !lowered;
         const b = command('blinds');
@@ -562,6 +641,9 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         preset('tour');
         cursor.value = 1000;
         updateTour();
+      } else if (id === 'special') {
+        view.x = stage.carCenter(selection === 'tour' && aisle.car >= tour.special ? 0 : tour.special);
+        preset('tour');
       } else if (id === 'level') {
         const car = stage.carAt(view.x);
         const inGreenCar = car === tour.green || car === tour.green + 1;

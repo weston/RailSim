@@ -73,7 +73,7 @@ export async function showroomTest(browser, url, engine) {
     await tap('unlimited');
     await tap('close');
     await tap('trains');
-    assert.equal(await p.locator('.rr-peek').count(), 55);
+    assert.equal(await p.locator('.rr-peek').count(), 57);
     for (const width of [320, 390, 768, 1024]) {
       await p.setViewportSize({ width, height: 700 });
       const good = await p
@@ -120,9 +120,24 @@ export async function showroomTest(browser, url, engine) {
             leaves: 0,
             heads: [],
             pans: [],
+            sashes: [],
+            lockers: new Set(),
+            lids: 0,
+            lidsOpen: 0,
           };
           scene.traverse((o) => {
+            if (o.name === 'Window view' && o.visible)
+              window.frameCheck.windowView = o.material.map.image.src.split('/').at(-1);
+            if (o.name === 'Test platform' && o.visible) window.frameCheck.platform = o.position.x;
             if (o.name === 'Cylinder jacket') window.frameCheck.covered = o.visible;
+            if (o.name === 'Overhead bin' && !window.frameCheck.lockers.has(o.instanceMatrix)) {
+              window.frameCheck.lockers.add(o.instanceMatrix);
+              window.frameCheck.lids += o.count;
+              // At full travel the lower edge has swung inward above the aisle.
+              for (let i = 0; i < o.count; i++)
+                if (o.instanceMatrix.array[i * 16 + 10] < -0.62) window.frameCheck.lidsOpen++;
+            }
+            if (o.name === 'Lower sash') window.frameCheck.sashes.push(o.matrix.elements[14]);
             if (o.name === 'Coupler face' && o.parent.parent.visible)
               window.frameCheck.heads.push(o.matrixWorld.elements[12]);
             if (o.name === 'Contact head') window.frameCheck.pans.push(o.matrix.elements[14]);
@@ -734,7 +749,108 @@ export async function showroomTest(browser, url, engine) {
     await closed();
     assert.ok(Math.abs(top - (await scroll())) < 2);
     assert.equal(await p.locator('.rr-shelf-head select').inputValue(), '3');
+    await tap('look:Gunma');
+    await ready();
+    await p.waitForFunction(() => window.frameCheck.sashes.length === 6);
+    await fits(320, 568);
+    await action('pistons');
+    await fits(320, 568);
+    await p.waitForFunction(() => window.frameCheck.covered === false);
+    assert.equal(await p.locator('.rr-caption span').textContent(), 'Pistons · 660 mm stroke');
+    await action('tour');
+    assert.equal(await p.locator('[data-model=pistons]').isVisible(), false);
+    assert.equal(await p.locator('.rr-caption span').innerText(), 'Inside · Car 1');
+    await slider.fill('1000');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Bay 10 of 10');
+    await action('sash');
+    await p.waitForFunction(
+      () =>
+        window.frameCheck.sashes.length === 6 &&
+        window.frameCheck.sashes.every((z) => Math.abs(z - 0.445) < 0.0001),
+    );
+    assert.equal(await p.locator('[data-model=sash]').getAttribute('aria-label'), 'Close windows');
+    await fits(568, 320);
+    await action('sash');
+    await p.waitForFunction(() => window.frameCheck.sashes.every((z) => z === 0));
+    await action('door');
+    await p.waitForFunction(() => window.frameCheck.covered === true);
+    assert.equal(await p.locator('[data-model=sash]').isVisible(), false);
+    assert.equal(await p.locator('[data-model=pistons]').isVisible(), true);
+    await action('rear');
+    await action('tour');
+    assert.equal(await p.locator('.rr-caption span').innerText(), 'Inside · Car 6');
+    await action('close');
+    await closed();
+    await p.setViewportSize({ width: 390, height: 844 });
     await p.locator('.rr-shelf-head select').selectOption('0');
+    await tap('look:Rapit');
+    await ready();
+    await p.waitForFunction(() => window.frameCheck.lids === 138);
+    const luggage = p.locator('[data-model=locker]');
+    assert.equal(await luggage.isVisible(), false);
+    await action('tour');
+    assert.equal(await p.locator('.rr-caption span').innerText(), 'Regular · Car 1');
+    await fits(320, 568);
+    await fits(568, 320);
+    await action('locker');
+    await p.waitForFunction(() => window.frameCheck.lidsOpen === 138);
+    assert.equal(await luggage.getAttribute('aria-label'), 'Close bins');
+    await action('special');
+    assert.equal(await p.locator('.rr-caption span').innerText(), 'Super Seat · Car 5');
+    await action('locker');
+    await p.waitForFunction(() => window.frameCheck.lidsOpen === 0);
+    await action('special');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 1 of 11');
+    await action('tour');
+    await action('rear');
+    await action('tour');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 1 of 8');
+    await slider.fill('1000');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 8 of 8');
+    await action('close');
+    await closed();
+    await p.setViewportSize({ width: 390, height: 844 });
+    await tap('look:285');
+    await ready();
+    const nextRoom = p.locator('[data-model=room]');
+    assert.equal(await nextRoom.isVisible(), false);
+    await action('tour');
+    await p.waitForFunction(() => window.frameCheck.windowView === 'dawn.jpg');
+    await fits(320, 568);
+    await action('light');
+    await p.waitForFunction(() => window.frameCheck.windowView === 'twilight.jpg');
+    for (const [i, title] of [
+      'Upstairs',
+      'Downstairs',
+      'Bunk beds',
+      'Solo',
+      'Upper Solo',
+      'Mini lounge',
+      'Single Deluxe',
+      'Sunrise Twin',
+      'Nobi Nobi',
+      'Carpet berth',
+      'Single',
+      'Top bunk',
+    ].entries()) {
+      const caption = title + ' · Car ' + [1, 1, 2, 3, 3, 3, 4, 4, 5, 5, 6, 7][i];
+      assert.equal(await p.locator('.rr-caption span').innerText(), caption);
+      assert.equal(await slider.getAttribute('aria-valuetext'), caption);
+      await action('room');
+    }
+    assert.equal(await slider.inputValue(), '0');
+    await slider.fill('550');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Single Deluxe · Car 4');
+    await fits(568, 320);
+    await action('tour');
+    assert.equal(await nextRoom.isVisible(), false);
+    await p.waitForFunction(() => !window.frameCheck.windowView);
+    await action('rear');
+    await action('tour');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Top bunk · Car 7');
+    await action('close');
+    await closed();
+    await p.setViewportSize({ width: 390, height: 844 });
     await tap('look:E233');
     await ready();
     const level = p.locator('[data-model=level]');
@@ -771,12 +887,44 @@ export async function showroomTest(browser, url, engine) {
     await closed();
     assert.deepEqual(await state(), initial);
     await p.setViewportSize({ width: 390, height: 844 });
+    await tap('look:323');
+    await ready();
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 1 of 8');
+    const testDoor = async (x) => {
+      await action('bell');
+      await p.waitForFunction(
+        (expected) =>
+          Math.abs(window.frameCheck.platform - expected) < 0.001 &&
+          Math.abs(window.frameCheck.x - expected) < 0.001,
+        x,
+      );
+      assert.equal(await p.locator('[data-model=bell]').getAttribute('aria-label'), 'Close doors');
+      await fits(320, 568);
+      await fits(568, 320);
+      await fits(390, 844);
+      await action('bell');
+      assert.equal(await p.locator('[data-model=bell]').getAttribute('aria-label'), 'Open doors');
+    };
+    await action('tour');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Section 1 of 3');
+    await testDoor(-16.536);
+    await slider.fill('500');
+    await p.waitForFunction(() => window.frameCheck.platform === undefined);
+    await testDoor(-(3.9 + 16.536) * 0.5);
+    await action('rear');
+    await action('tour');
+    // Car 8 is reversed, and the cab cars are 70 mm longer.
+    await testDoor(-159.99 + 16.536);
+    await action('close');
+    await closed();
+    assert.deepEqual(await state(), initial);
     await tap('look:E235');
     await ready();
     await action('tour');
     await p.waitForFunction(
       () => Math.abs(window.frameCheck.eye - 2.572) < 0.01 && window.frameCheck.x < -18,
     );
+    await testDoor(-17.515);
     await fits(320, 568);
     await fits(568, 320);
     await fits(390, 844);

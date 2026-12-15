@@ -24,6 +24,8 @@ inline bool offsetTrailer(const Spec& s,int car){return yamanote(s) && car==9;}
 inline bool shonan(const Spec& s){return s.series==Series::E233 && s.cars==10;}
 // T1 starts at the Tokyo end. Both Green Cars have two-leaf doors.
 inline bool chuo(const Spec& s){return s.series==Series::Chuo && s.cars==12;}
+inline bool ls01(const Spec& s){return s.osakaLoop() && s.cars==8;}
+inline bool loopCarFour(const Spec& s,int car){return ls01(s) && car==3;}
 inline bool citySet(const Spec& s){return yamanote(s) || shonan(s) || chuo(s);}
 inline bool chuoToilet(const Spec& s,int car){return chuo(s) && car==5;}
 inline bool suburbanGreen(const Spec& s,int car){return (shonan(s) || chuo(s)) && (car==3 || car==4);}
@@ -34,7 +36,7 @@ inline constexpr double rapidDoor=3.207,rapidOpening=1.30;
 inline constexpr double rapidPivot=.903,rapidPitch=.97;
 inline bool standbyArm(const Spec& s,int car){
     if(shonan(s))return car==6;
-    if(chuo(s))return car==1;
+    if(chuo(s) || ls01(s))return car==1;
     return s.suburban() && (!yamanote(s) || car==5);
 }
 // Full-length N1, J70 and V9 formations. The shorter workshop consists use
@@ -71,6 +73,7 @@ inline bool greenCar(const Spec& s,int car){
     return (yamabiko(s) && car==8) || foreOnly(s,car) || (kagayakiSet(s) && car==10);
 }
 inline bool aftOnly(const Spec& s,int car){
+    if(s.kansai())return car%2==0 || car==5;
     if(s.supreme())return false;
     if(s.hayabusa())return car==8 || car==9;
     if(s.mini())return !foreOnly(s,car);

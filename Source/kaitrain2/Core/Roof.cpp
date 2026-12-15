@@ -1,4 +1,6 @@
 #include "Roof.h"
+#include "Seto.h"
+#include "Kansai.h"
 #include "PS208.h"
 
 namespace rail {
@@ -14,6 +16,9 @@ bool collectorOn(const Spec& s,int i){
     if(s.cars==2)return i==0;
     // Type 22 at the Tokyo end carried its own PS200 diamond.
     if(firstHikari(s))return i%2==1;
+    if(s.seto())return i==2 || i==4;
+    if(s.kansai())return i==1 || i==4;
+    if(ls01(s))return i==1 || i==4 || i==7;
     if(i==0 || i==s.cars-1)return false;
     if((s.bodySeries()==Series::E5 || s.series==Series::E956) && s.cars==10)return i==2 || i==6;
     if(yamabiko(s))return i==3 || i==5;
@@ -417,7 +422,18 @@ void cityCollectors(Model& m,const Spec& s,int car,bool coach){
     if(coach && standbyArm(s,car))singleArm(m,{-3.411,0,s.roof()+.016},-1,true);
 }
 void roofEquipment(Model& m,const Spec& s,Car role,double h,bool collector,Model* separate,int car){
+    if(s.kansai()){
+        kansai::roof(m,s,car);
+        if(collector && (car==1 || car==4))for(double d:{3.263,s.length(car)-3.263})
+            diamondArm(separate?*separate:m,{-d,0,h+.024},false);
+        return;
+    }
     const double length=s.length(role==Car::Coach?1:0);
+    if(s.seto()){
+        seto::roof(m,s,car);
+        if(collector && seto::motor(car))seto::collector(separate?*separate:m,s,car);
+        return;
+    }
     if(s.series==Series::SevenStars){
         for(int i=0;i<5;i++)airUnit(m,-3.3-3.571*i,h-.093,2.06);
         return;
@@ -440,7 +456,7 @@ void roofEquipment(Model& m,const Spec& s,Car role,double h,bool collector,Model
     }
     const bool coach=role==Car::Coach;
     const bool active=overhead(s) && collector &&
-                      (coach || (role==Car::Lead && s.cars==2) || (role==Car::Tail && firstHikari(s)));
+                      (coach || (role==Car::Lead && s.cars==2) || (role==Car::Tail && (firstHikari(s) || ls01(s))));
     const double edge=coach?.287:s.nose()+.357;
     if(s.series==Series::Doctor){
         if(!coach && !active)inspectionHatches(m,s);

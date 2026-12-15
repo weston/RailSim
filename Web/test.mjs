@@ -71,7 +71,7 @@ try {
       [...document.querySelectorAll('.card img')].every((img) => img.naturalWidth),
     );
   }
-  assert.equal(total, 55);
+  assert.equal(total, 57);
   await click('group', 1);
   await click('select', 20);
   await shot('Steam');
@@ -220,7 +220,9 @@ try {
           'Unmatched sweep on ' + model.code,
         );
       }
-      if (['103', '201', '205', 'G1000', 'OM400', 'KiHa40', 'E233', 'E235'].includes(model.code)) {
+      if (
+        ['103', '201', '205', 'G1000', 'OM400', 'KiHa40', 'E233', 'Chuo', 'E235', '323'].includes(model.code)
+      ) {
         const { sign, wiper, sweep } = cars[0];
         check(sign && sign.destination.width > 0.5 && sign.number.width > 0.25, 'Missing route board');
         check(wiper?.length === 13 && sweep.offset > sweep.reach, 'Invalid local wiper linkage');

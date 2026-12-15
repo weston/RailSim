@@ -46,6 +46,7 @@ struct Hull {
 };
 void highCab(Model&,const Hull&,bool rear);
 void limitedExpress(Model&,const Hull&,bool rear);
+void airportFin(Model&,Hull,bool rear);
 void romancecar(Model&,const Hull&,bool rear);
 void faceted(Model&,const Hull&,bool rear);
 void cruiseTrain(Model&,const Hull&,bool rear);

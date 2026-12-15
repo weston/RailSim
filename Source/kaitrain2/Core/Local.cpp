@@ -10,6 +10,7 @@ namespace {
 using enum Series;
 double blend(double p){p=std::clamp(p,0.,1.);return p*p*(3.-2.*p);}
 V point(Series id,double y,double z,double gap=0.){
+    if(id==Loop323)return loopPoint(id,y,z,gap);
     if(id==Chuo || id==E233 || id==E235)return suburbanPoint(id,y,z,gap);
     const double u=std::abs(y);
     if(id==Osaka){
@@ -362,6 +363,7 @@ void signCabinet(Model& m,Series id){
 Headboard headboard(const Spec& s){
     switch(s.bodySeries()){
         case E233:return {{-.213,0,3.543},1.587,.267,{-.025,-1.065,1.988},.387,.098};
+        case Loop323:return {{-.168,-.957,3.36},.814,.2,{-.069,0,3.39},.648,.218,.157};
         case E235:return {{-.059,0,3.543},1.587,.267,{-.046,-1.065,1.988},.387,.098};
         case JNR103:return {{.084,.921,3.514},.782,.236,{.083,-.941,3.514},.607,.195};
         case JNR201:return {{.027,.911,3.482},.809,.221,{.026,-.96,3.482},.553,.19};
@@ -407,6 +409,7 @@ WiperSweep localGlass(const Spec& s){
         case JNR103:return {2.309,3.219,.337,true,.951};
         case JNR201:return {2.293,3.194,.342,true,.956};
         case JR205:return {2.291,3.159,.347,true,.954};
+        case Loop323:return {2.219,3.183,.352,true,.917};
         case Ginza:return {2.257,3.201,.245,true,.973};
         case Osaka:return {2.257,3.186,.448,true,.648};
         case KiHa40:return {2.343,3.174,.308,true,.927};

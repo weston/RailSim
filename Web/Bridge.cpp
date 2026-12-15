@@ -2,10 +2,13 @@
 #include "Engines.h"
 #include "CabDetail.h"
 #include "GranClass.h"
+#include "Gunma.h"
 #include "Hayabusa.h"
 #include "Supreme.h"
 #include "PS208.h"
 #include "Morioka.h"
+#include "Seto.h"
+#include "Kansai.h"
 #include "Tsubame.h"
 #include "Play.h"
 #include "Corridor.h"
@@ -424,7 +427,9 @@ struct Assembly {
     std::map<int,Seating> cabins;
     Seating& places(const Spec& s,int car){
         const auto role=roleOf(s,car);
-        if(suburbanGreen(s,car) || chuoToilet(s,car))return cabins[car];
+        if(s.seto() || s.kansai())return cabins[car];
+        if(s.takasaki())return cabins[takasakiShell(car)];
+        if(suburbanGreen(s,car) || chuoToilet(s,car) || loopCarFour(s,car))return cabins[car];
         if(shonanBoxes(s,car) && role==Car::Coach)return cabins[1];
         if(offsetTrailer(s,car))return cabins[car];
         if(rowByCar(s) && role==Car::Coach)return cabins[cabinKey(s,car)];
@@ -465,6 +470,69 @@ void setSeats(val& item,const Seating& seats){
     }
     item.set("seats",val(typed_memory_view(layout.size(),layout.data())).call<val>("slice"));
 }
+// The portrait stops ride on the cabin plan. Looking through partition
+// walls by interpolating from one sleeper to the next is disorienting.
+val sunriseStops(const Spec& s,int car){
+    using enum seto::Kind;
+    val rooms=val::array();
+    const auto floorPlan=seto::plan(car);
+    const auto look=[&](seto::Kind kind,int number,const char* title,V eye,double yaw,double pitch,V bulb){
+        const auto room=std::find_if(floorPlan.begin(),floorPlan.end(),[&](auto& r){
+            return r.kind==kind && r.number==number;
+        });
+        if(room==floorPlan.end())return;
+        const double k=(room->side<0?-1.:1.)*(car==6?-1.:1.);
+        const double x=(car==6?room->at-s.length(car):-room->at)-s.carOffset(car);
+        auto point=[&](V p){
+            return object({{"x",val(x+k*p.x)},{"side",val(-k*p.y*s.halfWidth()/1.65)},{"eye",val(p.z+room->floor)}});
+        };
+        auto stop=point(eye);
+        // In a narrow berth, a fixed eye at the entrance sees only a
+        // strip of wall when looking back. Supply the view from the
+        // other end so the viewer can turn about the middle of the bed.
+        V across{.584,.897,eye.z};
+        if(kind==Lounge)across={.839,.407,1.489};
+        if(kind==Deluxe)across={.714,.943,1.284};
+        if(kind==Twin)across={0,-.366,1.211};
+        if(kind==Nobi)across=number==13?V{2.031,-1.121,1.611}:V{0,.513,.806};
+        stop.set("across",point(across));
+        stop.set("car",car);
+        stop.set("title",title);
+        stop.set("yaw",yaw+(k<0?pi:0.));
+        stop.set("tilt",pitch);
+        stop.set("lamp",point(bulb));
+        rooms.call<void>("push",stop);
+    };
+    switch(car){
+        case 0:
+            look(Single,21,"Upstairs",{-.864,.491,1.162},.575,-.302,{.58,.721,1.196});
+            look(Single,3,"Downstairs",{-.821,.473,1.258},.486,-.434,{.521,.726,1.243});
+            break;
+        case 1:
+            look(TwinBunk,1,"Bunk beds",{-.885,.531,1.192},.339,-.107,{.602,.789,1.131});
+            break;
+        case 2:
+            look(Solo,1,"Solo",{-.876,.511,1.037},.372,-.296,{.603,.729,1.028});
+            look(Solo,2,"Upper Solo",{-.832,.457,.833},.318,-.207,{.539,.745,.719});
+            look(Lounge,0,"Mini lounge",{-.986,-.39,1.65},.812,-.456,{.07,.289,2.072});
+            break;
+        case 3:
+            look(Deluxe,21,"Single Deluxe",{-.969,-.656,1.383},.861,-.422,{.694,.496,1.283});
+            look(Twin,1,"Sunrise Twin",{0,1.323,1.328},-pi*.5,-.484,{.041,-.036,1.276});
+            break;
+        case 4:
+            look(Nobi,13,"Nobi Nobi",{-.284,-1.29,1.711},.452,-.199,{.916,.513,2.036});
+            look(Nobi,6,"Carpet berth",{0,-.723,.819},pi*.5,-.361,{.19,.677,.947});
+            break;
+        case 5:
+            look(Single,13,"Single",{-.894,.497,1.539},.507,-.519,{.622,.749,1.119});
+            break;
+        case 6:
+            look(TwinBunk,1,"Top bunk",{-.903,.536,2.113},.36,-.258,{.61,.689,2.053});
+            break;
+    }
+    return rooms;
+}
 val recline(double fraction){
     Assembly train;
     for(auto f:reclinerFrames(fraction))train.frame(f);
@@ -501,7 +569,14 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         const bool vDeck=hikariDeck(s,i);
         const bool dedicated=vDeck || buffetCar(s,i);
         const bool deckSeats=chuo(s) && suburbanGreen(s,i);
-        const bool unique=dedicated || offsetTrailer(s,i) || suburbanGreen(s,i) || chuoToilet(s,i);
+        const bool folding=s.takasaki() && i>0;
+        if(folding && takasakiShell(i)!=i){
+            auto copy=val::global("Object").call<val>("assign",val::object(),cars[takasakiShell(i)]);
+            copy.set("insignia",mesh(takasakiNumbers(s,i),true));
+            cars.set(i,copy);
+            continue;
+        }
+        const bool unique=folding || s.kansai() || s.seto() || loopCarFour(s,i) || dedicated || offsetTrailer(s,i) || suburbanGreen(s,i) || chuoToilet(s,i);
         if(dedicated && specials.contains(cabinKey(s,i))){
             cars.set(i,specials.at(cabinKey(s,i)));
             continue;
@@ -540,9 +615,9 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         }
         auto& seats=train.places(s,i);
         const bool suite=granClass(s,i) && !factory;
-        const bool fitted=deckSeats || s.tsubame() || s.mini() || s.set500() || s.supreme() || s.kamome() ||
+        const bool fitted=folding || s.kansai() || deckSeats || s.tsubame() || s.mini() || s.set500() || s.supreme() || s.kamome() ||
                           (s.hayabusa() && !granClass(s,i));
-        const bool chairs=!shop && !s.commuter() && !hasDecks(s,role,i) && !granClass(s,i) && !fitted;
+        const bool chairs=!shop && !s.seto() && !s.commuter() && !hasDecks(s,role,i) && !granClass(s,i) && !fitted;
         // Only lift the skirt for the front bogie in the inspection view.
         const bool splitTrucks=factory || (shop && !i && s.bogieInset()>3.2 && !s.steam());
         Model trucks,arm,cover;
@@ -550,14 +625,19 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         // A detachable roof assembly avoids rebuilding those buffers just
         // to change the two cars that collect power on a long train.
         Doors doors;
+        FoldingDoors leaves;
+        Model sash;
         auto body=buildCar(s,role,{.animatedWiper=!shop,.seats=shop&&!suite&&!fitted?nullptr:&seats,
                                     .separateChairs=chairs||suite||fitted,
                                     .trucks=splitTrucks?&trucks:nullptr,.collector=!operate && (sharedCoach || collector),
                                     .oneWay=oneWay,.doors=&doors,.movingHandle=true,
-                                    .pantograph=sharedCoach || (firstHikari(s) && collector)?&arm:nullptr,
+                                    .pantograph=sharedCoach || ((firstHikari(s) || ls01(s) || s.seto() || s.kansai()) && collector)?&arm:nullptr,
                                     .carIndex=i,.separatePanels=true,.animateJunior=shop,
-                                    .cylinderCover=shop && s.steam() && !i?&cover:nullptr});
+                                    .cylinderCover=shop && s.steam() && !i?&cover:nullptr,
+                                    .folds=folding?&leaves:nullptr,.sash=shop && folding?&sash:nullptr,
+                                    .movingBins=shop && s.kansai()});
         for(int j=0;j<doorGroups(s,role,i);j++)moving.set(index++,mesh(doors[j],true));
+        if(folding)for(const auto& part:leaves)moving.set(index++,mesh(part,true));
         if(s.mini())moving.set(index++,step);
         if(buffetCar(s,i))moving.set(index++,mesh(buffetPointer(),true));
         const int juniorFirst=index;
@@ -570,6 +650,19 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         }
         auto item=object({{"body",mesh(body,true)},{"parts",moving},
                           {"chairs",val(chairs)},{"width",val(s.halfWidth()/1.65)}});
+        if(folding){
+            const auto plan=takasakiPlan(s,i);
+            auto entries=val::array();
+            for(int j:{0,1})entries.set(j,-plan.gate(j));
+            item.set("folding",entries);
+            item.set("insignia",mesh(takasakiNumbers(s,i),true));
+            if(shop){
+                item.set("sash",mesh(sash,true));
+                item.set("rows",plan.bays);
+                item.set("start",plan.window(0));
+                item.set("pitch",plan.pitch);
+            }
+        }
         if(!cover.meshes.empty()){
             item.set("jacket",mesh(cover,true));
             item.set("cylinder",chestCenter);
@@ -596,7 +689,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
                 item.set("deckRows",10);
                 item.set("style",0);
             }
-            if(vDeck || (role!=Car::Coach && aftOnly(s,i)))item.set("aftOnly",true);
+            if(vDeck || ((s.kansai() || role!=Car::Coach) && aftOnly(s,i)))item.set("aftOnly",true);
             if(diningCar(s,i))item.set("restaurant",true);
             if(buffetCar(s,i))item.set("buffet",true);
             if(shop && juniorCar(s,i)){
@@ -605,8 +698,13 @@ val formation(const Spec& s,Assembly& train,Stage stage){
                                           {"first",val(juniorFirst)}}));
             }
         }
+        if(s.seto()){
+            item.set("offset",s.carOffset(i));
+            if(shop)item.set("rooms",sunriseStops(s,i));
+            if(i==0 || i==6)item.set("aftOnly",true);
+        }
+        if(factory || s.osakaLoop() || s.seto())item.set("span",s.length(i));
         if(factory){
-            item.set("span",s.length(i));
             auto wheels=val::array();
             int n=0;
             for(const auto& part:gear)if(part.kind==Part::Axle || part.kind==Part::Driver)
@@ -638,11 +736,12 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         if(!i && s.category()==Group::Local){
             const auto board=headboard(s);
             double scale=s.halfWidth()/1.65;
-            auto place=[&](V p,double width,double height){
+            auto place=[&](V p,double width,double height,double slope=0.){
                 return object({{"x",val(p.x)},{"y",val(p.y*scale)},{"z",val(p.z)},
+                               {"slope",val(slope/scale)},
                                {"width",val(width*scale)},{"height",val(height)}});
             };
-            item.set("sign",object({{"destination",place(board.center,board.width,board.height)},
+            item.set("sign",object({{"destination",place(board.center,board.width,board.height,board.slope)},
                                     {"number",place(board.run,board.runWidth,board.runHeight)}}));
         }
         if(!shop && !i && windscreen(s).reach>0.){
@@ -667,11 +766,11 @@ val formation(const Spec& s,Assembly& train,Stage stage){
                 powered.set("pantograph",mesh(arm,true));
             }else powered=plain;
             item=coach;
-            // Car 2 of T1 has the standby arm. Keep a single-arm roof
-            // ready for cars 7 and 10, sharing the rest of this coach.
-            if(chuo(s) && i==1 && !arm.meshes.empty()){
+            // Car 2 on T1 and LS01 has the standby arm. Keep a single-arm
+            // roof ready for the other motor cars, sharing the saloon.
+            if((chuo(s) || ls01(s)) && i==1 && !arm.meshes.empty()){
                 powered=val::global("Object").call<val>("assign",val::object(),plain);
-                powered.set("pantograph",mesh(coachArm(s,6),true));
+                powered.set("pantograph",mesh(coachArm(s,ls01(s)?4:6),true));
             }
         }else if(!arm.meshes.empty())item.set("pantograph",mesh(arm,true));
         if(dedicated)specials.emplace(cabinKey(s,i),item);
@@ -733,6 +832,31 @@ val formation(const Spec& s,Assembly& train,Stage stage){
                 val::global("Object").call<val>("assign",car,layout.green?first:ordinary);
                 car.set("style",layout.green?0:1);
             }
+        }
+    }
+    if(s.kansai()){
+        // Two templates for the whole train. The cabin anchor list keeps
+        // each wheelchair opening and single seat in its actual location.
+        std::map<int,val> classes;
+        for(int i=0;i<count;i++){
+            auto car=cars[i];
+            const auto p=kansai::plan(i);
+            const int style=p.super()?1:0;
+            if(!classes.contains(style)){
+                auto layout=object({{"chair",mesh(kansai::chair(p.super()),true)},{"style",val(style)}});
+                if(shop){
+                    layout.set("lid",mesh(kansai::lid(p.super()),true));
+                    layout.set("hinge",kansai::hinge);
+                    layout.set("hingeHeight",kansai::hingeHeight);
+                }
+                classes.emplace(style,layout);
+            }
+            val::global("Object").call<val>("assign",car,classes.at(style));
+            car.set("span",s.length(i));
+            car.set("offset",s.carOffset(i));
+            car.set("rows",p.rows);
+            car.set("start",p.start);
+            car.set("pitch",p.pitch());
         }
     }
     if(s.set500() || s.kamome()){
@@ -839,6 +963,13 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             cars.set(i,car);
         }
     }
+    if(s.osakaLoop())for(int i=0;i<count;i++){
+        // Bodies and door leaves repeat. The distance from the leading
+        // coupler is individual to each car, including in the factory.
+        auto placed=val::global("Object").call<val>("assign",val::object(),cars[i]);
+        placed.set("offset",s.carOffset(i));
+        cars.set(i,placed);
+    }
     return cars;
 }
 val assemble(int slot) {
@@ -851,6 +982,7 @@ void movingFrames(Assembly& train,const Spec& s,int i,const Motion& run,bool one
     auto role=roleOf(s,i);
     for (auto& part:train.gear[int(role)]) train.frame(part.pose(run.position));
     for(int j=0;j<doorGroups(s,role,i);j++)train.frame({doorPosition(s,run.door,j,role,i)});
+    if(s.takasaki() && i)for(int j=0;j<4;j++)train.frame(foldingPose(s,i,j,run.door));
     if(s.mini())train.frame({stepPosition(s,i,run.door)});
     if(buffetCar(s,i))train.frame(buffetSpeed(run.speed));
     if(shop && juniorCar(s,i))

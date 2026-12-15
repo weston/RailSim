@@ -157,6 +157,7 @@ export function rollingStock(renderer, scene) {
     const window = s.name === 'Glass',
       plum = series === 'E233' && s.name === 'Carmine',
       cloth = s.name === 'Fabric' || plum,
+      osaka = cloth && series === '323',
       green = cloth && series === 'E235',
       fleck = cloth && series === 'E233',
       safflower = s.name === 'Safflower',
@@ -180,7 +181,7 @@ export function rollingStock(renderer, scene) {
     if (window) m.forceSinglePass = true;
     // The body, nose and stripes use the same coating, reflections and
     // assembly sweep. Each finish keeps its own colour and metalness.
-    const key = panel && !safflower ? 'Paint' : green ? 'lime' : fleck ? 'fleck' : s.name;
+    const key = panel && !safflower ? 'Paint' : osaka ? 'osaka' : green ? 'lime' : fleck ? 'fleck' : s.name;
     m.customProgramCacheKey = () => 'car/' + key + (steam ? '/steam' : '');
     m.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, { uLocal: cabin, uReflection: weight, uRaining: wet });
@@ -277,8 +278,25 @@ export function rollingStock(renderer, scene) {
           float mask=1.-smoothstep(.5,2.4,max(fwidth(section.x),fwidth(section.y)));
           outgoingLight*=.978+.096*sin(section.x)*cos(section.y)*mask;
           ${
-            green
+            osaka
               ? `
+          // Woven runners on alternating rows of green moquette. Use the
+          // bench's curved section as the vertical axis across base and back.
+          vec2 yarn=vec2(vRail.x,abs(vRail.y)+vRail.z-1.2)*vec2(8.1,7.4);
+          float fade=1.-smoothstep(.15,.96,max(fwidth(yarn.x),fwidth(yarn.y)));
+          yarn.x+=.51*floor(yarn.y);
+          float dye=mod(floor(yarn.x)+floor(yarn.y)*3.,5.);
+          vec2 p=fract(yarn)-.5;
+          p.x+=p.y*.31;
+          float head=length(p-vec2(-.043,.213))-.061;
+          float line=max(length(vec2(p.x-.018,p.y*1.8))-.165,abs(p.y)-.069);
+          float foot=length(vec2(abs(p.x)-.086,p.y+.116)*vec2(1.,.4))-.039;
+          float yarnMask=1.-smoothstep(-.021,.021,min(head,min(line,foot)));
+          vec3 ink=dye<1.?vec3(.046,.28,.69):dye<2.?vec3(.92,.57,.07):dye<3.?vec3(.8,.052,.047):dye<4.?vec3(.37,.62,.16):vec3(.06,.41,.315);
+          outgoingLight = mix(outgoingLight,ink*(.21+2.5*outgoingLight.g),yarnMask*fade);
+          `
+              : green
+                ? `
           vec2 cloth=vec2(vRail.x*62.,vRail.z*51.);
           vec2 bias=vec2(cloth.x+cloth.y,cloth.x-cloth.y);
           vec2 check=abs(fract(bias)-.5);
@@ -286,8 +304,8 @@ export function rollingStock(renderer, scene) {
           float dots=smoothstep(.186,.244,max(check.x,check.y));
           outgoingLight*=vec3(.93,1.05,.714)*(.92+.327*thread*(dots-.63));
           `
-              : fleck
-                ? `
+                : fleck
+                  ? `
           // Short coloured tufts woven in alternating diamond rows.
           // Sampling in coach space anchors the pattern to moving seats.
           vec2 yarn = vec2(vRail.y-.213*vRail.x, vRail.z+vRail.x*.54);
@@ -303,7 +321,7 @@ export function rollingStock(renderer, scene) {
           outgoingLight*=fold*(.786+.89*close*dye);
           outgoingLight+=vec3(.029,.033,.049)*tuft*step(.63,seed)*close;
           `
-                : ''
+                  : ''
           }
         `
             : paint) + '\n#include <opaque_fragment>',
@@ -318,7 +336,7 @@ export function rollingStock(renderer, scene) {
     const river = code === 'E8' && floor;
     const akita = code === 'E6' && floor;
     const grand = code === '100';
-    const city = code === 'E235' || code === 'E233';
+    const city = ['E235', 'E233', 'Chuo', '323'].includes(code);
     const m = base.clone();
     const offset = ['E5', 'H5'].includes(code) || (code === 'N700S' && length < 27) ? 0.255 : 0;
     if (kyushu) {

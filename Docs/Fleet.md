@@ -20,6 +20,9 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 * **Cab** puts you in the driver's seat. Drag the slider to test the speedometer from zero to the train's top speed. Try the sliding pointer on the 0 Series, the round dial on D51 and the screens on N700S. Drag the view to look around or tap **Cab** again to center the dial. The route display uses the full distance between your selected stops. Your train on the map stays where you left it.
 * **Door** opens the entrance. Tap again to close it. Most commuter and subway cars have four pairs of sliding doors on the platform side. The Ginza Line has three pairs. Each Shonan Green Car entrance has one sliding door. On the Chuo Rapid a pair of doors opens at the same spot.
 * On the [E233 Shonan](#two-floors-on-the-starter-train), **Inside** takes you into the selected car. **Green Car** jumps to the double-decker. Switch between **Downstairs** and **Upstairs** to see the same row on the other level.
+* On [D51 498](#open-the-blue-coach-windows) try **Inside → Open windows**. Slide to the last bay to look across the little table.
+* On the [Nankai Rapi:t](#pack-for-the-airport), choose **Super Seat → Open bins** and look for a suitcase with a red tag.
+* On the [285 Sunrise](#a-night-on-the-sunrise), choose **Inside → Next room** to find the bunk beds, lounge and carpet berths. Tap the moon to see the lights outside.
 * On the orange [Chuo Rapid](#turn-the-chuo-seats), tap **Green Car → Turn seats**. Can you see which rows start moving first?
 * On the **E235 Yamanote**, slide to a car, tap **Inside** and drag the slider again to travel down its aisle. Turn to look at the route screens above each door. **Outside** keeps the same car selected.
 * On **E3**, **E6** and **E8**, tap **Inside → Lower blinds**. Turn towards a window and tap **Raise blinds**. **Outside** returns to the same car. Slide from car 11 to 17 to see the other interiors.
@@ -36,7 +39,7 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 * Tap the moon for **Night lights**. Turn the train to see the glow fade as the nose hides the headlamps. The last container wagon on the EF210, EH500 and DD51 carries red reflector discs.
 * **Wheels** runs and pauses the moving parts. On streamlined trains a cutaway shows the wheels behind the outer cover.
 * On steam engines, **[Pistons](#inside-a-steam-engine)** opens the cylinders. Slide the wheel through a full turn, or tap **Play** to keep it going.
-* All 41 self-propelled passenger sets have car numbers and bilingual destination boards. Look for **横浜 / YOKOHAMA** on the outbound shuttle and **東京 / TOKYO** on the way back. On the 285 Sunrise, look above the steps between the two rows of windows. The service names and equipment codes are for the game. You can run any train on any line.
+* All 42 self-propelled passenger sets have car numbers and bilingual destination boards. Look for **横浜 / YOKOHAMA** on the outbound shuttle and **東京 / TOKYO** on the way back. On the 285 Sunrise, look above the steps between the two rows of windows. The service names and equipment codes are for the game. You can run any train on any line.
 * The viewer uses the same vehicle geometry and moving parts as a ride. It loads on demand, on a straight section of track with studio lighting, without loading a route or starting the train.
 
 | E1 Max · Stairs behind the door | D51 · Rods and driving wheels |
@@ -54,6 +57,53 @@ Open **Train shop → D51 → 3D → Pistons**. Drag the slider to **0°** and t
 **Play** turns the wheels slowly. Pinch out to see the piston rings or pinch in until you can follow the rod all the way to the second driving axle. Turn the engine around to see why the two sides move a quarter turn apart. Tap **Wheels** to put the covers back on.
 
 The [cylinder dimensions](../Art/SOURCES.md#steam-motion) differ across the fleet. On a D51, C62 or C57 the piston travels 660 mm. The other four engines have a 610 mm stroke. The simulated mechanism uses a fixed setting for steam admission. The cutaway shows the moving steel parts and omits steam flow.
+
+### Pack for the airport
+
+Choose **Train shop → 50000 Rapi:t → 3D → Inside**. Tap **Super Seat** to jump from the four seats across in car 1 to the wider three-seat rows in car 5. Try **Open bins**, then drag the slider to look for cases. The last row turns to face a porthole. **Back → Inside** starts at the other cab.
+
+| Regular · car 1 | Super Seat · car 5 |
+| --- | --- |
+| ![Pairs of seats with cream head cloths](Captures/Fleet/Rapit-regular.jpg) | ![Single and double seats under closed overhead bins](Captures/Fleet/Rapit-super.jpg) |
+| ![Raised bin doors with tagged cases](Captures/Fleet/Rapit-bins.jpg) | ![Luggage rack through the open sliding door](Captures/Fleet/Rapit-door.jpg) |
+
+The [50706 set](../Art/SOURCES.md#nankai-rapit) runs with six cars, 198 regular seats and 54 Super Seats. Car 3 leaves space for a wheelchair. Each car has one boarding door per side. Look for two diamond collectors on each of cars 2 and 5. The train still uses your Rapi:t purchase and runs at up to 120 km/h. The old workshop keeps its shorter design.
+
+### A night on the Sunrise
+
+Choose **Train shop → 285 Sunrise → 3D → Inside**. Tap **Next room** twice to reach the bunks in car 2. Drag to turn around, or slide along the bottom to jump straight to another room. Each stop keeps the camera inside the room as you turn. **Outside** takes you back to the same car.
+
+| Upstairs at dawn | At night |
+|---|---|
+| ![Single room with the river crossing outside](Captures/Fleet/285-upstairs.jpg) | ![Lights of Yokohama through the rolled glass](Captures/Fleet/285-night.jpg) |
+| **Car 4** | **Car 5** |
+| ![Sunrise Twin, a bed on either side of the alarm](Captures/Fleet/285-twin.jpg) | ![The two decks of open carpet berths](Captures/Fleet/285-nobi.jpg) |
+
+There are twelve stops in the tour. Look for the counter and six stools in car 3, a washbasin in the upstairs Single Deluxe and the low dividers at the heads of the Nobi Nobi spaces. Tap **Back → Inside** to look down from the top bunk in car 7. The bridge and city lights are still views made from the game’s own routes.
+
+The [I1 train](../Art/SOURCES.md#sunrise-express) runs as a single seven-car unit on normal rides. It has 158 places with all the folding bunks in use. The lounge adds no tickets. The train uses the existing Sunrise purchase and saved ownership. The short workshop and company designs keep their old configuration.
+
+### Open the Osaka Loop doors
+
+Choose **Train shop → City & local → 323 Series Osaka Loop → 3D → Inside**. Tap **Open doors** and listen for the two notes. Look for your starting station on the platform and the destination on the right screen. Tap **Close doors**, slide along the aisle and try a different entrance. This also works on the E235 Yamanote. Moving along the aisle brings you back from the doorway.
+
+| Eight-car 323 Series | Looking out at Tokyo |
+|---|---|
+| ![Silver 323 with orange doors and low light clusters](Captures/Fleet/323-front.jpg) | ![Open doors with bilingual signs and the seats on the platform](Captures/Fleet/323-platform.jpg) |
+
+To compare the ends, choose **Back → Inside**. Car 8 has eight places on each long bench and more standing room by the doors. Car 1 has ten per bench. Look for pink panels on car 4 and an extra folded pantograph on car 2. The full train carries up to 1,197 people including 372 seated. Its speed limit is 100 km/h. The [formation](https://2nd-train.net/formations/data/id/10471/) represents LS01. Like the other trains it can run on any unlocked link.
+
+### Open the blue coach windows
+
+Find **D51 498 SL Gunma** in **Train shop → Steam**. Open **3D** and tap **Inside** to see the blue seats in the first coach. Each group of four has its own little table. Move the slider all the way to the right to look out of the window. Tap **Open windows** and watch the latches move with the bottom pane.
+
+| Inside the 12 Series | Window open |
+|---|---|
+| ![Facing blue benches, silver racks and pale armrests on the aisle](Captures/Fleet/Gunma-tour.jpg) | ![The raised window over the little table in a group of four](Captures/Fleet/Gunma-open.jpg) |
+
+Go back **Outside**, slide along the train and tap **Door** to fold the nearest pair of blue panels. Tap **Pistons** for a look inside the engine. Compare it with D51 1, the brown-coach **D51 Degoichi**. One has a long cover on top of the boiler. The other has a separate round heater just behind the headlight.
+
+The [2017 seating plan](https://www.jreast.co.jp/takasaki/special_train/pdf/2017spring.pdf#page=2) inspired the six passenger cars. The two end cars have space for a guard and 80 travellers each. Each of the four middle cars has 88 seats. The [mountain headboard and coaches](../Art/SOURCES.md#sl-gunma) are original models. On Japan rides the end of the train has a blue gangway door and two red lights. Midori keeps the shorter four-vehicle version with a driving trailer.
 
 ### Ride the Nozomi in two classes
 
@@ -384,11 +434,11 @@ These are original interpretations adapted to one fictional line. The names belo
 | 9 | [E233 Shonan](../Art/Fleet/E233.jpg) | [E-01, ten cars and two decks](#two-floors-on-the-starter-train) in rides and four cars in the company | [JR East E233](https://www.jreast.co.jp/train/local/e233.html) |
 | 10 | [E259 Narita](../Art/Fleet/E259.jpg) | Raised airport cab, split dark gangway, stacked lights and red roof stripe | [E259 photo](https://commons.wikimedia.org/wiki/File:Series-E259_NE018.jpg) |
 | 11 | [KiHa 40 Local](../Art/Fleet/KiHa40.jpg) | Central cab door, exposed jumper hoses and low diesel motor note | [KiHa 40 photo](https://commons.wikimedia.org/wiki/File:JRE-Kiha40-1005.jpg) |
-| 12 | [285 Sunrise](../Art/Fleet/285.jpg) | Rounded cream cab, rising sun, twin lamp pairs, claret upper storey and sleeping berths | [285 photo](https://commons.wikimedia.org/wiki/File:Series285-0_I2.jpg) |
+| 12 | [285 Sunrise](../Art/Fleet/285.jpg) | Seven cars, staggered rooms, folded bedding, twin bunks and [a 12-stop tour](#a-night-on-the-sunrise) | [285 photo](https://commons.wikimedia.org/wiki/File:Series285-0_I2.jpg) |
 
 ### Expanded roster
 
-The six tabs now hold 55 trains, including the existing KiHa 40 in City & local. Numbers in the first column are stable save IDs. Click a name for a rendered preview.
+The six tabs now hold 57 trains, including the existing KiHa 40 in City & local. Numbers in the first column are stable save IDs. Click a name for a rendered preview.
 
 | ID | Shinkansen | Detail |
 | ---: | --- | --- |
@@ -419,6 +469,7 @@ The historical trains draw on the [Shinkansen design timeline](https://www.jttri
 | 24 | [C58](../Art/Fleet/C58.jpg) | 2-6-2 |
 | 25 | [8620 Class](../Art/Fleet/8620.jpg) | 2-6-0 |
 | 26 | [9600 Class](../Art/Fleet/9600.jpg) | 2-8-0 |
+| 55 | [D51 498 SL Gunma](../Art/Fleet/Gunma.jpg) | 2-8-2 · [Six blue coaches](#open-the-blue-coach-windows) |
 
 For the [steam roster](Captures/Steam.png), the numbers count leading, driving and trailing wheels. The coupled rods, crossheads and pistons follow wheel phase. Try the whistle from the cab, then watch the [D51 from outside](Captures/SteamChase.png). The boiler length control moves the cab and boarding position together. The tender shares the locomotive frame. The C11 carries its supplies on the engine. References include the [Kyoto Railway Museum roundhouse](https://www.kyotorailwaymuseum.jp/enjoying/watching/vehicle/roundhouse-platform/), [JSME historical examples](https://www.jstage.jst.go.jp/article/jsmetsd/2006/0/2006_55/_pdf#page=2) and [C11 description](https://www.kurogane-rail.jp/kurogane-doc/sl/elococ11.html).
 
@@ -432,6 +483,7 @@ The cast numbers and fittings take cues from [preserved engines at Kyoto](https:
 | 30 | [Tokyo Metro 1000 Ginza](../Art/Fleet/G1000.jpg) | Yellow three-door cars, offset escape door and twin upper lamps |
 | 31 | [Osaka Metro 400](../Art/Fleet/OM400.jpg) | Octagonal rim and four corner light arrays |
 | 54 | [E233-0 Chuo Rapid](../Art/Fleet/Chuo.jpg) | T1 · Twelve cars, twin LCDs, sliding double doors and [180 turning seats](#turn-the-chuo-seats) |
+| 56 | [323 Series Osaka Loop](../Art/Fleet/323.jpg) | LS01 · Three pairs of [sliding doors](#open-the-osaka-loop-doors) per side and an open layout in car 8 |
 
 Compare the [Chuo line photo collection](https://commons.wikimedia.org/wiki/Category:JNR_201_(Ch%C5%AB%C5%8D_Rapid_Line)), [Ginza Line](https://travel.watch.impress.co.jp/docs/news/1605748.html) and [Osaka 400 front](https://www.asahi.com/ajw/articles/14796357).
 
@@ -439,7 +491,7 @@ The [Tokyo Metro design notes](https://www.tokyometro.jp/corporate/enterprise/pa
 
 | ID | Limited express and airport | Detail |
 | ---: | --- | --- |
-| 32 | [Nankai 50000 Rapi:t](../Art/Fleet/Rapit.jpg) | Blue nose with a polished crest, portholes and stacked lamps |
+| 32 | [Nankai 50000 Rapi:t](../Art/Fleet/Rapit.jpg) | [Six cars with two seat layouts and 138 bin doors](#pack-for-the-airport) |
 | 33 | [Odakyu 70000 Romancecar GSE](../Art/Fleet/GSE.jpg) | Red observation lounge, lights between decks and a raised driving cab |
 | 34 | [Odakyu 50000 Romancecar VSE](../Art/Fleet/VSE.jpg) | White sweep, vermilion line and a low cluster of four lamps |
 | 35 | [Kintetsu 80000 Hinotori](../Art/Fleet/K80000.jpg) | Deep red shell and two rows of individual lamps |
@@ -474,7 +526,7 @@ Look along the cooling vents on the [EF210](https://kanorail.com/EF210/EF210.htm
 
 The [Seven Stars](https://railf.jp/news/2013/09/13/112000.html) locomotive has a wine-coloured body, a tapered grille, gold lamp bezels and a seven-point star. Its access doors have their own handrails and steps. The sleeping cars have different [window layouts](https://railfile.jp/kyushu/car/2013/10/77-7007.html). The [panoramic end](https://news.mynavi.jp/article/trainphoto-270/) looks into a wood-panelled lounge with curtains and two reading lamps.
 
-On the Japan routes, fly around a steam train to spot its class number on the balcony railing. The last coach takes cues from the [open observation decks of SL Yamaguchi](https://www.c571.jp/slinfo/passenger.html). The seven engines use their own coach colours and the same excursion layout. The formations are game interpretations. At night the browser game changes the passenger window lighting separately from the windscreen and lamp lenses.
+On the Japan routes, fly around the brown-coach D51 to spot its class number on the balcony railing. The last coach takes cues from the [open observation decks of SL Yamaguchi](https://www.c571.jp/slinfo/passenger.html). Seven engines share this excursion layout with different coach colours. D51 498 hauls the blue 12 Series. The formations are game interpretations. At night the browser game changes the passenger window lighting separately from the windscreen and lamp lenses.
 
 The [GSE](https://railf.jp/news/2020/03/05/003000.html) and [VSE](https://railf.jp/news/2023/12/11/050500.html) have two levels of glass at each end. From outside you can look into the lower lounge. The single wiper clears the raised driving window in the browser game.
 

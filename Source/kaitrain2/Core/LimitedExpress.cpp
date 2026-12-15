@@ -3,6 +3,7 @@
 namespace rail::express {
 namespace {
 void rapit(Model& m,const Hull& h,bool rear){
+    if(h.s.kansai()){airportFin(m,h,rear);return;}
     const Window w{1.218,2.402,3.556,.024,-.012,.118,.059};
     h.shell(m,w,Paint,Paint);
     h.visor(m,w);

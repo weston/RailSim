@@ -18,6 +18,7 @@ V desk::pivot(const Spec& s,int index){
         if(diesel)return {.732-.937,.348,2.515-2.736};
         return {.689-.937,central?-.29:.071,2.677-2.736};
     }
+    if(s.osakaLoop())return {-.25,index?.354:1.081,-.203};
     if(s.expressDesk()){
         if(s.twinLevers())return {-.27,index?.214:1.016,-.208};
         return {-.27,meterOffset(s)+.076,-.206};

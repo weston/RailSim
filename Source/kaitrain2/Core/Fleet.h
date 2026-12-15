@@ -11,7 +11,7 @@ enum class Series { E5, E6, E7, N700S, Doctor, Zero, Jet500, MaxE4, E235, E233, 
     JNR103, JNR201, JR205, Ginza, Osaka,
     Rapit, GSE, VSE, Hinotori, Shimakaze, Spacia, Laview, Skyliner, Saphir,
     SevenStars, ShikiShima, Mizukaze, EF210, EH500, DD51, M250, Bullet300, MaxE1, E956, Nozomi500, H5,
-    Kamome, Chuo, Count };
+    Kamome, Chuo, Gunma, Loop323, Count };
 enum class Finish { Jade, Blue, Ruby, Gold, Pearl, Violet, Graphite, Lime, Orange, Wine, Navy, Count };
 inline constexpr std::array<const char*,11> names{"Jade","Blue","Ruby","Gold","Pearl","Violet","Graphite","Lime","Orange","Wine","Navy"};
 inline constexpr std::array<unsigned,11> colors{0x079d99,0x126bcc,0xd81d40,0xffcf19,0xe5edf0,0x6944ad,0x293746,0x89c943,0xf05a21,0xa21e3a,0x163f80};
@@ -24,7 +24,7 @@ inline constexpr Group group(Series id){
     if(id<=Series::MaxE4 || (id>=Series::Bullet100 && id<=Series::E2) ||
        id==Series::Bullet300 || id==Series::MaxE1 || id==Series::E956 || id==Series::Nozomi500 ||
        id==Series::H5 || id==Series::Kamome)return Group::Bullet;
-    if(id>=Series::D51 && id<=Series::Consolidation)return Group::Steam;
+    if(id==Series::Gunma || (id>=Series::D51 && id<=Series::Consolidation))return Group::Steam;
     if(id==Series::E259 || (id>=Series::Rapit && id<=Series::Saphir))return Group::Express;
     if(id==Series::Sunrise || (id>=Series::SevenStars && id<=Series::Mizukaze))return Group::Luxury;
     if(id>=Series::EF210 && id<=Series::M250)return Group::Freight;
@@ -72,7 +72,7 @@ inline constexpr std::array<Profile,int(Series::Count)> fleet{{
     {"205", "JR   205",            Finish::Lime,    0xc6cbcb,0x315545,0x408572,268,4,110,20,1.44,34,37,615},
     {"G1000","1000   Ginza",       Finish::Gold,    0xf3bd19,0x8b4d32,0x9b4525,241,3,80,16,1.30,27,35,570},
     {"OM400","400   Osaka",        Finish::Lime,    0xc2cbcb,0x517323,0x47775b,320,4,95,19,1.45,32,39,665},
-    {"Rapit", "50000   Rapi:t",    Finish::Navy,    0x243b72,0xadb9c5,0x893b35,489,3,120,21,1.43,41,36,760},
+    {"Rapit", "50000   Rapi:t",    Finish::Navy,    0x243b72,0xadb9c5,0x893b35,489,3,120,21,1.425,41,36,760},
     {"GSE",  "70000   GSE",        Finish::Ruby,    0xb02924,0xe59248,0x98413d,620,4,120,21,1.45,38,38,840},
     {"VSE",  "50000   VSE",        Finish::Pearl,   0xf3f0e9,0xe55835,0xb95b32,560,4,100,19,1.40,35,39,780},
     {"K80000","80000   Hinotori",  Finish::Wine,    0x781324,0xc29649,0x763030,518,3,130,21,1.40,43,40,845},
@@ -94,7 +94,9 @@ inline constexpr std::array<Profile,int(Series::Count)> fleet{{
     {"500W", "500 Series   Nozomi",Finish::Navy,    0xd1d8e2,0x566893,0x674974,1450,4,300,25,1.61,43,51,1824},
     {"H5",   "H5   Hayabusa",      Finish::Jade,    0xe2e5ef,0x993cc3,0x524a4d,1080,3,320,25,1.65,42,52,1550},
     {"Kamome","N700S-8000   Kamome",Finish::Pearl,  0xb51525,0xad1224,0x8c722c,768,3,260,25,1.68,41,55,1600},
-    {"Chuo","E233-0   Chuo Rapid",  Finish::Orange, 0xc4cbd0,0xfb7316,0xa74538,270,4,120,20,1.48,34,40,735}
+    {"Chuo","E233-0   Chuo Rapid",  Finish::Orange, 0xc4cbd0,0xfb7316,0xa74538,270,4,120,20,1.48,34,40,735},
+    {"Gunma","D51 498   SL Gunma",   Finish::Graphite,0x114b98,0xc99450,0x1a4d82,1020,4,85,20.75,1.472,63,40,465},
+    {"323","323 Series   Osaka Loop",Finish::Orange, 0xc0c5c9,0xff5a21,0x304346,230,4,100,19.5,1.475,37,41,680}
 }};
 static_assert(fleet.size()==int(Series::Count));
 inline constexpr int fleetSize=int(fleet.size());
@@ -112,12 +114,14 @@ struct Spec {
         if(series==Series::H5)return Series::E5;
         if(series==Series::Kamome)return Series::N700S;
         if(series==Series::Chuo)return Series::E233;
+        if(series==Series::Gunma)return Series::D51;
         return series;
     }
     Group category()const{return group(series);}
     bool conventional()const{return category()!=Group::Bullet;}
     bool commuter()const{return category()==Group::Local && series!=Series::KiHa40;}
-    bool suburban()const{return bodySeries()==Series::E233 || series==Series::E235;}
+    bool osakaLoop()const{return series==Series::Loop323;}
+    bool suburban()const{return osakaLoop() || bodySeries()==Series::E233 || series==Series::E235;}
     bool metro()const{return series==Series::Ginza || series==Series::Osaka;}
     bool steam()const{return category()==Group::Steam;}
     bool freight()const{return category()==Group::Freight;}
@@ -128,7 +132,7 @@ struct Spec {
     bool loft()const{return series==Series::GSE || series==Series::VSE;}
     bool olderDesk()const{return series==Series::JNR103 || series==Series::JNR201 ||
                                  series==Series::JR205 || series==Series::KiHa40 || series==Series::DD51;}
-    bool twinLevers()const{return !conventional() || olderDesk() || (powerDesk() && series!=Series::M250) ||
+    bool twinLevers()const{return !conventional() || osakaLoop() || olderDesk() || (powerDesk() && series!=Series::M250) ||
                                  series==Series::Rapit || series==Series::Sunrise ||
                                  series==Series::Hinotori || series==Series::Shimakaze;}
     bool rotaryHandle(int index)const{
@@ -142,12 +146,15 @@ struct Spec {
     bool classic()const{return series==Series::Zero || series==Series::Bullet200;}
     bool scenic()const{return series>=Series::Rapit && series<=Series::Mizukaze && !locomotive();}
     int minNose()const{
+        if(kansai())return 307;
         if(series==Series::E956)return 1450;
         if(steam() || series==Series::DD51)return type().noseCm-60;
         return scenic()?250:conventional()?220:classic()?435:600;
     }
     int maxNose()const{
+        if(kansai())return 364;
         if(series==Series::E956)return 1750;
+        if(osakaLoop() || seto())return 260;
         if(steam() || series==Series::DD51)return type().noseCm+60;
         return scenic()?700:conventional()?420:classic()?750:1450;
     }
@@ -171,13 +178,21 @@ struct Spec {
     bool kodama()const{return series==Series::Jet500 && cars==8;}
     bool nozomi500()const{return series==Series::Nozomi500 && cars==16;}
     bool set500()const{return kodama() || nozomi500();}
+    bool seto()const{return series==Series::Sunrise && cars==7;}
+    bool kansai()const{return series==Series::Rapit && cars==6;}
+    bool takasaki()const{return series==Series::Gunma && cars==7;}
     bool mini()const{return cars==7 && (series==Series::E3 || series==Series::E6 || series==Series::E8);}
     bool rearBoarding()const{return tsubame() || set500() || (mini() && series!=Series::E8);}
+    // The Seto's single passenger entrance is well behind the raised cab.
     double door()const{
+        if(kansai())return -length()+1.271;
+        if(seto())return -length()+2.602;
         if(mini() && series==Series::E3)return -length()+4.338;
         return rearBoarding()?-length()+1.48:-nose()-1.6;
     }
     double cabRise()const{
+        if(kansai())return .016;
+        if(seto())return .28;
         if(series==Series::MaxE1)return .467;
         if(loft())return .71;
         if(series==Series::Sunrise || series==Series::Mizukaze)return .53;
@@ -193,10 +208,13 @@ struct Spec {
     }
     double rearNose()const{return rearNoseCm()*.01;}
     double roof()const{return series==Series::MaxE1?4.46:series==Series::MaxE4?4.37:3.81+cabRise();}
-    double halfWidth()const{return type().halfWidth;}
+    double halfWidth()const{return seto()?1.4675:type().halfWidth;}
     // Vehicle body, excluding the 550 mm gangway gap. The longer
     // end cars carry half a gap at their inner end.
     double length(int car=0)const{
+        if(kansai())return car==0 || car==5?21.475:19.95;
+        if(seto())return car==0 || car==6?21.395:20.75;
+        if(osakaLoop() && (car==0 || car==cars-1))return 19.57;
         if(supreme() || kamome())return car==0 || car==cars-1?27.075:24.45;
         if(hayabusa())return car==0 || car==cars-1?26.225:24.45;
         if(set500())return car==0 || car==cars-1?26.65:24.45;
@@ -211,6 +229,11 @@ struct Spec {
         if(series==Series::Rapit)return 4.59;
         if(series==Series::Skyliner || series==Series::GSE || series==Series::VSE)return 3.88;
         return conventional()?3.15:4.7;
+    }
+    // The airport express has more overhang under its visor than at
+    // the gangway. Work in the finished car's direction at both ends.
+    double truckInset(int car,bool back)const{
+        return kansai() && car!=(back?cars-1:0)?3.146:bogieInset();
     }
     double trainLength()const{return carOffset(cars-1)+length(cars-1);}
     bool operator==(const Spec&)const=default;
@@ -237,8 +260,11 @@ inline Spec ridePreset(Series id){
         // continues to rise for three more metres over the vestibule.
         case Series::H5: case Series::E5:train.noseCm=1200;train.cars=10;break;
         case Series::Bullet200: case Series::E2: case Series::E956:train.cars=10;break;
-        case Series::Jet500: case Series::MaxE4:train.cars=8;break;
-        case Series::E3: case Series::E6: case Series::E8: case Series::Doctor:train.cars=7;break;
+        case Series::Loop323: case Series::Jet500: case Series::MaxE4:train.cars=8;break;
+        case Series::Sunrise:train.noseCm=236;train.cars=7;break;
+        case Series::Rapit:train.noseCm=327;train.cars=6;break;
+        case Series::E3: case Series::E6: case Series::E8: case Series::Doctor:
+        case Series::Gunma:train.cars=7;break;
         case Series::Kamome: case Series::Bullet800:train.cars=6;break;
         default:break;
     }

@@ -155,7 +155,7 @@ export function fittingBatches(materials, keep, service = null) {
   };
 }
 
-// The two door groups follow pure translations in coach space. Append
+// Sliding doors translate and hinged leaves turn about the up axis. Append
 // them to the matching body finishes once and upload just those ranges
 // while a door moves. Shared coaches use the same leaf travel. A car
 // with a different gate layout has a distinct parts array from Wasm.
@@ -166,13 +166,17 @@ export function slidingDoors(cars, materials) {
   const packed = cars.map((car, i) => {
     const first = index + 1 + 4; // Body frame, four axles, then doors.
     index += car.parts.length + 1;
-    const n = car.entries ? 2 : (car.singleDoors?.length ?? 0) + Number(!!car.step);
+    const n = car.folding
+      ? car.folding.length * 2
+      : car.entries
+        ? 2
+        : (car.singleDoors?.length ?? 0) + Number(!!car.step);
     if (!n) return car;
     if (!shells.has(car.parts)) {
       const body = car.body.slice(),
         parts = car.parts.slice();
       for (let j = 0; j < n; j++) {
-        const drive = { index: first + j, x: 0, y: 0, ranges: [] };
+        const drive = { index: first + j, x: 0, y: 0, c: 1, s: 0, folding: !!car.folding, ranges: [] };
         drives.push(drive);
         // Keep cab door windows independent of the windscreen's
         // interior visibility and rain treatment.
@@ -192,12 +196,27 @@ export function slidingDoors(cars, materials) {
       const frame = nodes[drive.index].matrix.elements;
       const x = frame[12],
         y = frame[13];
-      if (x === drive.x && y === drive.y) continue;
+      const c = frame[0],
+        s = frame[1];
+      if (x === drive.x && y === drive.y && c === drive.c && s === drive.s) continue;
       drive.x = x;
       drive.y = y;
+      drive.c = c;
+      drive.s = s;
       for (const { motion, offset, source } of drive.ranges) {
         changed.add(motion);
         const dst = motion.data.array;
+        if (drive.folding) {
+          // Keep both panes and their reflections on the hinge. Use
+          // the original normals on every frame to avoid angular drift.
+          for (let i = 0; i < source.length; i += 8) {
+            dst[offset + i] = source[i] * c - source[i + 1] * s + x;
+            dst[offset + i + 1] = source[i] * s + source[i + 1] * c + y;
+            dst[offset + i + 3] = source[i + 3] * c - source[i + 4] * s;
+            dst[offset + i + 4] = source[i + 3] * s + source[i + 4] * c;
+          }
+          continue;
+        }
         for (let i = 0; i < source.length; i += 8) {
           dst[offset + i] = source[i] + x;
           dst[offset + i + 1] = source[i + 1] + y;

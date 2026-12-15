@@ -43,6 +43,22 @@ Mapzen. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Adminis
 
 kaitrain2 quantizes the heights, groups sea samples and estimates structure types for gameplay. Mapzen and the source agencies have no role in those estimates.
 
+## Nankai Rapi:t
+
+[Nankai’s seat maps and cabin photographs](https://www.nankai.co.jp/traffic/express/rapit.html) informed the seating plans, accessible space in car 3, overhead bins and roller racks. RailFile shows the [mountain side](https://railfile.jp/nankai/formation/2024/07/50706f.html) and [sea side](https://railfile.jp/nankai/formation/2024/07/50506f.html) of the sixth set. See also the [technical summary](https://ja.wikipedia.org/wiki/南海50000系電車) and [front three-quarter photograph](https://railf.jp/news/2022/09/25/220500.html).
+
+Original meshes and shader patterns. The game fits the wheels and collectors to its shared track and wire. The vent panels, seat cards, case locks, luggage and cab are interpretations. Some service spaces share a wall and the display opens all the overhead bins together. The windows use the same in-game stills as the Sunrise. No photographs, logos, textures or operator audio were imported.
+
+## Sunrise Express
+
+The seven-car 285 uses [JR West’s room plans](https://www.jr-odekake.net/railroad/train/sunriseseto_izumo/) and the [I1 car sequence and dimensions](https://iamreck.g2.xrea.com/ec285/shogen.html). The [car-by-car profiles](https://www.shikoku.org.uk/JR/CAR/EC285TYPE.htm), [RailFile side views](https://railfile.jp/west/series/285/) and [technical overview](https://jrrollingstock.travel.coocan.jp/intercity/285~jp.html) informed the two different window bands, the raised cab and the WDT58 and WTR242 running gear. [Sonic Rail Garden’s room photographs](https://sonicrailgarden.sakura.ne.jp/seat_285.html) informed the bedding, reading lamps, control panels, washbasin, lounge and dividers.
+
+The meshes, fabric shader, number plates and dawn motif are original. The game fits the trucks to the common game track, compresses some rooms and omits the washroom and shower interiors. It shows a single seven-car section. The two window views in the shop are stationary hemispheres rendered in kaitrain2. The bridge is from the Tokaido route and the wheel is from Tokyo–Yokohama. To reproduce them, run `node Web/window-captures.mjs` after a web build, inspect `BuildLocal/windows`, then repeat with `--write` to install the pair in `Art/Spots` and update the checksums.
+
+## Osaka Loop Line
+
+The eight-car 323 Series LS01 follows the [JR West fleet table](https://www.westjr.co.jp/company/info/issue/data/pdf/data2025_15.pdf#page=5), [2016 presentation](https://www.westjr.co.jp/press/article/items/160624_00_323.pdf), [2nd-train formation](https://2nd-train.net/formations/data/id/10471/) and [car dimensions](https://osakaloop.mi-ktt.ne.jp/sharyo/train_323/). [Travel Watch’s photographs](https://travel.watch.impress.co.jp/docs/news/1007170.html) and [Mynavi’s report](https://news.mynavi.jp/article/20160626-a016/) informed the swept lamp housings, console, door pockets, seating and handholds. The game uses 550 mm gaps between the modelled bodies. The silver panels, seat weave, Osaka ring artwork, station stand and door chimes are original work. No source image, logo file or recording is distributed.
+
 ## Chuo Rapid
 
 The twelve-car E233-0 uses the [T1 vehicle list](https://2nd-train.net/formations/data/id/2847/) and [JR East E233 guide](https://www.jreast.co.jp/train/local/e233.html). The original T1 cab, bands and seats draw on [ITRENI’s E233-0 photographs and car specifications](https://www.itreni.net/jnrkeishikipage/ec/ece233/jrece233_0.html) and [Mynavi’s Green Car tour](https://news.mynavi.jp/article/20241027-chuogreen/).
@@ -188,6 +204,12 @@ The nose shape, swept colour breaks, lamps and wheel covers on the [E6 Komachi](
 The suspension, wheels, brake discs and side fairings are original C++ geometry. The [DT33](https://kakeyama.fan.coocan.jp/parts/track/track3.htm), [TR201](https://kakeyama.fan.coocan.jp/parts/track/track4.htm), [Shinkansen bogie photographs](https://kakeyama.fan.coocan.jp/parts/track/track_tec.htm) and [Nippon Sharyo bogie exhibit](https://www.n-sharyo.co.jp/company/toyokawa/memorial_square/toyo-me-dai.htm) served as visual references. No photographs or scans from those collections ship in the game.
 
 For steam wheel centres, compare the [spoked and box wheel diagrams](https://www.over-rabbit.com/railway/live-steam/mecha/runningdevice/8524/), including the large balance weight on the second C62 driving axle. The crank bosses, openings and counterweights are modelled in `Core/Wheels.cpp` using the same pin position as the animation.
+
+## SL Gunma
+
+The 2017 Takasaki 12 Series has SuHaFu 12-161, OHa 12-369, 368, 367, 366 and SuHaFu 12-162. The six-car train in [JR East’s spring guide](https://www.jreast.co.jp/takasaki/special_train/pdf/2017spring.pdf#page=2) gives 512 places. [JR East’s excursion page](https://www.jreast.co.jp/train/fun/slgunma.html), [Kano Rail’s D51 498 views](https://www.kanorail.com/D51498/d51498page.htm), [12 Series ends](https://www.torepa21.com/html/c-pc12.htm) and [interior and side views](https://tetsudou-tabi.com/sl-takasaki/) informed the fittings, folded gangway, paired doors, window shelves and blue benches. [JNR Site](https://jnrsite.net/PC/12k/htm/12k.htm) describes the 5 and 6 roof coolers and underfloor generators. See also the [body dimensions and 1.58 m seating bays](https://ja.wikipedia.org/wiki/国鉄12系客車) and [differences between the ventilation grilles](https://www.katomodels.com/product/n/12kei_jre).
+
+The game combines features seen on different outings. The mountain and sun badge is my own design. In the game car 1 follows the tender, the washrooms face inwards by groups of three and each coach uses a 20.75 m body plus the standard gangway gap. The artwork, meshes and material layouts were made here. External images were used as references only.
 
 ## Steam motion
 

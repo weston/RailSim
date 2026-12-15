@@ -67,17 +67,20 @@ Frame track(double s,const Corridor* line){
 }
 Frame carriage(double distance,int index,const Spec& spec,double offset,const Corridor* line,bool otherTrack) {
     const int car=std::abs(index);
-    const double length=spec.length(car),bogie=length*.5-spec.bogieInset();
+    const double length=spec.length(car);
+    const double lead=spec.truckInset(car,false),tail=spec.truckInset(car,true);
+    const double bogie=(length-lead-tail)*.5;
     const double m=distance-std::copysign(spec.carOffset(car),index)-length*.5;
+    const double mid=m+(tail-lead)*.5;
     // Each bogie on a passing train follows the other railway, including
     // the reverse curves at either end of an island platform.
     auto ride=[&](double s){
         if(!otherTrack)return center(s,line);
         return track(s,line).point({0,line->trackSpacing(s),0});
     };
-    V front=ride(m+bogie),rear=ride(m-bogie);
+    V front=ride(mid+bogie),rear=ride(mid-bogie);
     Frame frame=aligned((front+rear)*.5,front-rear);
-    frame.origin=frame.point({length*.5,0,0});
+    frame.origin=frame.point({length*.5+(lead-tail)*.5,0,0});
     frame.origin.y+=offset;
     return frame;
 }

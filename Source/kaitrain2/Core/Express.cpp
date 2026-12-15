@@ -25,10 +25,30 @@ V Hull::point(double y,double z,double raise)const{
                 +.34*ease((z-2.986)/1.241)+.394*ease((z-3.05)/1.12)*ease((cheek-.69)/.95)+.083*lip;
             break;
         case Sunrise:
+            if(s.seto()){
+                const double screen=ease((z-2.709)/1.418);
+                x=.051*y*y+.521*arc(y,.843)+.776*screen+
+                  .082*screen*ease((cheek-.773)/.77)+.091*lip;
+                break;
+            }
             x=.063*y*y+.611*arc(y,.876)+.568*ease((z-2.955)/1.408)
                 +.198*ease((z-3.13)/1.13)*ease((cheek-.64)/.981)+.067*lip;
             break;
         case Rapit:{
+            if(s.kansai()){
+                // The glass is carried on a cylindrical brow. The two
+                // undercuts meet the sharp prow just below the sill.
+                const double prow=.061+.938*cheek+.716*arc(y,1.08);
+                const double stem=.129*ease(cheek/.176)*(1.-ease((z-2.113)/.294));
+                const double cut=.118*ease((cheek-.067)/.429)*(1.-ease((cheek-1.223)/.396));
+                const double waist=ease((z-1.371)/.404)*ease((2.411-z)/.637);
+                const double crown=.598+.072*y*y+1.016*arc(y,.287)+.298*ease((z-2.417)/.986);
+                const double shoulder=.893*ease((cheek-1.237)/.441);
+                const double roll=1.311*round(unit((z-3.129)/.735));
+                x=stem+cut*waist+std::lerp(prow+.061*ease((z-1.02)/.926),crown+shoulder+roll,
+                    ease((z-1.226-.103*cheek)/(1.172-.103*cheek)));
+                break;
+            }
             // Raised crest, the two hollowed-out cheeks below the glass
             // and a narrow, full-depth blade below the centre pillar.
             double fin=.181*ease(cheek/.113)*(1.-ease((z-2.369)/1.521));
@@ -86,7 +106,7 @@ V Hull::point(double y,double z,double raise)const{
     // A radiused transition to the horizontal roof, matched to the sixth
     // power cross-section of the saloon rather than a flat top patch.
     x+=.196*round(unit(1.-(roof(y)-z)/.229));
-    if(s.scenic() && length<3.81)x*=std::lerp(.591,1.,unit((length-2.5)/1.31));
+    if(s.scenic() && !s.kansai() && length<3.81)x*=std::lerp(.591,1.,unit((length-2.5)/1.31));
     return {-std::min(x,length-.101)+raise,y,z};
 }
 V Hull::normal(double y,double z)const{
@@ -210,6 +230,7 @@ void Hull::shell(Model& m,Window front,Surface skin,Surface roofMat,Window lower
     std::vector<double> stations;
     for(int i=0;i<=26;i++)stations.push_back(1.65*std::sin(pi*i/52.));
     if(id==Shimakaze)stations.push_back(.659);
+    if(s.kansai())for(double u:{.047,.098,.161,1.224,1.239,1.263,1.312,1.373,1.412,1.441})stations.push_back(u);
     for(auto window:{front,lower}){
         if(window.width==0.)continue;
         stations.push_back(window.width);
@@ -246,8 +267,17 @@ void Hull::shell(Model& m,Window front,Surface skin,Surface roofMat,Window lower
                 if(window.width==0.)continue;
                 double low=window.lower(a),high=std::min(window.upper(a),roof(a)-.061);
                 double lowB=window.lower(b),highB=std::min(window.upper(b),roof(b)-.061);
+                bool quarter=s.kansai() && std::abs(a)>=1.2239 && std::abs(b)<=1.4411;
+                if(quarter){
+                    auto edge=[](double y){
+                        const double t=unit(std::abs(std::abs(y)-1.338)/.114);
+                        return .398*std::sqrt(std::max(0.,1.-t*t*t));
+                    };
+                    low=2.848-edge(a);high=2.848+edge(a);
+                    lowB=2.848-edge(b);highB=2.848+edge(b);
+                }
                 band(skin,start,low,finish,lowB,start<1.?13:8);
-                bool glass=std::abs(b)<=window.width+.0001;
+                bool glass=quarter || std::abs(b)<=window.width+.0001;
                 Surface mat=!glass?skin:std::abs(a)<window.post?Seal:Glazing;
                 band(mat,low,high,lowB,highB,12);
                 if(glass){
@@ -289,6 +319,7 @@ void Hull::shell(Model& m,Window front,Surface skin,Surface roofMat,Window lower
             double rise=std::min(.23,(h-z)*.38);
             double a=.064,b=.812;
             if(id==E259 || id==Sunrise){a=.043;b=.755;}
+            if(s.seto()){a=.078;b=.929;rise=.092;}
             if(id==GSE || id==VSE){a=.026;b=.941;}
             if(id==Spacia){a=.045;b=.911;rise=.018;}
             if(id==Mizukaze || id==ShikiShima){a=.04;b=.901;rise=.042;}
@@ -302,12 +333,12 @@ void Hull::shell(Model& m,Window front,Surface skin,Surface roofMat,Window lower
                     double r=std::lerp(colorStart,sill(u),i/12.),s=std::lerp(colorStart,sill(u),(i+1)/12.);
                     plate(skin,side(t,x),side(t,y),side(u,s),side(u,r));
                 }
-                bool pane=j==1||j==2;
+                bool pane=!s.kansai() && (j==1||j==2);
                 for(int i=0;i<8;i++){
                     auto q=[&](double v,int step){return side(v,std::lerp(sill(v),h,step/8.));};
                     Surface end=id==Shimakaze?Paint:id==Hinotori?Seal:skin;
                     plate(pane?Glazing:end,q(t,i),q(t,i+1),q(u,i+1),q(u,i));
-                    if(j==1)for(double v:{a,b})m.beam(Seal,q(v,i),q(v,i+1),.035,.054);
+                    if(j==1 && pane)for(double v:{a,b})m.beam(Seal,q(v,i),q(v,i+1),.035,.054);
                 }
                 if(pane){
                     m.beam(Seal,side(t,sill(t)),side(u,sill(u)),.038,.052);
@@ -351,8 +382,10 @@ namespace rail {
 WiperSweep expressGlass(const Spec& s){
     switch(s.series){
         case Series::E259:return {3.146,3.863,.369,true,.466};
-        case Series::Sunrise:return {3.186,3.902,.475,true,.643};
-        case Series::Rapit:return {2.566,3.384,.449,true,.604};
+        case Series::Sunrise:return s.seto()?WiperSweep{3.027,3.653,.451,true,.622}
+                                           :WiperSweep{3.186,3.902,.475,true,.643};
+        case Series::Rapit:return s.kansai()?WiperSweep{2.468,3.244,.466,true,.636}
+                                               :WiperSweep{2.566,3.384,.449,true,.604};
         case Series::Skyliner:return {2.495,3.368,.461,true,.619};
         case Series::Saphir:return {2.482,3.662,.49,true,.632};
         case Series::Laview:return {2.161,3.221,.451,true,.627};
