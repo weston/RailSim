@@ -1468,6 +1468,17 @@ export async function showroomTest(browser, url, engine) {
     await p.locator('#rr-exhibit strong').filter({ hasText: 'unavailable' }).waitFor();
     await action('close');
     await closed();
+    // Also lose the context of a fully drawn model. Releasing it a second
+    // time on dialog close emits INVALID_OPERATION in Chromium.
+    await tap('look:N700S');
+    await ready();
+    const lost = await p.locator('#rr-exhibit canvas').evaluate((canvas) => {
+      const ext = canvas.getContext('webgl2').getExtension('WEBGL_lose_context');
+      ext?.loseContext();
+      return !!ext;
+    });
+    if (!lost) await action('close');
+    await closed();
     await tap('look:N700S');
     await ready();
     await action('close');

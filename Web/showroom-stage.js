@@ -484,8 +484,11 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
   const sun = new T.DirectionalLight(0xfff3dd, 2.336);
   const rim = new T.DirectionalLight(0xcae6ff, 1.32);
   const trash = new Set();
-  let batches;
+  let batches,
+    discarded = false;
   function discard() {
+    if (discarded) return;
+    discarded = true;
     core.showModel(-1);
     batches?.dispose();
     scene.traverse((obj) => {
@@ -498,7 +501,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
     renderer.dispose();
     // This renderer owns a short-lived canvas. Release its context even
     // when browsing the entire fleet on a low-memory phone.
-    renderer.forceContextLoss();
+    if (!gl.isContextLost()) renderer.forceContextLoss();
   }
   try {
     const data = core.showModel(index);
