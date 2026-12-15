@@ -73,7 +73,7 @@ export async function showroomTest(browser, url, engine) {
     await tap('unlimited');
     await tap('close');
     await tap('trains');
-    assert.equal(await p.locator('.rr-peek').count(), 61);
+    assert.equal(await p.locator('.rr-peek').count(), 62);
     for (const width of [320, 390, 768, 1024]) {
       await p.setViewportSize({ width, height: 700 });
       const good = await p
@@ -1105,6 +1105,34 @@ export async function showroomTest(browser, url, engine) {
     await action('rear');
     await action('tour');
     assert.match(await p.locator('.rr-caption span').textContent(), /Premium.*8/);
+    await action('close');
+    await closed();
+    await p.setViewportSize({ width: 390, height: 844 });
+    await tap('look:Yama');
+    await ready();
+    await fits(320, 568);
+    await fits(568, 320);
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'D51 200');
+    await slider.fill('190');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'C57 1');
+    await action('wheels');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'C57 1');
+    await action('tour');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Green Car · Car 1');
+    await p.setViewportSize({ width: 390, height: 844 });
+    await action('miniature');
+    await p.waitForFunction(() => !!window.frameCheck.tinyEngine);
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Museum · Car 3');
+    const d51 = (await sample()).tinyEngine;
+    assert.equal(d51.scale, 1 / 14.7);
+    await p.touchscreen.tap(d51.x, d51.y);
+    await p.waitForFunction((x) => window.frameCheck.tinyEngine.pin !== x, d51.pin);
+    await action('room');
+    await action('balcony');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Wood deck · Car 5');
+    await action('balcony');
+    await p.waitForFunction(() => window.frameCheck.balcony?.slide === -0.849);
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Open deck · Car 5');
     await action('close');
     await closed();
     await p.setViewportSize({ width: 390, height: 844 });

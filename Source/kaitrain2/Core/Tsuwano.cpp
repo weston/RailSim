@@ -105,10 +105,16 @@ void nameboard(Model& m,bool tail){
     badge(m,tail?V{-span-.021,0,1.996}:V{-.353,0,1.979},tail);
 }
 
-void decorate(Model& m,const Spec& s,double h){
-    nameboard(m,false);
-    m.box(Iron,{-.57,0,1.918},{.408,.252,.191});
-    m.tube(Paint,{-.443,0,1.414},{-.443,0,1.968},.063,10);
+void decorate(Model& m,const Spec& s,double h,bool helper){
+    if(!helper){
+        nameboard(m,false);
+        m.box(Iron,{-.57,0,1.918},{.408,.252,.191});
+        m.tube(Paint,{-.443,0,1.414},{-.443,0,1.968},.063,10);
+    }
+    if(s.tandem()){
+        d51(m,s);
+        return;
+    }
     for(int k:{-1,1}){
         shield(m,k);
         tender(m,s,k);

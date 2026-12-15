@@ -938,7 +938,8 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
           if (room.miniature) {
             // A small work lamp on the visitor side reaches under
             // the shelf and catches the edges of the driving rods.
-            downlight.position.set(room.x - 0.911, 2.404, -0.219);
+            const side = tour.turned ? -1 : 1;
+            downlight.position.set(room.x - side * 0.911, 2.404, -side * 0.219);
             downlight.intensity = dark ? 0.876 : 0.625;
           }
         } else {
@@ -1379,6 +1380,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
       // Look through either end toward the saloon and the deck stairs.
       const aftDoor =
         (!!cars[i].singleDoors || !!cars[i].deckRows) && (cars[i].aftOnly || center === doors[1]);
+      if (cars[i].coach35) return { center, reverse: center + head(i) < -10 };
       const reverse = (i === cars.length - 1 && series !== 'Stars') !== aftDoor;
       return { center, reverse };
     }

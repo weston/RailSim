@@ -43,6 +43,12 @@ Mapzen. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Adminis
 
 kaitrain2 quantizes the heights, groups sea samples and estimates structure types for gameplay. Mapzen and the source agencies have no role in those estimates.
 
+## D51 200 and C57 1
+
+The two engines recall [the 26 November 2017 excursion](https://www.trainphoto.jp/archives/73817581html). A [photographic account of both directions](https://ameblo.jp/t-furu70281ameba/entry-12913337120.html) shows D51 200 leading on the return to Shin-Yamaguchi. The [D51 200 photo collection](https://ja.wikipedia.org/wiki/国鉄D51形蒸気機関車200号機) guided the paired generators, deflectors, running plate and red number board. See also [D51 dimensions](https://ja.wikipedia.org/wiki/国鉄D51形蒸気機関車) and [Yamaguchi City’s excursion poster](https://www.city.yamaguchi.lg.jp/uploaded/attachment/18129.pdf#page=12).
+
+The game uses a 19.73 m D51 followed by C57 1, with five 35 Series coaches in reverse order. The same single set of controls drives both engines. The two chassis and exhausts use separate wheel speeds. The model in car 3 changes to a D51 for this trip. Its working parts, badge, fittings and paint are original game art. Dimensions, performance and colour details are approximations. No photos or third-party models are distributed.
+
 ## C57 1 and the 35 Series
 
 The Yamaguchi train draws on the operator’s [car-by-car seating charts and interior photographs](https://www.c571.jp/slinfo/passenger.html), JR West’s [2017 technical review](https://www.westjr.co.jp/company/action/technology/technical/pdf/40_2.pdf) and the [35-4000 series elevations and data](https://ja.wikipedia.org/wiki/JR西日本35系客車). The regular boxes use a 1.7 m pitch. Other window, door, truck and furniture locations are estimates. Compare the [observation end](https://commons.wikimedia.org/wiki/File:Orote35-4001-2017-8-1.jpg), [raised roof](https://commons.wikimedia.org/wiki/File:Suhate35-4001-2017-8-1.jpg) and [Naha coach](https://commons.wikimedia.org/wiki/File:Naha35-4001-2017-8-1.jpg).

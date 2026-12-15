@@ -241,7 +241,7 @@ void winterPlate(Model& m,double z){
 } // namespace
 
 
-void steamDetails(Model& m,const Spec& s,Model& frame){
+void steamDetails(Model& m,const Spec& s,Model& frame,bool helper){
     const auto g=steamLayout(s.series);
     const double L=s.nose(),r=g.barrel,h=2.425+r*.25;
     const bool winter=s.series==Series::C11;
@@ -367,7 +367,8 @@ void steamDetails(Model& m,const Spec& s,Model& frame){
     }
     if(!winter){
         auxiliaries(m,s,r,h);
-        if(s.yamaguchi())yama::decorate(m,s,h);
+        if(s.series==Series::Yamaguchi && !s.tandem())yama::d51(m,s);
+        if(s.yamaguchi())yama::decorate(m,s,h,helper);
         if(s.series==Series::Gunma){
             gunmaMark(m,h-.695);
             snowPlough(frame);

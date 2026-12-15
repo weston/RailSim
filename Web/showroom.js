@@ -375,10 +375,13 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         if (folding) return [center, 2.077, reverse ? Math.PI - 1.246 : 1.246, 0.038, 5.067, 4.857];
         return [center, 2.075, reverse ? Math.PI - 1.124 : 1.124, 0.032, 8.39, 7.54];
       }
+      if (selection === 'wheels' && tour?.turned && stage.carAt(view.x) === 1)
+        return [-26.115, 1.337, -1.465, 0.054, 9.5, 10.4];
       if (selection === 'wheels')
         return [model.wheelFocus, steam ? 1.337 : 0.864, -1.465, 0.054, 9.5, steam ? 10.4 : 7.69];
       const back = selection === 'rear';
       const loco = steam || model.code === 'Stars' || (freight && model.code !== 'M250');
+      if (!back && tour?.turned) return [-10.81, 2.082, -0.491, 0.097, 24.031, 24.815];
       const reach = back ? stage.rearNose : nose;
       // The VSE's raised driving position does not imply a long prow.
       const long = reach > 5.03 && model.code !== 'VSE' && !(back && loco);
@@ -691,17 +694,23 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
     }
     function updateCar() {
       const n = stage.carAt(view.x) + 1;
-      const location = tour?.miniature
-        ? n <= model.rideCars - 5
-          ? 'Engine'
-          : 'Car ' + (model.rideCars - n + 1) + ' of 5'
-        : tour?.firstNumber === 0
+      const location = tour?.turned
+        ? n <= 2
           ? n === 1
+            ? 'D51 200'
+            : 'C57 1'
+          : 'Car ' + (n - 2) + ' of 5'
+        : tour?.miniature
+          ? n <= model.rideCars - 5
             ? 'Engine'
-            : 'Car ' + (n - 1) + ' of ' + (model.rideCars - 1)
-          : tour?.firstNumber
-            ? 'Car ' + (tour.firstNumber + n - 1) + ' · ' + n + ' of ' + model.rideCars
-            : 'Car ' + n + ' of ' + model.rideCars;
+            : 'Car ' + (model.rideCars - n + 1) + ' of 5'
+          : tour?.firstNumber === 0
+            ? n === 1
+              ? 'Engine'
+              : 'Car ' + (n - 1) + ' of ' + (model.rideCars - 1)
+            : tour?.firstNumber
+              ? 'Car ' + (tour.firstNumber + n - 1) + ' · ' + n + ' of ' + model.rideCars
+              : 'Car ' + n + ' of ' + model.rideCars;
       cursor.setAttribute('aria-valuetext', location);
       cursor.parentElement.style.setProperty('--car', n - 1);
       frame.querySelector('.rr-caption span').textContent = location + ' · ' + model.speed + ' km/h';

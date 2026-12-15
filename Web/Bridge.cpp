@@ -414,7 +414,7 @@ struct Assembly {
     auto& runningGear(const Spec& s,int car){
         // The TR8012 and the 103 motor cars have their own axle radii
         // and rolling phases, different from their trailer bogies.
-        bool different=(s.kintaro() && car==1) || (s.railCargo() && !s.parcelMotor(car)) || (s.eastI() && car==2) || (s.yate70() && s.localMotor(car));
+        bool different=s.helper(car) || (s.kintaro() && car==1) || (s.railCargo() && !s.parcelMotor(car)) || (s.eastI() && car==2) || (s.yate70() && s.localMotor(car));
         return gear[different?3:int(roleOf(s,car))];
     }
     std::array<Seating,3> seats;
@@ -680,7 +680,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         }
         auto item=object({{"body",mesh(body,true)},{"parts",moving},
                           {"chairs",val(chairs)},{"width",val(s.halfWidth()/1.65)}});
-        if(s.articulated())item.set("doorPart",doorPart);
+        if(s.articulated() || s.helper(i))item.set("doorPart",doorPart);
         if(folding){
             const auto plan=takasakiPlan(s,i);
             auto entries=val::array();
@@ -740,8 +740,8 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         if(s.yamaguchi()){
             item.set("span",s.length(i));
             item.set("offset",s.carOffset(i));
-            if(s.number35(i)==5)item.set("aftOnly",true);
-            if(shop && s.number35(i)==1)item.set("balcony",mesh(yama::deckDoor(),true));
+            if(s.number35(i) && doorGroups(s,role,i)==1 && entryCenter(s,role,0,i)<-10)item.set("aftOnly",true);
+            if(shop && i==s.cars-1)item.set("balcony",mesh(yama::deckDoor(),true));
             if(s.number35(i))item.set("coach35",s.number35(i));
         }
         if(s.nanatsu()){
@@ -799,8 +799,8 @@ val formation(const Spec& s,Assembly& train,Stage stage){
                 wheels.set(n++,part.x);
             item.set("wheels",wheels);
         }
-        if(i==0&&s.steam()){
-            item.set("driverRadius",steamLayout(s.series).radius);
+        if((i==0 || s.helper(i)) && s.steam()){
+            item.set("driverRadius",steamLayout(s.helper(i)?Series::C57:s.series).radius);
             // The works lifts whole assemblies, so it keeps its normal
             // chassis nodes. Elsewhere the motion shares one rigid rig.
             if(!factory){

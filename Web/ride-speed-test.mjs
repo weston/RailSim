@@ -59,6 +59,7 @@ export async function rideSpeeds(page, engine) {
             : [
                   '103',
                   'C57',
+                  'Yama',
                   '201',
                   '205',
                   'KiHa40',
@@ -229,7 +230,7 @@ export async function rideSpeeds(page, engine) {
     function checkMotion({ cars, surfaces }, poses, code) {
       const engine = cars[0];
       const { start, end } = engine.rods;
-      if (end - start !== 20 || cars.slice(1).some((c) => c.rods))
+      if (end - start !== 20 || cars.slice(code === 'Yama' ? 2 : 1).some((c) => c.rods))
         throw Error('Incorrect steam linkage range on ' + code);
       const finishes = surfaces.map(({ name }) => new MeshStandardMaterial({ name }));
       const merge = fittingBatches(finishes, () => {});
@@ -420,7 +421,7 @@ export async function rideSpeeds(page, engine) {
                       ? 10
                       : m.code === 'Chuo'
                         ? 12
-                        : ['Gunma', '285', 'GSE'].includes(m.code)
+                        : ['Gunma', '285', 'GSE', 'Yama'].includes(m.code)
                           ? 7
                           : ['323', 'K80000', 'AE', '001', 'E261', 'Stars'].includes(m.code)
                             ? 8
@@ -511,6 +512,7 @@ export async function rideSpeeds(page, engine) {
           !momotaro &&
           m.code !== 'DD51' &&
           m.code !== 'C57' &&
+          m.code !== 'Yama' &&
           !parcel &&
           !kokuden &&
           !ginza &&
@@ -582,6 +584,7 @@ export async function rideSpeeds(page, engine) {
         !articulated &&
         m.code !== 'Gunma' &&
         m.code !== 'C57' &&
+        m.code !== 'Yama' &&
         middle.some(
           (car, i) =>
             !deck(m, i + 1) &&
@@ -1080,6 +1083,33 @@ export async function rideSpeeds(page, engine) {
           )
         )
           throw Error('Incorrect Sunrise sleeper formation, entrances or berths');
+      }
+      if (m.code === 'Yama') {
+        if (
+          m.speed !== 85 ||
+          m.rideCapacity !== 245 ||
+          cars[0].driverRadius !== 0.7 ||
+          cars[1].driverRadius !== 0.875 ||
+          cars[1].doorPart !== cars[1].rods?.end ||
+          cars[0].span !== 19.23 ||
+          cars[1].span !== 20.03 ||
+          cars[1].offset !== 19.73 ||
+          !cars[1].rods ||
+          cars[1].lamps ||
+          Math.abs(cars.at(-1).offset + cars.at(-1).span - 146.51) > 0.00001 ||
+          cars.map((c) => c.seats?.length / 4 || 0).join(',') !== '0,0,23,64,40,72,46' ||
+          cars
+            .slice(2)
+            .some(
+              (c, i) =>
+                c.coach35 !== i + 1 ||
+                c.chairs ||
+                c.balcony ||
+                c.parts.length !== 5 + (i % 2) ||
+                !!c.aftOnly !== (i === 0 || i === 2),
+            )
+        )
+          throw Error('Incorrect double-header, gates, or return-trip coach order');
       }
       if (m.code === 'C57') {
         if (
@@ -1840,7 +1870,7 @@ export async function rideSpeeds(page, engine) {
       if (display.cars.slice(1).some((c) => c.jacket) || cars.some((c) => c.jacket))
         throw Error('Detached cylinder sleeve outside the showroom');
       if (expected.family === 1) {
-        const wide = ['D51', 'Gunma', 'C62', 'C57'].includes(expected.code);
+        const wide = ['D51', 'Gunma', 'C62', 'C57', 'Yama'].includes(expected.code);
         if (!engine.jacket?.length || engine.stroke !== (wide ? 660 : 610) || engine.cylinder !== -2.063)
           throw Error('Missing cylinder sleeve or wrong stroke on ' + expected.code);
         // Both pistons and their valves live in separate translating frames.
@@ -1849,6 +1879,14 @@ export async function rideSpeeds(page, engine) {
           core.modelPose((engine.driverRadius * j * Math.PI) / 2, 0, 0).slice(),
         );
         checkMotion(display, poses, expected.code);
+        if (expected.code === 'Yama') {
+          const start = 16 * (1 + engine.parts.length);
+          checkMotion(
+            { ...display, cars: display.cars.slice(1) },
+            poses.map((p) => p.subarray(start)),
+            'C57',
+          );
+        }
         const piston = [];
         for (let j = 0; j < engine.parts.length; j++) {
           const start = 16 * (1 + j),
@@ -2389,7 +2427,7 @@ export async function rideSpeeds(page, engine) {
         (m.code === 'Gunma'
           ? 8
           : hauled
-            ? stars || m.code === 'C57'
+            ? stars || m.code === 'C57' || m.code === 'Yama'
               ? 5
               : 4
             : (articulated ? 4 : 5) + (lse ? 2 : rearPanels) + handles + Number(mini))
@@ -2560,7 +2598,7 @@ export async function rideSpeeds(page, engine) {
     stock.dispose();
     return rides;
   });
-  assert.equal(results.length, 61);
+  assert.equal(results.length, 62);
   for (const r of results) {
     assert.ok(r.peak <= r.limit + 0.001 && Math.round(r.peak) === r.limit, JSON.stringify(r));
     assert.ok(r.resumed && r.paid === 100 && r.seconds < 170, JSON.stringify(r));

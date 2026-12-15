@@ -9,6 +9,7 @@ const char* identity(Series id){
     switch(id){
         case D51:return "D51 1";
         case Gunma:return "D51 498";
+        case Yamaguchi:return "D51 200";
         case C62:return "C62 2";
         case C11:return "C11 171";
         case C57:return "C57 1";
@@ -102,12 +103,12 @@ void smokebox(Model& m,const Spec& s,double h,double r){
             m.tube(Stripe,lever,lever+V{.051,0,0},.026);
         }
     }else m.tube(Silver,{-.879,0,h-.006},{-.896,0,h-.331},.023);
-    bool red=s.series==Consolidation;
-    numberPlate(m,{-.933,0,h+.374},{1,0,0},{0,1,0},identity(s.series),s.series==C11 || s.series==Gunma?.123:.139,
+    bool red=s.series==Consolidation || s.series==Yamaguchi;
+    numberPlate(m,{-.933,0,h+.374},{1,0,0},{0,1,0},identity(s.series),s.series==C11 || s.series==Gunma || s.series==Yamaguchi?.123:.139,
                 Stripe,red?Carmine:Rubber);
     lantern(m,{-.914,0,h+r+.186},early?.184:.159,s.series==Mogul);
-    if(s.bodySeries()==D51||s.series==C62||red)lantern(m,{-1.032,-.35,h+r+.181},red?.136:.108,false);
-    if(s.series==Gunma){
+    if(s.series!=Yamaguchi && (s.bodySeries()==D51||s.series==C62||red))lantern(m,{-1.032,-.35,h+r+.181},red?.136:.108,false);
+    if(s.series==Gunma || s.series==Yamaguchi){
         // Curved hood over the main lamp, clear of the smaller backup.
         auto edge=[&](double a,double x){
             return V{x+.096*std::sin(a),.218*std::cos(a),h+r+.186+.218*std::sin(a)};
@@ -118,7 +119,7 @@ void smokebox(Model& m,const Spec& s,double h,double r){
             m.tube(Iron,edge(a,-.875),edge(b,-.875),.009,5);
         }
     }
-    if(red){
+    if(s.series==Consolidation){
         for(int k:{-1,1}){
             m.tube(Paint,{-.701,k*1.234,1.551},{-.701,k*1.234,2.408},.03,8);
             m.box(Iron,{-.681,k*1.234,2.373},{.06,.236,.113});
@@ -176,7 +177,7 @@ void stackAndDomes(Model& m,const Spec& s,double h,double r){
     shaft(Iron,base+.08,base+.142,collar*1.173,collar*1.173);
     shaft(Paint,base+.142,4.072,collar,collar*.962);
     shaft(Paint,4.068,4.18,collar*.962,collar*1.262);
-    shaft(early?Stripe:Iron,4.158,4.21,collar*1.284,collar*1.284);
+    shaft(early || s.series==Yamaguchi?Stripe:Iron,4.158,4.21,collar*1.284,collar*1.284);
     shaft(Paint,4.204,4.242,collar*1.239,collar*1.125);
     shaft(Rubber,4.241,4.238,collar*1.124,collar*.842);
     shaft(Iron,4.238,3.978,collar*.842,collar*.806);
@@ -190,7 +191,7 @@ void stackAndDomes(Model& m,const Spec& s,double h,double r){
                 m.tube(Iron,p,p+V{0,side*.024,0},.012,5);
             }
         }
-    }else if(s.series==Gunma){
+    }else if(s.series==Gunma || s.series==Yamaguchi){
         // On the standard D51, the heater sits transversely ahead of
         // the stack. Leave clear daylight up to the separate sand dome.
         const V heater{-1.565,0,h+r+.086};
@@ -357,7 +358,7 @@ void steamBoiler(Model& m,const Spec& s){
     const double r=steamLayout(s.series).barrel,h=2.425+r*.25;
     smokebox(m,s,h,r);
     stackAndDomes(m,s,h,r);
-    if(!s.yamaguchi())for(int side:{-1,1})deflectors(m,s.series,side);
+    if(!s.yamaguchi() && s.series!=Yamaguchi)for(int side:{-1,1})deflectors(m,s.series,side);
     if(s.series==Series::C58)parade(m);
 }
 namespace {
@@ -497,7 +498,7 @@ void frameWindow(Model& m,const Spec& s,int k){
     for(double off:{.756,1.365})
         m.box(trim,{-L-.037,k*off,3.247},{.103,.052,.897});
     numberPlate(m,{-L-.489,y+k*.012,2.02},{0,double(k),0},{-double(k),0,0},
-                identity(s.series),s.series==Series::C11?.111:.126);
+                identity(s.series),s.series==Series::C11?.111:.126,Stripe,s.series==Series::Yamaguchi?Carmine:Rubber);
     m.box(Iron,{-L-.49,y,1.69},{.369,.024,.105});
     for(double z:{1.672,1.706})m.box(Stripe,{-L-.49,y+k*.018,z},{.316,.013,.009});
 }

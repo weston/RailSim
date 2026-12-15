@@ -132,7 +132,9 @@ inline double localEntry(const Spec& s,Car role,int i,int car=1){
 inline double entryCenter(const Spec& s,Car role,int i,int car=1){
     if(s.yamaguchi()){
         if(role==Car::Lead)return s.door();
-        int n=role==Car::Tail?1:s.number35(car);
+        if(s.helper(car) && role==Car::Coach)return preset(Series::C57).door();
+        int n=role==Car::Tail?s.number35(s.cars-1):s.number35(car);
+        if(s.tandem())return n==5?-1.189:n==3?-19.853:(!i?-19.881:-.919);
         if(n==5)return -19.611;
         if(n==3)return -.947;
         return i?-19.881:-.919;
@@ -411,8 +413,9 @@ inline V doorPosition(const Spec& s,double fraction,int group=0,Car role=Car::Le
     }
     if(s.hauledGoods() || s.railCargo())return {s.door()-.796*t,.112*std::min(t*7.,1.),0.};
     if(s.yamaguchi() && role!=Car::Lead){
-        const bool wide=role==Car::Coach && s.number35(car)==5;
-        return {(group || wide?1.:-1.)*(wide?1.087:.876)*t*t*(3.-2.*t),0,0};
+        if(s.helper(car) && role==Car::Coach)return {preset(Series::C57).door()-1.33*t,.103*std::min(t*7.,1.),0};
+        const bool wide=(role==Car::Tail?s.number35(s.cars-1):s.number35(car))==5;
+        return {((group || wide)!=s.tandem()?1.:-1.)*(wide?1.087:.876)*t*t*(3.-2.*t),0,0};
     }
     if(s.locomotive() && (!s.nanatsu() || role==Car::Lead))return {s.door()-1.33*t,.103*std::min(t*7.,1.),0};
     // Unseat a flush single door before sliding it outside the fluted

@@ -340,7 +340,8 @@ export async function createScene(canvas, core, catalog, progress, initial) {
     const oneWay = !!latest.shift;
     const scenicService = slot === 1 && !!latest.shift?.scenery?.meet;
     const e233 = entry.code === 'E233' || entry.code === 'Chuo';
-    let wiper, steam, sign;
+    let wiper, sign;
+    const steam = [];
     const group = new T.Group(),
       nodes = [],
       coaches = [],
@@ -484,7 +485,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       if (windows) body.add(windows);
       if (car.recliner) recliners(batches, car, carIndex, body, core)(0);
       detail.fit(car, body, carIndex)?.(core.turnSeats(0));
-      if (car.driverRadius) steam = exhaust(body, car.driverRadius, sun, local);
+      if (car.driverRadius) steam.push(exhaust(body, car.driverRadius, sun, local));
       if (car.sign) sign = car.sign;
       if (car.wiper) wiper = installWiper(body, car, materials);
       stock.contact(body, car.span ?? length);
@@ -628,7 +629,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
           !(['E001', '87'].includes(entry.code) && coaches.length === 10)
         )
           riders.load(coaches, seats.cars);
-        steam?.(time, frames, shift);
+        for (const stack of steam) stack(time, frames, shift);
       },
       dispose() {
         chairsLOD?.dispose();

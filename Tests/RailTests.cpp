@@ -278,21 +278,24 @@ static void checkGangways(){
         for(Car role:{Car::Lead,Car::Coach,Car::Tail}){
             if(s.locomotive() && role==Car::Lead)continue;
             if(s.cars==2 && role==Car::Coach)continue;
-            const auto shell=buildCar(s,role,{.oneWay=true});
+            // Check a closed saloon clear of the two open decks and any helper.
+            const int coach=s.yamaguchi()?s.cars-3:1;
+            const double width=s.yamaguchi()?yama::half:s.halfWidth();
+            const auto shell=buildCar(s,role,{.oneWay=true,.carIndex=coach});
             // The LSE cab and air conditioners sit above the gangway roof.
             double h=s.lse()?lse::arch:shellHeight(s,role);
             for(bool front:{true,false}){
                 if((front && role==Car::Lead) || (!front && role==Car::Tail))continue;
-                double end=front?0:-s.length(role==Car::Coach?1:0);
+                double end=front?0:-s.length(role==Car::Coach?coach:0);
                 auto through=[&](double y,double z){
                     return obstruction(s,shell,{end-.107,y,z},{end+.107,y,z})==Count;
                 };
                 // A high camera used to see through the shoulders. Neither
                 // the inner lining nor the outside rubber may seal the aisle.
                 for(int side:{-1,1}){
-                    assert(!through(side*s.halfWidth()*.965,2.19));
+                    assert(!through(side*width*.965,2.19));
                     // The VSE's barrel vault curves lower at the shoulders.
-                    assert(!through(side*s.halfWidth()*.851,h-(s.vse()?.461:.303)));
+                    assert(!through(side*width*.851,h-(s.vse()?.461:.303)));
                     assert(!through(side*.119,h-.127));
                     if(!s.locomotive() && !s.splitLevel())
                         assert(through(side*.291,2.17));

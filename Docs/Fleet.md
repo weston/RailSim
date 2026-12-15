@@ -25,6 +25,7 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 * **Door** opens the entrance. Tap again to close it. Most commuter and subway cars have four pairs of sliding doors on the platform side. The Ginza Line has three pairs. Each Shonan Green Car entrance has one sliding door. On the Chuo Rapid a pair of doors opens at the same spot.
 * On the [E233 Shonan](#two-floors-on-the-starter-train), **Inside** takes you into the selected car. **Green Car** jumps to the double-decker. Switch between **Downstairs** and **Upstairs** to see the same row on the other level.
 * On [D51 498](#open-the-blue-coach-windows) try **Inside → Open windows**. Slide to the last bay to look across the little table.
+* Choose [D51 200](#drive-two-steam-engines-together) to drive **two** steam locomotives. In **3D**, drag to the second engine and press **Wheels** to see the C57 working.
 * On [C57 1](#run-the-little-steam-engine) try **Model**. Tap the little engine in the museum car to make its wheels turn.
 * On the [Odakyu GSE](#two-views-from-the-front), try **Front row → Ladder** to see how the driver gets upstairs.
 * On the white [Odakyu VSE](#turn-the-observation-seats), try **Front row → Turn seats**. Then tap **Outside → Café** to see where the tea comes from.
@@ -96,6 +97,16 @@ Try **Inside** and **Next room** for ten stops across the train. The car numbers
 | ![Wine red single and paired seats](Captures/Fleet/C57-premium.jpg) | ![Track curving away under the open deck](Captures/Fleet/C57-deck.jpg) |
 
 The [SL Yamaguchi formation](../Art/SOURCES.md#c57-1-and-the-35-series) is modelled on a Tsuwano-bound trip. Its 20.28 m engine and five 21.3 m coaches carry 245 passengers. The raised roof and wider door belong to car 5, right behind the tender. Cars 4, 3 and 2 have 72, 40 and 64 places, and car 1 has 23 reserved seats plus the observation lounge. The exhibition, running model and open deck visit are shop features. The Japan game uses the C57’s 100 km/h class speed for play.
+
+### Drive two steam engines together
+
+Look for **D51 200 Yamaguchi** in the steam collection. Pick any unlocked track. One throttle drives both engines. Try **Outside** or **Fly** and zoom out to see how their big wheels turn at different speeds.
+
+| D51 200 and C57 1 | Car 3 · Working miniature |
+|---|---|
+| ![Two steam engines at the head of five coaches](Captures/Fleet/Yama-pair.jpg) | ![The D51 on the display track inside the museum car](Captures/Fleet/Yama-shelf.jpg) |
+
+This [2017 return trip](../Art/SOURCES.md#d51-200-and-c57-1) reverses the same five coaches as the C57 excursion. Choose **Inside** and you’ll find the red seats of car 1 nearest the locomotives. Try **Deck → Step out** from car 5, or **Model** to spin the wheels of the little D51. **Pistons** cuts away the leading engine’s cylinder.
 
 ### Inside a diesel engine
 
@@ -765,7 +776,7 @@ These are original interpretations adapted to one fictional line. The names belo
 
 ### Expanded roster
 
-The six tabs now hold 61 trains, including the existing KiHa 40 in City & local. Numbers in the first column are stable save IDs. Click a name for a rendered preview.
+The six tabs now hold 62 trains, including the existing KiHa 40 in City & local. Numbers in the first column are stable save IDs. Click a name for a rendered preview.
 
 | ID | Shinkansen | Detail |
 | ---: | --- | --- |
@@ -798,6 +809,7 @@ The historical trains draw on the [Shinkansen design timeline](https://www.jttri
 | 25 | [8620 Class](../Art/Fleet/8620.jpg) | 2-6-0 |
 | 26 | [9600 Class](../Art/Fleet/9600.jpg) | 2-8-0 |
 | 55 | [D51 498 SL Gunma](../Art/Fleet/Gunma.jpg) | 2-8-2 · [Six blue coaches](#open-the-blue-coach-windows) |
+| 61 | [D51 200 Yamaguchi](../Art/Fleet/Yama.jpg) | 2-8-2 + 4-6-2 · [Double-header with C57 1](#drive-two-steam-engines-together) |
 
 For the [steam roster](Captures/Steam.png), the numbers count leading, driving and trailing wheels. The coupled rods, crossheads and pistons follow wheel phase. Try the whistle from the cab, then watch the [D51 from outside](Captures/SteamChase.png). The boiler length control moves the cab and boarding position together. The tender shares the locomotive frame. The C11 carries its supplies on the engine. References include the [Kyoto Railway Museum roundhouse](https://www.kyotorailwaymuseum.jp/enjoying/watching/vehicle/roundhouse-platform/), [JSME historical examples](https://www.jstage.jst.go.jp/article/jsmetsd/2006/0/2006_55/_pdf#page=2) and [C11 description](https://www.kurogane-rail.jp/kurogane-doc/sl/elococ11.html).
 

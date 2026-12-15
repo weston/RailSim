@@ -25,5 +25,6 @@ Model coach(const Spec&,int car,Seating*,Model* trucks,Doors*,bool separateInter
 void trim(Model&,Plan,Seating*,bool separateInterior);
 Model deckDoor();
 void nameboard(Model&,bool tail);
-void decorate(Model&,const Spec&,double height);
+void decorate(Model&,const Spec&,double height,bool helper);
+void d51(Model&,const Spec&);
 }

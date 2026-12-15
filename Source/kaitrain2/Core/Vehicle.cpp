@@ -1540,6 +1540,25 @@ Model buildCar(Spec spec,Car role,CarBuild options){
         for(int j:{0,2})truckFrame(trucks?*trucks:coach,spec,role,(gear[j]+gear[j+1])*.5,bogiePitch(spec)*.5,car);
         return coach;
     }
+    if(role==Car::Coach && spec.helper(carIndex)){
+        const auto helper=ridePreset(Series::C57);
+        // The second locomotive has its own rotating gear and firebox.
+        // Only the first headlamp lights the way down the track.
+        auto m=buildSteam(helper,false,trucks,cylinderCover,true);
+        m.lamps.clear();
+        Model unlit;
+        for(auto id:{Light,RedLight}){
+            if(m.meshes.contains(id)){
+                unlit.meshes[id==Light?CabMist:Carmine]=std::move(m.meshes[id]);
+                m.meshes.erase(id);
+            }
+        }
+        m.mount(unlit,{});
+        auto door=buildDoor(helper);
+        if(doors)(*doors)[0]=std::move(door);
+        else m.mount(door,{doorPosition(helper,0)});
+        return m;
+    }
     if(spec.yamaguchi()){
         int car=role==Car::Tail?spec.cars-1:carIndex;
         return yama::coach(spec,car,seats,trucks,doors,separateInterior);

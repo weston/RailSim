@@ -5,9 +5,14 @@ import { roomList, roomTour } from './rooms.js';
 // In the Tsuwano direction the ordinary observation coach runs beside
 // the tender. Read the painted carriage numbers in descending order.
 export function yamaguchiTour(cars) {
-  const { rooms, stop } = roomList(cars);
+  const { rooms, stop: place } = roomList(cars);
   const { PI } = Math;
   const first = cars.length - 5;
+  const turned = cars[first].coach35 === 1;
+  function stop(car, title, d, h, side, yaw, tilt, details) {
+    if (!turned) place(car, title, d, h, side, yaw, tilt, details);
+    else place(first + 4 - (car - first), title, 20.8 - d, h, -side, yaw - PI, tilt, details);
+  }
   stop(first, 'Wood saloon', 3.656, 2.427, 0, PI - 0.069, -0.147);
   stop(first, 'Window table', 6.269, 2.314, 0.149, PI - 0.988, -0.263);
   stop(first + 1, 'Blue saloon', 17.451, 2.441, 0.029, 0.052, -0.146);
@@ -17,10 +22,15 @@ export function yamaguchiTour(cars) {
   stop(first + 3, 'Table for four', 9.649, 2.358, 0.253, 1.657, -0.329);
   stop(first + 4, 'Green Car', 5.77, 2.5, -0.294, Math.PI - 0.009, -0.126);
   stop(first + 4, 'Box seats', 4.84, 2.422, -0.392, -1.29, -0.206);
-  stop(first + 4, 'Observation', 15.517, 2.502, 0.035, PI - 0.031, -0.126, { deck: true });
+  stop(first + 4, 'Observation', 15.517, 2.502, 0.035, PI - 0.031, -0.126, { deck: !turned });
+  if (turned) {
+    place(first + 4, 'Wood deck', 15.517, 2.516, 0.012, PI - 0.026, -0.133, { deck: true });
+    rooms.sort((a, b) => a.car - b.car);
+  }
   for (const r of rooms) r.number = cars[r.car].coach35;
   return roomTour('SL Yamaguchi', rooms, {
     balcony: true,
+    turned,
     miniature: true,
     startCar: first,
     stopAt: 'deck',
@@ -52,6 +62,12 @@ export function workbench(cars, coaches, nodes, jacket, build, trash) {
   parent.name = 'Museum locomotive';
   parent.position.set(-15.479 + cars[0].span / 29.4, 0.924, 1.99);
   parent.scale.setScalar(1 / 14.7);
+  const turned = cars.at(-1).coach35 === 5;
+  if (turned) {
+    parent.position.x = -20.8 - parent.position.x;
+    parent.position.y *= -1;
+    parent.rotation.z = Math.PI;
+  }
   stand.add(parent);
   const lead = coaches[0].body;
   const caseBox = new T.Box3(new T.Vector3(-16.437, 0.64, 1.879), new T.Vector3(-14.514, 1.186, 2.392));
@@ -97,6 +113,12 @@ export function workbench(cars, coaches, nodes, jacket, build, trash) {
     hit(ray) {
       if (!parent.visible) return false;
       local.copy(ray).applyMatrix4(inverse.copy(stand.matrixWorld).invert());
+      if (turned) {
+        local.origin.x = -20.8 - local.origin.x;
+        local.origin.y *= -1;
+        local.direction.x *= -1;
+        local.direction.y *= -1;
+      }
       return local.intersectsBox(caseBox);
     },
   };

@@ -8,6 +8,7 @@ double radiusRodLength(double pin,double radius){
 }
 }
 std::vector<Mechanism> mechanism(const Spec& s,Car role,int car){
+    if(role==Car::Coach && s.helper(car))return mechanism(ridePreset(Series::C57),Car::Lead,0);
     std::vector<Mechanism> list;
     const bool wagon=s.freight() && role!=Car::Lead && !(s.series==Series::M250 && role==Car::Tail);
     const bool plain=(wagon && !(s.kintaro() && car==1 && role==Car::Coach)) || s.steam() || s.series==Series::JNR103 || s.series==Series::KiHa40 || s.series==Series::DD51;
@@ -208,7 +209,7 @@ void coal(Model& m,double x,double span,double z){
     }
 }
 }
-Model buildSteam(const Spec& s,bool movingHandle,Model* chassis,Model* cover){
+Model buildSteam(const Spec& s,bool movingHandle,Model* chassis,Model* cover,bool helper){
     Model m;
     // Leave the frame-mounted cylinders and guide bars with the rods
     // when the works crane lifts the boiler and cab.
@@ -224,8 +225,10 @@ Model buildSteam(const Spec& s,bool movingHandle,Model* chassis,Model* cover){
     steamCylinders(frame,g,cover);
     for(int k:{-1,1}){
         double y=w*k;
-        m.box(Paint,{-L*.5-.195,k*1.073,1.724},{L-.529,.643,.118});
-        m.box(Silver,{-L*.5-.241,k*1.398,1.732},{L-.647,.019,.052});
+        if(s.series!=Series::Yamaguchi){
+            m.box(Paint,{-L*.5-.195,k*1.073,1.724},{L-.529,.643,.118});
+            m.box(Silver,{-L*.5-.241,k*1.398,1.732},{L-.647,.019,.052});
+        }
         m.tube(Iron,{-1.35,k*(r+.077),h+.147},{-L,k*(r+.077),h+.147},.03);
         for(double x=1.57;x<L;x+=.66)m.tube(Silver,{-x,k*r,h+.147},{-x,k*(r+.11),h+.147},.018,7);
         for(int j=0;j<3;j++)m.tube(j==2?Stripe:Iron,{-2.17,k*(r+.051),1.95+j*.097},{-L,k*(r+.051),1.95+j*.097},.036);
@@ -262,11 +265,11 @@ Model buildSteam(const Spec& s,bool movingHandle,Model* chassis,Model* cover){
     m.box(Paint,{mid,0,1.672},{span,2.65,1.489});
     for(int k:{-1,1}){
         m.box(Paint,{mid,1.302*k,2.604},{span,.097,.544});
-        m.box(Stripe,{mid,k*1.359,1.89},{span,.018,.036});
+        if(s.series!=Series::Yamaguchi)m.box(Stripe,{mid,k*1.359,1.89},{span,.018,.036});
         for(double x=.12;x<span;x+=.224)m.tube(Alloy,{-start-x,k*1.318,1.252},{-start-x,k*1.341,1.252},.018,6);
     }
     if(tank)coal(m,mid,span,2.718);
-    steamDetails(m,s,frame);
+    steamDetails(m,s,frame,helper);
     steamCab(m,s,frame);
     backplate(m,s);
     if(!movingHandle)m.mount(regulator(),regulatorPose(s,Motion{}));

@@ -5,6 +5,7 @@
 namespace rail::yama {
 namespace {
 constexpr V up={0,0,1};
+constexpr Frame reverse={{-span,0,0},{-1,0,0},{0,-1,0}};
 constexpr double belt=1.826,skin=1.384,inside=1.29,lintel=3.19;
 struct Wall {
     Model& m;
@@ -43,10 +44,10 @@ struct Wall {
                p(d+width*.5-.04,sill+.039,1.353),p(d+width*.5-.04,head-.039,1.353),
                p(d-width*.5+.04,head-.039,1.353));
     }
-    void door(double d,int group,Doors* moving)const{
+    void door(double d,int group,Doors* moving,int openSide)const{
         const double w=plan.wood()?1.047:.84;
         const double pane=w-.188,low=2.039,high=2.793,z=(low+high)*.5;
-        Model& leaf=k>0 && moving?(*moving)[group]:m;
+        Model& leaf=k==openSide && moving?(*moving)[group]:m;
         auto fill=[&](double l,double h){
             leaf.box(Body,p(d,(l+h)*.5,1.348),{w,.032,h-l});
             leaf.box(CherryWood,p(d,(l+h)*.5,1.326),{w,.014,h-l});
@@ -81,7 +82,7 @@ struct Wall {
     }
 };
 
-void side(Model& m,const Spec& train,int car,Plan plan,int k,Doors* doors){
+void side(Model& m,const Spec& train,int car,Plan plan,int k,Doors* doors,int openSide){
     const double a=plan.front(),b=plan.rear();
     Wall w{m,plan,k};
     // Long upper and lower courses outside a continuous vestibule
@@ -127,7 +128,7 @@ void side(Model& m,const Spec& train,int car,Plan plan,int k,Doors* doors){
         double d=-entryCenter(train,type,j,car),r=plan.wood()?.5235:.42;
         if(d-r-last>4.)windows(last,d-r);
         else w.panel(last,d-r,floor,lintel);
-        w.door(d,j,doors);
+        w.door(d,j,doors,openSide);
         last=d+r;
     }
     if(b-last>4.)windows(last,b);
@@ -236,7 +237,7 @@ void roof(Model& m,Plan plan){
     }
 }
 
-void endWall(Model& m,Plan plan,int sign,bool separate){
+void endWall(Model& m,Plan plan,int sign,bool separate,bool turned){
     const double d=sign>0?plan.front():plan.rear();
     const bool view=sign>0?plan.wood():plan.green();
     auto p=[&](double y,double z,double t=0.){return V{-d+sign*t,y,z};};
@@ -266,8 +267,8 @@ void endWall(Model& m,Plan plan,int sign,bool separate){
         }
     }
     if(!view)m.box(Seal,p(0,2.021,.119),{.015,.934,1.73});
-    if(view && plan.green()){
-        if(!separate)m.mount(deckDoor(),{});
+    if(view && plan.green()!=turned){
+        if(!separate)m.mount(deckDoor(),turned?reverse:Frame{});
         return;
     }
     for(double k:{-1.,1.})m.box(CherryWood,p(k*.385,2.077),{.077,.096,1.938});
@@ -278,9 +279,9 @@ void endWall(Model& m,Plan plan,int sign,bool separate){
     m.box(Stripe,p(.362,1.966,-.061),{.026,.03,.242});
 }
 
-void deck(Model& m,bool tail){
-    double sign=tail?-1:1;
-    auto p=[&](double d,double y,double z){return V{(tail?-span:0.)-d*sign,y,z};};
+void deck(Model& m,bool green,bool tail){
+    double sign=green?-1:1;
+    auto p=[&](double d,double y,double z){return V{(green?-span:0.)-d*sign,y,z};};
     for(int j=0;j<15;j++){
         m.box(Timber,p(.086+.1*j,0,1.149),{.097,2.693,.025});
     }
@@ -309,7 +310,11 @@ void deck(Model& m,bool tail){
         m.box(Body,p(.069,0,z),{.024,2.692,.026});
         for(double k:{-1.,1.})m.box(Body,p(.776,k*1.341,z),{1.378,.024,.026});
     }
-    if(tail)nameboard(m,true);
+    if(tail){
+        Model mark;
+        nameboard(mark,true);
+        m.mount(mark,green?Frame{}:reverse);
+    }
 }
 
 void underframe(Model& m,Model& trucks,const Spec& s,int car,Plan plan){
@@ -398,15 +403,42 @@ Model deckDoor(){
 
 Model coach(const Spec& s,int car,Seating* seats,Model* trucks,Doors* doors,bool separateInterior){
     Plan plan{s.number35(car)};
-    Model m;
+    // Same train on the return trip. Use the original floor plans in
+    // reverse and change the platform side before separating the doors.
+    const bool turned=s.tandem();
+    const auto outbound=ridePreset(Series::C57);
+    const int slot=6-plan.no;
+    Model m,bogies;
     for(int k:{-1,1}){
-        side(m,s,car,plan,k,doors);
-        endWall(m,plan,k,separateInterior);
+        side(m,outbound,slot,plan,k,doors,turned?-1:1);
+        endWall(m,plan,k,separateInterior,turned);
     }
-    if(plan.wood() || plan.green())deck(m,plan.green());
+    if(plan.wood() || plan.green())deck(m,plan.green(),car==s.cars-1);
     roof(m,plan);
-    underframe(m,trucks?*trucks:m,s,car,plan);
+    underframe(m,trucks?bogies:m,outbound,slot,plan);
     trim(m,plan,seats,separateInterior);
+    if(trucks)*trucks=std::move(bogies);
+    if(turned){
+        auto rotate=[](Model& piece){
+            for(auto& [surface,mesh]:piece.meshes)for(auto& v:mesh.vertices){
+                v.x=-float(span)-v.x;
+                v.y=-v.y;
+                v.nx=-v.nx;
+                v.ny=-v.ny;
+            }
+            for(auto& lamp:piece.lamps){
+                lamp.center=reverse.point(lamp.center);
+                lamp.normal=lamp.normal*-1.;
+            }
+        };
+        rotate(m);
+        if(trucks)rotate(*trucks);
+        if(doors)for(auto& leaf:*doors)rotate(leaf);
+        if(seats)for(auto& seat:*seats){
+            seat.position=reverse.point(seat.position);
+            seat.facing=seat.facing>.5?0:pi;
+        }
+    }
     return m;
 }
 }
