@@ -10,6 +10,13 @@ struct Saloon {
 inline constexpr double rearLanding=2.1,rearDoorWidth=1.24;
 // Behind the driving seat, immediately ahead of the first platform door.
 inline constexpr double cabPartition=.783;
+// The 4600 trailer has to line up with platform gates for the shorter
+// train that shares the track. Its fourth doorway sits closer to the third.
+inline bool yamanote(const Spec& s){return s.series==Series::E235 && s.cars==11;}
+inline bool offsetTrailer(const Spec& s,int car){return yamanote(s) && car==9;}
+inline bool standbyArm(const Spec& s,int car){
+    return s.suburban() && (!yamanote(s) || car==5);
+}
 // Full-length J70 and V9 formations. The shorter workshop consists use
 // their original saloon and door layout, including in existing saves.
 inline bool yamabiko(const Spec& s){return s.series==Series::E2 && s.cars==10;}

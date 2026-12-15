@@ -3,7 +3,7 @@
 #include <algorithm>
 namespace rail {
 namespace {
-// Look back along long Shinkansen sets. Keep the nose and the receding
+// Look back along longer trains. Keep the nose and the receding
 // coaches in frame on narrow phones, including during the portal blend.
 double flyAim(const Corridor* line,const Spec& train){
     return line && line->outing && train.cars>4?33.:11.;

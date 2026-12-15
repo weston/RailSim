@@ -138,9 +138,10 @@ export function rollingStock(renderer, scene) {
     };
     return m;
   }
-  function finish(s, steam = false) {
+  function finish(s, steam = false, series = '') {
     const window = s.name === 'Glass',
       cloth = s.name === 'Fabric',
+      green = cloth && series === 'E235',
       panel = s.name === 'Paint' || s.name === 'Ribbon' || s.name === 'Body';
     const coating = window ? 0.91 : cloth ? 0 : s.name === 'Zinc' ? 0.13 : steam ? 0.28 : 0.64;
     const m = new T.MeshPhysicalMaterial({
@@ -161,7 +162,7 @@ export function rollingStock(renderer, scene) {
     if (window) m.forceSinglePass = true;
     // The body, nose and stripes use the same coating, reflections and
     // assembly sweep. Each finish keeps its own colour and metalness.
-    const key = panel ? 'Paint' : s.name;
+    const key = panel ? 'Paint' : green ? 'lime' : s.name;
     m.customProgramCacheKey = () => 'car/' + key + (steam ? '/steam' : '');
     m.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, { uLocal: cabin, uReflection: weight, uRaining: wet });
@@ -211,7 +212,10 @@ export function rollingStock(renderer, scene) {
             ? `
           outgoingLight=mix(outgoingLight*.26,reflection*vec3(.285,.439,.468),(.32+.52*edge)*film);
           diffuseColor.a=clamp(.789+edge*.177,.79,.98);
-          if(uLamps>0. && vPane.x<0.) {
+          if(vPane.x < -2.5) {
+            outgoingLight=mix(outgoingLight,vec3(.482,.526,.511),.75);
+            diffuseColor.a=.38;
+          } else if(uLamps>0. && vPane.x<0.) {
             vec3 temp=mix(vec3(.77,.91,1.),vec3(1.,.636,.312),-vPane.x-1.);
             float glow=uLamps*(1.-.72*edge);
             float ceiling=smoothstep(.24,1.,vPane.y);
@@ -237,6 +241,18 @@ export function rollingStock(renderer, scene) {
           vec2 section=(vRail.xz+vec2(vRail.y*.31,vRail.y))*885.;
           float mask=1.-smoothstep(.5,2.4,max(fwidth(section.x),fwidth(section.y)));
           outgoingLight*=.978+.096*sin(section.x)*cos(section.y)*mask;
+          ${
+            green
+              ? `
+          vec2 cloth=vec2(vRail.x*62.,vRail.z*51.);
+          vec2 bias=vec2(cloth.x+cloth.y,cloth.x-cloth.y);
+          vec2 check=abs(fract(bias)-.5);
+          float thread=1.-smoothstep(.11,.79,max(fwidth(cloth.x),fwidth(cloth.y)));
+          float dots=smoothstep(.186,.244,max(check.x,check.y));
+          outgoingLight*=vec3(.93,1.05,.714)*(.92+.327*thread*(dots-.63));
+          `
+              : ''
+          }
         `
             : paint) + '\n#include <opaque_fragment>',
         );
@@ -247,10 +263,16 @@ export function rollingStock(renderer, scene) {
   function saloon(base, code, length) {
     const floor = base.name === 'Carpet';
     const grand = code === '100';
+    const city = code === 'E235';
     const m = base.clone();
     const offset = code === 'N700S' ? 0.255 : 0;
     if (floor && offset) m.color.setHex(0x65605d);
-    m.customProgramCacheKey = () => (floor ? 'aisle' : 'soffit') + (grand ? '/v9' : '');
+    if (floor && city) {
+      m.color.setHex(0x676c70);
+      m.roughness = 0.41;
+      m.metalness = 0.12;
+    }
+    m.customProgramCacheKey = () => (floor ? 'aisle' : 'soffit') + (grand ? '/v9' : city ? '/loop' : '');
     m.onBeforeCompile = (shader) => {
       shader.uniforms.uAisle = { value: offset };
       shader.uniforms.uLength = { value: length };
@@ -267,6 +289,16 @@ export function rollingStock(renderer, scene) {
           float fuzzy=(sin(vLocal.x*971.)*sin(vLocal.y*843.)+.5*cos(vLocal.x*216.))*(1.-smoothstep(.0008,.009,fwidth(vLocal.x)));
           float aisle=1.-smoothstep(.15,.74,d);
           float pool=.91+.09*cos(vLocal.x*4.3);
+          ${
+            city
+              ? `
+          float brushed=1.-smoothstep(.001,.019,fwidth(vLocal.x));
+          float dapple=fract(sin(dot(floor(vLocal.xy*228.),vec2(.167,1.543)))*6553.)-.5;
+          aisle=.71-.44*smoothstep(.48,.945,d);
+          outgoingLight+=.063*(1.+.479*dapple*brushed)+.087*exp(-8.*abs(d-.54));
+          `
+              : ''
+          }
           outgoingLight=(outgoingLight+vec3(.049,.038,.025))*pool*(.26+.91*aisle+.063*fuzzy);
           ${
             grand
@@ -297,6 +329,7 @@ export function rollingStock(renderer, scene) {
           outgoingLight=outgoingLight*shade*(.39+.22*height-.13*shelf)*vec3(1.,.88,.74)+
              vec3(1.,.77,.53)*shade*(.15+.26*height+light*2.7);
           outgoingLight+=.16*smoothstep(3.13,3.16,vLocal.z)*shelf;
+          ${city ? 'outgoingLight*=vec3(.812,.938,1.22);' : ''}
           ${
             grand
               ? `

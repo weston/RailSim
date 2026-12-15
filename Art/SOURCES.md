@@ -43,6 +43,12 @@ Mapzen. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Adminis
 
 kaitrain2 quantizes the heights, groups sea samples and estimates structure types for gameplay. Mapzen and the source agencies have no role in those estimates.
 
+## Yamanote Line
+
+The E235 ride and 3D viewer use the numbers and order of [set 47](https://raillab.jp/carset/18272). [JR East](https://www.jreast.co.jp/train/local/e235.html), [car details and capacities](https://itreni.net/jnrkeishikipage/ec/ece235/jrece235_0.html), [collector positions](https://en.wikipedia.org/wiki/E235_series#Formations) and [interior photographs](https://style.design-the-sight.com/?p=8978) informed the train. The unusual end window, gutter and shorter bench on car 10 follow [this comparison](https://tetsudoulab.com/e235-shanai/). The [Ministry of Land, Infrastructure, Transport and Tourism](https://www.mlit.go.jp/common/000145491.pdf#page=12) illustrates the alignment problem at shared platform gates.
+
+The geometry, seat fabric, interior displays and handgrips are original. Door positions are fitted to the game's standard car length. The route screens use the two stops on the player's ticket. The simulation allows for standing capacity and draws a sample of seated riders.
+
 ## 100 Series
 
 The original pointed hood, glazing, corner posts, lamp recesses, number and pilot follow photographs of [V9 in Tokyo](https://commons.wikimedia.org/wiki/File:100_V9_Grand_Hikari_Tokyo_199701.jpg) and [V5 from the opposite platform](https://commons.wikimedia.org/wiki/File:JR_West_grand_HIKARI_V5.jpg). The [Kano Rail collection](https://www.kanorail.com/TEC/100kei.htm) shows the 230 km/h V sets. The model uses hand-shaped sections, with length adjustments for the workshop. The photographs are visual references only.

@@ -17,6 +17,7 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 * Tap **Roof** from the front or back to find the nearest pantograph. Slide along the roof, then tap **Roof** again to centre the view on the equipment. **Side** keeps you on the same car.
 * **Cab** puts you in the driver's seat. Drag the slider to test the speedometer from zero to the train's top speed. Try the sliding pointer on the 0 Series, the round dial on D51 and the screens on N700S. Drag the view to look around or tap **Cab** again to center the dial. The route display uses the full distance between your selected stops. Your train on the map stays where you left it.
 * **Door** opens the entrance. Tap again to close it. On the seven commuter and subway models, move to any car to see the double doors slide apart. The Ginza Line has three pairs on the platform side of each car. The other six have four.
+* On the **E235 Yamanote**, slide to a car, tap **Inside** and drag the slider again to travel down its aisle. Turn to look at the route screens above each door. **Outside** keeps the same car selected.
 * Try **Door** on car 4 of the E4 Max. Look for the blue service cabinet, 1F and 2F plates and stairs on each side. You can inspect every car on the Shinkansen, KiHa 40, commuter and express trains and self-propelled sleepers. Steam engines, freight trains and Seven Stars show the locomotive entrance. The stairs are model details. Boarding in the company game is still at the first car.
 * On the N700S, 300 Series and 700 Series, try **Door** near the middle of the long train. Each of the 16 cars has an entrance at both ends. Drag the slider past a window row and try **Door** again to see the opposite entrance.
 * Compare the **700 Series** with **923 Doctor Yellow**. Look above the two pairs of lights for the set numbers **C37** and **T4**, then tap **Back**. The little outer lamps glow red. Watch the wiper in the rain from **Cab** on a ride.
@@ -32,6 +33,20 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 | E1 Max · Stairs behind the door | D51 · Rods and driving wheels |
 |---|---|
 | ![Open E1 Max entrance with a staircase and a green service cabinet](Captures/Fleet/E1-door.jpg) | ![D51 running gear in Wheels view](Captures/Fleet/D51-wheels.jpg) |
+
+### Spot the odd car on the Yamanote
+
+| Car 2 · One end window | Car 10 · Two end windows |
+|---|---|
+| ![Regular E235 trailer door spacing](Captures/Fleet/E235-2.jpg) | ![Short window and offset entrance on the E235-4600](Captures/Fleet/E235-10.jpg) |
+
+Look for **47** by the front windscreen. The train has 11 cars, including a converted trailer at number 10. Its last door sits closer to the next one. Inside, a bench for five takes the place of a bench for seven. One bay in each car stays clear for a wheelchair or stroller. This model has 534 seats and room for standing passengers.
+
+| Through the saloon | Over the doors |
+|---|---|
+| ![Green straps, bench seats and luggage racks in the Yamanote](Captures/Fleet/E235-inside.jpg) | ![Two screens with Tokyo and Yokohama in Japanese and English](Captures/Fleet/E235-screens.jpg) |
+
+The doors open in pairs. The displays follow the ticket, including the ride home. The [reference notes](../Art/SOURCES.md#yamanote-line) link to photos of the real train.
 
 ### A restaurant on the Grand Hikari
 
@@ -93,7 +108,7 @@ Compare the [real cars and their equipment](https://travel.watch.impress.co.jp/d
 |---|---|
 | ![E233 contact strips on the wire above the river](Captures/Fleet/E233-roof.jpg) | ![The two knuckles and crossing supports of the 103](Captures/Fleet/103-roof.jpg) |
 
-In **3D**, tap **Roof**. On the **E233** and **E235**, one pantograph is up and a spare folds flat at the other end of the car. The two fans are together under one end of the cover. On the **103**, look for one fan at each end and the pair of elbows on the diamond frame.
+In **3D**, tap **Roof**. The **E235** has raised pantographs on cars 3, 6 and 9. There is also a folded spare on car 6. On the **E233** and **E235**, the two fans are together under one end of the cover. On the **103**, look for one fan at each end and the pair of elbows on the diamond frame.
 
 Try finding the raised arms on a longer train. The 16-car **N700S** has them on cars 5 and 12. On the **E5**, look on cars 3 and 7. The two subway sets use clear roofs without overhead collectors.
 
@@ -176,7 +191,7 @@ These are original interpretations adapted to one fictional line. The names belo
 | 5 | [0 Series Hikari](../Art/Fleet/0.jpg) | Rounded nose cover, circular lights and analog cab | [0 Series photo](https://commons.wikimedia.org/wiki/File:Shinkansen_Series0_R67_JNRcolor.jpg) |
 | 6 | [500 Series Kodama](../Art/Fleet/500.jpg) | Long silver taper, rounded sections and dark canopy | [500 Series photo](https://commons.wikimedia.org/wiki/File:JRW-500-nozomi.jpg) |
 | 7 | [E4 Max](../Art/Fleet/E4.jpg) | P20, raised lamp housings and two levels in every car | [E4 photo](https://commons.wikimedia.org/wiki/File:Series-E4-P20.jpg) |
-| 8 | [E235 Yamanote](../Art/Fleet/E235.jpg) | Green door panels, dot pattern, benches and hanging straps | [JR East E235](https://www.jreast.co.jp/train/local/e235.html) |
+| 8 | [E235 Yamanote](../Art/Fleet/E235.jpg) | Set 47, 11 cars, [converted trailer](#spot-the-odd-car-on-the-yamanote) and green handgrips | [JR East E235](https://www.jreast.co.jp/train/local/e235.html) |
 | 9 | [E233 Chuo](../Art/Fleet/E233.jpg) | Orange bands, angled windshield and twin lamp pairs | [JR East E233](https://www.jreast.co.jp/train/local/e233.html) |
 | 10 | [E259 Narita](../Art/Fleet/E259.jpg) | Raised airport cab, split dark gangway, stacked lights and red roof stripe | [E259 photo](https://commons.wikimedia.org/wiki/File:Series-E259_NE018.jpg) |
 | 11 | [KiHa 40 Local](../Art/Fleet/KiHa40.jpg) | Central cab door, exposed jumper hoses and low diesel motor note | [KiHa 40 photo](https://commons.wikimedia.org/wiki/File:JRE-Kiha40-1005.jpg) |

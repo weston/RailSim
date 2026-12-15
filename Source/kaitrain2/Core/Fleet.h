@@ -177,11 +177,12 @@ inline Spec preset(Series id){
     return {2,p.finish,p.noseCm,p.cars,p.speed,id};
 }
 
-// Choose one service formation per Shinkansen. Keep workshop batches,
+// Choose service formations for rides and the shop. Keep workshop batches,
 // company orders and saved custom designs on their existing contract.
 inline Spec ridePreset(Series id){
     auto train=preset(id);
     switch(id){
+        case Series::E235:train.cars=11;break;
         case Series::N700S: case Series::Bullet100: case Series::Bullet300: case Series::Bullet700:train.cars=16;break;
         case Series::Zero: case Series::E7: case Series::MaxE1:train.cars=12;break;
         case Series::Bullet200: case Series::E5: case Series::E2: case Series::E956:train.cars=10;break;

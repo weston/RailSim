@@ -76,7 +76,12 @@ inline int doorGroups(const Spec& s,Car role,int car=1){
 }
 inline int localEntries(const Spec& s){return s.series==Series::Ginza?3:4;}
 // A positive distance from the cab end, before reversing the tail car.
-inline double localEntry(const Spec& s,Car role,int i){
+inline double localEntry(const Spec& s,Car role,int i,int car=1){
+    if(yamanote(s)){
+        if(i==0 && role!=Car::Coach)return -s.door();
+        if(i==3 && role==Car::Coach && offsetTrailer(s,car))return 16.57;
+        return 2.485+5.01*i;
+    }
     double first=role==Car::Coach?1.6:-s.door();
     return std::lerp(first,s.length()-1.62,double(i)/(localEntries(s)-1));
 }
@@ -84,7 +89,7 @@ inline double localEntry(const Spec& s,Car role,int i){
 inline double entryCenter(const Spec& s,Car role,int i,int car=1){
     if(aftOnly(s,car))i=1;
     const bool stairs=hasDecks(s,role,car);
-    double depth=s.commuter()?localEntry(s,role,i):
+    double depth=s.commuter()?localEntry(s,role,i,car):
                  i?s.length()-(stairs?1.15:rearLanding-rearDoorWidth/2):
                  role==Car::Coach?(stairs?1.15:1.6):role==Car::Tail?s.rearNose()+1.6:-s.door();
     return role==Car::Tail?depth-s.length():-depth;
@@ -100,6 +105,8 @@ Model trialPanels(const Spec&,TrialPanel);
 // The single-deck seating layouts share the car body and bogies.
 Model saloonPanels(const Spec&,int car,Seating* seats);
 void hikariInterior(Model&,const Spec&,int car,Seating* seats);
+void cityBay(Model&,const Spec&,Car role,int car,int gap,int side,double nearEnd,double farEnd,Seating* seats);
+void cityThreshold(Model&,const Spec&,double center,int side,double width);
 struct CarBuild {
     bool animatedWiper=false;
     Seating* seats=nullptr;
@@ -116,7 +123,8 @@ struct CarBuild {
 // The two coach variants share their seats and running gear. Equipment
 // above freight cabs is part of those locomotives and uses its own mounts.
 bool collectorOn(const Spec&,int car);
-void roofEquipment(Model&,const Spec&,Car,double roof,bool collector,Model* separate=nullptr);
+void roofEquipment(Model&,const Spec&,Car,double roof,bool collector,Model* separate=nullptr,int car=1);
+Model commuterArm(const Spec&,int car);
 Model buildCar(Spec,Car,CarBuild options={});
 Model buildDoor(Spec spec);
 void buildNose(Model& m, const Spec& spec, bool rear,bool animatedWiper=false);

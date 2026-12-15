@@ -806,7 +806,50 @@ static void checkGrandHikari(){
     assert(estimate(s).capacity==tickets && bulletSeats(s)==tickets);
 }
 
+static void checkYamanote(){
+    const auto s=ridePreset(Series::E235);
+    assert(yamanote(s) && estimate(s).capacity==1724 && !yamanote(preset(s.series)));
+    int places=0,doors=0;
+    for(int i=0;i<s.cars;i++){
+        const auto role=roleOf(s,i);
+        const bool collector=collectorOn(s,i);
+        assert(collector==(i==2 || i==5 || i==8));
+        Model arm;
+        Seating seats;
+        Doors groups;
+        auto m=buildCar(s,role,{.seats=&seats,.collector=collector,.doors=&groups,.pantograph=&arm,.carIndex=i});
+        checkMesh(m);
+        assert(int(seats.size())==(i==9?48:role==Car::Coach?51:39));
+        places+=int(seats.size());
+        if(collector){
+            checkMesh(arm);
+            assert(arm.triangles()==commuterArm(s,i).triangles());
+            bool folded=false;
+            for(const auto& v:arm.meshes.at(Seal).vertices)
+                if(v.x>-7 && v.z>3.9)folded=true;
+            assert(folded==(i==5));
+        }else assert(arm.meshes.empty());
+        for(int j=0;j<4;j++){
+            double x=entryCenter(s,role,j,i);
+            for(const auto& seat:seats)assert(std::abs(x-seat.position.x)>.764);
+            if(role==Car::Coach && j==3)assert(std::abs(x+(i==9?16.57:17.515))<.001);
+            for(int group=0;group<2;group++){
+                bool filled=false;
+                for(const auto& v:groups[group].meshes.at(Glazing).vertices){
+                    if(std::abs(v.x-x)>.66)continue;
+                    filled=true;
+                    assert(std::abs(v.x+doorPosition(s,1.,group,role,i).x-x)>.66);
+                }
+                assert(filled);
+            }
+            doors++;
+        }
+    }
+    assert(places==534 && doors==44);
+}
+
 static void checkRoofGear(){
+    checkYamanote();
     checkGrandHikari();
     checkYamabiko();
     checkInspectionCars();
@@ -848,7 +891,7 @@ static void checkRoofGear(){
                 if(count>2)assert(!active || role==Car::Coach);
                 const double h=hasDecks(s,role,car)?std::max(4.35,s.roof()):s.roof();
                 Model roof;
-                roofEquipment(roof,s,role,h,active);
+                roofEquipment(roof,s,role,h,active,nullptr,car);
                 double highest=0;
                 int strips=0;
                 for(auto& [surface,mesh]:roof.meshes){

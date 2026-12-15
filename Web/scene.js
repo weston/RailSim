@@ -342,7 +342,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       if (!['Paint', 'Ribbon', 'Body', 'Fabric', 'Glass', 'Zinc'].includes(s.name)) return base[i];
       const key = scenicService && [s.name, s.rgb, s.rough, s.metal, spec.steam].join('/');
       if (key && servicePaint.has(key)) return servicePaint.get(key);
-      const mat = stock.finish(s, spec.steam);
+      const mat = stock.finish(s, spec.steam, entry.code);
       tunnelLight.apply(mat);
       if (scenicService) {
         ranges.fade(mat);
@@ -412,7 +412,16 @@ export async function createScene(canvas, core, catalog, progress, initial) {
         : null;
     const destination = currentStop();
     if (destination && sign) commuterSigns(coaches, entry.code, destination, local, sign);
-    const signs = destination && carriageSigns(group, coaches, entry.code, destination, local);
+    const signs =
+      destination &&
+      carriageSigns(
+        group,
+        coaches,
+        entry.code,
+        destination,
+        local,
+        scenicService ? latest.shift.destination : latest.shift.origin,
+      );
     for (const node of nodes) node.matrixAutoUpdate = false;
     batches.finish();
     const focus = new T.Vector3();

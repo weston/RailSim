@@ -1,4 +1,5 @@
 #include "CabDetail.h"
+#include "NumberPlate.h"
 #include <algorithm>
 
 namespace rail {
@@ -327,6 +328,11 @@ void commuterFront(Model& m,const Spec& s,bool rear){
         m.tube(Iron,p+V{0,0,.108},p+V{0,0,.281},.027,10);
     }
     if(loop)screenPrint(m,mask);
+    if(yamanote(s)){
+        const auto normal=mask.normal(-1.356,1.978);
+        numberPlate(m,mask.point(-1.356,1.978,.008),normal,{-normal.y,normal.x,0},
+                    "47",.064,Shell,Seal,false);
+    }
     drawgear(m,s);
     double x=loop?-.093:-.247;
     m.box(Rubber,{x-.009,0,3.543},{.069,1.651,.302});

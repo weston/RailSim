@@ -374,6 +374,7 @@ struct Assembly {
     std::map<int,Seating> cabins;
     Seating& places(const Spec& s,int car){
         const auto role=roleOf(s,car);
+        if(offsetTrailer(s,car))return cabins[car];
         if(rowByCar(s) && role==Car::Coach)return cabins[cabinKey(s,car)];
         return seats[int(role)];
     }
@@ -411,13 +412,19 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         Car role=roleOf(s,i);
         const bool collector=collectorOn(s,i);
         const bool vDeck=hikariDeck(s,i);
+        const bool offset=offsetTrailer(s,i);
         if(vDeck && deckCars.contains(cabinKey(s,i))){
             cars.set(i,deckCars.at(cabinKey(s,i)));
             continue;
         }
         auto& coach=collector?powered:plain;
-        if(role==Car::Coach && !vDeck && !coach.isUndefined()){
-            cars.set(i,coach);
+        if(role==Car::Coach && !vDeck && !offset && !coach.isUndefined()){
+            if(collector && yamanote(s) && standbyArm(s,i)){
+                // Car 6 has a spare collector above an ordinary saloon.
+                auto extra=val::global("Object").call<val>("assign",val::object(),plain);
+                extra.set("pantograph",mesh(commuterArm(s,i),true));
+                cars.set(i,extra);
+            }else cars.set(i,coach);
             continue;
         }
         auto& gear=train.gear[int(role)];
@@ -433,7 +440,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
                 moving.set(index++,wheelsets.at(key));
             }else moving.set(index++,mesh(part.mesh(),true));
         }
-        auto& seats=vDeck?train.places(s,i):train.seats[int(role)];
+        auto& seats=train.places(s,i);
         const bool chairs=!shop && !s.commuter() && !hasDecks(s,role,i);
         // Only lift the skirt for the front bogie in the inspection view.
         const bool splitTrucks=factory || (shop && !i && s.bogieInset()>3.2 && !s.steam());
@@ -441,7 +448,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         // Intermediate cars share the entire saloon, bogies and doors.
         // A detachable roof assembly avoids rebuilding those buffers just
         // to change the two cars that collect power on a long train.
-        const bool sharedCoach=role==Car::Coach && !vDeck && s.cars>3;
+        const bool sharedCoach=role==Car::Coach && !vDeck && !offset && s.cars>3;
         Doors doors;
         auto body=buildCar(s,role,{.animatedWiper=!shop,.seats=shop?nullptr:&seats,.separateChairs=chairs,
                                     .trucks=splitTrucks?&trucks:nullptr,.collector=sharedCoach || collector,

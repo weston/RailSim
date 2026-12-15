@@ -107,13 +107,19 @@ export async function rideSpeeds(page, engine) {
         design.cars !== m.rideCars ||
         design.capacity !== m.rideCapacity ||
         run.t.load > design.capacity ||
-        (m.family === 0 ? cars.length < 6 || cars.length > 16 : cars.length !== m.cars)
+        (m.family === 0
+          ? cars.length < 6 || cars.length > 16
+          : cars.length !== (m.code === 'E235' ? 11 : m.cars))
       )
         throw Error('Wrong formation ' + m.code);
       const testSet = m.code === 'E956' || m.code === '923';
       const yamabiko = m.code === 'E2';
       const hikari = m.code === '100';
-      if ((!testSet && !yamabiko && !hikari && new Set(cars).size > 4) || cars[0] === cars.at(-1))
+      const yamanote = m.code === 'E235';
+      if (
+        (!testSet && !yamabiko && !hikari && new Set(cars).size > (yamanote ? 6 : 4)) ||
+        cars[0] === cars.at(-1)
+      )
         throw Error('Coach templates were lost ' + m.code);
       const middle = cars.slice(1, -1);
       for (const [i, car] of cars.entries()) {
@@ -150,10 +156,23 @@ export async function rideSpeeds(page, engine) {
         middle.some(
           (car, i) =>
             !deck(m, i + 1) &&
+            !(yamanote && i === 8) &&
             (car.body !== middle[0].body || (!aftOnly(m, i + 1) && car.parts !== middle[0].parts)),
         )
       )
         throw Error('Duplicated intermediate car geometry on ' + m.code);
+      if (yamanote) {
+        const pattern = cars.map((c) => c.seats.length / 4).join(',');
+        if (
+          pattern !== '39,51,51,51,51,51,51,51,51,48,39' ||
+          m.rideCapacity !== 1724 ||
+          cars[8].body === cars[9].body ||
+          cars[8].entries[3] + 0.9 >= cars[9].entries[3] ||
+          cars[2].pantograph !== cars[8].pantograph ||
+          cars[5].pantograph === cars[2].pantograph
+        )
+          throw Error('Yamanote layout, car 10 doors or standby collector mismatch');
+      }
       if (hikari) {
         const low = middle.filter((_, i) => !deck(m, i + 1));
         if (
@@ -199,7 +218,7 @@ export async function rideSpeeds(page, engine) {
         700: '5,12',
         N700S: '5,12',
         E233: '2',
-        E235: '2',
+        E235: '3,6,9',
         OM400: '',
         0: '2,4,6,8,10',
       }[m.code];
@@ -345,7 +364,7 @@ export async function rideSpeeds(page, engine) {
         const train = new Group(),
           local = [];
         const coaches = cars.map((car) => ({ ...car, body: new Group() }));
-        const update = carriageSigns(train, coaches, m.code, 'Tokyo', local);
+        const update = carriageSigns(train, coaches, m.code, 'Tokyo', local, 'Yokohama');
         if (!update || train.children.length !== 1) throw Error('Missing side boards on ' + m.code);
         const geom = train.children[0].geometry,
           pos = geom.attributes.position;
@@ -362,10 +381,24 @@ export async function rideSpeeds(page, engine) {
             const markers = car.entries
               ? 2 + car.entries.length
               : 2 * car.singleDoors.length + 1 + Number(yamabiko && i === 8);
-            const last = seen + 8 * markers;
+            const firstScreen = seen + 8 * markers;
+            const last = firstScreen + (yamanote ? car.entries.length * 16 : 0);
             for (; seen < last; seen++) {
               p.fromBufferAttribute(pos, seen).applyMatrix4(inv);
               const side = seen % 8 < 4 ? -1 : 1;
+              if (seen >= firstScreen) {
+                const monitor = seen - firstScreen;
+                const dx = (p.x - car.entries[Math.floor(monitor / 16)]) * side;
+                const offset =
+                  (monitor % 16 < 8 ? -0.263 : 0.263) + ([0, 3].includes(monitor % 4) ? -0.241 : 0.241);
+                if (
+                  Math.abs(dx - offset) > 0.0002 ||
+                  Math.abs(p.y - side * car.width * 1.16) > 0.0002 ||
+                  Math.abs(Math.abs(p.z - 3.236) - 0.1275) > 0.0002
+                )
+                  throw Error('Misaligned interior display ' + m.code);
+                continue;
+              }
               if (
                 !(
                   p.x < 0 &&
@@ -566,6 +599,14 @@ export async function rideSpeeds(page, engine) {
       const handles = split(m) ? 2 : Number(handle);
       if (cars.at(-1).parts.length !== (hauled ? 4 : 5 + rearPanels + handles))
         throw Error('Unexpected equipment on the final wagon of ' + m.code);
+      if (yamanote) {
+        for (const [i, car] of cars.entries()) {
+          const count = car.seats.length / 4;
+          if (!core.sit(i, count - 1) || core.sit(i, count))
+            throw Error('Incorrect Yamanote seat map in car ' + (i + 1));
+        }
+        core.command('view', 1);
+      }
       if (m.family === 0) {
         const axle = cars[0].parts[0];
         if (cars.some((c) => c.parts.length < 4 || c.parts.slice(0, 4).some((p) => p !== axle)))

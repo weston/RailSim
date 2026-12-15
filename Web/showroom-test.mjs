@@ -233,7 +233,7 @@ export async function showroomTest(browser, url, engine) {
     assert.deepEqual(await state(), initial);
     await tap('look:E2');
     await ready();
-    assert.equal(await p.locator('[data-model=diner]').count(), 0);
+    assert.equal(await p.locator('[data-model=tour]').count(), 0);
     await action('roof');
     assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 4 of 10');
     await slider.fill('845');
@@ -246,7 +246,7 @@ export async function showroomTest(browser, url, engine) {
     assert.deepEqual(await state(), initial);
     await tap('look:100');
     await ready();
-    await action('diner');
+    await action('tour');
     await p.waitForFunction(
       () => window.frameCheck.x < -198 && Math.abs(window.frameCheck.eye - 3.703) < 0.02,
     );
@@ -259,7 +259,7 @@ export async function showroomTest(browser, url, engine) {
     assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 6 of 6');
     await p.waitForFunction(() => window.frameCheck.x > -187 && window.frameCheck.x < -185);
     await action('light');
-    await action('diner');
+    await action('tour');
     assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 8 of 16');
     await action('door');
     await action('close');
@@ -286,12 +286,29 @@ export async function showroomTest(browser, url, engine) {
     await p.locator('.rr-shelf-head select').selectOption('0');
     await tap('look:E235');
     await ready();
+    await action('tour');
+    await p.waitForFunction(
+      () => Math.abs(window.frameCheck.eye - 2.572) < 0.01 && window.frameCheck.x < -18,
+    );
+    await fits(320, 568);
+    await fits(568, 320);
+    await fits(390, 844);
+    await action('tour');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 1 of 11');
     await action('rear');
+    await action('tour');
+    await p.waitForFunction(() => window.frameCheck.x < -207 && window.frameCheck.x > -208);
+    await slider.fill('1000');
+    await p.waitForFunction(() => window.frameCheck.x < -220 && window.frameCheck.x > -221);
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Section 4 of 4');
+    await action('tour');
     await action('door');
-    assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 4 of 4');
-    await slider.fill('390');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 11 of 11');
+    await slider.fill('865');
+    await action('tour');
+    assert.equal(await p.locator('.rr-caption span').innerText(), 'Inside · Car 10');
     await action('door');
-    assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 2 of 4');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 10 of 11');
     await action('close');
     await closed();
     await tap('train:N700S');

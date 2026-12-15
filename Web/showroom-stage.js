@@ -98,6 +98,58 @@ function wheelHatch(shell, inset, trash) {
   };
 }
 
+// Inspection views use the same local axes as the vehicle mesh.
+// A loop train can be inspected in any car. At the far end turn
+// around to keep the cab partition ahead of the viewer.
+function interiorTour(cars, body, code) {
+  const restaurant = cars.findIndex((c) => c.restaurant);
+  const pitch = body + 0.55;
+  if (restaurant >= 0) {
+    return {
+      title: 'Dining car',
+      icon: 'dining',
+      label: 'Move through the dining car',
+      unit: 'Row',
+      count: 6,
+      path() {
+        // Stop with the last pair of tables in sight.
+        return {
+          car: restaurant,
+          start: -restaurant * pitch - body + 4.55,
+          distance: 5 * 2.665,
+          eye: 3.703,
+          tilt: -0.176,
+          yaw: 0,
+        };
+      },
+    };
+  }
+  if (code === 'E235' && cars.length === 11) {
+    return {
+      title: 'Inside',
+      icon: 'coach',
+      label: 'Move along the aisle',
+      unit: 'Section',
+      count: 4,
+      path(car) {
+        const gates = cars[car].entries;
+        const direction = gates[0] > gates.at(-1) ? 1 : -1;
+        const start = gates.at(-1) - direction * 0.713;
+        const stop = gates[0] - direction * 1.47;
+        return {
+          car,
+          start: start - car * pitch,
+          distance: stop - start,
+          eye: 2.572,
+          tilt: -0.114,
+          yaw: direction < 0 ? Math.PI : 0,
+        };
+      },
+    };
+  }
+  return null;
+}
+
 export function displayTrack(canvas, core, index, entry, route) {
   const gl = canvas.getContext('webgl2', {
     antialias: true,
@@ -135,14 +187,12 @@ export function displayTrack(canvas, core, index, entry, route) {
     const data = core.showModel(index);
     if (!data?.cars?.length) throw Error('Unknown train');
     const { cars, length, nose, rearNose, body, spacing, inset, cab, rearCab } = data;
-    const kitchen = cars.findIndex((c) => c.restaurant);
-    // Travel between the six pairs of tables. Stop with the last pair
-    // in front of the viewer, clear of the partition over the stairs.
-    const diner =
-      kitchen < 0
-        ? null
-        : { car: kitchen, rows: 6, start: -kitchen * (body + 0.55) - body + 4.55, distance: 5 * 2.665 };
-    const ceiling = diner && new T.HemisphereLight(0xffe6c2, 0x9b705a, 0);
+    const tour = interiorTour(cars, body, entry.code);
+    const ceiling =
+      tour &&
+      (tour.icon === 'dining'
+        ? new T.HemisphereLight(0xffe6c2, 0x9b705a, 0)
+        : new T.HemisphereLight(0xf6fbff, 0x958b7e, 0));
     if (ceiling) scene.add(ceiling);
     const [origin, destination] = route.stops;
     const panel = instrumentPanel(renderer);
@@ -182,7 +232,7 @@ export function displayTrack(canvas, core, index, entry, route) {
       let m;
       if (s.name === 'Hearth' || s.name === 'FireDoor') m = stock.hearth(s);
       else if (['Paint', 'Ribbon', 'Body', 'Fabric', 'Glass', 'Zinc'].includes(s.name))
-        m = stock.finish(s, steam);
+        m = stock.finish(s, steam, series);
       else {
         m = new T.MeshStandardMaterial({
           name: s.name,
@@ -258,7 +308,7 @@ export function displayTrack(canvas, core, index, entry, route) {
     }
     const signs = [];
     if (cars[0].sign) commuterSigns(coaches, series, destination, signs, cars[0].sign);
-    const updateSigns = carriageSigns(train, coaches, series, destination, signs);
+    const updateSigns = carriageSigns(train, coaches, series, destination, signs, origin);
     for (const item of signs) trash.add(item);
     for (const obj of nodes) obj.matrixAutoUpdate = false;
     batches.finish();
@@ -283,7 +333,7 @@ export function displayTrack(canvas, core, index, entry, route) {
       span,
       wheels,
       inside,
-      dining,
+      touring,
       speed,
     }) {
       const w = canvas.clientWidth,
@@ -303,7 +353,7 @@ export function displayTrack(canvas, core, index, entry, route) {
         scene.background.setHex(dark ? 0x132b40 : 0xd6e4eb);
         scene.fog.color.copy(scene.background);
       }
-      if (ceiling) ceiling.intensity = dining ? (dark ? 1.98 : 0.64) : 0;
+      if (ceiling) ceiling.intensity = touring ? (dark ? 1.98 : 0.64) : 0;
       const rear = inside && cabAt(x) === rearCab;
       if (lastSpeed !== speed || rear !== lastRear) {
         lastRear = rear;
@@ -358,7 +408,7 @@ export function displayTrack(canvas, core, index, entry, route) {
       const compact = 1 - T.MathUtils.smoothstep(h, 340, 605);
       for (const pane of frontPanes) pane.visible = !inside || rear;
       for (const pane of backPanes) pane.visible = !rear;
-      if (dining) {
+      if (touring) {
         hatch?.(false, 0);
         camera.position.set(x, z, 0);
         camera.lookAt(x + Math.cos(azimuth), z + Math.tan(elevation), -Math.sin(azimuth));
@@ -393,7 +443,7 @@ export function displayTrack(canvas, core, index, entry, route) {
       }
       eyeRail.set(camera.position.x, -camera.position.z, camera.position.y);
       for (const lights of lamps)
-        lights.visible = dark && !inside && !dining && stock.facesViewer(lights, eyeRail);
+        lights.visible = dark && !inside && !touring && stock.facesViewer(lights, eyeRail);
       camera.updateProjectionMatrix();
       camera.projectionMatrix.elements[9] = inside
         ? -0.076 - 0.117 * compact
@@ -452,7 +502,7 @@ export function displayTrack(canvas, core, index, entry, route) {
       body,
       steam,
       inset,
-      diner,
+      tour,
       cabAt,
       draw,
       discard,

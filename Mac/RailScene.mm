@@ -52,7 +52,7 @@ static SCNMaterial* surface(Surface s,const Spec& paint) {
     NSMutableArray<SCNNode*>* cars;
     SCNNode *needle,*rearNeedle;
     Spec spec;
-    std::vector<Mechanism> gear[4];
+    std::vector<std::vector<Mechanism>> gear;
     SCNParticleSystem* vapor;
 }
 @end
@@ -129,6 +129,7 @@ static SCNMaterial* surface(Surface s,const Spec& paint) {
 - (RollingStock*)assemble:(const Spec&)s {
     RollingStock* train=[RollingStock new];
     train->spec=s;train->cars=[NSMutableArray array];
+    train->gear.resize(s.cars);
     train->needle=[self node:buildPointer(s)];
     train->rearNeedle=[train->needle clone];
     train->needle.position=pos(pointerPosition(s,0));
@@ -139,7 +140,7 @@ static SCNMaterial* surface(Surface s,const Spec& paint) {
         const bool collector=collectorOn(s,i);
         SCNNode* car;
         train->gear[i]=mechanism(s,role);
-        if(role==Car::Coach && coaches[collector] && !rowByCar(s))car=coaches[collector].clone;
+        if(role==Car::Coach && coaches[collector] && !rowByCar(s) && !yamanote(s))car=coaches[collector].clone;
         else {
             Doors doors;
             car=[self node:buildCar(s,role,{.collector=collector,.doors=&doors,.movingHandle=true,

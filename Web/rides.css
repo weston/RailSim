@@ -2345,19 +2345,19 @@
   right: var(--margin);
   top: var(--margin);
 }
-#rr-exhibit [data-model='diner'] {
+#rr-exhibit [data-model='tour'] {
   position: absolute;
   left: var(--margin);
   top: calc(var(--margin) + clamp(78px, 3.6vw + 58px, 94px));
   gap: 7px;
   font-size: 15px;
 }
-#rr-exhibit .in-diner [data-model='diner'] {
+#rr-exhibit .in-tour [data-model='tour'] {
   color: #033e35;
   background: var(--rr-mint);
 }
 @media (max-height: 510px) and (orientation: landscape) {
-  #rr-exhibit [data-model='diner'] {
+  #rr-exhibit [data-model='tour'] {
     left: auto;
     right: calc(var(--margin) + 56px);
     top: var(--margin);
