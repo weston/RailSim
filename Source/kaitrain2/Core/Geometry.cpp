@@ -84,7 +84,9 @@ PBR material(Surface id,const Spec& spec) {
         {"Safflower",0xeb2038,.34,.22},
         {"CharcoalWeave",0x343133,.01,.871},{"PlumWeave",0x8c301a,.01,.867},
         {"GoldWeave",0xbb8527,.01,.83},{"RiverWeave",0x316761,.01,.781},
-        {"SafflowerWeave",0xf76b21,.01,.83},{"CocoaWeave",0x715649,.013,.832}
+        {"SafflowerWeave",0xf76b21,.01,.83},{"CocoaWeave",0x715649,.013,.832},
+        {"LilacWeave",0x756381,.013,.858},{"IndigoWeave",0x3a3e5b,.016,.815},
+        {"IvoryWeave",0xada085,.015,.839}
     };
     static_assert(sizeof(table)/sizeof(PBR)==Count);
     PBR result=table[id];

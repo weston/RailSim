@@ -116,14 +116,14 @@ void openWheelWells(Model& body,const Spec& s,bool cab){
     std::vector<std::pair<V,V>> edges;
     for(auto& [surface,m]:body.meshes){
         if(std::none_of(m.vertices.begin(),m.vertices.end(),[&](const Vertex& v){return v.z<well.height;}))continue;
-        for(double x:{-s.bogieInset(),-s.length()+s.bogieInset()})recess(m,x,well,edges);
+        for(double x:{-s.bogieInset(),-s.length(cab?0:1)+s.bogieInset()})recess(m,x,well,edges);
         compact(m);
     }
     for(auto& [p,q]:edges){
         V lip{0.,p.y>0?-.041:.041,0.};
         body.quad(Iron,p,q,q+lip,p+lip);
     }
-    for(double x:{-s.bogieInset(),-s.length()+s.bogieInset()}){
+    for(double x:{-s.bogieInset(),-s.length(cab?0:1)+s.bogieInset()}){
         // Recessed wheelhouse and return walls block reflections off
         // the inside of the body, including on a low tracking shot.
         // A rectangular liner pokes through the slim noses of the 500

@@ -108,21 +108,28 @@ function interiorTour(cars, body, code) {
   const pitch = body + 0.55;
   const suite = cars.findIndex((car) => car.recliner);
   if (cars[0].chair) {
+    const kodama = code === '500';
     return {
       title: 'Inside',
       icon: 'coach',
       label: 'Move along the ' + code + ' aisle',
       unit: 'Row',
-      motion: { id: 'shade', title: 'Lower blinds', back: 'Raise blinds', icon: 'shade', duration: 0.97 },
-      firstNumber: 11,
+      motion: kodama
+        ? undefined
+        : { id: 'shade', title: 'Lower blinds', back: 'Raise blinds', icon: 'shade', duration: 0.97 },
+      firstNumber: kodama ? undefined : 11,
+      offsets: kodama ? cars.map((v) => (v.style ? 0 : -0.24)) : undefined,
       path(car) {
         const { start, rows, pitch: step } = cars[car];
         const rear = car === cars.length - 1;
         return {
           car,
           count: rows,
-          title: car ? 'Inside' : 'Green Car',
-          start: -car * pitch + (rear ? start + (rows - 0.5) * step - body : -start - 0.5 * step) + 0.38,
+          title: car || kodama ? 'Inside' : 'Green Car',
+          start:
+            -(cars[car].offset ?? car * pitch) +
+            (rear ? start + (rows - 0.5) * step - body : -start - 0.5 * step) +
+            0.38,
           distance: -(rows - 1) * step,
           eye: 2.563,
           tilt: -0.17,
@@ -420,14 +427,14 @@ export function displayTrack(canvas, core, index, entry, route) {
       if (car.trucks) shell.add(shape(car.trucks));
       coaches.push({
         body: shell,
-        length: body,
+        length: car.span ?? body,
         width: car.width,
         entries: car.entries,
         singleDoors: car.singleDoors,
         aftOnly: car.aftOnly,
         upperWindows: car.upperWindows,
       });
-      stock.contact(shell, body);
+      stock.contact(shell, car.span ?? body);
       if (car.lamps) lamps.push(stock.headlamps(shell, car.lamps, i > 0));
       for (const part of car.parts) {
         const piece = batches.piece(part, i, shell);
@@ -435,7 +442,7 @@ export function displayTrack(canvas, core, index, entry, route) {
         nodes.push(piece);
       }
     }
-    const blinds = cars[0].chair ? windowBlinds(cars, coaches, body, series, trash) : null;
+    const blinds = tour?.motion?.id === 'shade' ? windowBlinds(cars, coaches, body, series, trash) : null;
     const signs = [];
     if (cars[0].sign) commuterSigns(coaches, series, destination, signs, cars[0].sign);
     const updateSigns = carriageSigns(train, coaches, series, destination, signs, origin);
@@ -562,7 +569,7 @@ export function displayTrack(canvas, core, index, entry, route) {
       for (const pane of backPanes) pane.visible = !rear;
       if (touring) {
         hatch?.(false, 0);
-        const side = meter ? 1.013 : (tour.side ?? 0);
+        const side = meter ? 1.013 : (tour.offsets?.[carAt(x)] ?? tour.side ?? 0);
         camera.position.set(x, z, side);
         camera.lookAt(x + Math.cos(azimuth), z + Math.tan(elevation), side - Math.sin(azimuth));
         const field = meter
@@ -607,9 +614,13 @@ export function displayTrack(canvas, core, index, entry, route) {
       camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
       renderer.render(scene, camera);
     }
-    const carAt = (x) => T.MathUtils.clamp(Math.floor(-x / (body + 0.55)), 0, cars.length - 1);
+    const head = (i) => cars[i].offset ?? i * (body + 0.55);
+    const carAt = (x) => {
+      for (let i = cars.length - 1; i > 0; --i) if (-x >= head(i)) return i;
+      return 0;
+    };
+    const carCenter = (i) => -head(i) - (cars[i].span ?? body) * 0.5;
     function roofAt(x) {
-      const pitch = body + 0.55;
       let i = carAt(x);
       // From either cab, frame the nearest collector. On a specific
       // coach, stay by the equipment the player just selected.
@@ -637,14 +648,15 @@ export function displayTrack(canvas, core, index, entry, route) {
           }
         }
       }
-      const target = front > back ? (front + back) / 2 : steam && i === 0 ? -5.8 : -body / 2;
-      return { center: -pitch * i + target, reverse: i >= cars.length / 2 };
+      const target =
+        front > back ? (front + back) / 2 : steam && i === 0 ? -5.8 : -(cars[i].span ?? body) / 2;
+      return { center: -head(i) + target, reverse: i >= cars.length / 2 };
     }
     function nearestDoor(x) {
       const i = carAt(x);
       const gates = cars[i].entries ?? cars[i].singleDoors;
       if (!gates) return { center: -nose - 1.6, reverse: false };
-      const doors = gates.map((d) => d - i * (body + 0.55));
+      const doors = gates.map((d) => d - head(i));
       const center = doors.reduce((a, b) => (Math.abs(a - x) <= Math.abs(b - x) ? a : b));
       // Look through either end toward the saloon and the deck stairs.
       const aftDoor = !!cars[i].singleDoors && (cars[i].aftOnly || center === doors[1]);
@@ -663,6 +675,7 @@ export function displayTrack(canvas, core, index, entry, route) {
       draw,
       discard,
       carAt,
+      carCenter,
       roofAt,
       nearestDoor,
     };

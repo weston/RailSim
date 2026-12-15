@@ -56,6 +56,11 @@ export function weave(s) {
 // the window. Keep the seat's colours, shape and exact transform,
 // but draw an entire car's seats as a single instanced mesh.
 const fabrics = {
+  500: [
+    ['LilacWeave', 'Console', 'Porcelain'],
+    ['IndigoWeave', 'Plaster', 'Porcelain'],
+    ['IvoryWeave', 'Iron', 'Porcelain'],
+  ],
   // Upholstery, seat shell and head cloth, using the model palette.
   800: [
     ['MossFabric', 'CherryWood', 'Plaster'],
@@ -80,7 +85,7 @@ function distantChair(series, variant, finishes) {
   const s = new Sculpt();
   const tsubame = series === '800',
     old = series === 'E3';
-  const green = variant === 0 && !tsubame;
+  const green = variant === 0 && !tsubame && series !== '500';
   const safflower = series === 'E8' && !green;
   const [cloth, shell, linen] = fabrics[series][variant].map((name) => finishes[name]);
   const base = old ? finishes.CharcoalWeave : safflower ? 0xbb1419 : cloth;
@@ -152,7 +157,7 @@ export function chairRows(series, surfaces, build, dispose, light) {
         near.add(m);
         return m;
       });
-      const variant = car.swivel ? [0, 1, 2, 0, 2, 1][index] : Math.min(1, index);
+      const variant = car.style ?? (car.swivel ? [0, 1, 2, 0, 2, 1][index] : Math.min(1, index));
       if (!silhouettes.has(variant)) silhouettes.set(variant, distantChair(series, variant, finishes));
       const far = new T.InstancedMesh(silhouettes.get(variant), mat, count);
       far.receiveShadow = true;

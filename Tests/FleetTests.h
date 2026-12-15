@@ -867,6 +867,70 @@ static void checkFirstHikari(){
     for(auto& v:arm.meshes.at(Seal).vertices)assert(v.x> -6 && v.x<0);
 }
 
+static void checkKodama(){
+    const auto s=ridePreset(Series::Jet500);
+    assert(!preset(Series::Jet500).kodama() && s.kodama());
+    assert(std::abs(s.trainLength()-203.85)<1.e-8 && estimate(s).capacity==557);
+    constexpr int counts[]={53,100,78,78,74,68,51,55};
+    double offset=0.;
+    for(int i=0;i<8;i++){
+        const auto role=roleOf(s,i);
+        const auto layout=rowPlan(s,i);
+        const auto x=s.length(i);
+        const bool coach=role==Car::Coach;
+        assert(x==(coach?24.45:26.65) && std::abs(s.carOffset(i)-offset)<1.e-8);
+        assert(doorGroups(s,role,i)==(coach?2:1) && collectorOn(s,i)==(i==1 || i==6));
+        assert(layout.places()==counts[i] && layout.pitch>=.8);
+        assert(layout.paired==(i>=3 && i<=5));
+        for(int d=-300;d<=1800;d+=11){
+            const auto frame=carriage(d,i,s);
+            if(i+1<s.cars){
+                const auto next=carriage(d,i+1,s);
+                const auto gap=(frame.point({-x,0,0})-next.origin).norm();
+                assert(gap>.537 && gap<.563);
+            }
+        }
+        auto chair=kodamaChair(kodamaChairStyle(i));
+        checkMesh(chair);
+        double radius=0;
+        for(auto& [_,mesh]:chair.meshes)for(auto v:mesh.vertices){
+            assert(std::abs(v.x)<layout.pitch*.5);
+            radius=std::max(radius,double(std::abs(v.y)));
+        }
+        Seating places;
+        Doors leaves;
+        const auto shell=buildCar(s,role,{.seats=&places,.separateChairs=true,
+            .collector=collectorOn(s,i),.doors=&leaves,.carIndex=i});
+        checkMesh(shell);
+        assert(int(places.size())==counts[i]);
+        for(size_t j=1;j<places.size();++j){
+            const auto d=places[j].position-places[j-1].position;
+            if(std::abs(d.x)<.01)assert(std::abs(d.y)>2.*radius*s.halfWidth()/1.65);
+        }
+        for(int j=0;j<doorGroups(s,role,i);j++){
+            const double gate=entryCenter(s,role,j,i);
+            assert(gate<0 && gate>-x);
+            if(!i)assert(std::abs(gate-s.door())<1.e-6);
+            for(auto p:places){
+                assert(p.position.x<0 && p.position.x>-x && std::abs(p.position.y)<1.34);
+                assert(std::abs(gate-p.position.x)>1.145);
+            }
+            checkMesh(leaves[j]);
+            for(auto v:leaves[j].meshes.at(Glazing).vertices)assert(std::abs(v.x-gate)<.674);
+        }
+        const auto gear=mechanism(s,role);
+        assert(gear.size()==4 && std::abs(gear[0].x+gear[3].x+x)<1.e-8);
+        if(coach){
+            Seating shared;
+            checkMesh(saloonPanels(s,i,&shared));
+            assert(places.size()==shared.size());
+            for(size_t j=0;j<shared.size();j++)assert((shared[j].position-places[j].position).norm()<1.e-8);
+        }
+        offset+=x+.55;
+    }
+    assert(std::abs(offset-.55-s.trainLength())<1.e-8);
+}
+
 static void checkMiniShinkansen(){
     const auto tray=platformStep();
     checkMesh(tray);
@@ -1278,6 +1342,7 @@ static void checkRoofGear(){
     checkGrandHikari();
     checkFirstHikari();
     checkMiniShinkansen();
+    checkKodama();
     checkTsubame();
     checkKagayaki();
     checkYamabiko();

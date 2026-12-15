@@ -75,6 +75,12 @@ The E3-2000 L63 and E8 G7 are separate, original body lofts. [JR East’s compar
 
 The lamp banks follow the [E3 subseries comparison](https://aoba-trfc.sakura.ne.jp/publications/gakusai-aoba/pdf/gakusaiaoba2024.pdf#page=80) and the [six markers over the E8 windshield](https://www.katomodels.com/product/n/e8_tsubasa). Both models simplify the internal reflectors. No paint samples, artwork or model data were taken from the references.
 
+## 500 Series Kodama
+
+The [500-7000 overview](https://jrrollingstock.travel.coocan.jp/Shinkansen/500-7000~jp.html) and [V9 car list](https://2nd-train.net/formations/series/4/500%E7%B3%BB/) informed the body lengths, car numbers and single-arm collectors. Body lengths of 26.65 m and 24.45 m plus the game’s 55 cm gangway gaps keep the existing 203.85 m train length for saved rides. End-car row spacing is compressed to fit the model’s cab and boarding areas.
+
+The [seat plan](https://news.expnews.net/blog-entry-267.html), [JR West’s train guide](https://www.jr-odekake.net/railroad/train/500/), [standard seats](https://nukezo.sakura.ne.jp/2023/04/16/500_1/) and [reserved seats](https://nukezo.sakura.ne.jp/2023/04/16/500/) informed the row layouts, cloth colours and armrests. The chairs, headrest covers and overhead racks are original meshes. No reference images are included in the train.
+
 ## Mini-Shinkansen interiors
 
 The web viewer uses original chair meshes and woven materials. The seats and car numbers follow three seven-car formations, with car 11 at the front.

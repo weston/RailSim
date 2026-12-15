@@ -132,7 +132,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         return [x, z, yaw, pitch, 0, 9];
       }
       if (selection === 'side') {
-        const center = -stage.carAt(view.x) * (body + 0.55) - body * 0.5;
+        const center = stage.carCenter(stage.carAt(view.x));
         return [center, 1.94, -Math.PI / 2, 0.086, body * 1.52, body + 5.4];
       }
       if (selection === 'roof') {
@@ -310,7 +310,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         const inGreenCar = car === tour.green || car === tour.green + 1;
         const changeLevel = inGreenCar && selection === 'tour';
         const row = changeLevel ? cursor.value : '0';
-        if (!inGreenCar) view.x = -tour.green * (body + 0.55) - body / 2;
+        if (!inGreenCar) view.x = stage.carCenter(tour.green);
         preset('tour', changeLevel && aisle.title === 'Upstairs');
         cursor.value = row;
         updateTour();

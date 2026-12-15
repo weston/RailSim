@@ -41,6 +41,16 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 |---|---|
 | ![Open E1 Max entrance with a staircase and a green service cabinet](Captures/Fleet/E1-door.jpg) | ![D51 running gear in Wheels view](Captures/Fleet/D51-wheels.jpg) |
 
+### Kodama car by car
+
+| Car 1 · Five abreast | Car 4 · Reserved | Car 6 · Former Green Car |
+|---|---|---|
+| ![Lilac seats with the aisle off centre](Captures/Fleet/500-lilac.jpg) | ![Two pairs of indigo seats](Captures/Fleet/500-indigo.jpg) | ![Ivory seats with wings on the headrests](Captures/Fleet/500-ivory.jpg) |
+
+Open the **500 Series Kodama** and choose **Inside**. Move through the rows with the slider, tap **Outside** and slide along the train to try another car. Cars 4 and 5 have wider seats than the standard cars. Car 6 has the most legroom. The [V9 model](../Art/SOURCES.md#500-series-kodama) has 557 passenger seats in eight cars.
+
+Try **Roof** from the front to see the single arm on car 2. From **Back** the same button finds the one on car 7. The two end cars are longer than the middle six. Their platform doors are at the inner ends, leaving room for the long noses.
+
 ### Inside the Mini-Shinkansen
 
 | Train | Green Car · 11 | Standard · 12 |
@@ -218,7 +228,7 @@ The train shop and collection show how many cars each Shinkansen has. Short and 
 | 16 | [N700S](https://jr-central.co.jp/news/release/_pdf/000036551.pdf), 100, [300](https://www.westjr.co.jp/press/article/2011/10/page_921.html), 700 |
 | 12 | [E7](https://www.jreast.co.jp/train/shinkan/e7.html), 0, [E1 Max](https://sonicrailgarden.sakura.ne.jp/seat_e1.html) |
 | 10 | [E5](https://www.jreast.co.jp/train/shinkan/e5.html), E2, 200, [E956 ALFA-X](#two-ends-of-the-alfa-x) |
-| 8 | [500 Kodama](https://www.jr-odekake.net/train/500/), E4 Max |
+| 8 | [500 Kodama](https://www.jr-odekake.net/railroad/train/500/), E4 Max |
 | 7 | [E6](https://www.jreast.co.jp/train/shinkan/e6.html), E3, E8, [923 Doctor Yellow](https://www.jr-odekake.net/navi/the_last_run/project-t5/) |
 | 6 | 800 |
 
@@ -252,7 +262,7 @@ These are original interpretations adapted to one fictional line. The names belo
 | 3 | [N700S Nozomi](../Art/Fleet/N700S.jpg) | Wide bill, sculpted shoulders and twin navy lines | [N700S photo](https://commons.wikimedia.org/wiki/File:JR_Series-N700S-J30_Nozomi-4.jpg) |
 | 4 | [923 Doctor Yellow](../Art/Fleet/923.jpg) | Yellow inspection train with roof pods and fewer passenger windows | [923 photo](https://commons.wikimedia.org/wiki/File:Type923-T4.jpg) |
 | 5 | [0 Series Hikari](../Art/Fleet/0.jpg) | Domed coupling cover, six diamonds and two [café cars](#coffee-on-the-original-hikari) | [0 Series photos](https://kanorail.com/TEC/0kei.htm) |
-| 6 | [500 Series Kodama](../Art/Fleet/500.jpg) | Long silver taper, rounded sections and dark canopy | [500 Series photo](https://commons.wikimedia.org/wiki/File:JRW-500-nozomi.jpg) |
+| 6 | [500 Series Kodama](../Art/Fleet/500.jpg) | V9 · Rounded silver taper, single-arm collectors, three seating layouts | [JR West](https://www.jr-odekake.net/railroad/train/500/) |
 | 7 | [E4 Max](../Art/Fleet/E4.jpg) | P20, raised lamp housings and two levels in every car | [E4 photo](https://commons.wikimedia.org/wiki/File:Series-E4-P20.jpg) |
 | 8 | [E235 Yamanote](../Art/Fleet/E235.jpg) | Set 47, 11 cars, [converted trailer](#spot-the-odd-car-on-the-yamanote) and green handgrips | [JR East E235](https://www.jreast.co.jp/train/local/e235.html) |
 | 9 | [E233 Shonan](../Art/Spots/shonan-yokohama.jpg) | [E-01, ten cars and two decks](#two-floors-on-the-starter-train) in rides, [Chuo](../Art/Fleet/E233.jpg) in the company | [JR East E233](https://www.jreast.co.jp/train/local/e233.html) |

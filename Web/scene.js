@@ -391,7 +391,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
         anchors: car.seats,
         chairs: car.chairs,
         width: car.width,
-        length,
+        length: car.span ?? length,
         entries: car.entries,
         singleDoors: car.singleDoors,
         aftOnly: car.aftOnly,
@@ -410,12 +410,12 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       if (car.driverRadius) steam = exhaust(body, car.driverRadius, sun, local);
       if (car.sign) sign = car.sign;
       if (car.wiper) wiper = installWiper(body, car, materials);
-      stock.contact(body, length);
+      stock.contact(body, car.span ?? length);
       if (car.lamps && !manufacturing) {
         const lights = stock.headlamps(body, car.lamps, carIndex > 0);
         // The centre of each cluster may be many metres behind its
         // coupler. Long trains cross the same portal at different times.
-        const offset = lights.geometry.boundingSphere.center.x - carIndex * (length + 0.55);
+        const offset = lights.geometry.boundingSphere.center.x - (car.offset ?? carIndex * (length + 0.55));
         lamps.push({ lights, offset });
       }
       if (car.pantograph) body.add(batches.piece(car.pantograph, carIndex, body));

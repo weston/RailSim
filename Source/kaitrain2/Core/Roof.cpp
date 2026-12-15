@@ -17,6 +17,7 @@ bool collectorOn(const Spec& s,int i){
     if((s.series==Series::E5 || s.series==Series::E956) && s.cars==10)return i==2 || i==6;
     if(yamabiko(s))return i==3 || i==5;
     if(s.mini())return i==1 || i==(s.series==Series::E3?3:5);
+    if(s.kodama())return i==1 || i==6;
     if(kagayakiSet(s))return i==2 || i==6;
     if(yamanote(s))return i==2 || i==5 || i==8;
     if(shonan(s))return i==2 || i==6 || i==8;
@@ -325,7 +326,7 @@ void cityCollectors(Model& m,const Spec& s,int car,bool coach){
     if(coach && standbyArm(s,car))singleArm(m,{-3.411,0,s.roof()+.016},-1,true);
 }
 void roofEquipment(Model& m,const Spec& s,Car role,double h,bool collector,Model* separate,int car){
-    const double length=s.length();
+    const double length=s.length(role==Car::Coach?1:0);
     if(s.series==Series::SevenStars){
         for(int i=0;i<5;i++)airUnit(m,-3.3-3.571*i,h-.093,2.06);
         return;
@@ -397,7 +398,7 @@ void roofEquipment(Model& m,const Spec& s,Car role,double h,bool collector,Model
     if(!s.conventional() && !linearSpeedometer(s)){
         Model rig;
         expressCollector(rig,s,h);
-        if((s.tsubame() || s.mini()) && coach){
+        if((s.tsubame() || s.mini() || s.kodama()) && coach){
             // Place the heads over the inner bogies of the two collectors.
             const bool ahead=car!=1;
             const double d=ahead?-1.:1.;

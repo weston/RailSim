@@ -82,6 +82,16 @@ const v9 = [
   '122-3009',
 ];
 const u001 = ['821-1', '826-1', '827-1', '827-101', '826-101', '822-101'];
+const kodama = [
+  '521-7009',
+  '526-7025',
+  '527-7017',
+  '528-7009',
+  '525-7018',
+  '526-7209',
+  '527-7709',
+  '522-7009',
+];
 const miniSets = {
   E3: ['E311-2003', 'E326-2003', 'E329-2003', 'E326-2103', 'E328-2003', 'E325-2003', 'E322-2003'],
   E6: ['E611-8', 'E628-8', 'E625-8', 'E625-108', 'E627-8', 'E629-8', 'E621-8'],
@@ -242,6 +252,18 @@ function atlas(code, destination, cars, origin) {
     }
   }
   // Small painted equipment identity below the window line.
+  const rosters = {
+    0: n1,
+    100: v9,
+    500: kodama,
+    800: u001,
+    E2: j70,
+    E7: f1,
+    E235: set47,
+    E233: e01,
+    ...miniSets,
+  };
+  const ids = rosters[code];
   for (let i = 0; i < cars; i++) {
     const x = (i % 8) * 128,
       y = 432 + 40 * Math.floor(i / 8);
@@ -249,22 +271,8 @@ function atlas(code, destination, cars, origin) {
     g.fillRect(x + 1, y + 1, 126, 38);
     g.fillStyle = '#e0e3db';
     const t4 = code === '923' && cars === 7;
-    const number = t4
-      ? 'T4'
-      : yamabiko
-        ? j70[i]
-        : grand
-          ? v9[i]
-          : code + '-' + String(i + 1).padStart(2, '0');
-    const identity =
-      code === '0' && cars === n1.length
-        ? n1[i]
-        : kagayaki
-          ? f1[i]
-          : code === '800' && cars === u001.length
-            ? u001[i]
-            : number;
-    line(mini ? mini[i] : loop ? set47[i] : shonan ? e01[i] : identity, x + 64, y + 21, 26, 116);
+    const fallback = t4 ? 'T4' : code + '-' + String(i + 1).padStart(2, '0');
+    line(ids?.length === cars ? ids[i] : fallback, x + 64, y + 21, 26, 116);
   }
   const map = new T.CanvasTexture(c);
   map.colorSpace = T.SRGBColorSpace;

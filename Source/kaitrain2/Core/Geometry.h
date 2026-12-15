@@ -15,7 +15,8 @@ enum Surface {
     ShopSign, BayMark, Snow, Rime, Ice, River, Reed, DriftShade, Girder, Carmine,
     CabTurquoise, CabGreen, CabSlate, CabBlue, CabMist, Copper, Bronze, BoilerBlack, Hearth, FireDoor,
     MossFabric, VioletFabric, RedFabric, CherryWood, PersimmonWood, CamphorWood, Safflower,
-    CharcoalWeave, PlumWeave, GoldWeave, RiverWeave, SafflowerWeave, CocoaWeave, Count
+    CharcoalWeave, PlumWeave, GoldWeave, RiverWeave, SafflowerWeave, CocoaWeave,
+    LilacWeave, IndigoWeave, IvoryWeave, Count
 };
 struct PBR { const char* name; unsigned rgb; float metal,rough,alpha=1,glow=0; const char* map=""; };
 PBR material(Surface id,const Spec& spec);
@@ -96,7 +97,7 @@ inline double entryCenter(const Spec& s,Car role,int i,int car=1){
     if(aftOnly(s,car))i=1;
     const bool stairs=hasDecks(s,role,car);
     double depth=s.commuter()?localEntry(s,role,i,car):
-                 i?s.length()-(stairs?1.15:aftLanding(s,car)-rearDoorWidth/2):
+                 i?s.length(role==Car::Coach?1:0)-(stairs?1.15:aftLanding(s,car)-rearDoorWidth/2):
                  role==Car::Coach?(stairs?1.15:1.6+gateOffset(s,car)):role==Car::Tail?s.rearNose()+1.6:-s.door();
     return role==Car::Tail?depth-s.length():-depth;
 }
@@ -140,6 +141,8 @@ Model coachArm(const Spec&,int car);
 Model miniDoor(const Spec&,int car);
 Model platformStep();
 V stepPosition(const Spec&,int car,double open);
+Model kodamaChair(int style);
+void kodamaSaloon(Model&,const Spec&,const RowPlan&,int car,Seating*,bool draw);
 Model buildCar(Spec,Car,CarBuild options={});
 Model buildDoor(Spec spec);
 void buildNose(Model& m, const Spec& spec, bool rear,bool animatedWiper=false);
@@ -232,9 +235,10 @@ inline double bogiePitch(const Spec& s){
     if(s.commuter() || s.freight())return 2.1;
     return 2.3;
 }
-inline std::array<double,4> axles(const Spec& s){
+inline std::array<double,4> axles(const Spec& s,Car role=Car::Lead){
     double offset=s.bogieInset(),half=bogiePitch(s)*.5;
-    return {-offset+half,-offset-half,offset+half-s.length(),offset-half-s.length()};
+    const double rear=offset-s.length(role==Car::Coach?1:0);
+    return {-offset+half,-offset-half,rear+half,rear-half};
 }
 inline V doorPosition(const Spec& s,double fraction,int group=0,Car role=Car::Lead,int car=1){
     if(aftOnly(s,car))group=1;

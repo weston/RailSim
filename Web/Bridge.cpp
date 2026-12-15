@@ -461,7 +461,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         }
         auto& seats=train.places(s,i);
         const bool suite=granClass(s,i) && !factory;
-        const bool fitted=s.tsubame() || s.mini();
+        const bool fitted=s.tsubame() || s.mini() || s.kodama();
         const bool chairs=!shop && !s.commuter() && !hasDecks(s,role,i) && !granClass(s,i) && !fitted;
         // Only lift the skirt for the front bogie in the inspection view.
         const bool splitTrucks=factory || (shop && !i && s.bogieInset()>3.2 && !s.steam());
@@ -562,7 +562,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             if(!cabins.contains(key)){
                 auto& places=train.places(s,i);
                 auto cabin=val::object();
-                bool fixed=shop && !s.tsubame() && !s.mini();
+                bool fixed=shop && !s.tsubame() && !s.mini() && !s.kodama();
                 cabin.set("windows",mesh(saloonPanels(s,i,fixed?nullptr:&places),true));
                 if(!fixed)setSeats(cabin,places);
                 cabins.emplace(key,cabin);
@@ -581,6 +581,21 @@ val formation(const Spec& s,Assembly& train,Stage stage){
                 if(gate)car.set("aftOnly",true);
             }
             cars.set(i,car);
+        }
+    }
+    if(s.kodama()){
+        std::array<val,3> colours{mesh(kodamaChair(0),true),mesh(kodamaChair(1),true),mesh(kodamaChair(2),true)};
+        for(int i=0;i<s.cars;i++){
+            auto car=cars[i];
+            const auto layout=rowPlan(s,i);
+            car.set("span",s.length(i));
+            car.set("offset",s.carOffset(i));
+            car.set("chair",colours[kodamaChairStyle(i)]);
+            car.set("style",kodamaChairStyle(i));
+            car.set("rows",layout.rows);
+            car.set("start",layout.start);
+            car.set("pitch",layout.pitch);
+            if(i==6)car.set("pantograph",mesh(coachArm(s,i),true));
         }
     }
     if(s.mini()){
@@ -709,7 +724,7 @@ val modelPose(double distance,double door,double kmh){
     Motion run{.speed=std::clamp(kmh,0.,double(s.speedKmh))/3.6,.position=distance,.door=std::clamp(door,0.,1.)};
     run.acceleration=modelAcceleration(kmh);
     for(int i=0;i<s.cars;i++){
-        train.frame({{-i*(s.length()+.55),0,0}});
+        train.frame({{-s.carOffset(i),0,0}});
         movingFrames(train,s,i,run,true);
     }
     return val(typed_memory_view(train.data.size(),train.data.data()));
@@ -737,8 +752,8 @@ val pose(int slot) {
     for (int i=0;i<s.cars;++i) {
         if(other){
             const bool back=nearby[slot-1].direction<0;
-            auto f=carriage(run.position+(back?s.length():0),back?-i:i,s,0,play.game.line);
-            f.origin=f.point({back?-s.length():0.,adjacent[slot-1]?12.:0.,0});
+            auto f=carriage(run.position+(back?s.length(i):0),back?-i:i,s,0,play.game.line);
+            f.origin=f.point({back?-s.length(i):0.,adjacent[slot-1]?12.:0.,0});
             if(back){f.forward=f.forward*(-1);f.left=f.left*(-1);}
             train.frame(f);
         }else train.frame(carriage(run.position,i,s,slot?serviceOffset(slot-1):0,play.game.line));

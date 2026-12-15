@@ -9,7 +9,8 @@ struct End {
     const Spec& s;
     double h;
     bool split,front,receiver;
-    double x(double d)const{return front?d:-s.length()-d;}
+    double length;
+    double x(double d)const{return front?d:-length-d;}
     V at(double d,double y,double z)const{return {x(d),y,z};}
     void skin(Surface mat,V a,V b,V c,V d,bool reverse=false)const{
         if(front!=reverse)m.quad(mat,a,b,c,d);
@@ -135,7 +136,7 @@ void gangwayEnd(Model& m,const Spec& s,double height,bool split,Car role,Surface
               id==Series::E8 || id==Series::E956;
     for(bool front:{false,true}){
         if(front && role!=Car::Coach)continue;
-        End end{m,s,height,split,front,front || role==Car::Tail};
+        End end{m,s,height,split,front,front || role==Car::Tail,s.length(role==Car::Coach?1:0)};
         end.stamping(metal,open);
         if(hood)end.fullHood();
         else end.folds();
