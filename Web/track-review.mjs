@@ -248,12 +248,28 @@ const fields = [
   ], 'Citrus'),
 ];
 
+// From Yokohama the Saphir heads for the Sagami coast. On the C11
+// the orchard rack comes alongside the open window on the left.
+const bays = [
+  ...roundTrip('E261', 2240, 'Between the cliffs and Sagami Bay', [
+    [5, 32, 41, 'The shore below the hills', [36, 31, 'Around the headland']],
+    [5, 46, 51, 'The red span at Nebukawa', [62, 53, 'Where the tunnel meets the bridge']],
+    [5, 73.04, 81.4, 'Two pink shrimp over the street at Yui', [81, 75, 'Past the fish market on the way back']],
+  ], 'Saphir'),
+  ...roundTrip('C11', 1600, 'The little engine in the orange trees', [
+    [31, 40, 35, 'The approach to the pass', [40.62, 33, 'The airport line rises']],
+    [31, 61, 61, 'Over the river towards the groves', [57, 63, 'Between the bridge and the crossing']],
+    [31, 77.63, 77.63, 'Alongside the orchard carrier', [73, 73, 'Back through the orange groves']],
+  ], 'Mikan'),
+];
+
 let sheets = chuoOnly ? chuo : standard;
 if (process.env.FLEET === '1') sheets = [...chuo, ...sleeper];
 if (process.env.OBSERVATION === '1') sheets = raised;
 if (process.env.OBSERVATION === 'LSE') sheets = [...akita, ...approaches];
 if (process.env.STEAM === '1') sheets = steam;
 if (process.env.FIELDS === '1') sheets = fields;
+if (process.env.BAYS === '1') sheets = bays;
 const file = (sheet, side, index) => FRAMES + '/' + sheet.name + '-' + index + '-' + side + '.jpg';
 await matchedRides(
   sheets.flatMap((sheet) =>

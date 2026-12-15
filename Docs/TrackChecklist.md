@@ -24,7 +24,7 @@ The first 500 comparisons show [main at 0908fc7](https://github.com/weston/kaitr
 
 ### More from the cab
 
-Together the five sets cover **all 51 routes**. The four sets below add **40 matched views** to the 740 in the ride comparisons. For these questions, lengths can differ. The E233 has travelled the same distance in metres on each side. Try the two trains from Takamatsu at 1,008 metres. Which one has left the wires behind?
+Together the five sets cover **all 51 routes**. The four sets below add **40 matched views** to the 764 in the ride comparisons. For these questions, lengths can differ. The E233 has travelled the same distance in metres on each side. Try the two trains from Takamatsu at 1,008 metres. Which one has left the wires behind?
 
 | Set | Five more questions | Same positions on main |
 | --- | --- | --- |
@@ -121,6 +121,15 @@ The [extra scenery](TrackScenery.md#from-the-park-to-the-packing-shed) adds **96
 | Shizuoka → Nagoya | Look across the water for the two bows of the sightseeing boat opposite the red gate at Bentenjima. | [Driver](Captures/Track/Hibiscus-Driver.webp) · [Outside](Captures/Track/Hibiscus-Outside.webp) | [Driver](Captures/Track/Inlet-Driver.webp) · [Outside](Captures/Track/Inlet-Outside.webp) |
 | Osaka → Wakayama | Beyond the blue bridge, a little red engine hauls orange crates up a single inclined rail. | [Driver](Captures/Track/Monorack-Driver.webp) · [Outside](Captures/Track/Monorack-Outside.webp) | [Driver](Captures/Track/Citrus-Driver.webp) · [Outside](Captures/Track/Citrus-Outside.webp) |
 
+### Two windows on the way to the coast
+
+The next **24 pairs** use [main at 7c6c745](https://github.com/weston/kaitrain2/commit/7c6c745aa99875e8059742c0cabdc5e0914382f4) and [scenery at 3602d65](https://github.com/weston/kaitrain2/commit/3602d65967659f4aee8bc8a95493d520f89b44fa). These builds include the same 59 trains. The two sets bring the total to **804 matched pairs** including the 40 extra pairs in the questions above. All four sheets have three views in each direction.
+
+| Ride | Where to look | Before and after |
+| --- | --- | --- |
+| Yokohama → Shizuoka on the E261 | Come off the red span at Nebukawa and look to the right as the tunnel opens. A pair of [pink shrimp](TrackScenery.md#between-sagami-bay-and-yui) face one another above a market street. Coming back, the shrimp are on the left and the fishing boats are on the right. | [Driver](Captures/Track/Saphir-Driver.webp) · [Outside](Captures/Track/Saphir-Outside.webp) |
+| Osaka → Wakayama on the C11 | In portrait, look through the front window at 70%. On desktop, watch the side window at 77.63%. The red motor pulls its load of crates up a single rail above the trees. | [Driver](Captures/Track/Mikan-Driver.webp) · [Outside](Captures/Track/Mikan-Outside.webp) |
+
 ### Comparing revisions
 
 **Six close looks** compare scenery revisions separately.
@@ -202,7 +211,7 @@ The [five-train cab guide](https://github.com/weston/kaitrain2/blob/110ed664cfb8
 | --- | ---: | ---: | ---: | ---: | --- |
 | [00 Tokyo → Osaka](Captures/Routes/00.webp) | [2.88 · 2](Captures/Track/Line-00.webp) | 14 / 8 | 65.3 / 90 | 72 / 5 | Pass tea fields and freight sidings. Pick out the white shaft of Kyoto Tower before the dark roofs of Toji on the opposite side. |
 | [47 Tokyo → Nagoya](Captures/Routes/47.webp) | [2.88 · 2](Captures/Track/Line-47.webp) | 13 / 10 | 59.5 / 60 | 35 / 45 | See the yellow inspection train by the transfer gantry at Hamamatsu. Overtake the orange-striped local at Lake Hamana and meet a 700 Series before Nagoya. |
-| [05 Yokohama → Shizuoka](Captures/Routes/05.webp) | [2.24 · 2](Captures/Track/Line-05.webp) | 15 / 14 | 41 / 58 | 41 / 42 | The track swings out along the cliffs onto the red Nebukawa bridge, then ducks under the hill towards fishing boats and tea. |
+| [05 Yokohama → Shizuoka](Captures/Routes/05.webp) | [2.24 · 2](Captures/Track/Line-05.webp) | 12 / 13 | 41 / 58 | 41 / 42 | Follow the cliffs onto the red Nebukawa bridge. Beyond the tunnel, spot the [two pink shrimp above the street at Yui](Captures/Track/Saphir-Driver.webp) before the tea fields. |
 | [26 Shizuoka → Nagoya](Captures/Routes/26.webp) | [2.88 · 2](Captures/Track/Line-26.webp) | 6 / 8 | 40 / 53 | 40 / 39 | Beyond the tea rows, a [two-deck boat](Captures/Track/Inlet-Driver.webp) crosses opposite Bentenjima’s gate. The next ship towers over the cars at the terminal. |
 | [27 Nagoya → Kyoto](Captures/Routes/27.webp) | [2.24 · 2](Captures/Track/Line-27.webp) | 17 / 17 | 36 / 47 | 34 / 56 | Between the sheltered fields and the tunnel, look across the snow fences for the track sprays at Sekigahara. |
 | [28 Kyoto → Osaka](Captures/Routes/28.webp) | [1.60 · 4](Captures/Track/Line-28.webp) | 9 / 11 | 32 / 47 | 30 / 35 | Watch two extra tracks open up and curve past the barrel stacks and copper gate at Yamazaki. Meet a freight train by the Yodo. |

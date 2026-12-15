@@ -465,6 +465,14 @@ MORE=1 BEFORE_BUILD="$MAIN_LSE" AFTER_BUILD="$FIELDS_BUILD" node Web/track-pairs
 BEFORE_BUILD="$MAIN_LSE" BUILD="$FIELDS_BUILD" OUT=Docs/Captures/Track node Web/route-traces.mjs
 ```
 
+For the [Saphir and C11 comparisons](TrackChecklist.md#two-windows-on-the-way-to-the-coast), build [7c6c745](https://github.com/weston/kaitrain2/commit/7c6c745aa99875e8059742c0cabdc5e0914382f4) and [3602d65](https://github.com/weston/kaitrain2/commit/3602d65967659f4aee8bc8a95493d520f89b44fa) independently. Set `MAIN_59` and `YUI_BUILD` to their respective staged Web directories.
+
+```sh
+BAYS=1 BEFORE_BUILD="$MAIN_59" AFTER_BUILD="$YUI_BUILD" node Web/track-review.mjs
+```
+
+The C11 uses the left window alongside the boiler. The Saphir has a wide windscreen over a deep console. [The capture script](../Web/track-capture.mjs) uses the same crop on both sides of each pair. Only the HUD is hidden. All signals, wipers and instruments are still in the scene.
+
 To reproduce the [earlier Chuo sheets](https://github.com/weston/kaitrain2/blob/2e8dd835d20de1fc95b93f0e8009594837771964/Docs/TrackChecklist.md#reading-the-sheets) on the 55-train pair, set `CHUO=1` in place of `FLEET=1` and use the two staged Web directories from [Changing trains between rides](#changing-trains-between-rides).
 
 For the [five-train cab guide](https://github.com/weston/kaitrain2/blob/110ed664cfb83678a3071c6a91c1818b0c03cef2/Docs/TrackSightlines.csv) on the earlier build, omit `Chuo`, `GSE`, `VSE` and `LSE` from both train lists above. For the [six-train measurements](https://github.com/weston/kaitrain2/blob/9e687cccdb4942b24621f1e2ef95e577f8b22d10/Docs/TrackSightlines.csv), omit `GSE`, `VSE` and `LSE` and use the [build with the revised station signs](https://github.com/weston/kaitrain2/commit/c434f047e30958c2fb4e0869b52fad4569b31d48). For the [eight-train guide](https://github.com/weston/kaitrain2/blob/acf0c26f784c8bbc7b6bc770d95a10fcbcec8fdf/Docs/TrackSightlines.csv), omit `LSE` and use [the build with the GSE and VSE](https://github.com/weston/kaitrain2/commit/98f7e5cdb49ff092a43632754cd2394fe3ed9de9).

@@ -46,13 +46,15 @@ export async function comparisonSheet({ cards, title, view, light, train, wideCa
     VSE: [269, 51, 992],
     LSE: [120, 65, 1040],
     D51: [0, 86, 812],
+    C11: [0, 70, 824],
+    E261: [230, 15, 1040],
   };
   // These E233 tickets use both the side window and the windscreen.
   // The lower edge remains above the destination display.
   const [left, top, width] = wideCab ? [28, 8, 1224] : windows[train] ?? [392, 100, 880];
   const w = cab ? 880 : 800,
     // The steam cab looks down through an open side window as well.
-    h = cab ? (train === 'D51' ? 424 : 316) : 450,
+    h = cab ? (train === 'D51' || train === 'C11' ? 424 : 316) : 450,
     pad = 24,
     step = h + 71;
   c.width = 2 * w + 3 * pad;
