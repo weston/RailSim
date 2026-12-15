@@ -254,11 +254,30 @@ The [coach renderer](../Web/coach.js) reuses the fixed paint finishes of the pas
 
 A quick exit can unload the passing train while Chromium is still linking its shaders. The train leaves the scene and releases its geometry immediately. The game waits for Three.js to finish linking before it releases the local materials. The [quick exit test](../Web/route-release-checks.mjs) delays the completion signal, leaves each of the 14 affected lines in both directions and checks that the browser frees the programs safely. On the Tama it also draws the second E233 from Outside. It checks that the instance buffers go away as soon as the train leaves and that the same number of shader programs remain after each pass.
 
+## How an approaching train takes the curve
+
+On the Hakubi Line from Okayama, the Sunrise sleeper comes towards the cab north of the waterfall. The passing train follows the curve of the other railway. It can be partway through the change of track spacing while the player is still on a straight section.
+
+Each car rests on two bogies. Their centres can be at different distances from the ends of the car. The six-car Rapi:t, for example, has more overhang under the cab than at the gangway. The [carriage calculation](../Source/kaitrain2/Core/Journey.cpp) counts cars from the leading end and places each bogie in the direction the train actually faces. It takes the chord between them to turn the car body. Car zero needs an explicit direction too. Changing the sign of a zero index used to leave that information out.
+
+The [native check](../Tests/SceneryTests.h) walks the 500 Series and the airport express from the leading coupler. At four positions across the two station approaches it compares the midpoint and direction of every bogie pair with the rails beneath them. It covers both tracks, both directions and the reversed route. A test build that kept the offset facing forwards failed on the reversed train.
+
+The [Seto walkway comparison](Captures/Track/Seto-Walkway.webp) shows the Sunrise nearing Takamatsu. In Outside, the concrete and steel at the lower left of the picture used to share an end face. At the 1,920 m boundary in Chromium, a ray from the camera hit both surfaces at 20.62584 m. The walkway now fits between the concrete kerb and the outer girder, and the concrete sits on the slab. The full-length Bisan crossing keeps its deeper deck.
+
+The upper row shows the full 1,056 × 594 view. The lower row enlarges the same 60 × 58 pixels at the lower left. Each build uses two samples, 0.2 mm either side of the boundary. The largest number of changing pixels in any 12 × 12 square fell from 103 on [6a0e625](https://github.com/weston/kaitrain2/commit/6a0e625e1b3ac04af481971e2934a38ff29215e8) to 8 on [18505d5](https://github.com/weston/kaitrain2/commit/18505d547c1bafe6f04da494af64e964f95781a6) in **both directions**. The test still rejects 96 or more. The [native check](../Tests/SceneryTests.h) now measures where the three surfaces meet at both ends and on both sides of the deck.
+
+```sh
+TRAIN=285 ROUTES=41 ALL_SEAMS=1 node Web/route-stream-checks.mjs
+BROWSER=webkit DEVICE=phone TRAIN=285 ROUTES=41 ALL_SEAMS=1 node Web/route-stream-checks.mjs
+```
+
 ## Changing trains between rides
 
 I also checked the [combined renderer](https://github.com/weston/kaitrain2/commit/08db81d3e3c6b5b384763c50f607d833d8ec52ef) against [main with the Chuo Rapid and revised steam motion](https://github.com/weston/kaitrain2/commit/147d72b458241c3520376d75e1baee0a701d31e7). These two builds have 55 trains. All 5,610 journeys on each build reached the mark within 1.19 m. Ticket lengths matched, and 4,124 journeys ended on the same simulation step. The largest difference was 1.11 s on the 8620, and 0.092 s on the E233.
 
-When the player changes lines, the next train can reuse the previous train’s paint programs for its first draw. A passing service can be out of view and still compiling when you leave. The [train change test](../Web/route-swap-checks.mjs) boards ten tickets three times, including a D51 and C11 with moving rods, both E233s and the Komachi waiting at Shidonai. The last two passes must have identical geometry, program and buffer counts after every ride.
+When the player changes lines, the next train can reuse the previous train’s paint programs for its first draw. A passing service can be out of view and still compiling when you leave. On this pair the [train change test](../Web/route-swap-checks.mjs) boards ten tickets three times, including a D51 and C11 with moving rods, both E233s and the Komachi waiting at Shidonai. The last two passes must have identical geometry, program and buffer counts after every ride.
+
+On the 57-train pair the test adds eight tickets per pass. One change takes you from passing the Sunrise on the Hakubi Line in a steam train to driving a Sunrise past another one, then across Seto Ohashi. The test also visits the Osaka Loop train and the airport express. All 350 shared programs were reused on each layout.
 
 Run this test on a build that includes the Chuo Rapid. It checks that the browser keeps the same program object for each shared finish. Removing the one-frame delay in a test copy caused the E233 to rebuild its paint when changing from the Tama crossing to the Chiba canals.
 
@@ -323,11 +342,13 @@ BEFORE_BUILD="$BEFORE_BUILD" node Web/track-phone-review.mjs
 OUT=Docs/Captures/Track BEFORE_BUILD="$BEFORE_BUILD" node Web/route-traces.mjs
 ```
 
-To repeat the [12-car Chuo Rapid round trip](Captures/Track/Chuo-Driver.webp), build [147d72b](https://github.com/weston/kaitrain2/commit/147d72b458241c3520376d75e1baee0a701d31e7) and [08db81d](https://github.com/weston/kaitrain2/commit/08db81d3e3c6b5b384763c50f607d833d8ec52ef) separately. Set `MAIN_55` and `SCENERY_55` to their staged Web directories. The [Outside sheet](Captures/Track/Chuo-Outside.webp) looks back at 20%, 40%, 60% and 80% in both directions. Driver looks ahead at 25%, 38%, 58% and 79% going out, then at 21%, 42%, 62% and 75% coming back.
+For the next 24 pairs use [main at 32c2cee](https://github.com/weston/kaitrain2/commit/32c2ceeb38c3eeb5f96f408a6b9ad974013f0452) and [scenery at 18505d5](https://github.com/weston/kaitrain2/commit/18505d547c1bafe6f04da494af64e964f95781a6). Set `MAIN_57` and `SCENERY_57` to their staged Web directories. Take the [12-car Chuo Rapid](Captures/Track/Chuo-Driver.webp) from Tokyo to Kofu and back. [Outside](Captures/Track/Chuo-Outside.webp) looks back at 20%, 40%, 60% and 80% in both directions. Driver looks ahead at 25%, 38%, 58% and 79% going out, then at 21%, 42%, 62% and 75% coming back. On the Hakubi Line the E233 meets the Sunrise from [Driver in daylight](Captures/Track/Sunrise-Driver.webp) and [Outside at night](Captures/Track/Sunrise-Outside.webp). The capture checks all 24 positions against each train’s 2,240 m ticket to within a millimetre.
 
 ```sh
-CHUO=1 BEFORE_BUILD="$MAIN_55" AFTER_BUILD="$SCENERY_55" node Web/track-review.mjs
+FLEET=1 BEFORE_BUILD="$MAIN_57" AFTER_BUILD="$SCENERY_57" node Web/track-review.mjs
 ```
+
+To reproduce the [earlier Chuo sheets](https://github.com/weston/kaitrain2/blob/2e8dd835d20de1fc95b93f0e8009594837771964/Docs/TrackChecklist.md#reading-the-sheets) on the 55-train pair, set `CHUO=1` in place of `FLEET=1` and use the two staged Web directories from [Changing trains between rides](#changing-trains-between-rides).
 
 For the [five-train cab guide](https://github.com/weston/kaitrain2/blob/110ed664cfb83678a3071c6a91c1818b0c03cef2/Docs/TrackSightlines.csv) on the earlier build, omit `Chuo` from the two train lists above. With `APPROACH=1`, the test checks the landmark at 20-metre intervals up to 80 metres before and after the listed cab position. At least four successive frames, including that position, have to show it. Each sample compares a pair of identical views against the same shot with only the subject hidden. The tests count pixels inside the screen edges and check that removing the subject changes more pixels than animation noise.
 

@@ -93,6 +93,32 @@ const chuo = [
   train: 'Chuo',
   metres: 2240,
 }));
+// The seven-car Sunrise is the approaching service. Keep the E233
+// and the same marked position in both builds. The daylight cab sees
+// the train coming, then Outside looks past its lit windows at night.
+const hakubi = [
+  [44, 76.95, 79.85, 'On the curve into Yonago'],
+  [44, 77.95, 80.96, 'Cream cab and a red stripe'],
+  [44, 18.95, 21.85, 'Back towards the river crossing', true],
+  [44, 20.33, 22.96, 'The blue truss beside the river', true],
+];
+const nightScenes = [
+  'Two rows of lit windows',
+  'Red lights on the last coach',
+  'Leaving the lights of Yonago',
+  'The last cab on the curve',
+];
+const sleeper = [
+  { name: 'Sunrise-Driver', title: 'Meeting the Sunrise · Driver', rows: hakubi, view: 1, sky: 0, metres: 2240 },
+  {
+    name: 'Sunrise-Outside',
+    title: 'Windows in the dark · Outside',
+    rows: hakubi.map(([id, cab, outside, , reverse], i) => [id, cab, outside, nightScenes[i], reverse]),
+    view: 3,
+    sky: 2,
+    metres: 2240,
+  },
+];
 const standard = [
   { name: 'E5-Windscreen', title: 'Past the window pillars', rows: pillars, view: 1, sky: 0, train: 'E5' },
   { name: 'E5-Driver', title: 'Longer tickets · Driver', rows: extended, view: 1, sky: 0, train: 'E5' },
@@ -103,7 +129,7 @@ const standard = [
   { name: 'Crossings-Driver', title: 'Six crossings from the cab', rows: roads, view: 1, sky: 0 },
   { name: 'Crossings-Outside', title: 'The return trip', rows: roads, view: 3, sky: 0, reverse: true },
 ];
-const sheets = chuoOnly ? chuo : standard;
+const sheets = process.env.FLEET === '1' ? [...chuo, ...sleeper] : chuoOnly ? chuo : standard;
 const file = (sheet, side, index) => FRAMES + '/' + sheet.name + '-' + index + '-' + side + '.jpg';
 await matchedRides(
   sheets.flatMap((sheet) =>
@@ -122,7 +148,7 @@ await matchedRides(
 
 // A shorter sheet for the PR opening. Use the same stored frames as the
 // six regional sheets, with no second exposure or change to the crop.
-if (!chuoOnly) {
+if (sheets === standard) {
   for (const view of [1, 3]) {
     const rows = [1, 3, 4, 41, 50].map((id) => daytime[id]);
     const name = view === 1 ? 'Driver' : 'Outside';
