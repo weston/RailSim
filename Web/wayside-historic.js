@@ -73,17 +73,17 @@ export function torii(p, s, side) {
 // station into the visible corridor so the observation deck can still
 // be seen above the concourse through the top of the windscreen.
 export function kyotoTower(p, s, side) {
-  const f = p.at(s, side * 31, -1);
+  const f = p.at(s, side * 43, -1);
   const white = lit(plaster, 0.62, 0xfff8e7);
   const orange = lit(vermilion, 0.85, 0xff4514);
-  f.box(0, 0, 4.88, 32, 18, 9.96, plaster);
-  for (let i = 0; i < 3; i++) f.box(0, 0, 1.9 + 3.17 * i, 32.19, 18.29, 1.65, lit(0x547280, 0.23, 0xffc785));
-  for (let i = 0; i < 12; i++) f.drum(0, 0, 10.62 + 1.56 * i, 4.27 - 2.38 * Math.sqrt(i / 11), 1.71, white);
-  f.drum(0, 0, 29.52, 4.91, 3.75, orange);
-  f.drum(0, 0, 30.04, 5.1, 1.46, lit(roof, 0.53, 0xffcc89));
-  for (const z of [28.31, 30.93, 31.69]) f.drum(0, 0, z, 5.23, 0.38, white);
-  f.drum(0, 0, 33.84, 1.47, 4.62, orange);
-  for (let i = 0; i < 8; i++) f.drum(0, 0, 36.46 + i, 0.44, 1.06, i % 2 ? white : orange);
+  f.box(0, 0, 3.66, 32, 18, 7.52, plaster);
+  for (let i = 0; i < 2; i++) f.box(0, 0, 1.9 + 3.17 * i, 32.19, 18.29, 1.65, lit(0x547280, 0.23, 0xffc785));
+  for (let i = 0; i < 12; i++) f.drum(0, 0, 7.87 + 1.27 * i, 4.45 - 2.28 * Math.sqrt(i / 11), 1.34, white);
+  f.drum(0, 0, 23.58, 5.38, 3.75, orange);
+  f.drum(0, 0, 24.1, 5.58, 1.46, lit(roof, 0.53, 0xffcc89));
+  for (const z of [22.37, 24.99, 25.75]) f.drum(0, 0, z, 5.71, 0.38, white);
+  f.drum(0, 0, 27.77, 1.47, 4.92, orange);
+  for (let i = 0; i < 8; i++) f.drum(0, 0, 30.52 + i, 0.44, 1.06, i % 2 ? white : orange);
 }
 
 export function brickStation(p, s, side) {

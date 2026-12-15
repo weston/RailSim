@@ -181,15 +181,16 @@ export function hinenoYard(p) {
 }
 
 export function airportSpur(p, s) {
-  // On the longer, gentler approach draw the branch in towards
-  // the through lines and let the airport train leave the roof sooner.
+  // Bring the tail lamps into the narrow windscreen as the train
+  // comes out from under the canopy. On a longer ticket the through
+  // line curves more gently, so turn the ramp in and start earlier.
   const approach = Math.min(1, Math.max(0, (p.length - 1600) / 1600));
-  const f = p.centre(s).offset(0, 8 * approach, 0, 0.158 * approach);
+  const f = p.centre(s).offset(0, 6 + 2 * approach, 0, 0.158 * approach);
   canopy(f);
   viaduct(f);
   // Each end of a car follows the track at its own bogie. Even when
   // the player stops or resumes, the same cars occupy the same curve.
-  const event = p.travel(s) - 165 - 38 * approach;
+  const event = p.travel(s) - 150 - 53 * approach;
   // The outer rail describes a slightly larger circle than the centre of the deck.
   const axle = (distance) =>
     airportRoad(

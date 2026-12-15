@@ -1,7 +1,7 @@
 // Current desktop review points. Route ID, Driver %, Outside %, caption.
 // Both look at the same outbound ride. Outside looks back down the line.
 export const daytime = [
-  [0, 62, 90, 'Kyoto Tower beyond the freight yard'],
+  [0, 65.3, 90, 'Kyoto Tower above the tiled roofs'],
   [1, 51, 54, 'Meeting an E233 over the Tama'],
   [2, 66.5, 78, 'The D51 display at the Omiya works'],
   [3, 64, 83, 'Chiba’s suspended railway above the sidings'],
@@ -14,7 +14,7 @@ export const daytime = [
   [10, 55.3, 64.5, 'A Komachi waits at Shidonai'],
   [11, 78, 87, 'An apple harvest below Hakkoda'],
   [12, 28, 32, 'Three rails under the Tsugaru Strait'],
-  [13, 62.6, 79, 'The Muroran furnaces by Hakucho Bridge'],
+  [13, 58.9, 79, 'Muroran furnaces through the tunnel mouth'],
   [14, 85.5, 95, 'The bears at Kitasaito Garden'],
   [15, 58.5, 87, 'The turbines beyond the hay bales'],
   [16, 25, 49, 'The twin towers at Tomamu'],
@@ -29,12 +29,12 @@ export const daytime = [
   [25, 16, 26, 'A post town before the Kiso gorge'],
   [26, 40, 53, 'Bentenjima on Lake Hamana'],
   [27, 34, 47, 'Snow-clearing jets at Sekigahara'],
-  [28, 13, 22, 'Four tracks open out beyond Kyoto'],
+  [28, 39, 22, 'Four tracks past the barrels at Yamazaki'],
   [29, 74, 86, 'Deer along the last curve into Nara'],
   [30, 25, 32, 'Vermilion gates below the trees'],
-  [31, 18.5, 37, 'The airport express climbs away at Hineno'],
+  [31, 27, 40, 'The airport express climbs away at Hineno'],
   [32, 38, 84, 'Kobe’s red tower and white sails'],
-  [33, 15, 53, 'Following the coast under Akashi'],
+  [33, 18.5, 53, 'Following the coast under Akashi'],
   [34, 24.5, 32.5, 'Fukuyama platform by the castle'],
   [35, 12, 32, 'The gate at Miyajima'],
   [36, 18, 38, 'The blast furnace and ladle cars at Yahata'],
