@@ -49,9 +49,23 @@ export async function rideSpeeds(page, engine) {
     const split = (m) => m.family !== 1 && !oneHandle.has(m.code);
     const twinEntrances = (m) =>
       m.family !== 0 ||
-      ['E1', 'E4', 'E2', 'E5', 'H5', 'E7', 'N700S', '0', '100', '300', '500', '500W', '700', '800'].includes(
-        m.code,
-      );
+      [
+        'E1',
+        'E4',
+        'E2',
+        'E5',
+        'H5',
+        'E7',
+        'N700S',
+        'Kamome',
+        '0',
+        '100',
+        '300',
+        '500',
+        '500W',
+        '700',
+        '800',
+      ].includes(m.code);
     const deck = (m, i) => m.code === '100' && i >= 6 && i <= 9;
     const miniSet = (m) => ['E3', 'E6', 'E8'].includes(m.code);
     const aftOnly = (m, i) =>
@@ -269,7 +283,8 @@ export async function rideSpeeds(page, engine) {
       const kodama = m.code === '500';
       const w9 = m.code === '500W';
       const supreme = m.code === 'N700S';
-      if (tsubame || mini || kodama || w9 || supreme) checkSeatRange(m.code, cars);
+      const kamome = m.code === 'Kamome';
+      if (tsubame || mini || kodama || w9 || supreme || kamome) checkSeatRange(m.code, cars);
       const n1 = m.code === '0';
       const hikari = m.code === '100';
       const yamanote = m.code === 'E235';
@@ -284,6 +299,7 @@ export async function rideSpeeds(page, engine) {
           !kodama &&
           !w9 &&
           !supreme &&
+          !kamome &&
           !hikari &&
           !n1 &&
           new Set(cars).size > (yamanote ? 6 : shonan ? 9 : 4)) ||
@@ -333,7 +349,7 @@ export async function rideSpeeds(page, engine) {
             !(n1 && (i === 3 || i === 7)) &&
             !(yamanote && i === 8) &&
             (car.body !== middle[0].body ||
-              (!aftOnly(m, i + 1) && !foreOnly(m, i + 1) && car.parts !== middle[0].parts)),
+              (!kamome && !aftOnly(m, i + 1) && !foreOnly(m, i + 1) && car.parts !== middle[0].parts)),
         )
       )
         throw Error('Duplicated intermediate car geometry on ' + m.code);
@@ -408,6 +424,24 @@ export async function rideSpeeds(page, engine) {
           new Set(cars.map((c) => c.chair)).size !== 3
         )
           throw Error('Kodama car lengths, chairs or pantographs changed');
+      } else if (kamome) {
+        if (
+          m.rideCapacity !== 391 ||
+          m.speed !== 260 ||
+          cars.map((c) => c.rows).join(',') !== '11,20,12,18,18,13' ||
+          cars.map((c) => c.seats.length / 4).join(',') !== '40,76,42,86,86,61' ||
+          cars.some(
+            (c, i) =>
+              !c.chair?.length || c.chairs || c.style !== Math.min(i, 3) || c.singleDoors.length !== 2,
+          ) ||
+          middle.some((c) => c.parts[0] !== middle[0].parts[0] || !c.windows?.length) ||
+          new Set(middle.map((c) => c.parts)).size !== 4 ||
+          new Set(cars.map((c) => c.chair)).size !== 4 ||
+          Math.abs(cars[2].singleDoors[0] + 3.637) > 0.001 ||
+          Math.abs(cars[4].singleDoors[1] + 21.44) > 0.001 ||
+          Math.abs(cars.at(-1).offset + cars.at(-1).span - 154.7) > 0.001
+        )
+          throw Error('Kamome Y1 layout, doors, capacity or chair sharing changed');
       } else if (supreme) {
         if (
           m.rideCapacity !== 1323 ||
@@ -572,6 +606,7 @@ export async function rideSpeeds(page, engine) {
         700: '5,12',
         800: '2,5',
         N700S: '5,12',
+        Kamome: '2,5',
         E233: '3,7,9',
         E235: '3,6,9',
         OM400: '',
@@ -761,16 +796,20 @@ export async function rideSpeeds(page, engine) {
           let seen = 0;
           for (const [i, car] of coaches.entries()) {
             inv.copy(car.body.matrix).invert();
-            if ((hayabusa && i < 9) || supreme)
+            if ((hayabusa && i < 9) || supreme || kamome)
               for (const end of [-1, 1]) {
                 const front =
                   i === cars.length - 1 ? car.start + car.rows * car.pitch - car.length : -car.start;
-                const x = front - (end > 0 ? car.rows * car.pitch : 0) + end * 0.006;
+                const x =
+                  front -
+                  (end > 0 ? car.rows * car.pitch : 0) +
+                  end * 0.006 +
+                  (kamome && i === 2 && end < 0 ? 1.086 : 0);
                 for (let v = 0; v < 8; v++) {
                   p.fromBufferAttribute(pos, seen++).applyMatrix4(inv);
                   if (
                     Math.abs(p.x - x) > 0.0002 ||
-                    Math.abs(p.y / car.width - (car.style ? 0.25 : 0)) > 0.5672 ||
+                    Math.abs(p.y / car.width - ((kamome ? i >= 3 : car.style) ? 0.25 : 0)) > 0.5672 ||
                     Math.abs(Math.abs(p.z - 3.157) - 0.079) > 0.0002
                   )
                     throw Error(m.code + ' destination screen left the vestibule wall');
@@ -780,6 +819,7 @@ export async function rideSpeeds(page, engine) {
               ? 2 + car.entries.length
               : (shonan ? 3 : 2) * car.singleDoors.length +
                 1 +
+                (kamome ? [3, 2, 4, 3, 3, 2][i] : 0) +
                 Number(
                   (yamabiko && i === 8) || (kagayaki && i === 10) || (mini && !i) || (hayabusa && i >= 8),
                 );
@@ -827,7 +867,9 @@ export async function rideSpeeds(page, engine) {
                   return sweep > -0.66 && sweep < 2;
                 })
               )
-                throw Error('Door obscures a side board on ' + m.code);
+                throw Error(
+                  'Door obscures a side board on ' + m.code + ' car ' + (i + 1) + ' at ' + p.x.toFixed(3),
+                );
             }
           }
           if (seen !== pos.count) throw Error('Unassigned side board on ' + m.code);
@@ -1268,7 +1310,7 @@ export async function rideSpeeds(page, engine) {
     stock.dispose();
     return rides;
   });
-  assert.equal(results.length, 53);
+  assert.equal(results.length, 54);
   for (const r of results) {
     assert.ok(r.peak <= r.limit + 0.001 && Math.round(r.peak) === r.limit, JSON.stringify(r));
     assert.ok(r.resumed && r.paid === 100 && r.seconds < 170, JSON.stringify(r));

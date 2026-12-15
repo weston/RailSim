@@ -143,7 +143,7 @@ struct CarBuild {
 bool collectorOn(const Spec&,int car);
 void roofEquipment(Model&,const Spec&,Car,double roof,bool collector,Model* separate=nullptr,int car=1);
 Model coachArm(const Spec&,int car);
-Model miniDoor(const Spec&,int car);
+Model saloonDoor(const Spec&,int car,int group);
 Model platformStep();
 V stepPosition(const Spec&,int car,double open);
 Model chair500(int style);

@@ -1,9 +1,9 @@
 import * as T from 'three';
 
-// W9 Green Car. Each table has a lift and two hinges. Everything stays in
+// W9 Green Car and Y1 reserved seats. Each table has two hinges. Everything stays in
 // the local frame of its own chair, including the cup inset on the far leaf.
 // Only build the mechanism after the player first opens a table.
-export function armrestTables(cars, coaches) {
+export function armrestTables(cars, coaches, kamome = false) {
   let sets;
   const leaf = 0.233;
   const pose = new T.Matrix4();
@@ -31,7 +31,11 @@ export function armrestTables(cars, coaches) {
       curveSegments: 3,
     });
     board.translate(0, 0, -0.0045);
-    const ivory = new T.MeshStandardMaterial({ name: 'Folding table', color: 0xe8dcc3, roughness: 0.51 });
+    const ivory = new T.MeshStandardMaterial({
+      name: 'Folding table',
+      color: kamome ? 0xe4b879 : 0xe8dcc3,
+      roughness: 0.51,
+    });
     const edge = new T.MeshStandardMaterial({
       name: 'Table hardware',
       color: 0x8d867b,
@@ -44,7 +48,7 @@ export function armrestTables(cars, coaches) {
     const slides = new T.BoxGeometry(0.044, 0.018, 0.162);
     const tables = [];
     for (const [index, car] of cars.entries()) {
-      if (car.style !== 3) continue;
+      if (kamome ? index >= 3 : car.style !== 3) continue;
       const count = car.seats.length / 4;
       function instances(shape, finish, n) {
         const m = new T.InstancedMesh(shape, finish, n);
@@ -83,9 +87,14 @@ export function armrestTables(cars, coaches) {
       if (u > 0)
         for (let i = 0; i < count; i++) {
           // The two adjoining seats open away from their shared armrest.
-          const d = i % 2 ? 1 : -1;
+          // The last two rows of Y1 car 3 have only their window seat.
+          const d = kamome
+            ? (Math.abs(car.seats[4 * i + 1]) > 0.9 ? -1 : 1) * -Math.sign(car.seats[4 * i + 1])
+            : i % 2
+              ? 1
+              : -1;
           const x = car.seats[4 * i] + 0.083 + 0.214 * reach;
-          const y = car.seats[4 * i + 1] - d * 0.268 * car.width;
+          const y = car.seats[4 * i + 1] - d * (kamome ? 0.284 : 0.268) * car.width;
           const z = car.seats[4 * i + 2] - 0.043 + lift * 0.305;
           pose.makeRotationX(d * angle).setPosition(x, y + (d * delta) / 2, z + rise / 2);
           leaves.setMatrixAt(2 * i, pose);

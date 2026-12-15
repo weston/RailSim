@@ -235,7 +235,7 @@ export function exercise(models) {
   checkRides(models);
   capacityChecks(models);
   expansion(models);
-  assert.equal(models.length, 53);
+  assert.equal(models.length, 54);
   const g = new Network(models);
   assert.equal(g.count, 1);
   assert.equal(routes.length, 51);

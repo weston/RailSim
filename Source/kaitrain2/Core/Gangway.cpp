@@ -61,7 +61,7 @@ struct End {
                  hoop(stop,b,i,true),hoop(stop,b,i,false),i==48);
     }
     void fullHood()const{
-        const bool pale=s.series==Series::N700S;
+        const bool pale=s.bodySeries()==Series::N700S;
         band(Seal,0,.004,.016,.004);
         band(pale?Shell:Paint,.016,.004,.132,.009);
         band(Iron,.132,.009,.145,.014);

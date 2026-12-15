@@ -500,7 +500,8 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         }
         auto& seats=train.places(s,i);
         const bool suite=granClass(s,i) && !factory;
-        const bool fitted=s.tsubame() || s.mini() || s.set500() || s.supreme() || (s.hayabusa() && !granClass(s,i));
+        const bool fitted=s.tsubame() || s.mini() || s.set500() || s.supreme() || s.kamome() ||
+                          (s.hayabusa() && !granClass(s,i));
         const bool chairs=!shop && !s.commuter() && !hasDecks(s,role,i) && !granClass(s,i) && !fitted;
         // Only lift the skirt for the front bogie in the inspection view.
         const bool splitTrucks=factory || (shop && !i && s.bogieInset()>3.2 && !s.steam());
@@ -617,7 +618,8 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             if(!cabins.contains(key)){
                 auto& places=train.places(s,i);
                 auto cabin=val::object();
-                bool fixed=shop && !s.tsubame() && !s.mini() && !s.set500() && !s.hayabusa() && !s.supreme();
+                bool fixed=shop && !s.tsubame() && !s.mini() && !s.set500() && !s.hayabusa() &&
+                           !s.supreme() && !s.kamome();
                 cabin.set("windows",mesh(saloonPanels(s,i,fixed?nullptr:&places),true));
                 if(!fixed)setSeats(cabin,places);
                 cabins.emplace(key,cabin);
@@ -665,21 +667,36 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             }
         }
     }
-    if(s.set500()){
+    if(s.set500() || s.kamome()){
         std::map<int,val> colours;
         for(int i=0;i<count;i++){
             auto car=cars[i];
             const auto layout=rowPlan(s,i);
             car.set("span",s.length(i));
             car.set("offset",s.carOffset(i));
-            const int style=style500(s,i);
-            if(!colours.contains(style))colours.emplace(style,mesh(chair500(style),true));
+            const int style=s.kamome()?std::min(i,3):style500(s,i);
+            if(!colours.contains(style))colours.emplace(style,mesh(s.kamome()?kamomeSeat(style):chair500(style),true));
             car.set("chair",colours.at(style));
             car.set("style",style);
             car.set("rows",layout.rows);
             car.set("start",layout.start);
             car.set("pitch",layout.pitch);
             if(s.kodama() && i==6)car.set("pantograph",mesh(coachArm(s,i),true));
+            if(s.kamome() && i>1 && i<s.cars-1){
+                // Keep the bogies shared. Only the two platform doors
+                // need to move to clear the equipment rooms in Y1.
+                const int axles=int(train.gear[int(Car::Coach)].size());
+                auto parts=car["parts"].call<val>("slice");
+                auto openings=val::array();
+                for(int j=0;j<2;++j){
+                    const double x=entryCenter(s,Car::Coach,j,i);
+                    openings.set(j,x);
+                    if(x!=entryCenter(s,Car::Coach,j,1))
+                        parts.set(axles+j,mesh(saloonDoor(s,i,j),true));
+                }
+                car.set("parts",parts);
+                car.set("singleDoors",openings);
+            }
         }
     }
     if(s.mini()){
@@ -701,7 +718,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
                 const auto key=gateOffset(s,i);
                 if(!groups.contains(key)){
                     auto group=car["parts"].call<val>("slice",0,4);
-                    group.set(4,mesh(miniDoor(s,i),true));
+                    group.set(4,mesh(saloonDoor(s,i,0),true));
                     group.set(5,step);
                     groups.emplace(key,group);
                 }

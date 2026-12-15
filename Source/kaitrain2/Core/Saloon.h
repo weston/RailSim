@@ -46,7 +46,7 @@ inline constexpr double buffetDoor=11.16,buffetExit=21.08;
 inline bool grandHikariSet(const Spec& s){return s.series==Series::Bullet100 && s.cars==16;}
 inline bool rowByCar(const Spec& s){
     return yamabiko(s) || grandHikariSet(s) || firstHikari(s) || kagayakiSet(s) ||
-        s.hayabusa() || s.tsubame() || s.mini() || s.set500() || s.supreme();
+        s.hayabusa() || s.tsubame() || s.mini() || s.set500() || s.supreme() || s.kamome();
 }
 inline bool hikariDeck(const Spec& s,int car){return grandHikariSet(s) && car>=6 && car<=9;}
 inline bool diningCar(const Spec& s,int car){return grandHikariSet(s) && car==7;}
@@ -73,12 +73,21 @@ inline bool aftOnly(const Spec& s,int car){
            (s.tsubame() && (car==0 || car==5));
 }
 inline double aftLanding(const Spec& s,int car){
+    if(s.kamome()){
+        if(car==0)return 3.52;
+        if(car==2 || car==4)return 3.63;
+    }
     if(s.mini() && car==0 && aftOnly(s,car))return s.length()+s.door()+rearDoorWidth/2;
     return rearLanding;
 }
 // Move the door past the accessible washroom on the E6 and E8, and
 // the smaller washrooms in the middle of the E8.
 inline double gateOffset(const Spec& s,int car){
+    if(s.kamome()){
+        if(car==2)return 2.037;
+        if(car==3)return 1.729;
+        if(car==4)return -.394;
+    }
     if(!s.mini() || s.series==Series::E3)return 0.;
     if(car==1)return 4.484;
     if(s.series==Series::E8 && (car==3 || car==4))return 2.187;
@@ -137,6 +146,14 @@ inline int placesE5(int car,int row,int rows){
     if((car==0 || car==4) && row==rows-1)return 0b11011;
     return 0b11111;
 }
+// The first three cars of Y1 have pairs of reserved seats. The other
+// three have an extra C seat. Racks take the window pairs at both ends.
+inline int placesKamome(int car,int row,int rows){
+    const bool rack=row==0 || row==rows-1;
+    if(car==2)return row>=rows-2?0b0001:0b1111;
+    if(car<3)return rack?0b0011:0b1111;
+    return rack?0b00111:0b11111;
+}
 inline RowPlan rowPlan(const Spec& s,int car){
     constexpr int n1[]={15,20,20,22,8,22,16,17,8,20,20,16};
     constexpr int f1[]={10,20,17,20,17,18,12,20,17,20,16,6};
@@ -145,6 +162,16 @@ inline RowPlan rowPlan(const Spec& s,int car){
     const bool hikari=grandHikariSet(s),early=firstHikari(s);
     const bool green=greenCar(s,car),end=car==0 || car==s.cars-1;
     const double nose=end?s.nose():0.;
+    if(s.kamome()){
+        constexpr int y1[]={11,20,12,18,18,13};
+        const double front=nose+2.23+gateOffset(s,car);
+        const double room=s.length(car)-aftLanding(s,car)-front;
+        const int rows=std::min(y1[std::clamp(car,0,5)],std::max(1,int((room-.24)/.888)));
+        const double pitch=std::min(1.04,(room-.24)/rows);
+        const double slack=room-rows*pitch;
+        const double start=front+std::min(slack-.116,car==2?1.278:end?2.064:slack*.51);
+        return {rows,car==2?6:4,false,start,pitch,false,false,false,car<3};
+    }
     if(s.supreme()){
         // J1 before the later S Work and wheelchair-space refits.
         // The last two rows of car 11 omit 12C and 13C.
@@ -243,6 +270,7 @@ inline RowPlan rowPlan(const Spec& s,int car){
 // layouts. The restaurant and the two sizes of two-storey car have
 // their own floors, glazing, platform doors and upholstery.
 inline int cabinKey(const Spec& s,int car){
+    if(s.kamome())return 8000+car;
     if(s.nozomi500()){
         const auto plan=rowPlan(s,car);
         return 1500+plan.rows+(plan.green?100:0);
@@ -267,7 +295,7 @@ inline Saloon saloon(const Spec& s,double nose){
         const bool hikari=s.series==Series::Bullet700;
         const double front=nose?nose+2.23:(hikari?4.22:5.69);
         int count=hikari?17:14;
-        if(nose)count=s.series==Series::N700S?8:std::clamp(int((back-front-1.8)/spacing),5,13);
+        if(nose)count=s.bodySeries()==Series::N700S?8:std::clamp(int((back-front-1.8)/spacing),5,13);
         back=std::min(back-.15,front+count*spacing);
         const double pitch=(back-front)/count;
         return {front,back,pitch,front+pitch*.5+.091,back-.345};

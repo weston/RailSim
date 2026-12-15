@@ -595,6 +595,33 @@ Meridians paint(const Skin& skin,const Cab& cab,double t,const Section& q){
         p.chin=level(1.031-.553*ease((t-.456)/.391));
         if(t<.06)p.chin=pi*.5;
         p.silver=t<.91;
+        if(skin.spec.series==Kamome){
+            // Y1's vermilion apron rises to the coupling cover.
+            // A single fine line sweeps up the white cheek.
+            const double rise=ease((t-.589)/.391);
+            // The lower wing and the wrapped windshield deform the
+            // cross section. Find the stripe on the finished surface.
+            auto line=[&](double z){
+                double lo=1.05,hi=2.21;
+                for(int n=0;n<18;n++){
+                    double a=(lo+hi)*.5;
+                    if(skin.point(q,t,a).z>z)lo=a;
+                    else hi=a;
+                }
+                return (lo+hi)*.5;
+            };
+            p.belt=line(1.602+.211*rise);
+            p.sill=line(1.56+.211*rise);
+            p.band=t>.445?Stripe:Paint;
+            p.hem=level(1.27-.123*(1.-ease((t-.077)/.498)));
+            p.pin=(p.hem+p.sill)*.5;
+            p.fine=Paint;p.bottom=Body;p.silver=false;
+            p.chin=0.;
+            if(t>=.532){
+                p.cap=.723-.643*ease((t-.759)/.203);
+                if(t<.955)p.roof=Seal;
+            }
+        }
     }else if(dual){
         p.narrowPost=true;
         // The two converging points don't have the same start or sweep.
@@ -745,7 +772,7 @@ Meridians paint(const Skin& skin,const Cab& cab,double t,const Section& q){
     p.cap=std::clamp(p.cap,p.glass+.038,1.80);
     p.edge=std::clamp(p.edge,p.cap+.011,1.94);
     p.belt=std::clamp(p.belt,p.edge+.014,2.22);
-    p.sill=std::clamp(p.sill,p.belt+.002,2.37);
+    p.sill=std::clamp(p.sill,p.belt+(skin.spec.series==Kamome?.00008:.002),2.37);
     p.pin=std::clamp(p.pin,p.sill+.009,2.59);
     p.hem=std::clamp(p.hem,p.pin+.002,2.712);
     if(p.chin>0.){
@@ -1078,7 +1105,8 @@ void windowTrim(Model& m,const Skin& s,const Cab& cab){
 void billFittings(Model& m,const Skin& skin,const Cab& cab){
     const double t=cab.last*.01-.029,angle=-.174;
     const V normal=skin.normal(t,angle),up=normal.cross({0,1,0}).unit();
-    const auto code=skin.id==Series::N700S?"J1":skin.spec.series==Series::Nozomi500?"W9":skin.id==Series::Jet500?"V9":
+    const auto code=skin.spec.series==Series::Kamome?"Y1":skin.id==Series::N700S?"J1":
+                    skin.spec.series==Series::Nozomi500?"W9":skin.id==Series::Jet500?"V9":
                     skin.id==Series::Doctor?"T4":skin.id==Series::MaxE4?"P20":skin.id==Series::E2?"J70":
                     skin.spec.series==Series::H5?"H1":skin.id==Series::E5?"U38":skin.id==Series::E3?"L63":skin.id==Series::E8?"G7":"C37";
     Model tag;
@@ -1320,6 +1348,58 @@ double frontX(const Skin& s,double y,double z){
     }
     return -s.length*a;
 }
+void kamomeBadge(Model& m,const Skin& s){
+    // Slightly domed coupling-door shield. Project the rim onto
+    // the actual cover, then inlay a small pair of brass wings.
+    auto at=[&](double y,double z,double d){
+        return V{frontX(s,y,z)+d,y,z};
+    };
+    auto edge=[&](int n,double scale,double depth){
+        double a=n*pi/16.;
+        double y=.127*std::cos(a)*(.84+.27*std::sin(a))-.012*std::sin(2*a);
+        double z=.102*std::sin(a)-.015*std::cos(2*a);
+        return at(y*scale,1.201+z*scale,depth);
+    };
+    for(int i=0;i<32;i++){
+        const auto a=edge(i,.959,.018),b=edge(i+1,.959,.018);
+        m.quad(Bronze,edge(i,1.,.011),edge(i+1,1.,.011),b,a);
+        m.triangle(Seal,a,b,at(0,1.201,.022));
+    }
+    auto wing=[&](double y,double z){return at(y,z,.036);};
+    for(int k:{-1,1}){
+        m.quad(Bronze,wing(0,1.17),wing(.042*k,1.209),wing(.074*k,1.238),wing(0,1.19));
+        m.triangle(Bronze,wing(.079*k,1.238),wing(.025*k,1.219),wing(0,1.188));
+    }
+    // The two flanking gulls above the fine red line. Sample the
+    // surface again at each vertex so the rings follow the flare.
+    for(int k:{-1,1}){
+        auto point=[&](double x,double z){
+            double t=.824+x/s.length;
+            auto q=section(s.spec,t);
+            double a=.751,b=1.813;
+            for(int i=0;i<15;i++){
+                double t0=(a+b)*.5;
+                if(s.point(q,t,t0).z>2.511+z)a=t0;
+                else b=t0;
+            }
+            V p=s.point(q,t,k*(a+b)*.5);
+            return p+V{0,.011*k,0};
+        };
+        for(int j:{-1,0,1}){
+            auto arc=[&](int i,double r){
+                return point(j*.29+r*std::cos(i*pi/12.),r*std::sin(i*pi/12.));
+            };
+            for(int i=0;i<24;i++)m.quad(Stripe,arc(i,.169),arc(i+1,.169),arc(i+1,.153),arc(i,.153));
+        }
+        for(double side:{-1.,1.}){
+            auto line=[&](int i,double r){
+                double t=i/15.;
+                return point(side*.596*t,.071*(1.-std::pow(1.-t,6))-.047+.042*r*(1.-t));
+            };
+            for(int i=0;i<15;i++)m.quad(Stripe,line(i,0),line(i+1,0),line(i+1,1),line(i,1));
+        }
+    }
+}
 void tsubameCover(Model& m,const Skin& s,bool rear){
     // Two flush strips on the coupling doors, entirely separate from
     // the upper projectors. Follow the curve of the hood across each lens.
@@ -1477,7 +1557,7 @@ void pilot(Model& m,const Skin& skin){
     double from=skin.id==Series::Jet500?2.238:1.23;
     double to=std::min(skin.length*.94,6.328);
     Surface color=skin.id==Series::MaxE4||skin.id==Series::Bullet300?Paint:
-        skin.id==Series::MaxE1?Body:Zinc;
+        skin.id==Series::MaxE1||skin.spec.series==Series::Kamome?Body:Zinc;
     const bool trial=skin.id==Series::E956;
     const bool komachi=skin.id==Series::E6;
     const bool u38=skin.id==Series::E5;
@@ -1545,6 +1625,7 @@ void shinkansen(Model& m,const Spec& spec,bool rear,Doors* noseDoors){
     if(spec.series==Series::Bullet300)nozomiFront(m,skin,rear);
     else lighting(m,skin,rear);
     if(spec.series==Series::Bullet800)tsubameCover(m,skin,rear);
+    if(spec.series==Series::Kamome)kamomeBadge(m,skin);
     pilot(m,skin);
 }
 // The same sweep describes the moving mechanism and the patch of rain
@@ -1556,7 +1637,7 @@ WiperSweep windscreen(const Spec& s){
     if(s.category()==Group::Local)return localGlass(s);
     if(s.locomotive() && !s.steam())return powerGlass(s);
     if(s.conventional())return expressGlass(s);
-    if(s.series==Series::N700S)return {.591,.746,.634,false};
+    if(s.bodySeries()==Series::N700S)return {.591,.746,.634,false};
     const Skin skin(s);
     auto cab=windshield(s);
     double bottom=cab.first*.01+.028,top=cab.last*.01-.045;

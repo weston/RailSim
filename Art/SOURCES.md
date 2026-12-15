@@ -75,6 +75,12 @@ The E3-2000 L63 and E8 G7 are separate, original body lofts. [JR East’s compar
 
 The lamp banks follow the [E3 subseries comparison](https://aoba-trfc.sakura.ne.jp/publications/gakusai-aoba/pdf/gakusaiaoba2024.pdf#page=80) and the [six markers over the E8 windshield](https://www.katomodels.com/product/n/e8_tsubasa). Both models simplify the internal reflectors. No paint samples, artwork or model data were taken from the references.
 
+## N700S-8000 Kamome
+
+JR Kyushu's [Y1 formation drawing](https://www.aluminum.or.jp/railway_vehicle/meeting/19/files/19_04.pdf#page=7) gives the car numbers and collector locations. [The same paper, pages 11–16](https://www.aluminum.or.jp/railway_vehicle/meeting/19/files/19_04.pdf#page=11), shows the equipment rooms, upholstery, in-arm tables and wheelchair bays. See the [operator's seating diagram](https://www.jrkyushu.co.jp/train/kids/guardian/train_equipment/img/seatmap_n700s.png) and [launch timetable](https://www.jrkyushu.co.jp/railway/dia2022/pdf/press_kyushu22.pdf#page=7).
+
+Reference photos of [the nose and sides](https://commons.wikimedia.org/wiki/Category:Shinkansen_N700S-8000) and [passenger cars](https://commons.wikimedia.org/wiki/Category:Train_interiors_of_Shinkansen_N700S-8000) informed the colour breaks and fittings. The game draws its own wing motifs, lettering, fabric patterns and train geometry. No photographs or scanned artwork ship with this set.
+
 ## N700S Nozomi
 
 [Nippon Sharyo’s N700S specifications](https://www.n-sharyo.co.jp/business/tetsudo/pages/jrcn700s.htm) give the 3.36 m width. The reshape follows the nose, glass, paint and crew hatch of J1 in [a front view](https://commons.wikimedia.org/wiki/File:JRC_N700S_series_J1.jpg), [a side view at Shinagawa](https://commons.wikimedia.org/wiki/File:N700S_J1_leaving_Shinagawa_(20230801164859).jpg) and [the Uraken gallery](https://www.uraken.net/rail/alltrain/uratetsu-n700s.html). The flared shoulders and lamp housings draw on [JR Central’s design announcement](https://jr-central.co.jp/news/release/_pdf/000034313.pdf). The loft, lamp reflectors and hatch contours are original approximations. The game uses one red tail light per side.

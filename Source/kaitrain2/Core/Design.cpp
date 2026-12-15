@@ -110,6 +110,7 @@ Proposal LocalDesigner::interpret(std::string_view prompt,Spec s) const {
         {"tsubame",Series::Bullet800},{"e3",Series::E3},{"tsubasa",Series::E8},
         {"yamabiko",Series::E2},{"asama",Series::E2},
         {"hayabusa",Series::E5},{"e5",Series::E5},{"komachi",Series::E6},{"e6",Series::E6},
+        {"n700s 8000",Series::Kamome},
         {"kagayaki",Series::E7},{"e7",Series::E7},{"nozomi",Series::N700S},{"n700s",Series::N700S},
         {"n700",Series::N700S},{"dr yellow",Series::Doctor},{"doctor yellow",Series::Doctor},{"923 series",Series::Doctor},
         {"0 shinkansen",Series::Zero},{"zero series",Series::Zero},{"series 0",Series::Zero},{"0 series",Series::Zero},{"hikari",Series::Zero},
@@ -125,6 +126,9 @@ Proposal LocalDesigner::interpret(std::string_view prompt,Spec s) const {
     // Exact model codes take precedence over broad words such as "diesel".
     // A number followed by a unit is a requested speed or length.
     for(int i=0;i<fleetSize && !hit;i++){
+        // Hyphenated subseries names are split during tokenization.
+        if(Series(i)==Series::N700S && (sentence.find(" n700s 8000 ")!=std::string::npos ||
+                                      sentence.find(" kamome ")!=std::string::npos))continue;
         std::string code=profile(Series(i)).code;
         for(char& ch:code)if(ch>='A' && ch<='Z')ch+=32;
         for(size_t k=0;k<words.size();k++){

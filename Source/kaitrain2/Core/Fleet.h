@@ -10,7 +10,8 @@ enum class Series { E5, E6, E7, N700S, Doctor, Zero, Jet500, MaxE4, E235, E233, 
     D51, C62, C11, C57, C58, Mogul, Consolidation,
     JNR103, JNR201, JR205, Ginza, Osaka,
     Rapit, GSE, VSE, Hinotori, Shimakaze, Spacia, Laview, Skyliner, Saphir,
-    SevenStars, ShikiShima, Mizukaze, EF210, EH500, DD51, M250, Bullet300, MaxE1, E956, Nozomi500, H5, Count };
+    SevenStars, ShikiShima, Mizukaze, EF210, EH500, DD51, M250, Bullet300, MaxE1, E956, Nozomi500, H5,
+    Kamome, Count };
 enum class Finish { Jade, Blue, Ruby, Gold, Pearl, Violet, Graphite, Lime, Orange, Wine, Navy, Count };
 inline constexpr std::array<const char*,11> names{"Jade","Blue","Ruby","Gold","Pearl","Violet","Graphite","Lime","Orange","Wine","Navy"};
 inline constexpr std::array<unsigned,11> colors{0x079d99,0x126bcc,0xd81d40,0xffcf19,0xe5edf0,0x6944ad,0x293746,0x89c943,0xf05a21,0xa21e3a,0x163f80};
@@ -22,7 +23,7 @@ inline constexpr std::array<const char*,int(Group::Count)> groups{
 inline constexpr Group group(Series id){
     if(id<=Series::MaxE4 || (id>=Series::Bullet100 && id<=Series::E2) ||
        id==Series::Bullet300 || id==Series::MaxE1 || id==Series::E956 || id==Series::Nozomi500 ||
-       id==Series::H5)return Group::Bullet;
+       id==Series::H5 || id==Series::Kamome)return Group::Bullet;
     if(id>=Series::D51 && id<=Series::Consolidation)return Group::Steam;
     if(id==Series::E259 || (id>=Series::Rapit && id<=Series::Saphir))return Group::Express;
     if(id==Series::Sunrise || (id>=Series::SevenStars && id<=Series::Mizukaze))return Group::Luxury;
@@ -91,7 +92,8 @@ inline constexpr std::array<Profile,int(Series::Count)> fleet{{
     {"E1",   "E1 Max",             Finish::Blue,    0xe1e6e6,0x13bba8,0x534768,759,4,240,25,1.65,57,48,1040},
     {"E956", "E956   ALFA-X",      Finish::Pearl,   0x153858,0x21e4be,0x23505e,1600,4,360,26.25,1.65,44,61,1900},
     {"500W", "500 Series   Nozomi",Finish::Navy,    0xd1d8e2,0x566893,0x674974,1450,4,300,25,1.61,43,51,1824},
-    {"H5",   "H5   Hayabusa",      Finish::Jade,    0xe2e5ef,0x993cc3,0x524a4d,1080,3,320,25,1.65,42,52,1550}
+    {"H5",   "H5   Hayabusa",      Finish::Jade,    0xe2e5ef,0x993cc3,0x524a4d,1080,3,320,25,1.65,42,52,1550},
+    {"Kamome","N700S-8000   Kamome",Finish::Pearl,  0xb51525,0xad1224,0x8c722c,768,3,260,25,1.68,41,55,1600}
 }};
 static_assert(fleet.size()==int(Series::Count));
 inline constexpr int fleetSize=int(fleet.size());
@@ -103,11 +105,11 @@ struct Spec {
     int noseCm=1080, cars=3, speedKmh=320;
     Series series=Series::E5;
     const Profile& type()const{return profile(series);}
-    // The two 500s share a shell. JR Hokkaido also based its H5 on
-    // the E5. Each series keeps its own identity, livery and save ID.
+    // Variants share a shell while retaining their own fittings, colours and save ID.
     Series bodySeries()const{
         if(series==Series::Nozomi500)return Series::Jet500;
         if(series==Series::H5)return Series::E5;
+        if(series==Series::Kamome)return Series::N700S;
         return series;
     }
     Group category()const{return group(series);}
@@ -134,7 +136,7 @@ struct Spec {
     bool locomotive()const{return steam() || freight() || series==Series::SevenStars;}
     bool maxSeries()const{return series==Series::MaxE4 || series==Series::MaxE1;}
     bool splitLevel()const{return maxSeries() || series==Series::Sunrise || series==Series::Bullet100;}
-    bool fiveAcross()const{return series==Series::N700S || series==Series::Bullet300 || series==Series::Bullet700;}
+    bool fiveAcross()const{return bodySeries()==Series::N700S || series==Series::Bullet300 || series==Series::Bullet700;}
     bool classic()const{return series==Series::Zero || series==Series::Bullet200;}
     bool scenic()const{return series>=Series::Rapit && series<=Series::Mizukaze && !locomotive();}
     int minNose()const{
@@ -162,6 +164,7 @@ struct Spec {
     // U001 has a crew hatch behind the cab. Passengers board by the gangway.
     bool tsubame()const{return series==Series::Bullet800 && cars==6;}
     bool supreme()const{return series==Series::N700S && cars==16;}
+    bool kamome()const{return series==Series::Kamome && cars==6;}
     bool hayabusa()const{return bodySeries()==Series::E5 && cars==10;}
     bool kodama()const{return series==Series::Jet500 && cars==8;}
     bool nozomi500()const{return series==Series::Nozomi500 && cars==16;}
@@ -192,7 +195,7 @@ struct Spec {
     // Vehicle body, excluding the 550 mm gangway gap. The longer
     // end cars carry half a gap at their inner end.
     double length(int car=0)const{
-        if(supreme())return car==0 || car==cars-1?27.075:24.45;
+        if(supreme() || kamome())return car==0 || car==cars-1?27.075:24.45;
         if(hayabusa())return car==0 || car==cars-1?26.225:24.45;
         if(set500())return car==0 || car==cars-1?26.65:24.45;
         return type().length;
@@ -233,7 +236,7 @@ inline Spec ridePreset(Series id){
         case Series::Bullet200: case Series::E2: case Series::E956:train.cars=10;break;
         case Series::Jet500: case Series::MaxE4:train.cars=8;break;
         case Series::E3: case Series::E6: case Series::E8: case Series::Doctor:train.cars=7;break;
-        case Series::Bullet800:train.cars=6;break;
+        case Series::Kamome: case Series::Bullet800:train.cars=6;break;
         default:break;
     }
     return train;

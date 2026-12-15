@@ -193,6 +193,7 @@ function interiorTour(cars, body, code) {
   }
   if (cars[0].chair) {
     const series500 = code === '500' || code === '500W';
+    const kamome = code === 'Kamome';
     const green = code === '500W' ? cars.findIndex((c) => c.style === 3) : -1;
     const junior = cars.at(-1).junior;
     return {
@@ -202,41 +203,53 @@ function interiorTour(cars, body, code) {
       unit: 'Row',
       junior,
       meter: !!junior,
+      rollers: kamome,
       motion:
-        green >= 0
+        green >= 0 || kamome
           ? {
               id: 'table',
               title: 'Open tables',
               back: 'Fold tables',
               icon: 'dining',
               duration: 1.49,
-              shortcut: 'Green Car',
-              target: green,
+              shortcut: kamome ? 'Tables' : 'Green Car',
+              target: kamome ? 1 : green,
             }
           : series500
             ? undefined
             : { id: 'shade', title: 'Lower blinds', back: 'Raise blinds', icon: 'shade', duration: 0.97 },
-      firstNumber: series500 ? undefined : 11,
-      offsets: series500 ? cars.map((v) => (v.style ? 0 : -0.24)) : undefined,
+      firstNumber: series500 || kamome ? undefined : 11,
+      offsets: kamome
+        ? cars.map((v, i) => (i < 3 ? 0 : -0.25))
+        : series500
+          ? cars.map((v) => (v.style ? 0 : -0.24))
+          : undefined,
       path(car) {
         const { start, rows, pitch: step } = cars[car];
         const rear = car === cars.length - 1;
-        const tables = green >= 0 && cars[car].style === 3;
+        const tables = kamome ? car < 3 : green >= 0 && cars[car].style === 3;
         return {
           car,
           count: rows,
-          title: tables || (!car && !series500) ? 'Green Car' : 'Inside',
+          title: kamome
+            ? tables
+              ? 'Reserved'
+              : 'Inside'
+            : tables || (!car && !series500)
+              ? 'Green Car'
+              : 'Inside',
           hasMotion: tables,
           start:
             -(cars[car].offset ?? car * pitch) +
             (rear ? start + (rows - 0.5) * step - body : -start - 0.5 * step) +
             (tables ? 0.633 : 0.38),
           distance: -(rows - 1) * step,
-          turn: rear && junior ? 0.778 : 0,
+          turn: kamome && car === 2 ? 1.416 : rear && junior ? 0.778 : 0,
+          lookDown: kamome && car === 2 ? 0.51 : 0,
           recess: rear && !!junior,
-          eye: tables ? 2.858 : 2.563,
-          tilt: tables ? -0.812 : -0.17,
-          yaw: Math.PI - (tables ? 1.014 : 0),
+          eye: tables ? (kamome ? 2.635 : 2.858) : 2.563,
+          tilt: tables ? (kamome ? -0.398 : -0.812) : -0.17,
+          yaw: Math.PI - (tables ? (kamome ? 0.586 : 1.014) : 0),
         };
       },
     };
@@ -393,7 +406,7 @@ export function displayTrack(canvas, core, index, entry, route) {
         ? new T.HemisphereLight(0xffe6c2, 0x9b705a, 0)
         : new T.HemisphereLight(0xf6fbff, 0x958b7e, 0));
     if (ceiling) scene.add(ceiling);
-    const downlight = cars[0].comfort && new T.PointLight(0xffefd5, 0, 5, 1.75);
+    const downlight = (cars[0].comfort || entry.code === 'Kamome') && new T.PointLight(0xffefd5, 0, 5, 1.75);
     if (downlight) scene.add(downlight);
     const [origin, destination] = route.stops;
     const panel = instrumentPanel(renderer);
@@ -564,7 +577,7 @@ export function displayTrack(canvas, core, index, entry, route) {
     }
     const blinds =
       tour?.rollers || tour?.motion?.id === 'shade' ? windowBlinds(cars, coaches, body, series, trash) : null;
-    const trays = tour?.motion?.id === 'table' ? armrestTables(cars, coaches) : null;
+    const trays = tour?.motion?.id === 'table' ? armrestTables(cars, coaches, series === 'Kamome') : null;
     const signs = [];
     if (cars[0].sign) commuterSigns(coaches, series, destination, signs, cars[0].sign);
     const updateSigns = carriageSigns(train, coaches, series, destination, signs, origin, true);

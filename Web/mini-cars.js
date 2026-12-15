@@ -2,6 +2,63 @@ import * as T from 'three';
 import { Sculpt } from './sculpt.js';
 import { swivels } from './tsubame.js';
 
+// Y1 has a different upholstery in each reserved car. Use the mesh
+// coordinates so a flower never slides across a moving seat. Fade the
+// motif before it becomes smaller than a pixel on a distant seat.
+function kamomeCloth(name) {
+  if (name === 'SandWeave')
+    return `
+    vec2 tile=(vTuft.xy+vec2(.18,.29))*15.;
+    vec2 edge=abs(fract(tile)-.5);
+    float join=smoothstep(.413,.493,max(edge.x,edge.y));
+    float walk=1.-smoothstep(.19,.998,abs(vTuft.y));
+    diffuseColor.rgb*=(.685+.295*walk)*(1.-.23*join*(1.-smoothstep(.11,.46,length(fwidth(tile)))));
+  `;
+  const base = `
+    vec2 fabric=vec2(vTuft.y,vTuft.z-vTuft.x*.47);
+    float high=smoothstep(-.096,.629,vTuft.z);
+    float side=smoothstep(.113,.284,abs(vTuft.y));
+    float occluded=(1.-smoothstep(.015,.26,vTuft.z))*(1.-smoothstep(-.09,.306,vTuft.x));
+    diffuseColor.rgb*=.694+.243*high+.16*side-.418*occluded;
+  `;
+  if (name === 'GoldWeave')
+    return (
+      base +
+      `
+    float line=6.28*(fabric.y*92.+.21*sin(fabric.x*88.));
+    diffuseColor.rgb*=.906+.089*sin(line)*(1.-smoothstep(.18,3.2,fwidth(line)));
+  `
+    );
+  const motif = {
+    CharcoalWeave: `
+      float petal=cos(13.*atan(d.y,d.x)+3.*r);
+      float motif=smoothstep(.126,.521,petal)*(1.-smoothstep(.311,.404,r));
+    `,
+    RiverWeave: `
+      float motif=sin(11.*d.x+sin(16.*d.y))*sin(12.*d.y+sin(11.*d.x));
+      motif+=.71*cos(47.*r)*(1.-smoothstep(.137,.418,r));
+    `,
+    IvoryWeave: `
+      float loop=cos(29.*r+2.*atan(d.y,d.x));
+      float motif=smoothstep(.315,.752,loop)*(1.-smoothstep(.336,.501,r));
+    `,
+  }[name];
+  if (!motif) return '';
+  return (
+    base +
+    `
+    vec2 tile=fabric*10.62;
+    float detail=1.-smoothstep(.038,.191,length(fwidth(tile)));
+    tile.x+=.5*floor(tile.y);
+    vec2 d=fract(tile)-.5;
+    float r=length(d);
+    ${motif}
+    diffuseColor.rgb*=.939+.298*detail*motif;
+    if(vTuft.z>.558 && abs(vTuft.y)<.155)diffuseColor.rgb*=.792;
+  `
+  );
+}
+
 export function weave(s, series) {
   const cloth = new T.MeshStandardMaterial({
     name: s.name,
@@ -15,33 +72,36 @@ export function weave(s, series) {
   const hayabusa = series === 'E5' || series === 'H5';
   const twill = hayabusa && s.name === 'CharcoalWeave';
   const supreme = series === 'N700S';
+  const kamome = series === 'Kamome';
   const blue = supreme && s.name === 'IndigoWeave';
   const floor = supreme && s.name === 'SandWeave';
   const diamond = (hayabusa || supreme) && s.name === 'CocoaWeave';
   cloth.customProgramCacheKey = () =>
     'mini/' +
-    (supreme ? s.name + '/J1/' : '') +
+    (supreme ? s.name + '/J1/' : kamome ? s.name + '/Y1/' : '') +
     (sun ? 'safflower' : green ? 'river' : twill ? 'twill' : diamond ? 'diamond' : blue ? 'blue' : 'dots');
   cloth.onBeforeCompile = (shader) => {
     // Local chair coordinates keep the weave fixed as the car travels.
     shader.vertexShader =
       'varying vec3 vTuft;\n' +
       shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvTuft=position;');
-    const paint = sun
-      ? `
+    const paint = kamome
+      ? kamomeCloth(s.name)
+      : sun
+        ? `
         // Red seat pans, orange backs, almost yellow headrests.
         float t=smoothstep(-.064,.78,vTuft.z);
         diffuseColor.rgb=mix(vec3(.482,.006,.008),vec3(1.,.151,.004),smoothstep(.04,.55,t));
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.724,.013),smoothstep(.46,1.,t));
         `
-      : green
-        ? `
+        : green
+          ? `
           float r = vTuft.z-vTuft.x;
           float wave=sin(44.*r+sin(23.*vTuft.y))*sin(109.*r);
           diffuseColor.rgb*=.94+.079*wave+.092*cos(35.*vTuft.y);
           `
-        : blue
-          ? `
+          : blue
+            ? `
           // Horizontally streaked blue moquette. Suppress the small
           // threads as their spacing falls below a pixel on distant rows.
           vec2 q=vec2(vTuft.y,vTuft.z-vTuft.x)*vec2(11.,152.);
@@ -49,14 +109,14 @@ export function weave(s, series) {
           float dye=sin(6.28*q.y+2.1*sin(q.x+.18*q.y))+.41*cos(2.73*q.y+3.*sin(.26*q.x));
           diffuseColor.rgb*=1.+.164*loom*dye;
           `
-          : twill || diamond
-            ? `
+            : twill || diamond
+              ? `
           vec2 q=vec2(vTuft.y+vTuft.x*.22,vTuft.z-vTuft.x)*${twill ? 'vec2(68.,43.)' : 'vec2(37.,28.)'};
           float loom=1.-smoothstep(.11,.7,length(fwidth(q)));
           float thread=${twill ? 'cos(6.28318*(q.x+abs(fract(q.y)-.5)))' : 'cos(6.28318*q.x)*cos(6.28318*q.y)'};
           diffuseColor.rgb*=1.+${twill ? '.168' : '.108'}*loom*thread;
          `
-            : '';
+              : '';
     const shade = floor
       ? `
       float dist=abs(vTuft.y-.25);
@@ -127,6 +187,12 @@ const fabrics = {
     ['CocoaWeave', 'Plaster', 'Linen'],
     ['IndigoWeave', 'Plaster', 'Linen'],
   ],
+  Kamome: [
+    ['CharcoalWeave', 'Oak', 'Timber'],
+    ['RiverWeave', 'Oak', 'Timber'],
+    ['IvoryWeave', 'Oak', 'Timber'],
+    ['GoldWeave', 'Plaster', 'GoldWeave'],
+  ],
   E6: [
     ['CocoaWeave', 'Console', 'CabMist'],
     ['GoldWeave', 'Linen', 'Plaster'],
@@ -142,7 +208,7 @@ function distantChair(series, variant, finishes) {
   const s = new Sculpt();
   const tsubame = series === '800',
     old = series === 'E3';
-  const green = variant === 0 && !tsubame && series !== '500' && series !== '500W';
+  const green = variant === 0 && !tsubame && !['500', '500W', 'Kamome'].includes(series);
   const safflower = series === 'E8' && !green;
   const [cloth, shell, linen] = fabrics[series === '500W' ? '500' : series][variant].map(
     (name) => finishes[name],
@@ -362,7 +428,7 @@ export function hokkaidoCarpet(s) {
 // per car keeps the bottom rails level even during an interrupted move.
 export function windowBlinds(cars, coaches, body, code, trash) {
   const north = code === 'H5';
-  const express = north || code === 'E5' || code === 'N700S';
+  const express = north || code === 'E5' || code === 'N700S' || code === 'Kamome';
   const drop = express ? 0.561 : 0.75;
   const cloth = new T.MeshStandardMaterial({ color: 0xdfd7c6, roughness: 0.83 });
   cloth.name = 'Sun blind';
@@ -401,7 +467,7 @@ export function windowBlinds(cars, coaches, body, code, trash) {
   };
   const old = code === 'E3';
   const panel = new T.BoxGeometry(
-    code === 'N700S' ? 0.73 : express ? 0.653 : old ? 0.757 : 0.711,
+    code === 'N700S' ? 0.73 : code === 'Kamome' ? 0.596 : express ? 0.653 : old ? 0.757 : 0.711,
     0.009,
     drop,
   );

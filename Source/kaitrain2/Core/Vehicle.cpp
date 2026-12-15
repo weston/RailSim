@@ -72,6 +72,7 @@ Livery scheme(Series id){
         case Series::E6:return {Paint,Body,Body,Iron,Body};
         case Series::E7:return {Paint,Body,Body,Stripe,Body};
         case Series::N700S:case Series::Doctor:return {Paint,Paint,Paint,Stripe,Paint};
+        case Series::Kamome:return {Paint,Paint,Paint,Stripe,Body};
         case Series::Zero:return {Body,Paint,Body,Body,Paint};
         case Series::Nozomi500: case Series::Jet500:return {Body,Paint,Body,Stripe,Body};
         case Series::MaxE4:return {Body,Body,Paint,Stripe,Paint};
@@ -370,6 +371,10 @@ void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,Openi
         sheet(Paint,1.882,1.937);sheet(Stripe,1.937,1.995);sheet(Paint,1.995,2.07);
     }else if(id==Series::MaxE1){
         sheet(Body,1.27,1.89);sheet(Stripe,1.89,2.059);sheet(Body,2.059,2.07);
+    }else if(id==Series::Kamome){
+        sheet(Paint,1.27,1.771);
+        sheet(entry?Paint:Stripe,1.771,1.813);
+        sheet(Paint,1.813,2.07);
     }else if(id==Series::N700S || id==Series::Doctor || id==Series::E7 || id==Series::Bullet700){
         sheet(l.sill,1.27,1.612);sheet(id==Series::E7?Paint:Stripe,1.612,1.67);
         sheet(l.sill,1.67,1.76);sheet(Stripe,1.76,id==Series::E7?1.866:2.018);
@@ -494,12 +499,12 @@ void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,Openi
             // the odd last row and the Green Car in J70.
             for(int i=0;i<layout->rows;){
                 const bool early=firstHikari(spec);
-                int rows=kagayakiSet(spec) || spec.hayabusa() || spec.supreme() || spec.set500() ||
+                int rows=kagayakiSet(spec) || spec.hayabusa() || spec.bodySeries()==Series::N700S || spec.set500() ||
                          layout->mini || layout->swivel || (layout->green && !early)?1:std::min(2,layout->rows-i);
                 double pitch=rows*layout->pitch;
                 double width=pitch-(rows==2?.376:layout->green?.48:.391);
                 const bool v9=grandHikariSet(spec);
-                if(spec.supreme()){
+                if(spec.supreme() || spec.kamome()){
                     const double mid=-front-pitch*.5;
                     const double w=layout->green?.64:.5;
                     window(m,mid,y,w,2.64,.516,pitch,Paint,.57,.498);
@@ -977,7 +982,7 @@ void saloonWall(Model* shell,const Spec& s,int car,int k,Seating* seats,bool dra
         if(k>0)saloon500(m,s,layout,car,seats,drawSeats);
         return;
     }
-    if(s.supreme()){
+    if(s.supreme() || s.kamome()){
         if(k>0)supremeSaloon(m,s,layout,car,seats,drawSeats);
         return;
     }
@@ -1239,9 +1244,10 @@ void cabHatch(Model& m,const Spec& s,int k){
         m.triangle(Seal,{x,y+k*.01,2.677},corner(j,0,.01),corner(j+1,0,.01));
     }
     m.box(Seal,{x+.247,y+.007*k,2.074},{.079,.017,.147});
-    if(s.series==Series::E7 || s.bodySeries()==Series::E5 || s.series==Series::N700S)
+    if(s.series==Series::E7 || s.bodySeries()==Series::E5 || s.bodySeries()==Series::N700S)
         numberPlate(m,{x,y+k*.019,2.473},{0,double(k),0},{-double(k),0,0},
-                    s.series==Series::E7?"F1":s.series==Series::N700S?"J1":s.series==Series::H5?"H1":"U38",
+                    s.series==Series::E7?"F1":s.series==Series::N700S?"J1":
+                    s.series==Series::Kamome?"Y1":s.series==Series::H5?"H1":"U38",
                     .063,Linen,Seal,false);
     m.box(Silver,{x+.256,y+.018*k,2.074},{.034,.021,.119});
     m.box(Iron,{x,y,1.269},{.68,.028,.029});
@@ -1423,13 +1429,14 @@ Model coachArm(const Spec& spec,int car){
     sizeBody(m,spec);
     return m;
 }
-Model miniDoor(const Spec& spec,int car){
-    if(!spec.mini() || car<1 || car>=spec.cars-1)return {};
+Model saloonDoor(const Spec& spec,int car,int group){
+    if(!rowByCar(spec) || car<1 || car>=spec.cars-1 ||
+       group<0 || group>=doorGroups(spec,Car::Coach,car))return {};
     Doors leaves;
     saloonWall(nullptr,spec,car,1,nullptr,false,true,&leaves);
-    saloonGlass(leaves[0],spec,0);
-    sizeBody(leaves[0],spec);
-    return std::move(leaves[0]);
+    saloonGlass(leaves[group],spec,0);
+    sizeBody(leaves[group],spec);
+    return std::move(leaves[group]);
 }
 Model saloonPanels(const Spec& spec,int car,Seating* seats){
     Model m;

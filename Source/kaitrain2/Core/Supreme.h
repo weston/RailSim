@@ -8,5 +8,6 @@ using ComfortSeat=std::array<Model,3>;
 ComfortSeat comfortSeat(bool green);
 std::array<Frame,3> comfortFrames(bool green,double fraction);
 Model fixedComfortSeat(bool green);
+Model kamomeSeat(int car);
 void supremeSaloon(Model&,const Spec&,const RowPlan&,int car,Seating*,bool drawSeats);
 }

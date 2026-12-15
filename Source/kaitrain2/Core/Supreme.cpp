@@ -125,9 +125,9 @@ void arms(Model& base,Model& back,bool green,Surface fabric){
     }
 }
 
-void saloonEnd(Model& m,double x,double d,bool green,double direction){
-    const double center=green?0.:.25*direction;
-    auto finish=green?Timber:Plaster;
+void saloonEnd(Model& m,double x,double d,const RowPlan& p,double direction){
+    const double center=(p.green || p.paired)?0.:.25*direction;
+    auto finish=p.green?Timber:Plaster;
     m.box(finish,{x,0,3.175},{.057,3.172,.429});
     for(int k:{-1,1}){
         const double jamb=center+k*.404;
@@ -201,8 +201,95 @@ Model fixedComfortSeat(bool green){
     return chair;
 }
 
+namespace {
+// Two shelves, recessed toe space and a stainless lip on the aisle side.
+void luggageBay(Model& m,double x,int side,double pitch){
+    const double y=1.093*side,w=pitch-.107;
+    for(int d:{-1,1}){
+        double end=x+d*(w-.046)/2;
+        m.box(Plaster,{end,y,2.012},{.046,.91,1.452});
+        m.box(Alloy,{end,y-side*.458,2.014},{.043,.017,1.446});
+    }
+    for(double h:{1.415,2.084,2.754}){
+        m.box(h>2.4?Plaster:Oak,{x,y,h},{w-.07,.891,.044});
+        m.box(Silver,{x,y-.442*side,h+.021},{w-.061,.027,.062});
+        if(h<2.4)m.tube(Alloy,{x-w*.47,y-.424*side,h+.095},{x+w*.47,y-.424*side,h+.095},.011,8);
+    }
+    m.box(Seal,{x,y,1.346},{w-.106,.78,.104});
+}
+
+void wheelchairPlace(Model& m,double x,double y){
+    const V c{x,y,1.287};
+    m.box(Blue,c,{.283,.283,.006});
+    // Lay out the accessibility symbol on the floor looking down the aisle.
+    auto at=[&](double across,double along){return c+V{along,across,.005};};
+    auto rim=[&](double angle,double r){return at(-.024+r*std::cos(angle),-.042+r*std::sin(angle));};
+    for(int j=0;j<16;j++){
+        double a=1.28+.319*j,b=a+.319;
+        m.quad(Shell,rim(a,.059),rim(b,.059),rim(b,.076),rim(a,.076));
+    }
+    m.tube(Linen,at(-.048,.091),at(-.048,.091)+V{0,0,.003},.023,12);
+    for(const auto& link:std::array<std::pair<V,V>,5>{{
+        {at(-.048,.064),at(-.029,-.016)},{at(-.045,.041),at(.039,.041)},
+        {at(-.034,-.011),at(.047,-.011)},{at(.041,-.009),at(.075,-.088)},
+        {at(.072,-.086),at(.109,-.074)}}}){
+        m.beam(Linen,link.first,link.second,.015,.003);
+    }
+}
+}
+
+Model kamomeSeat(int car){
+    if(car>=3){
+        // Non-reserved cars use the slimmer N700S shell and matching
+        // tray, upholstered all the way up to the headrest.
+        Model m;
+        m.box(Iron,{.032,0,-.122},{.363,.38,.039});
+        upholster(m,GoldWeave,{.064,0,-.046},{.231,.219,.064},{.047,.024,.046});
+        bolster(m,false,GoldWeave);
+        tray(m,false);
+        arms(m,m,false,GoldWeave);
+        return m;
+    }
+    // Four separate rolls over a curved plywood back. The low side
+    // boards sweep forward to meet the light wood on the armrests.
+    Model m,pad;
+    const auto cloth=car==0?CharcoalWeave:car==1?RiverWeave:IvoryWeave;
+    m.box(Console,{.044,0,-.132},{.384,.468,.055});
+    upholster(m,cloth,{.052,0,-.049},{.249,.257,.064},{.058,.036,.046});
+    upholster(pad,Oak,{-.079,0,.338},{.023,.249,.444},{.016,.032,.047},false);
+    for(int j=0;j<4;j++){
+        double z=j==3?.69:.042+j*.202;
+        double bulge=j==1?.011:j==2?-.005:.001;
+        upholster(pad,cloth,{bulge,0,z},{.082,j==3?.27:.263,j==3?.141:.102},{.059,.039,.025});
+    }
+    // The ochre head cloth follows the rake and falls over the cushion.
+    constexpr double u[]={-.111,-.103,-.056,.054,.082,.096,.094,.104};
+    constexpr double v[]={.737,.81,.839,.839,.821,.781,.67,.586};
+    auto drape=[&](int j,int i){
+        double s=i/6.;
+        return V{u[j]+.006*std::sin(10.*s+.47*j)+.012*s*s,.157*s,
+                 v[j]-.006*s*s+(j==7?.007*std::sin(s*4.)+.021*s*s:0.)};
+    };
+    auto normal=[&](int j,int i){
+        auto tangent=drape(std::min(7,j+1),i)-drape(std::max(0,j-1),i);
+        return tangent.cross(drape(j,i+1)-drape(j,i-1)).unit();
+    };
+    for(int i=-6;i<6;i++)for(int j=0;j<7;j++){
+        pad.smooth(Timber,drape(j,i),drape(j+1,i),drape(j+1,i+1),drape(j,i+1),
+                   normal(j,i),normal(j+1,i),normal(j+1,i+1),normal(j,i+1));
+    }
+    const double a=.133;
+    m.mount(pad,{{-.139,0,0},{std::cos(a),0,std::sin(a)},{0,1,0},{-std::sin(a),0,std::cos(a)}});
+    for(int k:{-1,1}){
+        double y=k*.294;
+        upholster(m,Oak,{.044,y,-.014},{.208,.016,.172},{.092,.011,.071},false);
+        upholster(m,Oak,{.069,y,.139},{.218,.036,.026},{.042,.017,.016},false);
+    }
+    return m;
+}
+
 void supremeSaloon(Model& m,const Spec& s,const RowPlan& p,int car,Seating* seats,bool draw){
-    const double front=-p.start+.056,back=-p.back()-.056;
+    const double front=-p.start+(s.kamome() && car==2?1.142:.056),back=-p.back()-.056;
     const double x=(front+back)/2.,span=front-back;
     m.box(p.green?Carpet:SandWeave,{x,0,1.276},{span,3.148,.014});
     m.box(Linen,{x,0,3.39},{span,1.8,.062});
@@ -213,23 +300,42 @@ void supremeSaloon(Model& m,const Spec& s,const RowPlan& p,int car,Seating* seat
     }
     const bool reverse=car==s.cars-1;
     const double direction=reverse?-1.:1.;
-    saloonEnd(m,front,1.,p.green,direction);
-    saloonEnd(m,back,-1.,p.green,direction);
+    saloonEnd(m,front,1.,p,direction);
+    saloonEnd(m,back,-1.,p,direction);
 
-    const auto seat=draw?fixedComfortSeat(p.green):Model{};
+    const bool kamome=s.kamome(),wide=p.green || p.paired;
+    const auto seat=draw?(kamome?kamomeSeat(car):fixedComfortSeat(p.green)):Model{};
     constexpr double standard[]={-1.28,-.777,-.274,.767,1.27};
     constexpr double reserved[]={-1.233,-.601,.601,1.233};
     for(int i=0;i<p.rows;i++){
         const double row=-p.start-(i+.5)*p.pitch;
-        for(int j=0;j<(p.green?4:5);j++){
+        const int places=kamome?placesKamome(car,i,p.rows):31;
+        if(kamome){
+            if(car==2){
+                if(i==0)for(int k:{-1,1})luggageBay(m,front-.54,k,p.pitch);
+                if(i>=p.rows-2)for(double y:{-.545,.826})wheelchairPlace(m,row,y);
+            }else if(!i || i==p.rows-1)luggageBay(m,row,reverse?-1:1,p.pitch);
+        }
+        for(int j=0;j<(wide?4:5);j++){
+            if(!(places&(1<<j)))continue;
             if(car==10 && j==2 && i>=p.rows-2)continue;
-            const double y=(p.green?reserved:standard)[j]*direction;
+            const double y=(wide?reserved:standard)[j]*direction;
             const V at{row,y,1.748};
             if(seats)seats->push_back({at,reverse?-pi:0.});
             if(draw)m.mount(seat,{at,{direction,0,0},{0,direction,0},{0,0,1}});
             m.box(Iron,{row,y,1.291},{.356,.294,.029});
             m.box(Console,{row,y,1.438},{.234,.152,.293});
             m.box(Alloy,{row,y,1.586},{.342,.391,.069});
+            if(p.paired && j%2==0){
+                // Shared arm console, split lid and paired sockets.
+                double mid=y+.316;
+                m.box(Seal,{row+.057,mid,1.897},{.459,.128,.064});
+                for(double side:{-1.,1.}){
+                    m.box(Oak,{row+.064,mid+.029*side,1.938},{.422,.055,.018});
+                    for(double d:{-.006,.006})
+                        m.box(Silver,{row+.289,mid+.031*side+d,1.897},{.005,.004,.017});
+                }
+            }
             if(p.green && i<p.rows-1){
                 for(double side:{-1.,1.})m.beam(Alloy,{row-.059,y+.169*side,1.447},
                                          {row-.291,y+.169*side,1.379},.023,.021);

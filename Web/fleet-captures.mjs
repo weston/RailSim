@@ -85,6 +85,7 @@ const shots = [
   ['E956', 1, 39, 'trial'],
   ['500W', 0, 51, '-trial'],
   ['H5', 11, 39, 'fast', 5],
+  ['Kamome', 39, 56, 'dart'],
   ['shonan-yokohama', 1, 37, 'start', 1],
   ['shonan-tokyo', -1, 43, 'start', 1],
   ...Array.from({ length: 6 }, (_, sky) => ['sky-' + sky, 1, 37, 'start', sky]),

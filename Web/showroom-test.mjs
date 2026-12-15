@@ -73,7 +73,7 @@ export async function showroomTest(browser, url, engine) {
     await tap('unlimited');
     await tap('close');
     await tap('trains');
-    assert.equal(await p.locator('.rr-peek').count(), 53);
+    assert.equal(await p.locator('.rr-peek').count(), 54);
     for (const width of [320, 390, 768, 1024]) {
       await p.setViewportSize({ width, height: 700 });
       const good = await p
@@ -538,6 +538,33 @@ export async function showroomTest(browser, url, engine) {
     await action('rear');
     await action('roof');
     assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 13 of 16');
+    await action('close');
+    await closed();
+    assert.deepEqual(await state(), initial);
+    await tap('look:Kamome');
+    await ready();
+    assert.equal(await tray.getAttribute('aria-label'), 'Tables');
+    await action('tour');
+    assert.equal(await p.locator('.rr-caption span').textContent(), 'Reserved · Car 1');
+    await fits(320, 568);
+    await action('table');
+    await p.waitForFunction(() => window.frameCheck.tables === 158);
+    await action('blinds');
+    await p.waitForFunction(() => window.frameCheck.tables === 158 && window.frameCheck.blinds === 184);
+    await action('tour');
+    await slider.fill('417');
+    await action('tour');
+    assert.equal(await p.locator('.rr-caption span').textContent(), 'Reserved · Car 3');
+    await slider.fill('1000');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 12 of 12');
+    await fits(568, 320);
+    await action('rear');
+    await action('tour');
+    assert.equal(await p.locator('.rr-caption span').textContent(), 'Inside · Car 6');
+    await action('table');
+    assert.equal(await p.locator('.rr-caption span').textContent(), 'Reserved · Car 2');
+    await action('table');
+    await p.waitForFunction(() => window.frameCheck.leaves === 0);
     await action('close');
     await closed();
     assert.deepEqual(await state(), initial);

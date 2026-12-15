@@ -399,6 +399,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         const a = Math.max(0, 1 - (aisle.recess ? 8 : 4) * (1 - t));
         const curve = a * a * (3 - 2 * a);
         view.azimuth += (curve - (aisle.curve ?? 0)) * aisle.turn;
+        if (aisle.lookDown) view.elevation -= (curve - (aisle.curve ?? 0)) * aisle.lookDown;
         aisle.curve = curve;
       }
       const count = aisle.count ?? tour.count;
