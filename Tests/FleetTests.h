@@ -867,6 +867,70 @@ static void checkFirstHikari(){
     for(auto& v:arm.meshes.at(Seal).vertices)assert(v.x> -6 && v.x<0);
 }
 
+static void checkMiniShinkansen(){
+    constexpr int l63[]={23,67,60,68,64,60,52};
+    constexpr int z8[]={22,32,58,58,66,58,30};
+    constexpr int g7[]={26,36,66,62,62,58,42};
+    for(auto id:{Series::E3,Series::E6,Series::E8}){
+        assert(!preset(id).mini());
+        const auto s=ridePreset(id);
+        const int capacity=id==Series::E3?394:id==Series::E6?324:352;
+        const auto counts=id==Series::E3?l63:id==Series::E6?z8:g7;
+        assert(s.mini() && bulletSeats(s)==capacity && estimate(s).capacity==capacity);
+        for(int i=0;i<7;i++){
+            const auto plan=rowPlan(s,i);
+            const auto role=roleOf(s,i);
+            assert(plan.mini && plan.green==!i && plan.places()==counts[i]);
+            assert(plan.pitch>=.806 && plan.start>0 && plan.back()<s.length());
+            const auto chair=miniChair(id,plan.green);
+            checkMesh(chair);
+            for(auto& [_,surface]:chair.meshes)for(auto v:surface.vertices){
+                // The seat back, folded tray and footrest are all clear
+                // of the next row and fit two abreast beside the aisle.
+                assert(std::abs(v.y)<.292 && std::abs(v.x)<plan.pitch*.5);
+            }
+            Seating seats;
+            Doors doors;
+            Model arm;
+            const bool power=i==1 || i==(id==Series::E3?3:5);
+            assert(collectorOn(s,i)==power && doorGroups(s,role,i)==1);
+            const auto fixed=buildCar(s,role,{.seats=&seats,.separateChairs=true,.collector=power,
+                .doors=&doors,.pantograph=&arm,.carIndex=i});
+            checkMesh(fixed);
+            checkMesh(doors[0]);
+            int panes=0;
+            for(auto v:fixed.meshes.at(Glazing).vertices)if(v.u<0.)panes++;
+            assert(panes==(2*plan.rows+1)*16*4);
+            const int spaces=id==Series::E8 && i==1?2:0;
+            assert(int(seats.size())+spaces==counts[i]);
+            assert(!doors[1].triangles());
+            const double gate=entryCenter(s,role,0,i);
+            if(!i)assert(std::abs(gate-s.door())<1.e-6);
+            for(auto& [_,mesh]:doors[0].meshes)for(auto v:mesh.vertices)assert(std::abs(v.x-gate)<.681);
+            for(auto seat:seats){
+                assert(std::abs(seat.position.x-gate)>1.06 && std::abs(seat.position.y)<1.19);
+                assert(std::cos(seat.facing)>.999);
+            }
+            if(role==Car::Coach){
+                Seating anchors;
+                const auto panels=saloonPanels(s,i,&anchors);
+                assert(seats.size()==anchors.size());
+                for(size_t j=0;j<seats.size();j++)assert((seats[j].position-anchors[j].position).norm()<1e-6);
+                const auto common=buildCar(s,role,{.collector=power,.doors=&doors,.pantograph=&arm,
+                                                   .carIndex=i,.separatePanels=true});
+                assert(common.triangles()+panels.triangles()==fixed.triangles());
+                assert(miniDoor(s,i).triangles()==doors[0].triangles());
+                if(power){
+                    auto second=coachArm(s,i);
+                    checkMesh(second);
+                    assert(arm.triangles()==second.triangles());
+                    for(auto v:arm.meshes.at(Seal).vertices)if(v.z>5.28)assert(i==1?v.x<-18.:v.x>-5.);
+                }
+            }
+        }
+    }
+}
+
 static void checkTsubame(){
     auto s=ridePreset(Series::Bullet800);
     constexpr int places[]={46,80,72,72,66,56};
@@ -1164,7 +1228,7 @@ static void checkYamanote(){
         places+=int(seats.size());
         if(collector){
             checkMesh(arm);
-            assert(arm.triangles()==commuterArm(s,i).triangles());
+            assert(arm.triangles()==coachArm(s,i).triangles());
             bool folded=false;
             for(const auto& v:arm.meshes.at(Seal).vertices)
                 if(v.x>-7 && v.z>3.9)folded=true;
@@ -1194,6 +1258,7 @@ static void checkRoofGear(){
     checkYamanote();
     checkGrandHikari();
     checkFirstHikari();
+    checkMiniShinkansen();
     checkTsubame();
     checkKagayaki();
     checkYamabiko();

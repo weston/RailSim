@@ -223,7 +223,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       if (touring) {
         cursor.value = 0;
         frame.querySelector('.rr-caption span').textContent =
-          (aisle.title ?? tour.title) + ' · Car ' + (aisle.car + 1);
+          (aisle.title ?? tour.title) + ' · Car ' + (aisle.car + (tour.firstNumber ?? 1));
         updateTour();
       } else if (inside) {
         const seat = view.x <= body - length ? 'Rear cab' : 'Cab';
@@ -243,7 +243,9 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
     }
     function updateCar() {
       const n = stage.carAt(view.x) + 1;
-      const location = 'Car ' + n + ' of ' + model.rideCars;
+      const location = tour?.firstNumber
+        ? 'Car ' + (tour.firstNumber + n - 1) + ' · ' + n + ' of ' + model.rideCars
+        : 'Car ' + n + ' of ' + model.rideCars;
       cursor.setAttribute('aria-valuetext', location);
       cursor.parentElement.style.setProperty('--car', n - 1);
       frame.querySelector('.rr-caption span').textContent = location + ' · ' + model.speed + ' km/h';

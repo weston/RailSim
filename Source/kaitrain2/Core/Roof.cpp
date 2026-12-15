@@ -16,6 +16,7 @@ bool collectorOn(const Spec& s,int i){
     if(i==0 || i==s.cars-1)return false;
     if((s.series==Series::E5 || s.series==Series::E956) && s.cars==10)return i==2 || i==6;
     if(yamabiko(s))return i==3 || i==5;
+    if(s.mini())return i==1 || i==(s.series==Series::E3?3:5);
     if(kagayakiSet(s))return i==2 || i==6;
     if(yamanote(s))return i==2 || i==5 || i==8;
     if(shonan(s))return i==2 || i==6 || i==8;
@@ -396,9 +397,9 @@ void roofEquipment(Model& m,const Spec& s,Car role,double h,bool collector,Model
     if(!s.conventional() && !linearSpeedometer(s)){
         Model rig;
         expressCollector(rig,s,h);
-        if(s.tsubame() && coach){
-            // Place the heads over the inner bogies of the two 826s.
-            const bool ahead=car==4;
+        if((s.tsubame() || s.mini()) && coach){
+            // Place the heads over the inner bogies of the two collectors.
+            const bool ahead=car!=1;
             const double d=ahead?-1.:1.;
             const double center=ahead?-3.68:-length+3.68;
             arm.mount(rig,{{center+12.879*d,0,0},{d,0,0},{0,d,0},{0,0,1}});

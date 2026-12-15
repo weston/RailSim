@@ -3,6 +3,7 @@
 import * as T from 'three';
 import { coachBatches, fittingBatches, recliners, slidingDoors } from './coach.js';
 import { isSeatFinish, seatFinish, swivels } from './tsubame.js';
+import { weave, miniChairs, windowBlinds } from './mini-cars.js';
 import { railGeometry } from './sculpt.js';
 import { commuterSigns } from './commuter.js';
 import { carriageSigns } from './side-boards.js';
@@ -106,6 +107,30 @@ function interiorTour(cars, body, code) {
   const restaurant = cars.findIndex((c) => c.restaurant);
   const pitch = body + 0.55;
   const suite = cars.findIndex((car) => car.recliner);
+  if (cars[0].chair) {
+    return {
+      title: 'Inside',
+      icon: 'coach',
+      label: 'Move along the ' + code + ' aisle',
+      unit: 'Row',
+      motion: { id: 'shade', title: 'Lower blinds', back: 'Raise blinds', icon: 'shade', duration: 0.97 },
+      firstNumber: 11,
+      path(car) {
+        const { start, rows, pitch: step } = cars[car];
+        const rear = car === cars.length - 1;
+        return {
+          car,
+          count: rows,
+          title: car ? 'Inside' : 'Green Car',
+          start: -car * pitch + (rear ? start + (rows - 0.5) * step - body : -start - 0.5 * step) + 0.38,
+          distance: -(rows - 1) * step,
+          eye: 2.563,
+          tilt: -0.17,
+          yaw: Math.PI,
+        };
+      },
+    };
+  }
   if (cars[0].swivel) {
     return {
       title: 'Inside',
@@ -317,7 +342,8 @@ export function displayTrack(canvas, core, index, entry, route) {
       if (series === 'E233' && s.name === 'Ribbon') s.rgb = 0x18723e;
       if (series === 'E233' && s.name === 'Paint') s.rgb = 0xf2771d;
       let m;
-      if (series === '800' && isSeatFinish(s.name)) m = seatFinish(s);
+      if (s.name.endsWith('Weave')) m = weave(s);
+      else if (series === '800' && isSeatFinish(s.name)) m = seatFinish(s);
       else if (s.name === 'Hearth' || s.name === 'FireDoor') m = stock.hearth(s);
       else if (
         ['Paint', 'Ribbon', 'Body', 'Fabric', 'Glass', 'Zinc', 'Safflower'].includes(s.name) ||
@@ -374,11 +400,16 @@ export function displayTrack(canvas, core, index, entry, route) {
     const merge = fittingBatches(materials, (m) => trash.add(m));
     let tiltSeats;
     const turn = [];
+    const fitChairs = miniChairs(
+      (parts) => shape(merge(parts)),
+      (m) => trash.add(m),
+    );
     batches = coachBatches(train, (parts) => shape(merge(parts)), false);
     const { cars: packed, update: updateDoors } = slidingDoors(cars, materials);
     for (const [i, car] of packed.entries()) {
       const shell = batches.piece(car.body, i);
       if (car.recliner) tiltSeats = recliners(batches, car, i, shell, core);
+      if (car.chair) fitChairs(car, shell);
       if (car.swivel) turn.push(swivels(car, shell, shape(merge(car.swivel)), (mesh) => trash.add(mesh)));
       if (car.windows) shell.add(batches.piece(car.windows, i, shell));
       if (car.pantograph) shell.add(batches.piece(car.pantograph, i, shell));
@@ -402,6 +433,7 @@ export function displayTrack(canvas, core, index, entry, route) {
         nodes.push(piece);
       }
     }
+    const blinds = cars[0].chair ? windowBlinds(cars, coaches, body, series, trash) : null;
     const signs = [];
     if (cars[0].sign) commuterSigns(coaches, series, destination, signs, cars[0].sign);
     const updateSigns = carriageSigns(train, coaches, series, destination, signs, origin);
@@ -475,6 +507,10 @@ export function displayTrack(canvas, core, index, entry, route) {
       }
       const seatsMoved = lastMotion !== motion;
       lastMotion = motion;
+      if (blinds && seatsMoved) {
+        blinds(motion);
+        renderer.shadowMap.needsUpdate = true;
+      }
       if (turn.length && seatsMoved) {
         const tables = core.turnSeats(motion);
         for (const update of turn) update(tables);

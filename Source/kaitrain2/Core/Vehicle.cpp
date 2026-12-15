@@ -464,11 +464,19 @@ void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,Openi
             // the odd last row and the Green Car in J70.
             for(int i=0;i<layout->rows;){
                 const bool early=firstHikari(spec);
-                int rows=kagayakiSet(spec) || layout->swivel || (layout->green && !early)?1:std::min(2,layout->rows-i);
+                int rows=kagayakiSet(spec) || layout->mini || layout->swivel || (layout->green && !early)?1:std::min(2,layout->rows-i);
                 double pitch=rows*layout->pitch;
                 double width=pitch-(rows==2?.376:layout->green?.48:.391);
                 const bool v9=grandHikariSet(spec);
-                if(layout->swivel){
+                if(layout->mini){
+                    const double mid=-front-pitch*.5;
+                    const double w=spec.series==Series::E3?.509:spec.series==Series::E8?.421:.455;
+                    const double h=spec.series==Series::E3?.673:.559;
+                    window(m,mid,y,w,2.64,h,pitch,Body,.57,.339);
+                    window(m,mid,y-.059*sign,w,2.64,h,pitch,Linen,.57,.339,true);
+                    m.box(Linen,{mid,y-.059*sign,3.265},{pitch,.009,.11});
+                    m.box(Silver,{mid,y-.059*sign,2.209},{pitch,.032,.020});
+                }else if(layout->swivel){
                     const double mid=-front-pitch*.5;
                     window(m,mid,y,.638,2.64,.79,pitch,Paint,.57,.373);
                     window(m,mid,y-.059*sign,.638,2.64,.79,pitch,Linen,.57,.373,true);
@@ -882,8 +890,8 @@ void saloonWall(Model* shell,const Spec& s,int car,int k,Seating* seats,bool dra
     const auto layout=rowPlan(s,car);
     const double start=(car==0 || car==s.cars-1)?s.nose():0.;
     const bool early=firstHikari(s),buffet=buffetCar(s,car);
-    const double aft=buffet?buffetExit-rearDoorWidth/2:s.length()-rearLanding;
-    const double first=buffet?buffetDoor+.63:start+2.23;
+    const double aft=buffet?buffetExit-rearDoorWidth/2:s.length()-aftLanding(s,car);
+    const double first=buffet?buffetDoor+.63:start+2.23+gateOffset(s,car);
     auto doorway=[&](double a,double b,int channel){
         if(shell)entryTrim(*shell,s,a,b,k);
         auto* leaf=slide?(leaves?&(*leaves)[channel]:nullptr):shell;
@@ -904,13 +912,17 @@ void saloonWall(Model* shell,const Spec& s,int car,int k,Seating* seats,bool dra
             sidePanel(m,s,0,first-1.26,k,Opening::Filler);
             buffetInterior(m);
         }
-    }else if(!aftOnly(s,car))sidePanel(m,s,start,start+.97,k,Opening::Filler);
+    }else if(!aftOnly(s,car))sidePanel(m,s,start,first-1.26,k,Opening::Filler);
     const double jamb=aftOnly(s,car)?start:first;
     const double end=foreOnly(s,car)?s.length():aft;
     sidePanel(m,s,jamb,layout.start,k,Opening::Filler);
     sidePanel(m,s,layout.start,layout.back(),k,Opening::Passenger,&layout);
     sidePanel(m,s,layout.back(),end,k,Opening::Filler);
     if(!foreOnly(s,car))sidePanel(m,s,aft+rearDoorWidth,s.length(),k,Opening::Filler);
+    if(layout.mini){
+        if(k>0)miniCabin(m,s,layout,car,seats,drawSeats);
+        return;
+    }
     if(layout.swivel){
         if(k>0)tsubameSaloon(m,layout,car,seats,drawSeats);
         return;
@@ -1314,11 +1326,23 @@ void bogies(Model& m,const Spec& s,Model& trucks,Car role,int car){
     for(double p=5.52;p<s.length()-4.41;p+=1.63)m.box(Iron,{-p,0,.678},{1.5,2.048,.598});
 }
 }
-Model commuterArm(const Spec& spec,int car){
+Model coachArm(const Spec& spec,int car){
     Model m;
-    cityCollectors(m,spec,car,true);
+    if(spec.commuter())cityCollectors(m,spec,car,true);
+    else{
+        Model shell;
+        roofEquipment(shell,spec,Car::Coach,spec.roof(),true,&m,car);
+    }
     sizeBody(m,spec);
     return m;
+}
+Model miniDoor(const Spec& spec,int car){
+    if(!spec.mini() || car<1 || car>=spec.cars-1)return {};
+    Doors leaves;
+    saloonWall(nullptr,spec,car,1,nullptr,false,true,&leaves);
+    saloonGlass(leaves[0],spec,0);
+    sizeBody(leaves[0],spec);
+    return std::move(leaves[0]);
 }
 Model saloonPanels(const Spec& spec,int car,Seating* seats){
     Model m;
@@ -1326,6 +1350,8 @@ Model saloonPanels(const Spec& spec,int car,Seating* seats){
     if(!rowByCar(spec) || hikariDeck(spec,car) || buffetCar(spec,car) || car<1 || car>=spec.cars-1)return m;
     for(int k:{-1,1})saloonWall(&m,spec,car,k,seats,!seats,k>0,nullptr);
     saloonGlass(m,spec,0);
+    sizeBody(m,spec);
+    if(seats)for(auto& place:*seats)place.position.y*=spec.halfWidth()/1.65;
     return m;
 }
 Model buildCar(Spec spec,Car role,CarBuild options){

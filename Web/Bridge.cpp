@@ -420,7 +420,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
     const bool shop=stage==Stage::Shop,oneWay=stage!=Stage::Shuttle,factory=stage==Stage::Factory;
     auto cars=val::array();
     struct Shell {val plain=val::undefined(),powered=val::undefined();};
-    Shell benches,boxes;
+    Shell boxes,benches;
     std::map<int,val> specials;
     std::map<std::tuple<Part,double,WheelCentre>,val> wheelsets;
     for (int i=0;i<s.cars;++i) {
@@ -440,7 +440,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             if(collector && citySet(s) && standbyArm(s,i)){
                 // One motor car has a spare collector above an ordinary saloon.
                 auto extra=val::global("Object").call<val>("assign",val::object(),plain);
-                extra.set("pantograph",mesh(commuterArm(s,i),true));
+                extra.set("pantograph",mesh(coachArm(s,i),true));
                 cars.set(i,extra);
             }else cars.set(i,coach);
             continue;
@@ -460,7 +460,8 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         }
         auto& seats=train.places(s,i);
         const bool suite=granClass(s,i) && !factory;
-        const bool chairs=!shop && !s.commuter() && !hasDecks(s,role,i) && !granClass(s,i) && !s.tsubame();
+        const bool fitted=s.tsubame() || s.mini();
+        const bool chairs=!shop && !s.commuter() && !hasDecks(s,role,i) && !granClass(s,i) && !fitted;
         // Only lift the skirt for the front bogie in the inspection view.
         const bool splitTrucks=factory || (shop && !i && s.bogieInset()>3.2 && !s.steam());
         Model trucks,arm;
@@ -468,8 +469,8 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         // A detachable roof assembly avoids rebuilding those buffers just
         // to change the two cars that collect power on a long train.
         Doors doors;
-        auto body=buildCar(s,role,{.animatedWiper=!shop,.seats=shop&&!suite&&!s.tsubame()?nullptr:&seats,
-                                    .separateChairs=chairs||suite||s.tsubame(),
+        auto body=buildCar(s,role,{.animatedWiper=!shop,.seats=shop&&!suite&&!fitted?nullptr:&seats,
+                                    .separateChairs=chairs||suite||fitted,
                                     .trucks=splitTrucks?&trucks:nullptr,.collector=sharedCoach || collector,
                                     .oneWay=oneWay,.doors=&doors,.movingHandle=true,
                                     .pantograph=sharedCoach || (firstHikari(s) && collector)?&arm:nullptr,
@@ -498,7 +499,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             for(int j=0;j<count;j++)openings.set(j,entryCenter(s,role,j,i));
             item.set(pairedDoors(s,i)?"entries":"singleDoors",openings);
             item.set("upperWindows",hasDecks(s,role,i) || s.series==Series::Sunrise);
-            if(vDeck || (s.tsubame() && role!=Car::Coach))item.set("aftOnly",true);
+            if(vDeck || (role!=Car::Coach && aftOnly(s,i)))item.set("aftOnly",true);
             if(diningCar(s,i))item.set("restaurant",true);
             if(buffetCar(s,i))item.set("buffet",true);
         }
@@ -559,13 +560,13 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             if(!cabins.contains(key)){
                 auto& places=train.places(s,i);
                 auto cabin=val::object();
-                bool fixed=shop && !s.tsubame();
+                bool fixed=shop && !s.tsubame() && !s.mini();
                 cabin.set("windows",mesh(saloonPanels(s,i,fixed?nullptr:&places),true));
                 if(!fixed)setSeats(cabin,places);
                 cabins.emplace(key,cabin);
             }
             auto car=val::global("Object").call<val>("assign",val::object(),cars[i],cabins.at(key));
-            if(aftOnly(s,i) || foreOnly(s,i)){
+            if(!s.mini() && (aftOnly(s,i) || foreOnly(s,i))){
                 // Keep the shared axles and the correct leaf. N1's
                 // first class loads at the opposite end to J70's.
                 const int gate=aftOnly(s,i)?1:0;
@@ -580,6 +581,35 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             cars.set(i,car);
         }
     }
+    if(s.mini()){
+        auto green=mesh(miniChair(s.series,true),true);
+        auto ordinary=mesh(miniChair(s.series,false),true);
+        // All five trailers share the same running gear and shell.
+        // Only the leaf moves when a larger washroom shifts the door.
+        std::map<double,val> groups{{gateOffset(s,1),cars[1]["parts"]}};
+        for(int i=0;i<s.cars;i++){
+            auto car=cars[i];
+            const auto layout=rowPlan(s,i);
+            car.set("chair",i?ordinary:green);
+            car.set("rows",layout.rows);
+            car.set("places",layout.places());
+            car.set("start",layout.start);
+            car.set("pitch",layout.pitch);
+            if(i>1 && i<s.cars-1){
+                const auto key=gateOffset(s,i);
+                if(!groups.contains(key)){
+                    auto group=car["parts"].call<val>("slice",0,4);
+                    group.set(4,mesh(miniDoor(s,i),true));
+                    groups.emplace(key,group);
+                }
+                car.set("parts",groups.at(key));
+                auto opening=val::array();
+                opening.set(0,entryCenter(s,Car::Coach,0,i));
+                car.set("singleDoors",opening);
+                if(collectorOn(s,i))car.set("pantograph",mesh(coachArm(s,i),true));
+            }
+        }
+    }
     if(s.tsubame()){
         for(int i=0;i<s.cars;++i){
             auto car=cars[i];
@@ -590,9 +620,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             if(i==4){
                 // The second unit faces the other way and sits over the
                 // opposite bogie. The four centre cars keep a shared body.
-                Model shell,arm;
-                roofEquipment(shell,s,Car::Coach,s.roof(),true,&arm,i);
-                car.set("pantograph",mesh(arm,true));
+                car.set("pantograph",mesh(coachArm(s,i),true));
             }
         }
     }

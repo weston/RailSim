@@ -75,6 +75,16 @@ The E3-2000 L63 and E8 G7 are separate, original body lofts. [JR East’s compar
 
 The lamp banks follow the [E3 subseries comparison](https://aoba-trfc.sakura.ne.jp/publications/gakusai-aoba/pdf/gakusaiaoba2024.pdf#page=80) and the [six markers over the E8 windshield](https://www.katomodels.com/product/n/e8_tsubasa). Both models simplify the internal reflectors. No paint samples, artwork or model data were taken from the references.
 
+## Mini-Shinkansen interiors
+
+The web viewer uses original chair meshes and woven materials. The seats and car numbers follow three seven-car formations, with car 11 at the front.
+
+* **E3-2000**. The [L63 roster](https://4gousya.net/jr_e/tec/3203.php?f=L63), [seat diagram](https://news.expnews.net/blog-entry-496.html) and [capacity by car](https://www.kanorail.com/TEC/Yamagata_shinkansen.htm) give 23, 67, 60, 68, 64, 60 and 52 places. The charcoal seats, gold antimacassars, plum backs and narrow aisle bands follow [these interior photographs](https://sonicrailgarden.sakura.ne.jp/seat_e3-2000.html).
+* **E6**. The [Z8 car numbers](https://raillab.jp/car/5206), [seat diagram](https://news.expnews.net/blog-entry-497.html) and [324-seat layout](https://senroam.com/ja/trains/e6/) give 22, 32, 58, 58, 66, 58 and 30 seats. Compare the [dark seats in the Green Car and golden rows in standard class](https://commons.wikimedia.org/wiki/Category:Train_interiors_of_Shinkansen_E6).
+* **E8**. See the [G7 roster](https://raillab.jp/carset/20558), [JR East formation](https://www.jreast.co.jp/train/shinkan/e8.html), [seat diagram](https://news.expnews.net/blog-entry-1174.html) and [accessible layout in car 12](https://hnzwkznr.g2.xrea.com/accessible/shinkansen/SKS-E8.pdf#page=3). Of 352 places, 350 have fixed seats. The model leaves 1A and 2A clear for wheelchairs. [JR East’s design notes](https://www.jreast.co.jp/press/2023/sendai/20231215_s01.pdf#page=2) and [interior photographs](https://www.andemagazine.jp/2023/09/30/shinkansen-series-e8.html) informed the green upholstery, safflower gradient and river motif.
+
+Car lengths are standardised for simulation and save compatibility. Window pitch, entrance positions, luggage racks, vestibules and blind mechanisms are approximations. No reference photographs are distributed with the models.
+
 ## Kyushu 800 Series
 
 The 800 is an original model of an early U set. The sloping white nose takes its [9.5 m length from this comparison](https://rail.hobidas.com/feature/370774/). The headlight banks, divided cover, fleet number and two low red tail strips follow [a front view of U001](https://commons.wikimedia.org/wiki/File:Series800_U001.jpg) and [this rear view](https://commons.wikimedia.org/wiki/File:Shinkansen_800_Series_Exterior.jpg). [An early set](https://commons.wikimedia.org/wiki/File:800-0_Series_Shinkansen_EMU.jpg) shows the white flares on the lower skirts and the single red line. The photos are references only. The unbranded game model uses its own panel seams and lettering.

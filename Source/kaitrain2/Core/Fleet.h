@@ -146,7 +146,12 @@ struct Spec {
     }
     // U001 has a crew hatch behind the cab. Passengers board by the gangway.
     bool tsubame()const{return series==Series::Bullet800 && cars==6;}
-    double door()const{return tsubame()?-length()+1.48:-nose()-1.6;}
+    bool mini()const{return cars==7 && (series==Series::E3 || series==Series::E6 || series==Series::E8);}
+    bool rearBoarding()const{return tsubame() || (mini() && series!=Series::E8);}
+    double door()const{
+        if(mini() && series==Series::E3)return -length()+4.338;
+        return rearBoarding()?-length()+1.48:-nose()-1.6;
+    }
     double cabRise()const{
         if(series==Series::MaxE1)return .467;
         if(loft())return .71;

@@ -14,7 +14,8 @@ enum Surface {
     Resin, WebSteel, Cladding, Skylight, PlantGlass, PlantLight, Crane, Robot, Walkway,
     ShopSign, BayMark, Snow, Rime, Ice, River, Reed, DriftShade, Girder, Carmine,
     CabTurquoise, CabGreen, CabSlate, CabBlue, CabMist, Copper, Bronze, BoilerBlack, Hearth, FireDoor,
-    MossFabric, VioletFabric, RedFabric, CherryWood, PersimmonWood, CamphorWood, Safflower, Count
+    MossFabric, VioletFabric, RedFabric, CherryWood, PersimmonWood, CamphorWood, Safflower,
+    CharcoalWeave, PlumWeave, GoldWeave, RiverWeave, SafflowerWeave, CocoaWeave, Count
 };
 struct PBR { const char* name; unsigned rgb; float metal,rough,alpha=1,glow=0; const char* map=""; };
 PBR material(Surface id,const Spec& spec);
@@ -95,8 +96,8 @@ inline double entryCenter(const Spec& s,Car role,int i,int car=1){
     if(aftOnly(s,car))i=1;
     const bool stairs=hasDecks(s,role,car);
     double depth=s.commuter()?localEntry(s,role,i,car):
-                 i?s.length()-(stairs?1.15:rearLanding-rearDoorWidth/2):
-                 role==Car::Coach?(stairs?1.15:1.6):role==Car::Tail?s.rearNose()+1.6:-s.door();
+                 i?s.length()-(stairs?1.15:aftLanding(s,car)-rearDoorWidth/2):
+                 role==Car::Coach?(stairs?1.15:1.6+gateOffset(s,car)):role==Car::Tail?s.rearNose()+1.6:-s.door();
     return role==Car::Tail?depth-s.length():-depth;
 }
 // Test equipment and glazing vary from car to car on a shared shell.
@@ -109,6 +110,8 @@ TrialPanel trialPanel(const Spec& s,int carIndex);
 Model trialPanels(const Spec&,TrialPanel);
 // The single-deck seating layouts share the car body and bogies.
 Model saloonPanels(const Spec&,int car,Seating* seats);
+Model miniChair(Series,bool green);
+void miniCabin(Model&,const Spec&,const RowPlan&,int car,Seating*,bool draw);
 void buffetInterior(Model& m);
 Model buffetPointer();
 Frame buffetSpeed(double metresPerSecond);
@@ -133,7 +136,8 @@ struct CarBuild {
 // above freight cabs is part of those locomotives and uses its own mounts.
 bool collectorOn(const Spec&,int car);
 void roofEquipment(Model&,const Spec&,Car,double roof,bool collector,Model* separate=nullptr,int car=1);
-Model commuterArm(const Spec&,int car);
+Model coachArm(const Spec&,int car);
+Model miniDoor(const Spec&,int car);
 Model buildCar(Spec,Car,CarBuild options={});
 Model buildDoor(Spec spec);
 void buildNose(Model& m, const Spec& spec, bool rear,bool animatedWiper=false);

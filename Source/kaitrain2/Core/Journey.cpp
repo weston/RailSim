@@ -455,7 +455,7 @@ Camera Journey::camera()const {
     }
     if(view==View::Driver)eye=driverEye(train,direction<0,line&&line->outing);
     if(view==View::Seat)eye=train.commuter()?V{train.door()-2.41,-1.05,2.47}:
-        train.tsubame()?V{train.door()+3.06,.99,2.56}:V{train.door()-3.06,.99,2.56};
+        train.rearBoarding()?V{train.door()+3.06,.99,2.56}:V{train.door()-3.06,.99,2.56};
     if(view==View::Seat && train.freight())eye={-train.nose()+.582,.713,3.037+train.cabRise()};
     if(view==View::Seat && train.locomotive() && !train.freight()){
         f=car(1);

@@ -108,8 +108,11 @@ export async function showroomTest(browser, url, engine) {
             clipped: 0,
             tilted: false,
             turned: 0,
+            blinds: 0,
           };
           scene.traverse((o) => {
+            if (o.isInstancedMesh && o.material?.name === 'Sun blind' && o.visible && o.scale.z > 0.999)
+              window.frameCheck.blinds += o.count;
             if (
               o.isInstancedMesh &&
               /^(Moss|Violet|Red)Fabric$/.test(o.material?.name) &&
@@ -257,6 +260,35 @@ export async function showroomTest(browser, url, engine) {
     // Car 9 only has its aft entrance. Look toward the Green Car from behind.
     await p.waitForFunction(() => window.frameCheck.x < -230 && window.frameCheck.x > -233);
     assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 9 of 10');
+    await action('close');
+    await closed();
+    assert.deepEqual(await state(), initial);
+    await tap('look:E8');
+    await ready();
+    const blinds = p.locator('[data-model=shade]');
+    assert.equal(await blinds.isVisible(), false);
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 11 · 1 of 7');
+    await action('tour');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 1 of 7');
+    await fits(320, 568);
+    await fits(568, 320);
+    await action('shade');
+    await p.waitForFunction(() => window.frameCheck.blinds === 186);
+    assert.equal(await blinds.getAttribute('aria-label'), 'Raise blinds');
+    await action('tour');
+    await slider.fill('200');
+    await action('tour');
+    await slider.fill('1000');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 11 of 11');
+    await action('shade');
+    await p.waitForFunction(() => window.frameCheck.blinds === 0);
+    await action('tour');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 12 · 2 of 7');
+    await action('rear');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 17 · 7 of 7');
+    await action('door');
+    await action('tour');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 1 of 11');
     await action('close');
     await closed();
     assert.deepEqual(await state(), initial);

@@ -300,6 +300,8 @@ export function rollingStock(renderer, scene) {
   function saloon(base, code, length) {
     const floor = base.name === 'Carpet';
     const kyushu = code === '800' && floor;
+    const river = code === 'E8' && floor;
+    const akita = code === 'E6' && floor;
     const grand = code === '100';
     const city = code === 'E235' || code === 'E233';
     const m = base.clone();
@@ -309,13 +311,17 @@ export function rollingStock(renderer, scene) {
       m.roughness = 0.637;
     }
     if (floor && offset) m.color.setHex(0x65605d);
+    if (river) m.color.setHex(0x914735);
+    if (akita) m.color.setHex(0x423e4e);
+    if (floor && code === 'E3') m.color.setHex(0x865e3f);
     if (floor && city) {
       m.color.setHex(0x676c70);
       m.roughness = 0.41;
       m.metalness = 0.12;
     }
     m.customProgramCacheKey = () =>
-      (floor ? 'aisle' : 'soffit') + (kyushu ? '/kyushu' : grand ? '/v9' : city ? '/loop' : '');
+      (floor ? 'aisle' : 'soffit') +
+      (kyushu ? '/kyushu' : grand ? '/v9' : city ? '/loop' : river ? '/river' : akita ? '/akita' : '');
     m.onBeforeCompile = (shader) => {
       shader.uniforms.uAisle = { value: offset };
       shader.uniforms.uLength = { value: length };
@@ -343,6 +349,23 @@ export function rollingStock(renderer, scene) {
               : ''
           }
           outgoingLight=(outgoingLight+vec3(.049,.038,.025))*pool*(.26+.91*aisle+.063*fuzzy);
+          ${
+            river
+              ? `
+          // Winding bands inspired by the Mogami River in the aisle.
+          float flow=vLocal.y+.029*sin(vLocal.x*3.183)+.013*sin(vLocal.x*7.76);
+          float trace=flow+.053*sin(vLocal.x*2.213+flow*6.1);
+          float yarn=1.-smoothstep(.002,.036,fwidth(flow));
+          float band=cos(trace*32.6)*.08+.096*cos(trace*137.)*yarn;
+          outgoingLight*=vec3(1.092,.634,.614)*(.899+band+.391*exp(-17.*trace*trace));
+          `
+              : akita
+                ? `
+          float thread=1.-smoothstep(.002,.025,fwidth(vLocal.y));
+          outgoingLight*=.794+.107*thread*cos(vLocal.y*271.);
+          `
+                : ''
+          }
           ${
             kyushu
               ? `

@@ -4,6 +4,7 @@ import { trackwork } from './trackwork.js';
 import { highlands, horizon } from './horizon.js';
 import { rollingStock } from './finish.js';
 import { isSeatFinish, seatFinish, swivels } from './tsubame.js';
+import { weave, miniChairs } from './mini-cars.js';
 import { rainGlass, installWiper } from './rain.js';
 import { commuterSigns } from './commuter.js';
 import { carriageSigns } from './side-boards.js';
@@ -325,8 +326,9 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       lamps = [],
       local = [];
     const materials = core.surfaces(slot).map((s, i) => {
-      if (entry.code === '800' && isSeatFinish(s.name)) {
-        const mat = seatFinish(s);
+      const woven = s.name.endsWith('Weave');
+      if (woven || (entry.code === '800' && isSeatFinish(s.name))) {
+        const mat = woven ? weave(s) : seatFinish(s);
         tunnelLight.apply(mat);
         local.push(mat);
         return mat;
@@ -373,6 +375,10 @@ export async function createScene(canvas, core, catalog, progress, initial) {
     const { cars, update: updateDoors } = manufacturing
       ? { cars: assembly }
       : slidingDoors(assembly, materials);
+    const fitChairs = miniChairs(
+      (parts) => model(merge(parts), materials),
+      (mesh) => local.push(mesh),
+    );
     for (const [carIndex, car] of cars.entries()) {
       const body = batches.piece(car.body, carIndex);
       group.add(body);
@@ -396,6 +402,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       );
       if (windows) body.add(windows);
       if (car.recliner) recliners(batches, car, carIndex, body, core)(0);
+      if (car.chair) fitChairs(car, body);
       if (car.swivel)
         swivels(car, body, model(merge(car.swivel), materials), (mesh) => local.push(mesh))(
           core.turnSeats(0),
