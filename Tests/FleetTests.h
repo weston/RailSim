@@ -1829,6 +1829,7 @@ static void checkRoofGear(){
             if(ls01(s))assert(live==std::set<int>({2,5,8}));
             if(s.seto())assert(live==std::set<int>({3,5}));
             if(s.kansai())assert(live==std::set<int>({2,5}));
+            if(s.gse())assert(live==std::set<int>({2,4,6}));
             if(firstHikari(s))assert(live==std::set<int>({2,4,6,8,10,12}));
             if((s.bodySeries()==Series::E5 || s.series==Series::E956) && count==10)
                 assert(live==std::set<int>({3,7}));

@@ -21,6 +21,7 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 * **Door** opens the entrance. Tap again to close it. Most commuter and subway cars have four pairs of sliding doors on the platform side. The Ginza Line has three pairs. Each Shonan Green Car entrance has one sliding door. On the Chuo Rapid a pair of doors opens at the same spot.
 * On the [E233 Shonan](#two-floors-on-the-starter-train), **Inside** takes you into the selected car. **Green Car** jumps to the double-decker. Switch between **Downstairs** and **Upstairs** to see the same row on the other level.
 * On [D51 498](#open-the-blue-coach-windows) try **Inside → Open windows**. Slide to the last bay to look across the little table.
+* On the [Odakyu GSE](#two-views-from-the-front), try **Front row → Ladder** to see how the driver gets upstairs.
 * On the [Nankai Rapi:t](#pack-for-the-airport), choose **Super Seat → Open bins** and look for a suitcase with a red tag.
 * On the [285 Sunrise](#a-night-on-the-sunrise), choose **Inside → Next room** to find the bunk beds, lounge and carpet berths. Tap the moon to see the lights outside.
 * On the orange [Chuo Rapid](#turn-the-chuo-seats), tap **Green Car → Turn seats**. Can you see which rows start moving first?
@@ -57,6 +58,17 @@ Open **Train shop → D51 → 3D → Pistons**. Drag the slider to **0°** and t
 **Play** turns the wheels slowly. Pinch out to see the piston rings or pinch in until you can follow the rod all the way to the second driving axle. Turn the engine around to see why the two sides move a quarter turn apart. Tap **Wheels** to put the covers back on.
 
 The [cylinder dimensions](../Art/SOURCES.md#steam-motion) differ across the fleet. On a D51, C62 or C57 the piston travels 660 mm. The other four engines have a 610 mm stroke. The simulated mechanism uses a fixed setting for steam admission. The cutaway shows the moving steel parts and omits steam flow.
+
+### Two views from the front
+
+Choose **Train shop → 70000 GSE → 3D → Front row**. Slide from the left window seat to the right one. Tap the moon to see the Ferris wheel, then try **Cab** for a view from upstairs. The two scenes are stills from a pair of in-game rides.
+
+| Sunset · car 1 | Night · car 7 |
+| --- | --- |
+| ![The tracks leading past a torii from the observation seats](Captures/Fleet/GSE-front-row.jpg) | ![A view past the Ferris wheel in Yokohama](Captures/Fleet/GSE-night.jpg) |
+| ![Patchwork upholstery and the side windows](Captures/Fleet/GSE-seats.jpg) | ![Ladder lowered through the ceiling of the lounge](Captures/Fleet/GSE-ladder.jpg) |
+
+Try **Inside → Ladder**. The ceiling opens and a second set of rungs slides out. Tap **Fold up** to watch the steps tuck away. **Back → Front row** takes you to the other end. Each observation lounge has four rows of four seats. The [seven-car GSE](../Art/SOURCES.md#odakyu-70000-gse) seats 400 in all, including the two removable places in car 4. The shop shares the same car sizes, seats and window openings as the ride. The ladder and seat controls stay in the shop.
 
 ### Pack for the airport
 

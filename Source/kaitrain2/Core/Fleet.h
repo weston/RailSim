@@ -73,7 +73,7 @@ inline constexpr std::array<Profile,int(Series::Count)> fleet{{
     {"G1000","1000   Ginza",       Finish::Gold,    0xf3bd19,0x8b4d32,0x9b4525,241,3,80,16,1.30,27,35,570},
     {"OM400","400   Osaka",        Finish::Lime,    0xc2cbcb,0x517323,0x47775b,320,4,95,19,1.45,32,39,665},
     {"Rapit", "50000   Rapi:t",    Finish::Navy,    0x243b72,0xadb9c5,0x893b35,489,3,120,21,1.425,41,36,760},
-    {"GSE",  "70000   GSE",        Finish::Ruby,    0xb02924,0xe59248,0x98413d,620,4,120,21,1.45,38,38,840},
+    {"GSE",  "70000   GSE",        Finish::Ruby,    0xb02924,0xe59248,0x98413d,620,4,110,21,1.439,38,38,840},
     {"VSE",  "50000   VSE",        Finish::Pearl,   0xf3f0e9,0xe55835,0xb95b32,560,4,100,19,1.40,35,39,780},
     {"K80000","80000   Hinotori",  Finish::Wine,    0x781324,0xc29649,0x763030,518,3,130,21,1.40,43,40,845},
     {"K50000","50000   Shimakaze", Finish::Blue,    0xefefea,0xc39b57,0x8c6850,512,4,130,21,1.40,44,36,850},
@@ -146,12 +146,14 @@ struct Spec {
     bool classic()const{return series==Series::Zero || series==Series::Bullet200;}
     bool scenic()const{return series>=Series::Rapit && series<=Series::Mizukaze && !locomotive();}
     int minNose()const{
+        if(gse())return 463;
         if(kansai())return 307;
         if(series==Series::E956)return 1450;
         if(steam() || series==Series::DD51)return type().noseCm-60;
         return scenic()?250:conventional()?220:classic()?435:600;
     }
     int maxNose()const{
+        if(gse())return 491;
         if(kansai())return 364;
         if(series==Series::E956)return 1750;
         if(osakaLoop() || seto())return 260;
@@ -179,18 +181,21 @@ struct Spec {
     bool nozomi500()const{return series==Series::Nozomi500 && cars==16;}
     bool set500()const{return kodama() || nozomi500();}
     bool seto()const{return series==Series::Sunrise && cars==7;}
+    bool gse()const{return series==Series::GSE && cars==7;}
     bool kansai()const{return series==Series::Rapit && cars==6;}
     bool takasaki()const{return series==Series::Gunma && cars==7;}
     bool mini()const{return cars==7 && (series==Series::E3 || series==Series::E6 || series==Series::E8);}
     bool rearBoarding()const{return tsubame() || set500() || (mini() && series!=Series::E8);}
     // The Seto's single passenger entrance is well behind the raised cab.
     double door()const{
+        if(gse())return -length()+2.103;
         if(kansai())return -length()+1.271;
         if(seto())return -length()+2.602;
         if(mini() && series==Series::E3)return -length()+4.338;
         return rearBoarding()?-length()+1.48:-nose()-1.6;
     }
     double cabRise()const{
+        if(gse())return .672;
         if(kansai())return .016;
         if(seto())return .28;
         if(series==Series::MaxE1)return .467;
@@ -207,11 +212,12 @@ struct Spec {
         return locomotive() && series!=Series::M250?260:noseCm;
     }
     double rearNose()const{return rearNoseCm()*.01;}
-    double roof()const{return series==Series::MaxE1?4.46:series==Series::MaxE4?4.37:3.81+cabRise();}
+    double roof()const{return gse()?4.057:series==Series::MaxE1?4.46:series==Series::MaxE4?4.37:3.81+cabRise();}
     double halfWidth()const{return seto()?1.4675:type().halfWidth;}
     // Vehicle body, excluding the 550 mm gangway gap. The longer
     // end cars carry half a gap at their inner end.
     double length(int car=0)const{
+        if(gse())return car==0 || car==6?21.025:19.45;
         if(kansai())return car==0 || car==5?21.475:19.95;
         if(seto())return car==0 || car==6?21.395:20.75;
         if(osakaLoop() && (car==0 || car==cars-1))return 19.57;
@@ -226,6 +232,7 @@ struct Spec {
     }
     double bogieInset()const{
         // Keep the suspension and journal covers clear of long closed skirts.
+        if(gse())return 4.358;
         if(series==Series::Rapit)return 4.59;
         if(series==Series::Skyliner || series==Series::GSE || series==Series::VSE)return 3.88;
         return conventional()?3.15:4.7;
@@ -233,6 +240,7 @@ struct Spec {
     // The airport express has more overhang under its visor than at
     // the gangway. Work in the finished car's direction at both ends.
     double truckInset(int car,bool back)const{
+        if(gse())return car==(back?6:0)?bogieInset():2.857;
         return kansai() && car!=(back?cars-1:0)?3.146:bogieInset();
     }
     double trainLength()const{return carOffset(cars-1)+length(cars-1);}
@@ -262,6 +270,7 @@ inline Spec ridePreset(Series id){
         case Series::Bullet200: case Series::E2: case Series::E956:train.cars=10;break;
         case Series::Loop323: case Series::Jet500: case Series::MaxE4:train.cars=8;break;
         case Series::Sunrise:train.noseCm=236;train.cars=7;break;
+        case Series::GSE:train.noseCm=477;train.cars=7;break;
         case Series::Rapit:train.noseCm=327;train.cars=6;break;
         case Series::E3: case Series::E6: case Series::E8: case Series::Doctor:
         case Series::Gunma:train.cars=7;break;

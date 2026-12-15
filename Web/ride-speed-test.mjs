@@ -49,7 +49,7 @@ export async function rideSpeeds(page, engine) {
     // local trains can have two cranks or a crank paired with a stick.
     const split = (m) => m.family !== 1 && !oneHandle.has(m.code);
     const twinEntrances = (m) =>
-      (m.family !== 0 && !['285', 'Rapit'].includes(m.code)) ||
+      (m.family !== 0 && !['285', 'Rapit', 'GSE'].includes(m.code)) ||
       [
         'E1',
         'E4',
@@ -71,6 +71,7 @@ export async function rideSpeeds(page, engine) {
     const miniSet = (m) => ['E3', 'E6', 'E8'].includes(m.code);
     const aftOnly = (m, i) =>
       (m.code === 'Rapit' && (i % 2 === 0 || i === 5)) ||
+      (m.code === 'GSE' && (!i || i >= 4)) ||
       (['E3', 'E6', '285'].includes(m.code) && (i === 0 || i === 6)) ||
       (m.code === 'E2' && i === 8) ||
       (['E5', 'H5'].includes(m.code) && i >= 8) ||
@@ -357,7 +358,7 @@ export async function rideSpeeds(page, engine) {
                 ? 10
                 : m.code === 'Chuo'
                   ? 12
-                  : ['Gunma', '285'].includes(m.code)
+                  : ['Gunma', '285', 'GSE'].includes(m.code)
                     ? 7
                     : m.code === '323'
                       ? 8
@@ -376,7 +377,7 @@ export async function rideSpeeds(page, engine) {
       const w9 = m.code === '500W';
       const supreme = m.code === 'N700S';
       const kamome = m.code === 'Kamome';
-      if (tsubame || mini || kodama || w9 || supreme || kamome || m.code === 'Rapit')
+      if (tsubame || mini || kodama || w9 || supreme || kamome || ['Rapit', 'GSE'].includes(m.code))
         checkSeatRange(m.code, cars);
       const n1 = m.code === '0';
       const hikari = m.code === '100';
@@ -386,6 +387,7 @@ export async function rideSpeeds(page, engine) {
       const ls01 = m.code === '323';
       const seto = m.code === '285';
       const kansai = m.code === 'Rapit';
+      const gse = m.code === 'GSE';
       if (
         (!testSet &&
           !yamabiko &&
@@ -401,6 +403,7 @@ export async function rideSpeeds(page, engine) {
           !n1 &&
           !seto &&
           !kansai &&
+          !gse &&
           new Set(m.code === 'Gunma' || ls01 ? cars.map((c) => c.body) : cars).size >
             (m.code === 'Gunma' ? 5 : yamanote ? 6 : shonan ? 9 : rapid ? 8 : 4)) ||
         cars[0] === cars.at(-1)
@@ -446,6 +449,7 @@ export async function rideSpeeds(page, engine) {
         !rapid &&
         !seto &&
         !kansai &&
+        !gse &&
         m.code !== 'Gunma' &&
         middle.some(
           (car, i) =>
@@ -458,6 +462,29 @@ export async function rideSpeeds(page, engine) {
         )
       )
         throw Error('Duplicated intermediate car geometry on ' + m.code);
+      if (gse) {
+        if (
+          cars.map((c) => c.seats.length / 4).join(',') !== '56,60,64,40,64,60,56' ||
+          m.rideCapacity !== 400 ||
+          m.speed !== 110 ||
+          m.rideCars !== 7 ||
+          Math.abs(cars.at(-1).offset + cars.at(-1).span - 142.6) > 0.0001 ||
+          new Set(cars.map((c) => c.chair)).size !== 1 ||
+          cars.some(
+            (c, i) =>
+              c.chairs ||
+              !c.chair?.length ||
+              c.ladder ||
+              c.width !== 1.439 / 1.65 ||
+              c.singleDoors.length !== 1 ||
+              c.span !== (!i || i === 6 ? 21.025 : 19.45) ||
+              c.style !== 0 ||
+              c.pitch !== 0.983 ||
+              !!c.aftOnly !== aftOnly(m, i),
+          )
+        )
+          throw Error('GSE cabin layout, deck or entrance');
+      }
       if (kansai) {
         if (
           cars.map((c) => c.seats.length / 4).join(',') !== '44,60,46,48,31,23' ||
@@ -808,6 +835,7 @@ export async function rideSpeeds(page, engine) {
         323: '2,5,8',
         285: '3,5',
         Rapit: '2,5',
+        GSE: '2,4,6',
         E235: '3,6,9',
         OM400: '',
         0: '2,4,6,8,10,12',
@@ -1065,13 +1093,36 @@ export async function rideSpeeds(page, engine) {
               if (
                 car.singleDoors &&
                 p.z > 1.24 &&
-                p.z < (kansai ? 3.181 : 3.5) &&
+                p.z < (gse ? 3.146 : kansai ? 3.181 : 3.5) &&
                 car.singleDoors.some((x, j) => {
                   const sweep =
                     (p.x - x) * ((i === coaches.length - 1) !== (j === 1 || aftOnly(m, i)) ? 1 : -1);
-                  const half = kansai ? 0.5 : seto ? (i === 1 ? 0.508 : 0.375) : 0.66;
+                  const half = gse
+                    ? i === 3
+                      ? 0.469
+                      : 0.4365
+                    : kansai
+                      ? 0.5
+                      : seto
+                        ? i === 1
+                          ? 0.508
+                          : 0.375
+                        : 0.66;
                   return (
-                    sweep > -half && sweep < half + (kansai ? 1.029 : seto ? (i === 1 ? 1.041 : 0.781) : 1.34)
+                    sweep > -half &&
+                    sweep <
+                      half +
+                        (gse
+                          ? i === 3
+                            ? 1.019
+                            : 0.958
+                          : kansai
+                            ? 1.029
+                            : seto
+                              ? i === 1
+                                ? 1.041
+                                : 0.781
+                              : 1.34)
                   );
                 })
               )
@@ -1358,6 +1409,21 @@ export async function rideSpeeds(page, engine) {
           start += (1 + car.parts.length) * 16;
         }
       } else if (doubleEnded && !expected.freight) {
+        if (expected.code === 'GSE') {
+          const end = display.cars.filter((c) => c.ladder);
+          if (
+            end.length !== 2 ||
+            end[0].ladder.parts !== end[1].ladder.parts ||
+            end.some(
+              (car) =>
+                car.gallery !== 1.895 ||
+                car.ladder.extension !== 0.801 ||
+                car.ladder.parts.length !== 2 ||
+                car.ladder.parts.some((part) => !part.length),
+            )
+          )
+            throw Error('70051 panoramic ladder or gallery');
+        }
         if (expected.code === 'Rapit') {
           const c = display.cars;
           if (
@@ -1417,13 +1483,17 @@ export async function rideSpeeds(page, engine) {
               d <= -display.body ||
               rolled[index] !== 0 ||
               open[index] * side <
-                (expected.code === 'Rapit'
-                  ? 1.028
-                  : expected.code === '285'
-                    ? j === 1
-                      ? 1.04
-                      : 0.78
-                    : 1.32) ||
+                (expected.code === 'GSE'
+                  ? j === 3
+                    ? 1.018
+                    : 0.957
+                  : expected.code === 'Rapit'
+                    ? 1.028
+                    : expected.code === '285'
+                      ? j === 1
+                        ? 1.04
+                        : 0.78
+                      : 1.32) ||
               open[index + 1] < (expected.code === '285' ? 0.083 : 0.1) ||
               !car.parts[4 + i]?.length
             )

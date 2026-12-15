@@ -43,6 +43,12 @@ Mapzen. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Adminis
 
 kaitrain2 quantizes the heights, groups sea samples and estimates structure types for gameplay. Mapzen and the source agencies have no role in those estimates.
 
+## Odakyu 70000 GSE
+
+[Odakyu’s GSE photographs](https://www.odakyu.jp/romancecar/features/line_up/70000/) and [seat plans](https://www.odakyu.jp/romancecar/features/line_up/70000/seat/) inform the stepped profile, continuous windows, four-seat rows and the two mobility spaces in car 4. [Nippon Sharyo](https://www.n-sharyo.co.jp/business/tetsudo/pages/oer70000.htm) and [Odakyu’s technical description](https://assets72651-jrmamaster.s3.ap-northeast-1.amazonaws.com/public/3784f1b56818633862f2c5a7889646a9/1666268523409_0001_RM2018-06-08.pdf) provide the vehicle dimensions, 983 mm pitch, 110 km/h running speed and cab access. [RailFile’s 70051 photographs](https://railfile.jp/odakyu/car/2019/10/70051.html) show the two sides. [Tetsudo Lab’s photos 24–29](https://tetsudoulab.com/odakyu-romanscar-gse-hakone/) show the ladder unfolding on the right.
+
+Original geometry and patchwork fabric. The 142.6 m train includes the game’s coupling gaps. The running gear fits the common rails and wire. Console details, luggage areas and ladder motion are interpretations. The two observation scenes in `Art/Spots` are generated from our own bridge and Yokohama routes by `Web/window-captures.mjs`. The rear view mirrors the scene.
+
 ## Nankai Rapi:t
 
 [Nankai’s seat maps and cabin photographs](https://www.nankai.co.jp/traffic/express/rapit.html) informed the seating plans, accessible space in car 3, overhead bins and roller racks. RailFile shows the [mountain side](https://railfile.jp/nankai/formation/2024/07/50706f.html) and [sea side](https://railfile.jp/nankai/formation/2024/07/50506f.html) of the sixth set. See also the [technical summary](https://ja.wikipedia.org/wiki/南海50000系電車) and [front three-quarter photograph](https://railf.jp/news/2022/09/25/220500.html).

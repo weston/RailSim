@@ -84,7 +84,7 @@ export function dolly(t, m, aspect, delivery = false) {
         narrow ? 65 : 51,
       ];
     case 2: {
-      const x = m.wheelFocus;
+      const x = delivery ? m.wheelFocus : m.worksFocus;
       return [
         x + 4.65 - f * 1.43,
         -2.9 - f * 0.31,

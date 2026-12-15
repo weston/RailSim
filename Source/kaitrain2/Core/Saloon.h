@@ -73,6 +73,7 @@ inline bool greenCar(const Spec& s,int car){
     return (yamabiko(s) && car==8) || foreOnly(s,car) || (kagayakiSet(s) && car==10);
 }
 inline bool aftOnly(const Spec& s,int car){
+    if(s.gse())return !car || car>=4;
     if(s.kansai())return car%2==0 || car==5;
     if(s.supreme())return false;
     if(s.hayabusa())return car==8 || car==9;

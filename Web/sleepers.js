@@ -4,7 +4,7 @@ import { file } from './files.js';
 // Only load a view when someone visits a room. Keep both hemispheres
 // stationary in world space while they turn their head. Show no geometry
 // outside the windows on a failed load, leaving the studio in place.
-export function cabinWindows(scene, floor, trash, invalidate) {
+export function cabinWindows(scene, floor, trash, invalidate, forward = false) {
   const loader = new T.TextureLoader();
   const maps = new Map();
   const sphere = new T.Mesh(
@@ -22,13 +22,14 @@ export function cabinWindows(scene, floor, trash, invalidate) {
     },
   });
   return (room, night, eye) => {
-    const name = night ? 'twilight' : 'dawn';
+    const name = forward ? (night ? 'moonrise' : 'torii') : night ? 'twilight' : 'dawn';
     if (room && !maps.has(name)) {
       const map = loader.load(file('Art/Spots/' + name + '.jpg'), () => {
         if (!disposed) invalidate();
       });
       map.colorSpace = T.SRGBColorSpace;
-      map.wrapS = T.RepeatWrapping;
+      map.wrapS = forward ? T.MirroredRepeatWrapping : T.RepeatWrapping;
+      if (forward) map.offset.x = 1.5;
       map.repeat.x = -2;
       maps.set(name, map);
       trash.add(map);
@@ -38,7 +39,7 @@ export function cabinWindows(scene, floor, trash, invalidate) {
     floor.visible = !sphere.visible;
     if (!sphere.visible) return;
     sphere.position.copy(eye);
-    sphere.position.y -= night ? 3.49 : 1.528;
+    if (!forward) sphere.position.y -= night ? 3.49 : 1.528;
     sphere.material.map = map;
     sphere.material.color.setScalar(night ? 1.24 : 0.96);
   };
