@@ -4,8 +4,8 @@ import { stationNames } from './wayfinding.js';
 
 // These untextured finishes are fixed across every livery. While a train
 // is moving the rings, handles and seals on a given part never move
-// relative to each other. Draw them once per lighting program. Leave
-// moving joints, transparent glass and decals alone. The painted panels
+// relative to each other. Draw them once per lighting program. Keep
+// transparent glass and decals out of the palettes. The painted panels
 // use a second palette so their clear coat and reflection probe stay live.
 const livery = new Set(['Paint', 'Ribbon', 'Body']);
 const fittings = new Set([
@@ -88,18 +88,19 @@ export function fittingBatches(materials, keep, service = null) {
       sets = new Map();
     for (const part of parts) {
       const entry = byID.get(part.id);
-      if (!entry) result.push(part);
-      else {
-        if (!sets.has(entry.group)) sets.set(entry.group, []);
-        sets.get(entry.group).push(part);
-      }
+      // Glass, fabric and other specialised finishes can only share a
+      // buffer with the very same material. Keep their original UVs.
+      const key = entry?.group ?? part.id;
+      if (!sets.has(key)) sets.set(key, []);
+      sets.get(key).push(part);
     }
     for (const [group, pieces] of sets) {
-      if (pieces.length === 1) {
+      if (pieces.length === 1 && !pieces[0].drive) {
         result.push(pieces[0]);
         continue;
       }
-      if (group.id === undefined) {
+      const palette = typeof group !== 'number';
+      if (palette && group.id === undefined) {
         // A passing service reuses its fixed paints across rides. Cache
         // the combined finish in palette order, including the variant
         // used by repeated coaches. Keep all other finishes local.
@@ -115,6 +116,7 @@ export function fittingBatches(materials, keep, service = null) {
         group.id = materials.push(m) - 1;
       }
       const vertices = new Float32Array(pieces.reduce((n, p) => n + p.vertices.length, 0));
+      let motion;
       const Index = vertices.length / 8 <= 65535 ? Uint16Array : Uint32Array;
       const indices = new Index(pieces.reduce((n, p) => n + p.indices.length, 0));
       let v = 0,
@@ -122,17 +124,84 @@ export function fittingBatches(materials, keep, service = null) {
       for (const p of pieces) {
         // Reuse the first unused texture coordinate. No additional GPU
         // attribute and no change in vertex stride, normals or precision.
-        const slot = byID.get(p.id).slot;
         vertices.set(p.vertices, v);
-        for (let j = v + 6; j < v + p.vertices.length; j += 8) vertices[j] = slot;
+        if (palette) {
+          const slot = byID.get(p.id).slot;
+          for (let j = v + 6; j < v + p.vertices.length; j += 8) vertices[j] = slot;
+        }
+        if (p.drive) {
+          // All sliding parts follow the fixed vertices. Only this tail
+          // of the buffer needs an upload, even after a frame off screen.
+          motion ??= { data: new T.InterleavedBuffer(vertices, 8).setUsage(T.DynamicDrawUsage), start: v };
+          p.drive.ranges.push({ motion, offset: v, source: p.vertices });
+        }
         const base = v / 8;
         for (let j = 0; j < p.indices.length; j++) indices[i++] = base + p.indices[j];
         v += p.vertices.length;
       }
-      result.push({ id: group.id, vertices, indices });
+      result.push({ id: palette ? group.id : group, vertices, indices, dynamic: motion?.data });
     }
     return result;
   };
+}
+
+// The two door groups follow pure translations in coach space. Append
+// them to the matching body finishes once and upload just those ranges
+// while a door moves. Shared coaches use the same leaf travel. A car
+// with a different gate layout has a distinct parts array from Wasm.
+export function slidingDoors(cars, materials) {
+  const shells = new Map(),
+    drives = [];
+  let index = 0;
+  const packed = cars.map((car, i) => {
+    const first = index + 1 + 4; // Body frame, four axles, then doors.
+    index += car.parts.length + 1;
+    const n = car.entries ? 2 : (car.singleDoors?.length ?? 0);
+    if (!n) return car;
+    if (!shells.has(car.parts)) {
+      const body = car.body.slice(),
+        parts = car.parts.slice();
+      for (let j = 0; j < n; j++) {
+        const drive = { index: first + j, x: 0, y: 0, ranges: [] };
+        drives.push(drive);
+        // Keep cab door windows independent of the windscreen's
+        // interior visibility and rain treatment.
+        parts[4 + j] = parts[4 + j].filter((p) => {
+          if ((!i || i === cars.length - 1) && materials[p.id].transparent) return true;
+          body.push({ ...p, drive });
+          return false;
+        });
+      }
+      shells.set(car.parts, { body, parts });
+    }
+    return { ...car, ...shells.get(car.parts) };
+  });
+  const changed = new Set();
+  function update(nodes) {
+    for (const drive of drives) {
+      const frame = nodes[drive.index].matrix.elements;
+      const x = frame[12],
+        y = frame[13];
+      if (x === drive.x && y === drive.y) continue;
+      drive.x = x;
+      drive.y = y;
+      for (const { motion, offset, source } of drive.ranges) {
+        changed.add(motion);
+        const dst = motion.data.array;
+        for (let i = 0; i < source.length; i += 8) {
+          dst[offset + i] = source[i] + x;
+          dst[offset + i + 1] = source[i + 1] + y;
+        }
+      }
+    }
+    for (const { data, start } of changed) {
+      data.clearUpdateRanges();
+      data.addUpdateRange(start, data.array.length - start);
+      data.needsUpdate = true;
+    }
+    changed.clear();
+  }
+  return { cars: packed, update };
 }
 
 // Share GPU draws across repeated coach shells and wheelsets. Restrict a

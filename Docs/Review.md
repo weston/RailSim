@@ -2,6 +2,24 @@
 
 ## Fleet and 3D viewer · December 2026
 
+### Longer commutes
+
+I checked the approaches to all 51 short routes after lengthening the E233 and E235. Five routes needed room for the longer commuter trains. Twelve more had a bridge or tunnel too close for a player switching from a shorter train to a 16-car set. Both directions now leave the outer three cells clear. The automated check covers 2,585 possible saved distances across the routes, including old tickets. `ALL_LENGTHS=1 node Web/route-checks.mjs` also built all 833 current route and distance combinations in both directions, checking 54,952 cells.
+
+I compared the sliding door batches against `9895ef9` with the same 10-car E233 and 11-car E235. In Chrome on the M4 Mac I ran `TOUCH=1 REPEATS=2 TRAINS=E233,E235,N700S,E2,100 FRAMES=90 node Web/fleet-profile.mjs`. Both builds averaged 60 fps in this short, sunny exterior view. The 390 × 844 drawing buffer simulates a phone viewport. These are desktop GPU results.
+
+| Train | Draw calls before | Draw calls after | Triangles in both |
+|---|---:|---:|---:|
+| E233 Shonan | 319 | 255 | 1,759,922 |
+| E235 Yamanote | 255 | 217 | 1,655,099 |
+| N700S | 285 | 221 | 1,515,881 |
+| E2 Yamabiko | 260 | 235 | 1,493,192 |
+| 100 Series Grand Hikari | 350 | 291 | 1,804,737 |
+
+The showroom comparison used 56 pairs of 920 × 580 Chrome frames across these five trains, Doctor Yellow and ALFA-X. Of 29,881,600 pixels, 107 changed by more than 30 levels in any RGB channel, mostly at one vertical door edge on the E233. The browser checks also compare sliding vertices to the original door transforms and reject idle uploads.
+
+### Earlier fleet checks
+
 I checked the [700 Series leaving a tunnel](Fleet.md#coming-out-of-a-tunnel) in both directions, by day and at night. Each end uses its own position on the route. For a performance comparison against `7b712c8`, I ran `TOUCH=1 SKY=2 TRAINS=700,N700S,E5,D51,E233,OM400,E956 FRAMES=64 REPEATS=2 VIEW=fleet Scripts/web.sh profile` and repeated with `SKY=0`. At night, the glow added one draw call and 4–48 triangles per frame in the measured view. In sunshine the counts stayed the same. On the second pass all seven trains averaged 60 fps over 64 frames, with a 95th percentile frame interval of 16.7–16.8 ms in Chrome at 390 × 844 on the M4 Mac. This test uses a mobile viewport on desktop hardware.
 
 The [E956](Fleet.md#two-ends-of-the-alfa-x) has different cab positions and separate window strips. The 500 Series and E6 use arched roofs. A head-on camera revealed that the wheelhouse liner protruded through the 500 Series nose. The revised liner tapers around the front truck. Native tests intersect its edges with the actual nose triangles on all 18 Shinkansen at three lengths.

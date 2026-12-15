@@ -20,9 +20,9 @@ The [track layout](../Source/kaitrain2/Core/TrackLayout.cpp) keeps the player's 
 
 The ten-car E233 keeps the original short ticket, even on a line where the normal distance for that formation would be longer. The scenery leaves room for its 222-metre platform on those tickets too. That keeps the station curve in the same place when another service covers the same distance.
 
-On a short ride from Osaka to Wakayama, the fishing boats now lie between two orange groves. The blue crossing ends before the final two 160-metre sections. Nagoya, Yonago, Tottori and Okayama also have a longer clear approach. On the single line out of Matsumoto the first tunnel sits beyond the third section. That leaves room for a 430-metre platform if a longer train resumes the shortest ticket.
+On a short ride from Osaka to Wakayama, the fishing boats now lie between two orange groves. The blue crossing ends before the final three 160-metre sections. All 51 routes leave that much room at each end, even when resuming the shortest ticket in a 16-car train. This includes the single line out of Matsumoto where the first tunnel now sits beyond the third section.
 
-The [platform test](../Web/route-platform-checks.mjs) checks both edges of the yellow strip at two-metre intervals. It also checks for obstacles above the open walkway. On a resumed trip, the back of a long train can stand over a river or inside a wide portal. In that case the platform fits between the two tracks. The seven single lines keep three complete sections clear at each end.
+The [platform test](../Web/route-platform-checks.mjs) checks both edges of the yellow strip at two-metre intervals. It also checks for obstacles above the open walkway. A separate test checks that bridges and tunnels stay clear of the longest platform and its approach steps at every supported distance.
 
 ## Arriving at the platform
 

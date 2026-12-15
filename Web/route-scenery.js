@@ -5,6 +5,8 @@ import { chubu } from './route-chubu.js';
 import { north } from './route-north.js';
 
 // Locations are percentages from the first named station in routes.js.
+// Leave the outer three 160 m cells clear of tunnels and bridges even
+// on the shortest ticket. A player can switch to a 16-car set mid-ride.
 // Each bend gives distance %, heading in degrees and grade in per mille.
 // The repeated heading of a straight deck is intentional. A heading or a
 // grade changes gradually over the *whole* interval between adjacent marks.
