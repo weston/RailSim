@@ -61,8 +61,8 @@ export function welding(t, phase = 0, width = 1.65) {
   const wrist = toolAngle - base - elbow;
   return { theta, base, elbow, wrist };
 }
-export function dolly(t, m, aspect) {
-  const length = carLength(m);
+export function dolly(t, m, aspect, delivery = false) {
+  const length = delivery ? m.rideBody : carLength(m);
   const weld = -0.685 * length;
   const stage = steps.findLastIndex(([s]) => s <= t);
   const f = clamp((t - steps[stage][0]) / ((steps[stage + 1]?.[0] ?? buildTime) - steps[stage][0]));
@@ -84,7 +84,7 @@ export function dolly(t, m, aspect) {
         narrow ? 65 : 51,
       ];
     case 2: {
-      const x = -(m.family === 0 ? 4.7 : 3.15);
+      const x = m.wheelFocus;
       return [
         x + 4.65 - f * 1.43,
         -2.9 - f * 0.31,

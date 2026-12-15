@@ -1,6 +1,6 @@
 import * as T from 'three';
 import { factoryMaterials } from './shop-finish.js';
-import { pieces, carLength, installation, welding, buildTime } from './works-motion.js';
+import { pieces, installation, welding, buildTime } from './works-motion.js';
 
 function group(parent, x = 0, y = 0, z = 0) {
   const g = new T.Group();
@@ -135,12 +135,15 @@ function workcell(hall, object, i) {
   const point = new T.Vector3();
   return {
     point,
-    place(length, coaches) {
-      const count = coaches.length;
-      cell.visible = i < count;
-      width = 1.65 * (coaches[i]?.width ?? 1);
-      if (!cell.visible) burn(point, 0, 0);
-      cell.position.x = -(length + 0.55) * i;
+    place(front, coach) {
+      cell.visible = !!coach;
+      if (!coach) {
+        burn(point, 0, 0);
+        return;
+      }
+      const { length } = coach;
+      width = 1.65 * coach.width;
+      cell.position.x = front;
       pad.position.x = -0.685 * length;
       for (const { x, p } of clamps) x.position.x = -length * p;
     },
@@ -174,30 +177,35 @@ function workcell(hall, object, i) {
 }
 
 function underframeShadow(depot, base) {
-  // A pair of penumbras per truck plus the deeper contact at each tyre.
+  // One soft shadow per axle plus the deeper contact at each tyre.
   // Keep these on the ground as the coach descends onto its running gear.
   const shadow = new T.InstancedMesh(
     new T.PlaneGeometry(),
     base.find((m) => m.name === 'GroveShade'),
-    64,
+    96,
   );
   shadow.renderOrder = 1;
   shadow.frustumCulled = false;
   depot.add(shadow);
   const transform = new T.Matrix4();
-  function place(stock, length) {
+  function place(coaches, machines) {
     let index = 0;
     const add = (x, y, w, d) =>
       shadow.setMatrixAt(index++, transform.makeScale(w, d, 1).setPosition(x, y, -0.022));
-    const offset = stock.family === 0 ? 4.7 : 3.15;
-    for (let i = 0; i < stock.cars; i++) {
-      const front = -(length + 0.55) * i;
+    // Use the same survey for the lifting jigs and shadow footprints.
+    // An end car can be more than two metres longer than its trailers.
+    let front = 0;
+    for (const [i, machine] of machines.entries()) {
+      const car = coaches[i];
+      machine.place(front, car);
+      if (!car) continue;
+      const { length, wheels } = car;
       add(front - length * 0.5, 0, length * 1.41, 4.37);
-      for (const truck of [front - offset, front - length + offset]) {
-        add(truck, 0, 6.34, 4.17);
-        for (const end of [-1, 1])
-          for (const sign of [-1, 1]) add(truck + end * 1.15, 0.729 * sign, 2.47, 1.68);
+      for (const axle of wheels) {
+        add(front + axle, 0, 3.87, 4.17);
+        for (const sign of [-1, 1]) add(front + axle, 0.729 * sign, 2.47, 1.68);
       }
+      front -= length + 0.55;
     }
     shadow.count = index;
     shadow.instanceMatrix.needsUpdate = true;
@@ -239,7 +247,7 @@ export function trainworks(core, root, model, base, scene, sun) {
   let run = null;
   const material = finish.materials.find((m) => m.name === 'Beacon');
   const linear = (v) => Math.max(0, Math.min(1, v));
-  function start(shift, stock, train) {
+  function start(shift, train) {
     if (run === shift) return;
     run = shift;
     depot.add(arcLight, lit);
@@ -247,9 +255,7 @@ export function trainworks(core, root, model, base, scene, sun) {
       if (n.isLight) n.layers.enable(3);
     });
     root.add(depot);
-    const length = carLength(stock);
-    contact.place(stock, length);
-    for (const machine of machines) machine.place(length, train.coaches);
+    contact.place(train.coaches, machines);
     for (const coach of train.coaches) coach.body.traverse((n) => n.layers.enable(3));
     lit.position.set(-1.5, 3.26, 7.34);
   }

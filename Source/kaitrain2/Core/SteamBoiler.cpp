@@ -290,7 +290,7 @@ void steamBoiler(Model& m,const Spec& s){
     if(s.series==Series::C58)parade(m);
 }
 namespace {
-void bunker(Model& m,const Spec& s){
+void bunker(Model& m,const Spec& s,Model& frame){
     const auto gear=steamLayout(s.series);
     double start=s.nose()+2.908;
     double length=s.length()-.166,span=length-start;
@@ -298,7 +298,7 @@ void bunker(Model& m,const Spec& s){
     const bool early=s.series==Series::Mogul||s.series==Series::Consolidation;
     const double crown=s.series==Series::C62?3.636:s.series==Series::D51?3.477:early?3.084:3.298;
     // A flared coal space over the forward part of the water tank.
-    m.box(Iron,{mid,0,.983},{span+.083,2.717,.162});
+    frame.box(Iron,{mid,0,.983},{span+.083,2.717,.162});
     m.box(Paint,{mid,0,2.698},{span,2.546,.113});
     for(int k:{-1,1}){
         double y=k*1.352;
@@ -318,23 +318,23 @@ void bunker(Model& m,const Spec& s){
         // Bearings, journal covers and the twin trolley spring packs
         // sit over the centres of the independent tender wheelsets.
         for(double axle:gear.tenderX(s)){
-            m.box(Iron,{axle,k*1.038,.581},{.336,.251,.347});
-            m.tube(Seal,{axle,k*.839,gear.tenderRadius},{axle,k*1.162,gear.tenderRadius},.185,15);
-            m.tube(Iron,{axle,k*1.162,gear.tenderRadius},{axle,k*1.192,gear.tenderRadius},.129,12);
-            m.box(Paint,{axle,k*1.201,.441},{.171,.051,.119});
+            frame.box(Iron,{axle,k*1.038,.581},{.336,.251,.347});
+            frame.tube(Seal,{axle,k*.839,gear.tenderRadius},{axle,k*1.162,gear.tenderRadius},.185,15);
+            frame.tube(Iron,{axle,k*1.162,gear.tenderRadius},{axle,k*1.192,gear.tenderRadius},.129,12);
+            frame.box(Paint,{axle,k*1.201,.441},{.171,.051,.119});
             for(int j=0;j<4;j++){
                 V p{axle,k*1.112,.693+j*.047};
                 double half=.414-.041*j;
-                for(int v:{-1,1})m.beam(Iron,p,p+V{v*half,0,.047},.108,.028);
+                for(int v:{-1,1})frame.beam(Iron,p,p+V{v*half,0,.047},.108,.028);
             }
         }
         for(double center:{-s.nose()-4.17,-s.length()+1.64}){
-            m.box(Iron,{center,k*.973,.749},{2.31,.25,.151});
-            m.box(Alloy,{center,k*1.104,.782},{2.064,.025,.02});
+            frame.box(Iron,{center,k*.973,.749},{2.31,.25,.151});
+            frame.box(Alloy,{center,k*1.104,.782},{2.064,.025,.02});
             for(int side:{-1,1}){
                 double x=center+side*.348;
-                m.beam(Iron,{center,k*1.091,.321},{x,k*1.091,.55},.119,.11);
-                m.tube(Iron,{x,k*1.091,.546},{x,k*1.091,.751},.116,10);
+                frame.beam(Iron,{center,k*1.091,.321},{x,k*1.091,.55},.119,.11);
+                frame.tube(Iron,{x,k*1.091,.546},{x,k*1.091,.751},.116,10);
             }
         }
         m.tube(Silver,{-length+.117,y,2.316},{-length+.117,y,3.152},.024,7);
@@ -473,10 +473,10 @@ void sideInstrument(Model& m,const Spec& s,int side){
 }
 } // namespace
 
-void steamCab(Model& m,const Spec& s){
+void steamCab(Model& m,const Spec& s,Model& frame){
     if(s.series!=Series::C11){
         cabRoof(m,s);
-        bunker(m,s);
+        bunker(m,s,frame);
     }
     for(int k:{-1,1}){
         frameWindow(m,s,k);

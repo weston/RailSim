@@ -6,6 +6,8 @@ export async function rideSpeeds(page, engine) {
   const results = await page.evaluate(async () => {
     const { Rides } = await import('./rides.js');
     const { rideTrip } = await import('./ride-trip.js');
+    const { testTrip } = await import('./production.js');
+    const { dolly } = await import('./works-motion.js');
     const { railGeometry } = await import('./sculpt.js');
     const { carriageSigns } = await import('./side-boards.js');
     const { fittingBatches, slidingDoors } = await import('./coach.js');
@@ -1178,6 +1180,52 @@ export async function rideSpeeds(page, engine) {
         }
       }
       core.endRun();
+      const delivery = testTrip(m, index);
+      delivery.delivery = true;
+      if (!core.beginRun(index, m.speed, 0, false) || !core.useRoute(delivery))
+        throw Error('Factory refused ' + m.code);
+      const batch = core.assemble(0);
+      const track = core.pose(0).slice();
+      const build = core.status().design;
+      const wheels = batch[0].wheels;
+      const focus =
+        m.family === 1 ? wheels.includes(m.wheelFocus) : (wheels[0] + wheels[1]) / 2 === m.wheelFocus;
+      if (
+        !focus ||
+        !dolly(9, m, 1.78, true).every(Number.isFinite) ||
+        batch.length !== Math.min(4, cars.length) ||
+        batch[0].span !== m.rideBody ||
+        build.nose !== design.nose ||
+        build.cars !== m.rideCars ||
+        !track.every(Number.isFinite) ||
+        !dolly(5, m, 1.78, true).every(Number.isFinite)
+      )
+        throw Error('Wrong delivery model for ' + m.code);
+      let head = track[15],
+        at = 3;
+      for (const [i, car] of batch.entries()) {
+        const original = cars[i];
+        if (
+          !car.trucks?.length ||
+          !car.axles ||
+          !car.wheels?.length ||
+          car.wheels.some(
+            (x, j) => x >= 0 || x <= -car.span || Math.abs(track[at + 16 * (1 + j) + 12] - x) > 0.001,
+          ) ||
+          !car.span ||
+          car.parts.length !== original.parts.length ||
+          car.entries?.join() !== original.entries?.join() ||
+          car.singleDoors?.join() !== original.singleDoors?.join() ||
+          !!car.pantograph !== !!original.pantograph ||
+          Math.abs(head - track[at + 12]) > 0.001
+        )
+          throw Error('Misaligned lifting cell ' + (i + 1) + ' on ' + m.code);
+        at += 16 * (car.parts.length + 1);
+        head -= car.span + 0.55;
+      }
+      if (at !== track.length || batch.reduce((n, c) => n + 1 + c.wheels.length * 3, 0) > 96)
+        throw Error('Factory frame or contact count ' + m.code);
+      core.endRun();
       return { code: m.code, peak, limit: m.speed, resumed, seconds, paid: book.finish(run.trip) };
     });
     stock.dispose();
@@ -1190,6 +1238,6 @@ export async function rideSpeeds(page, engine) {
   }
   console.log(
     engine,
-    `all ${results.length} formations, cab clearance at nine sizes, showroom poses, speed limits, distance integration, resume and station stops passed`,
+    `all ${results.length} formations and delivery batches, cab clearance at nine sizes, showroom poses, speed limits, distance integration, resume and station stops passed`,
   );
 }

@@ -402,6 +402,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
         chairs: car.chairs,
         width: car.width,
         length: car.span ?? length,
+        wheels: car.wheels,
         entries: car.entries,
         singleDoors: car.singleDoors,
         aftOnly: car.aftOnly,
@@ -656,7 +657,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
     });
     if (s.shift?.factory) {
       plant ??= trainworks(core, root, model, base, scene, sun);
-      plant.start(s.shift, catalog.models[s.design.series], trains[0]);
+      plant.start(s.shift, trains[0]);
     }
   }
 

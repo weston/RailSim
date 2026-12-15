@@ -179,129 +179,129 @@ void winterPlate(Model& m,double z){
 } // namespace
 
 
-void steamDetails(Model& m,const Spec& s){
+void steamDetails(Model& m,const Spec& s,Model& frame){
     const auto g=steamLayout(s.series);
     const double L=s.nose(),r=g.barrel,h=2.425+r*.25;
     const bool winter=s.series==Series::C11;
     m.box(Paint,{-1.937,0,1.55},{1.721,1.133,.903});
     m.box(Iron,{-1.982,0,1.853},{1.692,r*1.91,.437});
-    m.box(Seal,{-1.108,0,1.398},{1.541,2.14,.253});
-    for(int j=0;j<7;j++)m.box(Paint,{-.39-j*.143,0,1.534},{.119,2.64,.052});
-    m.box(Iron,{-.34,0,1.262},{.135,2.687,.1});
+    frame.box(Seal,{-1.108,0,1.398},{1.541,2.14,.253});
+    for(int j=0;j<7;j++)frame.box(Paint,{-.39-j*.143,0,1.534},{.119,2.64,.052});
+    frame.box(Iron,{-.34,0,1.262},{.135,2.687,.1});
     for(int i=-9;i<=9;i++){
         if(std::abs(i)<2)continue;
-        for(double z:{.947,1.177})m.tube(Iron,{-.325,i*.131,z},{-.284,i*.131,z},.029,7);
+        for(double z:{.947,1.177})frame.tube(Iron,{-.325,i*.131,z},{-.284,i*.131,z},.029,7);
     }
-    m.tube(Seal,{-.087,0,.607},{-.087,0,.983},.092,14);
-    m.box(Iron,{-.358,0,.85},{.612,.386,.317});
-    m.box(Seal,{-.208,0,.839},{.187,.458,.392});
-    m.box(Iron,{.012,0,.786},{.323,.312,.266});
-    m.beam(Paint,{-.015,-.086,.77},{.233,-.172,.77},.16,.211);
-    m.tube(Iron,{.19,-.13,.649},{.19,-.13,.903},.099,10);
-    m.tube(Alloy,{-.151,-.854,1.195},{-.151,.796,1.195},.02,8);
-    m.tube(Iron,{-.162,.216,1.195},{-.156,.019,.881},.022,8);
+    frame.tube(Seal,{-.087,0,.607},{-.087,0,.983},.092,14);
+    frame.box(Iron,{-.358,0,.85},{.612,.386,.317});
+    frame.box(Seal,{-.208,0,.839},{.187,.458,.392});
+    frame.box(Iron,{.012,0,.786},{.323,.312,.266});
+    frame.beam(Paint,{-.015,-.086,.77},{.233,-.172,.77},.16,.211);
+    frame.tube(Iron,{.19,-.13,.649},{.19,-.13,.903},.099,10);
+    frame.tube(Alloy,{-.151,-.854,1.195},{-.151,.796,1.195},.02,8);
+    frame.tube(Iron,{-.162,.216,1.195},{-.156,.019,.881},.022,8);
     for(double y:{-.791,-.259,.259,.736}){
-        m.tube(Paint,{-.322,y,1.195},{-.137,y,1.195},.034,8);
+        frame.tube(Paint,{-.322,y,1.195},{-.137,y,1.195},.034,8);
     }
-    m.box(Paint,{.141,.169,.757},{.33,.161,.279});
-    m.box(Paint,{.285,.091,.757},{.122,.173,.234});
-    m.box(Iron,{.241,-.158,.765},{.145,.147,.243});
-    m.tube(Alloy,{.21,.131,.625},{.21,.131,.946},.049,10);
-    for(double z:{.944,.618})m.tube(Iron,{.21,.131,z},{.21,.131,z+.025},.067,10);
+    frame.box(Paint,{.141,.169,.757},{.33,.161,.279});
+    frame.box(Paint,{.285,.091,.757},{.122,.173,.234});
+    frame.box(Iron,{.241,-.158,.765},{.145,.147,.243});
+    frame.tube(Alloy,{.21,.131,.625},{.21,.131,.946},.049,10);
+    for(double z:{.944,.618})frame.tube(Iron,{.21,.131,z},{.21,.131,z+.025},.067,10);
 
     // Carry the pilot wheels on an inside frame below the cylinder block.
     const double pivotX=(g.pilotX(0)+g.pilotX(g.pilot-1))*.5;
-    m.box(Iron,{pivotX,0,.703},{.32,1.121,.194});
-    m.tube(Seal,{pivotX,0,.755},{pivotX,0,.941},.192,14);
+    frame.box(Iron,{pivotX,0,.703},{.32,1.121,.194});
+    frame.tube(Seal,{pivotX,0,.755},{pivotX,0,.941},.192,14);
     for(int k:{-1,1}){
-        railings(m,2.191,k);
+        railings(frame,2.191,k);
         double rail=k*.497;
-        m.box(Iron,{pivotX,rail,.693},{g.pilot==1?1.297:2.39,.151,.195});
+        frame.box(Iron,{pivotX,rail,.693},{g.pilot==1?1.297:2.39,.151,.195});
         for(int j=0;j<g.pilot;j++){
             double x=g.pilotX(j);
-            m.tube(Paint,{x,k*.37,g.pilotRadius},{x,k*.603,g.pilotRadius},.164,18);
-            m.box(Iron,{x,rail,.527},{.326,.203,.228});
+            frame.tube(Paint,{x,k*.37,g.pilotRadius},{x,k*.603,g.pilotRadius},.164,18);
+            frame.box(Iron,{x,rail,.527},{.326,.203,.228});
             for(int leaf=0;leaf<4;leaf++){
                 V center{x,rail,.759+.033*leaf};
                 double half=.494-.064*leaf;
                 for(int dir:{-1,1})
-                    m.beam(Seal,center,center+V{half*dir,0,.052},.091,.026);
+                    frame.beam(Seal,center,center+V{half*dir,0,.052},.091,.026);
             }
             for(double jx:{x-.414,x+.414}){
-                m.box(Iron,{jx,rail,.79},{.057,.124,.284});
-                m.tube(Alloy,{jx,rail,.686},{jx,k*.601,.686},.044,8);
+                frame.box(Iron,{jx,rail,.79},{.057,.124,.284});
+                frame.tube(Alloy,{jx,rail,.686},{jx,k*.601,.686},.044,8);
             }
         }
         // Rocker trunnion under the running board. The reach rods pass
         // on the outside and the main connecting rod passes inside it.
         V pivot=rockerBearing(-g.first-g.spacing,g.radius,k);
-        m.tube(Iron,pivot-V{0,k*.159,0},pivot,.074,14);
+        frame.tube(Iron,pivot-V{0,k*.159,0},pivot,.074,14);
         for(double dx:{-.275,.275})
-            m.beam(Paint,pivot-V{0,k*.066,0},{pivot.x+dx,k*1.277,1.651},.069,.075);
-        m.tube(Iron,{-2.663,k*1.236,g.radius+.498},{-2.532,k*1.236,g.radius+.498},.081,12);
+            frame.beam(Paint,pivot-V{0,k*.066,0},{pivot.x+dx,k*1.277,1.651},.069,.075);
+        frame.tube(Iron,{-2.663,k*1.236,g.radius+.498},{-2.532,k*1.236,g.radius+.498},.081,12);
         for(int j=0;j<g.drivers;j++){
             const double x=-g.first-j*g.spacing;
             const double y=k*.902;
             // Shoe carriers stay inboard of the coupling rods, whose
-            // inner face sweeps 1.005 m from the centreline.
+            // inner face sweeps 1.005 frame from the centreline.
             for(double q:{-1.,1.}){
                 const double hanger=x+q*(g.radius+.094);
-                m.beam(Paint,{hanger,y,g.radius-.216},{hanger,y,1.569},.059,.041);
-                m.tube(Iron,{hanger,y,1.43},{hanger,y+k*.073,1.43},.069,9);
+                frame.beam(Paint,{hanger,y,g.radius-.216},{hanger,y,1.569},.059,.041);
+                frame.tube(Iron,{hanger,y,1.43},{hanger,y+k*.073,1.43},.069,9);
                 for(int t=0;t<4;t++){
                     auto v=[&](int i){
                         const double angle=-.31+i*.155;
                         return V{x+q*(g.radius+.042)*std::cos(angle),k*.792,
                             g.radius+(g.radius+.042)*std::sin(angle)};
                     };
-                    m.beam(Iron,v(t),v(t+1),.088,.076);
+                    frame.beam(Iron,v(t),v(t+1),.088,.076);
                 }
-                m.tube(Seal,{hanger,y,g.radius-.204},{hanger,y+k*.039,g.radius-.204},.056,8);
+                frame.tube(Seal,{hanger,y,g.radius-.204},{hanger,y+k*.039,g.radius-.204},.056,8);
             }
-            m.tube(Iron,{x,k*.632,g.radius},{x,k*.947,g.radius},.094,22);
-            m.tube(Paint,{x,k*.917,g.radius},{x,k*.969,g.radius},.076,7);
+            frame.tube(Iron,{x,k*.632,g.radius},{x,k*.947,g.radius},.094,22);
+            frame.tube(Paint,{x,k*.917,g.radius},{x,k*.969,g.radius},.076,7);
             // Leaf spring stack and the equalising beam above the axle.
             for(int t=0;t<5;t++){
                 const double dx=.54-.062*t;
                 V center{x,k*.61,1.425+.036*t};
-                for(double dir:{-1.,1.})m.beam(Paint,center,center+V{dir*dx,0,.096},.109,.033);
+                for(double dir:{-1.,1.})frame.beam(Paint,center,center+V{dir*dx,0,.096},.109,.033);
             }
-            m.box(Iron,{x,k*.622,1.515},{.14,.18,.209});
+            frame.box(Iron,{x,k*.622,1.515},{.14,.18,.209});
             for(double dir:{-1.,1.})
-                m.beam(Iron,{x+dir*.501,k*.65,1.599},{x+dir*.63,k*.58,1.214},.076,.102);
+                frame.beam(Iron,{x+dir*.501,k*.65,1.599},{x+dir*.63,k*.58,1.214},.076,.102);
         }
         for(int i=0;i<g.trailing;i++){
             const double x=g.trailingX(i),z=g.trailingRadius;
             const double y=k*.961;
-            m.beam(Iron,{x-.681,y,.784},{x+.64,y,.784},.063,.191);
+            frame.beam(Iron,{x-.681,y,.784},{x+.64,y,.784},.063,.191);
             for(double dir:{-1.,1.}){
-                m.beam(Paint,{x,y,.543},{x+.454*dir,y,.846},.164,.128);
-                m.beam(Paint,{x+.454*dir,y,.847},{x+.454*dir,y,1.288},.112,.097);
+                frame.beam(Paint,{x,y,.543},{x+.454*dir,y,.846},.164,.128);
+                frame.beam(Paint,{x+.454*dir,y,.847},{x+.454*dir,y,1.288},.112,.097);
                 for(int t=0;t<6;t++){
                     V p{x+.453*dir,y,.837+t*.042};
-                    m.tube(Iron,p,p+V{0,0,.031},.084,10);
+                    frame.tube(Iron,p,p+V{0,0,.031},.084,10);
                 }
             }
-            m.tube(Seal,{x,k*.839,z},{x,y+k*.112,z},.192,16);
-            m.tube(Iron,{x,y+k*.112,z},{x,y+k*.142,z},.139,12);
-            m.box(Paint,{x,y+k*.129,z},{.164,.061,.151});
+            frame.tube(Seal,{x,k*.839,z},{x,y+k*.112,z},.192,16);
+            frame.tube(Iron,{x,y+k*.112,z},{x,y+k*.142,z},.139,12);
+            frame.box(Paint,{x,y+k*.129,z},{.164,.061,.151});
         }
         // Drain lines, cylinder end cover, running board brackets.
-        m.tube(Seal,{-1.492,k*1.184,g.radius},{-1.446,k*1.184,g.radius},.322,24);
-        m.tube(Paint,{-1.454,k*1.184,g.radius},{-1.414,k*1.184,g.radius},.28,24);
-        m.tube(Iron,{-1.416,k*1.184,g.radius},{-1.377,k*1.184,g.radius},.092,16);
+        frame.tube(Seal,{-1.492,k*1.184,g.radius},{-1.446,k*1.184,g.radius},.322,24);
+        frame.tube(Paint,{-1.454,k*1.184,g.radius},{-1.414,k*1.184,g.radius},.28,24);
+        frame.tube(Iron,{-1.416,k*1.184,g.radius},{-1.377,k*1.184,g.radius},.092,16);
         for(int j=0;j<12;j++){
             const double t=j*pi/6.;
             V p{-1.421,k*(1.184+.24*std::sin(t)),g.radius+.24*std::cos(t)};
-            m.tube(Iron,p,p+V{.033,0,0},.024,6);
+            frame.tube(Iron,p,p+V{.033,0,0},.024,6);
         }
-        m.tube(Paint,{-1.594,k*1.324,g.radius-.259},{-1.631,k*1.338,.23},.047);
+        frame.tube(Paint,{-1.594,k*1.324,g.radius-.259},{-1.631,k*1.338,.23},.047);
         // Pick up the cylinder's actual centre height on each class.
         double drain=g.radius-.246;
-        m.tube(Alloy,{-1.618,k*1.473,drain},{-2.512,k*1.473,drain},.021);
+        frame.tube(Alloy,{-1.618,k*1.473,drain},{-2.512,k*1.473,drain},.021);
         for(double x:{-1.618,-2.512}){
-            m.tube(Iron,{x,k*1.311,drain},{x,k*1.473,drain},.033);
-            m.tube(Iron,{x-.034,k*1.473,drain},{x+.034,k*1.473,drain},.046,10);
+            frame.tube(Iron,{x,k*1.311,drain},{x,k*1.473,drain},.033);
+            frame.tube(Iron,{x-.034,k*1.473,drain},{x+.034,k*1.473,drain},.046,10);
         }
         for(double x=-2.71;x> -L+.27;x-=1.11){
             m.beam(Paint,{x,k*.534,1.234},{x,k*1.288,1.702},.076,.105);
@@ -379,12 +379,12 @@ void steamDetails(Model& m,const Spec& s){
         // Sloping pilot and the short lower snow blade.
         const V low{.226,.073*k,.138},right{-.296,1.451*k,.187};
         const V top{-.133,.067*k,.607},rear{-.476,1.332*k,.856};
-        m.quad(Paint,low,right,rear,top);
-        m.beam(Iron,low,right,.072,.062);
-        m.beam(Seal,top,rear,.093,.09);
+        frame.quad(Paint,low,right,rear,top);
+        frame.beam(Iron,low,right,.072,.062);
+        frame.beam(Seal,top,rear,.093,.09);
         for(int j=0;j<5;j++){
             const double t=(j+.5)*.2;
-            m.beam(Paint,low+(right-low)*t,top+(rear-top)*t,.046,.068);
+            frame.beam(Paint,low+(right-low)*t,top+(rear-top)*t,.046,.068);
         }
     }
     // Whistle, steam lines and sand delivery pipes on the upper boiler.

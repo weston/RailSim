@@ -288,7 +288,7 @@ The train shop and collection show how many cars each Shinkansen has. Short and 
 | 7 | [E6](https://www.jreast.co.jp/train/shinkan/e6.html), E3, E8, [923 Doctor Yellow](https://www.jr-odekake.net/navi/the_last_run/project-t5/) |
 | 6 | 800 |
 
-Each car follows the rails on its own bogies. The intermediate coaches share geometry and have individual wheel poses, seats and riders. The purchase animation shows a small batch in the assembly hall. The company game and test track keep their compact sets, platform limits and prices.
+Each car follows the rails on its own bogies. The intermediate coaches share geometry and have individual wheel poses, seats and riders. The assembly hall has four lifting bays. On purchase, the crane lowers up to four cars from your actual train, starting with its cab. Watch the wheels during the third shot. Steam engines keep the cylinders, pistons and connecting rods on the chassis as the boiler descends. The complete train is waiting at the station. The company game and test track keep their compact sets, platform limits and prices.
 
 ## Speeds on short rides
 

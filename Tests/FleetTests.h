@@ -31,8 +31,29 @@ static void checkOpening(const Spec& s,const Model& shell){
 
 static void checkRunningGear(const Spec& s,Car role,const Model& shell,const Model& trucks){
     if(s.steam() && role==Car::Lead){
-        assert(!trucks.triangles());
-        return; // The steam chassis is part of the boiler model.
+        // At the works the cylinders, brake hangers and pilot stay
+        // with the wheelsets while the boiler and cab descend.
+        assert(shell.meshes.contains(Panel) && !trucks.meshes.contains(Panel));
+        int coverBolts=0;
+        for(auto& p:trucks.meshes.at(Iron).vertices){
+            if(p.x>-1.424 && p.x< -1.383 && std::abs(p.y)>0.91 && std::abs(p.y)<1.45)
+                coverBolts++;
+            // The two posts behind the pilot steps reach 2.52 m.
+            if (p.z > 2.2)
+                assert(p.z <= 2.521 && std::abs(p.x+1.261)<.068 &&
+                       std::abs(std::abs(p.y)-.636)<.068);
+        }
+        assert(coverBolts>160);
+        if(s.series!=Series::C11){
+            const auto layout=steamLayout(s.series);
+            const auto& covers=trucks.meshes.at(Iron).vertices;
+            for(double x:layout.tenderX(s))for(int k:{-1,1})
+                assert(std::any_of(covers.begin(),covers.end(),[&](const Vertex& v){
+                    return std::abs(v.x-x)<1.e-5 && std::abs(v.z-layout.tenderRadius)<1.e-5 &&
+                           std::abs(v.y-k*1.192)<1.e-5;
+                }));
+        }
+        return;
     }
     if(!s.conventional())checkOpening(s,shell);
     const auto gear=mechanism(s,role);

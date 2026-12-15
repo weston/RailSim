@@ -148,7 +148,7 @@ export function manufacturing(ui, models, done, leave) {
         }
       }
       refresh();
-      return dolly(run.seconds, stock, aspect);
+      return dolly(run.seconds, stock, aspect, run.delivery);
     },
   };
 }

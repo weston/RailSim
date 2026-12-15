@@ -171,7 +171,7 @@ export async function soundChecks(page) {
     const rate = 24000;
     const ctx = new OfflineAudioContext(2, rate * 19, rate);
     const mix = studio(ctx);
-    const model = { length: 101.65, cars: 4, family: 0 };
+    const model = { length: 101.65, cars: 4, family: 0, wheelFocus: -4.7 };
     const shift = testTrip(model, 0);
     const pose = new Float32Array(19);
     pose[3] = pose[8] = pose[13] = 1;

@@ -32,13 +32,13 @@ struct Mechanism {
     Model mesh()const;
 };
 std::vector<Mechanism> mechanism(const Spec& spec,Car role);
-Model buildSteam(const Spec&,bool movingHandle=false);
+Model buildSteam(const Spec&,bool movingHandle=false,Model* frame=nullptr);
 void backplate(Model&,const Spec&);
 Model regulator();
 Frame regulatorPose(const Spec&,const Motion&);
 void steamBoiler(Model&,const Spec&);
-void steamCab(Model&,const Spec&);
-void steamDetails(Model&,const Spec&);
+void steamCab(Model&,const Spec&,Model& frame);
+void steamDetails(Model&,const Spec&,Model& frame);
 // Shared curve keeps the observation end flush with the coach roof.
 inline V coachRim(double x,double top,int i,bool arched){
     double y=1.65*std::cos(i*pi/48);

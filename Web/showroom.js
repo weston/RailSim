@@ -204,7 +204,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         return [center, 2.075, reverse ? Math.PI - 1.124 : 1.124, 0.032, 8.39, 7.54];
       }
       if (selection === 'wheels')
-        return [steam ? -6.1 : -stage.inset, steam ? 1.337 : 0.864, -1.465, 0.054, 9.5, steam ? 10.4 : 7.69];
+        return [model.wheelFocus, steam ? 1.337 : 0.864, -1.465, 0.054, 9.5, steam ? 10.4 : 7.69];
       const back = selection === 'rear';
       const loco = steam || model.code === 'Stars' || (freight && model.code !== 'M250');
       const reach = back ? stage.rearNose : nose;
