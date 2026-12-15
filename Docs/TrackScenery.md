@@ -28,7 +28,7 @@ The 500 Series Kodama has longer end cars. A [native test](../Tests/SceneryTests
 
 ## Arriving at the platform
 
-The [arrival test](../Web/route-arrival-checks.mjs) drives each of the 54 formations over every short ride in both directions. It starts from rest, checks the cab camera and speed on the way and asks the game to let the driver step off at the far end. All 5,508 journeys on each build stopped within 1.19 metres of the target. Every ticket matched the distance on [the main build](TrackChecklist.md#reading-the-sheets).
+The [arrival test](../Web/route-arrival-checks.mjs) drives each of the 54 formations in the comparison builds over every short ride in both directions. It starts from rest, checks the cab camera and speed on the way and asks the game to let the driver step off at the far end. All 5,508 journeys on each build stopped within 1.19 metres of the target. Every ticket matched the distance on [the main build](TrackChecklist.md#reading-the-sheets).
 
 A different climb changes how hard the existing controller has to work. Of the 5,508 comparisons, 4,020 arrived on the same simulation step. The time difference was under 0.2 seconds for 95% of the pairs. The largest change came on Kumamoto → Kagoshima, where the 8620 took 126.38 seconds instead of 127.72. For the E233 the largest change was 0.083 seconds on Kobe → Osaka.
 
@@ -253,6 +253,20 @@ The same check caught a flash across Lake Hamana on the longer Tokyo → Nagoya 
 The [coach renderer](../Web/coach.js) reuses the fixed paint finishes of the passing services. The game releases their geometry when the ride ends. The streaming test boards Tokyo → Yokohama three times, alternating with the Chiba line. On the final two visits it checks that the paint shaders have the same IDs and the same number of materials using them.
 
 A quick exit can unload the passing train while Chromium is still linking its shaders. The train leaves the scene and releases its geometry immediately. The game waits for Three.js to finish linking before it releases the local materials. The [quick exit test](../Web/route-release-checks.mjs) delays the completion signal, leaves each of the 14 affected lines in both directions and checks that the browser frees the programs safely. On the Tama it also draws the second E233 from Outside. It checks that the instance buffers go away as soon as the train leaves and that the same number of shader programs remain after each pass.
+
+## Changing trains between rides
+
+I also checked the [combined renderer](https://github.com/weston/kaitrain2/commit/08db81d3e3c6b5b384763c50f607d833d8ec52ef) against [main with the Chuo Rapid and revised steam motion](https://github.com/weston/kaitrain2/commit/147d72b458241c3520376d75e1baee0a701d31e7). These two builds have 55 trains. All 5,610 journeys on each build reached the mark within 1.19 m. Ticket lengths matched, and 4,124 journeys ended on the same simulation step. The largest difference was 1.11 s on the 8620, and 0.092 s on the E233.
+
+When the player changes lines, the next train can reuse the previous train’s paint programs for its first draw. A passing service can be out of view and still compiling when you leave. The [train change test](../Web/route-swap-checks.mjs) boards ten tickets three times, including a D51 and C11 with moving rods, both E233s and the Komachi waiting at Shidonai. The last two passes must have identical geometry, program and buffer counts after every ride.
+
+Run this test on a build that includes the Chuo Rapid. It checks that the browser keeps the same program object for each shared finish. Removing the one-frame delay in a test copy caused the E233 to rebuild its paint when changing from the Tama crossing to the Chiba canals.
+
+```sh
+node Web/route-swap-checks.mjs
+BROWSER=webkit DEVICE=phone node Web/route-swap-checks.mjs
+BROWSER=webkit DEVICE=ipad node Web/route-swap-checks.mjs
+```
 
 ## How to check that the mountains stay put
 
