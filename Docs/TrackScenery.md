@@ -220,6 +220,10 @@ The turn out of Asahikawa opens onto the family of flower bears at [Kitasaito Ga
 
 Between Kushiro and Shibecha, two flights of red-crowned cranes cross the rails in opposite directions. Look for their black and white wings fanning out above the reeds. The [wings](../Web/wayside-cranes.js) share a single instanced draw per flock. Watch the shallow snow between the rails. Groups of sleepers emerge on both sides of the river and the raised drifts leave the flangeways open. The same snow sits on the same sleepers on the way back. The birds keep their height above the rails and cross farther ahead so their wings are visible through the top of the windscreen. See [Seiya Nakai’s winter photographs of the line](https://www.sanyo-chemical.co.jp/magazine/wp/wp-content/uploads/2021/02/no524yurutetsu.pdf#page=2) and the [national park’s guide to winter birds](https://www.env.go.jp/nature/nationalparks/list/kushiro-shitsugen/try/course/01/).
 
+On the longer tickets, watch [the flight from both directions in the E5](Captures/Track/Cranes.webp). Three birds pass before the larger V when you first reach the river. The flight covers less sky per metre on a faster ticket. [Tsurui Village’s photograph](https://www.vill.tsurui.lg.jp/soshikikarasagasu/sangyoshinkoka/shokokankogakari/1/tancho/638.html) shows the open V. The [Hokkaido Development Bureau’s view of the marsh](https://www.hkd.mlit.go.jp/ky/kn/dou_kei/ud49g7000000iig7-att/04a.pdf#page=6) shows the river bends and three birds flying in a diagonal line. The extra birds use the same geometry and drawing calls as the others.
+
+The [moving test](../Web/route-flight-checks.mjs) starts 205 metres before the first flock. It drives at normal E5 speed and checks the birds every three frames, once with the groups in view and once with just those groups hidden. Each qualifying view must pass the same size and screen position thresholds as the other landmarks. In desktop Chromium the longest run of consecutive samples spanned 1.75 seconds towards Shibecha and 1.65 on the return. On the earlier build the figures were 0.45 and 0.40 seconds. The sheet uses matching positions and simulation steps on the two builds.
+
 ## A steadier view into the station
 
 On the Shizuoka approach, watch the strip of dark glass run around the cream building. The windows and the ceramic wall used to overlap. From far away the renderer could draw either surface in front. The glass now sits in its own opening, like the end windows in the vaulted halls at Kanazawa and Takamatsu. At Shibecha you can see the red edge of the roof under a single blanket of snow.
@@ -250,7 +254,7 @@ The [regional diagrams](TrackChecklist.md) show heading, elevation and spacing a
 
 Each pair uses the same short ticket, train, direction, camera, percentage, lighting and hidden HUD. The regional, crossing and night sheets use an E233. The [longer ticket comparisons](../Web/track-review.mjs) use an E5 and include the return from Yokohama. Driver crops the same part of each windscreen. Outside shows the full frame and looks back, so it often stops a little later. The [six views of each line](TrackChecklist.md#reading-the-sheets) reuse both regional frames and add two more points in each camera. The five starter comparisons use frames from the regional sheets. For the crossings and night rides, Outside shows the return journey.
 
-Build [the main branch used for these comparisons](https://github.com/weston/kaitrain2/commit/6571b561dde9c686f5640531f331ebe13ab25791) separately with `Scripts/web.sh build`. Set `BEFORE_BUILD` to its staged `BuildLocal/Web` directory. The published sheets use the game from [335a76d](https://github.com/weston/kaitrain2/commit/335a76df650f06354feb70c7e4967fe8408e7e94) and the [desktop](../Web/track-views.mjs), [phone](../Web/route-sights.mjs) and [special](../Web/track-review.mjs) review positions from this checkout. Run these commands here to compare the same views with the current code.
+Build [the main branch used for these comparisons](https://github.com/weston/kaitrain2/commit/6571b561dde9c686f5640531f331ebe13ab25791) separately with `Scripts/web.sh build`. Set `BEFORE_BUILD` to its staged `BuildLocal/Web` directory. The published sheets use the game from [9797307](https://github.com/weston/kaitrain2/commit/979730721cbbb469dd7ab2c1f3a010770e566ff4) and the [desktop](../Web/track-views.mjs), [phone](../Web/route-sights.mjs) and [special](../Web/track-review.mjs) review positions from this checkout. Run these commands here to compare the same views with the current code.
 
 ```sh
 Scripts/test.sh
@@ -262,10 +266,13 @@ REPORT=BuildLocal/arrivals.json node Web/route-arrival-checks.mjs
 CHECKOUT="$BEFORE_BUILD/../.." REPORT=BuildLocal/arrivals-main.json node Web/route-arrival-checks.mjs
 SINGLE_STEP=1 ROUTES=0,1,3,4,10,12,24,28,32,37,38,41,43,50 TRAINS=E233,E5,C11,EF210,N700S node Web/route-arrival-checks.mjs
 node Web/route-horizon-checks.mjs
+TRAIN=E5 node Web/route-horizon-checks.mjs
 node Web/route-depth-checks.mjs
 node Web/route-cab-checks.mjs
 ALL_ROUTES=1 ALL_SEAMS=1 node Web/route-stream-checks.mjs
 BEFORE_BUILD="$BEFORE_BUILD" OUT=Docs/Captures/Track node Web/route-reflection-checks.mjs
+BEFORE_BUILD="$BEFORE_BUILD" OUT=Docs/Captures/Track node Web/route-flight-checks.mjs
+DEVICE=phone BROWSER=webkit node Web/route-flight-checks.mjs
 APPROACH=1 node Web/route-sight-checks.mjs
 TRAIN=E5 node Web/route-sight-checks.mjs
 node Web/route-light-checks.mjs
