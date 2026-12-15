@@ -138,7 +138,7 @@ export function rollingStock(renderer, scene) {
     };
     return m;
   }
-  function finish(s, steam = false, passing = false) {
+  function finish(s, steam = false) {
     const window = s.name === 'Glass',
       cloth = s.name === 'Fabric',
       panel = s.name === 'Paint' || s.name === 'Ribbon' || s.name === 'Body';
@@ -159,9 +159,9 @@ export function rollingStock(renderer, scene) {
       sheenRoughness: 0.83,
     });
     if (window) m.forceSinglePass = true;
-    // The panels of a passing train all use the same coating and tunnel
-    // code. The three colors, metalness and roughness are uniforms.
-    const key = passing && panel ? 'Paint' : s.name;
+    // The body, nose and stripes use the same coating, reflections and
+    // assembly sweep. Each finish keeps its own colour and metalness.
+    const key = panel ? 'Paint' : s.name;
     m.customProgramCacheKey = () => 'car/' + key + (steam ? '/steam' : '');
     m.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, { uLocal: cabin, uReflection: weight, uRaining: wet });

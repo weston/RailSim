@@ -9,8 +9,17 @@ export async function rideSpeeds(page, engine) {
     const { railGeometry } = await import('./sculpt.js');
     const { carriageSigns } = await import('./side-boards.js');
     const { fittingBatches } = await import('./coach.js');
+    const { rollingStock } = await import('./finish.js');
     const { underground } = await import('./underground.js');
-    const { Group, Matrix4, MeshStandardMaterial, PerspectiveCamera, Vector3 } = await import('three');
+    const {
+      Group,
+      Matrix4,
+      MeshStandardMaterial,
+      PerspectiveCamera,
+      ShaderLib,
+      Vector3,
+      WebGLCoordinateSystem,
+    } = await import('three');
     const { frameView } = await import('./scene.js');
     const core = await (await import('./core.mjs')).default();
     const { models } = core.catalogue();
@@ -66,7 +75,8 @@ export async function rideSpeeds(page, engine) {
       throw Error('Trip card should update on reversal and stay still under braking');
     if (core.showModel(models.length) !== null || core.modelPose(0, 0, 0) !== null)
       throw Error('Unknown train in showroom');
-    return models.map((m, index) => {
+    const stock = rollingStock({ coordinateSystem: WebGLCoordinateSystem });
+    const rides = models.map((m, index) => {
       let book = new Rides(models);
       book.unlimited = true;
       if (book.model !== m && !book.buyTrain(m.code)) throw Error(m.code);
@@ -121,13 +131,45 @@ export async function rideSpeeds(page, engine) {
         throw Error('Wrong cars fitted with pantographs on ' + m.code);
       // The same mesh may appear in many poses. Check each distinct
       // template once, including the fallback to 32-bit indices.
-      const tunnel = underground();
-      const palette = core.surfaces(0).map(({ name }) => {
-        const mat = new MeshStandardMaterial({ name });
+      const tunnel = underground(),
+        colours = [];
+      const palette = core.surfaces(0).map((surface, id) => {
+        const { name } = surface;
+        const panel = ['Paint', 'Ribbon', 'Body'].includes(name);
+        if (panel) colours.push(id);
+        const mat = panel ? stock.finish(surface, design.steam) : new MeshStandardMaterial({ name });
         tunnel.apply(mat);
         return mat;
       });
-      const merge = fittingBatches(palette, () => {});
+      const merge = fittingBatches(palette, (material) => {
+        if (material.name !== 'Livery') return;
+        const shader = { ...ShaderLib.physical, uniforms: {} };
+        material.onBeforeCompile(shader);
+        const { uCoat, uRaining, uLocal, uTrimPBR, uTrimColours } = shader.uniforms;
+        // The factory paints over brushed metal. Selecting the colour
+        // after the sweep makes a finished car appear from the first frame.
+        const tint = shader.fragmentShader.indexOf('diffuseColor.rgb=vTrimColour;');
+        if (
+          !uCoat ||
+          !uLocal ||
+          !uRaining ||
+          tint < 0 ||
+          shader.fragmentShader.indexOf('diffuseColor.rgb=mix(') < tint
+        )
+          throw Error('Lost factory paint or reflections on ' + m.code);
+        colours.forEach((id, slot) => {
+          const finish = palette[id];
+          const surface = uTrimPBR.value[slot];
+          if (
+            !finish.color.equals(uTrimColours.value[slot]) ||
+            material.clearcoat !== finish.clearcoat ||
+            surface.x !== finish.roughness ||
+            surface.y !== finish.metalness ||
+            surface.z !== 0
+          )
+            throw Error('Changed finish on ' + m.code);
+        });
+      });
       const pieces = new Set(
         cars.flatMap((c) => [c.body, ...c.parts, c.pantograph, c.windows].filter(Boolean)),
       );
@@ -140,11 +182,26 @@ export async function rideSpeeds(page, engine) {
           (original === cars[0].body && packed.length >= original.length)
         )
           throw Error('Lost parts or batching on ' + m.code);
+        const panels = original.filter((p) => colours.includes(p.id));
+        const combined = packed.find((p) => palette[p.id].name === 'Livery');
+        if (panels.length > 1 !== !!combined) throw Error('Lost livery batch on ' + m.code);
+        if (combined) {
+          let v = 0;
+          for (const part of panels) {
+            const slot = colours.indexOf(part.id);
+            for (let i = 0; i < part.vertices.length; i++, v++) {
+              const expected = i % 8 === 6 ? slot : part.vertices[i];
+              if (combined.vertices[v] !== expected)
+                throw Error('Panel moved or changed colour on ' + m.code);
+            }
+          }
+          if (v !== combined.vertices.length) throw Error('Extra panels on ' + m.code);
+        }
         for (const part of packed) {
           const count = part.vertices.length / 8;
           if (count <= 65535 !== part.indices instanceof Uint16Array)
             throw Error('Wrong width for index buffer on ' + m.code);
-          if (palette[part.id].name !== 'Fittings') continue;
+          if (!['Fittings', 'Livery'].includes(palette[part.id].name)) continue;
           for (const index of part.indices) if (index >= count) throw Error('Bad fitting on ' + m.code);
         }
       }
@@ -479,6 +536,8 @@ export async function rideSpeeds(page, engine) {
       core.endRun();
       return { code: m.code, peak, limit: m.speed, resumed, seconds, paid: book.finish(run.trip) };
     });
+    stock.dispose();
+    return rides;
   });
   assert.equal(results.length, 51);
   for (const r of results) {
