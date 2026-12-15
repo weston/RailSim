@@ -1,3 +1,4 @@
+import { roomTour } from './rooms.js';
 import * as T from 'three';
 import { Sculpt } from './sculpt.js';
 
@@ -29,19 +30,7 @@ export function islandTour(cars) {
   stop(3, 'Salon', 12.399, 2.536, -0.694, -1.632, -0.214, [-0.146, 0.035]);
   stop(4, 'Premium', 13.981, 2.609, -0.328, 0.138, -0.104, [0.961, -0.362]);
   stop(5, 'Observation', cars[5].span - 4.321, 3.212, -0.063, Math.PI + 0.032, -0.125, [-0.171, 0.211]);
-  return {
-    title: 'Inside',
-    icon: 'coach',
-    label: 'Explore Shimakaze',
-    rooms,
-    count: rooms.length,
-    cafe: true,
-    path(car) {
-      const i = rooms.findIndex((r) => r.car === car),
-        room = rooms[i];
-      return { ...room, start: room.x, initial: Math.round((1000 * i) / (rooms.length - 1)) };
-    },
-  };
+  return roomTour('Shimakaze', rooms, { cafe: true });
 }
 
 // One indexed draw for the dessert service. Cold plates sit on a dark

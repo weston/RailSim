@@ -272,6 +272,16 @@ function atlas(code, destination, cars, origin, rowLabels) {
   }
   // Small painted equipment identity below the window line.
   const rosters = {
+    E261: [
+      'クロ E260-1',
+      'モロ E260-101',
+      'モロ E261-101',
+      'サシ E261-1',
+      'モロ E261-1',
+      'モロ E260-1',
+      'モロ E261-201',
+      'クロ E261-1',
+    ],
     N100: ['N101-6', 'N101-5', 'N101-4', 'N101-3', 'N101-2', 'N101-1'],
     K80000: ['80651', '80551', '80451', '80851', '80751', '80351', '80251', '80151'],
     E259: ['258-8', '258-8', '259-8', '258-508', '259-508', '259-8'],
@@ -582,6 +592,10 @@ export function carriageSigns(parent, coaches, code, destination, disposables, o
       // Flat vestibule, clear of the upper berth and of the open leaf.
       mark(i === 0 ? 0.732 - coach.length : -0.732, 2.743, 0.898, 0.179, board);
       mark(first + (i === 0 ? -1 : 1) * (i === 1 ? 0.677 : 0.576), 2.688, 0.181, 0.181, tile(i));
+    } else if (code === 'E261' && coaches.length === 8) {
+      const sign = rear || i === 3 || i === 4 ? -1 : 1;
+      mark(first + sign * 1.384, 3.064, 0.889, 0.161, board);
+      mark(first + sign * 0.712, 2.941, 0.167, 0.167, tile(i));
     } else if (code === 'N100' && coaches.length === 6) {
       const dx = i === 1 || rear ? 1 : -1;
       mark(first + dx * 1.119, 2.972, 0.844, 0.212, board);
@@ -674,7 +688,7 @@ export function carriageSigns(parent, coaches, code, destination, disposables, o
     }
     const width = code === '923' && coaches.length === 7 ? 64 : 126;
     const xPlate =
-      code === 'N100' && coaches.length === 6
+      (code === 'N100' && coaches.length === 6) || (code === 'E261' && coaches.length === 8)
         ? -0.5 * coach.length
         : code === '001' && coaches.length === 8
           ? i

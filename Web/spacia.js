@@ -1,16 +1,14 @@
+import { roomList, roomTour } from './rooms.js';
 import * as T from 'three';
 
 // The two end interiors are built outwards from their respective cabs.
 // The deck's LCD locations come directly from the entrance plans.
 export function spaciaTour(cars) {
-  const rooms = [];
-  function stop(car, title, d, eye, side, yaw, tilt, sky = false) {
-    const x = sky ? cars[car].skylight : -cars[car].offset - (car === 5 ? cars[car].span - d : d);
-    const lamp = { x: x + 0.736 * Math.cos(yaw), side: side - 0.632 * Math.sin(yaw), eye: eye + 0.478 };
-    rooms.push({ car, title, x, eye, side, yaw, tilt, sky, lamp, across: { x, eye, side } });
-  }
+  const { rooms, stop } = roomList(cars);
   function deck(car) {
-    stop(car, 'Sky window', 0, 2.253, 0.072, Math.PI / 2, 1.493, true);
+    stop(car, 'Sky window', -cars[car].offset - cars[car].skylight, 2.253, 0.072, Math.PI / 2, 1.493, {
+      sky: true,
+    });
   }
   stop(0, 'Lounge', 13.395, 2.346, 0.211, 0.024, -0.162);
   stop(0, 'Café', 15.314, 2.525, 1.175, Math.PI * 0.542, -0.118);
@@ -19,24 +17,15 @@ export function spaciaTour(cars) {
   stop(2, 'Standard', 0.584, 2.405, 0, Math.PI, -0.157);
   stop(3, 'Standard', 15.801, 2.463, -0.045, 0.003, -0.174);
   stop(4, 'Box seats', 1.683, 2.181, 0.219, Math.PI / 2, -0.165);
-  stop(5, 'Suite', 8.442, 2.34, -0.416, Math.PI + 0.08, -0.175);
-  stop(5, 'Compartment', 9.862, 2.21, -0.45, -Math.PI / 2, -0.185);
+  stop(5, 'Suite', cars[5].span - 8.442, 2.34, -0.416, Math.PI + 0.08, -0.175);
+  stop(5, 'Compartment', cars[5].span - 9.862, 2.21, -0.45, -Math.PI / 2, -0.185);
   deck(5);
-  return {
-    title: 'Inside',
-    icon: 'coach',
-    label: 'Explore Spacia X',
-    rooms,
-    count: rooms.length,
+  return roomTour('Spacia X', rooms, {
     skylight: true,
     season: 0,
     seasons: ['Spring', 'Summer', 'Autumn', 'Winter'],
-    path(car, sky = false) {
-      const i = rooms.findIndex((r) => r.car === car && (!sky || r.sky));
-      const room = rooms[i];
-      return { ...room, start: room.x, initial: Math.round((1000 * i) / (rooms.length - 1)) };
-    },
-  };
+    stopAt: 'sky',
+  });
 }
 
 // A view up through a canopy. Draw a still only when a child reaches

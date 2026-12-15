@@ -78,13 +78,15 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       for (const hand of hands) hand.hidden = true;
     }
     if (tour) {
-      const cafe = tour.skylight
-        ? action('sky', 'Sky window', 'sun', 'Sky window')
-        : curtain
-          ? action('mark', 'Sign', 'rail', 'Sign')
-          : tour.cafe
-            ? action('cafe', 'Café', 'dining', 'Café')
-            : '';
+      const cafe = tour.ocean
+        ? action('ocean', 'Premium', 'coach', 'Premium')
+        : tour.skylight
+          ? action('sky', 'Sky window', 'sun', 'Sky window')
+          : curtain
+            ? action('mark', 'Sign', 'rail', 'Sign')
+            : tour.cafe
+              ? action('cafe', 'Café', 'dining', 'Café')
+              : '';
       const jump =
         tour.green >= 0
           ? action('level', 'Green Car', 'double', 'Green Car') +
@@ -150,7 +152,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         const scale = 1.72 / Math.min(canvas.clientWidth, canvas.clientHeight) / lens.target;
         const angle = view.azimuth + dx * scale;
         view.azimuth = selection === 'tour' ? angle : Math.max(-1.15, Math.min(1.15, angle));
-        const ceiling = selection === 'tour' && aisle?.stop?.sky ? 1.556 : 0.49;
+        const ceiling = selection === 'tour' && (aisle?.stop?.sky || tour.ocean) ? 1.556 : 0.49;
         view.elevation = Math.max(
           -1.18,
           Math.min(ceiling, view.elevation + dy * scale * (inverted ? -1 : 1)),
@@ -194,11 +196,13 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       door += Math.max(-step, Math.min(step, target - door));
       const shift = reduce.matches
         ? 1
-        : tour?.rooms && tour.cafe
-          ? dt / 0.78
-          : !seats
-            ? 1
-            : dt / seats.duration;
+        : tour?.ocean
+          ? dt / 1.23
+          : tour?.rooms && tour.cafe
+            ? dt / 0.78
+            : !seats
+              ? 1
+              : dt / seats.duration;
       motion += Math.max(-shift, Math.min(shift, Number(moved) - motion));
       const drop = reduce.matches ? 1 : dt / 0.97;
       roller += Math.max(-drop, Math.min(drop, Number(lowered) - roller));
@@ -397,6 +401,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
           command('room').hidden = !touring;
           if (tour.cafe) dessertButton(null);
           if (tour.skylight) skyButton(null);
+          if (tour.ocean) oceanButton(null);
         }
         if (tour.panorama) {
           const label = touring && aisle.mode === 'front' ? 'Seats' : 'Front row';
@@ -588,6 +593,14 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       if (stop?.meal) serve.setAttribute('aria-pressed', moved);
       else serve.removeAttribute('aria-pressed');
     }
+    function oceanButton(stop) {
+      const target = command('ocean'),
+        label = stop?.swivel ? (moved ? 'Turn back' : 'Turn seats') : 'Premium';
+      target.innerHTML = icon(stop?.swivel ? 'return' : 'coach') + label;
+      target.setAttribute('aria-label', label);
+      if (stop?.swivel) target.setAttribute('aria-pressed', moved);
+      else target.removeAttribute('aria-pressed');
+    }
     function skyButton(stop) {
       const target = command('sky'),
         label = stop?.sky ? 'Next season' : 'Sky window';
@@ -611,6 +624,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
           dessertButton(stop);
         }
         if (tour.skylight) skyButton(stop);
+        if (tour.ocean) oceanButton(stop);
         roomCaption(stop);
         cursor.parentElement.style.setProperty('--car', index);
         Object.assign(view, { x: stop.x, z: stop.eye, azimuth: stop.yaw, elevation: stop.tilt });
@@ -778,6 +792,15 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         notice = selectedSign;
         selectedSign++;
         invalidate();
+      } else if (id === 'ocean') {
+        if (selection === 'tour' && aisle.stop.swivel) {
+          moved = !moved;
+          oceanButton(aisle.stop);
+          invalidate();
+        } else {
+          view.x = stage.carCenter(0);
+          preset('tour');
+        }
       } else if (id === 'sky') {
         if (selection === 'tour' && aisle.stop.sky) {
           tour.season = (tour.season + 1) % tour.seasons.length;
@@ -844,12 +867,13 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       if (
         !lens.release(event) ||
         selection !== 'tour' ||
-        (aisle.item === undefined && !tour.desk && !tour.privacy && !aisle.stop?.sky)
+        (aisle.item === undefined && !tour.desk && !tour.privacy && !aisle.stop?.sky && !aisle.stop?.swivel)
       )
         return;
       const index = stage.itemAt(event.clientX, event.clientY);
       if (index === undefined) return;
       if (aisle.stop?.sky) return actionFor('sky');
+      if (aisle.stop?.swivel) return actionFor('ocean');
       if (tour.privacy) {
         if (aisle.hasMotion) actionFor(seats.id);
         return;

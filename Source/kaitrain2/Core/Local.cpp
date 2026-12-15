@@ -431,6 +431,7 @@ void uprightBlades(Model& m,const Spec& s,double sweep){
         double y=w.pair?k*(w.offset-u*w.reach):u*w.reach;
         double x=w.pair?k*(w.offset-w.reach*.62):0.,z=w.bottom-.138;
         if(s.laview()){x=k*.678;z=1.821;}
+        if(s.saphir()){x=k*.691;z=1.764;}
         V pivot=p(x,z,.064);
         m.tube(Rubber,pivot-V{.093,0,0},pivot,.049,12);
         m.tube(Alloy,pivot,pivot+V{.015,0,0},.032,7);

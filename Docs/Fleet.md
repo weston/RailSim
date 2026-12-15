@@ -27,6 +27,7 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 * On the orange [Odakyu LSE](#roll-the-service-sign), try **Sign → Next sign**. Can you find Enoshima?
 * On the silver [Seibu Laview](#look-through-the-partition), tap **Front row**. Touch the glass between you and the driver to turn it cloudy. Tap again to look through.
 * On [Spacia X](#change-the-season), try **Sky window**. Tap the ceiling to turn cherry blossoms into green leaves.
+* On [Saphir Odoriko](#turn-towards-the-sea), tap **Premium → Next room → Turn seats** to look for the striped lighthouse.
 * Try the two airport trains. [Pack your bags](#pack-for-the-airport) on the Narita Express or [choose a drink](#choose-a-drink) on the Skyliner.
 * Visit the red [Hinotori](#a-seat-that-slides-forward) and watch the seats slide as you tap **Premium → Recline**.
 * On the blue and white [Kintetsu Shimakaze](#dessert-with-a-sea-view), tap **Café → Dessert**. Can you find the ship at night?
@@ -66,6 +67,17 @@ Open **Train shop → D51 → 3D → Pistons**. Drag the slider to **0°** and t
 **Play** turns the wheels slowly. Pinch out to see the piston rings or pinch in until you can follow the rod all the way to the second driving axle. Turn the engine around to see why the two sides move a quarter turn apart. Tap **Wheels** to put the covers back on.
 
 The [cylinder dimensions](../Art/SOURCES.md#steam-motion) differ across the fleet. On a D51, C62 or C57 the piston travels 660 mm. The other four engines have a 610 mm stroke. The simulated mechanism uses a fixed setting for steam admission. The cutaway shows the moving steel parts and omits steam flow.
+
+### Turn towards the sea
+
+Open **Train shop → E261 Saphir → 3D → Premium**. Tap a brown seat or **Turn seats**. Watch all twenty chairs turn towards the sea. **Next room** puts you in a window seat so you can turn with it. Try the moon button to see the lighthouse at night.
+
+| Premium seats | A turn towards the water |
+| --- | --- |
+| ![Quilted seats and the side aisle in car 1](Captures/Fleet/Saphir-premium.jpg) | ![The same seats turning towards the sea](Captures/Fleet/Saphir-turn.jpg) |
+| ![Sagami Bay from a window seat](Captures/Fleet/Saphir-bay.jpg) | ![Eight counter stools in the café](Captures/Fleet/Saphir-cafe.jpg) |
+
+Continue with **Next room** to find the orange sofas, the café and the glass above the luggage racks. [RS1](../Art/SOURCES.md#jr-east-e261-saphir-odoriko) has eight cars, carries 164 passengers and runs at up to 120 km/h. People who visit the café keep their original seats.
 
 ### Change the season
 
@@ -625,7 +637,7 @@ The [Tokyo Metro design notes](https://www.tokyometro.jp/corporate/enterprise/pa
 | 37 | [Tobu N100 Spacia X](../Art/Fleet/N100.jpg) | Six seating classes, hexagonal windows and two [seasonal ceiling displays](#change-the-season) |
 | 38 | [Seibu 001 Laview](../Art/Fleet/001.jpg) | Spherical windscreen, 422 yellow seats and [switchable glass](#look-through-the-partition) |
 | 39 | [Keisei AE Skyliner](../Art/Fleet/AE.jpg) | Eight-car AE01 with four central lamps, 398 seats and a [working drinks machine](#choose-a-drink) |
-| 40 | [JR E261 Saphir Odoriko](../Art/Fleet/E261.jpg) | White windscreen surround, low lamp clusters and turquoise belt |
+| 40 | [JR E261 Saphir Odoriko](../Art/Fleet/E261.jpg) | Sky windows, café counter and [turning premium seats](#turn-towards-the-sea) |
 | 57 | [Odakyu 7000 Romancecar LSE](../Art/Fleet/LSE.jpg) | Vermilion 7004, eleven cars, two observation lounges and a [rolling service sign](#roll-the-service-sign) |
 
 Compare the cab shapes with the reference photographs of the [Rapi:t](https://railf.jp/news/2022/09/25/220500.html), [Laview](https://railf.jp/news/2019/03/16/192500.html), [Skyliner](https://railf.jp/news/2022/12/26/153500.html) and [Saphir](https://railf.jp/news/2020/03/15/201500.html). The Laview carries its headlamps high in the curved windscreen. Try the same ride in the Skyliner to see how the steep glass changes your view of the tracks.

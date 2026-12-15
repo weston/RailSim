@@ -151,6 +151,14 @@ export async function showroomTest(browser, url, engine) {
               if (o.name.startsWith('Drink key ')) window.frameCheck.flavors.push(location);
               else window.frameCheck.can = location;
             }
+            if (o.name === 'Saphir premium seats' && o.parent?.visible) {
+              const a = o.instanceMatrix.array;
+              window.frameCheck.premiumTurn = Array.from({ length: o.count }, (_, i) => a[i * 16 + 1]);
+              window.frameCheck.premiumPivots = Array.from({ length: o.count }, (_, i) => [
+                a[i * 16 + 12],
+                a[i * 16 + 13],
+              ]);
+            }
             if (o.visible && o.name === 'Sky window') {
               const point = o.position.clone().project(camera);
               const { left, top, width, height } = renderer.domElement.getBoundingClientRect();
@@ -926,6 +934,53 @@ export async function showroomTest(browser, url, engine) {
     await action('rear');
     await action('tour');
     assert.match(await p.locator('.rr-caption span').textContent(), /Premium.*8/);
+    await action('close');
+    await closed();
+    await p.setViewportSize({ width: 390, height: 844 });
+    await tap('look:E261');
+    await ready();
+    await action('ocean');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Premium · Car 1');
+    await fits(390, 844);
+    await p.waitForFunction(
+      () => window.frameCheck.windowView === 'sagami.jpg' && window.frameCheck.premiumTurn?.length === 20,
+    );
+    const seatsAtRest = (await sample()).premiumPivots;
+    await p.touchscreen.tap(195, 422);
+    await p.waitForFunction(() => window.frameCheck.premiumTurn?.every((v) => Math.abs(v - 0.5) < 0.00001));
+    assert.deepEqual((await sample()).premiumPivots, seatsAtRest);
+    await action('room');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Window seat · Car 1');
+    const coast = (await sample()).pitch;
+    await fits(568, 320);
+    await action('ocean');
+    await p.waitForFunction(
+      (old) =>
+        Math.abs(window.frameCheck.pitch - old) > 0.05 &&
+        window.frameCheck.premiumTurn?.every((v) => Math.abs(v) < 0.00001),
+      coast,
+    );
+    await action('light');
+    await p.waitForFunction(() => window.frameCheck.windowView === 'sagami-moon.jpg');
+    await action('light');
+    await fits(320, 568);
+    for (const label of [
+      'Six seats · Car 2',
+      'Sea view · Car 2',
+      'Four seats · Car 3',
+      'Corridor · Car 3',
+      'Café · Car 4',
+      'Counter · Car 4',
+      'Green Car · Car 5',
+      'Green Car · Car 6',
+      'Skylights · Car 7',
+      'Tokyo end · Car 8',
+    ]) {
+      await action('room');
+      assert.equal(await slider.getAttribute('aria-valuetext'), label);
+    }
+    await action('ocean');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Premium · Car 1');
     await action('close');
     await closed();
     await p.setViewportSize({ width: 390, height: 844 });

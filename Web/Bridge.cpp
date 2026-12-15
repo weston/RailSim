@@ -18,6 +18,7 @@
 #include "Skyliner.h"
 #include "Laview.h"
 #include "Spacia.h"
+#include "Saphir.h"
 #include "Jacobs.h"
 #include "Tsubame.h"
 #include "Play.h"
@@ -832,6 +833,29 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             if(!layout.suite){
                 val::global("Object").call<val>("assign",car,layout.green?first:ordinary);
                 car.set("style",layout.green?0:1);
+            }
+        }
+    }
+    if(s.saphir()){
+        const auto green=mesh(izu::chair(false),true);
+        const auto premium=mesh(izu::chair(true),true);
+        for(int i=0;i<count;i++){
+            auto car=cars[i];
+            const auto p=izu::plan(i);
+            car.set("span",s.length(i));
+            car.set("offset",s.carOffset(i));
+            if(p.rows){
+                car.set("chair",p.premium()?premium:green);
+                car.set("start",p.first);
+                car.set("pitch",p.pitch());
+                car.set("rows",p.rows);
+                car.set("style",p.premium()?0:1);
+                if(shop && p.premium())car.set("ocean",true);
+            }
+            if(shop && p.rooms()){
+                auto suites=val::array();
+                for(int j=0;j<4;j++)suites.set(j,p.suite(j));
+                car.set("suites",suites);
             }
         }
     }

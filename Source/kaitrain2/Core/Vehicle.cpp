@@ -25,6 +25,7 @@
 #include "EastI.h"
 #include "Laview.h"
 #include "Spacia.h"
+#include "Saphir.h"
 #include <algorithm>
 namespace rail {
 // A continuous panel with radiused seal and an actual glazed aperture.
@@ -33,9 +34,13 @@ void glass::window(Model& m,double x,double y,double width,double z,double h,dou
     constexpr int n=32;
     double side=(y>0?1:-1)*(inside?-1:1);
     auto edge=[&](int i,double offset,double out) {
+        // The powers round the corners and amplify even a tiny sin(pi).
+        // Pin the quadrants to close the reveal on narrow and wide panes.
         double a=2*pi*i/n;
-        return V{x+(width*.5+offset)*std::copysign(std::pow(std::abs(std::cos(a)),exponent),std::cos(a)),y+out*side,
-                 z+(h*.5+offset)*std::copysign(std::pow(std::abs(std::sin(a)),exponent),std::sin(a))};
+        const double u=i%(n/2)==n/4?0.:std::cos(a);
+        const double v=i%(n/2)==0?0.:std::sin(a);
+        return V{x+(width*.5+offset)*std::copysign(std::pow(std::abs(u),exponent),u),y+out*side,
+                 z+(h*.5+offset)*std::copysign(std::pow(std::abs(v),exponent),v)};
     };
     auto outside=[&](int i) {
         double a=2*pi*i/n,scale=std::max(std::abs(std::cos(a)),std::abs(std::sin(a)));
@@ -781,7 +786,7 @@ void saloonGlass(Model& m,const Spec& s,size_t first,bool twoDeck=false){
     for(size_t i=first;i<vertices.size();i++){
         auto& v=vertices[i];
         if(v.z<1.18)continue;
-        if((citySet(s) || s.osakaLoop() || s.laview() || s.spacia()) && std::abs(v.nx)>.99 && std::abs(v.y)<1.555){
+        if((citySet(s) || s.osakaLoop() || s.laview() || s.spacia() || s.saphir()) && std::abs(v.nx)>.99 && std::abs(v.y)<1.555){
             v.u=-3.f;v.v=0.f;
             continue;
         }
@@ -1570,6 +1575,7 @@ Model buildCar(Spec spec,Car role,CarBuild options){
         else if(spec.narita())narita::body(m,spec,car,doors,seats,separateChairs && seats);
         else if(spec.skyliner())ae::body(m,spec,car,doors,seats,separateChairs && seats);
         else if(spec.laview())laview::body(m,spec,car,doors,seats,separateChairs && seats);
+        else if(spec.saphir())izu::body(m,spec,car,doors,seats,separateChairs && seats);
         else if(spec.spacia())spx::body(m,spec,car,doors,seats,separateChairs && seats,separateInterior);
         else kansai::body(m,spec,car,doors,seats,separateChairs && seats,separateInterior);
         saloonGlass(m,spec,cab);

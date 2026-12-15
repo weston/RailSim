@@ -4,7 +4,15 @@ import { file } from './files.js';
 // Only load a view when someone visits a room. Keep both hemispheres
 // stationary in world space while they turn their head. Show no geometry
 // outside the windows on a failed load, leaving the studio in place.
-export function cabinWindows(scene, floor, trash, invalidate, forward = false, islands = false) {
+export function cabinWindows(
+  scene,
+  floor,
+  trash,
+  invalidate,
+  forward = false,
+  islands = false,
+  ocean = false,
+) {
   const loader = new T.TextureLoader();
   const maps = new Map();
   const sphere = new T.Mesh(
@@ -14,6 +22,7 @@ export function cabinWindows(scene, floor, trash, invalidate, forward = false, i
   let disposed = false;
   sphere.name = 'Window view';
   sphere.visible = false;
+  if (ocean) sphere.rotation.y = -0.631;
   scene.add(sphere);
   trash.add(sphere.material);
   trash.add({
@@ -23,17 +32,21 @@ export function cabinWindows(scene, floor, trash, invalidate, forward = false, i
   });
   return (room, night, eye) => {
     const along = forward || (islands && (room?.car == null || room.car === 0 || room.car === 5));
-    const name = along
+    const name = ocean
       ? night
-        ? 'moonrise'
-        : 'torii'
-      : islands
+        ? 'sagami-moon'
+        : 'sagami'
+      : along
         ? night
-          ? 'coaster'
-          : 'minoura'
-        : night
-          ? 'twilight'
-          : 'dawn';
+          ? 'moonrise'
+          : 'torii'
+        : islands
+          ? night
+            ? 'coaster'
+            : 'minoura'
+          : night
+            ? 'twilight'
+            : 'dawn';
     if (room && !maps.has(name)) {
       const map = loader.load(file('Art/Spots/' + name + '.jpg'), () => {
         if (!disposed) invalidate();
@@ -50,7 +63,7 @@ export function cabinWindows(scene, floor, trash, invalidate, forward = false, i
     floor.visible = !sphere.visible;
     if (!sphere.visible) return;
     sphere.position.copy(eye);
-    if (!along) sphere.position.y -= islands ? 1.173 : night ? 3.49 : 1.528;
+    if (!along) sphere.position.y -= ocean ? 0.785 : islands ? 1.173 : night ? 3.49 : 1.528;
     sphere.material.map = map;
     sphere.material.color.setScalar(night ? 1.24 : 0.96);
   };

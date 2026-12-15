@@ -43,6 +43,12 @@ Mapzen. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Adminis
 
 kaitrain2 quantizes the heights, groups sea samples and estimates structure types for gameplay. Mapzen and the source agencies have no role in those estimates.
 
+## JR East E261 Saphir Odoriko
+
+[JR East’s guide](https://www.jreast.co.jp/saphir/en/cars/) shows the 164 passenger places, café and seating classes. The rows, accessible bays, compartments and café follow [Izukyu’s seat plan](https://www.izukyu.co.jp/train/pdf/sheet_saphir.pdf). The [RS1 photographs](https://railfile.jp/east/formation/2020/03/e261_rs1_a.html) and [technical description](https://ja.wikipedia.org/wiki/JR東日本E261系電車) informed the different window arrangements, pantographs, profiles and dimensions. The [designer’s presentation on page 18](https://alumi.or.jp/wp-content/uploads/2022/07/395.pdf#page=18) describes the turn towards the window.
+
+The shells, seats, optics, upholstery shaders and room fittings are original. The 30° swivel is a grouped control in the shop. The exterior proportions, cab controls and underfloor layouts are approximations. The side-window backgrounds are two renders from the game’s Sagami Bay route at the same position, one by day and one at night. Reproduce them with `ONLY=sagami,sagami-moon node Web/window-captures.mjs`. No reference photographs or logos are packaged.
+
 ## Tobu N100 Spacia X
 
 The N101 formation follows [Tobu’s six seating classes](https://www.tobu.co.jp/spaciax/fun/seat/), the seating plans on [page 3 of the railway’s announcement](https://www.dpi-japan.org/wp-content/uploads/2023/02/3c3868ea3cc101b99ed8057c9c872239.pdf#page=3), [broadside photographs of each car](https://railfile.jp/tobu/formation/2025/01/n101-6f.html) and a [technical roster](https://krfj.net/kasukabe/tbzukan/n100.html). [Tobu describes the overhead displays](https://www.tobu.co.jp/corporation/rail/vehicles/index.html) in both end vestibules. [Coverage of the 2023 unveiling](https://www.nikkansports.com/m/general/nikkan/news/amp/202304160001003.html) describes their size and nature imagery.
