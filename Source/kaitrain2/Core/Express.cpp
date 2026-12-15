@@ -1,5 +1,6 @@
 #include "Express.h"
 #include "Odakyu.h"
+#include "Vse.h"
 
 namespace rail::express {
 using enum Series;
@@ -80,6 +81,7 @@ V Hull::point(double y,double z,double raise)const{
                 +.346*length*ease((z-3.014)/1.582)+.539*arc(y)*ease((z-3.176)/1.239);
             break;
         case VSE:
+            if(s.vse())return vse::point(y,z,raise);
             x=.149*lip+1.098*arc(y)+.598*ease((z-1.326)/2.326)
                 +.375*length*ease((z-2.621)/2.157)+.166*cheek*ease((2.-z)/1.11);
             break;
@@ -393,7 +395,8 @@ WiperSweep expressGlass(const Spec& s){
         case Series::Laview:return {2.161,3.221,.451,true,.627};
         case Series::GSE:return s.gse()?WiperSweep{3.608,3.872,.952,false}
                                              :WiperSweep{3.597,4.194,1.064,false};
-        case Series::VSE:return {3.586,4.084,.889,false};
+        case Series::VSE:return s.vse()?WiperSweep{3.491,3.832,.861,false}
+                                     :WiperSweep{3.586,4.084,.889,false};
         case Series::Hinotori:return {2.312,3.075,.86,false};
         case Series::Shimakaze:return {2.024,3.227,.512,false};
         case Series::Spacia:return {2.121,3.334,.702,false};
@@ -405,6 +408,7 @@ WiperSweep expressGlass(const Spec& s){
 void expressFront(Model& m,const Spec& s,bool rear){
     express::Hull h(s);
     if(s.gse())odakyu::cab(m,s,rear);
+    else if(s.vse())vse::cab(m,s,rear);
     else if(s.series==Series::Sunrise || s.series==Series::E259)express::highCab(m,h,rear);
     else if(s.series==Series::GSE || s.series==Series::VSE)express::romancecar(m,h,rear);
     else if(s.series==Series::Hinotori || s.series==Series::Shimakaze || s.series==Series::Spacia)

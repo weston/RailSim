@@ -82,7 +82,7 @@ inline double shellHeight(const Spec& s,Car role,int car=1){
     return grandHikariSet(s)?4.49:std::max(4.35,s.roof());
 }
 inline int doorGroups(const Spec& s,Car role,int car=1){
-    if(s.seto() || s.kansai() || s.gse())return 1;
+    if(s.seto() || s.kansai() || s.gse() || s.vse())return 1;
     if(rowByCar(s))return aftOnly(s,car) || foreOnly(s,car)?1:2;
     if(s.locomotive())return role==Car::Lead?1:0;
     return hasDecks(s,role,car) || rearEntry(s,role==Car::Coach?0.:s.nose())?2:1;
@@ -104,6 +104,11 @@ inline double localEntry(const Spec& s,Car role,int i,int car=1){
 }
 // Door centres in the finished car, after turning the last cab around.
 inline double entryCenter(const Spec& s,Car role,int i,int car=1){
+    if(s.vse()){
+        if(role!=Car::Coach)return role==Car::Lead?s.door():-s.length()-s.door();
+        if(car==2 || car==7)return car==2?-8.546:8.546-s.length(car);
+        return car<5?-1.087:1.087-s.length(car);
+    }
     if(s.gse()){
         if(role!=Car::Coach)return role==Car::Lead?s.door():-s.length()-s.door();
         if(car==3)return -6.731;
@@ -174,6 +179,7 @@ struct CarBuild {
     FoldingDoors* folds=nullptr;
     Model* sash=nullptr;
     bool separateInterior=false;
+    bool steerTrucks=false;
 };
 // The two coach variants share their seats and running gear. Equipment
 // above freight cabs is part of those locomotives and uses its own mounts.
@@ -282,6 +288,7 @@ Model buildFixture(Fixture part);
 inline constexpr double tieSpacing=.64;
 // Distance between axle centres. Fixed and rotating parts must agree.
 inline double bogiePitch(const Spec& s){
+    if(s.vse())return 2.2;
     if(!s.conventional())return 2.5;
     if(s.commuter() || s.freight() || s.gse())return 2.1;
     return 2.3;
@@ -306,6 +313,10 @@ inline V doorPosition(const Spec& s,double fraction,int group=0,Car role=Car::Le
     // body. The control trailer opens toward its saloon too.
     double lift=std::min(1.,t/.156),v=std::max(0.,(t-.156)/.844);
     double direction=(role==Car::Tail)!=(group==1)?1.:-1.;
+    if(s.vse()){
+        const double slide=role!=Car::Coach?.969:(car==2 || car==7)?1.207:1.078;
+        return {direction*slide*v*v*(3.-2.*v),.113*lift*lift*(3.-2.*lift),0};
+    }
     if(s.gse())return {direction*(car==3?1.019:.958)*v*v*(3.-2.*v),.109*lift*lift*(3.-2.*lift),0};
     if(s.kansai())return {direction*1.029*v*v*(3.-2.*v),.113*lift*lift*(3.-2.*lift),0};
     if(s.seto()){

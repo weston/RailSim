@@ -3,15 +3,20 @@ import * as T from 'three';
 // Panoramas face away from the middle of the set. Sitting in the
 // observation seats leaves the normal driving cameras alone.
 export function panoramaTour(cars) {
+  const foldingLadder = !!cars[0].ladder;
+  const action = foldingLadder ? 'ladder' : 'inward';
   return {
     title: 'Inside',
     icon: 'coach',
     label: 'Move through the saloon',
     unit: 'Row',
     panorama: true,
-    motion: { id: 'ladder', title: 'Ladder', back: 'Fold up', icon: 'descend', duration: 1.326 },
+    cafe: !foldingLadder,
+    motion: !foldingLadder
+      ? { id: action, title: 'Turn seats', back: 'Turn back', icon: 'return', duration: 1.746 }
+      : { id: 'ladder', title: 'Ladder', back: 'Fold up', icon: 'descend', duration: 1.326 },
     path(selected, mode) {
-      const cabin = mode === 'front' || mode === 'ladder';
+      const cabin = mode === 'front' || mode === action;
       const car = cabin ? (selected >= cars.length / 2 ? cars.length - 1 : 0) : selected;
       const info = cars[car];
       const { offset, span, rows, start, pitch, gallery, ladder, seats } = info;
@@ -29,13 +34,31 @@ export function panoramaTour(cars) {
           initial: 333,
           start: at(gallery - 0.034),
           distance: 0,
-          eye: 2.429,
+          eye: foldingLadder ? 2.429 : 2.231,
           yaw: angle,
           tilt: -0.062,
           // Use the actual seat anchors to move from A through D.
           lateral: [seats[1], seats[5], seats[9], seats[13]].map((y) => -y),
         };
       }
+      if (mode === 'inward')
+        return {
+          car,
+          mode,
+          title: 'Lounge',
+          count: 4,
+          unit: 'Row',
+          initial: 0,
+          hasMotion: true,
+          label: 'Look down the lounge',
+          start: at(6.928),
+          distance: back ? -3.454 : 3.454,
+          eye: 2.221,
+          yaw: angle,
+          tilt: -0.123,
+          turn: -1.107,
+          lookDown: 0.14,
+        };
       if (mode === 'ladder') {
         return {
           car,
@@ -55,13 +78,47 @@ export function panoramaTour(cars) {
           lateral: [0, 0.28, 0.49].map((y) => (back ? y : -y)),
         };
       }
+      if (!foldingLadder && (car === 2 || car === 7)) {
+        const club = car === 2;
+        if (club && mode === 'cafe')
+          return {
+            car,
+            mode,
+            title: 'Tables',
+            count: 4,
+            unit: 'Seat',
+            label: 'Choose a table seat',
+            initial: 0,
+            start: at(0.982),
+            distance: 0,
+            lateral: [0.923, 0.562, -0.562, -0.923],
+            eye: 2.181,
+            yaw: Math.PI,
+            tilt: -0.36,
+          };
+        return {
+          car,
+          title: club ? 'Tables' : 'Café',
+          count: 3,
+          unit: 'View',
+          initial: !club && mode === 'cafe' ? 1000 : 0,
+          start: at(club ? 0.863 : 11.415),
+          distance: club ? -3.557 : 2.271,
+          lateral: [0, 0, club ? 0.222 : -0.222],
+          eye: 2.387,
+          yaw: club ? Math.PI : 0,
+          tilt: -0.16,
+          turn: -0.469,
+          lookDown: 0.056,
+        };
+      }
       return {
         car,
         title: 'Seats',
         count: rows,
         start: at(start + (back ? (rows - 1) * pitch : 0)) + 0.418,
         distance: -(rows - 1) * pitch,
-        eye: 2.514,
+        eye: foldingLadder ? 2.514 : 2.342,
         tilt: -0.114,
         yaw: Math.PI,
         turn: -1.31,

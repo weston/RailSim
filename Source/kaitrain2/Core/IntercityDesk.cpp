@@ -74,14 +74,14 @@ void counter(Model& m,const Spec& s,const Trim& t){
 
 void chair(Model& m,const Spec& s,const Trim& t){
     const double y=meterOffset(s),z=s.loft()?-.785:-.935;
-    if(s.gse()){
+    if(s.gse() || s.vse()){
         // Above the panorama the driver sits on a low fixed cushion.
         // Keep the entire frame above the observation room ceiling.
         m.box(Seal,{-1.298,y,-.286},{.47,.519,.071});
         upholster(m,Fabric,{-1.277,y,-.229},{.236,.248,.042},{.038,.025,.021});
         m.beam(Fabric,{-1.453,y,-.207},{-1.548,y,.443},.465,.093);
         upholster(m,Fabric,{-1.552,y,.499},{.065,.17,.085},{.038,.042,.039});
-        m.box(Console,{-1.665,0,.152},{.069,2.972,1.092});
+        if(s.gse())m.box(Console,{-1.665,0,.152},{.069,2.972,1.092});
         return;
     }
     if(s.loft() || s.series==Mizukaze){

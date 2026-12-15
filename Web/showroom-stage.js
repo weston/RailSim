@@ -109,7 +109,7 @@ function wheelHatch(shell, inset, trash) {
 // A loop train can be inspected in any car. At the far end turn
 // around to keep the cab partition ahead of the viewer.
 function interiorTour(cars, body, code, head) {
-  if (cars[0].ladder) return panoramaTour(cars);
+  if (cars[0].gallery) return panoramaTour(cars);
   if (cars[0].lid) {
     return {
       title: 'Inside',
@@ -690,7 +690,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
     for (const item of signs) trash.add(item);
     for (const obj of nodes) obj.matrixAutoUpdate = false;
     batches.finish();
-    const hatch = cars[0].trucks && wheelHatch(coaches[0].body, inset, trash);
+    const hatch = cars[0].trucks || series === 'VSE' ? wheelHatch(coaches[0].body, inset, trash) : null;
     const jacket = cars[0].jacket && shape(merge(cars[0].jacket));
     if (jacket) {
       jacket.name = 'Cylinder jacket';
@@ -822,7 +822,11 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
         renderer.shadowMap.needsUpdate = true;
       }
       if (turn.length && seatsMoved) {
-        const poses = cars[0].comfort ? core.comfort(motion) : core.turnSeats(motion);
+        const poses = tour?.panorama
+          ? motion
+          : cars[0].comfort
+            ? core.comfort(motion)
+            : core.turnSeats(motion);
         for (const update of turn) update(poses);
         renderer.shadowMap.needsUpdate = true;
       }
@@ -905,7 +909,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
       const compact = 1 - T.MathUtils.smoothstep(h, 340, 605);
       // The exterior coating reflects the studio lights. Look straight
       // through it in both the driver and observation seats.
-      const throughGlass = inside || (ladders && touring);
+      const throughGlass = inside || (tour?.panorama && touring);
       const fromRear = throughGlass && cabAt(x) === rearCab;
       for (const pane of frontPanes) pane.visible = !throughGlass || fromRear;
       for (const pane of backPanes) pane.visible = !fromRear;
@@ -948,19 +952,21 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
         camera.position.set(x, z, side);
         camera.lookAt(x + Math.cos(azimuth), z + Math.tan(elevation), side - Math.sin(azimuth));
         const field =
-          lounge?.mode === 'front'
-            ? T.MathUtils.clamp(1.316 / camera.aspect, 0.642, 1.297)
-            : lounge?.mode === 'ladder'
-              ? T.MathUtils.clamp(0.961 / camera.aspect, 0.616, 1.167)
-              : room
-                ? T.MathUtils.clamp(1.129 / camera.aspect, 0.724 + compact * 0.193, 1.51)
-                : doorway
-                  ? T.MathUtils.clamp(0.496 / camera.aspect, 0.68 + 0.154 * compact, 1.28)
-                  : child
-                    ? T.MathUtils.clamp(0.809 / camera.aspect, 0.545 + compact * 0.154, 1.99)
-                    : meter
-                      ? T.MathUtils.clamp(0.53 / camera.aspect, 0.294, 1.285)
-                      : T.MathUtils.clamp(1.021 / camera.aspect, 0.514, 0.938);
+          lounge?.mode === 'cafe'
+            ? T.MathUtils.clamp(1.18 / camera.aspect, 0.808, 1.239)
+            : lounge?.mode === 'front'
+              ? T.MathUtils.clamp(1.316 / camera.aspect, 0.642, 1.297)
+              : lounge?.mode === 'ladder'
+                ? T.MathUtils.clamp(0.961 / camera.aspect, 0.616, 1.167)
+                : room
+                  ? T.MathUtils.clamp(1.129 / camera.aspect, 0.724 + compact * 0.193, 1.51)
+                  : doorway
+                    ? T.MathUtils.clamp(0.496 / camera.aspect, 0.68 + 0.154 * compact, 1.28)
+                    : child
+                      ? T.MathUtils.clamp(0.809 / camera.aspect, 0.545 + compact * 0.154, 1.99)
+                      : meter
+                        ? T.MathUtils.clamp(0.53 / camera.aspect, 0.294, 1.285)
+                        : T.MathUtils.clamp(1.021 / camera.aspect, 0.514, 0.938);
         camera.fov = T.MathUtils.radToDeg(2 * Math.atan((field + recess * 0.219) / zoom));
       } else if (inside) {
         // Look from a fixed seat rather than orbiting through the shell.
@@ -990,8 +996,8 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
         const fit = Math.max(span / camera.aspect, field) * (1 + 0.201 * compact - 0.121 * tall);
         camera.fov = T.MathUtils.radToDeg(2 * Math.atan(fit / (2 * zoom * radius)));
       }
-      cabins?.(room || (bins && touring) || (ladders && (inside || touring)), dark, camera.position);
-      if (ladders) rails.visible = bed.visible = floor.visible;
+      cabins?.(room || (bins && touring) || (tour?.panorama && (inside || touring)), dark, camera.position);
+      if (tour?.panorama) rails.visible = bed.visible = floor.visible;
       eyeRail.set(camera.position.x, -camera.position.z, camera.position.y);
       if (!join && detail.update(eyeRail, mobile)) renderer.shadowMap.needsUpdate = true;
       for (const lights of lamps)

@@ -65,14 +65,14 @@ Frame track(double s,const Corridor* line){
     const double half=line&&!line->bends.empty()?2.5:.1;
     return aligned(center(s,line),center(s+half,line)-center(s-half,line));
 }
-Frame carriage(double distance,int index,const Spec& spec,double offset,const Corridor* line) {
-    const int car=std::abs(index);
-    const double length=spec.length(car);
+Frame carriage(double distance,int car,const Spec& spec,double offset,const Corridor* line,bool reverse) {
+    // Measure in the direction of the consist, even for a passing train
+    // travelling towards us. Flipping a finished pose swaps the overhangs
+    // on asymmetric cars and separates shared pivots on curved track.
+    const double sign=reverse?-1.:1.;
+    const double length=spec.length(car),end=distance-sign*spec.carOffset(car);
     const double lead=spec.truckInset(car,false),tail=spec.truckInset(car,true);
-    const double bogie=(length-lead-tail)*.5;
-    const double m=distance-std::copysign(spec.carOffset(car),index)-length*.5;
-    const double mid=m+(tail-lead)*.5;
-    V front=center(mid+bogie,line),rear=center(mid-bogie,line);
+    V front=center(end-sign*lead,line),rear=center(end-sign*(length-tail),line);
     Frame frame=aligned((front+rear)*.5,front-rear);
     frame.origin=frame.point({length*.5+(lead-tail)*.5,0,0});
     frame.origin.y+=offset;

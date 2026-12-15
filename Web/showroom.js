@@ -74,6 +74,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       for (const hand of hands) hand.hidden = true;
     }
     if (tour) {
+      const cafe = tour.cafe ? action('cafe', 'Café', 'dining', 'Café') : '';
       const jump =
         tour.green >= 0
           ? action('level', 'Green Car', 'double', 'Green Car') +
@@ -91,7 +92,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         'beforeend',
         `<div class="rr-tours">${action('tour', tour.title, tour.icon, tour.title)}${tour.special ? action('special', 'Super Seat', 'coach', 'Super Seat') : ''}${tour.panorama ? action('panorama', 'Front row', 'coach', 'Front row') : ''}${jump}${
           tour.rollers ? action('blinds', 'Lower blinds', 'shade', '<span>Blinds</span>') : ''
-        }${joining ? action('join', 'Join trains', 'couple', 'Join') : ''}</div>`,
+        }${cafe}${joining ? action('join', 'Join trains', 'couple', 'Join') : ''}</div>`,
       );
       if (engine) {
         const controls = frame.querySelector('.rr-engine');
@@ -269,7 +270,8 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       const back = selection === 'rear';
       const loco = steam || model.code === 'Stars' || (freight && model.code !== 'M250');
       const reach = back ? stage.rearNose : nose;
-      const long = reach > 5.03 && !(back && loco);
+      // The VSE's raised driving position does not imply a long prow.
+      const long = reach > 5.03 && model.code !== 'VSE' && !(back && loco);
       const aim = long ? (steam ? 5.54 : reach * 0.456) : 3.156;
       return [
         back ? aim - length : -aim,
@@ -288,7 +290,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         frame.querySelector('.rr-caption h2').textContent = title;
       }
       if (tour?.panorama) {
-        moved = id === 'tour' && downstairs === 'ladder';
+        moved = id === 'tour' && downstairs === seats.id;
         if (!moved) motion = 0;
       }
       selection = id;
@@ -359,6 +361,15 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         if (seats) {
           const jump = command(seats.id);
           jump.hidden = (!touring && !seats.shortcut) || (seats.deckOnly && !aisle?.hasMotion);
+          if (tour.cafe) {
+            const stop = command('cafe');
+            const food = touring && (aisle.car === 2 || aisle.car === 7);
+            const title = food && aisle.car === 7 ? 'Tables' : 'Café';
+            stop.hidden = touring && !food;
+            jump.hidden = !touring || food;
+            stop.innerHTML = icon('dining') + title;
+            stop.setAttribute('aria-label', title);
+          }
           if (seats.shortcut && (!touring || !aisle.hasMotion)) {
             jump.removeAttribute('aria-pressed');
             jump.innerHTML = icon('coach') + seats.shortcut;
@@ -647,10 +658,13 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         const b = command('blinds');
         b.setAttribute('aria-pressed', lowered);
         b.setAttribute('aria-label', lowered ? 'Raise blinds' : 'Lower blinds');
+      } else if (id === 'cafe') {
+        view.x = stage.carCenter(selection === 'tour' && aisle.car === 7 ? 2 : 7);
+        preset('tour', 'cafe');
       } else if (id === 'panorama') {
         preset('tour', selection === 'tour' && aisle.mode === 'front' ? false : 'front');
-      } else if (id === 'ladder' && (selection !== 'tour' || aisle.mode !== 'ladder')) {
-        preset('tour', 'ladder');
+      } else if (tour?.panorama && id === seats.id && (selection !== 'tour' || aisle.mode !== id)) {
+        preset('tour', id);
       } else if (id === seats?.id) {
         if (seats.shortcut && (selection !== 'tour' || !aisle.hasMotion)) {
           if (seats.everyRow || !tour.path(stage.carAt(view.x)).hasMotion)

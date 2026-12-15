@@ -43,6 +43,12 @@ Mapzen. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Adminis
 
 kaitrain2 quantizes the heights, groups sea samples and estimates structure types for gameplay. Mapzen and the source agencies have no role in those estimates.
 
+## Odakyu 50000 VSE
+
+[Odakyu’s VSE history](https://www.odakyu.jp/thanks/vse/profile/) links to the [2005 Technical Guide](https://www.odakyu.jp/thanks/assets/vse/pdfjs/web/vse_technicalguide.pdf). Its diagrams give the 146.8 m length, 358 places, 11 trucks, driver and observation decks, doors, roof equipment and suspension. The game follows that original layout, including ten rows in car 2. The [Nippon Sharyo photographs](https://www.n-sharyo.co.jp/business/tetsudo/pages/oda50000.htm) show the inward-facing seating option, five-degree outward angle in the main cabin and domed ceiling. See also the [car profiles](https://railfile.jp/odakyu/series/50000/), [two truck designs](https://rail.hobidas.com/bogie/archives/014882.html), [observation and compartment seats](https://odekake.life/odakyu_50000_vse/) and [boarding arrangements](https://www.fuk-traveler.com/train-ride/express-romancecar-vse-inside/).
+
+Original geometry, lettering, upholstery and café fittings. The game fits the axles to the common rails. It models 762 mm and 860 mm wheels, the shared pivots and steering in the browser. Active tilt, individual traction motors and the real suspension controls are outside this model. The tea service, coffee counter and driving instruments are interpretations. The two shop views use the same in-game scenery as the GSE.
+
 ## Odakyu 70000 GSE
 
 [Odakyu’s GSE photographs](https://www.odakyu.jp/romancecar/features/line_up/70000/) and [seat plans](https://www.odakyu.jp/romancecar/features/line_up/70000/seat/) inform the stepped profile, continuous windows, four-seat rows and the two mobility spaces in car 4. [Nippon Sharyo](https://www.n-sharyo.co.jp/business/tetsudo/pages/oer70000.htm) and [Odakyu’s technical description](https://assets72651-jrmamaster.s3.ap-northeast-1.amazonaws.com/public/3784f1b56818633862f2c5a7889646a9/1666268523409_0001_RM2018-06-08.pdf) provide the vehicle dimensions, 983 mm pitch, 110 km/h running speed and cab access. [RailFile’s 70051 photographs](https://railfile.jp/odakyu/car/2019/10/70051.html) show the two sides. [Tetsudo Lab’s photos 24–29](https://tetsudoulab.com/odakyu-romanscar-gse-hakone/) show the ladder unfolding on the right.

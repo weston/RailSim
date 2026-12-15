@@ -21,7 +21,7 @@ struct Frame {
 };
 class Corridor;
 Frame track(double distance,const Corridor* line=nullptr);
-Frame carriage(double distance, int index, const Spec& spec,double offset=0,const Corridor* line=nullptr);
+Frame carriage(double distance,int index,const Spec& spec,double offset=0,const Corridor* line=nullptr,bool reverse=false);
 struct Controls {
     double forward=0,side=0;
     bool power=false, brake=false;

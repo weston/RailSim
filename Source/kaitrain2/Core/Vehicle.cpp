@@ -15,6 +15,7 @@
 #include "Seto.h"
 #include "Kansai.h"
 #include "Odakyu.h"
+#include "Vse.h"
 #include <algorithm>
 namespace rail {
 // A continuous panel with radiused seal and an actual glazed aperture.
@@ -1470,7 +1471,7 @@ Model saloonPanels(const Spec& spec,int car,Seating* seats){
 }
 Model buildCar(Spec spec,Car role,CarBuild options){
     const auto [animatedWiper,seats,separateChairs,trucks,collector,oneWay,doors,movingHandle,arm,
-                carIndex,separatePanels,animateJunior,noseDoors,cylinderCover,folds,sash,separateInterior]=options;
+                carIndex,separatePanels,animateJunior,noseDoors,cylinderCover,folds,sash,separateInterior,steerTrucks]=options;
     if(noseDoors)*noseDoors={};
     if(arm)arm->meshes.clear();
     if(seats)seats->clear();
@@ -1532,6 +1533,14 @@ Model buildCar(Spec spec,Car role,CarBuild options){
             freightCollector(m,spec.length()-6.081,false);
         }
         if(spec.series==Series::M250 && role!=Car::Coach)freightCollector(m,5.432,true);
+    }else if(spec.vse()){
+        const int car=driving?role==Car::Lead?0:9:carIndex;
+        if(driving)buildNose(m,spec,role==Car::Tail,animatedWiper && role==Car::Lead);
+        const auto cab=m.meshes.contains(Glazing)?m.meshes.at(Glazing).vertices.size():0;
+        vse::body(m,spec,car,doors,seats,separateChairs && seats);
+        saloonGlass(m,spec,cab);
+        if(driving)cockpit(m,spec,role==Car::Tail);
+        roofEquipment(m,spec,role,car==2 || car==7?3.573:spec.roof(),collector,arm,car);
     }else if(spec.gse()){
         const int car=driving?role==Car::Lead?0:6:carIndex;
         if(driving)buildNose(m,spec,role==Car::Tail,animatedWiper && role==Car::Lead);
@@ -1824,6 +1833,13 @@ Model buildCar(Spec spec,Car role,CarBuild options){
         for(size_t j=1;j<gear.size();j+=2){
             double a=gear[j-1].x,b=gear[j].x;
             truckFrame(trucks?*trucks:m,spec,role,(a+b)*.5,std::abs(a-b)*.5);
+        }
+    }else if(spec.vse()){
+        const int car=role==Car::Lead?0:role==Car::Tail?9:carIndex;
+        if(!steerTrucks)for(int pair=0;pair<(car?1:2);pair++){
+            const double x=vse::pivot(spec,car,pair);
+            const bool turn=role==Car::Tail && !trucks;
+            (trucks?*trucks:m).mount(vse::chassis(vse::truck(car,pair)),{{turn?-length-x:x,0.,0.}});
         }
     }else bogies(m,spec,trucks?*trucks:m,role,carIndex);
     auto reverse=[&](Model& part){

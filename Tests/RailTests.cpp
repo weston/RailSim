@@ -22,6 +22,7 @@ static void checkMesh(const Model& m){
 }
 #include "FleetTests.h"
 #include "CabTests.h"
+#include "VseTests.h"
 #include "CompanyTests.h"
 #include "SceneryTests.h"
 static void checkShortRides(){
@@ -35,7 +36,8 @@ static void checkShortRides(){
     for(int i=0;i<fleetSize;++i){
         auto s=ridePreset(Series(i));
         auto batch=preset(Series(i));
-        if(s.conventional() && !citySet(s) && !s.takasaki() && !ls01(s) && !s.seto() && !s.kansai() && !s.gse())assert(s==batch);
+        if(s.conventional() && !citySet(s) && !s.takasaki() && !ls01(s) && !s.seto() &&
+           !s.kansai() && !s.gse() && !s.vse())assert(s==batch);
         else {
             assert(s.cars>=6 && s.cars<=16 && s.cars>batch.cars);
             assert(estimate(s).capacity>estimate(batch).capacity);
@@ -256,7 +258,8 @@ static void checkGangways(){
                 // the inner lining nor the outside rubber may seal the aisle.
                 for(int side:{-1,1}){
                     assert(!through(side*s.halfWidth()*.965,2.19));
-                    assert(!through(side*s.halfWidth()*.851,h-.303));
+                    // The VSE's barrel vault curves lower at the shoulders.
+                    assert(!through(side*s.halfWidth()*.851,h-(s.vse()?.461:.303)));
                     assert(!through(side*.119,h-.127));
                     if(!s.locomotive() && !s.splitLevel())
                         assert(through(side*.291,2.17));
@@ -277,6 +280,7 @@ static void checkRideAlignment(){
     for(int s=0;s<=1280;s+=40)
         path.bends.push_back(float(std::abs(s-640)<500?.319*std::sin((s-640)*pi/500.):0));
     path.prepare();
+    checkArticulation(path);
     Corridor back=path;
     back.returning=true;
     back.prepare();
@@ -1070,6 +1074,7 @@ int main(){
     checkSunrise();
     checkRapit();
     checkGse();
+    checkVse();
     checkInstruments();
     checkCabSightlines();
     checkCorridor();

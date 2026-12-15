@@ -147,7 +147,10 @@ export function slidingDoors(cars, materials) {
     drives = [];
   let index = 0;
   const packed = cars.map((car, i) => {
-    const first = index + 1 + 4; // Body frame, four axles, then doors.
+    // The VSE has a shared bogie at each joint. The other saloons
+    // put their doors directly after four wheelsets.
+    const offset = car.doorPart ?? 4;
+    const first = index + 1 + offset;
     index += car.parts.length + 1;
     const n = car.folding
       ? car.folding.length * 2
@@ -163,7 +166,7 @@ export function slidingDoors(cars, materials) {
         drives.push(drive);
         // Keep cab door windows independent of the windscreen's
         // interior visibility and rain treatment.
-        parts[4 + j] = parts[4 + j].filter((p) => {
+        parts[offset + j] = parts[offset + j].filter((p) => {
           if ((!i || i === cars.length - 1) && materials[p.id].transparent) return true;
           body.push({ ...p, drive });
           return false;

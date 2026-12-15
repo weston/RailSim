@@ -269,6 +269,7 @@ function atlas(code, destination, cars, origin, rowLabels) {
   }
   // Small painted equipment identity below the window line.
   const rosters = {
+    VSE: ['50901', '50801', '50701', '50601', '50501', '50401', '50301', '50201', '50101', '50001'],
     GSE: ['70351', '70301', '70201', '70151', '70101', '70001', '70051'],
     Rapit: ['50706', '50206', '50606', '50106', '50006', '50506'],
     285: [
@@ -533,6 +534,10 @@ export function carriageSigns(parent, coaches, code, destination, disposables, o
       // Flat vestibule, clear of the upper berth and of the open leaf.
       mark(i === 0 ? 0.732 - coach.length : -0.732, 2.743, 0.898, 0.179, board);
       mark(first + (i === 0 ? -1 : 1) * (i === 1 ? 0.677 : 0.576), 2.688, 0.181, 0.181, tile(i));
+    } else if (code === 'VSE' && coaches.length === 10) {
+      const gap = i === 2 || i === 7 ? 2.878 : 2.47;
+      mark(first - sign * gap, 2.852, 0.861, 0.149, board);
+      mark(first - sign * (gap - 0.592), 2.852, 0.179, 0.179, tile(i));
     } else if (code === 'GSE' && coaches.length === 7) {
       mark(first - sign * (i === 0 || rear ? 3.702 : i === 3 ? 2.235 : 2.932), 3.228, 0.861, 0.161, board);
       mark(first - sign * 0.691, 3.293, 0.214, 0.214, tile(i));
