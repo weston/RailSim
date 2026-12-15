@@ -12,6 +12,8 @@ Tap **Train shop → 3D** on any of the [51 trains](Docs/Fleet.md#inspect-a-trai
 
 Try the [E956 ALFA-X](Docs/Fleet.md#two-ends-of-the-alfa-x). Its two noses have different shapes and lengths. Tap **Back → Cab** to look out over the longer nose.
 
+On [Doctor Yellow](Docs/Fleet.md#above-the-windows), tap **Roof** to find the two arms on car 2. Slide to car 3 and tap **Roof** again to see the little window where the crew watches the wires.
+
 Each new purchase takes you to the factory. Watch the train come together, drag the slider back to your favourite part, or tap **Skip**. Your train is saved before the cranes start moving. Devices with reduced motion enabled go straight to the ticket.
 
 Your station earns ¥1 a minute, including time away, up to ¥100 between completed rides. The limit applies only to station income. **Settings → Saved games** keeps copies and exports your progress. **Settings → Unlimited money** lets you try free trains and tracks while keeping your earned balance.
