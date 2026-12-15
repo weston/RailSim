@@ -362,7 +362,7 @@ void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,Openi
     }else{
         sheet(l.sill,1.27,1.95);sheet(l.line,1.95,2.038);sheet(l.windows,2.038,2.07);
     }
-    sheet(id==Series::Bullet100?Body:
+    sheet(id==Series::Bullet100 || firstHikari(spec)?Body:
         id==Series::E8 || id==Series::E3 || id==Series::E7 || id==Series::E6?Stripe:l.windows,3.21,3.32);
     if(id==Series::E233){
         m.box(Alloy,{x,y+sign*.006,3.28},{span,.024,.035});
@@ -462,11 +462,21 @@ void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,Openi
             // One wide opening per pair of rows. Single panes serve
             // the odd last row and the Green Car in J70.
             for(int i=0;i<layout->rows;){
-                int rows=layout->green?1:std::min(2,layout->rows-i);
+                const bool early=firstHikari(spec);
+                int rows=layout->green && !early?1:std::min(2,layout->rows-i);
                 double pitch=rows*layout->pitch;
                 double width=pitch-(rows==2?.376:layout->green?.48:.391);
                 const bool v9=grandHikariSet(spec);
-                window(m,-front-pitch*.5,y,width,2.64,v9?.749:.671,pitch,v9?Paint:Body,.57,.277);
+                if(early){
+                    // The wide panes of the original 0 Series span two
+                    // seat pitches even in the first-class coaches.
+                    width=std::min(pitch-.211,rows==1?.64:layout->green?1.87:1.46);
+                    double mid=-front-pitch*.5;
+                    window(m,mid,y,width,2.64,.736,pitch,Paint,.57,.286);
+                    window(m,mid,y-.059*sign,width,2.64,.736,pitch,Linen,.57,.286,true);
+                    m.box(Alloy,{mid,y-sign*.092,2.221},{pitch,.102,.025});
+                    m.box(Linen,{mid,y-sign*.059,3.265},{pitch,.008,.111});
+                }else window(m,-front-pitch*.5,y,width,2.64,v9?.749:.671,pitch,v9?Paint:Body,.57,.277);
                 front+=pitch;i+=rows;
             }
             return;
@@ -858,27 +868,40 @@ void saloonWall(Model* shell,const Spec& s,int car,int k,Seating* seats,bool dra
                   bool slide,Doors* leaves){
     const auto layout=rowPlan(s,car);
     const double start=(car==0 || car==s.cars-1)?s.nose():0.;
-    const double aft=s.length()-rearLanding;
-    const double first=start+2.23;
+    const bool early=firstHikari(s),buffet=buffetCar(s,car);
+    const double aft=buffet?buffetExit-rearDoorWidth/2:s.length()-rearLanding;
+    const double first=buffet?buffetDoor+.63:start+2.23;
     auto doorway=[&](double a,double b,int channel){
         if(shell)entryTrim(*shell,s,a,b,k);
         auto* leaf=slide?(leaves?&(*leaves)[channel]:nullptr):shell;
         if(leaf)sidePanel(*leaf,s,a,b,k,Opening::Entry);
     };
-    if(!layout.green)doorway(start+.97,first,0);
-    doorway(aft,aft+rearDoorWidth,layout.green?0:1);
+    if(!aftOnly(s,car))doorway(first-1.26,first,0);
+    if(!foreOnly(s,car))doorway(aft,aft+rearDoorWidth,aftOnly(s,car)?0:1);
     if(!shell)return;
     auto& m=*shell;
-    if(!layout.green)sidePanel(m,s,start,start+.97,k,Opening::Filler);
-    const double jamb=layout.green?0.:first;
+    if(buffet){
+        // A solid pantry opposite the Fuji-side counter windows.
+        if(k<0){
+            constexpr RowPlan counter{10,0,false,2.042,.826};
+            sidePanel(m,s,0,counter.start,k,Opening::Filler);
+            sidePanel(m,s,counter.start,counter.back(),k,Opening::Passenger,&counter);
+            sidePanel(m,s,counter.back(),first-1.26,k,Opening::Filler);
+        }else{
+            sidePanel(m,s,0,first-1.26,k,Opening::Filler);
+            buffetInterior(m);
+        }
+    }else if(!aftOnly(s,car))sidePanel(m,s,start,start+.97,k,Opening::Filler);
+    const double jamb=aftOnly(s,car)?0.:first;
+    const double end=foreOnly(s,car)?s.length():aft;
     sidePanel(m,s,jamb,layout.start,k,Opening::Filler);
     sidePanel(m,s,layout.start,layout.back(),k,Opening::Passenger,&layout);
-    sidePanel(m,s,layout.back(),aft,k,Opening::Filler);
-    sidePanel(m,s,aft+rearDoorWidth,s.length(),k,Opening::Filler);
+    sidePanel(m,s,layout.back(),end,k,Opening::Filler);
+    if(!foreOnly(s,car))sidePanel(m,s,aft+rearDoorWidth,s.length(),k,Opening::Filler);
     luggageRack(m,k,-(layout.start+layout.back())*.5,layout.back()-layout.start-.094,true);
     if(k>0){
         vestibule(m,-layout.start,-jamb,true,layout.green);
-        vestibule(m,-layout.back(),-aft,false,layout.green);
+        vestibule(m,-layout.back(),-end,false,layout.green);
     }
     // Reserve space beside the vestibule for the wheelchair bays.
     // Some driving cars also omit the last aisle seat by the cab.
@@ -890,11 +913,12 @@ void saloonWall(Model* shell,const Spec& s,int car,int k,Seating* seats,bool dra
             if(seats)seats->push_back({{x,k*y,1.805},0});
         };
         if(layout.green){
-            if(!last || k<0)place(.655);
+            if(!last || k<0 || !layout.omitted)place(.655);
             place(1.276);
             const double y=k*.967;
-            if(!last || k<0){
+            if(!last || k<0 || !layout.omitted){
                 m.box(Oak,{x,y,1.941},{.514,.093,.147});
+                if(early)continue;
                 m.box(Seal,{x+.263,y,1.935},{.014,.076,.094});
                 for(int port:{-1,1})m.box(Alloy,{x+.272,y+.018*port,1.945},{.009,.012,.043});
             }
@@ -902,6 +926,7 @@ void saloonWall(Model* shell,const Spec& s,int car,int k,Seating* seats,bool dra
             if(k<0 && !(last && layout.omitted))place(.31);
             if(!last || k>0 || layout.omitted<2)place(.825);
             place(1.34);
+            if(early)continue;
             // Reading light and recessed socket below the shared pane.
             m.box(Alloy,{x,k*1.271,3.131},{.251,.115,.018});
             m.box(Light,{x,k*1.271,3.12},{.163,.061,.009});
@@ -1159,6 +1184,7 @@ void bodyProfile(Model& m,const Spec& s,double L,double h,bool split){
                 m.box(Body,{-L-span/2,k*1.623,3.612+(gap-.292)*.5},{span,.054,gap-.292});
             }else m.box(f.roof,{-L-span/2,k*1.623,3.32+gap*.5},{span,.054,gap});
             if(s.conventional())m.box(f.skirt,{-L-span/2,k*1.621,1.095},{span,.056,.35});
+            if(firstHikari(s))m.box(Paint,{-L-span/2,k*1.649,h-.411},{span,.009,.058});
         }
     }
 }
@@ -1274,7 +1300,7 @@ Model commuterArm(const Spec& spec,int car){
 Model saloonPanels(const Spec& spec,int car,Seating* seats){
     Model m;
     if(seats)seats->clear();
-    if(!rowByCar(spec) || hikariDeck(spec,car) || car<1 || car>=spec.cars-1)return m;
+    if(!rowByCar(spec) || hikariDeck(spec,car) || buffetCar(spec,car) || car<1 || car>=spec.cars-1)return m;
     for(int k:{-1,1})saloonWall(&m,spec,car,k,seats,!seats,k>0,nullptr);
     saloonGlass(m,spec,0);
     return m;
@@ -1429,7 +1455,7 @@ Model buildCar(Spec spec,Car role,CarBuild options){
                 if(rowByCar(spec)){
                     const int car=role==Car::Lead?0:role==Car::Tail?spec.cars-1:carIndex;
                     const bool slide=doors && k==(role==Car::Tail?-1:1);
-                    const bool detached=role==Car::Coach && separatePanels;
+                    const bool detached=role==Car::Coach && separatePanels && !buffetCar(spec,car);
                     saloonWall(detached?nullptr:&m,spec,car,k,seats,!separateChairs||!seats,slide,doors);
                 }else if(citySet(spec)){
                     double start=L;
@@ -1603,6 +1629,7 @@ Model buildCar(Spec spec,Car role,CarBuild options){
         }
     };
     reverse(m);
+    if(arm)reverse(*arm);
     if(doors && !spec.locomotive())for(auto& group:*doors){
         saloonGlass(group,spec,0);
         sizeBody(group,spec);

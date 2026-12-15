@@ -24,6 +24,20 @@ const services = {
   E2: ['やまびこ', 'YAMABIKO', '#385faa'],
 };
 const local = ['普 通', 'LOCAL', '#318954'];
+const n1 = [
+  '21-1',
+  '26-1',
+  '25-9',
+  '26-209',
+  '35-9',
+  '26-210',
+  '15-5',
+  '16-1',
+  '35-2',
+  '26-10',
+  '25-2',
+  '22-1',
+];
 const e01 = [
   'クハE232-3001',
   'モハE232-3401',
@@ -214,7 +228,8 @@ function atlas(code, destination, cars, origin) {
         : grand
           ? v9[i]
           : code + '-' + String(i + 1).padStart(2, '0');
-    line(loop ? set47[i] : shonan ? e01[i] : number, x + 64, y + 21, 26, 116);
+    const identity = code === '0' && cars === n1.length ? n1[i] : number;
+    line(loop ? set47[i] : shonan ? e01[i] : identity, x + 64, y + 21, 26, 116);
   }
   const map = new T.CanvasTexture(c);
   map.colorSpace = T.SRGBColorSpace;

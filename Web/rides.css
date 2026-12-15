@@ -2356,11 +2356,14 @@
   gap: 7px;
   font-size: 15px;
 }
-#rr-exhibit .rr-tours [data-model='level'] {
+#rr-exhibit .rr-tours [hidden] {
+  display: none;
+}
+#rr-exhibit .rr-tours :is([data-model='level'], [data-model='meter']) {
   background: #0b6248;
   color: white;
 }
-#rr-exhibit .rr-tours [data-model='level']:hover {
+#rr-exhibit .rr-tours :is([data-model='level'], [data-model='meter']):hover {
   background: #117a58;
 }
 #rr-exhibit .in-tour [data-model='tour'] {

@@ -66,6 +66,16 @@ Look for **47** by the front windscreen. The train has 11 cars, including a conv
 
 The doors open in pairs. The displays follow the ticket, including the ride home. The [reference notes](../Art/SOURCES.md#yamanote-line) link to photos of the real train.
 
+### Coffee on the original Hikari
+
+| A seat by the window | A speedometer for passengers |
+|---|---|
+| ![The two red counters and thirteen stools on a 0 Series buffet car](Captures/Fleet/0-cafe.jpg) | ![The wall gauge at 210 km/h in car 5](Captures/Fleet/0-dial.jpg) |
+
+Try **Train shop → 0 Series → 3D → Café car**. Drag the slider along the counter, then tap **Test dial** and slide up to 210 km/h. **Counter** returns to the last stool. Tap **Outside**, **Back**, then **Café car** to find the second café in car 9. The shop runs a test speed independently of your saved trip.
+
+The 12-car model follows the [1964 layout and N1 roster](../Art/SOURCES.md#0-and-200-series). Look for broad windows shared by two rows, first class in cars 7 and 8, and a diamond pantograph even on the last cab. Each buffet car has 40 regular seats and 13 counter stools. Only the regular seats count toward the train's 987 tickets. The game keeps its standard body lengths and boarding clearances. It approximates the fit-out from a preserved car.
+
 ### A restaurant on the Grand Hikari
 
 | Four double-deckers in a 16-car train | Upstairs in car 8 |
@@ -206,7 +216,7 @@ These are original interpretations adapted to one fictional line. The names belo
 | 2 | [E7 Kagayaki](../Art/Fleet/E7.jpg) | Blue crown, copper pinstripes and ivory flanks | [JR East E7](https://www.jreast.co.jp/train/shinkan/e7.html) |
 | 3 | [N700S Nozomi](../Art/Fleet/N700S.jpg) | Wide bill, sculpted shoulders and twin navy lines | [N700S photo](https://commons.wikimedia.org/wiki/File:JR_Series-N700S-J30_Nozomi-4.jpg) |
 | 4 | [923 Doctor Yellow](../Art/Fleet/923.jpg) | Yellow inspection train with roof pods and fewer passenger windows | [923 photo](https://commons.wikimedia.org/wiki/File:Type923-T4.jpg) |
-| 5 | [0 Series Hikari](../Art/Fleet/0.jpg) | Domed coupling cover, twin lamps on each side, extra quarter panes and a swept roof fin | [0 Series photos](https://kanorail.com/TEC/0kei.htm) |
+| 5 | [0 Series Hikari](../Art/Fleet/0.jpg) | Domed coupling cover, six diamonds and two [café cars](#coffee-on-the-original-hikari) | [0 Series photos](https://kanorail.com/TEC/0kei.htm) |
 | 6 | [500 Series Kodama](../Art/Fleet/500.jpg) | Long silver taper, rounded sections and dark canopy | [500 Series photo](https://commons.wikimedia.org/wiki/File:JRW-500-nozomi.jpg) |
 | 7 | [E4 Max](../Art/Fleet/E4.jpg) | P20, raised lamp housings and two levels in every car | [E4 photo](https://commons.wikimedia.org/wiki/File:Series-E4-P20.jpg) |
 | 8 | [E235 Yamanote](../Art/Fleet/E235.jpg) | Set 47, 11 cars, [converted trailer](#spot-the-odd-car-on-the-yamanote) and green handgrips | [JR East E235](https://www.jreast.co.jp/train/local/e235.html) |

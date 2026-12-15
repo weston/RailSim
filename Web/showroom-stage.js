@@ -104,6 +104,30 @@ function wheelHatch(shell, inset, trash) {
 function interiorTour(cars, body, code) {
   const restaurant = cars.findIndex((c) => c.restaurant);
   const pitch = body + 0.55;
+  const counters = cars.flatMap((car, i) => (car.buffet ? [i] : []));
+  if (counters.length) {
+    return {
+      title: 'Café car',
+      icon: 'dining',
+      label: 'Move along the window counter',
+      unit: 'Stool',
+      count: 13,
+      meter: true,
+      path(selected) {
+        const car = counters.reduce((a, b) => (Math.abs(a - selected) <= Math.abs(b - selected) ? a : b));
+        return {
+          car,
+          start: -car * pitch - 10.378,
+          distance: 12 * 0.613,
+          eye: 2.622,
+          tilt: -0.163,
+          yaw: -0.141,
+          turn: -0.658,
+          meter: -car * pitch - 3.069,
+        };
+      },
+    };
+  }
   if (restaurant >= 0) {
     return {
       title: 'Dining car',
@@ -335,6 +359,7 @@ export function displayTrack(canvas, core, index, entry, route) {
     const glass = (coach) => coach.body.children.filter((m) => m.material?.name === 'Glass');
     const frontPanes = glass(coaches[0]);
     const backPanes = rearCab ? glass(coaches.at(-1)) : [];
+    const windows = materials.find((m) => m.name === 'Glass');
     const cabAt = (x) => (rearCab && x <= body - length ? rearCab : cab);
     renderer.localClippingEnabled = !!hatch;
     const eyeRail = new T.Vector3();
@@ -353,6 +378,7 @@ export function displayTrack(canvas, core, index, entry, route) {
       wheels,
       inside,
       touring,
+      meter,
       speed,
     }) {
       const w = canvas.clientWidth,
@@ -373,6 +399,7 @@ export function displayTrack(canvas, core, index, entry, route) {
         scene.fog.color.copy(scene.background);
       }
       if (ceiling) ceiling.intensity = touring ? (dark ? 1.98 : 0.64) : 0;
+      if (windows) windows.opacity = touring ? 0.266 : 0.71;
       const rear = inside && cabAt(x) === rearCab;
       if (lastSpeed !== speed || rear !== lastRear) {
         lastRear = rear;
@@ -430,9 +457,12 @@ export function displayTrack(canvas, core, index, entry, route) {
       for (const pane of backPanes) pane.visible = !rear;
       if (touring) {
         hatch?.(false, 0);
-        camera.position.set(x, z, 0);
-        camera.lookAt(x + Math.cos(azimuth), z + Math.tan(elevation), -Math.sin(azimuth));
-        const field = T.MathUtils.clamp(1.021 / camera.aspect, 0.514, 0.938);
+        const side = meter ? 1.013 : 0;
+        camera.position.set(x, z, side);
+        camera.lookAt(x + Math.cos(azimuth), z + Math.tan(elevation), side - Math.sin(azimuth));
+        const field = meter
+          ? T.MathUtils.clamp(0.53 / camera.aspect, 0.294, 1.285)
+          : T.MathUtils.clamp(1.021 / camera.aspect, 0.514, 0.938);
         camera.fov = T.MathUtils.radToDeg(2 * Math.atan(field / zoom));
       } else if (inside) {
         // Look from a fixed seat rather than orbiting through the shell.

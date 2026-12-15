@@ -750,6 +750,73 @@ static void checkInspectionCars(){
     }
 }
 
+static void checkFirstHikari(){
+    auto s=ridePreset(Series::Zero);
+    constexpr int places[]={75,100,100,110,40,110,64,68,40,100,100,80};
+    assert(firstHikari(s) && estimate(s).capacity==987 && bulletSeats(s)==987);
+    int entrances=0;
+    for(int i=0;i<12;i++){
+        const bool first=i==6 || i==7,cafe=i==4 || i==8;
+        const Car role=roleOf(s,i);
+        assert(first==greenCar(s,i) && cafe==buffetCar(s,i));
+        const auto layout=rowPlan(s,i);
+        Seating seats;
+        Doors doors;
+        auto fixed=buildCar(s,role,{.seats=&seats,.separateChairs=true,
+             .collector=false,.doors=&doors,.carIndex=i});
+        checkMesh(fixed);
+        assert(seats.size()==size_t(places[i]) && layout.places()==places[i]);
+        assert(layout.rows==places[i]/(first?4:5) && layout.omitted==0);
+        int glazed=0;
+        for(auto& v:fixed.meshes.at(Glazing).vertices)if(v.u<0.)glazed++;
+        const int gates=first?1:2;
+        assert(gates==doorGroups(s,role,i));
+        assert(glazed==((layout.rows+1)/2*2+(cafe?5:0)+gates)*16*4);
+        for(int j=0;j<gates;j++){
+            entrances++;
+            const double x=entryCenter(s,role,j,i);
+            if(cafe)assert(std::abs(x+(j?21.08:11.16))<.001);
+            if(first)assert(std::abs(x+1.6)<.001);
+            checkMesh(doors[j]);
+            for(auto& [id,mesh]:doors[j].meshes)
+                for(auto& v:mesh.vertices)assert(std::abs(v.x-x)<.671);
+            for(auto seat:seats)assert(std::abs(seat.position.x-x)>1.156);
+            const double direction=(role==Car::Tail)!=(j==1)?1.:-1.;
+            assert(direction*doorPosition(s,1.,j,role,i).x>1.34);
+        }
+        if(role==Car::Coach){
+            Doors leaves;
+            Seating anchors;
+            auto chassis=buildCar(s,role,{.seats=&anchors,.separateChairs=true,
+                .collector=false,.doors=&leaves,.carIndex=i,.separatePanels=true});
+            if(cafe){
+                assert(chassis.triangles()==fixed.triangles());
+                bool food=false,window=false;
+                for(const auto& v:chassis.meshes.at(Carmine).vertices){
+                    food|=v.y>.38 && std::abs(v.z-2.362)<.001;
+                    window|=v.y<-1.12 && std::abs(v.z-2.211)<.001;
+                }
+                assert(food && window);
+                assert(saloonPanels(s,i,nullptr).meshes.empty());
+            }else{
+                assert(anchors.empty());
+                auto panels=saloonPanels(s,i,&anchors);
+                assert(chassis.triangles()+panels.triangles()==fixed.triangles());
+            }
+            assert(anchors.size()==seats.size());
+            for(size_t j=0;j<seats.size();j++)assert((seats[j].position-anchors[j].position).norm()<.0001);
+        }
+    }
+    assert(entrances==22 && !firstHikari(preset(Series::Zero)));
+    checkMesh(buffetPointer());
+    assert(buffetSpeed(0).up.y>.7 && buffetSpeed(125/3.6).up.z>.999 && buffetSpeed(210/3.6).up.y<-.5);
+    assert((buffetSpeed(250/3.6).origin-buffetSpeed(300/3.6).origin).norm()<.0001);
+    Model arm;
+    auto tail=buildCar(s,Car::Tail,{.pantograph=&arm,.carIndex=11});
+    assert(tail.triangles()+arm.triangles()==buildCar(s,Car::Tail,{.carIndex=11}).triangles());
+    for(auto& v:arm.meshes.at(Seal).vertices)assert(v.x> -6 && v.x<0);
+}
+
 static void checkYamabiko(){
     auto s=ridePreset(Series::E2);
     constexpr int places[]={54,100,85,100,75,100,85,100,51,64};
@@ -964,6 +1031,7 @@ static void checkRoofGear(){
     checkShonan();
     checkYamanote();
     checkGrandHikari();
+    checkFirstHikari();
     checkYamabiko();
     checkInspectionCars();
     {
@@ -1001,7 +1069,7 @@ static void checkRoofGear(){
                 auto role=roleOf(s,car);
                 bool active=collectorOn(s,car);
                 if(active)live.insert(car+1);
-                if(count>2)assert(!active || role==Car::Coach);
+                if(count>2)assert(!active || role==Car::Coach || (firstHikari(s) && role==Car::Tail));
                 const double h=hasDecks(s,role,car)?std::max(4.35,s.roof()):s.roof();
                 Model roof;
                 roofEquipment(roof,s,role,h,active,nullptr,car);
@@ -1022,6 +1090,7 @@ static void checkRoofGear(){
             if((s.series==Series::N700S || s.series==Series::Bullet700) && count==16)
                 assert(live==std::set<int>({5,12}));
             if(s.series==Series::Doctor && count==7)assert(live==std::set<int>({2,6}));
+            if(firstHikari(s))assert(live==std::set<int>({2,4,6,8,10,12}));
             if((s.series==Series::E5 || s.series==Series::E956) && count==10)
                 assert(live==std::set<int>({3,7}));
         }

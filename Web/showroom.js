@@ -47,7 +47,12 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
     stage = displayTrack(canvas, core, models.indexOf(model), model, route);
     const { length, body, nose, steam, tour } = stage;
     if (tour) {
-      const jump = tour.green >= 0 ? action('level', 'Green Car', 'double', 'Green Car') : '';
+      const jump =
+        tour.green >= 0
+          ? action('level', 'Green Car', 'double', 'Green Car')
+          : tour.meter
+            ? action('meter', 'Test dial', 'pilot', 'Test dial')
+            : '';
       frame.insertAdjacentHTML(
         'beforeend',
         `<div class="rr-tours">${action('tour', tour.title, tour.icon, tour.title)}${jump}</div>`,
@@ -69,7 +74,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       if (!request && dialog.open) request = requestAnimationFrame(paint);
     }
     function turn(dx, dy) {
-      if (selection === 'cab' || selection === 'tour') {
+      if (selection === 'cab' || selection === 'tour' || selection === 'meter') {
         const scale = 1.72 / Math.min(canvas.clientWidth, canvas.clientHeight) / lens.target;
         const angle = view.azimuth + dx * scale;
         view.azimuth = selection === 'tour' ? angle : Math.max(-1.15, Math.min(1.15, angle));
@@ -102,12 +107,14 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         dark,
         wheels: selection === 'wheels',
         inside,
-        touring: selection === 'tour',
-        speed: inside ? speed : 0,
+        touring: selection === 'tour' || selection === 'meter',
+        meter: selection === 'meter',
+        speed: inside || selection === 'meter' || (selection === 'tour' && tour.meter) ? speed : 0,
       });
       if (spinning || door !== target || zoom !== lens.target) invalidate();
     }
     function position(selection, downstairs) {
+      if (selection === 'meter') return [aisle.meter, 2.755, 0, -0.015, 0, 9];
       if (selection === 'tour') {
         aisle = tour.path(stage.carAt(view.x), downstairs);
         return [aisle.start, aisle.eye, aisle.yaw, aisle.tilt, 0, 12];
@@ -160,17 +167,25 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         const key = b.dataset.model;
         b.setAttribute('aria-pressed', key === 'wheels' ? spinning : key === 'door' ? open : key === id);
       }
-      const inside = id === 'cab';
+      const meter = id === 'meter';
+      const inside = id === 'cab' || meter;
       const touring = id === 'tour';
-      frame.classList.toggle('in-tour', touring);
+      frame.classList.toggle('in-tour', touring || meter);
       cursor.parentElement.style.setProperty(
         '--cars',
         touring ? (aisle.count ?? tour.count) : model.rideCars,
       );
       if (tour) {
         const b = command('tour');
-        b.innerHTML = touring ? icon('orbit') + 'Outside' : icon(tour.icon) + tour.title;
-        b.setAttribute('aria-label', touring ? 'Outside' : tour.title);
+        b.innerHTML = touring || meter ? icon('orbit') + 'Outside' : icon(tour.icon) + tour.title;
+        b.setAttribute('aria-label', touring || meter ? 'Outside' : tour.title);
+        if (tour.meter) {
+          const jump = command('meter');
+          const title = meter ? 'Counter' : 'Test dial';
+          jump.hidden = !touring && !meter;
+          jump.innerHTML = icon(meter ? 'dining' : 'pilot') + title;
+          jump.setAttribute('aria-label', title);
+        }
         if (tour.green >= 0) {
           const onDeck = touring && aisle.title;
           const title = onDeck ? (downstairs ? 'Upstairs' : 'Downstairs') : 'Green Car';
@@ -199,7 +214,9 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         updateTour();
       } else if (inside) {
         const seat = view.x <= body - length ? 'Rear cab' : 'Cab';
-        frame.querySelector('.rr-caption span').textContent = seat + ' · ' + model.speed + ' km/h';
+        frame.querySelector('.rr-caption span').textContent = meter
+          ? tour.title + ' · Car ' + (aisle.car + 1)
+          : seat + ' · ' + model.speed + ' km/h';
         updateSpeed();
       } else updateCar();
       invalidate();
@@ -221,6 +238,14 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
     function updateTour() {
       const t = cursor.valueAsNumber / 1000;
       view.x = aisle.start + t * aisle.distance;
+      // Turn gently toward the gauge at the last stool. Keep any
+      // additional angle the player chose by dragging the picture.
+      if (aisle.turn) {
+        const a = Math.max(0, 4 * t - 3);
+        const turn = a * a * (3 - 2 * a) * aisle.turn;
+        view.azimuth += turn - (aisle.turned ?? 0);
+        aisle.turned = turn;
+      }
       const count = aisle.count ?? tour.count;
       const row = Math.min(count - 1, Math.floor(count * t));
       cursor.parentElement.style.setProperty('--car', row);
@@ -232,7 +257,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         invalidate();
         return;
       }
-      if (selection === 'cab') {
+      if (selection === 'cab' || selection === 'meter') {
         updateSpeed();
         invalidate();
         return;
@@ -254,6 +279,10 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         frame.classList.toggle('is-dark', dark);
         command('light').setAttribute('aria-pressed', dark);
         command('light').innerHTML = icon(dark ? 'sun' : 'moon');
+      } else if (id === 'meter' && selection === 'meter') {
+        preset('tour');
+        cursor.value = 1000;
+        updateTour();
       } else if (id === 'level') {
         const car = stage.carAt(view.x);
         const inGreenCar = car === tour.green || car === tour.green + 1;
@@ -264,7 +293,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         cursor.value = row;
         updateTour();
       } else if (id === 'in' || id === 'out') lens.adjust(id === 'in' ? 'Equal' : 'Minus');
-      else preset(id === 'tour' && selection === 'tour' ? 'side' : id);
+      else preset(id === 'tour' && (selection === 'tour' || selection === 'meter') ? 'side' : id);
       invalidate();
     }
     frame.onclick = (e) => {

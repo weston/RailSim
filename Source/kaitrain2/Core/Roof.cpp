@@ -11,6 +11,8 @@ bool collectorOn(const Spec& s,int i){
     // For two-car models the flat patch behind the leading cab is long
     // enough for the entire rig. Other trains use the intermediate roofs.
     if(s.cars==2)return i==0;
+    // Type 22 at the Tokyo end carried its own PS200 diamond.
+    if(firstHikari(s))return i%2==1;
     if(i==0 || i==s.cars-1)return false;
     if((s.series==Series::E5 || s.series==Series::E956) && s.cars==10)return i==2 || i==6;
     if(yamabiko(s))return i==3 || i==5;
@@ -343,7 +345,8 @@ void roofEquipment(Model& m,const Spec& s,Car role,double h,bool collector,Model
         return;
     }
     const bool coach=role==Car::Coach;
-    const bool active=overhead(s) && collector && (coach || (role==Car::Lead && s.cars==2));
+    const bool active=overhead(s) && collector &&
+                      (coach || (role==Car::Lead && s.cars==2) || (role==Car::Tail && firstHikari(s)));
     const double edge=coach?.287:s.nose()+.357;
     if(s.series==Series::Doctor){
         if(!coach && !active)inspectionHatches(m,s);

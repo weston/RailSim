@@ -409,15 +409,16 @@ val formation(const Spec& s,Assembly& train,Stage stage){
     auto cars=val::array();
     struct Shell {val plain=val::undefined(),powered=val::undefined();};
     Shell benches,boxes;
-    std::map<int,val> deckCars;
+    std::map<int,val> specials;
     std::map<std::tuple<Part,double,WheelCentre>,val> wheelsets;
     for (int i=0;i<s.cars;++i) {
         Car role=roleOf(s,i);
         const bool collector=collectorOn(s,i);
         const bool vDeck=hikariDeck(s,i);
-        const bool unique=vDeck || offsetTrailer(s,i) || shonanGreen(s,i);
-        if(vDeck && deckCars.contains(cabinKey(s,i))){
-            cars.set(i,deckCars.at(cabinKey(s,i)));
+        const bool dedicated=vDeck || buffetCar(s,i);
+        const bool unique=dedicated || offsetTrailer(s,i) || shonanGreen(s,i);
+        if(dedicated && specials.contains(cabinKey(s,i))){
+            cars.set(i,specials.at(cabinKey(s,i)));
             continue;
         }
         auto& [plain,powered]=shonanBoxes(s,i)?boxes:benches;
@@ -457,8 +458,10 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         auto body=buildCar(s,role,{.animatedWiper=!shop,.seats=shop?nullptr:&seats,.separateChairs=chairs,
                                     .trucks=splitTrucks?&trucks:nullptr,.collector=sharedCoach || collector,
                                     .oneWay=oneWay,.doors=&doors,.movingHandle=true,
-                                    .pantograph=sharedCoach?&arm:nullptr,.carIndex=i,.separatePanels=true});
+                                    .pantograph=sharedCoach || (firstHikari(s) && collector)?&arm:nullptr,
+                                    .carIndex=i,.separatePanels=true});
         for(int j=0;j<doorGroups(s,role,i);j++)moving.set(index++,mesh(doors[j],true));
+        if(buffetCar(s,i))moving.set(index++,mesh(buffetPointer(),true));
         if (drivingCab(s,role,oneWay)){
             for(int j=0;j<controllerCount(s,role);j++)
                 moving.set(index++,mesh(masterHandle(s,j),true));
@@ -483,6 +486,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             item.set("upperWindows",hasDecks(s,role,i) || s.series==Series::Sunrise);
             if(vDeck)item.set("aftOnly",true);
             if(diningCar(s,i))item.set("restaurant",true);
+            if(buffetCar(s,i))item.set("buffet",true);
         }
         if(i==0&&s.steam())item.set("driverRadius",steamLayout(s.series).radius);
         if(splitTrucks){
@@ -522,15 +526,15 @@ val formation(const Spec& s,Assembly& train,Stage stage){
                 powered.set("pantograph",mesh(arm,true));
             }else powered=plain;
             item=coach;
-        }
-        if(vDeck)deckCars.emplace(cabinKey(s,i),item);
+        }else if(!arm.meshes.empty())item.set("pantograph",mesh(arm,true));
+        if(dedicated)specials.emplace(cabinKey(s,i),item);
         cars.set(i,item);
     }
     if(rowByCar(s)){
         // A roof collector does not change the underlying saloon.
         std::map<int,val> cabins;
         for(int i=1;i+1<s.cars;i++){
-            if(hikariDeck(s,i))continue;
+            if(hikariDeck(s,i) || buffetCar(s,i))continue;
             const auto key=cabinKey(s,i);
             if(!cabins.contains(key)){
                 auto& places=train.places(s,i);
@@ -540,16 +544,17 @@ val formation(const Spec& s,Assembly& train,Stage stage){
                 cabins.emplace(key,cabin);
             }
             auto car=val::global("Object").call<val>("assign",val::object(),cars[i],cabins.at(key));
-            if(greenCar(s,i)){
-                // There is no front door in car 9. Keep the shared
-                // axle meshes and the last leaf in their original order.
+            if(aftOnly(s,i) || foreOnly(s,i)){
+                // Keep the shared axles and the correct leaf. N1's
+                // first class loads at the opposite end to J70's.
+                const int gate=aftOnly(s,i)?1:0;
                 const auto parts=car["parts"];
                 const int axles=int(train.gear[int(Car::Coach)].size());
                 auto moving=parts.call<val>("slice",0,axles);
-                moving.set(axles,parts[axles+1]);
+                moving.set(axles,parts[axles+gate]);
                 car.set("parts",moving);
-                car.set("singleDoors",car["singleDoors"].call<val>("slice",1));
-                car.set("aftOnly",true);
+                car.set("singleDoors",car["singleDoors"].call<val>("slice",gate,gate+1));
+                if(gate)car.set("aftOnly",true);
             }
             cars.set(i,car);
         }
@@ -578,6 +583,7 @@ void movingFrames(Assembly& train,const Spec& s,int i,const Motion& run,bool one
     auto role=roleOf(s,i);
     for (auto& part:train.gear[int(role)]) train.frame(part.pose(run.position));
     for(int j=0;j<doorGroups(s,role,i);j++)train.frame({doorPosition(s,run.door,j,role,i)});
+    if(buffetCar(s,i))train.frame(buffetSpeed(run.speed));
     if (!drivingCab(s,role,oneWay)) return;
     for(int j=0;j<controllerCount(s,role);j++)train.frame(handleFrame(s,run,i!=0,j));
     V dial=pointerPosition(s,run.speed,i!=0);

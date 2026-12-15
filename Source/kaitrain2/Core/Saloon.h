@@ -26,17 +26,23 @@ inline bool standbyArm(const Spec& s,int car){
     if(shonan(s))return car==6;
     return s.suburban() && (!yamanote(s) || car==5);
 }
-// Full-length J70 and V9 formations. The shorter workshop consists use
+// Full-length N1, J70 and V9 formations. The shorter workshop consists use
 // their original saloon and door layout, including in existing saves.
 inline bool yamabiko(const Spec& s){return s.series==Series::E2 && s.cars==10;}
+inline bool firstHikari(const Spec& s){return s.series==Series::Zero && s.cars==12;}
+inline bool buffetCar(const Spec& s,int car){return firstHikari(s) && (car==4 || car==8);}
+// On a type 35, the two entrances flank the forty-seat saloon.
+// The first is in the middle of the car, next to the buffet.
+inline constexpr double buffetDoor=11.16,buffetExit=21.08;
 inline bool grandHikariSet(const Spec& s){return s.series==Series::Bullet100 && s.cars==16;}
-inline bool rowByCar(const Spec& s){return yamabiko(s) || grandHikariSet(s);}
+inline bool rowByCar(const Spec& s){return yamabiko(s) || grandHikariSet(s) || firstHikari(s);}
 inline bool hikariDeck(const Spec& s,int car){return grandHikariSet(s) && car>=6 && car<=9;}
 inline bool diningCar(const Spec& s,int car){return grandHikariSet(s) && car==7;}
 // Car 10 loses a row on each deck to the conductor's compartment.
 inline int hikariRows(int car){return car==7?0:car==9?9:10;}
-inline bool greenCar(const Spec& s,int car){return yamabiko(s) && car==8;}
-inline bool aftOnly(const Spec& s,int car){return greenCar(s,car) || hikariDeck(s,car);}
+inline bool foreOnly(const Spec& s,int car){return firstHikari(s) && (car==6 || car==7);}
+inline bool aftOnly(const Spec& s,int car){return (yamabiko(s) && car==8) || hikariDeck(s,car);}
+inline bool greenCar(const Spec& s,int car){return (yamabiko(s) && car==8) || foreOnly(s,car);}
 struct RowPlan {
     int rows,omitted;
     bool green;
@@ -45,20 +51,22 @@ struct RowPlan {
     int places()const{return rows*(green?4:5)-omitted;}
 };
 inline RowPlan rowPlan(const Spec& s,int car){
+    constexpr int n1[]={15,20,20,22,8,22,16,17,8,20,20,16};
     constexpr int j70[]={11,20,17,20,15,20,17,20,13,13};
     constexpr int v9[]={13,20,18,20,16,20,0,0,0,0,15,20,18,20,18,13};
-    const bool hikari=grandHikariSet(s);
+    const bool hikari=grandHikariSet(s),early=firstHikari(s);
     const bool green=greenCar(s,car),end=car==0 || car==s.cars-1;
     const double nose=end?s.nose():0.;
     // Keep the platform door and a clear gangway on our equal-length
     // car bodies. Tighten the spacing at the cabs if necessary.
-    const double front=nose+(green?1.29:2.23);
-    const double room=s.length()-rearLanding-front;
-    const int count=hikari?v9[std::clamp(car,0,15)]:j70[std::clamp(car,0,9)];
+    if(buffetCar(s,car))return {8,0,false,(buffetDoor+buffetExit-8*.94)/2,.94};
+    const double front=nose+(aftOnly(s,car)?1.29:2.23);
+    const double room=s.length()-(foreOnly(s,car)?.78:rearLanding)-front;
+    const int count=early?n1[std::clamp(car,0,11)]:hikari?v9[std::clamp(car,0,15)]:j70[std::clamp(car,0,9)];
     const int rows=std::max(1,std::min(count,int((room-.28)/.879)));
-    const double pitch=std::min(green?1.16:hikari?1.04:.98,(room-.28)/rows);
+    const double pitch=std::min(green?1.16:early?.94:hikari?1.04:.98,(room-.28)/rows);
     const double margin=room-rows*pitch;
-    const int omitted=hikari?(car==10?2:0):int(green || end);
+    const int omitted=early?0:hikari?(car==10?2:0):int(green || end);
     return {rows,omitted,green,front+std::min(margin*.5,.641),pitch};
 }
 // Shared coach buffers use positive keys for single-deck window
@@ -66,7 +74,9 @@ inline RowPlan rowPlan(const Spec& s,int car){
 // their own floors, glazing, platform doors and upholstery.
 inline int cabinKey(const Spec& s,int car){
     if(hikariDeck(s,car))return -1-hikariRows(car);
-    return rowPlan(s,car).rows;
+    if(buffetCar(s,car))return -35;
+    const auto plan=rowPlan(s,car);
+    return plan.rows+(plan.green?100:0);
 }
 inline Saloon saloon(const Spec& s,double nose){
     double back=s.length()-(s.conventional()?rearLanding:.2);

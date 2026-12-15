@@ -44,9 +44,10 @@ export async function rideSpeeds(page, engine) {
     // local trains can have two cranks or a crank paired with a stick.
     const split = (m) => m.family !== 1 && !oneHandle.has(m.code);
     const twinEntrances = (m) =>
-      m.family !== 0 || ['E1', 'E4', 'E2', 'N700S', '100', '300', '700'].includes(m.code);
+      m.family !== 0 || ['E1', 'E4', 'E2', 'N700S', '0', '100', '300', '700'].includes(m.code);
     const deck = (m, i) => m.code === '100' && i >= 6 && i <= 9;
     const aftOnly = (m, i) => (m.code === 'E2' && i === 8) || deck(m, i);
+    const foreOnly = (m, i) => m.code === '0' && (i === 6 || i === 7);
     const powerAxis = (m) => (['103', '201', 'KiHa40', 'DD51'].includes(m.code) ? 1 : 8);
     const brakeAxis = (m) => (m.family === 0 ? 4 : ['103', '201', '205', 'KiHa40'].includes(m.code) ? 1 : 8);
     const desk = {
@@ -189,11 +190,12 @@ export async function rideSpeeds(page, engine) {
         throw Error('Wrong formation ' + m.code);
       const testSet = m.code === 'E956' || m.code === '923';
       const yamabiko = m.code === 'E2';
+      const n1 = m.code === '0';
       const hikari = m.code === '100';
       const yamanote = m.code === 'E235';
       const shonan = m.code === 'E233';
       if (
-        (!testSet && !yamabiko && !hikari && new Set(cars).size > (yamanote ? 6 : shonan ? 9 : 4)) ||
+        (!testSet && !yamabiko && !hikari && !n1 && new Set(cars).size > (yamanote ? 6 : shonan ? 9 : 4)) ||
         cars[0] === cars.at(-1)
       )
         throw Error('Coach templates were lost ' + m.code);
@@ -233,8 +235,10 @@ export async function rideSpeeds(page, engine) {
         middle.some(
           (car, i) =>
             !deck(m, i + 1) &&
+            !(n1 && (i === 3 || i === 7)) &&
             !(yamanote && i === 8) &&
-            (car.body !== middle[0].body || (!aftOnly(m, i + 1) && car.parts !== middle[0].parts)),
+            (car.body !== middle[0].body ||
+              (!aftOnly(m, i + 1) && !foreOnly(m, i + 1) && car.parts !== middle[0].parts)),
         )
       )
         throw Error('Duplicated intermediate car geometry on ' + m.code);
@@ -280,6 +284,19 @@ export async function rideSpeeds(page, engine) {
           )
         )
           throw Error('Incorrect Grand Hikari car order or template reuse');
+      } else if (n1) {
+        const panes = middle.filter((c) => !c.buffet).map((c) => c.windows);
+        if (
+          new Set(middle.map((c) => c.body)).size !== 2 ||
+          cars[4] !== cars[8] ||
+          cars.some((c, i) => !!c.buffet !== (i === 4 || i === 8)) ||
+          cars[4].singleDoors.join(',') !== '-11.16,-21.08' ||
+          cars[6].parts.at(-1) !== cars[1].parts[4] ||
+          cars[7].singleDoors.join(',') !== '-1.6' ||
+          panes.some((p) => !p?.length) ||
+          new Set(panes).size !== 4
+        )
+          throw Error('N1 lost a shared coach, first-class entrance or buffet');
       } else if (yamabiko) {
         const windows = middle.map((c) => c.windows);
         if (
@@ -314,7 +331,7 @@ export async function rideSpeeds(page, engine) {
         E233: '3,7,9',
         E235: '3,6,9',
         OM400: '',
-        0: '2,4,6,8,10',
+        0: '2,4,6,8,10,12',
       }[m.code];
       if (expectedArms !== undefined && arms.join(',') !== expectedArms)
         throw Error('Wrong cars fitted with pantographs on ' + m.code);
@@ -606,6 +623,19 @@ export async function rideSpeeds(page, engine) {
             throw Error('Shinkansen power and brake controls are on the wrong side');
         }
       }
+      if (expected.code === '0') {
+        let start = 0;
+        for (const [i, car] of display.cars.entries()) {
+          start += (1 + car.parts.length) * 16;
+          if (i !== 4 && i !== 8) continue;
+          // Both wall gauges move from zero toward 210 km/h, including
+          // the copy in the second buffet on the same shared mesh.
+          const dial = start - 16;
+          if (!car.buffet || base[dial + 9] < 0.7 || gauge[dial + 9] > -0.5)
+            throw Error('Stuck wall gauge in café car ' + (i + 1));
+          pointers.add(dial);
+        }
+      }
       const seat = display.cab;
       if (
         !(
@@ -676,7 +706,7 @@ export async function rideSpeeds(page, engine) {
         for (const [j, car] of display.cars.entries()) {
           const rear = j === display.cars.length - 1;
           const aft = aftOnly(expected, j);
-          const two = !aft && twinEntrances(expected);
+          const two = !aft && !foreOnly(expected, j) && twinEntrances(expected);
           if (car.singleDoors.length !== (two ? 2 : 1)) throw Error('Missing entry on ' + expected.code);
           for (const [i, d] of car.singleDoors.entries()) {
             const index = start + (5 + i) * 16 + 12;
@@ -722,6 +752,14 @@ export async function rideSpeeds(page, engine) {
         if (cars.some((c) => c.parts.length < 4 || c.parts.slice(0, 4).some((p) => p !== axle)))
           throw Error('Wheelset template lost on ' + m.code);
         const places = cars.reduce((sum, c) => sum + (c.seats?.length ?? 0) / 4, 0);
+        if (n1) {
+          const counts = cars.map((c) => c.seats.length / 4);
+          if (places !== 987 || counts.join(',') !== '75,100,100,110,40,110,64,68,40,100,100,80')
+            throw Error('Missing N1 rows or swivel seats sold as tickets');
+          for (const [i, n] of counts.entries()) {
+            if (!core.sit(i, n - 1) || core.sit(i, n)) throw Error('N1 seat count at car ' + (i + 1));
+          }
+        }
         if (hikari) {
           const counts = cars.map((c) => (c.seats?.length ?? 0) / 4);
           if (places !== 1285 || counts.join(',') !== '65,100,90,100,80,100,80,0,80,72,73,100,90,100,90,65')

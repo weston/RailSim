@@ -155,6 +155,12 @@ static SCNMaterial* surface(Surface s,const Spec& paint) {
                 SCNNode* panel=[self node:doors[j]];
                 panel.name=@"Door";[car addChildNode:panel];
             }
+            if(buffetCar(s,i)){
+                SCNNode* dial=[self node:buffetPointer()];
+                dial.name=@"BuffetDial";
+                dial.simdTransform=frameMatrix(buffetSpeed(0));
+                [car addChildNode:dial];
+            }
             for(auto& piece:train->gear[i]){
                 SCNNode* wheel;
                 if(piece.kind==Part::Axle && piece.radius==.43)
@@ -211,6 +217,8 @@ static SCNMaterial* surface(Surface s,const Spec& paint) {
                 part.simdTransform=frameMatrix(handleFrame(train->spec,run,index!=0));
             if([part.name isEqual:@"BrakeHandle"])
                 part.simdTransform=frameMatrix(handleFrame(train->spec,run,index!=0,1));
+            if([part.name isEqual:@"BuffetDial"])
+                part.simdTransform=frameMatrix(buffetSpeed(run.speed));
             if([part.name isEqual:@"Glass"])part.hidden=index==inside;
         }
     }

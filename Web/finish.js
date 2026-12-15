@@ -225,6 +225,9 @@ export function rollingStock(renderer, scene) {
             outgoingLight+=temp*glow*shade*(.156+.55*ceiling);
             diffuseColor.a-=glow*.353;
           }
+          // In the shop, a visitor standing inside sees the studio
+          // through the panes with much less exterior reflection.
+          if(vPane.x<0.) diffuseColor.a*=opacity/.71;
         `
             : `
           float lines=.54+.39*sin(vRail.x*.92)+.067*sin(vRail.x*31.14);
