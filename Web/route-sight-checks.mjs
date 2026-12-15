@@ -67,6 +67,12 @@ async function inspect({ train, id, reverse, percent, keys, capture }) {
     vineWalk: (type, paint) => type === 'box' && paint.isColor,
     cave: (type, paint) => type === 'box' && [0xc1dfe5, 0xf1fcff, 0x9ec7d9].includes(paint),
     falls: (type, paint) => type === 'box' && (paint & 255) > 160,
+    // Keep the wooded shore behind the torii and the rocky islands
+    // under the village and lighthouse while measuring the buildings.
+    greatGate: (type, paint) => type === 'box' || (type === 'drum' && paint.isColor),
+    iwakuro: (type, paint) =>
+      type === 'box' && (paint.isColor || [0xf4f1e5, 0xe1c594, 0x3b4854, 0xab5534, 0x674f3e].includes(paint)),
+    nabeshima: (_, paint) => paint.isColor || [0xf4f1e5, 0x3b4854, 0x98aaa3].includes(paint),
     akashi: (_, paint) => paint === 0x72849b || paint === 0x6e7f92 || paint === 0x8597af,
     // Keep the trains, wharf, island and yard in place while checking
     // the transfer gantry, suspension bridge and red slipway steelwork.
