@@ -263,6 +263,10 @@ Follow the [windscreen through the Tama crossing, Seto Ohashi and the Kofu tunne
 
 Watch the cars on the Tokyo side of the Chiba canal from Outside. They used to vanish a block at a time when the train crossed an invisible boundary. The [traffic renderer](../Web/life.js) now follows each car individually out to the haze. The near and distant models share their vertices and paint. Beyond 190 m the wheels keep their tyres and lose the small metal fittings. The test matches each car ahead of the viewer within two millimetres on either side of the boundary.
 
+From the LSE on the way back from Chiba, watch the [freight yard through the right window](Captures/Track/Chiba-Freight.webp). The red container was 25 m from the cab. On the [first pass](https://github.com/weston/kaitrain2/commit/0cf91e2f0441bf7477f7d445b0b11a7904ecd1be), two lids competed for the same pixels. The [corrugated mesh](../Web/wayside-land.js) now supplies the walls and the steel plates close both ends. That also removes 96 triangles from every detailed container. The [test](../Web/route-water-checks.mjs) looks down at the lid and up at the base. It found two hits at the same height on the old model and one after the change.
+
+Each column shows the same 0.4 mm movement on a 2,080 m ticket at 1,280 m from Chiba. I counted 111 changing pixels in the outlined 12 × 12 square before the [repair](https://github.com/weston/kaitrain2/commit/f8b8e33cdd440f9c06c280c5fd73319d71cd5996) and zero afterwards. The busiest square anywhere in the new frame had four. Both runs used Chromium at 1,056 × 594, in daylight with the HUD hidden.
+
 The same check caught a flash across Lake Hamana on the longer Tokyo → Nagoya ticket. The high windows at the paper works now sit between the wall panels, including at the ends of the sheds. At Tsuruga the gallery beam extends beyond the workshop glazing. At the Yodo the service walkway overlaps the end of the iron bridge. You can see both ends from Outside. The quick test now covers both station throats and the transitions between open line, bridge and tunnel on the actual ticket.
 
 The [coach renderer](../Web/coach.js) reuses the fixed paint finishes of the passing services. The game releases their geometry when the ride ends. The streaming test boards Tokyo → Yokohama three times, alternating with the Chiba line. On the final two visits it checks that the paint shaders have the same IDs and the same number of materials using them.
@@ -351,11 +355,11 @@ BROWSER=webkit DEVICE=phone FLEET_ARRIVALS=1 ALL_ROUTES=1 node Web/route-stream-
 BEFORE_BUILD="$BEFORE_BUILD" OUT=Docs/Captures/Track node Web/route-reflection-checks.mjs
 BEFORE_BUILD="$BEFORE_BUILD" OUT=Docs/Captures/Track node Web/route-flight-checks.mjs
 DEVICE=phone BROWSER=webkit node Web/route-flight-checks.mjs
-for train in E233 E5 H5 N700S Kamome Chuo; do
+for train in E233 E5 H5 N700S Kamome Chuo GSE VSE; do
   TRAIN="$train" APPROACH=1 OUT="BuildLocal/sights/$train-desktop" node Web/route-sight-checks.mjs
   TRAIN="$train" APPROACH=1 DEVICE=phone BROWSER=webkit OUT="BuildLocal/sights/$train-phone" node Web/route-sight-checks.mjs
 done
-TRAINS=E233,E5,H5,N700S,Kamome,Chuo REPORT=BuildLocal/TrackSightlines.csv node Web/route-sight-report.mjs
+TRAINS=E233,E5,H5,N700S,Kamome,Chuo,GSE,VSE REPORT=BuildLocal/TrackSightlines.csv node Web/route-sight-report.mjs
 node Web/route-light-checks.mjs
 node Web/route-bore-checks.mjs
 TRAIN=H5 node Web/route-bore-checks.mjs
@@ -384,11 +388,11 @@ done
 
 To reproduce the [earlier Chuo sheets](https://github.com/weston/kaitrain2/blob/2e8dd835d20de1fc95b93f0e8009594837771964/Docs/TrackChecklist.md#reading-the-sheets) on the 55-train pair, set `CHUO=1` in place of `FLEET=1` and use the two staged Web directories from [Changing trains between rides](#changing-trains-between-rides).
 
-For the [five-train cab guide](https://github.com/weston/kaitrain2/blob/110ed664cfb83678a3071c6a91c1818b0c03cef2/Docs/TrackSightlines.csv) on the earlier build, omit `Chuo` from the two train lists above. With `APPROACH=1`, the test checks the landmark at 20-metre intervals up to 80 metres before and after the listed cab position. At least four successive frames, including that position, have to show it. Each sample compares a pair of identical views against the same shot with only the subject hidden. The tests count pixels inside the screen edges and check that removing the subject changes more pixels than animation noise.
+For the [five-train cab guide](https://github.com/weston/kaitrain2/blob/110ed664cfb83678a3071c6a91c1818b0c03cef2/Docs/TrackSightlines.csv) on the earlier build, omit `Chuo`, `GSE` and `VSE` from both train lists above. For the [six-train measurements](https://github.com/weston/kaitrain2/blob/9e687cccdb4942b24621f1e2ef95e577f8b22d10/Docs/TrackSightlines.csv), omit only `GSE` and `VSE` and use the [build with the revised station signs](https://github.com/weston/kaitrain2/commit/c434f047e30958c2fb4e0869b52fad4569b31d48). With `APPROACH=1`, the test checks the landmark at 20-metre intervals up to 80 metres before and after the listed cab position. At least four successive frames, including that position, have to show it. Each sample compares a pair of identical views against the same shot with only the subject hidden. The tests count pixels inside the screen edges and check that removing the subject changes more pixels than animation noise.
 
 The [cab guide](TrackSightlines.csv) gives a point to look up and a continuous run of successful samples around it. Read each percentage from the station where you boarded. For example, on the E233 from Hiroshima, watch the mouth of the tunnel a quarter of the way to Okayama. A subject may stay visible beyond either end of the sampled stretch. The [report script](../Web/route-sight-report.mjs) checks the direction, train and selected landmark before joining the two sets of measurements.
 
-On longer tickets the check looks for the same landmarks in the same order. It measures back from each site in metres, with [separate distances for the approaches that frame differently](../Web/route-sight-checks.mjs). At Seikan the viewing position is 26 metres before the tunnel. The separate sky test looks at the same mouth from farther away. All six trains use the same minimum pixel counts and repeat each view to measure rendering noise.
+On longer tickets the check looks for the same landmarks in the same order. It measures back from each site in metres, with [separate distances for the approaches that frame differently](../Web/route-sight-checks.mjs). At Seikan the viewing position is 26 metres before the tunnel. The separate sky test looks at the same mouth from farther away. All eight trains use the same minimum pixel counts and repeat each view to measure rendering noise.
 
 For the browser checks, use `BROWSER=webkit` with `DEVICE=phone`, `DEVICE=landscape` or `DEVICE=ipad` to exercise a touch layout. These use desktop WebKit with an emulated viewport.
 
