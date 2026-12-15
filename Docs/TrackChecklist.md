@@ -1,6 +1,6 @@
 # A view from every cab
 
-[Cab views by train and direction](TrackSightlines.csv) · [Five round trips](#five-short-rides-with-the-instruments-in-view) · [Five from Driver](Captures/Track/Driver.webp) · [Five from Outside](Captures/Track/Outside.webp) · [How the track works and source photographs](TrackScenery.md) · [Original 51-line comparison](RouteScenery.md#driver-and-outside-checklist)
+[Cab views by train and direction](TrackSightlines.csv) · [Kayanuma at sunset](#a-yellow-flag-at-kayanuma) · [Five round trips](#five-short-rides-with-the-instruments-in-view) · [Five from Driver](Captures/Track/Driver.webp) · [Five from Outside](Captures/Track/Outside.webp) · [How the track works and source photographs](TrackScenery.md) · [Original 51-line comparison](RouteScenery.md#driver-and-outside-checklist)
 
 Try the two rides from Takamatsu. Both pass a railcar turning at Tadotsu. One stays on the coast and meets a freight train at the paper mill. The other loses its wires and winds into the gorge below the vine bridge.
 
@@ -142,7 +142,7 @@ In these **36 pairs** the same E233 makes a short round trip on [main at 7c6c745
 
 ### Five short rides with the instruments in view
 
-These **20 pairs** bring the total to **860 comparisons with main**. Each row follows one train out and back in daylight on [main at 0fd075b](https://github.com/weston/kaitrain2/commit/0fd075b57fef742e9032f760e72ce8fa5cd0d5cb) and [scenery at aefafff](https://github.com/weston/kaitrain2/commit/aefafffeb6a414033b5c846edc9a60c1df7ef9f9). Both builds have the same 59 trains and the first round of scenery. The HUD is off. The pictures keep the entire game frame, including the cab instruments. Each percentage counts from the station where the train started.
+In these **20 pairs**, each row follows one train out and back in daylight on [main at 0fd075b](https://github.com/weston/kaitrain2/commit/0fd075b57fef742e9032f760e72ce8fa5cd0d5cb) and [scenery at aefafff](https://github.com/weston/kaitrain2/commit/aefafffeb6a414033b5c846edc9a60c1df7ef9f9). Both builds have the same 59 trains and the first round of scenery. The HUD is off. The pictures keep the entire game frame, including the cab instruments. Each percentage counts from the station where the train started.
 
 | Trip | Driver | Outside |
 | --- | --- | --- |
@@ -154,6 +154,17 @@ These **20 pairs** bring the total to **860 comparisons with main**. Each row fo
 - In the E001, watch the vines sweep past the brick cellar. On the way back from Kofu, compare the concrete tunnel ahead in Driver with the old brick entrance on the left in Outside.
 - On the 285 from Okayama, look down on the roofs at Iwakuro. Watch the white lighthouse on Nabeshima pass the right window coming back from Takamatsu.
 - On the C11 from Kushiro, look just left of the chimney for the flying cranes. In Outside, find the ones standing on the snowy riverbank.
+
+### A yellow flag at Kayanuma
+
+On Kushiro → Shibecha, look to the right for the [log station](TrackScenery.md#a-yellow-flag-at-kayanuma) and to the left for a pair of cranes opening their wings. On the way back, the station is on the left. In Outside the camera looks back at the train, so the sides swap again.
+
+| Ride | Driver | Outside |
+| --- | --- | --- |
+| Daylight towards Shibecha | [The station steps, the doors and a crane beside the boiler](Captures/Track/Marsh-Driver.webp) | [Feeding birds and a yellow flag](Captures/Track/Marsh-Outside.webp) |
+| Sunset towards Kushiro | [The flock in the right window](Captures/Track/MarshReturn-Driver.webp) | [The log walls in the evening light](Captures/Track/MarshReturn-Outside.webp) |
+
+Read down each sheet to move along the platform in five different trains. The KiHa 40 and the C11 give two very different views through a side window. All ten tickets cover 2,560 m. The HUD is off and the original frame is intact. Each pair matches the train, camera, weather and position on [main at 4fe326e](https://github.com/weston/kaitrain2/commit/4fe326eb43a8e2c0a30a792a84ab73bfc6c9ea42) and [scenery at d48ed22](https://github.com/weston/kaitrain2/commit/d48ed22de2ec4e122e4f8968e54786524dcbfaef). These **20 pairs** bring the total to **880 comparisons with main**.
 
 ### Comparing revisions
 
@@ -172,7 +183,7 @@ The [five-train cab guide](https://github.com/weston/kaitrain2/blob/110ed664cfb8
 - The regional sheets contain **204 matched pairs** from the running game. Each pair uses the same short E233 ticket, camera, direction, progress, daytime sky and hidden HUD. The desktop Driver and Outside views both go out. Outside looks back. The phone views go out and back in portrait WebKit at 390 × 844.
 - The 51 individual journeys reuse each regional Driver and Outside pair and add **204 more pairs** at other points along the line.
 - The last two numeric columns give percentages from the **boarding station**. A return view at 10 means 10% of the way back. The camera often sees the same place before reaching it in either direction. The [visibility test](../Web/route-sight-checks.mjs) checks the [phone positions](../Web/route-sights.mjs) in all four layouts.
-- The first two numeric columns describe the outbound E233. The number of tracks counts the open running lines. The two grades give the steepest planned climb and descent in metres per kilometre. The diagrams compare [main](https://github.com/weston/kaitrain2/commit/0fd075b57fef742e9032f760e72ce8fa5cd0d5cb) and [scenery](https://github.com/weston/kaitrain2/commit/aefafffeb6a414033b5c846edc9a60c1df7ef9f9) with the same 59-train fleet, sampling each E233 ticket every eight metres. Their right panel shows where the other tracks move closer or farther away. Other trains can have different distances and approaches.
+- The first two numeric columns describe the outbound E233. The number of tracks counts the open running lines. The two grades give the steepest planned climb and descent in metres per kilometre. The diagrams compare [main](https://github.com/weston/kaitrain2/commit/4fe326eb43a8e2c0a30a792a84ab73bfc6c9ea42) and [scenery](https://github.com/weston/kaitrain2/commit/d48ed22de2ec4e122e4f8968e54786524dcbfaef) with the same 60-train fleet, sampling each E233 ticket every eight metres. Their right panel shows where the other tracks move closer or farther away. Other trains can have different distances and approaches.
 - Another **42 pairs** cover six crossings and fifteen night rides. In these sheets Outside shows the return. The five-ride samplers reuse frames from the regional galleries.
 - Look [past the E5 window pillars](Captures/Track/E5-Windscreen.webp) in **three pairs**. Spot the truck in the apple orchard outside Aomori, the first suspension tower above Maiko and the waterfall at Ikura. These are the points used in the cab guide.
 - The [longer E5 tickets from Driver](Captures/Track/E5-Driver.webp) and [Outside](Captures/Track/E5-Outside.webp) add **20 more pairs**. Look for the airport train on the rising branch at Hineno, and try both directions along Yokohama’s waterfront. These are still short rides. The game selects a longer stretch of track for this train.
@@ -210,7 +221,7 @@ The [five-train cab guide](https://github.com/weston/kaitrain2/blob/110ed664cfb8
 | [14 Sapporo → Asahikawa](Captures/Routes/14.webp) | [2.24 · 2](Captures/Track/Line-14.webp) | 10 / 7 | 85.5 / 95 | 84 / 2 | Pass the tractor and yellow fields. Round the reflecting pool towards the flower bears. On the way out of Asahikawa one bear holds up a paw. |
 | [15 Asahikawa → Wakkanai](Captures/Routes/15.webp) | [2.88 · 1](Captures/Track/Line-15.webp) | 19 / 17 | 58.5 / 91 | 57 / 7 | Follow timber sleepers through snow fences and wrapped hay bales. Look for two groups of three coastal turbines. |
 | [16 Sapporo → Kushiro](Captures/Routes/16.webp) | [2.88 · 1](Captures/Track/Line-16.webp) | 21 / 19 | 27 / 49 | 26 / 48 | Between the tunnels, find both patterned towers against the Tomamu ridge. Horse paddocks and a headland follow the divide. |
-| [50 Kushiro → Shibecha](Captures/Routes/50.webp) | [2.56 · 1](Captures/Track/Line-50.webp) | 0 / 0 | 37.25 / 62 | 37.5 / 25.5 | Follow the bends of the winter river through the reeds. Watch for cranes lifting over the single line and timber sleepers showing through snow. On the E5 look for the [three leading birds](Captures/Track/Cranes.webp). |
+| [50 Kushiro → Shibecha](Captures/Routes/50.webp) | [2.56 · 1](Captures/Track/Line-50.webp) | 0 / 0 | 37.25 / 62 | 37.5 / 25.5 | Follow the river through the reeds and watch [three cranes](Captures/Track/Cranes.webp) fly over the tracks. At the [yellow flag](#a-yellow-flag-at-kayanuma) look across from the log station for two cranes dancing on the snow. |
 
 ## The mountains and the Sea of Japan
 
@@ -242,7 +253,7 @@ The [five-train cab guide](https://github.com/weston/kaitrain2/blob/110ed664cfb8
 | [28 Kyoto → Osaka](Captures/Routes/28.webp) | [1.60 · 4](Captures/Track/Line-28.webp) | 9 / 11 | 32 / 47 | 30 / 35 | Watch two extra tracks open up and curve past the barrel stacks and copper gate at Yamazaki. Meet a freight train by the Yodo. |
 | [29 Osaka → Nara](Captures/Routes/29.webp) | [1.60 · 2](Captures/Track/Line-29.webp) | 13 / 9 | 74 / 86 | 74 / 23 | Leave the Osaka loop for the river narrows. A stag looks up as the last curve reaches the deer park. |
 | [30 Kyoto → Nara](Captures/Routes/30.webp) | [1.60 · 2](Captures/Track/Line-30.webp) | 16 / 12 | 25 / 32 | 24 / 68 | Find the tunnel of gates at Inari, the tea rows at Uji and the stone gate at the Kuze pedestrian crossing. |
-| [31 Osaka → Wakayama](Captures/Routes/31.webp) | [1.60 · 2](Captures/Track/Line-31.webp) | 20 / 19 | 27.5 / 36 | 24 / 56 | At Hineno the airport express climbs away on the right. Beyond the orange truck at the crossing, watch the [little engine haul fruit uphill](Captures/Track/Monorack-Outside.webp) past the blue bridge. |
+| [31 Osaka → Wakayama](Captures/Routes/31.webp) | [1.60 · 2](Captures/Track/Line-31.webp) | 19 / 18 | 27.5 / 36 | 24 / 56 | At Hineno the airport express climbs away on the right. Beyond the orange truck at the crossing, watch the [little engine haul fruit uphill](Captures/Track/Monorack-Outside.webp) past the blue bridge. |
 | [32 Osaka → Kobe](Captures/Routes/32.webp) | [1.60 · 2](Captures/Track/Line-32.webp) | 12 / 14 | 41 / 81.5 | 38 / 16 | Turn from the freight yard towards the red lattice tower and white sails at Kobe. Look for the lights on the quay. |
 
 ## The Sanyo coast and Kyushu

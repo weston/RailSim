@@ -4,7 +4,6 @@
 import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { trainMetres, withGame } from './route-browser.mjs';
-import { routes } from './routes.js';
 import { distanceOf, firstTrain } from './rides.js';
 import { viewpoint } from './route-viewpoints.mjs';
 import { moments } from './route-sights.mjs';
@@ -73,6 +72,12 @@ async function inspect({ train, id, reverse, percent, keys, capture }) {
     iwakuro: (type, paint) =>
       type === 'box' && (paint.isColor || [0xf4f1e5, 0xe1c594, 0x3b4854, 0xab5534, 0x674f3e].includes(paint)),
     nabeshima: (_, paint) => paint.isColor || [0xf4f1e5, 0x3b4854, 0x98aaa3].includes(paint),
+    // Count the log walls, door frames and gable. Leave the lamps,
+    // flag, snowbanks and every crane in the photograph.
+    kayanuma: (type, paint) =>
+      type === 'attic' ||
+      (type === 'drum' && (paint === 0x603c2f || paint === 0x6e4836)) ||
+      (type === 'box' && (paint === 0x975a32 || paint === 0xd98a33)),
     akashi: (_, paint) => paint === 0x72849b || paint === 0x6e7f92 || paint === 0x8597af,
     // Keep the trains, wharf, island and yard in place while checking
     // the transfer gantry, suspension bridge and red slipway steelwork.
@@ -82,7 +87,9 @@ async function inspect({ train, id, reverse, percent, keys, capture }) {
     blastFurnace: (type, paint) => (type === 'drum' || type === 'oval') && paint.isColor,
   };
   const restore = [];
-  for (const key of meet ? [] : keys.split(' ')) {
+  const feeding = keys === 'feedingGround';
+  const builders = feeding ? ['kayanuma'] : keys.split(' ');
+  for (const key of meet ? [] : builders) {
     const register = sights[key] ? sights : stretches;
     const build = register[key];
     if (!build) throw Error('Unknown landmark ' + key);
@@ -121,6 +128,14 @@ async function inspect({ train, id, reverse, percent, keys, capture }) {
         plot.at = (s, y, ...args) => {
           const frame = at(s, y, ...args);
           if (Math.abs(y) < 14) frame.x += 25000;
+          return frame;
+        };
+      } else if (feeding) {
+        // The crane families, including the two displaying birds, are
+        // on the left from Kushiro. The right-hand platform stays put.
+        plot.at = (s, y, ...args) => {
+          const frame = at(s, y, ...args);
+          if (y > 0) frame.x += 25000;
           return frame;
         };
       } else if (parts[key]) {
@@ -198,15 +213,19 @@ async function approach(page, check, spec, result, metres) {
 // Check the extra views separately so a good score for the brick
 // viaduct, Kurobe bridge or post town cannot conceal a missed sight.
 // Both road traffic and the trolley are measured without their supports.
-const { ROUTES, OUT, DETAILS, APPROACH, RIDGES, TRAIN = firstTrain } = process.env;
+const { ROUTES, OUT, DETAILS, APPROACH, RIDGES, MARSH, TRAIN = firstTrain } = process.env;
 const ridges = [
   [18, 'sherpa', 8.4, 78.6],
   [19, 'oyashirazu', 39.49, 52.1],
   [25, 'kisoArch', 20, 70.1],
 ];
-const extra = RIDGES === '1';
+const marsh = [
+  [50, 'kayanuma', 62.84, 32.95],
+  [50, 'feedingGround', 63.1, 33.1],
+];
+const extra = RIDGES === '1' || MARSH === '1';
 if (extra) assert.equal(TRAIN, firstTrain, 'The extra checkpoints use the E233 cab');
-const views = extra ? ridges : moments;
+const views = MARSH === '1' ? marsh : extra ? ridges : moments;
 const ids = ROUTES?.split(',').map(Number);
 if (OUT) await mkdir(OUT, { recursive: true });
 await withGame(async (page, check, browser) => {
@@ -240,7 +259,9 @@ await withGame(async (page, check, browser) => {
     }
   }
   if (OUT) await writeFile(OUT + '/summary.json', JSON.stringify(results, null, 2) + '\n');
-  assert.equal(results.length, 2 * (ids?.length ?? (extra ? ridges.length : routes.length)));
+  if (ids) for (const id of ids) assert.ok(views.some(([route]) => route === id), 'Unlisted route ' + id);
+  const selected = ids ? views.filter(([route]) => ids.includes(route)) : views;
+  assert.equal(results.length, 2 * selected.length);
   if (APPROACH) {
     const spans = results.map((r) => r.approach.span);
     const frames = results.reduce((sum, r) => sum + r.approach.samples.length, 0);

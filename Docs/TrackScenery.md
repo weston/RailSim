@@ -320,6 +320,18 @@ On the short ride from Kushiro, watch for a yellow flag on the right two thirds 
 
 The [snowbanks](../Source/kaitrain2/Core/Wetland.cpp) leave room for a 72 m platform on the outside of the curve. Each four-metre section uses the local rail frame. The [platform test](../Web/route-platform-checks.mjs) follows the kerb and both edges of the path in the actual mesh. The [waiting room](../Web/wayside-kayanuma.js) and snow clearing share one coordinate, 65% of the booked distance from Kushiro. Passing here adds no stop. The moving wings opposite the shelter use four instances of the same wing as the birds in flight.
 
+Compare the [daylight and evening views](TrackChecklist.md#a-yellow-flag-at-kayanuma) through six different cabs. For the [visibility check](../Web/route-sight-checks.mjs) the E233 approaches each side of the platform twice. The first pass measures the waiting room’s log walls, doors and gable. The second measures the birds across the line. Each pass compares a frame to an identical one with only the subject removed, every 20 m. The two cab layouts use the same points in both directions.
+
+| Subject | Towards Shibecha | Towards Kushiro | Desktop span out / back | Phone span out / back |
+| --- | ---: | ---: | ---: | ---: |
+| Log station | 62.84% | 32.95% | 60 / 60 m | 100 / 100 m |
+| Feeding ground | 63.1% | 33.1% | 120 / 120 m | 100 / 100 m |
+
+```sh
+MARSH=1 APPROACH=1 DETAILS=1 BUILD="$SCENERY_60" node Web/route-sight-checks.mjs
+MARSH=1 APPROACH=1 DETAILS=1 BUILD="$SCENERY_60" DEVICE=phone BROWSER=webkit node Web/route-sight-checks.mjs
+```
+
 ## Snow on the Senmo line
 
 Between Kushiro and Shibecha, two flights of red-crowned cranes cross the rails in opposite directions. Look for their black and white wings fanning out above the reeds. The [wings](../Web/wayside-cranes.js) share a single instanced draw per flock. Watch the shallow snow between the rails. Groups of sleepers emerge on both sides of the river and the raised drifts leave the flangeways open. The same snow sits on the same sleepers on the way back. The birds keep their height above the rails and cross farther ahead so their wings are visible through the top of the windscreen. See [Seiya Nakai’s winter photographs of the line](https://www.sanyo-chemical.co.jp/magazine/wp/wp-content/uploads/2021/02/no524yurutetsu.pdf#page=2) and the [national park’s guide to winter birds](https://www.env.go.jp/nature/nationalparks/list/kushiro-shitsugen/try/course/01/).
@@ -426,11 +438,11 @@ The [horizon test](../Web/route-horizon-checks.mjs) reads the sky and terrain be
 
 The [regional diagrams](TrackChecklist.md) show heading, elevation and spacing along the same ticket. The [plotter](../Web/route-traces.mjs) samples the native railway every eight metres and measures the shift of the formation centre. At Kyoto the two local lines use the [turnout curve](../Source/kaitrain2/Core/LocalLines.cpp) between the outside tracks. On the Akita diagram the second line appears only at Shidonai. A dashed line can disappear underneath the solid one where the two versions agree. Shading marks spans, bores, intermediate platforms and crossings on the new alignment.
 
-On the E233, try [Toyama → Kanazawa](Captures/Track/Line-20.webp) and [Kyoto → Osaka](Captures/Track/Line-28.webp). Both rides cover 1.60 km. At 45% of each ticket the first train points 2.18° to the right of its starting direction, the second 6.03° to the left. In the first cab, look for the wooden drums of Tsuzumimon. In the second, count the four tracks over the Yodo.
+On the E233, try [Toyama → Kanazawa](Captures/Track/Line-20.webp) and [Kyoto → Osaka](Captures/Track/Line-28.webp). Both rides cover 1.60 km. At 45% of each ticket the first train points 2.14° to the right of its starting direction, the second 5.99° to the left. In the first cab, look for the wooden drums of Tsuzumimon. In the second, count the four tracks over the Yodo.
 
 The [shape check](../Web/route-shape-checks.mjs) reads the direction of the rails from WebAssembly every 5% of each ticket, from 5% to 95%. A longer version of the same curve would have the same readings. It checks each return in reverse order and compares both directions against every other line, including different ticket lengths. At least one reading has to differ by more than 2°. This is a check for repeated track shapes. The [cab guide](TrackSightlines.csv) and the screenshots check the actual view.
 
-On the [59-train build](https://github.com/weston/kaitrain2/commit/aefafffeb6a414033b5c846edc9a60c1df7ef9f9), 884 combinations of line and current ticket length produced 765,862 comparisons between different lines. The closest match was Takasaki → Niigata at 2.88 km and Aomori → Hakodate at 2.72 km. Their greatest heading difference at the sampled points was 2.50° at 45% of the journey. Among E233 tickets the closest pair was Okayama → Hiroshima and Hakata → Kumamoto. Their greatest difference was 3.52° at 30%. Look at the two cabs [700 metres out](Captures/Track/WhichLineSpotting-After.webp). Fukuyama’s castle wall fills one window and the red Chikugo lift bridge fills the other.
+On the [60-train build](https://github.com/weston/kaitrain2/commit/d48ed22de2ec4e122e4f8968e54786524dcbfaef), 884 combinations of line and current ticket length produced 765,862 comparisons between different lines. The closest pair was [Takasaki → Niigata](Captures/Track/Line-17.webp) at 3.04 km and [Aomori → Hakodate](Captures/Track/Line-12.webp) at 2.40 km. Their greatest difference was 2.22° at 80% of the trip. These were also the closest two lines on E233 tickets, at 2.88 and 2.24 km. Here the greatest difference was 2.50°, again at 80%. Look up for the ropeway over the tracks at Yuzawa, then down for the third rail through Seikan.
 
 The [26 side-by-side comparisons](TrackChecklist.md#left-or-right) put two E233s at the same distance on different lines. The [capture script](../Web/track-pairs.mjs) checks the ticket length and position in the simulation to within a millimetre. The first pair is one kilometre out of Tokyo. In the four additional sets a distance in metres can be a different fraction of each ticket. At 1,008 metres the train for Kochi has covered 45% of its journey, while the one for Matsuyama has covered 35%.
 
@@ -526,13 +538,14 @@ For [the three mountain round trips](TrackChecklist.md#through-the-passes-of-cen
 RIDGES=1 BEFORE_BUILD="$MAIN_59" AFTER_BUILD="$PASSES_BUILD" node Web/track-review.mjs
 ```
 
-To reproduce the six track diagrams, build [0fd075b](https://github.com/weston/kaitrain2/commit/0fd075b57fef742e9032f760e72ce8fa5cd0d5cb) and [aefafff](https://github.com/weston/kaitrain2/commit/aefafffeb6a414033b5c846edc9a60c1df7ef9f9) separately. Set `MAIN_103` and `SCENERY_103` to their Web directories. The same six charts cover all 51 lines. The Chubu chart shows the three changes in the passes, and the Kansai chart includes the approach to Yui.
+To reproduce the six track diagrams and the [Kayanuma photographs](TrackChecklist.md#a-yellow-flag-at-kayanuma), build [4fe326e](https://github.com/weston/kaitrain2/commit/4fe326eb43a8e2c0a30a792a84ab73bfc6c9ea42) and [d48ed22](https://github.com/weston/kaitrain2/commit/d48ed22de2ec4e122e4f8968e54786524dcbfaef) separately. Set `MAIN_60` and `SCENERY_60` to their Web directories. Use this checkout for the scripts. In the northern diagram, the short gold band on line 50 is the platform opposite the feeding ground.
 
 ```sh
-BEFORE_BUILD="$MAIN_103" BUILD="$SCENERY_103" OUT=Docs/Captures/Track node Web/route-traces.mjs
+BEFORE_BUILD="$MAIN_60" BUILD="$SCENERY_60" OUT=Docs/Captures/Track node Web/route-traces.mjs
+KAYANUMA=1 BEFORE_BUILD="$MAIN_60" AFTER_BUILD="$SCENERY_60" node Web/track-review.mjs
 ```
 
-For the [five round trips with the instruments in view](TrackChecklist.md#five-short-rides-with-the-instruments-in-view), use the same builds. The capture checks the length of each short ticket and the train’s position on both builds. Each pair uses the same weather, camera and distance from departure. The camera stays in its usual place. The game is paused for each photograph.
+For the [five round trips with the instruments in view](TrackChecklist.md#five-short-rides-with-the-instruments-in-view), use [0fd075b](https://github.com/weston/kaitrain2/commit/0fd075b57fef742e9032f760e72ce8fa5cd0d5cb) and [aefafff](https://github.com/weston/kaitrain2/commit/aefafffeb6a414033b5c846edc9a60c1df7ef9f9) as `MAIN_103` and `SCENERY_103`. The capture checks the length of each short ticket and the train’s position on both builds. Each pair uses the same weather, camera and distance from departure. The camera stays in its usual place. The game is paused for each photograph.
 
 ```sh
 FIVE_TRAINS=1 BEFORE_BUILD="$MAIN_103" AFTER_BUILD="$SCENERY_103" node Web/track-review.mjs

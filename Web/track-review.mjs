@@ -309,6 +309,41 @@ const fiveTrains = [false, true].flatMap((reverse) =>
   }),
 );
 
+// On the outward ticket, the flag is on the right and the cranes on
+// the left. Watch the same platform change sides on the evening train.
+// Read down each sheet to move along the platform in five different cabs.
+const kayanuma = [
+  ['Marsh', 0, false, [
+    ['E233', 63, 64.6, 'Steps at the near end of the platform', 'The first birds beside the train'],
+    ['323', 63.5, 65.3, 'The waiting room through the middle pane', 'A yellow flag beside the door'],
+    ['KiHa40', 64.45, 65.7, 'The doors in the side window', 'A crane stretches its wings'],
+    ['G1140', 64.64, 66.3, 'Passing the flag', 'The steps at the far end'],
+    ['C11', 64.82, 67.1, 'Wings beside the boiler', 'Leaving the flock behind'],
+  ]],
+  ['MarshReturn', 1, true, [
+    ['E233', 32.7, 34.6, 'The station comes up on the left', 'The first lamp on the way back'],
+    ['G1140', 33.35, 35.3, 'The flock beside the rails', 'Under the gable'],
+    ['KiHa40', 33.8, 35.7, 'Looking past the yellow flag', 'The log walls in the evening light'],
+    ['OM400', 34.3, 36.3, 'The cranes in the right window', 'Steps down into the snow'],
+    ['C11', 34.8, 37.1, 'The cabin slips past the side window', 'Back into the marsh'],
+  ]],
+].flatMap(([name, sky, reverse, stops]) =>
+  [1, 3].map((view) => {
+    const camera = view === 1 ? 'Driver' : 'Outside';
+    return {
+      name: name + '-' + camera,
+      title: (reverse ? 'Back past Kayanuma' : 'Cranes at Kayanuma') + ' · ' + camera,
+      train: 'Five trains',
+      view,
+      sky,
+      reverse,
+      rows: stops.map(([train, cab, outside, insideLabel, outsideLabel]) =>
+        [50, cab, outside, train + ' · ' + (view === 1 ? insideLabel : outsideLabel), reverse, { train, metres: 2560 }],
+      ),
+    };
+  }),
+);
+
 let sheets = chuoOnly ? chuo : standard;
 if (process.env.FLEET === '1') sheets = [...chuo, ...sleeper];
 if (process.env.OBSERVATION === '1') sheets = raised;
@@ -318,6 +353,7 @@ if (process.env.FIELDS === '1') sheets = fields;
 if (process.env.BAYS === '1') sheets = bays;
 if (process.env.RIDGES === '1') sheets = ridges;
 if (process.env.FIVE_TRAINS === '1') sheets = fiveTrains;
+if (process.env.KAYANUMA === '1') sheets = kayanuma;
 const file = (sheet, side, index) => FRAMES + '/' + sheet.name + '-' + index + '-' + side + '.jpg';
 await matchedRides(
   sheets.flatMap((sheet) =>
@@ -367,10 +403,10 @@ try {
       cards,
       train: sheet.train === 'Chuo' ? 'E233-0 Chuo Rapid' : sheet.train ?? 'E233',
       title: sheet.title,
-      wholeFrame: sheets === fiveTrains,
+      wholeFrame: sheets === fiveTrains || sheets === kayanuma,
       wideCab: (sheets === fields || sheets === ridges) && sheet.train === 'E233',
       view: sheet.view,
-      light: sheet.sky === 2 ? 'Night' : 'Day',
+      light: ['Day', 'Sunset', 'Night'][sheet.sky ?? 0],
     });
     await writeFile(OUT + '/' + sheet.name + '.webp', Buffer.from(base64, 'base64'));
     console.log(sheet.name, cards.length, 'matched pairs');

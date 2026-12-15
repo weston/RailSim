@@ -19,7 +19,7 @@ async function sample(ids) {
   for (const id of ids) {
     await window.loadRide({ id, reverse: false, sky: 0, train: 'E233', full: false, progress: 0 });
     const run = window.benchmark.run;
-    const { km, tracks, profile, wetland, riverStart = 1200, localPair, through, scenery } = run;
+    const { km, tracks, profile, wetland, riverStart = 1200, localPair, through, marshHalt, scenery } = run;
     const length = km * 1000,
       n = length / 160;
     const heading = [],
@@ -62,6 +62,7 @@ async function sample(ids) {
     }
     if (wetland) spans.push({ type: 'Bridge', start: riverStart, end: riverStart + 192 });
     if (through) spans.push({ type: 'Platform', start: through.begin, end: through.end });
+    if (marshHalt) spans.push({ type: 'Platform', start: marshHalt - 36, end: marshHalt + 36 });
     if (scenery?.crossing) {
       const at = scenery.crossing.at;
       spans.push({ type: 'Crossing', start: at - 4, end: at + 4 });
