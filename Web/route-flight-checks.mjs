@@ -1,15 +1,15 @@
 // Track the first flight on each approach to the marsh. A view that looks
-// good when paused should last long enough to follow at E5 cruising speed.
+// good when paused should last long enough to follow at cruising speed.
 import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { withGame } from './route-browser.mjs';
 import { comparisonSheet } from './track-capture.mjs';
 import { routes } from './routes.js';
 
-async function fly({ reverse, capture }) {
+async function fly({ reverse, capture, train }) {
   const { core, scene, release } = window.benchmark;
   const { sights } = await import('./wayside.js');
-  const ticket = { id: 50, reverse, sky: 0, train: 'E5', full: false };
+  const ticket = { id: 50, reverse, sky: 0, train, full: false };
   await window.loadRide({ ...ticket, progress: 0 });
   const { km, scenery } = window.benchmark.run;
   const metres = km * 1000;
@@ -40,7 +40,7 @@ async function fly({ reverse, capture }) {
     if (!core.command('view', 1) || !core.command('journeyPower', 1) || !core.command('warp', 1))
       throw Error('Cannot start rolling approach');
     const gl = window.benchmarkRenderer.getContext();
-    const marks = [132, 106, 35];
+    const marks = train === 'E5' ? [132, 106, 35] : [132, 106, 64];
     const frames = [];
     let streak = 0,
       longest = 0,
@@ -49,11 +49,15 @@ async function fly({ reverse, capture }) {
       birds,
       empty;
     const run = window.benchmark.run;
-    for (let i = 0; i <= 240; i++) {
+    // A 110 km/h observation train needs longer to cover the same
+    // 210 metres as the E5. Keep the 60 Hz step and sample every 3 frames.
+    const minimum = train === 'E5' ? 300 : run.limit * 0.9;
+    const ticks = Math.ceil((210 * 3.6 * 60) / minimum) + 1;
+    for (let i = 0; i <= ticks; i++) {
       const dt = i ? 1 / 60 : 0;
       const camera = core.step(dt, 0, 0, false, false, 0, 0).slice();
       const state = core.status();
-      if (state.view !== 1 || state.speed < 300 || state.position <= last) throw Error('E5 approach');
+      if (state.view !== 1 || state.speed < minimum || state.position <= last) throw Error(train + ' approach');
       state.shift = run;
       last = state.position;
       scene.sync(state);
@@ -106,7 +110,7 @@ async function fly({ reverse, capture }) {
   }
 }
 
-const { BUILD = 'BuildLocal/Web', BEFORE_BUILD, OUT } = process.env;
+const { BUILD = 'BuildLocal/Web', BEFORE_BUILD, OUT, TRAIN = 'E5' } = process.env;
 const capture = !!(OUT && BEFORE_BUILD);
 if (capture) assert.notEqual(BUILD, BEFORE_BUILD);
 const cards = [];
@@ -118,9 +122,9 @@ for (const build of capture ? [BEFORE_BUILD, BUILD] : [BUILD]) {
     const { a, b } = routes[50];
     for (const reverse of [false, true]) {
       const line = reverse ? b + ' → ' + a : a + ' → ' + b;
-      const { frames, count, seconds } = await page.evaluate(fly, { reverse, capture });
+      const { frames, count, seconds } = await page.evaluate(fly, { reverse, capture, train: TRAIN });
       check();
-      console.log(browser.device, build, line, count, 'samples, longest run in seconds', seconds);
+      console.log(browser.device, build, TRAIN, line, count, 'samples, longest run in seconds', seconds);
       if (build === BUILD) assert.ok(seconds >= 1.2, 'Brief view of cranes on ' + line);
       if (!capture) continue;
       assert.equal(frames.length, 3);
@@ -139,13 +143,14 @@ for (const build of capture ? [BEFORE_BUILD, BUILD] : [BUILD]) {
     if (capture && build === BUILD) {
       const image = await page.evaluate(comparisonSheet, {
         cards,
-        train: 'E5',
+        train: TRAIN,
         title: 'Cranes over Kushiro Marsh · Driver',
         view: 1,
         light: 'Day',
       });
       await mkdir(OUT, { recursive: true });
-      await writeFile(OUT + '/Cranes.webp', Buffer.from(image, 'base64'));
+      const name = TRAIN === 'E5' ? 'Cranes' : 'Cranes-' + TRAIN;
+      await writeFile(OUT + '/' + name + '.webp', Buffer.from(image, 'base64'));
     }
   }, true);
 }

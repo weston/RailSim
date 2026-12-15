@@ -83,9 +83,10 @@ export function flight(p, s) {
   const first = p.start + s < p.length * 0.5;
   const bearing = first ? 1.29 : -1.18;
   const f = p.at(s, 0, 5.64, bearing);
-  // Fast trains have longer short tickets. Give the birds more room
-  // along the river, and cover less sky per metre travelled by the train.
-  const gap = Math.min(82, 0.011 * p.length);
+  // The leading trio needs a clear stretch of river before the larger
+  // V reaches the top of the raised observation cabs. Faster tickets
+  // leave more room and cover less sky per metre travelled by the train.
+  const gap = Math.max(55, Math.min(82, 0.011 * p.length));
   const advance = Math.min(0.39, 1000 / p.length);
   // Cross far enough ahead that the leading wing clears the cab roof
   // on a portrait display. Keep the same height over the running rails.
@@ -116,15 +117,12 @@ export function flight(p, s) {
           z = 0.37 * Math.sin(j * 2.1) + 0.16 * Math.abs(j);
         add(x, y, z, j);
       }
-      // The extra room on long tickets lets a line of three cross
-      // before the V. Rotate their offset into the flock's frame so
-      // they fly over the same reeds on the return journey.
-      if (gap >= 40) {
-        const along = first ? -gap : gap;
-        const lead = along * Math.cos(bearing) + gap * advance;
-        const side = -along * Math.sin(bearing);
-        for (let i = -1; i <= 1; i++) add(lead + i * 6.2, side + i * 7.2, 0.74 + i * 0.52, i + 6);
-      }
+      // Rotate the offset into the flock's frame so the trio crosses
+      // the same reeds on the return journey.
+      const along = first ? -gap : gap;
+      const lead = along * Math.cos(bearing) + gap * advance;
+      const side = -along * Math.sin(bearing);
+      for (let i = -1; i <= 1; i++) add(lead + i * 6.2, side + i * 7.2, 0.74 + i * 0.52, i + 6);
     },
     (node, t, a, position = crossing) => {
       const travel = advance * (position - crossing);
