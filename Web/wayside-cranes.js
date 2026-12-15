@@ -81,7 +81,12 @@ export function craneWing() {
 // just ahead of the train, regardless of cruise speed or a resumed save.
 export function flight(p, s) {
   const first = p.start + s < p.length * 0.5;
-  const f = p.at(s, 0, 5.64, first ? 1.29 : -1.18);
+  const bearing = first ? 1.29 : -1.18;
+  const f = p.at(s, 0, 5.64, bearing);
+  // Fast trains have longer short tickets. Give the birds more room
+  // along the river, and cover less sky per metre travelled by the train.
+  const gap = Math.min(82, 0.011 * p.length);
+  const advance = Math.min(0.39, 1000 / p.length);
   // Cross far enough ahead that the leading wing clears the cab roof
   // on a portrait display. Keep the same height over the running rails.
   const crossing = p.travel(s) - 76;
@@ -94,10 +99,7 @@ export function flight(p, s) {
   p.moving(
     f,
     (g) => {
-      for (let j = -4; j <= 4; j++) {
-        const x = -Math.abs(j) * 3.66 + j * skew,
-          y = j * (first ? 4.06 : 4.51),
-          z = 0.37 * Math.sin(j * 2.1) + 0.16 * Math.abs(j);
+      function add(x, y, z, j) {
         const h = g.offset(x, y, z);
         h.oval(0, 0, 0, 0.59, 0.23, 0.21, white);
         h.beam(0.4, 0, 0, 1.19, 0, 0.14, 0.125, black);
@@ -108,16 +110,33 @@ export function flight(p, s) {
         }
         birds.push({ x, y, z, offset: j * 1.64, rate: 6.08 + j * 0.069 });
       }
+      for (let j = -4; j <= 4; j++) {
+        const x = -Math.abs(j) * 3.66 + j * skew,
+          y = j * (first ? 4.06 : 4.51),
+          z = 0.37 * Math.sin(j * 2.1) + 0.16 * Math.abs(j);
+        add(x, y, z, j);
+      }
+      // The extra room on long tickets lets a line of three cross
+      // before the V. Rotate their offset into the flock's frame so
+      // they fly over the same reeds on the return journey.
+      if (gap >= 40) {
+        const along = first ? -gap : gap;
+        const lead = along * Math.cos(bearing) + gap * advance;
+        const side = -along * Math.sin(bearing);
+        for (let i = -1; i <= 1; i++) add(lead + i * 6.2, side + i * 7.2, 0.74 + i * 0.52, i + 6);
+      }
     },
     (node, t, a, position = crossing) => {
-      const travel = 0.39 * (position - crossing);
+      const travel = advance * (position - crossing);
       // Coast level through the crossing before climbing over the reeds.
       const lift = Math.min(12, (Math.hypot(travel, 18) - 18) * 0.054);
       node.position.set(a.x + travel * a.c, a.y + travel * a.s, a.z + lift + 0.12 * Math.cos(t * 6.08));
       if (!wings) {
         wings = node.getObjectByName('wing');
         wings.instanceMatrix.setUsage(T.DynamicDrawUsage);
-        wings.boundingSphere = new T.Sphere(new T.Vector3(-9, 0, 0), 24);
+        // Leave room for the outermost feather through the full wing beat.
+        wings.boundingSphere = new T.Sphere().setFromPoints(birds);
+        wings.boundingSphere.radius += 1.7;
       }
       let index = 0;
       for (const { x, y, z, offset, rate } of birds) {

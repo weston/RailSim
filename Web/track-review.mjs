@@ -6,7 +6,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
 import { launch } from './launch.mjs';
 import { routes } from './routes.js';
-import { matchedRides, FRAMES, OUT, sides } from './track-capture.mjs';
+import { comparisonSheet, matchedRides, FRAMES, OUT, sides } from './track-capture.mjs';
 import { galleries } from './route-frames.mjs';
 import { daytime } from './track-views.mjs';
 
@@ -113,60 +113,13 @@ try {
         percent: sheet.view === 1 ? cab : outside,
       });
     }
-    const base64 = await page.evaluate(
-      async ({ cards, title, view, light, train }) => {
-        const c = document.createElement('canvas');
-        const cab = view === 1;
-        const w = cab ? 880 : 800,
-          h = cab ? 316 : 450,
-          pad = 24,
-          step = h + 71;
-        c.width = 2 * w + 3 * pad;
-        c.height = 126 + cards.length * step;
-        const ctx = c.getContext('2d');
-        ctx.fillStyle = '#0c1924';
-        ctx.fillRect(0, 0, c.width, c.height);
-        ctx.imageSmoothingQuality = 'high';
-        const text = (msg, x, y, size, color, align = 'left') => {
-          ctx.fillStyle = color;
-          ctx.font = '600 ' + size + 'px system-ui';
-          ctx.textAlign = align;
-          ctx.fillText(msg, x, y);
-        };
-        const accent = '#64e9c7',
-          ink = '#eff4f6',
-          dim = '#b5c5d4';
-        text(title, pad, 52, 38, ink);
-        text(train + '   /   ' + light + '   /   HUD hidden', c.width - pad, 49, 23, dim, 'right');
-        text('BEFORE', pad, 105, 20, dim);
-        text('AFTER', 2 * pad + w, 105, 20, accent);
-        for (const [i, row] of cards.entries()) {
-          const y = 122 + i * step;
-          for (const [j, data] of row.files.entries()) {
-            const img = new Image();
-            img.src = 'data:image/jpeg;base64,' + data;
-            await img.decode();
-            if (img.naturalWidth !== 1280 || img.naturalHeight !== 720) throw Error('Unexpected view size');
-            const x = pad + j * (pad + w);
-            if (cab) {
-              const [left, top] = train === 'E5' ? [308, 95] : [392, 100];
-              ctx.drawImage(img, left, top, w, h, x, y, w, h);
-            } else ctx.drawImage(img, x, y, w, h);
-          }
-          text(row.line, pad, y + h + 37, 23, ink);
-          text(row.caption, w + pad * 1.5, y + h + 37, 22, dim, 'center');
-          text(row.percent + '%', c.width - pad, y + h + 37, 21, accent, 'right');
-        }
-        return c.toDataURL('image/webp', 0.84).split(',')[1];
-      },
-      {
-        cards,
-        train: sheet.train ?? 'E233',
-        title: sheet.title,
-        view: sheet.view,
-        light: sheet.sky === 2 ? 'Night' : 'Day',
-      },
-    );
+    const base64 = await page.evaluate(comparisonSheet, {
+      cards,
+      train: sheet.train ?? 'E233',
+      title: sheet.title,
+      view: sheet.view,
+      light: sheet.sky === 2 ? 'Night' : 'Day',
+    });
     await writeFile(OUT + '/' + sheet.name + '.webp', Buffer.from(base64, 'base64'));
     console.log(sheet.name, cards.length, 'matched pairs');
   }

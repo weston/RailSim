@@ -62,13 +62,14 @@ async function survey(ride) {
   }
 }
 
+const train = process.env.TRAIN ?? 'E233';
 const ids = process.env.ROUTES?.split(',').map(Number) ?? routes.map((r) => r.id);
 await withGame(async (page, check, browser) => {
   if (browser.device === 'desktop') await page.setViewportSize({ width: 1056, height: 594 });
   const results = [];
   for (const id of ids) {
     for (const reverse of [false, true]) {
-      const got = await page.evaluate(survey, { id, reverse, sky: 0, train: 'E233', full: false });
+      const got = await page.evaluate(survey, { id, reverse, sky: 0, train, full: false });
       check();
       results.push(got);
       if (process.env.DETAILS) console.log(id, reverse ? 'back' : 'out', got);
