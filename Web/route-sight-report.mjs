@@ -108,10 +108,18 @@ const subjects = {
   flock: 'Cranes above the reeds at Kushiro',
 };
 
-function span({ approach, percent }, metres) {
+function span({ approach, percent, visible, inner, drift }, metres) {
   const { samples } = approach;
+  // An interrupted run must not join sightings on either side of a missing
+  // frame. Only the ends of the ticket can shorten the sampling window.
+  const offsets = [];
+  for (let offset = -80; offset <= 80; offset += 20) {
+    const at = percent + (100 * offset) / metres;
+    if (at >= 0 && at < 100) offsets.push(offset);
+  }
+  assert.deepEqual(samples.map((s) => s.offset), offsets, 'Incomplete approach');
   let i = samples.findIndex((s) => s.offset === 0);
-  assert.ok(samples[i]?.seen);
+  assert.deepEqual(samples[i], { offset: 0, visible, inner, drift, seen: true }, 'Unmatched centre frame');
   let j = i;
   while (samples[i - 1]?.seen) i--;
   while (samples[j + 1]?.seen) j++;
@@ -157,6 +165,9 @@ for (const train of trains) {
         assert.equal(p.keys, key);
         assert.equal(p.percent, points[i].percent);
       }
+      // Directory names alone cannot distinguish a copied desktop run
+      // from a second capture through the portrait windscreen.
+      assert.notEqual(matches[0].total, matches[1].total, 'Expected distinct desktop and phone views');
       rows.push([
         id,
         ...stops,
