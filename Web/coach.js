@@ -466,11 +466,39 @@ function velvet(rgb, label) {
   };
   return m;
 }
+// The four mechanisms are shared by every seat. Only change their
+// local matrices on a tilt, keeping the same instances as the car moves.
+export function recliners(batches, car, index, body, core) {
+  const seats = [];
+  const local = new T.Matrix4();
+  for (let i = 0; i < car.seats.length; i += 4) {
+    const [x, y, z, yaw] = car.seats.subarray(i, i + 4);
+    const base = new T.Matrix4().makeRotationZ(yaw).setPosition(x, y, z);
+    const pieces = car.recliner.map((part) => {
+      const node = batches.piece(part, index, body);
+      node.matrixAutoUpdate = false;
+      body.add(node);
+      return node;
+    });
+    seats.push({ base, pieces });
+  }
+  return (fraction) => {
+    const poses = core.recline(fraction);
+    for (const { base, pieces } of seats) {
+      pieces.forEach((node, i) => {
+        node.matrix.multiplyMatrices(base, local.fromArray(poses, i * 16));
+        node.matrixWorldNeedsUpdate = true;
+      });
+    }
+  };
+}
+
 export function chairs(renderer, code, fabric, coaches, seats) {
   if (!coaches.some((c) => c.chairs && c.anchors)) return;
   const texture = diagram(coaches.length, code);
   renderer.initTexture(texture);
   const mat = velvet(fabric, texture);
+  const green = code === 'E7' && coaches.length === 12 ? velvet(0x134369, texture) : null;
   const rich = passengerChair(true),
     simple = passengerChair(false);
   const targets = [];
@@ -479,7 +507,7 @@ export function chairs(renderer, code, fabric, coaches, seats) {
   coaches.forEach(({ body, chairs, width }, car) => {
     if (!chairs || !seats[car].length) return;
     const list = seats[car];
-    const instances = new T.InstancedMesh(simple, mat, list.length);
+    const instances = new T.InstancedMesh(simple, green && car === 10 ? green : mat, list.length);
     let mid = 0;
     list.forEach(({ x, y, z, yaw }, id) => {
       pose.position.set(x, y, z);
@@ -513,6 +541,7 @@ export function chairs(renderer, code, fabric, coaches, seats) {
         lcd?.dispose();
       }
       mat.dispose();
+      green?.dispose();
       texture.dispose();
       rich.dispose();
       simple.dispose();

@@ -81,6 +81,20 @@ const v9 = [
   '125-3027',
   '122-3009',
 ];
+const f1 = [
+  'E723-1',
+  'E726-101',
+  'E725-1',
+  'E726-201',
+  'E725-101',
+  'E726-301',
+  'E725-401',
+  'E726-401',
+  'E725-201',
+  'E726-501',
+  'E715-1',
+  'E714-1',
+];
 const j70 = [
   'E223-1020',
   'E226-1120',
@@ -111,6 +125,7 @@ const express = {
 
 function atlas(code, destination, cars, origin) {
   const yamabiko = code === 'E2' && cars === j70.length;
+  const kagayaki = code === 'E7' && cars === f1.length;
   const grand = code === '100' && cars === v9.length;
   const loop = code === 'E235' && cars === set47.length;
   const shonan = code === 'E233' && cars === e01.length;
@@ -165,7 +180,12 @@ function atlas(code, destination, cars, origin) {
     g.fillStyle = brass ? '#e9c582' : '#cad1d2';
     g.fillRect(x, y, 120, 120);
     g.fillStyle = paper ? '#f9f4e3' : express[code] ? accent : services[code] ? '#163960' : '#253038';
-    if ((yamabiko && i === 8) || (grand && [6, 8, 9].includes(i)) || (shonan && [3, 4].includes(i)))
+    if (
+      (yamabiko && i === 8) ||
+      (kagayaki && i === 10) ||
+      (grand && [6, 8, 9].includes(i)) ||
+      (shonan && [3, 4].includes(i))
+    )
       g.fillStyle = '#08663d';
     if (grand && i === 7) g.fillStyle = '#8c2738';
     if (loop) g.fillStyle = '#294238';
@@ -174,7 +194,7 @@ function atlas(code, destination, cars, origin) {
     line(i + 1, x + 60, y + 64, 103, 98);
   }
   // The remaining area after the tenth number has room for a class sign.
-  if (yamabiko || shonan) {
+  if (yamabiko || kagayaki || shonan) {
     g.fillStyle = '#08663d';
     g.fillRect(274, 318, 362, 96);
     g.fillStyle = '#fff';
@@ -228,7 +248,7 @@ function atlas(code, destination, cars, origin) {
         : grand
           ? v9[i]
           : code + '-' + String(i + 1).padStart(2, '0');
-    const identity = code === '0' && cars === n1.length ? n1[i] : number;
+    const identity = code === '0' && cars === n1.length ? n1[i] : kagayaki ? f1[i] : number;
     line(loop ? set47[i] : shonan ? e01[i] : identity, x + 64, y + 21, 26, 116);
   }
   const map = new T.CanvasTexture(c);
@@ -306,7 +326,7 @@ export function carriageSigns(parent, coaches, code, destination, disposables, o
         } else {
           mark(x + inward * 2.874, z, 1.204, express[code] ? 0.186 : 0.213, board);
           mark(x + inward * 2.109, z, 0.183, 0.183, tile(i));
-          if (code === 'E2' && coach.aftOnly)
+          if (['E2', 'E7'].includes(code) && coach.aftOnly)
             mark(x + inward * 2.874, 2.762, 0.776, 0.206, [274, 318, 362, 96]);
         }
       }

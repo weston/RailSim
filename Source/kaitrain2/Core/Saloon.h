@@ -29,29 +29,37 @@ inline bool standbyArm(const Spec& s,int car){
 // Full-length N1, J70 and V9 formations. The shorter workshop consists use
 // their original saloon and door layout, including in existing saves.
 inline bool yamabiko(const Spec& s){return s.series==Series::E2 && s.cars==10;}
+inline bool kagayakiSet(const Spec& s){return s.series==Series::E7 && s.cars==12;}
+inline bool granClass(const Spec& s,int car){return kagayakiSet(s) && car==11;}
 inline bool firstHikari(const Spec& s){return s.series==Series::Zero && s.cars==12;}
 inline bool buffetCar(const Spec& s,int car){return firstHikari(s) && (car==4 || car==8);}
 // On a type 35, the two entrances flank the forty-seat saloon.
 // The first is in the middle of the car, next to the buffet.
 inline constexpr double buffetDoor=11.16,buffetExit=21.08;
 inline bool grandHikariSet(const Spec& s){return s.series==Series::Bullet100 && s.cars==16;}
-inline bool rowByCar(const Spec& s){return yamabiko(s) || grandHikariSet(s) || firstHikari(s);}
+inline bool rowByCar(const Spec& s){return yamabiko(s) || grandHikariSet(s) || firstHikari(s) || kagayakiSet(s);}
 inline bool hikariDeck(const Spec& s,int car){return grandHikariSet(s) && car>=6 && car<=9;}
 inline bool diningCar(const Spec& s,int car){return grandHikariSet(s) && car==7;}
 // Car 10 loses a row on each deck to the conductor's compartment.
 inline int hikariRows(int car){return car==7?0:car==9?9:10;}
 inline bool foreOnly(const Spec& s,int car){return firstHikari(s) && (car==6 || car==7);}
-inline bool aftOnly(const Spec& s,int car){return (yamabiko(s) && car==8) || hikariDeck(s,car);}
-inline bool greenCar(const Spec& s,int car){return (yamabiko(s) && car==8) || foreOnly(s,car);}
+inline bool greenCar(const Spec& s,int car){
+    return (yamabiko(s) && car==8) || foreOnly(s,car) || (kagayakiSet(s) && car==10);
+}
+inline bool aftOnly(const Spec& s,int car){
+    return (greenCar(s,car) && !foreOnly(s,car)) || hikariDeck(s,car);
+}
 struct RowPlan {
     int rows,omitted;
     bool green;
     double start,pitch;
+    bool suite=false;
     double back()const{return start+pitch*rows;}
-    int places()const{return rows*(green?4:5)-omitted;}
+    int places()const{return rows*(suite?3:green?4:5)-omitted;}
 };
 inline RowPlan rowPlan(const Spec& s,int car){
     constexpr int n1[]={15,20,20,22,8,22,16,17,8,20,20,16};
+    constexpr int f1[]={10,20,17,20,17,18,12,20,17,20,16,6};
     constexpr int j70[]={11,20,17,20,15,20,17,20,13,13};
     constexpr int v9[]={13,20,18,20,16,20,0,0,0,0,15,20,18,20,18,13};
     const bool hikari=grandHikariSet(s),early=firstHikari(s);
@@ -62,6 +70,18 @@ inline RowPlan rowPlan(const Spec& s,int car){
     if(buffetCar(s,car))return {8,0,false,(buffetDoor+buffetExit-8*.94)/2,.94};
     const double front=nose+(aftOnly(s,car)?1.29:2.23);
     const double room=s.length()-(foreOnly(s,car)?.78:rearLanding)-front;
+    if(kagayakiSet(s)){
+        // Early 934-seat layout. Leave two places clear in car 7 and
+        // one in car 11. A stretched cab still needs legroom to recline.
+        const int count=f1[std::clamp(car,0,11)];
+        if(granClass(s,car)){
+            const int rows=std::clamp(int((room-1.07)/1.3),1,count);
+            return {rows,0,false,front+.919,1.3,true};
+        }
+        const int rows=std::clamp(int((room-.28)/.879),1,count);
+        const double pitch=std::min(green?1.16:1.04,(room-.28)/rows);
+        return {rows,car==6?2:int(green),green,front+std::min((room-rows*pitch)*.5,1.41),pitch};
+    }
     const int count=early?n1[std::clamp(car,0,11)]:hikari?v9[std::clamp(car,0,15)]:j70[std::clamp(car,0,9)];
     const int rows=std::max(1,std::min(count,int((room-.28)/.879)));
     const double pitch=std::min(green?1.16:early?.94:hikari?1.04:.98,(room-.28)/rows);

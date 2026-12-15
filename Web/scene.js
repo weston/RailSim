@@ -12,7 +12,7 @@ import { streaming } from './stream.js';
 import { strait } from './strait.js';
 import { trainworks } from './trainworks.js';
 import { seating } from './seating.js';
-import { chairs, coachBatches, fittingBatches, slidingDoors } from './coach.js';
+import { chairs, coachBatches, fittingBatches, recliners, slidingDoors } from './coach.js';
 import { railGeometry } from './sculpt.js';
 import { passengers } from './travellers.js';
 import { loadFaces } from './portraits.js';
@@ -326,7 +326,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
     const materials = core.surfaces(slot).map((s, i) => {
       if (shonan && s.name === 'Ribbon') s.rgb = 0x18723e;
       if (shonan && s.name === 'Paint') s.rgb = 0xf2771d;
-      if (s.name === 'Carmine' && (entry.code === '100' || entry.code === '0')) {
+      if (s.name === 'Carmine' && ['100', '0', 'E7'].includes(entry.code)) {
         const mat = base[i].clone();
         mat.color.setHex(s.rgb);
         mat.metalness = s.metal;
@@ -384,10 +384,11 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       const windows = car.windows ? batches.piece(car.windows, carIndex, body) : null;
       glass.push(
         (windows ? body.children.concat(windows.children) : body.children)
-          .filter((m) => m.material.name === 'Glass')
+          .filter((m) => m.material?.name === 'Glass')
           .map((mesh) => ({ mesh, exterior: mesh.material })),
       );
       if (windows) body.add(windows);
+      if (car.recliner) recliners(batches, car, carIndex, body, core)(0);
       if (car.driverRadius) steam = exhaust(body, car.driverRadius, sun, local);
       if (car.sign) sign = car.sign;
       if (car.wiper) wiper = installWiper(body, car, materials);

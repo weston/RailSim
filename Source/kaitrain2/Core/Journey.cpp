@@ -361,7 +361,7 @@ void Journey::walk(double dt,const Controls& c){
             double x=rear?-train.length()-p.x:p.x;
             double start=(walkCar==0 || rear?train.nose():0.)+2.18;
             double blend=std::clamp(std::min(-x-start,train.length()+x-.23)*1.6,0.,1.);
-            double center=(rear?-.255:.255)*blend;
+            double center=(granClass(train,walkCar)?-.361:rear?-.255:.255)*blend;
             double room=cabin*(1.-blend)+.147*blend;
             p.y=std::clamp(p.y,center-room,center+room);
         }

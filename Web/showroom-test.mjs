@@ -106,8 +106,15 @@ export async function showroomTest(browser, url, engine) {
             pitch: camera.quaternion.y,
             night: scene.background.getHex(),
             clipped: 0,
+            tilted: false,
           };
           scene.traverse((o) => {
+            if (
+              o.isInstancedMesh &&
+              o.count === 18 &&
+              Math.abs(o.instanceMatrix.array[2] - Math.SQRT1_2) < 1e-5
+            )
+              window.frameCheck.tilted = true;
             if (o.material?.clippingPlanes?.length) window.frameCheck.clipped++;
           });
         }
@@ -243,6 +250,30 @@ export async function showroomTest(browser, url, engine) {
     // Car 9 only has its aft entrance. Look toward the Green Car from behind.
     await p.waitForFunction(() => window.frameCheck.x < -230 && window.frameCheck.x > -233);
     assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 9 of 10');
+    await action('close');
+    await closed();
+    assert.deepEqual(await state(), initial);
+    await tap('look:E7');
+    await ready();
+    const tilt = p.locator('[data-model=recline]');
+    assert.equal(await tilt.isVisible(), false);
+    await action('tour');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 1 of 6');
+    assert.equal(await tilt.getAttribute('aria-label'), 'Recline');
+    await fits(320, 568);
+    await fits(568, 320);
+    await action('recline');
+    await p.waitForFunction(() => window.frameCheck.tilted);
+    assert.equal(await tilt.getAttribute('aria-label'), 'Sit up');
+    assert.equal(await tilt.getAttribute('aria-pressed'), 'true');
+    await slider.fill('1000');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 6 of 6');
+    await p.waitForFunction(() => window.frameCheck.x > -289 && window.frameCheck.x < -287);
+    await action('recline');
+    await p.waitForFunction(() => !window.frameCheck.tilted);
+    await action('tour');
+    assert.equal(await tilt.isVisible(), false);
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 12 of 12');
     await action('close');
     await closed();
     assert.deepEqual(await state(), initial);

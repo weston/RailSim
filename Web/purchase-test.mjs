@@ -131,16 +131,28 @@ export async function purchases(browser, site, engine) {
     assert.equal(await page.evaluate(() => localStorage.getItem('kaitrain2.Japan.v1')), null);
     // A player who requests reduced motion gets the train immediately.
     const quiet = await browser.newPage({ reducedMotion: 'reduce' });
+    quiet.on('pageerror', (e) => errors.push(e.message));
     try {
       await quiet.goto(site);
-      for (const item of ['settings', 'unlimited', 'close', 'trains', 'train:N700S', 'buy:N700S'])
+      for (const item of ['settings', 'unlimited', 'close', 'trains', 'train:E7', 'buy:E7'])
         await quiet
           .locator('[data-ride="' + item + '"]')
           .first()
           .click();
       await quiet.locator('#rr-alert').waitFor();
       assert.equal(await quiet.locator('#assembly-tour').isVisible(), false);
-      assert.equal(await quiet.evaluate((k) => JSON.parse(localStorage.getItem(k)).train, key), 'N700S');
+      assert.equal(await quiet.evaluate((k) => JSON.parse(localStorage.getItem(k)).train, key), 'E7');
+      // The 18 recliners use child groups with no material of their own.
+      // Check the real ride, where the renderer separates interior glass.
+      await quiet.locator('[data-ride="drive"]').click();
+      await quiet.locator('.rr-go').click();
+      await quiet.waitForFunction(() => Number(document.querySelector('#kph')?.textContent) > 3);
+      await quiet.locator('[data-action="japan"]').click();
+      await quiet.locator('[data-ride="drive"]').waitFor();
+      assert.equal(
+        await quiet.evaluate((k) => JSON.parse(localStorage.getItem(k)).lines[0].trip.train, key),
+        'E7',
+      );
     } finally {
       await quiet.close();
     }

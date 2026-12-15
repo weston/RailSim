@@ -20,6 +20,7 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 * **Door** opens the entrance. Tap again to close it. Most commuter and subway cars have four pairs of sliding doors on the platform side. The Ginza Line has three pairs. The E233 Green Cars have a single sliding door at each end.
 * On the [E233 Shonan](#two-floors-on-the-starter-train), **Inside** takes you into the selected car. **Green Car** jumps to the double-decker. Switch between **Downstairs** and **Upstairs** to see the same row on the other level.
 * On the **E235 Yamanote**, slide to a car, tap **Inside** and drag the slider again to travel down its aisle. Turn to look at the route screens above each door. **Outside** keeps the same car selected.
+* Open **E7 Kagayaki → 3D → GranClass** and tap **Recline**. Look at the backrests and leg rests, then tap **Sit up**. The slider moves you between six rows. **Outside** returns you to car 12.
 * Try **Door** on car 4 of the E4 Max. Look for the blue service cabinet, 1F and 2F plates and stairs on each side. You can inspect every car on the Shinkansen, KiHa 40, commuter and express trains and self-propelled sleepers. Steam engines, freight trains and Seven Stars show the locomotive entrance. The stairs are model details. Boarding in the company game is still at the first car.
 * On the N700S, 300 Series and 700 Series, try **Door** near the middle of the long train. Each of the 16 cars has an entrance at both ends. Drag the slider past a window row and try **Door** again to see the opposite entrance.
 * Compare the **700 Series** with **923 Doctor Yellow**. Look above the two pairs of lights for the set numbers **C37** and **T4**, then tap **Back**. The little outer lamps glow red. Watch the wiper in the rain from **Cab** on a ride.
@@ -35,6 +36,14 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 | E1 Max · Stairs behind the door | D51 · Rods and driving wheels |
 |---|---|
 | ![Open E1 Max entrance with a staircase and a green service cabinet](Captures/Fleet/E1-door.jpg) | ![D51 running gear in Wheels view](Captures/Fleet/D51-wheels.jpg) |
+
+### A seat in GranClass
+
+| E7 · Seats up | E7 · Fully reclined |
+|---|---|
+| ![Window seats and quilted leather in car 12](Captures/Fleet/E7-upright.jpg) | ![Sliding seat pans, tilted backs and extended leg rests](Captures/Fleet/E7-reclined.jpg) |
+
+The [early F1 set](../Art/SOURCES.md#e7-series) has room for 934 people. Look for the burgundy seats in cars 1–10, blue Green Car seats in car 11 and 18 cream seats in car 12. In GranClass each backrest tilts within its own fixed shell. The game moves all the seats together so you can try the same motion from any row.
 
 ### Two floors on the starter train
 
@@ -213,7 +222,7 @@ These are original interpretations adapted to one fictional line. The names belo
 | ---: | --- | --- | --- |
 | 0 | [E5 Hayabusa](../Art/Fleet/E5.jpg) | Jade shoulders and pink belt, long tapered nose | [E5 at Tokyo](https://commons.wikimedia.org/wiki/File:Shinkansen_E5_at_Tokyo_Station_2025-03-13.jpg) |
 | 1 | [E6 Komachi](../Art/Fleet/E6.jpg) | Swept crimson hood, narrow body and tall headlight clusters | [JR East E6](https://www.jreast.co.jp/train/shinkan/e6.html) |
-| 2 | [E7 Kagayaki](../Art/Fleet/E7.jpg) | Blue coupling cover, copper ribbons, diamond lamp clusters and paired wipers | [JR East E7](https://www.jreast.co.jp/train/shinkan/e7.html) |
+| 2 | [E7 Kagayaki](../Art/Fleet/E7.jpg) | Copper ribbons, paired wipers, diamond lamp clusters and [reclining GranClass seats](#a-seat-in-granclass) | [JR East E7](https://www.jreast.co.jp/train/shinkan/e7.html) |
 | 3 | [N700S Nozomi](../Art/Fleet/N700S.jpg) | Wide bill, sculpted shoulders and twin navy lines | [N700S photo](https://commons.wikimedia.org/wiki/File:JR_Series-N700S-J30_Nozomi-4.jpg) |
 | 4 | [923 Doctor Yellow](../Art/Fleet/923.jpg) | Yellow inspection train with roof pods and fewer passenger windows | [923 photo](https://commons.wikimedia.org/wiki/File:Type923-T4.jpg) |
 | 5 | [0 Series Hikari](../Art/Fleet/0.jpg) | Domed coupling cover, six diamonds and two [café cars](#coffee-on-the-original-hikari) | [0 Series photos](https://kanorail.com/TEC/0kei.htm) |

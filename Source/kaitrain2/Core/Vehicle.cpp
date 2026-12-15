@@ -6,6 +6,7 @@
 #include "Express.h"
 #include "NumberPlate.h"
 #include "Roof.h"
+#include "GranClass.h"
 #include <algorithm>
 namespace rail {
 namespace {
@@ -463,11 +464,18 @@ void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,Openi
             // the odd last row and the Green Car in J70.
             for(int i=0;i<layout->rows;){
                 const bool early=firstHikari(spec);
-                int rows=layout->green && !early?1:std::min(2,layout->rows-i);
+                int rows=kagayakiSet(spec) || (layout->green && !early)?1:std::min(2,layout->rows-i);
                 double pitch=rows*layout->pitch;
                 double width=pitch-(rows==2?.376:layout->green?.48:.391);
                 const bool v9=grandHikariSet(spec);
-                if(early){
+                if(kagayakiSet(spec)){
+                    const double mid=-front-pitch*.5;
+                    const double w=layout->suite?.804:layout->green?.728:.671;
+                    window(m,mid,y,w,2.64,.681,pitch,Body,.57,.332);
+                    window(m,mid,y-.059*sign,w,2.64,.681,pitch,Linen,.57,.332,true);
+                    m.box(Linen,{mid,y-sign*.059,3.266},{pitch,.009,.111});
+                    m.box(Silver,{mid,y-sign*.074,2.219},{pitch,.051,.016});
+                }else if(early){
                     // The wide panes of the original 0 Series span two
                     // seat pitches even in the first-class coaches.
                     width=std::min(pitch-.211,rows==1?.64:layout->green?1.87:1.46);
@@ -527,12 +535,12 @@ void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,Openi
         }
     }else sheet(l.windows,2.07,3.21);
 }
-void seat(Model& m,double x,double y) {
+void seat(Model& m,double x,double y,Surface covering=Fabric) {
     m.box(Iron,{x,y,1.49},{.31,.19,.41});
-    m.box(Fabric,{x,y,1.735},{.49,.49,.14});
-    m.tube(Fabric,{x+.236,y-.238,1.74},{x+.236,y+.238,1.74},.065,12);
-    m.beam(Fabric,{x-.22,y,1.71},{x-.33,y,2.54},.49,.135);
-    m.tube(Fabric,{x-.33,y-.195,2.535},{x-.33,y+.195,2.535},.084,12);
+    m.box(covering,{x,y,1.735},{.49,.49,.14});
+    m.tube(covering,{x+.236,y-.238,1.74},{x+.236,y+.238,1.74},.065,12);
+    m.beam(covering,{x-.22,y,1.71},{x-.33,y,2.54},.49,.135);
+    m.tube(covering,{x-.33,y-.195,2.535},{x-.33,y+.195,2.535},.084,12);
     m.box(Linen,{x-.248,y,2.48},{.032,.33,.21});
     for(int side:{-1,1})m.box(Oak,{x,y+side*.25,1.93},{.43,.045,.064});
 }
@@ -898,6 +906,10 @@ void saloonWall(Model* shell,const Spec& s,int car,int k,Seating* seats,bool dra
     sidePanel(m,s,layout.start,layout.back(),k,Opening::Passenger,&layout);
     sidePanel(m,s,layout.back(),end,k,Opening::Filler);
     if(!foreOnly(s,car))sidePanel(m,s,aft+rearDoorWidth,s.length(),k,Opening::Filler);
+    if(layout.suite){
+        if(k>0)granSaloon(m,layout,seats,drawSeats);
+        return;
+    }
     luggageRack(m,k,-(layout.start+layout.back())*.5,layout.back()-layout.start-.094,true);
     if(k>0){
         vestibule(m,-layout.start,-jamb,true,layout.green);
@@ -909,7 +921,7 @@ void saloonWall(Model* shell,const Spec& s,int car,int k,Seating* seats,bool dra
         const bool last=i==layout.rows-1;
         const double x=-layout.start-(i+.5)*layout.pitch;
         auto place=[&](double y){
-            if(drawSeats)seat(m,x,k*y);
+            if(drawSeats)seat(m,x,k*y,kagayakiSet(s) && layout.green?Blue:Fabric);
             if(seats)seats->push_back({{x,k*y,1.805},0});
         };
         if(layout.green){

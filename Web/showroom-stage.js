@@ -1,7 +1,7 @@
 // A stationary inspection track. Build only the train, rail section and
 // light rig. The ride renderer, terrain and timetable stay asleep.
 import * as T from 'three';
-import { coachBatches, fittingBatches, slidingDoors } from './coach.js';
+import { coachBatches, fittingBatches, recliners, slidingDoors } from './coach.js';
 import { railGeometry } from './sculpt.js';
 import { commuterSigns } from './commuter.js';
 import { carriageSigns } from './side-boards.js';
@@ -104,6 +104,29 @@ function wheelHatch(shell, inset, trash) {
 function interiorTour(cars, body, code) {
   const restaurant = cars.findIndex((c) => c.restaurant);
   const pitch = body + 0.55;
+  const suite = cars.findIndex((car) => car.recliner);
+  if (suite >= 0) {
+    const anchors = cars[suite].seats;
+    const count = anchors.length / 12;
+    return {
+      title: 'GranClass',
+      icon: 'coach',
+      label: 'Move along the GranClass aisle',
+      count,
+      unit: 'Row',
+      recline: true,
+      path() {
+        return {
+          car: suite,
+          start: -suite * pitch + anchors[0] - 1.305,
+          distance: anchors[anchors.length - 4] - anchors[0],
+          eye: 2.736,
+          tilt: -0.341,
+          yaw: 0,
+        };
+      },
+    };
+  }
   const counters = cars.flatMap((car, i) => (car.buffet ? [i] : []));
   if (counters.length) {
     return {
@@ -229,7 +252,7 @@ export function displayTrack(canvas, core, index, entry, route) {
     const tour = interiorTour(cars, body, entry.code);
     const ceiling =
       tour &&
-      (tour.icon === 'dining'
+      (tour.icon === 'dining' || tour.recline
         ? new T.HemisphereLight(0xffe6c2, 0x9b705a, 0)
         : new T.HemisphereLight(0xf6fbff, 0x958b7e, 0));
     if (ceiling) scene.add(ceiling);
@@ -323,10 +346,12 @@ export function displayTrack(canvas, core, index, entry, route) {
       coaches = [];
     track.add(train);
     const merge = fittingBatches(materials, (m) => trash.add(m));
+    let tiltSeats;
     batches = coachBatches(train, (parts) => shape(merge(parts)), false);
     const { cars: packed, update: updateDoors } = slidingDoors(cars, materials);
     for (const [i, car] of packed.entries()) {
       const shell = batches.piece(car.body, i);
+      if (car.recliner) tiltSeats = recliners(batches, car, i, shell, core);
       if (car.windows) shell.add(batches.piece(car.windows, i, shell));
       if (car.pantograph) shell.add(batches.piece(car.pantograph, i, shell));
       train.add(shell);
@@ -363,7 +388,7 @@ export function displayTrack(canvas, core, index, entry, route) {
     const cabAt = (x) => (rearCab && x <= body - length ? rearCab : cab);
     renderer.localClippingEnabled = !!hatch;
     const eyeRail = new T.Vector3();
-    let lastDistance, lastDoor, lastX, night, lastSpeed, lastRear;
+    let lastDistance, lastDoor, lastX, night, lastSpeed, lastRear, lastRecline;
     function draw({
       x,
       z,
@@ -378,6 +403,7 @@ export function displayTrack(canvas, core, index, entry, route) {
       wheels,
       inside,
       touring,
+      recline,
       meter,
       speed,
     }) {
@@ -419,7 +445,9 @@ export function displayTrack(canvas, core, index, entry, route) {
           steam,
         );
       }
-      if (lastDistance !== distance || lastDoor !== door || lastSpeed !== speed) {
+      if (lastDistance !== distance || lastDoor !== door || lastSpeed !== speed || lastRecline !== recline) {
+        if (lastRecline !== recline) tiltSeats?.(recline);
+        lastRecline = recline;
         const frames = core.modelPose(distance, door, speed);
         if (frames?.length !== nodes.length * 16) throw Error('Train pose changed during inspection');
         for (let i = 0; i < nodes.length; i++) {
@@ -457,7 +485,7 @@ export function displayTrack(canvas, core, index, entry, route) {
       for (const pane of backPanes) pane.visible = !rear;
       if (touring) {
         hatch?.(false, 0);
-        const side = meter ? 1.013 : 0;
+        const side = meter ? 1.013 : tour.recline ? 0.361 : 0;
         camera.position.set(x, z, side);
         camera.lookAt(x + Math.cos(azimuth), z + Math.tan(elevation), side - Math.sin(azimuth));
         const field = meter

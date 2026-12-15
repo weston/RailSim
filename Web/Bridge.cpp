@@ -1,6 +1,7 @@
 // Browser bridge for the fleet, 3D game and Midori company. Japan dispatches use the same vehicles.
 #include "Engines.h"
 #include "CabDetail.h"
+#include "GranClass.h"
 #include "Play.h"
 #include "Corridor.h"
 #include "Sound.h"
@@ -404,6 +405,11 @@ void setSeats(val& item,const Seating& seats){
     }
     item.set("seats",val(typed_memory_view(layout.size(),layout.data())).call<val>("slice"));
 }
+val recline(double fraction){
+    Assembly train;
+    for(auto f:reclinerFrames(fraction))train.frame(f);
+    return val(typed_memory_view(train.data.size(),train.data.data())).call<val>("slice");
+}
 val formation(const Spec& s,Assembly& train,Stage stage){
     const bool shop=stage==Stage::Shop,oneWay=stage!=Stage::Shuttle,factory=stage==Stage::Factory;
     auto cars=val::array();
@@ -447,7 +453,8 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             }else moving.set(index++,mesh(part.mesh(),true));
         }
         auto& seats=train.places(s,i);
-        const bool chairs=!shop && !s.commuter() && !hasDecks(s,role,i);
+        const bool suite=granClass(s,i) && !factory;
+        const bool chairs=!shop && !s.commuter() && !hasDecks(s,role,i) && !granClass(s,i);
         // Only lift the skirt for the front bogie in the inspection view.
         const bool splitTrucks=factory || (shop && !i && s.bogieInset()>3.2 && !s.steam());
         Model trucks,arm;
@@ -455,7 +462,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         // A detachable roof assembly avoids rebuilding those buffers just
         // to change the two cars that collect power on a long train.
         Doors doors;
-        auto body=buildCar(s,role,{.animatedWiper=!shop,.seats=shop?nullptr:&seats,.separateChairs=chairs,
+        auto body=buildCar(s,role,{.animatedWiper=!shop,.seats=shop&&!suite?nullptr:&seats,.separateChairs=chairs||suite,
                                     .trucks=splitTrucks?&trucks:nullptr,.collector=sharedCoach || collector,
                                     .oneWay=oneWay,.doors=&doors,.movingHandle=true,
                                     .pantograph=sharedCoach || (firstHikari(s) && collector)?&arm:nullptr,
@@ -494,6 +501,12 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             item.set("trucks",mesh(trucks,true));
         }
         setSeats(item,seats);
+        if(suite){
+            auto pieces=val::array();
+            int k=0;
+            for(const auto& p:buildRecliner())pieces.set(k++,mesh(p,true));
+            item.set("recliner",pieces);
+        }
         if(!i && s.category()==Group::Local){
             const auto board=headboard(s);
             double scale=s.halfWidth()/1.65;
@@ -877,6 +890,7 @@ EMSCRIPTEN_BINDINGS(kaitrain2) {
     function("showModel",&showModel);
     function("modelAcceleration",&modelAcceleration);
     function("modelPose",&modelPose);
+    function("recline",&recline);
     function("pose",&pose);
     function("passing",&passing);
     function("sit",&sit);

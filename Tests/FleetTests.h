@@ -5,6 +5,7 @@
 #include "CabDetail.h"
 #include "Bogie.h"
 #include "Saloon.h"
+#include "GranClass.h"
 #include "Company.h"
 
 static void checkOpening(const Spec& s,const Model& shell){
@@ -831,6 +832,58 @@ static void checkFirstHikari(){
     for(auto& v:arm.meshes.at(Seal).vertices)assert(v.x> -6 && v.x<0);
 }
 
+static void checkKagayaki(){
+    const auto s=ridePreset(Series::E7);
+    constexpr int places[]={50,100,85,100,85,90,58,100,85,100,63,18};
+    assert(kagayakiSet(s) && s.cars==12 && bulletSeats(s)==934 && estimate(s).capacity==934);
+    int entrances=0;
+    for(int i=0;i<s.cars;++i){
+        const auto role=roleOf(s,i);
+        const auto layout=rowPlan(s,i);
+        Seating seats;
+        Doors leaves;
+        auto car=buildCar(s,role,{.seats=&seats,.separateChairs=true,.doors=&leaves,.carIndex=i});
+        checkMesh(car);
+        assert(seats.size()==size_t(places[i]) && layout.places()==places[i]);
+        assert(layout.suite==(i==11) && layout.green==(i==10));
+        assert(collectorOn(s,i)==(i==2 || i==6));
+        int glazed=0;
+        for(auto v:car.meshes.at(Glazing).vertices)if(v.u<0.)glazed++;
+        assert(glazed==(2*layout.rows+doorGroups(s,role,i))*16*4);
+        for(int j=0;j<doorGroups(s,role,i);j++){
+            checkMesh(leaves[j]);
+            const double x=entryCenter(s,role,j,i);
+            for(auto& seat:seats)assert(std::abs(seat.position.x-x)>1.153);
+            entrances++;
+        }
+        if(layout.suite)for(int a=0;a<18;a++){
+            auto p=seats[a].position;
+            assert(std::abs(p.x+s.length()-layout.start-(a/3+.5)*1.3)<1e-6);
+            assert(std::abs(p.y+.361)>.728 && std::cos(seats[a].facing)<-.999);
+        }
+    }
+    assert(entrances==23 && !kagayakiSet(preset(Series::E7)));
+    const auto parts=buildRecliner();
+    for(auto& part:parts)checkMesh(part);
+    double last=-2;
+    for(int j=-1;j<=21;++j){
+        const auto frame=reclinerFrames(j*.05);
+        assert(frame[2].forward.z>=last && frame[0].origin.norm()==0.);
+        last=frame[2].forward.z;
+        for(int i=0;i<4;++i){
+            auto f=frame[i];
+            assert((f.forward.cross(f.left)-f.up).norm()<1e-9);
+            for(auto& pair:parts[i].meshes)for(auto& v:pair.second.vertices){
+                auto p=f.point({v.x,v.y,v.z});
+                assert(p.x>-.641 && p.x<.657 && std::abs(p.y)<.379 && p.z>-.524);
+                if(i==2)assert(p.x>-.582);
+            }
+        }
+    }
+    assert(std::abs(last-std::sqrt(.5))<1e-7);
+    assert(reclinerFrames(NAN)[2].forward.z==reclinerFrames(0.)[2].forward.z);
+}
+
 static void checkYamabiko(){
     auto s=ridePreset(Series::E2);
     constexpr int places[]={54,100,85,100,75,100,85,100,51,64};
@@ -1046,6 +1099,7 @@ static void checkRoofGear(){
     checkYamanote();
     checkGrandHikari();
     checkFirstHikari();
+    checkKagayaki();
     checkYamabiko();
     checkInspectionCars();
     {
