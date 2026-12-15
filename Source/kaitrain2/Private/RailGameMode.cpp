@@ -260,7 +260,7 @@ void ARailPawn::Rebuild()
         for(int J=0;J<rail::doorGroups(S,Kind,I);J++)
             DoorPanels.Add(RenderModel(this,Car,Panels[J],Surfaces));
         if(S.mini())DoorPanels.Add(RenderModel(this,Car,rail::platformStep(),Surfaces));
-        for(const auto& Piece:rail::mechanism(S,Kind))
+        for(const auto& Piece:rail::mechanism(S,Kind,I))
         {
             State->Gear.Add(Piece);
             Wheels.Add(RenderModel(this,Car,Piece.mesh(),Surfaces));
@@ -323,7 +323,7 @@ void ARailPawn::Services()
                 for(int J=0;J<rail::doorGroups(S,Kind,I);J++)
                     Parts.DoorPanels.Add(RenderModel(this,Car,Panels[J],Finish));
                 if(S.mini())Parts.DoorPanels.Add(RenderModel(this,Car,rail::platformStep(),Finish));
-                for(const auto& Piece:rail::mechanism(S,Kind))
+                for(const auto& Piece:rail::mechanism(S,Kind,I))
                 {
                     Parts.Gear.Add(Piece);
                     Parts.Axles.Add(RenderModel(this,Car,Piece.mesh(),Finish));

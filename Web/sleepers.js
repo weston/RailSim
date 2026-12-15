@@ -4,7 +4,15 @@ import { file } from './files.js';
 // Only load a view when someone visits a room. Keep both hemispheres
 // stationary in world space while they turn their head. Show no geometry
 // outside the windows on a failed load, leaving the studio in place.
-export function cabinWindows(scene, floor, trash, invalidate, forward = false) {
+export function cabinWindows(
+  scene,
+  floor,
+  trash,
+  invalidate,
+  forward = false,
+  islands = false,
+  ocean = false,
+) {
   const loader = new T.TextureLoader();
   const maps = new Map();
   const sphere = new T.Mesh(
@@ -14,6 +22,7 @@ export function cabinWindows(scene, floor, trash, invalidate, forward = false) {
   let disposed = false;
   sphere.name = 'Window view';
   sphere.visible = false;
+  if (ocean) sphere.rotation.y = -0.631;
   scene.add(sphere);
   trash.add(sphere.material);
   trash.add({
@@ -22,14 +31,29 @@ export function cabinWindows(scene, floor, trash, invalidate, forward = false) {
     },
   });
   return (room, night, eye) => {
-    const name = forward ? (night ? 'moonrise' : 'torii') : night ? 'twilight' : 'dawn';
+    const along = forward || (islands && (room?.car == null || room.car === 0 || room.car === 5));
+    const name = ocean
+      ? night
+        ? 'sagami-moon'
+        : 'sagami'
+      : along
+        ? night
+          ? 'moonrise'
+          : 'torii'
+        : islands
+          ? night
+            ? 'coaster'
+            : 'minoura'
+          : night
+            ? 'twilight'
+            : 'dawn';
     if (room && !maps.has(name)) {
       const map = loader.load(file('Art/Spots/' + name + '.jpg'), () => {
         if (!disposed) invalidate();
       });
       map.colorSpace = T.SRGBColorSpace;
-      map.wrapS = forward ? T.MirroredRepeatWrapping : T.RepeatWrapping;
-      if (forward) map.offset.x = 1.5;
+      map.wrapS = along ? T.MirroredRepeatWrapping : T.RepeatWrapping;
+      if (along) map.offset.x = 1.5;
       map.repeat.x = -2;
       maps.set(name, map);
       trash.add(map);
@@ -39,7 +63,7 @@ export function cabinWindows(scene, floor, trash, invalidate, forward = false) {
     floor.visible = !sphere.visible;
     if (!sphere.visible) return;
     sphere.position.copy(eye);
-    if (!forward) sphere.position.y -= night ? 3.49 : 1.528;
+    if (!along) sphere.position.y -= ocean ? 0.785 : islands ? 1.173 : night ? 3.49 : 1.528;
     sphere.material.map = map;
     sphere.material.color.setScalar(night ? 1.24 : 0.96);
   };

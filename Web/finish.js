@@ -1,6 +1,54 @@
 import * as T from 'three';
 import { raining } from './weather.js';
 
+// Cabinet veneers run along the car, with a vertical cut on the end
+// walls. Sample in vehicle coordinates so the grain stays on the panels
+// if a seat turns or the camera moves. Filter the fine pores at distance.
+export function veneer(s) {
+  const wood = new T.MeshStandardMaterial({
+    name: s.name,
+    color: s.rgb,
+    roughness: s.rough,
+    metalness: s.metal,
+    side: T.DoubleSide,
+  });
+  wood.customProgramCacheKey = () => 'veneer';
+  wood.onBeforeCompile = (shader) => {
+    shader.vertexShader =
+      'varying vec3 vBoard;\n' +
+      shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        `
+      #include <begin_vertex>
+      vec3 axis=abs(normal);
+      vec2 sheet=axis.z>.69?position.xy:axis.y>.69?position.xz:position.zy;
+      vBoard=vec3(sheet,position.z);
+    `,
+      );
+    shader.fragmentShader =
+      'varying vec3 vBoard;\n' +
+      shader.fragmentShader.replace(
+        '#include <color_fragment>',
+        `
+      #include <color_fragment>
+      {
+        float u=vBoard.x,v=vBoard.y;
+        float board=floor(v*4.37);
+        float slope=v+.0036*sin(8.*u+board*1.073+2.37*v)+.0018*sin(4.37*u-23.*v);
+        float ripple=138.*slope+3.95*cos(16.*slope+2.*u)+.39*cos(97.*slope-8.1*u);
+        float curl=.061*cos(ripple)+.043*sin(2.071*ripple)+.046*cos(2.38*ripple);
+        float pores=.052*sin(8.*ripple+4.*u+1.7*sin(1.317*ripple))+.061*cos(12.1*ripple+7.*u);
+        float grain=.036*sin(73.953*board)+curl*(1.-smoothstep(.518,3.5,fwidth(ripple)))
+          +pores*(1.-smoothstep(.049,.376,fwidth(ripple)));
+        float foot=.717+.283*smoothstep(1.139,2.187,vBoard.z);
+        diffuseColor.rgb*=foot*(.961+grain);
+      }
+    `,
+      );
+  };
+  return wood;
+}
+
 // A single mast can occupy just one column in the small reflection
 // and fill a whole section of the glass. Four bilinear samples half a
 // texel to either side of the ray share that edge. The offsets work on

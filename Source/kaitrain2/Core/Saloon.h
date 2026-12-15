@@ -13,6 +13,8 @@ inline constexpr double rearLanding=2.1,rearDoorWidth=1.24;
 inline constexpr double cabPartition=.783;
 // W9 still has the two extra rows later taken out for the car 8 desk.
 inline double cabLining(const Spec& s,bool rear){
+    // Car 1 of S51 boards through the cab, ahead of the partition.
+    if(s.eastI() && !rear)return 1.081;
     return s.nozomi500() && rear?.124:cabPartition;
 }
 // The 4600 trailer has to line up with platform gates for the shorter
@@ -35,6 +37,7 @@ inline constexpr double greenDoor=4.063,greenOpening=.942,greenUpper=2.314,green
 inline constexpr double rapidDoor=3.207,rapidOpening=1.30;
 inline constexpr double rapidPivot=.903,rapidPitch=.97;
 inline bool standbyArm(const Spec& s,int car){
+    if(s.narita())return car==4;
     if(shonan(s))return car==6;
     if(chuo(s) || ls01(s))return car==1;
     return s.suburban() && (!yamanote(s) || car==5);
@@ -73,10 +76,16 @@ inline bool greenCar(const Spec& s,int car){
     return (yamabiko(s) && car==8) || foreOnly(s,car) || (kagayakiSet(s) && car==10);
 }
 inline bool aftOnly(const Spec& s,int car){
+    if(s.saphir())return car!=3 && car!=4;
+    if(s.spacia())return car!=1;
+    if(s.laview())return car==0 || car==7;
+    if(s.skyliner())return car==7;
     if(s.gse())return !car || car>=4;
     if(s.lse())return car>=5;
     if(s.vse())return car>=5 && car!=9;
     if(s.kansai())return car%2==0 || car==5;
+    if(s.shima())return car==0 || car==4 || car==5;
+    if(s.hinotori())return car==0 || car==7;
     if(s.supreme())return false;
     if(s.hayabusa())return car==8 || car==9;
     if(s.mini())return !foreOnly(s,car);
@@ -343,6 +352,9 @@ struct Model;
 void deckFloors(Model&,const Spec&,double height,double nose);
 void entryTrim(Model&,const Spec&,double a,double b,int side);
 inline int bulletSeats(const Spec& s){
+    // East i is a work train. The game lets guests ride in the green
+    // desk chairs and the crew lounge on all six cars.
+    if(s.eastI())return 6+8+12+4+12+4;
     if(rowByCar(s)){
         int total=0;
         for(int i=0;i<s.cars;i++)

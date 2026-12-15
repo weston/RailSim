@@ -73,7 +73,7 @@ export async function showroomTest(browser, url, engine) {
     await tap('unlimited');
     await tap('close');
     await tap('trains');
-    assert.equal(await p.locator('.rr-peek').count(), 58);
+    assert.equal(await p.locator('.rr-peek').count(), 59);
     for (const width of [320, 390, 768, 1024]) {
       await p.setViewportSize({ width, height: 700 });
       const good = await p
@@ -113,6 +113,8 @@ export async function showroomTest(browser, url, engine) {
             clipped: 0,
             tilted: false,
             comfort: 0,
+            shellBacks: 0,
+            shellLegs: 0,
             green: 0,
             turned: 0,
             blinds: 0,
@@ -124,14 +126,91 @@ export async function showroomTest(browser, url, engine) {
             ladders: [],
             slides: [],
             loungeSeats: [],
+            bags: [],
+            flavors: [],
+            channels: [],
             signs: [],
             lockers: new Set(),
             lids: 0,
             lidsOpen: 0,
           };
           scene.traverse((o) => {
+            if (
+              o.visible &&
+              o.parent?.visible &&
+              (o.name.startsWith('Dispensed ') || o.name.startsWith('Drink key '))
+            ) {
+              const point = o.position.clone().project(camera);
+              const box = renderer.domElement.getBoundingClientRect();
+              const location = {
+                x: box.left + box.width * (1 + point.x) * 0.5,
+                y: box.top + box.height * (1 - point.y) * 0.5,
+                flavor: o.name.split(' ').at(-1),
+                height: o.position.y,
+              };
+              if (o.name.startsWith('Drink key ')) window.frameCheck.flavors.push(location);
+              else window.frameCheck.can = location;
+            }
+            if (o.name === 'Saphir premium seats' && o.parent?.visible) {
+              const a = o.instanceMatrix.array;
+              window.frameCheck.premiumTurn = Array.from({ length: o.count }, (_, i) => a[i * 16 + 1]);
+              window.frameCheck.premiumPivots = Array.from({ length: o.count }, (_, i) => [
+                a[i * 16 + 12],
+                a[i * 16 + 13],
+              ]);
+            }
+            if (o.visible && o.name === 'Sky window') {
+              const point = o.position.clone().project(camera);
+              const { left, top, width, height } = renderer.domElement.getBoundingClientRect();
+              if (Math.abs(point.x) < 1 && Math.abs(point.y) < 1)
+                window.frameCheck.sky = {
+                  x: left + ((1 + point.x) * width) / 2,
+                  y: top + ((1 - point.y) * height) / 2,
+                  revision: o.material.map.version,
+                };
+            }
+            if (o.visible && o.name === 'Laview adjustable partition') {
+              const point = o.position.clone().project(camera);
+              const { left, top, width, height } = renderer.domElement.getBoundingClientRect();
+              const { veil, cabin, sun } = o.material.uniforms;
+              window.frameCheck.partition = {
+                x: left + ((1 + point.x) * width) / 2,
+                y: top + ((1 - point.y) * height) / 2,
+                frosted: veil.value,
+                cabin: cabin.value?.isRenderTargetTexture,
+                light: sun.value,
+              };
+            }
+            if (o.visible && (o.name.startsWith('Camera key ') || o.name === 'Survey screen')) {
+              const point = o.position.clone().project(camera);
+              const { left, top, width, height } = renderer.domElement.getBoundingClientRect();
+              const spot = { x: left + ((1 + point.x) * width) / 2, y: top + ((1 - point.y) * height) / 2 };
+              if (o.name === 'Survey screen') {
+                window.frameCheck.monitor = spot;
+                window.frameCheck.feed = o.material.map.isRenderTargetTexture;
+              } else window.frameCheck.channels.push(spot);
+            }
+            if (o.visible && o.name.startsWith('Airport suitcase ')) {
+              const point = o.position.clone();
+              point.y += 0.338;
+              point.project(camera);
+              const bounds = renderer.domElement.getBoundingClientRect();
+              window.frameCheck.bags.push({
+                x: bounds.left + bounds.width * (1 + point.x) * 0.5,
+                y: bounds.top + bounds.height * (1 - point.y) * 0.5,
+                stowed: o.position.z > 0.972 && Math.abs(o.position.y - 1.241) < 0.0001,
+                handle: o.children[0].position.z,
+              });
+            }
             if (o.name === 'Window view' && o.visible)
               window.frameCheck.windowView = o.material.map.image.src.split('/').at(-1);
+            if (o.isPointLight && o.position.y > 3.65 && o.intensity > 0)
+              window.frameCheck.arrival = o.color.b > o.color.r;
+            if (o.isInstancedMesh && o.material?.name === 'GoldWeave') {
+              const tilt = o.instanceMatrix.array[2];
+              if (tilt > 0.36 && tilt < 0.41) window.frameCheck.shellBacks += o.count;
+              if (tilt > 0.8) window.frameCheck.shellLegs += o.count;
+            }
             if (o.name === 'Test platform' && o.visible) window.frameCheck.platform = o.position.x;
             if (o.name === 'Cylinder jacket') window.frameCheck.covered = o.visible;
             if (o.name === 'Overhead bin' && !window.frameCheck.lockers.has(o.instanceMatrix)) {
@@ -145,6 +224,7 @@ export async function showroomTest(browser, url, engine) {
             if (o.name === 'Cab ladder hinge') window.frameCheck.ladders.push(o.rotation.y);
             if (o.name === 'Cab ladder lower section') window.frameCheck.slides.push(o.position.x);
             if (o.name === 'Service curtain') window.frameCheck.signs.push(o.material.map.offset.y);
+            if (o.name === 'Dessert service' && o.visible) window.frameCheck.tray = o.position.y;
             if (o.name === 'Observation pairs') {
               const seats = o.instanceMatrix.array;
               for (let i = 0; i < 16; i++) window.frameCheck.loungeSeats.push(Math.abs(seats[i * 16]));
@@ -827,6 +907,312 @@ export async function showroomTest(browser, url, engine) {
     await action('close');
     await closed();
     await p.setViewportSize({ width: 390, height: 844 });
+    await tap('look:K80000');
+    await ready();
+    await action('recline');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 1 of 7');
+    assert.match(await p.locator('.rr-caption span').textContent(), /Premium.*1/);
+    await fits(320, 568);
+    await action('recline');
+    await p.waitForFunction(() => window.frameCheck.shellBacks === 42 && window.frameCheck.shellLegs === 42);
+    await action('light');
+    await p.waitForFunction(
+      () => window.frameCheck.arrival && window.frameCheck.windowView === 'moonrise.jpg',
+    );
+    await action('light');
+    await p.waitForFunction(
+      () => window.frameCheck.arrival === false && window.frameCheck.windowView === 'torii.jpg',
+    );
+    await fits(568, 320);
+    await action('recline');
+    await p.waitForFunction(() => !window.frameCheck.shellBacks && !window.frameCheck.shellLegs);
+    await action('tour');
+    await slider.fill('155');
+    await action('tour');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 1 of 13');
+    assert.match(await p.locator('.rr-caption span').textContent(), /Regular.*2/);
+    await action('rear');
+    await action('tour');
+    assert.match(await p.locator('.rr-caption span').textContent(), /Premium.*8/);
+    await action('close');
+    await closed();
+    await p.setViewportSize({ width: 390, height: 844 });
+    await tap('look:E261');
+    await ready();
+    await action('ocean');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Premium · Car 1');
+    await fits(390, 844);
+    await p.waitForFunction(
+      () => window.frameCheck.windowView === 'sagami.jpg' && window.frameCheck.premiumTurn?.length === 20,
+    );
+    const seatsAtRest = (await sample()).premiumPivots;
+    await p.touchscreen.tap(195, 422);
+    await p.waitForFunction(() => window.frameCheck.premiumTurn?.every((v) => Math.abs(v - 0.5) < 0.00001));
+    assert.deepEqual((await sample()).premiumPivots, seatsAtRest);
+    await action('room');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Window seat · Car 1');
+    const coast = (await sample()).pitch;
+    await fits(568, 320);
+    await action('ocean');
+    await p.waitForFunction(
+      (old) =>
+        Math.abs(window.frameCheck.pitch - old) > 0.05 &&
+        window.frameCheck.premiumTurn?.every((v) => Math.abs(v) < 0.00001),
+      coast,
+    );
+    await action('light');
+    await p.waitForFunction(() => window.frameCheck.windowView === 'sagami-moon.jpg');
+    await action('light');
+    await fits(320, 568);
+    for (const label of [
+      'Six seats · Car 2',
+      'Sea view · Car 2',
+      'Four seats · Car 3',
+      'Corridor · Car 3',
+      'Café · Car 4',
+      'Counter · Car 4',
+      'Green Car · Car 5',
+      'Green Car · Car 6',
+      'Skylights · Car 7',
+      'Tokyo end · Car 8',
+    ]) {
+      await action('room');
+      assert.equal(await slider.getAttribute('aria-valuetext'), label);
+    }
+    await action('ocean');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Premium · Car 1');
+    await action('close');
+    await closed();
+    await p.setViewportSize({ width: 390, height: 844 });
+    await tap('look:N100');
+    await ready();
+    await action('tour');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Lounge · Car 1');
+    await action('room');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Café · Car 1');
+    await action('sky');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Spring · Car 1');
+    for (const [width, height, season] of [
+      [390, 844, 'Summer'],
+      [568, 320, 'Autumn'],
+      [320, 568, 'Winter'],
+    ]) {
+      await fits(width, height);
+      await p.waitForFunction(() => !!window.frameCheck.sky);
+      const { x, y, revision } = (await sample()).sky;
+      await p.touchscreen.tap(x, y);
+      await p.waitForFunction((prev) => window.frameCheck.sky?.revision > prev, revision);
+      assert.equal(await slider.getAttribute('aria-valuetext'), season + ' · Car 1');
+    }
+    await action('sky');
+    for (const caption of [
+      'Premium · Car 2',
+      'Standard · Car 3',
+      'Standard · Car 4',
+      'Box seats · Car 5',
+      'Suite · Car 6',
+      'Compartment · Car 6',
+      'Spring · Car 6',
+      'Lounge · Car 1',
+    ]) {
+      await action('room');
+      assert.equal(await slider.getAttribute('aria-valuetext'), caption);
+    }
+    await action('rear');
+    await action('sky');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Spring · Car 6');
+    await action('sky');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Summer · Car 6');
+    await action('close');
+    await closed();
+    await p.setViewportSize({ width: 390, height: 844 });
+    await tap('look:001');
+    await ready();
+    await action('glass');
+    const glassKey = p.locator('[data-model=glass]');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 1 of 8');
+    for (const size of [
+      [390, 844],
+      [568, 320],
+      [320, 568],
+    ]) {
+      await fits(...size);
+      await p.waitForFunction(() => window.frameCheck.partition?.frosted === 0);
+      const { x, y } = (await sample()).partition;
+      await p.touchscreen.tap(x, y);
+      await p.waitForFunction(
+        () => window.frameCheck.partition?.frosted === 1 && window.frameCheck.partition.cabin,
+      );
+      assert.equal(await glassKey.getAttribute('aria-label'), 'Clear glass');
+      await action('glass');
+      await p.waitForFunction(() => window.frameCheck.partition?.frosted === 0);
+      assert.equal(await glassKey.getAttribute('aria-label'), 'Frost glass');
+    }
+    await action('tour');
+    await slider.fill('375');
+    await action('tour');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 1 of 15');
+    assert.equal(await glassKey.getAttribute('aria-label'), 'Front row');
+    await action('glass');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 1 of 8');
+    await action('rear');
+    await action('tour');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 1 of 12');
+    assert.equal(await glassKey.getAttribute('aria-label'), 'Front row');
+    await action('glass');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 1 of 12');
+    await action('glass');
+    await action('light');
+    await p.waitForFunction(
+      () => window.frameCheck.partition?.light < 0.7 && window.frameCheck.partition.frosted === 1,
+    );
+    await action('tour');
+    await p.waitForFunction(() => !window.frameCheck.partition);
+    await action('close');
+    await closed();
+    assert.deepEqual(await state(), initial);
+    await p.setViewportSize({ width: 390, height: 844 });
+    await tap('look:E926');
+    await ready();
+    await action('tour');
+    await p.waitForFunction(() => window.frameCheck.feed && window.frameCheck.channels.length === 3);
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Wheels · Car 3');
+    await action('room');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Roof · Car 3');
+    for (const [i, label, size] of [
+      [2, 'Rails', [390, 844]],
+      [0, 'Wheels', [568, 320]],
+      [1, 'Roof', [320, 568]],
+    ]) {
+      await fits(...size);
+      const spot = (await sample()).channels[i];
+      await p.touchscreen.tap(spot.x, spot.y);
+      assert.equal(await slider.getAttribute('aria-valuetext'), label + ' · Car 3');
+    }
+    const monitor = (await sample()).monitor;
+    await p.touchscreen.tap(monitor.x, monitor.y);
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Rails · Car 3');
+    await slider.fill('0');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Wheels · Car 3');
+    await action('tour');
+    await p.waitForFunction(() => !window.frameCheck.feed && !window.frameCheck.channels.length);
+    await action('close');
+    await closed();
+    assert.deepEqual(await state(), initial);
+    await p.setViewportSize({ width: 390, height: 844 });
+    await tap('look:AE');
+    await ready();
+    await action('tour');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 1 of 10');
+    const dispenser = p.locator('[data-model=drinks]');
+    await action('drinks');
+    await p.waitForFunction(() => window.frameCheck.flavors.length === 3);
+    assert.match(await p.locator('.rr-caption span').textContent(), /Drinks.*4/);
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Orange');
+    const flavors = ['Orange', 'Melon', 'Soda'];
+    for (const [i, size] of [
+      [0, [390, 844]],
+      [1, [568, 320]],
+      [2, [320, 568]],
+    ]) {
+      await fits(...size);
+      const { x, y } = (await sample()).flavors[i];
+      await p.touchscreen.tap(x, y);
+      await p.waitForFunction((name) => window.frameCheck.can?.flavor === name, flavors[i]);
+      assert.equal(await slider.getAttribute('aria-valuetext'), flavors[i]);
+      assert.equal(await dispenser.getAttribute('aria-label'), 'Take can');
+      const can = (await sample()).can;
+      assert.ok(Math.abs(can.height - 1.593) < 0.001);
+      await p.touchscreen.tap(can.x, can.y);
+      await p.waitForFunction(() => !window.frameCheck.can);
+      assert.equal(await dispenser.getAttribute('aria-label'), 'Get ' + flavors[i].toLowerCase());
+    }
+    await action('drinks');
+    await p.waitForFunction(() => window.frameCheck.can?.flavor === 'Soda');
+    await action('tour');
+    await p.waitForFunction(() => !window.frameCheck.can && !window.frameCheck.flavors.length);
+    await slider.fill('562');
+    await action('tour');
+    assert.match(await p.locator('.rr-caption span').textContent(), /Inside.*5/);
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 1 of 11');
+    await action('close');
+    await closed();
+    await p.setViewportSize({ width: 390, height: 844 });
+    await tap('look:E259');
+    await ready();
+    await action('tour');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 1 of 10');
+    await action('bags');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Bag 1 of 3');
+    const bagButton = p.locator('[data-model=bags]');
+    assert.equal(await bagButton.getAttribute('aria-label'), 'Stow bag');
+    await p.waitForFunction(() => window.frameCheck.bags[0]?.handle > 0.8);
+    const tapSuitcase = async (i) => {
+      const { x, y } = (await sample()).bags[i];
+      await p.touchscreen.tap(x, y);
+    };
+    await tapSuitcase(0);
+    await p.waitForFunction(
+      () => window.frameCheck.bags[0]?.stowed && window.frameCheck.bags[0].handle < 0.6,
+    );
+    assert.equal(await bagButton.getAttribute('aria-label'), 'Pick up');
+    await slider.fill('500');
+    await action('bags');
+    await slider.fill('1000');
+    await action('bags');
+    await p.waitForFunction(
+      () => window.frameCheck.bags.length === 3 && window.frameCheck.bags.every((b) => b.stowed),
+    );
+    await fits(568, 320);
+    const threeBags = (await sample()).bags;
+    assert.ok(threeBags[0].x < threeBags[1].x && threeBags[1].x < threeBags[2].x);
+    await tapSuitcase(1);
+    await p.waitForFunction(() => window.frameCheck.bags[1]?.handle > 0.9);
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Bag 2 of 3');
+    assert.equal(await bagButton.getAttribute('aria-label'), 'Stow bag');
+    await action('tour');
+    await action('rear');
+    await action('tour');
+    await p.waitForFunction(() => window.frameCheck.bags.length === 2);
+    assert.match(await p.locator('.rr-caption span').textContent(), /Green Car.*6/);
+    await action('close');
+    await closed();
+    await p.setViewportSize({ width: 390, height: 844 });
+    await tap('look:K50000');
+    await ready();
+    await action('tour');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Observation · Car 1');
+    await action('cafe');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Upper café · Car 3');
+    await p.waitForFunction(() => window.frameCheck.windowView === 'minoura.jpg');
+    await action('light');
+    await p.waitForFunction(() => window.frameCheck.windowView === 'coaster.jpg');
+    await action('light');
+    assert.equal(await p.locator('[data-model=room]').getAttribute('aria-label'), 'Downstairs');
+    await fits(320, 568);
+    await action('cafe');
+    await p.waitForFunction(() => Math.abs(window.frameCheck.tray - 2.946) < 0.00001);
+    assert.equal(await p.locator('[data-model=cafe]').getAttribute('aria-label'), 'Clear');
+    await action('room');
+    await p.waitForFunction(() => window.frameCheck.tray === undefined);
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Lower café · Car 3');
+    await fits(568, 320);
+    await action('cafe');
+    await p.waitForFunction(() => Math.abs(window.frameCheck.tray - 1.085) < 0.00001);
+    await action('cafe');
+    await p.waitForFunction(() => window.frameCheck.tray === undefined);
+    for (const title of ['Western suite', 'Japanese suite', 'Salon']) {
+      await action('room');
+      assert.equal(await slider.getAttribute('aria-valuetext'), title + ' · Car 4');
+    }
+    await slider.fill('1000');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Observation · Car 6');
+    await action('tour');
+    await action('cafe');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Upper café · Car 3');
+    await action('close');
+    await closed();
+    await p.setViewportSize({ width: 390, height: 844 });
     await tap('look:VSE');
     await ready();
     const facing = (across) =>
@@ -1081,6 +1467,17 @@ export async function showroomTest(browser, url, engine) {
     await tap('look:N700S');
     await p.locator('#rr-exhibit strong').filter({ hasText: 'unavailable' }).waitFor();
     await action('close');
+    await closed();
+    // Also lose the context of a fully drawn model. Releasing it a second
+    // time on dialog close emits INVALID_OPERATION in Chromium.
+    await tap('look:N700S');
+    await ready();
+    const lost = await p.locator('#rr-exhibit canvas').evaluate((canvas) => {
+      const ext = canvas.getContext('webgl2').getExtension('WEBGL_lose_context');
+      ext?.loseContext();
+      return !!ext;
+    });
+    if (!lost) await action('close');
     await closed();
     await tap('look:N700S');
     await ready();

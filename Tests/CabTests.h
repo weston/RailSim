@@ -62,7 +62,7 @@ void checkCabSightlines(){
             V dial=speedDial(s)-V{.012,0,0};
             visible("speedometer",dial);
             if(!s.conventional() && !s.maxSeries()){
-                const double wall=-s.nose()-cabPartition;
+                const double wall=-s.nose()-cabLining(s,false);
                 const auto across=[&](double y,double z){
                     return obstruction(s,shell,{wall-.13,y,z},{wall+.13,y,z});
                 };

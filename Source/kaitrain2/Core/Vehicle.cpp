@@ -18,6 +18,14 @@
 #include "Vse.h"
 #include "Jacobs.h"
 #include "Lse.h"
+#include "Shima.h"
+#include "Hinotori.h"
+#include "Narita.h"
+#include "Skyliner.h"
+#include "EastI.h"
+#include "Laview.h"
+#include "Spacia.h"
+#include "Saphir.h"
 #include <algorithm>
 namespace rail {
 // A continuous panel with radiused seal and an actual glazed aperture.
@@ -26,9 +34,13 @@ void glass::window(Model& m,double x,double y,double width,double z,double h,dou
     constexpr int n=32;
     double side=(y>0?1:-1)*(inside?-1:1);
     auto edge=[&](int i,double offset,double out) {
+        // The powers round the corners and amplify even a tiny sin(pi).
+        // Pin the quadrants to close the reveal on narrow and wide panes.
         double a=2*pi*i/n;
-        return V{x+(width*.5+offset)*std::copysign(std::pow(std::abs(std::cos(a)),exponent),std::cos(a)),y+out*side,
-                 z+(h*.5+offset)*std::copysign(std::pow(std::abs(std::sin(a)),exponent),std::sin(a))};
+        const double u=i%(n/2)==n/4?0.:std::cos(a);
+        const double v=i%(n/2)==0?0.:std::sin(a);
+        return V{x+(width*.5+offset)*std::copysign(std::pow(std::abs(u),exponent),u),y+out*side,
+                 z+(h*.5+offset)*std::copysign(std::pow(std::abs(v),exponent),v)};
     };
     auto outside=[&](int i) {
         double a=2*pi*i/n,scale=std::max(std::abs(std::cos(a)),std::abs(std::sin(a)));
@@ -65,6 +77,7 @@ Livery scheme(Series id){
         case Series::Bullet300:case Series::Bullet700:case Series::Bullet800:return {Paint,Paint,Paint,Stripe,Paint};
         case Series::MaxE1:return {Paint,Body,Body,Stripe,Body};
         case Series::E956:return {Paint,Paint,Paint,Stripe,Paint};
+        case Series::E926:return {Body,Body,Body,Paint,Body};
         case Series::E8:case Series::E3:return {Paint,Body,Body,Body,Body};
         case Series::E2:return {Body,Body,Paint,Stripe,Paint};
         case Series::JNR103:case Series::JNR201:return {Alloy,Paint,Paint,Paint,Paint};
@@ -638,7 +651,8 @@ void cabBulkhead(Model& m,const Spec& spec,bool rear){
     m.box(finish,{lining,0,3.413},{depth,3.145,.031});
     for(int k:{-1,1}){
         const double y=k*1.035;
-        m.box(finish,{lining,k*1.553,2.345},{depth,.022,2.148});
+        if(!spec.eastI() || rear)m.box(finish,{lining,k*1.553,2.345},{depth,.022,2.148});
+        else m.box(finish,{x+.063,k*1.553,2.345},{.126,.022,2.148});
         m.box(finish,{x,y,2.345},{.066,1.112,2.15});
         m.box(Linen,{x-.039,y,2.345},{.012,1.111,2.15});
         m.box(Iron,{x,k*.479,2.218},{.081,.044,1.893});
@@ -772,7 +786,7 @@ void saloonGlass(Model& m,const Spec& s,size_t first,bool twoDeck=false){
     for(size_t i=first;i<vertices.size();i++){
         auto& v=vertices[i];
         if(v.z<1.18)continue;
-        if((citySet(s) || s.osakaLoop()) && std::abs(v.nx)>.99 && std::abs(v.y)<1.555){
+        if((citySet(s) || s.osakaLoop() || s.laview() || s.spacia() || s.saphir()) && std::abs(v.nx)>.99 && std::abs(v.y)<1.555){
             v.u=-3.f;v.v=0.f;
             continue;
         }
@@ -1420,7 +1434,7 @@ void bogies(Model& m,const Spec& s,Model& trucks,Car role,int car){
     const int local=role==Car::Coach?car:0;
     for(double cx:{-s.truckInset(local,false),-s.length(local)+s.truckInset(local,true)})
         truckFrame(trucks,s,role,cx,bogiePitch(s)*.5,car);
-    if(s.kansai() || s.gse())return;
+    if(s.fittedExpress() && !s.articulated())return;
     if(s.seto()){
         if(car==2 || car==4)suburbanEquipment(m,s);
         return;
@@ -1552,11 +1566,18 @@ Model buildCar(Spec spec,Car role,CarBuild options){
         saloonGlass(m,spec,cab);
         if(driving)cockpit(m,spec,role==Car::Tail);
         roofEquipment(m,spec,role,spec.roof(),collector,arm,car);
-    }else if(spec.kansai()){
-        const int car=driving?role==Car::Lead?0:5:carIndex;
+    }else if(spec.fittedExpress()){
+        const int car=driving?role==Car::Lead?0:spec.cars-1:carIndex;
         if(driving)buildNose(m,spec,role==Car::Tail,animatedWiper && role==Car::Lead);
         const auto cab=m.meshes.contains(Glazing)?m.meshes.at(Glazing).vertices.size():0;
-        kansai::body(m,spec,car,doors,seats,separateChairs && seats,separateInterior);
+        if(spec.shima())shima::body(m,spec,car,doors,seats,separateChairs && seats);
+        else if(spec.hinotori())hino::body(m,spec,car,doors,seats,separateChairs && seats);
+        else if(spec.narita())narita::body(m,spec,car,doors,seats,separateChairs && seats);
+        else if(spec.skyliner())ae::body(m,spec,car,doors,seats,separateChairs && seats);
+        else if(spec.laview())laview::body(m,spec,car,doors,seats,separateChairs && seats);
+        else if(spec.saphir())izu::body(m,spec,car,doors,seats,separateChairs && seats);
+        else if(spec.spacia())spx::body(m,spec,car,doors,seats,separateChairs && seats,separateInterior);
+        else kansai::body(m,spec,car,doors,seats,separateChairs && seats,separateInterior);
         saloonGlass(m,spec,cab);
         if(driving)cockpit(m,spec,role==Car::Tail);
         roofEquipment(m,spec,role,spec.roof(),collector,arm,car);
@@ -1596,7 +1617,7 @@ Model buildCar(Spec spec,Car role,CarBuild options){
                 skirtPanels(m,spec,k,L>0.);
             if(!spec.conventional()){
                 bulletFairings(m,spec,split?deckStart(L):L,split,k,length);
-                if(L>0)cabHatch(m,spec,k);
+                if(L>0 && !spec.eastI())cabHatch(m,spec,k);
             }
             auto panel=[&](double a,double b,bool glazed,bool entry=false){
                 if(spec.commuter() && entry){
@@ -1665,11 +1686,14 @@ Model buildCar(Spec spec,Car role,CarBuild options){
                     }else m.box(spec.series==Series::Sunrise?Paint:Body,{c,k*1.624,3.32+(h-3.68)/2},{width,.052,h-3.68});
                 }
             }else{
-                if(!observation && !rowByCar(spec) && !citySet(spec) && !spec.osakaLoop()){
+                if(!observation && !rowByCar(spec) && !citySet(spec) && !spec.osakaLoop() && !spec.eastI()){
                     panel(L,L+.97,false);
                     panel(L+.97,L+2.23,false,true);
                 }
-                if(spec.osakaLoop()){
+                if(spec.eastI()){
+                    const int car=role==Car::Lead?0:role==Car::Tail?5:carIndex;
+                    easti::laboratory(m,spec,car,k,seats,doors);
+                }else if(spec.osakaLoop()){
                     loopWall(m,spec,role,carIndex,k,seats,doors);
                 }else if(rowByCar(spec)){
                     const int car=role==Car::Lead?0:role==Car::Tail?spec.cars-1:carIndex;

@@ -4,6 +4,14 @@
 #include "Odakyu.h"
 #include "Vse.h"
 #include "Lse.h"
+#include "Shima.h"
+#include "Hinotori.h"
+#include "Skyliner.h"
+#include "EastI.h"
+#include "Laview.h"
+#include "Spacia.h"
+#include "Saphir.h"
+#include "Kintetsu.h"
 #include "PS208.h"
 
 namespace rail {
@@ -18,11 +26,16 @@ bool collectorOn(const Spec& s,int i){
     // enough for the entire rig. Other trains use the intermediate roofs.
     if(s.cars==2)return i==0;
     // Type 22 at the Tokyo end carried its own PS200 diamond.
-    if(firstHikari(s))return i%2==1;
-    if(s.seto())return i==2 || i==4;
+    if(firstHikari(s) || s.skyliner())return i%2==1;
+    if(s.saphir())return i==2 || i==4 || i==6;
+    if(s.seto() || s.narita() || s.spacia())return i==2 || i==4;
+    if(s.eastI())return i==1 || i==3 || i==5;
+    if(s.laview())return i==1 || i==3 || i==5;
     if(s.gse())return i==1 || i==3 || i==5;
     if(s.lse())return lse::collector(i);
     if(s.vse())return i==2 || i==7;
+    if(s.shima())return shima::plan(i).motor();
+    if(s.hinotori())return hino::plan(i).motor();
     if(s.kansai())return i==1 || i==4;
     if(ls01(s))return i==1 || i==4 || i==7;
     if(i==0 || i==s.cars-1)return false;
@@ -428,6 +441,17 @@ void cityCollectors(Model& m,const Spec& s,int car,bool coach){
     if(coach && standbyArm(s,car))singleArm(m,{-3.411,0,s.roof()+.016},-1,true);
 }
 void roofEquipment(Model& m,const Spec& s,Car role,double h,bool collector,Model* separate,int car){
+    if(s.eastI()){
+        car=role==Car::Tail?5:role==Car::Lead?0:car;
+        easti::roof(m,s,car);
+        if(collector && collectorOn(s,car)){
+            Model& arm=separate?*separate:m;
+            const double x=easti::shoe(car);
+            singleArm(arm,{x,0,h+.017},car==5?1:-1,car==1);
+            if(car==3)easti::instrument(arm,x);
+        }
+        return;
+    }
     if(s.lse()){
         lse::roof(m,car);
         if(collector && lse::collector(car))
@@ -444,6 +468,105 @@ void roofEquipment(Model& m,const Spec& s,Car role,double h,bool collector,Model
         odakyu::roof(m,s,car);
         if(collector && car%2==1)
             singleArm(separate?*separate:m,{car==5?2.61-s.length(car):-2.61,0,h+.052},car==5?1:-1,false);
+        return;
+    }
+    if(s.saphir()){
+        izu::roof(m,izu::plan(car));
+        if(collector && collectorOn(s,car)){
+            // PS33H. The extra arm at the Shimoda end of car 5 is stowed.
+            singleArm(separate?*separate:m,{-17.614,0,3.634},1,false);
+            if(car==4)singleArm(separate?*separate:m,{-2.386,0,3.634},-1,true);
+        }
+        return;
+    }
+    if(s.spacia()){
+        spx::roof(m,spx::plan(car));
+        if(collector && collectorOn(s,car)){
+            for(int k:{-1,1})
+                singleArm(separate?*separate:m,{-s.length(car)*.5+k*7.325,0,h+.081},k,false);
+        }
+        return;
+    }
+    if(s.laview()){
+        laview::roof(m,car);
+        if(collector && collectorOn(s,car))singleArm(separate?*separate:m,{-2.169,0,h+.042},-1,false);
+        return;
+    }
+    if(s.skyliner()){
+        ae::roof(m,car);
+        if(collector && collectorOn(s,car)){
+            const bool rear=car==7;
+            singleArm(separate?*separate:m,{rear?2.552-s.length(car):-2.552,0,h+.057},rear?1:-1,false);
+        }
+        return;
+    }
+    if(s.narita()){
+        h=shellHeight(s,role,car);
+        // Cooling units are under the floor. The spines stay low apart
+        // from antenna pods and the pantograph wells in cars 3 and 5.
+        const bool motor=role==Car::Coach;
+        const double lo=motor?.142:4.58,hi=s.length(car)-.142;
+        for(int k:{-1,1}){
+            m.box(Alloy,{-(hi+lo)*.5,.718*k,h-.013},{hi-lo,.039,.061});
+            for(int j=0;j<3;j++){
+                const double d=std::lerp(lo,hi,.099+.392*j);
+                m.box(Body,{-d,.715*k,h+.016},{.414,.13,.046});
+            }
+        }
+        m.box(Alloy,{-(hi+lo)*.5,0,h+.009},{hi-lo,.127,.069});
+        m.box(Body,{-17.914,0,h+.043},{.468,1.211,.089});
+        if(!motor){
+            for(double d:{5.437,8.44,11.44}){
+                m.tube(Body,{-d,0,h+.046},{-d,0,h+.268},.047,10);
+                m.tube(Rubber,{-d,0,h+.268},{-d,0,h+.318},.043,10);
+            }
+        }
+        if(collector && collectorOn(s,car)){
+            Model& arms=separate?*separate:m;
+            singleArm(arms,{-17.676,0,h+.019},1,false);
+            if(standbyArm(s,car)){
+                // The spare arm parks in a shallow well at the Tokyo end.
+                Model spare;
+                singleArm(spare,{-2.324,0,0.},-1,true);
+                const double scale=(3.98-h)/.717;
+                for(auto& [finish,g]:spare.meshes)for(auto& v:g.vertices){
+                    v.z=float(h+scale*v.z);
+                    const auto n=V{v.nx,v.ny,v.nz/scale}.unit();
+                    v.nx=float(n.x);v.ny=float(n.y);v.nz=float(n.z);
+                }
+                arms.mount(spare,{});
+            }
+        }
+        return;
+    }
+    if(s.hinotori()){
+        // Two central cooling units on each low roof. All four arms
+        // hinge toward Osaka at the far end of their motor cars.
+        auto p=hino::plan(car);
+        h=shellHeight(s,role,car);
+        if(!p.premium()){
+            for(double d:{7.842,12.158})kintetsu::airUnit(m,h,-d,4.237,.269);
+            for(int k:{-1,1}){
+                m.box(Zinc,{-10.,.674*k,h+.023},{19.442,.112,.068});
+                for(double d:{1.317,5.224,14.765,18.191})
+                    m.tube(Iron,{-d,.674*k,h},{-d,.674*k,h+.101},.09,10);
+            }
+            if(collector && p.motor())
+                singleArm(separate?*separate:m,{-17.04,0,h+.041},1,false);
+        }else{
+            m.box(Body,{-20.694,0,h+.034},{.819,.842,.091});
+            m.tube(Zinc,{-20.698,0,h+.058},{-20.698,0,h+.208},.064,12);
+            m.box(Body,{-20.687,0,h+.203},{.551,.124,.192});
+        }
+        return;
+    }
+    if(s.shima()){
+        shima::roof(m,s,car);
+        if(collector && shima::plan(car).motor()){
+            Model& arms=separate?*separate:m;
+            if(car==1)singleArm(arms,{-3.602,0,3.81},-1,false);
+            singleArm(arms,{3.602-s.length(car),0,3.81},car==1?-1:1,false);
+        }
         return;
     }
     if(s.kansai()){

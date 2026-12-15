@@ -24,6 +24,14 @@ static void checkMesh(const Model& m){
 #include "CabTests.h"
 #include "VseTests.h"
 #include "LseTests.h"
+#include "ShimaTests.h"
+#include "HinotoriTests.h"
+#include "NaritaTests.h"
+#include "SkylinerTests.h"
+#include "EastITests.h"
+#include "LaviewTests.h"
+#include "SpaciaTests.h"
+#include "SaphirTests.h"
 #include "CompanyTests.h"
 #include "SceneryTests.h"
 static void checkShortRides(){
@@ -38,10 +46,18 @@ static void checkShortRides(){
         auto s=ridePreset(Series(i));
         auto batch=preset(Series(i));
         if(s.conventional() && !citySet(s) && !s.takasaki() && !ls01(s) && !s.seto() &&
-           !s.kansai() && !s.gse() && !s.articulated())assert(s==batch);
+           !s.fittedExpress())assert(s==batch);
         else {
             assert(s.cars>=6 && s.cars<=16 && s.cars>batch.cars);
-            assert(estimate(s).capacity>estimate(batch).capacity);
+            if(s.shima())assert(estimate(s).capacity==138);
+            else if(s.hinotori())assert(estimate(s).capacity==327);
+            else if(s.narita())assert(estimate(s).capacity==290);
+            else if(s.skyliner())assert(estimate(s).capacity==398);
+            else if(s.saphir())assert(estimate(s).capacity==164);
+            else if(s.spacia())assert(estimate(s).capacity==212);
+            else if(s.laview())assert(estimate(s).capacity==422);
+            else if(s.eastI())assert(estimate(s).capacity==46);
+            else assert(estimate(s).capacity>estimate(batch).capacity);
             auto last=carriage(0,s.cars-1,s).point({-s.length(),0,0});
             assert(std::abs(last.x+s.trainLength())<.001);
         }
@@ -544,7 +560,7 @@ static void checkInstruments(){
             assert((center*(1./dial)-nominal).norm()<.0001);
         }
     }
-    assert(modern==18);
+    assert(modern==19);
     Model card;
     card.decal(Crown,{0,0,1},{0,0,0},{0,1,0},{0,1,1},0,0,1,1);
     auto& pts=card.meshes.at(Crown).vertices;
@@ -1079,6 +1095,14 @@ int main(){
     checkGse();
     checkVse();
     checkLse();
+    checkShimakaze();
+    checkHinotori();
+    checkNarita();
+    checkSkyliner();
+    checkS51();
+    checkLaview();
+    checkSpacia();
+    checkSaphir();
     checkInstruments();
     checkCabSightlines();
     checkCorridor();

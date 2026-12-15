@@ -1,6 +1,8 @@
 #include "Bogie.h"
+#include "EastI.h"
 #include "Seto.h"
 #include "Kansai.h"
+#include "Hinotori.h"
 
 namespace rail {
 WheelWell wheelWell(Series id){
@@ -11,7 +13,7 @@ WheelWell wheelWell(Series id){
         case Zero: case Bullet200: return {.527,2.05,.051};
         case Bullet100: return {.927,1.982,.091};
         case E2: return {.406,1.852,.619};
-        case E3: return {.872,1.746,.472};
+        case E926: case E3: return {.872,1.746,.472};
         case E6: return {.476,1.813,.364};
         case E8: return {.751,1.745,.473};
         case MaxE4: return {.772,1.774,.436};
@@ -115,17 +117,19 @@ void compact(Mesh& mesh){
 void openWheelWells(Model& body,const Spec& s,bool cab){
     const auto well=wheelWell(s.series);
     if(!well.height)return;
+    const int local=cab?0:1;
+    const std::array centres{-s.truckInset(local,false),s.truckInset(local,true)-s.length(local)};
     std::vector<std::pair<V,V>> edges;
     for(auto& [surface,m]:body.meshes){
         if(std::none_of(m.vertices.begin(),m.vertices.end(),[&](const Vertex& v){return v.z<well.height;}))continue;
-        for(double x:{-s.bogieInset(),-s.length(cab?0:1)+s.bogieInset()})recess(m,x,well,edges);
+        for(double x:centres)recess(m,x,well,edges);
         compact(m);
     }
     for(auto& [p,q]:edges){
         V lip{0.,p.y>0?-.041:.041,0.};
         body.quad(Iron,p,q,q+lip,p+lip);
     }
-    for(double x:{-s.bogieInset(),-s.length(cab?0:1)+s.bogieInset()}){
+    for(double x:centres){
         // Recessed wheelhouse and return walls block reflections off
         // the inside of the body, including on a low tracking shot.
         // A rectangular liner pokes through the slim noses of the 500
@@ -294,7 +298,14 @@ void truckFrame(Model& m,const Spec& s,Car role,double cx,double halfSpacing,int
     const bool container=s.freight() && role!=Car::Lead && !(id==Series::M250 && role==Car::Tail);
     const bool diesel=hauler && id==Series::DD51;
     const bool idler=diesel && std::abs(cx+s.length()*.5)<.01;
-    const bool powered=s.gse()?role==Car::Coach && car!=3:
+    if(s.eastI() && car==2)easti::measuringTruck(m,cx);
+    const bool powered=s.saphir()?role==Car::Coach && car!=3:
+        s.eastI()?car!=2:s.narita() || s.spacia()?role==Car::Coach:
+        s.laview()?car==1 || car==2 || car==5 || car==6:
+        s.skyliner()?car!=4 && car!=5:
+        s.hinotori()?hino::plan(car).motor():
+        s.shima()?role==Car::Coach && car!=2:
+        s.gse()?role==Car::Coach && car!=3:
         s.kansai()?role==Car::Coach && kansai::plan(car).motor():
         s.seto()?seto::motor(car):!container && !s.steam() && !idler &&
         (!s.locomotive() || hauler || id==Series::M250);

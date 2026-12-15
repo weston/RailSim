@@ -126,6 +126,7 @@ PBR material(Surface id,const Spec& spec) {
             case Series::JNR201:result.rgb=0xf2591b;break;
             case Series::E8:result.rgb=0x302180;result.metal=.37;result.rough=.207;break;
             case Series::E3:result.rgb=0x33207b;result.metal=.37;result.rough=.207;break;
+            case Series::E926:result.rgb=0xda0b34;result.metal=.16;result.rough=.209;break;
             case Series::DD51:result.rgb=0xcd3c22;break;
             case Series::EF210:result.rgb=0x1259aa;break;
             case Series::M250:result.rgb=0x0c9dde;break;
@@ -178,6 +179,103 @@ PBR material(Surface id,const Spec& spec) {
         if(id==RiverWeave)result.rgb=0x328a92;
         if(id==CharcoalWeave)result.rgb=0x59595c;
         if(id==SandWeave)result.rgb=0xe7ce9d;
+    }
+    if(spec.saphir()){
+        if(id==Paint && spec.paint==Finish::Navy){result.rgb=0x105582;result.rough=.193;result.metal=.527;}
+        if(id==Body){result.rgb=0x304052;result.rough=.24;result.metal=.56;}
+        if(id==Stripe)result.rgb=0xf6f0e2;
+        if(id==Linen)result.rgb=0xe7dfcd;
+        if(id==Carpet)result.rgb=0x26385a;
+        if(id==IvoryWeave)result.rgb=0xe6d7bc;
+        if(id==CocoaWeave)result.rgb=0x553b31;
+        if(id==CherryWood)result.rgb=0x733a24;
+        if(id==CamphorWood)result.rgb=0x9b6842;
+        if(id==CharcoalWeave)result.rgb=0x302121;
+        if(id==SafflowerWeave)result.rgb=0xbd5924;
+        if(id==SandWeave)result.rgb=0xd7a570;
+        if(id==DeckLamp){result.rgb=0xffdc9a;result.glow=1.71;}
+    }
+    if(spec.spacia()){
+        if(id==Paint && spec.paint==Finish::Pearl){result.rgb=0xf0eee8;result.rough=.221;result.metal=.234;}
+        if(id==Body)result.rgb=0x191e26;
+        if(id==Stripe)result.rgb=0x323840;
+        if(id==Linen)result.rgb=0xe5d9bd;
+        if(id==Carpet)result.rgb=0x463e41;
+        if(id==RiverWeave)result.rgb=0x7ca8af;
+        if(id==PlumWeave)result.rgb=0x57132d;
+        if(id==IvoryWeave)result.rgb=0xe8d3b2;
+        if(id==SandWeave)result.rgb=0xcead88;
+        if(id==SafflowerWeave)result.rgb=0xb34a2f;
+        if(id==IndigoWeave)result.rgb=0x667c8d;
+        if(id==CharcoalWeave)result.rgb=0xaeb2a9;
+        if(id==GoldWeave)result.rgb=0xcc721e;
+        if(id==CocoaWeave)result.rgb=0x5d5551;
+        if(id==DeckLamp){result.rgb=0xffdf9c;result.glow=1.36;}
+    }
+    if(spec.laview()){
+        if(id==Paint && spec.paint==Finish::Pearl){result.rgb=0xbec4d1;result.rough=.227;result.metal=.763;}
+        if(id==Silver){result.rgb=0xc2c5d0;result.rough=.297;result.metal=.541;}
+        if(id==Body)result.rgb=0xdde0e7;
+        if(id==Linen)result.rgb=0xfeefda;
+        if(id==Carpet)result.rgb=0x776858;
+        if(id==GoldWeave)result.rgb=0xffcd05;
+        if(id==SandWeave)result.rgb=0xbab270;
+        if(id==Yellow)result.rgb=0xffce1a;
+        if(id==CabSlate)result.rgb=0x536071;
+    }
+    if(spec.skyliner()){
+        if(id==Paint && spec.paint==Finish::Navy){result.rgb=0x172d67;result.rough=.224;result.metal=.471;}
+        if(id==Body){result.rgb=0xf8f8f6;result.rough=.226;result.metal=.292;}
+        if(id==Stripe)result.rgb=0x0b1837;
+        if(id==Silver){result.metal=.58;result.rough=.279;}
+        if(id==Linen)result.rgb=0xf5f5ef;
+        if(id==Carpet)result.rgb=0x192b69;
+        if(id==IndigoWeave)result.rgb=0x1c2842;
+        if(id==RiverWeave)result.rgb=0x1349a3;
+        if(id==SandWeave)result.rgb=0x192e61;
+        if(id==CabMist)result.rgb=0x9baebb;
+    }
+    if(spec.narita()){
+        if(id==Paint && spec.paint==Finish::Ruby){result.rgb=0xe32843;result.metal=.292;result.rough=.223;}
+        if(id==Body){result.rgb=0xf5f4f1;result.metal=.287;result.rough=.199;}
+        if(id==Stripe){result.rgb=0x171925;result.metal=.361;result.rough=.176;}
+        if(id==Zinc){result.rgb=0x454040;result.metal=.468;result.rough=.483;}
+        if(id==Linen)result.rgb=0xf7f2ed;
+        if(id==Carpet)result.rgb=0x48484a;
+        if(id==SandWeave)result.rgb=0x616265;
+        if(id==PlumWeave)result.rgb=0xe32142;
+        if(id==CharcoalWeave)result.rgb=0x24242b;
+        if(id==CocoaWeave){result.rgb=0x332a2a;result.rough=.477;}
+        if(id==GoldWeave){result.rgb=0xb99464;result.rough=.661;}
+        if(id==IvoryWeave)result.rgb=0xe8dcc0;
+    }
+    if(spec.hinotori()){
+        if(id==Paint && spec.paint==Finish::Wine){result.rgb=0xad0e1d;result.metal=.441;result.rough=.193;}
+        if(id==Body){result.rgb=0x4a1522;result.metal=.417;result.rough=.224;}
+        if(id==Stripe){result.rgb=0xf3c27a;result.metal=.584;result.rough=.238;}
+        if(id==Seal){result.rgb=0x191322;result.metal=.383;result.rough=.211;}
+        if(id==Linen)result.rgb=0xf5eadd;
+        if(id==Carpet)result.rgb=0x464342;
+        if(id==IvoryWeave){result.rgb=0xeab57c;result.rough=.535;}
+        if(id==GoldWeave){result.rgb=0xc68248;result.rough=.59;}
+        if(id==SandWeave)result.rgb=0xb4c6cb;
+        if(id==CocoaWeave)result.rgb=0x472b24;
+        if(id==PlumWeave)result.rgb=0x932121;
+        if(id==CharcoalWeave)result.rgb=0x413d43;
+        if(id==CherryWood)result.rgb=0x653020;
+    }
+    if(spec.shima()){
+        if(id==Paint && spec.paint==Finish::Blue){result.rgb=0x1489ce;result.metal=.259;result.rough=.217;}
+        if(id==Body){result.rgb=0xfdfaf0;result.metal=.237;result.rough=.208;}
+        if(id==Stripe){result.rgb=0xbd9447;result.metal=.518;result.rough=.285;}
+        if(id==CabMist)result.rgb=0x65daee;
+        if(id==Linen)result.rgb=0xf9efdd;
+        if(id==Carpet)result.rgb=0x234443;
+        if(id==RiverWeave)result.rgb=0x137378;
+        if(id==IvoryWeave)result.rgb=0xf4deb1;
+        if(id==GoldWeave)result.rgb=0xd7bb90;
+        if(id==SafflowerWeave)result.rgb=0xec6b28;
+        if(id==CherryWood)result.rgb=0x904525;
     }
     if(spec.kansai()){
         if(id==Paint && spec.paint==Finish::Navy){result.rgb=0x2c398a;result.metal=.486;result.rough=.219;}

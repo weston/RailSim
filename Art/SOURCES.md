@@ -25,7 +25,7 @@ All rail vehicles, buildings, track and landscape geometry are original procedur
 
 The original Aobane test sign and Midori Line signs for Aobane and Hinode use macOS system text drawing. Run Scripts/Sign.swift with Swift on macOS, passing Aobane, Midori or Hinode as the first argument to regenerate that PNG. No font files are bundled.
 
-`Art/Fleet` contains 51 original WebGL game captures. [Model reference photographs](../Docs/Fleet.md) were used for visual comparison only. No reference photographs, operator logos or third-party train models are distributed.
+`Art/Fleet` contains an original WebGL game capture for each train. [Model reference photographs](../Docs/Fleet.md) were used for visual comparison only. No reference photographs, operator logos or third-party train models are distributed.
 
 The E956 uses original geometry informed by [JR East’s ALFA-X design](https://www.jreast.co.jp/press/2018/20181003.pdf) and [coach photographs](https://trafficnews.jp/photo/133875). Both end views in the [fleet guide](../Docs/Fleet.md#two-ends-of-the-alfa-x) are in-game renders.
 
@@ -42,6 +42,52 @@ The offline survey grid in Web/elevation.js was derived from [Terrain Tiles on A
 Mapzen. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration. Global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey.
 
 kaitrain2 quantizes the heights, groups sea samples and estimates structure types for gameplay. Mapzen and the source agencies have no role in those estimates.
+
+## JR East E261 Saphir Odoriko
+
+[JR East’s guide](https://www.jreast.co.jp/saphir/en/cars/) shows the 164 passenger places, café and seating classes. The rows, accessible bays, compartments and café follow [Izukyu’s seat plan](https://www.izukyu.co.jp/train/pdf/sheet_saphir.pdf). The [RS1 photographs](https://railfile.jp/east/formation/2020/03/e261_rs1_a.html) and [technical description](https://ja.wikipedia.org/wiki/JR東日本E261系電車) informed the different window arrangements, pantographs, profiles and dimensions. The [designer’s presentation on page 18](https://alumi.or.jp/wp-content/uploads/2022/07/395.pdf#page=18) describes the turn towards the window.
+
+The shells, seats, optics, upholstery shaders and room fittings are original. The 30° swivel is a grouped control in the shop. The exterior proportions, cab controls and underfloor layouts are approximations. The side-window backgrounds are two renders from the game’s Sagami Bay route at the same position, one by day and one at night. Reproduce them with `ONLY=sagami,sagami-moon node Web/window-captures.mjs`. No reference photographs or logos are packaged.
+
+## Tobu N100 Spacia X
+
+The N101 formation follows [Tobu’s six seating classes](https://www.tobu.co.jp/spaciax/fun/seat/), the seating plans on [page 3 of the railway’s announcement](https://www.dpi-japan.org/wp-content/uploads/2023/02/3c3868ea3cc101b99ed8057c9c872239.pdf#page=3), [broadside photographs of each car](https://railfile.jp/tobu/formation/2025/01/n101-6f.html) and a [technical roster](https://krfj.net/kasukabe/tbzukan/n100.html). [Tobu describes the overhead displays](https://www.tobu.co.jp/corporation/rail/vehicles/index.html) in both end vestibules. [Coverage of the 2023 unveiling](https://www.nikkansports.com/m/general/nikkan/news/amp/202304160001003.html) describes their size and nature imagery.
+
+The open hexagonal window frames, optics, doors, desks, rooms, signage and patterned fabrics are original. The two interactive screens share a procedurally drawn tree canopy. The drawing, season control, café lettering, simplified cab controls and placement of service equipment are interpretations for the game. None of the reference photos or train display footage is distributed.
+
+## Seibu 001 Laview
+
+[Seibu’s illustrated guide](https://www.seiburailway.jp/railways/laview/pdf/pamphlet_201902.pdf#page=13) shows the formation, dimensions, window and door positions, cab and upholstery. The [vehicle profile](https://www.seiburailway.jp/railway/encyclopedia/001/), [technical notes and photographs](https://ja.wikipedia.org/wiki/西武001系電車) and [running speed table](https://ats-s.sakura.ne.jp/zukan/sr001.html) informed the 1.5 m spherical glazing, 1.07 m pitch, cab partition, collection gear and choice of 105 km/h in service. Seats per car are 26, 60, 60, 60, 48, 60, 60 and 48.
+
+The shell, sliding doors, interior and switchable partition are original models. The opaque panels approximate the transition into the sphere. The game uses flat side windows, a simplified console and a 160.6 m body span including the seven gaps. The viewer simulates the electronic curtain by scattering a low resolution view of the desk. The route displays show the player's selected trip.
+
+## E926 East i
+
+[JR East’s inspection train overview](https://media.jreast.co.jp/articles/1653) and [comparison with the E927](https://www.jreast.co.jp/press/2025/20251007_ho02.pdf) describe the red and white E926 and its measurement duties. The [S51 technical summary and formation photographs](https://ja.wikipedia.org/wiki/新幹線E926形電車) informed the mini-Shinkansen proportions, three pantographs, roof equipment, different window patterns, green chairs, 820 mm wheels on car 3 and 860 mm wheels on the five motor cars. The game uses 128 m over six bodies and five gaps, 2.945 m width and 275 km/h.
+
+Original geometry, lettering, lamps and instrument fittings. The game approximates the window locations and contact heads, models a single collector configuration and lets guests board car 1 through its crew hatch. The 46 crew seats, three-key camera desk and door animation on the equipment opening in car 3 are imaginative adaptations. All three feeds use the game's own rendered geometry. No photographs or video feeds are included.
+
+## Keisei AE Skyliner
+
+[Keisei’s AE booklet](https://www.keisei.co.jp/keisei/keisei_museum/pictbook/g_ae.pdf) illustrates the service counter and the cab and gives dimensioned drawings of both sides of the formation on pages 12–14. The [Keisei museum](https://www.keisei.co.jp/keisei/keisei_museum/pictbook/), [Nippon Sharyo](https://www.n-sharyo.co.jp/business/tetsudo/pages/keisae200.htm), [seating plan](https://yamatyuu.net/other/train/keiseiAE/index.html) and [SS170M and SS170T reference](https://rail.hobidas.com/library/7633/) informed the speed, seating and running gear. See also the [front of AE1-8](https://commons.wikimedia.org/wiki/File:Keisei_AE_series_(2009)_AE1-8_front_mask2.jpg) and [seat profile](https://commons.wikimedia.org/wiki/File:Keisei_AE_series_(2009)_seat.jpg).
+
+AE01 has 19.25 m cab cars and 18.5 m centre cars joined at half-metre intervals. The model uses a 12.5 m bogie spacing and 1.05 m seating pitch. Fittings, glass, body contours and the fabric and carpet patterns are original approximations. The shop adds an interactive version of the drinks machine with original fictional refreshments and synthesised sounds. No drawings, labels, photos or audio from the references are bundled.
+
+## JR East E259 Narita Express
+
+The train wears the black front and red shoulders from before [JR East's 2023 change of livery](https://www.jreast.co.jp/press/2022/20230324_ho05.pdf). The split door, angled lookout, 11 platform entrances on each side, underfloor units and roof equipment follow [RailFile's Ne008 photographs](https://railfile.jp/east/formation/2022/07/e259_ne008b.html). The 2.1 m wheelbase and wheel diameter follow the [DT77 and TR262 bogie reference](https://rail.hobidas.com/library/7628/). See [JR East's seating information](https://www.jreast.co.jp/train/express/nex.html), [the interior photos](https://sonicrailgarden.sakura.ne.jp/seat_e259.html) and [seat maps](https://sonicrailgarden.sakura.ne.jp/seat_e259seatmap.html) for the distribution of 262 standard seats and 28 Green Car places.
+
+The game uses 21 m end cars, 20 m intermediate cars and 0.5 m joints. The coupler, markings, checked upholstery, luggage stands, three movable suitcases and their motion are original game illustrations. The ride uses one six-car unit and a simplified driver’s desk. Photographs served as references only.
+
+## Kintetsu 80000 Hinotori
+
+[Kintetsu's fleet profile](https://www.kintetsu.jp/kouhou/Train/hinotori.html), [guide and floor plan](https://www.kintetsu.co.jp/senden/hinotori/assets/pdf/hinotori_leaf.pdf?v=2026) and [interior features](https://www.kintetsu.co.jp/senden/hinotori/) informed the two seating classes, fixed shells, reading lamps, reclining cushions, leg rests, deck benches and café spots. The [formation table and detail photographs](https://ja.wikipedia.org/wiki/近鉄80000系電車) informed the eight-car HV51 order, equipment, end profile, sliding doors, two rows of headlights and blue arrival lighting. The 166.2 m game formation uses 21.35 m and 20 m bodies with half-metre joints. The wing motif, LCD graphics and mechanical details are original approximations. The shop reuses the game's seaside and moonlit views. No reference photographs, decals or diagrams are shipped.
+
+## Kintetsu 50000 Shimakaze
+
+The six-car blue and white SV01 uses the Osaka and Kyoto car numbers in [Kintetsu's floor plan](https://www.kintetsu.co.jp/senden/shimakaze/assets/dl/pdf/leaf.pdf). Its [interior photos](https://www.kintetsu.co.jp/senden/shimakaze/) and [café menu](https://www.kintetsu.co.jp/senden/shimakaze/menu/) informed the lounge and refreshments. The [technical description and diagrams](https://ja.wikipedia.org/wiki/近鉄50000系電車), [50601](https://commons.wikimedia.org/wiki/File:KINTETSU50000_SV6.JPG), [café side view](https://commons.wikimedia.org/wiki/File:KINTETSU50000_SV4.JPG), [upper counter](https://commons.wikimedia.org/wiki/File:KINTETSU50000_CAFETERIA_2.JPG) and [control desk](https://commons.wikimedia.org/wiki/File:KINTETSU50000_DRIVER'S_CAB_1.JPG) helped with the different floor levels, glass sizes, orange stools, three gauges and split windshield.
+
+The game uses original geometry, lettering and shaders. The strawberry cake is a fictional seasonal sweet. Estimated window offsets, wheelbase and simplified equipment fit the game's shared rails and platforms. The interior tour uses two more game renders, Minoura and a coastal ship from line 42, produced by `Web/window-captures.mjs`. They illustrate the seascape in the viewer. The player's route determines the view during a drive.
 
 ## Odakyu 7000 LSE
 

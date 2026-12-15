@@ -11,6 +11,10 @@ const shots = [
   { file: 'twilight', id: 1, progress: 0.652, sky: 2, side: 1 },
   { file: 'torii', id: 22, progress: 0.464, sky: 1, side: 0 },
   { file: 'moonrise', id: 1, progress: 0.644, sky: 2, side: 0 },
+  { file: 'sagami', id: 5, progress: 0.291, sky: 0, side: 1 },
+  { file: 'sagami-moon', id: 5, progress: 0.291, sky: 2, side: 1 },
+  { file: 'minoura', id: 42, progress: 0.29, sky: 0, side: -1 },
+  { file: 'coaster', id: 42, progress: 0.35, sky: 2, side: -1 },
 ].filter(({ file }) => !process.env.ONLY || process.env.ONLY.split(',').includes(file));
 if (process.argv.includes('--write')) {
   const manifest = 'Art/SHA256SUMS';

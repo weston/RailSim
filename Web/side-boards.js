@@ -11,6 +11,7 @@ const services = {
   Kamome: ['かもめ', 'KAMOME', '#b21d2d'],
   E5: ['はやぶさ', 'HAYABUSA', '#00ad95'],
   H5: ['はやぶさ', 'HAYABUSA', '#7854b2'],
+  E926: ['検測', 'EAST i', '#bc1637'],
   E956: ['試験', 'ALFA-X', '#087e76'],
   E6: ['こまち', 'KOMACHI', '#e34454'],
   E7: ['かがやき', 'KAGAYAKI', '#5090dd'],
@@ -252,24 +253,41 @@ function atlas(code, destination, cars, origin, rowLabels) {
   // Two adjacent LCDs above the boarding doors, packed beyond the
   // twelfth number. The two ends of the ticket swap on the way home.
   const monitors = (loop || code === 'Chuo' || code === '323') && origin;
-  if (monitors) {
+  const expressScreen = code === '001' && cars === 8 && origin;
+  if (monitors || expressScreen) {
     for (const [i, stop] of [origin, destination].entries()) {
       const x = 537 + i * 238;
       g.fillStyle = '#eaf5f6';
       g.fillRect(x, 308, 214, 116);
-      g.fillStyle = i ? '#256645' : '#20323d';
+      g.fillStyle = i ? (expressScreen ? '#007099' : '#256645') : '#20323d';
       g.fillRect(x, 308, 214, 31);
       g.fillStyle = '#fff';
       line(i ? '行先  TO' : '出発  FROM', x + 107, 325, 22, 172);
       g.fillStyle = '#11242e';
       line(stationNames[stop] ?? stop, x + 107, 366, 44, 194);
       line(stop.toUpperCase(), x + 107, 405, 24, 192);
-      g.fillStyle = '#70be42';
+      g.fillStyle = expressScreen ? '#ecaf0c' : '#70be42';
       g.fillRect(x, 338, 214, 5);
     }
   }
   // Small painted equipment identity below the window line.
   const rosters = {
+    E261: [
+      'クロ E260-1',
+      'モロ E260-101',
+      'モロ E261-101',
+      'サシ E261-1',
+      'モロ E261-1',
+      'モロ E260-1',
+      'モロ E261-201',
+      'クロ E261-1',
+    ],
+    N100: ['N101-6', 'N101-5', 'N101-4', 'N101-3', 'N101-2', 'N101-1'],
+    K80000: ['80651', '80551', '80451', '80851', '80751', '80351', '80251', '80151'],
+    E259: ['258-8', '258-8', '259-8', '258-508', '259-508', '259-8'],
+    AE: ['AE1-1', 'AE1-2', 'AE1-3', 'AE1-4', 'AE1-5', 'AE1-6', 'AE1-7', 'AE1-8'],
+    '001': Array.from({ length: 8 }, (_, i) => '001-A' + (i + 1)),
+    K50000: ['50601', '50501', '50401', '50301', '50201', '50101'],
     VSE: ['50901', '50801', '50701', '50601', '50501', '50401', '50301', '50201', '50101', '50001'],
     GSE: ['70351', '70301', '70201', '70151', '70101', '70001', '70051'],
     Rapit: ['50706', '50206', '50606', '50106', '50006', '50506'],
@@ -427,7 +445,7 @@ function atlas(code, destination, cars, origin, rowLabels) {
   const map = new T.CanvasTexture(c);
   map.colorSpace = T.SRGBColorSpace;
   map.anisotropy = 4;
-  return { map, tile, monitors, shonan, rowTile };
+  return { map, tile, monitors, shonan, rowTile, expressScreen };
 }
 
 // One draw call for both sides of all cars. Bake each small plate into
@@ -438,7 +456,13 @@ export function carriageSigns(parent, coaches, code, destination, disposables, o
   const kamome = code === 'Kamome' && coaches.length === 6;
   const sleeper = code === '285' && coaches.length === 7;
   const labels = inspect && (kamome || (code === 'N700S' && coaches.length === 16));
-  const { map, tile, monitors, shonan, rowTile } = atlas(code, destination, coaches.length, origin, labels);
+  const { map, tile, monitors, shonan, rowTile, expressScreen } = atlas(
+    code,
+    destination,
+    coaches.length,
+    origin,
+    labels,
+  );
   const led = new T.MeshBasicMaterial({ map, toneMapped: false, alphaTest: kamome ? 0.24 : 0 });
   const points = [],
     uv = [],
@@ -475,6 +499,38 @@ export function carriageSigns(parent, coaches, code, destination, disposables, o
     const city = !!coach.entries;
     const deck = coach.upperWindows;
     const board = [0, 0, 1024, 164];
+    if (expressScreen && coach.rows) {
+      // The pair of 23-inch LCDs above each partition run in the
+      // same draw call as the exterior destination and car number.
+      const bay = coach.start - 0.5 * coach.pitch;
+      for (const end of [-1, 1]) {
+        const wall =
+          end < 0
+            ? !i || rear
+              ? 3.732
+              : bay - 0.045
+            : bay + (coach.rows + (!i ? 1 : 0)) * coach.pitch + 0.044;
+        const x = rear ? wall - end * 0.095 - coach.length : -wall + end * 0.095;
+        const dir = rear ? -end : end;
+        for (let j = 0; j < 2; j++) {
+          const n = points.length / 3;
+          for (const [a, b] of [
+            [0, 0],
+            [1, 0],
+            [1, 1],
+            [0, 1],
+          ]) {
+            points.push(
+              x,
+              dir * ((2 * j - 1) * 0.317 + (a - 0.5) * 0.561) * coach.width,
+              3.235 + (b - 0.5) * 0.282,
+            );
+            uv.push((538 + j * 238 + a * 212) / 1024, 1 - (309 + (1 - b) * 114) / map.image.height);
+          }
+          faces.push(n, n + 1, n + 2, n, n + 2, n + 3);
+        }
+      }
+    }
     // On U38, H1 and J1 mount the current destination at either end
     // of the saloon. The sign and the number share the exterior atlas.
     if (
@@ -536,6 +592,35 @@ export function carriageSigns(parent, coaches, code, destination, disposables, o
       // Flat vestibule, clear of the upper berth and of the open leaf.
       mark(i === 0 ? 0.732 - coach.length : -0.732, 2.743, 0.898, 0.179, board);
       mark(first + (i === 0 ? -1 : 1) * (i === 1 ? 0.677 : 0.576), 2.688, 0.181, 0.181, tile(i));
+    } else if (code === 'E261' && coaches.length === 8) {
+      const sign = rear || i === 3 || i === 4 ? -1 : 1;
+      mark(first + sign * 1.384, 3.064, 0.889, 0.161, board);
+      mark(first + sign * 0.712, 2.941, 0.167, 0.167, tile(i));
+    } else if (code === 'N100' && coaches.length === 6) {
+      const dx = i === 1 || rear ? 1 : -1;
+      mark(first + dx * 1.119, 2.972, 0.844, 0.212, board);
+      mark(first + dx * 0.847, 2.723, 0.178, 0.178, tile(i));
+    } else if (code === '001' && coaches.length === 8) {
+      mark(first + (i ? -1.303 : 1.273), 3.137, 0.801, 0.163, board);
+      mark(first + (i ? 0.638 : 0.694), 2.643, 0.167, 0.167, tile(i));
+    } else if (code === 'AE' && coaches.length === 8) {
+      // All passenger doors face toward the airport, including on car 8.
+      const edge = rear
+        ? coach.start + coach.pitch * (coach.rows - 0.5) - coach.length
+        : -coach.start + coach.pitch * 0.5;
+      mark(edge - 0.46, 2.894, 0.862, 0.144, board);
+      mark(edge + 0.154, 2.591, 0.171, 0.171, tile(i));
+    } else if (code === 'E259' && coaches.length === 6) {
+      mark(i === 0 ? -6.58 : i === 5 ? 7.15 - coach.length : -3.484, 3.041, 0.948, 0.178, board);
+      for (const x of gates) mark(x + (x < -10 ? 0.608 : -0.608), 2.71, 0.174, 0.174, tile(i));
+    } else if (code === 'K80000' && coaches.length === 8) {
+      const side = i === 0 ? 1 : -1;
+      mark(first + side * 1.173, 3.211, 0.816, 0.146, board);
+      mark(first - side * 0.592, 2.891, 0.171, 0.171, tile(i));
+    } else if (code === 'K50000' && coaches.length === 6) {
+      const gap = [1.113, 1.254, -1.14, 1.003, -1.256, -1.113][i];
+      mark(first + gap, 3.243, 0.729, 0.127, board);
+      mark(first + gap + Math.sign(gap) * 0.514, 3.243, 0.155, 0.155, tile(i));
     } else if (code === 'VSE' && coaches.length === 10) {
       const gap = i === 2 || i === 7 ? 2.878 : 2.47;
       mark(first - sign * gap, 2.852, 0.861, 0.149, board);
@@ -573,7 +658,11 @@ export function carriageSigns(parent, coaches, code, destination, disposables, o
       for (const [j, x] of gates.entries()) {
         const inward = j === 0 ? -sign : sign;
         const z = deck ? 3.624 : express[code] ? 3.358 : 3.316;
-        if (code === 'E956' && rear) {
+        if (code === 'E926' && coaches.length === 6) {
+          const shift = !i || rear ? -1 : 1;
+          mark(x + shift * 2.731, 3.263, 0.882, 0.159, board);
+          mark(x + shift * 2.117, 3.263, 0.17, 0.17, tile(i));
+        } else if (code === 'E956' && rear) {
           // The 22 m trial nose leaves a single window behind the door.
           mark(x - inward * 1.124, 3.342, 0.834, 0.158, board);
           mark(x + inward * 2.184, z, 0.183, 0.183, tile(i));
@@ -598,21 +687,40 @@ export function carriageSigns(parent, coaches, code, destination, disposables, o
       }
     }
     const width = code === '923' && coaches.length === 7 ? 64 : 126;
-    const xPlate = sleeper
-      ? i === 0
-        ? 1.007 - coach.length
-        : -1.007
-      : (shonan || code === 'Chuo') && deck
-        ? first + 1.449
-        : deck
-          ? first
-          : first - sign * (city ? 1.143 : 2.31);
-    mark(xPlate, sleeper ? 1.442 : deck ? 1.149 : 1.338, width * 0.00358, 0.121, [
-      (i % 8) * 128 + 64 - width / 2,
-      432 + 40 * Math.floor(i / 8) + 1,
-      width,
-      38,
-    ]);
+    const xPlate =
+      (code === 'N100' && coaches.length === 6) || (code === 'E261' && coaches.length === 8)
+        ? -0.5 * coach.length
+        : code === '001' && coaches.length === 8
+          ? i
+            ? -1.048
+            : 1.106 - coach.length
+          : code === 'AE' && coaches.length === 8
+            ? first - 1.204
+            : code === 'E259' && coaches.length === 6
+              ? -coach.length * 0.5
+              : code === 'K80000' && coaches.length === 8
+                ? i === 0
+                  ? 1.07 - coach.length
+                  : -1.07
+                : code === 'K50000' && coaches.length === 6
+                  ? [-20.383, -1.029, -3.679, -19.084, -18.958, -0.946][i]
+                  : sleeper
+                    ? i === 0
+                      ? 1.007 - coach.length
+                      : -1.007
+                    : (shonan || code === 'Chuo') && deck
+                      ? first + 1.449
+                      : deck
+                        ? first
+                        : first - sign * (city ? 1.143 : 2.31);
+    // S51 has engraved formation numbers in the car's own wall.
+    if (code !== 'E926' || coaches.length !== 6)
+      mark(xPlate, sleeper ? 1.442 : deck ? 1.149 : 1.338, width * 0.00358, 0.121, [
+        (i % 8) * 128 + 64 - width / 2,
+        432 + 40 * Math.floor(i / 8) + 1,
+        width,
+        38,
+      ]);
     if (shonan && city) for (const x of gates) mark(x, 3.239, 0.691, 0.198, [658, 314, 360, 103], 0);
     if (monitors && !deck)
       for (const x of gates) {

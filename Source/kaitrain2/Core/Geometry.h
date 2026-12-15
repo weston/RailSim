@@ -78,11 +78,16 @@ inline bool hasDecks(const Spec& s,Car role,int car=1){
 }
 // The sleeper fits two levels under a conventional-line roof.
 inline double shellHeight(const Spec& s,Car role,int car=1){
+    if(s.narita())return 3.655; // Raised lookout sits above the regular saloon roof.
+    if(s.hinotori())return role==Car::Coach?3.74:s.roof();
+    if(s.shima())return role==Car::Coach && car!=2?3.782:4.15;
     if(!hasDecks(s,role,car) || s.seto())return s.roof();
     return grandHikariSet(s)?4.49:std::max(4.35,s.roof());
 }
 inline int doorGroups(const Spec& s,Car role,int car=1){
-    if(s.seto() || s.kansai() || s.gse() || s.articulated())return 1;
+    if(s.eastI())return 1;
+    if(s.narita())return role==Car::Tail?1:2;
+    if(s.seto() || s.fittedExpress())return 1;
     if(rowByCar(s))return aftOnly(s,car) || foreOnly(s,car)?1:2;
     if(s.locomotive())return role==Car::Lead?1:0;
     return hasDecks(s,role,car) || rearEntry(s,role==Car::Coach?0.:s.nose())?2:1;
@@ -104,6 +109,41 @@ inline double localEntry(const Spec& s,Car role,int i,int car=1){
 }
 // Door centres in the finished car, after turning the last cab around.
 inline double entryCenter(const Spec& s,Car role,int i,int car=1){
+    if(s.saphir()){
+        if(role==Car::Lead)return s.door();
+        if(role==Car::Tail)return -2.543;
+        constexpr double centres[]={0.,19.34,17.467,1.132,4.217,19.034,17.467};
+        return -centres[car>=1 && car<=6?car:1];
+    }
+    if(s.spacia()){
+        if(role==Car::Lead)return s.door();
+        if(role==Car::Tail)return -2.284;
+        return car==1?-3.528:car==4?-12.147:-16.991;
+    }
+    if(s.laview())return role==Car::Lead?s.door():-1.947;
+    if(s.eastI()){
+        // Use the crew hatch on car 1 and the full equipment hatch on 3.
+        if(role==Car::Lead)return s.door();
+        if(role==Car::Tail)return -1.547;
+        return car==2?-13.24:car==1?-18.335:-18.625;
+    }
+    if(s.skyliner()){
+        if(role==Car::Lead)return s.door();
+        return car==3?-2.07:car==4?-4.327:-1.016;
+    }
+    if(s.narita()){
+        if(role==Car::Tail)return -s.length()-s.door();
+        if(role==Car::Lead)return i?-18.412:s.door();
+        return i?-19.291:-.709;
+    }
+    if(s.hinotori()){
+        if(role!=Car::Coach)return role==Car::Lead?s.door():-s.length()-s.door();
+        return car==3?-3.614:car==5?-3.379:-2.946;
+    }
+    if(s.shima()){
+        if(role!=Car::Coach)return role==Car::Lead?s.door():-s.length()-s.door();
+        return car==1?-4.42:car==2?-1.28:car==3?-9.975:4.86-s.length(car);
+    }
     if(s.lse()){
         if(role!=Car::Coach)return role==Car::Lead?s.door():-s.length()-s.door();
         return -lseGate(car);
@@ -304,9 +344,9 @@ Model buildFixture(Fixture part);
 inline constexpr double tieSpacing=.64;
 // Distance between axle centres. Fixed and rotating parts must agree.
 inline double bogiePitch(const Spec& s){
-    if(s.articulated())return 2.2;
+    if(s.articulated() || s.kintetsu())return 2.2;
     if(!s.conventional())return 2.5;
-    if(s.commuter() || s.freight() || s.gse())return 2.1;
+    if(s.commuter() || s.freight() || s.gse() || s.narita() || s.skyliner() || s.laview() || s.spacia() || s.saphir())return 2.1;
     return 2.3;
 }
 inline std::array<double,4> axles(const Spec& s,Car role=Car::Lead){
@@ -329,11 +369,31 @@ inline V doorPosition(const Spec& s,double fraction,int group=0,Car role=Car::Le
     // body. The control trailer opens toward its saloon too.
     double lift=std::min(1.,t/.156),v=std::max(0.,(t-.156)/.844);
     double direction=(role==Car::Tail)!=(group==1)?1.:-1.;
+    if(s.eastI()){
+        const double slide=role==Car::Lead?-.854:role==Car::Tail?-.948:car==2?1.326:.948;
+        return {slide*v*v*(3.-2.*v),.12*lift*lift*(3.-2.*lift),0};
+    }
     if(s.vse()){
         const double slide=role!=Car::Coach?.969:(car==2 || car==7)?1.207:1.078;
         return {direction*slide*v*v*(3.-2.*v),.113*lift*lift*(3.-2.*lift),0};
     }
     if(s.gse())return {direction*(car==3?1.019:.958)*v*v*(3.-2.*v),.109*lift*lift*(3.-2.*lift),0};
+    if(s.shima())return {direction*.936*v*v*(3.-2.*v),.104*lift*lift*(3.-2.*lift),0};
+    if(s.hinotori())return {direction*.926*v*v*(3.-2.*v),-.099*lift*lift*(3.-2.*lift),0};
+    if(s.narita())return {direction*.958*v*v*(3.-2.*v),-.101*lift*lift*(3.-2.*lift),0};
+    if(s.skyliner())return {direction*1.032*v*v*(3.-2.*v),-.104*lift*lift*(3.-2.*lift),0};
+    if(s.saphir()){
+        const double slide=(role==Car::Tail || (role==Car::Coach && (car==3 || car==4)))?-1.046:1.046;
+        return {slide*v*v*(3.-2.*v),-.109*lift*lift*(3.-2.*lift),0};
+    }
+    if(s.spacia()){
+        const double slide=role==Car::Tail || (role==Car::Coach && car==1)?1.027:-1.027;
+        return {slide*v*v*(3.-2.*v),-.103*lift*lift*(3.-2.*lift),0};
+    }
+    if(s.laview()){
+        const double slide=role==Car::Lead?-1.079:.975;
+        return {slide*v*v*(3.-2.*v),-.112*lift*lift*(3.-2.*lift),0};
+    }
     if(s.kansai())return {direction*1.029*v*v*(3.-2.*v),.113*lift*lift*(3.-2.*lift),0};
     if(s.seto()){
         const double travel=role==Car::Coach && car==1?1.041:.781;

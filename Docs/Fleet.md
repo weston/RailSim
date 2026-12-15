@@ -13,6 +13,7 @@ In the default browser game, **Train shop** lets you compare speeds, buy a train
 After your first round trip, open **Train shop**. Tap **3D** on a card, or **View in 3D** on its larger photo. This works on trains you haven't bought. Closing the viewer returns you to the same page in the shop.
 
 * Drag to turn, pinch or scroll to zoom, and double-tap to reset the zoom. A keyboard also works with the arrow keys, +, − and 0.
+* On **E926 East i**, try **Inspect**. Tap the monitor or the three colored camera keys to [look under the train](#switch-inspection-cameras).
 * **Front**, **Side** and **Back** jump to different angles. Drag the slider to see each car. Try the last car of Seven Stars at night.
 * Compare the **E3** and **E8** Tsubasa. Tap the moon, then **Back**. On the E3 look for two red lights in the middle of the nose. The E8 has a row of six above the driver.
 * Tap **Roof** from the front or back to find the nearest pantograph. Slide along the roof, then tap **Roof** again to centre the view on the equipment. **Side** keeps you on the same car.
@@ -24,7 +25,13 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 * On the [Odakyu GSE](#two-views-from-the-front), try **Front row → Ladder** to see how the driver gets upstairs.
 * On the white [Odakyu VSE](#turn-the-observation-seats), try **Front row → Turn seats**. Then tap **Outside → Café** to see where the tea comes from.
 * On the orange [Odakyu LSE](#roll-the-service-sign), try **Sign → Next sign**. Can you find Enoshima?
-* On the [Nankai Rapi:t](#pack-for-the-airport), choose **Super Seat → Open bins** and look for a suitcase with a red tag.
+* On the silver [Seibu Laview](#look-through-the-partition), tap **Front row**. Touch the glass between you and the driver to turn it cloudy. Tap again to look through.
+* On [Spacia X](#change-the-season), try **Sky window**. Tap the ceiling to turn cherry blossoms into green leaves.
+* On [Saphir Odoriko](#turn-towards-the-sea), tap **Premium → Next room → Turn seats** to look for the striped lighthouse.
+* Try the two airport trains. [Pack your bags](#pack-for-the-airport) on the Narita Express or [choose a drink](#choose-a-drink) on the Skyliner.
+* Visit the red [Hinotori](#a-seat-that-slides-forward) and watch the seats slide as you tap **Premium → Recline**.
+* On the blue and white [Kintetsu Shimakaze](#dessert-with-a-sea-view), tap **Café → Dessert**. Can you find the ship at night?
+* On the [Nankai Rapi:t](#open-the-overhead-bins), choose **Super Seat → Open bins** and look for a suitcase with a red tag.
 * On the [285 Sunrise](#a-night-on-the-sunrise), choose **Inside → Next room** to find the bunk beds, lounge and carpet berths. Tap the moon to see the lights outside.
 * On the orange [Chuo Rapid](#turn-the-chuo-seats), tap **Green Car → Turn seats**. Can you see which rows start moving first?
 * On the **E235 Yamanote**, slide to a car, tap **Inside** and drag the slider again to travel down its aisle. Turn to look at the route screens above each door. **Outside** keeps the same car selected.
@@ -60,6 +67,84 @@ Open **Train shop → D51 → 3D → Pistons**. Drag the slider to **0°** and t
 **Play** turns the wheels slowly. Pinch out to see the piston rings or pinch in until you can follow the rod all the way to the second driving axle. Turn the engine around to see why the two sides move a quarter turn apart. Tap **Wheels** to put the covers back on.
 
 The [cylinder dimensions](../Art/SOURCES.md#steam-motion) differ across the fleet. On a D51, C62 or C57 the piston travels 660 mm. The other four engines have a 610 mm stroke. The simulated mechanism uses a fixed setting for steam admission. The cutaway shows the moving steel parts and omits steam flow.
+
+### Turn towards the sea
+
+Open **Train shop → E261 Saphir → 3D → Premium**. Tap a brown seat or **Turn seats**. Watch all twenty chairs turn towards the sea. **Next room** puts you in a window seat so you can turn with it. Try the moon button to see the lighthouse at night.
+
+| Premium seats | A turn towards the water |
+| --- | --- |
+| ![Quilted seats and the side aisle in car 1](Captures/Fleet/Saphir-premium.jpg) | ![The same seats turning towards the sea](Captures/Fleet/Saphir-turn.jpg) |
+| ![Sagami Bay from a window seat](Captures/Fleet/Saphir-bay.jpg) | ![Eight counter stools in the café](Captures/Fleet/Saphir-cafe.jpg) |
+
+Continue with **Next room** to find the orange sofas, the café and the glass above the luggage racks. [RS1](../Art/SOURCES.md#jr-east-e261-saphir-odoriko) has eight cars, carries 164 passengers and runs at up to 120 km/h. People who visit the café keep their original seats.
+
+### Change the season
+
+Choose **Train shop → N100 Spacia X → 3D → Sky window**. Tap the picture above the door, or use **Next season**. In winter, tap again to bring back the blossoms. Try **Back → Sky window** to find the same picture above the other entrance.
+
+| Spring above the door | Autumn in the same place |
+| --- | --- |
+| ![Pink flowers on the ceiling screen](Captures/Fleet/Spacia-spring.jpg) | ![Red and gold leaves after two taps](Captures/Fleet/Spacia-autumn.jpg) |
+| ![Car 1 lounge](Captures/Fleet/Spacia-lounge.jpg) | ![The suite in car 6](Captures/Fleet/Spacia-suite.jpg) |
+
+On **Inside**, tap **Next room** or drag the slider to visit all six cars. Look for the café in car 1, golden seats in car 2, facing seats in car 5 and the little reading lamps in the last compartment. The [N101 set](../Art/SOURCES.md#tobu-n100-spacia-x) carries 212 people at up to 120 km/h. The ceiling control only changes the picture inside the train.
+
+### Look through the partition
+
+Choose **Train shop → 001 Laview → 3D → Front row**. Tap the glass or **Frost glass**. The cream posts, handle and route screens stay in place as the cab disappears. Tap **Clear glass** to see the driver’s desk again. Try **Back → Front row** to see the other end.
+
+| Look through the glass | Turn on the electronic curtain |
+| --- | --- |
+| ![The driver’s desk and spherical windshield](Captures/Fleet/Laview-clear.jpg) | ![The same seat with the electronic curtain on](Captures/Fleet/Laview-frost.jpg) |
+| ![Eight cars with a silver exterior](Captures/Fleet/Laview.jpg) | ![The yellow seats and the 1.35 m tall windows](Captures/Fleet/Laview-saloon.jpg) |
+
+On **Inside**, slide through the yellow seats. Look for two single seats in car 1 beside the wheelchair spaces. The [eight-car set](../Art/SOURCES.md#seibu-001-laview) carries 422 people and runs at up to 105 km/h. Its first door opens in the opposite direction from the other seven.
+
+### Choose a drink
+
+Choose **Train shop → AE Skyliner → 3D → Drinks**. In car 4, tap an orange, melon or soda can. Listen for the chime and watch the tray. Tap the can to pick it up. You can also slide to a colour and use the button at the top. Everything in the preview is free.
+
+| A seat on the Skyliner | The service corner in car 4 |
+| --- | --- |
+| ![Silver grab loops beside the blue headrests](Captures/Fleet/Skyliner-aisle.jpg) | ![The drinks machine with a can in the tray](Captures/Fleet/Skyliner-drinks.jpg) |
+
+The [eight-car AE01](../Art/SOURCES.md#keisei-ae-skyliner) has 398 seats. It can reach 160 km/h. Turn around in the service corner to find three round windows. On the outside, look for the four centre lamps, the different door positions on the two driving cars and the pantographs on every even-numbered car.
+
+### Pack for the airport
+
+Try **Train shop → E259 Narita → 3D → Bags**. Tap the red suitcase or press **Stow bag**. See the handle slide down as the wheels lift off the floor. Slide to the blue and yellow bags to put them away too. You can tap any bag on the shelf to take it back out. The bags stay put until you close the preview.
+
+| Ready to go | Packed for departure |
+| --- | --- |
+| ![Red carry-on with its handle extended](Captures/Fleet/Narita-aisle.jpg) | ![Three suitcases under the combination locks](Captures/Fleet/Narita-rack.jpg) |
+| ![Standard seats with checked fabric](Captures/Fleet/Narita-regular.jpg) | ![Brown leather seats in the Green Car](Captures/Fleet/Narita-green.jpg) |
+
+Try **Back → Inside** to find the Green Car. The [six-car Narita Express](../Art/SOURCES.md#jr-east-e259-narita-express) seats 290 people and runs at up to 130 km/h. The two ends look alike. One has a single passenger entrance per side, the other has two. Look for a narrow crew door beside each cab.
+
+### A seat that slides forward
+
+Choose **Train shop → 80000 Hinotori → 3D → Premium**. Look at the little wooden shelf and tap **Recline**. The cushion slides forward, the back tips and the leg rest lifts. The shelf and the hard shell behind the seat stay put. Try the moon button to see the blue lights that come on as you approach a station.
+
+| Forty lamps under one windscreen | Blue arrival lighting |
+| --- | --- |
+| ![A gold stripe on the metallic red cab](Captures/Fleet/Hino-nose.jpg) | ![Reclined premium seats under a cobalt ceiling](Captures/Fleet/Hino-blue.jpg) |
+| ![Three tan seats per row over the checked carpet](Captures/Fleet/Hino-premium.jpg) | ![Four seats across in a regular car](Captures/Fleet/Hino-regular.jpg) |
+
+Tap **Outside**, slide to the second car and tap **Inside**. Count the seats across the aisle. The six middle cars seat 285 people. Each raised end car adds 21 more. The [HV51 formation](../Art/SOURCES.md#kintetsu-80000-hinotori) travels at up to 130 km/h. The short three-car edition remains available to older company saves.
+
+### Dessert with a sea view
+
+Choose **Train shop → 50000 Shimakaze → 3D → Café**. Take a seat by the sea. Tap **Dessert** for tea and strawberry cake. Tap **Clear** to put the tray away or **Downstairs** to visit the smaller café below. The moon button changes the view. These treats are free in the viewer.
+
+| The thirteen orange stools upstairs | Tea and a strawberry cake |
+| --- | --- |
+| ![Shimakaze's scalloped window counter](Captures/Fleet/Shima-cafe.jpg) | ![Cake and tea by the window](Captures/Fleet/Shima-cake.jpg) |
+| ![A private room with an inset table](Captures/Fleet/Shima-suite.jpg) | ![Six teal seats in a salon](Captures/Fleet/Shima-salon.jpg) |
+
+From the lower café, try **Next room** three times. Car 4 has a sofa facing the window, a Japanese-style room with a sunken table and three six-seat salons. Slide all the way to either end to look out over the driver. **Cab** brings you down to the controls.
+
+The six-car [SV01](../Art/SOURCES.md#kintetsu-50000-shimakaze) is 125.2 m long. It carries 138 passengers at up to 130 km/h. The 19 café seats are shared by the passengers. In the game, this train can run on any line you open.
 
 ### Roll the service sign
 
@@ -98,7 +183,7 @@ Choose **Train shop → 70000 GSE → 3D → Front row**. Slide from the left wi
 
 Try **Inside → Ladder**. The ceiling opens and a second set of rungs slides out. Tap **Fold up** to watch the steps tuck away. **Back → Front row** takes you to the other end. Each observation lounge has four rows of four seats. The [seven-car GSE](../Art/SOURCES.md#odakyu-70000-gse) seats 400 in all, including the two removable places in car 4. The shop shares the same car sizes, seats and window openings as the ride. The ladder and seat controls stay in the shop.
 
-### Pack for the airport
+### Open the overhead bins
 
 Choose **Train shop → 50000 Rapi:t → 3D → Inside**. Tap **Super Seat** to jump from the four seats across in car 1 to the wider three-seat rows in car 5. Try **Open bins**, then drag the slider to look for cases. The last row turns to face a porthole. **Back → Inside** starts at the other cab.
 
@@ -343,6 +428,18 @@ The lamps at each end react to the light along the route. Here are two angles on
 |---|---|
 | ![700 Series in daylight with the tunnel behind it](Captures/Fleet/700-sun.jpg) | ![Two red markers on the tail of the train in the tunnel](Captures/Fleet/700-tunnel.jpg) |
 
+### Switch inspection cameras
+
+Open **Train shop → E926 East i → 3D → Inspect**. You’re sitting at the measuring desk in car 3. Tap the picture, slide the bar or press one of the three keys below the screen. Turn around to see where the crew sit. Try the same cameras with the lights out.
+
+| 1 · Wheels | 2 · Roof | 3 · Rails |
+| --- | --- | --- |
+| [![Small wheels of the measuring car](Captures/Fleet/East-i-wheels.jpg)](Captures/Fleet/East-i-wheels.jpg) | [![The contact strip over car 4](Captures/Fleet/East-i-roof.jpg)](Captures/Fleet/East-i-roof.jpg) | [![View at rail level below the car](Captures/Fleet/East-i-rails.jpg)](Captures/Fleet/East-i-rails.jpg) |
+
+The screen shows the actual train on the inspection stand. Press **Outside → Roof** and slide between cars 2, 4 and 6. Look for a folded arm, an arm with measuring equipment and a regular raised arm.
+
+[JR East’s S51](../Art/SOURCES.md#e926-east-i) is a work train. The game lets you buy it, drive it and take up to 46 guests along. The extra seats, cameras and sliding access hatch in car 3 are play features.
+
 ### Two ends of the ALFA-X
 
 | Car 1 · Low headlamps and a 16 m nose | Car 10 · High tail lights and a 22 m nose |
@@ -436,7 +533,7 @@ The train shop and collection show how many cars each Shinkansen has. Short and 
 | 10 | [E5](https://www.jreast.co.jp/train/shinkan/e5.html), [H5](#find-the-snowflakes), E2, 200, [E956 ALFA-X](#two-ends-of-the-alfa-x) |
 | 8 | [500 Kodama](https://www.jr-odekake.net/railroad/train/500/), E4 Max |
 | 7 | [E6](https://www.jreast.co.jp/train/shinkan/e6.html), E3, E8, [923 Doctor Yellow](https://www.jr-odekake.net/navi/the_last_run/project-t5/) |
-| 6 | 800, [N700S-8000 Kamome](#six-cars-to-nagasaki) |
+| 6 | 800, [N700S-8000 Kamome](#six-cars-to-nagasaki), [E926 East i](#switch-inspection-cameras) |
 
 Each car follows the rails on its own bogies. The intermediate coaches share geometry and have individual wheel poses, seats and riders. The assembly hall has four lifting bays. On purchase, the crane lowers up to four cars from your actual train, starting with its cab. Watch the wheels during the third shot. Steam engines keep the cylinders, pistons and connecting rods on the chassis as the boiler descends. The complete train is waiting at the station. The company game and test track keep their compact sets, platform limits and prices.
 
@@ -472,13 +569,13 @@ These are original interpretations adapted to one fictional line. The names belo
 | 7 | [E4 Max](../Art/Fleet/E4.jpg) | P20, raised lamp housings and two levels in every car | [E4 photo](https://commons.wikimedia.org/wiki/File:Series-E4-P20.jpg) |
 | 8 | [E235 Yamanote](../Art/Fleet/E235.jpg) | Set 47, 11 cars, [converted trailer](#spot-the-odd-car-on-the-yamanote) and green handgrips | [JR East E235](https://www.jreast.co.jp/train/local/e235.html) |
 | 9 | [E233 Shonan](../Art/Fleet/E233.jpg) | [E-01, ten cars and two decks](#two-floors-on-the-starter-train) in rides and four cars in the company | [JR East E233](https://www.jreast.co.jp/train/local/e233.html) |
-| 10 | [E259 Narita](../Art/Fleet/E259.jpg) | Raised airport cab, split dark gangway, stacked lights and red roof stripe | [E259 photo](https://commons.wikimedia.org/wiki/File:Series-E259_NE018.jpg) |
+| 10 | [E259 Narita](../Art/Fleet/E259.jpg) | Six-car Ne008 with red roof panels, a raised cab and [luggage racks](#pack-for-the-airport) | [E259 photo](https://commons.wikimedia.org/wiki/File:Series-E259_NE018.jpg) |
 | 11 | [KiHa 40 Local](../Art/Fleet/KiHa40.jpg) | Central cab door, exposed jumper hoses and low diesel motor note | [KiHa 40 photo](https://commons.wikimedia.org/wiki/File:JRE-Kiha40-1005.jpg) |
 | 12 | [285 Sunrise](../Art/Fleet/285.jpg) | Seven cars, staggered rooms, folded bedding, twin bunks and [a 12-stop tour](#a-night-on-the-sunrise) | [285 photo](https://commons.wikimedia.org/wiki/File:Series285-0_I2.jpg) |
 
 ### Expanded roster
 
-The six tabs now hold 58 trains, including the existing KiHa 40 in City & local. Numbers in the first column are stable save IDs. Click a name for a rendered preview.
+The six tabs now hold 59 trains, including the existing KiHa 40 in City & local. Numbers in the first column are stable save IDs. Click a name for a rendered preview.
 
 | ID | Shinkansen | Detail |
 | ---: | --- | --- |
@@ -495,6 +592,7 @@ The six tabs now hold 58 trains, including the existing KiHa 40 in City & local.
 | 51 | [500 Series Nozomi](../Art/Fleet/500W.jpg) | W9 · 16 cars, wing-shaped collectors, three Green Cars and [folding tables](#two-generations-of-the-500-series) | [W9 references](../Art/SOURCES.md#500-series-nozomi) |
 | 52 | [H5 Hayabusa](../Art/Fleet/H5.jpg) | H1 · Lavender stripe, snowflake blinds, [three northern carpets](#find-the-snowflakes) and two working pantographs | [H1 references](../Art/SOURCES.md#h5-hayabusa) |
 | 53 | [N700S-8000 Kamome](../Art/Fleet/Kamome.jpg) | Y1 · Red skirt, black canopy, four fabrics and [folding armrest tables](#six-cars-to-nagasaki) |
+| 58 | [E926 East i](../Art/Fleet/E926.jpg) | S51 · Red and white inspection train with [three working camera keys](#switch-inspection-cameras) |
 
 Try the **300 Series** and the **E1 Max** on the same route. Compare the [300's low wedge](https://kanorail.com/TEC/300kei.htm) at 270 km/h with the [earlier of the two E1 paint schemes](https://www.uraken.net/rail/alltrain/uratetsu-e1.html) at 240 km/h. In **3D**, choose **Door** on either Max. You can see the twin stairways even behind the cab. The game uses a common four-across layout for both decks. The [real E1](https://sonicrailgarden.sakura.ne.jp/seat_e1.html) included several different seating arrangements.
 
@@ -531,15 +629,15 @@ The [Tokyo Metro design notes](https://www.tokyometro.jp/corporate/enterprise/pa
 
 | ID | Limited express and airport | Detail |
 | ---: | --- | --- |
-| 32 | [Nankai 50000 Rapi:t](../Art/Fleet/Rapit.jpg) | [Six cars with two seat layouts and 138 bin doors](#pack-for-the-airport) |
+| 32 | [Nankai 50000 Rapi:t](../Art/Fleet/Rapit.jpg) | [Six cars with two seat layouts and 138 bin doors](#open-the-overhead-bins) |
 | 33 | [Odakyu 70000 Romancecar GSE](../Art/Fleet/GSE.jpg) | Red observation lounge, lights between decks and a raised driving cab |
 | 34 | [Odakyu 50000 Romancecar VSE](../Art/Fleet/VSE.jpg) | Ten cars, shared trucks, swivel seats, café and tables under a vaulted ceiling |
-| 35 | [Kintetsu 80000 Hinotori](../Art/Fleet/K80000.jpg) | Deep red shell and two rows of individual lamps |
-| 36 | [Kintetsu 50000 Shimakaze](../Art/Fleet/K50000.jpg) | Faceted glass, Y-shaped posts and blue upper body |
-| 37 | [Tobu N100 Spacia X](../Art/Fleet/N100.jpg) | Tapered windshield and hexagonal side windows |
-| 38 | [Seibu 001 Laview](../Art/Fleet/001.jpg) | Silver rounded face, tall windows and yellow upholstery |
-| 39 | [Keisei AE Skyliner](../Art/Fleet/AE.jpg) | Indigo arrowhead around four center lamps |
-| 40 | [JR E261 Saphir Odoriko](../Art/Fleet/E261.jpg) | White windscreen surround, low lamp clusters and turquoise belt |
+| 35 | [Kintetsu 80000 Hinotori](../Art/Fleet/K80000.jpg) | Eight-car HV51, forty headlamps, [327 reclining seats](#a-seat-that-slides-forward) and blue arrival lighting |
+| 36 | [Kintetsu 50000 Shimakaze](../Art/Fleet/K50000.jpg) | SV01 with raised observation seats, a [two-level café](#dessert-with-a-sea-view), private rooms and three salons |
+| 37 | [Tobu N100 Spacia X](../Art/Fleet/N100.jpg) | Six seating classes, hexagonal windows and two [seasonal ceiling displays](#change-the-season) |
+| 38 | [Seibu 001 Laview](../Art/Fleet/001.jpg) | Spherical windscreen, 422 yellow seats and [switchable glass](#look-through-the-partition) |
+| 39 | [Keisei AE Skyliner](../Art/Fleet/AE.jpg) | Eight-car AE01 with four central lamps, 398 seats and a [working drinks machine](#choose-a-drink) |
+| 40 | [JR E261 Saphir Odoriko](../Art/Fleet/E261.jpg) | Sky windows, café counter and [turning premium seats](#turn-towards-the-sea) |
 | 57 | [Odakyu 7000 Romancecar LSE](../Art/Fleet/LSE.jpg) | Vermilion 7004, eleven cars, two observation lounges and a [rolling service sign](#roll-the-service-sign) |
 
 Compare the cab shapes with the reference photographs of the [Rapi:t](https://railf.jp/news/2022/09/25/220500.html), [Laview](https://railf.jp/news/2019/03/16/192500.html), [Skyliner](https://railf.jp/news/2022/12/26/153500.html) and [Saphir](https://railf.jp/news/2020/03/15/201500.html). The Laview carries its headlamps high in the curved windscreen. Try the same ride in the Skyliner to see how the steep glass changes your view of the tracks.

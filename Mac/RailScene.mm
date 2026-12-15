@@ -139,8 +139,8 @@ static SCNMaterial* surface(Surface s,const Spec& paint) {
         auto role=!i?Car::Lead:i==s.cars-1?Car::Tail:Car::Coach;
         const bool collector=collectorOn(s,i);
         SCNNode* car;
-        train->gear[i]=mechanism(s,role);
-        if(role==Car::Coach && coaches[collector] && !rowByCar(s) && !yamanote(s))car=coaches[collector].clone;
+        train->gear[i]=mechanism(s,role,i);
+        if(role==Car::Coach && coaches[collector] && !rowByCar(s) && !s.eastI() && !yamanote(s))car=coaches[collector].clone;
         else {
             Doors doors;
             car=[self node:buildCar(s,role,{.collector=collector,.doors=&doors,.movingHandle=true,

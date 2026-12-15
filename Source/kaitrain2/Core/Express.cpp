@@ -2,6 +2,13 @@
 #include "Odakyu.h"
 #include "Vse.h"
 #include "Lse.h"
+#include "Shima.h"
+#include "Hinotori.h"
+#include "Narita.h"
+#include "Skyliner.h"
+#include "Laview.h"
+#include "Spacia.h"
+#include "Saphir.h"
 
 namespace rail::express {
 using enum Series;
@@ -24,6 +31,7 @@ V Hull::point(double y,double z,double raise)const{
     double x=.0;
     switch(id){
         case E259:
+            if(s.narita())return narita::point(y,z,raise);
             x=.037*y*y+.526*arc(y,1.008)+.206*ease((cheek-.788)/.785)
                 +.34*ease((z-2.986)/1.241)+.394*ease((z-3.05)/1.12)*ease((cheek-.69)/.95)+.083*lip;
             break;
@@ -64,14 +72,17 @@ V Hull::point(double y,double z,double raise)const{
             break;
         }
         case Skyliner:
+            if(s.skyliner())return ae::point(y,z,raise);
             x=.153*cheek+.083*y*y+.706*arc(y,1.24)+.491*length*ease((z-1.316)/2.751)
                 +.844*ease((cheek-.972)/.678)*ease((z-.951)/1.687)+.033*lip;
             break;
         case Saphir:
+            if(s.saphir())return izu::point(y,z,raise);
             x=.079*y*y+.536*arc(y,1.091)+.337*length*ease((z-1.294)/2.931)
                 +.289*ease((cheek-1.084)/.561)+.148*lip;
             break;
         case Laview:{
+            if(s.laview())return laview::point(y,z,raise);
             const double d=(z-2.348)/1.499;
             x=1.677*(1.-std::sqrt(std::max(0.,1.-d*d))*(1.-arc(y)));
             break;
@@ -90,15 +101,18 @@ V Hull::point(double y,double z,double raise)const{
                 +.375*length*ease((z-2.621)/2.157)+.166*cheek*ease((2.-z)/1.11);
             break;
         case Hinotori:
+            if(s.hinotori())return hino::point(y,z,raise);
             x=.286*lip+.107*y*y+.735*arc(y,1.179)+.447*length*ease((z-1.546)/2.879)
                 +.243*ease((cheek-1.186)/.469)*ease((z-1.446)/2.427);
             break;
         case Shimakaze:
+            if(s.shima())return shima::point(y,z,raise);
             // A pair of folded cheeks meet a shallow central bay.
             x=.029*cheek+.649*std::max(0.,cheek-.659)+.095*arc(y,1.491)
                 +.093*std::max(z-1.,0.)+.149*length*ease((z-1.631)/2.587)+.116*lip;
             break;
         case Spacia:
+            if(s.spacia())return spx::point(y,z,raise);
             x=.026*y*y+.551*arc(y,1.215)+.499*length*ease((z-1.237)/2.948)+.024*lip;
             break;
         case ShikiShima:
@@ -389,23 +403,23 @@ void Hull::visor(Model& m,Window wind,Surface lining)const{
 namespace rail {
 WiperSweep expressGlass(const Spec& s){
     switch(s.series){
-        case Series::E259:return {3.146,3.863,.369,true,.466};
+        case Series::E259:return s.narita()?WiperSweep{3.176,3.871,.386,true,.483}:WiperSweep{3.146,3.863,.369,true,.466};
         case Series::Sunrise:return s.seto()?WiperSweep{3.027,3.653,.451,true,.622}
                                            :WiperSweep{3.186,3.902,.475,true,.643};
         case Series::Rapit:return s.kansai()?WiperSweep{2.468,3.244,.466,true,.636}
                                                :WiperSweep{2.566,3.384,.449,true,.604};
-        case Series::Skyliner:return {2.495,3.368,.461,true,.619};
-        case Series::Saphir:return {2.482,3.662,.49,true,.632};
-        case Series::Laview:return {2.161,3.221,.451,true,.627};
+        case Series::Skyliner:return s.skyliner()?WiperSweep{2.468,3.204,.535,true,.685}:WiperSweep{2.495,3.368,.461,true,.619};
+        case Series::Saphir:return s.saphir()?WiperSweep{1.975,3.28,.528,true,.614,true}:WiperSweep{2.482,3.662,.49,true,.632};
+        case Series::Laview:return s.laview()?WiperSweep{1.996,2.934,.387,true,.534,true}:WiperSweep{2.161,3.221,.451,true,.627};
         case Series::GSE:return s.gse()?WiperSweep{3.608,3.872,.952,false}
                                              :WiperSweep{3.597,4.194,1.064,false};
         case Series::LSE:if(s.lse())return {3.408,3.786,.867,false};
                          [[fallthrough]];
         case Series::VSE:return s.vse()?WiperSweep{3.491,3.832,.861,false}
                                      :WiperSweep{3.586,4.084,.889,false};
-        case Series::Hinotori:return {2.312,3.075,.86,false};
-        case Series::Shimakaze:return {2.024,3.227,.512,false};
-        case Series::Spacia:return {2.121,3.334,.702,false};
+        case Series::Hinotori:return s.hinotori()?WiperSweep{2.069,3.273,.636,false}:WiperSweep{2.312,3.075,.86,false};
+        case Series::Shimakaze:return s.shima()?WiperSweep{1.891,3.023,.492,false}:WiperSweep{2.024,3.227,.512,false};
+        case Series::Spacia:return s.spacia()?WiperSweep{2.207,3.185,.851,false}:WiperSweep{2.121,3.334,.702,false};
         case Series::ShikiShima:return {2.532,3.442,.432,true,.564};
         case Series::Mizukaze:return {3.234,3.938,.988,false};
         default:return {};
@@ -413,7 +427,14 @@ WiperSweep expressGlass(const Spec& s){
 }
 void expressFront(Model& m,const Spec& s,bool rear){
     express::Hull h(s);
-    if(s.gse())odakyu::cab(m,s,rear);
+    if(s.narita())narita::cab(m,s,rear);
+    else if(s.skyliner())ae::cab(m,s,rear);
+    else if(s.laview())laview::cab(m,s,rear);
+    else if(s.saphir())izu::cab(m,s,rear);
+    else if(s.spacia())spx::cab(m,s,rear);
+    else if(s.shima())shima::cab(m,s,rear);
+    else if(s.hinotori())hino::cab(m,s,rear);
+    else if(s.gse())odakyu::cab(m,s,rear);
     else if(s.lse())lse::cab(m,s,rear);
     else if(s.vse())vse::cab(m,s,rear);
     else if(s.series==Series::Sunrise || s.series==Series::E259)express::highCab(m,h,rear);

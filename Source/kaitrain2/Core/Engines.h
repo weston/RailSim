@@ -31,7 +31,7 @@ struct Mechanism {
     Frame pose(double distance)const;
     Model mesh()const;
 };
-std::vector<Mechanism> mechanism(const Spec& spec,Car role);
+std::vector<Mechanism> mechanism(const Spec& spec,Car role,int car=1);
 Model motionSteel(const Mechanism&);
 Model buildSteam(const Spec&,bool movingHandle=false,Model* frame=nullptr,Model* cover=nullptr);
 void steamCylinders(Model& frame,const SteamLayout&,Model* cover);
