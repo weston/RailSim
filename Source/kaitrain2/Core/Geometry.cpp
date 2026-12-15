@@ -156,6 +156,8 @@ void Model::triangle(Surface s,V a,V b,V c){
 // Rigid subassemblies share their parent's material batches. Transform
 // normals in the same orthonormal basis without translating them.
 void Model::mount(const Model& part,const Frame& axes){
+    for(auto& lamp:part.lamps)
+        lamps.push_back({axes.point(lamp.center),lamp.radius,axes.point(lamp.normal)-axes.origin});
     for(auto& [key,source]:part.meshes){
         auto& target=meshes[key];
         uint32_t base=uint32_t(target.vertices.size());

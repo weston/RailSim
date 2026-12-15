@@ -111,6 +111,36 @@ export async function rideSpeeds(page, engine) {
       if ((!testSet && new Set(cars).size > 4) || cars[0] === cars.at(-1))
         throw Error('Coach templates were lost ' + m.code);
       const middle = cars.slice(1, -1);
+      for (const [i, car] of cars.entries()) {
+        const tail = i === cars.length - 1;
+        const active = !i || (tail && !['EF210', 'EH500', 'DD51'].includes(m.code));
+        if (!!car.lamps !== active) throw Error('Wrong lit end on ' + m.code);
+        if (!active) continue;
+        const lights = car.lamps;
+        if (!lights.length || lights.length % 7 || !lights.every(Number.isFinite))
+          throw Error('Invalid lamp list on ' + m.code);
+        const body = new Group();
+        const halo = stock.headlamps(body, lights, tail);
+        const g = halo.geometry;
+        const n = lights.length / 7;
+        if (g.index.count !== 6 * n || g.attributes.position.count !== 4 * n || halo.visible)
+          throw Error('Invalid light batch on ' + m.code);
+        const sight = (distance) =>
+          stock.facesViewer(halo, {
+            x: g.boundingSphere.center.x + (tail ? -distance : distance),
+            y: 1.2,
+            z: 2.4,
+          });
+        if (sight(-15) || !sight(15) || sight(320)) throw Error('Lamp visibility mismatch on ' + m.code);
+        for (let j = 0; j < n; j++) {
+          const v = 4 * j;
+          const axis = g.attributes.normal;
+          const norm = Math.hypot(axis.getX(v), axis.getY(v), axis.getZ(v));
+          if (Math.abs(norm - 1) > 1e-5 || Math.sign(g.attributes.radius.getX(v)) !== (tail ? -1 : 1))
+            throw Error('Invalid light direction or colour on ' + m.code);
+        }
+        g.dispose();
+      }
       if (middle.some((car) => car.body !== middle[0].body || car.parts !== middle[0].parts))
         throw Error('Duplicated intermediate car geometry on ' + m.code);
       if (testSet) {

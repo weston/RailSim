@@ -1,5 +1,5 @@
 import { landscape } from './landscape.js';
-import { underground } from './underground.js';
+import { darkness, underground } from './underground.js';
 import { trackwork } from './trackwork.js';
 import { highlands, horizon } from './horizon.js';
 import { rollingStock } from './finish.js';
@@ -321,6 +321,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       nodes = [],
       coaches = [],
       glass = [],
+      lamps = [],
       local = [];
     const materials = core.surfaces(slot).map((s, i) => {
       if (shonan && s.name === 'Ribbon') s.rgb = 0x18723e;
@@ -374,6 +375,13 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       if (car.sign) sign = car.sign;
       if (car.wiper) wiper = installWiper(body, car, materials);
       stock.contact(body, length);
+      if (car.lamps && !manufacturing) {
+        const lights = stock.headlamps(body, car.lamps, carIndex > 0);
+        // The centre of each cluster may be many metres behind its
+        // coupler. Long trains cross the same portal at different times.
+        const offset = lights.geometry.boundingSphere.center.x - carIndex * (length + 0.55);
+        lamps.push({ lights, offset });
+      }
       if (car.pantograph) body.add(batches.piece(car.pantograph, carIndex, body));
       const trucks = car.trucks ? batches.piece(car.trucks, carIndex) : null;
       if (trucks) {
@@ -461,6 +469,22 @@ export async function createScene(canvas, core, catalog, progress, initial) {
           }
         }
         rain.windows(glass, frames[0], wiper, spec.nose / 100);
+        const sky = latest.shift?.sky;
+        const ambient = sky === 2 ? 1 : sky === 1 ? 0.21 : 0;
+        // Passing services can travel toward the start of the route.
+        // Read the service direction independently of the track's bends.
+        const returning = slot > 0 && (scenicService || latest.shift?.passing?.[slot - 1]?.[2]);
+        for (const { lights, offset } of lamps) {
+          lights.visible = false;
+          if (frames[0] >= 0 || !stock.facesViewer(lights, eye)) continue;
+          const cover =
+            latest.shift?.profile && ambient < 1
+              ? darkness(latest.shift.profile, frames[1] + (returning ? -offset : offset))
+              : 0;
+          const strength = Math.max(ambient, 0.83 * cover);
+          lights.visible = strength > 0.001;
+          lights.userData.strength = strength;
+        }
         batches.update();
         signs?.();
         chairsLOD?.update(eye, frames[0], compact, latest);

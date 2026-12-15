@@ -101,6 +101,7 @@ void Hull::sheet(Model& m,Surface mat,double a,double b,double z,double h,double
         normal(a,z),normal(b,z),normal(b,h),normal(a,h));
 }
 void Hull::oval(Model& m,Surface mat,double y,double z,double w,double h,double exponent,double lift,double pitch,double skew)const{
+    if(mat==Light || mat==RedLight)m.lamps.push_back({point(y,z,lift),.5*std::sqrt(w*h),normal(y,z)});
     // A concentric stamp projects a curved escutcheon without the long
     // chords of a single triangle fan crossing back through the body.
     const int count=32;
@@ -146,6 +147,7 @@ void Hull::line(Model& m,Surface mat,double y0,double z0,double y1,double z1,dou
 }
 void Hull::projector(Model& m,double y,double z,double r,Surface lens,double raise,Surface bezel)const{
     // Nested retaining ring, bevel and inset projector lens.
+    if(lens==Light || lens==RedLight)m.lamps.push_back({point(y,z,raise+r*.176),r*.907,normal(y,z)});
     auto ring=[&](int j,double k,double d){
         double a=j*pi/12.;
         const double width=id==Rapit?.618:1.;

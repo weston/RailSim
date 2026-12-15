@@ -394,6 +394,39 @@ static void checkWheelHousing(const Spec& s,const Model& nose){
     }
 }
 
+static void checkLampPositions(const Spec& s,const Model& car,Car role,bool oneWay=false){
+    const bool rear=role==Car::Tail;
+    // The last flat wagon carries two passive discs. The M250 has a
+    // second powered cab. Don't light the inboard end of a locomotive.
+    if(role==Car::Coach || (oneWay && rear && s.freight() && s.series!=Series::M250)){
+        assert(car.lamps.empty());
+        return;
+    }
+    assert(!car.lamps.empty() && car.lamps.size()<=24);
+    const auto& mesh=car.meshes.at(rear?RedLight:Light);
+    auto vertex=[&](size_t index){
+        const auto& v=mesh.vertices[mesh.indices[index]];
+        return V{v.x,v.y,v.z};
+    };
+    for(const auto& lamp:car.lamps){
+        assert(lamp.radius>.01 && lamp.radius<.21 && std::abs(lamp.normal.norm()-1.)<1.e-6);
+        const auto p=lamp.center;
+        assert(std::abs(p.y)<=s.halfWidth()+.05 && p.z>.63 && p.z<4.73);
+        // Include flat marker strips as well as domed lenses. The area
+        // test finds a point inside the two triangles of a flat strip.
+        bool touches=false;
+        for(size_t i=0;i<mesh.indices.size() && !touches;i+=3){
+            const V a=vertex(i)-p,b=vertex(i+1)-p,c=vertex(i+2)-p;
+            const double area=(b-a).cross(c-a).norm();
+            if(area>1.e-9 && a.cross(b).norm()+b.cross(c).norm()+c.cross(a).norm()<=area+1.e-6)
+                touches=true;
+        }
+        assert(touches);
+        if(s.conventional() && std::abs(lamp.normal.x)>.25)
+            assert(rear?lamp.normal.x<0:lamp.normal.x>0);
+    }
+}
+
 static void checkProjectors(const Mesh& light,bool litRim){
     // Each lens is a fan from the rim to its centre. A reversed normal
     // pushes the centre behind the dark socket on one or both sides.
@@ -734,6 +767,7 @@ static void checkFleet(){
             if(express)checkExpress(variation);
             Seating seats;
             auto body=buildCar(variation,Car::Lead,{.seats=&seats});checkMesh(body);
+            checkLampPositions(variation,body,Car::Lead);
             if(body.meshes.contains(Glazing)){
                 bool saloon=false;
                 for(auto v:body.meshes.at(Glazing).vertices)if(v.u<0){
@@ -785,6 +819,7 @@ static void checkFleet(){
             assert(drivingCab(s,Car::Tail,false) && !drivingCab(s,Car::Tail,true));
             auto cab=buildCar(s,Car::Tail,{.seats=&shuttle});
             auto deck=buildCar(s,Car::Tail,{.seats=&excursion,.oneWay=true});
+            checkLampPositions(s,deck,Car::Tail,true);
             checkMesh(deck);
             assert(cab.triangles()!=deck.triangles());
             assert(!excursion.empty() && shuttle.size()==excursion.size());
@@ -804,6 +839,7 @@ static void checkFleet(){
             assert(drivingCab(s,Car::Tail,false) && drivingCab(s,Car::Tail,true)==powered);
             auto tail=buildCar(s,Car::Tail,{.seats=&seats,.oneWay=true});
             checkMesh(tail);
+            checkLampPositions(s,tail,Car::Tail,true);
             assert(seats.empty());
             assert(tail.meshes.contains(Glazing)==powered);
             assert(buildCar(s,Car::Tail).meshes.contains(Glazing));
@@ -821,7 +857,9 @@ static void checkFleet(){
             }
         }
         for(auto kind:{Car::Coach,Car::Tail}){
-            checkMesh(buildCar(s,kind,{.seats=&seats}));
+            auto shell=buildCar(s,kind,{.seats=&seats});
+            checkMesh(shell);
+            checkLampPositions(s,shell,kind);
             assert(seats.empty()==(s.freight() || (s.series==Series::Sunrise && kind==Car::Coach)));
             for(auto& a:seats){
                 assert(a.position.x<0 && a.position.x>-s.length());

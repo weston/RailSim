@@ -20,6 +20,7 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 * Try **Door** on car 4 of the E4 Max. Look for the blue service cabinet, 1F and 2F plates and stairs on each side. You can inspect every car on the Shinkansen, KiHa 40, commuter and express trains and self-propelled sleepers. Steam engines, freight trains and Seven Stars show the locomotive entrance. The stairs are model details. Boarding in the company game is still at the first car.
 * On the N700S, 300 Series and 700 Series, try **Door** near the middle of the long train. Each of the 16 cars has an entrance at both ends. Drag the slider past a window row and try **Door** again to see the opposite entrance.
 * Compare the **700 Series** with **923 Doctor Yellow**. Look above the two pairs of lights for the set numbers **C37** and **T4**, then tap **Back**. The little outer lamps glow red. Watch the wiper in the rain from **Cab** on a ride.
+* Tap the moon for **Night lights**. Turn the train to see the glow fade as the nose hides the headlamps. The last container wagon on the EF210, EH500 and DD51 carries red reflector discs.
 * **Wheels** runs and pauses the moving parts. On streamlined trains a cutaway shows the wheels behind the outer cover.
 * All 39 self-propelled passenger sets have car numbers and bilingual destination boards. Look for **横浜 / YOKOHAMA** on the outbound shuttle and **東京 / TOKYO** on the way back. On the 285 Sunrise, look above the steps between the two rows of windows. The service names and equipment codes are for the game. You can run any train on any line.
 * The viewer uses the same vehicle geometry and moving parts as a ride. It loads on demand, on a straight section of track with studio lighting, without loading a route or starting the train.
@@ -27,6 +28,14 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 | E1 Max · Stairs behind the door | D51 · Rods and driving wheels |
 |---|---|
 | ![Open E1 Max entrance with a staircase and a green service cabinet](Captures/Fleet/E1-door.jpg) | ![D51 running gear in Wheels view](Captures/Fleet/D51-wheels.jpg) |
+
+### Coming out of a tunnel
+
+The lamps at each end react to the light along the route. Here are two angles on the same moment in a 700 Series ride. The front of the train has reached daylight while the rear is still inside.
+
+| Car 1 · Outside the tunnel | Car 16 · Rear markers |
+|---|---|
+| ![700 Series in daylight with the tunnel behind it](Captures/Fleet/700-sun.jpg) | ![Two red markers on the tail of the train in the tunnel](Captures/Fleet/700-tunnel.jpg) |
 
 ### Two ends of the ALFA-X
 

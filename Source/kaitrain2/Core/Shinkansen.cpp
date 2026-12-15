@@ -775,6 +775,7 @@ struct Cluster {
             // The far bank mirrors U. Both lenses must bulge out of their
             // bezels, or the socket hides the centre of each headlight.
             V n=x.cross(y).unit()*side;
+            if(active)m.lamps.push_back({center+n*.027,.69*std::sqrt(x.norm()*y.norm()),n});
             auto lens=[&](int j,double r,double h){
                 double theta=side*j*pi/10;
                 return center+(x*std::cos(theta)+y*std::sin(theta))*r+n*h;
@@ -868,6 +869,11 @@ void nozomiFront(Model& m,const Skin& s,bool rear){
                 return face(side*(.558+.237*lamp+(marker?.081:.114)*r*std::cos(a)),
                             1.645+.103*r*std::sin(a),h);
             };
+            if(active){
+                const V u=glass(0,1.,.075)-glass(10,1.,.075);
+                const V v=glass(5,1.,.075)-glass(15,1.,.075);
+                m.lamps.push_back({glass(0,0.,.075),marker?.061:.079,u.cross(v).unit()*side});
+            }
             for(int j=0;j<20;j++){
                 auto rim=[&](Surface mat,double radius,double out,double inner,double in){
                     m.quad(mat,glass(j,radius,out),glass(j+1,radius,out),glass(j+1,inner,in),glass(j,inner,in));
@@ -909,6 +915,7 @@ void roundFront(Model& m,const Skin& s,bool rear){
     for(int side:{-1,1}){
         double y=side*(green?.944:.914),h=z-.068;
         double x=frontX(s,y,h)+.237;
+        m.lamps.push_back({{x+.025,y,h},.16});
         circle(36,y,h,.213,[&](V a,V b){
             auto ring=[&](V v,double radius,double forward){
                 return V{x+forward,y+(v.y-y)*radius,h+(v.z-h)*radius};

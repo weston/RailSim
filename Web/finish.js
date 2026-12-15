@@ -309,10 +309,108 @@ export function rollingStock(renderer, scene) {
     foot.renderOrder = 1;
     body.add(foot);
   }
+  // Local light scatter on the actual projector centres. All the lenses
+  // on one end share a single depth-tested draw. Keep the geometry in
+  // the car frame so curves, suspension and the moving origin agree.
+  const scatter = new T.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    toneMapped: false,
+    blending: T.AdditiveBlending,
+    uniforms: { uStrength: { value: 1 } },
+    vertexShader: `
+      attribute float radius;
+      varying vec2 point;
+      varying vec3 tint;
+      varying float power;
+      void main() {
+        vec4 p = modelViewMatrix * vec4(position,1.);
+        vec3 axis = sign(radius)*normalize(modelViewMatrix[0].xyz);
+        float facing = max(0.,dot(axis,normalize(-p.xyz)));
+        // A lamp on the far cheek can be behind the hood while the
+        // train itself still faces us. Fade the whole patch together.
+        float exposed = dot(normalize(normalMatrix*normal),normalize(-p.xyz));
+        float distanceToLens = length(p.xyz);
+        // A distant lens can shrink below a pixel. Bound its apparent
+        // size on small screens and let it die away with distance.
+        float physical = radius<0. ? max(.26,-radius*5.1) : radius*5.1;
+        float apparent = max(physical, -.032*p.z/projectionMatrix[1][1]);
+        power = smoothstep(.04,.43,facing)*(.42+.58*facing*facing);
+        power *= smoothstep(.018,.276,exposed);
+        power *= (1.-smoothstep(68.,295.,distanceToLens))*smoothstep(.1,.65,distanceToLens);
+        power *= min(1., .38 + physical/apparent);
+        point = uv;
+        tint = radius<0. ? vec3(1.,.056,.012) : vec3(1.,.89,.711);
+        // Put the centre just above the curved glass. Closer scenery
+        // and other cars still occlude it through the depth buffer.
+        p.xyz *= 1.-min(.018,(.012+.48*abs(radius))/max(.1,distanceToLens));
+        p.xy += uv*apparent;
+        gl_Position = projectionMatrix*p;
+      }`,
+    fragmentShader: `
+      uniform float uStrength;
+      varying vec2 point;
+      varying vec3 tint;
+      varying float power;
+      void main(){
+        float r = dot(point,point);
+        float light = .37*exp(-r*6.)+1.12*exp(-r*37.);
+        gl_FragColor = vec4(tint,light*power*uStrength);
+      }`,
+  });
+  function headlamps(body, lenses, rear) {
+    const xyz = [],
+      uv = [],
+      normals = [],
+      radii = [],
+      indices = [];
+    for (let i = 0; i < lenses.length; i += 7) {
+      const v = radii.length;
+      for (let j = 0; j < 4; j++) {
+        xyz.push(lenses[i], lenses[i + 1], lenses[i + 2]);
+        radii.push(lenses[i + 3] * (rear ? -1 : 1));
+        normals.push(lenses[i + 4], lenses[i + 5], lenses[i + 6]);
+      }
+      uv.push(-1, -1, 1, -1, 1, 1, -1, 1);
+      indices.push(v, v + 1, v + 2, v, v + 2, v + 3);
+    }
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.Float32BufferAttribute(xyz, 3));
+    g.setAttribute('normal', new T.Float32BufferAttribute(normals, 3));
+    g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+    g.setAttribute('radius', new T.Float32BufferAttribute(radii, 1));
+    g.setIndex(indices);
+    g.computeBoundingSphere();
+    g.boundingSphere.radius += 1;
+    const lights = new T.Mesh(g, scatter);
+    lights.renderOrder = 2;
+    lights.visible = false;
+    lights.userData.strength = 1;
+    lights.userData.direction = rear ? -1 : 1;
+    lights.onBeforeRender = () => {
+      scatter.uniforms.uStrength.value = lights.userData.strength;
+      scatter.uniformsNeedUpdate = true;
+    };
+    body.add(lights);
+    return lights;
+  }
+  // The camera and the car pose are both in railway coordinates before
+  // the root group turns them into Three coordinates. Use the local
+  // sight line to skip a whole bank before it reaches the renderer.
+  function facesViewer(lights, eye) {
+    const m = lights.parent.matrix.elements;
+    const x = eye.x - m[12],
+      y = eye.y - m[13],
+      z = eye.z - m[14];
+    const bounds = lights.geometry.boundingSphere;
+    const along = x * m[0] + y * m[1] + z * m[2] - bounds.center.x;
+    return along * lights.userData.direction > -bounds.radius && Math.abs(along) < 295 + bounds.radius;
+  }
   function dispose() {
+    scatter.dispose();
     probe.dispose();
     texture.dispose();
     shadow.dispose();
   }
-  return { capture, prime, finish, hearth, contact, saloon, dispose };
+  return { capture, prime, finish, hearth, contact, saloon, headlamps, facesViewer, dispose };
 }

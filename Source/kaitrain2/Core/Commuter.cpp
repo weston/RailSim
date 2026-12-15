@@ -142,6 +142,7 @@ void lamps(Model& m,const Mask& mask,int side,bool rear){
     for(int i=0;i<count;i++){
         double mid=y+(i-.5*(count-1))*side*.182;
         double width=mask.loop?.161:.136, height=mask.loop?.138:.167;
+        m.lamps.push_back({mask.point(mid,z,.018),width*.47,mask.normal(mid,z)});
         auto ring=[&](int j,double scale,double depth){
             double t=j*pi/12;
             auto sidewall=[&](double a){return std::copysign(std::pow(std::abs(a),mask.loop?.38:.76),a);};

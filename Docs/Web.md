@@ -136,7 +136,7 @@ Run from the repository root in Bash on a Mac with Git, Python 3 and curl. The b
 | `VIEW=yard Scripts/web.sh profile` | Visits a working steelworks at 1440p and measures day, sunset, night and rain |
 | `VIEW=factory Scripts/web.sh profile` | Measures up to 110 frames in each of five moving assembly shots at 1440p |
 | `VIEW=arrival Scripts/web.sh profile` | Measures entry, pressure change and final alignment in the Osaka driver challenge at 1440p |
-| `VIEW=fleet TOUCH=1 Scripts/web.sh profile` | Measures 14 train models on the same sunny stretch in Outside view. Set `TRAINS=E233,E956` or `TRAINS='*'` to select trains, `FRAMES=104` for sample size and `REPEATS=2` for a warm pass. Each line includes the actual drawing size, time to submit the first frame, frame intervals, draw calls, triangles and live GPU buffers. |
+| `VIEW=fleet TOUCH=1 Scripts/web.sh profile` | Measures 14 train models on the same stretch in Outside view. The default is sunny. Add `SKY=2` for night, `TRAINS=E233,E956` or `TRAINS='*'` to select trains, `FRAMES=104` for sample size and `REPEATS=2` for a warm pass. Each line includes the sky, drawing size, time to submit the first frame, frame intervals, draw calls, triangles and live GPU buffers. |
 | `VIEW=fuji Scripts/web.sh profile` | Measures the same speeds starting by the Shizuoka tea fields and continuing through tunnel transitions |
 | `Scripts/web.sh package` | Creates a single portable `BuildLocal/kaitrain2.html` |
 | `VIEW=loading REPEATS=3 Scripts/web.sh profile` | Runs Chrome with a cold cache at 10 Mbps and 65 ms latency. Times the first map controls, the map with its ticket photo and the first cab. Saves timings and resource sizes to `BuildLocal/loading.json`. |

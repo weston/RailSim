@@ -434,6 +434,15 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         }
         auto item=object({{"body",mesh(body,true)},{"parts",moving},
                           {"chairs",val(chairs)},{"width",val(s.halfWidth()/1.65)}});
+        if(!body.lamps.empty()){
+            std::vector<float> lamps;
+            lamps.reserve(body.lamps.size()*7);
+            for(const auto& lamp:body.lamps){
+                auto p=lamp.center,n=lamp.normal;
+                for(double v:{p.x,p.y,p.z,lamp.radius,n.x,n.y,n.z})lamps.push_back(float(v));
+            }
+            item.set("lamps",val(typed_memory_view(lamps.size(),lamps.data())).call<val>("slice"));
+        }
         if(!s.locomotive()){
             auto openings=val::array();
             const int count=s.commuter()?localEntries(s):doorGroups(s,role);

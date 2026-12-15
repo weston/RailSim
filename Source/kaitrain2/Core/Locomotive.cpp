@@ -67,6 +67,7 @@ void headlamp(Model& m,V p,double r,bool bright,bool marker,Surface frame=Silver
     body(Rubber,.185,.261,.939);
     body(marker?(bright?RedLight:Carmine):(bright?Light:Iron),.25,.29,.832);
     body(marker?(bright?RedLight:Rust):(bright?Light:Alloy),.286,.33,.614);
+    if(bright)m.lamps.push_back({p+V{.33*r,0,0},.832*r});
     for(double y:{-.39,0.,.39})m.beam(Alloy,p+V{.331*r,y*r,-.648*r},p+V{.331*r,y*r,.648*r},.003,.004);
 }
 void unit(Model& m,const Face& f,double center,double z,double width,double height,bool rear){

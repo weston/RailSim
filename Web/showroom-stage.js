@@ -218,6 +218,7 @@ export function displayTrack(canvas, core, index, entry, route) {
     track.add(bed);
     const train = new T.Group(),
       nodes = [],
+      lamps = [],
       coaches = [];
     track.add(train);
     const merge = fittingBatches(materials, (m) => trash.add(m));
@@ -238,6 +239,7 @@ export function displayTrack(canvas, core, index, entry, route) {
         upperWindows: car.upperWindows,
       });
       stock.contact(shell, body);
+      if (car.lamps) lamps.push(stock.headlamps(shell, car.lamps, i > 0));
       for (const part of car.parts) {
         const piece = batches.piece(part, i, shell);
         shell.add(piece);
@@ -256,6 +258,7 @@ export function displayTrack(canvas, core, index, entry, route) {
     const backPanes = rearCab ? glass(coaches.at(-1)) : [];
     const cabAt = (x) => (rearCab && x <= body - length ? rearCab : cab);
     renderer.localClippingEnabled = !!hatch;
+    const eyeRail = new T.Vector3();
     let lastDistance, lastDoor, lastX, night, lastSpeed, lastRear;
     function draw({
       x,
@@ -370,6 +373,8 @@ export function displayTrack(canvas, core, index, entry, route) {
           Math.max(span / camera.aspect, wheels ? 4.48 : 6.32) * (1 + 0.201 * compact - 0.121 * tall);
         camera.fov = T.MathUtils.radToDeg(2 * Math.atan(fit / (2 * zoom * radius)));
       }
+      eyeRail.set(camera.position.x, -camera.position.z, camera.position.y);
+      for (const lights of lamps) lights.visible = dark && !inside && stock.facesViewer(lights, eyeRail);
       camera.updateProjectionMatrix();
       camera.projectionMatrix.elements[9] = inside
         ? -0.076 - 0.117 * compact

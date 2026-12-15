@@ -104,6 +104,7 @@ void dieselHood(Model& m,const Spec& s,double length,bool rear){
         m.tube(rear?Iron:Light,c+V{.06,0,0},c+V{.071,0,0},.107,22);
         m.tube(Seal,{-.423,k*.96,1.072},{-.249,k*.96,1.072},.099,14);
         m.tube(rear?RedLight:Carmine,{-.249,k*.96,1.072},{-.232,k*.96,1.072},.074,14);
+        m.lamps.push_back(rear?Lamp{{-.232,k*.96,1.072},.074}:Lamp{c+V{.071,0,0},.107});
         m.tube(Stripe,{-first-.124,k*1.035,1.603},{-first-.124,k*1.035,2.491},.021);
         for(double z:{1.608,2.49})m.tube(Alloy,{-first-.121,y,z},{-first-.121,k*1.042,z},.029);
     }

@@ -582,6 +582,11 @@ void saloonGlass(Model& m,const Spec& s,size_t first){
 void sizeBody(Model& m,const Spec& spec){
     double scale=spec.halfWidth()/1.65;
     if(scale==1)return;
+    for(auto& lamp:m.lamps){
+        lamp.center.y*=scale;
+        lamp.normal.y/=scale;
+        lamp.normal=lamp.normal.unit();
+    }
     for(auto& pair:m.meshes)for(auto& v:pair.second.vertices){
         v.y*=float(scale);
         V n=V{v.nx,v.ny/scale,v.nz}.unit();
@@ -1277,7 +1282,14 @@ Model buildCar(Spec spec,Car role,CarBuild options){
         }
     }else bogies(m,spec,trucks?*trucks:m,role);
     auto reverse=[&](Model& part){
-        if(role==Car::Tail)for(auto& pair:part.meshes)for(auto& v:pair.second.vertices){
+        if(role!=Car::Tail)return;
+        for(auto& lamp:part.lamps){
+            lamp.center.x=-length-lamp.center.x;
+            lamp.center.y=-lamp.center.y;
+            lamp.normal.x=-lamp.normal.x;
+            lamp.normal.y=-lamp.normal.y;
+        }
+        for(auto& pair:part.meshes)for(auto& v:pair.second.vertices){
             v.x=-float(length)-v.x;v.y=-v.y;v.nx=-v.nx;v.ny=-v.ny;
         }
     };

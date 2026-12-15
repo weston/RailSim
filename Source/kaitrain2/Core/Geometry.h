@@ -20,8 +20,16 @@ PBR material(Surface id,const Spec& spec);
 inline constexpr Surface livery[]={Paint,Stripe,Body,Fabric};
 struct Vertex {float x,y,z,nx,ny,nz,u,v;};
 struct Mesh { std::vector<Vertex> vertices; std::vector<uint32_t> indices; };
+// Active exterior lamps only. An emissive surface can also be a gauge,
+// destination board or ceiling light, none of which face down the track.
+struct Lamp {
+    V center;
+    double radius;
+    V normal{1,0,0};
+};
 struct Model {
     std::map<Surface,Mesh> meshes;
+    std::vector<Lamp> lamps;
     void triangle(Surface,V a,V b,V c);
     void quad(Surface,V a,V b,V c,V d);
     void decal(Surface,V a,V b,V c,V d,double u0,double v0,double u1,double v1);
