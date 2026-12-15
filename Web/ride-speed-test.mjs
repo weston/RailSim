@@ -277,7 +277,7 @@ export async function rideSpeeds(page, engine) {
           !w9 &&
           !hikari &&
           !n1 &&
-          new Set(cars).size > (yamanote ? 6 : shonan ? 9 : 4)) ||
+          new Set(cars).size > (yamanote ? 6 : shonan ? 9 : m.code === 'E5' ? 5 : 4)) ||
         cars[0] === cars.at(-1)
       )
         throw Error('Coach templates were lost ' + m.code);
@@ -529,6 +529,16 @@ export async function rideSpeeds(page, engine) {
       }[m.code];
       if (expectedArms !== undefined && arms.join(',') !== expectedArms)
         throw Error('Wrong cars fitted with pantographs on ' + m.code);
+      if (m.code === 'E5') {
+        if (new Set(middle.map((car) => car.body)).size !== 1 || cars[2].parts !== cars[6].parts)
+          throw Error('Changing the collector should keep the shared Hayabusa coach');
+        const atWire = (car) =>
+          car.pantograph.some((part) =>
+            part.vertices.some((v, i) => i % 8 === 2 && Math.abs(v - 5.288) < 0.0001),
+          );
+        if (cars[2].links || cars[6].links || atWire(cars[2]) || !atWire(cars[6]))
+          throw Error('E5 needs a folded arm on 3 and a raised arm on 7 during rides');
+      }
       // The same mesh may appear in many poses. Check each distinct
       // template once, including the fallback to 32-bit indices.
       const tunnel = underground(),
@@ -768,6 +778,34 @@ export async function rideSpeeds(page, engine) {
       const expected = models[next];
       if (expected.code === 'E5' && (display.nose !== 12 || display.rearNose !== 12))
         throw Error('Both Hayabusa cabs should match the 12 m driving geometry');
+      if (expected.code === 'E5') {
+        const front = display.cars[2],
+          back = display.cars[6];
+        if (
+          front.links?.length !== 3 ||
+          front.links !== back.links ||
+          front.pantograph !== back.pantograph ||
+          front.raised ||
+          !back.raised
+        )
+          throw Error('PS208 hardware missing or duplicated in the shop');
+        let last = 0;
+        for (let i = 0; i <= 20; ++i) {
+          const pose = core.roofPose(i / 20);
+          if (
+            pose.length !== 96 ||
+            pose[46] < last ||
+            pose[46] > 5.15 ||
+            pose[94] > 5.15 ||
+            Math.min(pose[46], pose[94]) > 4.9 ||
+            pose[42] !== 1 ||
+            pose[90] !== 1
+          )
+            throw Error('Invalid E5 pantograph pose');
+          last = pose[46];
+        }
+        if (last < 5.14 || core.roofPose(NaN) !== null) throw Error('E5 shoe missed the contact wire');
+      } else if (core.roofPose(0) !== null) throw Error('Unexpected roof control on ' + expected.code);
       if (
         core.modelAcceleration(-1) !== -1.28 ||
         core.modelAcceleration(expected.speed / 2) !== 0 ||

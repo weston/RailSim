@@ -6,6 +6,7 @@
 #include "Bogie.h"
 #include "Saloon.h"
 #include "GranClass.h"
+#include "PS208.h"
 #include "Tsubame.h"
 #include "Company.h"
 
@@ -1472,7 +1473,9 @@ static void checkRoofGear(){
                         if(surface==Seal && v.z>5.2879 && std::abs(v.y)>.7)strips++;
                     }
                 }
-                if(active)assert(strips==24 && highest>5.2879);
+                if(ps208Set(s) && car==2){
+                    assert(active && !strips && highest>4.8 && highest<4.92);
+                }else if(active)assert(strips==24 && highest>5.2879);
                 else assert(!strips && highest<5.1);
             }
             assert(live.empty()!=overhead);
@@ -1486,7 +1489,39 @@ static void checkRoofGear(){
     }
 }
 
+static void checkPS208(){
+    const auto s=ridePreset(Series::E5);
+    const auto parts=ps208Links();
+    for(auto& part:parts)checkMesh(part);
+    const auto shell=ps208Base(s);
+    for(int i:{2,6}){
+        const auto rest=ps208Pose(s,i,0.);
+        const double lower=(rest[1].origin-rest[0].origin).norm(),upper=(rest[2].origin-rest[1].origin).norm();
+        double before=s.roof();
+        for(int step=0;step<=24;++step){
+            const auto poses=ps208Pose(s,i,step/24.);
+            const auto a=poses[0],b=poses[1],c=poses[2];
+            assert((a.point({lower,0,0})-b.origin).norm()<1.e-8);
+            assert((b.point({upper,0,0})-c.origin).norm()<1.e-8);
+            assert((c.up-V{0,0,1}).norm()<1.e-8);
+            assert((b.origin.x>a.origin.x)==(i==2));
+            Model assembly=shell;
+            for(int j=0;j<3;j++)assembly.mount(parts[j],poses[j]);
+            double contact=0.;
+            for(auto& point:assembly.meshes.at(Seal).vertices){
+                assert(point.x<0 && point.x>-s.length(1));
+                contact=std::max(contact,double(point.z));
+            }
+            assert(before<contact && contact<5.2881);
+            if(step==24)assert(contact>5.2879);
+            if(!step)assert(contact<4.8);
+            before=contact;
+        }
+    }
+}
+
 static void checkFleet(){
+    checkPS208();
     checkRoofGear();
     checkCommuterFront();
     checkFairingCut();

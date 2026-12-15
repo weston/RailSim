@@ -16,6 +16,8 @@ The [starter E233](Docs/Fleet.md#two-floors-on-the-starter-train) has ten cars. 
 
 Try the [E956 ALFA-X](Docs/Fleet.md#two-ends-of-the-alfa-x). Its two noses have different shapes and lengths. Tap **Back → Cab** to look out over the longer nose.
 
+On the [E5 Hayabusa](Docs/Fleet.md#catch-the-wire), tap **3D → Roof → Raise arm**. Watch the red elbow unfold. Tap **Car 7** to see what happened at the other end.
+
 On [Doctor Yellow](Docs/Fleet.md#above-the-windows), tap **Roof** to find the two arms on car 2. Slide to car 3 and tap **Roof** again to see the little window where the crew watches the wires.
 
 Each new purchase takes you to the factory. Watch the train come together, drag the slider back to your favourite part, or tap **Skip**. Your train is saved before the cranes start moving. Devices with reduced motion enabled go straight to the ticket.

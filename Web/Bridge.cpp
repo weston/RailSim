@@ -2,6 +2,7 @@
 #include "Engines.h"
 #include "CabDetail.h"
 #include "GranClass.h"
+#include "PS208.h"
 #include "Tsubame.h"
 #include "Play.h"
 #include "Corridor.h"
@@ -418,6 +419,7 @@ val turnSeats(double fraction){
 }
 val formation(const Spec& s,Assembly& train,Stage stage){
     const bool shop=stage==Stage::Shop,oneWay=stage!=Stage::Shuttle,factory=stage==Stage::Factory;
+    const bool operate=shop && ps208Set(s);
     auto cars=val::array();
     const auto step=s.mini()?mesh(platformStep(),true):val::undefined();
     struct Shell {val plain=val::undefined(),powered=val::undefined();};
@@ -438,8 +440,9 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         auto& coach=collector?powered:plain;
         const bool sharedCoach=role==Car::Coach && !unique && s.cars>3;
         if(sharedCoach && !coach.isUndefined()){
-            if(collector && citySet(s) && standbyArm(s,i)){
-                // One motor car has a spare collector above an ordinary saloon.
+            if(collector && !operate && ((citySet(s) && standbyArm(s,i)) || (ps208Set(s) && i==2))){
+                // This coach has a different arm position from the other
+                // powered cars. Keep its windows, axles and doors shared.
                 auto extra=val::global("Object").call<val>("assign",val::object(),plain);
                 extra.set("pantograph",mesh(coachArm(s,i),true));
                 cars.set(i,extra);
@@ -472,7 +475,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         Doors doors;
         auto body=buildCar(s,role,{.animatedWiper=!shop,.seats=shop&&!suite&&!fitted?nullptr:&seats,
                                     .separateChairs=chairs||suite||fitted,
-                                    .trucks=splitTrucks?&trucks:nullptr,.collector=sharedCoach || collector,
+                                    .trucks=splitTrucks?&trucks:nullptr,.collector=!operate && (sharedCoach || collector),
                                     .oneWay=oneWay,.doors=&doors,.movingHandle=true,
                                     .pantograph=sharedCoach || (firstHikari(s) && collector)?&arm:nullptr,
                                     .carIndex=i,.separatePanels=true,.animateJunior=shop});
@@ -665,6 +668,21 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             cars.set(i,car);
         }
     }
+    if(operate){
+        // In the shop both collectors have moving joints. Only upload
+        // one set of links and one fairing for the pair.
+        const auto base=mesh(ps208Base(s),true);
+        auto links=val::array();
+        int part=0;
+        for(const auto& link:ps208Links())links.set(part++,mesh(link,true));
+        for(int i:{2,6}){
+            auto car=val::global("Object").call<val>("assign",val::object(),cars[i]);
+            car.set("pantograph",base);
+            car.set("links",links);
+            car.set("raised",i==6);
+            cars.set(i,car);
+        }
+    }
     return cars;
 }
 val assemble(int slot) {
@@ -696,6 +714,17 @@ struct Exhibit {
     Assembly train;
 };
 std::optional<Exhibit> exhibit;
+val roofPose(double fraction){
+    if(!exhibit || !ps208Set(exhibit->design) || !std::isfinite(fraction))return val::null();
+    Assembly train;
+    for(int i:{2,6}){
+        // The active shoe leaves the wire first. Both arms move
+        // together in the middle so the selected one responds promptly.
+        const double lift=((i==2?fraction:1.-fraction)-.093)/.907;
+        for(auto f:ps208Pose(exhibit->design,i,lift))train.frame(f);
+    }
+    return val(typed_memory_view(train.data.size(),train.data.data())).call<val>("slice");
+}
 val showModel(int series){
     exhibit.reset();
     if(!known(Series(series)))return val::null();
@@ -980,6 +1009,7 @@ EMSCRIPTEN_BINDINGS(kaitrain2) {
     function("modelPose",&modelPose);
     function("recline",&recline);
     function("turnSeats",&turnSeats);
+    function("roofPose",&roofPose);
     function("pose",&pose);
     function("passing",&passing);
     function("sit",&sit);

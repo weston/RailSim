@@ -40,24 +40,22 @@ export async function showroomTest(browser, url, engine) {
       const canvas = document.querySelector('#rr-exhibit canvas');
       return Math.abs(canvas.width / canvas.height - canvas.clientWidth / canvas.clientHeight) < 0.01;
     });
-    const missed = await p
-      .locator('#rr-exhibit button:not([hidden]), #rr-exhibit input')
-      .evaluateAll((buttons) =>
-        buttons
-          .filter((b) => {
-            const r = b.getBoundingClientRect();
-            return (
-              r.width < 44 ||
-              r.height < 44 ||
-              r.bottom > innerHeight + 1 ||
-              r.right > innerWidth + 1 ||
-              r.top < -1 ||
-              r.left < -1 ||
-              !b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))
-            );
-          })
-          .map((b) => b.getAttribute('aria-label')),
-      );
+    const missed = await p.locator('#rr-exhibit button:visible, #rr-exhibit input').evaluateAll((buttons) =>
+      buttons
+        .filter((b) => {
+          const r = b.getBoundingClientRect();
+          return (
+            r.width < 44 ||
+            r.height < 44 ||
+            r.bottom > innerHeight + 1 ||
+            r.right > innerWidth + 1 ||
+            r.top < -1 ||
+            r.left < -1 ||
+            !b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))
+          );
+        })
+        .map((b) => b.getAttribute('aria-label')),
+    );
     assert.deepEqual(missed, [], 'Viewer targets at ' + width + '×' + height);
     const clear = await p.locator('.rr-stand').evaluate((dock) => {
       const label = dock.querySelector('.rr-find-car span').getBoundingClientRect();
@@ -115,8 +113,10 @@ export async function showroomTest(browser, url, engine) {
             blinds: 0,
             tables: 0,
             leaves: 0,
+            pans: [],
           };
           scene.traverse((o) => {
+            if (o.name === 'Contact head') window.frameCheck.pans.push(o.matrix.elements[14]);
             if (o.isInstancedMesh && o.material?.name === 'Folding table' && o.visible) {
               window.frameCheck.leaves += o.count;
               const transforms = o.instanceMatrix.array;
@@ -269,6 +269,29 @@ export async function showroomTest(browser, url, engine) {
       () => window.frameCheck.eye > 9 && window.frameCheck.x < -125 && window.frameCheck.x > -131,
     );
     assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 5 of 7');
+    await action('close');
+    await closed();
+    assert.deepEqual(await state(), initial);
+    await tap('look:E5');
+    await ready();
+    const lift = p.locator('[data-model=lift]');
+    assert.ok(await lift.isHidden());
+    await action('roof');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 3 of 10');
+    assert.equal(await lift.getAttribute('aria-label'), 'Raise arm');
+    await fits(320, 568);
+    await p.waitForFunction(() => window.frameCheck.pans[0] < 4.61 && window.frameCheck.pans[1] > 5.14);
+    await action('lift');
+    await p.waitForFunction(() => window.frameCheck.pans[0] > 5.14 && window.frameCheck.pans[1] < 4.61);
+    assert.equal(await lift.getAttribute('aria-label'), 'Lower arm');
+    await action('partner');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 7 of 10');
+    assert.equal(await lift.getAttribute('aria-label'), 'Raise arm');
+    await fits(568, 320);
+    await action('lift');
+    await p.waitForFunction(() => window.frameCheck.pans[0] < 4.61 && window.frameCheck.pans[1] > 5.14);
+    await action('front');
+    assert.ok(await lift.isHidden());
     await action('close');
     await closed();
     assert.deepEqual(await state(), initial);

@@ -1,4 +1,5 @@
 #include "Roof.h"
+#include "PS208.h"
 
 namespace rail {
 namespace {
@@ -484,6 +485,10 @@ void roofEquipment(Model& m,const Spec& s,Car role,double h,bool collector,Model
     }
     if(!active)return;
     auto& arm=separate?*separate:m;
+    if(ps208Set(s)){
+        ps208(arm,s,car);
+        return;
+    }
     if(s.series==Series::Nozomi500){
         wingCollector(arm,{-length+3.679,0,h});
         return;

@@ -41,6 +41,16 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 |---|---|
 | ![Open E1 Max entrance with a staircase and a green service cabinet](Captures/Fleet/E1-door.jpg) | ![D51 running gear in Wheels view](Captures/Fleet/D51-wheels.jpg) |
 
+### Catch the wire
+
+Choose **E5 Hayabusa → 3D → Roof**. The red arm on car 3 starts folded. Tap **Raise arm** and watch the black strips on top stay level as the elbow opens. Tap **Car 7** to jump to the other arm. Try raising that one, then check car 3 again.
+
+| Car 3 · Folded | Car 3 · Raised |
+|---|---|
+| ![Folded red arm behind the silver sound barriers](Captures/Fleet/E5-folded.jpg) | ![Raised arm and level contact strips](Captures/Fleet/E5-raised.jpg) |
+
+The arm is a **pantograph**. It collects electricity from the wire above the train. The E5 has two, and [normally uses one at a time](https://www.jreast.co.jp/company/innovation/r-and-d/tech/no75/pdf/tech-75-04.pdf#page=3). The model runs with the rear one up. The buttons are for trying it in the shop. They leave your ride alone.
+
 ### Two generations of the 500 Series
 
 The [original W9](https://raillab.jp/carset/4732) and [shortened V9](https://2nd-train.net/formations/series/4/500%E7%B3%BB/) share the same curved windscreen and silver nose. Look for **W9** or **V9** near the top of the glass. The shop has a separate card for each train. If you already own a 500, it stays in your collection as the Kodama.

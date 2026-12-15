@@ -427,6 +427,7 @@ export function displayTrack(canvas, core, index, entry, route) {
     const merge = fittingBatches(materials, (m) => trash.add(m));
     let tiltSeats;
     const turn = [];
+    const arms = [];
     const detail = chairRows(
       series,
       data.surfaces,
@@ -443,6 +444,16 @@ export function displayTrack(canvas, core, index, entry, route) {
       if (rotate) turn.push(rotate);
       if (car.windows) shell.add(batches.piece(car.windows, i, shell));
       if (car.pantograph) shell.add(batches.piece(car.pantograph, i, shell));
+      if (car.links) {
+        const links = car.links.map((part, index) => {
+          const link = batches.piece(part, i, shell);
+          link.name = ['Lower arm', 'Upper arm', 'Contact head'][index];
+          link.matrixAutoUpdate = false;
+          shell.add(link);
+          return link;
+        });
+        arms.push({ links, car: i, raised: car.raised });
+      }
       train.add(shell);
       nodes.push(shell);
       if (car.trucks) shell.add(shape(car.trucks));
@@ -480,7 +491,7 @@ export function displayTrack(canvas, core, index, entry, route) {
     const cabAt = (x) => (rearCab && x <= body - length ? rearCab : cab);
     renderer.localClippingEnabled = !!hatch;
     const eyeRail = new T.Vector3();
-    let lastDistance, lastDoor, lastX, night, lastSpeed, lastRear, lastMotion;
+    let lastDistance, lastDoor, lastX, night, lastSpeed, lastRear, lastMotion, lastLift;
     function draw({
       x,
       z,
@@ -493,10 +504,12 @@ export function displayTrack(canvas, core, index, entry, route) {
       dark,
       span,
       wheels,
+      arm,
       inside,
       touring,
       recess = 0,
       motion,
+      lift = 0,
       meter,
       speed,
     }) {
@@ -548,6 +561,20 @@ export function displayTrack(canvas, core, index, entry, route) {
       if (turn.length && seatsMoved) {
         const tables = core.turnSeats(motion);
         for (const update of turn) update(tables);
+        renderer.shadowMap.needsUpdate = true;
+      }
+      if (arms.length && lastLift !== lift) {
+        lastLift = lift;
+        const frames = core.roofPose(lift);
+        let offset = 0;
+        for (const { links } of arms) {
+          for (const link of links) {
+            link.matrix.fromArray(frames, offset);
+            link.matrixWorldNeedsUpdate = true;
+            offset += 16;
+          }
+        }
+        batches.update();
         renderer.shadowMap.needsUpdate = true;
       }
       if (
@@ -634,7 +661,7 @@ export function displayTrack(canvas, core, index, entry, route) {
         hatch?.(wheels, across);
         // Leave the dock below the axles, even on short landscape phones.
         const fit =
-          Math.max(span / camera.aspect, wheels ? 4.48 : 6.32) * (1 + 0.201 * compact - 0.121 * tall);
+          Math.max(span / camera.aspect, wheels || arm ? 4.48 : 6.32) * (1 + 0.201 * compact - 0.121 * tall);
         camera.fov = T.MathUtils.radToDeg(2 * Math.atan(fit / (2 * zoom * radius)));
       }
       eyeRail.set(camera.position.x, -camera.position.z, camera.position.y);
@@ -720,6 +747,7 @@ export function displayTrack(canvas, core, index, entry, route) {
       carAt,
       carCenter,
       roofAt,
+      arms,
       nearestDoor,
     };
   } catch (e) {

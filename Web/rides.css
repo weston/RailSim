@@ -2368,7 +2368,7 @@
   background: #ffb6a1;
 }
 #rr-exhibit .rr-grips button:active svg {
-  transform: scale(.83);
+  transform: scale(0.83);
 }
 #rr-exhibit [data-model='close'] {
   z-index: 2;
@@ -2389,6 +2389,14 @@
 }
 #rr-exhibit .rr-tours [hidden] {
   display: none;
+}
+#rr-exhibit .has-arm .rr-tours:not(.rr-lift),
+#rr-exhibit .rr-studio:not(.has-arm) .rr-lift {
+  display: none;
+}
+#rr-exhibit .rr-lift [data-model='lift'] {
+  background: #0b6248;
+  color: white;
 }
 #rr-exhibit .rr-tours :is([data-model='level'], [data-model='meter'], [data-model='table']) {
   background: #0b6248;
