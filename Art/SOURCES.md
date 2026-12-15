@@ -55,6 +55,8 @@ The inter-car joints use original meshes. The paint cuffs and damper are based o
 
 ## Running gear
 
+The nose shape, swept colour breaks, lamps and wheel covers on the [E6 Komachi](https://www.jreast.co.jp/train/shinkan/e6.html) and [500 Series](https://commons.wikimedia.org/wiki/File:JRW-500-nozomi.jpg) were compared with photographs of the two trains. The tapered wheelhouse liner and louvred skirt panels are generated with the rest of the body.
+
 The suspension, wheels, brake discs and side fairings are original C++ geometry. The [DT33](https://kakeyama.fan.coocan.jp/parts/track/track3.htm), [TR201](https://kakeyama.fan.coocan.jp/parts/track/track4.htm), [Shinkansen bogie photographs](https://kakeyama.fan.coocan.jp/parts/track/track_tec.htm) and [Nippon Sharyo bogie exhibit](https://www.n-sharyo.co.jp/company/toyokawa/memorial_square/toyo-me-dai.htm) served as visual references. No photographs or scans from those collections ship in the game.
 
 For steam wheel centres, compare the [spoked and box wheel diagrams](https://www.over-rabbit.com/railway/live-steam/mecha/runningdevice/8524/), including the large balance weight on the second C62 driving axle. The crank bosses, openings and counterweights are modelled in `Core/Wheels.cpp` using the same pin position as the animation.

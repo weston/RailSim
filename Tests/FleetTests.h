@@ -282,6 +282,7 @@ static void checkCommuterFront(){
 
 static void checkBlades(Spec spec){
     const auto path=windscreen(spec);
+    if(spec.series==Series::E6)assert(path.pair);
     if(spec.category()==Group::Local){
         auto board=headboard(spec);
         for(auto p:{board.center,board.run})
@@ -351,12 +352,52 @@ static void checkExpress(Spec spec){
     }
 }
 
+// Intersect a horizontal ray through the liner with the actual nose
+// triangles. Measure in finished car coordinates like openWheelWells.
+static double noseWidthAt(const Spec& s,const Model& skin,double x,double z){
+    double width=0;
+    for(auto& [surface,part]:skin.meshes){
+        if(surface!=Paint && surface!=Body && surface!=Stripe && surface!=Zinc)continue;
+        for(size_t i=0;i<part.indices.size();i+=3){
+            auto& a=part.vertices[part.indices[i]];
+            auto& b=part.vertices[part.indices[i+1]];
+            auto& c=part.vertices[part.indices[i+2]];
+            const double det=(b.x-a.x)*(c.z-a.z)-(c.x-a.x)*(b.z-a.z);
+            if(std::abs(det)<1.e-8)continue;
+            double u=((x-a.x)*(c.z-a.z)-(z-a.z)*(c.x-a.x))/det;
+            double v=((z-a.z)*(b.x-a.x)-(x-a.x)*(b.z-a.z))/det;
+            if(u<-.0001 || v<-.0001 || u+v>1.0001)continue;
+            width=std::max(width,a.y+u*(b.y-a.y)+v*(c.y-a.y));
+        }
+    }
+    return width*s.halfWidth()/1.65;
+}
+
+static void checkWheelHousing(const Spec& s,const Model& nose){
+    Model liner;
+    openWheelWells(liner,s,true);
+    const auto& shade=liner.meshes.at(Shadow);
+    for(size_t i=0;i<shade.vertices.size();i+=4){
+        for(size_t j=0;j<4;j++){
+            const auto& a=shade.vertices[i+j];
+            const auto& b=shade.vertices[i+(j+1)%4];
+            if(a.y<=0 || a.x< -s.length()*.5)continue;
+            for(double f:{0.,.5}){
+                const double x=std::lerp(a.x,b.x,f),y=std::lerp(a.y,b.y,f);
+                if(x< -s.nose() || y<=0.)continue;
+                assert(noseWidthAt(s,nose,x,std::lerp(a.z,b.z,f))>y+.01);
+            }
+        }
+    }
+}
+
 static void checkStreamliner(Spec spec){
     for(bool rear:{false,true}){
         if(rear)spec.noseCm=spec.rearNoseCm();
         Model m;
         buildNose(m,spec,rear,true);
         checkMesh(m);
+        checkWheelHousing(spec,m);
         assert(m.triangles()<35000);
         assert(m.meshes.contains(rear?RedLight:Light));
         assert(!m.meshes.contains(rear?Light:RedLight));

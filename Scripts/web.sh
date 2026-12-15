@@ -63,6 +63,7 @@ if [[ "$mode" == profile ]]; then
     case "${VIEW:-}" in
         map) exec node Web/map-profile.mjs ;;
         loading) exec node Web/loading-profile.mjs ;;
+        fleet) exec node Web/fleet-profile.mjs ;;
     esac
 fi
 case "$mode" in

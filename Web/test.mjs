@@ -247,7 +247,7 @@ try {
       let frames = 0;
       for (const car of cars) {
         frames += 1 + car.parts.length;
-        for (const part of [car.body, ...car.parts].flat()) {
+        for (const part of [car.body, car.windows, car.pantograph, ...car.parts].filter(Boolean).flat()) {
           check(part.vertices.length % 8 === 0 && part.indices.length % 3 === 0, 'Invalid buffers');
           triangles += part.indices.length / 3;
         }

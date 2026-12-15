@@ -1163,7 +1163,7 @@ Model buildCar(Spec spec,Car role,CarBuild options){
     if(arm)sizeBody(*arm,spec);
     if(driving && !movingHandle)for(int j=0;j<controllerCount(spec,role);j++)
         m.mount(masterHandle(spec,j),handleFrame(spec,Motion{},false,j));
-    if(!spec.conventional())openWheelWells(m,spec);
+    if(!spec.conventional())openWheelWells(m,spec,driving);
     if(seats)for(auto& seat:*seats){
         seat.position.y*=spec.halfWidth()/1.65;
         if(role==Car::Tail){

@@ -2,6 +2,19 @@
 
 ## Fleet and 3D viewer · December 2026
 
+The [E956](Fleet.md#two-ends-of-the-alfa-x) has different cab positions and separate window strips. The 500 Series and E6 use arched roofs. A head-on camera revealed that the wheelhouse liner protruded through the 500 Series nose. The revised liner tapers around the front truck. Native tests intersect its edges with the actual nose triangles on all 18 Shinkansen at three lengths.
+
+With the two-door N700S and the revised noses, `TOUCH=1 REPEATS=2 VIEW=fleet Scripts/web.sh profile` measured 14 models on the same sunny stretch between Tokyo and Yokohama. Chrome on an M4 Mac used a 390 × 844 drawing buffer. Each sample covers 104 display intervals after 16 warm-up frames. The median interval was 16.7 ms and the 95th percentile was at most 16.8 ms. On the second pass, each train used the same number of live GPU buffers as on the first pass. These figures apply to the tested Mac and viewport. Physical Apple phones and tablets still need testing.
+
+| Train | Cars in ride | Median draws | Median triangles |
+|---|---:|---:|---:|
+| N700S | 16 | 303 | 1,514,241 |
+| 300 Series | 16 | 305 | 1,634,337 |
+| E1 Max | 12 | 266 | 1,853,782 |
+| E956 ALFA-X | 10 | 237 | 1,240,344 |
+| 500 Series | 8 | 216 | 1,135,970 |
+| E6 Komachi | 7 | 207 | 1,129,322 |
+
 The [six inspection views](Fleet.md#inspect-a-train) use the same meshes as the browser rides. The [cab captures](Fleet.md#reading-the-cab) show the shop speed test in Chrome. The [wet N700S](Captures/N700S-rain.jpg) shows a WebKit ride. Cabin proportions, some equipment and the shared track gauge are adapted for the game. See the [photo references](../Art/SOURCES.md) for the real vehicles.
 
 For the WebGL batching comparison, the camera followed the train from outside on the Tokyo to Yokohama short ride. Chrome on an M4 Mac used a phone-sized 390 × 844 drawing buffer. The median number of draw calls fell from 377 to 281 on the N700S and from 268 to 216 on the E233, with the same number of triangles for each train. These measurements isolate the change in `f5f08f4`. They don't predict frame rates on an iPhone.

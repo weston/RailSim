@@ -33,8 +33,8 @@ const angles = {
 // negative route number runs the service in the opposite direction.
 const shots = [
   ['E5', 8, 64, 'dart'],
-  ['E6', 10, 66, '-dart'],
-  ['E7', 20, 62, 'low'],
+  ['E6', 10, 64, '-dart'],
+  ['E7', 4, 57, 'dart'],
   ['N700S', 0, 45, 'dart'],
   ['923', 27, 49, 'fast'],
   ['0', 1, 42, '-round'],
@@ -56,7 +56,7 @@ const shots = [
   ['C62', 13, 24, '-stack'],
   ['C11', 50, 41, 'steam', 5],
   ['C57', 21, 51, 'stack', 1],
-  ['C58', 9, 56, '-steam'],
+  ['C58', 9, 55, '-steam'],
   ['8620', 37, 58, 'steam'],
   ['9600', 14, 46, 'stack', 5],
   ['103', 28, 62, 'face'],
@@ -64,7 +64,7 @@ const shots = [
   ['205', -7, 43, 'high'],
   ['G1000', -3, 46, 'city'],
   ['OM400', -29, 48, '-city'],
-  ['Rapit', 31, 42, '-cabin'],
+  ['Rapit', 31, 49, '-high'],
   ['GSE', 1, 43, 'cabin'],
   ['VSE', 5, 49, '-high'],
   ['K80000', 29, 41, 'cabin'],

@@ -40,6 +40,8 @@ Switch to **Side** and drag along the train. Compare the small windows of car 3 
 
 ### What to look for under the train
 
+* Compare the [E6 Komachi](../Art/Fleet/E6.jpg) and [500 Series](../Art/Fleet/500.jpg). The Komachi has an upright pair of lamp clusters, two wipers and a centre seam in the red and silver coupling cover. On the 500, six lamps follow the dark edge of the curved visor. Look for the cooling slots behind the first wheels of each train.
+
 * In **Wheels**, compare the paired springs and winged axle boxes on the 103 with the air suspension of the E235. Watch the small bright marks on the rims turn past the fixed bearings. The DD51 has three frames, including a free-rolling one in the middle.
 * In **Side**, compare how much of the wheel is visible on the E3 and E5. The outer covers have a different cut on each family. **Wheels** lifts the front cover in the viewer so you can see behind it.
 * In **Wheels**, zoom in on the steam engines. The C11, 8620 and 9600 have open spokes. On the D51, C62, C57 and C58 you can see through the big holes in each cast wheel. Follow the long rod back to the second big wheel. Its heavier counterweight turns opposite the pin that drives the rod.
