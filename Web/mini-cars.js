@@ -1,4 +1,6 @@
 import * as T from 'three';
+import { Sculpt } from './sculpt.js';
+import { swivels } from './tsubame.js';
 
 export function weave(s) {
   const cloth = new T.MeshStandardMaterial({
@@ -50,36 +52,143 @@ export function weave(s) {
   return cloth;
 }
 
-// Reuse the upholstery buffers across cars 12–17. Each car keeps its
-// own instance matrix, so the train only needs one draw per finish in
-// a car and can still turn as it follows the track.
-export function miniChairs(build, dispose) {
-  const templates = new Map();
-  return (car, body) => {
-    if (!templates.has(car.chair)) templates.set(car.chair, build(car.chair));
-    const template = templates.get(car.chair);
-    const seats = car.seats;
-    const count = seats.length / 4;
-    const pose = new T.Matrix4();
-    const scale = new T.Vector3(1, car.width, 1);
-    let transforms;
-    for (const part of template.children) {
-      const group = new T.InstancedMesh(part.geometry, part.material, count);
-      group.receiveShadow = true;
-      group.castShadow = part.castShadow;
-      if (!transforms) {
-        for (let i = 0; i < count; i++) {
-          const offset = 4 * i;
-          pose.makeRotationZ(seats[offset + 3]);
-          pose.scale(scale);
-          pose.setPosition(seats[offset], seats[offset + 1], seats[offset + 2]);
-          group.setMatrixAt(i, pose);
-        }
-        transforms = group.instanceMatrix;
-      } else group.instanceMatrix = transforms;
-      body.add(group);
-      dispose(group);
-    }
+// At a distance only the top half of each chair is visible through
+// the window. Keep the seat's colours, shape and exact transform,
+// but draw an entire car's seats as a single instanced mesh.
+const fabrics = {
+  // Upholstery, seat shell and head cloth, using the model palette.
+  800: [
+    ['MossFabric', 'CherryWood', 'Plaster'],
+    ['VioletFabric', 'PersimmonWood', 'Plaster'],
+    ['RedFabric', 'CamphorWood', 'Plaster'],
+  ],
+  E3: [
+    ['CharcoalWeave', 'Console', 'Tactile'],
+    ['PlumWeave', 'Iron', 'Plaster'],
+  ],
+  E6: [
+    ['CocoaWeave', 'Console', 'CabMist'],
+    ['GoldWeave', 'Linen', 'Plaster'],
+  ],
+  E8: [
+    ['RiverWeave', 'Console', 'Linen'],
+    ['SafflowerWeave', 'CabSlate', 'SafflowerWeave'],
+  ],
+};
+
+function distantChair(series, variant, finishes) {
+  const s = new Sculpt();
+  const tsubame = series === '800',
+    old = series === 'E3';
+  const green = variant === 0 && !tsubame;
+  const safflower = series === 'E8' && !green;
+  const [cloth, shell, linen] = fabrics[series][variant].map((name) => finishes[name]);
+  const base = old ? finishes.CharcoalWeave : safflower ? 0xbb1419 : cloth;
+  const head = green && series !== 'E8' ? finishes.CharcoalWeave : safflower ? 0xffdb25 : cloth;
+  const cover = safflower ? head : linen;
+  s.box([0.054, 0, -0.062], [0.435, 0.478, 0.135], base);
+  s.box([-0.202, 0, 0.296], [0.045, 0.481, 0.875], shell, 0, -0.13);
+  s.box([-0.131, 0, 0.219], [0.142, 0.473, 0.692], cloth, 0, -0.13);
+  s.box([-0.171, 0, 0.69], [0.161, 0.483, 0.26], head, 0, -0.13);
+  for (const k of [-1, 1]) {
+    s.box([0.021, k * 0.254, 0.17], [0.392, 0.047, 0.061], green && !old ? finishes.Oak : shell);
+    if (!tsubame) s.box([-0.108, k * 0.24, 0.652], [0.145, 0.066, 0.275], head, 0, -0.13);
+  }
+  s.box(
+    [old || tsubame ? -0.091 : -0.045, 0, 0.662],
+    [old || tsubame ? 0.051 : 0.134, 0.293, 0.218],
+    cover,
+    0,
+    -0.13,
+  );
+  if (green) s.box([0.246, 0, -0.28], [0.104, 0.463, 0.29], base);
+  return s.finish();
+}
+
+function placeRows(car, master) {
+  const matrix = new T.Matrix4(),
+    scale = new T.Vector3(1, car.width, 1);
+  const { seats } = car;
+  for (let i = 0; i < seats.length; i += 4) {
+    matrix.makeRotationZ(seats[i + 3]);
+    matrix.scale(scale);
+    matrix.setPosition(seats[i], seats[i + 1], seats[i + 2]);
+    master.setMatrixAt(i / 4, matrix);
+  }
+}
+
+// Shared by the tour and ride. Swivels, doors and the passing service
+// use the same body transform in both levels of detail.
+export function chairRows(series, surfaces, build, dispose, light) {
+  const templates = new Map(),
+    silhouettes = new Map(),
+    targets = [];
+  let mat, finishes;
+  const location = new T.Vector3(),
+    heading = new T.Vector3();
+  return {
+    fit(car, body, index) {
+      const parts = car.chair ?? car.swivel;
+      if (!parts) return;
+      if (!mat) {
+        mat = new T.MeshStandardMaterial({
+          name: 'Distant seats',
+          vertexColors: true,
+          roughness: 0.76,
+          side: T.DoubleSide,
+        });
+        light?.(mat);
+        dispose(mat);
+        finishes = Object.fromEntries(surfaces.map(({ name, rgb }) => [name, rgb]));
+      }
+      if (!templates.has(parts)) templates.set(parts, build(parts));
+      const template = templates.get(parts);
+      const count = car.seats.length / 4;
+      const near = new T.Group();
+      const meshes = template.children.map(({ geometry, material, castShadow }) => {
+        const m = new T.InstancedMesh(geometry, material, count);
+        m.castShadow = castShadow;
+        m.receiveShadow = true;
+        near.add(m);
+        return m;
+      });
+      const variant = car.swivel ? [0, 1, 2, 0, 2, 1][index] : Math.min(1, index);
+      if (!silhouettes.has(variant)) silhouettes.set(variant, distantChair(series, variant, finishes));
+      const far = new T.InstancedMesh(silhouettes.get(variant), mat, count);
+      far.receiveShadow = true;
+      far.castShadow = true;
+      body.add(near, far);
+      meshes.push(far);
+      for (const m of meshes) {
+        m.instanceMatrix = meshes[0].instanceMatrix;
+        dispose(m);
+      }
+      const first = car.seats[0],
+        last = car.seats[car.seats.length - 4];
+      targets.push({ body, near, far, index, mid: (first + last) / 2, half: Math.abs(first - last) / 2 });
+      if (car.swivel) return swivels(car, meshes);
+      placeRows(car, meshes[0]);
+    },
+    update(eye, compact, interior = -1) {
+      let changed = false;
+      for (const { body, near, far, index, mid, half } of targets) {
+        // Measure from the closest row, even as this car rotates
+        // independently on a bend. Hysteresis avoids flicker at the seam.
+        location.set(mid, 0, 2.17).applyMatrix4(body.matrix);
+        heading.setFromMatrixColumn(body.matrix, 0);
+        location.addScaledVector(
+          heading,
+          T.MathUtils.clamp(heading.dot(eye) - heading.dot(location), -half, half),
+        );
+        const distance = location.distanceTo(eye);
+        const high = interior === index || distance < (compact ? 12 : 19) + (near.visible ? 2 : 0);
+        const low = !high && distance < 190;
+        changed ||= near.visible !== high || far.visible !== low;
+        near.visible = high;
+        far.visible = low;
+      }
+      return changed;
+    },
   };
 }
 

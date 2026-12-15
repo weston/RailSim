@@ -9,11 +9,13 @@ export async function rideSpeeds(page, engine) {
     const { railGeometry } = await import('./sculpt.js');
     const { carriageSigns } = await import('./side-boards.js');
     const { fittingBatches, slidingDoors } = await import('./coach.js');
+    const { chairRows } = await import('./mini-cars.js');
     const { rollingStock } = await import('./finish.js');
     const { underground } = await import('./underground.js');
     const {
       Group,
       Matrix4,
+      Mesh,
       MeshStandardMaterial,
       PerspectiveCamera,
       ShaderLib,
@@ -88,6 +90,61 @@ export async function rideSpeeds(page, engine) {
     const stock = rollingStock({ coordinateSystem: WebGLCoordinateSystem });
     // Compare actual draw buffers with the separate Wasm door transforms.
     // A shared shell can have a different number of openings on car nine.
+    function checkSeatRange(code, cars) {
+      const trash = new Set();
+      const palette = core.surfaces(0);
+      const material = new MeshStandardMaterial();
+      trash.add(material);
+      const build = (parts) => {
+        const group = new Group();
+        for (const p of parts) {
+          const geometry = railGeometry(p);
+          trash.add(geometry);
+          group.add(new Mesh(geometry, material));
+        }
+        return group;
+      };
+      const detail = chairRows(code, palette, build, (m) => trash.add(m));
+      const turns = core.turnSeats(1);
+      const bodies = cars.map((car, i) => {
+        const body = new Group();
+        body.matrix.makeRotationZ(0.34 * i).setPosition(80 - 21 * i, 5 * i, 0.126 * i);
+        detail.fit(car, body, i)?.(turns);
+        return body;
+      });
+      for (const [i, car] of cars.entries()) {
+        const body = bodies[i];
+        const [near, far] = body.children;
+        trash.add(far.geometry);
+        if (
+          far.count * 4 !== car.seats.length ||
+          far.geometry.index.count / 3 > 150 ||
+          !far.geometry.attributes.color.array.every(Number.isFinite) ||
+          near.children.some((m) => m.instanceMatrix !== far.instanceMatrix) ||
+          (car.swivel && far.instanceMatrix.array[0] !== -1)
+        )
+          throw Error('Distant seats lost a row, colour or rotation on ' + code);
+        for (const [dy, high, low] of [
+          [1, true, false],
+          [13, true, false],
+          [16, false, true],
+          [13, false, true],
+          [11, true, false],
+          [220, false, false],
+        ]) {
+          const eye = new Vector3(car.seats[0], dy, 2.17).applyMatrix4(body.matrix);
+          detail.update(eye, true);
+          if (near.visible !== high || far.visible !== low)
+            throw Error('Seat detail on a curve ' + code + ' ' + i);
+          if (detail.update(eye, true)) throw Error('Static seats invalidated the shadow map');
+          if (dy === 220) {
+            detail.update(eye, true, i);
+            if (!near.visible || far.visible) throw Error('Interior seats hidden ' + code);
+          }
+        }
+      }
+      for (const a of trash) a.dispose();
+    }
     function checkDoors({ cars, surfaces }, code, frames, opened, closed) {
       const finishes = surfaces.map(
         ({ name }) => new MeshStandardMaterial({ name, transparent: name === 'Glass' }),
@@ -199,6 +256,7 @@ export async function rideSpeeds(page, engine) {
       const kagayaki = m.code === 'E7';
       const tsubame = m.code === '800';
       const mini = miniSet(m);
+      if (tsubame || mini) checkSeatRange(m.code, cars);
       const n1 = m.code === '0';
       const hikari = m.code === '100';
       const yamanote = m.code === 'E235';

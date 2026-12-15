@@ -2,8 +2,8 @@
 // light rig. The ride renderer, terrain and timetable stay asleep.
 import * as T from 'three';
 import { coachBatches, fittingBatches, recliners, slidingDoors } from './coach.js';
-import { isSeatFinish, seatFinish, swivels } from './tsubame.js';
-import { weave, miniChairs, windowBlinds } from './mini-cars.js';
+import { isSeatFinish, seatFinish } from './tsubame.js';
+import { weave, chairRows, windowBlinds } from './mini-cars.js';
 import { railGeometry } from './sculpt.js';
 import { commuterSigns } from './commuter.js';
 import { carriageSigns } from './side-boards.js';
@@ -400,7 +400,9 @@ export function displayTrack(canvas, core, index, entry, route) {
     const merge = fittingBatches(materials, (m) => trash.add(m));
     let tiltSeats;
     const turn = [];
-    const fitChairs = miniChairs(
+    const detail = chairRows(
+      series,
+      data.surfaces,
       (parts) => shape(merge(parts)),
       (m) => trash.add(m),
     );
@@ -409,8 +411,8 @@ export function displayTrack(canvas, core, index, entry, route) {
     for (const [i, car] of packed.entries()) {
       const shell = batches.piece(car.body, i);
       if (car.recliner) tiltSeats = recliners(batches, car, i, shell, core);
-      if (car.chair) fitChairs(car, shell);
-      if (car.swivel) turn.push(swivels(car, shell, shape(merge(car.swivel)), (mesh) => trash.add(mesh)));
+      const rotate = detail.fit(car, shell, i);
+      if (rotate) turn.push(rotate);
       if (car.windows) shell.add(batches.piece(car.windows, i, shell));
       if (car.pantograph) shell.add(batches.piece(car.pantograph, i, shell));
       train.add(shell);
@@ -595,6 +597,7 @@ export function displayTrack(canvas, core, index, entry, route) {
         camera.fov = T.MathUtils.radToDeg(2 * Math.atan(fit / (2 * zoom * radius)));
       }
       eyeRail.set(camera.position.x, -camera.position.z, camera.position.y);
+      if (detail.update(eyeRail, mobile)) renderer.shadowMap.needsUpdate = true;
       for (const lights of lamps)
         lights.visible = dark && !inside && !touring && stock.facesViewer(lights, eyeRail);
       camera.updateProjectionMatrix();

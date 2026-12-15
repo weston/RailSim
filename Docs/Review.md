@@ -2,6 +2,19 @@
 
 ## Fleet and 3D viewer · December 2026
 
+### Mini-Shinkansen and Tsubame seat detail
+
+I compared the new seat rendering with `3cdee0e` using `DEVICE=phone TRAINS=E3,E6,E8,800 FRAMES=50 node Web/fleet-profile.mjs`. The outside camera, journey, weather and rider load stayed the same. Each row is a short 390 × 844 Chromium run on an M4 Mac. Both builds averaged 60 fps after warmup. The gain here is less work for the renderer, measured independently of frame rate. Phone size is a viewport setting. Physical phone GPU performance and sustained frame times still need device tests.
+
+| Model | Draw calls before → after | Triangles before → after |
+|---|---:|---:|
+| E3 | 235 → 206 | 1,642,488 → 1,168,228 |
+| E6 | 221 → 198 | 1,491,378 → 1,070,658 |
+| E8 | 232 → 210 | 1,546,318 → 1,091,622 |
+| 800 | 234 → 210 | 1,796,697 → 1,324,729 |
+
+I inspected the 800 with its seats turned and compared nine 1152 × 752 showroom captures of the E3, E6 and E8 before and after the change. The close rows kept their woven covers, handgrips and wood trim. In each capture fewer than 0.02% of the decoded colour samples changed by more than 15 levels on the 0–255 scale. The web tests exercise turning, motion around curves, the changeover distances and the fully hidden case.
+
 ### Longer commutes
 
 I checked the approaches to all 51 short routes after lengthening the E233 and E235. Five routes needed room for the longer commuter trains. Twelve more had a bridge or tunnel too close for a player switching from a shorter train to a 16-car set. Both directions now leave the outer three cells clear. The automated check covers 2,585 possible saved distances across the routes, including old tickets. `ALL_LENGTHS=1 node Web/route-checks.mjs` also built all 833 current route and distance combinations in both directions, checking 54,952 cells.

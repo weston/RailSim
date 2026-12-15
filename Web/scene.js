@@ -3,8 +3,8 @@ import { darkness, underground } from './underground.js';
 import { trackwork } from './trackwork.js';
 import { highlands, horizon } from './horizon.js';
 import { rollingStock } from './finish.js';
-import { isSeatFinish, seatFinish, swivels } from './tsubame.js';
-import { weave, miniChairs } from './mini-cars.js';
+import { isSeatFinish, seatFinish } from './tsubame.js';
+import { weave, chairRows } from './mini-cars.js';
 import { rainGlass, installWiper } from './rain.js';
 import { commuterSigns } from './commuter.js';
 import { carriageSigns } from './side-boards.js';
@@ -325,7 +325,8 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       glass = [],
       lamps = [],
       local = [];
-    const materials = core.surfaces(slot).map((s, i) => {
+    const palette = core.surfaces(slot);
+    const materials = palette.map((s, i) => {
       const woven = s.name.endsWith('Weave');
       if (woven || (entry.code === '800' && isSeatFinish(s.name))) {
         const mat = woven ? weave(s) : seatFinish(s);
@@ -375,9 +376,12 @@ export async function createScene(canvas, core, catalog, progress, initial) {
     const { cars, update: updateDoors } = manufacturing
       ? { cars: assembly }
       : slidingDoors(assembly, materials);
-    const fitChairs = miniChairs(
+    const detail = chairRows(
+      entry.code,
+      palette,
       (parts) => model(merge(parts), materials),
       (mesh) => local.push(mesh),
+      tunnelLight.apply,
     );
     for (const [carIndex, car] of cars.entries()) {
       const body = batches.piece(car.body, carIndex);
@@ -402,11 +406,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       );
       if (windows) body.add(windows);
       if (car.recliner) recliners(batches, car, carIndex, body, core)(0);
-      if (car.chair) fitChairs(car, body);
-      if (car.swivel)
-        swivels(car, body, model(merge(car.swivel), materials), (mesh) => local.push(mesh))(
-          core.turnSeats(0),
-        );
+      detail.fit(car, body, carIndex)?.(core.turnSeats(0));
       if (car.driverRadius) steam = exhaust(body, car.driverRadius, sun, local);
       if (car.sign) sign = car.sign;
       if (car.wiper) wiper = installWiper(body, car, materials);
@@ -533,6 +533,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
         updateDoors?.(nodes);
         batches.update();
         signs?.();
+        detail.update(eye, compact, frames[0]);
         chairsLOD?.update(eye, frames[0], compact, latest);
         const { shift, trains, active, seatCar, seatIndex } = latest;
         const count = shift ? (slot === 0 ? flow.onboard : shift.loads?.[slot - 1]) : trains[slot - 1]?.load;

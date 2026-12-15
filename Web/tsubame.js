@@ -58,19 +58,10 @@ export function seatFinish(s) {
 
 // Matrices are local to the coach. Moving along a railway, even around
 // bends, never requires uploading 392 separate seat poses every frame.
-export function swivels(car, body, template, dispose) {
+export function swivels(car, meshes) {
   const { seats, pivot, rows } = car;
   const count = seats.length / 4;
-  const meshes = template.children.map((part) => {
-    const group = new T.InstancedMesh(part.geometry, part.material, count);
-    group.castShadow = part.castShadow;
-    group.receiveShadow = true;
-    body.add(group);
-    dispose(group);
-    return group;
-  });
   const master = meshes[0];
-  for (const group of meshes) group.instanceMatrix = master.instanceMatrix;
   const pose = new T.Matrix4();
   const pairs = Array.from({ length: count }, (_, i) => {
     const x = seats[4 * i],
