@@ -18,6 +18,7 @@
 #include "Vse.h"
 #include "Jacobs.h"
 #include "Lse.h"
+#include "Shima.h"
 #include <algorithm>
 namespace rail {
 // A continuous panel with radiused seal and an actual glazed aperture.
@@ -1420,7 +1421,7 @@ void bogies(Model& m,const Spec& s,Model& trucks,Car role,int car){
     const int local=role==Car::Coach?car:0;
     for(double cx:{-s.truckInset(local,false),-s.length(local)+s.truckInset(local,true)})
         truckFrame(trucks,s,role,cx,bogiePitch(s)*.5,car);
-    if(s.kansai() || s.gse())return;
+    if(s.kansai() || s.gse() || s.shima())return;
     if(s.seto()){
         if(car==2 || car==4)suburbanEquipment(m,s);
         return;
@@ -1552,11 +1553,12 @@ Model buildCar(Spec spec,Car role,CarBuild options){
         saloonGlass(m,spec,cab);
         if(driving)cockpit(m,spec,role==Car::Tail);
         roofEquipment(m,spec,role,spec.roof(),collector,arm,car);
-    }else if(spec.kansai()){
+    }else if(spec.kansai() || spec.shima()){
         const int car=driving?role==Car::Lead?0:5:carIndex;
         if(driving)buildNose(m,spec,role==Car::Tail,animatedWiper && role==Car::Lead);
         const auto cab=m.meshes.contains(Glazing)?m.meshes.at(Glazing).vertices.size():0;
-        kansai::body(m,spec,car,doors,seats,separateChairs && seats,separateInterior);
+        if(spec.shima())shima::body(m,spec,car,doors,seats,separateChairs && seats);
+        else kansai::body(m,spec,car,doors,seats,separateChairs && seats,separateInterior);
         saloonGlass(m,spec,cab);
         if(driving)cockpit(m,spec,role==Car::Tail);
         roofEquipment(m,spec,role,spec.roof(),collector,arm,car);

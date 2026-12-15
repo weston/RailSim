@@ -351,6 +351,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       if (
         (s.name === 'Carmine' && ['100', '0', 'E7'].includes(entry.code)) ||
         (entry.code === 'Chuo' && s.name === 'Timber') ||
+        (entry.code === 'K50000' && ['CabMist', 'CherryWood'].includes(s.name)) ||
         (entry.code === '323' && ['Enamel', 'Seal', 'Carmine'].includes(s.name)) ||
         (['E5', 'H5', 'N700S'].includes(entry.code) && ['Timber', 'Plaster', 'Carmine'].includes(s.name))
       ) {
@@ -363,7 +364,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       }
       if (['Linen', 'Carpet'].includes(s.name)) {
         const mat = stock.saloon(base[i], entry.code, length);
-        if (['E5', 'H5', 'N700S', 'Chuo', '323', '285', 'LSE', 'VSE', 'GSE'].includes(entry.code))
+        if (['E5', 'H5', 'N700S', 'Chuo', '323', '285', 'LSE', 'VSE', 'GSE', 'K50000'].includes(entry.code))
           mat.color.setHex(s.rgb);
         if (['Chuo', '323'].includes(entry.code) && s.name === 'Carpet') mat.roughness = s.rough;
         local.push(mat);

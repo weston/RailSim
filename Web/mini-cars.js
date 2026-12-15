@@ -96,7 +96,7 @@ export function weave(s, series) {
   const rapid = series === 'Chuo';
   const lounge = series === 'GSE' && green;
   const checks = series === 'LSE' && s.name === 'IndigoWeave';
-  const sunset = series === 'VSE' && sun;
+  const sunset = (series === 'VSE' || series === 'K50000') && sun;
   const flecks = series === 'Rapit' && ['GoldWeave', 'IvoryWeave', 'SandWeave'].includes(s.name);
   const blue = supreme && s.name === 'IndigoWeave';
   const floor = supreme && s.name === 'SandWeave';
@@ -259,6 +259,7 @@ export function weave(s, series) {
 // the window. Keep the seat's colours, shape and exact transform,
 // but draw an entire car's seats as a single instanced mesh.
 const fabrics = {
+  K50000: [['IvoryWeave', 'GoldWeave', 'Linen']],
   LSE: [['IndigoWeave', 'IndigoWeave', 'Linen']],
   VSE: [['SafflowerWeave', 'CharcoalWeave', 'SafflowerWeave']],
   GSE: [['RiverWeave', 'CharcoalWeave', 'SandWeave']],

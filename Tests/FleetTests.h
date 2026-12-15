@@ -1819,7 +1819,7 @@ static void checkRoofGear(){
                 }
                 if(s.hayabusa() && car==2){
                     assert(active && !strips && highest>4.8 && highest<4.92);
-                }else if(active)assert(strips==((s.kansai() || s.vse())?48:24) && highest>5.2879);
+                }else if(active)assert(strips==((s.kansai() || s.vse() || (s.shima() && car==1))?48:24) && highest>5.2879);
                 else assert(!strips && highest<5.1);
             }
             assert(live.empty()!=overhead);
@@ -1829,6 +1829,7 @@ static void checkRoofGear(){
             if(ls01(s))assert(live==std::set<int>({2,5,8}));
             if(s.seto())assert(live==std::set<int>({3,5}));
             if(s.kansai())assert(live==std::set<int>({2,5}));
+            if(s.shima())assert(live==std::set<int>({2,4,5}));
             if(s.gse())assert(live==std::set<int>({2,4,6}));
             if(s.vse())assert(live==std::set<int>({3,8}));
             if(s.lse())assert(live==std::set<int>({2,5,7,10}));

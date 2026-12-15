@@ -4,6 +4,7 @@
 #include "Odakyu.h"
 #include "Vse.h"
 #include "Lse.h"
+#include "Shima.h"
 #include "PS208.h"
 
 namespace rail {
@@ -23,6 +24,7 @@ bool collectorOn(const Spec& s,int i){
     if(s.gse())return i==1 || i==3 || i==5;
     if(s.lse())return lse::collector(i);
     if(s.vse())return i==2 || i==7;
+    if(s.shima())return shima::plan(i).motor();
     if(s.kansai())return i==1 || i==4;
     if(ls01(s))return i==1 || i==4 || i==7;
     if(i==0 || i==s.cars-1)return false;
@@ -444,6 +446,15 @@ void roofEquipment(Model& m,const Spec& s,Car role,double h,bool collector,Model
         odakyu::roof(m,s,car);
         if(collector && car%2==1)
             singleArm(separate?*separate:m,{car==5?2.61-s.length(car):-2.61,0,h+.052},car==5?1:-1,false);
+        return;
+    }
+    if(s.shima()){
+        shima::roof(m,s,car);
+        if(collector && shima::plan(car).motor()){
+            Model& arms=separate?*separate:m;
+            if(car==1)singleArm(arms,{-3.602,0,3.81},-1,false);
+            singleArm(arms,{3.602-s.length(car),0,3.81},car==1?-1:1,false);
+        }
         return;
     }
     if(s.kansai()){

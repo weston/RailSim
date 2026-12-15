@@ -417,6 +417,8 @@ V driverEye(const Spec& train,bool rear,bool outing){
         eye.z+=.065;
     }
     if(train.series==Series::Rapit)eye.z-=.116;
+    // Look through the left facet, clear of the emergency door post.
+    if(train.shima())eye.y=.693;
     if(train.series==Series::ShikiShima || train.series==Series::E259)
         eye.y=.385*train.halfWidth()/1.65;
     if(train.loft()){eye.z+=.071;eye.y=.22;}

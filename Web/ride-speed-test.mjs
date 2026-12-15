@@ -50,7 +50,7 @@ export async function rideSpeeds(page, engine) {
     // local trains can have two cranks or a crank paired with a stick.
     const split = (m) => m.family !== 1 && !oneHandle.has(m.code);
     const twinEntrances = (m) =>
-      (m.family !== 0 && !['285', 'Rapit', 'GSE', 'VSE', 'LSE'].includes(m.code)) ||
+      (m.family !== 0 && !['285', 'Rapit', 'GSE', 'VSE', 'LSE', 'K50000'].includes(m.code)) ||
       [
         'E1',
         'E4',
@@ -72,7 +72,7 @@ export async function rideSpeeds(page, engine) {
     const miniSet = (m) => ['E3', 'E6', 'E8'].includes(m.code);
     const aftOnly = (m, i) =>
       (m.code === 'Rapit' && (i % 2 === 0 || i === 5)) ||
-      (m.code === 'GSE' && (!i || i >= 4)) ||
+      (['K50000', 'GSE'].includes(m.code) && (!i || i >= 4)) ||
       (m.code === 'LSE' && i >= 5) ||
       (m.code === 'VSE' && i >= 5 && i < 9) ||
       (['E3', 'E6', '285'].includes(m.code) && (i === 0 || i === 6)) ||
@@ -365,7 +365,7 @@ export async function rideSpeeds(page, engine) {
                     ? 7
                     : m.code === '323'
                       ? 8
-                      : m.code === 'Rapit'
+                      : ['Rapit', 'K50000'].includes(m.code)
                         ? 6
                         : m.cars))
       )
@@ -397,6 +397,7 @@ export async function rideSpeeds(page, engine) {
       const rapid = m.code === 'Chuo';
       const ls01 = m.code === '323';
       const seto = m.code === '285';
+      const shima = m.code === 'K50000';
       const kansai = m.code === 'Rapit';
       const gse = m.code === 'GSE';
       const vse = m.code === 'VSE';
@@ -417,6 +418,7 @@ export async function rideSpeeds(page, engine) {
           !n1 &&
           !seto &&
           !kansai &&
+          !shima &&
           !gse &&
           !articulated &&
           new Set(m.code === 'Gunma' || ls01 ? cars.map((c) => c.body) : cars).size >
@@ -464,6 +466,7 @@ export async function rideSpeeds(page, engine) {
         !rapid &&
         !seto &&
         !kansai &&
+        !shima &&
         !gse &&
         !articulated &&
         m.code !== 'Gunma' &&
@@ -565,6 +568,17 @@ export async function rideSpeeds(page, engine) {
           )
         )
           throw Error('GSE cabin layout, deck or entrance');
+      }
+      if (shima) {
+        if (
+          cars.map((c) => (c.seats?.length || 0) / 4).join(',') !== '27,28,0,26,30,27' ||
+          m.rideCapacity !== 138 ||
+          m.speed !== 130 ||
+          cars.length !== 6 ||
+          Math.abs(cars[5].offset + cars[5].span - 125.2) > 0.0001 ||
+          cars.some((c, i) => !!c.chair !== (i !== 2 && i !== 3) || c.chairs || c.singleDoors?.length !== 1)
+        )
+          throw Error('Kintetsu SV01 coach or seat layout');
       }
       if (kansai) {
         if (
@@ -916,6 +930,7 @@ export async function rideSpeeds(page, engine) {
         323: '2,5,8',
         285: '3,5',
         Rapit: '2,5',
+        K50000: '2,4,5',
         GSE: '2,4,6',
         VSE: '3,8',
         LSE: '2,5,7,10',
@@ -1191,10 +1206,11 @@ export async function rideSpeeds(page, engine) {
               if (
                 car.singleDoors &&
                 p.z > 1.24 &&
-                p.z < (gse ? 3.146 : kansai ? 3.181 : 3.5) &&
+                p.z < (shima ? 3.126 : gse ? 3.146 : kansai ? 3.181 : 3.5) &&
                 car.singleDoors.some((x, j) => {
                   const sweep =
                     (p.x - x) * ((i === coaches.length - 1) !== (j === 1 || aftOnly(m, i)) ? 1 : -1);
+                  if (shima) return sweep > -0.45 && sweep < 1.386;
                   if (vse) {
                     const end = !i || i === 9,
                       cafe = i === 2 || i === 7;
@@ -1613,13 +1629,15 @@ export async function rideSpeeds(page, engine) {
                     ? j === 3
                       ? 1.018
                       : 0.957
-                    : expected.code === 'Rapit'
-                      ? 1.028
-                      : expected.code === '285'
-                        ? j === 1
-                          ? 1.04
-                          : 0.78
-                        : 1.32) ||
+                    : expected.code === 'K50000'
+                      ? 0.935
+                      : expected.code === 'Rapit'
+                        ? 1.028
+                        : expected.code === '285'
+                          ? j === 1
+                            ? 1.04
+                            : 0.78
+                          : 1.32) ||
               open[index + 1] < (expected.code === '285' ? 0.083 : 0.1) ||
               !car.parts[(car.doorPart ?? 4) + i]?.length
             )

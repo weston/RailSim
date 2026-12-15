@@ -145,6 +145,7 @@ export async function showroomTest(browser, url, engine) {
             if (o.name === 'Cab ladder hinge') window.frameCheck.ladders.push(o.rotation.y);
             if (o.name === 'Cab ladder lower section') window.frameCheck.slides.push(o.position.x);
             if (o.name === 'Service curtain') window.frameCheck.signs.push(o.material.map.offset.y);
+            if (o.name === 'Dessert service' && o.visible) window.frameCheck.tray = o.position.y;
             if (o.name === 'Observation pairs') {
               const seats = o.instanceMatrix.array;
               for (let i = 0; i < 16; i++) window.frameCheck.loungeSeats.push(Math.abs(seats[i * 16]));
@@ -824,6 +825,41 @@ export async function showroomTest(browser, url, engine) {
     await p.waitForFunction(() => window.frameCheck.x < -143);
     await action('panorama');
     assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 1 of 9');
+    await action('close');
+    await closed();
+    await p.setViewportSize({ width: 390, height: 844 });
+    await tap('look:K50000');
+    await ready();
+    await action('tour');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Observation · Car 1');
+    await action('cafe');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Upper café · Car 3');
+    await p.waitForFunction(() => window.frameCheck.windowView === 'minoura.jpg');
+    await action('light');
+    await p.waitForFunction(() => window.frameCheck.windowView === 'coaster.jpg');
+    await action('light');
+    assert.equal(await p.locator('[data-model=room]').getAttribute('aria-label'), 'Downstairs');
+    await fits(320, 568);
+    await action('cafe');
+    await p.waitForFunction(() => Math.abs(window.frameCheck.tray - 2.946) < 0.00001);
+    assert.equal(await p.locator('[data-model=cafe]').getAttribute('aria-label'), 'Clear');
+    await action('room');
+    await p.waitForFunction(() => window.frameCheck.tray === undefined);
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Lower café · Car 3');
+    await fits(568, 320);
+    await action('cafe');
+    await p.waitForFunction(() => Math.abs(window.frameCheck.tray - 1.085) < 0.00001);
+    await action('cafe');
+    await p.waitForFunction(() => window.frameCheck.tray === undefined);
+    for (const title of ['Western suite', 'Japanese suite', 'Salon']) {
+      await action('room');
+      assert.equal(await slider.getAttribute('aria-valuetext'), title + ' · Car 4');
+    }
+    await slider.fill('1000');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Observation · Car 6');
+    await action('tour');
+    await action('cafe');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Upper café · Car 3');
     await action('close');
     await closed();
     await p.setViewportSize({ width: 390, height: 844 });

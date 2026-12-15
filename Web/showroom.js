@@ -186,7 +186,13 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       const target = Number(open);
       const step = reduce.matches ? 1 : dt * 1.07;
       door += Math.max(-step, Math.min(step, target - door));
-      const shift = reduce.matches || !seats ? 1 : dt / seats.duration;
+      const shift = reduce.matches
+        ? 1
+        : tour?.rooms && tour.cafe
+          ? dt / 0.78
+          : !seats
+            ? 1
+            : dt / seats.duration;
       motion += Math.max(-shift, Math.min(shift, Number(moved) - motion));
       const drop = reduce.matches ? 1 : dt / 0.97;
       roller += Math.max(-drop, Math.min(drop, Number(lowered) - roller));
@@ -325,6 +331,10 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         b.innerHTML = icon(id === 'mark' ? 'right' : 'rail') + label;
         b.setAttribute('aria-label', label);
       }
+      if (tour?.rooms && tour.cafe) {
+        moved = false;
+        motion = 0;
+      }
       if (tour?.panorama && seats) {
         moved = id === 'tour' && downstairs === seats.id;
         if (!moved) motion = 0;
@@ -375,7 +385,10 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       if (tour) {
         const b = command('tour');
         if (tour.rollers) command('blinds').hidden = !touring;
-        if (tour.rooms) command('room').hidden = !touring;
+        if (tour.rooms) {
+          command('room').hidden = !touring;
+          if (tour.cafe) dessertButton(null);
+        }
         if (tour.panorama) {
           const label = touring && aisle.mode === 'front' ? 'Seats' : 'Front row';
           const target = command('panorama');
@@ -554,12 +567,29 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       button.setAttribute('aria-pressed', doorway && open);
       button.innerHTML = icon('doors') + label;
     }
+    function dessertButton(stop) {
+      const next = command('room'),
+        serve = command('cafe');
+      const label = stop?.meal ? (moved ? 'Clear' : 'Dessert') : 'Café';
+      const text = stop?.meal && stop === tour.rooms.find((r) => r.meal) ? 'Downstairs' : 'Next room';
+      next.innerHTML = icon(text === 'Downstairs' ? 'descend' : 'right') + text;
+      next.setAttribute('aria-label', text);
+      serve.innerHTML = icon('dining') + label;
+      serve.setAttribute('aria-label', label);
+      if (stop?.meal) serve.setAttribute('aria-pressed', moved);
+      else serve.removeAttribute('aria-pressed');
+    }
     function updateTour() {
       if (tour.rooms) {
         const index = Math.round(((tour.count - 1) * cursor.valueAsNumber) / 1000);
         const stop = tour.rooms[index];
         if (aisle.stop === stop) return;
         aisle.stop = stop;
+        if (tour.cafe) {
+          moved = false;
+          motion = 0;
+          dessertButton(stop);
+        }
         const caption = stop.title + ' · Car ' + (stop.car + 1);
         frame.querySelector('.rr-caption span').textContent = caption;
         cursor.parentElement.style.setProperty('--car', index);
@@ -715,6 +745,15 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         notice = selectedSign;
         selectedSign++;
         invalidate();
+      } else if (id === 'cafe' && tour.rooms) {
+        if (selection === 'tour' && aisle.stop.meal) {
+          moved = !moved;
+          dessertButton(aisle.stop);
+          invalidate();
+        } else {
+          view.x = stage.carCenter(tour.rooms.find((r) => r.meal).car);
+          preset('tour');
+        }
       } else if (id === 'cafe') {
         view.x = stage.carCenter(selection === 'tour' && aisle.car === 7 ? 2 : 7);
         preset('tour', 'cafe');

@@ -2,6 +2,7 @@
 #include "Odakyu.h"
 #include "Vse.h"
 #include "Lse.h"
+#include "Shima.h"
 
 namespace rail::express {
 using enum Series;
@@ -94,6 +95,7 @@ V Hull::point(double y,double z,double raise)const{
                 +.243*ease((cheek-1.186)/.469)*ease((z-1.446)/2.427);
             break;
         case Shimakaze:
+            if(s.shima())return shima::point(y,z,raise);
             // A pair of folded cheeks meet a shallow central bay.
             x=.029*cheek+.649*std::max(0.,cheek-.659)+.095*arc(y,1.491)
                 +.093*std::max(z-1.,0.)+.149*length*ease((z-1.631)/2.587)+.116*lip;
@@ -404,7 +406,7 @@ WiperSweep expressGlass(const Spec& s){
         case Series::VSE:return s.vse()?WiperSweep{3.491,3.832,.861,false}
                                      :WiperSweep{3.586,4.084,.889,false};
         case Series::Hinotori:return {2.312,3.075,.86,false};
-        case Series::Shimakaze:return {2.024,3.227,.512,false};
+        case Series::Shimakaze:return s.shima()?WiperSweep{1.891,3.023,.492,false}:WiperSweep{2.024,3.227,.512,false};
         case Series::Spacia:return {2.121,3.334,.702,false};
         case Series::ShikiShima:return {2.532,3.442,.432,true,.564};
         case Series::Mizukaze:return {3.234,3.938,.988,false};
@@ -413,7 +415,8 @@ WiperSweep expressGlass(const Spec& s){
 }
 void expressFront(Model& m,const Spec& s,bool rear){
     express::Hull h(s);
-    if(s.gse())odakyu::cab(m,s,rear);
+    if(s.shima())shima::cab(m,s,rear);
+    else if(s.gse())odakyu::cab(m,s,rear);
     else if(s.lse())lse::cab(m,s,rear);
     else if(s.vse())vse::cab(m,s,rear);
     else if(s.series==Series::Sunrise || s.series==Series::E259)express::highCab(m,h,rear);

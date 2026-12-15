@@ -24,6 +24,7 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 * On the [Odakyu GSE](#two-views-from-the-front), try **Front row → Ladder** to see how the driver gets upstairs.
 * On the white [Odakyu VSE](#turn-the-observation-seats), try **Front row → Turn seats**. Then tap **Outside → Café** to see where the tea comes from.
 * On the orange [Odakyu LSE](#roll-the-service-sign), try **Sign → Next sign**. Can you find Enoshima?
+* On the blue and white [Kintetsu Shimakaze](#dessert-with-a-sea-view), tap **Café → Dessert**. Can you find the ship at night?
 * On the [Nankai Rapi:t](#pack-for-the-airport), choose **Super Seat → Open bins** and look for a suitcase with a red tag.
 * On the [285 Sunrise](#a-night-on-the-sunrise), choose **Inside → Next room** to find the bunk beds, lounge and carpet berths. Tap the moon to see the lights outside.
 * On the orange [Chuo Rapid](#turn-the-chuo-seats), tap **Green Car → Turn seats**. Can you see which rows start moving first?
@@ -60,6 +61,19 @@ Open **Train shop → D51 → 3D → Pistons**. Drag the slider to **0°** and t
 **Play** turns the wheels slowly. Pinch out to see the piston rings or pinch in until you can follow the rod all the way to the second driving axle. Turn the engine around to see why the two sides move a quarter turn apart. Tap **Wheels** to put the covers back on.
 
 The [cylinder dimensions](../Art/SOURCES.md#steam-motion) differ across the fleet. On a D51, C62 or C57 the piston travels 660 mm. The other four engines have a 610 mm stroke. The simulated mechanism uses a fixed setting for steam admission. The cutaway shows the moving steel parts and omits steam flow.
+
+### Dessert with a sea view
+
+Choose **Train shop → 50000 Shimakaze → 3D → Café**. Take a seat by the sea. Tap **Dessert** for tea and strawberry cake. Tap **Clear** to put the tray away or **Downstairs** to visit the smaller café below. The moon button changes the view. These treats are free in the viewer.
+
+| The thirteen orange stools upstairs | Tea and a strawberry cake |
+| --- | --- |
+| ![Shimakaze's scalloped window counter](Captures/Fleet/Shima-cafe.jpg) | ![Cake and tea by the window](Captures/Fleet/Shima-cake.jpg) |
+| ![A private room with an inset table](Captures/Fleet/Shima-suite.jpg) | ![Six teal seats in a salon](Captures/Fleet/Shima-salon.jpg) |
+
+From the lower café, try **Next room** three times. Car 4 has a sofa facing the window, a Japanese-style room with a sunken table and three six-seat salons. Slide all the way to either end to look out over the driver. **Cab** brings you down to the controls.
+
+The six-car [SV01](../Art/SOURCES.md#kintetsu-50000-shimakaze) is 125.2 m long. It carries 138 passengers at up to 130 km/h. The 19 café seats are shared by the passengers. In the game, this train can run on any line you open.
 
 ### Roll the service sign
 
@@ -535,7 +549,7 @@ The [Tokyo Metro design notes](https://www.tokyometro.jp/corporate/enterprise/pa
 | 33 | [Odakyu 70000 Romancecar GSE](../Art/Fleet/GSE.jpg) | Red observation lounge, lights between decks and a raised driving cab |
 | 34 | [Odakyu 50000 Romancecar VSE](../Art/Fleet/VSE.jpg) | Ten cars, shared trucks, swivel seats, café and tables under a vaulted ceiling |
 | 35 | [Kintetsu 80000 Hinotori](../Art/Fleet/K80000.jpg) | Deep red shell and two rows of individual lamps |
-| 36 | [Kintetsu 50000 Shimakaze](../Art/Fleet/K50000.jpg) | Faceted glass, Y-shaped posts and blue upper body |
+| 36 | [Kintetsu 50000 Shimakaze](../Art/Fleet/K50000.jpg) | SV01 with raised observation seats, a [two-level café](#dessert-with-a-sea-view), private rooms and three salons |
 | 37 | [Tobu N100 Spacia X](../Art/Fleet/N100.jpg) | Tapered windshield and hexagonal side windows |
 | 38 | [Seibu 001 Laview](../Art/Fleet/001.jpg) | Silver rounded face, tall windows and yellow upholstery |
 | 39 | [Keisei AE Skyliner](../Art/Fleet/AE.jpg) | Indigo arrowhead around four center lamps |

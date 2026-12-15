@@ -77,6 +77,7 @@ inline bool aftOnly(const Spec& s,int car){
     if(s.lse())return car>=5;
     if(s.vse())return car>=5 && car!=9;
     if(s.kansai())return car%2==0 || car==5;
+    if(s.shima())return car==0 || car==4 || car==5;
     if(s.supreme())return false;
     if(s.hayabusa())return car==8 || car==9;
     if(s.mini())return !foreOnly(s,car);

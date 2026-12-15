@@ -21,6 +21,7 @@ Estimate estimate(const Spec& s){
     else if(s.lse())capacity=2*50+5*44+30+2*36+32;
     else if(s.vse())capacity=2*48+6*40+12+10;
     else if(s.kansai())capacity=198+54;
+    else if(s.shima())capacity=27+28+26+30+27; // Café chairs are shared.
     else if(ls01(s))capacity=1197;
     else if(yamanote(s))capacity=142*2+160*9;
     else if(shonan(s))capacity=135*2+161*2+160*4+90*2;

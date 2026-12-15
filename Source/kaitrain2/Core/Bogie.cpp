@@ -294,7 +294,8 @@ void truckFrame(Model& m,const Spec& s,Car role,double cx,double halfSpacing,int
     const bool container=s.freight() && role!=Car::Lead && !(id==Series::M250 && role==Car::Tail);
     const bool diesel=hauler && id==Series::DD51;
     const bool idler=diesel && std::abs(cx+s.length()*.5)<.01;
-    const bool powered=s.gse()?role==Car::Coach && car!=3:
+    const bool powered=s.shima()?role==Car::Coach && car!=2:
+        s.gse()?role==Car::Coach && car!=3:
         s.kansai()?role==Car::Coach && kansai::plan(car).motor():
         s.seto()?seto::motor(car):!container && !s.steam() && !idler &&
         (!s.locomotive() || hauler || id==Series::M250);

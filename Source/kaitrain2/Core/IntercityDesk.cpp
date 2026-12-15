@@ -137,6 +137,7 @@ void chair(Model& m,const Spec& s,const Trim& t){
     }
     m.box(Seal,{-1.412,y,z+.921},{.128,.367,.215});
     m.box(Fabric,{-1.362,y,z+.928},{.086,.357,.207});
+    if(s.shima())return; // Clear partition to the raised observation seats.
     // Keep the vestibule light out of the upper half of the windscreen.
     {
         m.box(t.face,{-1.555,0,.466},{.064,3.105,.417});
@@ -181,7 +182,44 @@ void controls(Model& m,const Spec& s,const Trim& t){
         m.tube(Silver,p+V{0,0,.02},p+direction,.011,9);
         m.tube(Seal,p+direction,p+direction*1.46,.018,10);
     }
-    callSet(m,{-.209,s.loft()?-1.049:-1.188,-.217},s.series!=GSE && s.series!=Rapit);
+    if(s.shima())callSet(m,{-.29,1.389,-.09},false);
+    else callSet(m,{-.209,s.loft()?-1.049:-1.188,-.217},s.series!=GSE && s.series!=Rapit);
+}
+
+// The low SV01 driving desk occupies only the left side of the cab.
+// A glazed aisle and steps behind it preserve the central sightline.
+void islandDesk(Model& m,const Spec& s){
+    const double y=meterOffset(s);
+    m.box(Console,{.215,.683,-.806},{.625,1.434,1.082});
+    m.box(CabSlate,{-.087,.679,-.318},{.853,1.472,.181});
+    m.box(Iron,{-.076,.678,-.226},{.849,1.453,.019});
+    m.box(Seal,{.12,.631,-.02},{.164,1.274,.394});
+    m.box(Console,{.032,.632,-.013},{.027,1.248,.359});
+    m.box(Rubber,{.061,.638,.185},{.209,1.286,.022});
+    m.box(Seal,{.087,1.344,-.121},{.145,.175,.195});
+    m.beam(Seal,{.085,1.26,.119},{.085,1.427,-.035},.141,.066);
+    m.box(Seal,{-.037,1.338,-.104},{.636,.162,.073});
+    m.box(Seal,{-.032,.008,-.016},{.146,.031,.407});
+    m.box(CabSlate,{-.133,1.482,-.656},{1.096,.176,1.267});
+    circularMeter(m,{.004,y,0});
+    for(int k:{-1,1}){
+        dial(m,{.015,y+k*.304,.016},.104,k==1?0:1);
+        m.box(Bronze,{.009,y+k*.304,-.131},{.013,.154,.039});
+        m.box(Seal,{-.001,y+k*.304,-.129},{.013,.142,.024});
+        for(int j=-1;j<=1;j++)indicator(m,{.004,y+.466*k,.067*j},j==1?Yellow:Iron);
+    }
+    // Right-hand pedestal with raised rim and recessed timetable monitor.
+    m.box(Console,{-.402,-.827,-.799},{.887,.913,1.087});
+    m.box(CabSlate,{-.42,-.827,-.262},{.941,.963,.088});
+    m.box(MossFabric,{-.422,-.827,-.51},{.914,.923,.057});
+    m.box(Iron,{-.056,-.374,-.107},{.274,.527,.226});
+    m.box(Console,{-.16,-.365,.014},{.169,.5,.336});
+    m.box(Seal,{-.244,-.366,.029},{.035,.448,.286});
+    schedule(m,{-.265,-.365,.027},.386);
+    m.box(CabSlate,{-.572,1.344,-.298},{.453,.377,.172});
+    m.box(CharcoalWeave,{-.602,1.329,-.219},{.242,.276,.026});
+    m.box(CabSlate,{-.824,.674,-1.28},{.647,1.476,.048});
+    for(int j:{-1,1})m.box(Rubber,{-.681,y+.213*j,-1.238},{.217,.133,.044});
 }
 
 void traditional(Model& m,const Spec& s,const Trim& t){
@@ -322,13 +360,15 @@ void intercity(Model& m,const Spec& s){
     const auto t=trim(s.series);
     Model desk;
     if(s.lse())hakone(desk,s,t);
+    else if(s.shima())islandDesk(desk,s);
     else {
         counter(desk,s,t);
         if(s.series==Sunrise || s.series==Rapit)traditional(desk,s,t);
         else glassDesk(desk,s,t);
     }
     chair(desk,s,t);
-    controls(desk,s,t);
+    if(s.shima())controls(desk,s,{Console,Seal,Silver,0.,0.,0.});
+    else controls(desk,s,t);
     m.mount(desk,{{-s.nose()+.937,0,2.736+deskRise(s)}});
 }
 }
