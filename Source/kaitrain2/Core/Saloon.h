@@ -46,7 +46,7 @@ inline constexpr double buffetDoor=11.16,buffetExit=21.08;
 inline bool grandHikariSet(const Spec& s){return s.series==Series::Bullet100 && s.cars==16;}
 inline bool rowByCar(const Spec& s){
     return yamabiko(s) || grandHikariSet(s) || firstHikari(s) || kagayakiSet(s) ||
-        s.hayabusa() || s.tsubame() || s.mini() || s.set500();
+        s.hayabusa() || s.tsubame() || s.mini() || s.set500() || s.supreme();
 }
 inline bool hikariDeck(const Spec& s,int car){return grandHikariSet(s) && car>=6 && car<=9;}
 inline bool diningCar(const Spec& s,int car){return grandHikariSet(s) && car==7;}
@@ -60,11 +60,12 @@ inline bool foreOnly(const Spec& s,int car){
 }
 inline bool greenCar(const Spec& s,int car){
     if(s.hayabusa())return car==8;
-    if(s.nozomi500())return car>=7 && car<=9;
+    if(s.nozomi500() || s.supreme())return car>=7 && car<=9;
     if(s.mini())return car==0;
     return (yamabiko(s) && car==8) || foreOnly(s,car) || (kagayakiSet(s) && car==10);
 }
 inline bool aftOnly(const Spec& s,int car){
+    if(s.supreme())return false;
     if(s.hayabusa())return car==8 || car==9;
     if(s.mini())return !foreOnly(s,car);
     if(s.set500())return car==0 || car==s.cars-1 || greenCar(s,car);
@@ -144,6 +145,19 @@ inline RowPlan rowPlan(const Spec& s,int car){
     const bool hikari=grandHikariSet(s),early=firstHikari(s);
     const bool green=greenCar(s,car),end=car==0 || car==s.cars-1;
     const double nose=end?s.nose():0.;
+    if(s.supreme()){
+        // J1 before the later S Work and wheelchair-space refits.
+        // The last two rows of car 11 omit 12C and 13C.
+        constexpr int j1[]={13,20,17,20,18,20,15,17,16,17,13,20,18,20,16,15};
+        const double front=nose+2.23;
+        const double room=s.length(car)-rearLanding-front;
+        const int rows=std::min(j1[std::clamp(car,0,15)],std::max(1,int((room-.28)/.874)));
+        const double pitch=std::min(green?1.16:1.04,(room-.28)/rows);
+        const double slack=room-rows*pitch;
+        // Leave the larger service space at the far end of car 1 and
+        // at the accessible vestibule of car 11.
+        return {rows,car==10?2:0,green,front+std::min(slack*.5,end?.409:car==10?.622:1.208),pitch};
+    }
     if(s.hayabusa()){
         constexpr int u38[]={6,20,17,20,12,20,17,20,14,6};
         const bool suite=granClass(s,car);

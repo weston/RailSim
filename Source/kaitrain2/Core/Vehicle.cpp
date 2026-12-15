@@ -8,6 +8,7 @@
 #include "Roof.h"
 #include "GranClass.h"
 #include "Hayabusa.h"
+#include "Supreme.h"
 #include "Tsubame.h"
 #include <algorithm>
 namespace rail {
@@ -493,12 +494,19 @@ void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,Openi
             // the odd last row and the Green Car in J70.
             for(int i=0;i<layout->rows;){
                 const bool early=firstHikari(spec);
-                int rows=kagayakiSet(spec) || spec.hayabusa() || spec.set500() || layout->mini || layout->swivel ||
-                         (layout->green && !early)?1:std::min(2,layout->rows-i);
+                int rows=kagayakiSet(spec) || spec.hayabusa() || spec.supreme() || spec.set500() ||
+                         layout->mini || layout->swivel || (layout->green && !early)?1:std::min(2,layout->rows-i);
                 double pitch=rows*layout->pitch;
                 double width=pitch-(rows==2?.376:layout->green?.48:.391);
                 const bool v9=grandHikariSet(spec);
-                if(spec.hayabusa()){
+                if(spec.supreme()){
+                    const double mid=-front-pitch*.5;
+                    const double w=layout->green?.64:.5;
+                    window(m,mid,y,w,2.64,.516,pitch,Paint,.57,.498);
+                    window(m,mid,y-.059*sign,w,2.64,.516,pitch,Plaster,.57,.498,true,true);
+                    m.box(Plaster,{mid,y-.059*sign,3.265},{pitch,.009,.111});
+                    m.box(Silver,{mid,y-.081*sign,2.345},{pitch,.047,.024});
+                }else if(spec.hayabusa()){
                     const double mid=-front-pitch*.5;
                     const double w=layout->suite?.588:.566;
                     window(m,mid,y,w,2.64,.507,pitch,Paint,.57,.37);
@@ -967,6 +975,10 @@ void saloonWall(Model* shell,const Spec& s,int car,int k,Seating* seats,bool dra
     if(!foreOnly(s,car))sidePanel(m,s,aft+rearDoorWidth,s.length(car),k,Opening::Filler);
     if(s.set500()){
         if(k>0)saloon500(m,s,layout,car,seats,drawSeats);
+        return;
+    }
+    if(s.supreme()){
+        if(k>0)supremeSaloon(m,s,layout,car,seats,drawSeats);
         return;
     }
     if(layout.mini){

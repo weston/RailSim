@@ -150,6 +150,16 @@ PBR material(Surface id,const Spec& spec) {
         result.metal=.74;result.rough=.319;
     }
     if(id==Fabric)result.rgb=spec.type().seats;
+    if(spec.supreme()){
+        if(id==IndigoWeave)result.rgb=0x174f9e;
+        if(id==CocoaWeave)result.rgb=0x483332;
+        if(id==Carmine){result.rgb=0x683f4a;result.rough=.687;}
+        if(id==Plaster){result.rgb=0xe7e1d9;result.rough=.548;}
+        if(id==Linen)result.rgb=0xfffdf8;
+        if(id==Carpet)result.rgb=0x564a46;
+        if(id==SandWeave)result.rgb=0x8f806d;
+        if(id==Timber)result.rgb=0x916c58;
+    }
     if(spec.hayabusa()){
         if(id==Plaster){result.rgb=0xe7d8bd;result.rough=.574;}
         if(id==Linen)result.rgb=0xf9f9f5;

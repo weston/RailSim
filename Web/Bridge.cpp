@@ -3,6 +3,7 @@
 #include "CabDetail.h"
 #include "GranClass.h"
 #include "Hayabusa.h"
+#include "Supreme.h"
 #include "PS208.h"
 #include "Morioka.h"
 #include "Tsubame.h"
@@ -442,6 +443,15 @@ val turnSeats(double fraction){
     for(int row:{0,1})train.frame(turntable(row,fraction));
     return val(typed_memory_view(train.data.size(),train.data.data())).call<val>("slice");
 }
+val comfort(double fraction){
+    Assembly train;
+    for(bool green:{true,false}){
+        auto frames=comfortFrames(green,fraction);
+        train.frame(frames[1]);
+        train.frame(frames[2]);
+    }
+    return val(typed_memory_view(train.data.size(),train.data.data())).call<val>("slice");
+}
 val formation(const Spec& s,Assembly& train,Stage stage){
     const bool shop=stage==Stage::Shop,oneWay=stage!=Stage::Shuttle,factory=stage==Stage::Factory || stage==Stage::Delivery;
     const int count=visibleCars(s,stage);
@@ -490,7 +500,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         }
         auto& seats=train.places(s,i);
         const bool suite=granClass(s,i) && !factory;
-        const bool fitted=s.tsubame() || s.mini() || s.set500() || (s.hayabusa() && !granClass(s,i));
+        const bool fitted=s.tsubame() || s.mini() || s.set500() || s.supreme() || (s.hayabusa() && !granClass(s,i));
         const bool chairs=!shop && !s.commuter() && !hasDecks(s,role,i) && !granClass(s,i) && !fitted;
         // Only lift the skirt for the front bogie in the inspection view.
         const bool splitTrucks=factory || (shop && !i && s.bogieInset()>3.2 && !s.steam());
@@ -607,7 +617,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             if(!cabins.contains(key)){
                 auto& places=train.places(s,i);
                 auto cabin=val::object();
-                bool fixed=shop && !s.tsubame() && !s.mini() && !s.set500() && !s.hayabusa();
+                bool fixed=shop && !s.tsubame() && !s.mini() && !s.set500() && !s.hayabusa() && !s.supreme();
                 cabin.set("windows",mesh(saloonPanels(s,i,fixed?nullptr:&places),true));
                 if(!fixed)setSeats(cabin,places);
                 cabins.emplace(key,cabin);
@@ -628,9 +638,19 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             cars.set(i,car);
         }
     }
-    if(s.hayabusa()){
-        const auto first=mesh(hayabusaSeat(true),true);
-        const auto ordinary=mesh(hayabusaSeat(false),true);
+    if(s.hayabusa() || s.supreme()){
+        // Keep the moving pan and back separate only in the shop.
+        // Flights past the full train need just two fixed seats.
+        auto parts=[&](bool green){
+            if(s.hayabusa())return object({{"chair",mesh(hayabusaSeat(green),true)}});
+            if(!shop)return object({{"chair",mesh(fixedComfortSeat(green),true)}});
+            auto chair=comfortSeat(green);
+            auto motion=val::array();
+            motion.set(0,mesh(chair[1],true));
+            motion.set(1,mesh(chair[2],true));
+            return object({{"chair",mesh(chair[0],true)},{"comfort",motion}});
+        };
+        const auto first=parts(true),ordinary=parts(false);
         for(int i=0;i<count;++i){
             auto car=cars[i];
             const auto layout=rowPlan(s,i);
@@ -640,7 +660,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             car.set("pitch",layout.pitch);
             car.set("start",layout.start);
             if(!layout.suite){
-                car.set("chair",layout.green?first:ordinary);
+                val::global("Object").call<val>("assign",car,layout.green?first:ordinary);
                 car.set("style",layout.green?0:1);
             }
         }
@@ -1094,6 +1114,7 @@ EMSCRIPTEN_BINDINGS(kaitrain2) {
     function("modelAcceleration",&modelAcceleration);
     function("modelPose",&modelPose);
     function("recline",&recline);
+    function("comfort",&comfort);
     function("turnSeats",&turnSeats);
     function("roofPose",&roofPose);
     function("pose",&pose);

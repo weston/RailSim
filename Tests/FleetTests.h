@@ -7,6 +7,7 @@
 #include "Saloon.h"
 #include "GranClass.h"
 #include "Hayabusa.h"
+#include "Supreme.h"
 #include "PS208.h"
 #include "Morioka.h"
 #include "Tsubame.h"
@@ -1182,6 +1183,55 @@ static void checkTsubame(){
     assert(turntable(0,NAN).forward.x==1.);
 }
 
+static void checkSupreme(){
+    const auto s=ridePreset(Series::N700S);
+    constexpr int places[]={65,100,85,100,90,100,75,68,64,68,63,100,90,100,80,75};
+    assert(s.supreme() && !preset(s.series).supreme() && s.noseCm==768);
+    assert(std::abs(s.trainLength()-404.7)<1.e-8 && estimate(s).capacity==1323);
+    int windows=0,first=0;
+    for(int i=0;i<s.cars;i++){
+        const auto role=roleOf(s,i);
+        const auto p=rowPlan(s,i);
+        assert(p.green==(i>=7 && i<=9));
+        Seating seats;
+        Doors doors;
+        auto body=buildCar(s,role,{.seats=&seats,.separateChairs=true,.doors=&doors,.carIndex=i});
+        checkMesh(body);
+        assert(seats.size()==size_t(places[i]) && p.places()==places[i]);
+        if(p.green)first+=p.places();
+        int panes=0;
+        for(auto v:body.meshes.at(Glazing).vertices)if(v.u<0.)panes++;
+        assert(doorGroups(s,role,i)==2 && panes==(2*p.rows+2)*16*4);
+        windows+=2*p.rows;
+        for(int j=0;j<2;j++){
+            checkMesh(doors[j]);
+            const double x=entryCenter(s,role,j,i);
+            for(const auto& seat:seats){
+                assert(std::abs(seat.position.x-x)>1.19);
+                assert(std::abs(seat.facing)<.0001);
+            }
+        }
+    }
+    assert(first==200 && windows==550);
+    for(bool green:{true,false}){
+        const auto chair=comfortSeat(green);
+        for(auto& piece:chair)checkMesh(piece);
+        checkMesh(fixedComfortSeat(green));
+        double last=0.;
+        for(int i=0;i<=12;i++){
+            auto f=comfortFrames(green,i/12.);
+            assert(f[0].forward.x==1 && f[2].forward.z>=last);
+            assert(f[1].forward.z<=f[2].forward.z);
+            last=f[2].forward.z;
+            for(int j=0;j<3;j++)for(auto& [key,mesh]:chair[j].meshes)
+                for(auto& v:mesh.vertices){
+                    auto a=f[j].point({v.x,v.y,v.z});
+                    assert(std::abs(a.x)<(green?.544:.475) && std::abs(a.y)<(green?.319:.2551));
+                }
+        }
+        assert(last>(green?.26:.19));
+    }
+}
 static void checkHayabusa(Series id){
     const auto s=ridePreset(id);
     constexpr int places[]={29,98,85,98,59,98,85,98,55,18};
@@ -1489,6 +1539,7 @@ static void checkRoofGear(){
     checkSeries500(Series::Nozomi500);
     checkTsubame();
     checkKagayaki();
+    checkSupreme();
     checkHayabusa(Series::E5);
     checkHayabusa(Series::H5);
     checkYamabiko();

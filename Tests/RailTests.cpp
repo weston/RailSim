@@ -117,16 +117,19 @@ static void checkRideAlignment(){
         assert(std::abs((path.point(i)-path.point(i-1)).norm()-1)<.00001);
         auto first=carriage(i,0,s,0,&path);
         auto next=carriage(i+1,0,s,0,&path);
+        auto previous=carriage(i-1,0,s,0,&path);
         assert((next.forward-first.forward).norm()<.0022);
+        assert((previous.forward+next.forward-first.forward*2.).norm()<.0001);
         if(i%10)continue;
         for(int k=1;k<s.cars;k++){
             const auto other=carriage(i,k,s,0,&path);
-            const auto gap=(first.point({-s.length(),0,0})-other.origin).norm();
+            const auto span=s.length(k-1);
+            const auto gap=(first.point({-span,0,0})-other.origin).norm();
             assert(gap>.54 && gap<.56);
             // The outside corners travel farther than the centreline.
             // The two fairing halves overlap even on the tightest bend.
             for(double side:{-s.halfWidth(),s.halfWidth()})for(double z:{.68,3.72}){
-                auto space=(first.point({-s.length(),side,z})-other.point({0,side,z})).norm();
+                auto space=(first.point({-span,side,z})-other.point({0,side,z})).norm();
                 assert(space>.43 && space<.337+.389);
             }
             first=other;

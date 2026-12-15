@@ -141,7 +141,7 @@ const express = {
   285: ['サンライズ', 'SUNRISE', '#963447'],
 };
 
-function atlas(code, destination, cars, origin) {
+function atlas(code, destination, cars, origin, rowLabels) {
   const mini = cars === 7 && miniSets[code];
   const yamabiko = code === 'E2' && cars === j70.length;
   const hayabusa = (code === 'E5' || code === 'H5') && cars === 10;
@@ -152,7 +152,7 @@ function atlas(code, destination, cars, origin) {
   const paper = !grand && ['0', '100', '200', '300', '103', '201', '205', 'KiHa40'].includes(code);
   const c = document.createElement('canvas');
   c.width = 1024;
-  c.height = 512;
+  c.height = rowLabels ? 640 : 512;
   const g = c.getContext('2d');
   const [label, english, accent] = grand
     ? ['グランドひかり', 'GRAND HIKARI', '#bd302c']
@@ -204,7 +204,7 @@ function atlas(code, destination, cars, origin) {
       (mini && !i) ||
       ((yamabiko || hayabusa) && i === 8) ||
       (kagayaki && i === 10) ||
-      (code === '500W' && i >= 7 && i <= 9) ||
+      ((code === '500W' || code === 'N700S') && i >= 7 && i <= 9) ||
       (grand && [6, 8, 9].includes(i)) ||
       (shonan && [3, 4].includes(i))
     )
@@ -265,6 +265,24 @@ function atlas(code, destination, cars, origin) {
   }
   // Small painted equipment identity below the window line.
   const rosters = {
+    N700S: [
+      '743-1',
+      '747-1',
+      '746-501',
+      '745-1',
+      '745-301',
+      '746-1',
+      '747-401',
+      '735-1',
+      '736-1',
+      '737-1',
+      '746-701',
+      '745-601',
+      '745-501',
+      '746-201',
+      '747-501',
+      '744-1',
+    ],
     0: n1,
     100: v9,
     500: kodama,
@@ -328,17 +346,29 @@ function atlas(code, destination, cars, origin) {
     const fallback = t4 ? 'T4' : code + '-' + String(i + 1).padStart(2, '0');
     line(ids?.length === cars ? ids[i] : fallback, x + 64, y + 21, 26, 116);
   }
+  // In the stationary viewer we can print a small row number above
+  // every window. The moving train never has to upload these vertices.
+  const rowTile = (r) => [4 + (r % 10) * 102, 516 + 64 * Math.floor(r / 10), 96, 56];
+  if (rowLabels)
+    for (let r = 0; r < 20; r++) {
+      const [x, y, w, h] = rowTile(r);
+      g.fillStyle = '#d9d4c5';
+      g.fillRect(x, y, w, h);
+      g.fillStyle = '#222e43';
+      line(String(r + 1), x + 0.5 * w, y + 0.53 * h, 49, w - 9);
+    }
   const map = new T.CanvasTexture(c);
   map.colorSpace = T.SRGBColorSpace;
   map.anisotropy = 4;
-  return { map, tile, monitors, shonan };
+  return { map, tile, monitors, shonan, rowTile };
 }
 
 // One draw call for both sides of all cars. Bake each small plate into
 // its own coach frame. Only update positions when that frame changes.
-export function carriageSigns(parent, coaches, code, destination, disposables, origin) {
+export function carriageSigns(parent, coaches, code, destination, disposables, origin, inspect = false) {
   if (!coaches[0]?.entries && !coaches[0]?.singleDoors) return;
-  const { map, tile, monitors, shonan } = atlas(code, destination, coaches.length, origin);
+  const labels = inspect && code === 'N700S' && coaches.length === 16;
+  const { map, tile, monitors, shonan, rowTile } = atlas(code, destination, coaches.length, origin, labels);
   const led = new T.MeshBasicMaterial({ map, toneMapped: false });
   const points = [],
     uv = [],
@@ -350,7 +380,7 @@ export function carriageSigns(parent, coaches, code, destination, disposables, o
     const sign = rear !== !!coach.aftOnly ? -1 : 1;
     const gates = coach.entries ?? coach.singleDoors;
     const first = gates[0];
-    function mark(x, z, w, h, [u, v, s, t], screen) {
+    function mark(x, z, w, h, [u, v, s, t], screen, inside = 1.16) {
       for (const side of [-1, 1]) {
         const n = points.length / 3;
         for (const [a, b] of [
@@ -364,10 +394,10 @@ export function carriageSigns(parent, coaches, code, destination, disposables, o
           const offset = screen !== undefined ? screen * 0.263 + (a - 0.5) * w : (0.5 - a) * w;
           points.push(
             x + side * offset,
-            side * coach.width * (screen !== undefined ? 1.16 : 1.678),
+            side * coach.width * (screen !== undefined ? inside : 1.678),
             z + (b - 0.5) * h,
           );
-          uv.push((u + 1 + a * (s - 2)) / 1024, 1 - (v + 1 + (1 - b) * (t - 2)) / 512);
+          uv.push((u + 1 + a * (s - 2)) / 1024, 1 - (v + 1 + (1 - b) * (t - 2)) / map.image.height);
         }
         faces.push(n, n + 1, n + 2, n, n + 2, n + 3);
       }
@@ -375,12 +405,13 @@ export function carriageSigns(parent, coaches, code, destination, disposables, o
     const city = !!coach.entries;
     const deck = coach.upperWindows;
     const board = [0, 0, 1024, 164];
-    // On U38 mount a copy of the current destination at either end
+    // On U38, H1 and J1 mount the current destination at either end
     // of the saloon. The sign and the number share the exterior atlas.
-    if (['E5', 'H5'].includes(code) && coaches.length === 10 && coach.rows && !rear) {
+    if (coach.rows && (code === 'N700S' || (['E5', 'H5'].includes(code) && coaches.length === 10 && !rear))) {
       const { rows, pitch, start: front, style } = coach;
       for (const d of [-1, 1]) {
-        const x = -front - (d === 1 ? pitch * rows : 0) + d * 0.006;
+        const edge = rear ? front + rows * pitch - coach.length : -front;
+        const x = edge - (d === 1 ? pitch * rows : 0) + d * 0.006;
         for (const [offset, w, [u, v, s, t]] of [
           [0.093, 0.948, board],
           [-0.486, 0.147, tile(i)],
@@ -397,10 +428,24 @@ export function carriageSigns(parent, coaches, code, destination, disposables, o
               ((style ? 0.25 : 0) + d * (offset + (a - 0.5) * w)) * coach.width,
               3.157 + (b - 0.5) * 0.158,
             );
-            uv.push((u + 1 + a * (s - 2)) / 1024, 1 - (v + 1 + (1 - b) * (t - 2)) / 512);
+            uv.push((u + 1 + a * (s - 2)) / 1024, 1 - (v + 1 + (1 - b) * (t - 2)) / map.image.height);
           }
           faces.push(n, n + 1, n + 2, n, n + 2, n + 3);
         }
+      }
+    }
+    if (labels) {
+      for (let j = 0; j < coach.rows; j++) {
+        const center = coach.start + coach.pitch * (j + 0.922);
+        mark(
+          rear ? center - coach.length : -center,
+          3.041,
+          0.121,
+          0.075,
+          rowTile(rear ? coach.rows - 1 - j : j),
+          0,
+          1.525,
+        );
       }
     }
     if (city) {

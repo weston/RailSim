@@ -112,6 +112,8 @@ export async function showroomTest(browser, url, engine) {
             night: scene.background.getHex(),
             clipped: 0,
             tilted: false,
+            comfort: 0,
+            green: 0,
             turned: 0,
             blinds: 0,
             tables: 0,
@@ -123,6 +125,11 @@ export async function showroomTest(browser, url, engine) {
             if (o.name === 'Coupler face' && o.parent.parent.visible)
               window.frameCheck.heads.push(o.matrixWorld.elements[12]);
             if (o.name === 'Contact head') window.frameCheck.pans.push(o.matrix.elements[14]);
+            if (o.isInstancedMesh && o.instanceMatrix.array[2] > 0.19) {
+              if (o.material?.name === 'IndigoWeave') window.frameCheck.comfort += o.count;
+              if (o.material?.name === 'CocoaWeave' && o.instanceMatrix.array[2] > 0.26)
+                window.frameCheck.green += o.count;
+            }
             if (o.isInstancedMesh && o.material?.name === 'Folding table' && o.visible) {
               window.frameCheck.leaves += o.count;
               const transforms = o.instanceMatrix.array;
@@ -253,6 +260,31 @@ export async function showroomTest(browser, url, engine) {
       for (let i = 0; i < 9; i++) await new Promise(requestAnimationFrame);
     });
     assert.deepEqual(await sample(), rest, 'Idle preview drew another frame');
+    await action('front');
+    const recline = p.locator('[data-model=recline]');
+    assert.equal(await recline.getAttribute('aria-label'), 'Green Car');
+    await action('tour');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 1 of 13');
+    await fits(320, 568);
+    await action('recline');
+    await p.waitForFunction(() => window.frameCheck.comfort === 1123 && window.frameCheck.green === 200);
+    assert.equal(await recline.getAttribute('aria-label'), 'Sit up');
+    await action('blinds');
+    await p.waitForFunction(() => window.frameCheck.blinds === 550);
+    await fits(568, 320);
+    await action('blinds');
+    await action('recline');
+    await p.waitForFunction(() => !window.frameCheck.comfort && !window.frameCheck.green);
+    await action('tour');
+    await action('recline');
+    assert.match(await p.locator('.rr-caption span').textContent(), /Green Car.*8/);
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 1 of 17');
+    await action('tour');
+    await action('rear');
+    await action('tour');
+    await slider.fill('1000');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 15 of 15');
+    await p.waitForFunction(() => window.frameCheck.x < -393 && window.frameCheck.x > -395);
     await action('close');
     await closed();
     assert.deepEqual(await state(), initial);

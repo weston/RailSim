@@ -41,6 +41,18 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 |---|---|
 | ![Open E1 Max entrance with a staircase and a green service cabinet](Captures/Fleet/E1-door.jpg) | ![D51 running gear in Wheels view](Captures/Fleet/D51-wheels.jpg) |
 
+### Ride the Nozomi in two classes
+
+In **Train shop → N700S → 3D**, tap **Inside**. Drag the slider down the aisle. Look for your row number above the window, then try **Recline** and **Blinds**.
+
+| Ordinary seats · Car 1 | Green Car · Car 8 |
+|---|---|
+| ![Blue seats, three on one side and two on the other](Captures/Fleet/N700S-blue.jpg) | ![Brown reclining seats with reading lights](Captures/Fleet/N700S-green.jpg) |
+
+Tap **Outside → Green Car** to jump to car 8. Watch the cushion move as the back tilts. There are four seats per row here and the windows are wider. Tap **Sit up** to reset the seats.
+
+The 404.7 m train follows the [original J1 layout](../Art/SOURCES.md#n700s-nozomi). It has 1,123 ordinary seats and 200 Green Car seats in cars 8–10. Look for the two wheelchair spaces in the last two rows of car 11. Later trains have different seating.
+
 ### Join two trains at Morioka
 
 Open **E5 Hayabusa → 3D → Join**. The green nose opens first. The red Komachi rolls up, stops twice and eases forward until the couplers click together. Start from the **E6** for a view into the red nose. Choose the **H5** to find the purple stripe.

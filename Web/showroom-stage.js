@@ -109,6 +109,41 @@ function interiorTour(cars, body, code) {
   const restaurant = cars.findIndex((c) => c.restaurant);
   const pitch = body + 0.55;
   const suite = cars.findIndex((car) => car.recliner);
+  if (cars[0].comfort) {
+    return {
+      title: 'Inside',
+      icon: 'coach',
+      label: 'Move along the Nozomi aisle',
+      rollers: true,
+      unit: 'Row',
+      offsets: cars.map((c) => (c.style ? -0.25 : 0)),
+      motion: {
+        id: 'recline',
+        title: 'Recline',
+        back: 'Sit up',
+        icon: 'coach',
+        duration: 1.14,
+        shortcut: 'Green Car',
+        target: cars.findIndex((c) => c.style === 0),
+        everyRow: true,
+      },
+      path(car) {
+        const { offset, start, rows, pitch, span, style } = cars[car];
+        const first = car === cars.length - 1 ? start + (rows - 0.5) * pitch - span : -start - 0.5 * pitch;
+        return {
+          car,
+          count: rows,
+          title: style ? 'Inside' : 'Green Car',
+          hasMotion: true,
+          start: -offset + first + 0.425,
+          distance: -(rows - 1) * pitch,
+          eye: 2.521,
+          tilt: style ? -0.161 : -0.284,
+          yaw: Math.PI - (style ? 0 : 0.352),
+        };
+      },
+    };
+  }
   if (suite >= 0) {
     const anchors = cars[suite].seats;
     const through = !!cars[0].chair;
@@ -358,6 +393,8 @@ export function displayTrack(canvas, core, index, entry, route) {
         ? new T.HemisphereLight(0xffe6c2, 0x9b705a, 0)
         : new T.HemisphereLight(0xf6fbff, 0x958b7e, 0));
     if (ceiling) scene.add(ceiling);
+    const downlight = cars[0].comfort && new T.PointLight(0xffefd5, 0, 5, 1.75);
+    if (downlight) scene.add(downlight);
     const [origin, destination] = route.stops;
     const panel = instrumentPanel(renderer);
     trash.add(panel);
@@ -530,7 +567,7 @@ export function displayTrack(canvas, core, index, entry, route) {
     const trays = tour?.motion?.id === 'table' ? armrestTables(cars, coaches) : null;
     const signs = [];
     if (cars[0].sign) commuterSigns(coaches, series, destination, signs, cars[0].sign);
-    const updateSigns = carriageSigns(train, coaches, series, destination, signs, origin);
+    const updateSigns = carriageSigns(train, coaches, series, destination, signs, origin, true);
     for (const item of signs) trash.add(item);
     for (const obj of nodes) obj.matrixAutoUpdate = false;
     batches.finish();
@@ -542,6 +579,7 @@ export function displayTrack(canvas, core, index, entry, route) {
     const cabAt = (x) => (rearCab && x <= body - length ? rearCab : cab);
     renderer.localClippingEnabled = !!hatch;
     const eyeRail = new T.Vector3();
+    let firstFrame = true;
     let lastDistance, lastDoor, lastX, night, lastSpeed, lastRear, lastMotion, lastLift, lastBlind;
     function draw({
       x,
@@ -585,6 +623,11 @@ export function displayTrack(canvas, core, index, entry, route) {
       }
       // Bounce a little platform light into the coupling pockets.
       if (ceiling) ceiling.intensity = touring ? (dark ? 1.98 : 0.64) : join ? (dark ? 0.98 : 0.32) : 0;
+      if (downlight) {
+        downlight.position.set(x - 0.49, 3.249, -0.019);
+        downlight.intensity = touring ? (dark ? 2.41 : 1.15) : 0;
+        scene.environmentIntensity = dark ? 0.133 : touring ? 0.603 : 0.907;
+      }
       if (windows) windows.opacity = touring ? 0.266 : 0.71;
       const rear = inside && cabAt(x) === rearCab;
       if (lastSpeed !== speed || rear !== lastRear) {
@@ -615,8 +658,8 @@ export function displayTrack(canvas, core, index, entry, route) {
         renderer.shadowMap.needsUpdate = true;
       }
       if (turn.length && seatsMoved) {
-        const tables = core.turnSeats(motion);
-        for (const update of turn) update(tables);
+        const poses = cars[0].comfort ? core.comfort(motion) : core.turnSeats(motion);
+        for (const update of turn) update(poses);
         renderer.shadowMap.needsUpdate = true;
       }
       if (arms.length && lastLift !== lift) {
@@ -750,6 +793,13 @@ export function displayTrack(canvas, core, index, entry, route) {
         ? -0.076 - 0.117 * compact
         : -0.185 * compact - 0.056 * tall;
       camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+      // Submit all the train's shader programs before the first draw
+      // waits for one of them. In WebKit, linking and immediately using
+      // each program in turn can serialize the entire first frame.
+      if (firstFrame) {
+        renderer.compile(scene, camera);
+        firstFrame = false;
+      }
       renderer.render(scene, camera);
     }
     // Position the two touch targets over the actual grips. Their pivots

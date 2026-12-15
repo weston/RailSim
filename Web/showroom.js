@@ -484,7 +484,8 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         b.setAttribute('aria-label', lowered ? 'Raise blinds' : 'Lower blinds');
       } else if (id === seats?.id) {
         if (seats.shortcut && (selection !== 'tour' || !aisle.hasMotion)) {
-          if (!tour.path(stage.carAt(view.x)).hasMotion) view.x = stage.carCenter(seats.target);
+          if (seats.everyRow || !tour.path(stage.carAt(view.x)).hasMotion)
+            view.x = stage.carCenter(seats.target);
           preset('tour');
         } else {
           moved = !moved;

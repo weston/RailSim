@@ -161,6 +161,7 @@ struct Spec {
     }
     // U001 has a crew hatch behind the cab. Passengers board by the gangway.
     bool tsubame()const{return series==Series::Bullet800 && cars==6;}
+    bool supreme()const{return series==Series::N700S && cars==16;}
     bool hayabusa()const{return bodySeries()==Series::E5 && cars==10;}
     bool kodama()const{return series==Series::Jet500 && cars==8;}
     bool nozomi500()const{return series==Series::Nozomi500 && cars==16;}
@@ -191,6 +192,7 @@ struct Spec {
     // Vehicle body, excluding the 550 mm gangway gap. The longer
     // end cars carry half a gap at their inner end.
     double length(int car=0)const{
+        if(supreme())return car==0 || car==cars-1?27.075:24.45;
         if(hayabusa())return car==0 || car==cars-1?26.225:24.45;
         if(set500())return car==0 || car==cars-1?26.65:24.45;
         return type().length;

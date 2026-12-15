@@ -268,7 +268,8 @@ export async function rideSpeeds(page, engine) {
       const mini = miniSet(m);
       const kodama = m.code === '500';
       const w9 = m.code === '500W';
-      if (tsubame || mini || kodama || w9) checkSeatRange(m.code, cars);
+      const supreme = m.code === 'N700S';
+      if (tsubame || mini || kodama || w9 || supreme) checkSeatRange(m.code, cars);
       const n1 = m.code === '0';
       const hikari = m.code === '100';
       const yamanote = m.code === 'E235';
@@ -282,6 +283,7 @@ export async function rideSpeeds(page, engine) {
           !mini &&
           !kodama &&
           !w9 &&
+          !supreme &&
           !hikari &&
           !n1 &&
           new Set(cars).size > (yamanote ? 6 : shonan ? 9 : 4)) ||
@@ -406,6 +408,27 @@ export async function rideSpeeds(page, engine) {
           new Set(cars.map((c) => c.chair)).size !== 3
         )
           throw Error('Kodama car lengths, chairs or pantographs changed');
+      } else if (supreme) {
+        if (
+          m.rideCapacity !== 1323 ||
+          design.nose !== 768 ||
+          cars.map((c) => c.seats.length / 4).join(',') !==
+            '65,100,85,100,90,100,75,68,64,68,63,100,90,100,80,75' ||
+          cars.some(
+            (c, i) =>
+              c.chairs ||
+              !c.chair?.length ||
+              c.comfort ||
+              c.style !== (i >= 7 && i <= 9 ? 0 : 1) ||
+              c.singleDoors.length !== 2 ||
+              c.span !== (i === 0 || i === 15 ? 27.075 : 24.45) ||
+              c.offset === undefined,
+          ) ||
+          Math.abs(cars[15].offset + cars[15].span - 404.7) > 0.0001 ||
+          new Set(cars.map((c) => c.chair)).size !== 2 ||
+          new Set(middle.map((c) => c.windows)).size !== 8
+        )
+          throw Error('J1 seat maps, doors or end cars changed');
       } else if (w9) {
         if (
           m.speed !== 300 ||
@@ -723,7 +746,7 @@ export async function rideSpeeds(page, engine) {
       if (m.family !== 1 && !m.freight && m.code !== 'Stars') {
         const train = new Group(),
           local = [];
-        const coaches = cars.map((car) => ({ ...car, body: new Group() }));
+        const coaches = cars.map((car) => ({ ...car, length: car.span, body: new Group() }));
         const update = carriageSigns(train, coaches, m.code, 'Tokyo', local, 'Yokohama');
         if (!update || train.children.length !== 1) throw Error('Missing side boards on ' + m.code);
         const geom = train.children[0].geometry,
@@ -738,9 +761,11 @@ export async function rideSpeeds(page, engine) {
           let seen = 0;
           for (const [i, car] of coaches.entries()) {
             inv.copy(car.body.matrix).invert();
-            if (hayabusa && i < 9)
+            if ((hayabusa && i < 9) || supreme)
               for (const end of [-1, 1]) {
-                const x = -car.start - (end > 0 ? car.rows * car.pitch : 0) + end * 0.006;
+                const front =
+                  i === cars.length - 1 ? car.start + car.rows * car.pitch - car.length : -car.start;
+                const x = front - (end > 0 ? car.rows * car.pitch : 0) + end * 0.006;
                 for (let v = 0; v < 8; v++) {
                   p.fromBufferAttribute(pos, seen++).applyMatrix4(inv);
                   if (
@@ -748,7 +773,7 @@ export async function rideSpeeds(page, engine) {
                     Math.abs(p.y / car.width - (car.style ? 0.25 : 0)) > 0.5672 ||
                     Math.abs(Math.abs(p.z - 3.157) - 0.079) > 0.0002
                   )
-                    throw Error('Hayabusa destination screen left the vestibule wall');
+                    throw Error(m.code + ' destination screen left the vestibule wall');
                 }
               }
             const markers = car.entries
@@ -818,6 +843,18 @@ export async function rideSpeeds(page, engine) {
       const next = (index + 1) % models.length;
       const display = core.showModel(next);
       const expected = models[next];
+      if (expected.code === 'N700S') {
+        const tilt = core.comfort(1);
+        if (
+          tilt.length !== 64 ||
+          tilt[18] < 0.26 ||
+          tilt[50] < 0.19 ||
+          tilt[18] <= tilt[50] ||
+          display.cars.some((c) => c.comfort?.length !== 2 || !c.chair?.length) ||
+          new Set(display.cars.map((c) => c.comfort)).size !== 2
+        )
+          throw Error('J1 failed to split pans and tilting backs');
+      }
       if (['E5', 'H5'].includes(expected.code) && (display.nose !== 12 || display.rearNose !== 12))
         throw Error('Both Hayabusa cabs should match the 12 m driving geometry');
       if (['E5', 'H5'].includes(expected.code)) {
