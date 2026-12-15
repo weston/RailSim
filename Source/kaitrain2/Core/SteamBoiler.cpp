@@ -357,7 +357,7 @@ void steamBoiler(Model& m,const Spec& s){
     const double r=steamLayout(s.series).barrel,h=2.425+r*.25;
     smokebox(m,s,h,r);
     stackAndDomes(m,s,h,r);
-    for(int side:{-1,1})deflectors(m,s.series,side);
+    if(!s.yamaguchi())for(int side:{-1,1})deflectors(m,s.series,side);
     if(s.series==Series::C58)parade(m);
 }
 namespace {

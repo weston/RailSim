@@ -43,6 +43,12 @@ Mapzen. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Adminis
 
 kaitrain2 quantizes the heights, groups sea samples and estimates structure types for gameplay. Mapzen and the source agencies have no role in those estimates.
 
+## C57 1 and the 35 Series
+
+The Yamaguchi train draws on the operator’s [car-by-car seating charts and interior photographs](https://www.c571.jp/slinfo/passenger.html), JR West’s [2017 technical review](https://www.westjr.co.jp/company/action/technology/technical/pdf/40_2.pdf) and the [35-4000 series elevations and data](https://ja.wikipedia.org/wiki/JR西日本35系客車). The regular boxes use a 1.7 m pitch. Other window, door, truck and furniture locations are estimates. Compare the [observation end](https://commons.wikimedia.org/wiki/File:Orote35-4001-2017-8-1.jpg), [raised roof](https://commons.wikimedia.org/wiki/File:Suhate35-4001-2017-8-1.jpg) and [Naha coach](https://commons.wikimedia.org/wiki/File:Naha35-4001-2017-8-1.jpg).
+
+See the [2017 excursion locomotive](https://commons.wikimedia.org/wiki/File:C571_SL_Yamaguchi_20170506.jpg), [the C57 at Kyoto Railway Museum](https://commons.wikimedia.org/wiki/File:C57_1_in_Kyoto_Railway_Museum.jpg) and [C57 dimensions](https://ja.wikipedia.org/wiki/国鉄C57形蒸気機関車). The heron plates, souvenir shop goods and model railway are original designs. The scale engine is generated from the same parts as the locomotive on the line. The game includes no third-party vehicle meshes, photographs or marks from these references.
+
 ## DD51 Aichi and Taki 1000
 
 The model draws on [DD51 1801 hauling its March 2021 oil train](https://commons.wikimedia.org/wiki/File:Dd51sayonara.jpg), [the farewell headboard](https://railf.jp/news/2021/03/11/180000.html), [a side view of 1803](https://commons.wikimedia.org/wiki/File:JRF_DD51_1803_20070812.jpg) and [the DD51 history and specifications](https://ja.wikipedia.org/wiki/国鉄DD51形ディーゼル機関車). See [Hitachi’s original DD51 report](https://www.hitachihyoron.com/jp/pdf/1963/04/1963_04_09.pdf#page=3) for the arrangement of the driving and carrying axles. The hood reveals an original animation inspired by the DML61Z. The two banks, 60-degree angle, 180 mm bore and 200 mm stroke follow [the railway engine table in Heat Transfer](https://www.htsj.or.jp/wp/media/2014_04.pdf#page=29). Rod length, bearing spacing, ports, hoses, fan motion and colours are illustrative.

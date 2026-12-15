@@ -296,6 +296,9 @@ struct Spec {
     // Each coach has its own floor plan, boarding position and equipment.
     bool fittedExpress()const{return kansai() || gse() || articulated() || kintetsu() ||
                                     narita() || skyliner() || laview() || spacia() || saphir() || shiki() || mizukaze();}
+    bool yamaguchi()const{return series==Series::C57 && cars==6;}
+    // Tsuwano bound, coach 5 next to the tender and Green car 1 last.
+    int number35(int car)const{return yamaguchi() && car>=cars-5 && car<cars?cars-car:0;}
     bool takasaki()const{return series==Series::Gunma && cars==7;}
     bool mini()const{return cars==7 && (series==Series::E3 || series==Series::E6 || series==Series::E8);}
     bool eastI()const{return series==Series::E926 && cars==6;}
@@ -381,12 +384,13 @@ struct Spec {
     }
     double halfWidth()const{return aichi()?1.459:kintaro()?1.404:momotaro()?1.4435:railCargo()?1.4:kihaPair()?1.45:ginzaSet()?1.275:t101() || yate25() || osaka400()?1.4:yate70()?1.4025:nanatsu()?1.468:mizukaze()?1.45:laview()?1.4:skyliner()?1.38:narita()?1.473:seto()?1.4675:type().halfWidth;}
     // A body stops at the gangway. The LSE uses a 400 mm joint.
-    double gap()const{return hauledGoods() || railCargo()?.8:osaka400()?.7:lse()?.4:hinotori() || narita() || skyliner() || laview() || spacia() || saphir() || shiki() || mizukaze() || nanatsu() || jnrLocal() || ginzaSet() || kihaPair()?.5:.55;}
+    double gap()const{return yamaguchi()?.5:hauledGoods() || railCargo()?.8:osaka400()?.7:lse()?.4:hinotori() || narita() || skyliner() || laview() || spacia() || saphir() || shiki() || mizukaze() || nanatsu() || jnrLocal() || ginzaSet() || kihaPair()?.5:.55;}
     double length(int car=0)const{
         // Keep both extreme coupler faces in the envelope. The intermediate
         // joints split a half metre between the two adjoining bodies.
         // End bodies include the outer coupling allowance. The
         // 700 mm gaps put the trailer centres 18.7 m apart.
+        if(yamaguchi())return !car?20.03:car==cars-1?21.05:20.8;
         if(aichi())return car==0?17.6:car==cars-1?13.17:12.77;
         if(kintaro()){
             if(car<2)return car?11.7:12.1;
@@ -463,6 +467,7 @@ struct Spec {
     // The airport express has more overhang under its visor than at
     // the gangway. Work in the finished car's direction at both ends.
     double truckInset(int car,bool back)const{
+        if(number35(car))return 3.2+(back && car==cars-1?.25:0.);
         if(aichi())return !car?(back?3.03:3.43):1.7+(back && car==cars-1?.4:0.);
         if(kintaro()){
             if(car<2)return car==0 && !back?2.875:2.475;
@@ -542,6 +547,7 @@ inline Spec ridePreset(Series id){
         case Series::Spacia:train.noseCm=308;train.cars=6;break;
         case Series::E3: case Series::E6: case Series::E8: case Series::Doctor:
         case Series::Gunma:train.cars=7;break;
+        case Series::C57:train.cars=6;break;
         case Series::E926: case Series::Kamome: case Series::Bullet800:train.cars=6;break;
         default:break;
     }

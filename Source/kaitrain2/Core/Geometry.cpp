@@ -181,6 +181,18 @@ PBR material(Surface id,const Spec& spec) {
         if(id==CharcoalWeave)result.rgb=0x59595c;
         if(id==SandWeave)result.rgb=0xe7ce9d;
     }
+    if(spec.yamaguchi()){
+        if(id==Body){result.rgb=0x422f30;result.metal=.361;result.rough=.251;}
+        if(id==Stripe)result.rgb=0xd6ad63;
+        if(id==CherryWood)result.rgb=0x965029;
+        if(id==CamphorWood)result.rgb=0xb97d46;
+        if(id==PersimmonWood)result.rgb=0x6e391e;
+        if(id==Carpet)result.rgb=0x673f36;
+        if(id==MossFabric)result.rgb=0x16643e;
+        if(id==PlumWeave)result.rgb=0x7a1934;
+        if(id==IndigoWeave)result.rgb=0x14446b;
+        if(id==SandWeave)result.rgb=0xc6ac83;
+    }
     if(spec.nanatsu()){
         if(id==Paint && spec.paint==Finish::Wine){result.rgb=0x472029;result.metal=.445;result.rough=.154;}
         if(id==Body){result.rgb=0x31182a;result.metal=.366;result.rough=.187;}

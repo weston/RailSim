@@ -55,7 +55,7 @@ std::vector<Mechanism> mechanism(const Spec& s,Car role,int car){
         axle(x[2],r);axle(x[3],r);
     }else if(role!=Car::Lead || !s.locomotive() || s.series==Series::M250){
         const double r=s.eastI() && role==Car::Coach && car==2?.41:s.kintetsu()?.44:.43;
-        for(double x:axles(s,role))axle(x,r);
+        for(double x:axles(s,role,car))axle(x,r);
     }else if(s.steam()){
         auto g=steamLayout(s.series);
         for(int i=0;i<g.pilot;i++)axle(g.pilotX(i),g.pilotRadius);

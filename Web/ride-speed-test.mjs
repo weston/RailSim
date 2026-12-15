@@ -58,6 +58,7 @@ export async function rideSpeeds(page, engine) {
             ? 0.4
             : [
                   '103',
+                  'C57',
                   '201',
                   '205',
                   'KiHa40',
@@ -423,7 +424,9 @@ export async function rideSpeeds(page, engine) {
                           ? 7
                           : ['323', 'K80000', 'AE', '001', 'E261', 'Stars'].includes(m.code)
                             ? 8
-                            : ['Rapit', 'K50000', 'E259', 'N100', 'G1000', 'G1140', 'OM400'].includes(m.code)
+                            : ['Rapit', 'K50000', 'E259', 'N100', 'G1000', 'G1140', 'OM400', 'C57'].includes(
+                                  m.code,
+                                )
                               ? 6
                               : m.cars))
       )
@@ -507,6 +510,7 @@ export async function rideSpeeds(page, engine) {
           !kintaro &&
           !momotaro &&
           m.code !== 'DD51' &&
+          m.code !== 'C57' &&
           !parcel &&
           !kokuden &&
           !ginza &&
@@ -577,6 +581,7 @@ export async function rideSpeeds(page, engine) {
         !gse &&
         !articulated &&
         m.code !== 'Gunma' &&
+        m.code !== 'C57' &&
         middle.some(
           (car, i) =>
             !deck(m, i + 1) &&
@@ -1075,6 +1080,28 @@ export async function rideSpeeds(page, engine) {
           )
         )
           throw Error('Incorrect Sunrise sleeper formation, entrances or berths');
+      }
+      if (m.code === 'C57') {
+        if (
+          m.speed !== 100 ||
+          m.rideCapacity !== 245 ||
+          !cars.every((c, i) => Math.abs(c.offset - (i ? 20.53 + 21.3 * (i - 1) : 0)) < 0.00001) ||
+          cars[0].span !== 20.03 ||
+          cars.at(-1).span !== 21.05 ||
+          cars.map((c) => c.seats?.length / 4 || 0).join(',') !== '0,46,72,40,64,23' ||
+          cars
+            .slice(1)
+            .some(
+              (c, i) =>
+                c.coach35 !== 5 - i ||
+                c.chairs ||
+                c.balcony ||
+                c.singleDoors.length !== (i % 2 ? 2 : 1) ||
+                c.parts.length !== 5 + (i % 2) ||
+                !!c.aftOnly !== (i === 0),
+            )
+        )
+          throw Error('SL Yamaguchi seating, pitch or gates');
       }
       if (m.code === 'Gunma') {
         if (
@@ -2362,7 +2389,7 @@ export async function rideSpeeds(page, engine) {
         (m.code === 'Gunma'
           ? 8
           : hauled
-            ? stars
+            ? stars || m.code === 'C57'
               ? 5
               : 4
             : (articulated ? 4 : 5) + (lse ? 2 : rearPanels) + handles + Number(mini))

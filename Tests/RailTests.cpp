@@ -42,6 +42,7 @@ static void checkMesh(const Model& m){
 #include "KokiTests.h"
 #include "KintaroTests.h"
 #include "AichiTests.h"
+#include "YamaguchiTests.h"
 #include "CompanyTests.h"
 #include "SceneryTests.h"
 static void checkShortRides(){
@@ -56,7 +57,7 @@ static void checkShortRides(){
         auto s=ridePreset(Series(i));
         auto batch=preset(Series(i));
         if(s.kihaPair())assert(s.cars==batch.cars && estimate(s).capacity==192 && !valid(s));
-        else if(s.conventional() && !citySet(s) && !s.takasaki() && !ls01(s) && !s.seto() &&
+        else if(s.conventional() && !citySet(s) && !s.takasaki() && !s.yamaguchi() && !ls01(s) && !s.seto() &&
            !s.fittedExpress() && !s.nanatsu() && !s.jnrLocal() && !s.metroSet() && !s.railCargo() && !s.hauledGoods())assert(s==batch);
         else {
             assert(s.cars>=6 && s.cars<=16 && s.cars>batch.cars);
@@ -1140,6 +1141,7 @@ int main(){
     checkKoki();
     checkKintaro();
     checkAichi();
+    checkYamaguchi();
     checkInstruments();
     checkCabSightlines();
     checkCorridor();

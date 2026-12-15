@@ -22,6 +22,7 @@ import { drinksMachine, skylinerTour } from './skyliner.js';
 import { laviewTour, privacyGlass } from './laview.js';
 import { naritaTour, suitcaseService } from './narita.js';
 import { balconyView, mizukazeTour } from './mizukaze.js';
+import { stepOutside, workbench, yamaguchiTour } from './yamaguchi.js';
 import { isMizuFabric } from './mizukaze-fabric.js';
 import { ceilingFans, chuoTour, yamanoteTour, yate25Tour, tipUpSeats } from './kokuden.js';
 import { upright } from './piano.js';
@@ -133,6 +134,7 @@ function interiorTour(cars, body, code, head) {
   if ((code === 'G1000' || code === 'G1140') && cars.length === 6) return ginzaTour(cars, code === 'G1140');
   if (code === 'E926' && cars.length === 6) return inspectionDesk(cars);
   if (cars[3]?.vending) return skylinerTour(cars);
+  if (cars.at(-1)?.coach35) return yamaguchiTour(cars);
   if (cars.at(-1)?.balcony) return mizukazeTour(cars);
   if (code === '201' && cars.length === 10) return chuoTour(cars);
   if (cars[9]?.tipUp) return yate25Tour(cars);
@@ -659,15 +661,21 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
       if (s.name === 'Panel') return panel.material;
       let m;
       if (
-        ['E261', 'E001', '87', 'Stars', 'G1140'].includes(series) &&
-        ['CherryWood', 'CamphorWood'].includes(s.name)
+        (tour?.miniature && ['CherryWood', 'CamphorWood', 'PersimmonWood', 'Timber'].includes(s.name)) ||
+        (['E261', 'E001', '87', 'Stars', 'G1140'].includes(series) &&
+          ['CherryWood', 'CamphorWood'].includes(s.name))
       )
         m = veneer(s);
       else if (arrival && s.name === 'CabMist') m = arrival.material;
       else if (series === 'E001' && s.name === 'MossFabric') m = bedLinen(s);
       else if (series === '285' && tour?.rooms && ['Linen', 'Fabric', 'IvoryWeave'].includes(s.name))
         m = bedLinen(s);
-      else if (s.name.endsWith('Weave') || (series === '87' && isMizuFabric(s.name))) m = weave(s, series);
+      else if (
+        (tour?.miniature && s.name === 'MossFabric') ||
+        s.name.endsWith('Weave') ||
+        (series === '87' && isMizuFabric(s.name))
+      )
+        m = weave(s, series);
       else if (series === 'H5' && s.name !== 'Carpet' && s.name.endsWith('Carpet')) m = hokkaidoCarpet(s);
       else if ((series === '800' || series === '285') && isSeatFinish(s.name)) m = seatFinish(s);
       else if (s.name === 'Hearth' || s.name === 'FireDoor') m = stock.hearth(s);
@@ -856,6 +864,8 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
       far.name = 'Far hood';
       coaches[0].body.add(far, workLight);
     }
+    const museum =
+      tour?.miniature && workbench(cars, coaches, nodes, jacket, (parts) => shape(merge(parts)), trash);
     const glass = (coach) => coach.body.children.filter((m) => m.material?.name === 'Glass');
     const frontPanes = glass(coaches[0]);
     const backPanes = rearCab ? glass(coaches.at(-1)) : [];
@@ -925,6 +935,12 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
           downlight.position.set(room.lamp.x, room.lamp.eye, room.lamp.side);
           downlight.intensity = room.keys ? (dark ? 0.16 : 0.081) : dark ? 1.211 : 0.826;
           ceiling.intensity = dark ? 0.576 : 0.718;
+          if (room.miniature) {
+            // A small work lamp on the visitor side reaches under
+            // the shelf and catches the edges of the driving rods.
+            downlight.position.set(room.x - 0.911, 2.404, -0.219);
+            downlight.intensity = dark ? 0.876 : 0.625;
+          }
         } else {
           const premium = arrival && cars[carAt(x)].style === 0;
           downlight.position.set(x - 0.49, premium ? 3.741 : 3.249, -0.019);
@@ -1007,7 +1023,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
         batches.update();
         renderer.shadowMap.needsUpdate = true;
       }
-      const stroll = room?.deck && balconyView(motion);
+      const stroll = room?.deck && (tour.miniature ? stepOutside(motion) : balconyView(motion));
       if (balcony && balcony.matrix.elements[13] !== -(stroll?.slide ?? 0)) {
         balcony.matrix.makeTranslation(0, -(stroll?.slide ?? 0), 0);
         balcony.matrixWorldNeedsUpdate = true;
@@ -1066,6 +1082,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
         updateSigns?.();
         renderer.shadowMap.needsUpdate = true;
       }
+      if (museum && museum.update(!!room?.miniature)) renderer.shadowMap.needsUpdate = true;
       if (series === 'LSE') updateSigns?.(signPosition);
       if (yard) gantry ??= cargoYard(track, trash, length, boxes);
       if (gantry?.pose(yard, dark)) {
@@ -1442,6 +1459,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
           }
           if (benches) return benches.hit(ray) ? 'tip' : undefined;
           if (fans) return fans.hit(ray.ray) ? 'fans' : undefined;
+          if (museum && museum.hit(ray.ray)) return 'miniature';
           if (balcony) return ray.intersectObject(balcony, true).length ? 'deck' : undefined;
           if (ray.intersectObjects(beds.units, true).length) return 'beds';
         }

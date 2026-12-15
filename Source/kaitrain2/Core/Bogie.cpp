@@ -348,7 +348,7 @@ void setoDamper(Model& m,double x,double half,int side){
 // covers, speed pickups and dampers remain fixed as the axles turn.
 void truckFrame(Model& m,const Spec& s,Car role,double cx,double halfSpacing,int car){
     const auto id=s.series;
-    const bool vintage=id==Series::JNR103 || id==Series::KiHa40 || id==Series::DD51 || s.steam();
+    const bool vintage=id==Series::JNR103 || id==Series::KiHa40 || id==Series::DD51 || (s.steam() && !s.number35(car));
     const bool hauler=role==Car::Lead && s.locomotive();
     const double hub=s.yate70() && role==Car::Coach && s.localMotor(car)?.455:s.nanatsu()?(hauler?.455:.405):.43;
     const bool container=s.freight() && role!=Car::Lead && !(id==Series::M250 && role==Car::Tail);

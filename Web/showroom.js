@@ -98,7 +98,8 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
             : tour.fans
               ? action('fans', 'Fans', 'fan', 'Fans')
               : tour.balcony
-                ? action('balcony', 'Deck', 'doors', 'Deck')
+                ? action('balcony', 'Deck', 'doors', 'Deck') +
+                  (tour.miniature ? action('miniature', 'Model train', 'rail', 'Model') : '')
                 : piano
                   ? action('piano', 'Piano', 'piano', 'Piano') +
                     (tour.beds ? action('beds', 'Beds', 'bed', 'Beds') : '')
@@ -227,6 +228,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       fanRate += Math.max(-dt * 6.2, Math.min(dt * 10.5, speedTarget - fanRate));
       fanAngle = (fanAngle + fanRate * dt) % (2 * Math.PI);
       if (spinning) metres += dt * (steam ? 1.63 : 2.31);
+      if (selection === 'tour' && aisle?.stop?.miniature && moved && !reduce.matches) metres += dt * 3.482;
       if (revolving) {
         degrees += dt * 54;
         if (degrees >= 360) {
@@ -308,6 +310,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         (yard && yard.time !== yard.target) ||
         revolving ||
         spinning ||
+        (selection === 'tour' && aisle?.stop?.miniature && moved && !reduce.matches) ||
         fanRate > 0 ||
         door !== target ||
         motion !== Number(moved) ||
@@ -492,6 +495,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
           if (tour.lamps) lampsButton(touring);
           if (tour.fans) fanButton(null);
           if (tour.balcony) deckButton(null);
+          if (tour.miniature) modelButton(null, section);
           if (tour.ocean) oceanButton(null);
         }
         if (tour.panorama) {
@@ -687,8 +691,11 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
     }
     function updateCar() {
       const n = stage.carAt(view.x) + 1;
-      const location =
-        tour?.firstNumber === 0
+      const location = tour?.miniature
+        ? n <= model.rideCars - 5
+          ? 'Engine'
+          : 'Car ' + (model.rideCars - n + 1) + ' of 5'
+        : tour?.firstNumber === 0
           ? n === 1
             ? 'Engine'
             : 'Car ' + (n - 1) + ' of ' + (model.rideCars - 1)
@@ -717,6 +724,26 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       serve.setAttribute('aria-label', label);
       if (stop?.meal) serve.setAttribute('aria-pressed', moved);
       else serve.removeAttribute('aria-pressed');
+    }
+    function modelButton(stop, cutaway = false) {
+      const b = command('miniature');
+      const playing = moved && !reduce.matches;
+      const label = stop?.miniature
+        ? reduce.matches
+          ? 'Turn wheels'
+          : playing
+            ? 'Pause'
+            : 'Run'
+        : 'Model train';
+      b.hidden = !!(cutaway || stop?.deck);
+      b.innerHTML =
+        icon(stop?.miniature ? (playing ? 'pause' : 'play') : 'rail') + (stop?.miniature ? label : 'Model');
+      b.setAttribute('aria-label', label);
+      if (stop?.miniature) b.setAttribute('aria-pressed', playing);
+      else b.removeAttribute('aria-pressed');
+      const deck = command('balcony');
+      // Leave space for the crank controls while testing the pistons.
+      deck.hidden = !!(cutaway || stop?.miniature);
     }
     function deckButton(stop) {
       const target = command('balcony');
@@ -827,7 +854,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       const caption =
         (stop.sky ? tour.seasons[tour.season] : stop.title) +
         ' · Car ' +
-        (stop.car + (tour.firstNumber ?? 1));
+        (stop.number ?? stop.car + (tour.firstNumber ?? 1));
       frame.querySelector('.rr-caption span').textContent = caption;
       cursor.setAttribute('aria-valuetext', caption);
     }
@@ -855,6 +882,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
           moved = false;
           motion = 0;
           deckButton(stop);
+          if (tour.miniature) modelButton(stop);
         }
         if (piano) pianoButton(stop);
         if (tour.fans) fanButton(stop);
@@ -1050,6 +1078,16 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         notice = selectedSign;
         selectedSign++;
         invalidate();
+      } else if (id === 'miniature') {
+        if (selection === 'tour' && aisle.stop?.miniature) {
+          if (reduce.matches) metres += Math.PI * engine.radius * 0.5;
+          else moved = !moved;
+          modelButton(aisle.stop);
+          invalidate();
+        } else {
+          view.x = stage.carCenter(tour.rooms.find((r) => r.miniature).car);
+          preset('tour');
+        }
       } else if (id === 'balcony') {
         if (selection === 'tour' && aisle.stop?.deck) {
           moved = !moved;
@@ -1057,7 +1095,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
           roomCaption(moved ? { ...aisle.stop, title: 'Open deck' } : aisle.stop);
           invalidate();
         } else {
-          view.x = stage.carCenter(9);
+          view.x = stage.carCenter(tour.rooms.find((r) => r.deck).car);
           preset('tour', true);
         }
       } else if (id === 'cloth' && selection === 'tour') {
@@ -1203,6 +1241,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
           !aisle.stop?.sky &&
           !aisle.stop?.swivel &&
           !aisle.stop?.deck &&
+          !aisle.stop?.miniature &&
           !aisle.stop?.beds &&
           !aisle.stop?.tip &&
           !aisle.stop?.fan &&
@@ -1214,6 +1253,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       if (aisle.stop?.single) return sitAt(index);
       if (tour.lamps && index === 'lamps') return actionFor('lamps');
       if (tour.cloth && index === 'cloth') return actionFor('cloth');
+      if (aisle.stop?.miniature && index === 'miniature') return actionFor('miniature');
       if (aisle.stop?.deck) return actionFor('balcony');
       if (aisle.stop?.beds && index === 'beds') return actionFor('beds');
       if (aisle.stop?.tip && index === 'tip') return actionFor('tip');

@@ -1,4 +1,5 @@
 #include "Engines.h"
+#include "Yamaguchi.h"
 #include "NumberPlate.h"
 #include <algorithm>
 #include <tuple>
@@ -366,6 +367,7 @@ void steamDetails(Model& m,const Spec& s,Model& frame){
     }
     if(!winter){
         auxiliaries(m,s,r,h);
+        if(s.yamaguchi())yama::decorate(m,s,h);
         if(s.series==Series::Gunma){
             gunmaMark(m,h-.695);
             snowPlough(frame);

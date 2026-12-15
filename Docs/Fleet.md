@@ -25,6 +25,7 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 * **Door** opens the entrance. Tap again to close it. Most commuter and subway cars have four pairs of sliding doors on the platform side. The Ginza Line has three pairs. Each Shonan Green Car entrance has one sliding door. On the Chuo Rapid a pair of doors opens at the same spot.
 * On the [E233 Shonan](#two-floors-on-the-starter-train), **Inside** takes you into the selected car. **Green Car** jumps to the double-decker. Switch between **Downstairs** and **Upstairs** to see the same row on the other level.
 * On [D51 498](#open-the-blue-coach-windows) try **Inside → Open windows**. Slide to the last bay to look across the little table.
+* On [C57 1](#run-the-little-steam-engine) try **Model**. Tap the little engine in the museum car to make its wheels turn.
 * On the [Odakyu GSE](#two-views-from-the-front), try **Front row → Ladder** to see how the driver gets upstairs.
 * On the white [Odakyu VSE](#turn-the-observation-seats), try **Front row → Turn seats**. Then tap **Outside → Café** to see where the tea comes from.
 * On the orange [Odakyu LSE](#roll-the-service-sign), try **Sign → Next sign**. Can you find Enoshima?
@@ -79,6 +80,22 @@ Open **Train shop → D51 → 3D → Pistons**. Drag the slider to **0°** and t
 **Play** turns the wheels slowly. Pinch out to see the piston rings or pinch in until you can follow the rod all the way to the second driving axle. Turn the engine around to see why the two sides move a quarter turn apart. Tap **Wheels** to put the covers back on.
 
 The [cylinder dimensions](../Art/SOURCES.md#steam-motion) differ across the fleet. On a D51, C62 or C57 the piston travels 660 mm. The other four engines have a 610 mm stroke. The simulated mechanism uses a fixed setting for steam admission. The cutaway shows the moving steel parts and omits steam flow.
+
+### Run the little steam engine
+
+Open **Train shop → C57 → 3D → Model**. Tap the engine on the shelf or press **Run**. Tap again to stop. Pinch to see how the shiny rods turn the wheels. The little engine uses the same moving parts as the full-size one. With Reduce Motion, a tap turns it a quarter turn.
+
+| Car 3 · Exhibition | Car 5 · Wood saloon |
+|---|---|
+| ![Miniature steam engine on the exhibition car shelf](Captures/Fleet/C57-model.jpg) | ![Green seats and wooden dividers in the blue-ribbon train](Captures/Fleet/C57-wood.jpg) |
+
+Try **Inside** and **Next room** for ten stops across the train. The car numbers count down as you leave the engine behind. Try the single seats and the box beside the curtains in the Green Car. Pick **Deck → Step out** or touch its end door to look over the back railing. Use the moon button to see the lights at night.
+
+| Car 1 · Green Car | Car 1 · Open deck |
+|---|---|
+| ![Wine red single and paired seats](Captures/Fleet/C57-premium.jpg) | ![Track curving away under the open deck](Captures/Fleet/C57-deck.jpg) |
+
+The [SL Yamaguchi formation](../Art/SOURCES.md#c57-1-and-the-35-series) is modelled on a Tsuwano-bound trip. Its 20.28 m engine and five 21.3 m coaches carry 245 passengers. The raised roof and wider door belong to car 5, right behind the tender. Cars 4, 3 and 2 have 72, 40 and 64 places, and car 1 has 23 reserved seats plus the observation lounge. The exhibition, running model and open deck visit are shop features. The Japan game uses the C57’s 100 km/h class speed for play.
 
 ### Inside a diesel engine
 
@@ -776,7 +793,7 @@ The historical trains draw on the [Shinkansen design timeline](https://www.jttri
 | 20 | [D51 Degoichi](../Art/Fleet/D51.jpg) | 2-8-2 |
 | 21 | [C62](../Art/Fleet/C62.jpg) | 4-6-4 |
 | 22 | [C11](../Art/Fleet/C11.jpg) | 2-6-4 tank engine |
-| 23 | [C57](../Art/Fleet/C57.jpg) | 4-6-2 |
+| 23 | [C57](../Art/Fleet/C57.jpg) | 4-6-2 · [SL Yamaguchi and five 35 Series coaches](#run-the-little-steam-engine) |
 | 24 | [C58](../Art/Fleet/C58.jpg) | 2-6-2 |
 | 25 | [8620 Class](../Art/Fleet/8620.jpg) | 2-6-0 |
 | 26 | [9600 Class](../Art/Fleet/9600.jpg) | 2-8-0 |
@@ -840,7 +857,7 @@ Look along the cooling vents on the [EF210](https://kanorail.com/EF210/EF210.htm
 
 The [Seven Stars](https://railf.jp/news/2013/09/13/112000.html) locomotive has a wine-coloured body, a tapered grille, gold lamp bezels and a seven-point star. Its access doors have their own handrails and steps. The sleeping cars have different [window layouts](https://railfile.jp/kyushu/car/2013/10/77-7007.html). The [panoramic end](https://news.mynavi.jp/article/trainphoto-270/) looks into Suite 701. On Japan routes the locomotive pulls seven coaches with ten suites and room for 20 guests. The four-car test shuttle keeps its return cab.
 
-On the Japan routes, fly around the brown-coach D51 to spot its class number on the balcony railing. The last coach takes cues from the [open observation decks of SL Yamaguchi](https://www.c571.jp/slinfo/passenger.html). Seven engines share this excursion layout with different coach colours. D51 498 hauls the blue 12 Series. The formations are game interpretations. At night the browser game changes the passenger window lighting separately from the windscreen and lamp lenses.
+On the Japan routes, fly around the brown-coach D51 to spot its class number on the balcony railing. The last coach takes cues from the [open observation decks of SL Yamaguchi](https://www.c571.jp/slinfo/passenger.html). Six engines share this excursion layout with different coach colours. C57 1 has the five 35 Series cars, and D51 498 hauls the blue 12 Series. The formations are game interpretations. At night the browser game changes the passenger window lighting separately from the windscreen and lamp lenses.
 
 The [GSE](https://railf.jp/news/2020/03/05/003000.html) and [VSE](https://railf.jp/news/2023/12/11/050500.html) have two levels of glass at each end. From outside you can look into the lower lounge. The single wiper clears the raised driving window in the browser game.
 

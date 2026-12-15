@@ -324,6 +324,18 @@ export async function showroomTest(browser, url, engine) {
               if (tilt > 0.8) window.frameCheck.shellLegs += o.count;
             }
             if (o.name === 'Test platform' && o.visible) window.frameCheck.platform = o.position.x;
+            if (o.name === 'Museum locomotive' && o.visible) {
+              const pt = new Vector3(-5.14, 0, 2.075).applyMatrix4(o.matrixWorld).project(camera);
+              const box = renderer.domElement.getBoundingClientRect();
+              const model = o.children[0],
+                wheel = model.children.find((piece) => piece.isBone);
+              window.frameCheck.tinyEngine = {
+                x: box.left + 0.5 * (1 + pt.x) * box.width,
+                y: box.top + 0.5 * (1 - pt.y) * box.height,
+                pin: wheel?.matrix.elements[12],
+                scale: o.scale.x,
+              };
+            }
             if (o.name === 'Diesel pistons')
               window.frameCheck.diesel = { z: o.instanceMatrix.array[14], count: o.count };
             if (o.name === 'Far hood') window.frameCheck.far = o.visible;
@@ -1093,6 +1105,50 @@ export async function showroomTest(browser, url, engine) {
     await action('rear');
     await action('tour');
     assert.match(await p.locator('.rr-caption span').textContent(), /Premium.*8/);
+    await action('close');
+    await closed();
+    await p.setViewportSize({ width: 390, height: 844 });
+    await tap('look:C57');
+    await ready();
+    await fits(320, 568);
+    await fits(568, 320);
+    await action('pistons');
+    assert.equal(await p.locator('[data-model=miniature]').isVisible(), false);
+    await action('tour');
+    await fits(320, 568);
+    await fits(568, 320);
+    assert.match(await slider.getAttribute('aria-valuetext'), /Car 5/);
+    await p.setViewportSize({ width: 390, height: 844 });
+    await action('miniature');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Museum · Car 3');
+    await p.waitForFunction(() => !!window.frameCheck.tinyEngine);
+    await fits(390, 844);
+    const toy = (await sample()).tinyEngine;
+    assert.equal(toy.scale, 1 / 14.7);
+    assert.ok(Number.isFinite(toy.pin));
+    await p.touchscreen.tap(toy.x, toy.y);
+    await p.waitForFunction((x) => window.frameCheck.tinyEngine.pin !== x, toy.pin);
+    const pin = (await sample()).tinyEngine.pin;
+    await p.waitForTimeout(180);
+    assert.equal((await sample()).tinyEngine.pin, pin, 'Reduced motion should turn once');
+    await p.emulateMedia({ reducedMotion: 'no-preference' });
+    await action('miniature');
+    await p.waitForFunction((x) => window.frameCheck.tinyEngine.pin !== x, pin);
+    assert.equal(await p.locator('[data-model=miniature]').getAttribute('aria-label'), 'Pause');
+    await action('miniature');
+    assert.equal(await p.locator('[data-model=miniature]').getAttribute('aria-label'), 'Run');
+    await p.emulateMedia({ reducedMotion: 'reduce' });
+    await action('room');
+    await p.waitForFunction(() => !window.frameCheck.tinyEngine);
+    await action('balcony');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Observation · Car 1');
+    await action('balcony');
+    await p.waitForFunction(() => window.frameCheck.balcony?.slide === -0.849);
+    await fits(320, 568);
+    await fits(568, 320);
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Open deck · Car 1');
+    await action('room');
+    await p.waitForFunction(() => window.frameCheck.balcony.slide === 0);
     await action('close');
     await closed();
     await p.setViewportSize({ width: 390, height: 844 });

@@ -20,6 +20,7 @@
 #include "Supreme.h"
 #include "Tsubame.h"
 #include "Gunma.h"
+#include "Yamaguchi.h"
 #include "CarGlass.h"
 #include "Seto.h"
 #include "Kansai.h"
@@ -1538,6 +1539,10 @@ Model buildCar(Spec spec,Car role,CarBuild options){
         const auto gear=axles(spec,role);
         for(int j:{0,2})truckFrame(trucks?*trucks:coach,spec,role,(gear[j]+gear[j+1])*.5,bogiePitch(spec)*.5,car);
         return coach;
+    }
+    if(spec.yamaguchi()){
+        int car=role==Car::Tail?spec.cars-1:carIndex;
+        return yama::coach(spec,car,seats,trucks,doors,separateInterior);
     }
     if(spec.takasaki()){
         int car=role==Car::Tail?6:carIndex;

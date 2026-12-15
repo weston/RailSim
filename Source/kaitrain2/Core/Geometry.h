@@ -65,7 +65,7 @@ using Seating=std::vector<SeatLocation>;
 // locomotive leads in either direction. Use a brake deck or observation
 // saloon in place of the return cab and its moving gauge.
 inline bool drivingCab(const Spec& s,Car role,bool oneWay){
-    if(s.hauledGoods() || s.nanatsu())return role==Car::Lead;
+    if(s.hauledGoods() || s.nanatsu() || s.yamaguchi())return role==Car::Lead;
     return role==Car::Lead || (role==Car::Tail && (!oneWay || !s.locomotive() || s.series==Series::M250));
 }
 // Paired leaves share two transforms on a commuter car. Single sliding
@@ -87,6 +87,7 @@ inline double shellHeight(const Spec& s,Car role,int car=1){
     return grandHikariSet(s)?4.49:std::max(4.35,s.roof());
 }
 inline int doorGroups(const Spec& s,Car role,int car=1){
+    if(s.yamaguchi())return role==Car::Coach && (s.number35(car)==2 || s.number35(car)==4)?2:1;
     if(s.nanatsu())return 1;
     // The observation cars and car 7 have no passenger gates. Two
     // moving leaves share one opening on the Komorebi lounge.
@@ -129,6 +130,13 @@ inline double localEntry(const Spec& s,Car role,int i,int car=1){
 }
 // Door centres in the finished car, after turning the last cab around.
 inline double entryCenter(const Spec& s,Car role,int i,int car=1){
+    if(s.yamaguchi()){
+        if(role==Car::Lead)return s.door();
+        int n=role==Car::Tail?1:s.number35(car);
+        if(n==5)return -19.611;
+        if(n==3)return -.947;
+        return i?-19.881:-.919;
+    }
     if(s.kihaPair()){
         const double pocket=-s.length()-s.door();
         // The outer end includes 25 cm from the face to the coupler.
@@ -371,6 +379,7 @@ Model buildFixture(Fixture part);
 inline constexpr double tieSpacing=.64;
 // Distance between axle centres. Fixed and rotating parts must agree.
 inline double bogiePitch(const Spec& s,int car=0){
+    if(s.number35(car))return 2.1;
     if(s.aichi())return car?1.9:2.2;
     if(s.kintaro())return car<2?2.5:s.annaka()?1.9:2.1;
     if(s.ginzaSet())return 2.;
@@ -401,6 +410,10 @@ inline V doorPosition(const Spec& s,double fraction,int group=0,Car role=Car::Le
         return {(group?.669:-.669)*v*v*(3.-2.*v),-.098*std::min(1.,t/.096),0};
     }
     if(s.hauledGoods() || s.railCargo())return {s.door()-.796*t,.112*std::min(t*7.,1.),0.};
+    if(s.yamaguchi() && role!=Car::Lead){
+        const bool wide=role==Car::Coach && s.number35(car)==5;
+        return {(group || wide?1.:-1.)*(wide?1.087:.876)*t*t*(3.-2.*t),0,0};
+    }
     if(s.locomotive() && (!s.nanatsu() || role==Car::Lead))return {s.door()-1.33*t,.103*std::min(t*7.,1.),0};
     // Unseat a flush single door before sliding it outside the fluted
     // body. The control trailer opens toward its saloon too.
