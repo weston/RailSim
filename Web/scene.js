@@ -480,9 +480,12 @@ export async function createScene(canvas, core, catalog, progress, initial) {
     // On later tickets the initial preload has already run. A passing
     // train can be outside the fog for several cells, so compile its paint
     // now and let the usual opening frames prepare the uniform locations.
+    let linking;
     if (scenicService) {
       const first = renderer.info.programs.length;
-      renderer.compile(group, camera, scene);
+      linking = renderer.compileAsync(group, camera, scene).then(() => {
+        linking = null;
+      });
       warming.push(...renderer.info.programs.slice(first));
     }
     return {
@@ -555,15 +558,21 @@ export async function createScene(canvas, core, catalog, progress, initial) {
         steam?.(time, frames, shift);
       },
       dispose() {
-        chairsLOD?.dispose();
-        batches.dispose();
         root.remove(group);
         const buffers = new Set();
         group.traverse((node) => {
           if (node.isMesh) buffers.add(node.geometry);
         });
         for (const buffer of buffers) buffer.dispose();
-        for (const mat of local) mat.dispose();
+        // A quick exit can remove a passing train before its paint finishes
+        // linking. Chromium still queries the programs until that completes.
+        function freePaint() {
+          chairsLOD?.dispose();
+          batches.dispose();
+          for (const mat of local) mat.dispose();
+        }
+        if (linking) linking.then(freePaint);
+        else freePaint();
       },
     };
   }

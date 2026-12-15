@@ -248,6 +248,8 @@ The same check caught a flash across Lake Hamana on the longer Tokyo → Nagoya 
 
 The [coach renderer](../Web/coach.js) reuses the fixed paint finishes of the passing services. The game releases their geometry when the ride ends. The streaming test boards Tokyo → Yokohama three times, alternating with the Chiba line. On the final two visits it checks that the paint shaders have the same IDs and the same number of materials using them.
 
+A quick exit can unload the passing train while Chromium is still linking its shaders. The train leaves the scene and releases its geometry immediately. The game waits for Three.js to finish linking before it releases the local materials. The [quick exit test](../Web/route-release-checks.mjs) delays the completion signal, leaves each of the 14 affected lines in both directions and checks that the browser frees the programs safely. It compares the number of live programs and buffers after each pass.
+
 ## How to check that the mountains stay put
 
 The [horizon test](../Web/route-horizon-checks.mjs) reads the sky and terrain before the local railway draws over them. A camera remains twelve metres high at the midpoint of the ticket while the train moves from near departure to an open stretch near halfway and then to the approach at the far end. The camera and the track share the same change of coordinates every 160 metres. The distant landscape should stay still throughout. Moving the camera sideways by 160 metres must change the view.
@@ -276,6 +278,7 @@ Scripts/web.sh build
 Scripts/web.sh test-rides
 source BuildLocal/emsdk/emsdk_env.sh
 export PLAYWRIGHT_BROWSERS_PATH="$PWD/BuildLocal/playwright"
+BROWSER=webkit DEVICE=phone node Web/route-release-checks.mjs
 REPORT=BuildLocal/arrivals.json node Web/route-arrival-checks.mjs
 CHECKOUT="$BEFORE_BUILD/../.." REPORT=BuildLocal/arrivals-main.json node Web/route-arrival-checks.mjs
 SINGLE_STEP=1 ROUTES=0,1,3,4,10,12,24,28,32,37,38,41,43,50 TRAINS=E233,E5,C11,EF210,N700S node Web/route-arrival-checks.mjs

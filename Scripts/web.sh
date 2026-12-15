@@ -70,7 +70,11 @@ case "$mode" in
     test-offline) node Web/package.mjs && node Web/offline-test.mjs ;;
     build) echo "Browser files in $out" ;;
     test) node Web/test.mjs ;;
-    test-rides) node Web/route-checks.mjs && node Web/journeys-test.mjs ;;
+    test-rides)
+        node Web/route-checks.mjs
+        node Web/route-release-checks.mjs
+        node Web/journeys-test.mjs
+        ;;
     profile) if [[ "${VIEW:-}" == rides ]]; then node Web/ride-profile.mjs; else node Web/profile.mjs; fi ;;
     test-mobile) node Web/mobile-test.mjs ;;
     test-pwa) node Web/pwa-test.mjs ;;
