@@ -282,6 +282,33 @@ const ridges = [
   ], 'Narai'),
 ];
 
+// The five short rides on the 59-train builds. Show the whole window
+// and the instruments so a pillar or a steam boiler stays in view.
+const fiveLines = [
+  [1, 'E233', 1280, [51.6, 53.7, 'Two trains over the Tama'], [16, 46, 'The wheel beside the water']],
+  [3, '103', 1600, [64, 84.5, 'The suspended monorail'], [44, 53, 'The canal beside the cranes']],
+  [4, 'E001', 2240, [61, 80, 'The cellar above the vines'], [37, 29, 'The old and new tunnel mouths']],
+  [41, '285', 2400, [41, 57, 'Iwakuro and Nabeshima'], [45, 64, 'From the lighthouse to the village']],
+  [50, 'C11', 2560, [38, 62, 'Cranes on the Senmo Line'], [27.1, 30, 'Following the river through the marsh']],
+];
+const fiveTrains = [false, true].flatMap((reverse) =>
+  [1, 3].map((view) => {
+    const camera = view === 1 ? 'Driver' : 'Outside';
+    return {
+      name: (reverse ? 'Returning-' : 'Outbound-') + camera,
+      title: (reverse ? 'Coming back' : 'Five short rides') + ' · ' + camera,
+      train: 'Five trains',
+      view,
+      sky: 0,
+      reverse,
+      rows: fiveLines.map(([id, train, metres, out, back]) => {
+        const [cab, outside, label] = reverse ? back : out;
+        return [id, cab, outside, train + ' · ' + label, reverse, { train, metres }];
+      }),
+    };
+  }),
+);
+
 let sheets = chuoOnly ? chuo : standard;
 if (process.env.FLEET === '1') sheets = [...chuo, ...sleeper];
 if (process.env.OBSERVATION === '1') sheets = raised;
@@ -290,16 +317,17 @@ if (process.env.STEAM === '1') sheets = steam;
 if (process.env.FIELDS === '1') sheets = fields;
 if (process.env.BAYS === '1') sheets = bays;
 if (process.env.RIDGES === '1') sheets = ridges;
+if (process.env.FIVE_TRAINS === '1') sheets = fiveTrains;
 const file = (sheet, side, index) => FRAMES + '/' + sheet.name + '-' + index + '-' + side + '.jpg';
 await matchedRides(
   sheets.flatMap((sheet) =>
-    sheet.rows.map(([id, cab, outside, , reverse = sheet.reverse], i) => ({
+    sheet.rows.map(([id, cab, outside, , reverse = sheet.reverse, ticket = sheet], i) => ({
       id,
       view: sheet.view,
       sky: sheet.sky,
       reverse: !!reverse,
-      train: sheet.train,
-      metres: sheet.metres,
+      train: ticket.train,
+      metres: ticket.metres,
       percent: sheet.view === 1 ? cab : outside,
       file: (side) => file(sheet, side, i),
     })),
@@ -339,6 +367,7 @@ try {
       cards,
       train: sheet.train === 'Chuo' ? 'E233-0 Chuo Rapid' : sheet.train ?? 'E233',
       title: sheet.title,
+      wholeFrame: sheets === fiveTrains,
       wideCab: (sheets === fields || sheets === ridges) && sheet.train === 'E233',
       view: sheet.view,
       light: sheet.sky === 2 ? 'Night' : 'Day',

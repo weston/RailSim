@@ -1,6 +1,6 @@
 # A view from every cab
 
-[Cab views by train and direction](TrackSightlines.csv) · [Five from Driver](Captures/Track/Driver.webp) · [Five from Outside](Captures/Track/Outside.webp) · [How the track works and source photographs](TrackScenery.md) · [Original 51-line comparison](RouteScenery.md#driver-and-outside-checklist)
+[Cab views by train and direction](TrackSightlines.csv) · [Five round trips](#five-short-rides-with-the-instruments-in-view) · [Five from Driver](Captures/Track/Driver.webp) · [Five from Outside](Captures/Track/Outside.webp) · [How the track works and source photographs](TrackScenery.md) · [Original 51-line comparison](RouteScenery.md#driver-and-outside-checklist)
 
 Try the two rides from Takamatsu. Both pass a railcar turning at Tadotsu. One stays on the coast and meets a freight train at the paper mill. The other loses its wires and winds into the gorge below the vine bridge.
 
@@ -132,13 +132,28 @@ The next **24 pairs** use [main at 7c6c745](https://github.com/weston/kaitrain2/
 
 ### Through the passes of central Japan
 
-The next **36 pairs** bring the total to **840 comparisons with main**. The same E233 makes a short round trip on [main at 7c6c745](https://github.com/weston/kaitrain2/commit/7c6c745aa99875e8059742c0cabdc5e0914382f4) and [scenery at 3041c8b](https://github.com/weston/kaitrain2/commit/3041c8b6f76f32e03f7dde703846b18950a827df). These sheets keep both the left window and front windscreen in the picture. [The extra cab checks](TrackScenery.md#what-fits-through-the-window) follow the moving vehicles and the timber arch.
+In these **36 pairs** the same E233 makes a short round trip on [main at 7c6c745](https://github.com/weston/kaitrain2/commit/7c6c745aa99875e8059742c0cabdc5e0914382f4) and [scenery at 3041c8b](https://github.com/weston/kaitrain2/commit/3041c8b6f76f32e03f7dde703846b18950a827df). These sheets keep both the left window and front windscreen in the picture. [The extra cab checks](TrackScenery.md#what-fits-through-the-window) follow the moving vehicles and the timber arch.
 
 | Ride | Where to look | Before and after |
 | --- | --- | --- |
 | Takasaki → Nagano | A little trolley climbs in front of two brick halls. The red arches span the tracks ahead. | [Driver](Captures/Track/Maruyama-Driver.webp) · [Outside](Captures/Track/Maruyama-Outside.webp) |
 | Nagano → Toyama | The highway bows out over the sea between two tunnels. Watch for a blue coach, an orange coach and a tanker. | [Driver](Captures/Track/Oyashirazu-Driver.webp) · [Outside](Captures/Track/Oyashirazu-Outside.webp) |
 | Matsumoto → Nagoya | The railway swings past the post town. A wooden arch appears on the left. On the way back look for it through the mouth of the tunnel. | [Driver](Captures/Track/Narai-Driver.webp) · [Outside](Captures/Track/Narai-Outside.webp) |
+
+### Five short rides with the instruments in view
+
+These **20 pairs** bring the total to **860 comparisons with main**. Each row follows one train out and back in daylight on [main at 0fd075b](https://github.com/weston/kaitrain2/commit/0fd075b57fef742e9032f760e72ce8fa5cd0d5cb) and [scenery at aefafff](https://github.com/weston/kaitrain2/commit/aefafffeb6a414033b5c846edc9a60c1df7ef9f9). Both builds have the same 59 trains and the first round of scenery. The HUD is off. The pictures keep the entire game frame, including the cab instruments. Each percentage counts from the station where the train started.
+
+| Trip | Driver | Outside |
+| --- | --- | --- |
+| Out | [Five windscreens](Captures/Track/Outbound-Driver.webp) | [Five trains](Captures/Track/Outbound-Outside.webp) |
+| Back | [The return from the cab](Captures/Track/Returning-Driver.webp) | [The view looking back](Captures/Track/Returning-Outside.webp) |
+
+- On the E233 from Tokyo, meet the other train over the Tama. Returning from Yokohama, look for the wheel ahead on the right.
+- On the green 103, find the blue train hanging from the beam. The canal and stacked containers trade sides on the way back from Chiba.
+- In the E001, watch the vines sweep past the brick cellar. On the way back from Kofu, compare the concrete tunnel ahead in Driver with the old brick entrance on the left in Outside.
+- On the 285 from Okayama, look down on the roofs at Iwakuro. Watch the white lighthouse on Nabeshima pass the right window coming back from Takamatsu.
+- On the C11 from Kushiro, look just left of the chimney for the flying cranes. In Outside, find the ones standing on the snowy riverbank.
 
 ### Comparing revisions
 

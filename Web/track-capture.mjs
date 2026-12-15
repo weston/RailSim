@@ -34,9 +34,9 @@ export async function matchedRides(tickets) {
 
 // Run in the browser. Both the paused views and the moving sequences
 // use the same crop of each train’s windscreen.
-export async function comparisonSheet({ cards, title, view, light, train, wideCab }) {
+export async function comparisonSheet({ cards, title, view, light, train, wideCab, wholeFrame }) {
   const c = document.createElement('canvas');
-  const cab = view === 1;
+  const cab = view === 1 && !wholeFrame;
   // The three raised cabs have a wider view over the front lounge.
   // Centre the crop on each train's own glass. Use the same rectangle
   // on both builds, including every frame of a rolling approach.

@@ -524,6 +524,12 @@ To reproduce the six track diagrams, build [0fd075b](https://github.com/weston/k
 BEFORE_BUILD="$MAIN_103" BUILD="$SCENERY_103" OUT=Docs/Captures/Track node Web/route-traces.mjs
 ```
 
+For the [five round trips with the instruments in view](TrackChecklist.md#five-short-rides-with-the-instruments-in-view), use the same builds. The capture checks the length of each short ticket and the train’s position on both builds. Each pair uses the same weather, camera and distance from departure. The camera stays in its usual place. The game is paused for each photograph.
+
+```sh
+FIVE_TRAINS=1 BEFORE_BUILD="$MAIN_103" AFTER_BUILD="$SCENERY_103" node Web/track-review.mjs
+```
+
 To reproduce the [earlier Chuo sheets](https://github.com/weston/kaitrain2/blob/2e8dd835d20de1fc95b93f0e8009594837771964/Docs/TrackChecklist.md#reading-the-sheets) on the 55-train pair, set `CHUO=1` in place of `FLEET=1` and use the two staged Web directories from [Changing trains between rides](#changing-trains-between-rides).
 
 For the [five-train cab guide](https://github.com/weston/kaitrain2/blob/110ed664cfb83678a3071c6a91c1818b0c03cef2/Docs/TrackSightlines.csv) on the earlier build, omit `Chuo`, `GSE`, `VSE` and `LSE` from both train lists above. For the [six-train measurements](https://github.com/weston/kaitrain2/blob/9e687cccdb4942b24621f1e2ef95e577f8b22d10/Docs/TrackSightlines.csv), omit `GSE`, `VSE` and `LSE` and use the [build with the revised station signs](https://github.com/weston/kaitrain2/commit/c434f047e30958c2fb4e0869b52fad4569b31d48). For the [eight-train guide](https://github.com/weston/kaitrain2/blob/acf0c26f784c8bbc7b6bc770d95a10fcbcec8fdf/Docs/TrackSightlines.csv), omit `LSE` and use [the build with the GSE and VSE](https://github.com/weston/kaitrain2/commit/98f7e5cdb49ff092a43632754cd2394fe3ed9de9).
