@@ -2434,17 +2434,17 @@
   }
 }
 @media (max-width: 456px), (max-height: 510px) and (max-width: 610px) {
-  #rr-exhibit .rr-tours:is(:has([data-model='level']):has([data-model='turn']), :has([data-model='locker']), :has([data-model='panorama']), :has([data-model='room']):has(:is([data-model='cafe'], [data-model='sky'], [data-model='ocean']))) {
+  #rr-exhibit .rr-tours:is(:has([data-model='level']):has([data-model='turn']), :has([data-model='locker']), :has([data-model='panorama']), :has([data-model='room']):has(:is([data-model='cafe'], [data-model='sky'], [data-model='ocean'], [data-model='piano']))) {
     gap: 4px;
   }
-  #rr-exhibit .rr-tours:is(:has([data-model='level']):has([data-model='turn']), :has([data-model='locker']), :has([data-model='panorama']), :has([data-model='room']):has(:is([data-model='cafe'], [data-model='sky'], [data-model='ocean']))) button {
+  #rr-exhibit .rr-tours:is(:has([data-model='level']):has([data-model='turn']), :has([data-model='locker']), :has([data-model='panorama']), :has([data-model='room']):has(:is([data-model='cafe'], [data-model='sky'], [data-model='ocean'], [data-model='piano']))) button {
     padding: 0 7px;
     font-size: 14px;
     gap: 4px;
   }
 }
 @media (max-width: 374px), (max-height: 510px) and (max-width: 580px) {
-  #rr-exhibit .rr-tours:is(:has([data-model='level']):has([data-model='turn']), :has([data-model='locker']), :has([data-model='panorama']), :has([data-model='room']):has(:is([data-model='cafe'], [data-model='sky'], [data-model='ocean']))) :is([data-model='tour'], [data-model='level'], [data-model='special'], [data-model='panorama'], [data-model='room']) svg {
+  #rr-exhibit .rr-tours:is(:has([data-model='level']):has([data-model='turn']), :has([data-model='locker']), :has([data-model='panorama']), :has([data-model='room']):has(:is([data-model='cafe'], [data-model='sky'], [data-model='ocean'], [data-model='piano']))) :is([data-model='tour'], [data-model='level'], [data-model='special'], [data-model='panorama'], [data-model='room']) svg {
     display: none;
   }
 }

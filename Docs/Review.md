@@ -2,6 +2,12 @@
 
 ## Fleet and 3D viewer · December 2026
 
+### Shiki-shima lounge
+
+The 3D room tour draws a half-resolution estimate of contact shadows from the depth buffer, then filters the result against the full-resolution edges. It only allocates those targets on entering a room. The route renderer and the outside view skip the effect.
+
+I compared the lounge with the shadow pass on, off, off and on again on an M4 Mac. Each run rotated the camera in alternating directions for 16 warm-up frames, then measured 74 animation frame intervals. The phone layout was 390 × 844 with a 748 × 1520 drawing buffer. Chromium returned a median and 90th percentile of 16.7 ms in all four runs. WebKit returned a median of 17 ms with a 90th percentile of 20 ms with the effect, 18–19 ms without. These timings cover short, warmed-up turns on the Mac. They do not measure physical iPhone graphics, initial shader compilation or performance during a ride.
+
 ### Steam motion and model switches
 
 I compared the renderer at `8736d68` with rigid batching of the 20 moving links on the same steam meshes. The test ran `DEVICE=phone TRAINS=D51,C11,C62,8620 FRAMES=90 REPEATS=2 node Web/fleet-profile.mjs` on an M4 Mac, at 390 × 844. Both browsers drew the same triangle counts before and after.

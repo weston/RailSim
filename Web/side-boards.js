@@ -272,6 +272,7 @@ function atlas(code, destination, cars, origin, rowLabels) {
   }
   // Small painted equipment identity below the window line.
   const rosters = {
+    E001: Array.from({ length: 10 }, (_, i) => 'E001-' + (i + 1)),
     E261: [
       'クロ E260-1',
       'モロ E260-101',
@@ -588,7 +589,11 @@ export function carriageSigns(parent, coaches, code, destination, disposables, o
       if (i === 0 || i === 2 || i === 4) mark(1.022 - coach.length, 2.661, 1.332, 0.598, [7, 648, 475, 194]);
       if (i === 2 || i === 3) mark(-1.517, 2.61, 1.92, 0.776, [514, 646, 504, 200]);
     }
-    if (sleeper) {
+    if (code === 'E001' && coaches.length === 10) {
+      // The observation and split-level cars have no passenger entrance.
+      mark(i === 0 ? -20.717 : -0.335, 2.881, 0.163, 0.163, tile(i));
+      if (i === 0 || rear) mark(i ? -0.892 : -20.223, 2.146, 0.647, 0.121, board);
+    } else if (sleeper) {
       // Flat vestibule, clear of the upper berth and of the open leaf.
       mark(i === 0 ? 0.732 - coach.length : -0.732, 2.743, 0.898, 0.179, board);
       mark(first + (i === 0 ? -1 : 1) * (i === 1 ? 0.677 : 0.576), 2.688, 0.181, 0.181, tile(i));
@@ -688,31 +693,35 @@ export function carriageSigns(parent, coaches, code, destination, disposables, o
     }
     const width = code === '923' && coaches.length === 7 ? 64 : 126;
     const xPlate =
-      (code === 'N100' && coaches.length === 6) || (code === 'E261' && coaches.length === 8)
-        ? -0.5 * coach.length
-        : code === '001' && coaches.length === 8
-          ? i
-            ? -1.048
-            : 1.106 - coach.length
-          : code === 'AE' && coaches.length === 8
-            ? first - 1.204
-            : code === 'E259' && coaches.length === 6
-              ? -coach.length * 0.5
-              : code === 'K80000' && coaches.length === 8
-                ? i === 0
-                  ? 1.07 - coach.length
-                  : -1.07
-                : code === 'K50000' && coaches.length === 6
-                  ? [-20.383, -1.029, -3.679, -19.084, -18.958, -0.946][i]
-                  : sleeper
-                    ? i === 0
-                      ? 1.007 - coach.length
-                      : -1.007
-                    : (shonan || code === 'Chuo') && deck
-                      ? first + 1.449
-                      : deck
-                        ? first
-                        : first - sign * (city ? 1.143 : 2.31);
+      code === 'E001' && coaches.length === 10
+        ? i === 0
+          ? -20.676
+          : -0.335
+        : (code === 'N100' && coaches.length === 6) || (code === 'E261' && coaches.length === 8)
+          ? -0.5 * coach.length
+          : code === '001' && coaches.length === 8
+            ? i
+              ? -1.048
+              : 1.106 - coach.length
+            : code === 'AE' && coaches.length === 8
+              ? first - 1.204
+              : code === 'E259' && coaches.length === 6
+                ? -coach.length * 0.5
+                : code === 'K80000' && coaches.length === 8
+                  ? i === 0
+                    ? 1.07 - coach.length
+                    : -1.07
+                  : code === 'K50000' && coaches.length === 6
+                    ? [-20.383, -1.029, -3.679, -19.084, -18.958, -0.946][i]
+                    : sleeper
+                      ? i === 0
+                        ? 1.007 - coach.length
+                        : -1.007
+                      : (shonan || code === 'Chuo') && deck
+                        ? first + 1.449
+                        : deck
+                          ? first
+                          : first - sign * (city ? 1.143 : 2.31);
     // S51 has engraved formation numbers in the car's own wall.
     if (code !== 'E926' || coaches.length !== 6)
       mark(xPlate, sleeper ? 1.442 : deck ? 1.149 : 1.338, width * 0.00358, 0.121, [

@@ -32,6 +32,7 @@ static void checkMesh(const Model& m){
 #include "LaviewTests.h"
 #include "SpaciaTests.h"
 #include "SaphirTests.h"
+#include "ShikiTests.h"
 #include "CompanyTests.h"
 #include "SceneryTests.h"
 static void checkShortRides(){
@@ -53,6 +54,7 @@ static void checkShortRides(){
             else if(s.hinotori())assert(estimate(s).capacity==327);
             else if(s.narita())assert(estimate(s).capacity==290);
             else if(s.skyliner())assert(estimate(s).capacity==398);
+            else if(s.shiki())assert(estimate(s).capacity==34);
             else if(s.saphir())assert(estimate(s).capacity==164);
             else if(s.spacia())assert(estimate(s).capacity==212);
             else if(s.laview())assert(estimate(s).capacity==422);
@@ -1103,6 +1105,7 @@ int main(){
     checkLaview();
     checkSpacia();
     checkSaphir();
+    checkShiki();
     checkInstruments();
     checkCabSightlines();
     checkCorridor();

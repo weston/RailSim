@@ -1836,6 +1836,7 @@ static void checkRoofGear(){
             if(s.narita())assert(live==std::set<int>({3,5}));
             if(s.skyliner())assert(live==std::set<int>({2,4,6,8}));
             if(s.laview())assert(live==std::set<int>({2,4,6}));
+            if(s.shiki())assert(live==std::set<int>({2,3,8,9}));
             if(s.saphir())assert(live==std::set<int>({3,5,7}));
             if(s.spacia())assert(live==std::set<int>({3,5}));
             if(s.gse())assert(live==std::set<int>({2,4,6}));

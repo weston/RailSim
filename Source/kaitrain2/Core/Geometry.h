@@ -85,6 +85,9 @@ inline double shellHeight(const Spec& s,Car role,int car=1){
     return grandHikariSet(s)?4.49:std::max(4.35,s.roof());
 }
 inline int doorGroups(const Spec& s,Car role,int car=1){
+    // The observation cars and car 7 have no passenger gates. Two
+    // moving leaves share one opening on the Komorebi lounge.
+    if(s.shiki())return role!=Car::Coach || car==6?0:car==4?2:1;
     if(s.eastI())return 1;
     if(s.narita())return role==Car::Tail?1:2;
     if(s.seto() || s.fittedExpress())return 1;
@@ -109,6 +112,10 @@ inline double localEntry(const Spec& s,Car role,int i,int car=1){
 }
 // Door centres in the finished car, after turning the last cab around.
 inline double entryCenter(const Spec& s,Car role,int i,int car=1){
+    if(s.shiki()){
+        if(role!=Car::Coach)return role==Car::Lead?s.door():-s.length()-s.door();
+        return car==4?-8.42:aftOnly(s,car)?-19.612:-1.188;
+    }
     if(s.saphir()){
         if(role==Car::Lead)return s.door();
         if(role==Car::Tail)return -2.543;
@@ -334,7 +341,7 @@ inline constexpr double tieSpacing=.64;
 inline double bogiePitch(const Spec& s){
     if(s.articulated() || s.kintetsu())return 2.2;
     if(!s.conventional())return 2.5;
-    if(s.commuter() || s.freight() || s.gse() || s.narita() || s.skyliner() || s.laview() || s.spacia() || s.saphir())return 2.1;
+    if(s.commuter() || s.freight() || s.gse() || s.narita() || s.skyliner() || s.laview() || s.spacia() || s.saphir() || s.shiki())return 2.1;
     return 2.3;
 }
 inline std::array<double,4> axles(const Spec& s,Car role=Car::Lead){
@@ -370,6 +377,11 @@ inline V doorPosition(const Spec& s,double fraction,int group=0,Car role=Car::Le
     if(s.hinotori())return {direction*.926*v*v*(3.-2.*v),-.099*lift*lift*(3.-2.*lift),0};
     if(s.narita())return {direction*.958*v*v*(3.-2.*v),-.101*lift*lift*(3.-2.*lift),0};
     if(s.skyliner())return {direction*1.032*v*v*(3.-2.*v),-.104*lift*lift*(3.-2.*lift),0};
+    if(s.shiki()){
+        if(!doorGroups(s,role,car))return {};
+        const double slide=car==4?(group==0?.953:-.953):aftOnly(s,car)?1.106:-1.106;
+        return {slide*v*v*(3.-2.*v),.136*lift*lift*(3.-2.*lift),0};
+    }
     if(s.saphir()){
         const double slide=(role==Car::Tail || (role==Car::Coach && (car==3 || car==4)))?-1.046:1.046;
         return {slide*v*v*(3.-2.*v),-.109*lift*lift*(3.-2.*lift),0};

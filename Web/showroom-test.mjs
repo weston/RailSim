@@ -98,7 +98,7 @@ export async function showroomTest(browser, url, engine) {
       assert.ok(!seen.has(module), module);
     const initial = await state();
     await p.evaluate(async () => {
-      const { Scene } = await import('three');
+      const { Scene, Vector3, Matrix4 } = await import('three');
       const render = Scene.prototype.onAfterRender;
       Scene.prototype.onAfterRender = function (renderer, scene, camera, ...args) {
         const result = render.call(this, renderer, scene, camera, ...args);
@@ -135,6 +135,28 @@ export async function showroomTest(browser, url, engine) {
             lidsOpen: 0,
           };
           scene.traverse((o) => {
+            if (o.name === 'Black keys' || o.name === 'White keys') {
+              const points = (window.frameCheck.keys ??= []);
+              const rect = renderer.domElement.getBoundingClientRect();
+              const transform = new Matrix4();
+              for (const [i, key] of o.userData.notes.entries()) {
+                o.getMatrixAt(i, transform);
+                const black = o.name === 'Black keys';
+                const pt = new Vector3(black ? 0 : 0.048, black ? 0.008 : 0.012, 0)
+                  .applyMatrix4(transform)
+                  .applyMatrix4(o.matrixWorld)
+                  .project(camera);
+                points[key] = {
+                  x: rect.left + 0.5 * rect.width * (1 + pt.x),
+                  y: rect.top + 0.5 * rect.height * (1 - pt.y),
+                  h: transform.elements[13],
+                  active: o.instanceColor.getY(i) !== 1,
+                };
+              }
+              if (!window.notes) window.notes = [];
+              for (let i = 0; i < points.length; i++)
+                if (points[i]?.active && !window.notes.includes(i)) window.notes.push(i);
+            }
             if (
               o.visible &&
               o.parent?.visible &&
@@ -936,6 +958,64 @@ export async function showroomTest(browser, url, engine) {
     assert.match(await p.locator('.rr-caption span').textContent(), /Premium.*8/);
     await action('close');
     await closed();
+    await p.setViewportSize({ width: 390, height: 844 });
+    await tap('look:E001');
+    await ready();
+    await action('door');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 5 of 10');
+    await action('tour');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Komorebi · Car 5');
+    await action('piano');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Piano · Car 5');
+    await fits(390, 844);
+    // Both the lounge and the keyboard can have the window texture
+    // already. Wait for the player to be sitting at the keys before
+    // tapping positions projected from the camera.
+    await p.waitForFunction(() => {
+      const { windowView, keys } = window.frameCheck;
+      return windowView === 'sengan.jpg' && keys?.[51].x - keys?.[39].x > innerWidth / 2;
+    });
+    const keys = (await sample()).keys;
+    assert.equal(keys.length, 88);
+    for (const i of [39, 40, 51]) {
+      const key = keys[i];
+      await p.touchscreen.tap(key.x, key.y);
+      await p.waitForFunction((n) => window.notes.includes(n), i);
+    }
+    await p.waitForFunction(() => window.frameCheck.keys.every((k) => !k.active));
+    assert.deepEqual((await sample()).keys, keys);
+    await p.keyboard.press('g');
+    await p.waitForFunction(() => window.notes.includes(46));
+    await fits(320, 568);
+    await action('piano');
+    assert.equal(await p.locator('[data-model=piano]').getAttribute('aria-pressed'), 'true');
+    await p.waitForFunction(() => window.notes.includes(43));
+    await action('piano');
+    await fits(568, 320);
+    await action('piano');
+    await action('room');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Dining · Car 6');
+    assert.equal(await p.locator('[data-model=piano]').getAttribute('aria-label'), 'Piano');
+    await action('light');
+    await p.waitForFunction(
+      () =>
+        window.frameCheck.windowView === 'sengan-moon.jpg' && window.frameCheck.keys.every((k) => !k.active),
+    );
+    for (const title of [
+      'Window table · Car 6',
+      'Deluxe · Car 7',
+      'Upstairs · Car 7',
+      'Downstairs · Car 7',
+      'Cypress bath · Car 7',
+    ]) {
+      await action('room');
+      assert.equal(await slider.getAttribute('aria-valuetext'), title);
+    }
+    await action('door');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 5 of 10');
+    await action('close');
+    await closed();
+    assert.deepEqual(await state(), initial);
     await p.setViewportSize({ width: 390, height: 844 });
     await tap('look:E261');
     await ready();

@@ -1,3 +1,4 @@
+import { musicBox } from './piano.js';
 import { cameraInput } from './lens.js';
 import { roll } from './headboard.js';
 import { displayTrack } from './showroom-stage.js';
@@ -39,10 +40,11 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
   const canvas = frame.querySelector('canvas'),
     cursor = frame.querySelector('input');
   const command = (id) => frame.querySelector('[data-model="' + id + '"]');
-  let stage, request, observer;
+  let stage, request, observer, piano;
   function close() {
     cancelAnimationFrame(request);
     observer?.disconnect();
+    piano?.stop();
     stage?.discard();
     frame.remove();
   }
@@ -51,6 +53,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
     const { length, body, nose, steam, tour, engine } = stage;
     const { arms } = stage;
     const seats = tour?.motion;
+    if (stage.keyboard) piano = musicBox(stage.keyboard, effect, () => pianoButton(aisle?.stop));
     const curtain = model.code === 'LSE';
     let notice = 0,
       selectedSign = 0;
@@ -78,15 +81,17 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       for (const hand of hands) hand.hidden = true;
     }
     if (tour) {
-      const cafe = tour.ocean
-        ? action('ocean', 'Premium', 'coach', 'Premium')
-        : tour.skylight
-          ? action('sky', 'Sky window', 'sun', 'Sky window')
-          : curtain
-            ? action('mark', 'Sign', 'rail', 'Sign')
-            : tour.cafe
-              ? action('cafe', 'Café', 'dining', 'Café')
-              : '';
+      const cafe = piano
+        ? action('piano', 'Piano', 'piano', 'Piano')
+        : tour.ocean
+          ? action('ocean', 'Premium', 'coach', 'Premium')
+          : tour.skylight
+            ? action('sky', 'Sky window', 'sun', 'Sky window')
+            : curtain
+              ? action('mark', 'Sign', 'rail', 'Sign')
+              : tour.cafe
+                ? action('cafe', 'Café', 'dining', 'Café')
+                : '';
       const jump =
         tour.green >= 0
           ? action('level', 'Green Car', 'double', 'Green Car') +
@@ -322,7 +327,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       return [
         back ? aim - length : -aim,
         steam ? 2.135 : 1.926,
-        back ? Math.PI + 0.707 : -0.707,
+        back ? Math.PI + 0.707 : model.code === 'E001' ? 0.794 : -0.707,
         0.112,
         long ? Math.max(16.4, reach * 1.155) : 12.651,
         long ? Math.max(16.012, reach * 1.066) : 13.385,
@@ -401,6 +406,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
           command('room').hidden = !touring;
           if (tour.cafe) dessertButton(null);
           if (tour.skylight) skyButton(null);
+          if (piano) pianoButton(null);
           if (tour.ocean) oceanButton(null);
         }
         if (tour.panorama) {
@@ -601,6 +607,16 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       if (stop?.swivel) target.setAttribute('aria-pressed', moved);
       else target.removeAttribute('aria-pressed');
     }
+    function pianoButton(stop) {
+      const playing = piano.playing && stop?.keys;
+      if (!stop?.keys) piano.stop();
+      const target = command('piano'),
+        label = playing ? 'Stop' : stop?.keys ? 'Play tune' : 'Piano';
+      target.innerHTML = icon(playing ? 'pause' : stop?.keys ? 'play' : 'piano') + label;
+      target.setAttribute('aria-label', label);
+      if (stop?.keys) target.setAttribute('aria-pressed', !!playing);
+      else target.removeAttribute('aria-pressed');
+    }
     function skyButton(stop) {
       const target = command('sky'),
         label = stop?.sky ? 'Next season' : 'Sky window';
@@ -623,6 +639,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
           motion = 0;
           dessertButton(stop);
         }
+        if (piano) pianoButton(stop);
         if (tour.skylight) skyButton(stop);
         if (tour.ocean) oceanButton(stop);
         roomCaption(stop);
@@ -792,6 +809,12 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         notice = selectedSign;
         selectedSign++;
         invalidate();
+      } else if (id === 'piano') {
+        if (selection === 'tour' && aisle.stop.keys) piano.toggle();
+        else {
+          view.x = stage.carCenter(4);
+          preset('tour', true);
+        }
       } else if (id === 'ocean') {
         if (selection === 'tour' && aisle.stop.swivel) {
           moved = !moved;
@@ -867,11 +890,17 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       if (
         !lens.release(event) ||
         selection !== 'tour' ||
-        (aisle.item === undefined && !tour.desk && !tour.privacy && !aisle.stop?.sky && !aisle.stop?.swivel)
+        (aisle.item === undefined &&
+          !tour.desk &&
+          !tour.privacy &&
+          !aisle.stop?.sky &&
+          !aisle.stop?.swivel &&
+          !aisle.stop?.keys)
       )
         return;
       const index = stage.itemAt(event.clientX, event.clientY);
       if (index === undefined) return;
+      if (aisle.stop?.keys) return piano.tap(index);
       if (aisle.stop?.sky) return actionFor('sky');
       if (aisle.stop?.swivel) return actionFor('ocean');
       if (tour.privacy) {
@@ -893,6 +922,15 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       canvas.addEventListener(event, release);
     dialog.addEventListener('keydown', (e) => {
       if (e.target === cursor || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (selection === 'tour' && aisle.stop?.keys) {
+        const note = 'AWSEDFTGYHUJK'.indexOf(e.code.startsWith('Key') ? e.code.slice(3) : '?');
+        if (note >= 0) {
+          if (!e.repeat) piano.tap(39 + note);
+          e.preventDefault();
+          e.stopPropagation();
+          return;
+        }
+      }
       if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') turn(e.code === 'ArrowLeft' ? -18 : 18, 0);
       else if (e.code === 'ArrowUp' || e.code === 'ArrowDown') turn(0, e.code === 'ArrowUp' ? -18 : 18);
       else if (!lens.adjust(e.code)) return;

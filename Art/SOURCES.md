@@ -43,6 +43,12 @@ Mapzen. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Adminis
 
 kaitrain2 quantizes the heights, groups sea samples and estimates structure types for gameplay. Mapzen and the source agencies have no role in those estimates.
 
+## JR East E001 Train Suite Shiki-shima
+
+The 10-car order, 17 twin suites, observation cars, lounge and dining layouts follow [JR East’s illustrated brochure](https://www.jre-cruisetrain.com/contents/pdf/202607_brochure.pdf). [Kawasaki’s exterior photographs](https://www.khi.co.jp/news/detail/20160824_1.html) and [individual coach views and dimensions](https://ja.wikipedia.org/wiki/JR東日本E001形電車) informed the glazing, lamps and underframe. The game shows the four current collectors up together.
+
+All geometry, furnishings, wood grain, instrument sounds and music were made for kaitrain2. The glazing outlines, suite fittings, controls and roof equipment are interpretations. The two maple panoramas are renders of the Akita route at 52.1% from `Web/window-captures.mjs`. They stand in for the view on the 3D room tour. During a ride the scenery comes from the route you choose.
+
 ## JR East E261 Saphir Odoriko
 
 [JR East’s guide](https://www.jreast.co.jp/saphir/en/cars/) shows the 164 passenger places, café and seating classes. The rows, accessible bays, compartments and café follow [Izukyu’s seat plan](https://www.izukyu.co.jp/train/pdf/sheet_saphir.pdf). The [RS1 photographs](https://railfile.jp/east/formation/2020/03/e261_rs1_a.html) and [technical description](https://ja.wikipedia.org/wiki/JR東日本E261系電車) informed the different window arrangements, pantographs, profiles and dimensions. The [designer’s presentation on page 18](https://alumi.or.jp/wp-content/uploads/2022/07/395.pdf#page=18) describes the turn towards the window.

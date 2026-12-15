@@ -26,6 +26,7 @@
 #include "Laview.h"
 #include "Spacia.h"
 #include "Saphir.h"
+#include "Shiki.h"
 #include <algorithm>
 namespace rail {
 // A continuous panel with radiused seal and an actual glazed aperture.
@@ -786,7 +787,7 @@ void saloonGlass(Model& m,const Spec& s,size_t first,bool twoDeck=false){
     for(size_t i=first;i<vertices.size();i++){
         auto& v=vertices[i];
         if(v.z<1.18)continue;
-        if((citySet(s) || s.osakaLoop() || s.laview() || s.spacia() || s.saphir()) && std::abs(v.nx)>.99 && std::abs(v.y)<1.555){
+        if((citySet(s) || s.osakaLoop() || s.laview() || s.spacia() || s.saphir() || s.shiki()) && std::abs(v.nx)>.99 && std::abs(v.y)<1.555){
             v.u=-3.f;v.v=0.f;
             continue;
         }
@@ -1575,6 +1576,7 @@ Model buildCar(Spec spec,Car role,CarBuild options){
         else if(spec.narita())narita::body(m,spec,car,doors,seats,separateChairs && seats);
         else if(spec.skyliner())ae::body(m,spec,car,doors,seats,separateChairs && seats);
         else if(spec.laview())laview::body(m,spec,car,doors,seats,separateChairs && seats);
+        else if(spec.shiki())shiki::body(m,spec,car,doors,seats,separateInterior);
         else if(spec.saphir())izu::body(m,spec,car,doors,seats,separateChairs && seats);
         else if(spec.spacia())spx::body(m,spec,car,doors,seats,separateChairs && seats,separateInterior);
         else kansai::body(m,spec,car,doors,seats,separateChairs && seats,separateInterior);

@@ -27,6 +27,7 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 * On the orange [Odakyu LSE](#roll-the-service-sign), try **Sign → Next sign**. Can you find Enoshima?
 * On the silver [Seibu Laview](#look-through-the-partition), tap **Front row**. Touch the glass between you and the driver to turn it cloudy. Tap again to look through.
 * On [Spacia X](#change-the-season), try **Sky window**. Tap the ceiling to turn cherry blossoms into green leaves.
+* On [Shiki-shima](#play-the-lounge-piano), tap **Piano** to play the instrument in the tree-lined lounge.
 * On [Saphir Odoriko](#turn-towards-the-sea), tap **Premium → Next room → Turn seats** to look for the striped lighthouse.
 * Try the two airport trains. [Pack your bags](#pack-for-the-airport) on the Narita Express or [choose a drink](#choose-a-drink) on the Skyliner.
 * Visit the red [Hinotori](#a-seat-that-slides-forward) and watch the seats slide as you tap **Premium → Recline**.
@@ -67,6 +68,18 @@ Open **Train shop → D51 → 3D → Pistons**. Drag the slider to **0°** and t
 **Play** turns the wheels slowly. Pinch out to see the piston rings or pinch in until you can follow the rod all the way to the second driving axle. Turn the engine around to see why the two sides move a quarter turn apart. Tap **Wheels** to put the covers back on.
 
 The [cylinder dimensions](../Art/SOURCES.md#steam-motion) differ across the fleet. On a D51, C62 or C57 the piston travels 660 mm. The other four engines have a 610 mm stroke. The simulated mechanism uses a fixed setting for steam admission. The cutaway shows the moving steel parts and omits steam flow.
+
+### Play the lounge piano
+
+Choose **Train shop → Shiki-shima → 3D → Piano**. Tap the black or white keys, or use `A W S E D F T G Y H U J K` for the octave starting at middle C. **Play tune** plays a short melody. Watch which keys light up and press one to take over. **Stop** silences the tune.
+
+Tap **Next room** for dinner. Three more taps take you to the tatami room above the beds. Use the slider to visit all 17 viewpoints, including both glass observation cars. Try the moon button in the lounge to see the bridge lights through the branches.
+
+| View from the train | Inside the carriage |
+|---|---|
+| ![Maples around the front observation car](Captures/Fleet/Shiki-terrace.jpg) | ![Arched lounge with a piano at the far end](Captures/Fleet/Shiki-lounge.jpg) |
+| ![Dessert for two beside the river](Captures/Fleet/Shiki-dining.jpg) | ![Playing a green-lit key in car 5](Captures/Fleet/Shiki-piano.jpg) |
+| ![Tea table on tatami in car 7](Captures/Fleet/Shiki-upstairs.jpg) | ![Beds below the tea room](Captures/Fleet/Shiki-downstairs.jpg) |
 
 ### Turn towards the sea
 
@@ -647,7 +660,7 @@ Use the operator or nickname to distinguish the three 50000 models. Try “Nanka
 | ID | Luxury and sleeper | Detail |
 | ---: | --- | --- |
 | 41 | [Seven Stars in Kyushu](../Art/Fleet/Stars.jpg) | Burgundy engine and table lamps in the coaches |
-| 42 | [Train Suite Shiki-shima](../Art/Fleet/E001.jpg) | Champagne paint, two glazed roof panels and vertical lamp banks |
+| 42 | [Train Suite Shiki-shima](../Art/Fleet/E001.jpg) | Branch windows, 17 suites, paired view terraces and a [playable piano](#play-the-lounge-piano) |
 | 43 | [Twilight Express Mizukaze](../Art/Fleet/87.jpg) | Five sweeping rails around the observation deck and four low lights |
 
 These join the existing 285 Sunrise Express. The [Japan National Tourism Organization overview](https://www.japan.travel/en/experiences-in-japan/2913/) gives context for the luxury trains. The game uses compact interiors with shared seating systems.

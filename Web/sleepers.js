@@ -1,18 +1,16 @@
 import * as T from 'three';
 import { file } from './files.js';
 
-// Only load a view when someone visits a room. Keep both hemispheres
-// stationary in world space while they turn their head. Show no geometry
-// outside the windows on a failed load, leaving the studio in place.
-export function cabinWindows(
-  scene,
-  floor,
-  trash,
-  invalidate,
-  forward = false,
-  islands = false,
-  ocean = false,
-) {
+// Both hemispheres stay in world space when you turn your head.
+// Preview the pass while walking around a train with an observation end.
+const views = {
+  sengan: ['sengan', 'sengan-moon'],
+  sagami: ['sagami', 'sagami-moon'],
+  hills: ['torii', 'moonrise'],
+  islands: ['minoura', 'coaster'],
+  sunrise: ['dawn', 'twilight'],
+};
+export function cabinWindows(scene, floor, trash, invalidate, { forward, islands, ocean, pass }) {
   const loader = new T.TextureLoader();
   const maps = new Map();
   const sphere = new T.Mesh(
@@ -32,22 +30,9 @@ export function cabinWindows(
   });
   return (room, night, eye) => {
     const along = forward || (islands && (room?.car == null || room.car === 0 || room.car === 5));
-    const name = ocean
-      ? night
-        ? 'sagami-moon'
-        : 'sagami'
-      : along
-        ? night
-          ? 'moonrise'
-          : 'torii'
-        : islands
-          ? night
-            ? 'coaster'
-            : 'minoura'
-          : night
-            ? 'twilight'
-            : 'dawn';
-    if (room && !maps.has(name)) {
+    const location = pass || (ocean ? 'sagami' : along ? 'hills' : islands ? 'islands' : 'sunrise');
+    const name = views[location][night ? 1 : 0];
+    if ((room || pass) && !maps.has(name)) {
       const map = loader.load(file('Art/Spots/' + name + '.jpg'), () => {
         if (!disposed) invalidate();
       });
@@ -59,13 +44,17 @@ export function cabinWindows(
       trash.add(map);
     }
     const map = maps.get(name);
-    sphere.visible = !!(room && map?.image);
+    // Avoid flashing the workshop floor when switching day and night.
+    if (room && map?.image) {
+      sphere.material.map = map;
+      sphere.userData.location = location;
+      sphere.material.color.setScalar(night ? 1.24 : 0.96);
+    }
+    sphere.visible = !!room && sphere.userData.location === location;
     floor.visible = !sphere.visible;
     if (!sphere.visible) return;
     sphere.position.copy(eye);
     if (!along) sphere.position.y -= ocean ? 0.785 : islands ? 1.173 : night ? 3.49 : 1.528;
-    sphere.material.map = map;
-    sphere.material.color.setScalar(night ? 1.24 : 0.96);
   };
 }
 

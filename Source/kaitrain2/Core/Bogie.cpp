@@ -299,7 +299,8 @@ void truckFrame(Model& m,const Spec& s,Car role,double cx,double halfSpacing,int
     const bool diesel=hauler && id==Series::DD51;
     const bool idler=diesel && std::abs(cx+s.length()*.5)<.01;
     if(s.eastI() && car==2)easti::measuringTruck(m,cx);
-    const bool powered=s.saphir()?role==Car::Coach && car!=3:
+    const bool powered=s.shiki()?car<3 || car>=7:
+        s.saphir()?role==Car::Coach && car!=3:
         s.eastI()?car!=2:s.narita() || s.spacia()?role==Car::Coach:
         s.laview()?car==1 || car==2 || car==5 || car==6:
         s.skyliner()?car!=4 && car!=5:
@@ -334,6 +335,16 @@ void truckFrame(Model& m,const Spec& s,Car role,double cx,double halfSpacing,int
         }
         double y=k*.998;
         if(s.seto())setoDamper(m,cx,halfSpacing,k);
+        if(s.shiki()){
+            // Horizontal actuator under the bellows with its two
+            // anchor points and a flexible electrical lead above.
+            yawDamper(m,cx,k,false);
+            V mount{cx,k*1.143,.597};
+            m.box(Iron,mount,{.481,.153,.244});
+            m.box(Rubber,mount+V{.044,k*.079,.018},{.281,.028,.171});
+            for(int n:{-1,1})m.tube(Alloy,mount+V{-.163,.063*k,.061*n},
+                mount+V{-.163,.097*k,.061*n},.021,7);
+        }
         if(!s.conventional())yawDamper(m,cx,k,id!=Series::Bullet700 && id!=Series::Doctor);
         if(hauler){
             // Tall traction frame, external equalizer and a service step.

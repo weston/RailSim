@@ -11,6 +11,7 @@
 #include "Laview.h"
 #include "Spacia.h"
 #include "Saphir.h"
+#include "Shiki.h"
 #include "Kintetsu.h"
 #include "PS208.h"
 
@@ -27,6 +28,7 @@ bool collectorOn(const Spec& s,int i){
     if(s.cars==2)return i==0;
     // Type 22 at the Tokyo end carried its own PS200 diamond.
     if(firstHikari(s) || s.skyliner())return i%2==1;
+    if(s.shiki())return i==1 || i==2 || i==7 || i==8;
     if(s.saphir())return i==2 || i==4 || i==6;
     if(s.seto() || s.narita() || s.spacia())return i==2 || i==4;
     if(s.eastI())return i==1 || i==3 || i==5;
@@ -468,6 +470,12 @@ void roofEquipment(Model& m,const Spec& s,Car role,double h,bool collector,Model
         odakyu::roof(m,s,car);
         if(collector && car%2==1)
             singleArm(separate?*separate:m,{car==5?2.61-s.length(car):-2.61,0,h+.052},car==5?1:-1,false);
+        return;
+    }
+    if(s.shiki()){
+        shiki::roof(m,car);
+        if(collector && collectorOn(s,car))
+            singleArm(separate?*separate:m,{car<4?-18.547:-2.253,0,3.627},-1,false);
         return;
     }
     if(s.saphir()){
