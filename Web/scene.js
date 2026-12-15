@@ -49,7 +49,7 @@ export function frameView(camera, latest, fov, width, height, left, bottom) {
     if (latest.design.steam) {
       min = bottom ? 0.55 : 0.48;
       max = Math.max(max, min);
-    } else if (code === 'E233' || code === 'Chuo' || code === 'E235') {
+    } else if (code === 'E233' || code === 'Chuo' || code === 'E235' || code === '323') {
       max = T.MathUtils.clamp((0.189 * height) / width, 0.423, 0.51);
     } else if (code === '0' || code === '100' || code === '200') {
       max = T.MathUtils.clamp((0.255 * height) / width, 0.52, 0.65);
@@ -351,6 +351,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       if (
         (s.name === 'Carmine' && ['100', '0', 'E7'].includes(entry.code)) ||
         (entry.code === 'Chuo' && s.name === 'Timber') ||
+        (entry.code === '323' && ['Enamel', 'Seal', 'Carmine'].includes(s.name)) ||
         (['E5', 'H5', 'N700S'].includes(entry.code) && ['Timber', 'Plaster', 'Carmine'].includes(s.name))
       ) {
         const mat = base[i].clone();
@@ -362,8 +363,8 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       }
       if (['Linen', 'Carpet'].includes(s.name)) {
         const mat = stock.saloon(base[i], entry.code, length);
-        if (['E5', 'H5', 'N700S', 'Chuo'].includes(entry.code)) mat.color.setHex(s.rgb);
-        if (entry.code === 'Chuo' && s.name === 'Carpet') mat.roughness = s.rough;
+        if (['E5', 'H5', 'N700S', 'Chuo', '323'].includes(entry.code)) mat.color.setHex(s.rgb);
+        if (['Chuo', '323'].includes(entry.code) && s.name === 'Carpet') mat.roughness = s.rough;
         local.push(mat);
         return mat;
       }

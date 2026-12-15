@@ -73,7 +73,7 @@ export async function showroomTest(browser, url, engine) {
     await tap('unlimited');
     await tap('close');
     await tap('trains');
-    assert.equal(await p.locator('.rr-peek').count(), 56);
+    assert.equal(await p.locator('.rr-peek').count(), 57);
     for (const width of [320, 390, 768, 1024]) {
       await p.setViewportSize({ width, height: 700 });
       const good = await p
@@ -123,6 +123,7 @@ export async function showroomTest(browser, url, engine) {
             sashes: [],
           };
           scene.traverse((o) => {
+            if (o.name === 'Test platform' && o.visible) window.frameCheck.platform = o.position.x;
             if (o.name === 'Cylinder jacket') window.frameCheck.covered = o.visible;
             if (o.name === 'Lower sash') window.frameCheck.sashes.push(o.matrix.elements[14]);
             if (o.name === 'Coupler face' && o.parent.parent.visible)
@@ -806,12 +807,44 @@ export async function showroomTest(browser, url, engine) {
     await closed();
     assert.deepEqual(await state(), initial);
     await p.setViewportSize({ width: 390, height: 844 });
+    await tap('look:323');
+    await ready();
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 1 of 8');
+    const testDoor = async (x) => {
+      await action('bell');
+      await p.waitForFunction(
+        (expected) =>
+          Math.abs(window.frameCheck.platform - expected) < 0.001 &&
+          Math.abs(window.frameCheck.x - expected) < 0.001,
+        x,
+      );
+      assert.equal(await p.locator('[data-model=bell]').getAttribute('aria-label'), 'Close doors');
+      await fits(320, 568);
+      await fits(568, 320);
+      await fits(390, 844);
+      await action('bell');
+      assert.equal(await p.locator('[data-model=bell]').getAttribute('aria-label'), 'Open doors');
+    };
+    await action('tour');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Section 1 of 3');
+    await testDoor(-16.536);
+    await slider.fill('500');
+    await p.waitForFunction(() => window.frameCheck.platform === undefined);
+    await testDoor(-(3.9 + 16.536) * 0.5);
+    await action('rear');
+    await action('tour');
+    // Car 8 is reversed, and the cab cars are 70 mm longer.
+    await testDoor(-159.99 + 16.536);
+    await action('close');
+    await closed();
+    assert.deepEqual(await state(), initial);
     await tap('look:E235');
     await ready();
     await action('tour');
     await p.waitForFunction(
       () => Math.abs(window.frameCheck.eye - 2.572) < 0.01 && window.frameCheck.x < -18,
     );
+    await testDoor(-17.515);
     await fits(320, 568);
     await fits(568, 320);
     await fits(390, 844);

@@ -81,9 +81,13 @@ inline int doorGroups(const Spec& s,Car role,int car=1){
     if(s.locomotive())return role==Car::Lead?1:0;
     return hasDecks(s,role,car) || rearEntry(s,role==Car::Coach?0.:s.nose())?2:1;
 }
-inline int localEntries(const Spec& s,int car=1){return suburbanGreen(s,car)?2:s.series==Series::Ginza?3:4;}
+inline int localEntries(const Spec& s,int car=1){return suburbanGreen(s,car)?2:s.series==Series::Ginza || s.osakaLoop()?3:4;}
 // A positive distance from the cab end, before reversing the tail car.
 inline double localEntry(const Spec& s,Car role,int i,int car=1){
+    if(s.osakaLoop()){
+        const double first=role==Car::Coach?3.034:-s.door();
+        return std::lerp(first,s.length(role==Car::Coach?1:0)-3.034,.5*i);
+    }
     if(citySet(s)){
         if(i==0 && role!=Car::Coach)return -s.door();
         if(i==3 && role==Car::Coach && offsetTrailer(s,car))return 16.57;
@@ -122,6 +126,7 @@ void buffetInterior(Model& m);
 Model buffetPointer();
 Frame buffetSpeed(double metresPerSecond);
 void hikariInterior(Model&,const Spec&,int car,Seating* seats);
+void loopWall(Model&,const Spec&,Car,int car,int side,Seating*,Doors*);
 void cityBay(Model&,const Spec&,Car role,int car,int gap,int side,double nearEnd,double farEnd,Seating* seats);
 void cityThreshold(Model&,const Spec&,double center,int side,double width);
 void greenCoach(Model&,const Spec&,int car,Doors*,Seating*,bool separateChairs);
@@ -194,6 +199,7 @@ inline double deskRise(const Spec& s){
     return s.cabRise()-(s.category()==Group::Local?.124:0.);
 }
 inline double meterOffset(const Spec& s){
+    if(s.osakaLoop())return .864;
     if(s.suburban())return .592;
     if(s.metro())return .728;
     if(s.series==Series::JR205)return .747;

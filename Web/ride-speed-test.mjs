@@ -358,7 +358,9 @@ export async function rideSpeeds(page, engine) {
                   ? 12
                   : m.code === 'Gunma'
                     ? 7
-                    : m.cars))
+                    : m.code === '323'
+                      ? 8
+                      : m.cars))
       )
         throw Error('Wrong formation ' + m.code);
       const testSet = m.code === 'E956' || m.code === '923';
@@ -377,6 +379,7 @@ export async function rideSpeeds(page, engine) {
       const yamanote = m.code === 'E235';
       const shonan = m.code === 'E233';
       const rapid = m.code === 'Chuo';
+      const ls01 = m.code === '323';
       if (
         (!testSet &&
           !yamabiko &&
@@ -390,7 +393,7 @@ export async function rideSpeeds(page, engine) {
           !kamome &&
           !hikari &&
           !n1 &&
-          new Set(m.code === 'Gunma' ? cars.map((c) => c.body) : cars).size >
+          new Set(m.code === 'Gunma' || ls01 ? cars.map((c) => c.body) : cars).size >
             (m.code === 'Gunma' ? 5 : yamanote ? 6 : shonan ? 9 : rapid ? 8 : 4)) ||
         cars[0] === cars.at(-1)
       )
@@ -439,6 +442,7 @@ export async function rideSpeeds(page, engine) {
             !deck(m, i + 1) &&
             !(n1 && (i === 3 || i === 7)) &&
             !(yamanote && i === 8) &&
+            !(ls01 && i === 2) &&
             (car.body !== middle[0].body ||
               (!kamome && !aftOnly(m, i + 1) && !foreOnly(m, i + 1) && car.parts !== middle[0].parts)),
         )
@@ -497,6 +501,16 @@ export async function rideSpeeds(page, engine) {
           cars[6].pantograph === cars[2].pantograph
         )
           throw Error('Incorrect Shonan coach reuse or Green Car placement');
+      }
+      if (ls01) {
+        if (
+          m.rideCapacity !== 1197 ||
+          cars.map((c) => c.seats.length / 4).join(',') !== '43,49,49,49,49,49,49,35' ||
+          cars[1].pantograph === cars[4].pantograph ||
+          cars[2].body === cars[3].body ||
+          new Set(middle.map((c) => c.body)).size !== 2
+        )
+          throw Error('Incorrect LS01 seat allocation, car 4 or standby arm');
       }
       if (yamanote) {
         const pattern = cars.map((c) => c.seats.length / 4).join(',');
@@ -737,6 +751,7 @@ export async function rideSpeeds(page, engine) {
         Kamome: '2,5',
         E233: '3,7,9',
         Chuo: '2,7,10',
+        323: '2,5,8',
         E235: '3,6,9',
         OM400: '',
         0: '2,4,6,8,10,12',
@@ -958,7 +973,7 @@ export async function rideSpeeds(page, engine) {
                   (yamabiko && i === 8) || (kagayaki && i === 10) || (mini && !i) || (hayabusa && i >= 8),
                 );
             const firstScreen = seen + 8 * markers;
-            const perDoor = yamanote || (rapid && !car.upperWindows) ? 16 : shonan ? 8 : 0;
+            const perDoor = yamanote || ls01 || (rapid && !car.upperWindows) ? 16 : shonan ? 8 : 0;
             const last = firstScreen + (car.entries?.length ?? 0) * perDoor;
             for (; seen < last; seen++) {
               p.fromBufferAttribute(pos, seen).applyMatrix4(inv);
@@ -1267,7 +1282,11 @@ export async function rideSpeeds(page, engine) {
               throw Error('Green Car plug doors did not clear both vestibules');
           } else if (
             car.entries.length !==
-              (expected.code === 'G1000' ? 3 : expected.code === 'Chuo' && car.upperWindows ? 2 : 4) ||
+              (['G1000', '323'].includes(expected.code)
+                ? 3
+                : expected.code === 'Chuo' && car.upperWindows
+                  ? 2
+                  : 4) ||
             car.entries.some((d) => !(d < -1 && d > 1 - display.body)) ||
             rolled[left] !== 0 ||
             rolled[right] !== 0 ||
@@ -1482,7 +1501,7 @@ export async function rideSpeeds(page, engine) {
     stock.dispose();
     return rides;
   });
-  assert.equal(results.length, 56);
+  assert.equal(results.length, 57);
   for (const r of results) {
     assert.ok(r.peak <= r.limit + 0.001 && Math.round(r.peak) === r.limit, JSON.stringify(r));
     assert.ok(r.resumed && r.paid === 100 && r.seconds < 170, JSON.stringify(r));

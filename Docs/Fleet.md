@@ -37,7 +37,7 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 * Tap the moon for **Night lights**. Turn the train to see the glow fade as the nose hides the headlamps. The last container wagon on the EF210, EH500 and DD51 carries red reflector discs.
 * **Wheels** runs and pauses the moving parts. On streamlined trains a cutaway shows the wheels behind the outer cover.
 * On steam engines, **[Pistons](#inside-a-steam-engine)** opens the cylinders. Slide the wheel through a full turn, or tap **Play** to keep it going.
-* All 41 self-propelled passenger sets have car numbers and bilingual destination boards. Look for **横浜 / YOKOHAMA** on the outbound shuttle and **東京 / TOKYO** on the way back. On the 285 Sunrise, look above the steps between the two rows of windows. The service names and equipment codes are for the game. You can run any train on any line.
+* All 42 self-propelled passenger sets have car numbers and bilingual destination boards. Look for **横浜 / YOKOHAMA** on the outbound shuttle and **東京 / TOKYO** on the way back. On the 285 Sunrise, look above the steps between the two rows of windows. The service names and equipment codes are for the game. You can run any train on any line.
 * The viewer uses the same vehicle geometry and moving parts as a ride. It loads on demand, on a straight section of track with studio lighting, without loading a route or starting the train.
 
 | E1 Max · Stairs behind the door | D51 · Rods and driving wheels |
@@ -55,6 +55,16 @@ Open **Train shop → D51 → 3D → Pistons**. Drag the slider to **0°** and t
 **Play** turns the wheels slowly. Pinch out to see the piston rings or pinch in until you can follow the rod all the way to the second driving axle. Turn the engine around to see why the two sides move a quarter turn apart. Tap **Wheels** to put the covers back on.
 
 The [cylinder dimensions](../Art/SOURCES.md#steam-motion) differ across the fleet. On a D51, C62 or C57 the piston travels 660 mm. The other four engines have a 610 mm stroke. The simulated mechanism uses a fixed setting for steam admission. The cutaway shows the moving steel parts and omits steam flow.
+
+### Open the Osaka Loop doors
+
+Choose **Train shop → City & local → 323 Series Osaka Loop → 3D → Inside**. Tap **Open doors** and listen for the two notes. Look for your starting station on the platform and the destination on the right screen. Tap **Close doors**, slide along the aisle and try a different entrance. This also works on the E235 Yamanote. Moving along the aisle brings you back from the doorway.
+
+| Eight-car 323 Series | Looking out at Tokyo |
+|---|---|
+| ![Silver 323 with orange doors and low light clusters](Captures/Fleet/323-front.jpg) | ![Open doors with bilingual signs and the seats on the platform](Captures/Fleet/323-platform.jpg) |
+
+To compare the ends, choose **Back → Inside**. Car 8 has eight places on each long bench and more standing room by the doors. Car 1 has ten per bench. Look for pink panels on car 4 and an extra folded pantograph on car 2. The full train carries up to 1,197 people including 372 seated. Its speed limit is 100 km/h. The [formation](https://2nd-train.net/formations/data/id/10471/) represents LS01. Like the other trains it can run on any unlocked link.
 
 ### Open the blue coach windows
 
@@ -401,7 +411,7 @@ These are original interpretations adapted to one fictional line. The names belo
 
 ### Expanded roster
 
-The six tabs now hold 56 trains, including the existing KiHa 40 in City & local. Numbers in the first column are stable save IDs. Click a name for a rendered preview.
+The six tabs now hold 57 trains, including the existing KiHa 40 in City & local. Numbers in the first column are stable save IDs. Click a name for a rendered preview.
 
 | ID | Shinkansen | Detail |
 | ---: | --- | --- |
@@ -446,6 +456,7 @@ The cast numbers and fittings take cues from [preserved engines at Kyoto](https:
 | 30 | [Tokyo Metro 1000 Ginza](../Art/Fleet/G1000.jpg) | Yellow three-door cars, offset escape door and twin upper lamps |
 | 31 | [Osaka Metro 400](../Art/Fleet/OM400.jpg) | Octagonal rim and four corner light arrays |
 | 54 | [E233-0 Chuo Rapid](../Art/Fleet/Chuo.jpg) | T1 · Twelve cars, twin LCDs, sliding double doors and [180 turning seats](#turn-the-chuo-seats) |
+| 56 | [323 Series Osaka Loop](../Art/Fleet/323.jpg) | LS01 · Three pairs of [sliding doors](#open-the-osaka-loop-doors) per side and an open layout in car 8 |
 
 Compare the [Chuo line photo collection](https://commons.wikimedia.org/wiki/Category:JNR_201_(Ch%C5%AB%C5%8D_Rapid_Line)), [Ginza Line](https://travel.watch.impress.co.jp/docs/news/1605748.html) and [Osaka 400 front](https://www.asahi.com/ajw/articles/14796357).
 

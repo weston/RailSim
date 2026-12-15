@@ -14,6 +14,7 @@ bool collectorOn(const Spec& s,int i){
     if(s.cars==2)return i==0;
     // Type 22 at the Tokyo end carried its own PS200 diamond.
     if(firstHikari(s))return i%2==1;
+    if(ls01(s))return i==1 || i==4 || i==7;
     if(i==0 || i==s.cars-1)return false;
     if((s.bodySeries()==Series::E5 || s.series==Series::E956) && s.cars==10)return i==2 || i==6;
     if(yamabiko(s))return i==3 || i==5;
@@ -440,7 +441,7 @@ void roofEquipment(Model& m,const Spec& s,Car role,double h,bool collector,Model
     }
     const bool coach=role==Car::Coach;
     const bool active=overhead(s) && collector &&
-                      (coach || (role==Car::Lead && s.cars==2) || (role==Car::Tail && firstHikari(s)));
+                      (coach || (role==Car::Lead && s.cars==2) || (role==Car::Tail && (firstHikari(s) || ls01(s))));
     const double edge=coach?.287:s.nose()+.357;
     if(s.series==Series::Doctor){
         if(!coach && !active)inspectionHatches(m,s);

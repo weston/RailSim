@@ -394,7 +394,7 @@ struct Assembly {
     Seating& places(const Spec& s,int car){
         const auto role=roleOf(s,car);
         if(s.takasaki())return cabins[takasakiShell(car)];
-        if(suburbanGreen(s,car) || chuoToilet(s,car))return cabins[car];
+        if(suburbanGreen(s,car) || chuoToilet(s,car) || loopCarFour(s,car))return cabins[car];
         if(shonanBoxes(s,car) && role==Car::Coach)return cabins[1];
         if(offsetTrailer(s,car))return cabins[car];
         if(rowByCar(s) && role==Car::Coach)return cabins[cabinKey(s,car)];
@@ -478,7 +478,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             cars.set(i,copy);
             continue;
         }
-        const bool unique=folding || dedicated || offsetTrailer(s,i) || suburbanGreen(s,i) || chuoToilet(s,i);
+        const bool unique=folding || loopCarFour(s,i) || dedicated || offsetTrailer(s,i) || suburbanGreen(s,i) || chuoToilet(s,i);
         if(dedicated && specials.contains(cabinKey(s,i))){
             cars.set(i,specials.at(cabinKey(s,i)));
             continue;
@@ -533,7 +533,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
                                     .separateChairs=chairs||suite||fitted,
                                     .trucks=splitTrucks?&trucks:nullptr,.collector=!operate && (sharedCoach || collector),
                                     .oneWay=oneWay,.doors=&doors,.movingHandle=true,
-                                    .pantograph=sharedCoach || (firstHikari(s) && collector)?&arm:nullptr,
+                                    .pantograph=sharedCoach || ((firstHikari(s) || ls01(s)) && collector)?&arm:nullptr,
                                     .carIndex=i,.separatePanels=true,.animateJunior=shop,
                                     .cylinderCover=shop && s.steam() && !i?&cover:nullptr,
                                     .folds=folding?&leaves:nullptr,.sash=shop && folding?&sash:nullptr});
@@ -599,8 +599,8 @@ val formation(const Spec& s,Assembly& train,Stage stage){
                                           {"first",val(juniorFirst)}}));
             }
         }
+        if(factory || s.osakaLoop())item.set("span",s.length(i));
         if(factory){
-            item.set("span",s.length(i));
             auto wheels=val::array();
             int n=0;
             for(const auto& part:gear)if(part.kind==Part::Axle || part.kind==Part::Driver)
@@ -632,11 +632,12 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         if(!i && s.category()==Group::Local){
             const auto board=headboard(s);
             double scale=s.halfWidth()/1.65;
-            auto place=[&](V p,double width,double height){
+            auto place=[&](V p,double width,double height,double slope=0.){
                 return object({{"x",val(p.x)},{"y",val(p.y*scale)},{"z",val(p.z)},
+                               {"slope",val(slope/scale)},
                                {"width",val(width*scale)},{"height",val(height)}});
             };
-            item.set("sign",object({{"destination",place(board.center,board.width,board.height)},
+            item.set("sign",object({{"destination",place(board.center,board.width,board.height,board.slope)},
                                     {"number",place(board.run,board.runWidth,board.runHeight)}}));
         }
         if(!shop && !i && windscreen(s).reach>0.){
@@ -661,11 +662,11 @@ val formation(const Spec& s,Assembly& train,Stage stage){
                 powered.set("pantograph",mesh(arm,true));
             }else powered=plain;
             item=coach;
-            // Car 2 of T1 has the standby arm. Keep a single-arm roof
-            // ready for cars 7 and 10, sharing the rest of this coach.
-            if(chuo(s) && i==1 && !arm.meshes.empty()){
+            // Car 2 on T1 and LS01 has the standby arm. Keep a single-arm
+            // roof ready for the other motor cars, sharing the saloon.
+            if((chuo(s) || ls01(s)) && i==1 && !arm.meshes.empty()){
                 powered=val::global("Object").call<val>("assign",val::object(),plain);
-                powered.set("pantograph",mesh(coachArm(s,6),true));
+                powered.set("pantograph",mesh(coachArm(s,ls01(s)?4:6),true));
             }
         }else if(!arm.meshes.empty())item.set("pantograph",mesh(arm,true));
         if(dedicated)specials.emplace(cabinKey(s,i),item);
@@ -832,6 +833,13 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             car.set("raised",i==6);
             cars.set(i,car);
         }
+    }
+    if(s.osakaLoop())for(int i=0;i<count;i++){
+        // Bodies and door leaves repeat. The distance from the leading
+        // coupler is individual to each car, including in the factory.
+        auto placed=val::global("Object").call<val>("assign",val::object(),cars[i]);
+        placed.set("offset",s.carOffset(i));
+        cars.set(i,placed);
     }
     return cars;
 }

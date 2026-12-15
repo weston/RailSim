@@ -43,7 +43,8 @@ void heritage(Model& m,const Spec& s,bool rear){
 }
 }
 void buildNose(Model& m,const Spec& spec,bool rear,bool animatedWiper){
-    if(spec.suburban())commuterFront(m,spec,rear);
+    if(spec.osakaLoop())loopFront(m,spec,rear);
+    else if(spec.suburban())commuterFront(m,spec,rear);
     else if(spec.category()==Group::Local)localFront(m,spec,rear);
     else if(spec.locomotive() && !spec.steam())powerCab(m,spec,rear);
     else if(spec.steam())heritage(m,spec,rear);

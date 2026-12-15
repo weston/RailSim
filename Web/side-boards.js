@@ -5,6 +5,7 @@ import { stationNames } from './wayfinding.js';
 // comes from the ticket, including the return trip and opposing service.
 const services = {
   N700S: ['のぞみ', 'NOZOMI', '#eed547'],
+  323: ['普 通', 'LOCAL', '#ac262e'],
   Chuo: ['快 速', 'RAPID', '#cb4b14'],
   Kamome: ['かもめ', 'KAMOME', '#b21d2d'],
   E5: ['はやぶさ', 'HAYABUSA', '#00ad95'],
@@ -249,7 +250,7 @@ function atlas(code, destination, cars, origin, rowLabels) {
   }
   // Two adjacent LCDs above the boarding doors, packed beyond the
   // twelfth number. The two ends of the ticket swap on the way home.
-  const monitors = (loop || code === 'Chuo') && origin;
+  const monitors = (loop || code === 'Chuo' || code === '323') && origin;
   if (monitors) {
     for (const [i, stop] of [origin, destination].entries()) {
       const x = 537 + i * 238;
@@ -335,6 +336,16 @@ function atlas(code, destination, cars, origin, rowLabels) {
       'E514-38',
     ],
     E7: f1,
+    323: [
+      'クモハ322-1',
+      'モハ323-2',
+      'モハ322-4',
+      'モハ322-3',
+      'モハ323-501',
+      'モハ322-2',
+      'モハ322-1',
+      'クモハ323-1',
+    ],
     E235: set47,
     E233: e01,
     Chuo: [
@@ -506,7 +517,10 @@ export function carriageSigns(parent, coaches, code, destination, disposables, o
       if (i === 0 || i === 2 || i === 4) mark(1.022 - coach.length, 2.661, 1.332, 0.598, [7, 648, 475, 194]);
       if (i === 2 || i === 3) mark(-1.517, 2.61, 1.92, 0.776, [514, 646, 504, 200]);
     }
-    if (code === 'Chuo' && deck) {
+    if (code === '323') {
+      mark((gates[0] + gates[1]) * 0.5, 3.238, 1.237, 0.21, board);
+      for (const x of gates) mark(x - sign * 0.84, 3.263, 0.204, 0.204, tile(i));
+    } else if (code === 'Chuo' && deck) {
       for (const [j, x] of gates.entries()) {
         const edge = j ? -1 : 1;
         mark(x + edge * 1.52, 3.274, 1.04, 0.173, board);

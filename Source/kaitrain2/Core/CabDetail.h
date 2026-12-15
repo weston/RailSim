@@ -24,6 +24,9 @@ V hikariScreen(const Spec&,double t,double y,double gap);
 void roundNose(Model&,const Spec&,bool rear);
 WiperSweep roundSweep(const Spec&);
 void roundBlades(Model&,const Spec&,double sweep);
+V loopPoint(Series,double y,double z,double gap);
+void loopFront(Model&,const Spec&,bool rear);
+void loopDesk(Model&,const Spec&);
 void commuterFront(Model&,const Spec&,bool rear);
 void localFront(Model&,const Spec&,bool rear);
 struct Headboard {
@@ -31,6 +34,7 @@ struct Headboard {
     double width,height;
     V run;
     double runWidth,runHeight;
+    double slope=0.;
 };
 Headboard headboard(const Spec&);
 WiperSweep localGlass(const Spec&);

@@ -11,7 +11,7 @@ enum class Series { E5, E6, E7, N700S, Doctor, Zero, Jet500, MaxE4, E235, E233, 
     JNR103, JNR201, JR205, Ginza, Osaka,
     Rapit, GSE, VSE, Hinotori, Shimakaze, Spacia, Laview, Skyliner, Saphir,
     SevenStars, ShikiShima, Mizukaze, EF210, EH500, DD51, M250, Bullet300, MaxE1, E956, Nozomi500, H5,
-    Kamome, Chuo, Gunma, Count };
+    Kamome, Chuo, Gunma, Loop323, Count };
 enum class Finish { Jade, Blue, Ruby, Gold, Pearl, Violet, Graphite, Lime, Orange, Wine, Navy, Count };
 inline constexpr std::array<const char*,11> names{"Jade","Blue","Ruby","Gold","Pearl","Violet","Graphite","Lime","Orange","Wine","Navy"};
 inline constexpr std::array<unsigned,11> colors{0x079d99,0x126bcc,0xd81d40,0xffcf19,0xe5edf0,0x6944ad,0x293746,0x89c943,0xf05a21,0xa21e3a,0x163f80};
@@ -95,7 +95,8 @@ inline constexpr std::array<Profile,int(Series::Count)> fleet{{
     {"H5",   "H5   Hayabusa",      Finish::Jade,    0xe2e5ef,0x993cc3,0x524a4d,1080,3,320,25,1.65,42,52,1550},
     {"Kamome","N700S-8000   Kamome",Finish::Pearl,  0xb51525,0xad1224,0x8c722c,768,3,260,25,1.68,41,55,1600},
     {"Chuo","E233-0   Chuo Rapid",  Finish::Orange, 0xc4cbd0,0xfb7316,0xa74538,270,4,120,20,1.48,34,40,735},
-    {"Gunma","D51 498   SL Gunma",   Finish::Graphite,0x114b98,0xc99450,0x1a4d82,1020,4,85,20.75,1.472,63,40,465}
+    {"Gunma","D51 498   SL Gunma",   Finish::Graphite,0x114b98,0xc99450,0x1a4d82,1020,4,85,20.75,1.472,63,40,465},
+    {"323","323 Series   Osaka Loop",Finish::Orange, 0xc0c5c9,0xff5a21,0x304346,230,4,100,19.5,1.475,37,41,680}
 }};
 static_assert(fleet.size()==int(Series::Count));
 inline constexpr int fleetSize=int(fleet.size());
@@ -119,7 +120,8 @@ struct Spec {
     Group category()const{return group(series);}
     bool conventional()const{return category()!=Group::Bullet;}
     bool commuter()const{return category()==Group::Local && series!=Series::KiHa40;}
-    bool suburban()const{return bodySeries()==Series::E233 || series==Series::E235;}
+    bool osakaLoop()const{return series==Series::Loop323;}
+    bool suburban()const{return osakaLoop() || bodySeries()==Series::E233 || series==Series::E235;}
     bool metro()const{return series==Series::Ginza || series==Series::Osaka;}
     bool steam()const{return category()==Group::Steam;}
     bool freight()const{return category()==Group::Freight;}
@@ -130,7 +132,7 @@ struct Spec {
     bool loft()const{return series==Series::GSE || series==Series::VSE;}
     bool olderDesk()const{return series==Series::JNR103 || series==Series::JNR201 ||
                                  series==Series::JR205 || series==Series::KiHa40 || series==Series::DD51;}
-    bool twinLevers()const{return !conventional() || olderDesk() || (powerDesk() && series!=Series::M250) ||
+    bool twinLevers()const{return !conventional() || osakaLoop() || olderDesk() || (powerDesk() && series!=Series::M250) ||
                                  series==Series::Rapit || series==Series::Sunrise ||
                                  series==Series::Hinotori || series==Series::Shimakaze;}
     bool rotaryHandle(int index)const{
@@ -150,6 +152,7 @@ struct Spec {
     }
     int maxNose()const{
         if(series==Series::E956)return 1750;
+        if(osakaLoop())return 260;
         if(steam() || series==Series::DD51)return type().noseCm+60;
         return scenic()?700:conventional()?420:classic()?750:1450;
     }
@@ -200,6 +203,7 @@ struct Spec {
     // Vehicle body, excluding the 550 mm gangway gap. The longer
     // end cars carry half a gap at their inner end.
     double length(int car=0)const{
+        if(osakaLoop() && (car==0 || car==cars-1))return 19.57;
         if(supreme() || kamome())return car==0 || car==cars-1?27.075:24.45;
         if(hayabusa())return car==0 || car==cars-1?26.225:24.45;
         if(set500())return car==0 || car==cars-1?26.65:24.45;
@@ -240,7 +244,7 @@ inline Spec ridePreset(Series id){
         // continues to rise for three more metres over the vestibule.
         case Series::H5: case Series::E5:train.noseCm=1200;train.cars=10;break;
         case Series::Bullet200: case Series::E2: case Series::E956:train.cars=10;break;
-        case Series::Jet500: case Series::MaxE4:train.cars=8;break;
+        case Series::Loop323: case Series::Jet500: case Series::MaxE4:train.cars=8;break;
         case Series::E3: case Series::E6: case Series::E8: case Series::Doctor: case Series::Gunma:train.cars=7;break;
         case Series::Kamome: case Series::Bullet800:train.cars=6;break;
         default:break;

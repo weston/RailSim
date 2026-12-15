@@ -78,7 +78,7 @@ void drawgear(Model& m,const Spec& s) {
         for(int i=-3;i<=3;i++)
             m.tube(Iron,{.425,.041*i,.568},{.44,.041*i,.568},.014,7);
     }
-    if(!emu)return;
+    if(!emu || s.osakaLoop())return;
     if(s.series==Series::E235)m.box(Rubber,{.012,0,.347},{.088,1.09,.178});
     // A shallow, bolted step directly under the coupling housing.
     m.box(Shadow,{-.142,0,.325},{.298,1.583,.115});

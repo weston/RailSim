@@ -1,6 +1,7 @@
 import { cameraInput } from './lens.js';
 import { displayTrack } from './showroom-stage.js';
 import { releaseAir, lockCoupler } from './morioka.js';
+import { openChime, closeChime } from './commuter.js';
 
 // This module is only fetched on a deliberate tap. Keep all listeners
 // scoped to the dialog, and render on demand when the mechanisms stop.
@@ -81,7 +82,9 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
             ? action('meter', 'Test dial', 'pilot')
             : seats
               ? action(seats.id, seats.title, seats.icon, seats.title)
-              : '';
+              : tour.doorTest
+                ? action('bell', 'Open doors', 'doors', 'Open doors')
+                : '';
       frame.insertAdjacentHTML(
         'beforeend',
         `<div class="rr-tours">${action('tour', tour.title, tour.icon, tour.title)}${jump}${
@@ -114,6 +117,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
     let selection,
       dark = false,
       spinning = false,
+      doorway = false,
       open = false,
       moved = false,
       motion = 0,
@@ -195,6 +199,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         arm: !!arm,
         inside,
         touring: selection === 'tour' || selection === 'meter',
+        doorway,
         recess: selection === 'tour' && aisle.recess ? aisle.curve : 0,
         aisleTurn: selection === 'tour' ? (aisle.curve ?? 0) : 0,
         meter: selection === 'meter',
@@ -273,6 +278,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
     }
     function preset(id, downstairs = false) {
       const repeat = selection === id;
+      doorway = false;
       if (join) {
         join = undefined;
         frame.querySelector('.rr-caption h2').textContent = title;
@@ -323,6 +329,10 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       if (tour) {
         const b = command('tour');
         if (tour.rollers) command('blinds').hidden = !touring;
+        if (tour.doorTest) {
+          command('bell').hidden = !touring;
+          doorButton();
+        }
         b.innerHTML = touring || meter ? icon('orbit') + 'Outside' : icon(tour.icon) + tour.title;
         b.setAttribute('aria-label', touring || meter ? 'Outside' : tour.title);
         if (seats) {
@@ -460,7 +470,23 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       cursor.parentElement.style.setProperty('--car', n - 1);
       frame.querySelector('.rr-caption span').textContent = location + ' · ' + model.speed + ' km/h';
     }
+    function doorButton() {
+      const label = doorway && open ? 'Close doors' : 'Open doors';
+      const button = command('bell');
+      button.setAttribute('aria-label', label);
+      button.setAttribute('aria-pressed', doorway && open);
+      button.innerHTML = icon('doors') + label;
+    }
     function updateTour() {
+      if (doorway) {
+        doorway = open = false;
+        door = 0;
+        view.azimuth = aisle.yaw;
+        view.elevation = aisle.tilt;
+        view.z = aisle.eye;
+        lens.reset();
+        doorButton();
+      }
       const t = cursor.valueAsNumber / 1000;
       view.x = aisle.start + t * aisle.distance;
       // Turn gently toward the buffet gauge or the small desk. Keep any
@@ -557,6 +583,19 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       } else if (id === 'partner' && arm) {
         view.x = stage.carCenter(partner.car);
         preset('roof');
+      } else if (id === 'bell' && selection === 'tour') {
+        // Face the nearest entrance on the platform side. The reversed
+        // cab's leaves and vestibule have already been turned together.
+        const { center } = stage.nearestDoor(view.x);
+        view.x = center;
+        view.z = 2.346;
+        view.azimuth = Math.PI / 2;
+        view.elevation = -0.021;
+        lens.reset();
+        doorway = true;
+        open = !open;
+        if (door === 0 || door === 1) effect?.(open ? openChime : closeChime);
+        doorButton();
       } else if (id === 'blinds') {
         lowered = !lowered;
         const b = command('blinds');

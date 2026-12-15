@@ -11,12 +11,12 @@
 #include "Supreme.h"
 #include "Tsubame.h"
 #include "Gunma.h"
+#include "CarGlass.h"
 #include <algorithm>
 namespace rail {
-namespace {
 // A continuous panel with radiused seal and an actual glazed aperture.
-void window(Model& m,double x,double y,double width,double z,double h,double span,Surface surround,
-            double band=.57,double exponent=.39,bool inside=false,bool reveal=false) {
+void glass::window(Model& m,double x,double y,double width,double z,double h,double span,Surface surround,
+                   double band,double exponent,bool inside,bool reveal) {
     constexpr int n=32;
     double side=(y>0?1:-1)*(inside?-1:1);
     auto edge=[&](int i,double offset,double out) {
@@ -46,6 +46,8 @@ void window(Model& m,double x,double y,double width,double z,double h,double spa
         m.quad(Glazing,edge(i,0,-.026),edge(i+1,0,-.026),edge(n-i-1,0,-.026),edge(n-i,0,-.026));
     }
 }
+namespace {
+using glass::window;
 struct Livery {Surface roof,windows,sill,line,skirt;};
 Livery scheme(Series id){
     switch(id){
@@ -77,7 +79,7 @@ Livery scheme(Series id){
         case Series::Zero:return {Body,Paint,Body,Body,Paint};
         case Series::Nozomi500: case Series::Jet500:return {Body,Paint,Body,Stripe,Body};
         case Series::MaxE4:return {Body,Body,Paint,Stripe,Paint};
-        case Series::E235:return {Alloy,Body,Body,Body,Body};
+        case Series::Loop323:case Series::E235:return {Alloy,Body,Body,Body,Body};
         case Series::Chuo:case Series::E233:return {Alloy,Body,Body,Paint,Body};
         case Series::E259:return {Body,Seal,Body,Body,Body};
         case Series::KiHa40:return {Alloy,Paint,Paint,Paint,Paint};
@@ -684,7 +686,8 @@ void cityBulkhead(Model& m,const Spec& s){
     for(int i=0;i<3;i++)
         m.box(CabSlate,{x-.051,.986,2.697+i*.069},{.018,.423+.051*i,.019});
     m.box(Seal,{x-.008,-.958,3.354},{.023,.608,.131});
-    numberPlate(m,{x-.033,-.958,3.354},{-1,0,0},{0,-1,0},shonan(s)?"E-01":chuo(s)?"T1":"47",.081,Shell,Iron);
+    numberPlate(m,{x-.033,-.958,3.354},{-1,0,0},{0,-1,0},
+                shonan(s)?"E-01":chuo(s)?"T1":s.osakaLoop()?"LS01":"47",.081,Shell,Iron);
     // Equipment cupboard stays behind the door pocket.
     m.box(Alloy,{x-.121,.988,1.784},{.226,.613,1.009});
     m.box(Silver,{x-.127,.988,2.29},{.237,.617,.014});
@@ -709,6 +712,11 @@ void cockpit(Model& m,const Spec& spec,bool rear=false,bool animateJunior=false)
             m.mount(chair,{{0,0,spec.cabRise()}});
             m.box(Carpet,{x+.56,0,1.27+spec.cabRise()*.5},{1.93,2.56,spec.cabRise()});
         }else seat(m,x,meterOffset(spec));
+        return;
+    }
+    if(spec.osakaLoop()){
+        loopDesk(m,spec);
+        cityBulkhead(m,spec);
         return;
     }
     if(spec.suburban()){
@@ -758,7 +766,7 @@ void saloonGlass(Model& m,const Spec& s,size_t first,bool twoDeck=false){
     for(size_t i=first;i<vertices.size();i++){
         auto& v=vertices[i];
         if(v.z<1.18)continue;
-        if(citySet(s) && std::abs(v.nx)>.99 && std::abs(v.y)<1.555){
+        if((citySet(s) || s.osakaLoop()) && std::abs(v.nx)>.99 && std::abs(v.y)<1.555){
             v.u=-3.f;v.v=0.f;
             continue;
         }
@@ -1610,11 +1618,13 @@ Model buildCar(Spec spec,Car role,CarBuild options){
                     }else m.box(spec.series==Series::Sunrise?Paint:Body,{c,k*1.624,3.32+(h-3.68)/2},{width,.052,h-3.68});
                 }
             }else{
-                if(!observation && !rowByCar(spec) && !citySet(spec)){
+                if(!observation && !rowByCar(spec) && !citySet(spec) && !spec.osakaLoop()){
                     panel(L,L+.97,false);
                     panel(L+.97,L+2.23,false,true);
                 }
-                if(rowByCar(spec)){
+                if(spec.osakaLoop()){
+                    loopWall(m,spec,role,carIndex,k,seats,doors);
+                }else if(rowByCar(spec)){
                     const int car=role==Car::Lead?0:role==Car::Tail?spec.cars-1:carIndex;
                     const bool slide=doors && k==(role==Car::Tail?-1:1);
                     const bool detached=role==Car::Coach && separatePanels && !buffetCar(spec,car);
@@ -1721,7 +1731,7 @@ Model buildCar(Spec spec,Car role,CarBuild options){
         saloonGlass(m,spec,cabPanes,split);
         if(driving)cockpit(m,spec,role==Car::Tail,animateJunior);
         roofEquipment(m,spec,role,h,collector,arm,carIndex);
-        if(citySet(spec)){
+        if(citySet(spec) || spec.osakaLoop()){
             // Long central air return, end-to-end diffusers and bright
             // cross fittings over the doorways.
             m.box(Plaster,{x,0,3.385},{span,.481,.05});

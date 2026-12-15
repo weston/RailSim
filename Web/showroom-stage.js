@@ -7,7 +7,7 @@ import { weave, chairRows, windowBlinds, hokkaidoCarpet } from './mini-cars.js';
 import { armrestTables } from './armrest-tables.js';
 import { joiningDisplay } from './morioka.js';
 import { railGeometry } from './sculpt.js';
-import { commuterSigns } from './commuter.js';
+import { commuterSigns, inspectionStop } from './commuter.js';
 import { carriageSigns } from './side-boards.js';
 import { rollingStock } from './finish.js';
 import { instrumentPanel } from './panel.js';
@@ -105,7 +105,7 @@ function wheelHatch(shell, inset, trash) {
 // Inspection views use the same local axes as the vehicle mesh.
 // A loop train can be inspected in any car. At the far end turn
 // around to keep the cab partition ahead of the viewer.
-function interiorTour(cars, body, code) {
+function interiorTour(cars, body, code, head) {
   const restaurant = cars.findIndex((c) => c.restaurant);
   const pitch = body + 0.55;
   const suite = cars.findIndex((car) => car.recliner);
@@ -351,13 +351,15 @@ function interiorTour(cars, body, code) {
   const quick = code === 'Chuo' && cars.length === 12;
   const shonan = code === 'E233' && cars.length === 10;
   const commuter = shonan || quick;
-  if (commuter || (code === 'E235' && cars.length === 11)) {
+  const osaka = code === '323' && cars.length === 8;
+  if (commuter || osaka || (code === 'E235' && cars.length === 11)) {
     return {
       title: 'Inside',
       icon: 'coach',
       label: 'Move along the aisle',
       unit: 'Section',
-      count: 4,
+      count: osaka ? 3 : 4,
+      doorTest: osaka || code === 'E235',
       motion: quick
         ? {
             id: 'turn',
@@ -390,7 +392,7 @@ function interiorTour(cars, body, code) {
         const stop = gates[0] - direction * 1.47;
         return {
           car,
-          start: start - car * pitch,
+          start: start - head(car),
           distance: stop - start,
           eye: 2.572,
           tilt: -0.114,
@@ -439,7 +441,8 @@ export function displayTrack(canvas, core, index, entry, route) {
     const data = core.showModel(index);
     if (!data?.cars?.length) throw Error('Unknown train');
     const { cars, length, nose, rearNose, body, spacing, inset, cab, rearCab } = data;
-    const tour = interiorTour(cars, body, entry.code);
+    const head = (i) => cars[i].offset ?? i * (body + 0.55);
+    const tour = interiorTour(cars, body, entry.code, head);
     const ceiling =
       tour &&
       (tour.icon === 'dining' || tour.motion
@@ -559,7 +562,7 @@ export function displayTrack(canvas, core, index, entry, route) {
       });
       return pair.seconds;
     }
-    let tiltSeats;
+    let tiltSeats, platform;
     const turn = [];
     const arms = [];
     const detail = chairRows(
@@ -663,6 +666,7 @@ export function displayTrack(canvas, core, index, entry, route) {
       inside,
       join,
       touring,
+      doorway,
       recess = 0,
       aisleTurn = 0,
       motion,
@@ -714,6 +718,14 @@ export function displayTrack(canvas, core, index, entry, route) {
           },
           steam,
         );
+      }
+      if (doorway && !platform) {
+        platform = inspectionStop(origin, destination, series, trash);
+        track.add(platform);
+      }
+      if (platform) {
+        platform.visible = doorway;
+        if (doorway) platform.position.x = x;
       }
       const seatsMoved = lastMotion !== motion;
       if (jacket && jacket.visible === pistons) {
@@ -823,7 +835,13 @@ export function displayTrack(canvas, core, index, entry, route) {
       if (touring) {
         hatch?.(false, 0);
         const child = meter && tour.junior;
-        const side = child ? -child.y : meter ? 1.013 : (tour.offsets?.[carAt(x)] ?? tour.side ?? 0);
+        const side = doorway
+          ? 0.827
+          : child
+            ? -child.y
+            : meter
+              ? 1.013
+              : (tour.offsets?.[carAt(x)] ?? tour.side ?? 0);
         if (series === 'Kamome' && carAt(x) < 3) {
           // Aim between the cushion and the tray on narrow portrait screens.
           const frame = tall * (1 - aisleTurn);
@@ -838,11 +856,13 @@ export function displayTrack(canvas, core, index, entry, route) {
         }
         camera.position.set(x, z, side);
         camera.lookAt(x + Math.cos(azimuth), z + Math.tan(elevation), side - Math.sin(azimuth));
-        const field = child
-          ? T.MathUtils.clamp(0.809 / camera.aspect, 0.545 + compact * 0.154, 1.99)
-          : meter
-            ? T.MathUtils.clamp(0.53 / camera.aspect, 0.294, 1.285)
-            : T.MathUtils.clamp(1.021 / camera.aspect, 0.514, 0.938);
+        const field = doorway
+          ? T.MathUtils.clamp(0.496 / camera.aspect, 0.68 + 0.154 * compact, 1.28)
+          : child
+            ? T.MathUtils.clamp(0.809 / camera.aspect, 0.545 + compact * 0.154, 1.99)
+            : meter
+              ? T.MathUtils.clamp(0.53 / camera.aspect, 0.294, 1.285)
+              : T.MathUtils.clamp(1.021 / camera.aspect, 0.514, 0.938);
         camera.fov = T.MathUtils.radToDeg(2 * Math.atan((field + recess * 0.219) / zoom));
       } else if (inside) {
         // Look from a fixed seat rather than orbiting through the shell.
@@ -904,7 +924,6 @@ export function displayTrack(canvas, core, index, entry, route) {
       if (Math.abs(tip.z) > 1) return null;
       return { x: (1 + tip.x) * 0.5 * canvas.clientWidth, y: (1 - tip.y) * 0.5 * canvas.clientHeight };
     }
-    const head = (i) => cars[i].offset ?? i * (body + 0.55);
     const carAt = (x) => {
       for (let i = cars.length - 1; i > 0; --i) if (-x >= head(i)) return i;
       return 0;
