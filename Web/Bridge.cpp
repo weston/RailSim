@@ -16,6 +16,7 @@
 #include "Hinotori.h"
 #include "Narita.h"
 #include "Skyliner.h"
+#include "Laview.h"
 #include "Jacobs.h"
 #include "Tsubame.h"
 #include "Play.h"
@@ -830,6 +831,24 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             if(!layout.suite){
                 val::global("Object").call<val>("assign",car,layout.green?first:ordinary);
                 car.set("style",layout.green?0:1);
+            }
+        }
+    }
+    if(s.laview()){
+        const auto seat=mesh(laview::chair(),true);
+        for(int i=0;i<count;i++){
+            auto car=cars[i];
+            const auto p=laview::plan(i);
+            car.set("span",s.length(i));
+            car.set("offset",s.carOffset(i));
+            car.set("start",p.first);
+            car.set("rows",p.rows);
+            car.set("pitch",laview::pitch);
+            car.set("style",0);
+            car.set("chair",seat);
+            if(shop && p.cab()){
+                const double glass=p.rear()?s.length(i)-laview::partition:laview::partition;
+                car.set("partition",-s.carOffset(i)-glass);
             }
         }
     }

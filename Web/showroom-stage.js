@@ -15,6 +15,7 @@ import { instrumentPanel } from './panel.js';
 import { panoramaTour, accessLadders } from './observation-lounge.js';
 import { inspectionDesk, surveyCamera } from './east-i.js';
 import { drinksMachine, skylinerTour } from './skyliner.js';
+import { laviewTour, privacyGlass } from './laview.js';
 import { naritaTour, suitcaseService } from './narita.js';
 import { islandTour, trayService } from './shimakaze.js';
 import { hatRacks } from './hat-racks.js';
@@ -116,6 +117,7 @@ function wheelHatch(shell, inset, trash) {
 function interiorTour(cars, body, code, head) {
   if (code === 'E926' && cars.length === 6) return inspectionDesk(cars);
   if (cars[3]?.vending) return skylinerTour(cars);
+  if (cars[0]?.partition) return laviewTour(cars);
   if (cars[0].luggage) return naritaTour(cars);
   if (code === 'K80000' && cars.length === 8) return hinotoriTour(cars);
   if (code === 'K50000' && cars.length === 6) return islandTour(cars);
@@ -549,7 +551,8 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
     const series = entry.code;
     const steam = entry.family === 1;
     const arrival = series === 'K80000' && cars.length === 8 ? arrivalLights() : null;
-    const lookout = !!(tour?.panorama || arrival);
+    const privacy = tour?.privacy ? privacyGlass(scene, trash) : null;
+    const lookout = !!(tour?.panorama || arrival || privacy);
     const cabins =
       (tour?.rooms && !tour.desk) || tour?.special || lookout || activity
         ? cabinWindows(scene, floor, trash, invalidate, lookout, !!dessert)
@@ -1089,6 +1092,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
       }
       if (room && tour.desk && !inspector) inspector = surveyCamera(scene, trash, tour.desk);
       inspector?.frame(renderer, room, dark);
+      privacy?.frame(renderer, touring ? cars[carAt(x)].partition : undefined, fromRear, dark, motion);
       renderer.render(scene, camera);
     }
     // Position the two touch targets over the actual grips. Their pivots
@@ -1161,7 +1165,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
       tour,
       itemAt(clientX, clientY) {
         const box = canvas.getBoundingClientRect();
-        return (machine ?? inspector)?.pick(camera, {
+        return (machine ?? inspector ?? privacy)?.pick(camera, {
           x: (2 * (clientX - box.left)) / box.width - 1,
           y: 1 - (2 * (clientY - box.top)) / box.height,
         });

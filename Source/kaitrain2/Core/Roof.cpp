@@ -8,6 +8,7 @@
 #include "Hinotori.h"
 #include "Skyliner.h"
 #include "EastI.h"
+#include "Laview.h"
 #include "Kintetsu.h"
 #include "PS208.h"
 
@@ -26,6 +27,7 @@ bool collectorOn(const Spec& s,int i){
     if(firstHikari(s) || s.skyliner())return i%2==1;
     if(s.seto() || s.narita())return i==2 || i==4;
     if(s.eastI())return i==1 || i==3 || i==5;
+    if(s.laview())return i==1 || i==3 || i==5;
     if(s.gse())return i==1 || i==3 || i==5;
     if(s.lse())return lse::collector(i);
     if(s.vse())return i==2 || i==7;
@@ -463,6 +465,11 @@ void roofEquipment(Model& m,const Spec& s,Car role,double h,bool collector,Model
         odakyu::roof(m,s,car);
         if(collector && car%2==1)
             singleArm(separate?*separate:m,{car==5?2.61-s.length(car):-2.61,0,h+.052},car==5?1:-1,false);
+        return;
+    }
+    if(s.laview()){
+        laview::roof(m,car);
+        if(collector && collectorOn(s,car))singleArm(separate?*separate:m,{-2.169,0,h+.042},-1,false);
         return;
     }
     if(s.skyliner()){

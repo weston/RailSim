@@ -29,6 +29,7 @@ static void checkMesh(const Model& m){
 #include "NaritaTests.h"
 #include "SkylinerTests.h"
 #include "EastITests.h"
+#include "LaviewTests.h"
 #include "CompanyTests.h"
 #include "SceneryTests.h"
 static void checkShortRides(){
@@ -1094,6 +1095,7 @@ int main(){
     checkNarita();
     checkSkyliner();
     checkS51();
+    checkLaview();
     checkInstruments();
     checkCabSightlines();
     checkCorridor();

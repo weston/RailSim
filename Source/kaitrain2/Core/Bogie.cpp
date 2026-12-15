@@ -300,6 +300,7 @@ void truckFrame(Model& m,const Spec& s,Car role,double cx,double halfSpacing,int
     const bool idler=diesel && std::abs(cx+s.length()*.5)<.01;
     if(s.eastI() && car==2)easti::measuringTruck(m,cx);
     const bool powered=s.eastI()?car!=2:s.narita()?role==Car::Coach:
+        s.laview()?car==1 || car==2 || car==5 || car==6:
         s.skyliner()?car!=4 && car!=5:
         s.hinotori()?hino::plan(car).motor():
         s.shima()?role==Car::Coach && car!=2:

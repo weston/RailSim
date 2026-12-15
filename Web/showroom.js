@@ -331,7 +331,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         b.innerHTML = icon(id === 'mark' ? 'right' : 'rail') + label;
         b.setAttribute('aria-label', label);
       }
-      if (tour?.rooms && tour.cafe) {
+      if ((tour?.rooms && tour.cafe) || tour?.privacy) {
         moved = false;
         motion = 0;
       }
@@ -779,9 +779,10 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         preset('tour', id);
       } else if (id === seats?.id) {
         if (seats.shortcut && (selection !== 'tour' || !aisle.hasMotion)) {
-          if (seats.everyRow || !tour.path(stage.carAt(view.x)).hasMotion)
+          const mode = tour.choices || tour.privacy ? seats.id : false;
+          if (seats.everyRow || !tour.path(stage.carAt(view.x), mode).hasMotion)
             view.x = stage.carCenter(seats.target);
-          preset('tour', tour.choices ? seats.id : false);
+          preset('tour', mode);
         } else {
           moved = !moved;
           if (tour.choices) tour.choices[aisle.item] = moved;
@@ -814,9 +815,18 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
     };
     canvas.addEventListener('pointerdown', lens.start);
     function release(event) {
-      if (!lens.release(event) || selection !== 'tour' || (aisle.item === undefined && !tour.desk)) return;
+      if (
+        !lens.release(event) ||
+        selection !== 'tour' ||
+        (aisle.item === undefined && !tour.desk && !tour.privacy)
+      )
+        return;
       const index = stage.itemAt(event.clientX, event.clientY);
       if (index === undefined) return;
+      if (tour.privacy) {
+        if (aisle.hasMotion) actionFor(seats.id);
+        return;
+      }
       if (tour.desk) {
         if (index < 0) return actionFor('room');
         cursor.value = (index * 1000) / (tour.count - 1);

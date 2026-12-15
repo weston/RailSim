@@ -43,6 +43,12 @@ Mapzen. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Adminis
 
 kaitrain2 quantizes the heights, groups sea samples and estimates structure types for gameplay. Mapzen and the source agencies have no role in those estimates.
 
+## Seibu 001 Laview
+
+[Seibu’s illustrated guide](https://www.seiburailway.jp/railways/laview/pdf/pamphlet_201902.pdf#page=13) shows the formation, dimensions, window and door positions, cab and upholstery. The [vehicle profile](https://www.seiburailway.jp/railway/encyclopedia/001/), [technical notes and photographs](https://ja.wikipedia.org/wiki/西武001系電車) and [running speed table](https://ats-s.sakura.ne.jp/zukan/sr001.html) informed the 1.5 m spherical glazing, 1.07 m pitch, cab partition, collection gear and choice of 105 km/h in service. Seats per car are 26, 60, 60, 60, 48, 60, 60 and 48.
+
+The shell, sliding doors, interior and switchable partition are original models. The opaque panels approximate the transition into the sphere. The game uses flat side windows, a simplified console and a 160.6 m body span including the seven gaps. The viewer simulates the electronic curtain by scattering a low resolution view of the desk. The route displays show the player's selected trip.
+
 ## E926 East i
 
 [JR East’s inspection train overview](https://media.jreast.co.jp/articles/1653) and [comparison with the E927](https://www.jreast.co.jp/press/2025/20251007_ho02.pdf) describe the red and white E926 and its measurement duties. The [S51 technical summary and formation photographs](https://ja.wikipedia.org/wiki/新幹線E926形電車) informed the mini-Shinkansen proportions, three pantographs, roof equipment, different window patterns, green chairs, 820 mm wheels on car 3 and 860 mm wheels on the five motor cars. The game uses 128 m over six bodies and five gaps, 2.945 m width and 275 km/h.

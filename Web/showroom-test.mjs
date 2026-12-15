@@ -151,6 +151,18 @@ export async function showroomTest(browser, url, engine) {
               if (o.name.startsWith('Drink key ')) window.frameCheck.flavors.push(location);
               else window.frameCheck.can = location;
             }
+            if (o.visible && o.name === 'Laview adjustable partition') {
+              const point = o.position.clone().project(camera);
+              const { left, top, width, height } = renderer.domElement.getBoundingClientRect();
+              const { veil, cabin, sun } = o.material.uniforms;
+              window.frameCheck.partition = {
+                x: left + ((1 + point.x) * width) / 2,
+                y: top + ((1 - point.y) * height) / 2,
+                frosted: veil.value,
+                cabin: cabin.value?.isRenderTargetTexture,
+                light: sun.value,
+              };
+            }
             if (o.visible && (o.name.startsWith('Camera key ') || o.name === 'Survey screen')) {
               const point = o.position.clone().project(camera);
               const { left, top, width, height } = renderer.domElement.getBoundingClientRect();
@@ -906,6 +918,52 @@ export async function showroomTest(browser, url, engine) {
     assert.match(await p.locator('.rr-caption span').textContent(), /Premium.*8/);
     await action('close');
     await closed();
+    await p.setViewportSize({ width: 390, height: 844 });
+    await tap('look:001');
+    await ready();
+    await action('glass');
+    const glassKey = p.locator('[data-model=glass]');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 1 of 8');
+    for (const size of [
+      [390, 844],
+      [568, 320],
+      [320, 568],
+    ]) {
+      await fits(...size);
+      await p.waitForFunction(() => window.frameCheck.partition?.frosted === 0);
+      const { x, y } = (await sample()).partition;
+      await p.touchscreen.tap(x, y);
+      await p.waitForFunction(
+        () => window.frameCheck.partition?.frosted === 1 && window.frameCheck.partition.cabin,
+      );
+      assert.equal(await glassKey.getAttribute('aria-label'), 'Clear glass');
+      await action('glass');
+      await p.waitForFunction(() => window.frameCheck.partition?.frosted === 0);
+      assert.equal(await glassKey.getAttribute('aria-label'), 'Frost glass');
+    }
+    await action('tour');
+    await slider.fill('375');
+    await action('tour');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 1 of 15');
+    assert.equal(await glassKey.getAttribute('aria-label'), 'Front row');
+    await action('glass');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 1 of 8');
+    await action('rear');
+    await action('tour');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 1 of 12');
+    assert.equal(await glassKey.getAttribute('aria-label'), 'Front row');
+    await action('glass');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 1 of 12');
+    await action('glass');
+    await action('light');
+    await p.waitForFunction(
+      () => window.frameCheck.partition?.light < 0.7 && window.frameCheck.partition.frosted === 1,
+    );
+    await action('tour');
+    await p.waitForFunction(() => !window.frameCheck.partition);
+    await action('close');
+    await closed();
+    assert.deepEqual(await state(), initial);
     await p.setViewportSize({ width: 390, height: 844 });
     await tap('look:E926');
     await ready();

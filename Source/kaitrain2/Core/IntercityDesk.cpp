@@ -71,6 +71,18 @@ void counter(Model& m,const Spec& s,const Trim& t){
         m.box(t.face,{.386,0,-.051},{.463,2.369,.375});
         m.box(Seal,{.193,0,.14},{.321,2.382,.019});
         m.box(t.edge,{.18,0,.117},{.29,2.388,.014});
+    }else if(s.laview()){
+        // Tuck the lower ducts inboard of the spherical nose.
+        m.box(t.face,{.276,0.,-.028},{.343,2.493,.371});
+        m.box(Console,{.148,0.,-.735},{.261,1.75,.984});
+        m.box(Seal,{.016,0.,-.514},{.014,1.577,.281});
+        for(int j=-3;j<=3;j++)m.box(Iron,{.006,0.,-.518+j*.037},{.013,1.541,.015});
+        for(int k:{-1,1}){
+            m.box(t.shell,{.075,k*1.138,-.601},{.332,.203,.727});
+            V foot{-.137,meterOffset(s)+.19*k,-1.133};
+            m.tube(Iron,foot-V{0,.094,0},foot+V{0,.094,0},.031);
+            m.beam(Rubber,foot-V{.071,0,.026},foot+V{.13,0,.067},.151,.024);
+        }
     }else{
         // Recess for the driver's knees, including a foot rest, two pedal
         // pads and the service covers behind the opposite window.
@@ -137,7 +149,7 @@ void chair(Model& m,const Spec& s,const Trim& t){
     }
     m.box(Seal,{-1.412,y,z+.921},{.128,.367,.215});
     m.box(Fabric,{-1.362,y,z+.928},{.086,.357,.207});
-    if(s.kintetsu())return; // Clear partition to the raised observation seats.
+    if(s.kintetsu() || s.laview())return; // Clear partition to the observation seats.
     // Keep the vestibule light out of the upper half of the windscreen.
     {
         m.box(t.face,{-1.555,0,.466},{.064,3.105,.417});

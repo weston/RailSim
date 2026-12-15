@@ -25,10 +25,11 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 * On the [Odakyu GSE](#two-views-from-the-front), try **Front row → Ladder** to see how the driver gets upstairs.
 * On the white [Odakyu VSE](#turn-the-observation-seats), try **Front row → Turn seats**. Then tap **Outside → Café** to see where the tea comes from.
 * On the orange [Odakyu LSE](#roll-the-service-sign), try **Sign → Next sign**. Can you find Enoshima?
+* On the silver [Seibu Laview](#look-through-the-partition), tap **Front row**. Touch the glass between you and the driver to turn it cloudy. Tap again to look through.
 * Try the two airport trains. [Pack your bags](#pack-for-the-airport) on the Narita Express or [choose a drink](#choose-a-drink) on the Skyliner.
 * Visit the red [Hinotori](#a-seat-that-slides-forward) and watch the seats slide as you tap **Premium → Recline**.
 * On the blue and white [Kintetsu Shimakaze](#dessert-with-a-sea-view), tap **Café → Dessert**. Can you find the ship at night?
-* On the [Nankai Rapi:t](#pack-for-the-airport), choose **Super Seat → Open bins** and look for a suitcase with a red tag.
+* On the [Nankai Rapi:t](#open-the-overhead-bins), choose **Super Seat → Open bins** and look for a suitcase with a red tag.
 * On the [285 Sunrise](#a-night-on-the-sunrise), choose **Inside → Next room** to find the bunk beds, lounge and carpet berths. Tap the moon to see the lights outside.
 * On the orange [Chuo Rapid](#turn-the-chuo-seats), tap **Green Car → Turn seats**. Can you see which rows start moving first?
 * On the **E235 Yamanote**, slide to a car, tap **Inside** and drag the slider again to travel down its aisle. Turn to look at the route screens above each door. **Outside** keeps the same car selected.
@@ -64,6 +65,17 @@ Open **Train shop → D51 → 3D → Pistons**. Drag the slider to **0°** and t
 **Play** turns the wheels slowly. Pinch out to see the piston rings or pinch in until you can follow the rod all the way to the second driving axle. Turn the engine around to see why the two sides move a quarter turn apart. Tap **Wheels** to put the covers back on.
 
 The [cylinder dimensions](../Art/SOURCES.md#steam-motion) differ across the fleet. On a D51, C62 or C57 the piston travels 660 mm. The other four engines have a 610 mm stroke. The simulated mechanism uses a fixed setting for steam admission. The cutaway shows the moving steel parts and omits steam flow.
+
+### Look through the partition
+
+Choose **Train shop → 001 Laview → 3D → Front row**. Tap the glass or **Frost glass**. The cream posts, handle and route screens stay in place as the cab disappears. Tap **Clear glass** to see the driver’s desk again. Try **Back → Front row** to see the other end.
+
+| Look through the glass | Turn on the electronic curtain |
+| --- | --- |
+| ![The driver’s desk and spherical windshield](Captures/Fleet/Laview-clear.jpg) | ![The same seat with the electronic curtain on](Captures/Fleet/Laview-frost.jpg) |
+| ![Eight cars with a silver exterior](Captures/Fleet/Laview.jpg) | ![The yellow seats and the 1.35 m tall windows](Captures/Fleet/Laview-saloon.jpg) |
+
+On **Inside**, slide through the yellow seats. Look for two single seats in car 1 beside the wheelchair spaces. The [eight-car set](../Art/SOURCES.md#seibu-001-laview) carries 422 people and runs at up to 105 km/h. Its first door opens in the opposite direction from the other seven.
 
 ### Choose a drink
 
@@ -147,7 +159,7 @@ Choose **Train shop → 70000 GSE → 3D → Front row**. Slide from the left wi
 
 Try **Inside → Ladder**. The ceiling opens and a second set of rungs slides out. Tap **Fold up** to watch the steps tuck away. **Back → Front row** takes you to the other end. Each observation lounge has four rows of four seats. The [seven-car GSE](../Art/SOURCES.md#odakyu-70000-gse) seats 400 in all, including the two removable places in car 4. The shop shares the same car sizes, seats and window openings as the ride. The ladder and seat controls stay in the shop.
 
-### Pack for the airport
+### Open the overhead bins
 
 Choose **Train shop → 50000 Rapi:t → 3D → Inside**. Tap **Super Seat** to jump from the four seats across in car 1 to the wider three-seat rows in car 5. Try **Open bins**, then drag the slider to look for cases. The last row turns to face a porthole. **Back → Inside** starts at the other cab.
 
@@ -593,13 +605,13 @@ The [Tokyo Metro design notes](https://www.tokyometro.jp/corporate/enterprise/pa
 
 | ID | Limited express and airport | Detail |
 | ---: | --- | --- |
-| 32 | [Nankai 50000 Rapi:t](../Art/Fleet/Rapit.jpg) | [Six cars with two seat layouts and 138 bin doors](#pack-for-the-airport) |
+| 32 | [Nankai 50000 Rapi:t](../Art/Fleet/Rapit.jpg) | [Six cars with two seat layouts and 138 bin doors](#open-the-overhead-bins) |
 | 33 | [Odakyu 70000 Romancecar GSE](../Art/Fleet/GSE.jpg) | Red observation lounge, lights between decks and a raised driving cab |
 | 34 | [Odakyu 50000 Romancecar VSE](../Art/Fleet/VSE.jpg) | Ten cars, shared trucks, swivel seats, café and tables under a vaulted ceiling |
 | 35 | [Kintetsu 80000 Hinotori](../Art/Fleet/K80000.jpg) | Eight-car HV51, forty headlamps, [327 reclining seats](#a-seat-that-slides-forward) and blue arrival lighting |
 | 36 | [Kintetsu 50000 Shimakaze](../Art/Fleet/K50000.jpg) | SV01 with raised observation seats, a [two-level café](#dessert-with-a-sea-view), private rooms and three salons |
 | 37 | [Tobu N100 Spacia X](../Art/Fleet/N100.jpg) | Tapered windshield and hexagonal side windows |
-| 38 | [Seibu 001 Laview](../Art/Fleet/001.jpg) | Silver rounded face, tall windows and yellow upholstery |
+| 38 | [Seibu 001 Laview](../Art/Fleet/001.jpg) | Spherical windscreen, 422 yellow seats and [switchable glass](#look-through-the-partition) |
 | 39 | [Keisei AE Skyliner](../Art/Fleet/AE.jpg) | Eight-car AE01 with four central lamps, 398 seats and a [working drinks machine](#choose-a-drink) |
 | 40 | [JR E261 Saphir Odoriko](../Art/Fleet/E261.jpg) | White windscreen surround, low lamp clusters and turquoise belt |
 | 57 | [Odakyu 7000 Romancecar LSE](../Art/Fleet/LSE.jpg) | Vermilion 7004, eleven cars, two observation lounges and a [rolling service sign](#roll-the-service-sign) |
