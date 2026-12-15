@@ -15,6 +15,9 @@ struct WiperSweep {
     bool parkRight=false;
 };
 WiperSweep windscreen(const Spec&);
+void grandHikari(Model&,const Spec&,bool rear);
+WiperSweep hikariSweep();
+V hikariScreen(const Spec&,double t,double y,double gap);
 void commuterFront(Model&,const Spec&,bool rear);
 void localFront(Model&,const Spec&,bool rear);
 struct Headboard {

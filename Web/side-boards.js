@@ -24,6 +24,24 @@ const services = {
   E2: ['やまびこ', 'YAMABIKO', '#385faa'],
 };
 const local = ['普 通', 'LOCAL', '#318954'];
+const v9 = [
+  '121-3009',
+  '126-3041',
+  '125-3025',
+  '126-3042',
+  '125-3809',
+  '126-3043',
+  '179-3009',
+  '168-3009',
+  '179-3109',
+  '178-3009',
+  '125-3709',
+  '126-3044',
+  '125-3026',
+  '126-3045',
+  '125-3027',
+  '122-3009',
+];
 const j70 = [
   'E223-1020',
   'E226-1120',
@@ -54,12 +72,15 @@ const express = {
 
 function atlas(code, destination, cars) {
   const yamabiko = code === 'E2' && cars === j70.length;
-  const paper = ['0', '100', '200', '300', '103', '201', '205', 'KiHa40'].includes(code);
+  const grand = code === '100' && cars === v9.length;
+  const paper = !grand && ['0', '100', '200', '300', '103', '201', '205', 'KiHa40'].includes(code);
   const c = document.createElement('canvas');
   c.width = 1024;
   c.height = 512;
   const g = c.getContext('2d');
-  const [label, english, accent] = express[code] ?? services[code] ?? local;
+  const [label, english, accent] = grand
+    ? ['グランドひかり', 'GRAND HIKARI', '#bd302c']
+    : (express[code] ?? services[code] ?? local);
   const brass = ['E001', '87', '285', 'K80000', 'N100'].includes(code);
   const metal = g.createLinearGradient(0, 0, 0, 164);
   for (const [n, color] of [
@@ -103,7 +124,8 @@ function atlas(code, destination, cars) {
     g.fillStyle = brass ? '#e9c582' : '#cad1d2';
     g.fillRect(x, y, 120, 120);
     g.fillStyle = paper ? '#f9f4e3' : express[code] ? accent : services[code] ? '#163960' : '#253038';
-    if (yamabiko && i === 8) g.fillStyle = '#08663d';
+    if ((yamabiko && i === 8) || (grand && [6, 8, 9].includes(i))) g.fillStyle = '#08663d';
+    if (grand && i === 7) g.fillStyle = '#8c2738';
     g.fillRect(x + 4, y + 4, 112, 112);
     g.fillStyle = paper ? '#101c2b' : brass ? '#fff0be' : '#ffffff';
     line(i + 1, x + 60, y + 64, 103, 98);
@@ -124,7 +146,13 @@ function atlas(code, destination, cars) {
     g.fillRect(x + 1, y + 1, 126, 38);
     g.fillStyle = '#e0e3db';
     const t4 = code === '923' && cars === 7;
-    const number = t4 ? 'T4' : yamabiko ? j70[i] : code + '-' + String(i + 1).padStart(2, '0');
+    const number = t4
+      ? 'T4'
+      : yamabiko
+        ? j70[i]
+        : grand
+          ? v9[i]
+          : code + '-' + String(i + 1).padStart(2, '0');
     line(number, x + 64, y + 21, 26, 116);
   }
   const map = new T.CanvasTexture(c);

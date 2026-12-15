@@ -10,29 +10,47 @@ struct Saloon {
 inline constexpr double rearLanding=2.1,rearDoorWidth=1.24;
 // Behind the driving seat, immediately ahead of the first platform door.
 inline constexpr double cabPartition=.783;
-// Layout for the full ten-car J70. The shorter workshop consists use
+// Full-length J70 and V9 formations. The shorter workshop consists use
 // their original saloon and door layout, including in existing saves.
 inline bool yamabiko(const Spec& s){return s.series==Series::E2 && s.cars==10;}
+inline bool grandHikariSet(const Spec& s){return s.series==Series::Bullet100 && s.cars==16;}
+inline bool rowByCar(const Spec& s){return yamabiko(s) || grandHikariSet(s);}
+inline bool hikariDeck(const Spec& s,int car){return grandHikariSet(s) && car>=6 && car<=9;}
+inline bool diningCar(const Spec& s,int car){return grandHikariSet(s) && car==7;}
+// Car 10 loses a row on each deck to the conductor's compartment.
+inline int hikariRows(int car){return car==7?0:car==9?9:10;}
 inline bool greenCar(const Spec& s,int car){return yamabiko(s) && car==8;}
-struct YamabikoCabin {
-    int rows;
-    bool green,end;
+inline bool aftOnly(const Spec& s,int car){return greenCar(s,car) || hikariDeck(s,car);}
+struct RowPlan {
+    int rows,omitted;
+    bool green;
     double start,pitch;
     double back()const{return start+pitch*rows;}
-    int places()const{return rows*(green?4:5)-(green || end);}
+    int places()const{return rows*(green?4:5)-omitted;}
 };
-inline YamabikoCabin yamabikoCabin(const Spec& s,int car){
-    constexpr int count[]={11,20,17,20,15,20,17,20,13,13};
-    const bool green=greenCar(s,car),end=car==0 || car==9;
+inline RowPlan rowPlan(const Spec& s,int car){
+    constexpr int j70[]={11,20,17,20,15,20,17,20,13,13};
+    constexpr int v9[]={13,20,18,20,16,20,0,0,0,0,15,20,18,20,18,13};
+    const bool hikari=grandHikariSet(s);
+    const bool green=greenCar(s,car),end=car==0 || car==s.cars-1;
     const double nose=end?s.nose():0.;
     // Keep the platform door and a clear gangway on our equal-length
-    // car bodies. Only the last cab needs a tighter pitch in service.
+    // car bodies. Tighten the spacing at the cabs if necessary.
     const double front=nose+(green?1.29:2.23);
     const double room=s.length()-rearLanding-front;
-    const int rows=std::min(count[std::clamp(car,0,9)],int((room-.28)/.879));
-    const double pitch=std::min(green?1.16:.98,(room-.28)/rows);
+    const int count=hikari?v9[std::clamp(car,0,15)]:j70[std::clamp(car,0,9)];
+    const int rows=std::max(1,std::min(count,int((room-.28)/.879)));
+    const double pitch=std::min(green?1.16:hikari?1.04:.98,(room-.28)/rows);
     const double margin=room-rows*pitch;
-    return {rows,green,end,front+std::min(margin*.5,.641),pitch};
+    const int omitted=hikari?(car==10?2:0):int(green || end);
+    return {rows,omitted,green,front+std::min(margin*.5,.641),pitch};
+}
+// Shared coach buffers use positive keys for single-deck window
+// layouts. The restaurant and the two sizes of two-storey car have
+// their own floors, glazing, platform doors and upholstery.
+inline int cabinKey(const Spec& s,int car){
+    if(hikariDeck(s,car))return -1-hikariRows(car);
+    return rowPlan(s,car).rows;
 }
 inline Saloon saloon(const Spec& s,double nose){
     double back=s.length()-(s.conventional()?rearLanding:.2);
@@ -79,9 +97,10 @@ struct Model;
 void deckFloors(Model&,const Spec&,double height,double nose);
 void entryTrim(Model&,const Spec&,double a,double b,int side);
 inline int bulletSeats(const Spec& s){
-    if(yamabiko(s)){
+    if(rowByCar(s)){
         int total=0;
-        for(int i=0;i<s.cars;i++)total+=yamabikoCabin(s,i).places();
+        for(int i=0;i<s.cars;i++)
+            total+=hikariDeck(s,i)?8*hikariRows(i):rowPlan(s,i).places();
         return total;
     }
     auto places=[&](double nose){

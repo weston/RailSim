@@ -18,7 +18,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       ${action('out', 'Zoom out', 'minus')}
     </div>
     <div class="rr-stand">
-      <div class="rr-find-car" style="--cars:${model.rideCars}">
+      <div class="rr-find-car">
         <input type="range" aria-label="Move along the train" min="0" max="1000" step="1" value="0">
         <span aria-hidden="true"></span>
       </div>
@@ -45,7 +45,8 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
   }
   try {
     stage = displayTrack(canvas, core, models.indexOf(model), model, route);
-    const { length, body, nose, steam } = stage;
+    const { length, body, nose, steam, diner } = stage;
+    if (diner) frame.insertAdjacentHTML('beforeend', action('diner', 'Dining car', 'dining', 'Dining car'));
     const freight = model.freight;
     let selection,
       dark = false,
@@ -61,9 +62,10 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       if (!request && dialog.open) request = requestAnimationFrame(paint);
     }
     function turn(dx, dy) {
-      if (selection === 'cab') {
+      if (selection === 'cab' || selection === 'diner') {
         const scale = 1.72 / Math.min(canvas.clientWidth, canvas.clientHeight) / lens.target;
-        view.azimuth = Math.max(-1.15, Math.min(1.15, view.azimuth + dx * scale));
+        const angle = view.azimuth + dx * scale;
+        view.azimuth = selection === 'diner' ? angle : Math.max(-1.15, Math.min(1.15, angle));
         view.elevation = Math.max(-1.18, Math.min(0.49, view.elevation + dy * scale * (inverted ? -1 : 1)));
         invalidate();
         return;
@@ -93,11 +95,13 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         dark,
         wheels: selection === 'wheels',
         inside,
+        dining: selection === 'diner',
         speed: inside ? speed : 0,
       });
       if (spinning || door !== target || zoom !== lens.target) invalidate();
     }
     function position(selection) {
+      if (selection === 'diner') return [diner.start, 3.703, 0, -0.176, 0, 12];
       if (selection === 'cab') {
         const { x, z, yaw, pitch } = stage.cabAt(view.x);
         return [x, z, yaw, pitch, 0, 9];
@@ -135,7 +139,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       selection = id;
       spinning = id === 'wheels' && (!repeat || !spinning);
       open = id === 'door' && (!repeat || !open);
-      if (id === 'wheels' || id === 'cab') door = 0;
+      if (id === 'wheels' || id === 'cab' || id === 'diner') door = 0;
       if (!repeat || !['wheels', 'door'].includes(id)) {
         [view.x, view.z, view.azimuth, view.elevation, view.radius, view.span] = position(id);
         lens.reset();
@@ -147,8 +151,19 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         b.setAttribute('aria-pressed', key === 'wheels' ? spinning : key === 'door' ? open : key === id);
       }
       const inside = id === 'cab';
+      const dining = id === 'diner';
+      frame.classList.toggle('in-diner', dining);
+      cursor.parentElement.style.setProperty('--cars', dining ? diner.rows : model.rideCars);
+      if (diner) {
+        const b = command('diner');
+        b.innerHTML = dining ? icon('orbit') + 'Outside' : icon('dining') + 'Dining car';
+        b.setAttribute('aria-label', dining ? 'Outside' : 'Dining car');
+      }
       frame.classList.toggle('in-cab', inside);
-      cursor.setAttribute('aria-label', inside ? 'Test speedometer' : 'Move along the train');
+      cursor.setAttribute(
+        'aria-label',
+        dining ? 'Move through the dining car' : inside ? 'Test speedometer' : 'Move along the train',
+      );
       cursor.max = inside ? model.speed : 1000;
       cursor.value = inside
         ? speed
@@ -157,7 +172,11 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
           : id === 'front'
             ? 0
             : (-1000 * (view.x + 2)) / (length - 4);
-      if (inside) {
+      if (dining) {
+        cursor.value = 0;
+        frame.querySelector('.rr-caption span').textContent = 'Dining car · Car ' + (diner.car + 1);
+        updateDiner();
+      } else if (inside) {
         const seat = view.x <= body - length ? 'Rear cab' : 'Cab';
         frame.querySelector('.rr-caption span').textContent = seat + ' · ' + model.speed + ' km/h';
         updateSpeed();
@@ -178,7 +197,19 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       cursor.parentElement.style.setProperty('--car', n - 1);
       frame.querySelector('.rr-caption span').textContent = location + ' · ' + model.speed + ' km/h';
     }
+    function updateDiner() {
+      const t = cursor.valueAsNumber / 1000;
+      view.x = diner.start + t * diner.distance;
+      const row = Math.min(diner.rows - 1, Math.floor(diner.rows * t));
+      cursor.parentElement.style.setProperty('--car', row);
+      cursor.setAttribute('aria-valuetext', 'Row ' + (row + 1) + ' of ' + diner.rows);
+    }
     cursor.oninput = () => {
+      if (selection === 'diner') {
+        updateDiner();
+        invalidate();
+        return;
+      }
       if (selection === 'cab') {
         updateSpeed();
         invalidate();
@@ -202,7 +233,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         command('light').setAttribute('aria-pressed', dark);
         command('light').innerHTML = icon(dark ? 'sun' : 'moon');
       } else if (id === 'in' || id === 'out') lens.adjust(id === 'in' ? 'Equal' : 'Minus');
-      else preset(id);
+      else preset(id === 'diner' && selection === 'diner' ? 'side' : id);
       invalidate();
     }
     frame.onclick = (e) => {

@@ -21,6 +21,7 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 * On the N700S, 300 Series and 700 Series, try **Door** near the middle of the long train. Each of the 16 cars has an entrance at both ends. Drag the slider past a window row and try **Door** again to see the opposite entrance.
 * Compare the **700 Series** with **923 Doctor Yellow**. Look above the two pairs of lights for the set numbers **C37** and **T4**, then tap **Back**. The little outer lamps glow red. Watch the wiper in the rain from **Cab** on a ride.
 * On the **100 Series** look for **V9** near the corner of the windscreen. Tap the moon and compare **Front** with **Back**. At the front the horizontal housings show four white lamps on each side. At the back, only the outer two in each housing light up red.
+* On the same train, tap **Dining car** to step inside car 8. Drag the slider to move past the tables. Drag the picture to look around. Try the moon, then **Outside** to see the restaurant windows and **Door** to find the stairs.
 * Look for **J70** on the **E2 Yamabiko** and **P20** on the **E4 Max**. The E2 has four lights over the glass and two wipers. The E4 has a pair of lamps on each shoulder and one wiper on two arms.
 * On the **E2** compare car 8 with car 9 using **Side**. In car 8 two rows of seats share each wide window. The Green Car has a window for each row, wider spacing and a single entrance at the back. Tap **Door** to find the green number 9. Try **Roof** on cars 4 and 6 to find the two pantographs.
 * Tap the moon for **Night lights**. Turn the train to see the glow fade as the nose hides the headlamps. The last container wagon on the EF210, EH500 and DD51 carries red reflector discs.
@@ -31,6 +32,14 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 | E1 Max · Stairs behind the door | D51 · Rods and driving wheels |
 |---|---|
 | ![Open E1 Max entrance with a staircase and a green service cabinet](Captures/Fleet/E1-door.jpg) | ![D51 running gear in Wheels view](Captures/Fleet/D51-wheels.jpg) |
+
+### A restaurant on the Grand Hikari
+
+| Four double-deckers in a 16-car train | Upstairs in car 8 |
+|---|---|
+| ![Middle cars of the 100 Series V9 on a curve](Captures/Fleet/100-formation.jpg) | ![Upper deck with brass-trimmed chairs, place settings and a flower panel](Captures/Fleet/100-dining.jpg) |
+
+Look for the green numbers **7**, **9** and **10**. Those cars have seats on both levels. The restaurant has 44 dining chairs upstairs and a galley downstairs. The full train has 1,285 passenger places, including 116 upstairs in the three Green Cars. The restaurant tables are separate. The shorter workshop train keeps its previous layout. See the [formation and design references](../Art/SOURCES.md#100-series) for the differences from the original.
 
 ### Coming out of a tunnel
 
@@ -179,7 +188,7 @@ The six tabs now hold 51 trains, including the existing KiHa 40 in City & local.
 
 | ID | Shinkansen | Detail |
 | ---: | --- | --- |
-| 13 | [100 Series](../Art/Fleet/100.jpg) | V9, horizontal lamps, swept cab posts and a pointed white coupling cover | [V9 at Tokyo](https://commons.wikimedia.org/wiki/File:100_V9_Grand_Hikari_Tokyo_199701.jpg) |
+| 13 | [100 Series](../Art/Fleet/100.jpg) | V9, swept cab posts, horizontal lamps, four double-deckers and a [dining car](#a-restaurant-on-the-grand-hikari) | [V9 at Tokyo](https://commons.wikimedia.org/wiki/File:100_V9_Grand_Hikari_Tokyo_199701.jpg) |
 | 14 | [200 Series](../Art/Fleet/200.jpg) | Green belt, broad round cap and analog instruments |
 | 15 | [700 Series](../Art/Fleet/700.jpg) | Broad bill, paired light pods, C37 on the glass and twin blue lines |
 | 16 | [800 Series Tsubame](../Art/Fleet/800.jpg) | White rounded hood, dark crown and red ribbons |

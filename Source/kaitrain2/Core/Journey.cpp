@@ -355,7 +355,7 @@ void Journey::walk(double dt,const Controls& c){
         }
         if(!train.locomotive()&&(p.x< -train.length()+.75 || (walkCar&&p.x>-.75)))cabin=.29;
         p.y=std::clamp(p.y,-cabin,through?2.1:cabin);
-        if((train.fiveAcross() || (yamabiko(train) && !greenCar(train,walkCar))) && !through){
+        if((train.fiveAcross() || (rowByCar(train) && !greenCar(train,walkCar))) && !through){
             bool rear=walkCar==train.cars-1;
             double x=rear?-train.length()-p.x:p.x;
             double start=(walkCar==0 || rear?train.nose():0.)+2.18;
@@ -459,8 +459,8 @@ Camera Journey::camera()const {
         eye={train.cars==2?-train.length()+7.105:-4.231,.96,2.511};
     }
     if(view==View::Seat && deck){
-        f=car(1);
-        double centre=deckBay(train,splitRows(train)/2);
+        f=car(grandHikariSet(train)?6:1);
+        double centre=grandHikariSet(train)?-train.length()*.5:deckBay(train,splitRows(train)/2);
         eye={centre+.08,.82,deck==1?3.26:1.574};
     }
     if(view==View::Seat && seatCar>=0){

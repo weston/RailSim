@@ -135,6 +135,15 @@ export function displayTrack(canvas, core, index, entry, route) {
     const data = core.showModel(index);
     if (!data?.cars?.length) throw Error('Unknown train');
     const { cars, length, nose, rearNose, body, spacing, inset, cab, rearCab } = data;
+    const kitchen = cars.findIndex((c) => c.restaurant);
+    // Travel between the six pairs of tables. Stop with the last pair
+    // in front of the viewer, clear of the partition over the stairs.
+    const diner =
+      kitchen < 0
+        ? null
+        : { car: kitchen, rows: 6, start: -kitchen * (body + 0.55) - body + 4.55, distance: 5 * 2.665 };
+    const ceiling = diner && new T.HemisphereLight(0xffe6c2, 0x9b705a, 0);
+    if (ceiling) scene.add(ceiling);
     const [origin, destination] = route.stops;
     const panel = instrumentPanel(renderer);
     trash.add(panel);
@@ -274,6 +283,7 @@ export function displayTrack(canvas, core, index, entry, route) {
       span,
       wheels,
       inside,
+      dining,
       speed,
     }) {
       const w = canvas.clientWidth,
@@ -293,6 +303,7 @@ export function displayTrack(canvas, core, index, entry, route) {
         scene.background.setHex(dark ? 0x132b40 : 0xd6e4eb);
         scene.fog.color.copy(scene.background);
       }
+      if (ceiling) ceiling.intensity = dining ? (dark ? 1.98 : 0.64) : 0;
       const rear = inside && cabAt(x) === rearCab;
       if (lastSpeed !== speed || rear !== lastRear) {
         lastRear = rear;
@@ -347,7 +358,13 @@ export function displayTrack(canvas, core, index, entry, route) {
       const compact = 1 - T.MathUtils.smoothstep(h, 340, 605);
       for (const pane of frontPanes) pane.visible = !inside || rear;
       for (const pane of backPanes) pane.visible = !rear;
-      if (inside) {
+      if (dining) {
+        hatch?.(false, 0);
+        camera.position.set(x, z, 0);
+        camera.lookAt(x + Math.cos(azimuth), z + Math.tan(elevation), -Math.sin(azimuth));
+        const field = T.MathUtils.clamp(1.021 / camera.aspect, 0.514, 0.938);
+        camera.fov = T.MathUtils.radToDeg(2 * Math.atan(field / zoom));
+      } else if (inside) {
         // Look from a fixed seat rather than orbiting through the shell.
         // A slight downward pitch keeps the controls above the dock.
         hatch?.(false, 0);
@@ -375,7 +392,8 @@ export function displayTrack(canvas, core, index, entry, route) {
         camera.fov = T.MathUtils.radToDeg(2 * Math.atan(fit / (2 * zoom * radius)));
       }
       eyeRail.set(camera.position.x, -camera.position.z, camera.position.y);
-      for (const lights of lamps) lights.visible = dark && !inside && stock.facesViewer(lights, eyeRail);
+      for (const lights of lamps)
+        lights.visible = dark && !inside && !dining && stock.facesViewer(lights, eyeRail);
       camera.updateProjectionMatrix();
       camera.projectionMatrix.elements[9] = inside
         ? -0.076 - 0.117 * compact
@@ -427,7 +445,21 @@ export function displayTrack(canvas, core, index, entry, route) {
       const reverse = (i === cars.length - 1) !== aftDoor;
       return { center, reverse };
     }
-    return { length, nose, rearNose, body, steam, inset, cabAt, draw, discard, carAt, roofAt, nearestDoor };
+    return {
+      length,
+      nose,
+      rearNose,
+      body,
+      steam,
+      inset,
+      diner,
+      cabAt,
+      draw,
+      discard,
+      carAt,
+      roofAt,
+      nearestDoor,
+    };
   } catch (e) {
     discard();
     throw e;

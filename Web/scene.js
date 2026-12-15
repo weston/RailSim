@@ -326,6 +326,14 @@ export async function createScene(canvas, core, catalog, progress, initial) {
     const materials = core.surfaces(slot).map((s, i) => {
       if (shonan && s.name === 'Ribbon') s.rgb = 0x18723e;
       if (shonan && s.name === 'Paint') s.rgb = 0xf2771d;
+      if (s.name === 'Carmine' && entry.code === '100') {
+        const mat = base[i].clone();
+        mat.color.setHex(s.rgb);
+        mat.metalness = s.metal;
+        mat.roughness = s.rough;
+        local.push(mat);
+        return mat;
+      }
       if (['Linen', 'Carpet'].includes(s.name)) {
         const mat = stock.saloon(base[i], entry.code, length);
         local.push(mat);

@@ -246,10 +246,11 @@ export function rollingStock(renderer, scene) {
 
   function saloon(base, code, length) {
     const floor = base.name === 'Carpet';
+    const grand = code === '100';
     const m = base.clone();
     const offset = code === 'N700S' ? 0.255 : 0;
     if (floor && offset) m.color.setHex(0x65605d);
-    m.customProgramCacheKey = () => (floor ? 'aisle' : 'soffit');
+    m.customProgramCacheKey = () => (floor ? 'aisle' : 'soffit') + (grand ? '/v9' : '');
     m.onBeforeCompile = (shader) => {
       shader.uniforms.uAisle = { value: offset };
       shader.uniforms.uLength = { value: length };
@@ -267,6 +268,24 @@ export function rollingStock(renderer, scene) {
           float aisle=1.-smoothstep(.15,.74,d);
           float pool=.91+.09*cos(vLocal.x*4.3);
           outgoingLight=(outgoingLight+vec3(.049,.038,.025))*pool*(.26+.91*aisle+.063*fuzzy);
+          ${
+            grand
+              ? `
+          // Mirrored fronds woven into the upper deck runner. Fade the
+          // small details before they alias at the other end of the car.
+          float thread=max(fwidth(vLocal.x),fwidth(vLocal.y));
+          vec2 weave=vec2(vLocal.x*3.27,abs(vLocal.y)*3.58);
+          vec2 cell=fract(weave-vec2(.37*floor(weave.y),0.))-.5;
+          vec2 leaf=vec2(.87*cell.y+.49*cell.x,.87*cell.x-.49*cell.y);
+          float outline=abs(leaf.y-.062*cos(leaf.x*6.1))+.69*leaf.x*leaf.x;
+          float sprig=1.-smoothstep(.173,.198,outline);
+          float ribs=.77+.21*cos(72.*(leaf.x-abs(leaf.y)*.81))*(1.-smoothstep(.001,.008,thread));
+          float pattern=mix(.135,sprig*ribs,1.-smoothstep(.012,.058,thread));
+          vec3 wool=vec3(.53,.29,.236)+pattern*vec3(2.1,1.47,.824);
+          if(vLocal.z>2.5) outgoingLight*=wool;
+          `
+              : ''
+          }
         `
             : `
           float height=smoothstep(1.41,3.38,vLocal.z);
@@ -278,6 +297,18 @@ export function rollingStock(renderer, scene) {
           outgoingLight=outgoingLight*shade*(.39+.22*height-.13*shelf)*vec3(1.,.88,.74)+
              vec3(1.,.77,.53)*shade*(.15+.26*height+light*2.7);
           outgoingLight+=.16*smoothstep(3.13,3.16,vLocal.z)*shelf;
+          ${
+            grand
+              ? `
+          // The upper deck has a shallow ceiling with warm strips
+          // beside the windows. Keep the cloth on the tables diffuse.
+          float upper=smoothstep(3.87,4.,vLocal.z);
+          float wash=exp(-abs(abs(vLocal.y)-.98)*8.);
+          outgoingLight=mix(outgoingLight,outgoingLight*.37+vec3(.72,.52,.28)*wash,upper);
+          outgoingLight*=.72+.28*upper;
+          `
+              : ''
+          }
         `) + '\n#include <opaque_fragment>',
         );
     };

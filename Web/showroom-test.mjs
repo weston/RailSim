@@ -233,6 +233,7 @@ export async function showroomTest(browser, url, engine) {
     assert.deepEqual(await state(), initial);
     await tap('look:E2');
     await ready();
+    assert.equal(await p.locator('[data-model=diner]').count(), 0);
     await action('roof');
     assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 4 of 10');
     await slider.fill('845');
@@ -240,6 +241,27 @@ export async function showroomTest(browser, url, engine) {
     // Car 9 only has its aft entrance. Look toward the Green Car from behind.
     await p.waitForFunction(() => window.frameCheck.x < -230 && window.frameCheck.x > -233);
     assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 9 of 10');
+    await action('close');
+    await closed();
+    assert.deepEqual(await state(), initial);
+    await tap('look:100');
+    await ready();
+    await action('diner');
+    await p.waitForFunction(
+      () => window.frameCheck.x < -198 && Math.abs(window.frameCheck.eye - 3.703) < 0.02,
+    );
+    await fits(390, 844);
+    await fits(320, 568);
+    await fits(568, 320);
+    await fits(1024, 768);
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 1 of 6');
+    await slider.fill('1000');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 6 of 6');
+    await p.waitForFunction(() => window.frameCheck.x > -187 && window.frameCheck.x < -185);
+    await action('light');
+    await action('diner');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 8 of 16');
+    await action('door');
     await action('close');
     await closed();
     assert.deepEqual(await state(), initial);

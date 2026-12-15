@@ -47,6 +47,10 @@ kaitrain2 quantizes the heights, groups sea samples and estimates structure type
 
 The original pointed hood, glazing, corner posts, lamp recesses, number and pilot follow photographs of [V9 in Tokyo](https://commons.wikimedia.org/wiki/File:100_V9_Grand_Hikari_Tokyo_199701.jpg) and [V5 from the opposite platform](https://commons.wikimedia.org/wiki/File:JR_West_grand_HIKARI_V5.jpg). The [Kano Rail collection](https://www.kanorail.com/TEC/100kei.htm) shows the 230 km/h V sets. The model uses hand-shaped sections, with length adjustments for the workshop. The photographs are visual references only.
 
+The [V9 formation list](https://raillab.jp/carset/12998) supplies the car numbers. [Toretabi](https://www.toretabi.jp/train/vol29/01.html) describes the positions of the restaurant and the three Green Cars. The [seating and formation tables](https://ja.wikipedia.org/wiki/新幹線100系電車#100N系「グランドひかり」（V編成）) informed the totals for the 16-car train. The model fits those totals to equal-length car bodies. Individual rows, partitions, doors and service spaces are approximations.
+
+Side views of the [179](https://kakeyama.image.coocan.jp/tec/179_3.htm) and [168](https://kakeyama.image.coocan.jp/tec/168_3.htm) informed the two window layouts. Two views of the restaurant, [looking down the aisle](https://commons.wikimedia.org/wiki/File:100_V_restaurant_car_19990714.jpg) and [toward the counter](https://commons.wikimedia.org/wiki/File:Grand-shokudo.jpg), inspired the chairs, curtains, lighting and floral panel. The carpet, panel and place settings are original designs. No photograph is included in the train.
+
 ## E2 and E4
 
 The 10-car E2 uses the J70 number, pink band, upper lamp recess and divided windscreen from [this view of J70](https://commons.wikimedia.org/wiki/File:Series-E2-1000-J70.jpg). [JR East](https://www.jreast.co.jp/train/shinkan/e2.html) describes the 10-car sets and their 275 km/h service speed. The [J70 formation history](https://2nd-train.net/formations/data/id/7467/) includes its use on Yamabiko.

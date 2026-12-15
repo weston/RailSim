@@ -129,6 +129,11 @@ PBR material(Surface id,const Spec& spec) {
         result.metal=.74;result.rough=.319;
     }
     if(id==Fabric)result.rgb=spec.type().seats;
+    if(id==Carmine && grandHikariSet(spec)){
+        result.rgb=0x7a2431;
+        result.metal=.05;
+        result.rough=.72;
+    }
     if(id==Stripe && spec.series==Series::E5 && spec.paint!=Finish::Jade)
         result.rgb=spec.paint==Finish::Blue?0x79e6f0:0xdaa94e;
     return result;

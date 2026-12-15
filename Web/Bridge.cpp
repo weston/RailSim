@@ -374,7 +374,7 @@ struct Assembly {
     std::map<int,Seating> cabins;
     Seating& places(const Spec& s,int car){
         const auto role=roleOf(s,car);
-        if(yamabiko(s) && role==Car::Coach)return cabins[yamabikoCabin(s,car).rows];
+        if(rowByCar(s) && role==Car::Coach)return cabins[cabinKey(s,car)];
         return seats[int(role)];
     }
     // Keep the transform at camera precision until the renderer has
@@ -405,12 +405,18 @@ val formation(const Spec& s,Assembly& train,Stage stage){
     const bool shop=stage==Stage::Shop,oneWay=stage!=Stage::Shuttle,factory=stage==Stage::Factory;
     auto cars=val::array();
     auto plain=val::undefined(),powered=val::undefined();
+    std::map<int,val> deckCars;
     std::map<std::tuple<Part,double,WheelCentre>,val> wheelsets;
     for (int i=0;i<s.cars;++i) {
         Car role=roleOf(s,i);
         const bool collector=collectorOn(s,i);
+        const bool vDeck=hikariDeck(s,i);
+        if(vDeck && deckCars.contains(cabinKey(s,i))){
+            cars.set(i,deckCars.at(cabinKey(s,i)));
+            continue;
+        }
         auto& coach=collector?powered:plain;
-        if(role==Car::Coach && !coach.isUndefined()){
+        if(role==Car::Coach && !vDeck && !coach.isUndefined()){
             cars.set(i,coach);
             continue;
         }
@@ -427,21 +433,21 @@ val formation(const Spec& s,Assembly& train,Stage stage){
                 moving.set(index++,wheelsets.at(key));
             }else moving.set(index++,mesh(part.mesh(),true));
         }
-        auto& seats=train.seats[int(role)];
-        const bool chairs=!shop && !s.commuter() && !hasDecks(s,role);
+        auto& seats=vDeck?train.places(s,i):train.seats[int(role)];
+        const bool chairs=!shop && !s.commuter() && !hasDecks(s,role,i);
         // Only lift the skirt for the front bogie in the inspection view.
         const bool splitTrucks=factory || (shop && !i && s.bogieInset()>3.2 && !s.steam());
         Model trucks,arm;
         // Intermediate cars share the entire saloon, bogies and doors.
         // A detachable roof assembly avoids rebuilding those buffers just
         // to change the two cars that collect power on a long train.
-        const bool sharedCoach=role==Car::Coach && s.cars>3;
+        const bool sharedCoach=role==Car::Coach && !vDeck && s.cars>3;
         Doors doors;
         auto body=buildCar(s,role,{.animatedWiper=!shop,.seats=shop?nullptr:&seats,.separateChairs=chairs,
                                     .trucks=splitTrucks?&trucks:nullptr,.collector=sharedCoach || collector,
                                     .oneWay=oneWay,.doors=&doors,.movingHandle=true,
-                                    .pantograph=sharedCoach?&arm:nullptr,.separatePanels=true});
-        for(int j=0;j<doorGroups(s,role);j++)moving.set(index++,mesh(doors[j],true));
+                                    .pantograph=sharedCoach?&arm:nullptr,.carIndex=i,.separatePanels=true});
+        for(int j=0;j<doorGroups(s,role,i);j++)moving.set(index++,mesh(doors[j],true));
         if (drivingCab(s,role,oneWay)){
             for(int j=0;j<controllerCount(s,role);j++)
                 moving.set(index++,mesh(masterHandle(s,j),true));
@@ -460,10 +466,12 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         }
         if(!s.locomotive()){
             auto openings=val::array();
-            const int count=s.commuter()?localEntries(s):doorGroups(s,role);
-            for(int j=0;j<count;j++)openings.set(j,entryCenter(s,role,j));
+            const int count=s.commuter()?localEntries(s):doorGroups(s,role,i);
+            for(int j=0;j<count;j++)openings.set(j,entryCenter(s,role,j,i));
             item.set(s.commuter()?"entries":"singleDoors",openings);
-            item.set("upperWindows",hasDecks(s,role) || s.series==Series::Sunrise);
+            item.set("upperWindows",hasDecks(s,role,i) || s.series==Series::Sunrise);
+            if(vDeck)item.set("aftOnly",true);
+            if(diningCar(s,i))item.set("restaurant",true);
         }
         if(i==0&&s.steam())item.set("driverRadius",steamLayout(s.series).radius);
         if(splitTrucks){
@@ -504,18 +512,19 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             }else powered=plain;
             item=coach;
         }
+        if(vDeck)deckCars.emplace(cabinKey(s,i),item);
         cars.set(i,item);
     }
-    if(yamabiko(s)){
-        // Share the four window and seating layouts. Adding a collector
-        // to a 20-row car doesn't give it a different interior.
+    if(rowByCar(s)){
+        // A roof collector does not change the underlying saloon.
         std::map<int,val> cabins;
         for(int i=1;i+1<s.cars;i++){
-            const auto key=yamabikoCabin(s,i).rows;
+            if(hikariDeck(s,i))continue;
+            const auto key=cabinKey(s,i);
             if(!cabins.contains(key)){
                 auto& places=train.places(s,i);
                 auto cabin=val::object();
-                cabin.set("windows",mesh(yamabikoPanels(s,i,shop?nullptr:&places),true));
+                cabin.set("windows",mesh(saloonPanels(s,i,shop?nullptr:&places),true));
                 if(!shop)setSeats(cabin,places);
                 cabins.emplace(key,cabin);
             }

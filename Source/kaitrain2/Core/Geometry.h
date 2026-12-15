@@ -65,11 +65,12 @@ inline bool drivingCab(const Spec& s,Car role,bool oneWay){
 // Paired leaves share two transforms on a commuter car. Single sliding
 // panels move toward the saloon from one or both ends of the car.
 using Doors=std::array<Model,2>;
-inline bool hasDecks(const Spec& s,Car role){
+inline bool hasDecks(const Spec& s,Car role,int car=1){
+    if(grandHikariSet(s))return role==Car::Coach && hikariDeck(s,car);
     return s.maxSeries() || (s.splitLevel() && role==Car::Coach);
 }
 inline int doorGroups(const Spec& s,Car role,int car=1){
-    if(yamabiko(s))return greenCar(s,car)?1:2;
+    if(rowByCar(s))return aftOnly(s,car)?1:2;
     if(s.locomotive())return role==Car::Lead?1:0;
     return hasDecks(s,role) || rearEntry(s,role==Car::Coach?0.:s.nose())?2:1;
 }
@@ -81,8 +82,8 @@ inline double localEntry(const Spec& s,Car role,int i){
 }
 // Door centres in the finished car, after turning the last cab around.
 inline double entryCenter(const Spec& s,Car role,int i,int car=1){
-    if(greenCar(s,car))i=1;
-    const bool stairs=hasDecks(s,role);
+    if(aftOnly(s,car))i=1;
+    const bool stairs=hasDecks(s,role,car);
     double depth=s.commuter()?localEntry(s,role,i):
                  i?s.length()-(stairs?1.15:rearLanding-rearDoorWidth/2):
                  role==Car::Coach?(stairs?1.15:1.6):role==Car::Tail?s.rearNose()+1.6:-s.door();
@@ -96,8 +97,9 @@ enum class TrialPanel { Standard, Close, Small, Meeting, Tall, Split, Wide,
                         Supply, ForwardDome, Survey, RearDome, Briefing };
 TrialPanel trialPanel(const Spec& s,int carIndex);
 Model trialPanels(const Spec&,TrialPanel);
-// Four seating layouts share the intermediate car body and bogies.
-Model yamabikoPanels(const Spec&,int car,Seating* seats);
+// The single-deck seating layouts share the car body and bogies.
+Model saloonPanels(const Spec&,int car,Seating* seats);
+void hikariInterior(Model&,const Spec&,int car,Seating* seats);
 struct CarBuild {
     bool animatedWiper=false;
     Seating* seats=nullptr;
@@ -212,7 +214,7 @@ inline std::array<double,4> axles(const Spec& s){
     return {-offset+half,-offset-half,offset+half-s.length(),offset-half-s.length()};
 }
 inline V doorPosition(const Spec& s,double fraction,int group=0,Car role=Car::Lead,int car=1){
-    if(greenCar(s,car))group=1;
+    if(aftOnly(s,car))group=1;
     double t=std::clamp(fraction,0.,1.);
     if(s.commuter()){
         // Unseat first, slide into pockets behind the body, and ease

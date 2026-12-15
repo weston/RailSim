@@ -158,7 +158,7 @@ void sleeperSide(Model& m,double a,double b,int k,bool lounge){
     }
 }
 void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,Opening kind,
-               const YamabikoCabin* layout=nullptr) {
+               const RowPlan* layout=nullptr) {
     const bool windows=kind==Opening::Passenger || kind==Opening::Coach || kind==Opening::Observer;
     const bool leaf=kind==Opening::Leaf;
     const bool entry=kind==Opening::Entry || kind==Opening::CrewEntry || leaf;
@@ -420,13 +420,14 @@ void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,Openi
             m.box(Alloy,{x,y-sign*.065,2.054},{span,.016,.039});
         }
         if(layout){
-            // J70 has a wide window for a pair of rows, a short pane
-            // next to the odd last row and individual Green Car panes.
+            // One wide opening per pair of rows. Single panes serve
+            // the odd last row and the Green Car in J70.
             for(int i=0;i<layout->rows;){
                 int rows=layout->green?1:std::min(2,layout->rows-i);
                 double pitch=rows*layout->pitch;
                 double width=pitch-(rows==2?.376:layout->green?.48:.391);
-                window(m,-front-pitch*.5,y,width,2.64,.671,pitch,Body,.57,.277);
+                const bool v9=grandHikariSet(spec);
+                window(m,-front-pitch*.5,y,width,2.64,v9?.749:.671,pitch,v9?Paint:Body,.57,.277);
                 front+=pitch;i+=rows;
             }
             return;
@@ -584,16 +585,17 @@ void cockpit(Model& m,const Spec& spec) {
 // Untextured train glass uses the spare UV channel for the saloon light.
 // Negative U marks passenger panes, with a warmer lamp on older coaches.
 // Start after the nose so the cab windscreen and marker lights stay dark.
-void saloonGlass(Model& m,const Spec& s,size_t first){
+void saloonGlass(Model& m,const Spec& s,size_t first,bool twoDeck=false){
     if(!m.meshes.contains(Glazing))return;
     auto& vertices=m.meshes.at(Glazing).vertices;
-    const bool warm=s.steam()||s.category()==Group::Luxury||s.scenic()||s.classic()||s.series==Series::KiHa40;
+    const bool warm=s.steam()||s.category()==Group::Luxury||s.scenic()||s.classic()||
+                    s.series==Series::KiHa40 || grandHikariSet(s);
     for(size_t i=first;i<vertices.size();i++){
         auto& v=vertices[i];
         if(v.z<1.18)continue;
         v.u=warm?-2.f:-1.f;
         double z=v.z;
-        if(s.splitLevel())z+=(z<2.46?.832:-.581);
+        if(twoDeck || (s.splitLevel() && !grandHikariSet(s)))z+=(z<2.46?.832:-.581);
         v.v=float(std::clamp((z-2.021)/1.121,0.,1.));
     }
 }
@@ -774,10 +776,10 @@ void luggageRack(Model& m,int k,double x,double span,bool express){
 }
 // Both the one-piece native model and the shared web coach call this
 // builder. Supply just the leaves when generating the common chassis.
-void yamabikoWall(Model* shell,const Spec& s,int car,int k,Seating* seats,bool drawSeats,
+void saloonWall(Model* shell,const Spec& s,int car,int k,Seating* seats,bool drawSeats,
                   bool slide,Doors* leaves){
-    const auto layout=yamabikoCabin(s,car);
-    const double start=layout.end?s.nose():0.;
+    const auto layout=rowPlan(s,car);
+    const double start=(car==0 || car==s.cars-1)?s.nose():0.;
     const double aft=s.length()-rearLanding;
     const double first=start+2.23;
     auto doorway=[&](double a,double b,int channel){
@@ -800,8 +802,8 @@ void yamabikoWall(Model* shell,const Spec& s,int car,int k,Seating* seats,bool d
         vestibule(m,-layout.start,-jamb,true,layout.green);
         vestibule(m,-layout.back(),-aft,false,layout.green);
     }
-    // Omit the aisle seat in the end rows by each cab. The Green
-    // Car leaves a place beside the vestibule for a wheelchair.
+    // Reserve space beside the vestibule for the wheelchair bays.
+    // Some driving cars also omit the last aisle seat by the cab.
     for(int i=0;i<layout.rows;i++){
         const bool last=i==layout.rows-1;
         const double x=-layout.start-(i+.5)*layout.pitch;
@@ -819,8 +821,9 @@ void yamabikoWall(Model* shell,const Spec& s,int car,int k,Seating* seats,bool d
                 for(int port:{-1,1})m.box(Alloy,{x+.272,y+.018*port,1.945},{.009,.012,.043});
             }
         }else{
-            if(k<0 && !(last && layout.end))place(.31);
-            place(.825);place(1.34);
+            if(k<0 && !(last && layout.omitted))place(.31);
+            if(!last || k>0 || layout.omitted<2)place(.825);
+            place(1.34);
             // Reading light and recessed socket below the shared pane.
             m.box(Alloy,{x,k*1.271,3.131},{.251,.115,.018});
             m.box(Light,{x,k*1.271,3.12},{.163,.061,.009});
@@ -849,6 +852,76 @@ void bench(Model& m,double x,double span,int sign,Seating* seats){
         double a=x+k*(span*.5-.049);
         m.tube(Silver,{a,sign*.917,1.29},{a,sign*.917,3.38},.024);
         m.box(Linen,{a,sign*1.266,1.772},{.044,.635,.947});
+    }
+}
+// The Grand Hikari carries the window band of its single-level
+// cars straight between its two rows of glass. Car 8 has a solid
+// kitchen wall below tall picture windows, with a gap at the pantry.
+void hikariWall(Model& m,const Spec& s,int k,double height,int car){
+    const bool diner=diningCar(s,car);
+    const double y=k*1.65,span=s.length()-4.6;
+    auto sheet=[&](Surface surface,double a,double b,double low,double high){
+        if(a<b)m.box(surface,{-(a+b)*.5,y-.026*k,.5*(low+high)},{b-a,.052,high-low});
+    };
+    const double a=2.3,b=s.length()-2.3;
+    const double inside=deckEnd,back=s.length()-deckEnd;
+    sheet(Body,a,b,.905,1.268);
+    if(diner){
+        sheet(Body,a,b,1.268,1.95);
+        // The vending and galley services are accessed from below.
+        for(double x:{7.77,13.16,17.493}){
+            m.box(Iron,{-x,k*1.653,1.772},{.541,.012,.248});
+            m.box(Alloy,{-x,k*1.663,1.77},{.497,.011,.211});
+            m.box(Seal,{-x,k*1.673,1.817},{.126,.011,.044});
+        }
+    }else{
+        const int rows=hikariRows(car);
+        const double pitch=1.166;
+        double start=(s.length()-pitch*rows)*.5;
+        sheet(Body,a,start,1.268,1.95);
+        sheet(Body,s.length()-start,b,1.268,1.95);
+        for(int i=0;i<rows;i++)
+            window(m,-start-pitch*(i+.5),y,.836,1.609,.51,pitch,Body,.341,.372);
+    }
+    sheet(Stripe,a,b,1.95,2.038);
+    sheet(Body,a,b,2.038,2.125);
+    sheet(Paint,a,b,2.125,2.813);
+    const double start=inside+.082,finish=back-.082;
+    sheet(Body,a,start,2.813,4.022);
+    sheet(Body,finish,b,2.813,4.022);
+    sheet(Body,a,b,4.022,height-.36);
+    int panes=diner?8:7;
+    for(int i=0;i<panes;i++){
+        // A wider break in the restaurant window row marks the
+        // kitchen lift. Windows in the Green Cars have lower heads.
+        const double gap=diner?.607:0.;
+        const double pitch=(finish-start-gap)/panes;
+        double x=start+(i+.5)*pitch+(i>=6?gap:0.);
+        if(i==6 && diner)sheet(Body,x-.5*pitch-gap,x-.5*pitch,2.813,4.022);
+        const double width=pitch-(diner?.356:.403),h=diner?.914:.661;
+        window(m,-x,y,width,3.4175,h,pitch,Body,.6045,.298);
+        window(m,-x,k*1.591,width,3.4175,h,pitch,Linen,.6045,.298,true);
+        for(int side:{-1,1}){
+            double dx=side*(width*.5-.035);
+            // Pleated curtains gathered into a brass tie-back.
+            auto pleat=[&](int fold,int row){
+                constexpr double widths[]={.148,.093,.13,.246};
+                constexpr double levels[]={2.916,3.165,3.433,3.977};
+                double gather=row==1?.081:row==2?.057:row==0?.026:0.;
+                double px=-x+dx+side*(gather+(fold/12.-.5)*widths[row]);
+                return V{px,k*(1.549-.018*std::cos(pi*fold*.667)),levels[row]};
+            };
+            for(int i=0;i<12;i++)for(int j=0;j<3;j++)
+                m.quad(Linen,pleat(i,j),pleat(i+1,j),pleat(i+1,j+1),pleat(i,j+1));
+            m.box(Bronze,{-x+dx+side*.081,k*1.529,3.165},{.114,.025,.034});
+        }
+    }
+    m.box(Oak,{-s.length()*.5,k*1.553,2.905},{span-.04,.138,.051});
+    m.box(Linen,{-s.length()*.5,k*1.581,2.739},{span-.04,.042,.282});
+    // Pairs of roof-end cooling vents outside the two stairs.
+    for(double x:{2.982,s.length()-2.982})for(int j=0;j<3;j++){
+        m.box(Seal,{-x+(j-1)*.322,y+k*.007,3.81},{.275,.017,.252});
+        for(int f=0;f<4;f++)m.box(Alloy,{-x+(j-1)*.322,y+k*.019,3.73+f*.052},{.27,.02,.012});
     }
 }
 void splitCoach(Model& m,const Spec& spec,int sign,double height,double nose,Seating* seats){
@@ -1114,11 +1187,11 @@ void bogies(Model& m,const Spec& s,Model& trucks,Car role){
     for(double p=5.52;p<s.length()-4.41;p+=1.63)m.box(Iron,{-p,0,.678},{1.5,2.048,.598});
 }
 }
-Model yamabikoPanels(const Spec& spec,int car,Seating* seats){
+Model saloonPanels(const Spec& spec,int car,Seating* seats){
     Model m;
     if(seats)seats->clear();
-    if(!yamabiko(spec) || car<1 || car>=spec.cars-1)return m;
-    for(int k:{-1,1})yamabikoWall(&m,spec,car,k,seats,!seats,k>0,nullptr);
+    if(!rowByCar(spec) || hikariDeck(spec,car) || car<1 || car>=spec.cars-1)return m;
+    for(int k:{-1,1})saloonWall(&m,spec,car,k,seats,!seats,k>0,nullptr);
     saloonGlass(m,spec,0);
     return m;
 }
@@ -1140,8 +1213,8 @@ Model buildCar(Spec spec,Car role,CarBuild options){
     // Keep the lining inside the bulkheads. Ending the interior lights,
     // shelves and ceiling flush with the end stamping caused flicker.
     double span=length-L-(L?.027:.054),x=-length+.027+span/2;
-    bool split=hasDecks(spec,role);
-    double h=split?std::max(4.35,spec.roof()):spec.roof();
+    bool split=hasDecks(spec,role,carIndex);
+    double h=split?(grandHikariSet(spec)?4.49:std::max(4.35,spec.roof())):spec.roof();
     bool engine=role==Car::Lead && spec.locomotive();
     bool wagon=spec.freight() && !engine;
     if(engine || wagon){
@@ -1224,7 +1297,7 @@ Model buildCar(Spec spec,Car role,CarBuild options){
                     entryTrim(m,spec,a,b,k);
                     if(doors && k==(role==Car::Tail?-1:1)){
                         // The second opening is beside the rear gangway.
-                        int index=doorGroups(spec,role)==2 && a>length-3.?1:0;
+                        int index=doorGroups(spec,role,carIndex)==2 && a>length-3.?1:0;
                         sidePanel((*doors)[index],spec,a,b,k,Opening::Entry);
                         return;
                     }
@@ -1234,14 +1307,20 @@ Model buildCar(Spec spec,Car role,CarBuild options){
                 sidePanel(m,spec,a,b,k,entry?Opening::Entry:glazed?windows:Opening::Filler);
             };
             if(split){
-                splitCoach(m,spec,k,h,L,seats);
+                if(grandHikariSet(spec)){
+                    hikariWall(m,spec,k,h,carIndex);
+                    if(k==1)hikariInterior(m,spec,carIndex,seats);
+                }else splitCoach(m,spec,k,h,L,seats);
                 if(L){
                     panel(L,deckStart(L),false);
                     const double y=k*1.65;
                     m.triangle(scheme(spec.series).skirt,{-L,y,1.27},{-deckStart(L),y,1.27},{-deckStart(L),y,.905});
                 }
                 for(double d:{deckStart(L),length-2.3}){
-                    panel(d,d+.49,false);panel(d+.49,d+1.81,false,true);panel(d+1.81,d+2.3,false);
+                    if(grandHikariSet(spec) && d==0.)panel(d,d+2.3,false);
+                    else{
+                        panel(d,d+.49,false);panel(d+.49,d+1.81,false,true);panel(d+1.81,d+2.3,false);
+                    }
                     m.box(spec.series==Series::MaxE4?Paint:Body,{-d-1.15,k*1.624,1.0875},{2.3,.052,.365});
                     const double width=d==deckStart(L)?d-L+2.3:2.3;
                     const double c=width*.5-d-2.3;
@@ -1251,15 +1330,15 @@ Model buildCar(Spec spec,Car role,CarBuild options){
                     }else m.box(spec.series==Series::Sunrise?Paint:Body,{c,k*1.624,3.32+(h-3.68)/2},{width,.052,h-3.68});
                 }
             }else{
-                if(!observation && !yamabiko(spec)){
+                if(!observation && !rowByCar(spec)){
                     panel(L,L+.97,false);
                     panel(L+.97,L+2.23,false,true);
                 }
-                if(yamabiko(spec)){
+                if(rowByCar(spec)){
                     const int car=role==Car::Lead?0:role==Car::Tail?spec.cars-1:carIndex;
                     const bool slide=doors && k==(role==Car::Tail?-1:1);
                     const bool detached=role==Car::Coach && separatePanels;
-                    yamabikoWall(detached?nullptr:&m,spec,car,k,seats,!separateChairs||!seats,slide,doors);
+                    saloonWall(detached?nullptr:&m,spec,car,k,seats,!separateChairs||!seats,slide,doors);
                 }else if(spec.commuter()){
                     double start=L+2.23;
                     for(int j=1;j<localEntries(spec);j++){
@@ -1334,7 +1413,7 @@ Model buildCar(Spec spec,Car role,CarBuild options){
             }
             m.box(Light,{ceilingX,k*.65,h-.42},{litSpan,.076,.023});
         }
-        saloonGlass(m,spec,cabPanes);
+        saloonGlass(m,spec,cabPanes,split);
         if(driving)cockpit(m,spec);
         roofEquipment(m,spec,role,h,collector,arm);
         if(spec.series==Series::Doctor && hasTestPanels(spec) && role!=Car::Coach){

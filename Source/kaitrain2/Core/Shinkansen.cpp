@@ -4,9 +4,6 @@
 #include <algorithm>
 
 namespace rail {
-void grandHikari(Model&,const Spec&,bool rear);
-WiperSweep hikariSweep();
-V hikariScreen(const Spec&,double t,double y,double gap);
 namespace {
 double ease(double x){x=std::clamp(x,0.,1.);return x*x*(3-2*x);}
 double curve(double x,double power){return std::copysign(std::pow(std::abs(x),power),x);}

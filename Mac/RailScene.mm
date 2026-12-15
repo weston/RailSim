@@ -139,7 +139,7 @@ static SCNMaterial* surface(Surface s,const Spec& paint) {
         const bool collector=collectorOn(s,i);
         SCNNode* car;
         train->gear[i]=mechanism(s,role);
-        if(role==Car::Coach && coaches[collector] && !yamabiko(s))car=coaches[collector].clone;
+        if(role==Car::Coach && coaches[collector] && !rowByCar(s))car=coaches[collector].clone;
         else {
             Doors doors;
             car=[self node:buildCar(s,role,{.collector=collector,.doors=&doors,.movingHandle=true,
