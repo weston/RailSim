@@ -17,6 +17,7 @@ export function rollingStock(renderer, scene) {
     ready = false,
     last = -Infinity,
     weather = '',
+    shadowCell,
     scenery,
     active;
   const location = new T.Vector3();
@@ -44,7 +45,8 @@ export function rollingStock(renderer, scene) {
       weight.value = 0;
       return;
     }
-    const key = (s.shift?.sky ?? 0) + '/' + (s.shift?.profile[Math.floor(s.position / 160)]?.[2] ?? 0);
+    const cell = Math.floor(s.position / 160);
+    const key = (s.shift?.sky ?? 0) + '/' + (s.shift?.profile[cell]?.[2] ?? 0);
     // A new short ride can reuse the same train, weather and local
     // coordinates. Never keep half a cube of the previous landscape
     // (or a reflected passing service) in its windscreen.
@@ -54,6 +56,15 @@ export function rollingStock(renderer, scene) {
       face = 0;
       active = train;
       ready = false;
+      shadowCell = undefined;
+    }
+    // The reflection borrows the main camera's shadow map. At boarding
+    // or after a 160 m origin shift it still describes the old scenery.
+    // Let the normal frame refresh it before drawing the next cube face.
+    if (scenery && shadowCell !== cell) {
+      shadowCell = cell;
+      weight.value = ready ? 1 : 0;
+      return;
     }
     const focus = train.focus();
     if (!face) {

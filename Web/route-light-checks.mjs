@@ -73,7 +73,8 @@ const pairs = [
   [25, 16, 76],
   [28, 30, 35],
   [29, 74, 21],
-  [31, 18, 56],
+  // Frame the lit depot from both sides, once clear of the tunnel.
+  [31, 20, 60],
   [32, 38, 15],
   [33, 18, 47],
   [35, 12, 68],

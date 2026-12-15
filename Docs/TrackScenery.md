@@ -228,9 +228,11 @@ To draw these fine details from the cab, [the renderer](../Web/scene.js) uses th
 
 At each 160 m boundary the [streaming test](../Web/route-stream-checks.mjs) compares both camera views over 0.4 mm of travel. It checks the whole frame and every 12 × 12 square within it. Even a single window that flashes can fail the test.
 
+The front glass also reflects the landscape. On the snow at Kushiro, the first face of the reflection cube could pick up a shadow from 160 m away. On short rides [the reflection](../Web/finish.js) now waits one frame at boarding and when the local origin changes. The normal frame updates the shadow map, so no extra shadow pass is needed.
+
 Watch the cars on the Tokyo side of the Chiba canal from Outside. They used to vanish a block at a time when the train crossed an invisible boundary. The [traffic renderer](../Web/life.js) now follows each car individually out to the haze. The near and distant models share their vertices and paint. Beyond 190 m the wheels keep their tyres and lose the small metal fittings. The test matches each car ahead of the viewer within two millimetres on either side of the boundary.
 
-The same check caught a flash across Lake Hamana on the longer Tokyo → Nagoya ticket. The high windows at the paper works now sit between the wall panels, including at the ends of the sheds.
+The same check caught a flash across Lake Hamana on the longer Tokyo → Nagoya ticket. The high windows at the paper works now sit between the wall panels, including at the ends of the sheds. At Tsuruga the gallery beam extends beyond the workshop glazing. At the Yodo the service walkway overlaps the end of the iron bridge. You can see both ends from Outside. The quick test now covers both station throats and the transitions between open line, bridge and tunnel on the actual ticket.
 
 The [coach renderer](../Web/coach.js) reuses the fixed paint finishes of the passing services. The game releases their geometry when the ride ends. The streaming test boards Tokyo → Yokohama three times, alternating with the Chiba line. On the final two visits it checks that the paint shaders have the same IDs and the same number of materials using them.
 

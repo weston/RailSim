@@ -7,7 +7,7 @@ import { routes } from './routes.js';
 import assert from 'node:assert/strict';
 
 const {
-  ROUTES = '0,1,3,4,5,12,17,23,24,33,41,48,49,50',
+  ROUTES = '0,1,3,4,5,12,17,21,23,24,28,33,41,48,49,50',
   ALL_ROUTES,
   ALL_SEAMS,
   TRAIN = firstTrain,
@@ -130,7 +130,12 @@ async function stream({ id, reverse, length, stop, train }) {
   expect(!resident.size && !watching.size, 'resident scenery after release');
   expect(totals.partial > 0 && (stop < 94 || totals.staged > 0), 'skipped prefetch');
   if (!stop) expect(totals.crossings === length / 160 - 1, 'missed boundary');
-  return { ...totals, buffers: window.liveBuffers };
+  // Take these from the boarded trip. The Yodo bridge ends in a
+  // different cell on the E5 and on the return journey.
+  const edges = [];
+  for (let i = 1; i < length / 160; i++)
+    if (run.profile[i - 1][2] !== run.profile[i][2]) edges.push(i * 160);
+  return { ...totals, buffers: window.liveBuffers, edges };
 }
 
 // Across one rebase the camera travels less than half a millimetre.
@@ -244,7 +249,7 @@ await withGame(
       const result = await page.evaluate(stream, { id, length, reverse, stop, train: TRAIN });
       check();
       for (const key of Object.keys(totals)) totals[key] += result[key];
-      return result.buffers;
+      return result;
     };
     // Leave while the spare is half-built and again after population.
     // Repeat to catch growing per-instance allocations missed by info.memory.
@@ -263,18 +268,19 @@ await withGame(
         ),
       );
       await session(3, false, 66);
-      levels.push(await session(3, false, 114));
+      levels.push((await session(3, false, 114)).buffers);
     }
     assert.deepEqual(coats[2], coats[1], 'passing paint rebuilt or retained twice');
     assert.ok(levels.at(-1) <= levels[1], 'GL buffer growth ' + levels);
     for (const id of ids) {
       const length = lengthOf(id);
       for (const reverse of [false, true]) {
-        await session(id, reverse);
-        // Cover the open line and the first distant views of a station.
+        const { edges } = await session(id, reverse);
+        // Cover the open line, both station throats and every change of
+        // structure, including the near view of the shop at Tsuruga.
         const cuts = ALL_SEAMS
           ? Array.from({ length: length / 160 - 1 }, (_, i) => (i + 1) * 160)
-          : new Set([160 * Math.round(length / 320), length - 640, length - 480]);
+          : new Set([160, 160 * Math.round(length / 320), length - 640, length - 480, length - 160, ...edges]);
         for (const cut of cuts) {
           for (const view of [1, 3]) {
             const change = await page.evaluate(sameView, { id, length, reverse, cut, view, train: TRAIN });
