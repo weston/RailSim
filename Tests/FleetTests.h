@@ -282,6 +282,7 @@ static void checkCommuterFront(){
 
 static void checkBlades(Spec spec){
     const auto path=windscreen(spec);
+    if(spec.series==Series::E6)assert(path.pair);
     if(spec.category()==Group::Local){
         auto board=headboard(spec);
         for(auto p:{board.center,board.run})
@@ -351,11 +352,52 @@ static void checkExpress(Spec spec){
     }
 }
 
+// Intersect a horizontal ray through the liner with the actual nose
+// triangles. Measure in finished car coordinates like openWheelWells.
+static double noseWidthAt(const Spec& s,const Model& skin,double x,double z){
+    double width=0;
+    for(auto& [surface,part]:skin.meshes){
+        if(surface!=Paint && surface!=Body && surface!=Stripe && surface!=Zinc)continue;
+        for(size_t i=0;i<part.indices.size();i+=3){
+            auto& a=part.vertices[part.indices[i]];
+            auto& b=part.vertices[part.indices[i+1]];
+            auto& c=part.vertices[part.indices[i+2]];
+            const double det=(b.x-a.x)*(c.z-a.z)-(c.x-a.x)*(b.z-a.z);
+            if(std::abs(det)<1.e-8)continue;
+            double u=((x-a.x)*(c.z-a.z)-(z-a.z)*(c.x-a.x))/det;
+            double v=((z-a.z)*(b.x-a.x)-(x-a.x)*(b.z-a.z))/det;
+            if(u<-.0001 || v<-.0001 || u+v>1.0001)continue;
+            width=std::max(width,a.y+u*(b.y-a.y)+v*(c.y-a.y));
+        }
+    }
+    return width*s.halfWidth()/1.65;
+}
+
+static void checkWheelHousing(const Spec& s,const Model& nose){
+    Model liner;
+    openWheelWells(liner,s,true);
+    const auto& shade=liner.meshes.at(Shadow);
+    for(size_t i=0;i<shade.vertices.size();i+=4){
+        for(size_t j=0;j<4;j++){
+            const auto& a=shade.vertices[i+j];
+            const auto& b=shade.vertices[i+(j+1)%4];
+            if(a.y<=0 || a.x< -s.length()*.5)continue;
+            for(double f:{0.,.5}){
+                const double x=std::lerp(a.x,b.x,f),y=std::lerp(a.y,b.y,f);
+                if(x< -s.nose() || y<=0.)continue;
+                assert(noseWidthAt(s,nose,x,std::lerp(a.z,b.z,f))>y+.01);
+            }
+        }
+    }
+}
+
 static void checkStreamliner(Spec spec){
     for(bool rear:{false,true}){
+        if(rear)spec.noseCm=spec.rearNoseCm();
         Model m;
         buildNose(m,spec,rear,true);
         checkMesh(m);
+        checkWheelHousing(spec,m);
         assert(m.triangles()<35000);
         assert(m.meshes.contains(rear?RedLight:Light));
         assert(!m.meshes.contains(rear?Light:RedLight));
@@ -384,6 +426,7 @@ static void checkStreamliner(Spec spec){
         for(auto& v:light.vertices){
             low=std::min<double>(low,v.y);high=std::max<double>(high,v.y);
             if(spec.series==Series::E5 || spec.series==Series::E2)assert(v.z>3.217);
+            if(spec.series==Series::E956)assert(rear?v.z>1.91:v.z<1.422);
         }
         assert(low<-.15 && high>.15);
     }
@@ -430,14 +473,17 @@ static void checkSlidingDoors(const Spec& s){
     assert(last>.66 && last<.7);
 }
 
-// Exercise all profile-dependent behavior, including coupled frames at a curve.
+// Check clearances all the way across each opening, including the
+// double-decker landings and the luggage racks on 3+2 coaches.
 static void checkPassengerDoors(const Spec& s){
     for(auto role:{Car::Lead,Car::Coach,Car::Tail}){
         Doors leaves;
         Seating seats;
         auto fixed=buildCar(s,role,{.seats=&seats,.doors=&leaves});
         const bool deck=s.maxSeries() || (s.splitLevel() && role==Car::Coach);
-        int count=s.conventional() || deck?2:1;
+        const bool express=s.series==Series::N700S || s.series==Series::Bullet300;
+        const bool longCab=role!=Car::Coach && s.noseCm==s.maxNose();
+        int count=s.conventional() || deck || (express && !longCab)?2:1;
         assert(doorGroups(s,role)==count);
         size_t all=fixed.triangles();
         for(int j=0;j<count;j++){
@@ -462,9 +508,7 @@ static void checkPassengerDoors(const Spec& s){
                 prior=side*p.x;
             }
             assert(prior>max-min);
-            if(!deck)continue;
-            // A solid upstairs floor used to cross the door at shoulder
-            // height. Keep the whole transverse walkway clear.
+            if(!deck && !express)continue;
             for(const auto& [key,mesh]:fixed.meshes){
                 for(size_t i=0;i<mesh.indices.size();i+=3){
                     V lo{1,2,5},hi{-s.length(),-2,0};
@@ -486,6 +530,23 @@ static void checkPassengerDoors(const Spec& s){
     }
 }
 static void checkRoofGear(){
+    {
+        const auto s=ridePreset(Series::E956);
+        Doors doors;
+        const auto shell=buildCar(s,Car::Coach,{.doors=&doors,.separateWindows=true});
+        const int panes[]={24,22,22,2,22,22,12,14};
+        // The fixed door opposite the platform retains its own pane.
+        for(const auto& v:shell.meshes.at(Glazing).vertices)assert(v.x>-2.23 && v.y<0.);
+        for(int car=1;car+1<s.cars;car++){
+            const auto part=trialWindows(s,trialGlass(car));
+            const auto built=buildCar(s,Car::Coach,{.doors=&doors,.carIndex=car});
+            assert(shell.triangles()+part.triangles()==built.triangles());
+            const auto& glass=part.meshes.at(Glazing);
+            assert(glass.indices.size()==size_t(2*panes[car-1]*16*6));
+            for(const auto& v:glass.vertices)
+                assert(v.x<-2.23 && -v.x<s.length()-.2 && v.u==-1 && v.z>2.07 && v.z<3.21);
+        }
+    }
     for(int i=0;i<fleetSize;i++){
         auto s=ridePreset(Series(i));
         if(s.locomotive())continue;
@@ -523,7 +584,8 @@ static void checkRoofGear(){
             }
             assert(live.empty()!=overhead);
             if(s.series==Series::N700S && count==16)assert(live==std::set<int>({5,12}));
-            if(s.series==Series::E5 && count==10)assert(live==std::set<int>({3,7}));
+            if((s.series==Series::E5 || s.series==Series::E956) && count==10)
+                assert(live==std::set<int>({3,7}));
         }
     }
 }
@@ -549,10 +611,10 @@ static void checkFleet(){
         "Seibu 001 Series Laview","Keisei AE Series Skyliner","JR E261 Series Saphir Odoriko",
         "Seven Stars in Kyushu","Train Suite Shiki-shima","Twilight Express Mizukaze","EF210 Momotaro",
         "EH500 Kintaro","DD51 Diesel Locomotive","M250 Series Super Rail Cargo",
-        "300 Series Nozomi","E1 Max"};
+        "300 Series Nozomi","E1 Max","E956 ALFA-X"};
     static_assert(sizeof(cases)/sizeof(*cases)==fleetSize);
     Studio gallery;assert(gallery.begin());
-    gallery.next(-1);assert(gallery.game.train.series==Series::MaxE1);
+    gallery.next(-1);assert(gallery.game.train.series==Series::E956);
     gallery.next(1);assert(gallery.game.train==Spec{});
     std::set<size_t> unique;
     std::array<int,6> families{};
@@ -690,7 +752,14 @@ static void checkFleet(){
         }
         checkMesh(buildDoor(s));
         if(s.commuter())checkSlidingDoors(s);
-        else if(!s.locomotive())checkPassengerDoors(s);
+        else if(!s.locomotive()){
+            checkPassengerDoors(s);
+            if(s.fiveAcross())for(int nose:{s.minNose(),s.maxNose()}){
+                auto custom=s;
+                custom.noseCm=nose;
+                checkPassengerDoors(custom);
+            }
+        }
         rail::Sound sound;
         double energy=0;
         for(int step=0;step<12000;step++){
@@ -718,7 +787,7 @@ static void checkFleet(){
         std::cout<<s.type().code<<"  "<<s.length()<<" m  design, mesh and ride passed\n";
     }
     assert(unique.size()==fleetSize);
-    assert((families==std::array<int,6>{17,7,8,10,4,4}));
+    assert((families==std::array<int,6>{18,7,8,10,4,4}));
     assert(ai.interpret("Blue C62 with two cars",{}).spec.series==Series::C62);
     for(int n:{87,100,103,200,201,205,285,300,400,500}){
         auto proposal=ai.interpret("go "+std::to_string(n)+" km/h",{});

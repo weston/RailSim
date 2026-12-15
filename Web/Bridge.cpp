@@ -456,7 +456,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         auto body=buildCar(s,role,{.animatedWiper=!shop,.seats=shop?nullptr:&seats,.separateChairs=chairs,
                                     .trucks=splitTrucks?&trucks:nullptr,.collector=sharedCoach || collector,
                                     .oneWay=oneWay,.doors=&doors,.movingHandle=true,
-                                    .pantograph=sharedCoach?&arm:nullptr});
+                                    .pantograph=sharedCoach?&arm:nullptr,.separateWindows=true});
         for(int j=0;j<doorGroups(s,role);j++)moving.set(index++,mesh(doors[j],true));
         if (drivingCab(s,role,oneWay)){
             for(int j=0;j<controllerCount(s,role);j++)
@@ -518,6 +518,18 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         }
         cars.set(i,item);
     }
+    if(s.series==Series::E956){
+        // Give each car its own window strip while retaining the same
+        // shell, running gear, doors and seat buffers as the shared coach.
+        std::map<TrialGlass,val> panels;
+        for(int i=1;i+1<s.cars;i++){
+            const auto key=trialGlass(i);
+            if(!panels.contains(key))panels.emplace(key,mesh(trialWindows(s,key),true));
+            auto car=val::global("Object").call<val>("assign",val::object(),cars[i]);
+            car.set("windows",panels.at(key));
+            cars.set(i,car);
+        }
+    }
     return cars;
 }
 val assemble(int slot) {
@@ -552,16 +564,23 @@ val showModel(int series){
     auto& s=view.design;
     s=ridePreset(Series(series));
     Model rail;
-    const auto eye=driverEye(s,false,true);
-    const auto dial=speedDial(s)-eye;
+    auto seat=[&](bool rear){
+        // Store the absolute seat and the local angle to the speedometer.
+        // Transform a rear driver's position around the last coupler.
+        const auto eye=driverEye(s,rear,true);
+        const auto dial=speedDial(s,rear)-eye;
+        return object({{"x",val(rear?-s.trainLength()-eye.x:eye.x)},
+                       {"y",val(rear?-eye.y:eye.y)},{"z",val(eye.z)},
+                       {"yaw",val(std::atan2(dial.y,dial.x))},
+                       {"pitch",val(std::atan2(dial.z,std::hypot(dial.x,dial.y)))}});
+    };
     for(double y:{-.75,.75})railHead(rail,{{-s.trainLength()-65.,0,0}},{{65,0,0}},y);
     return object({{"cars",formation(s,view.train,Stage::Shop)},{"surfaces",palette(s)},
                    {"rail",mesh(rail)},{"clip",mesh(buildFastening())},{"spacing",val(tieSpacing)},
-                   {"length",val(s.trainLength())},{"nose",val(s.nose())},{"body",val(s.length())},
+                   {"length",val(s.trainLength())},{"nose",val(s.nose())},{"rearNose",val(s.rearNose())},
+                   {"body",val(s.length())},
                    {"inset",val(s.bogieInset())},
-                   {"cab",object({{"x",val(eye.x)},{"y",val(eye.y)},{"z",val(eye.z)},
-                                  {"yaw",val(std::atan2(dial.y,dial.x))},
-                                  {"pitch",val(std::atan2(dial.z,std::hypot(dial.x,dial.y)))}})}});
+                   {"cab",seat(false)},{"rearCab",drivingCab(s,Car::Tail,true)?seat(true):val::null()}});
 }
 // Sweep through coast at the centre detent. Both the instrument faces and
 // the mechanical parts use this test-bench input, independent of the ride.

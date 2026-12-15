@@ -60,7 +60,7 @@ export async function showroomTest(browser, url, engine) {
     await tap('unlimited');
     await tap('close');
     await tap('trains');
-    assert.equal(await p.locator('.rr-peek').count(), 50);
+    assert.equal(await p.locator('.rr-peek').count(), 51);
     for (const width of [320, 390, 768, 1024]) {
       await p.setViewportSize({ width, height: 700 });
       const good = await p
@@ -123,6 +123,11 @@ export async function showroomTest(browser, url, engine) {
     await p.waitForFunction(() => window.frameCheck.x < -300);
     const slider = p.locator('.rr-find-car input');
     assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 16 of 16');
+    await action('cab');
+    await p.waitForFunction(() => window.frameCheck.x < -390 && window.frameCheck.eye > 3);
+    assert.match(await p.locator('.rr-caption span').textContent(), /Rear cab/);
+    await action('cab');
+    await action('rear');
     await action('light');
     await p.waitForFunction((c) => window.frameCheck.night !== c, before.night);
     await fits(844, 390);
@@ -161,9 +166,24 @@ export async function showroomTest(browser, url, engine) {
     assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 16 of 16');
     await fits(320, 568);
     await fits(1024, 768);
-    await p.waitForTimeout(180);
+    // WebKit can deliver the last resize after setViewportSize resolves.
+    // Count actual display frames so a slow GPU cannot pass an idle check
+    // just by blocking the render thread throughout the sample.
+    await p.evaluate(async () => {
+      let previous = window.frameCheck.n,
+        idle = 0;
+      for (let i = 0; i < 30; i++) {
+        await new Promise(requestAnimationFrame);
+        idle = previous === window.frameCheck.n ? idle + 1 : 0;
+        if (idle >= 5) return;
+        previous = window.frameCheck.n;
+      }
+      throw Error('Preview did not settle after resize');
+    });
     const rest = await sample();
-    await p.waitForTimeout(150);
+    await p.evaluate(async () => {
+      for (let i = 0; i < 9; i++) await new Promise(requestAnimationFrame);
+    });
     assert.deepEqual(await sample(), rest, 'Idle preview drew another frame');
     await action('close');
     await closed();
@@ -175,7 +195,10 @@ export async function showroomTest(browser, url, engine) {
     const top = await scroll();
     await tap('look:9600');
     await ready();
+    await action('rear');
     await action('cab');
+    await p.waitForFunction(() => window.frameCheck.x > -19 && window.frameCheck.eye > 3);
+    assert.doesNotMatch(await p.locator('.rr-caption span').textContent(), /Rear cab/);
     await slider.fill('27');
     assert.equal(await slider.getAttribute('aria-valuetext'), '27 km/h');
     await action('wheels');

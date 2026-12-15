@@ -14,6 +14,8 @@ Start in Tokyo. **Drive to Yokohama** opens the cab. Tap **Go** once to start th
 
 The first round trip opens **Build** and **Train shop** at the top of the map. **Build** adds a station and track. Tap **Change train** on the picture to pick a train you own. To plan a ride, pick **Start**, a **Destination** one track away, then a train. Each direction saves its own unfinished ride.
 
+Tap **3D** on a card in **Train shop** to [inspect a train](Fleet.md#inspect-a-train) for free. Drag to turn it, pinch to zoom and move the slider along its length. Try **Back → Cab** on the E956 ALFA-X to look out from the other end.
+
 After you build a second route, use the arrows beside **My routes** or the left and right arrow keys to switch routes. Open **My routes** to preview a line on the map. Tap **Select route** to use it or close the list to keep your current ride. You can also tap a track directly on the map without changing the zoom.
 
 When you buy a train, watch the cranes and robots assemble it. Pause, drag the time slider or tap **Skip**. On a keyboard use Space to pause and Enter to skip. Your train is saved before the animation starts. The ticket opens with your new train selected. Devices with reduced motion enabled skip the animation automatically.
@@ -101,7 +103,7 @@ The camera icon at the top opens **Photo mode** and pauses the trip. Drag the sc
 
 ![Driving the N700S in rain in WebKit](Captures/N700S-rain.jpg)
 
-The cab shows speed, acceleration, the current speed limit and the passenger or freight load. All 17 Shinkansen have moving windscreen wipers that clear a matching path in rain. Light graphics retains the window droplets, ground contact shadows and analog speedometer, and skips local reflection captures, refraction and directional shadow maps.
+The cab shows speed, acceleration, the current speed limit and the passenger or freight load. All 18 Shinkansen have moving windscreen wipers that clear a matching path in rain. Light graphics retains the window droplets, ground contact shadows and analog speedometer, and skips local reflection captures, refraction and directional shadow maps.
 
 ### Saves
 
@@ -134,6 +136,7 @@ Run from the repository root in Bash on a Mac with Git, Python 3 and curl. The b
 | `VIEW=yard Scripts/web.sh profile` | Visits a working steelworks at 1440p and measures day, sunset, night and rain |
 | `VIEW=factory Scripts/web.sh profile` | Measures up to 110 frames in each of five moving assembly shots at 1440p |
 | `VIEW=arrival Scripts/web.sh profile` | Measures entry, pressure change and final alignment in the Osaka driver challenge at 1440p |
+| `VIEW=fleet TOUCH=1 Scripts/web.sh profile` | Measures 14 train models on the same sunny stretch in Outside view. Set `TRAINS=E233,E956` or `TRAINS='*'` to select trains, `FRAMES=104` for sample size and `REPEATS=2` for a warm pass. Each line includes the actual drawing size, time to submit the first frame, frame intervals, draw calls, triangles and live GPU buffers. |
 | `VIEW=fuji Scripts/web.sh profile` | Measures the same speeds starting by the Shizuoka tea fields and continuing through tunnel transitions |
 | `Scripts/web.sh package` | Creates a single portable `BuildLocal/kaitrain2.html` |
 | `VIEW=loading REPEATS=3 Scripts/web.sh profile` | Runs Chrome with a cold cache at 10 Mbps and 65 ms latency. Times the first map controls, the map with its ticket photo and the first cab. Saves timings and resource sizes to `BuildLocal/loading.json`. |

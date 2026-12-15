@@ -9,9 +9,11 @@ WheelWell wheelWell(Series id){
         case Zero: case Bullet100: case Bullet200: return {.527,2.05,.051};
         case E2: return {.406,1.852,.619};
         case E3: return {.872,1.746,.472};
-        case E6: case E8: return {.751,1.745,.473};
+        case E6: return {.476,1.813,.364};
+        case E8: return {.751,1.745,.473};
         case MaxE4: return {.772,1.774,.436};
         case MaxE1: return {.932,1.962,.194};
+        case E956: return {.486,1.965,.208};
         case Bullet300: return {.826,1.943,.127};
         case Bullet700: case Doctor: return {.618,1.958,.462};
         case Jet500: return {.486,1.882,.527};
@@ -107,7 +109,7 @@ void compact(Mesh& mesh){
     for(auto& i:mesh.indices)i=used[i];
 }
 }
-void openWheelWells(Model& body,const Spec& s){
+void openWheelWells(Model& body,const Spec& s,bool cab){
     const auto well=wheelWell(s.series);
     if(!well.height)return;
     std::vector<std::pair<V,V>> edges;
@@ -123,12 +125,24 @@ void openWheelWells(Model& body,const Spec& s){
     for(double x:{-s.bogieInset(),-s.length()+s.bogieInset()}){
         // Recessed wheelhouse and return walls block reflections off
         // the inside of the body, including on a low tracking shot.
-        double roof=1.065;
-        body.box(Shadow,{x,0,roof},{3.82,2.57,.041});
+        // A rectangular liner pokes through the slim noses of the 500
+        // and mini-Shinkansen. Follow the taper above the front truck,
+        // before the tail car is rotated, and fold the lip inward.
+        constexpr double roof=1.065;
+        const bool leading=cab && x==-s.bogieInset();
+        const double depth=well.halfWidth+.061;
+        const double front=leading?1.004:1.257;
+        constexpr double back=1.257;
+        body.quad(Shadow,{x+depth,-front,roof},{x+depth,front,roof},
+                         {x-depth,back,roof},{x-depth,-back,roof});
         for(int k:{-1,1}){
-            double top=x+k*(well.halfWidth+.061);
+            double top=x+k*depth;
             double foot=top+k*well.flare*(well.height-.34);
-            body.quad(Iron,{top,-1.257,roof},{foot,-1.041,.34},{foot,1.041,.34},{top,1.257,roof});
+            double half=k>0?front:back;
+            double low=leading?.797:1.041;
+            body.quad(Iron,{top,-half,roof},{foot,-low,.34},{foot,low,.34},{top,half,roof});
+            body.quad(Shadow,{x+depth,k*front,roof},{x-depth,k*back,roof},
+                             {x-depth,k*(back-.019),roof-.046},{x+depth,k*(front-.019),roof-.046});
         }
     }
 }

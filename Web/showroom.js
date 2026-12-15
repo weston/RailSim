@@ -98,7 +98,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
     }
     function position(selection) {
       if (selection === 'cab') {
-        const { x, z, yaw, pitch } = stage.cab;
+        const { x, z, yaw, pitch } = stage.cabAt(view.x);
         return [x, z, yaw, pitch, 0, 9];
       }
       if (selection === 'side') return [-body * 0.5, 1.94, -Math.PI / 2, 0.086, body * 1.52, body + 5.4];
@@ -110,15 +110,16 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         return [steam ? -6.1 : -stage.inset, steam ? 1.337 : 0.864, -1.465, 0.054, 9.5, steam ? 10.4 : 7.69];
       const back = selection === 'rear';
       const loco = steam || model.code === 'Stars' || (freight && model.code !== 'M250');
-      const long = nose > 5.03 && !(back && loco);
-      const aim = long ? (steam ? 5.54 : nose * 0.456) : 3.156;
+      const reach = back ? stage.rearNose : nose;
+      const long = reach > 5.03 && !(back && loco);
+      const aim = long ? (steam ? 5.54 : reach * 0.456) : 3.156;
       return [
         back ? aim - length : -aim,
         steam ? 2.135 : 1.926,
         back ? Math.PI + 0.707 : -0.707,
         0.112,
-        long ? 16.4 : 12.651,
-        long ? 16.012 : 13.385,
+        long ? Math.max(16.4, reach * 1.155) : 12.651,
+        long ? Math.max(16.012, reach * 1.066) : 13.385,
       ];
     }
     function preset(id) {
@@ -143,7 +144,8 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       cursor.max = inside ? model.speed : 1000;
       cursor.value = inside ? speed : id === 'rear' ? 1000 : id === 'front' ? 0 : (-1000 * view.x) / length;
       if (inside) {
-        frame.querySelector('.rr-caption span').textContent = 'Cab · ' + model.speed + ' km/h';
+        const seat = view.x <= body - length ? 'Rear cab' : 'Cab';
+        frame.querySelector('.rr-caption span').textContent = seat + ' · ' + model.speed + ' km/h';
         updateSpeed();
       } else updateCar();
       invalidate();

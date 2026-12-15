@@ -5,8 +5,9 @@
 
 namespace {
 // The web player renders interior trim and body shells double sided.
-// Test the open segment from the driver's eye to the front of the part.
-Surface cabObstruction(const Spec& s,const Model& car,V eye,V target){
+// Test an open sightline in the direction of increasing local X.
+Surface obstruction(const Spec& s,const Model& car,V eye,V target){
+    assert(target.x>eye.x);
     V ray=target-eye;
     auto dot=[](V a,V b){return a.x*b.x+a.y*b.y+a.z*b.z;};
     for(const auto& [surface,mesh]:car.meshes){
@@ -40,7 +41,7 @@ void checkCabSightlines(){
             const V eye=driverEye(s,false,true);
             auto visible=[&](const char* part,V target){
                 assert(target.x>eye.x);
-                auto hit=cabObstruction(s,shell,eye,target);
+                auto hit=obstruction(s,shell,eye,target);
                 if(hit!=Count)
                     std::cerr<<s.type().code<<" at "<<length<<" cm, "<<material(hit,s).name
                              <<" blocks the "<<part<<"\n";
@@ -68,7 +69,7 @@ void checkCabSightlines(){
                     for(double z:{-.045,0.,.045}){
                         V target=rpm+V{0,0,z};
                         visible("tachometer",target);
-                        assert(cabObstruction(s,brake,eye,target)==Count);
+                        assert(obstruction(s,brake,eye,target)==Count);
                     }
                 }
             }

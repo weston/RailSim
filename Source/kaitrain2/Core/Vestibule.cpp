@@ -75,9 +75,11 @@ void landing(Model& m,const Spec& s,double height){
     Surface lift=sleeper?Oak:s.series==Series::MaxE4?CabBlue:CabTurquoise;
     // Flat, flush threshold across the entire opening. The space directly
     // over the near bogie is closed off under the first stair.
-    m.box(Carpet,{deckLanding/2,0,platform-.043},{deckLanding,3.226,.086});
-    m.box(Iron,{deckLanding/2,0,1.035},{deckLanding,3.117,.281});
-    m.box(wall,{deckLanding/2,0,3.612},{deckLanding,3.15,.091});
+    // Recess the end of the floor and liner into the bulkhead.
+    const double fromEnd=.027,run=deckLanding-fromEnd,c=fromEnd+run/2;
+    m.box(Carpet,{c,0,platform-.043},{run,3.226,.086});
+    m.box(Iron,{c,0,1.035},{run,3.117,.281});
+    m.box(wall,{c,0,3.612},{run,3.15,.091});
     m.box(Light,{1.122,0,3.557},{.128,2.769,.024});
     // Service lift cabinet, edge guards and split inspection hatch.
     double mid=(deckLanding+deckEnd)/2,span=deckEnd-deckLanding;

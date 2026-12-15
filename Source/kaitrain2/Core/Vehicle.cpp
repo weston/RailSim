@@ -1,4 +1,5 @@
 #include "Engines.h"
+#include "Gangway.h"
 #include "CabDetail.h"
 #include "Bogie.h"
 #include "Saloon.h"
@@ -40,6 +41,7 @@ Livery scheme(Series id){
         case Series::Bullet100:case Series::Bullet200:return {Body,Paint,Body,Stripe,Paint};
         case Series::Bullet300:case Series::Bullet700:case Series::Bullet800:return {Paint,Paint,Paint,Stripe,Paint};
         case Series::MaxE1:return {Paint,Body,Body,Stripe,Body};
+        case Series::E956:return {Paint,Paint,Paint,Stripe,Paint};
         case Series::E8:case Series::E3:return {Paint,Body,Body,Body,Body};
         case Series::E2:return {Body,Body,Paint,Stripe,Paint};
         case Series::JNR103:case Series::JNR201:return {Alloy,Paint,Paint,Paint,Paint};
@@ -208,6 +210,24 @@ void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,Openi
         heritageSide(m,spec,front,back,sign,windows,entry);
         return;
     }
+    if(kind==Opening::Filler && !spec.locomotive() && !spec.commuter()){
+        // Flush panels cover the back of the exterior bands in the
+        // vestibule, especially opposite a pair of open platform doors.
+        const bool warm=spec.category()==Group::Luxury;
+        const auto liner=warm?Timber:Linen;
+        const double wall=y-sign*.067;
+        m.box(liner,{x,wall,2.331},{span-.008,.018,2.128});
+        m.box(warm?Oak:Alloy,{x,wall-.012*sign,1.352},{span-.008,.017,.166});
+        if(spec.fiveAcross() && span>.8){
+            const double width=std::min(.512,span-.291);
+            m.box(Silver,{x,wall-.012*sign,2.362},{width+.031,.018,.77});
+            m.box(liner,{x,wall-.024*sign,2.362},{width,.008,.737});
+            for(int k=0;k<5;k++)
+                m.box(Alloy,{x,wall-.03*sign,2.078+k*.031},{width-.074,.01,.014});
+            m.box(Seal,{x+.32*width,wall-.033*sign,2.48},{.036,.01,.134});
+            m.box(Alloy,{x+.32*width,wall-.04*sign,2.48},{.01,.011,.106});
+        }
+    }
     if(id==Series::SevenStars){
         m.box(Stripe,{x,y+sign*.009,1.391},{span,.019,.019});
         if(windows){
@@ -303,6 +323,9 @@ void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,Openi
         if(id==Series::GSE)m.box(Stripe,{x,y+sign*.006,1.775},{span,.018,.026});
     }else if(id==Series::Skyliner){
         sheet(Body,1.27,1.494);sheet(Paint,1.494,1.531);sheet(Body,1.531,2.07);
+    }else if(id==Series::E956){
+        sheet(Paint,1.27,1.358);sheet(Stripe,1.358,1.446);sheet(Paint,1.446,2.07);
+        m.box(Stripe,{x,y+sign*.004,3.248},{span,.009,.044});
     }else if(id==Series::Bullet300){
         sheet(Paint,1.27,1.524);sheet(Stripe,1.524,1.882);
         sheet(Paint,1.882,1.937);sheet(Stripe,1.937,1.995);sheet(Paint,1.995,2.07);
@@ -385,10 +408,16 @@ void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,Openi
         for(double dx:{-.49,.49})m.box(Seal,{x+dx*span,y+sign*.014,2.29},{.022,.021,2.04});
         m.box(Silver,{x+.496,y+sign*.023,2.13},{.046,.032,.28});
     }else if(windows){
+        if(!spec.locomotive()){
+            m.box(Linen,{x,y-sign*.059,1.67},{span,.008,.8});
+            m.box(Alloy,{x,y-sign*.065,2.054},{span,.016,.039});
+        }
+        if(id==Series::E956 && kind==Opening::Coach)return; // Detachable test panels
         double interval=spec.commuter()?1.68:id==Series::Doctor?2.34:id==Series::E259?2.03:id==Series::KiHa40?1.12:1.38;
         if(spec.scenic())interval=id==Series::Rapit?1.51:id==Series::Saphir?2.41:2.04;
         if(spec.category()==Group::Luxury && !spec.splitLevel())interval=2.28;
         if(spec.fiveAcross())interval=1.04;
+        if(id==Series::E956)interval=1.237;
         int n=std::max(1,int(span/interval+.38));
         double size=spec.commuter()?1.67:id==Series::Doctor?.56:id==Series::E259?1.94:id==Series::E7?.78:.99;
         for(int i=0;i<n;i++){
@@ -396,6 +425,7 @@ void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,Openi
             if(spec.scenic() && id!=Series::Rapit)size=interval-.15;
             if(id==Series::Skyliner)size=1.476;
             if(spec.fiveAcross())size=.706;
+            if(id==Series::E956)size=.587;
             const bool sliding=id==Series::KiHa40 || id==Series::JNR103 || id==Series::JNR201 || id==Series::JR205;
             double opening=std::min(size,span/n-.186);
             window(m,cx,y,opening,2.64,id==Series::Skyliner?.722:spec.conventional()?.957:id==Series::Jet500?.624:.752,span/n,l.windows,.57,
@@ -500,6 +530,55 @@ void sizeBody(Model& m,const Spec& spec){
         v.nx=float(n.x);v.ny=float(n.y);v.nz=float(n.z);
     }
 }
+}
+TrialGlass trialGlass(int carIndex){
+    switch(carIndex+1){
+        case 2:return TrialGlass::Close;
+        case 3:return TrialGlass::Small;
+        case 5:return TrialGlass::Meeting;
+        case 7:return TrialGlass::Tall;
+        case 8:return TrialGlass::Split;
+        case 9:return TrialGlass::Wide;
+        default:return TrialGlass::Standard;
+    }
+}
+Model trialWindows(const Spec& s,TrialGlass layout){
+    Model m;
+    const auto bay=saloon(s,0.);
+    const double a=bay.front,b=bay.back;
+    for(int side:{-1,1}){
+        auto blank=[&](double from,double to){
+            m.box(Paint,{-(from+to)*.5,side*1.623,2.64},{to-from,.054,1.14});
+        };
+        auto run=[&](double from,double to,int count,double w,double h){
+            const double pitch=(to-from)/count;
+            for(int i=0;i<count;i++)
+                window(m,-from-(i+.5)*pitch,side*1.65,w,2.64,h,pitch,Paint,.57,.27);
+        };
+        switch(layout){
+            case TrialGlass::Close:run(a,b,24,.56,.75);break;
+            case TrialGlass::Small:run(a,b,22,.407,.484);break;
+            case TrialGlass::Tall:run(a,b,22,.327,.821);break;
+            case TrialGlass::Meeting:
+                run(a,a+1.21,1,.52,.75);
+                blank(a+1.21,b-1.21);
+                run(b-1.21,b,1,.52,.75);
+                break;
+            case TrialGlass::Split:
+                run(a,a+7.2,6,.66,.75);
+                blank(a+7.2,b-7.2);
+                run(b-7.2,b,6,.66,.75);
+                break;
+            case TrialGlass::Wide:
+                blank(a,a+1.12);
+                run(a+1.12,b-1.12,14,1.16,.75);
+                blank(b-1.12,b);
+                break;
+            case TrialGlass::Standard:run(a,b,22,.60,.75);break;
+        }
+    }
+    saloonGlass(m,s,0);
+    return m;
 }
 Model buildDoor(Spec spec){
     Model m;
@@ -714,14 +793,7 @@ void cabHatch(Model& m,const Spec& s,int k){
 void bodyProfile(Model& m,const Spec& s,double L,double h,bool split){
     auto f=scheme(s.series);
     double span=s.length()-L;
-    auto edge=[&](int j,bool top){
-        if(top)return coachRim(-L,h,j,s.steam()||s.series==Series::SevenStars);
-        double a=j*pi/48;
-        double y=1.65*std::cos(a);
-        double z=std::sqrt(std::max(0.,1.-std::pow(y/1.65,6)));
-        double rim=split?.905:1.27;
-        return V{-L,y,rim+(s.conventional()?-.337:split?-.31:-.98)*z};
-    };
+    auto edge=[&](int j,bool top){return coachEdge(s,-L,h,split,top,j);};
     for(bool top:{false,true})for(int i=0;i<48;++i){
         V a=edge(i,top),b=edge(i+1,top),d{-span,0,0};
         if(!top)std::swap(a,b);
@@ -860,7 +932,7 @@ void bogies(Model& m,const Spec& s,Model& trucks,Car role){
 }
 }
 Model buildCar(Spec spec,Car role,CarBuild options){
-    const auto [animatedWiper,seats,separateChairs,trucks,collector,oneWay,doors,movingHandle,arm]=options;
+    const auto [animatedWiper,seats,separateChairs,trucks,collector,oneWay,doors,movingHandle,arm,carIndex,separateWindows]=options;
     if(arm)arm->meshes.clear();
     if(seats)seats->clear();
     if(doors){
@@ -874,7 +946,9 @@ Model buildCar(Spec spec,Car role,CarBuild options){
     const bool observation=role==Car::Tail && !driving && !spec.freight();
     // Preserve the seating plan beyond the end vestibule in every mode.
     double L=(driving||observation)?spec.nose():0.,length=spec.length();
-    double span=length-L,x=-L-span/2;
+    // Keep the lining inside the bulkheads. Ending the interior lights,
+    // shelves and ceiling flush with the end stamping caused flicker.
+    double span=length-L-(L?.027:.054),x=-length+.027+span/2;
     bool split=hasDecks(spec,role);
     double h=split?std::max(4.35,spec.roof()):spec.roof();
     bool engine=role==Car::Lead && spec.locomotive();
@@ -1003,16 +1077,32 @@ Model buildCar(Spec spec,Car role,CarBuild options){
                     panel(start,length,false);
                 }else{
                     const auto [front,back,pitch,first,last]=saloon(spec,L);
+                    const bool aft=rearEntry(spec,L);
+                    const double landing=length-(aft?rearLanding:.2);
                     if(spec.fiveAcross()){
                         panel(L+2.23,front,false);
                         if(k==1){
                             vestibule(m,-front,-L-2.23,true);
-                            vestibule(m,-back,-length+.2,false);
+                            vestibule(m,-back,-landing,false);
                         }
                     }
-                    panel(front,back,true);
-                    if(spec.conventional())panel(back,back+1.24,false,true);
-                    panel(spec.conventional()?back+1.24:back,length,false);
+                    if(spec.series==Series::E956 && L>0.){
+                        panel(front,front+.894,false);
+                        // Leave a full-height solid bay between the
+                        // glazed entrance and the first test window.
+                        auto ribbon=[&](double a,double b,double band,Surface finish){
+                            auto p=[&](double u,double z){return V{-front-u,k*(finish==Body?1.657:1.664),z};};
+                            m.quad(finish,p(a,1.358),p(a+band,1.358),p(b+band,3.27),p(b,3.27));
+                        };
+                        ribbon(.079,.759,.056,Body);
+                        ribbon(.721,.111,.127,Stripe);
+                        panel(front+.894,back,true);
+                    }else panel(front,back,true);
+                    if(aft){
+                        if(landing>back+.001)panel(back,landing,false);
+                        panel(landing,landing+rearDoorWidth,false,true);
+                    }
+                    panel(aft?landing+rearDoorWidth:back,length,false);
                     for(double offset=first;offset<last;offset+=pitch){
                         auto passenger=[&](double y){
                             if(!separateChairs || !seats)seat(m,-offset,k*y);
@@ -1044,26 +1134,17 @@ Model buildCar(Spec spec,Car role,CarBuild options){
                     m.box(Zinc,{x,k*1.075,3.21},{span,.012,.021});
                     m.box(Light,{x,k*1.115,3.195},{span,.022,.013});
                     m.box(Linen,{x,k*.812,h-.407},{span,.288,.056});
-                    m.box(Alloy,{x,0,h-.413},{span,.016,.009});
+                    if(k>0)m.box(Alloy,{x,0,h-.413},{span,.016,.009});
                 }
             }
             m.box(Light,{x,k*.65,h-.42},{span,.076,.023});
         }
         saloonGlass(m,spec,cabPanes);
+        if(role==Car::Coach && spec.series==Series::E956 && !separateWindows)
+            m.mount(trialWindows(spec,trialGlass(carIndex)),{});
         if(driving)cockpit(m,spec);
         roofEquipment(m,spec,role,h,collector,arm);
-        const bool connected=!spec.locomotive()&&!spec.splitLevel();
-        auto endWall=[&](double edge){
-            if(!connected){m.box(Linen,{edge,0,2.27},{.08,3.12,2.37});return;}
-            for(double y:{-1.02,1.02}){
-                m.box(Linen,{edge,y,2.29},{.086,1.105,2.35});
-                m.box(Silver,{edge,y*.445,2.25},{.1,.064,2.16});
-            }
-            m.box(Console,{edge,0,3.39},{.104,.97,.21});
-        };
-        endWall(-length+.05);
-        if(!connected)m.box(Console,{-length+.1,0,2.27},{.04,1.02,2.03});
-        if(!L)endWall(-.06);
+        gangwayEnd(m,spec,h,split,role,scheme(spec.series).roof);
         if(spec.locomotive()){
             double edge=L?-length:0.;
             m.box(Rubber,{edge,0,2.264},{.083,1.463,2.315});
@@ -1071,15 +1152,6 @@ Model buildCar(Spec spec,Car role,CarBuild options){
             m.box(Seal,{edge+(L?-.077:.077),0,2.626},{.026,.796,.831});
             for(double y:{-.702,.702})
                 m.box(Silver,{edge+(L?-.082:.082),y,2.286},{.038,.04,2.084});
-        }
-        if(role!=Car::Tail){
-            m.box(Iron,{-length-.28,0,.79},{.7,.45,.33});
-            if(connected){
-                m.box(Alloy,{-length-.28,0,1.22},{.72,1.1,.098});
-                m.box(Rubber,{-length-.28,0,3.44},{.72,2.45,.23});
-                for(int i=0;i<9;++i)for(int k:{-1,1})
-                    m.box(Rubber,{-length-.028-.062*i,k*.88,2.33},{.064,.8+(i%2)*.127,2.54});
-            }else for(int i=0;i<9;++i)m.box(Rubber,{-length-.028-.062*i,0,2.33},{.051,2.43+(i%2)*.16,2.62});
         }
         if(role==Car::Lead){
             double reach=1.793*1.65/spec.halfWidth();
@@ -1091,7 +1163,7 @@ Model buildCar(Spec spec,Car role,CarBuild options){
     if(arm)sizeBody(*arm,spec);
     if(driving && !movingHandle)for(int j=0;j<controllerCount(spec,role);j++)
         m.mount(masterHandle(spec,j),handleFrame(spec,Motion{},false,j));
-    if(!spec.conventional())openWheelWells(m,spec);
+    if(!spec.conventional())openWheelWells(m,spec,driving);
     if(seats)for(auto& seat:*seats){
         seat.position.y*=spec.halfWidth()/1.65;
         if(role==Car::Tail){
