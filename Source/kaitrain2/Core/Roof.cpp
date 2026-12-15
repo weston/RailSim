@@ -365,6 +365,24 @@ void roofEquipment(Model& m,const Spec& s,Car role,double h,bool collector,Model
         if(!coach && !active)airUnit(m,-length*.786,h,2.77);
         conduits(m,-edge,-length+.354,h);
     }else if(s.series==Series::Zero){
+        if(!coach){
+            // White swept radio fin immediately behind the cab roof.
+            V foot{-s.nose()-.26,0,h+.024};
+            m.box(Alloy,foot-V{0,0,.008},{.589,.186,.038});
+            auto rim=[&](int side,bool top,bool aft){
+                return foot+V{(top?.038:0.)+(aft?-.249:top?-.026:.251),
+                    side*(top?.016:.046),top?.398:0.};
+            };
+            for(int k:{-1,1}){
+                m.quad(Body,rim(k,false,false),rim(k,false,true),rim(k,true,true),rim(k,true,false));
+                for(double x:{-.227,.213}){
+                    auto base=foot+V{x,k*.069,0.};
+                    m.tube(Iron,base,base+V{0,0,.019},.014,6);
+                }
+            }
+            for(bool end:{false,true})m.quad(Body,rim(-1,false,end),rim(1,false,end),rim(1,true,end),rim(-1,true,end));
+            m.quad(Body,rim(-1,true,false),rim(1,true,false),rim(1,true,true),rim(-1,true,true));
+        }
         // Keep the rear diamond clear of the distributed coolers, even
         // with a longer driving cab or a two-car test formation.
         for(double x=length-6.389;x>edge+1.46;x-=3.463)airUnit(m,-x,h,2.71);

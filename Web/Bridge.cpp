@@ -504,7 +504,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             auto wipe=windscreen(s);
             item.set("sweep",object({{"bottom",val(wipe.bottom)},{"top",val(wipe.top)},
                 {"reach",val(wipe.reach*s.halfWidth()/1.65)},{"pair",val(wipe.pair)},
-                {"parkRight",val(wipe.parkRight)},
+                {"parkRight",val(wipe.parkRight)},{"rake",val(wipe.rake)},
                 {"upright",val(s.conventional())},{"tip",val(.051*s.halfWidth()/1.65)},
                 {"offset",val(wipe.offset*s.halfWidth()/1.65)}}));
             auto poses=val::array();

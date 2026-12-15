@@ -283,6 +283,7 @@ static void checkCommuterFront(){
 
 static void checkBlades(Spec spec){
     const auto path=windscreen(spec);
+    assert((path.rake>0.)==spec.classic());
     if(spec.series==Series::E6)assert(path.pair);
     if(spec.category()==Group::Local){
         auto board=headboard(spec);
@@ -308,6 +309,22 @@ static void checkBlades(Spec spec){
         Model sweep;
         buildWiper(sweep,spec,pose/6.-1.);
         checkMesh(sweep);
+        if(spec.classic()){
+            // Recover positions in the flat plane of each old cab pane,
+            // just as the rain shader does. The two arms must park low
+            // and wipe up through the middle of their respective panes.
+            assert(path.pair && path.offset>path.reach);
+            double highest=0.;
+            for(const auto& v:sweep.meshes.at(Rubber).vertices){
+                double x=(std::abs(v.y)-path.offset)/path.reach;
+                double y=(-v.x/spec.nose()-std::abs(v.y)*path.rake-path.bottom)/(path.top-path.bottom);
+                assert(std::hypot(x,y)<1.064 && std::abs(v.y)<1.22);
+                highest=std::max(highest,y);
+                if(pose==6)assert(std::abs(x)<.026);
+            }
+            if(pose==0 || pose==12)assert(highest<.197);
+            if(pose==6)assert(highest>.92);
+        }
         assert(parked.meshes.size()==sweep.meshes.size());
         for(const auto& [key,mesh]:sweep.meshes){
             // Morph targets share their index and vertex layout on the GPU.
@@ -484,6 +501,31 @@ static void checkStreamliner(Spec spec){
         auto& light=m.meshes.at(rear?RedLight:Light);
         if(!spec.classic() && spec.series!=Series::Bullet300)
             checkProjectors(light,spec.series==Series::Jet500 && !rear);
+        if(spec.classic()){
+            int lamps[2][2]{};
+            const bool snow=spec.series==Series::Bullet200;
+            for(const auto& lamp:m.lamps){
+                auto p=lamp.center;
+                assert(std::abs(p.y)>.976 && std::abs(p.y)<1.124);
+                assert(lamp.normal.x>.21 && lamp.normal.y*p.y>0.);
+                lamps[p.y>0][p.z>(snow?1.73:1.843)]++;
+            }
+            for(auto& side:lamps)assert(side[0]==1 && side[1]==1);
+            double widest=0.;
+            for(const auto& v:m.meshes.at(Glazing).vertices){
+                assert(v.z>2.576 && v.z<3.626);
+                widest=std::max(widest,std::abs(double(v.y)));
+            }
+            assert(widest>1.61);
+            // The snowplough has a projecting front lip. Both pilots
+            // extend below the rail scraper fixing bolts.
+            double lead=-100.,lowest=1.;
+            for(const auto& v:m.meshes.at(Paint).vertices)if(v.z<.85){
+                lead=std::max(lead,v.x/spec.nose());
+                lowest=std::min(lowest,double(v.z));
+            }
+            assert(lowest<.172 && (snow?lead>-.036:lead<-.063));
+        }
         if(spec.series==Series::Bullet100){
             // V9 has horizontal lamps on both cheeks. The outside
             // reflectors become the rear markers at the other end.

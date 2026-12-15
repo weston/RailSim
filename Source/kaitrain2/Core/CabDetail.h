@@ -13,11 +13,17 @@ struct WiperSweep {
     // Seen from outside, the single arm on the 700 family rests on
     // the right. Its motor and the pattern it clears are both reversed.
     bool parkRight=false;
+    // Positive for a radial sweep on the two flat panes of a V screen.
+    // The shader uses the same change in depth per metre across the cab.
+    double rake=0.;
 };
 WiperSweep windscreen(const Spec&);
 void grandHikari(Model&,const Spec&,bool rear);
 WiperSweep hikariSweep();
 V hikariScreen(const Spec&,double t,double y,double gap);
+void roundNose(Model&,const Spec&,bool rear);
+WiperSweep roundSweep(const Spec&);
+void roundBlades(Model&,const Spec&,double sweep);
 void commuterFront(Model&,const Spec&,bool rear);
 void localFront(Model&,const Spec&,bool rear);
 struct Headboard {

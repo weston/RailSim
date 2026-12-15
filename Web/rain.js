@@ -56,7 +56,7 @@ const fragmentShader = `
   varying vec3 vPane;
   varying vec3 vAxis;
   uniform sampler2D uOutside;
-  uniform float uCopy,uClock,uSweep,uSpeed,uWiper,uNight,uOffset,uTip;
+  uniform float uCopy,uClock,uSweep,uSpeed,uWiper,uNight,uOffset,uTip,uRake;
   uniform vec4 uPath;
   uniform vec2 uResolution;
   float hash(vec2 p){
@@ -102,6 +102,16 @@ const fragmentShader = `
       }
       float extent=1.-smoothstep(.91,1.06,abs(proj));
       float sweep=smoothstep(uPath.x-.011,uPath.x+.009,t)*(1.-smoothstep(uPath.y-.022,uPath.y+.006,t))*extent;
+      if(uRake>0.){
+        // The two hinged arms on the 0 and 200 Series trace fans. Undo
+        // the V of the two front panes before measuring the blade angle.
+        float rise=(t-abs(vPane.y)*uRake-uPath.x)/(uPath.y-uPath.x);
+        vec2 delta=vec2((abs(vPane.y)-uOffset)/uPath.z,rise);
+        float radius=length(delta);
+        proj=-atan(delta.x,max(.0001,delta.y))/1.415;
+        sweep=smoothstep(.083,.16,radius)*(1.-smoothstep(.96,1.04,radius))*
+               (1.-smoothstep(.96,1.05,abs(proj)));
+      }
       float stop=acos(clamp(-proj,-1.,1.))/6.283185;
       float since=min(fract(uSweep-stop),fract(uSweep+stop));
       float fresh=mix(.035,.56,smoothstep(.04,.85,since));
@@ -129,6 +139,7 @@ export function rainGlass(renderer) {
     uPath: { value: new T.Vector4() },
     uOffset: { value: 0 },
     uTip: { value: 0 },
+    uRake: { value: 0 },
     uSweep: { value: 0 },
     uNight: { value: 0 },
     uResolution: { value: new T.Vector2() },
@@ -185,6 +196,7 @@ export function rainGlass(renderer) {
         uniforms.uWiper.value = interior === 0 && wiper ? length : 0;
         uniforms.uOffset.value = wiper?.offset || 0;
         uniforms.uTip.value = wiper?.upright ? wiper.tip : 0;
+        uniforms.uRake.value = wiper?.rake || 0;
         if (wiper) uniforms.uPath.value.set(wiper.bottom, wiper.top, wiper.reach, Number(wiper.pair));
       }
       car.forEach((panes, i) => {

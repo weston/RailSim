@@ -92,7 +92,8 @@ PBR material(Surface id,const Spec& spec) {
             case Series::E7:result.rgb=0x144d9b;break;
             case Series::E259:result.rgb=0xe32636;break;
             case Series::Sunrise:result.rgb=0xa21f3b;break;
-            case Series::Bullet200:result.rgb=0x137955;break;
+            case Series::Zero:result.rgb=0x1b438a;result.metal=.243;result.rough=.277;break;
+            case Series::Bullet200:result.rgb=0x137955;result.metal=.267;result.rough=.269;break;
             case Series::Bullet100:result.rgb=0x1b3883;result.metal=.278;result.rough=.254;break;
             case Series::Rapit:result.rgb=0x173782;result.rough=.154;break;
             case Series::Saphir:result.rgb=0x114878;break;

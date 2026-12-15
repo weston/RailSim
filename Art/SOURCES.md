@@ -55,6 +55,10 @@ The E235 ride and 3D viewer use the numbers and order of [set 47](https://railla
 
 The geometry, seat fabric, interior displays and handgrips are original. Door positions are fitted to the game's standard car length. The route screens use the two stops on the player's ticket. The simulation allows for standing capacity and draws a sample of seated riders.
 
+## 0 and 200 Series
+
+The original nose models use [0 Series photographs](https://kanorail.com/TEC/0kei.htm), including the preserved front and head-on views, and [200 Series photographs](https://kanorail.com/TEC/200kei.htm) for the curved snowplough and the different glass and side panels. The lamps, fittings, wipers and lower metalwork were drawn in code. The photos are visual references only. The two fleet portraits are frames from the game.
+
 ## 100 Series
 
 The original pointed hood, glazing, corner posts, lamp recesses, number and pilot follow photographs of [V9 in Tokyo](https://commons.wikimedia.org/wiki/File:100_V9_Grand_Hikari_Tokyo_199701.jpg) and [V5 from the opposite platform](https://commons.wikimedia.org/wiki/File:JR_West_grand_HIKARI_V5.jpg). The [Kano Rail collection](https://www.kanorail.com/TEC/100kei.htm) shows the 230 km/h V sets. The model uses hand-shaped sections, with length adjustments for the workshop. The photographs are visual references only.
