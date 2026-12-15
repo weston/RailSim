@@ -302,6 +302,7 @@ static void checkBlades(Spec spec){
     }
     Model parked;
     buildWiper(parked,spec,-1.);
+    assert(path.parkRight==(spec.series==Series::Doctor || spec.series==Series::Bullet700));
     for(int pose=0;pose<=12;pose++){
         Model sweep;
         buildWiper(sweep,spec,pose/6.-1.);
@@ -313,6 +314,8 @@ static void checkBlades(Spec spec){
             assert(mesh.indices==rest.indices && mesh.vertices.size()==rest.vertices.size());
             for(auto& v:mesh.vertices){
                 assert(v.z>1.65 && v.z<4.53 && std::abs(v.y)<1.46);
+                if(path.parkRight && pose==0)assert(v.y>.34 && v.y<.84);
+                if(path.parkRight && pose==12 && key==Iron)assert(v.y<-.31 && v.y>-.84);
                 if(spec.locomotive())assert(v.x<.124 && v.x>-spec.nose());
                 else if(spec.category()==Group::Local)assert(v.x<.11 && v.x>-.38);
                 else if(spec.conventional())assert(v.x<.128 && v.x>-spec.nose());
@@ -391,7 +394,30 @@ static void checkWheelHousing(const Spec& s,const Model& nose){
     }
 }
 
+static void checkProjectors(const Mesh& light,bool litRim){
+    // Each lens is a fan from the rim to its centre. A reversed normal
+    // pushes the centre behind the dark socket on one or both sides.
+    // The 500 also lights a surrounding quad per segment at the front.
+    const size_t stride=litRim?7:3,fan=20*stride;
+    assert(!light.vertices.empty() && light.vertices.size()%fan==0);
+    for(size_t base=0;base<light.vertices.size();base+=fan){
+        auto point=[&](size_t index){
+            auto& v=light.vertices[base+index];
+            return V{v.x,v.y,v.z};
+        };
+        V centre=point(stride-1),rim;
+        for(size_t i=stride-1;i<fan;i+=stride){
+            assert((point(i)-centre).norm()<.00001);
+            rim=rim+point(i-2)*.05;
+        }
+        const V out=centre-rim;
+        assert(out.norm()>.021 && out.norm()<.025);
+        assert(.4*out.x+rim.y*out.y+(rim.z-1.38)*out.z>.001);
+    }
+}
+
 static void checkStreamliner(Spec spec){
+    double outerLamp=0.;
     for(bool rear:{false,true}){
         if(rear)spec.noseCm=spec.rearNoseCm();
         Model m;
@@ -422,6 +448,23 @@ static void checkStreamliner(Spec spec){
             }
         }
         auto& light=m.meshes.at(rear?RedLight:Light);
+        if(!spec.classic() && spec.series!=Series::Bullet300)
+            checkProjectors(light,spec.series==Series::Jet500 && !rear);
+        if(spec.series==Series::Doctor || spec.series==Series::Bullet700){
+            const auto& glass=m.meshes.at(Glazing);
+            double high=0.,low=4.,half=0.;
+            for(const auto& v:glass.vertices){
+                high=std::max(high,double(v.z));low=std::min(low,double(v.z));
+                half=std::max(half,std::abs(double(v.y)));
+            }
+            assert(half>.94 && high-low<.84 && low>2.5);
+            assert(light.vertices.size()==size_t(rear?120:240));
+            for(const auto& p:light.vertices){
+                const double y=std::abs(p.y);
+                if(!rear)outerLamp=std::max(outerLamp,y);
+                else assert(y>outerLamp+.03);
+            }
+        }
         double low=1.,high=-1.;
         for(auto& v:light.vertices){
             low=std::min<double>(low,v.y);high=std::max<double>(high,v.y);
@@ -529,16 +572,55 @@ static void checkPassengerDoors(const Spec& s){
         }
     }
 }
+static void checkInspectionCars(){
+    const auto s=ridePreset(Series::Doctor);
+    assert(s.cars==7 && hasTestPanels(s));
+    const int panes[]={7,4,7,6,6,6,11};
+    const auto shell=buildCar(s,Car::Coach,{.collector=false,.separatePanels=true});
+    std::set<TrialPanel> layouts;
+    for(int i=1;i<=5;i++){
+        const auto type=trialPanel(s,i);
+        assert(layouts.insert(type).second);
+        const auto panel=trialPanels(s,type);
+        const auto car=buildCar(s,Car::Coach,{.collector=false,.carIndex=i});
+        assert(shell.triangles()+panel.triangles()==car.triangles());
+        int windows=0,dome=0,white=0,sensors=0,arms=0;
+        for(const auto& [surface,mesh]:panel.meshes)for(const auto& v:mesh.vertices){
+            assert(v.x<0 && v.x>-s.length() && std::abs(v.y)<1.8 && v.z>.27 && v.z<5.);
+            if(surface==Glazing && v.u<0)windows++;
+            if(surface==Glazing && v.z>s.roof()){
+                assert(v.u>=0 && (i==2?v.x>-6:v.x < -19));
+                dome++;
+            }
+            if(surface==Shell && v.z>s.roof())white++;
+            if(v.z<.58)sensors++;
+            if(surface==Seal && v.z>s.roof()+.77)arms++;
+        }
+        assert(windows==panes[i]*2*16*4);
+        assert(dome==((i==2 || i==4)?4:0));
+        assert((white>0)==(i==3) && (sensors>0)==(i==3));
+        assert((arms>0)==collectorOn(s,i));
+    }
+    for(int i:{0,6}){
+        Doors doors;
+        auto cab=buildCar(s,roleOf(s,i),{.doors=&doors});
+        int panesPlusFixedDoor=0;
+        for(const auto& v:cab.meshes.at(Glazing).vertices)if(v.u<0.)panesPlusFixedDoor++;
+        assert(panesPlusFixedDoor==(panes[i]*2+1)*16*4);
+    }
+}
+
 static void checkRoofGear(){
+    checkInspectionCars();
     {
         const auto s=ridePreset(Series::E956);
         Doors doors;
-        const auto shell=buildCar(s,Car::Coach,{.doors=&doors,.separateWindows=true});
+        const auto shell=buildCar(s,Car::Coach,{.doors=&doors,.separatePanels=true});
         const int panes[]={24,22,22,2,22,22,12,14};
         // The fixed door opposite the platform retains its own pane.
         for(const auto& v:shell.meshes.at(Glazing).vertices)assert(v.x>-2.23 && v.y<0.);
         for(int car=1;car+1<s.cars;car++){
-            const auto part=trialWindows(s,trialGlass(car));
+            const auto part=trialPanels(s,trialPanel(s,car));
             const auto built=buildCar(s,Car::Coach,{.doors=&doors,.carIndex=car});
             assert(shell.triangles()+part.triangles()==built.triangles());
             const auto& glass=part.meshes.at(Glazing);
@@ -584,6 +666,7 @@ static void checkRoofGear(){
             }
             assert(live.empty()!=overhead);
             if(s.series==Series::N700S && count==16)assert(live==std::set<int>({5,12}));
+            if(s.series==Series::Doctor && count==7)assert(live==std::set<int>({2,6}));
             if((s.series==Series::E5 || s.series==Series::E956) && count==10)
                 assert(live==std::set<int>({3,7}));
         }

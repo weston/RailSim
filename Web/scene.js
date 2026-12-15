@@ -344,7 +344,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       if (!['Paint', 'Ribbon', 'Body', 'Fabric', 'Glass', 'Zinc'].includes(s.name)) return base[i];
       const key = scenicService && [s.name, s.rgb, s.rough, s.metal, spec.steam].join('/');
       if (key && servicePaint.has(key)) return servicePaint.get(key);
-      const mat = stock.finish(s, spec.steam, scenicService);
+      const mat = stock.finish(s, spec.steam);
       tunnelLight.apply(mat);
       if (scenicService) {
         ranges.fade(mat);

@@ -5,7 +5,9 @@ import { stationNames } from './wayfinding.js';
 // These untextured finishes are fixed across every livery. While a train
 // is moving the rings, handles and seals on a given part never move
 // relative to each other. Draw them once per lighting program. Leave
-// moving joints, transparent glass, decals and reflective paint alone.
+// moving joints, transparent glass and decals alone. The painted panels
+// use a second palette so their clear coat and reflection probe stay live.
+const livery = new Set(['Paint', 'Ribbon', 'Body']);
 const fittings = new Set([
   'Seal',
   'Bright',
@@ -33,17 +35,17 @@ const fittings = new Set([
   'BoilerBlack',
 ]);
 
-function fittingMaterial(group) {
+function fittingMaterial(group, painted) {
   const first = group[0],
     n = group.length;
   const m = first.clone();
-  m.name = 'Fittings';
+  m.name = painted ? 'Livery' : 'Fittings';
   m.customProgramCacheKey = () => first.customProgramCacheKey() + '/fittings/' + n;
   m.onBeforeCompile = function (shader, renderer) {
     first.onBeforeCompile.call(this, shader, renderer);
     shader.uniforms.uTrimColours = { value: group.map((p) => p.color) };
     shader.uniforms.uTrimPBR = {
-      value: group.map((p) => new T.Vector3(p.roughness, p.metalness, p.emissiveIntensity)),
+      value: group.map((p) => new T.Vector3(p.roughness, p.metalness, painted ? 0 : p.emissiveIntensity)),
     };
     // All three corners of each face have the same material index.
     const varyings = 'flat varying vec3 vTrimColour; flat varying vec3 vTrimPBR;\n';
@@ -73,9 +75,10 @@ export function fittingBatches(materials, keep) {
   // The main game shades some metals differently in tunnels. The
   // inspection track has a single lighting rig for the whole train.
   materials.forEach((material, id) => {
-    if (!fittings.has(material.name)) return;
-    const key = material.customProgramCacheKey();
-    if (!groups.has(key)) groups.set(key, { palette: [] });
+    const painted = livery.has(material.name);
+    if (!painted && !fittings.has(material.name)) return;
+    const key = (painted ? 'coat/' : 'trim/') + material.customProgramCacheKey();
+    if (!groups.has(key)) groups.set(key, { painted, palette: [] });
     const group = groups.get(key);
     byID.set(id, { group, slot: group.palette.length });
     group.palette.push(material);
@@ -97,7 +100,7 @@ export function fittingBatches(materials, keep) {
         continue;
       }
       if (group.id === undefined) {
-        const m = fittingMaterial(group.palette);
+        const m = fittingMaterial(group.palette, group.painted);
         group.id = materials.push(m) - 1;
         keep(m);
       }

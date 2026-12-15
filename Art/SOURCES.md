@@ -43,7 +43,13 @@ Mapzen. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Adminis
 
 kaitrain2 quantizes the heights, groups sea samples and estimates structure types for gameplay. Mapzen and the source agencies have no role in those estimates.
 
+## 700 family
+
+The [700 Series design notes](https://jr-central.co.jp/news/release/_pdf/000020076.pdf) and [700 Series photographs](https://kanorail.com/TEC/700kei.htm) informed the width of the nose, changes in slope, shape of the front glass and wiper position. The 700 and 923 use original curved panels with separately modelled bezels and lamps. The set numbers C37 and T4 use strokes from the game's own lettering.
+
 ## Roof equipment
+
+The [seven cars of Doctor Yellow](https://travel.watch.impress.co.jp/docs/news/1600349.html) informed the window spacing, instrumented wheelsets, paired collectors, domes and white roof. The [T4 equipment list](https://kanorail.com/TEC/Kensoku_sya.htm#923_T4) identifies the cars. The gold paint setting uses a low-metallic yellow on the 923. All meshes are original. The reference photos are excluded from the game and repository.
 
 Collector geometry follows the profiles of a [PS200 at Kyoto Railway Museum](https://commons.wikimedia.org/wiki/File:Kyoto_Railway_Museum_%285%29_-_JNR_Shinkansen_Series_0_car_PS200_Pantograph.jpg) and the [E233 single arm](https://commons.wikimedia.org/wiki/File:JR_East_E233_pantograph_PS33D_M3403_20260213-IMG_1227.jpg). [JR East’s Chuo Line introduction](https://www.jreast.co.jp/hachioji/chuousen/gaiyo/pdf/e233_shoukai.pdf#page=2) describes the spare. The [AU75](https://kakeyama.fan.coocan.jp/parts/cooler/cooler2.htm) and [AU726A](https://kakeyama.fan.coocan.jp/parts/cooler/cooler3.htm) galleries informed the arched cases, fan arrangements and louvres.
 

@@ -26,6 +26,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         ${action('front', 'Front', 'cab', 'Front')}
         ${action('side', 'Side', 'rail', 'Side')}
         ${action('rear', 'Back', 'return', 'Back')}
+        ${action('roof', 'Roof', 'roof', 'Roof')}
         ${action('cab', 'Cab', 'pilot', 'Cab')}
         ${action('door', 'Door', 'doors', 'Door')}
         ${action('wheels', 'Wheels', 'play', 'Wheels')}
@@ -101,7 +102,14 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         const { x, z, yaw, pitch } = stage.cabAt(view.x);
         return [x, z, yaw, pitch, 0, 9];
       }
-      if (selection === 'side') return [-body * 0.5, 1.94, -Math.PI / 2, 0.086, body * 1.52, body + 5.4];
+      if (selection === 'side') {
+        const center = -stage.carAt(view.x) * (body + 0.55) - body * 0.5;
+        return [center, 1.94, -Math.PI / 2, 0.086, body * 1.52, body + 5.4];
+      }
+      if (selection === 'roof') {
+        const { center, reverse } = stage.roofAt(view.x);
+        return [center, 3.68, reverse ? -2.24 : -0.902, 0.605, 12.65, 14.74];
+      }
       if (selection === 'door') {
         const { center, reverse } = stage.nearestDoor(view.x);
         return [center, 2.075, reverse ? Math.PI - 1.124 : 1.124, 0.032, 8.39, 7.54];
@@ -142,7 +150,13 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       frame.classList.toggle('in-cab', inside);
       cursor.setAttribute('aria-label', inside ? 'Test speedometer' : 'Move along the train');
       cursor.max = inside ? model.speed : 1000;
-      cursor.value = inside ? speed : id === 'rear' ? 1000 : id === 'front' ? 0 : (-1000 * view.x) / length;
+      cursor.value = inside
+        ? speed
+        : id === 'rear'
+          ? 1000
+          : id === 'front'
+            ? 0
+            : (-1000 * (view.x + 2)) / (length - 4);
       if (inside) {
         const seat = view.x <= body - length ? 'Rear cab' : 'Cab';
         frame.querySelector('.rr-caption span').textContent = seat + ' · ' + model.speed + ' km/h';
@@ -158,7 +172,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       cursor.parentElement.style.setProperty('--speed', (100 * speed) / model.speed + '%');
     }
     function updateCar() {
-      const n = Math.max(1, Math.min(model.rideCars, 1 + Math.floor(-view.x / (body + 0.55))));
+      const n = stage.carAt(view.x) + 1;
       const location = 'Car ' + n + ' of ' + model.rideCars;
       cursor.setAttribute('aria-valuetext', location);
       cursor.parentElement.style.setProperty('--car', n - 1);
@@ -170,7 +184,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         invalidate();
         return;
       }
-      if (selection !== 'side') {
+      if (selection !== 'side' && selection !== 'roof') {
         const value = cursor.value;
         preset('side');
         cursor.value = value;

@@ -53,6 +53,12 @@ export async function showroomTest(browser, url, engine) {
         .map((b) => b.getAttribute('aria-label')),
     );
     assert.deepEqual(missed, [], 'Viewer targets at ' + width + '×' + height);
+    const clear = await p.locator('.rr-stand').evaluate((dock) => {
+      const label = dock.querySelector('.rr-find-car span').getBoundingClientRect();
+      const roof = dock.querySelector('[data-model=roof]').getBoundingClientRect();
+      return !label.width || label.right <= roof.left || label.bottom <= roof.top;
+    });
+    assert.ok(clear, 'Speed label covered by roof control at ' + width + '×' + height);
   };
   try {
     await p.goto(url);
@@ -119,9 +125,22 @@ export async function showroomTest(browser, url, engine) {
     await p.mouse.move(box.x + 177, box.y + 275, { steps: 5 });
     await p.mouse.up();
     await p.waitForFunction((x) => Math.abs(window.frameCheck.x - x) > 0.1, before.x);
+    const slider = p.locator('.rr-find-car input');
+    await action('roof');
+    await p.waitForFunction(() => window.frameCheck.eye > 9 && window.frameCheck.x < -96);
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 5 of 16');
+    const height = (await sample()).eye;
+    await slider.fill('550');
+    await p.waitForFunction(() => window.frameCheck.x < -200);
+    assert.equal((await sample()).eye, height);
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 9 of 16');
+    await action('side');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 9 of 16');
+    await action('rear');
+    await action('roof');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 12 of 16');
     await action('rear');
     await p.waitForFunction(() => window.frameCheck.x < -300);
-    const slider = p.locator('.rr-find-car input');
     assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 16 of 16');
     await action('cab');
     await p.waitForFunction(() => window.frameCheck.x < -390 && window.frameCheck.eye > 3);
@@ -143,6 +162,8 @@ export async function showroomTest(browser, url, engine) {
     assert.equal(await p.locator('.rr-find-car span').textContent(), '268 km/h');
     await fits(320, 568);
     await fits(568, 320);
+    await fits(359, 600);
+    await fits(393, 852);
     await fits(390, 844);
     await p.locator('#rr-exhibit canvas').press('ArrowRight');
     await p.waitForFunction((q) => Math.abs(window.frameCheck.pitch - q) > 0.001, seated.pitch);
@@ -185,6 +206,28 @@ export async function showroomTest(browser, url, engine) {
       for (let i = 0; i < 9; i++) await new Promise(requestAnimationFrame);
     });
     assert.deepEqual(await sample(), rest, 'Idle preview drew another frame');
+    await action('close');
+    await closed();
+    assert.deepEqual(await state(), initial);
+    await tap('look:923');
+    await ready();
+    await action('roof');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 2 of 7');
+    await fits(320, 568);
+    await fits(360, 760);
+    await fits(568, 320);
+    await slider.fill('335');
+    await action('roof');
+    await p.waitForFunction(
+      () => window.frameCheck.eye > 9 && window.frameCheck.x < -49 && window.frameCheck.x > -55,
+    );
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 3 of 7');
+    await slider.fill('640');
+    await action('roof');
+    await p.waitForFunction(
+      () => window.frameCheck.eye > 9 && window.frameCheck.x < -125 && window.frameCheck.x > -131,
+    );
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 5 of 7');
     await action('close');
     await closed();
     assert.deepEqual(await state(), initial);
@@ -247,7 +290,7 @@ export async function showroomTest(browser, url, engine) {
     assert.deepEqual(errors, []);
     console.log(
       engine,
-      'shop models, cab instruments, orbit, zoom, cutaway, carriage slider, idle rendering and recovery passed',
+      'shop models, cab instruments, orbit, zoom, roof equipment, cutaway, carriage slider, idle rendering and recovery passed',
     );
   } finally {
     await p.close();

@@ -377,8 +377,41 @@ export function displayTrack(canvas, core, index, entry, route) {
       camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
       renderer.render(scene, camera);
     }
+    const carAt = (x) => T.MathUtils.clamp(Math.floor(-x / (body + 0.55)), 0, cars.length - 1);
+    function roofAt(x) {
+      const pitch = body + 0.55;
+      let i = carAt(x);
+      // From either cab, frame the nearest collector. On a specific
+      // coach, stay by the equipment the player just selected.
+      if (i === 0 || i === cars.length - 1) {
+        const step = i === 0 ? 1 : -1;
+        for (let j = i; cars[j]; j += step) {
+          if (cars[j].pantograph) {
+            i = j;
+            break;
+          }
+        }
+      }
+      // Locate the high parts of the detachable instruments and collector.
+      // This also follows a reversed observation dome or an offset cooler
+      // without keeping another table of car dimensions in the viewer.
+      let front = -body,
+        back = 0;
+      for (const parts of [cars[i].pantograph, cars[i].windows]) {
+        if (!parts) continue;
+        for (const { vertices } of parts) {
+          for (let j = 0; j < vertices.length; j += 8) {
+            if (vertices[j + 2] < 4.02) continue;
+            front = Math.max(front, vertices[j]);
+            back = Math.min(back, vertices[j]);
+          }
+        }
+      }
+      const target = front > back ? (front + back) / 2 : steam && i === 0 ? -5.8 : -body / 2;
+      return { center: -pitch * i + target, reverse: i >= cars.length / 2 };
+    }
     function nearestDoor(x) {
-      const i = T.MathUtils.clamp(Math.floor(-x / (body + 0.55)), 0, cars.length - 1);
+      const i = carAt(x);
       const gates = cars[i].entries ?? cars[i].singleDoors;
       if (!gates) return { center: -nose - 1.6, reverse: false };
       const doors = gates.map((d) => d - i * (body + 0.55));
@@ -388,7 +421,7 @@ export function displayTrack(canvas, core, index, entry, route) {
       const reverse = (i === cars.length - 1) !== aftDoor;
       return { center, reverse };
     }
-    return { length, nose, rearNose, body, steam, inset, cabAt, draw, discard, nearestDoor };
+    return { length, nose, rearNose, body, steam, inset, cabAt, draw, discard, carAt, roofAt, nearestDoor };
   } catch (e) {
     discard();
     throw e;

@@ -6,16 +6,22 @@ The [E956](Fleet.md#two-ends-of-the-alfa-x) has different cab positions and sepa
 
 With the two-door N700S and the revised noses, `TOUCH=1 REPEATS=2 VIEW=fleet Scripts/web.sh profile` measured 14 models on the same sunny stretch between Tokyo and Yokohama. Chrome on an M4 Mac used a 390 × 844 drawing buffer. Each sample covers 104 display intervals after 16 warm-up frames. The median interval was 16.7 ms and the 95th percentile was at most 16.8 ms. On the second pass, each train used the same number of live GPU buffers as on the first pass. These figures apply to the tested Mac and viewport. Physical Apple phones and tablets still need testing.
 
-| Train | Cars in ride | Median draws | Median triangles |
-|---|---:|---:|---:|
-| N700S | 16 | 303 | 1,514,241 |
-| 300 Series | 16 | 305 | 1,634,337 |
-| E1 Max | 12 | 266 | 1,853,782 |
-| E956 ALFA-X | 10 | 237 | 1,240,344 |
-| 500 Series | 8 | 216 | 1,135,970 |
-| E6 Komachi | 7 | 207 | 1,129,322 |
+Combining the painted panels on each rigid part reduced the draw count while keeping the geometry. Each triangle still uses its own paint colour, roughness and metalness. The before and after columns show the median calls per frame in the same test.
 
-The [six inspection views](Fleet.md#inspect-a-train) use the same meshes as the browser rides. The [cab captures](Fleet.md#reading-the-cab) show the shop speed test in Chrome. The [wet N700S](Captures/N700S-rain.jpg) shows a WebKit ride. Cabin proportions, some equipment and the shared track gauge are adapted for the game. See the [photo references](../Art/SOURCES.md) for the real vehicles.
+| Train | Cars in ride | Separate paint | Batched paint | Median triangles |
+|---|---:|---:|---:|---:|
+| N700S | 16 | 303 | 285 | 1,514,241 |
+| 300 Series | 16 | 305 | 287 | 1,634,337 |
+| E1 Max | 12 | 266 | 246 | 1,853,782 |
+| E956 ALFA-X | 10 | 237 | 227 | 1,240,344 |
+| 500 Series | 8 | 216 | 200 | 1,135,970 |
+| E6 Komachi | 7 | 207 | 195 | 1,129,322 |
+
+In a separate 2560 × 1440 run, the E233, N700S, E956, D51, E1, E6 and 500 Series each averaged 60 fps over the same short test. This measures a warmed-up view on one stretch of track. It excludes initial loading, station departures and changes of weather.
+
+The paint comparison used 26 daylight, 24 night and 24 rain views at 960 × 540 and eight 1024 × 768 frames of the E5 in the factory. WebKit rendered the rain test and Chrome rendered the others. Of the 82 pairs, 70 matched pixel for pixel. Across the eight stages of the factory comparison, only five pixels changed, by at most 10 levels per colour channel. The fleet test checks the panel vertices, material assignments, clear coat and order of the paint sweep for every train.
+
+The [seven inspection views](Fleet.md#inspect-a-train) use the same meshes as the browser rides. The [cab captures](Fleet.md#reading-the-cab) show the shop speed test in Chrome. The [wet N700S](Captures/N700S-rain.jpg) shows a WebKit ride. Cabin proportions, some equipment and the shared track gauge are adapted for the game. See the [photo references](../Art/SOURCES.md) for the real vehicles.
 
 For the WebGL batching comparison, the camera followed the train from outside on the Tokyo to Yokohama short ride. Chrome on an M4 Mac used a phone-sized 390 × 844 drawing buffer. The median number of draw calls fell from 377 to 281 on the N700S and from 268 to 216 on the E233, with the same number of triangles for each train. These measurements isolate the change in `f5f08f4`. They don't predict frame rates on an iPhone.
 

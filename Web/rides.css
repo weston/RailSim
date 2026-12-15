@@ -2471,7 +2471,7 @@
 }
 .rr-shots {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 5px;
 }
 #rr-exhibit .rr-shots button {
@@ -2483,7 +2483,7 @@
   font-size: 13px;
   line-height: 1.1;
 }
-@media (max-width: 392px) {
+@media (max-width: 440px) {
   .rr-stand {
     width: 99%;
     padding: 0 4px 4px;
@@ -2495,6 +2495,31 @@
     font-size: 11px;
     padding: 3px 0;
     border-radius: 12px;
+  }
+}
+/* Keep every target at least 44px wide on the narrowest phones. */
+@media (max-width: 359px) {
+  .rr-shots {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .rr-find-car {
+    margin-right: 65px;
+  }
+  .in-cab .rr-find-car {
+    margin-right: 144px;
+  }
+  #rr-exhibit .rr-shots [data-model='roof'] {
+    position: absolute;
+    width: 46px;
+    min-height: 44px;
+    right: 4px;
+    top: 0;
+    background: transparent;
+    color: white;
+    box-shadow: none;
+  }
+  #rr-exhibit .rr-shots [data-model='roof'][aria-pressed='true'] {
+    color: var(--rr-mint);
   }
 }
 @media (max-height: 510px) and (orientation: landscape) {
@@ -2513,6 +2538,8 @@
     min-height: 44px;
     gap: 4px;
     border-radius: 11px;
+    font-size: 12px;
+    padding: 2px;
   }
   #rr-exhibit .rr-shots svg {
     width: 16px;
@@ -2533,7 +2560,7 @@
     font-size: 13px;
   }
 }
-@media (max-height: 510px) and (orientation: landscape) and (max-width: 636px) {
+@media (max-height: 510px) and (orientation: landscape) and (max-width: 650px) {
   #rr-exhibit .rr-shots button {
     flex-direction: column;
     font-size: 11px;

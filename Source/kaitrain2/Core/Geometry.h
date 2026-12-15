@@ -78,10 +78,14 @@ inline double entryCenter(const Spec& s,Car role,int i){
                  role==Car::Coach?(stairs?1.15:1.6):role==Car::Tail?s.rearNose()+1.6:-s.door();
     return role==Car::Tail?depth-s.length():-depth;
 }
-// The ALFA-X tests several window arrangements on the same coach shell.
-enum class TrialGlass { Standard, Close, Small, Meeting, Tall, Split, Wide };
-TrialGlass trialGlass(int carIndex);
-Model trialWindows(const Spec&,TrialGlass);
+// Test equipment and glazing vary from car to car on a shared shell.
+inline bool hasTestPanels(const Spec& s){
+    return s.series==Series::E956 || (s.series==Series::Doctor && s.cars==7);
+}
+enum class TrialPanel { Standard, Close, Small, Meeting, Tall, Split, Wide,
+                        Supply, ForwardDome, Survey, RearDome, Briefing };
+TrialPanel trialPanel(const Spec& s,int carIndex);
+Model trialPanels(const Spec&,TrialPanel);
 struct CarBuild {
     bool animatedWiper=false;
     Seating* seats=nullptr;
@@ -93,7 +97,7 @@ struct CarBuild {
     bool movingHandle=false;
     Model* pantograph=nullptr;
     int carIndex=1;
-    bool separateWindows=false;
+    bool separatePanels=false;
 };
 // The two coach variants share their seats and running gear. Equipment
 // above freight cabs is part of those locomotives and uses its own mounts.

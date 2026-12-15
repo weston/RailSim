@@ -5,6 +5,7 @@
 #include "Saloon.h"
 #include "Express.h"
 #include "NumberPlate.h"
+#include "Roof.h"
 #include <algorithm>
 namespace rail {
 namespace {
@@ -69,7 +70,7 @@ Livery scheme(Series id){
         default:return {Paint,Paint,Body,Stripe,Body};
     }
 }
-enum class Opening { Filler, Passenger, Entry, CrewPanel, CrewEntry, Coach, Leaf };
+enum class Opening { Filler, Passenger, Entry, CrewPanel, CrewEntry, Coach, Leaf, Observer };
 // Coach sides on the locomotive-hauled trains have different window
 // schedules from the express cars. Keep the openings aligned to the
 // saloon bay even on the shorter C11 coaches.
@@ -156,7 +157,7 @@ void sleeperSide(Model& m,double a,double b,int k,bool lounge){
     }
 }
 void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,Opening kind) {
-    const bool windows=kind==Opening::Passenger || kind==Opening::Coach;
+    const bool windows=kind==Opening::Passenger || kind==Opening::Coach || kind==Opening::Observer;
     const bool leaf=kind==Opening::Leaf;
     const bool entry=kind==Opening::Entry || kind==Opening::CrewEntry || leaf;
     const bool crew=kind==Opening::CrewPanel || kind==Opening::CrewEntry;
@@ -412,14 +413,28 @@ void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,Openi
             m.box(Linen,{x,y-sign*.059,1.67},{span,.008,.8});
             m.box(Alloy,{x,y-sign*.065,2.054},{span,.016,.039});
         }
-        if(id==Series::E956 && kind==Opening::Coach)return; // Detachable test panels
-        double interval=spec.commuter()?1.68:id==Series::Doctor?2.34:id==Series::E259?2.03:id==Series::KiHa40?1.12:1.38;
+        if(hasTestPanels(spec) && kind==Opening::Coach)return;
+        if(id==Series::Doctor){
+            // A row of equipment stations in car 1, an isolated window
+            // followed by a much closer row in the observation saloon.
+            const bool rear=kind==Opening::Observer;
+            const int count=rear?11:kind==Opening::Coach?8:7;
+            const double pitch=span/(count+(rear?2.2:1.28));
+            for(int i=0;i<count;i++){
+                double width=pitch*(rear && !i?2.2:1.);
+                window(m,-front-width*.5,y,std::min(.656,width-.153),2.64,.598,width,Paint,.57,.34);
+                front+=width;
+            }
+            m.box(Paint,{-(front+back)*.5,y-sign*.027,2.64},{back-front,.054,1.14});
+            return;
+        }
+        double interval=spec.commuter()?1.68:id==Series::E259?2.03:id==Series::KiHa40?1.12:1.38;
         if(spec.scenic())interval=id==Series::Rapit?1.51:id==Series::Saphir?2.41:2.04;
         if(spec.category()==Group::Luxury && !spec.splitLevel())interval=2.28;
         if(spec.fiveAcross())interval=1.04;
         if(id==Series::E956)interval=1.237;
         int n=std::max(1,int(span/interval+.38));
-        double size=spec.commuter()?1.67:id==Series::Doctor?.56:id==Series::E259?1.94:id==Series::E7?.78:.99;
+        double size=spec.commuter()?1.67:id==Series::E259?1.94:id==Series::E7?.78:.99;
         for(int i=0;i<n;i++){
             double cx=-front-(i+.5)*span/n;
             if(spec.scenic() && id!=Series::Rapit)size=interval-.15;
@@ -531,18 +546,27 @@ void sizeBody(Model& m,const Spec& spec){
     }
 }
 }
-TrialGlass trialGlass(int carIndex){
+TrialPanel trialPanel(const Spec& s,int carIndex){
+    if(s.series==Series::Doctor){
+        switch(carIndex+1){
+            case 2:return TrialPanel::Supply;
+            case 3:return TrialPanel::ForwardDome;
+            case 4:return TrialPanel::Survey;
+            case 5:return TrialPanel::RearDome;
+            case 6:return TrialPanel::Briefing;
+        }
+    }
     switch(carIndex+1){
-        case 2:return TrialGlass::Close;
-        case 3:return TrialGlass::Small;
-        case 5:return TrialGlass::Meeting;
-        case 7:return TrialGlass::Tall;
-        case 8:return TrialGlass::Split;
-        case 9:return TrialGlass::Wide;
-        default:return TrialGlass::Standard;
+        case 2:return TrialPanel::Close;
+        case 3:return TrialPanel::Small;
+        case 5:return TrialPanel::Meeting;
+        case 7:return TrialPanel::Tall;
+        case 8:return TrialPanel::Split;
+        case 9:return TrialPanel::Wide;
+        default:return TrialPanel::Standard;
     }
 }
-Model trialWindows(const Spec& s,TrialGlass layout){
+Model trialPanels(const Spec& s,TrialPanel layout){
     Model m;
     const auto bay=saloon(s,0.);
     const double a=bay.front,b=bay.back;
@@ -555,29 +579,47 @@ Model trialWindows(const Spec& s,TrialGlass layout){
             for(int i=0;i<count;i++)
                 window(m,-from-(i+.5)*pitch,side*1.65,w,2.64,h,pitch,Paint,.57,.27);
         };
+        // Bay centres along the 25 m car. Solid panels cover the racks.
+        auto ports=[&](std::initializer_list<double> stations){
+            double from=a;
+            for(double station:stations){
+                const bool tall=layout==TrialPanel::Survey && station==8.25;
+                blank(from,station-.5);
+                window(m,-station,side*1.65,tall?.545:.656,2.64,tall?.808:.598,1.,Paint,.57,tall?.126:.34);
+                from=station+.5;
+            }
+            blank(from,b);
+        };
         switch(layout){
-            case TrialGlass::Close:run(a,b,24,.56,.75);break;
-            case TrialGlass::Small:run(a,b,22,.407,.484);break;
-            case TrialGlass::Tall:run(a,b,22,.327,.821);break;
-            case TrialGlass::Meeting:
+            case TrialPanel::Close:run(a,b,24,.56,.75);break;
+            case TrialPanel::Small:run(a,b,22,.407,.484);break;
+            case TrialPanel::Tall:run(a,b,22,.327,.821);break;
+            case TrialPanel::Meeting:
                 run(a,a+1.21,1,.52,.75);
                 blank(a+1.21,b-1.21);
                 run(b-1.21,b,1,.52,.75);
                 break;
-            case TrialGlass::Split:
+            case TrialPanel::Split:
                 run(a,a+7.2,6,.66,.75);
                 blank(a+7.2,b-7.2);
                 run(b-7.2,b,6,.66,.75);
                 break;
-            case TrialGlass::Wide:
+            case TrialPanel::Wide:
                 blank(a,a+1.12);
                 run(a+1.12,b-1.12,14,1.16,.75);
                 blank(b-1.12,b);
                 break;
-            case TrialGlass::Standard:run(a,b,22,.60,.75);break;
+            case TrialPanel::Standard:run(a,b,22,.60,.75);break;
+            case TrialPanel::Supply:ports({3.49,6.66,16.14,22.45});break;
+            case TrialPanel::ForwardDome:ports({3.59,6.83,10.03,15.21,17.31,19.42,21.51});break;
+            case TrialPanel::Survey:ports({2.86,4.95,7.04,8.25,19.22,21.35});break;
+            case TrialPanel::RearDome:ports({3.61,6.91,11.74,13.97,16.17,19.64});break;
+            case TrialPanel::Briefing:ports({2.93,6.06,9.21,13.97,17.09,20.11});break;
         }
     }
     saloonGlass(m,s,0);
+    // The observation windows are above the saloon and stay dark.
+    if(s.series==Series::Doctor)inspectionGear(m,s,layout);
     return m;
 }
 Model buildDoor(Spec spec){
@@ -932,7 +974,7 @@ void bogies(Model& m,const Spec& s,Model& trucks,Car role){
 }
 }
 Model buildCar(Spec spec,Car role,CarBuild options){
-    const auto [animatedWiper,seats,separateChairs,trucks,collector,oneWay,doors,movingHandle,arm,carIndex,separateWindows]=options;
+    const auto [animatedWiper,seats,separateChairs,trucks,collector,oneWay,doors,movingHandle,arm,carIndex,separatePanels]=options;
     if(arm)arm->meshes.clear();
     if(seats)seats->clear();
     if(doors){
@@ -1035,7 +1077,8 @@ Model buildCar(Spec spec,Car role,CarBuild options){
                         return;
                     }
                 }
-                const auto windows=role==Car::Coach?Opening::Coach:Opening::Passenger;
+                const auto windows=role==Car::Coach?Opening::Coach:
+                    role==Car::Tail && spec.series==Series::Doctor?Opening::Observer:Opening::Passenger;
                 sidePanel(m,spec,a,b,k,entry?Opening::Entry:glazed?windows:Opening::Filler);
             };
             if(split){
@@ -1140,10 +1183,14 @@ Model buildCar(Spec spec,Car role,CarBuild options){
             m.box(Light,{x,k*.65,h-.42},{span,.076,.023});
         }
         saloonGlass(m,spec,cabPanes);
-        if(role==Car::Coach && spec.series==Series::E956 && !separateWindows)
-            m.mount(trialWindows(spec,trialGlass(carIndex)),{});
         if(driving)cockpit(m,spec);
         roofEquipment(m,spec,role,h,collector,arm);
+        if(spec.series==Series::Doctor && hasTestPanels(spec) && role!=Car::Coach){
+            for(double side:{-1.,1.}){
+                V p{-length+spec.bogieInset(),side*1.65,1.458};
+                numberPlate(m,p,{0,side,0},{-side,0,0},role==Car::Lead?"923-1":"923-7",.097,Iron,Paint,false);
+            }
+        }
         gangwayEnd(m,spec,h,split,role,scheme(spec.series).roof);
         if(spec.locomotive()){
             double edge=L?-length:0.;
@@ -1164,6 +1211,8 @@ Model buildCar(Spec spec,Car role,CarBuild options){
     if(driving && !movingHandle)for(int j=0;j<controllerCount(spec,role);j++)
         m.mount(masterHandle(spec,j),handleFrame(spec,Motion{},false,j));
     if(!spec.conventional())openWheelWells(m,spec,driving);
+    if(role==Car::Coach && hasTestPanels(spec) && !separatePanels)
+        m.mount(trialPanels(spec,trialPanel(spec,carIndex)),{});
     if(seats)for(auto& seat:*seats){
         seat.position.y*=spec.halfWidth()/1.65;
         if(role==Car::Tail){
