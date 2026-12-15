@@ -108,14 +108,17 @@ void Motion::advance(const Spec& s,const Controls& input,double dt,int direction
     if(speed>0) open=false;
     door=std::clamp(door+dt*(open?1.35:-1.35),0.,1.);
     if(door>0 || open) {acceleration=0;return;}
-    const double mass=1000.*(s.type().tonnes*s.cars+std::max(0.,freightTonnes))+8000, grade=track(position,line).forward.z*direction;
+    const double mass=1000.*(s.tareTonnes()+std::max(0.,freightTonnes)), grade=track(position,line).forward.z*direction;
     const double resistance=mass*9.81*(.00165+grade)+mass*.00013*speed+4.7*speed*speed;
     // Short journeys compress the run-up and braking zones. Keep real
     // metres, seconds, wheel speeds and traction limits at the rail.
     const bool quick=line&&line->shortRide;
     const bool express=quick&&!s.conventional();
-    const double force=s.type().forceKN*1000.*s.cars*(express?1.35:1.);
-    const double powerW=s.type().powerKW*1000.*s.cars*(express?3.25:quick?1.24:1.);
+    // Starting effort on the four M250 motors is a gameplay estimate.
+    // Full runs reach the rated 168 kN at about 75 km/h. Short rides
+    // give heavy freight a longer power band to fit the run-up.
+    const double force=s.railCargo()?(quick?388000.:289000.):s.type().forceKN*1000.*s.cars*(express?1.35:1.);
+    const double powerW=s.installedKW()*1000.*(express?3.25:quick?(s.railCargo()?2.76:1.24):1.);
     const double traction=std::min({mass*9.81*.16,force,powerW/std::max(1.,speed)});
     const double distance=direction>0?end-position:position;
     const double cap=s.speedKmh/3.6;

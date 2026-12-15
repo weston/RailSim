@@ -33,7 +33,7 @@ bool StopAttempt::begin(const Spec& train,const Motion& run,double load,const Co
        run.speed<1.||run.speed>60./3.6+.001||!std::isfinite(run.position+run.speed+load)||load<0)return false;
     entry=run;
     target=line->distance-1.;
-    const double tare=train.type().tonnes*train.cars+8.;
+    const double tare=train.tareTonnes();
     const double tons=tare+std::max(0.,load);
     // Approximate the level platform's rolling resistance at entry.
     // Loaded trains take more distance with the same lever setting.

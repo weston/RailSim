@@ -459,6 +459,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
     );
     for (const [carIndex, car] of cars.entries()) {
       const body = batches.piece(car.body, carIndex);
+      if (car.cargo) batches.cargo(car, carIndex, body);
       group.add(body);
       coaches.push({
         body,

@@ -6,6 +6,7 @@ import { isSeatFinish, seatFinish } from './tsubame.js';
 import { weave, chairRows, windowBlinds, hokkaidoCarpet } from './mini-cars.js';
 import { armrestTables } from './armrest-tables.js';
 import { joiningDisplay } from './morioka.js';
+import { cargoYard } from './cargo-yard.js';
 import { railGeometry } from './sculpt.js';
 import { commuterSigns, inspectionStop } from './commuter.js';
 import { carriageSigns } from './side-boards.js';
@@ -666,6 +667,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
     const train = new T.Group(),
       nodes = [],
       lamps = [],
+      boxes = [],
       coaches = [];
     track.add(train);
     const merge = fittingBatches(materials, (m) => trash.add(m));
@@ -703,6 +705,15 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
     const { cars: packed, update: updateDoors } = slidingDoors(cars, materials);
     for (const [i, car] of packed.entries()) {
       const shell = batches.piece(car.body, i);
+      if (car.cargo)
+        for (const box of batches.cargo(car, i, shell))
+          boxes.push({
+            ...box,
+            center: box.x - head(i),
+            length: car.cargoLength,
+            width: car.cargoWidth,
+            height: car.cargoHeight,
+          });
       if (car.recliner) tiltSeats = recliners(batches, car, i, shell, core);
       const rotate = detail.fit(car, shell, i);
       if (rotate) turn.push(rotate);
@@ -787,6 +798,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
     renderer.localClippingEnabled = !!hatch;
     const eyeRail = new T.Vector3();
     let firstFrame = true;
+    let gantry;
     let lastDistance, lastDoor, lastX, night, lastSpeed, lastRear, lastMotion, lastLift, lastBlind;
     function draw({
       x,
@@ -802,6 +814,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
       front,
       wheels,
       pistons,
+      yard,
       arm,
       inside,
       join,
@@ -974,6 +987,11 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
         renderer.shadowMap.needsUpdate = true;
       }
       if (series === 'LSE') updateSigns?.(signPosition);
+      if (yard) gantry ??= cargoYard(track, trash, length, boxes);
+      if (gantry?.pose(yard, dark)) {
+        batches.update();
+        renderer.shadowMap.needsUpdate = true;
+      }
       if (service) service(signPosition);
       for (const m of covers) m.userData.originalFabric.value = motion;
       if (lastJoin !== join?.time) {
@@ -1139,8 +1157,10 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
         camera.fov = T.MathUtils.radToDeg(2 * Math.atan(field / zoom));
       } else {
         if (!pistons) elevation += tall * 0.07;
+        // Frame the loading lane above the controls on landscape phones.
+        if (yard) z -= 0.43 + 1.816 * compact;
         const reach = radius * Math.cos(elevation);
-        const focusY = pistons ? 1.184 * Math.tanh(5 * Math.sin(azimuth)) : 0;
+        const focusY = yard ? -2.58 : pistons ? 1.184 * Math.tanh(5 * Math.sin(azimuth)) : 0;
         const forward = x + reach * Math.cos(azimuth),
           across = focusY + reach * Math.sin(azimuth);
         const eye = z + radius * Math.sin(elevation);
@@ -1151,15 +1171,17 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
         camera.lookAt(x, z, -focusY);
         hatch?.(wheels, across);
         // Leave the dock below the axles, even on short landscape phones.
-        const field = headboard
-          ? 2.307
-          : pistons
-            ? 1.804
-            : join && !join.both
-              ? 2.974
-              : wheels || arm
-                ? 4.48
-                : 6.32;
+        const field = yard
+          ? 18.352 + 2.574 * compact
+          : headboard
+            ? 2.307
+            : pistons
+              ? 1.804
+              : join && !join.both
+                ? 2.974
+                : wheels || arm
+                  ? 4.48
+                  : 6.32;
         const fit = Math.max(span / camera.aspect, field) * (1 + 0.201 * compact - 0.121 * tall);
         camera.fov = T.MathUtils.radToDeg(2 * Math.atan(fit / (2 * zoom * radius)));
       }
@@ -1224,6 +1246,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
           }
         }
       }
+      if (cars[i].collectorD !== undefined) return { center: -head(i) - cars[i].collectorD, reverse: i > 7 };
       // Locate the high parts of the detachable instruments and collector.
       // This also follows a reversed observation dome or an offset cooler
       // without keeping another table of car dimensions in the viewer.
@@ -1266,6 +1289,17 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
       body,
       steam,
       engine: jacket && { radius: cars[0].driverRadius, x: cars[0].cylinder, stroke: cars[0].stroke },
+      boxes,
+      boxAt(clientX, clientY) {
+        const r = canvas.getBoundingClientRect();
+        return (
+          gantry?.pick(
+            camera,
+            (2 * (clientX - r.left)) / r.width - 1,
+            1 - (2 * (clientY - r.top)) / r.height,
+          ) ?? -1
+        );
+      },
       inset,
       tour,
       keyboard,

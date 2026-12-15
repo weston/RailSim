@@ -2,6 +2,7 @@
 #include "Engines.h"
 #include "CabDetail.h"
 #include "Kokuden.h"
+#include "Parcels.h"
 #include "GranClass.h"
 #include "Gunma.h"
 #include "Hayabusa.h"
@@ -88,7 +89,7 @@ val catalogue() {
                               {"rideCars",val(ride.cars)},{"rideCapacity",val(estimate(ride).capacity)},
                               {"mass",val(p.tonnes*s.cars+8)},
                               {"accel",val(p.forceKN*s.cars/(p.tonnes*s.cars+8)-.016)},
-                              {"shortMetres",val(shortRideMetres(ride,s.freight()?e.capacity:0))},
+                              {"shortMetres",val(shortRideMetres(ride,s.freight()?estimate(ride).capacity:0))},
                               {"speed",val(fleet[i].speed)}}));
     }
     for (size_t i=0; i<groups.size(); ++i) families.set(i, val(groups[i]));
@@ -409,7 +410,7 @@ struct Assembly {
     auto& runningGear(const Spec& s,int car){
         // The TR8012 and the 103 motor cars have their own axle radii
         // and rolling phases, different from their trailer bogies.
-        bool different=(s.eastI() && car==2) || (s.yate70() && s.localMotor(car));
+        bool different=(s.railCargo() && !s.parcelMotor(car)) || (s.eastI() && car==2) || (s.yate70() && s.localMotor(car));
         return gear[different?3:int(roleOf(s,car))];
     }
     std::array<Seating,3> seats;
@@ -581,7 +582,11 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             cars.set(i,copy);
             continue;
         }
-        const bool unique=(s.osaka400() && i==3) || s.jnrLocal() || folding || s.eastI() || s.fittedExpress() || s.seto() || s.nanatsu() ||
+        if(s.railCargo() && parcel::copyOf(i)!=i){
+            cars.set(i,cars[parcel::copyOf(i)]);
+            continue;
+        }
+        const bool unique=s.railCargo() || (s.osaka400() && i==3) || s.jnrLocal() || folding || s.eastI() || s.fittedExpress() || s.seto() || s.nanatsu() ||
                           loopCarFour(s,i) || dedicated || offsetTrailer(s,i) || suburbanGreen(s,i) || chuoToilet(s,i);
         if(dedicated && specials.contains(cabinKey(s,i))){
             cars.set(i,specials.at(cabinKey(s,i)));
@@ -648,7 +653,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
                                     .cylinderCover=shop && s.steam() && !i?&cover:nullptr,
                                     .folds=folding || s.lse()?&leaves:nullptr,.sash=shop && folding?&sash:nullptr,
                                     .separateInterior=shop && (s.jnrLocal() || s.kansai() || s.gse() || s.spacia() || s.shiki() || s.mizukaze() || s.nanatsu()),
-                                    .steerTrucks=train.steer});
+                                    .steerTrucks=train.steer,.separateFreight=s.railCargo()});
         if(train.steer)for(int j=0;j<int(gear.size())/2;j++){
             const auto type=jacobs::truck(s,i,j);
             if(!trucksByType.contains(type))trucksByType.emplace(type,mesh(jacobs::chassis(type),true));
@@ -1212,6 +1217,26 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             car.set("links",links);
             car.set("raised",i==6);
             cars.set(i,car);
+        }
+    }
+    if(s.railCargo()){
+        // Only one box mesh is needed, even for a full sixteen-car
+        // train. The shop can move each one without rebuilding a deck.
+        const auto box=mesh(parcel::container(),true);
+        for(int i=0;i<count;i++){
+            auto placed=val::global("Object").call<val>("assign",val::object(),cars[i]);
+            auto bays=val::array();
+            for(int j=0;j<parcel::count(i);j++)bays.set(j,-parcel::bay(i,j));
+            placed.set("cargo",box);
+            placed.set("bays",bays);
+            placed.set("deck",parcel::deck);
+            placed.set("cargoLength",parcel::length);
+            placed.set("cargoWidth",parcel::width);
+            placed.set("cargoHeight",parcel::height);
+            if(s.parcelMotor(i))placed.set("collectorD",parcel::pan(i));
+            placed.set("offset",s.carOffset(i));
+            placed.set("span",s.length(i));
+            cars.set(i,placed);
         }
     }
     if(s.osakaLoop())for(int i=0;i<count;i++){

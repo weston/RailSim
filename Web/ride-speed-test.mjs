@@ -50,29 +50,31 @@ export async function rideSpeeds(page, engine) {
     // Read the rotating part's matrix in the correct direction. Older
     // local trains can have two cranks or a crank paired with a stick.
     const couplingGap = (code) =>
-      code === 'OM400'
-        ? 0.7
-        : code === 'LSE'
-          ? 0.4
-          : [
-                '103',
-                '201',
-                '205',
-                'KiHa40',
-                'G1000',
-                'G1140',
-                'Stars',
-                '87',
-                'E001',
-                'E261',
-                'N100',
-                '001',
-                'AE',
-                'E259',
-                'K80000',
-              ].includes(code)
-            ? 0.5
-            : 0.55;
+      code === 'M250'
+        ? 0.8
+        : code === 'OM400'
+          ? 0.7
+          : code === 'LSE'
+            ? 0.4
+            : [
+                  '103',
+                  '201',
+                  '205',
+                  'KiHa40',
+                  'G1000',
+                  'G1140',
+                  'Stars',
+                  '87',
+                  'E001',
+                  'E261',
+                  'N100',
+                  '001',
+                  'AE',
+                  'E259',
+                  'K80000',
+                ].includes(code)
+              ? 0.5
+              : 0.55;
     const split = (m) => m.family !== 1 && !oneHandle.has(m.code);
     const twinEntrances = (m) =>
       (m.family !== 0 &&
@@ -405,25 +407,28 @@ export async function rideSpeeds(page, engine) {
         (m.family === 0
           ? cars.length < 6 || cars.length > 16
           : cars.length !==
-            (['E235', 'LSE', '205'].includes(m.code)
-              ? 11
-              : ['103', '201', 'E233', 'VSE', 'E001', '87'].includes(m.code)
-                ? 10
-                : m.code === 'Chuo'
-                  ? 12
-                  : ['Gunma', '285', 'GSE'].includes(m.code)
-                    ? 7
-                    : ['323', 'K80000', 'AE', '001', 'E261', 'Stars'].includes(m.code)
-                      ? 8
-                      : ['Rapit', 'K50000', 'E259', 'N100', 'G1000', 'G1140', 'OM400'].includes(m.code)
-                        ? 6
-                        : m.cars))
+            (m.code === 'M250'
+              ? 16
+              : ['E235', 'LSE', '205'].includes(m.code)
+                ? 11
+                : ['103', '201', 'E233', 'VSE', 'E001', '87'].includes(m.code)
+                  ? 10
+                  : m.code === 'Chuo'
+                    ? 12
+                    : ['Gunma', '285', 'GSE'].includes(m.code)
+                      ? 7
+                      : ['323', 'K80000', 'AE', '001', 'E261', 'Stars'].includes(m.code)
+                        ? 8
+                        : ['Rapit', 'K50000', 'E259', 'N100', 'G1000', 'G1140', 'OM400'].includes(m.code)
+                          ? 6
+                          : m.cars))
       )
         throw Error('Wrong formation ' + m.code);
       const yate70 = m.code === '103';
       const yate25 = m.code === '205';
       const ginza = ['G1000', 'G1140'].includes(m.code);
       const kiha = m.code === 'KiHa40';
+      const parcel = m.code === 'M250';
       const osaka400 = m.code === 'OM400';
       const kokuden = yate70 || m.code === '201' || yate25;
       const s51 = m.code === 'E926';
@@ -493,6 +498,7 @@ export async function rideSpeeds(page, engine) {
           !spacia &&
           !laview &&
           !skyliner &&
+          !parcel &&
           !kokuden &&
           !ginza &&
           !osaka400 &&
@@ -554,6 +560,7 @@ export async function rideSpeeds(page, engine) {
         !spacia &&
         !laview &&
         !skyliner &&
+        !parcel &&
         !kokuden &&
         !s51 &&
         !shima &&
@@ -572,6 +579,31 @@ export async function rideSpeeds(page, engine) {
         )
       )
         throw Error('Duplicated intermediate car geometry on ' + m.code);
+      if (
+        parcel &&
+        (m.speed !== 130 ||
+          m.rideCapacity !== 322 ||
+          Math.abs(cars.at(-1).offset + cars.at(-1).span - 327.2) > 0.0001 ||
+          new Set(cars.map((c) => c.body)).size !== 6 ||
+          !cars[0].cargo ||
+          cars.flatMap((c) => c.bays).length !== 28 ||
+          cars[0].parts[0] === cars[2].parts[0] ||
+          cars.some((c, i) => {
+            const motor = i < 2 || i > 13;
+            return (
+              c.cargo !== cars[0].cargo ||
+              c.deck !== 1 ||
+              c.span !== (i === 0 || i === 15 ? 19.9 : motor ? 19.5 : 19.7) ||
+              c.bays.length !== (motor ? 1 : 2) ||
+              c.bays.some((x) => x > -4.705 || x < 4.705 - c.span) ||
+              !!c.collectorD !== motor ||
+              c.parts[0] !== cars[motor ? 0 : 2].parts[0] ||
+              (!i && c.lamps.length !== 28) ||
+              (i === 15 && c.lamps.length !== 14)
+            );
+          }))
+      )
+        throw Error('M250 container, lamps or wheel set');
       if (
         kiha &&
         (m.speed !== 95 ||

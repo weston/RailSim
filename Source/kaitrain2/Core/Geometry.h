@@ -262,6 +262,7 @@ struct CarBuild {
     Model* sash=nullptr;
     bool separateInterior=false;
     bool steerTrucks=false;
+    bool separateFreight=false;
 };
 // The two coach variants share their seats and running gear. Equipment
 // above freight cabs is part of those locomotives and uses its own mounts.
@@ -371,7 +372,7 @@ inline constexpr double tieSpacing=.64;
 // Distance between axle centres. Fixed and rotating parts must agree.
 inline double bogiePitch(const Spec& s,int car=0){
     if(s.ginzaSet())return 2.;
-    if(s.kihaPair())return 2.1;
+    if(s.kihaPair() || s.railCargo())return 2.1;
     if(s.yate70() && s.localMotor(car))return 2.3;
     if(s.nanatsu())return 2.1;
     if(s.articulated() || s.kintetsu())return 2.2;
@@ -397,6 +398,7 @@ inline V doorPosition(const Spec& s,double fraction,int group=0,Car role=Car::Le
         double v=std::max(0.,(t-.096)/.904);
         return {(group?.669:-.669)*v*v*(3.-2.*v),-.098*std::min(1.,t/.096),0};
     }
+    if(s.railCargo())return {s.door()-.796*t,.112*std::min(t*7.,1.),0.};
     if(s.locomotive() && (!s.nanatsu() || role==Car::Lead))return {s.door()-1.33*t,.103*std::min(t*7.,1.),0};
     // Unseat a flush single door before sliding it outside the fluted
     // body. The control trailer opens toward its saloon too.

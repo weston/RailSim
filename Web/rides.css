@@ -2390,6 +2390,26 @@
 #rr-exhibit .rr-tours [hidden] {
   display: none;
 }
+#rr-exhibit .rr-yard [data-model='yard'][aria-pressed=true] {
+  background: var(--rr-mint);
+  color: #033e35;
+}
+#rr-exhibit .rr-yard [data-model='hoist'] {
+  min-width: 107px;
+  color: white;
+  background: #0b6248;
+}
+@media (max-width: 394px), (max-height: 510px) and (max-width: 685px) {
+  #rr-exhibit .rr-tours.rr-yard {
+    gap: 4px;
+  }
+  #rr-exhibit .rr-tours.rr-yard button {
+    padding: 0 8px;
+    font-size: 14px;
+    gap: 4px;
+  }
+  #rr-exhibit .rr-yard [data-model='hoist'] {min-width: 91px}
+}
 @media (max-width: 395px), (max-height: 510px) and (max-width: 610px) {
   #rr-exhibit .rr-tours:has([data-model='sash']) {
     gap: 4px;

@@ -13,7 +13,11 @@ std::vector<Mechanism> mechanism(const Spec& s,Car role,int car){
     const bool plain=wagon || s.steam() || s.series==Series::JNR103 || s.series==Series::KiHa40 || s.series==Series::DD51;
     const auto centre=s.steam() && role==Car::Lead?WheelCentre::Spokes:plain?WheelCentre::Plain:WheelCentre::Disc;
     auto axle=[&](double x,double r=.43){list.push_back({Part::Axle,x,r,0,0,centre});};
-    if(s.nanatsu()){
+    if(s.railCargo()){
+        const int index=role==Car::Lead?0:role==Car::Coach?car:15;
+        bool powered=s.parcelMotor(index);
+        for(double x:axles(s,role,index))list.push_back({Part::Axle,x,powered?.43:.405,0,0,WheelCentre::Disc});
+    }else if(s.nanatsu()){
         // DF200-7000 on three powered trucks. Each Series 77 trailer
         // has its own four smaller wheels per side on TR407K frames.
         const auto x=axles(s,role);

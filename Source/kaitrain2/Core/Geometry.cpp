@@ -332,6 +332,15 @@ PBR material(Surface id,const Spec& spec) {
         if(id==Linen){result.rgb=0xf7edd8;result.rough=.818;}
         if(id==Fabric){result.rgb=0xcac7af;result.rough=.856;}
     }
+    if(spec.railCargo()){
+        if(id==Paint){result.rgb=0x55b6ed;result.metal=.257;result.rough=.275;}
+        if(id==Body){result.rgb=0x223b79;result.metal=.315;result.rough=.38;}
+        if(id==Stripe){result.rgb=0x4274b6;result.metal=.22;result.rough=.318;}
+        if(id==Alloy){result.rgb=0xb3b6b9;result.metal=.571;result.rough=.399;}
+        if(id==CabSlate){result.rgb=0x404b57;result.metal=.491;result.rough=.425;}
+        if(id==CabBlue){result.rgb=0x315b99;result.metal=.241;result.rough=.292;}
+        if(id==Shell){result.rgb=0xe7e6e1;result.metal=.337;result.rough=.402;}
+    }
     if(spec.kihaPair()){
         if(id==Paint && spec.paint==Finish::Orange){result.rgb=0xd8492b;result.metal=.19;result.rough=.362;}
         if(id==Shell){result.rgb=0xe1dfc5;result.rough=.597;}

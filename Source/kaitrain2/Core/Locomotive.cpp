@@ -2,6 +2,7 @@
 #include "Engines.h"
 #include "NumberPlate.h"
 #include "SevenStars.h"
+#include "Parcels.h"
 #include <algorithm>
 
 namespace rail {
@@ -37,6 +38,7 @@ V powerPoint(Series id,double y,double z,double depth){
     return {-round-back+depth,y,z};
 }
 WiperSweep powerGlass(const Spec& s){
+    if(s.railCargo())return {2.772,3.395,.461,true,.823,true};
     return {sill(s.series)+.043,brow(s.series)-.056,s.series==DD51?.444:.498,true,.715,s.nanatsu()};
 }
 namespace {
@@ -320,6 +322,7 @@ void cladding(Model& m,const Spec& s,const Face& f){
 }
 
 void powerCab(Model& m,const Spec& s,bool rear){
+    if(s.railCargo())return parcel::nose(m,s,rear);
     Face f{s.series};
     cladding(m,s,f);
     lampDeck(m,f,rear);

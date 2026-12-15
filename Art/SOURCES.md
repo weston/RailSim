@@ -43,6 +43,12 @@ Mapzen. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Adminis
 
 kaitrain2 quantizes the heights, groups sea samples and estimates structure types for gameplay. Mapzen and the source agencies have no role in those estimates.
 
+## M250 Super Rail Cargo
+
+The Mc250, M251, T260 and T261 bodies, loading frames, running gear, containers and gantry are original geometry. [JR Freight](https://www.jrfreight.co.jp/service/improvement/development) describes the express freight service. The [M250 data sheet](https://traintips.taka843.net/jr/jrf/jrfM250.htm) and [side photographs](https://tnk-ko.a.la9.jp/M250/M250.html) informed the 16-car formation, power, loaded weights, container spacing and body dimensions. See the [FT130](https://rail.hobidas.com/bogie/archives/2006/01/ft130jrm250.html) and [individual vehicle photos](https://ja.wikipedia.org/wiki/JR貨物M250系電車) for frame and equipment references.
+
+The artwork uses fictional Kai Express lettering. The yard is a playable interpretation for the viewer. It does not depict a specific terminal or its operating procedure. No reference photos, company logo artwork or third-party models are shipped.
+
 ## KiHa 40-2000
 
 The two power cars, underfloor engine, seats, station stamps, print animation and sound are original. [iTreni](https://www.itreni.net/jnrkeishikipage/dc/dc40/jnrdc40_2000.html) and [Kanorail](https://www.kanorail.com/DC_local/kiha40kei.htm) informed the warm-region car, mixed seating and capacity. [Shikoku's World](https://www.shikoku.org.uk/JR/CAR/DC40.htm) gives dimensions and bogie centres. [Hobidas](https://rail.hobidas.com/bogie/archives/2007/07/dt22d_jr47.html) gives the DT22D wheelbase and wheel diameter. [Interior views](https://ja.wikipedia.org/wiki/国鉄キハ40系気動車_(2代)) informed the double sashes, railings and seat partitions. No source images are included.

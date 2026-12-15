@@ -7,6 +7,7 @@
 #include "Ginza.h"
 #include "Osaka400.h"
 #include "Kiha.h"
+#include "Parcels.h"
 #include "Saloon.h"
 #include "Express.h"
 #include "NumberPlate.h"
@@ -904,7 +905,8 @@ Model trialPanels(const Spec& s,TrialPanel layout){
 }
 Model buildDoor(Spec spec){
     Model m;
-    if(spec.steam()){
+    if(spec.railCargo())parcel::door(m,1,0.);
+    else if(spec.steam()){
         m.box(Paint,{0,1.624,1.775},{1.254,.052,1.012});
         window(m,0,1.65,.885,2.798,.798,1.254,Paint,.528);
         m.tube(Stripe,{.489,1.695,1.892},{.489,1.695,2.286},.023);
@@ -1503,7 +1505,7 @@ Model saloonPanels(const Spec& spec,int car,Seating* seats){
 }
 Model buildCar(Spec spec,Car role,CarBuild options){
     const auto [animatedWiper,seats,separateChairs,trucks,collector,oneWay,doors,movingHandle,arm,
-                carIndex,separatePanels,animateJunior,noseDoors,cylinderCover,folds,sash,separateInterior,steerTrucks]=options;
+                carIndex,separatePanels,animateJunior,noseDoors,cylinderCover,folds,sash,separateInterior,steerTrucks,separateFreight]=options;
     if(noseDoors)*noseDoors={};
     if(arm)arm->meshes.clear();
     if(seats)seats->clear();
@@ -1554,7 +1556,13 @@ Model buildCar(Spec spec,Car role,CarBuild options){
     double h=shellHeight(spec,role,carIndex);
     bool engine=role==Car::Lead && spec.locomotive();
     bool wagon=spec.freight() && !engine;
-    if(engine || wagon){
+    if(spec.railCargo()){
+        if(driving){
+            buildNose(m,spec,role==Car::Tail,animatedWiper && engine);
+            cockpit(m,spec);
+        }
+        parcel::frame(m,spec,role==Car::Lead?0:role==Car::Tail?15:carIndex,!engine);
+    }else if(engine || wagon){
         if(L){
             bool diesel=engine && spec.series==Series::DD51;
             Spec cab=spec;
@@ -1904,6 +1912,12 @@ Model buildCar(Spec spec,Car role,CarBuild options){
     }
     sizeBody(m,spec);
     if(arm)sizeBody(*arm,spec);
+    if(spec.railCargo() && !separateFreight){
+        const auto box=parcel::container();
+        const int local=role==Car::Coach?carIndex:0;
+        for(int i=0;i<parcel::count(local);i++)
+            m.mount(box,{{-parcel::bay(local,i),0,parcel::deck}});
+    }
     if(driving && !movingHandle)for(int j=0;j<controllerCount(spec,role);j++){
         auto handle=handleFrame(spec,Motion{},false,j);
         if(role==Car::Tail)handle.origin.x+=spec.deskAdvance(true)-spec.deskAdvance();
@@ -1920,7 +1934,13 @@ Model buildCar(Spec spec,Car role,CarBuild options){
             seat.facing+=pi;
         }
     }
-    if(engine){
+    if(spec.railCargo()){
+        const int local=role==Car::Coach?carIndex:0;
+        for(bool back:{false,true}){
+            double inset=spec.truckInset(local,back);
+            parcel::truck(trucks?*trucks:m,back?inset-spec.length(local):-inset,spec.parcelMotor(local));
+        }
+    }else if(engine){
         // Build each frame around its actual wheelset centres, including
         // the shorter wheelbase on the two sections of the EH500.
         const auto gear=mechanism(spec,role);

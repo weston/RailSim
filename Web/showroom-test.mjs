@@ -137,6 +137,22 @@ export async function showroomTest(browser, url, engine) {
             lidsOpen: 0,
           };
           scene.traverse((o) => {
+            if (o.name === 'Spreader' && o.parent.parent.parent.visible)
+              window.frameCheck.spreader = o.getWorldPosition(new Vector3()).toArray();
+            if (o.name.startsWith('Container ')) {
+              const at = o.getWorldPosition(new Vector3());
+              const rect = renderer.domElement.getBoundingClientRect();
+              const pt = at
+                .clone()
+                .add(new Vector3(0, 1.216, 0))
+                .project(camera);
+              (window.frameCheck.parcels ??= []).push({
+                deck: at.y,
+                lane: at.z,
+                x: rect.x + ((pt.x + 1) * rect.width) / 2,
+                y: rect.y + ((1 - pt.y) * rect.height) / 2,
+              });
+            }
             if (o.name === 'Window view' && o.visible) {
               // The middle backrest on the left-hand side of the first
               // bay in car 4. Use the real touch path from the aisle.
@@ -1077,6 +1093,59 @@ export async function showroomTest(browser, url, engine) {
     await action('close');
     await closed();
     await p.setViewportSize({ width: 390, height: 844 });
+    await tap('look:M250');
+    await ready();
+    await action('yard');
+    await p.waitForFunction(() => window.frameCheck.spreader);
+    assert.equal((await sample()).parcels.length, 28);
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Box 1 of 28');
+    for (const size of [
+      [320, 568],
+      [568, 320],
+      [390, 844],
+    ])
+      await fits(...size);
+    const craneTap = async (i) => {
+      const { x, y } = (await sample()).parcels[i];
+      await p.touchscreen.tap(x, y);
+    };
+    await craneTap(0);
+    await p.waitForFunction(
+      () => window.frameCheck.parcels[0].lane > 4.95 && window.frameCheck.parcels[0].deck < 0.05,
+    );
+    assert.match(await p.locator('.rr-caption span').textContent(), /27 on board/);
+    assert.equal(await p.locator('[data-model=hoist]').getAttribute('aria-label'), 'Load');
+    await action('nextbox');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Box 2 of 28');
+    await slider.fill('27');
+    await action('hoist');
+    await p.waitForFunction(() => window.frameCheck.parcels[27].lane > 4.95);
+    assert.match(await p.locator('.rr-caption span').textContent(), /Car 16.*26 on board/);
+    await action('nextbox');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Box 1 of 28');
+    await p.waitForFunction(() => window.frameCheck.spreader[0] > -15);
+    await craneTap(0);
+    await p.waitForFunction(() => window.frameCheck.parcels[0].deck === 1);
+    await p.emulateMedia({ reducedMotion: 'no-preference' });
+    await action('hoist');
+    await p.waitForFunction(() => window.frameCheck.parcels[0].deck > 1.45);
+    const lifting = await sample();
+    assert.ok(
+      Math.abs(lifting.spreader[1] - lifting.parcels[0].deck - 2.641) < 0.001,
+      'Locked to the box corners',
+    );
+    await action('hoist');
+    await p.waitForFunction(() => window.frameCheck.parcels[0].deck === 1);
+    await p.emulateMedia({ reducedMotion: 'reduce' });
+    await action('yard');
+    await p.waitForFunction(
+      () =>
+        !window.frameCheck.spreader &&
+        window.frameCheck.parcels.every((c) => c.deck === 1 && Math.abs(c.lane) < 0.001),
+    );
+    assert.equal(await slider.getAttribute('aria-label'), 'Move along the train');
+    await action('close');
+    await closed();
     await tap('look:KiHa40');
     await ready();
     await action('tour');

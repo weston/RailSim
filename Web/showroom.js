@@ -52,6 +52,13 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
     stage = displayTrack(canvas, core, models.indexOf(model), model, route, invalidate);
     const { length, body, nose, steam, tour, engine } = stage;
     const { arms } = stage;
+    const { boxes } = stage;
+    let yard;
+    if (boxes.length)
+      frame.insertAdjacentHTML(
+        'beforeend',
+        `<div class="rr-tours rr-yard">${action('yard', 'Crane', 'crane', 'Crane')}${action('hoist', 'Unload', 'up', 'Unload')}${action('nextbox', 'Next box', 'right', 'Next')}</div>`,
+      );
     const seats = tour?.motion;
     if (stage.keyboard) piano = musicBox(stage.keyboard, effect, () => pianoButton(aisle?.stop));
     const curtain = model.code === 'LSE' || tour?.cloth;
@@ -189,6 +196,17 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       if (!dialog.open) return;
       const dt = Math.max(0.001, Math.min(0.055, (now - (last ?? now - 17)) / 1000));
       last = now;
+      if (yard && yard.time !== yard.target) {
+        const speed = reduce.matches ? 1 : dt / 3.92;
+        const before = yard.time;
+        yard.time += Math.max(-speed, Math.min(speed, yard.target - before));
+        if ((before < 0.158 && yard.time >= 0.158) || (before > 0.858 && yard.time <= 0.858))
+          effect?.(lockCoupler);
+        if (yard.time === yard.target) {
+          effect?.(releaseAir);
+          boxLabel();
+        }
+      }
       if (join && !join.paused) {
         const delta = reduce.matches ? join.duration : dt;
         join.time = Math.max(0, Math.min(join.duration, join.time + join.direction * delta));
@@ -261,6 +279,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         front: selection === 'front',
         wheels: selection === 'wheels',
         pistons: selection === 'pistons',
+        yard,
         arm: !!arm,
         inside,
         touring: selection === 'tour' || selection === 'meter',
@@ -285,6 +304,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       }
       if (
         (join && !join.paused) ||
+        (yard && yard.time !== yard.target) ||
         revolving ||
         spinning ||
         fanRate > 0 ||
@@ -313,6 +333,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       );
     }
     function position(selection, downstairs) {
+      if (selection === 'yard') return [boxes[yard.i].center, 4.693, -1.425, 0.274, 24.86, 19.44];
       if (selection === 'mark') {
         const rear = view.x < -length / 2;
         return [rear ? 0.16 - length : -0.16, 1.579, rear ? Math.PI : 0, 0.169, 5.252, 3.491];
@@ -367,6 +388,19 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
     }
     function preset(id, downstairs = false) {
       const repeat = selection === id;
+      const loading = id === 'yard';
+      if (boxes.length) {
+        command('hoist').hidden = command('nextbox').hidden = !loading;
+        command('yard').setAttribute('aria-pressed', loading);
+        if (loading) {
+          const nearest = boxes.reduce(
+            (best, b, i) => (Math.abs(b.center - view.x) < Math.abs(boxes[best].center - view.x) ? i : best),
+            0,
+          );
+          yard = { i: nearest, time: 0, target: 0, off: new Set() };
+          door = 0;
+        } else yard = undefined;
+      }
       doorway = false;
       if (join) {
         join = undefined;
@@ -508,7 +542,14 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
           jump.setAttribute('aria-label', title);
         }
       }
-      frame.classList.toggle('in-cab', inside || id === 'join' || section || id === 'mark');
+      frame.classList.toggle('in-cab', inside || id === 'join' || section || id === 'mark' || loading);
+      if (loading) {
+        cursor.setAttribute('aria-label', 'Choose a container');
+        cursor.max = boxes.length - 1;
+        boxLabel();
+        invalidate();
+        return;
+      }
       if (id === 'mark') {
         frame.querySelector('.rr-caption span').textContent =
           'Service sign · Car ' + (view.x < -length / 2 ? model.rideCars : 1);
@@ -589,6 +630,30 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       cursor.setAttribute('aria-valuetext', label);
       cursor.nextElementSibling.textContent = label;
       cursor.parentElement.style.setProperty('--speed', n / 10 + '%');
+    }
+    function boxLabel() {
+      const label = 'Box ' + (yard.i + 1);
+      cursor.value = yard.i;
+      cursor.setAttribute('aria-valuetext', label + ' of ' + boxes.length);
+      cursor.nextElementSibling.textContent = label;
+      cursor.parentElement.style.setProperty('--speed', (100 * yard.i) / (boxes.length - 1) + '%');
+      const aboard = boxes.length - yard.off.size;
+      const where =
+        yard.target !== yard.time ? (yard.target ? 'Unloading' : 'Loading') : aboard + ' on board';
+      frame.querySelector('.rr-caption span').textContent = 'Car ' + (boxes[yard.i].car + 1) + ' · ' + where;
+      const name = yard.target ? 'Load' : 'Unload';
+      command('hoist').innerHTML = icon(yard.target ? 'down' : 'up') + name;
+      command('hoist').setAttribute('aria-label', name);
+    }
+    function selectBox(i) {
+      if (i === yard.i) return;
+      // Finish a transfer when jumping to a different wagon. No box
+      // should be left hanging in the air without the crane.
+      yard.i = i;
+      yard.time = yard.target = Number(yard.off.has(i));
+      view.x = boxes[i].center;
+      boxLabel();
+      invalidate();
     }
     function playCycle(active) {
       revolving = active;
@@ -845,6 +910,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       );
     }
     cursor.oninput = () => {
+      if (yard) return selectBox(cursor.valueAsNumber);
       if (selection === 'mark') {
         selectedSign = notice = cursor.valueAsNumber;
         markSlider();
@@ -909,7 +975,14 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       button.setAttribute('aria-label', title);
     }
     function actionFor(id) {
-      if (id === 'revolve' && selection === 'pistons') playCycle(!revolving);
+      if (id === 'yard' && yard) preset('side');
+      else if (id === 'hoist' && yard) {
+        yard.target = 1 - yard.target;
+        if (yard.target) yard.off.add(yard.i);
+        else yard.off.delete(yard.i);
+        boxLabel();
+      } else if (id === 'nextbox' && yard) selectBox((yard.i + 1) % boxes.length);
+      else if (id === 'revolve' && selection === 'pistons') playCycle(!revolving);
       else if (id === 'pistons' && selection === 'pistons') preset('front');
       else if (id === 'couple' && join) {
         join.paused = !join.paused;
@@ -1101,6 +1174,12 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
     canvas.addEventListener('pointerdown', lens.start);
     function release(event) {
       if (!lens.release(event)) return;
+      if (yard) {
+        const tap = stage.boxAt(event.clientX, event.clientY);
+        if (tap === yard.i) actionFor('hoist');
+        else if (tap >= 0) selectBox(tap);
+        return;
+      }
       if (
         curtain &&
         ['front', 'rear', 'mark'].includes(selection) &&

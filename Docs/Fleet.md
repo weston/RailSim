@@ -13,6 +13,7 @@ In the default browser game, **Train shop** lets you compare speeds, buy a train
 After your first round trip, open **Train shop**. Tap **3D** on a card, or **View in 3D** on its larger photo. This works on trains you haven't bought. Closing the viewer returns you to the same page in the shop.
 
 * Drag to turn, pinch or scroll to zoom, and double-tap to reset the zoom. A keyboard also works with the arrow keys, +, − and 0.
+* Choose the **M250** and try the [container crane](#move-a-container). Tap a box to move it on or off the train.
 * On **E926 East i**, try **Inspect**. Tap the monitor or the three colored camera keys to [look under the train](#switch-inspection-cameras).
 * **Front**, **Side** and **Back** jump to different angles. Drag the slider to see each car. Try the last car of Seven Stars at night.
 * Compare the **E3** and **E8** Tsubasa. Tap the moon, then **Back**. On the E3 look for two red lights in the middle of the nose. The E8 has a row of six above the driver.
@@ -76,6 +77,20 @@ Open **Train shop → D51 → 3D → Pistons**. Drag the slider to **0°** and t
 **Play** turns the wheels slowly. Pinch out to see the piston rings or pinch in until you can follow the rod all the way to the second driving axle. Turn the engine around to see why the two sides move a quarter turn apart. Tap **Wheels** to put the covers back on.
 
 The [cylinder dimensions](../Art/SOURCES.md#steam-motion) differ across the fleet. On a D51, C62 or C57 the piston travels 660 mm. The other four engines have a 610 mm stroke. The simulated mechanism uses a fixed setting for steam admission. The cutaway shows the moving steel parts and omits steam flow.
+
+### Move a container
+
+In **Train shop → M250 → 3D**, tap **Crane**. Touch the blue box or tap **Unload**. Follow the four corner locks down onto the roof. Once they catch, the crane lifts the box over the train and sets it in the yellow markings. Tap **Load** to put it back. Tapping twice reverses a lift.
+
+| Moving a 31-foot box | Night shift |
+|---|---|
+| ![A blue and silver container clear of the M250 driving car](Captures/Fleet/M250-crane.jpg) | ![Crane work lights above the middle flat cars](Captures/Fleet/M250-night.jpg) |
+
+Choose another container with **Next**, a tap or the slider. The count shows what's left on the train. Try emptying both halves of the same wagon, then look for the equipment box underneath. Switching boxes finishes the current lift. Leaving **Crane** fills the train again. This is a practice yard. Your saved loads and money stay the same.
+
+In the browser the M250 runs as a 327.2 m electric freight train. Look for a pair of powered cars at each end, four single-arm collectors and twelve lower flat cars. The driving cars have a raised windscreen, a small crew door, matched wipers and a white parcel badge. Each power car carries one box. The trailers each have room for two. Pinch in close to compare the slotted and solid underframes and the different wheel diameters.
+
+The full train weighs 406 tonnes empty. The game uses the 322-tonne difference to loaded weight as its cargo limit, including the container shells. Full-distance runs use 3,520 kW with estimated starting effort. Short rides boost acceleration to fit the climb and braking zone. The classic workshop keeps its four-car version for existing designs.
 
 ### Print a ticket on the KiHa 40
 
@@ -779,7 +794,7 @@ These join the existing 285 Sunrise Express. The [Japan National Tourism Organiz
 | 44 | [EF210 Momotaro](../Art/Fleet/EF210.jpg) | Blue body, vents and dual collectors |
 | 45 | [EH500 Kintaro](../Art/Fleet/EH500.jpg) | Red twin section and eight axles |
 | 46 | [DD51 Diesel Locomotive](../Art/Fleet/DD51.jpg) | Center cab, twin hoods and handrails |
-| 47 | [M250 Super Rail Cargo](../Art/Fleet/M250.jpg) | Sloping power car with integrated container space |
+| 47 | [M250 Super Rail Cargo](../Art/Fleet/M250.jpg) | 16 cars, 28 removable containers and a [working crane](#move-a-container) |
 
 On a [company freight service](Captures/CargoUI.png), waiting goods and shipments use tonnes. The two towns generate goods independently of passengers. A shipment pays ¥950 per tonne upon arrival. The fare buttons affect passenger services only. A heavier load increases moving mass. **Crew seat** looks out from the engine. Containers remain on the wagons as the load counter changes. References include [Japan's transport ministry](https://www.mlit.go.jp/tetudo/tetudo_tk2_000022.html), the [JR Freight overview](https://www.carecprogram.org/uploads/2015-RWG-Meeting-P15_-JR-Freight_KNishimura_EN.pdf#page=16) and [DD51 photos](https://www.kanorail.com/DD51/DD51.htm).
 
