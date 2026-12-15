@@ -32,7 +32,7 @@ const angles = {
 // A leading minus in the camera name shoots from the other side. A
 // negative route number runs the service in the opposite direction.
 const shots = [
-  ['E5', 8, 64, 'dart'],
+  ['E5', 10, 61, 'fast'],
   ['E6', 10, 64, '-dart'],
   ['E7', 4, 57, 'dart'],
   ['N700S', 0, 45, 'dart'],

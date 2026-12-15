@@ -505,6 +505,26 @@ static void checkStreamliner(Spec spec){
         auto& light=m.meshes.at(rear?RedLight:Light);
         if(!spec.classic() && spec.series!=Series::Bullet300 && !(spec.series==Series::Bullet800 && rear))
             checkProjectors(light,spec.bodySeries()==Series::Jet500 && !rear);
+        if(spec.series==Series::E5){
+            // U38 lights four white projectors over the cab and uses
+            // the smaller outboard apertures only as red tail markers.
+            assert(m.lamps.size()==size_t(rear?2:4));
+            for(auto& lamp:m.lamps){
+                double t=-lamp.center.x/spec.nose();
+                assert(.617<t && t<.688);
+                if(rear)assert(std::abs(lamp.center.y)>outerLamp+.06);
+                else outerLamp=std::max(outerLamp,std::abs(lamp.center.y));
+            }
+            double first=spec.nose(),last=0.,high=0.;
+            for(auto& p:m.meshes.at(Glazing).vertices){
+                first=std::min(first,-double(p.x));
+                last=std::max(last,-double(p.x));
+                high=std::max(high,double(p.z));
+            }
+            assert(first<.5*spec.nose() && last>.61*spec.nose());
+            assert(high>3.29 && high<spec.roof()-.26);
+            for(auto& lens:light.vertices)assert(lens.z>high+.024);
+        }
         if(spec.series==Series::Bullet800){
             assert(m.lamps.size()==size_t(rear?2:6));
             for(auto& l:m.lamps){

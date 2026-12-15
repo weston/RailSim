@@ -34,9 +34,26 @@ Section section(const Spec& spec,double t){
                     1.089+.861*line,round*(.947+.497*shoulder+.206*ease(metres/4.85)),
                     cheeks*(longEnd?.282:.204),.621-.046*line};
         }
-        case Series::E5:
-            tip=1.225;cap=.181;beam=1.17;flare=.62;upper=.55;step=.386;rise=.575;
-            tuck=.297;power=.703;base=.568;break;
+        case Series::E5:{
+            // U38. The round coupling hatch ends in a narrow keel,
+            // then two wider skirts rise around it. The canopy makes a
+            // separate low hump ahead of the full-width passenger roof.
+            const double u=std::clamp(t,0.,1.);
+            const double cap=std::sqrt(1.-std::pow(std::max(0.,1.-u/.091),2));
+            const double cheeks=ease((u-.092)/.173);
+            const double ridge=ease((u-.029)/.556);
+            const double waist=ease((u-.132)/.559);
+            const double dome=ease((u-.399)/.273);
+            const double back=ease((u-.733)/.267);
+            // The projector bank faces down the line, nestled in a
+            // short brow. Continue its top edge into the cab crown.
+            const double brow=ease((u-.623)/.043)*(1.-ease((u-.666)/.172));
+            return {1.285+cap*(.693+.371*ridge+1.112*dome+.219*back+.152*brow),
+                    1.285-.753*cap-.242*cheeks,
+                    1.285+.665*waist,
+                    cap*(1.073+.557*cheeks+.02*waist),
+                    .067*(1.-back),.743-.138*waist-.03*back};
+        }
         case Series::Bullet700:case Series::Doctor:{
             // The two 700-series bodies share the same low, widening bill.
             // Its upper surface rises in two stages, with a shallow patch
@@ -198,6 +215,12 @@ struct Skin {
         // The side panes sweep back into the shoulders. Reparameterise
         // the meridians on the existing shell so the window, gasket and
         // wiper continue to lie on exactly the same surface.
+        if(id==Series::E5 && t>.278 && t<.862){
+            const double a=std::abs(angle);
+            const double wrap=ease((a-.208)/.563)*(1.-ease((a-.827)/.479));
+            const double u=t+.053*wrap*ease((t-.278)/.273)*(1.-ease((t-.619)/.243));
+            return loft(section(spec,u),u,angle);
+        }
         if((id==Series::E3 || id==Series::E8) && t>.264 && t<.977){
             const double a=std::abs(angle);
             const double bow=ease((a-.168)/.691)*(1.-ease((a-.94)/.465));
@@ -238,6 +261,25 @@ struct Skin {
         }
         double height=s.belt+z*(z>0?s.roof-s.belt:s.belt-s.keel);
         double narrowing=1-s.crown*z*ease(z/.27);
+        if(id==Series::E5){
+            // Flat apron along the underside of the coupling doors.
+            // Retain the raised spine between two shallow channels.
+            const double tip=1.-ease((t-.079)/.134);
+            if(z<0.){
+                narrowing-=.244*tip*ease(-z);
+                y=std::lerp(y,curve(std::sin(angle),.252),tip);
+            }else{
+                const double back=ease((t-.73)/.221);
+                const double shoulder=ease((t-.081)/.154)*(1.-back);
+                const double lip=height-s.belt;
+                narrowing+=shoulder*(.023*std::exp(-lip*lip/.063)-.197*ease(lip/.592));
+                narrowing-=.23*tip*std::pow(z,1.8);
+                // Keep the base of the windscreen almost flat across
+                // the cab, with two radiused quarter lights at its ends.
+                const double brow=ease((t-.321)/.173)*(1.-back);
+                height+=brow*.563*(1.-z)*std::pow(z,3);
+            }
+        }
         if(id==Series::E3){
             const double tip=1.-ease((t-.076)/.225);
             if(z<0.){
@@ -403,7 +445,7 @@ Cab windshield(const Spec& s){
     auto id=s.bodySeries();
     if(id==Series::E956)return s.noseCm>2000?Cab{74,94,.63,.487,.116}:Cab{65,92,.748,.551,.178};
     switch(id){
-        case Series::E5:       return {64,86,.464,.442,.267};
+        case Series::E5:       return {47,63,.377,.421,.244};
         case Series::E6:       return {65,89,.522,.438,.217};
         case Series::E7:       return {46,71,.526,.545,.187};
         case Series::N700S:    return {61,84,.428,.437,.434};
@@ -534,17 +576,24 @@ Meridians paint(const Skin& skin,const Cab& cab,double t,const Section& q){
             p.silver=t<.54;
         }else p.chin=2.48;
     }else if(id==E5 || id==E2 || id==MaxE4){
-        p.narrowPost=id!=E5;
+        p.narrowPost=true;
         if(id==E2){
             // Continue the visor smoothly past the headlight recess.
             auto d=std::clamp((t-.72)/.09,0.,1.);
             p.glass-=.297*(.71*d+.29*d*d*d*d);
         }
         bool green=id==E5;
+        if(green && t>.63){
+            // Run the visor as a single continuous outside edge right
+            // around the light housing. A change in the number of dark
+            // panels here would leave jagged spurs above the side panes.
+            const double u=std::clamp((t-.63)/.057,0.,1.);
+            p.glass=.421-.151*ease(u)-.043*u;
+        }
         p.roof=p.trim=p.cheek=green?Paint:Body;
         p.bottom=p.gap=p.fine=green?Body:Paint;
-        double depth=green?.088*ease((t-.148)/.267):.062+.026*ease((t-.123)/.213);
-        double start=green?1.225:id==E2?1.16:1.18;
+        double depth=green?.088*ease((t-.246)/.295):.062+.026*ease((t-.123)/.213);
+        double start=id==E2?1.16:1.18;
         if(id==MaxE4)depth=.107+.071*ease(t/.614)-.09*ease((t-.79)/.21);
         if(!green){
             // Leave room for both edges of the stripe on the first
@@ -552,7 +601,7 @@ Meridians paint(const Skin& skin,const Cab& cab,double t,const Section& q){
             p.cap=.573+.44*ease(t/.047);
             p.edge=p.cap+.076;
         }
-        double z=std::lerp(start,1.994,ease((t-.076)/.813));
+        double z=green?1.285+.709*ease((t-.116)/.566):std::lerp(start,1.994,ease((t-.076)/.813));
         belt(z,depth,Stripe);
         if(green && depth<.0002)p.band=Paint;
     }else if(id==E3){
@@ -730,6 +779,7 @@ void panels(Model& m,const Skin& skin,const Cab& cab){
             // dark visor. The windscreen itself starts above the lights.
             if(id==Series::Jet500 && i>=45 && i<cab.first && lat<14)s=Seal;
             if(id==Series::E2 && i>=cab.last && i<81 && lat<11)s=Seal;
+            if(id==Series::E5 && i>=cab.last && i<68 && lat<11)s=Seal;
             if(id==Series::E7 && i>=cab.last && i<84 && lat<11)s=Seal;
             if(i>=cab.first && i<cab.last && lat<=10){
                 bool quarter=(lat==7 && (a.scheme.narrowPost || id==Series::E7)) ||
@@ -804,6 +854,15 @@ void joints(Model& m,const Skin& s,const Cab& cab){
                 return seam(.091-.047*std::sin(a)*std::sin(a),sign*a,.011);
             });
             bead(m,Alloy,32,.011,[&](double u){return seam(.091*u*u,sign>0?0.:pi,.012);});
+        }else if(s.id==Series::E5){
+            // Top hinge, two leaves and the wide rubber seal round a
+            // shield-shaped recess. Both halves meet under the keel.
+            bead(m,Seal,78,.016,[&](double u){
+                const double a=pi*u;
+                return seam(.089-.026*std::sin(a)*std::sin(a),sign*a,.014);
+            });
+            bead(m,Iron,38,.009,[&](double u){return seam(.089*u*u,sign>0?0.:pi,.013);});
+            bead(m,Alloy,64,.009,[&](double u){return seam(.137,sign*pi*u,.009);});
         }else if(s.id==Series::E6){
             bead(m,Rubber,70,.022,[&](double u){return seam(.107-.014*std::sin(pi*u),sign*pi*u,.015);});
             // Both leaves of the cover open at the centreline.
@@ -819,14 +878,12 @@ void joints(Model& m,const Skin& s,const Cab& cab){
                     s.id==Series::E7?.097-.025*std::pow(std::sin(a),2):
                     (s.id==Series::MaxE4 || s.id==Series::E2)?.091-.038*std::pow(std::sin(a),2):
                     s.id==Series::E3?.13-.066*std::pow(std::sin(a),2):
-                    s.id==Series::E8?.122-.039*std::pow(std::sin(a),2):
-                    s.id==Series::E5?
-                    .113-.031*std::pow(std::sin(a),2):.081;
+                    s.id==Series::E8?.122-.039*std::pow(std::sin(a),2):.081;
                 return seam(t,sign*a,.009);
             });
-            if(sign>0 && (s.id==Series::E5||s.id==Series::E8||s.id==Series::E3))
+            if(sign>0 && (s.id==Series::E8||s.id==Series::E3))
                 bead(m,Alloy,16,.007,[&](double u){
-                    const double length=s.id==Series::E3?.128:s.id==Series::E8?.12:.11;
+                    const double length=s.id==Series::E3?.128:.12;
                     return seam(.002+length*u,0.,.005);
                 });
         }
@@ -930,13 +987,13 @@ void billFittings(Model& m,const Skin& skin,const Cab& cab){
     const V normal=skin.normal(t,angle),up=normal.cross({0,1,0}).unit();
     const auto code=skin.spec.series==Series::Nozomi500?"W9":skin.id==Series::Jet500?"V9":
                     skin.id==Series::Doctor?"T4":skin.id==Series::MaxE4?"P20":skin.id==Series::E2?"J70":
-                    skin.id==Series::E3?"L63":skin.id==Series::E8?"G7":"C37";
+                    skin.id==Series::E5?"U38":skin.id==Series::E3?"L63":skin.id==Series::E8?"G7":"C37";
     Model tag;
     tag.box(Seal,{0,0,0},{.007,.298,.14});
     numberPlate(tag,{.004,0,0},{1,0,0},{0,1,0},code,.096,Shell,Seal,false);
     m.mount(tag,{skin.raised(t,angle,.012),normal,up.cross(normal),up});
     if(skin.id==Series::MaxE4 || skin.id==Series::E2 || skin.id==Series::E3 ||
-       skin.id==Series::E8 || skin.id==Series::Jet500)return;
+       skin.id==Series::E5 || skin.id==Series::E8 || skin.id==Series::Jet500)return;
     for(int k:{-1,1}){
         // Twin washer nozzles on raised sockets above the rubber seal.
         const double x=cab.last*.01+.012,a=k*.311;
@@ -960,7 +1017,7 @@ LampLayout optics(Series id){
     // Lateral coordinate is an angle, except for lights spanning the
     // crown where spacing is in metres to keep the emitters equidistant.
     switch(id){
-        case E5:       return {.873,0,.021,.556,0,0,.47,5,false,true};
+        case E5:       return {.644,0,.018,.624,0,0,.428,6,false,true};
         case E2:       return {.757,0,.039,.566,0,0,.32,4,false,true};
         case N700S:    return {.196,.852,.032,.234,.226,-.049,.69,2};
         case E6:       return {.619,.768,.052,.139,.06,-.312,.345,2,true};
@@ -1026,6 +1083,7 @@ struct Cluster {
         for(int k=0;k<l.lights;k++){
             bool marker=k==l.lights-1 || (l.lateral==0. && k==0);
             bool active=rear?marker && skin.id!=Series::Bullet800:!(bill && marker);
+            if(skin.id==Series::E5)active=rear==marker;
             if(skin.id==Series::E3)active=rear==(k==0);
             if(skin.id==Series::E8)active=rear!=l.vertical;
             double spacing=1.676/l.lights;
@@ -1037,6 +1095,7 @@ struct Cluster {
             const bool kodama=skin.id==Series::Jet500;
             double a=l.vertical?.642:spacing*(kodama?.503:.455),b=l.vertical?spacing*.434:.616;
             if(bill){a=marker?.133:.342;b=marker?.388:.722;}
+            if(skin.id==Series::E5){a=marker?.113:.138;b=marker?.289:.701;}
             if(skin.id==Series::MaxE4){a=marker?.371:.241;b=marker?.596:.431;}
             if(skin.id==Series::E3){a=k?.264:.217;b=k?.647:.582;}
             if(skin.id==Series::E7){
@@ -1057,6 +1116,14 @@ struct Cluster {
             // The far bank mirrors U. Both lenses must bulge out of their
             // bezels, or the socket hides the centre of each headlight.
             V n=x.cross(y).unit()*side;
+            if(skin.id==Series::E5){
+                // Each lens is tilted forwards in the angled surround.
+                // Seen from a platform, all four white lights remain round.
+                center=center+n*.021;
+                n=(n+V{.976,0,.128}).unit();
+                x=n.cross(x).cross(n).unit()*x.norm();
+                y=n.cross(x).unit()*x.norm()*(marker?.513:.96);
+            }
             if(active)m.lamps.push_back({center+n*.027,.69*std::sqrt(x.norm()*y.norm()),n});
             auto lens=[&](int j,double r,double h){
                 double theta=side*j*pi/10;
@@ -1241,6 +1308,8 @@ void skirtVents(Model& m,const Skin& s){
     constexpr Hatch max[]={{7.547,.568,false},{8.632,.383,true},{9.88,1.47,true}};
     constexpr Hatch kagayaki[]={{7.388,.453,false},{8.473,.334,true}};
     constexpr Hatch tsubame[]={{7.943,.97,false},{8.856,.556,false}};
+    constexpr Hatch u38[]={{4.382,1.21,false},{5.66,1.21,false},{6.944,1.21,false},
+                           {8.224,1.21,false},{9.503,1.21,false},{10.822,1.291,false}};
     auto cut=[&](Hatch door){
         const auto [x,w,grille]=door;
         if(x+w*.5>s.length-.31)return;
@@ -1273,6 +1342,7 @@ void skirtVents(Model& m,const Skin& s){
     };
     if(s.id==Series::E956)for(auto door:trial)cut(door);
     if(s.id==Series::E6)for(auto door:komachi)cut(door);
+    if(s.id==Series::E5)for(auto door:u38)cut(door);
     if(s.id==Series::Jet500)for(auto door:kodama)cut(door);
     if(s.id==Series::E7)for(auto door:kagayaki)cut(door);
     if(s.id==Series::Bullet800)for(auto door:tsubame)cut(door);
@@ -1286,6 +1356,7 @@ void pilot(Model& m,const Skin& skin){
         skin.id==Series::MaxE1?Body:Zinc;
     const bool trial=skin.id==Series::E956;
     const bool komachi=skin.id==Series::E6;
+    const bool u38=skin.id==Series::E5;
     const bool plough=skin.id==Series::MaxE4 || skin.id==Series::E2;
     const bool kagayaki=skin.id==Series::E7;
     if(kagayaki){from=.977;to=3.946;color=Body;}
@@ -1294,6 +1365,7 @@ void pilot(Model& m,const Skin& skin){
     if(plough){from=1.374;to=3.807;color=Paint;}
     if(trial){from=.517;to=3.42;color=Paint;}
     if(komachi){from=.928;to=2.956;color=Body;}
+    if(u38){from=.971;to=3.115;color=Body;}
     for(int k:{-1,1}){
         auto panel=[&](double u,double v){
             double forward=1.-std::min(1.,u/1.15);
@@ -1301,7 +1373,7 @@ void pilot(Model& m,const Skin& skin){
             double arc=plough?.627*y+.373*(1.-std::cos(u*1.571)):1.-std::cos(u*1.571);
             double height=trial?.652:komachi?.577:.625;
             double bottom=.207+(trial?.053:komachi?.016:plough?.012:.142)*std::pow(forward,5);
-            if(kagayaki)bottom=.192+.21*(1.-ease(u/.269));
+            if(kagayaki || u38)bottom=.192+.21*(1.-ease(u/.269));
             double width=(trial?1.408:1.313)+v*.064;
             return V{-from-arc*(to-from)+(.039+.082*y)*v,k*y*width,std::lerp(bottom,height,v)};
         };
@@ -1314,7 +1386,7 @@ void pilot(Model& m,const Skin& skin){
                 };
                 m.smooth(mat,panel(a,lo),panel(b,lo),panel(b,hi),panel(a,hi),n(a),n(b),n(b),n(a));
             };
-            double lip=trial?.246:komachi?.345:plough?.324:.053;
+            double lip=trial?.246:komachi?.345:plough?.324:u38?.242:.053;
             face(Iron,0.,lip);
             face(color,lip,.759);
             face(trial||komachi?Seal:color,.759,.786);
@@ -1324,7 +1396,7 @@ void pilot(Model& m,const Skin& skin){
                 V p=panel(a,h),q=panel(b,h);
                 m.quad(h>.5?color:Shadow,p,inside(p),inside(q),q);
             }
-            if((trial || komachi || kagayaki) && i>=8 && i<=14 && i%2==0){
+            if((trial || komachi || kagayaki || u38) && i>=8 && i<=14 && i%2==0){
                 V p=panel(a,.628);
                 m.tube(Iron,p,p+V{.022,k*.008,0},.022,6);
             }
@@ -1344,7 +1416,7 @@ void shinkansen(Model& m,const Spec& spec,bool rear){
     skirtVents(m,skin);
     windowTrim(m,skin,cab);
     if(skin.id==Series::Jet500 || spec.series==Series::Bullet700 || spec.series==Series::Doctor || spec.series==Series::MaxE4 ||
-       spec.series==Series::E2 || spec.series==Series::E3 || spec.series==Series::E8)
+       spec.series==Series::E2 || spec.series==Series::E3 || spec.series==Series::E8 || spec.series==Series::E5)
         billFittings(m,skin,cab);
     if(spec.series==Series::Bullet300)nozomiFront(m,skin,rear);
     else lighting(m,skin,rear);
@@ -1377,7 +1449,7 @@ WiperSweep windscreen(const Spec& s){
         s.series==Series::Bullet800;
     // Sweep the main screen between the two narrow quarter posts.
     if(right)width*=.692;
-    if(s.series==Series::E2)width*=.719;
+    if(s.series==Series::E2 || s.series==Series::E5)width*=.719;
     if(s.series==Series::E7)width*=.722;
     if(s.series==Series::E3)width*=.751;
     if(s.series==Series::E8)width*=.68;
@@ -1396,7 +1468,8 @@ void buildWiper(Model& m,const Spec& spec,double sweep){
     double top=w.top-.017*u*u,bottom=w.bottom-.004*u*u;
     for(int side:{1,-1}){
         if(side<0 && !w.pair)break;
-        const double pivot=side*(spec.series==Series::E2?.626:spec.series==Series::E3?.142:
+        const double pivot=side*(spec.series==Series::E2?.626:spec.series==Series::E5?.493:
+                                 spec.series==Series::E3?.142:
                                  w.pair?w.reach*.477:w.parkRight?.412:0.);
         const double reach=w.reach*(w.pair?side*(.51-.434*u):u);
         auto p=[&](double t,double y,double gap){

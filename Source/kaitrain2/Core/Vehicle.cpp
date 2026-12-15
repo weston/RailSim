@@ -1207,8 +1207,9 @@ void cabHatch(Model& m,const Spec& s,int k){
         m.triangle(Seal,{x,y+k*.01,2.677},corner(j,0,.01),corner(j+1,0,.01));
     }
     m.box(Seal,{x+.247,y+.007*k,2.074},{.079,.017,.147});
-    if(s.series==Series::E7)
-        numberPlate(m,{x,y+k*.019,2.473},{0,double(k),0},{-double(k),0,0},"F1",.063,Linen,Seal,false);
+    if(s.series==Series::E7 || s.series==Series::E5)
+        numberPlate(m,{x,y+k*.019,2.473},{0,double(k),0},{-double(k),0,0},
+                    s.series==Series::E7?"F1":"U38",.063,Linen,Seal,false);
     m.box(Silver,{x+.256,y+.018*k,2.074},{.034,.021,.119});
     m.box(Iron,{x,y,1.269},{.68,.028,.029});
     m.box(Silver,{x,y+.017*k,1.272},{.659,.015,.015});
@@ -1221,11 +1222,21 @@ void cabHatch(Model& m,const Spec& s,int k){
 void bodyProfile(Model& m,const Spec& s,double L,double h,bool split,double length){
     auto f=scheme(s.series);
     double span=length-L;
+    const bool lowCab=L && s.series==Series::E5;
+    const double ramp=std::min(3.,span);
+    auto rise=[&](double t){return V{-ramp*t,0,-.13*(1.-t)*(1.-t)};};
     auto edge=[&](int j,bool top){return coachEdge(s,-L,h,split,top,j);};
     for(bool top:{false,true})for(int i=0;i<48;++i){
         V a=edge(i,top),b=edge(i+1,top),d{-span,0,0};
         if(!top)std::swap(a,b);
-        if(split && L && !top){
+        if(top && lowCab){
+            // The spine of the 15 m nose ends above the passenger door.
+            for(int j=0;j<6;++j){
+                V from=rise(j/6.),to=rise((j+1)/6.);
+                m.quad(f.roof,a+from,a+to,b+to,b+from);
+            }
+            m.quad(f.roof,a+rise(1.),a+d,b+d,b+rise(1.));
+        }else if(split && L && !top){
             // Blend the low nose undertray into the shorter skirt below
             // the lower windows before the first passenger door.
             auto fair=[&](V p){
@@ -1240,7 +1251,16 @@ void bodyProfile(Model& m,const Spec& s,double L,double h,bool split,double leng
     if(!split){
         for(int k:{-1,1}) {
             double gap=h-.36-3.32;
-            if(s.series==Series::Sunrise){
+            if(lowCab){
+                V a{-L,k*1.65,3.32},b=a+V{0,0,gap};
+                for(int j=0;j<6;++j){
+                    V from=rise(j/6.),to=rise((j+1)/6.);
+                    V start{from.x,0,0},end{to.x,0,0};
+                    if(!j)m.triangle(f.roof,a,a+end,b+to);
+                    else m.quad(f.roof,a+start,a+end,b+to,b+from);
+                }
+                m.box(f.roof,{-L-(span+ramp)*.5,k*1.623,3.32+gap*.5},{span-ramp,.054,gap});
+            }else if(s.series==Series::Sunrise){
                 auto top=[&](double a,double b,Surface mat){
                     m.box(mat,{-(a+b)*.5,k*1.623,3.32+gap*.5},{b-a,.054,gap});
                 };

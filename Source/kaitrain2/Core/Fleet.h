@@ -145,6 +145,9 @@ struct Spec {
     // Position the seat and console together under the windscreen. Long
     // fairings have room for the driver ahead of the cylindrical saloon.
     double deskAdvance(bool rear=false)const{
+        // The Hayabusa's canopy sits well ahead of its crew door, on
+        // top of the long spine. Keep the instrument desk under the glass.
+        if(series==Series::E5)return nose()*.286;
         // Leave a recess behind the cab for car 8's children's desk.
         if(kodama() && rear)return 1.594;
         if(conventional() || classic() || series==Series::Bullet100)return 0.;
@@ -211,7 +214,10 @@ inline Spec ridePreset(Series id){
         case Series::E235:train.cars=11;break;
         case Series::Nozomi500: case Series::N700S: case Series::Bullet100: case Series::Bullet300: case Series::Bullet700:train.cars=16;break;
         case Series::Zero: case Series::E7: case Series::MaxE1:train.cars=12;break;
-        case Series::Bullet200: case Series::E5: case Series::E2: case Series::E956:train.cars=10;break;
+        // Twelve metres from the coupler to the cab door. The roof
+        // continues to rise for three more metres over the vestibule.
+        case Series::E5:train.noseCm=1200;train.cars=10;break;
+        case Series::Bullet200: case Series::E2: case Series::E956:train.cars=10;break;
         case Series::Jet500: case Series::MaxE4:train.cars=8;break;
         case Series::E3: case Series::E6: case Series::E8: case Series::Doctor:train.cars=7;break;
         case Series::Bullet800:train.cars=6;break;

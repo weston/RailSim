@@ -840,7 +840,11 @@ bool useRoute(val args){
     corridor.distance=km*1000.;
     corridor.cityRenderer=true;
     corridor.outing=!args["trip"].isUndefined();
-    j.train.cars=(corridor.outing?ridePreset(j.train.series):preset(j.train.series)).cars;
+    // Use the same cab geometry, doors and consist as the shop. Keep
+    // the ticket's speed cap, which may be below the design speed.
+    const int limit=j.train.speedKmh;
+    j.train=corridor.outing?ridePreset(j.train.series):preset(j.train.series);
+    j.train.speedKmh=limit;
     if(corridor.outing)corridor.platformReach=platformReach(j.train);
     corridor.shortRide=corridor.outing&&!args["short"].isUndefined()&&args["short"].as<bool>();
     corridor.provingGround=!args["factory"].isUndefined()&&args["factory"].as<bool>();

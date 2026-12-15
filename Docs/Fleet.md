@@ -2,7 +2,7 @@
 
 | [E5 Hayabusa](../Art/Fleet/E5.jpg) | [C62](../Art/Fleet/C62.jpg) | [JR E235](../Art/Fleet/E235.jpg) |
 |---|---|---|
-| ![E5 among the orchards](../Art/Fleet/E5.jpg) | ![C62 at speed](../Art/Fleet/C62.jpg) | ![E235 in Tokyo](../Art/Fleet/E235.jpg) |
+| ![E5 among the autumn trees](../Art/Fleet/E5.jpg) | ![C62 at speed](../Art/Fleet/C62.jpg) | ![E235 in Tokyo](../Art/Fleet/E235.jpg) |
 | [Nankai Rapi:t](../Art/Fleet/Rapit.jpg) | [Twilight Express Mizukaze](../Art/Fleet/87.jpg) | [DD51](../Art/Fleet/DD51.jpg) |
 | ![Rapi:t portholes](../Art/Fleet/Rapit.jpg) | ![Mizukaze observation deck](../Art/Fleet/87.jpg) | ![DD51 hauling containers](../Art/Fleet/DD51.jpg) |
 
@@ -280,7 +280,7 @@ These are original interpretations adapted to one fictional line. The names belo
 
 | Save ID | Model and render | Look for | Photo or operator reference |
 | ---: | --- | --- | --- |
-| 0 | [E5 Hayabusa](../Art/Fleet/E5.jpg) | Jade shoulders and pink belt, long tapered nose | [E5 at Tokyo](https://commons.wikimedia.org/wiki/File:Shinkansen_E5_at_Tokyo_Station_2025-03-13.jpg) |
+| 0 | [E5 Hayabusa](../Art/Fleet/E5.jpg) | U38 · low canopy, four lamps over the glass, a tapered pink stripe and a 15 m nose | [U38 references](../Art/SOURCES.md#e5-hayabusa) |
 | 1 | [E6 Komachi](../Art/Fleet/E6.jpg) | Z8, swept crimson hood, tall headlight clusters and [gold seats](#inside-the-mini-shinkansen) | [JR East E6](https://www.jreast.co.jp/train/shinkan/e6.html) |
 | 2 | [E7 Kagayaki](../Art/Fleet/E7.jpg) | Copper ribbons, paired wipers, diamond lamp clusters and [reclining GranClass seats](#a-seat-in-granclass) | [JR East E7](https://www.jreast.co.jp/train/shinkan/e7.html) |
 | 3 | [N700S Nozomi](../Art/Fleet/N700S.jpg) | Wide bill, sculpted shoulders and twin navy lines | [N700S photo](https://commons.wikimedia.org/wiki/File:JR_Series-N700S-J30_Nozomi-4.jpg) |

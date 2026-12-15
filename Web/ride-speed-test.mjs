@@ -246,6 +246,7 @@ export async function rideSpeeds(page, engine) {
         design = core.status().design;
       if (
         cars.length !== m.rideCars ||
+        (m.code === 'E5' && design.nose !== 1200) ||
         design.cars !== m.rideCars ||
         design.capacity !== m.rideCapacity ||
         run.t.load > design.capacity ||
@@ -293,6 +294,8 @@ export async function rideSpeeds(page, engine) {
         const halo = stock.headlamps(body, lights, tail);
         const g = halo.geometry;
         const n = lights.length / 7;
+        if (m.code === 'E5' && (n !== (tail ? 2 : 4) || Math.abs(lights[4]) < 0.604))
+          throw Error('Hayabusa projector count or orientation on ' + m.code);
         if ((m.code === 'E8' && n !== (tail ? 6 : 4)) || (m.code === 'E3' && n !== (tail ? 2 : 4)))
           throw Error('Wrong Tsubasa lights on ' + m.code);
         if (g.index.count !== 6 * n || g.attributes.position.count !== 4 * n || halo.visible)
@@ -763,6 +766,8 @@ export async function rideSpeeds(page, engine) {
       const next = (index + 1) % models.length;
       const display = core.showModel(next);
       const expected = models[next];
+      if (expected.code === 'E5' && (display.nose !== 12 || display.rearNose !== 12))
+        throw Error('Both Hayabusa cabs should match the 12 m driving geometry');
       if (
         core.modelAcceleration(-1) !== -1.28 ||
         core.modelAcceleration(expected.speed / 2) !== 0 ||
