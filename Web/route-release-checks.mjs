@@ -29,32 +29,42 @@ async function rapidExits(ids) {
     return ready;
   };
   gl.deleteProgram = (program) => {
-    if (held || (completion && !query(program, completion))) early++;
+    if (held || waiting.has(program) || (completion && !query(program, completion))) early++;
     freed++;
     remove(program);
   };
 
+  async function leave(id, reverse, draw = false) {
+    await window.loadRide({ id, reverse, sky: 0, train: 'E233', full: false, progress: draw ? 0.52 : 0.05 });
+    if (draw) core.command('view', 3);
+    const camera = core.step(0, 0, 0, false, false, 0, 0).slice();
+    const state = core.status();
+    state.shift = window.benchmark.run;
+    if (!state.shift.scenery.meet) throw Error('Missing service on ' + id);
+    held = !!completion;
+    scene.sync(state);
+    // Draw the passing E233 on the Tama so the GPU owns
+    // instance matrices as well as buffers for the shared geometry.
+    if (draw) scene.render(camera, 0, 0, 0, true);
+    release();
+    const detached = window.liveBuffers;
+    await Promise.resolve();
+    held = false;
+    const until = performance.now() + 10000;
+    do {
+      await new Promise((resolve) => setTimeout(resolve, 16));
+      if (performance.now() > until) throw Error('Still linking after leaving ' + id);
+    } while (waiting.size);
+    if (window.liveBuffers !== detached)
+      throw Error('Instance buffers outlived the passing train on ' + id);
+  }
+
   const results = [];
   for (const reverse of [false, true]) {
-    for (const id of ids) {
-      await window.loadRide({ id, reverse, sky: 0, train: 'E233', full: false, progress: 0.05 });
-      core.step(0, 0, 0, false, false, 0, 0);
-      const state = core.status();
-      state.shift = window.benchmark.run;
-      if (!state.shift.scenery.meet) throw Error('Missing service on ' + id);
-      held = !!completion;
-      scene.sync(state);
-      release();
-      await Promise.resolve();
-      held = false;
-      const until = performance.now() + 10000;
-      do {
-        await new Promise((resolve) => setTimeout(resolve, 16));
-        if (performance.now() > until) throw Error('Still linking after leaving ' + id);
-      } while (waiting.size);
-    }
+    for (const id of ids) await leave(id, reverse);
     results.push([renderer.info.programs.length, window.liveBuffers]);
   }
+  await leave(1, false, true);
   return { parallel: !!completion, checks, early, freed, results };
 }
 
@@ -68,5 +78,13 @@ await withGame(async (page, check, browser) => {
   assert.ok(freed > 0);
   assert.deepEqual(results[0], results[1]);
   check();
-  console.log(browser.name, ids.length * 2, 'quick exits,', checks, 'held queries,', freed, 'programs freed');
+  console.log(
+    browser.name,
+    ids.length * 2,
+    'quick exits and one rendered pass,',
+    checks,
+    'held queries,',
+    freed,
+    'programs freed',
+  );
 }, true);

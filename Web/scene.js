@@ -566,6 +566,9 @@ export async function createScene(canvas, core, catalog, progress, initial) {
         steam?.(time, frames, shift);
       },
       dispose() {
+        const pending = linking ? local : undefined;
+        chairsLOD?.dispose(pending);
+        batches.dispose(pending);
         root.remove(group);
         const buffers = new Set();
         group.traverse((node) => {
@@ -575,8 +578,6 @@ export async function createScene(canvas, core, catalog, progress, initial) {
         // A quick exit can remove a passing train before its paint finishes
         // linking. Chromium still queries the programs until that completes.
         function freePaint() {
-          chairsLOD?.dispose();
-          batches.dispose();
           for (const mat of local) mat.dispose();
         }
         if (linking) linking.then(freePaint);

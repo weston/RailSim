@@ -248,7 +248,7 @@ The same check caught a flash across Lake Hamana on the longer Tokyo → Nagoya 
 
 The [coach renderer](../Web/coach.js) reuses the fixed paint finishes of the passing services. The game releases their geometry when the ride ends. The streaming test boards Tokyo → Yokohama three times, alternating with the Chiba line. On the final two visits it checks that the paint shaders have the same IDs and the same number of materials using them.
 
-A quick exit can unload the passing train while Chromium is still linking its shaders. The train leaves the scene and releases its geometry immediately. The game waits for Three.js to finish linking before it releases the local materials. The [quick exit test](../Web/route-release-checks.mjs) delays the completion signal, leaves each of the 14 affected lines in both directions and checks that the browser frees the programs safely. It compares the number of live programs and buffers after each pass.
+A quick exit can unload the passing train while Chromium is still linking its shaders. The train leaves the scene and releases its geometry immediately. The game waits for Three.js to finish linking before it releases the local materials. The [quick exit test](../Web/route-release-checks.mjs) delays the completion signal, leaves each of the 14 affected lines in both directions and checks that the browser frees the programs safely. On the Tama it also draws the second E233 from Outside. It checks that the instance buffers go away as soon as the train leaves and that the same number of shader programs remain after each pass.
 
 ## How to check that the mountains stay put
 

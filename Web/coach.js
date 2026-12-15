@@ -2,6 +2,13 @@ import * as T from 'three';
 import { Sculpt } from './sculpt.js';
 import { stationNames } from './wayfinding.js';
 
+// A departing service can release its instance buffers while the
+// renderer is still compiling the paint. Only those materials wait.
+function releaseMaterial(material, pending) {
+  if (pending) pending.push(material);
+  else material.dispose();
+}
+
 // These untextured finishes are fixed across every livery. While a train
 // is moving the rings, handles and seals on a given part never move
 // relative to each other. Draw them once per lighting program. Keep
@@ -301,9 +308,9 @@ export function coachBatches(train, build, manufacturing, shared) {
         batch.instanceMatrix.needsUpdate = true;
       }
     },
-    dispose() {
+    dispose(pending) {
       for (const { meshes } of batches) for (const mesh of meshes) mesh.dispose();
-      for (const material of finishes.values()) material.dispose();
+      for (const material of finishes.values()) releaseMaterial(material, pending);
     },
   };
 }
@@ -544,14 +551,14 @@ export function chairs(renderer, code, fabric, coaches, seats) {
         lcd?.paint(s, interior >= 0 && d < 37);
       }
     },
-    dispose() {
+    dispose(pending) {
       for (const { instances, body, lcd } of targets) {
         body.remove(instances);
         instances.dispose();
-        lcd?.dispose();
+        lcd?.dispose(pending);
       }
-      mat.dispose();
-      green?.dispose();
+      releaseMaterial(mat, pending);
+      if (green) releaseMaterial(green, pending);
       texture.dispose();
       rich.dispose();
       simple.dispose();
@@ -614,8 +621,8 @@ function overhead(body, list, car, tail) {
       ctx.fillText(speed + ' km/h', 995, 83, 240);
       map.needsUpdate = true;
     },
-    dispose() {
-      material.dispose();
+    dispose(pending) {
+      releaseMaterial(material, pending);
       map.dispose();
     },
   };
