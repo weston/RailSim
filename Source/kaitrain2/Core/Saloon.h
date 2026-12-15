@@ -10,6 +10,30 @@ struct Saloon {
 inline constexpr double rearLanding=2.1,rearDoorWidth=1.24;
 // Behind the driving seat, immediately ahead of the first platform door.
 inline constexpr double cabPartition=.783;
+// Layout for the full ten-car J70. The shorter workshop consists use
+// their original saloon and door layout, including in existing saves.
+inline bool yamabiko(const Spec& s){return s.series==Series::E2 && s.cars==10;}
+inline bool greenCar(const Spec& s,int car){return yamabiko(s) && car==8;}
+struct YamabikoCabin {
+    int rows;
+    bool green,end;
+    double start,pitch;
+    double back()const{return start+pitch*rows;}
+    int places()const{return rows*(green?4:5)-(green || end);}
+};
+inline YamabikoCabin yamabikoCabin(const Spec& s,int car){
+    constexpr int count[]={11,20,17,20,15,20,17,20,13,13};
+    const bool green=greenCar(s,car),end=car==0 || car==9;
+    const double nose=end?s.nose():0.;
+    // Keep the platform door and a clear gangway on our equal-length
+    // car bodies. Only the last cab needs a tighter pitch in service.
+    const double front=nose+(green?1.29:2.23);
+    const double room=s.length()-rearLanding-front;
+    const int rows=std::min(count[std::clamp(car,0,9)],int((room-.28)/.879));
+    const double pitch=std::min(green?1.16:.98,(room-.28)/rows);
+    const double margin=room-rows*pitch;
+    return {rows,green,end,front+std::min(margin*.5,.641),pitch};
+}
 inline Saloon saloon(const Spec& s,double nose){
     double back=s.length()-(s.conventional()?rearLanding:.2);
     if(s.fiveAcross()){
@@ -55,6 +79,11 @@ struct Model;
 void deckFloors(Model&,const Spec&,double height,double nose);
 void entryTrim(Model&,const Spec&,double a,double b,int side);
 inline int bulletSeats(const Spec& s){
+    if(yamabiko(s)){
+        int total=0;
+        for(int i=0;i<s.cars;i++)total+=yamabikoCabin(s,i).places();
+        return total;
+    }
     auto places=[&](double nose){
         if(s.maxSeries() || (!nose && s.splitLevel()))return 8*splitRows(s,nose);
         const auto rows=saloon(s,nose);

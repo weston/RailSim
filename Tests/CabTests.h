@@ -33,6 +33,18 @@ Surface obstruction(const Spec& s,const Model& car,V eye,V target){
 }
 
 void checkCabSightlines(){
+    {
+        const auto s=ridePreset(Series::E2);
+        Doors leaves;
+        const auto green=buildCar(s,Car::Coach,{.doors=&leaves,.carIndex=8});
+        for(double z:{1.54,2.02,2.64,3.16}){
+            assert(obstruction(s,green,{-1.61,1.51,z},{-1.59,2.02,z})!=Count);
+            const double x=entryCenter(s,Car::Coach,0,8);
+            assert(obstruction(s,green,{x-.01,1.51,z},{x+.01,2.02,z})==Count);
+            const bool visible=obstruction(s,leaves[0],{x-.01,1.51,z},{x+.01,2.02,z})==Count;
+            assert(visible==(z==2.64)); // closed door with a glazed inset
+        }
+    }
     for(int i=0;i<fleetSize;i++){
         Spec s=ridePreset(Series(i));
         for(int length:{s.minNose(),s.noseCm,s.maxNose()}){

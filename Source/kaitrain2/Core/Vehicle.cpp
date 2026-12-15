@@ -156,7 +156,8 @@ void sleeperSide(Model& m,double a,double b,int k,bool lounge){
         }
     }
 }
-void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,Opening kind) {
+void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,Opening kind,
+               const YamabikoCabin* layout=nullptr) {
     const bool windows=kind==Opening::Passenger || kind==Opening::Coach || kind==Opening::Observer;
     const bool leaf=kind==Opening::Leaf;
     const bool entry=kind==Opening::Entry || kind==Opening::CrewEntry || leaf;
@@ -412,6 +413,18 @@ void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,Openi
         if(!spec.locomotive()){
             m.box(Linen,{x,y-sign*.059,1.67},{span,.008,.8});
             m.box(Alloy,{x,y-sign*.065,2.054},{span,.016,.039});
+        }
+        if(layout){
+            // J70 has a wide window for a pair of rows, a short pane
+            // next to the odd last row and individual Green Car panes.
+            for(int i=0;i<layout->rows;){
+                int rows=layout->green?1:std::min(2,layout->rows-i);
+                double pitch=rows*layout->pitch;
+                double width=pitch-(rows==2?.376:layout->green?.48:.391);
+                window(m,-front-pitch*.5,y,width,2.64,.671,pitch,Body,.57,.277);
+                front+=pitch;i+=rows;
+            }
+            return;
         }
         if(hasTestPanels(spec) && kind==Opening::Coach)return;
         if(id==Series::Doctor){
@@ -700,21 +713,22 @@ Model buildPointer(const Spec& s){
     return m;
 }
 namespace {
-void vestibule(Model& m,double x,double limit,bool front){
+void vestibule(Model& m,double x,double limit,bool front,bool centered=false){
     // Offset passage between the two- and three-seat banks. Keep a clear
     // route through both bulkheads into the middle gangway.
     double sign=front?1.:-1.;
     for(int k:{-1,1}){
-        double in=k<0?-.326:.79;
+        double in=centered?k*.558:k<0?-.326:.79;
         double y=(in+1.605*k)*.5;
         m.box(Linen,{x,y,2.345},{.066,2*std::abs(in-y),2.15});
         m.box(Alloy,{x,in,2.215},{.084,.035,1.884});
         m.box(Seal,{x,in-k*.019,2.215},{.046,.023,1.881});
         m.box(Console,{x,y,1.336},{.087,2*std::abs(in-y),.135});
     }
-    m.box(Linen,{x,.233,3.288},{.084,1.136,.264});
-    m.box(Console,{x-sign*.062,.233,3.249},{.124,1.287,.197});
-    m.box(Display,{x-sign*.127,.233,3.231},{.006,.524,.019});
+    const double aisle=centered?0.:.233;
+    m.box(Linen,{x,aisle,3.288},{.084,1.136,.264});
+    m.box(Console,{x-sign*.062,aisle,3.249},{.124,1.287,.197});
+    m.box(Display,{x-sign*.127,aisle,3.231},{.006,.524,.019});
     double room=sign*(limit-x);
     if(room<1.51)return;
     double span=std::min(1.886,room-1.);
@@ -742,8 +756,77 @@ void vestibule(Model& m,double x,double limit,bool front){
         }
     }
 }
+// Span only the seats. A full-length rack crosses the open doors at
+// head height, and clips the vestibule lights above the entry steps.
+void luggageRack(Model& m,int k,double x,double span,bool express){
+    if(span<.2)return;
+    m.box(express?Linen:Oak,{x,k*1.31,3.16},{span,.46,.033});
+    m.box(express?Linen:Silver,{x,k*1.09,3.2},{span,.024,.07});
+    if(express){
+        m.box(Zinc,{x,k*1.075,3.21},{span,.012,.021});
+        m.box(Light,{x,k*1.115,3.195},{span,.022,.013});
+    }
+}
+// Both the one-piece native model and the shared web coach call this
+// builder. Supply just the leaves when generating the common chassis.
+void yamabikoWall(Model* shell,const Spec& s,int car,int k,Seating* seats,bool drawSeats,
+                  bool slide,Doors* leaves){
+    const auto layout=yamabikoCabin(s,car);
+    const double start=layout.end?s.nose():0.;
+    const double aft=s.length()-rearLanding;
+    const double first=start+2.23;
+    auto doorway=[&](double a,double b,int channel){
+        if(shell)entryTrim(*shell,s,a,b,k);
+        auto* leaf=slide?(leaves?&(*leaves)[channel]:nullptr):shell;
+        if(leaf)sidePanel(*leaf,s,a,b,k,Opening::Entry);
+    };
+    if(!layout.green)doorway(start+.97,first,0);
+    doorway(aft,aft+rearDoorWidth,layout.green?0:1);
+    if(!shell)return;
+    auto& m=*shell;
+    if(!layout.green)sidePanel(m,s,start,start+.97,k,Opening::Filler);
+    const double jamb=layout.green?0.:first;
+    sidePanel(m,s,jamb,layout.start,k,Opening::Filler);
+    sidePanel(m,s,layout.start,layout.back(),k,Opening::Passenger,&layout);
+    sidePanel(m,s,layout.back(),aft,k,Opening::Filler);
+    sidePanel(m,s,aft+rearDoorWidth,s.length(),k,Opening::Filler);
+    luggageRack(m,k,-(layout.start+layout.back())*.5,layout.back()-layout.start-.094,true);
+    if(k>0){
+        vestibule(m,-layout.start,-jamb,true,layout.green);
+        vestibule(m,-layout.back(),-aft,false,layout.green);
+    }
+    // Omit the aisle seat in the end rows by each cab. The Green
+    // Car leaves a place beside the vestibule for a wheelchair.
+    for(int i=0;i<layout.rows;i++){
+        const bool last=i==layout.rows-1;
+        const double x=-layout.start-(i+.5)*layout.pitch;
+        auto place=[&](double y){
+            if(drawSeats)seat(m,x,k*y);
+            if(seats)seats->push_back({{x,k*y,1.805},0});
+        };
+        if(layout.green){
+            if(!last || k<0)place(.655);
+            place(1.276);
+            const double y=k*.967;
+            if(!last || k<0){
+                m.box(Oak,{x,y,1.941},{.514,.093,.147});
+                m.box(Seal,{x+.263,y,1.935},{.014,.076,.094});
+                for(int port:{-1,1})m.box(Alloy,{x+.272,y+.018*port,1.945},{.009,.012,.043});
+            }
+        }else{
+            if(k<0 && !(last && layout.end))place(.31);
+            place(.825);place(1.34);
+            // Reading light and recessed socket below the shared pane.
+            m.box(Alloy,{x,k*1.271,3.131},{.251,.115,.018});
+            m.box(Light,{x,k*1.271,3.12},{.163,.061,.009});
+            m.box(Console,{x+.203,k*1.574,1.516},{.157,.032,.094});
+            m.box(Silver,{x+.203,k*1.555,1.516},{.093,.01,.062});
+        }
+    }
+}
 void bench(Model& m,double x,double span,int sign,Seating* seats){
     double y=1.276*sign;
+    luggageRack(m,sign,x,span,false);
     m.box(Iron,{x,y,1.461},{span,.564,.36});
     int count=std::max(2,int(span/.504));
     for(int i=0;i<count;i++){
@@ -1021,6 +1104,14 @@ void bogies(Model& m,const Spec& s,Model& trucks,Car role){
     for(double p=5.52;p<s.length()-4.41;p+=1.63)m.box(Iron,{-p,0,.678},{1.5,2.048,.598});
 }
 }
+Model yamabikoPanels(const Spec& spec,int car,Seating* seats){
+    Model m;
+    if(seats)seats->clear();
+    if(!yamabiko(spec) || car<1 || car>=spec.cars-1)return m;
+    for(int k:{-1,1})yamabikoWall(&m,spec,car,k,seats,!seats,k>0,nullptr);
+    saloonGlass(m,spec,0);
+    return m;
+}
 Model buildCar(Spec spec,Car role,CarBuild options){
     const auto [animatedWiper,seats,separateChairs,trucks,collector,oneWay,doors,movingHandle,arm,carIndex,separatePanels]=options;
     if(arm)arm->meshes.clear();
@@ -1150,11 +1241,16 @@ Model buildCar(Spec spec,Car role,CarBuild options){
                     }else m.box(spec.series==Series::Sunrise?Paint:Body,{c,k*1.624,3.32+(h-3.68)/2},{width,.052,h-3.68});
                 }
             }else{
-                if(!observation){
+                if(!observation && !yamabiko(spec)){
                     panel(L,L+.97,false);
                     panel(L+.97,L+2.23,false,true);
                 }
-                if(spec.commuter()){
+                if(yamabiko(spec)){
+                    const int car=role==Car::Lead?0:role==Car::Tail?spec.cars-1:carIndex;
+                    const bool slide=doors && k==(role==Car::Tail?-1:1);
+                    const bool detached=role==Car::Coach && separatePanels;
+                    yamabikoWall(detached?nullptr:&m,spec,car,k,seats,!separateChairs||!seats,slide,doors);
+                }else if(spec.commuter()){
                     double start=L+2.23;
                     for(int j=1;j<localEntries(spec);j++){
                         double center=localEntry(spec,role,j);
@@ -1173,6 +1269,8 @@ Model buildCar(Spec spec,Car role,CarBuild options){
                     const auto [front,back,pitch,first,last]=saloon(spec,L);
                     const bool aft=rearEntry(spec,L);
                     const double landing=length-(aft?rearLanding:.2);
+                    if(spec.series!=Series::Sunrise)
+                        luggageRack(m,k,-(front+back)*.5,back-front-.094,!spec.conventional());
                     if(spec.fiveAcross()){
                         panel(L+2.23,front,false);
                         if(k==1){
@@ -1219,14 +1317,7 @@ Model buildCar(Spec spec,Car role,CarBuild options){
                         }else{passenger(.68);passenger(1.235);}
                     }
                 }
-                const bool express=!spec.conventional();
-                if(spec.series!=Series::Sunrise){
-                    m.box(express?Linen:Oak,{ceilingX,k*1.31,3.16},{litSpan,.46,.033});
-                    m.box(express?Linen:Silver,{ceilingX,k*1.09,3.2},{litSpan,.024,.07});
-                }
-                if(express){
-                    m.box(Zinc,{ceilingX,k*1.075,3.21},{litSpan,.012,.021});
-                    m.box(Light,{ceilingX,k*1.115,3.195},{litSpan,.022,.013});
+                if(!spec.conventional()){
                     m.box(Linen,{ceilingX,k*.812,h-.407},{litSpan,.288,.056});
                     if(k>0)m.box(Alloy,{ceilingX,0,h-.413},{litSpan,.016,.009});
                 }

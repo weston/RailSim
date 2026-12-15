@@ -368,10 +368,15 @@ val world(std::string kind,int a,int b) {
 // Only structural changes rebuild meshes. Every frame streams the corresponding
 // local matrices in assembly order, including animated steam linkages.
 struct Assembly {
-    // All coaches have the same running gear and seat anchors. Positions
-    // and occupants are independent even when the source meshes are shared.
+    // Several different interiors can share the same running gear.
     std::array<std::vector<Mechanism>,3> gear;
     std::array<Seating,3> seats;
+    std::map<int,Seating> cabins;
+    Seating& places(const Spec& s,int car){
+        const auto role=roleOf(s,car);
+        if(yamabiko(s) && role==Car::Coach)return cabins[yamabikoCabin(s,car).rows];
+        return seats[int(role)];
+    }
     // Keep the transform at camera precision until the renderer has
     // subtracted the eye position on long, winding routes.
     std::vector<double> data;
@@ -386,6 +391,16 @@ struct Assembly {
 std::array<Assembly,maxServices+1> assemblies;
 
 enum class Stage { Shuttle, Outing, Factory, Shop };
+void setSeats(val& item,const Seating& seats){
+    if(seats.empty())return;
+    std::vector<float> layout;
+    layout.reserve(seats.size()*4);
+    for(auto& seat:seats){
+        auto p=seat.position;
+        for(double v:{p.x,p.y,p.z,seat.facing})layout.push_back(float(v));
+    }
+    item.set("seats",val(typed_memory_view(layout.size(),layout.data())).call<val>("slice"));
+}
 val formation(const Spec& s,Assembly& train,Stage stage){
     const bool shop=stage==Stage::Shop,oneWay=stage!=Stage::Shuttle,factory=stage==Stage::Factory;
     auto cars=val::array();
@@ -455,13 +470,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             item.set("axles",int(gear.size()));
             item.set("trucks",mesh(trucks,true));
         }
-        std::vector<float> layout;
-        layout.reserve(seats.size()*4);
-        for(auto& seat:seats){
-            auto p=seat.position;
-            for(double v:{p.x,p.y,p.z,seat.facing})layout.push_back(float(v));
-        }
-        if(!layout.empty())item.set("seats",val(typed_memory_view(layout.size(),layout.data())).call<val>("slice"));
+        setSeats(item,seats);
         if(!i && s.category()==Group::Local){
             const auto board=headboard(s);
             double scale=s.halfWidth()/1.65;
@@ -497,6 +506,34 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         }
         cars.set(i,item);
     }
+    if(yamabiko(s)){
+        // Share the four window and seating layouts. Adding a collector
+        // to a 20-row car doesn't give it a different interior.
+        std::map<int,val> cabins;
+        for(int i=1;i+1<s.cars;i++){
+            const auto key=yamabikoCabin(s,i).rows;
+            if(!cabins.contains(key)){
+                auto& places=train.places(s,i);
+                auto cabin=val::object();
+                cabin.set("windows",mesh(yamabikoPanels(s,i,shop?nullptr:&places),true));
+                if(!shop)setSeats(cabin,places);
+                cabins.emplace(key,cabin);
+            }
+            auto car=val::global("Object").call<val>("assign",val::object(),cars[i],cabins.at(key));
+            if(greenCar(s,i)){
+                // There is no front door in car 9. Keep the shared
+                // axle meshes and the last leaf in their original order.
+                const auto parts=car["parts"];
+                const int axles=int(train.gear[int(Car::Coach)].size());
+                auto moving=parts.call<val>("slice",0,axles);
+                moving.set(axles,parts[axles+1]);
+                car.set("parts",moving);
+                car.set("singleDoors",car["singleDoors"].call<val>("slice",1));
+                car.set("aftOnly",true);
+            }
+            cars.set(i,car);
+        }
+    }
     if(hasTestPanels(s)){
         // Give each car its own test panels while retaining the same
         // shell, running gear, doors and seat buffers as the shared coach.
@@ -520,7 +557,7 @@ val assemble(int slot) {
 void movingFrames(Assembly& train,const Spec& s,int i,const Motion& run,bool oneWay){
     auto role=roleOf(s,i);
     for (auto& part:train.gear[int(role)]) train.frame(part.pose(run.position));
-    for(int j=0;j<doorGroups(s,role);j++)train.frame({doorPosition(s,run.door,j,role)});
+    for(int j=0;j<doorGroups(s,role,i);j++)train.frame({doorPosition(s,run.door,j,role,i)});
     if (!drivingCab(s,role,oneWay)) return;
     for(int j=0;j<controllerCount(s,role);j++)train.frame(handleFrame(s,run,i!=0,j));
     V dial=pointerPosition(s,run.speed,i!=0);
@@ -585,7 +622,7 @@ val modelPose(double distance,double door,double kmh){
 bool sit(int car,int index){
     int slot=play.active+1;
     if(play.office || !validSlot(slot) || car<0 || car>=spec(slot).cars)return false;
-    const auto& seats=assemblies[slot].seats[int(roleOf(spec(slot),car))];
+    const auto& seats=assemblies[slot].places(spec(slot),car);
     if(index<0 || size_t(index)>=seats.size())return false;
     const auto& a=seats[index];
     return play.game.sit(car,index,a.position,a.facing);

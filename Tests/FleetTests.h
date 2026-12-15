@@ -5,6 +5,7 @@
 #include "CabDetail.h"
 #include "Bogie.h"
 #include "Saloon.h"
+#include "Company.h"
 
 static void checkOpening(const Spec& s,const Model& shell){
     auto well=wheelWell(s.series);
@@ -684,7 +685,57 @@ static void checkInspectionCars(){
     }
 }
 
+static void checkYamabiko(){
+    auto s=ridePreset(Series::E2);
+    constexpr int places[]={54,100,85,100,75,100,85,100,51,64};
+    constexpr int panes[]={6,10,9,10,8,10,9,10,13,7};
+    assert(s.cars==10 && bulletSeats(s)==814 && estimate(s).capacity==814);
+    int entrances=0;
+    for(int i=0;i<s.cars;i++){
+        const Car role=roleOf(s,i);
+        const bool green=i==8;
+        const auto layout=yamabikoCabin(s,i);
+        Seating seats;
+        Doors leaves;
+        auto fixed=buildCar(s,role,{.seats=&seats,.separateChairs=true,.collector=false,.doors=&leaves,.carIndex=i});
+        assert(seats.size()==size_t(places[i]) && layout.places()==places[i]);
+        checkMesh(fixed);
+        assert(doorGroups(s,role,i)==(green?1:2));
+        assert(collectorOn(s,i)==(i==3 || i==5));
+        int glazed=0;
+        for(auto& v:fixed.meshes.at(Glazing).vertices)if(v.u<0.)glazed++;
+        assert(glazed==(2*panes[i]+doorGroups(s,role,i))*16*4);
+        for(int j=0;j<doorGroups(s,role,i);j++){
+            entrances++;
+            checkMesh(leaves[j]);
+            const double x=entryCenter(s,role,j,i);
+            for(auto& [material,part]:leaves[j].meshes)
+                for(auto& p:part.vertices)assert(std::abs(p.x-x)<.681);
+            auto direction=(role==Car::Tail)!=(green || j==1)?1.:-1.;
+            assert(doorPosition(s,1.,j,role,i).x*direction>1.32);
+            for(auto& seat:seats)assert(std::abs(seat.position.x-x)>1.15);
+        }
+        if(role==Car::Coach){
+            Doors doors;
+            auto chassis=buildCar(s,role,{.collector=false,.doors=&doors,.carIndex=i,.separatePanels=true});
+            Seating anchors;
+            auto panel=yamabikoPanels(s,i,&anchors);
+            assert(anchors.size()==seats.size());
+            assert(chassis.triangles()+panel.triangles()==fixed.triangles());
+            for(size_t j=0;j<anchors.size();j++){
+                auto p=anchors[j].position;
+                assert((p-seats[j].position).norm()<.0001);
+                assert(std::abs(p.y-(green?0.:.255))>.53);
+            }
+            for(int j=0;j<doorGroups(s,role,i);j++)assert(doors[j].triangles()==leaves[j].triangles());
+        }
+    }
+    assert(entrances==19);
+    assert(!yamabiko(preset(Series::E2)));
+}
+
 static void checkRoofGear(){
+    checkYamabiko();
     checkInspectionCars();
     {
         const auto s=ridePreset(Series::E956);

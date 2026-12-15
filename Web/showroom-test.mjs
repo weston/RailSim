@@ -231,6 +231,18 @@ export async function showroomTest(browser, url, engine) {
     await action('close');
     await closed();
     assert.deepEqual(await state(), initial);
+    await tap('look:E2');
+    await ready();
+    await action('roof');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 4 of 10');
+    await slider.fill('845');
+    await action('door');
+    // Car 9 only has its aft entrance. Look toward the Green Car from behind.
+    await p.waitForFunction(() => window.frameCheck.x < -230 && window.frameCheck.x > -233);
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 9 of 10');
+    await action('close');
+    await closed();
+    assert.deepEqual(await state(), initial);
     await p.locator('.rr-shelf-head select').selectOption('3');
     const scroll = () => p.locator('.rr-shelf').evaluate((s) => s.scrollTop);
     await p.setViewportSize({ width: 390, height: 844 });

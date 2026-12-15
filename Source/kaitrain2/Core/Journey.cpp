@@ -355,7 +355,7 @@ void Journey::walk(double dt,const Controls& c){
         }
         if(!train.locomotive()&&(p.x< -train.length()+.75 || (walkCar&&p.x>-.75)))cabin=.29;
         p.y=std::clamp(p.y,-cabin,through?2.1:cabin);
-        if(train.fiveAcross() && !through){
+        if((train.fiveAcross() || (yamabiko(train) && !greenCar(train,walkCar))) && !through){
             bool rear=walkCar==train.cars-1;
             double x=rear?-train.length()-p.x:p.x;
             double start=(walkCar==0 || rear?train.nose():0.)+2.18;

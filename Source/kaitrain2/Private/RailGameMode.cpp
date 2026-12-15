@@ -71,8 +71,8 @@ template<typename T> void MoveDoors(const T& Panels,const rail::Spec& S,double F
     for(int32 I=0;I<S.cars;I++)
     {
         auto Role=rail::roleOf(S,I);
-        for(int32 J=0;J<rail::doorGroups(S,Role) && Index<Panels.Num();J++)
-            Panels[Index++]->SetRelativeLocation(ToUE(rail::doorPosition(S,Fraction,J,Role)));
+        for(int32 J=0;J<rail::doorGroups(S,Role,I) && Index<Panels.Num();J++)
+            Panels[Index++]->SetRelativeLocation(ToUE(rail::doorPosition(S,Fraction,J,Role,I)));
     }
 }
 template<typename T> void MoveGear(const T& Parts,const TArray<rail::Mechanism>& Gear,double Distance)
@@ -245,7 +245,7 @@ void ARailPawn::Rebuild()
         Cars.Add(Car);
         for(int J=0;J<rail::controllerCount(S,Kind);J++)
             State->Handles.Add(RenderModel(this,Car,rail::masterHandle(S,J),Surfaces));
-        for(int J=0;J<rail::doorGroups(S,Kind);J++)
+        for(int J=0;J<rail::doorGroups(S,Kind,I);J++)
             DoorPanels.Add(RenderModel(this,Car,Panels[J],Surfaces));
         for(const auto& Piece:rail::mechanism(S,Kind))
         {
@@ -305,7 +305,7 @@ void ARailPawn::Services()
                 Parts.Bodies.Add(Car);
                 for(int J=0;J<rail::controllerCount(S,Kind);J++)
                     Parts.Handles.Add(RenderModel(this,Car,rail::masterHandle(S,J),Finish));
-                for(int J=0;J<rail::doorGroups(S,Kind);J++)
+                for(int J=0;J<rail::doorGroups(S,Kind,I);J++)
                     Parts.DoorPanels.Add(RenderModel(this,Car,Panels[J],Finish));
                 for(const auto& Piece:rail::mechanism(S,Kind))
                 {

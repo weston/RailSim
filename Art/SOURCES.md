@@ -47,6 +47,8 @@ kaitrain2 quantizes the heights, groups sea samples and estimates structure type
 
 The 10-car E2 uses the J70 number, pink band, upper lamp recess and divided windscreen from [this view of J70](https://commons.wikimedia.org/wiki/File:Series-E2-1000-J70.jpg). [JR East](https://www.jreast.co.jp/train/shinkan/e2.html) describes the 10-car sets and their 275 km/h service speed. The [J70 formation history](https://2nd-train.net/formations/data/id/7467/) includes its use on Yamabiko.
 
+The J70 equipment plates follow the same formation list. The [E2 seating plan](https://news.expnews.net/blog-entry-188.html), [JR East guide](https://www.jreast.co.jp/shinkansen_traininfo/pdf/pamphlet_e2.pdf), [saloon photographs](https://sonicrailgarden.sakura.ne.jp/seat_e2hayate.html), [window comparison](https://railway-catalog.com/01/0101e2.html) and [J set formation table](https://en.wikipedia.org/wiki/E2_Series_Shinkansen#E2-1000_series_10-car_%22J%22_sets) inform the wide and single windows, 19 entrances per side, 814 seats and roof collectors. The game keeps equal-length cars with a shorter row pitch in the rear cab car. The Green Car sign is original lettering. No graphic or seat diagram from those sources ships with the game.
+
 The E4 uses the later livery in [this photograph of P20](https://commons.wikimedia.org/wiki/File:Series-E4-P20.jpg). [P17 in Tokyo](https://commons.wikimedia.org/wiki/File:Series_E4_P17_in_Tokyo_Station_02.jpg) and [E444-12 at Kumagaya](https://commons.wikimedia.org/wiki/File:E444-12_Kumagaya_20210918.JPG) show the raised shoulders, visor and lower access grilles. These photographs served as visual references. The models, markings and shop pictures are original to kaitrain2.
 
 ## 700 family

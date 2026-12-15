@@ -236,6 +236,7 @@ export function displayTrack(canvas, core, index, entry, route) {
         width: car.width,
         entries: car.entries,
         singleDoors: car.singleDoors,
+        aftOnly: car.aftOnly,
         upperWindows: car.upperWindows,
       });
       stock.contact(shell, body);
@@ -422,7 +423,7 @@ export function displayTrack(canvas, core, index, entry, route) {
       const doors = gates.map((d) => d - i * (body + 0.55));
       const center = doors.reduce((a, b) => (Math.abs(a - x) <= Math.abs(b - x) ? a : b));
       // Look through either end toward the saloon and the deck stairs.
-      const aftDoor = !!cars[i].singleDoors && center === doors[1];
+      const aftDoor = !!cars[i].singleDoors && (cars[i].aftOnly || center === doors[1]);
       const reverse = (i === cars.length - 1) !== aftDoor;
       return { center, reverse };
     }

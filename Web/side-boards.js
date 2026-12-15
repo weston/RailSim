@@ -24,6 +24,18 @@ const services = {
   E2: ['やまびこ', 'YAMABIKO', '#385faa'],
 };
 const local = ['普 通', 'LOCAL', '#318954'];
+const j70 = [
+  'E223-1020',
+  'E226-1120',
+  'E225-1020',
+  'E226-1220',
+  'E225-1420',
+  'E226-1320',
+  'E225-1120',
+  'E226-1420',
+  'E215-1020',
+  'E224-1120',
+];
 const express = {
   GSE: ['ロマンスカー', 'GSE', '#b3321f'],
   VSE: ['ロマンスカー', 'VSE', '#bc5126'],
@@ -41,6 +53,7 @@ const express = {
 };
 
 function atlas(code, destination, cars) {
+  const yamabiko = code === 'E2' && cars === j70.length;
   const paper = ['0', '100', '200', '300', '103', '201', '205', 'KiHa40'].includes(code);
   const c = document.createElement('canvas');
   c.width = 1024;
@@ -90,9 +103,18 @@ function atlas(code, destination, cars) {
     g.fillStyle = brass ? '#e9c582' : '#cad1d2';
     g.fillRect(x, y, 120, 120);
     g.fillStyle = paper ? '#f9f4e3' : express[code] ? accent : services[code] ? '#163960' : '#253038';
+    if (yamabiko && i === 8) g.fillStyle = '#08663d';
     g.fillRect(x + 4, y + 4, 112, 112);
     g.fillStyle = paper ? '#101c2b' : brass ? '#fff0be' : '#ffffff';
     line(i + 1, x + 60, y + 64, 103, 98);
+  }
+  // The remaining area after the tenth number has room for a class sign.
+  if (yamabiko) {
+    g.fillStyle = '#08663d';
+    g.fillRect(274, 318, 362, 96);
+    g.fillStyle = '#fff';
+    line('グリーン車', 455, 348, 49, 339);
+    line('GREEN CAR', 455, 392, 32, 334);
   }
   // Small painted equipment identity below the window line.
   for (let i = 0; i < cars; i++) {
@@ -102,7 +124,8 @@ function atlas(code, destination, cars) {
     g.fillRect(x + 1, y + 1, 126, 38);
     g.fillStyle = '#e0e3db';
     const t4 = code === '923' && cars === 7;
-    line(t4 ? 'T4' : code + '-' + String(i + 1).padStart(2, '0'), x + 64, y + 21, 26, 116);
+    const number = t4 ? 'T4' : yamabiko ? j70[i] : code + '-' + String(i + 1).padStart(2, '0');
+    line(number, x + 64, y + 21, 26, 116);
   }
   const map = new T.CanvasTexture(c);
   map.colorSpace = T.SRGBColorSpace;
@@ -123,7 +146,7 @@ export function carriageSigns(parent, coaches, code, destination, disposables) {
   for (const [i, coach] of coaches.entries()) {
     const start = points.length;
     const rear = i === coaches.length - 1;
-    const sign = rear ? -1 : 1;
+    const sign = rear || coach.aftOnly ? -1 : 1;
     const gates = coach.entries ?? coach.singleDoors;
     const first = gates[0];
     function mark(x, z, w, h, [u, v, s, t]) {
@@ -163,6 +186,8 @@ export function carriageSigns(parent, coaches, code, destination, disposables) {
         } else {
           mark(x + inward * 2.874, z, 1.204, express[code] ? 0.186 : 0.213, board);
           mark(x + inward * 2.109, z, 0.183, 0.183, tile(i));
+          if (code === 'E2' && coach.aftOnly)
+            mark(x + inward * 2.874, 2.762, 0.776, 0.206, [274, 318, 362, 96]);
         }
       }
     }

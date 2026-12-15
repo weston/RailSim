@@ -361,6 +361,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
         length,
         entries: car.entries,
         singleDoors: car.singleDoors,
+        aftOnly: car.aftOnly,
         upperWindows: car.upperWindows,
       });
       nodes.push(body);
