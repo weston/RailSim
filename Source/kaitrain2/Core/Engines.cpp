@@ -7,7 +7,7 @@ double radiusRodLength(double pin,double radius){
     return std::hypot(valveCenter-pivot.x,radius+valveHeight+leverHigh-(pivot.z-rockerPin+diePin));
 }
 }
-std::vector<Mechanism> mechanism(const Spec& s,Car role){
+std::vector<Mechanism> mechanism(const Spec& s,Car role,int car){
     std::vector<Mechanism> list;
     const bool wagon=s.freight() && role!=Car::Lead && !(s.series==Series::M250 && role==Car::Tail);
     const bool plain=wagon || s.steam() || s.series==Series::JNR103 || s.series==Series::KiHa40 || s.series==Series::DD51;
@@ -23,7 +23,8 @@ std::vector<Mechanism> mechanism(const Spec& s,Car role){
         const double r=role==Car::Tail?front:.43;
         axle(x[2],r);axle(x[3],r);
     }else if(role!=Car::Lead || !s.locomotive() || s.series==Series::M250){
-        for(double x:axles(s,role))axle(x,s.kintetsu()?.44:.43);
+        const double r=s.eastI() && role==Car::Coach && car==2?.41:s.kintetsu()?.44:.43;
+        for(double x:axles(s,role))axle(x,r);
     }else if(s.steam()){
         auto g=steamLayout(s.series);
         for(int i=0;i<g.pilot;i++)axle(g.pilotX(i),g.pilotRadius);

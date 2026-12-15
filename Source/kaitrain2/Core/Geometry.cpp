@@ -126,6 +126,7 @@ PBR material(Surface id,const Spec& spec) {
             case Series::JNR201:result.rgb=0xf2591b;break;
             case Series::E8:result.rgb=0x302180;result.metal=.37;result.rough=.207;break;
             case Series::E3:result.rgb=0x33207b;result.metal=.37;result.rough=.207;break;
+            case Series::E926:result.rgb=0xda0b34;result.metal=.16;result.rough=.209;break;
             case Series::DD51:result.rgb=0xcd3c22;break;
             case Series::EF210:result.rgb=0x1259aa;break;
             case Series::M250:result.rgb=0x0c9dde;break;

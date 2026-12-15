@@ -22,6 +22,7 @@
 #include "Hinotori.h"
 #include "Narita.h"
 #include "Skyliner.h"
+#include "EastI.h"
 #include <algorithm>
 namespace rail {
 // A continuous panel with radiused seal and an actual glazed aperture.
@@ -69,6 +70,7 @@ Livery scheme(Series id){
         case Series::Bullet300:case Series::Bullet700:case Series::Bullet800:return {Paint,Paint,Paint,Stripe,Paint};
         case Series::MaxE1:return {Paint,Body,Body,Stripe,Body};
         case Series::E956:return {Paint,Paint,Paint,Stripe,Paint};
+        case Series::E926:return {Body,Body,Body,Paint,Body};
         case Series::E8:case Series::E3:return {Paint,Body,Body,Body,Body};
         case Series::E2:return {Body,Body,Paint,Stripe,Paint};
         case Series::JNR103:case Series::JNR201:return {Alloy,Paint,Paint,Paint,Paint};
@@ -642,7 +644,8 @@ void cabBulkhead(Model& m,const Spec& spec,bool rear){
     m.box(finish,{lining,0,3.413},{depth,3.145,.031});
     for(int k:{-1,1}){
         const double y=k*1.035;
-        m.box(finish,{lining,k*1.553,2.345},{depth,.022,2.148});
+        if(!spec.eastI() || rear)m.box(finish,{lining,k*1.553,2.345},{depth,.022,2.148});
+        else m.box(finish,{x+.063,k*1.553,2.345},{.126,.022,2.148});
         m.box(finish,{x,y,2.345},{.066,1.112,2.15});
         m.box(Linen,{x-.039,y,2.345},{.012,1.111,2.15});
         m.box(Iron,{x,k*.479,2.218},{.081,.044,1.893});
@@ -1604,7 +1607,7 @@ Model buildCar(Spec spec,Car role,CarBuild options){
                 skirtPanels(m,spec,k,L>0.);
             if(!spec.conventional()){
                 bulletFairings(m,spec,split?deckStart(L):L,split,k,length);
-                if(L>0)cabHatch(m,spec,k);
+                if(L>0 && !spec.eastI())cabHatch(m,spec,k);
             }
             auto panel=[&](double a,double b,bool glazed,bool entry=false){
                 if(spec.commuter() && entry){
@@ -1673,11 +1676,14 @@ Model buildCar(Spec spec,Car role,CarBuild options){
                     }else m.box(spec.series==Series::Sunrise?Paint:Body,{c,k*1.624,3.32+(h-3.68)/2},{width,.052,h-3.68});
                 }
             }else{
-                if(!observation && !rowByCar(spec) && !citySet(spec) && !spec.osakaLoop()){
+                if(!observation && !rowByCar(spec) && !citySet(spec) && !spec.osakaLoop() && !spec.eastI()){
                     panel(L,L+.97,false);
                     panel(L+.97,L+2.23,false,true);
                 }
-                if(spec.osakaLoop()){
+                if(spec.eastI()){
+                    const int car=role==Car::Lead?0:role==Car::Tail?5:carIndex;
+                    easti::laboratory(m,spec,car,k,seats,doors);
+                }else if(spec.osakaLoop()){
                     loopWall(m,spec,role,carIndex,k,seats,doors);
                 }else if(rowByCar(spec)){
                     const int car=role==Car::Lead?0:role==Car::Tail?spec.cars-1:carIndex;

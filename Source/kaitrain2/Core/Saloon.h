@@ -13,6 +13,8 @@ inline constexpr double rearLanding=2.1,rearDoorWidth=1.24;
 inline constexpr double cabPartition=.783;
 // W9 still has the two extra rows later taken out for the car 8 desk.
 inline double cabLining(const Spec& s,bool rear){
+    // Car 1 of S51 boards through the cab, ahead of the partition.
+    if(s.eastI() && !rear)return 1.081;
     return s.nozomi500() && rear?.124:cabPartition;
 }
 // The 4600 trailer has to line up with platform gates for the shorter
@@ -347,6 +349,9 @@ struct Model;
 void deckFloors(Model&,const Spec&,double height,double nose);
 void entryTrim(Model&,const Spec&,double a,double b,int side);
 inline int bulletSeats(const Spec& s){
+    // East i is a work train. The game lets guests ride in the green
+    // desk chairs and the crew lounge on all six cars.
+    if(s.eastI())return 6+8+12+4+12+4;
     if(rowByCar(s)){
         int total=0;
         for(int i=0;i<s.cars;i++)

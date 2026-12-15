@@ -28,6 +28,7 @@ static void checkMesh(const Model& m){
 #include "HinotoriTests.h"
 #include "NaritaTests.h"
 #include "SkylinerTests.h"
+#include "EastITests.h"
 #include "CompanyTests.h"
 #include "SceneryTests.h"
 static void checkShortRides(){
@@ -49,6 +50,7 @@ static void checkShortRides(){
             else if(s.hinotori())assert(estimate(s).capacity==327);
             else if(s.narita())assert(estimate(s).capacity==290);
             else if(s.skyliner())assert(estimate(s).capacity==398);
+            else if(s.eastI())assert(estimate(s).capacity==46);
             else assert(estimate(s).capacity>estimate(batch).capacity);
             auto last=carriage(0,s.cars-1,s).point({-s.length(),0,0});
             assert(std::abs(last.x+s.trainLength())<.001);
@@ -552,7 +554,7 @@ static void checkInstruments(){
             assert((center*(1./dial)-nominal).norm()<.0001);
         }
     }
-    assert(modern==18);
+    assert(modern==19);
     Model card;
     card.decal(Crown,{0,0,1},{0,0,0},{0,1,0},{0,1,1},0,0,1,1);
     auto& pts=card.meshes.at(Crown).vertices;
@@ -1091,6 +1093,7 @@ int main(){
     checkHinotori();
     checkNarita();
     checkSkyliner();
+    checkS51();
     checkInstruments();
     checkCabSightlines();
     checkCorridor();

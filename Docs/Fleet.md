@@ -13,6 +13,7 @@ In the default browser game, **Train shop** lets you compare speeds, buy a train
 After your first round trip, open **Train shop**. Tap **3D** on a card, or **View in 3D** on its larger photo. This works on trains you haven't bought. Closing the viewer returns you to the same page in the shop.
 
 * Drag to turn, pinch or scroll to zoom, and double-tap to reset the zoom. A keyboard also works with the arrow keys, +, − and 0.
+* On **E926 East i**, try **Inspect**. Tap the monitor or the three colored camera keys to [look under the train](#switch-inspection-cameras).
 * **Front**, **Side** and **Back** jump to different angles. Drag the slider to see each car. Try the last car of Seven Stars at night.
 * Compare the **E3** and **E8** Tsubasa. Tap the moon, then **Back**. On the E3 look for two red lights in the middle of the nose. The E8 has a row of six above the driver.
 * Tap **Roof** from the front or back to find the nearest pantograph. Slide along the roof, then tap **Roof** again to centre the view on the equipment. **Side** keeps you on the same car.
@@ -391,6 +392,18 @@ The lamps at each end react to the light along the route. Here are two angles on
 |---|---|
 | ![700 Series in daylight with the tunnel behind it](Captures/Fleet/700-sun.jpg) | ![Two red markers on the tail of the train in the tunnel](Captures/Fleet/700-tunnel.jpg) |
 
+### Switch inspection cameras
+
+Open **Train shop → E926 East i → 3D → Inspect**. You’re sitting at the measuring desk in car 3. Tap the picture, slide the bar or press one of the three keys below the screen. Turn around to see where the crew sit. Try the same cameras with the lights out.
+
+| 1 · Wheels | 2 · Roof | 3 · Rails |
+| --- | --- | --- |
+| [![Small wheels of the measuring car](Captures/Fleet/East-i-wheels.jpg)](Captures/Fleet/East-i-wheels.jpg) | [![The contact strip over car 4](Captures/Fleet/East-i-roof.jpg)](Captures/Fleet/East-i-roof.jpg) | [![View at rail level below the car](Captures/Fleet/East-i-rails.jpg)](Captures/Fleet/East-i-rails.jpg) |
+
+The screen shows the actual train on the inspection stand. Press **Outside → Roof** and slide between cars 2, 4 and 6. Look for a folded arm, an arm with measuring equipment and a regular raised arm.
+
+[JR East’s S51](../Art/SOURCES.md#e926-east-i) is a work train. The game lets you buy it, drive it and take up to 46 guests along. The extra seats, cameras and sliding access hatch in car 3 are play features.
+
 ### Two ends of the ALFA-X
 
 | Car 1 · Low headlamps and a 16 m nose | Car 10 · High tail lights and a 22 m nose |
@@ -484,7 +497,7 @@ The train shop and collection show how many cars each Shinkansen has. Short and 
 | 10 | [E5](https://www.jreast.co.jp/train/shinkan/e5.html), [H5](#find-the-snowflakes), E2, 200, [E956 ALFA-X](#two-ends-of-the-alfa-x) |
 | 8 | [500 Kodama](https://www.jr-odekake.net/railroad/train/500/), E4 Max |
 | 7 | [E6](https://www.jreast.co.jp/train/shinkan/e6.html), E3, E8, [923 Doctor Yellow](https://www.jr-odekake.net/navi/the_last_run/project-t5/) |
-| 6 | 800, [N700S-8000 Kamome](#six-cars-to-nagasaki) |
+| 6 | 800, [N700S-8000 Kamome](#six-cars-to-nagasaki), [E926 East i](#switch-inspection-cameras) |
 
 Each car follows the rails on its own bogies. The intermediate coaches share geometry and have individual wheel poses, seats and riders. The assembly hall has four lifting bays. On purchase, the crane lowers up to four cars from your actual train, starting with its cab. Watch the wheels during the third shot. Steam engines keep the cylinders, pistons and connecting rods on the chassis as the boiler descends. The complete train is waiting at the station. The company game and test track keep their compact sets, platform limits and prices.
 
@@ -526,7 +539,7 @@ These are original interpretations adapted to one fictional line. The names belo
 
 ### Expanded roster
 
-The six tabs now hold 58 trains, including the existing KiHa 40 in City & local. Numbers in the first column are stable save IDs. Click a name for a rendered preview.
+The six tabs now hold 59 trains, including the existing KiHa 40 in City & local. Numbers in the first column are stable save IDs. Click a name for a rendered preview.
 
 | ID | Shinkansen | Detail |
 | ---: | --- | --- |
@@ -543,6 +556,7 @@ The six tabs now hold 58 trains, including the existing KiHa 40 in City & local.
 | 51 | [500 Series Nozomi](../Art/Fleet/500W.jpg) | W9 · 16 cars, wing-shaped collectors, three Green Cars and [folding tables](#two-generations-of-the-500-series) | [W9 references](../Art/SOURCES.md#500-series-nozomi) |
 | 52 | [H5 Hayabusa](../Art/Fleet/H5.jpg) | H1 · Lavender stripe, snowflake blinds, [three northern carpets](#find-the-snowflakes) and two working pantographs | [H1 references](../Art/SOURCES.md#h5-hayabusa) |
 | 53 | [N700S-8000 Kamome](../Art/Fleet/Kamome.jpg) | Y1 · Red skirt, black canopy, four fabrics and [folding armrest tables](#six-cars-to-nagasaki) |
+| 58 | [E926 East i](../Art/Fleet/E926.jpg) | S51 · Red and white inspection train with [three working camera keys](#switch-inspection-cameras) |
 
 Try the **300 Series** and the **E1 Max** on the same route. Compare the [300's low wedge](https://kanorail.com/TEC/300kei.htm) at 270 km/h with the [earlier of the two E1 paint schemes](https://www.uraken.net/rail/alltrain/uratetsu-e1.html) at 240 km/h. In **3D**, choose **Door** on either Max. You can see the twin stairways even behind the cab. The game uses a common four-across layout for both decks. The [real E1](https://sonicrailgarden.sakura.ne.jp/seat_e1.html) included several different seating arrangements.
 

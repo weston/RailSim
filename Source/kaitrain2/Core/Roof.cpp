@@ -7,6 +7,7 @@
 #include "Shima.h"
 #include "Hinotori.h"
 #include "Skyliner.h"
+#include "EastI.h"
 #include "Kintetsu.h"
 #include "PS208.h"
 
@@ -24,6 +25,7 @@ bool collectorOn(const Spec& s,int i){
     // Type 22 at the Tokyo end carried its own PS200 diamond.
     if(firstHikari(s) || s.skyliner())return i%2==1;
     if(s.seto() || s.narita())return i==2 || i==4;
+    if(s.eastI())return i==1 || i==3 || i==5;
     if(s.gse())return i==1 || i==3 || i==5;
     if(s.lse())return lse::collector(i);
     if(s.vse())return i==2 || i==7;
@@ -434,6 +436,17 @@ void cityCollectors(Model& m,const Spec& s,int car,bool coach){
     if(coach && standbyArm(s,car))singleArm(m,{-3.411,0,s.roof()+.016},-1,true);
 }
 void roofEquipment(Model& m,const Spec& s,Car role,double h,bool collector,Model* separate,int car){
+    if(s.eastI()){
+        car=role==Car::Tail?5:role==Car::Lead?0:car;
+        easti::roof(m,s,car);
+        if(collector && collectorOn(s,car)){
+            Model& arm=separate?*separate:m;
+            const double x=easti::shoe(car);
+            singleArm(arm,{x,0,h+.017},car==5?1:-1,car==1);
+            if(car==3)easti::instrument(arm,x);
+        }
+        return;
+    }
     if(s.lse()){
         lse::roof(m,car);
         if(collector && lse::collector(car))

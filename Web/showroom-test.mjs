@@ -73,7 +73,7 @@ export async function showroomTest(browser, url, engine) {
     await tap('unlimited');
     await tap('close');
     await tap('trains');
-    assert.equal(await p.locator('.rr-peek').count(), 58);
+    assert.equal(await p.locator('.rr-peek').count(), 59);
     for (const width of [320, 390, 768, 1024]) {
       await p.setViewportSize({ width, height: 700 });
       const good = await p
@@ -128,6 +128,7 @@ export async function showroomTest(browser, url, engine) {
             loungeSeats: [],
             bags: [],
             flavors: [],
+            channels: [],
             signs: [],
             lockers: new Set(),
             lids: 0,
@@ -149,6 +150,15 @@ export async function showroomTest(browser, url, engine) {
               };
               if (o.name.startsWith('Drink key ')) window.frameCheck.flavors.push(location);
               else window.frameCheck.can = location;
+            }
+            if (o.visible && (o.name.startsWith('Camera key ') || o.name === 'Survey screen')) {
+              const point = o.position.clone().project(camera);
+              const { left, top, width, height } = renderer.domElement.getBoundingClientRect();
+              const spot = { x: left + ((1 + point.x) * width) / 2, y: top + ((1 - point.y) * height) / 2 };
+              if (o.name === 'Survey screen') {
+                window.frameCheck.monitor = spot;
+                window.frameCheck.feed = o.material.map.isRenderTargetTexture;
+              } else window.frameCheck.channels.push(spot);
             }
             if (o.visible && o.name.startsWith('Airport suitcase ')) {
               const point = o.position.clone();
@@ -896,6 +906,34 @@ export async function showroomTest(browser, url, engine) {
     assert.match(await p.locator('.rr-caption span').textContent(), /Premium.*8/);
     await action('close');
     await closed();
+    await p.setViewportSize({ width: 390, height: 844 });
+    await tap('look:E926');
+    await ready();
+    await action('tour');
+    await p.waitForFunction(() => window.frameCheck.feed && window.frameCheck.channels.length === 3);
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Wheels · Car 3');
+    await action('room');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Roof · Car 3');
+    for (const [i, label, size] of [
+      [2, 'Rails', [390, 844]],
+      [0, 'Wheels', [568, 320]],
+      [1, 'Roof', [320, 568]],
+    ]) {
+      await fits(...size);
+      const spot = (await sample()).channels[i];
+      await p.touchscreen.tap(spot.x, spot.y);
+      assert.equal(await slider.getAttribute('aria-valuetext'), label + ' · Car 3');
+    }
+    const monitor = (await sample()).monitor;
+    await p.touchscreen.tap(monitor.x, monitor.y);
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Rails · Car 3');
+    await slider.fill('0');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Wheels · Car 3');
+    await action('tour');
+    await p.waitForFunction(() => !window.frameCheck.feed && !window.frameCheck.channels.length);
+    await action('close');
+    await closed();
+    assert.deepEqual(await state(), initial);
     await p.setViewportSize({ width: 390, height: 844 });
     await tap('look:AE');
     await ready();

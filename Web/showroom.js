@@ -94,7 +94,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
               : tour.doorTest
                 ? action('bell', 'Open doors', 'doors', 'Open doors')
                 : tour.rooms
-                  ? action('room', 'Next room', 'right', 'Next room')
+                  ? action('room', tour.next ?? 'Next room', 'right', tour.next ?? 'Next room')
                   : '';
       frame.insertAdjacentHTML(
         'beforeend',
@@ -814,9 +814,16 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
     };
     canvas.addEventListener('pointerdown', lens.start);
     function release(event) {
-      if (!lens.release(event) || selection !== 'tour' || aisle.item === undefined) return;
+      if (!lens.release(event) || selection !== 'tour' || (aisle.item === undefined && !tour.desk)) return;
       const index = stage.itemAt(event.clientX, event.clientY);
       if (index === undefined) return;
+      if (tour.desk) {
+        if (index < 0) return actionFor('room');
+        cursor.value = (index * 1000) / (tour.count - 1);
+        updateTour();
+        invalidate();
+        return;
+      }
       cursor.value = (index * 1000) / (aisle.count - 1);
       updateTour();
       actionFor(seats.id);

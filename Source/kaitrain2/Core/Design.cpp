@@ -101,6 +101,7 @@ Proposal LocalDesigner::interpret(std::string_view prompt,Spec s) const {
     const std::pair<std::string_view,Series> aliases[]={
         {"nankai 50000",Series::Rapit},{"rapi t",Series::Rapit},{"rapit",Series::Rapit},
         {"odakyu 7000",Series::LSE},{"lse",Series::LSE},
+        {"east i",Series::E926},{"e926",Series::E926},
         {"odakyu 50000",Series::VSE},{"vse",Series::VSE},{"odakyu 70000",Series::GSE},{"gse",Series::GSE},
         {"kintetsu 50000",Series::Shimakaze},{"shimakaze",Series::Shimakaze},{"hinotori",Series::Hinotori},
         {"80000",Series::Hinotori},{"spacia x",Series::Spacia},{"spacia",Series::Spacia},
@@ -174,6 +175,8 @@ Proposal LocalDesigner::interpret(std::string_view prompt,Spec s) const {
             else if(next=="m"||next=="meter"||next=="meters"){if(n>14) return miss;s.noseCm=n*100;hit=true;}
             continue;
         }
+        // The inspection train's name is one letter away from "fast".
+        if(s.series==Series::E926 && word=="east" && next=="i")continue;
         int label=predict(word);
         if(label<0) continue;
         hit=true;

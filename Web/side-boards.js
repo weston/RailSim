@@ -11,6 +11,7 @@ const services = {
   Kamome: ['かもめ', 'KAMOME', '#b21d2d'],
   E5: ['はやぶさ', 'HAYABUSA', '#00ad95'],
   H5: ['はやぶさ', 'HAYABUSA', '#7854b2'],
+  E926: ['検測', 'EAST i', '#bc1637'],
   E956: ['試験', 'ALFA-X', '#087e76'],
   E6: ['こまち', 'KOMACHI', '#e34454'],
   E7: ['かがやき', 'KAGAYAKI', '#5090dd'],
@@ -595,7 +596,11 @@ export function carriageSigns(parent, coaches, code, destination, disposables, o
       for (const [j, x] of gates.entries()) {
         const inward = j === 0 ? -sign : sign;
         const z = deck ? 3.624 : express[code] ? 3.358 : 3.316;
-        if (code === 'E956' && rear) {
+        if (code === 'E926' && coaches.length === 6) {
+          const shift = !i || rear ? -1 : 1;
+          mark(x + shift * 2.731, 3.263, 0.882, 0.159, board);
+          mark(x + shift * 2.117, 3.263, 0.17, 0.17, tile(i));
+        } else if (code === 'E956' && rear) {
           // The 22 m trial nose leaves a single window behind the door.
           mark(x - inward * 1.124, 3.342, 0.834, 0.158, board);
           mark(x + inward * 2.184, z, 0.183, 0.183, tile(i));
@@ -640,12 +645,14 @@ export function carriageSigns(parent, coaches, code, destination, disposables, o
                   : deck
                     ? first
                     : first - sign * (city ? 1.143 : 2.31);
-    mark(xPlate, sleeper ? 1.442 : deck ? 1.149 : 1.338, width * 0.00358, 0.121, [
-      (i % 8) * 128 + 64 - width / 2,
-      432 + 40 * Math.floor(i / 8) + 1,
-      width,
-      38,
-    ]);
+    // S51 has engraved formation numbers in the car's own wall.
+    if (code !== 'E926' || coaches.length !== 6)
+      mark(xPlate, sleeper ? 1.442 : deck ? 1.149 : 1.338, width * 0.00358, 0.121, [
+        (i % 8) * 128 + 64 - width / 2,
+        432 + 40 * Math.floor(i / 8) + 1,
+        width,
+        38,
+      ]);
     if (shonan && city) for (const x of gates) mark(x, 3.239, 0.691, 0.198, [658, 314, 360, 103], 0);
     if (monitors && !deck)
       for (const x of gates) {

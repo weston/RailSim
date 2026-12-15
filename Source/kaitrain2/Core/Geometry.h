@@ -85,6 +85,7 @@ inline double shellHeight(const Spec& s,Car role,int car=1){
     return grandHikariSet(s)?4.49:std::max(4.35,s.roof());
 }
 inline int doorGroups(const Spec& s,Car role,int car=1){
+    if(s.eastI())return 1;
     if(s.narita())return role==Car::Tail?1:2;
     if(s.seto() || s.fittedExpress())return 1;
     if(rowByCar(s))return aftOnly(s,car) || foreOnly(s,car)?1:2;
@@ -108,6 +109,12 @@ inline double localEntry(const Spec& s,Car role,int i,int car=1){
 }
 // Door centres in the finished car, after turning the last cab around.
 inline double entryCenter(const Spec& s,Car role,int i,int car=1){
+    if(s.eastI()){
+        // Use the crew hatch on car 1 and the full equipment hatch on 3.
+        if(role==Car::Lead)return s.door();
+        if(role==Car::Tail)return -1.547;
+        return car==2?-13.24:car==1?-18.335:-18.625;
+    }
     if(s.skyliner()){
         if(role==Car::Lead)return s.door();
         return car==3?-2.07:car==4?-4.327:-1.016;
@@ -338,6 +345,10 @@ inline V doorPosition(const Spec& s,double fraction,int group=0,Car role=Car::Le
     // body. The control trailer opens toward its saloon too.
     double lift=std::min(1.,t/.156),v=std::max(0.,(t-.156)/.844);
     double direction=(role==Car::Tail)!=(group==1)?1.:-1.;
+    if(s.eastI()){
+        const double slide=role==Car::Lead?-.854:role==Car::Tail?-.948:car==2?1.326:.948;
+        return {slide*v*v*(3.-2.*v),.12*lift*lift*(3.-2.*lift),0};
+    }
     if(s.vse()){
         const double slide=role!=Car::Coach?.969:(car==2 || car==7)?1.207:1.078;
         return {direction*slide*v*v*(3.-2.*v),.113*lift*lift*(3.-2.*lift),0};

@@ -13,6 +13,7 @@ import { rollingStock } from './finish.js';
 import { arrivalLights, hinotoriTour } from './hinotori.js';
 import { instrumentPanel } from './panel.js';
 import { panoramaTour, accessLadders } from './observation-lounge.js';
+import { inspectionDesk, surveyCamera } from './east-i.js';
 import { drinksMachine, skylinerTour } from './skyliner.js';
 import { naritaTour, suitcaseService } from './narita.js';
 import { islandTour, trayService } from './shimakaze.js';
@@ -113,6 +114,7 @@ function wheelHatch(shell, inset, trash) {
 // A loop train can be inspected in any car. At the far end turn
 // around to keep the cab partition ahead of the viewer.
 function interiorTour(cars, body, code, head) {
+  if (code === 'E926' && cars.length === 6) return inspectionDesk(cars);
   if (cars[3]?.vending) return skylinerTour(cars);
   if (cars[0].luggage) return naritaTour(cars);
   if (code === 'K80000' && cars.length === 8) return hinotoriTour(cars);
@@ -500,7 +502,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
     const tour = interiorTour(cars, body, entry.code, head);
     const dessert = tour?.cafe && tour.rooms ? trayService(scene, trash) : null;
     const activity = tour?.choices;
-    let machine;
+    let machine, inspector;
     const ceiling =
       tour &&
       (tour.icon === 'dining' || tour.motion || tour.rooms
@@ -549,7 +551,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
     const arrival = series === 'K80000' && cars.length === 8 ? arrivalLights() : null;
     const lookout = !!(tour?.panorama || arrival);
     const cabins =
-      tour?.rooms || tour?.special || lookout || activity
+      (tour?.rooms && !tour.desk) || tour?.special || lookout || activity
         ? cabinWindows(scene, floor, trash, invalidate, lookout, !!dessert)
         : null;
     const finish = (s, series) => {
@@ -972,7 +974,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
           azimuth -= (0.794 + 0.133 * tall) * look * (1 - aisleTurn);
         }
         if (child) azimuth += Math.PI;
-        if (lounge?.mode === 'drinks') elevation += compact * .104;
+        if (lounge?.mode === 'drinks') elevation += compact * 0.104;
         if (recess) {
           x -= recess * 0.794;
           z += recess * 0.2;
@@ -999,25 +1001,27 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
         camera.position.set(x, z, side);
         camera.lookAt(x + Math.cos(azimuth), z + Math.tan(elevation), side - Math.sin(azimuth));
         const field =
-          lounge?.mode === 'drinks'
-            ? T.MathUtils.clamp(0.826 / camera.aspect, 1.019 + 0.235 * compact, 1.421)
-            : lounge?.mode === 'bags'
-              ? T.MathUtils.clamp(0.849 / camera.aspect, 0.917 + 0.213 * compact, 1.363)
-              : lounge?.mode === 'cafe'
-                ? T.MathUtils.clamp(1.18 / camera.aspect, 0.808, 1.239)
-                : lounge?.mode === 'front'
-                  ? T.MathUtils.clamp(1.316 / camera.aspect, 0.642, 1.297)
-                  : lounge?.mode === 'ladder'
-                    ? T.MathUtils.clamp(0.961 / camera.aspect, 0.616, 1.167)
-                    : room
-                      ? T.MathUtils.clamp(1.129 / camera.aspect, 0.724 + compact * 0.193, 1.51)
-                      : doorway
-                        ? T.MathUtils.clamp(0.496 / camera.aspect, 0.68 + 0.154 * compact, 1.28)
-                        : child
-                          ? T.MathUtils.clamp(0.809 / camera.aspect, 0.545 + compact * 0.154, 1.99)
-                          : meter
-                            ? T.MathUtils.clamp(0.53 / camera.aspect, 0.294, 1.285)
-                            : T.MathUtils.clamp(1.021 / camera.aspect, 0.514, 0.938);
+          room && tour.desk
+            ? Math.max(0.745 / camera.aspect, 0.681 + 0.204 * compact)
+            : lounge?.mode === 'drinks'
+              ? T.MathUtils.clamp(0.826 / camera.aspect, 1.019 + 0.235 * compact, 1.421)
+              : lounge?.mode === 'bags'
+                ? T.MathUtils.clamp(0.849 / camera.aspect, 0.917 + 0.213 * compact, 1.363)
+                : lounge?.mode === 'cafe'
+                  ? T.MathUtils.clamp(1.18 / camera.aspect, 0.808, 1.239)
+                  : lounge?.mode === 'front'
+                    ? T.MathUtils.clamp(1.316 / camera.aspect, 0.642, 1.297)
+                    : lounge?.mode === 'ladder'
+                      ? T.MathUtils.clamp(0.961 / camera.aspect, 0.616, 1.167)
+                      : room
+                        ? T.MathUtils.clamp(1.129 / camera.aspect, 0.724 + compact * 0.193, 1.51)
+                        : doorway
+                          ? T.MathUtils.clamp(0.496 / camera.aspect, 0.68 + 0.154 * compact, 1.28)
+                          : child
+                            ? T.MathUtils.clamp(0.809 / camera.aspect, 0.545 + compact * 0.154, 1.99)
+                            : meter
+                              ? T.MathUtils.clamp(0.53 / camera.aspect, 0.294, 1.285)
+                              : T.MathUtils.clamp(1.021 / camera.aspect, 0.514, 0.938);
         camera.fov = T.MathUtils.radToDeg(2 * Math.atan((field + recess * 0.219) / zoom));
       } else if (inside) {
         // Look from a fixed seat rather than orbiting through the shell.
@@ -1083,6 +1087,8 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
         renderer.compile(scene, camera);
         firstFrame = false;
       }
+      if (room && tour.desk && !inspector) inspector = surveyCamera(scene, trash, tour.desk);
+      inspector?.frame(renderer, room, dark);
       renderer.render(scene, camera);
     }
     // Position the two touch targets over the actual grips. Their pivots
@@ -1155,7 +1161,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
       tour,
       itemAt(clientX, clientY) {
         const box = canvas.getBoundingClientRect();
-        return machine?.pick(camera, {
+        return (machine ?? inspector)?.pick(camera, {
           x: (2 * (clientX - box.left)) / box.width - 1,
           y: 1 - (2 * (clientY - box.top)) / box.height,
         });

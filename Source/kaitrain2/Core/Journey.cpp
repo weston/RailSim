@@ -360,7 +360,7 @@ void Journey::walk(double dt,const Controls& c){
         if(!walkCar && !train.conventional() && !train.maxSeries() && !through){
             // Guide a walking player into the opening behind the driver's
             // seat without narrowing the platform entrance or the desk.
-            const double away=std::abs(p.x+train.nose()+cabPartition);
+            const double away=std::abs(p.x+train.nose()+cabLining(train,false));
             cabin=std::min(cabin,.294+std::max(0.,away-.124)*2.77);
         }
         if(!train.locomotive()&&(p.x< -train.length(walkCar)+.75 || (walkCar&&p.x>-.75)))cabin=.29;

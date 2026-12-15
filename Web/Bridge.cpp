@@ -398,13 +398,17 @@ val world(std::string kind,int a,int b) {
 // local matrices in assembly order, including animated steam linkages.
 struct Assembly {
     // Several different interiors can share the same running gear.
-    std::array<std::vector<Mechanism>,3> gear;
+    std::array<std::vector<Mechanism>,4> gear;
+    auto& runningGear(const Spec& s,int car){
+        // East i's TR8012 has its own axle radius and rolling phase.
+        return gear[s.eastI() && car==2?3:int(roleOf(s,car))];
+    }
     std::array<Seating,3> seats;
     bool steer=false;
     std::map<int,Seating> cabins;
     Seating& places(const Spec& s,int car){
         const auto role=roleOf(s,car);
-        if(s.seto() || s.fittedExpress())return cabins[car];
+        if(s.seto() || s.fittedExpress() || s.eastI())return cabins[car];
         if(s.takasaki())return cabins[takasakiShell(car)];
         if(suburbanGreen(s,car) || chuoToilet(s,car) || loopCarFour(s,car))return cabins[car];
         if(shonanBoxes(s,car) && role==Car::Coach)return cabins[1];
@@ -561,7 +565,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             cars.set(i,copy);
             continue;
         }
-        const bool unique=folding || s.fittedExpress() || s.seto() || loopCarFour(s,i) || dedicated || offsetTrailer(s,i) || suburbanGreen(s,i) || chuoToilet(s,i);
+        const bool unique=folding || s.eastI() || s.fittedExpress() || s.seto() || loopCarFour(s,i) || dedicated || offsetTrailer(s,i) || suburbanGreen(s,i) || chuoToilet(s,i);
         if(dedicated && specials.contains(cabinKey(s,i))){
             cars.set(i,specials.at(cabinKey(s,i)));
             continue;
@@ -579,8 +583,8 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             }else cars.set(i,coach);
             continue;
         }
-        auto& gear=train.gear[int(role)];
-        gear=mechanism(s,role);
+        auto& gear=train.runningGear(s,i);
+        gear=mechanism(s,role,i);
         auto moving=val::array();
         int index=0;
         for (auto& part:gear){
@@ -602,7 +606,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         const bool suite=granClass(s,i) && !factory;
         const bool fitted=folding || s.fittedExpress() || deckSeats || s.tsubame() || s.mini() || s.set500() || s.supreme() || s.kamome() ||
                           (s.hayabusa() && !granClass(s,i));
-        const bool chairs=!shop && !s.seto() && !s.commuter() && !hasDecks(s,role,i) && !granClass(s,i) && !fitted;
+        const bool chairs=!shop && !s.eastI() && !s.seto() && !s.commuter() && !hasDecks(s,role,i) && !granClass(s,i) && !fitted;
         // Only lift the skirt for the front bogie in the inspection view.
         const bool splitTrucks=factory || (shop && !train.steer && !i && s.bogieInset()>3.2 && !s.steam());
         Model trucks,arm,cover;
@@ -612,11 +616,11 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         Doors doors;
         FoldingDoors leaves;
         Model sash;
-        auto body=buildCar(s,role,{.animatedWiper=!shop,.seats=shop&&!suite&&!fitted?nullptr:&seats,
+        auto body=buildCar(s,role,{.animatedWiper=!shop,.seats=shop&&!suite&&!fitted&&!s.eastI()?nullptr:&seats,
                                     .separateChairs=chairs||suite||fitted,
                                     .trucks=splitTrucks?&trucks:nullptr,.collector=!operate && (sharedCoach || collector),
                                     .oneWay=oneWay,.doors=&doors,.movingHandle=true,
-                                    .pantograph=sharedCoach || ((firstHikari(s) || ls01(s) || s.seto() || s.fittedExpress()) && collector)?&arm:nullptr,
+                                    .pantograph=sharedCoach || ((firstHikari(s) || ls01(s) || s.seto() || s.fittedExpress() || s.eastI()) && collector)?&arm:nullptr,
                                     .carIndex=i,.separatePanels=true,.animateJunior=shop,
                                     .cylinderCover=shop && s.steam() && !i?&cover:nullptr,
                                     .folds=folding || s.lse()?&leaves:nullptr,.sash=shop && folding?&sash:nullptr,
@@ -697,7 +701,8 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             if(shop)item.set("rooms",sunriseStops(s,i));
             if(i==0 || i==6)item.set("aftOnly",true);
         }
-        if(factory || s.osakaLoop() || s.seto())item.set("span",s.length(i));
+        if(s.eastI())item.set("offset",s.carOffset(i));
+        if(factory || s.osakaLoop() || s.seto() || s.eastI())item.set("span",s.length(i));
         if(factory){
             auto wheels=val::array();
             int n=0;
@@ -1100,7 +1105,7 @@ val assemble(int slot) {
 void movingFrames(Assembly& train,const Spec& s,int i,const Motion& run,bool oneWay,bool shop,
                   Frame parent={},const Corridor* line=nullptr,bool reverse=false){
     const auto role=roleOf(s,i);
-    const auto& gear=train.gear[int(role)];
+    const auto& gear=train.runningGear(s,i);
     if(train.steer){
         // Carry one frame per truck and rotate the two axles in that
         // frame. The shared truck belongs to the previous car only.

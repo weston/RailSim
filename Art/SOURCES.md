@@ -25,7 +25,7 @@ All rail vehicles, buildings, track and landscape geometry are original procedur
 
 The original Aobane test sign and Midori Line signs for Aobane and Hinode use macOS system text drawing. Run Scripts/Sign.swift with Swift on macOS, passing Aobane, Midori or Hinode as the first argument to regenerate that PNG. No font files are bundled.
 
-`Art/Fleet` contains 51 original WebGL game captures. [Model reference photographs](../Docs/Fleet.md) were used for visual comparison only. No reference photographs, operator logos or third-party train models are distributed.
+`Art/Fleet` contains an original WebGL game capture for each train. [Model reference photographs](../Docs/Fleet.md) were used for visual comparison only. No reference photographs, operator logos or third-party train models are distributed.
 
 The E956 uses original geometry informed by [JR East’s ALFA-X design](https://www.jreast.co.jp/press/2018/20181003.pdf) and [coach photographs](https://trafficnews.jp/photo/133875). Both end views in the [fleet guide](../Docs/Fleet.md#two-ends-of-the-alfa-x) are in-game renders.
 
@@ -42,6 +42,12 @@ The offline survey grid in Web/elevation.js was derived from [Terrain Tiles on A
 Mapzen. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration. Global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey.
 
 kaitrain2 quantizes the heights, groups sea samples and estimates structure types for gameplay. Mapzen and the source agencies have no role in those estimates.
+
+## E926 East i
+
+[JR East’s inspection train overview](https://media.jreast.co.jp/articles/1653) and [comparison with the E927](https://www.jreast.co.jp/press/2025/20251007_ho02.pdf) describe the red and white E926 and its measurement duties. The [S51 technical summary and formation photographs](https://ja.wikipedia.org/wiki/新幹線E926形電車) informed the mini-Shinkansen proportions, three pantographs, roof equipment, different window patterns, green chairs, 820 mm wheels on car 3 and 860 mm wheels on the five motor cars. The game uses 128 m over six bodies and five gaps, 2.945 m width and 275 km/h.
+
+Original geometry, lettering, lamps and instrument fittings. The game approximates the window locations and contact heads, models a single collector configuration and lets guests board car 1 through its crew hatch. The 46 crew seats, three-key camera desk and door animation on the equipment opening in car 3 are imaginative adaptations. All three feeds use the game's own rendered geometry. No photographs or video feeds are included.
 
 ## Keisei AE Skyliner
 
