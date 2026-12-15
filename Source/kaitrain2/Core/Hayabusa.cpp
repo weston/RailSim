@@ -142,12 +142,13 @@ Model hayabusaSeat(bool green){
     return m;
 }
 
-void hayabusaSaloon(Model& m,const RowPlan& p,int car,Seating* seats,bool draw){
+void hayabusaSaloon(Model& m,const Spec& s,const RowPlan& p,int car,Seating* seats,bool draw){
     const double front=-p.start+.056,back=-p.back()-.056;
     const double x=(front+back)*.5,span=front-back;
     for(int k:{-1,1})cornice(m,p,x,span,k);
     m.box(Linen,{x,0,3.379},{span,1.891,.043});
-    if(p.green)m.box(CabSlate,{x,0,1.277},{span,3.154,.012});
+    if(s.series==Series::H5)m.box(p.green?DriftIceCarpet:SnowflakeCarpet,{x,0,1.277},{span,3.154,.012});
+    else if(p.green)m.box(CabSlate,{x,0,1.277},{span,3.154,.012});
     bulkhead(m,front,1,p.green);
     bulkhead(m,back,-1,p.green);
     const auto seat=draw?hayabusaSeat(p.green):Model{};

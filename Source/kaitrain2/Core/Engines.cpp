@@ -177,15 +177,18 @@ void coal(Model& m,double x,double span,double z){
     }
 }
 }
-Model buildSteam(const Spec& s,bool movingHandle){
+Model buildSteam(const Spec& s,bool movingHandle,Model* chassis){
     Model m;
+    // Leave the frame-mounted cylinders and guide bars with the rods
+    // when the works crane lifts the boiler and cab.
+    Model& frame=chassis?*chassis:m;
     auto g=steamLayout(s.series);
     double L=s.nose(),length=s.length(),r=g.barrel,h=2.425+r*.25,w=s.halfWidth();
     bool tank=s.series==Series::C11;
     double end=tank?L+3.14:L+2.65;
-    m.box(Iron,{-(end+.41)*.5,0,1.095},{end-.41,1.29,.457});
-    m.box(Paint,{-.551,0,1.058},{.484,2.64,.386});
-    coupler(m,-length-.281);
+    frame.box(Iron,{-(end+.41)*.5,0,1.095},{end-.41,1.29,.457});
+    frame.box(Paint,{-.551,0,1.058},{.484,2.64,.386});
+    coupler(frame,-length-.281);
     steamBoiler(m,s);
     for(int k:{-1,1}){
         double y=w*k;
@@ -194,14 +197,14 @@ Model buildSteam(const Spec& s,bool movingHandle){
         m.tube(Iron,{-1.35,k*(r+.077),h+.147},{-L,k*(r+.077),h+.147},.03);
         for(double x=1.57;x<L;x+=.66)m.tube(Silver,{-x,k*r,h+.147},{-x,k*(r+.11),h+.147},.018,7);
         for(int j=0;j<3;j++)m.tube(j==2?Stripe:Iron,{-2.17,k*(r+.051),1.95+j*.097},{-L,k*(r+.051),1.95+j*.097},.036);
-        for(double x:{-.584,-1.491})m.tube(Alloy,{x,k*1.186,1.161},{x,k*1.186,2.136},.031);
-        m.tube(Silver,{-.584,k*1.186,2.136},{-1.491,k*1.186,2.136},.025);
-        lamp(m,{-.517,k*.913,1.342},.082,true);
-        m.tube(Paint,{-1.476,k*1.184,g.radius},{-2.649,k*1.184,g.radius},.347,28);
+        for(double x:{-.584,-1.491})frame.tube(Alloy,{x,k*1.186,1.161},{x,k*1.186,2.136},.031);
+        frame.tube(Silver,{-.584,k*1.186,2.136},{-1.491,k*1.186,2.136},.025);
+        lamp(frame,{-.517,k*.913,1.342},.082,true);
+        frame.tube(Paint,{-1.476,k*1.184,g.radius},{-2.649,k*1.184,g.radius},.347,28);
         for(double dx:{1.502,1.677,2.449,2.61})
-            m.tube(Iron,{-dx,k*1.184,g.radius},{-dx-.051,k*1.184,g.radius},.365,28);
-        for(double z:{g.radius+.146,g.radius-.146})m.box(Iron,{-3.24,k*1.17,z},{1.4,.12,.072});
-        m.tube(Iron,{-1.376,k*1.147,g.radius+.409},{-2.647,k*1.147,g.radius+.409},.175,18);
+            frame.tube(Iron,{-dx,k*1.184,g.radius},{-dx-.051,k*1.184,g.radius},.365,28);
+        for(double z:{g.radius+.146,g.radius-.146})frame.box(Iron,{-3.24,k*1.17,z},{1.4,.12,.072});
+        frame.tube(Iron,{-1.376,k*1.147,g.radius+.409},{-2.647,k*1.147,g.radius+.409},.175,18);
         if(tank){
             m.box(Paint,{-L*.691,k*.92,2.228},{L*.577,.827,1.133});
             for(double z:{1.751,2.744})m.tube(Alloy,{-L,k*1.339,z},{-L*.404,k*1.339,z},.021);
@@ -236,8 +239,8 @@ Model buildSteam(const Spec& s,bool movingHandle){
         for(double x=.12;x<span;x+=.224)m.tube(Alloy,{-start-x,k*1.318,1.252},{-start-x,k*1.341,1.252},.018,6);
     }
     if(tank)coal(m,mid,span,2.718);
-    steamDetails(m,s);
-    steamCab(m,s);
+    steamDetails(m,s,frame);
+    steamCab(m,s,frame);
     backplate(m,s);
     if(!movingHandle)m.mount(regulator(),regulatorPose(s,Motion{}));
     return m;

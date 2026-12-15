@@ -4,7 +4,7 @@ import { trackwork } from './trackwork.js';
 import { highlands, horizon } from './horizon.js';
 import { rollingStock } from './finish.js';
 import { isSeatFinish, seatFinish } from './tsubame.js';
-import { weave, chairRows } from './mini-cars.js';
+import { weave, chairRows, hokkaidoCarpet } from './mini-cars.js';
 import { rainGlass, installWiper } from './rain.js';
 import { commuterSigns } from './commuter.js';
 import { carriageSigns } from './side-boards.js';
@@ -339,6 +339,12 @@ export async function createScene(canvas, core, catalog, progress, initial) {
     const palette = core.surfaces(slot);
     const materials = palette.map((s, i) => {
       const woven = s.name.endsWith('Weave');
+      if (entry.code === 'H5' && s.name !== 'Carpet' && s.name.endsWith('Carpet')) {
+        const mat = hokkaidoCarpet(s);
+        tunnelLight.apply(mat);
+        local.push(mat);
+        return mat;
+      }
       if (woven || (entry.code === '800' && isSeatFinish(s.name))) {
         const mat = woven ? weave(s, entry.code) : seatFinish(s);
         tunnelLight.apply(mat);
@@ -349,7 +355,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       if (shonan && s.name === 'Paint') s.rgb = 0xf2771d;
       if (
         (s.name === 'Carmine' && ['100', '0', 'E7'].includes(entry.code)) ||
-        (entry.code === 'E5' && ['Timber', 'Plaster', 'Carmine'].includes(s.name))
+        (['E5', 'H5'].includes(entry.code) && ['Timber', 'Plaster', 'Carmine'].includes(s.name))
       ) {
         const mat = base[i].clone();
         mat.color.setHex(s.rgb);
@@ -360,7 +366,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       }
       if (['Linen', 'Carpet'].includes(s.name)) {
         const mat = stock.saloon(base[i], entry.code, length);
-        if (entry.code === 'E5') mat.color.setHex(s.rgb);
+        if (entry.code === 'E5' || entry.code === 'H5') mat.color.setHex(s.rgb);
         local.push(mat);
         return mat;
       }
@@ -407,6 +413,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
         chairs: car.chairs,
         width: car.width,
         length: car.span ?? length,
+        wheels: car.wheels,
         entries: car.entries,
         singleDoors: car.singleDoors,
         aftOnly: car.aftOnly,
@@ -677,7 +684,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
     });
     if (s.shift?.factory) {
       plant ??= trainworks(core, root, model, base, scene, sun);
-      plant.start(s.shift, catalog.models[s.design.series], trains[0]);
+      plant.start(s.shift, trains[0]);
     }
   }
 

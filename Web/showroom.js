@@ -71,7 +71,9 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
               : '';
       frame.insertAdjacentHTML(
         'beforeend',
-        `<div class="rr-tours">${action('tour', tour.title, tour.icon, tour.title)}${jump}</div>`,
+        `<div class="rr-tours">${action('tour', tour.title, tour.icon, tour.title)}${jump}${
+          tour.rollers ? action('blinds', 'Lower blinds', 'shade', '<span>Blinds</span>') : ''
+        }</div>`,
       );
     }
     let aisle;
@@ -92,6 +94,8 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       open = false,
       moved = false,
       motion = 0,
+      lowered = false,
+      roller = 0,
       door = 0,
       speed = Math.round(model.speed * 0.5),
       metres = 0.629,
@@ -127,6 +131,8 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       door += Math.max(-step, Math.min(step, target - door));
       const shift = reduce.matches || !seats ? 1 : dt / seats.duration;
       motion += Math.max(-shift, Math.min(shift, Number(moved) - motion));
+      const drop = reduce.matches ? 1 : dt / 0.97;
+      roller += Math.max(-drop, Math.min(drop, Number(lowered) - roller));
       const change = reduce.matches ? 1 : dt / 1.28;
       lift += Math.max(-change, Math.min(change, Number(swapped) - lift));
       const zoom = lens.scale(3, dt);
@@ -136,6 +142,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         zoom,
         distance: metres,
         motion,
+        roller,
         lift,
         door,
         dark,
@@ -162,6 +169,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         spinning ||
         door !== target ||
         motion !== Number(moved) ||
+        roller !== Number(lowered) ||
         lift !== Number(swapped) ||
         zoom !== lens.target
       )
@@ -196,7 +204,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         return [center, 2.075, reverse ? Math.PI - 1.124 : 1.124, 0.032, 8.39, 7.54];
       }
       if (selection === 'wheels')
-        return [steam ? -6.1 : -stage.inset, steam ? 1.337 : 0.864, -1.465, 0.054, 9.5, steam ? 10.4 : 7.69];
+        return [model.wheelFocus, steam ? 1.337 : 0.864, -1.465, 0.054, 9.5, steam ? 10.4 : 7.69];
       const back = selection === 'rear';
       const loco = steam || model.code === 'Stars' || (freight && model.code !== 'M250');
       const reach = back ? stage.rearNose : nose;
@@ -249,6 +257,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       );
       if (tour) {
         const b = command('tour');
+        if (tour.rollers) command('blinds').hidden = !touring;
         b.innerHTML = touring || meter ? icon('orbit') + 'Outside' : icon(tour.icon) + tour.title;
         b.setAttribute('aria-label', touring || meter ? 'Outside' : tour.title);
         if (seats) {
@@ -387,6 +396,11 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       } else if (id === 'partner' && arm) {
         view.x = stage.carCenter(partner.car);
         preset('roof');
+      } else if (id === 'blinds') {
+        lowered = !lowered;
+        const b = command('blinds');
+        b.setAttribute('aria-pressed', lowered);
+        b.setAttribute('aria-label', lowered ? 'Raise blinds' : 'Lower blinds');
       } else if (id === seats?.id) {
         if (seats.shortcut && (selection !== 'tour' || !aisle.hasMotion)) {
           if (!tour.path(stage.carAt(view.x)).hasMotion) view.x = stage.carCenter(seats.target);

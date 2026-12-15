@@ -119,10 +119,11 @@ std::array<Frame,4> reclinerFrames(double fraction){
         rotate(slide+V{.191,0,-.115+.018*t},.026+.574*t)};
 }
 
-void granSaloon(Model& m,const RowPlan& layout,Seating* seats,bool drawSeats,bool hayabusa){
+void granSaloon(Model& m,const Spec& s,const RowPlan& layout,Seating* seats,bool drawSeats){
+    const bool hayabusa=s.hayabusa(),north=s.series==Series::H5;
     const double front=-layout.start+.764,back=-layout.back()-.111;
     const double middle=(front+back)/2,span=front-back;
-    m.box(Carmine,{middle,0,1.274},{span,3.169,.012});
+    m.box(north?StraitCarpet:Carmine,{middle,0,1.274},{span,3.169,.012});
     m.box(Linen,{middle,0,3.334},{span,2.209,.035});
     for(int k:{-1,1}){
         double x=k==1?front:back;
@@ -171,7 +172,7 @@ void granSaloon(Model& m,const RowPlan& layout,Seating* seats,bool drawSeats,boo
         for(double d:{-1.,1.}){
             m.box(Timber,{middle,d*.68,3.292},{span,.176,.049});
             m.box(Light,{middle,d*.579,3.295},{span,.034,.027});
-            m.box(CherryWood,{middle,.361+d*.361,1.289},{span,.016,.008});
+            if(!north)m.box(CherryWood,{middle,.361+d*.361,1.289},{span,.016,.008});
         }
     }
     const auto pieces=drawSeats?buildRecliner(hayabusa):Recliner{};

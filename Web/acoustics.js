@@ -37,6 +37,7 @@ export function perspective(s, cam, p, models) {
   }
 
   const model = models[s.design.series];
+  const lead = s.shift?.delivery ? model.rideBody : (model.length + 0.55) / model.cars - 0.55;
   const length = ((model.length + 0.55) * s.design.cars) / model.cars - 0.55;
   const inside = s.onboard && s.view <= 2;
   const kph = s.speed;
@@ -57,13 +58,7 @@ export function perspective(s, cam, p, models) {
   const weight = model.freight || s.design.steam ? 1.25 : model.family === 0 ? 0.58 : 1;
   const doorway = source(-s.design.nose / 100 - 1.6, 1.55);
   const tools = s.shift?.filming
-    ? machineMix(
-        s.shift,
-        source((-length * 0.685) / model.cars, -1.74),
-        source((-length * 0.39) / model.cars, -1.42),
-        source(38),
-        hall,
-      )
+    ? machineMix(s.shift, source(-lead * 0.685, -1.74), source(-lead * 0.39, -1.42), source(38), hall)
     : null;
 
   // Dispatch supplies the trains actually in sight, including their direction

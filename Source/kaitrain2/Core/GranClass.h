@@ -7,5 +7,5 @@ namespace rail {
 using Recliner=std::array<Model,4>;
 Recliner buildRecliner(bool hayabusa=false);
 std::array<Frame,4> reclinerFrames(double fraction);
-void granSaloon(Model& m,const RowPlan&,Seating*,bool drawSeats,bool hayabusa=false);
+void granSaloon(Model& m,const Spec&,const RowPlan&,Seating*,bool drawSeats);
 }

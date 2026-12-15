@@ -86,7 +86,9 @@ PBR material(Surface id,const Spec& spec) {
         {"GoldWeave",0xbb8527,.01,.83},{"RiverWeave",0x316761,.01,.781},
         {"SafflowerWeave",0xf76b21,.01,.83},{"CocoaWeave",0x715649,.013,.832},
         {"LilacWeave",0x756381,.013,.858},{"IndigoWeave",0x3a3e5b,.016,.815},
-        {"IvoryWeave",0xada085,.015,.839},{"SandWeave",0x988063,.012,.916}
+        {"IvoryWeave",0xada085,.015,.839},{"SandWeave",0x988063,.012,.916},
+        {"SnowflakeCarpet",0x514c53,.01,.875},{"DriftIceCarpet",0x464454,.01,.891},
+        {"StraitCarpet",0x302565,.01,.884}
     };
     static_assert(sizeof(table)/sizeof(PBR)==Count);
     PBR result=table[id];
@@ -98,7 +100,7 @@ PBR material(Surface id,const Spec& spec) {
             case Series::MaxE1:result.rgb=0x8eaabd;result.metal=.42;break;
             case Series::E956:result.rgb=0xb7c9d4;result.metal=.77;result.rough=.222;break;
             case Series::Bullet300:result.rgb=0xf8f8f4;result.metal=.29;break;
-            case Series::E5:result.rgb=0x00988c;result.metal=.382;result.rough=.198;break;
+            case Series::H5: case Series::E5:result.rgb=0x00988c;result.metal=.382;result.rough=.198;break;
             case Series::E6:result.rgb=0xc91137;result.metal=.266;result.rough=.214;break;
             case Series::Doctor:result.rgb=0xffde04;result.metal=.346;result.rough=.226;break;
             case Series::E7:result.rgb=0x164bb0;result.metal=.321;result.rough=.212;break;
@@ -131,7 +133,7 @@ PBR material(Surface id,const Spec& spec) {
             default:break;
         }
     }
-    if(id==Paint && spec.series==Series::E5){
+    if(id==Paint && spec.bodySeries()==Series::E5){
         if(spec.paint==Finish::Ruby)result.rgb=0xb61a37;
         if(spec.paint==Finish::Gold)result.rgb=0xe7a826;
     }
@@ -139,9 +141,9 @@ PBR material(Surface id,const Spec& spec) {
     if(id==Stripe && spec.series==Series::E7){result.rgb=0xc48660;result.metal=.583;result.rough=.292;}
     if(id==Stripe && spec.series==Series::E956){result.metal=.13;result.rough=.27;}
     if(id==Body)result.rgb=spec.type().shell;
-    if(spec.series==Series::E5 && spec.paint==Finish::Jade){
+    if(spec.bodySeries()==Series::E5 && spec.paint==Finish::Jade){
         if(id==Body){result.rgb=0xe2e5ef;result.metal=.364;result.rough=.22;}
-        if(id==Stripe){result.rgb=0xd61067;result.metal=.176;result.rough=.238;}
+        if(id==Stripe){result.rgb=spec.series==Series::H5?spec.type().trim:0xd61067;result.metal=.176;result.rough=.238;}
     }
     if(id==Body && spec.series==Series::M250)result.rgb=0x134f9a;
     if(id==Body && (spec.series==Series::E233 || spec.series==Series::E235 || spec.series==Series::JR205)){
@@ -155,6 +157,11 @@ PBR material(Surface id,const Spec& spec) {
         if(id==Timber){result.rgb=0x553633;result.rough=.543;}
         if(id==CharcoalWeave)result.rgb=0x54565d;
         if(id==CocoaWeave)result.rgb=0xa88060;
+        if(spec.series==Series::H5){
+            if(id==Plaster)result.rgb=0xefe5d7;
+            if(id==CharcoalWeave)result.rgb=0x544e50;
+            if(id==Timber)result.rgb=0x422b27;
+        }
     }
     if(id==Carpet && spec.tsubame())result.rgb=0xc7b48f;
     if(id==Fabric && yamanote(spec))result.rgb=0x65a936;
@@ -175,7 +182,7 @@ PBR material(Surface id,const Spec& spec) {
         result.metal=.05;
         result.rough=.72;
     }
-    if(id==Stripe && spec.series==Series::E5 && spec.paint!=Finish::Jade)
+    if(id==Stripe && spec.bodySeries()==Series::E5 && spec.paint!=Finish::Jade)
         result.rgb=spec.paint==Finish::Blue?0x79e6f0:0xdaa94e;
     return result;
 }

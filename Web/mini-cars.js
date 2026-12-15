@@ -12,8 +12,9 @@ export function weave(s, series) {
   });
   const sun = s.name === 'SafflowerWeave';
   const green = s.name === 'RiverWeave';
-  const twill = series === 'E5' && s.name === 'CharcoalWeave';
-  const diamond = series === 'E5' && s.name === 'CocoaWeave';
+  const hayabusa = series === 'E5' || series === 'H5';
+  const twill = hayabusa && s.name === 'CharcoalWeave';
+  const diamond = hayabusa && s.name === 'CocoaWeave';
   cloth.customProgramCacheKey = () =>
     'mini/' + (sun ? 'safflower' : green ? 'river' : twill ? 'twill' : diamond ? 'diamond' : 'dots');
   cloth.onBeforeCompile = (shader) => {
@@ -97,6 +98,7 @@ const fabrics = {
 };
 
 function distantChair(series, variant, finishes) {
+  if (series === 'H5') series = 'E5';
   const s = new Sculpt();
   const tsubame = series === '800',
     old = series === 'E3';
@@ -219,27 +221,113 @@ export function chairRows(series, surfaces, build, dispose, light) {
   };
 }
 
+// Use the same six-point motif on the woven runner and translucent
+// rollers. Input is one repeat, independent of the camera or world.
+const snowflake = `
+  float crystal(vec2 p){
+    vec2 a=abs(p);
+    if(a.y>1.73205*a.x)a=abs(vec2(.5*a.x+.866025*a.y,.866025*a.x-.5*a.y));
+    if(a.y>.57735*a.x)a=abs(vec2(.5*a.x+.866025*a.y,.866025*a.x-.5*a.y));
+    float spike=max(a.y-.021,a.x-.414);
+    float twig=max(abs((a.x-.196)-a.y*.812)-.025,a.y-.124);
+    float center=abs(a.x-.103)-.019;
+    return 1.-smoothstep(-.006,.016,min(center,min(spike,twig)));
+  }
+`;
+
+export function hokkaidoCarpet(s) {
+  const kind = ['SnowflakeCarpet', 'DriftIceCarpet', 'StraitCarpet'].indexOf(s.name);
+  const m = new T.MeshStandardMaterial({
+    name: s.name,
+    color: s.rgb,
+    roughness: s.rough,
+    side: T.DoubleSide,
+  });
+  m.customProgramCacheKey = () => 'H5/carpet';
+  m.onBeforeCompile = (shader) => {
+    shader.uniforms.uCabin = { value: kind };
+    shader.vertexShader =
+      'varying vec2 vRunner;\n' +
+      shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvRunner=position.xy;');
+    shader.fragmentShader =
+      'varying vec2 vRunner;uniform float uCabin;\n' +
+      snowflake +
+      `
+      float floe(vec2 p){
+        vec3 q=fract(p.xyx*vec3(.1099,.1275,.1784));
+        q+=dot(q,q.yzx+19.87);
+        return fract((q.x+q.y)*q.z);
+      }
+    ` +
+      shader.fragmentShader.replace(
+        '#include <color_fragment>',
+        `
+      #include <color_fragment>
+      float detail=length(fwidth(vRunner));
+      float fade=1.-smoothstep(.008,.038,detail);
+      vec2 thread=vRunner*282.;
+      float yarn=(floe(floor(thread))-.5)*(1.-smoothstep(.0007,.004,detail));
+      if(uCabin<.5){
+        vec2 q=vec2(vRunner.x,vRunner.y-.25)*vec2(7.45,8.93);
+        q.x+=.5*mod(floor(q.y),2.);
+        float tint=floe(floor(q));
+        float flake=crystal(fract(q)-.5)*fade;
+        float sheen=exp(-9.*pow(abs(vRunner.y-.25),2.));
+        diffuseColor.rgb*=.776+.63*sheen+.49*yarn;
+        diffuseColor.rgb+=flake*mix(vec3(.137,.086,.039),vec3(.155,.151,.139),tint);
+      }else{
+        // Short fractured triangles in Green, longer glints in GranClass.
+        vec2 q=vRunner*(uCabin>1.5?vec2(4.43,3.58):vec2(6.21,5.38));
+        q.x+=.27*sin(q.y*2.3);
+        vec2 cell=floor(q);
+        vec2 uv=fract(q);
+        if(floe(cell)<.5)uv.x=1.-uv.x;
+        float face=floe(cell+vec2(8.1,33.6)*step(uv.x,uv.y));
+        diffuseColor.rgb*=.998+fade*(face-.5)*1.32+.428*yarn;
+        diffuseColor.rgb+=vec3(.068,.060,.125)*fade*face*face;
+      }
+    `,
+      );
+  };
+  return m;
+}
+
 // Two blinds per window row. The spring roller is fixed in the roof.
 // Scale about its lower lip as the blind winds down. A single transform
 // per car keeps the bottom rails level even during an interrupted move.
 export function windowBlinds(cars, coaches, body, code, trash) {
+  const north = code === 'H5';
+  const express = north || code === 'E5';
+  const drop = express ? 0.561 : 0.75;
   const cloth = new T.MeshStandardMaterial({ color: 0xdfd7c6, roughness: 0.83 });
   cloth.name = 'Sun blind';
+  cloth.customProgramCacheKey = () => 'roller/' + (north ? 'snow' : express ? 'plain' : 'mini');
   cloth.onBeforeCompile = (shader) => {
     shader.vertexShader =
       'varying vec2 vScreen;\n' +
       shader.vertexShader.replace(
         '#include <uv_vertex>',
-        '#include <uv_vertex>\nvScreen=vec2(uv.x,1.+position.z/.75);',
+        `#include <uv_vertex>\nvScreen=vec2(uv.x,1.+position.z/${drop});`,
       );
     shader.fragmentShader =
       'varying vec2 vScreen;\n' +
+      (north ? snowflake : '') +
       shader.fragmentShader.replace(
         '#include <color_fragment>',
         `
       #include <color_fragment>
       float mesh=1.-smoothstep(.21,.67,fwidth(vScreen.x)*116.);
       diffuseColor.rgb*=.98+mesh*.05*cos(vScreen.x*719.);
+      ${
+        north
+          ? `
+        vec2 q=vScreen*vec2(8.,7.);
+        q.x+=.5*mod(floor(q.y),2.);
+        float silk=1.-smoothstep(.044,.246,length(fwidth(q)));
+        diffuseColor.rgb*=1.-.287*silk*crystal((fract(q)-.5)*1.46);
+      `
+          : ''
+      }
       float edge=smoothstep(.021,.03,vScreen.y);
       diffuseColor.rgb*=mix(vec3(.315,.291,.222),vec3(1.),edge);
       if(vScreen.y<.063 && abs(vScreen.x-.5)<.112)diffuseColor.rgb*=.54;
@@ -247,21 +335,24 @@ export function windowBlinds(cars, coaches, body, code, trash) {
       );
   };
   const old = code === 'E3';
-  const panel = new T.BoxGeometry(old ? 0.757 : 0.711, 0.009, 0.75);
-  panel.translate(0, 0, -0.375);
+  const panel = new T.BoxGeometry(express ? 0.653 : old ? 0.757 : 0.711, 0.009, drop);
+  panel.translate(0, 0, -drop * 0.5);
   trash.add(panel);
   trash.add(cloth);
   const shades = cars.map((car, i) => {
     const mesh = new T.InstancedMesh(panel, cloth, 2 * car.rows);
     const frame = new T.Matrix4();
-    mesh.position.z = 3.01;
+    mesh.position.z = express ? 2.935 : 3.01;
     mesh.receiveShadow = true;
     mesh.castShadow = true;
     for (let j = 0; j < car.rows; j++) {
       const d = car.start + (j + 0.5) * car.pitch;
-      const x = i === cars.length - 1 ? d - body : -d;
+      const x = i === cars.length - 1 ? d - (car.span ?? body) : -d;
       for (let side = 0; side < 2; side++)
-        mesh.setMatrixAt(2 * j + side, frame.makeTranslation(x, (side ? 1 : -1) * 1.577 * car.width, 0));
+        mesh.setMatrixAt(
+          2 * j + side,
+          frame.makeTranslation(x, (side ? 1 : -1) * (express ? 1.61 : 1.577) * car.width, 0),
+        );
     }
     coaches[i].body.add(mesh);
     trash.add(mesh);

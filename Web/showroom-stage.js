@@ -3,7 +3,7 @@
 import * as T from 'three';
 import { coachBatches, fittingBatches, recliners, slidingDoors } from './coach.js';
 import { isSeatFinish, seatFinish } from './tsubame.js';
-import { weave, chairRows, windowBlinds } from './mini-cars.js';
+import { weave, chairRows, windowBlinds, hokkaidoCarpet } from './mini-cars.js';
 import { armrestTables } from './armrest-tables.js';
 import { railGeometry } from './sculpt.js';
 import { commuterSigns } from './commuter.js';
@@ -115,6 +115,7 @@ function interiorTour(cars, body, code) {
       title: through ? 'Inside' : 'GranClass',
       icon: 'coach',
       label: through ? 'Move along the Hayabusa aisle' : 'Move along the GranClass aisle',
+      rollers: through,
       unit: 'Row',
       offsets: cars.map((c) => (c.recliner ? 0.361 : c.style ? -0.25 : 0)),
       motion: {
@@ -393,6 +394,7 @@ export function displayTrack(canvas, core, index, entry, route) {
       if (series === 'E233' && s.name === 'Paint') s.rgb = 0xf2771d;
       let m;
       if (s.name.endsWith('Weave')) m = weave(s, series);
+      else if (series === 'H5' && s.name !== 'Carpet' && s.name.endsWith('Carpet')) m = hokkaidoCarpet(s);
       else if (series === '800' && isSeatFinish(s.name)) m = seatFinish(s);
       else if (s.name === 'Hearth' || s.name === 'FireDoor') m = stock.hearth(s);
       else if (
@@ -502,7 +504,8 @@ export function displayTrack(canvas, core, index, entry, route) {
         nodes.push(piece);
       }
     }
-    const blinds = tour?.motion?.id === 'shade' ? windowBlinds(cars, coaches, body, series, trash) : null;
+    const blinds =
+      tour?.rollers || tour?.motion?.id === 'shade' ? windowBlinds(cars, coaches, body, series, trash) : null;
     const trays = tour?.motion?.id === 'table' ? armrestTables(cars, coaches) : null;
     const signs = [];
     if (cars[0].sign) commuterSigns(coaches, series, destination, signs, cars[0].sign);
@@ -518,7 +521,7 @@ export function displayTrack(canvas, core, index, entry, route) {
     const cabAt = (x) => (rearCab && x <= body - length ? rearCab : cab);
     renderer.localClippingEnabled = !!hatch;
     const eyeRail = new T.Vector3();
-    let lastDistance, lastDoor, lastX, night, lastSpeed, lastRear, lastMotion, lastLift;
+    let lastDistance, lastDoor, lastX, night, lastSpeed, lastRear, lastMotion, lastLift, lastBlind;
     function draw({
       x,
       z,
@@ -536,6 +539,7 @@ export function displayTrack(canvas, core, index, entry, route) {
       touring,
       recess = 0,
       motion,
+      roller = 0,
       lift = 0,
       meter,
       speed,
@@ -581,8 +585,10 @@ export function displayTrack(canvas, core, index, entry, route) {
       const seatsMoved = lastMotion !== motion;
       lastMotion = motion;
       if (trays && seatsMoved) trays(motion);
-      if (blinds && seatsMoved) {
-        blinds(motion);
+      const shade = tour?.rollers ? roller : motion;
+      if (blinds && lastBlind !== shade) {
+        blinds(shade);
+        lastBlind = shade;
         renderer.shadowMap.needsUpdate = true;
       }
       if (turn.length && seatsMoved) {

@@ -15,7 +15,7 @@ bool collectorOn(const Spec& s,int i){
     // Type 22 at the Tokyo end carried its own PS200 diamond.
     if(firstHikari(s))return i%2==1;
     if(i==0 || i==s.cars-1)return false;
-    if((s.series==Series::E5 || s.series==Series::E956) && s.cars==10)return i==2 || i==6;
+    if((s.bodySeries()==Series::E5 || s.series==Series::E956) && s.cars==10)return i==2 || i==6;
     if(yamabiko(s))return i==3 || i==5;
     if(s.mini())return i==1 || i==(s.series==Series::E3?3:5);
     if(s.kodama())return i==1 || i==6;
@@ -256,7 +256,7 @@ void expressCollector(Model& m,const Spec& s,double roof){
         m.box(Alloy,{-13,side*.506,upper+.068},{1.78,.105,.089});
         // Aerodynamic baffles shield the base from the slipstream.
         {
-            double h=s.series==Series::E5||s.series==Series::E6||s.series==Series::E956?.78:.447;
+            double h=s.bodySeries()==Series::E5||s.series==Series::E6||s.series==Series::E956?.78:.447;
             auto top=[&](double t,double y,double v){
                 double height=h*easeIn(t/.267)*easeIn((1.-t)/.246);
                 return V{-15.52+t*6.77,side*(1.065+y-.091*v),roof-.044+(.144+height)*v};

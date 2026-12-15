@@ -2390,6 +2390,14 @@
 #rr-exhibit .rr-tours [hidden] {
   display: none;
 }
+#rr-exhibit .rr-tours [data-model='blinds'][aria-pressed=true] {
+  background:#134e50;
+  color:white;
+}
+@media(max-width:470px), (max-height:510px) {
+  #rr-exhibit .rr-tours [data-model='blinds'] span {display:none}
+  #rr-exhibit .rr-tours [data-model='blinds'] {width:44px;padding:0}
+}
 #rr-exhibit .has-arm .rr-tours:not(.rr-lift),
 #rr-exhibit .rr-studio:not(.has-arm) .rr-lift {
   display: none;

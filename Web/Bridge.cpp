@@ -40,6 +40,17 @@ int platformReach(const Spec& train){
     return 110+16*int(std::ceil((train.trainLength()-100.)/16.));
 }
 
+// Frame the main crankpin on a steam engine and the first bogie on
+// everything else, including the articulated and six-axle locomotives.
+double wheelFocus(const Spec& s) {
+    if(s.steam()){
+        const auto g=steamLayout(s.series);
+        return -g.first-g.spacing;
+    }
+    const auto gear=mechanism(s,Car::Lead);
+    return (gear[0].x+gear[1].x)*.5;
+}
+
 val catalogue() {
     auto models = val::array(), families = val::array();
     for (int i=0; i<fleetSize; ++i) {
@@ -52,7 +63,9 @@ val catalogue() {
                               {"capacity",val(e.capacity)},{"freight",val(s.freight())},
                               {"price",val(double(e.build))},{"running",val(double(e.running()))},
                               {"length",val(s.trainLength())},
-                              {"ridePlatform",val(platformReach(ride))},{"rideLength",val(ride.trainLength())},
+                              {"wheelFocus",val(wheelFocus(s))},
+                              {"ridePlatform",val(platformReach(ride))},{"rideBody",val(ride.length())},
+                              {"rideLength",val(ride.trainLength())},
                               {"rideCars",val(ride.cars)},{"rideCapacity",val(estimate(ride).capacity)},
                               {"mass",val(p.tonnes*s.cars+8)},
                               {"accel",val(p.forceKN*s.cars/(p.tonnes*s.cars+8)-.016)},
@@ -428,7 +441,18 @@ struct Assembly {
 };
 std::array<Assembly,maxServices+1> assemblies;
 
-enum class Stage { Shuttle, Outing, Factory, Shop };
+enum class Stage { Shuttle, Outing, Factory, Shop, Delivery };
+Stage stageFor(const Corridor* line){
+    if(!line)return Stage::Shuttle;
+    if(!line->provingGround)return Stage::Outing;
+    return line->outing?Stage::Delivery:Stage::Factory;
+}
+// Four lifting cells fit in the assembly hall. Keep the full ride
+// specification for the first batch so these are the actual lead car
+// and trailers, never a second driving end in place of car 3 or 4.
+int visibleCars(const Spec& s,Stage stage){
+    return stage==Stage::Delivery?std::min(4,s.cars):s.cars;
+}
 void setSeats(val& item,const Seating& seats){
     if(seats.empty())return;
     std::vector<float> layout;
@@ -450,7 +474,8 @@ val turnSeats(double fraction){
     return val(typed_memory_view(train.data.size(),train.data.data())).call<val>("slice");
 }
 val formation(const Spec& s,Assembly& train,Stage stage){
-    const bool shop=stage==Stage::Shop,oneWay=stage!=Stage::Shuttle,factory=stage==Stage::Factory;
+    const bool shop=stage==Stage::Shop,oneWay=stage!=Stage::Shuttle,factory=stage==Stage::Factory || stage==Stage::Delivery;
+    const int count=visibleCars(s,stage);
     const bool operate=shop && s.hayabusa();
     auto cars=val::array();
     const auto step=s.mini()?mesh(platformStep(),true):val::undefined();
@@ -458,7 +483,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
     Shell boxes,benches;
     std::map<int,val> specials;
     std::map<std::tuple<Part,double,WheelCentre>,val> wheelsets;
-    for (int i=0;i<s.cars;++i) {
+    for (int i=0;i<count;++i) {
         Car role=roleOf(s,i);
         const bool collector=collectorOn(s,i);
         const bool vDeck=hikariDeck(s,i);
@@ -535,8 +560,8 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         }
         if(!s.locomotive()){
             auto openings=val::array();
-            const int count=pairedDoors(s,i)?localEntries(s):doorGroups(s,role,i);
-            for(int j=0;j<count;j++)openings.set(j,entryCenter(s,role,j,i));
+            const int gates=pairedDoors(s,i)?localEntries(s):doorGroups(s,role,i);
+            for(int j=0;j<gates;j++)openings.set(j,entryCenter(s,role,j,i));
             item.set(pairedDoors(s,i)?"entries":"singleDoors",openings);
             item.set("upperWindows",hasDecks(s,role,i) || s.series==Series::Sunrise);
             if(vDeck || (role!=Car::Coach && aftOnly(s,i)))item.set("aftOnly",true);
@@ -547,6 +572,14 @@ val formation(const Spec& s,Assembly& train,Stage stage){
                 item.set("junior",object({{"x",val(eye.x-s.carOffset(i))},{"y",val(eye.y)},{"z",val(eye.z)},
                                           {"first",val(juniorFirst)}}));
             }
+        }
+        if(factory){
+            item.set("span",s.length(i));
+            auto wheels=val::array();
+            int n=0;
+            for(const auto& part:gear)if(part.kind==Part::Axle || part.kind==Part::Driver)
+                wheels.set(n++,part.x);
+            item.set("wheels",wheels);
         }
         if(i==0&&s.steam())item.set("driverRadius",steamLayout(s.series).radius);
         if(splitTrucks){
@@ -599,7 +632,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
     if(rowByCar(s)){
         // A roof collector does not change the underlying saloon.
         std::map<int,val> cabins;
-        for(int i=1;i+1<s.cars;i++){
+        for(int i=1;i<count && i+1<s.cars;i++){
             if(hikariDeck(s,i) || buffetCar(s,i))continue;
             const auto key=cabinKey(s,i);
             if(!cabins.contains(key)){
@@ -629,7 +662,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
     if(s.hayabusa()){
         const auto first=mesh(hayabusaSeat(true),true);
         const auto ordinary=mesh(hayabusaSeat(false),true);
-        for(int i=0;i<s.cars;++i){
+        for(int i=0;i<count;++i){
             auto car=cars[i];
             const auto layout=rowPlan(s,i);
             car.set("span",s.length(i));
@@ -645,7 +678,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
     }
     if(s.set500()){
         std::map<int,val> colours;
-        for(int i=0;i<s.cars;i++){
+        for(int i=0;i<count;i++){
             auto car=cars[i];
             const auto layout=rowPlan(s,i);
             car.set("span",s.length(i));
@@ -666,7 +699,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         // All five trailers share the same running gear and shell.
         // Only the leaf moves when a larger washroom shifts the door.
         std::map<double,val> groups{{gateOffset(s,1),cars[1]["parts"]}};
-        for(int i=0;i<s.cars;i++){
+        for(int i=0;i<count;i++){
             auto car=cars[i];
             const auto layout=rowPlan(s,i);
             car.set("chair",i?ordinary:green);
@@ -692,7 +725,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         }
     }
     if(s.tsubame()){
-        for(int i=0;i<s.cars;++i){
+        for(int i=0;i<count;++i){
             auto car=cars[i];
             auto layout=rowPlan(s,i);
             car.set("swivel",mesh(tsubameSeat(i,layout.pitch),true));
@@ -709,7 +742,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         // Give each car its own test panels while retaining the same
         // shell, running gear, doors and seat buffers as the shared coach.
         std::map<TrialPanel,val> panels;
-        for(int i=1;i+1<s.cars;i++){
+        for(int i=1;i<count && i+1<s.cars;i++){
             const auto key=trialPanel(s,i);
             if(!panels.contains(key))panels.emplace(key,mesh(trialPanels(s,key),true));
             auto car=val::global("Object").call<val>("assign",val::object(),cars[i]);
@@ -737,7 +770,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
 val assemble(int slot) {
     if (!validSlot(slot)) return val::array();
     const auto* line=play.game.line;
-    return formation(spec(slot),assemblies[slot],!line?Stage::Shuttle:line->provingGround?Stage::Factory:Stage::Outing);
+    return formation(spec(slot),assemblies[slot],stageFor(line));
 }
 
 void movingFrames(Assembly& train,const Spec& s,int i,const Motion& run,bool oneWay,bool shop=false){
@@ -839,7 +872,8 @@ val pose(int slot) {
     out.push_back(!play.office && play.active==slot-1?play.game.interiorCar():-1);
     out.push_back(run.position);
     out.push_back(run.speed);
-    for (int i=0;i<s.cars;++i) {
+    const int count=visibleCars(s,stageFor(play.game.line));
+    for (int i=0;i<count;++i) {
         if(other){
             const bool back=nearby[slot-1].direction<0;
             const bool paired=adjacent[slot-1]&&(corridor.openSpacing<12.||corridor.loop);
@@ -918,7 +952,9 @@ bool useRoute(val args){
     corridor=Corridor{};
     corridor.distance=km*1000.;
     corridor.cityRenderer=true;
-    corridor.outing=!args["trip"].isUndefined();
+    corridor.provingGround=!args["factory"].isUndefined()&&args["factory"].as<bool>();
+    const bool delivery=corridor.provingGround && !args["delivery"].isUndefined() && args["delivery"].as<bool>();
+    corridor.outing=!args["trip"].isUndefined() || delivery;
     // Use the same cab geometry, doors and consist as the shop. Keep
     // the ticket's speed cap, which may be below the design speed.
     const int limit=j.train.speedKmh;
@@ -926,7 +962,6 @@ bool useRoute(val args){
     j.train.speedKmh=limit;
     if(corridor.outing)corridor.platformReach=platformReach(j.train);
     corridor.shortRide=corridor.outing&&!args["short"].isUndefined()&&args["short"].as<bool>();
-    corridor.provingGround=!args["factory"].isUndefined()&&args["factory"].as<bool>();
     corridor.wetland=!args["wetland"].isUndefined()&&args["wetland"].as<bool>();
     corridor.returning=args["reverse"].as<bool>();
     corridor.boarding=j.train.door();

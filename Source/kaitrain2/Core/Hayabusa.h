@@ -3,5 +3,5 @@
 
 namespace rail {
 Model hayabusaSeat(bool green);
-void hayabusaSaloon(Model&,const RowPlan&,int car,Seating*,bool drawSeats);
+void hayabusaSaloon(Model&,const Spec&,const RowPlan&,int car,Seating*,bool drawSeats);
 }

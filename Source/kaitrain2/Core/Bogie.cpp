@@ -19,7 +19,7 @@ WheelWell wheelWell(Series id){
         case Bullet700: case Doctor: return {.618,1.958,.462};
         case Nozomi500: case Jet500: return {.486,1.882,.527};
         case Bullet800: return {.646,1.854,.509};
-        case E5: case E7: return {.413,1.943,.327};
+        case H5: case E5: case E7: return {.413,1.943,.327};
         case N700S: return {.46,1.863,.349};
         default:return {};
     }

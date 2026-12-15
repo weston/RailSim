@@ -16,7 +16,8 @@ enum Surface {
     CabTurquoise, CabGreen, CabSlate, CabBlue, CabMist, Copper, Bronze, BoilerBlack, Hearth, FireDoor,
     MossFabric, VioletFabric, RedFabric, CherryWood, PersimmonWood, CamphorWood, Safflower,
     CharcoalWeave, PlumWeave, GoldWeave, RiverWeave, SafflowerWeave, CocoaWeave,
-    LilacWeave, IndigoWeave, IvoryWeave, SandWeave, Count
+    LilacWeave, IndigoWeave, IvoryWeave, SandWeave,
+    SnowflakeCarpet, DriftIceCarpet, StraitCarpet, Count
 };
 struct PBR { const char* name; unsigned rgb; float metal,rough,alpha=1,glow=0; const char* map=""; };
 PBR material(Surface id,const Spec& spec);

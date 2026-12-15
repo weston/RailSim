@@ -73,7 +73,7 @@ export async function showroomTest(browser, url, engine) {
     await tap('unlimited');
     await tap('close');
     await tap('trains');
-    assert.equal(await p.locator('.rr-peek').count(), 52);
+    assert.equal(await p.locator('.rr-peek').count(), 53);
     for (const width of [320, 390, 768, 1024]) {
       await p.setViewportSize({ width, height: 700 });
       const good = await p
@@ -300,6 +300,10 @@ export async function showroomTest(browser, url, engine) {
     await action('tour');
     assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 1 of 6');
     await fits(320, 568);
+    await action('blinds');
+    await p.waitForFunction(() => window.frameCheck.blinds === 304);
+    await action('blinds');
+    await p.waitForFunction(() => window.frameCheck.blinds === 0);
     await action('tour');
     await slider.fill('850');
     await action('tour');
@@ -317,6 +321,20 @@ export async function showroomTest(browser, url, engine) {
     await p.waitForFunction(() => !window.frameCheck.tilted);
     await action('tour');
     assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 10 of 10');
+    await action('close');
+    await closed();
+    assert.deepEqual(await state(), initial);
+    await tap('look:H5');
+    await ready();
+    await action('recline');
+    await fits(320, 568);
+    await action('blinds');
+    await p.waitForFunction(() => window.frameCheck.blinds === 304);
+    await action('recline');
+    await p.waitForFunction(() => window.frameCheck.tilted && window.frameCheck.blinds === 304);
+    await fits(568, 320);
+    await action('blinds');
+    await p.waitForFunction(() => window.frameCheck.tilted && window.frameCheck.blinds === 0);
     await action('close');
     await closed();
     assert.deepEqual(await state(), initial);

@@ -6,6 +6,8 @@ export async function rideSpeeds(page, engine) {
   const results = await page.evaluate(async () => {
     const { Rides } = await import('./rides.js');
     const { rideTrip } = await import('./ride-trip.js');
+    const { testTrip } = await import('./production.js');
+    const { dolly } = await import('./works-motion.js');
     const { railGeometry } = await import('./sculpt.js');
     const { carriageSigns } = await import('./side-boards.js');
     const { fittingBatches, slidingDoors } = await import('./coach.js');
@@ -47,7 +49,7 @@ export async function rideSpeeds(page, engine) {
     const split = (m) => m.family !== 1 && !oneHandle.has(m.code);
     const twinEntrances = (m) =>
       m.family !== 0 ||
-      ['E1', 'E4', 'E2', 'E5', 'E7', 'N700S', '0', '100', '300', '500', '500W', '700', '800'].includes(
+      ['E1', 'E4', 'E2', 'E5', 'H5', 'E7', 'N700S', '0', '100', '300', '500', '500W', '700', '800'].includes(
         m.code,
       );
     const deck = (m, i) => m.code === '100' && i >= 6 && i <= 9;
@@ -55,7 +57,7 @@ export async function rideSpeeds(page, engine) {
     const aftOnly = (m, i) =>
       (['E3', 'E6'].includes(m.code) && (i === 0 || i === 6)) ||
       (m.code === 'E2' && i === 8) ||
-      (m.code === 'E5' && i >= 8) ||
+      (['E5', 'H5'].includes(m.code) && i >= 8) ||
       (m.code === 'E7' && i === 10) ||
       (m.code === '800' && (i === 0 || i === 5)) ||
       (m.code === '500' && (i === 0 || i === 7)) ||
@@ -249,7 +251,7 @@ export async function rideSpeeds(page, engine) {
         design = core.status().design;
       if (
         cars.length !== m.rideCars ||
-        (m.code === 'E5' && design.nose !== 1200) ||
+        (['E5', 'H5'].includes(m.code) && design.nose !== 1200) ||
         design.cars !== m.rideCars ||
         design.capacity !== m.rideCapacity ||
         run.t.load > design.capacity ||
@@ -261,7 +263,7 @@ export async function rideSpeeds(page, engine) {
       const testSet = m.code === 'E956' || m.code === '923';
       const yamabiko = m.code === 'E2';
       const kagayaki = m.code === 'E7';
-      const hayabusa = m.code === 'E5';
+      const hayabusa = ['E5', 'H5'].includes(m.code);
       const tsubame = m.code === '800';
       const mini = miniSet(m);
       const kodama = m.code === '500';
@@ -299,7 +301,7 @@ export async function rideSpeeds(page, engine) {
         const halo = stock.headlamps(body, lights, tail);
         const g = halo.geometry;
         const n = lights.length / 7;
-        if (m.code === 'E5' && (n !== (tail ? 2 : 4) || Math.abs(lights[4]) < 0.604))
+        if (['E5', 'H5'].includes(m.code) && (n !== (tail ? 2 : 4) || Math.abs(lights[4]) < 0.604))
           throw Error('Hayabusa projector count or orientation on ' + m.code);
         if ((m.code === 'E8' && n !== (tail ? 6 : 4)) || (m.code === 'E3' && n !== (tail ? 2 : 4)))
           throw Error('Wrong Tsubasa lights on ' + m.code);
@@ -541,6 +543,7 @@ export async function rideSpeeds(page, engine) {
         E8: '2,6',
         E7: '3,7',
         E5: '3,7',
+        H5: '3,7',
         E956: '3,7',
         923: '2,6',
         700: '5,12',
@@ -553,7 +556,7 @@ export async function rideSpeeds(page, engine) {
       }[m.code];
       if (expectedArms !== undefined && arms.join(',') !== expectedArms)
         throw Error('Wrong cars fitted with pantographs on ' + m.code);
-      if (m.code === 'E5') {
+      if (['E5', 'H5'].includes(m.code)) {
         if (new Set(middle.map((car) => car.body)).size !== 1 || cars[2].parts !== cars[6].parts)
           throw Error('Changing the collector should keep the shared Hayabusa coach');
         const atWire = (car) =>
@@ -815,9 +818,9 @@ export async function rideSpeeds(page, engine) {
       const next = (index + 1) % models.length;
       const display = core.showModel(next);
       const expected = models[next];
-      if (expected.code === 'E5' && (display.nose !== 12 || display.rearNose !== 12))
+      if (['E5', 'H5'].includes(expected.code) && (display.nose !== 12 || display.rearNose !== 12))
         throw Error('Both Hayabusa cabs should match the 12 m driving geometry');
-      if (expected.code === 'E5') {
+      if (['E5', 'H5'].includes(expected.code)) {
         const front = display.cars[2],
           back = display.cars[6];
         if (
@@ -1177,18 +1180,64 @@ export async function rideSpeeds(page, engine) {
         }
       }
       core.endRun();
+      const delivery = testTrip(m, index);
+      delivery.delivery = true;
+      if (!core.beginRun(index, m.speed, 0, false) || !core.useRoute(delivery))
+        throw Error('Factory refused ' + m.code);
+      const batch = core.assemble(0);
+      const track = core.pose(0).slice();
+      const build = core.status().design;
+      const wheels = batch[0].wheels;
+      const focus =
+        m.family === 1 ? wheels.includes(m.wheelFocus) : (wheels[0] + wheels[1]) / 2 === m.wheelFocus;
+      if (
+        !focus ||
+        !dolly(9, m, 1.78, true).every(Number.isFinite) ||
+        batch.length !== Math.min(4, cars.length) ||
+        batch[0].span !== m.rideBody ||
+        build.nose !== design.nose ||
+        build.cars !== m.rideCars ||
+        !track.every(Number.isFinite) ||
+        !dolly(5, m, 1.78, true).every(Number.isFinite)
+      )
+        throw Error('Wrong delivery model for ' + m.code);
+      let head = track[15],
+        at = 3;
+      for (const [i, car] of batch.entries()) {
+        const original = cars[i];
+        if (
+          !car.trucks?.length ||
+          !car.axles ||
+          !car.wheels?.length ||
+          car.wheels.some(
+            (x, j) => x >= 0 || x <= -car.span || Math.abs(track[at + 16 * (1 + j) + 12] - x) > 0.001,
+          ) ||
+          !car.span ||
+          car.parts.length !== original.parts.length ||
+          car.entries?.join() !== original.entries?.join() ||
+          car.singleDoors?.join() !== original.singleDoors?.join() ||
+          !!car.pantograph !== !!original.pantograph ||
+          Math.abs(head - track[at + 12]) > 0.001
+        )
+          throw Error('Misaligned lifting cell ' + (i + 1) + ' on ' + m.code);
+        at += 16 * (car.parts.length + 1);
+        head -= car.span + 0.55;
+      }
+      if (at !== track.length || batch.reduce((n, c) => n + 1 + c.wheels.length * 3, 0) > 96)
+        throw Error('Factory frame or contact count ' + m.code);
+      core.endRun();
       return { code: m.code, peak, limit: m.speed, resumed, seconds, paid: book.finish(run.trip) };
     });
     stock.dispose();
     return rides;
   });
-  assert.equal(results.length, 52);
+  assert.equal(results.length, 53);
   for (const r of results) {
     assert.ok(r.peak <= r.limit + 0.001 && Math.round(r.peak) === r.limit, JSON.stringify(r));
     assert.ok(r.resumed && r.paid === 100 && r.seconds < 170, JSON.stringify(r));
   }
   console.log(
     engine,
-    `all ${results.length} formations, cab clearance at nine sizes, showroom poses, speed limits, distance integration, resume and station stops passed`,
+    `all ${results.length} formations and delivery batches, cab clearance at nine sizes, showroom poses, speed limits, distance integration, resume and station stops passed`,
   );
 }
