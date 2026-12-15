@@ -37,6 +37,7 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 * On the [Nankai Rapi:t](#open-the-overhead-bins), choose **Super Seat → Open bins** and look for a suitcase with a red tag.
 * On the [285 Sunrise](#a-night-on-the-sunrise), choose **Inside → Next room** to find the bunk beds, lounge and carpet berths. Tap the moon to see the lights outside.
 * On the orange [Chuo Rapid](#turn-the-chuo-seats), tap **Green Car → Turn seats**. Can you see which rows start moving first?
+* Find the two yellow [Ginza trains](#light-up-the-ginza-line). Which one has a lamp you can switch on by tapping the wall?
 * Try the [205’s six-door car](#make-standing-room). Tap the middle seat and watch all ten benches fold.
 * On the [orange 201](#change-the-sign-and-seats), tap the service sign to roll it up. Tap the seats to see the older fabric.
 * On the [green 103](#spin-the-ceiling-fans), choose **Fans** and tap the wire guard to start or stop the blades.
@@ -73,6 +74,18 @@ Open **Train shop → D51 → 3D → Pistons**. Drag the slider to **0°** and t
 **Play** turns the wheels slowly. Pinch out to see the piston rings or pinch in until you can follow the rod all the way to the second driving axle. Turn the engine around to see why the two sides move a quarter turn apart. Tap **Wheels** to put the covers back on.
 
 The [cylinder dimensions](../Art/SOURCES.md#steam-motion) differ across the fleet. On a D51, C62 or C57 the piston travels 660 mm. The other four engines have a 610 mm stroke. The simulated mechanism uses a fixed setting for steam admission. The cutaway shows the moving steel parts and omits steam flow.
+
+### Light up the Ginza Line
+
+Choose **Train shop → City & local → Ginza Retro → 3D → Lamps**. Tap the little light beside the window or press **Side lamps**. Watch the ceiling lights fade and the gold handrails catch the light. Try **Next room** or tap the moon. **Ceiling** turns the main lights back on.
+
+| Overhead strips | Side lamps |
+|---|---|
+| ![Unlit lamp beside the priority bench](Captures/Fleet/G1140-ceiling.jpg) | ![Light on the timber and brass](Captures/Fleet/G1140-side.jpg) |
+
+Compare **1000 Ginza → 3D → Inside**. Look up for a travel poster. Try **Open doors** in the first and last cars. The doors slide apart at the nearest entrance. The sign on the platform points to your next stop.
+
+The [two sets](../Art/SOURCES.md#ginza-line-1000-series) are both 96 m long and carry up to 610 riders including standing passengers. Set 08 has 216 seats. In set 40, four open bays replace 16 seats. Its single lamp, timber trim and green benches recall the earliest cars, but both trains use modern electric equipment. The model shows the pickup shoes and steering links on the trucks. It uses the game’s standard track and boarding height and can run away from the subway. The lamp change is a special event you can replay in the shop.
 
 ### Make standing room
 
@@ -657,7 +670,7 @@ These are original interpretations adapted to one fictional line. The names belo
 
 ### Expanded roster
 
-The six tabs now hold 59 trains, including the existing KiHa 40 in City & local. Numbers in the first column are stable save IDs. Click a name for a rendered preview.
+The six tabs now hold 60 trains, including the existing KiHa 40 in City & local. Numbers in the first column are stable save IDs. Click a name for a rendered preview.
 
 | ID | Shinkansen | Detail |
 | ---: | --- | --- |
@@ -700,10 +713,11 @@ The cast numbers and fittings take cues from [preserved engines at Kyoto](https:
 | 27 | [JNR 103 Series](../Art/Fleet/103.jpg) | [Yamanote 70](#spin-the-ceiling-fans), ten cars, farewell board, split panes and working ceiling fans |
 | 28 | [JNR 201 Series](../Art/Fleet/201.jpg) | [Chūō T101](#change-the-sign-and-seats), ten cars, five rolling signs and two seat fabrics |
 | 29 | [JR 205 Series](../Art/Fleet/205.jpg) | [Yamanote 25](#make-standing-room), eleven cars, steel ribs, six doors and folding benches in car 10 |
-| 30 | [Tokyo Metro 1000 Ginza](../Art/Fleet/G1000.jpg) | Yellow three-door cars, offset escape door and twin upper lamps |
+| 30 | [Tokyo Metro 1000 Ginza](../Art/Fleet/G1000.jpg) | [Set 08](#light-up-the-ginza-line), twin headlamps, brick upholstery, three doors per side |
 | 31 | [Osaka Metro 400](../Art/Fleet/OM400.jpg) | Octagonal rim and four corner light arrays |
 | 54 | [E233-0 Chuo Rapid](../Art/Fleet/Chuo.jpg) | T1 · Twelve cars, twin LCDs, sliding double doors and [180 turning seats](#turn-the-chuo-seats) |
 | 56 | [323 Series Osaka Loop](../Art/Fleet/323.jpg) | LS01 · Three pairs of [sliding doors](#open-the-osaka-loop-doors) per side and an open layout in car 8 |
+| 59 | [Tokyo Metro Ginza Retro](../Art/Fleet/G1140.jpg) | [Set 40](#light-up-the-ginza-line), single headlight, wood interior and switchable wall lamps |
 
 Compare the [Chuo line photo collection](https://commons.wikimedia.org/wiki/Category:JNR_201_(Ch%C5%AB%C5%8D_Rapid_Line)), [Ginza Line](https://travel.watch.impress.co.jp/docs/news/1605748.html) and [Osaka 400 front](https://www.asahi.com/ajw/articles/14796357).
 

@@ -798,7 +798,7 @@ static void checkSlidingDoors(const Spec& s){
             assert(delta>.62 && delta<.67);
             if(!i || centers[0][i]-centers[0][i-1]>1.)openings++;
         }
-        assert(openings==(s.series==Series::Ginza || s.osakaLoop()?3:4));
+        assert(openings==(s.bodySeries()==Series::Ginza || s.osakaLoop()?3:4));
     }
     double last=0.;
     for(int i=0;i<=20;i++){
@@ -2028,10 +2028,10 @@ static void checkFleet(){
         "Seven Stars in Kyushu","Train Suite Shiki-shima","Twilight Express Mizukaze","EF210 Momotaro",
         "EH500 Kintaro","DD51 Diesel Locomotive","M250 Series Super Rail Cargo",
         "300 Series Nozomi","E1 Max","E956 ALFA-X","500W Nozomi","H5 Hayabusa","N700S-8000 Kamome",
-        "E233-0 Chuo Rapid","D51 498 SL Gunma","323 Series Osaka Loop","Odakyu 7000 Series Romancecar LSE","E926 East i"};
+        "E233-0 Chuo Rapid","D51 498 SL Gunma","323 Series Osaka Loop","Odakyu 7000 Series Romancecar LSE","E926 East i","Ginza Retro"};
     static_assert(sizeof(cases)/sizeof(*cases)==fleetSize);
     Studio gallery;assert(gallery.begin());
-    gallery.next(-1);assert(gallery.game.train.series==Series::E926);
+    gallery.next(-1);assert(gallery.game.train.series==Series::GinzaRetro);
     gallery.next(1);assert(gallery.game.train==Spec{});
     std::set<size_t> unique;
     std::array<int,6> families{};
@@ -2209,7 +2209,7 @@ static void checkFleet(){
         std::cout<<s.type().code<<"  "<<s.length()<<" m  design, mesh and ride passed\n";
     }
     assert(unique.size()==fleetSize);
-    assert((families==std::array<int,6>{22,8,10,11,4,4}));
+    assert((families==std::array<int,6>{22,8,11,11,4,4}));
     assert(ai.interpret("Blue C62 with two cars",{}).spec.series==Series::C62);
     for(int n:{87,100,103,200,201,205,285,300,400,500}){
         auto proposal=ai.interpret("go "+std::to_string(n)+" km/h",{});

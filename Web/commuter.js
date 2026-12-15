@@ -48,6 +48,7 @@ export function commuterSigns(coaches, series, destination, disposables, sign) {
     E233: '1525E',
     Chuo: '1325T',
     G1000: '77',
+    G1140: '71',
     OM400: '14',
     KiHa40: '452D',
     103: farewell ? '25' : '125A',
@@ -170,7 +171,9 @@ export function inspectionStop(origin, destination, code, trash) {
   root.name = 'Test platform';
   const matrix = new T.Matrix4();
   const parts = [];
-  const line = code === '323' ? 0xed5e21 : 0x87bf32;
+  const line = code === '323' ? 0xed5e21 : code === 'G1000' ? 0xef9211 : 0x87bf32;
+  // Match the platform to the narrower Ginza body.
+  if (code === 'G1000') root.position.y = -0.262;
   const block = (finish, x, y, z, w, d, h, rake = 0) => {
     matrix
       .makeRotationX(rake)
@@ -218,7 +221,14 @@ export function inspectionStop(origin, destination, code, trash) {
   });
   fitting.receiveShadow = true;
   root.add(fitting);
-  const map = new T.CanvasTexture(stationSign(document.createElement('canvas'), origin, destination));
+  const map = new T.CanvasTexture(
+    stationSign(
+      document.createElement('canvas'),
+      origin,
+      destination,
+      code === 'G1000' ? '#b35001' : undefined,
+    ),
+  );
   map.colorSpace = T.SRGBColorSpace;
   map.anisotropy = 4;
   const lit = new T.MeshBasicMaterial({ map, toneMapped: false });

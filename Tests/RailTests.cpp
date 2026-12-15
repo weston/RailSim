@@ -36,6 +36,7 @@ static void checkMesh(const Model& m){
 #include "MizukazeTests.h"
 #include "SevenStarsTests.h"
 #include "KokudenTests.h"
+#include "MetroTests.h"
 #include "CompanyTests.h"
 #include "SceneryTests.h"
 static void checkShortRides(){
@@ -50,7 +51,7 @@ static void checkShortRides(){
         auto s=ridePreset(Series(i));
         auto batch=preset(Series(i));
         if(s.conventional() && !citySet(s) && !s.takasaki() && !ls01(s) && !s.seto() &&
-           !s.fittedExpress() && !s.nanatsu() && !s.jnrLocal())assert(s==batch);
+           !s.fittedExpress() && !s.nanatsu() && !s.jnrLocal() && !s.ginzaSet())assert(s==batch);
         else {
             assert(s.cars>=6 && s.cars<=16 && s.cars>batch.cars);
             if(s.shima())assert(estimate(s).capacity==138);
@@ -413,7 +414,7 @@ static void checkInstruments(){
         // Each lower or raised instrument panel takes its needle with it.
         assert((center*(1./192.)-speedDial(spec)-V{.006,0,0}).norm()<.0001);
     }
-    for(auto type:{Series::E233,Series::E235,Series::Ginza,Series::Osaka}){
+    for(auto type:{Series::E233,Series::E235,Series::Ginza,Series::GinzaRetro,Series::Osaka}){
         auto s=ridePreset(type);
         auto handle=masterHandle(s);
         checkMesh(handle);
@@ -1113,6 +1114,7 @@ int main(){
     checkMizukaze();
     checkSevenStars();
     checkKokuden();
+    checkGinza();
     checkInstruments();
     checkCabSightlines();
     checkCorridor();

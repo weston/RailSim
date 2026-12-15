@@ -51,7 +51,7 @@ export function frameView(camera, latest, fov, width, height, left, bottom) {
     if (latest.design.steam) {
       min = bottom ? 0.55 : 0.48;
       max = Math.max(max, min);
-    } else if (code === '103' || code === '201' || code === '205') {
+    } else if (code === '103' || code === '201' || code === '205' || code === 'G1000' || code === 'G1140') {
       // The motor controller and clock sit under a deep metal hood.
       min = bottom ? 0.607 : 0.519;
       max = T.MathUtils.clamp((0.277 * height) / width, 0.617, 0.673);
@@ -363,11 +363,13 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       if (
         (s.name === 'Carmine' && ['100', '0', 'E7'].includes(entry.code)) ||
         (entry.code === 'Chuo' && s.name === 'Timber') ||
-        (['E261', 'E001', '87', 'Stars'].includes(entry.code) &&
+        (['E261', 'E001', '87', 'Stars', 'G1140'].includes(entry.code) &&
           ['CherryWood', 'CamphorWood'].includes(s.name)) ||
         (arrival && ['Seal', 'CherryWood'].includes(s.name)) ||
         (entry.code === '001' && ['Bright', 'CabSlate', 'Tactile'].includes(s.name)) ||
-        (['N100', 'E261', 'E001', '87', 'Stars'].includes(entry.code) && s.name === 'DeckLamp') ||
+        (['N100', 'E261', 'E001', '87', 'Stars', 'G1140'].includes(entry.code) && s.name === 'DeckLamp') ||
+        (['G1000', 'G1140'].includes(entry.code) &&
+          ['Shell', 'Bronze', 'CabMist', 'PersimmonWood'].includes(s.name)) ||
         (entry.code === 'K50000' && ['CabMist', 'CherryWood'].includes(s.name)) ||
         (entry.code === '323' && ['Enamel', 'Seal', 'Carmine'].includes(s.name)) ||
         (['E5', 'H5', 'N700S'].includes(entry.code) && ['Timber', 'Plaster', 'Carmine'].includes(s.name))
@@ -404,6 +406,8 @@ export async function createScene(canvas, core, catalog, progress, initial) {
             'E001',
             '87',
             'Stars',
+            'G1000',
+            'G1140',
           ].includes(entry.code)
         )
           mat.color.setHex(s.rgb);

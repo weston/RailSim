@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { starCloth } from './seven-stars-fabric.js';
 import { mizuCloth } from './mizukaze-fabric.js';
+import { brickSeats, retroVelvet } from './ginza.js';
 import { chuoCloth } from './kokuden.js';
 import { Sculpt } from './sculpt.js';
 import { swivels } from './tsubame.js';
@@ -163,6 +164,8 @@ const hakone = `
 
 // Each patterned interior supplies one shader fragment per fabric.
 const patterns = {
+  G1000: brickSeats,
+  G1140: retroVelvet,
   201: chuoCloth,
   Stars: starCloth,
   87: mizuCloth,

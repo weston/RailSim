@@ -99,9 +99,13 @@ inline int doorGroups(const Spec& s,Car role,int car=1){
     if(s.locomotive())return role==Car::Lead?1:0;
     return hasDecks(s,role,car) || rearEntry(s,role==Car::Coach?0.:s.nose())?2:1;
 }
-inline int localEntries(const Spec& s,int car=1){return s.sixDoor(car)?6:suburbanGreen(s,car)?2:s.series==Series::Ginza || s.osakaLoop()?3:4;}
+inline int localEntries(const Spec& s,int car=1){return s.sixDoor(car)?6:suburbanGreen(s,car)?2:s.bodySeries()==Series::Ginza || s.osakaLoop()?3:4;}
 // A positive distance from the cab end, before reversing the tail car.
 inline double localEntry(const Spec& s,Car role,int i,int car=1){
+    if(s.ginzaSet()){
+        const double lead=role==Car::Coach?2.93:-s.door();
+        return std::lerp(lead,s.length(role==Car::Coach?1:0)-2.93,.5*i);
+    }
     if(s.sixDoor(car))return 1.75+3.2*i;
     if(s.jnrLocal()){
         if(!i && role!=Car::Coach)return -s.door();
@@ -357,6 +361,7 @@ Model buildFixture(Fixture part);
 inline constexpr double tieSpacing=.64;
 // Distance between axle centres. Fixed and rotating parts must agree.
 inline double bogiePitch(const Spec& s,int car=0){
+    if(s.ginzaSet())return 2.;
     if(s.yate70() && s.localMotor(car))return 2.3;
     if(s.nanatsu())return 2.1;
     if(s.articulated() || s.kintetsu())return 2.2;
@@ -374,7 +379,7 @@ inline V doorPosition(const Spec& s,double fraction,int group=0,Car role=Car::Le
     if(aftOnly(s,car))group=1;
     double t=std::clamp(fraction,0.,1.);
     // These leaves run in the wall, inboard of the fixed pocket lights.
-    if(s.jnrLocal())return {(group?.669:-.669)*t*t*(3.-2.*t),0.,0.};
+    if(s.ginzaSet() || s.jnrLocal())return {(group?.669:-.669)*t*t*(3.-2.*t),0.,0.};
     if(pairedDoors(s,car)){
         // Unseat first, slide into pockets behind the body, and ease
         // to a stop. Negative travel is toward the rear of the train.

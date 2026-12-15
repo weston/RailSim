@@ -228,7 +228,7 @@ void crewDoor(Model& m,const Spec& spec,int side,V(*edgeAt)(Series,double,double
     auto point=[&](double y,double z){return edgeAt(id,y,z,0.);};
     // Short fixed side light, pillar, recessed crew door and quarter light.
     const double y=1.65*side;
-    const double a=-length+(spec.jnrLocal()?.595:.08),b=a+.86,c=b+.086;
+    const double a=-length+(spec.jnrLocal()?.595:spec.ginzaSet()?.336:.08),b=a+.86,c=b+.086;
     auto band=[&](double bottom,double top,Surface mat,Surface corner){
         const V p=point(y,bottom),q=point(y,top);
         auto plane=[&](Surface s,double x1,double x2){m.quad(s,{x1,y,bottom},{x2,y,bottom},{x2,y,top},{x1,y,top});};
@@ -247,8 +247,8 @@ void crewDoor(Model& m,const Spec& spec,int side,V(*edgeAt)(Series,double,double
         Surface mat=painted?Paint:low<1.28?Alloy:Body;
         if(id==Series::E233 && low>=1.38 && low<1.775)mat=low<1.566?Stripe:Paint;
         if(steel && low>=1.54 && low<1.84)mat=low<1.599 && !spec.yate25()?Stripe:Paint;
-        if(id==Series::Ginza && low==1.95)mat=Stripe;
-        if(!spec.jnrLocal() && (low==2.105||low==3.205))mat=Seal;
+        if(id==Series::Ginza && low==1.95 && !spec.ginzaRetro())mat=Stripe;
+        if(!spec.jnrLocal() && !spec.ginzaSet() && (low==2.105||low==3.205))mat=Seal;
         Surface corner=id==Series::E235?Paint:id==Series::E233?Shell:
             id==Series::Osaka && low>=2.105 && low<3.263?Seal:mat;
         if(spec.series==Series::Chuo && low>=1.38 && low<1.775)corner=Paint;

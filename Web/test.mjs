@@ -71,7 +71,7 @@ try {
       [...document.querySelectorAll('.card img')].every((img) => img.naturalWidth),
     );
   }
-  assert.equal(total, 59);
+  assert.equal(total, 60);
   await click('group', 1);
   await click('select', 20);
   await shot('Steam');
@@ -221,7 +221,7 @@ try {
         );
       }
       if (
-        ['103', '201', '205', 'G1000', 'OM400', 'KiHa40', 'E233', 'Chuo', 'E235', '323'].includes(model.code)
+        ['103', '201', '205', 'G1000','G1140', 'OM400', 'KiHa40', 'E233', 'Chuo', 'E235', '323'].includes(model.code)
       ) {
         const { sign, wiper, sweep } = cars[0];
         check(sign && sign.destination.width > 0.5 && sign.number.width > 0.25, 'Missing route board');

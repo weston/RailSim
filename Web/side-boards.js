@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { stationNames } from './wayfinding.js';
+import { ginzaPosters } from './ginza.js';
 import { serviceCurtain } from './headboard.js';
 
 // Services here are labels for the player's trip. The destination always
@@ -157,7 +158,8 @@ function atlas(code, destination, cars, origin, rowLabels) {
   const paper = !grand && ['0', '100', '200', '300', '103', '201', '205', 'KiHa40'].includes(code);
   const c = document.createElement('canvas');
   c.width = 1024;
-  c.height = code === 'Kamome' ? 960 : rowLabels ? 640 : 512;
+  const posters = code === 'G1000' && cars === 6;
+  c.height = posters ? 652 : code === 'Kamome' ? 960 : rowLabels ? 640 : 512;
   const g = c.getContext('2d');
   const [label, english, accent] = grand
     ? ['グランドひかり', 'GRAND HIKARI', '#bd302c']
@@ -402,6 +404,8 @@ function atlas(code, destination, cars, origin, rowLabels) {
       'モハ103-911',
       'クハ103-747',
     ],
+    G1000: ['1108', '1208', '1308', '1408', '1508', '1008'],
+    G1140: ['1140', '1240', '1340', '1440', '1540', '1040'],
     205: [
       'クハ204-25',
       'モハ204-75',
@@ -492,6 +496,7 @@ function atlas(code, destination, cars, origin, rowLabels) {
     g.fill();
     line('K  A  M  O  M  E', 766, 816, 45, 252);
   }
+  if (posters) ginzaPosters(g);
   const map = new T.CanvasTexture(c);
   map.colorSpace = T.SRGBColorSpace;
   map.anisotropy = 4;
@@ -713,6 +718,32 @@ export function carriageSigns(parent, coaches, code, destination, disposables, o
     } else if (code === 'Rapit' && coaches.length === 6) {
       mark(first - sign * 1.354, 3.282, 0.998, 0.159, board);
       mark(first + sign * 0.669, 2.487, 0.182, 0.182, tile(i));
+    } else if (['G1000', 'G1140'].includes(code) && coaches.length === 6) {
+      mark((gates[0] + gates[1]) * 0.5, 3.24, 1.013, 0.163, board);
+      for (const x of gates) mark(x - sign * 0.828, 3.02, 0.159, 0.159, tile(i));
+      if (code === 'G1000') {
+        const front = i === 0 ? 2.24 : 0,
+          back = coach.length - (rear ? 2.24 : 0);
+        for (let j = 0; j < 3; j++) {
+          const x = -front - ((j + 0.5) * (back - front)) / 3;
+          for (const dir of [-1, 1]) {
+            const n = points.length / 3;
+            for (const [a, b] of [
+              [0, 0],
+              [1, 0],
+              [1, 1],
+              [0, 1],
+            ]) {
+              points.push(x + 0.022 * dir, (a - 0.5) * dir * 1.051 * coach.width, 3.221 + 0.329 * (b - 0.5));
+              uv.push(
+                (3 + 340 * ((i + j) % 3) + 334 * a) / 1024,
+                1 - (517 + (1 - b) * 130) / map.image.height,
+              );
+            }
+            faces.push(n, n + 1, n + 2, n, n + 2, n + 3);
+          }
+        }
+      }
     } else if (yate25) {
       const mid = (gates[1] + gates[2]) * 0.5;
       mark(mid, 3.091, 0.843, 0.126, board);

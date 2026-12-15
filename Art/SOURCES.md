@@ -43,6 +43,10 @@ Mapzen. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Adminis
 
 kaitrain2 quantizes the heights, groups sea samples and estimates structure types for gameplay. Mapzen and the source agencies have no role in those estimates.
 
+## Ginza Line 1000 series
+
+The models, upholstery shaders, travel posters, platform and light transition are original work. [Tokyo Metro’s design notes](https://www.tokyometro.jp/corporate/enterprise/passenger_rail/cars/working/ginza_1000/index.html) and [equipment drawings](https://www.tokyometro.jp/corporate/enterprise/passenger_rail/cars/working/ginza_1000/pdf/specifications.pdf) informed the three doors, six-car formation and equipment layout. [The special car announcement](https://www.tokyometro.jp/news/images_h/metroNews20161117_106v2.pdf) shows the single headlight, wood tones, brass and side lighting on sets 39 and 40. [The SC101 description](https://rail.hobidas.com/library/7755/) informed the wheelbase, pickup shoes and visible steering links. Compare the [formation table and interior photographs](https://ja.wikipedia.org/wiki/東京メトロ1000系電車) for seating changes between batches. The train diagrams and photos remain with their respective owners.
+
 ## JR 205 series on the Yamanote Line
 
 [Set 25](https://raillab.jp/carset/1135) supplied the car order. The [205 technical guide](https://jrrollingstock.travel.coocan.jp/Urban/205-0~jp.html) and [six-door trailer photo register](https://www.itreni.net/jnrkeishikipage/ec/ec205/jnrec205_saha204.html) describe the 6M5T formation, window sizes, DT50 and TR235 running gear, PS21 collectors and car 10's cooling and suspension.

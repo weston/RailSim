@@ -47,7 +47,7 @@ export const stationNames = {
   Aobane: '青羽',
   Hinode: '日ノ出',
 };
-export function stationSign(canvas, city, next) {
+export function stationSign(canvas, city, next, band = '#125b51') {
   canvas.width = 1024;
   canvas.height = 288;
   const c = canvas.getContext('2d');
@@ -61,7 +61,7 @@ export function stationSign(canvas, city, next) {
   }
   c.font = stationNames[city] ? '600 52px system-ui' : '700 78px system-ui';
   c.fillText(city, 512, stationNames[city] ? 168 : 112, 924);
-  c.fillStyle = '#125b51';
+  c.fillStyle = band;
   c.fillRect(0, 186, 1024, 102);
   c.fillStyle = '#fffffd';
   c.font = '650 46px system-ui';

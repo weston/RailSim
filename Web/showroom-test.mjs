@@ -73,7 +73,7 @@ export async function showroomTest(browser, url, engine) {
     await tap('unlimited');
     await tap('close');
     await tap('trains');
-    assert.equal(await p.locator('.rr-peek').count(), 59);
+    assert.equal(await p.locator('.rr-peek').count(), 60);
     for (const width of [320, 390, 768, 1024]) {
       await p.setViewportSize({ width, height: 700 });
       const good = await p
@@ -135,6 +135,16 @@ export async function showroomTest(browser, url, engine) {
             lidsOpen: 0,
           };
           scene.traverse((o) => {
+            if (o.material?.name === 'DeckLamp') {
+              const pt = new Vector3(-13.824, 2.557, -1.091).project(camera);
+              const r = renderer.domElement.getBoundingClientRect();
+              window.frameCheck.sconce = {
+                level: o.material.emissiveIntensity,
+                x: r.left + r.width * (1 + pt.x) * 0.5,
+                y: r.top + r.height * (1 - pt.y) * 0.5,
+              };
+            }
+            if (o.material?.name === 'StripLamp') window.frameCheck.ceiling = o.material.emissiveIntensity;
             if (o.name.startsWith('Ceiling fan ')) {
               const rect = renderer.domElement.getBoundingClientRect();
               const point = new Vector3().applyMatrix4(o.matrixWorld).project(camera);
@@ -1035,6 +1045,47 @@ export async function showroomTest(browser, url, engine) {
     await action('rear');
     await action('tour');
     assert.match(await p.locator('.rr-caption span').textContent(), /Premium.*8/);
+    await action('close');
+    await closed();
+    await p.setViewportSize({ width: 390, height: 844 });
+    await tap('look:G1140');
+    await ready();
+    await action('lamps');
+    await p.waitForFunction(
+      () =>
+        window.frameCheck.x < -14.7 && window.frameCheck.sconce?.level === 0 && window.frameCheck.ceiling > 3,
+    );
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Side lamps · Car 1');
+    await fits(320, 568);
+    const bulb = (await sample()).sconce;
+    await p.touchscreen.tap(bulb.x, bulb.y);
+    await p.waitForFunction(() => window.frameCheck.sconce.level > 5 && !window.frameCheck.ceiling);
+    assert.equal(await p.locator('[data-model=lamps]').getAttribute('aria-label'), 'Ceiling');
+    await action('room');
+    await p.waitForFunction(() => window.frameCheck.x < -20 && window.frameCheck.sconce.level > 5);
+    await fits(568, 320);
+    await action('lamps');
+    await p.waitForFunction(() => window.frameCheck.sconce.level === 0 && window.frameCheck.ceiling > 3);
+    await action('lamps');
+    await action('tour');
+    await p.waitForFunction(() => window.frameCheck.sconce.level === 0 && window.frameCheck.ceiling > 3);
+    await action('close');
+    await closed();
+    await p.setViewportSize({ width: 390, height: 844 });
+    await tap('look:G1000');
+    await ready();
+    await action('tour');
+    await fits(320, 568);
+    await action('bell');
+    await p.waitForFunction(() => Math.abs(window.frameCheck.platform + 3.055) < 0.001);
+    await action('room');
+    await p.waitForFunction(() => window.frameCheck.platform === undefined);
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Priority seats · Car 1');
+    assert.equal(await p.locator('[data-model=bell]').getAttribute('aria-label'), 'Open doors');
+    await slider.fill('1000');
+    await action('bell');
+    await p.waitForFunction(() => Math.abs(window.frameCheck.platform + 96 - 3.055) < 0.001);
+    await fits(568, 320);
     await action('close');
     await closed();
     await p.setViewportSize({ width: 390, height: 844 });

@@ -9,6 +9,7 @@ import { joiningDisplay } from './morioka.js';
 import { railGeometry } from './sculpt.js';
 import { commuterSigns, inspectionStop } from './commuter.js';
 import { carriageSigns } from './side-boards.js';
+import { ginzaTour, ginzaLights } from './ginza.js';
 import { rollingStock, veneer } from './finish.js';
 import { arrivalLights, hinotoriTour } from './hinotori.js';
 import { instrumentPanel } from './panel.js';
@@ -124,6 +125,7 @@ function wheelHatch(shell, inset, trash) {
 // A loop train can be inspected in any car. At the far end turn
 // around to keep the cab partition ahead of the viewer.
 function interiorTour(cars, body, code, head) {
+  if ((code === 'G1000' || code === 'G1140') && cars.length === 6) return ginzaTour(cars, code === 'G1140');
   if (code === 'E926' && cars.length === 6) return inspectionDesk(cars);
   if (cars[3]?.vending) return skylinerTour(cars);
   if (cars.at(-1)?.balcony) return mizukazeTour(cars);
@@ -594,7 +596,10 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
     const finish = (s, series) => {
       if (s.name === 'Panel') return panel.material;
       let m;
-      if (['E261', 'E001', '87', 'Stars'].includes(series) && ['CherryWood', 'CamphorWood'].includes(s.name))
+      if (
+        ['E261', 'E001', '87', 'Stars', 'G1140'].includes(series) &&
+        ['CherryWood', 'CamphorWood'].includes(s.name)
+      )
         m = veneer(s);
       else if (arrival && s.name === 'CabMist') m = arrival.material;
       else if (series === 'E001' && s.name === 'MossFabric') m = bedLinen(s);
@@ -763,6 +768,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
     for (const item of signs) trash.add(item);
     for (const obj of nodes) obj.matrixAutoUpdate = false;
     batches.finish();
+    const relight = tour?.lamps ? ginzaLights(train, ceiling, downlight) : null;
     const hatch = cars[0].trucks || cars[0].doorPart ? wheelHatch(coaches[0].body, inset, trash) : null;
     const jacket = cars[0].jacket && shape(merge(cars[0].jacket));
     if (jacket) {
@@ -845,6 +851,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
           downlight.intensity = touring ? (dark ? 2.41 : 1.15) : 0;
         }
         scene.environmentIntensity = dark ? 0.133 : touring ? 0.603 : 0.907;
+        relight?.set(room, motion, scene);
       }
       if (windows) windows.opacity = touring ? 0.266 : 0.71;
       const rear = inside && cabAt(x) === rearCab;
@@ -1269,12 +1276,13 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
       },
       itemAt(clientX, clientY) {
         const box = canvas.getBoundingClientRect();
-        if (fans || benches || tour?.cloth || balcony || (beds && !keyboard?.live)) {
+        if (relight || fans || benches || tour?.cloth || balcony || (beds && !keyboard?.live)) {
           const ray = new T.Raycaster();
           ray.setFromCamera(
             { x: (2 * (clientX - box.left)) / box.width - 1, y: 1 - (2 * (clientY - box.top)) / box.height },
             camera,
           );
+          if (relight) return relight.hit(ray) ? 'lamps' : undefined;
           if (tour?.cloth) {
             const d = ray.ray.direction;
             const side = Math.sign(d.z);

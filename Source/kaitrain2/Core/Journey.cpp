@@ -208,7 +208,7 @@ void Journey::change(View target){
     deck=target==View::Seat && hasDecks?(deck+1)%3:0;
     view=target;assist=0;yaw=0;tilt=0;
     if(target==View::Seat){yaw=train.freight()?.786:1.31;tilt=-.025;}
-    if(target==View::Driver)tilt=train.steam()?-.172:train.suburban()||train.metro()?-.186:
+    if(target==View::Driver)tilt=train.steam()?-.172:train.bodySeries()==Series::Ginza?-.212:train.suburban()||train.metro()?-.186:
         train.series==Series::JR205?-.184:
         train.loft()?-.204:train.powerDesk() || train.expressDesk()?-.154:
         train.series==Series::KiHa40||train.series==Series::JNR103||train.series==Series::JNR201?-.157:
@@ -406,6 +406,7 @@ V driverEye(const Spec& train,bool rear,bool outing){
            train.conventional()?.56:.22,3.092+train.cabRise()};
     // Sit directly behind the left screen and the single controller.
     if(train.suburban())return {eye.x-.072,.734*train.halfWidth()/1.65,3.096};
+    if(train.ginzaSet())return {-train.nose()+.043,.728*train.halfWidth()/1.65,3.057};
     if(train.metro())return {eye.x+.094,.728*train.halfWidth()/1.65,3.103};
     // In the long commuter sets the partition is a real wall just
     // behind the driver. Keep the eye on the cab side of that wall.

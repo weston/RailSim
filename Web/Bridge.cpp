@@ -590,7 +590,13 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         auto& coach=collector?powered:plain;
         const bool sharedCoach=role==Car::Coach && !unique && s.cars>3;
         if(sharedCoach && !coach.isUndefined()){
-            if(collector && !operate && ((citySet(s) && standbyArm(s,i)) || (s.hayabusa() && i==2))){
+            if(s.ginzaSet()){
+                // The four saloons share one shell and one set of
+                // door and wheel buffers. Keep their actual car origins.
+                auto copy=val::global("Object").call<val>("assign",val::object(),coach);
+                copy.set("offset",s.carOffset(i));
+                cars.set(i,copy);
+            }else if(collector && !operate && ((citySet(s) && standbyArm(s,i)) || (s.hayabusa() && i==2))){
                 // This coach has a different arm position from the other
                 // powered cars. Keep its windows, axles and doors shared.
                 auto extra=val::global("Object").call<val>("assign",val::object(),plain);
@@ -632,7 +638,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         Doors doors;
         FoldingDoors leaves;
         Model sash;
-        auto body=buildCar(s,role,{.animatedWiper=!shop,.seats=shop&&!suite&&!fitted&&!s.eastI()&&!s.jnrLocal()?nullptr:&seats,
+        auto body=buildCar(s,role,{.animatedWiper=!shop,.seats=shop&&!suite&&!fitted&&!s.eastI()&&!s.jnrLocal()&&!s.ginzaSet()?nullptr:&seats,
                                     .separateChairs=chairs||suite||fitted,
                                     .trucks=splitTrucks?&trucks:nullptr,.collector=!operate && (sharedCoach || collector),
                                     .oneWay=oneWay,.doors=&doors,.movingHandle=true,
@@ -759,8 +765,8 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             item.set("fan",object({{"centers",centers},{"z",val(kokuden::fanHeight)},
                 {"tilt",val(kokuden::fanTilt)},{"rotor",mesh(kokuden::rotor(),true)}}));
         }
-        if(s.eastI() || s.jnrLocal())item.set("offset",s.carOffset(i));
-        if(factory || s.osakaLoop() || s.seto() || s.eastI() || s.jnrLocal())item.set("span",s.length(i));
+        if(s.eastI() || s.jnrLocal() || s.ginzaSet())item.set("offset",s.carOffset(i));
+        if(factory || s.osakaLoop() || s.seto() || s.eastI() || s.jnrLocal() || s.ginzaSet())item.set("span",s.length(i));
         if(factory){
             auto wheels=val::array();
             int n=0;

@@ -70,7 +70,7 @@ struct ShellFace {
 };
 
 void shell(Model& m,const Spec& s,ShellFace f){
-    const auto id=s.series;
+    const auto id=s.bodySeries();
     const bool old=id==JNR103,black=id==JNR201,ginza=id==Ginza,diesel=id==KiHa40;
     const bool steel=id==JR205,oct=id==Osaka;
     const double edge=oct?1.313:diesel?1.405:ginza?1.362:1.453;
@@ -91,7 +91,7 @@ void shell(Model& m,const Spec& s,ShellFace f){
                 if(steel && z>=1.54 && z<1.84)mat=z<1.599 && !s.yate25()?Stripe:Paint;
                 if(steel && z>=(s.yate25()?2.038:1.84) && mid<edge)mat=Seal;
                 if(black && z>=(s.t101()?1.95:1.84) && mid<edge)mat=Seal;
-                if(ginza && z==1.95)mat=Stripe;
+                if(ginza && z==1.95)mat=s.ginzaRetro()?Paint:Stripe;
                 if(ginza && z>2.03 && mid<edge)mat=Seal;
                 f.strip(m,mat,a,b,z,levels[j+1]);
             }
@@ -174,7 +174,25 @@ void shell(Model& m,const Spec& s,ShellFace f){
     }else if(ginza){
         for(auto edgePair:{std::pair{-edge,-.616},std::pair{-.616,.247},std::pair{.247,edge}}){
             double a=edgePair.first,b=edgePair.second;
-            f.pane(m,Seal,a,b,a+.072,b-.072,2.207,3.26,Iron);
+            f.pane(m,s.ginzaRetro()?Paint:Seal,a,b,a+.072,b-.072,2.207,3.26,Iron);
+            if(!s.ginzaSet())continue;
+            for(double y:{a+.042,b-.042}){
+                V lower=f.p(y,2.112,.021),upper=f.p(y,3.556,.016);
+                m.beam(s.ginzaRetro()?Paint:Seal,lower,upper,.029,.031);
+            }
+            for(double z:{2.104,3.571})
+                m.beam(s.ginzaRetro()?Paint:Iron,f.p(a,z,.017),f.p(b,z,.017),.039,.025);
+        }
+        if(s.ginzaSet()){
+            for(int k:{-1,1})for(int i=0;i<12;i++){
+                double a=i*.111*k,b=a+.111*k;
+                auto edge=[&](double u){return f.p(u,3.568-.027*u*u,.021);};
+                m.quad(Stripe,edge(a),edge(b),f.p(b,crown(b),.002),f.p(a,crown(a),.002));
+                f.strip(m,s.ginzaRetro()?Paint:Silver,std::min(a,b),std::max(a,b),2.003,2.038,.026);
+            }
+            V label=f.p(1.212,3.122,-.041);
+            m.box(CabGreen,label,{.018,.187,.148});
+            numberPlate(m,label+V{.011,0,0},{1,0,0},{0,1,0},s.ginzaRetro()?"40":"08",.091,Linen,CabGreen,false);
         }
     }else if(diesel){
         f.pane(m,Paint,-edge,-.455,-1.34,-.532,2.305,3.295);
@@ -202,7 +220,7 @@ void lens(Model& m,V center,double r,bool on,bool tail=false,Surface rim=Alloy){
 
 void guard(Model& m,const Spec& s,int side){
     const double k=side;
-    bool metro=s.series==Ginza||s.series==Osaka,diesel=s.series==KiHa40;
+    bool metro=s.metro(),diesel=s.series==KiHa40;
     for(double y:{.569,1.134}){
         m.box(Iron,{-.335,k*y,.798},{.364,.144,.318});
         m.box(Alloy,{-.25,k*y,.603},{.142,.184,.103});
@@ -212,7 +230,7 @@ void guard(Model& m,const Spec& s,int side){
         m.box(Body,{-.653,k*1.431,.717},{.586,.142,.466});
         m.box(Alloy,{-.635,k*1.493,.618},{.617,.143,.066});
         m.box(Alloy,{-.635,k*1.505,.768},{.617,.143,.041});
-        if(s.series==Ginza){
+        if(s.bodySeries()==Ginza){
             m.box(Body,{-.194,k*.961,.589},{.214,.251,.47});
             m.box(Seal,{-.077,k*.961,.587},{.029,.134,.168});
         }
@@ -338,7 +356,7 @@ void farewell(Model& m){
 }
 
 void lowerFace(Model& m,const Spec& s,ShellFace f,bool rear){
-    const auto id=s.series;
+    const auto id=s.bodySeries();
     bool steel=id==JR205,diesel=id==KiHa40,ginza=id==Ginza;
     drawgear(m,s);
     for(int k:{-1,1}){
@@ -397,8 +415,21 @@ void lowerFace(Model& m,const Spec& s,ShellFace f,bool rear){
         }
         for(double z:{low,top})m.beam(Seal,f.p(a,z,.023),f.p(b,z,.023),.043,.034);
         if(ginza){
-            numberPlate(m,f.p((a+b)*.5,1.553,.032),{1,0,0},{0,1,0},"1101",.136,Iron,Paint,false);
-            for(double z:{1.007,1.04,1.073})m.box(Alloy,{.015,0,z},{.038,2.845,.017});
+            const char* serial=s.ginzaRetro()?(rear?"1040":"1140"):s.ginzaSet()?(rear?"1008":"1108"):"1101";
+            numberPlate(m,f.p((a+b)*.5,1.553,.032),{1,0,0},{0,1,0},serial,.136,Iron,Paint,false);
+            const Surface lip=s.ginzaRetro()?Paint:Alloy;
+            for(double z:{1.007,1.04,1.073})m.box(lip,{.015,0,z},{.038,2.845,.017});
+            if(s.ginzaSet()){
+                for(int i:{-1,1}){
+                    V p=f.p(i*1.067,1.091,.062);
+                    m.box(lip,p,{.094,.714,.048});
+                    for(double y:{-.264,.264})m.box(Iron,p+V{.021,y,-.024},{.083,.037,.039});
+                }
+                for(double u:{a+.179,b-.179}){
+                    V p=f.p(u,1.189,.041);
+                    m.tube(Iron,p-V{0,.052,0},p+V{0,.052,0},.021,9);
+                }
+            }
         }else{
             m.box(Iron,{.076,-.299,2.088},{.04,.157,.063});
             m.tube(Silver,{.106,-.327,2.089},{.106,-.131,2.089},.022,8);
@@ -413,7 +444,18 @@ void lowerFace(Model& m,const Spec& s,ShellFace f,bool rear){
         else if(!s.yate25())numberPlate(m,f.p(-1.16,2.089,.035),{1,0,0},{0,1,0},
                     id==JNR103?"241":steel?"35":"136",.082,Shell,Paint,false);
     }
-    if(id==JNR103||ginza||id==JNR201){
+    if(s.ginzaRetro()){
+        // Set 1140 recalls the single lantern above the escape door.
+        V p=f.p(0.,3.644,.041);
+        m.tube(Seal,p-V{.18,0,0},p+V{.077,0,0},.207,32);
+        m.tube(Iron,p+V{.074,0,0},p+V{.103,0,0},.199,32);
+        lens(m,p+V{.11,0,0},.147,!rear,false,Seal);
+        for(int k:{-1,1}){
+            V q=p+V{.043,k*.206,.018};
+            m.tube(Iron,q,q+V{0,k*.044,.0},.04,12);
+            m.beam(Seal,q,p+V{.017,k*.153,-.174},.039,.029);
+        }
+    }else if(id==JNR103||ginza||id==JNR201){
         bool dark=id==JNR201;
         Surface color=dark?Seal:ginza?Stripe:Paint;
         double z=dark?3.514:3.563;
@@ -531,7 +573,7 @@ Headboard headboard(const Spec& s){
 }
 
 void localFront(Model& m,const Spec& s,bool rear){
-    const auto id=s.series;
+    const auto id=s.bodySeries();
     const ShellFace f{id};
     shell(m,s,f);
     signCabinet(m,id);
@@ -546,12 +588,13 @@ void localFront(Model& m,const Spec& s,bool rear){
         m.box(rollsign?Alloy:Iron,p-V{.034,0,0},{.032,w+.048,h+.038});
         m.box(Seal,p-V{.028,0,0},{.027,w+.014,h+.013});
         if(run){
-            numberPlate(m,p-V{.016,0,0},{1,0,0},{0,1,0},id==Ginza?"77":id==Osaka?"14":s.yate70()?"25":s.t101()?"09T":"125",h*.595,Shell,Seal,false);
+            numberPlate(m,p-V{.016,0,0},{1,0,0},{0,1,0},s.ginzaRetro()?"71":id==Ginza?"77":id==Osaka?"14":s.yate70()?"25":s.t101()?"09T":"125",h*.595,Shell,Seal,false);
         }else{
             const char* name=id==Ginza?"GINZA":id==Osaka?"OSAKA":id==JNR201?"CHUO":"LOCAL";
             destination(m,name,p.x-.029,p.z,std::min(.024,h*.132),p.y);
         }
     }
+    if(s.ginzaSet())return;
     for(double y:{-.914,.914}){
         V p{-s.nose()+.467,y,3.747};
         m.box(id==Ginza?Stripe:Alloy,p,{.413,.248,.154});
@@ -560,7 +603,7 @@ void localFront(Model& m,const Spec& s,bool rear){
     }
 }
 WiperSweep localGlass(const Spec& s){
-    switch(s.series){
+    switch(s.bodySeries()){
         case JNR103:return {2.309,3.219,.337,true,.951};
         case JNR201:return {2.293,3.194,.342,true,.956};
         case JR205:return {2.291,3.159,.347,true,.954};

@@ -33,6 +33,7 @@ export async function rideSpeeds(page, engine) {
       'Chuo',
       'E235',
       'G1000',
+      'G1140',
       'OM400',
       'M250',
       'E259',
@@ -55,6 +56,8 @@ export async function rideSpeeds(page, engine) {
               '103',
               '201',
               '205',
+              'G1000',
+              'G1140',
               'Stars',
               '87',
               'E001',
@@ -409,13 +412,14 @@ export async function rideSpeeds(page, engine) {
                     ? 7
                     : ['323', 'K80000', 'AE', '001', 'E261', 'Stars'].includes(m.code)
                       ? 8
-                      : ['Rapit', 'K50000', 'E259', 'N100'].includes(m.code)
+                      : ['Rapit', 'K50000', 'E259', 'N100', 'G1000', 'G1140'].includes(m.code)
                         ? 6
                         : m.cars))
       )
         throw Error('Wrong formation ' + m.code);
       const yate70 = m.code === '103';
       const yate25 = m.code === '205';
+      const ginza = ['G1000', 'G1140'].includes(m.code);
       const kokuden = yate70 || m.code === '201' || yate25;
       const s51 = m.code === 'E926';
       const testSet = m.code === 'E956' || m.code === '923';
@@ -485,6 +489,7 @@ export async function rideSpeeds(page, engine) {
           !laview &&
           !skyliner &&
           !kokuden &&
+          !ginza &&
           !s51 &&
           !shima &&
           !gse &&
@@ -560,6 +565,23 @@ export async function rideSpeeds(page, engine) {
         )
       )
         throw Error('Duplicated intermediate car geometry on ' + m.code);
+      if (ginza) {
+        const heritage = m.code === 'G1140';
+        if (
+          m.speed !== 65 ||
+          m.rideCapacity !== 610 ||
+          new Set(cars.map((c) => c.body)).size !== 3 ||
+          cars[0].lamps.length !== (heritage ? 7 : 14) ||
+          cars[5].lamps.length !== 14 ||
+          cars.some(
+            (c, i) =>
+              c.offset !== (i ? 16 * i + 0.25 : 0) ||
+              c.span !== (i === 0 || i === 5 ? 15.75 : 15.5) ||
+              c.seats.length / 4 !== (i === 0 || i === 5 ? 28 : heritage ? 36 : 40),
+          )
+        )
+          throw Error('Ginza lamps, seating or length ' + m.code);
+      }
       if (kokuden) {
         const motor = [1, 2, 4, 5, 7, 8];
         if (
@@ -1207,6 +1229,8 @@ export async function rideSpeeds(page, engine) {
         205: '3,6,9',
         E235: '3,6,9',
         OM400: '',
+        G1000: '',
+        G1140: '',
         0: '2,4,6,8,10,12',
       }[m.code];
       if (expectedArms !== undefined && arms.join(',') !== expectedArms)
@@ -1846,7 +1870,7 @@ export async function rideSpeeds(page, engine) {
             car.entries.length !==
               (expected.code === '205' && j === 9
                 ? 6
-                : ['G1000', '323'].includes(expected.code)
+                : ['G1000', 'G1140', '323'].includes(expected.code)
                   ? 3
                   : expected.code === 'Chuo' && car.upperWindows
                     ? 2
@@ -1856,7 +1880,9 @@ export async function rideSpeeds(page, engine) {
             rolled[right] !== 0 ||
             open[left] > -0.66 ||
             open[right] < 0.66 ||
-            (['103', '201', '205'].includes(expected.code) ? open[left + 1] !== 0 : open[left + 1] > -0.09) ||
+            (['103', '201', '205', 'G1000', 'G1140'].includes(expected.code)
+              ? open[left + 1] !== 0
+              : open[left + 1] > -0.09) ||
             open[left + 1] !== open[right + 1]
           )
             throw Error('Door panels did not clear the opening on ' + expected.code);
@@ -2100,7 +2126,7 @@ export async function rideSpeeds(page, engine) {
             : (articulated ? 4 : 5) + (lse ? 2 : rearPanels) + handles + Number(mini))
       )
         throw Error('Unexpected equipment on the final wagon of ' + m.code);
-      if (kokuden || yamanote || shonan || rapid || tsubame || mini || kodama || w9) {
+      if (ginza || kokuden || yamanote || shonan || rapid || tsubame || mini || kodama || w9) {
         for (const [i, car] of cars.entries()) {
           const count = car.seats.length / 4;
           if (!core.sit(i, count - 1) || core.sit(i, count))
@@ -2253,7 +2279,7 @@ export async function rideSpeeds(page, engine) {
     stock.dispose();
     return rides;
   });
-  assert.equal(results.length, 59);
+  assert.equal(results.length, 60);
   for (const r of results) {
     assert.ok(r.peak <= r.limit + 0.001 && Math.round(r.peak) === r.limit, JSON.stringify(r));
     assert.ok(r.resumed && r.paid === 100 && r.seconds < 170, JSON.stringify(r));
