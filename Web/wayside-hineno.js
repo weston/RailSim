@@ -184,8 +184,10 @@ export function airportSpur(p, s) {
   // Bring the tail lamps into the narrow windscreen as the train
   // comes out from under the canopy. On a longer ticket the through
   // line curves more gently, so turn the ramp in and start earlier.
+  // Even the tightest curve needs a small angle here to swing the
+  // far end of the 82 m canopy clear of the Hanwa crossarms.
   const approach = Math.min(1, Math.max(0, (p.length - 1600) / 1600));
-  const f = p.centre(s).offset(0, 6 + 2 * approach, 0, 0.158 * approach);
+  const f = p.centre(s).offset(0, 6 + 2 * approach, 0, 0.07 + 0.088 * approach);
   canopy(f);
   viaduct(f);
   // Each end of a car follows the track at its own bogie. Even when
