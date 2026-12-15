@@ -43,6 +43,12 @@ Mapzen. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Adminis
 
 kaitrain2 quantizes the heights, groups sea samples and estimates structure types for gameplay. Mapzen and the source agencies have no role in those estimates.
 
+## JNR 103 series on the Yamanote Line
+
+The [June 1988 formation chart and photographs](https://www.gatangotonsound1.com/jryamanote19880625.htm) and [history of set 70](https://ameblo.jp/mohane5812002/entry-12488047873.html) informed the ten car numbers, high cab, farewell board and mixture of coolers and older vents. See also the [motor cars](https://itreni.net/jnrkeishikipage/ec/ec103/jnrmoha103_0.html), [driving trailers](https://www.itreni.net/jnrkeishikipage/ec/ec103/jnrkuha103.html) and [103 series technical tables](https://isok.jp/rail/car/jrec/103spec.htm) for the bogies, wheel sizes and seating counts.
+
+The [passenger compartment](https://commons.wikimedia.org/wiki/File:JNR_103_interior.jpg) and [wire fan guard](https://ameblo.jp/sasakazu103-107/entry-12091653151.html) are visual references for original mesh work. The posters, English headboard design, fabric shades, seat assignments and exact fan layout are artistic choices. The model uses the player's destination for the roll signs. No photographs, logos, scans or sounds were imported from these references.
+
 ## JR Kyushu Seven Stars in Kyushu
 
 The gold-on-wine touring set uses the [2022 renewal](https://www.jrkyushu.co.jp/news/__icsFiles/afieldfile/2022/10/12/20221012_seven_stars.pdf#page=4). The [floor plans](https://www.jtbusa.com/doc/JTB_Seven_Star_in_Kyushu_Broshure.pdf#page=4), [room numbers](https://media.wwpkg.com.hk/live/Resources/Tour/20230824/400625d6-c89a-4e92-bed7-890770b2ff5c.pdf#page=6) and [Blue Moon lounge photos](https://hodo.blue.coocan.jp/s/burutore/nanatsu4/lobby/nnbm_01.htm) informed the ten suites, salon, ceramics gallery and piano room. The two sofas in Suite 301 use a simplified hinge mechanism. The wide opening to the hall lets the camera see both seats at once.

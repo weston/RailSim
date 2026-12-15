@@ -407,9 +407,12 @@ V driverEye(const Spec& train,bool rear,bool outing){
     // Sit directly behind the left screen and the single controller.
     if(train.suburban())return {eye.x-.072,.734*train.halfWidth()/1.65,3.096};
     if(train.metro())return {eye.x+.094,.728*train.halfWidth()/1.65,3.103};
+    // In the long commuter sets the partition is a real wall just
+    // behind the driver. Keep the eye on the cab side of that wall.
+    if(train.jnrLocal())eye.x=-train.nose()+.043;
     if(train.series==Series::JR205)return {eye.x+.072,.747*train.halfWidth()/1.65,3.067};
     // A forward driving posture opens the sight line past the desk.
-    if(outing&&train.commuter()){
+    if(outing && train.commuter() && !train.jnrLocal()){
         // Leave the whole dial above the phone controls in a deep
         // instrument hood. Newer cars have a lower desk and wider glass.
         bool deep=train.series==Series::JNR103 || train.series==Series::JNR201;

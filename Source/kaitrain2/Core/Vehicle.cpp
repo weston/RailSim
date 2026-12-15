@@ -3,6 +3,7 @@
 #include "CabDetail.h"
 #include "Bogie.h"
 #include "SevenStars.h"
+#include "Kokuden.h"
 #include "Saloon.h"
 #include "Express.h"
 #include "NumberPlate.h"
@@ -775,7 +776,7 @@ void cockpit(Model& m,const Spec& spec,bool rear=false,bool animateJunior=false)
         }
     }
     vintageDesk(cab,spec);
-    seat(cab,-L+.29,meterOffset(spec));
+    seat(cab,-L+(spec.jnrLocal()?.412:.29),meterOffset(spec));
     m.mount(cab,{{0,0,deskRise(spec)}});
 }
 // Untextured train glass uses the spare UV channel for the saloon light.
@@ -1436,7 +1437,8 @@ void bogies(Model& m,const Spec& s,Model& trucks,Car role,int car){
     // The tail frame is built as a second leading cab before reversal.
     const int local=role==Car::Coach?car:0;
     for(double cx:{-s.truckInset(local,false),-s.length(local)+s.truckInset(local,true)})
-        truckFrame(trucks,s,role,cx,bogiePitch(s)*.5,car);
+        truckFrame(trucks,s,role,cx,bogiePitch(s,local)*.5,car);
+    if(s.jnrLocal())return;
     if(s.fittedExpress() && !s.articulated())return;
     if(s.seto()){
         if(car==2 || car==4)suburbanEquipment(m,s);
@@ -1611,6 +1613,17 @@ Model buildCar(Spec spec,Car role,CarBuild options){
         saloonGlass(m,spec,cab,true);
         if(driving)cockpit(m,spec,role==Car::Tail);
         roofEquipment(m,spec,role,spec.roof(),collector,arm,car);
+    }else if(spec.jnrLocal()){
+        const int car=role==Car::Lead?0:role==Car::Tail?spec.cars-1:carIndex;
+        if(driving)buildNose(m,spec,role==Car::Tail,animatedWiper && role==Car::Lead);
+        const auto cab=m.meshes.contains(Glazing)?m.meshes.at(Glazing).vertices.size():0;
+        kokuden::hull(m,spec,car);
+        for(int k:{-1,1})kokuden::side(m,spec,role,car,k,seats,doors);
+        kokuden::ceilingFittings(m,spec,car,separateInterior);
+        saloonGlass(m,spec,cab);
+        if(driving)cockpit(m,spec,role==Car::Tail);
+        roofEquipment(m,spec,role,h,collector,arm,car);
+        gangwayEnd(m,spec,h,false,role,Paint);
     }else if(split && suburbanGreen(spec,carIndex)){
         // The roof arches over the upper windows, then drops to the
         // height of an ordinary car above each platform vestibule.

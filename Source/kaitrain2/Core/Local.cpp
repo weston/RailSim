@@ -113,7 +113,18 @@ void shell(Model& m,const Spec& s,ShellFace f){
         }
         crewDoor(m,s,k,point);
     }
-    if(old){
+    if(s.yate70()){
+        f.pane(m,Paint,-edge,edge,-1.346,1.346,2.261,3.246,Paint);
+        for(int k:{-1,1}){
+            V c=f.p(.456*k,2.753,-.011);
+            m.box(Seal,c,{.062,.076,1.032});
+            m.box(Silver,c+V{.037,0,0},{.031,.042,1.029});
+            m.box(Alloy,c-V{.038,0,0},{.042,.068,1.031});
+        }
+        V id=f.p(-.891,3.098,-.054);
+        m.box(Seal,id,{.016,.362,.217});
+        numberPlate(m,id+V{.009,0,0},{1,0,0},{0,1,0},"70",.135,Paint,Seal,false);
+    }else if(old){
         f.pane(m,Paint,-edge,-.49,-1.357,-.553,2.282,3.285,Alloy);
         f.pane(m,Paint,-.49,.49,-.427,.427,2.282,3.285,Alloy);
         f.pane(m,Paint,.49,edge,.553,1.357,2.282,3.285,Alloy);
@@ -191,6 +202,38 @@ void guard(Model& m,const Spec& s,int side){
     }
 }
 
+// Crown-shaped farewell board of the 26 June 1988 Yamanote run.
+void farewell(Model& m){
+    for(int i=-8;i<8;i++){
+        ShellFace{JNR103}.strip(m,Silver,i*.171,(i+1)*.171,2.047,2.114,.024);
+    }
+    constexpr double width=1.018;
+    constexpr double h[]={2.022,1.766,2.034,1.766,2.022};
+    for(int j=0;j<4;j++){
+        const double y=(j-2)*width*.5,u=(j-1)*width*.5;
+        V a{.136,y,1.146},b{.136,u,1.146},c{.136,u,h[j+1]},d{.136,y,h[j]};
+        m.quad(CabBlue,a,b,c,d);
+        for(auto side:{std::pair{d,c},std::pair{a,b}})m.beam(Bronze,side.first,side.second,.043,.031);
+        if(j==0 || j==3)m.beam(Bronze,j?b:a,j?c:d,.041,.036);
+    }
+    for(int k:{-1,1}){
+        for(double z:{1.204,1.739})m.tube(Paint,{-.022,k*.667,z},{.134,k*.667,z},.043,9);
+        for(int j=0;j<2;j++){
+            double y=(j?1.141:.287)*k,h=j?1.556:1.843;
+            V a{j?.061:.19,y,h},b=a+V{0,k*.194,0};
+            for(auto c:{a,b})m.tube(Paint,c-V{j?.082:.201,0,0},c,.017,7);
+            m.tube(Paint,a,b,.016,8);
+        }
+        for(double z:{1.243,1.761})m.tube(Silver,{.131,k*.924,z},{.148,k*.924,z},.02,8);
+    }
+    auto type=[&](double z,std::string_view text,double height,Surface mat){
+        numberPlate(m,{.14,0,z},{1,0,0},{0,1,0},text,height,mat,CabBlue,false);
+    };
+    type(1.825,"103",.109,Yellow);
+    type(1.578,"YAMANOTE",.175,Linen);
+    type(1.308,"1988.6.26",.118,Enamel);
+}
+
 void lowerFace(Model& m,const Spec& s,ShellFace f,bool rear){
     const auto id=s.series;
     bool steel=id==JR205,diesel=id==KiHa40,ginza=id==Ginza;
@@ -202,7 +245,7 @@ void lowerFace(Model& m,const Spec& s,ShellFace f,bool rear){
         V c=f.p(y,steel?1.341:ginza?1.564:diesel?1.726:1.309,.044);
         lens(m,c,steel?.082:.076,rear,true,steel?Silver:Paint);
         if(steel)lens(m,f.p(y,1.724,.045),.134,!rear);
-        if(!ginza){
+        if(!ginza && !s.yate70()){
             double z=steel?1.978:diesel?1.963:1.857;
             double begin=diesel?.54:.108,end=diesel?1.087:steel?.722:.823;
             V a=f.p(k*begin,z,.078),b=f.p(k*end,z,.078);
@@ -255,7 +298,8 @@ void lowerFace(Model& m,const Spec& s,ShellFace f,bool rear){
     }else{
         m.box(Alloy,{.018,0,.996},{.184,.846,.031});
         m.box(Iron,{.061,0,.97},{.112,.698,.028});
-        numberPlate(m,f.p(-1.16,2.089,.035),{1,0,0},{0,1,0},
+        if(s.yate70())farewell(m);
+        else numberPlate(m,f.p(-1.16,2.089,.035),{1,0,0},{0,1,0},
                     id==JNR103?"241":steel?"35":"136",.082,Shell,Paint,false);
     }
     if(id==JNR103||ginza||id==JNR201){
@@ -391,7 +435,7 @@ void localFront(Model& m,const Spec& s,bool rear){
         m.box(rollsign?Alloy:Iron,p-V{.034,0,0},{.032,w+.048,h+.038});
         m.box(Seal,p-V{.028,0,0},{.027,w+.014,h+.013});
         if(run){
-            numberPlate(m,p-V{.016,0,0},{1,0,0},{0,1,0},id==Ginza?"77":id==Osaka?"14":"125",h*.595,Shell,Seal,false);
+            numberPlate(m,p-V{.016,0,0},{1,0,0},{0,1,0},id==Ginza?"77":id==Osaka?"14":s.yate70()?"25":"125",h*.595,Shell,Seal,false);
         }else{
             const char* name=id==Ginza?"GINZA":id==Osaka?"OSAKA":id==JNR201?"CHUO":"LOCAL";
             destination(m,name,p.x-.029,p.z,std::min(.024,h*.132),p.y);

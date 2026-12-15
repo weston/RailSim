@@ -179,7 +179,7 @@ void coil(Model& m,V base,double radius,double wire,double height){
 
 // Paired suspension springs under a broad, cast transom. On each
 // axle box a wing extends out to the primary suspension at either end.
-void bolster(Model& m,double center,double half,int k,bool diesel){
+void bolster(Model& m,double center,double half,int k,bool diesel,double hub){
     const double y=k*1.027;
     m.box(Iron,{center,y,.772},{half*2+.726,.245,.195});
     m.box(Alloy,{center,y,.882},{half*2+.728,.259,.025});
@@ -197,10 +197,10 @@ void bolster(Model& m,double center,double half,int k,bool diesel){
         m.tube(Alloy,p+V{0,-k*.118,0},p+V{0,k*.054,0},.057,8);
         double x=center+d*half;
         m.box(Iron,{x,y,.483},{.36,.211,.323});
-        m.tube(Iron,{x,k*.865,.43},{x,k*1.151,.43},.171,16);
-        if(diesel)m.box(Alloy,{x,k*1.174,.43},{.259,.069,.211});
-        else m.tube(Alloy,{x,k*1.148,.43},{x,k*1.177,.43},.127,16);
-        m.tube(Iron,{x,k*1.172,.43},{x,k*1.214,.43},.069,10);
+        m.tube(Iron,{x,k*.865,hub},{x,k*1.151,hub},.171,16);
+        if(diesel)m.box(Alloy,{x,k*1.174,hub},{.259,.069,.211});
+        else m.tube(Alloy,{x,k*1.148,hub},{x,k*1.177,hub},.127,16);
+        m.tube(Iron,{x,k*1.172,hub},{x,k*1.214,hub},.069,10);
         for(int side:{-1,1}){
             double p=x+side*.253;
             m.beam(Iron,{x,k*1.099,.464},{p,k*1.099,.268},.092,.112);
@@ -211,7 +211,7 @@ void bolster(Model& m,double center,double half,int k,bool diesel){
                 m.tube(Iron,a,a+V{0,0,.03},.119,10);
             }
             for(int h:{-1,1}){
-                V b{x+side*.072,k*(diesel?1.207:1.176),.43+h*.066};
+                V b{x+side*.072,k*(diesel?1.207:1.176),hub+h*.066};
                 m.tube(Silver,b,b+V{0,k*.019,0},.013,6);
             }
         }
@@ -295,12 +295,13 @@ void truckFrame(Model& m,const Spec& s,Car role,double cx,double halfSpacing,int
     const auto id=s.series;
     const bool vintage=id==Series::JNR103 || id==Series::KiHa40 || id==Series::DD51 || s.steam();
     const bool hauler=role==Car::Lead && s.locomotive();
-    const double hub=s.nanatsu()?(hauler?.455:.405):.43;
+    const double hub=s.yate70() && role==Car::Coach && s.localMotor(car)?.455:s.nanatsu()?(hauler?.455:.405):.43;
     const bool container=s.freight() && role!=Car::Lead && !(id==Series::M250 && role==Car::Tail);
     const bool diesel=hauler && id==Series::DD51;
     const bool idler=diesel && std::abs(cx+s.length()*.5)<.01;
     if(s.eastI() && car==2)easti::measuringTruck(m,cx);
-    const bool powered=s.mizukaze()?car==0 || car==4 || car==5 || car==9:
+    const bool powered=s.jnrLocal()?role==Car::Coach && s.localMotor(car):
+        s.mizukaze()?car==0 || car==4 || car==5 || car==9:
         s.shiki()?car<3 || car>=7:
         s.saphir()?role==Car::Coach && car!=3:
         s.eastI()?car!=2:s.narita() || s.spacia()?role==Car::Coach:
@@ -332,7 +333,7 @@ void truckFrame(Model& m,const Spec& s,Car role,double cx,double halfSpacing,int
     m.tube(Iron,{cx,0,.58},{cx,0,.931},.228,16);
     for(int k:{-1,1}){
         if(vintage || container){
-            bolster(m,cx,halfSpacing,k,diesel);
+            bolster(m,cx,halfSpacing,k,diesel,hub);
             continue;
         }
         double y=k*.998;

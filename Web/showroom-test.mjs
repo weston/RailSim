@@ -135,6 +135,15 @@ export async function showroomTest(browser, url, engine) {
             lidsOpen: 0,
           };
           scene.traverse((o) => {
+            if (o.name.startsWith('Ceiling fan ')) {
+              const rect = renderer.domElement.getBoundingClientRect();
+              const point = new Vector3().applyMatrix4(o.matrixWorld).project(camera);
+              (window.frameCheck.fans ??= []).push({
+                angle: o.rotation.z,
+                x: rect.left + (rect.width * (point.x + 1)) / 2,
+                y: rect.top + (rect.height * (1 - point.y)) / 2,
+              });
+            }
             if (o.name.startsWith('Suite 301 bed ')) {
               const rect = renderer.domElement.getBoundingClientRect();
               const dir = o.name.endsWith('1') ? -1 : 1;
@@ -991,6 +1000,40 @@ export async function showroomTest(browser, url, engine) {
     await action('rear');
     await action('tour');
     assert.match(await p.locator('.rr-caption span').textContent(), /Premium.*8/);
+    await action('close');
+    await closed();
+    await p.setViewportSize({ width: 390, height: 844 });
+    await tap('look:103');
+    await ready();
+    await fits(320, 568);
+    await action('fans');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Ceiling fans · Car 5');
+    await fits(390, 844);
+    await p.waitForFunction(() => window.frameCheck.fans?.length === 6 && window.frameCheck.x < -91);
+    const fanControl = p.locator('[data-model=fans]');
+    const blades = (await sample()).fans;
+    assert(blades.every((b) => b.angle === 0));
+    await p.touchscreen.tap(blades[3].x, blades[3].y);
+    await p.waitForFunction(() =>
+      window.frameCheck.fans.every((b) => Math.abs(b.angle - Math.PI / 3) < 0.000001),
+    );
+    assert.equal(await fanControl.getAttribute('aria-label'), 'Spin');
+    await p.emulateMedia({ reducedMotion: 'no-preference' });
+    await action('fans');
+    await p.waitForFunction(() => window.frameCheck.fans.every((b) => b.angle > 1.74));
+    assert.equal(await fanControl.getAttribute('aria-label'), 'Stop');
+    await p.touchscreen.tap(blades[3].x, blades[3].y);
+    assert.equal(await fanControl.getAttribute('aria-label'), 'Spin');
+    await action('room');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Hanging rings · Car 5');
+    await fits(568, 320);
+    await slider.fill('1000');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Back cab · Car 10');
+    await action('fans');
+    await action('fans');
+    await action('tour');
+    assert.equal(await fanControl.getAttribute('aria-label'), 'Fans');
+    await p.emulateMedia({ reducedMotion: 'reduce' });
     await action('close');
     await closed();
     await p.setViewportSize({ width: 390, height: 844 });

@@ -1,6 +1,7 @@
 // Browser bridge for the fleet, 3D game and Midori company. Japan dispatches use the same vehicles.
 #include "Engines.h"
 #include "CabDetail.h"
+#include "Kokuden.h"
 #include "GranClass.h"
 #include "Gunma.h"
 #include "Hayabusa.h"
@@ -406,8 +407,10 @@ struct Assembly {
     // Several different interiors can share the same running gear.
     std::array<std::vector<Mechanism>,4> gear;
     auto& runningGear(const Spec& s,int car){
-        // East i's TR8012 has its own axle radius and rolling phase.
-        return gear[s.eastI() && car==2?3:int(roleOf(s,car))];
+        // The TR8012 and the 103 motor cars have their own axle radii
+        // and rolling phases, different from their trailer bogies.
+        bool different=(s.eastI() && car==2) || (s.yate70() && s.localMotor(car));
+        return gear[different?3:int(roleOf(s,car))];
     }
     std::array<Seating,3> seats;
     bool steer=false;
@@ -571,7 +574,13 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             cars.set(i,copy);
             continue;
         }
-        const bool unique=folding || s.eastI() || s.fittedExpress() || s.seto() || s.nanatsu() ||
+        if(s.jnrLocal() && kokuden::copyOf(s,i)!=i){
+            auto copy=val::global("Object").call<val>("assign",val::object(),cars[kokuden::copyOf(s,i)]);
+            copy.set("offset",s.carOffset(i));
+            cars.set(i,copy);
+            continue;
+        }
+        const bool unique=s.jnrLocal() || folding || s.eastI() || s.fittedExpress() || s.seto() || s.nanatsu() ||
                           loopCarFour(s,i) || dedicated || offsetTrailer(s,i) || suburbanGreen(s,i) || chuoToilet(s,i);
         if(dedicated && specials.contains(cabinKey(s,i))){
             cars.set(i,specials.at(cabinKey(s,i)));
@@ -623,15 +632,15 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         Doors doors;
         FoldingDoors leaves;
         Model sash;
-        auto body=buildCar(s,role,{.animatedWiper=!shop,.seats=shop&&!suite&&!fitted&&!s.eastI()?nullptr:&seats,
+        auto body=buildCar(s,role,{.animatedWiper=!shop,.seats=shop&&!suite&&!fitted&&!s.eastI()&&!s.jnrLocal()?nullptr:&seats,
                                     .separateChairs=chairs||suite||fitted,
                                     .trucks=splitTrucks?&trucks:nullptr,.collector=!operate && (sharedCoach || collector),
                                     .oneWay=oneWay,.doors=&doors,.movingHandle=true,
-                                    .pantograph=sharedCoach || ((firstHikari(s) || ls01(s) || s.seto() || s.fittedExpress() || s.eastI()) && collector)?&arm:nullptr,
+                                    .pantograph=sharedCoach || ((firstHikari(s) || ls01(s) || s.seto() || s.fittedExpress() || s.eastI() || s.jnrLocal()) && collector)?&arm:nullptr,
                                     .carIndex=i,.separatePanels=true,.animateJunior=shop,
                                     .cylinderCover=shop && s.steam() && !i?&cover:nullptr,
                                     .folds=folding || s.lse()?&leaves:nullptr,.sash=shop && folding?&sash:nullptr,
-                                    .separateInterior=shop && (s.kansai() || s.gse() || s.spacia() || s.shiki() || s.mizukaze() || s.nanatsu()),
+                                    .separateInterior=shop && (s.jnrLocal() || s.kansai() || s.gse() || s.spacia() || s.shiki() || s.mizukaze() || s.nanatsu()),
                                     .steerTrucks=train.steer});
         if(train.steer)for(int j=0;j<int(gear.size())/2;j++){
             const auto type=jacobs::truck(s,i,j);
@@ -737,8 +746,14 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             if(shop)item.set("rooms",sunriseStops(s,i));
             if(i==0 || i==6)item.set("aftOnly",true);
         }
-        if(s.eastI())item.set("offset",s.carOffset(i));
-        if(factory || s.osakaLoop() || s.seto() || s.eastI())item.set("span",s.length(i));
+        if(shop && i==kokuden::fanCar && kokuden::uncooled(s,i)){
+            auto centers=val::array();
+            for(int j=0;j<kokuden::count;j++)centers.set(j,-kokuden::fanCentre(j));
+            item.set("fan",object({{"centers",centers},{"z",val(kokuden::fanHeight)},
+                {"tilt",val(kokuden::fanTilt)},{"rotor",mesh(kokuden::rotor(),true)}}));
+        }
+        if(s.eastI() || s.jnrLocal())item.set("offset",s.carOffset(i));
+        if(factory || s.osakaLoop() || s.seto() || s.eastI() || s.jnrLocal())item.set("span",s.length(i));
         if(factory){
             auto wheels=val::array();
             int n=0;

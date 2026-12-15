@@ -37,6 +37,7 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 * On the [Nankai Rapi:t](#open-the-overhead-bins), choose **Super Seat → Open bins** and look for a suitcase with a red tag.
 * On the [285 Sunrise](#a-night-on-the-sunrise), choose **Inside → Next room** to find the bunk beds, lounge and carpet berths. Tap the moon to see the lights outside.
 * On the orange [Chuo Rapid](#turn-the-chuo-seats), tap **Green Car → Turn seats**. Can you see which rows start moving first?
+* On the [green 103](#spin-the-ceiling-fans), choose **Fans** and tap the wire guard to start or stop the blades.
 * On the **E235 Yamanote**, slide to a car, tap **Inside** and drag the slider again to travel down its aisle. Turn to look at the route screens above each door. **Outside** keeps the same car selected.
 * On **E3**, **E6** and **E8**, tap **Inside → Lower blinds**. Turn towards a window and tap **Raise blinds**. **Outside** returns to the same car. Slide from car 11 to 17 to see the other interiors.
 * On the **800 Tsubame** tap **Inside → Turn seats**. Tap **Turn back** for the return trip. Try **Outside**, slide to another car and tap **Inside** to find a new fabric.
@@ -70,6 +71,19 @@ Open **Train shop → D51 → 3D → Pistons**. Drag the slider to **0°** and t
 **Play** turns the wheels slowly. Pinch out to see the piston rings or pinch in until you can follow the rod all the way to the second driving axle. Turn the engine around to see why the two sides move a quarter turn apart. Tap **Wheels** to put the covers back on.
 
 The [cylinder dimensions](../Art/SOURCES.md#steam-motion) differ across the fleet. On a D51, C62 or C57 the piston travels 660 mm. The other four engines have a 610 mm stroke. The simulated mechanism uses a fixed setting for steam admission. The cutaway shows the moving steel parts and omits steam flow.
+
+### Spin the ceiling fans
+
+Choose **Train shop → City & local → JNR 103 → 3D → Fans**. Tap the fan in car 5 or press **Spin**. The three blades turn behind the guard. Tap again and watch them coast to a stop. With reduced motion a tap turns them through 60 degrees.
+
+| Yamanote set 70 | Inside car 5 |
+| --- | --- |
+| ![Lime-green cab with a blue farewell board](Captures/Fleet/103-70.jpg) | ![White fan and wire cage](Captures/Fleet/103-fans.jpg) |
+| ![Blue benches, luggage racks, travel posters and rings](Captures/Fleet/103-straps.jpg) | ![Air conditioner between the roof vents on car 7](Captures/Fleet/103-AU75.jpg) |
+
+Use **Next room** to look down the aisle, or drag the slider to car 7. Can you spot what took the place of the fans? Check **Outside → Roof**. Cars 4 to 6 have a long row of little vents. The other cars have a large silver air conditioner in the middle.
+
+The [June 1988 farewell train](../Art/SOURCES.md#jnr-103-series-on-the-yamanote-line) inspired the board and car order. The Japan rides use ten cars with 528 seats, space for 1,424 passengers including standing riders and a top speed of 100 km/h. The four-car test shuttle is still available in the original company game.
 
 ### Fold down the beds
 
@@ -526,7 +540,7 @@ Compare the [real cars and their equipment](https://travel.watch.impress.co.jp/d
 |---|---|
 | ![E233 contact strips on the wire above the river](Captures/Fleet/E233-roof.jpg) | ![The two knuckles and crossing supports of the 103](Captures/Fleet/103-roof.jpg) |
 
-In **3D**, tap **Roof**. The **E235** has raised pantographs on cars 3, 6 and 9. There is also a folded spare on car 6. On the **E233** and **E235**, the two fans are together under one end of the cover. On the **103**, look for one fan at each end and the pair of elbows on the diamond frame.
+In **3D**, tap **Roof**. The **E235** has raised pantographs on cars 3, 6 and 9. There is also a folded spare on car 6. On the **E233** and **E235**, the two fans are together under one end of the cover. On car 3 of the **103**, look for a fan near each end of the cooler and the pair of elbows on the diamond frame.
 
 Try finding the raised arms on a longer train. The 16-car **N700S** has them on cars 5 and 12. On the **E5**, look on cars 3 and 7. The two subway sets use clear roofs without overhead collectors.
 
@@ -657,7 +671,7 @@ The cast numbers and fittings take cues from [preserved engines at Kyoto](https:
 
 | ID | City & local | Detail |
 | ---: | --- | --- |
-| 27 | [JNR 103 Series](../Art/Fleet/103.jpg) | Green front, split panes, center lights |
+| 27 | [JNR 103 Series](../Art/Fleet/103.jpg) | [Yamanote 70](#spin-the-ceiling-fans), ten cars, farewell board, split panes and working ceiling fans |
 | 28 | [JNR 201 Series](../Art/Fleet/201.jpg) | Orange face with black mask |
 | 29 | [JR 205 Series](../Art/Fleet/205.jpg) | Steel sides and green belt |
 | 30 | [Tokyo Metro 1000 Ginza](../Art/Fleet/G1000.jpg) | Yellow three-door cars, offset escape door and twin upper lamps |

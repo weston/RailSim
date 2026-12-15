@@ -51,6 +51,10 @@ export function frameView(camera, latest, fov, width, height, left, bottom) {
     if (latest.design.steam) {
       min = bottom ? 0.55 : 0.48;
       max = Math.max(max, min);
+    } else if (code === '103') {
+      // The motor controller and clock sit under a deep metal hood.
+      min = bottom ? 0.607 : 0.519;
+      max = T.MathUtils.clamp((0.277 * height) / width, 0.617, 0.673);
     } else if (code === 'E233' || code === 'Chuo' || code === 'E235' || code === '323') {
       max = T.MathUtils.clamp((0.189 * height) / width, 0.423, 0.51);
     } else if (code === '0' || code === '100' || code === '200') {

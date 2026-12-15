@@ -35,6 +35,7 @@ static void checkMesh(const Model& m){
 #include "ShikiTests.h"
 #include "MizukazeTests.h"
 #include "SevenStarsTests.h"
+#include "KokudenTests.h"
 #include "CompanyTests.h"
 #include "SceneryTests.h"
 static void checkShortRides(){
@@ -49,7 +50,7 @@ static void checkShortRides(){
         auto s=ridePreset(Series(i));
         auto batch=preset(Series(i));
         if(s.conventional() && !citySet(s) && !s.takasaki() && !ls01(s) && !s.seto() &&
-           !s.fittedExpress() && !s.nanatsu())assert(s==batch);
+           !s.fittedExpress() && !s.nanatsu() && !s.jnrLocal())assert(s==batch);
         else {
             assert(s.cars>=6 && s.cars<=16 && s.cars>batch.cars);
             if(s.shima())assert(estimate(s).capacity==138);
@@ -1111,6 +1112,7 @@ int main(){
     checkShiki();
     checkMizukaze();
     checkSevenStars();
+    checkKokuden();
     checkInstruments();
     checkCabSightlines();
     checkCorridor();

@@ -1,4 +1,5 @@
 #include "Roof.h"
+#include "Kokuden.h"
 #include "SevenStars.h"
 #include "Seto.h"
 #include "Kansai.h"
@@ -49,7 +50,7 @@ bool collectorOn(const Spec& s,int i){
     if(s.kodama())return i==1 || i==6;
     if(s.nozomi500())return i==4 || i==12;
     if(kagayakiSet(s))return i==2 || i==6;
-    if(yamanote(s))return i==2 || i==5 || i==8;
+    if(yamanote(s) || s.yate70())return i==2 || i==5 || i==8;
     if(shonan(s))return i==2 || i==6 || i==8;
     if(chuo(s))return i==1 || i==6 || i==9;
     if(grandHikariSet(s))return i==3 || i==5 || i==11 || i==13;
@@ -445,6 +446,13 @@ void cityCollectors(Model& m,const Spec& s,int car,bool coach){
     if(coach && standbyArm(s,car))singleArm(m,{-3.411,0,s.roof()+.016},-1,true);
 }
 void roofEquipment(Model& m,const Spec& s,Car role,double h,bool collector,Model* separate,int car){
+    if(s.jnrLocal()){
+        car=role==Car::Lead?0:role==Car::Tail?s.cars-1:car;
+        kokuden::roof(m,s,car);
+        if(collector && collectorOn(s,car))
+            diamondArm(separate?*separate:m,{-s.length(car)+2.432,0,h+.024},false);
+        return;
+    }
     if(s.eastI()){
         car=role==Car::Tail?5:role==Car::Lead?0:car;
         easti::roof(m,s,car);

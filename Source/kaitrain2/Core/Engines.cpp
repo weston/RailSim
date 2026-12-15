@@ -20,6 +20,9 @@ std::vector<Mechanism> mechanism(const Spec& s,Car role,int car){
         if(role==Car::Lead){
             for(double d:{x[0],x[1],1.15-s.length()*.5,-1.15-s.length()*.5,x[2],x[3]})axle(d,.455);
         }else for(double d:x)axle(d,.405);
+    }else if(s.jnrLocal()){
+        const double r=s.yate70() && role==Car::Coach && s.localMotor(car)?.455:.43;
+        for(double x:axles(s,role,car))axle(x,r);
     }else if(s.articulated()){
         // Each car owns the axle pair beneath its trailing end. Only the
         // leading cab needs an extra pair at the nose. Both VSE ends run on

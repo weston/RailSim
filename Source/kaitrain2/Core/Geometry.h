@@ -102,6 +102,10 @@ inline int doorGroups(const Spec& s,Car role,int car=1){
 inline int localEntries(const Spec& s,int car=1){return suburbanGreen(s,car)?2:s.series==Series::Ginza || s.osakaLoop()?3:4;}
 // A positive distance from the cab end, before reversing the tail car.
 inline double localEntry(const Spec& s,Car role,int i,int car=1){
+    if(s.jnrLocal()){
+        if(!i && role!=Car::Coach)return -s.door();
+        return s.length(role==Car::Coach?1:0)-2.61-4.76*(3-i);
+    }
     if(s.osakaLoop()){
         const double first=role==Car::Coach?3.034:-s.door();
         return std::lerp(first,s.length(role==Car::Coach?1:0)-3.034,.5*i);
@@ -351,22 +355,25 @@ enum class Fixture { Factory, Bridge, Cradle, Ropes, Gate, Pedestal, Turret, Boo
 Model buildFixture(Fixture part);
 inline constexpr double tieSpacing=.64;
 // Distance between axle centres. Fixed and rotating parts must agree.
-inline double bogiePitch(const Spec& s){
+inline double bogiePitch(const Spec& s,int car=0){
+    if(s.yate70() && s.localMotor(car))return 2.3;
     if(s.nanatsu())return 2.1;
     if(s.articulated() || s.kintetsu())return 2.2;
     if(!s.conventional())return 2.5;
     if(s.commuter() || s.freight() || s.gse() || s.narita() || s.skyliner() || s.laview() || s.spacia() || s.saphir() || s.shiki() || s.mizukaze())return 2.1;
     return 2.3;
 }
-inline std::array<double,4> axles(const Spec& s,Car role=Car::Lead){
-    const int car=role==Car::Lead?0:role==Car::Coach?1:s.cars-1;
-    double offset=s.truckInset(car,false),half=s.nanatsu() && !car?1.15:bogiePitch(s)*.5;
+inline std::array<double,4> axles(const Spec& s,Car role=Car::Lead,int coach=1){
+    const int car=role==Car::Lead?0:role==Car::Coach?coach:s.cars-1;
+    double offset=s.truckInset(car,false),half=s.nanatsu() && !car?1.15:bogiePitch(s,car)*.5;
     const double rear=s.truckInset(car,true)-s.length(car);
     return {-offset+half,-offset-half,rear+half,rear-half};
 }
 inline V doorPosition(const Spec& s,double fraction,int group=0,Car role=Car::Lead,int car=1){
     if(aftOnly(s,car))group=1;
     double t=std::clamp(fraction,0.,1.);
+    // These leaves run in the wall, inboard of the fixed pocket lights.
+    if(s.jnrLocal())return {(group?.669:-.669)*t*t*(3.-2.*t),0.,0.};
     if(pairedDoors(s,car)){
         // Unseat first, slide into pockets behind the body, and ease
         // to a stop. Negative travel is toward the rear of the train.

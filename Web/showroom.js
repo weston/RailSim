@@ -81,20 +81,22 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       for (const hand of hands) hand.hidden = true;
     }
     if (tour) {
-      const cafe = tour.balcony
-        ? action('balcony', 'Deck', 'doors', 'Deck')
-        : piano
-          ? action('piano', 'Piano', 'piano', 'Piano') +
-            (tour.beds ? action('beds', 'Beds', 'bed', 'Beds') : '')
-          : tour.ocean
-            ? action('ocean', 'Premium', 'coach', 'Premium')
-            : tour.skylight
-              ? action('sky', 'Sky window', 'sun', 'Sky window')
-              : curtain
-                ? action('mark', 'Sign', 'rail', 'Sign')
-                : tour.cafe
-                  ? action('cafe', 'Café', 'dining', 'Café')
-                  : '';
+      const cafe = tour.fans
+        ? action('fans', 'Fans', 'fan', 'Fans')
+        : tour.balcony
+          ? action('balcony', 'Deck', 'doors', 'Deck')
+          : piano
+            ? action('piano', 'Piano', 'piano', 'Piano') +
+              (tour.beds ? action('beds', 'Beds', 'bed', 'Beds') : '')
+            : tour.ocean
+              ? action('ocean', 'Premium', 'coach', 'Premium')
+              : tour.skylight
+                ? action('sky', 'Sky window', 'sun', 'Sky window')
+                : curtain
+                  ? action('mark', 'Sign', 'rail', 'Sign')
+                  : tour.cafe
+                    ? action('cafe', 'Café', 'dining', 'Café')
+                    : '';
       const jump =
         tour.green >= 0
           ? action('level', 'Green Car', 'double', 'Green Car') +
@@ -139,6 +141,9 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
     const freight = model.freight;
     let selection,
       dark = false,
+      fanOn = false,
+      fanRate = 0,
+      fanAngle = 0,
       spinning = false,
       doorway = false,
       open = false,
@@ -160,7 +165,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         const scale = 1.72 / Math.min(canvas.clientWidth, canvas.clientHeight) / lens.target;
         const angle = view.azimuth + dx * scale;
         view.azimuth = selection === 'tour' ? angle : Math.max(-1.15, Math.min(1.15, angle));
-        const ceiling = selection === 'tour' && (aisle?.stop?.sky || tour.ocean) ? 1.556 : 0.49;
+        const ceiling = selection === 'tour' && (aisle?.stop?.sky || tour.ocean || tour.fans) ? 1.556 : 0.49;
         view.elevation = Math.max(
           -1.18,
           Math.min(ceiling, view.elevation + dy * scale * (inverted ? -1 : 1)),
@@ -190,6 +195,14 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         }
         joinSlider();
       }
+      if (fanOn && reduce.matches) {
+        fanOn = false;
+        fanRate = 0;
+        fanButton(aisle.stop);
+      }
+      const speedTarget = fanOn ? 6.6 : 0;
+      fanRate += Math.max(-dt * 6.2, Math.min(dt * 10.5, speedTarget - fanRate));
+      fanAngle = (fanAngle + fanRate * dt) % (2 * Math.PI);
       if (spinning) metres += dt * (steam ? 1.63 : 2.31);
       if (revolving) {
         degrees += dt * 54;
@@ -229,6 +242,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         ...view,
         zoom,
         distance: metres,
+        fanAngle,
         motion,
         roller,
         lift,
@@ -266,6 +280,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         (join && !join.paused) ||
         revolving ||
         spinning ||
+        fanRate > 0 ||
         door !== target ||
         motion !== Number(moved) ||
         roller !== Number(lowered) ||
@@ -413,6 +428,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
           if (tour.skylight) skyButton(null);
           if (piano) pianoButton(null);
           if (tour.beds) bedButton(null);
+          if (tour.fans) fanButton(null);
           if (tour.balcony) deckButton(null);
           if (tour.ocean) oceanButton(null);
         }
@@ -622,6 +638,18 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       if (stop?.swivel) target.setAttribute('aria-pressed', moved);
       else target.removeAttribute('aria-pressed');
     }
+    function fanButton(stop) {
+      if (!stop?.fan) {
+        fanOn = false;
+        fanRate = 0;
+      }
+      const target = command('fans');
+      const label = stop?.fan ? (fanOn ? 'Stop' : 'Spin') : 'Fans';
+      target.innerHTML = icon(fanOn ? 'pause' : 'fan') + label;
+      target.setAttribute('aria-label', label);
+      if (stop?.fan && !reduce.matches) target.setAttribute('aria-pressed', fanOn);
+      else target.removeAttribute('aria-pressed');
+    }
     function bedButton(stop) {
       const target = command('beds');
       // Keep three big controls on narrow screens. The two shortcuts
@@ -675,6 +703,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
           deckButton(stop);
         }
         if (piano) pianoButton(stop);
+        if (tour.fans) fanButton(stop);
         if (tour.beds) {
           moved = false;
           motion = 0;
@@ -859,6 +888,16 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
           view.x = stage.carCenter(9);
           preset('tour', true);
         }
+      } else if (id === 'fans') {
+        if (selection === 'tour' && aisle.stop.fan) {
+          if (reduce.matches) fanAngle += Math.PI / 3;
+          else fanOn = !fanOn;
+          fanButton(aisle.stop);
+          invalidate();
+        } else {
+          view.x = stage.carCenter(tour.rooms.find((r) => r.fan).car);
+          preset('tour', true);
+        }
       } else if (id === 'beds') {
         if (selection === 'tour' && aisle.stop.beds) {
           moved = !moved;
@@ -956,6 +995,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
           !aisle.stop?.swivel &&
           !aisle.stop?.deck &&
           !aisle.stop?.beds &&
+          !aisle.stop?.fan &&
           !aisle.stop?.keys)
       )
         return;
@@ -963,6 +1003,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       if (index === undefined) return;
       if (aisle.stop?.deck) return actionFor('balcony');
       if (aisle.stop?.beds && index === 'beds') return actionFor('beds');
+      if (aisle.stop?.fan && index === 'fans') return actionFor('fans');
       if (aisle.stop?.keys) return piano.tap(index);
       if (aisle.stop?.sky) return actionFor('sky');
       if (aisle.stop?.swivel) return actionFor('ocean');

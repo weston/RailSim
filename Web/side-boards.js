@@ -390,6 +390,18 @@ function atlas(code, destination, cars, origin, rowLabels) {
       'モハ322-1',
       'クモハ323-1',
     ],
+    103: [
+      'クハ103-760',
+      'モハ102-913',
+      'モハ103-913',
+      'サハ103-217',
+      'モハ102-912',
+      'モハ103-912',
+      'サハ103-194',
+      'モハ102-911',
+      'モハ103-911',
+      'クハ103-747',
+    ],
     E235: set47,
     E233: e01,
     Chuo: [
@@ -654,6 +666,9 @@ export function carriageSigns(parent, coaches, code, destination, disposables, o
     } else if (code === 'Rapit' && coaches.length === 6) {
       mark(first - sign * 1.354, 3.282, 0.998, 0.159, board);
       mark(first + sign * 0.669, 2.487, 0.182, 0.182, tile(i));
+    } else if (code === '103' && coaches.length === 10) {
+      mark(-coach.length * 0.5, 3.211, 1.111, 0.191, board);
+      for (const x of gates) mark(x, 2.98, 0.141, 0.141, tile(i));
     } else if (code === '323') {
       mark((gates[0] + gates[1]) * 0.5, 3.238, 1.237, 0.21, board);
       for (const x of gates) mark(x - sign * 0.84, 3.263, 0.204, 0.204, tile(i));
@@ -711,41 +726,43 @@ export function carriageSigns(parent, coaches, code, destination, disposables, o
     }
     const width = code === '923' && coaches.length === 7 ? 64 : 126;
     const xPlate =
-      code === '87' && coaches.length === 10
-        ? i === 0
-          ? -18.311
-          : i === 9
-            ? -2.239
-            : -0.5 * coach.length
-        : code === 'E001' && coaches.length === 10
+      code === '103' && coaches.length === 10
+        ? -coach.length * 0.5
+        : code === '87' && coaches.length === 10
           ? i === 0
-            ? -20.676
-            : -0.335
-          : (code === 'N100' && coaches.length === 6) || (code === 'E261' && coaches.length === 8)
-            ? -0.5 * coach.length
-            : code === '001' && coaches.length === 8
-              ? i
-                ? -1.048
-                : 1.106 - coach.length
-              : code === 'AE' && coaches.length === 8
-                ? first - 1.204
-                : code === 'E259' && coaches.length === 6
-                  ? -coach.length * 0.5
-                  : code === 'K80000' && coaches.length === 8
-                    ? i === 0
-                      ? 1.07 - coach.length
-                      : -1.07
-                    : code === 'K50000' && coaches.length === 6
-                      ? [-20.383, -1.029, -3.679, -19.084, -18.958, -0.946][i]
-                      : sleeper
-                        ? i === 0
-                          ? 1.007 - coach.length
-                          : -1.007
-                        : (shonan || code === 'Chuo') && deck
-                          ? first + 1.449
-                          : deck
-                            ? first
-                            : first - sign * (city ? 1.143 : 2.31);
+            ? -18.311
+            : i === 9
+              ? -2.239
+              : -0.5 * coach.length
+          : code === 'E001' && coaches.length === 10
+            ? i === 0
+              ? -20.676
+              : -0.335
+            : (code === 'N100' && coaches.length === 6) || (code === 'E261' && coaches.length === 8)
+              ? -0.5 * coach.length
+              : code === '001' && coaches.length === 8
+                ? i
+                  ? -1.048
+                  : 1.106 - coach.length
+                : code === 'AE' && coaches.length === 8
+                  ? first - 1.204
+                  : code === 'E259' && coaches.length === 6
+                    ? -coach.length * 0.5
+                    : code === 'K80000' && coaches.length === 8
+                      ? i === 0
+                        ? 1.07 - coach.length
+                        : -1.07
+                      : code === 'K50000' && coaches.length === 6
+                        ? [-20.383, -1.029, -3.679, -19.084, -18.958, -0.946][i]
+                        : sleeper
+                          ? i === 0
+                            ? 1.007 - coach.length
+                            : -1.007
+                          : (shonan || code === 'Chuo') && deck
+                            ? first + 1.449
+                            : deck
+                              ? first
+                              : first - sign * (city ? 1.143 : 2.31);
     // S51 has engraved formation numbers in the car's own wall.
     if (code !== 'E926' || coaches.length !== 6)
       mark(xPlate, sleeper ? 1.442 : deck ? 1.149 : 1.338, width * 0.00358, 0.121, [
