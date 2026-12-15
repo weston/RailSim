@@ -62,10 +62,12 @@ export function crag(f, rx, ry, height, treeline = -1) {
   }
 }
 
-// Fold the steel sides into the shared box. The top and bottom use the
-// same profile so there are no open seams, even on a stacked container.
+// The steel plates in container() close the top and bottom. Keep just
+// the walls here so no two faces cover the same area of the lid.
 export function cargoMesh() {
   const mesh = new T.BoxGeometry(1, 1, 1, 24, 1, 1);
+  mesh.clearGroups();
+  mesh.setIndex(Array.from(mesh.index.array).filter((i) => mesh.attributes.normal.getZ(i) === 0));
   const v = mesh.attributes.position;
   const rgb = [];
   for (let i = 0; i < v.count; i++) {

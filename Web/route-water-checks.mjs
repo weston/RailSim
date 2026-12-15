@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import * as T from 'three';
 import { waysideKit } from './wayside-kit.js';
 import { woodland } from './woodland.js';
+import { container } from './wayside-port.js';
 import { sights } from './wayside.js';
 import { crossingSpans } from './wayside-bridges.js';
 
@@ -12,6 +13,27 @@ const kit = waysideKit(woodland(null));
 const flat = new Float32Array(1 + 21 * 6 + 1);
 for (let i = 0; i <= 20; i++) flat.set([8 * i, 0, 0, 0, 1, 0], 1 + i * 6);
 flat[127] = -8;
+
+// Look down and up through the same spot on a container. At the freight
+// yard a corrugated lid and a flat lid once competed for the same pixels.
+export function checkContainers() {
+  const group = new T.Group();
+  group.userData.road = flat;
+  const plot = kit.plot(group, 0, { km: 1.6, seed: 0, tracks: 1 }, false);
+  const frame = plot.at(40);
+  for (const detail of [true, false]) container(frame, detail ? 0 : 8, 0, 0, 0x872f46, detail);
+  plot.finish();
+  for (const x of [40.17, 48.17]) {
+    for (const up of [true, false]) {
+      const origin = new T.Vector3(x, 0.31, up ? -1 : 4);
+      const ray = new T.Raycaster(origin, new T.Vector3(0, 0, up ? 1 : -1));
+      const z = up ? 0 : 2.64;
+      const hits = ray.intersectObject(group).filter((hit) => Math.abs(hit.point.z - z) < 0.001);
+      assert.equal(hits.length, 1, 'one steel face at each end of a container stack');
+    }
+  }
+  for (const mesh of group.children) if (mesh.isInstancedMesh) mesh.dispose();
+}
 
 function banks(run, { kind, at, side, span }) {
   const group = new T.Group();

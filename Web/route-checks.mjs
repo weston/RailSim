@@ -14,7 +14,7 @@ import { checkReflection } from './route-reversal.mjs';
 import { terminalPlatform, throughPlatform } from './route-platform-checks.mjs';
 import { checkBranches } from './route-branch-checks.mjs';
 import { checkStations } from './route-station-checks.mjs';
-import { waterfront, checkDock } from './route-water-checks.mjs';
+import { waterfront, checkDock, checkContainers } from './route-water-checks.mjs';
 import { checkLoop, loopOffset } from './route-loop-checks.mjs';
 import { moments } from './route-sights.mjs';
 import { shots, galleries } from './route-frames.mjs';
@@ -44,6 +44,7 @@ for (const [name, peak] of peaks) {
 const { models } = core.catalogue();
 const local = wayside(woodland(null), undefined, models);
 checkStations();
+checkContainers();
 checkBranches();
 const checkShape = compareShapes(core);
 const positions = new Set(),
