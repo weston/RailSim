@@ -147,8 +147,8 @@ export function akashi(p, s, side) {
   // catenary below the concrete approach at the shoreline.
   const deck = 12.24,
     span = 197,
-    apron = 89;
-  const height = (x) => deck + 2.81 + 12.54 * ((x - apron - span * 0.5) / (span * 0.5)) ** 2;
+    apron = 80;
+  const height = (x) => deck + 2.81 + 15.88 * ((x - apron - span * 0.5) / (span * 0.5)) ** 2;
   f.box(153, 0, deck, 502, 12.62, 3.66, grey);
   for (const x of [-79, -24, 44]) {
     f.box(x, 0, 0.36, 4.77, 10.87, 23.18, grey);
@@ -157,14 +157,24 @@ export function akashi(p, s, side) {
   for (const a of [apron, apron + span]) {
     f.drum(a, 0, water * 0.5, 14, 3 - water, grey);
     for (const d of [-1, 1]) {
-      f.box(a, 8.37 * d, 13.37, 3.54, 3.17, 31.5, 0x72849b);
-      f.box(a, d * 8.37, 28.1, 3.76, 3.54, 1.46, 0x8597af);
-      f.box(a - 1.81, 8.36 * d, 13.37, 0.16, 1.53, 31.17, lit(metal, 0.32, 0xa4ccfa));
-      f.drum(a, 8.37 * d, 29.51, 0.48, 1.06, lit(red, 1.65, 0xff241d));
+      f.box(a, 8.37 * d, 15.07, 4.08, 3.42, 34.9, 0x72849b);
+      f.box(a, d * 8.37, 31.49, 4.28, 3.76, 1.46, 0x8597af);
+      f.box(a - 2.09, 8.36 * d, 15.07, 0.16, 1.53, 34.57, lit(metal, 0.32, 0xa4ccfa));
+      f.drum(a, 8.37 * d, 32.91, 0.48, 1.06, lit(red, 1.65, 0xff241d));
     }
-    for (const z of [6, 16, 21, 26]) {
-      f.box(a, 0, z, 3.38, 17, 1.22, 0x6e7f92);
-      if (z > 7 && z < 26) for (const d of [-1, 1]) f.beam(a, 7 * d, z, a, -7 * d, z + 5, 0.86, blue);
+    // Full X braces seen from Maiko, including one below the road.
+    // Put the diagonal chords on separate faces where they cross.
+    f.box(a, 0, 30.81, 3.78, 17, 1.18, 0x6e7f92);
+    for (const [lo, hi] of [
+      [1, 10.7],
+      [14, 19.6],
+      [19.6, 25.2],
+      [25.2, 30.8],
+    ]) {
+      for (const d of [-1, 1]) {
+        const at = a + d * 0.62;
+        f.beam(at, -7 * d, lo, at, 7 * d, hi, 1.08, 0x8597af);
+      }
     }
   }
   for (const d of [-1, 1]) {

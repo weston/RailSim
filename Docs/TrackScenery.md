@@ -140,7 +140,7 @@ On Osaka → Nara, the last bend out of the Yamato gorge brings two groups of sp
 
 ## Towers at Maiko and Yahata
 
-From Kobe, look for the nearest suspension tower beside the green octagonal hall. From Okayama, the curve opens up the anchorage above fishing boats. [The view from the JR Kobe Line](https://kobe.ikidane.com/jr/) informed the proportions. The bridge also crosses the Kyoto → Tottori ride, where the next bend takes the train into the hills.
+From Kobe, look for the nearest suspension tower beside the green octagonal hall. From Okayama, the curve opens up the anchorage above fishing boats. [The view from the JR Kobe Line](https://kobe.ikidane.com/jr/) informed the proportions. The [tower at Maiko Park](https://www.jb-honshi.co.jp/english/miniiko/kobe/images/akashi_keyvisual.jpg) shows the crossed steel braces above and below the road. Setting the first tower 80 metres out in the model keeps its outline clear of both the hall and the E5 windscreen pillar on the approach. The bridge also crosses the Kyoto → Tottori ride, where the next bend takes the train into the hills.
 
 On the return from Hiroshima, the top of the red gantry and the ribs of a ship come into view as the tunnel opens. A long enough gap matters here. The [route test](../Web/route-checks.mjs) keeps the mouth at least 200 metres from the centre of the slipway on every ticket, including older lengths. The short ride brings [the view across the Onomichi channel](https://mdai.jp/photo/2017onomichi_kaigan.html) and [the shipyard itself](https://onozo.co.jp/recruitment/photo/) up to the line.
 
@@ -156,7 +156,7 @@ In Outside the camera normally looks towards a point in the first car, 22 to 25 
 
 ## The entrance at Ikura
 
-On Okayama → Yonago, look past the boat on the Takahashi for a slender waterfall between the limestone walls. The green walkway climbs on concrete piers from the near bank to a small roof at the cave mouth. The returning train frames it through the red railway truss. [Okayama’s account of the visit](https://www.opief.or.jp/welcome/30089/) and [photographs of the river and entrances](https://as76.net/plc/ikurado.php) informed the scene. The cab test counts only the falling water.
+On Okayama → Yonago, look past the boat on the Takahashi for a slender waterfall between the limestone walls. The separate streams fan over the ledge and hit the river in a diagonal line. That lets the driver see the white water nearly edge on when coming back from Yonago. The green walkway climbs on concrete piers from the near bank to a small roof at the cave mouth. The returning train frames it through the red railway truss. [Okayama’s account of the visit](https://www.opief.or.jp/welcome/30089/) and [photographs of the river and entrances](https://as76.net/plc/ikurado.php) informed the scene. The cab test counts only the falling water.
 
 ## The sand lift before Tottori
 
@@ -212,7 +212,7 @@ The [turnouts](../Source/kaitrain2/Core/LocalLines.cpp) and overhead wire follow
 
 On Omiya → Sendai, look for both red domes as the pasture comes into view. A Guernsey looks up beside its calf and the water trough, then lowers its muzzle again. The herd takes its markings from the [spring turnout at Minamigaoka Farm](https://www.minamigaoka.co.jp/info/detail/314) in the Nasu highlands. The silhouettes, fences and farm buildings are a composite.
 
-On Morioka → Aomori the tunnel opens into the apple harvest. Look for a little white truck, picking ladders and stacks of wooden boxes where the rows break, with the Hakkoda massif behind them. See [field photographs from an Aomori harvest](https://furufumu.jp/knowledge/5910) and the [growers’ illustrated calendar](https://www.aomori-ringo.or.jp/method/). The visibility check removes only the equipment and loaded boxes. The packing shed alone cannot pass it.
+On Morioka → Aomori the tunnel opens into the apple harvest. Look for a little white truck, picking ladders and stacks of wooden boxes where the rows break, with the Hakkoda massif behind them. See [field photographs from an Aomori harvest](https://furufumu.jp/knowledge/5910) and the [growers’ illustrated calendar](https://www.aomori-ringo.or.jp/method/). On the return from Aomori, a second loading point across the line brings the harvest into the right-hand pane as the shed goes behind the left pillar. The visibility check removes only the equipment and loaded boxes. The packing shed alone cannot pass it.
 
 ## Across Hokkaido
 

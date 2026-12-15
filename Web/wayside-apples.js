@@ -54,6 +54,14 @@ export function appleBarn(p, s, side) {
     bins(f.offset(j, 7.83, 0), 4, 5);
   }
   pickup(p.at(s - 11, side * 11.89, -1, 0.52), 'apples');
+  // A second collection point in the opposite row stays visible past
+  // the E5's left windscreen pillar on the return from Aomori.
+  const stand = p.at(s + 12, -side * 10.25, -1);
+  pickup(stand.offset(0, 0, 0, Math.PI), 'apples');
+  bins(stand.offset(5, 0.32, 0), 4, 5);
+  bins(stand.offset(8.21, -0.18, 0, -0.16), 3, 3);
+  ladder(stand.offset(11.73, 0.13, 0, Math.PI));
+  bins(stand.offset(-6.27, 0.2, 0, 0.17), 5, 4);
   for (const d of [-1, 1]) {
     const edge = p.at(s + 27 * d, side * 12.64, -1);
     ladder(edge.offset(5 * d, 0, 0, d > 0 ? Math.PI : 0));

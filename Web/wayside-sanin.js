@@ -47,22 +47,26 @@ function ikuraFall(p, f) {
     f.solid('granite', j * 3.48, 4.34, h * 0.46, 4.53, 4.57, h * 0.57, j % 2 ? 0x53554d : 0x76766b);
     if (j !== 0) f.tree(j * 3.41, 3.71, h - 1.84, 6 + p.random() * 4, 1);
   }
+  // Fan out over the ledge and strike the river at staggered points.
+  // From the rails the thin curtain is seen almost edge on.
   for (let j = -3; j <= 3; j++) {
-    const x = j * 0.38;
+    const x = j * 0.49;
+    const lip = Math.abs(j) * 0.53;
+    const ledge = -4.3 + 0.95 * j;
     const hue = [0xc1dfe5, 0xf1fcff, 0x9ec7d9][(j + 3) % 3];
     const z = 19 + p.random() * 2;
-    const end = -5.36 - p.random() * 0.67;
-    f.beam(x * 0.84, 1.84, 30.1, x, -1.24, z, 0.46, hue, 0.47);
-    f.beam(x, -1.24, z, x * 1.41, -1.91, 8, 0.53, hue, 0.47);
-    f.beam(x * 1.41, -1.91, 8, x * 1.94, end, 0.55, 0.69, hue, 0.63);
+    const end = -10.34 + j * 1.37 - p.random() * 0.67;
+    f.beam(x * 0.84, 1.84 + lip, 30.1, x, -2.1 + 0.64 * j, z, 0.71, hue, 0.92);
+    f.beam(x, -2.1 + 0.64 * j, z, x * 1.41, ledge, 8, 0.79, hue, 1.13);
+    f.beam(x * 1.41, ledge, 8, x * 1.94, end, 0.55, 0.93, hue, 1.31);
     f.oval(x * 1.94, end, 0.22, 1.58, 2.37, 0.57, hue);
   }
-  p.plume(f.offset(0, -5.76, 0.29), -2.18, 2.8, 1.74);
+  p.plume(f.offset(0, -10.71, 0.29), -2.18, 2.8, 1.74);
 }
 
 export function cave(p, s, side) {
   const f = p.at(s, side * 43, -8, Math.PI);
-  ikuraFall(p, f.offset(-13, -3, 0));
+  ikuraFall(p, f.offset(-15, -6, 0));
   f.solid('granite', 0, 5, 8, 14.21, 7.19, 16.3, 0x959086);
   f.oval(0, -2.14, 11, 4.54, 2.68, 5.42, 0x212421);
   for (let j = 0; j <= 12; j++) {
