@@ -109,15 +109,16 @@ export async function rideSpeeds(page, engine) {
         run.t.load > design.capacity ||
         (m.family === 0
           ? cars.length < 6 || cars.length > 16
-          : cars.length !== (m.code === 'E235' ? 11 : m.cars))
+          : cars.length !== (m.code === 'E235' ? 11 : m.code === 'E233' ? 10 : m.cars))
       )
         throw Error('Wrong formation ' + m.code);
       const testSet = m.code === 'E956' || m.code === '923';
       const yamabiko = m.code === 'E2';
       const hikari = m.code === '100';
       const yamanote = m.code === 'E235';
+      const shonan = m.code === 'E233';
       if (
-        (!testSet && !yamabiko && !hikari && new Set(cars).size > (yamanote ? 6 : 4)) ||
+        (!testSet && !yamabiko && !hikari && new Set(cars).size > (yamanote ? 6 : shonan ? 9 : 4)) ||
         cars[0] === cars.at(-1)
       )
         throw Error('Coach templates were lost ' + m.code);
@@ -153,6 +154,7 @@ export async function rideSpeeds(page, engine) {
         g.dispose();
       }
       if (
+        !shonan &&
         middle.some(
           (car, i) =>
             !deck(m, i + 1) &&
@@ -161,6 +163,23 @@ export async function rideSpeeds(page, engine) {
         )
       )
         throw Error('Duplicated intermediate car geometry on ' + m.code);
+      if (shonan) {
+        if (
+          m.rideCapacity !== 1412 ||
+          cars.map((c) => c.seats.length / 4).join(',') !== '40,60,54,90,90,54,54,54,60,40'
+        )
+          throw Error('Lost E-01 facing seats, end saloons or seats between the wheels');
+        if (
+          cars[1].body !== cars[8].body ||
+          cars[5] !== cars[7] ||
+          [5, 6, 7].some((i) => cars[i].body !== cars[2].body || cars[i].parts !== cars[2].parts) ||
+          cars[2].body === cars[1].body ||
+          new Set(middle.map((c) => c.body)).size !== 4 ||
+          cars.some((c, i) => !!c.upperWindows !== (i === 3 || i === 4)) ||
+          cars[6].pantograph === cars[2].pantograph
+        )
+          throw Error('Incorrect Shonan coach reuse or Green Car placement');
+      }
       if (yamanote) {
         const pattern = cars.map((c) => c.seats.length / 4).join(',');
         if (
@@ -217,7 +236,7 @@ export async function rideSpeeds(page, engine) {
         923: '2,6',
         700: '5,12',
         N700S: '5,12',
-        E233: '2',
+        E233: '3,7,9',
         E235: '3,6,9',
         OM400: '',
         0: '2,4,6,8,10',
@@ -380,21 +399,23 @@ export async function rideSpeeds(page, engine) {
             inv.copy(car.body.matrix).invert();
             const markers = car.entries
               ? 2 + car.entries.length
-              : 2 * car.singleDoors.length + 1 + Number(yamabiko && i === 8);
+              : (shonan ? 3 : 2) * car.singleDoors.length + 1 + Number(yamabiko && i === 8);
             const firstScreen = seen + 8 * markers;
-            const last = firstScreen + (yamanote ? car.entries.length * 16 : 0);
+            const perDoor = yamanote ? 16 : shonan ? 8 : 0;
+            const last = firstScreen + (car.entries?.length ?? 0) * perDoor;
             for (; seen < last; seen++) {
               p.fromBufferAttribute(pos, seen).applyMatrix4(inv);
               const side = seen % 8 < 4 ? -1 : 1;
               if (seen >= firstScreen) {
                 const monitor = seen - firstScreen;
-                const dx = (p.x - car.entries[Math.floor(monitor / 16)]) * side;
+                const dx = (p.x - car.entries[Math.floor(monitor / perDoor)]) * side;
                 const offset =
-                  (monitor % 16 < 8 ? -0.263 : 0.263) + ([0, 3].includes(monitor % 4) ? -0.241 : 0.241);
+                  (shonan ? 0 : monitor % 16 < 8 ? -0.263 : 0.263) +
+                  (shonan ? 0.3455 : 0.241) * ([0, 3].includes(monitor % 4) ? -1 : 1);
                 if (
                   Math.abs(dx - offset) > 0.0002 ||
                   Math.abs(p.y - side * car.width * 1.16) > 0.0002 ||
-                  Math.abs(Math.abs(p.z - 3.236) - 0.1275) > 0.0002
+                  Math.abs(Math.abs(p.z - (shonan ? 3.239 : 3.236)) - (shonan ? 0.099 : 0.1275)) > 0.0002
                 )
                   throw Error('Misaligned interior display ' + m.code);
                 continue;
@@ -545,11 +566,24 @@ export async function rideSpeeds(page, engine) {
         throw Error('Invalid showroom assembly for ' + expected.code);
       if (expected.family === 2 && expected.code !== 'KiHa40') {
         let start = 0;
-        for (const car of display.cars) {
+        for (const [j, car] of display.cars.entries()) {
           // Four axles, then the two sliding groups in the car's frame.
           const left = start + 5 * 16 + 12,
             right = left + 16;
-          if (
+          if (expected.code === 'E233' && [3, 4].includes(j)) {
+            if (
+              car.entries ||
+              car.singleDoors?.length !== 2 ||
+              car.singleDoors[0] !== -4.063 ||
+              rolled[left] !== 0 ||
+              rolled[right] !== 0 ||
+              open[left] > -0.94 ||
+              open[right] < 0.94 ||
+              open[left + 1] < 0.1 ||
+              open[right + 1] < 0.1
+            )
+              throw Error('Green Car plug doors did not clear both vestibules');
+          } else if (
             car.entries.length !== (expected.code === 'G1000' ? 3 : 4) ||
             car.entries.some((d) => !(d < -1 && d > 1 - display.body)) ||
             rolled[left] !== 0 ||
@@ -599,11 +633,11 @@ export async function rideSpeeds(page, engine) {
       const handles = split(m) ? 2 : Number(handle);
       if (cars.at(-1).parts.length !== (hauled ? 4 : 5 + rearPanels + handles))
         throw Error('Unexpected equipment on the final wagon of ' + m.code);
-      if (yamanote) {
+      if (yamanote || shonan) {
         for (const [i, car] of cars.entries()) {
           const count = car.seats.length / 4;
           if (!core.sit(i, count - 1) || core.sit(i, count))
-            throw Error('Incorrect Yamanote seat map in car ' + (i + 1));
+            throw Error('Incorrect ' + m.code + ' seat map in car ' + (i + 1));
         }
         core.command('view', 1);
       }

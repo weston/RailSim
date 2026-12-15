@@ -16,7 +16,8 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 * **Front**, **Side** and **Back** jump to different angles. Drag the slider to see each car. Try the last car of Seven Stars at night.
 * Tap **Roof** from the front or back to find the nearest pantograph. Slide along the roof, then tap **Roof** again to centre the view on the equipment. **Side** keeps you on the same car.
 * **Cab** puts you in the driver's seat. Drag the slider to test the speedometer from zero to the train's top speed. Try the sliding pointer on the 0 Series, the round dial on D51 and the screens on N700S. Drag the view to look around or tap **Cab** again to center the dial. The route display uses the full distance between your selected stops. Your train on the map stays where you left it.
-* **Door** opens the entrance. Tap again to close it. On the seven commuter and subway models, move to any car to see the double doors slide apart. The Ginza Line has three pairs on the platform side of each car. The other six have four.
+* **Door** opens the entrance. Tap again to close it. Most commuter and subway cars have four pairs of sliding doors on the platform side. The Ginza Line has three pairs. The E233 Green Cars have a single sliding door at each end.
+* On the [E233 Shonan](#two-floors-on-the-starter-train), **Inside** takes you into the selected car. **Green Car** jumps to the double-decker. Switch between **Downstairs** and **Upstairs** to see the same row on the other level.
 * On the **E235 Yamanote**, slide to a car, tap **Inside** and drag the slider again to travel down its aisle. Turn to look at the route screens above each door. **Outside** keeps the same car selected.
 * Try **Door** on car 4 of the E4 Max. Look for the blue service cabinet, 1F and 2F plates and stairs on each side. You can inspect every car on the Shinkansen, KiHa 40, commuter and express trains and self-propelled sleepers. Steam engines, freight trains and Seven Stars show the locomotive entrance. The stairs are model details. Boarding in the company game is still at the first car.
 * On the N700S, 300 Series and 700 Series, try **Door** near the middle of the long train. Each of the 16 cars has an entrance at both ends. Drag the slider past a window row and try **Door** again to see the opposite entrance.
@@ -33,6 +34,22 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 | E1 Max · Stairs behind the door | D51 · Rods and driving wheels |
 |---|---|
 | ![Open E1 Max entrance with a staircase and a green service cabinet](Captures/Fleet/E1-door.jpg) | ![D51 running gear in Wheels view](Captures/Fleet/D51-wheels.jpg) |
+
+### Two floors on the starter train
+
+| Upstairs · Curved glass and blue seats | Downstairs · Plum seats between the wheels |
+|---|---|
+| ![E233 upper saloon and the control to go downstairs](Captures/Fleet/E233-upstairs.jpg) | ![Lower saloon of car 4 in the E233](Captures/Fleet/E233-downstairs.jpg) |
+
+After the first round trip, try **Train shop → E233 → 3D → Green Car**. Drag the slider past nine rows. Tap **Downstairs**. Look up at the lights over each seat. **Outside** takes you to the same car, where **Door** reveals the steps. Slide to car 5 for the other double-decker.
+
+| From the platform | Inside a driving car |
+|---|---|
+| ![E233 number 4 with a single entrance, stairs and upper and lower windows](Captures/Fleet/E233-green.jpg) | ![Pairs of facing seats behind the cab in E-01](Captures/Fleet/E233-boxes.jpg) |
+
+Look for **E-01** by the front window. Cars 1, 2, 9 and 10 have groups of four seats facing each other. Cars 3, 6, 7 and 8 have benches along the walls. The Green Cars have 36 seats upstairs, 34 downstairs and another 20 on the ends. The full formation has 596 seats and room for standing riders. The game draws a sample of riders and leaves the tour empty so you can see the fittings.
+
+The [reference notes](../Art/SOURCES.md#shonan-e-01) link to the original seating plan and photos. Shorter company trains keep the Chuo colours.
 
 ### Spot the odd car on the Yamanote
 
@@ -192,7 +209,7 @@ These are original interpretations adapted to one fictional line. The names belo
 | 6 | [500 Series Kodama](../Art/Fleet/500.jpg) | Long silver taper, rounded sections and dark canopy | [500 Series photo](https://commons.wikimedia.org/wiki/File:JRW-500-nozomi.jpg) |
 | 7 | [E4 Max](../Art/Fleet/E4.jpg) | P20, raised lamp housings and two levels in every car | [E4 photo](https://commons.wikimedia.org/wiki/File:Series-E4-P20.jpg) |
 | 8 | [E235 Yamanote](../Art/Fleet/E235.jpg) | Set 47, 11 cars, [converted trailer](#spot-the-odd-car-on-the-yamanote) and green handgrips | [JR East E235](https://www.jreast.co.jp/train/local/e235.html) |
-| 9 | [E233 Chuo](../Art/Fleet/E233.jpg) | Orange bands, angled windshield and twin lamp pairs | [JR East E233](https://www.jreast.co.jp/train/local/e233.html) |
+| 9 | [E233 Shonan](../Art/Spots/shonan-yokohama.jpg) | [E-01, ten cars and two decks](#two-floors-on-the-starter-train) in rides, [Chuo](../Art/Fleet/E233.jpg) in the company | [JR East E233](https://www.jreast.co.jp/train/local/e233.html) |
 | 10 | [E259 Narita](../Art/Fleet/E259.jpg) | Raised airport cab, split dark gangway, stacked lights and red roof stripe | [E259 photo](https://commons.wikimedia.org/wiki/File:Series-E259_NE018.jpg) |
 | 11 | [KiHa 40 Local](../Art/Fleet/KiHa40.jpg) | Central cab door, exposed jumper hoses and low diesel motor note | [KiHa 40 photo](https://commons.wikimedia.org/wiki/File:JRE-Kiha40-1005.jpg) |
 | 12 | [285 Sunrise](../Art/Fleet/285.jpg) | Rounded cream cab, rising sun, twin lamp pairs, claret upper storey and sleeping berths | [285 photo](https://commons.wikimedia.org/wiki/File:Series285-0_I2.jpg) |

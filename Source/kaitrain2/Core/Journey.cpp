@@ -221,10 +221,11 @@ void Journey::change(View target){
     if(target==View::Design){yaw=.28;tilt=.07;}
 }
 bool Journey::sit(int carIndex,int seat,V cushion,double facing){
+    const double lowestSeat=shonanGreen(train,carIndex)?greenLower+.412:1.1;
     if(!onboard || assist || train.freight() || carIndex<0 || carIndex>=train.cars || seat<0 ||
        !std::isfinite(facing) || !std::isfinite(cushion.norm()) || cushion.x>=0 ||
        cushion.x<=-train.length() || std::abs(cushion.y)>=train.halfWidth() ||
-       cushion.z<1.1 || cushion.z>3.)return false;
+       cushion.z<lowestSeat || cushion.z>3.)return false;
     change(View::Seat);
     seatCar=carIndex;seatIndex=seat;
     deck=cushion.z>2.?1:cushion.z<1.4?2:0;

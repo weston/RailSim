@@ -10,6 +10,8 @@ After the first round trip, pick **Start → Destination → Train**. **Build** 
 
 Tap **Train shop → 3D** on any of the [51 trains](Docs/Fleet.md#inspect-a-train) for a free look. Turn the train with a drag and pinch to zoom. Try **Wheels** on a steam locomotive, or switch to **Cab** and move the slider to test the speedometer.
 
+The [starter E233](Docs/Fleet.md#two-floors-on-the-starter-train) has ten cars. Open **3D → Green Car**, slide along the blue seats upstairs and tap **Downstairs**. Try **Inside** on the [E235](Docs/Fleet.md#spot-the-odd-car-on-the-yamanote) or **Dining car** on the [100 Series](Docs/Fleet.md#a-restaurant-on-the-grand-hikari).
+
 Try the [E956 ALFA-X](Docs/Fleet.md#two-ends-of-the-alfa-x). Its two noses have different shapes and lengths. Tap **Back → Cab** to look out over the longer nose.
 
 On [Doctor Yellow](Docs/Fleet.md#above-the-windows), tap **Roof** to find the two arms on car 2. Slide to car 3 and tap **Roof** again to see the little window where the crew watches the wires.

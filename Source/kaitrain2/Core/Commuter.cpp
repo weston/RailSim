@@ -333,9 +333,14 @@ void commuterFront(Model& m,const Spec& s,bool rear){
         numberPlate(m,mask.point(-1.356,1.978,.008),normal,{-normal.y,normal.x,0},
                     "47",.064,Shell,Seal,false);
     }
+    if(shonan(s)){
+        const auto normal=mask.normal(.985,1.987);
+        numberPlate(m,mask.point(.985,1.987,.017),normal,{-normal.y,normal.x,0},
+                    "E-01",.074,Shell,Seal,false);
+    }
     drawgear(m,s);
     double x=loop?-.093:-.247;
     m.box(Rubber,{x-.009,0,3.543},{.069,1.651,.302});
-    destination(m,loop?"YAMANOTE":"CHUO",x,3.543,.031);
+    destination(m,loop?"YAMANOTE":shonan(s)?"SHONAN":"CHUO",x,3.543,.031);
 }
 }

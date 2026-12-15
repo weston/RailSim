@@ -14,7 +14,16 @@ inline constexpr double cabPartition=.783;
 // train that shares the track. Its fourth doorway sits closer to the third.
 inline bool yamanote(const Spec& s){return s.series==Series::E235 && s.cars==11;}
 inline bool offsetTrailer(const Spec& s,int car){return yamanote(s) && car==9;}
+// The base E-01 formation starts at the Atami end. Cars 4 and 5
+// have end saloons above the bogies and two decks between them.
+inline bool shonan(const Spec& s){return s.series==Series::E233 && s.cars==10;}
+inline bool citySet(const Spec& s){return yamanote(s) || shonan(s);}
+inline bool shonanGreen(const Spec& s,int car){return shonan(s) && (car==3 || car==4);}
+inline bool shonanBoxes(const Spec& s,int car){return shonan(s) && (car<2 || car>=8);}
+inline bool pairedDoors(const Spec& s,int car){return s.commuter() && !shonanGreen(s,car);}
+inline constexpr double greenDoor=4.063,greenOpening=.942,greenUpper=2.314,greenLower=.524;
 inline bool standbyArm(const Spec& s,int car){
+    if(shonan(s))return car==6;
     return s.suburban() && (!yamanote(s) || car==5);
 }
 // Full-length J70 and V9 formations. The shorter workshop consists use

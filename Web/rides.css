@@ -2345,22 +2345,38 @@
   right: var(--margin);
   top: var(--margin);
 }
-#rr-exhibit [data-model='tour'] {
+#rr-exhibit .rr-tours {
   position: absolute;
   left: var(--margin);
   top: calc(var(--margin) + clamp(78px, 3.6vw + 58px, 94px));
+  display: flex;
+  gap: 7px;
+}
+#rr-exhibit .rr-tours button {
   gap: 7px;
   font-size: 15px;
+}
+#rr-exhibit .rr-tours [data-model='level'] {
+  background: #0b6248;
+  color: white;
+}
+#rr-exhibit .rr-tours [data-model='level']:hover {
+  background: #117a58;
 }
 #rr-exhibit .in-tour [data-model='tour'] {
   color: #033e35;
   background: var(--rr-mint);
 }
 @media (max-height: 510px) and (orientation: landscape) {
-  #rr-exhibit [data-model='tour'] {
+  #rr-exhibit .rr-tours {
     left: auto;
     right: calc(var(--margin) + 56px);
     top: var(--margin);
+  }
+  #rr-exhibit .rr-tours button {
+    gap: 4px;
+    padding: 0 8px;
+    font-size: 14px;
   }
 }
 .rr-caption {

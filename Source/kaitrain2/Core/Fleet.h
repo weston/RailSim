@@ -182,6 +182,7 @@ inline Spec preset(Series id){
 inline Spec ridePreset(Series id){
     auto train=preset(id);
     switch(id){
+        case Series::E233:train.cars=10;break;
         case Series::E235:train.cars=11;break;
         case Series::N700S: case Series::Bullet100: case Series::Bullet300: case Series::Bullet700:train.cars=16;break;
         case Series::Zero: case Series::E7: case Series::MaxE1:train.cars=12;break;

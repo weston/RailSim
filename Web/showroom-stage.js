@@ -124,14 +124,29 @@ function interiorTour(cars, body, code) {
       },
     };
   }
-  if (code === 'E235' && cars.length === 11) {
+  const shonan = code === 'E233' && cars.length === 10;
+  if (shonan || (code === 'E235' && cars.length === 11)) {
     return {
       title: 'Inside',
       icon: 'coach',
       label: 'Move along the aisle',
       unit: 'Section',
       count: 4,
-      path(car) {
+      green: shonan ? cars.findIndex((car) => car.upperWindows) : -1,
+      path(car, downstairs = false) {
+        if (shonan && cars[car].upperWindows) {
+          return {
+            car,
+            title: downstairs ? 'Downstairs' : 'Upstairs',
+            count: 9,
+            unit: 'Row',
+            start: -car * pitch - body + 6.14,
+            distance: 7.76,
+            eye: downstairs ? 1.804 : 3.594,
+            tilt: -0.153,
+            yaw: 0,
+          };
+        }
         const gates = cars[car].entries;
         const direction = gates[0] > gates.at(-1) ? 1 : -1;
         const start = gates.at(-1) - direction * 0.713;
@@ -231,7 +246,10 @@ export function displayTrack(canvas, core, index, entry, route) {
       if (series === 'E233' && s.name === 'Paint') s.rgb = 0xf2771d;
       let m;
       if (s.name === 'Hearth' || s.name === 'FireDoor') m = stock.hearth(s);
-      else if (['Paint', 'Ribbon', 'Body', 'Fabric', 'Glass', 'Zinc'].includes(s.name))
+      else if (
+        ['Paint', 'Ribbon', 'Body', 'Fabric', 'Glass', 'Zinc'].includes(s.name) ||
+        (series === 'E233' && s.name === 'Carmine')
+      )
         m = stock.finish(s, steam, series);
       else {
         m = new T.MeshStandardMaterial({

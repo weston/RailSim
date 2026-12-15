@@ -130,6 +130,10 @@ PBR material(Surface id,const Spec& spec) {
     }
     if(id==Fabric)result.rgb=spec.type().seats;
     if(id==Fabric && yamanote(spec))result.rgb=0x65a936;
+    if(shonan(spec)){
+        if(id==Fabric)result.rgb=0x273e82;
+        if(id==Carmine){result.rgb=0x96204f;result.rough=.83;result.metal=.02;}
+    }
     if(id==Carmine && grandHikariSet(spec)){
         result.rgb=0x7a2431;
         result.metal=.05;

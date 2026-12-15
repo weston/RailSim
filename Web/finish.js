@@ -140,12 +140,14 @@ export function rollingStock(renderer, scene) {
   }
   function finish(s, steam = false, series = '') {
     const window = s.name === 'Glass',
-      cloth = s.name === 'Fabric',
+      plum = series === 'E233' && s.name === 'Carmine',
+      cloth = s.name === 'Fabric' || plum,
       green = cloth && series === 'E235',
+      fleck = cloth && series === 'E233',
       panel = s.name === 'Paint' || s.name === 'Ribbon' || s.name === 'Body';
     const coating = window ? 0.91 : cloth ? 0 : s.name === 'Zinc' ? 0.13 : steam ? 0.28 : 0.64;
     const m = new T.MeshPhysicalMaterial({
-      name: s.name,
+      name: plum ? 'Plum' : s.name,
       color: window ? 0x195363 : s.rgb,
       side: T.DoubleSide,
       roughness: window ? 0.097 : s.rough,
@@ -162,7 +164,7 @@ export function rollingStock(renderer, scene) {
     if (window) m.forceSinglePass = true;
     // The body, nose and stripes use the same coating, reflections and
     // assembly sweep. Each finish keeps its own colour and metalness.
-    const key = panel ? 'Paint' : green ? 'lime' : s.name;
+    const key = panel ? 'Paint' : green ? 'lime' : fleck ? 'fleck' : s.name;
     m.customProgramCacheKey = () => 'car/' + key + (steam ? '/steam' : '');
     m.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, { uLocal: cabin, uReflection: weight, uRaining: wet });
@@ -251,6 +253,23 @@ export function rollingStock(renderer, scene) {
           float dots=smoothstep(.186,.244,max(check.x,check.y));
           outgoingLight*=vec3(.93,1.05,.714)*(.92+.327*thread*(dots-.63));
           `
+              : fleck
+                ? `
+          // Short coloured tufts woven in alternating diamond rows.
+          // Sampling in coach space anchors the pattern to moving seats.
+          vec2 yarn = vec2(vRail.y-.213*vRail.x, vRail.z+vRail.x*.54);
+          float close = 1.-smoothstep(.002,.011,max(fwidth(yarn.x),fwidth(yarn.y)));
+          vec2 lattice=vec2(yarn.x+yarn.y,yarn.y-yarn.x)*49.;
+          vec2 a=floor(lattice);
+          vec2 b=fract(lattice)-.5;
+          float seed=fract(sin(dot(a,vec2(34.23,5.143)))*479.43);
+          float tuft=1.-smoothstep(.19,.57,length(b));
+          float glint=sin(316.*yarn.y+17.*cos(yarn.x*64.))*cos(yarn.x*152.);
+          float dye=tuft*(seed-.5)*.77+glint*.126;
+          float fold= .937+.063*cos(45.*yarn.x+16.*sin(yarn.y*13.));
+          outgoingLight*=fold*(.786+.89*close*dye);
+          outgoingLight+=vec3(.029,.033,.049)*tuft*step(.63,seed)*close;
+          `
               : ''
           }
         `
@@ -263,7 +282,7 @@ export function rollingStock(renderer, scene) {
   function saloon(base, code, length) {
     const floor = base.name === 'Carpet';
     const grand = code === '100';
-    const city = code === 'E235';
+    const city = code === 'E235' || code === 'E233';
     const m = base.clone();
     const offset = code === 'N700S' ? 0.255 : 0;
     if (floor && offset) m.color.setHex(0x65605d);

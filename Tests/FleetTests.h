@@ -806,6 +806,76 @@ static void checkGrandHikari(){
     assert(estimate(s).capacity==tickets && bulletSeats(s)==tickets);
 }
 
+static void checkShonan(){
+    const auto s=ridePreset(Series::E233);
+    assert(shonan(s) && !shonan(preset(s.series)) && estimate(s).capacity==1412);
+    constexpr int seated[]={40,60,54,90,90,54,54,54,60,40};
+    int places=0,entries=0;
+    for(int i=0;i<s.cars;++i){
+        Car role=roleOf(s,i);
+        bool split=i==3 || i==4,collector=collectorOn(s,i);
+        assert(collector==(i==2 || i==6 || i==8));
+        assert(hasDecks(s,role,i)==split && pairedDoors(s,i)!=split);
+        Model arm,trucks;
+        Seating seats;
+        Doors groups;
+        auto coach=buildCar(s,role,{.seats=&seats,.trucks=&trucks,.collector=collector,.doors=&groups,
+                                    .pantograph=&arm,.carIndex=i});
+        checkMesh(coach);
+        checkRunningGear(s,role,coach,trucks);
+        assert(int(seats.size())==seated[i]);
+        places+=int(seats.size());
+        int upper=0,lower=0,pairs=0;
+        for(auto& seat:seats){
+            const auto p=seat.position;
+            assert(p.x<0 && p.x>-s.length() && std::abs(p.y)<s.halfWidth());
+            if(p.z>2.)upper++;
+            if(p.z<1.4)lower++;
+            if(std::abs(std::sin(seat.facing))<.001)pairs++;
+        }
+        assert(pairs==(split?90:role!=Car::Coach?32:(i==1 || i==8)?48:0));
+        assert(upper==(split?36:0) && lower==(split?34:0));
+        if(split){
+            bool curved=false;
+            for(const auto& v:coach.meshes.at(Glazing).vertices)
+                if(v.z>3.8 && std::abs(v.y)<1.28 && std::abs(v.nz)>.2)curved=true;
+            assert(curved);
+            // The floor and seat bases must remain inside the inward
+            // taper of the lower skirt, even on the underside.
+            for(auto surface:{Carpet,CabSlate,Linen,Shell,Plaster})
+                for(auto& v:coach.meshes.at(surface).vertices){
+                    if(v.x>-5 || v.x<-15 || v.z>.782)continue;
+                    double shell=1.478+(v.z-.342)*.172/.44;
+                    assert(std::abs(v.y)*1.65/s.halfWidth()<shell-.005);
+                }
+        }
+        if(collector){
+            bool folded=false;
+            for(const auto& v:arm.meshes.at(Seal).vertices)
+                if(v.x>-7. && v.z>3.9)folded=true;
+            assert(folded==(i==6));
+        }else assert(arm.meshes.empty());
+        for(int j=0;j<(split?2:4);j++){
+            double x=entryCenter(s,role,j,i);
+            for(auto& seat:seats)assert(std::abs(x-seat.position.x)>(split?.655:.74));
+            for(int group=0;group<2;group++){
+                if(split && j!=group)continue;
+                checkMesh(groups[group]);
+                const auto shift=doorPosition(s,1.,group,role,i);
+                bool filled=false;
+                for(const auto& v:groups[group].meshes.at(Glazing).vertices){
+                    if(std::abs(v.x-x)>.66)continue;
+                    filled=true;
+                    assert(std::abs(v.x+shift.x-x)>(split?greenOpening*.5:.66));
+                }
+                assert(filled);
+            }
+            ++entries;
+        }
+    }
+    assert(places==596 && entries==36);
+}
+
 static void checkYamanote(){
     const auto s=ridePreset(Series::E235);
     assert(yamanote(s) && estimate(s).capacity==1724 && !yamanote(preset(s.series)));
@@ -849,6 +919,7 @@ static void checkYamanote(){
 }
 
 static void checkRoofGear(){
+    checkShonan();
     checkYamanote();
     checkGrandHikari();
     checkYamabiko();

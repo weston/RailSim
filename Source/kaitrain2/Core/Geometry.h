@@ -66,18 +66,19 @@ inline bool drivingCab(const Spec& s,Car role,bool oneWay){
 // panels move toward the saloon from one or both ends of the car.
 using Doors=std::array<Model,2>;
 inline bool hasDecks(const Spec& s,Car role,int car=1){
+    if(shonanGreen(s,car))return role==Car::Coach;
     if(grandHikariSet(s))return role==Car::Coach && hikariDeck(s,car);
     return s.maxSeries() || (s.splitLevel() && role==Car::Coach);
 }
 inline int doorGroups(const Spec& s,Car role,int car=1){
     if(rowByCar(s))return aftOnly(s,car)?1:2;
     if(s.locomotive())return role==Car::Lead?1:0;
-    return hasDecks(s,role) || rearEntry(s,role==Car::Coach?0.:s.nose())?2:1;
+    return hasDecks(s,role,car) || rearEntry(s,role==Car::Coach?0.:s.nose())?2:1;
 }
 inline int localEntries(const Spec& s){return s.series==Series::Ginza?3:4;}
 // A positive distance from the cab end, before reversing the tail car.
 inline double localEntry(const Spec& s,Car role,int i,int car=1){
-    if(yamanote(s)){
+    if(citySet(s)){
         if(i==0 && role!=Car::Coach)return -s.door();
         if(i==3 && role==Car::Coach && offsetTrailer(s,car))return 16.57;
         return 2.485+5.01*i;
@@ -87,6 +88,7 @@ inline double localEntry(const Spec& s,Car role,int i,int car=1){
 }
 // Door centres in the finished car, after turning the last cab around.
 inline double entryCenter(const Spec& s,Car role,int i,int car=1){
+    if(shonanGreen(s,car))return i?greenDoor-s.length():-greenDoor;
     if(aftOnly(s,car))i=1;
     const bool stairs=hasDecks(s,role,car);
     double depth=s.commuter()?localEntry(s,role,i,car):
@@ -107,6 +109,7 @@ Model saloonPanels(const Spec&,int car,Seating* seats);
 void hikariInterior(Model&,const Spec&,int car,Seating* seats);
 void cityBay(Model&,const Spec&,Car role,int car,int gap,int side,double nearEnd,double farEnd,Seating* seats);
 void cityThreshold(Model&,const Spec&,double center,int side,double width);
+void greenCoach(Model&,const Spec&,int car,Doors*,Seating*);
 struct CarBuild {
     bool animatedWiper=false;
     Seating* seats=nullptr;
@@ -224,7 +227,7 @@ inline std::array<double,4> axles(const Spec& s){
 inline V doorPosition(const Spec& s,double fraction,int group=0,Car role=Car::Lead,int car=1){
     if(aftOnly(s,car))group=1;
     double t=std::clamp(fraction,0.,1.);
-    if(s.commuter()){
+    if(pairedDoors(s,car)){
         // Unseat first, slide into pockets behind the body, and ease
         // to a stop. Negative travel is toward the rear of the train.
         double v=std::max(0.,(t-.096)/.904);
@@ -235,6 +238,7 @@ inline V doorPosition(const Spec& s,double fraction,int group=0,Car role=Car::Le
     // body. The control trailer opens toward its saloon too.
     double lift=std::min(1.,t/.156),v=std::max(0.,(t-.156)/.844);
     double direction=(role==Car::Tail)!=(group==1)?1.:-1.;
-    return {direction*1.346*v*v*(3.-2.*v),.111*lift*lift*(3.-2.*lift),0};
+    double travel=shonanGreen(s,car)?greenOpening+.026:1.346;
+    return {direction*travel*v*v*(3.-2.*v),.111*lift*lift*(3.-2.*lift),0};
 }
 }

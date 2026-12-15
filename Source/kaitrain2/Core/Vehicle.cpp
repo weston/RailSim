@@ -71,7 +71,7 @@ Livery scheme(Series id){
         default:return {Paint,Paint,Body,Stripe,Body};
     }
 }
-enum class Opening { Filler, Passenger, Entry, CrewPanel, CrewEntry, Coach, Leaf, Observer };
+enum class Opening { Filler, Passenger, Entry, CrewPanel, CrewEntry, Coach, Leaf, Observer, Facing };
 // Coach sides on the locomotive-hauled trains have different window
 // schedules from the express cars. Keep the openings aligned to the
 // saloon bay even on the shorter C11 coaches.
@@ -159,7 +159,8 @@ void sleeperSide(Model& m,double a,double b,int k,bool lounge){
 }
 void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,Opening kind,
                const RowPlan* layout=nullptr) {
-    const bool windows=kind==Opening::Passenger || kind==Opening::Coach || kind==Opening::Observer;
+    const bool windows=kind==Opening::Passenger || kind==Opening::Coach ||
+                       kind==Opening::Observer || kind==Opening::Facing;
     const bool leaf=kind==Opening::Leaf;
     const bool entry=kind==Opening::Entry || kind==Opening::CrewEntry || leaf;
     const bool crew=kind==Opening::CrewPanel || kind==Opening::CrewEntry;
@@ -365,7 +366,9 @@ void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,Openi
         id==Series::E8 || id==Series::E3 || id==Series::E7 || id==Series::E6?Stripe:l.windows,3.21,3.32);
     if(id==Series::E233){
         m.box(Alloy,{x,y+sign*.006,3.28},{span,.024,.035});
-        if(!entry){
+        if(shonan(spec)){
+            if(!entry)m.box(Stripe,{x,y+sign*.006,3.355},{span,.017,.141});
+        }else if(!entry){
             m.box(Stripe,{x,y+sign*.003,3.225},{span,.011,.025});
             m.box(Paint,{x,y+sign*.003,3.249},{span,.011,.023});
         }
@@ -396,7 +399,7 @@ void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,Openi
                 m.quad(Alloy,dot(-1,0),dot(0,1),dot(1,0),dot(0,-1));
             }
         }
-        if(yamanote(spec)){
+        if(citySet(spec)){
             // Inside the pocket door, stainless around the glazing and
             // a narrow band at the kick plate. All of it moves as a unit.
             window(m,x,y-.059*sign,.38,2.64,.8,span,Shell,.57,.39,true);
@@ -405,6 +408,7 @@ void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,Openi
             m.box(Shell,{x,y-.059*sign,3.25},{span-.03,.009,.08});
             for(int k:{-1,1})
                 m.box(Iron,{x+k*.211,y-.067*sign,2.066},{.033,.015,.132});
+            if(shonan(spec))m.box(Yellow,{x,y-sign*.066,1.561},{span-.036,.008,.047});
         }
         return;
     }
@@ -428,6 +432,19 @@ void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,Openi
         if(!spec.locomotive()){
             m.box(Linen,{x,y-sign*.059,1.67},{span,.008,.8});
             m.box(Alloy,{x,y-sign*.065,2.054},{span,.016,.039});
+        }
+        if(shonan(spec)){
+            window(m,x,y,span-.17,2.64,.974,span,Body,.57,.188);
+            window(m,x,y-.059*sign,span-.17,2.64,.974,span,Shell,.57,.188,true);
+            if(span>1.8){
+                const int n=kind==Opening::Facing?2:1;
+                for(int i=0;i<n;i++){
+                    const double cx=x+span*((i+1.)/(n+1.)-.5);
+                    m.box(Seal,{cx,y-.026*sign,2.64},{.045,.053,.987});
+                    m.box(Alloy,{cx,y-.003*sign,2.64},{.021,.017,.979});
+                }
+            }
+            return;
         }
         if(yamanote(spec)){
             // A narrow centre post between the large door pockets.
@@ -577,7 +594,7 @@ void cityBulkhead(Model& m,const Spec& s){
     for(int i=0;i<3;i++)
         m.box(CabSlate,{x-.051,.986,2.697+i*.069},{.018,.423+.051*i,.019});
     m.box(Seal,{x-.008,-.958,3.354},{.023,.608,.131});
-    numberPlate(m,{x-.033,-.958,3.354},{-1,0,0},{0,-1,0},"47",.081,Shell,Iron);
+    numberPlate(m,{x-.033,-.958,3.354},{-1,0,0},{0,-1,0},shonan(s)?"E-01":"47",.081,Shell,Iron);
     // Equipment cupboard stays behind the door pocket.
     m.box(Alloy,{x-.121,.988,1.784},{.226,.613,1.009});
     m.box(Silver,{x-.127,.988,2.29},{.237,.617,.014});
@@ -605,7 +622,7 @@ void cockpit(Model& m,const Spec& spec) {
     }
     if(spec.suburban()){
         suburbanCab(m,spec);
-        if(yamanote(spec))cityBulkhead(m,spec);
+        if(citySet(spec))cityBulkhead(m,spec);
         return;
     }
     if(spec.metro()){
@@ -650,7 +667,7 @@ void saloonGlass(Model& m,const Spec& s,size_t first,bool twoDeck=false){
     for(size_t i=first;i<vertices.size();i++){
         auto& v=vertices[i];
         if(v.z<1.18)continue;
-        if(yamanote(s) && std::abs(v.nx)>.99 && std::abs(v.y)<1.555){
+        if(citySet(s) && std::abs(v.nx)>.99 && std::abs(v.y)<1.555){
             v.u=-3.f;v.v=0.f;
             continue;
         }
@@ -1229,12 +1246,12 @@ void suburbanEquipment(Model& m,const Spec& s){
         }
     }
 }
-void bogies(Model& m,const Spec& s,Model& trucks,Car role){
+void bogies(Model& m,const Spec& s,Model& trucks,Car role,int car){
     double offset=s.bogieInset();
     for(double cx:{-offset,-s.length()+offset})truckFrame(trucks,s,role,cx,bogiePitch(s)*.5);
     if(s.freight())return; // The open frame and air tanks belong to the flatcar.
     if(s.commuter()){
-        suburbanEquipment(m,s);
+        if(!shonanGreen(s,car))suburbanEquipment(m,s);
         return;
     }
     if(!s.conventional())return; // Shinkansen intakes sit on the outer fairing.
@@ -1312,6 +1329,13 @@ Model buildCar(Spec spec,Car role,CarBuild options){
             freightCollector(m,spec.length()-6.081,false);
         }
         if(spec.series==Series::M250 && role!=Car::Coach)freightCollector(m,5.432,true);
+    }else if(split && shonanGreen(spec,carIndex)){
+        // The roof arches over the upper windows, then drops to the
+        // height of an ordinary car above each platform vestibule.
+        greenCoach(m,spec,carIndex,doors,seats);
+        gangwayEnd(m,spec,spec.roof(),false,role,Body);
+        roofEquipment(m,spec,role,spec.roof(),false,nullptr,carIndex);
+        saloonGlass(m,spec,0,true);
     }else{
         if(driving)buildNose(m,spec,role==Car::Tail,animatedWiper && role==Car::Lead);
         const size_t cabPanes=m.meshes.contains(Glazing)?m.meshes.at(Glazing).vertices.size():0;
@@ -1351,7 +1375,7 @@ Model buildCar(Spec spec,Car role,CarBuild options){
                     m.box(Yellow,{-b-.091,y+.023*k,3.225},{.078,.019,.034});
                     m.box(Iron,{-center,y+.009*k,1.264},{span+.074,.124,.037});
                     m.box(Yellow,{-center,y+.057*k,1.284},{span-.06,.024,.006});
-                    if(yamanote(spec))cityThreshold(m,spec,center,k,span);
+                    if(citySet(spec))cityThreshold(m,spec,center,k,span);
                     if(doors && k==(role==Car::Tail?-1:1)){
                         // Every pocket is the same depth. Reverse both
                         // the socket order and the meshes at the far cab.
@@ -1370,7 +1394,7 @@ Model buildCar(Spec spec,Car role,CarBuild options){
                         return;
                     }
                 }
-                const auto windows=role==Car::Coach?Opening::Coach:
+                const auto windows=shonanBoxes(spec,carIndex)?Opening::Facing:role==Car::Coach?Opening::Coach:
                     role==Car::Tail && spec.series==Series::Doctor?Opening::Observer:Opening::Passenger;
                 sidePanel(m,spec,a,b,k,entry?Opening::Entry:glazed?windows:Opening::Filler);
             };
@@ -1398,7 +1422,7 @@ Model buildCar(Spec spec,Car role,CarBuild options){
                     }else m.box(spec.series==Series::Sunrise?Paint:Body,{c,k*1.624,3.32+(h-3.68)/2},{width,.052,h-3.68});
                 }
             }else{
-                if(!observation && !rowByCar(spec) && !yamanote(spec)){
+                if(!observation && !rowByCar(spec) && !citySet(spec)){
                     panel(L,L+.97,false);
                     panel(L+.97,L+2.23,false,true);
                 }
@@ -1407,7 +1431,7 @@ Model buildCar(Spec spec,Car role,CarBuild options){
                     const bool slide=doors && k==(role==Car::Tail?-1:1);
                     const bool detached=role==Car::Coach && separatePanels;
                     saloonWall(detached?nullptr:&m,spec,car,k,seats,!separateChairs||!seats,slide,doors);
-                }else if(yamanote(spec)){
+                }else if(citySet(spec)){
                     double start=L;
                     for(int gap=0;gap<=4;gap++){
                         const double center=gap==4?length:localEntry(spec,role,gap,carIndex);
@@ -1419,7 +1443,10 @@ Model buildCar(Spec spec,Car role,CarBuild options){
                             double near=start+(gap>0?.688:.138);
                             double far=end-(gap<4?.688:.138);
                             panel(start,near,false);
-                            panel(near,far,true);
+                            // End cars of E-01 have an accessible WC in
+                            // one corner and wheelchair room opposite.
+                            bool wc=shonan(spec) && L && gap==4 && k<0;
+                            panel(near,far,!wc);
                             panel(far,end,false);
                             cityBay(m,spec,role,carIndex,gap,k,start,end,seats);
                         }
@@ -1506,7 +1533,7 @@ Model buildCar(Spec spec,Car role,CarBuild options){
         saloonGlass(m,spec,cabPanes,split);
         if(driving)cockpit(m,spec);
         roofEquipment(m,spec,role,h,collector,arm,carIndex);
-        if(yamanote(spec)){
+        if(citySet(spec)){
             // Long central air return, end-to-end diffusers and bright
             // cross fittings over the doorways.
             m.box(Plaster,{x,0,3.385},{span,.481,.05});
@@ -1562,7 +1589,7 @@ Model buildCar(Spec spec,Car role,CarBuild options){
             double a=gear[j-1].x,b=gear[j].x;
             truckFrame(trucks?*trucks:m,spec,role,(a+b)*.5,std::abs(a-b)*.5);
         }
-    }else bogies(m,spec,trucks?*trucks:m,role);
+    }else bogies(m,spec,trucks?*trucks:m,role,carIndex);
     auto reverse=[&](Model& part){
         if(role!=Car::Tail)return;
         for(auto& lamp:part.lamps){

@@ -339,7 +339,11 @@ export async function createScene(canvas, core, catalog, progress, initial) {
         local.push(mat);
         return mat;
       }
-      if (!['Paint', 'Ribbon', 'Body', 'Fabric', 'Glass', 'Zinc'].includes(s.name)) return base[i];
+      if (
+        !(shonan && s.name === 'Carmine') &&
+        !['Paint', 'Ribbon', 'Body', 'Fabric', 'Glass', 'Zinc'].includes(s.name)
+      )
+        return base[i];
       const key = scenicService && [s.name, s.rgb, s.rough, s.metal, spec.steam].join('/');
       if (key && servicePaint.has(key)) return servicePaint.get(key);
       const mat = stock.finish(s, spec.steam, entry.code);

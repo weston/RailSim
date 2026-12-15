@@ -43,6 +43,12 @@ Mapzen. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Adminis
 
 kaitrain2 quantizes the heights, groups sea samples and estimates structure types for gameplay. Mapzen and the source agencies have no role in those estimates.
 
+## Shonan E-01
+
+The starter train in the browser uses the ten-car main section of [E-01](https://tochiyo-shiryo.hatenablog.com/entry/TcE233-3001). [ITRENI’s side photographs and seat counts](https://itreni.net/jnrkeishikipage/ec/ece233/jrece233_3000.html) show the different window posts in the motor cars, the two types of end room and the spare collector on car 7. The [ordinary car photos](https://railway.yukimizake.net/jree233-index.html) show the facing seats, handgrips and double line display. The [Green Car interior photos](https://nukezo.sakura.ne.jp/train/shanai/jr/j-east/e233_3000.html) informed the blue and plum seat fabrics, overhead readers, folding tables and stair lighting.
+
+The mesh, woven patterns, plates and display graphics are original. The references remain on their owners’ sites. The game adapts the cabin lengths, end room partitions, height of the vestibules and spacing of doors to fit its own 20 m coach bodies. The ticket selects the destination. The readers and tables are decorative.
+
 ## Yamanote Line
 
 The E235 ride and 3D viewer use the numbers and order of [set 47](https://raillab.jp/carset/18272). [JR East](https://www.jreast.co.jp/train/local/e235.html), [car details and capacities](https://itreni.net/jnrkeishikipage/ec/ece235/jrece235_0.html), [collector positions](https://en.wikipedia.org/wiki/E235_series#Formations) and [interior photographs](https://style.design-the-sight.com/?p=8978) informed the train. The unusual end window, gutter and shorter bench on car 10 follow [this comparison](https://tetsudoulab.com/e235-shanai/). The [Ministry of Land, Infrastructure, Transport and Tourism](https://www.mlit.go.jp/common/000145491.pdf#page=12) illustrates the alignment problem at shared platform gates.

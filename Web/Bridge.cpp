@@ -374,6 +374,8 @@ struct Assembly {
     std::map<int,Seating> cabins;
     Seating& places(const Spec& s,int car){
         const auto role=roleOf(s,car);
+        if(shonanGreen(s,car))return cabins[car];
+        if(shonanBoxes(s,car) && role==Car::Coach)return cabins[1];
         if(offsetTrailer(s,car))return cabins[car];
         if(rowByCar(s) && role==Car::Coach)return cabins[cabinKey(s,car)];
         return seats[int(role)];
@@ -405,22 +407,25 @@ void setSeats(val& item,const Seating& seats){
 val formation(const Spec& s,Assembly& train,Stage stage){
     const bool shop=stage==Stage::Shop,oneWay=stage!=Stage::Shuttle,factory=stage==Stage::Factory;
     auto cars=val::array();
-    auto plain=val::undefined(),powered=val::undefined();
+    struct Shell {val plain=val::undefined(),powered=val::undefined();};
+    Shell benches,boxes;
     std::map<int,val> deckCars;
     std::map<std::tuple<Part,double,WheelCentre>,val> wheelsets;
     for (int i=0;i<s.cars;++i) {
         Car role=roleOf(s,i);
         const bool collector=collectorOn(s,i);
         const bool vDeck=hikariDeck(s,i);
-        const bool offset=offsetTrailer(s,i);
+        const bool unique=vDeck || offsetTrailer(s,i) || shonanGreen(s,i);
         if(vDeck && deckCars.contains(cabinKey(s,i))){
             cars.set(i,deckCars.at(cabinKey(s,i)));
             continue;
         }
+        auto& [plain,powered]=shonanBoxes(s,i)?boxes:benches;
         auto& coach=collector?powered:plain;
-        if(role==Car::Coach && !vDeck && !offset && !coach.isUndefined()){
-            if(collector && yamanote(s) && standbyArm(s,i)){
-                // Car 6 has a spare collector above an ordinary saloon.
+        const bool sharedCoach=role==Car::Coach && !unique && s.cars>3;
+        if(sharedCoach && !coach.isUndefined()){
+            if(collector && citySet(s) && standbyArm(s,i)){
+                // One motor car has a spare collector above an ordinary saloon.
                 auto extra=val::global("Object").call<val>("assign",val::object(),plain);
                 extra.set("pantograph",mesh(commuterArm(s,i),true));
                 cars.set(i,extra);
@@ -448,7 +453,6 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         // Intermediate cars share the entire saloon, bogies and doors.
         // A detachable roof assembly avoids rebuilding those buffers just
         // to change the two cars that collect power on a long train.
-        const bool sharedCoach=role==Car::Coach && !vDeck && !offset && s.cars>3;
         Doors doors;
         auto body=buildCar(s,role,{.animatedWiper=!shop,.seats=shop?nullptr:&seats,.separateChairs=chairs,
                                     .trucks=splitTrucks?&trucks:nullptr,.collector=sharedCoach || collector,
@@ -473,9 +477,9 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         }
         if(!s.locomotive()){
             auto openings=val::array();
-            const int count=s.commuter()?localEntries(s):doorGroups(s,role,i);
+            const int count=pairedDoors(s,i)?localEntries(s):doorGroups(s,role,i);
             for(int j=0;j<count;j++)openings.set(j,entryCenter(s,role,j,i));
-            item.set(s.commuter()?"entries":"singleDoors",openings);
+            item.set(pairedDoors(s,i)?"entries":"singleDoors",openings);
             item.set("upperWindows",hasDecks(s,role,i) || s.series==Series::Sunrise);
             if(vDeck)item.set("aftOnly",true);
             if(diningCar(s,i))item.set("restaurant",true);
