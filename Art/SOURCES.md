@@ -81,6 +81,8 @@ The [500-7000 overview](https://jrrollingstock.travel.coocan.jp/Shinkansen/500-7
 
 The [seat plan](https://news.expnews.net/blog-entry-267.html), [JR West’s train guide](https://www.jr-odekake.net/railroad/train/500/), [standard seats](https://nukezo.sakura.ne.jp/2023/04/16/500_1/) and [reserved seats](https://nukezo.sakura.ne.jp/2023/04/16/500/) informed the row layouts, cloth colours and armrests. The chairs, headrest covers and overhead racks are original meshes. No reference images are included in the train.
 
+JR West [describes the junior cab](https://www.westjr.co.jp/news/newslist/article/pdf/20110629_natsu01.pdf) in car 8. The [2009 installation report](https://railf.jp/news/2009/09/24/171700.html) and [interior photographs](https://nukezo.sakura.ne.jp/2023/04/16/500_1/) informed the small bench, rounded desk, handles, pressure gauges and rising lights. The game opens a view into its own 3D cab in place of the photographic wall covering. It simplifies the controls to two touch targets and a speed slider. The digits are original illuminated type on rotating drums.
+
 ## Mini-Shinkansen interiors
 
 The web viewer uses original chair meshes and woven materials. The seats and car numbers follow three seven-car formations, with car 11 at the front.

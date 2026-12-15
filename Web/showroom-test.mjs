@@ -35,7 +35,11 @@ export async function showroomTest(browser, url, engine) {
   const sample = () => p.evaluate(() => window.frameCheck);
   const fits = async (width, height) => {
     await p.setViewportSize({ width, height });
-    await p.waitForFunction(() => document.querySelector('#rr-exhibit canvas').width > 0);
+    // Projected controls track the next rendered frame after a rotation.
+    await p.waitForFunction(() => {
+      const canvas = document.querySelector('#rr-exhibit canvas');
+      return Math.abs(canvas.width / canvas.height - canvas.clientWidth / canvas.clientHeight) < 0.01;
+    });
     const missed = await p
       .locator('#rr-exhibit button:not([hidden]), #rr-exhibit input')
       .evaluateAll((buttons) =>
@@ -294,6 +298,29 @@ export async function showroomTest(browser, url, engine) {
     assert.deepEqual(await state(), initial);
     await tap('look:500');
     await ready();
+    const smallCab = p.locator('[data-model=meter]');
+    assert.equal(await smallCab.getAttribute('aria-label'), 'Kids’ cab');
+    await action('meter');
+    await p.waitForFunction(() => window.frameCheck.eye < 2.4 && window.frameCheck.x < -187);
+    assert.equal(await smallCab.getAttribute('aria-label'), 'Seats');
+    assert.equal(await p.locator('.rr-caption span').textContent(), 'Kids’ cab · Car 8');
+    await slider.fill('183');
+    assert.equal(await slider.getAttribute('aria-valuetext'), '183 km/h');
+    await fits(320, 568);
+    await action('power');
+    assert.equal(await slider.getAttribute('aria-valuetext'), '208 km/h');
+    await fits(568, 320);
+    await action('brake');
+    assert.equal(await slider.getAttribute('aria-valuetext'), '183 km/h');
+    await slider.fill('0');
+    await action('power');
+    assert.equal(await slider.getAttribute('aria-valuetext'), '25 km/h');
+    await action('meter');
+    assert.equal(await p.locator('[data-model=power]').isVisible(), false);
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 11 of 11');
+    await action('tour');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 8 of 8');
+    await action('front');
     await action('roof');
     assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 2 of 8');
     await slider.fill('437');

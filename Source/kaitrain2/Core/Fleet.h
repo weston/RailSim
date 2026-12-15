@@ -140,7 +140,9 @@ struct Spec {
     double nose()const{return noseCm*.01;}
     // Position the seat and console together under the windscreen. Long
     // fairings have room for the driver ahead of the cylindrical saloon.
-    double deskAdvance()const{
+    double deskAdvance(bool rear=false)const{
+        // Leave a recess behind the cab for car 8's children's desk.
+        if(kodama() && rear)return 1.594;
         if(conventional() || classic() || series==Series::Bullet100)return 0.;
         return std::clamp((nose()-6.75)*.112,-.1,.574);
     }

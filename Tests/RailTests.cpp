@@ -335,7 +335,12 @@ static void checkInstruments(){
             auto lead=pointerPosition(s,0.),tail=pointerPosition(s,0.,true);
             auto eye=driverEye(s,false,true);
             assert(std::abs(lead.x-eye.x-1.227)<1.e-6);
-            assert(std::abs(lead.x+tail.x+s.length()-(s.rearNose()-s.nose()))<1.e-6);
+            // The rear Kodama cab is farther into the taper, leaving
+            // space for the play desk. Preserve the eye-to-dial distance.
+            auto behind=driverEye(s,true,true);
+            assert(std::abs(tail.x+s.length()+behind.x+1.227)<1.e-6);
+            if(!s.kodama())
+                assert(std::abs(lead.x+tail.x+s.length()-(s.rearNose()-s.nose()))<1.e-6);
             std::array<int,3> screens{};
             int dial=0;
             V center{};

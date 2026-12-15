@@ -661,16 +661,17 @@ void cityBulkhead(Model& m,const Spec& s){
     m.box(Silver,{x-.245,1.044,1.899},{.029,.042,.146});
     for(int i=0;i<4;i++)m.box(Iron,{x-.24,.817,1.438+i*.023},{.01,.154,.011});
 }
-void cockpit(Model& m,const Spec& spec) {
-    if(!spec.conventional() && !spec.maxSeries())cabBulkhead(m,spec);
+void cockpit(Model& m,const Spec& spec,bool rear=false,bool animateJunior=false) {
+    if(rear && spec.kodama())juniorCab(m,spec,animateJunior);
+    else if(!spec.conventional() && !spec.maxSeries())cabBulkhead(m,spec);
     if(linearSpeedometer(spec)){
         classicDesk(m,spec);
         seat(m,-spec.nose()+.29,.22);
         return;
     }
     if(!spec.conventional()){
-        bulletDesk(m,spec);
-        const double x=-spec.nose()+spec.deskAdvance()+.073;
+        bulletDesk(m,spec,rear);
+        const double x=-spec.nose()+spec.deskAdvance(rear)+.073;
         if(spec.cabRise()>0.){
             Model chair;
             seat(chair,x,meterOffset(spec));
@@ -1387,7 +1388,7 @@ Model saloonPanels(const Spec& spec,int car,Seating* seats){
     return m;
 }
 Model buildCar(Spec spec,Car role,CarBuild options){
-    const auto [animatedWiper,seats,separateChairs,trucks,collector,oneWay,doors,movingHandle,arm,carIndex,separatePanels]=options;
+    const auto [animatedWiper,seats,separateChairs,trucks,collector,oneWay,doors,movingHandle,arm,carIndex,separatePanels,animateJunior]=options;
     if(arm)arm->meshes.clear();
     if(seats)seats->clear();
     if(doors){
@@ -1638,7 +1639,7 @@ Model buildCar(Spec spec,Car role,CarBuild options){
             m.box(Light,{ceilingX,k*.65,h-.42},{litSpan,.076,.023});
         }
         saloonGlass(m,spec,cabPanes,split);
-        if(driving)cockpit(m,spec);
+        if(driving)cockpit(m,spec,role==Car::Tail,animateJunior);
         roofEquipment(m,spec,role,h,collector,arm,carIndex);
         if(citySet(spec)){
             // Long central air return, end-to-end diffusers and bright
@@ -1675,8 +1676,11 @@ Model buildCar(Spec spec,Car role,CarBuild options){
     }
     sizeBody(m,spec);
     if(arm)sizeBody(*arm,spec);
-    if(driving && !movingHandle)for(int j=0;j<controllerCount(spec,role);j++)
-        m.mount(masterHandle(spec,j),handleFrame(spec,Motion{},false,j));
+    if(driving && !movingHandle)for(int j=0;j<controllerCount(spec,role);j++){
+        auto handle=handleFrame(spec,Motion{},false,j);
+        if(role==Car::Tail)handle.origin.x+=spec.deskAdvance(true)-spec.deskAdvance();
+        m.mount(masterHandle(spec,j),handle);
+    }
     if(!spec.conventional())openWheelWells(m,spec,driving);
     if(role==Car::Coach && hasTestPanels(spec) && !separatePanels)
         m.mount(trialPanels(spec,trialPanel(spec,carIndex)),{});

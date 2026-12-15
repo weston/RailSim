@@ -47,12 +47,24 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
     stage = displayTrack(canvas, core, models.indexOf(model), model, route);
     const { length, body, nose, steam, tour } = stage;
     const seats = tour?.motion;
+    const hands = [];
+    if (tour?.junior) {
+      canvas.insertAdjacentHTML(
+        'afterend',
+        '<div class="rr-grips">' +
+          action('power', 'Speed up', 'plus') +
+          action('brake', 'Slow down', 'minus') +
+          '</div>',
+      );
+      hands.push(command('power'), command('brake'));
+      for (const hand of hands) hand.hidden = true;
+    }
     if (tour) {
       const jump =
         tour.green >= 0
           ? action('level', 'Green Car', 'double', 'Green Car')
           : tour.meter
-            ? action('meter', 'Test dial', 'pilot', 'Test dial')
+            ? action('meter', 'Test dial', 'pilot')
             : seats
               ? action(seats.id, seats.title, seats.icon, seats.title)
               : '';
@@ -116,12 +128,28 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         wheels: selection === 'wheels',
         inside,
         touring: selection === 'tour' || selection === 'meter',
+        recess: selection === 'tour' && aisle.recess ? aisle.curve : 0,
         meter: selection === 'meter',
         speed: inside || selection === 'meter' || (selection === 'tour' && tour.meter) ? speed : 0,
       });
+      if (hands.length && selection === 'meter') {
+        const w = canvas.clientWidth;
+        const bottom = frame.querySelector('.rr-stand').offsetTop;
+        hands.forEach((b, i) => {
+          const p = stage.gripAt(i);
+          b.hidden = !p || p.x < 24 || p.x > w - 24 || p.y < 24 || p.y > bottom - 24;
+          if (b.hidden) return;
+          b.style.transform = `translate3d(${p.x - 23}px,${p.y - 23}px,0)`;
+          b.disabled = i ? speed <= 0 : speed >= model.speed;
+        });
+      }
       if (spinning || door !== target || motion !== Number(moved) || zoom !== lens.target) invalidate();
     }
     function position(selection, downstairs) {
+      if (selection === 'meter' && tour.junior) {
+        const seat = tour.junior;
+        return [seat.x, seat.z, 0, -0.336, 0, 9];
+      }
       if (selection === 'meter') return [aisle.meter, 2.755, 0, -0.015, 0, 9];
       if (selection === 'tour') {
         aisle = tour.path(stage.carAt(view.x), downstairs);
@@ -164,7 +192,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       selection = id;
       spinning = id === 'wheels' && (!repeat || !spinning);
       open = id === 'door' && (!repeat || !open);
-      if (id === 'wheels' || id === 'cab' || id === 'tour') door = 0;
+      if (id === 'wheels' || id === 'cab' || id === 'tour' || id === 'meter') door = 0;
       if (!repeat || !['wheels', 'door'].includes(id)) {
         [view.x, view.z, view.azimuth, view.elevation, view.radius, view.span] = position(id, downstairs);
         lens.reset();
@@ -176,6 +204,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         b.setAttribute('aria-pressed', key === 'wheels' ? spinning : key === 'door' ? open : key === id);
       }
       const meter = id === 'meter';
+      if (!meter) for (const b of hands) b.hidden = true;
       const inside = id === 'cab' || meter;
       const touring = id === 'tour';
       frame.classList.toggle('in-tour', touring || meter);
@@ -194,9 +223,9 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         }
         if (tour.meter) {
           const jump = command('meter');
-          const title = meter ? 'Counter' : 'Test dial';
-          jump.hidden = !touring && !meter;
-          jump.innerHTML = icon(meter ? 'dining' : 'pilot') + title;
+          const title = tour.junior ? (meter ? 'Seats' : 'Kids’ cab') : meter ? 'Counter' : 'Test dial';
+          jump.hidden = !tour.junior && !touring && !meter;
+          jump.innerHTML = icon(meter ? (tour.junior ? 'coach' : 'dining') : 'pilot') + title;
           jump.setAttribute('aria-label', title);
         }
         if (tour.green >= 0) {
@@ -228,7 +257,9 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       } else if (inside) {
         const seat = view.x <= body - length ? 'Rear cab' : 'Cab';
         frame.querySelector('.rr-caption span').textContent = meter
-          ? tour.title + ' · Car ' + (aisle.car + 1)
+          ? tour.junior
+            ? 'Kids’ cab · Car ' + model.rideCars
+            : tour.title + ' · Car ' + (aisle.car + 1)
           : seat + ' · ' + model.speed + ' km/h';
         updateSpeed();
       } else updateCar();
@@ -253,13 +284,13 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
     function updateTour() {
       const t = cursor.valueAsNumber / 1000;
       view.x = aisle.start + t * aisle.distance;
-      // Turn gently toward the gauge at the last stool. Keep any
+      // Turn gently toward the buffet gauge or the small desk. Keep any
       // additional angle the player chose by dragging the picture.
       if (aisle.turn) {
-        const a = Math.max(0, 4 * t - 3);
-        const turn = a * a * (3 - 2 * a) * aisle.turn;
-        view.azimuth += turn - (aisle.turned ?? 0);
-        aisle.turned = turn;
+        const a = Math.max(0, 1 - (aisle.recess ? 8 : 4) * (1 - t));
+        const curve = a * a * (3 - 2 * a);
+        view.azimuth += (curve - (aisle.curve ?? 0)) * aisle.turn;
+        aisle.curve = curve;
       }
       const count = aisle.count ?? tour.count;
       const row = Math.min(count - 1, Math.floor(count * t));
@@ -289,7 +320,10 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       invalidate();
     };
     function actionFor(id) {
-      if (id === 'light') {
+      if (id === 'power' || id === 'brake') {
+        cursor.value = speed + (id === 'power' ? 25 : -25);
+        updateSpeed();
+      } else if (id === 'light') {
         dark = !dark;
         frame.classList.toggle('is-dark', dark);
         command('light').setAttribute('aria-pressed', dark);

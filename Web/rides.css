@@ -2339,6 +2339,37 @@
   width: 22px;
   height: 22px;
 }
+#rr-exhibit .rr-grips button {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  touch-action: manipulation;
+}
+#rr-exhibit .rr-grips button[hidden] {
+  display: none;
+}
+#rr-exhibit .rr-grips svg {
+  width: 26px;
+  height: 26px;
+  padding: 3px;
+  color: #032f29;
+  background: #6cffe2;
+  border-radius: 50%;
+  box-shadow: 0 2px 7px #0008;
+}
+#rr-exhibit .rr-grips [data-model='brake'] svg {
+  color: #4f1421;
+  background: #ffb6a1;
+}
+#rr-exhibit .rr-grips button:active svg {
+  transform: scale(.83);
+}
 #rr-exhibit [data-model='close'] {
   z-index: 2;
   position: absolute;

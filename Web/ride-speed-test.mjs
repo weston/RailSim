@@ -757,7 +757,7 @@ export async function rideSpeeds(page, engine) {
         const inset = display.length + rear.x;
         if (!(inset > 0 && inset < display.body && rear.z === display.cab.z && rear.y === -display.cab.y))
           throw Error('Rear seat is outside the driving compartment on ' + expected.code);
-        const difference = expected.code === 'E956' ? 6 : 0;
+        const difference = expected.code === 'E956' ? 6 : expected.code === '500' ? -1.02 : 0;
         if (Math.abs(inset + display.cab.x - difference) > 0.001)
           throw Error('Cab separation does not match the two noses on ' + expected.code);
       }
@@ -808,6 +808,36 @@ export async function rideSpeeds(page, engine) {
             throw Error('Power and brake should engage independently on ' + expected.code);
           if (expected.family === 0 && (base[power + 13] * sign >= 0 || base[brake + 13] * sign < 0.6))
             throw Error('Shinkansen power and brake controls are on the wrong side');
+        }
+      }
+      if (expected.code === '500') {
+        const junior = display.cars.at(-1).junior;
+        const first = gauge.length - 9 * 16;
+        if (
+          !junior ||
+          junior.first !== 5 ||
+          junior.x < display.rearCab.x + 1 ||
+          junior.z >= 2.48 ||
+          display.cars.filter((c) => c.junior).length !== 1 ||
+          gauge[first + 8] < 0.38 ||
+          base[first + 24] > -0.38
+        )
+          throw Error('Kodama play desk or controls are missing');
+        pointers.add(first);
+        pointers.add(first + 16);
+        pointers.add(first + 5 * 16);
+        for (const speed of [1, 99, 100, 176, expected.speed]) {
+          const trial = core.modelPose(0, 0, speed);
+          for (const [n, divisor] of [100, 10, 1].entries()) {
+            const offset = first + (2 + n) * 16;
+            const digit = Math.trunc(speed / divisor) % 10;
+            if (speed === expected.speed && digit) pointers.add(offset);
+            if (
+              Math.abs(trial[offset] + Math.cos((Math.PI * digit) / 5)) > 1e-5 ||
+              Math.abs(trial[offset + 2] - Math.sin((Math.PI * digit) / 5)) > 1e-5
+            )
+              throw Error('Incorrect Kodama speed digit at ' + speed);
+          }
         }
       }
       if (expected.code === '0') {

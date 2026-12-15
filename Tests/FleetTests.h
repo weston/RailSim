@@ -929,6 +929,36 @@ static void checkKodama(){
         offset+=x+.55;
     }
     assert(std::abs(offset-.55-s.trainLength())<1.e-8);
+    assert(juniorCar(s,7) && !juniorCar(s,0));
+    const auto eye=juniorEye(s);
+    const auto rear=driverEye(s,true,true);
+    assert(eye.x>-s.length()-rear.x+1. && eye.z<2.49 && eye.y<-.51);
+    const auto fixed=buildCar(s,Car::Tail,{.separateChairs=true,.carIndex=7});
+    const auto active=buildCar(s,Car::Tail,{.separateChairs=true,.carIndex=7,.animateJunior=true});
+    size_t total=active.triangles();
+    for(int j=0;j<juniorParts;++j){
+        auto moving=juniorPart(j);
+        total+=moving.triangles();
+        checkMesh(moving);
+        for(int kmh=0;kmh<=s.speedKmh;kmh++){
+            const auto f=juniorPose(s,j,kmh);
+            assert(f.origin.x<eye.x-.612 && f.origin.x>eye.x-1.12);
+            assert(std::abs(f.origin.y-eye.y)<.4);
+            assert((f.forward.cross(f.left)-f.up).norm()<1.e-8);
+            if(j==5){
+                const auto zero=juniorPose(s,j,0.);
+                assert(std::abs(f.origin.y-zero.origin.y-.025*std::round(kmh/30.)*s.halfWidth()/1.65)<1.e-8);
+            }else if(j>=2){
+                // Only the wanted facet faces the seat. Check the carry
+                // from 9 to 10 and 99 to 100 as well as both speed limits.
+                int digit=kmh/(j==2?100:j==3?10:1)%10;
+                const double a=pi*digit/5.;
+                V normal=f.forward*(-std::cos(a))+f.up*std::sin(a);
+                assert(normal.x>.99999);
+            }
+        }
+    }
+    assert(total==fixed.triangles());
 }
 
 static void checkMiniShinkansen(){

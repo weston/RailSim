@@ -109,11 +109,14 @@ function interiorTour(cars, body, code) {
   const suite = cars.findIndex((car) => car.recliner);
   if (cars[0].chair) {
     const kodama = code === '500';
+    const junior = cars.at(-1).junior;
     return {
       title: 'Inside',
       icon: 'coach',
       label: 'Move along the ' + code + ' aisle',
       unit: 'Row',
+      junior,
+      meter: !!junior,
       motion: kodama
         ? undefined
         : { id: 'shade', title: 'Lower blinds', back: 'Raise blinds', icon: 'shade', duration: 0.97 },
@@ -131,6 +134,8 @@ function interiorTour(cars, body, code) {
             (rear ? start + (rows - 0.5) * step - body : -start - 0.5 * step) +
             0.38,
           distance: -(rows - 1) * step,
+          turn: rear && junior ? 0.778 : 0,
+          recess: rear && !!junior,
           eye: 2.563,
           tilt: -0.17,
           yaw: Math.PI,
@@ -414,6 +419,7 @@ export function displayTrack(canvas, core, index, entry, route) {
       (m) => trash.add(m),
     );
     batches = coachBatches(train, (parts) => shape(merge(parts)), false);
+    const handles = [];
     const { cars: packed, update: updateDoors } = slidingDoors(cars, materials);
     for (const [i, car] of packed.entries()) {
       const shell = batches.piece(car.body, i);
@@ -436,8 +442,9 @@ export function displayTrack(canvas, core, index, entry, route) {
       });
       stock.contact(shell, car.span ?? body);
       if (car.lamps) lamps.push(stock.headlamps(shell, car.lamps, i > 0));
-      for (const part of car.parts) {
+      for (const [j, part] of car.parts.entries()) {
         const piece = batches.piece(part, i, shell);
+        if (car.junior && j >= car.junior.first && j < car.junior.first + 2) handles.push(piece);
         shell.add(piece);
         nodes.push(piece);
       }
@@ -472,6 +479,7 @@ export function displayTrack(canvas, core, index, entry, route) {
       wheels,
       inside,
       touring,
+      recess = 0,
       motion,
       meter,
       speed,
@@ -569,13 +577,22 @@ export function displayTrack(canvas, core, index, entry, route) {
       for (const pane of backPanes) pane.visible = !rear;
       if (touring) {
         hatch?.(false, 0);
-        const side = meter ? 1.013 : (tour.offsets?.[carAt(x)] ?? tour.side ?? 0);
+        const child = meter && tour.junior;
+        const side = child ? -child.y : meter ? 1.013 : (tour.offsets?.[carAt(x)] ?? tour.side ?? 0);
+        if (child) azimuth += Math.PI;
+        if (recess) {
+          x -= recess * 0.794;
+          z += recess * 0.2;
+          elevation -= recess * 0.344;
+        }
         camera.position.set(x, z, side);
         camera.lookAt(x + Math.cos(azimuth), z + Math.tan(elevation), side - Math.sin(azimuth));
-        const field = meter
-          ? T.MathUtils.clamp(0.53 / camera.aspect, 0.294, 1.285)
-          : T.MathUtils.clamp(1.021 / camera.aspect, 0.514, 0.938);
-        camera.fov = T.MathUtils.radToDeg(2 * Math.atan(field / zoom));
+        const field = child
+          ? T.MathUtils.clamp(0.809 / camera.aspect, 0.545 + compact * 0.154, 1.99)
+          : meter
+            ? T.MathUtils.clamp(0.53 / camera.aspect, 0.294, 1.285)
+            : T.MathUtils.clamp(1.021 / camera.aspect, 0.514, 0.938);
+        camera.fov = T.MathUtils.radToDeg(2 * Math.atan((field + recess * 0.219) / zoom));
       } else if (inside) {
         // Look from a fixed seat rather than orbiting through the shell.
         // A slight downward pitch keeps the controls above the dock.
@@ -613,6 +630,14 @@ export function displayTrack(canvas, core, index, entry, route) {
         : -0.185 * compact - 0.056 * tall;
       camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
       renderer.render(scene, camera);
+    }
+    // Position the two touch targets over the actual grips. Their pivots
+    // move independently, and the viewer can turn, zoom or resize.
+    const tip = new T.Vector3();
+    function gripAt(i) {
+      tip.set(-0.023, 0, 0.254).applyMatrix4(handles[i].matrixWorld).project(camera);
+      if (Math.abs(tip.z) > 1) return null;
+      return { x: (1 + tip.x) * 0.5 * canvas.clientWidth, y: (1 - tip.y) * 0.5 * canvas.clientHeight };
     }
     const head = (i) => cars[i].offset ?? i * (body + 0.55);
     const carAt = (x) => {
@@ -671,6 +696,7 @@ export function displayTrack(canvas, core, index, entry, route) {
       steam,
       inset,
       tour,
+      gripAt,
       cabAt,
       draw,
       discard,

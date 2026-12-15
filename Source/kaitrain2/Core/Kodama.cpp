@@ -107,7 +107,7 @@ void kodamaSaloon(Model& m,const Spec& s,const RowPlan& p,int car,Seating* seats
     const bool reverse=car==s.cars-1;
     const double direction=reverse?-1.:1.;
     for(int k:{-1,1})ceiling(m,k,front,back,p);
-    partition(m,front,1);
+    if(!juniorCar(s,car))partition(m,front,1);
     partition(m,back,-1);
     const Model chair=draw?kodamaChair(style):Model{};
     constexpr double regular[]={-1.291,-.773,-.255,.751,1.269};

@@ -397,7 +397,7 @@ void Journey::tick(double dt,Controls c){
     }
 }
 V driverEye(const Spec& train,bool rear,bool outing){
-    V eye={-(rear?train.rearNose():train.nose())+train.deskAdvance()-.29,
+    V eye={-(rear?train.rearNose():train.nose())+train.deskAdvance(rear)-.29,
            train.conventional()?.56:.22,3.092+train.cabRise()};
     // Sit directly behind the left screen and the single controller.
     if(train.suburban())return {eye.x-.072,.734*train.halfWidth()/1.65,3.096};

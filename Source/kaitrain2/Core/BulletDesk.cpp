@@ -140,11 +140,11 @@ void undertray(Model& m){
 }
 }
 
-void bulletDesk(Model& m,const Spec& spec){
+void bulletDesk(Model& m,const Spec& spec,bool rear){
     const auto id=spec.series;
     const auto layout=consoleFor(id);
     const bool inspection=id==Series::Doctor;
-    const double shift=-spec.nose()+spec.deskAdvance();
+    const double shift=-spec.nose()+spec.deskAdvance(rear);
     roundSpeedometer(m,spec,{shift+.937,.22,2.736+deskRise(spec)});
     Model desk;
     undertray(desk);

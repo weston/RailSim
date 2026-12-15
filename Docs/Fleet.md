@@ -43,6 +43,12 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 
 ### Kodama car by car
 
+| Car 8 · From the aisle | At the controls |
+|---|---|
+| ![Small purple bench opposite a child-sized replica desk](Captures/Fleet/500-bench.jpg) | ![A miniature speed display, brake and power handles](Captures/Fleet/500-play.jpg) |
+
+In the **500 Series Kodama** viewer, tap **Kids’ cab**. Try **+** on the right handle or **−** on the left to change the speed in steps of 25 km/h. The slider lets you choose any speed in between. Watch the three digits and the rising row of lights. Tap **Seats** to see the driving corner from the aisle. The controls work in the display model and leave your saved ride alone.
+
 | Car 1 · Five abreast | Car 4 · Reserved | Car 6 · Former Green Car |
 |---|---|---|
 | ![Lilac seats with the aisle off centre](Captures/Fleet/500-lilac.jpg) | ![Two pairs of indigo seats](Captures/Fleet/500-indigo.jpg) | ![Ivory seats with wings on the headrests](Captures/Fleet/500-ivory.jpg) |

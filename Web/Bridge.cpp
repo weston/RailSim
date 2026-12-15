@@ -475,10 +475,13 @@ val formation(const Spec& s,Assembly& train,Stage stage){
                                     .trucks=splitTrucks?&trucks:nullptr,.collector=sharedCoach || collector,
                                     .oneWay=oneWay,.doors=&doors,.movingHandle=true,
                                     .pantograph=sharedCoach || (firstHikari(s) && collector)?&arm:nullptr,
-                                    .carIndex=i,.separatePanels=true});
+                                    .carIndex=i,.separatePanels=true,.animateJunior=shop});
         for(int j=0;j<doorGroups(s,role,i);j++)moving.set(index++,mesh(doors[j],true));
         if(s.mini())moving.set(index++,step);
         if(buffetCar(s,i))moving.set(index++,mesh(buffetPointer(),true));
+        const int juniorFirst=index;
+        if(shop && juniorCar(s,i))
+            for(int j=0;j<juniorParts;j++)moving.set(index++,mesh(juniorPart(j),true));
         if (drivingCab(s,role,oneWay)){
             for(int j=0;j<controllerCount(s,role);j++)
                 moving.set(index++,mesh(masterHandle(s,j),true));
@@ -504,6 +507,11 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             if(vDeck || (role!=Car::Coach && aftOnly(s,i)))item.set("aftOnly",true);
             if(diningCar(s,i))item.set("restaurant",true);
             if(buffetCar(s,i))item.set("buffet",true);
+            if(shop && juniorCar(s,i)){
+                const V eye=juniorEye(s);
+                item.set("junior",object({{"x",val(eye.x-s.carOffset(i))},{"y",val(eye.y)},{"z",val(eye.z)},
+                                          {"first",val(juniorFirst)}}));
+            }
         }
         if(i==0&&s.steam())item.set("driverRadius",steamLayout(s.series).radius);
         if(splitTrucks){
@@ -663,12 +671,14 @@ val assemble(int slot) {
     return formation(spec(slot),assemblies[slot],!line?Stage::Shuttle:line->provingGround?Stage::Factory:Stage::Outing);
 }
 
-void movingFrames(Assembly& train,const Spec& s,int i,const Motion& run,bool oneWay){
+void movingFrames(Assembly& train,const Spec& s,int i,const Motion& run,bool oneWay,bool shop=false){
     auto role=roleOf(s,i);
     for (auto& part:train.gear[int(role)]) train.frame(part.pose(run.position));
     for(int j=0;j<doorGroups(s,role,i);j++)train.frame({doorPosition(s,run.door,j,role,i)});
     if(s.mini())train.frame({stepPosition(s,i,run.door)});
     if(buffetCar(s,i))train.frame(buffetSpeed(run.speed));
+    if(shop && juniorCar(s,i))
+        for(int j=0;j<juniorParts;j++)train.frame(juniorPose(s,j,run.speed*3.6));
     if (!drivingCab(s,role,oneWay)) return;
     for(int j=0;j<controllerCount(s,role);j++)train.frame(handleFrame(s,run,i!=0,j));
     V dial=pointerPosition(s,run.speed,i!=0);
@@ -725,7 +735,7 @@ val modelPose(double distance,double door,double kmh){
     run.acceleration=modelAcceleration(kmh);
     for(int i=0;i<s.cars;i++){
         train.frame({{-s.carOffset(i),0,0}});
-        movingFrames(train,s,i,run,true);
+        movingFrames(train,s,i,run,true,true);
     }
     return val(typed_memory_view(train.data.size(),train.data.data()));
 }
