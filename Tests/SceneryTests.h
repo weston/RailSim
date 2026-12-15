@@ -376,6 +376,29 @@ static void checkRunningLines(){
                 }
             }
         }
+        // The 500 Series has longer driving cars. Walk the consist from
+        // the leading coupler to get each bogie location independently of
+        // carriage(), including when a reversed car spans a change of gap.
+        const auto kodama=ridePreset(Series::Jet500);
+        for(bool adjacent:{false,true})for(bool back:{false,true}){
+            for(double head:{238.,345.,1255.,1362.}){
+                const double sign=back?1.:-1.;
+                double nose=head;
+                for(int i=0;i<kodama.cars;i++){
+                    const double length=kodama.length(i);
+                    const auto body=carriage(head+(back?length:0.),back?-i:i,kodama,0.,&line,adjacent);
+                    auto axle=[&](double fromNose){
+                        const double at=nose+sign*fromNose;
+                        const auto rail=track(at,&line);
+                        return adjacent?line.otherTrack(at,rail).origin:rail.origin;
+                    };
+                    const auto a=axle(kodama.bogieInset()),b=axle(length-kodama.bogieInset());
+                    assert((body.point({-length*.5,0,0})-(a+b)*.5).norm()<1.e-6);
+                    assert((body.forward-(b-a).unit()*sign).norm()<1.e-6);
+                    nose+=sign*(length+.55);
+                }
+            }
+        }
         // A short platform may put the transition in a tunnel or on a
         // bridge. Check real wire vertices on both rails over the fan.
         line.course={{132,0,0},{1468,0,0}};
