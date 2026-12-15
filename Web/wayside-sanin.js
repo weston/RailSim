@@ -253,6 +253,60 @@ export function dunes(p) {
   }
   grove(p, -side, 61, true);
 }
+
+// The older freight crossing is downstream, on the left toward
+// Tottori. Its low plate girders and short masonry piers are visible
+// between the diagonals of the passenger railway's through truss.
+export function chiyo(p, id, sections) {
+  const paint = 0xadbfcb,
+    dark = 0x637d93,
+    green = 0x3d796d;
+  const top = 8.91,
+    foot = -0.62;
+  const first = sections[id - 1] !== 'chiyo';
+  const last = sections[id + 1] !== 'chiyo';
+  function pier(f, s) {
+    const bed = p.water(s, 18).z - f.z - 1;
+    f.box(0, 0, (bed - 2.2) / 2, 2.99, 5.61, -bed - 2.2, stone);
+    f.box(0, 0, -2.54, 3.38, 6.04, 0.58, 0xb0ae9e);
+  }
+  for (let i = 0; i < 20; i++) {
+    const a = p.centre(i * 8),
+      b = p.centre(i * 8 + 8);
+    const start = i === 0 && first,
+      end = i === 19 && last;
+    const high = i % 2 === 1;
+    for (const side of [-1, 1]) {
+      const y = side * 4.69;
+      a.offset(0, y, foot).join(b.offset(0, y, foot), 0.49, dark, 0.63);
+      a.offset(0, y, high ? top : foot).join(b.offset(0, y, high ? foot : top), 0.36, paint, 0.41);
+      if (!start && !end) {
+        a.offset(0, y, top).join(b.offset(0, y, top), 0.52, paint, 0.68);
+        a.offset(0, y, top).join(b.offset(0, -y, top), 0.098, dark, 0.141);
+      }
+      if (start) continue;
+      a.box(0, y, top, 0.67, 0.68, 0.79, dark);
+      if (high) {
+        a.box(0, y, (top + foot) / 2, 0.17, 0.24, top - foot, paint);
+        a.beam(0, y, top - 2.11, 0, y * 0.54, top, 0.29, paint);
+      }
+    }
+    if (high) a.box(0, 0, top, 0.47, 9.66, 0.41, paint);
+
+    const old = a.offset(0, 18, 0),
+      next = b.offset(0, 18, 0);
+    old.offset(0, 0, -1.34).join(next.offset(0, 0, -1.34), 4.68, green, 1.91);
+    for (const y of [-1, 1]) {
+      old.offset(0, y * 0.54, -0.29).join(next.offset(0, y * 0.54, -0.29), 0.11, steel, 0.25);
+      old.offset(0, y * 2.18, 0.57).join(next.offset(0, y * 2.18, 0.57), 0.096, dark);
+      old.box(0, y * 2.18, 0.09, 0.11, 0.11, 1, dark);
+      if (end) next.box(0, y * 2.18, 0.09, 0.11, 0.11, 1, dark);
+    }
+    if (i % 2 === 0) pier(start ? old.offset(1.64, 0, 0) : old, i * 8);
+    if (end) pier(next.offset(-1.64, 0, 0), 160);
+  }
+}
+
 export function strand(p, s, side) {
   const f = p.at(s, side * 141, -0.97);
   f.solid('dune', 0, 0, 0, 104, 49, 23, 0xffffff);

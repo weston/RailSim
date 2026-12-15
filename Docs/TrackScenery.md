@@ -154,7 +154,7 @@ On Okayama → Yonago, look past the boat on the Takahashi for a slender waterfa
 
 ## The sand lift before Tottori
 
-From Yonago the train crosses the river before the dunes. [Tottori Prefecture’s guide](https://www.pref.tottori.lg.jp/265288.htm) places the Hamasaka dunes on the right bank of the Chiyo. The [prefecture’s railway photographs](https://www.pref.tottori.lg.jp/263974.htm) show the old crossing to the west of town.
+From Yonago the train crosses the river before the dunes. [Tottori Prefecture’s guide](https://www.pref.tottori.lg.jp/265288.htm) places the Hamasaka dunes on the right bank of the Chiyo. The [prefecture’s railway photographs](https://www.pref.tottori.lg.jp/263974.htm) show the old crossing to the west of town. Look left between the diagonals of the silver through truss for the low girders of the older freight line. The two crossings and the dunes share a short approach to Tottori in the game.
 
 Look left past the pear trellises for two rows of pink seats passing above the dune fences. The [city’s photographs of the lift](https://www.torican.jp/spot/detail_1065.html) show the shade roofs, curved hangers and the view from the hill. The real dunes are a bus ride from Tottori Station. The short trip brings this visit onto the railway.
 

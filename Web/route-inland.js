@@ -24,7 +24,7 @@ export const inland = {
     focus:.001, bearing:1, peak:'daisen', single:true, unwired:[8,100],
     crossing:[40,'hokuei','bus',1],
     bends:[[17,-6,9],[29,-4,-4],[42,9,-6],[53,3,12],[63,7,7],[70,12,4],[80,3,4],[88,-9,-6]],
-    places:[[0,'town'],[8,'fields'],[19,'river'],[26,'sanin'],[37,'hokuei'],[50,'pears'],[60,'river'],[67,'dunes'],[90,'town']],
+    places:[[0,'town'],[8,'fields'],[19,'river'],[26,'sanin'],[37,'hokuei'],[50,'pears'],[60,'chiyo'],[67,'dunes'],[90,'town']],
     sights:[[16,'polyhouse',1],[23,'fishingSkiff',1],[32,'seaRocks',1],[44,'windTurbines',-1],[56,'pearStand',-1],[81,'strand',1],[75,'sandLift',1]],
   },
   46: { // Super Hakuto. Shared Yodo and Suma views, then north through Chizu.
