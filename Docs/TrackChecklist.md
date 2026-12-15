@@ -4,11 +4,11 @@
 
 Try the two rides from Takamatsu. Both pass a railcar turning at Tadotsu. One stays on the coast and meets a freight train at the paper mill. The other loses its wires and winds into the gorge below the vine bridge.
 
-The comparison sheets show [main at 6571b56](https://github.com/weston/kaitrain2/commit/6571b561dde9c686f5640531f331ebe13ab25791) beside [the scenery branch at 1d8020d](https://github.com/weston/kaitrain2/commit/1d8020d9dcb659b6ce14fb71c1947b611b948deb). Main already includes the [first round of scenery](https://github.com/weston/kaitrain2/pull/1). Each line name in the tables opens that earlier sheet so you can also compare it with the original common ride.
+The comparison sheets show [main at 6571b56](https://github.com/weston/kaitrain2/commit/6571b561dde9c686f5640531f331ebe13ab25791) beside [the scenery branch at 335a76d](https://github.com/weston/kaitrain2/commit/335a76df650f06354feb70c7e4967fe8408e7e94). Main already includes the [first round of scenery](https://github.com/weston/kaitrain2/pull/1). Each line name in the tables opens that earlier sheet so you can also compare it with the original common ride.
 
 ## Reading the sheets
 
-**Open the distance next to any line for a six-view journey.** Each sheet follows one ride through three Driver views and three Outside views. For example, follow [the Tama crossing into Yokohama](Captures/Track/Line-01.webp), [the climb to Kofu](Captures/Track/Line-04.webp) or [the crossings and dunes before Tottori](Captures/Track/Line-45.webp). Each row compares the same moment on both builds. There are **470 distinct matching pairs** in this review.
+**Open the distance next to any line for a six-view journey.** Each sheet follows one ride through three Driver views and three Outside views. For example, follow [the Tama crossing into Yokohama](Captures/Track/Line-01.webp), [the climb to Kofu](Captures/Track/Line-04.webp) or [the crossings and dunes before Tottori](Captures/Track/Line-45.webp). Each row compares the same moment on both builds. The galleries contain **470 distinct matching pairs**. A separate [sequence in motion](Captures/Track/Reflections.webp) adds **nine pairs** from the Tama and Seto bridges and a tunnel in the mountains on the way to Kofu. Watch the reflection in the middle frame.
 
 - The regional sheets contain **204 matched pairs** from the running game. Each pair uses the same short E233 ticket, camera, direction, progress, daytime sky and hidden HUD. The desktop Driver and Outside views both go out. Outside looks back. The phone views go out and back in portrait WebKit at 390 × 844.
 - The 51 individual journeys reuse each regional Driver and Outside pair and add **204 more pairs** at other points along the line.

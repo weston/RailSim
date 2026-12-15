@@ -230,6 +230,8 @@ At each 160 m boundary the [streaming test](../Web/route-stream-checks.mjs) comp
 
 The front glass also reflects the landscape. On the snow at Kushiro, the first face of the reflection cube could pick up a shadow from 160 m away. On short rides [the reflection](../Web/finish.js) now waits one frame at boarding and when the local origin changes. The normal frame updates the shadow map, so no extra shadow pass is needed.
 
+Follow the [windscreen through the Tama crossing, Seto Ohashi and the Kofu tunnel](Captures/Track/Reflections.webp). A bridge or tunnel used to reset the reflection, so the glass went dark for six frames. The previous reflection now stays visible while the train moves across. The [moving test](../Web/route-reflection-checks.mjs) runs the E233 at normal speed and samples the same rectangle in Outside, one frame apart. It checks every change between open track, bridge and tunnel in each direction, plus the first 160 m boundary on every trip. The sheet shows the same crop of the train from both builds.
+
 Watch the cars on the Tokyo side of the Chiba canal from Outside. They used to vanish a block at a time when the train crossed an invisible boundary. The [traffic renderer](../Web/life.js) now follows each car individually out to the haze. The near and distant models share their vertices and paint. Beyond 190 m the wheels keep their tyres and lose the small metal fittings. The test matches each car ahead of the viewer within two millimetres on either side of the boundary.
 
 The same check caught a flash across Lake Hamana on the longer Tokyo → Nagoya ticket. The high windows at the paper works now sit between the wall panels, including at the ends of the sheds. At Tsuruga the gallery beam extends beyond the workshop glazing. At the Yodo the service walkway overlaps the end of the iron bridge. You can see both ends from Outside. The quick test now covers both station throats and the transitions between open line, bridge and tunnel on the actual ticket.
@@ -248,7 +250,7 @@ The [regional diagrams](TrackChecklist.md) show heading, elevation and spacing a
 
 Each pair uses the same short ticket, train, direction, camera, percentage, lighting and hidden HUD. The regional, crossing and night sheets use an E233. The [longer ticket comparisons](../Web/track-review.mjs) use an E5 and include the return from Yokohama. Driver crops the same part of each windscreen. Outside shows the full frame and looks back, so it often stops a little later. The [six views of each line](TrackChecklist.md#reading-the-sheets) reuse both regional frames and add two more points in each camera. The five starter comparisons use frames from the regional sheets. For the crossings and night rides, Outside shows the return journey.
 
-Build [the main branch used for these comparisons](https://github.com/weston/kaitrain2/commit/6571b561dde9c686f5640531f331ebe13ab25791) separately with `Scripts/web.sh build`. Set `BEFORE_BUILD` to its staged `BuildLocal/Web` directory. The published sheets use the game from [1d8020d](https://github.com/weston/kaitrain2/commit/1d8020d9dcb659b6ce14fb71c1947b611b948deb) and the [desktop](../Web/track-views.mjs), [phone](../Web/route-sights.mjs) and [special](../Web/track-review.mjs) review positions from this checkout. Run these commands here to compare the same views with the current code.
+Build [the main branch used for these comparisons](https://github.com/weston/kaitrain2/commit/6571b561dde9c686f5640531f331ebe13ab25791) separately with `Scripts/web.sh build`. Set `BEFORE_BUILD` to its staged `BuildLocal/Web` directory. The published sheets use the game from [335a76d](https://github.com/weston/kaitrain2/commit/335a76df650f06354feb70c7e4967fe8408e7e94) and the [desktop](../Web/track-views.mjs), [phone](../Web/route-sights.mjs) and [special](../Web/track-review.mjs) review positions from this checkout. Run these commands here to compare the same views with the current code.
 
 ```sh
 Scripts/test.sh
@@ -263,6 +265,7 @@ node Web/route-horizon-checks.mjs
 node Web/route-depth-checks.mjs
 node Web/route-cab-checks.mjs
 ALL_ROUTES=1 ALL_SEAMS=1 node Web/route-stream-checks.mjs
+BEFORE_BUILD="$BEFORE_BUILD" OUT=Docs/Captures/Track node Web/route-reflection-checks.mjs
 APPROACH=1 node Web/route-sight-checks.mjs
 TRAIN=E5 node Web/route-sight-checks.mjs
 node Web/route-light-checks.mjs
