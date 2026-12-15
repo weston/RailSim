@@ -82,7 +82,7 @@ inline double shellHeight(const Spec& s,Car role,int car=1){
     return grandHikariSet(s)?4.49:std::max(4.35,s.roof());
 }
 inline int doorGroups(const Spec& s,Car role,int car=1){
-    if(s.seto() || s.kansai() || s.gse() || s.vse())return 1;
+    if(s.seto() || s.kansai() || s.gse() || s.articulated())return 1;
     if(rowByCar(s))return aftOnly(s,car) || foreOnly(s,car)?1:2;
     if(s.locomotive())return role==Car::Lead?1:0;
     return hasDecks(s,role,car) || rearEntry(s,role==Car::Coach?0.:s.nose())?2:1;
@@ -104,6 +104,10 @@ inline double localEntry(const Spec& s,Car role,int i,int car=1){
 }
 // Door centres in the finished car, after turning the last cab around.
 inline double entryCenter(const Spec& s,Car role,int i,int car=1){
+    if(s.lse()){
+        if(role!=Car::Coach)return role==Car::Lead?s.door():-s.length()-s.door();
+        return -lseGate(car);
+    }
     if(s.vse()){
         if(role!=Car::Coach)return role==Car::Lead?s.door():-s.length()-s.door();
         if(car==2 || car==7)return car==2?-8.546:8.546-s.length(car);
@@ -288,7 +292,7 @@ Model buildFixture(Fixture part);
 inline constexpr double tieSpacing=.64;
 // Distance between axle centres. Fixed and rotating parts must agree.
 inline double bogiePitch(const Spec& s){
-    if(s.vse())return 2.2;
+    if(s.articulated())return 2.2;
     if(!s.conventional())return 2.5;
     if(s.commuter() || s.freight() || s.gse())return 2.1;
     return 2.3;

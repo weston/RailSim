@@ -345,12 +345,12 @@ void Journey::walk(double dt,const Controls& c){
         if(train.locomotive())p.x=std::clamp(p.x,-train.nose()-2.097,-train.nose()-.42);
         else if(train.splitLevel())p.x=std::clamp(p.x,-train.length()+.65,-train.nose()+.62);
         else{
-            if(walkCar+1<train.cars && p.x< -train.length(walkCar)-.275){
-                p.x+=train.length(walkCar)+.55;
+            if(walkCar+1<train.cars && p.x< -train.length(walkCar)-train.gap()/2){
+                p.x+=train.length(walkCar)+train.gap();
                 ++walkCar;
-            }else if(walkCar>0 && p.x>.275){
+            }else if(walkCar>0 && p.x>train.gap()/2){
                 --walkCar;
-                p.x-=train.length(walkCar)+.55;
+                p.x-=train.length(walkCar)+train.gap();
             }
             if(!walkCar)p.x=std::min(p.x,-train.nose()+.62);
             if(walkCar==train.cars-1)p.x=std::max(p.x,-train.length()+train.rearNose()+.72);

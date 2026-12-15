@@ -23,6 +23,7 @@ static void checkMesh(const Model& m){
 #include "FleetTests.h"
 #include "CabTests.h"
 #include "VseTests.h"
+#include "LseTests.h"
 #include "CompanyTests.h"
 #include "SceneryTests.h"
 static void checkShortRides(){
@@ -37,7 +38,7 @@ static void checkShortRides(){
         auto s=ridePreset(Series(i));
         auto batch=preset(Series(i));
         if(s.conventional() && !citySet(s) && !s.takasaki() && !ls01(s) && !s.seto() &&
-           !s.kansai() && !s.gse() && !s.vse())assert(s==batch);
+           !s.kansai() && !s.gse() && !s.articulated())assert(s==batch);
         else {
             assert(s.cars>=6 && s.cars<=16 && s.cars>batch.cars);
             assert(estimate(s).capacity>estimate(batch).capacity);
@@ -247,7 +248,8 @@ static void checkGangways(){
         for(Car role:{Car::Lead,Car::Coach,Car::Tail}){
             if(s.locomotive() && role==Car::Lead)continue;
             const auto shell=buildCar(s,role,{.oneWay=true});
-            double h=shellHeight(s,role);
+            // The LSE cab and air conditioners sit above the gangway roof.
+            double h=s.lse()?lse::arch:shellHeight(s,role);
             for(bool front:{true,false}){
                 if((front && role==Car::Lead) || (!front && role==Car::Tail))continue;
                 double end=front?0:-s.length(role==Car::Coach?1:0);
@@ -280,7 +282,8 @@ static void checkRideAlignment(){
     for(int s=0;s<=1280;s+=40)
         path.bends.push_back(float(std::abs(s-640)<500?.319*std::sin((s-640)*pi/500.):0));
     path.prepare();
-    checkArticulation(path);
+    checkArticulation(path,Series::VSE);
+    checkArticulation(path,Series::LSE);
     Corridor back=path;
     back.returning=true;
     back.prepare();
@@ -1075,6 +1078,7 @@ int main(){
     checkRapit();
     checkGse();
     checkVse();
+    checkLse();
     checkInstruments();
     checkCabSightlines();
     checkCorridor();

@@ -71,7 +71,7 @@ try {
       [...document.querySelectorAll('.card img')].every((img) => img.naturalWidth),
     );
   }
-  assert.equal(total, 57);
+  assert.equal(total, 58);
   await click('group', 1);
   await click('select', 20);
   await shot('Steam');
@@ -237,7 +237,7 @@ try {
           'D51 needs a pilot, a heavier main driver and one shared coupled wheel mesh',
         );
       }
-      if (['GSE', 'VSE'].includes(model.code)) {
+      if (['GSE', 'VSE', 'LSE'].includes(model.code)) {
         const { wiper, sweep } = cars[0];
         check(wiper?.length === 13 && sweep.upright && !sweep.pair, 'Missing upper cab sweep');
         check(sweep.bottom > 3.4 && sweep.top > 4 && sweep.tip > 0, 'Observation window wiper mismatch');

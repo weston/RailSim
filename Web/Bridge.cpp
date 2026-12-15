@@ -11,6 +11,8 @@
 #include "Kansai.h"
 #include "Odakyu.h"
 #include "Vse.h"
+#include "Lse.h"
+#include "Jacobs.h"
 #include "Tsubame.h"
 #include "Play.h"
 #include "Corridor.h"
@@ -398,7 +400,7 @@ struct Assembly {
     std::map<int,Seating> cabins;
     Seating& places(const Spec& s,int car){
         const auto role=roleOf(s,car);
-        if(s.seto() || s.kansai() || s.gse() || s.vse())return cabins[car];
+        if(s.seto() || s.kansai() || s.gse() || s.articulated())return cabins[car];
         if(s.takasaki())return cabins[takasakiShell(car)];
         if(suburbanGreen(s,car) || chuoToilet(s,car) || loopCarFour(s,car))return cabins[car];
         if(shonanBoxes(s,car) && role==Car::Coach)return cabins[1];
@@ -533,8 +535,8 @@ val formation(const Spec& s,Assembly& train,Stage stage){
     struct Shell {val plain=val::undefined(),powered=val::undefined();};
     Shell boxes,benches;
     std::map<int,val> specials;
-    std::map<vse::Stand,val> trucksByType;
-    train.steer=s.vse() && !factory;
+    std::map<jacobs::Stand,val> trucksByType;
+    train.steer=s.articulated() && !factory;
     std::map<std::tuple<Part,double,WheelCentre>,val> wheelsets;
     for (int i=0;i<count;++i) {
         Car role=roleOf(s,i);
@@ -549,7 +551,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             cars.set(i,copy);
             continue;
         }
-        const bool unique=folding || s.kansai() || s.gse() || s.vse() || s.seto() || loopCarFour(s,i) || dedicated || offsetTrailer(s,i) || suburbanGreen(s,i) || chuoToilet(s,i);
+        const bool unique=folding || s.kansai() || s.gse() || s.articulated() || s.seto() || loopCarFour(s,i) || dedicated || offsetTrailer(s,i) || suburbanGreen(s,i) || chuoToilet(s,i);
         if(dedicated && specials.contains(cabinKey(s,i))){
             cars.set(i,specials.at(cabinKey(s,i)));
             continue;
@@ -588,7 +590,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         }
         auto& seats=train.places(s,i);
         const bool suite=granClass(s,i) && !factory;
-        const bool fitted=folding || s.kansai() || s.gse() || s.vse() || deckSeats || s.tsubame() || s.mini() || s.set500() || s.supreme() || s.kamome() ||
+        const bool fitted=folding || s.kansai() || s.gse() || s.articulated() || deckSeats || s.tsubame() || s.mini() || s.set500() || s.supreme() || s.kamome() ||
                           (s.hayabusa() && !granClass(s,i));
         const bool chairs=!shop && !s.seto() && !s.commuter() && !hasDecks(s,role,i) && !granClass(s,i) && !fitted;
         // Only lift the skirt for the front bogie in the inspection view.
@@ -604,18 +606,20 @@ val formation(const Spec& s,Assembly& train,Stage stage){
                                     .separateChairs=chairs||suite||fitted,
                                     .trucks=splitTrucks?&trucks:nullptr,.collector=!operate && (sharedCoach || collector),
                                     .oneWay=oneWay,.doors=&doors,.movingHandle=true,
-                                    .pantograph=sharedCoach || ((firstHikari(s) || ls01(s) || s.seto() || s.kansai() || s.gse() || s.vse()) && collector)?&arm:nullptr,
+                                    .pantograph=sharedCoach || ((firstHikari(s) || ls01(s) || s.seto() || s.kansai() || s.gse() || s.articulated()) && collector)?&arm:nullptr,
                                     .carIndex=i,.separatePanels=true,.animateJunior=shop,
                                     .cylinderCover=shop && s.steam() && !i?&cover:nullptr,
-                                    .folds=folding?&leaves:nullptr,.sash=shop && folding?&sash:nullptr,
+                                    .folds=folding || s.lse()?&leaves:nullptr,.sash=shop && folding?&sash:nullptr,
                                     .separateInterior=shop && (s.kansai() || s.gse()),.steerTrucks=train.steer});
         if(train.steer)for(int j=0;j<int(gear.size())/2;j++){
-            const auto type=vse::truck(i,j);
-            if(!trucksByType.contains(type))trucksByType.emplace(type,mesh(vse::chassis(type),true));
+            const auto type=jacobs::truck(s,i,j);
+            if(!trucksByType.contains(type))trucksByType.emplace(type,mesh(jacobs::chassis(type),true));
             moving.set(index++,trucksByType.at(type));
         }
         const int doorPart=index;
-        for(int j=0;j<doorGroups(s,role,i);j++)moving.set(index++,mesh(doors[j],true));
+        if(s.lse()){
+            for(int j=0;j<2;j++)moving.set(index++,mesh(leaves[j],true));
+        }else for(int j=0;j<doorGroups(s,role,i);j++)moving.set(index++,mesh(doors[j],true));
         if(folding)for(const auto& part:leaves)moving.set(index++,mesh(part,true));
         if(s.mini())moving.set(index++,step);
         if(buffetCar(s,i))moving.set(index++,mesh(buffetPointer(),true));
@@ -629,7 +633,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         }
         auto item=object({{"body",mesh(body,true)},{"parts",moving},
                           {"chairs",val(chairs)},{"width",val(s.halfWidth()/1.65)}});
-        if(s.vse())item.set("doorPart",doorPart);
+        if(s.articulated())item.set("doorPart",doorPart);
         if(folding){
             const auto plan=takasakiPlan(s,i);
             auto entries=val::array();
@@ -661,7 +665,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             auto openings=val::array();
             const int gates=pairedDoors(s,i)?localEntries(s,i):doorGroups(s,role,i);
             for(int j=0;j<gates;j++)openings.set(j,entryCenter(s,role,j,i));
-            item.set(pairedDoors(s,i)?"entries":"singleDoors",openings);
+            item.set(s.lse()?"folding":pairedDoors(s,i)?"entries":"singleDoors",openings);
             item.set("upperWindows",hasDecks(s,role,i) || s.series==Series::Sunrise);
             if(deckSeats){
                 item.set("swivel",swivel);
@@ -669,7 +673,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
                 item.set("deckRows",10);
                 item.set("style",0);
             }
-            if(vDeck || ((s.kansai() || s.gse() || s.vse() || role!=Car::Coach) && aftOnly(s,i)))item.set("aftOnly",true);
+            if(vDeck || ((s.kansai() || s.gse() || s.articulated() || role!=Car::Coach) && aftOnly(s,i)))item.set("aftOnly",true);
             if(diningCar(s,i))item.set("restaurant",true);
             if(buffetCar(s,i))item.set("buffet",true);
             if(shop && juniorCar(s,i)){
@@ -812,6 +816,21 @@ val formation(const Spec& s,Assembly& train,Stage stage){
                 val::global("Object").call<val>("assign",car,layout.green?first:ordinary);
                 car.set("style",layout.green?0:1);
             }
+        }
+    }
+    if(s.lse()){
+        auto seats=mesh(lse::chair(),true);
+        for(int i=0;i<count;i++){
+            auto car=cars[i];
+            const auto p=lse::plan(i);
+            car.set("span",s.length(i));
+            car.set("offset",s.carOffset(i));
+            car.set("chair",seats);
+            car.set("start",p.first);
+            car.set("rows",p.rows);
+            car.set("pitch",lse::pitch);
+            car.set("style",0);
+            if(shop && p.end())car.set("gallery",lse::gallery);
         }
     }
     if(s.vse()){
@@ -1008,17 +1027,19 @@ void movingFrames(Assembly& train,const Spec& s,int i,const Motion& run,bool one
         std::array<Frame,2> pivots;
         const int pairs=int(gear.size())/2;
         for(int j=0;j<pairs;j++){
-            const double x=vse::pivot(s,i,j);
+            const double x=jacobs::pivot(s,i,j);
             auto& pivot=pivots[j];
-            pivot=shop?Frame{{x,0,0}}:vse::suspension(s,i,j,run.position,parent,line,reverse);
+            pivot=shop?Frame{{x,0,0}}:jacobs::suspension(s,i,j,run.position,parent,line,reverse);
             for(int k=0;k<2;k++)
-                train.frame(vse::bearing(pivot,x,gear[2*j+k].pose(run.position)));
+                train.frame(jacobs::bearing(pivot,x,gear[2*j+k].pose(run.position)));
         }
         for(int j=0;j<pairs;j++)train.frame(pivots[j]);
     }else for(const auto& part:gear)train.frame(part.pose(run.position));
     // VSE end doors can be inspected. In service passengers use 2 and 9.
     const double doors=s.vse() && role!=Car::Coach && !shop?0.:run.door;
-    for(int j=0;j<doorGroups(s,role,i);j++)train.frame({doorPosition(s,doors,j,role,i)});
+    if(s.lse()){
+        for(int j=0;j<2;j++)train.frame(foldingPose(s,i,j,doors));
+    }else for(int j=0;j<doorGroups(s,role,i);j++)train.frame({doorPosition(s,doors,j,role,i)});
     if(s.takasaki() && i)for(int j=0;j<4;j++)train.frame(foldingPose(s,i,j,run.door));
     if(s.mini())train.frame({stepPosition(s,i,run.door)});
     if(buffetCar(s,i))train.frame(buffetSpeed(run.speed));

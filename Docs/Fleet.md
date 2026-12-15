@@ -23,6 +23,7 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 * On [D51 498](#open-the-blue-coach-windows) try **Inside → Open windows**. Slide to the last bay to look across the little table.
 * On the [Odakyu GSE](#two-views-from-the-front), try **Front row → Ladder** to see how the driver gets upstairs.
 * On the white [Odakyu VSE](#turn-the-observation-seats), try **Front row → Turn seats**. Then tap **Outside → Café** to see where the tea comes from.
+* On the orange [Odakyu LSE](#roll-the-service-sign), try **Sign → Next sign**. Can you find Enoshima?
 * On the [Nankai Rapi:t](#pack-for-the-airport), choose **Super Seat → Open bins** and look for a suitcase with a red tag.
 * On the [285 Sunrise](#a-night-on-the-sunrise), choose **Inside → Next room** to find the bunk beds, lounge and carpet berths. Tap the moon to see the lights outside.
 * On the orange [Chuo Rapid](#turn-the-chuo-seats), tap **Green Car → Turn seats**. Can you see which rows start moving first?
@@ -59,6 +60,19 @@ Open **Train shop → D51 → 3D → Pistons**. Drag the slider to **0°** and t
 **Play** turns the wheels slowly. Pinch out to see the piston rings or pinch in until you can follow the rod all the way to the second driving axle. Turn the engine around to see why the two sides move a quarter turn apart. Tap **Wheels** to put the covers back on.
 
 The [cylinder dimensions](../Art/SOURCES.md#steam-motion) differ across the fleet. On a D51, C62 or C57 the piston travels 660 mm. The other four engines have a 610 mm stroke. The simulated mechanism uses a fixed setting for steam admission. The cutaway shows the moving steel parts and omits steam flow.
+
+### Roll the service sign
+
+Choose **Train shop → 7000 LSE → 3D → Sign**. Tap **Next sign** to roll the curtain past the lamps. Try choosing Hakone, Sagami or Enoshima with the slider. Then tap **Back → Sign** to check the name on the other end. This changes the shop display only.
+
+| The service name between the headlights | Red markers at the back |
+| --- | --- |
+| ![Hakone in Japanese and English on the front of 7804](Captures/Fleet/LSE-hakone.jpg) | ![Enoshima displayed at the back of 7004](Captures/Fleet/LSE-enoshima.jpg) |
+| ![The gauges and master controller upstairs](Captures/Fleet/LSE-cab.jpg) | ![Blue seat backs and overhead racks](Captures/Fleet/LSE-seats.jpg) |
+
+Compare **Cab** with **Front row**. There are fourteen observation seats at each end, with a space in the fourth row for access to the driver’s cab. Tap **Seats** to look down the aisle. On the side of the train, try **Door** to see the two leaves fold together. Car 3 has extra room for wheelchairs.
+
+This [eleven-car train](../Art/SOURCES.md#odakyu-7000-lse) has 454 seats and four pantographs. Its twelve trucks include four unpowered ones under cars 3 and 9. The train is shorter than the ten-car VSE.
 
 ### Turn the observation seats
 
@@ -464,7 +478,7 @@ These are original interpretations adapted to one fictional line. The names belo
 
 ### Expanded roster
 
-The six tabs now hold 57 trains, including the existing KiHa 40 in City & local. Numbers in the first column are stable save IDs. Click a name for a rendered preview.
+The six tabs now hold 58 trains, including the existing KiHa 40 in City & local. Numbers in the first column are stable save IDs. Click a name for a rendered preview.
 
 | ID | Shinkansen | Detail |
 | ---: | --- | --- |
@@ -526,6 +540,7 @@ The [Tokyo Metro design notes](https://www.tokyometro.jp/corporate/enterprise/pa
 | 38 | [Seibu 001 Laview](../Art/Fleet/001.jpg) | Silver rounded face, tall windows and yellow upholstery |
 | 39 | [Keisei AE Skyliner](../Art/Fleet/AE.jpg) | Indigo arrowhead around four center lamps |
 | 40 | [JR E261 Saphir Odoriko](../Art/Fleet/E261.jpg) | White windscreen surround, low lamp clusters and turquoise belt |
+| 57 | [Odakyu 7000 Romancecar LSE](../Art/Fleet/LSE.jpg) | Vermilion 7004, eleven cars, two observation lounges and a [rolling service sign](#roll-the-service-sign) |
 
 Compare the cab shapes with the reference photographs of the [Rapi:t](https://railf.jp/news/2022/09/25/220500.html), [Laview](https://railf.jp/news/2019/03/16/192500.html), [Skyliner](https://railf.jp/news/2022/12/26/153500.html) and [Saphir](https://railf.jp/news/2020/03/15/201500.html). The Laview carries its headlamps high in the curved windscreen. Try the same ride in the Skyliner to see how the steep glass changes your view of the tracks.
 

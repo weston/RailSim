@@ -147,7 +147,7 @@ export function slidingDoors(cars, materials) {
     drives = [];
   let index = 0;
   const packed = cars.map((car, i) => {
-    // The VSE has a shared bogie at each joint. The other saloons
+    // The VSE and LSE have one truck per joint. The other saloons
     // put their doors directly after four wheelsets.
     const offset = car.doorPart ?? 4;
     const first = index + 1 + offset;

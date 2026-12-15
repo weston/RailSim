@@ -109,7 +109,7 @@ function wheelHatch(shell, inset, trash) {
 // A loop train can be inspected in any car. At the far end turn
 // around to keep the cab partition ahead of the viewer.
 function interiorTour(cars, body, code, head) {
-  if (cars[0].gallery) return panoramaTour(cars);
+  if (cars[0].gallery) return panoramaTour(cars, code);
   if (cars[0].lid) {
     return {
       title: 'Inside',
@@ -664,6 +664,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
         width: car.width,
         entries: car.entries,
         singleDoors: car.singleDoors,
+        folding: car.folding,
         aftOnly: car.aftOnly,
         upperWindows: car.upperWindows,
         rows: car.rows,
@@ -690,7 +691,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
     for (const item of signs) trash.add(item);
     for (const obj of nodes) obj.matrixAutoUpdate = false;
     batches.finish();
-    const hatch = cars[0].trucks || series === 'VSE' ? wheelHatch(coaches[0].body, inset, trash) : null;
+    const hatch = cars[0].trucks || cars[0].doorPart ? wheelHatch(coaches[0].body, inset, trash) : null;
     const jacket = cars[0].jacket && shape(merge(cars[0].jacket));
     if (jacket) {
       jacket.name = 'Cylinder jacket';
@@ -730,6 +731,8 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
       aisleTurn = 0,
       motion,
       roller = 0,
+      headboard,
+      signPosition = 0,
       lift = 0,
       meter,
       speed,
@@ -865,6 +868,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
         updateSigns?.();
         renderer.shadowMap.needsUpdate = true;
       }
+      if (series === 'LSE') updateSigns?.(signPosition);
       if (lastJoin !== join?.time) {
         renderer.shadowMap.needsUpdate = true;
         lastJoin = join?.time;
@@ -992,7 +996,15 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
         camera.lookAt(x, z, -focusY);
         hatch?.(wheels, across);
         // Leave the dock below the axles, even on short landscape phones.
-        const field = pistons ? 1.804 : join && !join.both ? 2.974 : wheels || arm ? 4.48 : 6.32;
+        const field = headboard
+          ? 2.307
+          : pistons
+            ? 1.804
+            : join && !join.both
+              ? 2.974
+              : wheels || arm
+                ? 4.48
+                : 6.32;
         const fit = Math.max(span / camera.aspect, field) * (1 + 0.201 * compact - 0.121 * tall);
         camera.fov = T.MathUtils.radToDeg(2 * Math.atan(fit / (2 * zoom * radius)));
       }
@@ -1073,7 +1085,8 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
       if (!gates) return { center: -nose - 1.6, reverse: false };
       const doors = gates.map((d) => d - head(i));
       const center = doors.reduce((a, b) => (Math.abs(a - x) <= Math.abs(b - x) ? a : b));
-      if (cars[i].folding) return { center, reverse: center === doors[1], folding: true };
+      if (cars[i].folding)
+        return { center, reverse: !!cars[i].aftOnly || center === doors[1], folding: true };
       // Look through either end toward the saloon and the deck stairs.
       const aftDoor =
         (!!cars[i].singleDoors || !!cars[i].deckRows) && (cars[i].aftOnly || center === doors[1]);

@@ -73,7 +73,7 @@ export async function showroomTest(browser, url, engine) {
     await tap('unlimited');
     await tap('close');
     await tap('trains');
-    assert.equal(await p.locator('.rr-peek').count(), 57);
+    assert.equal(await p.locator('.rr-peek').count(), 58);
     for (const width of [320, 390, 768, 1024]) {
       await p.setViewportSize({ width, height: 700 });
       const good = await p
@@ -124,6 +124,7 @@ export async function showroomTest(browser, url, engine) {
             ladders: [],
             slides: [],
             loungeSeats: [],
+            signs: [],
             lockers: new Set(),
             lids: 0,
             lidsOpen: 0,
@@ -143,6 +144,7 @@ export async function showroomTest(browser, url, engine) {
             if (o.name === 'Lower sash') window.frameCheck.sashes.push(o.matrix.elements[14]);
             if (o.name === 'Cab ladder hinge') window.frameCheck.ladders.push(o.rotation.y);
             if (o.name === 'Cab ladder lower section') window.frameCheck.slides.push(o.position.x);
+            if (o.name === 'Service curtain') window.frameCheck.signs.push(o.material.map.offset.y);
             if (o.name === 'Observation pairs') {
               const seats = o.instanceMatrix.array;
               for (let i = 0; i < 16; i++) window.frameCheck.loungeSeats.push(Math.abs(seats[i * 16]));
@@ -792,6 +794,39 @@ export async function showroomTest(browser, url, engine) {
     await closed();
     await p.setViewportSize({ width: 390, height: 844 });
     await p.locator('.rr-shelf-head select').selectOption('0');
+    await tap('look:LSE');
+    await ready();
+    const curtain = (expected) =>
+      p.waitForFunction((n) => {
+        const marks = window.frameCheck.signs;
+        return marks.length === 2 && marks.every((y) => Math.abs(3 * y + n - 2) < 0.0001);
+      }, expected);
+    await fits(320, 568);
+    await action('mark');
+    await curtain(0);
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Hakone');
+    await action('mark');
+    await curtain(1);
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Sagami');
+    await slider.fill('2');
+    await curtain(2);
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Enoshima');
+    await fits(320, 568);
+    await fits(568, 320);
+    await action('rear');
+    await action('mark');
+    await curtain(2);
+    assert.match(await p.locator('.rr-caption span').innerText(), /Car 11$/);
+    await action('mark');
+    await curtain(3);
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Hakone');
+    await action('panorama');
+    await p.waitForFunction(() => window.frameCheck.x < -143);
+    await action('panorama');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 1 of 9');
+    await action('close');
+    await closed();
+    await p.setViewportSize({ width: 390, height: 844 });
     await tap('look:VSE');
     await ready();
     const facing = (across) =>

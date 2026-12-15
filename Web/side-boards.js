@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { stationNames } from './wayfinding.js';
+import { serviceCurtain } from './headboard.js';
 
 // Services here are labels for the player's trip. The destination always
 // comes from the ticket, including the return trip and opposing service.
@@ -432,6 +433,7 @@ function atlas(code, destination, cars, origin, rowLabels) {
 // One draw call for both sides of all cars. Bake each small plate into
 // its own coach frame. Only update positions when that frame changes.
 export function carriageSigns(parent, coaches, code, destination, disposables, origin, inspect = false) {
+  if (code === 'LSE' && coaches[0]?.folding) return serviceCurtain(coaches, disposables);
   if (!coaches[0]?.entries && !coaches[0]?.singleDoors) return;
   const kamome = code === 'Kamome' && coaches.length === 6;
   const sleeper = code === '285' && coaches.length === 7;

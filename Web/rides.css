@@ -2434,17 +2434,17 @@
   }
 }
 @media (max-width: 456px), (max-height: 510px) and (max-width: 610px) {
-  #rr-exhibit .rr-tours:is(:has([data-model='level']):has([data-model='turn']), :has([data-model='locker']), :has([data-model='ladder']), :has([data-model='inward'])) {
+  #rr-exhibit .rr-tours:is(:has([data-model='level']):has([data-model='turn']), :has([data-model='locker']), :has([data-model='panorama'])) {
     gap: 4px;
   }
-  #rr-exhibit .rr-tours:is(:has([data-model='level']):has([data-model='turn']), :has([data-model='locker']), :has([data-model='ladder']), :has([data-model='inward'])) button {
+  #rr-exhibit .rr-tours:is(:has([data-model='level']):has([data-model='turn']), :has([data-model='locker']), :has([data-model='panorama'])) button {
     padding: 0 7px;
     font-size: 14px;
     gap: 4px;
   }
 }
 @media (max-width: 374px), (max-height: 510px) and (max-width: 580px) {
-  #rr-exhibit .rr-tours:is(:has([data-model='level']):has([data-model='turn']), :has([data-model='locker']), :has([data-model='ladder']), :has([data-model='inward'])) :is([data-model='tour'], [data-model='level'], [data-model='special'], [data-model='panorama']) svg {
+  #rr-exhibit .rr-tours:is(:has([data-model='level']):has([data-model='turn']), :has([data-model='locker']), :has([data-model='panorama'])) :is([data-model='tour'], [data-model='level'], [data-model='special'], [data-model='panorama']) svg {
     display: none;
   }
 }

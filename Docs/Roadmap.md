@@ -2,7 +2,7 @@
 
 ## Playable now
 
-The [default browser game](Web.md) starts with the E233 from Tokyo to Yokohama and back. Rides fund a collection of 57 trains and 51 lines. The train shop plays a skippable factory sequence after a purchase. Players can change the weather, follow their train on the live map, switch cameras and resume their progress. The company systems below are available through **Settings → Advanced → Railway Tycoon**.
+The [default browser game](Web.md) starts with the E233 from Tokyo to Yokohama and back. Rides fund a collection of 58 trains and 51 lines. The train shop plays a skippable factory sequence after a purchase. Players can change the weather, follow their train on the live map, switch cameras and resume their progress. The company systems below are available through **Settings → Advanced → Railway Tycoon**.
 
 ### Kid mode
 
@@ -18,7 +18,7 @@ The Senmo winter service opens a second region on a starting budget. It has stea
 
 Every running service in Japan can offer a station stop challenge. A driver can retry the approach with the same booking, earn construction funds and rail, then step out or continue to the next stop. The company saves personal bests per station.
 
-The Japan campaign opens a walkable factory with a skippable assembly sequence for all 57 models. The 18 km test line measures acceleration, speed and braking. Players can compare stored runs or return to an open purchase.
+The Japan campaign opens a walkable factory with a skippable assembly sequence for all 58 models. The 18 km test line measures acceleration, speed and braking. Players can compare stored runs or return to an open purchase.
 
 The Seto trip links company growth to a new playable location. Choose between expanding through Kobe and building the Shinkansen to Okayama, review a savings forecast, then take the Sunrise over the Inland Sea. The browser includes six distinct spans, a second road deck, moving ships, island communities and a sunset postcard.
 
@@ -34,7 +34,7 @@ The browser has an occupied carriage view, interactive seating, a saved seat on 
 
 The [browser campaign](Japan.md) starts with Tokyo–Osaka and supports 51 corridors, directional demand, 43 growing hubs, freight, shuttles, circular schedules, optional milestones and a victory condition. Players can add 32 custom links and place stations. Both passengers and freight can transfer. Track blocks, station slots, maintenance, contracts, loans, upgrades and three difficulty modes affect dispatch and finance. Each 3D trip streams its full game distance, with neighborhoods and industry derived from town growth. National network simulation currently runs in the browser editions.
 
-The original Midori company runs in a browser and on Mac with 57 train profiles, including eight steam locomotives and four freight trains. Aobane and Hinode share one paid route with up to three independent services. The player can choose stock trains, sell tickets, set fares, take control, grow neighborhoods and reinvest in new or replacement trains. The separate test track preserves free experimentation. The Unreal integration awaits engine testing.
+The original Midori company runs in a browser and on Mac with 58 train profiles, including eight steam locomotives and four freight trains. Aobane and Hinode share one paid route with up to three independent services. The player can choose stock trains, sell tickets, set fares, take control, grow neighborhoods and reinvest in new or replacement trains. The separate test track preserves free experimentation. The Unreal integration awaits engine testing.
 
 The map now includes direct train and station selection, a touch sheet and a 24-hour capacity comparison. The web editions have backup import and export, local recovery and touch walking. The hosted edition can cache the game for offline play.
 
