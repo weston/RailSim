@@ -173,24 +173,38 @@ struct Mixer {std::atomic<Series> series{Series::E5};std::atomic<double> speed{0
         auto tab=button(_gallery,70+i,@(groups[i]),NSMakeRect(19+i*142,399,133,36),self);
         tab.font=[NSFont systemFontOfSize:14 weight:NSFontWeightSemibold];
     }
+    // Size the rows for the whole tab, including trains appended to the
+    // catalogue out of group order. Keep the last row above the panel edge.
+    std::array<int,int(Group::Count)> totals{},placed{};
+    for(int i=0;i<fleetSize;i++)totals[int(group(Series(i)))]++;
     for(int i=0;i<fleetSize;i++){
-        Group category=group(Series(i));
-        int colCount=category==Group::Bullet?6:category==Group::Express?5:4;
-        int n=0;
-        for(int k=0;k<i;k++)if(group(Series(k))==category)n++;
-        int row=n/colCount,col=n%colCount;
-        int width=(852/colCount)-10;
-        int height=category==Group::Bullet?117:category==Group::Luxury||category==Group::Freight?165:153;
-        int top=height==165?286:height==153?364:388;
+        const int category=int(group(Series(i)));
+        const int count=totals[category],n=placed[category]++;
+        const int rows=(count+6)/7;
+        const int columns=std::max(4,(count+rows-1)/rows);
+        const int gap=columns>5?7:10;
+        const int width=(842+gap)/columns-gap;
+        const int height=std::min(165,(371+gap)/rows-gap);
+        const int left=(880-((width+gap)*columns-gap))/2;
+        const int top=204+((height+gap)*rows-gap)/2;
         auto& profile=fleet[i];
-        NSButton *card=button(_gallery,100+i,@(profile.title),NSMakeRect(20+(width+10)*col,top-height-(height+10)*row,width,height),self);
+        NSString* name=[@(profile.title) stringByReplacingOccurrencesOfString:@"   " withString:@" "];
+        NSRect tile=NSMakeRect(left+(width+gap)*(n%columns),top-height-(height+gap)*(n/columns),width,height);
+        NSButton *card=button(_gallery,100+i,name,tile,self);
         NSString* file=[NSString stringWithFormat:@"Art/Fleet/%s.jpg",profile.code];
         card.image=[[NSImage alloc]initWithContentsOfURL:[NSBundle.mainBundle.resourceURL URLByAppendingPathComponent:file]];
         card.imagePosition=NSImageAbove;card.imageScaling=NSImageScaleProportionallyDown;
-        card.font=[NSFont systemFontOfSize:category==Group::Bullet?12:14 weight:NSFontWeightSemibold];
+        for(int size=14;size>=10;size--){
+            card.font=[NSFont systemFontOfSize:size weight:NSFontWeightSemibold];
+            if([name sizeWithAttributes:@{NSFontAttributeName:card.font}].width<=width-9)break;
+        }
         card.layer.masksToBounds=YES;
         card.toolTip=[NSString stringWithFormat:@"%d cars   ·   %d km/h",profile.cars,profile.speed];
-        if(getenv("RAIL_SMOKE"))assert(card.image!=nil);
+        if(getenv("RAIL_SMOKE")){
+            assert(card.image!=nil);
+            assert(NSContainsRect(NSMakeRect(16,13,848,379),card.frame));
+            assert(tile.size.height>=44 && tile.size.width>=44);
+        }
     }
     _gallery.hidden=YES;
     _office=[[CompanyPanel alloc]initWithParent:self];
@@ -462,7 +476,11 @@ struct Mixer {std::atomic<Series> series{Series::E5};std::atomic<double> speed{0
     }
     [self recordUI:@"StationUI"];
     [self command:6];assert(!_gallery.hidden);[self recordUI:@"FleetUI"];
-    [self command:71];assert(_highlight==Series::D51);[self command:29];assert(_highlight==Series::Consolidation);
+    [self command:71];assert(_highlight==Series::D51);
+    [self command:29];
+    int lastSteam=fleetSize-1;
+    while(group(Series(lastSteam))!=Group::Steam)lastSteam--;
+    assert(_highlight==Series(lastSteam));
     [self command:30];assert(_highlight==Series::D51 && j.train.series==Series::E5);
     [self command:72];[self command:100+int(_highlight)];assert(j.train.series==Series::E235 && _studio.editing());
     [self command:30];assert(j.train.series==Series::E233);[self command:29];
@@ -470,8 +488,12 @@ struct Mixer {std::atomic<Series> series{Series::E5};std::atomic<double> speed{0
     [self command:6];[self command:33];assert(!_studio.editing());
     for(int i=0;i<fleetSize;i++){
         [self command:6];[self command:70+int(group(Series(i)))];
-        assert(![_gallery viewWithTag:100+i].hidden);
-        if(i==20 || i==32 || i==44)[self recordUI:@(groups[int(_tab)])];
+        NSView *model=[_gallery viewWithTag:100+i];
+        assert(model && !model.hidden);
+        NSPoint point=[model convertPoint:NSMakePoint(NSMidX(model.bounds),NSMidY(model.bounds)) toView:self];
+        assert([_gallery hitTest:point]==model);
+        if(Series(i)==Series::D51 || Series(i)==Series::Rapit || Series(i)==Series::Loop323 ||
+           Series(i)==Series::Sunrise || Series(i)==Series::DD51)[self recordUI:@(groups[int(_tab)])];
         [self command:100+i];assert(j.train==preset(Series(i)));
         [self command:32];[self command:1];
         for(int k=0;k<540;k++)j.tick(1./60,{});
