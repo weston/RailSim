@@ -9,6 +9,7 @@ import { joiningDisplay } from './morioka.js';
 import { railGeometry } from './sculpt.js';
 import { commuterSigns, inspectionStop } from './commuter.js';
 import { carriageSigns } from './side-boards.js';
+import { kihaTour, tickets } from './kiha.js';
 import { osakaTour } from './osaka400.js';
 import { ginzaTour, ginzaLights } from './ginza.js';
 import { rollingStock, veneer } from './finish.js';
@@ -126,6 +127,7 @@ function wheelHatch(shell, inset, trash) {
 // A loop train can be inspected in any car. At the far end turn
 // around to keep the cab partition ahead of the viewer.
 function interiorTour(cars, body, code, head) {
+  if (code === 'KiHa40' && cars.length === 2) return kihaTour(cars);
   if (code === 'OM400' && cars.length === 6) return osakaTour(cars);
   if ((code === 'G1000' || code === 'G1140') && cars.length === 6) return ginzaTour(cars, code === 'G1140');
   if (code === 'E926' && cars.length === 6) return inspectionDesk(cars);
@@ -1026,7 +1028,11 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
       keyboard?.frame(!!room?.keys);
       dessert?.(room?.meal, motion);
       if (activity && lounge?.item !== undefined && !machine)
-        machine = (tour.luggage ? suitcaseService : drinksMachine)(scene, trash, tour);
+        machine = (tour.printer ? tickets : tour.luggage ? suitcaseService : drinksMachine)(
+          scene,
+          trash,
+          tour,
+        );
       machine?.move(lounge?.item ?? -1, motion);
       const fromRear = throughGlass && cabAt(x) === rearCab;
       for (const pane of frontPanes) pane.visible = !throughGlass || fromRear;
@@ -1099,25 +1105,27 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
               ? Math.max(0.601 / camera.aspect, 0.543 + 0.248 * compact)
               : room && tour.desk
                 ? Math.max(0.745 / camera.aspect, 0.681 + 0.204 * compact)
-                : lounge?.mode === 'drinks'
-                  ? T.MathUtils.clamp(0.826 / camera.aspect, 1.019 + 0.235 * compact, 1.421)
-                  : lounge?.mode === 'bags'
-                    ? T.MathUtils.clamp(0.849 / camera.aspect, 0.917 + 0.213 * compact, 1.363)
-                    : lounge?.mode === 'cafe'
-                      ? T.MathUtils.clamp(1.18 / camera.aspect, 0.808, 1.239)
-                      : lounge?.mode === 'front'
-                        ? T.MathUtils.clamp(1.316 / camera.aspect, 0.642, 1.297)
-                        : lounge?.mode === 'ladder'
-                          ? T.MathUtils.clamp(0.961 / camera.aspect, 0.616, 1.167)
-                          : room
-                            ? T.MathUtils.clamp(1.129 / camera.aspect, 0.724 + compact * 0.193, 1.51)
-                            : doorway
-                              ? T.MathUtils.clamp(0.496 / camera.aspect, 0.68 + 0.154 * compact, 1.28)
-                              : child
-                                ? T.MathUtils.clamp(0.809 / camera.aspect, 0.545 + compact * 0.154, 1.99)
-                                : meter
-                                  ? T.MathUtils.clamp(0.53 / camera.aspect, 0.294, 1.285)
-                                  : T.MathUtils.clamp(1.021 / camera.aspect, 0.514, 0.938);
+                : lounge?.mode === 'tickets'
+                  ? Math.max(0.455 / camera.aspect, 0.524 + compact * 0.198)
+                  : lounge?.mode === 'drinks'
+                    ? T.MathUtils.clamp(0.826 / camera.aspect, 1.019 + 0.235 * compact, 1.421)
+                    : lounge?.mode === 'bags'
+                      ? T.MathUtils.clamp(0.849 / camera.aspect, 0.917 + 0.213 * compact, 1.363)
+                      : lounge?.mode === 'cafe'
+                        ? T.MathUtils.clamp(1.18 / camera.aspect, 0.808, 1.239)
+                        : lounge?.mode === 'front'
+                          ? T.MathUtils.clamp(1.316 / camera.aspect, 0.642, 1.297)
+                          : lounge?.mode === 'ladder'
+                            ? T.MathUtils.clamp(0.961 / camera.aspect, 0.616, 1.167)
+                            : room
+                              ? T.MathUtils.clamp(1.129 / camera.aspect, 0.724 + compact * 0.193, 1.51)
+                              : doorway
+                                ? T.MathUtils.clamp(0.496 / camera.aspect, 0.68 + 0.154 * compact, 1.28)
+                                : child
+                                  ? T.MathUtils.clamp(0.809 / camera.aspect, 0.545 + compact * 0.154, 1.99)
+                                  : meter
+                                    ? T.MathUtils.clamp(0.53 / camera.aspect, 0.294, 1.285)
+                                    : T.MathUtils.clamp(1.021 / camera.aspect, 0.514, 0.938);
         camera.fov = T.MathUtils.radToDeg(2 * Math.atan((field + recess * 0.219) / zoom));
       } else if (inside) {
         // Look from a fixed seat rather than orbiting through the shell.

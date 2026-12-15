@@ -58,6 +58,7 @@ export async function rideSpeeds(page, engine) {
                 '103',
                 '201',
                 '205',
+                'KiHa40',
                 'G1000',
                 'G1140',
                 'Stars',
@@ -422,6 +423,7 @@ export async function rideSpeeds(page, engine) {
       const yate70 = m.code === '103';
       const yate25 = m.code === '205';
       const ginza = ['G1000', 'G1140'].includes(m.code);
+      const kiha = m.code === 'KiHa40';
       const osaka400 = m.code === 'OM400';
       const kokuden = yate70 || m.code === '201' || yate25;
       const s51 = m.code === 'E926';
@@ -570,6 +572,30 @@ export async function rideSpeeds(page, engine) {
         )
       )
         throw Error('Duplicated intermediate car geometry on ' + m.code);
+      if (
+        kiha &&
+        (m.speed !== 95 ||
+          m.rideCapacity !== 192 ||
+          cars.length !== 2 ||
+          cars.some(
+            (c, i) =>
+              c.span !== 21.05 ||
+              c.offset !== i * 21.55 ||
+              c.lamps.length !== 14 ||
+              c.seats.length !== 66 * 4 ||
+              c.singleDoors.some(
+                (d, j) =>
+                  Math.abs(
+                    d +
+                      [
+                        [2.718, 18.582],
+                        [2.468, 18.332],
+                      ][i][j],
+                  ) > 0.0001,
+              ),
+          ))
+      )
+        throw Error('KiHa 40 paired cabs, seats, lights or vestibules');
       if (
         osaka400 &&
         (m.speed !== 95 ||
@@ -1595,6 +1621,7 @@ export async function rideSpeeds(page, engine) {
                 car.singleDoors.some((x, j) => {
                   const sweep =
                     (p.x - x) * ((i === coaches.length - 1) !== (j === 1 || aftOnly(m, i)) ? 1 : -1);
+                  if (kiha) return Math.abs(sweep) < 0.484;
                   if (s51) return Math.abs(sweep) < (i === 2 ? 1.962 : 1.455);
                   if (mizu) return Math.abs(sweep) < (i === 3 || i === 4 ? 0.524 : 0.423);
                   if (shiki) return Math.abs(sweep) < (i === 4 ? 1.878 : 0.538);
@@ -2043,9 +2070,13 @@ export async function rideSpeeds(page, engine) {
                         ? j && !rear
                           ? 1
                           : -1
-                        : rear !== (i === 1 || aft)
-                          ? 1
-                          : -1;
+                        : expected.code === 'KiHa40'
+                          ? i
+                            ? 1
+                            : -1
+                          : rear !== (i === 1 || aft)
+                            ? 1
+                            : -1;
             if (
               d >= 0 ||
               d <= -display.body ||
@@ -2097,20 +2128,24 @@ export async function rideSpeeds(page, engine) {
                                             ? j === 1
                                               ? 1.04
                                               : 0.78
-                                            : 1.32) ||
-              (expected.code === 'E261'
-                ? Math.abs(open[index + 1] + 0.109) > 0.0001
-                : expected.code === 'N100'
-                  ? Math.abs(open[index + 1] + 0.103) > 0.0001
-                  : expected.code === '001'
-                    ? Math.abs(open[index + 1] + 0.112) > 0.0001
-                    : expected.code === 'AE'
-                      ? Math.abs(open[index + 1] + 0.104) > 0.0001
-                      : expected.code === 'E259'
-                        ? Math.abs(open[index + 1] + 0.101) > 0.0001
-                        : expected.code === 'K80000'
-                          ? Math.abs(open[index + 1] + 0.099) > 0.0001
-                          : open[index + 1] < (expected.code === '285' ? 0.083 : 0.1)) ||
+                                            : expected.code === 'KiHa40'
+                                              ? 1.024
+                                              : 1.32) ||
+              (expected.code === 'KiHa40'
+                ? open[index + 1] !== 0
+                : expected.code === 'E261'
+                  ? Math.abs(open[index + 1] + 0.109) > 0.0001
+                  : expected.code === 'N100'
+                    ? Math.abs(open[index + 1] + 0.103) > 0.0001
+                    : expected.code === '001'
+                      ? Math.abs(open[index + 1] + 0.112) > 0.0001
+                      : expected.code === 'AE'
+                        ? Math.abs(open[index + 1] + 0.104) > 0.0001
+                        : expected.code === 'E259'
+                          ? Math.abs(open[index + 1] + 0.101) > 0.0001
+                          : expected.code === 'K80000'
+                            ? Math.abs(open[index + 1] + 0.099) > 0.0001
+                            : open[index + 1] < (expected.code === '285' ? 0.083 : 0.1)) ||
               !car.parts[(car.doorPart ?? 4) + i]?.length
             )
               throw Error('Single sliding panel on ' + expected.code + ' car ' + (j + 1));
@@ -2165,7 +2200,19 @@ export async function rideSpeeds(page, engine) {
             : (articulated ? 4 : 5) + (lse ? 2 : rearPanels) + handles + Number(mini))
       )
         throw Error('Unexpected equipment on the final wagon of ' + m.code);
-      if (ginza || osaka400 || kokuden || yamanote || shonan || rapid || tsubame || mini || kodama || w9) {
+      if (
+        kiha ||
+        ginza ||
+        osaka400 ||
+        kokuden ||
+        yamanote ||
+        shonan ||
+        rapid ||
+        tsubame ||
+        mini ||
+        kodama ||
+        w9
+      ) {
         for (const [i, car] of cars.entries()) {
           const count = car.seats.length / 4;
           if (!core.sit(i, count - 1) || core.sit(i, count))

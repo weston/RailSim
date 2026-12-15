@@ -37,6 +37,7 @@ static void checkMesh(const Model& m){
 #include "SevenStarsTests.h"
 #include "KokudenTests.h"
 #include "MetroTests.h"
+#include "KihaTests.h"
 #include "CompanyTests.h"
 #include "SceneryTests.h"
 static void checkShortRides(){
@@ -50,7 +51,8 @@ static void checkShortRides(){
     for(int i=0;i<fleetSize;++i){
         auto s=ridePreset(Series(i));
         auto batch=preset(Series(i));
-        if(s.conventional() && !citySet(s) && !s.takasaki() && !ls01(s) && !s.seto() &&
+        if(s.kihaPair())assert(s.cars==batch.cars && estimate(s).capacity==192 && !valid(s));
+        else if(s.conventional() && !citySet(s) && !s.takasaki() && !ls01(s) && !s.seto() &&
            !s.fittedExpress() && !s.nanatsu() && !s.jnrLocal() && !s.metroSet())assert(s==batch);
         else {
             assert(s.cars>=6 && s.cars<=16 && s.cars>batch.cars);
@@ -270,6 +272,7 @@ static void checkGangways(){
         if(s.freight())continue;
         for(Car role:{Car::Lead,Car::Coach,Car::Tail}){
             if(s.locomotive() && role==Car::Lead)continue;
+            if(s.cars==2 && role==Car::Coach)continue;
             const auto shell=buildCar(s,role,{.oneWay=true});
             // The LSE cab and air conditioners sit above the gangway roof.
             double h=s.lse()?lse::arch:shellHeight(s,role);
@@ -1116,6 +1119,7 @@ int main(){
     checkKokuden();
     checkGinza();
     checkOsaka400();
+    checkKiha();
     checkInstruments();
     checkCabSightlines();
     checkCorridor();

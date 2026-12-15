@@ -9,7 +9,7 @@
 
 namespace rail {
 bool valid(const Spec& s) {
-    return s.version==2 && known(s.series) && int(s.paint)>=0 && s.paint<Finish::Count && s.noseCm>=s.minNose() &&
+    return s.version==2 && known(s.series) && !s.kihaPair() && int(s.paint)>=0 && s.paint<Finish::Count && s.noseCm>=s.minNose() &&
         s.noseCm<=s.maxNose() && s.cars>=2 && s.cars<=4 && s.speedKmh>=60 && s.speedKmh<=500;
 }
 std::string encode(const Spec& s) {

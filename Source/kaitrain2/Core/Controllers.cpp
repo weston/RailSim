@@ -10,6 +10,7 @@ V desk::pivot(const Spec& s,int index){
                     :V{.681-.937,-.144,2.483-2.736};
     }
     if(s.olderDesk()){
+        if(s.kihaPair() && index)return {.688-.937,.217,2.641-2.736};
         if(s.series==Series::JR205)return index?V{.693-.937,.282,2.654-2.736}
                                                :V{.735-.937,1.118,2.515-2.736};
         const bool diesel=s.series==Series::DD51;

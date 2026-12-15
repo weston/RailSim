@@ -129,6 +129,11 @@ inline double localEntry(const Spec& s,Car role,int i,int car=1){
 }
 // Door centres in the finished car, after turning the last cab around.
 inline double entryCenter(const Spec& s,Car role,int i,int car=1){
+    if(s.kihaPair()){
+        const double pocket=-s.length()-s.door();
+        // The outer end includes 25 cm from the face to the coupler.
+        return role==Car::Tail?(i?pocket:s.door()+.25):(i?pocket-.25:s.door());
+    }
     if(s.nanatsu()){
         if(role==Car::Lead)return s.door();
         return role==Car::Tail?-1.007:aftOnly(s,car)?-18.963:-1.037;
@@ -366,6 +371,7 @@ inline constexpr double tieSpacing=.64;
 // Distance between axle centres. Fixed and rotating parts must agree.
 inline double bogiePitch(const Spec& s,int car=0){
     if(s.ginzaSet())return 2.;
+    if(s.kihaPair())return 2.1;
     if(s.yate70() && s.localMotor(car))return 2.3;
     if(s.nanatsu())return 2.1;
     if(s.articulated() || s.kintetsu())return 2.2;
@@ -383,6 +389,7 @@ inline V doorPosition(const Spec& s,double fraction,int group=0,Car role=Car::Le
     if(aftOnly(s,car))group=1;
     double t=std::clamp(fraction,0.,1.);
     // These leaves run in the wall, inboard of the fixed pocket lights.
+    if(s.kihaPair())return {(group?1.025:-1.025)*t*t*(3.-2.*t),0.,0.};
     if(s.metroSet() || s.jnrLocal())return {(group?.669:-.669)*t*t*(3.-2.*t),0.,0.};
     if(pairedDoors(s,car)){
         // Unseat first, slide into pockets behind the body, and ease

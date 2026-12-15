@@ -43,6 +43,12 @@ Mapzen. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Adminis
 
 kaitrain2 quantizes the heights, groups sea samples and estimates structure types for gameplay. Mapzen and the source agencies have no role in those estimates.
 
+## KiHa 40-2000
+
+The two power cars, underfloor engine, seats, station stamps, print animation and sound are original. [iTreni](https://www.itreni.net/jnrkeishikipage/dc/dc40/jnrdc40_2000.html) and [Kanorail](https://www.kanorail.com/DC_local/kiha40kei.htm) informed the warm-region car, mixed seating and capacity. [Shikoku's World](https://www.shikoku.org.uk/JR/CAR/DC40.htm) gives dimensions and bogie centres. [Hobidas](https://rail.hobidas.com/bogie/archives/2007/07/dt22d_jr47.html) gives the DT22D wheelbase and wheel diameter. [Interior views](https://ja.wikipedia.org/wiki/国鉄キハ40系気動車_(2代)) informed the double sashes, railings and seat partitions. No source images are included.
+
+The game pairs 2001 with 2002 to show how inner cabs connect. The controls, steps, underframe and equipment are simplified. The souvenir printer is our own play feature inspired by [local train boarding slips](https://www.jr-shikoku.co.jp/global/pdf_guide/english.pdf). Its three illustrated stamps, numbers and sound have no real ticketing function.
+
 ## Osaka Metro 400 series
 
 All geometry, pictograms, seat shaders, displays and window views are original. The [Osaka Metro presentation to the Japan Aluminium Association](https://www.aluminum.or.jp/railway_vehicle/meeting/20/files/20_02.pdf) shows the octagonal glazing, lamp assemblies, livery, priority bays, displays and opposing rows in car 4 on slides 16 to 27. The [Osaka-Subway series guide](https://osaka-subway.com/post-31103/) and [MyNavi launch report](https://news.mynavi.jp/article/20221207-osakametro400/) informed the seat plan, vehicle lengths, formation and passenger allowance. The [interior photo gallery](https://ja.wikipedia.org/wiki/大阪市高速電気軌道400系電車) helped with colours, grip shapes and the counter. See also [Osaka Metro’s design tour](https://subway.osakametro.co.jp/news/news/other/20230413_omnews_s22.php). No reference images or operator marks are distributed with the train.

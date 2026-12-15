@@ -6,6 +6,7 @@
 #include "Kokuden.h"
 #include "Ginza.h"
 #include "Osaka400.h"
+#include "Kiha.h"
 #include "Saloon.h"
 #include "Express.h"
 #include "NumberPlate.h"
@@ -766,6 +767,14 @@ void cockpit(Model& m,const Spec& spec,bool rear=false,bool animateJunior=false)
     }
     Model cab;
     const double L=spec.nose();
+    if(spec.kihaPair()){
+        cab.box(CabGreen,{-L+1.131,.786,1.934},{.746,1.408,1.24});
+        for(int j=0;j<7;j++)cab.box(Iron,{-L+1.507,.809,2.133+.038*j},{.015,.751,.017});
+        vintageDesk(cab,spec);
+        seat(cab,-L+.453-spec.deskAdvance(),meterOffset(spec),IndigoWeave);
+        m.mount(cab,{{spec.deskAdvance(),0,deskRise(spec)}});
+        return;
+    }
     cab.box(Console,{-L+1.56,0,1.965},{.96,2.59,1.53});
     if(spec.category()==Group::Local){
         // Exposed back of the driving desk as seen through the cab glass.
@@ -792,7 +801,7 @@ void saloonGlass(Model& m,const Spec& s,size_t first,bool twoDeck=false){
     for(size_t i=first;i<vertices.size();i++){
         auto& v=vertices[i];
         if(v.z<1.18)continue;
-        if((citySet(s) || s.osakaLoop() || s.metroSet() || s.laview() || s.spacia() || s.saphir() || s.shiki()) && std::abs(v.nx)>.99 && std::abs(v.y)<1.555){
+        if((citySet(s) || s.osakaLoop() || s.metroSet() || s.kihaPair() || s.laview() || s.spacia() || s.saphir() || s.shiki()) && std::abs(v.nx)>.99 && std::abs(v.y)<1.555){
             v.u=-3.f;v.v=0.f;
             continue;
         }
@@ -1440,7 +1449,7 @@ void bogies(Model& m,const Spec& s,Model& trucks,Car role,int car){
     const int local=role==Car::Coach?car:0;
     for(double cx:{-s.truckInset(local,false),-s.length(local)+s.truckInset(local,true)})
         truckFrame(trucks,s,role,cx,bogiePitch(s,local)*.5,car);
-    if(s.metroSet() || s.jnrLocal())return;
+    if(s.metroSet() || s.jnrLocal() || s.kihaPair())return;
     if(s.fittedExpress() && !s.articulated())return;
     if(s.seto()){
         if(car==2 || car==4)suburbanEquipment(m,s);
@@ -1615,6 +1624,17 @@ Model buildCar(Spec spec,Car role,CarBuild options){
         saloonGlass(m,spec,cab,true);
         if(driving)cockpit(m,spec,role==Car::Tail);
         roofEquipment(m,spec,role,spec.roof(),collector,arm,car);
+    }else if(spec.kihaPair()){
+        const bool rear=role==Car::Tail;
+        buildNose(m,spec,rear,animatedWiper && !rear);
+        Model inner;
+        kiha::front(inner,spec,rear,true);
+        buildWiper(inner,spec,-1);
+        m.mount(inner,{{-spec.length()+kiha::face,0,0},{-1,0,0},{0,-1,0},{0,0,1}});
+        const auto cab=m.meshes.at(Glazing).vertices.size();
+        kiha::body(m,spec,rear,doors,seats);
+        saloonGlass(m,spec,cab);
+        cockpit(m,spec,rear);
     }else if(spec.metroSet()){
         const int car=role==Car::Lead?0:role==Car::Tail?spec.cars-1:carIndex;
         if(driving)buildNose(m,spec,role==Car::Tail,animatedWiper && role==Car::Lead);

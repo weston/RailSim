@@ -2,6 +2,7 @@
 #include "Express.h"
 #include "NumberPlate.h"
 #include "Osaka400.h"
+#include "Kiha.h"
 #include <algorithm>
 
 // Conventional Japanese cab fronts. All dimensions are metres before the
@@ -559,6 +560,7 @@ void signCabinet(Model& m,Series id){
 }
 
 Headboard headboard(const Spec& s){
+    if(s.kihaPair())return {{-.176,0,3.463},.685,.207,{-.192,-.763,1.568},.391,.124};
     if(s.osaka400())return {{-.031,.63,3.32},.784,.199,{-.064,-.63,1.62},.581,.103};
     switch(s.bodySeries()){
         case E233:return {{-.213,0,3.543},1.587,.267,{-.025,-1.065,1.988},.387,.098};
@@ -575,6 +577,7 @@ Headboard headboard(const Spec& s){
 }
 
 void localFront(Model& m,const Spec& s,bool rear){
+    if(s.kihaPair())return kiha::front(m,s,rear);
     if(s.osaka400())return osaka400::front(m,s,rear);
     const auto id=s.bodySeries();
     const ShellFace f{id};
@@ -606,6 +609,7 @@ void localFront(Model& m,const Spec& s,bool rear){
     }
 }
 WiperSweep localGlass(const Spec& s){
+    if(s.kihaPair())return {2.444,3.128,.34,true,.949,true};
     if(s.osaka400())return {2.023,3.131,.436,true,.641,true};
     switch(s.bodySeries()){
         case JNR103:return {2.309,3.219,.337,true,.951};
@@ -622,6 +626,7 @@ WiperSweep localGlass(const Spec& s){
 void uprightBlades(Model& m,const Spec& s,double sweep){
     const WiperSweep w=windscreen(s);
     auto p=[&](double y,double z,double depth){
+        if(s.kihaPair())return V{kiha::face+depth,y,z};
         if(s.osaka400())return osaka400::glassPoint(y,z,depth);
         if(s.category()==Group::Local)return point(s.bodySeries(),y,z,depth);
         if(!s.locomotive())return express::Hull(s).point(y,z,depth);
@@ -633,6 +638,7 @@ void uprightBlades(Model& m,const Spec& s,double sweep){
         if(k<0 && !w.pair)continue;
         double y=w.pair?k*(w.offset-u*w.reach):u*w.reach;
         double x=w.pair?k*(w.offset-w.reach*.62):0.,z=w.bottom-.138;
+        if(s.kihaPair()){x=k*.804;z=2.331;}
         if(s.osaka400()){x=k*.703;z=1.786;}
         if(s.laview()){x=k*.678;z=1.821;}
         if(s.shiki()){x=k*.347;z=1.928;}

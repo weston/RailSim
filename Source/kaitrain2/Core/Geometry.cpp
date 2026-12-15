@@ -332,6 +332,14 @@ PBR material(Surface id,const Spec& spec) {
         if(id==Linen){result.rgb=0xf7edd8;result.rough=.818;}
         if(id==Fabric){result.rgb=0xcac7af;result.rough=.856;}
     }
+    if(spec.kihaPair()){
+        if(id==Paint && spec.paint==Finish::Orange){result.rgb=0xd8492b;result.metal=.19;result.rough=.362;}
+        if(id==Shell){result.rgb=0xe1dfc5;result.rough=.597;}
+        if(id==CabGreen){result.rgb=0x477768;result.metal=.219;result.rough=.44;}
+        if(id==Carpet){result.rgb=0x928c80;result.rough=.647;}
+        if(id==IndigoWeave)result.rgb=0x1a4987;
+        if(id==Roof){result.rgb=0x7f7c76;result.metal=.29;result.rough=.617;}
+    }
     if(spec.osaka400()){
         if(id==Paint && spec.paint==Finish::Lime){result.rgb=0x12c875;result.metal=.227;result.rough=.244;}
         if(id==Body){result.rgb=0xcfd1d6;result.metal=.612;result.rough=.347;}

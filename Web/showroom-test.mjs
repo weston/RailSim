@@ -129,6 +129,7 @@ export async function showroomTest(browser, url, engine) {
             loungeSeats: [],
             bags: [],
             flavors: [],
+            stamps: [],
             channels: [],
             signs: [],
             lockers: new Set(),
@@ -214,6 +215,23 @@ export async function showroomTest(browser, url, engine) {
               };
               if (o.name.startsWith('Drink key ')) window.frameCheck.flavors.push(location);
               else window.frameCheck.can = location;
+            }
+            if (
+              o.visible &&
+              o.parent?.visible &&
+              (o.name.startsWith('Stamp key ') || o.name.startsWith('Ticket '))
+            ) {
+              const printed = o.name.startsWith('Ticket ');
+              const center = printed ? o.geometry.boundingSphere.center : o.position.clone().set(0, 0, 0);
+              const point = center.clone().applyMatrix4(o.matrixWorld).project(camera);
+              const box = renderer.domElement.getBoundingClientRect();
+              const spot = {
+                x: box.left + 0.5 * box.width * (1 + point.x),
+                y: box.top + 0.5 * box.height * (1 - point.y),
+                name: o.name,
+              };
+              if (printed) window.frameCheck.ticket = spot;
+              else window.frameCheck.stamps.push(spot);
             }
             if (o.name === 'Saphir premium seats' && o.parent?.visible) {
               const a = o.instanceMatrix.array;
@@ -1058,6 +1076,43 @@ export async function showroomTest(browser, url, engine) {
     assert.match(await p.locator('.rr-caption span').textContent(), /Premium.*8/);
     await action('close');
     await closed();
+    await p.setViewportSize({ width: 390, height: 844 });
+    await tap('look:KiHa40');
+    await ready();
+    await action('tour');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Bay 1 of 13');
+    await slider.fill('1000');
+    await p.waitForFunction(() => window.frameCheck.x < -21.42);
+    await action('tickets');
+    await p.waitForFunction(() => window.frameCheck.stamps.length === 3);
+    const printKey = p.locator('[data-model=tickets]');
+    for (const [i, size] of [
+      [0, [390, 844]],
+      [1, [568, 320]],
+      [2, [320, 568]],
+    ]) {
+      await fits(...size);
+      const city = ['Tokyo', 'Kyoto', 'Fuji'][i];
+      const key = (await sample()).stamps[i];
+      await p.touchscreen.tap(key.x, key.y);
+      await p.waitForFunction(
+        (name) => window.frameCheck.ticket?.name === name,
+        'Ticket ' + (i + 1) + ' ' + city,
+      );
+      assert.equal(await slider.getAttribute('aria-valuetext'), city);
+      assert.equal(await printKey.getAttribute('aria-label'), 'Take ticket');
+      const card = (await sample()).ticket;
+      await p.touchscreen.tap(card.x, card.y);
+      await p.waitForFunction(() => !window.frameCheck.ticket);
+      assert.equal(await printKey.getAttribute('aria-label'), 'Print ' + city);
+    }
+    await action('tickets');
+    await p.waitForFunction(() => window.frameCheck.ticket?.name === 'Ticket 4 Fuji');
+    await action('tour');
+    await p.waitForFunction(() => !window.frameCheck.ticket && !window.frameCheck.stamps.length);
+    await action('close');
+    await closed();
+    assert.deepEqual(await state(), initial);
     await p.setViewportSize({ width: 390, height: 844 });
     await tap('look:OM400');
     await ready();

@@ -46,6 +46,7 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 * On **E3**, **E6** and **E8**, tap **Inside → Lower blinds**. Turn towards a window and tap **Raise blinds**. **Outside** returns to the same car. Slide from car 11 to 17 to see the other interiors.
 * On the **800 Tsubame** tap **Inside → Turn seats**. Tap **Turn back** for the return trip. Try **Outside**, slide to another car and tap **Inside** to find a new fabric.
 * Open **E7 Kagayaki → 3D → GranClass** and tap **Recline**. Look at the backrests and leg rests, then tap **Sit up**. The slider moves you between six rows. **Outside** returns you to car 12.
+* Take a souvenir [ticket](#print-a-ticket-on-the-kiha-40) on the orange **KiHa 40**. Each stamp has a different picture.
 * Try **Door** on car 4 of the E4 Max. Look for the blue service cabinet, 1F and 2F plates and stairs on each side. You can inspect every car on the Shinkansen, KiHa 40, commuter and express trains and all four sleepers. Steam engines and freight trains show the locomotive entrance. The stairs are model details. Boarding in the company game is still at the first car.
 * On the N700S, 300 Series and 700 Series, try **Door** near the middle of the long train. Each of the 16 cars has an entrance at both ends. Drag the slider past a window row and try **Door** again to see the opposite entrance.
 * Compare the **700 Series** with **923 Doctor Yellow**. Look above the two pairs of lights for the set numbers **C37** and **T4**, then tap **Back**. The little outer lamps glow red. Watch the wiper in the rain from **Cab** on a ride.
@@ -75,6 +76,18 @@ Open **Train shop → D51 → 3D → Pistons**. Drag the slider to **0°** and t
 **Play** turns the wheels slowly. Pinch out to see the piston rings or pinch in until you can follow the rod all the way to the second driving axle. Turn the engine around to see why the two sides move a quarter turn apart. Tap **Wheels** to put the covers back on.
 
 The [cylinder dimensions](../Art/SOURCES.md#steam-motion) differ across the fleet. On a D51, C62 or C57 the piston travels 660 mm. The other four engines have a 610 mm stroke. The simulated mechanism uses a fixed setting for steam admission. The cutaway shows the moving steel parts and omits steam flow.
+
+### Print a ticket on the KiHa 40
+
+Open **Train shop → City & local → KiHa 40 Local → 3D → Tickets**. Tap the red tower, green pagoda or blue mountain. Take the printed ticket with a tap. Try another stamp and look at the number. The souvenirs are free and the counter resets when you close the model.
+
+| Blue seats with steel grab rails | A fresh Tokyo print |
+|---|---|
+| ![KiHa 40 aisle with facing seats](Captures/Fleet/KiHa40-inside.jpg) | ![Tokyo Tower stamp on the paper ticket](Captures/Fleet/KiHa40-tokyo.jpg) |
+
+Press **Outside**, then **Front → Inside**. Move the slider to the end to see through the two parked cabs into car 2. From outside, look for a crew hatch ahead of each sliding door. The two cars have four cabs in all. Only the two outer ends light up.
+
+The [warm-region KiHa 40-2000](../Art/SOURCES.md#kiha-40-2000) cars have 52 seats in facing bays and 14 sideways seats apiece. With standing riders the pair carries 192 people. The game adds a souvenir printer by the inner door of car 1.
 
 ### Choose a seat in Osaka
 
@@ -678,7 +691,7 @@ These are original interpretations adapted to one fictional line. The names belo
 | 8 | [E235 Yamanote](../Art/Fleet/E235.jpg) | Set 47, 11 cars, [converted trailer](#spot-the-odd-car-on-the-yamanote) and green handgrips | [JR East E235](https://www.jreast.co.jp/train/local/e235.html) |
 | 9 | [E233 Shonan](../Art/Fleet/E233.jpg) | [E-01, ten cars and two decks](#two-floors-on-the-starter-train) in rides and four cars in the company | [JR East E233](https://www.jreast.co.jp/train/local/e233.html) |
 | 10 | [E259 Narita](../Art/Fleet/E259.jpg) | Six-car Ne008 with red roof panels, a raised cab and [luggage racks](#pack-for-the-airport) | [E259 photo](https://commons.wikimedia.org/wiki/File:Series-E259_NE018.jpg) |
-| 11 | [KiHa 40 Local](../Art/Fleet/KiHa40.jpg) | Central cab door, exposed jumper hoses and low diesel motor note | [KiHa 40 photo](https://commons.wikimedia.org/wiki/File:JRE-Kiha40-1005.jpg) |
+| 11 | [KiHa 40 Local](../Art/Fleet/KiHa40.jpg) | Two 2000-series diesels, four cabs, 132 seats and a [ticket printer](#print-a-ticket-on-the-kiha-40) | [KiHa 40 photo](https://commons.wikimedia.org/wiki/File:JRE-Kiha40-1005.jpg) |
 | 12 | [285 Sunrise](../Art/Fleet/285.jpg) | Seven cars, staggered rooms, folded bedding, twin bunks and [a 12-stop tour](#a-night-on-the-sunrise) | [285 photo](https://commons.wikimedia.org/wiki/File:Series285-0_I2.jpg) |
 
 ### Expanded roster

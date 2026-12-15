@@ -355,7 +355,8 @@ void truckFrame(Model& m,const Spec& s,Car role,double cx,double halfSpacing,int
     const bool diesel=hauler && id==Series::DD51;
     const bool idler=diesel && std::abs(cx+s.length()*.5)<.01;
     if(s.eastI() && car==2)easti::measuringTruck(m,cx);
-    const bool powered=s.jnrLocal()?role==Car::Coach && s.localMotor(car):
+    const bool powered=s.kihaPair()?cx>-s.length()*.5:
+        s.jnrLocal()?role==Car::Coach && s.localMotor(car):
         s.mizukaze()?car==0 || car==4 || car==5 || car==9:
         s.shiki()?car<3 || car>=7:
         s.saphir()?role==Car::Coach && car!=3:

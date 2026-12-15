@@ -425,7 +425,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       frame.classList.toggle('joining', id === 'join');
       frame.classList.toggle('in-tour', touring || meter);
       frame.classList.toggle('has-bags', touring && aisle.mode === 'bags');
-      frame.classList.toggle('has-drinks', touring && aisle.mode === 'drinks');
+      frame.classList.toggle('has-drinks', touring && (aisle.mode === 'drinks' || aisle.mode === 'tickets'));
       if (arms.length) {
         arm = id === 'roof' && arms.find((item) => item.car === stage.carAt(view.x));
         frame.classList.toggle('has-arm', !!arm);
@@ -825,7 +825,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       const row = aisle.lateral ? Math.round((count - 1) * t) : Math.min(count - 1, Math.floor(count * t));
       if (tour.choices && aisle.hasMotion && aisle.item !== row) {
         aisle.item = row;
-        if (tour.vending) tour.choices.fill(false);
+        if (tour.vending || tour.printer) tour.choices.fill(false);
         moved = tour.choices[row];
         motion = Number(moved);
         updateMotion();
@@ -901,7 +901,9 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       const title = moved
         ? seats.back
         : seats.labels
-          ? 'Get ' + seats.labels[aisle.item ?? 0].toLowerCase()
+          ? tour.printer
+            ? 'Print ' + seats.labels[aisle.item ?? 0]
+            : 'Get ' + seats.labels[aisle.item ?? 0].toLowerCase()
           : seats.title;
       button.innerHTML = icon(seats.icon) + title;
       button.setAttribute('aria-label', title);

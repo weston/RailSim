@@ -639,7 +639,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         Doors doors;
         FoldingDoors leaves;
         Model sash;
-        auto body=buildCar(s,role,{.animatedWiper=!shop,.seats=shop&&!suite&&!fitted&&!s.eastI()&&!s.jnrLocal()&&!s.metroSet()?nullptr:&seats,
+        auto body=buildCar(s,role,{.animatedWiper=!shop,.seats=shop&&!suite&&!fitted&&!s.eastI()&&!s.jnrLocal()&&!s.metroSet()&&!s.kihaPair()?nullptr:&seats,
                                     .separateChairs=chairs||suite||fitted,
                                     .trucks=splitTrucks?&trucks:nullptr,.collector=!operate && (sharedCoach || collector),
                                     .oneWay=oneWay,.doors=&doors,.movingHandle=true,
@@ -766,8 +766,8 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             item.set("fan",object({{"centers",centers},{"z",val(kokuden::fanHeight)},
                 {"tilt",val(kokuden::fanTilt)},{"rotor",mesh(kokuden::rotor(),true)}}));
         }
-        if(s.eastI() || s.jnrLocal() || s.metroSet())item.set("offset",s.carOffset(i));
-        if(factory || s.osakaLoop() || s.seto() || s.eastI() || s.jnrLocal() || s.metroSet())item.set("span",s.length(i));
+        if(s.eastI() || s.jnrLocal() || s.metroSet() || s.kihaPair())item.set("offset",s.carOffset(i));
+        if(factory || s.osakaLoop() || s.seto() || s.eastI() || s.jnrLocal() || s.metroSet() || s.kihaPair())item.set("span",s.length(i));
         if(factory){
             auto wheels=val::array();
             int n=0;
