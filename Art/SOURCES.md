@@ -43,6 +43,12 @@ Mapzen. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Adminis
 
 kaitrain2 quantizes the heights, groups sea samples and estimates structure types for gameplay. Mapzen and the source agencies have no role in those estimates.
 
+## Nankai Rapi:t
+
+[Nankai’s seat maps and cabin photographs](https://www.nankai.co.jp/traffic/express/rapit.html) informed the seating plans, accessible space in car 3, overhead bins and roller racks. RailFile shows the [mountain side](https://railfile.jp/nankai/formation/2024/07/50706f.html) and [sea side](https://railfile.jp/nankai/formation/2024/07/50506f.html) of the sixth set. See also the [technical summary](https://ja.wikipedia.org/wiki/南海50000系電車) and [front three-quarter photograph](https://railf.jp/news/2022/09/25/220500.html).
+
+Original meshes and shader patterns. The game fits the wheels and collectors to its shared track and wire. The vent panels, seat cards, case locks, luggage and cab are interpretations. Some service spaces share a wall and the display opens all the overhead bins together. The windows use the same in-game stills as the Sunrise. No photographs, logos, textures or operator audio were imported.
+
 ## Sunrise Express
 
 The seven-car 285 uses [JR West’s room plans](https://www.jr-odekake.net/railroad/train/sunriseseto_izumo/) and the [I1 car sequence and dimensions](https://iamreck.g2.xrea.com/ec285/shogen.html). The [car-by-car profiles](https://www.shikoku.org.uk/JR/CAR/EC285TYPE.htm), [RailFile side views](https://railfile.jp/west/series/285/) and [technical overview](https://jrrollingstock.travel.coocan.jp/intercity/285~jp.html) informed the two different window bands, the raised cab and the WDT58 and WTR242 running gear. [Sonic Rail Garden’s room photographs](https://sonicrailgarden.sakura.ne.jp/seat_285.html) informed the bedding, reading lamps, control panels, washbasin, lounge and dividers.

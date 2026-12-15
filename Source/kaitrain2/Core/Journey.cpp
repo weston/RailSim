@@ -67,11 +67,14 @@ Frame track(double s,const Corridor* line){
 }
 Frame carriage(double distance,int index,const Spec& spec,double offset,const Corridor* line) {
     const int car=std::abs(index);
-    const double length=spec.length(car),bogie=length*.5-spec.bogieInset();
+    const double length=spec.length(car);
+    const double lead=spec.truckInset(car,false),tail=spec.truckInset(car,true);
+    const double bogie=(length-lead-tail)*.5;
     const double m=distance-std::copysign(spec.carOffset(car),index)-length*.5;
-    V front=center(m+bogie,line),rear=center(m-bogie,line);
+    const double mid=m+(tail-lead)*.5;
+    V front=center(mid+bogie,line),rear=center(mid-bogie,line);
     Frame frame=aligned((front+rear)*.5,front-rear);
-    frame.origin=frame.point({length*.5,0,0});
+    frame.origin=frame.point({length*.5+(lead-tail)*.5,0,0});
     frame.origin.y+=offset;
     return frame;
 }

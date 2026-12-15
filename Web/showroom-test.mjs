@@ -121,12 +121,22 @@ export async function showroomTest(browser, url, engine) {
             heads: [],
             pans: [],
             sashes: [],
+            lockers: new Set(),
+            lids: 0,
+            lidsOpen: 0,
           };
           scene.traverse((o) => {
             if (o.name === 'Window view' && o.visible)
               window.frameCheck.windowView = o.material.map.image.src.split('/').at(-1);
             if (o.name === 'Test platform' && o.visible) window.frameCheck.platform = o.position.x;
             if (o.name === 'Cylinder jacket') window.frameCheck.covered = o.visible;
+            if (o.name === 'Overhead bin' && !window.frameCheck.lockers.has(o.instanceMatrix)) {
+              window.frameCheck.lockers.add(o.instanceMatrix);
+              window.frameCheck.lids += o.count;
+              // At full travel the lower edge has swung inward above the aisle.
+              for (let i = 0; i < o.count; i++)
+                if (o.instanceMatrix.array[i * 16 + 10] < -0.62) window.frameCheck.lidsOpen++;
+            }
             if (o.name === 'Lower sash') window.frameCheck.sashes.push(o.matrix.elements[14]);
             if (o.name === 'Coupler face' && o.parent.parent.visible)
               window.frameCheck.heads.push(o.matrixWorld.elements[12]);
@@ -773,6 +783,33 @@ export async function showroomTest(browser, url, engine) {
     await closed();
     await p.setViewportSize({ width: 390, height: 844 });
     await p.locator('.rr-shelf-head select').selectOption('0');
+    await tap('look:Rapit');
+    await ready();
+    await p.waitForFunction(() => window.frameCheck.lids === 138);
+    const luggage = p.locator('[data-model=locker]');
+    assert.equal(await luggage.isVisible(), false);
+    await action('tour');
+    assert.equal(await p.locator('.rr-caption span').innerText(), 'Regular · Car 1');
+    await fits(320, 568);
+    await fits(568, 320);
+    await action('locker');
+    await p.waitForFunction(() => window.frameCheck.lidsOpen === 138);
+    assert.equal(await luggage.getAttribute('aria-label'), 'Close bins');
+    await action('special');
+    assert.equal(await p.locator('.rr-caption span').innerText(), 'Super Seat · Car 5');
+    await action('locker');
+    await p.waitForFunction(() => window.frameCheck.lidsOpen === 0);
+    await action('special');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 1 of 11');
+    await action('tour');
+    await action('rear');
+    await action('tour');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 1 of 8');
+    await slider.fill('1000');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 8 of 8');
+    await action('close');
+    await closed();
+    await p.setViewportSize({ width: 390, height: 844 });
     await tap('look:285');
     await ready();
     const nextRoom = p.locator('[data-model=room]');

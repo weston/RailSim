@@ -45,7 +45,8 @@ void counter(Model& m,const Spec& s,const Trim& t){
         // pads and the service covers behind the opposite window.
         m.box(Console,{.393,0,-.661},{.43,2.567,1.367});
         m.box(t.face,{.295,0,-.026},{.38,2.636,.373});
-        m.box(Iron,{.686,0,-.644},{.238,2.501,1.305});
+        // Keep the air duct inside the tapered cheeks under the Rapi:t's windscreen.
+        m.box(Iron,{.686,0,-.644},{.238,s.kansai()?2.073:2.501,1.305});
         for(int side:{-1,1}){
             m.box(t.shell,{-.032,side*1.163,-.813},{.647,.315,.99});
             m.box(Seal,{-.359,side*1.163,-.58},{.013,.281,.211});

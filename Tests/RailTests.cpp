@@ -3,6 +3,8 @@
 #include "SketchPad.h"
 #include "Studio.h"
 #include "Seto.h"
+#include "Kansai.h"
+#include "Express.h"
 #include <cassert>
 #include <chrono>
 #include <iostream>
@@ -32,7 +34,7 @@ static void checkShortRides(){
     for(int i=0;i<fleetSize;++i){
         auto s=ridePreset(Series(i));
         auto batch=preset(Series(i));
-        if(s.conventional() && !citySet(s) && !s.takasaki() && !ls01(s) && !s.seto())assert(s==batch);
+        if(s.conventional() && !citySet(s) && !s.takasaki() && !ls01(s) && !s.seto() && !s.kansai())assert(s==batch);
         else {
             assert(s.cars>=6 && s.cars<=16 && s.cars>batch.cars);
             assert(estimate(s).capacity>estimate(batch).capacity);
@@ -66,6 +68,69 @@ static void checkShortRides(){
             assert(std::round(peak)==s.speedKmh);
             assert(cruising>(s.series==Series::E233?1.:6.));
             assert(elapsed<170 && run.position>=metres-2 && run.speed==0);
+        }
+    }
+}
+static void checkRapit(){
+    auto s=ridePreset(Series::Rapit);
+    assert(s.kansai() && !preset(s.series).kansai() && s.cars==6 && s.speedKmh==120);
+    assert(std::abs(s.trainLength()-125.5)<1.e-6 && estimate(s).capacity==252);
+    constexpr int counts[]={44,60,46,48,31,23};
+    int total=0,locks=0;
+    for(bool super:{false,true}){
+        checkMesh(kansai::lid(super));
+        checkMesh(kansai::chair(super));
+    }
+    for(int car=0;car<s.cars;car++){
+        const auto p=kansai::plan(car);
+        const auto role=roleOf(s,car);
+        locks+=p.rows*2;
+        Seating seats;
+        Doors doors;
+        auto shell=buildCar(s,role,{.seats=&seats,.separateChairs=true,.doors=&doors,.carIndex=car,.movingBins=true});
+        checkMesh(shell);
+        checkMesh(doors[0]);
+        assert(seats.size()==size_t(counts[car]) && !doors[1].triangles());
+        total+=int(seats.size());
+        for(auto& seat:seats){
+            const double d=p.turns()?s.length(car)+seat.position.x:-seat.position.x;
+            const double row=(d-p.start)/p.pitch();
+            assert(std::abs(std::round(row)-row)<1.e-5 && row>-.001 && row<p.rows-.99);
+            assert(std::abs(seat.position.y)<s.halfWidth()-.29 && !seat.facing);
+            if(car==2 && row>10.9)assert(seat.position.y<0);
+        }
+        auto wheels=axles(s,role);
+        assert(std::abs(.5*(wheels[0]+wheels[1])+(car?3.146:4.59))<1.e-5);
+        assert(std::abs(s.length(car)+.5*(wheels[2]+wheels[3])-(car==5?4.59:3.146))<1.e-5);
+        assert(doorGroups(s,role,car)==1);
+        const double gate=entryCenter(s,role,0,car);
+        assert(std::abs(gate+(car%2?1.29:s.length(car)-1.29))<.04);
+        const V slide=doorPosition(s,1.,0,role,car);
+        assert(slide.y>.105 && std::abs(slide.x)>1.02 && (slide.x>0)==(car%2==0));
+        for(double edge:{-.342,0.,.342})for(double h:{1.484,2.456}){
+            V a{gate+edge-.001,1.22,h},b{gate+edge+.001,1.651,h};
+            assert(obstruction(s,shell,a,b)==Count);
+            assert((obstruction(s,doors[0],a,b)==Count)==(h>2. && edge==0.));
+        }
+        if(p.cab()){
+            assert(shell.lamps.size()==(p.turns()?2:4));
+            if(car==0){
+                const auto eye=driverEye(s,false,true);
+                assert(obstruction(s,shell,eye,{eye.x+82.,0.,0.})==Count);
+            }
+        }
+    }
+    assert(total==252 && locks==138);
+    // Regress the exposed black air duct on either side of the prow.
+    const express::Hull hull(s);
+    for(int cm:{s.minNose(),s.noseCm,s.maxNose()}){
+        s.noseCm=cm;
+        auto head=buildCar(s,Car::Lead);
+        for(auto mat:{Console,Iron,Seal}){
+            for(auto v:head.meshes.at(mat).vertices){
+                if(v.z<1.284 || v.z>2.193 || v.x<-2.58 || std::abs(v.y)>1.16)continue;
+                assert(v.x<hull.point(v.y*1.65/s.halfWidth(),v.z).x+.003);
+            }
         }
     }
 }
@@ -949,6 +1014,7 @@ int main(){
     checkRideAlignment();
     checkGangways();
     checkSunrise();
+    checkRapit();
     checkInstruments();
     checkCabSightlines();
     checkCorridor();

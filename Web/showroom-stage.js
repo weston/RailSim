@@ -11,6 +11,7 @@ import { commuterSigns, inspectionStop } from './commuter.js';
 import { carriageSigns } from './side-boards.js';
 import { rollingStock } from './finish.js';
 import { instrumentPanel } from './panel.js';
+import { hatRacks } from './hat-racks.js';
 import { bedLinen, cabinWindows } from './sleepers.js';
 
 // Long diffusers trace the curvature of the bodywork. The environment is
@@ -107,6 +108,34 @@ function wheelHatch(shell, inset, trash) {
 // A loop train can be inspected in any car. At the far end turn
 // around to keep the cab partition ahead of the viewer.
 function interiorTour(cars, body, code, head) {
+  if (cars[0].lid) {
+    return {
+      title: 'Inside',
+      label: 'Move through the Rapi:t',
+      icon: 'coach',
+      unit: 'Row',
+      special: 4,
+      offsets: cars.map((car) => (car.style ? 0.226 : 0)),
+      motion: { id: 'locker', title: 'Open bins', back: 'Close bins', icon: 'up', duration: 1.069 },
+      path(car) {
+        const { offset, span, pitch, rows, start, style } = cars[car];
+        const x = car === cars.length - 1 ? start + pitch * (rows - 1) - span : -start;
+        return {
+          car,
+          start: x - offset + 0.359,
+          distance: -(rows - 1) * pitch,
+          eye: 2.511,
+          tilt: -0.117,
+          yaw: Math.PI,
+          turn: -1.4,
+          lookDown: 0.268,
+          count: rows,
+          title: style ? 'Super Seat' : 'Regular',
+          hasMotion: true,
+        };
+      },
+    };
+  }
   if (cars[0].rooms) {
     const rooms = cars.flatMap((car) => car.rooms);
     return {
@@ -466,7 +495,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
         : new T.HemisphereLight(0xf6fbff, 0x958b7e, 0));
     if (ceiling) scene.add(ceiling);
     const downlight =
-      (cars[0].comfort || entry.code === 'Kamome' || tour?.rooms) &&
+      (cars[0].comfort || entry.code === 'Kamome' || tour?.rooms || tour?.special) &&
       new T.PointLight(tour?.rooms ? 0xffdb9f : 0xffefd5, 0, 5, 1.75);
     if (downlight) scene.add(downlight);
     const [origin, destination] = route.stops;
@@ -497,14 +526,14 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
     floor.receiveShadow = true;
     track.add(floor);
     trash.add(floor.material);
-    const cabins = tour?.rooms && cabinWindows(scene, floor, trash, invalidate);
+    const cabins = (tour?.rooms || tour?.special) && cabinWindows(scene, floor, trash, invalidate);
 
     const series = entry.code;
     const steam = entry.family === 1;
     const finish = (s, series) => {
       if (s.name === 'Panel') return panel.material;
       let m;
-      if (cabins && ['Linen', 'Fabric', 'IvoryWeave'].includes(s.name)) m = bedLinen(s);
+      if (tour?.rooms && ['Linen', 'Fabric', 'IvoryWeave'].includes(s.name)) m = bedLinen(s);
       else if (s.name.endsWith('Weave')) m = weave(s, series);
       else if (series === 'H5' && s.name !== 'Carpet' && s.name.endsWith('Carpet')) m = hokkaidoCarpet(s);
       else if ((series === '800' || series === '285') && isSeatFinish(s.name)) m = seatFinish(s);
@@ -647,6 +676,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
     }
     const blinds =
       tour?.rollers || tour?.motion?.id === 'shade' ? windowBlinds(cars, coaches, body, series, trash) : null;
+    const bins = cars[0].lid ? hatRacks(train, cars, (parts) => shape(merge(parts))) : null;
     const trays = tour?.motion?.id === 'table' ? armrestTables(cars, coaches, series === 'Kamome') : null;
     const signs = [];
     if (cars[0].sign) commuterSigns(coaches, series, destination, signs, cars[0].sign);
@@ -762,6 +792,10 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
       }
       lastMotion = motion;
       if (trays && seatsMoved) trays(motion);
+      if (bins && seatsMoved) {
+        bins(motion);
+        renderer.shadowMap.needsUpdate = true;
+      }
       if (sashes.length && seatsMoved) {
         for (const pane of sashes) {
           pane.matrix.makeTranslation(0, 0, 0.445 * motion);
@@ -876,6 +910,11 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
           elevation -= 0.221 * frame;
           azimuth -= 0.307 * frame;
         }
+        if (bins) {
+          const look = motion * motion * (3 - 2 * motion);
+          elevation += (0.721 + 0.316 * aisleTurn) * look;
+          azimuth -= (0.794 + 0.133 * tall) * look * (1 - aisleTurn);
+        }
         if (child) azimuth += Math.PI;
         if (recess) {
           x -= recess * 0.794;
@@ -931,7 +970,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
         const fit = Math.max(span / camera.aspect, field) * (1 + 0.201 * compact - 0.121 * tall);
         camera.fov = T.MathUtils.radToDeg(2 * Math.atan(fit / (2 * zoom * radius)));
       }
-      cabins?.(room, dark, camera.position);
+      cabins?.(room || (bins && touring), dark, camera.position);
       eyeRail.set(camera.position.x, -camera.position.z, camera.position.y);
       if (!join && detail.update(eyeRail, mobile)) renderer.shadowMap.needsUpdate = true;
       for (const lights of lamps)

@@ -8,6 +8,7 @@
 #include "PS208.h"
 #include "Morioka.h"
 #include "Seto.h"
+#include "Kansai.h"
 #include "Tsubame.h"
 #include "Play.h"
 #include "Corridor.h"
@@ -394,7 +395,7 @@ struct Assembly {
     std::map<int,Seating> cabins;
     Seating& places(const Spec& s,int car){
         const auto role=roleOf(s,car);
-        if(s.seto())return cabins[car];
+        if(s.seto() || s.kansai())return cabins[car];
         if(s.takasaki())return cabins[takasakiShell(car)];
         if(suburbanGreen(s,car) || chuoToilet(s,car) || loopCarFour(s,car))return cabins[car];
         if(shonanBoxes(s,car) && role==Car::Coach)return cabins[1];
@@ -543,7 +544,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             cars.set(i,copy);
             continue;
         }
-        const bool unique=folding || s.seto() || loopCarFour(s,i) || dedicated || offsetTrailer(s,i) || suburbanGreen(s,i) || chuoToilet(s,i);
+        const bool unique=folding || s.kansai() || s.seto() || loopCarFour(s,i) || dedicated || offsetTrailer(s,i) || suburbanGreen(s,i) || chuoToilet(s,i);
         if(dedicated && specials.contains(cabinKey(s,i))){
             cars.set(i,specials.at(cabinKey(s,i)));
             continue;
@@ -582,7 +583,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         }
         auto& seats=train.places(s,i);
         const bool suite=granClass(s,i) && !factory;
-        const bool fitted=folding || deckSeats || s.tsubame() || s.mini() || s.set500() || s.supreme() || s.kamome() ||
+        const bool fitted=folding || s.kansai() || deckSeats || s.tsubame() || s.mini() || s.set500() || s.supreme() || s.kamome() ||
                           (s.hayabusa() && !granClass(s,i));
         const bool chairs=!shop && !s.seto() && !s.commuter() && !hasDecks(s,role,i) && !granClass(s,i) && !fitted;
         // Only lift the skirt for the front bogie in the inspection view.
@@ -598,10 +599,11 @@ val formation(const Spec& s,Assembly& train,Stage stage){
                                     .separateChairs=chairs||suite||fitted,
                                     .trucks=splitTrucks?&trucks:nullptr,.collector=!operate && (sharedCoach || collector),
                                     .oneWay=oneWay,.doors=&doors,.movingHandle=true,
-                                    .pantograph=sharedCoach || ((firstHikari(s) || ls01(s) || s.seto()) && collector)?&arm:nullptr,
+                                    .pantograph=sharedCoach || ((firstHikari(s) || ls01(s) || s.seto() || s.kansai()) && collector)?&arm:nullptr,
                                     .carIndex=i,.separatePanels=true,.animateJunior=shop,
                                     .cylinderCover=shop && s.steam() && !i?&cover:nullptr,
-                                    .folds=folding?&leaves:nullptr,.sash=shop && folding?&sash:nullptr});
+                                    .folds=folding?&leaves:nullptr,.sash=shop && folding?&sash:nullptr,
+                                    .movingBins=shop && s.kansai()});
         for(int j=0;j<doorGroups(s,role,i);j++)moving.set(index++,mesh(doors[j],true));
         if(folding)for(const auto& part:leaves)moving.set(index++,mesh(part,true));
         if(s.mini())moving.set(index++,step);
@@ -655,7 +657,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
                 item.set("deckRows",10);
                 item.set("style",0);
             }
-            if(vDeck || (role!=Car::Coach && aftOnly(s,i)))item.set("aftOnly",true);
+            if(vDeck || ((s.kansai() || role!=Car::Coach) && aftOnly(s,i)))item.set("aftOnly",true);
             if(diningCar(s,i))item.set("restaurant",true);
             if(buffetCar(s,i))item.set("buffet",true);
             if(shop && juniorCar(s,i)){
@@ -798,6 +800,31 @@ val formation(const Spec& s,Assembly& train,Stage stage){
                 val::global("Object").call<val>("assign",car,layout.green?first:ordinary);
                 car.set("style",layout.green?0:1);
             }
+        }
+    }
+    if(s.kansai()){
+        // Two templates for the whole train. The cabin anchor list keeps
+        // each wheelchair opening and single seat in its actual location.
+        std::map<int,val> classes;
+        for(int i=0;i<count;i++){
+            auto car=cars[i];
+            const auto p=kansai::plan(i);
+            const int style=p.super()?1:0;
+            if(!classes.contains(style)){
+                auto layout=object({{"chair",mesh(kansai::chair(p.super()),true)},{"style",val(style)}});
+                if(shop){
+                    layout.set("lid",mesh(kansai::lid(p.super()),true));
+                    layout.set("hinge",kansai::hinge);
+                    layout.set("hingeHeight",kansai::hingeHeight);
+                }
+                classes.emplace(style,layout);
+            }
+            val::global("Object").call<val>("assign",car,classes.at(style));
+            car.set("span",s.length(i));
+            car.set("offset",s.carOffset(i));
+            car.set("rows",p.rows);
+            car.set("start",p.start);
+            car.set("pitch",p.pitch());
         }
     }
     if(s.set500() || s.kamome()){

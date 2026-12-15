@@ -89,7 +89,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
                   : '';
       frame.insertAdjacentHTML(
         'beforeend',
-        `<div class="rr-tours">${action('tour', tour.title, tour.icon, tour.title)}${jump}${
+        `<div class="rr-tours">${action('tour', tour.title, tour.icon, tour.title)}${tour.special ? action('special', 'Super Seat', 'coach', 'Super Seat') : ''}${jump}${
           tour.rollers ? action('blinds', 'Lower blinds', 'shade', '<span>Blinds</span>') : ''
         }${joining ? action('join', 'Join trains', 'couple', 'Join') : ''}</div>`,
       );
@@ -333,6 +333,12 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         const b = command('tour');
         if (tour.rollers) command('blinds').hidden = !touring;
         if (tour.rooms) command('room').hidden = !touring;
+        if (tour.special) {
+          const target = command('special');
+          const label = touring && aisle.car >= tour.special ? 'Regular' : 'Super Seat';
+          target.innerHTML = icon('coach') + label;
+          target.setAttribute('aria-label', label);
+        }
         if (tour.doorTest) {
           command('bell').hidden = !touring;
           doorButton();
@@ -635,6 +641,9 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         preset('tour');
         cursor.value = 1000;
         updateTour();
+      } else if (id === 'special') {
+        view.x = stage.carCenter(selection === 'tour' && aisle.car >= tour.special ? 0 : tour.special);
+        preset('tour');
       } else if (id === 'level') {
         const car = stage.carAt(view.x);
         const inGreenCar = car === tour.green || car === tour.green + 1;

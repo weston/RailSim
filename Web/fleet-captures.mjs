@@ -66,7 +66,7 @@ const shots = [
   ['205', -7, 43, 'high'],
   ['G1000', -3, 46, 'city'],
   ['OM400', -29, 48, '-city'],
-  ['Rapit', 31, 49, '-high'],
+  ['Rapit', 1, 41, '-high'],
   ['GSE', 1, 43, 'cabin'],
   ['VSE', 5, 49, '-high'],
   ['K80000', 29, 41, 'cabin'],

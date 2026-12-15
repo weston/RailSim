@@ -21,6 +21,7 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 * **Door** opens the entrance. Tap again to close it. Most commuter and subway cars have four pairs of sliding doors on the platform side. The Ginza Line has three pairs. Each Shonan Green Car entrance has one sliding door. On the Chuo Rapid a pair of doors opens at the same spot.
 * On the [E233 Shonan](#two-floors-on-the-starter-train), **Inside** takes you into the selected car. **Green Car** jumps to the double-decker. Switch between **Downstairs** and **Upstairs** to see the same row on the other level.
 * On [D51 498](#open-the-blue-coach-windows) try **Inside → Open windows**. Slide to the last bay to look across the little table.
+* On the [Nankai Rapi:t](#pack-for-the-airport), choose **Super Seat → Open bins** and look for a suitcase with a red tag.
 * On the [285 Sunrise](#a-night-on-the-sunrise), choose **Inside → Next room** to find the bunk beds, lounge and carpet berths. Tap the moon to see the lights outside.
 * On the orange [Chuo Rapid](#turn-the-chuo-seats), tap **Green Car → Turn seats**. Can you see which rows start moving first?
 * On the **E235 Yamanote**, slide to a car, tap **Inside** and drag the slider again to travel down its aisle. Turn to look at the route screens above each door. **Outside** keeps the same car selected.
@@ -56,6 +57,17 @@ Open **Train shop → D51 → 3D → Pistons**. Drag the slider to **0°** and t
 **Play** turns the wheels slowly. Pinch out to see the piston rings or pinch in until you can follow the rod all the way to the second driving axle. Turn the engine around to see why the two sides move a quarter turn apart. Tap **Wheels** to put the covers back on.
 
 The [cylinder dimensions](../Art/SOURCES.md#steam-motion) differ across the fleet. On a D51, C62 or C57 the piston travels 660 mm. The other four engines have a 610 mm stroke. The simulated mechanism uses a fixed setting for steam admission. The cutaway shows the moving steel parts and omits steam flow.
+
+### Pack for the airport
+
+Choose **Train shop → 50000 Rapi:t → 3D → Inside**. Tap **Super Seat** to jump from the four seats across in car 1 to the wider three-seat rows in car 5. Try **Open bins**, then drag the slider to look for cases. The last row turns to face a porthole. **Back → Inside** starts at the other cab.
+
+| Regular · car 1 | Super Seat · car 5 |
+| --- | --- |
+| ![Pairs of seats with cream head cloths](Captures/Fleet/Rapit-regular.jpg) | ![Single and double seats under closed overhead bins](Captures/Fleet/Rapit-super.jpg) |
+| ![Raised bin doors with tagged cases](Captures/Fleet/Rapit-bins.jpg) | ![Luggage rack through the open sliding door](Captures/Fleet/Rapit-door.jpg) |
+
+The [50706 set](../Art/SOURCES.md#nankai-rapit) runs with six cars, 198 regular seats and 54 Super Seats. Car 3 leaves space for a wheelchair. Each car has one boarding door per side. Look for two diamond collectors on each of cars 2 and 5. The train still uses your Rapi:t purchase and runs at up to 120 km/h. The old workshop keeps its shorter design.
 
 ### A night on the Sunrise
 
@@ -479,7 +491,7 @@ The [Tokyo Metro design notes](https://www.tokyometro.jp/corporate/enterprise/pa
 
 | ID | Limited express and airport | Detail |
 | ---: | --- | --- |
-| 32 | [Nankai 50000 Rapi:t](../Art/Fleet/Rapit.jpg) | Blue nose with a polished crest, portholes and stacked lamps |
+| 32 | [Nankai 50000 Rapi:t](../Art/Fleet/Rapit.jpg) | [Six cars with two seat layouts and 138 bin doors](#pack-for-the-airport) |
 | 33 | [Odakyu 70000 Romancecar GSE](../Art/Fleet/GSE.jpg) | Red observation lounge, lights between decks and a raised driving cab |
 | 34 | [Odakyu 50000 Romancecar VSE](../Art/Fleet/VSE.jpg) | White sweep, vermilion line and a low cluster of four lamps |
 | 35 | [Kintetsu 80000 Hinotori](../Art/Fleet/K80000.jpg) | Deep red shell and two rows of individual lamps |

@@ -1819,7 +1819,7 @@ static void checkRoofGear(){
                 }
                 if(s.hayabusa() && car==2){
                     assert(active && !strips && highest>4.8 && highest<4.92);
-                }else if(active)assert(strips==24 && highest>5.2879);
+                }else if(active)assert(strips==(s.kansai()?48:24) && highest>5.2879);
                 else assert(!strips && highest<5.1);
             }
             assert(live.empty()!=overhead);
@@ -1828,6 +1828,7 @@ static void checkRoofGear(){
             if(s.series==Series::Doctor && count==7)assert(live==std::set<int>({2,6}));
             if(ls01(s))assert(live==std::set<int>({2,5,8}));
             if(s.seto())assert(live==std::set<int>({3,5}));
+            if(s.kansai())assert(live==std::set<int>({2,5}));
             if(firstHikari(s))assert(live==std::set<int>({2,4,6,8,10,12}));
             if((s.bodySeries()==Series::E5 || s.series==Series::E956) && count==10)
                 assert(live==std::set<int>({3,7}));

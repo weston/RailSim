@@ -13,6 +13,7 @@
 #include "Gunma.h"
 #include "CarGlass.h"
 #include "Seto.h"
+#include "Kansai.h"
 #include <algorithm>
 namespace rail {
 // A continuous panel with radiused seal and an actual glazed aperture.
@@ -1411,8 +1412,11 @@ void suburbanEquipment(Model& m,const Spec& s){
     }
 }
 void bogies(Model& m,const Spec& s,Model& trucks,Car role,int car){
-    double offset=s.bogieInset();
-    for(double cx:{-offset,-s.length(role==Car::Coach?1:0)+offset})truckFrame(trucks,s,role,cx,bogiePitch(s)*.5,car);
+    // The tail frame is built as a second leading cab before reversal.
+    const int local=role==Car::Coach?car:0;
+    for(double cx:{-s.truckInset(local,false),-s.length(local)+s.truckInset(local,true)})
+        truckFrame(trucks,s,role,cx,bogiePitch(s)*.5,car);
+    if(s.kansai())return;
     if(s.seto()){
         if(car==2 || car==4)suburbanEquipment(m,s);
         return;
@@ -1423,6 +1427,7 @@ void bogies(Model& m,const Spec& s,Model& trucks,Car role,int car){
         return;
     }
     if(!s.conventional())return; // Shinkansen intakes sit on the outer fairing.
+    const double offset=s.bogieInset();
     for(int k:{-1,1}){
         for(double pos=offset+2.8;pos<s.length()-offset-1.9;pos+=1.55){
             double y=1.06;
@@ -1464,7 +1469,7 @@ Model saloonPanels(const Spec& spec,int car,Seating* seats){
 }
 Model buildCar(Spec spec,Car role,CarBuild options){
     const auto [animatedWiper,seats,separateChairs,trucks,collector,oneWay,doors,movingHandle,arm,
-                carIndex,separatePanels,animateJunior,noseDoors,cylinderCover,folds,sash]=options;
+                carIndex,separatePanels,animateJunior,noseDoors,cylinderCover,folds,sash,movingBins]=options;
     if(noseDoors)*noseDoors={};
     if(arm)arm->meshes.clear();
     if(seats)seats->clear();
@@ -1526,6 +1531,14 @@ Model buildCar(Spec spec,Car role,CarBuild options){
             freightCollector(m,spec.length()-6.081,false);
         }
         if(spec.series==Series::M250 && role!=Car::Coach)freightCollector(m,5.432,true);
+    }else if(spec.kansai()){
+        const int car=driving?role==Car::Lead?0:5:carIndex;
+        if(driving)buildNose(m,spec,role==Car::Tail,animatedWiper && role==Car::Lead);
+        const auto cab=m.meshes.contains(Glazing)?m.meshes.at(Glazing).vertices.size():0;
+        kansai::body(m,spec,car,doors,seats,separateChairs && seats,movingBins);
+        saloonGlass(m,spec,cab);
+        if(driving)cockpit(m,spec,role==Car::Tail);
+        roofEquipment(m,spec,role,spec.roof(),collector,arm,car);
     }else if(spec.seto()){
         const int car=driving?role==Car::Lead?0:6:carIndex;
         if(driving)buildNose(m,spec,role==Car::Tail,animatedWiper && role==Car::Lead);

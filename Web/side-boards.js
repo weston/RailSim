@@ -269,6 +269,7 @@ function atlas(code, destination, cars, origin, rowLabels) {
   }
   // Small painted equipment identity below the window line.
   const rosters = {
+    Rapit: ['50706', '50206', '50606', '50106', '50006', '50506'],
     285: [
       'クハネ285-2',
       'サハネ285-201',
@@ -531,6 +532,9 @@ export function carriageSigns(parent, coaches, code, destination, disposables, o
       // Flat vestibule, clear of the upper berth and of the open leaf.
       mark(i === 0 ? 0.732 - coach.length : -0.732, 2.743, 0.898, 0.179, board);
       mark(first + (i === 0 ? -1 : 1) * (i === 1 ? 0.677 : 0.576), 2.688, 0.181, 0.181, tile(i));
+    } else if (code === 'Rapit' && coaches.length === 6) {
+      mark(first - sign * 1.354, 3.282, 0.998, 0.159, board);
+      mark(first + sign * 0.669, 2.487, 0.182, 0.182, tile(i));
     } else if (code === '323') {
       mark((gates[0] + gates[1]) * 0.5, 3.238, 1.237, 0.21, board);
       for (const x of gates) mark(x - sign * 0.84, 3.263, 0.204, 0.204, tile(i));
