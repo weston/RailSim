@@ -3,6 +3,7 @@ import { darkness, underground } from './underground.js';
 import { trackwork } from './trackwork.js';
 import { highlands, horizon } from './horizon.js';
 import { rollingStock } from './finish.js';
+import { isSeatFinish, seatFinish, swivels } from './tsubame.js';
 import { rainGlass, installWiper } from './rain.js';
 import { commuterSigns } from './commuter.js';
 import { carriageSigns } from './side-boards.js';
@@ -324,6 +325,12 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       lamps = [],
       local = [];
     const materials = core.surfaces(slot).map((s, i) => {
+      if (entry.code === '800' && isSeatFinish(s.name)) {
+        const mat = seatFinish(s);
+        tunnelLight.apply(mat);
+        local.push(mat);
+        return mat;
+      }
       if (shonan && s.name === 'Ribbon') s.rgb = 0x18723e;
       if (shonan && s.name === 'Paint') s.rgb = 0xf2771d;
       if (s.name === 'Carmine' && ['100', '0', 'E7'].includes(entry.code)) {
@@ -389,6 +396,10 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       );
       if (windows) body.add(windows);
       if (car.recliner) recliners(batches, car, carIndex, body, core)(0);
+      if (car.swivel)
+        swivels(car, body, model(merge(car.swivel), materials), (mesh) => local.push(mesh))(
+          core.turnSeats(0),
+        );
       if (car.driverRadius) steam = exhaust(body, car.driverRadius, sun, local);
       if (car.sign) sign = car.sign;
       if (car.wiper) wiper = installWiper(body, car, materials);

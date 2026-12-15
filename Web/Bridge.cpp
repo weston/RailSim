@@ -2,6 +2,7 @@
 #include "Engines.h"
 #include "CabDetail.h"
 #include "GranClass.h"
+#include "Tsubame.h"
 #include "Play.h"
 #include "Corridor.h"
 #include "Sound.h"
@@ -410,6 +411,11 @@ val recline(double fraction){
     for(auto f:reclinerFrames(fraction))train.frame(f);
     return val(typed_memory_view(train.data.size(),train.data.data())).call<val>("slice");
 }
+val turnSeats(double fraction){
+    Assembly train;
+    for(int row:{0,1})train.frame(turntable(row,fraction));
+    return val(typed_memory_view(train.data.size(),train.data.data())).call<val>("slice");
+}
 val formation(const Spec& s,Assembly& train,Stage stage){
     const bool shop=stage==Stage::Shop,oneWay=stage!=Stage::Shuttle,factory=stage==Stage::Factory;
     auto cars=val::array();
@@ -454,7 +460,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         }
         auto& seats=train.places(s,i);
         const bool suite=granClass(s,i) && !factory;
-        const bool chairs=!shop && !s.commuter() && !hasDecks(s,role,i) && !granClass(s,i);
+        const bool chairs=!shop && !s.commuter() && !hasDecks(s,role,i) && !granClass(s,i) && !s.tsubame();
         // Only lift the skirt for the front bogie in the inspection view.
         const bool splitTrucks=factory || (shop && !i && s.bogieInset()>3.2 && !s.steam());
         Model trucks,arm;
@@ -462,7 +468,8 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         // A detachable roof assembly avoids rebuilding those buffers just
         // to change the two cars that collect power on a long train.
         Doors doors;
-        auto body=buildCar(s,role,{.animatedWiper=!shop,.seats=shop&&!suite?nullptr:&seats,.separateChairs=chairs||suite,
+        auto body=buildCar(s,role,{.animatedWiper=!shop,.seats=shop&&!suite&&!s.tsubame()?nullptr:&seats,
+                                    .separateChairs=chairs||suite||s.tsubame(),
                                     .trucks=splitTrucks?&trucks:nullptr,.collector=sharedCoach || collector,
                                     .oneWay=oneWay,.doors=&doors,.movingHandle=true,
                                     .pantograph=sharedCoach || (firstHikari(s) && collector)?&arm:nullptr,
@@ -491,7 +498,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             for(int j=0;j<count;j++)openings.set(j,entryCenter(s,role,j,i));
             item.set(pairedDoors(s,i)?"entries":"singleDoors",openings);
             item.set("upperWindows",hasDecks(s,role,i) || s.series==Series::Sunrise);
-            if(vDeck)item.set("aftOnly",true);
+            if(vDeck || (s.tsubame() && role!=Car::Coach))item.set("aftOnly",true);
             if(diningCar(s,i))item.set("restaurant",true);
             if(buffetCar(s,i))item.set("buffet",true);
         }
@@ -552,8 +559,9 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             if(!cabins.contains(key)){
                 auto& places=train.places(s,i);
                 auto cabin=val::object();
-                cabin.set("windows",mesh(saloonPanels(s,i,shop?nullptr:&places),true));
-                if(!shop)setSeats(cabin,places);
+                bool fixed=shop && !s.tsubame();
+                cabin.set("windows",mesh(saloonPanels(s,i,fixed?nullptr:&places),true));
+                if(!fixed)setSeats(cabin,places);
                 cabins.emplace(key,cabin);
             }
             auto car=val::global("Object").call<val>("assign",val::object(),cars[i],cabins.at(key));
@@ -570,6 +578,22 @@ val formation(const Spec& s,Assembly& train,Stage stage){
                 if(gate)car.set("aftOnly",true);
             }
             cars.set(i,car);
+        }
+    }
+    if(s.tsubame()){
+        for(int i=0;i<s.cars;++i){
+            auto car=cars[i];
+            auto layout=rowPlan(s,i);
+            car.set("swivel",mesh(tsubameSeat(i,layout.pitch),true));
+            car.set("pivot",pairPivot);
+            car.set("rows",layout.rows);
+            if(i==4){
+                // The second unit faces the other way and sits over the
+                // opposite bogie. The four centre cars keep a shared body.
+                Model shell,arm;
+                roofEquipment(shell,s,Car::Coach,s.roof(),true,&arm,i);
+                car.set("pantograph",mesh(arm,true));
+            }
         }
     }
     if(hasTestPanels(s)){
@@ -891,6 +915,7 @@ EMSCRIPTEN_BINDINGS(kaitrain2) {
     function("modelAcceleration",&modelAcceleration);
     function("modelPose",&modelPose);
     function("recline",&recline);
+    function("turnSeats",&turnSeats);
     function("pose",&pose);
     function("passing",&passing);
     function("sit",&sit);

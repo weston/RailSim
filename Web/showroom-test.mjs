@@ -107,8 +107,15 @@ export async function showroomTest(browser, url, engine) {
             night: scene.background.getHex(),
             clipped: 0,
             tilted: false,
+            turned: 0,
           };
           scene.traverse((o) => {
+            if (
+              o.isInstancedMesh &&
+              /^(Moss|Violet|Red)Fabric$/.test(o.material?.name) &&
+              o.instanceMatrix.array[0] < -0.999
+            )
+              window.frameCheck.turned += o.count;
             if (
               o.isInstancedMesh &&
               o.count === 18 &&
@@ -250,6 +257,31 @@ export async function showroomTest(browser, url, engine) {
     // Car 9 only has its aft entrance. Look toward the Green Car from behind.
     await p.waitForFunction(() => window.frameCheck.x < -230 && window.frameCheck.x > -233);
     assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 9 of 10');
+    await action('close');
+    await closed();
+    assert.deepEqual(await state(), initial);
+    await tap('look:800');
+    await ready();
+    const turn = p.locator('[data-model=turn]');
+    assert.equal(await turn.isVisible(), false);
+    await action('door');
+    await p.waitForFunction(() => window.frameCheck.x < -20 && window.frameCheck.x > -31);
+    await action('tour');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 1 of 12');
+    await fits(320, 568);
+    await fits(568, 320);
+    await action('turn');
+    await p.waitForFunction(() => window.frameCheck.turned === 392);
+    assert.equal(await turn.getAttribute('aria-label'), 'Turn back');
+    await action('tour');
+    await action('rear');
+    await action('tour');
+    await slider.fill('1000');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 14 of 14');
+    await action('turn');
+    await p.waitForFunction(() => window.frameCheck.turned === 0);
+    await action('tour');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 6 of 6');
     await action('close');
     await closed();
     assert.deepEqual(await state(), initial);

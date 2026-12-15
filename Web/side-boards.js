@@ -81,6 +81,7 @@ const v9 = [
   '125-3027',
   '122-3009',
 ];
+const u001 = ['821-1', '826-1', '827-1', '827-101', '826-101', '822-101'];
 const f1 = [
   'E723-1',
   'E726-101',
@@ -248,7 +249,14 @@ function atlas(code, destination, cars, origin) {
         : grand
           ? v9[i]
           : code + '-' + String(i + 1).padStart(2, '0');
-    const identity = code === '0' && cars === n1.length ? n1[i] : kagayaki ? f1[i] : number;
+    const identity =
+      code === '0' && cars === n1.length
+        ? n1[i]
+        : kagayaki
+          ? f1[i]
+          : code === '800' && cars === u001.length
+            ? u001[i]
+            : number;
     line(loop ? set47[i] : shonan ? e01[i] : identity, x + 64, y + 21, 26, 116);
   }
   const map = new T.CanvasTexture(c);
@@ -270,7 +278,7 @@ export function carriageSigns(parent, coaches, code, destination, disposables, o
   for (const [i, coach] of coaches.entries()) {
     const start = points.length;
     const rear = i === coaches.length - 1;
-    const sign = rear || coach.aftOnly ? -1 : 1;
+    const sign = rear !== !!coach.aftOnly ? -1 : 1;
     const gates = coach.entries ?? coach.singleDoors;
     const first = gates[0];
     function mark(x, z, w, h, [u, v, s, t], screen) {

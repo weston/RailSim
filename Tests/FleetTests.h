@@ -6,6 +6,7 @@
 #include "Bogie.h"
 #include "Saloon.h"
 #include "GranClass.h"
+#include "Tsubame.h"
 #include "Company.h"
 
 static void checkOpening(const Spec& s,const Model& shell){
@@ -842,6 +843,66 @@ static void checkFirstHikari(){
     for(auto& v:arm.meshes.at(Seal).vertices)assert(v.x> -6 && v.x<0);
 }
 
+static void checkTsubame(){
+    auto s=ridePreset(Series::Bullet800);
+    constexpr int places[]={46,80,72,72,66,56};
+    constexpr Surface cloth[]={MossFabric,VioletFabric,RedFabric,MossFabric,RedFabric,VioletFabric};
+    assert(s.tsubame() && s.noseCm==950 && bulletSeats(s)==392 && estimate(s).capacity==392);
+    assert(!preset(s.series).tsubame());
+    int entrances=0;
+    for(int i=0;i<s.cars;++i){
+        auto role=roleOf(s,i);
+        const auto layout=rowPlan(s,i);
+        Seating seats;
+        Doors leaves;
+        Model arm;
+        const auto shell=buildCar(s,role,{.seats=&seats,.separateChairs=true,.collector=collectorOn(s,i),
+            .doors=&leaves,.pantograph=&arm,.carIndex=i});
+        checkMesh(shell);
+        assert(layout.swivel && int(seats.size())==places[i] && layout.places()==places[i]);
+        assert(aftOnly(s,i)==(i==0 || i==5));
+        assert(doorGroups(s,role,i)==(role==Car::Coach?2:1));
+        int glazed=0;
+        for(auto v:shell.meshes.at(Glazing).vertices)if(v.u<0.)glazed++;
+        assert(glazed==(2*layout.rows+doorGroups(s,role,i))*16*4);
+        for(int j=0;j<doorGroups(s,role,i);j++){
+            checkMesh(leaves[j]);
+            const double x=entryCenter(s,role,j,i);
+            if(!i)assert(std::abs(x-s.door())<1e-6);
+            for(auto& pair:leaves[j].meshes)for(auto v:pair.second.vertices)assert(std::abs(v.x-x)<.681);
+            for(auto seat:seats){
+                assert(std::abs(seat.position.x-x)>1.15 && std::cos(seat.facing)>.999);
+                assert(std::abs(std::abs(std::abs(seat.position.y)-pairPivot)-placeOffset)<.001);
+            }
+            entrances++;
+        }
+        assert(collectorOn(s,i)==(i==1 || i==4));
+        if(collectorOn(s,i)){
+            checkMesh(arm);
+            for(auto v:arm.meshes.at(Seal).vertices)if(v.z>5.28)assert(i==1?v.x<-20.:v.x>-5.);
+        }
+        auto seat=tsubameSeat(i,layout.pitch);
+        checkMesh(seat);
+        assert(seat.meshes.contains(cloth[i]));
+        // Swept volume of a rotating pair against the walls and the
+        // entire stationary row. This covers all intermediate angles.
+        double radius=0.,depth=0.;
+        for(auto& item:seat.meshes)for(auto v:item.second.vertices){
+            radius=std::max(radius,std::hypot(v.x,placeOffset+std::abs(v.y)));
+            depth=std::max(depth,std::abs(double(v.x)));
+        }
+        assert(radius+depth<layout.pitch && radius+pairPivot<1.52);
+        assert(radius<layout.pitch*.5+.196-.042);
+    }
+    assert(entrances==10);
+    for(int i=0;i<=64;++i){
+        const auto even=turntable(0,i/64.),odd=turntable(1,i/64.);
+        assert(i<32?odd.forward.x==1.:even.forward.x==-1.);
+        for(auto f:{even,odd})assert((f.forward.cross(f.left)-f.up).norm()<1.e-8);
+    }
+    assert(turntable(0,NAN).forward.x==1.);
+}
+
 static void checkKagayaki(){
     const auto s=ridePreset(Series::E7);
     constexpr int places[]={50,100,85,100,85,90,58,100,85,100,63,18};
@@ -1109,6 +1170,7 @@ static void checkRoofGear(){
     checkYamanote();
     checkGrandHikari();
     checkFirstHikari();
+    checkTsubame();
     checkKagayaki();
     checkYamabiko();
     checkInspectionCars();

@@ -46,14 +46,15 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
   try {
     stage = displayTrack(canvas, core, models.indexOf(model), model, route);
     const { length, body, nose, steam, tour } = stage;
+    const seats = tour?.motion;
     if (tour) {
       const jump =
         tour.green >= 0
           ? action('level', 'Green Car', 'double', 'Green Car')
           : tour.meter
             ? action('meter', 'Test dial', 'pilot', 'Test dial')
-            : tour.recline
-              ? action('recline', 'Recline', 'coach', 'Recline')
+            : seats
+              ? action(seats.id, seats.title, seats.icon, seats.title)
               : '';
       frame.insertAdjacentHTML(
         'beforeend',
@@ -66,8 +67,8 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       dark = false,
       spinning = false,
       open = false,
-      reclined = false,
-      recline = 0,
+      moved = false,
+      motion = 0,
       door = 0,
       speed = Math.round(model.speed * 0.5),
       metres = 0.629,
@@ -101,14 +102,15 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       const target = Number(open);
       const step = reduce.matches ? 1 : dt * 1.07;
       door += Math.max(-step, Math.min(step, target - door));
-      recline += Math.max(-step, Math.min(step, Number(reclined) - recline));
+      const shift = reduce.matches || !seats ? 1 : dt / seats.duration;
+      motion += Math.max(-shift, Math.min(shift, Number(moved) - motion));
       const zoom = lens.scale(3, dt);
       const inside = selection === 'cab';
       stage.draw({
         ...view,
         zoom,
         distance: metres,
-        recline,
+        motion,
         door,
         dark,
         wheels: selection === 'wheels',
@@ -117,7 +119,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         meter: selection === 'meter',
         speed: inside || selection === 'meter' || (selection === 'tour' && tour.meter) ? speed : 0,
       });
-      if (spinning || door !== target || recline !== Number(reclined) || zoom !== lens.target) invalidate();
+      if (spinning || door !== target || motion !== Number(moved) || zoom !== lens.target) invalidate();
     }
     function position(selection, downstairs) {
       if (selection === 'meter') return [aisle.meter, 2.755, 0, -0.015, 0, 9];
@@ -185,10 +187,10 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         const b = command('tour');
         b.innerHTML = touring || meter ? icon('orbit') + 'Outside' : icon(tour.icon) + tour.title;
         b.setAttribute('aria-label', touring || meter ? 'Outside' : tour.title);
-        if (tour.recline) {
-          const jump = command('recline');
+        if (seats) {
+          const jump = command(seats.id);
           jump.hidden = !touring;
-          jump.setAttribute('aria-pressed', reclined);
+          jump.setAttribute('aria-pressed', moved);
         }
         if (tour.meter) {
           const jump = command('meter');
@@ -290,12 +292,12 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         frame.classList.toggle('is-dark', dark);
         command('light').setAttribute('aria-pressed', dark);
         command('light').innerHTML = icon(dark ? 'sun' : 'moon');
-      } else if (id === 'recline') {
-        reclined = !reclined;
+      } else if (id === seats?.id) {
+        moved = !moved;
         const button = command(id);
-        button.setAttribute('aria-pressed', reclined);
-        const title = reclined ? 'Sit up' : 'Recline';
-        button.innerHTML = icon('coach') + title;
+        button.setAttribute('aria-pressed', moved);
+        const title = moved ? seats.back : seats.title;
+        button.innerHTML = icon(seats.icon) + title;
         button.setAttribute('aria-label', title);
       } else if (id === 'meter' && selection === 'meter') {
         preset('tour');

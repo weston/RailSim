@@ -37,7 +37,9 @@ inline bool buffetCar(const Spec& s,int car){return firstHikari(s) && (car==4 ||
 // The first is in the middle of the car, next to the buffet.
 inline constexpr double buffetDoor=11.16,buffetExit=21.08;
 inline bool grandHikariSet(const Spec& s){return s.series==Series::Bullet100 && s.cars==16;}
-inline bool rowByCar(const Spec& s){return yamabiko(s) || grandHikariSet(s) || firstHikari(s) || kagayakiSet(s);}
+inline bool rowByCar(const Spec& s){
+    return yamabiko(s) || grandHikariSet(s) || firstHikari(s) || kagayakiSet(s) || s.tsubame();
+}
 inline bool hikariDeck(const Spec& s,int car){return grandHikariSet(s) && car>=6 && car<=9;}
 inline bool diningCar(const Spec& s,int car){return grandHikariSet(s) && car==7;}
 // Car 10 loses a row on each deck to the conductor's compartment.
@@ -47,15 +49,16 @@ inline bool greenCar(const Spec& s,int car){
     return (yamabiko(s) && car==8) || foreOnly(s,car) || (kagayakiSet(s) && car==10);
 }
 inline bool aftOnly(const Spec& s,int car){
-    return (greenCar(s,car) && !foreOnly(s,car)) || hikariDeck(s,car);
+    return (greenCar(s,car) && !foreOnly(s,car)) || hikariDeck(s,car) ||
+           (s.tsubame() && (car==0 || car==5));
 }
 struct RowPlan {
     int rows,omitted;
     bool green;
     double start,pitch;
-    bool suite=false;
+    bool suite=false,swivel=false;
     double back()const{return start+pitch*rows;}
-    int places()const{return rows*(suite?3:green?4:5)-omitted;}
+    int places()const{return rows*(suite?3:(green||swivel)?4:5)-omitted;}
 };
 inline RowPlan rowPlan(const Spec& s,int car){
     constexpr int n1[]={15,20,20,22,8,22,16,17,8,20,20,16};
@@ -65,6 +68,17 @@ inline RowPlan rowPlan(const Spec& s,int car){
     const bool hikari=grandHikariSet(s),early=firstHikari(s);
     const bool green=greenCar(s,car),end=car==0 || car==s.cars-1;
     const double nose=end?s.nose():0.;
+    if(s.tsubame()){
+        // Original 392-seat formation. Leave space for the crew and the
+        // turning seats on the shorter in-game driving car bodies.
+        constexpr int u001[]={12,20,18,18,17,14};
+        const double first=end?nose+.937:2.23;
+        const double space=s.length()-rearLanding-first;
+        const int rows=std::clamp(int((space-.449)/.857),1,u001[std::clamp(car,0,5)]);
+        const double pitch=std::min(1.04,(space-.449)/rows);
+        const double offset=car==2?.17:car==3?.42:car==4?.31:.5;
+        return {rows,car==0 || car==4?2:0,false,first+(space-rows*pitch)*offset,pitch,false,true};
+    }
     // Keep the platform door and a clear gangway on our equal-length
     // car bodies. Tighten the spacing at the cabs if necessary.
     if(buffetCar(s,car))return {8,0,false,(buffetDoor+buffetExit-8*.94)/2,.94};
@@ -93,6 +107,7 @@ inline RowPlan rowPlan(const Spec& s,int car){
 // layouts. The restaurant and the two sizes of two-storey car have
 // their own floors, glazing, platform doors and upholstery.
 inline int cabinKey(const Spec& s,int car){
+    if(s.tsubame())return 800+car;
     if(hikariDeck(s,car))return -1-hikariRows(car);
     if(buffetCar(s,car))return -35;
     const auto plan=rowPlan(s,car);

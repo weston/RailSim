@@ -7,6 +7,7 @@
 #include "NumberPlate.h"
 #include "Roof.h"
 #include "GranClass.h"
+#include "Tsubame.h"
 #include <algorithm>
 namespace rail {
 namespace {
@@ -463,11 +464,16 @@ void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,Openi
             // the odd last row and the Green Car in J70.
             for(int i=0;i<layout->rows;){
                 const bool early=firstHikari(spec);
-                int rows=kagayakiSet(spec) || (layout->green && !early)?1:std::min(2,layout->rows-i);
+                int rows=kagayakiSet(spec) || layout->swivel || (layout->green && !early)?1:std::min(2,layout->rows-i);
                 double pitch=rows*layout->pitch;
                 double width=pitch-(rows==2?.376:layout->green?.48:.391);
                 const bool v9=grandHikariSet(spec);
-                if(kagayakiSet(spec)){
+                if(layout->swivel){
+                    const double mid=-front-pitch*.5;
+                    window(m,mid,y,.638,2.64,.79,pitch,Paint,.57,.373);
+                    window(m,mid,y-.059*sign,.638,2.64,.79,pitch,Linen,.57,.373,true);
+                    m.box(Linen,{mid,y-sign*.059,3.266},{pitch,.009,.111});
+                }else if(kagayakiSet(spec)){
                     const double mid=-front-pitch*.5;
                     const double w=layout->suite?.804:layout->green?.728:.671;
                     window(m,mid,y,w,2.64,.681,pitch,Body,.57,.332);
@@ -899,12 +905,16 @@ void saloonWall(Model* shell,const Spec& s,int car,int k,Seating* seats,bool dra
             buffetInterior(m);
         }
     }else if(!aftOnly(s,car))sidePanel(m,s,start,start+.97,k,Opening::Filler);
-    const double jamb=aftOnly(s,car)?0.:first;
+    const double jamb=aftOnly(s,car)?start:first;
     const double end=foreOnly(s,car)?s.length():aft;
     sidePanel(m,s,jamb,layout.start,k,Opening::Filler);
     sidePanel(m,s,layout.start,layout.back(),k,Opening::Passenger,&layout);
     sidePanel(m,s,layout.back(),end,k,Opening::Filler);
     if(!foreOnly(s,car))sidePanel(m,s,aft+rearDoorWidth,s.length(),k,Opening::Filler);
+    if(layout.swivel){
+        if(k>0)tsubameSaloon(m,layout,car,seats,drawSeats);
+        return;
+    }
     if(layout.suite){
         if(k>0)granSaloon(m,layout,seats,drawSeats);
         return;

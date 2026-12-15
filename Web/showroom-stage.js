@@ -2,6 +2,7 @@
 // light rig. The ride renderer, terrain and timetable stay asleep.
 import * as T from 'three';
 import { coachBatches, fittingBatches, recliners, slidingDoors } from './coach.js';
+import { isSeatFinish, seatFinish, swivels } from './tsubame.js';
 import { railGeometry } from './sculpt.js';
 import { commuterSigns } from './commuter.js';
 import { carriageSigns } from './side-boards.js';
@@ -105,6 +106,29 @@ function interiorTour(cars, body, code) {
   const restaurant = cars.findIndex((c) => c.restaurant);
   const pitch = body + 0.55;
   const suite = cars.findIndex((car) => car.recliner);
+  if (cars[0].swivel) {
+    return {
+      title: 'Inside',
+      icon: 'coach',
+      label: 'Move along the 800 Series aisle',
+      unit: 'Row',
+      motion: { id: 'turn', title: 'Turn seats', back: 'Turn back', icon: 'return', duration: 1.84 },
+      path(car) {
+        const { seats, rows } = cars[car];
+        const first = seats[0],
+          last = seats[seats.length - 4];
+        return {
+          car,
+          count: rows,
+          start: -car * pitch + Math.max(first, last) + 0.49,
+          distance: -Math.abs(last - first),
+          eye: 2.578,
+          tilt: -0.169,
+          yaw: Math.PI,
+        };
+      },
+    };
+  }
   if (suite >= 0) {
     const anchors = cars[suite].seats;
     const count = anchors.length / 12;
@@ -114,7 +138,8 @@ function interiorTour(cars, body, code) {
       label: 'Move along the GranClass aisle',
       count,
       unit: 'Row',
-      recline: true,
+      side: 0.361,
+      motion: { id: 'recline', title: 'Recline', back: 'Sit up', icon: 'coach', duration: 0.935 },
       path() {
         return {
           car: suite,
@@ -252,7 +277,7 @@ export function displayTrack(canvas, core, index, entry, route) {
     const tour = interiorTour(cars, body, entry.code);
     const ceiling =
       tour &&
-      (tour.icon === 'dining' || tour.recline
+      (tour.icon === 'dining' || tour.motion
         ? new T.HemisphereLight(0xffe6c2, 0x9b705a, 0)
         : new T.HemisphereLight(0xf6fbff, 0x958b7e, 0));
     if (ceiling) scene.add(ceiling);
@@ -292,7 +317,8 @@ export function displayTrack(canvas, core, index, entry, route) {
       if (series === 'E233' && s.name === 'Ribbon') s.rgb = 0x18723e;
       if (series === 'E233' && s.name === 'Paint') s.rgb = 0xf2771d;
       let m;
-      if (s.name === 'Hearth' || s.name === 'FireDoor') m = stock.hearth(s);
+      if (series === '800' && isSeatFinish(s.name)) m = seatFinish(s);
+      else if (s.name === 'Hearth' || s.name === 'FireDoor') m = stock.hearth(s);
       else if (
         ['Paint', 'Ribbon', 'Body', 'Fabric', 'Glass', 'Zinc'].includes(s.name) ||
         (series === 'E233' && s.name === 'Carmine')
@@ -347,11 +373,13 @@ export function displayTrack(canvas, core, index, entry, route) {
     track.add(train);
     const merge = fittingBatches(materials, (m) => trash.add(m));
     let tiltSeats;
+    const turn = [];
     batches = coachBatches(train, (parts) => shape(merge(parts)), false);
     const { cars: packed, update: updateDoors } = slidingDoors(cars, materials);
     for (const [i, car] of packed.entries()) {
       const shell = batches.piece(car.body, i);
       if (car.recliner) tiltSeats = recliners(batches, car, i, shell, core);
+      if (car.swivel) turn.push(swivels(car, shell, shape(merge(car.swivel)), (mesh) => trash.add(mesh)));
       if (car.windows) shell.add(batches.piece(car.windows, i, shell));
       if (car.pantograph) shell.add(batches.piece(car.pantograph, i, shell));
       train.add(shell);
@@ -388,7 +416,7 @@ export function displayTrack(canvas, core, index, entry, route) {
     const cabAt = (x) => (rearCab && x <= body - length ? rearCab : cab);
     renderer.localClippingEnabled = !!hatch;
     const eyeRail = new T.Vector3();
-    let lastDistance, lastDoor, lastX, night, lastSpeed, lastRear, lastRecline;
+    let lastDistance, lastDoor, lastX, night, lastSpeed, lastRear, lastMotion;
     function draw({
       x,
       z,
@@ -403,7 +431,7 @@ export function displayTrack(canvas, core, index, entry, route) {
       wheels,
       inside,
       touring,
-      recline,
+      motion,
       meter,
       speed,
     }) {
@@ -445,9 +473,20 @@ export function displayTrack(canvas, core, index, entry, route) {
           steam,
         );
       }
-      if (lastDistance !== distance || lastDoor !== door || lastSpeed !== speed || lastRecline !== recline) {
-        if (lastRecline !== recline) tiltSeats?.(recline);
-        lastRecline = recline;
+      const seatsMoved = lastMotion !== motion;
+      lastMotion = motion;
+      if (turn.length && seatsMoved) {
+        const tables = core.turnSeats(motion);
+        for (const update of turn) update(tables);
+        renderer.shadowMap.needsUpdate = true;
+      }
+      if (
+        lastDistance !== distance ||
+        lastDoor !== door ||
+        lastSpeed !== speed ||
+        (seatsMoved && tiltSeats)
+      ) {
+        if (seatsMoved) tiltSeats?.(motion);
         const frames = core.modelPose(distance, door, speed);
         if (frames?.length !== nodes.length * 16) throw Error('Train pose changed during inspection');
         for (let i = 0; i < nodes.length; i++) {
@@ -485,7 +524,7 @@ export function displayTrack(canvas, core, index, entry, route) {
       for (const pane of backPanes) pane.visible = !rear;
       if (touring) {
         hatch?.(false, 0);
-        const side = meter ? 1.013 : tour.recline ? 0.361 : 0;
+        const side = meter ? 1.013 : (tour.side ?? 0);
         camera.position.set(x, z, side);
         camera.lookAt(x + Math.cos(azimuth), z + Math.tan(elevation), side - Math.sin(azimuth));
         const field = meter

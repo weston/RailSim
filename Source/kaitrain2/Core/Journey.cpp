@@ -348,6 +348,7 @@ void Journey::walk(double dt,const Controls& c){
             if(walkCar==train.cars-1)p.x=std::max(p.x,-train.length()+train.rearNose()+.72);
         }
         double cabin=walkCar||p.x<door-.95?(train.commuter()?.81:.31):1.12;
+        if(train.tsubame() && !through)cabin=.236;
         if(!walkCar && !train.conventional() && !train.maxSeries() && !through){
             // Guide a walking player into the opening behind the driver's
             // seat without narrowing the platform entrance or the desk.
@@ -356,7 +357,7 @@ void Journey::walk(double dt,const Controls& c){
         }
         if(!train.locomotive()&&(p.x< -train.length()+.75 || (walkCar&&p.x>-.75)))cabin=.29;
         p.y=std::clamp(p.y,-cabin,through?2.1:cabin);
-        if((train.fiveAcross() || (rowByCar(train) && !greenCar(train,walkCar))) && !through){
+        if((train.fiveAcross() || (rowByCar(train) && !greenCar(train,walkCar) && !train.tsubame())) && !through){
             bool rear=walkCar==train.cars-1;
             double x=rear?-train.length()-p.x:p.x;
             double start=(walkCar==0 || rear?train.nose():0.)+2.18;
@@ -453,7 +454,8 @@ Camera Journey::camera()const {
         f=car(walkCar);
     }
     if(view==View::Driver)eye=driverEye(train,direction<0,line&&line->outing);
-    if(view==View::Seat)eye=train.commuter()?V{train.door()-2.41,-1.05,2.47}:V{train.door()-3.06,.99,2.56};
+    if(view==View::Seat)eye=train.commuter()?V{train.door()-2.41,-1.05,2.47}:
+        train.tsubame()?V{train.door()+3.06,.99,2.56}:V{train.door()-3.06,.99,2.56};
     if(view==View::Seat && train.freight())eye={-train.nose()+.582,.713,3.037+train.cabRise()};
     if(view==View::Seat && train.locomotive() && !train.freight()){
         f=car(1);

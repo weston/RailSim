@@ -20,6 +20,7 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 * **Door** opens the entrance. Tap again to close it. Most commuter and subway cars have four pairs of sliding doors on the platform side. The Ginza Line has three pairs. The E233 Green Cars have a single sliding door at each end.
 * On the [E233 Shonan](#two-floors-on-the-starter-train), **Inside** takes you into the selected car. **Green Car** jumps to the double-decker. Switch between **Downstairs** and **Upstairs** to see the same row on the other level.
 * On the **E235 Yamanote**, slide to a car, tap **Inside** and drag the slider again to travel down its aisle. Turn to look at the route screens above each door. **Outside** keeps the same car selected.
+* On the **800 Tsubame** tap **Inside → Turn seats**. Tap **Turn back** for the return trip. Try **Outside**, slide to another car and tap **Inside** to find a new fabric.
 * Open **E7 Kagayaki → 3D → GranClass** and tap **Recline**. Look at the backrests and leg rests, then tap **Sit up**. The slider moves you between six rows. **Outside** returns you to car 12.
 * Try **Door** on car 4 of the E4 Max. Look for the blue service cabinet, 1F and 2F plates and stairs on each side. You can inspect every car on the Shinkansen, KiHa 40, commuter and express trains and self-propelled sleepers. Steam engines, freight trains and Seven Stars show the locomotive entrance. The stairs are model details. Boarding in the company game is still at the first car.
 * On the N700S, 300 Series and 700 Series, try **Door** near the middle of the long train. Each of the 16 cars has an entrance at both ends. Drag the slider past a window row and try **Door** again to see the opposite entrance.
@@ -37,6 +38,14 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 | E1 Max · Stairs behind the door | D51 · Rods and driving wheels |
 |---|---|
 | ![Open E1 Max entrance with a staircase and a green service cabinet](Captures/Fleet/E1-door.jpg) | ![D51 running gear in Wheels view](Captures/Fleet/D51-wheels.jpg) |
+
+### Turning the seats on the 800
+
+| 800 · Ready for departure | 800 · Ready to go back |
+|---|---|
+| ![Green woven seats in car 1 of the Tsubame](Captures/Fleet/800-seats.jpg) | ![Wooden seat backs after both sets of rows swivel](Captures/Fleet/800-wood.jpg) |
+
+The [early U001 set](../Art/SOURCES.md#kyushu-800-series) seats 392 people. Look for green in cars 1 and 4, blue in 2 and 6, red in 3 and 5. Each pair swivels together. Watch every other row turn first to give the corners room to swing. Try **Roof** to see how the two pantographs face opposite ways on cars 2 and 5.
 
 ### A seat in GranClass
 
@@ -244,7 +253,7 @@ The six tabs now hold 51 trains, including the existing KiHa 40 in City & local.
 | 13 | [100 Series](../Art/Fleet/100.jpg) | V9, swept cab posts, horizontal lamps, four double-deckers and a [dining car](#a-restaurant-on-the-grand-hikari) | [V9 at Tokyo](https://commons.wikimedia.org/wiki/File:100_V9_Grand_Hikari_Tokyo_199701.jpg) |
 | 14 | [200 Series](../Art/Fleet/200.jpg) | [Early green finish](https://kanorail.com/TEC/200kei.htm), V-shaped screen, cheek vents and a winged snowplough |
 | 15 | [700 Series](../Art/Fleet/700.jpg) | Broad bill, paired light pods, C37 on the glass and twin blue lines |
-| 16 | [800 Series Tsubame](../Art/Fleet/800.jpg) | U001, sloping white hood, wraparound visor and two low tail lights | [Kyushu 800](../Art/SOURCES.md#kyushu-800-series) |
+| 16 | [800 Series Tsubame](../Art/Fleet/800.jpg) | U001, sloping white hood, two low tail lights and [swivelling seat pairs](#turning-the-seats-on-the-800) | [Kyushu 800](../Art/SOURCES.md#kyushu-800-series) |
 | 17 | [E8 Tsubasa](../Art/Fleet/E8.jpg) | Long violet upper shell and orange sweep |
 | 18 | [E3 Tsubasa](../Art/Fleet/E3.jpg) | Shorter rise, curved white lower face |
 | 19 | [E2 Yamabiko](../Art/Fleet/E2.jpg) | J70, four lamps above the cab and a pink belt | [E2 photo](https://commons.wikimedia.org/wiki/File:Series-E2-1000-J70.jpg) |

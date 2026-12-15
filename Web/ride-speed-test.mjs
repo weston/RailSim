@@ -44,9 +44,13 @@ export async function rideSpeeds(page, engine) {
     // local trains can have two cranks or a crank paired with a stick.
     const split = (m) => m.family !== 1 && !oneHandle.has(m.code);
     const twinEntrances = (m) =>
-      m.family !== 0 || ['E1', 'E4', 'E2', 'E7', 'N700S', '0', '100', '300', '700'].includes(m.code);
+      m.family !== 0 || ['E1', 'E4', 'E2', 'E7', 'N700S', '0', '100', '300', '700', '800'].includes(m.code);
     const deck = (m, i) => m.code === '100' && i >= 6 && i <= 9;
-    const aftOnly = (m, i) => (m.code === 'E2' && i === 8) || (m.code === 'E7' && i === 10) || deck(m, i);
+    const aftOnly = (m, i) =>
+      (m.code === 'E2' && i === 8) ||
+      (m.code === 'E7' && i === 10) ||
+      (m.code === '800' && (i === 0 || i === 5)) ||
+      deck(m, i);
     const foreOnly = (m, i) => m.code === '0' && (i === 6 || i === 7);
     const powerAxis = (m) => (['103', '201', 'KiHa40', 'DD51'].includes(m.code) ? 1 : 8);
     const brakeAxis = (m) => (m.family === 0 ? 4 : ['103', '201', '205', 'KiHa40'].includes(m.code) ? 1 : 8);
@@ -191,6 +195,7 @@ export async function rideSpeeds(page, engine) {
       const testSet = m.code === 'E956' || m.code === '923';
       const yamabiko = m.code === 'E2';
       const kagayaki = m.code === 'E7';
+      const tsubame = m.code === '800';
       const n1 = m.code === '0';
       const hikari = m.code === '100';
       const yamanote = m.code === 'E235';
@@ -199,6 +204,7 @@ export async function rideSpeeds(page, engine) {
         (!testSet &&
           !yamabiko &&
           !kagayaki &&
+          !tsubame &&
           !hikari &&
           !n1 &&
           new Set(cars).size > (yamanote ? 6 : shonan ? 9 : 4)) ||
@@ -303,6 +309,20 @@ export async function rideSpeeds(page, engine) {
           new Set(panes).size !== 4
         )
           throw Error('N1 lost a shared coach, first-class entrance or buffet');
+      } else if (tsubame) {
+        const turning = core.turnSeats(0.5);
+        if (
+          cars.some((c, i) => !c.swivel?.length || c.chairs || !!c.aftOnly !== aftOnly(m, i)) ||
+          cars.map((c) => c.rows).join(',') !== '12,20,18,18,17,14' ||
+          cars.map((c) => c.seats.length / 4).join(',') !== '46,80,72,72,66,56' ||
+          cars[1].pantograph === cars[4].pantograph ||
+          Math.abs(cars[0].singleDoors[0] + 23.52) > 0.001 ||
+          Math.abs(cars[5].singleDoors[0] + 1.48) > 0.001 ||
+          turning.length !== 32 ||
+          turning[0] !== -1 ||
+          turning[16] !== 1
+        )
+          throw Error('Lost rotating seats, doors or staggered pantographs on U001');
       } else if (kagayaki) {
         const windows = middle.map((c) => c.windows);
         if (
@@ -360,6 +380,7 @@ export async function rideSpeeds(page, engine) {
         E956: '3,7',
         923: '2,6',
         700: '5,12',
+        800: '2,5',
         N700S: '5,12',
         E233: '3,7,9',
         E235: '3,6,9',
@@ -411,7 +432,7 @@ export async function rideSpeeds(page, engine) {
       });
       const pieces = new Set(
         cars.flatMap((c) =>
-          [c.body, ...c.parts, c.pantograph, c.windows, ...(c.recliner ?? [])].filter(Boolean),
+          [c.body, ...c.parts, c.pantograph, c.windows, c.swivel, ...(c.recliner ?? [])].filter(Boolean),
         ),
       );
       const size = (parts, key) => parts.reduce((n, p) => n + p[key].length, 0);
@@ -771,12 +792,12 @@ export async function rideSpeeds(page, engine) {
       )
         throw Error('Showroom changed a parked ' + m.code);
       const hauled = (m.freight && m.code !== 'M250') || m.code === 'Stars' || m.family === 1;
-      const rearPanels = m.freight ? 0 : twinEntrances(m) ? 2 : 1;
+      const rearPanels = m.freight ? 0 : twinEntrances(m) && !aftOnly(m, cars.length - 1) ? 2 : 1;
       const handle = oneHandle.has(m.code);
       const handles = split(m) ? 2 : Number(handle);
       if (cars.at(-1).parts.length !== (hauled ? 4 : 5 + rearPanels + handles))
         throw Error('Unexpected equipment on the final wagon of ' + m.code);
-      if (yamanote || shonan) {
+      if (yamanote || shonan || tsubame) {
         for (const [i, car] of cars.entries()) {
           const count = car.seats.length / 4;
           if (!core.sit(i, count - 1) || core.sit(i, count))

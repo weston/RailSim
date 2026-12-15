@@ -74,7 +74,13 @@ PBR material(Surface id,const Spec& spec) {
         {"Bronze",0xd09c52,.71,.251},
         {"BoilerBlack",0x282a2d,.49,.283},
         {"Hearth",0xff5b0a,.09,.71,1,2.13},
-        {"FireDoor",0x9c9993,.51,.53}
+        {"FireDoor",0x9c9993,.51,.53},
+        {"MossFabric",0x405241,0,.89},
+        {"VioletFabric",0x3c405e,0,.89},
+        {"RedFabric",0x923024,0,.89},
+        {"CherryWood",0xb46236,.025,.48},
+        {"PersimmonWood",0x803622,.025,.44},
+        {"CamphorWood",0xbb7434,.025,.49}
     };
     static_assert(sizeof(table)/sizeof(PBR)==Count);
     PBR result=table[id];
@@ -131,6 +137,7 @@ PBR material(Surface id,const Spec& spec) {
         result.metal=.74;result.rough=.319;
     }
     if(id==Fabric)result.rgb=spec.type().seats;
+    if(id==Carpet && spec.tsubame())result.rgb=0xc7b48f;
     if(id==Fabric && yamanote(spec))result.rgb=0x65a936;
     if(kagayakiSet(spec)){
         if(id==Fabric)result.rgb=0x932c45;
@@ -176,6 +183,32 @@ void Model::triangle(Surface s,V a,V b,V c){
 }
 // Rigid subassemblies share their parent's material batches. Transform
 // normals in the same orthonormal basis without translating them.
+// Tangent patches on the six faces of a rounded rectangular cushion.
+// The radii can differ so a flat head pillow still has generous corners.
+void upholster(Model& m,Surface finish,V center,V half,V radius,bool fine){
+    const int steps=fine?2:1;
+    const int span=2*steps+1;
+    const V inner=half-radius;
+    const V axes[]={{1,0,0},{0,1,0},{0,0,1}};
+    const double a[]={inner.x,inner.y,inner.z},r[]={radius.x,radius.y,radius.z};
+    struct Point {V p,n;};
+    for(int j=0;j<3;++j)for(double sign:{-1.,1.}){
+        int u=(j+1)%3,v=(j+2)%3;
+        if(sign<0)std::swap(u,v);
+        auto sample=[&](int b,int c){
+            V offset=axes[j]*(sign*a[j])+axes[u]*(b<=steps?-a[u]:a[u])+axes[v]*(c<=steps?-a[v]:a[v]);
+            auto t=[&](int i){return (i-steps-int(i>steps))/double(steps);};
+            V n=(axes[j]*sign+axes[u]*t(b)+axes[v]*t(c)).unit();
+            return Point{center+offset+V{n.x*r[0],n.y*r[1],n.z*r[2]},
+                V{n.x/r[0],n.y/r[1],n.z/r[2]}.unit()};
+        };
+        for(int b=0;b<span;++b)for(int c=0;c<span;++c){
+            auto p=sample(b,c),q=sample(b+1,c),s=sample(b+1,c+1),w=sample(b,c+1);
+            m.smooth(finish,p.p,q.p,s.p,w.p,p.n,q.n,s.n,w.n);
+        }
+    }
+}
+
 void Model::mount(const Model& part,const Frame& axes){
     for(auto& lamp:part.lamps)
         lamps.push_back({axes.point(lamp.center),lamp.radius,axes.point(lamp.normal)-axes.origin});

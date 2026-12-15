@@ -79,7 +79,10 @@ void checkCabSightlines(){
                     Journey j;
                     j.train=s;j.onboard=true;j.yaw=0.;
                     j.foot={s.door(),side*.984,platform};
-                    for(int step=0;step<29;step++){
+                    // U001 boards at the gangway end. Walk from the
+                    // actual entrance and traverse the same cab doorway.
+                    const int steps=int(std::ceil((wall+.522-s.door())*60./2.85));
+                    for(int step=0;step<steps;step++){
                         j.tick(1./60.,{1});
                         if(std::abs(j.foot.x-wall)<.12)assert(std::abs(j.foot.y)<.30);
                     }

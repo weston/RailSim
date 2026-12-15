@@ -144,7 +144,9 @@ struct Spec {
         if(conventional() || classic() || series==Series::Bullet100)return 0.;
         return std::clamp((nose()-6.75)*.112,-.1,.574);
     }
-    double door()const{return -nose()-1.6;}
+    // U001 has a crew hatch behind the cab. Passengers board by the gangway.
+    bool tsubame()const{return series==Series::Bullet800 && cars==6;}
+    double door()const{return tsubame()?-length()+1.48:-nose()-1.6;}
     double cabRise()const{
         if(series==Series::MaxE1)return .467;
         if(loft())return .71;

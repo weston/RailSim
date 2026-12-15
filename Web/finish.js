@@ -273,7 +273,7 @@ export function rollingStock(renderer, scene) {
           outgoingLight*=fold*(.786+.89*close*dye);
           outgoingLight+=vec3(.029,.033,.049)*tuft*step(.63,seed)*close;
           `
-              : ''
+                : ''
           }
         `
             : paint) + '\n#include <opaque_fragment>',
@@ -284,17 +284,23 @@ export function rollingStock(renderer, scene) {
 
   function saloon(base, code, length) {
     const floor = base.name === 'Carpet';
+    const kyushu = code === '800' && floor;
     const grand = code === '100';
     const city = code === 'E235' || code === 'E233';
     const m = base.clone();
     const offset = code === 'N700S' ? 0.255 : 0;
+    if (kyushu) {
+      m.color.setHex(0xc7b48f);
+      m.roughness = 0.637;
+    }
     if (floor && offset) m.color.setHex(0x65605d);
     if (floor && city) {
       m.color.setHex(0x676c70);
       m.roughness = 0.41;
       m.metalness = 0.12;
     }
-    m.customProgramCacheKey = () => (floor ? 'aisle' : 'soffit') + (grand ? '/v9' : city ? '/loop' : '');
+    m.customProgramCacheKey = () =>
+      (floor ? 'aisle' : 'soffit') + (kyushu ? '/kyushu' : grand ? '/v9' : city ? '/loop' : '');
     m.onBeforeCompile = (shader) => {
       shader.uniforms.uAisle = { value: offset };
       shader.uniforms.uLength = { value: length };
@@ -322,6 +328,20 @@ export function rollingStock(renderer, scene) {
               : ''
           }
           outgoingLight=(outgoingLight+vec3(.049,.038,.025))*pool*(.26+.91*aisle+.063*fuzzy);
+          ${
+            kyushu
+              ? `
+          // Narrow strips of dark flooring under the seat frames.
+          vec2 tile=vLocal.xy*19.4;
+          vec2 grout=abs(fract(tile)-.5),texel=max(fwidth(tile),vec2(.001));
+          vec2 joint=1.-smoothstep(vec2(.008),texel+.021,grout);
+          vec2 grid=joint*(1.-smoothstep(.1,.49,texel));
+          float line=max(grid.x,grid.y);
+          float edge=smoothstep(.482,.503,d);
+          outgoingLight*=mix(vec3(1.14,1.02,.863),vec3(.217,.142,.121),edge)*(1.-.411*line);
+          `
+              : ''
+          }
           ${
             grand
               ? `

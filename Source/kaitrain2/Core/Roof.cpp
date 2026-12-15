@@ -396,6 +396,14 @@ void roofEquipment(Model& m,const Spec& s,Car role,double h,bool collector,Model
     if(!s.conventional() && !linearSpeedometer(s)){
         Model rig;
         expressCollector(rig,s,h);
+        if(s.tsubame() && coach){
+            // Place the heads over the inner bogies of the two 826s.
+            const bool ahead=car==4;
+            const double d=ahead?-1.:1.;
+            const double center=ahead?-3.68:-length+3.68;
+            arm.mount(rig,{{center+12.879*d,0,0},{d,0,0},{0,d,0},{0,0,1}});
+            return;
+        }
         const double dx=!coach?17.042-length:0.;
         arm.mount(rig,{{dx,0,0}});
         return;

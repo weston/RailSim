@@ -13,7 +13,8 @@ enum Surface {
     Enamel, BeamShadow, Cable, Pier, Catwalk, Highway, Beacon, DeckLamp,
     Resin, WebSteel, Cladding, Skylight, PlantGlass, PlantLight, Crane, Robot, Walkway,
     ShopSign, BayMark, Snow, Rime, Ice, River, Reed, DriftShade, Girder, Carmine,
-    CabTurquoise, CabGreen, CabSlate, CabBlue, CabMist, Copper, Bronze, BoilerBlack, Hearth, FireDoor, Count
+    CabTurquoise, CabGreen, CabSlate, CabBlue, CabMist, Copper, Bronze, BoilerBlack, Hearth, FireDoor,
+    MossFabric, VioletFabric, RedFabric, CherryWood, PersimmonWood, CamphorWood, Count
 };
 struct PBR { const char* name; unsigned rgb; float metal,rough,alpha=1,glow=0; const char* map=""; };
 PBR material(Surface id,const Spec& spec);
@@ -40,6 +41,7 @@ struct Model {
     void mount(const Model& part,const Frame& axes);
     size_t triangles()const;
 };
+void upholster(Model&,Surface finish,V center,V half,V radius,bool fine=true);
 enum class Car { Lead, Coach, Tail };
 // Indexed in assembly order. Single controls are combined handles or a
 // steam regulator. Two-control cabs have power first and brake second.

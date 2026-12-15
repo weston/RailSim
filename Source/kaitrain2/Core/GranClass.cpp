@@ -4,34 +4,10 @@
 
 namespace rail {
 namespace {
-// Tangent patches on the six faces of a rounded rectangular cushion.
-// The radii can differ so a flat head pillow still has generous corners.
-void cushion(Model& m,Surface finish,V center,V half,V radius){
-    const V inner=half-radius;
-    const V axes[]={{1,0,0},{0,1,0},{0,0,1}};
-    const double a[]={inner.x,inner.y,inner.z},r[]={radius.x,radius.y,radius.z};
-    struct Point {V p,n;};
-    for(int j=0;j<3;++j)for(double sign:{-1.,1.}){
-        int u=(j+1)%3,v=(j+2)%3;
-        if(sign<0)std::swap(u,v);
-        auto sample=[&](int b,int c){
-            V offset=axes[j]*(sign*a[j])+axes[u]*(b<3?-a[u]:a[u])+axes[v]*(c<3?-a[v]:a[v]);
-            auto t=[](int i){return i<3?(i-2)*.5:(i-3)*.5;};
-            V n=(axes[j]*sign+axes[u]*t(b)+axes[v]*t(c)).unit();
-            return Point{center+offset+V{n.x*r[0],n.y*r[1],n.z*r[2]},
-                V{n.x/r[0],n.y/r[1],n.z/r[2]}.unit()};
-        };
-        for(int b=0;b<5;++b)for(int c=0;c<5;++c){
-            auto p=sample(b,c),q=sample(b+1,c),s=sample(b+1,c+1),w=sample(b,c+1);
-            m.smooth(finish,p.p,q.p,s.p,w.p,p.n,q.n,s.n,w.n);
-        }
-    }
-}
-
 void seatBack(Model& m){
-    cushion(m,Plaster,{.013,0,.395},{.071,.266,.401},{.052,.091,.091});
+    upholster(m,Plaster,{.013,0,.395},{.071,.266,.401},{.052,.091,.091});
     for(double k:{-1.,1.}){
-        cushion(m,Plaster,{.069,k*.216,.38},{.057,.054,.361},{.039,.043,.09});
+        upholster(m,Plaster,{.069,k*.216,.38},{.057,.054,.361},{.039,.043,.09});
         m.tube(Linen,{.128,k*.212,.127},{.128,k*.212,.621},.004,6);
     }
     // Diamond stitching pinches the leather between individual tufts.
@@ -57,21 +33,21 @@ void seatBack(Model& m){
         V gap{0,-d*.0011,.0011};
         m.quad(Oak,a-gap,b-gap,b+gap,a+gap);
     }
-    cushion(m,Linen,{.126,0,.621},{.069,.211,.129},{.064,.089,.093});
+    upholster(m,Linen,{.126,0,.621},{.069,.211,.129},{.064,.089,.093});
 }
 
 void shell(Model& m){
-    cushion(m,Rubber,{-.084,0,-.462},{.329,.328,.058},{.052,.039,.027});
+    upholster(m,Rubber,{-.084,0,-.462},{.329,.328,.058},{.052,.039,.027});
     m.box(Console,{-.172,0,-.291},{.437,.53,.321});
     m.box(Iron,{.019,0,-.143},{.361,.528,.071});
-    cushion(m,Timber,{-.608,0,.203},{.026,.328,.614},{.016,.078,.11});
+    upholster(m,Timber,{-.608,0,.203},{.026,.328,.614},{.016,.078,.11});
     for(double k:{-1.,1.}){
-        cushion(m,Console,{-.172,k*.316,-.167},{.453,.048,.306},{.07,.029,.092});
+        upholster(m,Console,{-.172,k*.316,-.167},{.453,.048,.306},{.07,.029,.092});
         m.box(Light,{.21,k*.273,-.477},{.029,.097,.012});
         m.box(Silver,{.219,k*.315,.128},{.119,.098,.021});
         m.tube(Iron,{.22,k*.314,.137},{.22,k*.314,.142},.039,16);
         m.tube(Rubber,{.22,k*.314,.14},{.22,k*.314,.144},.032,16);
-        cushion(m,Plaster,{-.131,k*.318,.157},{.279,.046,.031},{.051,.02,.023});
+        upholster(m,Plaster,{-.131,k*.318,.157},{.279,.046,.031},{.051,.02,.023});
         // Fixed side cheeks, with a curved leading edge inside the shell.
         constexpr V edge[]={{.089,0,.126},{-.032,0,.199},{-.127,0,.315},
             {-.225,0,.617},{-.29,0,.735},{-.354,0,.791},{-.463,0,.815},{-.591,0,.815}};
@@ -104,9 +80,9 @@ void shell(Model& m){
 Recliner buildRecliner(){
     Recliner pieces;
     shell(pieces[0]);
-    cushion(pieces[1],Plaster,{0,0,-.063},{.237,.275,.063},{.051,.037,.042});
+    upholster(pieces[1],Plaster,{0,0,-.063},{.237,.275,.063},{.051,.037,.042});
     seatBack(pieces[2]);
-    cushion(pieces[3],Plaster,{0,0,-.174},{.055,.254,.174},{.049,.043,.039});
+    upholster(pieces[3],Plaster,{0,0,-.174},{.055,.254,.174},{.049,.043,.039});
     return pieces;
 }
 
