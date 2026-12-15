@@ -14,6 +14,7 @@ import { hanging } from './wayside-monorail.js';
 import { yard, crane, ship, gantry, towpath } from './wayside-port.js';
 import { vineyard, greenhouse, winery, rockNet } from './wayside-country.js';
 import { ohikage } from './wayside-ohikage.js';
+import { kayanuma } from './wayside-kayanuma.js';
 import { tancho, flight } from './wayside-cranes.js';
 import { seto, tama } from './wayside-bridges.js';
 import { islet, iwakuro, yoshima, nabeshima } from './wayside-shiwaku.js';
@@ -87,6 +88,7 @@ export const sights = {
   ferry: (p, s, side) => ship(p.water(s, side * 62, 0.52)),
   coaster: (p, s, side) => ship(p.water(s, side * 72, -0.36), false),
   tancho,
+  kayanuma,
   flock: flight,
 };
 

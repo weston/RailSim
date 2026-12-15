@@ -56,9 +56,61 @@ export function terminalPlatform(meshes, surfaces, road, fromEnd, reach, label) 
   }
 }
 
+// The short Senmo platform is lower than the two-track through
+// stations. Read the strip of asphalt and its kerb in the native mesh,
+// including any joint between cells. From Shibecha it must be on the left.
+function marshPlatform(run, surfaces, label) {
+  const length = run.km * 1000;
+  const centre = run.marshHalt;
+  assert.equal(centre, length * 65 / 100);
+  assert.equal(centre % 8, 0);
+  assert.equal(run.scenery.sights.find(({ kind }) => kind === 'kayanuma').at, centre);
+  const here = run.reverse ? length - centre : centre;
+  const sign = run.reverse ? 1 : -1;
+  let level, panels = 0, samples = 0;
+  return {
+    covers(chunk) {
+      return Math.abs(chunk * 160 + 80 - here) < 116;
+    },
+    inspect(meshes, chunk, road) {
+      if (!this.covers(chunk)) return;
+      const vertices = (name) => meshes.find(({ id }) => surfaces[id].name === name).vertices;
+      const edge = vertices('Concrete');
+      const paved = vertices('Asphalt');
+      level ??= road[3];
+      for (let k = 0; k < paved.length; k += 32) {
+        if (Math.abs(paved[k + 2] - level - 0.68) > 0.0002) continue;
+        panels++;
+        for (let i = k; i < k + 32; i += 8)
+          assert.ok(Math.abs(paved[i + 2] - level - 0.68) < 0.0002, label + ' low platform grade');
+      }
+      for (let i = 0; i <= 20; i++) {
+        if (Math.abs(chunk * 160 + i * 8 - here) >= 36) continue;
+        const j = 1 + i * 6;
+        assert.ok(Math.abs(road[j + 2] - level) < 0.0001, label + ' platform rail grade');
+        for (const [v, y] of [[edge, 2.06], [paved, 2.43], [paved, 4.19]]) {
+          const x = road[j] + sign * y * road[j + 3];
+          const side = road[j + 1] + sign * y * road[j + 4];
+          let found = false;
+          for (let k = 0; k < v.length; k += 8)
+            if (Math.hypot(v[k] - x, v[k + 1] - side, v[k + 2] - level - 0.68) < 0.0002) found = true;
+          assert.ok(found, label + ' missing Kayanuma platform at ' + y + ' m in cell ' + chunk);
+        }
+        if (i < 20) samples++;
+      }
+    },
+    finish() {
+      assert.equal(samples, 9);
+      assert.equal(panels * 4, 72, label + ' platform length');
+    },
+  };
+}
+
 // Read the platform's yellow strip from the shipped mesh rather than
 // assuming that the labels in the survey produced a usable platform.
 export function throughPlatform(run, surfaces, label) {
+  if (run.edge === 50) return marshPlatform(run, surfaces, label);
+  assert.equal(run.marshHalt, undefined);
   const site = run.through;
   const length = run.km * 1000;
   const active = [34, 38, 39, 48].includes(run.edge);

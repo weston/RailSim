@@ -192,6 +192,11 @@ void banks(Model& m,const Corridor& line,double start,bool town){
 void marsh(Model& m,const Corridor& line,double start,int side,bool town){
     const double nearBank=line.riverStart,farBank=nearBank+192.;
     const bool shortRide=!line.course.empty();
+    // Keep a snowy verge behind the waiting room and a feeding meadow
+    // opposite it. Taper back into the two wandering channels.
+    auto clearing=[&](double d){
+        return line.marshHalt?std::clamp((86.-std::abs(d-line.marshHalt))/38.,0.,1.):0.;
+    };
     const double pad=side>0&&line.tracks>1?12.:0.;
     const int bank=line.returning?-side:side;
     const Frame first=track(start,&line),last=track(start+4,&line);
@@ -211,7 +216,11 @@ void marsh(Model& m,const Corridor& line,double start,int side,bool town){
         const double bank=std::clamp(std::min(std::abs(d-nearBank),std::abs(d-farBank))/18.,0.,1.);
         const double t=line.chainage(d)-segment*160.;
         const double seam=std::clamp(std::min(seamStart?t:160.,seamEnd?160.-t:160.)/16.,0.,1.);
-        const double h=-.83+(z+.83+(town?0.:ripple))*seam;
+        double h=-.83+(z+.83+(town?0.:ripple))*seam;
+        if(line.marshHalt && y>=5 && y<=24){
+            const double flat=std::clamp(std::min((y-5.)/3.,(24.-y)/5.),0.,1.);
+            h+=(-1.27-h)*flat*clearing(d);
+        }
         return axis.origin+f*((y+pad)*side)+V{0,0,-.78+(h+.78)*bank};
     };
     auto fill=[&](Surface mat,Edge left,Edge right,Edge u,Edge v){
@@ -261,6 +270,7 @@ void marsh(Model& m,const Corridor& line,double start,int side,bool town){
         const double w=(shortRide?(bank>0?19.:42.):bank==1?44.:13.)*
             (1.03+.39*std::sin(x*.0014)+.39*std::cos(x*.0085));
         double inner=std::max(shortRide?11.:19.,y+(.5-channel)*12.);
+        inner=std::max(inner,11.+13.*clearing(x));
         double outer=inner+10+w;
         double low=-1.47-channel*.59;
         const double end=shortRide?remaining(x):72.;
@@ -287,6 +297,58 @@ void marsh(Model& m,const Corridor& line,double start,int side,bool town){
     for(int i=0;i<12;i++){
         const auto mat=water&&i==4?River:rim&&i>=3&&i<=5?Ice:Snow;
         fill(mat,f[i],l[i],f[i+1],l[i+1]);
+    }
+}
+
+// Kayanuma has just one short, low platform. Use the same frames as
+// the snowbanks so the kerb follows the bend even across a cell seam.
+// Offsets point right when headed up the marsh from Kushiro.
+void halt(Model& m,const Corridor& line,double start,double offset){
+    const int sign=line.returning?-1:1;
+    const Frame a=track(start+(line.returning?4:0),&line);
+    const Frame b=track(start+(line.returning?0:4),&line);
+    auto p=[&](const Frame& f,double y,double z){return f.point({0,-sign*y,z});};
+    auto strip=[&](Surface material,double y,double z,double end,double h){
+        m.quad(material,p(a,y,z),p(b,y,z),p(b,end,h),p(a,end,h));
+    };
+    strip(Concrete,2.06,.68,2.06,.51);
+    strip(Girder,2.06,.51,2.15,.49);
+    strip(Concrete,2.15,.49,2.15,-1.36);
+    strip(Concrete,2.43,.68,2.06,.68);
+    strip(Asphalt,4.19,.68,2.43,.68);
+    strip(Rime,5.94,.73,4.19,.68);
+    strip(Snow,6.71,.88,5.94,.73);
+    strip(Snow,9.15,-1.61,6.71,.88);
+    if(offset==-34||offset==34){
+        const Frame& f=offset<0?a:b;
+        auto end=[&](double y,double z,double far,double h){
+            const V l=p(f,y,z),r=p(f,far,h),u=p(f,far,-1.61),v=p(f,y,-1.61);
+            if(offset<0)m.quad(Concrete,l,v,u,r);
+            else m.quad(Concrete,l,r,u,v);
+        };
+        end(2.06,.68,4.19,.68);
+        end(4.19,.68,6.71,.88);
+        // Timber steps descend into the windrow. Keep the fence inset
+        // from the rail and the walking surface clear between uprights.
+        const int outward=offset<0?-sign:sign;
+        auto step=[&](double x,double y,double z){return f.point({outward*x,-sign*y,z});};
+        for(int i=0;i<9;i++){
+            const double x=.18+.36*i,z=.68-.18*(i+1);
+            m.beam(Concrete,step(x,2.54,(z-1.18)/2),step(x,4.35,(z-1.18)/2),.36,z+1.1);
+            m.beam(Timber,step(x,2.5,z-.04),step(x,4.39,z-.04),.37,.08);
+            m.beam(Rime,step(x,4.08,z+.014),step(x,4.38,z+.014),.37,.034);
+        }
+        for(double y:{2.59,4.32}){
+            for(double x:{0.,1.44,2.88})
+                m.beam(Girder,step(x,y,.42-x*.5),step(x,y,1.58-x*.5),.064,.064);
+            m.beam(Girder,step(0,y,1.58),step(3.,y,.08),.077,.074);
+            m.beam(Rime,step(0,y,1.63),step(3.,y,.13),.078,.034);
+        }
+        // A sloping drift buries the far corner of the retaining wall.
+        const V left=step(0,4.19,.73),right=step(0,6.71,.88);
+        const V toe=step(2.66,4.34,-1.17),rim=step(3.74,7.32,-1.53);
+        if(offset<0)m.quad(Snow,left,toe,rim,right);
+        else m.quad(Snow,left,right,rim,toe);
     }
 }
 
@@ -324,9 +386,11 @@ void buildWetland(Model& m,const Corridor& line,int segment){
             continue;
         }
         banks(m,line,start,town);
+        const double offset=line.marshHalt?line.chainage(start+2.)-line.marshHalt:100.;
+        if(std::abs(offset)<36.)halt(m,line,start,offset);
         for(int side:{-1,1}){
             marsh(m,line,start,side,town);
-            if(!town)fence(m,line,start,side);
+            if(!town&&std::abs(offset)>60.)fence(m,line,start,side);
         }
     }
 }

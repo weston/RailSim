@@ -452,6 +452,9 @@ export function shortProfile(route, km, reverse, platform = 110, mapped) {
     scenicFraction: plan.focus,
     scenicBearing: plan.bearing,
     scenery: { sections, sights, meet, crossing, peak: plan.peak },
+    // Kayanuma is on an eight-metre boundary at 65% of every ticket.
+    // Native snowbanks and the log shelter share this position from A.
+    marshHalt: sights.find((site) => site.kind === 'kayanuma')?.at,
     riverStart: Math.round((length * 0.5 - 96) / 4) * 4,
   };
 }

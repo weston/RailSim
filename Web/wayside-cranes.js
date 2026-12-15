@@ -7,24 +7,98 @@ function head(f, x, z) {
   f.oval(x, 0, z + 0.078, 0.113, 0.104, 0.071, 0xcf2420);
   f.beam(x + 0.053, 0, z, x + 0.4, 0, z - 0.028, 0.063, 0x80735a, 0.059);
 }
-function crane(f, i) {
-  f.oval(0, 0, 0.93, 0.54, 0.284, 0.31, white);
-  f.oval(-0.29, 0, 0.86, 0.31, 0.29, 0.26, black);
-  f.oval(0.04, 0, 0.966, 0.47, 0.295, 0.277, white);
+
+// A dark throat, a white stripe behind the eye, and black secondary
+// feathers showing below the folded wing. The feeding birds bend the
+// neck twice to reach the ground without moving their feet.
+function crane(f, pose) {
+  f.oval(-0.39, 0, 0.83, 0.31, 0.246, 0.21, black);
+  f.oval(0.02, 0, 0.94, 0.55, 0.284, 0.302, white);
+  f.oval(-0.13, 0, 1.01, 0.455, 0.299, 0.252, white);
   for (const side of [-1, 1]) {
-    f.beam(side * 0.113, 0, 0.84, side * 0.09, side * 0.065, 0.35, 0.049, black);
-    f.beam(side * 0.09, side * 0.065, 0.35, side * 0.14, side * 0.095, -0.1, 0.036, black);
+    f.beam(side * 0.091, 0, 0.84, side * 0.09, side * 0.065, 0.35, 0.049, black);
+    f.beam(side * 0.09, side * 0.065, 0.35, side * 0.14, side * 0.095, -0.08, 0.036, black);
   }
-  const z = i ? 1.53 : 1.86;
-  f.beam(0.32, 0, 0.97, 0.169, 0, 1.36, 0.17, black);
-  f.beam(0.169, 0, 1.35, 0.386, 0, z, 0.124, black);
-  head(f, 0.43, z);
+  const feeding = pose === 2;
+  const x = feeding ? 0.871 : pose ? 0.68 : 0.49;
+  const z = feeding ? 0.272 : pose ? 1.51 : 1.81;
+  if (feeding) {
+    f.beam(0.34, 0, 0.96, 0.57, 0, 0.81, 0.21, white);
+    f.beam(0.54, 0, 0.84, 0.76, 0, 0.69, 0.154, black);
+    f.beam(0.737, 0, 0.71, 0.69, 0, 0.34, 0.118, black);
+    f.beam(0.664, 0, 0.37, x, 0, z, 0.113, black);
+  } else {
+    f.beam(0.28, 0, 0.97, 0.49, 0, 1.21, 0.184, white);
+    f.beam(0.47, 0, 1.18, x - 0.21, 0, z - 0.18, 0.14, black);
+    f.beam(x - 0.21, 0, z - 0.23, x - 0.057, 0, z, 0.108, black);
+    f.beam(x - 0.254, 0, z - 0.172, x - 0.133, 0, z, 0.091, white, 0.048);
+  }
+  f.oval(x, 0, z, 0.158, 0.112, 0.112, black);
+  f.oval(x - 0.074, 0, z + 0.04, 0.107, 0.114, 0.063, white);
+  f.oval(x + 0.017, 0, z + 0.091, 0.09, 0.085, 0.049, 0xd02618);
+  f.beam(x + 0.068, 0, z, x + (feeding ? 0.277 : 0.417), 0, z - (feeding ? 0.276 : 0.06), 0.048, 0x78653d, 0.051);
 }
+
 export function tancho(p, s, side) {
   for (let i = 0; i < 4; i++) {
     const f = p.at(s + i * 2.15, side * (6.46 + (i % 2) * 2.26), -1.3, i * 0.633 + 0.43);
     crane(f, i % 2);
   }
+}
+
+// Opposite the platform at Kayanuma. Leave space between families.
+// Two birds face one another, opening their wings over the still snow.
+// All four wings share the flock's geometry and a single draw call.
+export function feedingGround(p, s) {
+  for (const [along, across, angle, pose] of [
+    [-37, 8.8, 1.2, 0],
+    [-34, 10.7, -0.9, 2],
+    [-32, 9.3, -2.4, 1],
+    [-21, 14.3, 0.4, 1],
+    [-18, 13.7, 2.7, 2],
+    [-12, 8.5, 1.8, 0],
+    [-9, 10.3, -2.1, 2],
+    [8, 10.9, -1.6, 1],
+    [11, 8.6, 2.2, 2],
+    [16, 14.3, -0.8, 0],
+    [29, 12.1, 1.6, 1],
+    [32, 10.3, -1.1, 2],
+    [35, 8.4, 2.7, 0],
+  ])
+    crane(p.at(s + along, across, -1.27, angle), pose);
+
+  const pair = p.at(s, 9.1, -1.27, 0.24);
+  for (const side of [-1, 1])
+    crane(pair.offset(1.56 * side, 0, 0, side < 0 ? 0 : Math.PI), 0);
+  const joint = new T.Matrix4(),
+    roll = new T.Matrix4();
+  let wings;
+  p.moving(
+    pair,
+    (f) => {
+      for (const side of [-1, 1])
+        for (const hand of [-1, 1]) f.solid('wing', 1.56 * side, hand * 0.09, 1.04, 1, 1, 1, white);
+    },
+    (node, time) => {
+      if (!wings) {
+        wings = node.getObjectByName('wing');
+        wings.instanceMatrix.setUsage(T.DynamicDrawUsage);
+        wings.boundingSphere = new T.Sphere(new T.Vector3(0, 0, 1), 3.3);
+      }
+      let i = 0;
+      for (const side of [-1, 1]) {
+        const beat = time * 2.8 + side * 0.72;
+        const angle = 0.55 + 0.66 * Math.sin(beat) + 0.11 * Math.sin(beat * 2);
+        for (const hand of [-1, 1]) {
+          joint.makeRotationZ(side < 0 ? 0 : Math.PI);
+          joint.multiply(roll.makeRotationX(hand < 0 ? Math.PI - angle : angle));
+          joint.setPosition(1.56 * side, -hand * side * 0.09, 1.04);
+          wings.setMatrixAt(i++, joint);
+        }
+      }
+      wings.instanceMatrix.needsUpdate = true;
+    },
+  );
 }
 
 // The wings share one geometry and one instanced draw across the flock.

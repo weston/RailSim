@@ -62,6 +62,6 @@ export const journeys = {
     focus: .47, single:true, unwired:[0,100],
     bends: [[18,11,0],[31,-9,0],[43,0,0],[56,0,0],[69,14,0],[85,-10,0]],
     places: [[0,'town'],[13,'marsh'],[89,'hamlet']],
-    sights: [[24,'tancho',-1],[40,'flock'],[61,'tancho',1],[72,'flock'],[82,'tancho',-1]],
+    sights: [[24,'tancho',-1],[40,'flock'],[61,'tancho',1],[65,'kayanuma',-1],[72,'flock'],[82,'tancho',-1]],
   },
 };

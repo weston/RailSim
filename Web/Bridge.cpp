@@ -1535,7 +1535,15 @@ bool useRoute(val args){
                begin%8||end%8||roof<int(Canopy::Castle)||roof>int(Canopy::Temporary))return false;
             corridor.through=ThroughStation{begin,end,Canopy(roof)};
         }
-        if(corridor.wetland)corridor.riverStart=args["riverStart"].as<double>();
+        if(corridor.wetland){
+            corridor.riverStart=args["riverStart"].as<double>();
+            if(!args["marshHalt"].isUndefined()){
+                const int centre=args["marshHalt"].as<int>();
+                if(corridor.tracks!=1||centre%8||centre<corridor.riverStart+256||
+                   centre>corridor.distance-160)return false;
+                corridor.marshHalt=centre;
+            }
+        }
         if(args["origin"].isString()&&args["destination"].isString())
             corridor.halls={stationHall(args["origin"].as<std::string>()),
                             stationHall(args["destination"].as<std::string>())};

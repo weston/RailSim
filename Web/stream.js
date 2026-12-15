@@ -139,7 +139,9 @@ export function streaming(core, root, model, base, scene, sun, faces, canopy, fl
     if (!shift.factory || id >= 2) city.add(group, shift, id, compact);
     woods.add(group, shift, id, compact);
     if (shift.wetland) {
-      marsh.add(group, id, compact, shift.short);
+      const halt = shift.marshHalt;
+      const station = shift.reverse && halt ? shift.km * 1000 - halt : halt;
+      marsh.add(group, id, compact, shift.short, station);
       for (const mesh of group.children)
         if (['Girder', 'Iron', 'Snow', 'Concrete', 'Rime', 'Ice'].includes(mesh.material?.name))
           mesh.layers.enable(reflected);

@@ -74,6 +74,7 @@ public:
     bool provingGround=false;
     bool wetland=false;
     double riverStart=1200;
+    int marshHalt=0;
     int seed=0,departure=0,arrival=0,tracks=1;
     std::array<Hall,2> halls{};
     std::array<int,2> industry{};
