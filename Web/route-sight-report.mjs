@@ -6,6 +6,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import start from '../BuildLocal/Web/core.mjs';
 import { distanceOf, firstTrain } from './rides.js';
 import { moments } from './route-sights.mjs';
+import { viewpoint } from './route-viewpoints.mjs';
 import { routes } from './routes.js';
 
 const {
@@ -18,6 +19,39 @@ assert.equal(new Set(trains).size, trains.length, 'Duplicate train in guide');
 const core = await start({ wasmBinary: await readFile('BuildLocal/Web/core.wasm') });
 const { models } = core.catalogue();
 const subjects = {
+  N700S: 'N700S on the opposite track',
+  E233: 'E233 crossing the Tama River',
+  E5: 'E5 beside the Omiya works',
+  KiHa40: 'KiHa 40 beside the pond',
+  EF210: 'Freight train along the Yodo',
+  700: '700 series over Lake Hamana',
+  gantry: 'Cranes over the freight yard',
+  ohikage: 'Old railway at the Ohikage tunnel',
+  vineyard: 'Grapevines below Katsunuma',
+  apron: 'Waiting aircraft and loading carts at Narita',
+  dairy: 'Cattle on the Nasu plateau',
+  carpStreamers: 'Carp streamers over the river',
+  redArch: 'Red arch between the maples',
+  sannai: 'Six-post tower by the apple orchards',
+  fishMarket: 'Fishing market at the harbour',
+  pineRock: 'Pines on the rocks at Onuma',
+  farmPond: 'Farm pond on the Sarobetsu plain',
+  horses: 'Horses grazing on the eastern plain',
+  tulipTower: 'Three tulips above the park at Tonami',
+  shirahige: 'Shirahige Shrine on the lakeshore',
+  hasagake: 'Drying racks on the Obasute terraces',
+  lakeCruise: 'Twin-hulled sightseeing boat on Lake Hamana',
+  granite: 'White rocks in the Yamato River gorge',
+  mikanRail: 'Orange crates on a hillside monorail',
+  containerCrane: 'Container crane on the quay',
+  whiteHeron: 'White keep at Himeji',
+  coal: 'Coal bunkers by the steelworks',
+  waterwheels: 'Three waterwheels in the paddies',
+  kagoPalms: 'Palm trees on the way to Kagoshima',
+  iwakuro: 'Iwakuro village below Seto Ohashi',
+  tadotsu: 'Sidings beside the Tadotsu workshops',
+  conveyor: 'Quarry conveyor on the Hakubi Line',
+  windTurbines: 'Wind turbines along the coast',
   toji: 'Five-storey pagoda at Toji',
   cosmo: 'Ferris wheel on the waterfront',
   d51: 'Steam engine on display at Omiya',
@@ -105,16 +139,14 @@ for (const train of trains) {
       return data;
     }),
   );
-  for (const [id, out, a, b, back = out] of moments) {
+  for (const [id] of moments) {
     const metres = Math.max(longer, Math.round(distanceOf(id) * 1000));
     const route = routes[id];
     for (const reverse of [false, true]) {
-      const key = reverse ? back : out;
+      const { keys: key, percent } = viewpoint(train, id, reverse, longer);
       assert.ok(subjects[key], key);
       const stops = reverse ? [route.b, route.a] : [route.a, route.b];
       const matches = runs.map((run) => run.find((p) => p.id === id && p.reverse === reverse));
-      const { percent } = matches[0];
-      if (!longer) assert.equal(percent, reverse ? b : a);
       for (const p of matches) {
         assert.equal(p.train, train);
         assert.equal(p.keys, key);

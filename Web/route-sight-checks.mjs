@@ -6,44 +6,8 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { trainMetres, withGame } from './route-browser.mjs';
 import { routes } from './routes.js';
 import { distanceOf, firstTrain } from './rides.js';
-import { shortProfile } from './route-profile.js';
+import { viewpoint } from './route-viewpoints.mjs';
 import { moments } from './route-sights.mjs';
-
-// A train that covers more ground on a short ticket sees each
-// landmark from a different percentage. Keep the physical viewing
-// distance to the next matching site. Sections retain their progress.
-// Some long approaches frame a better view closer to the landmark.
-function checkpoint(id, keys, reverse, original, length) {
-  const starter = Math.round(distanceOf(id) * 1000);
-  if (length <= starter) return original;
-  const { scenery, profile } = shortProfile(routes[id], length / 1000, reverse);
-  if (keys === scenery.meet?.code && scenery.meet.waiting) return (100 * (scenery.meet.at - 126)) / length;
-  if (keys === 'seikan') {
-    // The conduits begin at a whole-cell boundary inside the entrance.
-    return (100 * (160 * profile.findIndex((cell) => cell[2] === 2) - 26)) / length;
-  }
-  const ahead = scenery.sights
-    .filter(({ kind }) => keys.split(' ').includes(kind))
-    .map(({ at }) => (reverse ? length - at : at))
-    .filter((at) => at > (original * length) / 100);
-  if (!ahead.length) return original;
-  const site = Math.min(...ahead);
-  const standard = (site / length - original / 100) * starter;
-  const distances = {
-    cosmo: [238, 246],
-    appleBarn: [109, 109],
-    topiary: [112, 173],
-    switchback: [181, 53],
-    airportSpur: [132, 192],
-    cave: [179, 202],
-    // Catch the lower drop across the platform before the N700S
-    // windscreen pillar crosses it on the return through Shin-Kobe.
-    falls: [314, 240],
-    flock: [50, 50],
-  };
-  const distance = distances[keys]?.[Number(reverse)] ?? standard;
-  return (100 * (site - distance)) / length;
-}
 
 async function inspect({ train, id, reverse, percent, keys, capture }) {
   const { sights, stretches } = await import('./wayside.js');
@@ -72,7 +36,7 @@ async function inspect({ train, id, reverse, percent, keys, capture }) {
     repeat = render();
   if (capture) image = gl.canvas.toDataURL('image/jpeg', 0.93).split(',')[1];
   const service = state.shift.scenery.meet;
-  const waiting = service?.waiting && service.code === keys;
+  const meet = service?.code === keys;
   release();
   // Rebuild the same scene with just the named landmark beyond the
   // far plane. Let its builder consume the same random numbers, so the
@@ -80,6 +44,21 @@ async function inspect({ train, id, reverse, percent, keys, capture }) {
   // Count only the landmark itself. Keep such things as the baskets,
   // vegetation, approach deck at Maiko and workshops at Yahata.
   const parts = {
+    // Count the structures themselves and only the loaded carts on
+    // the orchard slope. Leave the clearing, banks and wake in place.
+    sannai: (_, paint) =>
+      [0x78503c, 0x9a7053, 0x543f33, 0x876047, 0xc39b6e, 0xd0ad83, 0xa48360].includes(paint),
+    tulipTower: (type, paint) => type === 'drum' || paint.isColor || paint === 0x5a933e || paint === 0x82b549,
+    lakeCruise: (_, paint) => paint !== 0xcfe6df,
+    ohikage: (type, paint) =>
+      type === 'arch' ||
+      [0x96573f, 0x552f28, 0x251e1d, 0x110f14, 0x784533, 0xb87556, 0xb57454, 0x713d30, 0x683f35, 0x854a34].includes(paint),
+    hasagake: (_, paint) => [0xe7a635, 0xf6cf69, 0xd6922f, 0xe8ba4a].includes(paint),
+    shirahige: (_, paint) => [0x523e3a, 0x2b3239, 0x9b6846, 0x533729, 0xc0956b, 0x694130].includes(paint),
+    dairy: (type) => type === 'oval',
+    horses: (_, paint) =>
+      [0x693728, 0x41291c, 0xb6683a, 0x3f2d20, 0x431f18, 0x2e241a, 0x241c1b, 0x221a15].includes(paint),
+    vineyard: (type) => type === 'vine' || type === 'bunch',
     dairySilos: (type, paint) => type === 'drum' || paint === 0xb52e24,
     twinLodges: (type) => type === 'bay',
     balloons: (type) => type === 'balloon' || type === 'patchwork',
@@ -95,7 +74,7 @@ async function inspect({ train, id, reverse, percent, keys, capture }) {
     blastFurnace: (type, paint) => (type === 'drum' || type === 'oval') && paint.isColor,
   };
   const restore = [];
-  for (const key of waiting ? [] : keys.split(' ')) {
+  for (const key of meet ? [] : keys.split(' ')) {
     const register = sights[key] ? sights : stretches;
     const build = register[key];
     if (!build) throw Error('Unknown landmark ' + key);
@@ -108,6 +87,8 @@ async function inspect({ train, id, reverse, percent, keys, capture }) {
       // moving landmark. Keep those and the support structures in view.
       if (
         [
+          'waterwheels',
+          'mikanRail',
           'cosmo',
           'airportSpur',
           'switchback',
@@ -125,7 +106,7 @@ async function inspect({ train, id, reverse, percent, keys, capture }) {
             node.position.x += 25000;
           });
       } else if (key === 'appleBarn') {
-        // Count the pickup, ladders and harvest boxes along the rows,
+        // Count the pickup, sorting shade, ladders and boxes along the rows,
         // keeping the larger and more distant packing shed in place.
         plot.at = (s, y, ...args) => {
           const frame = at(s, y, ...args);
@@ -153,7 +134,7 @@ async function inspect({ train, id, reverse, percent, keys, capture }) {
   }
   let empty;
   try {
-    await board(waiting);
+    await board(meet);
     empty = render();
   } finally {
     for (const undo of restore) undo();
@@ -212,11 +193,10 @@ await withGame(async (page, check, browser) => {
   const length = await trainMetres(page, TRAIN);
   const results = [],
     failures = [];
-  for (const [id, outbound, out, back, inbound = outbound] of moments) {
+  for (const [id] of moments) {
     if (ids && !ids.includes(id)) continue;
     for (const reverse of [false, true]) {
-      const keys = reverse ? inbound : outbound;
-      const percent = +checkpoint(id, keys, reverse, reverse ? back : out, length).toFixed(2);
+      const { keys, percent } = viewpoint(TRAIN, id, reverse, length);
       assert.ok(percent > 0 && percent < 100, 'Invalid position on ' + id);
       const spec = { id, keys, reverse, percent, train: TRAIN };
       const { image, ...result } = await page.evaluate(inspect, { ...spec, capture: !!OUT });
