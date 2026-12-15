@@ -19,6 +19,7 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 * **Door** opens the entrance. Tap again to close it. On the seven commuter and subway models, move to any car to see the double doors slide apart. The Ginza Line has three pairs on the platform side of each car. The other six have four.
 * Try **Door** on car 4 of the E4 Max. Look for the blue service cabinet, 1F and 2F plates and stairs on each side. You can inspect every car on the Shinkansen, KiHa 40, commuter and express trains and self-propelled sleepers. Steam engines, freight trains and Seven Stars show the locomotive entrance. The stairs are model details. Boarding in the company game is still at the first car.
 * On the N700S and 300 Series, try **Door** near the middle of the long train. Each of the 16 cars has an entrance at both ends. Drag the slider past a window row and try **Door** again to see the opposite entrance.
+* Compare the **700 Series** with **923 Doctor Yellow**. Look above the two pairs of lights for the set numbers **C37** and **T4**, then tap **Back**. The little outer lamps glow red. Watch the wiper in the rain from **Cab** on a ride.
 * **Wheels** runs and pauses the moving parts. On streamlined trains a cutaway shows the wheels behind the outer cover.
 * All 39 self-propelled passenger sets have car numbers and bilingual destination boards. Look for **横浜 / YOKOHAMA** on the outbound shuttle and **東京 / TOKYO** on the way back. On the 285 Sunrise, look above the steps between the two rows of windows. The service names and equipment codes are for the game. You can run any train on any line.
 * The viewer uses the same vehicle geometry and moving parts as a ride. It loads on demand, on a straight section of track with studio lighting, without loading a route or starting the train.
@@ -168,7 +169,7 @@ The six tabs now hold 51 trains, including the existing KiHa 40 in City & local.
 | ---: | --- | --- |
 | 13 | [100 Series](../Art/Fleet/100.jpg) | Blue mask, swept nose and double-deck middle cars |
 | 14 | [200 Series](../Art/Fleet/200.jpg) | Green belt, broad round cap and analog instruments |
-| 15 | [700 Series](../Art/Fleet/700.jpg) | Flattened bill and twin blue lines |
+| 15 | [700 Series](../Art/Fleet/700.jpg) | Broad bill, paired light pods, C37 on the glass and twin blue lines |
 | 16 | [800 Series Tsubame](../Art/Fleet/800.jpg) | White rounded hood, dark crown and red ribbons |
 | 17 | [E8 Tsubasa](../Art/Fleet/E8.jpg) | Long violet upper shell and orange sweep |
 | 18 | [E3 Tsubasa](../Art/Fleet/E3.jpg) | Shorter rise, curved white lower face |

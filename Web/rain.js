@@ -175,12 +175,13 @@ export function rainGlass(renderer) {
       uniforms.uClock.value = elapsed;
       uniforms.uCopy.value = needsCapture ? 1 : 0;
       uniforms.uSpeed.value = s.speed;
-      uniforms.uSweep.value = phase;
       uniforms.uNight.value = s.shift?.sky === 2 ? 1 : 0;
     },
     windows(car, interior, wiper, length) {
       wiper?.move(sweep);
       if (interior >= 0) {
+        // Reverse the cleared arc with the 700 family's right-parked blade.
+        uniforms.uSweep.value = phase + (wiper?.parkRight ? 0.5 : 0);
         uniforms.uWiper.value = interior === 0 && wiper ? length : 0;
         uniforms.uOffset.value = wiper?.offset || 0;
         uniforms.uTip.value = wiper?.upright ? wiper.tip : 0;

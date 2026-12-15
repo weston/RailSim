@@ -10,6 +10,9 @@ struct WiperSweep {
     bool pair;
     // Upright blades are measured from the centreline of the windscreen.
     double offset=0.;
+    // Seen from outside, the single arm on the 700 family rests on
+    // the right. Its motor and the pattern it clears are both reversed.
+    bool parkRight=false;
 };
 WiperSweep windscreen(const Spec&);
 void commuterFront(Model&,const Spec&,bool rear);
