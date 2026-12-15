@@ -43,6 +43,12 @@ Mapzen. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Adminis
 
 kaitrain2 quantizes the heights, groups sea samples and estimates structure types for gameplay. Mapzen and the source agencies have no role in those estimates.
 
+## E2 and E4
+
+The 10-car E2 uses the J70 number, pink band, upper lamp recess and divided windscreen from [this view of J70](https://commons.wikimedia.org/wiki/File:Series-E2-1000-J70.jpg). [JR East](https://www.jreast.co.jp/train/shinkan/e2.html) describes the 10-car sets and their 275 km/h service speed. The [J70 formation history](https://2nd-train.net/formations/data/id/7467/) includes its use on Yamabiko.
+
+The E4 uses the later livery in [this photograph of P20](https://commons.wikimedia.org/wiki/File:Series-E4-P20.jpg). [P17 in Tokyo](https://commons.wikimedia.org/wiki/File:Series_E4_P17_in_Tokyo_Station_02.jpg) and [E444-12 at Kumagaya](https://commons.wikimedia.org/wiki/File:E444-12_Kumagaya_20210918.JPG) show the raised shoulders, visor and lower access grilles. These photographs served as visual references. The models, markings and shop pictures are original to kaitrain2.
+
 ## 700 family
 
 The [700 Series design notes](https://jr-central.co.jp/news/release/_pdf/000020076.pdf) and [700 Series photographs](https://kanorail.com/TEC/700kei.htm) informed the width of the nose, changes in slope, shape of the front glass and wiper position. The 700 and 923 use original curved panels with separately modelled bezels and lamps. The set numbers C37 and T4 use strokes from the game's own lettering.

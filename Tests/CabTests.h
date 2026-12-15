@@ -83,7 +83,8 @@ void checkCabSightlines(){
                 }
             }
             // Look over the stepped ceiling of the observation lounge.
-            if(s.loft())visible("track",{eye.x+88.,0,0});
+            if(s.loft() || s.series==Series::E2 || s.series==Series::MaxE4)
+                visible("track",{eye.x+88.,0,0});
             if(s.steam())continue;
             if(s.series==Series::DD51 || s.series==Series::KiHa40){
                 V rpm{.932-s.nose(),(meterOffset(s)-(s.series==Series::DD51?.302:.88))*s.halfWidth()/1.65,

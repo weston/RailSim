@@ -20,6 +20,7 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 * Try **Door** on car 4 of the E4 Max. Look for the blue service cabinet, 1F and 2F plates and stairs on each side. You can inspect every car on the Shinkansen, KiHa 40, commuter and express trains and self-propelled sleepers. Steam engines, freight trains and Seven Stars show the locomotive entrance. The stairs are model details. Boarding in the company game is still at the first car.
 * On the N700S, 300 Series and 700 Series, try **Door** near the middle of the long train. Each of the 16 cars has an entrance at both ends. Drag the slider past a window row and try **Door** again to see the opposite entrance.
 * Compare the **700 Series** with **923 Doctor Yellow**. Look above the two pairs of lights for the set numbers **C37** and **T4**, then tap **Back**. The little outer lamps glow red. Watch the wiper in the rain from **Cab** on a ride.
+* Look for **J70** on the **E2 Yamabiko** and **P20** on the **E4 Max**. The E2 has four lights over the glass and two wipers. The E4 has a pair of lamps on each shoulder and one wiper on two arms.
 * Tap the moon for **Night lights**. Turn the train to see the glow fade as the nose hides the headlamps. The last container wagon on the EF210, EH500 and DD51 carries red reflector discs.
 * **Wheels** runs and pauses the moving parts. On streamlined trains a cutaway shows the wheels behind the outer cover.
 * All 39 self-propelled passenger sets have car numbers and bilingual destination boards. Look for **横浜 / YOKOHAMA** on the outbound shuttle and **東京 / TOKYO** on the way back. On the 285 Sunrise, look above the steps between the two rows of windows. The service names and equipment codes are for the game. You can run any train on any line.
@@ -163,7 +164,7 @@ These are original interpretations adapted to one fictional line. The names belo
 | 4 | [923 Doctor Yellow](../Art/Fleet/923.jpg) | Yellow inspection train with roof pods and fewer passenger windows | [923 photo](https://commons.wikimedia.org/wiki/File:Type923-T4.jpg) |
 | 5 | [0 Series Hikari](../Art/Fleet/0.jpg) | Rounded nose cover, circular lights and analog cab | [0 Series photo](https://commons.wikimedia.org/wiki/File:Shinkansen_Series0_R67_JNRcolor.jpg) |
 | 6 | [500 Series Kodama](../Art/Fleet/500.jpg) | Long silver taper, rounded sections and dark canopy | [500 Series photo](https://commons.wikimedia.org/wiki/File:JRW-500-nozomi.jpg) |
-| 7 | [E4 Max](../Art/Fleet/E4.jpg) | High shoulder, pink waist and two levels in every car | [E4 photo](https://commons.wikimedia.org/wiki/File:Series-E4-P20.jpg) |
+| 7 | [E4 Max](../Art/Fleet/E4.jpg) | P20, raised lamp housings and two levels in every car | [E4 photo](https://commons.wikimedia.org/wiki/File:Series-E4-P20.jpg) |
 | 8 | [E235 Yamanote](../Art/Fleet/E235.jpg) | Green door panels, dot pattern, benches and hanging straps | [JR East E235](https://www.jreast.co.jp/train/local/e235.html) |
 | 9 | [E233 Chuo](../Art/Fleet/E233.jpg) | Orange bands, angled windshield and twin lamp pairs | [JR East E233](https://www.jreast.co.jp/train/local/e233.html) |
 | 10 | [E259 Narita](../Art/Fleet/E259.jpg) | Raised airport cab, split dark gangway, stacked lights and red roof stripe | [E259 photo](https://commons.wikimedia.org/wiki/File:Series-E259_NE018.jpg) |
@@ -182,7 +183,7 @@ The six tabs now hold 51 trains, including the existing KiHa 40 in City & local.
 | 16 | [800 Series Tsubame](../Art/Fleet/800.jpg) | White rounded hood, dark crown and red ribbons |
 | 17 | [E8 Tsubasa](../Art/Fleet/E8.jpg) | Long violet upper shell and orange sweep |
 | 18 | [E3 Tsubasa](../Art/Fleet/E3.jpg) | Shorter rise, curved white lower face |
-| 19 | [E2 Asama](../Art/Fleet/E2.jpg) | Rounded blue shoulders and pink belt |
+| 19 | [E2 Yamabiko](../Art/Fleet/E2.jpg) | J70, four lamps above the cab and a pink belt | [E2 photo](https://commons.wikimedia.org/wiki/File:Series-E2-1000-J70.jpg) |
 | 48 | [300 Series Nozomi](../Art/Fleet/300.jpg) | Long white wedge, twin navy stripes, horizontal lamp band and paired wipers |
 | 49 | [E1 Max](../Art/Fleet/E1.jpg) | Original silver and turquoise finish, raised blue-grey cab and two levels in every car |
 | 50 | [E956 ALFA-X](../Art/Fleet/E956.jpg) | Different noses at each end, silver sides and a turquoise flash under the windscreen |

@@ -302,7 +302,7 @@ static void checkBlades(Spec spec){
     }
     Model parked;
     buildWiper(parked,spec,-1.);
-    assert(path.parkRight==(spec.series==Series::Doctor || spec.series==Series::Bullet700));
+    assert(path.parkRight==(spec.series==Series::Doctor || spec.series==Series::Bullet700 || spec.series==Series::MaxE4));
     for(int pose=0;pose<=12;pose++){
         Model sweep;
         buildWiper(sweep,spec,pose/6.-1.);
@@ -483,6 +483,34 @@ static void checkStreamliner(Spec spec){
         auto& light=m.meshes.at(rear?RedLight:Light);
         if(!spec.classic() && spec.series!=Series::Bullet300)
             checkProjectors(light,spec.series==Series::Jet500 && !rear);
+        if(spec.series==Series::MaxE4 || spec.series==Series::E2){
+            const bool max=spec.series==Series::MaxE4;
+            const double middle=max?1.18:1.16,depth=max?.107:.062;
+            const auto& stripe=m.meshes.at(Stripe);
+            double bottom=4.,top=0.;
+            // Both sides have to meet right at the leading edge.
+            // A collapsed or inverted seam leaves a notch head-on.
+            for(size_t i=0;i<stripe.indices.size();i+=3){
+                auto point=[&](size_t j){
+                    auto& v=stripe.vertices.at(stripe.indices.at(i+j));
+                    return V{v.x,v.y,v.z};
+                };
+                auto a=point(0),b=point(1),c=point(2);
+                if(std::max({a.x,b.x,c.x})<-.0001)continue;
+                assert((b-a).cross(c-a).x>0.);
+                for(auto p:{a,b,c})if(p.x>-.0001){
+                    bottom=std::min(bottom,p.z);
+                    top=std::max(top,p.z);
+                }
+            }
+            assert(std::abs(top-bottom-depth)<.0001 && std::abs((top+bottom)*.5-middle)<.0001);
+            assert(m.lamps.size()==size_t(rear?2:4));
+            for(auto lamp:m.lamps){
+                const auto p=lamp.center;
+                if(max)assert(std::abs(p.y)>.89 && std::abs(p.y)<1.37 && p.z>2. && p.z<2.39);
+                else assert(std::abs(p.y)<.42 && p.z>3.33 && p.z<3.67);
+            }
+        }
         if(spec.series==Series::Doctor || spec.series==Series::Bullet700){
             const auto& glass=m.meshes.at(Glazing);
             double high=0.,low=4.,half=0.;

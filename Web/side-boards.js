@@ -21,7 +21,7 @@ const services = {
   E1: ['Ｍａｘ', 'MAX', '#008e82'],
   E8: ['つばさ', 'TSUBASA', '#975fee'],
   E3: ['つばさ', 'TSUBASA', '#9742c6'],
-  E2: ['あさま', 'ASAMA', '#385faa'],
+  E2: ['やまびこ', 'YAMABIKO', '#385faa'],
 };
 const local = ['普 通', 'LOCAL', '#318954'];
 const express = {
