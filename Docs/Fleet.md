@@ -41,6 +41,18 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 |---|---|
 | ![Open E1 Max entrance with a staircase and a green service cabinet](Captures/Fleet/E1-door.jpg) | ![D51 running gear in Wheels view](Captures/Fleet/D51-wheels.jpg) |
 
+### Three cabins on one Hayabusa
+
+Open **E5 Hayabusa → 3D → Inside**. Look for three seats on one side and two on the other. Slide down the aisle to read the destination. Tap **Outside**, slide to car 9 and tap **Inside** again. This time there are two wider seats on each side.
+
+| Car 1 · Ordinary | Car 9 · Green Car | Car 10 · GranClass |
+|---|---|---|
+| ![Grey seats with white head covers](Captures/Fleet/E5-standard.jpg) | ![Winged tan seats beside a central aisle](Captures/Fleet/E5-green.jpg) | ![Recliners on a red carpet](Captures/Fleet/E5-granclass.jpg) |
+
+Tap **GranClass → Recline**. Watch the cushion slide forward and the leg rest rise. Tap **Sit up** for the return trip. To find the luggage racks, try the front row of car 2.
+
+This 253 m model follows U38 with 723 seats, including 55 in the Green Car and 18 in GranClass. The game shortens some row spacing to keep its moving doors and aisles clear.
+
 ### Catch the wire
 
 Choose **E5 Hayabusa → 3D → Roof**. The red arm on car 3 starts folded. Tap **Raise arm** and watch the black strips on top stay level as the elbow opens. Tap **Car 7** to jump to the other arm. Try raising that one, then check car 3 again.

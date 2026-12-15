@@ -329,14 +329,17 @@ export async function createScene(canvas, core, catalog, progress, initial) {
     const materials = palette.map((s, i) => {
       const woven = s.name.endsWith('Weave');
       if (woven || (entry.code === '800' && isSeatFinish(s.name))) {
-        const mat = woven ? weave(s) : seatFinish(s);
+        const mat = woven ? weave(s, entry.code) : seatFinish(s);
         tunnelLight.apply(mat);
         local.push(mat);
         return mat;
       }
       if (shonan && s.name === 'Ribbon') s.rgb = 0x18723e;
       if (shonan && s.name === 'Paint') s.rgb = 0xf2771d;
-      if (s.name === 'Carmine' && ['100', '0', 'E7'].includes(entry.code)) {
+      if (
+        (s.name === 'Carmine' && ['100', '0', 'E7'].includes(entry.code)) ||
+        (entry.code === 'E5' && ['Timber', 'Plaster', 'Carmine'].includes(s.name))
+      ) {
         const mat = base[i].clone();
         mat.color.setHex(s.rgb);
         mat.metalness = s.metal;
@@ -346,6 +349,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       }
       if (['Linen', 'Carpet'].includes(s.name)) {
         const mat = stock.saloon(base[i], entry.code, length);
+        if (entry.code === 'E5') mat.color.setHex(s.rgb);
         local.push(mat);
         return mat;
       }
@@ -396,6 +400,10 @@ export async function createScene(canvas, core, catalog, progress, initial) {
         singleDoors: car.singleDoors,
         aftOnly: car.aftOnly,
         upperWindows: car.upperWindows,
+        rows: car.rows,
+        pitch: car.pitch,
+        start: car.start,
+        style: car.style,
       });
       nodes.push(body);
       const windows = car.windows ? batches.piece(car.windows, carIndex, body) : null;

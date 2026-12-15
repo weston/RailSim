@@ -35,7 +35,9 @@ inline bool standbyArm(const Spec& s,int car){
 // their original saloon and door layout, including in existing saves.
 inline bool yamabiko(const Spec& s){return s.series==Series::E2 && s.cars==10;}
 inline bool kagayakiSet(const Spec& s){return s.series==Series::E7 && s.cars==12;}
-inline bool granClass(const Spec& s,int car){return kagayakiSet(s) && car==11;}
+inline bool granClass(const Spec& s,int car){
+    return (kagayakiSet(s) || s.hayabusa()) && car==s.cars-1;
+}
 inline bool firstHikari(const Spec& s){return s.series==Series::Zero && s.cars==12;}
 inline bool buffetCar(const Spec& s,int car){return firstHikari(s) && (car==4 || car==8);}
 // On a type 35, the two entrances flank the forty-seat saloon.
@@ -43,7 +45,8 @@ inline bool buffetCar(const Spec& s,int car){return firstHikari(s) && (car==4 ||
 inline constexpr double buffetDoor=11.16,buffetExit=21.08;
 inline bool grandHikariSet(const Spec& s){return s.series==Series::Bullet100 && s.cars==16;}
 inline bool rowByCar(const Spec& s){
-    return yamabiko(s) || grandHikariSet(s) || firstHikari(s) || kagayakiSet(s) || s.tsubame() || s.mini() || s.set500();
+    return yamabiko(s) || grandHikariSet(s) || firstHikari(s) || kagayakiSet(s) ||
+        s.hayabusa() || s.tsubame() || s.mini() || s.set500();
 }
 inline bool hikariDeck(const Spec& s,int car){return grandHikariSet(s) && car>=6 && car<=9;}
 inline bool diningCar(const Spec& s,int car){return grandHikariSet(s) && car==7;}
@@ -56,11 +59,13 @@ inline bool foreOnly(const Spec& s,int car){
     return firstHikari(s) && (car==6 || car==7);
 }
 inline bool greenCar(const Spec& s,int car){
+    if(s.hayabusa())return car==8;
     if(s.nozomi500())return car>=7 && car<=9;
     if(s.mini())return car==0;
     return (yamabiko(s) && car==8) || foreOnly(s,car) || (kagayakiSet(s) && car==10);
 }
 inline bool aftOnly(const Spec& s,int car){
+    if(s.hayabusa())return car==8 || car==9;
     if(s.mini())return !foreOnly(s,car);
     if(s.set500())return car==0 || car==s.cars-1 || greenCar(s,car);
     return (greenCar(s,car) && !foreOnly(s,car)) || hikariDeck(s,car) ||
@@ -121,6 +126,16 @@ inline int style500(const Spec& s,int car){
     if(s.nozomi500())return greenCar(s,car)?3:0;
     return car==5?2:car==3 || car==4?1:0;
 }
+// U38 in its 723-seat configuration. The first pair in each of the
+// 20-row cars gave way to a luggage rack. Leave the aisle place free
+// in the wheelchair rows of cars 1, 5 and 9.
+inline int placesE5(int car,int row,int rows){
+    if(car==9)return 0b111;
+    if(car==8)return row==rows-1?0b1011:0b1111;
+    if(car%2==1 && !row)return 0b00111;
+    if((car==0 || car==4) && row==rows-1)return 0b11011;
+    return 0b11111;
+}
 inline RowPlan rowPlan(const Spec& s,int car){
     constexpr int n1[]={15,20,20,22,8,22,16,17,8,20,20,16};
     constexpr int f1[]={10,20,17,20,17,18,12,20,17,20,16,6};
@@ -129,6 +144,19 @@ inline RowPlan rowPlan(const Spec& s,int car){
     const bool hikari=grandHikariSet(s),early=firstHikari(s);
     const bool green=greenCar(s,car),end=car==0 || car==s.cars-1;
     const double nose=end?s.nose():0.;
+    if(s.hayabusa()){
+        constexpr int u38[]={6,20,17,20,12,20,17,20,14,6};
+        const bool suite=granClass(s,car);
+        const int rows=u38[std::clamp(car,0,s.cars-1)];
+        const double front=nose+(suite?1.26:green?.38:2.23);
+        const double room=s.length(car)-rearLanding-front;
+        if(suite)return {rows,0,false,front+.946,1.30,true};
+        const double pitch=std::min(green?1.16:1.04,(room-.316)/rows);
+        const double spare=room-rows*pitch;
+        int places=0;
+        for(int i=0;i<rows;i++)places+=std::popcount(unsigned(placesE5(car,i,rows)));
+        return {rows,(green?4:5)*rows-places,green,front+spare*(green?.764:car==4?.712:.486),pitch};
+    }
     if(s.set500()){
         constexpr int kodama[]={11,20,16,20,19,17,11,11};
         constexpr int w9[]={11,20,18,20,19,20,15,17,16,17,13,20,19,20,18,13};

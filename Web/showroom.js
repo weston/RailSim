@@ -254,7 +254,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         if (seats) {
           const jump = command(seats.id);
           jump.hidden = !touring && !seats.shortcut;
-          if (seats.shortcut && (!touring || !aisle.tables)) {
+          if (seats.shortcut && (!touring || !aisle.hasMotion)) {
             jump.removeAttribute('aria-pressed');
             jump.innerHTML = icon('coach') + seats.shortcut;
             jump.setAttribute('aria-label', seats.shortcut);
@@ -388,8 +388,8 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         view.x = stage.carCenter(partner.car);
         preset('roof');
       } else if (id === seats?.id) {
-        if (seats.shortcut && (selection !== 'tour' || !aisle.tables)) {
-          if (!tour.path(stage.carAt(view.x)).tables) view.x = stage.carCenter(seats.target);
+        if (seats.shortcut && (selection !== 'tour' || !aisle.hasMotion)) {
+          if (!tour.path(stage.carAt(view.x)).hasMotion) view.x = stage.carCenter(seats.target);
           preset('tour');
         } else {
           moved = !moved;

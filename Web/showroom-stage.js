@@ -108,6 +108,52 @@ function interiorTour(cars, body, code) {
   const restaurant = cars.findIndex((c) => c.restaurant);
   const pitch = body + 0.55;
   const suite = cars.findIndex((car) => car.recliner);
+  if (suite >= 0) {
+    const anchors = cars[suite].seats;
+    const through = !!cars[0].chair;
+    return {
+      title: through ? 'Inside' : 'GranClass',
+      icon: 'coach',
+      label: through ? 'Move along the Hayabusa aisle' : 'Move along the GranClass aisle',
+      unit: 'Row',
+      offsets: cars.map((c) => (c.recliner ? 0.361 : c.style ? -0.25 : 0)),
+      motion: {
+        id: 'recline',
+        title: 'Recline',
+        back: 'Sit up',
+        icon: 'coach',
+        duration: 0.935,
+        shortcut: through ? 'GranClass' : undefined,
+        target: suite,
+      },
+      path(car) {
+        if (through && car !== suite) {
+          const { offset, start, rows, pitch: step, style } = cars[car];
+          return {
+            car,
+            count: rows,
+            title: style ? 'Inside' : 'Green Car',
+            start: -offset - start - step * 0.5 + 0.38,
+            distance: -(rows - 1) * step,
+            eye: 2.56,
+            tilt: -0.167,
+            yaw: Math.PI,
+          };
+        }
+        return {
+          car: suite,
+          title: 'GranClass',
+          count: anchors.length / 12,
+          hasMotion: true,
+          start: -(cars[suite].offset ?? suite * pitch) + anchors[0] - 1.305,
+          distance: anchors[anchors.length - 4] - anchors[0],
+          eye: 2.736,
+          tilt: -0.341,
+          yaw: 0,
+        };
+      },
+    };
+  }
   if (cars[0].chair) {
     const series500 = code === '500' || code === '500W';
     const green = code === '500W' ? cars.findIndex((c) => c.style === 3) : -1;
@@ -143,7 +189,7 @@ function interiorTour(cars, body, code) {
           car,
           count: rows,
           title: tables || (!car && !series500) ? 'Green Car' : 'Inside',
-          tables,
+          hasMotion: tables,
           start:
             -(cars[car].offset ?? car * pitch) +
             (rear ? start + (rows - 0.5) * step - body : -start - 0.5 * step) +
@@ -177,29 +223,6 @@ function interiorTour(cars, body, code) {
           eye: 2.578,
           tilt: -0.169,
           yaw: Math.PI,
-        };
-      },
-    };
-  }
-  if (suite >= 0) {
-    const anchors = cars[suite].seats;
-    const count = anchors.length / 12;
-    return {
-      title: 'GranClass',
-      icon: 'coach',
-      label: 'Move along the GranClass aisle',
-      count,
-      unit: 'Row',
-      side: 0.361,
-      motion: { id: 'recline', title: 'Recline', back: 'Sit up', icon: 'coach', duration: 0.935 },
-      path() {
-        return {
-          car: suite,
-          start: -suite * pitch + anchors[0] - 1.305,
-          distance: anchors[anchors.length - 4] - anchors[0],
-          eye: 2.736,
-          tilt: -0.341,
-          yaw: 0,
         };
       },
     };
@@ -369,7 +392,7 @@ export function displayTrack(canvas, core, index, entry, route) {
       if (series === 'E233' && s.name === 'Ribbon') s.rgb = 0x18723e;
       if (series === 'E233' && s.name === 'Paint') s.rgb = 0xf2771d;
       let m;
-      if (s.name.endsWith('Weave')) m = weave(s);
+      if (s.name.endsWith('Weave')) m = weave(s, series);
       else if (series === '800' && isSeatFinish(s.name)) m = seatFinish(s);
       else if (s.name === 'Hearth' || s.name === 'FireDoor') m = stock.hearth(s);
       else if (
@@ -465,6 +488,10 @@ export function displayTrack(canvas, core, index, entry, route) {
         singleDoors: car.singleDoors,
         aftOnly: car.aftOnly,
         upperWindows: car.upperWindows,
+        rows: car.rows,
+        pitch: car.pitch,
+        start: car.start,
+        style: car.style,
       });
       stock.contact(shell, car.span ?? body);
       if (car.lamps) lamps.push(stock.headlamps(shell, car.lamps, i > 0));

@@ -7,6 +7,7 @@
 #include "NumberPlate.h"
 #include "Roof.h"
 #include "GranClass.h"
+#include "Hayabusa.h"
 #include "Tsubame.h"
 #include <algorithm>
 namespace rail {
@@ -484,12 +485,19 @@ void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,Openi
             // the odd last row and the Green Car in J70.
             for(int i=0;i<layout->rows;){
                 const bool early=firstHikari(spec);
-                int rows=kagayakiSet(spec) || spec.set500() || layout->mini || layout->swivel ||
+                int rows=kagayakiSet(spec) || spec.hayabusa() || spec.set500() || layout->mini || layout->swivel ||
                          (layout->green && !early)?1:std::min(2,layout->rows-i);
                 double pitch=rows*layout->pitch;
                 double width=pitch-(rows==2?.376:layout->green?.48:.391);
                 const bool v9=grandHikariSet(spec);
-                if(spec.set500()){
+                if(spec.hayabusa()){
+                    const double mid=-front-pitch*.5;
+                    const double w=layout->suite?.588:.566;
+                    window(m,mid,y,w,2.64,.507,pitch,Paint,.57,.37);
+                    window(m,mid,y-.059*sign,w,2.64,.507,pitch,Linen,.57,.37,true);
+                    m.box(Linen,{mid,y-.059*sign,3.265},{pitch,.009,.111});
+                    m.box(Plaster,{mid,y-.096*sign,2.348},{pitch,.089,.042});
+                }else if(spec.set500()){
                     const double mid=-front-pitch*.5;
                     const double w=std::min(.641,pitch-.174);
                     window(m,mid,y,w,2.64,.635,pitch,Paint,.57,.243);
@@ -962,7 +970,11 @@ void saloonWall(Model* shell,const Spec& s,int car,int k,Seating* seats,bool dra
         return;
     }
     if(layout.suite){
-        if(k>0)granSaloon(m,layout,seats,drawSeats);
+        if(k>0)granSaloon(m,layout,seats,drawSeats,s.hayabusa());
+        return;
+    }
+    if(s.hayabusa()){
+        if(k>0)hayabusaSaloon(m,layout,car,seats,drawSeats);
         return;
     }
     luggageRack(m,k,-(layout.start+layout.back())*.5,layout.back()-layout.start-.094,true);

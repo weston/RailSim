@@ -2,7 +2,7 @@ import * as T from 'three';
 import { Sculpt } from './sculpt.js';
 import { swivels } from './tsubame.js';
 
-export function weave(s) {
+export function weave(s, series) {
   const cloth = new T.MeshStandardMaterial({
     name: s.name,
     color: s.rgb,
@@ -12,7 +12,10 @@ export function weave(s) {
   });
   const sun = s.name === 'SafflowerWeave';
   const green = s.name === 'RiverWeave';
-  cloth.customProgramCacheKey = () => 'mini/' + (sun ? 'safflower' : green ? 'river' : 'dots');
+  const twill = series === 'E5' && s.name === 'CharcoalWeave';
+  const diamond = series === 'E5' && s.name === 'CocoaWeave';
+  cloth.customProgramCacheKey = () =>
+    'mini/' + (sun ? 'safflower' : green ? 'river' : twill ? 'twill' : diamond ? 'diamond' : 'dots');
   cloth.onBeforeCompile = (shader) => {
     // Local chair coordinates keep the weave fixed as the car travels.
     shader.vertexShader =
@@ -31,7 +34,14 @@ export function weave(s) {
           float wave=sin(44.*r+sin(23.*vTuft.y))*sin(109.*r);
           diffuseColor.rgb*=.94+.079*wave+.092*cos(35.*vTuft.y);
           `
-        : '';
+        : twill || diamond
+          ? `
+          vec2 q=vec2(vTuft.y+vTuft.x*.22,vTuft.z-vTuft.x)*${twill ? 'vec2(68.,43.)' : 'vec2(37.,28.)'};
+          float loom=1.-smoothstep(.11,.7,length(fwidth(q)));
+          float thread=${twill ? 'cos(6.28318*(q.x+abs(fract(q.y)-.5)))' : 'cos(6.28318*q.x)*cos(6.28318*q.y)'};
+          diffuseColor.rgb*=1.+${twill ? '.168' : '.108'}*loom*thread;
+         `
+          : '';
     shader.fragmentShader =
       'varying vec3 vTuft;\n' +
       shader.fragmentShader.replace(
@@ -72,6 +82,10 @@ const fabrics = {
     ['CharcoalWeave', 'Console', 'Tactile'],
     ['PlumWeave', 'Iron', 'Plaster'],
   ],
+  E5: [
+    ['CocoaWeave', 'Plaster', 'Linen'],
+    ['CharcoalWeave', 'Plaster', 'Linen'],
+  ],
   E6: [
     ['CocoaWeave', 'Console', 'CabMist'],
     ['GoldWeave', 'Linen', 'Plaster'],
@@ -92,14 +106,19 @@ function distantChair(series, variant, finishes) {
     (name) => finishes[name],
   );
   const base = old ? finishes.CharcoalWeave : safflower ? 0xbb1419 : cloth;
-  const head = green && series !== 'E8' ? finishes.CharcoalWeave : safflower ? 0xffdb25 : cloth;
+  const head =
+    green && series !== 'E8' && series !== 'E5' ? finishes.CharcoalWeave : safflower ? 0xffdb25 : cloth;
   const cover = safflower ? head : linen;
   s.box([0.054, 0, -0.062], [0.435, 0.478, 0.135], base);
   s.box([-0.202, 0, 0.296], [0.045, 0.481, 0.875], shell, 0, -0.13);
   s.box([-0.131, 0, 0.219], [0.142, 0.473, 0.692], cloth, 0, -0.13);
   s.box([-0.171, 0, 0.69], [0.161, 0.483, 0.26], head, 0, -0.13);
   for (const k of [-1, 1]) {
-    s.box([0.021, k * 0.254, 0.17], [0.392, 0.047, 0.061], green && !old ? finishes.Oak : shell);
+    s.box(
+      [0.021, k * 0.254, 0.17],
+      [0.392, 0.047, 0.061],
+      series === 'E5' ? finishes.Console : green && !old ? finishes.Oak : shell,
+    );
     if (!tsubame) s.box([-0.108, k * 0.24, 0.652], [0.145, 0.066, 0.275], head, 0, -0.13);
   }
   s.box(

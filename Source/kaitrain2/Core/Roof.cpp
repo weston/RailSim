@@ -485,7 +485,7 @@ void roofEquipment(Model& m,const Spec& s,Car role,double h,bool collector,Model
     }
     if(!active)return;
     auto& arm=separate?*separate:m;
-    if(ps208Set(s)){
+    if(s.hayabusa()){
         ps208(arm,s,car);
         return;
     }

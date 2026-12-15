@@ -155,6 +155,7 @@ struct Spec {
     }
     // U001 has a crew hatch behind the cab. Passengers board by the gangway.
     bool tsubame()const{return series==Series::Bullet800 && cars==6;}
+    bool hayabusa()const{return series==Series::E5 && cars==10;}
     bool kodama()const{return series==Series::Jet500 && cars==8;}
     bool nozomi500()const{return series==Series::Nozomi500 && cars==16;}
     bool set500()const{return kodama() || nozomi500();}
@@ -181,9 +182,10 @@ struct Spec {
     double rearNose()const{return rearNoseCm()*.01;}
     double roof()const{return series==Series::MaxE1?4.46:series==Series::MaxE4?4.37:3.81+cabRise();}
     double halfWidth()const{return type().halfWidth;}
-    // Vehicle body, excluding the 550 mm gangway gap. The Kodama's
-    // longer cabs keep the original 203.85 m train and platform length.
+    // Vehicle body, excluding the 550 mm gangway gap. The longer
+    // end cars carry half a gap at their inner end.
     double length(int car=0)const{
+        if(hayabusa())return car==0 || car==cars-1?26.225:24.45;
         if(set500())return car==0 || car==cars-1?26.65:24.45;
         return type().length;
     }
@@ -197,7 +199,7 @@ struct Spec {
         if(series==Series::Skyliner || series==Series::GSE || series==Series::VSE)return 3.88;
         return conventional()?3.15:4.7;
     }
-    double trainLength()const{return set500()?carOffset(cars-1)+length():length()*cars+.55*(cars-1);}
+    double trainLength()const{return carOffset(cars-1)+length(cars-1);}
     bool operator==(const Spec&)const=default;
 };
 inline Spec preset(Series id){

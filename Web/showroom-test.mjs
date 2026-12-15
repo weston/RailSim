@@ -65,6 +65,9 @@ export async function showroomTest(browser, url, engine) {
     assert.ok(clear, 'Speed label covered by roof control at ' + width + '×' + height);
   };
   try {
+    // A complete tour on a slower device can cross a passive payout.
+    // Hold the wall clock steady while animation frames run normally.
+    await p.clock.setFixedTime(new Date());
     await p.goto(url);
     await tap('settings');
     await tap('unlimited');
@@ -292,6 +295,28 @@ export async function showroomTest(browser, url, engine) {
     await p.waitForFunction(() => window.frameCheck.pans[0] < 4.61 && window.frameCheck.pans[1] > 5.14);
     await action('front');
     assert.ok(await lift.isHidden());
+    const firstClass = p.locator('[data-model=recline]');
+    assert.equal(await firstClass.getAttribute('aria-label'), 'GranClass');
+    await action('tour');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 1 of 6');
+    await fits(320, 568);
+    await action('tour');
+    await slider.fill('850');
+    await action('tour');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 1 of 14');
+    await action('recline');
+    assert.equal(await firstClass.getAttribute('aria-label'), 'Recline');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 1 of 6');
+    await fits(568, 320);
+    await action('recline');
+    await p.waitForFunction(() => window.frameCheck.tilted);
+    await slider.fill('1000');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 6 of 6');
+    await p.waitForFunction(() => window.frameCheck.x < -229 && window.frameCheck.x > -234);
+    await action('recline');
+    await p.waitForFunction(() => !window.frameCheck.tilted);
+    await action('tour');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 10 of 10');
     await action('close');
     await closed();
     assert.deepEqual(await state(), initial);

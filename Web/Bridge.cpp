@@ -2,6 +2,7 @@
 #include "Engines.h"
 #include "CabDetail.h"
 #include "GranClass.h"
+#include "Hayabusa.h"
 #include "PS208.h"
 #include "Tsubame.h"
 #include "Play.h"
@@ -419,7 +420,7 @@ val turnSeats(double fraction){
 }
 val formation(const Spec& s,Assembly& train,Stage stage){
     const bool shop=stage==Stage::Shop,oneWay=stage!=Stage::Shuttle,factory=stage==Stage::Factory;
-    const bool operate=shop && ps208Set(s);
+    const bool operate=shop && s.hayabusa();
     auto cars=val::array();
     const auto step=s.mini()?mesh(platformStep(),true):val::undefined();
     struct Shell {val plain=val::undefined(),powered=val::undefined();};
@@ -440,7 +441,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         auto& coach=collector?powered:plain;
         const bool sharedCoach=role==Car::Coach && !unique && s.cars>3;
         if(sharedCoach && !coach.isUndefined()){
-            if(collector && !operate && ((citySet(s) && standbyArm(s,i)) || (ps208Set(s) && i==2))){
+            if(collector && !operate && ((citySet(s) && standbyArm(s,i)) || (s.hayabusa() && i==2))){
                 // This coach has a different arm position from the other
                 // powered cars. Keep its windows, axles and doors shared.
                 auto extra=val::global("Object").call<val>("assign",val::object(),plain);
@@ -464,7 +465,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         }
         auto& seats=train.places(s,i);
         const bool suite=granClass(s,i) && !factory;
-        const bool fitted=s.tsubame() || s.mini() || s.set500();
+        const bool fitted=s.tsubame() || s.mini() || s.set500() || (s.hayabusa() && !granClass(s,i));
         const bool chairs=!shop && !s.commuter() && !hasDecks(s,role,i) && !granClass(s,i) && !fitted;
         // Only lift the skirt for the front bogie in the inspection view.
         const bool splitTrucks=factory || (shop && !i && s.bogieInset()>3.2 && !s.steam());
@@ -525,7 +526,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         if(suite){
             auto pieces=val::array();
             int k=0;
-            for(const auto& p:buildRecliner())pieces.set(k++,mesh(p,true));
+            for(const auto& p:buildRecliner(s.hayabusa()))pieces.set(k++,mesh(p,true));
             item.set("recliner",pieces);
         }
         if(!i && s.category()==Group::Local){
@@ -573,7 +574,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             if(!cabins.contains(key)){
                 auto& places=train.places(s,i);
                 auto cabin=val::object();
-                bool fixed=shop && !s.tsubame() && !s.mini() && !s.set500();
+                bool fixed=shop && !s.tsubame() && !s.mini() && !s.set500() && !s.hayabusa();
                 cabin.set("windows",mesh(saloonPanels(s,i,fixed?nullptr:&places),true));
                 if(!fixed)setSeats(cabin,places);
                 cabins.emplace(key,cabin);
@@ -592,6 +593,23 @@ val formation(const Spec& s,Assembly& train,Stage stage){
                 if(gate)car.set("aftOnly",true);
             }
             cars.set(i,car);
+        }
+    }
+    if(s.hayabusa()){
+        const auto first=mesh(hayabusaSeat(true),true);
+        const auto ordinary=mesh(hayabusaSeat(false),true);
+        for(int i=0;i<s.cars;++i){
+            auto car=cars[i];
+            const auto layout=rowPlan(s,i);
+            car.set("span",s.length(i));
+            car.set("offset",s.carOffset(i));
+            car.set("rows",layout.rows);
+            car.set("pitch",layout.pitch);
+            car.set("start",layout.start);
+            if(!layout.suite){
+                car.set("chair",layout.green?first:ordinary);
+                car.set("style",layout.green?0:1);
+            }
         }
     }
     if(s.set500()){
@@ -715,7 +733,7 @@ struct Exhibit {
 };
 std::optional<Exhibit> exhibit;
 val roofPose(double fraction){
-    if(!exhibit || !ps208Set(exhibit->design) || !std::isfinite(fraction))return val::null();
+    if(!exhibit || !exhibit->design.hayabusa() || !std::isfinite(fraction))return val::null();
     Assembly train;
     for(int i:{2,6}){
         // The active shoe leaves the wire first. Both arms move

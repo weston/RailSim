@@ -47,12 +47,15 @@ export async function rideSpeeds(page, engine) {
     const split = (m) => m.family !== 1 && !oneHandle.has(m.code);
     const twinEntrances = (m) =>
       m.family !== 0 ||
-      ['E1', 'E4', 'E2', 'E7', 'N700S', '0', '100', '300', '500', '500W', '700', '800'].includes(m.code);
+      ['E1', 'E4', 'E2', 'E5', 'E7', 'N700S', '0', '100', '300', '500', '500W', '700', '800'].includes(
+        m.code,
+      );
     const deck = (m, i) => m.code === '100' && i >= 6 && i <= 9;
     const miniSet = (m) => ['E3', 'E6', 'E8'].includes(m.code);
     const aftOnly = (m, i) =>
       (['E3', 'E6'].includes(m.code) && (i === 0 || i === 6)) ||
       (m.code === 'E2' && i === 8) ||
+      (m.code === 'E5' && i >= 8) ||
       (m.code === 'E7' && i === 10) ||
       (m.code === '800' && (i === 0 || i === 5)) ||
       (m.code === '500' && (i === 0 || i === 7)) ||
@@ -258,6 +261,7 @@ export async function rideSpeeds(page, engine) {
       const testSet = m.code === 'E956' || m.code === '923';
       const yamabiko = m.code === 'E2';
       const kagayaki = m.code === 'E7';
+      const hayabusa = m.code === 'E5';
       const tsubame = m.code === '800';
       const mini = miniSet(m);
       const kodama = m.code === '500';
@@ -271,13 +275,14 @@ export async function rideSpeeds(page, engine) {
         (!testSet &&
           !yamabiko &&
           !kagayaki &&
+          !hayabusa &&
           !tsubame &&
           !mini &&
           !kodama &&
           !w9 &&
           !hikari &&
           !n1 &&
-          new Set(cars).size > (yamanote ? 6 : shonan ? 9 : m.code === 'E5' ? 5 : 4)) ||
+          new Set(cars).size > (yamanote ? 6 : shonan ? 9 : 4)) ||
         cars[0] === cars.at(-1)
       )
         throw Error('Coach templates were lost ' + m.code);
@@ -434,6 +439,25 @@ export async function rideSpeeds(page, engine) {
           turning[16] !== 1
         )
           throw Error('Lost rotating seats, doors or staggered pantographs on U001');
+      } else if (hayabusa) {
+        const other = cars.slice(0, -1);
+        checkSeatRange(m.code, other);
+        if (
+          m.rideCapacity !== 723 ||
+          new Set(middle.map((c) => c.windows)).size !== 4 ||
+          cars.map((c) => c.rows).join(',') !== '6,20,17,20,12,20,17,20,14,6' ||
+          cars.map((c) => c.seats.length / 4).join(',') !== '29,98,85,98,59,98,85,98,55,18' ||
+          cars.some(
+            (c, i) =>
+              c.span !== (i === 0 || i === 9 ? 26.225 : 24.45) || c.chairs || !!c.aftOnly !== aftOnly(m, i),
+          ) ||
+          other.some((c, i) => !c.chair?.length || c.style !== (i === 8 ? 0 : 1) || c.recliner) ||
+          other.slice(0, 8).some((c) => c.chair !== other[0].chair) ||
+          other[8].chair === other[0].chair ||
+          cars.at(-1).recliner?.length !== 4 ||
+          Math.abs(cars.at(-1).offset + cars.at(-1).span - 253) > 0.001
+        )
+          throw Error('U38 lost a seat, instrumented recliner, window, door or shared part');
       } else if (kagayaki) {
         const windows = middle.map((c) => c.windows);
         if (
@@ -711,11 +735,26 @@ export async function rideSpeeds(page, engine) {
           let seen = 0;
           for (const [i, car] of coaches.entries()) {
             inv.copy(car.body.matrix).invert();
+            if (hayabusa && i < 9)
+              for (const end of [-1, 1]) {
+                const x = -car.start - (end > 0 ? car.rows * car.pitch : 0) + end * 0.006;
+                for (let v = 0; v < 8; v++) {
+                  p.fromBufferAttribute(pos, seen++).applyMatrix4(inv);
+                  if (
+                    Math.abs(p.x - x) > 0.0002 ||
+                    Math.abs(p.y / car.width - (car.style ? 0.25 : 0)) > 0.5672 ||
+                    Math.abs(Math.abs(p.z - 3.157) - 0.079) > 0.0002
+                  )
+                    throw Error('Hayabusa destination screen left the vestibule wall');
+                }
+              }
             const markers = car.entries
               ? 2 + car.entries.length
               : (shonan ? 3 : 2) * car.singleDoors.length +
                 1 +
-                Number((yamabiko && i === 8) || (kagayaki && i === 10) || (mini && !i));
+                Number(
+                  (yamabiko && i === 8) || (kagayaki && i === 10) || (mini && !i) || (hayabusa && i >= 8),
+                );
             const firstScreen = seen + 8 * markers;
             const perDoor = yamanote ? 16 : shonan ? 8 : 0;
             const last = firstScreen + (car.entries?.length ?? 0) * perDoor;

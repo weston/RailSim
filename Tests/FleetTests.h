@@ -6,6 +6,7 @@
 #include "Bogie.h"
 #include "Saloon.h"
 #include "GranClass.h"
+#include "Hayabusa.h"
 #include "PS208.h"
 #include "Tsubame.h"
 #include "Company.h"
@@ -1150,6 +1151,38 @@ static void checkTsubame(){
     assert(turntable(0,NAN).forward.x==1.);
 }
 
+static void checkHayabusa(){
+    const auto s=ridePreset(Series::E5);
+    constexpr int places[]={29,98,85,98,59,98,85,98,55,18};
+    assert(s.hayabusa() && !preset(Series::E5).hayabusa());
+    assert(s.cars==10 && bulletSeats(s)==723 && estimate(s).capacity==723);
+    assert(std::abs(s.trainLength()-253.)<1e-8);
+    int entrances=0;
+    for(int i=0;i<s.cars;i++){
+        const auto role=roleOf(s,i);
+        const auto layout=rowPlan(s,i);
+        if(i>0)assert(std::abs(s.carOffset(i)-s.carOffset(i-1)-s.length(i-1)-.55)<1e-8);
+        Seating seats;
+        Doors doors;
+        auto car=buildCar(s,role,{.seats=&seats,.separateChairs=true,.doors=&doors,.carIndex=i});
+        checkMesh(car);
+        assert(seats.size()==size_t(places[i]) && layout.places()==places[i]);
+        assert(layout.suite==(i==9) && layout.green==(i==8));
+        int glazed=0;
+        for(auto v:car.meshes.at(Glazing).vertices)if(v.u<0.)glazed++;
+        assert(glazed==(2*layout.rows+doorGroups(s,role,i))*16*4);
+        for(int j=0;j<doorGroups(s,role,i);j++){
+            checkMesh(doors[j]);
+            const double x=entryCenter(s,role,j,i);
+            for(auto& seat:seats)assert(std::abs(seat.position.x-x)>1.153);
+            entrances++;
+        }
+    }
+    assert(entrances==18);
+    for(auto& part:buildRecliner(true))checkMesh(part);
+    for(bool green:{true,false})checkMesh(hayabusaSeat(green));
+}
+
 static void checkKagayaki(){
     const auto s=ridePreset(Series::E7);
     constexpr int places[]={50,100,85,100,85,90,58,100,85,100,63,18};
@@ -1422,6 +1455,7 @@ static void checkRoofGear(){
     checkSeries500(Series::Nozomi500);
     checkTsubame();
     checkKagayaki();
+    checkHayabusa();
     checkYamabiko();
     checkInspectionCars();
     {
@@ -1473,7 +1507,7 @@ static void checkRoofGear(){
                         if(surface==Seal && v.z>5.2879 && std::abs(v.y)>.7)strips++;
                     }
                 }
-                if(ps208Set(s) && car==2){
+                if(s.hayabusa() && car==2){
                     assert(active && !strips && highest>4.8 && highest<4.92);
                 }else if(active)assert(strips==24 && highest>5.2879);
                 else assert(!strips && highest<5.1);
