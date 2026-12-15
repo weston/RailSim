@@ -241,9 +241,46 @@ async function sameView({ id, length, reverse, cut, view, train }) {
   };
 }
 
+function verifyChanges(pairs, ...context) {
+  pairs.sort((a, b) => b.diff - a.diff);
+  console.log(...context, pairs.length, 'matched views', pairs.slice(0, 4));
+  for (const pair of pairs) if (pair.diff >= 0.01) console.log('check', JSON.stringify(pair));
+  assert.ok(pairs[0].diff < 0.01, 'visible jump ' + JSON.stringify(pairs[0]));
+  pairs.sort((a, b) => b.patch - a.patch);
+  console.log('Densest 12 px squares', pairs.slice(0, 4));
+  const limit = (12 * 12 * 2) / 3;
+  for (const pair of pairs) if (pair.patch >= limit) console.log('patch', JSON.stringify(pair));
+  assert.ok(pairs[0].patch < limit, 'local flash ' + JSON.stringify(pairs[0]));
+}
+
+// The final cell change brings the overhead boards into view. A narrow
+// windscreen can make a single flickering board fill much of the glass.
+// Finish one train’s arrivals before loading the next paint finish.
+async function checkArrivals(page, check, browser) {
+  const trains = await page.evaluate(() => window.benchmark.core.catalogue().models.map((m) => m.code));
+  const pairs = [];
+  for (const train of trains) {
+    const metres = await trainMetres(page, train);
+    let peak = 0;
+    for (const id of ids) {
+      const length = Math.max(distanceOf(id) * 1000, metres);
+      for (const reverse of [false, true]) {
+        const place = { id, length, reverse, cut: length - 160, view: 1, train };
+        const change = await page.evaluate(sameView, place);
+        check();
+        pairs.push({ ...place, ...change });
+        peak = Math.max(peak, change.patch);
+      }
+    }
+    console.log(train, 'arrivals', ids.length * 2, 'densest patch', peak);
+  }
+  verifyChanges(pairs, browser, trains.length, 'trains at the final boundary');
+}
+
 await withGame(
   async (page, check, browser) => {
     if (browser.device === 'desktop') await page.setViewportSize({ width: 1056, height: 594 });
+    if (process.env.FLEET_ARRIVALS) return checkArrivals(page, check, browser);
     const totals = { partial: 0, staged: 0, crossings: 0, released: 0 };
     const pairs = [];
     const metres = await trainMetres(page, TRAIN);
@@ -309,15 +346,7 @@ await withGame(
     const cars = pairs.reduce((sum, pair) => sum + pair.traffic, 0);
     if (ALL_ROUTES && ALL_SEAMS) assert.ok(cars > 1000, 'Missing road traffic');
     console.log(cars, 'road car positions matched');
-    pairs.sort((a, b) => b.diff - a.diff);
-    console.log(browser, TRAIN, totals, levels, pairs.length, 'matched views', pairs.slice(0, 4));
-    for (const pair of pairs) if (pair.diff >= 0.01) console.log('check', JSON.stringify(pair));
-    assert.ok(pairs[0].diff < 0.01, 'visible jump ' + JSON.stringify(pairs[0]));
-    pairs.sort((a, b) => b.patch - a.patch);
-    console.log('Densest 12 px squares', pairs.slice(0, 4));
-    const limit = (12 * 12 * 2) / 3;
-    for (const pair of pairs) if (pair.patch >= limit) console.log('patch', JSON.stringify(pair));
-    assert.ok(pairs[0].patch < limit, 'local flash ' + JSON.stringify(pairs[0]));
+    verifyChanges(pairs, browser, TRAIN, totals, levels);
   },
   true,
   true,

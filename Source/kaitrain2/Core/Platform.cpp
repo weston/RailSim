@@ -49,13 +49,31 @@ void streetFurniture(Model& m,const Frame& f,int bay,bool city){
         }
     }
 }
-void hangingBoard(Model& m,const Frame& frame,Surface sign,int bay){
+// A solid box behind the printed face competes for the same depth
+// samples from the driver's seat, even with a 3 mm gap. Close the
+// housing with the two prints themselves and a narrow rim around each.
+void signCase(Model& m,const Frame& f,V centre,double depth,double w,double h,double trimW,double trimH){
+    auto corners=[&](double width,double height){
+        V r=f.left*width,u=f.up*height;
+        return std::array<V,4>{centre-r+u,centre-r-u,centre+r-u,centre+r+u};
+    };
+    const auto inner=corners(w,h),outer=corners(w+trimW,h+trimH);
+    const V d=f.forward*depth;
+    for(int i=0;i<4;i++){
+        const int j=(i+1)%4;
+        m.quad(Console,outer[i]+d,outer[i]-d,outer[j]-d,outer[j]+d);
+        m.quad(Console,outer[i]+d,outer[j]+d,inner[j]+d,inner[i]+d);
+        m.quad(Console,outer[j]-d,outer[i]-d,inner[i]-d,inner[j]-d);
+    }
+}
+void hangingBoard(Model& m,const Frame& frame,Surface sign,int bay,bool shortLine){
     const bool timetable=bay%4==0;
     double radius=timetable?1.454:1.125;
     double half=timetable?.301:.319;
     auto p=[&](double x,double y,double z){return frame.point({x,y,z});};
     for(double y:{-1.,1.})m.beam(Iron,p(2,3.90+y*(radius-.12),5.322),p(2,3.90+y*(radius-.12),4.766),.047,.047);
-    m.beam(Console,p(2,3.85-radius,4.485),p(2,3.95+radius,4.485),.152,half*2+.074);
+    if(shortLine)signCase(m,frame,p(2,3.90,4.485),.079,radius,half,.05,.037);
+    else m.beam(Console,p(2,3.85-radius,4.485),p(2,3.95+radius,4.485),.152,half*2+.074);
     for(int face:{-1,1}){
         auto centre=p(2+face*.079,3.90,4.485);
         V right=frame.left*(radius*face),up=frame.up*half;
@@ -194,10 +212,11 @@ static void platformRange(Model& m,double end,double offset,Surface sign,const C
             V center=p(face*.177,5.397,3.76);
             graphic(m,center,right,a.up*.32,number);
         }
-        if(bay%2==0)hangingBoard(m,a,sign,bay);
+        if(bay%2==0)hangingBoard(m,a,sign,bay,shortLine);
         else {
             for(double y:{-.39,.39})m.tube(Iron,p(3,3.52+y,4.648),p(3,3.52+y,5.401),.021,7);
-            m.beam(Console,p(3,2.943,4.466),p(3,4.097,4.466),.077,.534);
+            if(shortLine)signCase(m,a,p(3,3.52,4.466),.042,.515,.251,.062,.016);
+            else m.beam(Console,p(3,2.943,4.466),p(3,4.097,4.466),.077,.534);
             for(int dir:{-1,1})graphic(m,p(3+dir*.042,3.52,4.466),a.left*(dir*.515),a.up*.251,exitPanel);
         }
         streetFurniture(m,a,bay,city);

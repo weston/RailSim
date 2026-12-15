@@ -742,7 +742,45 @@ static void checkThroughStations(){
     }
 }
 
+// At the distance where a driver first sees the station boards, a thin
+// layer over a solid backing flickers. Only the rim can share the face.
+static void checkSignCases(){
+    Corridor line;
+    line.distance=1280;
+    line.course={{132,0,0},{1148,0,0}};
+    line.prepare();
+    for(double end:{0.,line.distance}){
+        Model m;
+        buildPlatform(m,end,0.,end?Hinode:Midori,&line);
+        const auto& mesh=m.meshes.at(Console);
+        auto rim=[&](int offset,double y,double z,double depth,double width,double height){
+            const V c=track(end+offset,&line).point({0,y,z});
+            for(int face:{-1,1}){
+                int triangles=0;
+                for(size_t i=0;i<mesh.indices.size();i+=3){
+                    V mean;
+                    bool front=true;
+                    for(int k=0;k<3;k++){
+                        const auto& v=mesh.vertices[mesh.indices[i+k]];
+                        const auto p=V{v.x,v.y,v.z}-c;
+                        if(std::abs(p.x-face*depth)>.005)front=false;
+                        mean=mean+p*(1./3);
+                    }
+                    if(!front)continue;
+                    assert(std::abs(mean.y)>=width || std::abs(mean.z)>=height);
+                    triangles++;
+                }
+                assert(triangles==8);
+            }
+        };
+        rim(-70,3.90,4.485,.079,1.454,.301); // Timetable
+        rim(-61,3.52,4.466,.042,.515,.251); // Exit
+        rim(-54,3.90,4.485,.079,1.125,.319); // Station name
+    }
+}
+
 static void checkRouteScenery(){
+    checkSignCases();
     checkThroughStations();
     checkCrossings();
     checkRunningLines();
