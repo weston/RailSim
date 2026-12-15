@@ -720,11 +720,18 @@ Meridians paint(const Skin& skin,const Cab& cab,double t,const Section& q){
 // Deriving a normal from those long, skewed triangles kinks highlights.
 // Mirror one half of the cross section to keep the sampling cost bounded.
 constexpr int segments=96;
+// A hatch seam is a curve on the skin. Give each meridian its own
+// station there so the rim and moving halves share identical vertices.
+constexpr int hatchRing=10;
+double hatchStation(Series id,double angle){
+    double side=std::abs(std::sin(angle));
+    return id==Series::E5?.089-.026*side*side:.107-.014*side;
+}
 struct Ring {
     Meridians scheme;
     V p[segments];
     V normal[segments];
-    void sample(const Skin& s,const Cab& cab,int i){
+    void sample(const Skin& s,const Cab& cab,int i,bool hatch){
         // Shorten the first few slabs to round off the coupler cover.
         double t=i<16?.16*std::pow(i/16.,2)*(2.-i/16.):i*.01;
         if(s.id==Series::E956 && i<16)t=.16*std::pow(i/16.,2.8)*(2.8-1.8*i/16.);
@@ -734,7 +741,13 @@ struct Ring {
         auto prev=section(s.spec,std::max(0.,t-dt)),next=section(s.spec,std::min(1.,t+dt));
         for(int j=0;j<=segments/2;j++){
             double a=scheme.arc(j-48,q.power);
-            p[j]=s.point(q,t,a);
+            double u=t;
+            if(hatch && i<16){
+                constexpr double r=hatchRing/16.,join=.16*r*r*(2.-r);
+                double seam=hatchStation(s.id,a);
+                u=i<=hatchRing?seam*t/join:std::lerp(seam,.16,(t-join)/(.16-join));
+            }
+            p[j]=u==t?s.point(q,t,a):s.point(u,a);
             if(!i && s.id==Series::E8){
                 p[j].z+=std::clamp(j-33,-1,1)*.0295;
             }
@@ -747,6 +760,7 @@ struct Ring {
                 p[j].z+=std::clamp(j-24,-1,1)*(s.id==Series::MaxE4?.0535:.031);
             }
             if(!i)normal[j]={1,0,0};
+            else if(u!=t)normal[j]=s.normal(u,a);
             else{
                 V across=s.point(q,t,a+da)-s.point(q,t,a-da);
                 V along=i==100?V{-1,0,0}:s.point(next,t+dt,a)-s.point(prev,t-dt,a);
@@ -763,18 +777,44 @@ struct Ring {
         }
     }
 };
-void panels(Model& m,const Skin& skin,const Cab& cab){
+void hatchEdge(Model& body,Model& leaf,const Ring& a,const Ring& b,int j,int k,bool rim,bool first,double center){
+    auto inside=[](const Ring& ring,int i){return ring.p[i]-ring.normal[i]*.029;};
+    V p=inside(a,j),q=inside(a,k),r=inside(b,k),s=inside(b,j);
+    if(first)leaf.triangle(Iron,p,s,r);
+    else leaf.smooth(Iron,p,s,r,q,a.normal[j]*-1,b.normal[j]*-1,b.normal[k]*-1,a.normal[k]*-1);
+    if(j==0 || j==48)leaf.quad(Seal,a.p[j],b.p[j],s,p);
+    if(k==0 || k==48)leaf.quad(Seal,a.p[k],q,r,b.p[k]);
+    if(!rim)return;
+    leaf.quad(Seal,b.p[j],b.p[k],r,s);
+    // Rolled lip, weather seal and recessed end bulkhead. Leave a
+    // pocket between the liner and outer shell for the sliding cover.
+    auto ring=[&](V v,double setback,double scale){
+        return V{v.x-setback,v.y*scale,center+(v.z-center)*scale};
+    };
+    auto back=[&](V v){auto w=ring(v,0,.907);w.x=-2.644;return w;};
+    V c=ring(b.p[j],.026,.971),d=ring(b.p[k],.026,.971);
+    V e=ring(c,.048,.936),f=ring(d,.048,.936);
+    body.quad(Seal,b.p[j],c,d,b.p[k]);
+    body.quad(Iron,c,e,f,d);
+    body.quad(Rubber,e,back(b.p[j]),back(b.p[k]),f);
+    body.triangle(Seal,{-2.644,0,center},back(b.p[k]),back(b.p[j]));
+}
+
+void panels(Model& m,const Skin& skin,const Cab& cab,Doors* hatch){
     const auto id=skin.id;
     const bool mist=id==Series::E956 || id==Series::E5 || id==Series::E6 || id==Series::E7 || id==Series::E8;
     const Surface liner=mist?CabMist:id==Series::Jet500?CabSlate:linearSpeedometer(skin.spec)?Console:Alloy;
     Ring rings[2];
-    rings[0].sample(skin,cab,0);
+    rings[0].sample(skin,cab,0,hatch);
     for(int i=0;i<100;i++){
         auto& a=rings[i%2];auto& b=rings[(i+1)%2];
-        b.sample(skin,cab,i+1);
+        b.sample(skin,cab,i+1,hatch);
         for(int j=0;j<segments;j++){
             int k=(j+1)%segments,lat=j<48?47-j:j-48;
             Surface s=a.scheme.color(lat);
+            const bool cover=hatch && i<hatchRing;
+            Model& target=cover?(*hatch)[j<48?0:1]:m;
+            if(cover)hatchEdge(m,target,a,b,j,k,i+1==hatchRing,!i,id==Series::E5?1.285:1.168);
             // The 500's two lamp banks share the lower edge of a single
             // dark visor. The windscreen itself starts above the lights.
             if(id==Series::Jet500 && i>=45 && i<cab.first && lat<14)s=Seal;
@@ -800,20 +840,20 @@ void panels(Model& m,const Skin& skin,const Cab& cab){
                     a.normal[j]*-1.,b.normal[j]*-1.,b.normal[k]*-1.,a.normal[k]*-1.);
             }
             if(i==0 && (a.p[j]-a.p[k]).norm()<.00001){
-                m.triangle(s,a.p[j],b.p[k],b.p[j]);
+                target.triangle(s,a.p[j],b.p[k],b.p[j]);
                 // The three normal samples converge to one point at the
                 // tip. A flat fan leaves a faceted spot in reflected sky.
-                auto& vertices=m.meshes.at(s).vertices;
+                auto& vertices=target.meshes.at(s).vertices;
                 size_t n=vertices.size()-3;
                 for(auto normal:{a.normal[j],b.normal[k],b.normal[j]}){
                     auto& v=vertices[n++];
                     v.nx=float(normal.x);v.ny=float(normal.y);v.nz=float(normal.z);
                 }
-            }else m.smooth(s,a.p[j],a.p[k],b.p[k],b.p[j],a.normal[j],a.normal[k],b.normal[k],b.normal[j]);
+            }else target.smooth(s,a.p[j],a.p[k],b.p[k],b.p[j],a.normal[j],a.normal[k],b.normal[k],b.normal[j]);
             if(s==Safflower){
                 // The lower stripe reaches gold first. Retain a local
                 // pigment coordinate through mirroring and installation.
-                auto& v=m.meshes.at(s).vertices;
+                auto& v=target.meshes.at(s).vertices;
                 const double offset=lat==7?62.:lat<16?48.:31.;
                 for(int n=0;n<4;n++)
                     v[v.size()-1-n].u=float(ease((i+(n<2)-offset)/40.));
@@ -839,7 +879,7 @@ void bead(Model& m,Surface mat,int steps,double width,Curve point){
         edge=next;
     }
 }
-void joints(Model& m,const Skin& s,const Cab& cab){
+void joints(Model& m,const Skin& s,const Cab& cab,Doors* hatch){
     auto seam=[&](double t,double angle,double height=.0055){
         auto n=s.normal(t,angle);
         return std::pair{s.point(t,angle)+n*height,n};
@@ -848,6 +888,7 @@ void joints(Model& m,const Skin& s,const Cab& cab){
         bead(m,Seal,36,.05,[&](double u){return seam(std::lerp(cab.first,cab.last,u)*.01,0.,.014);});
     }
     for(int sign:{-1,1}){
+        Model& leaf=hatch?(*hatch)[sign<0?0:1]:m;
         if(s.id==Series::Bullet800){
             bead(m,Iron,66,.013,[&](double u){
                 const double a=pi*u;
@@ -859,14 +900,14 @@ void joints(Model& m,const Skin& s,const Cab& cab){
             // shield-shaped recess. Both halves meet under the keel.
             bead(m,Seal,78,.016,[&](double u){
                 const double a=pi*u;
-                return seam(.089-.026*std::sin(a)*std::sin(a),sign*a,.014);
+                return seam(hatchStation(s.id,a),sign*a,.014);
             });
-            bead(m,Iron,38,.009,[&](double u){return seam(.089*u*u,sign>0?0.:pi,.013);});
+            bead(leaf,Iron,38,.009,[&](double u){return seam(.089*u*u,sign>0?0.:pi,.013);});
             bead(m,Alloy,64,.009,[&](double u){return seam(.137,sign*pi*u,.009);});
         }else if(s.id==Series::E6){
-            bead(m,Rubber,70,.022,[&](double u){return seam(.107-.014*std::sin(pi*u),sign*pi*u,.015);});
+            bead(m,Rubber,70,.022,[&](double u){return seam(hatchStation(s.id,pi*u),sign*pi*u,.015);});
             // Both leaves of the cover open at the centreline.
-            bead(m,Iron,48,.011,[&](double u){return seam(.107*u*u,sign>0?0.:pi,.015);});
+            bead(leaf,Iron,48,.011,[&](double u){return seam(.107*u*u,sign>0?0.:pi,.015);});
         }else if(s.id==Series::E956){
             bead(m,Seal,72,.027,[&](double u){
                 return seam((.486+.026*std::sin(pi*u))/s.length,sign*pi*u,.024);
@@ -1406,13 +1447,13 @@ void pilot(Model& m,const Skin& skin){
 
 }
 
-void shinkansen(Model& m,const Spec& spec,bool rear){
+void shinkansen(Model& m,const Spec& spec,bool rear,Doors* noseDoors){
     if(spec.classic())return roundNose(m,spec,rear);
     if(spec.series==Series::Bullet100)return grandHikari(m,spec,rear);
     const Skin skin(spec);
     const Cab cab=windshield(spec);
-    panels(m,skin,cab);
-    joints(m,skin,cab);
+    panels(m,skin,cab,noseDoors);
+    joints(m,skin,cab,noseDoors);
     skirtVents(m,skin);
     windowTrim(m,skin,cab);
     if(skin.id==Series::Jet500 || spec.series==Series::Bullet700 || spec.series==Series::Doctor || spec.series==Series::MaxE4 ||

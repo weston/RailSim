@@ -5,6 +5,7 @@ import { coachBatches, fittingBatches, recliners, slidingDoors } from './coach.j
 import { isSeatFinish, seatFinish } from './tsubame.js';
 import { weave, chairRows, windowBlinds, hokkaidoCarpet } from './mini-cars.js';
 import { armrestTables } from './armrest-tables.js';
+import { joiningDisplay } from './morioka.js';
 import { railGeometry } from './sculpt.js';
 import { commuterSigns } from './commuter.js';
 import { carriageSigns } from './side-boards.js';
@@ -388,7 +389,7 @@ export function displayTrack(canvas, core, index, entry, route) {
 
     const series = entry.code;
     const steam = entry.family === 1;
-    const materials = data.surfaces.map((s) => {
+    const finish = (s, series) => {
       if (s.name === 'Panel') return panel.material;
       if (series === 'E233' && s.name === 'Ribbon') s.rgb = 0x18723e;
       if (series === 'E233' && s.name === 'Paint') s.rgb = 0xf2771d;
@@ -416,11 +417,12 @@ export function displayTrack(canvas, core, index, entry, route) {
       }
       trash.add(m);
       return m;
-    });
-    const shape = (parts) => {
+    };
+    const materials = data.surfaces.map((s) => finish(s, series));
+    const shape = (parts, palette = materials) => {
       const g = new T.Group();
       for (const p of parts) {
-        const m = materials[p.id],
+        const m = palette[p.id],
           item = new T.Mesh(railGeometry(p), m);
         item.castShadow = !m.transparent;
         item.receiveShadow = true;
@@ -450,6 +452,25 @@ export function displayTrack(canvas, core, index, entry, route) {
       coaches = [];
     track.add(train);
     const merge = fittingBatches(materials, (m) => trash.add(m));
+    let pair, lastJoin;
+    function joining() {
+      pair ??= joiningDisplay(core, track, stock, (car) => {
+        if (car.code === series) return (parts) => shape(merge(parts));
+        // Only the partner's paint and trim need a different palette.
+        const other = car.surfaces.map((s, i) => {
+          const own = data.surfaces[i];
+          return s.rgb === own.rgb &&
+            s.metal === own.metal &&
+            s.rough === own.rough &&
+            !['Glass', 'Paint', 'Ribbon', 'Body'].includes(s.name)
+            ? materials[i]
+            : finish(s, car.code);
+        });
+        const pack = fittingBatches(other, (m) => trash.add(m));
+        return (parts) => shape(pack(parts), other);
+      });
+      return pair.seconds;
+    }
     let tiltSeats;
     const turn = [];
     const arms = [];
@@ -536,6 +557,7 @@ export function displayTrack(canvas, core, index, entry, route) {
       wheels,
       arm,
       inside,
+      join,
       touring,
       recess = 0,
       motion,
@@ -561,7 +583,8 @@ export function displayTrack(canvas, core, index, entry, route) {
         scene.background.setHex(dark ? 0x132b40 : 0xd6e4eb);
         scene.fog.color.copy(scene.background);
       }
-      if (ceiling) ceiling.intensity = touring ? (dark ? 1.98 : 0.64) : 0;
+      // Bounce a little platform light into the coupling pockets.
+      if (ceiling) ceiling.intensity = touring ? (dark ? 1.98 : 0.64) : join ? (dark ? 0.98 : 0.32) : 0;
       if (windows) windows.opacity = touring ? 0.266 : 0.71;
       const rear = inside && cabAt(x) === rearCab;
       if (lastSpeed !== speed || rear !== lastRear) {
@@ -631,7 +654,28 @@ export function displayTrack(canvas, core, index, entry, route) {
         updateSigns?.();
         renderer.shadowMap.needsUpdate = true;
       }
-      const size = Math.min(25, Math.max(12, span * 0.74));
+      if (lastJoin !== join?.time) {
+        renderer.shadowMap.needsUpdate = true;
+        lastJoin = join?.time;
+      }
+      train.visible = !join;
+      if (pair) pair.root.visible = !!join;
+      if (join) {
+        const gap = pair.set(join.time);
+        // See inside the selected nose, then come square to the gap
+        // before contact. Both pins stay in shot over the last metre.
+        if (!join.both) {
+          const opening = T.MathUtils.smoothstep(gap, 0.96, 5.5);
+          azimuth += (series === 'E6' ? 0.578 : -0.578) * opening;
+          elevation += 0.196 * (1 - opening);
+        }
+        x = 0.049 - 0.5 * gap;
+        z = join.both ? 1.967 : 1.202;
+        span = join.both ? 28.5 + gap : 3.48 + gap * 1.16;
+        radius = join.both ? 29 + gap : 6.56 + gap * 0.75;
+        distance = 0;
+      }
+      const size = Math.min(25, Math.max(join ? 6.8 : 12, span * 0.74));
       if (x !== lastX || sun.shadow.camera.right !== size) {
         sun.target.position.x = lastX = x;
         sun.position.set(x + 14, 29, 16);
@@ -687,18 +731,18 @@ export function displayTrack(canvas, core, index, entry, route) {
           across = reach * Math.sin(azimuth);
         const eye = z + radius * Math.sin(elevation);
         // Stay above the roof as an orbit crosses the train centreline.
-        const clear =
-          1 - T.MathUtils.smoothstep(Math.hypot(across, Math.max(0, forward, -length - forward)), 1.64, 3.92);
+        const beyond = join ? 0 : Math.max(0, forward, -length - forward);
+        const clear = 1 - T.MathUtils.smoothstep(Math.hypot(across, beyond), 1.64, 3.92);
         camera.position.set(forward, Math.max(eye, 0.42 + 5.49 * clear), -across);
         camera.lookAt(x, z, 0);
         hatch?.(wheels, across);
         // Leave the dock below the axles, even on short landscape phones.
-        const fit =
-          Math.max(span / camera.aspect, wheels || arm ? 4.48 : 6.32) * (1 + 0.201 * compact - 0.121 * tall);
+        const field = join && !join.both ? 2.974 : wheels || arm ? 4.48 : 6.32;
+        const fit = Math.max(span / camera.aspect, field) * (1 + 0.201 * compact - 0.121 * tall);
         camera.fov = T.MathUtils.radToDeg(2 * Math.atan(fit / (2 * zoom * radius)));
       }
       eyeRail.set(camera.position.x, -camera.position.z, camera.position.y);
-      if (detail.update(eyeRail, mobile)) renderer.shadowMap.needsUpdate = true;
+      if (!join && detail.update(eyeRail, mobile)) renderer.shadowMap.needsUpdate = true;
       for (const lights of lamps)
         lights.visible = dark && !inside && !touring && stock.facesViewer(lights, eyeRail);
       camera.updateProjectionMatrix();
@@ -776,6 +820,7 @@ export function displayTrack(canvas, core, index, entry, route) {
       gripAt,
       cabAt,
       draw,
+      joining,
       discard,
       carAt,
       carCenter,

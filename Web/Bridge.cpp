@@ -4,6 +4,7 @@
 #include "GranClass.h"
 #include "Hayabusa.h"
 #include "PS208.h"
+#include "Morioka.h"
 #include "Tsubame.h"
 #include "Play.h"
 #include "Corridor.h"
@@ -764,6 +765,37 @@ struct Exhibit {
     Assembly train;
 };
 std::optional<Exhibit> exhibit;
+// Only the facing cars are needed in this display. Build them lazily,
+// leaving the player's own route and the inspected train untouched.
+std::array<Series,2> joiningPair(){
+    return {exhibit->design.series==Series::H5?Series::H5:Series::E5,Series::E6};
+}
+val showJoining(){
+    if(!exhibit || !canJoin(exhibit->design.series))return val::null();
+    auto cars=val::array();
+    int n=0;
+    for(auto id:joiningPair()){
+        auto s=ridePreset(id);
+        auto c=buildJoiningCar(id);
+        cars.set(n++,object({{"surfaces",palette(s)},{"code",val(s.type().code)},
+            {"body",mesh(c.body,true)},{"left",mesh(c.leaves[0],true)},{"right",mesh(c.leaves[1],true)},
+            {"head",mesh(c.head,true)},{"wheel",mesh(c.wheel,true)},{"span",val(s.length())}}));
+    }
+    return object({{"cars",cars},{"seconds",val(joiningSeconds)}});
+}
+val joiningFrames(double t){
+    if(!exhibit || !canJoin(exhibit->design.series) || !std::isfinite(t))return val::null();
+    Assembly poses;
+    poses.data.reserve(18*16+1);
+    for(auto id:joiningPair()){
+        auto p=joiningPose(id,t);
+        for(const auto& f:{p.tip,p.body,p.left,p.right,p.head})poses.frame(f);
+        for(auto f:p.wheels)poses.frame(f);
+    }
+    poses.data.push_back(joiningGap(t));
+    return val(typed_memory_view(poses.data.size(),poses.data.data())).call<val>("slice");
+}
+
 val roofPose(double fraction){
     if(!exhibit || !exhibit->design.hayabusa() || !std::isfinite(fraction))return val::null();
     Assembly train;
@@ -1057,6 +1089,8 @@ EMSCRIPTEN_BINDINGS(kaitrain2) {
     function("world",&world);
     function("assemble",&assemble);
     function("showModel",&showModel);
+    function("showJoining",&showJoining);
+    function("joiningFrames",&joiningFrames);
     function("modelAcceleration",&modelAcceleration);
     function("modelPose",&modelPose);
     function("recline",&recline);

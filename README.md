@@ -16,6 +16,8 @@ The [starter E233](Docs/Fleet.md#two-floors-on-the-starter-train) has ten cars. 
 
 Try the [E956 ALFA-X](Docs/Fleet.md#two-ends-of-the-alfa-x). Its two noses have different shapes and lengths. Tap **Back → Cab** to look out over the longer nose.
 
+Try [**E5 Hayabusa → 3D → Join**](Docs/Fleet.md#join-two-trains-at-morioka). Watch the red Komachi roll up to the green Hayabusa. When you hear the click, tap **Both trains** or **Separate**.
+
 On the [E5 Hayabusa](Docs/Fleet.md#catch-the-wire), tap **3D → Roof → Raise arm**. Watch the red elbow unfold. Tap **Car 7** to see what happened at the other end.
 
 On [Doctor Yellow](Docs/Fleet.md#above-the-windows), tap **Roof** to find the two arms on car 2. Slide to car 3 and tap **Roof** again to see the little window where the crew watches the wires.

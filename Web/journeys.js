@@ -235,6 +235,7 @@ export function createJourneys(catalog, enter, notice, sound, loadEngine, invert
           icon,
           titleOf,
           inverted(),
+          sound.effect,
         );
     } catch (error) {
       if (!viewer.open) return;

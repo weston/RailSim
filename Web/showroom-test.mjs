@@ -116,9 +116,12 @@ export async function showroomTest(browser, url, engine) {
             blinds: 0,
             tables: 0,
             leaves: 0,
+            heads: [],
             pans: [],
           };
           scene.traverse((o) => {
+            if (o.name === 'Coupler face' && o.parent.parent.visible)
+              window.frameCheck.heads.push(o.matrixWorld.elements[12]);
             if (o.name === 'Contact head') window.frameCheck.pans.push(o.matrix.elements[14]);
             if (o.isInstancedMesh && o.material?.name === 'Folding table' && o.visible) {
               window.frameCheck.leaves += o.count;
@@ -277,6 +280,33 @@ export async function showroomTest(browser, url, engine) {
     assert.deepEqual(await state(), initial);
     await tap('look:E5');
     await ready();
+    // Reduced motion goes straight to the latch. Check the rendered
+    // face positions, including both parents, and the real input targets.
+    await fits(320, 568);
+    await action('join');
+    const coupled = () =>
+      p.waitForFunction(
+        () =>
+          window.frameCheck.heads.length === 2 && window.frameCheck.heads.every((x) => Math.abs(x) < 0.0001),
+      );
+    await coupled();
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Joined');
+    await fits(320, 568);
+    await fits(568, 320);
+    await action('both');
+    await p.waitForFunction(() => window.frameCheck.focal < 3.1);
+    assert.equal(await p.locator('[data-model=both]').getAttribute('aria-label'), 'Close up');
+    await action('couple');
+    await p.waitForFunction(() => window.frameCheck.heads[1] < -7);
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Apart');
+    await slider.fill('490');
+    await p.waitForFunction(() => Math.abs(window.frameCheck.heads[1] + 2.1) < 0.0001);
+    await action('couple');
+    await coupled();
+    await action('front');
+    await p.waitForFunction(() => window.frameCheck.heads.length === 0);
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 1 of 10');
+    assert.deepEqual(await state(), initial);
     const lift = p.locator('[data-model=lift]');
     assert.ok(await lift.isHidden());
     await action('roof');
@@ -326,6 +356,10 @@ export async function showroomTest(browser, url, engine) {
     assert.deepEqual(await state(), initial);
     await tap('look:H5');
     await ready();
+    await action('join');
+    await coupled();
+    assert.equal(await p.locator('.rr-caption h2').textContent(), 'H5 + E6');
+    await action('front');
     await action('recline');
     await fits(320, 568);
     await action('blinds');
@@ -340,6 +374,7 @@ export async function showroomTest(browser, url, engine) {
     assert.deepEqual(await state(), initial);
     await tap('look:E2');
     await ready();
+    assert.equal(await p.locator('[data-model=join]').count(), 0);
     assert.equal(await p.locator('[data-model=tour]').count(), 0);
     await action('roof');
     assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 4 of 10');
@@ -351,6 +386,26 @@ export async function showroomTest(browser, url, engine) {
     await action('close');
     await closed();
     assert.deepEqual(await state(), initial);
+    await p.emulateMedia({ reducedMotion: 'no-preference' });
+    await tap('look:E6');
+    await ready();
+    await action('join');
+    await p.waitForFunction(() => window.frameCheck.heads[1] < -6);
+    await action('couple');
+    const held = await slider.inputValue();
+    await p.waitForTimeout(160);
+    assert.equal(await slider.inputValue(), held);
+    await slider.fill('965');
+    await action('couple');
+    await coupled();
+    await action('light');
+    await action('side');
+    await p.waitForFunction(() => !window.frameCheck.heads.length);
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 11 · 1 of 7');
+    await action('close');
+    await closed();
+    assert.deepEqual(await state(), initial);
+    await p.emulateMedia({ reducedMotion: 'reduce' });
     await tap('look:E8');
     await ready();
     const blinds = p.locator('[data-model=shade]');

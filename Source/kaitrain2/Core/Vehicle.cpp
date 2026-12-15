@@ -1429,7 +1429,9 @@ Model saloonPanels(const Spec& spec,int car,Seating* seats){
     return m;
 }
 Model buildCar(Spec spec,Car role,CarBuild options){
-    const auto [animatedWiper,seats,separateChairs,trucks,collector,oneWay,doors,movingHandle,arm,carIndex,separatePanels,animateJunior]=options;
+    const auto [animatedWiper,seats,separateChairs,trucks,collector,oneWay,doors,movingHandle,arm,
+                carIndex,separatePanels,animateJunior,noseDoors]=options;
+    if(noseDoors)*noseDoors={};
     if(arm)arm->meshes.clear();
     if(seats)seats->clear();
     if(doors){
@@ -1486,7 +1488,11 @@ Model buildCar(Spec spec,Car role,CarBuild options){
         roofEquipment(m,spec,role,spec.roof(),false,nullptr,carIndex);
         saloonGlass(m,spec,0,true);
     }else{
-        if(driving)buildNose(m,spec,role==Car::Tail,animatedWiper && role==Car::Lead);
+        if(driving && noseDoors && (spec.hayabusa() || spec.series==Series::E6)){
+            shinkansen(m,spec,role==Car::Tail,noseDoors);
+            for(auto& leaf:*noseDoors)sizeBody(leaf,spec);
+            buildWiper(m,spec,-1);
+        }else if(driving)buildNose(m,spec,role==Car::Tail,animatedWiper && role==Car::Lead);
         const size_t cabPanes=m.meshes.contains(Glazing)?m.meshes.at(Glazing).vertices.size():0;
         if(observation)observationEnd(m,spec);
         bodyProfile(m,spec,observation?0.:L,h,split,length);

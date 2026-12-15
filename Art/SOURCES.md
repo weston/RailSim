@@ -115,6 +115,12 @@ The original PS208 model takes its paired insulators, curved red horns, silver b
 
 The 723-seat layout uses the [MLIT capacity summary](https://www.mlit.go.jp/tetudo/content/001351326.pdf#page=7), [individual car counts](https://takumick.com/shinkansen-capacity), [JR East's luggage bay change](https://www.jreast.co.jp/press/2017/20170502.pdf#page=1) and [car guide](https://www.jreast.co.jp/shinkansen_traininfo/pdf/pamphlet_e5.pdf). [Sonic Rail Garden’s E5 photos](https://sonicrailgarden.sakura.ne.jp/seat_e5.html) informed the ordinary head covers, Green Car seat wings, overhead signs, racks and cream GranClass recliners. The meshes, upholstery patterns and bilingual displays are generated in the game.
 
+## Joining at Morioka
+
+[JR East’s platform guide](https://media.jreast.co.jp/articles/4859) describes the stationary Hayabusa and the Komachi's two stops before the final approach. [The E5](https://www.jreast.co.jp/train/shinkan/e5.html) and [the E6](https://www.jreast.co.jp/train/shinkan/e6.html) meet at cars 10 and 11. For the opening, the silver connector covers and the coupling face, see the [photographed sequence by 野田隆](https://news.allabout.co.jp/articles/o/92166/) and [views at Morioka](https://commons.wikimedia.org/wiki/Category:Shinkansen_E5_at_Morioka_Station).
+
+The two moving covers, mechanical fittings and synthesized air and latch sounds are original. The clearances, shortened approach, hinge travel and timing are fitted to the game models. No reference photographs or recordings are included.
+
 ## H5 Hayabusa
 
 The game’s H1 follows [JR Hokkaido’s ten-car guide](https://www.jrhokkaido.co.jp/train/shinkansen.html) and [RailLab’s car numbers](https://raillab.jp/series/165/carsets/list). The H5 shares the E5’s base geometry and the [723-seat arrangement after luggage bays were added](https://takumick.com/shinkansen-capacity). The [original specification](https://www.mlit.go.jp/common/001114208.pdf#page=23) gives 731 seats before the conversion.

@@ -134,6 +134,9 @@ struct CarBuild {
     int carIndex=1;
     bool separatePanels=false;
     bool animateJunior=false;
+    // Fitted only at the joining ends of Hayabusa and Komachi. Leaves
+    // have the same local frame at either end, X toward the nose tip.
+    Doors* noseDoors=nullptr;
 };
 // The two coach variants share their seats and running gear. Equipment
 // above freight cabs is part of those locomotives and uses its own mounts.

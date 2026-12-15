@@ -2398,9 +2398,30 @@
   #rr-exhibit .rr-tours [data-model='blinds'] span {display:none}
   #rr-exhibit .rr-tours [data-model='blinds'] {width:44px;padding:0}
 }
+#rr-exhibit .joining .rr-tours:not(.rr-join),
+#rr-exhibit .rr-studio:not(.joining) .rr-join,
 #rr-exhibit .has-arm .rr-tours:not(.rr-lift),
 #rr-exhibit .rr-studio:not(.has-arm) .rr-lift {
   display: none;
+}
+#rr-exhibit :is([data-model='join'], [data-model='couple']) {
+  background: #ffc861;
+  color: #30210b;
+}
+@media (max-width: 455px), (max-height: 510px) and (max-width: 610px) {
+  #rr-exhibit .rr-tours:has([data-model='join']:not([hidden])) {
+    gap: 4px;
+  }
+  #rr-exhibit .rr-tours:has([data-model='join']:not([hidden])) button {
+    padding: 0 9px;
+    gap: 4px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 354px), (max-height: 510px) and (max-width: 570px) {
+  #rr-exhibit .rr-tours:has([data-model='join']:not([hidden])) [data-model='recline'] svg {
+    display:none;
+  }
 }
 #rr-exhibit .rr-lift [data-model='lift'] {
   background: #0b6248;

@@ -41,6 +41,18 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 |---|---|
 | ![Open E1 Max entrance with a staircase and a green service cabinet](Captures/Fleet/E1-door.jpg) | ![D51 running gear in Wheels view](Captures/Fleet/D51-wheels.jpg) |
 
+### Join two trains at Morioka
+
+Open **E5 Hayabusa → 3D → Join**. The green nose opens first. The red Komachi rolls up, stops twice and eases forward until the couplers click together. Start from the **E6** for a view into the red nose. Choose the **H5** to find the purple stripe.
+
+| Komachi approaching | Couplers together | Both cabs |
+|---|---|---|
+| ![E6 with its two nose covers open](Captures/Fleet/Morioka-E6.jpg) | ![The two heads meeting between the noses](Captures/Fleet/Morioka-joined.jpg) | ![Side view of the red and green trains](Captures/Fleet/Morioka-both.jpg) |
+
+Tap **Pause** or drag the slider to stop anywhere. Turn the view to look inside a nose. Tap **Both trains** to see the two cabs, or **Separate** to watch them pull apart. With reduced motion, the buttons jump to each end of the slider.
+
+This [shortened joining sequence](../Art/SOURCES.md#joining-at-morioka) uses just cars 10 and 11 on the inspection track. You can try it for free. It leaves your selected train, rides and purchases alone.
+
 ### Three cabins on one Hayabusa
 
 Open **E5 Hayabusa → 3D → Inside**. Look for three seats on one side and two on the other. Slide down the aisle to read the destination. Tap **Outside**, slide to car 9 and tap **Inside** again. This time there are two wider seats on each side.

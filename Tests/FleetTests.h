@@ -8,6 +8,7 @@
 #include "GranClass.h"
 #include "Hayabusa.h"
 #include "PS208.h"
+#include "Morioka.h"
 #include "Tsubame.h"
 #include "Company.h"
 
@@ -1579,7 +1580,64 @@ static void checkPS208(){
     }
 }
 
+static void checkJoining(){
+    assert(!canJoin(Series::N700S));
+    assert(!buildJoiningCar(Series::N700S).body.triangles());
+    for(auto id:{Series::E5,Series::H5,Series::E6}){
+        assert(canJoin(id));
+        auto s=ridePreset(id);
+        const auto car=buildJoiningCar(id);
+        checkMesh(car.body);
+        checkMesh(car.head);
+        checkMesh(car.wheel);
+        const bool red=id==Series::E6;
+        const auto start=joiningPose(id,0.),finish=joiningPose(id,joiningSeconds);
+        assert(start.left.origin.norm()==0 && start.right.origin.norm()==0);
+        assert(std::abs(finish.tip.point(finish.head.origin).x)<1.e-8);
+        assert(std::abs(finish.body.origin.x-finish.tip.origin.x-(red?0.:s.length()))<1.e-8);
+        assert(car.head.meshes.contains(Bronze));
+        for(int i:{0,1}){
+            auto& leaf=car.leaves[i];
+            checkMesh(leaf);
+            assert(leaf.meshes.contains(Body) && leaf.meshes.contains(Paint));
+            auto open=i?finish.right:finish.left;
+            assert(open.origin.y*(2*i-1)>.5);
+            // The centreline of each leaf clears the silver head
+            // before the final approach. No bodywork crosses the join.
+            for(const auto& [material,surface]:leaf.meshes){
+                for(const auto& v:surface.vertices){
+                    auto p=open.point({v.x,v.y,v.z});
+                    assert(p.x<finish.head.origin.x-.1);
+                    if(p.z>.822 && p.z<1.481)assert(p.y*(2*i-1)>.325);
+                }
+            }
+        }
+        auto contact=[](const JoiningPose& p){return p.tip.point(p.head.origin);};
+        double previous=100;
+        for(int step=0;step<=172;step++){
+            double t=step*.05;
+            auto p=joiningPose(id,t);
+            auto q=joiningPose(red?Series::H5:Series::E6,t);
+            double gap=(contact(p)-contact(q)).norm();
+            assert(gap<=previous+1.e-8 && gap>=joiningGap(t)-1.e-8);
+            previous=gap;
+            assert(std::abs(p.body.origin.x-start.body.origin.x-
+                            (red?joiningGap(0)-joiningGap(t):0.))<1.e-8);
+            for(auto wheel:p.wheels){
+                assert(wheel.origin.x<0 && wheel.origin.x>-s.length() && wheel.origin.z==.43);
+                assert(std::abs(wheel.forward.norm()-1)<1.e-8);
+            }
+        }
+        assert(previous<1.e-8);
+    }
+    // Two waiting points before the final, much shorter approach.
+    assert(joiningGap(3.71)==joiningGap(4.2) && joiningGap(3.71)>2.);
+    assert(joiningGap(6.4)==joiningGap(6.9) && joiningGap(6.4)<.4);
+    assert(joiningGap(-1.)==joiningGap(0.) && joiningGap(joiningSeconds+1.)==0.);
+}
+
 static void checkFleet(){
+    checkJoining();
     checkPS208();
     checkRoofGear();
     checkCommuterFront();
