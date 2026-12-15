@@ -88,8 +88,11 @@ export function millYard(p, side) {
       }
     }
     const g = p.at(i * 20 + 10, side * 81, -1);
-    g.box(0, 0, 6.62, 20.53, 31, 13.77, 0x9dabae);
-    g.box(0, 0, 8.26, 20.57, 31.24, 3.15, i % 3 ? lit(glass, 0.31, 0xffdfae) : glass);
+    // The window band is visible end-on from the other bank. Give it
+    // its own opening so there is no second face just behind the glass.
+    g.box(0, 0, 3.21, 20.53, 31, 6.95, 0x9dabae);
+    g.box(0, 0, 8.26, 20.53, 31, 3.15, i % 3 ? lit(glass, 0.31, 0xffdfae) : glass);
+    g.box(0, 0, 11.67, 20.53, 31, 3.67, 0x9dabae);
     g.box(0, 0, 13.76, 20.67, 33, 0.76, 0x646765);
     g.box(0, -side * 15.61, 3.46, 8.61, 0.29, 6.96, iron);
     g.drum(0, side * 22, 13, 6.51, 26, concrete);

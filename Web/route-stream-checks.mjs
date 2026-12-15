@@ -138,7 +138,11 @@ async function stream({ id, reverse, length, stop, train }) {
 async function sameView({ id, length, reverse, cut, view, train }) {
   const { core, scene, release } = window.benchmark;
   let width;
-  async function frame(s) {
+  // Check the actual cars as well as pixels. A row of cars on a side
+  // road can blink out together without covering much of the screen.
+  const before = [],
+    after = [];
+  async function frame(s, cars) {
     await window.loadRide({ id, reverse, progress: s / length, sky: 0, train, full: false });
     core.command('view', view);
     const camera = core.step(0, 0, 0, false, false, 0, 0).slice();
@@ -157,11 +161,40 @@ async function sameView({ id, length, reverse, cut, view, train }) {
     width = w;
     const pixels = new Uint8Array(w * h * 4);
     gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+    const root = window.routeChunks.values().next().value.parent;
+    const base = Math.floor(state.position / 160) * 160;
+    const [x, y, z, tx, ty, tz] = camera;
+    for (const mesh of root.children) {
+      if (!mesh.visible || !mesh.geometry?.attributes.bulb) continue;
+      if (mesh.count === mesh.instanceMatrix.count) throw Error('Road traffic batch full');
+      const matrix = mesh.instanceMatrix.array;
+      for (let i = 0; i < mesh.count; i++) {
+        const j = 16 * i + 12;
+        const dx = matrix[j] - x,
+          dy = matrix[j + 1] - y,
+          dz = matrix[j + 2] - z;
+        const ahead = dx * (tx - x) + dy * (ty - y) + dz * (tz - z) >= 0;
+        const close = dx * dx + dy * dy + dz * dz < (scene.compact ? 500 : 650) ** 2;
+        cars.push({ x: base + matrix[j], y: matrix[j + 1], z: matrix[j + 2], check: ahead && close });
+      }
+    }
     release();
     return pixels;
   }
-  const a = await frame(cut - 0.0002),
-    b = await frame(cut + 0.0002);
+  const a = await frame(cut - 0.0002, before),
+    b = await frame(cut + 0.0002, after);
+  let traffic = 0;
+  for (const [cars, other] of [
+    [before, after],
+    [after, before],
+  ]) {
+    for (const p of cars) {
+      if (!p.check) continue;
+      if (!other.some((q) => (p.x - q.x) ** 2 + (p.y - q.y) ** 2 + (p.z - q.z) ** 2 < 0.002 ** 2))
+        throw Error('Road car shifted ' + JSON.stringify({ id, reverse, cut, view, p }));
+      traffic++;
+    }
+  }
   // A whole sign can flash without changing even 0.1% of the frame.
   // Slide a 12 px square over the difference mask to catch dense patches.
   // Keep just the last twelve rows and each column's running count.
@@ -192,6 +225,7 @@ async function sameView({ id, length, reverse, cut, view, train }) {
   if (total === 0) throw Error('Blank framebuffer');
   return {
     diff: (4 * changes) / a.length,
+    traffic,
     patch,
     x: Math.max(0, (spot % width) - size + 1),
     y: Math.floor((a.length / 4 - 1 - spot) / width),
@@ -262,13 +296,16 @@ await withGame(
         Math.max(...line.map((p) => p.patch)),
       );
     }
+    const cars = pairs.reduce((sum, pair) => sum + pair.traffic, 0);
+    if (ALL_ROUTES && ALL_SEAMS) assert.ok(cars > 1000, 'Missing road traffic');
+    console.log(cars, 'road car positions matched');
     pairs.sort((a, b) => b.diff - a.diff);
     console.log(browser, TRAIN, totals, levels, pairs.length, 'matched views', pairs.slice(0, 4));
     for (const pair of pairs) if (pair.diff >= 0.01) console.log('check', JSON.stringify(pair));
     assert.ok(pairs[0].diff < 0.01, 'visible jump ' + JSON.stringify(pairs[0]));
     pairs.sort((a, b) => b.patch - a.patch);
     console.log('Densest 12 px squares', pairs.slice(0, 4));
-    const limit = 12 * 12 * 0.75;
+    const limit = (12 * 12 * 2) / 3;
     for (const pair of pairs) if (pair.patch >= limit) console.log('patch', JSON.stringify(pair));
     assert.ok(pairs[0].patch < limit, 'local flash ' + JSON.stringify(pairs[0]));
   },

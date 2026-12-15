@@ -233,7 +233,7 @@ export function streaming(core, root, model, base, scene, sun, faces, canopy, fl
       group.userData.mill?.update(elapsed);
       group.userData.motion?.forEach(move => move(elapsed, position));
     }
-    life.draw(chunks, shift, Math.floor(position / 160), elapsed, compact, eye, gaze, flow);
+    life.draw(chunks, shift, Math.floor(position / 160), elapsed, compact, eye, gaze, flow, scene.fog.far);
     woods.light(shift, elapsed, compact);
     const pose = core.pose(0);
     falling(shift, elapsed, compact, pose, coaches, eye);
