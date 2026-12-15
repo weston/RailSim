@@ -20,9 +20,9 @@ export const chubu = {
   },
   20: { // Bright rows of tulips and scattered farmsteads of the Tonami plain.
     focus:.52,
-    bends:[[19,-4,8],[33,5,0],[43,5,0],[57,-10,5],[72,-4,-4],[83,0,0]],
+    bends:[[19,3,8],[27,9,0],[43,-3,0],[57,-9,5],[72,-4,-4],[83,0,0]],
     places:[[0,'town'],[10,'highTown'],[26,'river'],[36,'tulips'],[58,'fields'],[70,'stationCourt'],[90,'city']],
-    sights:[[16,'flyover'],[43,'farmstead',-1],[51,'farmstead',1],[65,'windbreak',-1],[77,'tsuzumi',-1]],
+    sights:[[16,'flyover'],[43,'farmstead',-1],[45,'tulipTower',1],[51,'farmstead',1],[65,'windbreak',-1],[77,'tsuzumi',-1]],
   },
   21: { // Fukui Station dinosaur plaza, farmland and the Shin-Hokuriku tunnel.
     focus:.54,
@@ -58,6 +58,6 @@ export const chubu = {
     focus:.47,
     bends:[[17,-7,6],[31,9,-8],[43,0,0],[58,0,0],[71,-9,5],[83,7,-6]],
     places:[[0,'town'],[9,'tea'],[21,'village'],[30,'pools'],[40,'hamana'],[60,'fishing'],[69,'carPort'],[81,'highTown'],[94,'city']],
-    sights:[[16,'teaHouse',1],[36,'rafts',-1],[50,'bentenjima',1],[56,'rafts',-1],[64,'boats',1],[75,'carShip',1],[86,'flyover']],
+    sights:[[16,'teaHouse',1],[36,'rafts',-1],[47,'lakeCruise',-1],[50,'bentenjima',1],[56,'rafts',-1],[64,'boats',1],[75,'carShip',1],[86,'flyover']],
   },
 };

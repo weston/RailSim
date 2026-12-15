@@ -27,9 +27,9 @@ export const kansai = {
   },
   31: { // Hanwa. Part with the airport railway and climb into the Izumi hills.
     focus:.59, crossing:[56,'citrus','mikan',-1],
-    bends:[[18,-15,3],[32,6,7],[46,21,22],[57,0,13],[67,-11,-21],[78,-3,-9],[84,-3,0]],
-    places:[[0,'city'],[11,'homes'],[20,'branch'],[39,'cut'],[44,'tunnel'],[53,'citrus'],[63,'blueSpan'],[74,'citrus'],[88,'town']],
-    sights:[[32,'airportSpur'],[41,'boreHood'],[67,'fishingSkiff',-1],[81,'mikanHut',-1]],
+    bends:[[18,-15,3],[32,6,7],[46,21,22],[57,0,13],[67,9,-21],[78,-9,-9],[84,-4,0]],
+    places:[[0,'city'],[11,'homes'],[20,'branch'],[39,'cut'],[44,'tunnel'],[53,'citrus'],[63,'blueSpan'],[72,'citrus'],[88,'town']],
+    sights:[[32,'airportSpur'],[41,'boreHood'],[67,'fishingSkiff',-1],[80,'mikanRail',1],[81,'mikanHut',-1]],
   },
   32: { // Rokko on the right, the Kobe waterfront and Meriken Park on the left.
     focus:.78,

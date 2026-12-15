@@ -12,6 +12,7 @@ import { clearance } from './route-clearance.mjs';
 import { compareShapes } from './route-shape-checks.mjs';
 import { checkReflection } from './route-reversal.mjs';
 import { terminalPlatform, throughPlatform } from './route-platform-checks.mjs';
+import { checkFootprint } from './route-motion-checks.mjs';
 import { checkPlantings } from './route-hillside-checks.mjs';
 import { checkBranches } from './route-branch-checks.mjs';
 import { checkStations } from './route-station-checks.mjs';
@@ -585,6 +586,7 @@ for (const id of ids) {
     }
     for (const run of [a, b]) {
       for (const sight of run.scenery.sights) {
+        checkFootprint(run.scenery, sight);
         const index = Math.floor(sight.at / 160);
         const group = run.profile[run === b ? run.scenery.sections.length - 1 - index : index];
         assert.notEqual(group[2], 2, route.name + ' at ' + km + ' km buried ' + sight.kind);

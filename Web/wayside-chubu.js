@@ -1,3 +1,4 @@
+import { tulipTower } from './wayside-tonami.js';
 import { shirahige } from './wayside-shirahige.js';
 import { switchback, overlook, hasagake } from './wayside-obasute.js';
 import { waterGate, eri } from './wayside-biwa.js';
@@ -8,6 +9,7 @@ import { block } from './wayside-rail.js';
 import { regatta } from './wayside-coast.js';
 import { greenhouse } from './wayside-country.js';
 import { house } from './wayside-town.js';
+import { lakeCruise } from './wayside-tourboat.js';
 import { hamana, bentenjima } from './wayside-hamana.js';
 import {
   kurobe,
@@ -223,6 +225,7 @@ export const chubuSights = {
   brickArches,
   mountainHotel,
   farmstead,
+  tulipTower,
   tsuzumi,
   raptor,
   fukuisaurus,
@@ -241,6 +244,7 @@ export const chubuSights = {
   granite,
   timberWalk,
   rafts,
+  lakeCruise,
   carShip,
   bentenjima,
   teaHouse: (p, s, side) => barn(p.at(s, side * 46, -1), 0x739476),

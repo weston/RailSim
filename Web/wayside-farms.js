@@ -28,23 +28,26 @@ export function produce(p, kind) {
   for (const side of [-1, 1]) {
     for (let j = 0; j < 10; j++) {
       if (p.byRoad(j * 16 + 8, 8)) continue;
-      const f = p.at(j * 16 + 8, side * 30, -0.94);
+      // In front of the park the flower beds end at the footpath.
+      const park = flower && side > 0 && p.near('tulipTower', j * 16 + 8, 34);
+      const width = park ? 5 : 37;
+      const f = p.at(j * 16 + 8, side * (11.5 + width / 2), -0.94);
       const tone = flower
         ? [0xef3f4e, 0xfebe1c, 0xf8e5cd, 0xd13d77, 0xf0811f][(j + side + 7) % 5]
         : j % 2
           ? leaf
           : grass;
-      f.box(0, 0, 0.01, 15.41, 37, 0.11, 0x86613f);
+      f.box(0, 0, 0.01, 15.41, width, 0.11, 0x86613f);
       for (let k = 0; k < 9; k++) {
         const x = (k - 4) * 1.59;
-        f.box(x, 0, 0.28, 1.19, 37.1, 0.46, leaf);
+        f.box(x, 0, 0.28, 1.19, width + 0.1, 0.46, leaf);
         if (flower) {
-          f.box(x, 0, 0.67, 1.13, 36.1, 0.28, tone);
+          f.box(x, 0, 0.67, 1.13, width - 0.9, 0.28, tone);
           const r = p.fork();
           if (!p.compact || k % 2 === 0)
             for (let q = 0; q < 5; q++) {
               const a = x + 0.81 * (r() - 0.5),
-                b = side * (-18.5 + 1.31 * r());
+                b = side * (-width / 2 + 1.31 * r());
               f.drum(a, b, 0.41, 0.038, 0.85, leaf);
               f.oval(a, b, 0.86, 0.18, 0.19, 0.22, tone);
             }
@@ -69,10 +72,11 @@ export function orchard(p, kind) {
   for (const side of [-1, 1]) {
     for (let i = 0; i < 20; i++) {
       const s = 4 + i * 8;
-      if (apple && side < 0 && p.near('appleBarn', s, 36)) continue;
+      if (apple && (side < 0 ? p.near('appleBarn', s, 36) : p.near('sannai', s, 32))) continue;
       const f = p.at(s, side * 14, -1),
         r = p.fork();
       for (let row = 0; row < (p.compact ? 2 : 4); row++) {
+        if (apple && side > 0 && !row && p.near('appleBarn', s - 12, 16)) continue;
         const y = row * 8.4 * side;
         const h = 2.83 + r() * 0.75;
         f.drum(0, y, 1.46, 0.21, 3, timber);

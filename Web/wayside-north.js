@@ -1,4 +1,5 @@
 import { cedarSteps } from './wayside-sugi.js';
+import { sannai } from './wayside-sannai.js';
 import { appleBarn } from './wayside-apples.js';
 import { silos, pasture } from './wayside-nasu.js';
 import { lit } from './wayside-light.js';
@@ -202,6 +203,7 @@ export const northernSights = {
   timberStacks,
   fishMarket,
   appleBarn,
+  sannai,
   windTurbines: turbines,
   otonrui: (p, s, side) => turbines(p, s, side, true),
   boreHood: (p, s, side) => gallery(p, s, side, true),

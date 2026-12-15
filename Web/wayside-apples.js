@@ -58,8 +58,17 @@ export function appleBarn(p, s, side) {
   // the E5's left windscreen pillar on the return from Aomori.
   const stand = p.at(s + 12, -side * 10.25, -1);
   pickup(stand.offset(0, 0, 0, Math.PI), 'apples');
+  // Sorting shade over the packed bins, open on the side of the lane.
+  const shed = stand.offset(5.86, 0, 0);
+  for (const x of [-3.61, 3.61]) {
+    shed.box(x, -1.38, 1.77, 0.15, 0.15, 3.59, iron);
+    shed.box(x, 1.38, 1.59, 0.15, 0.15, 3.17, iron);
+    shed.beam(x, 1.38, 2.09, x, 0.1, 3.27, 0.13, iron);
+  }
+  shed.beam(0, -1.72, 3.61, 0, 1.72, 3.09, 8.47, roof, 0.19);
+  shed.box(0, -1.72, 3.5, 8.51, 0.1, 0.32, sky);
   bins(stand.offset(5, 0.32, 0), 4, 5);
-  bins(stand.offset(8.21, -0.18, 0, -0.16), 3, 3);
+  bins(stand.offset(8.21, -0.18, 0, -0.16), 3, 4);
   ladder(stand.offset(11.73, 0.13, 0, Math.PI));
   bins(stand.offset(-6.27, 0.2, 0, 0.17), 5, 4);
   for (const d of [-1, 1]) {

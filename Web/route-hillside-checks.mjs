@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import * as T from 'three';
 import { woodland } from './woodland.js';
 import { waysideKit } from './wayside-kit.js';
+import { checkCarriers } from './route-motion-checks.mjs';
 import { waterwheels } from './wayside-asakura.js';
 
 const road = new Float32Array(1 + 21 * 6);
@@ -94,6 +95,7 @@ export function checkPlantings() {
       }
     }
     wheels(kit, reverse);
+    checkCarriers(kit, road, reverse);
   }
   woods.material.dispose();
   kit.material.dispose();

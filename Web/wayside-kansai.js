@@ -1,3 +1,4 @@
+import { citrus, mikanRail } from './wayside-mikan.js';
 import { lit } from './wayside-light.js';
 import { airportSpur, hinenoYard } from './wayside-hineno.js';
 import { kyoto } from './wayside-kyoto.js';
@@ -155,36 +156,6 @@ function harukas(p, s, side) {
     if (i < 2) for (let k = -4; k < 5; k++) g.tree(k * len * 0.1, -width * 0.39, 29.11, 4, 1);
   }
 }
-export function citrus(p) {
-  // Orchard retaining courses rise away from the rail.
-  for (const side of [-1, 1]) {
-    for (let i = 0; i < 16; i++) {
-      if (p.byRoad(5 + 10 * i, 6)) continue;
-      const g = p.at(5 + 10 * i, side * 13, -0.98);
-      for (let j = 0; j < 4; j++) {
-        const f = g.offset(0, side * j * 7, j * 1.41);
-        f.box(0, 0, -0.08 - j * 0.71, 10.72, 7.09, 0.48 + j * 1.4, j % 2 ? 0x879252 : 0x707d3b);
-        f.box(0, -side * 3.41, -0.62, 10.41, 0.23, 1.47, 0x878370);
-        f.tree(0, 0, 0, 5.82, 2, 3);
-        f.tree(1.3, 0, -0.27, 5.71, 1, 3);
-        const count = j ? 3 : 11;
-        for (let k = 0; k < count; k++) {
-          const a = k * 2.399 + i * 0.8;
-          f.oval(
-            2.59 * Math.sin(a),
-            2.41 * Math.cos(a),
-            2.28 + 1.73 * p.random(),
-            0.166,
-            0.166,
-            0.159,
-            k % 2 ? 0xff8514 : 0xffac1c,
-          );
-        }
-      }
-    }
-    grove(p, side, 68);
-  }
-}
 function mikanHut(p, s, side) {
   const f = p.at(s, side * 54, -1);
   barn(f, 0xab5b2f);
@@ -269,6 +240,7 @@ export const kansaiSights = {
   ujiBridge,
   airportSpur,
   mikanHut,
+  mikanRail,
   fishingSkiff: boats,
   dryingHouse(p, s, side) {
     barn(p.at(s, side * 60, -1), 0x52796a);

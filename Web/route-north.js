@@ -38,9 +38,9 @@ export const north = {
   },
   11: { // The northern tunnels and bright fruit orchards beside Hakkoda.
     focus:.8, bearing:226, peak:'hakkoda',
-    bends:[[14,-6,11],[29,6,-8],[42,10,-13],[59,-3,18],[70,-8,14],[80,1,-7],[89,7,-16]],
+    bends:[[14,-6,11],[29,6,-8],[42,10,-13],[59,1,18],[70,9,14],[81,-2,-7],[89,-6,-16]],
     places:[[0,'town'],[9,'cut'],[17,'tunnel'],[29,'cedars'],[39,'fishPort'],[50,'cut'],[55,'tunnel'],[72,'apples'],[90,'town']],
-    sights:[[35,'timberStacks',1],[44,'fishMarket',-1],[81,'appleBarn',-1],[87,'windbreak',1]],
+    sights:[[35,'timberStacks',1],[44,'fishMarket',-1],[78,'sannai',1],[81,'appleBarn',-1],[87,'windbreak',1]],
   },
   12: { // Tsugaru Strait. Descend from the wind farm and climb out by the bay.
     focus:.54,
