@@ -69,7 +69,31 @@ const pillars = [
   [33, 29.83, null, 'The first tower above the shore at Maiko'],
   [44, 61.26, null, 'Ikura falls above the green footbridge', true],
 ];
-const sheets = [
+// Both builds need the 12-car Chuo Rapid. On the return, measure from
+// the other platform to photograph the same four places in reverse.
+const chuoOnly = process.env.CHUO === '1';
+const kofu = [
+  [4, 25, 20, 'Where the houses give way to the cutting'],
+  [4, 38, 40, 'The Tokyo end of the tunnel'],
+  [4, 58, 60, 'The tunnel above the vines'],
+  [4, 79, 80, 'Between the vineyards and Kofu'],
+];
+const back = [...kofu]
+  .reverse()
+  .map(([id, cab, outside, caption]) => [id, 100 - cab, 100 - outside, caption, true]);
+const chuo = [
+  [1, 'Driver'],
+  [3, 'Outside'],
+].map(([view, label]) => ({
+  name: 'Chuo-' + label,
+  title: 'Over the pass and back · ' + label,
+  rows: [...kofu, ...back],
+  view,
+  sky: 0,
+  train: 'Chuo',
+  metres: 2240,
+}));
+const standard = [
   { name: 'E5-Windscreen', title: 'Past the window pillars', rows: pillars, view: 1, sky: 0, train: 'E5' },
   { name: 'E5-Driver', title: 'Longer tickets · Driver', rows: extended, view: 1, sky: 0, train: 'E5' },
   { name: 'E5-Outside', title: 'Longer tickets · Outside', rows: extended, view: 3, sky: 0, train: 'E5' },
@@ -79,6 +103,7 @@ const sheets = [
   { name: 'Crossings-Driver', title: 'Six crossings from the cab', rows: roads, view: 1, sky: 0 },
   { name: 'Crossings-Outside', title: 'The return trip', rows: roads, view: 3, sky: 0, reverse: true },
 ];
+const sheets = chuoOnly ? chuo : standard;
 const file = (sheet, side, index) => FRAMES + '/' + sheet.name + '-' + index + '-' + side + '.jpg';
 await matchedRides(
   sheets.flatMap((sheet) =>
@@ -88,6 +113,7 @@ await matchedRides(
       sky: sheet.sky,
       reverse: !!reverse,
       train: sheet.train,
+      metres: sheet.metres,
       percent: sheet.view === 1 ? cab : outside,
       file: (side) => file(sheet, side, i),
     })),
@@ -96,10 +122,12 @@ await matchedRides(
 
 // A shorter sheet for the PR opening. Use the same stored frames as the
 // six regional sheets, with no second exposure or change to the crop.
-for (const view of [1, 3]) {
-  const rows = [1, 3, 4, 41, 50].map((id) => daytime[id]);
-  const name = view === 1 ? 'Driver' : 'Outside';
-  sheets.push({ name, title: 'Five rides · ' + name, view, sky: 0, rows, sampler: true });
+if (!chuoOnly) {
+  for (const view of [1, 3]) {
+    const rows = [1, 3, 4, 41, 50].map((id) => daytime[id]);
+    const name = view === 1 ? 'Driver' : 'Outside';
+    sheets.push({ name, title: 'Five rides · ' + name, view, sky: 0, rows, sampler: true });
+  }
 }
 
 const browser = await launch(chromium);
@@ -123,7 +151,7 @@ try {
     }
     const base64 = await page.evaluate(comparisonSheet, {
       cards,
-      train: sheet.train ?? 'E233',
+      train: sheet.train === 'Chuo' ? 'E233-0 Chuo Rapid' : sheet.train ?? 'E233',
       title: sheet.title,
       view: sheet.view,
       light: sheet.sky === 2 ? 'Night' : 'Day',

@@ -4,7 +4,7 @@
 
 Try the two rides from Takamatsu. Both pass a railcar turning at Tadotsu. One stays on the coast and meets a freight train at the paper mill. The other loses its wires and winds into the gorge below the vine bridge.
 
-The comparison sheets show [main at 0908fc7](https://github.com/weston/kaitrain2/commit/0908fc7528f6172e95d69a7da901d4dc4e6f9fc6) beside [the scenery branch at 52d5d5d](https://github.com/weston/kaitrain2/commit/52d5d5d90b91e5e0808db500ce2ce46efed3d4fb). Both builds include all 54 trains through the six-car Kamome, the revised N700S and E5 cabs and the [first round of scenery](https://github.com/weston/kaitrain2/pull/1). Each line name in the tables opens that earlier sheet so you can also compare it with the original common ride.
+The first 500 comparisons show [main at 0908fc7](https://github.com/weston/kaitrain2/commit/0908fc7528f6172e95d69a7da901d4dc4e6f9fc6) beside [the scenery branch at 52d5d5d](https://github.com/weston/kaitrain2/commit/52d5d5d90b91e5e0808db500ce2ce46efed3d4fb). Both builds include all 54 trains through the six-car Kamome, the revised N700S and E5 cabs and the [first round of scenery](https://github.com/weston/kaitrain2/pull/1). Each line name in the tables opens that earlier sheet so you can also compare it with the original common ride.
 
 ## Left or right?
 
@@ -24,9 +24,11 @@ The comparison sheets show [main at 0908fc7](https://github.com/weston/kaitrain2
 
 ## Reading the sheets
 
-The [cab guide](TrackSightlines.csv) lists 510 trips on the E233, E5, H5, N700S and Kamome. Pick a train and direction, then look for the landmark near the listed percentage of the ride. The desktop and phone columns give the stretch where consecutive samples showed it. Each sample is 20 metres from the next. The guide checks up to 80 metres on either side of the listed point.
+The [cab guide](TrackSightlines.csv) lists 612 trips on six trains. Choose E233 for the ten-car Shonan or Chuo for the 12-car Chuo Rapid. The E5, H5, N700S and Kamome have longer short rides on many lines. Pick a train and direction, then look for the landmark near the listed percentage of the ride. The desktop and phone columns give the stretch where consecutive samples showed it. Each sample is 20 metres from the next. The guide checks up to 80 metres on either side of the listed point.
 
 **Open the distance next to any line for a six-view journey.** Each sheet follows one ride through three Driver views and three Outside views. For example, follow [the Tama crossing into Yokohama](Captures/Track/Line-01.webp), [the climb to Kofu](Captures/Track/Line-04.webp) or [the crossings and dunes before Tottori](Captures/Track/Line-45.webp). Each row compares the same moment on both builds. The galleries contain **473 distinct matching pairs**. A separate [sequence in motion](Captures/Track/Reflections.webp) adds **nine pairs** from the Tama and Seto bridges and a tunnel in the mountains on the way to Kofu. Watch the reflection in the middle frame. For **six more pairs**, [follow the cranes](Captures/Track/Cranes.webp) from both directions on the E5. Together with the **12 pairs** in [Left or right?](#left-or-right), that makes **500 matched pairs**.
+
+For the 12-car Chuo Rapid, follow the same four places in both directions in [Driver](Captures/Track/Chuo-Driver.webp) and [Outside](Captures/Track/Chuo-Outside.webp). Watch the chimney above the vines on the right as you leave the tunnel. It appears on the left on your way back. These **16 additional pairs** use [main at 147d72b](https://github.com/weston/kaitrain2/commit/147d72b458241c3520376d75e1baee0a701d31e7) and [the combined branch at 08db81d](https://github.com/weston/kaitrain2/commit/08db81d3e3c6b5b384763c50f607d833d8ec52ef), both with 55 trains. See the [five-train guide for the earlier pictures](https://github.com/weston/kaitrain2/blob/110ed664cfb83678a3071c6a91c1818b0c03cef2/Docs/TrackSightlines.csv).
 
 - The regional sheets contain **204 matched pairs** from the running game. Each pair uses the same short E233 ticket, camera, direction, progress, daytime sky and hidden HUD. The desktop Driver and Outside views both go out. Outside looks back. The phone views go out and back in portrait WebKit at 390 × 844.
 - The 51 individual journeys reuse each regional Driver and Outside pair and add **204 more pairs** at other points along the line.

@@ -288,7 +288,7 @@ In the [six side-by-side comparisons](TrackChecklist.md#left-or-right), the [cap
 
 Each pair uses the same short ticket, train, direction, camera, percentage, lighting and hidden HUD. The regional, crossing and night sheets use an E233. The [longer ticket comparisons](../Web/track-review.mjs) use an E5 and include the return from Yokohama. Driver crops the same part of each windscreen. Outside shows the full frame and looks back, so it often stops a little later. The [six views of each line](TrackChecklist.md#reading-the-sheets) reuse both regional frames and add two more points in each camera. The five starter comparisons use frames from the regional sheets. For the crossings and night rides, Outside shows the return journey.
 
-Build [the main branch used for these comparisons](https://github.com/weston/kaitrain2/commit/0908fc7528f6172e95d69a7da901d4dc4e6f9fc6) separately with `Scripts/web.sh build`. Set `BEFORE_BUILD` to its staged `BuildLocal/Web` directory. The published sheets use the game from [52d5d5d](https://github.com/weston/kaitrain2/commit/52d5d5d90b91e5e0808db500ce2ce46efed3d4fb) and the [desktop](../Web/track-views.mjs), [phone](../Web/route-sights.mjs) and [special](../Web/track-review.mjs) review positions from this checkout. Run these commands here to compare the same views with the current code.
+Build [the main branch used for these comparisons](https://github.com/weston/kaitrain2/commit/0908fc7528f6172e95d69a7da901d4dc4e6f9fc6) separately with `Scripts/web.sh build`. Set `BEFORE_BUILD` to its staged `BuildLocal/Web` directory. The 500 comparisons on the 54-train build use the game from [52d5d5d](https://github.com/weston/kaitrain2/commit/52d5d5d90b91e5e0808db500ce2ce46efed3d4fb) and the [desktop](../Web/track-views.mjs), [phone](../Web/route-sights.mjs) and [special](../Web/track-review.mjs) review positions from this checkout. Run these commands here to compare the same views with the current code.
 
 ```sh
 Scripts/test.sh
@@ -308,11 +308,11 @@ ALL_ROUTES=1 ALL_SEAMS=1 node Web/route-stream-checks.mjs
 BEFORE_BUILD="$BEFORE_BUILD" OUT=Docs/Captures/Track node Web/route-reflection-checks.mjs
 BEFORE_BUILD="$BEFORE_BUILD" OUT=Docs/Captures/Track node Web/route-flight-checks.mjs
 DEVICE=phone BROWSER=webkit node Web/route-flight-checks.mjs
-for train in E233 E5 H5 N700S Kamome; do
+for train in E233 E5 H5 N700S Kamome Chuo; do
   TRAIN="$train" APPROACH=1 OUT="BuildLocal/sights/$train-desktop" node Web/route-sight-checks.mjs
   TRAIN="$train" APPROACH=1 DEVICE=phone BROWSER=webkit OUT="BuildLocal/sights/$train-phone" node Web/route-sight-checks.mjs
 done
-TRAINS=E233,E5,H5,N700S,Kamome REPORT=BuildLocal/TrackSightlines.csv node Web/route-sight-report.mjs
+TRAINS=E233,E5,H5,N700S,Kamome,Chuo REPORT=BuildLocal/TrackSightlines.csv node Web/route-sight-report.mjs
 node Web/route-light-checks.mjs
 node Web/route-bore-checks.mjs
 TRAIN=H5 node Web/route-bore-checks.mjs
@@ -323,11 +323,17 @@ BEFORE_BUILD="$BEFORE_BUILD" node Web/track-phone-review.mjs
 OUT=Docs/Captures/Track BEFORE_BUILD="$BEFORE_BUILD" node Web/route-traces.mjs
 ```
 
-With `APPROACH=1`, the test checks the landmark at 20-metre intervals up to 80 metres before and after the listed cab position. At least four successive frames, including that position, have to show it. Each sample compares a pair of identical views against the same shot with only the subject hidden. The tests count pixels inside the screen edges and check that removing the subject changes more pixels than animation noise.
+To repeat the [12-car Chuo Rapid round trip](Captures/Track/Chuo-Driver.webp), build [147d72b](https://github.com/weston/kaitrain2/commit/147d72b458241c3520376d75e1baee0a701d31e7) and [08db81d](https://github.com/weston/kaitrain2/commit/08db81d3e3c6b5b384763c50f607d833d8ec52ef) separately. Set `MAIN_55` and `SCENERY_55` to their staged Web directories. The [Outside sheet](Captures/Track/Chuo-Outside.webp) looks back at 20%, 40%, 60% and 80% in both directions. Driver looks ahead at 25%, 38%, 58% and 79% going out, then at 21%, 42%, 62% and 75% coming back.
+
+```sh
+CHUO=1 BEFORE_BUILD="$MAIN_55" AFTER_BUILD="$SCENERY_55" node Web/track-review.mjs
+```
+
+For the [five-train cab guide](https://github.com/weston/kaitrain2/blob/110ed664cfb83678a3071c6a91c1818b0c03cef2/Docs/TrackSightlines.csv) on the earlier build, omit `Chuo` from the two train lists above. With `APPROACH=1`, the test checks the landmark at 20-metre intervals up to 80 metres before and after the listed cab position. At least four successive frames, including that position, have to show it. Each sample compares a pair of identical views against the same shot with only the subject hidden. The tests count pixels inside the screen edges and check that removing the subject changes more pixels than animation noise.
 
 The [cab guide](TrackSightlines.csv) gives a point to look up and a continuous run of successful samples around it. Read each percentage from the station where you boarded. For example, on the E233 from Hiroshima, watch the mouth of the tunnel a quarter of the way to Okayama. A subject may stay visible beyond either end of the sampled stretch. The [report script](../Web/route-sight-report.mjs) checks the direction, train and selected landmark before joining the two sets of measurements.
 
-On longer tickets the E5, H5, N700S and Kamome checks look for the same landmarks in the same order. It measures back from each site in metres, with [separate distances for the approaches that frame differently](../Web/route-sight-checks.mjs). At Seikan the viewing position is 26 metres before the tunnel. The separate sky test looks at the same mouth from farther away. Both train tests keep the same minimum pixel counts and repeat each view to measure rendering noise.
+On longer tickets the check looks for the same landmarks in the same order. It measures back from each site in metres, with [separate distances for the approaches that frame differently](../Web/route-sight-checks.mjs). At Seikan the viewing position is 26 metres before the tunnel. The separate sky test looks at the same mouth from farther away. All six trains use the same minimum pixel counts and repeat each view to measure rendering noise.
 
 For the browser checks, use `BROWSER=webkit` with `DEVICE=phone`, `DEVICE=landscape` or `DEVICE=ipad` to exercise a touch layout. These use desktop WebKit with an emulated viewport.
 
