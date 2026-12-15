@@ -2,6 +2,7 @@
 #include "Janney.h"
 #include "Yamaguchi.h"
 #include "Ginga.h"
+#include "Hito.h"
 #include "NumberPlate.h"
 #include <algorithm>
 #include <tuple>
@@ -61,7 +62,7 @@ void railings(Model& m,double height,int side){
 // Leave room between the running board and the swept envelopes of the rods.
 void auxiliaries(Model& m,const Spec& s,double r,double h){
     const double L=s.nose();
-    const bool old=s.series==Series::Mogul || s.series==Series::Consolidation;
+    const bool old=s.bodySeries()==Series::Mogul || s.series==Series::Consolidation;
     const bool heavy=s.bodySeries()==Series::D51 || s.series==Series::C62;
     // The feedwater heater sits across the pilot on these two classes.
     if(s.series==Series::C57 || s.bodySeries()==Series::C58){
@@ -375,6 +376,7 @@ void steamDetails(Model& m,const Spec& s,Model& frame,bool helper){
         if(s.series==Series::Yamaguchi && !s.tandem())yama::d51(m,s);
         if(s.yamaguchi())yama::decorate(m,s,h,helper);
         if(s.series==Series::Ginga)ginga::mark(m,h-.155);
+        if(s.series==Series::Hitoyoshi)hito::trimEngine(m,h);
         if(s.series==Series::Gunma){
             gunmaMark(m,h-.695);
             snowPlough(frame);

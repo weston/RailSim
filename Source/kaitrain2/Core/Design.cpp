@@ -108,6 +108,7 @@ Proposal LocalDesigner::interpret(std::string_view prompt,Spec s) const {
         {"laview",Series::Laview},{"skyliner",Series::Skyliner},{"saphir",Series::Saphir},{"odoriko",Series::Saphir},
         {"seven stars",Series::SevenStars},{"shiki shima",Series::ShikiShima},{"shikishima",Series::ShikiShima},{"mizukaze",Series::Mizukaze},
         {"annaka",Series::Annaka},{"eh500 21",Series::Annaka},{"momotaro",Series::EF210},{"kintaro",Series::EH500},{"dd51",Series::DD51},{"super rail cargo",Series::M250},
+        {"58654",Series::Hitoyoshi},{"hitoyoshi",Series::Hitoyoshi},
         {"c58 239",Series::Ginga},{"c58239",Series::Ginga},{"ginga",Series::Ginga},
         {"d51 200",Series::Yamaguchi},{"d51200",Series::Yamaguchi},{"yamaguchi",Series::Yamaguchi},
         {"d51 498",Series::Gunma},{"d51498",Series::Gunma},

@@ -197,7 +197,32 @@ function craneCloth(name) {
   `;
 }
 
+function kumaCloth(name) {
+  const leather = ['PlumWeave', 'IndigoWeave', 'CocoaWeave'].includes(name);
+  const brocade = ['RiverWeave', 'GoldWeave'].includes(name);
+  if (leather)
+    return `
+    vec2 thread=vec2(vTuft.y,vTuft.z-vTuft.x*.72)*116.;
+    float luster=.071*cos(thread.x*6.28)*cos(thread.y*5.6);
+    diffuseColor.rgb*=1.+luster*(1.-smoothstep(.183,.822,length(fwidth(thread))));
+  `;
+  return `
+    vec2 field=vec2(vTuft.y+vTuft.x*.257,vTuft.z+vTuft.x*.943);
+    vec2 tile=field*vec2(21.,19.);
+    vec2 d=abs(fract(tile)-.5);
+    float pixel=length(fwidth(tile));
+    float cut=max(d.x,d.y);
+    float gold=1.-smoothstep(.017,.065,abs(cut-.306));
+    float check=mod(dot(floor(tile),vec2(1.)),2.);
+    float veil=1.-smoothstep(.222,1.,pixel);
+    diffuseColor.rgb*=1.+veil*(check*.463-.222);
+    diffuseColor.rgb+=vec3(.871,.578,.226)*veil*gold*${brocade ? '.211' : '.089'};
+    diffuseColor.rgb*=1.+veil*.071*sin(126.*tile.x);
+  `;
+}
+
 const patterns = {
+  Hito: kumaCloth,
   C11: craneCloth,
   OM400: osakaWeave,
   G1000: brickSeats,
@@ -229,6 +254,8 @@ export function weave(s, series) {
   const airport = series === 'E259';
   const cobalt = series === 'AE' && s.name === 'SandWeave';
   const laview = series === '001';
+  if (series === 'Hito' && ['PlumWeave', 'IndigoWeave', 'CocoaWeave'].includes(s.name))
+    cloth.roughness = 0.47;
   const pattern = patterns[series];
   const seatCheck = airport && s.name === 'CharcoalWeave';
   const floorCheck = airport && s.name === 'SandWeave';

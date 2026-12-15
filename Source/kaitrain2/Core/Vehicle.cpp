@@ -13,6 +13,7 @@
 #include "Aichi.h"
 #include "Kushiro.h"
 #include "Ginga.h"
+#include "Hito.h"
 #include "Saloon.h"
 #include "Express.h"
 #include "NumberPlate.h"
@@ -1560,6 +1561,10 @@ Model buildCar(Spec spec,Car role,CarBuild options){
         if(doors)(*doors)[0]=std::move(door);
         else m.mount(door,{doorPosition(helper,0)});
         return m;
+    }
+    if(spec.hitoyoshi()){
+        int car=role==Car::Tail?3:carIndex;
+        return hito::coach(spec,car,seats,trucks,doors);
     }
     if(spec.ginga()){
         int car=role==Car::Tail?4:carIndex;

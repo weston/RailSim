@@ -79,6 +79,7 @@ inline bool hasDecks(const Spec& s,Car role,int car=1){
 }
 // The sleeper fits two levels under a conventional-line roof.
 inline double shellHeight(const Spec& s,Car role,int car=1){
+    if(s.hitoyoshi() && role!=Car::Lead)return 3.76;
     if(s.ginga() && role!=Car::Lead)return 3.65;
     if(s.nanatsu() && role!=Car::Lead)return 4.08;
     if(s.narita())return 3.655; // Raised lookout sits above the regular saloon roof.
@@ -88,6 +89,7 @@ inline double shellHeight(const Spec& s,Car role,int car=1){
     return grandHikariSet(s)?4.49:std::max(4.35,s.roof());
 }
 inline int doorGroups(const Spec& s,Car role,int car=1){
+    if(s.hitoyoshi())return 1;
     if(s.ginga())return role==Car::Coach && car==1?2:1;
     if(s.shitsugen())return role==Car::Coach && car!=1?2:1;
     if(s.yamaguchi())return role==Car::Coach && (s.number35(car)==2 || s.number35(car)==4)?2:1;
@@ -133,6 +135,11 @@ inline double localEntry(const Spec& s,Car role,int i,int car=1){
 }
 // Door centres in the finished car, after turning the last cab around.
 inline double entryCenter(const Spec& s,Car role,int i,int car=1){
+    if(s.hitoyoshi()){
+        if(role==Car::Lead)return s.door();
+        if(role==Car::Tail)return -2.194;
+        return car==1?-17.443:-.98;
+    }
     if(s.ginga()){
         if(role==Car::Lead)return s.door();
         if(role==Car::Tail)return -17.449;
@@ -396,6 +403,7 @@ Model buildFixture(Fixture part);
 inline constexpr double tieSpacing=.64;
 // Distance between axle centres. Fixed and rotating parts must agree.
 inline double bogiePitch(const Spec& s,int car=0){
+    if(s.hitoyoshi() && car)return 2.1;
     if(s.ginga() && car)return car==4 || car==1?2.1:2.;
     if(s.shitsugen() && car)return car==2?2.45:2.1;
     if(s.number35(car))return 2.1;
@@ -429,6 +437,10 @@ inline V doorPosition(const Spec& s,double fraction,int group=0,Car role=Car::Le
         return {(group?.669:-.669)*v*v*(3.-2.*v),-.098*std::min(1.,t/.096),0};
     }
     if(s.hauledGoods() || s.railCargo())return {s.door()-.796*t,.112*std::min(t*7.,1.),0.};
+    if(s.hitoyoshi() && role!=Car::Lead){
+        double dx=role==Car::Tail?-.991:car==1?.991:-.745;
+        return {dx*t*t*(3.-2.*t),0.,0.};
+    }
     if(s.ginga() && role!=Car::Lead){
         double dx=role==Car::Coach && car==1 && !group?-1.084:1.084;
         return {dx*t*t*(3.-2.*t),0.,0.};

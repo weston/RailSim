@@ -73,7 +73,7 @@ export async function showroomTest(browser, url, engine) {
     await tap('unlimited');
     await tap('close');
     await tap('trains');
-    assert.equal(await p.locator('.rr-peek').count(), 63);
+    assert.equal(await p.locator('.rr-peek').count(), 64);
     for (const width of [320, 390, 768, 1024]) {
       await p.setViewportSize({ width, height: 700 });
       const good = await p
@@ -324,6 +324,15 @@ export async function showroomTest(browser, url, engine) {
               if (tilt > 0.8) window.frameCheck.shellLegs += o.count;
             }
             if (o.name === 'Test platform' && o.visible) window.frameCheck.platform = o.position.x;
+            if (o.name === 'Hitoyoshi stamp desk' && o.visible) {
+              const seal = o.getObjectByName('Hitoyoshi seal');
+              const stamp = o.getObjectByName('Wooden stamp');
+              window.frameCheck.stamp = {
+                ink: seal.visible,
+                lift: seal.parent.position.y,
+                wood: stamp.position.x,
+              };
+            }
             if (o.name === 'Ginga night sky' && o.visible)
               window.frameCheck.planet = o.material.uniforms.time.value;
             if (o.name === 'Daruma stove' && o.visible) {
@@ -1117,6 +1126,42 @@ export async function showroomTest(browser, url, engine) {
     await action('rear');
     await action('tour');
     assert.match(await p.locator('.rr-caption span').textContent(), /Premium.*8/);
+    await action('close');
+    await closed();
+    await p.setViewportSize({ width: 390, height: 844 });
+    await tap('look:Hito');
+    await ready();
+    await fits(320, 568);
+    await action('pistons');
+    assert.equal(await p.locator('[data-model=stamp]').isVisible(), false);
+    await action('tour');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Maple lounge · Car 1');
+    await p.waitForFunction(() => window.frameCheck.windowView === 'kuma.webp');
+    await action('stamp');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Kuma River · Car 2');
+    await p.waitForFunction(() => window.frameCheck.stamp?.ink === false);
+    await fits(390, 844);
+    await p.touchscreen.tap(195, 422);
+    await p.waitForFunction(() => window.frameCheck.stamp?.ink && window.frameCheck.stamp.lift > 0.162);
+    assert.equal(await p.locator('[data-model=stamp]').getAttribute('aria-label'), 'Next card');
+    await fits(568, 320);
+    await p.touchscreen.tap(284, 152);
+    await p.waitForFunction(() => window.frameCheck.stamp?.ink === false);
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Cherry blossom · Car 2');
+    await action('stamp');
+    await p.waitForFunction(() => window.frameCheck.stamp?.ink);
+    await action('stamp');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Mountain pass · Car 2');
+    await action('stamp');
+    await action('light');
+    await p.waitForFunction(
+      () => window.frameCheck.windowView === 'kuma-moon.webp' && window.frameCheck.stamp?.ink,
+    );
+    await action('stamp');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Kuma River · Car 2');
+    await slider.fill('1000');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Little red chair · Car 3');
+    await p.waitForFunction(() => !window.frameCheck.stamp);
     await action('close');
     await closed();
     await p.setViewportSize({ width: 390, height: 844 });

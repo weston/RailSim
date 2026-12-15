@@ -205,7 +205,7 @@ void stool(Model& m,int side){
 }
 void fittings(Model& m,const Spec& s){
     const bool small=s.series==Series::C11;
-    const bool early=s.series==Series::Mogul || s.series==Series::Consolidation;
+    const bool early=s.bodySeries()==Series::Mogul || s.series==Series::Consolidation;
     Surface lining=small?CabMist:s.series==Series::C62||s.series==Series::C57?CabSlate:CabGreen;
     // Floorboards meet the existing step at platform height.
     double deck=2.655/18.;

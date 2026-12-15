@@ -13,6 +13,7 @@ const char* identity(Series id){
         case C62:return "C62 2";
         case C11:return "C11 171";
         case C57:return "C57 1";
+        case Hitoyoshi:return "58654";
         case Ginga:return "C58 239";
         case C58:return "C58 1";
         case Mogul:return "8630";
@@ -54,7 +55,7 @@ void lantern(Model& m,V p,double r,bool brass){
 }
 
 void smokebox(Model& m,const Spec& s,double h,double r){
-    const bool early=s.series==Mogul||s.series==Consolidation;
+    const bool early=s.bodySeries()==Mogul||s.series==Consolidation;
     auto barrel=[&](Surface mat,double from,double to,double radius){
         m.tube(mat,{-from,0,h},{-to,0,h},radius,56);
     };
@@ -107,7 +108,7 @@ void smokebox(Model& m,const Spec& s,double h,double r){
     bool red=s.series==Consolidation || s.series==Yamaguchi;
     numberPlate(m,{-.933,0,h+.374},{1,0,0},{0,1,0},identity(s.series),s.series==C11 || s.series==Gunma || s.series==Ginga || s.series==Yamaguchi?.123:.139,
                 Stripe,red?Carmine:Rubber);
-    lantern(m,{-.914,0,h+r+.186},early?.184:.159,s.series==Mogul);
+    lantern(m,{-.914,0,h+r+.186},early?.184:.159,s.bodySeries()==Mogul);
     if(s.series!=Yamaguchi && (s.bodySeries()==D51||s.series==C62||red))lantern(m,{-1.032,-.35,h+r+.181},red?.136:.108,false);
     if(s.series==Gunma || s.series==Yamaguchi){
         // Curved hood over the main lamp, clear of the smaller backup.
@@ -166,7 +167,7 @@ void bonnet(Model& m,double x,double floor,double span,double width,double heigh
 }
 
 void stackAndDomes(Model& m,const Spec& s,double h,double r){
-    bool early=s.series==Mogul||s.series==Consolidation;
+    bool early=s.bodySeries()==Mogul||s.series==Consolidation;
     double L=s.nose();
     // The lip follows the emission point used by the exhaust renderer.
     auto shaft=[&](Surface metal,double base,double z,double low,double high){
@@ -227,7 +228,7 @@ void stackAndDomes(Model& m,const Spec& s,double h,double r){
         }
     }else if(early||s.series==C11){
         double u=s.series==Consolidation?.468:.406;
-        bonnet(m,-L*.45,base+.252,u*2.13,u*2.,s.series==Mogul?.34:.327);
+        bonnet(m,-L*.45,base+.252,u*2.13,u*2.,s.bodySeries()==Mogul?.34:.327);
         bonnet(m,-L*.685,base+.221,.797,.715,.299);
         if(early){
             m.tube(Stripe,{-L*.45,0,base+.012},{-L*.45,0,base+.058},u+.008,28);
@@ -250,7 +251,7 @@ void stackAndDomes(Model& m,const Spec& s,double h,double r){
         m.tube(Stripe,{p.x,y,3.934},{p.x,y,4.044},.087,14);
     }
     for(double x=1.561;x<L;x+=1.31){
-        Surface metal=((s.series==C57||s.series==Mogul) && x>2.6)?Stripe:Iron;
+        Surface metal=((s.series==C57||s.bodySeries()==Mogul) && x>2.6)?Stripe:Iron;
         spin(m,metal,{-x,0,h},{-x-.047,0,h},r+.017,r+.017,48);
     }
 }
@@ -359,7 +360,7 @@ void steamBoiler(Model& m,const Spec& s){
     const double r=steamLayout(s.series).barrel,h=2.425+r*.25;
     smokebox(m,s,h,r);
     stackAndDomes(m,s,h,r);
-    if(!s.yamaguchi() && s.series!=Yamaguchi)for(int side:{-1,1})deflectors(m,s.series==Ginga?C58:s.series,side);
+    if(!s.yamaguchi() && s.series!=Yamaguchi)for(int side:{-1,1})deflectors(m,s.series==Ginga?C58:s.series==Hitoyoshi?Mogul:s.series,side);
     if(s.series==Series::C58)parade(m);
 }
 namespace {
@@ -368,7 +369,7 @@ void bunker(Model& m,const Spec& s,Model& frame){
     double start=s.nose()+2.908;
     double length=s.length()-.166,span=length-start;
     double mid=-(start+length)*.5;
-    const bool early=s.series==Series::Mogul||s.series==Series::Consolidation;
+    const bool early=s.bodySeries()==Series::Mogul||s.series==Series::Consolidation;
     const double crown=s.series==Series::C62?3.636:s.bodySeries()==Series::D51?3.477:early?3.084:3.298;
     // A flared coal space over the forward part of the water tank.
     frame.box(Iron,{mid,0,.983},{span+.083,2.717,.162});
@@ -401,7 +402,14 @@ void bunker(Model& m,const Spec& s,Model& frame){
                 for(int v:{-1,1})frame.beam(Iron,p,p+V{v*half,0,.047},.108,.028);
             }
         }
-        for(double center:{-s.nose()-4.17,-s.length()+1.64}){
+        if(s.series==Series::Hitoyoshi){
+            frame.box(Iron,{mid,k*1.057,.783},{span-.151,.164,.187});
+            for(double axle:gear.tenderX(s))for(int dir:{-1,1}){
+                V anchor{axle+.267*dir,k*1.127,.845};
+                frame.beam(Iron,anchor,{axle+.173*dir,k*1.127,.275},.068,.107);
+                frame.tube(Seal,anchor,anchor+V{0,k*.086,0},.06);
+            }
+        }else for(double center:{-s.nose()-4.17,-s.length()+1.64}){
             frame.box(Iron,{center,k*.973,.749},{2.31,.25,.151});
             frame.box(Alloy,{center,k*1.104,.782},{2.064,.025,.02});
             for(int side:{-1,1}){
@@ -443,7 +451,7 @@ void bunker(Model& m,const Spec& s,Model& frame){
 
 void cabRoof(Model& m,const Spec& s){
     double L=s.nose(),half=s.halfWidth()+.133;
-    bool early=s.series==Series::Mogul || s.series==Series::Consolidation;
+    bool early=s.bodySeries()==Series::Mogul || s.series==Series::Consolidation;
     double front=-L+(early?.52:.279),rear=-L-(early?2.972:2.758);
     auto arc=[&](double x,int j,double down){
         double y=(j-16.)/16.;
@@ -475,7 +483,7 @@ void cabRoof(Model& m,const Spec& s){
 
 void frameWindow(Model& m,const Spec& s,int k){
     const double L=s.nose(),y=k*(s.halfWidth()+.035);
-    const bool old=s.series==Series::Mogul || s.series==Series::Consolidation;
+    const bool old=s.bodySeries()==Series::Mogul || s.series==Series::Consolidation;
     const Surface trim=old?Stripe:Iron;
     const double edge=k<0?2.234:.958;
     for(double z:{2.331,3.265}){

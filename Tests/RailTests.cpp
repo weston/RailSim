@@ -46,6 +46,7 @@ static void checkMesh(const Model& m){
 #include "YamaguchiTests.h"
 #include "KushiroTests.h"
 #include "GingaTests.h"
+#include "HitoTests.h"
 #include "CompanyTests.h"
 #include "SceneryTests.h"
 static void checkShortRides(){
@@ -63,8 +64,9 @@ static void checkShortRides(){
         else if(s.conventional() && !citySet(s) && !s.takasaki() && !s.heritage() && !ls01(s) && !s.seto() &&
            !s.fittedExpress() && !s.nanatsu() && !s.jnrLocal() && !s.metroSet() && !s.railCargo() && !s.hauledGoods())assert(s==batch);
         else {
-            assert(s.cars>=(s.ginga()?5:6) && s.cars<=16 && s.cars>batch.cars);
-            if(s.ginga())assert(estimate(s).capacity==176);
+            assert(s.cars>=(s.hitoyoshi()?4:s.ginga()?5:6) && s.cars<=16 && s.cars>batch.cars);
+            if(s.hitoyoshi())assert(estimate(s).capacity==132);
+            else if(s.ginga())assert(estimate(s).capacity==176);
             else if(s.shima())assert(estimate(s).capacity==138);
             else if(s.hinotori())assert(estimate(s).capacity==327);
             else if(s.narita())assert(estimate(s).capacity==290);
@@ -284,7 +286,7 @@ static void checkGangways(){
             if(s.cars==2 && role==Car::Coach)continue;
             // Check a closed saloon clear of the two open decks and any helper.
             const int coach=s.heritage()?s.cars-3:1;
-            const double width=s.ginga()?1.4:s.yamaguchi()?yama::half:s.halfWidth();
+            const double width=s.hitoyoshi()?hito::half:s.ginga()?1.4:s.yamaguchi()?yama::half:s.halfWidth();
             const auto shell=buildCar(s,role,{.oneWay=true,.carIndex=coach});
             // The LSE cab and air conditioners sit above the gangway roof.
             double h=s.lse()?lse::arch:shellHeight(s,role);
@@ -1152,6 +1154,7 @@ int main(){
     checkYamaguchi();
     checkKushiro();
     checkGinga();
+    checkHito();
     checkInstruments();
     checkCabSightlines();
     checkCorridor();

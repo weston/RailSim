@@ -266,7 +266,7 @@ Model buildSteam(const Spec& s,bool movingHandle,Model* chassis,Model* cover,boo
     m.box(Paint,{mid,0,1.672},{span,2.65,1.489});
     for(int k:{-1,1}){
         m.box(Paint,{mid,1.302*k,2.604},{span,.097,.544});
-        if(s.series!=Series::Yamaguchi)m.box(Stripe,{mid,k*1.359,1.89},{span,.018,.036});
+        if(s.series!=Series::Yamaguchi && s.series!=Series::Hitoyoshi)m.box(Stripe,{mid,k*1.359,1.89},{span,.018,.036});
         for(double x=.12;x<span;x+=.224)m.tube(Alloy,{-start-x,k*1.318,1.252},{-start-x,k*1.341,1.252},.018,6);
     }
     if(tank)coal(m,mid,span,2.718);

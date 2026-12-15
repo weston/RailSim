@@ -43,6 +43,12 @@ Mapzen. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Adminis
 
 kaitrain2 quantizes the heights, groups sea samples and estimates structure types for gameplay. Mapzen and the source agencies have no role in those estimates.
 
+## 58654 and SL Hitoyoshi
+
+[JR Kyushu](https://www.jrkyushu.co.jp/trains/sllastyear/index.html) and [Rail Hobidas](https://rail.hobidas.com/news/192403/) describe this former excursion. RailFile’s profile views of [58654](https://railfile.jp/kyushu/car/2009/04/58654.html), [car 1](https://railfile.jp/kyushu/car/2009/04/ohafu50-701.html), [car 2](https://railfile.jp/kyushu/car/2009/04/oha50-701.html) and [car 3](https://railfile.jp/kyushu/car/2009/04/ohafu50-702.html) inform the wheelsets, gold lining, high roof and asymmetric glazing. The brass tracery, headboard and lettering are original approximations. The driving profile uses estimated mass, power and speed.
+
+[Sonic Rail Garden’s seating chart](https://sonicrailgarden.sakura.ne.jp/seat_58654hitoyoshi_seatmap.html) and [interior views](https://sonicrailgarden.sakura.ne.jp/seat_58654hitoyoshi.html) inform the 40, 48 and 44 places, lounge benches and wood finishes. A [description of the on-board stamp](https://news.mynavi.jp/article/20161024-sl/) inspired the three illustrated cards, printed seal and wooden stamp. The two panoramas come from the game’s Kyushu route. The cards, sound, models and illustrations are made in code. Reference photographs and ticket art are not distributed.
+
 ## C58 239 and SL Ginga
 
 [JR East’s locomotive sheet](https://www.jreast.co.jp/press/2022/morioka/20220418_mr01.pdf#page=2) gives the C58 dimensions. The four coaches follow [JR East’s announcement](https://www.jreast.co.jp/press/2013/20131103.pdf), [side photographs and seat counts](https://itreni.net/jnrkeishikipage/dc/dc141/jrdc141_700.html), [ride photographs](https://odekake.life/jreast_sl_ginga/) and the car numbers and equipment table in J-TREC Technical Review, issue 3, December 2014, pages 82–85, “JR 東日本 SL 銀河 キハ141 系改造車”. The model combines estimated steam power with the three diesel engines. The end cabs, truck frames, stair wells and gallery layouts are simplified and the wheels fit the common track.

@@ -743,6 +743,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             item.set("offset",s.carOffset(i));
             if(i && !s.helper(i) && doorGroups(s,role,i)==1 && entryCenter(s,role,0,i)<-10)item.set("aftOnly",true);
             if(shop && s.yamaguchi() && i==s.cars-1)item.set("balcony",mesh(yama::deckDoor(),true));
+            if(shop && i && s.hitoyoshi())item.set("hitoyoshi",i);
             if(shop && i && s.ginga())item.set("ginga",i);
             if(shop && i && s.shitsugen()){
                 item.set("marsh",true);
