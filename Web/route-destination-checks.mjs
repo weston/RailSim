@@ -57,7 +57,9 @@ await withGame(async (page, check, browser) => {
         check();
         const [origin, destination] = reverse ? [b, a] : [a, b];
         const rolling = train === 'LSE';
-        const destinations = rolling ? [] : [destination.toUpperCase()];
+        // Seven Stars starts with the DF200. Its number plate is fixed
+        // geometry. Only the train that meets it paints a destination.
+        const destinations = rolling || train === 'Stars' ? [] : [destination.toUpperCase()];
         if (other !== 'EF210') destinations.push((loop ? a : origin).toUpperCase());
         const roll = rolling ? ['HAKONE', 'SAGAMI', 'ENOSHIMA'] : [];
         assert.deepEqual(

@@ -396,16 +396,18 @@ When the player changes lines, the next train can reuse the previous train’s p
 
 With the [revised Sunrise and 323](https://github.com/weston/kaitrain2/commit/c434f047e30958c2fb4e0869b52fad4569b31d48), the test adds eight tickets per pass. One change takes you from passing the Sunrise on the Hakubi Line in a steam train to driving a Sunrise past another one, then across Seto Ohashi. The test also visits the Osaka Loop train and the airport express. The test counted reuse of shared programs on all three layouts. With the GSE and VSE there are 22 tickets per pass. The LSE adds two more, from the coast at Shizuoka to the waiting Komachi.
 
-On the Akita line the train in the loop is waiting to go to Morioka. Drive past it in the other direction and it should still say Morioka. The [sign check](../Web/route-destination-checks.mjs) reads the English lettering as the game paints each sign. It checks both trains on all 14 routes with another service. On the LSE the two ends share a curtain with three service names. On the freight crossings the EF210 has no passenger destination.
+On the Akita line the train in the loop is waiting to go to Morioka. Drive past it in the other direction and it should still say Morioka. The [sign check](../Web/route-destination-checks.mjs) reads the English lettering as the game paints each sign. It checks both trains on all 14 routes with another service. On the LSE the two ends share a curtain with three service names. On the freight crossings the EF210 has no passenger destination. On Seven Stars the leading DF200 carries a fixed number plate. The approaching passenger train still needs the correct destination when Seven Stars reverses.
 
-Run this test on a build that includes the Chuo Rapid. It checks that the browser keeps the same program object for each shared finish. Removing the one-frame delay in a test copy caused the E233 to rebuild its paint when changing from the Tama crossing to the Chiba canals.
+With the [59-train fleet](https://github.com/weston/kaitrain2/commit/aefafffeb6a414033b5c846edc9a60c1df7ef9f9), the sign checks below cover 392 tickets per layout. The swap checks verify that the browser keeps the same program object for each shared finish. Removing the one-frame delay in a test copy caused the E233 to rebuild its paint when changing from the Tama crossing to the Chiba canals.
 
 ```sh
 node Web/route-swap-checks.mjs
 BROWSER=webkit DEVICE=phone node Web/route-swap-checks.mjs
 BROWSER=webkit DEVICE=ipad node Web/route-swap-checks.mjs
+export TRAINS=Stars,87,103,E001,E233,E259,K50000,K80000,AE,E926,N100,001,LSE,E261
 node Web/route-destination-checks.mjs
 BROWSER=webkit DEVICE=phone node Web/route-destination-checks.mjs
+unset TRAINS
 ```
 
 ## How to check that the mountains stay put
