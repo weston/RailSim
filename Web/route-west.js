@@ -43,10 +43,10 @@ export const west = {
     sights:[[12,'barge',-1],[22,'boats',1],[32,'windbreak',-1],[42,'shed'],[62,'regatta',1],[75,'bathhouse',-1],[86,'ryokan',-1]],
   },
   48: { // Express via Shin-Kobe. A bright valley between Rokko tunnels.
-    focus:.34, through:['nunobiki',33,'gorge'],
-    bends:[[13,-8,14],[21,-19,0],[45,18,0],[58,2,-15],[63,-2,-8],[74,7,5],[85,1,-12]],
-    places:[[0,'city'],[8,'highTown'],[18,'tunnel'],[26,'nunobiki'],[43,'tunnel'],[52,'highTown'],[60,'heron'],[69,'cut'],[74,'river'],[82,'town']],
-    sights:[[13,'flyover'],[33,'falls',-1],[57,'flyover'],[65,'whiteHeron',-1],[78,'fujiSpan',1]],
+    focus:.34, through:['nunobiki',39,'gorge'],
+    bends:[[13,-8,14],[26,-19,0],[51,18,0],[62,2,-15],[68,-2,-8],[74,7,5],[85,1,-12]],
+    places:[[0,'city'],[8,'highTown'],[18,'tunnel'],[26,'nunobiki'],[50,'tunnel'],[58,'highTown'],[62,'heron'],[69,'cut'],[74,'river'],[82,'town']],
+    sights:[[13,'flyover'],[39,'falls',-1],[60,'flyover'],[66,'whiteHeron',-1],[78,'fujiSpan',1]],
     meet:[39,'N700S'],
   },
   49: { // Tokuyama, Shin-Kanmon, Kokura's straddle-beam monorail and Hakata depot.

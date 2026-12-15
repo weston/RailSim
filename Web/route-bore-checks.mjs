@@ -3,6 +3,9 @@
 // daylight through the middle of concrete on the descent under Tsugaru.
 import assert from 'node:assert/strict';
 import { withGame } from './route-browser.mjs';
+import { distanceOf } from './rides.js';
+import { routes } from './routes.js';
+import { shortProfile } from './route-profile.js';
 
 async function measure({ id = 12, reverse, progress, view, train = 'E233' }) {
   const { Color } = await import('three');
@@ -112,10 +115,19 @@ await withGame(
       }
     }
     if (browser.device === 'phone') {
-      for (const progress of [0.17, 0.18, 0.19, 0.2, 0.24]) {
+      // Anchor the camera to the far portal so changes in station
+      // length cannot silently move every sample inside the first bore.
+      const km = distanceOf(48);
+      const { profile } = shortProfile(routes[48], km, false);
+      const portals = profile.flatMap((cell, i) => (cell[2] === 2 && profile[i - 1]?.[2] !== 2 ? [i] : []));
+      assert.equal(portals.length, 2, 'expected two tunnels at Shin-Kobe');
+      const far = portals[1];
+      for (const gap of [579, 557, 534, 512, 422]) {
+        const progress = (far * 160 - gap) / (km * 1000);
         const result = await page.evaluate(measure, { id: 48, reverse: false, view: 1, progress });
         check();
         const { distance, changed, drift } = result;
+        assert.ok(Math.abs(gap - distance) < 1, 'wrong valley entrance');
         // The compact view fades out by 560 m. The tunnel should emerge
         // with its hillside once the cab is close enough to see both.
         if (distance > 500 ? changed > drift + 10 : changed < 1000) failures.push({ progress, ...result });

@@ -59,7 +59,7 @@ Percentages give the crossing itself on the default E233 ride from the first sta
 | Sapporo → Asahikawa | 52.5% | A red tractor waits between [Takikawa’s yellow fields](https://www.city.takikawa.lg.jp/site/kanko/2209.html). The striped height bars borrow their shape from this [Hokkaido crossing at Futomi](https://photock.org/photo/tobetsu-futomi-gakuentoshi-crossing) on a different line. |
 | Asahikawa → Wakkanai | 53.6% | A blue-banded tanker collects milk near [Toyotomi’s pastures](https://toyotomi-milk.co.jp/production.html). Red-tipped snow poles mark the road. |
 | Kyoto → Nara | 56.5% | A stone torii, a little wooden shrine and a flight of steps lead up to a foot crossing. These [photos of Kuze Shrine in Joyo](https://www.rail-travel.net/archives/12921) show the approach from both sides. |
-| Osaka → Wakayama | 66.5% | A pale blue flatbed carries crates out of the orange groves, with the blue bridge ahead. [Wakayama harvest photos](https://wakayamafunbase.com/features/harvest) informed the load. |
+| Osaka → Wakayama | 56.5% | A pale blue flatbed carries crates out of the orange groves, with the blue bridge ahead. [Wakayama harvest photos](https://wakayamafunbase.com/features/harvest) informed the load. |
 | Yonago → Tottori | 40.4% | A yellow bus stops below the turbines. [Hokuei’s local routes](https://www.e-hokuei.net/soshiki/3/1209.html) inspired the traffic. The bus has its own paint scheme. |
 
 The [location and animation code](../Web/route-crossings.js) selects a clear space in the same district on every ticket. Rails continue across the [road panels](../Source/kaitrain2/Core/Crossing.cpp), with gaps at the wheel flanges. The [striped arms and lamps](../Web/wayside-crossing.js) react to the nearer train. On the Sorachi ride the local from Asahikawa can hold the gates down too. The last car must pass before the arms rise. The figures are compressed for play. [JR East’s photographs](https://www.jreast.co.jp/en/company/csr/safe-cx/safety-efforts/crossing/) illustrate contemporary crossing equipment.
@@ -214,11 +214,11 @@ On the Ozora, the two [Tomamu hotel towers](https://www.snowtomamu.jp/winter/hot
 
 On the Hokuto, coming from Hakodate, the tunnel mouth frames the three furnaces of Muroran. Coming from Sapporo, the line bends around the quay and reveals white suspension cables. The [city’s night photographs](https://www.city.muroran.lg.jp/gallery/p01/) and [Hakucho Bridge guide](https://muro-kanko.com/see/hakuchouoohashi.html) informed the towers and lights. This is a compressed harbour view. The bridge crosses the bay beside the railway. On the Sanyo ride through Ube, the mill still stands alone.
 
-The turn out of Asahikawa opens onto the family of flower bears at [Kitasaito Garden](https://kawatabi-hokkaido.com/2022/03/09/14321/). The two cubs look in different directions along the track. Farther north on the Soya line, two groups of three turbines line up across the grass. This condenses the [Sarobetsu coast and Otonrui wind farm](https://www.north-hokkaido.com/itineraries/detail_10.html) into the train journey. The groups at Hokuei and the Tsugaru Strait keep their staggered spacing.
+The turn out of Asahikawa opens onto the family of flower bears at [Kitasaito Garden](https://kawatabi-hokkaido.com/2022/03/09/14321/). The pale bear by the flowerbeds faces arrivals. A brown bear with a raised paw looks back towards departing trains. Farther north on the Soya line, two groups of three turbines line up across the grass. This condenses the [Sarobetsu coast and Otonrui wind farm](https://www.north-hokkaido.com/itineraries/detail_10.html) into the train journey. The groups at Hokuei and the Tsugaru Strait keep their staggered spacing.
 
 ## Snow on the Senmo line
 
-Between Kushiro and Shibecha, watch the shallow snow between the rails. Groups of sleepers emerge on both sides of the river and the raised drifts leave the flangeways open. The same snow sits on the same sleepers on the way back. The birds keep their height above the rails and cross farther ahead so their wings are visible through the top of the windscreen. See [Seiya Nakai’s winter photographs of the line](https://www.sanyo-chemical.co.jp/magazine/wp/wp-content/uploads/2021/02/no524yurutetsu.pdf#page=2) and the [national park’s guide to winter birds](https://www.env.go.jp/nature/nationalparks/list/kushiro-shitsugen/try/course/01/).
+Between Kushiro and Shibecha, two flights of red-crowned cranes cross the rails in opposite directions. Look for their black and white wings fanning out above the reeds. The [wings](../Web/wayside-cranes.js) share a single instanced draw per flock. Watch the shallow snow between the rails. Groups of sleepers emerge on both sides of the river and the raised drifts leave the flangeways open. The same snow sits on the same sleepers on the way back. The birds keep their height above the rails and cross farther ahead so their wings are visible through the top of the windscreen. See [Seiya Nakai’s winter photographs of the line](https://www.sanyo-chemical.co.jp/magazine/wp/wp-content/uploads/2021/02/no524yurutetsu.pdf#page=2) and the [national park’s guide to winter birds](https://www.env.go.jp/nature/nationalparks/list/kushiro-shitsugen/try/course/01/).
 
 ## A steadier view into the station
 
@@ -261,7 +261,7 @@ node Web/route-horizon-checks.mjs
 node Web/route-depth-checks.mjs
 node Web/route-cab-checks.mjs
 ALL_ROUTES=1 ALL_SEAMS=1 node Web/route-stream-checks.mjs
-node Web/route-sight-checks.mjs
+APPROACH=1 node Web/route-sight-checks.mjs
 TRAIN=E5 node Web/route-sight-checks.mjs
 node Web/route-light-checks.mjs
 node Web/route-bore-checks.mjs
@@ -269,6 +269,8 @@ BEFORE_BUILD="$BEFORE_BUILD" node Web/track-review.mjs
 BEFORE_BUILD="$BEFORE_BUILD" node Web/track-phone-review.mjs
 OUT=Docs/Captures/Track BEFORE_BUILD="$BEFORE_BUILD" node Web/route-traces.mjs
 ```
+
+With `APPROACH=1`, the test checks the landmark at 20-metre intervals up to 80 metres before and after the listed cab position. At least four successive frames, including that position, have to show it. Each sample compares a pair of identical views against the same shot with only the subject hidden. The tests count pixels inside the screen edges and check that removing the subject changes more pixels than animation noise.
 
 On the longer E5 tickets the test looks for the same landmarks in the same order. It measures back from each site in metres, with [separate distances for the approaches that frame differently](../Web/route-sight-checks.mjs). At Seikan the viewing position is 26 metres before the tunnel. The separate sky test looks at the same mouth from farther away. Both train tests keep the same minimum pixel counts and repeat each view to measure rendering noise.
 

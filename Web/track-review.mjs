@@ -28,7 +28,7 @@ const roads = [
   [14, 50.8, 49.7, 'The canola fields of Sorachi'],
   [15, 52.3, 47.6, 'Milk collection below Mount Rishiri'],
   [30, 53.4, 47.8, 'The steps up to the Kuze crossing'],
-  [31, 64.7, 35.4, 'Crates of oranges in the Izumi hills'],
+  [31, 54.7, 45.4, 'Crates of oranges in the Izumi hills'],
   [45, 37, 61.8, 'The bus by the Hokuei turbines'],
 ];
 const nights = [
@@ -38,7 +38,7 @@ const nights = [
   [9, 53, 44, 'Lanterns along the Kitakami'],
   [13, 59.5, 40, 'The Muroran furnaces through the tunnel mouth'],
   [20, 61, 30, 'The glass dome and drums at Kanazawa'],
-  [28, 35, 60, 'The cask yard on the Yamazaki bend'],
+  [28, 30, 67, 'The cask yard on the Yamazaki bend'],
   [29, 74, 23, 'The deer and lanterns of Nara'],
   [32, 37, 58, 'Kobe’s red tower and white sails'],
   [33, 19, 80, 'The cables by Maiko'],

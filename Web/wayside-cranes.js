@@ -81,20 +81,23 @@ export function craneWing() {
 // just ahead of the train, regardless of cruise speed or a resumed save.
 export function flight(p, s) {
   const first = p.start + s < p.length * 0.5;
-  const f = p.at(s, 0, 6.21, first ? 1.29 : -1.18);
+  const f = p.at(s, 0, 5.64, first ? 1.29 : -1.18);
   // Cross far enough ahead that the leading wing clears the cab roof
   // on a portrait display. Keep the same height over the running rails.
   const crossing = p.travel(s) - 76;
+  // The two flocks open out at different angles. Keep the rear birds
+  // spread across the sky as the leading pair clears the windscreen.
+  const skew = first ? 0.79 : -0.62;
   const birds = [];
   const joint = new T.Matrix4();
   let wings;
   p.moving(
     f,
     (g) => {
-      for (let j = -2; j <= 2; j++) {
-        const x = -Math.abs(j) * 3.22 + j * 0.57,
-          y = j * 4.37,
-          z = 0.22 * Math.sin(j * 2.1);
+      for (let j = -4; j <= 4; j++) {
+        const x = -Math.abs(j) * 3.66 + j * skew,
+          y = j * (first ? 4.06 : 4.51),
+          z = 0.37 * Math.sin(j * 2.1) + 0.16 * Math.abs(j);
         const h = g.offset(x, y, z);
         h.oval(0, 0, 0, 0.59, 0.23, 0.21, white);
         h.beam(0.4, 0, 0, 1.19, 0, 0.14, 0.125, black);
@@ -114,7 +117,7 @@ export function flight(p, s) {
       if (!wings) {
         wings = node.getObjectByName('wing');
         wings.instanceMatrix.setUsage(T.DynamicDrawUsage);
-        wings.boundingSphere = new T.Sphere(new T.Vector3(-3, 0, 0), 13);
+        wings.boundingSphere = new T.Sphere(new T.Vector3(-9, 0, 0), 24);
       }
       let index = 0;
       for (const { x, y, z, offset, rate } of birds) {

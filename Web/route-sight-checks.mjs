@@ -32,7 +32,7 @@ function checkpoint(id, keys, reverse, original, length) {
   const distances = {
     cosmo: [238, 246],
     appleBarn: [109, 109],
-    topiary: [112, 105],
+    topiary: [112, 173],
     switchback: [181, 53],
     airportSpur: [132, 192],
     cave: [179, 202],
@@ -172,7 +172,32 @@ async function inspect({ train, id, reverse, percent, keys, capture }) {
   }
   return { visible, inner, drift, total: original.length / 4, image };
 }
-const { ROUTES, OUT, DETAILS, TRAIN = firstTrain } = process.env;
+// Follow the landmark across the windscreen. Keep the scheduled centre
+// shot and require a run of at least four good views that includes it.
+// A glimpse on the far side of an obstruction cannot extend a run.
+function inView({ visible, inner, drift, total }) {
+  return visible > Math.max(2 * drift, total * 0.0005) && inner >= total * 0.0003;
+}
+
+async function approach(page, check, spec, result, metres) {
+  const samples = [];
+  for (let offset = -80; offset <= 80; offset += 20) {
+    const percent = spec.percent + (100 * offset) / metres;
+    if (percent < 0 || percent >= 100) continue;
+    const frame = offset ? await page.evaluate(inspect, { ...spec, percent }) : result;
+    check();
+    const { visible, inner, drift } = frame;
+    samples.push({ offset, visible, inner, drift, seen: inView(frame) });
+  }
+  let first = samples.findIndex((s) => s.offset === 0);
+  let last = first;
+  if (!samples[first].seen) return { span: 0, samples };
+  while (samples[first - 1]?.seen) first--;
+  while (samples[last + 1]?.seen) last++;
+  return { span: samples[last].offset - samples[first].offset, samples };
+}
+
+const { ROUTES, OUT, DETAILS, APPROACH, TRAIN = firstTrain } = process.env;
 const ids = ROUTES?.split(',').map(Number);
 if (OUT) await mkdir(OUT, { recursive: true });
 await withGame(async (page, check, browser) => {
@@ -194,14 +219,23 @@ await withGame(async (page, check, browser) => {
       if (OUT) await writeFile(OUT + '/' + name + '.jpg', Buffer.from(image, 'base64'));
       // Reject animation noise and tiny slivers cut off by the screen.
       // The smallest targets are the cranes and distant turbine blades.
-      if (visible <= Math.max(2 * drift, total * 0.0005) || inner < total * 0.0003)
-        failures.push({ ...spec, ...result });
+      if (APPROACH) {
+        const metres = Math.max(length, Math.round(distanceOf(id) * 1000));
+        result.approach = await approach(page, check, spec, result, metres);
+        if (DETAILS) console.log('approach', id, reverse ? 'back' : 'out', result.approach.span);
+      }
+      if (!inView(result) || result.approach?.span < 60) failures.push({ ...spec, ...result });
       if (DETAILS) console.log(id, keys, reverse ? 'back' : 'out', percent, visible, inner, drift, total);
       results.push({ ...spec, ...result });
     }
   }
   if (OUT) await writeFile(OUT + '/summary.json', JSON.stringify(results, null, 2) + '\n');
   assert.equal(results.length, 2 * (ids?.length ?? routes.length));
+  if (APPROACH) {
+    const spans = results.map((r) => r.approach.span);
+    const frames = results.reduce((sum, r) => sum + r.approach.samples.length, 0);
+    console.log(frames, 'positions checked, shortest landmark span in metres', Math.min(...spans));
+  }
   assert.deepEqual(failures, [], 'Missing windscreen views ' + JSON.stringify(failures));
   console.log(
     browser.device,
