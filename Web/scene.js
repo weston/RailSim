@@ -315,7 +315,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
   // Keep the compiled paint, including the instanced variant, across
   // rides. The passing train and all its buffers still leave at release.
   const servicePaint = new Map(),
-    serviceCopies = new Map();
+    serviceBatches = { liveries: new Map(), copies: new Map() };
   function assemble(slot, spec) {
     const entry = catalog.models[spec.series];
     const length = (entry.length - 0.55 * (entry.cars - 1)) / entry.cars;
@@ -349,16 +349,16 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       if (scenicService) {
         ranges.fade(mat);
         servicePaint.set(key, mat);
-        serviceCopies.set(mat, null);
+        serviceBatches.copies.set(mat, null);
       } else local.push(mat);
       return mat;
     });
-    const merge = fittingBatches(materials, (m) => local.push(m));
+    const merge = fittingBatches(materials, (m) => local.push(m), scenicService ? serviceBatches : null);
     const batches = coachBatches(
       group,
       (parts) => model(merge(parts), materials),
       manufacturing,
-      scenicService ? serviceCopies : null,
+      scenicService ? serviceBatches.copies : null,
     );
     for (const [carIndex, car] of core.assemble(slot).entries()) {
       const body = batches.piece(car.body, carIndex);

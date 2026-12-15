@@ -69,7 +69,7 @@ function fittingMaterial(group, painted) {
   return m;
 }
 
-export function fittingBatches(materials, keep) {
+export function fittingBatches(materials, keep, service = null) {
   const groups = new Map(),
     byID = new Map();
   // The main game shades some metals differently in tunnels. The
@@ -100,9 +100,19 @@ export function fittingBatches(materials, keep) {
         continue;
       }
       if (group.id === undefined) {
-        const m = fittingMaterial(group.palette, group.painted);
+        // A passing service reuses its fixed paints across rides. Cache
+        // the combined finish in palette order, including the variant
+        // used by repeated coaches. Keep all other finishes local.
+        const key = service && group.painted ? group.palette.map((p) => p.id).join('/') : null;
+        let m = key && service.liveries.get(key);
+        if (!m) {
+          m = fittingMaterial(group.palette, group.painted);
+          if (key) {
+            service.liveries.set(key, m);
+            service.copies.set(m, null);
+          } else keep(m);
+        }
         group.id = materials.push(m) - 1;
-        keep(m);
       }
       const vertices = new Float32Array(pieces.reduce((n, p) => n + p.vertices.length, 0));
       const Index = vertices.length / 8 <= 65535 ? Uint16Array : Uint32Array;

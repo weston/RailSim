@@ -215,10 +215,23 @@ await withGame(
     // Leave while the spare is half-built and again after population.
     // Repeat to catch growing per-instance allocations missed by info.memory.
     const levels = [];
+    const coats = [];
     for (let pass = 0; pass < 3; pass++) {
+      // Reboarding at the Tama must reuse the same program and the same
+      // number of materials referencing it, including instanced liveries.
+      await session(1, false, 114);
+      coats.push(
+        await page.evaluate(() =>
+          window.benchmarkRenderer.info.programs
+            .filter((p) => p.cacheKey.includes('car/') && p.cacheKey.includes('/distance'))
+            .map((p) => [p.id, p.usedTimes])
+            .sort(([a], [b]) => a - b),
+        ),
+      );
       await session(3, false, 66);
       levels.push(await session(3, false, 114));
     }
+    assert.deepEqual(coats[2], coats[1], 'passing paint rebuilt or retained twice');
     assert.ok(levels.at(-1) <= levels[1], 'GL buffer growth ' + levels);
     for (const id of ids) {
       const length = lengthOf(id);

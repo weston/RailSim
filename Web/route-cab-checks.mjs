@@ -19,6 +19,9 @@ async function inspect(train) {
   let nearest = 1,
     reach = 0;
   renderer.render = function (stage, eye) {
+    // Let Three finish drawing the cab and its reflection passes before
+    // the next ticket can dispose the newly compiled train materials.
+    render.call(this, stage, eye);
     if (this.getRenderTarget()) return;
     const probe = eye.clone();
     const point = new T.Vector3();
