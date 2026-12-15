@@ -85,8 +85,15 @@ export function vault(f, w, d, h, rise, cladding) {
   }
   for (let i = 1; i <= 3; i++) f.box(0, -d * 0.5 - 0.31, (h * i) / 3, w, 0.35, 0.27, frame);
   for (const s of [-1, 1]) {
-    f.box(s * w * 0.5, 0, h * 0.46, 0.46, d + 0.25, h * 0.92, cladding);
-    f.windows(s * w * 0.5, 0, h * 0.55, 0.49, d + 0.38, 3.6, glass);
+    // Keep the strip of side windows between the two metal panels.
+    // These end walls face the cab throughout the approach.
+    const x = s * w * 0.5,
+      sill = h * 0.55 - 1.8,
+      lintel = sill + 3.6,
+      top = h * 0.92;
+    f.box(x, 0, sill / 2, 0.46, d + 0.25, sill, cladding);
+    f.windows(x, 0, sill + 1.8, 0.49, d + 0.38, 3.6, glass);
+    f.box(x, 0, (top + lintel) / 2, 0.46, d + 0.25, top - lintel, cladding);
   }
 }
 

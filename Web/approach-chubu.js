@@ -120,9 +120,15 @@ export function Matsumoto(f) {
 
 export function Shizuoka(f) {
   const ceramic = 0xd4d3ca;
-  f.box(0, 0, 10.64, 109, 16, 21.66, ceramic);
-  f.windows(0, 0, 4.05, 109.21, 16.4, 5.83, glass);
+  // The end of the concourse is visible across the tea fields. Stack
+  // the ceramic, glass and brown bands so a wall behind the glass
+  // cannot flash through it as the cab approaches from Nebukawa.
+  const wall = (bottom, top) => f.box(0, 0, (bottom + top) / 2, 109, 16, top - bottom, ceramic);
+  wall(-0.19, 1.13);
+  f.windows(0, 0, 4.045, 109.21, 16.4, 5.83, glass);
   for (const z of [7.81, 16.34]) f.box(0, 0, z, 109.57, 16.72, 1.7, 0x574138);
+  wall(8.66, 15.49);
+  wall(17.19, 21.47);
   for (const x of [-49, 29]) {
     f.box(x, 0, 12.31, 12, 17, 24.79, pale);
     f.box(x, -8.61, 13.44, 8, 0.51, 2.17, steel);
