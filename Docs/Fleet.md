@@ -24,6 +24,7 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 * Try **Door** on car 4 of the E4 Max. Look for the blue service cabinet, 1F and 2F plates and stairs on each side. You can inspect every car on the Shinkansen, KiHa 40, commuter and express trains and self-propelled sleepers. Steam engines, freight trains and Seven Stars show the locomotive entrance. The stairs are model details. Boarding in the company game is still at the first car.
 * On the N700S, 300 Series and 700 Series, try **Door** near the middle of the long train. Each of the 16 cars has an entrance at both ends. Drag the slider past a window row and try **Door** again to see the opposite entrance.
 * Compare the **700 Series** with **923 Doctor Yellow**. Look above the two pairs of lights for the set numbers **C37** and **T4**, then tap **Back**. The little outer lamps glow red. Watch the wiper in the rain from **Cab** on a ride.
+* On the **800 Tsubame**, tap the moon and compare **Front** with **Back**. At the rear the three lights on each side go dark. The narrow strips just above the numbers glow red.
 * On the **100 Series** look for **V9** near the corner of the windscreen. Tap the moon and compare **Front** with **Back**. At the front the horizontal housings show four white lamps on each side. At the back, only the outer two in each housing light up red.
 * On the same train, tap **Dining car** to step inside car 8. Drag the slider to move past the tables. Drag the picture to look around. Try the moon, then **Outside** to see the restaurant windows and **Door** to find the stairs.
 * Look for **J70** on the **E2 Yamabiko** and **P20** on the **E4 Max**. The E2 has four lights over the glass and two wipers. The E4 has a pair of lamps on each shoulder and one wiper on two arms.
@@ -243,7 +244,7 @@ The six tabs now hold 51 trains, including the existing KiHa 40 in City & local.
 | 13 | [100 Series](../Art/Fleet/100.jpg) | V9, swept cab posts, horizontal lamps, four double-deckers and a [dining car](#a-restaurant-on-the-grand-hikari) | [V9 at Tokyo](https://commons.wikimedia.org/wiki/File:100_V9_Grand_Hikari_Tokyo_199701.jpg) |
 | 14 | [200 Series](../Art/Fleet/200.jpg) | [Early green finish](https://kanorail.com/TEC/200kei.htm), V-shaped screen, cheek vents and a winged snowplough |
 | 15 | [700 Series](../Art/Fleet/700.jpg) | Broad bill, paired light pods, C37 on the glass and twin blue lines |
-| 16 | [800 Series Tsubame](../Art/Fleet/800.jpg) | White rounded hood, dark crown and red ribbons |
+| 16 | [800 Series Tsubame](../Art/Fleet/800.jpg) | U001, sloping white hood, wraparound visor and two low tail lights | [Kyushu 800](../Art/SOURCES.md#kyushu-800-series) |
 | 17 | [E8 Tsubasa](../Art/Fleet/E8.jpg) | Long violet upper shell and orange sweep |
 | 18 | [E3 Tsubasa](../Art/Fleet/E3.jpg) | Shorter rise, curved white lower face |
 | 19 | [E2 Yamabiko](../Art/Fleet/E2.jpg) | J70, four lamps above the cab and a pink belt | [E2 photo](https://commons.wikimedia.org/wiki/File:Series-E2-1000-J70.jpg) |

@@ -209,7 +209,7 @@ try {
         check(sweep.top > sweep.bottom && Number.isFinite(sweep.offset), 'Invalid glass on ' + model.code);
         check(sweep.rake > 0 === ['0', '200'].includes(model.code), 'Wrong V screen on ' + model.code);
         check(
-          sweep.parkRight === ['700', '923', 'E4'].includes(model.code),
+          sweep.parkRight === ['700', '800', '923', 'E4'].includes(model.code),
           'Wrong wiper park on ' + model.code,
         );
         const shape = (pose) =>

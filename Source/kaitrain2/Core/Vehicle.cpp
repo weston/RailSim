@@ -344,8 +344,7 @@ void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,Openi
         sheet(l.sill,1.67,1.76);sheet(Stripe,1.76,id==Series::E7?1.866:2.018);
         sheet(l.sill,id==Series::E7?1.866:2.018,2.07);
     }else if(id==Series::Bullet800){
-        sheet(Paint,1.27,1.737);sheet(Stripe,1.737,1.759);
-        sheet(Paint,1.759,1.874);sheet(Stripe,1.874,1.962);sheet(Paint,1.962,2.07);
+        sheet(Paint,1.27,1.7925);sheet(Stripe,1.7925,1.8655);sheet(Paint,1.8655,2.07);
     }else if(id==Series::E233){
         sheet(Body,1.27,1.38);
         sheet(Stripe,1.38,1.566);

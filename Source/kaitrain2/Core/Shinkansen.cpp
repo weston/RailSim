@@ -51,7 +51,19 @@ Section section(const Spec& spec,double t){
                     .062*ease((u-.28)/.312)*(1.-end),
                     .872-.417*ease((u-.124)/.441)+.12*end};
         }
-        case Series::Bullet800:tip=1.38;cap=.244;beam=.84;flare=.74;upper=.76;step=.73;rise=.46;tuck=.095;power=.87;break;
+        case Series::Bullet800:{
+            // Kyushu U001. A continuous rising arch from the low divided
+            // cover to the dark visor. Only the floor flares over the wheels.
+            const double u=std::clamp(t,0.,1.);
+            const double round=std::sqrt(1.-std::exp(-18.*u));
+            const double blend=std::max(0.,u-.666);
+            const double hood=.587*round+2.49*(u-blend*blend/.668)/.833;
+            const double slope=ease((u-.057)/.819);
+            return {.733+hood,.733-.427*round-.016*ease(u/.482),.733+.216*round+1.001*slope,
+                    std::sqrt(1.-std::exp(-30.*u))*(1.028+.622*ease(u/.493)),
+                    .124*ease((u-.028)/.371)*(1.-ease((u-.671)/.29)),
+                    .782-.207*ease((u-.26)/.457)};
+        }
         case Series::E8:tip=1.14;cap=.154;beam=.87;flare=.64;upper=.51;step=.66;rise=.444;tuck=.26;power=.73;break;
         case Series::E3:tip=1.06;cap=.32;beam=1.22;flare=.83;upper=.78;step=.86;rise=.33;tuck=.16;power=.69;break;
         case Series::E2:{
@@ -169,6 +181,12 @@ struct Skin {
             const double u=t+.059*cove*ease(a/.783)*(1.-ease((a-.837)/.261));
             return loft(section(spec,u),u,angle);
         }
+        if(id==Series::Bullet800 && t>.338 && t<.957){
+            const double a=std::abs(angle);
+            const double wrap=ease((t-.338)/.203)*(1.-ease((t-.724)/.233));
+            const double u=t+.069*wrap*ease((a-.155)/.606)*(1.-ease((a-.82)/.429));
+            return loft(section(spec,u),u,angle);
+        }
         if((id==Series::MaxE4 || id==Series::E2) && t>.439 && t<.964){
             const double a=std::abs(angle);
             const double sweep=ease((a-.217)/.538)*(1.-ease((a-.818)/.484));
@@ -190,6 +208,17 @@ struct Skin {
         }
         double height=s.belt+z*(z>0?s.roof-s.belt:s.belt-s.keel);
         double narrowing=1-s.crown*z*ease(z/.27);
+        if(id==Series::Bullet800){
+            const double end=1.-ease((t-.123)/.205);
+            if(z<0.){
+                narrowing-=.147*end*ease(-z);
+                y=std::lerp(y,curve(std::sin(angle),.243),end);
+            }
+            // Run a polished white chine back from the snowplough.
+            const double line=(height-.622-.444*ease((t-.116)/.347))/.181;
+            const double skirt=ease((t-.082)/.209)*(1.-ease((t-.519)/.366));
+            narrowing+=skirt*(.072*std::exp(-line*line)-.063*ease(line*.726));
+        }
         if(id==Series::E956){
             // The removable shield is almost pentagonal seen head on.
             // Flatten the bottom edge and draw in the upper corners.
@@ -332,7 +361,7 @@ Cab windshield(const Spec& s){
         case Series::MaxE1:    return {48,76,.69,.59,.128};
         case Series::Jet500:   return {53,87,.637,.413,.307};
         case Series::MaxE4:    return {61,75,.473,.543,.204};
-        case Series::Bullet800:return {60,84,.554,.402,.147};
+        case Series::Bullet800:return {47,73,.568,.543,.207};
         case Series::E8:       return {60,86,.403,.318,.287};
         case Series::E3:       return {51,82,.721,.524,.168};
         case Series::E2:       return {54,72,.644,.591,.139};
@@ -521,9 +550,15 @@ Meridians paint(const Skin& skin,const Cab& cab,double t,const Section& q){
             p.chin=2.52;
         }
     }else if(id==Bullet800){
-        double u=ease((t-.143)/.612);
-        belt(1.35+.568*u,.088*ease((t-.123)/.315),Stripe);
-        pinstripe(1.178+.57*u,.022*ease((t-.398)/.261),Stripe);
+        // On the original U sets a single line ends below the cab.
+        // The black visor wraps down outside both quarter windows.
+        const double span=.643+.366*ease((t-.47)/.126)-.162*ease((t-.684)/.164);
+        p.cap=span*(1.-ease((t-.864)/.074));
+        p.edge=p.cap+.056;
+        if(t>=.47 && t<.94)p.roof=Seal;
+        belt(1.829,.073*ease((t-.499)/.037),Stripe);
+        pinstripe(1.746,0.,Stripe);
+        p.narrowPost=true;
     }
     if(id==Jet500 && t>.712){
         double u=std::min(1.,(t-.712)/.245);
@@ -666,7 +701,13 @@ void joints(Model& m,const Skin& s,const Cab& cab){
         bead(m,Seal,36,.05,[&](double u){return seam(std::lerp(cab.first,cab.last,u)*.01,0.,.014);});
     }
     for(int sign:{-1,1}){
-        if(s.id==Series::E6){
+        if(s.id==Series::Bullet800){
+            bead(m,Iron,66,.013,[&](double u){
+                const double a=pi*u;
+                return seam(.091-.047*std::sin(a)*std::sin(a),sign*a,.011);
+            });
+            bead(m,Alloy,32,.011,[&](double u){return seam(.091*u*u,sign>0?0.:pi,.012);});
+        }else if(s.id==Series::E6){
             bead(m,Rubber,70,.022,[&](double u){return seam(.107-.014*std::sin(pi*u),sign*pi*u,.015);});
             // Both leaves of the cover open at the centreline.
             bead(m,Iron,48,.011,[&](double u){return seam(.107*u*u,sign>0?0.:pi,.015);});
@@ -826,7 +867,7 @@ LampLayout optics(Series id){
         case MaxE1:    return {.376,.594,.039,.237,.08,0,.191,2,false,true};
         case Doctor:
         case Bullet700:return {.491,.537,.026,.362,.044,.131,.193,3,false,true};
-        case Bullet800:return {.457,.734,.089,.093,.23,-.328,.863,3,true};
+        case Bullet800:return {.306,.529,.097,.131,.067,.289,.422,3,true};
         default:       return {};
     }
 }
@@ -837,6 +878,7 @@ struct Cluster {
     V point(double u,double v,double h)const{
         auto& l=layout;
         if(skin.id==Series::MaxE4)v*=1.+.367*u;
+        if(skin.id==Series::Bullet800)u=u*(1.-.235*v)-.108*v*v;
         double t=l.station+l.run*(v+l.sweep*u);
         double a=l.lateral+l.radius*(u+l.shear*v);
         if(l.centreline){
@@ -866,7 +908,7 @@ struct Cluster {
         const bool bill=skin.id==Series::Bullet700 || skin.id==Series::Doctor;
         for(int k=0;k<l.lights;k++){
             bool marker=k==l.lights-1 || (l.lateral==0. && k==0);
-            bool active=rear?marker:!(bill && marker);
+            bool active=rear?marker && skin.id!=Series::Bullet800:!(bill && marker);
             double spacing=1.676/l.lights;
             double pos=(k-.5*(l.lights-1))*spacing;
             // The outboard aperture on 700-series trains houses a
@@ -955,6 +997,52 @@ double frontX(const Skin& s,double y,double z){
     }
     return -s.length*a;
 }
+void tsubameCover(Model& m,const Skin& s,bool rear){
+    // Two flush strips on the coupling doors, entirely separate from
+    // the upper projectors. Follow the curve of the hood across each lens.
+    for(double sign:{-1.,1.}){
+        constexpr double z=.776;
+        auto front=[&](double y,double h,double d){return V{frontX(s,y,h)+d,y,h};};
+        auto strip=[&](Surface finish,double span,double height,double offset){
+            auto point=[&](int i,double k){return front(sign*(.384+i*span/12.),z+k*height,offset);};
+            for(int j=-12;j<12;j++)
+                m.quad(finish,point(j,-sign),point(j+1,-sign),point(j+1,sign),point(j,sign));
+            // Centre the bloom on the shared edge of the two middle quads.
+            return (point(0,-1.)+point(0,1.))*.5;
+        };
+        strip(Alloy,.25,.028,.011);
+        strip(Seal,.239,.022,.015);
+        auto center=strip(rear?RedLight:Rubber,.228,.014,.018);
+        if(rear)m.lamps.push_back({center,.054,V{1,.408*sign,.024}.unit()});
+        const std::string_view label=sign<0?"800":"U001";
+        for(size_t i=0;i<label.size();++i){
+            const double y=sign*.358+.086*(i-.5*(label.size()-1));
+            auto p=front(y,.653,.017);
+            V right=(front(y+.019,.653,0.)-front(y-.019,.653,0.)).unit();
+            numberPlate(m,p,{right.y,-right.x,0},right,label.substr(i,1),.071,Iron,Paint,false);
+        }
+        // The two winglets are pressed outwards from the white pilot.
+        // Fold them back into the skirt before the first wheel opening.
+        auto edge=[&](double u,double k){
+            double t=.099+.292*u;
+            const double splay=std::sin(pi*u);
+            double z=.398+.357*ease((u-.069)/.622)+splay*.102*k;
+            auto q=section(s.spec,t);
+            V p=s.point(q,t,sign*atHeight(q,z));
+            return p+V{0,sign*(.007+splay*(1.-k*k)*.071),.021*splay};
+        };
+        for(int i=0;i<26;i++)for(int j=0;j<6;j++){
+            double a=i/26.,b=(i+1)/26.,v=j/3.-1.,w=(j+1)/3.-1.;
+            V x=edge(a,v),y=edge(b,v),p=edge(b,w),q=edge(a,w);
+            if(sign<0){std::swap(x,y);std::swap(p,q);}
+            auto mat=!j?Alloy:Paint;
+            if(!i || i==25){
+                if((x-q).norm()<.0001)m.triangle(mat,x,y,p);
+                else m.triangle(mat,x,y,q);
+            }else m.quad(mat,x,y,p,q);
+        }
+    }
+}
 // The 300's lamps sit at one height across the entire nose. A strip
 // following a single section would kink downward around the shoulders.
 void nozomiFront(Model& m,const Skin& s,bool rear){
@@ -1020,6 +1108,7 @@ void skirtVents(Model& m,const Skin& s){
                               {9.826,.425,true},{10.41,.425,true},{11.871,1.42,false}};
     constexpr Hatch max[]={{7.547,.568,false},{8.632,.383,true},{9.88,1.47,true}};
     constexpr Hatch kagayaki[]={{7.388,.453,false},{8.473,.334,true}};
+    constexpr Hatch tsubame[]={{7.943,.97,false},{8.856,.556,false}};
     auto cut=[&](Hatch door){
         const auto [x,w,grille]=door;
         if(x+w*.5>s.length-.31)return;
@@ -1054,6 +1143,7 @@ void skirtVents(Model& m,const Skin& s){
     if(s.id==Series::E6)for(auto door:komachi)cut(door);
     if(s.id==Series::Jet500)for(auto door:kodama)cut(door);
     if(s.id==Series::E7)for(auto door:kagayaki)cut(door);
+    if(s.id==Series::Bullet800)for(auto door:tsubame)cut(door);
     if(s.id==Series::MaxE4)for(auto door:max)cut(door);
 }
 
@@ -1067,6 +1157,7 @@ void pilot(Model& m,const Skin& skin){
     const bool plough=skin.id==Series::MaxE4 || skin.id==Series::E2;
     const bool kagayaki=skin.id==Series::E7;
     if(kagayaki){from=.977;to=3.946;color=Body;}
+    if(skin.id==Series::Bullet800){from=.895;to=3.29;color=Paint;}
     if(plough){from=1.374;to=3.807;color=Paint;}
     if(trial){from=.517;to=3.42;color=Paint;}
     if(komachi){from=.928;to=2.956;color=Body;}
@@ -1124,6 +1215,7 @@ void shinkansen(Model& m,const Spec& spec,bool rear){
         billFittings(m,skin,cab);
     if(spec.series==Series::Bullet300)nozomiFront(m,skin,rear);
     else lighting(m,skin,rear);
+    if(spec.series==Series::Bullet800)tsubameCover(m,skin,rear);
     pilot(m,skin);
 }
 // The same sweep describes the moving mechanism and the patch of rain
@@ -1148,7 +1240,8 @@ WiperSweep windscreen(const Spec& s){
         double t=std::lerp(bottom,top,i/8.);
         width=std::min(width,skin.point(t,cab.width(t)*.946).y/(.866+.288*i/8.));
     }
-    const bool right=s.series==Series::Doctor || s.series==Series::Bullet700 || s.series==Series::MaxE4;
+    const bool right=s.series==Series::Doctor || s.series==Series::Bullet700 || s.series==Series::MaxE4 ||
+        s.series==Series::Bullet800;
     // Sweep the main screen between the two narrow quarter posts.
     if(right)width*=.692;
     if(s.series==Series::E2)width*=.719;

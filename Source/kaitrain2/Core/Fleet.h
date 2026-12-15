@@ -54,7 +54,7 @@ inline constexpr std::array<Profile,int(Series::Count)> fleet{{
     {"100", "100 Series",          Finish::Blue,    0xf5f3e9,0x164585,0x745243,685,4,230,25,1.65,52,41,850},
     {"200", "200 Series",          Finish::Jade,    0xf1eddb,0x268163,0x406455,556,3,240,25,1.65,55,43,920},
     {"700", "700 Series",          Finish::Pearl,   0xf7f8f8,0x154380,0x525d90,940,4,285,25,1.65,43,49,1190},
-    {"800", "800   Tsubame",       Finish::Pearl,   0xfffbed,0x8e1c25,0x9a5832,806,3,260,25,1.64,45,52,1360},
+    {"800", "800   Tsubame",       Finish::Pearl,   0xfdfbf5,0x9c202c,0x9a5832,950,3,260,25,1.65,45,52,1360},
     {"E8",  "E8   Tsubasa",        Finish::Violet,  0xe5e8e9,0xe89024,0x826448,925,3,300,23,1.48,40,53,1440},
     {"E3",  "E3   Tsubasa",        Finish::Violet,  0xf9f9f6,0xda5a24,0x6b618d,635,3,275,23,1.48,42,48,1110},
     {"E2",  "E2   Yamabiko",       Finish::Blue,    0xf2f3f6,0xd63778,0x565689,872,4,275,25,1.65,46,50,1320},

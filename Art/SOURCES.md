@@ -69,6 +69,10 @@ The [V9 formation list](https://raillab.jp/carset/12998) supplies the car number
 
 Side views of the [179](https://kakeyama.image.coocan.jp/tec/179_3.htm) and [168](https://kakeyama.image.coocan.jp/tec/168_3.htm) informed the two window layouts. Two views of the restaurant, [looking down the aisle](https://commons.wikimedia.org/wiki/File:100_V_restaurant_car_19990714.jpg) and [toward the counter](https://commons.wikimedia.org/wiki/File:Grand-shokudo.jpg), inspired the chairs, curtains, lighting and floral panel. The carpet, panel and place settings are original designs. No photograph is included in the train.
 
+## Kyushu 800 Series
+
+The 800 is an original model of an early U set. The sloping white nose takes its [9.5 m length from this comparison](https://rail.hobidas.com/feature/370774/). The headlight banks, divided cover, fleet number and two low red tail strips follow [a front view of U001](https://commons.wikimedia.org/wiki/File:Series800_U001.jpg) and [this rear view](https://commons.wikimedia.org/wiki/File:Shinkansen_800_Series_Exterior.jpg). [An early set](https://commons.wikimedia.org/wiki/File:800-0_Series_Shinkansen_EMU.jpg) shows the white flares on the lower skirts and the single red line. The photos are references only. The unbranded game model uses its own panel seams and lettering.
+
 ## E7 series
 
 The blue crown and paired copper lines follow [JR East’s exterior description](https://www.jreast.co.jp/train/shinkan/e7.html). The [9.1 m profile comparison](https://rail.hobidas.com/feature/370774/), [F1 at Omiya](https://commons.wikimedia.org/wiki/File:E7_F1_nose_Omiya_20140209.jpg), [low side view at Tabata](https://commons.wikimedia.org/wiki/File:E7_F1_nose_tabata_20140118.jpg), [front three-quarter view](https://commons.wikimedia.org/wiki/File:E7系先頭車両.JPG) and [Tokyo platform view](https://commons.wikimedia.org/wiki/File:E7_Series.JPG) informed the shape of the fairing, joint in the cover, lamps, dip in the lower skirt and cab glass. The original model approximates the projector layout and washer sweep. Reference images stay outside the game.

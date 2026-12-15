@@ -305,7 +305,8 @@ static void checkBlades(Spec spec){
     }
     Model parked;
     buildWiper(parked,spec,-1.);
-    assert(path.parkRight==(spec.series==Series::Doctor || spec.series==Series::Bullet700 || spec.series==Series::MaxE4));
+    assert(path.parkRight==(spec.series==Series::Doctor || spec.series==Series::Bullet700 ||
+        spec.series==Series::MaxE4 || spec.series==Series::Bullet800));
     for(int pose=0;pose<=12;pose++){
         Model sweep;
         buildWiper(sweep,spec,pose/6.-1.);
@@ -500,8 +501,17 @@ static void checkStreamliner(Spec spec){
             }
         }
         auto& light=m.meshes.at(rear?RedLight:Light);
-        if(!spec.classic() && spec.series!=Series::Bullet300)
+        if(!spec.classic() && spec.series!=Series::Bullet300 && !(spec.series==Series::Bullet800 && rear))
             checkProjectors(light,spec.series==Series::Jet500 && !rear);
+        if(spec.series==Series::Bullet800){
+            assert(m.lamps.size()==size_t(rear?2:6));
+            for(auto& l:m.lamps){
+                auto t=-l.center.x/spec.nose();
+                if(rear)assert(t<.075 && std::abs(l.center.z-.776)<.001);
+                else assert(t>.217 && t<.446 && l.center.z>1.286);
+            }
+            if(rear)for(auto v:light.vertices)assert(std::abs(v.z-.776)<.015);
+        }
         if(spec.series==Series::E7){
             assert(m.lamps.size()==size_t(rear?2:6));
             for(auto& l:m.lamps){
