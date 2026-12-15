@@ -62,7 +62,15 @@ const extended = [
   [41, 42, 54.8, 'Iwakuro and the Nabeshima lighthouse'],
   [50, 39.32, 40.4, 'The river winds through the snow'],
 ];
+// The outside edges of the E5 windscreen can hide a landmark that
+// sits in plain view on the E233. Use the sightline test positions.
+const pillars = [
+  [11, 17.52, null, 'Apple crates on the way out of Aomori', true],
+  [33, 29.83, null, 'The first tower above the shore at Maiko'],
+  [44, 61.26, null, 'Ikura falls above the green footbridge', true],
+];
 const sheets = [
+  { name: 'E5-Windscreen', title: 'Past the window pillars', rows: pillars, view: 1, sky: 0, train: 'E5' },
   { name: 'E5-Driver', title: 'Longer tickets · Driver', rows: extended, view: 1, sky: 0, train: 'E5' },
   { name: 'E5-Outside', title: 'Longer tickets · Outside', rows: extended, view: 3, sky: 0, train: 'E5' },
   { name: 'Night-Driver', title: 'After dark', rows: nights, view: 1, sky: 2 },
