@@ -10,10 +10,13 @@ double radiusRodLength(double pin,double radius){
 std::vector<Mechanism> mechanism(const Spec& s,Car role,int car){
     std::vector<Mechanism> list;
     const bool wagon=s.freight() && role!=Car::Lead && !(s.series==Series::M250 && role==Car::Tail);
-    const bool plain=wagon || s.steam() || s.series==Series::JNR103 || s.series==Series::KiHa40 || s.series==Series::DD51;
+    const bool plain=(wagon && !(s.kintaro() && car==1 && role==Car::Coach)) || s.steam() || s.series==Series::JNR103 || s.series==Series::KiHa40 || s.series==Series::DD51;
     const auto centre=s.steam() && role==Car::Lead?WheelCentre::Spokes:plain?WheelCentre::Plain:WheelCentre::Disc;
     auto axle=[&](double x,double r=.43){list.push_back({Part::Axle,x,r,0,0,centre});};
-    if(s.momotaro()){
+    if(s.kintaro()){
+        bool motor=role==Car::Lead || (role==Car::Coach && car==1);
+        for(double x:axles(s,role,car))axle(x,motor?.56:.405);
+    }else if(s.momotaro()){
         if(role==Car::Lead){
             for(double d:{3.7,9.1,14.5})for(double x:{1.25,-1.25})axle(x-d,.56);
         }else for(double x:axles(s,role,car))axle(x,.405);
@@ -74,7 +77,7 @@ std::vector<Mechanism> mechanism(const Spec& s,Car role,int car){
             p.crank=g.stroke*.5;
             p.bore=g.bore;
         }
-    }else if(s.series==Series::EH500){
+    }else if(s.bodySeries()==Series::EH500){
         for(double start:{0.,-s.length()/2})for(double x:{-1.54,-3.58,-7.92,-9.96})axle(start+x);
     }else{
         for(double centre:{-2.96,-s.length()/2,-s.length()+2.96})

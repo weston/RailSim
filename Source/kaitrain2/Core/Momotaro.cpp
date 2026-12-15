@@ -158,13 +158,13 @@ void apron(Model& m,int k){
 }
 }
 
-void gangwayDoor(Model& m,int k,double d){
+void gangwayDoor(Model& m,int k,double d,Surface trim){
     panes::Field field;
     field.light(d,2.808,.449,.914,.071);
     field.build(m,k,Paint,CabSlate,[](double){return 1.65;},d-halfDoor,d+halfDoor,1.343,3.479,{},.091,0.,.031);
     for(double x:{d-halfDoor+.026,d+halfDoor-.022})
-        m.box(CabBlue,{-x,1.666*k,2.407},{.024,.019,2.122});
-    for(double z:{1.41,2.266})m.box(CabBlue,{-d,k*1.668,z},{.623,.026,.031});
+        m.box(trim,{-x,1.666*k,2.407},{.024,.019,2.122});
+    for(double z:{1.41,2.266})m.box(trim,{-d,k*1.668,z},{.623,.026,.031});
     m.box(CabSlate,{-d+.211,1.671*k,2.174},{.133,.027,.115});
     m.box(Silver,{-d+.181,1.702*k,2.171},{.137,.033,.023});
 }

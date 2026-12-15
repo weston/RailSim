@@ -107,7 +107,7 @@ Proposal LocalDesigner::interpret(std::string_view prompt,Spec s) const {
         {"80000",Series::Hinotori},{"spacia x",Series::Spacia},{"spacia",Series::Spacia},
         {"laview",Series::Laview},{"skyliner",Series::Skyliner},{"saphir",Series::Saphir},{"odoriko",Series::Saphir},
         {"seven stars",Series::SevenStars},{"shiki shima",Series::ShikiShima},{"shikishima",Series::ShikiShima},{"mizukaze",Series::Mizukaze},
-        {"momotaro",Series::EF210},{"kintaro",Series::EH500},{"dd51",Series::DD51},{"super rail cargo",Series::M250},
+        {"annaka",Series::Annaka},{"eh500 21",Series::Annaka},{"momotaro",Series::EF210},{"kintaro",Series::EH500},{"dd51",Series::DD51},{"super rail cargo",Series::M250},
         {"d51 498",Series::Gunma},{"d51498",Series::Gunma},
         {"degoichi",Series::D51},{"ginza retro",Series::GinzaRetro},{"ginza",Series::Ginza},{"metro 1000",Series::Ginza},
         {"osaka loop",Series::Loop323},{"osaka",Series::Osaka},
@@ -131,6 +131,8 @@ Proposal LocalDesigner::interpret(std::string_view prompt,Spec s) const {
     // A number followed by a unit is a requested speed or length.
     for(int i=0;i<fleetSize && !hit;i++){
         // Hyphenated subseries names are split during tokenization.
+        if(Series(i)==Series::EH500 && (sentence.find(" eh500 21 ")!=std::string::npos ||
+                                      sentence.find(" annaka ")!=std::string::npos))continue;
         if(Series(i)==Series::N700S && (sentence.find(" n700s 8000 ")!=std::string::npos ||
                                       sentence.find(" kamome ")!=std::string::npos))continue;
         if(Series(i)==Series::D51 && (sentence.find(" d51 498 ")!=std::string::npos ||

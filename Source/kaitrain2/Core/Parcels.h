@@ -24,5 +24,5 @@ V point(double y,double z,double lift=0.);
 void door(Model&,int k,double d);
 void frame(Model&,const Spec&,int car,bool fixedDoor);
 void truck(Model&,double cx,bool drive);
-Model container();
+Model container(bool blue=false);
 }

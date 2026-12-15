@@ -13,7 +13,8 @@ In the default browser game, **Train shop** lets you compare speeds, buy a train
 After your first round trip, open **Train shop**. Tap **3D** on a card, or **View in 3D** on its larger photo. This works on trains you haven't bought. Closing the viewer returns you to the same page in the shop.
 
 * Drag to turn, pinch or scroll to zoom, and double-tap to reset the zoom. A keyboard also works with the arrow keys, +, − and 0.
-* Choose the **M250** or **EF210** and try the [container crane](#move-a-container). Tap a box to move it on or off the train.
+* Choose **M250**, **EF210** or **EH500 Kintaro** and try the [container crane](#move-a-container). Tap a box to move it on or off the train.
+* On either **EH500**, try [switching pantographs](#swap-the-working-arm). The big red engine is really two halves joined in the middle.
 * On **E926 East i**, try **Inspect**. Tap the monitor or the three colored camera keys to [look under the train](#switch-inspection-cameras).
 * **Front**, **Side** and **Back** jump to different angles. Drag the slider to see each car. Try the last car of Seven Stars at night.
 * Compare the **E3** and **E8** Tsubasa. Tap the moon, then **Back**. On the E3 look for two red lights in the middle of the nose. The E8 has a row of six above the driver.
@@ -101,6 +102,19 @@ Pick **EF210 Momotaro → 3D → Crane** and try to clear just the first wagon. 
 | ![EF210-2 and its matching driving cabs](Captures/Fleet/EF210-side.jpg) | ![The first maroon container lifted from the grey frame](Captures/Fleet/EF210-load.jpg) |
 
 The browser uses a 263 m mixed-color container train. Based on the early blue and grey EF210-2, the locomotive has a second cab facing the wagons, two crossing-frame collectors and six 1,120 mm driving wheelsets. Compare those to the 810 mm wheels on a Koki 107. The flat wagons have different numbers, pressed side frames, steps and handbrakes. Empty box weight is estimated at 1.95 t per container. Five tonnes of goods per box gives a 300 t payload. The full route uses the 3,390 kW one-hour rating. The day-trip timetable includes the same acceleration boost as the M250.
+
+### Swap the working arm
+
+Choose **Train shop → Freight → EH500-21 Annaka → 3D → Roof**. Press **Raise arm**. Watch the two lower bars cross each other while the top stays level. Tap **Car 2** to see the other arm folding. Try **Side** and move the slider until the black bellows appear. During a ride, watch the two halves swing around a bend.
+
+| Crossed lower arms | First of twelve short wagons |
+|---|---|
+| ![The red tips of the front pantograph lifting on EH500-21](Captures/Fleet/Annaka-arm.jpg) | ![Brown Taki 1200 with tank, ladder, hatches and white running numbers](Captures/Fleet/Annaka-tank.jpg) |
+
+* **Annaka** has a brighter red cab, a narrow band between the lights and a pair of roof lamps. Look for the short brown Taki 1200 wagons numbered 1200-2 through 1200-13. There are three circular hatches on top. The outside pair admits material and the middle one lets dust escape. This 160.6 m train has a game capacity of 483 whole tonnes. The wagons limit it to 95 km/h.
+* **Kintaro** wears the dark windscreen mask of EH500-3, with the cream stripe extending around the corners. In **Crane**, each wagon carries two blue 31-foot boxes. The full 269.8 m train takes 256 whole tonnes using an estimated container tare of 3.7 t. It can reach 110 km/h.
+
+Both full browser trains use a 25 m pair of independently turning units, each with its own cab, two bogies and one crossed PS22E collector. Only the leading cab drives. The desk in the second cab stays at rest. The [rosters and markings](../Art/SOURCES.md#eh500-and-the-annaka-freight) represent example loads with original operator graphics. The shorter company game uses single-body representations with standard flat wagons.
 
 ### Print a ticket on the KiHa 40
 
@@ -721,7 +735,7 @@ These are original interpretations adapted to one fictional line. The names belo
 
 ### Expanded roster
 
-The six tabs now hold 60 trains, including the existing KiHa 40 in City & local. Numbers in the first column are stable save IDs. Click a name for a rendered preview.
+The six tabs now hold 61 trains, including the existing KiHa 40 in City & local. Numbers in the first column are stable save IDs. Click a name for a rendered preview.
 
 | ID | Shinkansen | Detail |
 | ---: | --- | --- |
@@ -802,7 +816,8 @@ These join the existing 285 Sunrise Express. The [Japan National Tourism Organiz
 | ID | Freight | Detail |
 | ---: | --- | --- |
 | 44 | [EF210 Momotaro](../Art/Fleet/EF210.jpg) | Twin cabs on a six-axle engine, twelve Koki 107s and [60 short boxes](#try-the-shorter-boxes) |
-| 45 | [EH500 Kintaro](../Art/Fleet/EH500.jpg) | Red twin section and eight axles |
+| 45 | [EH500 Kintaro](../Art/Fleet/EH500.jpg) | Red twin power sections, [working pantographs](#swap-the-working-arm) and 24 long boxes |
+| 60 | [EH500-21 Annaka](../Art/Fleet/Annaka.jpg) | Bright red cab, 12 numbered brown Taki 1200 wagons and a 95 km/h limit |
 | 46 | [DD51 Diesel Locomotive](../Art/Fleet/DD51.jpg) | Center cab, twin hoods and handrails |
 | 47 | [M250 Super Rail Cargo](../Art/Fleet/M250.jpg) | 16 cars, 28 removable containers and a [working crane](#move-a-container) |
 

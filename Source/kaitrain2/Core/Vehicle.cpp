@@ -9,6 +9,7 @@
 #include "Kiha.h"
 #include "Parcels.h"
 #include "Koki.h"
+#include "Kintaro.h"
 #include "Saloon.h"
 #include "Express.h"
 #include "NumberPlate.h"
@@ -80,7 +81,7 @@ Livery scheme(Series id){
     switch(id){
         case Series::Gunma:case Series::D51:case Series::C11:case Series::C62:case Series::C57:case Series::C58:
         case Series::Mogul:case Series::Consolidation:return {Iron,Body,Body,Stripe,Body};
-        case Series::DD51:case Series::EF210:case Series::EH500:case Series::M250:return {Body,Paint,Paint,Stripe,Body};
+        case Series::DD51:case Series::EF210:case Series::Annaka:case Series::EH500:case Series::M250:return {Body,Paint,Paint,Stripe,Body};
         case Series::Bullet100:return {Body,Paint,Body,Stripe,Iron};
         case Series::Bullet200:return {Body,Paint,Body,Stripe,Paint};
         case Series::Bullet300:case Series::Bullet700:case Series::Bullet800:return {Paint,Paint,Paint,Stripe,Paint};
@@ -906,7 +907,7 @@ Model trialPanels(const Spec& s,TrialPanel layout){
 }
 Model buildDoor(Spec spec){
     Model m;
-    if(spec.koki())koki::gangwayDoor(m,1,0.);
+    if(spec.kintaro() || spec.momotaro())koki::gangwayDoor(m,1,0.,spec.kintaro()?CabSlate:CabBlue);
     else if(spec.railCargo())parcel::door(m,1,0.);
     else if(spec.steam()){
         m.box(Paint,{0,1.624,1.775},{1.254,.052,1.012});
@@ -1545,8 +1546,9 @@ Model buildCar(Spec spec,Car role,CarBuild options){
         if(folds)for(auto& leaf:*folds)saloonGlass(leaf,spec,0);
         return coach;
     }
-    if(spec.koki() && role!=Car::Lead)
-        return koki::wagon(spec,role==Car::Tail?spec.cars-1:carIndex,separateFreight,trucks);
+    const int car=role==Car::Lead?0:role==Car::Tail?spec.cars-1:carIndex;
+    if(spec.annaka() && car>=2)return taki::car(spec,car,separateFreight,trucks);
+    if(spec.koki() && car>=spec.firstWagon())return koki::wagon(spec,car,separateFreight,trucks);
     if(role==Car::Tail)spec.noseCm=spec.rearNoseCm();
     Model m;
     const bool driving=drivingCab(spec,role,oneWay);
@@ -1560,7 +1562,11 @@ Model buildCar(Spec spec,Car role,CarBuild options){
     double h=shellHeight(spec,role,carIndex);
     bool engine=role==Car::Lead && spec.locomotive();
     bool wagon=spec.freight() && !engine;
-    if(spec.momotaro()){
+    if(spec.kintaro()){
+        buildNose(m,spec,car==1,!car && animatedWiper);
+        cockpit(m,spec);
+        kintaro::body(m,car==1);
+    }else if(spec.momotaro()){
         buildNose(m,spec,false,animatedWiper);
         cockpit(m,spec);
         Model back;
@@ -1597,7 +1603,7 @@ Model buildCar(Spec spec,Car role,CarBuild options){
         }
         if(engine)powerUnit(m,spec);
         else freightBed(m,spec,L?L+2.43:0.,role==Car::Tail);
-        if(engine && (spec.series==Series::EF210 || spec.series==Series::EH500)){
+        if(engine && (spec.series==Series::EF210 || spec.bodySeries()==Series::EH500)){
             freightCollector(m,6.081,false);
             freightCollector(m,spec.length()-6.081,false);
         }
@@ -1924,12 +1930,17 @@ Model buildCar(Spec spec,Car role,CarBuild options){
     }
     sizeBody(m,spec);
     if(arm)sizeBody(*arm,spec);
-    if(spec.momotaro()){
-        // Cab 2 stays with the locomotive. The driver uses cab 1 on
-        // through journeys, leaving the other desk at rest.
-        const Frame rear={{-18.2,0,0},{-1,0,0},{0,-1,0}};
+    if(spec.momotaro() || (spec.kintaro() && car==1)){
+        // Both locomotives have a second desk at rest. On an EH500 it
+        // sits in the independently turning rear half, facing the wagons.
+        const Frame rear=spec.kintaro()?kintaro::turn:Frame{{-18.2,0,0},{-1,0,0},{0,-1,0}};
+        if(spec.kintaro()){
+            Model unit=std::move(m);
+            m={};
+            m.mount(unit,rear);
+        }
         Model controls;
-        for(int i=0;i<controllerCount(spec,role);i++)
+        for(int i=0;i<controllerCount(spec,Car::Lead);i++)
             controls.mount(masterHandle(spec,i),handleFrame(spec,{},false,i));
         double a=-speedAngle(0,spec);
         controls.mount(buildPointer(spec),{pointerPosition(spec,0),{1,0,0},{0,std::cos(a),std::sin(a)},
@@ -1958,7 +1969,13 @@ Model buildCar(Spec spec,Car role,CarBuild options){
             seat.facing+=pi;
         }
     }
-    if(spec.momotaro()){
+    if(spec.kintaro()){
+        kintaro::collectorBase(m,car==1,arm!=nullptr);
+        for(bool back:{false,true}){
+            double x=spec.truckInset(car,back);
+            koki::driveTruck(trucks?*trucks:m,back?x-spec.length(car):-x,false);
+        }
+    }else if(spec.momotaro()){
         for(double d:{3.7,9.1,14.5})koki::driveTruck(trucks?*trucks:m,-d,d==9.1);
     }else if(spec.railCargo()){
         const int local=role==Car::Coach?carIndex:0;

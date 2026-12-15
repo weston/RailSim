@@ -77,7 +77,7 @@ Model freightHandle(const Spec& s,int index){
     m.tube(Seal,{0,0,0},{0,0,.034},.021,12);
     m.tube(wood?Bronze:Silver,{0,0,.013},{0,0,h-.023},.015,12);
     m.tube(Iron,{0,0,h-.053},{0,0,h},.025,12);
-    if(brake && s.series==Series::EH500){
+    if(brake && s.bodySeries()==Series::EH500){
         m.tube(grip,{0,0,h-.03},{0,0,h+.021},.039,20);
         m.tube(Seal,{0,0,h+.021},{0,0,h+.028},.031,20);
     }else{
@@ -93,7 +93,7 @@ Model freightHandle(const Spec& s,int index){
 }
 
 void freight(Model& m,const Spec& s){
-    const bool twin=s.series==Series::EH500,cargo=s.series==Series::M250,cruise=s.series==Series::SevenStars;
+    const bool twin=s.bodySeries()==Series::EH500,cargo=s.series==Series::M250,cruise=s.series==Series::SevenStars;
     const Surface hood=cruise?Timber:Seal,paint=cruise?Oak:cargo?CabSlate:twin?CabMist:Zinc;
     V dialAt{-s.nose()+.937,meterOffset(s),2.736+deskRise(s)};
     V origin=dialAt-V{0,dialAt.y,0};

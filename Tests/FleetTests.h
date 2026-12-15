@@ -322,7 +322,7 @@ static void checkGear(Spec s){
     }else{
         assert(!drivers);
         if(s.locomotive()){
-            size_t expected=s.series==Series::EH500?8:s.series==Series::M250?4:6;
+            size_t expected=s.bodySeries()==Series::EH500?8:s.series==Series::M250?4:6;
             assert(gear.size()==expected);
             for(size_t i=0;i<expected;i++){
                 assert(gear[i].kind==Part::Axle);
@@ -2033,10 +2033,10 @@ static void checkFleet(){
         "Seven Stars in Kyushu","Train Suite Shiki-shima","Twilight Express Mizukaze","EF210 Momotaro",
         "EH500 Kintaro","DD51 Diesel Locomotive","M250 Series Super Rail Cargo",
         "300 Series Nozomi","E1 Max","E956 ALFA-X","500W Nozomi","H5 Hayabusa","N700S-8000 Kamome",
-        "E233-0 Chuo Rapid","D51 498 SL Gunma","323 Series Osaka Loop","Odakyu 7000 Series Romancecar LSE","E926 East i","Ginza Retro"};
+        "E233-0 Chuo Rapid","D51 498 SL Gunma","323 Series Osaka Loop","Odakyu 7000 Series Romancecar LSE","E926 East i","Ginza Retro","EH500-21 Annaka"};
     static_assert(sizeof(cases)/sizeof(*cases)==fleetSize);
     Studio gallery;assert(gallery.begin());
-    gallery.next(-1);assert(gallery.game.train.series==Series::GinzaRetro);
+    gallery.next(-1);assert(gallery.game.train.series==Series::Annaka);
     gallery.next(1);assert(gallery.game.train==Spec{});
     std::set<size_t> unique;
     std::array<int,6> families{};
@@ -2214,7 +2214,7 @@ static void checkFleet(){
         std::cout<<s.type().code<<"  "<<s.length()<<" m  design, mesh and ride passed\n";
     }
     assert(unique.size()==fleetSize);
-    assert((families==std::array<int,6>{22,8,11,11,4,4}));
+    assert((families==std::array<int,6>{22,8,11,11,4,5}));
     assert(ai.interpret("Blue C62 with two cars",{}).spec.series==Series::C62);
     for(int n:{87,100,103,200,201,205,285,300,400,500}){
         auto proposal=ai.interpret("go "+std::to_string(n)+" km/h",{});

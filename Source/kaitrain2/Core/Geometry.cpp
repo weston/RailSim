@@ -130,7 +130,8 @@ PBR material(Surface id,const Spec& spec) {
             case Series::DD51:result.rgb=0xcd3c22;break;
             case Series::EF210:result.rgb=0x1259aa;break;
             case Series::M250:result.rgb=0x0c9dde;break;
-            case Series::EH500:result.rgb=0xb71b29;break;
+            case Series::Annaka:result.rgb=0xcb142b;break;
+            case Series::EH500:result.rgb=0x9e142f;break;
             default:break;
         }
     }
@@ -338,6 +339,22 @@ PBR material(Surface id,const Spec& spec) {
         if(id==Beacon){result.rgb=0xb82032;result.metal=.215;result.rough=.247;result.glow=.109;}
         if(id==Alloy){result.rgb=0x888c90;result.metal=.377;result.rough=.538;}
         if(id==CabSlate){result.rgb=0x424851;result.metal=.46;result.rough=.593;}
+    }
+    if(spec.kintaro()){
+        bool mineral=spec.annaka();
+        if(id==Paint){result.rgb=mineral?0xcc142d:0x9e142f;result.metal=.301;result.rough=.297;}
+        if(id==Body){result.rgb=0x737883;result.metal=.323;result.rough=.413;}
+        if(id==CabBlue){result.rgb=0x1b4285;result.metal=.25;result.rough=.372;}
+        if(id==Shell || id==Stripe){result.rgb=0xf2ede3;result.rough=.384;result.metal=.227;}
+        if(id==CabSlate){result.rgb=0x4c4b50;result.metal=.427;result.rough=.557;}
+        if(id==Beacon){result.rgb=0xe84034;result.glow=.137;result.rough=.303;}
+        if(id==CabTurquoise){result.rgb=0x71b1a7;result.rough=.269;result.metal=.14;}
+        if(mineral){
+            if(id==Carmine){result.rgb=0x994d42;result.metal=.22;result.rough=.478;}
+            if(id==Copper){result.rgb=0x753d37;result.metal=.333;result.rough=.553;}
+            if(id==Bronze){result.rgb=0xb36d60;result.metal=.266;result.rough=.436;}
+            if(id==Zinc){result.rgb=0x9d9993;result.metal=.332;result.rough=.527;}
+        }
     }
     if(spec.momotaro()){
         if(id==Paint){result.rgb=0x115cb0;result.metal=.391;result.rough=.272;}

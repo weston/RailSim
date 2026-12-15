@@ -40,6 +40,7 @@ static void checkMesh(const Model& m){
 #include "KihaTests.h"
 #include "ParcelTests.h"
 #include "KokiTests.h"
+#include "KintaroTests.h"
 #include "CompanyTests.h"
 #include "SceneryTests.h"
 static void checkShortRides(){
@@ -55,7 +56,7 @@ static void checkShortRides(){
         auto batch=preset(Series(i));
         if(s.kihaPair())assert(s.cars==batch.cars && estimate(s).capacity==192 && !valid(s));
         else if(s.conventional() && !citySet(s) && !s.takasaki() && !ls01(s) && !s.seto() &&
-           !s.fittedExpress() && !s.nanatsu() && !s.jnrLocal() && !s.metroSet() && !s.railCargo() && !s.koki())assert(s==batch);
+           !s.fittedExpress() && !s.nanatsu() && !s.jnrLocal() && !s.metroSet() && !s.railCargo() && !s.koki() && !s.annaka())assert(s==batch);
         else {
             assert(s.cars>=6 && s.cars<=16 && s.cars>batch.cars);
             if(s.shima())assert(estimate(s).capacity==138);
@@ -491,7 +492,7 @@ static void checkInstruments(){
                 auto cab=buildCar(s,role,{.movingHandle=true});
                 auto total=cab.triangles();
                 int count=controllerCount(s,role);
-                assert(count==((s.nanatsu() || s.koki()) && rear?0:pair?2:1));
+                assert(count==((s.nanatsu() || s.koki() || s.annaka()) && rear?0:pair?2:1));
                 for(int j=0;j<count;j++){
                     const auto grip=masterHandle(s,j);
                     checkMesh(grip);
@@ -1136,6 +1137,7 @@ int main(){
     checkKiha();
     checkParcels();
     checkKoki();
+    checkKintaro();
     checkInstruments();
     checkCabSightlines();
     checkCorridor();

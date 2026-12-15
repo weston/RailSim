@@ -739,7 +739,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
       if (car.links) {
         const links = car.links.map((part, index) => {
           const link = batches.piece(part, i, shell);
-          link.name = ['Lower arm', 'Upper arm', 'Contact head'][index];
+          link.name = index === car.links.length - 1 ? 'Contact head' : index % 2 ? 'Upper arm' : 'Lower arm';
           link.matrixAutoUpdate = false;
           shell.add(link);
           return link;
@@ -1240,13 +1240,14 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
       if (i === 0 || i === cars.length - 1) {
         const step = i === 0 ? 1 : -1;
         for (let j = i; cars[j]; j += step) {
-          if (cars[j].pantograph) {
+          if (cars[j].pantograph || cars[j].links) {
             i = j;
             break;
           }
         }
       }
-      if (cars[i].collectorD !== undefined) return { center: -head(i) - cars[i].collectorD, reverse: i > 7 };
+      if (cars[i].collectorD !== undefined)
+        return { center: -head(i) - cars[i].collectorD, reverse: cars[i].links ? i === 1 : i > 7 };
       // Locate the high parts of the detachable instruments and collector.
       // This also follows a reversed observation dome or an offset cooler
       // without keeping another table of car dimensions in the viewer.

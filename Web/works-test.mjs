@@ -137,7 +137,7 @@ export async function worksTest(browser, url, label) {
     await jp('fleet');
     await jp('trainworks');
     await capture('Menu', '#jp-chooser');
-    assert.equal(await p.locator('.factory-item').count(), 60);
+    assert.equal(await p.locator('.factory-item').count(), 61);
     await jp('factoryType:0');
     await jp('make:3');
     await tap('[data-take=toggle]');

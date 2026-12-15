@@ -8,7 +8,7 @@ Choose **Drive to Yokohama** and tap **Go**. The train will stop at the station 
 
 After the first round trip, pick **Start → Destination → Train**. **Build** opens routes from your stations. A new track includes the station and costs about ¥5 per kilometre. Tokyo to Omiya costs ¥150, and Tokyo to Chiba costs ¥200.
 
-Tap **Train shop → 3D** on any of the [60 trains](Docs/Fleet.md#inspect-a-train) for a free look. Turn the train with a drag and pinch to zoom. On the D51, try **[Pistons](Docs/Fleet.md#inside-a-steam-engine)** and move the slider through one turn of the wheel. Switch to **Cab** to test the speedometer.
+Tap **Train shop → 3D** on any of the [61 trains](Docs/Fleet.md#inspect-a-train) for a free look. Turn the train with a drag and pinch to zoom. On the D51, try **[Pistons](Docs/Fleet.md#inside-a-steam-engine)** and move the slider through one turn of the wheel. Switch to **Cab** to test the speedometer.
 
 In **City & local**, try **[323 Osaka Loop](Docs/Fleet.md#open-the-osaka-loop-doors) → 3D → Inside → Open doors**. Watch the yellow edges slide away to reveal your starting station.
 
@@ -58,11 +58,11 @@ The [Japan campaign](Docs/Japan.md) starts with an N700S running between Tokyo a
 
 ![Great Seto Bridge and the Sunrise service in the browser game](Docs/Captures/Seto-Sunrise.jpg)
 
-**Try a train before buying it.** Open **Trains → Train factory** and pick any of the 60 models. Watch the assembly, walk aboard and drive the 18 km course. **Run test** handles boarding and driving. [Compare two trains](Docs/Japan.md#train-factory) and earn rail by testing three families.
+**Try a train before buying it.** Open **Trains → Train factory** and pick any of the 61 models. Watch the assembly, walk aboard and drive the 18 km course. **Run test** handles boarding and driving. [Compare two trains](Docs/Japan.md#train-factory) and earn rail by testing three families.
 
 ![The N700S in the assembly hall](Docs/Captures/Trainworks.jpg)
 
-**Midori** keeps the original Aobane–Hinode company and its save. Choose from [60 Japanese-inspired models](Docs/Fleet.md) and try them on the free 1.28 km test track. Use ticket sales and delivery payments to grow your fleet. The graphics are still in development and remain below the photographic target.
+**Midori** keeps the original Aobane–Hinode company and its save. Choose from [61 Japanese-inspired models](Docs/Fleet.md) and try them on the free 1.28 km test track. Use ticket sales and delivery payments to grow your fleet. The graphics are still in development and remain below the photographic target.
 
 ## Play in a browser
 

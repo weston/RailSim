@@ -50,7 +50,7 @@ export async function rideSpeeds(page, engine) {
     // Read the rotating part's matrix in the correct direction. Older
     // local trains can have two cranks or a crank paired with a stick.
     const couplingGap = (code) =>
-      ['EF210', 'M250'].includes(code)
+      ['EF210', 'EH500', 'Annaka', 'M250'].includes(code)
         ? 0.8
         : code === 'OM400'
           ? 0.7
@@ -407,23 +407,25 @@ export async function rideSpeeds(page, engine) {
         (m.family === 0
           ? cars.length < 6 || cars.length > 16
           : cars.length !==
-            (m.code === 'EF210'
-              ? 13
-              : m.code === 'M250'
-                ? 16
-                : ['E235', 'LSE', '205'].includes(m.code)
-                  ? 11
-                  : ['103', '201', 'E233', 'VSE', 'E001', '87'].includes(m.code)
-                    ? 10
-                    : m.code === 'Chuo'
-                      ? 12
-                      : ['Gunma', '285', 'GSE'].includes(m.code)
-                        ? 7
-                        : ['323', 'K80000', 'AE', '001', 'E261', 'Stars'].includes(m.code)
-                          ? 8
-                          : ['Rapit', 'K50000', 'E259', 'N100', 'G1000', 'G1140', 'OM400'].includes(m.code)
-                            ? 6
-                            : m.cars))
+            (['EH500', 'Annaka'].includes(m.code)
+              ? 14
+              : m.code === 'EF210'
+                ? 13
+                : m.code === 'M250'
+                  ? 16
+                  : ['E235', 'LSE', '205'].includes(m.code)
+                    ? 11
+                    : ['103', '201', 'E233', 'VSE', 'E001', '87'].includes(m.code)
+                      ? 10
+                      : m.code === 'Chuo'
+                        ? 12
+                        : ['Gunma', '285', 'GSE'].includes(m.code)
+                          ? 7
+                          : ['323', 'K80000', 'AE', '001', 'E261', 'Stars'].includes(m.code)
+                            ? 8
+                            : ['Rapit', 'K50000', 'E259', 'N100', 'G1000', 'G1140', 'OM400'].includes(m.code)
+                              ? 6
+                              : m.cars))
       )
         throw Error('Wrong formation ' + m.code);
       const yate70 = m.code === '103';
@@ -432,6 +434,7 @@ export async function rideSpeeds(page, engine) {
       const kiha = m.code === 'KiHa40';
       const parcel = m.code === 'M250';
       const momotaro = m.code === 'EF210';
+      const kintaro = ['EH500', 'Annaka'].includes(m.code);
       const osaka400 = m.code === 'OM400';
       const kokuden = yate70 || m.code === '201' || yate25;
       const s51 = m.code === 'E926';
@@ -501,6 +504,7 @@ export async function rideSpeeds(page, engine) {
           !spacia &&
           !laview &&
           !skyliner &&
+          !kintaro &&
           !momotaro &&
           !parcel &&
           !kokuden &&
@@ -518,7 +522,7 @@ export async function rideSpeeds(page, engine) {
       const middle = cars.slice(1, -1);
       for (const [i, car] of cars.entries()) {
         const tail = i === cars.length - 1;
-        const active = !i || (tail && !['EF210', 'EH500', 'DD51'].includes(m.code));
+        const active = !i || (tail && !['EF210', 'EH500', 'Annaka', 'DD51'].includes(m.code));
         if (!!car.lamps !== active) throw Error('Wrong lit end on ' + m.code);
         if (!active) continue;
         const lights = car.lamps;
@@ -564,6 +568,7 @@ export async function rideSpeeds(page, engine) {
         !spacia &&
         !laview &&
         !skyliner &&
+        !kintaro &&
         !parcel &&
         !kokuden &&
         !s51 &&
@@ -609,6 +614,36 @@ export async function rideSpeeds(page, engine) {
           }))
       )
         throw Error('M250 container, lamps or wheel set');
+      if (kintaro) {
+        const wagons = cars.slice(2),
+          mineral = m.code === 'Annaka';
+        if (
+          m.speed !== (mineral ? 95 : 110) ||
+          m.rideCapacity !== (mineral ? 483 : 256) ||
+          cars[0].span !== 12.1 ||
+          cars[1].span !== 11.7 ||
+          cars[0].lamps.length !== 28 ||
+          cars[1].lamps ||
+          cars[0].body === cars[1].body ||
+          cars[1].body === cars[2].body ||
+          cars[1].offset !== 12.9 ||
+          cars[2].offset !== 25.4 ||
+          new Set(wagons.map((w) => w.insignia)).size !== 12 ||
+          new Set(wagons.map((w) => w.body)).size !== 2 ||
+          wagons.some(
+            (w, i) =>
+              w.parts[0] !== cars[2].parts[0] ||
+              w.lamps ||
+              Math.abs(w.span - (mineral ? 10.5 : 19.6) - (i === 11 ? 0.4 : 0)) > 0.001 ||
+              (mineral
+                ? w.cargo
+                : w.cargo.length !== 2 ||
+                  w.cargo[0] !== cars[2].cargo[1] ||
+                  w.bays.some((x, j) => Math.abs(x + (j ? 14.44 : 4.848)) > 0.001)),
+          )
+        )
+          throw Error('EH500 twin unit or freight on ' + m.code);
+      }
       if (momotaro) {
         const wagons = cars.slice(1),
           loads = wagons.flatMap((w) => w.cargo);
@@ -1827,6 +1862,27 @@ export async function rideSpeeds(page, engine) {
           last = pose[46];
         }
         if (last < 5.14 || core.roofPose(NaN) !== null) throw Error('E5 shoe missed the contact wire');
+      } else if (['Annaka', 'EH500'].includes(expected.code)) {
+        const [front, back] = display.cars;
+        if (front.links?.length !== 5 || front.links !== back.links || front.raised || !back.raised)
+          throw Error('Missing crossover frame on ' + expected.code);
+        let previous = 0;
+        for (let j = 0; j <= 20; j++) {
+          const pose = core.roofPose(j / 20);
+          if (
+            pose.length !== 160 ||
+            pose[78] < previous ||
+            pose[74] !== 1 ||
+            pose[154] !== 1 ||
+            Math.max(pose[78], pose[158]) > 5.138 ||
+            Math.min(pose[78], pose[158]) > 4.9 ||
+            Math.abs(pose[76] + front.collectorD) > 0.0001 ||
+            Math.abs(pose[156] + back.collectorD) > 0.0001
+          )
+            throw Error('PS22E missed its roof or the wire');
+          previous = pose[78];
+        }
+        if (previous < 5.136 || core.roofPose(NaN) !== null) throw Error('PS22E did not rise');
       } else if (core.roofPose(0) !== null) throw Error('Unexpected roof control on ' + expected.code);
       if (
         core.modelAcceleration(-1) !== -1.28 ||
@@ -2432,7 +2488,7 @@ export async function rideSpeeds(page, engine) {
     stock.dispose();
     return rides;
   });
-  assert.equal(results.length, 60);
+  assert.equal(results.length, 61);
   for (const r of results) {
     assert.ok(r.peak <= r.limit + 0.001 && Math.round(r.peak) === r.limit, JSON.stringify(r));
     assert.ok(r.resumed && r.paid === 100 && r.seconds < 170, JSON.stringify(r));

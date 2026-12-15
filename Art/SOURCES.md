@@ -43,6 +43,12 @@ Mapzen. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Adminis
 
 kaitrain2 quantizes the heights, groups sea samples and estimates structure types for gameplay. Mapzen and the source agencies have no role in those estimates.
 
+## EH500 and the Annaka freight
+
+The two cab variants, centre connection, frames, PS22E linkages, blue 31-foot boxes and Taki 1200 mineral wagons are original meshes. See [EH500 data and production changes](https://ja.wikipedia.org/wiki/JR貨物EH500形電気機関車), [EH500-3](https://commons.wikimedia.org/wiki/File:JRF_EH500-3.jpg), [EH500-21](https://commons.wikimedia.org/wiki/File:JRF_EH500-21_Joban-Line.jpg), [side photographs](https://kanorail.com/EH500/EH500.htm#EH500_21) and [an Annaka run with twelve Taki wagons](https://gmjg23j6e6hkomagawa.blog.fc2.com/blog-entry-2014.html). Dimensions, weights, rated power and tractive effort guide the simulation. Roof linkage lengths and fittings are estimates from photos.
+
+The [Taki 1200 dimensions and hatches](https://ja.wikipedia.org/wiki/JR貨物タキ1200形貨車), [end details](https://g-gauge.world.coocan.jp/KASHA/JRF-TAKI-1200.html), [tanks, saddles and running gear](https://itreni.net/jnrkeishikipage/fc/jrtaki1200.html) and [U54A size and gross markings](https://ameblo.jp/jyotaki-2077/entry-12924985083.html) informed the wagons. Load assignments, the lightning emblem, box lettering and company plaques are game designs. No reference images or commercial logos are included.
+
 ## EF210 Momotaro and Koki 107
 
 The EF210-2 body, peach badge, equipment, FD7E and FD8 frames, Koki 107, FT3A and 19D-style boxes are original geometry. For the early series see [JR Rolling Stock](https://jrrollingstock.travel.coocan.jp/loco/EF210~jp.html), the [EF210 data and variants](https://ja.wikipedia.org/wiki/JR貨物EF210形電気機関車), [iTreni](https://www.itreni.net/jnrkeishikipage/el/jref210.html) and [Kano Rail](https://kanorail.com/EF210/EF210.htm). Compare the [FD7E](https://commons.wikimedia.org/wiki/File:JRF-EF210-FD7E-01.jpg) with the [FD8](https://commons.wikimedia.org/wiki/File:JRF-EF210-FD8-01.jpg) under the middle of the locomotive.

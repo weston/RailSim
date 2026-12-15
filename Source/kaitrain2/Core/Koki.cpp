@@ -1,4 +1,5 @@
 #include "Koki.h"
+#include "Parcels.h"
 #include "NumberPlate.h"
 
 namespace rail::koki {
@@ -51,7 +52,7 @@ void brakeStand(Model& m,bool tail){
     m.box(Silver,{-19.271,0,.962},{.637,2.339,.069});
     for(int i=0;i<8;i++)m.box(Iron,{-19.014-.059*i,0,.998},{.019,2.27,.004});
 }
-void sill(Model& m,int k){
+void sill(Model& m,int k,bool pair){
     auto p=[&](double d,double z,double y=1.156){return V{-d,k*y,z};};
     // The shallow end above each bogie tapers down to a deep I beam.
     const double d[]={0,4.353,6.979,12.621,15.247,body};
@@ -83,9 +84,9 @@ void sill(Model& m,int k){
     m.box(Shadow,p(10.006,.534,1.181),{.361,.02,.121});
     m.box(Iron,p(11.081,.542,1.183),{.207,.036,.168});
     m.box(CabSlate,p(11.081,.542,1.202),{.167,.006,.135});
-    for(int i=0;i<5;i++){
+    for(int i=0;i<(pair?2:5);i++){
         for(double j:{-1.,1.}){
-            const double x=bay(i)+j*(boxLength*.5-.166);
+            const double x=pair?longBay(i)+j*(parcel::half-.166):bay(i)+j*(boxLength*.5-.166);
             m.box(CabSlate,p(x,.927,1.193),{.144,.118,.128});
             m.box(Silver,p(x,.935,1.259),{.068,.017,.066});
             m.box(Yellow,p(x,1.025,1.253),{.118,.039,.097});
@@ -114,7 +115,7 @@ Model wagon(const Spec& s,int car,bool empty,Model* trucks){
     Model m;
     const bool tail=car==s.cars-1;
     brakeStand(m,tail);
-    for(int k:{-1,1})sill(m,k);
+    for(int k:{-1,1})sill(m,k,s.kintaro());
     for(double x:{2.7,16.9}){
         freightTruck(trucks?*trucks:m,-x);
         m.box(Iron,{-x,0,.892},{.618,2.205,.177});
@@ -133,7 +134,10 @@ Model wagon(const Spec& s,int car,bool empty,Model* trucks){
     }
     if(!empty){
         m.mount(number(car),{});
-        for(int j=0;j<5;j++)m.mount(dryBox(color(car,j)),{{-bay(j),0,deck}});
+        if(s.kintaro()){
+            auto unit=parcel::container(true);
+            for(int j:{0,1})m.mount(unit,{{-longBay(j),0,deck}});
+        }else for(int j=0;j<5;j++)m.mount(dryBox(color(car,j)),{{-bay(j),0,deck}});
     }
     return m;
 }

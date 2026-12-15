@@ -73,7 +73,7 @@ export async function showroomTest(browser, url, engine) {
     await tap('unlimited');
     await tap('close');
     await tap('trains');
-    assert.equal(await p.locator('.rr-peek').count(), 60);
+    assert.equal(await p.locator('.rr-peek').count(), 61);
     for (const width of [320, 390, 768, 1024]) {
       await p.setViewportSize({ width, height: 700 });
       const good = await p
@@ -1093,6 +1093,29 @@ export async function showroomTest(browser, url, engine) {
     await action('close');
     await closed();
     await p.setViewportSize({ width: 390, height: 844 });
+    await tap('look:Annaka');
+    await ready();
+    await action('roof');
+    assert.equal(await lift.getAttribute('aria-label'), 'Raise arm');
+    await action('lift');
+    assert.equal(await lift.getAttribute('aria-label'), 'Lower arm');
+    await action('partner');
+    assert.equal(await lift.getAttribute('aria-label'), 'Raise arm');
+    assert.equal(await p.locator('[data-model=partner]').getAttribute('aria-label'), 'See Car 1');
+    await action('close');
+    await closed();
+    await tap('look:EH500');
+    await ready();
+    await action('yard');
+    await p.waitForFunction(() => window.frameCheck.spreader && window.frameCheck.parcels?.length === 24);
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Box 1 of 24');
+    await action('hoist');
+    await p.waitForFunction(() => window.frameCheck.parcels[0].lane > 4.97);
+    assert.match(await p.locator('.rr-caption span').textContent(), /Car 3.*23 on board/);
+    await slider.fill('23');
+    assert.match(await p.locator('.rr-caption span').textContent(), /Car 14.*23 on board/);
+    await action('close');
+    await closed();
     await tap('look:EF210');
     await ready();
     await action('yard');
