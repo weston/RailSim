@@ -417,7 +417,7 @@ struct Assembly {
     std::map<int,Seating> cabins;
     Seating& places(const Spec& s,int car){
         const auto role=roleOf(s,car);
-        if(s.seto() || s.fittedExpress() || s.eastI() || s.nanatsu())return cabins[car];
+        if(s.seto() || s.fittedExpress() || s.eastI() || s.nanatsu() || s.sixDoor(car))return cabins[car];
         if(s.takasaki())return cabins[takasakiShell(car)];
         if(suburbanGreen(s,car) || chuoToilet(s,car) || loopCarFour(s,car))return cabins[car];
         if(shonanBoxes(s,car) && role==Car::Coach)return cabins[1];
@@ -745,6 +745,13 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             item.set("offset",s.carOffset(i));
             if(shop)item.set("rooms",sunriseStops(s,i));
             if(i==0 || i==6)item.set("aftOnly",true);
+        }
+        if(shop && s.sixDoor(i)){
+            auto centers=val::array();
+            for(int j=0;j<localEntries(s,i)-1;j++)
+                centers.set(j,-.5*(localEntry(s,role,j,i)+localEntry(s,role,j+1,i)));
+            item.set("tipUp",object({{"centers",centers},{"hinge",val(kokuden::hinge)},
+                {"z",val(kokuden::benchHeight)},{"pan",mesh(kokuden::cushion(),true)}}));
         }
         if(shop && i==kokuden::fanCar && kokuden::uncooled(s,i)){
             auto centers=val::array();

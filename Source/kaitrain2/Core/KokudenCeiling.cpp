@@ -184,6 +184,16 @@ void ceilingFittings(Model& m,const Spec& s,int car,bool separate,bool numbers){
     bool vintage=uncooled(s,car);
     if(vintage)fans(m,s.halfWidth()/1.65,separate && car==fanCar);
     else ducts(m,a,L);
+    if(s.sixDoor(car)){
+        // Circulating fans over each of the twelve doors.
+        for(int j=0;j<6;j++)for(int k:{-1,1}){
+            double x=-localEntry(s,Car::Coach,j,car);
+            m.box(Body,{x,1.178*k,3.449},{.752,.356,.106});
+            m.box(Iron,{x,1.178*k,3.389},{.716,.319,.019});
+            for(int u=-4;u<=4;u++)m.box(Linen,{x,(1.178+.035*u)*k,3.375},{.704,.021,.018});
+        }
+        return;
+    }
     // Mount the posters across the centreline between fans or below the duct.
     for(int j=0;j<5;j+=2)
         holiday(m,-.5*(fanCentre(j)+fanCentre(j+1)),(j/2+car)%2,vintage?3.274:3.125);

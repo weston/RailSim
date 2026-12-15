@@ -1795,7 +1795,7 @@ static void checkRoofGear(){
         const bool overhead=!s.metro() && s.series!=Series::KiHa40 && s.series!=Series::Mizukaze;
         if(s.cars>3){
             Model arm;
-            const int coach=s.yate70() || s.seto() || s.vse() || s.narita() || s.spacia() || s.saphir()?2:1;
+            const int coach=s.yate70() || s.yate25() || s.seto() || s.vse() || s.narita() || s.spacia() || s.saphir()?2:1;
             auto shared=buildCar(s,Car::Coach,{.pantograph=&arm,.carIndex=coach});
             assert(arm.meshes.empty()!=overhead);
             assert(shared.triangles()==buildCar(s,Car::Coach,{.collector=false,.carIndex=coach}).triangles());
@@ -1834,7 +1834,7 @@ static void checkRoofGear(){
                 assert(live==std::set<int>({5,12}));
             if(s.series==Series::Doctor && count==7)assert(live==std::set<int>({2,6}));
             if(s.t101())assert(live==std::set<int>({2,5,8}));
-            if(s.yate70())assert(live==std::set<int>({3,6,9}));
+            if(s.yate70() || s.yate25())assert(live==std::set<int>({3,6,9}));
             if(ls01(s))assert(live==std::set<int>({2,5,8}));
             if(s.seto())assert(live==std::set<int>({3,5}));
             if(s.kansai())assert(live==std::set<int>({2,5}));

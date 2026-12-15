@@ -277,6 +277,16 @@ export async function showroomTest(browser, url, engine) {
               for (let i = 0; i < o.count; i++)
                 if (o.instanceMatrix.array[i * 16 + 10] < -0.62) window.frameCheck.lidsOpen++;
             }
+            if (o.name.startsWith('Folding bench ')) {
+              const p = new Vector3(0, -0.284, 0.014).applyMatrix4(o.matrixWorld).project(camera);
+              const r = renderer.domElement.getBoundingClientRect();
+              const seats = (window.frameCheck.pads ??= []);
+              seats.push({
+                z: o.matrix.elements[6],
+                x: r.left + 0.5 * (1 + p.x) * r.width,
+                y: r.top + 0.5 * (1 - p.y) * r.height,
+              });
+            }
             if (o.name === 'Balcony door') {
               const pt = new Vector3(-16.486, 0.812, 2.348).applyMatrix4(o.matrixWorld).project(camera);
               const bounds = renderer.domElement.getBoundingClientRect();
@@ -1025,6 +1035,40 @@ export async function showroomTest(browser, url, engine) {
     await action('rear');
     await action('tour');
     assert.match(await p.locator('.rr-caption span').textContent(), /Premium.*8/);
+    await action('close');
+    await closed();
+    await p.setViewportSize({ width: 390, height: 844 });
+    await tap('look:205');
+    await ready();
+    await fits(320, 568);
+    await action('tip');
+    const pansAt = async (folded) =>
+      p.waitForFunction((folded) => {
+        const f = window.frameCheck;
+        return (
+          f.pads?.length === 10 &&
+          f.x < -189 &&
+          f.x > -192 &&
+          f.pads.every((p) => Math.abs(p.z - (folded ? Math.sin(1.54) : 0)) < 0.001)
+        );
+      }, folded);
+    await pansAt(false);
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Folding seats · Car 10');
+    const pan = (await sample()).pads[4];
+    await p.touchscreen.tap(pan.x, pan.y);
+    await pansAt(true);
+    assert.equal(await p.locator('[data-model=tip]').getAttribute('aria-label'), 'Seats out');
+    await fits(568, 320);
+    await action('tip');
+    await pansAt(false);
+    await action('room');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Six doors · Car 10');
+    await action('tip');
+    await action('room');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Standing room · Car 10');
+    await p.waitForFunction(() => window.frameCheck.pads?.every((p) => p.z > 0.99));
+    await slider.fill('1000');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Rear cab · Car 11');
     await action('close');
     await closed();
     await p.setViewportSize({ width: 390, height: 844 });

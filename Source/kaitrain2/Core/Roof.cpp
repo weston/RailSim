@@ -51,7 +51,7 @@ bool collectorOn(const Spec& s,int i){
     if(s.nozomi500())return i==4 || i==12;
     if(kagayakiSet(s))return i==2 || i==6;
     if(s.t101())return i==1 || i==4 || i==7;
-    if(yamanote(s) || s.yate70())return i==2 || i==5 || i==8;
+    if(yamanote(s) || s.yate70() || s.yate25())return i==2 || i==5 || i==8;
     if(shonan(s))return i==2 || i==6 || i==8;
     if(chuo(s))return i==1 || i==6 || i==9;
     if(grandHikariSet(s))return i==3 || i==5 || i==11 || i==13;

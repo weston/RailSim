@@ -8,6 +8,7 @@ export function commuterSigns(coaches, series, destination, disposables, sign) {
   const loop = series === 'E235';
   const rapid = series === 'Chuo';
   const osaka = series === '323';
+  const yate25 = series === '205' && coaches.length === 11;
   const chuoBlind = series === '201' && coaches.length === 10;
   const farewell = series === '103' && coaches.length === 10;
   const wide = loop || rapid || series === 'E233';
@@ -32,7 +33,15 @@ export function commuterSigns(coaches, series, destination, disposables, sign) {
   ctx.fillText(stationNames[destination] ?? destination, 497, 49, 505);
   ctx.font = '650 38px system-ui';
   ctx.fillText(destination.toUpperCase(), 497, 110, 501);
-  ctx.fillStyle = chuoBlind ? '#90cd6d' : farewell ? '#232722' : printed ? '#eee9d7' : '#b5ddff';
+  ctx.fillStyle = yate25
+    ? '#ffbd63'
+    : chuoBlind
+      ? '#90cd6d'
+      : farewell
+        ? '#232722'
+        : printed
+          ? '#eee9d7'
+          : '#b5ddff';
   ctx.font = '500 55px monospace';
   const run = {
     E235: '1431G',
@@ -43,7 +52,7 @@ export function commuterSigns(coaches, series, destination, disposables, sign) {
     KiHa40: '452D',
     103: farewell ? '25' : '125A',
     201: chuoBlind ? '09T' : '64A',
-    205: '701',
+    205: yate25 ? '56G' : '701',
   };
   if (osaka) {
     // The class display is above the central escape door. The smaller
@@ -56,6 +65,24 @@ export function commuterSigns(coaches, series, destination, disposables, sign) {
     ctx.font = 'bold 36px system-ui';
     ctx.fillText('LOCAL', 122, 110, 187);
   } else ctx.fillText(run[series], 122, 178);
+  // A small six-door notice occupies the unused part of the atlas
+  // below the destination blind. Put it on the cab skirt under the glass.
+  if (yate25) {
+    ctx.fillStyle = '#1b3023';
+    ctx.fillRect(303, 145, 217, 71);
+    ctx.fillStyle = '#cee1be';
+    ctx.fillRect(306, 147, 211, 67);
+    ctx.fillStyle = '#2e7240';
+    ctx.font = '900 60px system-ui';
+    ctx.fillText('6', 332, 180);
+    ctx.font = 'bold 31px system-ui';
+    ctx.fillText('DOORS', 431, 171);
+    for (let i = 0; i < 6; i++) {
+      const x = 359 + i * 23;
+      ctx.fillRect(x, 190, 8, 16);
+      ctx.fillRect(x + 9, 190, 8, 16);
+    }
+  }
   if (!printed) {
     ctx.fillStyle = '#0b160c55';
     for (let x = 0; x < 768; x += 6) ctx.fillRect(x, 0, 1, c.height);
@@ -83,6 +110,9 @@ export function commuterSigns(coaches, series, destination, disposables, sign) {
   }
   display(sign.destination, wide ? 0 : 237 / 768, 1, 1 / 3, 1);
   display(sign.number, 0, 244 / 768, osaka ? 1 / 3 : 0, osaka ? 1 : 1 / 3);
+  if (yate25) {
+    display({ x: 0.005, y: 0.304, z: 2.213, width: 0.471, height: 0.161 }, 303 / 768, 520 / 768, 0, 71 / 216);
+  }
   const unit = new T.BufferGeometry();
   unit.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
   unit.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));

@@ -19,7 +19,7 @@ import { laviewTour, privacyGlass } from './laview.js';
 import { naritaTour, suitcaseService } from './narita.js';
 import { balconyView, mizukazeTour } from './mizukaze.js';
 import { isMizuFabric } from './mizukaze-fabric.js';
-import { ceilingFans, chuoTour, yamanoteTour } from './kokuden.js';
+import { ceilingFans, chuoTour, yamanoteTour, yate25Tour, tipUpSeats } from './kokuden.js';
 import { upright } from './piano.js';
 import { roomLight } from './room-light.js';
 import { shikiTour } from './shiki.js';
@@ -128,6 +128,7 @@ function interiorTour(cars, body, code, head) {
   if (cars[3]?.vending) return skylinerTour(cars);
   if (cars.at(-1)?.balcony) return mizukazeTour(cars);
   if (code === '201' && cars.length === 10) return chuoTour(cars);
+  if (cars[9]?.tipUp) return yate25Tour(cars);
   if (cars[4]?.fan) return yamanoteTour(cars);
   if (cars[1]?.piano) return sevenStarsTour(cars);
   if (cars[4]?.piano) return shikiTour(cars);
@@ -523,7 +524,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
     const tour = interiorTour(cars, body, entry.code, head);
     const dessert = tour?.cafe && tour.rooms ? trayService(scene, trash) : null;
     const activity = tour?.choices;
-    let machine, inspector, shadeRoom, balcony, beds, fans;
+    let machine, inspector, shadeRoom, balcony, beds, fans, benches;
     const ceiling =
       tour &&
       (tour.icon === 'dining' || tour.motion || tour.rooms
@@ -698,6 +699,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
       if (rotate) turn.push(rotate);
       if (car.windows) shell.add(batches.piece(car.windows, i, shell));
       if (car.insignia) shell.add(batches.piece(car.insignia, i, shell));
+      if (car.tipUp) benches = tipUpSeats(car, shell, (parts) => shape(merge(parts)));
       if (car.fan) fans = ceilingFans(car.fan, shell, (parts) => shape(merge(parts)));
       if (car.beds) beds = sleeperBeds(car, shell, (parts) => shape(merge(parts)));
       if (car.balcony) {
@@ -874,6 +876,10 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
       }
       const seatsMoved = lastMotion !== motion;
       fans?.spin(fanAngle);
+      if (benches && seatsMoved) {
+        benches.fold(motion);
+        renderer.shadowMap.needsUpdate = true;
+      }
       if (beds?.fold(room?.beds ? motion : 0)) renderer.shadowMap.needsUpdate = true;
       if (jacket && jacket.visible === pistons) {
         jacket.visible = !pistons;
@@ -1263,7 +1269,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
       },
       itemAt(clientX, clientY) {
         const box = canvas.getBoundingClientRect();
-        if (fans || tour?.cloth || balcony || (beds && !keyboard?.live)) {
+        if (fans || benches || tour?.cloth || balcony || (beds && !keyboard?.live)) {
           const ray = new T.Raycaster();
           ray.setFromCamera(
             { x: (2 * (clientX - box.left)) / box.width - 1, y: 1 - (2 * (clientY - box.top)) / box.height },
@@ -1285,6 +1291,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
               ? 'cloth'
               : undefined;
           }
+          if (benches) return benches.hit(ray) ? 'tip' : undefined;
           if (fans) return fans.hit(ray.ray) ? 'fans' : undefined;
           if (balcony) return ray.intersectObject(balcony, true).length ? 'deck' : undefined;
           if (ray.intersectObjects(beds.units, true).length) return 'beds';

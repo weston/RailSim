@@ -402,6 +402,19 @@ function atlas(code, destination, cars, origin, rowLabels) {
       'モハ103-911',
       'クハ103-747',
     ],
+    205: [
+      'クハ204-25',
+      'モハ204-75',
+      'モハ205-75',
+      'サハ205-50',
+      'モハ204-74',
+      'モハ205-74',
+      'サハ205-49',
+      'モハ204-73',
+      'モハ205-73',
+      'サハ204-25',
+      'クハ205-25',
+    ],
     201: [
       'クハ201-13',
       'モハ201-19',
@@ -490,7 +503,8 @@ function atlas(code, destination, cars, origin, rowLabels) {
 export function carriageSigns(parent, coaches, code, destination, disposables, origin, inspect = false) {
   if (code === 'LSE' && coaches[0]?.folding) return serviceCurtain(coaches, disposables);
   if (!coaches[0]?.entries && !coaches[0]?.singleDoors) return;
-  const kokuden = coaches.length === 10 && ['103', '201'].includes(code);
+  const yate25 = coaches.length === 11 && code === '205';
+  const kokuden = yate25 || (coaches.length === 10 && ['103', '201'].includes(code));
   const kamome = code === 'Kamome' && coaches.length === 6;
   const sleeper = code === '285' && coaches.length === 7;
   const labels = inspect && (kamome || (code === 'N700S' && coaches.length === 16));
@@ -699,6 +713,10 @@ export function carriageSigns(parent, coaches, code, destination, disposables, o
     } else if (code === 'Rapit' && coaches.length === 6) {
       mark(first - sign * 1.354, 3.282, 0.998, 0.159, board);
       mark(first + sign * 0.669, 2.487, 0.182, 0.182, tile(i));
+    } else if (yate25) {
+      const mid = (gates[1] + gates[2]) * 0.5;
+      mark(mid, 3.091, 0.843, 0.126, board);
+      for (const x of gates) mark(x + sign * (i === 0 ? -0.837 : 0.837), 2.976, 0.164, 0.164, tile(i));
     } else if (kokuden) {
       mark(
         code === '201'
@@ -805,7 +823,7 @@ export function carriageSigns(parent, coaches, code, destination, disposables, o
                             : first - sign * (city ? 1.143 : 2.31);
     // S51 has engraved formation numbers in the car's own wall.
     if (code !== 'E926' || coaches.length !== 6)
-      mark(xPlate, sleeper ? 1.442 : deck ? 1.149 : 1.338, width * 0.00358, 0.121, [
+      mark(xPlate, yate25 ? 1.439 : sleeper ? 1.442 : deck ? 1.149 : 1.338, width * 0.00358, 0.121, [
         (i % 8) * 128 + 64 - width / 2,
         432 + 40 * Math.floor(i / 8) + 1,
         width,

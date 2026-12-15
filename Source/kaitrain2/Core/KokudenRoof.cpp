@@ -71,6 +71,23 @@ void roof(Model& m,const Spec& s,int car){
     double L=s.length(car),z=3.806;
     bool power=collectorOn(s,car),vented=uncooled(s,car),end=roleOf(s,car)!=Car::Coach;
     if(!vented)cooler(m,{-L*.5,0.,z},s.halfWidth()/1.65);
+    if(s.sixDoor(car)){
+        // The high-capacity cooling pack above the six-door trailer
+        // has deeper end intakes and louvres on the sloping shoulders.
+        for(int k:{-1,1}){
+            V panel{-L*.5+k*2.509,0,z+.166};
+            m.box(Body,panel,{.297,2.021,.285});
+            m.box(Alloy,panel+V{0,0,.144},{.315,2.039,.028});
+            for(int n:{-1,1}){
+                V grille=panel+V{k*.151,n*.479,0};
+                m.box(Iron,grille,{.016,.86,.196});
+                for(int l=-3;l<=3;l++)m.box(Stripe,grille+V{k*.011,0,l*.027},{.018,.869,.013});
+                V strip{-L*.5+1.336*n,1.036*k,z+.317};
+                m.box(Iron,strip,{1.69,.194,.043});
+                for(int j=-10;j<=10;j++)m.box(Body,strip+V{j*.079,0,.023},{.041,.195,.026});
+            }
+        }
+    }
     for(int j=0;j<10;j++){
         double d=1.153+j*(L-2.306)/9.;
         if(power && (s.t101()?d<3.818:d>L-3.813))continue;

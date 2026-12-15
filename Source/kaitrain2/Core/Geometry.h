@@ -99,9 +99,10 @@ inline int doorGroups(const Spec& s,Car role,int car=1){
     if(s.locomotive())return role==Car::Lead?1:0;
     return hasDecks(s,role,car) || rearEntry(s,role==Car::Coach?0.:s.nose())?2:1;
 }
-inline int localEntries(const Spec& s,int car=1){return suburbanGreen(s,car)?2:s.series==Series::Ginza || s.osakaLoop()?3:4;}
+inline int localEntries(const Spec& s,int car=1){return s.sixDoor(car)?6:suburbanGreen(s,car)?2:s.series==Series::Ginza || s.osakaLoop()?3:4;}
 // A positive distance from the cab end, before reversing the tail car.
 inline double localEntry(const Spec& s,Car role,int i,int car=1){
+    if(s.sixDoor(car))return 1.75+3.2*i;
     if(s.jnrLocal()){
         if(!i && role!=Car::Coach)return -s.door();
         return s.length(role==Car::Coach?1:0)-2.61-4.76*(3-i);

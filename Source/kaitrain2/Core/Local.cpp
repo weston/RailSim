@@ -88,8 +88,8 @@ void shell(Model& m,const Spec& s,ShellFace f){
                 const double z=levels[j];
                 Surface mat=base;
                 if(oct && mid<1.316 && z>1.06)mat=Seal;
-                if(steel && z>=1.54 && z<1.84)mat=z<1.599?Stripe:Paint;
-                if(steel && z>=1.84 && mid<edge)mat=Seal;
+                if(steel && z>=1.54 && z<1.84)mat=z<1.599 && !s.yate25()?Stripe:Paint;
+                if(steel && z>=(s.yate25()?2.038:1.84) && mid<edge)mat=Seal;
                 if(black && z>=(s.t101()?1.95:1.84) && mid<edge)mat=Seal;
                 if(ginza && z==1.95)mat=Stripe;
                 if(ginza && z>2.03 && mid<edge)mat=Seal;
@@ -148,6 +148,26 @@ void shell(Model& m,const Spec& s,ShellFace f){
             m.beam(Paint,b,f.p(k*1.377,3.667,.013),.049,.039);
         }
         f.strip(m,Paint,-1.452,1.452,1.945,1.997,.017);
+    }else if(s.yate25()){
+        // The route blinds occupy the two upper lights. Underneath,
+        // the left pane carries the green formation card.
+        f.pane(m,Seal,-edge,-.476,-1.362,-.564,2.414,3.232,Iron);
+        f.pane(m,Seal,-.476,edge,-.384,1.356,2.414,3.257,Iron);
+        V card=f.p(-.867,3.095,-.047);
+        m.box(CabGreen,card,{.022,.298,.175});
+        numberPlate(m,card+V{.014,0,0},{1,0,0},{0,1,0},"25",.124,Paint,CabGreen,false);
+        // An unpainted stainless eyebrow follows the cab roof.
+        auto arc=[](double y){return 3.705-.123*std::pow(y/1.458,4);};
+        for(int i=-18;i<18;i++){
+            double a=i*.081,b=a+.081;
+            m.quad(Body,f.p(a,arc(a),.016),f.p(b,arc(b),.016),
+                   f.p(b,crown(b),.002),f.p(a,crown(a),.002));
+        }
+        for(int k:{-1,1}){
+            V a=f.p(1.427*k,2.041,.021),b=f.p(1.427*k,3.551,.021);
+            m.beam(Stripe,a,b,.034,.031);
+            m.beam(Stripe,b,f.p(1.354*k,3.632,.018),.044,.041);
+        }
     }else if(black||steel){
         f.pane(m,Seal,-edge,-.49,-1.373,-.556,2.266,steel?3.379:3.245,Iron);
         f.pane(m,Seal,-.49,edge,-.427,1.37,2.266,steel?3.379:3.245,Iron);
@@ -216,6 +236,24 @@ void guard(Model& m,const Spec& s,int side){
         for(double z:{.373,.575,.871}){
             V r=p(1.217,z);
             m.tube(Alloy,r,r+V{.021,0,0},.019,7);
+        }
+    }else if(s.yate25()){
+        // Open lower skirt, with a short return over each step.
+        auto p=[&](double y,double z){return V{-.068-.531*std::max(0.,y-1.276),k*y,z};};
+        V a=p(0,.288),b=p(.745,.288),c=p(.745,.493),d=p(0,.493);
+        m.quad(Enamel,a,b,c,d);
+        V e=p(1.262,.288),f=p(1.262,.605);
+        m.quad(Enamel,b,e,f,p(.851,.605));
+        m.triangle(Enamel,c,p(.851,.605),b);
+        m.quad(Enamel,p(1.161,.596),p(1.161,.921),p(1.266,.921),p(1.266,.594));
+        V g=p(1.547,.391),h=p(1.547,.915);
+        m.quad(Enamel,e,g,h,p(1.26,.921));
+        m.quad(Enamel,g,g-V{.41,0,-.06},h-V{.41,0,0},h);
+        m.beam(Alloy,a,e,.028,.027);
+        m.beam(Stripe,e,g,.026,.023);
+        for(double z:{.461,.814}){
+            V q=p(1.307,z);
+            m.tube(Body,q,q+V{.019,0,0},.021,8);
         }
     }else if(s.series!=JNR103){
         // Folded sheet pilot and rolled lower edge, bolted to the hangers.
@@ -310,6 +348,13 @@ void lowerFace(Model& m,const Spec& s,ShellFace f,bool rear){
         V c=f.p(y,steel?1.341:ginza?1.564:diesel?1.726:1.309,.044);
         lens(m,c,steel?.082:.076,rear,true,steel?Silver:Paint);
         if(steel)lens(m,f.p(y,1.724,.045),.134,!rear);
+        if(s.yate25()){
+            V a=f.p(k*.054,1.959,.044),b=f.p(k*.559,1.959,.044);
+            m.tube(Stripe,a,b,.018,10);
+            for(V p:{a,b})m.tube(Silver,p-V{.056,0.,0.},p,.021,10);
+            m.box(Body,{.016,k*.853,1.084},{.103,.628,.046});
+            m.box(Alloy,{.032,k*.853,1.061},{.089,.624,.023});
+        }
         if(!ginza && !s.jnrLocal()){
             double z=steel?1.978:diesel?1.963:1.857;
             double begin=diesel?.54:.108,end=diesel?1.087:steel?.722:.823;
@@ -365,7 +410,7 @@ void lowerFace(Model& m,const Spec& s,ShellFace f,bool rear){
         m.box(Iron,{.061,0,.97},{.112,.698,.028});
         if(s.t101())chuoBox(m,f);
         else if(s.yate70())farewell(m);
-        else numberPlate(m,f.p(-1.16,2.089,.035),{1,0,0},{0,1,0},
+        else if(!s.yate25())numberPlate(m,f.p(-1.16,2.089,.035),{1,0,0},{0,1,0},
                     id==JNR103?"241":steel?"35":"136",.082,Shell,Paint,false);
     }
     if(id==JNR103||ginza||id==JNR201){

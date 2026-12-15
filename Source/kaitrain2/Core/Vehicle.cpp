@@ -1619,11 +1619,12 @@ Model buildCar(Spec spec,Car role,CarBuild options){
         const auto cab=m.meshes.contains(Glazing)?m.meshes.at(Glazing).vertices.size():0;
         kokuden::hull(m,spec,car);
         for(int k:{-1,1})kokuden::side(m,spec,role,car,k,seats,doors);
+        if(spec.sixDoor(car))kokuden::standingRoom(m,spec,car,separateInterior);
         kokuden::ceilingFittings(m,spec,car,separateInterior,!separatePanels);
         saloonGlass(m,spec,cab);
         if(driving)cockpit(m,spec,role==Car::Tail);
         roofEquipment(m,spec,role,h,collector,arm,car);
-        gangwayEnd(m,spec,h,false,role,Paint);
+        gangwayEnd(m,spec,h,false,role,spec.yate25()?Body:Paint);
     }else if(split && suburbanGreen(spec,carIndex)){
         // The roof arches over the upper windows, then drops to the
         // height of an ordinary car above each platform vestibule.

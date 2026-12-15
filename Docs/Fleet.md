@@ -37,6 +37,7 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 * On the [Nankai Rapi:t](#open-the-overhead-bins), choose **Super Seat → Open bins** and look for a suitcase with a red tag.
 * On the [285 Sunrise](#a-night-on-the-sunrise), choose **Inside → Next room** to find the bunk beds, lounge and carpet berths. Tap the moon to see the lights outside.
 * On the orange [Chuo Rapid](#turn-the-chuo-seats), tap **Green Car → Turn seats**. Can you see which rows start moving first?
+* Try the [205’s six-door car](#make-standing-room). Tap the middle seat and watch all ten benches fold.
 * On the [orange 201](#change-the-sign-and-seats), tap the service sign to roll it up. Tap the seats to see the older fabric.
 * On the [green 103](#spin-the-ceiling-fans), choose **Fans** and tap the wire guard to start or stop the blades.
 * On the **E235 Yamanote**, slide to a car, tap **Inside** and drag the slider again to travel down its aisle. Turn to look at the route screens above each door. **Outside** keeps the same car selected.
@@ -72,6 +73,17 @@ Open **Train shop → D51 → 3D → Pistons**. Drag the slider to **0°** and t
 **Play** turns the wheels slowly. Pinch out to see the piston rings or pinch in until you can follow the rod all the way to the second driving axle. Turn the engine around to see why the two sides move a quarter turn apart. Tap **Wheels** to put the covers back on.
 
 The [cylinder dimensions](../Art/SOURCES.md#steam-motion) differ across the fleet. On a D51, C62 or C57 the piston travels 660 mm. The other four engines have a 610 mm stroke. The simulated mechanism uses a fixed setting for steam admission. The cutaway shows the moving steel parts and omits steam flow.
+
+### Make standing room
+
+Choose **Train shop → City & local → JR 205 → 3D → Seats**. Tap the bench or press **Fold away**. Choose **Next room** to look down the full length of car 10, then **Seats out** to bring back all 30 places.
+
+| Three seats between doors | Ready for the rush |
+| --- | --- |
+| ![Red seats with orange centre cushion](Captures/Fleet/205-out.jpg) | ![Folded seats above the heater grille](Captures/Fleet/205-away.jpg) |
+| ![Black poles and three rows of triangular grips](Captures/Fleet/205-aisle.jpg) | ![Two axles and the suspension below a cab](Captures/Fleet/205-truck.jpg) |
+
+Look for the **6 DOORS** notice below the windscreen. Only car 10 has six doors per side. The others have four. Count five poles in the aisle and 150 triangular grips overhead. The [Yamanote set 25](../Art/SOURCES.md#jr-205-series-on-the-yamanote-line) runs with eleven cars, 558 seats, space for 1,578 riders including those standing and a top speed of 100 km/h. Folding the benches in the showroom leaves your ride unchanged.
 
 ### Change the sign and seats
 
@@ -687,7 +699,7 @@ The cast numbers and fittings take cues from [preserved engines at Kyoto](https:
 | ---: | --- | --- |
 | 27 | [JNR 103 Series](../Art/Fleet/103.jpg) | [Yamanote 70](#spin-the-ceiling-fans), ten cars, farewell board, split panes and working ceiling fans |
 | 28 | [JNR 201 Series](../Art/Fleet/201.jpg) | [Chūō T101](#change-the-sign-and-seats), ten cars, five rolling signs and two seat fabrics |
-| 29 | [JR 205 Series](../Art/Fleet/205.jpg) | Steel sides and green belt |
+| 29 | [JR 205 Series](../Art/Fleet/205.jpg) | [Yamanote 25](#make-standing-room), eleven cars, steel ribs, six doors and folding benches in car 10 |
 | 30 | [Tokyo Metro 1000 Ginza](../Art/Fleet/G1000.jpg) | Yellow three-door cars, offset escape door and twin upper lamps |
 | 31 | [Osaka Metro 400](../Art/Fleet/OM400.jpg) | Octagonal rim and four corner light arrays |
 | 54 | [E233-0 Chuo Rapid](../Art/Fleet/Chuo.jpg) | T1 · Twelve cars, twin LCDs, sliding double doors and [180 turning seats](#turn-the-chuo-seats) |

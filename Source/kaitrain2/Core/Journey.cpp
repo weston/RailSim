@@ -410,7 +410,7 @@ V driverEye(const Spec& train,bool rear,bool outing){
     // In the long commuter sets the partition is a real wall just
     // behind the driver. Keep the eye on the cab side of that wall.
     if(train.jnrLocal())eye.x=-train.nose()+.043;
-    if(train.series==Series::JR205)return {eye.x+.072,.747*train.halfWidth()/1.65,3.067};
+    if(train.series==Series::JR205)return {eye.x+(train.yate25()?-.02:.072),.747*train.halfWidth()/1.65,3.067};
     // A forward driving posture opens the sight line past the desk.
     if(outing && train.commuter() && !train.jnrLocal()){
         // Leave the whole dial above the phone controls in a deep

@@ -51,7 +51,20 @@ export async function rideSpeeds(page, engine) {
     const couplingGap = (code) =>
       code === 'LSE'
         ? 0.4
-        : ['103', '201', 'Stars', '87', 'E001', 'E261', 'N100', '001', 'AE', 'E259', 'K80000'].includes(code)
+        : [
+              '103',
+              '201',
+              '205',
+              'Stars',
+              '87',
+              'E001',
+              'E261',
+              'N100',
+              '001',
+              'AE',
+              'E259',
+              'K80000',
+            ].includes(code)
           ? 0.5
           : 0.55;
     const split = (m) => m.family !== 1 && !oneHandle.has(m.code);
@@ -386,7 +399,7 @@ export async function rideSpeeds(page, engine) {
         (m.family === 0
           ? cars.length < 6 || cars.length > 16
           : cars.length !==
-            (['E235', 'LSE'].includes(m.code)
+            (['E235', 'LSE', '205'].includes(m.code)
               ? 11
               : ['103', '201', 'E233', 'VSE', 'E001', '87'].includes(m.code)
                 ? 10
@@ -402,7 +415,8 @@ export async function rideSpeeds(page, engine) {
       )
         throw Error('Wrong formation ' + m.code);
       const yate70 = m.code === '103';
-      const kokuden = yate70 || m.code === '201';
+      const yate25 = m.code === '205';
+      const kokuden = yate70 || m.code === '201' || yate25;
       const s51 = m.code === 'E926';
       const testSet = m.code === 'E956' || m.code === '923';
       const yamabiko = m.code === 'E2';
@@ -549,8 +563,9 @@ export async function rideSpeeds(page, engine) {
       if (kokuden) {
         const motor = [1, 2, 4, 5, 7, 8];
         if (
-          cars.map((c) => c.seats.length / 4).join(',') !== '48,54,54,54,54,54,54,54,54,48' ||
-          m.rideCapacity !== 1424 ||
+          cars.map((c) => c.seats.length / 4).join(',') !==
+            (yate25 ? '48,54,54,54,54,54,54,54,54,30,48' : '48,54,54,54,54,54,54,54,54,48') ||
+          m.rideCapacity !== (yate25 ? 1578 : 1424) ||
           m.speed !== 100 ||
           new Set(cars.map((c) => c.body)).size !== (yate70 ? 8 : 6) ||
           (cars[0].parts[0] === cars[1].parts[0]) === yate70 ||
@@ -558,7 +573,7 @@ export async function rideSpeeds(page, engine) {
             (c, i) =>
               c.parts[0] !== cars[+(yate70 && motor.includes(i))].parts[0] ||
               c.offset !== (i ? 20 * i + 0.25 : 0) ||
-              c.span !== (i === 0 || i === 9 ? 19.75 : 19.5) ||
+              c.span !== (i === 0 || i === cars.length - 1 ? 19.75 : 19.5) ||
               c.fan,
           )
         )
@@ -1189,6 +1204,7 @@ export async function rideSpeeds(page, engine) {
         LSE: '2,5,7,10',
         103: '3,6,9',
         201: '2,5,8',
+        205: '3,6,9',
         E235: '3,6,9',
         OM400: '',
         0: '2,4,6,8,10,12',
@@ -1828,17 +1844,19 @@ export async function rideSpeeds(page, engine) {
               throw Error('Green Car plug doors did not clear both vestibules');
           } else if (
             car.entries.length !==
-              (['G1000', '323'].includes(expected.code)
-                ? 3
-                : expected.code === 'Chuo' && car.upperWindows
-                  ? 2
-                  : 4) ||
+              (expected.code === '205' && j === 9
+                ? 6
+                : ['G1000', '323'].includes(expected.code)
+                  ? 3
+                  : expected.code === 'Chuo' && car.upperWindows
+                    ? 2
+                    : 4) ||
             car.entries.some((d) => !(d < -1 && d > 1 - display.body)) ||
             rolled[left] !== 0 ||
             rolled[right] !== 0 ||
             open[left] > -0.66 ||
             open[right] < 0.66 ||
-            (['103', '201'].includes(expected.code) ? open[left + 1] !== 0 : open[left + 1] > -0.09) ||
+            (['103', '201', '205'].includes(expected.code) ? open[left + 1] !== 0 : open[left + 1] > -0.09) ||
             open[left + 1] !== open[right + 1]
           )
             throw Error('Door panels did not clear the opening on ' + expected.code);

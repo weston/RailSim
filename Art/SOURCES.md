@@ -43,6 +43,12 @@ Mapzen. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Adminis
 
 kaitrain2 quantizes the heights, groups sea samples and estimates structure types for gameplay. Mapzen and the source agencies have no role in those estimates.
 
+## JR 205 series on the Yamanote Line
+
+[Set 25](https://raillab.jp/carset/1135) supplied the car order. The [205 technical guide](https://jrrollingstock.travel.coocan.jp/Urban/205-0~jp.html) and [six-door trailer photo register](https://www.itreni.net/jnrkeishikipage/ec/ec205/jnrec205_saha204.html) describe the 6M5T formation, window sizes, DT50 and TR235 running gear, PS21 collectors and car 10's cooling and suspension.
+
+Visual references include the [front of set 3](https://commons.wikimedia.org/wiki/File:Yamanote_Line_205_series_set_3_Tabata_Station_20030202.JPG), [stainless six-door car](https://commons.wikimedia.org/wiki/File:Yamanote_205_SaHa_204-40_Tabata_20030202.JPG), [cushions out](https://commons.wikimedia.org/wiki/File:Jr_t204sitting.jpg), [cushions stowed](https://commons.wikimedia.org/wiki/File:Jr_t204standing.jpg), [DT50](https://commons.wikimedia.org/wiki/File:JNR205-DT50.jpg) and [TR241B](https://commons.wikimedia.org/wiki/File:JNR205-TR241B.jpg). The lettering, seat colours, stickers, folding mechanism and cooling grilles are original interpretations. Suspension and cab heights accommodate the shared track and platforms. The showroom can fold and lower the seats freely.
+
 ## JNR 201 series on the Chūō Line
 
 The [Toyoda car order](https://krfj.net/hatenaki/jre/201.html) and [201 series guide](https://itreni.net/jnrkeishikipage/ec/ec201/jnrec201_0.html) informed the ten-car T101 and the mixture of diamond and single-arm collectors. The [DT46 photos and measurements](https://www.jumper-coupler.com/bogie/DT46.html) informed the running gear.
