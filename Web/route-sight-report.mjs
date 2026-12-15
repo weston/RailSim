@@ -1,0 +1,122 @@
+// Turn the four APPROACH=1 runs into a guide for actually driving a line.
+// Only join successive visible samples on the same side of an obstruction.
+// See Docs/TrackScenery.md for the input directory names.
+import assert from 'node:assert/strict';
+import { readFile, writeFile } from 'node:fs/promises';
+import start from '../BuildLocal/Web/core.mjs';
+import { distanceOf, firstTrain } from './rides.js';
+import { moments } from './route-sights.mjs';
+import { routes } from './routes.js';
+
+const { INPUT = 'BuildLocal/sights', REPORT = 'BuildLocal/TrackSightlines.csv' } = process.env;
+const core = await start({ wasmBinary: await readFile('BuildLocal/Web/core.wasm') });
+const { models } = core.catalogue();
+const subjects = {
+  toji: 'Five-storey pagoda at Toji',
+  cosmo: 'Ferris wheel on the waterfront',
+  d51: 'Steam engine on display at Omiya',
+  hanging: 'Suspended monorail above the sidings',
+  wineCellar: 'Brick cellar above the vineyards',
+  vermilion: 'Red bridge at Nebukawa',
+  jet: 'Aircraft on final approach',
+  brickStation: 'Brick arches at Fukaya',
+  dairySilos: 'Two red domes by the dairy',
+  festival: 'Lanterns beside the Kitakami',
+  E6: 'Komachi waiting at Shidonai',
+  appleBarn: 'Orchard ladders and crates',
+  seikan: 'Mouth of the Seikan Tunnel',
+  furnaces: 'Furnaces at Muroran',
+  hakucho: 'White towers and cables of Hakucho Bridge',
+  topiary: 'Flower bears at Kitasaito',
+  otonrui: 'Wind turbines at Otonrui',
+  twinLodges: 'Twin towers of Tomamu',
+  ropeway: 'Ropeway between the portals',
+  brickArches: 'Brick arches at Usui',
+  kurobe: 'Red stays over the Kurobe',
+  tsuzumi: 'Wooden drum gate at Kanazawa',
+  'raptor fukuisaurus longNeck': 'Dinosaurs at Fukui',
+  waterGate: 'Gate in the shallows of Lake Biwa',
+  crowCastle: 'Black keep of Matsumoto Castle',
+  switchback: 'Local train reversing at Obasute',
+  postTown: 'Timber shopfronts at Narai',
+  bentenjima: 'Gate at Bentenjima',
+  sekigahara: 'Snow-clearing jets at Sekigahara',
+  casks: 'Barrels at the Yamazaki bend',
+  deer: 'Deer of Nara',
+  inari: 'Vermilion gates at Inari',
+  airportSpur: 'Airport train on the Hineno branch',
+  portTower: 'Red lattice of Kobe Port Tower',
+  akashi: 'Towers of Akashi Kaikyo Bridge',
+  dryDock: 'Red gantries at the Onomichi shipyard',
+  greatGate: 'Great gate off Miyajima',
+  blastFurnace: 'White stoves at Yahata',
+  liftBridge: 'Chikugo lift bridge',
+  kagoFerry: 'Two wheelhouses on the bay ferry',
+  balloons: 'Balloons on the Saga plain',
+  springs: 'Steam above the baths at Beppu',
+  nabeshima: 'White lighthouse on Nabeshima',
+  mill: 'Paper mill on the coast',
+  vineWalk: 'Vine bridge over the Yoshino',
+  cave: 'Waterfall at the Ikura footbridge',
+  sandLift: 'Chairlift above the Tottori dunes',
+  koiShelters: 'Pink shelters at Koi-Yamagata',
+  hoist: 'Orange transfer gantry at Hamamatsu',
+  falls: 'Waterfall between the portals at Shin-Kobe',
+  beamTrain: 'Monorail on the Kokura approach',
+  flock: 'Cranes above the reeds at Kushiro',
+};
+
+function span({ approach, percent }, metres) {
+  const { samples } = approach;
+  let i = samples.findIndex((s) => s.offset === 0);
+  assert.ok(samples[i]?.seen);
+  let j = i;
+  while (samples[i - 1]?.seen) i--;
+  while (samples[j + 1]?.seen) j++;
+  const length = samples[j].offset - samples[i].offset;
+  assert.equal(length, 20 * (j - i));
+  assert.equal(length, approach.span);
+  assert.ok(length >= 60);
+  const at = (k) => (percent + (100 * samples[k].offset) / metres).toFixed(2);
+  return [at(i), at(j), length];
+}
+
+const rows = [
+  [
+    'route_id', 'origin', 'destination', 'train', 'length_m', 'landmark', 'check_pct',
+    'desktop_from_pct', 'desktop_to_pct', 'desktop_span_m', 'phone_from_pct', 'phone_to_pct', 'phone_span_m',
+  ],
+];
+for (const train of [firstTrain, 'E5']) {
+  const longer = train === firstTrain ? 0 : models.find((m) => m.code === train).shortMetres;
+  const runs = await Promise.all(
+    ['desktop', 'phone'].map(async (device) => {
+      const file = INPUT + '/' + train + '-' + device + '/summary.json';
+      const data = JSON.parse(await readFile(file, 'utf8'));
+      assert.equal(data.length, routes.length * 2);
+      return data;
+    }),
+  );
+  for (const [id, out, a, b, back = out] of moments) {
+    const metres = Math.max(longer, Math.round(distanceOf(id) * 1000));
+    const route = routes[id];
+    for (const reverse of [false, true]) {
+      const key = reverse ? back : out;
+      assert.ok(subjects[key], key);
+      const stops = reverse ? [route.b, route.a] : [route.a, route.b];
+      const matches = runs.map((run) => run.find((p) => p.id === id && p.reverse === reverse));
+      const { percent } = matches[0];
+      if (!longer) assert.equal(percent, reverse ? b : a);
+      for (const p of matches) {
+        assert.equal(p.train, train);
+        assert.equal(p.keys, key);
+        assert.equal(p.percent, percent);
+      }
+      rows.push([id, ...stops, train, metres, subjects[key], percent, ...matches.flatMap((p) => span(p, metres))]);
+    }
+  }
+}
+assert.equal(rows.length, 1 + 4 * routes.length);
+const field = (s) => (/[",\n]/.test(s) ? '"' + s.replaceAll('"', '""') + '"' : s);
+await writeFile(REPORT, rows.map((row) => row.map(field).join(',')).join('\n') + '\n');
+console.log(rows.length - 1, 'ticket directions with desktop and phone approaches');

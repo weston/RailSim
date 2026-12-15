@@ -1,6 +1,6 @@
 # The railway from the cab
 
-[Checklist and diagrams for all 51 rides](TrackChecklist.md) · [Driver comparisons](Captures/Track/Driver.webp) · [Outside comparisons](Captures/Track/Outside.webp) · [First pass on all 51 routes](RouteScenery.md)
+[Checklist and diagrams for all 51 rides](TrackChecklist.md) · [Cab views by train and direction](TrackSightlines.csv) · [Driver comparisons](Captures/Track/Driver.webp) · [Outside comparisons](Captures/Track/Outside.webp) · [First pass on all 51 routes](RouteScenery.md)
 
 Start in Tokyo and head for Yokohama. The far line bends towards yours after the platform. Look through the windscreen for the second E233 crossing the Tama. The two tracks used to stay 12 metres apart even here.
 
@@ -99,6 +99,8 @@ Tsuruga → Kyoto comes down the western shore of Biwa, with the wooded hillside
 
 Shizuoka → Nagoya crosses Lake Hamana between the raft farms and a tidal flat. [These views of Bentenjima](https://mdai.jp/photo/2022bentenjima.html) show the red top of the gate, the boats and the raised middle of the [Hamana road bridge](https://www.mlit.go.jp/common/001083769.pdf#page=7). Tokyo → Nagoya sees the same landmarks from farther inland. The [conventional railway runs on the seaward side](https://www.uraken.net/rail/station/jrt/03.html), between the Shinkansen and the gate. Watch the little orange-striped train fall behind. It is scenery on a separate bridge, independent of the opposing service on the player's line.
 
+On the run from Tokyo, before the lake, look for a white coach sliding sideways at the Hamamatsu works. The scene combines the [transfer table demonstration](https://travel.jr-central.co.jp/plan/area/shizuoka/hamakou/) and the [yellow inspection trains at an earlier open day](https://www.tetsudo.com/report/469/3.html). The visibility check isolates the orange gantry and table. The sheds and parked trains stay in the control view.
+
 Both [Biwa](../Web/wayside-biwa.js) and [Hamana](../Web/wayside-hamana.js) use the connected water surface in the native survey. [Tests](../Web/route-water-checks.mjs) measure the complete local train at three positions on each length of bridge, including the return direction.
 
 ## Through Kyoto and into the workshops
@@ -138,7 +140,9 @@ On Osaka → Nara, the last bend out of the Yamato gorge brings two groups of sp
 
 From Kobe, look for the nearest suspension tower beside the green octagonal hall. From Okayama, the curve opens up the anchorage above fishing boats. [The view from the JR Kobe Line](https://kobe.ikidane.com/jr/) informed the proportions. The bridge also crosses the Kyoto → Tottori ride, where the next bend takes the train into the hills.
 
-On Kokura → Hakata, count the three white stoves beside the dark ironwork. The return curve separates their rounded tops from the pale chimney as you come off the river. [Views of Higashida No. 1](https://kitakyu-fc.com/blog/?p=20142) and [a close look at the pipes and valves](https://ogino.c.ooco.jp/gijutu/hgsd.htm) informed the miniature. The [windscreen test](../Web/route-sight-checks.mjs) measures the Akashi towers and the Yahata stoves separately from the roadway and mill.
+On the return from Hiroshima, the top of the red gantry and the ribs of a ship come into view as the tunnel opens. A long enough gap matters here. The [route test](../Web/route-checks.mjs) keeps the mouth at least 200 metres from the centre of the slipway on every ticket, including older lengths. The short ride brings [the view across the Onomichi channel](https://mdai.jp/photo/2017onomichi_kaigan.html) and [the shipyard itself](https://onozo.co.jp/recruitment/photo/) up to the line.
+
+On Kokura → Hakata, count the three white stoves beside the dark ironwork. The return curve separates their rounded tops from the pale chimney as you come off the river. [Views of Higashida No. 1](https://kitakyu-fc.com/blog/?p=20142) and [a close look at the pipes and valves](https://ogino.c.ooco.jp/gijutu/hgsd.htm) informed the miniature. The [windscreen test](../Web/route-sight-checks.mjs) measures the Akashi towers and the Yahata stoves separately from the roadway and mill. The [clearance check](../Web/route-branch-checks.mjs) measures the furnace, chimney and shed against the siding and pipe rack in both directions.
 
 ## Two kinds of monorail
 
@@ -212,7 +216,7 @@ On Morioka → Aomori the tunnel opens into the apple harvest. Look for a little
 
 On the Ozora, the two [Tomamu hotel towers](https://www.snowtomamu.jp/winter/hotel/tower/) appear together below the cab roof. The green and red walls break into pale panels towards the top. The two silhouettes separate in the view from either tunnel. The height field uses a fixed point near Tomamu for the whole short ride, even as the line sweeps into the Tokachi pasture. The [resort access guide](https://www.snowtomamu.jp/summer/en/access/) locates the resort on the train journey.
 
-On the Hokuto, coming from Hakodate, the tunnel mouth frames the three furnaces of Muroran. Coming from Sapporo, the line bends around the quay and reveals white suspension cables. The [city’s night photographs](https://www.city.muroran.lg.jp/gallery/p01/) and [Hakucho Bridge guide](https://muro-kanko.com/see/hakuchouoohashi.html) informed the towers and lights. This is a compressed harbour view. The bridge crosses the bay beside the railway. On the Sanyo ride through Ube, the mill still stands alone.
+On the Hokuto, coming from Hakodate, the tunnel mouth frames the three furnaces of Muroran. Coming from Sapporo, the line bends around the quay and reveals white suspension cables. The [city’s night photographs](https://www.city.muroran.lg.jp/gallery/p01/) and [Hakucho Bridge guide](https://muro-kanko.com/see/hakuchouoohashi.html) informed the towers and lights. The [view along the deck](https://muro-kanko.com/wp-content/themes/muro-kanko/image/see/keikan/hakuchouoohashi/image_01_pc.jpg) shows the round foundations and the braces below the top crossbeam. The cab check measures the white bridge independently of the blue crane and tank farm. This is a compressed harbour view. The bridge crosses the bay beside the railway. On the Sanyo ride through Ube, the mill still stands alone.
 
 The turn out of Asahikawa opens onto the family of flower bears at [Kitasaito Garden](https://kawatabi-hokkaido.com/2022/03/09/14321/). The pale bear by the flowerbeds faces arrivals. A brown bear with a raised paw looks back towards departing trains. Farther north on the Soya line, two groups of three turbines line up across the grass. This condenses the [Sarobetsu coast and Otonrui wind farm](https://www.north-hokkaido.com/itineraries/detail_10.html) into the train journey. The groups at Hokuei and the Tsugaru Strait keep their staggered spacing.
 
@@ -254,7 +258,7 @@ The [regional diagrams](TrackChecklist.md) show heading, elevation and spacing a
 
 Each pair uses the same short ticket, train, direction, camera, percentage, lighting and hidden HUD. The regional, crossing and night sheets use an E233. The [longer ticket comparisons](../Web/track-review.mjs) use an E5 and include the return from Yokohama. Driver crops the same part of each windscreen. Outside shows the full frame and looks back, so it often stops a little later. The [six views of each line](TrackChecklist.md#reading-the-sheets) reuse both regional frames and add two more points in each camera. The five starter comparisons use frames from the regional sheets. For the crossings and night rides, Outside shows the return journey.
 
-Build [the main branch used for these comparisons](https://github.com/weston/kaitrain2/commit/6571b561dde9c686f5640531f331ebe13ab25791) separately with `Scripts/web.sh build`. Set `BEFORE_BUILD` to its staged `BuildLocal/Web` directory. The published sheets use the game from [9797307](https://github.com/weston/kaitrain2/commit/979730721cbbb469dd7ab2c1f3a010770e566ff4) and the [desktop](../Web/track-views.mjs), [phone](../Web/route-sights.mjs) and [special](../Web/track-review.mjs) review positions from this checkout. Run these commands here to compare the same views with the current code.
+Build [the main branch used for these comparisons](https://github.com/weston/kaitrain2/commit/6571b561dde9c686f5640531f331ebe13ab25791) separately with `Scripts/web.sh build`. Set `BEFORE_BUILD` to its staged `BuildLocal/Web` directory. The published sheets use the game from [75bd174](https://github.com/weston/kaitrain2/commit/75bd174421eb7076b4a0050b1e302fefe4f895ff) and the [desktop](../Web/track-views.mjs), [phone](../Web/route-sights.mjs) and [special](../Web/track-review.mjs) review positions from this checkout. Run these commands here to compare the same views with the current code.
 
 ```sh
 Scripts/test.sh
@@ -273,8 +277,11 @@ ALL_ROUTES=1 ALL_SEAMS=1 node Web/route-stream-checks.mjs
 BEFORE_BUILD="$BEFORE_BUILD" OUT=Docs/Captures/Track node Web/route-reflection-checks.mjs
 BEFORE_BUILD="$BEFORE_BUILD" OUT=Docs/Captures/Track node Web/route-flight-checks.mjs
 DEVICE=phone BROWSER=webkit node Web/route-flight-checks.mjs
-APPROACH=1 node Web/route-sight-checks.mjs
-TRAIN=E5 node Web/route-sight-checks.mjs
+for train in E233 E5; do
+  TRAIN="$train" APPROACH=1 OUT="BuildLocal/sights/$train-desktop" node Web/route-sight-checks.mjs
+  TRAIN="$train" APPROACH=1 DEVICE=phone BROWSER=webkit OUT="BuildLocal/sights/$train-phone" node Web/route-sight-checks.mjs
+done
+REPORT=BuildLocal/TrackSightlines.csv node Web/route-sight-report.mjs
 node Web/route-light-checks.mjs
 node Web/route-bore-checks.mjs
 BEFORE_BUILD="$BEFORE_BUILD" node Web/track-review.mjs
@@ -284,6 +291,8 @@ OUT=Docs/Captures/Track BEFORE_BUILD="$BEFORE_BUILD" node Web/route-traces.mjs
 ```
 
 With `APPROACH=1`, the test checks the landmark at 20-metre intervals up to 80 metres before and after the listed cab position. At least four successive frames, including that position, have to show it. Each sample compares a pair of identical views against the same shot with only the subject hidden. The tests count pixels inside the screen edges and check that removing the subject changes more pixels than animation noise.
+
+The [cab guide](TrackSightlines.csv) gives a point to look up and a continuous run of successful samples around it. Read each percentage from the station where you boarded. For example, on the E233 from Hiroshima, watch the mouth of the tunnel a quarter of the way to Okayama. A subject may stay visible beyond either end of the sampled stretch. The [report script](../Web/route-sight-report.mjs) checks the direction, train and selected landmark before joining the two sets of measurements.
 
 On the longer E5 tickets the test looks for the same landmarks in the same order. It measures back from each site in metres, with [separate distances for the approaches that frame differently](../Web/route-sight-checks.mjs). At Seikan the viewing position is 26 metres before the tunnel. The separate sky test looks at the same mouth from farther away. Both train tests keep the same minimum pixel counts and repeat each view to measure rendering noise.
 
