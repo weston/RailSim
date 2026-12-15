@@ -311,6 +311,9 @@ function measure(run) {
 }
 
 const ids = Object.keys(journeys).map(Number);
+// A child can resume even the shortest older ticket in a 16-car train.
+// Keep a whole platform and its approach steps clear in either direction.
+const platformCells = Math.ceil((Math.max(...models.map((m) => m.ridePlatform)) + 4) / 160);
 const driverViews = galleries.flatMap(([, , rows]) => rows);
 assert.deepEqual(
   driverViews.map(([id]) => id).sort((a, b) => a - b),
@@ -371,6 +374,10 @@ for (const id of ids) {
     const a = shortProfile(route, km, false),
       b = shortProfile(route, km, true);
     checkWater(a);
+    for (const run of [a, b]) {
+      for (let i = 0; i < platformCells; i++)
+        assert.equal(run.profile[i][2], 0, route.name + ' platform obstruction at ' + m + ' m');
+    }
     assert.equal(a.tracks, b.tracks);
     assert.equal(a.tracks, [10, 15, 16, 24, 43, 45, 50].includes(id) ? 1 : 2);
     assert.equal(

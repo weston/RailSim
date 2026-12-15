@@ -2,14 +2,14 @@ export const west = {
   34: { // Fukuyama's platform keep, a look into the Onomichi shipyards, Aki tunnel.
     focus:.47, bearing:201,
     bends:[[14,-6,3],[25,2,-4],[36,7,6],[47,-8,-9],[59,9,13],[71,1,7],[82,4,-13],[89,-1,-4]],
-    places:[[0,'town'],[8,'fields'],[17,'river'],[25,'fukuyama'],[43,'cut'],[49,'channel'],[65,'tunnel'],[81,'depot'],[91,'city']],
+    places:[[0,'town'],[8,'fields'],[18,'river'],[26,'fukuyama'],[43,'cut'],[49,'channel'],[65,'tunnel'],[81,'depot'],[91,'city']],
     sights:[[12,'polyhouse',1],[34,'fukuyamaKeep',-1],[58,'dryDock',-1],[58,'containerCrane',1],[86,'trainshed',-1]],
     meet:[32,'500'],
   },
   35: { // Local Sanyo west. Shore shrine, rocky coves, Ube and the old Kanmon bore.
     focus:.16,
     bends:[[11,6,-4],[23,-17,-8],[34,-6,9],[43,8,16],[54,-12,-13],[65,7,6],[75,1,-22],[83,-12,13],[90,1,5]],
-    places:[[0,'city'],[8,'miyajima'],[29,'headland'],[38,'tunnel'],[46,'lakeside'],[60,'steelPort'],[69,'cut'],[75,'kanmon'],[87,'port'],[94,'town']],
+    places:[[0,'city'],[8,'miyajima'],[29,'headland'],[38,'tunnel'],[46,'lakeside'],[60,'steelPort'],[69,'cut'],[75,'kanmon'],[86,'port'],[94,'town']],
     sights:[[13,'kobeFerry',1],[22,'greatGate',1],[26,'seaShrine',1],[33,'seaRocks',-1],[49,'pineRock',1],[54,'freighter',1],[65,'furnaces',-1],[72,'boreHood'],[91,'seaCrane',-1]],
   },
   36: { // Yahata. Preserved blast furnace, coal hoppers and the Fukuoka dome.
@@ -45,14 +45,14 @@ export const west = {
   48: { // Express via Shin-Kobe. A bright valley between Rokko tunnels.
     focus:.34,
     bends:[[13,1,7],[26,-9,18],[37,4,4],[46,9,-15],[58,-2,-8],[73,10,5],[85,1,-12]],
-    places:[[0,'city'],[8,'highTown'],[17,'tunnel'],[24,'nunobiki'],[43,'tunnel'],[52,'highTown'],[62,'heron'],[78,'cut'],[83,'river'],[90,'town']],
-    sights:[[13,'flyover'],[37,'falls',-1],[57,'flyover'],[74,'whiteHeron',-1],[86.5,'fujiSpan',1]],
+    places:[[0,'city'],[8,'highTown'],[18,'tunnel'],[26,'nunobiki'],[43,'tunnel'],[52,'highTown'],[60,'heron'],[69,'cut'],[74,'river'],[82,'town']],
+    sights:[[13,'flyover'],[37,'falls',-1],[57,'flyover'],[65,'whiteHeron',-1],[78,'fujiSpan',1]],
     meet:[39,'N700S'],
   },
   49: { // Tokuyama, Shin-Kanmon, Kokura's straddle-beam monorail and Hakata depot.
     focus:.38,
     bends:[[13,-4,14],[24,1,-11],[35,10,3],[48,5,-5],[57,-4,-16],[68,3,13],[79,-6,7],[90,2,-5]],
-    places:[[0,'city'],[10,'tunnel'],[18,'refinery'],[42,'river'],[48,'cut'],[56,'kanmon'],[66,'kokura'],[84,'depot'],[93,'city']],
+    places:[[0,'city'],[14,'tunnel'],[21,'refinery'],[42,'river'],[48,'cut'],[56,'kanmon'],[66,'kokura'],[84,'depot'],[93,'city']],
     sights:[[28,'oilTanks',-1],[38,'distillation',-1],[46,'freighter',1],[52,'boreHood'],[81,'beamTrain'],[88,'trainshed',-1]],
     meet:[89,'800'],
   },

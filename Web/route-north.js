@@ -15,7 +15,7 @@ export const north = {
   7: { // The brick station at Fukaya framed by long rows of green onions.
     focus:.69,
     bends:[[17,-6,9],[26,7,4],[43,-10,0],[57,3,7],[72,10,0],[85,-8,-4]],
-    places:[[0,'city'],[9,'homes'],[24,'fields'],[35,'leeks'],[52,'bricktown'],[65,'leeks'],[76,'river'],[84,'village'],[94,'town']],
+    places:[[0,'city'],[9,'homes'],[24,'fields'],[35,'leeks'],[52,'bricktown'],[65,'leeks'],[74,'river'],[81,'village'],[94,'town']],
     sights:[[31,'windbreak',1],[44,'polyhouse',-1],[59,'brickStation',-1],[69,'polyhouse',1]],
   },
   8: { // Nasu plateau, a dairy farm and Fukushima's fruit-growing basin.

@@ -21,19 +21,19 @@ export const chubu = {
   20: { // Bright rows of tulips and scattered farmsteads of the Tonami plain.
     focus:.52,
     bends:[[19,-4,8],[33,5,0],[43,5,0],[57,-7,5],[72,-2,-4],[83,3,0]],
-    places:[[0,'town'],[10,'highTown'],[22,'river'],[31,'tulips'],[58,'fields'],[70,'stationCourt'],[90,'city']],
-    sights:[[16,'flyover'],[40,'farmstead',-1],[51,'farmstead',1],[65,'windbreak',-1],[82,'tsuzumi',-1]],
+    places:[[0,'town'],[10,'highTown'],[26,'river'],[36,'tulips'],[58,'fields'],[70,'stationCourt'],[90,'city']],
+    sights:[[16,'flyover'],[43,'farmstead',-1],[51,'farmstead',1],[65,'windbreak',-1],[82,'tsuzumi',-1]],
   },
   21: { // Fukui Station dinosaur plaza, farmland and the Shin-Hokuriku tunnel.
     focus:.54,
     bends:[[15,5,-3],[27,-6,8],[43,-4,2],[56,7,0],[68,2,14],[82,-3,-11],[90,-2,-6]],
-    places:[[0,'city'],[11,'fields'],[22,'cut'],[30,'river'],[39,'dinosaurPark'],[56,'fields'],[65,'cut'],[71,'tunnel'],[87,'tsurugaYard'],[94,'town']],
+    places:[[0,'city'],[11,'fields'],[22,'cut'],[30,'river'],[39,'dinosaurPark'],[56,'fields'],[65,'cut'],[70,'tunnel'],[81,'tsurugaYard'],[94,'town']],
     sights:[[16,'polyhouse',1],[41.8,'raptor',-1],[47,'fukuisaurus',1],[51,'longNeck',-1],[68,'boreHood']],
   },
   22: { // Kosei. Descend to Lake Biwa, swing past a gate in the shallows.
     focus:.48,
     bends:[[16,-7,13],[27,12,-14],[41,-9,-12],[50,0,0],[61,0,0],[70,11,7],[81,-8,-8]],
-    places:[[0,'town'],[10,'cut'],[17,'tunnel'],[27,'lakeside'],[46,'lakeDeck'],[57,'lakeside'],[71,'forest'],[81,'temple'],[92,'city']],
+    places:[[0,'town'],[10,'cut'],[18,'tunnel'],[27,'lakeside'],[46,'lakeDeck'],[57,'lakeside'],[71,'forest'],[81,'temple'],[92,'city']],
     sights:[[32,'regatta',1],[41,'pineRock',1],[52,'waterGate',-1],[64,'regatta',1],[85,'pagoda',1]],
   },
   23: { // Yatsugatake foothills, Lake Suwa and the black keep at Matsumoto.
@@ -45,7 +45,7 @@ export const chubu = {
   24: { // Shinonoi. Descending view over the Obasute terraces and siding.
     focus:.78, single:true,
     bends:[[18,9,17],[30,-12,24],[46,-5,-6],[61,13,-23],[74,4,-17],[86,-10,-3]],
-    places:[[0,'town'],[11,'forest'],[23,'tunnel'],[36,'terraces'],[60,'overlook'],[69,'terraces'],[80,'fields'],[91,'town']],
+    places:[[0,'town'],[11,'forest'],[26,'tunnel'],[36,'terraces'],[60,'overlook'],[69,'terraces'],[80,'fields'],[91,'town']],
     sights:[[17,'shed'],[49,'paddyHut',-1],[64,'switchback',-1],[73,'paddyHut',-1],[85,'windbreak',1]],
   },
   25: { // The Shinano. Follow the Kiso through post towns and granite narrows.
