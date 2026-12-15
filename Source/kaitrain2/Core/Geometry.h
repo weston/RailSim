@@ -138,6 +138,8 @@ bool collectorOn(const Spec&,int car);
 void roofEquipment(Model&,const Spec&,Car,double roof,bool collector,Model* separate=nullptr,int car=1);
 Model coachArm(const Spec&,int car);
 Model miniDoor(const Spec&,int car);
+Model platformStep();
+V stepPosition(const Spec&,int car,double open);
 Model buildCar(Spec,Car,CarBuild options={});
 Model buildDoor(Spec spec);
 void buildNose(Model& m, const Spec& spec, bool rear,bool animatedWiper=false);

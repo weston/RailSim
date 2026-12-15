@@ -224,6 +224,26 @@ void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,Openi
         const double wall=y-sign*.067;
         m.box(liner,{x,wall,2.331},{span-.008,.018,2.128});
         m.box(warm?Oak:Alloy,{x,wall-.012*sign,1.352},{span-.008,.017,.166});
+        if(spec.mini() && span>.845){
+            // A flush service cupboard faces the vestibule. Keep the
+            // plate clear of the door return and the saloon bulkhead.
+            const bool nearFront=back==spec.length() || (front>0. && front!=spec.nose() && front<=spec.length()*.5);
+            const double inset=std::min(.594,span*.5);
+            const double at=nearFront?-front-inset:-back+inset;
+            const auto finish=id==Series::E8?Oak:Alloy;
+            m.box(finish,{at,wall-.019*sign,2.292},{.538,.019,1.493});
+            m.box(liner,{at,wall-.031*sign,2.292},{.509,.011,1.465});
+            m.box(Iron,{at,wall-.046*sign,2.672},{.386,.017,.373});
+            m.box(Shell,{at,wall-.058*sign,2.661},{.354,.013,.327});
+            m.box(Stripe,{at,wall-.068*sign,2.778},{.336,.008,.072});
+            for(int line=0;line<6;++line){
+                double width=line%3==2?.198:.291;
+                m.box(Alloy,{at+sign*(width-.291)*.5,wall-.068*sign,2.699-.033*line},{width,.007,.009});
+            }
+            for(int j=0;j<6;j++)m.box(Iron,{at,wall-.039*sign,1.651+j*.031},{.398,.009,.012});
+            m.box(Seal,{at+sign*.176,wall-.043*sign,2.239},{.049,.018,.156});
+            m.box(Silver,{at+sign*.176,wall-.056*sign,2.247},{.014,.013,.116});
+        }
         if(spec.fiveAcross() && span>.8){
             const double width=std::min(.512,span-.291);
             m.box(Silver,{x,wall-.012*sign,2.362},{width+.031,.018,.77});
@@ -1635,7 +1655,7 @@ Model buildCar(Spec spec,Car role,CarBuild options){
             for(double y:{-.702,.702})
                 m.box(Silver,{edge+(L?-.082:.082),y,2.286},{.038,.04,2.084});
         }
-        if(role==Car::Lead){
+        if(role==Car::Lead && !spec.mini()){
             double reach=1.793*1.65/spec.halfWidth();
             m.box(Alloy,{spec.door(),(reach+1.44)*.5,1.245},{1.25,reach-1.44,.045});
             m.box(Yellow,{spec.door(),reach-.03,1.269},{1.22,.043,.005});

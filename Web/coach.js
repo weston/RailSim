@@ -146,7 +146,7 @@ export function slidingDoors(cars, materials) {
   const packed = cars.map((car, i) => {
     const first = index + 1 + 4; // Body frame, four axles, then doors.
     index += car.parts.length + 1;
-    const n = car.entries ? 2 : (car.singleDoors?.length ?? 0);
+    const n = car.entries ? 2 : (car.singleDoors?.length ?? 0) + Number(!!car.step);
     if (!n) return car;
     if (!shells.has(car.parts)) {
       const body = car.body.slice(),

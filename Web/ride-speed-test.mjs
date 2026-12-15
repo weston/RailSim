@@ -158,7 +158,7 @@ export async function rideSpeeds(page, engine) {
       let i = 0;
       for (const [j, car] of cars.entries()) {
         const shell = joined.cars[j];
-        const groups = car.entries ? 2 : (car.singleDoors?.length ?? 0);
+        const groups = car.entries ? 2 : (car.singleDoors?.length ?? 0) + Number(!!car.step);
         for (let leaf = 0; leaf < groups; leaf++) {
           const slot = 4 + leaf;
           const panels = car.parts[slot];
@@ -687,6 +687,8 @@ export async function rideSpeeds(page, engine) {
                 )
               )
                 throw Error('Detached side board on ' + m.code);
+              if (m.code === 'E8' && !i && p.x > car.singleDoors[0] + 0.6)
+                throw Error('Green Car badge overlaps the G7 crew hatch');
               // A sliding single door occupies its full width and sweeps
               // another 1.346 m. All signs must be visible throughout.
               if (
@@ -867,12 +869,30 @@ export async function rideSpeeds(page, engine) {
           start += (1 + car.parts.length) * 16;
         }
       } else if (doubleEnded && !expected.freight) {
+        const stepReady = miniSet(expected) ? core.modelPose(0.25, 0.156, 0).slice() : null;
         let start = 0;
         for (const [j, car] of display.cars.entries()) {
           const rear = j === display.cars.length - 1;
           const aft = aftOnly(expected, j);
           const two = !aft && !foreOnly(expected, j) && twinEntrances(expected);
           if (car.singleDoors.length !== (two ? 2 : 1)) throw Error('Missing entry on ' + expected.code);
+          if (!!car.step !== !!stepReady) throw Error('Wrong footboard on ' + expected.code);
+          if (stepReady) {
+            const tray = start + 6 * 16 + 12;
+            if (
+              !car.parts[5]?.length ||
+              car.parts[5] !== display.cars[0].parts[5] ||
+              Math.abs(rolled[tray] - car.singleDoors[0]) > 1e-5 ||
+              Math.abs(rolled[tray + 1] - (car.width * 1.65 + 0.019)) > 1e-5 ||
+              Math.abs(open[tray + 1] - 1.744) > 1e-5 ||
+              rolled[tray] !== open[tray] ||
+              stepReady[tray - 16] !== 0 ||
+              stepReady[tray + 1] !== open[tray + 1]
+            )
+              throw Error(
+                'Footboard failed to span the platform gap on ' + expected.code + ' car ' + (11 + j),
+              );
+          }
           for (const [i, d] of car.singleDoors.entries()) {
             const index = start + (5 + i) * 16 + 12;
             const side = rear !== (i === 1 || aft) ? 1 : -1;
@@ -902,7 +922,7 @@ export async function rideSpeeds(page, engine) {
       const rearPanels = m.freight ? 0 : twinEntrances(m) && !aftOnly(m, cars.length - 1) ? 2 : 1;
       const handle = oneHandle.has(m.code);
       const handles = split(m) ? 2 : Number(handle);
-      if (cars.at(-1).parts.length !== (hauled ? 4 : 5 + rearPanels + handles))
+      if (cars.at(-1).parts.length !== (hauled ? 4 : 5 + rearPanels + handles + Number(mini)))
         throw Error('Unexpected equipment on the final wagon of ' + m.code);
       if (yamanote || shonan || tsubame || mini) {
         for (const [i, car] of cars.entries()) {

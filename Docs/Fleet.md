@@ -51,6 +51,10 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 
 All three have seven cars and two seats on each side of the aisle. Look for differences in the [seating plans](../Art/SOURCES.md#mini-shinkansen-interiors). Try the front of car 12 on the E8 to see the two wheelchair spaces. Lower the blinds, tap **Outside**, then slide to a window to see the other side.
 
+Try **Door** on any car. Watch the step below the yellow threshold move out before the door slides away. Tap **Door** again and the step waits until the entrance is clear to retract.
+
+![E8 Green Car boarding step extended below the door](Captures/Fleet/E8-step.jpg)
+
 ### Turning the seats on the 800
 
 | 800 · Ready for departure | 800 · Ready to go back |

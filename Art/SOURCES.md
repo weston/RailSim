@@ -85,6 +85,8 @@ The web viewer uses original chair meshes and woven materials. The seats and car
 
 Car lengths are standardised for simulation and save compatibility. Window pitch, entrance positions, luggage racks, vestibules and blind mechanisms are approximations. No reference photographs are distributed with the models.
 
+The retractable step follows the [exposed E3 tray](https://commons.wikimedia.org/wiki/File:E3_step.jpg), [Mini-Shinkansen platform explanation](https://www.toretabi.jp/train/vol24/01.html) and [E8 doorway photographs](https://www.naka-travel.com/entry/yamagata-new-bullet-train). The tread, casing and slide are original geometry. The game uses one platform spacing, so the step extends at every passenger stop. The travel distance and timing follow the game’s door motion.
+
 ## Kyushu 800 Series
 
 The 800 is an original model of an early U set. The sloping white nose takes its [9.5 m length from this comparison](https://rail.hobidas.com/feature/370774/). The headlight banks, divided cover, fleet number and two low red tail strips follow [a front view of U001](https://commons.wikimedia.org/wiki/File:Series800_U001.jpg) and [this rear view](https://commons.wikimedia.org/wiki/File:Shinkansen_800_Series_Exterior.jpg). [An early set](https://commons.wikimedia.org/wiki/File:800-0_Series_Shinkansen_EMU.jpg) shows the white flares on the lower skirts and the single red line. The photos are references only. The unbranded game model uses its own panel seams and lettering.

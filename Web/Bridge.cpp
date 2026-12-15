@@ -419,6 +419,7 @@ val turnSeats(double fraction){
 val formation(const Spec& s,Assembly& train,Stage stage){
     const bool shop=stage==Stage::Shop,oneWay=stage!=Stage::Shuttle,factory=stage==Stage::Factory;
     auto cars=val::array();
+    const auto step=s.mini()?mesh(platformStep(),true):val::undefined();
     struct Shell {val plain=val::undefined(),powered=val::undefined();};
     Shell boxes,benches;
     std::map<int,val> specials;
@@ -476,6 +477,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
                                     .pantograph=sharedCoach || (firstHikari(s) && collector)?&arm:nullptr,
                                     .carIndex=i,.separatePanels=true});
         for(int j=0;j<doorGroups(s,role,i);j++)moving.set(index++,mesh(doors[j],true));
+        if(s.mini())moving.set(index++,step);
         if(buffetCar(s,i))moving.set(index++,mesh(buffetPointer(),true));
         if (drivingCab(s,role,oneWay)){
             for(int j=0;j<controllerCount(s,role);j++)
@@ -591,6 +593,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             auto car=cars[i];
             const auto layout=rowPlan(s,i);
             car.set("chair",i?ordinary:green);
+            car.set("step",true);
             car.set("rows",layout.rows);
             car.set("places",layout.places());
             car.set("start",layout.start);
@@ -600,6 +603,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
                 if(!groups.contains(key)){
                     auto group=car["parts"].call<val>("slice",0,4);
                     group.set(4,mesh(miniDoor(s,i),true));
+                    group.set(5,step);
                     groups.emplace(key,group);
                 }
                 car.set("parts",groups.at(key));
@@ -648,6 +652,7 @@ void movingFrames(Assembly& train,const Spec& s,int i,const Motion& run,bool one
     auto role=roleOf(s,i);
     for (auto& part:train.gear[int(role)]) train.frame(part.pose(run.position));
     for(int j=0;j<doorGroups(s,role,i);j++)train.frame({doorPosition(s,run.door,j,role,i)});
+    if(s.mini())train.frame({stepPosition(s,i,run.door)});
     if(buffetCar(s,i))train.frame(buffetSpeed(run.speed));
     if (!drivingCab(s,role,oneWay)) return;
     for(int j=0;j<controllerCount(s,role);j++)train.frame(handleFrame(s,run,i!=0,j));

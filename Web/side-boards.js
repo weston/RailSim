@@ -343,8 +343,13 @@ export function carriageSigns(parent, coaches, code, destination, disposables, o
           mark(x + inward * 2.109, z, 0.183, 0.183, tile(i));
           if (['E2', 'E7'].includes(code) && coach.aftOnly)
             mark(x + inward * 2.874, 2.762, 0.776, 0.206, [274, 318, 362, 96]);
-          if (!i && coaches.length === 7 && miniSets[code])
-            mark(x - inward * 0.869, 2.487, 0.364, 0.126, [274, 318, 362, 96]);
+          if (!i && coaches.length === 7 && miniSets[code]) {
+            // On G7 the hatch next to the passenger entrance has glass.
+            // Use the painted panel under the first passenger window.
+            const badge = [274, 318, 362, 96];
+            if (code === 'E8') mark(x + inward * 2.524, 1.954, 0.364, 0.126, badge);
+            else mark(x - inward * 0.869, 2.487, 0.364, 0.126, badge);
+          }
         }
       }
     }

@@ -868,6 +868,8 @@ static void checkFirstHikari(){
 }
 
 static void checkMiniShinkansen(){
+    const auto tray=platformStep();
+    checkMesh(tray);
     constexpr int l63[]={23,67,60,68,64,60,52};
     constexpr int z8[]={22,32,58,58,66,58,30};
     constexpr int g7[]={26,36,66,62,62,58,42};
@@ -906,6 +908,23 @@ static void checkMiniShinkansen(){
             assert(!doors[1].triangles());
             const double gate=entryCenter(s,role,0,i);
             if(!i)assert(std::abs(gate-s.door())<1.e-6);
+            const auto retracted=stepPosition(s,i,0);
+            const auto out=stepPosition(s,i,1);
+            assert(retracted.x==gate && std::abs(retracted.y-s.halfWidth())<.02);
+            assert(out.y>1.74 && out.y<1.75);
+            for(auto& [_,batch]:tray.meshes)for(auto v:batch.vertices){
+                assert(v.x+gate<0 && v.x+gate>-s.length());
+                assert(v.y+retracted.y<s.halfWidth()+.026);
+                assert(v.y+out.y<1.76 && v.z>1.15 && v.z<1.254);
+            }
+            double y=retracted.y;
+            for(int frame=0;frame<=100;frame++){
+                const auto foot=stepPosition(s,i,frame*.01);
+                const auto panel=doorPosition(s,frame*.01,0,role,i);
+                assert(foot.x==gate && foot.y>=y && foot.y<=out.y);
+                assert(panel.x==0 || foot.y==out.y);
+                y=foot.y;
+            }
             for(auto& [_,mesh]:doors[0].meshes)for(auto v:mesh.vertices)assert(std::abs(v.x-gate)<.681);
             for(auto seat:seats){
                 assert(std::abs(seat.position.x-gate)>1.06 && std::abs(seat.position.y)<1.19);
