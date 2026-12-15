@@ -7,6 +7,7 @@ import { waysideKit } from './wayside-kit.js';
 import { switchback } from './wayside-obasute.js';
 import { checkMonorail } from './route-monorail-checks.mjs';
 import { checkLift } from './route-lift-checks.mjs';
+import { blastFurnace } from './wayside-works.js';
 import { turntable } from './wayside-tadotsu.js';
 import { airportSpur } from './wayside-hineno.js';
 
@@ -127,12 +128,37 @@ export function checkBranches() {
   for (const reverse of [false, true]) {
     checkMonorail(kit, reverse);
     checkLift(kit, reverse);
+    checkYahata(kit, reverse);
     checkSwitchback(kit, reverse);
     checkTurntable(kit, reverse);
     // Include the initial bend, an intermediate angle and the wide
     // view from the E5. Both bogies must sit on the same rails.
     for (const length of [1600, 2400, 7360]) checkAirport(kit, reverse, length);
   }
+}
+
+// The main clearance sweep covers the two running lines. At Yahata
+// the furnace also has to fit between the works siding (14 m out)
+// and the elevated supply pipes (69 m). Measure the actual instances
+// on a tangent in each direction, leaving room for the bend.
+function checkYahata(kit, reverse) {
+  const group = new T.Group();
+  const road = (group.userData.road = new Float32Array(1 + 21 * 6));
+  for (let i = 0; i <= 20; i++) road.set([8 * i, 0, 0, 0, 1, 0], 1 + i * 6);
+  const shift = { tracks: 2, km: 1.6, seed: 36, reverse, scenery: { sections: Array(10).fill('yahata') } };
+  const plot = kit.plot(group, reverse ? 6 : 3, shift, false);
+  blastFurnace(plot, 80, -1);
+  plot.finish();
+  const bounds = new T.Box3();
+  // Trees use a shader-driven card whose unit mesh sits at the origin.
+  for (const mesh of group.children) if (mesh.isInstancedMesh) bounds.expandByObject(mesh);
+  const { min, max } = bounds;
+  const [near, far] = reverse ? [min.y - 12, max.y - 12] : [-max.y, -min.y];
+  assert.ok(near > 17 && near < far, 'Furnace at the works siding ' + near);
+  assert.ok(far < 65, 'Workshop at the pipe rack ' + far);
+  group.traverse((mesh) => {
+    if (mesh.isInstancedMesh) mesh.dispose();
+  });
 }
 
 function checkAirport(kit, reverse, length) {

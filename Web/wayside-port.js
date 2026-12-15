@@ -106,27 +106,27 @@ export function gantry(p, s, side) {
   for (const x of [-2, 2]) f.box(x, side * 6, 12, 0.094, 0.25, 7, steel);
   container(f, 0, side * 6, 6.6, 0xd1973c, true);
 }
-export function crane(f) {
+export function crane(f, paint = orange) {
   // Contrasting bands let the long jib read against hills or sky.
   for (const x of [-1, 1]) {
     for (const y of [-1, 1]) {
-      f.beam(x * 6, y * 9, 0, x * 3, y * 6, 21, 1.42, orange);
+      f.beam(x * 6, y * 9, 0, x * 3, y * 6, 21, 1.42, paint);
       f.box(x * 6, y * 9, 0.9, 4, 2.8, 1.79, steel);
     }
-    f.beam(x * 3, -6, 21, x * 1.3, 0, 36, 0.95, orange);
-    f.beam(x * 3, 6, 21, x * 1.3, 0, 36, 0.95, orange);
+    f.beam(x * 3, -6, 21, x * 1.3, 0, 36, 0.95, paint);
+    f.beam(x * 3, 6, 21, x * 1.3, 0, 36, 0.95, paint);
     f.beam(x * 1.3, 0, 36, x * 2.35, -28, 21, 0.16, steel);
     f.beam(x * 1.3, 0, 36, x * 2.35, 15, 21, 0.16, steel);
-    for (let i = 0; i < 8; i++) f.box(x * 2.35, 13 - i * 5.8, 21, 1.3, 5.8, 1.88, i % 2 ? pearl : orange);
+    for (let i = 0; i < 8; i++) f.box(x * 2.35, 13 - i * 5.8, 21, 1.3, 5.8, 1.88, i % 2 ? pearl : paint);
     f.box(x * 2, -19, 15.3, 0.1, 0.1, 11.46, steel);
   }
   f.box(0, 8, 22, 7, 9, 6, pearl);
   f.box(0, 8, 23, 7.1, 9.1, 1.2, lit(navy, 0.55, 0xffd69a));
   // Hang the trolley under the two girders. Its sides used to share
   // the same plane as the white stripe on the boom.
-  f.box(0, -19, 19.01, 5.6, 4, 2.1, orange);
+  f.box(0, -19, 19.01, 5.6, 4, 2.1, paint);
   f.box(0, -19, 10, 6.6, 3.4, 0.59, safety);
-  f.box(0, 0, 36, 4, 2.6, 0.9, orange);
+  f.box(0, 0, 36, 4, 2.6, 0.9, paint);
   f.box(0, 0, 36.75, 0.63, 0.63, 0.66, lit(orange, 2, 0xff331a));
   for (const x of [-2.35, 2.35])
     for (const y of [-29, -11, 6]) f.box(x, y, 19.91, 0.94, 1.16, 0.32, lit(pearl, 1.86, 0xffebbc));

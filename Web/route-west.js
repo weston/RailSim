@@ -1,8 +1,9 @@
 export const west = {
   34: { // Fukuyama's platform keep, a look into the Onomichi shipyards, Aki tunnel.
+    // Leave room after the portal to see both gantries from Hiroshima.
     focus:.47, bearing:201, through:['fukuyama',32,'castle'],
     bends:[[14,-6,3],[25,2,0],[38,7,0],[47,-9,-9],[59,4,13],[71,10,7],[82,4,-13],[89,-1,-4]],
-    places:[[0,'town'],[8,'fields'],[18,'river'],[26,'fukuyama'],[43,'cut'],[49,'channel'],[65,'tunnel'],[81,'depot'],[91,'city']],
+    places:[[0,'town'],[8,'fields'],[18,'river'],[26,'fukuyama'],[43,'cut'],[49,'channel'],[69,'tunnel'],[81,'depot'],[91,'city']],
     sights:[[12,'polyhouse',1],[34,'fukuyamaKeep',-1],[57,'dryDock',-1],[58,'containerCrane',1],[86,'trainshed',-1]],
     meet:[32,'500'],
   },

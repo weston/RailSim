@@ -580,6 +580,15 @@ for (const id of ids) {
         const index = Math.floor(sight.at / 160);
         const group = run.profile[run === b ? run.scenery.sections.length - 1 - index : index];
         assert.notEqual(group[2], 2, route.name + ' at ' + km + ' km buried ' + sight.kind);
+        if (sight.kind === 'dryDock') {
+          const { sections } = run.scenery;
+          // From Hiroshima the tunnel must open before the dock fills
+          // the windscreen, even after rounding the portal to a cell.
+          const portal = sections.indexOf('tunnel', index) * 160;
+          assert.ok(portal - sight.at >= 200, 'Onomichi gantries hidden by the portal at ' + m);
+          for (const x of [-52, 52])
+            assert.equal(sections[Math.floor((sight.at + x) / 160)], 'channel', 'Slipway beyond the quay');
+        }
         if (sight.kind === 'deer')
           for (const s of [sight.at - 25, sight.at + 25])
             assert.equal(run.scenery.sections[Math.floor(s / 160)], 'deerPark', 'herd outside the lawn');

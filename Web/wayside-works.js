@@ -44,12 +44,15 @@ function hotStoves(f) {
 // The gantry and downcomer flank the dark lattice. Turn the works
 // towards the line so the three stoves separate on both approaches.
 export function blastFurnace(p, s, side) {
-  const f = p.at(s, side * 44, -1, 0.69);
+  const f = p.at(s, side * 50.5, -1, 1.09);
   hotStoves(f);
-  f.box(-18, -2, 3.86, 26, 13, 7.83, 0xcebf9e);
+  // The shed stays parallel to its own siding and in front of the
+  // elevated pipes, independently of the furnace's angle.
+  const shed = p.at(s, side * 54, -1);
+  shed.box(-25, -2, 3.86, 26, 13, 7.83, 0xcebf9e);
   for (let j = -3; j <= 3; j++)
-    f.box(-18 + 3.45 * j, -2, 5.02, 2.93, 13.26, 2.39, j % 3 ? 0x3c5363 : lit(0x3c5363, 0.14, 0xffedca));
-  for (const d of [-1, 1]) f.beam(-18, -2 + d * 7.21, 7.8, -18, -2, 10.56, 27, pipe, 0.44);
+    shed.box(-25 + 3.45 * j, -2, 5.02, 2.93, 13.26, 2.39, j % 3 ? 0x3c5363 : lit(0x3c5363, 0.14, 0xffedca));
+  for (const d of [-1, 1]) shed.beam(-25, -2 + d * 7.21, 7.8, -25, -2, 10.56, 27, pipe, 0.44);
   f.drum(0, 0, 6.4, 3.88, 12.9, iron);
   f.drum(0, 0, 14.42, 3.13, 5.17, iron);
   f.drum(0, 0, 19.71, 2.13, 5.68, iron);
@@ -74,7 +77,8 @@ export function blastFurnace(p, s, side) {
   f.drum(12, -8.7, 7.58, 0.86, 15.29, pipe);
   for (const d of [-1, 1]) f.beam(d * 1.86, 2.57, 22.28, d * 1.86, 16.63, 0, 0.47, iron);
   for (let i = 0; i <= 11; ++i) f.box(0, 2.57 + 1.24 * i, 22.28 - 1.96 * i, 3.86, 0.62, 0.36, cement);
-  for (const x of [-21, -13, -6, 7, 13, 21]) f.tree(x, 10, -0.1, 3.6 + p.random() * 2, 1);
+  for (const x of [-35, -27, -20]) shed.tree(x, 10, -0.1, 3.6 + p.random() * 2, 1);
+  for (const x of [7, 13, 21]) f.tree(x, 10, -0.1, 3.6 + p.random() * 2, 1);
 }
 export function yahata(p, id, sections) {
   plantTrack(p, id, sections, -14);

@@ -85,6 +85,11 @@ async function inspect({ train, id, reverse, percent, keys, capture }) {
     cave: (type, paint) => type === 'box' && [0xc1dfe5, 0xf1fcff, 0x9ec7d9].includes(paint),
     falls: (type, paint) => type === 'box' && (paint & 255) > 160,
     akashi: (_, paint) => paint === 0x72849b || paint === 0x6e7f92 || paint === 0x8597af,
+    // Keep the trains, wharf, island and yard in place while checking
+    // the transfer gantry, suspension bridge and red slipway steelwork.
+    hoist: (_, paint) => paint === 0xe95323,
+    hakucho: (type, paint) => type === 'box' && paint.isColor,
+    dryDock: (type, paint) => type === 'box' && paint === 0xba4732,
     blastFurnace: (type, paint) => (type === 'drum' || type === 'oval') && paint.isColor,
   };
   const restore = [];

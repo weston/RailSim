@@ -3,9 +3,9 @@ import { crane } from './wayside-port.js';
 
 // A compressed view down the industrial harbour from the Hokuto.
 // The left-hand quay, bridge and headland share one waterline. Keep
-// even the far anchorage close to the quay's longitudinal position.
+// the far anchorage near the quay as the line sweeps into the tunnel.
 export function hakucho(p, s, side) {
-  const f = p.water(s, side * 35, Math.PI / 2 + 0.46);
+  const f = p.water(s, side * 43, Math.PI / 2 + 0.73);
   const wharf = 0x909696,
     road = 0x63696b,
     pale = 0xdfefed;
@@ -15,7 +15,7 @@ export function hakucho(p, s, side) {
     red = lit(0xce4246, 2.2, 0xff2211);
   f.box(23, 0, 1.13, 62, 76, 9.65, wharf);
   f.box(23, 0, 5.98, 62.38, 76.38, 0.27, road);
-  crane(f.offset(39, 24, 6.1, Math.PI / 2));
+  crane(f.offset(34, 24, 6.1, Math.PI / 2), 0x1479a7);
   for (let j = 0; j < 3; j++) {
     f.drum(14 + j * 13, -24, 10.1, 5.64, 8.3, lit(0xb2b5ad, 0.24, 0xffb34b));
     f.drum(14 + j * 13, -24, 14.2, 5.72, 0.37, white);
@@ -34,6 +34,8 @@ export function hakucho(p, s, side) {
 
   // Breakwater, hillside and the opposite anchor block.
   f.solid('rocky', 379, 4, -1, 96, 103, 37, 0xffffff);
+  // A headland beyond the main cables keeps the white tower clear of the sky.
+  f.solid('rocky', 302, 65, -1, 104, 48, 109, 0xffffff);
   f.box(331, 0, 3.4, 54, 35, 13.62, wharf);
   f.box(317, 0, 10.31, 27, 34, 0.41, road);
   f.box(334, 0, 13.52, 9, 18, 7, wharf);
@@ -51,16 +53,18 @@ export function hakucho(p, s, side) {
   }
   for (const d of [-1, 1]) {
     const x = mid + d * half;
-    f.box(x, 0, 1.88, 9, 17.22, 7.36, wharf);
-    for (const z of [10.48, 20, 27.85]) f.box(x, 0, z, 2.37, 11.7, 1.33, white);
+    f.drum(x, 0, 1.33, 10.18, 4.41, wharf);
+    f.drum(x, 0, 4.07, 7.19, 2.06, road);
+    for (const z of [10.48, 24.8, 35.61]) f.box(x, 0, z, 2.37, 11.7, 1.33, white);
     for (const y of [-5.57, 5.57]) {
-      f.box(x, y, 16.99, 2.93, 2.19, 23.61, white);
-      f.box(x, y, 29.02, 1, 0.83, 0.82, red);
+      f.box(x, y, 20.69, 3.51, 2.46, 31.68, white);
+      f.box(x, y, 36.86, 1, 0.83, 0.82, red);
+      f.beam(x, y, 35.42, x, -y, 30.16, 0.56, white);
     }
   }
   // Suspended centre span and a pair of shorter backstays. The tiny
   // white points along both cables are visible in the evening harbour.
-  const h = (x) => 14.87 + 13.45 * ((x - mid) / half) ** 2;
+  const h = (x) => 14.87 + 21 * ((x - mid) / half) ** 2;
   for (const y of [-5, 5]) {
     f.box(mid, y, deck + 0.86, 186, 0.53, 1.24, wire);
     f.beam(1, y, 6.7, 90, y, deck + 0.86, 0.53, wire, 1.24);
@@ -69,13 +73,13 @@ export function hakucho(p, s, side) {
       const dx = half / 12,
         x = mid + (j - 12) * dx,
         z = h(x);
-      if (j < 24) f.beam(x, y, z, x + dx, y, h(x + dx), 0.56, wire);
+      if (j < 24) f.beam(x, y, z, x + dx, y, h(x + dx), 0.72, wire);
       f.box(x, y, z, 0.82, 0.79, 0.82, pearl);
-      if (j && j < 24) f.box(x, y, (deck + z) / 2, 0.23, 0.21, z - deck, wire);
+      if (j && j < 24) f.box(x, y, (deck + z) / 2, 0.34, 0.29, z - deck, wire);
     }
     for (const d of [-1, 1]) {
       const x = mid + d * half;
-      f.beam(x, y, h(x), x + d * 62, y, 11.4, 0.65, wire);
+      f.beam(x, y, h(x), x + d * 62, y, 11.4, 0.72, wire);
       for (let j = 1; j < 10; j++) {
         const z = h(x) + ((11.4 - h(x)) * j) / 10;
         f.box(x + d * 6.2 * j, y, z, 0.86, 0.79, 0.86, pearl);
