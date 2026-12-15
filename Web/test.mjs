@@ -207,7 +207,10 @@ try {
         const { wiper, sweep } = cars[0];
         check(wiper?.length === 13 && sweep.reach > 0, 'Missing sweep for ' + model.code);
         check(sweep.top > sweep.bottom && Number.isFinite(sweep.offset), 'Invalid glass on ' + model.code);
-        check(sweep.parkRight === ['700', '923'].includes(model.code), 'Wrong wiper park on ' + model.code);
+        check(
+          sweep.parkRight === ['700', '923', 'E4'].includes(model.code),
+          'Wrong wiper park on ' + model.code,
+        );
         const shape = (pose) =>
           pose.map((part) => [part.id, part.vertices.length, part.indices.length]).join();
         const start = shape(wiper[0]);

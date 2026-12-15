@@ -8,7 +8,7 @@ export async function rideSpeeds(page, engine) {
     const { rideTrip } = await import('./ride-trip.js');
     const { railGeometry } = await import('./sculpt.js');
     const { carriageSigns } = await import('./side-boards.js');
-    const { fittingBatches } = await import('./coach.js');
+    const { fittingBatches, slidingDoors } = await import('./coach.js');
     const { rollingStock } = await import('./finish.js');
     const { underground } = await import('./underground.js');
     const {
@@ -79,6 +79,81 @@ export async function rideSpeeds(page, engine) {
     if (core.showModel(models.length) !== null || core.modelPose(0, 0, 0) !== null)
       throw Error('Unknown train in showroom');
     const stock = rollingStock({ coordinateSystem: WebGLCoordinateSystem });
+    // Compare actual draw buffers with the separate Wasm door transforms.
+    // A shared shell can have a different number of openings on car nine.
+    function checkDoors({ cars, surfaces }, code, frames, opened, closed) {
+      const finishes = surfaces.map(
+        ({ name }) => new MeshStandardMaterial({ name, transparent: name === 'Glass' }),
+      );
+      const merge = fittingBatches(finishes, () => {});
+      const joined = slidingDoors(cars, finishes);
+      const moving = new Map(),
+        templates = new Set(),
+        buffers = new Set();
+      const nodes = Array.from({ length: frames }, () => ({ matrix: new Matrix4() }));
+      let i = 0;
+      for (const [j, car] of cars.entries()) {
+        const shell = joined.cars[j];
+        const groups = car.entries ? 2 : (car.singleDoors?.length ?? 0);
+        for (let leaf = 0; leaf < groups; leaf++) {
+          const slot = 4 + leaf;
+          const panels = car.parts[slot];
+          const loose = shell.parts[slot];
+          for (const part of panels) {
+            if ((!j || j === cars.length - 1) && finishes[part.id].transparent) {
+              if (!loose.includes(part)) throw Error(code + ' lost separate cab door glass');
+              continue;
+            }
+            const p = shell.body.find((p) => p.drive && p.vertices === part.vertices);
+            if (!p || loose.includes(part)) throw Error(code + ' lost or doubled a door panel');
+            moving.set(p, i + 1 + slot);
+          }
+        }
+        i += 1 + car.parts.length;
+        if (!groups || templates.has(shell.body)) continue;
+        templates.add(shell.body);
+        const packed = merge(shell.body);
+        for (const part of packed)
+          if (part.dynamic) {
+            const g = railGeometry(part);
+            buffers.add(g.attributes.position.data);
+            g.dispose();
+          }
+      }
+      if (templates.size && !buffers.size) throw Error(code + ' missing sliding doors');
+      for (const pose of [opened, closed, opened]) {
+        nodes.forEach((node, index) => node.matrix.fromArray(pose, 16 * index));
+        joined.update(nodes);
+        for (const [part, index] of moving) {
+          const range = part.drive.ranges.find((r) => r.source === part.vertices);
+          if (!range || !buffers.has(range.motion.data)) throw Error(code + ' missing door buffer');
+          const {
+            motion: { data },
+            offset,
+            source,
+          } = range;
+          const x = pose[index * 16 + 12],
+            y = pose[index * 16 + 13];
+          for (let v = 0; v < source.length; v += 8) {
+            if (
+              data.array[offset + v] !== Math.fround(source[v] + x) ||
+              data.array[offset + v + 1] !== Math.fround(source[v + 1] + y) ||
+              data.array[offset + v + 2] !== source[v + 2]
+            )
+              throw Error(code + ' door left its track');
+          }
+        }
+        for (const data of buffers) {
+          const [range] = data.updateRanges;
+          if (data.updateRanges.length !== 1 || range.start + range.count !== data.array.length)
+            throw Error(code + ' invalid door upload');
+          data.clearUpdateRanges();
+        }
+        joined.update(nodes);
+        for (const data of buffers) if (data.updateRanges.length) throw Error(code + ' idle door upload');
+      }
+      finishes.forEach((m) => m.dispose());
+    }
     const rides = models.map((m, index) => {
       let book = new Rides(models);
       book.unlimited = true;
@@ -619,6 +694,7 @@ export async function rideSpeeds(page, engine) {
           start += (1 + car.parts.length) * 16;
         }
       }
+      checkDoors(display, expected.code, count, open, rolled);
       core.showModel(-1);
       const after = core.pose(0);
       if (

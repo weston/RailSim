@@ -12,7 +12,7 @@ import { streaming } from './stream.js';
 import { strait } from './strait.js';
 import { trainworks } from './trainworks.js';
 import { seating } from './seating.js';
-import { chairs, coachBatches, fittingBatches } from './coach.js';
+import { chairs, coachBatches, fittingBatches, slidingDoors } from './coach.js';
 import { railGeometry } from './sculpt.js';
 import { passengers } from './travellers.js';
 import { loadFaces } from './portraits.js';
@@ -362,7 +362,11 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       manufacturing,
       scenicService ? serviceCopies : null,
     );
-    for (const [carIndex, car] of core.assemble(slot).entries()) {
+    const assembly = core.assemble(slot);
+    const { cars, update: updateDoors } = manufacturing
+      ? { cars: assembly }
+      : slidingDoors(assembly, materials);
+    for (const [carIndex, car] of cars.entries()) {
       const body = batches.piece(car.body, carIndex);
       group.add(body);
       coaches.push({
@@ -507,6 +511,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
           lights.visible = strength > 0.001;
           lights.userData.strength = strength;
         }
+        updateDoors?.(nodes);
         batches.update();
         signs?.();
         chairsLOD?.update(eye, frames[0], compact, latest);

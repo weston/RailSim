@@ -4,9 +4,9 @@ import * as T from 'three';
 // same sphere Three uses for visibility while building the mesh, before its
 // first frame. Reading the packed coordinates directly keeps a 160 m track
 // section from spending several milliseconds in per-vertex accessors.
-export function railGeometry({ vertices, indices }) {
+export function railGeometry({ vertices, indices, dynamic }) {
   const geometry = new T.BufferGeometry();
-  const data = new T.InterleavedBuffer(vertices, 8);
+  const data = dynamic ?? new T.InterleavedBuffer(vertices, 8);
   geometry.setAttribute('position', new T.InterleavedBufferAttribute(data, 3, 0));
   geometry.setAttribute('normal', new T.InterleavedBufferAttribute(data, 3, 3));
   geometry.setAttribute('uv', new T.InterleavedBufferAttribute(data, 2, 6));
@@ -34,7 +34,8 @@ export function railGeometry({ vertices, indices }) {
       dz = vertices[i + 2] - center.z;
     squared = Math.max(squared, dx * dx + dy * dy + dz * dz);
   }
-  geometry.boundingSphere = new T.Sphere(center, Math.sqrt(squared));
+  // A sliding leaf can move by 1.346 m along the car and .111 m out.
+  geometry.boundingSphere = new T.Sphere(center, Math.sqrt(squared) + (dynamic ? 1.36 : 0));
   return geometry;
 }
 
