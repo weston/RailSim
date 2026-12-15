@@ -19,11 +19,11 @@ export const west = {
     places:[[0,'town'],[10,'yahata'],[42,'river'],[55,'stadium'],[83,'highTown'],[93,'city']],
     sights:[[19,'coal',1],[35,'blastFurnace',-1],[48,'freighter',1],[74,'dome',-1],[85,'flyover']],
   },
-  37: { // Saga plain. Red lifting span, glasshouses and the high castle walls.
+  37: { // Chikugo. Lifting wheels and bridge, glasshouses and the high castle walls.
     focus:.54,
     bends:[[17,-8,5],[29,-5,-3],[36,4,0],[49,4,0],[61,6,5],[72,9,6],[82,-3,-7]],
-    places:[[0,'city'],[9,'highTown'],[16,'fields'],[29,'levee'],[36,'chikugo'],[49,'glassFarms'],[61,'kumamoto'],[91,'town']],
-    sights:[[13,'flyover'],[23,'windbreak',-1],[43,'liftBridge',-1],[55,'polyhouse',-1],[84,'musha',-1]],
+    places:[[0,'city'],[9,'highTown'],[16,'asakura'],[29,'levee'],[36,'chikugo'],[49,'glassFarms'],[61,'kumamoto'],[91,'town']],
+    sights:[[13,'flyover'],[23,'windbreak',-1],[23,'waterwheels',1],[43,'liftBridge',-1],[55,'polyhouse',-1],[84,'musha',-1]],
   },
   38: { // Shin-Yatsushiro, long alternating bores, then Sakurajima across the bay.
     focus:.95, bearing:-12, peak:'sakurajima', through:['connection',20,'relay'],

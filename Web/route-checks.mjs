@@ -12,6 +12,7 @@ import { clearance } from './route-clearance.mjs';
 import { compareShapes } from './route-shape-checks.mjs';
 import { checkReflection } from './route-reversal.mjs';
 import { terminalPlatform, throughPlatform } from './route-platform-checks.mjs';
+import { checkPlantings } from './route-hillside-checks.mjs';
 import { checkBranches } from './route-branch-checks.mjs';
 import { checkStations } from './route-station-checks.mjs';
 import { waterfront, checkDock, checkContainers } from './route-water-checks.mjs';
@@ -46,6 +47,7 @@ const local = wayside(woodland(null), undefined, models);
 checkStations();
 checkContainers();
 checkBranches();
+checkPlantings();
 const checkShape = compareShapes(core);
 const positions = new Set(),
   sequences = new Set();

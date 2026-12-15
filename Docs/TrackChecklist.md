@@ -78,7 +78,7 @@ The [five-train cab guide](https://github.com/weston/kaitrain2/blob/110ed664cfb8
 | [03 Tokyo → Chiba](Captures/Routes/03.webp) | [1.60 · 2](Captures/Track/Line-03.webp) | 5 / 7 | 63 / 84.5 | 64 / 12 | Follow the canal past cranes and container stacks. Look up for the blue train hanging below the guideway. |
 | [02 Tokyo → Omiya](Captures/Routes/02.webp) | [1.60 · 2](Captures/Track/Line-02.webp) | 8 / 9 | 65.5 / 78 | 62 / 21 | Leave the viaduct for the levee and red truss. Spot the preserved D51 and its tender by the workshops. |
 | [06 Chiba → Narita](Captures/Routes/06.webp) | [1.60 · 2](Captures/Track/Line-06.webp) | 8 / 8 | 60.75 / 94 | 57 / 5 | Curve past the ponds and watch a jet descend over the approach lights. The terminal follows the runway. |
-| [04 Tokyo → Kofu](Captures/Routes/04.webp) | [2.24 · 2](Captures/Track/Line-04.webp) | 24 / 21 | 59 / 80 | 58 / 20 | Climb through the wooded cutting. The tunnel mouth opens onto grape trellises and the brick winery above Katsunuma. |
+| [04 Tokyo → Kofu](Captures/Routes/04.webp) | [2.24 · 2](Captures/Track/Line-04.webp) | 24 / 21 | 59 / 80 | 58 / 20 | Climb through the wooded cutting. Emerge above grape trellises and a brick cellar. Watch for the old tunnel beside the path on the left. |
 | [07 Omiya → Takasaki](Captures/Routes/07.webp) | [2.24 · 2](Captures/Track/Line-07.webp) | 9 / 4 | 51 / 67 | 51 / 31 | Between the leek fields, find the brick arches of Fukaya and the loaded onion truck waiting at the crossing. |
 
 ## Tohoku and Hokkaido
@@ -109,9 +109,9 @@ The [five-train cab guide](https://github.com/weston/kaitrain2/blob/110ed664cfb8
 | [19 Nagano → Toyama](Captures/Routes/19.webp) | [2.88 · 2](Captures/Track/Line-19.webp) | 16 / 14 | 66 / 83 | 66 / 15 | Come out of the headland and line up with the red stays of the Kurobe crossing before the fields. |
 | [20 Toyama → Kanazawa](Captures/Routes/20.webp) | [1.60 · 2](Captures/Track/Line-20.webp) | 8 / 4 | 63 / 94 | 61 / 3 | Leave the tulips behind. The curve brings Kanazawa’s two timber drums, glass canopy and fountain into view. |
 | [21 Kanazawa → Tsuruga](Captures/Routes/21.webp) | [2.24 · 2](Captures/Track/Line-21.webp) | 14 / 11 | 40 / 59 | 43 / 40 | After the river watch for the long neck and two smaller dinosaurs, then the tunnel into the Tsuruga yard. |
-| [22 Tsuruga → Kyoto](Captures/Routes/22.webp) | [2.24 · 2](Captures/Track/Line-22.webp) | 13 / 14 | 42 / 58 | 43 / 36 | Emerge beside Lake Biwa. The gate at Shirahige and two rows of arrow-shaped fish traps sit to the left going south. |
+| [22 Tsuruga → Kyoto](Captures/Routes/22.webp) | [2.24 · 2](Captures/Track/Line-22.webp) | 13 / 14 | 42 / 58 | 43 / 36 | Emerge beside Lake Biwa. Find the gate between the fish traps on the left. Match it to the smaller gate and two lanterns on the right. |
 | [23 Kofu → Matsumoto](Captures/Routes/23.webp) | [2.24 · 2](Captures/Track/Line-23.webp) | 19 / 22 | 62 / 90 | 61 / 7 | Greenhouses give way to a gorge and tunnel. Follow Lake Suwa to the black keep beside the moat. |
-| [24 Matsumoto → Nagano](Captures/Routes/24.webp) | [1.60 · 1](Captures/Track/Line-24.webp) | 24 / 23 | 51 / 64.5 | 50 / 30 | Watch the local train reverse at Obasute, high above the line descending through the rice terraces. |
+| [24 Matsumoto → Nagano](Captures/Routes/24.webp) | [1.60 · 1](Captures/Track/Line-24.webp) | 24 / 23 | 51 / 64.5 | 50 / 30 | Watch the local train reverse at Obasute. On the other side, rice dries on poles above the flooded terraces. |
 | [25 Matsumoto → Nagoya](Captures/Routes/25.webp) | [2.88 · 2](Captures/Track/Line-25.webp) | 14 / 15 | 16 / 26 | 16 / 76 | Pass the dark timber shopfronts at Narai, duck into the mountain and run through the narrow Kiso valley. |
 
 ## The Tokaido and Kansai
@@ -143,7 +143,7 @@ The [five-train cab guide](https://github.com/weston/kaitrain2/blob/110ed664cfb8
 | [49 Hiroshima → Hakata](Captures/Routes/49.webp) | [2.88 · 2](Captures/Track/Line-49.webp) | 14 / 16 | 74 / 90 | 72 / 10 | After Tokuyama and Shin-Kanmon, a blue monorail crosses on top of its beams. Look for the white train approaching on the return. |
 | [35 Hiroshima → Kokura](Captures/Routes/35.webp) | [2.88 · 2](Captures/Track/Line-35.webp) | 16 / 22 | 12 / 27 | 12 / 68 | Look for the gate in the Miyajima shallows. The line swings through the works before the long descent under Kanmon. |
 | [36 Kokura → Hakata](Captures/Routes/36.webp) | [1.60 · 2](Captures/Track/Line-36.webp) | 15 / 18 | 24.5 / 40 | 21 / 48.5 | Follow the industrial sidings past the ladle cars. Count three white stoves beside the furnace, then look for the stadium dome. |
-| [37 Hakata → Kumamoto](Captures/Routes/37.webp) | [2.24 · 2](Captures/Track/Line-37.webp) | 6 / 7 | 31 / 57 | 31 / 43 | Round the levee towards the two towers of the Chikugo lift bridge. Greenhouses follow on the way into Kumamoto. |
+| [37 Hakata → Kumamoto](Captures/Routes/37.webp) | [2.24 · 2](Captures/Track/Line-37.webp) | 6 / 7 | 31 / 57 | 31 / 43 | Count three turning waterwheels before the levee. Find the two towers of the Chikugo lift bridge, then the greenhouses. |
 | [38 Kumamoto → Kagoshima](Captures/Routes/38.webp) | [2.24 · 2](Captures/Track/Line-38.webp) | 23 / 16 | 15 / 22 | 61 / 13 | Find the Relay Tsubame across the Shin-Yatsushiro platform and the turtle park opposite. Later, spot both wheelhouses on the ferry. |
 | [39 Hakata → Nagasaki](Captures/Routes/39.webp) | [2.24 · 2](Captures/Track/Line-39.webp) | 16 / 17 | 9 / 37 | 8 / 52 | Follow the balloon field along its temporary platform. The hot spring gate leads into the tunnel towards Omura Bay. |
 | [40 Kokura → Beppu](Captures/Routes/40.webp) | [2.24 · 2](Captures/Track/Line-40.webp) | 16 / 15 | 71 / 80 | 71 / 20 | After the fishing shore the line turns inland. Beyond the tunnel, steam rises over the bathhouses near Beppu. |

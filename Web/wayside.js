@@ -13,6 +13,7 @@ import { minato } from './wayside-yokohama.js';
 import { hanging } from './wayside-monorail.js';
 import { yard, crane, ship, gantry, towpath } from './wayside-port.js';
 import { vineyard, greenhouse, winery, rockNet } from './wayside-country.js';
+import { ohikage } from './wayside-ohikage.js';
 import { tancho, flight } from './wayside-cranes.js';
 import { seto, tama } from './wayside-bridges.js';
 import { islet, iwakuro, yoshima, nabeshima } from './wayside-shiwaku.js';
@@ -76,6 +77,7 @@ export const sights = {
   gantry,
   barge: (p, s, side) => ship(p.water(s, side * 22), false),
   rockNet,
+  ohikage,
   wineCellar: (p, s, side) => winery(p.at(s, side * 56, -7.25, side < 0 ? Math.PI : 0)),
   glasshouse: (p, s, side) => greenhouse(p.at(s, side * 62, -7.25, side < 0 ? Math.PI : 0)),
   islet,

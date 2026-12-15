@@ -62,6 +62,35 @@ void main(){
   #include <colorspace_fragment>
 }
 `;
+// Leave a glade for the old railway in Katsunuma and the shrine at
+// Biwa. A tree can be rooted in the next cell, so test in rail metres
+// before those cells are streamed. Use the nearest 8 m survey frame
+// as the local tangent. The openings include room for the crowns.
+const clearings = { ohikage: [50, 37], shirahige: [26, 36] };
+function clearing(road, shift, id) {
+  if (!shift.scenery) return;
+  for (const { kind, at, side } of shift.scenery.sights) {
+    const space = clearings[kind];
+    if (!space) continue;
+    const [length, depth] = space;
+    const site = (shift.reverse ? shift.km * 1000 - at : at) - id * 160;
+    if (site < -length || site > 160 + length) continue;
+    const sample = Math.max(0, Math.min(20, Math.round(site / 8)));
+    const i = 1 + 6 * sample;
+    const nx = road[i + 3],
+      ny = road[i + 4];
+    const bank = shift.reverse ? -side : side;
+    const pad = bank > 0 && shift.tracks === 2 ? 12 : 0;
+    return (x, y) => {
+      const dx = x - road[i],
+        dy = y - road[i + 1];
+      const along = dx * ny - dy * nx + sample * 8 - site;
+      const across = bank * (dx * nx + dy * ny) - pad;
+      return Math.abs(along) < length && across > 0 && across < depth;
+    };
+  }
+}
+
 export function woodland(atlas) {
   const uniforms = {
     uAtlas: { value: atlas },
@@ -88,14 +117,15 @@ export function woodland(atlas) {
     const random = () => ((a = (Math.imul(a, 1664525) + 1013904223) | 0) >>> 0) / 4294967296;
     const positions = [],
       values = [];
+    const reserved = clearing(group.userData.road, shift, id);
     function plant(x, y, z, species, height) {
+      // Consume the same draws even when a planting is skipped.
+      const width = scale[species] * height * (0.86 + 0.3 * random());
+      const tile = species * 4 + Math.floor(random() * 4);
+      const phase = random();
+      if (reserved?.(x, y)) return;
       positions.push(x, y, z);
-      values.push(
-        height,
-        scale[species] * height * (0.86 + 0.3 * random()),
-        species * 4 + Math.floor(random() * 4),
-        random(),
-      );
+      values.push(height, width, tile, phase);
     }
     for (const terrain of slopes) {
       const p = terrain.geometry.attributes.position;

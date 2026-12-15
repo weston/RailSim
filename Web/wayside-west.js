@@ -1,3 +1,4 @@
+import { asakura, waterwheels } from './wayside-asakura.js';
 import { gamesanPark } from './wayside-yatsushiro.js';
 import { house, houses } from './wayside-town.js';
 import { fukuyama, fukuyamaKeep, dryDock, greatGate, seaShrine, nunobiki, falls } from './wayside-sanyo.js';
@@ -39,6 +40,7 @@ function kanmon(p, id, sections) {
   }
 }
 export const westAreas = {
+  asakura,
   chikugo,
   fukuyama,
   yahata,
@@ -83,6 +85,7 @@ export const westAreas = {
   },
 };
 export const westSights = {
+  waterwheels,
   fukuyamaKeep,
   dryDock,
   greatGate,

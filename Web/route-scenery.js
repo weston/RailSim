@@ -48,7 +48,7 @@ export const journeys = {
     focus: .82,
     bends: [[17,9,15],[31,-12,24],[48,-9,22],[57,-15,8],[69,1,-16],[82,19,-21],[87,10,-8]],
     places: [[0,'city'],[10,'homes'],[19,'cut'],[35,'tunnel'],[55,'vineyard'],[85,'village'],[91,'town']],
-    sights: [[27,'rockNet',-1],[67.5,'wineCellar',-1],[61,'glasshouse',-1]],
+    sights: [[27,'rockNet',-1],[67.5,'wineCellar',-1],[61,'glasshouse',-1],[83,'ohikage',1]],
   },
   41: { // Kojima approach, double-deck Bisan crossing, Shikoku shore.
     focus: .52, deck:'seto',

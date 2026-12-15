@@ -137,6 +137,33 @@ function roads(f) {
   for (let x = -74; x < -34; x += 8) f.beam(x, branch(x), 5.29, x + 8, branch(x + 8), 5.29, 0.058, iron);
 }
 
+// At harvest the cut rice hangs over long poles to dry. Keep the
+// racks on the upper edge of the terraces, above the flooded plots.
+export function hasagake(p, s, side) {
+  const straw = [0xe7a635, 0xf6cf69, 0xd6922f, 0xe8ba4a];
+  for (let row = -2; row <= 2; row++) {
+    const f = p.at(s + row * 18.7, side * (row % 2 ? 12.63 : 10.38), -1.06, 0.063 * row);
+    f.box(0, 0, -1.58, 15.41, 3.76, 3.08, 0x77734c);
+    f.box(0, 0, -0.07, 15.67, 3.92, 0.25, 0x8a943c);
+    for (let k = -2; k <= 2; k++) {
+      const x = k * 3.27;
+      for (const d of [-1, 1]) f.beam(x, d * 1.16, 0, x, -d * 0.17, 2.38, 0.13, wood);
+    }
+    f.box(0, 0, 2.02, 14.41, 0.17, 0.15, wood);
+    for (let j = -9; j <= 9; j++) {
+      if (j === row * 2) continue;
+      const x = j * 0.69,
+        h = 0.73 + 0.19 * Math.sin(3 * j + row);
+      const tone = straw[(j + row + 12) % 4];
+      for (const d of [-1, 1]) {
+        f.beam(x, 0, 2.11, x, d * 0.61, h, 0.63, tone, 0.29);
+        f.beam(x, d * 0.14, 1.89, x, d * 0.21, 1.77, 0.66, 0x9b6c35, 0.37);
+      }
+      f.oval(x, 0, 2.13, 0.32, 0.29, 0.23, tone);
+    }
+  }
+}
+
 const red = 0xad3926;
 function local(f) {
   for (const d of [-1, 1]) {

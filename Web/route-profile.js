@@ -48,6 +48,7 @@ const lands = {
   miyajima: [coast, hill],
   kanmon: [hill],
   chikugo: [grass],
+  asakura: [grass],
   yahata: [yard],
   stadium: [coast, grass],
   kumamoto: [canal, grass],

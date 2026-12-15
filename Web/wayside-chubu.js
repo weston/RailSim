@@ -1,4 +1,5 @@
-import { switchback, overlook } from './wayside-obasute.js';
+import { shirahige } from './wayside-shirahige.js';
+import { switchback, overlook, hasagake } from './wayside-obasute.js';
 import { waterGate, eri } from './wayside-biwa.js';
 import { lit } from './wayside-light.js';
 import { grove, produce, barn } from './wayside-farms.js';
@@ -228,12 +229,14 @@ export const chubuSights = {
   longNeck,
   regatta,
   waterGate,
+  shirahige,
   eri,
   geyser,
   crowCastle,
   uzumi,
   paddyHut,
   switchback,
+  hasagake,
   rapids,
   granite,
   timberWalk,

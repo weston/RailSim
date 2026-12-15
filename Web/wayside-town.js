@@ -50,6 +50,7 @@ export function houses(p, side, sparse = false) {
     const count = sparse ? 5 : 11;
     for (let i = 0; i < count; i++) {
       const x = ((i + 0.5) * 160) / count;
+      if (sparse && side > 0 && p.near('ohikage', x, 53)) continue;
       const y = 17.2 + row * 19 + rand() * 1.6;
       const f = p.at(x, side * y, -1.08, side < 0 ? Math.PI : 0);
       house(f, rand, !row);

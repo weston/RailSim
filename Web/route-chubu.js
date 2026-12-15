@@ -34,7 +34,7 @@ export const chubu = {
     focus:.48,
     bends:[[16,-7,13],[27,-12,-14],[41,9,-12],[50,0,0],[61,0,0],[70,-11,7],[81,8,-8]],
     places:[[0,'town'],[10,'cut'],[18,'tunnel'],[27,'lakeside'],[71,'forest'],[81,'temple'],[92,'city']],
-    sights:[[32,'regatta',1],[39,'pineRock',1],[46,'eri',1],[52,'waterGate',1],[58,'eri',1],[64,'regatta',1],[85,'pagoda',1]],
+    sights:[[32,'regatta',1],[39,'pineRock',1],[46,'eri',1],[52,'waterGate',1],[52,'shirahige',-1],[58,'eri',1],[64,'regatta',1],[85,'pagoda',1]],
   },
   23: { // Yatsugatake foothills, Lake Suwa and the black keep at Matsumoto.
     focus:.115, bearing:127, peak:'yatsugatake',
@@ -46,7 +46,7 @@ export const chubu = {
     focus:.78, single:true,
     bends:[[18,9,17],[30,-12,24],[46,14,-6],[58,8,-23],[71,-9,-17],[86,-6,-3]],
     places:[[0,'town'],[11,'forest'],[26,'tunnel'],[36,'terraces'],[54,'overlook'],[73,'terraces'],[80,'fields'],[91,'town']],
-    sights:[[17,'shed'],[49,'paddyHut',-1],[64,'switchback',1],[73,'paddyHut',-1],[85,'windbreak',1]],
+    sights:[[17,'shed'],[49,'paddyHut',-1],[60,'hasagake',-1],[64,'switchback',1],[73,'paddyHut',-1],[85,'windbreak',1]],
   },
   25: { // The Shinano. Follow the Kiso through post towns and granite narrows.
     focus:.45,
