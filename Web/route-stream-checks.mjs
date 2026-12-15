@@ -7,7 +7,7 @@ import { routes } from './routes.js';
 import assert from 'node:assert/strict';
 
 const {
-  ROUTES = '0,1,3,4,12,17,23,24,33,41,48,49,50',
+  ROUTES = '0,1,3,4,5,12,17,23,24,33,41,48,49,50',
   ALL_ROUTES,
   ALL_SEAMS,
   TRAIN = firstTrain,
@@ -137,6 +137,7 @@ async function stream({ id, reverse, length, stop, train }) {
 // Count high-contrast pixel changes, allowing for edge antialiasing.
 async function sameView({ id, length, reverse, cut, view, train }) {
   const { core, scene, release } = window.benchmark;
+  let width;
   async function frame(s) {
     await window.loadRide({ id, reverse, progress: s / length, sky: 0, train, full: false });
     core.command('view', view);
@@ -153,6 +154,7 @@ async function sameView({ id, length, reverse, cut, view, train }) {
     const gl = window.benchmarkRenderer.getContext();
     const w = gl.drawingBufferWidth,
       h = gl.drawingBufferHeight;
+    width = w;
     const pixels = new Uint8Array(w * h * 4);
     gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
     release();
@@ -160,15 +162,40 @@ async function sameView({ id, length, reverse, cut, view, train }) {
   }
   const a = await frame(cut - 0.0002),
     b = await frame(cut + 0.0002);
-  let changes = 0,
-    total = 0;
-  for (let i = 0; i < a.length; i += 4) {
-    total += a[i + 1];
-    if (Math.max(Math.abs(a[i] - b[i]), Math.abs(a[i + 1] - b[i + 1]), Math.abs(a[i + 2] - b[i + 2])) > 32)
-      changes++;
+  // A whole sign can flash without changing even 0.1% of the frame.
+  // Slide a 12 px square over the difference mask to catch dense patches.
+  // Keep just the last twelve rows and each column's running count.
+  const size = 12;
+  const rows = new Uint8Array(width * size);
+  const columns = new Uint8Array(width);
+  let total = 0,
+    changes = 0,
+    patch = 0,
+    spot = 0;
+  for (let i = 0, r = 0; i < a.length; r = (r + width) % rows.length) {
+    let area = 0;
+    for (let x = 0; x < width; x++, i += 4) {
+      total += a[i + 1];
+      const changed = Number(
+        Math.max(Math.abs(a[i] - b[i]), Math.abs(a[i + 1] - b[i + 1]), Math.abs(a[i + 2] - b[i + 2])) > 32,
+      );
+      changes += changed;
+      columns[x] += changed - rows[r + x];
+      rows[r + x] = changed;
+      area += columns[x] - (x >= size ? columns[x - size] : 0);
+      if (area > patch) {
+        patch = area;
+        spot = i / 4;
+      }
+    }
   }
   if (total === 0) throw Error('Blank framebuffer');
-  return (4 * changes) / a.length;
+  return {
+    diff: (4 * changes) / a.length,
+    patch,
+    x: Math.max(0, (spot % width) - size + 1),
+    y: Math.floor((a.length / 4 - 1 - spot) / width),
+  };
 }
 
 await withGame(
@@ -197,18 +224,20 @@ await withGame(
       const length = lengthOf(id);
       for (const reverse of [false, true]) {
         await session(id, reverse);
+        // Cover the open line and the first distant views of a station.
         const cuts = ALL_SEAMS
           ? Array.from({ length: length / 160 - 1 }, (_, i) => (i + 1) * 160)
-          : [160 * Math.round((length * 0.5) / 160)];
+          : new Set([160 * Math.round(length / 320), length - 640, length - 480]);
         for (const cut of cuts) {
           for (const view of [1, 3]) {
-            const diff = await page.evaluate(sameView, { id, length, reverse, cut, view, train: TRAIN });
-            pairs.push({ id, reverse, cut, view, diff });
+            const change = await page.evaluate(sameView, { id, length, reverse, cut, view, train: TRAIN });
+            pairs.push({ id, reverse, cut, view, ...change });
             check();
           }
         }
       }
-      const worst = pairs.filter((x) => x.id === id).sort((a, b) => b.diff - a.diff)[0];
+      const line = pairs.filter((x) => x.id === id);
+      const worst = line.sort((a, b) => b.diff - a.diff)[0];
       console.log(
         id,
         'largest change',
@@ -216,12 +245,19 @@ await withGame(
         worst.reverse ? 'back' : 'out',
         worst.cut,
         worst.view,
+        'densest patch',
+        Math.max(...line.map((p) => p.patch)),
       );
     }
     pairs.sort((a, b) => b.diff - a.diff);
     console.log(browser, TRAIN, totals, levels, pairs.length, 'matched views', pairs.slice(0, 4));
     for (const pair of pairs) if (pair.diff >= 0.01) console.log('check', JSON.stringify(pair));
     assert.ok(pairs[0].diff < 0.01, 'visible jump ' + JSON.stringify(pairs[0]));
+    pairs.sort((a, b) => b.patch - a.patch);
+    console.log('Densest 12 px squares', pairs.slice(0, 4));
+    const limit = 12 * 12 * 0.75;
+    for (const pair of pairs) if (pair.patch >= limit) console.log('patch', JSON.stringify(pair));
+    assert.ok(pairs[0].patch < limit, 'local flash ' + JSON.stringify(pairs[0]));
   },
   true,
   true,

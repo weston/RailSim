@@ -95,7 +95,7 @@ export function strait(core, root, model, base, scene, sun, canopy, renderer, ca
     cam.far = active ? 6150 : 1650;
     // The Outside view looks back from 22–25 m. Give the depth buffer
     // more precision for thin window frames and distant bridge stays.
-    // Keep the original near plane for the cab and full survey.
+    // frameView fits the short-ride cab after it knows the screen insets.
     cam.near = s.shift?.scenery && s.view === 3 ? 0.35 : 0.035;
     if (active && s.view === 6) cam.near = T.MathUtils.clamp(wide * 0.0025, 0.07, 1.53);
     if (!active) return 0;

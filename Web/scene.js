@@ -54,6 +54,14 @@ export function frameView(camera, latest, fov, width, height, left, bottom) {
       max = T.MathUtils.clamp((0.255 * height) / width, 0.52, 0.65);
     }
     halfHeight = Math.min(max, Math.max(min, halfHeight));
+    if (latest.shift.scenery) {
+      // Give distant station signs, glass and roof edges more depth precision.
+      // Keep even the far corner of the near plane inside the cab's 15 cm
+      // clear radius, including an off-centre view above the controls.
+      const x = (halfHeight * (width + left)) / height,
+        y = (halfHeight * (height + bottom)) / height;
+      camera.near = Math.max(0.035, 0.15 / Math.hypot(x, y, 1));
+    }
   }
   camera.fov = (360 * Math.atan(halfHeight)) / Math.PI;
   camera.updateProjectionMatrix();

@@ -30,9 +30,9 @@ export async function lensTest(browser, url, engine) {
       const update = prototype.updateProjectionMatrix;
       prototype.updateProjectionMatrix = function (...args) {
         update.apply(this, args);
-        // Short rides give Outside more depth precision. Read each
-        // camera's projection, including the near plane, on every zoom.
-        if (this.far === 1650 && (this.near === 0.035 || this.near === 0.35)) {
+        // Short rides fit the cab's near plane to the viewport. Read
+        // the projection, including depth, on every zoom.
+        if (this.far === 1650 && ((this.near >= 0.035 && this.near <= 0.15) || this.near === 0.35)) {
           window.railLens = [
             this.projectionMatrix.elements[0],
             ...this.position.toArray(),
@@ -97,7 +97,7 @@ export async function lensTest(browser, url, engine) {
         );
     };
     const driver = await sample();
-    assert.equal(driver.at(-1), 0.035);
+    assert.ok(driver.at(-1) > 0.07 && driver.at(-1) < 0.15, 'cab depth ' + driver.at(-1));
     await wheel(-185);
     await pinch(50, 100);
     check(driver, await sample(), 1);
