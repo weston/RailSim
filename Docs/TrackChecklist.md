@@ -22,6 +22,61 @@ The first 500 comparisons show [main at 0908fc7](https://github.com/weston/kaitr
 
 </details>
 
+### More from the cab
+
+Together the five sets cover **all 51 routes**. The four sets below add **40 matched views** to the 740 in the ride comparisons. For these questions, lengths can differ. The E233 has travelled the same distance in metres on each side. Try the two trains from Takamatsu at 1,008 metres. Which one has left the wires behind?
+
+| Set | Five more questions | Same positions on main |
+| --- | --- | --- |
+| 1 | [Train spotting](Captures/Track/WhichLineSpotting-After.webp) | [Main](Captures/Track/WhichLineSpotting-Before.webp) |
+| 2 | [Across the water](Captures/Track/WhichLineWater-After.webp) | [Main](Captures/Track/WhichLineWater-Before.webp) |
+| 3 | [Off to the country](Captures/Track/WhichLineHarvest-After.webp) | [Main](Captures/Track/WhichLineHarvest-Before.webp) |
+| 4 | [From the window](Captures/Track/WhichLineTowers-After.webp) | [Main](Captures/Track/WhichLineTowers-Before.webp) |
+
+<details>
+<summary>Train spotting · answers</summary>
+
+1. [**Right**](Captures/Track/Line-31.webp) The airport branch climbs above two local trains at Hineno. The other cab faces Tonami’s flower tower.
+2. [**Left**](Captures/Track/Line-06.webp) The jet lines up with the runway lights. The hillside platform and drying racks are at Obasute.
+3. [**Left**](Captures/Track/Line-10.webp) The red and white Komachi passes under autumn trees. The blue conduits are inside the Seikan tunnel.
+4. [**Right**](Captures/Track/Line-00.webp) Look for Toji’s pagoda and the row of dark tiled roofs. Buses run below the monorail in Kokura.
+5. [**Right**](Captures/Track/Line-37.webp) The red lift bridge spans the Chikugo. The other train passes Fukuyama Castle.
+
+</details>
+
+<details>
+<summary>Across the water · answers</summary>
+
+1. [**Left**](Captures/Track/Line-22.webp) The red gate stands out in the water. A dinosaur stands beside the other line at Fukui.
+2. [**Right**](Captures/Track/Line-50.webp) The brown reeds poke through snow. The other train meets a local on the Tama.
+3. [**Left**](Captures/Track/Line-43.webp) The woven footbridge spans the gorge. The coastal train passes the paper mill.
+4. [**Right**](Captures/Track/Line-05.webp) The red girders run along the sea at Nebukawa. Sprinklers arc over the other line at Sekigahara.
+5. [**Left**](Captures/Track/Line-38.webp) The ferry has open water behind it. The plumes over the rooftops belong to Beppu.
+
+</details>
+
+<details>
+<summary>Off to the country · answers</summary>
+
+1. [**Right**](Captures/Track/Line-16.webp) The two towers rise behind the shed at Tomamu. The other pair are farm silos.
+2. [**Left**](Captures/Track/Line-11.webp) The posts at Sannai stand behind apple trees. The other train is approaching Morioka.
+3. [**Right**](Captures/Track/Line-39.webp) The balloons are on the Saga plain. The other train has just left Sapporo.
+4. [**Right**](Captures/Track/Line-23.webp) Matsumoto’s dark keep rises above the orchard. The building with a chimney is the cellar near Kofu.
+5. [**Left**](Captures/Track/Line-45.webp) Follow the sand dunes. The train from Kyoto passes the pink shelters at Koi-Yamagata.
+
+</details>
+
+<details>
+<summary>From the window · answers</summary>
+
+1. [**Right**](Captures/Track/Line-32.webp) Look for container cranes across the basin. On the other line the ladle cars run past a furnace.
+2. [**Left**](Captures/Track/Line-15.webp) Follow the wind turbines along the coast. The other train has just come out of a tunnel by the steelworks.
+3. [**Right**](Captures/Track/Line-18.webp) Autumn larches line the approach to the pass. The other train passes the brick station at Fukaya.
+4. [**Left**](Captures/Track/Line-17.webp) Two ropeway cabins cross overhead. The other line dives back through a headland.
+5. [**Left**](Captures/Track/Line-25.webp) The dark shopfronts are at Narai. The other line passes Miyajima’s gate.
+
+</details>
+
 ## Reading the sheets
 
 The [cab guide](TrackSightlines.csv) lists 918 trips on nine trains. Choose E233 for the ten-car Shonan or Chuo for the 12-car Chuo Rapid. Try the GSE, VSE or LSE to see over the front lounge. The E5, H5, N700S and Kamome have longer short rides on many lines. Pick a train and direction, then look for the landmark near the listed percentage of the ride. The desktop and phone columns give the stretch where consecutive samples showed it. Each sample is 20 metres from the next. The guide checks up to 80 metres on either side of the listed point. In 1,466 of the 1,836 measurements the subject was visible at every sample across the full 160 metres. The shortest stretch was 80 metres.
@@ -55,6 +110,17 @@ The D51 adds **48 pairs**, bringing the total to **644 comparisons with main**. 
 | Matsumoto → Nagano | A blue and white local waits on the hillside. On the return, bundles of rice hang over the terraces. | [Driver](Captures/Track/Obasute-Driver.webp) · [Outside](Captures/Track/Obasute-Outside.webp) |
 | Hakata → Kumamoto | Count the three wheels that lift water into the fields, then find the red towers of the Chikugo lift bridge. | [Driver](Captures/Track/Asakura-Driver.webp) · [Outside](Captures/Track/Asakura-Outside.webp) |
 
+### From the park to the packing shed
+
+The [extra scenery](TrackScenery.md#from-the-park-to-the-packing-shed) adds **96 pairs** on the same four short tickets in two cabs, for **740 comparisons against main**. Both [main at b2b5648](https://github.com/weston/kaitrain2/commit/b2b5648e48160cc984bff649729547b6c89e8235) and [scenery at a12e238](https://github.com/weston/kaitrain2/commit/a12e238dca51c70666d8e7a2c1b4b8492a81ebb9) have all 58 trains. Each sheet follows three moments out and three more coming back. Look at the front window and then the side window.
+
+| Round trip | What to look for | D51 | E233 |
+| --- | --- | --- | --- |
+| Morioka → Aomori | The tunnel opens on six chestnut posts above the orchards. On the other side, look for a pickup and crates under the sorting shed. | [Driver](Captures/Track/Sannai-Driver.webp) · [Outside](Captures/Track/Sannai-Outside.webp) | [Driver](Captures/Track/Orchard-Driver.webp) · [Outside](Captures/Track/Orchard-Outside.webp) |
+| Toyama → Kanazawa | Look up just before the river for the three flowers. The staircase fills the window on the way past the park. | [Driver](Captures/Track/Tonami-Driver.webp) · [Outside](Captures/Track/Tonami-Outside.webp) | [Driver](Captures/Track/Tulips-Driver.webp) · [Outside](Captures/Track/Tulips-Outside.webp) |
+| Shizuoka → Nagoya | Look across the water for the two bows of the sightseeing boat opposite the red gate at Bentenjima. | [Driver](Captures/Track/Hibiscus-Driver.webp) · [Outside](Captures/Track/Hibiscus-Outside.webp) | [Driver](Captures/Track/Inlet-Driver.webp) · [Outside](Captures/Track/Inlet-Outside.webp) |
+| Osaka → Wakayama | Beyond the blue bridge, a little red engine hauls orange crates up a single inclined rail. | [Driver](Captures/Track/Monorack-Driver.webp) · [Outside](Captures/Track/Monorack-Outside.webp) | [Driver](Captures/Track/Citrus-Driver.webp) · [Outside](Captures/Track/Citrus-Outside.webp) |
+
 ### Comparing revisions
 
 **Six close looks** compare scenery revisions separately.
@@ -72,7 +138,7 @@ The [five-train cab guide](https://github.com/weston/kaitrain2/blob/110ed664cfb8
 - The regional sheets contain **204 matched pairs** from the running game. Each pair uses the same short E233 ticket, camera, direction, progress, daytime sky and hidden HUD. The desktop Driver and Outside views both go out. Outside looks back. The phone views go out and back in portrait WebKit at 390 × 844.
 - The 51 individual journeys reuse each regional Driver and Outside pair and add **204 more pairs** at other points along the line.
 - The last two numeric columns give percentages from the **boarding station**. A return view at 10 means 10% of the way back. The camera often sees the same place before reaching it in either direction. The [visibility test](../Web/route-sight-checks.mjs) checks the [phone positions](../Web/route-sights.mjs) in all four layouts.
-- The first two numeric columns describe the outbound E233. The number of tracks counts the open running lines. The two grades give the steepest planned climb and descent in metres per kilometre. The diagrams sample the built track every eight metres. Their right panel shows where the other tracks move closer or farther away. Other trains can have different distances and approaches.
+- The first two numeric columns describe the outbound E233. The number of tracks counts the open running lines. The two grades give the steepest planned climb and descent in metres per kilometre. The diagrams sample the [58-train build](https://github.com/weston/kaitrain2/commit/a12e238dca51c70666d8e7a2c1b4b8492a81ebb9) every eight metres. Their right panel shows where the other tracks move closer or farther away. Other trains can have different distances and approaches.
 - Another **42 pairs** cover six crossings and fifteen night rides. In these sheets Outside shows the return. The five-ride samplers reuse frames from the regional galleries.
 - Look [past the E5 window pillars](Captures/Track/E5-Windscreen.webp) in **three pairs**. Spot the truck in the apple orchard outside Aomori, the first suspension tower above Maiko and the waterfall at Ikura. These are the points used in the cab guide.
 - The [longer E5 tickets from Driver](Captures/Track/E5-Driver.webp) and [Outside](Captures/Track/E5-Outside.webp) add **20 more pairs**. Look for the airport train on the rising branch at Hineno, and try both directions along Yokohama’s waterfront. These are still short rides. The game selects a longer stretch of track for this train.
@@ -104,7 +170,7 @@ The [five-train cab guide](https://github.com/weston/kaitrain2/blob/110ed664cfb8
 | [08 Omiya → Sendai](Captures/Routes/08.webp) | [2.88 · 2](Captures/Track/Line-08.webp) | 16 / 11 | 25 / 44 | 25 / 54 | Count both red silo caps on the dairy curve. A cow lifts her head by the calf before the line dips towards the peach rows. |
 | [09 Sendai → Morioka](Captures/Routes/09.webp) | [2.88 · 2](Captures/Track/Line-09.webp) | 7 / 3 | 53 / 62 | 53 / 38 | Beyond the carp streamers, follow the avenue of cherry trees to the riverside festival. Try the lanterns at night. |
 | [10 Morioka → Akita](Captures/Routes/10.webp) | [2.24 · 1](Captures/Track/Line-10.webp) | 22 / 19 | 55.3 / 64.5 | 55 / 34 | The line splits under a snow shed. Pass the red and white Komachi waiting among the maples at Shidonai. Look for the stone gate under the cedars, then the road arch behind the Komachi on the return. |
-| [11 Morioka → Aomori](Captures/Routes/11.webp) | [2.88 · 2](Captures/Track/Line-11.webp) | 18 / 16 | 78 / 87 | 76 / 14 | After the two tunnels, look for picking ladders, wooden apple boxes and a white farm truck below Hakkoda. |
+| [11 Morioka → Aomori](Captures/Routes/11.webp) | [2.88 · 2](Captures/Track/Line-11.webp) | 18 / 16 | 78 / 87 | 76 / 14 | The last tunnel opens on [six chestnut posts](Captures/Track/Sannai-Driver.webp). Look across the line for the white pickup, picking ladders and stacks of apple boxes. |
 | [12 Aomori → Hakodate](Captures/Routes/12.webp) | [2.24 · 2](Captures/Track/Line-12.webp) | 21 / 21 | 28 / 32 | 28 / 28 | Count three rails on one track. Descend from the coastal turbines into Seikan, then climb back towards the fishing shore. |
 | [13 Hakodate → Sapporo](Captures/Routes/13.webp) | [2.88 · 2](Captures/Track/Line-13.webp) | 13 / 11 | 58.9 / 80 | 58 / 20.75 | Wind past the Onuma islets. From Hakodate the portal frames the Muroran furnaces. On the return look for the white bridge beside the blue crane. |
 | [14 Sapporo → Asahikawa](Captures/Routes/14.webp) | [2.24 · 2](Captures/Track/Line-14.webp) | 10 / 7 | 85.5 / 95 | 84 / 2 | Pass the tractor and yellow fields. Round the reflecting pool towards the flower bears. On the way out of Asahikawa one bear holds up a paw. |
@@ -121,7 +187,7 @@ The [five-train cab guide](https://github.com/weston/kaitrain2/blob/110ed664cfb8
 | [17 Takasaki → Niigata](Captures/Routes/17.webp) | [2.88 · 2](Captures/Track/Line-17.webp) | 23 / 17 | 40 / 58 | 39 / 45 | Climb from the cutting into the tunnel. Watch two Yuzawa ropeway cabins pass over the tracks before the snow fences. |
 | [18 Takasaki → Nagano](Captures/Routes/18.webp) | [2.24 · 2](Captures/Track/Line-18.webp) | 25 / 17 | 14 / 36 | 14 / 62 | Follow the old Usui alignment past brick arches, then climb away through the tunnel and larches. |
 | [19 Nagano → Toyama](Captures/Routes/19.webp) | [2.88 · 2](Captures/Track/Line-19.webp) | 16 / 14 | 66 / 83 | 66 / 15 | Come out of the headland and line up with the red stays of the Kurobe crossing before the fields. |
-| [20 Toyama → Kanazawa](Captures/Routes/20.webp) | [1.60 · 2](Captures/Track/Line-20.webp) | 8 / 4 | 63 / 94 | 61 / 3 | Leave the tulips behind. The curve brings Kanazawa’s two timber drums, glass canopy and fountain into view. |
+| [20 Toyama → Kanazawa](Captures/Routes/20.webp) | [1.60 · 2](Captures/Track/Line-20.webp) | 8 / 4 | 63 / 94 | 61 / 3 | Cross the river towards [three flowers on a tower](Captures/Track/Tonami-Driver.webp). Follow the striped fields to Kanazawa’s drum gate, glass canopy and fountain. |
 | [21 Kanazawa → Tsuruga](Captures/Routes/21.webp) | [2.24 · 2](Captures/Track/Line-21.webp) | 14 / 11 | 40 / 59 | 43 / 40 | After the river watch for the long neck and two smaller dinosaurs, then the tunnel into the Tsuruga yard. |
 | [22 Tsuruga → Kyoto](Captures/Routes/22.webp) | [2.24 · 2](Captures/Track/Line-22.webp) | 13 / 14 | 42 / 58 | 43 / 36 | Emerge beside Lake Biwa. Find the gate between the fish traps on the left. Match it to the smaller gate and two lanterns on the right. |
 | [23 Kofu → Matsumoto](Captures/Routes/23.webp) | [2.24 · 2](Captures/Track/Line-23.webp) | 19 / 22 | 62 / 90 | 61 / 7 | Greenhouses give way to a gorge and tunnel. Follow Lake Suwa to the black keep beside the moat. |
@@ -137,12 +203,12 @@ The [five-train cab guide](https://github.com/weston/kaitrain2/blob/110ed664cfb8
 | [00 Tokyo → Osaka](Captures/Routes/00.webp) | [2.88 · 2](Captures/Track/Line-00.webp) | 14 / 8 | 65.3 / 90 | 72 / 5 | Pass tea fields and freight sidings. Pick out the white shaft of Kyoto Tower before the dark roofs of Toji on the opposite side. |
 | [47 Tokyo → Nagoya](Captures/Routes/47.webp) | [2.88 · 2](Captures/Track/Line-47.webp) | 13 / 10 | 59.5 / 60 | 35 / 45 | See the yellow inspection train by the transfer gantry at Hamamatsu. Overtake the orange-striped local at Lake Hamana and meet a 700 Series before Nagoya. |
 | [05 Yokohama → Shizuoka](Captures/Routes/05.webp) | [2.24 · 2](Captures/Track/Line-05.webp) | 15 / 14 | 41 / 58 | 41 / 42 | The track swings out along the cliffs onto the red Nebukawa bridge, then ducks under the hill towards fishing boats and tea. |
-| [26 Shizuoka → Nagoya](Captures/Routes/26.webp) | [2.88 · 2](Captures/Track/Line-26.webp) | 6 / 8 | 40 / 53 | 40 / 39 | At Bentenjima, pick out the gate against the road bridge. Water and fishing boats give way to the car terminal. |
+| [26 Shizuoka → Nagoya](Captures/Routes/26.webp) | [2.88 · 2](Captures/Track/Line-26.webp) | 6 / 8 | 40 / 53 | 40 / 39 | Beyond the tea rows, a [two-deck boat](Captures/Track/Inlet-Driver.webp) crosses opposite Bentenjima’s gate. The next ship towers over the cars at the terminal. |
 | [27 Nagoya → Kyoto](Captures/Routes/27.webp) | [2.24 · 2](Captures/Track/Line-27.webp) | 17 / 17 | 36 / 47 | 34 / 56 | Between the sheltered fields and the tunnel, look across the snow fences for the track sprays at Sekigahara. |
 | [28 Kyoto → Osaka](Captures/Routes/28.webp) | [1.60 · 4](Captures/Track/Line-28.webp) | 9 / 11 | 32 / 47 | 30 / 35 | Watch two extra tracks open up and curve past the barrel stacks and copper gate at Yamazaki. Meet a freight train by the Yodo. |
 | [29 Osaka → Nara](Captures/Routes/29.webp) | [1.60 · 2](Captures/Track/Line-29.webp) | 13 / 9 | 74 / 86 | 74 / 23 | Leave the Osaka loop for the river narrows. A stag looks up as the last curve reaches the deer park. |
 | [30 Kyoto → Nara](Captures/Routes/30.webp) | [1.60 · 2](Captures/Track/Line-30.webp) | 16 / 12 | 25 / 32 | 24 / 68 | Find the tunnel of gates at Inari, the tea rows at Uji and the stone gate at the Kuze pedestrian crossing. |
-| [31 Osaka → Wakayama](Captures/Routes/31.webp) | [1.60 · 2](Captures/Track/Line-31.webp) | 20 / 19 | 27.5 / 36 | 24 / 56 | At Hineno the airport express climbs away on the right. Look left for two locals in the depot. Beyond the hills a truck loaded with oranges waits at the crossing. |
+| [31 Osaka → Wakayama](Captures/Routes/31.webp) | [1.60 · 2](Captures/Track/Line-31.webp) | 20 / 19 | 27.5 / 36 | 24 / 56 | At Hineno the airport express climbs away on the right. Beyond the orange truck at the crossing, watch the [little engine haul fruit uphill](Captures/Track/Monorack-Outside.webp) past the blue bridge. |
 | [32 Osaka → Kobe](Captures/Routes/32.webp) | [1.60 · 2](Captures/Track/Line-32.webp) | 12 / 14 | 41 / 81.5 | 38 / 16 | Turn from the freight yard towards the red lattice tower and white sails at Kobe. Look for the lights on the quay. |
 
 ## The Sanyo coast and Kyushu

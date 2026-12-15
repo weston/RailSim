@@ -202,11 +202,58 @@ const steam = [
     [37, 38, 54, 'The river crossing', [54, 38, 'Steel towers across the fields']],
   ], 'Asakura'),
 ];
+
+// Follow the same four short tickets beside the boiler and from the E233.
+// The percentages in each return tuple are still measured from end A.
+const fields = [
+  ...roundTrip('D51', 2880, 'Over the hills to Aomori', [
+    [11, 34, 34, 'Timber in the pass', [44, 40, 'The harbour market']],
+    [11, 73, 74, 'Out of the second tunnel', [78, 74, 'Between the apple trees']],
+    [11, 77, 81, 'The six posts of Sannai', [82, 79, 'Crates at the packing shed']],
+  ], 'Sannai'),
+  ...roundTrip('D51', 1600, 'Across the Tonami Plain', [
+    [20, 29, 37, 'Above the river', [34, 30, 'The river on the way back']],
+    [20, 35, 46, 'The first rows of flowers', [49, 41, 'Between bands of tulips']],
+    [20, 42, 52, 'By the park footbridge', [85, 70, 'The gates at Kanazawa']],
+  ], 'Tonami'),
+  ...roundTrip('D51', 2880, 'Across Lake Hamana', [
+    [26, 37, 41, 'Where the farmland ends', [38, 36, 'The rafts by the shore']],
+    [26, 43, 54, 'The gate at Bentenjima', [49, 43, 'Hibiscus crosses the bay']],
+    [26, 51, 56, 'Beyond the road bridge', [58, 51, 'The first fishing stakes']],
+  ], 'Hibiscus'),
+  ...roundTrip('D51', 1600, 'From Hineno into the orchards', [
+    [31, 31, 39, 'Local trains at the depot', [38.5, 31, 'The airport line at Hineno']],
+    [31, 61, 69, 'Between the blue girders', [63, 63, 'The truss below the hill']],
+    [31, 77.5, 87, 'Crates above the trees', [76, 72, 'Past the terraces']],
+  ], 'Monorack'),
+  ...roundTrip('E233', 2880, 'Both sides of the orchard', [
+    [11, 72, 77, 'Beyond the portal', [74, 72, 'The return to the portal']],
+    [11, 74, 82, 'Posts and thatched roofs', [80, 75, 'Across the Jomon clearing']],
+    [11, 79, 83, 'The harvest pickup', [82, 78, 'Two rows of harvest boxes']],
+  ], 'Orchard'),
+  ...roundTrip('E233', 1600, 'From Toyama to the drum gate', [
+    [20, 28, 46, 'At the edge of the park', [34, 28, 'Across the river to Toyama']],
+    [20, 39, 57, 'The turn through the fields', [54, 41, 'The steps above the tulips']],
+    [20, 65, 90, 'Arriving at the drum gate', [94, 70, 'By the glass canopy']],
+  ], 'Tulips'),
+  ...roundTrip('E233', 2880, 'Two sides of the lake', [
+    [26, 16, 21, 'The long rows of tea', [50, 43, 'Two decks on the lake']],
+    [26, 43, 54, 'The boat and the gate', [53, 46, 'The red gate at Bentenjima']],
+    [26, 71, 84, 'Alongside the car carrier', [82, 64, 'Leaving the car terminal']],
+  ], 'Inlet'),
+  ...roundTrip('E233', 1600, 'Through the Izumi hills', [
+    [31, 24, 36, 'The branch to the airport', [39, 35, 'Beside the local trains']],
+    [31, 63, 73, 'Across the river', [73, 63, 'Down to the blue bridge']],
+    [31, 77.5, 87, 'Along the orange groves', [86, 72, 'Crates above the embankment']],
+  ], 'Citrus'),
+];
+
 let sheets = chuoOnly ? chuo : standard;
 if (process.env.FLEET === '1') sheets = [...chuo, ...sleeper];
 if (process.env.OBSERVATION === '1') sheets = raised;
 if (process.env.OBSERVATION === 'LSE') sheets = [...akita, ...approaches];
 if (process.env.STEAM === '1') sheets = steam;
+if (process.env.FIELDS === '1') sheets = fields;
 const file = (sheet, side, index) => FRAMES + '/' + sheet.name + '-' + index + '-' + side + '.jpg';
 await matchedRides(
   sheets.flatMap((sheet) =>
@@ -256,6 +303,7 @@ try {
       cards,
       train: sheet.train === 'Chuo' ? 'E233-0 Chuo Rapid' : sheet.train ?? 'E233',
       title: sheet.title,
+      wideCab: sheets === fields && sheet.train === 'E233',
       view: sheet.view,
       light: sheet.sky === 2 ? 'Night' : 'Day',
     });

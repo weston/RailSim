@@ -34,7 +34,7 @@ export async function matchedRides(tickets) {
 
 // Run in the browser. Both the paused views and the moving sequences
 // use the same crop of each train’s windscreen.
-export async function comparisonSheet({ cards, title, view, light, train }) {
+export async function comparisonSheet({ cards, title, view, light, train, wideCab }) {
   const c = document.createElement('canvas');
   const cab = view === 1;
   // The three raised cabs have a wider view over the front lounge.
@@ -47,7 +47,9 @@ export async function comparisonSheet({ cards, title, view, light, train }) {
     LSE: [120, 65, 1040],
     D51: [0, 86, 812],
   };
-  const [left, top, width] = windows[train] ?? [392, 100, 880];
+  // These E233 tickets use both the side window and the windscreen.
+  // The lower edge remains above the destination display.
+  const [left, top, width] = wideCab ? [28, 8, 1224] : windows[train] ?? [392, 100, 880];
   const w = cab ? 880 : 800,
     // The steam cab looks down through an open side window as well.
     h = cab ? (train === 'D51' ? 424 : 316) : 450,

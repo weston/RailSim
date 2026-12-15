@@ -202,6 +202,17 @@ From the steam cab, the boiler fills much of the right side of the windscreen. T
 
 The pictures above are references. All four models use the game’s own shared shapes, colours and lighting. The wheels rotate from elapsed game time about three fixed axles. A [placement check](../Web/route-hillside-checks.mjs) tests their speeds and keeps tree trunks clear of both the shrine and the old rails, even when a tree belongs to the next streamed section.
 
+## From the park to the packing shed
+
+Four more routes use both sides of the train. On a return ticket, try the other window. The positions below are measured from the first station on each line, even when travelling back. These are condensed scenes. The models are original instanced geometry, with no photographs or third-party meshes in the build.
+
+- **Morioka to Aomori.** At the second tunnel exit, the railway bends towards six chestnut posts in a clearing. The top of the structure stays open so the sky shows between the crosspieces. Its two rows follow the [centre’s 4.2 m spacing](https://sannaimaruyama.pref.aomori.jp/wp-content/uploads/2026/06/704368d89947ae0bcef3cc7e4c561010.pdf#page=30). The [Sannai-Maruyama photo archive](https://sannaimaruyama.pref.aomori.jp/materials/photo/remains/) shows the reconstruction and the neighbouring raised buildings. Here they share a view with the apple orchards at 78%. Look across the track for the loading bay, then back for a pickup, sorting shade and boxes in the near row.
+- **Toyama to Kanazawa.** Follow the curve above the river. Look up early to see all three flowers. By the time the front of the train reaches the park at 45%, the spiral stairs are at eye level and the flowers are above the windscreen. [Tonami’s design](https://www.city.tonami.lg.jp/info/5085p/) and the [Shogawa park photographs](https://shogawa1073.jp/content/435) show a 26 m tower, the green leaves and the red, white and yellow varieties above it. The short ride brings the park alongside the line before the approach to Kanazawa.
+- **Shizuoka to Nagoya.** At Lake Hamana, follow the two wakes opposite Bentenjima’s gate. The separate bows, blue glazing and angled red supports come from [the photographs of *Hibiscus*](https://www.inhamamatsu.com/japanese/activity/hamanako-sightseeing-cruiser.php). [Hamamatsu’s description](https://jp-hamamatsu.com/nishi-ward/hamanako-pleasure-boat/) identifies the 150-passenger catamaran. The real sightseeing service runs farther north. The short ticket brings the boat into the channel between the rafts at 47%. Its progress follows the train’s distance so the same view returns after a resume.
+- **Osaka to Wakayama.** The blue truss gives way to a bend through a terraced grove. At 80%, watch a small red motor haul crates up one sloping rail. [Suzuki Farm’s harvest photographs](https://www.mikanfarm.com/s/2004/hakobiya/1224.html) show the equipment at Shimotsu, south of the destination. The [Japan Society of Mechanical Engineers’ record of the Monorack M-1](https://www.jsme.or.jp/kikaiisan/data/images/pamphlet2019.pdf#page=6) shows how the trailers follow the rail. For this ride the carrier and boxes are enlarged and the grove is just below the Izumi hills.
+
+The [motion checks](../Web/route-motion-checks.mjs) compare the tractor’s heading, grade and travel with the actual instanced rail, and check the boat against the surveyed water level and a restored position. Each moving group uses at most three draw calls per pass. The [route sweep](../Web/route-checks.mjs) checks the space either side of each site, including where its footprint extends into the next streamed cell.
+
 ## Watch the local reverse at Obasute
 
 Coming from Matsumoto, look left above the descending railway. A two-car local runs past the footbridge, pauses on the headshunt, changes its lights and backs towards the platform. The benches face the other way, over the flooded terraces. These [views from the train and footbridge](https://www.rail-travel.net/archives/18522) show which side the station sits on and how the real switchback works. See also [JR East’s Obasute guide](https://www.jreast.co.jp/nagano/trip/obasute/).
@@ -362,9 +373,9 @@ On the E233, try [Toyama → Kanazawa](Captures/Track/Line-20.webp) and [Kyoto �
 
 The [shape check](../Web/route-shape-checks.mjs) reads the direction of the rails from WebAssembly every 5% of each ticket, from 5% to 95%. A longer version of the same curve would have the same readings. It checks each return in reverse order and compares both directions against every other line, including different ticket lengths. At least one reading has to differ by more than 2°. This is a check for repeated track shapes. The [cab guide](TrackSightlines.csv) and the screenshots check the actual view.
 
-Across all 833 combinations of route and current ticket length, the closest match was Morioka → Aomori and Okayama → Takamatsu. On an M250 they run for 2.88 and 2.72 km. Their greatest heading difference at the sampled points was 2.64°, at 40% of the journey.
+On the [58-train build](https://github.com/weston/kaitrain2/commit/a12e238dca51c70666d8e7a2c1b4b8492a81ebb9), the closest match across all 833 combinations was Takasaki → Niigata at 2.88 km and Aomori → Hakodate at 2.72 km. Their greatest heading difference at the sampled points was 2.50° at 45% of the journey. Among E233 tickets the closest pair was Okayama → Hiroshima and Hakata → Kumamoto. Their greatest difference was 3.52° at 30%. Look at the two cabs [700 metres out](Captures/Track/WhichLineSpotting-After.webp). Fukuyama’s castle wall fills one window and the red Chikugo lift bridge fills the other.
 
-In the [six side-by-side comparisons](TrackChecklist.md#left-or-right), the [capture script](../Web/track-pairs.mjs) puts two E233 trains at the same distance on different lines. It checks the actual ticket length and the position in the simulation to within a millimetre. The first pair is exactly one kilometre out of Tokyo. The last pair shows the two closest E233 track shapes at 1,048 metres.
+The [26 side-by-side comparisons](TrackChecklist.md#left-or-right) put two E233s at the same distance on different lines. The [capture script](../Web/track-pairs.mjs) checks the ticket length and position in the simulation to within a millimetre. The first pair is one kilometre out of Tokyo. In the four additional sets a distance in metres can be a different fraction of each ticket. At 1,008 metres the train for Kochi has covered 45% of its journey, while the one for Matsuyama has covered 35%.
 
 ## Reproduce the comparisons
 
@@ -438,6 +449,14 @@ For the [steam cab comparisons](TrackChecklist.md#the-view-beside-the-boiler), k
 STEAM=1 BEFORE_BUILD="$MAIN_LSE" AFTER_BUILD="$SCENERY_D51" node Web/track-review.mjs
 ```
 
+The [four additional round trips](TrackChecklist.md#from-the-park-to-the-packing-shed), [twenty questions](TrackChecklist.md#more-from-the-cab) and six track diagrams use [the same 58-train main build](https://github.com/weston/kaitrain2/commit/b2b5648e48160cc984bff649729547b6c89e8235). Build [a12e238](https://github.com/weston/kaitrain2/commit/a12e238dca51c70666d8e7a2c1b4b8492a81ebb9) and set `FIELDS_BUILD` to its staged Web directory. Run these commands from the checkout containing the new capture scripts.
+
+```sh
+FIELDS=1 BEFORE_BUILD="$MAIN_LSE" AFTER_BUILD="$FIELDS_BUILD" node Web/track-review.mjs
+MORE=1 BEFORE_BUILD="$MAIN_LSE" AFTER_BUILD="$FIELDS_BUILD" node Web/track-pairs.mjs
+BEFORE_BUILD="$MAIN_LSE" BUILD="$FIELDS_BUILD" OUT=Docs/Captures/Track node Web/route-traces.mjs
+```
+
 To reproduce the [earlier Chuo sheets](https://github.com/weston/kaitrain2/blob/2e8dd835d20de1fc95b93f0e8009594837771964/Docs/TrackChecklist.md#reading-the-sheets) on the 55-train pair, set `CHUO=1` in place of `FLEET=1` and use the two staged Web directories from [Changing trains between rides](#changing-trains-between-rides).
 
 For the [five-train cab guide](https://github.com/weston/kaitrain2/blob/110ed664cfb83678a3071c6a91c1818b0c03cef2/Docs/TrackSightlines.csv) on the earlier build, omit `Chuo`, `GSE`, `VSE` and `LSE` from both train lists above. For the [six-train measurements](https://github.com/weston/kaitrain2/blob/9e687cccdb4942b24621f1e2ef95e577f8b22d10/Docs/TrackSightlines.csv), omit `GSE`, `VSE` and `LSE` and use the [build with the revised station signs](https://github.com/weston/kaitrain2/commit/c434f047e30958c2fb4e0869b52fad4569b31d48). For the [eight-train guide](https://github.com/weston/kaitrain2/blob/acf0c26f784c8bbc7b6bc770d95a10fcbcec8fdf/Docs/TrackSightlines.csv), omit `LSE` and use [the build with the GSE and VSE](https://github.com/weston/kaitrain2/commit/98f7e5cdb49ff092a43632754cd2394fe3ed9de9).
@@ -446,7 +465,7 @@ With `APPROACH=1`, the test checks the landmark at 20-metre intervals up to 80 m
 
 The [cab guide](TrackSightlines.csv) gives a point to look up and a continuous run of successful samples around it. Read each percentage from the station where you boarded. For example, on the E233 from Hiroshima, watch the mouth of the tunnel a quarter of the way to Okayama. A subject may stay visible beyond either end of the sampled stretch. The [report script](../Web/route-sight-report.mjs) checks the direction, train and selected landmark before joining the two sets of measurements.
 
-On longer tickets the check looks for the same landmarks in the same order. It measures back from each site in metres, with [separate distances for the approaches that frame differently](../Web/route-sight-checks.mjs). At Seikan the viewing position is 26 metres before the tunnel. The separate sky test looks at the same mouth from farther away. All nine trains use the same minimum pixel counts and repeat each view to measure rendering noise.
+On longer tickets the check looks for the same landmarks in the same order. It measures back from each site in metres, with [separate distances for the approaches that frame differently](../Web/route-viewpoints.mjs). At Seikan the viewing position is 26 metres before the tunnel. The separate sky test looks at the same mouth from farther away. All trains use the same minimum pixel counts and repeat each view to measure rendering noise.
 
 For the browser checks, use `BROWSER=webkit` with `DEVICE=phone`, `DEVICE=landscape` or `DEVICE=ipad` to exercise a touch layout. These use desktop WebKit with an emulated viewport.
 
