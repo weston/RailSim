@@ -238,7 +238,6 @@ void steamDetails(Model& m,const Spec& s,Model& frame){
         frame.tube(Iron,pivot-V{0,k*.159,0},pivot,.074,14);
         for(double dx:{-.275,.275})
             frame.beam(Paint,pivot-V{0,k*.066,0},{pivot.x+dx,k*1.277,1.651},.069,.075);
-        frame.tube(Iron,{-2.663,k*1.236,g.radius+.498},{-2.532,k*1.236,g.radius+.498},.081,12);
         for(int j=0;j<g.drivers;j++){
             const double x=-g.first-j*g.spacing;
             const double y=k*.902;
@@ -286,23 +285,7 @@ void steamDetails(Model& m,const Spec& s,Model& frame){
             frame.tube(Iron,{x,y+k*.112,z},{x,y+k*.142,z},.139,12);
             frame.box(Paint,{x,y+k*.129,z},{.164,.061,.151});
         }
-        // Drain lines, cylinder end cover, running board brackets.
-        frame.tube(Seal,{-1.492,k*1.184,g.radius},{-1.446,k*1.184,g.radius},.322,24);
-        frame.tube(Paint,{-1.454,k*1.184,g.radius},{-1.414,k*1.184,g.radius},.28,24);
-        frame.tube(Iron,{-1.416,k*1.184,g.radius},{-1.377,k*1.184,g.radius},.092,16);
-        for(int j=0;j<12;j++){
-            const double t=j*pi/6.;
-            V p{-1.421,k*(1.184+.24*std::sin(t)),g.radius+.24*std::cos(t)};
-            frame.tube(Iron,p,p+V{.033,0,0},.024,6);
-        }
-        frame.tube(Paint,{-1.594,k*1.324,g.radius-.259},{-1.631,k*1.338,.23},.047);
-        // Pick up the cylinder's actual centre height on each class.
-        double drain=g.radius-.246;
-        frame.tube(Alloy,{-1.618,k*1.473,drain},{-2.512,k*1.473,drain},.021);
-        for(double x:{-1.618,-2.512}){
-            frame.tube(Iron,{x,k*1.311,drain},{x,k*1.473,drain},.033);
-            frame.tube(Iron,{x-.034,k*1.473,drain},{x+.034,k*1.473,drain},.046,10);
-        }
+        // Running board brackets.
         for(double x=-2.71;x> -L+.27;x-=1.11){
             m.beam(Paint,{x,k*.534,1.234},{x,k*1.288,1.702},.076,.105);
             m.box(Iron,{x,k*1.329,1.642},{.072,.124,.097});
@@ -310,8 +293,14 @@ void steamDetails(Model& m,const Spec& s,Model& frame){
         m.tube(Iron,{-1.09,k*1.366,1.627},{-L+.307,k*1.366,1.627},.027);
         m.box(Seal,{-L*.537,k*1.267,1.556},{L-.81,.137,.127});
         for(int j=0;j<3;j++){
-            const double z=1.313+.079*j;
-            pipe(m,j==2?Alloy:Iron,{-2.047,k*1.428,z},{-1.753,k*1.481,z+.54},{-1.716,k*1.211,1.768},.021);
+            // Unions sit on the crown of the valve chest on every
+            // class, including the small drivers on the 9600.
+            const double z=g.radius+valveHeight+.123;
+            V socket{chestCenter+.118*(j-1),k*1.236,z};
+            frame.tube(Iron,socket,socket+V{0,0,.044},.048,12);
+            frame.tube(Bronze,socket+V{0,0,.039},socket+V{0,0,.058},.037,6);
+            pipe(m,j==2?Alloy:Iron,socket+V{0,0,.053},{socket.x-.013,k*1.394,1.533+.053*j},
+                 {-1.716+.072*j,k*1.211,1.768},.019);
         }
     }
     if(!winter){

@@ -598,6 +598,11 @@ export function displayTrack(canvas, core, index, entry, route) {
     for (const obj of nodes) obj.matrixAutoUpdate = false;
     batches.finish();
     const hatch = cars[0].trucks && wheelHatch(coaches[0].body, inset, trash);
+    const jacket = cars[0].jacket && shape(merge(cars[0].jacket));
+    if (jacket) {
+      jacket.name = 'Cylinder jacket';
+      coaches[0].body.add(jacket);
+    }
     const glass = (coach) => coach.body.children.filter((m) => m.material?.name === 'Glass');
     const frontPanes = glass(coaches[0]);
     const backPanes = rearCab ? glass(coaches.at(-1)) : [];
@@ -619,6 +624,7 @@ export function displayTrack(canvas, core, index, entry, route) {
       dark,
       span,
       wheels,
+      pistons,
       arm,
       inside,
       join,
@@ -676,6 +682,10 @@ export function displayTrack(canvas, core, index, entry, route) {
         );
       }
       const seatsMoved = lastMotion !== motion;
+      if (jacket && jacket.visible === pistons) {
+        jacket.visible = !pistons;
+        renderer.shadowMap.needsUpdate = true;
+      }
       lastMotion = motion;
       if (trays && seatsMoved) trays(motion);
       const shade = tour?.rollers ? roller : motion;
@@ -760,7 +770,9 @@ export function displayTrack(canvas, core, index, entry, route) {
         sun.shadow.camera.updateProjectionMatrix();
         renderer.shadowMap.needsUpdate = true;
       }
-      bed.position.x = spacing * Math.round((x - distance) / spacing) + distance;
+      // At rail height the tread moves towards the rear of the model.
+      // Wrap only by a whole sleeper pitch to preserve rolling contact.
+      bed.position.x = spacing * Math.round((x + distance) / spacing) - distance;
       camera.aspect = w / h;
       const tall = T.MathUtils.smoothstep(h / w, 1.12, 1.96);
       const compact = 1 - T.MathUtils.smoothstep(h, 340, 605);
@@ -801,19 +813,20 @@ export function displayTrack(canvas, core, index, entry, route) {
         const field = T.MathUtils.clamp(0.97 / camera.aspect, 0.48, 0.663);
         camera.fov = T.MathUtils.radToDeg(2 * Math.atan(field / zoom));
       } else {
-        elevation += tall * 0.07;
+        if (!pistons) elevation += tall * 0.07;
         const reach = radius * Math.cos(elevation);
+        const focusY = pistons ? 1.184 * Math.tanh(5 * Math.sin(azimuth)) : 0;
         const forward = x + reach * Math.cos(azimuth),
-          across = reach * Math.sin(azimuth);
+          across = focusY + reach * Math.sin(azimuth);
         const eye = z + radius * Math.sin(elevation);
         // Stay above the roof as an orbit crosses the train centreline.
         const beyond = join ? 0 : Math.max(0, forward, -length - forward);
         const clear = 1 - T.MathUtils.smoothstep(Math.hypot(across, beyond), 1.64, 3.92);
         camera.position.set(forward, Math.max(eye, 0.42 + 5.49 * clear), -across);
-        camera.lookAt(x, z, 0);
+        camera.lookAt(x, z, -focusY);
         hatch?.(wheels, across);
         // Leave the dock below the axles, even on short landscape phones.
-        const field = join && !join.both ? 2.974 : wheels || arm ? 4.48 : 6.32;
+        const field = pistons ? 1.804 : join && !join.both ? 2.974 : wheels || arm ? 4.48 : 6.32;
         const fit = Math.max(span / camera.aspect, field) * (1 + 0.201 * compact - 0.121 * tall);
         camera.fov = T.MathUtils.radToDeg(2 * Math.atan(fit / (2 * zoom * radius)));
       }
@@ -899,6 +912,7 @@ export function displayTrack(canvas, core, index, entry, route) {
       rearNose,
       body,
       steam,
+      engine: jacket && { radius: cars[0].driverRadius, x: cars[0].cylinder, stroke: cars[0].stroke },
       inset,
       tour,
       gripAt,

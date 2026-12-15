@@ -141,6 +141,9 @@ struct CarBuild {
     // Fitted only at the joining ends of Hayabusa and Komachi. Leaves
     // have the same local frame at either end, X toward the nose tip.
     Doors* noseDoors=nullptr;
+    // The workshop can expose the bore of a steam engine by lifting
+    // off the outer half of both jackets.
+    Model* cylinderCover=nullptr;
 };
 // The two coach variants share their seats and running gear. Equipment
 // above freight cabs is part of those locomotives and uses its own mounts.
@@ -169,7 +172,7 @@ Model masterHandle(const Spec&,int index=0);
 Frame handleFrame(const Spec&,const Motion&,bool rear,int index=0);
 enum class WheelCentre { Disc, Plain, Spokes, MainSpokes, Box, MainBox };
 Model buildAxle(WheelCentre centre=WheelCentre::Disc);
-Model buildDrivers(WheelCentre centre,double radius);
+Model buildDrivers(WheelCentre centre,double radius,double crank);
 Model buildCrossing(const Corridor& line,int sector);
 void rigging(Model&,const Corridor& line,int segment);
 void classicDesk(Model& m,const Spec& spec);

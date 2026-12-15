@@ -913,6 +913,39 @@ export async function rideSpeeds(page, engine) {
       const next = (index + 1) % models.length;
       const display = core.showModel(next);
       const expected = models[next];
+      const engine = display.cars[0];
+      if (display.cars.slice(1).some((c) => c.jacket) || cars.some((c) => c.jacket))
+        throw Error('Detached cylinder sleeve outside the showroom');
+      if (expected.family === 1) {
+        const wide = ['D51', 'C62', 'C57'].includes(expected.code);
+        if (!engine.jacket?.length || engine.stroke !== (wide ? 660 : 610) || engine.cylinder !== -2.063)
+          throw Error('Missing cylinder sleeve or wrong stroke on ' + expected.code);
+        // Both pistons and their valves live in separate translating frames.
+        // Find the frames by their motion instead of assuming an axle count.
+        const poses = Array.from({ length: 5 }, (_, j) =>
+          core.modelPose((engine.driverRadius * j * Math.PI) / 2, 0, 0).slice(),
+        );
+        const piston = [];
+        for (let j = 0; j < engine.parts.length; j++) {
+          const start = 16 * (1 + j),
+            x = start + 12;
+          if (
+            poses.some(
+              (p) =>
+                p[start] !== 1 ||
+                Math.abs(p[x + 2] - engine.driverRadius) > 0.001 ||
+                Math.abs(Math.abs(p[x + 1]) - 1.184) > 0.001,
+            )
+          )
+            continue;
+          const track = poses.map((p) => p[x]);
+          const stroke = Math.max(...track) - Math.min(...track);
+          if (Math.abs(stroke * 1000 - engine.stroke) > 0.01 || track[0] !== track[4])
+            throw Error('Incorrect piston travel on ' + expected.code);
+          piston.push(track.indexOf(Math.max(...track)));
+        }
+        if (piston.sort().join(',') !== '0,3') throw Error('Crankpins out of phase on ' + expected.code);
+      } else if (engine.jacket) throw Error('Cylinder on ' + expected.code);
       if (expected.code === 'N700S') {
         const tilt = core.comfort(1);
         if (

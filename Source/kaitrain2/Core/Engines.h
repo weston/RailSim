@@ -1,24 +1,22 @@
 #pragma once
 #include "Geometry.h"
+#include "SteamLayout.h"
 #include <algorithm>
 namespace rail {
-struct SteamLayout {
-    int pilot,drivers,trailing;
-    double radius,spacing,first,barrel;
-    static constexpr double pilotRadius=.398,trailingRadius=.424,tenderRadius=.415;
-    double pilotX(int i)const{return -1.65-1.32*i;}
-    double trailingX(int i)const{return -first-(drivers-1)*spacing-1.64-i*1.28;}
-    std::array<double,4> tenderX(const Spec& s)const{
-        return {-s.nose()-3.55,-s.nose()-4.79,-s.length()+2.26,-s.length()+1.02};
-    }
-};
-SteamLayout steamLayout(Series);
 enum class Part {
     Axle, Driver, CouplingRod, ConnectingRod, Piston,
-    ReturnCrank, EccentricRod, ExpansionLink, RadiusRod, Valve
+    ReturnCrank, EccentricRod, ExpansionLink, RadiusRod, Valve, CombinationLever, UnionLink
 };
 // Dimensions shared by the animated gear and its fixed bearing stand.
-inline constexpr double rockerPin=.308,rockerTip=rockerPin+.129;
+inline constexpr double rockerPin=.308,rockerTip=rockerPin+.198,diePin=.147;
+inline constexpr double slideCenter=-3.456,valveCenter=-3.146,valveHeight=.459;
+inline constexpr double leverLow=.673,leverHigh=.078;
+inline constexpr double crossOffset=.052,unionLength=valveCenter-slideCenter+crossOffset;
+inline constexpr double eccentricity=.101;
+inline constexpr double chestCenter=-2.063;
+inline V crossPin(V slide,int side){
+    return {slide.x-crossOffset,side*1.343,slide.z+valveHeight-leverLow};
+}
 inline V rockerBearing(double crank,double radius,int side){
     return {(crank-3.12)*.5,side*1.343,radius+.416};
 }
@@ -28,11 +26,16 @@ struct Mechanism {
     int side=0;
     double length=0;
     WheelCentre centre=WheelCentre::Disc;
+    double crank=0.,bore=0.;
+    int bearings=0;
     Frame pose(double distance)const;
     Model mesh()const;
 };
 std::vector<Mechanism> mechanism(const Spec& spec,Car role);
-Model buildSteam(const Spec&,bool movingHandle=false,Model* frame=nullptr);
+Model motionSteel(const Mechanism&);
+Model buildSteam(const Spec&,bool movingHandle=false,Model* frame=nullptr,Model* cover=nullptr);
+void steamCylinders(Model& frame,const SteamLayout&,Model* cover);
+void pistonRings(Model& part,const Mechanism&);
 void backplate(Model&,const Spec&);
 Model regulator();
 Frame regulatorPose(const Spec&,const Motion&);

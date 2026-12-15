@@ -1,18 +1,11 @@
 #include "Engines.h"
 #include <algorithm>
 namespace rail {
-// Axle counts follow the prototypes. Wheelbases are shortened to clear the
-// tightly spaced workshop platform and the common-gauge driving trailer.
-SteamLayout steamLayout(Series s){
-    switch(s){
-        case Series::C62:return {2,3,2,.875,1.98,4.78,1.035};
-        case Series::C11:return {1,3,2,.69,1.56,3.51,.753};
-        case Series::C57:return {2,3,1,.875,1.97,4.39,.824};
-        case Series::C58:return {1,3,1,.76,1.72,3.86,.856};
-        case Series::Mogul:return {1,3,0,.8,1.83,3.42,.749};
-        case Series::Consolidation:return {1,4,0,.625,1.51,3.56,.85};
-        default:return {1,4,1,.7,1.59,3.89,.96};
-    }
+namespace {
+double radiusRodLength(double pin,double radius){
+    const auto pivot=rockerBearing(pin,radius,1);
+    return std::hypot(valveCenter-pivot.x,radius+valveHeight+leverHigh-(pivot.z-rockerPin+diePin));
+}
 }
 std::vector<Mechanism> mechanism(const Spec& s,Car role){
     std::vector<Mechanism> list;
@@ -34,16 +27,24 @@ std::vector<Mechanism> mechanism(const Spec& s,Car role){
         for(int i=0;i<g.trailing;i++)axle(g.trailingX(i),g.trailingRadius);
         if(s.series!=Series::C11)for(double x:g.tenderX(s))axle(x,g.tenderRadius);
         for(int side:{-1,1}){
-            double pin=-g.first-g.spacing,link=-pin-3.12;
+            double pin=-g.first-g.spacing,link=slideCenter-pin;
             list.push_back({Part::CouplingRod,-g.first,g.radius,side,(g.drivers-1)*g.spacing});
+            list.back().bearings=g.drivers;
             list.push_back({Part::ConnectingRod,pin,g.radius,side,link});
             list.push_back({Part::Piston,pin,g.radius,side,link});
             double pitch=rockerBearing(pin,g.radius,side).x-pin;
             list.push_back({Part::ReturnCrank,pin,g.radius,side});
             list.push_back({Part::EccentricRod,pin,g.radius,side,std::hypot(pitch,.416-rockerPin)});
             list.push_back({Part::ExpansionLink,pin,g.radius,side,rockerTip});
-            list.push_back({Part::RadiusRod,pin,g.radius,side,pitch+.04});
+            const double reach=radiusRodLength(pin,g.radius);
+            list.push_back({Part::RadiusRod,pin,g.radius,side,reach});
             list.push_back({Part::Valve,pin,g.radius,side});
+            list.push_back({Part::CombinationLever,pin,g.radius,side,leverLow+leverHigh});
+            list.push_back({Part::UnionLink,pin,g.radius,side,unionLength});
+        }
+        for(auto& p:list)if(p.kind!=Part::Axle){
+            p.crank=g.stroke*.5;
+            p.bore=g.bore;
         }
     }else if(s.series==Series::EH500){
         for(double start:{0.,-s.length()/2})for(double x:{-1.54,-3.58,-7.92,-9.96})axle(start+x);
@@ -60,7 +61,7 @@ Frame valvePose(const Mechanism& part,double angle,V pin){
     const double c=std::cos(angle),s=std::sin(angle);
     pin.y=center.y;
     if(part.kind==Part::ReturnCrank)return {pin,{c,0,-s},{0,1,0},{s,0,c}};
-    const V eccentric=center+V{s,0,c}*(r*.138);
+    const V eccentric=center+V{s,0,c}*eccentricity;
     const V bearing=rockerBearing(part.x,r,part.side);
     // Intersection of the two circles centred on the return pin and
     // the fixed trunnion. Choose the lower intersection on both sides
@@ -80,12 +81,38 @@ Frame valvePose(const Mechanism& part,double angle,V pin){
     if(part.kind==Part::EccentricRod)return between(eccentric,bottom);
     Frame rocker=between(bottom,bearing);
     if(part.kind==Part::ExpansionLink)return rocker;
-    // The upper pin in this simplified fixed-cutoff gear drives the
-    // valve spindle along its own guide above the main crosshead.
-    const V tip=rocker.point({rockerTip,0,0});
-    const double l=pitch+.04, dz=r+.498-tip.z;
-    V valve=tip+V{std::sqrt(std::max(0.,l*l-dz*dz)),0,dz};
-    if(part.kind==Part::RadiusRod)return between(tip,valve);
+    // Piston valve with inside admission. The die is below the fixed
+    // pivot for forward running. The union link takes its other input
+    // from the piston crosshead. Both constrain the combination lever.
+    const V die=rocker.point({diePin,0,0});
+    const double main=slideCenter-part.x,dz=pin.z-r;
+    const V slide{pin.x+std::sqrt(main*main-dz*dz),0,r};
+    const V anchor=crossPin(slide,part.side);
+    const double spindle=r+valveHeight;
+    const double length=radiusRodLength(part.x,r);
+    // Solve the horizontal closure error for sin(lever tilt). The two
+    // square roots are the horizontal projections of the rigid links.
+    // Five bounded Newton steps give sub-micron closure on every set.
+    double u=0.;
+    for(int i=0;i<5;i++){
+        const double c=std::sqrt(1.-u*u);
+        const double up=spindle+leverHigh*c-die.z;
+        const double down=spindle-leverLow*c-anchor.z;
+        const double a=std::sqrt(length*length-up*up);
+        const double b=std::sqrt(unionLength*unionLength-down*down);
+        const double span=leverHigh+leverLow;
+        const double gap=die.x+a-anchor.x-b-span*u;
+        const double slope=(up*leverHigh/a+down*leverLow/b)*u/c-span;
+        u=std::clamp(u-gap/slope,-.72,.72);
+    }
+    const V axisUp{u,0,std::sqrt(1.-u*u)};
+    const double rodRise=spindle+axisUp.z*leverHigh-die.z;
+    const V top=die+V{std::sqrt(length*length-rodRise*rodRise),0,rodRise};
+    const V valve=top-axisUp*leverHigh;
+    const V bottomPin=valve-axisUp*leverLow;
+    if(part.kind==Part::RadiusRod)return between(die,top);
+    if(part.kind==Part::CombinationLever)return between(bottomPin,top);
+    if(part.kind==Part::UnionLink)return between(anchor,bottomPin);
     return {valve};
 }
 }
@@ -99,8 +126,7 @@ Frame Mechanism::pose(double distance)const{
     // The two cranks are quartered. The piston follows the exact projection
     // of a fixed-length connecting rod onto the horizontal crosshead guide.
     angle+=side<0?pi/2:0.;
-    double throwLength=.414*radius;
-    V pin{x+throwLength*std::cos(angle),side*(kind==Part::CouplingRod?1.047:1.184),radius-throwLength*std::sin(angle)};
+    V pin{x+crank*std::cos(angle),side*(kind==Part::CouplingRod?1.047:1.184),radius-crank*std::sin(angle)};
     if(kind==Part::CouplingRod)return {pin};
     if(kind>=Part::ReturnCrank)return valvePose(*this,angle,pin);
     double a=std::asin((pin.z-radius)/length);
@@ -115,44 +141,8 @@ Model Mechanism::mesh()const{
             v.x*=float(radius/.43);v.z*=float(radius/.43);
         }
     }else if(kind==Part::Driver){
-        return buildDrivers(centre,radius);
-    }else if(kind==Part::Piston){
-        m.box(Alloy,{},{.275,.154,.212});
-        m.tube(Silver,{0,0,0},{1.212,0,0},.054,18);
-    }else if(kind>=Part::ReturnCrank){
-        // Keep the separate planes of the return crank, reach rods and
-        // rocker within the locomotive clearance. Pins span the gaps.
-        auto boss=[&](V p,double r){
-            m.tube(Alloy,p+V{0,-.077,0},p+V{0,.077,0},r,12);
-            m.tube(Iron,p+V{0,side*.077,0},p+V{0,side*.095,0},r*.55,6);
-        };
-        if(kind==Part::ReturnCrank){
-            V p{-.414*radius,0,.138*radius};
-            m.beam(Alloy,{},p,.067,.096);
-            boss({},.084);
-            boss(p,.067);
-        }else if(kind==Part::Valve){
-            m.box(Alloy,{0,-side*.044,0},{.146,.163,.118});
-            m.tube(Alloy,{0,-side*.107,0},{.856,-side*.107,0},.039,12);
-            boss({},.056);
-        }else if(kind==Part::ExpansionLink){
-            for(double z:{-.043,.043})
-                m.box(Iron,{length*.5,0,z},{length,.066,.037});
-            for(double dx:{0.,rockerPin,rockerTip})boss({dx,0,0},dx==rockerPin?.076:.059);
-        }else{
-            double y=side*.051;
-            m.box(Alloy,{length*.5,y,0},{length,.034,.062});
-            m.box(Iron,{length*.5,y+side*.019,0},{length-.216,.006,.019});
-        }
-    }else{
-        double x2=kind==Part::CouplingRod?-length:length;
-        m.box(Alloy,{x2*.5,0,0},{length,.084,.122});
-        m.box(Iron,{x2*.5,side*.044,0},{length-.32,.013,.042});
-        for(double p:{0.,x2}){
-            m.tube(Silver,{p,-.062,0},{p,.062,0},.135,20);
-            m.tube(Iron,{p,0,0},{p,side*.098,0},.081,12);
-        }
-    }
+        return buildDrivers(centre,radius,crank);
+    }else return motionSteel(*this);
     return m;
 }
 namespace {
@@ -177,7 +167,7 @@ void coal(Model& m,double x,double span,double z){
     }
 }
 }
-Model buildSteam(const Spec& s,bool movingHandle,Model* chassis){
+Model buildSteam(const Spec& s,bool movingHandle,Model* chassis,Model* cover){
     Model m;
     // Leave the frame-mounted cylinders and guide bars with the rods
     // when the works crane lifts the boiler and cab.
@@ -190,6 +180,7 @@ Model buildSteam(const Spec& s,bool movingHandle,Model* chassis){
     frame.box(Paint,{-.551,0,1.058},{.484,2.64,.386});
     coupler(frame,-length-.281);
     steamBoiler(m,s);
+    steamCylinders(frame,g,cover);
     for(int k:{-1,1}){
         double y=w*k;
         m.box(Paint,{-L*.5-.195,k*1.073,1.724},{L-.529,.643,.118});
@@ -200,11 +191,6 @@ Model buildSteam(const Spec& s,bool movingHandle,Model* chassis){
         for(double x:{-.584,-1.491})frame.tube(Alloy,{x,k*1.186,1.161},{x,k*1.186,2.136},.031);
         frame.tube(Silver,{-.584,k*1.186,2.136},{-1.491,k*1.186,2.136},.025);
         lamp(frame,{-.517,k*.913,1.342},.082,true);
-        frame.tube(Paint,{-1.476,k*1.184,g.radius},{-2.649,k*1.184,g.radius},.347,28);
-        for(double dx:{1.502,1.677,2.449,2.61})
-            frame.tube(Iron,{-dx,k*1.184,g.radius},{-dx-.051,k*1.184,g.radius},.365,28);
-        for(double z:{g.radius+.146,g.radius-.146})frame.box(Iron,{-3.24,k*1.17,z},{1.4,.12,.072});
-        frame.tube(Iron,{-1.376,k*1.147,g.radius+.409},{-2.647,k*1.147,g.radius+.409},.175,18);
         if(tank){
             m.box(Paint,{-L*.691,k*.92,2.228},{L*.577,.827,1.133});
             for(double z:{1.751,2.744})m.tube(Alloy,{-L,k*1.339,z},{-L*.404,k*1.339,z},.021);

@@ -1450,7 +1450,7 @@ Model saloonPanels(const Spec& spec,int car,Seating* seats){
 }
 Model buildCar(Spec spec,Car role,CarBuild options){
     const auto [animatedWiper,seats,separateChairs,trucks,collector,oneWay,doors,movingHandle,arm,
-                carIndex,separatePanels,animateJunior,noseDoors]=options;
+                carIndex,separatePanels,animateJunior,noseDoors,cylinderCover]=options;
     if(noseDoors)*noseDoors={};
     if(arm)arm->meshes.clear();
     if(seats)seats->clear();
@@ -1458,7 +1458,8 @@ Model buildCar(Spec spec,Car role,CarBuild options){
         *doors={};
         if(role==Car::Lead && spec.locomotive())(*doors)[0]=buildDoor(spec);
     }
-    if(role==Car::Lead && spec.steam())return buildSteam(spec,movingHandle,trucks);
+    if(cylinderCover)*cylinderCover={};
+    if(role==Car::Lead && spec.steam())return buildSteam(spec,movingHandle,trucks,cylinderCover);
     if(role==Car::Tail)spec.noseCm=spec.rearNoseCm();
     Model m;
     const bool driving=drivingCab(spec,role,oneWay);

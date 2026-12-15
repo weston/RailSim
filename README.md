@@ -8,7 +8,7 @@ Choose **Drive to Yokohama** and tap **Go**. The train will stop at the station 
 
 After the first round trip, pick **Start → Destination → Train**. **Build** opens routes from your stations. A new track includes the station and costs about ¥5 per kilometre. Tokyo to Omiya costs ¥150, and Tokyo to Chiba costs ¥200.
 
-Tap **Train shop → 3D** on any of the [55 trains](Docs/Fleet.md#inspect-a-train) for a free look. Turn the train with a drag and pinch to zoom. Try **Wheels** on a steam locomotive, or switch to **Cab** and move the slider to test the speedometer.
+Tap **Train shop → 3D** on any of the [55 trains](Docs/Fleet.md#inspect-a-train) for a free look. Turn the train with a drag and pinch to zoom. On the D51, try **[Pistons](Docs/Fleet.md#inside-a-steam-engine)** and move the slider through one turn of the wheel. Switch to **Cab** to test the speedometer.
 
 Try both versions of the [500 Series](Docs/Fleet.md#two-generations-of-the-500-series). Pick **Kids’ cab** on the eight-car Kodama to try the miniature controls. On the sixteen-car Nozomi, tap **Green Car** and open the tables.
 

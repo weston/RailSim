@@ -122,6 +122,7 @@ export async function showroomTest(browser, url, engine) {
             pans: [],
           };
           scene.traverse((o) => {
+            if (o.name === 'Cylinder jacket') window.frameCheck.covered = o.visible;
             if (o.name === 'Coupler face' && o.parent.parent.visible)
               window.frameCheck.heads.push(o.matrixWorld.elements[12]);
             if (o.name === 'Contact head') window.frameCheck.pans.push(o.matrix.elements[14]);
@@ -700,7 +701,29 @@ export async function showroomTest(browser, url, engine) {
     const top = await scroll();
     await tap('look:9600');
     await ready();
+    await p.waitForFunction(() => window.frameCheck.covered === true);
+    await action('pistons');
+    await p.waitForFunction(() => window.frameCheck.covered === false);
+    assert.equal(await p.locator('.rr-caption span').textContent(), 'Pistons · 610 mm stroke');
+    await fits(320, 568);
+    const revolve = p.locator('[data-model=revolve]');
+    assert.equal(await slider.getAttribute('max'), '360');
+    await slider.fill('180');
+    assert.equal(await slider.getAttribute('aria-valuetext'), '180 degrees');
+    assert.equal(await revolve.getAttribute('aria-label'), 'Play');
+    await fits(568, 320);
+    await slider.fill('359');
+    await action('revolve');
+    await p.waitForFunction(() => document.querySelector('#rr-exhibit input').valueAsNumber < 135);
+    await action('revolve');
+    const heldAngle = await slider.inputValue();
+    await p.waitForTimeout(130);
+    assert.equal(await slider.inputValue(), heldAngle);
+    await p.setViewportSize({ width: 390, height: 844 });
     await action('rear');
+    await p.waitForFunction(() => window.frameCheck.covered === true);
+    assert.equal(await slider.getAttribute('max'), '1000');
+    assert.equal(await revolve.isVisible(), false);
     await action('cab');
     await p.waitForFunction(() => window.frameCheck.x > -19 && window.frameCheck.eye > 3);
     assert.doesNotMatch(await p.locator('.rr-caption span').textContent(), /Rear cab/);

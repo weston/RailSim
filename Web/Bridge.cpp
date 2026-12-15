@@ -493,12 +493,18 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         int index=0;
         for (auto& part:gear){
             // Reuse the JS object so the renderer can instance identical
-            // drivers and crossheads without sharing their moving frames.
-            if(part.kind==Part::Axle || part.kind==Part::Driver || part.kind==Part::Piston){
+            // wheelsets without sharing their moving frames. The two
+            // crossheads have handed drop arms for the union links.
+            if(part.kind==Part::Axle || part.kind==Part::Driver){
                 const auto key=std::tuple{part.kind,part.radius,part.centre};
                 if(!wheelsets.contains(key))wheelsets.emplace(key,mesh(part.mesh(),true));
                 moving.set(index++,wheelsets.at(key));
-            }else moving.set(index++,mesh(part.mesh(),true));
+            }else{
+                auto piece=part.mesh();
+                if(shop && (part.kind==Part::Piston || part.kind==Part::Valve))
+                    pistonRings(piece,part);
+                moving.set(index++,mesh(piece,true));
+            }
         }
         auto& seats=train.places(s,i);
         const bool suite=granClass(s,i) && !factory;
@@ -507,7 +513,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         const bool chairs=!shop && !s.commuter() && !hasDecks(s,role,i) && !granClass(s,i) && !fitted;
         // Only lift the skirt for the front bogie in the inspection view.
         const bool splitTrucks=factory || (shop && !i && s.bogieInset()>3.2 && !s.steam());
-        Model trucks,arm;
+        Model trucks,arm,cover;
         // Intermediate cars share the entire saloon, bogies and doors.
         // A detachable roof assembly avoids rebuilding those buffers just
         // to change the two cars that collect power on a long train.
@@ -517,7 +523,8 @@ val formation(const Spec& s,Assembly& train,Stage stage){
                                     .trucks=splitTrucks?&trucks:nullptr,.collector=!operate && (sharedCoach || collector),
                                     .oneWay=oneWay,.doors=&doors,.movingHandle=true,
                                     .pantograph=sharedCoach || (firstHikari(s) && collector)?&arm:nullptr,
-                                    .carIndex=i,.separatePanels=true,.animateJunior=shop});
+                                    .carIndex=i,.separatePanels=true,.animateJunior=shop,
+                                    .cylinderCover=shop && s.steam() && !i?&cover:nullptr});
         for(int j=0;j<doorGroups(s,role,i);j++)moving.set(index++,mesh(doors[j],true));
         if(s.mini())moving.set(index++,step);
         if(buffetCar(s,i))moving.set(index++,mesh(buffetPointer(),true));
@@ -531,6 +538,11 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         }
         auto item=object({{"body",mesh(body,true)},{"parts",moving},
                           {"chairs",val(chairs)},{"width",val(s.halfWidth()/1.65)}});
+        if(!cover.meshes.empty()){
+            item.set("jacket",mesh(cover,true));
+            item.set("cylinder",chestCenter);
+            item.set("stroke",int(std::round(1000.*steamLayout(s.series).stroke)));
+        }
         if(!body.lamps.empty()){
             std::vector<float> lamps;
             lamps.reserve(body.lamps.size()*7);

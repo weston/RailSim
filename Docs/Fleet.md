@@ -35,12 +35,25 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 * On the **E2** compare car 8 with car 9 using **Side**. In car 8 two rows of seats share each wide window. The Green Car has a window for each row, wider spacing and a single entrance at the back. Tap **Door** to find the green number 9. Try **Roof** on cars 4 and 6 to find the two pantographs.
 * Tap the moon for **Night lights**. Turn the train to see the glow fade as the nose hides the headlamps. The last container wagon on the EF210, EH500 and DD51 carries red reflector discs.
 * **Wheels** runs and pauses the moving parts. On streamlined trains a cutaway shows the wheels behind the outer cover.
+* On steam engines, **[Pistons](#inside-a-steam-engine)** opens the cylinders. Slide the wheel through a full turn, or tap **Play** to keep it going.
 * All 41 self-propelled passenger sets have car numbers and bilingual destination boards. Look for **横浜 / YOKOHAMA** on the outbound shuttle and **東京 / TOKYO** on the way back. On the 285 Sunrise, look above the steps between the two rows of windows. The service names and equipment codes are for the game. You can run any train on any line.
 * The viewer uses the same vehicle geometry and moving parts as a ride. It loads on demand, on a straight section of track with studio lighting, without loading a route or starting the train.
 
 | E1 Max · Stairs behind the door | D51 · Rods and driving wheels |
 |---|---|
 | ![Open E1 Max entrance with a staircase and a green service cabinet](Captures/Fleet/E1-door.jpg) | ![D51 running gear in Wheels view](Captures/Fleet/D51-wheels.jpg) |
+
+### Inside a steam engine
+
+Open **Train shop → D51 → 3D → Pistons**. Drag the slider to **0°** and then **180°**. Watch the big piston change ends. Can you spot the smaller valve above it moving at a different time?
+
+| Crank forward · 0° | Half a turn later · 180° |
+|---|---|
+| ![D51 piston at the front, with the upper valve slightly forward](Captures/Fleet/D51-front-stroke.jpg) | ![Piston at the back and the lower link pulled towards the wheel](Captures/Fleet/D51-back-stroke.jpg) |
+
+**Play** turns the wheels slowly. Pinch out to see the piston rings or pinch in until you can follow the rod all the way to the second driving axle. Turn the engine around to see why the two sides move a quarter turn apart. Tap **Wheels** to put the covers back on.
+
+The [cylinder dimensions](../Art/SOURCES.md#steam-motion) differ across the fleet. On a D51, C62 or C57 the piston travels 660 mm. The other four engines have a 610 mm stroke. The simulated mechanism uses a fixed setting for steam admission. The cutaway shows the moving steel parts and omits steam flow.
 
 ### Ride the Nozomi in two classes
 

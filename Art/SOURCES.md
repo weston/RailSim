@@ -189,6 +189,12 @@ The suspension, wheels, brake discs and side fairings are original C++ geometry.
 
 For steam wheel centres, compare the [spoked and box wheel diagrams](https://www.over-rabbit.com/railway/live-steam/mecha/runningdevice/8524/), including the large balance weight on the second C62 driving axle. The crank bosses, openings and counterweights are modelled in `Core/Wheels.cpp` using the same pin position as the animation.
 
+## Steam motion
+
+Driving wheel diameters, piston bore and stroke follow the specification tables for the [D51](https://www.kurogane-rail.jp/kurogane-doc/sl/locod51b.html), [C62](https://www.kurogane-rail.jp/kurogane-doc/sl/lococ62.html), [C11](https://www.kurogane-rail.jp/kurogane-doc/sl/lococ11.html), [C57](https://www.kurogane-rail.jp/kurogane-doc/sl/lococ57.html), [C58](https://www.kurogane-rail.jp/kurogane-doc/sl/lococ58.html), [8620](https://www.kurogane-rail.jp/kurogane-doc/sl/loco8620.html) and [9600](https://www.kurogane-rail.jp/kurogane-doc/sl/loco9600.html).
+
+The [Handbook for Railway Steam Locomotive Enginemen, Fig. 44](https://static1.squarespace.com/static/5cc700de4e2899e97cc62867/t/5dbdd860a5e4a56331ae744a/1572722832068/Handbook%2Bfor%2BRailway%2BSteam%2BLocomotive%2BEnginemen%2BPart%2B5-8.pdf#page=12) shows how the crosshead, expansion link and combination lever drive an inside-admission valve. The game uses its own linkage proportions, guide positions, clearances and fixed forward cutoff. Pilot trucks, axle spacing and track gauge remain adapted to the shared game track. The internals, flanges, rings, oil cups and forged rods are original geometry. No diagrams or reference images ship in the game.
+
 ## Cab instruments
 
 The early Shinkansen desks use original geometry, enamel scales and lettering. The horizontal speedometer and brake controller follow the [0 Series description](https://skp.my.coocan.jp/tec0rep/5-5.htm) and [museum cab photographs](https://nukezo.sakura.ne.jp/2023/04/15/0_nagoya_1/). Compare the handles and instrument surround with those of the [preserved 200 Series](https://nukezo.sakura.ne.jp/2023/02/20/200railwaymuseum/). The three cabs use a common 300 km/h scale for play. The 100 Series uses an adaptation of the same layout.

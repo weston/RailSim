@@ -114,25 +114,62 @@ static void checkValveGear(const std::vector<Mechanism>& gear,int side){
     const auto& rocker=get(Part::ExpansionLink);
     const auto& rod=get(Part::RadiusRod);
     const auto& valve=get(Part::Valve);
+    const auto& unionRod=get(Part::UnionLink);
+    const auto& lever=get(Part::CombinationLever);
+    const auto& piston=get(Part::Piston);
+    const auto& coupling=get(Part::CouplingRod);
+    for(auto part:{piston,valve}){
+        Model head;
+        pistonRings(head,part);
+        checkMesh(head);
+        const bool main=part.kind==Part::Piston;
+        const double y=main?0.:-.107*side;
+        for(auto& [_,shell]:head.meshes)for(auto& v:shell.vertices){
+            assert(std::hypot(v.y-y,v.z)<(main?piston.bore*.5:.105));
+            const double offset=v.x+(main?slideCenter:valveCenter)-chestCenter;
+            assert(std::abs(offset)+(main?piston.crank:.112)<.448);
+        }
+    }
     V bearing=rockerBearing(main.x,main.radius,side);
-    double low=0.,high=-100.;
+    double low=0.,high=-100.,back=0.,front=-100.;
     for(int step=-180;step<=180;step++){
         double distance=main.radius*step*pi/180.;
         auto pin=main.pose(distance).origin;
         pin.y=bearing.y;
         auto a=arm.pose(distance),e=eccentric.pose(distance),b=rocker.pose(distance);
         auto c=rod.pose(distance),v=valve.pose(distance);
+        auto u=unionRod.pose(distance),l=lever.pose(distance),h=piston.pose(distance);
         assert((a.origin-pin).norm()<1e-8);
-        assert((a.point({-.414*main.radius,0,.138*main.radius})-e.origin).norm()<1e-8);
+        assert((a.point({-main.crank,0,eccentricity})-e.origin).norm()<1e-8);
         assert((e.point({eccentric.length,0,0})-b.origin).norm()<1e-8);
         assert((b.point({rockerPin,0,0})-bearing).norm()<1e-8);
-        assert((b.point({rocker.length,0,0})-c.origin).norm()<1e-8);
-        assert((c.point({rod.length,0,0})-v.origin).norm()<1e-8);
-        assert(std::abs(v.origin.z-main.radius-.498)<1e-8);
+        assert((b.point({diePin,0,0})-c.origin).norm()<1e-8);
+        assert((c.point({rod.length,0,0})-l.point({lever.length,0,0})).norm()<1e-8);
+        assert((l.point({leverLow,0,0})-v.origin).norm()<1e-8);
+        assert((u.point({unionRod.length,0,0})-l.origin).norm()<1e-8);
+        assert((crossPin(h.origin,side)-u.origin).norm()<1e-8);
+        assert(std::abs(v.origin.z-main.radius-valveHeight)<1e-8);
+        assert(std::abs(v.origin.x-valveCenter)<.112);
+        // The union link head clears the rear plate at forward dead centre.
+        assert(l.origin.x+.048< -2.727 && h.origin.x< -2.94);
+        assert(l.origin.z>.31 && l.up.norm()>.99);
+        // A common side rod has to meet every driver, including the two
+        // inner bearings on the four-axle machines.
+        auto bar=coupling.pose(distance);
+        int j=0;
+        for(const auto& part:gear)if(part.kind==Part::Driver){
+            auto p=part.pose(distance).point(side<0?V{0,-1.047,-main.crank}:V{main.crank,1.047,0});
+            assert((bar.point({-coupling.length*j/(coupling.bearings-1),0,0})-p).norm()<1e-8);
+            ++j;
+        }
+        assert(j==coupling.bearings);
+        back=std::min(back,h.origin.x);
+        front=std::max(front,h.origin.x);
         low=std::min(low,v.origin.x);
         high=std::max(high,v.origin.x);
     }
-    assert(high-low>.054 && high< -2.93 && low> -3.24);
+    assert(std::abs(front-back-2*main.crank)<1e-8);
+    assert(high-low>.09 && high<valveCenter+.096 && low>valveCenter-.096);
 }
 
 static void checkSteamFace(const Spec& s,const Model& body){
@@ -194,7 +231,7 @@ static void checkDriver(const Spec& s,const Mechanism& part,int index,const Mode
         // Crankpin cap at the exact vertex used by the linkage.
         auto& pins=model.meshes.at(Silver).vertices;
         assert(std::any_of(pins.begin(),pins.end(),[&](const Vertex& v){
-            V pin=k>0?V{part.radius*.414,1.126,0}:V{0,-1.126,-part.radius*.414};
+            V pin=k>0?V{part.crank,1.126,0}:V{0,-1.126,-part.crank};
             return (pin-V{v.x,v.y,v.z}).norm()<1.e-6;
         }));
         // Cross the wheel along the axle. Test daylight through the
@@ -248,7 +285,7 @@ static void checkGear(Spec s){
                     }
                     if(other.kind==Part::Driver && other.x==part.x){
                         double a=part.side<0?rail::pi/2:0.;
-                        double r=part.radius*.414;
+                        double r=part.crank;
                         auto pin=other.pose(distance).point({r*std::cos(a),part.side*1.184,-r*std::sin(a)});
                         crank=(pin-pose.origin).norm()<1e-8;
                     }
@@ -260,6 +297,26 @@ static void checkGear(Spec s){
     if(s.steam()){
         const int counts[]={4,3,3,3,3,3,4};
         assert(drivers==counts[int(s.series)-int(Series::D51)]);
+        constexpr int dimensions[][3]={{1400,550,660},{1750,520,660},{1520,450,610},{1750,500,660},
+                                        {1520,480,610},{1600,470,610},{1250,508,610}};
+        auto sizes=dimensions[int(s.series)-int(Series::D51)];
+        Model cover,cutaway,closed;
+        auto layout=steamLayout(s.series);
+        steamCylinders(closed,layout,nullptr);
+        steamCylinders(cutaway,layout,&cover);
+        checkMesh(closed);checkMesh(cutaway);checkMesh(cover);
+        assert(cover.triangles()+cutaway.triangles()>closed.triangles());
+        int sides=0;
+        for(auto& [_,shell]:cover.meshes)for(auto& v:shell.vertices){
+            assert(v.x> -2.563 && v.x< -1.535 && std::abs(v.y)>1.17);
+            sides|=v.y>0.?1:2;
+        }
+        assert(sides==3);
+        for(auto& p:gear)if(p.kind!=Part::Axle){
+            assert(std::abs(2000*p.radius-sizes[0])<1.e-8);
+            assert(std::abs(1000*p.bore-sizes[1])<1.e-8);
+            assert(std::abs(2000*p.crank-sizes[2])<1.e-8);
+        }
         for(int side:{-1,1})checkValveGear(gear,side);
     }else{
         assert(!drivers);

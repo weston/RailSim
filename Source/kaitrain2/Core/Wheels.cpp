@@ -78,6 +78,7 @@ struct Driver {
     Model& m;
     double radius;
     int k;
+    double pitch;
     V at(double a,double r,double y)const{
         a+=k<0?pi*.5:0.;
         return {std::cos(a)*r,k*y,-std::sin(a)*r};
@@ -200,7 +201,6 @@ struct Driver {
         m.tube(Iron,{0,k*.913,0},{0,k*.939,0},.164,24);
         m.tube(Alloy,{0,k*.939,0},{0,k*.964,0},.106,16);
         // Pin bore and raised boss. Both rods rotate around this exact pin.
-        double pitch=radius*.414;
         m.beam(Seal,at(0,0,.864),at(0,pitch,.864),.139,.314);
         m.tube(Paint,at(0,pitch,.64),at(0,pitch,.924),.15,24);
         m.tube(Iron,at(0,pitch,.924),at(0,pitch,.957),.13,20);
@@ -209,10 +209,10 @@ struct Driver {
 };
 }
 
-Model buildDrivers(WheelCentre centre,double radius){
+Model buildDrivers(WheelCentre centre,double radius,double crank){
     Model m;
     m.tube(Iron,{0,-.931,0},{0,.931,0},.145,24);
-    for(int k:{-1,1})Driver{m,radius,k}.assemble(centre);
+    for(int k:{-1,1})Driver{m,radius,k,crank}.assemble(centre);
     return m;
 }
 }
