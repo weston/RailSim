@@ -324,6 +324,9 @@ export async function showroomTest(browser, url, engine) {
               if (tilt > 0.8) window.frameCheck.shellLegs += o.count;
             }
             if (o.name === 'Test platform' && o.visible) window.frameCheck.platform = o.position.x;
+            if (o.name === 'Diesel pistons')
+              window.frameCheck.diesel = { z: o.instanceMatrix.array[14], count: o.count };
+            if (o.name === 'Far hood') window.frameCheck.far = o.visible;
             if (o.name === 'Cylinder jacket') window.frameCheck.covered = o.visible;
             if (o.name === 'Overhead bin' && !window.frameCheck.lockers.has(o.instanceMatrix)) {
               window.frameCheck.lockers.add(o.instanceMatrix);
@@ -1090,6 +1093,29 @@ export async function showroomTest(browser, url, engine) {
     await action('rear');
     await action('tour');
     assert.match(await p.locator('.rr-caption span').textContent(), /Premium.*8/);
+    await action('close');
+    await closed();
+    await p.setViewportSize({ width: 390, height: 844 });
+    await tap('look:DD51');
+    await ready();
+    await p.waitForFunction(() => window.frameCheck.covered && window.frameCheck.far);
+    await action('pistons');
+    await p.waitForFunction(
+      () => !window.frameCheck.covered && window.frameCheck.far && window.frameCheck.diesel?.count === 12,
+    );
+    assert.equal(await p.locator('.rr-caption span').textContent(), 'V12 · 200 mm stroke');
+    await fits(320, 568);
+    await slider.fill('120');
+    await p.waitForFunction(
+      () => Math.abs(window.frameCheck.diesel.z - 1.763 - 0.483 * Math.cos(Math.PI / 6)) < 0.00001,
+    );
+    await fits(568, 320);
+    await slider.fill('300');
+    await p.waitForFunction(
+      () => Math.abs(window.frameCheck.diesel.z - 1.763 - 0.283 * Math.cos(Math.PI / 6)) < 0.00001,
+    );
+    await action('front');
+    await p.waitForFunction(() => window.frameCheck.covered && window.frameCheck.far);
     await action('close');
     await closed();
     await p.setViewportSize({ width: 390, height: 844 });

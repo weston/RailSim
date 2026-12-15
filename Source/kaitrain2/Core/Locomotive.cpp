@@ -40,6 +40,7 @@ V powerPoint(Series id,double y,double z,double depth){
     return {-round-back+depth,y,z};
 }
 WiperSweep powerGlass(const Spec& s){
+    if(s.aichi())return {2.788,3.457,.43,true,.859};
     if(s.kintaro())return {2.62,3.326,.464,true,.801,true};
     if(s.momotaro())return {2.832,3.516,.452,true,.756,true};
     if(s.railCargo())return {2.772,3.395,.461,true,.823,true};

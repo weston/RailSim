@@ -50,7 +50,7 @@ export async function rideSpeeds(page, engine) {
     // Read the rotating part's matrix in the correct direction. Older
     // local trains can have two cranks or a crank paired with a stick.
     const couplingGap = (code) =>
-      ['EF210', 'EH500', 'Annaka', 'M250'].includes(code)
+      ['EF210', 'EH500', 'Annaka', 'M250', 'DD51'].includes(code)
         ? 0.8
         : code === 'OM400'
           ? 0.7
@@ -409,7 +409,7 @@ export async function rideSpeeds(page, engine) {
           : cars.length !==
             (['EH500', 'Annaka'].includes(m.code)
               ? 14
-              : m.code === 'EF210'
+              : ['EF210', 'DD51'].includes(m.code)
                 ? 13
                 : m.code === 'M250'
                   ? 16
@@ -506,6 +506,7 @@ export async function rideSpeeds(page, engine) {
           !skyliner &&
           !kintaro &&
           !momotaro &&
+          m.code !== 'DD51' &&
           !parcel &&
           !kokuden &&
           !ginza &&
@@ -643,6 +644,27 @@ export async function rideSpeeds(page, engine) {
           )
         )
           throw Error('EH500 twin unit or freight on ' + m.code);
+      }
+      if (m.code === 'DD51') {
+        const wagons = cars.slice(1);
+        if (
+          m.speed !== 95 ||
+          m.rideCapacity !== 540 ||
+          cars[0].span !== 17.6 ||
+          Math.abs(wagons[0].offset - 18.4) > 0.0001 ||
+          cars[0].lamps.length !== 14 ||
+          Math.abs(wagons.at(-1).offset + wagons.at(-1).span - 180.84) > 0.0001 ||
+          new Set(wagons.map((w) => w.insignia)).size !== 12 ||
+          new Set(wagons.map((w) => w.body)).size !== 2 ||
+          cars[0].parts[0] === cars[1].parts[0] ||
+          wagons.some(
+            (w, i) =>
+              w.lamps ||
+              w.parts[0] !== cars[1].parts[0] ||
+              Math.abs(w.span - (i === 11 ? 13.17 : 12.77)) > 0.0001,
+          )
+        )
+          throw Error('DD51 or Taki 1000 oil wagons');
       }
       if (momotaro) {
         const wagons = cars.slice(1),
@@ -1820,7 +1842,30 @@ export async function rideSpeeds(page, engine) {
           piston.push(track.indexOf(Math.max(...track)));
         }
         if (piston.sort().join(',') !== '0,3') throw Error('Crankpins out of phase on ' + expected.code);
+      } else if (expected.code === 'DD51') {
+        const end = core.dieselPose((2 * Math.PI) / 3)?.slice(),
+          start = core.dieselPose((5 * Math.PI) / 3)?.slice();
+        if (
+          !engine.jacket?.length ||
+          !engine.diesel?.block.length ||
+          !engine.diesel.shaft.length ||
+          engine.stroke !== 200 ||
+          engine.cylinder !== -4.655 ||
+          start.length !== 25 * 16 ||
+          end.length !== start.length ||
+          Math.abs(start[12] - engine.cylinder) > 0.00001 ||
+          end[44] !== start[44] ||
+          Math.abs(end[46] - start[46] - 0.2 * Math.cos(Math.PI / 6)) > 0.00001 ||
+          core.dieselPose(NaN) !== null
+        )
+          throw Error('DD51 crankshaft or wrist travel');
       } else if (engine.jacket) throw Error('Cylinder on ' + expected.code);
+      if (
+        cars.some((c) => c.diesel) ||
+        display.cars.slice(1).some((c) => c.diesel) ||
+        (expected.code !== 'DD51' && (engine.diesel || core.dieselPose(0) !== null))
+      )
+        throw Error('Diesel outside DD51 preview');
       if (expected.code === 'N700S') {
         const tilt = core.comfort(1);
         if (

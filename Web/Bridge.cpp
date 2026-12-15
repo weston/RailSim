@@ -5,6 +5,7 @@
 #include "Parcels.h"
 #include "Koki.h"
 #include "Kintaro.h"
+#include "Aichi.h"
 #include "GranClass.h"
 #include "Gunma.h"
 #include "Hayabusa.h"
@@ -652,10 +653,10 @@ val formation(const Spec& s,Assembly& train,Stage stage){
                                     .oneWay=oneWay,.doors=&doors,.movingHandle=true,
                                     .pantograph=sharedCoach || (shop && s.kintaro() && i<2) || ((firstHikari(s) || ls01(s) || s.seto() || s.fittedExpress() || s.eastI() || s.jnrLocal()) && collector)?&arm:nullptr,
                                     .carIndex=i,.separatePanels=true,.animateJunior=shop,
-                                    .cylinderCover=shop && s.steam() && !i?&cover:nullptr,
+                                    .cylinderCover=shop && (s.steam() || s.aichi()) && !i?&cover:nullptr,
                                     .folds=folding || s.lse()?&leaves:nullptr,.sash=shop && folding?&sash:nullptr,
                                     .separateInterior=shop && (s.jnrLocal() || s.kansai() || s.gse() || s.spacia() || s.shiki() || s.mizukaze() || s.nanatsu()),
-                                    .steerTrucks=train.steer,.separateFreight=s.railCargo() || s.momotaro() || s.kintaro()});
+                                    .steerTrucks=train.steer,.separateFreight=s.railCargo() || s.hauledGoods()});
         if(train.steer)for(int j=0;j<int(gear.size())/2;j++){
             const auto type=jacobs::truck(s,i,j);
             if(!trucksByType.contains(type))trucksByType.emplace(type,mesh(jacobs::chassis(type),true));
@@ -694,8 +695,16 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         }
         if(!cover.meshes.empty()){
             item.set("jacket",mesh(cover,true));
-            item.set("cylinder",chestCenter);
-            item.set("stroke",int(std::round(1000.*steamLayout(s.series).stroke)));
+            if(s.aichi()){
+                item.set("cylinder",aichi::engine.x);
+                item.set("stroke",int(std::round(1000.*aichi::stroke)));
+                item.set("diesel",object({{"block",mesh(aichi::block(),true)},{"shaft",mesh(aichi::shaft(),true)},
+                    {"piston",mesh(aichi::piston(),true)},{"link",mesh(aichi::link(),true)},
+                    {"fan",mesh(aichi::fanBlades(),true)},{"fanX",val(-aichi::fan)}}));
+            }else{
+                item.set("cylinder",chestCenter);
+                item.set("stroke",int(std::round(1000.*steamLayout(s.series).stroke)));
+            }
         }
         if(!body.lamps.empty()){
             std::vector<float> lamps;
@@ -1279,6 +1288,15 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             cars.set(i,placed);
         }
     }
+    if(s.aichi()){
+        for(int i=0;i<count;i++){
+            auto placed=val::global("Object").call<val>("assign",val::object(),cars[i]);
+            if(i)placed.set("insignia",mesh(oil::numbers(i),true));
+            placed.set("offset",s.carOffset(i));
+            placed.set("span",s.length(i));
+            cars.set(i,placed);
+        }
+    }
     if(s.momotaro()){
         // Sixty boxes share three sets of vertices. A car holds its
         // own slot assignments and stencilled vehicle number.
@@ -1391,6 +1409,14 @@ val joiningFrames(double t){
     }
     poses.data.push_back(joiningGap(t));
     return val(typed_memory_view(poses.data.size(),poses.data.data())).call<val>("slice");
+}
+
+val dieselPose(double angle){
+    if(!exhibit || !exhibit->design.aichi() || !std::isfinite(angle))return val::null();
+    Assembly train;
+    train.data.reserve(25*16);
+    for(auto f:aichi::cycle(angle))train.frame(f);
+    return val(typed_memory_view(train.data.size(),train.data.data())).call<val>("slice");
 }
 
 val roofPose(double fraction){
@@ -1693,6 +1719,7 @@ EMSCRIPTEN_BINDINGS(kaitrain2) {
     function("comfort",&comfort);
     function("shellSeats",&shellSeats);
     function("turnSeats",&turnSeats);
+    function("dieselPose",&dieselPose);
     function("roofPose",&roofPose);
     function("pose",&pose);
     function("passing",&passing);

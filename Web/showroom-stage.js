@@ -487,6 +487,63 @@ function interiorTour(cars, body, code, head) {
   return null;
 }
 
+// On the DD51 the wheels stay still while the cutaway is turning.
+// Share one mesh for the twelve pistons and one for the rods.
+function openDiesel(data, body, build, core) {
+  const block = build(data.block),
+    shaft = build(data.shaft);
+  block.name = 'DML61Z';
+  body.add(block);
+  block.add(shaft);
+  shaft.name = 'Crankshaft';
+  shaft.matrixAutoUpdate = false;
+  shaft.traverse((piece) => {
+    piece.castShadow = false;
+  });
+  function copies(parts, name) {
+    return build(parts).children.map((piece) => {
+      const bank = new T.InstancedMesh(piece.geometry, piece.material, 12);
+      bank.name = name;
+      bank.frustumCulled = false;
+      bank.castShadow = false;
+      bank.receiveShadow = true;
+      block.add(bank);
+      return bank;
+    });
+  }
+  const wrist = copies(data.piston, 'Diesel pistons'),
+    rods = copies(data.link, 'Connecting rods');
+  const fan = build(data.fan),
+    second = fan.clone();
+  fan.name = second.name = 'Cooling fan';
+  fan.position.set(data.fanX, 0, 2.777);
+  second.position.set(-18 - data.fanX, 0, 2.777);
+  body.add(fan, second);
+  for (const rotor of [fan, second])
+    rotor.traverse((piece) => {
+      piece.castShadow = false;
+    });
+  let last;
+  const matrix = new T.Matrix4();
+  return function turn(visible, angle) {
+    block.visible = visible;
+    if (!visible || angle === last) return;
+    last = angle;
+    const pose = core.dieselPose(angle);
+    fan.rotation.z = angle;
+    second.rotation.z = -angle;
+    shaft.matrix.fromArray(pose);
+    shaft.matrixWorldNeedsUpdate = true;
+    for (const [j, banks] of [rods, wrist].entries()) {
+      for (let i = 0; i < 12; i++) {
+        matrix.fromArray(pose, (1 + 2 * i + j) * 16);
+        for (const bank of banks) bank.setMatrixAt(i, matrix);
+      }
+      for (const bank of banks) bank.instanceMatrix.needsUpdate = true;
+    }
+  };
+}
+
 export function displayTrack(canvas, core, index, entry, route, invalidate) {
   const gl = canvas.getContext('webgl2', {
     antialias: true,
@@ -785,10 +842,19 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
     batches.finish();
     const relight = tour?.lamps ? ginzaLights(train, ceiling, downlight) : null;
     const hatch = cars[0].trucks || cars[0].doorPart ? wheelHatch(coaches[0].body, inset, trash) : null;
+    const diesel =
+      cars[0].diesel && openDiesel(cars[0].diesel, coaches[0].body, (parts) => shape(merge(parts)), core);
     const jacket = cars[0].jacket && shape(merge(cars[0].jacket));
     if (jacket) {
       jacket.name = 'Cylinder jacket';
       coaches[0].body.add(jacket);
+    }
+    const far = diesel && jacket.clone();
+    const workLight = diesel && new T.PointLight(0xffebcf, 0, 3.52, 1.62);
+    if (far) {
+      far.scale.y = -1;
+      far.name = 'Far hood';
+      coaches[0].body.add(far, workLight);
     }
     const glass = (coach) => coach.body.children.filter((m) => m.material?.name === 'Glass');
     const frontPanes = glass(coaches[0]);
@@ -825,6 +891,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
       recess = 0,
       aisleTurn = 0,
       motion,
+      crank = 0,
       fanAngle = 0,
       roller = 0,
       headboard,
@@ -899,15 +966,28 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
         if (doorway) platform.position.x = x;
       }
       const seatsMoved = lastMotion !== motion;
+      diesel?.(pistons, crank);
       fans?.spin(fanAngle);
       if (benches && seatsMoved) {
         benches.fold(motion);
         renderer.shadowMap.needsUpdate = true;
       }
       if (beds?.fold(room?.beds ? motion : 0)) renderer.shadowMap.needsUpdate = true;
-      if (jacket && jacket.visible === pistons) {
-        jacket.visible = !pistons;
-        renderer.shadowMap.needsUpdate = true;
+      if (jacket) {
+        // Lift only the panel facing the camera. Keep the rear wall
+        // in place as a backdrop for the crank and connecting rods.
+        const side = Math.sin(azimuth) > 0 ? 1 : -1;
+        const left = !pistons || !!(diesel && side > 0);
+        const right = !pistons || side < 0;
+        if (workLight) {
+          workLight.intensity = pistons ? (dark ? 1.96 : 0.62) : 0;
+          workLight.position.set(cars[0].cylinder, side * 0.926, 2.38);
+        }
+        if (jacket.visible !== left || (far && far.visible !== right)) {
+          jacket.visible = left;
+          if (far) far.visible = right;
+          renderer.shadowMap.needsUpdate = true;
+        }
       }
       lastMotion = motion;
       if (trays && seatsMoved) trays(motion);
@@ -1160,7 +1240,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
         // Frame the loading lane above the controls on landscape phones.
         if (yard) z -= 0.43 + 1.816 * compact;
         const reach = radius * Math.cos(elevation);
-        const focusY = yard ? -2.58 : pistons ? 1.184 * Math.tanh(5 * Math.sin(azimuth)) : 0;
+        const focusY = yard ? -2.58 : pistons && !diesel ? 1.184 * Math.tanh(5 * Math.sin(azimuth)) : 0;
         const forward = x + reach * Math.cos(azimuth),
           across = focusY + reach * Math.sin(azimuth);
         const eye = z + radius * Math.sin(elevation);
@@ -1176,7 +1256,9 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
           : headboard
             ? 2.307
             : pistons
-              ? 1.804
+              ? diesel
+                ? 2.206
+                : 1.804
               : join && !join.both
                 ? 2.974
                 : wheels || arm
@@ -1198,9 +1280,9 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
       camera.updateProjectionMatrix();
       // On a phone the zoom rail sits over the headboard or the
       // open cylinder. Leave room for it while the engine is centred.
-      if (steam && (front || pistons)) {
+      if ((steam || diesel) && ((front && steam) || pistons)) {
         const margin = 1 - T.MathUtils.smoothstep(w, 324, 525);
-        camera.projectionMatrix.elements[8] = (pistons ? 0.207 : 0.188) * margin;
+        camera.projectionMatrix.elements[8] = (diesel ? 0.031 : pistons ? 0.207 : 0.188) * margin;
       }
       camera.projectionMatrix.elements[9] = inside
         ? -0.076 - 0.117 * compact
@@ -1289,7 +1371,12 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
       rearNose,
       body,
       steam,
-      engine: jacket && { radius: cars[0].driverRadius, x: cars[0].cylinder, stroke: cars[0].stroke },
+      engine: jacket && {
+        diesel: !!diesel,
+        radius: cars[0].driverRadius,
+        x: cars[0].cylinder,
+        stroke: cars[0].stroke,
+      },
       boxes,
       boxAt(clientX, clientY) {
         const r = canvas.getBoundingClientRect();

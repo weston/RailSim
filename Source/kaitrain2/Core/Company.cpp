@@ -41,6 +41,7 @@ Estimate estimate(const Spec& s){
     else if(yamanote(s))capacity=142*2+160*9;
     else if(shonan(s))capacity=135*2+161*2+160*4+90*2;
     else if(chuo(s))capacity=142*2+160*7+155+86+94;
+    else if(s.aichi())capacity=12*45;
     else if(s.annaka())capacity=483; // whole tonnes from 12 x 40.3 t
     else if(s.kintaro())capacity=256; // whole tonnes from 24 x 10.7 t
     else if(s.momotaro())capacity=(s.cars-1)*5*5;

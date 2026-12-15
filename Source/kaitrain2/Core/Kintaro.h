@@ -19,4 +19,5 @@ namespace rail::taki {
 inline constexpr double cx=-5.25,cz=2.018,radius=1.13;
 Model car(const Spec&,int index,bool split,Model* trucks);
 Model number(int index);
+void truckFrame(Model&,double x);
 }

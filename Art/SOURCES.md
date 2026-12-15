@@ -43,6 +43,12 @@ Mapzen. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Adminis
 
 kaitrain2 quantizes the heights, groups sea samples and estimates structure types for gameplay. Mapzen and the source agencies have no role in those estimates.
 
+## DD51 Aichi and Taki 1000
+
+The model draws on [DD51 1801 hauling its March 2021 oil train](https://commons.wikimedia.org/wiki/File:Dd51sayonara.jpg), [the farewell headboard](https://railf.jp/news/2021/03/11/180000.html), [a side view of 1803](https://commons.wikimedia.org/wiki/File:JRF_DD51_1803_20070812.jpg) and [the DD51 history and specifications](https://ja.wikipedia.org/wiki/国鉄DD51形ディーゼル機関車). See [Hitachi’s original DD51 report](https://www.hitachihyoron.com/jp/pdf/1963/04/1963_04_09.pdf#page=3) for the arrangement of the driving and carrying axles. The hood reveals an original animation inspired by the DML61Z. The two banks, 60-degree angle, 180 mm bore and 200 mm stroke follow [the railway engine table in Heat Transfer](https://www.htsj.or.jp/wp/media/2014_04.pdf#page=29). Rod length, bearing spacing, ports, hoses, fan motion and colours are illustrative.
+
+The [Taki 1000 dimensions, side views and load](https://ja.wikipedia.org/wiki/JR貨物タキ1000形貨車) informed the variable-radius tank, ladder, catwalk and two-tone finish. The short freight uses twelve wagons. The serial numbers, Kai Oil graphics and locomotive badge are our own. All geometry and lettering were drawn in code. No source photographs ship with the game.
+
 ## EH500 and the Annaka freight
 
 The two cab variants, centre connection, frames, PS22E linkages, blue 31-foot boxes and Taki 1200 mineral wagons are original meshes. See [EH500 data and production changes](https://ja.wikipedia.org/wiki/JR貨物EH500形電気機関車), [EH500-3](https://commons.wikimedia.org/wiki/File:JRF_EH500-3.jpg), [EH500-21](https://commons.wikimedia.org/wiki/File:JRF_EH500-21_Joban-Line.jpg), [side photographs](https://kanorail.com/EH500/EH500.htm#EH500_21) and [an Annaka run with twelve Taki wagons](https://gmjg23j6e6hkomagawa.blog.fc2.com/blog-entry-2014.html). Dimensions, weights, rated power and tractive effort guide the simulation. Roof linkage lengths and fittings are estimates from photos.

@@ -71,7 +71,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
     if (engine) {
       frame.insertAdjacentHTML(
         'beforeend',
-        `<div class="rr-tours rr-engine">${action('pistons', 'Pistons', 'piston', 'Pistons')}${action('revolve', 'Pause', 'pause', 'Pause')}</div>`,
+        `<div class="rr-tours rr-engine">${action('pistons', engine.diesel ? 'V12' : 'Pistons', 'piston', engine.diesel ? 'V12 engine' : 'Pistons')}${action('revolve', 'Pause', 'pause', 'Pause')}</div>`,
       );
     }
     let revolving = false,
@@ -231,7 +231,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         degrees += dt * 54;
         if (degrees >= 360) {
           degrees -= 360;
-          cycleStart += Math.PI * 2 * engine.radius;
+          if (!engine.diesel) cycleStart += Math.PI * 2 * engine.radius;
         }
         pistonSlider();
       }
@@ -267,6 +267,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         ...view,
         zoom,
         distance: metres,
+        crank: (degrees * Math.PI) / 180,
         fanAngle,
         motion,
         roller,
@@ -339,6 +340,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         const rear = view.x < -length / 2;
         return [rear ? 0.16 - length : -0.16, 1.579, rear ? Math.PI : 0, 0.169, 5.252, 3.491];
       }
+      if (selection === 'pistons' && engine.diesel) return [engine.x, 1.998, -1.464, 0.167, 6.212, 3.602];
       if (selection === 'pistons')
         return [engine.x - 0.681, engine.radius + 0.094, -Math.PI / 2, 0.02, 6.55, 3.295];
       if (selection === 'join') return [view.x, 1.205, -Math.PI / 2, 0.143, 7, 10];
@@ -561,12 +563,15 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         return;
       }
       if (section) {
-        frame.querySelector('.rr-caption span').textContent = 'Pistons · ' + engine.stroke + ' mm stroke';
+        frame.querySelector('.rr-caption span').textContent =
+          (engine.diesel ? 'V12 · ' : 'Pistons · ') + engine.stroke + ' mm stroke';
         cursor.max = 360;
-        cursor.setAttribute('aria-label', 'Turn the driving wheels');
+        cursor.setAttribute('aria-label', engine.diesel ? 'Turn the crankshaft' : 'Turn the driving wheels');
         // The near crank is a quarter of a turn ahead of the far one.
-        degrees = ((metres * 180) / (Math.PI * engine.radius) + 450) % 360;
-        cycleStart = metres - (engine.radius * degrees * Math.PI) / 180;
+        if (!engine.diesel) {
+          degrees = ((metres * 180) / (Math.PI * engine.radius) + 450) % 360;
+          cycleStart = metres - (engine.radius * degrees * Math.PI) / 180;
+        }
         pistonSlider();
         invalidate();
         return;
@@ -666,7 +671,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
     function pistonSlider() {
       // The slider wraps at 360°. Keep the pilot wheels and sleepers
       // advancing continuously even though the dial starts over.
-      metres = cycleStart + (engine.radius * degrees * Math.PI) / 180;
+      if (!engine.diesel) metres = cycleStart + (engine.radius * degrees * Math.PI) / 180;
       const angle = Math.round(degrees);
       cursor.value = angle;
       cursor.setAttribute('aria-valuetext', angle + ' degrees');

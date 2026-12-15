@@ -10,6 +10,7 @@
 #include "Parcels.h"
 #include "Koki.h"
 #include "Kintaro.h"
+#include "Aichi.h"
 #include "Saloon.h"
 #include "Express.h"
 #include "NumberPlate.h"
@@ -907,7 +908,8 @@ Model trialPanels(const Spec& s,TrialPanel layout){
 }
 Model buildDoor(Spec spec){
     Model m;
-    if(spec.kintaro() || spec.momotaro())koki::gangwayDoor(m,1,0.,spec.kintaro()?CabSlate:CabBlue);
+    if(spec.aichi())aichi::door(m,1,0.);
+    else if(spec.kintaro() || spec.momotaro())koki::gangwayDoor(m,1,0.,spec.kintaro()?CabSlate:CabBlue);
     else if(spec.railCargo())parcel::door(m,1,0.);
     else if(spec.steam()){
         m.box(Paint,{0,1.624,1.775},{1.254,.052,1.012});
@@ -1547,6 +1549,7 @@ Model buildCar(Spec spec,Car role,CarBuild options){
         return coach;
     }
     const int car=role==Car::Lead?0:role==Car::Tail?spec.cars-1:carIndex;
+    if(spec.aichi() && car)return oil::wagon(spec,car,separateFreight,trucks);
     if(spec.annaka() && car>=2)return taki::car(spec,car,separateFreight,trucks);
     if(spec.koki() && car>=spec.firstWagon())return koki::wagon(spec,car,separateFreight,trucks);
     if(role==Car::Tail)spec.noseCm=spec.rearNoseCm();
@@ -1562,7 +1565,15 @@ Model buildCar(Spec spec,Car role,CarBuild options){
     double h=shellHeight(spec,role,carIndex);
     bool engine=role==Car::Lead && spec.locomotive();
     bool wagon=spec.freight() && !engine;
-    if(spec.kintaro()){
+    if(spec.aichi()){
+        aichi::diesel(m,cylinderCover);
+        if(!animatedWiper)buildWiper(m,spec,-1);
+        cockpit(m,spec);
+        Model back;
+        buildWiper(back,spec,-1);
+        cockpit(back,spec);
+        m.mount(back,aichi::reverse);
+    }else if(spec.kintaro()){
         buildNose(m,spec,car==1,!car && animatedWiper);
         cockpit(m,spec);
         kintaro::body(m,car==1);
@@ -1930,10 +1941,10 @@ Model buildCar(Spec spec,Car role,CarBuild options){
     }
     sizeBody(m,spec);
     if(arm)sizeBody(*arm,spec);
-    if(spec.momotaro() || (spec.kintaro() && car==1)){
-        // Both locomotives have a second desk at rest. On an EH500 it
+    if(spec.aichi() || spec.momotaro() || (spec.kintaro() && car==1)){
+        // These locomotives have a second desk at rest. On an EH500 it
         // sits in the independently turning rear half, facing the wagons.
-        const Frame rear=spec.kintaro()?kintaro::turn:Frame{{-18.2,0,0},{-1,0,0},{0,-1,0}};
+        const Frame rear=spec.aichi()?aichi::reverse:spec.kintaro()?kintaro::turn:Frame{{-18.2,0,0},{-1,0,0},{0,-1,0}};
         if(spec.kintaro()){
             Model unit=std::move(m);
             m={};
@@ -1969,7 +1980,10 @@ Model buildCar(Spec spec,Car role,CarBuild options){
             seat.facing+=pi;
         }
     }
-    if(spec.kintaro()){
+    if(spec.aichi()){
+        if(cylinderCover)sizeBody(*cylinderCover,spec);
+        for(double d:{3.43,9.,14.57})aichi::truck(trucks?*trucks:m,-d,d==9.);
+    }else if(spec.kintaro()){
         kintaro::collectorBase(m,car==1,arm!=nullptr);
         for(bool back:{false,true}){
             double x=spec.truckInset(car,back);

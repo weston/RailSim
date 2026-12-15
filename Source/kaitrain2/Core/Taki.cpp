@@ -176,7 +176,8 @@ void ends(Model& m,int k,bool last){
 
 // FT21A. The shorter frame and low bolster keep the shell below
 // the roofline of the locomotive, with a gap under the tank saddles.
-void truck(Model& m,double x){
+}
+void truckFrame(Model& m,double x){
     m.box(Iron,{x,0,.493},{.398,1.989,.247});
     m.tube(CabSlate,{x,0,.516},{x,0,.876},.185,13);
     for(int k:{-1,1}){
@@ -214,7 +215,6 @@ void truck(Model& m,double x){
         m.box(Zinc,p(.276*k,1.135,.671),{.14,.135,.098});
     }
 }
-}
 
 Model number(int index){
     Model m;
@@ -233,7 +233,7 @@ Model car(const Spec& s,int index,bool split,Model* trucks){
         pipes(m,k);
         ladder(m,k);
         decals(m,k);
-        truck(trucks?*trucks:m,cx+k*3.5);
+        truckFrame(trucks?*trucks:m,cx+k*3.5);
         m.box(Copper,{cx,1.006*k,.978},{8.889,.114,.107});
     }
     m.tube(Carmine,{cx,0,.674},{cx,0,.99},.331,19);

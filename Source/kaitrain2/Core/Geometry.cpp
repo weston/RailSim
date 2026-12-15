@@ -340,6 +340,19 @@ PBR material(Surface id,const Spec& spec) {
         if(id==Alloy){result.rgb=0x888c90;result.metal=.377;result.rough=.538;}
         if(id==CabSlate){result.rgb=0x424851;result.metal=.46;result.rough=.593;}
     }
+    if(spec.aichi()){
+        if(id==Paint){result.rgb=0xe04c27;result.metal=.189;result.rough=.326;}
+        if(id==Stripe){result.rgb=0xf2efdd;result.metal=.241;result.rough=.366;}
+        if(id==Shell){result.rgb=0xd5d5c8;result.metal=.363;result.rough=.461;}
+        if(id==Body){result.rgb=0x818889;result.metal=.34;result.rough=.494;}
+        if(id==CabSlate){result.rgb=0x3d4247;result.metal=.353;result.rough=.53;}
+        if(id==CabGreen){result.rgb=0x367367;result.metal=.187;result.rough=.399;}
+        if(id==CabTurquoise){result.rgb=0x149c87;result.metal=.231;result.rough=.336;}
+        if(id==CabBlue){result.rgb=0x1a5956;result.metal=.26;result.rough=.412;}
+        if(id==Alloy){result.rgb=0x9a9b98;result.metal=.344;result.rough=.403;}
+        if(id==Zinc){result.rgb=0xa5a7a5;result.metal=.377;result.rough=.44;}
+        if(id==Beacon){result.rgb=0xd62b35;result.glow=.141;result.rough=.351;}
+    }
     if(spec.kintaro()){
         bool mineral=spec.annaka();
         if(id==Paint){result.rgb=mineral?0xcc142d:0x9e142f;result.metal=.301;result.rough=.297;}

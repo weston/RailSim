@@ -4,7 +4,7 @@
 |---|---|---|
 | ![E5 among the autumn trees](../Art/Fleet/E5.jpg) | ![C62 at speed](../Art/Fleet/C62.jpg) | ![E235 in Tokyo](../Art/Fleet/E235.jpg) |
 | [Nankai Rapi:t](../Art/Fleet/Rapit.jpg) | [Twilight Express Mizukaze](../Art/Fleet/87.jpg) | [DD51](../Art/Fleet/DD51.jpg) |
-| ![Rapi:t portholes](../Art/Fleet/Rapit.jpg) | ![Mizukaze observation deck](../Art/Fleet/87.jpg) | ![DD51 hauling containers](../Art/Fleet/DD51.jpg) |
+| ![Rapi:t portholes](../Art/Fleet/Rapit.jpg) | ![Mizukaze observation deck](../Art/Fleet/87.jpg) | ![DD51 hauling oil wagons](../Art/Fleet/DD51.jpg) |
 
 In the default browser game, **Train shop** lets you compare speeds, buy a train and watch its assembly. Pick a start and destination, then tap the train on the ticket to choose from your collection. Every train can use every open route.
 
@@ -15,6 +15,7 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 * Drag to turn, pinch or scroll to zoom, and double-tap to reset the zoom. A keyboard also works with the arrow keys, +, − and 0.
 * Choose **M250**, **EF210** or **EH500 Kintaro** and try the [container crane](#move-a-container). Tap a box to move it on or off the train.
 * On either **EH500**, try [switching pantographs](#swap-the-working-arm). The big red engine is really two halves joined in the middle.
+* Choose **DD51** and [look inside a V12](#inside-a-diesel-engine). Turn it around to see the other six pistons.
 * On **E926 East i**, try **Inspect**. Tap the monitor or the three colored camera keys to [look under the train](#switch-inspection-cameras).
 * **Front**, **Side** and **Back** jump to different angles. Drag the slider to see each car. Try the last car of Seven Stars at night.
 * Compare the **E3** and **E8** Tsubasa. Tap the moon, then **Back**. On the E3 look for two red lights in the middle of the nose. The E8 has a row of six above the driver.
@@ -78,6 +79,18 @@ Open **Train shop → D51 → 3D → Pistons**. Drag the slider to **0°** and t
 **Play** turns the wheels slowly. Pinch out to see the piston rings or pinch in until you can follow the rod all the way to the second driving axle. Turn the engine around to see why the two sides move a quarter turn apart. Tap **Wheels** to put the covers back on.
 
 The [cylinder dimensions](../Art/SOURCES.md#steam-motion) differ across the fleet. On a D51, C62 or C57 the piston travels 660 mm. The other four engines have a 610 mm stroke. The simulated mechanism uses a fixed setting for steam admission. The cutaway shows the moving steel parts and omits steam flow.
+
+### Inside a diesel engine
+
+Choose **Train shop → DD51 → 3D → V12 engine**. The red side panel lifts away. Look for six brass piston tops. Drag the picture around to see the other six. Tap the moon to turn on the work light. Try **Pause**, then drag the slider to see how one crankshaft moves both rows.
+
+| DD51 1801 at work | One of the two V12 engines |
+|---|---|
+| ![Red centre cab and oil wagons by the water](Captures/Fleet/DD51-haul.jpg) | ![A row of pistons in the open engine bay](Captures/Fleet/DD51-cutaway.jpg) |
+
+**Roof** shows the two big radiator fans. **Wheels** shows the six axles. The pair under the cab roll freely and sit closer together than the others. Move back one car to see the steps by the coupler, then follow the ladder to the tank hatch. Look for the two red discs at the very end.
+
+The [Aichi locomotive](../Art/SOURCES.md#dd51-aichi-and-taki-1000) and twelve Taki 1000 wagons measure 180.84 m on Japan routes. They can carry 540 tonnes at up to 95 km/h. Short rides give this heavy train extra help accelerating. The shop cutaway runs in slow motion and leaves out the cylinder walls so you can see the rods move. The short Midori train keeps its earlier body and wagons.
 
 ### Move a container
 
@@ -818,7 +831,7 @@ These join the existing 285 Sunrise Express. The [Japan National Tourism Organiz
 | 44 | [EF210 Momotaro](../Art/Fleet/EF210.jpg) | Twin cabs on a six-axle engine, twelve Koki 107s and [60 short boxes](#try-the-shorter-boxes) |
 | 45 | [EH500 Kintaro](../Art/Fleet/EH500.jpg) | Red twin power sections, [working pantographs](#swap-the-working-arm) and 24 long boxes |
 | 60 | [EH500-21 Annaka](../Art/Fleet/Annaka.jpg) | Bright red cab, 12 numbered brown Taki 1200 wagons and a 95 km/h limit |
-| 46 | [DD51 Diesel Locomotive](../Art/Fleet/DD51.jpg) | Center cab, twin hoods and handrails |
+| 46 | [DD51 Diesel Locomotive](../Art/Fleet/DD51.jpg) | Aichi 1801, [V12 cutaway](#inside-a-diesel-engine) and green Taki 1000 oil wagons |
 | 47 | [M250 Super Rail Cargo](../Art/Fleet/M250.jpg) | 16 cars, 28 removable containers and a [working crane](#move-a-container) |
 
 On a [company freight service](Captures/CargoUI.png), waiting goods and shipments use tonnes. The two towns generate goods independently of passengers. A shipment pays ¥950 per tonne upon arrival. The fare buttons affect passenger services only. A heavier load increases moving mass. **Crew seat** looks out from the engine. Containers remain on the wagons as the load counter changes. References include [Japan's transport ministry](https://www.mlit.go.jp/tetudo/tetudo_tk2_000022.html), the [JR Freight overview](https://www.carecprogram.org/uploads/2015-RWG-Meeting-P15_-JR-Freight_KNishimura_EN.pdf#page=16) and [DD51 photos](https://www.kanorail.com/DD51/DD51.htm).
