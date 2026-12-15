@@ -129,6 +129,18 @@ export function checkRides(models) {
   assert.deepEqual(twins.line.back, south);
   assert.ok(twins.chooseJourney('Tokyo', 'Yokohama') && twins.chooseTrain('E5'));
   assert.deepEqual(twins.start(), south);
+  const kyushu = new Rides(models, origin);
+  kyushu.line.rides = 9;
+  kyushu.s.cash = 900;
+  assert.ok(kyushu.buyTrain('N700S') && kyushu.buyTrain('Kamome'));
+  const y1 = kyushu.start();
+  assert.equal(y1.train, 'Kamome');
+  assert.ok(kyushu.update(y1, { position: 41, speed: 65 }));
+  const port = new Rides(models, origin);
+  assert.ok(port.read(kyushu.save()));
+  assert.deepEqual(port.s.trains, ['E233', 'N700S', 'Kamome']);
+  assert.equal(port.model.code, 'Kamome');
+  assert.equal(rideTrip(port).limit, 260);
   ticket500.speed = 309;
   assert.equal(updated.read(old500.save()), null);
   assert.ok(!test.unlimited);

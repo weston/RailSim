@@ -34,12 +34,48 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 * On the **E2** compare car 8 with car 9 using **Side**. In car 8 two rows of seats share each wide window. The Green Car has a window for each row, wider spacing and a single entrance at the back. Tap **Door** to find the green number 9. Try **Roof** on cars 4 and 6 to find the two pantographs.
 * Tap the moon for **Night lights**. Turn the train to see the glow fade as the nose hides the headlamps. The last container wagon on the EF210, EH500 and DD51 carries red reflector discs.
 * **Wheels** runs and pauses the moving parts. On streamlined trains a cutaway shows the wheels behind the outer cover.
-* All 39 self-propelled passenger sets have car numbers and bilingual destination boards. Look for **横浜 / YOKOHAMA** on the outbound shuttle and **東京 / TOKYO** on the way back. On the 285 Sunrise, look above the steps between the two rows of windows. The service names and equipment codes are for the game. You can run any train on any line.
+* All 40 self-propelled passenger sets have car numbers and bilingual destination boards. Look for **横浜 / YOKOHAMA** on the outbound shuttle and **東京 / TOKYO** on the way back. On the 285 Sunrise, look above the steps between the two rows of windows. The service names and equipment codes are for the game. You can run any train on any line.
 * The viewer uses the same vehicle geometry and moving parts as a ride. It loads on demand, on a straight section of track with studio lighting, without loading a route or starting the train.
 
 | E1 Max · Stairs behind the door | D51 · Rods and driving wheels |
 |---|---|
 | ![Open E1 Max entrance with a staircase and a green service cabinet](Captures/Fleet/E1-door.jpg) | ![D51 running gear in Wheels view](Captures/Fleet/D51-wheels.jpg) |
+
+### Ride the Nozomi in two classes
+
+In **Train shop → N700S → 3D**, tap **Inside**. Drag the slider down the aisle. Look for your row number above the window, then try **Recline** and **Blinds**.
+
+| Ordinary seats · Car 1 | Green Car · Car 8 |
+|---|---|
+| ![Blue seats, three on one side and two on the other](Captures/Fleet/N700S-blue.jpg) | ![Brown reclining seats with reading lights](Captures/Fleet/N700S-green.jpg) |
+
+Tap **Outside → Green Car** to jump to car 8. Watch the cushion move as the back tilts. There are four seats per row here and the windows are wider. Tap **Sit up** to reset the seats.
+
+The 404.7 m train follows the [original J1 layout](../Art/SOURCES.md#n700s-nozomi). It has 1,123 ordinary seats and 200 Green Car seats in cars 8–10. Look for the two wheelchair spaces in the last two rows of car 11. Later trains have different seating.
+
+### Six cars to Nagasaki
+
+Choose **N700S-8000 Kamome → 3D**. Look for the red belly, black canopy and little wing badge on the nose. Tap **Inside → Open tables**. Two leaves unfold from the armrest for each of the 158 reserved seats. Use **Blinds** to shade the windows.
+
+| Charcoal seats in car 1 | Car 3, rows 11 and 12 | Non-reserved seats in car 4 |
+|---|---|---|
+| ![Folding tables open between the reserved seats](Captures/Fleet/Kamome-tables.jpg) | ![Four wheelchair spaces and the two single seats](Captures/Fleet/Kamome-car3.jpg) | ![Yellow seats, three on one side and two on the other](Captures/Fleet/Kamome-car4.jpg) |
+
+Tap **Outside → Side**, slide to car 2, then tap **Inside**. Each of the first three cars has its own patterned fabric. Stop near the end of car 3 to see the four wheelchair spaces. The last three cars each fit an extra seat across the aisle.
+
+The [Y1 set](../Art/SOURCES.md#n700s-8000-kamome) has 391 seats, a pair of roof collectors and twelve doors along the platform. The game adjusts the door widths and some row spacing for clearance. **Hakata → Nagasaki** includes the connecting service in the same ride. You can drive the Kamome on any unlocked route.
+
+### Join two trains at Morioka
+
+Open **E5 Hayabusa → 3D → Join**. The green nose opens first. The red Komachi rolls up, stops twice and eases forward until the couplers click together. Start from the **E6** for a view into the red nose. Choose the **H5** to find the purple stripe.
+
+| Komachi approaching | Couplers together | Both cabs |
+|---|---|---|
+| ![E6 with its two nose covers open](Captures/Fleet/Morioka-E6.jpg) | ![The two heads meeting between the noses](Captures/Fleet/Morioka-joined.jpg) | ![Side view of the red and green trains](Captures/Fleet/Morioka-both.jpg) |
+
+Tap **Pause** or drag the slider to stop anywhere. Turn the view to look inside a nose. Tap **Both trains** to see the two cabs, or **Separate** to watch them pull apart. With reduced motion, the buttons jump to each end of the slider.
+
+This [shortened joining sequence](../Art/SOURCES.md#joining-at-morioka) uses just cars 10 and 11 on the inspection track. You can try it for free. It leaves your selected train, rides and purchases alone.
 
 ### Three cabins on one Hayabusa
 
@@ -286,7 +322,7 @@ The train shop and collection show how many cars each Shinkansen has. Short and 
 | 10 | [E5](https://www.jreast.co.jp/train/shinkan/e5.html), [H5](#find-the-snowflakes), E2, 200, [E956 ALFA-X](#two-ends-of-the-alfa-x) |
 | 8 | [500 Kodama](https://www.jr-odekake.net/railroad/train/500/), E4 Max |
 | 7 | [E6](https://www.jreast.co.jp/train/shinkan/e6.html), E3, E8, [923 Doctor Yellow](https://www.jr-odekake.net/navi/the_last_run/project-t5/) |
-| 6 | 800 |
+| 6 | 800, [N700S-8000 Kamome](#six-cars-to-nagasaki) |
 
 Each car follows the rails on its own bogies. The intermediate coaches share geometry and have individual wheel poses, seats and riders. The assembly hall has four lifting bays. On purchase, the crane lowers up to four cars from your actual train, starting with its cab. Watch the wheels during the third shot. Steam engines keep the cylinders, pistons and connecting rods on the chassis as the boiler descends. The complete train is waiting at the station. The company game and test track keep their compact sets, platform limits and prices.
 
@@ -315,7 +351,7 @@ These are original interpretations adapted to one fictional line. The names belo
 | 0 | [E5 Hayabusa](../Art/Fleet/E5.jpg) | U38 · low canopy, four lamps over the glass, a tapered pink stripe and a 15 m nose | [U38 references](../Art/SOURCES.md#e5-hayabusa) |
 | 1 | [E6 Komachi](../Art/Fleet/E6.jpg) | Z8, swept crimson hood, tall headlight clusters and [gold seats](#inside-the-mini-shinkansen) | [JR East E6](https://www.jreast.co.jp/train/shinkan/e6.html) |
 | 2 | [E7 Kagayaki](../Art/Fleet/E7.jpg) | Copper ribbons, paired wipers, diamond lamp clusters and [reclining GranClass seats](#a-seat-in-granclass) | [JR East E7](https://www.jreast.co.jp/train/shinkan/e7.html) |
-| 3 | [N700S Nozomi](../Art/Fleet/N700S.jpg) | Wide bill, sculpted shoulders and twin navy lines | [N700S photo](https://commons.wikimedia.org/wiki/File:JR_Series-N700S-J30_Nozomi-4.jpg) |
+| 3 | [N700S Nozomi](../Art/Fleet/N700S.jpg) | J1 · wing-shaped shoulders, swept silver lamp pods, curved quarter windows and a split navy belt | [J1 references](../Art/SOURCES.md#n700s-nozomi) |
 | 4 | [923 Doctor Yellow](../Art/Fleet/923.jpg) | Yellow inspection train with roof pods and fewer passenger windows | [923 photo](https://commons.wikimedia.org/wiki/File:Type923-T4.jpg) |
 | 5 | [0 Series Hikari](../Art/Fleet/0.jpg) | Domed coupling cover, six diamonds and two [café cars](#coffee-on-the-original-hikari) | [0 Series photos](https://kanorail.com/TEC/0kei.htm) |
 | 6 | [500 Series Kodama](../Art/Fleet/500.jpg) | V9 · Rounded silver taper, single-arm collectors, three seating layouts | [JR West](https://www.jr-odekake.net/railroad/train/500/) |
@@ -328,7 +364,7 @@ These are original interpretations adapted to one fictional line. The names belo
 
 ### Expanded roster
 
-The six tabs now hold 53 trains, including the existing KiHa 40 in City & local. Numbers in the first column are stable save IDs. Click a name for a rendered preview.
+The six tabs now hold 54 trains, including the existing KiHa 40 in City & local. Numbers in the first column are stable save IDs. Click a name for a rendered preview.
 
 | ID | Shinkansen | Detail |
 | ---: | --- | --- |
@@ -344,6 +380,7 @@ The six tabs now hold 53 trains, including the existing KiHa 40 in City & local.
 | 50 | [E956 ALFA-X](../Art/Fleet/E956.jpg) | Different noses at each end, silver sides and a turquoise flash under the windscreen |
 | 51 | [500 Series Nozomi](../Art/Fleet/500W.jpg) | W9 · 16 cars, wing-shaped collectors, three Green Cars and [folding tables](#two-generations-of-the-500-series) | [W9 references](../Art/SOURCES.md#500-series-nozomi) |
 | 52 | [H5 Hayabusa](../Art/Fleet/H5.jpg) | H1 · Lavender stripe, snowflake blinds, [three northern carpets](#find-the-snowflakes) and two working pantographs | [H1 references](../Art/SOURCES.md#h5-hayabusa) |
+| 53 | [N700S-8000 Kamome](../Art/Fleet/Kamome.jpg) | Y1 · Red skirt, black canopy, four fabrics and [folding armrest tables](#six-cars-to-nagasaki) |
 
 Try the **300 Series** and the **E1 Max** on the same route. Compare the [300's low wedge](https://kanorail.com/TEC/300kei.htm) at 270 km/h with the [earlier of the two E1 paint schemes](https://www.uraken.net/rail/alltrain/uratetsu-e1.html) at 240 km/h. In **3D**, choose **Door** on either Max. You can see the twin stairways even behind the cab. The game uses a common four-across layout for both decks. The [real E1](https://sonicrailgarden.sakura.ne.jp/seat_e1.html) included several different seating arrangements.
 

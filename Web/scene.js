@@ -355,7 +355,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       if (shonan && s.name === 'Paint') s.rgb = 0xf2771d;
       if (
         (s.name === 'Carmine' && ['100', '0', 'E7'].includes(entry.code)) ||
-        (['E5', 'H5'].includes(entry.code) && ['Timber', 'Plaster', 'Carmine'].includes(s.name))
+        (['E5', 'H5', 'N700S'].includes(entry.code) && ['Timber', 'Plaster', 'Carmine'].includes(s.name))
       ) {
         const mat = base[i].clone();
         mat.color.setHex(s.rgb);
@@ -366,7 +366,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       }
       if (['Linen', 'Carpet'].includes(s.name)) {
         const mat = stock.saloon(base[i], entry.code, length);
-        if (entry.code === 'E5' || entry.code === 'H5') mat.color.setHex(s.rgb);
+        if (entry.code === 'E5' || entry.code === 'H5' || entry.code === 'N700S') mat.color.setHex(s.rgb);
         local.push(mat);
         return mat;
       }

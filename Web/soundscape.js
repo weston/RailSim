@@ -132,6 +132,12 @@ export function studio(ctx, bank = {}) {
   return {
     add,
     motor: motor.input,
+    effect(buffer, time = ctx.currentTime) {
+      const part = ctx.createBufferSource();
+      part.buffer = buffer;
+      part.connect(limiter);
+      part.start(time);
+    },
     cue(notes, time = ctx.currentTime) {
       for (const [i, pitch] of notes.entries()) {
         const at = time + 0.115 * i;
@@ -164,7 +170,7 @@ export function studio(ctx, bank = {}) {
     set(data, open, time = ctx.currentTime) {
       if (!playing) main.gain.setTargetAtTime(0.87, time, 0.03);
       playing = true;
-      rail.frequency.setTargetAtTime(data.cutoff, time, 0.045);
+      rail.frequency.setTargetAtTime(Math.min(data.cutoff, ctx.sampleRate * 0.5), time, 0.045);
       wet.setTargetAtTime(data.air * 0.56, time, 0.067);
       for (const name in layers) layers[name].set(data[name], time);
       if (data.tools) {
@@ -271,6 +277,13 @@ export function audio(samples, models) {
     prepare,
     stop,
     park,
+    effect(make) {
+      unlock();
+      if (!mix || muted || document.hidden) return;
+      const clip = make(ctx);
+      mix.effect(clip);
+      if (!playing) suspend = setTimeout(() => ctx.suspend().catch(() => {}), clip.duration * 1000 + 145);
+    },
     cue(notes) {
       if (!mix || muted || document.hidden) return;
       mix.cue(notes);

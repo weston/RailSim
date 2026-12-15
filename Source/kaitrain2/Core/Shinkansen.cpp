@@ -161,15 +161,16 @@ Section section(const Spec& spec,double t){
                 .169*ease(u/.51)*(1.-ease((u-.74)/.26)),.524+.051*ease((u-.72)/.28)};
         }
         case Series::N700S:{
-            // The broad shoulders crest well before the narrower cabin.
-            // A small crease along the coupler fairing softens toward the cab.
-            const double bulge=std::sqrt(std::max(0.,1.-std::pow(std::max(0.,1-t/.227),2)));
-            const double crown=1.003+bulge*(.588+.539*ease(t/.745)+1.68*ease((t-.375)/.612));
-            const double floor=1.003-bulge*(.701+.116*ease(t/.31)-.104*ease((t-.46)/.54));
-            const double axis=1.003+.947*ease(t/.91);
-            const double half=bulge*(1.381+.269*ease(t/.561));
-            return {crown,floor,axis,half,.18*ease((t-.49)/.23)*(1-ease((t-.82)/.18)),
-                .761-.203*ease((t-.29)/.71)};
+            // J1. An almost level chine wraps around the silver nose.
+            // The two wings widen before the steeper central spine
+            // runs up into the low, three-piece windscreen.
+            double u=std::clamp(t,0.,1.);
+            double cap=std::sqrt(1.-std::pow(std::max(0.,1.-u/.255),2));
+            double ramp=ease((u-.344)/.655);
+            double floor=1.031-cap*(.759+.058*ease(u/.356)-.076*ease((u-.68)/.32));
+            double roof=1.031+.789*cap+.473*ease(u/.51)+1.517*ramp;
+            return {roof,floor,1.031+.919*ease((u-.465)/.535),
+                    cap*(1.479+.171*ease(u/.571)),0.,.679-.181*ease((u-.172)/.662)};
         }
         case Series::Jet500:tip=1.068;cap=.245;beam=.738;flare=.741;upper=.513;step=1.077;rise=.316;tuck=.082;power=1.013;break;
         case Series::MaxE4:{
@@ -215,6 +216,12 @@ struct Skin {
         // The side panes sweep back into the shoulders. Reparameterise
         // the meridians on the existing shell so the window, gasket and
         // wiper continue to lie on exactly the same surface.
+        if(id==Series::N700S && t>.446 && t<.986){
+            double a=std::abs(angle);
+            double wrap=ease((a-.39)/.503)*(1.-ease((a-.919)/.418));
+            double u=t+.128*wrap*ease((t-.446)/.227)*(1.-ease((t-.673)/.313));
+            return loft(section(spec,u),u,angle);
+        }
         if(id==Series::E5 && t>.278 && t<.862){
             const double a=std::abs(angle);
             const double wrap=ease((a-.208)/.563)*(1.-ease((a-.827)/.479));
@@ -344,12 +351,27 @@ struct Skin {
             narrowing+=ridge*(.047*std::exp(-edge*edge)-.121*ease(edge*.826));
         }
         if(id==Series::N700S){
-            double cut=ease((t-.218)/.269)*(1-ease((t-.565)/.214));
-            narrowing-=.384*cut*ease((z-.31)/.49);
-            // A broad, convex edge roll. The first two derivatives stay
-            // continuous as it merges into the shallow upper shelf.
-            double ridge=z-.261;
-            narrowing+=.029*cut*std::exp(-ridge*ridge/.033);
+            const double cabin=ease((t-.414)/.192)*(1.-ease((t-.835)/.159));
+            const double wing=ease((t-.091)/.138)*(1.-ease((t-.526)/.257));
+            const double root=ease((t-.225)/.214)*(1.-ease((t-.71)/.248));
+            // Two rounded ridges beside the headlights. A narrow
+            // trough runs inboard of each crest on the way to the cab.
+            if(z>0.){
+                const double bowl=z-.884,crest=z-.586;
+                height+=wing*ease(z/.463)*ease((1.-z)/.063)*
+                    (.128*std::exp(-crest*crest/.062)-.047*std::exp(-bowl*bowl/.008));
+                const double ledge=height-1.846;
+                narrowing+=root*(.024*std::exp(-ledge*ledge/.068)-.201*ease((ledge-.081)/.677));
+                narrowing-=cabin*(.043*ease((z-.594)/.402));
+                // A nearly planar centre pane and wrapped quarter windows.
+                const double panel=ease((z-.706)/.193);
+                y=std::lerp(y,curve(std::sin(angle),.827),panel*cabin);
+                height+=cabin*panel*.719*(s.roof-height);
+            }else{
+                const double tip=1.-ease((t-.066)/.177);
+                narrowing-=.111*tip*ease(-z);
+                y=std::lerp(y,curve(std::sin(angle),.307),tip);
+            }
         }
         if(id==Series::MaxE4){
             const double ridge=ease((t-.31)/.204)*(1.-ease((t-.773)/.175));
@@ -448,7 +470,7 @@ Cab windshield(const Spec& s){
         case Series::E5:       return {47,63,.377,.421,.244};
         case Series::E6:       return {65,89,.522,.438,.217};
         case Series::E7:       return {46,71,.526,.545,.187};
-        case Series::N700S:    return {61,84,.428,.437,.434};
+        case Series::N700S:    return {55,78,.583,.582,.329};
         case Series::Doctor:
         case Series::Bullet700:return {61,78,.757,.482,.247};
         case Series::Bullet300:return {46,84,.79,.715,.112};
@@ -554,8 +576,54 @@ Meridians paint(const Skin& skin,const Cab& cab,double t,const Section& q){
         p.edge=p.cap+.045;
         if(t>.41)belt(1.971+.0035*u,.169*ease((t-.708)/.209),Stripe);
         p.chin=2.567;
+    }else if(id==N700S){
+        p.narrowPost=true;
+        double v=ease((t-.713)/.287);
+        double width=std::clamp((t-.596)/.261,0.,1.);
+        belt(2.043-.154*v,.258*width,Stripe);
+        pinstripe(1.72-.079*v,.058*ease((t-.826)/.152),Stripe);
+        if(t<.596){
+            double r=ease((t-.461)/.135);
+            p.belt=std::lerp(1.133,p.belt,r);
+            p.sill=std::lerp(1.157,p.sill,r);
+        }
+        if(t<.826){
+            double r=ease((t-.506)/.32);
+            p.pin=std::lerp(1.194,p.pin,r);
+            p.hem=std::lerp(1.22,p.hem,r);
+        }
+        p.chin=level(1.031-.553*ease((t-.456)/.391));
+        if(t<.06)p.chin=pi*.5;
+        p.silver=t<.91;
+        if(skin.spec.series==Kamome){
+            // Y1's vermilion apron rises to the coupling cover.
+            // A single fine line sweeps up the white cheek.
+            const double rise=ease((t-.589)/.391);
+            // The lower wing and the wrapped windshield deform the
+            // cross section. Find the stripe on the finished surface.
+            auto line=[&](double z){
+                double lo=1.05,hi=2.21;
+                for(int n=0;n<18;n++){
+                    double a=(lo+hi)*.5;
+                    if(skin.point(q,t,a).z>z)lo=a;
+                    else hi=a;
+                }
+                return (lo+hi)*.5;
+            };
+            p.belt=line(1.602+.211*rise);
+            p.sill=line(1.56+.211*rise);
+            p.band=t>.445?Stripe:Paint;
+            p.hem=level(1.27-.123*(1.-ease((t-.077)/.498)));
+            p.pin=(p.hem+p.sill)*.5;
+            p.fine=Paint;p.bottom=Body;p.silver=false;
+            p.chin=0.;
+            if(t>=.532){
+                p.cap=.723-.643*ease((t-.759)/.203);
+                if(t<.955)p.roof=Seal;
+            }
+        }
     }else if(dual){
-        p.narrowPost=id!=N700S;
+        p.narrowPost=true;
         // The two converging points don't have the same start or sweep.
         double sweep=ease((t-.481)/.403);
         belt(2.027-.138*sweep,.258*ease((t-.531)/.221),Stripe);
@@ -704,11 +772,11 @@ Meridians paint(const Skin& skin,const Cab& cab,double t,const Section& q){
     p.cap=std::clamp(p.cap,p.glass+.038,1.80);
     p.edge=std::clamp(p.edge,p.cap+.011,1.94);
     p.belt=std::clamp(p.belt,p.edge+.014,2.22);
-    p.sill=std::clamp(p.sill,p.belt+.002,2.37);
+    p.sill=std::clamp(p.sill,p.belt+(skin.spec.series==Kamome?.00008:.002),2.37);
     p.pin=std::clamp(p.pin,p.sill+.009,2.59);
     p.hem=std::clamp(p.hem,p.pin+.002,2.712);
     if(p.chin>0.){
-        double v=ease((t-.54)/.2);
+        double v=id==N700S?0.:ease((t-.54)/.2);
         p.chin=std::lerp(std::max(p.hem+.28,p.chin),std::lerp(p.hem,pi,.6),v);
         p.shoulder=std::lerp(std::min(std::max(1.615,p.hem+.095),p.chin-.115),std::lerp(p.hem,pi,.3),v);
     }
@@ -720,11 +788,18 @@ Meridians paint(const Skin& skin,const Cab& cab,double t,const Section& q){
 // Deriving a normal from those long, skewed triangles kinks highlights.
 // Mirror one half of the cross section to keep the sampling cost bounded.
 constexpr int segments=96;
+// A hatch seam is a curve on the skin. Give each meridian its own
+// station there so the rim and moving halves share identical vertices.
+constexpr int hatchRing=10;
+double hatchStation(Series id,double angle){
+    double side=std::abs(std::sin(angle));
+    return id==Series::E5?.089-.026*side*side:.107-.014*side;
+}
 struct Ring {
     Meridians scheme;
     V p[segments];
     V normal[segments];
-    void sample(const Skin& s,const Cab& cab,int i){
+    void sample(const Skin& s,const Cab& cab,int i,bool hatch){
         // Shorten the first few slabs to round off the coupler cover.
         double t=i<16?.16*std::pow(i/16.,2)*(2.-i/16.):i*.01;
         if(s.id==Series::E956 && i<16)t=.16*std::pow(i/16.,2.8)*(2.8-1.8*i/16.);
@@ -734,7 +809,13 @@ struct Ring {
         auto prev=section(s.spec,std::max(0.,t-dt)),next=section(s.spec,std::min(1.,t+dt));
         for(int j=0;j<=segments/2;j++){
             double a=scheme.arc(j-48,q.power);
-            p[j]=s.point(q,t,a);
+            double u=t;
+            if(hatch && i<16){
+                constexpr double r=hatchRing/16.,join=.16*r*r*(2.-r);
+                double seam=hatchStation(s.id,a);
+                u=i<=hatchRing?seam*t/join:std::lerp(seam,.16,(t-join)/(.16-join));
+            }
+            p[j]=u==t?s.point(q,t,a):s.point(u,a);
             if(!i && s.id==Series::E8){
                 p[j].z+=std::clamp(j-33,-1,1)*.0295;
             }
@@ -747,6 +828,7 @@ struct Ring {
                 p[j].z+=std::clamp(j-24,-1,1)*(s.id==Series::MaxE4?.0535:.031);
             }
             if(!i)normal[j]={1,0,0};
+            else if(u!=t)normal[j]=s.normal(u,a);
             else{
                 V across=s.point(q,t,a+da)-s.point(q,t,a-da);
                 V along=i==100?V{-1,0,0}:s.point(next,t+dt,a)-s.point(prev,t-dt,a);
@@ -763,18 +845,44 @@ struct Ring {
         }
     }
 };
-void panels(Model& m,const Skin& skin,const Cab& cab){
+void hatchEdge(Model& body,Model& leaf,const Ring& a,const Ring& b,int j,int k,bool rim,bool first,double center){
+    auto inside=[](const Ring& ring,int i){return ring.p[i]-ring.normal[i]*.029;};
+    V p=inside(a,j),q=inside(a,k),r=inside(b,k),s=inside(b,j);
+    if(first)leaf.triangle(Iron,p,s,r);
+    else leaf.smooth(Iron,p,s,r,q,a.normal[j]*-1,b.normal[j]*-1,b.normal[k]*-1,a.normal[k]*-1);
+    if(j==0 || j==48)leaf.quad(Seal,a.p[j],b.p[j],s,p);
+    if(k==0 || k==48)leaf.quad(Seal,a.p[k],q,r,b.p[k]);
+    if(!rim)return;
+    leaf.quad(Seal,b.p[j],b.p[k],r,s);
+    // Rolled lip, weather seal and recessed end bulkhead. Leave a
+    // pocket between the liner and outer shell for the sliding cover.
+    auto ring=[&](V v,double setback,double scale){
+        return V{v.x-setback,v.y*scale,center+(v.z-center)*scale};
+    };
+    auto back=[&](V v){auto w=ring(v,0,.907);w.x=-2.644;return w;};
+    V c=ring(b.p[j],.026,.971),d=ring(b.p[k],.026,.971);
+    V e=ring(c,.048,.936),f=ring(d,.048,.936);
+    body.quad(Seal,b.p[j],c,d,b.p[k]);
+    body.quad(Iron,c,e,f,d);
+    body.quad(Rubber,e,back(b.p[j]),back(b.p[k]),f);
+    body.triangle(Seal,{-2.644,0,center},back(b.p[k]),back(b.p[j]));
+}
+
+void panels(Model& m,const Skin& skin,const Cab& cab,Doors* hatch){
     const auto id=skin.id;
     const bool mist=id==Series::E956 || id==Series::E5 || id==Series::E6 || id==Series::E7 || id==Series::E8;
     const Surface liner=mist?CabMist:id==Series::Jet500?CabSlate:linearSpeedometer(skin.spec)?Console:Alloy;
     Ring rings[2];
-    rings[0].sample(skin,cab,0);
+    rings[0].sample(skin,cab,0,hatch);
     for(int i=0;i<100;i++){
         auto& a=rings[i%2];auto& b=rings[(i+1)%2];
-        b.sample(skin,cab,i+1);
+        b.sample(skin,cab,i+1,hatch);
         for(int j=0;j<segments;j++){
             int k=(j+1)%segments,lat=j<48?47-j:j-48;
             Surface s=a.scheme.color(lat);
+            const bool cover=hatch && i<hatchRing;
+            Model& target=cover?(*hatch)[j<48?0:1]:m;
+            if(cover)hatchEdge(m,target,a,b,j,k,i+1==hatchRing,!i,id==Series::E5?1.285:1.168);
             // The 500's two lamp banks share the lower edge of a single
             // dark visor. The windscreen itself starts above the lights.
             if(id==Series::Jet500 && i>=45 && i<cab.first && lat<14)s=Seal;
@@ -800,20 +908,20 @@ void panels(Model& m,const Skin& skin,const Cab& cab){
                     a.normal[j]*-1.,b.normal[j]*-1.,b.normal[k]*-1.,a.normal[k]*-1.);
             }
             if(i==0 && (a.p[j]-a.p[k]).norm()<.00001){
-                m.triangle(s,a.p[j],b.p[k],b.p[j]);
+                target.triangle(s,a.p[j],b.p[k],b.p[j]);
                 // The three normal samples converge to one point at the
                 // tip. A flat fan leaves a faceted spot in reflected sky.
-                auto& vertices=m.meshes.at(s).vertices;
+                auto& vertices=target.meshes.at(s).vertices;
                 size_t n=vertices.size()-3;
                 for(auto normal:{a.normal[j],b.normal[k],b.normal[j]}){
                     auto& v=vertices[n++];
                     v.nx=float(normal.x);v.ny=float(normal.y);v.nz=float(normal.z);
                 }
-            }else m.smooth(s,a.p[j],a.p[k],b.p[k],b.p[j],a.normal[j],a.normal[k],b.normal[k],b.normal[j]);
+            }else target.smooth(s,a.p[j],a.p[k],b.p[k],b.p[j],a.normal[j],a.normal[k],b.normal[k],b.normal[j]);
             if(s==Safflower){
                 // The lower stripe reaches gold first. Retain a local
                 // pigment coordinate through mirroring and installation.
-                auto& v=m.meshes.at(s).vertices;
+                auto& v=target.meshes.at(s).vertices;
                 const double offset=lat==7?62.:lat<16?48.:31.;
                 for(int n=0;n<4;n++)
                     v[v.size()-1-n].u=float(ease((i+(n<2)-offset)/40.));
@@ -839,7 +947,7 @@ void bead(Model& m,Surface mat,int steps,double width,Curve point){
         edge=next;
     }
 }
-void joints(Model& m,const Skin& s,const Cab& cab){
+void joints(Model& m,const Skin& s,const Cab& cab,Doors* hatch){
     auto seam=[&](double t,double angle,double height=.0055){
         auto n=s.normal(t,angle);
         return std::pair{s.point(t,angle)+n*height,n};
@@ -848,25 +956,37 @@ void joints(Model& m,const Skin& s,const Cab& cab){
         bead(m,Seal,36,.05,[&](double u){return seam(std::lerp(cab.first,cab.last,u)*.01,0.,.014);});
     }
     for(int sign:{-1,1}){
+        Model& leaf=hatch?(*hatch)[sign<0?0:1]:m;
         if(s.id==Series::Bullet800){
             bead(m,Iron,66,.013,[&](double u){
                 const double a=pi*u;
                 return seam(.091-.047*std::sin(a)*std::sin(a),sign*a,.011);
             });
             bead(m,Alloy,32,.011,[&](double u){return seam(.091*u*u,sign>0?0.:pi,.012);});
+        }else if(s.id==Series::N700S){
+            // The pale access seam dips between the swept lamp
+            // recesses. Two flush catches sit low in the silver chin.
+            bead(m,Alloy,68,.009,[&](double u){
+                const double a=u*pi;
+                return seam(.062+.03*std::sin(a)*std::sin(a),sign*a,.006);
+            });
+            auto [p,n]=seam(.031,sign*2.54,.004);
+            m.tube(Seal,p-n*.008,p+n*.009,.041,16);
+            m.tube(Alloy,p+n*.009,p+n*.012,.027,12);
+            m.tube(Iron,p+n*.012,p+n*.019,.016,6);
         }else if(s.id==Series::E5){
             // Top hinge, two leaves and the wide rubber seal round a
             // shield-shaped recess. Both halves meet under the keel.
             bead(m,Seal,78,.016,[&](double u){
                 const double a=pi*u;
-                return seam(.089-.026*std::sin(a)*std::sin(a),sign*a,.014);
+                return seam(hatchStation(s.id,a),sign*a,.014);
             });
-            bead(m,Iron,38,.009,[&](double u){return seam(.089*u*u,sign>0?0.:pi,.013);});
+            bead(leaf,Iron,38,.009,[&](double u){return seam(.089*u*u,sign>0?0.:pi,.013);});
             bead(m,Alloy,64,.009,[&](double u){return seam(.137,sign*pi*u,.009);});
         }else if(s.id==Series::E6){
-            bead(m,Rubber,70,.022,[&](double u){return seam(.107-.014*std::sin(pi*u),sign*pi*u,.015);});
+            bead(m,Rubber,70,.022,[&](double u){return seam(hatchStation(s.id,pi*u),sign*pi*u,.015);});
             // Both leaves of the cover open at the centreline.
-            bead(m,Iron,48,.011,[&](double u){return seam(.107*u*u,sign>0?0.:pi,.015);});
+            bead(leaf,Iron,48,.011,[&](double u){return seam(.107*u*u,sign>0?0.:pi,.015);});
         }else if(s.id==Series::E956){
             bead(m,Seal,72,.027,[&](double u){
                 return seam((.486+.026*std::sin(pi*u))/s.length,sign*pi*u,.024);
@@ -985,7 +1105,8 @@ void windowTrim(Model& m,const Skin& s,const Cab& cab){
 void billFittings(Model& m,const Skin& skin,const Cab& cab){
     const double t=cab.last*.01-.029,angle=-.174;
     const V normal=skin.normal(t,angle),up=normal.cross({0,1,0}).unit();
-    const auto code=skin.spec.series==Series::Nozomi500?"W9":skin.id==Series::Jet500?"V9":
+    const auto code=skin.spec.series==Series::Kamome?"Y1":skin.id==Series::N700S?"J1":
+                    skin.spec.series==Series::Nozomi500?"W9":skin.id==Series::Jet500?"V9":
                     skin.id==Series::Doctor?"T4":skin.id==Series::MaxE4?"P20":skin.id==Series::E2?"J70":
                     skin.spec.series==Series::H5?"H1":skin.id==Series::E5?"U38":skin.id==Series::E3?"L63":skin.id==Series::E8?"G7":"C37";
     Model tag;
@@ -993,7 +1114,7 @@ void billFittings(Model& m,const Skin& skin,const Cab& cab){
     numberPlate(tag,{.004,0,0},{1,0,0},{0,1,0},code,.096,Shell,Seal,false);
     m.mount(tag,{skin.raised(t,angle,.012),normal,up.cross(normal),up});
     if(skin.id==Series::MaxE4 || skin.id==Series::E2 || skin.id==Series::E3 ||
-       skin.id==Series::E5 || skin.id==Series::E8 || skin.id==Series::Jet500)return;
+       skin.id==Series::E5 || skin.id==Series::E8 || skin.id==Series::Jet500 || skin.id==Series::N700S)return;
     for(int k:{-1,1}){
         // Twin washer nozzles on raised sockets above the rubber seal.
         const double x=cab.last*.01+.012,a=k*.311;
@@ -1019,7 +1140,7 @@ LampLayout optics(Series id){
     switch(id){
         case E5:       return {.644,0,.018,.624,0,0,.428,6,false,true};
         case E2:       return {.757,0,.039,.566,0,0,.32,4,false,true};
-        case N700S:    return {.196,.852,.032,.234,.226,-.049,.69,2};
+        case N700S:    return {.183,.902,.043,.224,.987,-.151,.634,2};
         case E6:       return {.619,.768,.052,.139,.06,-.312,.345,2,true};
         case E8:       return {.55,.966,.043,.12,.16,-.31,.506,2,true};
         case E7:       return {.274,1.028,.102,.164,-.31,-.402,1.538,3,true};
@@ -1050,6 +1171,7 @@ struct Cluster {
             return root+V{.954,0,.299}*h+V{-.018*v,0,.041+.049*v};
         }
         if(skin.id==Series::MaxE4)v*=1.+.367*u;
+        if(skin.id==Series::N700S) v=v*(.872+.229*u)-.174*u*u;
         if(skin.id==Series::E3)v=v*(.801+.228*u)+.184*(1.-u*u);
         if(skin.id==Series::E8 && layout.vertical)u*=1.+.166*v;
         if(skin.id==Series::Bullet800)u=u*(1.-.235*v)-.108*v*v;
@@ -1064,20 +1186,32 @@ struct Cluster {
     void fit(Model& m,bool rear)const{
         const auto& l=layout;
         constexpr int steps=32;
+        const bool led=skin.id==Series::N700S;
+        // J1 has a single raked reflector behind each projector pair.
+        // The back of the surround rises above the sloping bonnet,
+        // then rolls back under the perimeter seal.
+        auto bowl=[&](double size,double v){
+            return led?(.013+.092*ease((v+.35)/.978))*(1.-ease((size-.666)/.371)):0.;
+        };
         for(int i=0;i<steps;i++){
             auto profile=[&](int j,double size,double h){
                 double a=j*2*pi/steps;
-                return point(size*curve(std::cos(a),l.shape),size*curve(std::sin(a),l.shape),h);
+                double v=size*curve(std::sin(a),l.shape);
+                return point(size*curve(std::cos(a),l.shape),v,h+bowl(size,v));
             };
             auto ring=[&](Surface material,double outer,double high,double inner,double low){
                 m.quad(material,profile(i,outer,high),profile(i+1,outer,high),
                     profile(i+1,inner,low),profile(i,inner,low));
             };
+            Surface reflector=led?Alloy:Shadow;
             ring(Alloy,1.064,.003,1.016,.016);
-            ring(Rubber,1.016,.016,.933,.025);
-            ring(Iron,.933,.025,.833,.011);
-            ring(Shadow,.833,.011,.427,.017);
-            m.triangle(Shadow,profile(i,.427,.017),profile(i+1,.427,.017),point(0,0,.017));
+            ring(led?Iron:Rubber,1.016,.016,.933,.025);
+            ring(led?Silver:Iron,.933,.025,.833,.011);
+            if(led){
+                ring(Silver,.833,.011,.705,.021);
+                ring(Alloy,.705,.021,.427,.017);
+            }else ring(reflector,.833,.011,.427,.017);
+            m.triangle(reflector,profile(i,.427,.017),profile(i+1,.427,.017),point(0,0,.017+bowl(0.,0.)));
         }
         const bool bill=skin.id==Series::Bullet700 || skin.id==Series::Doctor;
         for(int k=0;k<l.lights;k++){
@@ -1092,6 +1226,7 @@ struct Cluster {
             // smaller red marker, separate from the two white lamps.
             if(bill)pos=marker?.729:-.514+.717*k;
             double u=l.vertical?0.:pos,v=l.vertical?pos:0.;
+            if(led)v=-.182;
             const bool kodama=skin.id==Series::Jet500;
             double a=l.vertical?.642:spacing*(kodama?.503:.455),b=l.vertical?spacing*.434:.616;
             if(bill){a=marker?.133:.342;b=marker?.388:.722;}
@@ -1116,7 +1251,15 @@ struct Cluster {
             // The far bank mirrors U. Both lenses must bulge out of their
             // bezels, or the socket hides the centre of each headlight.
             V n=x.cross(y).unit()*side;
-            if(skin.id==Series::E5){
+            const V baseNormal=n;
+            if(led){
+                // The two round LED projectors face forward even as
+                // their common housing sweeps back along the wing.
+                center=center+n*.038;
+                n=(n+V{.969,0,.013}).unit();
+                x=V{0,0,1}.cross(n).unit()*(.091*side);
+                y=n.cross(x).unit()*(.089*side);
+            }else if(skin.id==Series::E5){
                 // Each lens is tilted forwards in the angled surround.
                 // Seen from a platform, all four white lights remain round.
                 center=center+n*.021;
@@ -1133,6 +1276,15 @@ struct Cluster {
                 auto ring=[&](Surface material,double a0,double h0,double a1,double h1){
                     m.quad(material,lens(j,a0,h0),lens(j+1,a0,h0),lens(j+1,a1,h1),lens(j,a1,h1));
                 };
+                if(led){
+                    auto seat=[&](int i){
+                        auto p=lens(i,1.054,-.018);
+                        V d=p-center;
+                        double depth=d.x*baseNormal.x+d.y*baseNormal.y+d.z*baseNormal.z;
+                        return p-baseNormal*(depth+.078);
+                    };
+                    m.quad(Alloy,seat(j),seat(j+1),lens(j+1,1.,-.018),lens(j,1.,-.018));
+                }
                 ring(Iron,1.,-.018,.937,.002);
                 ring(Silver,.937,.002,.816,-.004);
                 ring(active?(kodama&&!rear?Light:Alloy):Rubber,.816,-.004,.69,.004);
@@ -1195,6 +1347,58 @@ double frontX(const Skin& s,double y,double z){
         else b=t;
     }
     return -s.length*a;
+}
+void kamomeBadge(Model& m,const Skin& s){
+    // Slightly domed coupling-door shield. Project the rim onto
+    // the actual cover, then inlay a small pair of brass wings.
+    auto at=[&](double y,double z,double d){
+        return V{frontX(s,y,z)+d,y,z};
+    };
+    auto edge=[&](int n,double scale,double depth){
+        double a=n*pi/16.;
+        double y=.127*std::cos(a)*(.84+.27*std::sin(a))-.012*std::sin(2*a);
+        double z=.102*std::sin(a)-.015*std::cos(2*a);
+        return at(y*scale,1.201+z*scale,depth);
+    };
+    for(int i=0;i<32;i++){
+        const auto a=edge(i,.959,.018),b=edge(i+1,.959,.018);
+        m.quad(Bronze,edge(i,1.,.011),edge(i+1,1.,.011),b,a);
+        m.triangle(Seal,a,b,at(0,1.201,.022));
+    }
+    auto wing=[&](double y,double z){return at(y,z,.036);};
+    for(int k:{-1,1}){
+        m.quad(Bronze,wing(0,1.17),wing(.042*k,1.209),wing(.074*k,1.238),wing(0,1.19));
+        m.triangle(Bronze,wing(.079*k,1.238),wing(.025*k,1.219),wing(0,1.188));
+    }
+    // The two flanking gulls above the fine red line. Sample the
+    // surface again at each vertex so the rings follow the flare.
+    for(int k:{-1,1}){
+        auto point=[&](double x,double z){
+            double t=.824+x/s.length;
+            auto q=section(s.spec,t);
+            double a=.751,b=1.813;
+            for(int i=0;i<15;i++){
+                double t0=(a+b)*.5;
+                if(s.point(q,t,t0).z>2.511+z)a=t0;
+                else b=t0;
+            }
+            V p=s.point(q,t,k*(a+b)*.5);
+            return p+V{0,.011*k,0};
+        };
+        for(int j:{-1,0,1}){
+            auto arc=[&](int i,double r){
+                return point(j*.29+r*std::cos(i*pi/12.),r*std::sin(i*pi/12.));
+            };
+            for(int i=0;i<24;i++)m.quad(Stripe,arc(i,.169),arc(i+1,.169),arc(i+1,.153),arc(i,.153));
+        }
+        for(double side:{-1.,1.}){
+            auto line=[&](int i,double r){
+                double t=i/15.;
+                return point(side*.596*t,.071*(1.-std::pow(1.-t,6))-.047+.042*r*(1.-t));
+            };
+            for(int i=0;i<15;i++)m.quad(Stripe,line(i,0),line(i+1,0),line(i+1,1),line(i,1));
+        }
+    }
 }
 void tsubameCover(Model& m,const Skin& s,bool rear){
     // Two flush strips on the coupling doors, entirely separate from
@@ -1353,7 +1557,7 @@ void pilot(Model& m,const Skin& skin){
     double from=skin.id==Series::Jet500?2.238:1.23;
     double to=std::min(skin.length*.94,6.328);
     Surface color=skin.id==Series::MaxE4||skin.id==Series::Bullet300?Paint:
-        skin.id==Series::MaxE1?Body:Zinc;
+        skin.id==Series::MaxE1||skin.spec.series==Series::Kamome?Body:Zinc;
     const bool trial=skin.id==Series::E956;
     const bool komachi=skin.id==Series::E6;
     const bool u38=skin.id==Series::E5;
@@ -1406,21 +1610,22 @@ void pilot(Model& m,const Skin& skin){
 
 }
 
-void shinkansen(Model& m,const Spec& spec,bool rear){
+void shinkansen(Model& m,const Spec& spec,bool rear,Doors* noseDoors){
     if(spec.classic())return roundNose(m,spec,rear);
     if(spec.series==Series::Bullet100)return grandHikari(m,spec,rear);
     const Skin skin(spec);
     const Cab cab=windshield(spec);
-    panels(m,skin,cab);
-    joints(m,skin,cab);
+    panels(m,skin,cab,noseDoors);
+    joints(m,skin,cab,noseDoors);
     skirtVents(m,skin);
     windowTrim(m,skin,cab);
-    if(skin.id==Series::Jet500 || spec.series==Series::Bullet700 || spec.series==Series::Doctor || spec.series==Series::MaxE4 ||
+    if(skin.id==Series::Jet500 || skin.id==Series::N700S || spec.series==Series::Bullet700 || spec.series==Series::Doctor || spec.series==Series::MaxE4 ||
        spec.series==Series::E2 || spec.series==Series::E3 || spec.series==Series::E8 || spec.bodySeries()==Series::E5)
         billFittings(m,skin,cab);
     if(spec.series==Series::Bullet300)nozomiFront(m,skin,rear);
     else lighting(m,skin,rear);
     if(spec.series==Series::Bullet800)tsubameCover(m,skin,rear);
+    if(spec.series==Series::Kamome)kamomeBadge(m,skin);
     pilot(m,skin);
 }
 // The same sweep describes the moving mechanism and the patch of rain
@@ -1432,7 +1637,7 @@ WiperSweep windscreen(const Spec& s){
     if(s.category()==Group::Local)return localGlass(s);
     if(s.locomotive() && !s.steam())return powerGlass(s);
     if(s.conventional())return expressGlass(s);
-    if(s.series==Series::N700S)return {.643,.781,.872,false};
+    if(s.bodySeries()==Series::N700S)return {.591,.746,.634,false};
     const Skin skin(s);
     auto cab=windshield(s);
     double bottom=cab.first*.01+.028,top=cab.last*.01-.045;

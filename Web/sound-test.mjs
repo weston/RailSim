@@ -101,6 +101,24 @@ export async function soundChecks(page) {
     return [level(0.05, 0.5), level(0.86, 1.6), level(1.94, 2)];
   });
   assert.ok(cue[0] > 0.04 && cue[0] < 0.8 && cue[1] > 0.04 && cue[1] < 0.8 && cue[2] === 0);
+  const latch = await page.evaluate(async () => {
+    const { studio } = await import('./soundscape.js');
+    const { releaseAir, lockCoupler } = await import('./morioka.js');
+    const rate = 48000;
+    const ctx = new OfflineAudioContext(2, rate * 2, rate);
+    const mix = studio(ctx);
+    mix.effect(releaseAir(ctx), 0.125);
+    mix.effect(lockCoupler(ctx), 1);
+    const out = await ctx.startRendering();
+    const peak = (a, b) =>
+      out
+        .getChannelData(0)
+        .subarray(a * rate, b * rate)
+        .reduce((v, s) => Math.max(v, Math.abs(s)), 0);
+    return [peak(0, 0.1), peak(0.125, 0.8), peak(0.875, 1), peak(1, 1.2), peak(1.75, 2)];
+  });
+  assert.ok(latch[1] > 0.01 && latch[3] > latch[1] && latch[3] < 0.9);
+  assert.ok(latch[0] === 0 && latch[2] === 0 && latch[4] === 0);
   const result = await page.evaluate(async () => {
     const { soundBank, studio } = await import('./soundscape.js');
     const { perspective } = await import('./acoustics.js');

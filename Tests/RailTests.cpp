@@ -117,16 +117,19 @@ static void checkRideAlignment(){
         assert(std::abs((path.point(i)-path.point(i-1)).norm()-1)<.00001);
         auto first=carriage(i,0,s,0,&path);
         auto next=carriage(i+1,0,s,0,&path);
+        auto previous=carriage(i-1,0,s,0,&path);
         assert((next.forward-first.forward).norm()<.0022);
+        assert((previous.forward+next.forward-first.forward*2.).norm()<.0001);
         if(i%10)continue;
         for(int k=1;k<s.cars;k++){
             const auto other=carriage(i,k,s,0,&path);
-            const auto gap=(first.point({-s.length(),0,0})-other.origin).norm();
+            const auto span=s.length(k-1);
+            const auto gap=(first.point({-span,0,0})-other.origin).norm();
             assert(gap>.54 && gap<.56);
             // The outside corners travel farther than the centreline.
             // The two fairing halves overlap even on the tightest bend.
             for(double side:{-s.halfWidth(),s.halfWidth()})for(double z:{.68,3.72}){
-                auto space=(first.point({-s.length(),side,z})-other.point({0,side,z})).norm();
+                auto space=(first.point({-span,side,z})-other.point({0,side,z})).norm();
                 assert(space>.43 && space<.337+.389);
             }
             first=other;
@@ -150,15 +153,20 @@ static void checkInstruments(){
     assert(std::abs(speedAngle(200/3.6,express))<1.e-6);
     assert(speedAngle(285/3.6,express)<0);
     assert(speedAngle(410/3.6,express)==speedAngle(400/3.6,express));
-    Model parked;
-    buildWiper(parked,express,-1.);
-    for(int i=0;i<=12;i++){
-        Model sweep;
-        buildWiper(sweep,express,i/6.-1.);
-        checkMesh(sweep);
-        for(auto& [key,mesh]:sweep.meshes){
-            assert(mesh.indices==parked.meshes.at(key).indices);
-            for(auto v:mesh.vertices)assert(std::abs(v.y)<1.1 && v.x>-9 && v.x< -6);
+    for(auto cab:{express,ridePreset(Series::N700S)}){
+        Model parked;
+        buildWiper(parked,cab,-1.);
+        for(int i=0;i<=12;i++){
+            Model sweep;
+            buildWiper(sweep,cab,i/6.-1.);
+            checkMesh(sweep);
+            for(auto& [key,mesh]:sweep.meshes){
+                assert(mesh.indices==parked.meshes.at(key).indices);
+                for(auto v:mesh.vertices){
+                    double t=-v.x/cab.nose();
+                    assert(std::abs(v.y)<1.1 && t>.53 && t<.815);
+                }
+            }
         }
     }
     Spec city=preset(Series::E235);
@@ -359,7 +367,7 @@ static void checkInstruments(){
             assert((center*(1./dial)-nominal).norm()<.0001);
         }
     }
-    assert(modern==17);
+    assert(modern==18);
     Model card;
     card.decal(Crown,{0,0,1},{0,0,0},{0,1,0},{0,1,1},0,0,1,1);
     auto& pts=card.meshes.at(Crown).vertices;

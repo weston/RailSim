@@ -75,6 +75,20 @@ The E3-2000 L63 and E8 G7 are separate, original body lofts. [JR East’s compar
 
 The lamp banks follow the [E3 subseries comparison](https://aoba-trfc.sakura.ne.jp/publications/gakusai-aoba/pdf/gakusaiaoba2024.pdf#page=80) and the [six markers over the E8 windshield](https://www.katomodels.com/product/n/e8_tsubasa). Both models simplify the internal reflectors. No paint samples, artwork or model data were taken from the references.
 
+## N700S-8000 Kamome
+
+JR Kyushu's [Y1 formation drawing](https://www.aluminum.or.jp/railway_vehicle/meeting/19/files/19_04.pdf#page=7) gives the car numbers and collector locations. [The same paper, pages 11–16](https://www.aluminum.or.jp/railway_vehicle/meeting/19/files/19_04.pdf#page=11), shows the equipment rooms, upholstery, in-arm tables and wheelchair bays. See the [operator's seating diagram](https://www.jrkyushu.co.jp/train/kids/guardian/train_equipment/img/seatmap_n700s.png) and [launch timetable](https://www.jrkyushu.co.jp/railway/dia2022/pdf/press_kyushu22.pdf#page=7).
+
+Reference photos of [the nose and sides](https://commons.wikimedia.org/wiki/Category:Shinkansen_N700S-8000) and [passenger cars](https://commons.wikimedia.org/wiki/Category:Train_interiors_of_Shinkansen_N700S-8000) informed the colour breaks and fittings. The game draws its own wing motifs, lettering, fabric patterns and train geometry. No photographs or scanned artwork ship with this set.
+
+## N700S Nozomi
+
+[Nippon Sharyo’s N700S specifications](https://www.n-sharyo.co.jp/business/tetsudo/pages/jrcn700s.htm) give the 3.36 m width. The reshape follows the nose, glass, paint and crew hatch of J1 in [a front view](https://commons.wikimedia.org/wiki/File:JRC_N700S_series_J1.jpg), [a side view at Shinagawa](https://commons.wikimedia.org/wiki/File:N700S_J1_leaving_Shinagawa_(20230801164859).jpg) and [the Uraken gallery](https://www.uraken.net/rail/alltrain/uratetsu-n700s.html). The flared shoulders and lamp housings draw on [JR Central’s design announcement](https://jr-central.co.jp/news/release/_pdf/000034313.pdf). The loft, lamp reflectors and hatch contours are original approximations. The game uses one red tail light per side.
+
+The long formation uses the [J1 car numbers](https://raillab.jp/series/5060/carsets/list), the [manufacturer's car lengths](https://www.n-sharyo.co.jp/business/tetsudo/pages/jrcn700s.htm) and the [500 and 640 mm window widths](https://jrrollingstock.travel.coocan.jp/Shinkansen/N700S-0~jp.html). [Seat maps](https://fragment-database.com/shinkansen_5.html) and [the comparison of revisions](https://senroam.com/ja/trains/n700s/) inform the 1,323-seat layout before S Work P seats. The two spaces in car 11 occupy 12C and 13C.
+
+[Ordinary seats](https://commons.wikimedia.org/wiki/File:Series-N700S_743-27_3-Seats.jpg), [backrest and tray](https://commons.wikimedia.org/wiki/File:Series-N700S_743-27_Seat_table.jpg), [aisle](https://commons.wikimedia.org/wiki/File:Series-N700S_743-27_Inside.jpg) and [Green Car photos](https://travel.jr-central.co.jp/service/green/) inform the upholstery, pan, armrest sockets, shelf, footrests and reading lamps. The back and pan move together as in [the design sketch](https://jr-central.co.jp/news/release/_pdf/000034313.pdf#page=3). The game approximates the travel and compresses the longest seat runs so the doors stay clear.
+
 ## 500 Series Nozomi
 
 [RailLab’s W9 list](https://raillab.jp/carset/4732) supplies the car numbers. [Vehicle data](https://type82.k-hsu.net/railway/tecnic/reference/tec500.htm) and [the original formation table](https://en.wikipedia.org/wiki/500_Series_Shinkansen#16-car_W_sets) describe the 300 km/h service, 1,324 seats and the conversion to shorter V sets. [Train photographs](https://kanorail.com/TEC/500kei.htm) show the end cars with passenger boarding only at the inner end. The 403.85 m model uses the same simplified end-car geometry as V9, with compressed row spacing. The seats and accessible spaces are approximate.
@@ -114,6 +128,12 @@ The cab profile follows [RailFile’s side view of U38](https://railfile.jp/east
 The original PS208 model takes its paired insulators, curved red horns, silver barriers and red elbow from a [photograph of the roof equipment](https://commons.wikimedia.org/wiki/File:E5kei_PS208.jpg). [JR East's research on contact strip monitoring](https://www.jreast.co.jp/company/innovation/r-and-d/tech/no75/pdf/tech-75-04.pdf#page=3) shows the two operating positions and which cars carry them. The game uses a simplified two-link mechanism and its own overhead line height.
 
 The 723-seat layout uses the [MLIT capacity summary](https://www.mlit.go.jp/tetudo/content/001351326.pdf#page=7), [individual car counts](https://takumick.com/shinkansen-capacity), [JR East's luggage bay change](https://www.jreast.co.jp/press/2017/20170502.pdf#page=1) and [car guide](https://www.jreast.co.jp/shinkansen_traininfo/pdf/pamphlet_e5.pdf). [Sonic Rail Garden’s E5 photos](https://sonicrailgarden.sakura.ne.jp/seat_e5.html) informed the ordinary head covers, Green Car seat wings, overhead signs, racks and cream GranClass recliners. The meshes, upholstery patterns and bilingual displays are generated in the game.
+
+## Joining at Morioka
+
+[JR East’s platform guide](https://media.jreast.co.jp/articles/4859) describes the stationary Hayabusa and the Komachi's two stops before the final approach. [The E5](https://www.jreast.co.jp/train/shinkan/e5.html) and [the E6](https://www.jreast.co.jp/train/shinkan/e6.html) meet at cars 10 and 11. For the opening, the silver connector covers and the coupling face, see the [photographed sequence by 野田隆](https://news.allabout.co.jp/articles/o/92166/) and [views at Morioka](https://commons.wikimedia.org/wiki/Category:Shinkansen_E5_at_Morioka_Station).
+
+The two moving covers, mechanical fittings and synthesized air and latch sounds are original. The clearances, shortened approach, hinge travel and timing are fitted to the game models. No reference photographs or recordings are included.
 
 ## H5 Hayabusa
 

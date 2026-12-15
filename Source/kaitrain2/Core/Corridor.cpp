@@ -109,9 +109,15 @@ V Corridor::point(double s)const{
     auto p=samples[i]+delta*t;
     // Continuous derivatives also matter at the camera's sub-metre scale.
     // The station tangents extend linearly out to the last carriage.
-    if(!course.empty() && i>0 && i+2<samples.size()){
-        const V a=(samples[i+1]-samples[i-1])*.5-delta;
-        const V b=(samples[i+2]-samples[i])*.5-delta;
+    if((!course.empty() || !bends.empty()) && i>0 && i+2<samples.size()){
+        // The bogies of unequal coaches do not all cross sample
+        // boundaries together. A unit tangent on the coarser 5 m
+        // bearings keeps their yaw continuous and preserves speed.
+        auto tangent=[&](size_t k){
+            V chord=samples[k+1]-samples[k-1];
+            return course.empty()?chord.unit()*stride:chord*.5;
+        };
+        const V a=tangent(i)-delta,b=tangent(i+1)-delta;
         p=p+(a*(1.-t)-b*t)*(t*(1.-t));
     }
     p.x-=base;

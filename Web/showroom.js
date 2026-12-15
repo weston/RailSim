@@ -1,9 +1,10 @@
 import { cameraInput } from './lens.js';
 import { displayTrack } from './showroom-stage.js';
+import { releaseAir, lockCoupler } from './morioka.js';
 
 // This module is only fetched on a deliberate tap. Keep all listeners
 // scoped to the dialog, and render on demand when the mechanisms stop.
-export function showroom(dialog, core, models, model, route, icon, titleOf, inverted) {
+export function showroom(dialog, core, models, model, route, icon, titleOf, inverted, effect) {
   const title = titleOf(model);
   const action = (key, name, glyph, text = '') =>
     `<button data-model="${key}" aria-label="${name}">${icon(glyph)}${text}</button>`;
@@ -48,6 +49,8 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
     const { length, body, nose, steam, tour } = stage;
     const { arms } = stage;
     const seats = tour?.motion;
+    const joining = ['E5', 'H5', 'E6'].includes(model.code);
+    let join;
     const hands = [];
     if (tour?.junior) {
       canvas.insertAdjacentHTML(
@@ -73,9 +76,14 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         'beforeend',
         `<div class="rr-tours">${action('tour', tour.title, tour.icon, tour.title)}${jump}${
           tour.rollers ? action('blinds', 'Lower blinds', 'shade', '<span>Blinds</span>') : ''
-        }</div>`,
+        }${joining ? action('join', 'Join trains', 'couple', 'Join') : ''}</div>`,
       );
     }
+    if (joining)
+      frame.insertAdjacentHTML(
+        'beforeend',
+        `<div class="rr-tours rr-join">${action('couple', 'Pause', 'pause', 'Pause')}${action('both', 'Both trains', 'rail', 'Both trains')}</div>`,
+      );
     let aisle;
     let arm,
       partner,
@@ -125,6 +133,17 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       if (!dialog.open) return;
       const dt = Math.max(0.001, Math.min(0.055, (now - (last ?? now - 17)) / 1000));
       last = now;
+      if (join && !join.paused) {
+        const delta = reduce.matches ? join.duration : dt;
+        join.time = Math.max(0, Math.min(join.duration, join.time + join.direction * delta));
+        if (join.time === 0 || join.time === join.duration) {
+          if (join.time === join.duration) effect?.(lockCoupler);
+          join.direction = join.time === 0 ? 1 : -1;
+          join.paused = true;
+          joinButton();
+        }
+        joinSlider();
+      }
       if (spinning) metres += dt * (steam ? 1.63 : 2.31);
       const target = Number(open);
       const step = reduce.matches ? 1 : dt * 1.07;
@@ -144,6 +163,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         motion,
         roller,
         lift,
+        join,
         door,
         dark,
         wheels: selection === 'wheels',
@@ -166,6 +186,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         });
       }
       if (
+        (join && !join.paused) ||
         spinning ||
         door !== target ||
         motion !== Number(moved) ||
@@ -176,6 +197,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         invalidate();
     }
     function position(selection, downstairs) {
+      if (selection === 'join') return [view.x, 1.205, -Math.PI / 2, 0.143, 7, 10];
       if (selection === 'meter' && tour.junior) {
         const seat = tour.junior;
         return [seat.x, seat.z, 0, -0.336, 0, 9];
@@ -221,6 +243,10 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
     }
     function preset(id, downstairs = false) {
       const repeat = selection === id;
+      if (join) {
+        join = undefined;
+        frame.querySelector('.rr-caption h2').textContent = title;
+      }
       selection = id;
       spinning = id === 'wheels' && (!repeat || !spinning);
       open = id === 'door' && (!repeat || !open);
@@ -239,6 +265,8 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       if (!meter) for (const b of hands) b.hidden = true;
       const inside = id === 'cab' || meter;
       const touring = id === 'tour';
+      if (joining) command('join').hidden = touring || inside;
+      frame.classList.toggle('joining', id === 'join');
       frame.classList.toggle('in-tour', touring || meter);
       if (arms.length) {
         arm = id === 'roof' && arms.find((item) => item.car === stage.carAt(view.x));
@@ -284,7 +312,21 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
           jump.setAttribute('aria-label', title);
         }
       }
-      frame.classList.toggle('in-cab', inside);
+      frame.classList.toggle('in-cab', inside || id === 'join');
+      if (id === 'join') {
+        const duration = stage.joining();
+        join = { duration, time: 0, direction: 1, paused: false, both: false };
+        if (!reduce.matches) effect?.(releaseAir);
+        const green = model.code === 'H5' ? 'H5' : 'E5';
+        frame.querySelector('.rr-caption h2').textContent = green + ' + E6';
+        frame.querySelector('.rr-caption span').textContent = 'Morioka · Cars 10 + 11';
+        cursor.max = 1000;
+        cursor.setAttribute('aria-label', 'Joining trains');
+        joinButton();
+        joinSlider();
+        invalidate();
+        return;
+      }
       cursor.setAttribute(
         'aria-label',
         touring ? tour.label : inside ? 'Test speedometer' : 'Move along the train',
@@ -313,6 +355,25 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       } else updateCar();
       invalidate();
     }
+    function joinButton() {
+      const b = command('couple');
+      const label = join.paused ? (join.direction > 0 ? 'Join' : 'Separate') : 'Pause';
+      b.setAttribute('aria-label', label);
+      b.innerHTML = icon(join.paused ? 'play' : 'pause') + label;
+      const show = command('both');
+      const caption = join.both ? 'Close up' : 'Both trains';
+      show.setAttribute('aria-label', caption);
+      show.innerHTML = icon(join.both ? 'focus' : 'rail') + caption;
+    }
+    function joinSlider() {
+      const n = Math.round((1000 * join.time) / join.duration);
+      cursor.value = n;
+      const label =
+        join.time === join.duration ? 'Joined' : join.time === 0 ? 'Apart' : Math.floor(n / 10) + '%';
+      cursor.setAttribute('aria-valuetext', label);
+      cursor.nextElementSibling.textContent = label;
+      cursor.parentElement.style.setProperty('--speed', n / 10 + '%');
+    }
     function updateSpeed() {
       speed = cursor.valueAsNumber;
       const value = speed + ' km/h';
@@ -338,6 +399,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         const a = Math.max(0, 1 - (aisle.recess ? 8 : 4) * (1 - t));
         const curve = a * a * (3 - 2 * a);
         view.azimuth += (curve - (aisle.curve ?? 0)) * aisle.turn;
+        if (aisle.lookDown) view.elevation -= (curve - (aisle.curve ?? 0)) * aisle.lookDown;
         aisle.curve = curve;
       }
       const count = aisle.count ?? tour.count;
@@ -346,6 +408,15 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       cursor.setAttribute('aria-valuetext', (aisle.unit ?? tour.unit) + ' ' + (row + 1) + ' of ' + count);
     }
     cursor.oninput = () => {
+      if (join) {
+        join.paused = true;
+        join.time = join.duration * (cursor.valueAsNumber / 1000);
+        join.direction = join.time === join.duration ? -1 : 1;
+        joinButton();
+        joinSlider();
+        invalidate();
+        return;
+      }
       if (selection === 'tour') {
         updateTour();
         invalidate();
@@ -382,7 +453,18 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       button.setAttribute('aria-label', title);
     }
     function actionFor(id) {
-      if (id === 'power' || id === 'brake') {
+      if (id === 'couple' && join) {
+        join.paused = !join.paused;
+        if (!join.paused && (join.time === join.duration || (join.time === 0 && !reduce.matches)))
+          effect?.(releaseAir);
+        joinButton();
+      } else if (id === 'both' && join) {
+        join.both = !join.both;
+        view.azimuth = join.both ? -1.701 : -Math.PI / 2;
+        view.elevation = join.both ? 0.127 : 0.143;
+        lens.reset();
+        joinButton();
+      } else if (id === 'power' || id === 'brake') {
         cursor.value = speed + (id === 'power' ? 25 : -25);
         updateSpeed();
       } else if (id === 'light') {
@@ -403,7 +485,8 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         b.setAttribute('aria-label', lowered ? 'Raise blinds' : 'Lower blinds');
       } else if (id === seats?.id) {
         if (seats.shortcut && (selection !== 'tour' || !aisle.hasMotion)) {
-          if (!tour.path(stage.carAt(view.x)).hasMotion) view.x = stage.carCenter(seats.target);
+          if (seats.everyRow || !tour.path(stage.carAt(view.x)).hasMotion)
+            view.x = stage.carCenter(seats.target);
           preset('tour');
         } else {
           moved = !moved;

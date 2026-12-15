@@ -134,13 +134,16 @@ struct CarBuild {
     int carIndex=1;
     bool separatePanels=false;
     bool animateJunior=false;
+    // Fitted only at the joining ends of Hayabusa and Komachi. Leaves
+    // have the same local frame at either end, X toward the nose tip.
+    Doors* noseDoors=nullptr;
 };
 // The two coach variants share their seats and running gear. Equipment
 // above freight cabs is part of those locomotives and uses its own mounts.
 bool collectorOn(const Spec&,int car);
 void roofEquipment(Model&,const Spec&,Car,double roof,bool collector,Model* separate=nullptr,int car=1);
 Model coachArm(const Spec&,int car);
-Model miniDoor(const Spec&,int car);
+Model saloonDoor(const Spec&,int car,int group);
 Model platformStep();
 V stepPosition(const Spec&,int car,double open);
 Model chair500(int style);

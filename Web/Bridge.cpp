@@ -3,7 +3,9 @@
 #include "CabDetail.h"
 #include "GranClass.h"
 #include "Hayabusa.h"
+#include "Supreme.h"
 #include "PS208.h"
+#include "Morioka.h"
 #include "Tsubame.h"
 #include "Play.h"
 #include "Corridor.h"
@@ -473,6 +475,15 @@ val turnSeats(double fraction){
     for(int row:{0,1})train.frame(turntable(row,fraction));
     return val(typed_memory_view(train.data.size(),train.data.data())).call<val>("slice");
 }
+val comfort(double fraction){
+    Assembly train;
+    for(bool green:{true,false}){
+        auto frames=comfortFrames(green,fraction);
+        train.frame(frames[1]);
+        train.frame(frames[2]);
+    }
+    return val(typed_memory_view(train.data.size(),train.data.data())).call<val>("slice");
+}
 val formation(const Spec& s,Assembly& train,Stage stage){
     const bool shop=stage==Stage::Shop,oneWay=stage!=Stage::Shuttle,factory=stage==Stage::Factory || stage==Stage::Delivery;
     const int count=visibleCars(s,stage);
@@ -521,7 +532,8 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         }
         auto& seats=train.places(s,i);
         const bool suite=granClass(s,i) && !factory;
-        const bool fitted=s.tsubame() || s.mini() || s.set500() || (s.hayabusa() && !granClass(s,i));
+        const bool fitted=s.tsubame() || s.mini() || s.set500() || s.supreme() || s.kamome() ||
+                          (s.hayabusa() && !granClass(s,i));
         const bool chairs=!shop && !s.commuter() && !hasDecks(s,role,i) && !granClass(s,i) && !fitted;
         // Only lift the skirt for the front bogie in the inspection view.
         const bool splitTrucks=factory || (shop && !i && s.bogieInset()>3.2 && !s.steam());
@@ -638,7 +650,8 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             if(!cabins.contains(key)){
                 auto& places=train.places(s,i);
                 auto cabin=val::object();
-                bool fixed=shop && !s.tsubame() && !s.mini() && !s.set500() && !s.hayabusa();
+                bool fixed=shop && !s.tsubame() && !s.mini() && !s.set500() && !s.hayabusa() &&
+                           !s.supreme() && !s.kamome();
                 cabin.set("windows",mesh(saloonPanels(s,i,fixed?nullptr:&places),true));
                 if(!fixed)setSeats(cabin,places);
                 cabins.emplace(key,cabin);
@@ -659,9 +672,19 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             cars.set(i,car);
         }
     }
-    if(s.hayabusa()){
-        const auto first=mesh(hayabusaSeat(true),true);
-        const auto ordinary=mesh(hayabusaSeat(false),true);
+    if(s.hayabusa() || s.supreme()){
+        // Keep the moving pan and back separate only in the shop.
+        // Flights past the full train need just two fixed seats.
+        auto parts=[&](bool green){
+            if(s.hayabusa())return object({{"chair",mesh(hayabusaSeat(green),true)}});
+            if(!shop)return object({{"chair",mesh(fixedComfortSeat(green),true)}});
+            auto chair=comfortSeat(green);
+            auto motion=val::array();
+            motion.set(0,mesh(chair[1],true));
+            motion.set(1,mesh(chair[2],true));
+            return object({{"chair",mesh(chair[0],true)},{"comfort",motion}});
+        };
+        const auto first=parts(true),ordinary=parts(false);
         for(int i=0;i<count;++i){
             auto car=cars[i];
             const auto layout=rowPlan(s,i);
@@ -671,26 +694,41 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             car.set("pitch",layout.pitch);
             car.set("start",layout.start);
             if(!layout.suite){
-                car.set("chair",layout.green?first:ordinary);
+                val::global("Object").call<val>("assign",car,layout.green?first:ordinary);
                 car.set("style",layout.green?0:1);
             }
         }
     }
-    if(s.set500()){
+    if(s.set500() || s.kamome()){
         std::map<int,val> colours;
         for(int i=0;i<count;i++){
             auto car=cars[i];
             const auto layout=rowPlan(s,i);
             car.set("span",s.length(i));
             car.set("offset",s.carOffset(i));
-            const int style=style500(s,i);
-            if(!colours.contains(style))colours.emplace(style,mesh(chair500(style),true));
+            const int style=s.kamome()?std::min(i,3):style500(s,i);
+            if(!colours.contains(style))colours.emplace(style,mesh(s.kamome()?kamomeSeat(style):chair500(style),true));
             car.set("chair",colours.at(style));
             car.set("style",style);
             car.set("rows",layout.rows);
             car.set("start",layout.start);
             car.set("pitch",layout.pitch);
             if(s.kodama() && i==6)car.set("pantograph",mesh(coachArm(s,i),true));
+            if(s.kamome() && i>1 && i<s.cars-1){
+                // Keep the bogies shared. Only the two platform doors
+                // need to move to clear the equipment rooms in Y1.
+                const int axles=int(train.gear[int(Car::Coach)].size());
+                auto parts=car["parts"].call<val>("slice");
+                auto openings=val::array();
+                for(int j=0;j<2;++j){
+                    const double x=entryCenter(s,Car::Coach,j,i);
+                    openings.set(j,x);
+                    if(x!=entryCenter(s,Car::Coach,j,1))
+                        parts.set(axles+j,mesh(saloonDoor(s,i,j),true));
+                }
+                car.set("parts",parts);
+                car.set("singleDoors",openings);
+            }
         }
     }
     if(s.mini()){
@@ -712,7 +750,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
                 const auto key=gateOffset(s,i);
                 if(!groups.contains(key)){
                     auto group=car["parts"].call<val>("slice",0,4);
-                    group.set(4,mesh(miniDoor(s,i),true));
+                    group.set(4,mesh(saloonDoor(s,i,0),true));
                     group.set(5,step);
                     groups.emplace(key,group);
                 }
@@ -796,6 +834,37 @@ struct Exhibit {
     Assembly train;
 };
 std::optional<Exhibit> exhibit;
+// Only the facing cars are needed in this display. Build them lazily,
+// leaving the player's own route and the inspected train untouched.
+std::array<Series,2> joiningPair(){
+    return {exhibit->design.series==Series::H5?Series::H5:Series::E5,Series::E6};
+}
+val showJoining(){
+    if(!exhibit || !canJoin(exhibit->design.series))return val::null();
+    auto cars=val::array();
+    int n=0;
+    for(auto id:joiningPair()){
+        auto s=ridePreset(id);
+        auto c=buildJoiningCar(id);
+        cars.set(n++,object({{"surfaces",palette(s)},{"code",val(s.type().code)},
+            {"body",mesh(c.body,true)},{"left",mesh(c.leaves[0],true)},{"right",mesh(c.leaves[1],true)},
+            {"head",mesh(c.head,true)},{"wheel",mesh(c.wheel,true)},{"span",val(s.length())}}));
+    }
+    return object({{"cars",cars},{"seconds",val(joiningSeconds)}});
+}
+val joiningFrames(double t){
+    if(!exhibit || !canJoin(exhibit->design.series) || !std::isfinite(t))return val::null();
+    Assembly poses;
+    poses.data.reserve(18*16+1);
+    for(auto id:joiningPair()){
+        auto p=joiningPose(id,t);
+        for(const auto& f:{p.tip,p.body,p.left,p.right,p.head})poses.frame(f);
+        for(auto f:p.wheels)poses.frame(f);
+    }
+    poses.data.push_back(joiningGap(t));
+    return val(typed_memory_view(poses.data.size(),poses.data.data())).call<val>("slice");
+}
+
 val roofPose(double fraction){
     if(!exhibit || !exhibit->design.hayabusa() || !std::isfinite(fraction))return val::null();
     Assembly train;
@@ -1128,9 +1197,12 @@ EMSCRIPTEN_BINDINGS(kaitrain2) {
     function("world",&world);
     function("assemble",&assemble);
     function("showModel",&showModel);
+    function("showJoining",&showJoining);
+    function("joiningFrames",&joiningFrames);
     function("modelAcceleration",&modelAcceleration);
     function("modelPose",&modelPose);
     function("recline",&recline);
+    function("comfort",&comfort);
     function("turnSeats",&turnSeats);
     function("roofPose",&roofPose);
     function("pose",&pose);
