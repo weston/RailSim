@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { starCloth } from './seven-stars-fabric.js';
 import { mizuCloth } from './mizukaze-fabric.js';
 import { Sculpt } from './sculpt.js';
 import { swivels } from './tsubame.js';
@@ -160,7 +161,7 @@ const hakone = `
 `;
 
 // Each patterned interior supplies one shader fragment per fabric.
-const patterns = { 87: mizuCloth, E001: shikiCloth, E261: izuCloth, N100: spaciaCloth };
+const patterns = { Stars: starCloth, 87: mizuCloth, E001: shikiCloth, E261: izuCloth, N100: spaciaCloth };
 
 export function weave(s, series) {
   const cloth = new T.MeshStandardMaterial({

@@ -135,6 +135,18 @@ export async function showroomTest(browser, url, engine) {
             lidsOpen: 0,
           };
           scene.traverse((o) => {
+            if (o.name.startsWith('Suite 301 bed ')) {
+              const rect = renderer.domElement.getBoundingClientRect();
+              const dir = o.name.endsWith('1') ? -1 : 1;
+              const point = new Vector3(dir * 0.504, 0, Math.abs(o.rotation.y) > 1 ? -0.134 : 0.169)
+                .applyMatrix4(o.matrixWorld)
+                .project(camera);
+              (window.frameCheck.beds ??= []).push({
+                angle: o.rotation.y,
+                x: rect.left + rect.width * (point.x + 1) * 0.5,
+                y: rect.top + rect.height * (1 - point.y) * 0.5,
+              });
+            }
             if (o.name === 'Black keys' || o.name === 'White keys') {
               const points = (window.frameCheck.keys ??= []);
               const rect = renderer.domElement.getBoundingClientRect();
@@ -965,6 +977,57 @@ export async function showroomTest(browser, url, engine) {
     await action('rear');
     await action('tour');
     assert.match(await p.locator('.rr-caption span').textContent(), /Premium.*8/);
+    await action('close');
+    await closed();
+    await p.setViewportSize({ width: 390, height: 844 });
+    await tap('look:Stars');
+    await ready();
+    await fits(320, 568);
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Engine');
+    await action('rear');
+    await action('door');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 7 of 7');
+    await action('beds');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Suite 301 · Car 3');
+    await fits(390, 844);
+    await p.waitForFunction(
+      () =>
+        window.frameCheck.windowView === 'beppu.jpg' &&
+        window.frameCheck.beds?.length === 2 &&
+        window.frameCheck.x < -62,
+    );
+    const sofas = (await sample()).beds;
+    assert.deepEqual(
+      sofas.map((b) => b.angle),
+      [Math.PI / 2, -Math.PI / 2],
+    );
+    await p.touchscreen.tap(sofas[0].x, sofas[0].y);
+    await p.waitForFunction(() => window.frameCheck.beds.every((b) => !b.angle));
+    const [, bed] = (await sample()).beds;
+    assert.equal(await p.locator('[data-model=beds]').getAttribute('aria-label'), 'Fold up');
+    await p.touchscreen.tap(bed.x, bed.y);
+    await p.waitForFunction(() => window.frameCheck.beds.every((b) => Math.abs(b.angle) > 1.57));
+    await action('beds');
+    await fits(568, 320);
+    await action('room');
+    await p.waitForFunction(() => window.frameCheck.beds[0].angle > 1.57);
+    await slider.fill('1000');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Picture window · Car 7');
+    await action('light');
+    await p.waitForFunction(() => window.frameCheck.windowView === 'beppu-moon.jpg');
+    await action('room');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Blue Moon · Car 1');
+    await action('piano');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Piano · Car 1');
+    await p.waitForFunction(
+      () => window.frameCheck.keys?.[51].x - window.frameCheck.keys?.[39].x > innerWidth / 2,
+    );
+    const middleC = (await sample()).keys[39];
+    await p.evaluate(() => {
+      window.notes = [];
+    });
+    await p.touchscreen.tap(middleC.x, middleC.y);
+    await p.waitForFunction(() => window.notes.includes(39));
     await action('close');
     await closed();
     await p.setViewportSize({ width: 390, height: 844 });

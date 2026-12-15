@@ -22,6 +22,7 @@ import { isMizuFabric } from './mizukaze-fabric.js';
 import { upright } from './piano.js';
 import { roomLight } from './room-light.js';
 import { shikiTour } from './shiki.js';
+import { sevenStarsTour, sleeperBeds } from './seven-stars.js';
 import { saphirTour } from './saphir.js';
 import { spaciaTour, ceilingArt } from './spacia.js';
 import { islandTour, trayService } from './shimakaze.js';
@@ -125,6 +126,7 @@ function interiorTour(cars, body, code, head) {
   if (code === 'E926' && cars.length === 6) return inspectionDesk(cars);
   if (cars[3]?.vending) return skylinerTour(cars);
   if (cars.at(-1)?.balcony) return mizukazeTour(cars);
+  if (cars[1]?.piano) return sevenStarsTour(cars);
   if (cars[4]?.piano) return shikiTour(cars);
   if (cars[0]?.ocean) return saphirTour(cars);
   if (cars[0]?.skylight) return spaciaTour(cars);
@@ -518,7 +520,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
     const tour = interiorTour(cars, body, entry.code, head);
     const dessert = tour?.cafe && tour.rooms ? trayService(scene, trash) : null;
     const activity = tour?.choices;
-    let machine, inspector, shadeRoom, balcony;
+    let machine, inspector, shadeRoom, balcony, beds;
     const ceiling =
       tour &&
       (tour.icon === 'dining' || tour.motion || tour.rooms
@@ -566,7 +568,14 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
     const steam = entry.family === 1;
     const arrival = series === 'K80000' && cars.length === 8 ? arrivalLights() : null;
     const privacy = tour?.privacy ? privacyGlass(scene, trash) : null;
-    const keyboard = tour?.board ? upright(scene, cars[4], trash, invalidate) : null;
+    const keyboard = tour?.board
+      ? upright(
+          scene,
+          cars.find((car) => car.piano),
+          trash,
+          invalidate,
+        )
+      : null;
     const canopy = tour?.skylight ? ceilingArt(scene, trash, cars) : null;
     const lookout = !!(tour?.pass || tour?.panorama || arrival || privacy || canopy);
     const cabins =
@@ -581,7 +590,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
     const finish = (s, series) => {
       if (s.name === 'Panel') return panel.material;
       let m;
-      if (['E261', 'E001', '87'].includes(series) && ['CherryWood', 'CamphorWood'].includes(s.name))
+      if (['E261', 'E001', '87', 'Stars'].includes(series) && ['CherryWood', 'CamphorWood'].includes(s.name))
         m = veneer(s);
       else if (arrival && s.name === 'CabMist') m = arrival.material;
       else if (series === 'E001' && s.name === 'MossFabric') m = bedLinen(s);
@@ -686,6 +695,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
       if (rotate) turn.push(rotate);
       if (car.windows) shell.add(batches.piece(car.windows, i, shell));
       if (car.insignia) shell.add(batches.piece(car.insignia, i, shell));
+      if (car.beds) beds = sleeperBeds(car, shell, (parts) => shape(merge(parts)));
       if (car.balcony) {
         balcony = batches.piece(car.balcony, i, shell);
         balcony.name = 'Balcony door';
@@ -857,6 +867,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
         if (doorway) platform.position.x = x;
       }
       const seatsMoved = lastMotion !== motion;
+      if (beds?.fold(room?.beds ? motion : 0)) renderer.shadowMap.needsUpdate = true;
       if (jacket && jacket.visible === pistons) {
         jacket.visible = !pistons;
         renderer.shadowMap.needsUpdate = true;
@@ -1211,7 +1222,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
       // Look through either end toward the saloon and the deck stairs.
       const aftDoor =
         (!!cars[i].singleDoors || !!cars[i].deckRows) && (cars[i].aftOnly || center === doors[1]);
-      const reverse = (i === cars.length - 1) !== aftDoor;
+      const reverse = (i === cars.length - 1 && series !== 'Stars') !== aftDoor;
       return { center, reverse };
     }
     return {
@@ -1226,14 +1237,14 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
       keyboard,
       itemAt(clientX, clientY) {
         const box = canvas.getBoundingClientRect();
-        if (balcony) {
+        if (balcony || (beds && !keyboard?.live)) {
           const ray = new T.Raycaster();
           ray.setFromCamera(
             { x: (2 * (clientX - box.left)) / box.width - 1, y: 1 - (2 * (clientY - box.top)) / box.height },
             camera,
           );
-          if (ray.intersectObject(balcony, true).length) return 'deck';
-          return;
+          if (balcony) return ray.intersectObject(balcony, true).length ? 'deck' : undefined;
+          if (ray.intersectObjects(beds.units, true).length) return 'beds';
         }
         return (machine ?? inspector ?? privacy ?? canopy ?? keyboard ?? (tour?.ocean ? detail : null))?.pick(
           camera,

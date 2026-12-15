@@ -49,7 +49,7 @@ enum class Car { Lead, Coach, Tail };
 // Indexed in assembly order. Single controls are combined handles or a
 // steam regulator. Two-control cabs have power first and brake second.
 inline int controllerCount(const Spec& s,Car role){
-    if(role==Car::Coach)return 0;
+    if(role==Car::Coach || (role==Car::Tail && s.nanatsu()))return 0;
     if(s.twinLevers())return 2;
     if(s.powerDesk() || s.expressDesk())return 1;
     return (s.suburban() || s.metro() || (s.steam() && role==Car::Lead))?1:0;
@@ -65,6 +65,7 @@ using Seating=std::vector<SeatLocation>;
 // locomotive leads in either direction. Use a brake deck or observation
 // saloon in place of the return cab and its moving gauge.
 inline bool drivingCab(const Spec& s,Car role,bool oneWay){
+    if(s.nanatsu())return role==Car::Lead;
     return role==Car::Lead || (role==Car::Tail && (!oneWay || !s.locomotive() || s.series==Series::M250));
 }
 // Paired leaves share two transforms on a commuter car. Single sliding
@@ -78,6 +79,7 @@ inline bool hasDecks(const Spec& s,Car role,int car=1){
 }
 // The sleeper fits two levels under a conventional-line roof.
 inline double shellHeight(const Spec& s,Car role,int car=1){
+    if(s.nanatsu() && role!=Car::Lead)return 4.08;
     if(s.narita())return 3.655; // Raised lookout sits above the regular saloon roof.
     if(s.hinotori())return role==Car::Coach?3.74:s.roof();
     if(s.shima())return role==Car::Coach && car!=2?3.782:4.15;
@@ -85,6 +87,7 @@ inline double shellHeight(const Spec& s,Car role,int car=1){
     return grandHikariSet(s)?4.49:std::max(4.35,s.roof());
 }
 inline int doorGroups(const Spec& s,Car role,int car=1){
+    if(s.nanatsu())return 1;
     // The observation cars and car 7 have no passenger gates. Two
     // moving leaves share one opening on the Komorebi lounge.
     if(s.mizukaze())return role==Car::Coach?1:0;
@@ -113,6 +116,10 @@ inline double localEntry(const Spec& s,Car role,int i,int car=1){
 }
 // Door centres in the finished car, after turning the last cab around.
 inline double entryCenter(const Spec& s,Car role,int i,int car=1){
+    if(s.nanatsu()){
+        if(role==Car::Lead)return s.door();
+        return role==Car::Tail?-1.007:aftOnly(s,car)?-18.963:-1.037;
+    }
     if(s.mizukaze()){
         if(role!=Car::Coach)return role==Car::Lead?s.door():-s.length()-s.door();
         constexpr double centres[]={0.,1.028,19.326,18.525,17.273,17.91,19.145,19.326,1.028};
@@ -345,6 +352,7 @@ Model buildFixture(Fixture part);
 inline constexpr double tieSpacing=.64;
 // Distance between axle centres. Fixed and rotating parts must agree.
 inline double bogiePitch(const Spec& s){
+    if(s.nanatsu())return 2.1;
     if(s.articulated() || s.kintetsu())return 2.2;
     if(!s.conventional())return 2.5;
     if(s.commuter() || s.freight() || s.gse() || s.narita() || s.skyliner() || s.laview() || s.spacia() || s.saphir() || s.shiki() || s.mizukaze())return 2.1;
@@ -352,7 +360,7 @@ inline double bogiePitch(const Spec& s){
 }
 inline std::array<double,4> axles(const Spec& s,Car role=Car::Lead){
     const int car=role==Car::Lead?0:role==Car::Coach?1:s.cars-1;
-    double offset=s.truckInset(car,false),half=bogiePitch(s)*.5;
+    double offset=s.truckInset(car,false),half=s.nanatsu() && !car?1.15:bogiePitch(s)*.5;
     const double rear=s.truckInset(car,true)-s.length(car);
     return {-offset+half,-offset-half,rear+half,rear-half};
 }
@@ -365,11 +373,12 @@ inline V doorPosition(const Spec& s,double fraction,int group=0,Car role=Car::Le
         double v=std::max(0.,(t-.096)/.904);
         return {(group?.669:-.669)*v*v*(3.-2.*v),-.098*std::min(1.,t/.096),0};
     }
-    if(s.locomotive())return {s.door()-1.33*t,.103*std::min(t*7.,1.),0};
+    if(s.locomotive() && (!s.nanatsu() || role==Car::Lead))return {s.door()-1.33*t,.103*std::min(t*7.,1.),0};
     // Unseat a flush single door before sliding it outside the fluted
     // body. The control trailer opens toward its saloon too.
     double lift=std::min(1.,t/.156),v=std::max(0.,(t-.156)/.844);
     double direction=(role==Car::Tail)!=(group==1)?1.:-1.;
+    if(s.nanatsu())return {(aftOnly(s,car)?.916:-.916)*v*v*(3.-2.*v),.119*lift*lift*(3.-2.*lift),0};
     if(s.eastI()){
         const double slide=role==Car::Lead?-.854:role==Car::Tail?-.948:car==2?1.326:.948;
         return {slide*v*v*(3.-2.*v),.12*lift*lift*(3.-2.*lift),0};

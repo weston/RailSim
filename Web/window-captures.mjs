@@ -1,5 +1,5 @@
-// Render a hemisphere through a side window or the observation lounge. Four partial cube faces and
-// the centre face share one origin on the live route. Review the output
+// Render the scenery around a coach from a single point on the live
+// route. A panorama includes the sixth face behind the eye. Review it
 // in BuildLocal, then use --write to update the shop's window maps.
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -7,6 +7,8 @@ import { withGame } from './route-browser.mjs';
 
 const dir = 'BuildLocal/windows';
 const shots = [
+  { file: 'beppu', id: 40, progress: 0.712, sky: 1, side: 0, panorama: true },
+  { file: 'beppu-moon', id: 40, progress: 0.72, sky: 2, side: 0, panorama: true },
   { file: 'dawn', id: 0, progress: 0.409, sky: 1, side: -1 },
   { file: 'twilight', id: 1, progress: 0.652, sky: 2, side: 1 },
   { file: 'torii', id: 22, progress: 0.464, sky: 1, side: 0 },
@@ -46,7 +48,7 @@ if (process.argv.includes('--write')) {
   await withGame(async (page, check) => {
     await page.setViewportSize({ width: 1280, height: 1280 });
     for (const shot of shots) {
-      const jpeg = await page.evaluate(async ({ id, progress, sky, side }) => {
+      const jpeg = await page.evaluate(async ({ id, progress, sky, side, panorama }) => {
         await loadRide({ id, progress, sky, train: 'E233', reverse: false, full: false });
         const { core, scene, run } = benchmark;
         core.command('view', 3);
@@ -90,6 +92,24 @@ if (process.argv.includes('--write')) {
             [0, 0, 1],
           ],
         ];
+        const render = benchmarkRenderer.render;
+        if (panorama) {
+          // On layer 1 the player train would appear in its own windows.
+          faces.push([
+            [0, 0, -1],
+            [-1, 0, 0],
+            [0, 1, 0],
+          ]);
+          benchmarkRenderer.render = function (scene, camera) {
+            const mask = camera.layers.mask;
+            camera.layers.disable(1);
+            try {
+              return render.call(this, scene, camera);
+            } finally {
+              camera.layers.mask = mask;
+            }
+          };
+        }
         const fov = 91;
         const scale = 1 / Math.tan((fov * Math.PI) / 360);
         for (const [forward, , up] of faces) {
@@ -105,21 +125,26 @@ if (process.argv.includes('--write')) {
           c.drawImage(canvas, 0, 0);
           forward.pixels = c.getImageData(0, 0, canvas.width, canvas.height).data;
         }
+        benchmarkRenderer.render = render;
         const n = side ? 1024 : 1280,
+          width = panorama ? 2 * n : n,
           res = canvas.width;
-        source.width = source.height = n;
-        const output = c.createImageData(n, n);
+        source.width = width;
+        source.height = n;
+        const output = c.createImageData(width, n);
         for (let j = 0; j < n; j++) {
           const pitch = (0.5 - (j + 0.5) / n) * Math.PI;
           const y = Math.sin(pitch),
             d = Math.cos(pitch);
-          for (let i = 0; i < n; i++) {
-            const yaw = ((i + 0.5) / n - 0.5) * Math.PI;
+          for (let i = 0; i < width; i++) {
+            const yaw = ((i + 0.5 - width / 2) * Math.PI) / n;
             const x = d * Math.sin(yaw),
               z = d * Math.cos(yaw);
-            const depth = Math.max(Math.abs(x), Math.abs(y), z);
+            const depth = Math.max(Math.abs(x), Math.abs(y), Math.abs(z));
             const [camera, right, up] =
-              faces[depth === z ? 0 : depth === x ? 1 : depth === -x ? 2 : depth === y ? 3 : 4];
+              faces[
+                depth === z ? 0 : depth === -z ? 5 : depth === x ? 1 : depth === -x ? 2 : depth === y ? 3 : 4
+              ];
             const dot = (v) => (scale * (x * v[0] + y * v[1] + z * v[2])) / depth;
             const u = (1 + dot(right)) * res * 0.5 - 0.5,
               v = (1 - dot(up)) * res * 0.5 - 0.5;
@@ -131,11 +156,11 @@ if (process.argv.includes('--write')) {
               p = camera.pixels;
             for (let channel = 0; channel < 3; channel++) {
               const r = k + channel;
-              output.data[4 * (j * n + i) + channel] =
+              output.data[4 * (j * width + i) + channel] =
                 ((1 - t) * p[r] + t * p[r + 4]) * (1 - f) +
                 ((1 - t) * p[r + 4 * res] + t * p[r + 4 * res + 4]) * f;
             }
-            output.data[4 * (j * n + i) + 3] = 255;
+            output.data[4 * (j * width + i) + 3] = 255;
           }
         }
         c.putImageData(output, 0, 0);

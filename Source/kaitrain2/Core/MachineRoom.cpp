@@ -1,6 +1,7 @@
 #include "CabDetail.h"
 #include "Engines.h"
 #include "NumberPlate.h"
+#include "SevenStars.h"
 #include <algorithm>
 
 namespace rail {
@@ -264,7 +265,7 @@ void powerUnit(Model& m,const Spec& s){
         freightBed(m,s,back,false);
         return;
     }
-    lockers(m,s);
+    if(!s.nanatsu())lockers(m,s);
     Model rear;
     if(s.series==DD51){
         dieselHood(m,s,L-2.4,false);
@@ -278,14 +279,17 @@ void powerUnit(Model& m,const Spec& s){
             for(int i=-4;i<=4;i++)m.box(Alloy,{x+i*.057,0,4.146},{.019,1.274,.017});
         }
     }else{
-        Spec end=s;end.noseCm=260;
+        Spec end=s;
+        if(!s.nanatsu())end.noseCm=260;
         powerCab(rear,end,true);
         buildWiper(rear,end,-1.);
         rear.box(Console,{-1.016,0,2.236},{1.109,2.759,.781});
         rear.box(Iron,{-1.126,0,2.694},{.764,2.598,.163});
         for(int k:{-1,1})rear.box(Fabric,{-1.985,k*.819,2.28},{.119,.638,.982});
         m.box(Iron,{-length+end.nose(),0,2.437},{.103,3.23,2.388});
-        if(s.series==EH500){
+        if(s.nanatsu()){
+            stars::machinery(m,s,back,length-end.nose());
+        }else if(s.series==EH500){
             const double c=length*.5;
             housing(m,s,back,c-.384,false);
             housing(m,s,c+.384,length-end.nose(),true);

@@ -391,7 +391,7 @@ static void checkBlades(Spec spec){
     Model parked;
     buildWiper(parked,spec,-1.);
     assert(path.parkRight==(spec.series==Series::Doctor || spec.series==Series::Bullet700 ||
-        spec.series==Series::MaxE4 || spec.series==Series::Bullet800));
+        spec.series==Series::MaxE4 || spec.series==Series::Bullet800 || spec.nanatsu()));
     for(int pose=0;pose<=12;pose++){
         Model sweep;
         buildWiper(sweep,spec,pose/6.-1.);
@@ -419,8 +419,13 @@ static void checkBlades(Spec spec){
             assert(mesh.indices==rest.indices && mesh.vertices.size()==rest.vertices.size());
             for(auto& v:mesh.vertices){
                 assert(v.z>1.65 && v.z<4.53 && std::abs(v.y)<1.46);
-                if(path.parkRight && pose==0)assert(v.y>.34 && v.y<.84);
-                if(path.parkRight && pose==12 && key==Iron)assert(v.y<-.31 && v.y>-.84);
+                if(spec.nanatsu()){
+                    if(key==Iron && pose==0 && v.z<2.83)assert(std::abs(v.y)<.38);
+                    if(key==Iron && pose==12 && v.z<2.83)assert(std::abs(v.y)>1.086);
+                }else{
+                    if(path.parkRight && pose==0)assert(v.y>.34 && v.y<.84);
+                    if(path.parkRight && pose==12 && key==Iron)assert(v.y<-.31 && v.y>-.84);
+                }
                 if(spec.locomotive())assert(v.x<.124 && v.x>-spec.nose());
                 else if(spec.category()==Group::Local)assert(v.x<.11 && v.x>-.38);
                 else if(spec.conventional())assert(v.x<.128 && v.x>-spec.nose());

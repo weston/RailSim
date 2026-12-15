@@ -1,4 +1,5 @@
 #include "Roof.h"
+#include "SevenStars.h"
 #include "Seto.h"
 #include "Kansai.h"
 #include "Odakyu.h"
@@ -471,6 +472,10 @@ void roofEquipment(Model& m,const Spec& s,Car role,double h,bool collector,Model
         odakyu::roof(m,s,car);
         if(collector && car%2==1)
             singleArm(separate?*separate:m,{car==5?2.61-s.length(car):-2.61,0,h+.052},car==5?1:-1,false);
+        return;
+    }
+    if(s.nanatsu()){
+        if(car)stars::roof(m,{car});
         return;
     }
     if(s.mizukaze()){

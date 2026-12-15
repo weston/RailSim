@@ -4,6 +4,7 @@ import { file } from './files.js';
 // Both hemispheres stay in world space when you turn your head.
 // Preview the pass while walking around a train with an observation end.
 const views = {
+  beppu: ['beppu', 'beppu-moon'],
   sengan: ['sengan', 'sengan-moon'],
   miyajima: ['miyajima', 'miyajima-moon'],
   sagami: ['sagami', 'sagami-moon'],
@@ -33,14 +34,15 @@ export function cabinWindows(scene, floor, trash, invalidate, { forward, islands
     const along = forward || (islands && (room?.car == null || room.car === 0 || room.car === 5));
     const location = pass || (ocean ? 'sagami' : along ? 'hills' : islands ? 'islands' : 'sunrise');
     const name = views[location][night ? 1 : 0];
+    const panorama = location === 'beppu';
     if ((room || pass) && !maps.has(name)) {
       const map = loader.load(file('Art/Spots/' + name + '.jpg'), () => {
         if (!disposed) invalidate();
       });
       map.colorSpace = T.SRGBColorSpace;
-      map.wrapS = along ? T.MirroredRepeatWrapping : T.RepeatWrapping;
-      if (along) map.offset.x = 1.5;
-      map.repeat.x = -2;
+      map.wrapS = along && !panorama ? T.MirroredRepeatWrapping : T.RepeatWrapping;
+      map.offset.x = panorama ? 0.5 : along ? 1.5 : 0;
+      map.repeat.x = panorama ? -1 : -2;
       maps.set(name, map);
       trash.add(map);
     }

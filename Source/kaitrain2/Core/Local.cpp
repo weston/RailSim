@@ -433,6 +433,7 @@ void uprightBlades(Model& m,const Spec& s,double sweep){
         if(s.laview()){x=k*.678;z=1.821;}
         if(s.shiki()){x=k*.347;z=1.928;}
         if(s.mizukaze()){x=k*.354;z=3.359;}
+        if(s.nanatsu()){x=k*.881;z=3.493;}
         if(s.saphir()){x=k*.691;z=1.764;}
         V pivot=p(x,z,.064);
         m.tube(Rubber,pivot-V{.093,0,0},pivot,.049,12);
@@ -445,7 +446,7 @@ void uprightBlades(Model& m,const Spec& s,double sweep){
         auto arm=[&](double t,double gap){
             return p(std::lerp(x,joint.y,t)-gap,std::lerp(z,joint.z,t),.061+.024*std::sin(pi*t));
         };
-        int n=s.laview()?10:s.scenic()?6:1;
+        int n=s.laview()?10:s.scenic() || s.nanatsu()?6:1;
         for(int j=0;j<n;j++){
             double a=double(j)/n,b=double(j+1)/n;
             m.beam(Rubber,arm(a,0.),arm(b,0.),.027,.023);

@@ -10,7 +10,9 @@ export function roomTour(name, rooms, features = {}) {
     ...features,
     path(car, shortcut = false) {
       const i = rooms.findIndex(
-        (r) => r.car === car && (!shortcut || !features.stopAt || r[features.stopAt]),
+        (r) =>
+          r.car === Math.max(car, features.startCar ?? 0) &&
+          (!shortcut || !features.stopAt || r[features.stopAt]),
       );
       const room = rooms[i];
       return { ...room, start: room.x, initial: Math.round((1000 * i) / (rooms.length - 1)) };

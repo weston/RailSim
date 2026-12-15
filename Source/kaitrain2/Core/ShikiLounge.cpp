@@ -1,3 +1,4 @@
+#include "Piano.h"
 #include "ShikiProfile.h"
 
 namespace rail::shiki {
@@ -70,46 +71,6 @@ void dessert(Model& m,V plate,int n,int season){
     m.tube(Enamel,tumbler+V{0,0,.122},tumbler+V{0,0,.125},.037,13);
     m.tube(CabTurquoise,tumbler+V{0,0,.124},tumbler+V{0,0,.126},.033,11);
 }
-void upright(Model& m,bool separate){
-    V key{-keyboard,center,keyHeight};
-    m.box(Body,key+V{-.266,0,-.195},{.298,1.563,1.059});
-    m.box(Body,key+V{-.262,0,.335},{.315,1.591,.024});
-    m.box(Iron,key+V{-.012,0,-.061},{.226,1.522,.071});
-    m.box(Seal,key+V{-.013,0,-.029},{.197,1.488,.011});
-    m.box(Carmine,key+V{-.082,0,.022},{.011,1.402,.019});
-    m.box(Body,key+V{-.112,0,.081},{.067,1.424,.112});
-    m.box(Bronze,key+V{-.076,0,.041},{.009,1.404,.006});
-    m.box(CherryWood,key+V{-.073,0,.157},{.082,.641,.023});
-    m.box(Bronze,key+V{-.068,0,.09},{.015,.16,.018});
-    for(int n:{-1,1}){
-        V cheek=key+V{0,.736*n,0};
-        m.box(Body,cheek+V{-.02,0,-.021},{.259,.065,.131});
-        m.box(Body,cheek+V{-.008,0,-.398},{.063,.072,.633});
-        m.tube(Bronze,cheek-V{.008,0,.727},cheek-V{.008,0,.679},.054,10);
-        // Two pages of staff paper seated on the music rack.
-        V page=key+V{-.048,n*.102,.247};
-        m.box(Linen,page,{.009,.198,.186});
-        for(int i:{-1,1})for(int j=-2;j<=2;j++){
-            V staff=page+V{.006,0,.046*i+.006*j};
-            m.box(CherryWood,staff,{.002,.169,.0011});
-            auto note=staff+V{.003,.032*j*i,0};
-            m.box(Seal,note,{.003,.009,.006});
-            m.box(Iron,note+V{.001,.004,.01},{.002,.001,.021});
-        }
-    }
-    for(int i=-1;i<=1;i++)
-        m.box(Bronze,key+V{-.063,i*.074,-.654},{.153,.043,.026});
-    m.box(Body,key+V{.439,0,-.512},{.341,.741,.365});
-    upholster(m,Body,key+V{.439,0,-.324},{.196,.406,.057},{.033,.041,.036},false);
-    // In the viewer keys are instanced and move independently.
-    if(separate)return;
-    for(int i=0;i<52;i++){
-        V v=key+V{0,(i-26.5)*pitch,0};
-        m.box(Enamel,v-V{0,0,.012},{.15,pitch-.0016,.024});
-        if(i%7!=1 && i%7!=4 && i!=51)
-            m.box(Seal,v+V{-.029,pitch*.5,.008},{.092,.014,.016});
-    }
-}
 void trunk(Model& m,double d,int k){
     V foot{-d,k*1.412,deck};
     auto stem=[&](int n,double t,double w){
@@ -172,7 +133,7 @@ void lounge(Model& m,bool separate){
     for(int j=0;j<5;j++)for(int k:{-1,1})
         trunk(m,3.014+j*3.346+(k<0?.476:0.),k);
     niche(m);
-    upright(m,separate);
+    uprightPiano(m,{-keyboard,center,keyHeight},pitch,separate,Body);
     for(int j=0;j<3;j++){
         V c{-3.757-1.178*j,-.636,deck};
         table(m,c+V{0,0,.735},false,false);

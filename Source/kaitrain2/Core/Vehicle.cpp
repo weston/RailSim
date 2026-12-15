@@ -2,6 +2,7 @@
 #include "Gangway.h"
 #include "CabDetail.h"
 #include "Bogie.h"
+#include "SevenStars.h"
 #include "Saloon.h"
 #include "Express.h"
 #include "NumberPlate.h"
@@ -1501,6 +1502,23 @@ Model buildCar(Spec spec,Car role,CarBuild options){
     if(folds)*folds={};
     if(sash)*sash={};
     if(role==Car::Lead && spec.steam())return buildSteam(spec,movingHandle,trucks,cylinderCover);
+    // The Seven Stars has a full-height picture window at each end of
+    // the rake. Both are built in train coordinates, with no second cab.
+    if(spec.nanatsu() && role!=Car::Lead){
+        const int car=role==Car::Tail?7:carIndex;
+        Model coach;
+        stars::coach(coach,spec,{car},doors,seats,separateInterior);
+        saloonGlass(coach,spec,0);
+        sizeBody(coach,spec);
+        if(seats)for(auto& seat:*seats)seat.position.y*=stars::scale;
+        if(doors){
+            saloonGlass(doors->front(),spec,0);
+            sizeBody(doors->front(),spec);
+        }
+        const auto gear=axles(spec,role);
+        for(int j:{0,2})truckFrame(trucks?*trucks:coach,spec,role,(gear[j]+gear[j+1])*.5,bogiePitch(spec)*.5,car);
+        return coach;
+    }
     if(spec.takasaki()){
         int car=role==Car::Tail?6:carIndex;
         auto coach=takasakiCoach(spec,car,seats,trucks,folds,sash);

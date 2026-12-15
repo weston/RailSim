@@ -295,6 +295,7 @@ void truckFrame(Model& m,const Spec& s,Car role,double cx,double halfSpacing,int
     const auto id=s.series;
     const bool vintage=id==Series::JNR103 || id==Series::KiHa40 || id==Series::DD51 || s.steam();
     const bool hauler=role==Car::Lead && s.locomotive();
+    const double hub=s.nanatsu()?(hauler?.455:.405):.43;
     const bool container=s.freight() && role!=Car::Lead && !(id==Series::M250 && role==Car::Tail);
     const bool diesel=hauler && id==Series::DD51;
     const bool idler=diesel && std::abs(cx+s.length()*.5)<.01;
@@ -336,6 +337,16 @@ void truckFrame(Model& m,const Spec& s,Car role,double cx,double halfSpacing,int
         }
         double y=k*.998;
         if(s.seto())setoDamper(m,cx,halfSpacing,k);
+        if(s.nanatsu()){
+            yawDamper(m,cx,k,false);
+            V link{cx,k*1.064,hub-.157};
+            m.tube(Iron,link,link+V{0.,k*.148,0.},.074,12);
+            for(int side:{-1,1}){
+                V edge=link+V{side*.522,k*.065,.062};
+                m.beam(Alloy,link+V{0.,.048*k,0.},edge,.073,.058);
+                m.tube(Iron,edge,edge+V{0.,k*.103,0.},.054,9);
+            }
+        }
         if(s.shiki()){
             // Horizontal actuator under the bellows with its two
             // anchor points and a flexible electrical lead above.
@@ -375,14 +386,14 @@ void truckFrame(Model& m,const Spec& s,Car role,double cx,double halfSpacing,int
             m.box(Iron,{x,y,.494},{.36,.26,.315});
             for(int i=0;i<3;i++)
                 m.tube(Rubber,{x,y,.564+.047*i},{x,y,.605+.047*i},.151,12);
-            m.tube(Iron,{x,k*.87,.43},{x,k*1.147,.43},.177,18);
-            m.tube(Alloy,{x,k*1.146,.43},{x,k*1.18,.43},.155,18);
-            m.tube(Iron,{x,k*1.18,.43},{x,k*1.196,.43},.091,12);
+            m.tube(Iron,{x,k*.87,hub},{x,k*1.147,hub},.177,18);
+            m.tube(Alloy,{x,k*1.146,hub},{x,k*1.18,hub},.155,18);
+            m.tube(Iron,{x,k*1.18,hub},{x,k*1.196,hub},.091,12);
             // Exact symmetry across the cover. Avoid platform-dependent
             // rounding of sin/cos at multiples of sixty degrees.
             constexpr double z=.124*.86602540378443864676;
             for(V bolt:{V{.124,0,0},V{.062,0,z},V{-.062,0,z},V{-.124,0,0},V{-.062,0,-z},V{.062,0,-z}}){
-                V p=V{x,k*1.179,.43}+bolt;
+                V p=V{x,k*1.179,hub}+bolt;
                 m.tube(Silver,p,p+V{0,k*.023,0},.017,6);
             }
             m.beam(Alloy,{x,k*1.112,.326},{cx+end*.48,k*1.112,.448},.065,.076);

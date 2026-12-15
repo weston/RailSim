@@ -43,6 +43,12 @@ Mapzen. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Adminis
 
 kaitrain2 quantizes the heights, groups sea samples and estimates structure types for gameplay. Mapzen and the source agencies have no role in those estimates.
 
+## JR Kyushu Seven Stars in Kyushu
+
+The gold-on-wine touring set uses the [2022 renewal](https://www.jrkyushu.co.jp/news/__icsFiles/afieldfile/2022/10/12/20221012_seven_stars.pdf#page=4). The [floor plans](https://www.jtbusa.com/doc/JTB_Seven_Star_in_Kyushu_Broshure.pdf#page=4), [room numbers](https://media.wwpkg.com.hk/live/Resources/Tour/20230824/400625d6-c89a-4e92-bed7-890770b2ff5c.pdf#page=6) and [Blue Moon lounge photos](https://hodo.blue.coocan.jp/s/burutore/nanatsu4/lobby/nnbm_01.htm) informed the ten suites, salon, ceramics gallery and piano room. The two sofas in Suite 301 use a simplified hinge mechanism. The wide opening to the hall lets the camera see both seats at once.
+
+The [DF200-7000](https://jrrollingstock.travel.coocan.jp/loco/DF200-7000~jp.html) has three two-axle bogies, twin grilles and lamps, and a third high light. The model uses the [77 Series dimensions](https://ja.wikipedia.org/wiki/ななつ星_in_九州#使用車両) and [TR407K](https://rail.hobidas.com/bogie/archives/2014/11/tr407k_jr77.html) wheelbase as guides. The fittings, seven-point compass, marquetry, woven rosettes and simplified underframes are original work. The daylight and night views of Beppu are 360° game renders taken on the Nippō Main Line at 71.2% and 72% with `Web/window-captures.mjs`.
+
 ## JR West 87 Series Twilight Express Mizukaze
 
 [JR West’s carriage plans](https://twilightexpress-mizukaze.jp/en/about/train/cars.html) informed the sequence of thirteen twin rooms, two singles, lounge, dining room and full-car suite. The game uses [the maximum 34 guests including extra beds](https://www.westjr.co.jp/press/article/2026/03/26/items/260326_00_press_twilightexpressmizukaze.pdf). The [JR West engineering paper](https://www.westjr.co.jp/company/action/technology/technical/pdf/37_3.pdf), [rolling stock data](https://jrrollingstock.travel.coocan.jp/intercity/87~en.html) and [Travel Watch press photos](https://travel.watch.impress.co.jp/docs/news/1046307.html) guided the power cars, profiles, lighting and railings.

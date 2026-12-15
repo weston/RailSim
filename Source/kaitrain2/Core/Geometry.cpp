@@ -180,6 +180,18 @@ PBR material(Surface id,const Spec& spec) {
         if(id==CharcoalWeave)result.rgb=0x59595c;
         if(id==SandWeave)result.rgb=0xe7ce9d;
     }
+    if(spec.nanatsu()){
+        if(id==Paint && spec.paint==Finish::Wine){result.rgb=0x472029;result.metal=.445;result.rough=.154;}
+        if(id==Body){result.rgb=0x31182a;result.metal=.366;result.rough=.187;}
+        if(id==Stripe){result.rgb=0xf4c875;result.metal=.72;result.rough=.226;}
+        if(id==CherryWood)result.rgb=0x804327;
+        if(id==CamphorWood)result.rgb=0xb07141;
+        if(id==Carpet)result.rgb=0x6a3427;
+        if(id==PlumWeave)result.rgb=0x78392d;
+        if(id==GoldWeave)result.rgb=0xb69055;
+        if(id==CharcoalWeave)result.rgb=0x473027;
+        if(id==DeckLamp){result.rgb=0xffd398;result.glow=1.486;}
+    }
     if(spec.mizukaze()){
         if(id==Paint && spec.paint==Finish::Jade){result.rgb=0x105343;result.metal=.463;result.rough=.163;}
         if(id==Body){result.rgb=0x092d28;result.metal=.381;result.rough=.17;}

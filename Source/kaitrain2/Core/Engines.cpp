@@ -13,7 +13,14 @@ std::vector<Mechanism> mechanism(const Spec& s,Car role,int car){
     const bool plain=wagon || s.steam() || s.series==Series::JNR103 || s.series==Series::KiHa40 || s.series==Series::DD51;
     const auto centre=s.steam() && role==Car::Lead?WheelCentre::Spokes:plain?WheelCentre::Plain:WheelCentre::Disc;
     auto axle=[&](double x,double r=.43){list.push_back({Part::Axle,x,r,0,0,centre});};
-    if(s.articulated()){
+    if(s.nanatsu()){
+        // DF200-7000 on three powered trucks. Each Series 77 trailer
+        // has its own four smaller wheels per side on TR407K frames.
+        const auto x=axles(s,role);
+        if(role==Car::Lead){
+            for(double d:{x[0],x[1],1.15-s.length()*.5,-1.15-s.length()*.5,x[2],x[3]})axle(d,.455);
+        }else for(double d:x)axle(d,.405);
+    }else if(s.articulated()){
         // Each car owns the axle pair beneath its trailing end. Only the
         // leading cab needs an extra pair at the nose. Both VSE ends run on
         // smaller wheels to leave room under the observation seats.

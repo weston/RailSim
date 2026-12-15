@@ -34,6 +34,7 @@ static void checkMesh(const Model& m){
 #include "SaphirTests.h"
 #include "ShikiTests.h"
 #include "MizukazeTests.h"
+#include "SevenStarsTests.h"
 #include "CompanyTests.h"
 #include "SceneryTests.h"
 static void checkShortRides(){
@@ -48,20 +49,21 @@ static void checkShortRides(){
         auto s=ridePreset(Series(i));
         auto batch=preset(Series(i));
         if(s.conventional() && !citySet(s) && !s.takasaki() && !ls01(s) && !s.seto() &&
-           !s.fittedExpress())assert(s==batch);
+           !s.fittedExpress() && !s.nanatsu())assert(s==batch);
         else {
             assert(s.cars>=6 && s.cars<=16 && s.cars>batch.cars);
             if(s.shima())assert(estimate(s).capacity==138);
             else if(s.hinotori())assert(estimate(s).capacity==327);
             else if(s.narita())assert(estimate(s).capacity==290);
             else if(s.skyliner())assert(estimate(s).capacity==398);
+            else if(s.nanatsu())assert(estimate(s).capacity==20);
             else if(s.shiki() || s.mizukaze())assert(estimate(s).capacity==34);
             else if(s.saphir())assert(estimate(s).capacity==164);
             else if(s.spacia())assert(estimate(s).capacity==212);
             else if(s.laview())assert(estimate(s).capacity==422);
             else if(s.eastI())assert(estimate(s).capacity==46);
             else assert(estimate(s).capacity>estimate(batch).capacity);
-            auto last=carriage(0,s.cars-1,s).point({-s.length(),0,0});
+            auto last=carriage(0,s.cars-1,s).point({-s.length(s.cars-1),0,0});
             assert(std::abs(last.x+s.trainLength())<.001);
         }
         double freight=s.freight()?estimate(s).capacity:0;
@@ -482,7 +484,7 @@ static void checkInstruments(){
                 auto cab=buildCar(s,role,{.movingHandle=true});
                 auto total=cab.triangles();
                 int count=controllerCount(s,role);
-                assert(count==(pair?2:1));
+                assert(count==(s.nanatsu() && rear?0:pair?2:1));
                 for(int j=0;j<count;j++){
                     const auto grip=masterHandle(s,j);
                     checkMesh(grip);
@@ -1108,6 +1110,7 @@ int main(){
     checkSaphir();
     checkShiki();
     checkMizukaze();
+    checkSevenStars();
     checkInstruments();
     checkCabSightlines();
     checkCorridor();

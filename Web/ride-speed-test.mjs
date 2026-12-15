@@ -51,7 +51,7 @@ export async function rideSpeeds(page, engine) {
     const couplingGap = (code) =>
       code === 'LSE'
         ? 0.4
-        : ['87', 'E001', 'E261', 'N100', '001', 'AE', 'E259', 'K80000'].includes(code)
+        : ['Stars', '87', 'E001', 'E261', 'N100', '001', 'AE', 'E259', 'K80000'].includes(code)
           ? 0.5
           : 0.55;
     const split = (m) => m.family !== 1 && !oneHandle.has(m.code);
@@ -95,6 +95,7 @@ export async function rideSpeeds(page, engine) {
       (m.code === 'Rapit' && (i % 2 === 0 || i === 5)) ||
       (['K50000', 'GSE'].includes(m.code) && (!i || i >= 4)) ||
       (['K80000', '001'].includes(m.code) && (i === 0 || i === 7)) ||
+      (m.code === 'Stars' && [2, 3, 5].includes(i)) ||
       (m.code === '87' && i >= 2 && i <= 7) ||
       (m.code === 'E001' && [1, 5, 8].includes(i)) ||
       (m.code === 'E261' && i !== 3 && i !== 4) ||
@@ -393,7 +394,7 @@ export async function rideSpeeds(page, engine) {
                   ? 12
                   : ['Gunma', '285', 'GSE'].includes(m.code)
                     ? 7
-                    : ['323', 'K80000', 'AE', '001', 'E261'].includes(m.code)
+                    : ['323', 'K80000', 'AE', '001', 'E261', 'Stars'].includes(m.code)
                       ? 8
                       : ['Rapit', 'K50000', 'E259', 'N100'].includes(m.code)
                         ? 6
@@ -430,6 +431,7 @@ export async function rideSpeeds(page, engine) {
       const seto = m.code === '285';
       const shiki = m.code === 'E001';
       const mizu = m.code === '87';
+      const stars = m.code === 'Stars';
       const saphir = m.code === 'E261';
       const spacia = m.code === 'N100';
       const laview = m.code === '001';
@@ -461,6 +463,7 @@ export async function rideSpeeds(page, engine) {
           !narita &&
           !shiki &&
           !mizu &&
+          !stars &&
           !saphir &&
           !spacia &&
           !laview &&
@@ -518,6 +521,7 @@ export async function rideSpeeds(page, engine) {
         !narita &&
         !shiki &&
         !mizu &&
+        !stars &&
         !saphir &&
         !spacia &&
         !laview &&
@@ -637,6 +641,24 @@ export async function rideSpeeds(page, engine) {
           )
         )
           throw Error('GSE cabin layout, deck or entrance');
+      }
+      if (stars) {
+        if (
+          cars.map((c) => c.seats?.length / 4 || 0).join() !== '0,0,0,2,4,6,4,4' ||
+          m.rideCapacity !== 20 ||
+          m.speed !== 100 ||
+          Math.abs(cars.at(-1).offset + cars.at(-1).span - 163.5) > 1e-4 ||
+          cars.some(
+            (car, i) =>
+              car.chair ||
+              car.chairs ||
+              car.beds ||
+              car.piano ||
+              !!car.aftOnly !== aftOnly(m, i) ||
+              (i && (car.singleDoors.length !== 1 || car.parts.length !== 5)),
+          )
+        )
+          throw Error('Seven Stars rooms, running gear or boarding doors');
       }
       if (mizu) {
         if (
@@ -1968,6 +1990,19 @@ export async function rideSpeeds(page, engine) {
           start += (1 + car.parts.length) * 16;
         }
       }
+      if (expected.code === 'Stars') {
+        const piano = display.cars[1].piano;
+        const beds = display.cars[3].beds;
+        if (
+          !piano ||
+          Math.abs(piano.pitch - 0.02358) > 1e-6 ||
+          beds?.length !== 2 ||
+          Math.abs(beds[1].d - beds[0].d - 2.076) > 1e-6 ||
+          beds.some((b) => !b.mesh.length || b.y !== beds[0].y || b.z !== beds[0].z) ||
+          display.cars.some((car, i) => !!car.piano !== (i === 1) || !!car.beds !== (i === 3))
+        )
+          throw Error('Seven Stars Blue Moon keys or Suite 301 hinges');
+      }
       checkDoors(display, expected.code, count, open, rolled);
       core.showModel(-1);
       const after = core.pose(0);
@@ -1991,7 +2026,9 @@ export async function rideSpeeds(page, engine) {
         (m.code === 'Gunma'
           ? 8
           : hauled
-            ? 4
+            ? stars
+              ? 5
+              : 4
             : (articulated ? 4 : 5) + (lse ? 2 : rearPanels) + handles + Number(mini))
       )
         throw Error('Unexpected equipment on the final wagon of ' + m.code);

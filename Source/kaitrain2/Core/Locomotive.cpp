@@ -1,6 +1,7 @@
 #include "CabDetail.h"
 #include "Engines.h"
 #include "NumberPlate.h"
+#include "SevenStars.h"
 #include <algorithm>
 
 namespace rail {
@@ -36,7 +37,7 @@ V powerPoint(Series id,double y,double z,double depth){
     return {-round-back+depth,y,z};
 }
 WiperSweep powerGlass(const Spec& s){
-    return {sill(s.series)+.043,brow(s.series)-.056,s.series==DD51?.444:.498,true,.715};
+    return {sill(s.series)+.043,brow(s.series)-.056,s.series==DD51?.444:.498,true,.715,s.nanatsu()};
 }
 namespace {
 struct Face {
@@ -97,52 +98,59 @@ void unit(Model& m,const Face& f,double center,double z,double width,double heig
         headlamp(m,p,height*(marker?.293:.381),marker?rear:!rear,marker);
     }
 }
-void emblem(Model& m,V center,double radius){
-    m.tube(Paint,center-V{.077,0,0},center,.998*radius,32);
-    auto point=[&](double t,double scale){return center+V{.009,radius*scale*std::sin(t),radius*scale*std::cos(t)};};
-    for(int i=0;i<28;i++)m.beam(Stripe,point(i*pi/14.,1.),point((i+1)*pi/14.,1.),.008,.012);
-    for(int i=0;i<7;i++){
-        double a=2*pi*i/7.;
-        V tip=point(a,.883),inner=point(a,.163),b=point(a+.365,.346),c=point(a-.365,.346);
-        m.triangle(Stripe,tip,b,inner);
-        m.triangle(Stripe,tip,inner,c);
-    }
-}
-
 void coolingGrille(Model& m,const Face& f){
     auto width=[](double t){
-        return .316-.128*t-.056*(1.-blend(t/.142))-.089*blend((t-.83)/.17);
+        return .329-.162*t-.226*(1.-blend(t/.158))-.122*blend((t-.789)/.211);
     };
     for(int k:{-1,1}){
         auto p=[&](int i,double dy,double d){
             double t=i/16.;
-            return f.p(k*(width(t)+dy),1.342+1.012*t,d);
+            return f.p(k*(width(t)+dy),1.375+.881*t,d);
         };
         for(int i=0;i<16;i++){
             m.quad(Shadow,f.p(0,p(i,0,0).z,.037),p(i,0,.037),p(i+1,0,.037),f.p(0,p(i+1,0,0).z,.037));
             m.beam(Stripe,p(i,0,.066),p(i+1,0,.066),.023,.036);
-            if(i>0 && i%2==0)m.beam(Stripe,f.p(0,p(i,0,0).z,.087),p(i,-.008,.066),.052,.024);
+            if(i>0 && i%2==0)m.beam(Stripe,f.p(0,p(i,0,0).z,.087),p(i,-.008,.066),.042,.018);
         }
         for(int i:{0,16})m.beam(Stripe,f.p(0,p(i,0,0).z,.066),p(i,0,.066),.022,.027);
-        emblem(m,f.p(k*.71,1.709,.059),.166);
+        stars::compass(m,f.p(k*.721,1.713,.041),{1.,0.,0.},.146);
         // Fine coach lining rises over the paired lamps.
         for(int j=0;j<15;j++){
             auto v=[&](int i){
-                double y=(.242+i*.087),z=2.229+.094*blend((y-.24)/.48);
+                double y=(.186+i*.081),z=2.242+.093*blend((y-.18)/.58);
                 return f.p(k*y,z,.019);
             };
             m.tube(Stripe,v(j),v(j+1),.012,6);
+            auto low=[&](int n){
+                const double t=n/15.,y=.186+1.215*t;
+                return f.p(k*y,2.242+.093*blend((y-.18)/.58)-.091*std::sin(pi*t),.019);
+            };
+            m.tube(Stripe,low(j),low(j+1),.012,6);
         }
-        m.beam(Stripe,f.p(k*.946,1.957,.04),f.p(k*1.214,1.321,.04),.018,.018);
+        m.beam(Stripe,f.p(k*1.047,1.957,.04),f.p(k*1.172,1.321,.04),.018,.018);
     }
+    m.beam(Stripe,f.p(0.,1.373,.084),f.p(0.,2.25,.084),.017,.018);
 }
 
 void lampDeck(Model& m,const Face& f,bool rear){
     const auto id=f.id;
     if(id==SevenStars){
         coolingGrille(m,f);
-        unit(m,f,0.,3.542,.503,.22,rear);
-        for(int side:{-1,1})unit(m,f,side*1.119,2.062,.638,.281,rear);
+        for(int j:{-1,1}){
+            unit(m,f,j*1.041,2.091,.624,.26,rear);
+            headlamp(m,f.p(j*.211,3.537,.067),.081,!rear,false,Body);
+        }
+        // The third high beam sits above the two recessed spots on a
+        // raised bracket, with a fin running down the centre mullion.
+        V lamp{-.505,0.,3.907};
+        m.tube(Body,lamp-V{.493,0.,0.},lamp,.155,22);
+        m.tube(Paint,lamp-V{.429,0.,0.},lamp-V{.075,0.,0.},.161,22);
+        m.box(Body,{-.804,0.,3.772},{.253,.162,.278});
+        headlamp(m,lamp,.122,!rear,false,Body);
+        for(int i=0;i<15;i++){
+            auto pt=[&](int j){return f.p(0,2.318+.097*j,.042);};
+            m.beam(Paint,pt(i),pt(i+1),.066,.052);
+        }
         return;
     }
     if(id==DD51){
@@ -249,8 +257,8 @@ void cladding(Model& m,const Spec& s,const Face& f){
                 else if(cargo && j>=28 && i>8)mat=Seal;
                 f.skin(m,mat,a,b,base,levels[i+1]);
             }
-            for(double z:{z0-.035,z1+.013})if(j<28)f.skin(m,elegant?Stripe:Rubber,a,b,z,z+.017,.009);
-            if(elegant)for(double z:{1.229,1.28,2.372,3.408})f.skin(m,Stripe,a,b,z,z+.012,.012);
+            for(double z:{z0-.035,z1+.013})if(j<28)f.skin(m,Rubber,a,b,z,z+.017,.009);
+            if(elegant)f.skin(m,Stripe,a,b,1.264,1.281,.012);
             double za=roofZ(a),zb=roofZ(b);
             V p=f.p(a,za),q=f.p(b,zb);
             m.smooth(diesel?Iron:Paint,f.p(a,top),f.p(b,top),q,p,
@@ -289,8 +297,11 @@ void cladding(Model& m,const Spec& s,const Face& f){
             m.box(Rubber,{-L*.5+.093,y,3.636},{L+.325,.251,.038});
         }
         if(elegant){
-            for(double z:{1.276,2.383,3.402})m.beam(Stripe,f.p(y,z),{-L,y,z},.028,.017);
-            emblem(m,f.p(k*1.172,1.596,.069),.072);
+            m.beam(Stripe,f.p(y,1.276),{-L,y,1.276},.028,.017);
+            for(int j=0;j<6;j++){
+                V c=f.p(k*(.418+.139*j),3.485,.047);
+                m.tube(Body,c-V{.095,0,0},c,.015,7);
+            }
         }
         // Service covers and radio aerials on the cab roof.
         m.box(diesel?Iron:Paint,{-L+.441,k*.649,roof-.018},{.634,.4,.148});
@@ -299,11 +310,11 @@ void cladding(Model& m,const Spec& s,const Face& f){
     }
     // The driver's sun blind and padded instrument coaming shield the
     // rear of the lighting units. Neither overlaps the glazed opening.
-    m.box(Console,{-.783,0,z1+.164},{.184,2.944,.307});
+    m.box(Console,{elegant?-1.032:-.783,0,z1+.164},{.184,2.944,.307});
     m.box(Seal,{-.892,0,z1+.048},{.078,2.862,.044});
     for(int k=-1;k<=1;k++){
-        m.box(diesel?Moss:Iron,{-.88,.923*k,z1+.17},{.037,.916,.166});
-        m.box(Seal,{-.905,.923*k,z1+.155},{.02,.217,.059});
+        m.box(diesel?Moss:Iron,{elegant?-1.132:-.88,.923*k,z1+.17},{.037,.916,.166});
+        m.box(Seal,{elegant?-1.155:-.905,.923*k,z1+.155},{.02,.217,.059});
     }
 }
 }

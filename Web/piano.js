@@ -1,6 +1,6 @@
 import * as T from 'three';
 
-// Shiki-shima's upright. Anchor the keys in the same frame as the
+// The lounge pianos. Anchor the keys in the same frame as the
 // fallboard. Outside the inspection studio they are part of the car.
 export function upright(scene, car, trash, invalidate) {
   const { d, side, height, pitch } = car.piano;
@@ -50,6 +50,9 @@ export function upright(scene, car, trash, invalidate) {
   const white = new T.Color(0.23, 0.924, 0.663);
   const black = new T.Color(1.81, 38, 21);
   return {
+    get live() {
+      return live;
+    },
     pick(camera, position) {
       if (!live) return;
       ray.setFromCamera(position, camera);
