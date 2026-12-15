@@ -512,6 +512,12 @@ BAYS=1 BEFORE_BUILD="$MAIN_59" AFTER_BUILD="$YUI_BUILD" node Web/track-review.mj
 
 The C11 uses the left window alongside the boiler. The Saphir has a wide windscreen over a deep console. [The capture script](../Web/track-capture.mjs) uses the same crop on both sides of each pair. Only the HUD is hidden. All signals, wipers and instruments are still in the scene.
 
+For [the three mountain round trips](TrackChecklist.md#through-the-passes-of-central-japan), keep `MAIN_59` at the same revision. Set `PASSES_BUILD` to the Web directory from [3041c8b](https://github.com/weston/kaitrain2/commit/3041c8b6f76f32e03f7dde703846b18950a827df). Use the capture script on this branch.
+
+```sh
+RIDGES=1 BEFORE_BUILD="$MAIN_59" AFTER_BUILD="$PASSES_BUILD" node Web/track-review.mjs
+```
+
 To reproduce the [earlier Chuo sheets](https://github.com/weston/kaitrain2/blob/2e8dd835d20de1fc95b93f0e8009594837771964/Docs/TrackChecklist.md#reading-the-sheets) on the 55-train pair, set `CHUO=1` in place of `FLEET=1` and use the two staged Web directories from [Changing trains between rides](#changing-trains-between-rides).
 
 For the [five-train cab guide](https://github.com/weston/kaitrain2/blob/110ed664cfb83678a3071c6a91c1818b0c03cef2/Docs/TrackSightlines.csv) on the earlier build, omit `Chuo`, `GSE`, `VSE` and `LSE` from both train lists above. For the [six-train measurements](https://github.com/weston/kaitrain2/blob/9e687cccdb4942b24621f1e2ef95e577f8b22d10/Docs/TrackSightlines.csv), omit `GSE`, `VSE` and `LSE` and use the [build with the revised station signs](https://github.com/weston/kaitrain2/commit/c434f047e30958c2fb4e0869b52fad4569b31d48). For the [eight-train guide](https://github.com/weston/kaitrain2/blob/acf0c26f784c8bbc7b6bc770d95a10fcbcec8fdf/Docs/TrackSightlines.csv), omit `LSE` and use [the build with the GSE and VSE](https://github.com/weston/kaitrain2/commit/98f7e5cdb49ff092a43632754cd2394fe3ed9de9).

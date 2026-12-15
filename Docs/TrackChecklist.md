@@ -130,6 +130,16 @@ The next **24 pairs** use [main at 7c6c745](https://github.com/weston/kaitrain2/
 | Yokohama → Shizuoka on the E261 | Come off the red span at Nebukawa and look to the right as the tunnel opens. A pair of [pink shrimp](TrackScenery.md#between-sagami-bay-and-yui) face one another above a market street. Coming back, the shrimp are on the left and the fishing boats are on the right. | [Driver](Captures/Track/Saphir-Driver.webp) · [Outside](Captures/Track/Saphir-Outside.webp) |
 | Osaka → Wakayama on the C11 | In portrait, look through the front window at 70%. On desktop, watch the side window at 77.63%. The red motor pulls its load of crates up a single rail above the trees. | [Driver](Captures/Track/Mikan-Driver.webp) · [Outside](Captures/Track/Mikan-Outside.webp) |
 
+### Through the passes of central Japan
+
+The next **36 pairs** bring the total to **840 comparisons with main**. The same E233 makes a short round trip on [main at 7c6c745](https://github.com/weston/kaitrain2/commit/7c6c745aa99875e8059742c0cabdc5e0914382f4) and [scenery at 3041c8b](https://github.com/weston/kaitrain2/commit/3041c8b6f76f32e03f7dde703846b18950a827df). These sheets keep both the left window and front windscreen in the picture. [The extra cab checks](TrackScenery.md#what-fits-through-the-window) follow the moving vehicles and the timber arch.
+
+| Ride | Where to look | Before and after |
+| --- | --- | --- |
+| Takasaki → Nagano | A little trolley climbs in front of two brick halls. The red arches span the tracks ahead. | [Driver](Captures/Track/Maruyama-Driver.webp) · [Outside](Captures/Track/Maruyama-Outside.webp) |
+| Nagano → Toyama | The highway bows out over the sea between two tunnels. Watch for a blue coach, an orange coach and a tanker. | [Driver](Captures/Track/Oyashirazu-Driver.webp) · [Outside](Captures/Track/Oyashirazu-Outside.webp) |
+| Matsumoto → Nagoya | The railway swings past the post town. A wooden arch appears on the left. On the way back look for it through the mouth of the tunnel. | [Driver](Captures/Track/Narai-Driver.webp) · [Outside](Captures/Track/Narai-Outside.webp) |
+
 ### Comparing revisions
 
 **Six close looks** compare scenery revisions separately.

@@ -263,6 +263,25 @@ const bays = [
   ], 'Mikan'),
 ];
 
+// The left side window matters on all three return approaches.
+const ridges = [
+  ...roundTrip('E233', 2240, 'Two railways at Usui Pass', [
+    [18, 8.4, 17.5, 'On the incline at Maruyama', [21.4, 9, 'The trolley below the brick halls']],
+    [18, 11, 19, 'Past the old substation', [24, 11, 'The machinery hall beneath the arches']],
+    [18, 17, 30, 'The arches before the tunnel', [32, 20, 'Under the old railway']],
+  ], 'Maruyama'),
+  ...roundTrip('E233', 2880, 'The sea road at Oyashirazu', [
+    [19, 39.49, 45, 'A blue coach at the tunnel mouth', [44, 39, 'The blue coach on the way back']],
+    [19, 42, 49, 'The highway curves out over the sea', [47.9, 43, 'An orange coach beside the train']],
+    [19, 65, 76, 'Red stays across the Kurobe', [82, 72, 'Across the Kurobe from Toyama']],
+  ], 'Oyashirazu'),
+  ...roundTrip('E233', 2880, 'The post town above the Narai River', [
+    [25, 16, 22, 'The street beneath the eaves', [22, 16, 'A gate at the end of the street']],
+    [25, 20, 28, 'The timber arch and the post town', [29.9, 20, 'Through the tunnel to Kiso no Ohashi']],
+    [25, 44, 60, 'The river below the bend', [52, 52, 'Granite and the Kiso rapids']],
+  ], 'Narai'),
+];
+
 let sheets = chuoOnly ? chuo : standard;
 if (process.env.FLEET === '1') sheets = [...chuo, ...sleeper];
 if (process.env.OBSERVATION === '1') sheets = raised;
@@ -270,6 +289,7 @@ if (process.env.OBSERVATION === 'LSE') sheets = [...akita, ...approaches];
 if (process.env.STEAM === '1') sheets = steam;
 if (process.env.FIELDS === '1') sheets = fields;
 if (process.env.BAYS === '1') sheets = bays;
+if (process.env.RIDGES === '1') sheets = ridges;
 const file = (sheet, side, index) => FRAMES + '/' + sheet.name + '-' + index + '-' + side + '.jpg';
 await matchedRides(
   sheets.flatMap((sheet) =>
@@ -319,7 +339,7 @@ try {
       cards,
       train: sheet.train === 'Chuo' ? 'E233-0 Chuo Rapid' : sheet.train ?? 'E233',
       title: sheet.title,
-      wideCab: sheets === fields && sheet.train === 'E233',
+      wideCab: (sheets === fields || sheets === ridges) && sheet.train === 'E233',
       view: sheet.view,
       light: sheet.sky === 2 ? 'Night' : 'Day',
     });
