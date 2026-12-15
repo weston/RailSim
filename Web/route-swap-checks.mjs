@@ -27,6 +27,20 @@ async function departures() {
     [0, 'N700S', 0.44],
     [28, 'E5', 0.46],
   ];
+  // The seven-car sleeper can be both the player's train and the
+  // approaching one on the Hakubi Line. Then take it across the Seto.
+  if (core.catalogue().models.some((m) => m.code === '323')) {
+    tickets.push(
+      [7, 'Gunma', 0.52],
+      [44, 'Gunma', 0.77],
+      [44, '285', 0.77],
+      [41, '285', 0.51],
+      [31, 'Rapit', 0.34],
+      [29, 'Rapit', 0.46],
+      [28, '323', 0.46],
+      [30, '323', 0.64],
+    );
+  }
   const results = [];
   let uses = 0;
   for (let pass = 0; pass < 3; pass++) {

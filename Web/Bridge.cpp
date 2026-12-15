@@ -1112,11 +1112,10 @@ val pose(int slot) {
     const int count=visibleCars(s,stageFor(play.game.line));
     for (int i=0;i<count;++i) {
         if(other){
-            const bool back=nearby[slot-1].direction<0;
+            const int direction=nearby[slot-1].direction;
             const bool paired=adjacent[slot-1]&&(corridor.openSpacing<12.||corridor.loop);
-            auto f=carriage(run.position+(back?s.length(i):0),back?-i:i,s,0,play.game.line,paired);
-            f.origin=f.point({back?-s.length(i):0.,adjacent[slot-1]&&!paired?12.:0.,0});
-            if(back){f.forward=f.forward*(-1);f.left=f.left*(-1);}
+            auto f=carriage(run.position,i,s,0,play.game.line,paired,direction);
+            if(adjacent[slot-1]&&!paired)f.origin=f.point({0,12.*direction,0});
             train.frame(f);
         }else train.frame(carriage(run.position,i,s,slot?serviceOffset(slot-1):0,play.game.line));
         movingFrames(train,s,i,run,play.game.line!=nullptr);

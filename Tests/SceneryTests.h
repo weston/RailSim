@@ -376,26 +376,28 @@ static void checkRunningLines(){
                 }
             }
         }
-        // The 500 Series has longer driving cars. Walk the consist from
-        // the leading coupler to get each bogie location independently of
-        // carriage(), including when a reversed car spans a change of gap.
-        const auto kodama=ridePreset(Series::Jet500);
-        for(bool adjacent:{false,true})for(bool back:{false,true}){
-            for(double head:{238.,345.,1255.,1362.}){
-                const double sign=back?1.:-1.;
-                double nose=head;
-                for(int i=0;i<kodama.cars;i++){
-                    const double length=kodama.length(i);
-                    const auto body=carriage(head+(back?length:0.),back?-i:i,kodama,0.,&line,adjacent);
-                    auto axle=[&](double fromNose){
-                        const double at=nose+sign*fromNose;
-                        const auto rail=track(at,&line);
-                        return adjacent?line.otherTrack(at,rail).origin:rail.origin;
-                    };
-                    const auto a=axle(kodama.bogieInset()),b=axle(length-kodama.bogieInset());
-                    assert((body.point({-length*.5,0,0})-(a+b)*.5).norm()<1.e-6);
-                    assert((body.forward-(b-a).unit()*sign).norm()<1.e-6);
-                    nose+=sign*(length+.55);
+        // The 500 Series has longer end cars. On the airport express the
+        // bogie under the cab sits further in than the one at the gangway.
+        // Walk from the lead coupler through both changes of spacing and
+        // check the midpoint and direction of every pair independently.
+        for(const auto& train:{ridePreset(Series::Jet500),ridePreset(Series::Rapit)}){
+            for(bool adjacent:{false,true})for(int direction:{1,-1}){
+                for(double head:{238.,345.,1255.,1362.}){
+                    double nose=head;
+                    for(int i=0;i<train.cars;i++){
+                        const auto body=carriage(head,i,train,0.,&line,adjacent,direction);
+                        const double length=train.length(i);
+                        auto axle=[&](double fromNose){
+                            const double at=nose-direction*fromNose;
+                            const auto rail=track(at,&line);
+                            return adjacent?line.otherTrack(at,rail).origin:rail.origin;
+                        };
+                        const double front=train.truckInset(i,false),rear=length-train.truckInset(i,true);
+                        const auto a=axle(front),b=axle(rear);
+                        assert((body.point({-(front+rear)*.5,0,0})-(a+b)*.5).norm()<1.e-6);
+                        assert((body.forward-(a-b).unit()).norm()<1.e-6);
+                        nose-=direction*(length+.55);
+                    }
                 }
             }
         }
@@ -581,10 +583,10 @@ static void checkShidonai(){
         line.prepare();
         const double length=train.length(),front=centre-sign*train.trainLength()*.5;
         for(int j=0;j<train.cars;j++){
-            const auto car=carriage(front+(reverse?0.:length),reverse?j:-j,train,0.,&line,true);
+            const auto car=carriage(front,j,train,0.,&line,true,reverse?1:-1);
             const double s=front+sign*(j*(length+.55)+length*.5);
             for(double x:{train.bogieInset(),length-train.bogieInset()}){
-                const auto seat=line.localTrack(s+length*.5-x,false);
+                const auto seat=line.localTrack(s+sign*(x-length*.5),false);
                 assert((car.point({-x,0,0})-seat.origin).norm()<.1);
             }
         }
