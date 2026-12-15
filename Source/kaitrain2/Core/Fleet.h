@@ -17,7 +17,7 @@ enum class Series { E5, E6, E7, N700S, Doctor, Zero, Jet500, MaxE4, E235, E233, 
     JNR103, JNR201, JR205, Ginza, Osaka,
     Rapit, GSE, VSE, Hinotori, Shimakaze, Spacia, Laview, Skyliner, Saphir,
     SevenStars, ShikiShima, Mizukaze, EF210, EH500, DD51, M250, Bullet300, MaxE1, E956, Nozomi500, H5,
-    Kamome, Chuo, Gunma, Loop323, LSE, E926, GinzaRetro, Annaka, Yamaguchi, Count };
+    Kamome, Chuo, Gunma, Loop323, LSE, E926, GinzaRetro, Annaka, Yamaguchi, Ginga, Count };
 enum class Finish { Jade, Blue, Ruby, Gold, Pearl, Violet, Graphite, Lime, Orange, Wine, Navy, Count };
 inline constexpr std::array<const char*,11> names{"Jade","Blue","Ruby","Gold","Pearl","Violet","Graphite","Lime","Orange","Wine","Navy"};
 inline constexpr std::array<unsigned,11> colors{0x079d99,0x126bcc,0xd81d40,0xffcf19,0xe5edf0,0x6944ad,0x293746,0x89c943,0xf05a21,0xa21e3a,0x163f80};
@@ -30,7 +30,7 @@ inline constexpr Group group(Series id){
     if(id<=Series::MaxE4 || (id>=Series::Bullet100 && id<=Series::E2) ||
        id==Series::Bullet300 || id==Series::MaxE1 || id==Series::E956 || id==Series::Nozomi500 ||
        id==Series::H5 || id==Series::Kamome || id==Series::E926)return Group::Bullet;
-    if(id==Series::Gunma || id==Series::Yamaguchi || (id>=Series::D51 && id<=Series::Consolidation))return Group::Steam;
+    if(id==Series::Gunma || id==Series::Yamaguchi || id==Series::Ginga || (id>=Series::D51 && id<=Series::Consolidation))return Group::Steam;
     if(id==Series::E259 || id==Series::LSE || (id>=Series::Rapit && id<=Series::Saphir))return Group::Express;
     if(id==Series::Sunrise || (id>=Series::SevenStars && id<=Series::Mizukaze))return Group::Luxury;
     if(id==Series::Annaka || (id>=Series::EF210 && id<=Series::M250))return Group::Freight;
@@ -107,7 +107,8 @@ inline constexpr std::array<Profile,int(Series::Count)> fleet{{
     {"E926", "E926   East i",       Finish::Ruby, 0xf6f6f5,0xb30423,0x246a52,613,3,275,22.725,1.4725,275./6,32,1000},
     {"G1140","Ginza   Retro",       Finish::Gold, 0xffc122,0xa1392d,0x23684d,241,3,65,16,1.275,164.5/6,35,570},
     {"Annaka","EH500-21   Annaka",  Finish::Ruby, 0x676877,0xf6f1e9,0x90423d,262,4,95,23,1.46,70,62,1290},
-    {"Yama","D51 200   Yamaguchi", Finish::Graphite,0x422f30,0xd6ad63,0x853d37,1028,4,85,19.73,1.468,60,39,465}
+    {"Yama","D51 200   Yamaguchi", Finish::Graphite,0x422f30,0xd6ad63,0x853d37,1028,4,85,19.73,1.468,60,39,465},
+    {"Ginga","C58 239   SL Ginga",Finish::Graphite,0x224c91,0xd8ad57,0xc43625,923,3,85,18.275,1.468,49,36,396}
 }};
 static_assert(fleet.size()==int(Series::Count));
 inline constexpr int fleetSize=int(fleet.size());
@@ -126,6 +127,7 @@ struct Spec {
         if(series==Series::Kamome)return Series::N700S;
         if(series==Series::Chuo)return Series::E233;
         if(series==Series::Gunma || series==Series::Yamaguchi)return Series::D51;
+        if(series==Series::Ginga)return Series::C58;
         if(series==Series::GinzaRetro)return Series::Ginza;
         if(series==Series::Annaka)return Series::EH500;
         return series;
@@ -166,18 +168,20 @@ struct Spec {
     // The full M250 has four powered vehicles. Ten more trailers
     // change the empty weight and load without adding traction motors.
     double tareTonnes()const{
-        // Use a 1.95 t container tare for the mixed 12-foot load.
-        // Running mass of both engines and an allowance for five
-        // coaches, without passengers.
+        // Running mass of the engine and its coaches, before boarding.
+        if(ginga())return 100.2+42.1+33.3+32.5+38.7;
         if(shitsugen())return 66.05+2*40.+2*33.+37.;
         if(tandem())return 125.8+115.5+5*36.5;
         if(aichi())return 81.+12*17.2;
         if(annaka())return 134.4+12*16.;
         if(kintaro())return 134.4+12*(18.6+2*3.7);
+        // Use a 1.95 t container tare for the mixed 12-foot load.
         if(momotaro())return 100.8+12*(18.6+5*1.95);
         return railCargo()?4*38.5+12*21.:type().tonnes*cars+8.;
     }
     double installedKW()const{
+        // KiHa 142 carries two engines. KiHa 143 adds a third at the tail.
+        if(ginga())return 1010.+2*220.+331.;
         if(shitsugen())return 960.;
         if(tandem())return 1880.;
         if(aichi())return 2*809.;
@@ -304,7 +308,8 @@ struct Spec {
     bool fittedExpress()const{return kansai() || gse() || articulated() || kintetsu() ||
                                     narita() || skyliner() || laview() || spacia() || saphir() || shiki() || mizukaze();}
     bool shitsugen()const{return series==Series::C11 && cars==6;}
-    bool heritage()const{return yamaguchi() || shitsugen();}
+    bool ginga()const{return series==Series::Ginga && cars==5;}
+    bool heritage()const{return yamaguchi() || shitsugen() || ginga();}
     bool tandem()const{return series==Series::Yamaguchi && cars==7;}
     bool helper(int car)const{return tandem() && car==1;}
     bool yamaguchi()const{return (series==Series::C57 && cars==6) || tandem();}
@@ -403,8 +408,7 @@ struct Spec {
     double length(int car=0)const{
         // Keep both extreme coupler faces in the envelope. The intermediate
         // joints split a half metre between the two adjoining bodies.
-        // End bodies include the outer coupling allowance. The
-        // 700 mm gaps put the trailer centres 18.7 m apart.
+        if(ginga())return !car?18.025:car==4?19.75:19.5;
         if(shitsugen())return !car?12.4:car==2?19.5:car==5?21.05:20.8;
         if(tandem() && car<2)return car==0?19.23:20.03;
         if(yamaguchi())return !car?20.03:car==cars-1?21.05:20.8;
@@ -443,8 +447,7 @@ struct Spec {
     }
     double carOffset(int car)const{
         if(!car)return 0.;
-        // The two independently turning power sections have a 12.50 m
-        // pitch. The following wagons use their own coupler spacing.
+        if(ginga())return 18.525+20.*(car-1);
         if(shitsugen())return 12.9+21.3*(car-1)-(car>2?1.3:0.);
         if(tandem())return car==1?19.73:40.26+21.3*(car-2);
         if(kintaro())return car==1?12.9:25.4+(car-2)*(annaka()?11.3:20.4);
@@ -486,6 +489,7 @@ struct Spec {
     // The airport express has more overhang under its visor than at
     // the gangway. Work in the finished car's direction at both ends.
     double truckInset(int car,bool back)const{
+        if(ginga() && car)return 2.75+(back && car==4?.25:0.);
         if(shitsugen() && car)return car==2?2.75:3.2+(back && car==5?.25:0.);
         if(number35(car))return 3.2+(back && car==cars-1?.25:0.);
         if(aichi())return !car?(back?3.03:3.43):1.7+(back && car==cars-1?.4:0.);
@@ -568,6 +572,7 @@ inline Spec ridePreset(Series id){
         case Series::E3: case Series::E6: case Series::E8: case Series::Doctor:
         case Series::Gunma:train.cars=7;break;
         case Series::C11:case Series::C57:train.cars=6;break;
+        case Series::Ginga:train.cars=5;break;
         case Series::Yamaguchi:train.cars=7;break;
         case Series::E926: case Series::Kamome: case Series::Bullet800:train.cars=6;break;
         default:break;

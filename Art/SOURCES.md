@@ -43,6 +43,12 @@ Mapzen. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Adminis
 
 kaitrain2 quantizes the heights, groups sea samples and estimates structure types for gameplay. Mapzen and the source agencies have no role in those estimates.
 
+## C58 239 and SL Ginga
+
+[JR East’s locomotive sheet](https://www.jreast.co.jp/press/2022/morioka/20220418_mr01.pdf#page=2) gives the C58 dimensions. The four coaches follow [JR East’s announcement](https://www.jreast.co.jp/press/2013/20131103.pdf), [side photographs and seat counts](https://itreni.net/jnrkeishikipage/dc/dc141/jrdc141_700.html), [ride photographs](https://odekake.life/jreast_sl_ginga/) and the car numbers and equipment table in J-TREC Technical Review, issue 3, December 2014, pages 82–85, “JR 東日本 SL 銀河 キハ141 系改造車”. The model combines estimated steam power with the three diesel engines. The end cabs, truck frames, stair wells and gallery layouts are simplified and the wheels fit the common track.
+
+[Exhibit and colour order](https://tomotabitrip.com/entry/sl-ginga-trip/) and [projector reference](https://www.megastar.jp/sl-ginga/). The game has its own gold line work, dark-room effects, sky shader and four illustrated star figures. Their positions are approximate. The original film, official emblems and photographs are not included. The Kitakami views come from the game's Sendai–Morioka route.
+
 ## C11 171 and the Winter Marsh train
 
 The tank engine takes cues from [the museum register](https://sts.kahaku.go.jp/sts/detail.php?c=&city=&id=&no=100910131084&org=&p=223&pref=&word=&y1=&y2=). The coach order and seat layout follow [JR Hokkaido’s formation notice](https://www.jrhokkaido.co.jp/CM/Info/press/pdf/20241212_KO_winter_east_hokkaido.pdf#page=2), [seating chart](https://www.jrhokkaido.co.jp/travel/sl/pdf/seat2022.pdf) and [interior photographs](https://www.jrhokkaido.co.jp/travel/sl/intro.html). See also the [14 Series reference](https://www.shikoku.org.uk/JR/CAR/PC14.htm), [SuHaShi 44 side view](https://commons.wikimedia.org/wiki/File:JR_PC_suhashi44-1.jpg), [lookout passage](https://odekake.life/jrhokkaido_slfuyunoshitugen_2023/) and [stove snack](https://odekake.life/jrhokkaido_sl_fuyunoshitugen/).

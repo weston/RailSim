@@ -405,6 +405,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
         return mat;
       }
       if (
+        !(entry.code === 'Ginga' && ['Indigo', 'CabBlue'].includes(s.name)) &&
         !(e233 && s.name === 'Carmine') &&
         !['Paint', 'Ribbon', 'Body', 'Fabric', 'Glass', 'Zinc', 'Safflower'].includes(s.name)
       ) {

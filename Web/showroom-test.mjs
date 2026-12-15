@@ -73,7 +73,7 @@ export async function showroomTest(browser, url, engine) {
     await tap('unlimited');
     await tap('close');
     await tap('trains');
-    assert.equal(await p.locator('.rr-peek').count(), 62);
+    assert.equal(await p.locator('.rr-peek').count(), 63);
     for (const width of [320, 390, 768, 1024]) {
       await p.setViewportSize({ width, height: 700 });
       const good = await p
@@ -324,6 +324,8 @@ export async function showroomTest(browser, url, engine) {
               if (tilt > 0.8) window.frameCheck.shellLegs += o.count;
             }
             if (o.name === 'Test platform' && o.visible) window.frameCheck.platform = o.position.x;
+            if (o.name === 'Ginga night sky' && o.visible)
+              window.frameCheck.planet = o.material.uniforms.time.value;
             if (o.name === 'Daruma stove' && o.visible) {
               const pt = new Vector3(0, 0, 0).applyMatrix4(o.matrixWorld).project(camera);
               const box = renderer.domElement.getBoundingClientRect();
@@ -1115,6 +1117,47 @@ export async function showroomTest(browser, url, engine) {
     await action('rear');
     await action('tour');
     assert.match(await p.locator('.rr-caption span').textContent(), /Premium.*8/);
+    await action('close');
+    await closed();
+    await p.setViewportSize({ width: 390, height: 844 });
+    await tap('look:Ginga');
+    await ready();
+    await fits(320, 568);
+    await action('pistons');
+    assert.equal(await p.locator('[data-model=stars]').isVisible(), false);
+    await action('tour');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Star car · Car 1');
+    await p.waitForFunction(() => window.frameCheck.windowView === 'kitakami.webp');
+    await action('stars');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Planetarium · Car 1');
+    assert.ok(!(await sample()).planet);
+    await fits(568, 320);
+    await fits(390, 844);
+    await p.touchscreen.tap(195, 422);
+    await p.waitForFunction(() => window.frameCheck.planet === 1);
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Scorpius · Car 1');
+    await fits(320, 568);
+    await fits(568, 320);
+    await p.touchscreen.tap(284, 152);
+    await p.waitForFunction(() => window.frameCheck.planet === 2);
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Sagittarius · Car 1');
+    await action('stars');
+    await p.waitForFunction(() => window.frameCheck.planet === 3);
+    await action('stars');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Cygnus · Car 1');
+    await p.waitForFunction(() => window.frameCheck.planet === 4);
+    await action('stars');
+    await p.waitForFunction(() => !window.frameCheck.planet);
+    await action('stars');
+    await p.waitForFunction(() => window.frameCheck.planet === 1);
+    await action('room');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Library · Car 2');
+    await action('light');
+    await p.waitForFunction(
+      () => !window.frameCheck.planet && window.frameCheck.windowView === 'kitakami-moon.webp',
+    );
+    await slider.fill('1000');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Lounge · Car 4');
     await action('close');
     await closed();
     await p.setViewportSize({ width: 390, height: 844 });

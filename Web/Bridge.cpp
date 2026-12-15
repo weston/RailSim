@@ -415,7 +415,7 @@ struct Assembly {
     auto& runningGear(const Spec& s,int car){
         // The TR8012 and the 103 motor cars have their own axle radii
         // and rolling phases, different from their trailer bogies.
-        bool different=s.helper(car) || (s.shitsugen() && car==2) || (s.kintaro() && car==1) || (s.railCargo() && !s.parcelMotor(car)) || (s.eastI() && car==2) || (s.yate70() && s.localMotor(car));
+        bool different=s.helper(car) || (s.ginga() && car==1) || (s.shitsugen() && car==2) || (s.kintaro() && car==1) || (s.railCargo() && !s.parcelMotor(car)) || (s.eastI() && car==2) || (s.yate70() && s.localMotor(car));
         return gear[different?3:int(roleOf(s,car))];
     }
     std::array<Seating,3> seats;
@@ -741,8 +741,9 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         if(s.heritage()){
             item.set("span",s.length(i));
             item.set("offset",s.carOffset(i));
-            if(i && doorGroups(s,role,i)==1 && entryCenter(s,role,0,i)<-10)item.set("aftOnly",true);
+            if(i && !s.helper(i) && doorGroups(s,role,i)==1 && entryCenter(s,role,0,i)<-10)item.set("aftOnly",true);
             if(shop && s.yamaguchi() && i==s.cars-1)item.set("balcony",mesh(yama::deckDoor(),true));
+            if(shop && i && s.ginga())item.set("ginga",i);
             if(shop && i && s.shitsugen()){
                 item.set("marsh",true);
                 kushiro::Plan plan{i};

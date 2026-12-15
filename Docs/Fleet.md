@@ -25,6 +25,7 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 * **Door** opens the entrance. Tap again to close it. Most commuter and subway cars have four pairs of sliding doors on the platform side. The Ginza Line has three pairs. Each Shonan Green Car entrance has one sliding door. On the Chuo Rapid a pair of doors opens at the same spot.
 * On the [E233 Shonan](#two-floors-on-the-starter-train), **Inside** takes you into the selected car. **Green Car** jumps to the double-decker. Switch between **Downstairs** and **Upstairs** to see the same row on the other level.
 * On [D51 498](#open-the-blue-coach-windows) try **Inside → Open windows**. Slide to the last bay to look across the little table.
+* In [C58 239 SL Ginga](#switch-on-the-planetarium) choose **Stars**. Tap the black globe to project a constellation onto the ceiling.
 * Try [C11 171 Winter](#a-snack-on-the-winter-train) and tap **Stove**. Turn the squid when the edges curl.
 * Choose [D51 200](#drive-two-steam-engines-together) to drive **two** steam locomotives. In **3D**, drag to the second engine and press **Wheels** to see the C57 working.
 * On [C57 1](#run-the-little-steam-engine) try **Model**. Tap the little engine in the museum car to make its wheels turn.
@@ -82,6 +83,24 @@ Open **Train shop → D51 → 3D → Pistons**. Drag the slider to **0°** and t
 **Play** turns the wheels slowly. Pinch out to see the piston rings or pinch in until you can follow the rod all the way to the second driving axle. Turn the engine around to see why the two sides move a quarter turn apart. Tap **Wheels** to put the covers back on.
 
 The [cylinder dimensions](../Art/SOURCES.md#steam-motion) differ across the fleet. On a D51, C62 or C57 the piston travels 660 mm. The other four engines have a 610 mm stroke. The simulated mechanism uses a fixed setting for steam admission. The cutaway shows the moving steel parts and omits steam flow.
+
+### Switch on the planetarium
+
+In the steam row find **C58 239 SL Ginga**. Look for the blue headboard. Turn the engine around and slide along the four coaches. Their paint changes from morning blue to midnight. Each has a different pattern in gold.
+
+| C58 239 | Car 3 · Lamplight |
+|---|---|
+| ![C58 with its blue and gold badge](Captures/Fleet/Ginga-engine.jpg) | ![Red and orange seats, round medallions and stained glass](Captures/Fleet/Ginga-light.jpg) |
+
+Choose **3D → Stars** and tap the black globe. Turn your head by dragging and pinch to zoom. Tap the sky or choose **Next sky** to see the four pictures in order. Can you match the scorpion, archer, eagle and swan to the coaches? **Lights on** brings back the room. Leave at any time with **Next room**.
+
+| Car 1 · Projector | Scorpius |
+|---|---|
+| ![Round projector on its wooden stand](Captures/Fleet/Ginga-globe.jpg) | ![Golden stars on the ceiling of the planetarium](Captures/Fleet/Ginga-stars.jpg) |
+
+Try the [gallery cars](../Art/SOURCES.md#c58-239-and-sl-ginga) with **Inside**. Find the brass model of the heavens, the little library, the stained glass above the baggage racks and the shop. Use the moon button in car 2 to watch the river change after sunset.
+
+The game train carries 176 passengers and measures 98.275 m. The two end coaches have diesel engines, so the steam locomotive gets help on hills. The original parade **C58** is still a separate train.
 
 ### A snack on the winter train
 
@@ -801,7 +820,7 @@ These are original interpretations adapted to one fictional line. The names belo
 
 ### Expanded roster
 
-The six tabs now hold 62 trains, including the existing KiHa 40 in City & local. Numbers in the first column are stable save IDs. Click a name for a rendered preview.
+The six tabs now hold 63 trains, including the existing KiHa 40 in City & local. Numbers in the first column are stable save IDs. Click a name for a rendered preview.
 
 | ID | Shinkansen | Detail |
 | ---: | --- | --- |
@@ -835,6 +854,7 @@ The historical trains draw on the [Shinkansen design timeline](https://www.jttri
 | 26 | [9600 Class](../Art/Fleet/9600.jpg) | 2-8-0 |
 | 55 | [D51 498 SL Gunma](../Art/Fleet/Gunma.jpg) | 2-8-2 · [Six blue coaches](#open-the-blue-coach-windows) |
 | 61 | [D51 200 Yamaguchi](../Art/Fleet/Yama.jpg) | 2-8-2 + 4-6-2 · [Double-header with C57 1](#drive-two-steam-engines-together) |
+| 62 | [C58 239 SL Ginga](../Art/Fleet/Ginga.jpg) | 2-6-2 · [KiHa 141 gallery cars and planetarium](#switch-on-the-planetarium) |
 
 For the [steam roster](Captures/Steam.png), the numbers count leading, driving and trailing wheels. The coupled rods, crossheads and pistons follow wheel phase. Try the whistle from the cab, then watch the [D51 from outside](Captures/SteamChase.png). The boiler length control moves the cab and boarding position together. The tender shares the locomotive frame. The C11 carries its supplies on the engine. References include the [Kyoto Railway Museum roundhouse](https://www.kyotorailwaymuseum.jp/enjoying/watching/vehicle/roundhouse-platform/), [JSME historical examples](https://www.jstage.jst.go.jp/article/jsmetsd/2006/0/2006_55/_pdf#page=2) and [C11 description](https://www.kurogane-rail.jp/kurogane-doc/sl/elococ11.html).
 

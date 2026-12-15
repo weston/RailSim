@@ -13,6 +13,7 @@ const char* identity(Series id){
         case C62:return "C62 2";
         case C11:return "C11 171";
         case C57:return "C57 1";
+        case Ginga:return "C58 239";
         case C58:return "C58 1";
         case Mogul:return "8630";
         case Consolidation:return "9633";
@@ -104,7 +105,7 @@ void smokebox(Model& m,const Spec& s,double h,double r){
         }
     }else m.tube(Silver,{-.879,0,h-.006},{-.896,0,h-.331},.023);
     bool red=s.series==Consolidation || s.series==Yamaguchi;
-    numberPlate(m,{-.933,0,h+.374},{1,0,0},{0,1,0},identity(s.series),s.series==C11 || s.series==Gunma || s.series==Yamaguchi?.123:.139,
+    numberPlate(m,{-.933,0,h+.374},{1,0,0},{0,1,0},identity(s.series),s.series==C11 || s.series==Gunma || s.series==Ginga || s.series==Yamaguchi?.123:.139,
                 Stripe,red?Carmine:Rubber);
     lantern(m,{-.914,0,h+r+.186},early?.184:.159,s.series==Mogul);
     if(s.series!=Yamaguchi && (s.bodySeries()==D51||s.series==C62||red))lantern(m,{-1.032,-.35,h+r+.181},red?.136:.108,false);
@@ -358,7 +359,7 @@ void steamBoiler(Model& m,const Spec& s){
     const double r=steamLayout(s.series).barrel,h=2.425+r*.25;
     smokebox(m,s,h,r);
     stackAndDomes(m,s,h,r);
-    if(!s.yamaguchi() && s.series!=Yamaguchi)for(int side:{-1,1})deflectors(m,s.series,side);
+    if(!s.yamaguchi() && s.series!=Yamaguchi)for(int side:{-1,1})deflectors(m,s.series==Ginga?C58:s.series,side);
     if(s.series==Series::C58)parade(m);
 }
 namespace {

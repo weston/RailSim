@@ -193,8 +193,9 @@ export function rollingStock(renderer, scene) {
       osaka = cloth && series === '323',
       green = cloth && series === 'E235',
       fleck = cloth && series === 'E233',
-      safflower = s.name === 'Safflower',
-      panel = safflower || s.name === 'Paint' || s.name === 'Ribbon' || s.name === 'Body';
+      dusk = series === 'Ginga' ? ['Body', 'Indigo', 'CabBlue', 'Safflower'].indexOf(s.name) : -1,
+      safflower = dusk < 0 && s.name === 'Safflower',
+      panel = dusk >= 0 || safflower || s.name === 'Paint' || s.name === 'Ribbon' || s.name === 'Body';
     const coating = window ? 0.91 : cloth ? 0 : s.name === 'Zinc' ? 0.13 : steam ? 0.28 : 0.64;
     const m = new T.MeshPhysicalMaterial({
       name: plum ? 'Plum' : s.name,
@@ -214,7 +215,18 @@ export function rollingStock(renderer, scene) {
     if (window) m.forceSinglePass = true;
     // The body, nose and stripes use the same coating, reflections and
     // assembly sweep. Each finish keeps its own colour and metalness.
-    const key = panel && !safflower ? 'Paint' : osaka ? 'osaka' : green ? 'lime' : fleck ? 'fleck' : s.name;
+    const key =
+      dusk >= 0
+        ? 'Galaxy'
+        : panel && !safflower
+          ? 'Paint'
+          : osaka
+            ? 'osaka'
+            : green
+              ? 'lime'
+              : fleck
+                ? 'fleck'
+                : s.name;
     m.customProgramCacheKey = () => 'car/' + key + (steam ? '/steam' : '');
     m.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, { uLocal: cabin, uReflection: weight, uRaining: wet });
@@ -226,6 +238,19 @@ export function rollingStock(renderer, scene) {
           'varying vec2 vPane;\n' +
           shader.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\nvPane = uv;');
         shader.fragmentShader = 'varying vec2 vPane;uniform float uLamps;\n' + shader.fragmentShader;
+      }
+      if (dusk >= 0) {
+        // Use local coordinates on the moving doors as well as the car
+        // sides. Matched stops at the gangways carry the blue across joints.
+        const blue = [0x1483d8, 0x1068bb, 0x164f91, 0x18386d, 0x172849];
+        shader.uniforms.uDawn = { value: new T.Color(blue[dusk]) };
+        shader.uniforms.uDusk = { value: new T.Color(blue[dusk + 1]) };
+        shader.fragmentShader =
+          'uniform vec3 uDawn, uDusk;\n' +
+          shader.fragmentShader.replace(
+            '#include <color_fragment>',
+            'diffuseColor.rgb=mix(uDawn,uDusk,clamp(-vRail.x/19.5,0.,1.));\n#include <color_fragment>',
+          );
       }
       if (safflower) {
         // The brush follows the E3's two ribbons at different rates.

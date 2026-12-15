@@ -59,6 +59,7 @@ export async function rideSpeeds(page, engine) {
             : [
                   '103',
                   'C57',
+                  'Ginga',
                   'C11',
                   'Yama',
                   '201',
@@ -438,7 +439,9 @@ export async function rideSpeeds(page, engine) {
                                   'C57',
                                 ].includes(m.code)
                               ? 6
-                              : m.cars))
+                              : m.code === 'Ginga'
+                                ? 5
+                                : m.cars))
       )
         throw Error('Wrong formation ' + m.code);
       const yate70 = m.code === '103';
@@ -520,6 +523,7 @@ export async function rideSpeeds(page, engine) {
           !kintaro &&
           !momotaro &&
           m.code !== 'DD51' &&
+          m.code !== 'Ginga' &&
           m.code !== 'C11' &&
           m.code !== 'C57' &&
           m.code !== 'Yama' &&
@@ -593,6 +597,7 @@ export async function rideSpeeds(page, engine) {
         !gse &&
         !articulated &&
         m.code !== 'Gunma' &&
+        m.code !== 'Ginga' &&
         m.code !== 'C11' &&
         m.code !== 'C57' &&
         m.code !== 'Yama' &&
@@ -1121,6 +1126,27 @@ export async function rideSpeeds(page, engine) {
             )
         )
           throw Error('Incorrect double-header, gates, or return-trip coach order');
+      }
+      if (m.code === 'Ginga') {
+        if (
+          m.speed !== 85 ||
+          m.rideCapacity !== 176 ||
+          cars[0].span !== 18.025 ||
+          cars.at(-1).span !== 19.75 ||
+          Math.abs(cars.at(-1).offset + cars.at(-1).span - 98.275) > 1e-5 ||
+          cars.map((c) => c.seats?.length / 4 || 0).join(',') !== '0,32,62,64,18' ||
+          cars
+            .slice(1)
+            .some(
+              (c, i) =>
+                c.chairs ||
+                c.ginga ||
+                c.parts.length !== (i === 0 ? 6 : 5) ||
+                !!c.aftOnly !== i > 0 ||
+                c.singleDoors.length !== (i ? 1 : 2),
+            )
+        )
+          throw Error('SL Ginga galleries, spacing, or accessibility bay');
       }
       if (m.code === 'C11') {
         if (
@@ -2425,6 +2451,8 @@ export async function rideSpeeds(page, engine) {
         if (fans.filter(Boolean).length !== 1 || fans[4]?.centers.length !== 6 || !fans[4].rotor.length)
           throw Error('103 ceiling fans missing');
       }
+      if (expected.code === 'Ginga' && display.cars.some((c, i) => (c.ginga || 0) !== i))
+        throw Error('SL Ginga gallery order');
       if (expected.code === 'C11') {
         if (
           display.cars.some(
@@ -2478,7 +2506,7 @@ export async function rideSpeeds(page, engine) {
         (m.code === 'Gunma'
           ? 8
           : hauled
-            ? stars || m.code === 'C11' || m.code === 'C57' || m.code === 'Yama'
+            ? stars || m.code === 'Ginga' || m.code === 'C11' || m.code === 'C57' || m.code === 'Yama'
               ? 5
               : 4
             : (articulated ? 4 : 5) + (lse ? 2 : rearPanels) + handles + Number(mini))
@@ -2649,7 +2677,7 @@ export async function rideSpeeds(page, engine) {
     stock.dispose();
     return rides;
   });
-  assert.equal(results.length, 62);
+  assert.equal(results.length, 63);
   for (const r of results) {
     assert.ok(r.peak <= r.limit + 0.001 && Math.round(r.peak) === r.limit, JSON.stringify(r));
     assert.ok(r.resumed && r.paid === 100 && r.seconds < 170, JSON.stringify(r));

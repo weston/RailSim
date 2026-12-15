@@ -1,6 +1,7 @@
 #include "Engines.h"
 #include "Janney.h"
 #include "Yamaguchi.h"
+#include "Ginga.h"
 #include "NumberPlate.h"
 #include <algorithm>
 #include <tuple>
@@ -63,7 +64,7 @@ void auxiliaries(Model& m,const Spec& s,double r,double h){
     const bool old=s.series==Series::Mogul || s.series==Series::Consolidation;
     const bool heavy=s.bodySeries()==Series::D51 || s.series==Series::C62;
     // The feedwater heater sits across the pilot on these two classes.
-    if(s.series==Series::C57 || s.series==Series::C58){
+    if(s.series==Series::C57 || s.bodySeries()==Series::C58){
         m.tube(Paint,{-.659,-.817,1.729},{-.659,.817,1.729},.203,24);
         for(double k:{-1.,1.}){
             m.tube(Iron,{-.659,k*.667,1.729},{-.659,k*.713,1.729},.225,24);
@@ -373,6 +374,7 @@ void steamDetails(Model& m,const Spec& s,Model& frame,bool helper){
         auxiliaries(m,s,r,h);
         if(s.series==Series::Yamaguchi && !s.tandem())yama::d51(m,s);
         if(s.yamaguchi())yama::decorate(m,s,h,helper);
+        if(s.series==Series::Ginga)ginga::mark(m,h-.155);
         if(s.series==Series::Gunma){
             gunmaMark(m,h-.695);
             snowPlough(frame);

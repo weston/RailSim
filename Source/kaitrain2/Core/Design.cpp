@@ -108,6 +108,7 @@ Proposal LocalDesigner::interpret(std::string_view prompt,Spec s) const {
         {"laview",Series::Laview},{"skyliner",Series::Skyliner},{"saphir",Series::Saphir},{"odoriko",Series::Saphir},
         {"seven stars",Series::SevenStars},{"shiki shima",Series::ShikiShima},{"shikishima",Series::ShikiShima},{"mizukaze",Series::Mizukaze},
         {"annaka",Series::Annaka},{"eh500 21",Series::Annaka},{"momotaro",Series::EF210},{"kintaro",Series::EH500},{"dd51",Series::DD51},{"super rail cargo",Series::M250},
+        {"c58 239",Series::Ginga},{"c58239",Series::Ginga},{"ginga",Series::Ginga},
         {"d51 200",Series::Yamaguchi},{"d51200",Series::Yamaguchi},{"yamaguchi",Series::Yamaguchi},
         {"d51 498",Series::Gunma},{"d51498",Series::Gunma},
         {"degoichi",Series::D51},{"ginza retro",Series::GinzaRetro},{"ginza",Series::Ginza},{"metro 1000",Series::Ginza},
@@ -136,6 +137,8 @@ Proposal LocalDesigner::interpret(std::string_view prompt,Spec s) const {
                                       sentence.find(" annaka ")!=std::string::npos))continue;
         if(Series(i)==Series::N700S && (sentence.find(" n700s 8000 ")!=std::string::npos ||
                                       sentence.find(" kamome ")!=std::string::npos))continue;
+        if(Series(i)==Series::C58 && (sentence.find(" c58 239 ")!=std::string::npos ||
+                                      sentence.find(" ginga ")!=std::string::npos))continue;
         if(Series(i)==Series::D51 && (sentence.find(" d51 200 ")!=std::string::npos ||
                                     sentence.find(" d51 498 ")!=std::string::npos ||
                                     sentence.find(" gunma ")!=std::string::npos))continue;
