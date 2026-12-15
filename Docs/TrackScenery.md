@@ -1,6 +1,6 @@
 # The railway from the cab
 
-[Checklist and diagrams for all 51 rides](TrackChecklist.md) · [Cab views by train and direction](TrackSightlines.csv) · [Driver comparisons](Captures/Track/Driver.webp) · [Outside comparisons](Captures/Track/Outside.webp) · [First pass on all 51 routes](RouteScenery.md)
+[Checklist and diagrams for all 51 rides](TrackChecklist.md) · [Cab views by train and direction](TrackSightlines.csv) · [Frame times by line](TrackPerformance.md#frame-times-by-line) · [Driver comparisons](Captures/Track/Driver.webp) · [Outside comparisons](Captures/Track/Outside.webp) · [First pass on all 51 routes](RouteScenery.md)
 
 Start in Tokyo and head for Yokohama. The far line bends towards yours after the platform. Look through the windscreen for the second E233 crossing the Tama. The two tracks used to stay 12 metres apart even here.
 

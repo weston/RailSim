@@ -1,6 +1,6 @@
 # A view from every cab
 
-[Cab views by train and direction](TrackSightlines.csv) · [Through the gate at Miyajima](#a-ferry-through-the-gate-at-miyajima) · [Kayanuma at sunset](#a-yellow-flag-at-kayanuma) · [Five round trips](#five-short-rides-with-the-instruments-in-view) · [Five from Driver](Captures/Track/Driver.webp) · [Five from Outside](Captures/Track/Outside.webp) · [How the track works and source photographs](TrackScenery.md) · [Original 51-line comparison](RouteScenery.md#driver-and-outside-checklist)
+[Cab views by train and direction](TrackSightlines.csv) · [Frame times by line](TrackPerformance.md#frame-times-by-line) · [Through the gate at Miyajima](#a-ferry-through-the-gate-at-miyajima) · [Kayanuma at sunset](#a-yellow-flag-at-kayanuma) · [Five round trips](#five-short-rides-with-the-instruments-in-view) · [Five from Driver](Captures/Track/Driver.webp) · [Five from Outside](Captures/Track/Outside.webp) · [How the track works and source photographs](TrackScenery.md) · [Original 51-line comparison](RouteScenery.md#driver-and-outside-checklist)
 
 Try the two rides from Takamatsu. Both pass a railcar turning at Tadotsu. One stays on the coast and meets a freight train at the paper mill. The other loses its wires and winds into the gorge below the vine bridge.
 
