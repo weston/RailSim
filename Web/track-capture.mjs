@@ -37,6 +37,16 @@ export async function matchedRides(tickets) {
 export async function comparisonSheet({ cards, title, view, light, train }) {
   const c = document.createElement('canvas');
   const cab = view === 1;
+  // The three raised cabs have a wider view over the front lounge.
+  // Centre the crop on each train's own glass. Use the same rectangle
+  // on both builds, including every frame of a rolling approach.
+  const windows = {
+    E5: [308, 95, 880],
+    GSE: [104, 43, 1072],
+    VSE: [269, 51, 992],
+    LSE: [120, 65, 1040],
+  };
+  const [left, top, width] = windows[train] ?? [392, 100, 880];
   const w = cab ? 880 : 800,
     h = cab ? 316 : 450,
     pad = 24,
@@ -71,8 +81,7 @@ export async function comparisonSheet({ cards, title, view, light, train }) {
       if (img.naturalWidth !== 1280 || img.naturalHeight !== 720) throw Error('Unexpected view size');
       const x = pad + j * (pad + w);
       if (cab) {
-        const [left, top] = train === 'E5' ? [308, 95] : [392, 100];
-        ctx.drawImage(img, left, top, w, h, x, y, w, h);
+        ctx.drawImage(img, left, top, width, (width * h) / w, x, y, w, h);
       } else ctx.drawImage(img, x, y, w, h);
     }
     if (row.question) {

@@ -149,7 +149,7 @@ const raised = [
 // from opposite sides, so each direction needs its own lookout point.
 const akita = roundTrip('LSE', 2240, 'Under the snow sheds at Shidonai', [
   [10, 23, 25, 'Maples on the climb out of Morioka'],
-  [10, 48, 51, 'The snow shed at the bend'],
+  [10, 48, 51, 'Between tunnel and snow shed'],
   [10, 56, 64.75, 'A Komachi waits in the loop', [66.5, 56.7]],
   [10, 76, 81, 'Cedar grove and stone gate', [80, 75]],
 ]);
@@ -164,7 +164,7 @@ const approaches = [
   ...roundTrip('LSE', 2240, 'Between the tunnels at Shin-Kobe', [
     [48, 26.7, 31, 'The Osaka side', [40, 33.6]],
     [48, 34, 40, 'Passing below Nunobiki', [45.4, 37]],
-    [48, 38.3, 45.45, 'The far end of the platform', [52.15, 48]],
+    [48, 38.3, 45.45, 'The western end of the station', [52.15, 48]],
   ], 'Nunobiki'),
 ];
 const standard = [
