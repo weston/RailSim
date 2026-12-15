@@ -17,6 +17,7 @@
 #include "Narita.h"
 #include "Skyliner.h"
 #include "Laview.h"
+#include "Spacia.h"
 #include "Jacobs.h"
 #include "Tsubame.h"
 #include "Play.h"
@@ -625,7 +626,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
                                     .carIndex=i,.separatePanels=true,.animateJunior=shop,
                                     .cylinderCover=shop && s.steam() && !i?&cover:nullptr,
                                     .folds=folding || s.lse()?&leaves:nullptr,.sash=shop && folding?&sash:nullptr,
-                                    .separateInterior=shop && (s.kansai() || s.gse()),.steerTrucks=train.steer});
+                                    .separateInterior=shop && (s.kansai() || s.gse() || s.spacia()),.steerTrucks=train.steer});
         if(train.steer)for(int j=0;j<int(gear.size())/2;j++){
             const auto type=jacobs::truck(s,i,j);
             if(!trucksByType.contains(type))trucksByType.emplace(type,mesh(jacobs::chassis(type),true));
@@ -831,6 +832,27 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             if(!layout.suite){
                 val::global("Object").call<val>("assign",car,layout.green?first:ordinary);
                 car.set("style",layout.green?0:1);
+            }
+        }
+    }
+    if(s.spacia()){
+        const auto standard=mesh(spx::chair(false),true);
+        const auto premium=mesh(spx::chair(true),true);
+        for(int i=0;i<count;i++){
+            auto car=cars[i];
+            const auto p=spx::plan(i);
+            car.set("span",s.length(i));
+            car.set("offset",s.carOffset(i));
+            if(p.rowsOnly()){
+                car.set("start",p.first);
+                car.set("rows",p.rows);
+                car.set("pitch",p.pitch);
+                car.set("style",p.premium()?0:1);
+                car.set("chair",p.premium()?premium:standard);
+            }
+            if(shop && p.cab()){
+                const double d=-entryCenter(s,roleOf(s,i),0,i);
+                car.set("skylight",-s.carOffset(i)-d);
             }
         }
     }

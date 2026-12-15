@@ -1790,7 +1790,7 @@ static void checkRoofGear(){
         const bool overhead=!s.metro() && s.series!=Series::KiHa40 && s.series!=Series::Mizukaze;
         if(s.cars>3){
             Model arm;
-            const int coach=s.seto() || s.vse() || s.narita()?2:1;
+            const int coach=s.seto() || s.vse() || s.narita() || s.spacia()?2:1;
             auto shared=buildCar(s,Car::Coach,{.pantograph=&arm,.carIndex=coach});
             assert(arm.meshes.empty()!=overhead);
             assert(shared.triangles()==buildCar(s,Car::Coach,{.collector=false,.carIndex=coach}).triangles());
@@ -1821,7 +1821,7 @@ static void checkRoofGear(){
                     assert(active && !strips && highest>4.54 && highest<4.55);
                 }else if(s.hayabusa() && car==2){
                     assert(active && !strips && highest>4.8 && highest<4.92);
-                }else if(active)assert(strips==((s.kansai() || s.vse() || (s.shima() && car==1))?48:24) && highest>5.2879);
+                }else if(active)assert(strips==((s.kansai() || s.spacia() || s.vse() || (s.shima() && car==1))?48:24) && highest>5.2879);
                 else assert(!strips && highest<5.1);
             }
             assert(live.empty()!=overhead);
@@ -1835,6 +1835,8 @@ static void checkRoofGear(){
             if(s.hinotori())assert(live==std::set<int>({2,3,5,7}));
             if(s.narita())assert(live==std::set<int>({3,5}));
             if(s.skyliner())assert(live==std::set<int>({2,4,6,8}));
+            if(s.laview())assert(live==std::set<int>({2,4,6}));
+            if(s.spacia())assert(live==std::set<int>({3,5}));
             if(s.gse())assert(live==std::set<int>({2,4,6}));
             if(s.vse())assert(live==std::set<int>({3,8}));
             if(s.eastI())assert(live==std::set<int>({2,4,6}));

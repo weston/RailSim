@@ -360,6 +360,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
         (entry.code === 'Chuo' && s.name === 'Timber') ||
         (arrival && ['Seal', 'CherryWood'].includes(s.name)) ||
         (entry.code === '001' && ['Bright', 'CabSlate', 'Tactile'].includes(s.name)) ||
+        (entry.code === 'N100' && s.name === 'DeckLamp') ||
         (entry.code === 'K50000' && ['CabMist', 'CherryWood'].includes(s.name)) ||
         (entry.code === '323' && ['Enamel', 'Seal', 'Carmine'].includes(s.name)) ||
         (['E5', 'H5', 'N700S'].includes(entry.code) && ['Timber', 'Plaster', 'Carmine'].includes(s.name))
@@ -368,6 +369,8 @@ export async function createScene(canvas, core, catalog, progress, initial) {
         mat.color.setHex(s.rgb);
         mat.metalness = s.metal;
         mat.roughness = s.rough;
+        mat.emissive.setHex(s.rgb);
+        mat.emissiveIntensity = s.glow;
         local.push(mat);
         return mat;
       }
@@ -389,6 +392,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
             'E259',
             'AE',
             '001',
+            'N100',
           ].includes(entry.code)
         )
           mat.color.setHex(s.rgb);

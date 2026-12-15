@@ -149,7 +149,7 @@ void chair(Model& m,const Spec& s,const Trim& t){
     }
     m.box(Seal,{-1.412,y,z+.921},{.128,.367,.215});
     m.box(Fabric,{-1.362,y,z+.928},{.086,.357,.207});
-    if(s.kintetsu() || s.laview())return; // Clear partition to the observation seats.
+    if(s.kintetsu() || s.laview() || s.spacia())return; // Clear partition to the observation seats.
     // Keep the vestibule light out of the upper half of the windscreen.
     {
         m.box(t.face,{-1.555,0,.466},{.064,3.105,.417});

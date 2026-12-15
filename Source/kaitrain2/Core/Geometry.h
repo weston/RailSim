@@ -109,6 +109,11 @@ inline double localEntry(const Spec& s,Car role,int i,int car=1){
 }
 // Door centres in the finished car, after turning the last cab around.
 inline double entryCenter(const Spec& s,Car role,int i,int car=1){
+    if(s.spacia()){
+        if(role==Car::Lead)return s.door();
+        if(role==Car::Tail)return -2.284;
+        return car==1?-3.528:car==4?-12.147:-16.991;
+    }
     if(s.laview())return role==Car::Lead?s.door():-1.947;
     if(s.eastI()){
         // Use the crew hatch on car 1 and the full equipment hatch on 3.
@@ -323,7 +328,7 @@ inline constexpr double tieSpacing=.64;
 inline double bogiePitch(const Spec& s){
     if(s.articulated() || s.kintetsu())return 2.2;
     if(!s.conventional())return 2.5;
-    if(s.commuter() || s.freight() || s.gse() || s.narita() || s.skyliner() || s.laview())return 2.1;
+    if(s.commuter() || s.freight() || s.gse() || s.narita() || s.skyliner() || s.laview() || s.spacia())return 2.1;
     return 2.3;
 }
 inline std::array<double,4> axles(const Spec& s,Car role=Car::Lead){
@@ -359,6 +364,10 @@ inline V doorPosition(const Spec& s,double fraction,int group=0,Car role=Car::Le
     if(s.hinotori())return {direction*.926*v*v*(3.-2.*v),-.099*lift*lift*(3.-2.*lift),0};
     if(s.narita())return {direction*.958*v*v*(3.-2.*v),-.101*lift*lift*(3.-2.*lift),0};
     if(s.skyliner())return {direction*1.032*v*v*(3.-2.*v),-.104*lift*lift*(3.-2.*lift),0};
+    if(s.spacia()){
+        const double slide=role==Car::Tail || (role==Car::Coach && car==1)?1.027:-1.027;
+        return {slide*v*v*(3.-2.*v),-.103*lift*lift*(3.-2.*lift),0};
+    }
     if(s.laview()){
         const double slide=role==Car::Lead?-1.079:.975;
         return {slide*v*v*(3.-2.*v),-.112*lift*lift*(3.-2.*lift),0};

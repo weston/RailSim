@@ -180,6 +180,23 @@ PBR material(Surface id,const Spec& spec) {
         if(id==CharcoalWeave)result.rgb=0x59595c;
         if(id==SandWeave)result.rgb=0xe7ce9d;
     }
+    if(spec.spacia()){
+        if(id==Paint && spec.paint==Finish::Pearl){result.rgb=0xf0eee8;result.rough=.221;result.metal=.234;}
+        if(id==Body)result.rgb=0x191e26;
+        if(id==Stripe)result.rgb=0x323840;
+        if(id==Linen)result.rgb=0xe5d9bd;
+        if(id==Carpet)result.rgb=0x463e41;
+        if(id==RiverWeave)result.rgb=0x7ca8af;
+        if(id==PlumWeave)result.rgb=0x57132d;
+        if(id==IvoryWeave)result.rgb=0xe8d3b2;
+        if(id==SandWeave)result.rgb=0xcead88;
+        if(id==SafflowerWeave)result.rgb=0xb34a2f;
+        if(id==IndigoWeave)result.rgb=0x667c8d;
+        if(id==CharcoalWeave)result.rgb=0xaeb2a9;
+        if(id==GoldWeave)result.rgb=0xcc721e;
+        if(id==CocoaWeave)result.rgb=0x5d5551;
+        if(id==DeckLamp){result.rgb=0xffdf9c;result.glow=1.36;}
+    }
     if(spec.laview()){
         if(id==Paint && spec.paint==Finish::Pearl){result.rgb=0xbec4d1;result.rough=.227;result.metal=.763;}
         if(id==Silver){result.rgb=0xc2c5d0;result.rough=.297;result.metal=.541;}

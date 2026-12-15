@@ -7,6 +7,7 @@
 #include "Narita.h"
 #include "Skyliner.h"
 #include "Laview.h"
+#include "Spacia.h"
 
 namespace rail::express {
 using enum Series;
@@ -109,6 +110,7 @@ V Hull::point(double y,double z,double raise)const{
                 +.093*std::max(z-1.,0.)+.149*length*ease((z-1.631)/2.587)+.116*lip;
             break;
         case Spacia:
+            if(s.spacia())return spx::point(y,z,raise);
             x=.026*y*y+.551*arc(y,1.215)+.499*length*ease((z-1.237)/2.948)+.024*lip;
             break;
         case ShikiShima:
@@ -415,7 +417,7 @@ WiperSweep expressGlass(const Spec& s){
                                      :WiperSweep{3.586,4.084,.889,false};
         case Series::Hinotori:return s.hinotori()?WiperSweep{2.069,3.273,.636,false}:WiperSweep{2.312,3.075,.86,false};
         case Series::Shimakaze:return s.shima()?WiperSweep{1.891,3.023,.492,false}:WiperSweep{2.024,3.227,.512,false};
-        case Series::Spacia:return {2.121,3.334,.702,false};
+        case Series::Spacia:return s.spacia()?WiperSweep{2.207,3.185,.851,false}:WiperSweep{2.121,3.334,.702,false};
         case Series::ShikiShima:return {2.532,3.442,.432,true,.564};
         case Series::Mizukaze:return {3.234,3.938,.988,false};
         default:return {};
@@ -426,6 +428,7 @@ void expressFront(Model& m,const Spec& s,bool rear){
     if(s.narita())narita::cab(m,s,rear);
     else if(s.skyliner())ae::cab(m,s,rear);
     else if(s.laview())laview::cab(m,s,rear);
+    else if(s.spacia())spx::cab(m,s,rear);
     else if(s.shima())shima::cab(m,s,rear);
     else if(s.hinotori())hino::cab(m,s,rear);
     else if(s.gse())odakyu::cab(m,s,rear);

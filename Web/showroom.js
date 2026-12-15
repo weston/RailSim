@@ -78,11 +78,13 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       for (const hand of hands) hand.hidden = true;
     }
     if (tour) {
-      const cafe = curtain
-        ? action('mark', 'Sign', 'rail', 'Sign')
-        : tour.cafe
-          ? action('cafe', 'Café', 'dining', 'Café')
-          : '';
+      const cafe = tour.skylight
+        ? action('sky', 'Sky window', 'sun', 'Sky window')
+        : curtain
+          ? action('mark', 'Sign', 'rail', 'Sign')
+          : tour.cafe
+            ? action('cafe', 'Café', 'dining', 'Café')
+            : '';
       const jump =
         tour.green >= 0
           ? action('level', 'Green Car', 'double', 'Green Car') +
@@ -148,7 +150,11 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         const scale = 1.72 / Math.min(canvas.clientWidth, canvas.clientHeight) / lens.target;
         const angle = view.azimuth + dx * scale;
         view.azimuth = selection === 'tour' ? angle : Math.max(-1.15, Math.min(1.15, angle));
-        view.elevation = Math.max(-1.18, Math.min(0.49, view.elevation + dy * scale * (inverted ? -1 : 1)));
+        const ceiling = selection === 'tour' && aisle?.stop?.sky ? 1.556 : 0.49;
+        view.elevation = Math.max(
+          -1.18,
+          Math.min(ceiling, view.elevation + dy * scale * (inverted ? -1 : 1)),
+        );
         invalidate();
         return;
       }
@@ -390,6 +396,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         if (tour.rooms) {
           command('room').hidden = !touring;
           if (tour.cafe) dessertButton(null);
+          if (tour.skylight) skyButton(null);
         }
         if (tour.panorama) {
           const label = touring && aisle.mode === 'front' ? 'Seats' : 'Front row';
@@ -581,6 +588,17 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       if (stop?.meal) serve.setAttribute('aria-pressed', moved);
       else serve.removeAttribute('aria-pressed');
     }
+    function skyButton(stop) {
+      const target = command('sky'),
+        label = stop?.sky ? 'Next season' : 'Sky window';
+      target.innerHTML = icon('sun') + label;
+      target.setAttribute('aria-label', label);
+    }
+    function roomCaption(stop) {
+      const caption = (stop.sky ? tour.seasons[tour.season] : stop.title) + ' · Car ' + (stop.car + 1);
+      frame.querySelector('.rr-caption span').textContent = caption;
+      cursor.setAttribute('aria-valuetext', caption);
+    }
     function updateTour() {
       if (tour.rooms) {
         const index = Math.round(((tour.count - 1) * cursor.valueAsNumber) / 1000);
@@ -592,10 +610,9 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
           motion = 0;
           dessertButton(stop);
         }
-        const caption = stop.title + ' · Car ' + (stop.car + 1);
-        frame.querySelector('.rr-caption span').textContent = caption;
+        if (tour.skylight) skyButton(stop);
+        roomCaption(stop);
         cursor.parentElement.style.setProperty('--car', index);
-        cursor.setAttribute('aria-valuetext', caption);
         Object.assign(view, { x: stop.x, z: stop.eye, azimuth: stop.yaw, elevation: stop.tilt });
         lens.reset();
         return;
@@ -761,6 +778,15 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         notice = selectedSign;
         selectedSign++;
         invalidate();
+      } else if (id === 'sky') {
+        if (selection === 'tour' && aisle.stop.sky) {
+          tour.season = (tour.season + 1) % tour.seasons.length;
+          roomCaption(aisle.stop);
+          invalidate();
+        } else {
+          view.x = stage.carCenter(stage.carAt(view.x) === 5 ? 5 : 0);
+          preset('tour', true);
+        }
       } else if (id === 'cafe' && tour.rooms) {
         if (selection === 'tour' && aisle.stop.meal) {
           moved = !moved;
@@ -818,11 +844,12 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       if (
         !lens.release(event) ||
         selection !== 'tour' ||
-        (aisle.item === undefined && !tour.desk && !tour.privacy)
+        (aisle.item === undefined && !tour.desk && !tour.privacy && !aisle.stop?.sky)
       )
         return;
       const index = stage.itemAt(event.clientX, event.clientY);
       if (index === undefined) return;
+      if (aisle.stop?.sky) return actionFor('sky');
       if (tour.privacy) {
         if (aisle.hasMotion) actionFor(seats.id);
         return;

@@ -24,6 +24,7 @@
 #include "Skyliner.h"
 #include "EastI.h"
 #include "Laview.h"
+#include "Spacia.h"
 #include <algorithm>
 namespace rail {
 // A continuous panel with radiused seal and an actual glazed aperture.
@@ -780,7 +781,7 @@ void saloonGlass(Model& m,const Spec& s,size_t first,bool twoDeck=false){
     for(size_t i=first;i<vertices.size();i++){
         auto& v=vertices[i];
         if(v.z<1.18)continue;
-        if((citySet(s) || s.osakaLoop() || s.laview()) && std::abs(v.nx)>.99 && std::abs(v.y)<1.555){
+        if((citySet(s) || s.osakaLoop() || s.laview() || s.spacia()) && std::abs(v.nx)>.99 && std::abs(v.y)<1.555){
             v.u=-3.f;v.v=0.f;
             continue;
         }
@@ -1428,7 +1429,7 @@ void bogies(Model& m,const Spec& s,Model& trucks,Car role,int car){
     const int local=role==Car::Coach?car:0;
     for(double cx:{-s.truckInset(local,false),-s.length(local)+s.truckInset(local,true)})
         truckFrame(trucks,s,role,cx,bogiePitch(s)*.5,car);
-    if(s.kansai() || s.gse() || s.kintetsu() || s.narita() || s.skyliner() || s.laview())return;
+    if(s.fittedExpress() && !s.articulated())return;
     if(s.seto()){
         if(car==2 || car==4)suburbanEquipment(m,s);
         return;
@@ -1560,7 +1561,7 @@ Model buildCar(Spec spec,Car role,CarBuild options){
         saloonGlass(m,spec,cab);
         if(driving)cockpit(m,spec,role==Car::Tail);
         roofEquipment(m,spec,role,spec.roof(),collector,arm,car);
-    }else if(spec.kansai() || spec.kintetsu() || spec.narita() || spec.skyliner() || spec.laview()){
+    }else if(spec.fittedExpress()){
         const int car=driving?role==Car::Lead?0:spec.cars-1:carIndex;
         if(driving)buildNose(m,spec,role==Car::Tail,animatedWiper && role==Car::Lead);
         const auto cab=m.meshes.contains(Glazing)?m.meshes.at(Glazing).vertices.size():0;
@@ -1569,6 +1570,7 @@ Model buildCar(Spec spec,Car role,CarBuild options){
         else if(spec.narita())narita::body(m,spec,car,doors,seats,separateChairs && seats);
         else if(spec.skyliner())ae::body(m,spec,car,doors,seats,separateChairs && seats);
         else if(spec.laview())laview::body(m,spec,car,doors,seats,separateChairs && seats);
+        else if(spec.spacia())spx::body(m,spec,car,doors,seats,separateChairs && seats,separateInterior);
         else kansai::body(m,spec,car,doors,seats,separateChairs && seats,separateInterior);
         saloonGlass(m,spec,cab);
         if(driving)cockpit(m,spec,role==Car::Tail);

@@ -151,6 +151,16 @@ export async function showroomTest(browser, url, engine) {
               if (o.name.startsWith('Drink key ')) window.frameCheck.flavors.push(location);
               else window.frameCheck.can = location;
             }
+            if (o.visible && o.name === 'Sky window') {
+              const point = o.position.clone().project(camera);
+              const { left, top, width, height } = renderer.domElement.getBoundingClientRect();
+              if (Math.abs(point.x) < 1 && Math.abs(point.y) < 1)
+                window.frameCheck.sky = {
+                  x: left + ((1 + point.x) * width) / 2,
+                  y: top + ((1 - point.y) * height) / 2,
+                  revision: o.material.map.version,
+                };
+            }
             if (o.visible && o.name === 'Laview adjustable partition') {
               const point = o.position.clone().project(camera);
               const { left, top, width, height } = renderer.domElement.getBoundingClientRect();
@@ -916,6 +926,48 @@ export async function showroomTest(browser, url, engine) {
     await action('rear');
     await action('tour');
     assert.match(await p.locator('.rr-caption span').textContent(), /Premium.*8/);
+    await action('close');
+    await closed();
+    await p.setViewportSize({ width: 390, height: 844 });
+    await tap('look:N100');
+    await ready();
+    await action('tour');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Lounge · Car 1');
+    await action('room');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Café · Car 1');
+    await action('sky');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Spring · Car 1');
+    for (const [width, height, season] of [
+      [390, 844, 'Summer'],
+      [568, 320, 'Autumn'],
+      [320, 568, 'Winter'],
+    ]) {
+      await fits(width, height);
+      await p.waitForFunction(() => !!window.frameCheck.sky);
+      const { x, y, revision } = (await sample()).sky;
+      await p.touchscreen.tap(x, y);
+      await p.waitForFunction((prev) => window.frameCheck.sky?.revision > prev, revision);
+      assert.equal(await slider.getAttribute('aria-valuetext'), season + ' · Car 1');
+    }
+    await action('sky');
+    for (const caption of [
+      'Premium · Car 2',
+      'Standard · Car 3',
+      'Standard · Car 4',
+      'Box seats · Car 5',
+      'Suite · Car 6',
+      'Compartment · Car 6',
+      'Spring · Car 6',
+      'Lounge · Car 1',
+    ]) {
+      await action('room');
+      assert.equal(await slider.getAttribute('aria-valuetext'), caption);
+    }
+    await action('rear');
+    await action('sky');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Spring · Car 6');
+    await action('sky');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Summer · Car 6');
     await action('close');
     await closed();
     await p.setViewportSize({ width: 390, height: 844 });

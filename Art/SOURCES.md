@@ -43,6 +43,12 @@ Mapzen. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Adminis
 
 kaitrain2 quantizes the heights, groups sea samples and estimates structure types for gameplay. Mapzen and the source agencies have no role in those estimates.
 
+## Tobu N100 Spacia X
+
+The N101 formation follows [Tobu’s six seating classes](https://www.tobu.co.jp/spaciax/fun/seat/), the seating plans on [page 3 of the railway’s announcement](https://www.dpi-japan.org/wp-content/uploads/2023/02/3c3868ea3cc101b99ed8057c9c872239.pdf#page=3), [broadside photographs of each car](https://railfile.jp/tobu/formation/2025/01/n101-6f.html) and a [technical roster](https://krfj.net/kasukabe/tbzukan/n100.html). [Tobu describes the overhead displays](https://www.tobu.co.jp/corporation/rail/vehicles/index.html) in both end vestibules. [Coverage of the 2023 unveiling](https://www.nikkansports.com/m/general/nikkan/news/amp/202304160001003.html) describes their size and nature imagery.
+
+The open hexagonal window frames, optics, doors, desks, rooms, signage and patterned fabrics are original. The two interactive screens share a procedurally drawn tree canopy. The drawing, season control, café lettering, simplified cab controls and placement of service equipment are interpretations for the game. None of the reference photos or train display footage is distributed.
+
 ## Seibu 001 Laview
 
 [Seibu’s illustrated guide](https://www.seiburailway.jp/railways/laview/pdf/pamphlet_201902.pdf#page=13) shows the formation, dimensions, window and door positions, cab and upholstery. The [vehicle profile](https://www.seiburailway.jp/railway/encyclopedia/001/), [technical notes and photographs](https://ja.wikipedia.org/wiki/西武001系電車) and [running speed table](https://ats-s.sakura.ne.jp/zukan/sr001.html) informed the 1.5 m spherical glazing, 1.07 m pitch, cab partition, collection gear and choice of 105 km/h in service. Seats per car are 26, 60, 60, 60, 48, 60, 60 and 48.

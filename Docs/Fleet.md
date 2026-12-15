@@ -26,6 +26,7 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 * On the white [Odakyu VSE](#turn-the-observation-seats), try **Front row → Turn seats**. Then tap **Outside → Café** to see where the tea comes from.
 * On the orange [Odakyu LSE](#roll-the-service-sign), try **Sign → Next sign**. Can you find Enoshima?
 * On the silver [Seibu Laview](#look-through-the-partition), tap **Front row**. Touch the glass between you and the driver to turn it cloudy. Tap again to look through.
+* On [Spacia X](#change-the-season), try **Sky window**. Tap the ceiling to turn cherry blossoms into green leaves.
 * Try the two airport trains. [Pack your bags](#pack-for-the-airport) on the Narita Express or [choose a drink](#choose-a-drink) on the Skyliner.
 * Visit the red [Hinotori](#a-seat-that-slides-forward) and watch the seats slide as you tap **Premium → Recline**.
 * On the blue and white [Kintetsu Shimakaze](#dessert-with-a-sea-view), tap **Café → Dessert**. Can you find the ship at night?
@@ -65,6 +66,17 @@ Open **Train shop → D51 → 3D → Pistons**. Drag the slider to **0°** and t
 **Play** turns the wheels slowly. Pinch out to see the piston rings or pinch in until you can follow the rod all the way to the second driving axle. Turn the engine around to see why the two sides move a quarter turn apart. Tap **Wheels** to put the covers back on.
 
 The [cylinder dimensions](../Art/SOURCES.md#steam-motion) differ across the fleet. On a D51, C62 or C57 the piston travels 660 mm. The other four engines have a 610 mm stroke. The simulated mechanism uses a fixed setting for steam admission. The cutaway shows the moving steel parts and omits steam flow.
+
+### Change the season
+
+Choose **Train shop → N100 Spacia X → 3D → Sky window**. Tap the picture above the door, or use **Next season**. In winter, tap again to bring back the blossoms. Try **Back → Sky window** to find the same picture above the other entrance.
+
+| Spring above the door | Autumn in the same place |
+| --- | --- |
+| ![Pink flowers on the ceiling screen](Captures/Fleet/Spacia-spring.jpg) | ![Red and gold leaves after two taps](Captures/Fleet/Spacia-autumn.jpg) |
+| ![Car 1 lounge](Captures/Fleet/Spacia-lounge.jpg) | ![The suite in car 6](Captures/Fleet/Spacia-suite.jpg) |
+
+On **Inside**, tap **Next room** or drag the slider to visit all six cars. Look for the café in car 1, golden seats in car 2, facing seats in car 5 and the little reading lamps in the last compartment. The [N101 set](../Art/SOURCES.md#tobu-n100-spacia-x) carries 212 people at up to 120 km/h. The ceiling control only changes the picture inside the train.
 
 ### Look through the partition
 
@@ -610,7 +622,7 @@ The [Tokyo Metro design notes](https://www.tokyometro.jp/corporate/enterprise/pa
 | 34 | [Odakyu 50000 Romancecar VSE](../Art/Fleet/VSE.jpg) | Ten cars, shared trucks, swivel seats, café and tables under a vaulted ceiling |
 | 35 | [Kintetsu 80000 Hinotori](../Art/Fleet/K80000.jpg) | Eight-car HV51, forty headlamps, [327 reclining seats](#a-seat-that-slides-forward) and blue arrival lighting |
 | 36 | [Kintetsu 50000 Shimakaze](../Art/Fleet/K50000.jpg) | SV01 with raised observation seats, a [two-level café](#dessert-with-a-sea-view), private rooms and three salons |
-| 37 | [Tobu N100 Spacia X](../Art/Fleet/N100.jpg) | Tapered windshield and hexagonal side windows |
+| 37 | [Tobu N100 Spacia X](../Art/Fleet/N100.jpg) | Six seating classes, hexagonal windows and two [seasonal ceiling displays](#change-the-season) |
 | 38 | [Seibu 001 Laview](../Art/Fleet/001.jpg) | Spherical windscreen, 422 yellow seats and [switchable glass](#look-through-the-partition) |
 | 39 | [Keisei AE Skyliner](../Art/Fleet/AE.jpg) | Eight-car AE01 with four central lamps, 398 seats and a [working drinks machine](#choose-a-drink) |
 | 40 | [JR E261 Saphir Odoriko](../Art/Fleet/E261.jpg) | White windscreen surround, low lamp clusters and turquoise belt |

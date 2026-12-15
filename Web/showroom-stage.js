@@ -17,6 +17,7 @@ import { inspectionDesk, surveyCamera } from './east-i.js';
 import { drinksMachine, skylinerTour } from './skyliner.js';
 import { laviewTour, privacyGlass } from './laview.js';
 import { naritaTour, suitcaseService } from './narita.js';
+import { spaciaTour, ceilingArt } from './spacia.js';
 import { islandTour, trayService } from './shimakaze.js';
 import { hatRacks } from './hat-racks.js';
 import { bedLinen, cabinWindows } from './sleepers.js';
@@ -117,6 +118,7 @@ function wheelHatch(shell, inset, trash) {
 function interiorTour(cars, body, code, head) {
   if (code === 'E926' && cars.length === 6) return inspectionDesk(cars);
   if (cars[3]?.vending) return skylinerTour(cars);
+  if (cars[0]?.skylight) return spaciaTour(cars);
   if (cars[0]?.partition) return laviewTour(cars);
   if (cars[0].luggage) return naritaTour(cars);
   if (code === 'K80000' && cars.length === 8) return hinotoriTour(cars);
@@ -552,7 +554,8 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
     const steam = entry.family === 1;
     const arrival = series === 'K80000' && cars.length === 8 ? arrivalLights() : null;
     const privacy = tour?.privacy ? privacyGlass(scene, trash) : null;
-    const lookout = !!(tour?.panorama || arrival || privacy);
+    const canopy = tour?.skylight ? ceilingArt(scene, trash, cars) : null;
+    const lookout = !!(tour?.panorama || arrival || privacy || canopy);
     const cabins =
       (tour?.rooms && !tour.desk) || tour?.special || lookout || activity
         ? cabinWindows(scene, floor, trash, invalidate, lookout, !!dessert)
@@ -948,6 +951,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
       // through it in both the driver and observation seats.
       const throughGlass =
         inside || (lookout && touring) || (dessert && room && (room.car === 0 || room.car === 5));
+      canopy?.frame(room, tour.season);
       dessert?.(room?.meal, motion);
       if (activity && lounge?.item !== undefined && !machine)
         machine = (tour.luggage ? suitcaseService : drinksMachine)(scene, trash, tour);
@@ -1003,8 +1007,9 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
         }
         camera.position.set(x, z, side);
         camera.lookAt(x + Math.cos(azimuth), z + Math.tan(elevation), side - Math.sin(azimuth));
-        const field =
-          room && tour.desk
+        const field = room?.sky
+          ? Math.max(0.601 / camera.aspect, 0.543 + 0.248 * compact)
+          : room && tour.desk
             ? Math.max(0.745 / camera.aspect, 0.681 + 0.204 * compact)
             : lounge?.mode === 'drinks'
               ? T.MathUtils.clamp(0.826 / camera.aspect, 1.019 + 0.235 * compact, 1.421)
@@ -1165,7 +1170,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
       tour,
       itemAt(clientX, clientY) {
         const box = canvas.getBoundingClientRect();
-        return (machine ?? inspector ?? privacy)?.pick(camera, {
+        return (machine ?? inspector ?? privacy ?? canopy)?.pick(camera, {
           x: (2 * (clientX - box.left)) / box.width - 1,
           y: 1 - (2 * (clientY - box.top)) / box.height,
         });
