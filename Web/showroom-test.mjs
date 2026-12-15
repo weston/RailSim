@@ -121,6 +121,9 @@ export async function showroomTest(browser, url, engine) {
             heads: [],
             pans: [],
             sashes: [],
+            ladders: [],
+            slides: [],
+            loungeSeats: [],
             lockers: new Set(),
             lids: 0,
             lidsOpen: 0,
@@ -138,6 +141,12 @@ export async function showroomTest(browser, url, engine) {
                 if (o.instanceMatrix.array[i * 16 + 10] < -0.62) window.frameCheck.lidsOpen++;
             }
             if (o.name === 'Lower sash') window.frameCheck.sashes.push(o.matrix.elements[14]);
+            if (o.name === 'Cab ladder hinge') window.frameCheck.ladders.push(o.rotation.y);
+            if (o.name === 'Cab ladder lower section') window.frameCheck.slides.push(o.position.x);
+            if (o.name === 'Observation pairs') {
+              const seats = o.instanceMatrix.array;
+              for (let i = 0; i < 16; i++) window.frameCheck.loungeSeats.push(Math.abs(seats[i * 16]));
+            }
             if (o.name === 'Coupler face' && o.parent.parent.visible)
               window.frameCheck.heads.push(o.matrixWorld.elements[12]);
             if (o.name === 'Contact head') window.frameCheck.pans.push(o.matrix.elements[14]);
@@ -783,6 +792,82 @@ export async function showroomTest(browser, url, engine) {
     await closed();
     await p.setViewportSize({ width: 390, height: 844 });
     await p.locator('.rr-shelf-head select').selectOption('0');
+    await tap('look:VSE');
+    await ready();
+    const facing = (across) =>
+      p.waitForFunction((value) => {
+        const seats = window.frameCheck.loungeSeats;
+        return seats.length === 32 && seats.every((x) => Math.abs(x - value) < 0.0001);
+      }, Number(!across));
+    await facing(false);
+    await fits(320, 568);
+    await action('cafe');
+    assert.equal(await p.locator('.rr-caption span').innerText(), 'Café · Car 8');
+    assert.equal(await p.locator('[data-model=cafe]').getAttribute('aria-label'), 'Tables');
+    await action('cafe');
+    assert.equal(await p.locator('.rr-caption span').innerText(), 'Tables · Car 3');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Seat 1 of 4');
+    await slider.fill('1000');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Seat 4 of 4');
+    await action('panorama');
+    await p.waitForFunction(() => window.frameCheck.windowView === 'torii.jpg' && window.frameCheck.x > -2.6);
+    await action('inward');
+    await facing(true);
+    assert.equal(await p.locator('.rr-caption span').innerText(), 'Lounge · Car 1');
+    await fits(568, 320);
+    await action('inward');
+    await facing(false);
+    await action('rear');
+    await action('panorama');
+    await p.waitForFunction(() => window.frameCheck.x < -144);
+    await action('inward');
+    await facing(true);
+    assert.equal(await p.locator('.rr-caption span').innerText(), 'Lounge · Car 10');
+    await action('close');
+    await closed();
+    await p.setViewportSize({ width: 390, height: 844 });
+    await tap('look:GSE');
+    await ready();
+    const ladderPose = (extended) =>
+      p.waitForFunction((down) => {
+        const { ladders, slides } = window.frameCheck;
+        return (
+          ladders.length === 2 &&
+          slides.length === 2 &&
+          ladders.every((y) => Math.abs(y + 1.535 * down) < 0.0001) &&
+          slides.every((x) => Math.abs(x + 0.801 * down) < 0.0001)
+        );
+      }, Number(extended));
+    await ladderPose(false);
+    await action('panorama');
+    await p.waitForFunction(() => window.frameCheck.windowView === 'torii.jpg' && window.frameCheck.x > -2);
+    assert.equal(await p.locator('.rr-caption span').innerText(), 'Front row · Car 1');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Seat 2 of 4');
+    await slider.fill('1000');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Seat 4 of 4');
+    await fits(320, 568);
+    await action('light');
+    await p.waitForFunction(() => window.frameCheck.windowView === 'moonrise.jpg');
+    await action('ladder');
+    await ladderPose(true);
+    assert.equal(await p.locator('[data-model=ladder]').getAttribute('aria-label'), 'Fold up');
+    await fits(568, 320);
+    await action('ladder');
+    await ladderPose(false);
+    await action('panorama');
+    await action('panorama');
+    assert.equal(await p.locator('.rr-caption span').innerText(), 'Seats · Car 1');
+    await action('rear');
+    await action('panorama');
+    await p.waitForFunction(() => window.frameCheck.x < -140 && window.frameCheck.eye < 2.5);
+    assert.equal(await p.locator('.rr-caption span').innerText(), 'Front row · Car 7');
+    await action('ladder');
+    await ladderPose(true);
+    await action('cab');
+    await p.waitForFunction(() => window.frameCheck.x < -136 && window.frameCheck.eye > 3.7);
+    await action('close');
+    await closed();
+    await p.setViewportSize({ width: 390, height: 844 });
     await tap('look:Rapit');
     await ready();
     await p.waitForFunction(() => window.frameCheck.lids === 138);

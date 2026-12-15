@@ -11,6 +11,7 @@ import { commuterSigns, inspectionStop } from './commuter.js';
 import { carriageSigns } from './side-boards.js';
 import { rollingStock } from './finish.js';
 import { instrumentPanel } from './panel.js';
+import { panoramaTour, accessLadders } from './observation-lounge.js';
 import { hatRacks } from './hat-racks.js';
 import { bedLinen, cabinWindows } from './sleepers.js';
 
@@ -108,6 +109,7 @@ function wheelHatch(shell, inset, trash) {
 // A loop train can be inspected in any car. At the far end turn
 // around to keep the cab partition ahead of the viewer.
 function interiorTour(cars, body, code, head) {
+  if (cars[0].gallery) return panoramaTour(cars);
   if (cars[0].lid) {
     return {
       title: 'Inside',
@@ -495,7 +497,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
         : new T.HemisphereLight(0xf6fbff, 0x958b7e, 0));
     if (ceiling) scene.add(ceiling);
     const downlight =
-      (cars[0].comfort || entry.code === 'Kamome' || tour?.rooms || tour?.special) &&
+      (cars[0].comfort || entry.code === 'Kamome' || tour?.rooms || tour?.special || tour?.panorama) &&
       new T.PointLight(tour?.rooms ? 0xffdb9f : 0xffefd5, 0, 5, 1.75);
     if (downlight) scene.add(downlight);
     const [origin, destination] = route.stops;
@@ -526,7 +528,9 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
     floor.receiveShadow = true;
     track.add(floor);
     trash.add(floor.material);
-    const cabins = (tour?.rooms || tour?.special) && cabinWindows(scene, floor, trash, invalidate);
+    const cabins =
+      (tour?.rooms || tour?.special || tour?.panorama) &&
+      cabinWindows(scene, floor, trash, invalidate, tour.panorama);
 
     const series = entry.code;
     const steam = entry.family === 1;
@@ -571,7 +575,8 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
       }
       return g;
     };
-    track.add(shape(data.rail));
+    const rails = shape(data.rail);
+    track.add(rails);
     // Rolling test. Only instance the sleepers and clips near the eye.
     const bed = new T.Group();
     const template = new T.Matrix4();
@@ -676,6 +681,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
     }
     const blinds =
       tour?.rollers || tour?.motion?.id === 'shade' ? windowBlinds(cars, coaches, body, series, trash) : null;
+    const ladders = cars[0].ladder && accessLadders(cars, train, (parts) => shape(merge(parts)));
     const bins = cars[0].lid ? hatRacks(train, cars, (parts) => shape(merge(parts))) : null;
     const trays = tour?.motion?.id === 'table' ? armrestTables(cars, coaches, series === 'Kamome') : null;
     const signs = [];
@@ -684,7 +690,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
     for (const item of signs) trash.add(item);
     for (const obj of nodes) obj.matrixAutoUpdate = false;
     batches.finish();
-    const hatch = cars[0].trucks && wheelHatch(coaches[0].body, inset, trash);
+    const hatch = cars[0].trucks || series === 'VSE' ? wheelHatch(coaches[0].body, inset, trash) : null;
     const jacket = cars[0].jacket && shape(merge(cars[0].jacket));
     if (jacket) {
       jacket.name = 'Cylinder jacket';
@@ -718,6 +724,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
       join,
       touring,
       room,
+      lounge,
       doorway,
       recess = 0,
       aisleTurn = 0,
@@ -792,6 +799,10 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
       }
       lastMotion = motion;
       if (trays && seatsMoved) trays(motion);
+      if (ladders && seatsMoved) {
+        ladders(motion);
+        renderer.shadowMap.needsUpdate = true;
+      }
       if (bins && seatsMoved) {
         bins(motion);
         renderer.shadowMap.needsUpdate = true;
@@ -811,7 +822,11 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
         renderer.shadowMap.needsUpdate = true;
       }
       if (turn.length && seatsMoved) {
-        const poses = cars[0].comfort ? core.comfort(motion) : core.turnSeats(motion);
+        const poses = tour?.panorama
+          ? motion
+          : cars[0].comfort
+            ? core.comfort(motion)
+            : core.turnSeats(motion);
         for (const update of turn) update(poses);
         renderer.shadowMap.needsUpdate = true;
       }
@@ -892,8 +907,12 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
       camera.aspect = w / h;
       const tall = T.MathUtils.smoothstep(h / w, 1.12, 1.96);
       const compact = 1 - T.MathUtils.smoothstep(h, 340, 605);
-      for (const pane of frontPanes) pane.visible = !inside || rear;
-      for (const pane of backPanes) pane.visible = !rear;
+      // The exterior coating reflects the studio lights. Look straight
+      // through it in both the driver and observation seats.
+      const throughGlass = inside || (tour?.panorama && touring);
+      const fromRear = throughGlass && cabAt(x) === rearCab;
+      for (const pane of frontPanes) pane.visible = !throughGlass || fromRear;
+      for (const pane of backPanes) pane.visible = !fromRear;
       if (touring) {
         hatch?.(false, 0);
         const child = meter && tour.junior;
@@ -903,7 +922,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
             ? -child.y
             : meter
               ? 1.013
-              : (room?.side ?? tour.offsets?.[carAt(x)] ?? tour.side ?? 0);
+              : (lounge?.side ?? room?.side ?? tour.offsets?.[carAt(x)] ?? tour.side ?? 0);
         if (series === 'Kamome' && carAt(x) < 3) {
           // Aim between the cushion and the tray on narrow portrait screens.
           const frame = tall * (1 - aisleTurn);
@@ -932,15 +951,22 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
         }
         camera.position.set(x, z, side);
         camera.lookAt(x + Math.cos(azimuth), z + Math.tan(elevation), side - Math.sin(azimuth));
-        const field = room
-          ? T.MathUtils.clamp(1.129 / camera.aspect, 0.724 + compact * 0.193, 1.51)
-          : doorway
-            ? T.MathUtils.clamp(0.496 / camera.aspect, 0.68 + 0.154 * compact, 1.28)
-            : child
-              ? T.MathUtils.clamp(0.809 / camera.aspect, 0.545 + compact * 0.154, 1.99)
-              : meter
-                ? T.MathUtils.clamp(0.53 / camera.aspect, 0.294, 1.285)
-                : T.MathUtils.clamp(1.021 / camera.aspect, 0.514, 0.938);
+        const field =
+          lounge?.mode === 'cafe'
+            ? T.MathUtils.clamp(1.18 / camera.aspect, 0.808, 1.239)
+            : lounge?.mode === 'front'
+              ? T.MathUtils.clamp(1.316 / camera.aspect, 0.642, 1.297)
+              : lounge?.mode === 'ladder'
+                ? T.MathUtils.clamp(0.961 / camera.aspect, 0.616, 1.167)
+                : room
+                  ? T.MathUtils.clamp(1.129 / camera.aspect, 0.724 + compact * 0.193, 1.51)
+                  : doorway
+                    ? T.MathUtils.clamp(0.496 / camera.aspect, 0.68 + 0.154 * compact, 1.28)
+                    : child
+                      ? T.MathUtils.clamp(0.809 / camera.aspect, 0.545 + compact * 0.154, 1.99)
+                      : meter
+                        ? T.MathUtils.clamp(0.53 / camera.aspect, 0.294, 1.285)
+                        : T.MathUtils.clamp(1.021 / camera.aspect, 0.514, 0.938);
         camera.fov = T.MathUtils.radToDeg(2 * Math.atan((field + recess * 0.219) / zoom));
       } else if (inside) {
         // Look from a fixed seat rather than orbiting through the shell.
@@ -970,7 +996,8 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
         const fit = Math.max(span / camera.aspect, field) * (1 + 0.201 * compact - 0.121 * tall);
         camera.fov = T.MathUtils.radToDeg(2 * Math.atan(fit / (2 * zoom * radius)));
       }
-      cabins?.(room || (bins && touring), dark, camera.position);
+      cabins?.(room || (bins && touring) || (tour?.panorama && (inside || touring)), dark, camera.position);
+      if (tour?.panorama) rails.visible = bed.visible = floor.visible;
       eyeRail.set(camera.position.x, -camera.position.z, camera.position.y);
       if (!join && detail.update(eyeRail, mobile)) renderer.shadowMap.needsUpdate = true;
       for (const lights of lamps)

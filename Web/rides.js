@@ -9,6 +9,12 @@ export const fare = 100;
 export const passiveLimit = 100;
 export const minute = 60_000;
 export const firstPrice = 400;
+// Keep tickets issued before a formation's running speed was corrected.
+// The old limit is for reading only, including a parked return journey.
+const oldLimits = new Map([
+  ['500', 300],
+  ['GSE', 120],
+]);
 // The same three stops for the View button, V and the right bumper.
 export const rideViews = [1, 3, 6];
 export const nextRideView = (id) => rideViews[(rideViews.indexOf(id) + 1) % rideViews.length];
@@ -135,7 +141,7 @@ function valid(s, models) {
             p.metres <= distanceOf(l.id) * 1000 ||
             p.metres > 10240)) ||
         !inRange(p.position, rideKm(l.id, p) * 1000) ||
-        !inRange(p.speed, (p.train === '500' ? 300 : models.get(p.train).speed) + 8) ||
+        !inRange(p.speed, (oldLimits.get(p.train) ?? models.get(p.train).speed) + 8) ||
         !natural(p.view) ||
         p.view > 6 ||
         p.view === 5
@@ -365,7 +371,7 @@ export class Rides {
           if (!trip) continue;
           // Earlier saves kept a single weather choice for all journeys.
           trip.sky ??= s.sky;
-          if (trip.train === '500') trip.speed = Math.min(trip.speed, this.byCode.get('500').speed);
+          if (oldLimits.has(trip.train)) trip.speed = Math.min(trip.speed, this.byCode.get(trip.train).speed);
           if (!rideViews.includes(trip.view)) trip.view = trip.view === 4 ? 3 : 1;
           delete trip.platform;
           delete trip.place;

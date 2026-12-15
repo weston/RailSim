@@ -106,6 +106,20 @@ export function checkRides(models) {
   assert.deepEqual(updated.line.trip, { ...ticket500, speed: 285 });
   assert.deepEqual(updated.line.back, { ...old500.line.back, speed: 285 });
   assert.ok(!updated.s.trains.includes('500W'));
+  const previousGSE = new Rides(models, origin);
+  previousGSE.line.rides = 8;
+  previousGSE.s.cash = 800;
+  assert.ok(previousGSE.buyTrain('GSE'));
+  const oldSeat = previousGSE.start();
+  Object.assign(oldSeat, { position: 1031, speed: 120 });
+  previousGSE.line.back = { ...oldSeat, position: 372, speed: 79 };
+  const newSeat = new Rides(models, origin);
+  assert.ok(newSeat.read(previousGSE.save()));
+  assert.deepEqual(newSeat.line.trip, { ...oldSeat, speed: 110 });
+  assert.deepEqual(newSeat.line.back, previousGSE.line.back);
+  assert.equal(newSeat.s.cash, previousGSE.s.cash);
+  oldSeat.speed = 129;
+  assert.ok(!newSeat.read(previousGSE.save()));
   // Same name and top speed, separate tickets and ownership. Buy H5
   // while the E5 is still away, then save one trip in each direction.
   const pair = new Rides(models, origin);

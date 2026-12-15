@@ -17,6 +17,8 @@ Estimate estimate(const Spec& s){
     int capacity=perCar*s.cars-int(s.nose()*4)+(s.maxSeries()?54*(s.cars-2):0);
     if(!s.conventional() && s.cars>4)capacity=bulletSeats(s);
     else if(s.seto())capacity=2*21+2*26+20+14+30;
+    else if(s.gse())capacity=2*(56+60+64)+40;
+    else if(s.vse())capacity=2*48+6*40+12+10;
     else if(s.kansai())capacity=198+54;
     else if(ls01(s))capacity=1197;
     else if(yamanote(s))capacity=142*2+160*9;

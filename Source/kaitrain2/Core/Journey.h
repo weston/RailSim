@@ -21,10 +21,8 @@ struct Frame {
 };
 class Corridor;
 Frame track(double distance,const Corridor* line=nullptr);
-// A passing consist can face either way, even at car zero. Measure
-// distance at the leading coupler and count cars from that end.
-Frame carriage(double distance,int car,const Spec& spec,double offset=0,const Corridor* line=nullptr,
-               bool otherTrack=false,int direction=1);
+Frame carriage(double distance,int index,const Spec& spec,double offset=0,const Corridor* line=nullptr,
+               bool reverse=false,bool otherTrack=false);
 struct Controls {
     double forward=0,side=0;
     bool power=false, brake=false;

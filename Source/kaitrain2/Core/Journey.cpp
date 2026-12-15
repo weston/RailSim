@@ -65,19 +65,21 @@ Frame track(double s,const Corridor* line){
     const double half=line&&!line->bends.empty()?2.5:.1;
     return aligned(center(s,line),center(s+half,line)-center(s-half,line));
 }
-Frame carriage(double distance,int car,const Spec& spec,double offset,const Corridor* line,bool otherTrack,int direction) {
-    const double length=spec.length(car);
+Frame carriage(double distance,int car,const Spec& spec,double offset,const Corridor* line,
+               bool reverse,bool otherTrack) {
+    // Measure in the direction of the consist, even for a passing train
+    // travelling towards us. Flipping a finished pose swaps the overhangs
+    // on asymmetric cars and separates shared pivots on curved track.
+    const double sign=reverse?-1.:1.;
+    const double length=spec.length(car),end=distance-sign*spec.carOffset(car);
     const double lead=spec.truckInset(car,false),tail=spec.truckInset(car,true);
-    const double bogie=(length-lead-tail)*.5;
-    const double m=distance-direction*spec.carOffset(car)-direction*length*.5;
-    const double mid=m+direction*(tail-lead)*.5;
-    // Each bogie on a passing train follows the other railway, including
-    // the reverse curves at either end of an island platform.
+    // Sample the opposite rail at each pivot. The spacing can change
+    // within one carriage as the tracks curve past an island platform.
     auto ride=[&](double s){
-        if(!otherTrack)return center(s,line);
+        if(!otherTrack || !line)return center(s,line);
         return track(s,line).point({0,line->trackSpacing(s),0});
     };
-    V front=ride(mid+direction*bogie),rear=ride(mid-direction*bogie);
+    V front=ride(end-sign*lead),rear=ride(end-sign*(length-tail));
     Frame frame=aligned((front+rear)*.5,front-rear);
     frame.origin=frame.point({length*.5+(lead-tail)*.5,0,0});
     frame.origin.y+=offset;

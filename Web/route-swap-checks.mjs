@@ -29,7 +29,8 @@ async function departures() {
   ];
   // The seven-car sleeper can be both the player's train and the
   // approaching one on the Hakubi Line. Then take it across the Seto.
-  if (core.catalogue().models.some((m) => m.code === '323')) {
+  const { models } = core.catalogue();
+  if (models.some((m) => m.code === '323')) {
     tickets.push(
       [7, 'Gunma', 0.52],
       [44, 'Gunma', 0.77],
@@ -40,6 +41,11 @@ async function departures() {
       [28, '323', 0.46],
       [30, '323', 0.64],
     );
+  }
+  // The observation cars use dedicated shells. Bring the shared trucks
+  // through both the Seto curves and the climb above the vineyards.
+  if (models.some((m) => m.code === 'VSE' && m.rideCars === 10)) {
+    tickets.push([1, 'GSE', 0.51], [3, 'GSE', 0.63], [41, 'VSE', 0.4], [4, 'VSE', 0.59]);
   }
   const results = [];
   let uses = 0;

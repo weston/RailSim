@@ -1,6 +1,8 @@
 #include "Roof.h"
 #include "Seto.h"
 #include "Kansai.h"
+#include "Odakyu.h"
+#include "Vse.h"
 #include "PS208.h"
 
 namespace rail {
@@ -17,6 +19,8 @@ bool collectorOn(const Spec& s,int i){
     // Type 22 at the Tokyo end carried its own PS200 diamond.
     if(firstHikari(s))return i%2==1;
     if(s.seto())return i==2 || i==4;
+    if(s.gse())return i==1 || i==3 || i==5;
+    if(s.vse())return i==2 || i==7;
     if(s.kansai())return i==1 || i==4;
     if(ls01(s))return i==1 || i==4 || i==7;
     if(i==0 || i==s.cars-1)return false;
@@ -422,6 +426,18 @@ void cityCollectors(Model& m,const Spec& s,int car,bool coach){
     if(coach && standbyArm(s,car))singleArm(m,{-3.411,0,s.roof()+.016},-1,true);
 }
 void roofEquipment(Model& m,const Spec& s,Car role,double h,bool collector,Model* separate,int car){
+    if(s.vse()){
+        vse::roof(m,car);
+        if(collector && vse::plan(car).cafe())
+            for(int k:{-1,1})singleArm(separate?*separate:m,{-s.length(car)*.5+k*4.751,0,h+.037},k,false);
+        return;
+    }
+    if(s.gse()){
+        odakyu::roof(m,s,car);
+        if(collector && car%2==1)
+            singleArm(separate?*separate:m,{car==5?2.61-s.length(car):-2.61,0,h+.052},car==5?1:-1,false);
+        return;
+    }
     if(s.kansai()){
         kansai::roof(m,s,car);
         if(collector && (car==1 || car==4))for(double d:{3.263,s.length(car)-3.263})

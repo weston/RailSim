@@ -13,7 +13,15 @@ std::vector<Mechanism> mechanism(const Spec& s,Car role){
     const bool plain=wagon || s.steam() || s.series==Series::JNR103 || s.series==Series::KiHa40 || s.series==Series::DD51;
     const auto centre=s.steam() && role==Car::Lead?WheelCentre::Spokes:plain?WheelCentre::Plain:WheelCentre::Disc;
     auto axle=[&](double x,double r=.43){list.push_back({Part::Axle,x,r,0,0,centre});};
-    if(role!=Car::Lead || !s.locomotive() || s.series==Series::M250){
+    if(s.vse()){
+        // Each car owns the axle pair beneath its trailing end. Only the
+        // leading cab needs an extra pair at the nose. Both noses run on
+        // smaller wheels to leave room under the observation seats.
+        const auto x=axles(s,role);
+        if(role==Car::Lead){axle(x[0],.381);axle(x[1],.381);}
+        const double r=role==Car::Tail?.381:.43;
+        axle(x[2],r);axle(x[3],r);
+    }else if(role!=Car::Lead || !s.locomotive() || s.series==Series::M250){
         for(double x:axles(s,role))axle(x);
     }else if(s.steam()){
         auto g=steamLayout(s.series);

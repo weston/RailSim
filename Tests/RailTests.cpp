@@ -4,6 +4,7 @@
 #include "Studio.h"
 #include "Seto.h"
 #include "Kansai.h"
+#include "Odakyu.h"
 #include "Express.h"
 #include <cassert>
 #include <chrono>
@@ -21,6 +22,7 @@ static void checkMesh(const Model& m){
 }
 #include "FleetTests.h"
 #include "CabTests.h"
+#include "VseTests.h"
 #include "CompanyTests.h"
 #include "SceneryTests.h"
 static void checkShortRides(){
@@ -34,7 +36,8 @@ static void checkShortRides(){
     for(int i=0;i<fleetSize;++i){
         auto s=ridePreset(Series(i));
         auto batch=preset(Series(i));
-        if(s.conventional() && !citySet(s) && !s.takasaki() && !ls01(s) && !s.seto() && !s.kansai())assert(s==batch);
+        if(s.conventional() && !citySet(s) && !s.takasaki() && !ls01(s) && !s.seto() &&
+           !s.kansai() && !s.gse() && !s.vse())assert(s==batch);
         else {
             assert(s.cars>=6 && s.cars<=16 && s.cars>batch.cars);
             assert(estimate(s).capacity>estimate(batch).capacity);
@@ -71,6 +74,59 @@ static void checkShortRides(){
         }
     }
 }
+static void checkGse(){
+    auto s=ridePreset(Series::GSE);
+    assert(s.gse() && !preset(s.series).gse() && s.cars==7 && s.speedKmh==110);
+    assert(std::abs(s.trainLength()-142.6)<1.e-5 && estimate(s).capacity==400);
+    constexpr int counts[]={56,60,64,40,64,60,56};
+    const double gates[]={18.922,2.287,2.104,6.731,17.346,17.163,2.103};
+    checkMesh(odakyu::chair());
+    for(auto& part:odakyu::ladder())checkMesh(part);
+    int total=0;
+    for(int car=0;car<s.cars;car++){
+        const auto p=odakyu::plan(car);
+        const auto role=roleOf(s,car);
+        Doors doors;
+        Seating seats;
+        auto shell=buildCar(s,role,{.seats=&seats,.separateChairs=true,.doors=&doors,.carIndex=car,.separateInterior=true});
+        checkMesh(shell);
+        checkMesh(doors[0]);
+        assert(seats.size()==size_t(counts[car]) && !doors[1].triangles());
+        total+=int(seats.size());
+        for(int i=0;i<counts[car];i++){
+            const auto& seat=seats[i];
+            const double d=car==6?s.length(car)+seat.position.x:-seat.position.x;
+            const bool observation=i<16 && p.end();
+            const double row=(d-(observation?odakyu::observation:p.first))/odakyu::pitch;
+            assert(std::abs(std::round(row)-row)<1.e-5 && row>-.001 && row<(observation?4:p.rows)-.99);
+            assert(std::abs(seat.position.y)<s.halfWidth()-.205);
+            assert((std::cos(seat.facing)<0)==(observation && car==6));
+            if(observation && i<4){
+                const double sign=car==6?-1:1;
+                V eye{seat.position.x+.034*sign,seat.position.y,2.429};
+                V track{eye.x+sign*61.,0.,0.};
+                assert((car==6?obstruction(s,shell,track,eye):obstruction(s,shell,eye,track))==Count);
+            }
+        }
+        auto wheels=axles(s,role);
+        assert(std::abs(.5*(wheels[0]+wheels[1])+(car?2.857:4.358))<1.e-5);
+        assert(std::abs(s.length(car)+.5*(wheels[2]+wheels[3])-(car==6?4.358:2.857))<1.e-5);
+        assert(doorGroups(s,role,car)==1);
+        const double gate=entryCenter(s,role,0,car);
+        assert(std::abs(gate+gates[car])<1.e-5);
+        const V slide=doorPosition(s,1.,0,role,car);
+        assert(slide.y>.105 && std::abs(slide.x)>(car==3?1.015:.957));
+        assert((slide.x>0)==(!car || car==4 || car==5));
+        for(double edge:{-.346,0.,.346})for(double h:{1.484,2.463}){
+            V a{gate+edge-.001,1.24,h},b{gate+edge+.001,1.648,h};
+            assert(obstruction(s,shell,a,b)==Count);
+            assert(obstruction(s,doors[0],a,b)!=Count);
+        }
+        if(p.end())assert(shell.lamps.size()==2);
+    }
+    assert(total==400);
+}
+
 static void checkRapit(){
     auto s=ridePreset(Series::Rapit);
     assert(s.kansai() && !preset(s.series).kansai() && s.cars==6 && s.speedKmh==120);
@@ -87,7 +143,7 @@ static void checkRapit(){
         locks+=p.rows*2;
         Seating seats;
         Doors doors;
-        auto shell=buildCar(s,role,{.seats=&seats,.separateChairs=true,.doors=&doors,.carIndex=car,.movingBins=true});
+        auto shell=buildCar(s,role,{.seats=&seats,.separateChairs=true,.doors=&doors,.carIndex=car,.separateInterior=true});
         checkMesh(shell);
         checkMesh(doors[0]);
         assert(seats.size()==size_t(counts[car]) && !doors[1].triangles());
@@ -202,7 +258,8 @@ static void checkGangways(){
                 // the inner lining nor the outside rubber may seal the aisle.
                 for(int side:{-1,1}){
                     assert(!through(side*s.halfWidth()*.965,2.19));
-                    assert(!through(side*s.halfWidth()*.851,h-.303));
+                    // The VSE's barrel vault curves lower at the shoulders.
+                    assert(!through(side*s.halfWidth()*.851,h-(s.vse()?.461:.303)));
                     assert(!through(side*.119,h-.127));
                     if(!s.locomotive() && !s.splitLevel())
                         assert(through(side*.291,2.17));
@@ -223,6 +280,7 @@ static void checkRideAlignment(){
     for(int s=0;s<=1280;s+=40)
         path.bends.push_back(float(std::abs(s-640)<500?.319*std::sin((s-640)*pi/500.):0));
     path.prepare();
+    checkArticulation(path);
     Corridor back=path;
     back.returning=true;
     back.prepare();
@@ -1015,6 +1073,8 @@ int main(){
     checkGangways();
     checkSunrise();
     checkRapit();
+    checkGse();
+    checkVse();
     checkInstruments();
     checkCabSightlines();
     checkCorridor();

@@ -1,6 +1,6 @@
-// Render a hemisphere through a side window. Four partial cube faces and
+// Render a hemisphere through a side window or the observation lounge. Four partial cube faces and
 // the centre face share one origin on the live route. Review the output
-// in BuildLocal, then use --write to update the shop's two small maps.
+// in BuildLocal, then use --write to update the shop's window maps.
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { withGame } from './route-browser.mjs';
@@ -9,7 +9,9 @@ const dir = 'BuildLocal/windows';
 const shots = [
   { file: 'dawn', id: 0, progress: 0.409, sky: 1, side: -1 },
   { file: 'twilight', id: 1, progress: 0.652, sky: 2, side: 1 },
-];
+  { file: 'torii', id: 22, progress: 0.464, sky: 1, side: 0 },
+  { file: 'moonrise', id: 1, progress: 0.644, sky: 2, side: 0 },
+].filter(({ file }) => !process.env.ONLY || process.env.ONLY.split(',').includes(file));
 if (process.argv.includes('--write')) {
   const manifest = 'Art/SHA256SUMS';
   const sums = new Map(
@@ -47,7 +49,7 @@ if (process.argv.includes('--write')) {
         const frame = core.pose(0).slice(3, 19);
         const world = (x, y, z) =>
           [0, 1, 2].map((i) => frame[12 + i] + x * frame[i] + y * frame[4 + i] + z * frame[8 + i]);
-        const eye = world(12, 2.6 * side, 3);
+        const eye = side ? world(12, 2.6 * side, 3) : world(12, 0, 2.429);
         const canvas = document.querySelector('canvas');
         const source = document.createElement('canvas');
         const c = source.getContext('2d', { willReadFrequently: true });
@@ -83,15 +85,19 @@ if (process.argv.includes('--write')) {
         const fov = 91;
         const scale = 1 / Math.tan((fov * Math.PI) / 360);
         for (const [forward, , up] of faces) {
-          const aim = world(12 + forward[0] * 18 * side, (2.6 + forward[2] * 18) * side, 3 + forward[1] * 18);
-          const vector = [up[0] * side, up[2] * side, up[1]];
+          const aim = side
+            ? world(12 + forward[0] * 18 * side, (2.6 + forward[2] * 18) * side, 3 + forward[1] * 18)
+            : world(12 + forward[2] * 18, -forward[0] * 18, 2.429 + forward[1] * 18);
+          const vector = side
+            ? [up[0] * side, up[2] * side, up[1]]
+            : world(up[2], -up[0], up[1]).map((p, i) => p - frame[12 + i]);
           for (let i = 0; i < 4; i++) scene.render([...eye, ...aim, fov, ...vector], 0, 0, 0, true);
           if (canvas.width !== canvas.height) throw Error('Use a square viewport');
           source.width = source.height = canvas.width;
           c.drawImage(canvas, 0, 0);
           forward.pixels = c.getImageData(0, 0, canvas.width, canvas.height).data;
         }
-        const n = 1024,
+        const n = side ? 1024 : 1280,
           res = canvas.width;
         source.width = source.height = n;
         const output = c.createImageData(n, n);
