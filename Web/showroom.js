@@ -1,6 +1,6 @@
 import { musicBox } from './piano.js';
 import { cameraInput } from './lens.js';
-import { roll } from './headboard.js';
+import { chuoRoll, roll as hakoneRoll } from './headboard.js';
 import { displayTrack } from './showroom-stage.js';
 import { releaseAir, lockCoupler } from './morioka.js';
 import { openChime, closeChime } from './commuter.js';
@@ -54,7 +54,8 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
     const { arms } = stage;
     const seats = tour?.motion;
     if (stage.keyboard) piano = musicBox(stage.keyboard, effect, () => pianoButton(aisle?.stop));
-    const curtain = model.code === 'LSE';
+    const curtain = model.code === 'LSE' || tour?.cloth;
+    const roll = tour?.cloth ? chuoRoll : hakoneRoll;
     let notice = 0,
       selectedSign = 0;
     const joining = ['E5', 'H5', 'E6'].includes(model.code);
@@ -114,7 +115,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         'beforeend',
         `<div class="rr-tours">${action('tour', tour.title, tour.icon, tour.title)}${tour.special ? action('special', 'Super Seat', 'coach', 'Super Seat') : ''}${tour.panorama ? action('panorama', 'Front row', 'coach', 'Front row') : ''}${jump}${
           tour.rollers ? action('blinds', 'Lower blinds', 'shade', '<span>Blinds</span>') : ''
-        }${cafe}${joining ? action('join', 'Join trains', 'couple', 'Join') : ''}</div>`,
+        }${cafe}${tour.cloth ? action('cloth', 'Old seats', 'coach', 'Old seats') : ''}${joining ? action('join', 'Join trains', 'couple', 'Join') : ''}</div>`,
       );
       if (engine) {
         const controls = frame.querySelector('.rr-engine');
@@ -219,13 +220,15 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         ? 1
         : tour?.balcony
           ? dt / 2.78
-          : tour?.ocean || tour?.beds
-            ? dt / 1.23
-            : tour?.rooms && tour.cafe
-              ? dt / 0.78
-              : !seats
-                ? 1
-                : dt / seats.duration;
+          : tour?.cloth
+            ? dt / 0.479
+            : tour?.ocean || tour?.beds
+              ? dt / 1.23
+              : tour?.rooms && tour.cafe
+                ? dt / 0.78
+                : !seats
+                  ? 1
+                  : dt / seats.duration;
       motion += Math.max(-shift, Math.min(shift, Number(moved) - motion));
       const drop = reduce.matches ? 1 : dt / 0.97;
       roller += Math.max(-drop, Math.min(drop, Number(lowered) - roller));
@@ -291,10 +294,15 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         invalidate();
     }
     function markSlider() {
-      const name = roll[Math.round(notice) % roll.length][1];
+      const [text, name] = roll[Math.round(notice) % roll.length];
       cursor.value = Math.round(notice) % roll.length;
       cursor.setAttribute('aria-valuetext', name);
-      cursor.nextElementSibling.textContent = name;
+      // The 201's long English service name fits the caption. Mirror
+      // the short text on the blind next to its slider.
+      cursor.nextElementSibling.textContent = tour.cloth ? (text.length > 4 ? 'Holiday' : text) : name;
+      if (tour.cloth)
+        frame.querySelector('.rr-caption span').textContent =
+          name + ' · Car ' + (view.x < -length / 2 ? model.rideCars : 1);
       cursor.parentElement.style.setProperty(
         '--speed',
         (100 * cursor.valueAsNumber) / (roll.length - 1) + '%',
@@ -361,12 +369,14 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         frame.querySelector('.rr-caption h2').textContent = title;
       }
       if (curtain) {
+        command('mark').hidden = tour.cloth && id === 'tour';
+        if (tour.cloth) clothButton(id === 'tour');
         const b = command('mark'),
           label = id === 'mark' ? 'Next sign' : 'Sign';
         b.innerHTML = icon(id === 'mark' ? 'right' : 'rail') + label;
         b.setAttribute('aria-label', label);
       }
-      if ((tour?.rooms && tour.cafe) || tour?.privacy || tour?.balcony || tour?.beds) {
+      if ((tour?.rooms && tour.cafe) || tour?.privacy || tour?.balcony || tour?.beds || tour?.cloth) {
         moved = false;
         motion = 0;
       }
@@ -638,6 +648,14 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       if (stop?.swivel) target.setAttribute('aria-pressed', moved);
       else target.removeAttribute('aria-pressed');
     }
+    function clothButton(visible) {
+      const target = command('cloth');
+      target.hidden = !visible;
+      const label = moved ? 'Blue seats' : 'Old seats';
+      target.innerHTML = icon('coach') + label;
+      target.setAttribute('aria-label', label);
+      target.setAttribute('aria-pressed', moved);
+    }
     function fanButton(stop) {
       if (!stop?.fan) {
         fanOn = false;
@@ -888,6 +906,10 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
           view.x = stage.carCenter(9);
           preset('tour', true);
         }
+      } else if (id === 'cloth' && selection === 'tour') {
+        moved = !moved;
+        clothButton(true);
+        invalidate();
       } else if (id === 'fans') {
         if (selection === 'tour' && aisle.stop.fan) {
           if (reduce.matches) fanAngle += Math.PI / 3;
@@ -985,11 +1007,18 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
     };
     canvas.addEventListener('pointerdown', lens.start);
     function release(event) {
+      if (!lens.release(event)) return;
       if (
-        !lens.release(event) ||
+        curtain &&
+        ['front', 'rear', 'mark'].includes(selection) &&
+        stage.signAt(event.clientX, event.clientY)
+      )
+        return actionFor('mark');
+      if (
         selection !== 'tour' ||
         (aisle.item === undefined &&
           !tour.desk &&
+          !tour.cloth &&
           !tour.privacy &&
           !aisle.stop?.sky &&
           !aisle.stop?.swivel &&
@@ -1001,6 +1030,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         return;
       const index = stage.itemAt(event.clientX, event.clientY);
       if (index === undefined) return;
+      if (tour.cloth && index === 'cloth') return actionFor('cloth');
       if (aisle.stop?.deck) return actionFor('balcony');
       if (aisle.stop?.beds && index === 'beds') return actionFor('beds');
       if (aisle.stop?.fan && index === 'fans') return actionFor('fans');

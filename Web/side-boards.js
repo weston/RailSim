@@ -402,6 +402,18 @@ function atlas(code, destination, cars, origin, rowLabels) {
       'モハ103-911',
       'クハ103-747',
     ],
+    201: [
+      'クハ201-13',
+      'モハ201-19',
+      'モハ200-19',
+      'サハ201-1',
+      'モハ201-20',
+      'モハ200-20',
+      'サハ201-2',
+      'モハ201-21',
+      'モハ200-21',
+      'クハ200-13',
+    ],
     E235: set47,
     E233: e01,
     Chuo: [
@@ -478,6 +490,7 @@ function atlas(code, destination, cars, origin, rowLabels) {
 export function carriageSigns(parent, coaches, code, destination, disposables, origin, inspect = false) {
   if (code === 'LSE' && coaches[0]?.folding) return serviceCurtain(coaches, disposables);
   if (!coaches[0]?.entries && !coaches[0]?.singleDoors) return;
+  const kokuden = coaches.length === 10 && ['103', '201'].includes(code);
   const kamome = code === 'Kamome' && coaches.length === 6;
   const sleeper = code === '285' && coaches.length === 7;
   const labels = inspect && (kamome || (code === 'N700S' && coaches.length === 16));
@@ -524,6 +537,26 @@ export function carriageSigns(parent, coaches, code, destination, disposables, o
     const city = !!coach.entries;
     const deck = coach.upperWindows;
     const board = [0, 0, 1024, 164];
+    if (kokuden) {
+      // The body of an intermediate coach can be shared six cars
+      // away. Mount its real number above both of its open gangways.
+      const [u, v, w, h] = tile(i);
+      for (const dir of [-1, 1]) {
+        if (dir > 0 ? !i : rear) continue;
+        const x = dir > 0 ? -0.127 : 0.127 - coach.length,
+          n = points.length / 3;
+        for (const [a, b] of [
+          [0, 0],
+          [1, 0],
+          [1, 1],
+          [0, 1],
+        ]) {
+          points.push(x, (a - 0.5) * dir * 0.173, 3.401 + (b - 0.5) * 0.174);
+          uv.push((u + 1 + a * (w - 2)) / 1024, 1 - (v + 1 + (1 - b) * (h - 2)) / map.image.height);
+        }
+        faces.push(n, n + 1, n + 2, n, n + 2, n + 3);
+      }
+    }
     if (expressScreen && coach.rows) {
       // The pair of 23-inch LCDs above each partition run in the
       // same draw call as the exterior destination and car number.
@@ -666,9 +699,17 @@ export function carriageSigns(parent, coaches, code, destination, disposables, o
     } else if (code === 'Rapit' && coaches.length === 6) {
       mark(first - sign * 1.354, 3.282, 0.998, 0.159, board);
       mark(first + sign * 0.669, 2.487, 0.182, 0.182, tile(i));
-    } else if (code === '103' && coaches.length === 10) {
-      mark(-coach.length * 0.5, 3.211, 1.111, 0.191, board);
-      for (const x of gates) mark(x, 2.98, 0.141, 0.141, tile(i));
+    } else if (kokuden) {
+      mark(
+        code === '201'
+          ? (rear ? 1.053 - coach.length : -1.053) - sign * (i === 0 || rear ? 4.099 : 0)
+          : -coach.length * 0.5,
+        3.211,
+        1.111,
+        0.191,
+        board,
+      );
+      for (const x of gates) mark(x, 3.319, 0.141, 0.141, tile(i));
     } else if (code === '323') {
       mark((gates[0] + gates[1]) * 0.5, 3.238, 1.237, 0.21, board);
       for (const x of gates) mark(x - sign * 0.84, 3.263, 0.204, 0.204, tile(i));
@@ -725,44 +766,43 @@ export function carriageSigns(parent, coaches, code, destination, disposables, o
       }
     }
     const width = code === '923' && coaches.length === 7 ? 64 : 126;
-    const xPlate =
-      code === '103' && coaches.length === 10
-        ? -coach.length * 0.5
-        : code === '87' && coaches.length === 10
+    const xPlate = kokuden
+      ? -coach.length * 0.5
+      : code === '87' && coaches.length === 10
+        ? i === 0
+          ? -18.311
+          : i === 9
+            ? -2.239
+            : -0.5 * coach.length
+        : code === 'E001' && coaches.length === 10
           ? i === 0
-            ? -18.311
-            : i === 9
-              ? -2.239
-              : -0.5 * coach.length
-          : code === 'E001' && coaches.length === 10
-            ? i === 0
-              ? -20.676
-              : -0.335
-            : (code === 'N100' && coaches.length === 6) || (code === 'E261' && coaches.length === 8)
-              ? -0.5 * coach.length
-              : code === '001' && coaches.length === 8
-                ? i
-                  ? -1.048
-                  : 1.106 - coach.length
-                : code === 'AE' && coaches.length === 8
-                  ? first - 1.204
-                  : code === 'E259' && coaches.length === 6
-                    ? -coach.length * 0.5
-                    : code === 'K80000' && coaches.length === 8
-                      ? i === 0
-                        ? 1.07 - coach.length
-                        : -1.07
-                      : code === 'K50000' && coaches.length === 6
-                        ? [-20.383, -1.029, -3.679, -19.084, -18.958, -0.946][i]
-                        : sleeper
-                          ? i === 0
-                            ? 1.007 - coach.length
-                            : -1.007
-                          : (shonan || code === 'Chuo') && deck
-                            ? first + 1.449
-                            : deck
-                              ? first
-                              : first - sign * (city ? 1.143 : 2.31);
+            ? -20.676
+            : -0.335
+          : (code === 'N100' && coaches.length === 6) || (code === 'E261' && coaches.length === 8)
+            ? -0.5 * coach.length
+            : code === '001' && coaches.length === 8
+              ? i
+                ? -1.048
+                : 1.106 - coach.length
+              : code === 'AE' && coaches.length === 8
+                ? first - 1.204
+                : code === 'E259' && coaches.length === 6
+                  ? -coach.length * 0.5
+                  : code === 'K80000' && coaches.length === 8
+                    ? i === 0
+                      ? 1.07 - coach.length
+                      : -1.07
+                    : code === 'K50000' && coaches.length === 6
+                      ? [-20.383, -1.029, -3.679, -19.084, -18.958, -0.946][i]
+                      : sleeper
+                        ? i === 0
+                          ? 1.007 - coach.length
+                          : -1.007
+                        : (shonan || code === 'Chuo') && deck
+                          ? first + 1.449
+                          : deck
+                            ? first
+                            : first - sign * (city ? 1.143 : 2.31);
     // S51 has engraved formation numbers in the car's own wall.
     if (code !== 'E926' || coaches.length !== 6)
       mark(xPlate, sleeper ? 1.442 : deck ? 1.149 : 1.338, width * 0.00358, 0.121, [

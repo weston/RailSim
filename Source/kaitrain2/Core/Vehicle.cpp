@@ -1619,7 +1619,7 @@ Model buildCar(Spec spec,Car role,CarBuild options){
         const auto cab=m.meshes.contains(Glazing)?m.meshes.at(Glazing).vertices.size():0;
         kokuden::hull(m,spec,car);
         for(int k:{-1,1})kokuden::side(m,spec,role,car,k,seats,doors);
-        kokuden::ceilingFittings(m,spec,car,separateInterior);
+        kokuden::ceilingFittings(m,spec,car,separateInterior,!separatePanels);
         saloonGlass(m,spec,cab);
         if(driving)cockpit(m,spec,role==Car::Tail);
         roofEquipment(m,spec,role,h,collector,arm,car);

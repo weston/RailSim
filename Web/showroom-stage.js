@@ -19,7 +19,7 @@ import { laviewTour, privacyGlass } from './laview.js';
 import { naritaTour, suitcaseService } from './narita.js';
 import { balconyView, mizukazeTour } from './mizukaze.js';
 import { isMizuFabric } from './mizukaze-fabric.js';
-import { ceilingFans, yamanoteTour } from './kokuden.js';
+import { ceilingFans, chuoTour, yamanoteTour } from './kokuden.js';
 import { upright } from './piano.js';
 import { roomLight } from './room-light.js';
 import { shikiTour } from './shiki.js';
@@ -127,6 +127,7 @@ function interiorTour(cars, body, code, head) {
   if (code === 'E926' && cars.length === 6) return inspectionDesk(cars);
   if (cars[3]?.vending) return skylinerTour(cars);
   if (cars.at(-1)?.balcony) return mizukazeTour(cars);
+  if (code === '201' && cars.length === 10) return chuoTour(cars);
   if (cars[4]?.fan) return yamanoteTour(cars);
   if (cars[1]?.piano) return sevenStarsTour(cars);
   if (cars[4]?.piano) return shikiTour(cars);
@@ -754,7 +755,8 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
     const bins = cars[0].lid ? hatRacks(train, cars, (parts) => shape(merge(parts))) : null;
     const trays = tour?.motion?.id === 'table' ? armrestTables(cars, coaches, series === 'Kamome') : null;
     const signs = [];
-    if (cars[0].sign) commuterSigns(coaches, series, destination, signs, cars[0].sign);
+    const service = cars[0].sign && commuterSigns(coaches, series, destination, signs, cars[0].sign);
+    const covers = materials.filter((m) => m.userData.originalFabric);
     const updateSigns = carriageSigns(train, coaches, series, destination, signs, origin, true);
     for (const item of signs) trash.add(item);
     for (const obj of nodes) obj.matrixAutoUpdate = false;
@@ -955,6 +957,8 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
         renderer.shadowMap.needsUpdate = true;
       }
       if (series === 'LSE') updateSigns?.(signPosition);
+      if (service) service(signPosition);
+      for (const m of covers) m.userData.originalFabric.value = motion;
       if (lastJoin !== join?.time) {
         renderer.shadowMap.needsUpdate = true;
         lastJoin = join?.time;
@@ -1242,14 +1246,45 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
       inset,
       tour,
       keyboard,
+      signAt(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        const ray = new T.Raycaster();
+        ray.setFromCamera(
+          {
+            x: (2 * (clientX - rect.left)) / rect.width - 1,
+            y: 1 - (2 * (clientY - rect.top)) / rect.height,
+          },
+          camera,
+        );
+        return [coaches[0], coaches.at(-1)].some(({ body }) => {
+          const sheet = body.getObjectByName('Service curtain');
+          return sheet && ray.intersectObject(sheet, false).length;
+        });
+      },
       itemAt(clientX, clientY) {
         const box = canvas.getBoundingClientRect();
-        if (fans || balcony || (beds && !keyboard?.live)) {
+        if (fans || tour?.cloth || balcony || (beds && !keyboard?.live)) {
           const ray = new T.Raycaster();
           ray.setFromCamera(
             { x: (2 * (clientX - box.left)) / box.width - 1, y: 1 - (2 * (clientY - box.top)) / box.height },
             camera,
           );
+          if (tour?.cloth) {
+            const d = ray.ray.direction;
+            const side = Math.sign(d.z);
+            if (!side) return;
+            const p = ray.ray.at((side * 0.961 - camera.position.z) / d.z, new T.Vector3());
+            const i = carAt(p.x),
+              c = cars[i],
+              local = c.offset + p.x;
+            const x = i === cars.length - 1 ? -c.span - local : local;
+            return p.y > 1.46 &&
+              p.y < 2.52 &&
+              c.entries.every((gate) => Math.abs(gate - local) > 0.718) &&
+              x < -(i === 0 || i === cars.length - 1 ? 2.35 : 0)
+              ? 'cloth'
+              : undefined;
+          }
           if (fans) return fans.hit(ray.ray) ? 'fans' : undefined;
           if (balcony) return ray.intersectObject(balcony, true).length ? 'deck' : undefined;
           if (ray.intersectObjects(beds.units, true).length) return 'beds';

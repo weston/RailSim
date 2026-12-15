@@ -90,7 +90,7 @@ void shell(Model& m,const Spec& s,ShellFace f){
                 if(oct && mid<1.316 && z>1.06)mat=Seal;
                 if(steel && z>=1.54 && z<1.84)mat=z<1.599?Stripe:Paint;
                 if(steel && z>=1.84 && mid<edge)mat=Seal;
-                if(black && z>=1.84 && mid<edge)mat=Seal;
+                if(black && z>=(s.t101()?1.95:1.84) && mid<edge)mat=Seal;
                 if(ginza && z==1.95)mat=Stripe;
                 if(ginza && z>2.03 && mid<edge)mat=Seal;
                 f.strip(m,mat,a,b,z,levels[j+1]);
@@ -106,7 +106,7 @@ void shell(Model& m,const Spec& s,ShellFace f){
             m.smooth(roof,p,q,{-s.nose(),b,zb},{-s.nose(),a,za},
                      arch(a,za),arch(b,zb),arch(b,zb),arch(a,za));
             m.quad(Iron,f.p(b,.938),f.p(a,.938),{-s.nose(),a,.938},{-s.nose(),b,.938});
-            if(!oct && !diesel){
+            if(!oct && !diesel && !s.t101()){
                 double z=steel?1.867:ginza?1.071:1.862;
                 f.strip(m,steel||ginza?Silver:base,a,b,z,z+.022,.013);
             }
@@ -128,6 +128,26 @@ void shell(Model& m,const Spec& s,ShellFace f){
         f.pane(m,Paint,-edge,-.49,-1.357,-.553,2.282,3.285,Alloy);
         f.pane(m,Paint,-.49,.49,-.427,.427,2.282,3.285,Alloy);
         f.pane(m,Paint,.49,edge,.553,1.357,2.282,3.285,Alloy);
+    }else if(s.t101()){
+        // The guard's full-height corner pane sits beside the central
+        // pillar. The wide driver's light has its own raised sill.
+        f.pane(m,Seal,-edge,-.471,-1.346,-.566,2.319,3.213,Iron);
+        f.pane(m,Seal,-.471,edge,-.361,1.358,2.337,3.115,Iron);
+        V label=f.p(-1.123,3.035,-.046);
+        m.box(CabGreen,label,{.015,.381,.171});
+        numberPlate(m,label+V{.007,0.,0.},{1,0,0},{0,1,0},"T101",.085,Linen,CabGreen,false);
+        for(int i=-18;i<18;i++){
+            double a=i*.081,b=a+.081;
+            auto edge=[](double y){return 3.759-.122*std::pow(y/1.458,4);};
+            m.quad(Paint,f.p(a,edge(a),.019),f.p(b,edge(b),.019),
+                   f.p(b,crown(b),.002),f.p(a,crown(a),.002));
+        }
+        for(int k:{-1,1}){
+            V a=f.p(k*1.437,1.982,.021),b=f.p(k*1.437,3.598,.021);
+            m.beam(Paint,a,b,.039,.037);
+            m.beam(Paint,b,f.p(k*1.377,3.667,.013),.049,.039);
+        }
+        f.strip(m,Paint,-1.452,1.452,1.945,1.997,.017);
     }else if(black||steel){
         f.pane(m,Seal,-edge,-.49,-1.373,-.556,2.266,steel?3.379:3.245,Iron);
         f.pane(m,Seal,-.49,edge,-.427,1.37,2.266,steel?3.379:3.245,Iron);
@@ -176,6 +196,27 @@ void guard(Model& m,const Spec& s,int side){
             m.box(Body,{-.194,k*.961,.589},{.214,.251,.47});
             m.box(Seal,{-.077,k*.961,.587},{.029,.134,.168});
         }
+    }else if(s.t101()){
+        // White snow skirt. Leave the central notch and the two side
+        // slots open so the coupler and pipes are visible from above.
+        auto p=[&](double y,double h){return V{-.044-.326*std::max(0.,y-1.268),k*y,h};};
+        V a=p(0.,.302),b=p(.454,.302),c=p(.454,.544),d=p(0.,.544);
+        m.quad(Enamel,a,b,c,d);
+        V e=p(.632,.458),f=p(1.124,.458),g=p(1.124,.302);
+        m.quad(Enamel,b,c,e,p(.632,.302));
+        m.quad(Enamel,e,f,g,p(.632,.302));
+        m.quad(Enamel,g,f,p(1.299,.458),p(1.299,.326));
+        m.quad(Enamel,p(1.117,.452),p(1.117,.938),p(1.299,.938),p(1.299,.452));
+        V h=p(1.569,.933),j=p(1.569,.434);
+        m.quad(Enamel,p(1.299,.326),p(1.299,.938),h,j);
+        m.quad(Enamel,h,j,j-V{.483,0,-.029},h-V{.483,0,0});
+        m.beam(Alloy,a,g,.037,.023);
+        m.beam(Alloy,g,j,.031,.021);
+        m.beam(Iron,p(1.166,.438),p(1.166,.928),.024,.021);
+        for(double z:{.373,.575,.871}){
+            V r=p(1.217,z);
+            m.tube(Alloy,r,r+V{.021,0,0},.019,7);
+        }
     }else if(s.series!=JNR103){
         // Folded sheet pilot and rolled lower edge, bolted to the hangers.
         const double w=diesel?1.22:1.47;
@@ -200,6 +241,30 @@ void guard(Model& m,const Spec& s,int side){
             m.tube(Alloy,{-.023,k*y,.416},{-.005,k*y,.34},.052,8);
         }
     }
+}
+
+// The Chuo service blind is a separate box bolted to the steel face.
+// The Web presentation scrolls a printed sheet behind this aperture.
+void chuoBox(Model& m,ShellFace f){
+    for(int k:{-1,1}){
+        m.box(Paint,{.042,k*.396,1.571},{.104,.103,.516});
+        m.tube(Paint,{-.019,k*.335,1.624},{.119,k*.335,1.624},.067,10);
+        V a=f.p(k*1.01,1.47,.013),b=f.p(k*1.151,1.568,.021);
+        for(auto c:{a,b})m.tube(Paint,c,c+V{.061,0,0},.013,8);
+        m.tube(Paint,a+V{.061,0,0},b+V{.061,0,0},.014,9);
+    }
+    m.box(Paint,{.141,0.,1.561},{.187,1.161,.593});
+    m.box(Paint,{.236,0.,1.604},{.036,.944,.368});
+    m.box(Iron,{.259,0.,1.604},{.014,.917,.347});
+    m.box(Linen,{.267,0.,1.604},{.009,.881,.32});
+    for(int k:{-1,1}){
+        m.box(Paint,{.249,k*.451,1.605},{.052,.031,.358});
+        m.box(Paint,{.242,0,1.604+k*.167},{.064,.931,.024});
+        for(double h:{1.324,1.781})m.tube(Alloy,{.224,k*.527,h},{.243,k*.527,h},.016,7);
+    }
+    m.box(Paint,{.129,0.,1.146},{.296,.731,.054});
+    m.box(Alloy,{.178,0.,1.178},{.179,.643,.014});
+    for(int i=-4;i<=4;i++)m.box(Paint,{.188,.073*i,1.187},{.159,.019,.009});
 }
 
 // Crown-shaped farewell board of the 26 June 1988 Yamanote run.
@@ -245,7 +310,7 @@ void lowerFace(Model& m,const Spec& s,ShellFace f,bool rear){
         V c=f.p(y,steel?1.341:ginza?1.564:diesel?1.726:1.309,.044);
         lens(m,c,steel?.082:.076,rear,true,steel?Silver:Paint);
         if(steel)lens(m,f.p(y,1.724,.045),.134,!rear);
-        if(!ginza && !s.yate70()){
+        if(!ginza && !s.jnrLocal()){
             double z=steel?1.978:diesel?1.963:1.857;
             double begin=diesel?.54:.108,end=diesel?1.087:steel?.722:.823;
             V a=f.p(k*begin,z,.078),b=f.p(k*end,z,.078);
@@ -254,7 +319,7 @@ void lowerFace(Model& m,const Spec& s,ShellFace f,bool rear){
             m.box(Iron,{-.023,k*.867,.936},{.225,1.146,.036});
             m.box(Alloy,{.071,k*.867,.954},{.066,1.151,.018});
         }
-        if(id==JNR103 || id==JNR201){
+        if((id==JNR103 || id==JNR201) && !s.jnrLocal()){
             m.beam(Paint,f.p(k*.931,1.486,.013),f.p(k*1.386,1.486,.018),.039,.042);
             m.beam(Paint,f.p(k*1.059,1.312,.016),f.p(k*1.259,1.312,.016),.052,.192);
         }
@@ -298,7 +363,8 @@ void lowerFace(Model& m,const Spec& s,ShellFace f,bool rear){
     }else{
         m.box(Alloy,{.018,0,.996},{.184,.846,.031});
         m.box(Iron,{.061,0,.97},{.112,.698,.028});
-        if(s.yate70())farewell(m);
+        if(s.t101())chuoBox(m,f);
+        else if(s.yate70())farewell(m);
         else numberPlate(m,f.p(-1.16,2.089,.035),{1,0,0},{0,1,0},
                     id==JNR103?"241":steel?"35":"136",.082,Shell,Paint,false);
     }
@@ -306,12 +372,12 @@ void lowerFace(Model& m,const Spec& s,ShellFace f,bool rear){
         bool dark=id==JNR201;
         Surface color=dark?Seal:ginza?Stripe:Paint;
         double z=dark?3.514:3.563;
-        V c=f.p(0,z,.075);
-        m.box(color,c-V{.066,0,0},{.192,.438,.353});
+        V c=f.p(0,z,s.t101()?-.031:.075);
+        if(!s.t101())m.box(color,c-V{.066,0,0},{.192,.438,.353});
         for(double k:{-1.,1.}){
-            V p=c+V{0,k*.191,0};
-            m.tube(color,p-V{.167,0,0},p+V{.032,0,0},.181,24);
-            lens(m,p+V{.057,0,0},dark?.117:.121,!rear,false,dark?Iron:Alloy);
+            V p=c+V{0,k*(s.t101()?.241:.191),0};
+            m.tube(color,p-V{.167,0,0},p+V{.032,0,0},s.t101()?.16:.181,24);
+            lens(m,p+V{s.t101()?.041:.057,0,0},s.t101()?.106:dark?.117:.121,!rear,false,dark && !s.t101()?Iron:Alloy);
         }
     }
 }
@@ -435,7 +501,7 @@ void localFront(Model& m,const Spec& s,bool rear){
         m.box(rollsign?Alloy:Iron,p-V{.034,0,0},{.032,w+.048,h+.038});
         m.box(Seal,p-V{.028,0,0},{.027,w+.014,h+.013});
         if(run){
-            numberPlate(m,p-V{.016,0,0},{1,0,0},{0,1,0},id==Ginza?"77":id==Osaka?"14":s.yate70()?"25":"125",h*.595,Shell,Seal,false);
+            numberPlate(m,p-V{.016,0,0},{1,0,0},{0,1,0},id==Ginza?"77":id==Osaka?"14":s.yate70()?"25":s.t101()?"09T":"125",h*.595,Shell,Seal,false);
         }else{
             const char* name=id==Ginza?"GINZA":id==Osaka?"OSAKA":id==JNR201?"CHUO":"LOCAL";
             destination(m,name,p.x-.029,p.z,std::min(.024,h*.132),p.y);

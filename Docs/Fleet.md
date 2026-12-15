@@ -37,6 +37,7 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 * On the [Nankai Rapi:t](#open-the-overhead-bins), choose **Super Seat → Open bins** and look for a suitcase with a red tag.
 * On the [285 Sunrise](#a-night-on-the-sunrise), choose **Inside → Next room** to find the bunk beds, lounge and carpet berths. Tap the moon to see the lights outside.
 * On the orange [Chuo Rapid](#turn-the-chuo-seats), tap **Green Car → Turn seats**. Can you see which rows start moving first?
+* On the [orange 201](#change-the-sign-and-seats), tap the service sign to roll it up. Tap the seats to see the older fabric.
 * On the [green 103](#spin-the-ceiling-fans), choose **Fans** and tap the wire guard to start or stop the blades.
 * On the **E235 Yamanote**, slide to a car, tap **Inside** and drag the slider again to travel down its aisle. Turn to look at the route screens above each door. **Outside** keeps the same car selected.
 * On **E3**, **E6** and **E8**, tap **Inside → Lower blinds**. Turn towards a window and tap **Raise blinds**. **Outside** returns to the same car. Slide from car 11 to 17 to see the other interiors.
@@ -71,6 +72,19 @@ Open **Train shop → D51 → 3D → Pistons**. Drag the slider to **0°** and t
 **Play** turns the wheels slowly. Pinch out to see the piston rings or pinch in until you can follow the rod all the way to the second driving axle. Turn the engine around to see why the two sides move a quarter turn apart. Tap **Wheels** to put the covers back on.
 
 The [cylinder dimensions](../Art/SOURCES.md#steam-motion) differ across the fleet. On a D51, C62 or C57 the piston travels 660 mm. The other four engines have a 610 mm stroke. The simulated mechanism uses a fixed setting for steam admission. The cutaway shows the moving steel parts and omits steam flow.
+
+### Change the sign and seats
+
+Choose **Train shop → City & local → JNR 201 → 3D → Sign**. Tap the sign or **Next sign**. Try all five services, then go to **Back → Sign** to see the same choice on car 10. You can also tap the sign on the LSE. Changing a service doesn't change your ride destination.
+
+| Chūō Special Rapid | Holiday Rapid |
+| --- | --- |
+| ![Blue and red lettering on a white blind](Captures/Fleet/201-chuo.jpg) | ![Green curtain with a mountain design](Captures/Fleet/201-holiday.jpg) |
+| ![Turquoise bench with a subtle weave](Captures/Fleet/201-blue.jpg) | ![Chocolate bench with a pale middle seat](Captures/Fleet/201-brown.jpg) |
+
+Choose **Inside**. Tap a bench or **Old seats** to find the middle of each group of seven. Use **Next room** to travel through the train and **Blue seats** to change back. In **Roof**, look for the two different kinds of arms that touch the wire. Only car 2 has a diamond frame.
+
+The [T101 formation](../Art/SOURCES.md#jnr-201-series-on-the-chūō-line) runs with ten cars, six powered, at up to 100 km/h. The train has 528 seats and space for 1,424 riders including standing passengers.
 
 ### Spin the ceiling fans
 
@@ -672,7 +686,7 @@ The cast numbers and fittings take cues from [preserved engines at Kyoto](https:
 | ID | City & local | Detail |
 | ---: | --- | --- |
 | 27 | [JNR 103 Series](../Art/Fleet/103.jpg) | [Yamanote 70](#spin-the-ceiling-fans), ten cars, farewell board, split panes and working ceiling fans |
-| 28 | [JNR 201 Series](../Art/Fleet/201.jpg) | Orange face with black mask |
+| 28 | [JNR 201 Series](../Art/Fleet/201.jpg) | [Chūō T101](#change-the-sign-and-seats), ten cars, five rolling signs and two seat fabrics |
 | 29 | [JR 205 Series](../Art/Fleet/205.jpg) | Steel sides and green belt |
 | 30 | [Tokyo Metro 1000 Ginza](../Art/Fleet/G1000.jpg) | Yellow three-door cars, offset escape door and twin upper lamps |
 | 31 | [Osaka Metro 400](../Art/Fleet/OM400.jpg) | Octagonal rim and four corner light arrays |

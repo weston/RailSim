@@ -241,6 +241,9 @@ export function coachBatches(train, build, manufacturing, shared) {
       copy = material.clone();
       copy.onBeforeCompile = material.onBeforeCompile;
       copy.customProgramCacheKey = material.customProgramCacheKey;
+      // Material.clone deep-copies userData. The repeated coaches
+      // need the same live cloth setting as the cab car's shader.
+      if (material.userData.originalFabric) copy.userData.originalFabric = material.userData.originalFabric;
       palette.set(material, copy);
     }
     return copy;

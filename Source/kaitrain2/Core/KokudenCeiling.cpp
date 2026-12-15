@@ -166,7 +166,7 @@ void ducts(Model& m,double begin,double L){
 }
 }
 
-void ceilingFittings(Model& m,const Spec& s,int car,bool separate){
+void ceilingFittings(Model& m,const Spec& s,int car,bool separate,bool numbers){
     bool cab=roleOf(s,car)!=Car::Coach;
     double L=s.length(car),a=cab?s.nose():0.;
     if(cab)screen(m,-.084-a);
@@ -176,7 +176,7 @@ void ceilingFittings(Model& m,const Spec& s,int car,bool separate){
             double x=k>0?.102-L:-.102;
             for(int n:{-1,1})m.box(Shell,{x,n*.974,2.375},{.038,.991,2.284});
             m.box(Shell,{x,0,3.406},{.038,.977,.226});
-            numberPlate(m,{x+k*.024,0,3.402},{double(k),0,0},{0,double(k),0},
+            if(numbers)numberPlate(m,{x+k*.024,0,3.402},{double(k),0,0},{0,double(k),0},
                 std::to_string(car+1),.107,Linen,CabGreen);
         }
         lights(m,a,L,k);

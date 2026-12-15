@@ -23,8 +23,14 @@ void sash(Model& m,panes::Field& holes,int k,double d,double w){
     m.box(Shell,{-d,k*1.473,1.941},{w+.116,.092,.081});
     m.box(Alloy,{-d,k*1.421,1.983},{w+.107,.025,.019});
 }
-void pocket(Model& m,panes::Field& panes,int k,double d){
+void pocket(Model& m,panes::Field& panes,int k,double d,bool modern){
     panes.light(d,2.502,.382,.914,.107);
+    if(modern){
+        V c{-d,k*1.638,2.61};
+        m.box(CabGreen,c,{.219,.022,.141});
+        for(int i=-1;i<=1;i++)
+            m.box(Linen,c+V{i*.048,k*.011,.008},{.023,.007,.066});
+    }
     // Slots drop rainwater away from the seals and the sliding leaf.
     for(int j=0;j<4;j++){
         V point{-d,k*1.653,3.098+.048*j};
@@ -38,8 +44,8 @@ void flank(Model& m,const Spec& s,int car,int gap,int k,double a,double b,Seatin
     const double span=b-a,d=(a+b)*.5;
     panes::Field glass;
     if(!shallow){
-        if(gap)pocket(m,glass,k,a+.388);
-        if(gap<4)pocket(m,glass,k,b-.388);
+        if(gap)pocket(m,glass,k,a+.388,s.t101());
+        if(gap<4)pocket(m,glass,k,b-.388,s.t101());
         if(gap && gap<4){
             for(int n:{-1,1})sash(m,glass,k,d+n*.558,1.039);
             m.box(Alloy,{-d,k*1.655,2.483},{.051,.044,1.});
@@ -59,23 +65,31 @@ void flank(Model& m,const Spec& s,int car,int gap,int k,double a,double b,Seatin
         m.box(Seal,{x,k*1.515,2.188},{.021,.011,1.891});
     }
 }
-void leaf(Model& m,double d,int k,int dir){
+void leaf(Model& m,const Spec& s,double d,int k,int dir){
     const double a=d-dir*.325;
     panes::Field window;
-    window.light(a,2.511,.393,.923,.098);
+    window.light(a,s.t101()?2.574:2.511,.393,s.t101()?.765:.923,s.t101()?.062:.098);
     window.build(m,k,Paint,Alloy,[](double){return 1.581;},a-.324,a+.324,floor+.024,3.149,{},.054,0.,.023);
     m.box(Rubber,{-d+dir*.009,k*1.555,2.203},{.017,.061,1.899});
     m.box(Silver,{-a,k*1.535,1.288},{.636,.036,.042});
     V knob{-d+dir*.117,k*1.59,1.472};
     m.box(Seal,knob,{.042,.016,.104});
     m.box(Alloy,knob+V{0,k*.008,.006},{.024,.011,.081});
-    m.box(Silver,{-a,k*1.521,2.011},{.434,.017,.023});
+    m.box(Silver,{-a,k*1.521,s.t101()?2.166:2.011},{.434,.017,.023});
+    if(s.t101()){
+        for(double y:{1.54,1.567}){
+            V sticker{-a,k*y,2.381};
+            m.box(Linen,sticker,{.147,.006,.103});
+            m.box(CabBlue,sticker+V{.021,0.,.024},{.091,.01,.024});
+            m.box(Carmine,sticker+V{0.,0.,-.018},{.114,.009,.016});
+        }
+    }
 }
-void entrance(Model& m,Car role,int k,double center,Doors* doors){
+void entrance(Model& m,const Spec& s,Car role,int k,double center,Doors* doors){
     const int openSide=role==Car::Tail?-1:1;
     for(int j:{-1,1}){
         int index=j==openSide?1:0;
-        leaf(doors && k==openSide?(*doors)[index]:m,center,k,j);
+        leaf(doors && k==openSide?(*doors)[index]:m,s,center,k,j);
     }
     // Pressed rain gutter, interior cover and passenger threshold.
     const double x=-center;
@@ -106,7 +120,7 @@ void side(Model& m,const Spec& s,Car role,int car,int k,Seating* seats,Doors* do
     for(int gap=0;gap<=4;gap++){
         double d=gap<4?localEntry(s,role,gap,car):length+halfDoor;
         flank(m,s,car,gap,k,a,d-halfDoor,seats);
-        if(gap<4)entrance(m,role,k,d,doors);
+        if(gap<4)entrance(m,s,role,k,d,doors);
         a=d+halfDoor;
     }
     for(int j:{0,1}){
@@ -133,8 +147,11 @@ void hull(Model& m,const Spec& s,int car){
         m.smooth(std::abs(i+.5)<14?Body:Paint,a,b,arch(i+1,L),arch(i,L),
             normal(a),normal(b),normal(b),normal(a));
     }
-    m.box(Iron,{-L*.5,0.,1.041},{L-.033,3.104,.207});
-    m.box(Carpet,{-L*.5,0.,floor-.051},{L-.017,3.024,.102});
+    // The nose turns in below the lamps. Recess the ends of the
+    // deck behind the corner posts so it cannot cut through the paint.
+    const double recess=begin?.214:0.;
+    m.box(Iron,{-(L+recess)*.5,0.,1.041},{L-.033-recess,3.104,.207});
+    m.box(Carpet,{-(L+recess)*.5,0.,floor-.051},{L-.017-recess,3.024,.102});
     const bool motor=s.localMotor(car),resistors=collectorOn(s,car);
     for(int k:{-1,1}){
         m.box(Body,{-L*.5,k*1.657,3.445},{L-.43,.061,.042});

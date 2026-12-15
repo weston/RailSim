@@ -39,6 +39,42 @@ void rack(Model& m,double a,double b,int k,int n,Surface resin){
     for(int j=0;j<n;j++)grip(m,{-a-(j+.5)*width/n,k*.748,2.771},resin);
 }
 
+// A padded three-piece bench and pressed metal heater cover replaced
+// the open pipe armrests. Split the fabric roll at the middle seat.
+void modernSeat(Model& m,double x,double width,int k,bool middle,bool silver){
+    auto cushion=[&](Surface cloth,Surface back,double center,double span){
+        m.box(cloth,{center,k*1.164,1.677},{span-.004,.638,.064});
+        upholster(m,cloth,{center,k*1.132,1.718},{span*.5-.004,.359,.073},{.024,.082,.057});
+        upholster(m,back,{center,k*1.391,2.003},{span*.5-.004,.111,.279},{.038,.064,.076});
+        m.box(cloth,{center,k*1.277,1.82},{span-.007,.025,.026});
+    };
+    if(middle){
+        for(int j=-1;j<=1;j++){
+            Surface tone=j?CocoaWeave:GoldWeave;
+            cushion(tone,tone,x+j*width*2/7.,width*(j?3:1)/7.);
+        }
+    }else cushion(silver?IndigoWeave:CocoaWeave,silver?SafflowerWeave:CocoaWeave,x,width);
+    m.box(Silver,{x,k*.773,1.664},{width,.019,.024});
+    for(double d:{x-width*.5,x+width*.5}){
+        V arm{d,k*1.11,1.866};
+        m.box(Silver,arm,{.057,.715,.396});
+        for(int j:{-1,1})
+            m.box(Shell,arm+V{j*.027,.006*k,0.},{.018,.679,.368});
+        V bottom{d,k*.792,1.649},turn{d,k*.843,2.049};
+        m.tube(Silver,bottom,{d,k*.792,1.996},.041,10);
+        for(int j=0;j<5;j++){
+            auto curve=[&](int n){
+                double a=.1*n*pi;
+                return turn+V{0.,-.051*k*std::cos(a),.053*(std::sin(a)-1.)};
+            };
+            m.tube(Silver,curve(j),curve(j+1),.041,9);
+        }
+        m.tube(Silver,turn,{d,k*1.486,turn.z},.041,9);
+        m.tube(Silver,{d,k*.908,turn.z},{d,k*.908,3.052},.025,10);
+        m.tube(Alloy,{d,k*.908,turn.z},{d,k*.908,turn.z+.034},.039,9);
+    }
+}
+
 void handrail(Model& m,double x,int k){
     V front{x,k*.747,1.677},bend{x,k*.882,1.978};
     m.tube(Silver,front,{x,k*.747,1.858},.023,8);
@@ -67,22 +103,25 @@ void bay(Model& m,const Spec& s,int car,int gap,int k,double a,double b,Seating*
     a+=!gap?.156:.193;
     b-=gap==4?.156:.193;
     const double width=b-a,x=-.5*(a+b),half=.5*width;
-    const bool silver=end && k==(car%2?1:-1);
+    const bool silver=end && k==(s.t101()?(!gap?1:-1):car%2?1:-1);
     const auto fabric=silver?IndigoWeave:RiverWeave;
     m.box(Body,{x,k*1.187,1.477},{width-.024,.571,.464});
     m.box(Alloy,{x,k*.881,1.444},{width-.042,.041,.381});
     m.box(Iron,{x,k*.855,1.441},{width-.112,.021,.252});
     for(int i=-3;i<=3;i++)m.box(Body,{x,k*.842,1.443+i*.034},{width-.136,.029,.021});
     for(int j=0;j<=n;j++)m.box(Alloy,{-.061-a-(width-.122)*j/n,k*.831,1.44},{.038,.032,.287});
-    // The older seats use one continuous fabric roll with piping at
-    // the lower edge. Keep the individual seating positions on the roll.
-    m.box(fabric,{x,k*1.121,1.671},{width-.014,.711,.069});
-    upholster(m,fabric,{x,k*1.128,1.718},{half-.005,.369,.072},{.039,.093,.061});
-    upholster(m,fabric,{x,k*1.389,1.982},{half-.014,.107,.281},{.064,.056,.109});
-    m.box(fabric,{x,k*1.268,1.816},{width-.101,.035,.024});
-    m.box(Silver,{x,k*.752,1.655},{width,.036,.037});
-    handrail(m,-a,k);
-    handrail(m,-b,k);
+    if(s.t101())modernSeat(m,x,width,k,!end,silver);
+    else{
+        // The older seats use one continuous fabric roll with piping at
+        // the lower edge. Keep the individual seating positions on the roll.
+        m.box(fabric,{x,k*1.121,1.671},{width-.014,.711,.069});
+        upholster(m,fabric,{x,k*1.128,1.718},{half-.005,.369,.072},{.039,.093,.061});
+        upholster(m,fabric,{x,k*1.389,1.982},{half-.014,.107,.281},{.064,.056,.109});
+        m.box(fabric,{x,k*1.268,1.816},{width-.101,.035,.024});
+        m.box(Silver,{x,k*.752,1.655},{width,.036,.037});
+        handrail(m,-a,k);
+        handrail(m,-b,k);
+    }
     if(seats)for(int j=0;j<n;j++)seats->push_back({{-a-width*(j+.5)/n,k*1.12,1.761},-k*pi*.5});
     rack(m,a,b,k,n,silver?Linen:s.yate70()?Enamel:Linen);
     if(silver){

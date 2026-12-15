@@ -289,7 +289,32 @@ export async function showroomTest(browser, url, engine) {
             if (o.name === 'Lower sash') window.frameCheck.sashes.push(o.matrix.elements[14]);
             if (o.name === 'Cab ladder hinge') window.frameCheck.ladders.push(o.rotation.y);
             if (o.name === 'Cab ladder lower section') window.frameCheck.slides.push(o.position.x);
-            if (o.name === 'Service curtain') window.frameCheck.signs.push(o.material.map.offset.y);
+            if (o.material?.userData.originalFabric) {
+              const value = o.material.userData.originalFabric.value;
+              if (window.frameCheck.original !== undefined && value !== window.frameCheck.original)
+                throw Error('Fabric switch lost between car bodies');
+              window.frameCheck.original = value;
+              const rect = renderer.domElement.getBoundingClientRect();
+              const point = new Vector3(-5.359, 2.027, -1.094).project(camera);
+              window.frameCheck.middle = {
+                x: rect.left + ((1 + point.x) * rect.width) / 2,
+                y: rect.top + ((1 - point.y) * rect.height) / 2,
+              };
+            }
+            if (o.name === 'Service curtain') {
+              window.frameCheck.signs.push(o.material.map.offset.y);
+              const pos = o.geometry.attributes.position,
+                rect = renderer.domElement.getBoundingClientRect();
+              const p = new Vector3()
+                .fromBufferAttribute(pos, 12)
+                .lerp(new Vector3().fromBufferAttribute(pos, 13), 0.5)
+                .applyMatrix4(o.matrixWorld)
+                .project(camera);
+              (window.frameCheck.blindsAt ??= []).push({
+                x: rect.left + ((1 + p.x) * rect.width) / 2,
+                y: rect.top + ((1 - p.y) * rect.height) / 2,
+              });
+            }
             if (o.name === 'Dessert service' && o.visible) window.frameCheck.tray = o.position.y;
             if (o.name === 'Observation pairs') {
               const seats = o.instanceMatrix.array;
@@ -1000,6 +1025,54 @@ export async function showroomTest(browser, url, engine) {
     await action('rear');
     await action('tour');
     assert.match(await p.locator('.rr-caption span').textContent(), /Premium.*8/);
+    await action('close');
+    await closed();
+    await p.setViewportSize({ width: 390, height: 844 });
+    await tap('look:201');
+    await ready();
+    await fits(320, 568);
+    const classAt = (row) =>
+      p.waitForFunction(
+        (i) =>
+          window.frameCheck.signs.length === 2 &&
+          window.frameCheck.signs.every((y) => Math.abs(y * 5 + i - 4) < 0.000001),
+        row,
+      );
+    await action('mark');
+    await classAt(0);
+    await p.waitForFunction(() => window.frameCheck.x > 4 && window.frameCheck.x < 6);
+    const blind = (await sample()).blindsAt[0];
+    await p.touchscreen.tap(blind.x, blind.y);
+    await classAt(1);
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Ōme Special Rapid');
+    await fits(568, 320);
+    await slider.fill('4');
+    await classAt(4);
+    await action('rear');
+    await action('mark');
+    await classAt(4);
+    assert.match(await p.locator('.rr-caption span').textContent(), /Car 10$/);
+    await p.waitForFunction(() => window.frameCheck.x < -204 && window.frameCheck.x > -206);
+    const backBlind = (await sample()).blindsAt[1];
+    await p.touchscreen.tap(backBlind.x, backBlind.y);
+    await classAt(5);
+    await action('front');
+    await action('tour');
+    await fits(390, 844);
+    await p.waitForFunction(
+      () => window.frameCheck.original === 0 && window.frameCheck.x < -6 && window.frameCheck.x > -7,
+    );
+    const bench = (await sample()).middle;
+    await p.touchscreen.tap(bench.x, bench.y);
+    await p.waitForFunction(() => window.frameCheck.original === 1);
+    assert.equal(await p.locator('[data-model=cloth]').getAttribute('aria-label'), 'Blue seats');
+    await action('room');
+    await fits(320, 568);
+    assert.equal((await sample()).original, 1);
+    await action('cloth');
+    await p.waitForFunction(() => window.frameCheck.original === 0);
+    await slider.fill('1000');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Rear cab · Car 10');
     await action('close');
     await closed();
     await p.setViewportSize({ width: 390, height: 844 });

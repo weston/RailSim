@@ -43,6 +43,12 @@ Mapzen. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Adminis
 
 kaitrain2 quantizes the heights, groups sea samples and estimates structure types for gameplay. Mapzen and the source agencies have no role in those estimates.
 
+## JNR 201 series on the Chūō Line
+
+The [Toyoda car order](https://krfj.net/hatenaki/jre/201.html) and [201 series guide](https://itreni.net/jnrkeishikipage/ec/ec201/jnrec201_0.html) informed the ten-car T101 and the mixture of diamond and single-arm collectors. The [DT46 photos and measurements](https://www.jumper-coupler.com/bogie/DT46.html) informed the running gear.
+
+The [original seating pattern](https://ja.wikipedia.org/wiki/国鉄201系電車#車内), [later blue interior](https://ameblo.jp/keihin205forhigashijujo/entry-12558994003.html), [service sign photos](https://jr201-chuorapid.hatenablog.com/entry/2023/06/20/200004) and [Toyoda curtain register](https://www.rzf.jp/jimaku/data/jr/jre/hachioji/x-tota201t.html) are references. The two fabrics, five service panels and posters are original artwork. The web tour lets players try the earlier upholstery on the later train. The fictional Holiday Rapid graphic, cab dimensions and coupling details are artistic adaptations.
+
 ## JNR 103 series on the Yamanote Line
 
 The [June 1988 formation chart and photographs](https://www.gatangotonsound1.com/jryamanote19880625.htm) and [history of set 70](https://ameblo.jp/mohane5812002/entry-12488047873.html) informed the ten car numbers, high cab, farewell board and mixture of coolers and older vents. See also the [motor cars](https://itreni.net/jnrkeishikipage/ec/ec103/jnrmoha103_0.html), [driving trailers](https://www.itreni.net/jnrkeishikipage/ec/ec103/jnrkuha103.html) and [103 series technical tables](https://isok.jp/rail/car/jrec/103spec.htm) for the bogies, wheel sizes and seating counts.

@@ -129,10 +129,11 @@ struct Spec {
     bool conventional()const{return category()!=Group::Bullet;}
     bool commuter()const{return category()==Group::Local && series!=Series::KiHa40;}
     bool yate70()const{return series==Series::JNR103 && cars==10;}
-    bool jnrLocal()const{return yate70();}
+    bool t101()const{return series==Series::JNR201 && cars==10;}
+    bool jnrLocal()const{return yate70() || t101();}
     bool localMotor(int car)const{
         // Two motor cars per block, with a trailer between blocks.
-        return yate70() && car>0 && car<9 && car%3!=0;
+        return jnrLocal() && car>0 && car<9 && car%3!=0;
     }
     bool osakaLoop()const{return series==Series::Loop323;}
     bool suburban()const{return osakaLoop() || bodySeries()==Series::E233 || series==Series::E235;}
@@ -313,7 +314,7 @@ struct Spec {
         if(series==Series::MaxE4)return 4.37;
         return 3.81+cabRise();
     }
-    double halfWidth()const{return jnrLocal()?1.4025:nanatsu()?1.468:mizukaze()?1.45:laview()?1.4:skyliner()?1.38:narita()?1.473:seto()?1.4675:type().halfWidth;}
+    double halfWidth()const{return t101()?1.4:yate70()?1.4025:nanatsu()?1.468:mizukaze()?1.45:laview()?1.4:skyliner()?1.38:narita()?1.473:seto()?1.4675:type().halfWidth;}
     // A body stops at the gangway. The LSE uses a 400 mm joint.
     double gap()const{return lse()?.4:hinotori() || narita() || skyliner() || laview() || spacia() || saphir() || shiki() || mizukaze() || nanatsu() || jnrLocal()?.5:.55;}
     double length(int car=0)const{
@@ -400,6 +401,7 @@ inline Spec ridePreset(Series id){
     switch(id){
         case Series::E233:train.cars=10;break;
         case Series::JNR103:train.cars=10;break;
+        case Series::JNR201:train.noseCm=229;train.cars=10;break;
         case Series::Chuo:train.cars=12;break;
         case Series::E235:train.cars=11;break;
         // On the N700S this loft ends at the crew hatch. The shoulder

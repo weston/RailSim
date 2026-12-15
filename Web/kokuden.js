@@ -43,3 +43,42 @@ export function ceilingFans({ centers, z, tilt, rotor }, shell, build) {
     },
   };
 }
+
+export function chuoTour(cars) {
+  const { rooms, stop } = roomList(cars);
+  stop(0, 'Seven seats', 6.418, 2.432, 0.537, 0.876, -0.232);
+  stop(0, 'Cab windows', 4.185, 2.583, 0.416, 0.19, -0.066);
+  stop(1, 'Aisle', 1.614, 2.504, 0.101, Math.PI + 0.083, -0.096);
+  stop(2, 'By the door', 7.165, 2.562, 0.703, -1.47, -0.144);
+  stop(3, 'Long bench', 10.164, 2.269, 0.612, 1.313, -0.157);
+  stop(4, 'Afternoon light', 4.946, 2.34, -0.772, -1.922, -0.018);
+  stop(5, 'Straps', 12.012, 2.571, 0.023, -0.436, 0.128);
+  stop(6, 'Window seat', 14.833, 2.474, -0.763, -1.648, -0.03);
+  stop(7, 'Air conditioning', 15.61, 2.753, -0.246, -0.105, 0.08);
+  stop(8, 'Priority seats', 16.503, 2.376, -0.218, Math.PI + 0.568, -0.232);
+  stop(9, 'Rear cab', 15.198, 2.561, 0.037, Math.PI, -0.033);
+  return roomTour('Chūō T101', rooms, { cloth: true });
+}
+
+// The original 3+1+3 covers are separate pieces of cloth. During
+// refurbishment the two colours gave way to a blue chequered pattern.
+export function chuoCloth(name) {
+  if (name === 'SafflowerWeave')
+    return `
+    float diag=fract((vTuft.z+vTuft.x)*4.18);
+    diffuseColor.rgb*=.681+.33*smoothstep(.49,.528,diag);
+  `;
+  if (!['CocoaWeave', 'GoldWeave'].includes(name)) return '';
+  return `
+    vec2 p=vec2(vTuft.x/.437,(vTuft.z-2.022)/.531);
+    vec2 edge=abs(fract(p+vec2(.53,.5))-.5);
+    float checker=(1.-smoothstep(.148,.355,edge.y))*(1.-smoothstep(.147,.344,edge.x));
+    float side=smoothstep(1.35,1.44,max(abs(vTuft.y),1.2));
+    vec3 seat=mix(vec3(.021,.155,.229),vec3(.161,.456,.531),.64+sin(vTuft.x*3.2)*.051);
+    float back=smoothstep(1.812,1.849,vTuft.z);
+    seat+=back*checker*vec3(.127,.146,.129);
+    float crease=1.-smoothstep(.002,.018,edge.x);
+    seat*=.939+.095*smoothstep(.06,.18,abs(vTuft.z-1.802))-.018*crease-.14*side;
+    diffuseColor.rgb=mix(seat,diffuseColor.rgb,originalFabric);
+  `;
+}

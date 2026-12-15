@@ -73,7 +73,7 @@ void roof(Model& m,const Spec& s,int car){
     if(!vented)cooler(m,{-L*.5,0.,z},s.halfWidth()/1.65);
     for(int j=0;j<10;j++){
         double d=1.153+j*(L-2.306)/9.;
-        if(power && d>L-3.813)continue;
+        if(power && (s.t101()?d<3.818:d>L-3.813))continue;
         if(!vented && std::abs(d-L*.5)<3.181)continue;
         if(end && j==0)continue;
         intake(m,{-d,0.,z});
@@ -86,18 +86,19 @@ void roof(Model& m,const Spec& s,int car){
             m.tube(Iron,a+V{0.,0.,.133},a+V{0.,0.,.282},.022,8);
         }
         if(!power)continue;
+        double dir=s.t101()?-1.:1.,origin=dir>0?-L:0.;
         for(int j=0;j<3;j++){
-            V start{.165-L,k*(.811+.083*j),z+.063};
-            V corner=start+V{4.662-.138*j,0.,0.};
+            V start{origin+dir*.165,k*(.811+.083*j),z+.063};
+            V corner=start+V{dir*(4.662-.138*j),0.,0.};
             m.tube(Iron,start,corner,.024,7);
             m.tube(Iron,corner,corner-V{0.,0.,.093},.029,7);
         }
         for(int j=0;j<=5;j++)
-            m.box(Alloy,{.244-L+j*.8,k*.893,z+.026},{.061,.326,.107});
-        V a{4.989-L,k*.704,z};
+            m.box(Alloy,{origin+dir*(.244+j*.8),k*.893,z+.026},{.061,.326,.107});
+        V a{origin+dir*4.989,k*.704,z};
         m.tube(Iron,a,a+V{0.,0.,.278},.052,10);
         for(int j=1;j<=4;j++)m.tube(Linen,a+V{0.,0.,j*.051},a+V{0.,0.,j*.051+.03},.088,10);
-        m.tube(Iron,a+V{0.,0.,.273},a+V{-.566,0.,.273},.015,7);
+        m.tube(Iron,a+V{0.,0.,.273},a+V{-.566*dir,0.,.273},.015,7);
     }
 }
 }

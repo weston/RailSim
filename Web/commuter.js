@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { serviceCurtain } from './headboard.js';
 import { stationNames, stationSign } from './wayfinding.js';
 
 // Both end cars share a destination and a texture atlas. Each cab has one
@@ -7,6 +8,7 @@ export function commuterSigns(coaches, series, destination, disposables, sign) {
   const loop = series === 'E235';
   const rapid = series === 'Chuo';
   const osaka = series === '323';
+  const chuoBlind = series === '201' && coaches.length === 10;
   const farewell = series === '103' && coaches.length === 10;
   const wide = loop || rapid || series === 'E233';
   const printed = ['103', '201', '205', 'KiHa40'].includes(series);
@@ -30,7 +32,7 @@ export function commuterSigns(coaches, series, destination, disposables, sign) {
   ctx.fillText(stationNames[destination] ?? destination, 497, 49, 505);
   ctx.font = '650 38px system-ui';
   ctx.fillText(destination.toUpperCase(), 497, 110, 501);
-  ctx.fillStyle = farewell ? '#232722' : printed ? '#eee9d7' : '#b5ddff';
+  ctx.fillStyle = chuoBlind ? '#90cd6d' : farewell ? '#232722' : printed ? '#eee9d7' : '#b5ddff';
   ctx.font = '500 55px monospace';
   const run = {
     E235: '1431G',
@@ -40,7 +42,7 @@ export function commuterSigns(coaches, series, destination, disposables, sign) {
     OM400: '14',
     KiHa40: '452D',
     103: farewell ? '25' : '125A',
-    201: '64A',
+    201: chuoBlind ? '09T' : '64A',
     205: '701',
   };
   if (osaka) {
@@ -94,6 +96,7 @@ export function commuterSigns(coaches, series, destination, disposables, sign) {
     rear.body.add(board);
   }
   disposables.push(map, led);
+  if (chuoBlind) return serviceCurtain(coaches, disposables, true);
 }
 
 // A short two-note cue over the sound of the leaf tracks, played through
