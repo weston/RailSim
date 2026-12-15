@@ -129,7 +129,7 @@ Proposal LocalDesigner::interpret(std::string_view prompt,Spec s) const {
         for(char& ch:code)if(ch>='A' && ch<='Z')ch+=32;
         for(size_t k=0;k<words.size();k++){
             if(words[k]!=code)continue;
-            if(code[0]>='0' && code[0]<='9' && words.size()>1){
+            if(code.find_first_not_of("0123456789")==std::string::npos && words.size()>1){
                 auto before=k?words[k-1]:"",after=k+1<words.size()?words[k+1]:"";
                 if(after!="series" && before!="series" && after!="class" && before!="class" &&
                    after!="shinkansen" && before!="jnr" && before!="jr" && after!="express")continue;

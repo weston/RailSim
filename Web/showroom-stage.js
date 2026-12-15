@@ -4,6 +4,7 @@ import * as T from 'three';
 import { coachBatches, fittingBatches, recliners, slidingDoors } from './coach.js';
 import { isSeatFinish, seatFinish } from './tsubame.js';
 import { weave, chairRows, windowBlinds } from './mini-cars.js';
+import { armrestTables } from './armrest-tables.js';
 import { railGeometry } from './sculpt.js';
 import { commuterSigns } from './commuter.js';
 import { carriageSigns } from './side-boards.js';
@@ -107,33 +108,98 @@ function interiorTour(cars, body, code) {
   const restaurant = cars.findIndex((c) => c.restaurant);
   const pitch = body + 0.55;
   const suite = cars.findIndex((car) => car.recliner);
+  if (suite >= 0) {
+    const anchors = cars[suite].seats;
+    const through = !!cars[0].chair;
+    return {
+      title: through ? 'Inside' : 'GranClass',
+      icon: 'coach',
+      label: through ? 'Move along the Hayabusa aisle' : 'Move along the GranClass aisle',
+      unit: 'Row',
+      offsets: cars.map((c) => (c.recliner ? 0.361 : c.style ? -0.25 : 0)),
+      motion: {
+        id: 'recline',
+        title: 'Recline',
+        back: 'Sit up',
+        icon: 'coach',
+        duration: 0.935,
+        shortcut: through ? 'GranClass' : undefined,
+        target: suite,
+      },
+      path(car) {
+        if (through && car !== suite) {
+          const { offset, start, rows, pitch: step, style } = cars[car];
+          return {
+            car,
+            count: rows,
+            title: style ? 'Inside' : 'Green Car',
+            start: -offset - start - step * 0.5 + 0.38,
+            distance: -(rows - 1) * step,
+            eye: 2.56,
+            tilt: -0.167,
+            yaw: Math.PI,
+          };
+        }
+        return {
+          car: suite,
+          title: 'GranClass',
+          count: anchors.length / 12,
+          hasMotion: true,
+          start: -(cars[suite].offset ?? suite * pitch) + anchors[0] - 1.305,
+          distance: anchors[anchors.length - 4] - anchors[0],
+          eye: 2.736,
+          tilt: -0.341,
+          yaw: 0,
+        };
+      },
+    };
+  }
   if (cars[0].chair) {
-    const kodama = code === '500';
+    const series500 = code === '500' || code === '500W';
+    const green = code === '500W' ? cars.findIndex((c) => c.style === 3) : -1;
+    const junior = cars.at(-1).junior;
     return {
       title: 'Inside',
       icon: 'coach',
       label: 'Move along the ' + code + ' aisle',
       unit: 'Row',
-      motion: kodama
-        ? undefined
-        : { id: 'shade', title: 'Lower blinds', back: 'Raise blinds', icon: 'shade', duration: 0.97 },
-      firstNumber: kodama ? undefined : 11,
-      offsets: kodama ? cars.map((v) => (v.style ? 0 : -0.24)) : undefined,
+      junior,
+      meter: !!junior,
+      motion:
+        green >= 0
+          ? {
+              id: 'table',
+              title: 'Open tables',
+              back: 'Fold tables',
+              icon: 'dining',
+              duration: 1.49,
+              shortcut: 'Green Car',
+              target: green,
+            }
+          : series500
+            ? undefined
+            : { id: 'shade', title: 'Lower blinds', back: 'Raise blinds', icon: 'shade', duration: 0.97 },
+      firstNumber: series500 ? undefined : 11,
+      offsets: series500 ? cars.map((v) => (v.style ? 0 : -0.24)) : undefined,
       path(car) {
         const { start, rows, pitch: step } = cars[car];
         const rear = car === cars.length - 1;
+        const tables = green >= 0 && cars[car].style === 3;
         return {
           car,
           count: rows,
-          title: car || kodama ? 'Inside' : 'Green Car',
+          title: tables || (!car && !series500) ? 'Green Car' : 'Inside',
+          hasMotion: tables,
           start:
             -(cars[car].offset ?? car * pitch) +
             (rear ? start + (rows - 0.5) * step - body : -start - 0.5 * step) +
-            0.38,
+            (tables ? 0.633 : 0.38),
           distance: -(rows - 1) * step,
-          eye: 2.563,
-          tilt: -0.17,
-          yaw: Math.PI,
+          turn: rear && junior ? 0.778 : 0,
+          recess: rear && !!junior,
+          eye: tables ? 2.858 : 2.563,
+          tilt: tables ? -0.812 : -0.17,
+          yaw: Math.PI - (tables ? 1.014 : 0),
         };
       },
     };
@@ -157,29 +223,6 @@ function interiorTour(cars, body, code) {
           eye: 2.578,
           tilt: -0.169,
           yaw: Math.PI,
-        };
-      },
-    };
-  }
-  if (suite >= 0) {
-    const anchors = cars[suite].seats;
-    const count = anchors.length / 12;
-    return {
-      title: 'GranClass',
-      icon: 'coach',
-      label: 'Move along the GranClass aisle',
-      count,
-      unit: 'Row',
-      side: 0.361,
-      motion: { id: 'recline', title: 'Recline', back: 'Sit up', icon: 'coach', duration: 0.935 },
-      path() {
-        return {
-          car: suite,
-          start: -suite * pitch + anchors[0] - 1.305,
-          distance: anchors[anchors.length - 4] - anchors[0],
-          eye: 2.736,
-          tilt: -0.341,
-          yaw: 0,
         };
       },
     };
@@ -349,7 +392,7 @@ export function displayTrack(canvas, core, index, entry, route) {
       if (series === 'E233' && s.name === 'Ribbon') s.rgb = 0x18723e;
       if (series === 'E233' && s.name === 'Paint') s.rgb = 0xf2771d;
       let m;
-      if (s.name.endsWith('Weave')) m = weave(s);
+      if (s.name.endsWith('Weave')) m = weave(s, series);
       else if (series === '800' && isSeatFinish(s.name)) m = seatFinish(s);
       else if (s.name === 'Hearth' || s.name === 'FireDoor') m = stock.hearth(s);
       else if (
@@ -407,6 +450,7 @@ export function displayTrack(canvas, core, index, entry, route) {
     const merge = fittingBatches(materials, (m) => trash.add(m));
     let tiltSeats;
     const turn = [];
+    const arms = [];
     const detail = chairRows(
       series,
       data.surfaces,
@@ -414,6 +458,7 @@ export function displayTrack(canvas, core, index, entry, route) {
       (m) => trash.add(m),
     );
     batches = coachBatches(train, (parts) => shape(merge(parts)), false);
+    const handles = [];
     const { cars: packed, update: updateDoors } = slidingDoors(cars, materials);
     for (const [i, car] of packed.entries()) {
       const shell = batches.piece(car.body, i);
@@ -422,6 +467,16 @@ export function displayTrack(canvas, core, index, entry, route) {
       if (rotate) turn.push(rotate);
       if (car.windows) shell.add(batches.piece(car.windows, i, shell));
       if (car.pantograph) shell.add(batches.piece(car.pantograph, i, shell));
+      if (car.links) {
+        const links = car.links.map((part, index) => {
+          const link = batches.piece(part, i, shell);
+          link.name = ['Lower arm', 'Upper arm', 'Contact head'][index];
+          link.matrixAutoUpdate = false;
+          shell.add(link);
+          return link;
+        });
+        arms.push({ links, car: i, raised: car.raised });
+      }
       train.add(shell);
       nodes.push(shell);
       if (car.trucks) shell.add(shape(car.trucks));
@@ -433,16 +488,22 @@ export function displayTrack(canvas, core, index, entry, route) {
         singleDoors: car.singleDoors,
         aftOnly: car.aftOnly,
         upperWindows: car.upperWindows,
+        rows: car.rows,
+        pitch: car.pitch,
+        start: car.start,
+        style: car.style,
       });
       stock.contact(shell, car.span ?? body);
       if (car.lamps) lamps.push(stock.headlamps(shell, car.lamps, i > 0));
-      for (const part of car.parts) {
+      for (const [j, part] of car.parts.entries()) {
         const piece = batches.piece(part, i, shell);
+        if (car.junior && j >= car.junior.first && j < car.junior.first + 2) handles.push(piece);
         shell.add(piece);
         nodes.push(piece);
       }
     }
     const blinds = tour?.motion?.id === 'shade' ? windowBlinds(cars, coaches, body, series, trash) : null;
+    const trays = tour?.motion?.id === 'table' ? armrestTables(cars, coaches) : null;
     const signs = [];
     if (cars[0].sign) commuterSigns(coaches, series, destination, signs, cars[0].sign);
     const updateSigns = carriageSigns(train, coaches, series, destination, signs, origin);
@@ -457,7 +518,7 @@ export function displayTrack(canvas, core, index, entry, route) {
     const cabAt = (x) => (rearCab && x <= body - length ? rearCab : cab);
     renderer.localClippingEnabled = !!hatch;
     const eyeRail = new T.Vector3();
-    let lastDistance, lastDoor, lastX, night, lastSpeed, lastRear, lastMotion;
+    let lastDistance, lastDoor, lastX, night, lastSpeed, lastRear, lastMotion, lastLift;
     function draw({
       x,
       z,
@@ -470,9 +531,12 @@ export function displayTrack(canvas, core, index, entry, route) {
       dark,
       span,
       wheels,
+      arm,
       inside,
       touring,
+      recess = 0,
       motion,
+      lift = 0,
       meter,
       speed,
     }) {
@@ -516,6 +580,7 @@ export function displayTrack(canvas, core, index, entry, route) {
       }
       const seatsMoved = lastMotion !== motion;
       lastMotion = motion;
+      if (trays && seatsMoved) trays(motion);
       if (blinds && seatsMoved) {
         blinds(motion);
         renderer.shadowMap.needsUpdate = true;
@@ -523,6 +588,20 @@ export function displayTrack(canvas, core, index, entry, route) {
       if (turn.length && seatsMoved) {
         const tables = core.turnSeats(motion);
         for (const update of turn) update(tables);
+        renderer.shadowMap.needsUpdate = true;
+      }
+      if (arms.length && lastLift !== lift) {
+        lastLift = lift;
+        const frames = core.roofPose(lift);
+        let offset = 0;
+        for (const { links } of arms) {
+          for (const link of links) {
+            link.matrix.fromArray(frames, offset);
+            link.matrixWorldNeedsUpdate = true;
+            offset += 16;
+          }
+        }
+        batches.update();
         renderer.shadowMap.needsUpdate = true;
       }
       if (
@@ -569,13 +648,22 @@ export function displayTrack(canvas, core, index, entry, route) {
       for (const pane of backPanes) pane.visible = !rear;
       if (touring) {
         hatch?.(false, 0);
-        const side = meter ? 1.013 : (tour.offsets?.[carAt(x)] ?? tour.side ?? 0);
+        const child = meter && tour.junior;
+        const side = child ? -child.y : meter ? 1.013 : (tour.offsets?.[carAt(x)] ?? tour.side ?? 0);
+        if (child) azimuth += Math.PI;
+        if (recess) {
+          x -= recess * 0.794;
+          z += recess * 0.2;
+          elevation -= recess * 0.344;
+        }
         camera.position.set(x, z, side);
         camera.lookAt(x + Math.cos(azimuth), z + Math.tan(elevation), side - Math.sin(azimuth));
-        const field = meter
-          ? T.MathUtils.clamp(0.53 / camera.aspect, 0.294, 1.285)
-          : T.MathUtils.clamp(1.021 / camera.aspect, 0.514, 0.938);
-        camera.fov = T.MathUtils.radToDeg(2 * Math.atan(field / zoom));
+        const field = child
+          ? T.MathUtils.clamp(0.809 / camera.aspect, 0.545 + compact * 0.154, 1.99)
+          : meter
+            ? T.MathUtils.clamp(0.53 / camera.aspect, 0.294, 1.285)
+            : T.MathUtils.clamp(1.021 / camera.aspect, 0.514, 0.938);
+        camera.fov = T.MathUtils.radToDeg(2 * Math.atan((field + recess * 0.219) / zoom));
       } else if (inside) {
         // Look from a fixed seat rather than orbiting through the shell.
         // A slight downward pitch keeps the controls above the dock.
@@ -600,7 +688,7 @@ export function displayTrack(canvas, core, index, entry, route) {
         hatch?.(wheels, across);
         // Leave the dock below the axles, even on short landscape phones.
         const fit =
-          Math.max(span / camera.aspect, wheels ? 4.48 : 6.32) * (1 + 0.201 * compact - 0.121 * tall);
+          Math.max(span / camera.aspect, wheels || arm ? 4.48 : 6.32) * (1 + 0.201 * compact - 0.121 * tall);
         camera.fov = T.MathUtils.radToDeg(2 * Math.atan(fit / (2 * zoom * radius)));
       }
       eyeRail.set(camera.position.x, -camera.position.z, camera.position.y);
@@ -613,6 +701,14 @@ export function displayTrack(canvas, core, index, entry, route) {
         : -0.185 * compact - 0.056 * tall;
       camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
       renderer.render(scene, camera);
+    }
+    // Position the two touch targets over the actual grips. Their pivots
+    // move independently, and the viewer can turn, zoom or resize.
+    const tip = new T.Vector3();
+    function gripAt(i) {
+      tip.set(-0.023, 0, 0.254).applyMatrix4(handles[i].matrixWorld).project(camera);
+      if (Math.abs(tip.z) > 1) return null;
+      return { x: (1 + tip.x) * 0.5 * canvas.clientWidth, y: (1 - tip.y) * 0.5 * canvas.clientHeight };
     }
     const head = (i) => cars[i].offset ?? i * (body + 0.55);
     const carAt = (x) => {
@@ -671,12 +767,14 @@ export function displayTrack(canvas, core, index, entry, route) {
       steam,
       inset,
       tour,
+      gripAt,
       cabAt,
       draw,
       discard,
       carAt,
       carCenter,
       roofAt,
+      arms,
       nearestDoor,
     };
   } catch (e) {

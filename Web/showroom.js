@@ -46,13 +46,26 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
   try {
     stage = displayTrack(canvas, core, models.indexOf(model), model, route);
     const { length, body, nose, steam, tour } = stage;
+    const { arms } = stage;
     const seats = tour?.motion;
+    const hands = [];
+    if (tour?.junior) {
+      canvas.insertAdjacentHTML(
+        'afterend',
+        '<div class="rr-grips">' +
+          action('power', 'Speed up', 'plus') +
+          action('brake', 'Slow down', 'minus') +
+          '</div>',
+      );
+      hands.push(command('power'), command('brake'));
+      for (const hand of hands) hand.hidden = true;
+    }
     if (tour) {
       const jump =
         tour.green >= 0
           ? action('level', 'Green Car', 'double', 'Green Car')
           : tour.meter
-            ? action('meter', 'Test dial', 'pilot', 'Test dial')
+            ? action('meter', 'Test dial', 'pilot')
             : seats
               ? action(seats.id, seats.title, seats.icon, seats.title)
               : '';
@@ -62,6 +75,16 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       );
     }
     let aisle;
+    let arm,
+      partner,
+      swapped = false,
+      lift = 0;
+    if (arms.length) {
+      frame.insertAdjacentHTML(
+        'beforeend',
+        `<div class="rr-tours rr-lift">${action('lift', 'Raise arm', 'up')}${action('partner', 'Other arm', 'return')}</div>`,
+      );
+    }
     const freight = model.freight;
     let selection,
       dark = false,
@@ -104,6 +127,8 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       door += Math.max(-step, Math.min(step, target - door));
       const shift = reduce.matches || !seats ? 1 : dt / seats.duration;
       motion += Math.max(-shift, Math.min(shift, Number(moved) - motion));
+      const change = reduce.matches ? 1 : dt / 1.28;
+      lift += Math.max(-change, Math.min(change, Number(swapped) - lift));
       const zoom = lens.scale(3, dt);
       const inside = selection === 'cab';
       stage.draw({
@@ -111,17 +136,42 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         zoom,
         distance: metres,
         motion,
+        lift,
         door,
         dark,
         wheels: selection === 'wheels',
+        arm: !!arm,
         inside,
         touring: selection === 'tour' || selection === 'meter',
+        recess: selection === 'tour' && aisle.recess ? aisle.curve : 0,
         meter: selection === 'meter',
         speed: inside || selection === 'meter' || (selection === 'tour' && tour.meter) ? speed : 0,
       });
-      if (spinning || door !== target || motion !== Number(moved) || zoom !== lens.target) invalidate();
+      if (hands.length && selection === 'meter') {
+        const w = canvas.clientWidth;
+        const bottom = frame.querySelector('.rr-stand').offsetTop;
+        hands.forEach((b, i) => {
+          const p = stage.gripAt(i);
+          b.hidden = !p || p.x < 24 || p.x > w - 24 || p.y < 24 || p.y > bottom - 24;
+          if (b.hidden) return;
+          b.style.transform = `translate3d(${p.x - 23}px,${p.y - 23}px,0)`;
+          b.disabled = i ? speed <= 0 : speed >= model.speed;
+        });
+      }
+      if (
+        spinning ||
+        door !== target ||
+        motion !== Number(moved) ||
+        lift !== Number(swapped) ||
+        zoom !== lens.target
+      )
+        invalidate();
     }
     function position(selection, downstairs) {
+      if (selection === 'meter' && tour.junior) {
+        const seat = tour.junior;
+        return [seat.x, seat.z, 0, -0.336, 0, 9];
+      }
       if (selection === 'meter') return [aisle.meter, 2.755, 0, -0.015, 0, 9];
       if (selection === 'tour') {
         aisle = tour.path(stage.carAt(view.x), downstairs);
@@ -137,6 +187,8 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       }
       if (selection === 'roof') {
         const { center, reverse } = stage.roofAt(view.x);
+        if (arms.some((item) => item.car === stage.carAt(center)))
+          return [center, 4.11, reverse ? -2.24 : -0.902, 0.601, 9.85, 8.731];
         return [center, 3.68, reverse ? -2.24 : -0.902, 0.605, 12.65, 14.74];
       }
       if (selection === 'door') {
@@ -164,7 +216,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       selection = id;
       spinning = id === 'wheels' && (!repeat || !spinning);
       open = id === 'door' && (!repeat || !open);
-      if (id === 'wheels' || id === 'cab' || id === 'tour') door = 0;
+      if (id === 'wheels' || id === 'cab' || id === 'tour' || id === 'meter') door = 0;
       if (!repeat || !['wheels', 'door'].includes(id)) {
         [view.x, view.z, view.azimuth, view.elevation, view.radius, view.span] = position(id, downstairs);
         lens.reset();
@@ -176,9 +228,21 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         b.setAttribute('aria-pressed', key === 'wheels' ? spinning : key === 'door' ? open : key === id);
       }
       const meter = id === 'meter';
+      if (!meter) for (const b of hands) b.hidden = true;
       const inside = id === 'cab' || meter;
       const touring = id === 'tour';
       frame.classList.toggle('in-tour', touring || meter);
+      if (arms.length) {
+        arm = id === 'roof' && arms.find((item) => item.car === stage.carAt(view.x));
+        frame.classList.toggle('has-arm', !!arm);
+        if (arm) {
+          partner = arms.find((other) => other !== arm);
+          const target = 'Car ' + (partner.car + 1);
+          command('partner').innerHTML = icon('return') + target;
+          command('partner').setAttribute('aria-label', 'See ' + target);
+          updateLift();
+        }
+      }
       cursor.parentElement.style.setProperty(
         '--cars',
         touring ? (aisle.count ?? tour.count) : model.rideCars,
@@ -189,14 +253,18 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         b.setAttribute('aria-label', touring || meter ? 'Outside' : tour.title);
         if (seats) {
           const jump = command(seats.id);
-          jump.hidden = !touring;
-          jump.setAttribute('aria-pressed', moved);
+          jump.hidden = !touring && !seats.shortcut;
+          if (seats.shortcut && (!touring || !aisle.hasMotion)) {
+            jump.removeAttribute('aria-pressed');
+            jump.innerHTML = icon('coach') + seats.shortcut;
+            jump.setAttribute('aria-label', seats.shortcut);
+          } else updateMotion();
         }
         if (tour.meter) {
           const jump = command('meter');
-          const title = meter ? 'Counter' : 'Test dial';
-          jump.hidden = !touring && !meter;
-          jump.innerHTML = icon(meter ? 'dining' : 'pilot') + title;
+          const title = tour.junior ? (meter ? 'Seats' : 'Kids’ cab') : meter ? 'Counter' : 'Test dial';
+          jump.hidden = !tour.junior && !touring && !meter;
+          jump.innerHTML = icon(meter ? (tour.junior ? 'coach' : 'dining') : 'pilot') + title;
           jump.setAttribute('aria-label', title);
         }
         if (tour.green >= 0) {
@@ -228,7 +296,9 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       } else if (inside) {
         const seat = view.x <= body - length ? 'Rear cab' : 'Cab';
         frame.querySelector('.rr-caption span').textContent = meter
-          ? tour.title + ' · Car ' + (aisle.car + 1)
+          ? tour.junior
+            ? 'Kids’ cab · Car ' + model.rideCars
+            : tour.title + ' · Car ' + (aisle.car + 1)
           : seat + ' · ' + model.speed + ' km/h';
         updateSpeed();
       } else updateCar();
@@ -253,13 +323,13 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
     function updateTour() {
       const t = cursor.valueAsNumber / 1000;
       view.x = aisle.start + t * aisle.distance;
-      // Turn gently toward the gauge at the last stool. Keep any
+      // Turn gently toward the buffet gauge or the small desk. Keep any
       // additional angle the player chose by dragging the picture.
       if (aisle.turn) {
-        const a = Math.max(0, 4 * t - 3);
-        const turn = a * a * (3 - 2 * a) * aisle.turn;
-        view.azimuth += turn - (aisle.turned ?? 0);
-        aisle.turned = turn;
+        const a = Math.max(0, 1 - (aisle.recess ? 8 : 4) * (1 - t));
+        const curve = a * a * (3 - 2 * a);
+        view.azimuth += (curve - (aisle.curve ?? 0)) * aisle.turn;
+        aisle.curve = curve;
       }
       const count = aisle.count ?? tour.count;
       const row = Math.min(count - 1, Math.floor(count * t));
@@ -288,19 +358,43 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       updateCar();
       invalidate();
     };
+    function updateLift() {
+      const up = arm.raised !== swapped;
+      const name = up ? 'Lower arm' : 'Raise arm';
+      const b = command('lift');
+      b.innerHTML = icon(up ? 'down' : 'up') + name;
+      b.setAttribute('aria-label', name);
+    }
+    function updateMotion() {
+      const button = command(seats.id);
+      button.setAttribute('aria-pressed', moved);
+      const title = moved ? seats.back : seats.title;
+      button.innerHTML = icon(seats.icon) + title;
+      button.setAttribute('aria-label', title);
+    }
     function actionFor(id) {
-      if (id === 'light') {
+      if (id === 'power' || id === 'brake') {
+        cursor.value = speed + (id === 'power' ? 25 : -25);
+        updateSpeed();
+      } else if (id === 'light') {
         dark = !dark;
         frame.classList.toggle('is-dark', dark);
         command('light').setAttribute('aria-pressed', dark);
         command('light').innerHTML = icon(dark ? 'sun' : 'moon');
+      } else if (id === 'lift' && arm) {
+        swapped = !swapped;
+        updateLift();
+      } else if (id === 'partner' && arm) {
+        view.x = stage.carCenter(partner.car);
+        preset('roof');
       } else if (id === seats?.id) {
-        moved = !moved;
-        const button = command(id);
-        button.setAttribute('aria-pressed', moved);
-        const title = moved ? seats.back : seats.title;
-        button.innerHTML = icon(seats.icon) + title;
-        button.setAttribute('aria-label', title);
+        if (seats.shortcut && (selection !== 'tour' || !aisle.hasMotion)) {
+          if (!tour.path(stage.carAt(view.x)).hasMotion) view.x = stage.carCenter(seats.target);
+          preset('tour');
+        } else {
+          moved = !moved;
+          updateMotion();
+        }
       } else if (id === 'meter' && selection === 'meter') {
         preset('tour');
         cursor.value = 1000;

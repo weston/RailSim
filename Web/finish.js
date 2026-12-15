@@ -320,7 +320,7 @@ export function rollingStock(renderer, scene) {
     const grand = code === '100';
     const city = code === 'E235' || code === 'E233';
     const m = base.clone();
-    const offset = code === 'N700S' ? 0.255 : 0;
+    const offset = code === 'N700S' || code === 'E5' ? 0.255 : 0;
     if (kyushu) {
       m.color.setHex(0xc7b48f);
       m.roughness = 0.637;
@@ -415,6 +415,9 @@ export function rollingStock(renderer, scene) {
           }
         `
             : `
+          // Headrest covers use the same linen, in the seat's local
+          // frame. Keep the ceiling's warm light off their fabric.
+          if (vLocal.z > 1.1) {
           float height=smoothstep(1.41,3.38,vLocal.z);
           float shelf=smoothstep(1.02,1.16,abs(vLocal.y));
           float n=abs(abs(vLocal.y)-.66);
@@ -425,6 +428,7 @@ export function rollingStock(renderer, scene) {
              vec3(1.,.77,.53)*shade*(.15+.26*height+light*2.7);
           outgoingLight+=.16*smoothstep(3.13,3.16,vLocal.z)*shelf;
           ${city ? 'outgoingLight*=vec3(.812,.938,1.22);' : ''}
+          }
           ${
             grand
               ? `

@@ -88,6 +88,26 @@ export function checkRides(models) {
   check();
   assert.equal(game.s.cash, 0);
   const test = new Rides(models, origin);
+  // Before W9 was a separate model, the eight-car 500 had a 300 km/h
+  // limit. Keep both directions of a paid ride, even if one is parked.
+  const old500 = new Rides(models, origin);
+  old500.line.rides = 8;
+  old500.s.cash = 800;
+  assert.ok(old500.buyTrain('500'));
+  assert.equal(old500.s.cash, 100);
+  const ticket500 = old500.start();
+  Object.assign(ticket500, { position: 1392, speed: 300 });
+  old500.line.back = { ...ticket500, position: 503, speed: 297 };
+  const updated = new Rides(models, origin);
+  assert.ok(updated.read(old500.save()));
+  assert.equal(updated.model.code, '500');
+  assert.equal(updated.s.cash, 100);
+  assert.equal(updated.count, 8);
+  assert.deepEqual(updated.line.trip, { ...ticket500, speed: 285 });
+  assert.deepEqual(updated.line.back, { ...old500.line.back, speed: 285 });
+  assert.ok(!updated.s.trains.includes('500W'));
+  ticket500.speed = 309;
+  assert.equal(updated.read(old500.save()), null);
   assert.ok(!test.unlimited);
   test.unlimited = true;
   assert.ok(test.shops && test.build(0) && test.buyTrain('N700S'));

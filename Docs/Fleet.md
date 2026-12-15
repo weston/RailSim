@@ -2,7 +2,7 @@
 
 | [E5 Hayabusa](../Art/Fleet/E5.jpg) | [C62](../Art/Fleet/C62.jpg) | [JR E235](../Art/Fleet/E235.jpg) |
 |---|---|---|
-| ![E5 among the orchards](../Art/Fleet/E5.jpg) | ![C62 at speed](../Art/Fleet/C62.jpg) | ![E235 in Tokyo](../Art/Fleet/E235.jpg) |
+| ![E5 among the autumn trees](../Art/Fleet/E5.jpg) | ![C62 at speed](../Art/Fleet/C62.jpg) | ![E235 in Tokyo](../Art/Fleet/E235.jpg) |
 | [Nankai Rapi:t](../Art/Fleet/Rapit.jpg) | [Twilight Express Mizukaze](../Art/Fleet/87.jpg) | [DD51](../Art/Fleet/DD51.jpg) |
 | ![Rapi:t portholes](../Art/Fleet/Rapit.jpg) | ![Mizukaze observation deck](../Art/Fleet/87.jpg) | ![DD51 hauling containers](../Art/Fleet/DD51.jpg) |
 
@@ -41,7 +41,53 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 |---|---|
 | ![Open E1 Max entrance with a staircase and a green service cabinet](Captures/Fleet/E1-door.jpg) | ![D51 running gear in Wheels view](Captures/Fleet/D51-wheels.jpg) |
 
+### Three cabins on one Hayabusa
+
+Open **E5 Hayabusa → 3D → Inside**. Look for three seats on one side and two on the other. Slide down the aisle to read the destination. Tap **Outside**, slide to car 9 and tap **Inside** again. This time there are two wider seats on each side.
+
+| Car 1 · Ordinary | Car 9 · Green Car | Car 10 · GranClass |
+|---|---|---|
+| ![Grey seats with white head covers](Captures/Fleet/E5-standard.jpg) | ![Winged tan seats beside a central aisle](Captures/Fleet/E5-green.jpg) | ![Recliners on a red carpet](Captures/Fleet/E5-granclass.jpg) |
+
+Tap **GranClass → Recline**. Watch the cushion slide forward and the leg rest rise. Tap **Sit up** for the return trip. To find the luggage racks, try the front row of car 2.
+
+This 253 m model follows U38 with 723 seats, including 55 in the Green Car and 18 in GranClass. The game shortens some row spacing to keep its moving doors and aisles clear.
+
+### Catch the wire
+
+Choose **E5 Hayabusa → 3D → Roof**. The red arm on car 3 starts folded. Tap **Raise arm** and watch the black strips on top stay level as the elbow opens. Tap **Car 7** to jump to the other arm. Try raising that one, then check car 3 again.
+
+| Car 3 · Folded | Car 3 · Raised |
+|---|---|
+| ![Folded red arm behind the silver sound barriers](Captures/Fleet/E5-folded.jpg) | ![Raised arm and level contact strips](Captures/Fleet/E5-raised.jpg) |
+
+The arm is a **pantograph**. It collects electricity from the wire above the train. The E5 has two, and [normally uses one at a time](https://www.jreast.co.jp/company/innovation/r-and-d/tech/no75/pdf/tech-75-04.pdf#page=3). The model runs with the rear one up. The buttons are for trying it in the shop. They leave your ride alone.
+
+### Two generations of the 500 Series
+
+The [original W9](https://raillab.jp/carset/4732) and [shortened V9](https://2nd-train.net/formations/series/4/500%E7%B3%BB/) share the same curved windscreen and silver nose. Look for **W9** or **V9** near the top of the glass. The shop has a separate card for each train. If you already own a 500, it stays in your collection as the Kodama.
+
+| In the game | [Nozomi · W9](../Art/Fleet/500W.jpg) | [Kodama · V9](../Art/Fleet/500.jpg) |
+|---|---|---|
+| Cars | 16 | 8 |
+| Seats | 1,324 | 557 |
+| Top speed | 300 km/h | 285 km/h |
+| Roof collectors | T-shaped on cars 5 and 13 | Single-arm on cars 2 and 7 |
+| Car 8 | Green Car | Kids’ cab |
+
+| Nozomi · **Roof** | Nozomi · **Green Car → Open tables** |
+|---|---|
+| ![T-shaped collector and the opening in the roof fairing](Captures/Fleet/500W-roof.jpg) | ![The two leaves meet over each Green Car seat](Captures/Fleet/500W-tables.jpg) |
+
+Tap **Green Car** on the Nozomi to go straight to car 8. Tap **Open tables** and watch the tray lift out of the armrest and unfold. Move along the aisle to see the footrests. Cars 9 and 10 have the same fittings. Car 10 later became car 6 in the Kodama.
+
 ### Kodama car by car
+
+| Car 8 · From the aisle | At the controls |
+|---|---|
+| ![Small purple bench opposite a child-sized replica desk](Captures/Fleet/500-bench.jpg) | ![A miniature speed display, brake and power handles](Captures/Fleet/500-play.jpg) |
+
+In the **500 Series Kodama** viewer, tap **Kids’ cab**. Try **+** on the right handle or **−** on the left to change the speed in steps of 25 km/h. The slider lets you choose any speed in between. Watch the three digits and the rising row of lights. Tap **Seats** to see the driving corner from the aisle. The controls work in the display model and leave your saved ride alone.
 
 | Car 1 · Five abreast | Car 4 · Reserved | Car 6 · Former Green Car |
 |---|---|---|
@@ -225,7 +271,7 @@ The train shop and collection show how many cars each Shinkansen has. Short and 
 
 | Cars | Models in the default game |
 | ---: | --- |
-| 16 | [N700S](https://jr-central.co.jp/news/release/_pdf/000036551.pdf), 100, [300](https://www.westjr.co.jp/press/article/2011/10/page_921.html), 700 |
+| 16 | [N700S](https://jr-central.co.jp/news/release/_pdf/000036551.pdf), 100, [300](https://www.westjr.co.jp/press/article/2011/10/page_921.html), [500 Nozomi](#two-generations-of-the-500-series), 700 |
 | 12 | [E7](https://www.jreast.co.jp/train/shinkan/e7.html), 0, [E1 Max](https://sonicrailgarden.sakura.ne.jp/seat_e1.html) |
 | 10 | [E5](https://www.jreast.co.jp/train/shinkan/e5.html), E2, 200, [E956 ALFA-X](#two-ends-of-the-alfa-x) |
 | 8 | [500 Kodama](https://www.jr-odekake.net/railroad/train/500/), E4 Max |
@@ -256,7 +302,7 @@ These are original interpretations adapted to one fictional line. The names belo
 
 | Save ID | Model and render | Look for | Photo or operator reference |
 | ---: | --- | --- | --- |
-| 0 | [E5 Hayabusa](../Art/Fleet/E5.jpg) | Jade shoulders and pink belt, long tapered nose | [E5 at Tokyo](https://commons.wikimedia.org/wiki/File:Shinkansen_E5_at_Tokyo_Station_2025-03-13.jpg) |
+| 0 | [E5 Hayabusa](../Art/Fleet/E5.jpg) | U38 · low canopy, four lamps over the glass, a tapered pink stripe and a 15 m nose | [U38 references](../Art/SOURCES.md#e5-hayabusa) |
 | 1 | [E6 Komachi](../Art/Fleet/E6.jpg) | Z8, swept crimson hood, tall headlight clusters and [gold seats](#inside-the-mini-shinkansen) | [JR East E6](https://www.jreast.co.jp/train/shinkan/e6.html) |
 | 2 | [E7 Kagayaki](../Art/Fleet/E7.jpg) | Copper ribbons, paired wipers, diamond lamp clusters and [reclining GranClass seats](#a-seat-in-granclass) | [JR East E7](https://www.jreast.co.jp/train/shinkan/e7.html) |
 | 3 | [N700S Nozomi](../Art/Fleet/N700S.jpg) | Wide bill, sculpted shoulders and twin navy lines | [N700S photo](https://commons.wikimedia.org/wiki/File:JR_Series-N700S-J30_Nozomi-4.jpg) |
@@ -272,7 +318,7 @@ These are original interpretations adapted to one fictional line. The names belo
 
 ### Expanded roster
 
-The six tabs now hold 51 trains, including the existing KiHa 40 in City & local. Numbers in the first column are stable save IDs. Click a name for a rendered preview.
+The six tabs now hold 52 trains, including the existing KiHa 40 in City & local. Numbers in the first column are stable save IDs. Click a name for a rendered preview.
 
 | ID | Shinkansen | Detail |
 | ---: | --- | --- |
@@ -286,6 +332,7 @@ The six tabs now hold 51 trains, including the existing KiHa 40 in City & local.
 | 48 | [300 Series Nozomi](../Art/Fleet/300.jpg) | Long white wedge, twin navy stripes, horizontal lamp band and paired wipers |
 | 49 | [E1 Max](../Art/Fleet/E1.jpg) | Original silver and turquoise finish, raised blue-grey cab and two levels in every car |
 | 50 | [E956 ALFA-X](../Art/Fleet/E956.jpg) | Different noses at each end, silver sides and a turquoise flash under the windscreen |
+| 51 | [500 Series Nozomi](../Art/Fleet/500W.jpg) | W9 · 16 cars, wing-shaped collectors, three Green Cars and [folding tables](#two-generations-of-the-500-series) | [W9 references](../Art/SOURCES.md#500-series-nozomi) |
 
 Try the **300 Series** and the **E1 Max** on the same route. Compare the [300's low wedge](https://kanorail.com/TEC/300kei.htm) at 270 km/h with the [earlier of the two E1 paint schemes](https://www.uraken.net/rail/alltrain/uratetsu-e1.html) at 240 km/h. In **3D**, choose **Door** on either Max. You can see the twin stairways even behind the cab. The game uses a common four-across layout for both decks. The [real E1](https://sonicrailgarden.sakura.ne.jp/seat_e1.html) included several different seating arrangements.
 

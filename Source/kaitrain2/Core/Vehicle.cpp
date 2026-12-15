@@ -7,6 +7,7 @@
 #include "NumberPlate.h"
 #include "Roof.h"
 #include "GranClass.h"
+#include "Hayabusa.h"
 #include "Tsubame.h"
 #include <algorithm>
 namespace rail {
@@ -63,7 +64,7 @@ Livery scheme(Series id){
         case Series::E7:return {Paint,Body,Body,Stripe,Body};
         case Series::N700S:case Series::Doctor:return {Paint,Paint,Paint,Stripe,Paint};
         case Series::Zero:return {Body,Paint,Body,Body,Paint};
-        case Series::Jet500:return {Body,Paint,Body,Stripe,Body};
+        case Series::Nozomi500: case Series::Jet500:return {Body,Paint,Body,Stripe,Body};
         case Series::MaxE4:return {Body,Body,Paint,Stripe,Paint};
         case Series::E235:return {Alloy,Body,Body,Body,Body};
         case Series::E233:return {Alloy,Body,Body,Paint,Body};
@@ -484,12 +485,19 @@ void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,Openi
             // the odd last row and the Green Car in J70.
             for(int i=0;i<layout->rows;){
                 const bool early=firstHikari(spec);
-                int rows=kagayakiSet(spec) || spec.kodama() || layout->mini || layout->swivel ||
+                int rows=kagayakiSet(spec) || spec.hayabusa() || spec.set500() || layout->mini || layout->swivel ||
                          (layout->green && !early)?1:std::min(2,layout->rows-i);
                 double pitch=rows*layout->pitch;
                 double width=pitch-(rows==2?.376:layout->green?.48:.391);
                 const bool v9=grandHikariSet(spec);
-                if(spec.kodama()){
+                if(spec.hayabusa()){
+                    const double mid=-front-pitch*.5;
+                    const double w=layout->suite?.588:.566;
+                    window(m,mid,y,w,2.64,.507,pitch,Paint,.57,.37);
+                    window(m,mid,y-.059*sign,w,2.64,.507,pitch,Linen,.57,.37,true);
+                    m.box(Linen,{mid,y-.059*sign,3.265},{pitch,.009,.111});
+                    m.box(Plaster,{mid,y-.096*sign,2.348},{pitch,.089,.042});
+                }else if(spec.set500()){
                     const double mid=-front-pitch*.5;
                     const double w=std::min(.641,pitch-.174);
                     window(m,mid,y,w,2.64,.635,pitch,Paint,.57,.243);
@@ -560,7 +568,7 @@ void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,Openi
             if(id==Series::E956)size=.587;
             const bool sliding=id==Series::KiHa40 || id==Series::JNR103 || id==Series::JNR201 || id==Series::JR205;
             double opening=std::min(size,span/n-.186);
-            window(m,cx,y,opening,2.64,id==Series::Skyliner?.722:spec.conventional()?.957:id==Series::Jet500?.624:.752,span/n,l.windows,.57,
+            window(m,cx,y,opening,2.64,id==Series::Skyliner?.722:spec.conventional()?.957:spec.bodySeries()==Series::Jet500?.624:.752,span/n,l.windows,.57,
                    id==Series::Rapit?1.:id==Series::Skyliner?.102:sliding?.156:spec.commuter()?.254:.39);
             if(sliding){
                 m.box(Silver,{cx,y+sign*.014,2.607},{opening+.061,.031,.029});
@@ -588,18 +596,19 @@ void seat(Model& m,double x,double y,Surface covering=Fabric) {
 // A dark equipment wall behind the driving seat shields the glass from
 // saloon light. Keep the central passage open through both cab cars. The
 // Max sets have their own taller end wall at the split-level landing.
-void cabBulkhead(Model& m,const Spec& spec){
-    const double x=-spec.nose()-cabPartition;
+void cabBulkhead(Model& m,const Spec& spec,bool rear){
+    const double depth=cabLining(spec,rear);
+    const double x=-spec.nose()-depth;
     const Surface finish=linearSpeedometer(spec)?CabGreen:Console;
     // Carry the floor forward from the cylindrical body under the chair
     // and footrest. Stop the bright saloon ceiling at the partition.
     const double under=1.11+spec.deskAdvance();
     m.box(Carpet,{-spec.nose()+under*.5,0,1.22},{under,2.71,.10});
-    const double lining=x+cabPartition*.5;
-    m.box(finish,{lining,0,3.413},{cabPartition,3.145,.031});
+    const double lining=x+depth*.5;
+    m.box(finish,{lining,0,3.413},{depth,3.145,.031});
     for(int k:{-1,1}){
         const double y=k*1.035;
-        m.box(finish,{lining,k*1.553,2.345},{cabPartition,.022,2.148});
+        m.box(finish,{lining,k*1.553,2.345},{depth,.022,2.148});
         m.box(finish,{x,y,2.345},{.066,1.112,2.15});
         m.box(Linen,{x-.039,y,2.345},{.012,1.111,2.15});
         m.box(Iron,{x,k*.479,2.218},{.081,.044,1.893});
@@ -661,16 +670,17 @@ void cityBulkhead(Model& m,const Spec& s){
     m.box(Silver,{x-.245,1.044,1.899},{.029,.042,.146});
     for(int i=0;i<4;i++)m.box(Iron,{x-.24,.817,1.438+i*.023},{.01,.154,.011});
 }
-void cockpit(Model& m,const Spec& spec) {
-    if(!spec.conventional() && !spec.maxSeries())cabBulkhead(m,spec);
+void cockpit(Model& m,const Spec& spec,bool rear=false,bool animateJunior=false) {
+    if(rear && spec.kodama())juniorCab(m,spec,animateJunior);
+    else if(!spec.conventional() && !spec.maxSeries())cabBulkhead(m,spec,rear);
     if(linearSpeedometer(spec)){
         classicDesk(m,spec);
         seat(m,-spec.nose()+.29,.22);
         return;
     }
     if(!spec.conventional()){
-        bulletDesk(m,spec);
-        const double x=-spec.nose()+spec.deskAdvance()+.073;
+        bulletDesk(m,spec,rear);
+        const double x=-spec.nose()+spec.deskAdvance(rear)+.073;
         if(spec.cabRise()>0.){
             Model chair;
             seat(chair,x,meterOffset(spec));
@@ -947,8 +957,8 @@ void saloonWall(Model* shell,const Spec& s,int car,int k,Seating* seats,bool dra
     sidePanel(m,s,layout.start,layout.back(),k,Opening::Passenger,&layout);
     sidePanel(m,s,layout.back(),end,k,Opening::Filler);
     if(!foreOnly(s,car))sidePanel(m,s,aft+rearDoorWidth,s.length(car),k,Opening::Filler);
-    if(s.kodama()){
-        if(k>0)kodamaSaloon(m,s,layout,car,seats,drawSeats);
+    if(s.set500()){
+        if(k>0)saloon500(m,s,layout,car,seats,drawSeats);
         return;
     }
     if(layout.mini){
@@ -960,7 +970,11 @@ void saloonWall(Model* shell,const Spec& s,int car,int k,Seating* seats,bool dra
         return;
     }
     if(layout.suite){
-        if(k>0)granSaloon(m,layout,seats,drawSeats);
+        if(k>0)granSaloon(m,layout,seats,drawSeats,s.hayabusa());
+        return;
+    }
+    if(s.hayabusa()){
+        if(k>0)hayabusaSaloon(m,layout,car,seats,drawSeats);
         return;
     }
     luggageRack(m,k,-(layout.start+layout.back())*.5,layout.back()-layout.start-.094,true);
@@ -1205,8 +1219,9 @@ void cabHatch(Model& m,const Spec& s,int k){
         m.triangle(Seal,{x,y+k*.01,2.677},corner(j,0,.01),corner(j+1,0,.01));
     }
     m.box(Seal,{x+.247,y+.007*k,2.074},{.079,.017,.147});
-    if(s.series==Series::E7)
-        numberPlate(m,{x,y+k*.019,2.473},{0,double(k),0},{-double(k),0,0},"F1",.063,Linen,Seal,false);
+    if(s.series==Series::E7 || s.series==Series::E5)
+        numberPlate(m,{x,y+k*.019,2.473},{0,double(k),0},{-double(k),0,0},
+                    s.series==Series::E7?"F1":"U38",.063,Linen,Seal,false);
     m.box(Silver,{x+.256,y+.018*k,2.074},{.034,.021,.119});
     m.box(Iron,{x,y,1.269},{.68,.028,.029});
     m.box(Silver,{x,y+.017*k,1.272},{.659,.015,.015});
@@ -1219,11 +1234,21 @@ void cabHatch(Model& m,const Spec& s,int k){
 void bodyProfile(Model& m,const Spec& s,double L,double h,bool split,double length){
     auto f=scheme(s.series);
     double span=length-L;
+    const bool lowCab=L && s.series==Series::E5;
+    const double ramp=std::min(3.,span);
+    auto rise=[&](double t){return V{-ramp*t,0,-.13*(1.-t)*(1.-t)};};
     auto edge=[&](int j,bool top){return coachEdge(s,-L,h,split,top,j);};
     for(bool top:{false,true})for(int i=0;i<48;++i){
         V a=edge(i,top),b=edge(i+1,top),d{-span,0,0};
         if(!top)std::swap(a,b);
-        if(split && L && !top){
+        if(top && lowCab){
+            // The spine of the 15 m nose ends above the passenger door.
+            for(int j=0;j<6;++j){
+                V from=rise(j/6.),to=rise((j+1)/6.);
+                m.quad(f.roof,a+from,a+to,b+to,b+from);
+            }
+            m.quad(f.roof,a+rise(1.),a+d,b+d,b+rise(1.));
+        }else if(split && L && !top){
             // Blend the low nose undertray into the shorter skirt below
             // the lower windows before the first passenger door.
             auto fair=[&](V p){
@@ -1238,7 +1263,16 @@ void bodyProfile(Model& m,const Spec& s,double L,double h,bool split,double leng
     if(!split){
         for(int k:{-1,1}) {
             double gap=h-.36-3.32;
-            if(s.series==Series::Sunrise){
+            if(lowCab){
+                V a{-L,k*1.65,3.32},b=a+V{0,0,gap};
+                for(int j=0;j<6;++j){
+                    V from=rise(j/6.),to=rise((j+1)/6.);
+                    V start{from.x,0,0},end{to.x,0,0};
+                    if(!j)m.triangle(f.roof,a,a+end,b+to);
+                    else m.quad(f.roof,a+start,a+end,b+to,b+from);
+                }
+                m.box(f.roof,{-L-(span+ramp)*.5,k*1.623,3.32+gap*.5},{span-ramp,.054,gap});
+            }else if(s.series==Series::Sunrise){
                 auto top=[&](double a,double b,Surface mat){
                     m.box(mat,{-(a+b)*.5,k*1.623,3.32+gap*.5},{b-a,.054,gap});
                 };
@@ -1387,7 +1421,7 @@ Model saloonPanels(const Spec& spec,int car,Seating* seats){
     return m;
 }
 Model buildCar(Spec spec,Car role,CarBuild options){
-    const auto [animatedWiper,seats,separateChairs,trucks,collector,oneWay,doors,movingHandle,arm,carIndex,separatePanels]=options;
+    const auto [animatedWiper,seats,separateChairs,trucks,collector,oneWay,doors,movingHandle,arm,carIndex,separatePanels,animateJunior]=options;
     if(arm)arm->meshes.clear();
     if(seats)seats->clear();
     if(doors){
@@ -1452,7 +1486,7 @@ Model buildCar(Spec spec,Car role,CarBuild options){
             deckFloors(m,spec,h,L);
         }else m.box(Carpet,{x,0,1.219},{span,3.25,.102});
         const bool divider=driving && !spec.conventional() && !split;
-        const double cabin=divider?cabPartition+.039:0.;
+        const double cabin=divider?cabLining(spec,role==Car::Tail)+.039:0.;
         const double ceilingX=x-cabin*.5,litSpan=span-cabin;
         m.box(Linen,{ceilingX,0,h-.38},{litSpan,2.78,.059});
         for(int k:{-1,1}){
@@ -1638,7 +1672,7 @@ Model buildCar(Spec spec,Car role,CarBuild options){
             m.box(Light,{ceilingX,k*.65,h-.42},{litSpan,.076,.023});
         }
         saloonGlass(m,spec,cabPanes,split);
-        if(driving)cockpit(m,spec);
+        if(driving)cockpit(m,spec,role==Car::Tail,animateJunior);
         roofEquipment(m,spec,role,h,collector,arm,carIndex);
         if(citySet(spec)){
             // Long central air return, end-to-end diffusers and bright
@@ -1675,8 +1709,11 @@ Model buildCar(Spec spec,Car role,CarBuild options){
     }
     sizeBody(m,spec);
     if(arm)sizeBody(*arm,spec);
-    if(driving && !movingHandle)for(int j=0;j<controllerCount(spec,role);j++)
-        m.mount(masterHandle(spec,j),handleFrame(spec,Motion{},false,j));
+    if(driving && !movingHandle)for(int j=0;j<controllerCount(spec,role);j++){
+        auto handle=handleFrame(spec,Motion{},false,j);
+        if(role==Car::Tail)handle.origin.x+=spec.deskAdvance(true)-spec.deskAdvance();
+        m.mount(masterHandle(spec,j),handle);
+    }
     if(!spec.conventional())openWheelWells(m,spec,driving);
     if(role==Car::Coach && hasTestPanels(spec) && !separatePanels)
         m.mount(trialPanels(spec,trialPanel(spec,carIndex)),{});

@@ -16,7 +16,7 @@ enum Surface {
     CabTurquoise, CabGreen, CabSlate, CabBlue, CabMist, Copper, Bronze, BoilerBlack, Hearth, FireDoor,
     MossFabric, VioletFabric, RedFabric, CherryWood, PersimmonWood, CamphorWood, Safflower,
     CharcoalWeave, PlumWeave, GoldWeave, RiverWeave, SafflowerWeave, CocoaWeave,
-    LilacWeave, IndigoWeave, IvoryWeave, Count
+    LilacWeave, IndigoWeave, IvoryWeave, SandWeave, Count
 };
 struct PBR { const char* name; unsigned rgb; float metal,rough,alpha=1,glow=0; const char* map=""; };
 PBR material(Surface id,const Spec& spec);
@@ -132,6 +132,7 @@ struct CarBuild {
     Model* pantograph=nullptr;
     int carIndex=1;
     bool separatePanels=false;
+    bool animateJunior=false;
 };
 // The two coach variants share their seats and running gear. Equipment
 // above freight cabs is part of those locomotives and uses its own mounts.
@@ -141,8 +142,16 @@ Model coachArm(const Spec&,int car);
 Model miniDoor(const Spec&,int car);
 Model platformStep();
 V stepPosition(const Spec&,int car,double open);
-Model kodamaChair(int style);
-void kodamaSaloon(Model&,const Spec&,const RowPlan&,int car,Seating*,bool draw);
+Model chair500(int style);
+void saloon500(Model&,const Spec&,const RowPlan&,int car,Seating*,bool draw);
+// The replica in car 8 is a separate toy. Its two handles and three
+// readouts are at rest unless a child is trying it in the shop.
+inline constexpr int juniorParts=6;
+inline bool juniorCar(const Spec& s,int i){return s.kodama() && i==7;}
+void juniorCab(Model&,const Spec&,bool animate);
+Model juniorPart(int index);
+Frame juniorPose(const Spec&,int index,double kmh);
+V juniorEye(const Spec&);
 Model buildCar(Spec,Car,CarBuild options={});
 Model buildDoor(Spec spec);
 void buildNose(Model& m, const Spec& spec, bool rear,bool animatedWiper=false);
@@ -157,7 +166,7 @@ Model buildCrossing(const Corridor& line,int sector);
 void rigging(Model&,const Corridor& line,int segment);
 void classicDesk(Model& m,const Spec& spec);
 void vintageDesk(Model& m,const Spec& spec);
-void bulletDesk(Model&,const Spec&);
+void bulletDesk(Model&,const Spec&,bool rear=false);
 void roundSpeedometer(Model&,const Spec&,V center);
 Model buildPointer(const Spec& s);
 // Driver's instrument atlas, specified in pixels on the 1024 x 512 sheet.
@@ -182,7 +191,7 @@ inline double meterOffset(const Spec& s){
 }
 inline V speedDial(Spec s,bool rear=false){
     if(s.steam() && !rear)return {-s.nose()-.212,1.041,2.659};
-    return {-(rear?s.rearNose():s.nose())+s.deskAdvance()+.937,
+    return {-(rear?s.rearNose():s.nose())+s.deskAdvance(rear)+.937,
             meterOffset(s)*s.halfWidth()/1.65,2.736+deskRise(s)};
 }
 // The physical dial stays with the vehicle even when a line limits speed.

@@ -86,7 +86,7 @@ PBR material(Surface id,const Spec& spec) {
         {"GoldWeave",0xbb8527,.01,.83},{"RiverWeave",0x316761,.01,.781},
         {"SafflowerWeave",0xf76b21,.01,.83},{"CocoaWeave",0x715649,.013,.832},
         {"LilacWeave",0x756381,.013,.858},{"IndigoWeave",0x3a3e5b,.016,.815},
-        {"IvoryWeave",0xada085,.015,.839}
+        {"IvoryWeave",0xada085,.015,.839},{"SandWeave",0x988063,.012,.916}
     };
     static_assert(sizeof(table)/sizeof(PBR)==Count);
     PBR result=table[id];
@@ -98,7 +98,7 @@ PBR material(Surface id,const Spec& spec) {
             case Series::MaxE1:result.rgb=0x8eaabd;result.metal=.42;break;
             case Series::E956:result.rgb=0xb7c9d4;result.metal=.77;result.rough=.222;break;
             case Series::Bullet300:result.rgb=0xf8f8f4;result.metal=.29;break;
-            case Series::E5:result.rgb=0x008d83;break;
+            case Series::E5:result.rgb=0x00988c;result.metal=.382;result.rough=.198;break;
             case Series::E6:result.rgb=0xc91137;result.metal=.266;result.rough=.214;break;
             case Series::Doctor:result.rgb=0xffde04;result.metal=.346;result.rough=.226;break;
             case Series::E7:result.rgb=0x164bb0;result.metal=.321;result.rough=.212;break;
@@ -139,11 +139,23 @@ PBR material(Surface id,const Spec& spec) {
     if(id==Stripe && spec.series==Series::E7){result.rgb=0xc48660;result.metal=.583;result.rough=.292;}
     if(id==Stripe && spec.series==Series::E956){result.metal=.13;result.rough=.27;}
     if(id==Body)result.rgb=spec.type().shell;
+    if(spec.series==Series::E5 && spec.paint==Finish::Jade){
+        if(id==Body){result.rgb=0xe2e5ef;result.metal=.364;result.rough=.22;}
+        if(id==Stripe){result.rgb=0xd61067;result.metal=.176;result.rough=.238;}
+    }
     if(id==Body && spec.series==Series::M250)result.rgb=0x134f9a;
     if(id==Body && (spec.series==Series::E233 || spec.series==Series::E235 || spec.series==Series::JR205)){
         result.metal=.74;result.rough=.319;
     }
     if(id==Fabric)result.rgb=spec.type().seats;
+    if(spec.hayabusa()){
+        if(id==Plaster){result.rgb=0xe7d8bd;result.rough=.574;}
+        if(id==Linen)result.rgb=0xf9f9f5;
+        if(id==Carmine){result.rgb=0xab2227;result.rough=.527;}
+        if(id==Timber){result.rgb=0x553633;result.rough=.543;}
+        if(id==CharcoalWeave)result.rgb=0x54565d;
+        if(id==CocoaWeave)result.rgb=0xa88060;
+    }
     if(id==Carpet && spec.tsubame())result.rgb=0xc7b48f;
     if(id==Fabric && yamanote(spec))result.rgb=0x65a936;
     if(kagayakiSet(spec)){

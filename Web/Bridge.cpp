@@ -2,6 +2,8 @@
 #include "Engines.h"
 #include "CabDetail.h"
 #include "GranClass.h"
+#include "Hayabusa.h"
+#include "PS208.h"
 #include "Tsubame.h"
 #include "Play.h"
 #include "Corridor.h"
@@ -449,6 +451,7 @@ val turnSeats(double fraction){
 }
 val formation(const Spec& s,Assembly& train,Stage stage){
     const bool shop=stage==Stage::Shop,oneWay=stage!=Stage::Shuttle,factory=stage==Stage::Factory;
+    const bool operate=shop && s.hayabusa();
     auto cars=val::array();
     const auto step=s.mini()?mesh(platformStep(),true):val::undefined();
     struct Shell {val plain=val::undefined(),powered=val::undefined();};
@@ -469,8 +472,9 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         auto& coach=collector?powered:plain;
         const bool sharedCoach=role==Car::Coach && !unique && s.cars>3;
         if(sharedCoach && !coach.isUndefined()){
-            if(collector && citySet(s) && standbyArm(s,i)){
-                // One motor car has a spare collector above an ordinary saloon.
+            if(collector && !operate && ((citySet(s) && standbyArm(s,i)) || (s.hayabusa() && i==2))){
+                // This coach has a different arm position from the other
+                // powered cars. Keep its windows, axles and doors shared.
                 auto extra=val::global("Object").call<val>("assign",val::object(),plain);
                 extra.set("pantograph",mesh(coachArm(s,i),true));
                 cars.set(i,extra);
@@ -492,7 +496,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         }
         auto& seats=train.places(s,i);
         const bool suite=granClass(s,i) && !factory;
-        const bool fitted=s.tsubame() || s.mini() || s.kodama();
+        const bool fitted=s.tsubame() || s.mini() || s.set500() || (s.hayabusa() && !granClass(s,i));
         const bool chairs=!shop && !s.commuter() && !hasDecks(s,role,i) && !granClass(s,i) && !fitted;
         // Only lift the skirt for the front bogie in the inspection view.
         const bool splitTrucks=factory || (shop && !i && s.bogieInset()>3.2 && !s.steam());
@@ -503,13 +507,16 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         Doors doors;
         auto body=buildCar(s,role,{.animatedWiper=!shop,.seats=shop&&!suite&&!fitted?nullptr:&seats,
                                     .separateChairs=chairs||suite||fitted,
-                                    .trucks=splitTrucks?&trucks:nullptr,.collector=sharedCoach || collector,
+                                    .trucks=splitTrucks?&trucks:nullptr,.collector=!operate && (sharedCoach || collector),
                                     .oneWay=oneWay,.doors=&doors,.movingHandle=true,
                                     .pantograph=sharedCoach || (firstHikari(s) && collector)?&arm:nullptr,
-                                    .carIndex=i,.separatePanels=true});
+                                    .carIndex=i,.separatePanels=true,.animateJunior=shop});
         for(int j=0;j<doorGroups(s,role,i);j++)moving.set(index++,mesh(doors[j],true));
         if(s.mini())moving.set(index++,step);
         if(buffetCar(s,i))moving.set(index++,mesh(buffetPointer(),true));
+        const int juniorFirst=index;
+        if(shop && juniorCar(s,i))
+            for(int j=0;j<juniorParts;j++)moving.set(index++,mesh(juniorPart(j),true));
         if (drivingCab(s,role,oneWay)){
             for(int j=0;j<controllerCount(s,role);j++)
                 moving.set(index++,mesh(masterHandle(s,j),true));
@@ -535,6 +542,11 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             if(vDeck || (role!=Car::Coach && aftOnly(s,i)))item.set("aftOnly",true);
             if(diningCar(s,i))item.set("restaurant",true);
             if(buffetCar(s,i))item.set("buffet",true);
+            if(shop && juniorCar(s,i)){
+                const V eye=juniorEye(s);
+                item.set("junior",object({{"x",val(eye.x-s.carOffset(i))},{"y",val(eye.y)},{"z",val(eye.z)},
+                                          {"first",val(juniorFirst)}}));
+            }
         }
         if(i==0&&s.steam())item.set("driverRadius",steamLayout(s.series).radius);
         if(splitTrucks){
@@ -545,7 +557,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         if(suite){
             auto pieces=val::array();
             int k=0;
-            for(const auto& p:buildRecliner())pieces.set(k++,mesh(p,true));
+            for(const auto& p:buildRecliner(s.hayabusa()))pieces.set(k++,mesh(p,true));
             item.set("recliner",pieces);
         }
         if(!i && s.category()==Group::Local){
@@ -593,7 +605,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             if(!cabins.contains(key)){
                 auto& places=train.places(s,i);
                 auto cabin=val::object();
-                bool fixed=shop && !s.tsubame() && !s.mini() && !s.kodama();
+                bool fixed=shop && !s.tsubame() && !s.mini() && !s.set500() && !s.hayabusa();
                 cabin.set("windows",mesh(saloonPanels(s,i,fixed?nullptr:&places),true));
                 if(!fixed)setSeats(cabin,places);
                 cabins.emplace(key,cabin);
@@ -614,19 +626,38 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             cars.set(i,car);
         }
     }
-    if(s.kodama()){
-        std::array<val,3> colours{mesh(kodamaChair(0),true),mesh(kodamaChair(1),true),mesh(kodamaChair(2),true)};
+    if(s.hayabusa()){
+        const auto first=mesh(hayabusaSeat(true),true);
+        const auto ordinary=mesh(hayabusaSeat(false),true);
+        for(int i=0;i<s.cars;++i){
+            auto car=cars[i];
+            const auto layout=rowPlan(s,i);
+            car.set("span",s.length(i));
+            car.set("offset",s.carOffset(i));
+            car.set("rows",layout.rows);
+            car.set("pitch",layout.pitch);
+            car.set("start",layout.start);
+            if(!layout.suite){
+                car.set("chair",layout.green?first:ordinary);
+                car.set("style",layout.green?0:1);
+            }
+        }
+    }
+    if(s.set500()){
+        std::map<int,val> colours;
         for(int i=0;i<s.cars;i++){
             auto car=cars[i];
             const auto layout=rowPlan(s,i);
             car.set("span",s.length(i));
             car.set("offset",s.carOffset(i));
-            car.set("chair",colours[kodamaChairStyle(i)]);
-            car.set("style",kodamaChairStyle(i));
+            const int style=style500(s,i);
+            if(!colours.contains(style))colours.emplace(style,mesh(chair500(style),true));
+            car.set("chair",colours.at(style));
+            car.set("style",style);
             car.set("rows",layout.rows);
             car.set("start",layout.start);
             car.set("pitch",layout.pitch);
-            if(i==6)car.set("pantograph",mesh(coachArm(s,i),true));
+            if(s.kodama() && i==6)car.set("pantograph",mesh(coachArm(s,i),true));
         }
     }
     if(s.mini()){
@@ -686,6 +717,21 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             cars.set(i,car);
         }
     }
+    if(operate){
+        // In the shop both collectors have moving joints. Only upload
+        // one set of links and one fairing for the pair.
+        const auto base=mesh(ps208Base(s),true);
+        auto links=val::array();
+        int part=0;
+        for(const auto& link:ps208Links())links.set(part++,mesh(link,true));
+        for(int i:{2,6}){
+            auto car=val::global("Object").call<val>("assign",val::object(),cars[i]);
+            car.set("pantograph",base);
+            car.set("links",links);
+            car.set("raised",i==6);
+            cars.set(i,car);
+        }
+    }
     return cars;
 }
 val assemble(int slot) {
@@ -694,12 +740,14 @@ val assemble(int slot) {
     return formation(spec(slot),assemblies[slot],!line?Stage::Shuttle:line->provingGround?Stage::Factory:Stage::Outing);
 }
 
-void movingFrames(Assembly& train,const Spec& s,int i,const Motion& run,bool oneWay){
+void movingFrames(Assembly& train,const Spec& s,int i,const Motion& run,bool oneWay,bool shop=false){
     auto role=roleOf(s,i);
     for (auto& part:train.gear[int(role)]) train.frame(part.pose(run.position));
     for(int j=0;j<doorGroups(s,role,i);j++)train.frame({doorPosition(s,run.door,j,role,i)});
     if(s.mini())train.frame({stepPosition(s,i,run.door)});
     if(buffetCar(s,i))train.frame(buffetSpeed(run.speed));
+    if(shop && juniorCar(s,i))
+        for(int j=0;j<juniorParts;j++)train.frame(juniorPose(s,j,run.speed*3.6));
     if (!drivingCab(s,role,oneWay)) return;
     for(int j=0;j<controllerCount(s,role);j++)train.frame(handleFrame(s,run,i!=0,j));
     V dial=pointerPosition(s,run.speed,i!=0);
@@ -715,6 +763,17 @@ struct Exhibit {
     Assembly train;
 };
 std::optional<Exhibit> exhibit;
+val roofPose(double fraction){
+    if(!exhibit || !exhibit->design.hayabusa() || !std::isfinite(fraction))return val::null();
+    Assembly train;
+    for(int i:{2,6}){
+        // The active shoe leaves the wire first. Both arms move
+        // together in the middle so the selected one responds promptly.
+        const double lift=((i==2?fraction:1.-fraction)-.093)/.907;
+        for(auto f:ps208Pose(exhibit->design,i,lift))train.frame(f);
+    }
+    return val(typed_memory_view(train.data.size(),train.data.data())).call<val>("slice");
+}
 val showModel(int series){
     exhibit.reset();
     if(!known(Series(series)))return val::null();
@@ -756,7 +815,7 @@ val modelPose(double distance,double door,double kmh){
     run.acceleration=modelAcceleration(kmh);
     for(int i=0;i<s.cars;i++){
         train.frame({{-s.carOffset(i),0,0}});
-        movingFrames(train,s,i,run,true);
+        movingFrames(train,s,i,run,true,true);
     }
     return val(typed_memory_view(train.data.size(),train.data.data()));
 }
@@ -860,7 +919,11 @@ bool useRoute(val args){
     corridor.distance=km*1000.;
     corridor.cityRenderer=true;
     corridor.outing=!args["trip"].isUndefined();
-    j.train.cars=(corridor.outing?ridePreset(j.train.series):preset(j.train.series)).cars;
+    // Use the same cab geometry, doors and consist as the shop. Keep
+    // the ticket's speed cap, which may be below the design speed.
+    const int limit=j.train.speedKmh;
+    j.train=corridor.outing?ridePreset(j.train.series):preset(j.train.series);
+    j.train.speedKmh=limit;
     if(corridor.outing)corridor.platformReach=platformReach(j.train);
     corridor.shortRide=corridor.outing&&!args["short"].isUndefined()&&args["short"].as<bool>();
     corridor.provingGround=!args["factory"].isUndefined()&&args["factory"].as<bool>();
@@ -1034,6 +1097,7 @@ EMSCRIPTEN_BINDINGS(kaitrain2) {
     function("modelPose",&modelPose);
     function("recline",&recline);
     function("turnSeats",&turnSeats);
+    function("roofPose",&roofPose);
     function("pose",&pose);
     function("passing",&passing);
     function("sit",&sit);

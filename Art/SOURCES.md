@@ -75,11 +75,19 @@ The E3-2000 L63 and E8 G7 are separate, original body lofts. [JR East’s compar
 
 The lamp banks follow the [E3 subseries comparison](https://aoba-trfc.sakura.ne.jp/publications/gakusai-aoba/pdf/gakusaiaoba2024.pdf#page=80) and the [six markers over the E8 windshield](https://www.katomodels.com/product/n/e8_tsubasa). Both models simplify the internal reflectors. No paint samples, artwork or model data were taken from the references.
 
+## 500 Series Nozomi
+
+[RailLab’s W9 list](https://raillab.jp/carset/4732) supplies the car numbers. [Vehicle data](https://type82.k-hsu.net/railway/tecnic/reference/tec500.htm) and [the original formation table](https://en.wikipedia.org/wiki/500_Series_Shinkansen#16-car_W_sets) describe the 300 km/h service, 1,324 seats and the conversion to shorter V sets. [Train photographs](https://kanorail.com/TEC/500kei.htm) show the end cars with passenger boarding only at the inner end. The 403.85 m model uses the same simplified end-car geometry as V9, with compressed row spacing. The seats and accessible spaces are approximate.
+
+The WPS204 takes its T shape, oval mast and ridges from the [design description](https://www.toretabi.jp/train/vol22/01.html), [museum views](https://www.uraken.net/rail/alltrain/uratetsu-500.html) and [roof photographs](https://kakeyama.fan.coocan.jp/parts/pan/tec_p2.htm). The [Nozomi interior photographs](https://sonicrailgarden.sakura.ne.jp/seat_500.html) informed the plum seats, Green Car cushions, reading lamps, footrests and tables. The game animates the two hinged leaves together in the shop. All geometry and lettering were made for kaitrain2.
+
 ## 500 Series Kodama
 
 The [500-7000 overview](https://jrrollingstock.travel.coocan.jp/Shinkansen/500-7000~jp.html) and [V9 car list](https://2nd-train.net/formations/series/4/500%E7%B3%BB/) informed the body lengths, car numbers and single-arm collectors. Body lengths of 26.65 m and 24.45 m plus the game’s 55 cm gangway gaps keep the existing 203.85 m train length for saved rides. End-car row spacing is compressed to fit the model’s cab and boarding areas.
 
 The [seat plan](https://news.expnews.net/blog-entry-267.html), [JR West’s train guide](https://www.jr-odekake.net/railroad/train/500/), [standard seats](https://nukezo.sakura.ne.jp/2023/04/16/500_1/) and [reserved seats](https://nukezo.sakura.ne.jp/2023/04/16/500/) informed the row layouts, cloth colours and armrests. The chairs, headrest covers and overhead racks are original meshes. No reference images are included in the train.
+
+JR West [describes the junior cab](https://www.westjr.co.jp/news/newslist/article/pdf/20110629_natsu01.pdf) in car 8. The [2009 installation report](https://railf.jp/news/2009/09/24/171700.html) and [interior photographs](https://nukezo.sakura.ne.jp/2023/04/16/500_1/) informed the small bench, rounded desk, handles, pressure gauges and rising lights. The game opens a view into its own 3D cab in place of the photographic wall covering. It simplifies the controls to two touch targets and a speed slider. The digits are original illuminated type on rotating drums.
 
 ## Mini-Shinkansen interiors
 
@@ -98,6 +106,14 @@ The retractable step follows the [exposed E3 tray](https://commons.wikimedia.org
 The 800 is an original model of an early U set. The sloping white nose takes its [9.5 m length from this comparison](https://rail.hobidas.com/feature/370774/). The headlight banks, divided cover, fleet number and two low red tail strips follow [a front view of U001](https://commons.wikimedia.org/wiki/File:Series800_U001.jpg) and [this rear view](https://commons.wikimedia.org/wiki/File:Shinkansen_800_Series_Exterior.jpg). [An early set](https://commons.wikimedia.org/wiki/File:800-0_Series_Shinkansen_EMU.jpg) shows the white flares on the lower skirts and the single red line. The photos are references only. The unbranded game model uses its own panel seams and lettering.
 
 The [early design drawings](https://jcmanet.or.jp/bunken/wp-content/uploads/2005/jcma-2005_02.pdf#page=59) and [U001 roster](https://raillab.jp/carset/9189) inform the door, window and pantograph positions and the 46 / 80 / 72 / 72 / 66 / 56 seats by car. [JR Kyushu](https://www.jrkyushu.co.jp/english/train/800series.html), [early interiors and turntables](https://sonicrailgarden.sakura.ne.jp/seat_800tsubame.html) and [a U002 cabin photograph](https://commons.wikimedia.org/wiki/File:800_Series_Shinkansen_U002_interior.jpg) guide the colours, wood and two-by-two layout. The wood grain and woven patterns are original procedural finishes. The game approximates the turn sequence, uses a common car length and makes some cushions shallower to fit the end cars.
+
+## E5 Hayabusa
+
+The cab profile follows [RailFile’s side view of U38](https://railfile.jp/east/formation/2020/05/e5_u38b.html), the [15 m nose comparison from JR East](https://www.jreast.co.jp/press/2018/20190315.pdf#page=2) and the [E5 technology overview](https://www.jreast.co.jp/e/press/20101101/img/attachment%202.pdf). The model uses 12 m from the coupler tip to the start of the crew entrance plus a 3 m transition into the saloon roof. The [Tokyo platform photograph](https://commons.wikimedia.org/wiki/File:Shinkansen_E5_at_Tokyo_Station_2025-03-13.jpg) and [head-on view](https://commons.wikimedia.org/wiki/File:E5_Series_Shinkansen.jpg) guided the visor, projector bank, coupling cover and pointed pink stripe. The model, materials and lettering are original. The reference photographs remain outside the distribution.
+
+The original PS208 model takes its paired insulators, curved red horns, silver barriers and red elbow from a [photograph of the roof equipment](https://commons.wikimedia.org/wiki/File:E5kei_PS208.jpg). [JR East's research on contact strip monitoring](https://www.jreast.co.jp/company/innovation/r-and-d/tech/no75/pdf/tech-75-04.pdf#page=3) shows the two operating positions and which cars carry them. The game uses a simplified two-link mechanism and its own overhead line height.
+
+The 723-seat layout uses the [MLIT capacity summary](https://www.mlit.go.jp/tetudo/content/001351326.pdf#page=7), [individual car counts](https://takumick.com/shinkansen-capacity), [JR East's luggage bay change](https://www.jreast.co.jp/press/2017/20170502.pdf#page=1) and [car guide](https://www.jreast.co.jp/shinkansen_traininfo/pdf/pamphlet_e5.pdf). [Sonic Rail Garden’s E5 photos](https://sonicrailgarden.sakura.ne.jp/seat_e5.html) informed the ordinary head covers, Green Car seat wings, overhead signs, racks and cream GranClass recliners. The meshes, upholstery patterns and bilingual displays are generated in the game.
 
 ## E7 series
 

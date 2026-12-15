@@ -16,6 +16,9 @@ export const nextRideView = (id) => rideViews[(rideViews.indexOf(id) + 1) % ride
 export function trainPrice(model) {
   if (model.code === firstTrain) return 0;
   if (['N700S', 'C11', 'EF210', 'E235'].includes(model.code)) return firstPrice;
+  // V9 keeps the original purchase price. Balances in saved games
+  // include it even though the eight-car train now runs at 285 km/h.
+  if (model.code === '500') return 700;
   return model.family === 4 || model.speed >= 300 ? 700 : model.family === 2 ? 400 : 500;
 }
 export function trackPrice(r) {
@@ -132,7 +135,7 @@ function valid(s, models) {
             p.metres <= distanceOf(l.id) * 1000 ||
             p.metres > 10240)) ||
         !inRange(p.position, rideKm(l.id, p) * 1000) ||
-        !inRange(p.speed, models.get(p.train).speed + 8) ||
+        !inRange(p.speed, (p.train === '500' ? 300 : models.get(p.train).speed) + 8) ||
         !natural(p.view) ||
         p.view > 6 ||
         p.view === 5
@@ -362,6 +365,7 @@ export class Rides {
           if (!trip) continue;
           // Earlier saves kept a single weather choice for all journeys.
           trip.sky ??= s.sky;
+          if (trip.train === '500') trip.speed = Math.min(trip.speed, this.byCode.get('500').speed);
           if (!rideViews.includes(trip.view)) trip.view = trip.view === 4 ? 3 : 1;
           delete trip.platform;
           delete trip.place;

@@ -32,7 +32,7 @@ const angles = {
 // A leading minus in the camera name shoots from the other side. A
 // negative route number runs the service in the opposite direction.
 const shots = [
-  ['E5', 8, 64, 'dart'],
+  ['E5', 10, 61, 'fast'],
   ['E6', 10, 64, '-dart'],
   ['E7', 4, 57, 'dart'],
   ['N700S', 0, 45, 'dart'],
@@ -83,6 +83,7 @@ const shots = [
   ['300', 0, 57, 'round'],
   ['E1', 11, 35, '-cabin'],
   ['E956', 1, 39, 'trial'],
+  ['500W', 0, 51, '-trial'],
   ['shonan-yokohama', 1, 37, 'start', 1],
   ['shonan-tokyo', -1, 43, 'start', 1],
   ...Array.from({ length: 6 }, (_, sky) => ['sky-' + sky, 1, 37, 'start', sky]),

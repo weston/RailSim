@@ -4,11 +4,29 @@
 
 namespace rail {
 namespace {
-void seatBack(Model& m){
+void seatBack(Model& m,bool hayabusa){
     upholster(m,Plaster,{.013,0,.395},{.071,.266,.401},{.052,.091,.091});
     for(double k:{-1.,1.}){
         upholster(m,Plaster,{.069,k*.216,.38},{.057,.054,.361},{.039,.043,.09});
         m.tube(Linen,{.128,k*.212,.127},{.128,k*.212,.621},.004,6);
+    }
+    if(hayabusa){
+        // The first GranClass seats have three long leather panels with
+        // piping, and a wide, softly folded head cushion.
+        for(int i=-1;i<=1;i++){
+            const double y=.111*i;
+            upholster(m,Plaster,{.086,y,.272},{.023,.056,.237},{.017,.022,.051});
+        }
+        for(double side:{-1.,1.}){
+            const double y=side*.055;
+            m.tube(Linen,{.106,y,.084},{.106,y,.51},.0027,6);
+        }
+        upholster(m,Linen,{.128,0,.621},{.073,.238,.119},{.061,.091,.11});
+        for(double k:{-1.,1.}){
+            upholster(m,Linen,{.171,k*.164,.643},{.053,.067,.092},{.042,.058,.074});
+            m.tube(Silver,{.142,k*.126,.444},{.148,k*.126,.497},.009,9);
+        }
+        return;
     }
     // Diamond stitching pinches the leather between individual tufts.
     // Share edge normals so the embossing catches light from the side.
@@ -77,11 +95,11 @@ void shell(Model& m){
 }
 }
 
-Recliner buildRecliner(){
+Recliner buildRecliner(bool hayabusa){
     Recliner pieces;
     shell(pieces[0]);
     upholster(pieces[1],Plaster,{0,0,-.063},{.237,.275,.063},{.051,.037,.042});
-    seatBack(pieces[2]);
+    seatBack(pieces[2],hayabusa);
     upholster(pieces[3],Plaster,{0,0,-.174},{.055,.254,.174},{.049,.043,.039});
     return pieces;
 }
@@ -101,7 +119,7 @@ std::array<Frame,4> reclinerFrames(double fraction){
         rotate(slide+V{.191,0,-.115+.018*t},.026+.574*t)};
 }
 
-void granSaloon(Model& m,const RowPlan& layout,Seating* seats,bool drawSeats){
+void granSaloon(Model& m,const RowPlan& layout,Seating* seats,bool drawSeats,bool hayabusa){
     const double front=-layout.start+.764,back=-layout.back()-.111;
     const double middle=(front+back)/2,span=front-back;
     m.box(Carmine,{middle,0,1.274},{span,3.169,.012});
@@ -118,7 +136,7 @@ void granSaloon(Model& m,const RowPlan& layout,Seating* seats,bool drawSeats){
             m.box(Silver,{x-.043*k,edge+d*w*.5,1.394},{.013,w,.026});
             m.box(Silver,{x-.043*k,edge+d*w*.5,2.296},{.013,w,.011});
         }
-        numberPlate(m,{x-.043*k,aisle,3.133},{-double(k),0,0},{0,-double(k),0},"12",.108,Light,Console);
+        numberPlate(m,{x-.043*k,aisle,3.133},{-double(k),0,0},{0,-double(k),0},hayabusa?"10":"12",.108,Light,Console);
         m.box(Timber,{middle,k*1.568,1.778},{span,.035,1.012});
         m.box(Silver,{middle,k*1.541,2.271},{span,.056,.023});
         m.box(Timber,{middle,k*1.564,3.108},{span,.037,.217});
@@ -130,7 +148,13 @@ void granSaloon(Model& m,const RowPlan& layout,Seating* seats,bool drawSeats){
             double a=j?center+.205:front,b=j<layout.rows?center-.205:back;
             m.box(Timber,{(a+b)*.5,k*1.571,2.637},{a-b,.029,.767});
             m.box(Plaster,{center,k*1.563,2.657},{.016,.023,.941});
-            if(k>0)m.box(Light,{center,0,3.309},{.021,2.009,.02});
+            if(!hayabusa && k>0)m.box(Light,{center,0,3.309},{.021,2.009,.02});
+            if(hayabusa){
+                // Individual domed reading lights in the side coves.
+                V lamp{center,k*.886,3.315};
+                m.tube(Alloy,lamp,lamp-V{0,0,.027},.047,16);
+                m.tube(Light,lamp-V{0,0,.027},lamp-V{0,0,.031},.036,16);
+            }
             if(j==layout.rows)break;
             double at=center-layout.pitch*.5;
             for(int l=0;l<6;++l){
@@ -143,7 +167,14 @@ void granSaloon(Model& m,const RowPlan& layout,Seating* seats,bool drawSeats){
             m.box(Alloy,{at,k*1.03,3.161},{.142,.026,.026});
         }
     }
-    const auto pieces=drawSeats?buildRecliner():Recliner{};
+    if(hayabusa){
+        for(double d:{-1.,1.}){
+            m.box(Timber,{middle,d*.68,3.292},{span,.176,.049});
+            m.box(Light,{middle,d*.579,3.295},{span,.034,.027});
+            m.box(CherryWood,{middle,.361+d*.361,1.289},{span,.016,.008});
+        }
+    }
+    const auto pieces=drawSeats?buildRecliner(hayabusa):Recliner{};
     const auto poses=reclinerFrames(0);
     for(int j=0;j<layout.rows;++j)for(double y:{-1.164,-.388,1.125}){
         V p{-layout.start-(j+.5)*layout.pitch,y,1.805};
