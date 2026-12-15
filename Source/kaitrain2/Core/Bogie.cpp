@@ -6,7 +6,8 @@ WheelWell wheelWell(Series id){
     // Adapted to the game's common gauge. Older trains have straight
     // side plates, the mini-Shinkansen have much more exposed running gear.
     switch(id){
-        case Zero: case Bullet100: case Bullet200: return {.527,2.05,.051};
+        case Zero: case Bullet200: return {.527,2.05,.051};
+        case Bullet100: return {.927,1.982,.091};
         case E2: return {.406,1.852,.619};
         case E3: return {.872,1.746,.472};
         case E6: return {.476,1.813,.364};

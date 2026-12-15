@@ -484,6 +484,29 @@ static void checkStreamliner(Spec spec){
         auto& light=m.meshes.at(rear?RedLight:Light);
         if(!spec.classic() && spec.series!=Series::Bullet300)
             checkProjectors(light,spec.series==Series::Jet500 && !rear);
+        if(spec.series==Series::Bullet100){
+            // V9 has horizontal lamps on both cheeks. The outside
+            // reflectors become the rear markers at the other end.
+            assert(m.lamps.size()==size_t(rear?4:8));
+            double leading=0.,trailing=0.;
+            for(const auto& lamp:m.lamps){
+                const auto p=lamp.center;
+                assert(std::abs(p.z-1.652)<.012 && std::abs(p.y)>.64);
+                assert(lamp.normal.x>.071 && p.y*lamp.normal.y>0.);
+                double u=-p.x/spec.nose();
+                assert(u>.18 && u<.32);
+                if(!leading || u<leading)leading=u;
+                trailing=std::max(trailing,u);
+            }
+            assert(trailing-leading>.095);
+            const auto& glass=m.meshes.at(Glazing);
+            double high=0.,low=4.,half=0.;
+            for(const auto& v:glass.vertices){
+                high=std::max(high,double(v.z));low=std::min(low,double(v.z));
+                half=std::max(half,std::abs(double(v.y)));
+            }
+            assert(low>2.641 && high<3.56 && half>1.498);
+        }
         if(spec.series==Series::MaxE4 || spec.series==Series::E2){
             const bool max=spec.series==Series::MaxE4;
             const double middle=max?1.18:1.16,depth=max?.107:.062;

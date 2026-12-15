@@ -43,6 +43,10 @@ Mapzen. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Adminis
 
 kaitrain2 quantizes the heights, groups sea samples and estimates structure types for gameplay. Mapzen and the source agencies have no role in those estimates.
 
+## 100 Series
+
+The original pointed hood, glazing, corner posts, lamp recesses, number and pilot follow photographs of [V9 in Tokyo](https://commons.wikimedia.org/wiki/File:100_V9_Grand_Hikari_Tokyo_199701.jpg) and [V5 from the opposite platform](https://commons.wikimedia.org/wiki/File:JR_West_grand_HIKARI_V5.jpg). The [Kano Rail collection](https://www.kanorail.com/TEC/100kei.htm) shows the 230 km/h V sets. The model uses hand-shaped sections, with length adjustments for the workshop. The photographs are visual references only.
+
 ## E2 and E4
 
 The 10-car E2 uses the J70 number, pink band, upper lamp recess and divided windscreen from [this view of J70](https://commons.wikimedia.org/wiki/File:Series-E2-1000-J70.jpg). [JR East](https://www.jreast.co.jp/train/shinkan/e2.html) describes the 10-car sets and their 275 km/h service speed. The [J70 formation history](https://2nd-train.net/formations/data/id/7467/) includes its use on Yamabiko.

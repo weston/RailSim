@@ -20,6 +20,7 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 * Try **Door** on car 4 of the E4 Max. Look for the blue service cabinet, 1F and 2F plates and stairs on each side. You can inspect every car on the Shinkansen, KiHa 40, commuter and express trains and self-propelled sleepers. Steam engines, freight trains and Seven Stars show the locomotive entrance. The stairs are model details. Boarding in the company game is still at the first car.
 * On the N700S, 300 Series and 700 Series, try **Door** near the middle of the long train. Each of the 16 cars has an entrance at both ends. Drag the slider past a window row and try **Door** again to see the opposite entrance.
 * Compare the **700 Series** with **923 Doctor Yellow**. Look above the two pairs of lights for the set numbers **C37** and **T4**, then tap **Back**. The little outer lamps glow red. Watch the wiper in the rain from **Cab** on a ride.
+* On the **100 Series** look for **V9** near the corner of the windscreen. Tap the moon and compare **Front** with **Back**. At the front the horizontal housings show four white lamps on each side. At the back, only the outer two in each housing light up red.
 * Look for **J70** on the **E2 Yamabiko** and **P20** on the **E4 Max**. The E2 has four lights over the glass and two wipers. The E4 has a pair of lamps on each shoulder and one wiper on two arms.
 * On the **E2** compare car 8 with car 9 using **Side**. In car 8 two rows of seats share each wide window. The Green Car has a window for each row, wider spacing and a single entrance at the back. Tap **Door** to find the green number 9. Try **Roof** on cars 4 and 6 to find the two pantographs.
 * Tap the moon for **Night lights**. Turn the train to see the glow fade as the nose hides the headlamps. The last container wagon on the EF210, EH500 and DD51 carries red reflector discs.
@@ -178,7 +179,7 @@ The six tabs now hold 51 trains, including the existing KiHa 40 in City & local.
 
 | ID | Shinkansen | Detail |
 | ---: | --- | --- |
-| 13 | [100 Series](../Art/Fleet/100.jpg) | Blue mask, swept nose and double-deck middle cars |
+| 13 | [100 Series](../Art/Fleet/100.jpg) | V9, horizontal lamps, swept cab posts and a pointed white coupling cover | [V9 at Tokyo](https://commons.wikimedia.org/wiki/File:100_V9_Grand_Hikari_Tokyo_199701.jpg) |
 | 14 | [200 Series](../Art/Fleet/200.jpg) | Green belt, broad round cap and analog instruments |
 | 15 | [700 Series](../Art/Fleet/700.jpg) | Broad bill, paired light pods, C37 on the glass and twin blue lines |
 | 16 | [800 Series Tsubame](../Art/Fleet/800.jpg) | White rounded hood, dark crown and red ribbons |

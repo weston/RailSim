@@ -4,6 +4,9 @@
 #include <algorithm>
 
 namespace rail {
+void grandHikari(Model&,const Spec&,bool rear);
+WiperSweep hikariSweep();
+V hikariScreen(const Spec&,double t,double y,double gap);
 namespace {
 double ease(double x){x=std::clamp(x,0.,1.);return x*x*(3-2*x);}
 double curve(double x,double power){return std::copysign(std::pow(std::abs(x),power),x);}
@@ -37,7 +40,6 @@ Section section(const Spec& spec,double t){
         case Series::E5:
             tip=1.225;cap=.181;beam=1.17;flare=.62;upper=.55;step=.386;rise=.575;
             tuck=.297;power=.703;base=.568;break;
-        case Series::Bullet100:tip=1.39;cap=.31;beam=.87;flare=.84;upper=.56;step=.83;rise=.46;tuck=.14;power=.88;break;
         case Series::Bullet200:tip=1.76;cap=.39;beam=1.26;flare=.58;upper=.97;step=.24;rise=.61;tuck=.055;power=.79;base=.94;break;
         case Series::Bullet700:case Series::Doctor:{
             // The two 700-series bodies share the same low, widening bill.
@@ -239,7 +241,7 @@ struct Skin {
         double beam=s.breadth*narrowing;
         // The running gear occupies a wider section than the upper fairing.
         // Form a low shoulder, behind the coupling cover, around each truck.
-        if(!spec.classic() && id!=Series::Bullet100){
+        if(!spec.classic()){
             const bool round=id==Series::Jet500;
             double x=length*t;
             double seat=ease((x-.934)/2.754)*(1.-ease((x-6.39)/2.77))*(1.-ease((t-.683)/.241));
@@ -305,7 +307,6 @@ Cab windshield(const Spec& s){
         case Series::Bullet200:return {62,84,.934,.791,.116};
         case Series::Jet500:   return {53,87,.637,.413,.307};
         case Series::MaxE4:    return {61,75,.473,.543,.204};
-        case Series::Bullet100:return {58,76,.831,.672,.097};
         case Series::Bullet800:return {60,84,.554,.402,.147};
         case Series::E8:       return {60,86,.403,.318,.287};
         case Series::E3:       return {51,82,.721,.524,.168};
@@ -488,12 +489,12 @@ Meridians paint(const Skin& skin,const Cab& cab,double t,const Section& q){
         belt(1.35+.568*u,.088*ease((t-.123)/.315),Stripe);
         pinstripe(1.178+.57*u,.022*ease((t-.398)/.261),Stripe);
     }
-    if(skin.spec.classic() || id==Bullet100 || id==Jet500){
+    if(skin.spec.classic() || id==Jet500){
         if(id!=Jet500){p.cap=.813;p.edge=.883;}
-        double start=id==Jet500?.712:id==Bullet100?.582:.649;
+        double start=id==Jet500?.712:.649;
         if(t>start){
             double u=std::min(1.,(t-start)/.245);
-            double flare=id==Bullet100?u:std::sqrt(u*(2.-u));
+            double flare=std::sqrt(u*(2.-u));
             belt(2.64+.058*(1.-u),1.14*flare,Paint);
             pinstripe(1.986,.088*ease(u),id==Zero?Body:Stripe);
         }
@@ -648,7 +649,7 @@ void joints(Model& m,const Skin& s,const Cab& cab){
         }else if(!s.spec.classic() && s.id!=Series::Bullet300){
             bead(m,Iron,52,.012,[&](double u){
                 double a=u*pi;
-                double t=s.id==Series::Jet500?.135:s.id==Series::Bullet100?.118:
+                double t=s.id==Series::Jet500?.135:
                     (s.id==Series::MaxE4 || s.id==Series::E2)?.091-.038*std::pow(std::sin(a),2):
                     (s.id==Series::E5||s.id==Series::E8)?
                     .113-.031*std::pow(std::sin(a),2):.081;
@@ -663,7 +664,7 @@ void joints(Model& m,const Skin& s,const Cab& cab){
             auto q=section(s.spec,t);
             return seam(t,sign*atHeight(q,1.181-.388*(1-ease(u*2.))),.009);
         });
-        if(!s.spec.classic() && s.id!=Series::Bullet100){
+        if(!s.spec.classic()){
             // Hinges and panel breaks underneath the coupling access door.
             for(double t:{.194,.421,.641,.858}){
                 double h=1.181-.388*(1.-ease((t-.188)/.406));
@@ -788,7 +789,6 @@ LampLayout optics(Series id){
         case Doctor:
         case Bullet700:return {.491,.537,.026,.362,.044,.131,.193,3,false,true};
         case Bullet800:return {.457,.734,.089,.093,.23,-.328,.863,3,true};
-        case Bullet100:return {.294,1.247,.029,.205,.44,-.086,.505,3};
         default:       return {};
     }
 }
@@ -1064,7 +1064,7 @@ void skirtVents(Model& m,const Skin& s){
 }
 
 void pilot(Model& m,const Skin& skin){
-    const bool heritage=skin.spec.classic() || skin.id==Series::Bullet100;
+    const bool heritage=skin.spec.classic();
     const bool wide=skin.id==Series::Bullet200;
     double from=heritage?(wide?.986:1.062):skin.id==Series::Jet500?2.238:1.23;
     double to=std::min(skin.length*.94,heritage?3.561:6.328);
@@ -1121,6 +1121,7 @@ void pilot(Model& m,const Skin& skin){
 }
 
 void shinkansen(Model& m,const Spec& spec,bool rear){
+    if(spec.series==Series::Bullet100)return grandHikari(m,spec,rear);
     const Skin skin(spec);
     const Cab cab=windshield(spec);
     panels(m,skin,cab);
@@ -1139,6 +1140,7 @@ void shinkansen(Model& m,const Spec& spec,bool rear){
 // it clears. Reach is measured at the real cabin opening, in unscaled
 // construction coordinates. Mini-Shinkansen are sized with their body.
 WiperSweep windscreen(const Spec& s){
+    if(s.series==Series::Bullet100)return hikariSweep();
     if(s.category()==Group::Local)return localGlass(s);
     if(s.locomotive() && !s.steam())return powerGlass(s);
     if(s.conventional())return expressGlass(s);
@@ -1148,7 +1150,7 @@ WiperSweep windscreen(const Spec& s){
     double bottom=cab.first*.01+.028,top=cab.last*.01-.045;
     if(s.series==Series::MaxE4){bottom-=.007;top+=.011;}
     bool pair=s.series==Series::E956 || s.classic() || s.series==Series::E2 ||
-        s.series==Series::E5 || s.series==Series::E6 || s.series==Series::Bullet100 ||
+        s.series==Series::E5 || s.series==Series::E6 ||
         s.series==Series::Bullet300 || s.series==Series::MaxE1;
     double width=1.066;
     for(int i=0;i<=8;i++){
@@ -1176,6 +1178,7 @@ void buildWiper(Model& m,const Spec& spec,double sweep){
         const double pivot=side*(spec.series==Series::E2?.626:w.pair?w.reach*.477:w.parkRight?.412:0.);
         const double reach=w.reach*(w.pair?side*(.51-.434*u):u);
         auto p=[&](double t,double y,double gap){
+            if(spec.series==Series::Bullet100)return hikariScreen(spec,t,y,gap);
             Section q=section(spec,t);
             double lo=-1.24,hi=1.24;
             for(int i=0;i<13;i++){

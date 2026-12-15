@@ -39,7 +39,8 @@ Livery scheme(Series id){
         case Series::D51:case Series::C11:case Series::C62:case Series::C57:case Series::C58:
         case Series::Mogul:case Series::Consolidation:return {Iron,Body,Body,Stripe,Body};
         case Series::DD51:case Series::EF210:case Series::EH500:case Series::M250:return {Body,Paint,Paint,Stripe,Body};
-        case Series::Bullet100:case Series::Bullet200:return {Body,Paint,Body,Stripe,Paint};
+        case Series::Bullet100:return {Body,Paint,Body,Stripe,Iron};
+        case Series::Bullet200:return {Body,Paint,Body,Stripe,Paint};
         case Series::Bullet300:case Series::Bullet700:case Series::Bullet800:return {Paint,Paint,Paint,Stripe,Paint};
         case Series::MaxE1:return {Paint,Body,Body,Stripe,Body};
         case Series::E956:return {Paint,Paint,Paint,Stripe,Paint};
@@ -328,6 +329,9 @@ void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,Openi
     }else if(id==Series::E956){
         sheet(Paint,1.27,1.358);sheet(Stripe,1.358,1.446);sheet(Paint,1.446,2.07);
         m.box(Stripe,{x,y+sign*.004,3.248},{span,.009,.044});
+    }else if(id==Series::Bullet100){
+        sheet(Body,1.27,1.95);sheet(Stripe,1.95,2.038);sheet(Body,2.038,2.07);
+        m.box(Body,{x,y+sign*.004,2.095},{span,.011,.06});
     }else if(id==Series::Bullet300){
         sheet(Paint,1.27,1.524);sheet(Stripe,1.524,1.882);
         sheet(Paint,1.882,1.937);sheet(Stripe,1.937,1.995);sheet(Paint,1.995,2.07);
@@ -357,7 +361,8 @@ void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,Openi
     }else{
         sheet(l.sill,1.27,1.95);sheet(l.line,1.95,2.038);sheet(l.windows,2.038,2.07);
     }
-    sheet(id==Series::E8 || id==Series::E3 || id==Series::E7 || id==Series::E6?Stripe:l.windows,3.21,3.32);
+    sheet(id==Series::Bullet100?Body:
+        id==Series::E8 || id==Series::E3 || id==Series::E7 || id==Series::E6?Stripe:l.windows,3.21,3.32);
     if(id==Series::E233){
         m.box(Alloy,{x,y+sign*.006,3.28},{span,.024,.035});
         if(!entry){
@@ -904,6 +909,11 @@ void bulletFairings(Model& m,const Spec& s,double start,bool split,int sign){
     };
     double top=sill-.014,bottom=split?.701:.525;
     double run=s.length()-start;
+    if(s.series==Series::Bullet100){
+        const double bottom=split?.81:1.092;
+        m.quad(Paint,at(start,sill,.004),at(start,bottom,.004),
+               at(s.length(),bottom,.004),at(s.length(),sill,.004));
+    }
     int bays=std::max(1,int(run/1.674+.5));
     const double pitch=run/bays;
     m.box(Iron,{-start-run*.5,sign*1.651,top+.013},{run,.013,.014});
