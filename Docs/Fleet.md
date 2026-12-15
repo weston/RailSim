@@ -14,6 +14,7 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 
 * Drag to turn, pinch or scroll to zoom, and double-tap to reset the zoom. A keyboard also works with the arrow keys, +, − and 0.
 * **Front**, **Side** and **Back** jump to different angles. Drag the slider to see each car. Try the last car of Seven Stars at night.
+* Compare the **E3** and **E8** Tsubasa. Tap the moon, then **Back**. On the E3 look for two red lights in the middle of the nose. The E8 has a row of six above the driver.
 * Tap **Roof** from the front or back to find the nearest pantograph. Slide along the roof, then tap **Roof** again to centre the view on the equipment. **Side** keeps you on the same car.
 * Zoom in on **Front** on the [0 Series](../Art/Fleet/0.jpg) and the [200 Series](../Art/Fleet/200.jpg). Look below the two pairs of lamps. The blue train has a V-shaped steel rib and two little bolted plates. The green one has a projecting snowplough. Watch the wipers in **Cab** on a rainy ride.
 * **Cab** puts you in the driver's seat. Drag the slider to test the speedometer from zero to the train's top speed. Try the sliding pointer on the 0 Series, the round dial on D51 and the screens on N700S. Drag the view to look around or tap **Cab** again to center the dial. The route display uses the full distance between your selected stops. Your train on the map stays where you left it.
@@ -254,8 +255,8 @@ The six tabs now hold 51 trains, including the existing KiHa 40 in City & local.
 | 14 | [200 Series](../Art/Fleet/200.jpg) | [Early green finish](https://kanorail.com/TEC/200kei.htm), V-shaped screen, cheek vents and a winged snowplough |
 | 15 | [700 Series](../Art/Fleet/700.jpg) | Broad bill, paired light pods, C37 on the glass and twin blue lines |
 | 16 | [800 Series Tsubame](../Art/Fleet/800.jpg) | U001, sloping white hood, two low tail lights and [swivelling seat pairs](#turning-the-seats-on-the-800) | [Kyushu 800](../Art/SOURCES.md#kyushu-800-series) |
-| 17 | [E8 Tsubasa](../Art/Fleet/E8.jpg) | Long violet upper shell and orange sweep |
-| 18 | [E3 Tsubasa](../Art/Fleet/E3.jpg) | Shorter rise, curved white lower face |
+| 17 | [E8 Tsubasa](../Art/Fleet/E8.jpg) | G7, 9 m nose, gold ribbon and six high tail lights | [Yamagata Tsubasa](../Art/SOURCES.md#yamagata-tsubasa) |
+| 18 | [E3 Tsubasa](../Art/Fleet/E3.jpg) | L63, 6 m nose, white wings outlined in safflower red and gold | [Yamagata Tsubasa](../Art/SOURCES.md#yamagata-tsubasa) |
 | 19 | [E2 Yamabiko](../Art/Fleet/E2.jpg) | J70, four lamps above the cab and a pink belt | [E2 photo](https://commons.wikimedia.org/wiki/File:Series-E2-1000-J70.jpg) |
 | 48 | [300 Series Nozomi](../Art/Fleet/300.jpg) | Long white wedge, twin navy stripes, horizontal lamp band and paired wipers |
 | 49 | [E1 Max](../Art/Fleet/E1.jpg) | Original silver and turquoise finish, raised blue-grey cab and two levels in every car |

@@ -286,7 +286,8 @@ static void checkCommuterFront(){
 static void checkBlades(Spec spec){
     const auto path=windscreen(spec);
     assert((path.rake>0.)==spec.classic());
-    if(spec.series==Series::E6 || spec.series==Series::E7)assert(path.pair);
+    if(spec.series==Series::E6 || spec.series==Series::E7 ||
+       spec.series==Series::E3 || spec.series==Series::E8)assert(path.pair);
     if(spec.category()==Group::Local){
         auto board=headboard(spec);
         for(auto p:{board.center,board.run})
@@ -381,7 +382,7 @@ static void checkExpress(Spec spec){
 static double noseWidthAt(const Spec& s,const Model& skin,double x,double z){
     double width=0;
     for(auto& [surface,part]:skin.meshes){
-        if(surface!=Paint && surface!=Body && surface!=Stripe && surface!=Zinc)continue;
+        if(surface!=Paint && surface!=Body && surface!=Stripe && surface!=Safflower && surface!=Zinc)continue;
         for(size_t i=0;i<part.indices.size();i+=3){
             auto& a=part.vertices[part.indices[i]];
             auto& b=part.vertices[part.indices[i+1]];
@@ -512,6 +513,29 @@ static void checkStreamliner(Spec spec){
                 else assert(t>.217 && t<.446 && l.center.z>1.286);
             }
             if(rear)for(auto v:light.vertices)assert(std::abs(v.z-.776)<.015);
+        }
+        if(spec.series==Series::E3){
+            // On the 2000 subseries the markers are on the inside.
+            assert(m.lamps.size()==size_t(rear?2:4));
+            for(auto& l:m.lamps){
+                double t=-l.center.x/spec.nose();
+                assert(t>.284 && t<.37 && std::abs(l.center.y)>.12);
+                assert((std::abs(l.center.y)<.302)==rear);
+            }
+            float red=1.f,gold=0.f;
+            for(auto& v:m.meshes.at(Safflower).vertices){
+                red=std::min(red,v.u);
+                gold=std::max(gold,v.u);
+            }
+            assert(red==0.f && gold==1.f);
+        }
+        if(spec.series==Series::E8){
+            assert(m.lamps.size()==size_t(rear?6:4));
+            for(auto& l:m.lamps){
+                double t=-l.center.x/spec.nose();
+                if(rear)assert(t>.741 && t<.79 && l.center.z>3.4 && std::abs(l.center.y)<.4);
+                else assert(t>.47 && t<.69 && std::abs(l.center.y)>.885 && l.center.z<3.);
+            }
         }
         if(spec.series==Series::E7){
             assert(m.lamps.size()==size_t(rear?2:6));

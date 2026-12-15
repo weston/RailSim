@@ -14,7 +14,7 @@ enum Surface {
     Resin, WebSteel, Cladding, Skylight, PlantGlass, PlantLight, Crane, Robot, Walkway,
     ShopSign, BayMark, Snow, Rime, Ice, River, Reed, DriftShade, Girder, Carmine,
     CabTurquoise, CabGreen, CabSlate, CabBlue, CabMist, Copper, Bronze, BoilerBlack, Hearth, FireDoor,
-    MossFabric, VioletFabric, RedFabric, CherryWood, PersimmonWood, CamphorWood, Count
+    MossFabric, VioletFabric, RedFabric, CherryWood, PersimmonWood, CamphorWood, Safflower, Count
 };
 struct PBR { const char* name; unsigned rgb; float metal,rough,alpha=1,glow=0; const char* map=""; };
 PBR material(Surface id,const Spec& spec);

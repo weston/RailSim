@@ -80,7 +80,8 @@ PBR material(Surface id,const Spec& spec) {
         {"RedFabric",0x923024,0,.89},
         {"CherryWood",0xb46236,.025,.48},
         {"PersimmonWood",0x803622,.025,.44},
-        {"CamphorWood",0xbb7434,.025,.49}
+        {"CamphorWood",0xbb7434,.025,.49},
+        {"Safflower",0xeb2038,.34,.22}
     };
     static_assert(sizeof(table)/sizeof(PBR)==Count);
     PBR result=table[id];
@@ -116,7 +117,8 @@ PBR material(Surface id,const Spec& spec) {
             case Series::Osaka:result.rgb=0x08b575;break;
             case Series::Ginza:result.rgb=0xf8b527;break;
             case Series::JNR201:result.rgb=0xf2591b;break;
-            case Series::E8:case Series::E3:result.rgb=0x48287a;break;
+            case Series::E8:result.rgb=0x302180;result.metal=.37;result.rough=.207;break;
+            case Series::E3:result.rgb=0x33207b;result.metal=.37;result.rough=.207;break;
             case Series::DD51:result.rgb=0xcd3c22;break;
             case Series::EF210:result.rgb=0x1259aa;break;
             case Series::M250:result.rgb=0x0c9dde;break;

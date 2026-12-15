@@ -144,7 +144,8 @@ export function rollingStock(renderer, scene) {
       cloth = s.name === 'Fabric' || plum,
       green = cloth && series === 'E235',
       fleck = cloth && series === 'E233',
-      panel = s.name === 'Paint' || s.name === 'Ribbon' || s.name === 'Body';
+      safflower = s.name === 'Safflower',
+      panel = safflower || s.name === 'Paint' || s.name === 'Ribbon' || s.name === 'Body';
     const coating = window ? 0.91 : cloth ? 0 : s.name === 'Zinc' ? 0.13 : steam ? 0.28 : 0.64;
     const m = new T.MeshPhysicalMaterial({
       name: plum ? 'Plum' : s.name,
@@ -164,7 +165,7 @@ export function rollingStock(renderer, scene) {
     if (window) m.forceSinglePass = true;
     // The body, nose and stripes use the same coating, reflections and
     // assembly sweep. Each finish keeps its own colour and metalness.
-    const key = panel ? 'Paint' : green ? 'lime' : fleck ? 'fleck' : s.name;
+    const key = panel && !safflower ? 'Paint' : green ? 'lime' : fleck ? 'fleck' : s.name;
     m.customProgramCacheKey = () => 'car/' + key + (steam ? '/steam' : '');
     m.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, { uLocal: cabin, uReflection: weight, uRaining: wet });
@@ -176,6 +177,20 @@ export function rollingStock(renderer, scene) {
           'varying vec2 vPane;\n' +
           shader.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\nvPane = uv;');
         shader.fragmentShader = 'varying vec2 vPane;uniform float uLamps;\n' + shader.fragmentShader;
+      }
+      if (safflower) {
+        // The brush follows the E3's two ribbons at different rates.
+        // Mirrored tail panels retain the same red-to-yellow transition.
+        shader.uniforms.uGold = { value: new T.Color(0xf69923) };
+        shader.vertexShader =
+          'varying float vGold;\n' +
+          shader.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\nvGold = uv.x;');
+        shader.fragmentShader =
+          'varying float vGold; uniform vec3 uGold;\n' +
+          shader.fragmentShader.replace(
+            '#include <color_fragment>',
+            'diffuseColor.rgb = mix(diffuseColor.rgb, uGold, vGold);\n#include <color_fragment>',
+          );
       }
       if (panel) {
         shader.uniforms.uCoat = coatingPass;

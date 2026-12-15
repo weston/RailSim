@@ -320,7 +320,7 @@ export function displayTrack(canvas, core, index, entry, route) {
       if (series === '800' && isSeatFinish(s.name)) m = seatFinish(s);
       else if (s.name === 'Hearth' || s.name === 'FireDoor') m = stock.hearth(s);
       else if (
-        ['Paint', 'Ribbon', 'Body', 'Fabric', 'Glass', 'Zinc'].includes(s.name) ||
+        ['Paint', 'Ribbon', 'Body', 'Fabric', 'Glass', 'Zinc', 'Safflower'].includes(s.name) ||
         (series === 'E233' && s.name === 'Carmine')
       )
         m = stock.finish(s, steam, series);

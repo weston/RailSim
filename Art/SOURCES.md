@@ -69,6 +69,12 @@ The [V9 formation list](https://raillab.jp/carset/12998) supplies the car number
 
 Side views of the [179](https://kakeyama.image.coocan.jp/tec/179_3.htm) and [168](https://kakeyama.image.coocan.jp/tec/168_3.htm) informed the two window layouts. Two views of the restaurant, [looking down the aisle](https://commons.wikimedia.org/wiki/File:100_V_restaurant_car_19990714.jpg) and [toward the counter](https://commons.wikimedia.org/wiki/File:Grand-shokudo.jpg), inspired the chairs, curtains, lighting and floral panel. The carpet, panel and place settings are original designs. No photograph is included in the train.
 
+## Yamagata Tsubasa
+
+The E3-2000 L63 and E8 G7 are separate, original body lofts. [JR East’s comparison](https://www.jreast.co.jp/press/2019/20200303_ho01.pdf#page=3) gives the 6 m and 9 m nose lengths. [The trains together at Shinjo](https://commons.wikimedia.org/wiki/File:SeriesE3_SeriesE8_Shinjo.jpg), [L63 at Tokyo](https://commons.wikimedia.org/wiki/File:JR-East_E3-2000_L63_Tokyo_Station_20221116.jpg) and [G7](https://commons.wikimedia.org/wiki/File:Series-E8_G7_Tsubasa-128.jpg) guide the shape of the windows, skirts and stripes. [JR East](https://www.jreast.co.jp/train/shinkan/e8.html) describes the E8’s continuous yellow line. The E3’s two ribbons use procedural blends in the browser to approximate the [hand-sprayed gradient](https://trafficnews.jp/post/36355/). The native materials use solid colours.
+
+The lamp banks follow the [E3 subseries comparison](https://aoba-trfc.sakura.ne.jp/publications/gakusai-aoba/pdf/gakusaiaoba2024.pdf#page=80) and the [six markers over the E8 windshield](https://www.katomodels.com/product/n/e8_tsubasa). Both models simplify the internal reflectors. No paint samples, artwork or model data were taken from the references.
+
 ## Kyushu 800 Series
 
 The 800 is an original model of an early U set. The sloping white nose takes its [9.5 m length from this comparison](https://rail.hobidas.com/feature/370774/). The headlight banks, divided cover, fleet number and two low red tail strips follow [a front view of U001](https://commons.wikimedia.org/wiki/File:Series800_U001.jpg) and [this rear view](https://commons.wikimedia.org/wiki/File:Shinkansen_800_Series_Exterior.jpg). [An early set](https://commons.wikimedia.org/wiki/File:800-0_Series_Shinkansen_EMU.jpg) shows the white flares on the lower skirts and the single red line. The photos are references only. The unbranded game model uses its own panel seams and lettering.

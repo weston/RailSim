@@ -348,7 +348,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       }
       if (
         !(shonan && s.name === 'Carmine') &&
-        !['Paint', 'Ribbon', 'Body', 'Fabric', 'Glass', 'Zinc'].includes(s.name)
+        !['Paint', 'Ribbon', 'Body', 'Fabric', 'Glass', 'Zinc', 'Safflower'].includes(s.name)
       )
         return base[i];
       const key = scenicService && [s.name, s.rgb, s.rough, s.metal, spec.steam].join('/');

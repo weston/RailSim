@@ -224,6 +224,8 @@ export async function rideSpeeds(page, engine) {
         const halo = stock.headlamps(body, lights, tail);
         const g = halo.geometry;
         const n = lights.length / 7;
+        if ((m.code === 'E8' && n !== (tail ? 6 : 4)) || (m.code === 'E3' && n !== (tail ? 2 : 4)))
+          throw Error('Wrong Tsubasa lights on ' + m.code);
         if (g.index.count !== 6 * n || g.attributes.position.count !== 4 * n || halo.visible)
           throw Error('Invalid light batch on ' + m.code);
         const sight = (distance) =>
@@ -395,6 +397,22 @@ export async function rideSpeeds(page, engine) {
         colours = [];
       const palette = core.surfaces(0).map((surface, id) => {
         const { name } = surface;
+        if (name === 'Safflower' && m.code === 'E3') {
+          const mat = stock.finish(surface);
+          const shader = { ...ShaderLib.physical, uniforms: {} };
+          mat.onBeforeCompile(shader);
+          const fragment = shader.fragmentShader;
+          if (
+            !shader.uniforms.uGold ||
+            !shader.uniforms.uCoat ||
+            !shader.vertexShader.includes('vGold = uv.x') ||
+            !fragment.includes('uGold, vGold') ||
+            fragment.indexOf('uGold, vGold') > fragment.indexOf('if(uCoat<1.') ||
+            ![cars[0], cars.at(-1)].every((car) => car.body.some((part) => part.id === id))
+          )
+            throw Error('Tsubasa lost its safflower gradient or assembly sweep');
+          return mat;
+        }
         const panel = ['Paint', 'Ribbon', 'Body'].includes(name);
         if (panel) colours.push(id);
         const mat = panel ? stock.finish(surface, design.steam) : new MeshStandardMaterial({ name });
