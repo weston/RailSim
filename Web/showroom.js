@@ -1,4 +1,5 @@
 import { cameraInput } from './lens.js';
+import { roll } from './headboard.js';
 import { displayTrack } from './showroom-stage.js';
 import { releaseAir, lockCoupler } from './morioka.js';
 import { openChime, closeChime } from './commuter.js';
@@ -50,6 +51,9 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
     const { length, body, nose, steam, tour, engine } = stage;
     const { arms } = stage;
     const seats = tour?.motion;
+    const curtain = model.code === 'LSE';
+    let notice = 0,
+      selectedSign = 0;
     const joining = ['E5', 'H5', 'E6'].includes(model.code);
     let join;
     const hands = [];
@@ -74,7 +78,11 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       for (const hand of hands) hand.hidden = true;
     }
     if (tour) {
-      const cafe = tour.cafe ? action('cafe', 'Café', 'dining', 'Café') : '';
+      const cafe = curtain
+        ? action('mark', 'Sign', 'rail', 'Sign')
+        : tour.cafe
+          ? action('cafe', 'Café', 'dining', 'Café')
+          : '';
       const jump =
         tour.green >= 0
           ? action('level', 'Green Car', 'double', 'Green Car') +
@@ -184,6 +192,11 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       roller += Math.max(-drop, Math.min(drop, Number(lowered) - roller));
       const change = reduce.matches ? 1 : dt / 1.28;
       lift += Math.max(-change, Math.min(change, Number(swapped) - lift));
+      if (notice !== selectedSign) {
+        const step = reduce.matches ? roll.length : dt * 1.16;
+        notice += Math.max(-step, Math.min(step, selectedSign - notice));
+        if (selection === 'mark') markSlider();
+      }
       const zoom = lens.scale(3, dt);
       const inside = selection === 'cab';
       stage.draw({
@@ -194,6 +207,8 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         roller,
         lift,
         join,
+        headboard: selection === 'mark',
+        signPosition: notice,
         door,
         dark,
         front: selection === 'front',
@@ -228,12 +243,27 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         door !== target ||
         motion !== Number(moved) ||
         roller !== Number(lowered) ||
+        notice !== selectedSign ||
         lift !== Number(swapped) ||
         zoom !== lens.target
       )
         invalidate();
     }
+    function markSlider() {
+      const name = roll[Math.round(notice) % roll.length][1];
+      cursor.value = Math.round(notice) % roll.length;
+      cursor.setAttribute('aria-valuetext', name);
+      cursor.nextElementSibling.textContent = name;
+      cursor.parentElement.style.setProperty(
+        '--speed',
+        (100 * cursor.valueAsNumber) / (roll.length - 1) + '%',
+      );
+    }
     function position(selection, downstairs) {
+      if (selection === 'mark') {
+        const rear = view.x < -length / 2;
+        return [rear ? 0.16 - length : -0.16, 1.579, rear ? Math.PI : 0, 0.169, 5.252, 3.491];
+      }
       if (selection === 'pistons')
         return [engine.x - 0.681, engine.radius + 0.094, -Math.PI / 2, 0.02, 6.55, 3.295];
       if (selection === 'join') return [view.x, 1.205, -Math.PI / 2, 0.143, 7, 10];
@@ -289,7 +319,13 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         join = undefined;
         frame.querySelector('.rr-caption h2').textContent = title;
       }
-      if (tour?.panorama) {
+      if (curtain) {
+        const b = command('mark'),
+          label = id === 'mark' ? 'Next sign' : 'Sign';
+        b.innerHTML = icon(id === 'mark' ? 'right' : 'rail') + label;
+        b.setAttribute('aria-label', label);
+      }
+      if (tour?.panorama && seats) {
         moved = id === 'tour' && downstairs === seats.id;
         if (!moved) motion = 0;
       }
@@ -391,7 +427,16 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
           jump.setAttribute('aria-label', title);
         }
       }
-      frame.classList.toggle('in-cab', inside || id === 'join' || section);
+      frame.classList.toggle('in-cab', inside || id === 'join' || section || id === 'mark');
+      if (id === 'mark') {
+        frame.querySelector('.rr-caption span').textContent =
+          'Service sign · Car ' + (view.x < -length / 2 ? model.rideCars : 1);
+        cursor.max = roll.length - 1;
+        cursor.setAttribute('aria-label', 'Change the service sign');
+        markSlider();
+        invalidate();
+        return;
+      }
       if (section) {
         frame.querySelector('.rr-caption span').textContent = 'Pistons · ' + engine.stroke + ' mm stroke';
         cursor.max = 360;
@@ -557,6 +602,12 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       cursor.setAttribute('aria-valuetext', (aisle.unit ?? tour.unit) + ' ' + (row + 1) + ' of ' + count);
     }
     cursor.oninput = () => {
+      if (selection === 'mark') {
+        selectedSign = notice = cursor.valueAsNumber;
+        markSlider();
+        invalidate();
+        return;
+      }
       if (selection === 'pistons') {
         if (revolving) playCycle(false);
         degrees = cursor.valueAsNumber;
@@ -658,12 +709,18 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         const b = command('blinds');
         b.setAttribute('aria-pressed', lowered);
         b.setAttribute('aria-label', lowered ? 'Raise blinds' : 'Lower blinds');
+      } else if (curtain && id === 'mark' && selection === 'mark') {
+        // Normalise at the seam so the roll always travels forwards.
+        selectedSign %= roll.length;
+        notice = selectedSign;
+        selectedSign++;
+        invalidate();
       } else if (id === 'cafe') {
         view.x = stage.carCenter(selection === 'tour' && aisle.car === 7 ? 2 : 7);
         preset('tour', 'cafe');
       } else if (id === 'panorama') {
         preset('tour', selection === 'tour' && aisle.mode === 'front' ? false : 'front');
-      } else if (tour?.panorama && id === seats.id && (selection !== 'tour' || aisle.mode !== id)) {
+      } else if (tour?.panorama && id === seats?.id && (selection !== 'tour' || aisle.mode !== id)) {
         preset('tour', id);
       } else if (id === seats?.id) {
         if (seats.shortcut && (selection !== 'tour' || !aisle.hasMotion)) {

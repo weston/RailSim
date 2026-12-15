@@ -1,5 +1,6 @@
 #pragma once
 #include "Vse.h"
+#include "Jacobs.h"
 
 static void checkVse(){
     const auto s=ridePreset(Series::VSE);
@@ -43,13 +44,13 @@ static void checkVse(){
         assert(gear.size()==size_t(i?2:4));
         axles+=int(gear.size());
         for(int pair=0;pair<(i?1:2);pair++){
-            const auto kind=vse::truck(i,pair);
-            const double cx=vse::pivot(s,i,pair);
-            motors+=kind==vse::Stand::Motor;
+            const auto kind=jacobs::truck(s,i,pair);
+            const double cx=jacobs::pivot(s,i,pair);
+            motors+=kind==jacobs::Stand::Motor;
             for(int j=0;j<2;j++){
                 const auto& wheel=gear[2*pair+j];
                 assert(wheel.kind==Part::Axle && std::abs(wheel.x-cx-(j?-1.1:1.1))<1.e-5);
-                assert(wheel.radius==(kind==vse::Stand::Leading?.381:.43));
+                assert(wheel.radius==(kind==jacobs::Stand::Leading?.381:.43));
                 const auto& caps=trucks.meshes.at(Iron).vertices;
                 assert(std::any_of(caps.begin(),caps.end(),[&](const Vertex& v){
                     return v.y>1.14 && std::abs(v.x-wheel.x)<1.e-5 && std::abs(v.z-wheel.radius)<1.e-5;
@@ -68,8 +69,8 @@ static void checkVse(){
     assert(axles==22 && motors==8);
 }
 
-static void checkArticulation(const Corridor& line){
-    const auto s=ridePreset(Series::VSE);
+static void checkArticulation(const Corridor& line,Series series){
+    const auto s=ridePreset(series);
     double turn=0.;
     for(bool reverse:{false,true})for(double t=167.;t<line.distance-168;t+=1.79){
         V previous;
@@ -77,17 +78,17 @@ static void checkArticulation(const Corridor& line){
         for(int i=0;i<s.cars;i++){
             auto body=carriage(t,i,s,0,&line,reverse);
             const auto gear=mechanism(s,roleOf(s,i));
-            if(i)assert((body.point({.275,0,0})-previous).norm()<.001);
+            if(i)assert((body.point({s.gap()/2,0,0})-previous).norm()<.001);
             for(int j=0;j<(i?1:2);j++){
-                const double x=vse::pivot(s,i,j);
-                auto truck=vse::suspension(s,i,j,t,body,&line,reverse);
+                const double x=jacobs::pivot(s,i,j);
+                auto truck=jacobs::suspension(s,i,j,t,body,&line,reverse);
                 previous=body.point(truck.origin);
                 turn=std::max(turn,std::abs(truck.forward.y));
                 const double d=t-sign*(s.carOffset(i)-x);
                 assert((previous-line.point(d)).norm()<.001);
                 for(int k=0;k<2;k++){
                     const auto& wheel=gear[j*2+k];
-                    auto moved=vse::bearing(truck,x,wheel.pose(t));
+                    auto moved=jacobs::bearing(truck,x,wheel.pose(t));
                     const V contact=body.point(moved.origin-truck.up*wheel.radius);
                     assert((contact-line.point(d+sign*(wheel.x-x))).norm()<.004);
                     assert((moved.left-truck.left).norm()<1.e-6);

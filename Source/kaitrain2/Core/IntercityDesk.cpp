@@ -14,6 +14,7 @@ Trim trim(Series id){
         case Rapit:      return {CabBlue,Seal,Silver,0.,0.,0.};
         case Sunrise:    return {CabMist,CabGreen,Timber,0.,0.,0.};
         case GSE:        return {Console,Iron,Carmine,-.17,.183,.177};
+        case LSE:        return {CabGreen,CabSlate,Alloy,-.195,.219,.176};
         case VSE:        return {CabMist,CabSlate,Linen,-.282,.248,.214};
         case Hinotori:   return {Seal,Rubber,Bronze,-.225,.13,.266};
         case Shimakaze:  return {CabMist,CabBlue,Enamel,-.149,.278,.179};
@@ -25,6 +26,36 @@ Trim trim(Series id){
         case E259:       return {CabSlate,Iron,Carmine,-.106,.142,.192};
         default:         return {CabSlate,Console,Enamel,-.095,.18,.209};
     }
+}
+
+// 7004 carries a single master controller in a shallow upper cab.
+// A separate face of round instruments leaves the timetable on the left.
+void hakone(Model& m,const Spec& s,const Trim& t){
+    m.box(t.shell,{-.154,0,-.248},{.624,2.244,.063});
+    m.box(Iron,{-.157,0,-.216},{.609,2.236,.014});
+    m.tube(t.shell,{-.465,-1.118,-.246},{-.465,1.118,-.246},.033,12);
+    m.box(t.shell,{.108,0,-.017},{.153,2.211,.372});
+    m.box(t.face,{.029,0,-.006},{.044,2.127,.353});
+    m.box(Rubber,{.055,0,.193},{.224,2.227,.028});
+    m.box(Alloy,{-.059,0,.181},{.012,2.222,.015});
+    m.box(t.shell,{.063,0,.214},{.185,2.101,.019});
+    for(int side:{-1,1}){
+        auto p=V{.062,side*.642,.225};
+        m.box(Seal,p,{.152,.611,.011});
+        for(int i=-5;i<=5;i++)m.box(Iron,p+V{0,i*.052,.009},{.134,.024,.01});
+    }
+    circularMeter(m,{0,meterOffset(s),0});
+    for(int i=0;i<2;i++)dial(m,{-.019,.534+i*.246,.017},.106,i);
+    for(int i=0;i<2;i++)dial(m,{-.019,-.076-i*.198,.033},.085,2+i);
+    for(double y:{-.278,-.077,.537,.779})m.box(Silver,{-.002,y,-.109},{.019,.093,.021});
+    schedule(m,{.005,-.635,-.017},.329);
+    for(int k:{-1,1}){
+        m.box(Seal,{-.013,k*.968,-.001},{.041,.097,.319});
+        for(int j=-1;j<=1;j++)
+            indicator(m,{-.044,k*.968,j*.108},k==1 && !j?Light:k<0 && j==1?Yellow:Iron);
+    }
+    m.box(Seal,{-.053,.22,.159},{.084,.316,.018});
+    m.box(CabGreen,{-.111,.22,.179},{.052,.304,.012});
 }
 
 void counter(Model& m,const Spec& s,const Trim& t){
@@ -74,7 +105,7 @@ void counter(Model& m,const Spec& s,const Trim& t){
 
 void chair(Model& m,const Spec& s,const Trim& t){
     const double y=meterOffset(s),z=s.loft()?-.785:-.935;
-    if(s.gse() || s.vse()){
+    if(s.gse() || s.articulated()){
         // Above the panorama the driver sits on a low fixed cushion.
         // Keep the entire frame above the observation room ceiling.
         m.box(Seal,{-1.298,y,-.286},{.47,.519,.071});
@@ -290,10 +321,13 @@ void glassDesk(Model& m,const Spec& s,const Trim& t){
 void intercity(Model& m,const Spec& s){
     const auto t=trim(s.series);
     Model desk;
-    counter(desk,s,t);
+    if(s.lse())hakone(desk,s,t);
+    else {
+        counter(desk,s,t);
+        if(s.series==Sunrise || s.series==Rapit)traditional(desk,s,t);
+        else glassDesk(desk,s,t);
+    }
     chair(desk,s,t);
-    if(s.series==Sunrise || s.series==Rapit)traditional(desk,s,t);
-    else glassDesk(desk,s,t);
     controls(desk,s,t);
     m.mount(desk,{{-s.nose()+.937,0,2.736+deskRise(s)}});
 }

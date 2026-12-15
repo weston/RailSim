@@ -382,9 +382,10 @@ static void checkRunningLines(){
         line.course={{132,0,0},{320,-.16,.01},{670,.17,-.012},{1100,-.14,.014},{1468,0,0}};
         line.terrain.resize(11);
         line.prepare();
-        // Ten bodies share eleven wheel assemblies. Check the joints
-        // and individual wheel contacts through the station approaches.
-        checkArticulation(line);
+        // Check the shared bogies and individual wheel contacts through
+        // the station approaches on both articulated formations.
+        checkArticulation(line,Series::VSE);
+        checkArticulation(line,Series::LSE);
         V last;
         for(int i=0;i<=1600;i++){
             const auto f=track(i,&line), g=line.otherTrack(i,f);
@@ -419,7 +420,7 @@ static void checkRunningLines(){
         // Walk from the lead coupler through both changes of spacing and
         // check the midpoint and direction of every pair independently.
         for(const auto& train:{ridePreset(Series::Jet500),ridePreset(Series::Rapit),
-                               ridePreset(Series::GSE),ridePreset(Series::VSE)}){
+                               ridePreset(Series::GSE),ridePreset(Series::VSE),ridePreset(Series::LSE)}){
             for(bool adjacent:{false,true})for(int direction:{1,-1}){
                 for(double head:{238.,345.,1255.,1362.}){
                     double nose=head;
@@ -435,7 +436,7 @@ static void checkRunningLines(){
                         const auto a=axle(front),b=axle(rear);
                         assert((body.point({-(front+rear)*.5,0,0})-(a+b)*.5).norm()<1.e-6);
                         assert((body.forward-(a-b).unit()).norm()<1.e-6);
-                        nose-=direction*(length+.55);
+                        nose-=direction*(length+train.gap());
                     }
                 }
             }
@@ -623,7 +624,7 @@ static void checkShidonai(){
         const double length=train.length(),front=centre-sign*train.trainLength()*.5;
         for(int j=0;j<train.cars;j++){
             const auto car=carriage(front,j,train,0.,&line,!reverse,true);
-            const double s=front+sign*(j*(length+.55)+length*.5);
+            const double s=front+sign*(train.carOffset(j)+length*.5);
             for(double x:{train.bogieInset(),length-train.bogieInset()}){
                 const auto seat=line.localTrack(s+sign*(x-length*.5),false);
                 assert((car.point({-x,0,0})-seat.origin).norm()<.1);

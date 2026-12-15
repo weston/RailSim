@@ -537,13 +537,15 @@ void runningGear(Model& m,Model& bogies,const Spec& s,const TakasakiPlan& plan,i
 Frame foldingPose(const Spec& s,int car,int part,double fraction){
     const auto plan=takasakiPlan(s,car);
     const int gate=part/2;
-    const double sign=gate?-1.:1.,t=std::clamp(fraction,0.,1.);
+    const double leaf=s.lse()?(car==2?.484:.35):plan.leaf;
+    const double center=s.lse()?entryCenter(s,roleOf(s,car),0,car):-plan.gate(gate);
+    const double sign=(s.lse()?car>=5:gate!=0)?-1.:1.,t=std::clamp(fraction,0.,1.);
     // First leaf swings inboard. The following pin rides in a
     // straight guide, forcing precisely the opposite angular travel.
-    const V pin{-plan.gate(gate)+sign*plan.leaf,s.halfWidth()-recess,0};
+    const V pin{center+sign*leaf,s.halfWidth()-recess,0};
     const double angle=sign*1.442*t*t*(3.-2.*t);
     const double c=std::cos(angle),v=std::sin(angle);
-    const V along{-sign*plan.leaf,0,0};
+    const V along{-sign*leaf,0,0};
     const V a{c,v,0},b{-v,c,0};
     Frame pose{{},a,b};
     V before=pin,after=pin;

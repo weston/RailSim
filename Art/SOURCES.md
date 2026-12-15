@@ -43,6 +43,12 @@ Mapzen. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Adminis
 
 kaitrain2 quantizes the heights, groups sea samples and estimates structure types for gameplay. Mapzen and the source agencies have no role in those estimates.
 
+## Odakyu 7000 LSE
+
+The orange train follows 7004 × 11. [Odakyu's history](https://www.odakyu.jp/romancecar/sp/product/) shows the inset light clusters and service name box. [RailFile](https://railfile.jp/odakyu/car/2007/07/7804.html) links both sides of all eleven cars, including [SaHa 7154](https://railfile.jp/odakyu/car/2007/07/7154.html) with its wider folding entrance, [DeHa 7604](https://railfile.jp/odakyu/car/2007/07/7604.html) with the washroom and [DeHa 7504](https://railfile.jp/odakyu/car/2007/07/7504.html) with the resistor grids. The cars run from 7804 to 7004. The [Japanese class history](https://ja.wikipedia.org/wiki/小田急7000形電車) gives dimensions and capacities after refurbishment. [Rail Hobidas](https://rail.hobidas.com/library/7332/) identifies the FS508 and FS008 trucks. [A 2018 journey](https://yukemuri-milkyway.com/odakyu-7000-report/) shows the seat pockets, woven cushions, headrest covers and view through the three lower panes. [Service name references](https://ksweb.org/article/2007/e000270.php) inform the rotating curtain.
+
+All meshes, textiles, lettering layouts and animations are original. The game splits the 145.2 m length symmetrically between the two ends, uses its common track gauge and simplifies the elevated driving desk. The curtain cycles through three historical service names in the viewer. It does not reroute a saved ride.
+
 ## Odakyu 50000 VSE
 
 [Odakyu’s VSE history](https://www.odakyu.jp/thanks/vse/profile/) links to the [2005 Technical Guide](https://www.odakyu.jp/thanks/assets/vse/pdfjs/web/vse_technicalguide.pdf). Its diagrams give the 146.8 m length, 358 places, 11 trucks, driver and observation decks, doors, roof equipment and suspension. The game follows that original layout, including ten rows in car 2. The [Nippon Sharyo photographs](https://www.n-sharyo.co.jp/business/tetsudo/pages/oda50000.htm) show the inward-facing seating option, five-degree outward angle in the main cabin and domed ceiling. See also the [car profiles](https://railfile.jp/odakyu/series/50000/), [two truck designs](https://rail.hobidas.com/bogie/archives/014882.html), [observation and compartment seats](https://odekake.life/odakyu_50000_vse/) and [boarding arrangements](https://www.fuk-traveler.com/train-ride/express-romancecar-vse-inside/).

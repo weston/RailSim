@@ -197,6 +197,7 @@ function underframeShadow(depot, base) {
     let front = 0;
     for (const [i, machine] of machines.entries()) {
       const car = coaches[i];
+      if (car?.offset != null) front = -car.offset;
       machine.place(front, car);
       if (!car) continue;
       const { length, wheels } = car;

@@ -16,6 +16,8 @@
 #include "Kansai.h"
 #include "Odakyu.h"
 #include "Vse.h"
+#include "Jacobs.h"
+#include "Lse.h"
 #include <algorithm>
 namespace rail {
 // A continuous panel with radiused seal and an actual glazed aperture.
@@ -69,7 +71,7 @@ Livery scheme(Series id){
         case Series::JR205:case Series::Osaka:return {Alloy,Body,Body,Paint,Body};
         case Series::Ginza:return {Stripe,Paint,Paint,Stripe,Paint};
         case Series::Rapit:return {Paint,Paint,Paint,Paint,Paint};
-        case Series::GSE:case Series::VSE:return {Paint,Paint,Paint,Stripe,Paint};
+        case Series::GSE:case Series::VSE:case Series::LSE:return {Paint,Paint,Paint,Stripe,Paint};
         case Series::Hinotori:return {Seal,Seal,Paint,Stripe,Paint};
         case Series::Shimakaze:return {Paint,Paint,Body,Stripe,Body};
         case Series::Spacia:case Series::Laview:return {Paint,Paint,Paint,Stripe,Paint};
@@ -295,7 +297,7 @@ void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,Openi
         }
         return;
     }
-    if(windows && (id==Series::GSE || id==Series::VSE)){
+    if(windows && (id==Series::GSE || id==Series::VSE || id==Series::LSE)){
         bool dome=id==Series::GSE;
         const double z=dome?2.491:2.612,half=dome?.746:.573;
         const int n=std::max(1,int(span/(dome?2.376:2.491)));
@@ -1533,11 +1535,12 @@ Model buildCar(Spec spec,Car role,CarBuild options){
             freightCollector(m,spec.length()-6.081,false);
         }
         if(spec.series==Series::M250 && role!=Car::Coach)freightCollector(m,5.432,true);
-    }else if(spec.vse()){
-        const int car=driving?role==Car::Lead?0:9:carIndex;
+    }else if(spec.articulated()){
+        const int car=driving?role==Car::Lead?0:spec.cars-1:carIndex;
         if(driving)buildNose(m,spec,role==Car::Tail,animatedWiper && role==Car::Lead);
         const auto cab=m.meshes.contains(Glazing)?m.meshes.at(Glazing).vertices.size():0;
-        vse::body(m,spec,car,doors,seats,separateChairs && seats);
+        if(spec.lse())lse::body(m,spec,car,folds,seats,separateChairs && seats);
+        else vse::body(m,spec,car,doors,seats,separateChairs && seats);
         saloonGlass(m,spec,cab);
         if(driving)cockpit(m,spec,role==Car::Tail);
         roofEquipment(m,spec,role,car==2 || car==7?3.573:spec.roof(),collector,arm,car);
@@ -1589,7 +1592,7 @@ Model buildCar(Spec spec,Car role,CarBuild options){
         const double ceilingX=x-cabin*.5,litSpan=span-cabin;
         m.box(Linen,{ceilingX,0,h-.38},{litSpan,2.78,.059});
         for(int k:{-1,1}){
-            if(spec.series==Series::GSE || spec.series==Series::VSE || spec.series==Series::ShikiShima)
+            if(spec.loft() || spec.series==Series::ShikiShima)
                 skirtPanels(m,spec,k,L>0.);
             if(!spec.conventional()){
                 bulletFairings(m,spec,split?deckStart(L):L,split,k,length);
@@ -1834,12 +1837,12 @@ Model buildCar(Spec spec,Car role,CarBuild options){
             double a=gear[j-1].x,b=gear[j].x;
             truckFrame(trucks?*trucks:m,spec,role,(a+b)*.5,std::abs(a-b)*.5);
         }
-    }else if(spec.vse()){
-        const int car=role==Car::Lead?0:role==Car::Tail?9:carIndex;
+    }else if(spec.articulated()){
+        const int car=role==Car::Lead?0:role==Car::Tail?spec.cars-1:carIndex;
         if(!steerTrucks)for(int pair=0;pair<(car?1:2);pair++){
-            const double x=vse::pivot(spec,car,pair);
+            const double x=jacobs::pivot(spec,car,pair);
             const bool turn=role==Car::Tail && !trucks;
-            (trucks?*trucks:m).mount(vse::chassis(vse::truck(car,pair)),{{turn?-length-x:x,0.,0.}});
+            (trucks?*trucks:m).mount(jacobs::chassis(jacobs::truck(spec,car,pair)),{{turn?-length-x:x,0.,0.}});
         }
     }else bogies(m,spec,trucks?*trucks:m,role,carIndex);
     auto reverse=[&](Model& part){
@@ -1856,7 +1859,12 @@ Model buildCar(Spec spec,Car role,CarBuild options){
     };
     reverse(m);
     if(arm)reverse(*arm);
-    if(doors && !spec.locomotive())for(auto& group:*doors){
+    if(folds && spec.lse())for(auto& leaf:*folds){
+        saloonGlass(leaf,spec,0);
+        sizeBody(leaf,spec);
+        reverse(leaf);
+    }
+    if(doors && !spec.locomotive() && !spec.lse())for(auto& group:*doors){
         saloonGlass(group,spec,0);
         sizeBody(group,spec);
         reverse(group);

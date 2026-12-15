@@ -38,6 +38,7 @@ export async function rideSpeeds(page, engine) {
       'E259',
       'GSE',
       'VSE',
+      'LSE',
       '001',
       'E261',
       'AE',
@@ -49,7 +50,7 @@ export async function rideSpeeds(page, engine) {
     // local trains can have two cranks or a crank paired with a stick.
     const split = (m) => m.family !== 1 && !oneHandle.has(m.code);
     const twinEntrances = (m) =>
-      (m.family !== 0 && !['285', 'Rapit', 'GSE', 'VSE'].includes(m.code)) ||
+      (m.family !== 0 && !['285', 'Rapit', 'GSE', 'VSE', 'LSE'].includes(m.code)) ||
       [
         'E1',
         'E4',
@@ -72,6 +73,7 @@ export async function rideSpeeds(page, engine) {
     const aftOnly = (m, i) =>
       (m.code === 'Rapit' && (i % 2 === 0 || i === 5)) ||
       (m.code === 'GSE' && (!i || i >= 4)) ||
+      (m.code === 'LSE' && i >= 5) ||
       (m.code === 'VSE' && i >= 5 && i < 9) ||
       (['E3', 'E6', '285'].includes(m.code) && (i === 0 || i === 6)) ||
       (m.code === 'E2' && i === 8) ||
@@ -247,7 +249,7 @@ export async function rideSpeeds(page, engine) {
       for (const [j, car] of cars.entries()) {
         const shell = joined.cars[j];
         const groups = car.folding
-          ? 4
+          ? car.folding.length * 2
           : car.entries
             ? 2
             : (car.singleDoors?.length ?? 0) + Number(!!car.step);
@@ -353,7 +355,7 @@ export async function rideSpeeds(page, engine) {
         (m.family === 0
           ? cars.length < 6 || cars.length > 16
           : cars.length !==
-            (m.code === 'E235'
+            (['E235', 'LSE'].includes(m.code)
               ? 11
               : ['E233', 'VSE'].includes(m.code)
                 ? 10
@@ -378,7 +380,15 @@ export async function rideSpeeds(page, engine) {
       const w9 = m.code === '500W';
       const supreme = m.code === 'N700S';
       const kamome = m.code === 'Kamome';
-      if (tsubame || mini || kodama || w9 || supreme || kamome || ['Rapit', 'GSE', 'VSE'].includes(m.code))
+      if (
+        tsubame ||
+        mini ||
+        kodama ||
+        w9 ||
+        supreme ||
+        kamome ||
+        ['Rapit', 'GSE', 'VSE', 'LSE'].includes(m.code)
+      )
         checkSeatRange(m.code, cars);
       const n1 = m.code === '0';
       const hikari = m.code === '100';
@@ -390,6 +400,8 @@ export async function rideSpeeds(page, engine) {
       const kansai = m.code === 'Rapit';
       const gse = m.code === 'GSE';
       const vse = m.code === 'VSE';
+      const lse = m.code === 'LSE';
+      const articulated = vse || lse;
       if (
         (!testSet &&
           !yamabiko &&
@@ -406,7 +418,7 @@ export async function rideSpeeds(page, engine) {
           !seto &&
           !kansai &&
           !gse &&
-          !vse &&
+          !articulated &&
           new Set(m.code === 'Gunma' || ls01 ? cars.map((c) => c.body) : cars).size >
             (m.code === 'Gunma' ? 5 : yamanote ? 6 : shonan ? 9 : rapid ? 8 : 4)) ||
         cars[0] === cars.at(-1)
@@ -453,7 +465,7 @@ export async function rideSpeeds(page, engine) {
         !seto &&
         !kansai &&
         !gse &&
-        !vse &&
+        !articulated &&
         m.code !== 'Gunma' &&
         middle.some(
           (car, i) =>
@@ -466,6 +478,37 @@ export async function rideSpeeds(page, engine) {
         )
       )
         throw Error('Duplicated intermediate car geometry on ' + m.code);
+      if (lse) {
+        if (
+          cars.map((c) => c.seats.length / 4).join(',') !== '50,44,30,36,44,44,44,36,32,44,50' ||
+          m.rideCapacity !== 454 ||
+          m.speed !== 110 ||
+          Math.abs(cars.at(-1).offset + cars.at(-1).span - 145.2) > 0.0001 ||
+          new Set(cars.map((c) => c.chair)).size !== 1 ||
+          cars.some(
+            (c, i) =>
+              c.chairs ||
+              !c.chair?.length ||
+              c.gallery ||
+              c.width !== 1.45 / 1.65 ||
+              c.folding?.length !== 1 ||
+              c.span !== (!i || i === 10 ? 16.15 : 12.1) ||
+              c.style !== 0 ||
+              c.pitch !== 0.97 ||
+              !!c.aftOnly !== aftOnly(m, i) ||
+              c.doorPart !== (i ? 3 : 6) ||
+              c.parts[0] !== c.parts[1] ||
+              c.parts[0] !== cars[0].parts[0],
+          )
+        )
+          throw Error('7004 seating, axle sharing or gates');
+        if (
+          cars[1].parts[2] !== cars[2].parts[2] ||
+          cars[1].parts[2] !== cars[7].parts[2] ||
+          cars[1].parts[2] === cars[3].parts[2]
+        )
+          throw Error('FS008 bogies need unpowered frames');
+      }
       if (vse) {
         if (
           cars.map((c) => c.seats.length / 4).join(',') !== '48,40,12,40,40,40,40,10,40,48' ||
@@ -875,6 +918,7 @@ export async function rideSpeeds(page, engine) {
         Rapit: '2,5',
         GSE: '2,4,6',
         VSE: '3,8',
+        LSE: '2,5,7,10',
         E235: '3,6,9',
         OM400: '',
         0: '2,4,6,8,10,12',
@@ -1050,7 +1094,22 @@ export async function rideSpeeds(page, engine) {
       if (offset !== frames.length || !frames.every(Number.isFinite)) throw Error('Missing poses ' + m.code);
       // One board batch per train. Exercise both sides and the reversed
       // cab with deliberately different headings and a floating origin.
-      if (m.family !== 1 && !m.freight && m.code !== 'Stars') {
+      if (lse) {
+        const local = [],
+          group = new Group();
+        const coaches = cars.map((car) => ({ ...car, length: car.span, body: new Group() }));
+        const update = carriageSigns(group, coaches, m.code, 'Tokyo', local, 'Yokohama');
+        const first = coaches[0].body.children[0],
+          last = coaches.at(-1).body.children[0];
+        if (!first || !last || first.material !== last.material) throw Error('Missing service curtain');
+        const sheet = first.material.map;
+        const y = sheet.offset.y;
+        update(1);
+        if (Math.abs(y - sheet.offset.y - 1 / 3) > 0.0001) throw Error('Curtain has not advanced');
+        first.geometry.dispose();
+        last.geometry.dispose();
+        local.forEach((x) => x.dispose());
+      } else if (m.family !== 1 && !m.freight && m.code !== 'Stars') {
         const train = new Group(),
           local = [];
         const coaches = cars.map((car) => ({ ...car, length: car.span, body: new Group() }));
@@ -1401,11 +1460,12 @@ export async function rideSpeeds(page, engine) {
         core.modelPose(0, 0, NaN) !== null
       )
         throw Error('Invalid cab test position or speedometer on ' + expected.code);
+      const gap = expected.code === 'LSE' ? 0.4 : 0.55;
       const count = display.cars.reduce((sum, c) => sum + c.parts.length + 1, 0);
       if (
         display.cars.length !== expected.rideCars ||
         Math.abs(
-          display.length + 0.55 - display.cars.reduce((d, c) => d + (c.span ?? display.body) + 0.55, 0),
+          display.length + gap - display.cars.reduce((d, c) => d + (c.span ?? display.body) + gap, 0),
         ) > 0.001 ||
         (expected.family === 0 && !display.cars[0].trucks?.length) ||
         display.cars.slice(1).some((c) => c.trucks) ||
@@ -1452,6 +1512,21 @@ export async function rideSpeeds(page, engine) {
           )
             throw Error('Door panels did not clear the opening on ' + expected.code);
           start += (1 + car.parts.length) * 16;
+        }
+      } else if (expected.code === 'LSE') {
+        let start = 0;
+        for (const [i, car] of display.cars.entries()) {
+          const index = start + (1 + car.doorPart) * 16;
+          if ((!i || i === 10) && car.gallery !== 1.936) throw Error('7004 panorama');
+          if (
+            car.folding?.length !== 1 ||
+            rolled[index] !== 1 ||
+            Math.abs(open[index] - Math.cos(1.442)) > 0.0001 ||
+            Math.abs(open[index + 1] + open[index + 17]) > 0.0001 ||
+            (i < 5 ? 1 : -1) * open[index + 1] < 0.98
+          )
+            throw Error('Incorrect folding gate on LSE car ' + (i + 1));
+          start += 16 * (car.parts.length + 1);
         }
       } else if (doubleEnded && !expected.freight) {
         if (expected.code === 'GSE') {
@@ -1568,7 +1643,11 @@ export async function rideSpeeds(page, engine) {
       const handles = split(m) ? 2 : Number(handle);
       if (
         cars.at(-1).parts.length !==
-        (m.code === 'Gunma' ? 8 : hauled ? 4 : (vse ? 4 : 5) + rearPanels + handles + Number(mini))
+        (m.code === 'Gunma'
+          ? 8
+          : hauled
+            ? 4
+            : (articulated ? 4 : 5) + (lse ? 2 : rearPanels) + handles + Number(mini))
       )
         throw Error('Unexpected equipment on the final wagon of ' + m.code);
       if (yamanote || shonan || rapid || tsubame || mini || kodama || w9) {
@@ -1696,11 +1775,11 @@ export async function rideSpeeds(page, engine) {
           car.wheels.some(
             (x, j) =>
               x >= 0 ||
-              x <= -car.span - (vse ? 1.376 : 0) ||
+              x <= -car.span - (vse ? 1.376 : lse ? 1.301 : 0) ||
               Math.abs(track[at + 16 * (1 + j) + 12] - x) > 0.001,
           ) ||
           !car.span ||
-          car.parts.length + (vse ? car.axles / 2 : 0) !== original.parts.length ||
+          car.parts.length + (articulated ? car.axles / 2 : 0) !== original.parts.length ||
           car.entries?.join() !== original.entries?.join() ||
           car.singleDoors?.join() !== original.singleDoors?.join() ||
           !!car.pantograph !== !!original.pantograph ||
@@ -1708,7 +1787,7 @@ export async function rideSpeeds(page, engine) {
         )
           throw Error('Misaligned lifting cell ' + (i + 1) + ' on ' + m.code);
         at += 16 * (car.parts.length + 1);
-        head -= car.span + 0.55;
+        head -= car.span + (lse ? 0.4 : 0.55);
       }
       if (at !== track.length || batch.reduce((n, c) => n + 1 + c.wheels.length * 3, 0) > 96)
         throw Error('Factory frame or contact count ' + m.code);
@@ -1718,7 +1797,7 @@ export async function rideSpeeds(page, engine) {
     stock.dispose();
     return rides;
   });
-  assert.equal(results.length, 57);
+  assert.equal(results.length, 58);
   for (const r of results) {
     assert.ok(r.peak <= r.limit + 0.001 && Math.round(r.peak) === r.limit, JSON.stringify(r));
     assert.ok(r.resumed && r.paid === 100 && r.seconds < 170, JSON.stringify(r));

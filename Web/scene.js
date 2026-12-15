@@ -374,7 +374,8 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       }
       if (['Linen', 'Carpet'].includes(s.name)) {
         const mat = stock.saloon(base[i], entry.code, length);
-        if (['E5', 'H5', 'N700S', 'Chuo', '323', '285'].includes(entry.code)) mat.color.setHex(s.rgb);
+        if (['E5', 'H5', 'N700S', 'Chuo', '323', '285', 'LSE', 'VSE', 'GSE'].includes(entry.code))
+          mat.color.setHex(s.rgb);
         if (['Chuo', '323'].includes(entry.code) && s.name === 'Carpet') mat.roughness = s.rough;
         local.push(mat);
         return mat;
@@ -421,10 +422,12 @@ export async function createScene(canvas, core, catalog, progress, initial) {
         anchors: car.seats,
         chairs: car.chairs,
         width: car.width,
+        offset: car.offset,
         length: car.span ?? length,
         wheels: car.wheels,
         entries: car.entries,
         singleDoors: car.singleDoors,
+        folding: car.folding,
         aftOnly: car.aftOnly,
         upperWindows: car.upperWindows,
         rows: car.rows,
@@ -467,7 +470,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       }
     }
     const currentStop = () =>
-      (coaches[0]?.entries || coaches[0]?.singleDoors) && latest.shift?.trip
+      (coaches[0]?.entries || coaches[0]?.singleDoors || coaches[0]?.folding) && latest.shift?.trip
         ? scenicService && !(waiting && latest.shift.reverse)
           ? latest.shift.origin
           : latest.shift.destination

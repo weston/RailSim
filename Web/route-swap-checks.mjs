@@ -47,6 +47,9 @@ async function departures() {
   if (models.some((m) => m.code === 'VSE' && m.rideCars === 10)) {
     tickets.push([1, 'GSE', 0.51], [3, 'GSE', 0.63], [41, 'VSE', 0.4], [4, 'VSE', 0.59]);
   }
+  if (models.some((m) => m.code === 'LSE')) {
+    tickets.push([5, 'LSE', 0.41], [10, 'LSE', 0.6]);
+  }
   const results = [];
   let uses = 0;
   for (let pass = 0; pass < 3; pass++) {

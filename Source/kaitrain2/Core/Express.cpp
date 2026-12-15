@@ -1,6 +1,7 @@
 #include "Express.h"
 #include "Odakyu.h"
 #include "Vse.h"
+#include "Lse.h"
 
 namespace rail::express {
 using enum Series;
@@ -80,6 +81,9 @@ V Hull::point(double y,double z,double raise)const{
             x=.191*lip+.079*y*y+.462*arc(y,1.135)+.282*ease((z-1.782)/1.723)
                 +.346*length*ease((z-3.014)/1.582)+.539*arc(y)*ease((z-3.176)/1.239);
             break;
+        case LSE:
+            if(s.lse())return lse::point(y,z,raise);
+            [[fallthrough]];
         case VSE:
             if(s.vse())return vse::point(y,z,raise);
             x=.149*lip+1.098*arc(y)+.598*ease((z-1.326)/2.326)
@@ -324,7 +328,7 @@ void Hull::shell(Model& m,Window front,Surface skin,Surface roofMat,Window lower
             double a=.064,b=.812;
             if(id==E259 || id==Sunrise){a=.043;b=.755;}
             if(s.seto()){a=.078;b=.929;rise=.092;}
-            if(id==GSE || id==VSE){a=.026;b=.941;}
+            if(s.loft()){a=.026;b=.941;}
             if(id==Spacia){a=.045;b=.911;rise=.018;}
             if(id==Mizukaze || id==ShikiShima){a=.04;b=.901;rise=.042;}
             if(id==Shimakaze){a=.045;b=.866;rise=.019;}
@@ -395,6 +399,8 @@ WiperSweep expressGlass(const Spec& s){
         case Series::Laview:return {2.161,3.221,.451,true,.627};
         case Series::GSE:return s.gse()?WiperSweep{3.608,3.872,.952,false}
                                              :WiperSweep{3.597,4.194,1.064,false};
+        case Series::LSE:if(s.lse())return {3.408,3.786,.867,false};
+                         [[fallthrough]];
         case Series::VSE:return s.vse()?WiperSweep{3.491,3.832,.861,false}
                                      :WiperSweep{3.586,4.084,.889,false};
         case Series::Hinotori:return {2.312,3.075,.86,false};
@@ -408,9 +414,10 @@ WiperSweep expressGlass(const Spec& s){
 void expressFront(Model& m,const Spec& s,bool rear){
     express::Hull h(s);
     if(s.gse())odakyu::cab(m,s,rear);
+    else if(s.lse())lse::cab(m,s,rear);
     else if(s.vse())vse::cab(m,s,rear);
     else if(s.series==Series::Sunrise || s.series==Series::E259)express::highCab(m,h,rear);
-    else if(s.series==Series::GSE || s.series==Series::VSE)express::romancecar(m,h,rear);
+    else if(s.loft())express::romancecar(m,h,rear);
     else if(s.series==Series::Hinotori || s.series==Series::Shimakaze || s.series==Series::Spacia)
         express::faceted(m,h,rear);
     else if(s.series==Series::Mizukaze || s.series==Series::ShikiShima)express::cruiseTrain(m,h,rear);

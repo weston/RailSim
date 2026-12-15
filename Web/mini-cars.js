@@ -95,13 +95,14 @@ export function weave(s, series) {
   const kamome = series === 'Kamome';
   const rapid = series === 'Chuo';
   const lounge = series === 'GSE' && green;
+  const checks = series === 'LSE' && s.name === 'IndigoWeave';
   const sunset = series === 'VSE' && sun;
   const flecks = series === 'Rapit' && ['GoldWeave', 'IvoryWeave', 'SandWeave'].includes(s.name);
   const blue = supreme && s.name === 'IndigoWeave';
   const floor = supreme && s.name === 'SandWeave';
   const diamond = (hayabusa || supreme) && s.name === 'CocoaWeave';
   cloth.customProgramCacheKey = () =>
-    (lounge ? '70051/' : sunset ? '50001/' : 'mini/') +
+    (checks ? '7004/' : lounge ? '70051/' : sunset ? '50001/' : 'mini/') +
     (supreme
       ? s.name + '/J1/'
       : kamome
@@ -132,17 +133,28 @@ export function weave(s, series) {
         );
       shader.fragmentShader = 'varying float vRepeat;\n' + shader.fragmentShader;
     }
-    const paint = sunset
+    const paint = checks
       ? `
+      // Paired pale blue and rust dashes between the woven seat ribs.
+      vec2 cloth=vec2(vTuft.y,vTuft.z+vTuft.x)*vec2(44.,58.);
+      float scale=1.-smoothstep(.28,1.,length(fwidth(cloth)));
+      vec2 dash=abs(fract(cloth+vec2(.34*floor(cloth.y),0.))-.5);
+      float fill=(1.-smoothstep(.06,.18,dash.x))*(1.-smoothstep(.31,.43,dash.y));
+      vec3 yarn=mix(vec3(.094,.157,.213),vec3(.201,.076,.021),mod(floor(cloth.x),2.));
+      diffuseColor.rgb+=yarn*fill*scale;
+      diffuseColor.rgb*=.96+.116*cos(cloth.x*1.51)*scale;
+    `
+      : sunset
+        ? `
       vec2 p=vec2(vTuft.y, vTuft.z-vTuft.x*.19)*vec2(84.,115.);
       float fadeTuft=1.-smoothstep(.24,1.22,length(fwidth(p)));
       float yarn=sin(6.2831*p.x)*cos(6.2831*p.y+sin(p.x));
       diffuseColor.rgb*=.964+.028*cos(p.y*.31)+fadeTuft*(.087*yarn+.055*sin(p.y*3.142));
     `
-      : lounge
-        ? hakone
-        : flecks
-          ? `
+        : lounge
+          ? hakone
+          : flecks
+            ? `
       // Two-tone rosettes on the seat inserts and rolled side bolsters.
       vec2 yarn=vec2(vTuft.y+vTuft.x*.34,vTuft.z-vTuft.x)*vec2(51.,64.);
       float speckleFade=1.-smoothstep(.23,1.12,length(fwidth(yarn)));
@@ -153,9 +165,9 @@ export function weave(s, series) {
       float stitch=1.-smoothstep(.037,.171,length(at+.06));
       diffuseColor.rgb*=1.+speckleFade*(.082-.541*fleck+.366*stitch);
     `
-          : rapid
-            ? s.name === 'PlumWeave'
-              ? `
+            : rapid
+              ? s.name === 'PlumWeave'
+                ? `
         vec2 p=vec2(vTuft.y,vTuft.z-vTuft.x)*12.;
         float motifFade=1.-smoothstep(.12,.684,length(fwidth(p)));
         float a=sin((p.y+p.x)*6.2831+sin(6.2831*p.x));
@@ -164,28 +176,28 @@ export function weave(s, series) {
         diffuseColor.rgb+=vec3(.108,.013,.003)*motifFade*smoothstep(.26,.893,a);
         diffuseColor.rgb*=.722+.315*smoothstep(-.09,.247,vTuft.x);
       `
-              : `
+                : `
         float q=692.*vTuft.y+28.*vTuft.z;
         float rib=sin(q)*(1.-smoothstep(.52,3.14,fwidth(q)));
         diffuseColor.rgb*=.732+.211*smoothstep(.183,.654,vTuft.z)+.085*rib;
       `
-            : kamome
-              ? kamomeCloth(s.name)
-              : sun
-                ? `
+              : kamome
+                ? kamomeCloth(s.name)
+                : sun
+                  ? `
         // Red seat pans, orange backs, almost yellow headrests.
         float t=smoothstep(-.064,.78,vTuft.z);
         diffuseColor.rgb=mix(vec3(.482,.006,.008),vec3(1.,.151,.004),smoothstep(.04,.55,t));
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.724,.013),smoothstep(.46,1.,t));
         `
-                : green
-                  ? `
+                  : green
+                    ? `
           float r = vTuft.z-vTuft.x;
           float wave=sin(44.*r+sin(23.*vTuft.y))*sin(109.*r);
           diffuseColor.rgb*=.94+.079*wave+.092*cos(35.*vTuft.y);
           `
-                  : blue
-                    ? `
+                    : blue
+                      ? `
           // Horizontally streaked blue moquette. Suppress the small
           // threads as their spacing falls below a pixel on distant rows.
           vec2 q=vec2(vTuft.y,vTuft.z-vTuft.x)*vec2(11.,152.);
@@ -193,14 +205,14 @@ export function weave(s, series) {
           float dye=sin(6.28*q.y+2.1*sin(q.x+.18*q.y))+.41*cos(2.73*q.y+3.*sin(.26*q.x));
           diffuseColor.rgb*=1.+.164*loom*dye;
           `
-                    : twill || diamond
-                      ? `
+                      : twill || diamond
+                        ? `
           vec2 q=vec2(vTuft.y+vTuft.x*.22,vTuft.z-vTuft.x)*${twill ? 'vec2(68.,43.)' : 'vec2(37.,28.)'};
           float loom=1.-smoothstep(.11,.7,length(fwidth(q)));
           float thread=${twill ? 'cos(6.28318*(q.x+abs(fract(q.y)-.5)))' : 'cos(6.28318*q.x)*cos(6.28318*q.y)'};
           diffuseColor.rgb*=1.+${twill ? '.168' : '.108'}*loom*thread;
          `
-                      : '';
+                        : '';
     const shade = floor
       ? `
       float dist=abs(vTuft.y-.25);
@@ -247,6 +259,7 @@ export function weave(s, series) {
 // the window. Keep the seat's colours, shape and exact transform,
 // but draw an entire car's seats as a single instanced mesh.
 const fabrics = {
+  LSE: [['IndigoWeave', 'IndigoWeave', 'Linen']],
   VSE: [['SafflowerWeave', 'CharcoalWeave', 'SafflowerWeave']],
   GSE: [['RiverWeave', 'CharcoalWeave', 'SandWeave']],
   Rapit: [
@@ -302,7 +315,7 @@ function distantChair(series, variant, finishes) {
   const green =
     series === 'Rapit'
       ? variant === 1
-      : variant === 0 && !tsubame && !['500', '500W', 'Kamome', 'Chuo', 'GSE', 'VSE'].includes(series);
+      : variant === 0 && !tsubame && !['500', '500W', 'Kamome', 'Chuo', 'GSE', 'VSE', 'LSE'].includes(series);
   const safflower = series === 'E8' && !green;
   const [cloth, shell, linen] = fabrics[series === '500W' ? '500' : series][variant].map(
     (name) => finishes[name],

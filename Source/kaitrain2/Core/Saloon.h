@@ -74,6 +74,7 @@ inline bool greenCar(const Spec& s,int car){
 }
 inline bool aftOnly(const Spec& s,int car){
     if(s.gse())return !car || car>=4;
+    if(s.lse())return car>=5;
     if(s.vse())return car>=5 && car!=9;
     if(s.kansai())return car%2==0 || car==5;
     if(s.supreme())return false;
