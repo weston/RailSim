@@ -1,7 +1,7 @@
 import * as T from 'three';
 import { file } from './files.js';
 
-// Both hemispheres stay in world space when you turn your head.
+// The full panorama stays in world space when you turn your head.
 // Preview the pass while walking around a train with an observation end.
 const views = {
   beppu: ['beppu', 'beppu-moon'],
@@ -15,14 +15,21 @@ const views = {
 export function cabinWindows(scene, floor, trash, invalidate, { forward, islands, ocean, pass }) {
   const loader = new T.TextureLoader();
   const maps = new Map();
+  // Cylindrical equal-area projection, paired with window-captures.mjs.
+  // Share the same sphere across every room. The horizon gets the most
+  // detail and the rear windows see the other side of the railway.
+  const radius = 26;
+  const geometry = new T.SphereGeometry(radius, 96, 56);
+  const { position, uv } = geometry.attributes;
+  for (let i = 0; i < uv.count; i++) uv.setY(i, 0.5 + (0.5 * position.getY(i)) / radius);
   const sphere = new T.Mesh(
-    new T.SphereGeometry(26, 72, 42),
+    geometry,
     new T.MeshBasicMaterial({ side: T.BackSide, toneMapped: false, fog: false }),
   );
   let disposed = false;
   sphere.name = 'Window view';
   sphere.visible = false;
-  if (ocean) sphere.rotation.y = -0.631;
+  if (ocean) sphere.rotation.y = -0.657;
   scene.add(sphere);
   trash.add(sphere.material);
   trash.add({
@@ -34,15 +41,16 @@ export function cabinWindows(scene, floor, trash, invalidate, { forward, islands
     const along = forward || (islands && (room?.car == null || room.car === 0 || room.car === 5));
     const location = pass || (ocean ? 'sagami' : along ? 'hills' : islands ? 'islands' : 'sunrise');
     const name = views[location][night ? 1 : 0];
-    const panorama = location === 'beppu';
     if ((room || pass) && !maps.has(name)) {
-      const map = loader.load(file('Art/Spots/' + name + '.jpg'), () => {
+      const map = loader.load(file('Art/Spots/' + name + '.webp'), () => {
         if (!disposed) invalidate();
       });
       map.colorSpace = T.SRGBColorSpace;
-      map.wrapS = along && !panorama ? T.MirroredRepeatWrapping : T.RepeatWrapping;
-      map.offset.x = panorama ? 0.5 : along ? 1.5 : 0;
-      map.repeat.x = panorama ? -1 : -2;
+      map.wrapS = T.RepeatWrapping;
+      // Frame the rear lounges on Beppu and Miyajima. On the Sunrise
+      // the upstairs berth faces back toward Yokohama's Ferris wheel.
+      map.offset.x = ['beppu', 'miyajima'].includes(location) || name === 'twilight' ? 0.5 : 1;
+      map.repeat.x = -1;
       maps.set(name, map);
       trash.add(map);
     }
@@ -57,7 +65,7 @@ export function cabinWindows(scene, floor, trash, invalidate, { forward, islands
     floor.visible = !sphere.visible;
     if (!sphere.visible) return;
     sphere.position.copy(eye);
-    if (!along) sphere.position.y -= ocean ? 0.785 : islands ? 1.173 : night ? 3.49 : 1.528;
+    if (!along) sphere.position.y -= ocean ? 1.331 : islands ? 1.173 : night ? 3.49 : 1.528;
   };
 }
 

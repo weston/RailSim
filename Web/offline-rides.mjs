@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readdir } from 'node:fs/promises';
 
 // Start the default game cold with network access disabled. This must work in
 // both the cached Pages app and the standalone file.
@@ -54,4 +55,18 @@ export async function offlineRide(page, url) {
   assert.deepEqual(bought.trains, ['E233', 'EF210']);
   assert.deepEqual(bought.lines, saved.lines);
   assert.equal(await tour.isVisible(), false);
+  // Check decoding through both the embedded URLs and the installed
+  // cache. A missing window view otherwise leaves an empty workshop.
+  const windows = (await readdir('Art/Spots')).filter((file) => file.endsWith('.webp'));
+  assert.ok(windows.includes('beppu.webp') && windows.includes('miyajima-moon.webp'));
+  await page.evaluate(async (files) => {
+    for (const file of files) {
+      const path = 'Art/Spots/' + file;
+      const img = new Image();
+      img.src = globalThis.kaitrain2Files?.[path] ?? path;
+      await img.decode();
+      if (img.width < 2048 || img.height !== Math.ceil(img.width / Math.PI / 16) * 16)
+        throw Error('Bad window panorama ' + file);
+    }
+  }, windows);
 }

@@ -39,7 +39,8 @@ export function balconyView(motion) {
     side: -0.061 * steps + 0.586 * edge,
     rise: -0.646 * steps + 0.459 * edge,
     tilt: 0.364 * smootherstep(progress, 0, 0.45) - 0.069 * edge,
-    yaw: -0.932 * smootherstep(progress, 0.482, 1),
+    // Turn toward the gate on the sea side as the track curves away.
+    yaw: 0.871 * smootherstep(progress, 0.482, 1),
     slide: 0.875 * smootherstep(motion, 0, 0.32),
   };
 }

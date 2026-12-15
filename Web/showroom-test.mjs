@@ -236,8 +236,22 @@ export async function showroomTest(browser, url, engine) {
                 handle: o.children[0].position.z,
               });
             }
-            if (o.name === 'Window view' && o.visible)
+            if (o.name === 'Window view' && o.visible) {
+              const { image, repeat, offset } = o.material.map;
+              if (
+                repeat.x !== -1 ||
+                ![0.5, 1].includes(offset.x) ||
+                image.height !== Math.ceil(image.width / Math.PI / 16) * 16
+              )
+                throw Error('Window panorama repeated or cropped');
+              const { position, uv } = o.geometry.attributes;
+              const i = Math.floor(position.count / 4);
+              if (
+                Math.abs(uv.getY(i) - (0.5 + position.getY(i) / (2 * o.geometry.parameters.radius))) > 0.00001
+              )
+                throw Error('Wrong vertical mapping in the window view');
               window.frameCheck.windowView = o.material.map.image.src.split('/').at(-1);
+            }
             if (o.isPointLight && o.position.y > 3.65 && o.intensity > 0)
               window.frameCheck.arrival = o.color.b > o.color.r;
             if (o.isInstancedMesh && o.material?.name === 'GoldWeave') {
@@ -960,11 +974,11 @@ export async function showroomTest(browser, url, engine) {
     await p.waitForFunction(() => window.frameCheck.shellBacks === 42 && window.frameCheck.shellLegs === 42);
     await action('light');
     await p.waitForFunction(
-      () => window.frameCheck.arrival && window.frameCheck.windowView === 'moonrise.jpg',
+      () => window.frameCheck.arrival && window.frameCheck.windowView === 'moonrise.webp',
     );
     await action('light');
     await p.waitForFunction(
-      () => window.frameCheck.arrival === false && window.frameCheck.windowView === 'torii.jpg',
+      () => window.frameCheck.arrival === false && window.frameCheck.windowView === 'torii.webp',
     );
     await fits(568, 320);
     await action('recline');
@@ -992,7 +1006,7 @@ export async function showroomTest(browser, url, engine) {
     await fits(390, 844);
     await p.waitForFunction(
       () =>
-        window.frameCheck.windowView === 'beppu.jpg' &&
+        window.frameCheck.windowView === 'beppu.webp' &&
         window.frameCheck.beds?.length === 2 &&
         window.frameCheck.x < -62,
     );
@@ -1014,7 +1028,7 @@ export async function showroomTest(browser, url, engine) {
     await slider.fill('1000');
     assert.equal(await slider.getAttribute('aria-valuetext'), 'Picture window · Car 7');
     await action('light');
-    await p.waitForFunction(() => window.frameCheck.windowView === 'beppu-moon.jpg');
+    await p.waitForFunction(() => window.frameCheck.windowView === 'beppu-moon.webp');
     await action('room');
     assert.equal(await slider.getAttribute('aria-valuetext'), 'Blue Moon · Car 1');
     await action('piano');
@@ -1044,7 +1058,7 @@ export async function showroomTest(browser, url, engine) {
       () =>
         window.frameCheck.x < -201 &&
         window.frameCheck.eye > 3.1 &&
-        window.frameCheck.windowView === 'miyajima.jpg',
+        window.frameCheck.windowView === 'miyajima.webp',
     );
     const stairs = await sample();
     assert.equal(Math.abs(stairs.balcony.slide), 0);
@@ -1054,7 +1068,7 @@ export async function showroomTest(browser, url, engine) {
     assert.equal(await p.locator('[data-model=balcony]').getAttribute('aria-label'), 'Go back');
     await fits(320, 568);
     await action('light');
-    await p.waitForFunction(() => window.frameCheck.windowView === 'miyajima-moon.jpg');
+    await p.waitForFunction(() => window.frameCheck.windowView === 'miyajima-moon.webp');
     await action('balcony');
     await p.waitForFunction(
       (x) => Math.abs(window.frameCheck.x - x) < 0.0001 && !window.frameCheck.balcony.slide,
@@ -1083,7 +1097,7 @@ export async function showroomTest(browser, url, engine) {
     // tapping positions projected from the camera.
     await p.waitForFunction(() => {
       const { windowView, keys } = window.frameCheck;
-      return windowView === 'sengan.jpg' && keys?.[51].x - keys?.[39].x > innerWidth / 2;
+      return windowView === 'sengan.webp' && keys?.[51].x - keys?.[39].x > innerWidth / 2;
     });
     const keys = (await sample()).keys;
     assert.equal(keys.length, 88);
@@ -1109,7 +1123,7 @@ export async function showroomTest(browser, url, engine) {
     await action('light');
     await p.waitForFunction(
       () =>
-        window.frameCheck.windowView === 'sengan-moon.jpg' && window.frameCheck.keys.every((k) => !k.active),
+        window.frameCheck.windowView === 'sengan-moon.webp' && window.frameCheck.keys.every((k) => !k.active),
     );
     for (const title of [
       'Window table · Car 6',
@@ -1133,7 +1147,7 @@ export async function showroomTest(browser, url, engine) {
     assert.equal(await slider.getAttribute('aria-valuetext'), 'Premium · Car 1');
     await fits(390, 844);
     await p.waitForFunction(
-      () => window.frameCheck.windowView === 'sagami.jpg' && window.frameCheck.premiumTurn?.length === 20,
+      () => window.frameCheck.windowView === 'sagami.webp' && window.frameCheck.premiumTurn?.length === 20,
     );
     const seatsAtRest = (await sample()).premiumPivots;
     await p.touchscreen.tap(195, 422);
@@ -1151,7 +1165,7 @@ export async function showroomTest(browser, url, engine) {
       coast,
     );
     await action('light');
-    await p.waitForFunction(() => window.frameCheck.windowView === 'sagami-moon.jpg');
+    await p.waitForFunction(() => window.frameCheck.windowView === 'sagami-moon.webp');
     await action('light');
     await fits(320, 568);
     for (const label of [
@@ -1374,9 +1388,9 @@ export async function showroomTest(browser, url, engine) {
     assert.equal(await slider.getAttribute('aria-valuetext'), 'Observation · Car 1');
     await action('cafe');
     assert.equal(await slider.getAttribute('aria-valuetext'), 'Upper café · Car 3');
-    await p.waitForFunction(() => window.frameCheck.windowView === 'minoura.jpg');
+    await p.waitForFunction(() => window.frameCheck.windowView === 'minoura.webp');
     await action('light');
-    await p.waitForFunction(() => window.frameCheck.windowView === 'coaster.jpg');
+    await p.waitForFunction(() => window.frameCheck.windowView === 'coaster.webp');
     await action('light');
     assert.equal(await p.locator('[data-model=room]').getAttribute('aria-label'), 'Downstairs');
     await fits(320, 568);
@@ -1421,7 +1435,9 @@ export async function showroomTest(browser, url, engine) {
     await slider.fill('1000');
     assert.equal(await slider.getAttribute('aria-valuetext'), 'Seat 4 of 4');
     await action('panorama');
-    await p.waitForFunction(() => window.frameCheck.windowView === 'torii.jpg' && window.frameCheck.x > -2.6);
+    await p.waitForFunction(
+      () => window.frameCheck.windowView === 'torii.webp' && window.frameCheck.x > -2.6,
+    );
     await action('inward');
     await facing(true);
     assert.equal(await p.locator('.rr-caption span').innerText(), 'Lounge · Car 1');
@@ -1451,14 +1467,14 @@ export async function showroomTest(browser, url, engine) {
       }, Number(extended));
     await ladderPose(false);
     await action('panorama');
-    await p.waitForFunction(() => window.frameCheck.windowView === 'torii.jpg' && window.frameCheck.x > -2);
+    await p.waitForFunction(() => window.frameCheck.windowView === 'torii.webp' && window.frameCheck.x > -2);
     assert.equal(await p.locator('.rr-caption span').innerText(), 'Front row · Car 1');
     assert.equal(await slider.getAttribute('aria-valuetext'), 'Seat 2 of 4');
     await slider.fill('1000');
     assert.equal(await slider.getAttribute('aria-valuetext'), 'Seat 4 of 4');
     await fits(320, 568);
     await action('light');
-    await p.waitForFunction(() => window.frameCheck.windowView === 'moonrise.jpg');
+    await p.waitForFunction(() => window.frameCheck.windowView === 'moonrise.webp');
     await action('ladder');
     await ladderPose(true);
     assert.equal(await p.locator('[data-model=ladder]').getAttribute('aria-label'), 'Fold up');
@@ -1511,10 +1527,10 @@ export async function showroomTest(browser, url, engine) {
     const nextRoom = p.locator('[data-model=room]');
     assert.equal(await nextRoom.isVisible(), false);
     await action('tour');
-    await p.waitForFunction(() => window.frameCheck.windowView === 'dawn.jpg');
+    await p.waitForFunction(() => window.frameCheck.windowView === 'dawn.webp');
     await fits(320, 568);
     await action('light');
-    await p.waitForFunction(() => window.frameCheck.windowView === 'twilight.jpg');
+    await p.waitForFunction(() => window.frameCheck.windowView === 'twilight.webp');
     for (const [i, title] of [
       'Upstairs',
       'Downstairs',

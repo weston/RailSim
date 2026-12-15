@@ -37,7 +37,10 @@ if [[ "$mode" == package || "$mode" == profile || "$mode" == test* || "$mode" ==
     fi
     mkdir -p "$out/Art/Fleet" "$out/Art/Spots" "$out/Art/Sound" "$out/vendor"
     cp Art/{*.png,Commuters.bin,Outfits.bin,Travellers.bin,Highlands.bin,Seto.bin,Canopy.webp,Tea.webp,Outfits.jpg,*_diff_1k.jpg,*_alpha_1k.jpg,*_rough_1k.jpg,*_nor_gl_1k.jpg,Japan.jpg,sky.hdr,SOURCES.md} "$out/Art/"
-    cp Art/Spots/*.jpg "$out/Art/Spots/"
+    for view in Art/Spots/*.webp; do
+        rm -f "$out/${view%.webp}.jpg"
+    done
+    cp Art/Spots/*.{jpg,webp} "$out/Art/Spots/"
     cp Art/Sound/*.mp3 "$out/Art/Sound/"
     # Only the baked foliage atlas and live canvas instruments are used on web.
     rm -f "$out"/Art/tree_small_02_leaves_*.jpg "$out/Art/Panel.png"

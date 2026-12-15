@@ -724,6 +724,10 @@ Look down on [Shiki-shima](https://railf.jp/news/2017/05/02/163000.html) in Fly 
 
 ## Developer checks
 
+The shop tours use stationary 360° views captured inside the game. Compare the front and rear lounges of Shiki-shima. Look up through the curved glazing, then try the moon button. The same track should run past both ends without repeating the bridge.
+
+After a browser build, use `node Web/window-captures.mjs` to render the panoramas. Check the images in `BuildLocal/windows` before running the same command with `--write`. Set `ONLY=sengan,sengan-moon` on both commands to regenerate just the Akita views. Rebuild to include them.
+
 After a browser build, `node Web/steam-cab-test.mjs` compares rendered pixels in front of the fire doors before, during and after pausing. Use `BROWSER=webkit` for the WebKit pass. The simulation tests exercise the regulator hinge and gauge positions at all three tested boiler lengths.
 
 Run `Scripts/test.sh` to exercise all models at their shortest, standard and longest front lengths. `Scripts/mac.sh smoke` checks the gallery, isolated save files, boarding and driving in the app. `Scripts/mac.sh fleet` renders exteriors, cab views and selected interior views into BuildLocal/Fleet. `Scripts/mac.sh cards` writes native comparison shots to BuildLocal/MacCards.
