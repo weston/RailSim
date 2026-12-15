@@ -581,8 +581,7 @@ export function displayTrack(canvas, core, index, entry, route) {
       });
       stock.contact(shell, car.span ?? body);
       if (car.lamps) lamps.push(stock.headlamps(shell, car.lamps, i > 0));
-      for (const [j, part] of car.parts.entries()) {
-        const piece = batches.piece(part, i, shell);
+      for (const [j, piece] of batches.parts(car, i, shell).entries()) {
         if (car.junior && j >= car.junior.first && j < car.junior.first + 2) handles.push(piece);
         shell.add(piece);
         nodes.push(piece);

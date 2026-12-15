@@ -309,6 +309,14 @@ export async function createScene(canvas, core, catalog, progress, initial) {
   // rides. The passing train and all its buffers still leave at release.
   const servicePaint = new Map(),
     serviceCopies = new Map();
+  // Keep the program references for one draw when changing trains. A
+  // matching finish on the next train can take its own reference before
+  // three.js deletes the linked program. Geometry and maps leave at once.
+  const retiring = [];
+  function retire(resource) {
+    if (resource.isMaterial && retiring.length < 128) retiring.push(resource);
+    else resource.dispose();
+  }
   function assemble(slot, spec) {
     const entry = catalog.models[spec.series];
     const length = (entry.length - 0.55 * (entry.cars - 1)) / entry.cars;
@@ -440,8 +448,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
         body.add(trucks);
       }
       let index = 0;
-      for (const part of car.parts) {
-        const piece = batches.piece(part, carIndex, body);
+      for (const piece of batches.parts(car, carIndex, body)) {
         (trucks && index++ < car.axles ? trucks : body).add(piece);
         nodes.push(piece);
       }
@@ -559,14 +566,14 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       },
       dispose() {
         chairsLOD?.dispose();
-        batches.dispose();
+        batches.dispose(retire);
         root.remove(group);
         const buffers = new Set();
         group.traverse((node) => {
           if (node.isMesh) buffers.add(node.geometry);
         });
         for (const buffer of buffers) buffer.dispose();
-        for (const mat of local) mat.dispose();
+        for (const resource of local) retire(resource);
       },
     };
   }
@@ -752,6 +759,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
     if (latest.shift?.factory) plant.mirror(renderer, camera, compact, latest, elapsed);
     stock.capture(compact, elapsed, trains[latest.active + 1] ?? trains[0], latest);
     ranges.render(renderer, camera, anchor, compact);
+    while (retiring.length) retiring.pop().dispose();
     if (warming.length) {
       const start = performance.now();
       do {

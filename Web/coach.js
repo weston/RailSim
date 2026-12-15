@@ -95,7 +95,7 @@ export function fittingBatches(materials, keep) {
       sets.get(key).push(part);
     }
     for (const [group, pieces] of sets) {
-      if (pieces.length === 1 && !pieces[0].drive) {
+      if (pieces.length === 1 && !pieces[0].drive && pieces[0].joint === undefined) {
         result.push(pieces[0]);
         continue;
       }
@@ -119,6 +119,9 @@ export function fittingBatches(materials, keep) {
           const slot = byID.get(p.id).slot;
           for (let j = v + 6; j < v + p.vertices.length; j += 8) vertices[j] = slot;
         }
+        // Only the plain metal valve gear uses the second coordinate.
+        if (p.joint !== undefined)
+          for (let j = v + 7; j < v + p.vertices.length; j += 8) vertices[j] = p.joint;
         if (p.drive) {
           // All sliding parts follow the fixed vertices. Only this tail
           // of the buffer needs an upload, even after a frame off screen.
@@ -202,6 +205,7 @@ export function coachBatches(train, build, manufacturing, shared) {
   const templates = new Map(),
     finishes = new Map(),
     batches = [],
+    rigs = [],
     placed = new T.Sphere(),
     world = new T.Matrix4();
   // Keep separate program state for the instanced shader variant. The
@@ -250,19 +254,60 @@ export function coachBatches(train, build, manufacturing, shared) {
     }
     if (meshes.length) batches.push({ poses, meshes, bounds, local });
   }
-  return {
-    piece(parts, car, body) {
-      let template = templates.get(parts);
-      if (!template) {
-        template = { shape: build(parts), copies: [] };
-        templates.set(parts, template);
+  function piece(parts, car, body) {
+    let template = templates.get(parts);
+    if (!template) {
+      template = { shape: build(parts), copies: [] };
+      templates.set(parts, template);
+    }
+    // The factory lifts each shell away from its trucks during assembly.
+    if (manufacturing) return template.shape.clone();
+    const node = new T.Group();
+    for (const part of template.shape.children) if (part.material.transparent) node.add(part.clone());
+    template.copies.push({ node, body, car });
+    return node;
+  }
+  // A steam chassis has twenty differently shaped moving links, all
+  // untextured metal. Give each vertex exactly one rigid transform.
+  // The renderer uses the same bones in the shadow and colour passes.
+  function motion(parts, body) {
+    const bones = parts.map(() => new T.Bone());
+    const skeleton = new T.Skeleton(bones);
+    rigs.push(skeleton);
+    // Carry a temporary joint number through the finish merge. As with
+    // the door batches, don't write to the cached WebAssembly meshes.
+    const sections = parts.flatMap((group, joint) => group.map((p) => ({ ...p, joint })));
+    const pack = build(sections);
+    for (const piece of pack.children) {
+      const { geometry, material } = piece;
+      const uv = geometry.getAttribute('uv');
+      const joints = new T.BufferAttribute(new Uint8Array(4 * uv.count), 4);
+      const weights = new T.BufferAttribute(new Uint8Array(4 * uv.count), 4, true);
+      for (let i = 0; i < uv.count; i++) {
+        joints.array[i * 4] = uv.getY(i);
+        weights.array[i * 4] = 255;
       }
-      // The factory lifts each shell away from its trucks during assembly.
-      if (manufacturing) return template.shape.clone();
-      const node = new T.Group();
-      for (const part of template.shape.children) if (part.material.transparent) node.add(part.clone());
-      template.copies.push({ node, body, car });
-      return node;
+      geometry.setAttribute('skinIndex', joints);
+      geometry.setAttribute('skinWeight', weights);
+      const mesh = new T.SkinnedMesh(geometry, material);
+      mesh.name = 'Valve gear';
+      mesh.bind(skeleton, new T.Matrix4());
+      mesh.castShadow = piece.castShadow;
+      mesh.receiveShadow = piece.receiveShadow;
+      // Includes the full sweep of the longest four-axle side rod.
+      mesh.boundingSphere = new T.Sphere(new T.Vector3(-6, 0, 1), 5.72);
+      body.add(mesh);
+    }
+    return bones;
+  }
+  return {
+    piece,
+    parts(car, index, body) {
+      const { start = 0, end = 0 } = car.rods ?? {};
+      const bones = end && motion(car.parts.slice(start, end), body);
+      return car.parts.map((part, i) =>
+        i >= start && i < end ? bones[i - start] : piece(part, index, body),
+      );
     },
     finish() {
       for (const { shape, copies } of templates.values()) {
@@ -291,9 +336,13 @@ export function coachBatches(train, build, manufacturing, shared) {
         batch.instanceMatrix.needsUpdate = true;
       }
     },
-    dispose() {
+    dispose(retire) {
+      for (const rig of rigs) rig.dispose();
       for (const { meshes } of batches) for (const mesh of meshes) mesh.dispose();
-      for (const material of finishes.values()) material.dispose();
+      for (const material of finishes.values()) {
+        if (retire) retire(material);
+        else material.dispose();
+      }
     },
   };
 }

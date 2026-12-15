@@ -581,7 +581,17 @@ val formation(const Spec& s,Assembly& train,Stage stage){
                 wheels.set(n++,part.x);
             item.set("wheels",wheels);
         }
-        if(i==0&&s.steam())item.set("driverRadius",steamLayout(s.series).radius);
+        if(i==0&&s.steam()){
+            item.set("driverRadius",steamLayout(s.series).radius);
+            // The works lifts whole assemblies, so it keeps its normal
+            // chassis nodes. Elsewhere the motion shares one rigid rig.
+            if(!factory){
+                auto start=std::find_if(gear.begin(),gear.end(),[](const Mechanism& p){
+                    return p.kind==Part::CouplingRod;
+                });
+                item.set("rods",object({{"start",val(int(start-gear.begin()))},{"end",val(int(gear.size()))}}));
+            }
+        }
         if(splitTrucks){
             item.set("axles",int(gear.size()));
             item.set("trucks",mesh(trucks,true));

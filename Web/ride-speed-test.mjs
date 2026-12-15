@@ -10,7 +10,7 @@ export async function rideSpeeds(page, engine) {
     const { dolly } = await import('./works-motion.js');
     const { railGeometry } = await import('./sculpt.js');
     const { carriageSigns } = await import('./side-boards.js');
-    const { fittingBatches, slidingDoors } = await import('./coach.js');
+    const { coachBatches, fittingBatches, slidingDoors } = await import('./coach.js');
     const { chairRows } = await import('./mini-cars.js');
     const { rollingStock } = await import('./finish.js');
     const { underground } = await import('./underground.js');
@@ -167,6 +167,68 @@ export async function rideSpeeds(page, engine) {
         }
       }
       for (const a of trash) a.dispose();
+    }
+    function checkMotion({ cars, surfaces }, poses, code) {
+      const engine = cars[0];
+      const { start, end } = engine.rods;
+      if (end - start !== 20 || cars.slice(1).some((c) => c.rods))
+        throw Error('Incorrect steam linkage range on ' + code);
+      const finishes = surfaces.map(({ name }) => new MeshStandardMaterial({ name }));
+      const merge = fittingBatches(finishes, () => {});
+      const car = new Group(),
+        railway = new Group();
+      const batches = coachBatches(
+        railway,
+        (parts) => {
+          const group = new Group();
+          for (const p of merge(parts)) group.add(new Mesh(railGeometry(p), finishes[p.id]));
+          return group;
+        },
+        false,
+      );
+      railway.add(car);
+      const moving = batches.parts(engine, 0, car);
+      for (const piece of moving) {
+        piece.matrixAutoUpdate = false;
+        car.add(piece);
+      }
+      batches.finish();
+      const layers = car.children.filter((c) => c.isSkinnedMesh);
+      if (layers.length !== 1) throw Error('Unbatched motion on ' + code);
+      const mesh = layers[0];
+      const { position, skinIndex, skinWeight } = mesh.geometry.attributes;
+      const seen = new Set();
+      const fixed = new Vector3(),
+        actual = new Vector3(),
+        expected = new Vector3();
+      const matrices = moving.map(() => new Matrix4());
+      // Compare sampled vertices at all four quarters of a turn. Include
+      // a translated and rotated parent, as on a curving route.
+      for (const [j, pose] of poses.entries()) {
+        car.rotation.z = 0.73 * j;
+        car.position.set(170 - 19 * j, 86 * j, 0.42 * j);
+        for (const [i, piece] of moving.entries()) {
+          piece.matrix.fromArray(pose, 16 * (i + 1));
+          piece.matrixWorldNeedsUpdate = true;
+          matrices[i].copy(piece.matrix);
+        }
+        railway.updateMatrixWorld(true);
+        for (let i = 0; i < position.count; i += 7) {
+          const joint = skinIndex.getX(i);
+          if (joint >= end - start || skinWeight.getX(i) !== 1 || skinWeight.getY(i) !== 0)
+            throw Error('Steam gear lost its rigid transform on ' + code);
+          seen.add(joint);
+          fixed.fromBufferAttribute(position, i);
+          mesh.applyBoneTransform(i, actual.copy(fixed));
+          expected.copy(fixed).applyMatrix4(matrices[start + joint]);
+          if (!(expected.distanceTo(actual) < 1e-5) || !mesh.boundingSphere.containsPoint(actual))
+            throw Error('Invalid link pose or bounds on ' + code);
+        }
+      }
+      if (seen.size !== 20) throw Error('Missing links on ' + code);
+      batches.dispose();
+      railway.traverse((p) => p.geometry?.dispose());
+      for (const material of finishes) material.dispose();
     }
     function checkDoors({ cars, surfaces }, code, frames, opened, closed) {
       const finishes = surfaces.map(
@@ -925,6 +987,7 @@ export async function rideSpeeds(page, engine) {
         const poses = Array.from({ length: 5 }, (_, j) =>
           core.modelPose((engine.driverRadius * j * Math.PI) / 2, 0, 0).slice(),
         );
+        checkMotion(display, poses, expected.code);
         const piston = [];
         for (let j = 0; j < engine.parts.length; j++) {
           const start = 16 * (1 + j),
