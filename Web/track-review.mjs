@@ -344,6 +344,36 @@ const kayanuma = [
   }),
 );
 
+// Stay with one E233 for the whole Sanyo ride. Each percentage is
+// measured from the boarding platform. The Outside camera looks back.
+const miyajima = [
+  ['Miyajima', 0, false, [
+    [12.4, 27.7, 'Ferry at the side, gate ahead', 'The boat beyond the six pillars'],
+    [18.8, 40, 'The gate fills the side window', 'Looking back through the portal'],
+    [29, 65, 'A rocky cove before the tunnel', 'A freighter off the second bay'],
+    [61, 72, 'Alongside the works', 'The white frames at Kanmon'],
+    [82, 90, 'Kokura through the tunnel mouth', 'Containers beside the platform approach'],
+  ]],
+  ['MiyajimaReturn', 1, true, [
+    [5, 15.5, 'Out of Kokura towards Kanmon', 'Looking back at the harbour crane'],
+    [27, 30, 'Daylight through the ribs', 'The train clears the portal'],
+    [42, 42, 'A freighter off the headland', 'The works behind the train'],
+    [71.9, 61, 'Spot the ferry between the pillars', 'Under the hill before Miyajima'],
+    [76.4, 86.7, 'From the gate to the car ferry', 'The gate and shrine at sunset'],
+  ]],
+].flatMap(([name, sky, reverse, stops]) =>
+  [1, 3].map((view) => ({
+    name: name + (view === 1 ? '-Driver' : '-Outside'),
+    title: (reverse ? 'Back to Hiroshima' : 'Miyajima to Kanmon') + (view === 1 ? ' · Driver' : ' · Outside'),
+    train: 'E233',
+    metres: 2880,
+    view,
+    sky,
+    reverse,
+    rows: stops.map(([cab, outside, front, back]) => [35, cab, outside, view === 1 ? front : back]),
+  })),
+);
+
 let sheets = chuoOnly ? chuo : standard;
 if (process.env.FLEET === '1') sheets = [...chuo, ...sleeper];
 if (process.env.OBSERVATION === '1') sheets = raised;
@@ -354,6 +384,7 @@ if (process.env.BAYS === '1') sheets = bays;
 if (process.env.RIDGES === '1') sheets = ridges;
 if (process.env.FIVE_TRAINS === '1') sheets = fiveTrains;
 if (process.env.KAYANUMA === '1') sheets = kayanuma;
+if (process.env.MIYAJIMA === '1') sheets = miyajima;
 const file = (sheet, side, index) => FRAMES + '/' + sheet.name + '-' + index + '-' + side + '.jpg';
 await matchedRides(
   sheets.flatMap((sheet) =>
@@ -403,7 +434,7 @@ try {
       cards,
       train: sheet.train === 'Chuo' ? 'E233-0 Chuo Rapid' : sheet.train ?? 'E233',
       title: sheet.title,
-      wholeFrame: sheets === fiveTrains || sheets === kayanuma,
+      wholeFrame: [fiveTrains, kayanuma, miyajima].includes(sheets),
       wideCab: (sheets === fields || sheets === ridges) && sheet.train === 'E233',
       view: sheet.view,
       light: ['Day', 'Sunset', 'Night'][sheet.sky ?? 0],

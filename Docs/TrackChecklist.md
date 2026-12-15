@@ -1,6 +1,6 @@
 # A view from every cab
 
-[Cab views by train and direction](TrackSightlines.csv) · [Kayanuma at sunset](#a-yellow-flag-at-kayanuma) · [Five round trips](#five-short-rides-with-the-instruments-in-view) · [Five from Driver](Captures/Track/Driver.webp) · [Five from Outside](Captures/Track/Outside.webp) · [How the track works and source photographs](TrackScenery.md) · [Original 51-line comparison](RouteScenery.md#driver-and-outside-checklist)
+[Cab views by train and direction](TrackSightlines.csv) · [Through the gate at Miyajima](#a-ferry-through-the-gate-at-miyajima) · [Kayanuma at sunset](#a-yellow-flag-at-kayanuma) · [Five round trips](#five-short-rides-with-the-instruments-in-view) · [Five from Driver](Captures/Track/Driver.webp) · [Five from Outside](Captures/Track/Outside.webp) · [How the track works and source photographs](TrackScenery.md) · [Original 51-line comparison](RouteScenery.md#driver-and-outside-checklist)
 
 Try the two rides from Takamatsu. Both pass a railcar turning at Tadotsu. One stays on the coast and meets a freight train at the paper mill. The other loses its wires and winds into the gorge below the vine bridge.
 
@@ -155,6 +155,17 @@ In these **20 pairs**, each row follows one train out and back in daylight on [m
 - On the 285 from Okayama, look down on the roofs at Iwakuro. Watch the white lighthouse on Nabeshima pass the right window coming back from Takamatsu.
 - On the C11 from Kushiro, look just left of the chimney for the flying cranes. In Outside, find the ones standing on the snowy riverbank.
 
+### A ferry through the gate at Miyajima
+
+Board the E233 from Kokura. As you round the headland, watch the right half of the windscreen. At 72% you can catch the [car ferry between the red pillars](TrackScenery.md#a-ferry-through-the-gate-at-miyajima). In the other direction, the ferry moves from the front to the side window as you leave Hiroshima.
+
+| Ride | Driver | Outside |
+| --- | --- | --- |
+| Daylight towards Kokura | [From the gate to the lights of the port](Captures/Track/Miyajima-Driver.webp) | [Across the bay and into the tunnel](Captures/Track/Miyajima-Outside.webp) |
+| Sunset towards Hiroshima | [A white wake behind the gate](Captures/Track/MiyajimaReturn-Driver.webp) | [From the harbour crane to the shrine](Captures/Track/MiyajimaReturn-Outside.webp) |
+
+Each sheet follows one 2,880 m ticket. The HUD is hidden, the cab is intact and the train, camera, weather and position match between [main at 4fe326e](https://github.com/weston/kaitrain2/commit/4fe326eb43a8e2c0a30a792a84ab73bfc6c9ea42) and [scenery at c7317d5](https://github.com/weston/kaitrain2/commit/c7317d5e4ef9cce60a606676fcc547749b178aab). These **20 pairs** bring the total to **900 comparisons with main**.
+
 ### A yellow flag at Kayanuma
 
 On Kushiro → Shibecha, look to the right for the [log station](TrackScenery.md#a-yellow-flag-at-kayanuma) and to the left for a pair of cranes opening their wings. On the way back, the station is on the left. In Outside the camera looks back at the train, so the sides swap again.
@@ -164,7 +175,7 @@ On Kushiro → Shibecha, look to the right for the [log station](TrackScenery.md
 | Daylight towards Shibecha | [The station steps, the doors and a crane beside the boiler](Captures/Track/Marsh-Driver.webp) | [Feeding birds and a yellow flag](Captures/Track/Marsh-Outside.webp) |
 | Sunset towards Kushiro | [The flock in the right window](Captures/Track/MarshReturn-Driver.webp) | [The log walls in the evening light](Captures/Track/MarshReturn-Outside.webp) |
 
-Read down each sheet to move along the platform in five different trains. The KiHa 40 and the C11 give two very different views through a side window. All ten tickets cover 2,560 m. The HUD is off and the original frame is intact. Each pair matches the train, camera, weather and position on [main at 4fe326e](https://github.com/weston/kaitrain2/commit/4fe326eb43a8e2c0a30a792a84ab73bfc6c9ea42) and [scenery at d48ed22](https://github.com/weston/kaitrain2/commit/d48ed22de2ec4e122e4f8968e54786524dcbfaef). These **20 pairs** bring the total to **880 comparisons with main**.
+Read down each sheet to move along the platform in five different trains. The KiHa 40 and the C11 give two very different views through a side window. All ten tickets cover 2,560 m. The HUD is off and the original frame is intact. Each pair matches the train, camera, weather and position on [main at 4fe326e](https://github.com/weston/kaitrain2/commit/4fe326eb43a8e2c0a30a792a84ab73bfc6c9ea42) and [scenery at d48ed22](https://github.com/weston/kaitrain2/commit/d48ed22de2ec4e122e4f8968e54786524dcbfaef).
 
 ### Comparing revisions
 
@@ -183,7 +194,7 @@ The [five-train cab guide](https://github.com/weston/kaitrain2/blob/110ed664cfb8
 - The regional sheets contain **204 matched pairs** from the running game. Each pair uses the same short E233 ticket, camera, direction, progress, daytime sky and hidden HUD. The desktop Driver and Outside views both go out. Outside looks back. The phone views go out and back in portrait WebKit at 390 × 844.
 - The 51 individual journeys reuse each regional Driver and Outside pair and add **204 more pairs** at other points along the line.
 - The last two numeric columns give percentages from the **boarding station**. A return view at 10 means 10% of the way back. The camera often sees the same place before reaching it in either direction. The [visibility test](../Web/route-sight-checks.mjs) checks the [phone positions](../Web/route-sights.mjs) in all four layouts.
-- The first two numeric columns describe the outbound E233. The number of tracks counts the open running lines. The two grades give the steepest planned climb and descent in metres per kilometre. The diagrams compare [main](https://github.com/weston/kaitrain2/commit/4fe326eb43a8e2c0a30a792a84ab73bfc6c9ea42) and [scenery](https://github.com/weston/kaitrain2/commit/d48ed22de2ec4e122e4f8968e54786524dcbfaef) with the same 60-train fleet, sampling each E233 ticket every eight metres. Their right panel shows where the other tracks move closer or farther away. Other trains can have different distances and approaches.
+- The first two numeric columns describe the outbound E233. The number of tracks counts the open running lines. The two grades give the steepest planned climb and descent in metres per kilometre. The diagrams compare [main](https://github.com/weston/kaitrain2/commit/4fe326eb43a8e2c0a30a792a84ab73bfc6c9ea42) and [scenery](https://github.com/weston/kaitrain2/commit/c7317d5e4ef9cce60a606676fcc547749b178aab) with the same 60-train fleet, sampling each E233 ticket every eight metres. Their right panel shows where the other tracks move closer or farther away. Other trains can have different distances and approaches.
 - Another **42 pairs** cover six crossings and fifteen night rides. In these sheets Outside shows the return. The five-ride samplers reuse frames from the regional galleries.
 - Look [past the E5 window pillars](Captures/Track/E5-Windscreen.webp) in **three pairs**. Spot the truck in the apple orchard outside Aomori, the first suspension tower above Maiko and the waterfall at Ikura. These are the points used in the cab guide.
 - The [longer E5 tickets from Driver](Captures/Track/E5-Driver.webp) and [Outside](Captures/Track/E5-Outside.webp) add **20 more pairs**. Look for the airport train on the rising branch at Hineno, and try both directions along Yokohama’s waterfront. These are still short rides. The game selects a longer stretch of track for this train.
@@ -266,7 +277,7 @@ The [five-train cab guide](https://github.com/weston/kaitrain2/blob/110ed664cfb8
 | [48 Osaka → Okayama](Captures/Routes/48.webp) | [2.24 · 2](Captures/Track/Line-48.webp) | 14 / 15 | 30 / 47 | 27 / 48 | Look for a tiered waterfall in the brief opening at the Shin-Kobe platform. The next portal frames the run towards Himeji. |
 | [34 Okayama → Hiroshima](Captures/Routes/34.webp) | [2.24 · 2](Captures/Track/Line-34.webp) | 13 / 13 | 22.5 / 32.5 | 46 / 26.25 | Pass Fukuyama Castle and follow the channel to the shipyard. From Hiroshima, look for both cranes as the tunnel opens. |
 | [49 Hiroshima → Hakata](Captures/Routes/49.webp) | [2.88 · 2](Captures/Track/Line-49.webp) | 14 / 16 | 74 / 90 | 72 / 10 | After Tokuyama and Shin-Kanmon, a blue monorail crosses on top of its beams. Look for the white train approaching on the return. |
-| [35 Hiroshima → Kokura](Captures/Routes/35.webp) | [2.88 · 2](Captures/Track/Line-35.webp) | 16 / 22 | 12 / 27 | 12 / 68 | Look for the gate in the Miyajima shallows. The line swings through the works before the long descent under Kanmon. |
+| [35 Hiroshima → Kokura](Captures/Routes/35.webp) | [2.88 · 2](Captures/Track/Line-35.webp) | 16 / 22 | 12 / 27 | 12 / 68 | Watch for the [car ferry through the gate](#a-ferry-through-the-gate-at-miyajima) on the way back. From Hiroshima, pass the shrine and the works before descending under Kanmon. |
 | [36 Kokura → Hakata](Captures/Routes/36.webp) | [1.60 · 2](Captures/Track/Line-36.webp) | 15 / 18 | 24.5 / 40 | 21 / 48.5 | Follow the industrial sidings past the ladle cars. Count three white stoves beside the furnace, then look for the stadium dome. |
 | [37 Hakata → Kumamoto](Captures/Routes/37.webp) | [2.24 · 2](Captures/Track/Line-37.webp) | 6 / 7 | 31 / 57 | 31 / 43 | Count three turning waterwheels before the levee. Find the two towers of the Chikugo lift bridge, then the greenhouses. |
 | [38 Kumamoto → Kagoshima](Captures/Routes/38.webp) | [2.24 · 2](Captures/Track/Line-38.webp) | 23 / 16 | 15 / 22 | 61 / 13 | Find the Relay Tsubame across the Shin-Yatsushiro platform and the turtle park opposite. Later, spot both wheelhouses on the ferry. |
