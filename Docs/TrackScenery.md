@@ -416,11 +416,11 @@ The [horizon test](../Web/route-horizon-checks.mjs) reads the sky and terrain be
 
 The [regional diagrams](TrackChecklist.md) show heading, elevation and spacing along the same ticket. The [plotter](../Web/route-traces.mjs) samples the native railway every eight metres and measures the shift of the formation centre. At Kyoto the two local lines use the [turnout curve](../Source/kaitrain2/Core/LocalLines.cpp) between the outside tracks. On the Akita diagram the second line appears only at Shidonai. A dashed line can disappear underneath the solid one where the two versions agree. Shading marks spans, bores, intermediate platforms and crossings on the new alignment.
 
-On the E233, try [Toyama → Kanazawa](Captures/Track/Line-20.webp) and [Kyoto → Osaka](Captures/Track/Line-28.webp). These 1.60 km rides have the most similar sequence of turns on the starter train by the measure below. At 65% of the ride the first train heads 3.24° off its departure bearing. The second has straightened out. In the first cab, look for the wooden drums of Tsuzumimon. In the second, count the four tracks over the Yodo.
+On the E233, try [Toyama → Kanazawa](Captures/Track/Line-20.webp) and [Kyoto → Osaka](Captures/Track/Line-28.webp). Both rides cover 1.60 km. At 45% of each ticket the first train points 2.18° to the right of its starting direction, the second 6.03° to the left. In the first cab, look for the wooden drums of Tsuzumimon. In the second, count the four tracks over the Yodo.
 
 The [shape check](../Web/route-shape-checks.mjs) reads the direction of the rails from WebAssembly every 5% of each ticket, from 5% to 95%. A longer version of the same curve would have the same readings. It checks each return in reverse order and compares both directions against every other line, including different ticket lengths. At least one reading has to differ by more than 2°. This is a check for repeated track shapes. The [cab guide](TrackSightlines.csv) and the screenshots check the actual view.
 
-On the [58-train build](https://github.com/weston/kaitrain2/commit/a12e238dca51c70666d8e7a2c1b4b8492a81ebb9), the closest match across all 833 combinations was Takasaki → Niigata at 2.88 km and Aomori → Hakodate at 2.72 km. Their greatest heading difference at the sampled points was 2.50° at 45% of the journey. Among E233 tickets the closest pair was Okayama → Hiroshima and Hakata → Kumamoto. Their greatest difference was 3.52° at 30%. Look at the two cabs [700 metres out](Captures/Track/WhichLineSpotting-After.webp). Fukuyama’s castle wall fills one window and the red Chikugo lift bridge fills the other.
+On the [59-train build](https://github.com/weston/kaitrain2/commit/aefafffeb6a414033b5c846edc9a60c1df7ef9f9), 884 combinations of line and current ticket length produced 765,862 comparisons between different lines. The closest match was Takasaki → Niigata at 2.88 km and Aomori → Hakodate at 2.72 km. Their greatest heading difference at the sampled points was 2.50° at 45% of the journey. Among E233 tickets the closest pair was Okayama → Hiroshima and Hakata → Kumamoto. Their greatest difference was 3.52° at 30%. Look at the two cabs [700 metres out](Captures/Track/WhichLineSpotting-After.webp). Fukuyama’s castle wall fills one window and the red Chikugo lift bridge fills the other.
 
 The [26 side-by-side comparisons](TrackChecklist.md#left-or-right) put two E233s at the same distance on different lines. The [capture script](../Web/track-pairs.mjs) checks the ticket length and position in the simulation to within a millimetre. The first pair is one kilometre out of Tokyo. In the four additional sets a distance in metres can be a different fraction of each ticket. At 1,008 metres the train for Kochi has covered 45% of its journey, while the one for Matsuyama has covered 35%.
 
@@ -463,7 +463,6 @@ BEFORE_BUILD="$BEFORE_BUILD" node Web/track-review.mjs
 BEFORE_BUILD="$BEFORE_BUILD" node Web/track-sequences.mjs
 BEFORE_BUILD="$BEFORE_BUILD" node Web/track-pairs.mjs
 BEFORE_BUILD="$BEFORE_BUILD" node Web/track-phone-review.mjs
-OUT=Docs/Captures/Track BEFORE_BUILD="$BEFORE_BUILD" node Web/route-traces.mjs
 ```
 
 For the next 24 pairs use [main at 32c2cee](https://github.com/weston/kaitrain2/commit/32c2ceeb38c3eeb5f96f408a6b9ad974013f0452) and [scenery at 18505d5](https://github.com/weston/kaitrain2/commit/18505d547c1bafe6f04da494af64e964f95781a6). Set `MAIN_57` and `SCENERY_57` to their staged Web directories. Take the [12-car Chuo Rapid](Captures/Track/Chuo-Driver.webp) from Tokyo to Kofu and back. [Outside](Captures/Track/Chuo-Outside.webp) looks back at 20%, 40%, 60% and 80% in both directions. Driver looks ahead at 25%, 38%, 58% and 79% going out, then at 21%, 42%, 62% and 75% coming back. On the Hakubi Line the E233 meets the Sunrise from [Driver in daylight](Captures/Track/Sunrise-Driver.webp) and [Outside at night](Captures/Track/Sunrise-Outside.webp). The capture checks all 24 positions against each train’s 2,240 m ticket to within a millimetre.
@@ -496,12 +495,11 @@ For the [steam cab comparisons](TrackChecklist.md#the-view-beside-the-boiler), k
 STEAM=1 BEFORE_BUILD="$MAIN_LSE" AFTER_BUILD="$SCENERY_D51" node Web/track-review.mjs
 ```
 
-The [four additional round trips](TrackChecklist.md#from-the-park-to-the-packing-shed), [twenty questions](TrackChecklist.md#more-from-the-cab) and six track diagrams use [the same 58-train main build](https://github.com/weston/kaitrain2/commit/b2b5648e48160cc984bff649729547b6c89e8235). Build [a12e238](https://github.com/weston/kaitrain2/commit/a12e238dca51c70666d8e7a2c1b4b8492a81ebb9) and set `FIELDS_BUILD` to its staged Web directory. Run these commands from the checkout containing the new capture scripts.
+The [four additional round trips](TrackChecklist.md#from-the-park-to-the-packing-shed) and [twenty questions](TrackChecklist.md#more-from-the-cab) use [the same 58-train main build](https://github.com/weston/kaitrain2/commit/b2b5648e48160cc984bff649729547b6c89e8235). Build [a12e238](https://github.com/weston/kaitrain2/commit/a12e238dca51c70666d8e7a2c1b4b8492a81ebb9) and set `FIELDS_BUILD` to its staged Web directory. Run these commands from the checkout containing the new capture scripts.
 
 ```sh
 FIELDS=1 BEFORE_BUILD="$MAIN_LSE" AFTER_BUILD="$FIELDS_BUILD" node Web/track-review.mjs
 MORE=1 BEFORE_BUILD="$MAIN_LSE" AFTER_BUILD="$FIELDS_BUILD" node Web/track-pairs.mjs
-BEFORE_BUILD="$MAIN_LSE" BUILD="$FIELDS_BUILD" OUT=Docs/Captures/Track node Web/route-traces.mjs
 ```
 
 For the [Saphir and C11 comparisons](TrackChecklist.md#two-windows-on-the-way-to-the-coast), build [7c6c745](https://github.com/weston/kaitrain2/commit/7c6c745aa99875e8059742c0cabdc5e0914382f4) and [3602d65](https://github.com/weston/kaitrain2/commit/3602d65967659f4aee8bc8a95493d520f89b44fa) independently. Set `MAIN_59` and `YUI_BUILD` to their respective staged Web directories.
@@ -516,6 +514,12 @@ For [the three mountain round trips](TrackChecklist.md#through-the-passes-of-cen
 
 ```sh
 RIDGES=1 BEFORE_BUILD="$MAIN_59" AFTER_BUILD="$PASSES_BUILD" node Web/track-review.mjs
+```
+
+To reproduce the six track diagrams, build [0fd075b](https://github.com/weston/kaitrain2/commit/0fd075b57fef742e9032f760e72ce8fa5cd0d5cb) and [aefafff](https://github.com/weston/kaitrain2/commit/aefafffeb6a414033b5c846edc9a60c1df7ef9f9) separately. Set `MAIN_103` and `SCENERY_103` to their Web directories. The same six charts cover all 51 lines. The Chubu chart shows the three changes in the passes, and the Kansai chart includes the approach to Yui.
+
+```sh
+BEFORE_BUILD="$MAIN_103" BUILD="$SCENERY_103" OUT=Docs/Captures/Track node Web/route-traces.mjs
 ```
 
 To reproduce the [earlier Chuo sheets](https://github.com/weston/kaitrain2/blob/2e8dd835d20de1fc95b93f0e8009594837771964/Docs/TrackChecklist.md#reading-the-sheets) on the 55-train pair, set `CHUO=1` in place of `FLEET=1` and use the two staged Web directories from [Changing trains between rides](#changing-trains-between-rides).
