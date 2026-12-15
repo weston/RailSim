@@ -22,7 +22,7 @@ bool collectorOn(const Spec& s,int i){
     if(s.cars==2)return i==0;
     // Type 22 at the Tokyo end carried its own PS200 diamond.
     if(firstHikari(s))return i%2==1;
-    if(s.seto())return i==2 || i==4;
+    if(s.seto() || s.narita())return i==2 || i==4;
     if(s.gse())return i==1 || i==3 || i==5;
     if(s.lse())return lse::collector(i);
     if(s.vse())return i==2 || i==7;
@@ -449,6 +449,45 @@ void roofEquipment(Model& m,const Spec& s,Car role,double h,bool collector,Model
         odakyu::roof(m,s,car);
         if(collector && car%2==1)
             singleArm(separate?*separate:m,{car==5?2.61-s.length(car):-2.61,0,h+.052},car==5?1:-1,false);
+        return;
+    }
+    if(s.narita()){
+        h=shellHeight(s,role,car);
+        // Cooling units are under the floor. The spines stay low apart
+        // from antenna pods and the pantograph wells in cars 3 and 5.
+        const bool motor=role==Car::Coach;
+        const double lo=motor?.142:4.58,hi=s.length(car)-.142;
+        for(int k:{-1,1}){
+            m.box(Alloy,{-(hi+lo)*.5,.718*k,h-.013},{hi-lo,.039,.061});
+            for(int j=0;j<3;j++){
+                const double d=std::lerp(lo,hi,.099+.392*j);
+                m.box(Body,{-d,.715*k,h+.016},{.414,.13,.046});
+            }
+        }
+        m.box(Alloy,{-(hi+lo)*.5,0,h+.009},{hi-lo,.127,.069});
+        m.box(Body,{-17.914,0,h+.043},{.468,1.211,.089});
+        if(!motor){
+            for(double d:{5.437,8.44,11.44}){
+                m.tube(Body,{-d,0,h+.046},{-d,0,h+.268},.047,10);
+                m.tube(Rubber,{-d,0,h+.268},{-d,0,h+.318},.043,10);
+            }
+        }
+        if(collector && collectorOn(s,car)){
+            Model& arms=separate?*separate:m;
+            singleArm(arms,{-17.676,0,h+.019},1,false);
+            if(standbyArm(s,car)){
+                // The spare arm parks in a shallow well at the Tokyo end.
+                Model spare;
+                singleArm(spare,{-2.324,0,0.},-1,true);
+                const double scale=(3.98-h)/.717;
+                for(auto& [finish,g]:spare.meshes)for(auto& v:g.vertices){
+                    v.z=float(h+scale*v.z);
+                    const auto n=V{v.nx,v.ny,v.nz/scale}.unit();
+                    v.nx=float(n.x);v.ny=float(n.y);v.nz=float(n.z);
+                }
+                arms.mount(spare,{});
+            }
+        }
         return;
     }
     if(s.hinotori()){

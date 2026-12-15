@@ -24,6 +24,7 @@ const paths = {
   climb: 'M3 21h6v-5h6v-5h6V6M4 11l8-8M5 3h7v7',
   descend: 'M3 21h6v-5h6v-5h6V6M12 3l-8 8M4 4v7h7',
   dining: 'M3 3v5a3 3 0 0 0 6 0V3M6 3v18M20 21V3c-4 2-5 7-5 11h5',
+  bags: 'M9 6V2h6v4M6 6h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2M8 20v2m8-2v2M9 10v6m6-6v6',
   coach: 'M5 14V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v9M3 11h2v3h14v-3h2v7H3zM6 18v3m12-3v3',
   home: 'M3 11l9-8 9 8M5 10v11h14V10m-9 11v-7h4v7',
   horn: 'M3 9h9l7-5v16l-7-5H3zM7 15l1 5h3l-1-5m12-5v4',

@@ -14,6 +14,7 @@
 #include "Lse.h"
 #include "Shima.h"
 #include "Hinotori.h"
+#include "Narita.h"
 #include "Jacobs.h"
 #include "Tsubame.h"
 #include "Play.h"
@@ -824,6 +825,24 @@ val formation(const Spec& s,Assembly& train,Stage stage){
                 val::global("Object").call<val>("assign",car,layout.green?first:ordinary);
                 car.set("style",layout.green?0:1);
             }
+        }
+    }
+    if(s.narita()){
+        const auto standard=mesh(narita::chair(false),true);
+        const auto green=mesh(narita::chair(true),true);
+        for(int i=0;i<count;i++){
+            auto car=cars[i];
+            const auto p=narita::plan(i);
+            car.set("span",s.length(i));
+            car.set("offset",s.carOffset(i));
+            car.set("start",p.first);
+            car.set("rows",p.rows);
+            car.set("pitch",p.pitch());
+            car.set("style",p.green()?0:1);
+            car.set("chair",p.green()?green:standard);
+            if(shop && !i)car.set("luggage",object({
+                {"x",val(-narita::frontBag(p))},{"y",val(1.113*s.halfWidth()/1.65)},
+                {"shelf",val(narita::bagFloor)},{"floor",val(narita::floor)}}));
         }
     }
     if(s.hinotori()){

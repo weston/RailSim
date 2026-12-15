@@ -43,6 +43,12 @@ Mapzen. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Adminis
 
 kaitrain2 quantizes the heights, groups sea samples and estimates structure types for gameplay. Mapzen and the source agencies have no role in those estimates.
 
+## JR East E259 Narita Express
+
+The train wears the black front and red shoulders from before [JR East's 2023 change of livery](https://www.jreast.co.jp/press/2022/20230324_ho05.pdf). The split door, angled lookout, 11 platform entrances on each side, underfloor units and roof equipment follow [RailFile's Ne008 photographs](https://railfile.jp/east/formation/2022/07/e259_ne008b.html). The 2.1 m wheelbase and wheel diameter follow the [DT77 and TR262 bogie reference](https://rail.hobidas.com/library/7628/). See [JR East's seating information](https://www.jreast.co.jp/train/express/nex.html), [the interior photos](https://sonicrailgarden.sakura.ne.jp/seat_e259.html) and [seat maps](https://sonicrailgarden.sakura.ne.jp/seat_e259seatmap.html) for the distribution of 262 standard seats and 28 Green Car places.
+
+The game uses 21 m end cars, 20 m intermediate cars and 0.5 m joints. The coupler, markings, checked upholstery, luggage stands, three movable suitcases and their motion are original game illustrations. The ride uses one six-car unit and a simplified driver’s desk. Photographs served as references only.
+
 ## Kintetsu 80000 Hinotori
 
 [Kintetsu's fleet profile](https://www.kintetsu.jp/kouhou/Train/hinotori.html), [guide and floor plan](https://www.kintetsu.co.jp/senden/hinotori/assets/pdf/hinotori_leaf.pdf?v=2026) and [interior features](https://www.kintetsu.co.jp/senden/hinotori/) informed the two seating classes, fixed shells, reading lamps, reclining cushions, leg rests, deck benches and café spots. The [formation table and detail photographs](https://ja.wikipedia.org/wiki/近鉄80000系電車) informed the eight-car HV51 order, equipment, end profile, sliding doors, two rows of headlights and blue arrival lighting. The 166.2 m game formation uses 21.35 m and 20 m bodies with half-metre joints. The wing motif, LCD graphics and mechanical details are original approximations. The shop reuses the game's seaside and moonlit views. No reference photographs, decals or diagrams are shipped.

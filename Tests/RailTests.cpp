@@ -26,6 +26,7 @@ static void checkMesh(const Model& m){
 #include "LseTests.h"
 #include "ShimaTests.h"
 #include "HinotoriTests.h"
+#include "NaritaTests.h"
 #include "CompanyTests.h"
 #include "SceneryTests.h"
 static void checkShortRides(){
@@ -45,6 +46,7 @@ static void checkShortRides(){
             assert(s.cars>=6 && s.cars<=16 && s.cars>batch.cars);
             if(s.shima())assert(estimate(s).capacity==138);
             else if(s.hinotori())assert(estimate(s).capacity==327);
+            else if(s.narita())assert(estimate(s).capacity==290);
             else assert(estimate(s).capacity>estimate(batch).capacity);
             auto last=carriage(0,s.cars-1,s).point({-s.length(),0,0});
             assert(std::abs(last.x+s.trainLength())<.001);
@@ -1085,6 +1087,7 @@ int main(){
     checkLse();
     checkShimakaze();
     checkHinotori();
+    checkNarita();
     checkInstruments();
     checkCabSightlines();
     checkCorridor();

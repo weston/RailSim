@@ -271,6 +271,7 @@ function atlas(code, destination, cars, origin, rowLabels) {
   // Small painted equipment identity below the window line.
   const rosters = {
     K80000: ['80651', '80551', '80451', '80851', '80751', '80351', '80251', '80151'],
+    E259: ['258-8', '258-8', '259-8', '258-508', '259-508', '259-8'],
     K50000: ['50601', '50501', '50401', '50301', '50201', '50101'],
     VSE: ['50901', '50801', '50701', '50601', '50501', '50401', '50301', '50201', '50101', '50001'],
     GSE: ['70351', '70301', '70201', '70151', '70101', '70001', '70051'],
@@ -538,6 +539,9 @@ export function carriageSigns(parent, coaches, code, destination, disposables, o
       // Flat vestibule, clear of the upper berth and of the open leaf.
       mark(i === 0 ? 0.732 - coach.length : -0.732, 2.743, 0.898, 0.179, board);
       mark(first + (i === 0 ? -1 : 1) * (i === 1 ? 0.677 : 0.576), 2.688, 0.181, 0.181, tile(i));
+    } else if (code === 'E259' && coaches.length === 6) {
+      mark(i === 0 ? -6.58 : i === 5 ? 7.15 - coach.length : -3.484, 3.041, 0.948, 0.178, board);
+      for (const x of gates) mark(x + (x < -10 ? 0.608 : -0.608), 2.71, 0.174, 0.174, tile(i));
     } else if (code === 'K80000' && coaches.length === 8) {
       const side = i === 0 ? 1 : -1;
       mark(first + side * 1.173, 3.211, 0.816, 0.146, board);
@@ -609,21 +613,23 @@ export function carriageSigns(parent, coaches, code, destination, disposables, o
     }
     const width = code === '923' && coaches.length === 7 ? 64 : 126;
     const xPlate =
-      code === 'K80000' && coaches.length === 8
-        ? i === 0
-          ? 1.07 - coach.length
-          : -1.07
-        : code === 'K50000' && coaches.length === 6
-          ? [-20.383, -1.029, -3.679, -19.084, -18.958, -0.946][i]
-          : sleeper
-            ? i === 0
-              ? 1.007 - coach.length
-              : -1.007
-            : (shonan || code === 'Chuo') && deck
-              ? first + 1.449
-              : deck
-                ? first
-                : first - sign * (city ? 1.143 : 2.31);
+      code === 'E259' && coaches.length === 6
+        ? -coach.length * 0.5
+        : code === 'K80000' && coaches.length === 8
+          ? i === 0
+            ? 1.07 - coach.length
+            : -1.07
+          : code === 'K50000' && coaches.length === 6
+            ? [-20.383, -1.029, -3.679, -19.084, -18.958, -0.946][i]
+            : sleeper
+              ? i === 0
+                ? 1.007 - coach.length
+                : -1.007
+              : (shonan || code === 'Chuo') && deck
+                ? first + 1.449
+                : deck
+                  ? first
+                  : first - sign * (city ? 1.143 : 2.31);
     mark(xPlate, sleeper ? 1.442 : deck ? 1.149 : 1.338, width * 0.00358, 0.121, [
       (i % 8) * 128 + 64 - width / 2,
       432 + 40 * Math.floor(i / 8) + 1,

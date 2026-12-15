@@ -126,12 +126,25 @@ export async function showroomTest(browser, url, engine) {
             ladders: [],
             slides: [],
             loungeSeats: [],
+            bags: [],
             signs: [],
             lockers: new Set(),
             lids: 0,
             lidsOpen: 0,
           };
           scene.traverse((o) => {
+            if (o.visible && o.name.startsWith('Airport suitcase ')) {
+              const point = o.position.clone();
+              point.y += 0.338;
+              point.project(camera);
+              const bounds = renderer.domElement.getBoundingClientRect();
+              window.frameCheck.bags.push({
+                x: bounds.left + bounds.width * (1 + point.x) * 0.5,
+                y: bounds.top + bounds.height * (1 - point.y) * 0.5,
+                stowed: o.position.z > 0.972 && Math.abs(o.position.y - 1.241) < 0.0001,
+                handle: o.children[0].position.z,
+              });
+            }
             if (o.name === 'Window view' && o.visible)
               window.frameCheck.windowView = o.material.map.image.src.split('/').at(-1);
             if (o.isPointLight && o.position.y > 3.65 && o.intensity > 0)
@@ -850,7 +863,9 @@ export async function showroomTest(browser, url, engine) {
       () => window.frameCheck.arrival && window.frameCheck.windowView === 'moonrise.jpg',
     );
     await action('light');
-    await p.waitForFunction(() => window.frameCheck.arrival === false && window.frameCheck.windowView === 'torii.jpg');
+    await p.waitForFunction(
+      () => window.frameCheck.arrival === false && window.frameCheck.windowView === 'torii.jpg',
+    );
     await fits(568, 320);
     await action('recline');
     await p.waitForFunction(() => !window.frameCheck.shellBacks && !window.frameCheck.shellLegs);
@@ -862,6 +877,46 @@ export async function showroomTest(browser, url, engine) {
     await action('rear');
     await action('tour');
     assert.match(await p.locator('.rr-caption span').textContent(), /Premium.*8/);
+    await action('close');
+    await closed();
+    await p.setViewportSize({ width: 390, height: 844 });
+    await tap('look:E259');
+    await ready();
+    await action('tour');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 1 of 10');
+    await action('bags');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Bag 1 of 3');
+    const bagButton = p.locator('[data-model=bags]');
+    assert.equal(await bagButton.getAttribute('aria-label'), 'Stow bag');
+    await p.waitForFunction(() => window.frameCheck.bags[0]?.handle > 0.8);
+    const tapSuitcase = async (i) => {
+      const { x, y } = (await sample()).bags[i];
+      await p.touchscreen.tap(x, y);
+    };
+    await tapSuitcase(0);
+    await p.waitForFunction(
+      () => window.frameCheck.bags[0]?.stowed && window.frameCheck.bags[0].handle < 0.6,
+    );
+    assert.equal(await bagButton.getAttribute('aria-label'), 'Pick up');
+    await slider.fill('500');
+    await action('bags');
+    await slider.fill('1000');
+    await action('bags');
+    await p.waitForFunction(
+      () => window.frameCheck.bags.length === 3 && window.frameCheck.bags.every((b) => b.stowed),
+    );
+    await fits(568, 320);
+    const threeBags = (await sample()).bags;
+    assert.ok(threeBags[0].x < threeBags[1].x && threeBags[1].x < threeBags[2].x);
+    await tapSuitcase(1);
+    await p.waitForFunction(() => window.frameCheck.bags[1]?.handle > 0.9);
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Bag 2 of 3');
+    assert.equal(await bagButton.getAttribute('aria-label'), 'Stow bag');
+    await action('tour');
+    await action('rear');
+    await action('tour');
+    await p.waitForFunction(() => window.frameCheck.bags.length === 2);
+    assert.match(await p.locator('.rr-caption span').textContent(), /Green Car.*6/);
     await action('close');
     await closed();
     await p.setViewportSize({ width: 390, height: 844 });

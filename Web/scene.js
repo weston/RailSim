@@ -373,9 +373,20 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       if (['Linen', 'Carpet'].includes(s.name)) {
         const mat = stock.saloon(base[i], entry.code, length);
         if (
-          ['E5', 'H5', 'N700S', 'Chuo', '323', '285', 'LSE', 'VSE', 'GSE', 'K50000', 'K80000'].includes(
-            entry.code,
-          )
+          [
+            'E5',
+            'H5',
+            'N700S',
+            'Chuo',
+            '323',
+            '285',
+            'LSE',
+            'VSE',
+            'GSE',
+            'K50000',
+            'K80000',
+            'E259',
+          ].includes(entry.code)
         )
           mat.color.setHex(s.rgb);
         if (['Chuo', '323'].includes(entry.code) && s.name === 'Carpet') mat.roughness = s.rough;

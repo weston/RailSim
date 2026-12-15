@@ -35,6 +35,7 @@ inline constexpr double greenDoor=4.063,greenOpening=.942,greenUpper=2.314,green
 inline constexpr double rapidDoor=3.207,rapidOpening=1.30;
 inline constexpr double rapidPivot=.903,rapidPitch=.97;
 inline bool standbyArm(const Spec& s,int car){
+    if(s.narita())return car==4;
     if(shonan(s))return car==6;
     if(chuo(s) || ls01(s))return car==1;
     return s.suburban() && (!yamanote(s) || car==5);

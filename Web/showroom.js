@@ -224,7 +224,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         inside,
         touring: selection === 'tour' || selection === 'meter',
         room: selection === 'tour' && tour.rooms ? aisle.stop : null,
-        lounge: selection === 'tour' && tour.panorama ? aisle : null,
+        lounge: selection === 'tour' && (tour.panorama || tour.luggage) ? aisle : null,
         doorway,
         recess: selection === 'tour' && aisle.recess ? aisle.curve : 0,
         aisleTurn: selection === 'tour' ? (aisle.curve ?? 0) : 0,
@@ -367,6 +367,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       if (joining) command('join').hidden = touring || inside;
       frame.classList.toggle('joining', id === 'join');
       frame.classList.toggle('in-tour', touring || meter);
+      frame.classList.toggle('has-bags', touring && aisle.mode === 'bags');
       if (arms.length) {
         arm = id === 'roof' && arms.find((item) => item.car === stage.carAt(view.x));
         frame.classList.toggle('has-arm', !!arm);
@@ -421,7 +422,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
           }
           if (seats.shortcut && (!touring || !aisle.hasMotion)) {
             jump.removeAttribute('aria-pressed');
-            jump.innerHTML = icon('coach') + seats.shortcut;
+            jump.innerHTML = icon(tour.luggage ? 'bags' : 'coach') + seats.shortcut;
             jump.setAttribute('aria-label', seats.shortcut);
           } else updateMotion();
         }
@@ -620,6 +621,12 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       }
       const count = aisle.count ?? tour.count;
       const row = aisle.lateral ? Math.round((count - 1) * t) : Math.min(count - 1, Math.floor(count * t));
+      if (aisle.mode === 'bags' && aisle.bag !== row) {
+        aisle.bag = row;
+        moved = tour.packed[row];
+        motion = Number(moved);
+        updateMotion();
+      }
       if (aisle.lateral) {
         // Slide continuously between the four real seat anchors.
         const index = t * (count - 1),
@@ -765,9 +772,10 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         if (seats.shortcut && (selection !== 'tour' || !aisle.hasMotion)) {
           if (seats.everyRow || !tour.path(stage.carAt(view.x)).hasMotion)
             view.x = stage.carCenter(seats.target);
-          preset('tour');
+          preset('tour', tour.luggage ? seats.id : false);
         } else {
           moved = !moved;
+          if (tour.luggage) tour.packed[aisle.bag] = moved;
           updateMotion();
         }
       } else if (id === 'meter' && selection === 'meter') {
@@ -795,8 +803,16 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       if (b) actionFor(b.dataset.model);
     };
     canvas.addEventListener('pointerdown', lens.start);
+    function release(event) {
+      if (!lens.release(event) || selection !== 'tour' || aisle.mode !== 'bags') return;
+      const index = stage.bagAt(event.clientX, event.clientY);
+      if (index === undefined) return;
+      cursor.value = index * 500;
+      updateTour();
+      actionFor('bags');
+    }
     for (const event of ['pointerup', 'pointercancel', 'lostpointercapture'])
-      canvas.addEventListener(event, lens.release);
+      canvas.addEventListener(event, release);
     dialog.addEventListener('keydown', (e) => {
       if (e.target === cursor || e.altKey || e.ctrlKey || e.metaKey) return;
       if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') turn(e.code === 'ArrowLeft' ? -18 : 18, 0);

@@ -48,7 +48,7 @@ export async function rideSpeeds(page, engine) {
     ]);
     // Read the rotating part's matrix in the correct direction. Older
     // local trains can have two cranks or a crank paired with a stick.
-    const couplingGap = (code) => (code === 'LSE' ? 0.4 : code === 'K80000' ? 0.5 : 0.55);
+    const couplingGap = (code) => (code === 'LSE' ? 0.4 : ['E259', 'K80000'].includes(code) ? 0.5 : 0.55);
     const split = (m) => m.family !== 1 && !oneHandle.has(m.code);
     const twinEntrances = (m) =>
       (m.family !== 0 && !['285', 'Rapit', 'GSE', 'VSE', 'LSE', 'K50000', 'K80000'].includes(m.code)) ||
@@ -85,7 +85,10 @@ export async function rideSpeeds(page, engine) {
       (m.code === '500' && (i === 0 || i === 7)) ||
       (m.code === '500W' && (i === 0 || i === 15 || (i >= 7 && i <= 9))) ||
       deck(m, i);
-    const foreOnly = (m, i) => (miniSet(m) && !aftOnly(m, i)) || (m.code === '0' && (i === 6 || i === 7));
+    const foreOnly = (m, i) =>
+      (m.code === 'E259' && i === 5) ||
+      (miniSet(m) && !aftOnly(m, i)) ||
+      (m.code === '0' && (i === 6 || i === 7));
     const powerAxis = (m) => (['103', '201', 'KiHa40', 'DD51'].includes(m.code) ? 1 : 8);
     const brakeAxis = (m) => (m.family === 0 ? 4 : ['103', '201', '205', 'KiHa40'].includes(m.code) ? 1 : 8);
     const desk = {
@@ -367,7 +370,7 @@ export async function rideSpeeds(page, engine) {
                     ? 7
                     : ['323', 'K80000'].includes(m.code)
                       ? 8
-                      : ['Rapit', 'K50000'].includes(m.code)
+                      : ['Rapit', 'K50000', 'E259'].includes(m.code)
                         ? 6
                         : m.cars))
       )
@@ -389,7 +392,7 @@ export async function rideSpeeds(page, engine) {
         w9 ||
         supreme ||
         kamome ||
-        ['Rapit', 'GSE', 'VSE', 'LSE', 'K80000'].includes(m.code)
+        ['Rapit', 'GSE', 'VSE', 'LSE', 'K80000', 'E259'].includes(m.code)
       )
         checkSeatRange(m.code, cars);
       const n1 = m.code === '0';
@@ -399,6 +402,7 @@ export async function rideSpeeds(page, engine) {
       const rapid = m.code === 'Chuo';
       const ls01 = m.code === '323';
       const seto = m.code === '285';
+      const narita = m.code === 'E259';
       const hinotori = m.code === 'K80000';
       const shima = m.code === 'K50000';
       const kansai = m.code === 'Rapit';
@@ -422,6 +426,7 @@ export async function rideSpeeds(page, engine) {
           !seto &&
           !kansai &&
           !hinotori &&
+          !narita &&
           !shima &&
           !gse &&
           !articulated &&
@@ -471,6 +476,7 @@ export async function rideSpeeds(page, engine) {
         !seto &&
         !kansai &&
         !hinotori &&
+        !narita &&
         !shima &&
         !gse &&
         !articulated &&
@@ -573,6 +579,25 @@ export async function rideSpeeds(page, engine) {
           )
         )
           throw Error('GSE cabin layout, deck or entrance');
+      }
+      if (narita) {
+        if (
+          cars.map((c) => c.seats.length / 4).join(',') !== '40,56,56,56,54,28' ||
+          m.rideCapacity !== 290 ||
+          m.speed !== 130 ||
+          Math.abs(cars.at(-1).offset + cars.at(-1).span - 124.5) > 0.0001 ||
+          new Set(cars.map((c) => c.chair)).size !== 2 ||
+          cars.some(
+            (c, i) =>
+              !c.chair ||
+              c.luggage ||
+              c.singleDoors?.length !== (i === 5 ? 1 : 2) ||
+              c.style !== (i === 5 ? 0 : 1) ||
+              c.pitch !== (c.style ? 1.02 : 1.16) ||
+              c.aftOnly,
+          )
+        )
+          throw Error('Ne008 airport consist');
       }
       if (hinotori) {
         if (
@@ -957,6 +982,7 @@ export async function rideSpeeds(page, engine) {
         Rapit: '2,5',
         K50000: '2,4,5',
         K80000: '2,3,5,7',
+        E259: '3,5',
         GSE: '2,4,6',
         VSE: '3,8',
         LSE: '2,5,7,10',
@@ -1187,14 +1213,16 @@ export async function rideSpeeds(page, engine) {
                     throw Error(m.code + ' destination screen left the vestibule wall');
                 }
               }
-            const markers = car.entries
-              ? (rapid && car.upperWindows ? 3 : 2) + car.entries.length
-              : (shonan ? 3 : 2) * car.singleDoors.length +
-                1 +
-                (kamome ? [3, 2, 4, 3, 3, 2][i] : 0) +
-                Number(
-                  (yamabiko && i === 8) || (kagayaki && i === 10) || (mini && !i) || (hayabusa && i >= 8),
-                );
+            const markers = narita
+              ? 2 + car.singleDoors.length
+              : car.entries
+                ? (rapid && car.upperWindows ? 3 : 2) + car.entries.length
+                : (shonan ? 3 : 2) * car.singleDoors.length +
+                  1 +
+                  (kamome ? [3, 2, 4, 3, 3, 2][i] : 0) +
+                  Number(
+                    (yamabiko && i === 8) || (kagayaki && i === 10) || (mini && !i) || (hayabusa && i >= 8),
+                  );
             const firstScreen = seen + 8 * markers;
             const perDoor = yamanote || ls01 || (rapid && !car.upperWindows) ? 16 : shonan ? 8 : 0;
             const last = firstScreen + (car.entries?.length ?? 0) * perDoor;
@@ -1236,6 +1264,7 @@ export async function rideSpeeds(page, engine) {
                 car.singleDoors.some((x, j) => {
                   const sweep =
                     (p.x - x) * ((i === coaches.length - 1) !== (j === 1 || aftOnly(m, i)) ? 1 : -1);
+                  if (narita) return Math.abs(sweep) < 0.463;
                   if (hinotori) return Math.abs(sweep) < 0.45;
                   if (shima) return sweep > -0.45 && sweep < 1.386;
                   if (vse) {
@@ -1656,20 +1685,24 @@ export async function rideSpeeds(page, engine) {
                     ? j === 3
                       ? 1.018
                       : 0.957
-                    : expected.code === 'K80000'
-                      ? 0.925
-                      : expected.code === 'K50000'
-                        ? 0.935
-                        : expected.code === 'Rapit'
-                          ? 1.028
-                          : expected.code === '285'
-                            ? j === 1
-                              ? 1.04
-                              : 0.78
-                            : 1.32) ||
-              (expected.code === 'K80000'
-                ? Math.abs(open[index + 1] + 0.099) > 0.0001
-                : open[index + 1] < (expected.code === '285' ? 0.083 : 0.1)) ||
+                    : expected.code === 'E259'
+                      ? 0.957
+                      : expected.code === 'K80000'
+                        ? 0.925
+                        : expected.code === 'K50000'
+                          ? 0.935
+                          : expected.code === 'Rapit'
+                            ? 1.028
+                            : expected.code === '285'
+                              ? j === 1
+                                ? 1.04
+                                : 0.78
+                              : 1.32) ||
+              (expected.code === 'E259'
+                ? Math.abs(open[index + 1] + 0.101) > 0.0001
+                : expected.code === 'K80000'
+                  ? Math.abs(open[index + 1] + 0.099) > 0.0001
+                  : open[index + 1] < (expected.code === '285' ? 0.083 : 0.1)) ||
               !car.parts[(car.doorPart ?? 4) + i]?.length
             )
               throw Error('Single sliding panel on ' + expected.code + ' car ' + (j + 1));
@@ -1687,7 +1720,11 @@ export async function rideSpeeds(page, engine) {
       )
         throw Error('Showroom changed a parked ' + m.code);
       const hauled = (m.freight && m.code !== 'M250') || m.code === 'Stars' || m.family === 1;
-      const rearPanels = m.freight ? 0 : twinEntrances(m) && !aftOnly(m, cars.length - 1) ? 2 : 1;
+      const rearPanels = m.freight
+        ? 0
+        : twinEntrances(m) && !foreOnly(m, cars.length - 1) && !aftOnly(m, cars.length - 1)
+          ? 2
+          : 1;
       const handle = oneHandle.has(m.code);
       const handles = split(m) ? 2 : Number(handle);
       if (

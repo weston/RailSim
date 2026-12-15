@@ -2545,6 +2545,14 @@
   width: calc(100% / var(--cars) - 2px);
   background: var(--rr-mint);
 }
+.has-bags .rr-find-car::before {
+  background: linear-gradient(to right, #ff634e 0 32.7%, transparent 32.7% 33.33%, #16b5b2 33.33% 66%, transparent 66% 66.66%, #ffbf29 66.66%);
+}
+.has-bags .rr-find-car::after {
+  background: none;
+  outline: 2px solid white;
+  outline-offset: 2px;
+}
 .rr-find-car input {
   appearance: none;
   -webkit-appearance: none;

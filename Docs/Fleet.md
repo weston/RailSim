@@ -24,6 +24,7 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 * On the [Odakyu GSE](#two-views-from-the-front), try **Front row → Ladder** to see how the driver gets upstairs.
 * On the white [Odakyu VSE](#turn-the-observation-seats), try **Front row → Turn seats**. Then tap **Outside → Café** to see where the tea comes from.
 * On the orange [Odakyu LSE](#roll-the-service-sign), try **Sign → Next sign**. Can you find Enoshima?
+* On the [Narita Express](#pack-for-the-airport) try **Bags**. Can you fit all three on the shelf?
 * Visit the red [Hinotori](#a-seat-that-slides-forward) and watch the seats slide as you tap **Premium → Recline**.
 * On the blue and white [Kintetsu Shimakaze](#dessert-with-a-sea-view), tap **Café → Dessert**. Can you find the ship at night?
 * On the [Nankai Rapi:t](#pack-for-the-airport), choose **Super Seat → Open bins** and look for a suitcase with a red tag.
@@ -62,6 +63,17 @@ Open **Train shop → D51 → 3D → Pistons**. Drag the slider to **0°** and t
 **Play** turns the wheels slowly. Pinch out to see the piston rings or pinch in until you can follow the rod all the way to the second driving axle. Turn the engine around to see why the two sides move a quarter turn apart. Tap **Wheels** to put the covers back on.
 
 The [cylinder dimensions](../Art/SOURCES.md#steam-motion) differ across the fleet. On a D51, C62 or C57 the piston travels 660 mm. The other four engines have a 610 mm stroke. The simulated mechanism uses a fixed setting for steam admission. The cutaway shows the moving steel parts and omits steam flow.
+
+### Pack for the airport
+
+Try **Train shop → E259 Narita → 3D → Bags**. Tap the red suitcase or press **Stow bag**. See the handle slide down as the wheels lift off the floor. Slide to the blue and yellow bags to put them away too. You can tap any bag on the shelf to take it back out. The bags stay put until you close the preview.
+
+| Ready to go | Packed for departure |
+| --- | --- |
+| ![Red carry-on with its handle extended](Captures/Fleet/Narita-aisle.jpg) | ![Three suitcases under the combination locks](Captures/Fleet/Narita-rack.jpg) |
+| ![Standard seats with checked fabric](Captures/Fleet/Narita-regular.jpg) | ![Brown leather seats in the Green Car](Captures/Fleet/Narita-green.jpg) |
+
+Try **Back → Inside** to find the Green Car. The [six-car Narita Express](../Art/SOURCES.md#jr-east-e259-narita-express) seats 290 people and runs at up to 130 km/h. The two ends look alike. One has a single passenger entrance per side, the other has two. Look for a narrow crew door beside each cab.
 
 ### A seat that slides forward
 
@@ -498,7 +510,7 @@ These are original interpretations adapted to one fictional line. The names belo
 | 7 | [E4 Max](../Art/Fleet/E4.jpg) | P20, raised lamp housings and two levels in every car | [E4 photo](https://commons.wikimedia.org/wiki/File:Series-E4-P20.jpg) |
 | 8 | [E235 Yamanote](../Art/Fleet/E235.jpg) | Set 47, 11 cars, [converted trailer](#spot-the-odd-car-on-the-yamanote) and green handgrips | [JR East E235](https://www.jreast.co.jp/train/local/e235.html) |
 | 9 | [E233 Shonan](../Art/Fleet/E233.jpg) | [E-01, ten cars and two decks](#two-floors-on-the-starter-train) in rides and four cars in the company | [JR East E233](https://www.jreast.co.jp/train/local/e233.html) |
-| 10 | [E259 Narita](../Art/Fleet/E259.jpg) | Raised airport cab, split dark gangway, stacked lights and red roof stripe | [E259 photo](https://commons.wikimedia.org/wiki/File:Series-E259_NE018.jpg) |
+| 10 | [E259 Narita](../Art/Fleet/E259.jpg) | Six-car Ne008 with red roof panels, a raised cab and [luggage racks](#pack-for-the-airport) | [E259 photo](https://commons.wikimedia.org/wiki/File:Series-E259_NE018.jpg) |
 | 11 | [KiHa 40 Local](../Art/Fleet/KiHa40.jpg) | Central cab door, exposed jumper hoses and low diesel motor note | [KiHa 40 photo](https://commons.wikimedia.org/wiki/File:JRE-Kiha40-1005.jpg) |
 | 12 | [285 Sunrise](../Art/Fleet/285.jpg) | Seven cars, staggered rooms, folded bedding, twin bunks and [a 12-stop tour](#a-night-on-the-sunrise) | [285 photo](https://commons.wikimedia.org/wiki/File:Series285-0_I2.jpg) |
 

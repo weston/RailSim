@@ -4,6 +4,7 @@
 #include "Lse.h"
 #include "Shima.h"
 #include "Hinotori.h"
+#include "Narita.h"
 
 namespace rail::express {
 using enum Series;
@@ -26,6 +27,7 @@ V Hull::point(double y,double z,double raise)const{
     double x=.0;
     switch(id){
         case E259:
+            if(s.narita())return narita::point(y,z,raise);
             x=.037*y*y+.526*arc(y,1.008)+.206*ease((cheek-.788)/.785)
                 +.34*ease((z-2.986)/1.241)+.394*ease((z-3.05)/1.12)*ease((cheek-.69)/.95)+.083*lip;
             break;
@@ -393,7 +395,7 @@ void Hull::visor(Model& m,Window wind,Surface lining)const{
 namespace rail {
 WiperSweep expressGlass(const Spec& s){
     switch(s.series){
-        case Series::E259:return {3.146,3.863,.369,true,.466};
+        case Series::E259:return s.narita()?WiperSweep{3.176,3.871,.386,true,.483}:WiperSweep{3.146,3.863,.369,true,.466};
         case Series::Sunrise:return s.seto()?WiperSweep{3.027,3.653,.451,true,.622}
                                            :WiperSweep{3.186,3.902,.475,true,.643};
         case Series::Rapit:return s.kansai()?WiperSweep{2.468,3.244,.466,true,.636}
@@ -417,7 +419,8 @@ WiperSweep expressGlass(const Spec& s){
 }
 void expressFront(Model& m,const Spec& s,bool rear){
     express::Hull h(s);
-    if(s.shima())shima::cab(m,s,rear);
+    if(s.narita())narita::cab(m,s,rear);
+    else if(s.shima())shima::cab(m,s,rear);
     else if(s.hinotori())hino::cab(m,s,rear);
     else if(s.gse())odakyu::cab(m,s,rear);
     else if(s.lse())lse::cab(m,s,rear);
