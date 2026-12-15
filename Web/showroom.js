@@ -171,6 +171,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         inside,
         touring: selection === 'tour' || selection === 'meter',
         recess: selection === 'tour' && aisle.recess ? aisle.curve : 0,
+        aisleTurn: selection === 'tour' ? (aisle.curve ?? 0) : 0,
         meter: selection === 'meter',
         speed: inside || selection === 'meter' || (selection === 'tour' && tour.meter) ? speed : 0,
       });
@@ -340,7 +341,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
             ? 0
             : (-1000 * (view.x + 2)) / (length - 4);
       if (touring) {
-        cursor.value = 0;
+        cursor.value = aisle.initial ?? 0;
         frame.querySelector('.rr-caption span').textContent =
           (aisle.title ?? tour.title) + ' · Car ' + (aisle.car + (tour.firstNumber ?? 1));
         updateTour();

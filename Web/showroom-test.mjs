@@ -546,6 +546,10 @@ export async function showroomTest(browser, url, engine) {
     assert.equal(await tray.getAttribute('aria-label'), 'Tables');
     await action('tour');
     assert.equal(await p.locator('.rr-caption span').textContent(), 'Reserved · Car 1');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 4 of 11');
+    await slider.fill('0');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 1 of 11');
+    await slider.fill('300');
     await fits(320, 568);
     await action('table');
     await p.waitForFunction(() => window.frameCheck.tables === 158);

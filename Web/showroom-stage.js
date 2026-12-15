@@ -231,6 +231,8 @@ function interiorTour(cars, body, code) {
         return {
           car,
           count: rows,
+          // Open past the luggage rack. Row 1 stays at the start of the slider.
+          initial: kamome ? Math.round(3000 / (rows - 1)) : 0,
           title: kamome
             ? tables
               ? 'Reserved'
@@ -611,6 +613,7 @@ export function displayTrack(canvas, core, index, entry, route) {
       join,
       touring,
       recess = 0,
+      aisleTurn = 0,
       motion,
       roller = 0,
       lift = 0,
@@ -756,6 +759,12 @@ export function displayTrack(canvas, core, index, entry, route) {
         hatch?.(false, 0);
         const child = meter && tour.junior;
         const side = child ? -child.y : meter ? 1.013 : (tour.offsets?.[carAt(x)] ?? tour.side ?? 0);
+        if (series === 'Kamome' && carAt(x) < 3) {
+          // Aim between the cushion and the tray on narrow portrait screens.
+          const frame = tall * (1 - aisleTurn);
+          elevation -= 0.221 * frame;
+          azimuth -= 0.307 * frame;
+        }
         if (child) azimuth += Math.PI;
         if (recess) {
           x -= recess * 0.794;
