@@ -66,7 +66,8 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
     if (tour) {
       const jump =
         tour.green >= 0
-          ? action('level', 'Green Car', 'double', 'Green Car')
+          ? action('level', 'Green Car', 'double', 'Green Car') +
+            (seats ? action(seats.id, seats.title, seats.icon, seats.title) : '')
           : tour.meter
             ? action('meter', 'Test dial', 'pilot')
             : seats
@@ -291,7 +292,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         b.setAttribute('aria-label', touring || meter ? 'Outside' : tour.title);
         if (seats) {
           const jump = command(seats.id);
-          jump.hidden = !touring && !seats.shortcut;
+          jump.hidden = (!touring && !seats.shortcut) || (seats.deckOnly && !aisle?.hasMotion);
           if (seats.shortcut && (!touring || !aisle.hasMotion)) {
             jump.removeAttribute('aria-pressed');
             jump.innerHTML = icon('coach') + seats.shortcut;

@@ -23,6 +23,7 @@ bool collectorOn(const Spec& s,int i){
     if(kagayakiSet(s))return i==2 || i==6;
     if(yamanote(s))return i==2 || i==5 || i==8;
     if(shonan(s))return i==2 || i==6 || i==8;
+    if(chuo(s))return i==1 || i==6 || i==9;
     if(grandHikariSet(s))return i==3 || i==5 || i==11 || i==13;
     if(s.series==Series::Zero)return i%2==1;
     if(s.cars<=4)return i==1;
@@ -449,7 +450,7 @@ void roofEquipment(Model& m,const Spec& s,Car role,double h,bool collector,Model
             if(active)singleArm(separate?*separate:m,{-length*.5,0,h+.061},1,false);
             return;
         }
-    }else if(shonanGreen(s,car)){
+    }else if(suburbanGreen(s,car)){
         for(double x:{-2.08,2.08-length})airUnit(m,x,h,3.14);
         return;
     }else if(s.commuter()){

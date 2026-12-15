@@ -323,27 +323,40 @@ function interiorTour(cars, body, code) {
       },
     };
   }
+  const quick = code === 'Chuo' && cars.length === 12;
   const shonan = code === 'E233' && cars.length === 10;
-  if (shonan || (code === 'E235' && cars.length === 11)) {
+  const commuter = shonan || quick;
+  if (commuter || (code === 'E235' && cars.length === 11)) {
     return {
       title: 'Inside',
       icon: 'coach',
       label: 'Move along the aisle',
       unit: 'Section',
       count: 4,
-      green: shonan ? cars.findIndex((car) => car.upperWindows) : -1,
+      motion: quick
+        ? {
+            id: 'turn',
+            title: 'Turn seats',
+            back: 'Turn back',
+            icon: 'return',
+            duration: 2.24,
+            deckOnly: true,
+          }
+        : undefined,
+      green: commuter ? cars.findIndex((car) => car.upperWindows) : -1,
       path(car, downstairs = false) {
-        if (shonan && cars[car].upperWindows) {
+        if (commuter && cars[car].upperWindows) {
           return {
             car,
             title: downstairs ? 'Downstairs' : 'Upstairs',
-            count: 9,
+            count: quick ? 10 : 9,
             unit: 'Row',
-            start: -car * pitch - body + 6.14,
-            distance: 7.76,
+            hasMotion: quick,
+            start: -car * pitch - body + (quick ? 5.635 : 6.14),
+            distance: quick ? 8.73 : 7.76,
             eye: downstairs ? 1.804 : 3.594,
-            tilt: -0.153,
-            yaw: 0,
+            tilt: quick ? -0.261 : -0.153,
+            yaw: quick ? 0.24 : 0,
           };
         }
         const gates = cars[car].entries;
@@ -443,8 +456,6 @@ export function displayTrack(canvas, core, index, entry, route) {
     const steam = entry.family === 1;
     const finish = (s, series) => {
       if (s.name === 'Panel') return panel.material;
-      if (series === 'E233' && s.name === 'Ribbon') s.rgb = 0x18723e;
-      if (series === 'E233' && s.name === 'Paint') s.rgb = 0xf2771d;
       let m;
       if (s.name.endsWith('Weave')) m = weave(s, series);
       else if (series === 'H5' && s.name !== 'Carpet' && s.name.endsWith('Carpet')) m = hokkaidoCarpet(s);
@@ -452,7 +463,7 @@ export function displayTrack(canvas, core, index, entry, route) {
       else if (s.name === 'Hearth' || s.name === 'FireDoor') m = stock.hearth(s);
       else if (
         ['Paint', 'Ribbon', 'Body', 'Fabric', 'Glass', 'Zinc', 'Safflower'].includes(s.name) ||
-        (series === 'E233' && s.name === 'Carmine')
+        ((series === 'E233' || series === 'Chuo') && s.name === 'Carmine')
       )
         m = stock.finish(s, steam, series);
       else {
@@ -877,7 +888,8 @@ export function displayTrack(canvas, core, index, entry, route) {
       const doors = gates.map((d) => d - head(i));
       const center = doors.reduce((a, b) => (Math.abs(a - x) <= Math.abs(b - x) ? a : b));
       // Look through either end toward the saloon and the deck stairs.
-      const aftDoor = !!cars[i].singleDoors && (cars[i].aftOnly || center === doors[1]);
+      const aftDoor =
+        (!!cars[i].singleDoors || !!cars[i].deckRows) && (cars[i].aftOnly || center === doors[1]);
       const reverse = (i === cars.length - 1) !== aftDoor;
       return { center, reverse };
     }

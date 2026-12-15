@@ -163,12 +163,13 @@ void cityBay(Model& m,const Spec& s,Car role,int car,int gap,int k,double nearEn
     const bool end=gap==0 || gap==4;
     const bool shortCar=role==Car::Coach && offsetTrailer(s,car);
     const bool cab=role!=Car::Coach,express=shonan(s);
-    const bool free=gap==4 && k==1 && (cab || !express);
+    const bool service=chuoToilet(s,car);
+    const bool free=gap==4 && k==1 && (cab || yamanote(s) || service);
     const bool shortBench=shortCar && gap==3;
     const int count=end?(shortCar && gap==4?4:3):shortBench?5:cab && gap==1?4:7;
     const double x=-(nearEnd+farEnd)*.5;
     const double span=farEnd-nearEnd;
-    if(express && cab && gap==4 && k<0){
+    if(((express && cab) || service) && gap==4 && k<0){
         serviceRoom(m,x,span,k);
         return;
     }
@@ -180,7 +181,7 @@ void cityBay(Model& m,const Spec& s,Car role,int car,int gap,int k,double nearEn
     for(int j=0;j<6;j++)
         m.box(Silver,{x,k*(1.151+j*.069),3.038},{span-.04,.026,.017});
     m.box(Silver,{x,k*1.105,3.041},{span-.035,.039,.042});
-    if(!end && !shortBench && !express)screens(m,x,k,3);
+    if(!end && !shortBench && yamanote(s))screens(m,x,k,3);
     if(shonanBoxes(s,car) && !end && (!cab || gap!=1)){
         facingSeats(m,x,span,k,seats);
         return;
@@ -199,7 +200,7 @@ void cityBay(Model& m,const Spec& s,Car role,int car,int gap,int k,double nearEn
         const double p=x-.5*w+pitch*(i+.5);
         if(seats)seats->push_back({{p,k*1.244,1.758},-k*pi*.5});
         cushion(m,p,k,pitch-.005,end);
-        strap(m,p,k*.807,end?Yellow:shonan(s)?Rubber:Fabric);
+        strap(m,p,k*.807,end?Yellow:chuo(s)?Linen:shonan(s)?Rubber:Fabric);
     }
     for(int j:{-1,1}){
         const double edge=x+j*(w*.5+.028);

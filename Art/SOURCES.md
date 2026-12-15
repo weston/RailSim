@@ -43,6 +43,12 @@ Mapzen. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Adminis
 
 kaitrain2 quantizes the heights, groups sea samples and estimates structure types for gameplay. Mapzen and the source agencies have no role in those estimates.
 
+## Chuo Rapid
+
+The twelve-car E233-0 uses the [T1 vehicle list](https://2nd-train.net/formations/data/id/2847/) and [JR East E233 guide](https://www.jreast.co.jp/train/local/e233.html). The original T1 cab, bands and seats draw on [ITRENI’s E233-0 photographs and car specifications](https://www.itreni.net/jnrkeishikipage/ec/ece233/jrece233_0.html) and [Mynavi’s Green Car tour](https://news.mynavi.jp/article/20241027-chuogreen/).
+
+[JR East’s Green Car announcement](https://www.jreast.co.jp/press/2024/20240910_ho02.pdf#page=2) shows the double doors and automatic turning seats. [4gousya’s layout notes](https://4gousya.net/jr_e/4538.php) informed the stair placement and distribution of the 180 seats. The game adapts the stair runs, equipment clearances, row choreography, indicator lights and mixed standing capacity to its own car geometry. The fabrics, ticket readers, drawings, exterior plates and moving components are original. No reference photos are distributed with the game.
+
 ## Shonan E-01
 
 The starter train in the browser uses the ten-car main section of [E-01](https://tochiyo-shiryo.hatenablog.com/entry/TcE233-3001). [ITRENI’s side photographs and seat counts](https://itreni.net/jnrkeishikipage/ec/ece233/jrece233_3000.html) show the different window posts in the motor cars, the two types of end room and the spare collector on car 7. The [ordinary car photos](https://railway.yukimizake.net/jree233-index.html) show the facing seats, handgrips and double line display. The [Green Car interior photos](https://nukezo.sakura.ne.jp/train/shanai/jr/j-east/e233_3000.html) informed the blue and plum seat fabrics, overhead readers, folding tables and stair lighting.

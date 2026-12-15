@@ -5,7 +5,8 @@ import { stationNames } from './wayfinding.js';
 // draw for the bilingual LED and the smaller run number below the glass.
 export function commuterSigns(coaches, series, destination, disposables, sign) {
   const loop = series === 'E235';
-  const wide = loop || series === 'E233';
+  const rapid = series === 'Chuo';
+  const wide = loop || rapid || series === 'E233';
   const printed = ['103', '201', '205', 'KiHa40'].includes(series);
   const c = document.createElement('canvas');
   c.width = 768;
@@ -13,15 +14,15 @@ export function commuterSigns(coaches, series, destination, disposables, sign) {
   const ctx = c.getContext('2d');
   ctx.fillStyle = printed ? '#29312e' : '#0c1016';
   ctx.fillRect(0, 0, c.width, c.height);
-  ctx.fillStyle = loop ? '#234426' : '#144325';
+  ctx.fillStyle = rapid ? '#9e3b08' : loop ? '#234426' : '#144325';
   ctx.fillRect(13, 11, 218, 122);
-  ctx.fillStyle = loop ? '#c0ff7e' : '#68ff8d';
+  ctx.fillStyle = rapid ? '#fff6cd' : loop ? '#c0ff7e' : '#68ff8d';
   ctx.textBaseline = 'middle';
   ctx.textAlign = 'center';
   ctx.font = 'bold 60px system-ui';
-  ctx.fillText('普 通', 122, 53, 192);
+  ctx.fillText(rapid ? '快 速' : '普 通', 122, 53, 192);
   ctx.font = 'bold 34px system-ui';
-  ctx.fillText('LOCAL', 122, 106);
+  ctx.fillText(rapid ? 'RAPID' : 'LOCAL', 122, 106);
   ctx.fillStyle = printed ? '#fff7dc' : '#ffdd97';
   ctx.font = 'bold 70px system-ui';
   ctx.fillText(stationNames[destination] ?? destination, 497, 49, 505);
@@ -32,6 +33,7 @@ export function commuterSigns(coaches, series, destination, disposables, sign) {
   const run = {
     E235: '1431G',
     E233: '1525E',
+    Chuo: '1325T',
     G1000: '77',
     OM400: '14',
     KiHa40: '452D',

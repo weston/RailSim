@@ -276,7 +276,7 @@ static void checkGear(Spec s){
 // Check the winding as well as the normal. A mirrored strip with the old
 // winding looks like a hard reflection seam on half of the windscreen.
 static void checkCommuterFront(){
-    for(auto series:{Series::E233,Series::E235})for(bool rear:{false,true}){
+    for(auto series:{Series::E233,Series::E235,Series::Chuo})for(bool rear:{false,true}){
         auto spec=preset(series);
         Model model;buildNose(model,spec,rear);
         checkMesh(model);
@@ -1451,6 +1451,78 @@ static void checkGrandHikari(){
     assert(estimate(s).capacity==tickets && bulletSeats(s)==tickets);
 }
 
+static void checkChuo(){
+    const auto s=ridePreset(Series::Chuo);
+    assert(chuo(s) && !chuo(preset(s.series)) && estimate(s).capacity==1739);
+    constexpr int seated[]={39,54,54,86,94,48,54,54,54,54,54,39};
+    int places=0,entries=0;
+    for(int i=0;i<s.cars;++i){
+        const auto role=roleOf(s,i);
+        bool split=i==3 || i==4,collector=collectorOn(s,i);
+        assert(collector==(i==1 || i==6 || i==9));
+        assert(hasDecks(s,role,i)==split && pairedDoors(s,i));
+        Model arm,trucks;
+        Seating seats;
+        Doors groups;
+        auto coach=buildCar(s,role,{.seats=&seats,.trucks=&trucks,.collector=collector,.doors=&groups,
+                                    .pantograph=&arm,.carIndex=i});
+        checkMesh(coach);
+        checkRunningGear(s,role,coach,trucks);
+        assert(int(seats.size())==seated[i]);
+        places+=int(seats.size());
+        int upper=0,lower=0;
+        for(auto& seat:seats){
+            const auto p=seat.position;
+            assert(p.x<0 && p.x>-s.length() && std::abs(p.y)<s.halfWidth());
+            if(p.z>2.)upper++;
+            if(p.z<1.4)lower++;
+        }
+        assert(upper==(split?40:0) && lower==(split?38:0));
+        if(collector){
+            bool folded=false;
+            for(const auto& v:arm.meshes.at(Seal).vertices)
+                if(v.x>-7. && v.z>3.9)folded=true;
+            assert(folded==(i==1));
+        }else assert(arm.meshes.empty());
+        for(int j=0;j<(split?2:4);j++){
+            double x=entryCenter(s,role,j,i);
+            for(auto& seat:seats)assert(std::abs(x-seat.position.x)>.74);
+            for(int group=0;group<2;group++){
+                checkMesh(groups[group]);
+                const auto shift=doorPosition(s,1.,group,role,i);
+                bool filled=false;
+                for(const auto& v:groups[group].meshes.at(Glazing).vertices){
+                    if(std::abs(v.x-x)>.66)continue;
+                    filled=true;
+                    assert(std::abs(v.x+shift.x-x)>.65);
+                }
+                assert(filled);
+            }
+            ++entries;
+        }
+    }
+    assert(places==684 && entries==44);
+    // One pair turns while the next rests. Check the swept length against
+    // the adjacent backs, stair handrails and luggage unit. The slight
+    // slide towards the aisle keeps the upholstery off the curved glass.
+    const auto chair=rapidSeat();
+    checkMesh(chair);
+    const double width=s.halfWidth()/1.65;
+    double depth=0.,sweep=0.;
+    for(auto& [_,mesh]:chair.meshes)for(const auto& v:mesh.vertices){
+        depth=std::max(depth,std::abs(double(v.x)));
+        for(int k:{-1,1})for(int i=0;i<=48;i++){
+            const auto f=turntable(0,i/96.);
+            auto p=f.point({v.x,(v.y+k*.269)*width,v.z});
+            const double center=rapidPivot*width-.098*std::abs(f.forward.y);
+            double t=std::max(0.,(greenUpper+.483+v.z-3.08)/1.01);
+            assert(center+std::abs(p.y)<width*(1.65-t*(.417+.102*t*t)-.01));
+            sweep=std::max(sweep,std::abs(p.x));
+        }
+    }
+    assert(sweep+depth<rapidPitch && sweep<.595);
+}
+
 static void checkShonan(){
     const auto s=ridePreset(Series::E233);
     assert(shonan(s) && !shonan(preset(s.series)) && estimate(s).capacity==1412);
@@ -1565,6 +1637,7 @@ static void checkYamanote(){
 
 static void checkRoofGear(){
     checkShonan();
+    checkChuo();
     checkYamanote();
     checkGrandHikari();
     checkFirstHikari();
@@ -1745,7 +1818,7 @@ static void checkFleet(){
     assert(!decode(R"({"version":2,"series":8,"paint":0,"noseCm":1080,"cars":3,"speedKmh":320})",migrated));
     assert(!decode(R"({"version":2,"series":8,"paint":0,"noseCm":240,"cars":3,"speedKmh":320,"extra":1})",migrated));
     const char* cases[]={"Hayabusa","Komachi","Kagayaki","Nozomi","Doctor Yellow","0 series","500 series",
-                         "Double-decker","Yamanote","Chuo","Narita Express","KiHa 40","Sunrise Express",
+                         "Double-decker","Yamanote","Shonan","Narita Express","KiHa 40","Sunrise Express",
         "100 Series Shinkansen","200 Series","700 series","800 series","E8 Series Tsubasa","E3 Series","E2 Series",
         "D51 Degoichi","C62","C11","C57","C58","8620 Class","9600 Class",
         "JNR 103 Series","JNR 201 Series","JR 205 Series","Tokyo Metro 1000 Series Ginza Line","Osaka Metro 400 Series",
@@ -1754,10 +1827,11 @@ static void checkFleet(){
         "Seibu 001 Series Laview","Keisei AE Series Skyliner","JR E261 Series Saphir Odoriko",
         "Seven Stars in Kyushu","Train Suite Shiki-shima","Twilight Express Mizukaze","EF210 Momotaro",
         "EH500 Kintaro","DD51 Diesel Locomotive","M250 Series Super Rail Cargo",
-        "300 Series Nozomi","E1 Max","E956 ALFA-X","500W Nozomi","H5 Hayabusa","N700S-8000 Kamome"};
+        "300 Series Nozomi","E1 Max","E956 ALFA-X","500W Nozomi","H5 Hayabusa","N700S-8000 Kamome",
+        "E233-0 Chuo Rapid"};
     static_assert(sizeof(cases)/sizeof(*cases)==fleetSize);
     Studio gallery;assert(gallery.begin());
-    gallery.next(-1);assert(gallery.game.train.series==Series::Kamome);
+    gallery.next(-1);assert(gallery.game.train.series==Series::Chuo);
     gallery.next(1);assert(gallery.game.train==Spec{});
     std::set<size_t> unique;
     std::array<int,6> families{};
@@ -1935,7 +2009,7 @@ static void checkFleet(){
         std::cout<<s.type().code<<"  "<<s.length()<<" m  design, mesh and ride passed\n";
     }
     assert(unique.size()==fleetSize);
-    assert((families==std::array<int,6>{21,7,8,10,4,4}));
+    assert((families==std::array<int,6>{21,7,9,10,4,4}));
     assert(ai.interpret("Blue C62 with two cars",{}).spec.series==Series::C62);
     for(int n:{87,100,103,200,201,205,285,300,400,500}){
         auto proposal=ai.interpret("go "+std::to_string(n)+" km/h",{});

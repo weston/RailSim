@@ -69,7 +69,7 @@ for (const engine of [chromium, webkit]) {
     assert.ok(stored.some((v) => v.endsWith('alignments.js')));
     assert.ok(stored.some((v) => v.endsWith('Art/snow_01_diff_1k.jpg')));
     assert.equal(stored.filter((v) => v.includes('/Art/Sound/')).length, 8);
-    assert.ok(stored.filter((v) => v.includes('/Art/Fleet/')).length === 54);
+    assert.ok(stored.filter((v) => v.includes('/Art/Fleet/')).length === 55);
     console.log(engine.name(), stored.length, 'assets ready');
     server.kill();
     await once(server, 'exit');

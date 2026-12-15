@@ -1,4 +1,5 @@
 #include "Gangway.h"
+#include "Rapid.h"
 #include "NumberPlate.h"
 
 namespace rail {
@@ -9,6 +10,7 @@ namespace {
 constexpr double half=10.,endBay=4.61,ledge=3.08,crown=4.09;
 constexpr double doorA=greenDoor-greenOpening*.5,doorB=greenDoor+greenOpening*.5;
 constexpr double pitch=.97,openingStart=half-4.5*pitch;
+constexpr double rapidBay=endBay-.5*pitch;
 double shoulder(double z){
     double t=std::max(0.,z-ledge)/(crown-ledge),u=t*t;
     return 1.65-u*(.417+.102*u*u);
@@ -76,20 +78,32 @@ struct Wall {
             lo=hi;
         }
     }
-    void central(int car)const{
-        constexpr double span=2*(half-endBay);
+    void central(int car,bool rapid)const{
+        const double bay=rapid?rapidBay:endBay;
+        const double startAt=rapid?half-5*rapidPitch:openingStart;
+        const double span=2*(half-bay);
         // Lower skirts tuck under the side sheets above rail level.
-        m.quad(Iron,pt(-endBay,.782),pt(endBay-2*half,.782),
-                    pt(endBay-2*half,.342,.172),pt(-endBay,.342,.172));
+        m.quad(Iron,pt(-bay,.782),pt(bay-2*half,.782),
+                    pt(bay-2*half,.342,.172),pt(-bay,.342,.172));
         skin(Iron,-half,span,.781,.884);
         skin(Alloy,-half,span,.822,.861,-.008);
         skin(Stripe,-half,span,1.976,2.402);
         skin(Paint,-half,span,2.402,2.58);
         skin(Shell,-half,span,1.976,2.58,.071);
         for(int j:{-1,1}){
-            double dx=openingStart-endBay,c=-half+j*(half-openingStart+.5*dx);
+            double dx=startAt-bay,c=-half+j*(half-startAt+.5*dx);
             sheet(c,dx,.884,1.976,Body);
             sheet(c,dx,2.58,crown,Body);
+        }
+        if(rapid){
+            for(int r=0;r<5;r++){
+                double x=-startAt-(2*r+1)*rapidPitch;
+                window(x,2*rapidPitch,.884,1.976,2*rapidPitch-.163,.982,1.852);
+                window(x,2*rapidPitch,2.58,crown,2*rapidPitch-.154,2.703,3.974);
+                skin(Seal,x,.039,.992,1.846,.022);
+                skin(Seal,x,.039,2.723,3.961,.022);
+            }
+            return;
         }
         // The four wide lower panes each serve a pair of rows. Upstairs
         // the ninth row sits beside a narrow window by the stair.
@@ -109,7 +123,7 @@ struct Wall {
         }
     }
 };
-void shells(Model& m,const Spec& s){
+void shells(Model& m,const Spec& s,double endBay){
     const double cut=2*half-endBay;
     for(int i=0;i<48;i++){
         m.quad(Alloy,roofPoint(-endBay,i),roofPoint(-cut,i),roofPoint(-cut,i+1),roofPoint(-endBay,i+1));
@@ -196,60 +210,119 @@ void vestibuleWall(Model& m,int car,int d,int k,Doors* doors){
     leaf.box(Rubber,{x(greenDoor-.363),y+.016*k,2.064},{.037,.024,.206});
     leaf.box(Silver,{x(greenDoor-.363),y+.027*k,2.073},{.02,.023,.169});
 }
-void landing(Model& m,int d){
+// The new Green Cars use sliding pairs in unpainted pockets. A narrow
+// return light by the pocket leaves the moving leaf a full 650 mm.
+void rapidWall(Model& m,int car,int d,int k,Doors* doors){
+    constexpr double open=rapidDoor-.5*rapidOpening,close=rapidDoor+.5*rapidOpening;
+    auto x=[&](double u){return -half+d*(half-u);};
+    const double side=k*1.65,inside=side-k*.071;
+    Wall wall{m,k,false};
+    const bool room=car==3 && d<0;
+    wall.sheet(x(rapidBay*.5),rapidBay,3.318,3.45,Paint);
+    wall.sheet(x(.5*open),open,1.27,1.38,Body);
+    wall.sheet(x(.5*open),open,1.38,1.775,Paint);
+    wall.sheet(x(.5*open),open,1.775,2.008,Body);
+    wall.sheet(x(.5*open),open,3.12,3.318,Body);
+    if(room){
+        if(k==1)wall.window(x(1.265),open,2.008,3.12,.493,2.094,3.053);
+        else wall.sheet(x(.5*open),open,2.008,3.12,Body);
+    }else{
+        wall.window(x(.702),1.404,2.008,3.12,.938,2.081,3.052);
+        wall.window(x(1.404+(open-1.404)*.5),open-1.404,2.008,3.12,.438,2.081,3.052);
+    }
+    wall.sheet(x((rapidBay+close)*.5),rapidBay-close,1.27,3.318,Body);
+    m.box(Body,{x(rapidBay*.5),side-k*.026,1.1},{rapidBay,.052,.34});
+    m.box(Iron,{x(rapidDoor),side-k*.033,1.251},{rapidOpening+.079,.203,.057});
+    m.box(Seal,{x(rapidDoor),side+k*.008,3.307},{rapidOpening+.048,.068,.024});
+    for(double u:{open,close}){
+        m.box(Seal,{x(u),inside,2.294},{.048,.097,2.042});
+        m.box(Silver,{x(u),side+.009*k,2.298},{.021,.013,2.007});
+    }
+    m.box(Iron,{x(open-.114),side+.011*k,2.138},{.089,.024,.19});
+    m.box(Yellow,{x(open-.114),side+.027*k,2.14},{.057,.022,.064});
+    m.box(Yellow,{x(rapidDoor),k*1.364,1.281},{rapidOpening,.461,.013});
+    m.tube(Silver,{x(open-.118),k*1.306,1.877},{x(open-.118),k*1.306,2.819},.018);
+    // Diamond-shaped Green Car mark above the raised orange belt.
+    V c{x(4.462),side+k*.014,2.943};
+    m.box(CabGreen,c,{.363,.019,.372});
+    for(int t:{-1,1})for(int w:{-1,1}){
+        m.beam(Linen,c+V{t*.168,k*.012,0},c+V{0,k*.012,w*.168},.016,.013);
+        m.box(Linen,c+V{.141*t,.013*k,.135*w},{.043,.009,.02});
+    }
+    for(int j:{-1,1}){
+        // The negative-X halves at both entrances form one moving part.
+        auto& leaf=doors && k==1?(*doors)[j==1?1:0]:m;
+        Wall panel{leaf,k,false};
+        constexpr double w=rapidOpening*.5;
+        double cx=x(rapidDoor)+j*w*.5;
+        panel.window(cx,w,1.283,3.296,.366,2.083,3.084,Zinc);
+        for(int t:{-1,1})
+            leaf.box(Rubber,{cx+t*(w*.5-.011),side-.017*k,2.291},{.022,.053,2.015});
+        leaf.box(Alloy,{cx,k*1.57,1.414},{w-.026,.016,.154});
+        leaf.box(Silver,{cx,k*1.568,1.917},{.274,.019,.048});
+        leaf.box(Seal,{cx,k*1.556,1.913},{.197,.009,.025});
+    }
+}
+void landing(Model& m,int d,bool rapid){
     auto p=[&](double x,double y,double z){return V{-half+d*(half-x),y*d,z};};
-    m.box(Carpet,p(endBay*.5,0,1.218),{endBay-.019,3.246,.104});
-    m.box(Linen,p(endBay*.5,0,3.433),{endBay-.05,3.229,.045});
+    const double endBayLength=rapid?rapidBay:endBay;
+    const double front=rapid?rapidDoor-rapidOpening*.5-.138:3.344;
+    // T1 gains a row per deck. Start the stairs half a row earlier
+    // and keep the rail, signs and bulkhead outside the seat sweep.
+    const double start=endBayLength-.052,apron=rapid?.862:1.117;
+    const double edge=start+apron;
+    auto stair=[&](double x,double y,double z){return p(edge+x,y,z);};
+    m.box(Carpet,p(endBayLength*.5,0,1.218),{endBayLength-.019,3.246,.104});
+    m.box(Linen,p(endBayLength*.5,0,3.433),{endBayLength-.05,3.229,.045});
     // Behind the two sliding vestibule doors the stairs share a
     // centre wall. The landing is at the ordinary platform height.
-    constexpr double apron=1.117;
     for(int k:{-1,1}){
-        m.box(Light,p(2.06,k*.656,3.395),{3.975,.154,.031});
-        for(double u:{3.34,4.581}){
+        m.box(Light,p(endBayLength*.45,k*.656,3.395),{endBayLength*.87,.154,.031});
+        for(double u:{front,start+.023}){
             m.box(Shell,p(u,k*1.362,2.344),{.098,.476,2.148});
             m.box(Alloy,p(u,k*1.116,2.314),{.121,.039,2.058});
         }
-        m.box(Plaster,p(3.344,k*.826,2.357),{.084,.602,2.144});
-        m.box(Silver,p(3.344,k*.529,2.357),{.097,.027,2.16});
+        m.box(Plaster,p(front,k*.826,2.357),{.084,.602,2.144});
+        m.box(Silver,p(front,k*.529,2.357),{.097,.027,2.16});
         const bool up=k>0;
         double rise=(up?greenUpper:greenLower)-1.27;
-        int count=up?6:5;
+        int count=(up?6:5)-int(rapid);
         for(int j=0;j<count;j++){
-            double base=4.558+apron*j/count;
+            double base=start+apron*j/count;
             double height=1.27+rise*(j+1)/count;
             m.box(Alloy,p(base+apron*.5/count,k*.573,height-.111),{apron/count,1.088,.215});
             m.box(Carpet,p(base+apron*.5/count,k*.573,height-.01),{apron/count,1.079,.02});
             m.box(Yellow,p(base+.021,k*.573,height+.003),{.032,1.069,.01});
         }
         for(double y:{.111,1.024}){
-            auto low=p(4.554,k*y,2.136),high=p(5.671,k*y,2.136+rise);
+            auto low=p(start,k*y,2.136),high=p(edge,k*y,2.136+rise);
             m.tube(Yellow,low,high,.023,9);
             for(auto at:{low,high})m.tube(Alloy,at,at+V{0,d*k*(y>.5?.1:-.1),0},.016,7);
         }
-        m.box(Shell,p(5.162,k*1.355,2.203),{1.112,.473,2.962});
-        m.box(Console,p(4.492,k*1.368,3.094),{.109,.402,.309});
-        numberPlate(m,p(4.424,k*1.368,3.094),{double(d),0,0},{0,double(d),0},
+        m.box(Shell,p(start+.045+.5*apron,k*1.355,2.203),{apron,.473,2.962});
+        m.box(Console,p(start-.066,k*1.368,3.094),{.109,.402,.309});
+        numberPlate(m,p(start-.134,k*1.368,3.094),{double(d),0,0},{0,double(d),0},
                     up?"2F":"1F",.137,Shell,Seal,false);
     }
-    m.box(Shell,p(5.112,0,2.059),{1.154,.055,3.194});
-    m.box(Plaster,p(5.663,-.821,3.103),{.077,1.564,1.732});
-    m.box(Plaster,p(5.663,.813,1.463),{.077,1.548,1.583});
-    m.box(Plaster,p(5.663,.767,.586),{.077,1.448,.174});
-    m.box(Plaster,p(5.663,.535,3.813),{.071,1.038,.543});
-    m.box(Plaster,p(5.663,-.57,2.074),{.071,1.057,.298});
+    m.box(Shell,p(start+.5*apron,0,2.059),{apron+.037,.055,3.194});
+    m.box(Plaster,stair(-.012,-.821,3.103),{.077,1.564,1.732});
+    m.box(Plaster,stair(-.012,.813,1.463),{.077,1.548,1.583});
+    m.box(Plaster,stair(-.012,.767,.586),{.077,1.448,.174});
+    m.box(Plaster,stair(-.012,.535,3.813),{.071,1.038,.543});
+    m.box(Plaster,stair(-.012,-.57,2.074),{.071,1.057,.298});
     for(int k:{-1,1}){
         const bool up=k==1;
         // Level signs on the deck side of the stair. These face the
         // seats so both ends are legible from the aisle.
         double z=up?3.546:1.651;
-        m.box(Iron,p(5.718,-k*.62,z),{.069,.654,.311});
-        m.box(Seal,p(5.759,-k*.62,z),{.03,.601,.265});
-        numberPlate(m,p(5.78,-k*.62,z),{-double(d),0,0},{0,-double(d),0},
+        m.box(Iron,stair(.043,-k*.62,z),{.069,.654,.311});
+        m.box(Seal,stair(.084,-k*.62,z),{.03,.601,.265});
+        numberPlate(m,stair(.105,-k*.62,z),{-double(d),0,0},{0,-double(d),0},
                     up?"2F":"1F",.146,up?Display:Yellow,Seal,false);
-        m.tube(Yellow,p(5.763,-k*.172,z-.404),p(5.763,-k*.65,z-.404),.02,9);
+        m.tube(Yellow,stair(.088,-k*.172,z-.404),stair(.088,-k*.65,z-.404),.02,9);
         for(double y:{.172,.65})
-            m.tube(Silver,p(5.676,-k*y,z-.404),p(5.763,-k*y,z-.404),.021,8);
-        for(int r=0;r<7;r++)m.box(Alloy,p(5.721,-k*1.192,z+.162-.042*r),{.034,.258,.019});
+            m.tube(Silver,stair(.001,-k*y,z-.404),stair(.088,-k*y,z-.404),.021,8);
+        for(int r=0;r<7;r++)m.box(Alloy,stair(.046,-k*1.192,z+.162-.042*r),{.034,.258,.019});
     }
 }
 
@@ -356,12 +429,21 @@ void endSaloon(Model& m,int d,bool room,Seating* seats){
     }
 }
 }
-void greenCoach(Model& m,const Spec& s,int car,Doors* doors,Seating* seats){
-    shells(m,s);
-    for(int k:{-1,1})Wall{m,k,true}.central(car);
+void greenCoach(Model& m,const Spec& s,int car,Doors* doors,Seating* seats,bool separateChairs){
+    const bool rapid=chuo(s);
+    shells(m,s,rapid?rapidBay:endBay);
+    for(int k:{-1,1})Wall{m,k,true}.central(car,rapid);
+    if(rapid){
+        for(int d:{-1,1}){
+            for(int k:{-1,1})rapidWall(m,car,d,k,doors);
+            landing(m,d,true);
+        }
+        rapidCabin(m,car,seats,separateChairs);
+        return;
+    }
     for(int d:{-1,1}){
         for(int k:{-1,1})vestibuleWall(m,car,d,k,doors);
-        landing(m,d);
+        landing(m,d,false);
         endSaloon(m,d,d==(car==3?-1:1),seats);
     }
     for(bool up:{true,false})seatedDeck(m,seats,up);

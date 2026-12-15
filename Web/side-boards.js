@@ -5,6 +5,7 @@ import { stationNames } from './wayfinding.js';
 // comes from the ticket, including the return trip and opposing service.
 const services = {
   N700S: ['のぞみ', 'NOZOMI', '#eed547'],
+  Chuo: ['快 速', 'RAPID', '#cb4b14'],
   Kamome: ['かもめ', 'KAMOME', '#b21d2d'],
   E5: ['はやぶさ', 'HAYABUSA', '#00ad95'],
   H5: ['はやぶさ', 'HAYABUSA', '#7854b2'],
@@ -207,7 +208,7 @@ function atlas(code, destination, cars, origin, rowLabels) {
       (kagayaki && i === 10) ||
       ((code === '500W' || code === 'N700S') && i >= 7 && i <= 9) ||
       (grand && [6, 8, 9].includes(i)) ||
-      (shonan && [3, 4].includes(i))
+      ((shonan || code === 'Chuo') && [3, 4].includes(i))
     )
       g.fillStyle = '#08663d';
     if (grand && i === 7) g.fillStyle = '#8c2738';
@@ -247,11 +248,11 @@ function atlas(code, destination, cars, origin, rowLabels) {
     for (let i = 661; i < 1014; i += 5) g.fillRect(i, 319, 1, 96);
   }
   // Two adjacent LCDs above the boarding doors, packed beyond the
-  // eleventh number. The two ends of the ticket swap on the way home.
-  const monitors = loop && origin;
+  // twelfth number. The two ends of the ticket swap on the way home.
+  const monitors = (loop || code === 'Chuo') && origin;
   if (monitors) {
     for (const [i, stop] of [origin, destination].entries()) {
-      const x = 403 + i * 238;
+      const x = 537 + i * 238;
       g.fillStyle = '#eaf5f6';
       g.fillRect(x, 308, 214, 116);
       g.fillStyle = i ? '#256645' : '#20323d';
@@ -336,6 +337,20 @@ function atlas(code, destination, cars, origin, rowLabels) {
     E7: f1,
     E235: set47,
     E233: e01,
+    Chuo: [
+      'クハE233-1',
+      'モハE233-1',
+      'モハE232-1',
+      'サロE233-49',
+      'サロE232-49',
+      'サハE233-501',
+      'モハE233-201',
+      'モハE232-201',
+      'サハE233-1',
+      'モハE233-401',
+      'モハE232-401',
+      'クハE232-1',
+    ],
     ...miniSets,
   };
   const ids = rosters[code];
@@ -491,7 +506,13 @@ export function carriageSigns(parent, coaches, code, destination, disposables, o
       if (i === 0 || i === 2 || i === 4) mark(1.022 - coach.length, 2.661, 1.332, 0.598, [7, 648, 475, 194]);
       if (i === 2 || i === 3) mark(-1.517, 2.61, 1.92, 0.776, [514, 646, 504, 200]);
     }
-    if (city) {
+    if (code === 'Chuo' && deck) {
+      for (const [j, x] of gates.entries()) {
+        const edge = j ? -1 : 1;
+        mark(x + edge * 1.52, 3.274, 1.04, 0.173, board);
+        mark(x + edge * 0.807, 3.269, 0.181, 0.181, tile(i));
+      }
+    } else if (city) {
       mark(first - sign * 1.49, 3.316, 1.204, 0.213, board);
       for (const x of gates) mark(x + sign * 0.861, 2.933, 0.183, 0.183, tile(i));
     } else if (shonan) {
@@ -534,7 +555,12 @@ export function carriageSigns(parent, coaches, code, destination, disposables, o
       }
     }
     const width = code === '923' && coaches.length === 7 ? 64 : 126;
-    const xPlate = shonan && deck ? first + 1.449 : deck ? first : first - sign * (city ? 1.143 : 2.31);
+    const xPlate =
+      (shonan || code === 'Chuo') && deck
+        ? first + 1.449
+        : deck
+          ? first
+          : first - sign * (city ? 1.143 : 2.31);
     mark(xPlate, deck ? 1.149 : 1.338, width * 0.00358, 0.121, [
       (i % 8) * 128 + 64 - width / 2,
       432 + 40 * Math.floor(i / 8) + 1,
@@ -542,10 +568,10 @@ export function carriageSigns(parent, coaches, code, destination, disposables, o
       38,
     ]);
     if (shonan && city) for (const x of gates) mark(x, 3.239, 0.691, 0.198, [658, 314, 360, 103], 0);
-    if (monitors)
+    if (monitors && !deck)
       for (const x of gates) {
-        mark(x, 3.236, 0.482, 0.255, [403, 308, 214, 116], -1);
-        mark(x, 3.236, 0.482, 0.255, [641, 308, 214, 116], 1);
+        mark(x, 3.236, 0.482, 0.255, [537, 308, 214, 116], -1);
+        mark(x, 3.236, 0.482, 0.255, [775, 308, 214, 116], 1);
       }
     ranges.push({ body: coach.body, start, end: points.length, last: new T.Matrix4().makeScale(0, 0, 0) });
   }

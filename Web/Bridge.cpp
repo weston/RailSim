@@ -392,7 +392,7 @@ struct Assembly {
     std::map<int,Seating> cabins;
     Seating& places(const Spec& s,int car){
         const auto role=roleOf(s,car);
-        if(shonanGreen(s,car))return cabins[car];
+        if(suburbanGreen(s,car) || chuoToilet(s,car))return cabins[car];
         if(shonanBoxes(s,car) && role==Car::Coach)return cabins[1];
         if(offsetTrailer(s,car))return cabins[car];
         if(rowByCar(s) && role==Car::Coach)return cabins[cabinKey(s,car)];
@@ -458,6 +458,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
     const bool operate=shop && s.hayabusa();
     auto cars=val::array();
     const auto step=s.mini()?mesh(platformStep(),true):val::undefined();
+    const auto swivel=chuo(s) && count>3?mesh(rapidSeat(),true):val::undefined();
     struct Shell {val plain=val::undefined(),powered=val::undefined();};
     Shell boxes,benches;
     std::map<int,val> specials;
@@ -467,7 +468,8 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         const bool collector=collectorOn(s,i);
         const bool vDeck=hikariDeck(s,i);
         const bool dedicated=vDeck || buffetCar(s,i);
-        const bool unique=dedicated || offsetTrailer(s,i) || shonanGreen(s,i);
+        const bool deckSeats=chuo(s) && suburbanGreen(s,i);
+        const bool unique=dedicated || offsetTrailer(s,i) || suburbanGreen(s,i) || chuoToilet(s,i);
         if(dedicated && specials.contains(cabinKey(s,i))){
             cars.set(i,specials.at(cabinKey(s,i)));
             continue;
@@ -500,7 +502,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         }
         auto& seats=train.places(s,i);
         const bool suite=granClass(s,i) && !factory;
-        const bool fitted=s.tsubame() || s.mini() || s.set500() || s.supreme() || s.kamome() ||
+        const bool fitted=deckSeats || s.tsubame() || s.mini() || s.set500() || s.supreme() || s.kamome() ||
                           (s.hayabusa() && !granClass(s,i));
         const bool chairs=!shop && !s.commuter() && !hasDecks(s,role,i) && !granClass(s,i) && !fitted;
         // Only lift the skirt for the front bogie in the inspection view.
@@ -540,10 +542,16 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         }
         if(!s.locomotive()){
             auto openings=val::array();
-            const int gates=pairedDoors(s,i)?localEntries(s):doorGroups(s,role,i);
+            const int gates=pairedDoors(s,i)?localEntries(s,i):doorGroups(s,role,i);
             for(int j=0;j<gates;j++)openings.set(j,entryCenter(s,role,j,i));
             item.set(pairedDoors(s,i)?"entries":"singleDoors",openings);
             item.set("upperWindows",hasDecks(s,role,i) || s.series==Series::Sunrise);
+            if(deckSeats){
+                item.set("swivel",swivel);
+                item.set("pivot",rapidPivot*s.halfWidth()/1.65);
+                item.set("deckRows",10);
+                item.set("style",0);
+            }
             if(vDeck || (role!=Car::Coach && aftOnly(s,i)))item.set("aftOnly",true);
             if(diningCar(s,i))item.set("restaurant",true);
             if(buffetCar(s,i))item.set("buffet",true);
@@ -605,6 +613,12 @@ val formation(const Spec& s,Assembly& train,Stage stage){
                 powered.set("pantograph",mesh(arm,true));
             }else powered=plain;
             item=coach;
+            // Car 2 of T1 has the standby arm. Keep a single-arm roof
+            // ready for cars 7 and 10, sharing the rest of this coach.
+            if(chuo(s) && i==1 && !arm.meshes.empty()){
+                powered=val::global("Object").call<val>("assign",val::object(),plain);
+                powered.set("pantograph",mesh(coachArm(s,6),true));
+            }
         }else if(!arm.meshes.empty())item.set("pantograph",mesh(arm,true));
         if(dedicated)specials.emplace(cabinKey(s,i),item);
         cars.set(i,item);

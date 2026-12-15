@@ -49,7 +49,7 @@ export function frameView(camera, latest, fov, width, height, left, bottom) {
     if (latest.design.steam) {
       min = bottom ? 0.55 : 0.48;
       max = Math.max(max, min);
-    } else if (code === 'E233' || code === 'E235') {
+    } else if (code === 'E233' || code === 'Chuo' || code === 'E235') {
       max = T.MathUtils.clamp((0.189 * height) / width, 0.423, 0.51);
     } else if (code === '0' || code === '100' || code === '200') {
       max = T.MathUtils.clamp((0.255 * height) / width, 0.52, 0.65);
@@ -317,7 +317,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
     // Its pose stream has no dial node. Rebuild on a move to/from Midori.
     const oneWay = !!latest.shift;
     const scenicService = slot === 1 && !!latest.shift?.scenery?.meet;
-    const shonan = !!latest.shift?.trip && entry.code === 'E233';
+    const e233 = entry.code === 'E233' || entry.code === 'Chuo';
     let wiper, steam, sign;
     const group = new T.Group(),
       nodes = [],
@@ -340,10 +340,9 @@ export async function createScene(canvas, core, catalog, progress, initial) {
         local.push(mat);
         return mat;
       }
-      if (shonan && s.name === 'Ribbon') s.rgb = 0x18723e;
-      if (shonan && s.name === 'Paint') s.rgb = 0xf2771d;
       if (
         (s.name === 'Carmine' && ['100', '0', 'E7'].includes(entry.code)) ||
+        (entry.code === 'Chuo' && s.name === 'Timber') ||
         (['E5', 'H5', 'N700S'].includes(entry.code) && ['Timber', 'Plaster', 'Carmine'].includes(s.name))
       ) {
         const mat = base[i].clone();
@@ -355,12 +354,13 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       }
       if (['Linen', 'Carpet'].includes(s.name)) {
         const mat = stock.saloon(base[i], entry.code, length);
-        if (entry.code === 'E5' || entry.code === 'H5' || entry.code === 'N700S') mat.color.setHex(s.rgb);
+        if (['E5', 'H5', 'N700S', 'Chuo'].includes(entry.code)) mat.color.setHex(s.rgb);
+        if (entry.code === 'Chuo' && s.name === 'Carpet') mat.roughness = s.rough;
         local.push(mat);
         return mat;
       }
       if (
-        !(shonan && s.name === 'Carmine') &&
+        !(e233 && s.name === 'Carmine') &&
         !['Paint', 'Ribbon', 'Body', 'Fabric', 'Glass', 'Zinc', 'Safflower'].includes(s.name)
       )
         return base[i];

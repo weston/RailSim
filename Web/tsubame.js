@@ -63,21 +63,28 @@ export function swivels(car, meshes) {
   const count = seats.length / 4;
   const master = meshes[0];
   const pose = new T.Matrix4();
+  const scale = car.deckRows && new T.Vector3(1, car.width, 1);
   const pairs = Array.from({ length: count }, (_, i) => {
     const x = seats[4 * i],
       y = seats[4 * i + 1],
       z = seats[4 * i + 2],
-      row = Math.floor(i / 4);
+      // T1 starts with its short end saloons. The ten pairs on each
+      // side of a deck are consecutive, with one lower pair omitted.
+      row = car.deckRows ? Math.round((x + 10) / 0.97 + 4.5) : Math.floor(i / 4);
     // Cars 1 and 5 finish with individual window seats and clear aisle bays.
-    const single = row === rows - 1 && count < 4 * rows;
-    return { x, y, z, index: (row % 2) * 16, center: single ? y : Math.sign(y) * pivot };
+    const single = !car.deckRows && row === rows - 1 && count < 4 * rows;
+    return { x, y, z, index: (row & 1) * 16, center: single ? y : Math.sign(y) * pivot };
   });
   return (frames) => {
     for (let i = 0; i < count; i++) {
       const { x, y, z, index, center } = pairs[i];
       const d = y - center;
       pose.fromArray(frames, index);
-      pose.setPosition(x + frames[index + 4] * d, center + frames[index + 5] * d, z);
+      // As the corner passes the wall, a short transverse slide
+      // pulls the pair into the aisle. Return over the same pedestal.
+      const slide = scale ? 0.098 * Math.sign(center) * Math.abs(frames[index + 1]) : 0;
+      if (scale) pose.scale(scale);
+      pose.setPosition(x + frames[index + 4] * d, center + frames[index + 5] * d - slide, z);
       master.setMatrixAt(i, pose);
     }
     master.instanceMatrix.needsUpdate = true;

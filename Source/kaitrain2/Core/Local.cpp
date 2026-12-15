@@ -10,7 +10,7 @@ namespace {
 using enum Series;
 double blend(double p){p=std::clamp(p,0.,1.);return p*p*(3.-2.*p);}
 V point(Series id,double y,double z,double gap=0.){
-    if(id==E233 || id==E235)return suburbanPoint(id,y,z,gap);
+    if(id==Chuo || id==E233 || id==E235)return suburbanPoint(id,y,z,gap);
     const double u=std::abs(y);
     if(id==Osaka){
         // The windscreen projects beyond all four light clusters. The
@@ -360,7 +360,7 @@ void signCabinet(Model& m,Series id){
 }
 
 Headboard headboard(const Spec& s){
-    switch(s.series){
+    switch(s.bodySeries()){
         case E233:return {{-.213,0,3.543},1.587,.267,{-.025,-1.065,1.988},.387,.098};
         case E235:return {{-.059,0,3.543},1.587,.267,{-.046,-1.065,1.988},.387,.098};
         case JNR103:return {{.084,.921,3.514},.782,.236,{.083,-.941,3.514},.607,.195};

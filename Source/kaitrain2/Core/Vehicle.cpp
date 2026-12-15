@@ -77,7 +77,7 @@ Livery scheme(Series id){
         case Series::Nozomi500: case Series::Jet500:return {Body,Paint,Body,Stripe,Body};
         case Series::MaxE4:return {Body,Body,Paint,Stripe,Paint};
         case Series::E235:return {Alloy,Body,Body,Body,Body};
-        case Series::E233:return {Alloy,Body,Body,Paint,Body};
+        case Series::Chuo:case Series::E233:return {Alloy,Body,Body,Paint,Body};
         case Series::E259:return {Body,Seal,Body,Body,Body};
         case Series::KiHa40:return {Alloy,Paint,Paint,Paint,Paint};
         case Series::Sunrise:return {Paint,Paint,Body,Stripe,Body};
@@ -381,7 +381,7 @@ void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,Openi
         sheet(l.sill,id==Series::E7?1.866:2.018,2.07);
     }else if(id==Series::Bullet800){
         sheet(Paint,1.27,1.7925);sheet(Stripe,1.7925,1.8655);sheet(Paint,1.8655,2.07);
-    }else if(id==Series::E233){
+    }else if(spec.bodySeries()==Series::E233){
         sheet(Body,1.27,1.38);
         sheet(Stripe,1.38,1.566);
         sheet(Paint,1.566,1.775);
@@ -400,9 +400,9 @@ void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,Openi
     }
     sheet(id==Series::Bullet100 || firstHikari(spec)?Body:
         id==Series::E8 || id==Series::E3 || id==Series::E7 || id==Series::E6?Stripe:l.windows,3.21,3.32);
-    if(id==Series::E233){
+    if(spec.bodySeries()==Series::E233){
         m.box(Alloy,{x,y+sign*.006,3.28},{span,.024,.035});
-        if(shonan(spec)){
+        if(shonan(spec) || chuo(spec)){
             if(!entry)m.box(Stripe,{x,y+sign*.006,3.355},{span,.017,.141});
         }else if(!entry){
             m.box(Stripe,{x,y+sign*.003,3.225},{span,.011,.025});
@@ -444,7 +444,7 @@ void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,Openi
             m.box(Shell,{x,y-.059*sign,3.25},{span-.03,.009,.08});
             for(int k:{-1,1})
                 m.box(Iron,{x+k*.211,y-.067*sign,2.066},{.033,.015,.132});
-            if(shonan(spec))m.box(Yellow,{x,y-sign*.066,1.561},{span-.036,.008,.047});
+            if(shonan(spec) || chuo(spec))m.box(Yellow,{x,y-sign*.066,1.561},{span-.036,.008,.047});
         }
         return;
     }
@@ -469,7 +469,7 @@ void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,Openi
             m.box(Linen,{x,y-sign*.059,1.67},{span,.008,.8});
             m.box(Alloy,{x,y-sign*.065,2.054},{span,.016,.039});
         }
-        if(shonan(spec)){
+        if(shonan(spec) || chuo(spec)){
             window(m,x,y,span-.17,2.64,.974,span,Body,.57,.188);
             window(m,x,y-.059*sign,span-.17,2.64,.974,span,Shell,.57,.188,true);
             if(span>1.8){
@@ -600,7 +600,7 @@ void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,Openi
                 for(double z:{2.031,3.229})m.box(Stripe,{cx,y+sign*.015,z},{span/n,.025,.033});
                 for(double d:{-.53,.53})m.box(Stripe,{cx+d,y+sign*.012,2.64},{.038,.023,1.15});
             }
-            if(!sliding && (id==Series::E233 || id==Series::E235))
+            if(!sliding && spec.suburban())
                 m.box(Alloy,{cx,y,2.673},{std::min(size,span/n-.185),.024,.026});
         }
     }else sheet(l.windows,2.07,3.21);
@@ -683,7 +683,7 @@ void cityBulkhead(Model& m,const Spec& s){
     for(int i=0;i<3;i++)
         m.box(CabSlate,{x-.051,.986,2.697+i*.069},{.018,.423+.051*i,.019});
     m.box(Seal,{x-.008,-.958,3.354},{.023,.608,.131});
-    numberPlate(m,{x-.033,-.958,3.354},{-1,0,0},{0,-1,0},shonan(s)?"E-01":"47",.081,Shell,Iron);
+    numberPlate(m,{x-.033,-.958,3.354},{-1,0,0},{0,-1,0},shonan(s)?"E-01":chuo(s)?"T1":"47",.081,Shell,Iron);
     // Equipment cupboard stays behind the door pocket.
     m.box(Alloy,{x-.121,.988,1.784},{.226,.613,1.009});
     m.box(Silver,{x-.127,.988,2.29},{.237,.617,.014});
@@ -1405,7 +1405,7 @@ void bogies(Model& m,const Spec& s,Model& trucks,Car role,int car){
     for(double cx:{-offset,-s.length(role==Car::Coach?1:0)+offset})truckFrame(trucks,s,role,cx,bogiePitch(s)*.5);
     if(s.freight())return; // The open frame and air tanks belong to the flatcar.
     if(s.commuter()){
-        if(!shonanGreen(s,car))suburbanEquipment(m,s);
+        if(!suburbanGreen(s,car))suburbanEquipment(m,s);
         return;
     }
     if(!s.conventional())return; // Shinkansen intakes sit on the outer fairing.
@@ -1500,10 +1500,10 @@ Model buildCar(Spec spec,Car role,CarBuild options){
             freightCollector(m,spec.length()-6.081,false);
         }
         if(spec.series==Series::M250 && role!=Car::Coach)freightCollector(m,5.432,true);
-    }else if(split && shonanGreen(spec,carIndex)){
+    }else if(split && suburbanGreen(spec,carIndex)){
         // The roof arches over the upper windows, then drops to the
         // height of an ordinary car above each platform vestibule.
-        greenCoach(m,spec,carIndex,doors,seats);
+        greenCoach(m,spec,carIndex,doors,seats,separateChairs && seats);
         gangwayEnd(m,spec,spec.roof(),false,role,Body);
         roofEquipment(m,spec,role,spec.roof(),false,nullptr,carIndex);
         saloonGlass(m,spec,0,true);
@@ -1620,7 +1620,7 @@ Model buildCar(Spec spec,Car role,CarBuild options){
                             panel(start,near,false);
                             // End cars of E-01 have an accessible WC in
                             // one corner and wheelchair room opposite.
-                            bool wc=shonan(spec) && L && gap==4 && k<0;
+                            bool wc=((shonan(spec) && L) || chuoToilet(spec,carIndex)) && gap==4 && k<0;
                             panel(near,far,!wc);
                             panel(far,end,false);
                             cityBay(m,spec,role,carIndex,gap,k,start,end,seats);

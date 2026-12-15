@@ -73,7 +73,7 @@ export async function showroomTest(browser, url, engine) {
     await tap('unlimited');
     await tap('close');
     await tap('trains');
-    assert.equal(await p.locator('.rr-peek').count(), 54);
+    assert.equal(await p.locator('.rr-peek').count(), 55);
     for (const width of [320, 390, 768, 1024]) {
       await p.setViewportSize({ width, height: 700 });
       const good = await p
@@ -150,7 +150,7 @@ export async function showroomTest(browser, url, engine) {
               window.frameCheck.blinds += o.count;
             if (
               o.isInstancedMesh &&
-              /^(Moss|Violet|Red)Fabric$/.test(o.material?.name) &&
+              /^(?:(Moss|Violet|Red)Fabric|PlumWeave)$/.test(o.material?.name) &&
               o.instanceMatrix.array[0] < -0.999
             )
               window.frameCheck.turned += o.count;
@@ -572,9 +572,33 @@ export async function showroomTest(browser, url, engine) {
     await action('close');
     await closed();
     assert.deepEqual(await state(), initial);
+    const turn = p.locator('[data-model=turn]');
+    await tap('look:Chuo');
+    await ready();
+    await action('tour');
+    assert.equal(await turn.isVisible(), false);
+    await action('tour');
+    await action('level');
+    assert.equal(await p.locator('.rr-caption span').textContent(), 'Upstairs · Car 4');
+    await fits(320, 568);
+    await action('turn');
+    await p.waitForFunction(() => window.frameCheck.turned === 180);
+    await action('level');
+    assert.equal(await p.locator('.rr-caption span').textContent(), 'Downstairs · Car 4');
+    await slider.fill('1000');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 10 of 10');
+    await fits(568, 320);
+    await action('tour');
+    await slider.fill('366');
+    await action('level');
+    assert.equal(await p.locator('.rr-caption span').textContent(), 'Upstairs · Car 5');
+    await action('turn');
+    await p.waitForFunction(() => window.frameCheck.turned === 0);
+    await action('close');
+    await closed();
+    assert.deepEqual(await state(), initial);
     await tap('look:800');
     await ready();
-    const turn = p.locator('[data-model=turn]');
     assert.equal(await turn.isVisible(), false);
     await action('door');
     await p.waitForFunction(() => window.frameCheck.x < -20 && window.frameCheck.x > -31);
