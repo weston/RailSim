@@ -18,6 +18,12 @@ The Tama and Seto decks need two parallel straight tracks. When a saved ticket g
 
 The [track layout](../Source/kaitrain2/Core/TrackLayout.cpp) keeps the player's line as the distance reference. Buildings, banks and bridges follow the centre of the pair. The other line, its wires, the sleepers and the bogies of each approaching train follow the same curve. The seven single lines centre the scenery on the running line. The full surveys, driving controls, train physics and rules for ticket length stay the same.
 
+The ten-car E233 keeps the original short ticket, even on a line where the normal distance for that formation would be longer. The scenery leaves room for its 222-metre platform on those tickets too. That keeps the station curve in the same place when another service covers the same distance.
+
+On a short ride from Osaka to Wakayama, the fishing boats now lie between two orange groves. The blue crossing ends before the final two 160-metre sections. Nagoya, Yonago, Tottori and Okayama also have a longer clear approach. On the single line out of Matsumoto the first tunnel sits beyond the third section. That leaves room for a 430-metre platform if a longer train resumes the shortest ticket.
+
+The [platform test](../Web/route-platform-checks.mjs) checks both edges of the yellow strip at two-metre intervals. It also checks for obstacles above the open walkway. On a resumed trip, the back of a long train can stand over a river or inside a wide portal. In that case the platform fits between the two tracks. The seven single lines keep three complete sections clear at each end.
+
 ## Arriving at the platform
 
 The [arrival test](../Web/route-arrival-checks.mjs) drives each of the 51 formations over every short ride in both directions. It starts from rest, checks the cab camera and speed on the way and asks the game to let the driver step off at the far end. All 5,202 journeys on each build stopped within 1.19 metres of the target. Every ticket matched the distance on [the main build](TrackChecklist.md#reading-the-sheets).
@@ -148,7 +154,9 @@ On Okayama → Yonago, look past the boat on the Takahashi for a slender waterfa
 
 ## The sand lift before Tottori
 
-From Yonago, look left past the pear trellises for two rows of pink seats passing above the dune fences. The [city’s photographs of the lift](https://www.torican.jp/spot/detail_1065.html) show the shade roofs, curved hangers and the view from the hill. The real dunes are a bus ride from Tottori Station. The short trip brings this visit onto the railway.
+From Yonago the train crosses the river before the dunes. [Tottori Prefecture’s guide](https://www.pref.tottori.lg.jp/265288.htm) places the Hamasaka dunes on the right bank of the Chiyo. The [prefecture’s railway photographs](https://www.pref.tottori.lg.jp/263974.htm) show the old crossing to the west of town.
+
+Look left past the pear trellises for two rows of pink seats passing above the dune fences. The [city’s photographs of the lift](https://www.torican.jp/spot/detail_1065.html) show the shade roofs, curved hangers and the view from the hill. The real dunes are a bus ride from Tottori Station. The short trip brings this visit onto the railway.
 
 The [22 chairs](../Web/wayside-lift.js) travel on a continuous loop, flattening out at both boarding platforms and staying upright as the cable climbs. They share a single instanced draw. The [geometry check](../Web/route-lift-checks.mjs) tracks a chair around both ends and restarts the scene at the same instant partway round. The cab test removes just the moving chairs so the observation deck cannot stand in for them.
 

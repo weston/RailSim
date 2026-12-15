@@ -1,5 +1,61 @@
 import assert from 'node:assert/strict';
 
+// On an old short ticket a replacement train can need all three
+// platform cells. Check the yellow strip against the end of the level
+// track every two metres, including on the other side of a chunk seam.
+// The front hall occupies the last 110 m. The open extension behind it
+// must also leave an unobstructed path between the strip and the fence.
+export function terminalPlatform(meshes, surfaces, road, fromEnd, reach, label) {
+  const first = Math.max(0, 160 + fromEnd - reach);
+  const x = road[121] - 160,
+    y = road[122],
+    z = road[123];
+  assert.ok(Math.abs(road[124]) < 0.0001, label + ' skew platform');
+  const strip = new Uint8Array((160 - first) / 2 + 1);
+  const tactile = meshes.find(({ id }) => surfaces[id].name === 'Tactile');
+  assert.ok(tactile, label + ' missing terminal strip');
+  const points = tactile.vertices;
+  for (let i = 0; i < points.length; i += 8) {
+    if (Math.abs(points[i + 2] - z - 1.296) > 0.0003) continue;
+    const along = points[i] - x - first;
+    const bay = Math.round(along / 2);
+    if (bay < 0 || bay >= strip.length || Math.abs(along - bay * 2) > 0.0003) continue;
+    const distance = points[i + 1] - y;
+    if (Math.abs(distance - 2.282) < 0.0003) strip[bay] |= 1;
+    if (Math.abs(distance - 2.638) < 0.0003) strip[bay] |= 2;
+  }
+  assert.ok(
+    strip.every((edges) => edges === 3),
+    label + ' terminal edge',
+  );
+
+  // Test triangle bounds in the straight station frame. On a two-track
+  // line a long extension fits between the rails even inside a wide
+  // portal or over a bridge on a resumed ticket.
+  const start = x + first + (first ? 1 : 0);
+  const end = x + Math.min(160, 160 + fromEnd - 110);
+  if (end <= start) return;
+  for (const { vertices: v, indices, id } of meshes) {
+    for (let i = 0; i < indices.length; i += 3) {
+      const a = 8 * indices[i],
+        b = 8 * indices[i + 1],
+        c = 8 * indices[i + 2];
+      if (
+        Math.max(v[a + 2], v[b + 2], v[c + 2]) <= z + 1.33 ||
+        Math.min(v[a + 2], v[b + 2], v[c + 2]) >= z + 3.48
+      )
+        continue;
+      if (Math.max(v[a], v[b], v[c]) < start || Math.min(v[a], v[b], v[c]) > end) continue;
+      if (
+        Math.max(v[a + 1], v[b + 1], v[c + 1]) < y + 2.75 ||
+        Math.min(v[a + 1], v[b + 1], v[c + 1]) > y + 5.2
+      )
+        continue;
+      assert.fail(label + ' blocked terminal extension, ' + surfaces[id].name);
+    }
+  }
+}
+
 // Read the platform's yellow strip from the shipped mesh rather than
 // assuming that the labels in the survey produced a usable platform.
 export function throughPlatform(run, surfaces, label) {

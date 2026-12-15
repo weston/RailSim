@@ -10,7 +10,7 @@ import { rideTrip } from './ride-trip.js';
 import { journeys } from './route-scenery.js';
 import { clearance } from './route-clearance.mjs';
 import { checkReflection } from './route-reversal.mjs';
-import { throughPlatform } from './route-platform-checks.mjs';
+import { terminalPlatform, throughPlatform } from './route-platform-checks.mjs';
 import { checkBranches } from './route-branch-checks.mjs';
 import { checkStations } from './route-station-checks.mjs';
 import { waterfront, checkDock } from './route-water-checks.mjs';
@@ -398,9 +398,11 @@ function measure(run) {
         inspect(group, chunk, label + ' motion ' + step, true);
       }
     const compare = run.code === 'E233' && chunk === Math.floor(length / 320);
-    if (run.code === 'E233' || type || intermediate?.covers(chunk) || chunk === 0 || chunk + 1 === length / 160) {
+    const fromEnd = length - 160 * (chunk + 1);
+    if (run.code === 'E233' || type || intermediate?.covers(chunk) || chunk === 0 || fromEnd < reach) {
       const meshes = core.world('route', chunk, 1);
       intermediate?.inspect(meshes, chunk, road, verge);
+      if (fromEnd < reach) terminalPlatform(meshes, surfaces, road, fromEnd, reach, label);
       if (compare) compareSleepers(chunk, run, meshes, label);
       if (water) {
         const waterMesh = meshes.find((m) => m.id === waterId);
@@ -499,10 +501,14 @@ for (const id of ids) {
   }
   // Check all real ticket lengths. Three train classes get a second pass
   // through the native track builder and both versions of the scenery.
+  const alignments = new Map();
   const distances = new Set([distanceOf(id)]);
   const trains = new Set(['E233', 'N700S', 'C11']);
   for (const { code } of models) {
     const run = ticket(id, false, code);
+    if (alignments.has(run.km))
+      assert.deepEqual(run.course, alignments.get(run.km), 'train-dependent course');
+    else alignments.set(run.km, run.course);
     const platform = models[run.t.model].ridePlatform;
     const count = run.scenery.sections.length;
     for (let j = 0; j < Math.ceil((platform + 4) / 160); j++) {
@@ -533,6 +539,12 @@ for (const id of ids) {
     const a = shortProfile(route, km, false),
       b = shortProfile(route, km, true);
     checkWater(a);
+    // Allow a 300 m train at either end. A single track has no space
+    // for an island extension, even on a 430 m historical platform.
+    for (const run of [a, b]) {
+      for (let i = 0; i < (run.tracks === 1 ? 3 : 2); i++)
+        assert.equal(run.profile[i][2], 0, 'structure at station on ' + route.name + ' ' + km);
+    }
     checkCrossing(plan, a, b, route, m);
     assert.deepEqual(a.through, b.through);
     assert.equal(!!a.loop, id === 10);

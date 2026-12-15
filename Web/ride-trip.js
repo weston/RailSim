@@ -1,4 +1,4 @@
-import { rideKm, endpoints } from './rides.js';
+import { rideKm, endpoints, firstTrain } from './rides.js';
 import { routes, winterLine } from './routes.js';
 import { rideBends } from './ride-bends.js';
 import { profile } from './survey.js';
@@ -42,7 +42,7 @@ export function rideTrip(book) {
     track: 0,
     ...(trip.full
       ? { profile: profile(r, l.reverse), tracks: l.id === winterLine ? 1 : 2 }
-      : shortProfile(r, km, l.reverse, stationReach(km, m, book.models), bends)),
+      : shortProfile(r, km, l.reverse, stationReach(km, m, book.models, firstTrain), bends)),
     path: r.path,
     start: size(origin),
     end: size(destination),

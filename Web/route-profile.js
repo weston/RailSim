@@ -282,10 +282,12 @@ export function districtAt(shift, id) {
 // Leave room for every regular formation that can receive this length
 // of ticket. Changing to a shorter train midway must not move the line.
 // An unusually long train resuming an older ticket can need more room.
-export function stationReach(km, model, fleet) {
+export function stationReach(km, model, fleet, starter) {
   let reach = model.ridePlatform ?? 110;
   for (const m of fleet) {
-    if (m.shortMetres <= km * 1000) reach = Math.max(reach, m.ridePlatform ?? 110);
+    // The starter keeps the line's original distance on every departure,
+    // even when its formation would normally get a longer ticket.
+    if (m.code === starter || m.shortMetres <= km * 1000) reach = Math.max(reach, m.ridePlatform ?? 110);
   }
   return reach;
 }

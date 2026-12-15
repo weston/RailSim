@@ -16,16 +16,16 @@ export const inland = {
   44: { // Hakubi. The Yakumo crosses and recrosses the Takahashi before Daisen.
     focus:.989, bearing:3, peak:'daisen',
     bends:[[14,7,-4],[27,-11,7],[36,2,11],[48,16,-7],[58,-5,22],[68,-2,18],[78,-6,6],[89,6,-12]],
-    places:[[0,'town'],[9,'canal'],[16,'hakubi'],[24,'limestone'],[44,'hakubi'],[51,'quarry'],[62,'tunnel'],[72,'fields'],[82,'hinogawa'],[90,'town']],
-    sights:[[12,'barge',-1],[29,'gorgeBoat',-1],[36,'cave',-1],[55,'conveyor',1],[76,'windbreak',1],[86,'fujiSpan',1]],
+    places:[[0,'town'],[9,'canal'],[16,'hakubi'],[24,'limestone'],[44,'hakubi'],[51,'quarry'],[62,'tunnel'],[72,'fields'],[81,'hinogawa'],[89,'town']],
+    sights:[[12,'barge',-1],[29,'gorgeBoat',-1],[36,'cave',-1],[55,'conveyor',1],[76,'windbreak',1],[85,'fujiSpan',1]],
     meet:[79,'285'],
   },
   45: { // Sanin. Daisen to the right, then windmills and dunes on the Japan Sea.
     focus:.001, bearing:1, peak:'daisen', single:true, unwired:[8,100],
     crossing:[40,'hokuei','bus',1],
-    bends:[[17,-6,9],[29,-4,-4],[42,9,-6],[53,3,12],[63,7,7],[70,12,4],[79,-1,4],[89,-12,-6]],
-    places:[[0,'town'],[8,'fields'],[19,'river'],[26,'sanin'],[37,'hokuei'],[50,'pears'],[62,'cut'],[66,'dunes'],[84,'river'],[90,'town']],
-    sights:[[16,'polyhouse',1],[23,'fishingSkiff',1],[32,'seaRocks',1],[44,'windTurbines',-1],[56,'pearStand',-1],[81,'strand',1],[77,'sandLift',1]],
+    bends:[[17,-6,9],[29,-4,-4],[42,9,-6],[53,3,12],[63,7,7],[70,12,4],[80,3,4],[88,-9,-6]],
+    places:[[0,'town'],[8,'fields'],[19,'river'],[26,'sanin'],[37,'hokuei'],[50,'pears'],[60,'river'],[67,'dunes'],[90,'town']],
+    sights:[[16,'polyhouse',1],[23,'fishingSkiff',1],[32,'seaRocks',1],[44,'windTurbines',-1],[56,'pearStand',-1],[81,'strand',1],[75,'sandLift',1]],
   },
   46: { // Super Hakuto. Shared Yodo and Suma views, then north through Chizu.
     focus:.81, bearing:83, unwired:[36,100],
