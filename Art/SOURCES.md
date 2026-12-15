@@ -43,6 +43,10 @@ Mapzen. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Adminis
 
 kaitrain2 quantizes the heights, groups sea samples and estimates structure types for gameplay. Mapzen and the source agencies have no role in those estimates.
 
+## Kintetsu 80000 Hinotori
+
+[Kintetsu's fleet profile](https://www.kintetsu.jp/kouhou/Train/hinotori.html), [guide and floor plan](https://www.kintetsu.co.jp/senden/hinotori/assets/pdf/hinotori_leaf.pdf?v=2026) and [interior features](https://www.kintetsu.co.jp/senden/hinotori/) informed the two seating classes, fixed shells, reading lamps, reclining cushions, leg rests, deck benches and café spots. The [formation table and detail photographs](https://ja.wikipedia.org/wiki/近鉄80000系電車) informed the eight-car HV51 order, equipment, end profile, sliding doors, two rows of headlights and blue arrival lighting. The 166.2 m game formation uses 21.35 m and 20 m bodies with half-metre joints. The wing motif, LCD graphics and mechanical details are original approximations. The shop reuses the game's seaside and moonlit views. No reference photographs, decals or diagrams are shipped.
+
 ## Kintetsu 50000 Shimakaze
 
 The six-car blue and white SV01 uses the Osaka and Kyoto car numbers in [Kintetsu's floor plan](https://www.kintetsu.co.jp/senden/shimakaze/assets/dl/pdf/leaf.pdf). Its [interior photos](https://www.kintetsu.co.jp/senden/shimakaze/) and [café menu](https://www.kintetsu.co.jp/senden/shimakaze/menu/) informed the lounge and refreshments. The [technical description and diagrams](https://ja.wikipedia.org/wiki/近鉄50000系電車), [50601](https://commons.wikimedia.org/wiki/File:KINTETSU50000_SV6.JPG), [café side view](https://commons.wikimedia.org/wiki/File:KINTETSU50000_SV4.JPG), [upper counter](https://commons.wikimedia.org/wiki/File:KINTETSU50000_CAFETERIA_2.JPG) and [control desk](https://commons.wikimedia.org/wiki/File:KINTETSU50000_DRIVER'S_CAB_1.JPG) helped with the different floor levels, glass sizes, orange stools, three gauges and split windshield.

@@ -25,6 +25,7 @@ static void checkMesh(const Model& m){
 #include "VseTests.h"
 #include "LseTests.h"
 #include "ShimaTests.h"
+#include "HinotoriTests.h"
 #include "CompanyTests.h"
 #include "SceneryTests.h"
 static void checkShortRides(){
@@ -39,10 +40,11 @@ static void checkShortRides(){
         auto s=ridePreset(Series(i));
         auto batch=preset(Series(i));
         if(s.conventional() && !citySet(s) && !s.takasaki() && !ls01(s) && !s.seto() &&
-           !s.kansai() && !s.gse() && !s.articulated() && !s.shima())assert(s==batch);
+           !s.fittedExpress())assert(s==batch);
         else {
             assert(s.cars>=6 && s.cars<=16 && s.cars>batch.cars);
             if(s.shima())assert(estimate(s).capacity==138);
+            else if(s.hinotori())assert(estimate(s).capacity==327);
             else assert(estimate(s).capacity>estimate(batch).capacity);
             auto last=carriage(0,s.cars-1,s).point({-s.length(),0,0});
             assert(std::abs(last.x+s.trainLength())<.001);
@@ -1082,6 +1084,7 @@ int main(){
     checkVse();
     checkLse();
     checkShimakaze();
+    checkHinotori();
     checkInstruments();
     checkCabSightlines();
     checkCorridor();

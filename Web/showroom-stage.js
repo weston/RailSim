@@ -10,6 +10,7 @@ import { railGeometry } from './sculpt.js';
 import { commuterSigns, inspectionStop } from './commuter.js';
 import { carriageSigns } from './side-boards.js';
 import { rollingStock } from './finish.js';
+import { arrivalLights, hinotoriTour } from './hinotori.js';
 import { instrumentPanel } from './panel.js';
 import { panoramaTour, accessLadders } from './observation-lounge.js';
 import { islandTour, trayService } from './shimakaze.js';
@@ -110,6 +111,7 @@ function wheelHatch(shell, inset, trash) {
 // A loop train can be inspected in any car. At the far end turn
 // around to keep the cab partition ahead of the viewer.
 function interiorTour(cars, body, code, head) {
+  if (code === 'K80000' && cars.length === 8) return hinotoriTour(cars);
   if (code === 'K50000' && cars.length === 6) return islandTour(cars);
   if (cars[0].gallery) return panoramaTour(cars, code);
   if (cars[0].lid) {
@@ -531,16 +533,19 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
     floor.receiveShadow = true;
     track.add(floor);
     trash.add(floor.material);
-    const cabins =
-      (tour?.rooms || tour?.special || tour?.panorama) &&
-      cabinWindows(scene, floor, trash, invalidate, tour.panorama, !!dessert);
-
     const series = entry.code;
     const steam = entry.family === 1;
+    const arrival = series === 'K80000' && cars.length === 8 ? arrivalLights() : null;
+    const lookout = !!(tour?.panorama || arrival);
+    const cabins =
+      tour?.rooms || tour?.special || lookout
+        ? cabinWindows(scene, floor, trash, invalidate, lookout, !!dessert)
+        : null;
     const finish = (s, series) => {
       if (s.name === 'Panel') return panel.material;
       let m;
-      if (series === '285' && tour?.rooms && ['Linen', 'Fabric', 'IvoryWeave'].includes(s.name))
+      if (arrival && s.name === 'CabMist') m = arrival.material;
+      else if (series === '285' && tour?.rooms && ['Linen', 'Fabric', 'IvoryWeave'].includes(s.name))
         m = bedLinen(s);
       else if (s.name.endsWith('Weave')) m = weave(s, series);
       else if (series === 'H5' && s.name !== 'Carpet' && s.name.endsWith('Carpet')) m = hokkaidoCarpet(s);
@@ -751,6 +756,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
       }
       if (dark !== night) {
         night = dark;
+        arrival?.update(dark ? 1 : 0);
         stock.capture(true, 0, null, { shift: { sky: night ? 2 : 0 } });
         scene.environmentIntensity = dark ? 0.133 : 0.907;
         sun.intensity = dark ? 0.45 : 2.336;
@@ -766,7 +772,12 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
           downlight.intensity = dark ? 1.211 : 0.826;
           ceiling.intensity = dark ? 0.576 : 0.718;
         } else {
-          downlight.position.set(x - 0.49, 3.249, -0.019);
+          const premium = arrival && cars[carAt(x)].style === 0;
+          downlight.position.set(x - 0.49, premium ? 3.741 : 3.249, -0.019);
+          if (arrival) {
+            ceiling.color.setHex(premium && dark ? 0x7798ff : 0xffe6c2);
+            downlight.color.setHex(premium && dark ? 0x617dff : 0xffefd5);
+          }
           downlight.intensity = touring ? (dark ? 2.41 : 1.15) : 0;
         }
         scene.environmentIntensity = dark ? 0.133 : touring ? 0.603 : 0.907;
@@ -832,7 +843,9 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
         const poses = tour?.panorama
           ? motion
           : cars[0].comfort
-            ? core.comfort(motion)
+            ? arrival
+              ? core.shellSeats(motion)
+              : core.comfort(motion)
             : core.turnSeats(motion);
         for (const update of turn) update(poses);
         renderer.shadowMap.needsUpdate = true;
@@ -918,7 +931,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
       // The exterior coating reflects the studio lights. Look straight
       // through it in both the driver and observation seats.
       const throughGlass =
-        inside || (tour?.panorama && touring) || (dessert && room && (room.car === 0 || room.car === 5));
+        inside || (lookout && touring) || (dessert && room && (room.car === 0 || room.car === 5));
       dessert?.(room?.meal, motion);
       const fromRear = throughGlass && cabAt(x) === rearCab;
       for (const pane of frontPanes) pane.visible = !throughGlass || fromRear;
@@ -1024,11 +1037,11 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
         camera.fov = T.MathUtils.radToDeg(2 * Math.atan(fit / (2 * zoom * radius)));
       }
       cabins?.(
-        room || (inside && dessert) || (bins && touring) || (tour?.panorama && (inside || touring)),
+        room || (inside && dessert) || (bins && touring) || (lookout && (inside || touring)),
         dark,
         camera.position,
       );
-      if (tour?.panorama) rails.visible = bed.visible = floor.visible;
+      if (lookout) rails.visible = bed.visible = floor.visible;
       eyeRail.set(camera.position.x, -camera.position.z, camera.position.y);
       if (!join && detail.update(eyeRail, mobile)) renderer.shadowMap.needsUpdate = true;
       for (const lights of lamps)

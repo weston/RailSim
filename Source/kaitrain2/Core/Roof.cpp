@@ -5,6 +5,8 @@
 #include "Vse.h"
 #include "Lse.h"
 #include "Shima.h"
+#include "Hinotori.h"
+#include "Kintetsu.h"
 #include "PS208.h"
 
 namespace rail {
@@ -25,6 +27,7 @@ bool collectorOn(const Spec& s,int i){
     if(s.lse())return lse::collector(i);
     if(s.vse())return i==2 || i==7;
     if(s.shima())return shima::plan(i).motor();
+    if(s.hinotori())return hino::plan(i).motor();
     if(s.kansai())return i==1 || i==4;
     if(ls01(s))return i==1 || i==4 || i==7;
     if(i==0 || i==s.cars-1)return false;
@@ -446,6 +449,27 @@ void roofEquipment(Model& m,const Spec& s,Car role,double h,bool collector,Model
         odakyu::roof(m,s,car);
         if(collector && car%2==1)
             singleArm(separate?*separate:m,{car==5?2.61-s.length(car):-2.61,0,h+.052},car==5?1:-1,false);
+        return;
+    }
+    if(s.hinotori()){
+        // Two central cooling units on each low roof. All four arms
+        // hinge toward Osaka at the far end of their motor cars.
+        auto p=hino::plan(car);
+        h=shellHeight(s,role,car);
+        if(!p.premium()){
+            for(double d:{7.842,12.158})kintetsu::airUnit(m,h,-d,4.237,.269);
+            for(int k:{-1,1}){
+                m.box(Zinc,{-10.,.674*k,h+.023},{19.442,.112,.068});
+                for(double d:{1.317,5.224,14.765,18.191})
+                    m.tube(Iron,{-d,.674*k,h},{-d,.674*k,h+.101},.09,10);
+            }
+            if(collector && p.motor())
+                singleArm(separate?*separate:m,{-17.04,0,h+.041},1,false);
+        }else{
+            m.box(Body,{-20.694,0,h+.034},{.819,.842,.091});
+            m.tube(Zinc,{-20.698,0,h+.058},{-20.698,0,h+.208},.064,12);
+            m.box(Body,{-20.687,0,h+.203},{.551,.124,.192});
+        }
         return;
     }
     if(s.shima()){

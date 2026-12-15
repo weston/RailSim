@@ -13,6 +13,7 @@
 #include "Vse.h"
 #include "Lse.h"
 #include "Shima.h"
+#include "Hinotori.h"
 #include "Jacobs.h"
 #include "Tsubame.h"
 #include "Play.h"
@@ -401,7 +402,7 @@ struct Assembly {
     std::map<int,Seating> cabins;
     Seating& places(const Spec& s,int car){
         const auto role=roleOf(s,car);
-        if(s.seto() || s.kansai() || s.gse() || s.articulated() || s.shima())return cabins[car];
+        if(s.seto() || s.fittedExpress())return cabins[car];
         if(s.takasaki())return cabins[takasakiShell(car)];
         if(suburbanGreen(s,car) || chuoToilet(s,car) || loopCarFour(s,car))return cabins[car];
         if(shonanBoxes(s,car) && role==Car::Coach)return cabins[1];
@@ -517,6 +518,12 @@ val turnSeats(double fraction){
     for(int row:{0,1})train.frame(turntable(row,fraction));
     return val(typed_memory_view(train.data.size(),train.data.data())).call<val>("slice");
 }
+val shellSeats(double fraction){
+    Assembly train;
+    for(bool premium:{true,false})
+        for(auto f:hino::position(premium,fraction))train.frame(f);
+    return val(typed_memory_view(train.data.size(),train.data.data())).call<val>("slice");
+}
 val comfort(double fraction){
     Assembly train;
     for(bool green:{true,false}){
@@ -552,7 +559,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             cars.set(i,copy);
             continue;
         }
-        const bool unique=folding || s.kansai() || s.gse() || s.articulated() || s.shima() || s.seto() || loopCarFour(s,i) || dedicated || offsetTrailer(s,i) || suburbanGreen(s,i) || chuoToilet(s,i);
+        const bool unique=folding || s.fittedExpress() || s.seto() || loopCarFour(s,i) || dedicated || offsetTrailer(s,i) || suburbanGreen(s,i) || chuoToilet(s,i);
         if(dedicated && specials.contains(cabinKey(s,i))){
             cars.set(i,specials.at(cabinKey(s,i)));
             continue;
@@ -591,7 +598,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         }
         auto& seats=train.places(s,i);
         const bool suite=granClass(s,i) && !factory;
-        const bool fitted=folding || s.kansai() || s.gse() || s.articulated() || s.shima() || deckSeats || s.tsubame() || s.mini() || s.set500() || s.supreme() || s.kamome() ||
+        const bool fitted=folding || s.fittedExpress() || deckSeats || s.tsubame() || s.mini() || s.set500() || s.supreme() || s.kamome() ||
                           (s.hayabusa() && !granClass(s,i));
         const bool chairs=!shop && !s.seto() && !s.commuter() && !hasDecks(s,role,i) && !granClass(s,i) && !fitted;
         // Only lift the skirt for the front bogie in the inspection view.
@@ -607,7 +614,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
                                     .separateChairs=chairs||suite||fitted,
                                     .trucks=splitTrucks?&trucks:nullptr,.collector=!operate && (sharedCoach || collector),
                                     .oneWay=oneWay,.doors=&doors,.movingHandle=true,
-                                    .pantograph=sharedCoach || ((firstHikari(s) || ls01(s) || s.seto() || s.kansai() || s.gse() || s.articulated() || s.shima()) && collector)?&arm:nullptr,
+                                    .pantograph=sharedCoach || ((firstHikari(s) || ls01(s) || s.seto() || s.fittedExpress()) && collector)?&arm:nullptr,
                                     .carIndex=i,.separatePanels=true,.animateJunior=shop,
                                     .cylinderCover=shop && s.steam() && !i?&cover:nullptr,
                                     .folds=folding || s.lse()?&leaves:nullptr,.sash=shop && folding?&sash:nullptr,
@@ -674,7 +681,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
                 item.set("deckRows",10);
                 item.set("style",0);
             }
-            if(vDeck || ((s.kansai() || s.gse() || s.articulated() || s.shima() || role!=Car::Coach) && aftOnly(s,i)))item.set("aftOnly",true);
+            if(vDeck || ((s.fittedExpress() || role!=Car::Coach) && aftOnly(s,i)))item.set("aftOnly",true);
             if(diningCar(s,i))item.set("restaurant",true);
             if(buffetCar(s,i))item.set("buffet",true);
             if(shop && juniorCar(s,i)){
@@ -817,6 +824,27 @@ val formation(const Spec& s,Assembly& train,Stage stage){
                 val::global("Object").call<val>("assign",car,layout.green?first:ordinary);
                 car.set("style",layout.green?0:1);
             }
+        }
+    }
+    if(s.hinotori()){
+        auto seat=[&](bool premium){
+            const auto parts=hino::chair(premium);
+            if(!shop)return object({{"chair",mesh(hino::upright(parts,premium),true)}});
+            auto panels=val::array();
+            for(int i=0;i<3;i++)panels.set(i,mesh(parts[i+1],true));
+            return object({{"chair",mesh(parts[0],true)},{"comfort",panels}});
+        };
+        const auto premium=seat(true),regular=seat(false);
+        for(int i=0;i<count;i++){
+            auto car=cars[i];
+            const auto p=hino::plan(i);
+            val::global("Object").call<val>("assign",car,p.premium()?premium:regular);
+            car.set("span",s.length(i));
+            car.set("offset",s.carOffset(i));
+            car.set("start",p.first);
+            car.set("rows",p.rows);
+            car.set("pitch",p.pitch());
+            car.set("style",p.premium()?0:1);
         }
     }
     if(s.shima()){
@@ -1404,6 +1432,7 @@ EMSCRIPTEN_BINDINGS(kaitrain2) {
     function("modelPose",&modelPose);
     function("recline",&recline);
     function("comfort",&comfort);
+    function("shellSeats",&shellSeats);
     function("turnSeats",&turnSeats);
     function("roofPose",&roofPose);
     function("pose",&pose);

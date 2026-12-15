@@ -48,9 +48,10 @@ export async function rideSpeeds(page, engine) {
     ]);
     // Read the rotating part's matrix in the correct direction. Older
     // local trains can have two cranks or a crank paired with a stick.
+    const couplingGap = (code) => (code === 'LSE' ? 0.4 : code === 'K80000' ? 0.5 : 0.55);
     const split = (m) => m.family !== 1 && !oneHandle.has(m.code);
     const twinEntrances = (m) =>
-      (m.family !== 0 && !['285', 'Rapit', 'GSE', 'VSE', 'LSE', 'K50000'].includes(m.code)) ||
+      (m.family !== 0 && !['285', 'Rapit', 'GSE', 'VSE', 'LSE', 'K50000', 'K80000'].includes(m.code)) ||
       [
         'E1',
         'E4',
@@ -73,6 +74,7 @@ export async function rideSpeeds(page, engine) {
     const aftOnly = (m, i) =>
       (m.code === 'Rapit' && (i % 2 === 0 || i === 5)) ||
       (['K50000', 'GSE'].includes(m.code) && (!i || i >= 4)) ||
+      (m.code === 'K80000' && (i === 0 || i === 7)) ||
       (m.code === 'LSE' && i >= 5) ||
       (m.code === 'VSE' && i >= 5 && i < 9) ||
       (['E3', 'E6', '285'].includes(m.code) && (i === 0 || i === 6)) ||
@@ -363,7 +365,7 @@ export async function rideSpeeds(page, engine) {
                   ? 12
                   : ['Gunma', '285', 'GSE'].includes(m.code)
                     ? 7
-                    : m.code === '323'
+                    : ['323', 'K80000'].includes(m.code)
                       ? 8
                       : ['Rapit', 'K50000'].includes(m.code)
                         ? 6
@@ -387,7 +389,7 @@ export async function rideSpeeds(page, engine) {
         w9 ||
         supreme ||
         kamome ||
-        ['Rapit', 'GSE', 'VSE', 'LSE'].includes(m.code)
+        ['Rapit', 'GSE', 'VSE', 'LSE', 'K80000'].includes(m.code)
       )
         checkSeatRange(m.code, cars);
       const n1 = m.code === '0';
@@ -397,6 +399,7 @@ export async function rideSpeeds(page, engine) {
       const rapid = m.code === 'Chuo';
       const ls01 = m.code === '323';
       const seto = m.code === '285';
+      const hinotori = m.code === 'K80000';
       const shima = m.code === 'K50000';
       const kansai = m.code === 'Rapit';
       const gse = m.code === 'GSE';
@@ -418,6 +421,7 @@ export async function rideSpeeds(page, engine) {
           !n1 &&
           !seto &&
           !kansai &&
+          !hinotori &&
           !shima &&
           !gse &&
           !articulated &&
@@ -466,6 +470,7 @@ export async function rideSpeeds(page, engine) {
         !rapid &&
         !seto &&
         !kansai &&
+        !hinotori &&
         !shima &&
         !gse &&
         !articulated &&
@@ -568,6 +573,26 @@ export async function rideSpeeds(page, engine) {
           )
         )
           throw Error('GSE cabin layout, deck or entrance');
+      }
+      if (hinotori) {
+        if (
+          cars.map((c) => c.seats.length / 4).join(',') !== '21,52,52,40,48,41,52,21' ||
+          m.rideCapacity !== 327 ||
+          m.speed !== 130 ||
+          Math.abs(cars.at(-1).offset + cars.at(-1).span - 166.2) > 0.0001 ||
+          new Set(cars.map((c) => c.chair)).size !== 2 ||
+          cars.some(
+            (c, i) =>
+              !c.chair ||
+              c.comfort ||
+              c.chairs ||
+              c.singleDoors?.length !== 1 ||
+              c.style !== (i === 0 || i === 7 ? 0 : 1) ||
+              c.pitch !== (c.style ? 1.16 : 1.3) ||
+              !!c.aftOnly !== aftOnly(m, i),
+          )
+        )
+          throw Error('HV51 raised premium and accessible seating');
       }
       if (shima) {
         if (
@@ -931,6 +956,7 @@ export async function rideSpeeds(page, engine) {
         285: '3,5',
         Rapit: '2,5',
         K50000: '2,4,5',
+        K80000: '2,3,5,7',
         GSE: '2,4,6',
         VSE: '3,8',
         LSE: '2,5,7,10',
@@ -1210,6 +1236,7 @@ export async function rideSpeeds(page, engine) {
                 car.singleDoors.some((x, j) => {
                   const sweep =
                     (p.x - x) * ((i === coaches.length - 1) !== (j === 1 || aftOnly(m, i)) ? 1 : -1);
+                  if (hinotori) return Math.abs(sweep) < 0.45;
                   if (shima) return sweep > -0.45 && sweep < 1.386;
                   if (vse) {
                     const end = !i || i === 9,
@@ -1476,7 +1503,7 @@ export async function rideSpeeds(page, engine) {
         core.modelPose(0, 0, NaN) !== null
       )
         throw Error('Invalid cab test position or speedometer on ' + expected.code);
-      const gap = expected.code === 'LSE' ? 0.4 : 0.55;
+      const gap = couplingGap(expected.code);
       const count = display.cars.reduce((sum, c) => sum + c.parts.length + 1, 0);
       if (
         display.cars.length !== expected.rideCars ||
@@ -1629,16 +1656,20 @@ export async function rideSpeeds(page, engine) {
                     ? j === 3
                       ? 1.018
                       : 0.957
-                    : expected.code === 'K50000'
-                      ? 0.935
-                      : expected.code === 'Rapit'
-                        ? 1.028
-                        : expected.code === '285'
-                          ? j === 1
-                            ? 1.04
-                            : 0.78
-                          : 1.32) ||
-              open[index + 1] < (expected.code === '285' ? 0.083 : 0.1) ||
+                    : expected.code === 'K80000'
+                      ? 0.925
+                      : expected.code === 'K50000'
+                        ? 0.935
+                        : expected.code === 'Rapit'
+                          ? 1.028
+                          : expected.code === '285'
+                            ? j === 1
+                              ? 1.04
+                              : 0.78
+                            : 1.32) ||
+              (expected.code === 'K80000'
+                ? Math.abs(open[index + 1] + 0.099) > 0.0001
+                : open[index + 1] < (expected.code === '285' ? 0.083 : 0.1)) ||
               !car.parts[(car.doorPart ?? 4) + i]?.length
             )
               throw Error('Single sliding panel on ' + expected.code + ' car ' + (j + 1));
@@ -1805,7 +1836,7 @@ export async function rideSpeeds(page, engine) {
         )
           throw Error('Misaligned lifting cell ' + (i + 1) + ' on ' + m.code);
         at += 16 * (car.parts.length + 1);
-        head -= car.span + (lse ? 0.4 : 0.55);
+        head -= car.span + couplingGap(m.code);
       }
       if (at !== track.length || batch.reduce((n, c) => n + 1 + c.wheels.length * 3, 0) > 96)
         throw Error('Factory frame or contact count ' + m.code);

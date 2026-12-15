@@ -3,6 +3,7 @@ import { darkness, underground } from './underground.js';
 import { trackwork } from './trackwork.js';
 import { highlands, horizon } from './horizon.js';
 import { rollingStock } from './finish.js';
+import { arrivalLights } from './hinotori.js';
 import { isSeatFinish, seatFinish } from './tsubame.js';
 import { weave, chairRows, hokkaidoCarpet } from './mini-cars.js';
 import { rainGlass, installWiper } from './rain.js';
@@ -334,7 +335,13 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       lamps = [],
       local = [];
     const palette = core.surfaces(slot);
+    const arrival = entry.code === 'K80000' && spec.cars === 8 ? arrivalLights() : null;
     const materials = palette.map((s, i) => {
+      if (arrival && s.name === 'CabMist') {
+        tunnelLight.apply(arrival.material);
+        local.push(arrival.material);
+        return arrival.material;
+      }
       const woven = s.name.endsWith('Weave');
       if (entry.code === 'H5' && s.name !== 'Carpet' && s.name.endsWith('Carpet')) {
         const mat = hokkaidoCarpet(s);
@@ -351,6 +358,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       if (
         (s.name === 'Carmine' && ['100', '0', 'E7'].includes(entry.code)) ||
         (entry.code === 'Chuo' && s.name === 'Timber') ||
+        (arrival && ['Seal', 'CherryWood'].includes(s.name)) ||
         (entry.code === 'K50000' && ['CabMist', 'CherryWood'].includes(s.name)) ||
         (entry.code === '323' && ['Enamel', 'Seal', 'Carmine'].includes(s.name)) ||
         (['E5', 'H5', 'N700S'].includes(entry.code) && ['Timber', 'Plaster', 'Carmine'].includes(s.name))
@@ -364,7 +372,11 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       }
       if (['Linen', 'Carpet'].includes(s.name)) {
         const mat = stock.saloon(base[i], entry.code, length);
-        if (['E5', 'H5', 'N700S', 'Chuo', '323', '285', 'LSE', 'VSE', 'GSE', 'K50000'].includes(entry.code))
+        if (
+          ['E5', 'H5', 'N700S', 'Chuo', '323', '285', 'LSE', 'VSE', 'GSE', 'K50000', 'K80000'].includes(
+            entry.code,
+          )
+        )
           mat.color.setHex(s.rgb);
         if (['Chuo', '323'].includes(entry.code) && s.name === 'Carpet') mat.roughness = s.rough;
         local.push(mat);
@@ -530,6 +542,10 @@ export async function createScene(canvas, core, catalog, progress, initial) {
           group.visible = ahead < 980 && ahead + entry.length > -980;
         }
         if (!group.visible) return;
+        if (arrival && !slot && latest.shift && !manufacturing) {
+          const metres = latest.shift.km * 1000 - latest.position;
+          arrival.update(1 - T.MathUtils.smoothstep(metres, 92, 425));
+        }
         for (let i = 0; i < nodes.length; ++i) {
           nodes[i].matrix.fromArray(frames, 3 + 16 * i);
           nodes[i].matrixWorldNeedsUpdate = true;

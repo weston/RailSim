@@ -3,6 +3,7 @@
 #include "Vse.h"
 #include "Lse.h"
 #include "Shima.h"
+#include "Hinotori.h"
 
 namespace rail::express {
 using enum Series;
@@ -91,6 +92,7 @@ V Hull::point(double y,double z,double raise)const{
                 +.375*length*ease((z-2.621)/2.157)+.166*cheek*ease((2.-z)/1.11);
             break;
         case Hinotori:
+            if(s.hinotori())return hino::point(y,z,raise);
             x=.286*lip+.107*y*y+.735*arc(y,1.179)+.447*length*ease((z-1.546)/2.879)
                 +.243*ease((cheek-1.186)/.469)*ease((z-1.446)/2.427);
             break;
@@ -405,7 +407,7 @@ WiperSweep expressGlass(const Spec& s){
                          [[fallthrough]];
         case Series::VSE:return s.vse()?WiperSweep{3.491,3.832,.861,false}
                                      :WiperSweep{3.586,4.084,.889,false};
-        case Series::Hinotori:return {2.312,3.075,.86,false};
+        case Series::Hinotori:return s.hinotori()?WiperSweep{2.069,3.273,.636,false}:WiperSweep{2.312,3.075,.86,false};
         case Series::Shimakaze:return s.shima()?WiperSweep{1.891,3.023,.492,false}:WiperSweep{2.024,3.227,.512,false};
         case Series::Spacia:return {2.121,3.334,.702,false};
         case Series::ShikiShima:return {2.532,3.442,.432,true,.564};
@@ -416,6 +418,7 @@ WiperSweep expressGlass(const Spec& s){
 void expressFront(Model& m,const Spec& s,bool rear){
     express::Hull h(s);
     if(s.shima())shima::cab(m,s,rear);
+    else if(s.hinotori())hino::cab(m,s,rear);
     else if(s.gse())odakyu::cab(m,s,rear);
     else if(s.lse())lse::cab(m,s,rear);
     else if(s.vse())vse::cab(m,s,rear);

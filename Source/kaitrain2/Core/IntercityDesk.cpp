@@ -137,7 +137,7 @@ void chair(Model& m,const Spec& s,const Trim& t){
     }
     m.box(Seal,{-1.412,y,z+.921},{.128,.367,.215});
     m.box(Fabric,{-1.362,y,z+.928},{.086,.357,.207});
-    if(s.shima())return; // Clear partition to the raised observation seats.
+    if(s.kintetsu())return; // Clear partition to the raised observation seats.
     // Keep the vestibule light out of the upper half of the windscreen.
     {
         m.box(t.face,{-1.555,0,.466},{.064,3.105,.417});
@@ -182,7 +182,7 @@ void controls(Model& m,const Spec& s,const Trim& t){
         m.tube(Silver,p+V{0,0,.02},p+direction,.011,9);
         m.tube(Seal,p+direction,p+direction*1.46,.018,10);
     }
-    if(s.shima())callSet(m,{-.29,1.389,-.09},false);
+    if(s.kintetsu())callSet(m,{-.29,1.389,-.09},false);
     else callSet(m,{-.209,s.loft()?-1.049:-1.188,-.217},s.series!=GSE && s.series!=Rapit);
 }
 
@@ -360,14 +360,14 @@ void intercity(Model& m,const Spec& s){
     const auto t=trim(s.series);
     Model desk;
     if(s.lse())hakone(desk,s,t);
-    else if(s.shima())islandDesk(desk,s);
+    else if(s.kintetsu())islandDesk(desk,s);
     else {
         counter(desk,s,t);
         if(s.series==Sunrise || s.series==Rapit)traditional(desk,s,t);
         else glassDesk(desk,s,t);
     }
     chair(desk,s,t);
-    if(s.shima())controls(desk,s,{Console,Seal,Silver,0.,0.,0.});
+    if(s.kintetsu())controls(desk,s,{Console,Seal,Silver,0.,0.,0.});
     else controls(desk,s,t);
     m.mount(desk,{{-s.nose()+.937,0,2.736+deskRise(s)}});
 }

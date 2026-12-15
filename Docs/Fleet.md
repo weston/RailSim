@@ -24,6 +24,7 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 * On the [Odakyu GSE](#two-views-from-the-front), try **Front row → Ladder** to see how the driver gets upstairs.
 * On the white [Odakyu VSE](#turn-the-observation-seats), try **Front row → Turn seats**. Then tap **Outside → Café** to see where the tea comes from.
 * On the orange [Odakyu LSE](#roll-the-service-sign), try **Sign → Next sign**. Can you find Enoshima?
+* Visit the red [Hinotori](#a-seat-that-slides-forward) and watch the seats slide as you tap **Premium → Recline**.
 * On the blue and white [Kintetsu Shimakaze](#dessert-with-a-sea-view), tap **Café → Dessert**. Can you find the ship at night?
 * On the [Nankai Rapi:t](#pack-for-the-airport), choose **Super Seat → Open bins** and look for a suitcase with a red tag.
 * On the [285 Sunrise](#a-night-on-the-sunrise), choose **Inside → Next room** to find the bunk beds, lounge and carpet berths. Tap the moon to see the lights outside.
@@ -61,6 +62,17 @@ Open **Train shop → D51 → 3D → Pistons**. Drag the slider to **0°** and t
 **Play** turns the wheels slowly. Pinch out to see the piston rings or pinch in until you can follow the rod all the way to the second driving axle. Turn the engine around to see why the two sides move a quarter turn apart. Tap **Wheels** to put the covers back on.
 
 The [cylinder dimensions](../Art/SOURCES.md#steam-motion) differ across the fleet. On a D51, C62 or C57 the piston travels 660 mm. The other four engines have a 610 mm stroke. The simulated mechanism uses a fixed setting for steam admission. The cutaway shows the moving steel parts and omits steam flow.
+
+### A seat that slides forward
+
+Choose **Train shop → 80000 Hinotori → 3D → Premium**. Look at the little wooden shelf and tap **Recline**. The cushion slides forward, the back tips and the leg rest lifts. The shelf and the hard shell behind the seat stay put. Try the moon button to see the blue lights that come on as you approach a station.
+
+| Forty lamps under one windscreen | Blue arrival lighting |
+| --- | --- |
+| ![A gold stripe on the metallic red cab](Captures/Fleet/Hino-nose.jpg) | ![Reclined premium seats under a cobalt ceiling](Captures/Fleet/Hino-blue.jpg) |
+| ![Three tan seats per row over the checked carpet](Captures/Fleet/Hino-premium.jpg) | ![Four seats across in a regular car](Captures/Fleet/Hino-regular.jpg) |
+
+Tap **Outside**, slide to the second car and tap **Inside**. Count the seats across the aisle. The six middle cars seat 285 people. Each raised end car adds 21 more. The [HV51 formation](../Art/SOURCES.md#kintetsu-80000-hinotori) travels at up to 130 km/h. The short three-car edition remains available to older company saves.
 
 ### Dessert with a sea view
 
@@ -548,7 +560,7 @@ The [Tokyo Metro design notes](https://www.tokyometro.jp/corporate/enterprise/pa
 | 32 | [Nankai 50000 Rapi:t](../Art/Fleet/Rapit.jpg) | [Six cars with two seat layouts and 138 bin doors](#pack-for-the-airport) |
 | 33 | [Odakyu 70000 Romancecar GSE](../Art/Fleet/GSE.jpg) | Red observation lounge, lights between decks and a raised driving cab |
 | 34 | [Odakyu 50000 Romancecar VSE](../Art/Fleet/VSE.jpg) | Ten cars, shared trucks, swivel seats, café and tables under a vaulted ceiling |
-| 35 | [Kintetsu 80000 Hinotori](../Art/Fleet/K80000.jpg) | Deep red shell and two rows of individual lamps |
+| 35 | [Kintetsu 80000 Hinotori](../Art/Fleet/K80000.jpg) | Eight-car HV51, forty headlamps, [327 reclining seats](#a-seat-that-slides-forward) and blue arrival lighting |
 | 36 | [Kintetsu 50000 Shimakaze](../Art/Fleet/K50000.jpg) | SV01 with raised observation seats, a [two-level café](#dessert-with-a-sea-view), private rooms and three salons |
 | 37 | [Tobu N100 Spacia X](../Art/Fleet/N100.jpg) | Tapered windshield and hexagonal side windows |
 | 38 | [Seibu 001 Laview](../Art/Fleet/001.jpg) | Silver rounded face, tall windows and yellow upholstery |

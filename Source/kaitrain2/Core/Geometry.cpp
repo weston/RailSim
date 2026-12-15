@@ -179,6 +179,21 @@ PBR material(Surface id,const Spec& spec) {
         if(id==CharcoalWeave)result.rgb=0x59595c;
         if(id==SandWeave)result.rgb=0xe7ce9d;
     }
+    if(spec.hinotori()){
+        if(id==Paint && spec.paint==Finish::Wine){result.rgb=0xad0e1d;result.metal=.441;result.rough=.193;}
+        if(id==Body){result.rgb=0x4a1522;result.metal=.417;result.rough=.224;}
+        if(id==Stripe){result.rgb=0xf3c27a;result.metal=.584;result.rough=.238;}
+        if(id==Seal){result.rgb=0x191322;result.metal=.383;result.rough=.211;}
+        if(id==Linen)result.rgb=0xf5eadd;
+        if(id==Carpet)result.rgb=0x464342;
+        if(id==IvoryWeave){result.rgb=0xeab57c;result.rough=.535;}
+        if(id==GoldWeave){result.rgb=0xc68248;result.rough=.59;}
+        if(id==SandWeave)result.rgb=0xb4c6cb;
+        if(id==CocoaWeave)result.rgb=0x472b24;
+        if(id==PlumWeave)result.rgb=0x932121;
+        if(id==CharcoalWeave)result.rgb=0x413d43;
+        if(id==CherryWood)result.rgb=0x653020;
+    }
     if(spec.shima()){
         if(id==Paint && spec.paint==Finish::Blue){result.rgb=0x1489ce;result.metal=.259;result.rough=.217;}
         if(id==Body){result.rgb=0xfdfaf0;result.metal=.237;result.rough=.208;}

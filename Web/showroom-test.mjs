@@ -113,6 +113,8 @@ export async function showroomTest(browser, url, engine) {
             clipped: 0,
             tilted: false,
             comfort: 0,
+            shellBacks: 0,
+            shellLegs: 0,
             green: 0,
             turned: 0,
             blinds: 0,
@@ -132,6 +134,13 @@ export async function showroomTest(browser, url, engine) {
           scene.traverse((o) => {
             if (o.name === 'Window view' && o.visible)
               window.frameCheck.windowView = o.material.map.image.src.split('/').at(-1);
+            if (o.isPointLight && o.position.y > 3.65 && o.intensity > 0)
+              window.frameCheck.arrival = o.color.b > o.color.r;
+            if (o.isInstancedMesh && o.material?.name === 'GoldWeave') {
+              const tilt = o.instanceMatrix.array[2];
+              if (tilt > 0.36 && tilt < 0.41) window.frameCheck.shellBacks += o.count;
+              if (tilt > 0.8) window.frameCheck.shellLegs += o.count;
+            }
             if (o.name === 'Test platform' && o.visible) window.frameCheck.platform = o.position.x;
             if (o.name === 'Cylinder jacket') window.frameCheck.covered = o.visible;
             if (o.name === 'Overhead bin' && !window.frameCheck.lockers.has(o.instanceMatrix)) {
@@ -825,6 +834,34 @@ export async function showroomTest(browser, url, engine) {
     await p.waitForFunction(() => window.frameCheck.x < -143);
     await action('panorama');
     assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 1 of 9');
+    await action('close');
+    await closed();
+    await p.setViewportSize({ width: 390, height: 844 });
+    await tap('look:K80000');
+    await ready();
+    await action('recline');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 1 of 7');
+    assert.match(await p.locator('.rr-caption span').textContent(), /Premium.*1/);
+    await fits(320, 568);
+    await action('recline');
+    await p.waitForFunction(() => window.frameCheck.shellBacks === 42 && window.frameCheck.shellLegs === 42);
+    await action('light');
+    await p.waitForFunction(
+      () => window.frameCheck.arrival && window.frameCheck.windowView === 'moonrise.jpg',
+    );
+    await action('light');
+    await p.waitForFunction(() => window.frameCheck.arrival === false && window.frameCheck.windowView === 'torii.jpg');
+    await fits(568, 320);
+    await action('recline');
+    await p.waitForFunction(() => !window.frameCheck.shellBacks && !window.frameCheck.shellLegs);
+    await action('tour');
+    await slider.fill('155');
+    await action('tour');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 1 of 13');
+    assert.match(await p.locator('.rr-caption span').textContent(), /Regular.*2/);
+    await action('rear');
+    await action('tour');
+    assert.match(await p.locator('.rr-caption span').textContent(), /Premium.*8/);
     await action('close');
     await closed();
     await p.setViewportSize({ width: 390, height: 844 });

@@ -23,7 +23,7 @@ std::vector<Mechanism> mechanism(const Spec& s,Car role){
         const double r=role==Car::Tail?front:.43;
         axle(x[2],r);axle(x[3],r);
     }else if(role!=Car::Lead || !s.locomotive() || s.series==Series::M250){
-        for(double x:axles(s,role))axle(x,s.shima()?.44:.43);
+        for(double x:axles(s,role))axle(x,s.kintetsu()?.44:.43);
     }else if(s.steam()){
         auto g=steamLayout(s.series);
         for(int i=0;i<g.pilot;i++)axle(g.pilotX(i),g.pilotRadius);

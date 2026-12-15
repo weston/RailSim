@@ -1,4 +1,5 @@
 #include "Shima.h"
+#include "Kintetsu.h"
 #include "CarGlass.h"
 #include "Gangway.h"
 #include "NumberPlate.h"
@@ -219,34 +220,7 @@ void underside(Model& m,const Spec& s,Plan p){
         m.box(Body,{-4.873,0,.862},{.649,3.294,.212});
         return;
     }
-    for(int k:{-1,1}){
-        for(int j=-3;j<=3;j++){
-            const double x=-mid+j*1.313;
-            const double r=j%3==0?.103:.112;
-            if((k==1 && !p.motor() && std::abs(j)>=2) || (k<0 && j==3)){
-                for(double z:{.547,.794}){
-                    m.tube(Iron,{x-.608,.988*k,z},{x+.608,.988*k,z},r,14);
-                    for(double d:{-.448,.44})
-                        m.tube(Alloy,{x+d-.017,.988*k,z},{x+d+.017,.988*k,z},r+.013,12);
-                }
-            }else{
-                const bool vent=(k==1 && p.motor()) || j%2==0;
-                m.box(Iron,{x,.825*k,.679},{1.284,.782,.542});
-                m.box(Alloy,{x,1.229*k,.676},{1.243,.031,.51});
-                for(int q:{-1,1}){
-                    const double centre=x+.301*q;
-                    m.box(vent?Iron:Zinc,{centre,1.248*k,.676},{.574,.012,.471});
-                    if(vent){
-                        for(int i=-4;i<=4;i++)
-                            m.box(Alloy,{centre,1.258*k,.678+i*.047},{.574,.017,.021});
-                    }else{
-                        m.box(Iron,{x+.071*q,1.258*k,.665},{.063,.019,.109});
-                        m.box(Silver,{x+.071*q,1.269*k,.668},{.02,.012,.067});
-                    }
-                }
-            }
-        }
-    }
+    kintetsu::underframe(m,mid,p.motor());
 }
 }
 void body(Model& m,const Spec& s,int car,Doors* doors,Seating* seats,bool separate){
@@ -295,31 +269,9 @@ void body(Model& m,const Spec& s,int car,Doors* doors,Seating* seats,bool separa
 void roof(Model& m,const Spec& s,int car){
     const auto p=plan(car);
     const double h=shellHeight(s,roleOf(s,car),car);
-    auto unit=[&](double x,double w,double height){
-        m.box(Alloy,{x,0,h+.032},{w,2.017,.193});
-        m.box(Zinc,{x,0,h+height*.5},{w-.117,1.976,height});
-        for(int k:{-1,1}){
-            m.box(Body,{x,.988*k,h+height-.04},{w-.195,.083,.06});
-            for(int side:{-1,1}){
-                const double u=x+side*(w*.5-.619);
-                m.box(Iron,{u,.996*k,h+height*.492},{.976,.026,height*.638});
-                for(int i=-7;i<=7;i++)
-                    m.box(Alloy,{u+.06*i,1.016*k,h+height*.5},{.017,.026,height*.636});
-            }
-            for(int i=0;i<2;i++){
-                const double d=x+(i-.5)*w*.452;
-                const V pos{d,k*.478,h+height+.002};
-                m.tube(Iron,pos,pos+V{0,0,.016},.391,19);
-                for(int j=-5;j<=5;j++){
-                    const double v=.067*j;
-                    m.box(Alloy,pos+V{v,0,.024},{.027,2.*std::sqrt(.15-v*v),.023});
-                }
-            }
-        }
-    };
     if(p.motor()){
-        for(double d:{7.913,12.041})unit(-d,3.953,.278);
-        if(car==3 || car==4)unit(-1.829,3.084,.237);
+        for(double d:{7.913,12.041})kintetsu::airUnit(m,h,-d,3.953,.278);
+        if(car==3 || car==4)kintetsu::airUnit(m,h,-1.829,3.084,.237);
         m.box(Rubber,{-10.,0,h+.027},{19.806,.146,.083});
         for(int k:{-1,1}){
             m.box(Body,{-9.978,.516*k,h+.013},{19.319,.074,.068});
@@ -327,7 +279,7 @@ void roof(Model& m,const Spec& s,int car){
                 m.tube(Iron,{-d,.516*k,h},{-d,.516*k,h+.15},.113,9);
         }
     }else if(p.cafe()){
-        unit(-1.638,2.856,.166);
+        kintetsu::airUnit(m,h,-1.638,2.856,.166);
     }else{
         // Aerial on the lowered fairing behind the high-deck lounge.
         const double x=.788-s.length(car);

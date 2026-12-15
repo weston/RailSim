@@ -1,4 +1,5 @@
 #include "Shima.h"
+#include "Kintetsu.h"
 #include "NumberPlate.h"
 
 namespace rail::shima {
@@ -38,30 +39,6 @@ Model chair(){
 }
 
 namespace {
-void lockers(Model& m,double d,double sign,int count){
-    for(int i=0;i<count;i++){
-        const double x=-d-i*.398;
-        for(int j=0;j<3;j++){
-            const double z=deck+.357+j*.562;
-            m.box(CabSlate,{x,sign*1.248,z},{.401,.596,.573});
-            m.box(CabBlue,{x,sign*.935,z},{.387,.033,.547});
-            m.box(Console,{x+.134,sign*.914,z-.044},{.064,.024,.107});
-            m.box(Alloy,{x+.134,sign*.892,z-.039},{.033,.028,.079});
-            m.box(Plaster,{x-.116,sign*.916,z+.217},{.083,.014,.045});
-        }
-    }
-}
-void lobby(Model& m,double d,double width){
-    const double x=-d;
-    for(int k:{-1,1}){
-        m.box(CamphorWood,{x,k*1.027,2.296},{width,.997,2.287});
-        m.box(Silver,{x,k*.496,2.296},{width+.028,.042,2.292});
-    }
-    m.box(Oak,{x,0,3.297},{width,1.018,.238});
-    m.box(Glazing,{x,0,2.229},{.019,.942,1.899});
-    m.box(Seal,{x,0,3.301},{width+.028,.779,.151});
-    for(int k:{-1,1})m.box(StripLamp,{x+k*(width+.027)*.5,0,3.297},{.004,.471,.023});
-}
 void premium(Model& m,const Plan& p,Seating* seats,bool separate){
     const double start=p.first-.625,end=p.at(p.rows-1)+.625,range=end-start;
     const double x=-.5*(start+end),f=p.height(),h=p.cab()?4.021:3.61;
@@ -78,13 +55,13 @@ void premium(Model& m,const Plan& p,Seating* seats,bool separate){
             m.box(CamphorWood,{-end-.574,k*1.065,2.172},{1.168,1.017,2.036});
             m.box(Oak,{-end-.06,k*1.058,3.55},{.079,1.077,.729});
             m.tube(Silver,{-end-.017,k*.536,2.629},{-end-1.022,k*.536,1.934},.023,9);
-            lockers(m,16.657,k,3);
-            lockers(m,19.426,k,4);
+            kintetsu::lockers(m,16.657,k,3);
+            kintetsu::lockers(m,19.426,k,4);
         }
-        lobby(m,16.433,.092);
+        kintetsu::lobby(m,16.433,.092);
     }else{
-        lobby(m,start-.057,.095);
-        lobby(m,end+.061,.103);
+        kintetsu::lobby(m,start-.057,.095);
+        kintetsu::lobby(m,end+.061,.103);
         const double x=p.car==1?-1.798:-18.05;
         for(int k:{-1,1})m.box(CabBlue,{x,k*1.041,2.251},{3.326,1.002,2.19});
     }
