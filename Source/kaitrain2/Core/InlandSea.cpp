@@ -275,6 +275,7 @@ void rigging(Model& m,const Corridor& line,int segment){
         return line.point(d)+V{0,y,z};
     };
     double centre=line.tracks>1?6.:0.;
+    const bool shortDeck=line.section(segment).structure==doubleDeck;
     for(int j=0;j<10;j++){
         const double s=16.*j;
         for(int side:{-1,1}){
@@ -286,8 +287,10 @@ void rigging(Model& m,const Corridor& line,int segment){
             }
             m.box(Enamel,at(s,y,8.37),{1.39,1.48,.24});
             m.box(DeckLamp,at(s,y,8.21),{.74,.72,.13});
-            double kerb=centre+side*(line.tracks>1?9.8:3.62);
-            m.beam(Pier,at(s,kerb,-.65),at(s+16,kerb,-.65),.56,.63);
+            const double kerb=centre+side*(line.tracks>1?seaKerbOffset:3.62);
+            // Seat the concrete on this deck. The long Bisan deck is deeper.
+            const double z=shortDeck?(bridgeDeckTop-.335)*.5:-.65;
+            m.beam(Pier,at(s,kerb,z),at(s+16,kerb,z),seaKerbWidth,shortDeck?-.335-bridgeDeckTop:.63);
             m.beam(BeamShadow,at(s,kerb,-.31),at(s+16,kerb,-.31),.58,.065);
         }
         for(int index=0;index<line.tracks;index++){

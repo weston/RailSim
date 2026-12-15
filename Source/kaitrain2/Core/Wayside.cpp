@@ -322,7 +322,7 @@ void buildOpenBridge(Model& m,const Corridor& line,int segment){
         auto deck=[&](Surface mat,double y,double z,double w,double h){
             m.beam(mat,a.point({0,centre+y,z}),b.point({0,centre+y,z}),w,h);
         };
-        deck(sea?BeamShadow:Concrete,0,-1.29,width*2,.81);
+        deck(sea?BeamShadow:Concrete,0,bridgeDeckTop-.405,width*2,.81);
         // A narrow service passage between the lines, with a covered
         // cable trough on either side. The dark joints break up the
         // uninterrupted concrete strip in the view from a low cab.
@@ -337,16 +337,18 @@ void buildOpenBridge(Model& m,const Corridor& line,int segment){
             m.beam(Iron,a.point({0,4.72,-.59}),a.point({0,7.28,-.59}),.084,.056);
         }
         for(int side:{-1,1}){
-            const double y=side*(width-.31);
-            deck(sea?Enamel:Iron,y,-1.96,.35,2.43);
+            const double y=side*(width-.31),web=.35;
+            deck(sea?Enamel:Iron,y,-1.96,web,2.43);
             deck(sea?Enamel:Zinc,y,-2.98,.76,.29);
             const double trough=side*(line.tracks==1?3.86:line.openSpacing<12.?8.:1.42);
             deck(Iron,trough,-.69,.32,.49);
             deck(Alloy,trough,-.435,.39,.066);
             if(sea){
-                // Join the existing rigging and handrails of the long
-                // Bisan crossing to the lower railway deck.
-                deck(Catwalk,10.86*side,-.67,2.48,.43);
+                // Seat the walkway between the kerb and the girder web.
+                // Overlapping end faces flicker when Outside looks back
+                // at the abutment as the train reaches the shore.
+                const double inner=seaKerbOffset+seaKerbWidth*.5,outer=std::abs(y)-web*.5;
+                deck(Catwalk,(inner+outer)*.5*side,bridgeDeckTop+.215,outer-inner,.43);
             }else{
                 for(double z:{-.19,.37,.76})deck(Alloy,y,z,.078,.067);
                 for(double dx:{0.,4.}){

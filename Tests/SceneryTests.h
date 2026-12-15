@@ -100,6 +100,41 @@ static void checkGorgeCrossing(){
     }
 }
 
+// A front face cutting across the abutment can look fine from the
+// cab and shimmer in Outside. Measure the end of each slab in the mesh.
+static void checkSeaWalkway(){
+    Corridor line;
+    line.distance=1920;
+    line.tracks=2;
+    line.openSpacing=4.4;
+    line.approachLength=240.;
+    line.course={{132,0,0},{1788,0,0}};
+    line.terrain.resize(13);
+    line.terrain[5].structure=doubleDeck;
+    line.prepare();
+    line.base=800.;
+    Model m;
+    buildOpenBridge(m,line,5);
+    for(double x:{0.,160.})for(int side:{-1,1}){
+        const auto middle=line.roadside(line.base+x).point({0,6,0});
+        auto strip=[&](Surface surface){
+            double inner=100.,outer=0.;
+            for(const auto& v:m.meshes.at(surface).vertices){
+                const double d=side*(v.y-middle.y),z=v.z-middle.z;
+                if(std::abs(v.x-middle.x)>.001||d<9.||z>-.3||z<-1.)continue;
+                inner=std::min(inner,d);
+                outer=std::max(outer,d);
+            }
+            assert(inner<outer);
+            return std::pair{inner,outer};
+        };
+        const auto [inside,outside]=strip(Catwalk);
+        assert(outside-inside>1.5);
+        assert(std::abs(inside-strip(Pier).second)<.001);
+        assert(std::abs(outside-strip(Enamel).first)<.001);
+    }
+}
+
 // Between the Rokko high line and Himeji, the street below the viaduct
 // and the canal retain each other. At the middle of the canal there is
 // just one face, from the street to the lower lip of the quay.
@@ -718,6 +753,7 @@ static void checkRouteScenery(){
     checkWinterTrack();
     checkContactWire();
     checkWaterfront();
+    checkSeaWalkway();
     checkGorgeCrossing();
     checkRetainingWall();
     // The water in each rice paddy is level even on a falling curve.

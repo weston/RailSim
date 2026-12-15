@@ -7,6 +7,9 @@
 namespace rail {
 inline constexpr int inlandSea=3;
 inline constexpr int doubleDeck=4;
+// Outside walkway on the Seto crossing and the top of the supporting slab.
+inline constexpr double seaKerbOffset=9.8,seaKerbWidth=.56;
+inline constexpr double bridgeDeckTop=-.885;
 double bridgeElevation(double fromOkayama);
 // The first three use the existing national lot, rice and tea builders.
 // Remaining sections reserve the land beyond the railway for local scenery.
