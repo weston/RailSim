@@ -202,6 +202,8 @@ Count the rails on the approach to Seikan. [JR Hokkaido](https://www.jrhokkaido.
 
 In the long Seikan and Kanmon bores, the last visible ring of the lining fades into shadow. The fade recedes as the actual exit comes within range. A [browser check](../Web/route-bore-checks.mjs) changes the colour of the sky behind the tunnel and counts the pixels that change in the cab and Outside. It checks for darkness inside and daylight through both portals.
 
+The E5 and H5 have side windows high enough to show the sky above the cutting. From outside the tunnel the test projects the bounds of the first 160 metres of concrete lining into the cab view, including the whole opening and two pixels around it. This keeps the sky above the trees out of the measurement. Inside the tunnel it still checks the entire frame.
+
 ## A Komachi in the maples
 
 On Morioka → Akita the single line curves through the mountain and divides under a pitched snow shed. A seven-car Komachi waits on the uphill track at Shidonai. Follow the red arch over the valley, then watch the rails come together beneath the second roof. [A photograph from the 1970s](https://kumanotaira.com/chiisanatabi-2.htm) shows the roof over the points and the long screen beside the railway. [Autumn views of the pass](https://ameblo.jp/tokyo-traing/entry-12091038922.html) show the Komachi on the approach. The short ride brings the bridge and the maples closer together.
@@ -297,6 +299,7 @@ done
 REPORT=BuildLocal/TrackSightlines.csv node Web/route-sight-report.mjs
 node Web/route-light-checks.mjs
 node Web/route-bore-checks.mjs
+TRAIN=H5 node Web/route-bore-checks.mjs  # When using the fleet with the H5
 BEFORE_BUILD="$BEFORE_BUILD" node Web/track-review.mjs
 BEFORE_BUILD="$BEFORE_BUILD" node Web/track-sequences.mjs
 BEFORE_BUILD="$BEFORE_BUILD" node Web/track-pairs.mjs

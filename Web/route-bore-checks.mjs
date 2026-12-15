@@ -7,8 +7,8 @@ import { distanceOf } from './rides.js';
 import { routes } from './routes.js';
 import { shortProfile } from './route-profile.js';
 
-async function measure({ id = 12, reverse, progress, view, train = 'E233' }) {
-  const { Color } = await import('three');
+async function measure({ id = 12, reverse, progress, view, train = 'E233', cutting = false }) {
+  const { Box3, Color } = await import('three');
   await window.loadRide({ id, train, full: false, progress, reverse, sky: 0 });
   const { core, scene, run, release } = window.benchmark;
   core.command('view', view);
@@ -54,7 +54,20 @@ async function measure({ id = 12, reverse, progress, view, train = 'E233' }) {
     release();
     return { changed, drift, distance: far * 160 - state.position };
   }
+  // The long E5 cab also sees sky above the banks through its side
+  // windows. Project the entire first 160 m of lining, including the
+  // opening. Keep the full frame for the tests from inside the tunnel.
+  let mouth;
   renderer.render = function (layer, ...args) {
+    if (cutting && !this.getRenderTarget()) {
+      const first = run.profile.findIndex((cell) => cell[2] === 2);
+      const group = window.routeChunks.get(first);
+      const lining = group?.children.find((m) => m.material?.name === 'Lining');
+      if (!group?.visible || !lining) throw Error('Missing Seikan tunnel entrance');
+      const [eye] = args;
+      const projection = eye.projectionMatrix.clone().multiply(eye.matrixWorldInverse);
+      mouth = new Box3().setFromObject(lining).applyMatrix4(projection);
+    }
     if (this.getRenderTarget() && layer.children.some((m) => m.material?.defines?.HORIZON_PASS)) {
       const old = this.getClearColor(new Color()),
         alpha = this.getClearAlpha();
@@ -68,9 +81,26 @@ async function measure({ id = 12, reverse, progress, view, train = 'E233' }) {
   };
   try {
     const probe = draw();
-    for (let i = 0; i < probe.length; i += 4) {
-      if (Math.abs(snap[i] - control[i]) > 8) drift++;
-      else if (probe[i] - control[i] > 24 && probe[i + 2] - control[i + 2] > 14) changed++;
+    const w = gl.drawingBufferWidth,
+      h = gl.drawingBufferHeight;
+    let left = 0,
+      right = w,
+      bottom = 0,
+      top = h;
+    if (cutting) {
+      if (!mouth || mouth.isEmpty()) throw Error('No projection of Seikan entrance');
+      left = Math.max(0, Math.floor(((mouth.min.x + 1) * w) / 2) - 2);
+      right = Math.min(w, Math.ceil(((mouth.max.x + 1) * w) / 2) + 2);
+      bottom = Math.max(0, Math.floor(((mouth.min.y + 1) * h) / 2) - 2);
+      top = Math.min(h, Math.ceil(((mouth.max.y + 1) * h) / 2) + 2);
+      if (right - left < 10 || top - bottom < 5) throw Error('Seikan entrance outside the cab view');
+    }
+    for (let y = bottom; y < top; y++) {
+      for (let x = left; x < right; x++) {
+        const i = 4 * (y * w + x);
+        if (Math.abs(snap[i] - control[i]) > 8) drift++;
+        else if (probe[i] - control[i] > 24 && probe[i + 2] - control[i + 2] > 14) changed++;
+      }
     }
   } finally {
     renderer.render = original;
@@ -99,12 +129,12 @@ await withGame(
             failures.push({ ...spec, ...result });
           count++;
         }
-    // The E5 ticket has a long straight cutting on both shores. Here
-    // the banks fill the windscreen. Even with two cells between the
-    // driver and the first ring, the sky must not leak into the bore.
+    // The E5 ticket has a long straight cutting on both shores.
+    // Even with two cells between the driver and the first ring,
+    // the sky must not leak into the bore.
     for (const reverse of [false, true]) {
       for (const progress of [0.274, 0.28, 0.29]) {
-        const spec = { reverse, view: 1, progress, train: 'E5' };
+        const spec = { reverse, view: 1, progress, cutting: true, train: process.env.TRAIN ?? 'E5' };
         const result = await page.evaluate(measure, spec);
         check();
         const { changed, drift, horizon, total } = result;
