@@ -42,7 +42,7 @@ inline constexpr std::array<Profile,int(Series::Count)> fleet{{
     {"E5",   "E5   Hayabusa",       Finish::Jade,   0xeff2ed,0xf24468,0x2b526d,1080,3,320,25,1.65,42,52,1550},
     {"E6",   "E6   Komachi",        Finish::Ruby,   0xe2e6eb,0x999da9,0x905455,1300,3,320,23,1.51,41,51,1480},
     {"E7",   "E7   Kagayaki",       Finish::Blue,   0xf6f3e9,0xc68252,0x374572,910,4,275,25,1.65,44,55,1470},
-    {"N700S","N700S   Nozomi",      Finish::Pearl,  0xf5f6ff,0x163480,0x275992,1100,4,300,25,1.65,41,54,1580},
+    {"N700S","N700S   Nozomi",      Finish::Pearl,  0xf5f6ff,0x163480,0x275992,1100,4,300,25,1.68,41,54,1580},
     {"923",  "923   Doctor Yellow", Finish::Gold,   0xffce0f,0x172d66,0x484b52,950,3,270,25,1.65,45,49,1350},
     {"0",    "0 Series   Hikari",   Finish::Navy,   0xf1eedd,0x205d98,0x805641,515,4,210,25,1.65,54,38,740},
     {"500",  "500 Series   Kodama", Finish::Navy,   0xc8d0d9,0x536686,0x4b5374,1450,4,285,25,1.61,43,51,1560},
@@ -220,7 +220,10 @@ inline Spec ridePreset(Series id){
     switch(id){
         case Series::E233:train.cars=10;break;
         case Series::E235:train.cars=11;break;
-        case Series::Nozomi500: case Series::N700S: case Series::Bullet100: case Series::Bullet300: case Series::Bullet700:train.cars=16;break;
+        // On the N700S this loft ends at the crew hatch. The shoulder
+        // and the lower fairing continue aft past the passenger door.
+        case Series::N700S:train.noseCm=768;train.cars=16;break;
+        case Series::Nozomi500: case Series::Bullet100: case Series::Bullet300: case Series::Bullet700:train.cars=16;break;
         case Series::Zero: case Series::E7: case Series::MaxE1:train.cars=12;break;
         // Twelve metres from the coupler to the cab door. The roof
         // continues to rise for three more metres over the vestibule.

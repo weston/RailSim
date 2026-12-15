@@ -529,6 +529,15 @@ static void checkStreamliner(Spec spec){
         auto& light=m.meshes.at(rear?RedLight:Light);
         if(!spec.classic() && spec.series!=Series::Bullet300 && !(spec.series==Series::Bullet800 && rear))
             checkProjectors(light,spec.bodySeries()==Series::Jet500 && !rear);
+        if(spec.bodySeries()==Series::N700S){
+            assert(m.lamps.size()==size_t(rear?2:4));
+            for(auto& lamp:m.lamps){
+                double t=-lamp.center.x/spec.nose();
+                assert(.14<t && t<.219);
+                assert(std::abs(lamp.center.y)>.98 && std::abs(lamp.center.y)<1.43);
+                assert(lamp.center.z>1.54 && lamp.center.z<2.04);
+            }
+        }
         if(spec.bodySeries()==Series::E5){
             // U38 lights four white projectors over the cab and uses
             // the smaller outboard apertures only as red tail markers.

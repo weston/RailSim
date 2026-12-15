@@ -75,6 +75,10 @@ The E3-2000 L63 and E8 G7 are separate, original body lofts. [JR East’s compar
 
 The lamp banks follow the [E3 subseries comparison](https://aoba-trfc.sakura.ne.jp/publications/gakusai-aoba/pdf/gakusaiaoba2024.pdf#page=80) and the [six markers over the E8 windshield](https://www.katomodels.com/product/n/e8_tsubasa). Both models simplify the internal reflectors. No paint samples, artwork or model data were taken from the references.
 
+## N700S Nozomi
+
+[Nippon Sharyo’s N700S specifications](https://www.n-sharyo.co.jp/business/tetsudo/pages/jrcn700s.htm) give the 3.36 m width. The reshape follows the nose, glass, paint and crew hatch of J1 in [a front view](https://commons.wikimedia.org/wiki/File:JRC_N700S_series_J1.jpg), [a side view at Shinagawa](https://commons.wikimedia.org/wiki/File:N700S_J1_leaving_Shinagawa_(20230801164859).jpg) and [the Uraken gallery](https://www.uraken.net/rail/alltrain/uratetsu-n700s.html). The flared shoulders and lamp housings draw on [JR Central’s design announcement](https://jr-central.co.jp/news/release/_pdf/000034313.pdf). The loft, lamp reflectors and hatch contours are original approximations. The game uses one red tail light per side.
+
 ## 500 Series Nozomi
 
 [RailLab’s W9 list](https://raillab.jp/carset/4732) supplies the car numbers. [Vehicle data](https://type82.k-hsu.net/railway/tecnic/reference/tec500.htm) and [the original formation table](https://en.wikipedia.org/wiki/500_Series_Shinkansen#16-car_W_sets) describe the 300 km/h service, 1,324 seats and the conversion to shorter V sets. [Train photographs](https://kanorail.com/TEC/500kei.htm) show the end cars with passenger boarding only at the inner end. The 403.85 m model uses the same simplified end-car geometry as V9, with compressed row spacing. The seats and accessible spaces are approximate.

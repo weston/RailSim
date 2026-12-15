@@ -150,15 +150,20 @@ static void checkInstruments(){
     assert(std::abs(speedAngle(200/3.6,express))<1.e-6);
     assert(speedAngle(285/3.6,express)<0);
     assert(speedAngle(410/3.6,express)==speedAngle(400/3.6,express));
-    Model parked;
-    buildWiper(parked,express,-1.);
-    for(int i=0;i<=12;i++){
-        Model sweep;
-        buildWiper(sweep,express,i/6.-1.);
-        checkMesh(sweep);
-        for(auto& [key,mesh]:sweep.meshes){
-            assert(mesh.indices==parked.meshes.at(key).indices);
-            for(auto v:mesh.vertices)assert(std::abs(v.y)<1.1 && v.x>-9 && v.x< -6);
+    for(auto cab:{express,ridePreset(Series::N700S)}){
+        Model parked;
+        buildWiper(parked,cab,-1.);
+        for(int i=0;i<=12;i++){
+            Model sweep;
+            buildWiper(sweep,cab,i/6.-1.);
+            checkMesh(sweep);
+            for(auto& [key,mesh]:sweep.meshes){
+                assert(mesh.indices==parked.meshes.at(key).indices);
+                for(auto v:mesh.vertices){
+                    double t=-v.x/cab.nose();
+                    assert(std::abs(v.y)<1.1 && t>.53 && t<.815);
+                }
+            }
         }
     }
     Spec city=preset(Series::E235);
