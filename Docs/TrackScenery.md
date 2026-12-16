@@ -453,6 +453,34 @@ TRAIN=285 ROUTES=41 ALL_SEAMS=1 node Web/route-stream-checks.mjs
 BROWSER=webkit DEVICE=phone TRAIN=285 ROUTES=41 ALL_SEAMS=1 node Web/route-stream-checks.mjs
 ```
 
+## The seven cars at Yonago
+
+On the short ride towards Okayama, a cream cab appears beside the blue truss. Count the two rows of windows as the sleeper goes past. The last red lights disappear around the curve near Yonago. The sequence takes the train from the Hino River country into town in a few seconds. See [hiyukiro’s photograph of the Sunrise Izumo on the Hino River bridge](https://raillab.jp/photo/536790) and [JR West’s route and car diagrams](https://www.jr-odekake.net/railroad/train/sunriseseto_izumo/). Neither photograph nor diagram ships in the game. The encounter can happen in daylight or at night regardless of the real timetable.
+
+The earlier pictures used the short three-car workshop 285. The opposing train now uses the seven-car formation from the game, including the different lengths of the two end cars. The scene keeps the tail visible until the last car clears the viewing distance. The [passing train](../Web/Bridge.cpp) carries the full exterior, the original pattern of openings and thin partitions behind the sleeping compartments. It leaves out the beds and furnishings inside the private cabins. Boarding the 285 still gives you all 158 places.
+
+I compared three versions of the passing train at ten positions before, during and after the encounter. I used the E233, Max16, 285 and E353, both directions and both cameras. Each layout had 160 views per version. The table shows the highest draw count and highest number of triangles recorded by the renderer in the **E233 Driver** subset. The two peaks can occur on different frames.
+
+| Layout | Three-car workshop model | Seven cars with beds | Seven cars with partitions |
+| --- | ---: | ---: | ---: |
+| Desktop | 387 draws · 1,955,506 triangles | 526 · 2,652,938 | 446 · 2,196,386 |
+| Portrait | 227 draws · 727,404 triangles | 328 · 1,172,740 | 280 · 900,868 |
+
+The partitions save 48 draws and 271,872 triangles at the portrait peaks compared with the fully furnished version. The longer train still costs more to draw than the short one. These counts describe rendering work at the encounter. See [frame times](TrackPerformance.md) for measured intervals.
+
+The [daytime](Captures/Track/Hakubi-Driver.webp) and [night](Captures/Track/Hakubi-Outside.webp) sheets compare [32f1e12](https://github.com/weston/kaitrain2/commit/32f1e12f30595b73d52785c12c51c1d40ce37603) with [0b089d3](https://github.com/weston/kaitrain2/commit/0b089d372d635ec7ef497e293d34f155157f9ef3). Each row keeps the same 2,240 m E233 ticket, progress, sky, camera and hidden HUD. The centre display belongs to the cab. To repeat the shots, set `BEFORE_BUILD` to the earlier staged Web folder and run these commands against the later game.
+
+```sh
+HAKUBI=1 node Web/track-review.mjs
+PANELS=1 OUT=Docs/Captures/Track node Web/route-glass-checks.mjs
+PANELS=2 OUT=Docs/Captures/Track node Web/route-glass-checks.mjs
+```
+
+The last two commands also work without `BEFORE_BUILD` or `OUT` for a check of the current build. At eight boundaries, the camera moves 0.2 mm either side of the point where the game moves the origin. The test compares two settled 1,056 × 594 frames. It scans the whole frame, then counts the largest number of changed pixels in any 12 × 12 square. The [streaming test](../Web/route-stream-checks.mjs) requires fewer than 48 in those particular desktop views. The magnified crops below use the same place in all four frames.
+
+- [Narita, Sapporo and Yonago](Captures/Track/Panels.webp) show the leading edge of a parked plane’s tail, the windows in the station and the sleeper in each camera. The worst patches went from 60, 62, 67 and 60 changed pixels to 10, 11, 35 and 5.
+- [Tama, Fukuyama, Yuzawa and Kushiro](Captures/Track/Edges.webp) show where two car ends met the body panels, the stone sill below the ropeway and a reflector on a snow post. The counts went from 69, 71, 58 and 79 to 5, 10, 20 and 9. The end panels stop at the inside of the side sheets on the passing E233 and 500. The player’s models keep their original bodies.
+
 ## Changing trains between rides
 
 I also checked the [combined renderer](https://github.com/weston/kaitrain2/commit/08db81d3e3c6b5b384763c50f607d833d8ec52ef) against [main with the Chuo Rapid and revised steam motion](https://github.com/weston/kaitrain2/commit/147d72b458241c3520376d75e1baee0a701d31e7). These two builds have 55 trains. All 5,610 journeys on each build reached the mark within 1.19 m. Ticket lengths matched, and 4,124 journeys ended on the same simulation step. The largest difference was 1.11 s on the 8620, and 0.092 s on the E233.

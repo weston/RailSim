@@ -90,7 +90,7 @@ Choose E233 for the ten-car Shonan or Chuo for the 12-car Chuo Rapid. Try the GS
 The next **24 pairs** use [main at 32c2cee](https://github.com/weston/kaitrain2/commit/32c2ceeb38c3eeb5f96f408a6b9ad974013f0452) and [scenery at 18505d5](https://github.com/weston/kaitrain2/commit/18505d547c1bafe6f04da494af64e964f95781a6), both with 57 trains.
 
 - Take the 12-car Chuo Rapid over the pass to Kofu and back in [Driver](Captures/Track/Chuo-Driver.webp) and [Outside](Captures/Track/Chuo-Outside.webp). Both cameras visit the same four places in reverse order. The chimney appears above the vines to your right as you leave the tunnel. Look to the left on the return.
-- On the Hakubi Line, look for the seven-car Sunrise coming towards the cab near Yonago in [daylight](Captures/Track/Sunrise-Driver.webp). Take [the same line at night](Captures/Track/Sunrise-Outside.webp) and watch the two rows of lit windows.
+- The first Hakubi sheets show the three-car workshop 285 near Yonago in [daylight](Captures/Track/Sunrise-Driver.webp) and [at night](Captures/Track/Sunrise-Outside.webp). Look for the longer train in the [later comparison](#seven-cars-at-yonago).
 
 The next **32 pairs** bring the total to **556 comparisons with main**. Both [main at 837e5ae](https://github.com/weston/kaitrain2/commit/837e5aea50d7714191af22f60c2fe4d14b601868) and [scenery at 98f7e5c](https://github.com/weston/kaitrain2/commit/98f7e5cdb49ff092a43632754cd2394fe3ed9de9) have the raised observation cabs. Read down each sheet to visit four points, then the same four in reverse.
 
@@ -198,9 +198,17 @@ On the E353 out of Tokyo, find the brick cellar on the right as the cutting open
 
 These **24 pairs** bring the total to **924 comparisons with main** across the different builds. Both [main at 77ceac0](https://github.com/weston/kaitrain2/commit/77ceac0c2ba61a1fc7e6e099c64c508719e567d7) and [scenery at 32f1e12](https://github.com/weston/kaitrain2/commit/32f1e12f30595b73d52785c12c51c1d40ce37603) include the same 70 trains. The six short tickets range from 1,760 to 7,360 m. Each pair keeps the same train, daylight, camera direction and distance from departure with the HUD hidden. Driver faces straight ahead. Outside looks back from ahead of the train.
 
+### Seven cars at Yonago
+
+On Okayama → Yonago the sleeper comes out of the bend as you approach town. In [Driver](Captures/Track/Hakubi-Driver.webp), look through the left window at 81.43%. The earlier train has gone. The upper windows on the longer one are still sliding by. Come back at night in [Outside](Captures/Track/Hakubi-Outside.webp). At 24.68% the red tail lights draw level with the E233.
+
+These **12 pairs** compare two scenery revisions. They use the same point, camera, sky and 2.24 km E233 ride on both sides. See [the formation, rendering cost and source photographs](TrackScenery.md#the-seven-cars-at-yonago).
+
 ### Comparing revisions
 
-**Six close looks** compare scenery revisions separately.
+Watch what happens when the camera moves just **0.4 mm**. Check [the plane at Narita, the windows in Sapporo and two views of the Sunrise](Captures/Track/Panels.webp). Then look at [the car ends on the Tama and by Fukuyama Castle, the ropeway at Yuzawa and a striped snow marker near Kushiro](Captures/Track/Edges.webp). Read each pair of crops left to right. The top pair is before the fix and the bottom pair is after.
+
+**Six earlier checks** compare scenery revisions separately.
 
 - On the return from Yokohama see how [one reflected mast](Captures/Track/Glass.webp) could darken the windscreens of both the Shimakaze and Hinotori.
 

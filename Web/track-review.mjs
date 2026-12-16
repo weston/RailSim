@@ -101,7 +101,7 @@ function roundTrip(train, metres, title, points, name = train) {
 }
 
 const chuo = roundTrip('Chuo', 2240, 'Over the pass and back', kofu);
-// The seven-car Sunrise is the approaching service. Keep the E233
+// The original sheets show the short workshop 285. Keep the E233
 // and the same marked position in both builds. The daylight cab sees
 // the train coming, then Outside looks past its lit windows at night.
 const hakubi = [
@@ -127,6 +127,26 @@ const sleeper = [
     metres: 2240,
   },
 ];
+// Follow the longer set on the same Hakubi curve in both directions.
+// The late frames look for the second cab well after the short train
+// would have passed. Both sides keep the same E233, sky and orbit.
+const crossing = [
+  [44, 76.95, 79.5, 'The last bend into Yonago', 'The first sleeping car'],
+  [44, 78.69, 81.54, 'Rounding the curve', 'Upper and lower windows'],
+  [44, 81.43, 83.17, 'Through the left window', 'On towards Tokyo'],
+  [44, 19.3, 21.5, 'Leaving Yonago', 'Beyond the station lights', true],
+  [44, 20.69, 22.96, 'Beside the blue truss', 'Passing the shops', true],
+  [44, 23.43, 24.68, 'The last few coaches', 'On towards Izumo', true],
+];
+const sleeperSet = [1, 3].map((view) => ({
+  name: view === 1 ? 'Hakubi-Driver' : 'Hakubi-Outside',
+  title: view === 1 ? 'The Sunrise at Yonago · Driver' : 'Seven cars at night · Outside',
+  rows: crossing.map(([id, cab, outside, day, night, back]) => [id, cab, outside, view === 1 ? day : night, back]),
+  view,
+  sky: view === 1 ? 0 : 2,
+  metres: 2240,
+}));
+
 // Both trains have a raised cab. Use short rides on either side of
 // Yokohama. Each camera visits its own four positions in reverse order
 // on the way back, with the distance checked inside the game.
@@ -426,6 +446,7 @@ const trams = [1, 3].map((view) => {
 
 let sheets = chuoOnly ? chuo : standard;
 if (process.env.FLEET === '1') sheets = [...chuo, ...sleeper];
+if (process.env.HAKUBI === '1') sheets = sleeperSet;
 if (process.env.OBSERVATION === '1') sheets = raised;
 if (process.env.OBSERVATION === 'LSE') sheets = [...akita, ...approaches];
 if (process.env.STEAM === '1') sheets = steam;
@@ -487,7 +508,7 @@ try {
       cards,
       train: sheet.train === 'Chuo' ? 'E233-0 Chuo Rapid' : sheet.train ?? 'E233',
       title: sheet.title,
-      wholeFrame: [fiveTrains, sixTrains, kayanuma, miyajima, trams].includes(sheets),
+      wholeFrame: [fiveTrains, sixTrains, kayanuma, miyajima, trams, sleeperSet].includes(sheets),
       wideCab: (sheets === fields || sheets === ridges) && sheet.train === 'E233',
       view: sheet.view,
       light: ['Day', 'Sunset', 'Night'][sheet.sky ?? 0],
