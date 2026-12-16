@@ -50,7 +50,7 @@ checkStations();
 checkContainers();
 checkBranches();
 checkPlantings();
-const checkShape = compareShapes(core);
+const shapes = compareShapes(core);
 const positions = new Set(),
   sequences = new Set();
 let cells = 0,
@@ -541,7 +541,7 @@ for (const id of ids) {
       assert.deepEqual(run.course, alignments.get(run.km), 'train-dependent course');
     else {
       alignments.set(run.km, run.course);
-      checkShape(id, run, ticket(id, true, code));
+      shapes.check(id, run, ticket(id, true, code));
     }
     const platform = models[run.t.model].ridePlatform;
     const count = run.scenery.sections.length;
@@ -696,6 +696,7 @@ for (const id of ids) {
 if (ids.length === routes.length) assert.equal(checkedTops.size, Object.keys(beds).length);
 assert.equal(positions.size, ids.length);
 assert.equal(sequences.size, ids.length);
+if (process.env.SHAPES === '1') console.log(shapes.results);
 console.log(
   ids.length +
     ' routes in both directions, ' +

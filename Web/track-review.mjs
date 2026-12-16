@@ -444,6 +444,30 @@ const trams = [1, 3].map((view) => {
   };
 });
 
+// Compare the closest heading profiles at the sample where they differ
+// most. The first two rows cover all current ticket lengths. The next two
+// use just the E233. The last two E233 tickets match exactly in length.
+const angles = [1, 3].map((view) => {
+  const camera = view === 1 ? 'Driver' : 'Outside';
+  return {
+    name: 'Turns-' + camera,
+    title: 'Reading the curves · ' + camera,
+    train: 'E233 and M250',
+    view,
+    sky: 0,
+    rows: [
+      [17, 'E233', 2880, false, 80],
+      [12, 'M250', 2720, false, 80],
+      [41, 'E233', 2240, false, 20],
+      [17, 'E233', 2880, true, 20],
+      [20, 'E233', 1600, false, 45],
+      [28, 'E233', 1600, false, 45],
+    ].map(([id, train, metres, reverse, percent]) => [
+      id, percent, percent, train + ' · ' + (metres / 1000).toFixed(2) + ' km', reverse, { train, metres },
+    ]),
+  };
+});
+
 let sheets = chuoOnly ? chuo : standard;
 if (process.env.FLEET === '1') sheets = [...chuo, ...sleeper];
 if (process.env.HAKUBI === '1') sheets = sleeperSet;
@@ -458,6 +482,7 @@ if (process.env.SIX_TRAINS === '1') sheets = sixTrains;
 if (process.env.KAYANUMA === '1') sheets = kayanuma;
 if (process.env.MIYAJIMA === '1') sheets = miyajima;
 if (process.env.TRAMS === '1') sheets = trams;
+if (process.env.TURNS === '1') sheets = angles;
 const file = (sheet, side, index) => FRAMES + '/' + sheet.name + '-' + index + '-' + side + '.jpg';
 await matchedRides(
   sheets.flatMap((sheet) =>
@@ -508,7 +533,7 @@ try {
       cards,
       train: sheet.train === 'Chuo' ? 'E233-0 Chuo Rapid' : sheet.train ?? 'E233',
       title: sheet.title,
-      wholeFrame: [fiveTrains, sixTrains, kayanuma, miyajima, trams, sleeperSet].includes(sheets),
+      wholeFrame: [fiveTrains, sixTrains, kayanuma, miyajima, trams, sleeperSet, angles].includes(sheets),
       wideCab: (sheets === fields || sheets === ridges) && sheet.train === 'E233',
       view: sheet.view,
       light: ['Day', 'Sunset', 'Night'][sheet.sky ?? 0],

@@ -558,6 +558,16 @@ On the E233, try [Toyama → Kanazawa](Captures/Track/Line-20.webp) and [Kyoto �
 
 The [shape check](../Web/route-shape-checks.mjs) reads the direction of the rails from WebAssembly every 5% of each ticket, from 5% to 95%. A longer version of the same curve would have the same readings. It checks each return in reverse order and compares both directions against every other line, including different ticket lengths. At least one reading has to differ by more than 2°. This is a check for repeated track shapes. The [cab guide](TrackFleetSightlines.csv) and the screenshots check the actual view.
 
+The 70-train build has 986 distinct combinations of line and ticket length. I compared 952,862 pairs of journeys. For each pair I kept the **largest** difference at the 19 sample points. A small value means that even where the turns differ most, the rails still point in similar directions relative to departure.
+
+| Journeys on the [Driver sheet](Captures/Track/Turns-Driver.webp) | Where to look | Largest difference |
+| --- | --- | ---: |
+| Closest across the fleet, Takasaki → Niigata on the E233 and Aomori → Hakodate on the M250 | 80% on 2.88 and 2.72 km tickets | 2.32° |
+| Closest on the E233, Okayama → Takamatsu and Niigata → Takasaki | 20% on 2.24 and 2.88 km tickets | 2.33° |
+| Two equal E233 tickets, Toyama → Kanazawa and Kyoto → Osaka | 45% on two 1.60 km tickets | 8.13° |
+
+Look back from [Outside](Captures/Track/Turns-Outside.webp) at the first two journeys. The Niigata train has small white houses across the water behind it. Behind the M250’s blue containers, look for the tunnel mouth. To print the closest pairs and their positions, run `SHAPES=1 node Web/route-checks.mjs` after building.
+
 On the [60-train build](https://github.com/weston/kaitrain2/commit/c7317d5e4ef9cce60a606676fcc547749b178aab), 884 combinations of line and current ticket length produced 765,862 comparisons between different lines. The closest pair was [Takasaki → Niigata](Captures/Track/Line-17.webp) at 3.04 km and [Aomori → Hakodate](Captures/Track/Line-12.webp) at 2.40 km. Their greatest difference was 2.22° at 80% of the trip. These were also the closest two lines on E233 tickets, at 2.88 and 2.24 km. Here the greatest difference was 2.50°, again at 80%. Look up for the ropeway over the tracks at Yuzawa, then down for the third rail through Seikan.
 
 The [26 side-by-side comparisons](TrackChecklist.md#left-or-right) put two E233s at the same distance on different lines. The [capture script](../Web/track-pairs.mjs) checks the ticket length and position in the simulation to within a millimetre. The first pair is one kilometre out of Tokyo. In the four additional sets a distance in metres can be a different fraction of each ticket. At 1,008 metres the train for Kochi has covered 45% of its journey, while the one for Matsuyama has covered 35%.
@@ -732,6 +742,12 @@ For the [six round trips on the 70-train builds](TrackChecklist.md#six-trains-fr
 
 ```sh
 SIX_TRAINS=1 BEFORE_BUILD="$MAIN_70" AFTER_BUILD="$SCENERY_70" node Web/track-review.mjs
+```
+
+For [the curves](TrackChecklist.md#reading-the-curves), use the same `MAIN_70` with [0b089d3](https://github.com/weston/kaitrain2/commit/0b089d372d635ec7ef497e293d34f155157f9ef3) as `SCENERY_70`. Both cameras use the same percentages from the boarding station.
+
+```sh
+TURNS=1 BEFORE_BUILD="$MAIN_70" AFTER_BUILD="$SCENERY_70" node Web/track-review.mjs
 ```
 
 For the [Kayanuma photographs](TrackChecklist.md#a-yellow-flag-at-kayanuma), use the same `MAIN_60` with [d48ed22](https://github.com/weston/kaitrain2/commit/d48ed22de2ec4e122e4f8968e54786524dcbfaef) as `SCENERY_60` and set `KAYANUMA=1` in place of `MIYAJIMA=1`.

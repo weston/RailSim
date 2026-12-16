@@ -1,6 +1,6 @@
 # A view from every cab
 
-[Cab views by train and direction](TrackFleetSightlines.csv) · [Normal speed at each landmark](TrackScenery.md#timings-at-the-photographed-locations) · [Frame times by line](TrackPerformance.md#frame-times-by-line) · [Through the gate at Miyajima](#a-ferry-through-the-gate-at-miyajima) · [Kayanuma at sunset](#a-yellow-flag-at-kayanuma) · [Six trains on the 70-train builds](#six-trains-from-the-vines-to-the-springs) · [Five round trips](#five-short-rides-with-the-instruments-in-view) · [Five from Driver](Captures/Track/Driver.webp) · [Five from Outside](Captures/Track/Outside.webp) · [How the track works and source photographs](TrackScenery.md) · [Original 51-line comparison](RouteScenery.md#driver-and-outside-checklist)
+[Cab views by train and direction](TrackFleetSightlines.csv) · [Two crossings at 20%](#reading-the-curves) · [Normal speed at each landmark](TrackScenery.md#timings-at-the-photographed-locations) · [Frame times by line](TrackPerformance.md#frame-times-by-line) · [Through the gate at Miyajima](#a-ferry-through-the-gate-at-miyajima) · [Kayanuma at sunset](#a-yellow-flag-at-kayanuma) · [Six trains on the 70-train builds](#six-trains-from-the-vines-to-the-springs) · [Five round trips](#five-short-rides-with-the-instruments-in-view) · [Five from Driver](Captures/Track/Driver.webp) · [Five from Outside](Captures/Track/Outside.webp) · [How the track works and source photographs](TrackScenery.md) · [Original 51-line comparison](RouteScenery.md#driver-and-outside-checklist)
 
 Try the two rides from Takamatsu. Both pass a railcar turning at Tadotsu. One stays on the coast and meets a freight train at the paper mill. The other loses its wires and winds into the gorge below the vine bridge.
 
@@ -196,13 +196,21 @@ On the E353 out of Tokyo, find the brick cellar on the right as the cutting open
 - From the Rail Star on the way to Hiroshima, match the container crane on the left with the red gantries above a ship on the right. See them trade sides coming back.
 - On the 885, follow the shore to the steam rising outside the Beppu bathhouse. Look past the left wiper on the way back to Kokura.
 
-These **24 pairs** bring the total to **924 comparisons with main** across the different builds. Both [main at 77ceac0](https://github.com/weston/kaitrain2/commit/77ceac0c2ba61a1fc7e6e099c64c508719e567d7) and [scenery at 32f1e12](https://github.com/weston/kaitrain2/commit/32f1e12f30595b73d52785c12c51c1d40ce37603) include the same 70 trains. The six short tickets range from 1,760 to 7,360 m. Each pair keeps the same train, daylight, camera direction and distance from departure with the HUD hidden. Driver faces straight ahead. Outside looks back from ahead of the train.
+These **24 pairs** use six different trains. Both [main at 77ceac0](https://github.com/weston/kaitrain2/commit/77ceac0c2ba61a1fc7e6e099c64c508719e567d7) and [scenery at 32f1e12](https://github.com/weston/kaitrain2/commit/32f1e12f30595b73d52785c12c51c1d40ce37603) include the same 70 trains. The six short tickets range from 1,760 to 7,360 m. Each pair keeps the same train, daylight, camera direction and distance from departure with the HUD hidden. Driver faces straight ahead. Outside looks back from ahead of the train.
 
 ### Seven cars at Yonago
 
 On Okayama → Yonago the sleeper comes out of the bend as you approach town. In [Driver](Captures/Track/Hakubi-Driver.webp), look through the left window at 81.43%. The earlier train has gone. The upper windows on the longer one are still sliding by. Come back at night in [Outside](Captures/Track/Hakubi-Outside.webp). At 24.68% the red tail lights draw level with the E233.
 
 These **12 pairs** compare two scenery revisions. They use the same point, camera, sky and 2.24 km E233 ride on both sides. See [the formation, rendering cost and source photographs](TrackScenery.md#the-seven-cars-at-yonago).
+
+### Reading the curves
+
+Cover the instruments and compare rows three and four in the [Driver sheet](Captures/Track/Turns-Driver.webp). Both E233s are crossing water one fifth of the way into a short ticket. Which one is heading out to sea?
+
+The white trusses and open water to the right are on the way to Takamatsu. The crossing from Niigata has low railings, forest and fields on the far bank. From [Outside](Captures/Track/Turns-Outside.webp), look back under the road at Niigata. In the bottom two rows the distances match exactly. Look beside the track for the tulip beds at Tonami and the stack of barrels at Yamazaki.
+
+These **12 pairs** bring the total to **936 comparisons with main**. The top four rows show the closest matches in the [track shape check](TrackScenery.md#how-to-read-the-track-diagrams). Each row compares [77ceac0](https://github.com/weston/kaitrain2/commit/77ceac0c2ba61a1fc7e6e099c64c508719e567d7) and [0b089d3](https://github.com/weston/kaitrain2/commit/0b089d372d635ec7ef497e293d34f155157f9ef3) with the same camera, ticket, daylight and distance from departure.
 
 ### Comparing revisions
 

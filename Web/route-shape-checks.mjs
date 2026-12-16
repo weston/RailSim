@@ -2,6 +2,7 @@
 // Neither the number of cells nor the locations of authored control points
 // should make two otherwise identical bends pass as different routes.
 import assert from 'node:assert/strict';
+import { distanceOf } from './rides.js';
 
 function headings(core, run) {
   const cells = (run.km * 1000) / 160;
@@ -22,8 +23,11 @@ function headings(core, run) {
 
 export function compareShapes(core) {
   const earlier = [];
-  return (id, out, back) => {
-    const label = out.origin + '–' + out.destination + ' ' + out.km + ' km';
+  const results = { comparisons: 0, closest: null, starter: null };
+  const name = (run) => run.origin + ' → ' + run.destination + ' ' + run.km + ' km';
+  function check(id, out, back) {
+    const label = name(out);
+    const starter = out.km === distanceOf(id);
     const forward = headings(core, out);
     const reverse = headings(core, back);
     // In each train's local coordinates the return sees the same rail
@@ -34,13 +38,28 @@ export function compareShapes(core) {
     for (const other of earlier) {
       if (id === other.id) continue;
       for (const angles of [other.forward, other.reverse]) {
+        // The closest profiles are the pair whose largest separation
+        // is smallest. Keep the position along the ride for the photos.
+        let difference = 0;
+        let percent = 0;
+        for (let i = 0; i < forward.length; i++) {
+          const gap = Math.abs(forward[i] - angles[i]);
+          if (gap > difference) {
+            difference = gap;
+            percent = (i + 1) * 5;
+          }
+        }
+        const mate = angles === other.forward ? other.label : other.returning;
         // Two degrees put the two sight lines about 3.5 m apart at 100 m.
-        assert.ok(
-          forward.some((angle, i) => Math.abs(angle - angles[i]) > 2),
-          label + ' repeats the turns of ' + other.label,
-        );
+        assert.ok(difference > 2, label + ' repeats the turns of ' + mate);
+        results.comparisons++;
+        if (!results.closest || difference < results.closest.difference)
+          results.closest = { label, mate, difference, percent };
+        if (starter && other.starter && (!results.starter || difference < results.starter.difference))
+          results.starter = { label, mate, difference, percent };
       }
     }
-    earlier.push({ id, label, forward, reverse });
-  };
+    earlier.push({ id, label, returning: name(back), starter, forward, reverse });
+  }
+  return { check, results };
 }
