@@ -199,7 +199,7 @@ void wall(Model& m,const Spec& s,Plan p,int k,Doors* doors){
         V at=side.at(p.fore()?p.a():p.b(),1.094,.008);
         m.box(Alloy,at,{.042,.026,.282});
     }
-    const std::string number=std::to_string(p.car+1);
+    const std::string number=std::to_string(p.number());
     for(int j:{0,1}){
         const double d=j?p.b()-2.061:p.a()+2.061;
         Surface band=p.green()?CabGreen:CabBlue;

@@ -1529,17 +1529,13 @@ struct Exhibit {
 std::optional<Exhibit> exhibit;
 // Only the facing cars are needed in this display. Build them lazily,
 // leaving the player's own route and the inspected train untouched.
-std::array<Series,2> joiningPair(){
-    if(exhibit->design.k47() || exhibit->design.l3())return {Series::Bullet200,Series::Tsubasa400};
-    return {exhibit->design.series==Series::H5?Series::H5:Series::E5,Series::E6};
-}
 val showJoining(){
     if(!exhibit || !canJoin(exhibit->design.series))return val::null();
     auto cars=val::array();
     int n=0;
-    for(auto id:joiningPair()){
-        auto s=ridePreset(id);
-        auto c=buildJoiningCar(id);
+    for(auto end:joiningPair(exhibit->design.series)){
+        auto s=ridePreset(end.id);
+        auto c=buildJoiningCar(end);
         cars.set(n++,object({{"surfaces",palette(s)},{"code",val(s.type().code)},
             {"body",mesh(c.body,true)},{"left",mesh(c.leaves[0],true)},{"right",mesh(c.leaves[1],true)},
             {"head",mesh(c.head,true)},{"wheel",mesh(c.wheel,true)},{"span",val(s.length())}}));
@@ -1550,8 +1546,8 @@ val joiningFrames(double t){
     if(!exhibit || !canJoin(exhibit->design.series) || !std::isfinite(t))return val::null();
     Assembly poses;
     poses.data.reserve(18*16+1);
-    for(auto id:joiningPair()){
-        auto p=joiningPose(id,t);
+    for(auto end:joiningPair(exhibit->design.series)){
+        auto p=joiningPose(end,t);
         for(const auto& f:{p.tip,p.body,p.left,p.right,p.head})poses.frame(f);
         for(auto f:p.wheels)poses.frame(f);
     }

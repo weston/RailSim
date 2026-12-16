@@ -1288,7 +1288,7 @@ void bulletFairings(Model& m,const Spec& s,double start,bool split,int sign,doub
         }
     }
 }
-void cabHatch(Model& m,const Spec& s,int k){
+void cabHatch(Model& m,const Spec& s,int k,bool p12){
     const double y=k*1.663,x=-s.nose()-.454;
     m.box(Iron,{x,y,3.181},{.706,.011,.014});
     for(int side:{-1,1}){
@@ -1312,7 +1312,7 @@ void cabHatch(Model& m,const Spec& s,int k){
     m.box(Seal,{x+.247,y+.007*k,2.074},{.079,.017,.147});
     if(s.maxSet() || s.series==Series::E7 || s.bodySeries()==Series::E5 || s.bodySeries()==Series::N700S || s.comfortSeries())
         numberPlate(m,{x,y+k*.019,2.473},{0,double(k),0},{-double(k),0,0},
-                    s.maxSet()?(s.e1()?"M1":"P20"):s.k47()?"K47":s.j21()?"J21":s.railStar()?"E1":s.c37()?"C37":s.series==Series::E7?"F1":s.series==Series::N700S?"J1":
+                    s.maxSet()?(s.e1()?"M1":p12?"P12":"P20"):s.k47()?"K47":s.j21()?"J21":s.railStar()?"E1":s.c37()?"C37":s.series==Series::E7?"F1":s.series==Series::N700S?"J1":
                     s.series==Series::Kamome?"Y1":s.series==Series::H5?"H1":"U38",
                     .063,Linen,Seal,false);
     m.box(Silver,{x+.256,y+.018*k,2.074},{.034,.021,.119});
@@ -1525,7 +1525,8 @@ Model saloonPanels(const Spec& spec,int car,Seating* seats){
 }
 Model buildCar(Spec spec,Car role,CarBuild options){
     const auto [animatedWiper,seats,separateChairs,trucks,collector,oneWay,doors,movingHandle,arm,
-                carIndex,separatePanels,animateJunior,noseDoors,cylinderCover,folds,sash,separateInterior,steerTrucks,separateFreight]=options;
+                carIndex,separatePanels,animateJunior,noseDoors,cylinderCover,folds,sash,separateInterior,steerTrucks,separateFreight,maxUnit]=options;
+    const bool p12=maxUnit==1 && spec.series==Series::MaxE4;
     if(noseDoors)*noseDoors={};
     if(arm)arm->meshes.clear();
     if(seats)seats->clear();
@@ -1765,17 +1766,18 @@ Model buildCar(Spec spec,Car role,CarBuild options){
         roofEquipment(m,spec,role,spec.roof(),false,nullptr,carIndex);
         saloonGlass(m,spec,0,true);
     }else{
-        if(driving && noseDoors && (spec.hayabusa() || spec.series==Series::E6 || spec.k47() || spec.l3())){
-            shinkansen(m,spec,role==Car::Tail,noseDoors);
-            for(auto& leaf:*noseDoors)sizeBody(leaf,spec);
-            buildWiper(m,spec,-1);
+        if(driving && ((noseDoors && (spec.hayabusa() || spec.series==Series::E6 || spec.k47() || spec.l3() ||
+                           spec.series==Series::MaxE4)) || p12)){
+            shinkansen(m,spec,role==Car::Tail,noseDoors,p12);
+            if(noseDoors)for(auto& leaf:*noseDoors)sizeBody(leaf,spec);
+            if(!animatedWiper || role==Car::Tail)buildWiper(m,spec,-1);
         }else if(driving)buildNose(m,spec,role==Car::Tail,animatedWiper && role==Car::Lead);
         const size_t cabPanes=m.meshes.contains(Glazing)?m.meshes.at(Glazing).vertices.size():0;
         if(observation)observationEnd(m,spec);
         bodyProfile(m,spec,observation?0.:L,h,split,length);
         if(split){
             deckFloors(m,spec,h,L,car);
-            if(spec.maxSet())maxi::saloon(m,{spec.e1(),car},seats,!separateChairs || !seats,separateInterior);
+            if(spec.maxSet())maxi::saloon(m,{spec.e1(),car,maxUnit==2},seats,!separateChairs || !seats,separateInterior);
         }else m.box(Carpet,{x,0,1.219},{span,3.25,.102});
         const bool divider=driving && !spec.conventional() && !split;
         const double cabin=divider?cabLining(spec,role==Car::Tail)+.039:0.;
@@ -1786,7 +1788,7 @@ Model buildCar(Spec spec,Car role,CarBuild options){
                 skirtPanels(m,spec,k,L>0.);
             if(!spec.conventional()){
                 bulletFairings(m,spec,split?deckStart(L):L,split,k,length);
-                if(L>0 && !spec.eastI())cabHatch(m,spec,k);
+                if(L>0 && !spec.eastI())cabHatch(m,spec,k,p12);
             }
             auto panel=[&](double a,double b,bool glazed,bool entry=false){
                 if(spec.commuter() && entry){
@@ -1832,7 +1834,7 @@ Model buildCar(Spec spec,Car role,CarBuild options){
                 sidePanel(m,spec,a,b,k,entry?Opening::Entry:glazed?windows:Opening::Filler);
             };
             if(spec.maxSet()){
-                maxi::wall(m,spec,{spec.e1(),car},k,doors);
+                maxi::wall(m,spec,{spec.e1(),car,maxUnit==2},k,doors);
             }else if(split){
                 if(grandHikariSet(spec)){
                     hikariWall(m,spec,k,h,carIndex);
@@ -2005,6 +2007,17 @@ Model buildCar(Spec spec,Car role,CarBuild options){
             m.box(Alloy,{spec.door(),(reach+1.44)*.5,1.245},{1.25,reach-1.44,.045});
             m.box(Yellow,{spec.door(),reach-.03,1.269},{1.22,.043,.005});
         }
+    }
+    if(p12){
+        auto gold=[](Model& part){
+            if(auto stripe=part.meshes.extract(Stripe);stripe){
+                stripe.key()=Safflower;
+                part.meshes.insert(std::move(stripe));
+            }
+        };
+        gold(m);
+        if(doors)for(auto& door:*doors)gold(door);
+        if(noseDoors)for(auto& leaf:*noseDoors)gold(leaf);
     }
     sizeBody(m,spec);
     if(arm)sizeBody(*arm,spec);

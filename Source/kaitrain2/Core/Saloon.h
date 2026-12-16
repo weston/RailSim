@@ -377,6 +377,8 @@ namespace maxi {
 struct Plan {
     bool first;
     int car;
+    bool second=false;
+    constexpr int number()const{return car+1+(second?8:0);}
     constexpr bool end()const{return car==0 || car==(first?11:7);}
     constexpr bool green()const{return first?car>=8 && car<=10:car>=6;}
     constexpr bool six()const{return car<(first?4:3);}

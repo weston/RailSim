@@ -309,8 +309,8 @@ struct CarBuild {
     int carIndex=1;
     bool separatePanels=false;
     bool animateJunior=false;
-    // Fitted only at the joining ends of Hayabusa and Komachi. Leaves
-    // have the same local frame at either end, X toward the nose tip.
+    // The covers on joining ends share a local frame at either end,
+    // X toward the nose tip. They turn independently of the rear body.
     Doors* noseDoors=nullptr;
     // The workshop can expose the bore of a steam engine by lifting
     // off the outer half of both jackets.
@@ -321,6 +321,8 @@ struct CarBuild {
     bool separateInterior=false;
     bool steerTrucks=false;
     bool separateFreight=false;
+    // Zero on a single Max, one or two for the two eight-car halves.
+    int maxUnit=0;
 };
 // The two coach variants share their seats and running gear. Equipment
 // above freight cabs is part of those locomotives and uses its own mounts.

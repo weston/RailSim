@@ -692,6 +692,16 @@ Try **400 Series Tsubasa → 3D → Join**. The silver train opens its nose and 
 
 The [Fukushima display](../Art/SOURCES.md#yamagata-tsubasa) uses two historic paint schemes. Each set runs separately on rides. The 400 has seven cars, 399 seats and a top speed of 240 km/h in the game. Pick **Inside** on car 11 for the yellow headrests. Slide along the train to find raspberry seats in cars 12–15 and turquoise seats in 16 and 17. Try lowering the blinds.
 
+### Joining at Takasaki
+
+Choose **E4 Max → 3D → Join**. Watch the gold stripe split in two. The pink train opens its nose as it approaches. Try **Both trains** to see the two high cabs, then **Close up** and drag the slider to look at the metal contacts. **Separate** closes the covers again.
+
+| Cars 9 and 8 before the last stop | The two Max sets together |
+|---|---|
+| ![Pink and gold hatches retracted with the two couplers facing each other](Captures/Fleet/Takasaki-approach.jpg) | ![Two E4s with their cabs facing each other](Captures/Fleet/Takasaki-both.jpg) |
+
+These [two paint schemes](../Art/SOURCES.md#e4-joining-at-takasaki) overlapped for six months. Look for **P12** by the gold stripe and **P20** by the pink one.
+
 ### Three cabins on one Hayabusa
 
 Open **E5 Hayabusa → 3D → Inside**. Look for three seats on one side and two on the other. Slide down the aisle to read the destination. Tap **Outside**, slide to car 9 and tap **Inside** again. This time there are two wider seats on each side.

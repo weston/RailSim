@@ -7,10 +7,10 @@ namespace {
 // Dimensions are fitted to each of the nose lofts. At full
 // closure each face is on X=0 and the pilot lips clear each other.
 bool tsubasa(Series id){return id==Series::Tsubasa400 || id==Series::Bullet200;}
-bool approaching(Series id){return id==Series::E6 || id==Series::Tsubasa400;}
 double recess(Series id){
     // The vintage knuckles project beyond the shut hatch planes.
-    if(tsubasa(id))return approaching(id)?-.193:-.306;
+    if(tsubasa(id))return id==Series::Tsubasa400?-.193:-.306;
+    if(id==Series::MaxE4)return .2;
     return id==Series::E6?.838:.558;
 }
 
@@ -99,24 +99,36 @@ double travel(double t,double from,double to){
 }
 Frame openLeaf(Series id,double opening,int side){
     const bool dome=id==Series::Bullet200;
-    const double pivot=dome?1.31:approaching(id)?1.391:1.068;
-    const double theta=side*opening*(dome?.553:approaching(id)?.446:.548);
-    const double slide=opening*(dome?.822:approaching(id)?1.487:1.167);
+    const bool mini=id==Series::E6 || id==Series::Tsubasa400;
+    const bool max=id==Series::MaxE4;
+    const double pivot=dome?1.31:max?1.305:mini?1.391:1.068;
+    const double theta=side*opening*(dome?.553:max?.46:mini?.446:.548);
+    const double slide=opening*(dome?.822:max?1.343:mini?1.487:1.167);
     double c=std::cos(theta),s=std::sin(theta);
     return {{pivot*(c-1.)-slide,pivot*s,0},{c,s,0},{-s,c,0}};
 }
 }
 
-bool canJoin(Series id){return id==Series::E5 || id==Series::H5 || id==Series::E6 || tsubasa(id);}
+bool canJoin(Series id){return id==Series::E5 || id==Series::H5 || id==Series::E6 || id==Series::MaxE4 || tsubasa(id);}
 
-JoiningCar buildJoiningCar(Series id){
+std::array<JoiningEnd,2> joiningPair(Series selected){
+    using enum Series;
+    if(selected==MaxE4)return {{{MaxE4,false},{MaxE4,true}}};
+    if(tsubasa(selected))return {{{Bullet200,false},{Tsubasa400,true}}};
+    return {{{selected==H5?H5:E5,false},{E6,true}}};
+}
+
+JoiningCar buildJoiningCar(JoiningEnd end){
+    auto [id,moving]=end;
     JoiningCar car;
     if(!canJoin(id))return car;
     auto s=ridePreset(id);
-    bool rear=!approaching(id);
-    const auto role=rear?Car::Tail:Car::Lead;
-    car.body=buildCar(s,role,{.separateChairs=true,.collector=false,.oneWay=true,
-                              .carIndex=rear?s.cars-1:0,.noseDoors=&car.leaves});
+    const auto role=moving?Car::Lead:Car::Tail;
+    // The nearby windows need the seat bottoms and supports. Keep the
+    // many identical chair inserts out of this close-up of the noses.
+    Seating seats;
+    car.body=buildCar(s,role,{.seats=&seats,.separateChairs=true,.collector=false,.oneWay=true,
+                              .carIndex=moving?0:s.cars-1,.noseDoors=&car.leaves,.maxUnit=s.maxSet()?(moving?2:1):0});
     Model frame;
     pocket(frame);
     if(tsubasa(id)){
@@ -125,7 +137,7 @@ JoiningCar buildJoiningCar(Series id){
     }
     // Return the cavity to the same reference as the rest of this car.
     const double dz=tsubasa(id)?.381:0.;
-    car.body.mount(frame,rear?Frame{{-s.length(),0,dz},{-1,0,0},{0,-1,0}}:Frame{{0,0,dz}});
+    car.body.mount(frame,!moving?Frame{{-s.length(),0,dz},{-1,0,0},{0,-1,0}}:Frame{{0,0,dz}});
     car.head=head();
     car.wheel=mechanism(s,role).front().mesh();
     return car;
@@ -138,14 +150,14 @@ double joiningGap(double t){
            +.384*(1.-travel(t,6.95,joiningSeconds));
 }
 
-JoiningPose joiningPose(Series id,double t){
+JoiningPose joiningPose(JoiningEnd end,double t){
+    auto [id,moving]=end;
     if(!canJoin(id)||!std::isfinite(t))return {};
-    const bool moving=approaching(id);
     auto s=ridePreset(id);
     const auto role=moving?Car::Lead:Car::Tail;
     const double gap=joiningGap(t),face=recess(id),delay=moving?1.12:0.;
     const double open=travel(t,delay,delay+1.731);
-    const double slide=(tsubasa(id)?1.531:.754)*(1.-travel(t,delay+1.471,delay+2.213));
+    const double slide=(tsubasa(id)?1.531:id==Series::MaxE4?1.134:.754)*(1.-travel(t,delay+1.471,delay+2.213));
     JoiningPose pose;
     pose.tip=moving?Frame{{face-gap,0,0}}:Frame{{-face,0,0},{-1,0,0},{0,-1,0}};
     pose.body.origin={moving?face-gap:-face+s.length(),0,0};

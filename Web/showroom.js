@@ -74,7 +74,8 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
     let notice = 0,
       selectedSign = 0;
     const fukushima = ['200', '400L'].includes(model.code);
-    const joining = fukushima || ['E5', 'H5', 'E6'].includes(model.code);
+    const doubleMax = model.code === 'E4';
+    const joining = fukushima || doubleMax || ['E5', 'H5', 'E6'].includes(model.code);
     let join;
     const hands = [];
     if (engine) {
@@ -750,9 +751,14 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         join = { duration, time: 0, direction: 1, paused: false, both: false };
         if (!reduce.matches) effect?.(releaseAir);
         const green = model.code === 'H5' ? 'H5' : 'E5';
-        frame.querySelector('.rr-caption h2').textContent = fukushima ? '200 + 400' : green + ' + E6';
-        frame.querySelector('.rr-caption span').textContent =
-          (fukushima ? 'Fukushima' : 'Morioka') + ' · Cars 10 + 11';
+        frame.querySelector('.rr-caption h2').textContent = doubleMax
+          ? 'E4 + E4'
+          : fukushima
+            ? '200 + 400'
+            : green + ' + E6';
+        frame.querySelector('.rr-caption span').textContent = doubleMax
+          ? 'Takasaki · Cars 8 + 9'
+          : (fukushima ? 'Fukushima' : 'Morioka') + ' · Cars 10 + 11';
         cursor.max = 1000;
         cursor.setAttribute('aria-label', 'Joining trains');
         joinButton();

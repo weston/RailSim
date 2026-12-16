@@ -9,13 +9,20 @@ struct JoiningCar {
     Model body,head,wheel;
     Doors leaves;
 };
+// The same series can supply both end cars. The train on the left
+// approaches the waiting tail with its own leading car.
+struct JoiningEnd {
+    Series id;
+    bool moving;
+};
 bool canJoin(Series);
-JoiningCar buildJoiningCar(Series);
+std::array<JoiningEnd,2> joiningPair(Series);
+JoiningCar buildJoiningCar(JoiningEnd);
 inline constexpr double joiningSeconds=8.6;
 double joiningGap(double seconds);
 struct JoiningPose {
     Frame tip,body,left,right,head;
     std::array<Frame,4> wheels;
 };
-JoiningPose joiningPose(Series,double seconds);
+JoiningPose joiningPose(JoiningEnd,double seconds);
 }

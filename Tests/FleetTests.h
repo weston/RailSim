@@ -2004,34 +2004,42 @@ static void checkPS208(){
 
 static void checkJoining(){
     assert(!canJoin(Series::N700S));
-    assert(!buildJoiningCar(Series::N700S).body.triangles());
-    for(auto id:{Series::E5,Series::H5,Series::E6,Series::Tsubasa400,Series::Bullet200}){
+    assert(!buildJoiningCar({Series::N700S,false}).body.triangles());
+    for(auto selected:{Series::E5,Series::H5,Series::Bullet200,Series::MaxE4})for(int j:{0,1}){
+        const auto pair=joiningPair(selected);
+        const auto end=pair[j],partner=pair[1-j];
+        const auto [id,moving]=end;
+        assert(moving==bool(j) && moving!=partner.moving);
+        if(selected==Series::MaxE4)assert(id==selected && partner.id==selected);
         assert(canJoin(id));
         auto s=ridePreset(id);
-        const auto car=buildJoiningCar(id);
+        const auto car=buildJoiningCar(end);
         checkMesh(car.body);
         checkMesh(car.head);
         checkMesh(car.wheel);
-        const bool red=id==Series::E6 || s.l3();
         const bool historical=s.l3() || s.k47();
-        const auto partner=historical?(red?Series::Bullet200:Series::Tsubasa400):(red?Series::H5:Series::E6);
-        const auto start=joiningPose(id,0.),finish=joiningPose(id,joiningSeconds);
+        const auto start=joiningPose(end,0.),finish=joiningPose(end,joiningSeconds);
         assert(start.left.origin.norm()==0 && start.right.origin.norm()==0);
         assert(std::abs(finish.tip.point(finish.head.origin).x)<1.e-8);
-        assert(std::abs(finish.body.origin.x-finish.tip.origin.x-(red?0.:s.length()))<1.e-8);
+        assert(std::abs(finish.body.origin.x-finish.tip.origin.x-(moving?0.:s.length()))<1.e-8);
         assert(car.head.meshes.contains(Bronze));
-        if(historical){
+        if(historical || s.maxSet()){
             // The open skins must leave a clear view of the projecting
             // knuckles and contact strips from either side.
             for(auto& [_,batch]:car.body.meshes)for(auto v:batch.vertices){
                 const V p=finish.body.point({v.x,v.y,v.z});
-                if(p.z>1.205 && p.z<1.861)assert((red?-p.x:p.x)>.385);
+                if(p.z>1.205 && p.z<1.861)assert((moving?-p.x:p.x)>.385);
             }
         }
         for(int i:{0,1}){
             auto& leaf=car.leaves[i];
             checkMesh(leaf);
             assert(leaf.meshes.contains(Body) && leaf.meshes.contains(historical?Iron:Paint));
+            if(s.maxSet()){
+                assert(leaf.meshes.contains(moving?Stripe:Safflower));
+                assert(car.body.meshes.contains(moving?Stripe:Safflower));
+                assert(!leaf.meshes.contains(moving?Safflower:Stripe));
+            }
             auto open=i?finish.right:finish.left;
             assert(open.origin.y*(2*i-1)>.5);
             // The centreline of each leaf clears the silver head
@@ -2049,13 +2057,13 @@ static void checkJoining(){
         double previous=100;
         for(int step=0;step<=172;step++){
             double t=step*.05;
-            auto p=joiningPose(id,t);
+            auto p=joiningPose(end,t);
             auto q=joiningPose(partner,t);
             double gap=(contact(p)-contact(q)).norm();
             assert(gap<=previous+1.e-8 && gap>=joiningGap(t)-1.e-8);
             previous=gap;
             assert(std::abs(p.body.origin.x-start.body.origin.x-
-                            (red?joiningGap(0)-joiningGap(t):0.))<1.e-8);
+                            (moving?joiningGap(0)-joiningGap(t):0.))<1.e-8);
             for(auto wheel:p.wheels){
                 assert(wheel.origin.x<0 && wheel.origin.x>-s.length() && wheel.origin.z==(s.k47()?.455:.43));
                 assert(std::abs(wheel.forward.norm()-1)<1.e-8);

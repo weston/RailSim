@@ -1641,6 +1641,29 @@ export async function showroomTest(browser, url, engine) {
       await place('Lower window', last);
       await action('stairs');
       await place('Upper window', last);
+      if (last === 8) {
+        await action('front');
+        await action('join');
+        await p.waitForFunction(
+          () =>
+            window.frameCheck.heads.length === 2 &&
+            window.frameCheck.heads.every((x) => Math.abs(x) < 0.0001),
+        );
+        assert.equal(await p.locator('.rr-caption h2').textContent(), 'E4 + E4');
+        assert.equal(await p.locator('.rr-caption span').textContent(), 'Takasaki · Cars 8 + 9');
+        await action('both');
+        await fits(320, 568);
+        await action('couple');
+        await p.waitForFunction(() => window.frameCheck.heads[1] < -7);
+        await slider.fill('450');
+        await p.waitForFunction(() => {
+          const [a, b] = window.frameCheck.heads;
+          return Math.abs(a) < 0.0001 && Math.abs(b + 2.1) < 0.0001;
+        });
+        await action('front');
+        await action('stairs');
+        await place('Green Car', premium);
+      } else assert.equal(await p.locator('[data-model=join]').count(), 0);
       await action('close');
       await closed();
       await p.setViewportSize({ width: 390, height: 844 });

@@ -72,7 +72,7 @@ void endWall(Model& m,Plan p,int level,double d,int dir){
     m.box(CabSlate,sign,{.032,.727,.206});
     m.box(Seal,sign+V{.016*dir,0,0},{.022,.695,.181});
     V out{double(dir),0,0},right{0,double(dir),0};
-    numberPlate(m,sign+out*.033,out,right,std::to_string(p.car+1),.116,Light,Seal,false);
+    numberPlate(m,sign+out*.033,out,right,std::to_string(p.number()),.116,Light,Seal,false);
     numberPlate(m,sign+out*.035+right*.211,out,right,level?"2F":"1F",.097,Yellow,Seal,false);
     // A small mountain landscape in a brushed frame, beside the stair door.
     const V frame{x+.058*dir,k*-1.109,low+1.051};

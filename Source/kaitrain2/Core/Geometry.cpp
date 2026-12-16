@@ -611,6 +611,8 @@ PBR material(Surface id,const Spec& spec) {
         if(id==Console)result.rgb=0x67666a;
     }
     if(spec.maxSet()){
+        // P12 still wore the original gold band when P20 turned pink.
+        if(id==Safflower)result.rgb=0xffc534;
         if(id==Paint && spec.e1() && spec.paint==Finish::Blue)result.rgb=0xa6bdc7;
         if(id==RiverWeave)result.rgb=spec.e1()?0x222f58:0x41614f;
         if(id==CharcoalWeave)result.rgb=spec.e1()?0x646e84:0x304b99;

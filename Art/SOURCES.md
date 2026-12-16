@@ -413,6 +413,12 @@ The [E1 formation table](https://ja.wikipedia.org/wiki/新幹線E1系電車) and
 
 The game assigns 1,235 places on M1 and 817 on P20. There are no extra tickets for fold-down seats in the vestibules. The end rows, lift and accessible spaces are rearranged to fit the working doors and the short camera paths. The nose profiles, shade of each fabric, assumed power delivery and details of the counters are approximations. Geometry, text and materials come from the game code. All reference photos stay out of the build.
 
+### E4 joining at Takasaki
+
+[Figure 7 of Hitachi Review, March 1999](https://www.hitachihyoron.com/jp/pdf/1999/03/1999_03_02.pdf#page=4) shows the distance between the two open noses. [E4 cover demonstration](https://www.youtube.com/watch?v=QRykXHcNlcM) and [the Joetsu Line operations at Takasaki and Echigo-Yuzawa](https://blog.bluehana.com/article/482855981) guided the short display. The covers, seals, drawbars, contacts and travel curves are original approximations.
+
+The two colours convey the transition between liveries. [P20](https://4gousya.net/tec/3204.php?f=P20) received its pink band in October 2015 and [P12](https://4gousya.net/tec/3204.php?f=P12) in April 2016. Pairing these particular sets is illustrative.
+
 ## E2 and E4
 
 The 10-car E2 uses the J70 number, pink band, upper lamp recess and divided windscreen from [this view of J70](https://commons.wikimedia.org/wiki/File:Series-E2-1000-J70.jpg). [JR East](https://www.jreast.co.jp/train/shinkan/e2.html) describes the 10-car sets and their 275 km/h service speed. The [J70 formation history](https://2nd-train.net/formations/data/id/7467/) includes its use on Yamabiko.

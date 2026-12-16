@@ -897,6 +897,7 @@ constexpr int segments=96;
 constexpr int hatchRing=10;
 double hatchStation(Series id,double angle){
     double side=std::abs(std::sin(angle));
+    if(id==Series::MaxE4)return .091-.038*side*side;
     return id==Series::E5?.089-.026*side*side:.107-.014*side;
 }
 struct Ring {
@@ -1091,6 +1092,12 @@ void joints(Model& m,const Skin& s,const Cab& cab,Doors* hatch){
             });
             bead(leaf,Iron,38,.009,[&](double u){return seam(.089*u*u,sign>0?0.:pi,.013);});
             bead(m,Alloy,64,.009,[&](double u){return seam(.137,sign*pi*u,.009);});
+        }else if(s.id==Series::MaxE4){
+            bead(m,Rubber,82,.016,[&](double u){return seam(hatchStation(s.id,pi*u),sign*pi*u,.011);});
+            // The cover divides vertically through the band. Continue
+            // both halves of its centre seal over the short flat tip.
+            bead(leaf,Iron,54,.009,[&](double u){return seam(.091*u*u,sign>0?0.:pi,.012);});
+            if(sign>0)leaf.box(Seal,{.008,0,1.18},{.014,.008,.111});
         }else if(s.id==Series::E6 || s.id==Series::Tsubasa400){
             bead(m,Rubber,70,.022,[&](double u){return seam(hatchStation(s.id,pi*u),sign*pi*u,.015);});
             // Both leaves of the cover open at the centreline.
@@ -1104,7 +1111,7 @@ void joints(Model& m,const Skin& s,const Cab& cab,Doors* hatch){
                 double a=u*pi;
                 double t=s.id==Series::Jet500?.135:
                     s.id==Series::E7?.097-.025*std::pow(std::sin(a),2):
-                    (s.id==Series::MaxE4 || s.id==Series::E2)?.091-.038*std::pow(std::sin(a),2):
+                    s.id==Series::E2?.091-.038*std::pow(std::sin(a),2):
                     s.id==Series::E926?.096-.055*std::pow(std::sin(a),2):
                     s.id==Series::E3?.13-.066*std::pow(std::sin(a),2):
                     s.id==Series::E8?.122-.039*std::pow(std::sin(a),2):.081;
@@ -1211,12 +1218,12 @@ void windowTrim(Model& m,const Skin& s,const Cab& cab){
 
 // These sets carry the formation number in the top corner of the
 // glass. Follow the sloping panel so the arm passes over the lettering.
-void billFittings(Model& m,const Skin& skin,const Cab& cab){
+void billFittings(Model& m,const Skin& skin,const Cab& cab,bool p12){
     const double t=cab.last*.01-.029,angle=-.174;
     const V normal=skin.normal(t,angle),up=normal.cross({0,1,0}).unit();
     const auto code=skin.spec.series==Series::RailStar?"E1":skin.spec.series==Series::Kamome?"Y1":skin.id==Series::N700S?"J1":
                     skin.spec.series==Series::Nozomi500?"W9":skin.id==Series::Jet500?"V9":
-                    skin.id==Series::Doctor?"T4":skin.id==Series::E926?"S51":skin.id==Series::MaxE4?"P20":skin.id==Series::MaxE1?"M1":skin.id==Series::E2?"J70":
+                    skin.id==Series::Doctor?"T4":skin.id==Series::E926?"S51":skin.id==Series::MaxE4?(p12?"P12":"P20"):skin.id==Series::MaxE1?"M1":skin.id==Series::E2?"J70":
                     skin.spec.series==Series::H5?"H1":skin.id==Series::E5?"U38":skin.id==Series::E3?"L63":skin.id==Series::E8?"G7":"C37";
     Model tag;
     tag.box(Seal,{0,0,0},{.007,.298,.14});
@@ -1761,7 +1768,7 @@ void pilot(Model& m,const Skin& skin){
 
 }
 
-void shinkansen(Model& m,const Spec& spec,bool rear,Doors* noseDoors){
+void shinkansen(Model& m,const Spec& spec,bool rear,Doors* noseDoors,bool p12){
     if(spec.classic())return roundNose(m,spec,rear,noseDoors);
     if(spec.series==Series::Bullet100)return grandHikari(m,spec,rear);
     const Skin skin(spec);
@@ -1772,7 +1779,7 @@ void shinkansen(Model& m,const Spec& spec,bool rear,Doors* noseDoors){
     windowTrim(m,skin,cab);
     if(skin.id==Series::Jet500 || skin.id==Series::N700S || skin.id==Series::Bullet700 || spec.series==Series::Doctor || spec.series==Series::MaxE4 ||
        spec.maxSet() || spec.series==Series::E2 || spec.series==Series::E3 || spec.series==Series::E926 || spec.series==Series::E8 || spec.bodySeries()==Series::E5)
-        billFittings(m,skin,cab);
+        billFittings(m,skin,cab,p12);
     if(spec.series==Series::Bullet300)nozomiFront(m,skin,rear);
     else lighting(m,skin,rear);
     if(spec.series==Series::Bullet800)tsubameCover(m,skin,rear);
