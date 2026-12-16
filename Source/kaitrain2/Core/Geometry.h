@@ -142,6 +142,11 @@ inline double localEntry(const Spec& s,Car role,int i,int car=1){
 }
 // Door centres in the finished car, after turning the last cab around.
 inline double entryCenter(const Spec& s,Car role,int i,int car=1){
+    if(s.maxSet()){
+        const maxi::Plan p{s.e1(),role==Car::Lead?0:role==Car::Tail?s.cars-1:car};
+        const double d=i?p.b()-1.15:p.a()+1.15;
+        return role==Car::Tail?d-s.length():-d;
+    }
     if(s.imperial() && car)return car==5?-18.831:car==3?-.91:-.669;
     if(s.vintageCoaches())return role==Car::Lead?s.door():i || s.parcels(car)?-18.831:-.669;
     if(s.umekoji()){

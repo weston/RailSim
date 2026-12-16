@@ -371,6 +371,69 @@ inline constexpr double lowerDeck=.911,upperDeck=2.546;
 // The Max driving cars have a short double-deck section between the
 // cab vestibule and the end gangway. Its front door stays at nose+1.6.
 inline double deckStart(double nose){return nose>0.?nose+.45:0.;}
+// The two Max generations share a deck plan but differ in room lengths,
+// the number of cars with six seats across and which end has a flat room.
+namespace maxi {
+struct Plan {
+    bool first;
+    int car;
+    constexpr bool end()const{return car==0 || car==(first?11:7);}
+    constexpr bool green()const{return first?car>=8 && car<=10:car>=6;}
+    constexpr bool six()const{return car<(first?4:3);}
+    constexpr bool accessible()const{return first?car==7 || car==8:car==5 || car==7;}
+    constexpr bool kiosk()const{return car==(first?7:4);}
+    constexpr int lower()const{return end()?(first?40:car?25:35):first && (car==7 || car==8)?45:55;}
+    constexpr int upper()const{
+        if(green())return first?(car==8?30:36):car==7?18:36;
+        if(six())return (car?66:48)-(first?(car?0:2):car?2:8);
+        return first && car==7?46:lower();
+    }
+    constexpr int flat()const{
+        return first?(car==3 || car==4?14:0):car==1 || car==3?14:car==5?12:0;
+    }
+    constexpr int places()const{return lower()+upper()+flat();}
+    constexpr bool fore()const{return first?car==4:car!=3;}
+    constexpr double extension()const{return kiosk()?3.961:flat()?3.361:0.;}
+    constexpr double frontRoom()const{return fore()?extension():0.;}
+    constexpr double rearRoom()const{return extension()-frontRoom();}
+    // The longer E4 nose leaves just over 7 m between the landings.
+    constexpr double flight()const{return !first && end()?3.177:deckEnd;}
+    constexpr double length()const{return end()?(first?25.775:25.425):24.45;}
+    double a()const{return end()?deckStart(first?9.4:11.5):frontRoom();}
+    double b()const{return length()-rearRoom();}
+    constexpr int rows(int floor)const{
+        return floor==2?(flat()?3:0):floor==0?lower()/5:
+               green()?(first || car==6?9:5):first && car==7?10:lower()/5;
+    }
+    constexpr int count(int floor,int row)const{
+        if(floor==2)return flat()==12 || row==(fore()?0:2)?4:5;
+        if(floor==0)return 5;
+        if(green())return (car==8 && row>=6) || (!first && car==7 && row==0)?2:4;
+        if(six())return (first && car) || (row && row+1<rows(1))?6:5;
+        if(first && car==7 && row<2)return 3;
+        return 5;
+    }
+    constexpr int style(int floor)const{
+        return floor==1?(green()?0:six()?1:2):floor==0 && six()?3:4;
+    }
+    double pitch(int floor)const{
+        return floor==1 && green()?1.16:.98;
+    }
+    double middle(int floor)const{
+        if(floor==2)return fore()?frontRoom()*.5:length()-rearRoom()*.5;
+        return (a()+b())*.5;
+    }
+    double row(int floor,int index)const{
+        return middle(floor)+(index-(rows(floor)-1)*.5)*pitch(floor);
+    }
+};
+constexpr int capacity(bool first){
+    int sum=0;
+    for(int car=0;car<(first?12:8);car++)sum+=Plan{first,car}.places();
+    return sum;
+}
+static_assert(capacity(true)==1235 && capacity(false)==817);
+}
 inline int splitRows(const Spec& s,double nose=0.){
     const int rows=int((s.length()-4.6)/(s.series==Series::Sunrise?1.74:1.35));
     if(!nose)return rows;
@@ -383,12 +446,13 @@ inline double deckBay(const Spec& s,int row,double nose=0.){
     return -deckStart(nose)-deckEnd-(row+.5)*deckPitch(s,nose);
 }
 struct Model;
-void deckFloors(Model&,const Spec&,double height,double nose);
+void deckFloors(Model&,const Spec&,double height,double nose,int car=1);
 void entryTrim(Model&,const Spec&,double a,double b,int side);
 inline int bulletSeats(const Spec& s){
     // East i is a work train. The game lets guests ride in the green
     // desk chairs and the crew lounge on all six cars.
     if(s.eastI())return 6+8+12+4+12+4;
+    if(s.maxSet())return maxi::capacity(s.e1());
     if(rowByCar(s)){
         int total=0;
         for(int i=0;i<s.cars;i++)

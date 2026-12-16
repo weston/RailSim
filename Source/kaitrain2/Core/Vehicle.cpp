@@ -15,6 +15,7 @@
 #include "Ginga.h"
 #include "Hito.h"
 #include "Swallow.h"
+#include "Max.h"
 #include "Umekoji.h"
 #include "Saloon.h"
 #include "Express.h"
@@ -1309,9 +1310,9 @@ void cabHatch(Model& m,const Spec& s,int k){
         m.triangle(Seal,{x,y+k*.01,2.677},corner(j,0,.01),corner(j+1,0,.01));
     }
     m.box(Seal,{x+.247,y+.007*k,2.074},{.079,.017,.147});
-    if(s.series==Series::E7 || s.bodySeries()==Series::E5 || s.bodySeries()==Series::N700S || s.comfortSeries())
+    if(s.maxSet() || s.series==Series::E7 || s.bodySeries()==Series::E5 || s.bodySeries()==Series::N700S || s.comfortSeries())
         numberPlate(m,{x,y+k*.019,2.473},{0,double(k),0},{-double(k),0,0},
-                    s.k47()?"K47":s.j21()?"J21":s.railStar()?"E1":s.c37()?"C37":s.series==Series::E7?"F1":s.series==Series::N700S?"J1":
+                    s.maxSet()?(s.e1()?"M1":"P20"):s.k47()?"K47":s.j21()?"J21":s.railStar()?"E1":s.c37()?"C37":s.series==Series::E7?"F1":s.series==Series::N700S?"J1":
                     s.series==Series::Kamome?"Y1":s.series==Series::H5?"H1":"U38",
                     .063,Linen,Seal,false);
     m.box(Silver,{x+.256,y+.018*k,2.074},{.034,.021,.119});
@@ -1773,7 +1774,8 @@ Model buildCar(Spec spec,Car role,CarBuild options){
         if(observation)observationEnd(m,spec);
         bodyProfile(m,spec,observation?0.:L,h,split,length);
         if(split){
-            deckFloors(m,spec,h,L);
+            deckFloors(m,spec,h,L,car);
+            if(spec.maxSet())maxi::saloon(m,{spec.e1(),car},seats,!separateChairs || !seats,separateInterior);
         }else m.box(Carpet,{x,0,1.219},{span,3.25,.102});
         const bool divider=driving && !spec.conventional() && !split;
         const double cabin=divider?cabLining(spec,role==Car::Tail)+.039:0.;
@@ -1829,7 +1831,9 @@ Model buildCar(Spec spec,Car role,CarBuild options){
                     role==Car::Tail && spec.series==Series::Doctor?Opening::Observer:Opening::Passenger;
                 sidePanel(m,spec,a,b,k,entry?Opening::Entry:glazed?windows:Opening::Filler);
             };
-            if(split){
+            if(spec.maxSet()){
+                maxi::wall(m,spec,{spec.e1(),car},k,doors);
+            }else if(split){
                 if(grandHikariSet(spec)){
                     hikariWall(m,spec,k,h,carIndex);
                     if(k==1)hikariInterior(m,spec,carIndex,seats);

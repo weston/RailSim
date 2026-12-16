@@ -46,6 +46,7 @@ static void checkMesh(const Model& m){
 #include "YamaguchiTests.h"
 #include "KushiroTests.h"
 #include "GingaTests.h"
+#include "MaxTests.h"
 #include "SwallowTests.h"
 #include "UmekojiTests.h"
 #include "HitoTests.h"
@@ -1161,6 +1162,7 @@ int main(){
     checkYamaguchi();
     checkKushiro();
     checkGinga();
+    checkMax();
     checkHito();
     checkSwallow();
     checkUmekoji();

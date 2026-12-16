@@ -4,6 +4,7 @@ import { mizuCloth } from './mizukaze-fabric.js';
 import { osakaWeave } from './osaka400.js';
 import { brickSeats, retroVelvet } from './ginza.js';
 import { chuoCloth } from './kokuden.js';
+import { maxCloth } from './max.js';
 import { Sculpt } from './sculpt.js';
 import { swivels } from './tsubame.js';
 
@@ -392,6 +393,8 @@ const patterns = {
       diffuseColor.rgb*=(.948+.133*yarn*fade+pile*fade)*(1.-.163*seam-.37*dip*(1.-smoothstep(-.07,.171,vTuft.x)));
     `;
   },
+  E1: (name) => maxCloth(name, false),
+  E4: (name) => maxCloth(name, true),
   300: firstNozomi,
   RailStar: railStarCloth,
   700: nozomiCloth,
@@ -690,7 +693,16 @@ export function weave(s, series) {
 // At a distance only the top half of each chair is visible through
 // the window. Keep the seat's colours, shape and exact transform,
 // but draw an entire car's seats as a single instanced mesh.
+const maxFabrics = [
+  ['RiverWeave', 'Console', 'GoldWeave'],
+  ['CharcoalWeave', 'CharcoalWeave', 'IvoryWeave'],
+  ['IndigoWeave', 'CabMist', 'IvoryWeave'],
+  ['CocoaWeave', 'CabMist', 'IvoryWeave'],
+  ['PlumWeave', 'CabMist', 'IvoryWeave'],
+];
 const fabrics = {
+  E1: maxFabrics,
+  E4: maxFabrics,
   AE: [['IndigoWeave', 'Silver', 'RiverWeave']],
   '001': [['GoldWeave', 'GoldWeave', 'GoldWeave']],
   E261: [
@@ -837,7 +849,9 @@ function distantChair(series, variant, finishes) {
     -0.13,
   );
   if (green) s.box([0.246, 0, -0.28], [0.104, 0.463, 0.29], base);
-  return s.finish();
+  const geometry = s.finish();
+  if (series === 'E1' || series === 'E4') geometry.scale(1, variant === 1 ? 0.756 : green ? 1 : 0.842, 0.872);
+  return geometry;
 }
 
 // On the VSE the first four rows can face the aisle in pairs. The
@@ -903,6 +917,14 @@ export function chairRows(series, surfaces, build, dispose, light) {
   }
   return {
     fit(car, body, index) {
+      if (car.maxFloors) {
+        for (const floor of car.maxFloors) {
+          const { start, count } = floor;
+          const anchors = car.seats.subarray(start * 4, (start + count) * 4);
+          this.fit({ ...floor, seats: anchors, width: car.width }, body, index);
+        }
+        return;
+      }
       const parts = car.chair ?? car.swivel;
       if (!parts) return;
       if (!mat) {

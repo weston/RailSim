@@ -10,6 +10,7 @@
 #include "Gunma.h"
 #include "Yamaguchi.h"
 #include "Swallow.h"
+#include "Max.h"
 #include "Umekoji.h"
 #include "Kushiro.h"
 #include "Hayabusa.h"
@@ -428,7 +429,7 @@ struct Assembly {
         const auto role=roleOf(s,car);
         if(s.degoichi() && (car==3 || car==5))return cabins[2];
         if(s.swallow())return cabins[swallow::Plan{car}.source()];
-        if(s.heritage() || s.seto() || s.fittedExpress() || s.eastI() || s.nanatsu() || s.sixDoor(car))return cabins[car];
+        if(s.maxSet() || s.heritage() || s.seto() || s.fittedExpress() || s.eastI() || s.nanatsu() || s.sixDoor(car))return cabins[car];
         if(s.osaka400() && car==3)return cabins[car];
         if(s.series12())return cabins[takasakiShell(s,car)];
         if(suburbanGreen(s,car) || chuoToilet(s,car) || loopCarFour(s,car))return cabins[car];
@@ -569,7 +570,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
     const auto swivel=chuo(s) && count>3?mesh(rapidSeat(),true):val::undefined();
     struct Shell {val plain=val::undefined(),powered=val::undefined();};
     Shell boxes,benches;
-    std::map<int,val> specials;
+    std::map<int,val> specials,maxSeats;
     std::map<jacobs::Stand,val> trucksByType;
     train.steer=s.articulated() && !factory;
     std::map<std::tuple<Part,double,WheelCentre>,val> wheelsets;
@@ -612,7 +613,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             cars.set(i,cars[parcel::copyOf(i)]);
             continue;
         }
-        const bool unique=(s.kintaro() && i==1) || s.railCargo() || (s.osaka400() && i==3) || s.jnrLocal() || folding || s.heritage() || s.eastI() || s.fittedExpress() || s.seto() || s.nanatsu() ||
+        const bool unique=s.maxSet() || (s.kintaro() && i==1) || s.railCargo() || (s.osaka400() && i==3) || s.jnrLocal() || folding || s.heritage() || s.eastI() || s.fittedExpress() || s.seto() || s.nanatsu() ||
                           loopCarFour(s,i) || dedicated || offsetTrailer(s,i) || suburbanGreen(s,i) || chuoToilet(s,i);
         if(dedicated && specials.contains(cabinKey(s,i))){
             cars.set(i,specials.at(cabinKey(s,i)));
@@ -658,7 +659,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         }
         auto& seats=train.places(s,i);
         const bool suite=granClass(s,i) && !factory;
-        const bool fitted=folding || s.heritage() || s.fittedExpress() || s.nanatsu() || deckSeats || s.tsubame() || s.mini() || s.set500() || s.comfortSeries() || s.kamome() ||
+        const bool fitted=s.maxSet() || folding || s.heritage() || s.fittedExpress() || s.nanatsu() || deckSeats || s.tsubame() || s.mini() || s.set500() || s.comfortSeries() || s.kamome() ||
                           (s.hayabusa() && !granClass(s,i));
         const bool chairs=!shop && !s.eastI() && !s.seto() && !s.commuter() && !hasDecks(s,role,i) && !granClass(s,i) && !fitted;
         // Only lift the skirt for the front bogie in the inspection view.
@@ -674,11 +675,11 @@ val formation(const Spec& s,Assembly& train,Stage stage){
                                     .separateChairs=chairs||suite||fitted,
                                     .trucks=splitTrucks?&trucks:nullptr,.collector=!operate && (sharedCoach || collector),
                                     .oneWay=oneWay,.doors=&doors,.movingHandle=true,
-                                    .pantograph=sharedCoach || (shop && s.kintaro() && i<2) || ((firstHikari(s) || s.k47() || ls01(s) || s.seto() || s.fittedExpress() || s.eastI() || s.jnrLocal()) && collector)?&arm:nullptr,
+                                    .pantograph=sharedCoach || (shop && s.kintaro() && i<2) || ((s.maxSet() || firstHikari(s) || s.k47() || ls01(s) || s.seto() || s.fittedExpress() || s.eastI() || s.jnrLocal()) && collector)?&arm:nullptr,
                                     .carIndex=i,.separatePanels=true,.animateJunior=shop,
                                     .cylinderCover=shop && (s.steam() || s.aichi()) && !i?&cover:nullptr,
                                     .folds=folding || s.lse()?&leaves:nullptr,.sash=shop && folding?&sash:nullptr,
-                                    .separateInterior=shop && (s.heritage() || s.jnrLocal() || s.kansai() || s.gse() || s.spacia() || s.shiki() || s.mizukaze() || s.nanatsu()),
+                                    .separateInterior=shop && (s.maxSet() || s.heritage() || s.jnrLocal() || s.kansai() || s.gse() || s.spacia() || s.shiki() || s.mizukaze() || s.nanatsu()),
                                     .steerTrucks=train.steer,.separateFreight=s.railCargo() || s.hauledGoods()});
         if(train.steer)for(int j=0;j<int(gear.size())/2;j++){
             const auto type=jacobs::truck(s,i,j);
@@ -897,6 +898,24 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             item.set("trucks",mesh(trucks,true));
         }
         setSeats(item,seats);
+        if(s.maxSet()){
+            item.set("span",s.length(i));
+            item.set("offset",s.carOffset(i));
+            const maxi::Plan p{s.e1(),i};
+            auto levels=val::array();
+            int cursor=0;
+            for(int floor=0;floor<3;floor++){
+                int count=floor==0?p.lower():floor==1?p.upper():p.flat();
+                if(!count)continue;
+                int style=p.style(floor);
+                if(!maxSeats.contains(style))maxSeats.emplace(style,mesh(maxi::chair(p,style),true));
+                levels.set(floor,object({{"start",val(cursor)},{"count",val(count)},{"style",val(style)},
+                                         {"rows",val(p.rows(floor))},{"chair",maxSeats.at(style)}}));
+                cursor+=count;
+            }
+            item.set("maxFloors",levels);
+            if(shop && p.kiosk())item.set("kioskAt",p.fore()?p.frontRoom()*.5:p.length()-p.rearRoom()*.5);
+        }
         if(suite){
             auto pieces=val::array();
             int k=0;

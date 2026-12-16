@@ -405,6 +405,14 @@ The 12-car game formation uses [F1 vehicle numbers](https://raillab.jp/carset/10
 
 The GranClass cabin takes proportions from [JR East’s seat description](https://www.jreast.co.jp/en/granclass/seat.html), [a 45-degree recline](https://www.jreast.co.jp/press/2021/niigata/20211105_ni01.pdf#page=2), [a close view of the seats](https://commons.wikimedia.org/wiki/File:Series_E7_Gran-class-seat.jpg) and [the aisle](https://commons.wikimedia.org/wiki/File:Series_E714-5_Inside.jpg). The shell, leather cushions, quilting, lights and motion are original geometry and animation. The game does not distribute the reference photos.
 
+## Max double-deckers
+
+The [M1](https://krfj.net/hatenaki/jre/e1.html) and [P20](https://krfj.net/hatenaki/jre/e4.html) fleet tables give the individual vehicle numbers. Compare the painted shoulders and paired grilles in [these early E1 pictures](https://www.uraken.net/rail/alltrain/uratetsu-e1.html) with the shape of [preserved E153-104 at Omiya](https://www.kanorail.com/TEC/E1kei.htm). The mountain and sun inlays, type and weave patterns are original designs.
+
+The [E1 formation table](https://ja.wikipedia.org/wiki/新幹線E1系電車) and [E4 seating by car and floor](https://itreni.net/jnrkeishikipage/tec/jrtece4.html) inform the seat counts. [JR East's Max tour](https://www.jreast.co.jp/niigata/maxlastrun/daikaibou.html) shows the stacks of seats and the unusually small rooms at platform level. See also the [original E1 rooms](https://sonicrailgarden.sakura.ne.jp/seat_e1.html), [refurbished E1 rooms](https://sonicrailgarden.sakura.ne.jp/seat_e1renew.html), [E4 saloons and counter](https://sonicrailgarden.sakura.ne.jp/seat_e4.html) and [E4 technical overview](https://ja.wikipedia.org/wiki/新幹線E4系電車).
+
+The game assigns 1,235 places on M1 and 817 on P20. There are no extra tickets for fold-down seats in the vestibules. The end rows, lift and accessible spaces are rearranged to fit the working doors and the short camera paths. The nose profiles, shade of each fabric, assumed power delivery and details of the counters are approximations. Geometry, text and materials come from the game code. All reference photos stay out of the build.
+
 ## E2 and E4
 
 The 10-car E2 uses the J70 number, pink band, upper lamp recess and divided windscreen from [this view of J70](https://commons.wikimedia.org/wiki/File:Series-E2-1000-J70.jpg). [JR East](https://www.jreast.co.jp/train/shinkan/e2.html) describes the 10-car sets and their 275 km/h service speed. The [J70 formation history](https://2nd-train.net/formations/data/id/7467/) includes its use on Yamabiko.

@@ -610,6 +610,23 @@ PBR material(Surface id,const Spec& spec) {
         if(id==CabMist)result.rgb=0xb6b1a1;
         if(id==Console)result.rgb=0x67666a;
     }
+    if(spec.maxSet()){
+        if(id==Paint && spec.e1() && spec.paint==Finish::Blue)result.rgb=0xa6bdc7;
+        if(id==RiverWeave)result.rgb=spec.e1()?0x222f58:0x41614f;
+        if(id==CharcoalWeave)result.rgb=spec.e1()?0x646e84:0x304b99;
+        if(id==IndigoWeave)result.rgb=spec.e1()?0x305b86:0x2a418a;
+        if(id==CocoaWeave)result.rgb=spec.e1()?0x8d7867:0xac7967;
+        if(id==PlumWeave)result.rgb=spec.e1()?0x954361:0x905a52;
+        if(id==IvoryWeave)result.rgb=0xfcf6ea;
+        if(id==GoldWeave)result.rgb=0xefcb56;
+        if(id==Oak)result.rgb=spec.e1()?0x836044:0xae835c;
+        if(id==Carpet)result.rgb=spec.e1()?0x51484b:0x575959;
+        if(id==CabMist)result.rgb=0xc4bfb3;
+        if(id==Console)result.rgb=0x746865;
+        if(id==Plaster)result.rgb=0xece4d6;
+        if(id==CabBlue)result.rgb=0x263d84;
+        if(id==CabGreen)result.rgb=0x377353;
+    }
     if(spec.k47()){
         if(id==IndigoWeave)result.rgb=0x185744;
         if(id==CocoaWeave)result.rgb=0xc39962;

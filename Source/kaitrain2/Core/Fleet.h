@@ -175,6 +175,7 @@ struct Spec {
     // change the empty weight and load without adding traction motors.
     double tareTonnes()const{
         // Running mass of the engine and its coaches, before boarding.
+        if(maxSet())return e1()?692.5:428.;
         if(k47())return 60.5+4*58.+3*56.5+57.5+62.5;
         if(j21())return 637.;
         if(railStar())return 349.;
@@ -196,6 +197,7 @@ struct Spec {
         return railCargo()?4*38.5+12*21.:type().tonnes*cars+8.;
     }
     double installedKW()const{
+        if(maxSet())return e1()?9840.:6720.;
         if(j21())return 40*300.;
         if(c37())return 48*275.;
         // KiHa 142 carries two engines. KiHa 143 adds a third at the tail.
@@ -229,6 +231,9 @@ struct Spec {
     }
     bool locomotive()const{return steam() || freight() || series==Series::SevenStars;}
     bool maxSeries()const{return series==Series::MaxE4 || series==Series::MaxE1;}
+    bool e1()const{return series==Series::MaxE1;}
+    bool maxSet()const{return (e1() && cars==12 && noseCm==940) ||
+                               (series==Series::MaxE4 && cars==8 && noseCm==1150);}
     bool splitLevel()const{return maxSeries() || series==Series::Sunrise || series==Series::Bullet100;}
     bool fiveAcross()const{return bodySeries()==Series::N700S || series==Series::Bullet300 || bodySeries()==Series::Bullet700;}
     bool classic()const{return series==Series::Zero || series==Series::Bullet200;}
@@ -445,11 +450,12 @@ struct Spec {
         if(lse())return 4.06;
         if(vse())return 3.915;
         if(gse())return 4.057;
+        if(maxSet())return 4.485;
         if(series==Series::MaxE1)return 4.46;
         if(series==Series::MaxE4)return 4.37;
         return 3.81+cabRise();
     }
-    double halfWidth()const{return c37() || j21() || k47()?1.69:aichi()?1.459:kintaro()?1.404:momotaro()?1.4435:railCargo()?1.4:kihaPair()?1.45:ginzaSet()?1.275:t101() || yate25() || osaka400()?1.4:yate70()?1.4025:nanatsu()?1.468:mizukaze()?1.45:laview()?1.4:skyliner()?1.38:narita()?1.473:seto()?1.4675:type().halfWidth;}
+    double halfWidth()const{return c37() || j21() || k47() || maxSet()?1.69:aichi()?1.459:kintaro()?1.404:momotaro()?1.4435:railCargo()?1.4:kihaPair()?1.45:ginzaSet()?1.275:t101() || yate25() || osaka400()?1.4:yate70()?1.4025:nanatsu()?1.468:mizukaze()?1.45:laview()?1.4:skyliner()?1.38:narita()?1.473:seto()?1.4675:type().halfWidth;}
     // A body stops at the gangway. The LSE uses a 400 mm joint.
     double gap()const{return heritage()?.5:hauledGoods() || railCargo()?.8:osaka400()?.7:lse()?.4:hinotori() || narita() || skyliner() || laview() || spacia() || saphir() || shiki() || mizukaze() || nanatsu() || jnrLocal() || ginzaSet() || kihaPair()?.5:.55;}
     double length(int car=0)const{
@@ -494,7 +500,8 @@ struct Spec {
         if(osakaLoop() && (car==0 || car==cars-1))return 19.57;
         if(l3())return !car || car==6?22.8:19.95;
         if(k47())return !car || car==9?24.875:24.45;
-        if(j21())return car==0 || car==cars-1?25.775:24.45;
+        if(maxSet() && !e1())return !car || car==7?25.425:24.45;
+        if(j21() || maxSet())return car==0 || car==cars-1?25.775:24.45;
         if(comfortSeries() || kamome())return car==0 || car==cars-1?27.075:24.45;
         if(hayabusa())return car==0 || car==cars-1?26.225:24.45;
         if(set500())return car==0 || car==cars-1?26.65:24.45;
@@ -520,6 +527,7 @@ struct Spec {
         return length()+gap()+(car-1)*(length(1)+gap());
     }
     double bogieInset()const{
+        if(maxSet())return length()-20.975;
         if(aichi())return 3.43;
         if(kintaro())return 2.875;
         if(momotaro())return 3.7;
@@ -549,6 +557,7 @@ struct Spec {
     // The airport express has more overhang under its visor than at
     // the gangway. Work in the finished car's direction at both ends.
     double truckInset(int car,bool back)const{
+        if(maxSet())return car==(back?cars-1:0)?bogieInset():3.475;
         if(umekoji() && car)return 2.4+(back && car==2?.25:0.);
         if((vintageCoaches() || imperial()) && car)return (sixAxleCoach(car)?3.25:2.75)+(back && car==cars-1?.25:0.);
         if(swallow() && car)return car==13?3.25+(back?.25:0.):2.75;
@@ -615,7 +624,8 @@ inline Spec ridePreset(Series id){
         case Series::RailStar:train.noseCm=920;train.cars=8;break;
         case Series::Bullet700:train.noseCm=920;train.cars=16;break;
         case Series::Nozomi500: case Series::Bullet100: case Series::Bullet300:train.cars=16;break;
-        case Series::Zero: case Series::E7: case Series::MaxE1:train.cars=12;break;
+        case Series::MaxE1:train.noseCm=940;train.cars=12;break;
+        case Series::Zero: case Series::E7:train.cars=12;break;
         // Twelve metres from the coupler to the cab door. The roof
         // continues to rise for three more metres over the vestibule.
         case Series::H5: case Series::E5:train.noseCm=1200;train.cars=10;break;

@@ -417,6 +417,21 @@ function atlas(code, destination, cars, origin, rowLabels) {
       '522-9',
     ],
     800: u001,
+    E1: [
+      'E153-101',
+      'E155-101',
+      'E156-101',
+      'E158-101',
+      'E159-1',
+      'E155-1',
+      'E156-1',
+      'E158-201',
+      'E148-1',
+      'E145-1',
+      'E146-1',
+      'E154-1',
+    ],
+    E4: ['E453-122', 'E455-122', 'E456-122', 'E458-22', 'E459-222', 'E455-22', 'E446-22', 'E444-22'],
     E2: j70,
     H5: [
       'H523-1',
@@ -877,6 +892,14 @@ export function carriageSigns(parent, coaches, code, destination, disposables, o
           // The 22 m trial nose leaves a single window behind the door.
           mark(x - inward * 1.124, 3.342, 0.834, 0.158, board);
           mark(x + inward * 2.184, z, 0.183, 0.183, tile(i));
+        } else if (
+          deck &&
+          ((code === 'E1' && coaches.length === 12) || (code === 'E4' && coaches.length === 8))
+        ) {
+          // The car number is on the body beside the landing. Leave the
+          // double intake above the cab doors of M1 clear of the board.
+          const vent = code === 'E1' && (!i || rear) && !j;
+          mark(x + inward * (vent ? 1.329 : 0.05), z, 1.073, 0.196, board);
         } else if (deck) {
           mark(x + inward * 0.113, z, 1.137, 0.213, board);
           mark(x - inward * 0.592, z, 0.183, 0.183, tile(i));

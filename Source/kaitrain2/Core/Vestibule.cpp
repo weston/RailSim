@@ -71,12 +71,12 @@ void entryTrim(Model& m,const Spec& spec,double a,double b,int k){
 namespace {
 // One local end module, looking along +X into the carriage. The raised
 // flight is to the right of the service lift, the lower flight to its left.
-void stairs(Model& m,bool upper,bool sleeper){
+void stairs(Model& m,bool upper,bool sleeper,double runEnd){
     const double k=upper?-1.:1.;
     const double finish=upper?upperDeck:lowerDeck;
     const int count=upper?7:3;
-    const double start=upper?deckLanding:deckEnd-.912;
-    const double run=(deckEnd-start)/count;
+    const double start=upper?deckLanding:runEnd-.912;
+    const double run=(runEnd-start)/count;
     const double rise=(finish-platform)/count;
     const double y=.936*k;
     const auto stripe=sleeper?Alloy:Yellow;
@@ -90,7 +90,7 @@ void stairs(Model& m,bool upper,bool sleeper){
         m.box(Seal,{edge+(upper?.034:-.034),y,top+.002},{.014,1.195,.005});
     }
     const double a=upper?deckLanding+.021:start-.104;
-    V delta{deckEnd-a,0,finish-platform};
+    V delta{runEnd-a,0,finish-platform};
     auto hand=sleeper?Silver:Yellow;
     for(double side:{.413,1.44}){
         V p{a,k*side,platform+.835},q=p+delta;
@@ -104,10 +104,10 @@ void stairs(Model& m,bool upper,bool sleeper){
     }
 }
 
-void landing(Model& m,const Spec& s,double height){
+void landing(Model& m,const Spec& s,double height,double runEnd,bool green){
     bool sleeper=s.series==Series::Sunrise;
     Surface wall=sleeper?Timber:Linen;
-    Surface lift=sleeper?Oak:s.series==Series::MaxE4?CabBlue:CabTurquoise;
+    Surface lift=sleeper?Oak:green?CabGreen:s.series==Series::MaxE4?CabBlue:CabTurquoise;
     // Flat, flush threshold across the entire opening. The space directly
     // over the near bogie is closed off under the first stair.
     // Recess the end of the floor and liner into the bulkhead.
@@ -117,7 +117,7 @@ void landing(Model& m,const Spec& s,double height){
     m.box(wall,{c,0,3.612},{run,3.15,.091});
     m.box(Light,{1.122,0,3.557},{.128,2.769,.024});
     // Service lift cabinet, edge guards and split inspection hatch.
-    double mid=(deckLanding+deckEnd)/2,span=deckEnd-deckLanding;
+    double mid=(deckLanding+runEnd)/2,span=runEnd-deckLanding;
     m.box(wall,{mid,0,2.401},{span,.691,3.155});
     m.box(Iron,{deckLanding-.014,0,2.375},{.036,.727,2.21});
     m.box(lift,{deckLanding-.038,0,2.827},{.025,.679,1.255});
@@ -135,15 +135,17 @@ void landing(Model& m,const Spec& s,double height){
         for(double dz:{-.037,.037})m.tube(dz<0?Silver:Display,
               {deckLanding-.085,k*.135,2.467+dz},{deckLanding-.071,k*.135,2.467+dz},.02,8);
     }
-    m.box(wall,{(deckEnd+deckLanding)*.5,0,height-.465},{span,3.126,.1});
-    stairs(m,true,sleeper);
-    stairs(m,false,sleeper);
+    m.box(wall,{(runEnd+deckLanding)*.5,0,height-.465},{span,3.126,.1});
+    stairs(m,true,sleeper,runEnd);
+    stairs(m,false,sleeper,runEnd);
 }
 }
 
-void deckFloors(Model& m,const Spec& s,double height,double nose){
-    const double length=s.length(),start=deckStart(nose),span=length-start-2*deckEnd;
-    const double centre=-(length+start)*.5;
+void deckFloors(Model& m,const Spec& s,double height,double nose,int car){
+    const maxi::Plan p{s.e1(),car};
+    const double length=s.maxSet()?p.b():s.length(),start=s.maxSet()?p.a():deckStart(nose);
+    const double flight=s.maxSet()?p.flight():deckEnd;
+    const double span=length-start-2*flight,centre=-(length+start)*.5;
     for(double z:{lowerDeck,upperDeck}){
         m.box(Carpet,{centre,0,z-.042},{span,3.237,.084});
         if(z==upperDeck){
@@ -164,7 +166,7 @@ void deckFloors(Model& m,const Spec& s,double height,double nose){
         m.box(Iron,{-start-.059,-.298,2.328},{.024,.036,.237});
     }
     Model end;
-    landing(end,s,height);
+    landing(end,s,height,flight,s.maxSet() && p.green());
     m.mount(end,{{-start,0,0},{-1,0,0},{0,-1,0}});
     m.mount(end,{{-length,0,0}});
 }

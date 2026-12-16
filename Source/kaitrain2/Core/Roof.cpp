@@ -31,6 +31,7 @@ bool collectorOn(const Spec& s,int i){
     // enough for the entire rig. Other trains use the intermediate roofs.
     if(s.cars==2)return i==0;
     // Type 22 at the Tokyo end carried its own PS200 diamond.
+    if(s.maxSet())return s.e1()?i==5 || i==9:i==3 || i==5;
     if(s.k47())return i%2==1 && i!=5;
     if(firstHikari(s) || s.skyliner())return i%2==1;
     if(s.shiki())return i==1 || i==2 || i==7 || i==8;
@@ -696,6 +697,35 @@ void roofEquipment(Model& m,const Spec& s,Car role,double h,bool collector,Model
     const bool active=overhead(s) && collector &&
                       (coach || (role==Car::Lead && s.cars==2) || (role==Car::Tail && (firstHikari(s) || s.k47() || ls01(s))));
     const double edge=coach?.287:s.nose()+.357;
+    if(s.maxSet()){
+        // PS201 family. Keep the roof below the wire and expose the
+        // mechanism instead of enclosing it in a full noise hood.
+        double at=car==3 || car==9?length-3.392:3.392;
+        const bool socket=coach && collectorOn(s,car);
+        if(socket){
+            auto& arm=separate?*separate:m;
+            m.box(CabSlate,{-at,0,h-.017},{4.599,1.934,.089});
+            m.box(Iron,{-at,0,h+.026},{4.268,1.537,.016});
+            if(active)diamondArm(arm,{-at,0,h+.036},false);
+        }
+        for(int end:{0,1}){
+            const double d=end?length-2.884:edge+1.542;
+            if(socket && std::abs(d-at)<3.48)continue;
+            V c{-d,0,h+.023};
+            m.box(Body,c,{2.876,1.519,.126});
+            for(int side:{-1,1}){
+                V p=c+V{0,side*.475,.061};
+                m.box(Seal,p,{2.471,.382,.048});
+                for(int j=0;j<18;j++)
+                    m.box(CabMist,p+V{(j-8.5)*.139,0,.032},{.079,.394,.032});
+            }
+        }
+        if(coach)for(int k:{-1,1}){
+            m.tube(Iron,{-.261,k*.682,h-.013},{-length+.261,k*.682,h-.013},.029,9);
+            for(int i=0;i<10;i++)m.box(Body,{-1.341-2.349*i,k*.682,h-.019},{.138,.138,.031});
+        }
+        return;
+    }
     if(s.k47() || s.l3()){
         k47Roof(m,s,!coach,length,active?(separate?separate:&m):nullptr);
         return;

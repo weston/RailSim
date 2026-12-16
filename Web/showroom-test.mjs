@@ -1610,6 +1610,44 @@ export async function showroomTest(browser, url, engine) {
     await action('close');
     await closed();
     await p.setViewportSize({ width: 390, height: 844 });
+    await tap('look:E1');
+    const bothDecks = async (premium, last) => {
+      await ready();
+      const place = async (name, car) =>
+        assert.equal(await slider.getAttribute('aria-valuetext'), name + ' · Car ' + car);
+      await fits(320, 568);
+      await action('tour');
+      await place('Six across', 1);
+      await action('stairs');
+      await place('Downstairs', 1);
+      await action('room');
+      await place('Upper window', 1);
+      await action('stairs');
+      await place('Lower window', 1);
+      await action('stairs');
+      await place('Upper window', 1);
+      await fits(568, 320);
+      await action('front');
+      await action('stairs');
+      await place('Green Car', premium);
+      await action('stairs');
+      await place('Downstairs', premium);
+      await action('stairs');
+      await place('Green Car', premium);
+      await slider.evaluate((e) => {
+        e.value = 1000;
+        e.dispatchEvent(new Event('input'));
+      });
+      await place('Lower window', last);
+      await action('stairs');
+      await place('Upper window', last);
+      await action('close');
+      await closed();
+      await p.setViewportSize({ width: 390, height: 844 });
+    };
+    await bothDecks(9, 12);
+    await tap('look:E4');
+    await bothDecks(7, 8);
     await tap('look:C58');
     await ready();
     await fits(320, 568);

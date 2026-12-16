@@ -30,6 +30,7 @@ import { naritaTour, suitcaseService } from './narita.js';
 import { balconyView, mizukazeTour } from './mizukaze.js';
 import { stepOutside, workbench, yamaguchiTour } from './yamaguchi.js';
 import { kyotoTour, deckSeats, rainCurtains } from './umekoji.js';
+import { maxTour } from './max.js';
 import { imperialTour, teaService } from './imperial.js';
 import { swallowTour, diningService } from './swallow.js';
 import { hitoyoshiTour, stampDesk } from './hitoyoshi.js';
@@ -151,6 +152,7 @@ function interiorTour(cars, body, code, head) {
   if (cars.at(-1)?.ginga) return gingaTour(cars);
   if (cars.at(-1)?.marsh) return winterTour(cars);
   if (cars.at(-1)?.coach35) return yamaguchiTour(cars);
+  if (cars.at(-1)?.maxFloors) return maxTour(cars, code);
   if (cars.at(-1)?.imperial) return imperialTour(cars);
   if (cars.at(-1)?.salon) return swallowTour(cars);
   if (cars.at(-1)?.balcony) return mizukazeTour(cars);

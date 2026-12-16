@@ -78,6 +78,29 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 |---|---|
 | ![Open E1 Max entrance with a staircase and a green service cabinet](Captures/Fleet/E1-door.jpg) | ![D51 running gear in Wheels view](Captures/Fleet/D51-wheels.jpg) |
 
+### Find a window on both decks
+
+Choose **Train shop → E1 Max → 3D → Inside**. Count the seats across one row. Now tap **Downstairs** and count again. Upstairs, groups of three share the armrests at the ends. Downstairs a pair sits across the aisle from a group of three.
+
+| E1 · Six seats across in car 1 | E4 · Four seats across in car 7 |
+|---|---|
+| ![Blue-grey bench seats with white head covers on the upper deck](Captures/Fleet/E1-upper.jpg) | ![Green and yellow seats with wood armrests in the E4 Green Car](Captures/Fleet/E4-green.jpg) |
+
+Tap **Next room** until you reach **Upper window**. Use **Downstairs** to sit on the same side one floor below. Look at how much closer the other track is. Try the moon to see the river at night.
+
+| Upper window | Lower window |
+|---|---|
+| ![Over the rails to the Kitakami river, from an upstairs blue seat](Captures/Fleet/E4-upper-window.jpg) | ![Rails through the window, one deck lower in an orange seat](Captures/Fleet/E4-lower-window.jpg) |
+
+**Outside → Green Car** takes you to the wide seats in car 9 of the E1 or car 7 of the E4. Drag the slider to find the little rooms at platform height and the snack counter. There are 51 stops in the E1 and 36 in the E4.
+
+| [Max formations](../Art/SOURCES.md#max-double-deckers) | Cars | Length | Seats | Six across upstairs | Green Cars upstairs | Snack counter |
+|---|---:|---:|---:|---|---|---|
+| E1 · M1 | 12 | 302.1 m | 1,235 | 1–4 | 9–11 | 8 |
+| E4 · P20 | 8 | 201.4 m | 817 | 1–3 | 7–8 | 5 |
+
+Both can reach 240 km/h on a long enough ride. The E1 has a shorter nose, twin wipers and two grilles over the cab door. Find the set number in the corner of the windscreen.
+
 ### Inside a steam engine
 
 Open **Train shop → D51 → 3D → Pistons**. Drag the slider to **0°** and then **180°**. Watch the big piston change ends. Can you spot the smaller valve above it moving at a different time?
@@ -979,7 +1002,7 @@ These are original interpretations adapted to one fictional line. The names belo
 | 4 | [923 Doctor Yellow](../Art/Fleet/923.jpg) | Yellow inspection train with roof pods and fewer passenger windows | [923 photo](https://commons.wikimedia.org/wiki/File:Type923-T4.jpg) |
 | 5 | [0 Series Hikari](../Art/Fleet/0.jpg) | Domed coupling cover, six diamonds and two [café cars](#coffee-on-the-original-hikari) | [0 Series photos](https://kanorail.com/TEC/0kei.htm) |
 | 6 | [500 Series Kodama](../Art/Fleet/500.jpg) | V9 · Rounded silver taper, single-arm collectors, three seating layouts | [JR West](https://www.jr-odekake.net/railroad/train/500/) |
-| 7 | [E4 Max](../Art/Fleet/E4.jpg) | P20, raised lamp housings and two levels in every car | [E4 photo](https://commons.wikimedia.org/wiki/File:Series-E4-P20.jpg) |
+| 7 | [E4 Max](../Art/Fleet/E4.jpg) | P20, raised lamp housings and [a window seat on each deck](#find-a-window-on-both-decks) | [E4 photo](https://commons.wikimedia.org/wiki/File:Series-E4-P20.jpg) |
 | 8 | [E235 Yamanote](../Art/Fleet/E235.jpg) | Set 47, 11 cars, [converted trailer](#spot-the-odd-car-on-the-yamanote) and green handgrips | [JR East E235](https://www.jreast.co.jp/train/local/e235.html) |
 | 9 | [E233 Shonan](../Art/Fleet/E233.jpg) | [E-01, ten cars and two decks](#two-floors-on-the-starter-train) in rides and four cars in the company | [JR East E233](https://www.jreast.co.jp/train/local/e233.html) |
 | 10 | [E259 Narita](../Art/Fleet/E259.jpg) | Six-car Ne008 with red roof panels, a raised cab and [luggage racks](#pack-for-the-airport) | [E259 photo](https://commons.wikimedia.org/wiki/File:Series-E259_NE018.jpg) |
@@ -1000,7 +1023,7 @@ The six tabs now hold 67 trains, including the existing KiHa 40 in City & local.
 | 18 | [E3 Tsubasa](../Art/Fleet/E3.jpg) | L63, 6 m nose, white wings outlined in safflower red and gold and [working blinds](#inside-the-mini-shinkansen) | [Yamagata Tsubasa](../Art/SOURCES.md#yamagata-tsubasa) |
 | 19 | [E2 Yamabiko](../Art/Fleet/E2.jpg) | J70, four lamps above the cab and a pink belt | [E2 photo](https://commons.wikimedia.org/wiki/File:Series-E2-1000-J70.jpg) |
 | 48 | [300 Series Nozomi](../Art/Fleet/300.jpg) | J21 · Three crossed-arm collectors, 1,323 seats and [ice cream](#stop-for-ice-cream) in car 7 |
-| 49 | [E1 Max](../Art/Fleet/E1.jpg) | Original silver and turquoise finish, raised blue-grey cab and two levels in every car |
+| 49 | [E1 Max](../Art/Fleet/E1.jpg) | M1, silver and turquoise, paired intakes and [six seats across](#find-a-window-on-both-decks) |
 | 50 | [E956 ALFA-X](../Art/Fleet/E956.jpg) | Different noses at each end, silver sides and a turquoise flash under the windscreen |
 | 51 | [500 Series Nozomi](../Art/Fleet/500W.jpg) | W9 · 16 cars, wing-shaped collectors, three Green Cars and [folding tables](#two-generations-of-the-500-series) | [W9 references](../Art/SOURCES.md#500-series-nozomi) |
 | 52 | [H5 Hayabusa](../Art/Fleet/H5.jpg) | H1 · Lavender stripe, snowflake blinds, [three northern carpets](#find-the-snowflakes) and two working pantographs | [H1 references](../Art/SOURCES.md#h5-hayabusa) |

@@ -71,6 +71,9 @@ export function cabinWindows(scene, floor, trash, invalidate, { forward, islands
     floor.visible = !sphere.visible;
     if (!sphere.visible) return;
     sphere.position.copy(eye);
+    // Keep the river and opposite tracks anchored as the viewer moves
+    // up and down between two rows of windows in a Max car.
+    if (room?.level != null && pass === 'kitakami') sphere.position.y = 2.59;
     if (!along) sphere.position.y -= ocean ? 1.331 : islands ? 1.173 : night ? 3.49 : 1.528;
   };
 }

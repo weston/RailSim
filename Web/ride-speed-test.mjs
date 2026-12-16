@@ -471,6 +471,7 @@ export async function rideSpeeds(page, engine) {
       const hayabusa = ['E5', 'H5'].includes(m.code);
       const tsubame = m.code === '800';
       const mini = miniSet(m);
+      const maxSet = m.code === 'E1' || m.code === 'E4';
       const kodama = m.code === '500';
       const w9 = m.code === '500W';
       const supreme = ['N700S', '700', '300', '200', 'RailStar'].includes(m.code);
@@ -534,6 +535,7 @@ export async function rideSpeeds(page, engine) {
           !kintaro &&
           !momotaro &&
           m.code !== 'DD51' &&
+          !maxSet &&
           m.code !== '8620' &&
           m.code !== '9600' &&
           m.code !== 'D51' &&
@@ -618,6 +620,7 @@ export async function rideSpeeds(page, engine) {
         !gse &&
         !articulated &&
         m.code !== 'Gunma' &&
+        !maxSet &&
         m.code !== '8620' &&
         m.code !== '9600' &&
         m.code !== 'D51' &&
@@ -1154,6 +1157,57 @@ export async function rideSpeeds(page, engine) {
             )
         )
           throw Error('Incorrect double-header, gates, or return-trip coach order');
+      }
+      if (maxSet) {
+        const e1 = m.code === 'E1';
+        const counts = e1
+          ? [86, 121, 121, 135, 124, 110, 110, 91, 75, 91, 91, 80]
+          : [75, 133, 119, 124, 110, 122, 91, 43];
+        const leaves = new Map();
+        if (
+          m.speed !== 240 ||
+          cars.length !== counts.length ||
+          m.rideCapacity !== (e1 ? 1235 : 817) ||
+          Math.abs(cars.at(-1).offset + cars.at(-1).span - (e1 ? 302.1 : 201.4)) > 0.0001 ||
+          cars.some(
+            (c, i) =>
+              c.seats.length !== 4 * counts[i] ||
+              c.singleDoors.length !== 2 ||
+              !c.maxFloors?.[1] ||
+              c.kioskAt !== undefined,
+          )
+        )
+          throw Error(m.code + ' changed double deck population');
+        let green = 0;
+        for (const c of cars) {
+          let seen = 0;
+          for (const [i, level] of c.maxFloors.entries()) {
+            const { start, count, rows, style, chair } = level;
+            if (style === 0) green += count;
+            const section = Array.from({ length: count }, (_, k) =>
+              Array.from(c.seats.slice((k + start) * 4, (k + start) * 4 + 4)),
+            );
+            if (
+              seen !== start ||
+              !count ||
+              !rows ||
+              new Set(section.map((a) => a[0])).size !== rows ||
+              section.some(
+                ([x, y, z]) =>
+                  x > 0 ||
+                  x < -c.span ||
+                  Math.abs(y) > 1.41 ||
+                  Math.abs(z - [1.301, 2.936, 1.66][i]) > 0.0001,
+              ) ||
+              (leaves.has(style) && leaves.get(style) !== chair)
+            )
+              throw Error(m.code + ' mismatched chair template or floor');
+            leaves.set(style, chair);
+            seen += count;
+          }
+        }
+        if (green !== (e1 ? 102 : 54) || leaves.size !== 5)
+          throw Error(m.code + ' Green Car or moquette count');
       }
       if (m.code === 'C58') {
         const coaches = cars.slice(1);
@@ -1707,6 +1761,8 @@ export async function rideSpeeds(page, engine) {
         500: '2,7',
         '500W': '5,13',
         E2: '4,6',
+        E1: '6,10',
+        E4: '4,6',
         '400L': '2,4',
         E3: '2,4',
         E6: '2,6',
@@ -2049,7 +2105,7 @@ export async function rideSpeeds(page, engine) {
                     ? 2 + car.singleDoors.length
                     : car.entries
                       ? (rapid && car.upperWindows ? 3 : 2) + car.entries.length
-                      : (shonan ? 3 : 2) * car.singleDoors.length +
+                      : (shonan ? 3 : maxSet ? 1 : 2) * car.singleDoors.length +
                         1 +
                         (kamome ? [3, 2, 4, 3, 3, 2][i] : 0) +
                         Number(
@@ -2092,6 +2148,17 @@ export async function rideSpeeds(page, engine) {
                 )
               )
                 throw Error('Detached side board on ' + m.code);
+              if (maxSet && seen < firstMarker + 16) {
+                const gate = seen < firstMarker + 8 ? 0 : 1;
+                const rear = i === coaches.length - 1;
+                const vent = m.code === 'E1' && (rear || !i) && gate === 0;
+                const inset = (p.x - car.singleDoors[gate]) * (rear !== (gate === 1) ? 1 : -1);
+                if (
+                  Math.abs(Math.abs(inset - (vent ? 1.329 : 0.05)) - 0.5365) > 0.0002 ||
+                  Math.abs(Math.abs(p.z - 3.624) - 0.098) > 0.0002
+                )
+                  throw Error('Max destination board outside its header panel on ' + m.code);
+              }
               if (m.code === 'E8' && !i && p.x > car.singleDoors[0] + 0.6)
                 throw Error('Green Car badge overlaps the G7 crew hatch');
               // A sliding single door occupies its full width and sweeps
