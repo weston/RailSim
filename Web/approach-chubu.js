@@ -12,8 +12,8 @@ import {
   storeys,
   porch,
   vault,
-  tram,
 } from './approach-kit.js';
+import { tram } from './approach-trams.js';
 
 // South side with a covered pedestrian deck, lift shaft and a sheltered
 // forecourt. The stairs sit at the street edge outside the traffic lanes.
@@ -64,7 +64,7 @@ export function Toyama(f) {
     if (Math.abs(i) < 4) f.box(x, -6.41, 7.55, 7.81, 0.51, 0.21, 0xfff0c8);
   }
   pane(f, 0, -3.64, 3.38, 102, 6.61, 22, 1, glass, steel);
-  tram(f.offset(0, -8.32, 0), 0x40afb4);
+  tram(f.offset(0, -8.32, 0), 'Toyama');
 }
 
 export function Kanazawa(f) {

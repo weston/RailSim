@@ -424,7 +424,7 @@ The motor, chuffs and horns use kaitrain2 synthesis. Several recordings come fro
 
 The track curves, landforms, painted materials, buildings, bridges, vessels, suspended railway and wildlife for the short journeys are original procedural geometry. The renderer reuses the terrain, sky and foliage credited above. [Route notes and references](../Docs/RouteScenery.md) list the photographs and geographic guides consulted. No pixels from those photographs ship in the game. The [comparison sheets](../Docs/Captures/Routes/) contain original in-game captures and have a separate SHA-256 manifest. The offline distribution recalculates its own SHA-256 manifest at build time.
 
-[Track references and comparisons](../Docs/TrackScenery.md) cover the original rail seats, timber sleepers, direct fastenings, concrete slab types, level crossings, road vehicles, architectural lighting, farms, lifts, monorails and car ferry. These are procedural models. The reference photographs in the notes aren’t included in the game. The [new cab and exterior views](../Docs/Captures/Track/) have their own SHA-256 manifest.
+[Track references and comparisons](../Docs/TrackScenery.md) cover the original rail seats, timber sleepers, direct fastenings, concrete slab types, level crossings, road vehicles, architectural lighting, farms, lifts, monorails, [station trams](../Docs/TrackScenery.md#two-trams-by-the-station) and car ferry. These are procedural models. The reference photographs in the notes aren’t included in the game. The [new cab and exterior views](../Docs/Captures/Track/) have their own SHA-256 manifest.
 
 ## Skyline details for the short journeys
 

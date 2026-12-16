@@ -182,6 +182,14 @@ These are pass-through views. They do not add stops. The [survey](../Web/route-p
 
 The [platform checks](../Web/route-platform-checks.mjs) use both edges of the yellow strip from the WebAssembly meshes. They compare the height and distance to the rail across cells, in both directions, including a long train on a shorter saved ticket.
 
+## Two trams by the station
+
+As you leave Hiroshima for Kokura, look left and up. The [platform above the street](https://www.hiroden.co.jp/company/csr/society/hiroshimastation.html) is level with the upper windows of the concourse. Watch for a short middle section between the two longer ends and a green stripe below the doors. [Hiroden’s photographs of the 1000 series](https://www.hiroden.co.jp/train/train-list/gm1000.html) guided the shape and 18.6 m length.
+
+In Toyama look down at street level. The [Portram](https://www.city.toyama.lg.jp/shisei/machizukuri/1015396/1010287/1011334.html) has just one joint. Two purple door bays frame it. The [side views and dimensions](https://www.uraken.net/rail/chiho/toyama/600.html) show how the two halves fit into 18.4 m. Both short rides compress the tram stops into the station forecourt.
+
+The [tram models](../Web/approach-trams.js) share the platform, overhead wire and turning points. Each car uses one batch of boxes including its lights. Separate bands for the glass and body panels keep the distant windows from flashing as the train passes a cell boundary. The [station test](../Web/route-station-checks.mjs) follows both cars to each end of the track and back.
+
 ## The old transfer at Shin-Yatsushiro
 
 For a few years passengers on the new Kyushu Shinkansen stepped across the same platform to reach the [Relay Tsubame](https://www.mlit.go.jp/hakusyo/mlit/h15/hakusho/h16/html/F2062c10.html). The return from Kagoshima gives a particularly clear view of its [sloping cab and four lamps](https://www.uraken.net/railstation/ressha/ltdexp_rtsubame.html). This short ride combines that historic view with the later [Miyazaki highway bus](https://en.www.sankobus.jp/bus/bsmiyazaki/) and the [park south of the station](https://www.city.yatsushiro.lg.jp/kiji00319394/index.html). The bronze dragon-turtle and the red roofs over the shelter reflect the [Gamesan Park photographs](https://cxc-kumamoto.com/gamesanpark/).
