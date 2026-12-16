@@ -8,6 +8,25 @@
 
 In the default browser game, **Train shop** lets you compare speeds, buy a train and watch its assembly. Pick a start and destination, then tap the train on the ticket to choose from your collection. Every train can use every open route.
 
+## Watch and try
+
+[Watch the full tour](https://weston.github.io/kaitrain2/Fleet.mp4) or pick a time below. Tap a train name to try the same thing in the game. You can close the viewer at any point without spending any money.
+
+| Video | Open in 3D | Try it |
+| --- | --- | --- |
+| [0:00](https://weston.github.io/kaitrain2/Fleet.mp4#t=0) | [E5 Hayabusa](https://weston.github.io/kaitrain2/#train=E5) | **Join** the red E6, then tap **Both trains**. |
+| [0:12](https://weston.github.io/kaitrain2/Fleet.mp4#t=12.05) | [D51 1 Degoichi](https://weston.github.io/kaitrain2/#train=D51) | Watch **Pistons** drive the big wheels. |
+| [0:16](https://weston.github.io/kaitrain2/Fleet.mp4#t=16.5) | [9600 Kyoto](https://weston.github.io/kaitrain2/#train=9600) | On the **Turntable**, pick a bay and tap **Park**. |
+| [0:25](https://weston.github.io/kaitrain2/Fleet.mp4#t=24.9) | [M250 Super Rail Cargo](https://weston.github.io/kaitrain2/#train=M250) | Choose **Crane** and tap a container. |
+| [0:31](https://weston.github.io/kaitrain2/Fleet.mp4#t=30.9) | [885 White Sonic](https://weston.github.io/kaitrain2/#train=885) | Try **Tilt**, then [watch the cab glass change](https://weston.github.io/kaitrain2/Fleet.mp4#t=35) in **Front row**. |
+| [0:40](https://weston.github.io/kaitrain2/Fleet.mp4#t=40.2) | [E4 Max](https://weston.github.io/kaitrain2/#train=E4) | Try **Lift** to send the snack trolley downstairs. |
+| [0:48](https://weston.github.io/kaitrain2/Fleet.mp4#t=48.2) | [C62 2 Tsubame](https://weston.github.io/kaitrain2/#train=C62) | Tap the cover to see what's for **Lunch**. |
+| [0:52](https://weston.github.io/kaitrain2/Fleet.mp4#t=51.6) | [SL Hitoyoshi](https://weston.github.io/kaitrain2/#train=Hito) | **Stamp** a souvenir. |
+| [0:54](https://weston.github.io/kaitrain2/Fleet.mp4#t=54.2) | [Train Suite Shiki-shima](https://weston.github.io/kaitrain2/#train=E001) | Open **Piano** and play the keys. |
+| [1:03](https://weston.github.io/kaitrain2/Fleet.mp4#t=62.8) | [SL Ginga](https://weston.github.io/kaitrain2/#train=Ginga) | Choose **Stars** and tap the projector. |
+
+Recorded in Chromium at 720p on an M4 Mac. The tap circles and piano accompaniment were added for the video. The keyboard in Shiki-shima plays in the game.
+
 ## Inspect a train
 
 Tap a train’s name in the [fleet list](#trains) to open its 3D model now. Close the viewer to see your map. This works even before your first ride. The link contains only the train code.

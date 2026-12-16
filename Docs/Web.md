@@ -22,7 +22,7 @@ After you build a second route, use the arrows beside **My routes** or the left 
 
 When you buy a train, watch the cranes and robots assemble it. Pause, drag the time slider or tap **Skip**. On a keyboard use Space to pause and Enter to skip. Your train is saved before the animation starts. The ticket opens with your new train selected. Devices with reduced motion enabled skip the animation automatically.
 
-[Watch a purchase and the full E5 assembly](https://weston.github.io/kaitrain2/Trainworks.mp4) (22 seconds, with game audio). The clip is optional and stays out of the offline download.
+[Watch a purchase and the full E5 assembly](https://weston.github.io/kaitrain2/Trainworks.mp4) (22 seconds) or [tour ten trains in the 3D viewer](https://weston.github.io/kaitrain2/Fleet.mp4) (69 seconds). Both videos stay out of the offline download.
 
 Each ride earns ¥100. A full passive meter adds another ¥100 after 100 minutes on or off the device. Finishing a ride reopens the meter. Spending or reloading does not reset it.
 
