@@ -4,6 +4,12 @@
 
 Using an older bookmark or home-screen app? [Bring your railway to the new address](Docs/Web.md#playing).
 
+Tap a photo to open its 3D model. You can try [all 70 trains](Docs/Fleet.md#trains) before your first ride.
+
+| E5 Hayabusa · Join | 885 White Sonic · Tilt | D51 1 · Pistons |
+| --- | --- | --- |
+| [![Green E5 with a pink stripe](Art/Fleet/E5.jpg)](https://weston.github.io/kaitrain2/#train=E5) | [![White Sonic on the coast](Art/Fleet/885.jpg)](https://weston.github.io/kaitrain2/#train=885) | [![D51 with its six vintage coaches](Art/Fleet/D51.jpg)](https://weston.github.io/kaitrain2/#train=D51) |
+
 Choose **Drive to Yokohama** and tap **Go**. The train will stop at the station for you. Drive back to Tokyo and start collecting trains and opening routes. Each arrival pays ¥100. Your first new train costs ¥400. Use any train you own on any route you open.
 
 After the first round trip, pick **Start → Destination → Train**. **Build** opens routes from your stations. A new track includes the station and costs about ¥5 per kilometre. Tokyo to Omiya costs ¥150, and Tokyo to Chiba costs ¥200.

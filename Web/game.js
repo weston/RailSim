@@ -761,7 +761,12 @@ async function play() {
   japan.show();
   frame(performance.now());
   $('loading').hidden = true;
-  if (rides) japan.resumeRetry();
+  if (rides) {
+    window.addEventListener('hashchange', () => {
+      if (onMap && !opening) japan.previewLink();
+    });
+    if (!japan.previewLink()) japan.resumeRetry();
+  }
 }
 
 play().catch((error) => {

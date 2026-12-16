@@ -10,6 +10,8 @@ In the default browser game, **Train shop** lets you compare speeds, buy a train
 
 ## Inspect a train
 
+Tap a train’s name in the [fleet list](#trains) to open its 3D model now. Close the viewer to see your map. This works even before your first ride. The link contains only the train code.
+
 After your first round trip, open **Train shop**. Tap **3D** on a card, or **View in 3D** on its larger photo. This works on trains you haven't bought. Closing the viewer returns you to the same page in the shop.
 
 * Drag to turn, pinch or scroll to zoom, and double-tap to reset the zoom. A keyboard also works with the arrow keys, +, − and 0.
@@ -1052,43 +1054,43 @@ These are original interpretations adapted to one fictional line. The names belo
 
 | Save ID | Model and render | Look for | Photo or operator reference |
 | ---: | --- | --- | --- |
-| 0 | [E5 Hayabusa](../Art/Fleet/E5.jpg) | U38 · low canopy, four lamps over the glass, a tapered pink stripe and a 15 m nose | [U38 references](../Art/SOURCES.md#e5-hayabusa) |
-| 1 | [E6 Komachi](../Art/Fleet/E6.jpg) | Z8, swept crimson hood, tall headlight clusters and [gold seats](#inside-the-mini-shinkansen) | [JR East E6](https://www.jreast.co.jp/train/shinkan/e6.html) |
-| 2 | [E7 Kagayaki](../Art/Fleet/E7.jpg) | Copper ribbons, paired wipers, diamond lamp clusters and [reclining GranClass seats](#a-seat-in-granclass) | [JR East E7](https://www.jreast.co.jp/train/shinkan/e7.html) |
-| 3 | [N700S Nozomi](../Art/Fleet/N700S.jpg) | J1 · wing-shaped shoulders, swept silver lamp pods, curved quarter windows and a split navy belt | [J1 references](../Art/SOURCES.md#n700s-nozomi) |
-| 4 | [923 Doctor Yellow](../Art/Fleet/923.jpg) | Yellow inspection train with roof pods and fewer passenger windows | [923 photo](https://commons.wikimedia.org/wiki/File:Type923-T4.jpg) |
-| 5 | [0 Series Hikari](../Art/Fleet/0.jpg) | Domed coupling cover, six diamonds and two [café cars](#coffee-on-the-original-hikari) | [0 Series photos](https://kanorail.com/TEC/0kei.htm) |
-| 6 | [500 Series Kodama](../Art/Fleet/500.jpg) | V9 · Rounded silver taper, single-arm collectors, three seating layouts | [JR West](https://www.jr-odekake.net/railroad/train/500/) |
-| 7 | [E4 Max](../Art/Fleet/E4.jpg) | P20, [a working snack lift](#send-lunch-upstairs) and [a window seat on each deck](#find-a-window-on-both-decks) | [E4 photo](https://commons.wikimedia.org/wiki/File:Series-E4-P20.jpg) |
-| 8 | [E235 Yamanote](../Art/Fleet/E235.jpg) | Set 47, 11 cars, [converted trailer](#spot-the-odd-car-on-the-yamanote) and green handgrips | [JR East E235](https://www.jreast.co.jp/train/local/e235.html) |
-| 9 | [E233 Shonan](../Art/Fleet/E233.jpg) | [E-01, ten cars and two decks](#two-floors-on-the-starter-train) in rides and four cars in the company | [JR East E233](https://www.jreast.co.jp/train/local/e233.html) |
-| 10 | [E259 Narita](../Art/Fleet/E259.jpg) | Six-car Ne008 with red roof panels, a raised cab and [luggage racks](#pack-for-the-airport) | [E259 photo](https://commons.wikimedia.org/wiki/File:Series-E259_NE018.jpg) |
-| 11 | [KiHa 40 Local](../Art/Fleet/KiHa40.jpg) | Two 2000-series diesels, four cabs, 132 seats and a [ticket printer](#print-a-ticket-on-the-kiha-40) | [KiHa 40 photo](https://commons.wikimedia.org/wiki/File:JRE-Kiha40-1005.jpg) |
-| 12 | [285 Sunrise](../Art/Fleet/285.jpg) | Seven cars, staggered rooms, folded bedding, twin bunks and [a 12-stop tour](#a-night-on-the-sunrise) | [285 photo](https://commons.wikimedia.org/wiki/File:Series285-0_I2.jpg) |
+| 0 | [E5 Hayabusa](https://weston.github.io/kaitrain2/#train=E5) · [Photo](../Art/Fleet/E5.jpg) | U38 · low canopy, four lamps over the glass, a tapered pink stripe and a 15 m nose | [U38 references](../Art/SOURCES.md#e5-hayabusa) |
+| 1 | [E6 Komachi](https://weston.github.io/kaitrain2/#train=E6) · [Photo](../Art/Fleet/E6.jpg) | Z8, swept crimson hood, tall headlight clusters and [gold seats](#inside-the-mini-shinkansen) | [JR East E6](https://www.jreast.co.jp/train/shinkan/e6.html) |
+| 2 | [E7 Kagayaki](https://weston.github.io/kaitrain2/#train=E7) · [Photo](../Art/Fleet/E7.jpg) | Copper ribbons, paired wipers, diamond lamp clusters and [reclining GranClass seats](#a-seat-in-granclass) | [JR East E7](https://www.jreast.co.jp/train/shinkan/e7.html) |
+| 3 | [N700S Nozomi](https://weston.github.io/kaitrain2/#train=N700S) · [Photo](../Art/Fleet/N700S.jpg) | J1 · wing-shaped shoulders, swept silver lamp pods, curved quarter windows and a split navy belt | [J1 references](../Art/SOURCES.md#n700s-nozomi) |
+| 4 | [923 Doctor Yellow](https://weston.github.io/kaitrain2/#train=923) · [Photo](../Art/Fleet/923.jpg) | Yellow inspection train with roof pods and fewer passenger windows | [923 photo](https://commons.wikimedia.org/wiki/File:Type923-T4.jpg) |
+| 5 | [0 Series Hikari](https://weston.github.io/kaitrain2/#train=0) · [Photo](../Art/Fleet/0.jpg) | Domed coupling cover, six diamonds and two [café cars](#coffee-on-the-original-hikari) | [0 Series photos](https://kanorail.com/TEC/0kei.htm) |
+| 6 | [500 Series Kodama](https://weston.github.io/kaitrain2/#train=500) · [Photo](../Art/Fleet/500.jpg) | V9 · Rounded silver taper, single-arm collectors, three seating layouts | [JR West](https://www.jr-odekake.net/railroad/train/500/) |
+| 7 | [E4 Max](https://weston.github.io/kaitrain2/#train=E4) · [Photo](../Art/Fleet/E4.jpg) | P20, [a working snack lift](#send-lunch-upstairs) and [a window seat on each deck](#find-a-window-on-both-decks) | [E4 photo](https://commons.wikimedia.org/wiki/File:Series-E4-P20.jpg) |
+| 8 | [E235 Yamanote](https://weston.github.io/kaitrain2/#train=E235) · [Photo](../Art/Fleet/E235.jpg) | Set 47, 11 cars, [converted trailer](#spot-the-odd-car-on-the-yamanote) and green handgrips | [JR East E235](https://www.jreast.co.jp/train/local/e235.html) |
+| 9 | [E233 Shonan](https://weston.github.io/kaitrain2/#train=E233) · [Photo](../Art/Fleet/E233.jpg) | [E-01, ten cars and two decks](#two-floors-on-the-starter-train) in rides and four cars in the company | [JR East E233](https://www.jreast.co.jp/train/local/e233.html) |
+| 10 | [E259 Narita](https://weston.github.io/kaitrain2/#train=E259) · [Photo](../Art/Fleet/E259.jpg) | Six-car Ne008 with red roof panels, a raised cab and [luggage racks](#pack-for-the-airport) | [E259 photo](https://commons.wikimedia.org/wiki/File:Series-E259_NE018.jpg) |
+| 11 | [KiHa 40 Local](https://weston.github.io/kaitrain2/#train=KiHa40) · [Photo](../Art/Fleet/KiHa40.jpg) | Two 2000-series diesels, four cabs, 132 seats and a [ticket printer](#print-a-ticket-on-the-kiha-40) | [KiHa 40 photo](https://commons.wikimedia.org/wiki/File:JRE-Kiha40-1005.jpg) |
+| 12 | [285 Sunrise](https://weston.github.io/kaitrain2/#train=285) · [Photo](../Art/Fleet/285.jpg) | Seven cars, staggered rooms, folded bedding, twin bunks and [a 12-stop tour](#a-night-on-the-sunrise) | [285 photo](https://commons.wikimedia.org/wiki/File:Series285-0_I2.jpg) |
 
 ### Expanded roster
 
-The six tabs now hold 70 trains, including the existing KiHa 40 in City & local. Numbers in the first column are stable save IDs. Click a name for a rendered preview.
+The six tabs now hold 70 trains, including the existing KiHa 40 in City & local. Numbers in the first column are stable save IDs. Tap a name to explore in 3D, or **Photo** for a still from a ride.
 
 | ID | Shinkansen | Detail |
 | ---: | --- | --- |
-| 13 | [100 Series](../Art/Fleet/100.jpg) | V9, swept cab posts, horizontal lamps, four double-deckers and a [dining car](#a-restaurant-on-the-grand-hikari) | [V9 at Tokyo](https://commons.wikimedia.org/wiki/File:100_V9_Grand_Hikari_Tokyo_199701.jpg) |
-| 14 | [200 Series](../Art/Fleet/200.jpg) | K47 · green and ivory, V-shaped screen, cheek vents, 700 seats and the [snowplow test](#clear-the-snow) |
-| 15 | [700 Series](../Art/Fleet/700.jpg) | Nozomi C37 · twin blue lines, wide windows and a [musical phone](#ring-the-stations) in car 15 |
-| 16 | [800 Series Tsubame](../Art/Fleet/800.jpg) | U001, sloping white hood, two low tail lights and [swivelling seat pairs](#turning-the-seats-on-the-800) | [Kyushu 800](../Art/SOURCES.md#kyushu-800-series) |
-| 17 | [E8 Tsubasa](../Art/Fleet/E8.jpg) | G7, 9 m nose, six high tail lights and [safflower seats](#inside-the-mini-shinkansen) | [Yamagata Tsubasa](../Art/SOURCES.md#yamagata-tsubasa) |
-| 18 | [E3 Tsubasa](../Art/Fleet/E3.jpg) | L63, 6 m nose, white wings outlined in safflower red and gold and [working blinds](#inside-the-mini-shinkansen) | [Yamagata Tsubasa](../Art/SOURCES.md#yamagata-tsubasa) |
-| 19 | [E2 Yamabiko](../Art/Fleet/E2.jpg) | J70, four lamps above the cab and a pink belt | [E2 photo](https://commons.wikimedia.org/wiki/File:Series-E2-1000-J70.jpg) |
-| 48 | [300 Series Nozomi](../Art/Fleet/300.jpg) | J21 · Three crossed-arm collectors, 1,323 seats and [ice cream](#stop-for-ice-cream) in car 7 |
-| 49 | [E1 Max](../Art/Fleet/E1.jpg) | M1, silver and turquoise, paired intakes and [six seats across](#find-a-window-on-both-decks) |
-| 50 | [E956 ALFA-X](../Art/Fleet/E956.jpg) | Different noses at each end, silver sides and a turquoise flash under the windscreen |
-| 51 | [500 Series Nozomi](../Art/Fleet/500W.jpg) | W9 · 16 cars, wing-shaped collectors, three Green Cars and [folding tables](#two-generations-of-the-500-series) | [W9 references](../Art/SOURCES.md#500-series-nozomi) |
-| 52 | [H5 Hayabusa](../Art/Fleet/H5.jpg) | H1 · Lavender stripe, snowflake blinds, [three northern carpets](#find-the-snowflakes) and two working pantographs | [H1 references](../Art/SOURCES.md#h5-hayabusa) |
-| 53 | [N700S-8000 Kamome](../Art/Fleet/Kamome.jpg) | Y1 · Red skirt, black canopy, four fabrics and [folding armrest tables](#six-cars-to-nagasaki) |
-| 58 | [E926 East i](../Art/Fleet/E926.jpg) | S51 · Red and white inspection train with [three working camera keys](#switch-inspection-cameras) |
-| 64 | [700 Hikari Rail Star](../Art/Fleet/RailStar.jpg) | E1 · dark visor, gold belt, saloon seats and [lunchboxes in four private rooms](#open-a-station-lunchbox) |
-| 65 | [400 Series Tsubasa](../Art/Fleet/400L.jpg) | L3 · seven silver cars, four high headlights and a [joining display with the 200 Series](#joining-at-fukushima) |
-| 67 | [E4 Max Toki + Tanigawa](../Art/Fleet/Max16.jpg) | P12 + P20 · [drive two Max trains together](#joining-at-takasaki) with 1,634 seats on two levels |
+| 13 | [100 Series](https://weston.github.io/kaitrain2/#train=100) · [Photo](../Art/Fleet/100.jpg) | V9, swept cab posts, horizontal lamps, four double-deckers and a [dining car](#a-restaurant-on-the-grand-hikari) | [V9 at Tokyo](https://commons.wikimedia.org/wiki/File:100_V9_Grand_Hikari_Tokyo_199701.jpg) |
+| 14 | [200 Series](https://weston.github.io/kaitrain2/#train=200) · [Photo](../Art/Fleet/200.jpg) | K47 · green and ivory, V-shaped screen, cheek vents, 700 seats and the [snowplow test](#clear-the-snow) |
+| 15 | [700 Series](https://weston.github.io/kaitrain2/#train=700) · [Photo](../Art/Fleet/700.jpg) | Nozomi C37 · twin blue lines, wide windows and a [musical phone](#ring-the-stations) in car 15 |
+| 16 | [800 Series Tsubame](https://weston.github.io/kaitrain2/#train=800) · [Photo](../Art/Fleet/800.jpg) | U001, sloping white hood, two low tail lights and [swivelling seat pairs](#turning-the-seats-on-the-800) | [Kyushu 800](../Art/SOURCES.md#kyushu-800-series) |
+| 17 | [E8 Tsubasa](https://weston.github.io/kaitrain2/#train=E8) · [Photo](../Art/Fleet/E8.jpg) | G7, 9 m nose, six high tail lights and [safflower seats](#inside-the-mini-shinkansen) | [Yamagata Tsubasa](../Art/SOURCES.md#yamagata-tsubasa) |
+| 18 | [E3 Tsubasa](https://weston.github.io/kaitrain2/#train=E3) · [Photo](../Art/Fleet/E3.jpg) | L63, 6 m nose, white wings outlined in safflower red and gold and [working blinds](#inside-the-mini-shinkansen) | [Yamagata Tsubasa](../Art/SOURCES.md#yamagata-tsubasa) |
+| 19 | [E2 Yamabiko](https://weston.github.io/kaitrain2/#train=E2) · [Photo](../Art/Fleet/E2.jpg) | J70, four lamps above the cab and a pink belt | [E2 photo](https://commons.wikimedia.org/wiki/File:Series-E2-1000-J70.jpg) |
+| 48 | [300 Series Nozomi](https://weston.github.io/kaitrain2/#train=300) · [Photo](../Art/Fleet/300.jpg) | J21 · Three crossed-arm collectors, 1,323 seats and [ice cream](#stop-for-ice-cream) in car 7 |
+| 49 | [E1 Max](https://weston.github.io/kaitrain2/#train=E1) · [Photo](../Art/Fleet/E1.jpg) | M1, silver and turquoise, paired intakes and [six seats across](#find-a-window-on-both-decks) |
+| 50 | [E956 ALFA-X](https://weston.github.io/kaitrain2/#train=E956) · [Photo](../Art/Fleet/E956.jpg) | Different noses at each end, silver sides and a turquoise flash under the windscreen |
+| 51 | [500 Series Nozomi](https://weston.github.io/kaitrain2/#train=500W) · [Photo](../Art/Fleet/500W.jpg) | W9 · 16 cars, wing-shaped collectors, three Green Cars and [folding tables](#two-generations-of-the-500-series) | [W9 references](../Art/SOURCES.md#500-series-nozomi) |
+| 52 | [H5 Hayabusa](https://weston.github.io/kaitrain2/#train=H5) · [Photo](../Art/Fleet/H5.jpg) | H1 · Lavender stripe, snowflake blinds, [three northern carpets](#find-the-snowflakes) and two working pantographs | [H1 references](../Art/SOURCES.md#h5-hayabusa) |
+| 53 | [N700S-8000 Kamome](https://weston.github.io/kaitrain2/#train=Kamome) · [Photo](../Art/Fleet/Kamome.jpg) | Y1 · Red skirt, black canopy, four fabrics and [folding armrest tables](#six-cars-to-nagasaki) |
+| 58 | [E926 East i](https://weston.github.io/kaitrain2/#train=E926) · [Photo](../Art/Fleet/E926.jpg) | S51 · Red and white inspection train with [three working camera keys](#switch-inspection-cameras) |
+| 64 | [700 Hikari Rail Star](https://weston.github.io/kaitrain2/#train=RailStar) · [Photo](../Art/Fleet/RailStar.jpg) | E1 · dark visor, gold belt, saloon seats and [lunchboxes in four private rooms](#open-a-station-lunchbox) |
+| 65 | [400 Series Tsubasa](https://weston.github.io/kaitrain2/#train=400L) · [Photo](../Art/Fleet/400L.jpg) | L3 · seven silver cars, four high headlights and a [joining display with the 200 Series](#joining-at-fukushima) |
+| 67 | [E4 Max Toki + Tanigawa](https://weston.github.io/kaitrain2/#train=Max16) · [Photo](../Art/Fleet/Max16.jpg) | P12 + P20 · [drive two Max trains together](#joining-at-takasaki) with 1,634 seats on two levels |
 
 Try the **300 Series** and the **E1 Max** on the same route. Compare the [300's low wedge](https://kanorail.com/TEC/300kei.htm) at 270 km/h with the [earlier of the two E1 paint schemes](https://www.uraken.net/rail/alltrain/uratetsu-e1.html) at 240 km/h. In **3D**, choose **Door** on either Max. You can see the twin stairways even behind the cab. The game uses a common four-across layout for both decks. The [real E1](https://sonicrailgarden.sakura.ne.jp/seat_e1.html) included several different seating arrangements.
 
@@ -1096,18 +1098,18 @@ The historical trains draw on the [Shinkansen design timeline](https://www.jttri
 
 | ID | Steam | Wheel arrangement in the model |
 | ---: | --- | --- |
-| 20 | [D51 1 Degoichi](../Art/Fleet/D51.jpg) | 2-8-2 with six vintage coaches |
-| 21 | [C62 2 Tsubame](../Art/Fleet/C62.jpg) | 4-6-4 · 13 coaches, [lunch in car 9 and an open observation deck](#lunch-on-the-tsubame) |
-| 22 | [C11 171 Winter](../Art/Fleet/C11.jpg) | 2-6-4 tank engine · [Winter Marsh train with five coaches](#a-snack-on-the-winter-train) |
-| 23 | [C57](../Art/Fleet/C57.jpg) | 4-6-2 · [SL Yamaguchi and five 35 Series coaches](#run-the-little-steam-engine) |
-| 24 | [C58](../Art/Fleet/C58.jpg) | 2-6-2 |
-| 25 | [8620 Class · 8630 Kyoto](../Art/Fleet/8620.jpg) | 2-6-0 · [Open coaches, rain curtains and folding seats](#a-shower-on-the-open-train) |
-| 26 | [9600 Kyoto 9633](../Art/Fleet/9600.jpg) | 2-8-0, OHa 35 and OHaFu 33 |
-| 55 | [D51 498 SL Gunma](../Art/Fleet/Gunma.jpg) | 2-8-2 · [Six blue coaches](#open-the-blue-coach-windows) |
-| 61 | [D51 200 Yamaguchi](../Art/Fleet/Yama.jpg) | 2-8-2 + 4-6-2 · [Double-header with C57 1](#drive-two-steam-engines-together) |
-| 62 | [C58 239 SL Ginga](../Art/Fleet/Ginga.jpg) | 2-6-2 · [KiHa 141 gallery cars and planetarium](#switch-on-the-planetarium) |
-| 66 | [C58 363 Paleo Express](../Art/Fleet/Paleo.jpg) | 2-6-2 · [Four headboards, red coaches and a souvenir counter](#pick-a-badge-on-the-paleo-express) |
-| 63 | [58654 SL Hitoyoshi](../Art/Fleet/Hito.jpg) | 2-6-0 · [50 Series coaches and stamp desk](#stamp-a-postcard) |
+| 20 | [D51 1 Degoichi](https://weston.github.io/kaitrain2/#train=D51) · [Photo](../Art/Fleet/D51.jpg) | 2-8-2 with six vintage coaches |
+| 21 | [C62 2 Tsubame](https://weston.github.io/kaitrain2/#train=C62) · [Photo](../Art/Fleet/C62.jpg) | 4-6-4 · 13 coaches, [lunch in car 9 and an open observation deck](#lunch-on-the-tsubame) |
+| 22 | [C11 171 Winter](https://weston.github.io/kaitrain2/#train=C11) · [Photo](../Art/Fleet/C11.jpg) | 2-6-4 tank engine · [Winter Marsh train with five coaches](#a-snack-on-the-winter-train) |
+| 23 | [C57](https://weston.github.io/kaitrain2/#train=C57) · [Photo](../Art/Fleet/C57.jpg) | 4-6-2 · [SL Yamaguchi and five 35 Series coaches](#run-the-little-steam-engine) |
+| 24 | [C58](https://weston.github.io/kaitrain2/#train=C58) · [Photo](../Art/Fleet/C58.jpg) | 2-6-2 |
+| 25 | [8620 Class · 8630 Kyoto](https://weston.github.io/kaitrain2/#train=8620) · [Photo](../Art/Fleet/8620.jpg) | 2-6-0 · [Open coaches, rain curtains and folding seats](#a-shower-on-the-open-train) |
+| 26 | [9600 Kyoto 9633](https://weston.github.io/kaitrain2/#train=9600) · [Photo](../Art/Fleet/9600.jpg) | 2-8-0, OHa 35 and OHaFu 33 |
+| 55 | [D51 498 SL Gunma](https://weston.github.io/kaitrain2/#train=Gunma) · [Photo](../Art/Fleet/Gunma.jpg) | 2-8-2 · [Six blue coaches](#open-the-blue-coach-windows) |
+| 61 | [D51 200 Yamaguchi](https://weston.github.io/kaitrain2/#train=Yama) · [Photo](../Art/Fleet/Yama.jpg) | 2-8-2 + 4-6-2 · [Double-header with C57 1](#drive-two-steam-engines-together) |
+| 62 | [C58 239 SL Ginga](https://weston.github.io/kaitrain2/#train=Ginga) · [Photo](../Art/Fleet/Ginga.jpg) | 2-6-2 · [KiHa 141 gallery cars and planetarium](#switch-on-the-planetarium) |
+| 66 | [C58 363 Paleo Express](https://weston.github.io/kaitrain2/#train=Paleo) · [Photo](../Art/Fleet/Paleo.jpg) | 2-6-2 · [Four headboards, red coaches and a souvenir counter](#pick-a-badge-on-the-paleo-express) |
+| 63 | [58654 SL Hitoyoshi](https://weston.github.io/kaitrain2/#train=Hito) · [Photo](../Art/Fleet/Hito.jpg) | 2-6-0 · [50 Series coaches and stamp desk](#stamp-a-postcard) |
 
 For the [steam roster](Captures/Steam.png), the numbers count leading, driving and trailing wheels. The coupled rods, crossheads and pistons follow wheel phase. Try the whistle from the cab, then watch the [D51 from outside](Captures/SteamChase.png). The boiler length control moves the cab and boarding position together. The tender shares the locomotive frame. The C11 carries its supplies on the engine. References include the [Kyoto Railway Museum roundhouse](https://www.kyotorailwaymuseum.jp/enjoying/watching/vehicle/roundhouse-platform/), [JSME historical examples](https://www.jstage.jst.go.jp/article/jsmetsd/2006/0/2006_55/_pdf#page=2) and [C11 description](https://www.kurogane-rail.jp/kurogane-doc/sl/elococ11.html).
 
@@ -1115,14 +1117,14 @@ The cast numbers and fittings take cues from [preserved engines at Kyoto](https:
 
 | ID | City & local | Detail |
 | ---: | --- | --- |
-| 27 | [JNR 103 Series](../Art/Fleet/103.jpg) | [Yamanote 70](#spin-the-ceiling-fans), ten cars, farewell board, split panes and working ceiling fans |
-| 28 | [JNR 201 Series](../Art/Fleet/201.jpg) | [Chūō T101](#change-the-sign-and-seats), ten cars, five rolling signs and two seat fabrics |
-| 29 | [JR 205 Series](../Art/Fleet/205.jpg) | [Yamanote 25](#make-standing-room), eleven cars, steel ribs, six doors and folding benches in car 10 |
-| 30 | [Tokyo Metro 1000 Ginza](../Art/Fleet/G1000.jpg) | [Set 08](#light-up-the-ginza-line), twin headlamps, brick upholstery, three doors per side |
-| 31 | [Osaka Metro 400](../Art/Fleet/OM400.jpg) | [Set 02](#choose-a-seat-in-osaka), four corner light clusters, color-coded doors and 18 individual seats in car 4 |
-| 54 | [E233-0 Chuo Rapid](../Art/Fleet/Chuo.jpg) | T1 · Twelve cars, twin LCDs, sliding double doors and [180 turning seats](#turn-the-chuo-seats) |
-| 56 | [323 Series Osaka Loop](../Art/Fleet/323.jpg) | LS01 · Three pairs of [sliding doors](#open-the-osaka-loop-doors) per side and an open layout in car 8 |
-| 59 | [Tokyo Metro Ginza Retro](../Art/Fleet/G1140.jpg) | [Set 40](#light-up-the-ginza-line), single headlight, wood interior and switchable wall lamps |
+| 27 | [JNR 103 Series](https://weston.github.io/kaitrain2/#train=103) · [Photo](../Art/Fleet/103.jpg) | [Yamanote 70](#spin-the-ceiling-fans), ten cars, farewell board, split panes and working ceiling fans |
+| 28 | [JNR 201 Series](https://weston.github.io/kaitrain2/#train=201) · [Photo](../Art/Fleet/201.jpg) | [Chūō T101](#change-the-sign-and-seats), ten cars, five rolling signs and two seat fabrics |
+| 29 | [JR 205 Series](https://weston.github.io/kaitrain2/#train=205) · [Photo](../Art/Fleet/205.jpg) | [Yamanote 25](#make-standing-room), eleven cars, steel ribs, six doors and folding benches in car 10 |
+| 30 | [Tokyo Metro 1000 Ginza](https://weston.github.io/kaitrain2/#train=G1000) · [Photo](../Art/Fleet/G1000.jpg) | [Set 08](#light-up-the-ginza-line), twin headlamps, brick upholstery, three doors per side |
+| 31 | [Osaka Metro 400](https://weston.github.io/kaitrain2/#train=OM400) · [Photo](../Art/Fleet/OM400.jpg) | [Set 02](#choose-a-seat-in-osaka), four corner light clusters, color-coded doors and 18 individual seats in car 4 |
+| 54 | [E233-0 Chuo Rapid](https://weston.github.io/kaitrain2/#train=Chuo) · [Photo](../Art/Fleet/Chuo.jpg) | T1 · Twelve cars, twin LCDs, sliding double doors and [180 turning seats](#turn-the-chuo-seats) |
+| 56 | [323 Series Osaka Loop](https://weston.github.io/kaitrain2/#train=323) · [Photo](../Art/Fleet/323.jpg) | LS01 · Three pairs of [sliding doors](#open-the-osaka-loop-doors) per side and an open layout in car 8 |
+| 59 | [Tokyo Metro Ginza Retro](https://weston.github.io/kaitrain2/#train=G1140) · [Photo](../Art/Fleet/G1140.jpg) | [Set 40](#light-up-the-ginza-line), single headlight, wood interior and switchable wall lamps |
 
 Compare the [Chuo line photo collection](https://commons.wikimedia.org/wiki/Category:JNR_201_(Ch%C5%AB%C5%8D_Rapid_Line)), [Ginza Line](https://travel.watch.impress.co.jp/docs/news/1605748.html) and [Osaka 400 front](https://www.asahi.com/ajw/articles/14796357).
 
@@ -1130,18 +1132,18 @@ The [Tokyo Metro design notes](https://www.tokyometro.jp/corporate/enterprise/pa
 
 | ID | Limited express and airport | Detail |
 | ---: | --- | --- |
-| 32 | [Nankai 50000 Rapi:t](../Art/Fleet/Rapit.jpg) | [Six cars with two seat layouts and 138 bin doors](#open-the-overhead-bins) |
-| 33 | [Odakyu 70000 Romancecar GSE](../Art/Fleet/GSE.jpg) | Red observation lounge, lights between decks and a raised driving cab |
-| 34 | [Odakyu 50000 Romancecar VSE](../Art/Fleet/VSE.jpg) | Ten cars, shared trucks, swivel seats, café and tables under a vaulted ceiling |
-| 35 | [Kintetsu 80000 Hinotori](../Art/Fleet/K80000.jpg) | Eight-car HV51, forty headlamps, [327 reclining seats](#a-seat-that-slides-forward) and blue arrival lighting |
-| 36 | [Kintetsu 50000 Shimakaze](../Art/Fleet/K50000.jpg) | SV01 with raised observation seats, a [two-level café](#dessert-with-a-sea-view), private rooms and three salons |
-| 37 | [Tobu N100 Spacia X](../Art/Fleet/N100.jpg) | Six seating classes, hexagonal windows and two [seasonal ceiling displays](#change-the-season) |
-| 38 | [Seibu 001 Laview](../Art/Fleet/001.jpg) | Spherical windscreen, 422 yellow seats and [switchable glass](#look-through-the-partition) |
-| 39 | [Keisei AE Skyliner](../Art/Fleet/AE.jpg) | Eight-car AE01 with four central lamps, 398 seats and a [working drinks machine](#choose-a-drink) |
-| 40 | [JR E261 Saphir Odoriko](../Art/Fleet/E261.jpg) | Sky windows, café counter and [turning premium seats](#turn-towards-the-sea) |
-| 57 | [Odakyu 7000 Romancecar LSE](../Art/Fleet/LSE.jpg) | Vermilion 7004, eleven cars, two observation lounges and a [rolling service sign](#roll-the-service-sign) |
-| 68 | [JR E353 Azusa](../Art/Fleet/E353.jpg) | S103 · 524 seats, 130 km/h and [working air suspension](#lean-through-a-curve) |
-| 69 | [885 White Sonic](../Art/Fleet/885.jpg) | SM11 · 314 seats, 130 km/h and a [glass wall behind the cab](#sit-behind-the-driver) |
+| 32 | [Nankai 50000 Rapi:t](https://weston.github.io/kaitrain2/#train=Rapit) · [Photo](../Art/Fleet/Rapit.jpg) | [Six cars with two seat layouts and 138 bin doors](#open-the-overhead-bins) |
+| 33 | [Odakyu 70000 Romancecar GSE](https://weston.github.io/kaitrain2/#train=GSE) · [Photo](../Art/Fleet/GSE.jpg) | Red observation lounge, lights between decks and a raised driving cab |
+| 34 | [Odakyu 50000 Romancecar VSE](https://weston.github.io/kaitrain2/#train=VSE) · [Photo](../Art/Fleet/VSE.jpg) | Ten cars, shared trucks, swivel seats, café and tables under a vaulted ceiling |
+| 35 | [Kintetsu 80000 Hinotori](https://weston.github.io/kaitrain2/#train=K80000) · [Photo](../Art/Fleet/K80000.jpg) | Eight-car HV51, forty headlamps, [327 reclining seats](#a-seat-that-slides-forward) and blue arrival lighting |
+| 36 | [Kintetsu 50000 Shimakaze](https://weston.github.io/kaitrain2/#train=K50000) · [Photo](../Art/Fleet/K50000.jpg) | SV01 with raised observation seats, a [two-level café](#dessert-with-a-sea-view), private rooms and three salons |
+| 37 | [Tobu N100 Spacia X](https://weston.github.io/kaitrain2/#train=N100) · [Photo](../Art/Fleet/N100.jpg) | Six seating classes, hexagonal windows and two [seasonal ceiling displays](#change-the-season) |
+| 38 | [Seibu 001 Laview](https://weston.github.io/kaitrain2/#train=001) · [Photo](../Art/Fleet/001.jpg) | Spherical windscreen, 422 yellow seats and [switchable glass](#look-through-the-partition) |
+| 39 | [Keisei AE Skyliner](https://weston.github.io/kaitrain2/#train=AE) · [Photo](../Art/Fleet/AE.jpg) | Eight-car AE01 with four central lamps, 398 seats and a [working drinks machine](#choose-a-drink) |
+| 40 | [JR E261 Saphir Odoriko](https://weston.github.io/kaitrain2/#train=E261) · [Photo](../Art/Fleet/E261.jpg) | Sky windows, café counter and [turning premium seats](#turn-towards-the-sea) |
+| 57 | [Odakyu 7000 Romancecar LSE](https://weston.github.io/kaitrain2/#train=LSE) · [Photo](../Art/Fleet/LSE.jpg) | Vermilion 7004, eleven cars, two observation lounges and a [rolling service sign](#roll-the-service-sign) |
+| 68 | [JR E353 Azusa](https://weston.github.io/kaitrain2/#train=E353) · [Photo](../Art/Fleet/E353.jpg) | S103 · 524 seats, 130 km/h and [working air suspension](#lean-through-a-curve) |
+| 69 | [885 White Sonic](https://weston.github.io/kaitrain2/#train=885) · [Photo](../Art/Fleet/885.jpg) | SM11 · 314 seats, 130 km/h and a [glass wall behind the cab](#sit-behind-the-driver) |
 
 Compare the cab shapes with the reference photographs of the [Rapi:t](https://railf.jp/news/2022/09/25/220500.html), [Laview](https://railf.jp/news/2019/03/16/192500.html), [Skyliner](https://railf.jp/news/2022/12/26/153500.html) and [Saphir](https://railf.jp/news/2020/03/15/201500.html). The Laview carries its headlamps high in the curved windscreen. Try the same ride in the Skyliner to see how the steep glass changes your view of the tracks.
 
@@ -1149,19 +1151,19 @@ Use the operator or nickname to distinguish the three 50000 models. Try “Nanka
 
 | ID | Luxury and sleeper | Detail |
 | ---: | --- | --- |
-| 41 | [Seven Stars in Kyushu](../Art/Fleet/Stars.jpg) | Six-axle diesel, ten suites, [folding beds](#fold-down-the-beds) and a playable piano |
-| 42 | [Train Suite Shiki-shima](../Art/Fleet/E001.jpg) | Branch windows, 17 suites, paired view terraces and a [playable piano](#play-the-lounge-piano) |
-| 43 | [Twilight Express Mizukaze](../Art/Fleet/87.jpg) | [Open rear deck](#step-onto-the-rear-deck), five sweeping rails and an entire coach for one suite |
+| 41 | [Seven Stars in Kyushu](https://weston.github.io/kaitrain2/#train=Stars) · [Photo](../Art/Fleet/Stars.jpg) | Six-axle diesel, ten suites, [folding beds](#fold-down-the-beds) and a playable piano |
+| 42 | [Train Suite Shiki-shima](https://weston.github.io/kaitrain2/#train=E001) · [Photo](../Art/Fleet/E001.jpg) | Branch windows, 17 suites, paired view terraces and a [playable piano](#play-the-lounge-piano) |
+| 43 | [Twilight Express Mizukaze](https://weston.github.io/kaitrain2/#train=87) · [Photo](../Art/Fleet/87.jpg) | [Open rear deck](#step-onto-the-rear-deck), five sweeping rails and an entire coach for one suite |
 
 These join the existing 285 Sunrise Express. The [Japan National Tourism Organization overview](https://www.japan.travel/en/experiences-in-japan/2913/) gives context for the luxury trains. The game uses compact interiors with shared seating systems.
 
 | ID | Freight | Detail |
 | ---: | --- | --- |
-| 44 | [EF210 Momotaro](../Art/Fleet/EF210.jpg) | Twin cabs on a six-axle engine, twelve Koki 107s and [60 short boxes](#try-the-shorter-boxes) |
-| 45 | [EH500 Kintaro](../Art/Fleet/EH500.jpg) | Red twin power sections, [working pantographs](#swap-the-working-arm) and 24 long boxes |
-| 60 | [EH500-21 Annaka](../Art/Fleet/Annaka.jpg) | Bright red cab, 12 numbered brown Taki 1200 wagons and a 95 km/h limit |
-| 46 | [DD51 Diesel Locomotive](../Art/Fleet/DD51.jpg) | Aichi 1801, [V12 cutaway](#inside-a-diesel-engine) and green Taki 1000 oil wagons |
-| 47 | [M250 Super Rail Cargo](../Art/Fleet/M250.jpg) | 16 cars, 28 removable containers and a [working crane](#move-a-container) |
+| 44 | [EF210 Momotaro](https://weston.github.io/kaitrain2/#train=EF210) · [Photo](../Art/Fleet/EF210.jpg) | Twin cabs on a six-axle engine, twelve Koki 107s and [60 short boxes](#try-the-shorter-boxes) |
+| 45 | [EH500 Kintaro](https://weston.github.io/kaitrain2/#train=EH500) · [Photo](../Art/Fleet/EH500.jpg) | Red twin power sections, [working pantographs](#swap-the-working-arm) and 24 long boxes |
+| 60 | [EH500-21 Annaka](https://weston.github.io/kaitrain2/#train=Annaka) · [Photo](../Art/Fleet/Annaka.jpg) | Bright red cab, 12 numbered brown Taki 1200 wagons and a 95 km/h limit |
+| 46 | [DD51 Diesel Locomotive](https://weston.github.io/kaitrain2/#train=DD51) · [Photo](../Art/Fleet/DD51.jpg) | Aichi 1801, [V12 cutaway](#inside-a-diesel-engine) and green Taki 1000 oil wagons |
+| 47 | [M250 Super Rail Cargo](https://weston.github.io/kaitrain2/#train=M250) · [Photo](../Art/Fleet/M250.jpg) | 16 cars, 28 removable containers and a [working crane](#move-a-container) |
 
 On a [company freight service](Captures/CargoUI.png), waiting goods and shipments use tonnes. The two towns generate goods independently of passengers. A shipment pays ¥950 per tonne upon arrival. The fare buttons affect passenger services only. A heavier load increases moving mass. **Crew seat** looks out from the engine. Containers remain on the wagons as the load counter changes. References include [Japan's transport ministry](https://www.mlit.go.jp/tetudo/tetudo_tk2_000022.html), the [JR Freight overview](https://www.carecprogram.org/uploads/2015-RWG-Meeting-P15_-JR-Freight_KNishimura_EN.pdf#page=16) and [DD51 photos](https://www.kanorail.com/DD51/DD51.htm).
 

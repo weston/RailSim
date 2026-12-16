@@ -10,6 +10,7 @@ import { interruptedDeparture } from './recovery-test.mjs';
 import { rideLayout } from './ride-layout-test.mjs';
 import { lensTest } from './lens-test.mjs';
 import { showroomTest } from './showroom-test.mjs';
+import { modelLinks } from './model-links-test.mjs';
 import { rideSpeeds } from './ride-speed-test.mjs';
 import { rideCurves } from './ride-bends-test.mjs';
 import { purchases } from './purchase-test.mjs';
@@ -365,6 +366,7 @@ try {
         continue;
       }
       if (!process.env.SAVES_ONLY) {
+        await modelLinks(b, site, engine.name());
         await showroomTest(b, site, engine.name());
         await lensTest(b, site, engine.name());
         await rideLayout(b, site, engine.name());
