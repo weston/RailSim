@@ -36,6 +36,27 @@ A different climb changes how hard the existing controller has to work. Of the 5
 
 The test counts simulation steps of 1/120 second. It groups steps with the normal speed controls away from the stop and takes them one at a time on the last few metres. An independent pass with single steps throughout gave the same arrival step and final position on 140 journeys.
 
+### All 70 trains
+
+I ran the [arrival test](../Web/route-arrival-checks.mjs) again on [main at 77ceac0](https://github.com/weston/kaitrain2/commit/77ceac0c2ba61a1fc7e6e099c64c508719e567d7) and [the scenery build at da89d10](https://github.com/weston/kaitrain2/commit/da89d10467f524093786516a5c10370a095e5618). All 7,140 pairs had identical ticket lengths and stopped within 1.19 m of the target. The existing controller reached 4,989 stops on exactly the same step. At the 95th percentile the absolute difference was 22 steps, or 0.183 s. The E353 from Kumamoto to Kagoshima had the largest difference. The trip took 155.01 s with the new grades and 156.91 s on main. In the E233 the largest difference was 0.125 s from Kobe to Osaka. I reran 15 trains on every line at one simulation step per call. All 1,530 runs matched the arrival steps and positions from the grouped test.
+
+The [survey check](../Web/route-checks.mjs) covered 986 distinct line and length combinations in the current fleet. It also covered the 2,585 combinations the save reader accepts, including current tickets, in 160 m steps up to 10.24 km. With both length options enabled, the test inspected 46,132,638 instances in 266,890 sections. It checked both directions, including the ground at each end of the platform.
+
+The [full-length check](../Web/route-full-checks.mjs) compared 944 pairs of E233 pictures from Driver and Outside, including the Fuji views, the Bisan crossing and the bridge on the Senmo line. Every decoded pair matched pixel for pixel. The [offline check](../Web/route-offline-checks.mjs) resumed a ticket from main on every line both ways in WebKit, using all 70 trains across the 102 tests. None of the resumed games made a network request.
+
+To run the same trips, set `BEFORE_BUILD` to the staged `BuildLocal/Web` directory from [77ceac0](https://github.com/weston/kaitrain2/commit/77ceac0c2ba61a1fc7e6e099c64c508719e567d7). Run the [browser setup](#reproduce-the-comparisons) and the following from the scenery checkout.
+
+```sh
+ALL_LENGTHS=1 SAVED_LENGTHS=1 node Web/route-checks.mjs
+CHECKOUT="$BEFORE_BUILD/../.." REPORT=BuildLocal/stops-main.json node Web/route-arrival-checks.mjs
+REPORT=BuildLocal/stops-scenery.json node Web/route-arrival-checks.mjs
+SINGLE_STEP=1 TRAINS=E233,RailStar,400L,Paleo,Max16,E353,885,700,300,200,8620,C58,D51,9600,E4 \
+  REPORT=BuildLocal/stops-single.json node Web/route-arrival-checks.mjs
+BEFORE_BUILD="$BEFORE_BUILD" node Web/route-full-checks.mjs
+Scripts/web.sh package
+BEFORE_BUILD="$BEFORE_BUILD" BROWSER=webkit node Web/route-offline-checks.mjs
+```
+
 ## What lies under the rails
 
 | Where to look | What to look for |
@@ -519,13 +540,15 @@ With the [revised Sunrise and 323](https://github.com/weston/kaitrain2/commit/c4
 
 On the Akita line the train in the loop is waiting to go to Morioka. Drive past it in the other direction and it should still say Morioka. The [sign check](../Web/route-destination-checks.mjs) reads the English lettering as the game paints each sign. It checks both trains on all 14 routes with another service. The LSE has a curtain with three service names. The 201 has a separate service blind below its destination board. The test checks each curtain at both ends, including the Holiday Rapid panel on the 201. Steam engines and freight trains have no passenger destination board. Neither does the DF200 on Seven Stars. A passenger train coming the other way still needs the correct destination.
 
-With the [60-train fleet](https://github.com/weston/kaitrain2/commit/d48ed22de2ec4e122e4f8968e54786524dcbfaef), the sign checks below cover 1,680 tickets per layout. The swap checks verify that the browser keeps the same program object for each shared finish. Removing the one-frame delay in a test copy caused the E233 to rebuild its paint when changing from the Tama crossing to the Chiba canals.
+With the [60-train fleet](https://github.com/weston/kaitrain2/commit/d48ed22de2ec4e122e4f8968e54786524dcbfaef), the sign checks covered 1,680 tickets per layout. The swap checks verify that the browser keeps the same program object for each shared finish. Removing the one-frame delay in a test copy caused the E233 to rebuild its paint when changing from the Tama crossing to the Chiba canals.
+
+On the [70-train build](https://github.com/weston/kaitrain2/commit/da89d10467f524093786516a5c10370a095e5618) the player and passing train signs matched their destinations on 1,960 tickets per layout in desktop Chromium and portrait WebKit. The swap test checked 72 departures on each of the desktop, phone and tablet layouts. All three reused the shared paint programs. The quick exit test also passed on all three, releasing 266 programs on each layout.
 
 ```sh
 node Web/route-swap-checks.mjs
 BROWSER=webkit DEVICE=phone node Web/route-swap-checks.mjs
 BROWSER=webkit DEVICE=ipad node Web/route-swap-checks.mjs
-export TRAINS=E233,E5,H5,N700S,Kamome,Chuo,GSE,VSE,LSE,E6,E7,923,0,500,E4,E235,E259,KiHa40,285,100,200,700,800,E8,E3,E2,D51,C62,C11,C57,C58,8620,9600,103,201,205,G1000,OM400,Rapit,K80000,K50000,N100,001,AE,E261,Stars,E001,87,EF210,EH500,DD51,M250,300,E1,E956,500W,Gunma,323,E926,G1140
+export TRAINS=E233,E5,H5,N700S,Kamome,Chuo,GSE,VSE,LSE,E6,E7,923,0,500,E4,E235,E259,KiHa40,285,100,200,700,800,E8,E3,E2,D51,C62,C11,C57,C58,8620,9600,103,201,205,G1000,OM400,Rapit,K80000,K50000,N100,001,AE,E261,Stars,E001,87,EF210,EH500,DD51,M250,300,E1,E956,500W,Gunma,323,E926,G1140,Annaka,Yama,Ginga,Hito,RailStar,400L,Paleo,Max16,E353,885
 node Web/route-destination-checks.mjs
 BROWSER=webkit DEVICE=phone node Web/route-destination-checks.mjs
 unset TRAINS
@@ -561,6 +584,8 @@ I checked 128,262 positions around the 14,280 photographs. A few of the checks n
 | 100 m | 331 | 361 |
 | 80 m | 278 | 92 |
 | 60 m | 54 | 10 |
+
+I also took the E233 over the 102 journeys in WebKit on a 1,024 × 768 tablet layout and an 844 × 390 landscape phone layout. The shortest visible stretch was 80 m on both. On the tablet, 78 of the 102 subjects stayed visible across all 160 m. On the landscape phone, 75 did. For 14 additional views of the mountains, marsh and Miyajima the shortest stretch was 80 m on the tablet and 60 m on the landscape phone.
 
 The [same thresholds](../Web/route-sights.mjs) apply to every cab. A pixel counts if removing the subject changes a colour channel by more than 22 out of 255, provided two normal renders agreed to within eight. The subject must cover more than 0.05% of the screen and change more than twice as many pixels as the repeat render. After excluding the leftmost and rightmost 5% of the frame, at least 0.03% of the full image must still show the subject. It takes a person to judge how easy the landmark is to recognise.
 
