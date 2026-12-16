@@ -11,5 +11,5 @@ inline V coachEdge(const Spec& s,double x,double h,bool split,bool top,int i){
     double lift=std::sqrt(std::max(0.,1.-std::pow(y/1.65,6)));
     return {x,y,(split?.905:1.27)+(s.conventional()?-.337:split?-.31:-.98)*lift};
 }
-void gangwayEnd(Model&,const Spec&,double height,bool split,Car role,Surface metal);
+void gangwayEnd(Model&,const Spec&,double height,bool split,Car role,Surface metal,double sideDepth=0.);
 }

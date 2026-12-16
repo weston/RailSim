@@ -215,6 +215,7 @@ void sleeperSide(Model& m,double a,double b,int k,bool lounge){
         }
     }
 }
+constexpr double sideSheetDepth=.054;
 void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,Opening kind,
                const RowPlan* layout=nullptr) {
     const bool windows=kind==Opening::Passenger || kind==Opening::Coach ||
@@ -236,7 +237,7 @@ void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,Openi
     if(kind==Opening::Coach && id==Series::Spacia)l.windows=Seal;
     if(entry && (id==Series::E235 || id==Series::Osaka))l={Alloy,Paint,Paint,Paint,Paint};
     auto sheet=[&](Surface s,double bottom,double top){
-        if(top>bottom)m.box(s,{x,y-sign*.027,(bottom+top)*.5},{span,.054,top-bottom});
+        if(top>bottom)m.box(s,{x,y-sign*sideSheetDepth/2,(bottom+top)*.5},{span,sideSheetDepth,top-bottom});
     };
     if(crew){
         const bool diesel=id==Series::DD51,stars=id==Series::SevenStars;
@@ -1533,7 +1534,7 @@ Model buildCar(Spec spec,Car role,CarBuild options){
         options.maxUnit=1;
     }
     const auto [animatedWiper,seats,separateChairs,trucks,collector,oneWay,doors,movingHandle,arm,
-                carIndex,separatePanels,animateJunior,noseDoors,cylinderCover,folds,sash,separateInterior,steerTrucks,separateFreight,maxUnit]=options;
+                carIndex,separatePanels,animateJunior,noseDoors,cylinderCover,folds,sash,separateInterior,steerTrucks,separateFreight,maxUnit,scenicService]=options;
     const bool p12=maxUnit==1 && spec.series==Series::MaxE4;
     if(noseDoors)*noseDoors={};
     if(arm)arm->meshes.clear();
@@ -1732,7 +1733,7 @@ Model buildCar(Spec spec,Car role,CarBuild options){
         const int car=driving?role==Car::Lead?0:6:carIndex;
         if(driving)buildNose(m,spec,role==Car::Tail,animatedWiper && role==Car::Lead);
         const auto cab=m.meshes.contains(Glazing)?m.meshes.at(Glazing).vertices.size():0;
-        seto::sleeper(m,spec,car,seats,doors);
+        seto::sleeper(m,spec,car,seats,doors,scenicService);
         saloonGlass(m,spec,cab,true);
         if(driving)cockpit(m,spec,role==Car::Tail);
         roofEquipment(m,spec,role,spec.roof(),collector,arm,car);
@@ -2003,7 +2004,11 @@ Model buildCar(Spec spec,Car role,CarBuild options){
                 numberPlate(m,p,{0,side,0},{-side,0,0},role==Car::Lead?"923-1":"923-7",.097,Iron,Paint,false);
             }
         }
-        gangwayEnd(m,spec,h,split,role,scheme(spec.series).roof);
+        // On the Tama and at Fukuyama the ends of the passing cars
+        // come into view beside the camera. Stop the stamping at the
+        // inside of the side sheets so their colours never overlap.
+        const bool boxed=scenicService && (spec.series==Series::E233 || spec.series==Series::Jet500);
+        gangwayEnd(m,spec,h,split,role,scheme(spec.series).roof,boxed?sideSheetDepth:0.);
         if(spec.locomotive()){
             double edge=L?-length:0.;
             m.box(Rubber,{edge,0,2.264},{.083,1.463,2.315});

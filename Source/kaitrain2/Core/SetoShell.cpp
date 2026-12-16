@@ -307,12 +307,21 @@ void cooler(Model& m,double at,double span){
     m.box(Enamel,{-at,0,h},{span,1.867,.048});
 }
 }
-void sleeper(Model& m,const Spec& s,int car,Seating* seats,Doors* doors){
+void sleeper(Model& m,const Spec& s,int car,Seating* seats,Doors* doors,bool exteriorOnly){
     auto rooms=plan(car);
     canopy(m,Skin{car==0 || car==6,1,s.length(car)},car);
     for(int k:{-1,1})wall(m,s,rooms,car,k,doors);
     gangwayEnd(m,s,s.roof(),false,roleOf(s,car),Body);
-    furniture(m,s,car,rooms,seats);
+    if(!exteriorOnly)furniture(m,s,car,rooms,seats);
+    else{
+        // From the next track the opposite windows should be hidden
+        // behind the private cabins. Keep a thin partition in place of
+        // the beds, leave the lounge open and step down between bogies.
+        const double front=car==0 || car==6?3.43:3.31;
+        const double back=car==2?14.96:s.length(car)-.55;
+        m.box(CamphorWood,{-(front+back)/2,0,2.42},{back-front,.055,2.64});
+        if(!motor(car))m.box(CamphorWood,{-10.56,0,.75},{9.76,.055,.7});
+    }
 }
 void roof(Model& m,const Spec& s,int car){
     const double length=s.length(car);

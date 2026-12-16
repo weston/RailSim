@@ -332,6 +332,8 @@ struct CarBuild {
     bool separateFreight=false;
     // Zero on a single Max, one or two for the two eight-car halves.
     int maxUnit=0;
+    // A train on the neighbouring line of a short scenic ride.
+    bool scenicService=false;
 };
 // The two coach variants share their seats and running gear. Equipment
 // above freight cabs is part of those locomotives and uses its own mounts.

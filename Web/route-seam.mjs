@@ -1,3 +1,17 @@
+// Dense changes in a very small patch can hide in the frame average.
+// These are short rides at the desktop test resolution. Keep the
+// exact same points for the stream check and the comparison sheet.
+export const panelViews = [
+  { train: 'E233', id: 6, reverse: true, cut: 480, view: 3, name: 'Narita · 480 m · Outside' },
+  { train: 'E233', id: 13, reverse: false, cut: 2240, view: 1, name: 'Towards Sapporo · 2,240 m · Driver' },
+  { train: 'E233', id: 44, reverse: true, cut: 480, view: 1, name: 'From Yonago · 480 m · Driver' },
+  { train: 'E233', id: 44, reverse: true, cut: 480, view: 3, name: 'From Yonago · 480 m · Outside' },
+  { train: '285', id: 1, reverse: false, cut: 1280, view: 3, name: '285 · Tama · 1,280 m · Outside' },
+  { train: '885', id: 34, reverse: true, cut: 2080, view: 3, name: '885 · Fukuyama · 2,080 m · Outside' },
+  { train: '885', id: 17, reverse: false, cut: 1120, view: 1, name: '885 · Yuzawa · 1,120 m · Driver' },
+  { train: '885', id: 50, reverse: false, cut: 320, view: 1, name: '885 · Kushiro · 320 m · Driver' },
+];
+
 // Across one rebase the camera travels less than half a millimetre.
 // Count high-contrast pixel changes, allowing for edge antialiasing.
 export async function sameView({ id, length, reverse, cut, view, train, capture = false }) {

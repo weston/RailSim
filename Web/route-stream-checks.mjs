@@ -4,7 +4,7 @@
 import { trainMetres, withGame } from './route-browser.mjs';
 import { distanceOf, firstTrain } from './rides.js';
 import { routes } from './routes.js';
-import { sameView } from './route-seam.mjs';
+import { panelViews, sameView } from './route-seam.mjs';
 import assert from 'node:assert/strict';
 
 const {
@@ -217,6 +217,9 @@ await withGame(
     assert.ok(levels.at(-1) <= levels[1], 'GL buffer growth ' + levels);
     for (const id of ids) {
       const length = lengthOf(id);
+      const panels = browser.device === 'desktop'
+        ? panelViews.filter((p) => p.id === id && p.train === TRAIN)
+        : [];
       for (const reverse of [false, true]) {
         const { edges } = await session(id, reverse);
         // Cover the open line, both station throats and every change of
@@ -224,9 +227,12 @@ await withGame(
         const cuts = ALL_SEAMS
           ? Array.from({ length: length / 160 - 1 }, (_, i) => (i + 1) * 160)
           : new Set([160, 160 * Math.round(length / 320), length - 640, length - 480, length - 160, ...edges]);
+        for (const p of panels) if (!ALL_SEAMS && p.reverse === reverse) cuts.add(p.cut);
         for (const cut of cuts) {
           for (const view of [1, 3]) {
             const change = await page.evaluate(sameView, { id, length, reverse, cut, view, train: TRAIN });
+            const panel = panels.find((p) => p.reverse === reverse && p.cut === cut && p.view === view);
+            if (panel) assert.ok(change.patch < 48, panel.name + ' flash ' + JSON.stringify(change));
             pairs.push({ id, reverse, cut, view, ...change });
             check();
           }

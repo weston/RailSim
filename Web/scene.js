@@ -350,7 +350,10 @@ export async function createScene(canvas, core, catalog, progress, initial) {
     const oneWay = !!latest.shift;
     const scenicService = slot === 1 && !!latest.shift?.scenery?.meet;
     const waiting = scenicService && latest.shift.scenery.meet.waiting;
-    const serviceLength = waiting ? entry.rideLength : entry.length;
+    // A full passing set (including the Sunrise) can be longer than
+    // its workshop version. Keep the last coach until it clears view.
+    const fullSet = waiting || (scenicService && spec.cars !== entry.cars);
+    const serviceLength = fullSet ? entry.rideLength : entry.length;
     const e233 = entry.code === 'E233' || entry.code === 'Chuo';
     let wiper, sign;
     const steam = [];

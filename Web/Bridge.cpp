@@ -268,8 +268,11 @@ val passing(int slot,int series,double position,bool reverse,double speed,bool o
         ||slot<1||slot>maxServices)return val::null();
     auto& peer=nearby[slot-1];
     adjacent[slot-1]=otherTrack;
-    // The train waiting between the snow sheds occupies the whole loop.
-    peer.design=corridor.loop&&otherTrack?ridePreset(Series(series)):preset(Series(series));
+    // Use the seven-car passenger sets in the Shidonai loop and on
+    // the Hakubi line. The short workshop 285 has different gangways.
+    const auto id=Series(series);
+    const bool sleeper=id==Series::Sunrise && corridor.shortRide && !corridor.course.empty();
+    peer.design=otherTrack && (corridor.loop || sleeper)?ridePreset(id):preset(id);
     peer.direction=reverse?-1:1;
     // Scenic traffic on the short railway continues on the straight
     // approaches beyond the passenger stops. Otherwise a late encounter
@@ -599,7 +602,7 @@ val comfort(double fraction){
     }
     return val(typed_memory_view(train.data.size(),train.data.data())).call<val>("slice");
 }
-val formation(const Spec& s,Assembly& train,Stage stage){
+val formation(const Spec& s,Assembly& train,Stage stage,bool scenicService=false){
     const bool shop=stage==Stage::Shop,oneWay=stage!=Stage::Shuttle,factory=stage==Stage::Factory || stage==Stage::Delivery;
     const int count=visibleCars(s,stage);
     const bool operate=shop && (s.hayabusa() || s.j21());
@@ -722,7 +725,8 @@ val formation(const Spec& s,Assembly& train,Stage stage){
                                     .cylinderCover=shop && (s.steam() || s.aichi()) && !i?&cover:nullptr,
                                     .folds=folding || s.lse()?&leaves:nullptr,.sash=shop && folding?&sash:nullptr,
                                     .separateInterior=shop && (s.maxSet() || s.heritage() || s.jnrLocal() || s.kansai() || s.gse() || s.spacia() || s.shiki() || s.mizukaze() || s.nanatsu()),
-                                    .steerTrucks=train.steer || train.independent,.separateFreight=s.railCargo() || s.hauledGoods()});
+                                    .steerTrucks=train.steer || train.independent,.separateFreight=s.railCargo() || s.hauledGoods(),
+                                    .scenicService=scenicService});
         if(train.steer)for(int j=0;j<int(gear.size())/2;j++){
             const auto type=jacobs::truck(s,i,j);
             if(!trucksByType.contains(type))trucksByType.emplace(type,mesh(jacobs::chassis(type),true));
@@ -1569,7 +1573,8 @@ val formation(const Spec& s,Assembly& train,Stage stage){
 val assemble(int slot) {
     if (!validSlot(slot)) return val::array();
     const auto* line=play.game.line;
-    return formation(spec(slot),assemblies[slot],stageFor(line));
+    const bool scenic=line && slot>0 && adjacent[slot-1] && corridor.shortRide && !corridor.course.empty();
+    return formation(spec(slot),assemblies[slot],stageFor(line),scenic);
 }
 
 void movingFrames(Assembly& train,const Spec& s,int i,const Motion& run,bool oneWay,bool shop,

@@ -4,11 +4,11 @@
 import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { trainMetres, withGame } from './route-browser.mjs';
-import { sameView } from './route-seam.mjs';
+import { panelViews, sameView } from './route-seam.mjs';
 import { distanceOf } from './rides.js';
 
 const { BEFORE_BUILD, BUILD = 'BuildLocal/Web', OUT } = process.env;
-const test = process.env.TRAMS === '1'
+const glass = process.env.TRAMS === '1'
   ? {
       title: 'Windows on the tram',
       line: 'Hiroshima → Kokura',
@@ -35,7 +35,19 @@ const test = process.env.TRAMS === '1'
         { train: 'K80000', name: 'Hinotori', tests: [] },
       ],
     };
-const { id, cut, reverse, rows } = test;
+const later = process.env.PANELS === '2';
+const panels = later || process.env.PANELS === '1';
+const test = panels
+  ? {
+      title: later ? 'Along the line' : 'At the change of origin',
+      line: later ? '285 and 885' : 'E233',
+      camera: 'Driver and Outside',
+      site: 'Distance from departure',
+      file: later ? 'Edges.webp' : 'Panels.webp',
+      rows: panelViews.filter((p) => (p.train !== 'E233') === later).map((p) => ({ ...p, tests: [] })),
+    }
+  : glass;
+const { rows } = test;
 const capture = Boolean(BEFORE_BUILD && OUT);
 assert.notEqual(BEFORE_BUILD, BUILD);
 for (const build of [BEFORE_BUILD, BUILD].filter(Boolean)) {
@@ -44,15 +56,16 @@ for (const build of [BEFORE_BUILD, BUILD].filter(Boolean)) {
     async (page, check, { device }) => {
       assert.equal(device, 'desktop', 'The compact renderer skips the reflection probe');
       await page.setViewportSize({ width: 1056, height: 594 });
-      for (const { train, tests } of rows) {
+      for (const { train, tests, id = test.id, cut = test.cut, reverse = test.reverse, view = 3 } of rows) {
         const length = Math.max(await trainMetres(page, train), 1000 * distanceOf(id));
         assert.ok(cut < length);
-        const site = { id, length, reverse, cut, view: 3, train, capture };
+        const site = { id, length, reverse, cut, view, train, capture };
         const change = await page.evaluate(sameView, site);
         check();
         const { x, y, patch, traffic } = change;
-        console.log(train, build, { x, y, patch, traffic });
-        assert.ok(traffic > 0 && change.diff < 0.01);
+        console.log(train, id, view, build, { x, y, patch, traffic });
+        if (!panels) assert.ok(traffic > 0);
+        assert.ok(change.diff < 0.01);
         if (build === BUILD) {
           // The original screen-wide test permits 95 pixels. At this
           // specific location even one third of a square is conspicuous.
@@ -72,10 +85,10 @@ for (const build of [BEFORE_BUILD, BUILD].filter(Boolean)) {
   );
 }
 
-async function sheet({ rows, title, line, site }) {
+async function sheet({ rows, title, line, site, camera = 'Outside' }) {
   const canvas = document.createElement('canvas');
   canvas.width = 1552;
-  canvas.height = 1118;
+  canvas.height = 158 + 480 * rows.length;
   const g = canvas.getContext('2d');
   g.fillStyle = '#0c1924';
   g.fillRect(0, 0, canvas.width, canvas.height);
@@ -89,13 +102,15 @@ async function sheet({ rows, title, line, site }) {
     g.fillText(label, x, y);
   }
   text(title, 32, 56, 38);
-  text(line + '     /     Outside     /     Day     /     HUD hidden', 1520, 54, 23, dim, 'right');
+  text(line + '     /     ' + camera + '     /     Day     /     HUD hidden', 1520, 54, 23, dim, 'right');
   text(site, 32, 114, 26);
   text('0.2 mm before', 912, 114, 24, mint, 'center');
   text('0.2 mm beyond', 1320, 114, 24, mint, 'center');
   for (const [index, { name, tests }] of rows.entries()) {
     const top = 143 + 480 * index;
-    const { x, y } = tests[0];
+    // The plane's tail is close to the left edge of the frame.
+    const left = Math.max(0, Math.min(1056 - 100, tests[0].x - 44));
+    const topEdge = Math.max(0, Math.min(594 - 52, tests[0].y - 20));
     g.fillStyle = '#354959';
     g.fillRect(32, top, canvas.width - 64, 2);
     text(name, 32, top + 44, 28);
@@ -112,11 +127,11 @@ async function sheet({ rows, title, line, site }) {
           const scale = 560 / img.width;
           g.strokeStyle = mint;
           g.lineWidth = 2;
-          g.strokeRect(32 + scale * (x - 44), top + 65 + scale * (y - 20), scale * 100, scale * 52);
+          g.strokeRect(32 + scale * left, top + 65 + scale * topEdge, scale * 100, scale * 52);
         }
         // Keep the crop centred on the original fault in all four shots.
         g.imageSmoothingEnabled = false;
-        g.drawImage(img, x - 44, y - 20, 100, 52, 712 + j * 408, yy, 400, 208);
+        g.drawImage(img, left, topEdge, 100, 52, 712 + j * 408, yy, 400, 208);
       }
     }
     text('Largest change in any 12 × 12 square', 32, top + 419, 22, dim);

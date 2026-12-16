@@ -47,8 +47,17 @@ export function checkPassing(run, models, core) {
   if (!meet || meet.waiting || !run.approachLength) return;
   const index = models.findIndex((m) => m.code === meet.code);
   if (models[index].freight) return;
+  if (meet.code === '285') {
+    const ordinary = core.passing(1, index, meet.at, true, 0, false);
+    assert.equal(ordinary.cars, models[index].cars, 'Only the scenic service uses the long set');
+  }
   core.passing(1, index, meet.at, true, 0, true);
   const cars = core.assemble(1);
+  if (meet.code === '285') {
+    assert.equal(cars.length, 7, 'The Sunrise passing near Yonago has seven cars');
+    assert.equal(cars.length, models[index].rideCars);
+    assert.ok(cars.every((car) => !car.seats?.length), 'The passing sleeper needs no berth interiors');
+  }
   assert.ok(cars.every((car) => car.bogies?.length === 2), meet.code);
   // Scene appends the independent bogies after all body and axle frames.
   const first = core.pose(1);
