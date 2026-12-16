@@ -156,6 +156,13 @@ export function passengers(root, faces, standing = false) {
   const pose = new T.Object3D(),
     color = new T.Color();
   const groups = [];
+  // Seated travellers share four InstancedMesh buffers across the
+  // entire fleet. Their bounds cannot tell whether any one ticket
+  // is in shot. Test the posed rider before writing an instance.
+  const lens = new T.Frustum(),
+    clip = new T.Matrix4(),
+    rider = new T.Sphere();
+  let framed = false;
   let high = false;
   for (let i = 0; i < 8; i++) {
     const close = i < 4;
@@ -173,12 +180,21 @@ export function passengers(root, faces, standing = false) {
     groups.push(batch);
     root.add(batch);
   }
-  function start(dt, dark, compact, eye, target) {
+  function start(dt, dark, compact, eye, target, camera) {
     time.value = dt;
     night.value = dark;
     high = !compact;
     origin.copy(eye);
     ahead.subVectors(target, eye).normalize();
+    framed = !!camera && !standing;
+    if (framed) {
+      // Use the shifted projection after the dock and safe area have
+      // been applied. The camera lives outside the rotated rail group.
+      camera.updateMatrixWorld();
+      root.updateWorldMatrix(true, false);
+      clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).multiply(root.matrixWorld);
+      lens.setFromProjectionMatrix(clip);
+    }
     for (const group of groups) group.count = 0;
   }
   function add(transform, key, speed = 0) {
@@ -190,6 +206,13 @@ export function passengers(root, faces, standing = false) {
     const detail = dist < (high ? 34 : 14);
     const variant = (detail ? 0 : 4) + (key % 4);
     const group = groups[variant];
+    if (framed) {
+      rider.copy(group.geometry.boundingSphere).applyMatrix4(transform);
+      // Cover the full range of head turns, lean and breathing in the
+      // shader. A head crossing the edge must stay visible throughout.
+      rider.radius += 0.241;
+      if (!lens.intersectsSphere(rider)) return;
+    }
     const i = group.count;
     if (i === group.instanceMatrix.count) return;
     group.count++;

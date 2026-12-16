@@ -822,7 +822,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
     rain.begin(latest, elapsed, paused ? 0 : dt, compact);
     eye.set(x, y, z);
     flow = exchange(latest, paused ? 0 : dt);
-    riders.start(elapsed, latest.shift?.sky === 2 ? 1 : 0, compact, eye, gaze.set(tx, ty, tz));
+    riders.start(elapsed, latest.shift?.sky === 2 ? 1 : 0, compact, eye, gaze.set(tx, ty, tz), camera);
     for (const train of trains) train.update(elapsed, eye);
     riders.finish();
     travel.light(trains[0]?.coaches, elapsed, compact, eye, gaze, flow);

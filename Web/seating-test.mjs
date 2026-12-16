@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { seating, seatRows } from './seating.js';
 import { interchange } from './platform.js';
 import { readDistant, readHeads, readOutfits } from './portraits.js';
-import { distantTraveller, traveller } from './travellers.js';
+import { distantTraveller, passengers, traveller } from './travellers.js';
 import { coachBatches, passengerChair } from './coach.js';
 import { Network } from './network.js';
 
@@ -140,6 +140,37 @@ function batchChecks() {
   assert.equal(a.children[0].geometry, b.children[0].geometry);
 }
 
+function checkPassengersInFrame(faces) {
+  const root = new T.Group();
+  root.rotation.x = -Math.PI / 2;
+  const crowd = passengers(root, faces);
+  const camera = new T.PerspectiveCamera(T.MathUtils.radToDeg(2 * Math.atan(0.5)), 1, 0.035, 1650);
+  const eye = new T.Vector3(0, -10, 2),
+    aim = new T.Vector3(0, 0, 2);
+  camera.position.set(0, 2, 10);
+  camera.lookAt(0, 2, 0);
+  const pose = new T.Matrix4();
+  function frame(xlist) {
+    crowd.start(0, 0, false, eye, aim, camera);
+    xlist.forEach((x, i) => crowd.add(pose.makeTranslation(x, 0, 1.68), i));
+    crowd.finish();
+    return root.children.reduce((n, g) => n + (g.visible ? g.count : 0), 0);
+  }
+  // The nominal visible range at this distance is -5 to +5.
+  // Leave a breathing margin so the jaw and arms can overlap the edge.
+  assert.equal(frame([-30, -5.13, 0, 5.13, 30]), 3);
+  assert.equal(frame([-32, 33]), 0);
+  camera.projectionMatrix.elements[8] = 0.5;
+  assert.equal(frame([6.87, 7.53]), 2);
+  assert.equal(frame([-6.87, -7.53]), 0);
+  camera.projectionMatrix.elements[8] = 0;
+  camera.lookAt(17, 2, 0);
+  aim.x = 17;
+  assert.equal(frame([-17, 0, 17]), 1);
+  // The seated buffers must not cast additional shadows outside the frame.
+  assert.ok(root.children.every((g) => !g.castShadow));
+}
+
 export function coachChecks(models) {
   batchChecks();
   const heads = readHeads(binary('Commuters.bin')),
@@ -150,6 +181,7 @@ export function coachChecks(models) {
   assert.equal(outfits.length, 4);
   assert.equal(distant.length, 4);
   assert.throws(() => readDistant(detail.slice(0, -1)));
+  checkPassengersInFrame({ heads, outfits, distant });
   for (const [i, head] of heads.entries())
     for (const standing of [true, false]) {
       const person = traveller(standing, i, head, outfits[i]);
