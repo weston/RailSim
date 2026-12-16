@@ -374,6 +374,27 @@ const miyajima = [
   })),
 );
 
+// Turn to the left in Driver and orbit the car in Outside. Pass the
+// same two drag offsets to each build and leave both frames uncropped.
+const trams = [1, 3].map((view) => {
+  const camera = view === 1 ? 'Driver' : 'Outside';
+  const ticket = (pitch) => ({
+    train: 'E233',
+    metres: 2880,
+    look: view === 1 ? [0.67, 0.076] : [-1.402, pitch],
+  });
+  return {
+    name: 'Trams-' + camera,
+    title: 'Trams by the station · ' + camera,
+    view,
+    sky: 0,
+    rows: [
+      [35, 2.22, 3.89, 'Three sections on the upper deck', false, ticket(0.003)],
+      [19, 2.22, 3.89, 'Purple doors at street level', true, ticket(-0.132)],
+    ],
+  };
+});
+
 let sheets = chuoOnly ? chuo : standard;
 if (process.env.FLEET === '1') sheets = [...chuo, ...sleeper];
 if (process.env.OBSERVATION === '1') sheets = raised;
@@ -385,6 +406,7 @@ if (process.env.RIDGES === '1') sheets = ridges;
 if (process.env.FIVE_TRAINS === '1') sheets = fiveTrains;
 if (process.env.KAYANUMA === '1') sheets = kayanuma;
 if (process.env.MIYAJIMA === '1') sheets = miyajima;
+if (process.env.TRAMS === '1') sheets = trams;
 const file = (sheet, side, index) => FRAMES + '/' + sheet.name + '-' + index + '-' + side + '.jpg';
 await matchedRides(
   sheets.flatMap((sheet) =>
@@ -395,6 +417,7 @@ await matchedRides(
       reverse: !!reverse,
       train: ticket.train,
       metres: ticket.metres,
+      look: ticket.look,
       percent: sheet.view === 1 ? cab : outside,
       file: (side) => file(sheet, side, i),
     })),
@@ -434,7 +457,7 @@ try {
       cards,
       train: sheet.train === 'Chuo' ? 'E233-0 Chuo Rapid' : sheet.train ?? 'E233',
       title: sheet.title,
-      wholeFrame: [fiveTrains, kayanuma, miyajima].includes(sheets),
+      wholeFrame: [fiveTrains, kayanuma, miyajima, trams].includes(sheets),
       wideCab: (sheets === fields || sheets === ridges) && sheet.train === 'E233',
       view: sheet.view,
       light: ['Day', 'Sunset', 'Night'][sheet.sky ?? 0],

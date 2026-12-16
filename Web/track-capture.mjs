@@ -16,13 +16,13 @@ export async function matchedRides(tickets) {
   for (const side of sides) {
     process.env.BUILD = side === 'before' ? BEFORE_BUILD : AFTER_BUILD;
     await withGame(async (page, check) => {
-      for (const { id, view, sky, reverse, percent, file, train = 'E233', metres } of tickets) {
+      for (const { id, view, sky, reverse, percent, file, train = 'E233', metres, look = [] } of tickets) {
         const shot = await page.evaluate(
-          async ({ view, metres, ...args }) => {
+          async ({ view, metres, look, ...args }) => {
             await window.loadRide(args);
-            return window.capture(view, metres);
+            return window.capture(view, metres, ...look);
           },
-          { id, view, sky, reverse, train, metres, full: false, progress: percent / 100 },
+          { id, view, sky, reverse, train, metres, look, full: false, progress: percent / 100 },
         );
         check();
         assert.ok(shot.length > 4000);

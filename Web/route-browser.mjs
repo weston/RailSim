@@ -168,9 +168,9 @@ export async function withGame(use, profile = false, observeStream = false) {
           throw Error('Could not board ' + id);
         core.command('journeyPower', 0);
       };
-      window.capture = (view, expectedMetres) => {
+      window.capture = (view, expectedMetres, yaw = 0, pitch = 0) => {
         core.command('view', view);
-        const cam = core.step(0, 0, 0, false, false, 0, 0).slice();
+        const cam = core.step(0, 0, 0, false, false, yaw, pitch).slice();
         const state = core.status();
         if (state.view !== view) throw Error('Wrong camera');
         if (expectedMetres !== undefined) {

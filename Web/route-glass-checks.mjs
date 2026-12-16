@@ -1,6 +1,6 @@
-// The first return curve from Yokohama used to turn one reflected
-// catenary mast into a dark flash in either of the Kintetsu windscreens.
-// Compare two settled renders at the same boundary as the stream test.
+// Compare two settled renders at a change of world origin. A catenary
+// mast could flash in the glass of the two Kintetsu cabs. At Hiroshima
+// it was the glazing on the tram, visible behind the departing train.
 import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { trainMetres, withGame } from './route-browser.mjs';
@@ -8,10 +8,34 @@ import { sameView } from './route-seam.mjs';
 import { distanceOf } from './rides.js';
 
 const { BEFORE_BUILD, BUILD = 'BuildLocal/Web', OUT } = process.env;
-const rows = [
-  { train: 'K50000', name: 'Shimakaze', tests: [] },
-  { train: 'K80000', name: 'Hinotori', tests: [] },
-];
+const test = process.env.TRAMS === '1'
+  ? {
+      title: 'Windows on the tram',
+      line: 'Hiroshima → Kokura',
+      site: '320 m from Hiroshima',
+      id: 35,
+      reverse: false,
+      cut: 320,
+      file: 'TramWindows.webp',
+      rows: [
+        { train: 'G1140', name: 'Ginza Retro', tests: [] },
+        { train: 'E5', name: 'E5', tests: [] },
+      ],
+    }
+  : {
+      title: 'The mast in the glass',
+      line: 'Yokohama → Tokyo',
+      site: '640 m from Yokohama',
+      id: 1,
+      reverse: true,
+      cut: 640,
+      file: 'Glass.webp',
+      rows: [
+        { train: 'K50000', name: 'Shimakaze', tests: [] },
+        { train: 'K80000', name: 'Hinotori', tests: [] },
+      ],
+    };
+const { id, cut, reverse, rows } = test;
 const capture = Boolean(BEFORE_BUILD && OUT);
 assert.notEqual(BEFORE_BUILD, BUILD);
 for (const build of [BEFORE_BUILD, BUILD].filter(Boolean)) {
@@ -21,9 +45,9 @@ for (const build of [BEFORE_BUILD, BUILD].filter(Boolean)) {
       assert.equal(device, 'desktop', 'The compact renderer skips the reflection probe');
       await page.setViewportSize({ width: 1056, height: 594 });
       for (const { train, tests } of rows) {
-        const length = Math.max(await trainMetres(page, train), 1000 * distanceOf(1));
-        assert.equal(length, 2240);
-        const site = { id: 1, length, reverse: true, cut: 640, view: 3, train, capture };
+        const length = Math.max(await trainMetres(page, train), 1000 * distanceOf(id));
+        assert.ok(cut < length);
+        const site = { id, length, reverse, cut, view: 3, train, capture };
         const change = await page.evaluate(sameView, site);
         check();
         const { x, y, patch, traffic } = change;
@@ -38,9 +62,9 @@ for (const build of [BEFORE_BUILD, BUILD].filter(Boolean)) {
         tests.push(change);
       }
       if (build === BUILD && capture) {
-        const image = await page.evaluate(sheet, rows);
+        const image = await page.evaluate(sheet, test);
         await mkdir(OUT, { recursive: true });
-        await writeFile(OUT + '/Glass.webp', Buffer.from(image, 'base64'));
+        await writeFile(OUT + '/' + test.file, Buffer.from(image, 'base64'));
       }
     },
     true,
@@ -48,7 +72,7 @@ for (const build of [BEFORE_BUILD, BUILD].filter(Boolean)) {
   );
 }
 
-async function sheet(rows) {
+async function sheet({ rows, title, line, site }) {
   const canvas = document.createElement('canvas');
   canvas.width = 1552;
   canvas.height = 1118;
@@ -64,9 +88,9 @@ async function sheet(rows) {
     g.textAlign = align;
     g.fillText(label, x, y);
   }
-  text('The mast in the glass', 32, 56, 38);
-  text('Yokohama → Tokyo     /     Outside     /     Day     /     HUD hidden', 1520, 54, 23, dim, 'right');
-  text('640 m from Yokohama', 32, 114, 26);
+  text(title, 32, 56, 38);
+  text(line + '     /     Outside     /     Day     /     HUD hidden', 1520, 54, 23, dim, 'right');
+  text(site, 32, 114, 26);
   text('0.2 mm before', 912, 114, 24, mint, 'center');
   text('0.2 mm beyond', 1320, 114, 24, mint, 'center');
   for (const [index, { name, tests }] of rows.entries()) {

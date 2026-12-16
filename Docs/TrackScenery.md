@@ -190,6 +190,17 @@ In Toyama look down at street level. The [Portram](https://www.city.toyama.lg.jp
 
 The [tram models](../Web/approach-trams.js) share the platform, overhead wire and turning points. Each car uses one batch of boxes including its lights. Separate bands for the glass and body panels keep the distant windows from flashing as the train passes a cell boundary. The [station test](../Web/route-station-checks.mjs) follows both cars to each end of the track and back.
 
+The [side window in Driver](Captures/Track/Trams-Driver.webp) and [view across the train in Outside](Captures/Track/Trams-Outside.webp) compare two versions of this branch, [c7317d5](https://github.com/weston/kaitrain2/commit/c7317d5e4ef9cce60a606676fcc547749b178aab) and [fbfcf6a](https://github.com/weston/kaitrain2/commit/fbfcf6a019aee382cf5e696d16c7e411bfd8997c). These four pairs are separate from the comparisons against main. Each pair uses the same drag angles and keeps the whole frame.
+
+In [this close-up](Captures/Track/TramWindows.webp), find the tram behind the yellow train. At 320 m out of Hiroshima, a dark inset was just a centimetre inside the white panel. A 0.4 mm move across a change of world origin could turn the end of the tram white. The largest change in a 12 × 12 square fell from 68 pixels to five on the Ginza Retro and from 68 to three on the E5. The test searches the whole screen on each build. The crops stay on the same patch of glass.
+
+To repeat the comparison, set `BEFORE_BUILD` and `AFTER_BUILD` to the two built web directories, in that order.
+
+```sh
+TRAMS=1 BEFORE_BUILD="$BEFORE_BUILD" AFTER_BUILD="$AFTER_BUILD" node Web/track-review.mjs
+TRAMS=1 BEFORE_BUILD="$BEFORE_BUILD" BUILD="$AFTER_BUILD" OUT=Docs/Captures/Track node Web/route-glass-checks.mjs
+```
+
 ## The old transfer at Shin-Yatsushiro
 
 For a few years passengers on the new Kyushu Shinkansen stepped across the same platform to reach the [Relay Tsubame](https://www.mlit.go.jp/hakusyo/mlit/h15/hakusho/h16/html/F2062c10.html). The return from Kagoshima gives a particularly clear view of its [sloping cab and four lamps](https://www.uraken.net/railstation/ressha/ltdexp_rtsubame.html). This short ride combines that historic view with the later [Miyazaki highway bus](https://en.www.sankobus.jp/bus/bsmiyazaki/) and the [park south of the station](https://www.city.yatsushiro.lg.jp/kiji00319394/index.html). The bronze dragon-turtle and the red roofs over the shelter reflect the [Gamesan Park photographs](https://cxc-kumamoto.com/gamesanpark/).
