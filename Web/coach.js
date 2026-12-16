@@ -179,7 +179,15 @@ export function slidingDoors(cars, materials) {
       const body = car.body.slice(),
         parts = car.parts.slice();
       for (let j = 0; j < n; j++) {
-        const drive = { index: first + j, x: 0, y: 0, c: 1, s: 0, folding: !!car.folding, ranges: [] };
+        const drive = {
+          index: first + j,
+          x: 0,
+          y: 0,
+          c: 1,
+          s: 0,
+          folding: !!car.folding || !!car.swing,
+          ranges: [],
+        };
         drives.push(drive);
         // Keep cab door windows independent of the windscreen's
         // interior visibility and rain treatment.
@@ -377,13 +385,26 @@ export function coachBatches(train, build, manufacturing, shared) {
       }
       templates.clear();
     },
+    // The leading car has its own instance range, so a shunt can leave
+    // the coaches behind without rebuilding wheelsets or running gear.
+    engineOnly(isolate) {
+      for (const { poses, meshes } of batches)
+        for (const m of meshes) m.visible = !isolate || poses[0].car === 0;
+    },
     update() {
       for (const { poses, meshes, bounds, local } of batches) {
         const batch = meshes[0];
         bounds.makeEmpty();
         for (let i = 0; i < poses.length; i++) {
           const { node, body } = poses[i];
-          const transform = body ? world.multiplyMatrices(body.matrix, node.matrix) : node.matrix;
+          // A tilting car has a counter-rotated truck between the body
+          // and its axles. Follow the same local frames as an unbatched
+          // mesh. Stop before the shared train transform.
+          let transform = node.matrix;
+          if (body) {
+            transform = world.copy(node.matrix);
+            for (let p = node.parent; p && p !== train; p = p.parent) world.premultiply(p.matrix);
+          }
           batch.setMatrixAt(i, transform);
           bounds.union(placed.copy(local).applyMatrix4(transform));
         }

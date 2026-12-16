@@ -3,7 +3,7 @@
 
 namespace rail {
 namespace {
-// All three types fit two seats either side of the narrower aisle.
+// Most cars fit two seats either side of the narrower aisle.
 // Build in the same full-width coordinates as the wall, then let
 // sizeBody apply the real width once, including the aisle and racks.
 constexpr double seatLevel=1.746;
@@ -99,8 +99,54 @@ Model miniChair(Series id,bool green){
     return m;
 }
 
+// The L3 seats predate the tall winged seats on the L63. A broad
+// one-piece headrest carries a folded half cover on both classes.
+Model tsubasaChair(int car){
+    Model m;
+    const bool first=car==0;
+    const Surface fabric=first?CharcoalWeave:car<5?PlumWeave:RiverWeave;
+    const Surface linen=first?Yellow:Plaster;
+    double width=first?.277:.244;
+    auto back=[](double z,double d){return V{-.165-.142*z+d,0,z};};
+    m.box(Iron,{-.026,0,-.178},{.401,2*width,.071});
+    upholster(m,fabric,{.047,0,-.064},{.231,width,.084},{.067,.044,.052},false);
+    m.beam(CabMist,back(-.148,-.022),back(.564,-.022),width*1.981,.058);
+    for(int j=0;j<3;j++){
+        const double z=.106+.209*j;
+        upholster(m,fabric,back(z,.049-.013*j),{.088,width,.124},{.046,.048,.032},false);
+    }
+    upholster(m,fabric,back(.68,.027),{.105,width+.005,.151},{.066,.056,.055},false);
+    constexpr V wrap[]={{-.103,0,.567},{-.119,0,.767},{-.139,0,.817},
+                        {-.185,0,.84},{-.304,0,.84},{-.349,0,.805},{-.341,0,.719}};
+    for(size_t j=1;j<std::size(wrap);j++)
+        m.beam(linen,wrap[j-1],wrap[j],first?.324:.301,.013);
+    for(double k:{-1.,1.}){
+        double y=k*(width+.018);
+        m.beam(Console,{-.169,y,-.144},{.152,y,.156},.044,.072);
+        m.box(first?Timber:Console,{0,y,.148},{.433,.046,.077});
+        upholster(m,Iron,{.019,y,.199},{.231,.027,.03},{.023,.011,.012},false);
+        m.box(Alloy,{.218,y,.153},{.021,.043,.041});
+        m.tube(Seal,{.227,y,.154},{.235,y,.154},.013,8);
+    }
+    if(first){
+        m.beam(Iron,{-.116,0,-.221},{.27,0,-.336},.326,.052);
+        upholster(m,CharcoalWeave,{.286,0,-.309},{.086,.224,.044},{.036,.044,.029},false);
+    }
+    m.beam(Iron,back(.21,-.068),back(.536,-.068),.418,.027);
+    m.beam(Linen,back(.231,-.084),back(.518,-.084),.383,.022);
+    m.box(Alloy,back(.516,-.108),{.018,.075,.027});
+    m.box(Plaster,back(.079,-.08),{.018,.182,.228});
+    m.box(Stripe,back(.145,-.091),{.012,.182,.034});
+    for(int j=-4;j<=4;j++){
+        const V v{0,.05*j,0};
+        m.beam(Seal,back(-.082,-.072)+v,back(.116,-.134)+v,.008,.009);
+    }
+    m.box(Console,back(.116,-.134),{.009,.416,.014});
+    return m;
+}
+
 void miniCabin(Model& m,const Spec& s,const RowPlan& plan,int car,Seating* seats,bool draw){
-    const bool old=s.series==Series::E3,akita=s.series==Series::E6;
+    const bool old=s.l3() || s.series==Series::E3,akita=s.series==Series::E6;
     const bool green=plan.green,rear=car==6;
     const double direction=rear?-1.:1.;
     const auto panel=old?Timber:green?Oak:akita?Linen:CabSlate;
@@ -118,7 +164,7 @@ void miniCabin(Model& m,const Spec& s,const RowPlan& plan,int car,Seating* seats
             m.box(Seal,{x-side*.038,k*.614,2.521},{.014,.115,.264});
             m.box(Display,{x-side*.048,k*.614,2.57},{.009,.067,.064});
         }
-        const auto number=old?"L63":akita?"Z8":"G7";
+        const auto number=s.l3()?"L3":old?"L63":akita?"Z8":"G7";
         numberPlate(m,{x-side*.046,0,3.208},{-double(side),0,0},{0,-double(side),0},
                     number,.089,Light,Console);
         // Overhead baggage racks, indirect lighting, and the returned
@@ -148,7 +194,8 @@ void miniCabin(Model& m,const Spec& s,const RowPlan& plan,int car,Seating* seats
     }
     if(old && green)for(double x=start;x>end;x-=.249)
         m.box(Iron,{x,0,1.275},{.083,.773,.007});
-    const Model chair=draw?miniChair(s.series,green):Model{};
+    const Model chair=!draw?Model{}:s.l3()?tsubasaChair(car):miniChair(s.series,green);
+    constexpr double widePositions[]={-1.206,-.539,0,1.097};
     for(int row=0;row<plan.rows;row++){
         const double x=start-(row+.5)*plan.pitch;
         const int mask=miniPlaces(s,car,row,plan.rows);
@@ -158,7 +205,7 @@ void miniCabin(Model& m,const Spec& s,const RowPlan& plan,int car,Seating* seats
             if(!(mask&(1<<j)))continue;
             // 1A and 2A in car 12 are bookable wheelchair spaces.
             // Keep them out of the list of fixed seat and rider anchors.
-            const V p{x,direction*centre[j],seatLevel};
+            const V p{x,direction*(s.l3() && green?widePositions[j]:centre[j]),seatLevel};
             if(bay && row<2 && j==0){
                 m.box(Alloy,{x,p.y+.184,1.276},{.946,.819,.011});
                 m.box(CharcoalWeave,{x,p.y+.184,1.283},{.909,.779,.004});

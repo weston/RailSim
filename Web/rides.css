@@ -579,11 +579,11 @@
 #rr-modal::backdrop {
   background: #051d2cd9;
 }
-#rr-modal:is([data-view='trains'], [data-view='pickTrain']) {
+#rr-modal:is([data-view='trains'], [data-view='pickTrain'], [data-view='gallery']) {
   width: min(960px, 95vw);
   overflow: hidden;
 }
-#rr-modal:is([data-view='trains'], [data-view='pickTrain'])[open] {
+#rr-modal:is([data-view='trains'], [data-view='pickTrain'], [data-view='gallery'])[open] {
   display: flex;
   flex-direction: column;
 }
@@ -895,6 +895,145 @@
   gap: 12px;
   overscroll-behavior: contain;
   padding: 2px;
+}
+#rr-modal[data-view='gallery'] {
+  height: min(910px, calc(94dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+  padding-inline: max(clamp(12px, 4vw, 21px), env(safe-area-inset-left), env(safe-area-inset-right));
+}
+.rr-gallery-controls {
+  display: grid;
+  gap: 4px;
+  flex-shrink: 0;
+  margin-bottom: 8px;
+}
+#rr-modal .rr-gallery-controls .rr-find {
+  padding: 0;
+  gap: 8px;
+  min-width: 0;
+}
+.rr-swatches {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  margin-inline: -4px;
+}
+.rr-swatches button {
+  padding: 0;
+  min-height: 44px;
+  background: none;
+}
+.rr-swatches i {
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px #0b2e3f33;
+  color: white;
+}
+.rr-swatches [data-paint='all'] i {
+  background: radial-gradient(white 0 40%, transparent 43%), conic-gradient(#eb3850,#ffca3e,#04a578,#006dde,#af53ed,#eb3850);
+  color: var(--rr-ink);
+}
+.rr-swatches [data-paint='red'] i {background: linear-gradient(120deg,#f62c45 58%,#ff8135 60%)}
+.rr-swatches [data-paint='yellow'] i {background: #ffca23; color: var(--rr-ink)}
+.rr-swatches [data-paint='green'] i {background: #009c7b}
+.rr-swatches [data-paint='blue'] i {background: #1964ce}
+.rr-swatches [data-paint='pink'] i {background: linear-gradient(120deg,#e652a7 48%,#8849bd 50%)}
+.rr-swatches [data-paint='white'] i {background: linear-gradient(120deg,white 53%,#b2c1cb 55%); color: var(--rr-ink)}
+.rr-swatches [data-paint='black'] i {background: #1b252e}
+.rr-swatches button[aria-pressed='true'] i {
+  outline: 2px solid var(--rr-ink);
+  outline-offset: 2px;
+}
+.rr-swatches button[aria-pressed='false'] svg {
+  display: none;
+}
+.rr-swatches button:disabled {opacity: .23}
+.rr-swatches button:enabled:hover i {transform: scale(1.05)}
+@media (min-width: 750px), (min-width: 520px) and (max-height: 430px) {
+  .rr-gallery-controls {
+    grid-template-columns: minmax(0, 1fr) min(45%, 370px);
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+}
+@media (max-width: 749px) and (max-height: 430px) {
+  .rr-swatches i {width: 22px; height: 22px}
+  .rr-gallery-controls {margin-bottom: 6px}
+}
+.rr-find label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: white;
+  box-shadow: inset 0 0 0 1px #12617444;
+  border-radius: 14px;
+  padding: 0 11px;
+  color: #406272;
+  min-width: 0;
+  flex: 1;
+}
+.rr-find label:focus-within {
+  box-shadow: inset 0 0 0 2px #008971;
+}
+.rr-find input {
+  color: var(--rr-ink);
+  font: inherit;
+  font-size: 16px;
+  min-width: 0;
+  width: 100%;
+  height: 44px;
+  border: none;
+  outline: none;
+  background: transparent;
+  padding: 0;
+}
+.rr-family {
+  position: relative;
+  max-width: 46%;
+  min-width: 0;
+}
+.rr-find .rr-family select {
+  max-width: 100%;
+  height: 44px;
+  padding: 0 28px 0 11px;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.rr-family svg {
+  position: absolute;
+  right: 7px;
+  top: 50%;
+  width: 16px;
+  pointer-events: none;
+  transform: translateY(-50%) rotate(90deg);
+}
+.rr-no-trains {
+  margin: auto;
+  display: grid;
+  text-align: center;
+  gap: 12px;
+}
+#rr-modal[data-view='gallery'] .rr-model {
+  background: #eaf2f3;
+  color: var(--rr-ink);
+  text-decoration: none;
+  touch-action: manipulation;
+  gap: 6px;
+  min-height: 0;
+}
+#rr-modal[data-view='gallery'] .rr-model:is(:hover, :focus-visible) {
+  background: #cdf4e9;
+  box-shadow: inset 0 0 0 2px #008971;
+}
+#rr-modal[data-view='gallery'] .rr-model:focus-visible {
+  outline: 2px solid #007562;
+}
+#rr-modal[data-view='gallery'] .rr-model small {
+  color: #3d6375;
+  font-size: 12px;
+  font-weight: 620;
+  gap: 2px;
 }
 .rr-model {
   position: relative;
@@ -2439,18 +2578,28 @@
   color: #30210b;
 }
 @media (max-width: 455px), (max-height: 510px) and (max-width: 610px) {
-  #rr-exhibit .rr-tours:has([data-model='join']:not([hidden])) {
+  #rr-exhibit .rr-tours:has(:is([data-model='join'], [data-model='phone'], [data-model='snow'], [data-model='box']):not([hidden])) {
     gap: 4px;
   }
-  #rr-exhibit .rr-tours:has([data-model='join']:not([hidden])) button {
+  #rr-exhibit .rr-tours:has(:is([data-model='join'], [data-model='phone'], [data-model='snow'], [data-model='box']):not([hidden])) button {
     padding: 0 9px;
     gap: 4px;
     font-size: 14px;
   }
 }
 @media (max-width: 354px), (max-height: 510px) and (max-width: 570px) {
-  #rr-exhibit .rr-tours:has([data-model='join']:not([hidden])) [data-model='recline'] svg {
+  #rr-exhibit .rr-tours:has(:is([data-model='join'], [data-model='phone'], [data-model='snow'], [data-model='box']):not([hidden])) [data-model='recline'] svg {
     display:none;
+  }
+}
+@media (max-width: 406px), (max-height: 510px) and (max-width: 670px) {
+  #rr-exhibit .rr-tours:has([data-model='cart']) button,
+  #rr-exhibit .rr-tours:has([data-model='snow']):has([data-model='join']) button {
+    padding: 0 7px;
+  }
+  #rr-exhibit .rr-tours:has([data-model='cart']) button svg,
+  #rr-exhibit .rr-tours:has([data-model='snow']):has([data-model='join']) button svg {
+    display: none;
   }
 }
 @media (max-width: 456px), (max-height: 510px) and (max-width: 610px) {
@@ -2468,6 +2617,17 @@
     display: none;
   }
 }
+@media (max-width: 375px), (max-height: 510px) and (max-width: 625px) {
+  #rr-exhibit .rr-tours:has([data-model='miniature'], [data-model='lunch'], [data-model='screen'], [data-model='pack'], [data-model='turntable']) svg {
+    display: none;
+  }
+  #rr-exhibit .rr-tours:has([data-model='miniature'], [data-model='lunch'], [data-model='screen'], [data-model='pack'], [data-model='turntable']) button {
+    font-size: 13px;
+    padding-inline: 6px;
+    gap: 0;
+  }
+}
+#rr-exhibit .rr-tours :is([data-model='park'], [data-model='carry']),
 #rr-exhibit .rr-lift [data-model='lift'] {
   background: #0b6248;
   color: white;
@@ -2484,10 +2644,29 @@
   background: var(--rr-mint);
 }
 @media (max-height: 510px) and (orientation: landscape) {
+  /* Keep the corner free for Close and let the name wrap before the
+     activity row, whose width changes as compartments open and close. */
+  .rr-studio {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    gap: 8px;
+    padding: var(--margin) calc(var(--margin) + 56px) 0 var(--margin);
+  }
+  .rr-studio .rr-caption,
   #rr-exhibit .rr-tours {
-    left: auto;
-    right: calc(var(--margin) + 56px);
-    top: var(--margin);
+    position: relative;
+    inset: auto;
+    grid-row: 1;
+  }
+  .rr-studio .rr-caption {
+    width: fit-content;
+    max-width: 100%;
+    grid-column: 1;
+  }
+  #rr-exhibit .rr-tours {
+    grid-column: 2;
   }
   #rr-exhibit .rr-tours button {
     gap: 4px;
@@ -2530,6 +2709,42 @@
   bottom: calc(122px + var(--margin));
   display: grid;
   gap: 6px;
+}
+@media (orientation: portrait) and (max-width: 520px) {
+  /* Let a long train name or a two-line activity move the buttons down. */
+  .rr-caption,
+  #rr-exhibit .rr-tours {
+    position: relative;
+    inset: auto;
+    width: fit-content;
+    margin: var(--margin) 0 0 var(--margin);
+  }
+  .rr-caption {
+    max-width: calc(100% - 78px);
+    padding: 9px 12px;
+  }
+  #rr-exhibit .rr-tours {
+    max-width: calc(100% - 2 * var(--margin));
+  }
+}
+@media (orientation: portrait) and (max-width: 359px) {
+  #rr-exhibit .rr-studio.in-tour .rr-tours:has([data-model='cart'], [data-model='blinds']) button {
+    font-size: 13px;
+    padding-inline: 5px;
+    gap: 4px;
+  }
+  .rr-caption h2 {
+    font-size: 17px;
+  }
+  .rr-caption span {
+    font-size: 13px;
+  }
+}
+@media (orientation: portrait) and (max-height: 740px) {
+  /* Clear the outer end of a long nose on short phones. */
+  .rr-studio:not(.in-cab, .in-tour) .rr-zoom-model {
+    grid-auto-flow: column;
+  }
 }
 .rr-stand {
   width: min(570px, 96%);

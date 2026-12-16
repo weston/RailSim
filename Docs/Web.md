@@ -16,11 +16,15 @@ The first round trip opens **Build** and **Train shop** at the top of the map. *
 
 Tap **3D** on a card in **Train shop** to [inspect a train](Fleet.md#inspect-a-train) for free. Drag to turn it, pinch to zoom and move the slider along its length. Try **Back → Cab** on the E956 ALFA-X to look out from the other end.
 
+Open the [3D gallery](https://weston.github.io/kaitrain2/#trains) to browse by colour, group or name before the first round trip. Tap a photo and close the model to get back to your place in the list. Close the gallery to play.
+
+On the hosted game you can bookmark the address while the 3D view is open. For example, [open the E4 Max](https://weston.github.io/kaitrain2/#train=E4) and tap **Lift**. A bookmark opens the same train on another device. Your balance and saved rides stay on the device where you play.
+
 After you build a second route, use the arrows beside **My routes** or the left and right arrow keys to switch routes. Open **My routes** to preview a line on the map. Tap **Select route** to use it or close the list to keep your current ride. You can also tap a track directly on the map without changing the zoom.
 
 When you buy a train, watch the cranes and robots assemble it. Pause, drag the time slider or tap **Skip**. On a keyboard use Space to pause and Enter to skip. Your train is saved before the animation starts. The ticket opens with your new train selected. Devices with reduced motion enabled skip the animation automatically.
 
-[Watch a purchase and the full E5 assembly](https://weston.github.io/kaitrain2/Trainworks.mp4) (22 seconds, with game audio). The clip is optional and stays out of the offline download.
+[Watch a purchase and the full E5 assembly](https://weston.github.io/kaitrain2/Trainworks.mp4) (22 seconds) or [tour ten trains in the 3D viewer](https://weston.github.io/kaitrain2/Fleet.mp4) (69 seconds). Both videos stay out of the offline download.
 
 Each ride earns ¥100. A full passive meter adds another ¥100 after 100 minutes on or off the device. Finishing a ride reopens the meter. Spending or reloading does not reset it.
 
@@ -103,7 +107,7 @@ The camera icon at the top opens **Photo mode** and pauses the trip. Drag the sc
 
 ![Driving the N700S in rain in WebKit](Captures/N700S-rain.jpg)
 
-The cab shows speed, acceleration, the current speed limit and the passenger or freight load. All 22 Shinkansen have moving windscreen wipers that clear a matching path in rain. Light graphics retains the window droplets, ground contact shadows and analog speedometer, and skips local reflection captures, refraction and directional shadow maps.
+The cab shows speed, acceleration, the current speed limit and the passenger or freight load. All 25 Shinkansen have moving windscreen wipers that clear a matching path in rain. Light graphics retains the window droplets, ground contact shadows and analog speedometer, and skips local reflection captures, refraction and directional shadow maps.
 
 ### Saves
 

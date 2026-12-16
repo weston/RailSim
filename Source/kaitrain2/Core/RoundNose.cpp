@@ -13,11 +13,11 @@ double arc(double x){return std::sqrt(std::max(0.,1.-x*x));}
 // plough below it and turn into four flat cab panes above the shoulders.
 struct Cab {
     const bool snow;
-    const double length,scale,radius,height,rim,foot,head;
+    const double length,scale,radius,height,rim,foot,head,roof;
     explicit Cab(const Spec& s):snow(s.series==Series::Bullet200),
         length(s.type().noseCm*.01),scale(s.nose()/length),
         radius(snow?.731:.803),height(snow?1.832:1.872),rim(snow?.356:.395),
-        foot(snow?3.383:3.089),head(snow?4.076:3.815){}
+        foot(snow?3.383:3.089),head(snow?4.076:3.815),roof(s.roof()){}
     double width(double x)const{
         const double run=snow?2.668:2.723;
         return 1.65-(1.65-radius)*std::pow(std::max(0.,1.-(x-rim)/run),snow?2.14:2.319);
@@ -33,7 +33,7 @@ struct Cab {
         if(d<=foot)return hood(d);
         const double lip=snow?3.536:3.604;
         if(d<=head)return std::lerp(hood(foot),lip,(d-foot)/(head-foot));
-        return lip+(3.81-lip)*arc(1.-std::min(1.,(d-head)/1.035));
+        return lip+(roof-lip)*arc(1.-std::min(1.,(d-head)/1.035));
     }
     double drop(double d)const{
         // Broad, rounded forehead above the lamps. The two shoulders
@@ -140,7 +140,7 @@ void shell(Model& m,const Cab& c,int k){
 
 // Make the socket, joint and six small lugs follow the dome. The two
 // vertical lights in each recess sit at different depths on the face.
-void couplingCover(Model& m,const Cab& c){
+void couplingCover(Model& m,const Cab& c,Doors* leaves){
     auto normal=[&](V p){
         const double s=c.rim+.039;
         const double r=(s*s+c.radius*c.radius)/(2.*s);
@@ -148,7 +148,8 @@ void couplingCover(Model& m,const Cab& c){
     };
     auto strip=[&](Surface mat,double a,double b,double r,double s,double f,double g){
         V v=c.cover(a,r,f),w=c.cover(a,s,g),p=c.cover(b,s,g),q=c.cover(b,r,f);
-        m.smooth(mat,v,w,p,q,normal(v),normal(w),normal(p),normal(q));
+        Model& leaf=leaves?(*leaves)[v.y+w.y+p.y+q.y<0?0:1]:m;
+        leaf.smooth(mat,v,w,p,q,normal(v),normal(w),normal(p),normal(q));
     };
     constexpr int segments=96;
     for(int j=0;j<segments;j++){
@@ -157,18 +158,28 @@ void couplingCover(Model& m,const Cab& c){
             strip(Body,a,b,.984*i/12.,.984*(i+1)/12.,.005,.005);
         strip(Alloy,a,b,.984,.991,.005,.003);
         strip(Iron,a,b,.991,1.003,.003,.001);
+        if(leaves){
+            auto port=[&](double t,double f){return c.cover(t,1.)-V{f,0,0};};
+            m.quad(Seal,port(a,.005),port(b,.005),port(b,1.37),port(a,1.37));
+            m.quad(Iron,c.cover(a,1.022),c.cover(b,1.022),port(b,.005),port(a,.005));
+        }
     }
     for(int side:{-1,1}){
+        Model& leaf=leaves?(*leaves)[side<0?0:1]:m;
+        if(leaves)for(int i=-16;i<16;i++){
+            auto edge=[&](int j){return c.cover(pi*.5,j/16.,.006)+V{0,side*.003,0};};
+            leaf.beam(Iron,edge(i),edge(i+1),.007,.007);
+        }
         for(double t:{-.258,.258}){
             double a=side>0?t:pi-t;
             auto p=c.cover(a,.859,.004),q=c.cover(a,.965,.006);
-            m.beam(Body,p,q,.068,.049);
-            m.tube(Body,p,p+normal(p)*.019,.024,10);
+            leaf.beam(Body,p,q,.068,.049);
+            leaf.tube(Body,p,p+normal(p)*.019,.024,10);
         }
         auto p=c.cover(side>0?0.:pi,.946);
         V n=normal(p);
-        m.tube(Silver,p,p+n*.016,.039,12);
-        m.tube(Iron,p+n*.016,p+n*.021,.024,10);
+        leaf.tube(Silver,p,p+n*.016,.039,12);
+        leaf.tube(Iron,p+n*.016,p+n*.021,.024,10);
     }
 }
 void headlamps(Model& m,const Cab& c,int k,bool rear){
@@ -403,9 +414,9 @@ void plough(Model& m,const Cab& c,int k){
 }
 } // namespace
 
-void roundNose(Model& m,const Spec& spec,bool rear){
+void roundNose(Model& m,const Spec& spec,bool rear,Doors* leaves){
     const Cab c(spec);
-    couplingCover(m,c);
+    couplingCover(m,c,leaves);
     for(int k:{-1,1}){
         shell(m,c,k);
         windows(m,c,k);

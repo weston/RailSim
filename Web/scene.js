@@ -7,6 +7,7 @@ import { rollingStock } from './finish.js';
 import { arrivalLights } from './hinotori.js';
 import { isSeatFinish, seatFinish } from './tsubame.js';
 import { weave, chairRows, hokkaidoCarpet } from './mini-cars.js';
+import { followCurve } from './body-tilt.js';
 import { rainGlass, installWiper } from './rain.js';
 import { commuterSigns } from './commuter.js';
 import { carriageSigns } from './side-boards.js';
@@ -351,9 +352,11 @@ export async function createScene(canvas, core, catalog, progress, initial) {
     const waiting = scenicService && latest.shift.scenery.meet.waiting;
     const serviceLength = waiting ? entry.rideLength : entry.length;
     const e233 = entry.code === 'E233' || entry.code === 'Chuo';
-    let wiper, steam, sign;
+    let wiper, sign;
+    const steam = [];
     const group = new T.Group(),
       nodes = [],
+      bogies = [],
       coaches = [],
       glass = [],
       lamps = [],
@@ -366,7 +369,10 @@ export async function createScene(canvas, core, catalog, progress, initial) {
         local.push(arrival.material);
         return arrival.material;
       }
-      const woven = s.name.endsWith('Weave') || (entry.code === '87' && isMizuFabric(s.name));
+      const woven =
+        s.name.endsWith('Weave') ||
+        (entry.code === 'C11' && s.name === 'MossFabric') ||
+        (entry.code === '87' && isMizuFabric(s.name));
       if (entry.code === 'H5' && s.name !== 'Carpet' && s.name.endsWith('Carpet')) {
         const mat = hokkaidoCarpet(s);
         tunnelLight.apply(mat);
@@ -386,6 +392,10 @@ export async function createScene(canvas, core, catalog, progress, initial) {
             'E5',
             'H5',
             'N700S',
+            '200',
+            '300',
+            '700',
+            'RailStar',
             'Chuo',
             '323',
             '285',
@@ -395,6 +405,8 @@ export async function createScene(canvas, core, catalog, progress, initial) {
             'K50000',
             'K80000',
             'E259',
+            'E353',
+            '885',
             'AE',
             '001',
             'N100',
@@ -404,6 +416,9 @@ export async function createScene(canvas, core, catalog, progress, initial) {
             'Stars',
             'G1000',
             'G1140',
+            'Paleo',
+            '9600',
+            'D51',
           ].includes(entry.code)
         )
           mat.color.setHex(s.rgb);
@@ -412,6 +427,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
         return mat;
       }
       if (
+        !(entry.code === 'Ginga' && ['Indigo', 'CabBlue'].includes(s.name)) &&
         !(e233 && s.name === 'Carmine') &&
         !['Paint', 'Ribbon', 'Body', 'Fabric', 'Glass', 'Zinc', 'Safflower'].includes(s.name)
       ) {
@@ -495,7 +511,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       if (windows) body.add(windows);
       if (car.recliner) recliners(batches, car, carIndex, body, core)(0);
       detail.fit(car, body, carIndex)?.(core.turnSeats(0));
-      if (car.driverRadius) steam = exhaust(body, car.driverRadius, sun, local);
+      if (car.driverRadius) steam.push(exhaust(body, car.driverRadius, sun, local));
       if (car.sign) sign = car.sign;
       if (car.wiper) wiper = installWiper(body, car, materials);
       stock.contact(body, car.span ?? length);
@@ -506,11 +522,26 @@ export async function createScene(canvas, core, catalog, progress, initial) {
         const offset = lights.geometry.boundingSphere.center.x - (car.offset ?? carIndex * (length + 0.55));
         lamps.push({ lights, offset });
       }
-      if (car.pantograph) body.add(batches.piece(car.pantograph, carIndex, body));
-      const trucks = car.trucks ? batches.piece(car.trucks, carIndex) : null;
+      const trucks = car.bogies
+        ? new T.Group()
+        : car.trucks
+          ? batches.piece(car.trucks, carIndex, body)
+          : null;
       if (trucks) {
         coaches.at(-1).trucks = trucks;
         body.add(trucks);
+        // The wheels and bogies are siblings. Their matrices both
+        // include the track tangent and share the roll compensation.
+        if (car.bogies)
+          for (const template of car.bogies) {
+            const pivot = batches.piece(template, carIndex, trucks);
+            trucks.add(pivot);
+            bogies.push(pivot);
+          }
+      }
+      if (car.pantograph) {
+        const mount = entry.code === '885' && trucks && !manufacturing ? trucks : body;
+        mount.add(batches.piece(car.pantograph, carIndex, mount));
       }
       let index = 0;
       for (const piece of batches.parts(car, carIndex, body)) {
@@ -518,6 +549,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
         nodes.push(piece);
       }
     }
+    nodes.push(...bogies);
     const currentStop = () =>
       (coaches[0]?.entries || coaches[0]?.singleDoors || coaches[0]?.folding) && latest.shift?.trip
         ? scenicService && !(waiting && latest.shift.reverse)
@@ -601,6 +633,12 @@ export async function createScene(canvas, core, catalog, progress, initial) {
           nodes[i].matrix.fromArray(frames, 3 + 16 * i);
           nodes[i].matrixWorldNeedsUpdate = true;
         }
+        if ((entry.code === 'E353' || entry.code === '885') && !manufacturing) {
+          // The driver's horizon is level. Keep the desk and interior in
+          // that same frame, including after switching from Outside.
+          const speed = frames[0] < 0 ? frames[2] : 0;
+          followCurve(coaches, speed, entry.code === '885');
+        }
         if (manufacturing) {
           const h = latest.shift.install.lift;
           for (const { body, trucks } of coaches) {
@@ -643,7 +681,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
           !(['E001', '87'].includes(entry.code) && coaches.length === 10)
         )
           riders.load(coaches, seats.cars);
-        steam?.(time, frames, shift);
+        for (const stack of steam) stack(time, frames, shift);
       },
       dispose() {
         // A replacement player train can reuse warm programs on the next
@@ -836,7 +874,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
     rain.begin(latest, elapsed, paused ? 0 : dt, compact);
     eye.set(x, y, z);
     flow = exchange(latest, paused ? 0 : dt);
-    riders.start(elapsed, latest.shift?.sky === 2 ? 1 : 0, compact, eye, gaze.set(tx, ty, tz));
+    riders.start(elapsed, latest.shift?.sky === 2 ? 1 : 0, compact, eye, gaze.set(tx, ty, tz), camera);
     for (const train of trains) train.update(elapsed, eye);
     riders.finish();
     travel.light(trains[0]?.coaches, elapsed, compact, eye, gaze, flow);

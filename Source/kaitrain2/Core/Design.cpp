@@ -107,21 +107,29 @@ Proposal LocalDesigner::interpret(std::string_view prompt,Spec s) const {
         {"80000",Series::Hinotori},{"spacia x",Series::Spacia},{"spacia",Series::Spacia},
         {"laview",Series::Laview},{"skyliner",Series::Skyliner},{"saphir",Series::Saphir},{"odoriko",Series::Saphir},
         {"seven stars",Series::SevenStars},{"shiki shima",Series::ShikiShima},{"shikishima",Series::ShikiShima},{"mizukaze",Series::Mizukaze},
-        {"momotaro",Series::EF210},{"kintaro",Series::EH500},{"dd51",Series::DD51},{"super rail cargo",Series::M250},
+        {"annaka",Series::Annaka},{"eh500 21",Series::Annaka},{"momotaro",Series::EF210},{"kintaro",Series::EH500},{"dd51",Series::DD51},{"super rail cargo",Series::M250},
+        {"58654",Series::Hitoyoshi},{"hitoyoshi",Series::Hitoyoshi},
+        {"c58 363",Series::Paleo},{"c58363",Series::Paleo},{"paleo",Series::Paleo},
+        {"c58 239",Series::Ginga},{"c58239",Series::Ginga},{"ginga",Series::Ginga},
+        {"d51 200",Series::Yamaguchi},{"d51200",Series::Yamaguchi},{"yamaguchi",Series::Yamaguchi},
         {"d51 498",Series::Gunma},{"d51498",Series::Gunma},
         {"degoichi",Series::D51},{"ginza retro",Series::GinzaRetro},{"ginza",Series::Ginza},{"metro 1000",Series::Ginza},
         {"osaka loop",Series::Loop323},{"osaka",Series::Osaka},
+        {"400 series tsubasa",Series::Tsubasa400},{"400 shinkansen",Series::Tsubasa400},
+        {"400 tsubasa",Series::Tsubasa400},{"tsubasa 400",Series::Tsubasa400},
         {"tsubame",Series::Bullet800},{"e3",Series::E3},{"tsubasa",Series::E8},
         {"yamabiko",Series::E2},{"asama",Series::E2},
         {"hayabusa",Series::E5},{"e5",Series::E5},{"komachi",Series::E6},{"e6",Series::E6},
-        {"n700s 8000",Series::Kamome},
+        {"rail star",Series::RailStar},{"700 7000",Series::RailStar},{"n700s 8000",Series::Kamome},
         {"kagayaki",Series::E7},{"e7",Series::E7},{"nozomi",Series::N700S},{"n700s",Series::N700S},
         {"n700",Series::N700S},{"dr yellow",Series::Doctor},{"doctor yellow",Series::Doctor},{"923 series",Series::Doctor},
         {"0 shinkansen",Series::Zero},{"zero series",Series::Zero},{"series 0",Series::Zero},{"0 series",Series::Zero},{"hikari",Series::Zero},
         {"500 shinkansen",Series::Jet500},{"500 series",Series::Jet500},{"series 500",Series::Jet500},{"kodama",Series::Jet500},
+        {"max16",Series::MaxTwin},{"max toki tanigawa",Series::MaxTwin},{"toki",Series::MaxTwin},{"tanigawa",Series::MaxTwin},
         {"e4",Series::MaxE4},{"double decker",Series::MaxE4},{"max",Series::MaxE4},
         {"yamanote",Series::E235},{"e235",Series::E235},{"commuter",Series::E235},
-        {"e233 0",Series::Chuo},{"shonan",Series::E233},{"e233",Series::E233},{"narita",Series::E259},{"airport",Series::E259},
+        {"e233 0",Series::Chuo},{"shonan",Series::E233},{"e233",Series::E233},{"e353",Series::E353},{"azusa",Series::E353},{"kaiji",Series::E353},{"narita",Series::E259},{"airport",Series::E259},
+        {"white sonic",Series::WhiteSonic},{"sonic",Series::WhiteSonic},
         {"e259",Series::E259},{"nex",Series::E259},{"kiha40",Series::KiHa40},{"kiha 40",Series::KiHa40},{"diesel",Series::KiHa40},
         {"sunrise",Series::Sunrise},{"sleeper",Series::Sunrise},{"steam",Series::D51},{"freight",Series::EF210}
     };
@@ -131,9 +139,18 @@ Proposal LocalDesigner::interpret(std::string_view prompt,Spec s) const {
     // A number followed by a unit is a requested speed or length.
     for(int i=0;i<fleetSize && !hit;i++){
         // Hyphenated subseries names are split during tokenization.
+        if(Series(i)==Series::EH500 && (sentence.find(" eh500 21 ")!=std::string::npos ||
+                                      sentence.find(" annaka ")!=std::string::npos))continue;
+        if(Series(i)==Series::Bullet700 && (sentence.find(" 700 7000 ")!=std::string::npos ||
+                                         sentence.find(" rail star ")!=std::string::npos))continue;
         if(Series(i)==Series::N700S && (sentence.find(" n700s 8000 ")!=std::string::npos ||
                                       sentence.find(" kamome ")!=std::string::npos))continue;
-        if(Series(i)==Series::D51 && (sentence.find(" d51 498 ")!=std::string::npos ||
+        if(Series(i)==Series::C58 && (sentence.find(" c58 239 ")!=std::string::npos ||
+                                      sentence.find(" c58 363 ")!=std::string::npos ||
+                                      sentence.find(" paleo ")!=std::string::npos ||
+                                      sentence.find(" ginga ")!=std::string::npos))continue;
+        if(Series(i)==Series::D51 && (sentence.find(" d51 200 ")!=std::string::npos ||
+                                    sentence.find(" d51 498 ")!=std::string::npos ||
                                     sentence.find(" gunma ")!=std::string::npos))continue;
         if(Series(i)==Series::E233 && (sentence.find(" e233 0 ")!=std::string::npos ||
                                      sentence.find(" chuo rapid ")!=std::string::npos))continue;
@@ -162,6 +179,7 @@ Proposal LocalDesigner::interpret(std::string_view prompt,Spec s) const {
         std::string next=i+1<words.size()?words[i+1]:"";
         if(word=="no" || word=="not" || word=="without") return {s,"Tell me what to add instead."};
         if(word=="double" && next=="decker")continue;
+        if(word=="white" && next=="sonic")continue;
         if(word=="twice" || word=="double"){s.cars=std::min(4,s.cars*2);hit=true;continue;}
         int n=word=="two"?2:word=="three"?3:word=="four"?4:0;
         if(word.front()>='0' && word.front()<='9') {

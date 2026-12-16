@@ -1,4 +1,5 @@
 #include "Engines.h"
+#include "Janney.h"
 #include <algorithm>
 namespace rail {
 namespace {
@@ -8,12 +9,31 @@ double radiusRodLength(double pin,double radius){
 }
 }
 std::vector<Mechanism> mechanism(const Spec& s,Car role,int car){
+    if(role==Car::Coach && s.helper(car))return mechanism(ridePreset(Series::C57),Car::Lead,0);
     std::vector<Mechanism> list;
     const bool wagon=s.freight() && role!=Car::Lead && !(s.series==Series::M250 && role==Car::Tail);
-    const bool plain=wagon || s.steam() || s.series==Series::JNR103 || s.series==Series::KiHa40 || s.series==Series::DD51;
+    const bool plain=(wagon && !(s.kintaro() && car==1 && role==Car::Coach)) || s.steam() || s.series==Series::JNR103 || s.series==Series::KiHa40 || s.series==Series::DD51;
     const auto centre=s.steam() && role==Car::Lead?WheelCentre::Spokes:plain?WheelCentre::Plain:WheelCentre::Disc;
     auto axle=[&](double x,double r=.43){list.push_back({Part::Axle,x,r,0,0,centre});};
-    if(s.momotaro()){
+    if((s.swallow() && role==Car::Tail) || (s.imperial() && (car==1 || role==Car::Tail))){
+        auto a=axles(s,role,car);
+        for(int j:{0,2}){
+            axle(a[j]);axle((a[j]+a[j+1])*.5);axle(a[j+1]);
+        }
+    }else if(s.aichi()){
+        if(role==Car::Lead){
+            // DT113 driving pairs with the closer TR106A carrying
+            // wheels under the centre cab.
+            for(double d:{3.43,9.,14.57}){
+                double pitch=d==9.?.8:1.1;
+                axle(-d+pitch);
+                axle(-d-pitch);
+            }
+        }else for(double x:axles(s,role,car))axle(x,.405);
+    }else if(s.kintaro()){
+        bool motor=role==Car::Lead || (role==Car::Coach && car==1);
+        for(double x:axles(s,role,car))axle(x,motor?.56:.405);
+    }else if(s.momotaro()){
         if(role==Car::Lead){
             for(double d:{3.7,9.1,14.5})for(double x:{1.25,-1.25})axle(x-d,.56);
         }else for(double x:axles(s,role,car))axle(x,.405);
@@ -41,12 +61,12 @@ std::vector<Mechanism> mechanism(const Spec& s,Car role,int car){
         const double r=role==Car::Tail?front:.43;
         axle(x[2],r);axle(x[3],r);
     }else if(role!=Car::Lead || !s.locomotive() || s.series==Series::M250){
-        const double r=s.eastI() && role==Car::Coach && car==2?.41:s.kintetsu()?.44:.43;
-        for(double x:axles(s,role))axle(x,r);
+        const double r=s.sonic()?.405:s.k47()?.455:s.eastI() && role==Car::Coach && car==2?.41:s.kintetsu()?.44:.43;
+        for(double x:axles(s,role,car))axle(x,r);
     }else if(s.steam()){
         auto g=steamLayout(s.series);
         for(int i=0;i<g.pilot;i++)axle(g.pilotX(i),g.pilotRadius);
-        const bool box=s.bodySeries()==Series::D51 || s.series==Series::C57 || s.series==Series::C58 || s.series==Series::C62;
+        const bool box=s.bodySeries()==Series::D51 || s.series==Series::C57 || s.bodySeries()==Series::C58 || s.series==Series::C62;
         for(int i=0;i<g.drivers;i++){
             auto style=box?(i==1?WheelCentre::MainBox:WheelCentre::Box)
                 :(i==1?WheelCentre::MainSpokes:WheelCentre::Spokes);
@@ -74,7 +94,7 @@ std::vector<Mechanism> mechanism(const Spec& s,Car role,int car){
             p.crank=g.stroke*.5;
             p.bore=g.bore;
         }
-    }else if(s.series==Series::EH500){
+    }else if(s.bodySeries()==Series::EH500){
         for(double start:{0.,-s.length()/2})for(double x:{-1.54,-3.58,-7.92,-9.96})axle(start+x);
     }else{
         for(double centre:{-2.96,-s.length()/2,-s.length()+2.96})
@@ -174,10 +194,6 @@ Model Mechanism::mesh()const{
     return m;
 }
 namespace {
-void coupler(Model& m,double x){
-    m.box(Iron,{x,0,.786},{.79,.36,.295});
-    m.box(Alloy,{x,0,.808},{.36,.51,.214});
-}
 void lamp(Model& m,V p,double r,bool tail=false){
     m.tube(Paint,p,p+V{.162,0,0},r*1.3,32);
     m.tube(Stripe,p+V{.16,0,0},p+V{.214,0,0},r*1.086,32);
@@ -195,7 +211,7 @@ void coal(Model& m,double x,double span,double z){
     }
 }
 }
-Model buildSteam(const Spec& s,bool movingHandle,Model* chassis,Model* cover){
+Model buildSteam(const Spec& s,bool movingHandle,Model* chassis,Model* cover,bool helper){
     Model m;
     // Leave the frame-mounted cylinders and guide bars with the rods
     // when the works crane lifts the boiler and cab.
@@ -206,19 +222,27 @@ Model buildSteam(const Spec& s,bool movingHandle,Model* chassis,Model* cover){
     double end=tank?L+3.14:L+2.65;
     frame.box(Iron,{-(end+.41)*.5,0,1.095},{end-.41,1.29,.457});
     frame.box(Paint,{-.551,0,1.058},{.484,2.64,.386});
-    coupler(frame,-length-.281);
+    const double link=length+(s.tandem()?.357:s.gap()*.5);
+    knuckle(frame,-link,-1);
+    trainPipe(frame,-length,-1,.522);
+    frame.tube(Iron,{-length-.041,-1.064,1.081},{-length-.041,1.064,1.081},.018,8);
+    frame.tube(Iron,{-length-.041,-.167,1.081},{-link+.181,-.018,1.047},.016,7);
     steamBoiler(m,s);
     steamCylinders(frame,g,cover);
     for(int k:{-1,1}){
         double y=w*k;
-        m.box(Paint,{-L*.5-.195,k*1.073,1.724},{L-.529,.643,.118});
-        m.box(Silver,{-L*.5-.241,k*1.398,1.732},{L-.647,.019,.052});
+        if(s.series!=Series::Yamaguchi){
+            m.box(Paint,{-L*.5-.195,k*1.073,1.724},{L-.529,.643,.118});
+            m.box(Silver,{-L*.5-.241,k*1.398,1.732},{L-.647,.019,.052});
+        }
         m.tube(Iron,{-1.35,k*(r+.077),h+.147},{-L,k*(r+.077),h+.147},.03);
         for(double x=1.57;x<L;x+=.66)m.tube(Silver,{-x,k*r,h+.147},{-x,k*(r+.11),h+.147},.018,7);
         for(int j=0;j<3;j++)m.tube(j==2?Stripe:Iron,{-2.17,k*(r+.051),1.95+j*.097},{-L,k*(r+.051),1.95+j*.097},.036);
-        for(double x:{-.584,-1.491})frame.tube(Alloy,{x,k*1.186,1.161},{x,k*1.186,2.136},.031);
-        frame.tube(Silver,{-.584,k*1.186,2.136},{-1.491,k*1.186,2.136},.025);
-        lamp(frame,{-.517,k*.913,1.342},.082,true);
+        if(!s.degoichi()){
+            for(double x:{-.584,-1.491})frame.tube(Alloy,{x,k*1.186,1.161},{x,k*1.186,2.136},.031);
+            frame.tube(Silver,{-.584,k*1.186,2.136},{-1.491,k*1.186,2.136},.025);
+            lamp(frame,{-.517,k*.913,1.342},.082,true);
+        }
         if(tank){
             m.box(Paint,{-L*.691,k*.92,2.228},{L*.577,.827,1.133});
             for(double z:{1.751,2.744})m.tube(Alloy,{-L,k*1.339,z},{-L*.404,k*1.339,z},.021);
@@ -249,11 +273,11 @@ Model buildSteam(const Spec& s,bool movingHandle,Model* chassis,Model* cover){
     m.box(Paint,{mid,0,1.672},{span,2.65,1.489});
     for(int k:{-1,1}){
         m.box(Paint,{mid,1.302*k,2.604},{span,.097,.544});
-        m.box(Stripe,{mid,k*1.359,1.89},{span,.018,.036});
+        if(s.series!=Series::Yamaguchi && s.series!=Series::Hitoyoshi)m.box(Stripe,{mid,k*1.359,1.89},{span,.018,.036});
         for(double x=.12;x<span;x+=.224)m.tube(Alloy,{-start-x,k*1.318,1.252},{-start-x,k*1.341,1.252},.018,6);
     }
     if(tank)coal(m,mid,span,2.718);
-    steamDetails(m,s,frame);
+    steamDetails(m,s,frame,helper);
     steamCab(m,s,frame);
     backplate(m,s);
     if(!movingHandle)m.mount(regulator(),regulatorPose(s,Motion{}));

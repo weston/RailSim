@@ -202,6 +202,60 @@ export function createJourneys(catalog, enter, notice, sound, loadEngine, invert
       large ? 'rr-show-photo' : 'rr-peek',
       'View ' + titleOf(m) + ' in 3D',
     );
+  // A bookmark opens the viewer even during the first round trip.
+  // Only the gallery or a catalogue code can be addressed. No purchase, routing or
+  // playback commands are accepted through the URL.
+  const modelHash = (code) => '#train=' + code;
+  function bookmark(hash) {
+    try {
+      const next = new URL(location.href);
+      next.hash = hash;
+      history.replaceState(history.state, '', next);
+    } catch {
+      // Reading local files and some installed apps can restrict history.
+    }
+  }
+  const galleryOpen = () => modal.open && modal.dataset.view === 'gallery';
+  async function openGallery() {
+    windowOf('gallery', '3D train gallery', '<progress aria-label="Opening train gallery"></progress>');
+    const pending = modal.querySelector('progress');
+    modal.addEventListener(
+      'close',
+      () => {
+        if (location.hash === '#trains') bookmark('');
+        // Release the thumbnails and the gallery controls once back on the map.
+        if (!modal.open && modal.dataset.view === 'gallery') modal.replaceChildren();
+      },
+      { once: true },
+    );
+    try {
+      const { trainGallery } = await import('./train-gallery.js');
+      if (galleryOpen() && pending.isConnected) trainGallery(pending, catalog, { icon, titleOf });
+    } catch (error) {
+      if (!galleryOpen() || !pending.isConnected) return;
+      console.warn('Train gallery unavailable', error);
+      pending.outerHTML = '<p>Couldn’t load the train photos. Try again when you’re online.</p>';
+    }
+  }
+  function previewLink() {
+    if (root.hidden || root.inert || (modal.open && !galleryOpen()) || archive.active) return false;
+    const current = $('rr-exhibit');
+    if (current) {
+      if (current.dataset.bookmark !== location.hash) current.close();
+      return true;
+    }
+    if (location.hash === '#trains') {
+      if (!galleryOpen()) openGallery();
+      return true;
+    }
+    const code = /^#train=([A-Za-z0-9]+)$/.exec(location.hash)?.[1];
+    if (!code || !book.byCode.has(code)) {
+      if (galleryOpen()) modal.close();
+      return false;
+    }
+    inspect(code);
+    return true;
+  }
   async function inspect(code) {
     const model = book.byCode.get(code);
     if (!model || $('rr-exhibit')) return;
@@ -209,6 +263,9 @@ export function createJourneys(catalog, enter, notice, sound, loadEngine, invert
     // the original train. No money or ownership changes on this path.
     const viewer = document.createElement('dialog');
     viewer.id = 'rr-exhibit';
+    const hash = modelHash(code);
+    if (!location.hash && /^https?:$/.test(location.protocol)) bookmark(hash);
+    viewer.dataset.bookmark = location.hash;
     viewer.setAttribute('aria-label', titleOf(model) + ' in 3D');
     viewer.innerHTML = `<div class="rr-display-load" role="status">${photo(model)}
       <strong>${titleOf(model)}</strong><progress aria-label="Opening 3D view"></progress></div>
@@ -221,6 +278,12 @@ export function createJourneys(catalog, enter, notice, sound, loadEngine, invert
     viewer.onclose = () => {
       release?.();
       viewer.remove();
+      if (location.hash === hash) {
+        // A card creates one real history step. Back and the viewer's
+        // close button both return to the same filtered, scrolled shelf.
+        if (galleryOpen()) history.back();
+        else bookmark('');
+      } else if (location.hash !== viewer.dataset.bookmark) previewLink();
     };
     viewer.showModal();
     try {
@@ -738,6 +801,7 @@ export function createJourneys(catalog, enter, notice, sound, loadEngine, invert
   }
   return {
     show,
+    previewLink,
     loadFailed,
     resumeRetry,
     tick,
@@ -752,7 +816,7 @@ export function createJourneys(catalog, enter, notice, sound, loadEngine, invert
       start();
     },
     shortcut(code) {
-      if (archive.active || modal.open) return;
+      if (archive.active || modal.open || $('rr-exhibit')) return;
       if (tab === 'ride' && (code === 'ArrowLeft' || code === 'ArrowRight'))
         return cycle(code === 'ArrowLeft' ? -1 : 1);
       if (code === 'Escape' && tab !== 'ride') screen('ride');

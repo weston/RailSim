@@ -82,6 +82,21 @@ Frame carriage(double distance,int car,const Spec& spec,double offset,const Corr
     V front=ride(end-sign*lead),rear=ride(end-sign*(length-tail));
     Frame frame=aligned((front+rear)*.5,front-rear);
     frame.origin=frame.point({length*.5+(lead-tail)*.5,0,0});
+    if(spec.maxPair() && (car==7 || car==8)){
+        // Make both extended drawbars end on the same point. Each cab
+        // keeps the angle implied by its own two truck centres. Share
+        // their small overhang error instead of forcing a truck to
+        // pivot about a point several metres ahead of the wheelset.
+        const int other=15-car;
+        const double otherEnd=distance-sign*spec.carOffset(other);
+        const double a=spec.truckInset(other,false),b=length-spec.truckInset(other,true);
+        const V first=center(otherEnd-sign*a,line),last=center(otherEnd-sign*b,line);
+        auto tip=[&](int i){return i==7?length-maxRecess:maxRecess;};
+        const auto partner=aligned((first+last)*.5,first-last);
+        const V theirs=partner.point({(a+b)*.5-tip(other),0,1.092});
+        const V ours=frame.point({-tip(car),0,1.092});
+        frame.origin=frame.origin+(theirs-ours)*.5;
+    }
     frame.origin.y+=offset;
     return frame;
 }
@@ -124,10 +139,17 @@ void Motion::advance(const Spec& s,const Controls& input,double dt,int direction
     // Starting effort on the four M250 motors is a gameplay estimate.
     // Full runs reach the rated 168 kN at about 75 km/h. Short rides
     // give heavy freight a longer power band to fit the run-up.
-    const bool heavy=s.momotaro() || s.railCargo();
-    const double startKN=s.momotaro()?294.:s.railCargo()?289.:s.type().forceKN*s.cars;
-    const double force=startKN*1000.*(express || (quick && heavy)?1.35:1.);
-    const double powerW=s.installedKW()*1000.*(express?3.25:quick?(heavy?2.76:1.24):1.);
+    const bool heavy=s.hauledGoods() || s.railCargo() || s.swallow() || s.degoichi() || s.imperial();
+    // On the Hudson, one engine pulls thirteen unpowered coaches.
+    // Include low-speed rolling resistance in the rated starting effort.
+    const double startKN=s.maxSet()?s.tareTonnes()*((s.e1()?1.60:1.65)/3.6+.00165*9.81):
+                         s.imperial()?130.:s.umekoji()?94.:s.degoichi()?166.:s.swallow()?162.:s.aichi()?164.8:s.kintaro()?411.9:s.momotaro()?294.:s.railCargo()?289.:s.type().forceKN*s.cars;
+    // The DD51 oil train weighs over ten times the locomotive.
+    // C62 2 hauls the full express solo, even on mountain trips.
+    // Give them a little more run-up assistance on the compressed
+    // routes, including those with a climb just before the station.
+    const double force=startKN*1000.*(quick && s.maxSet()?2.57:quick && (s.aichi() || s.swallow())?1.79:express || (quick && heavy)?1.35:1.);
+    const double powerW=s.installedKW()*1000.*(express?3.25:quick?(s.aichi()?4.35:s.swallow()?3.76:heavy?2.76:1.24):1.);
     const double traction=std::min({mass*9.81*.16,force,powerW/std::max(1.,speed)});
     const double distance=direction>0?end-position:position;
     const double cap=s.speedKmh/3.6;
@@ -158,7 +180,10 @@ int shortRideMetres(const Spec& spec,double freightTonnes){
     for(int i=0;i<30*180&&run.speed<cap-.05;++i)
         run.advance(spec,{},1./30,1,freightTonnes,&road);
     const double braking=cap*cap/(2.*(spec.conventional()?.91:1.25));
-    return 160*int(std::ceil((run.position+braking+cap*14.)/160.));
+    // Leave room to cruise before the approach on uphill runs.
+    // The Azusa and White Sonic reach 130 km/h later in the mountains.
+    const int climb=spec.azusa()?3:(spec.paleo() || spec.sonic())?1:0;
+    return 160*(int(std::ceil((run.position+braking+cap*14.)/160.))+climb);
 }
 void Trial::measure(double distance,double speed,const Motion& after,double dt,double terminal){
     if(finished||(!elapsed&&!after.speed))return;
@@ -382,8 +407,8 @@ void Journey::walk(double dt,const Controls& c){
             double x=rear?-train.length()-p.x:p.x;
             double start=(walkCar==0 || rear?train.nose():0.)+2.18;
             double blend=std::clamp(std::min(-x-start,train.length(walkCar)+x-.23)*1.6,0.,1.);
-            const bool pair=train.kamome() && walkCar<3;
-            bool flipped=rear && !train.supreme() && !train.kamome();
+            const bool pair=(train.kamome() && walkCar<3) || (train.railStar() && walkCar>=3);
+            bool flipped=rear && !train.comfortSeries() && !train.kamome();
             double center=(granClass(train,walkCar)?-.361:pair?0.:flipped?-.255:.255)*blend;
             double room=cabin*(1.-blend)+.147*blend;
             p.y=std::clamp(p.y,center-room,center+room);
@@ -436,7 +461,7 @@ V driverEye(const Spec& train,bool rear,bool outing){
     if(train.series==Series::Rapit)eye.z-=.116;
     // Look through the left facet, clear of the emergency door post.
     if(train.shima())eye.y=.693;
-    if(train.series==Series::ShikiShima || train.series==Series::E259)
+    if(train.series==Series::WhiteSonic || train.azusa() || train.series==Series::ShikiShima || train.series==Series::E259)
         eye.y=.385*train.halfWidth()/1.65;
     if(train.loft()){eye.z+=.071;eye.y=.22;}
     if(train.category()==Group::Local){

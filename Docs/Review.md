@@ -2,6 +2,32 @@
 
 ## Fleet and 3D viewer · December 2026
 
+### Bogies on curves
+
+The browser ride now steers each bogie on 50 two-bogie passenger sets. The two articulated sets keep their shared pivots. I compared the change with `f2e6a15` on an M4 Mac using WebKit at 390 × 844. I ran the original build, the revised build twice and the original again. Each run used `BROWSER=webkit DEVICE=phone TRAINS=E233,885,Max16,KiHa40,E353,G1000,N700S,E5 FRAMES=74 node Web/fleet-profile.mjs`.
+
+| Outside camera on the Tokyo–Yokohama shuttle | With fixed frames | With steering |
+| --- | ---: | ---: |
+| Median frame rate after warmup | 60 fps | 60 fps |
+| Median of the 95th percentile frame times | 18 ms | 18 ms |
+| Mean of the eight median triangle counts | 1,664,821 | 1,664,821 |
+| Mean of the eight median draw counts | 258.1 | 262.6 |
+
+The extra draws come mainly from the two kinds of guide links and the pickup shoes on the Ginza train. The two tilting sets need fewer draws with the new shared bogie meshes. This short replay measures desktop WebKit using a phone viewport. A physical device can have different memory and thermal limits.
+
+The [running gear test](../Tests/SteeringTests.h) checks 912 bogies. It compares the rebuilt frames with the stationary model down to individual vertices and checks the wheel contact points against the rail centreline in both directions on an S-bend. The maximum permitted error is 12 mm for this test curve.
+
+### Visible seats
+
+On an M4 Mac I compared `ccc7b9e` with the same build filtering passengers by the camera frustum. The count below is the sum of `renderer.info.render.triangles` for one frame per view. Seven warm-up renders precede each capture. These are individual exterior views on route 22 at 31.7% of the trip.
+
+| Capture set | Triangle count before | After | Reduction | Matching JPEG files |
+|---|---:|---:|---:|---:|
+| Chromium, 1250 × 740, five views per train | 57,267,691 | 42,535,161 | 25.7% | 25 of 25 |
+| WebKit, 390 × 844 viewport, four reverse-trip views per train | 36,985,096 | 12,899,479 | 65.1% | 20 of 20 |
+
+Both sets cover D51 1, 9633, N700S and E235. The desktop set adds C62, the phone-sized set adds E233. Looking across the D51 from beside the train, 80 seated people reached the GPU compared with 425 previously. Looking straight at the engine, all 253 seated people in range still fell inside the view. No avatar meshes or textures changed. A physical phone frame-rate measurement is still outstanding. `Web/seating-test.mjs` covers the projected margins, a shifted lens, turning the camera and empty buffers.
+
 ### Shiki-shima lounge
 
 The 3D room tour draws a half-resolution estimate of contact shadows from the depth buffer, then filters the result against the full-resolution edges. It only allocates those targets on entering a room. The route renderer and the outside view skip the effect.

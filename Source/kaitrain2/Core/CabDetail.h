@@ -4,7 +4,7 @@ namespace rail {
 // Front-end fittings use the same unscaled 3.30 m construction width as
 // the body panels. The complete car is sized to the series in Vehicle.cpp.
 void drawgear(Model&,const Spec&);
-void shinkansen(Model&,const Spec&,bool rear,Doors* noseDoors=nullptr);
+void shinkansen(Model&,const Spec&,bool rear,Doors* noseDoors=nullptr,bool p12=false);
 struct WiperSweep {
     double bottom,top,reach;
     bool pair;
@@ -21,7 +21,7 @@ WiperSweep windscreen(const Spec&);
 void grandHikari(Model&,const Spec&,bool rear);
 WiperSweep hikariSweep();
 V hikariScreen(const Spec&,double t,double y,double gap);
-void roundNose(Model&,const Spec&,bool rear);
+void roundNose(Model&,const Spec&,bool rear,Doors* leaves=nullptr);
 WiperSweep roundSweep(const Spec&);
 void roundBlades(Model&,const Spec&,double sweep);
 V loopPoint(Series,double y,double z,double gap);

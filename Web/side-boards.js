@@ -1,11 +1,12 @@
 import * as T from 'three';
 import { stationNames } from './wayfinding.js';
 import { ginzaPosters } from './ginza.js';
-import { serviceCurtain } from './headboard.js';
+import { excursionPlate, serviceCurtain } from './headboard.js';
 
 // Services here are labels for the player's trip. The destination always
 // comes from the ticket, including the return trip and opposing service.
 const services = {
+  RailStar: ['ひかり', 'RAIL STAR', '#f0a312'],
   N700S: ['のぞみ', 'NOZOMI', '#eed547'],
   323: ['普 通', 'LOCAL', '#ac262e'],
   Chuo: ['快 速', 'RAPID', '#cb4b14'],
@@ -22,13 +23,15 @@ const services = {
   300: ['のぞみ', 'NOZOMI', '#efcf38'],
   500: ['こだま', 'KODAMA', '#2876e6'],
   '500W': ['のぞみ', 'NOZOMI', '#eed547'],
-  700: ['ひかり', 'HIKARI', '#e12c45'],
+  700: ['のぞみ', 'NOZOMI', '#efd545'],
   800: ['つばめ', 'TSUBAME', '#b93f54'],
   923: ['検測', 'INSPECTION', '#ffdc32'],
   E4: ['Ｍａｘ', 'MAX', '#db467f'],
+  Max16: ['Ｍａｘ', 'MAX', '#bb7927'],
   E1: ['Ｍａｘ', 'MAX', '#008e82'],
   E8: ['つばさ', 'TSUBASA', '#975fee'],
   E3: ['つばさ', 'TSUBASA', '#9742c6'],
+  '400L': ['つばさ', 'TSUBASA', '#119167'],
   E2: ['やまびこ', 'YAMABIKO', '#385faa'],
 };
 const local = ['普 通', 'LOCAL', '#318954'];
@@ -101,6 +104,7 @@ const kodama = [
   '522-7009',
 ];
 const miniSets = {
+  '400L': ['411-3', '426-203', '425-3', '426-3', '429-3', '425-203', '422-3'],
   E3: ['E311-2003', 'E326-2003', 'E329-2003', 'E326-2103', 'E328-2003', 'E325-2003', 'E322-2003'],
   E6: ['E611-8', 'E628-8', 'E625-8', 'E625-108', 'E627-8', 'E629-8', 'E621-8'],
   E8: ['E811-7', 'E828-7', 'E825-7', 'E825-107', 'E827-7', 'E829-7', 'E821-7'],
@@ -142,6 +146,8 @@ const express = {
   AE: ['スカイライナー', 'SKYLINER', '#13387a'],
   N100: ['スペーシアＸ', 'SPACIA X', '#855f40'],
   E259: ['成田エクスプレス', 'NARITA EXPRESS', '#bc1527'],
+  E353: ['あずさ', 'AZUSA', '#8261c8'],
+  885: ['ソニック', 'SONIC', '#27498b'],
   E261: ['サフィール', 'SAPHIR', '#075783'],
   Rapit: ['ラピート', 'RAPI:T', '#302e78'],
   285: ['サンライズ', 'SUNRISE', '#963447'],
@@ -182,7 +188,7 @@ function atlas(code, destination, cars, origin, rowLabels) {
   g.fillRect(10, 10, 1004, 144);
   g.fillStyle = accent;
   g.fillRect(16, 15, 382, 134);
-  g.fillStyle = ['923', 'N700S', '300'].includes(code) ? '#10151f' : '#fff';
+  g.fillStyle = ['923', 'N700S', '700', '300', 'RailStar'].includes(code) ? '#10151f' : '#fff';
   g.textAlign = 'center';
   g.textBaseline = 'middle';
   function line(str, x, y, size, w) {
@@ -209,9 +215,11 @@ function atlas(code, destination, cars, origin, rowLabels) {
     g.fillStyle = paper ? '#f9f4e3' : express[code] ? accent : services[code] ? '#163960' : '#253038';
     if (
       (mini && !i) ||
-      ((yamabiko || hayabusa) && i === 8) ||
+      (code === 'E353' && i === 5) ||
+      (code === '885' && i === 0) ||
+      ((yamabiko || hayabusa || code === '200') && i === 8) ||
       (kagayaki && i === 10) ||
-      ((code === '500W' || code === 'N700S') && i >= 7 && i <= 9) ||
+      (['500W', 'N700S', '700', '300'].includes(code) && i >= 7 && i <= 9) ||
       (grand && [6, 8, 9].includes(i)) ||
       ((shonan || code === 'Chuo') && [3, 4].includes(i))
     )
@@ -222,7 +230,7 @@ function atlas(code, destination, cars, origin, rowLabels) {
     if (code === 'Kamome') g.fillStyle = '#922333';
     g.fillRect(x + 4, y + 4, 112, 112);
     g.fillStyle = paper ? '#101c2b' : brass ? '#fff0be' : '#ffffff';
-    line(i + (mini ? 11 : 1), x + 60, y + 64, 103, 98);
+    line(i + (mini ? 11 : code === 'E353' && cars === 9 ? 4 : 1), x + 60, y + 64, 103, 98);
   }
   // The remaining area after the tenth number has room for a class sign.
   if (yamabiko || kagayaki || shonan || mini || hayabusa) {
@@ -300,6 +308,18 @@ function atlas(code, destination, cars, origin, rowLabels) {
     N100: ['N101-6', 'N101-5', 'N101-4', 'N101-3', 'N101-2', 'N101-1'],
     K80000: ['80651', '80551', '80451', '80851', '80751', '80351', '80251', '80151'],
     E259: ['258-8', '258-8', '259-8', '258-508', '259-508', '259-8'],
+    885: ['クロハ884-11', 'モハ885-204', 'サハ885-304', 'サハ885-11', 'モハ885-11', 'クモハ885-11'],
+    E353: [
+      'クハE353-3',
+      'モハE353-503',
+      'モハE352-503',
+      'モハE353-2003',
+      'サハE353-3',
+      'サロE353-3',
+      'モハE353-3',
+      'モハE352-3',
+      'クハE352-3',
+    ],
     AE: ['AE1-1', 'AE1-2', 'AE1-3', 'AE1-4', 'AE1-5', 'AE1-6', 'AE1-7', 'AE1-8'],
     '001': Array.from({ length: 8 }, (_, i) => '001-A' + (i + 1)),
     K50000: ['50601', '50501', '50401', '50301', '50201', '50101'],
@@ -316,6 +336,64 @@ function atlas(code, destination, cars, origin, rowLabels) {
       'クハネ285-1',
     ],
     Kamome: ['721-8001', '727-8001', '725-8001', '725-8101', '727-8101', '722-8101'],
+    RailStar: [
+      '723-7001',
+      '725-7601',
+      '726-7501',
+      '727-7001',
+      '727-7101',
+      '726-7001',
+      '725-7701',
+      '724-7501',
+    ],
+    200: [
+      '221-1510',
+      '226-1061',
+      '225-1413',
+      '226-1062',
+      '225-1025',
+      '226-1063',
+      '225-505',
+      '226-1065',
+      '215-1013',
+      '222-1510',
+    ],
+    300: [
+      '323-20',
+      '325-39',
+      '329-20',
+      '326-20',
+      '325-520',
+      '328-39',
+      '326-420',
+      '315-20',
+      '319-20',
+      '316-20',
+      '325-720',
+      '328-40',
+      '326-520',
+      '325-40',
+      '329-520',
+      '322-20',
+    ],
+    700: [
+      '723-36',
+      '727-36',
+      '726-536',
+      '725-36',
+      '725-336',
+      '726-36',
+      '727-436',
+      '718-36',
+      '719-36',
+      '717-36',
+      '726-736',
+      '725-636',
+      '725-536',
+      '726-236',
+      '727-536',
+      '724-36',
+    ],
     N700S: [
       '743-1',
       '747-1',
@@ -356,6 +434,39 @@ function atlas(code, destination, cars, origin, rowLabels) {
       '522-9',
     ],
     800: u001,
+    E1: [
+      'E153-101',
+      'E155-101',
+      'E156-101',
+      'E158-101',
+      'E159-1',
+      'E155-1',
+      'E156-1',
+      'E158-201',
+      'E148-1',
+      'E145-1',
+      'E146-1',
+      'E154-1',
+    ],
+    E4: ['E453-122', 'E455-122', 'E456-122', 'E458-22', 'E459-222', 'E455-22', 'E446-22', 'E444-22'],
+    Max16: [
+      'E453-112',
+      'E455-112',
+      'E456-112',
+      'E458-12',
+      'E459-212',
+      'E455-12',
+      'E446-12',
+      'E444-12',
+      'E453-122',
+      'E455-122',
+      'E456-122',
+      'E458-22',
+      'E459-222',
+      'E455-22',
+      'E446-22',
+      'E444-22',
+    ],
     E2: j70,
     H5: [
       'H523-1',
@@ -508,13 +619,19 @@ function atlas(code, destination, cars, origin, rowLabels) {
 // One draw call for both sides of all cars. Bake each small plate into
 // its own coach frame. Only update positions when that frame changes.
 export function carriageSigns(parent, coaches, code, destination, disposables, origin, inspect = false) {
+  if (code === 'Paleo' && coaches.length === 5) return excursionPlate(coaches, disposables, inspect);
   if (code === 'LSE' && coaches[0]?.folding) return serviceCurtain(coaches, disposables);
   if (!coaches[0]?.entries && !coaches[0]?.singleDoors) return;
   const yate25 = coaches.length === 11 && code === '205';
   const kokuden = yate25 || (coaches.length === 10 && ['103', '201'].includes(code));
   const kamome = code === 'Kamome' && coaches.length === 6;
   const sleeper = code === '285' && coaches.length === 7;
-  const labels = inspect && (kamome || (code === 'N700S' && coaches.length === 16));
+  const labels =
+    inspect &&
+    (kamome ||
+      (code === '200' && coaches.length === 10) ||
+      (code === 'RailStar' && coaches.length === 8) ||
+      (['N700S', '700', '300'].includes(code) && coaches.length === 16));
   const { map, tile, monitors, shonan, rowTile, expressScreen } = atlas(
     code,
     destination,
@@ -529,7 +646,7 @@ export function carriageSigns(parent, coaches, code, destination, disposables, o
     ranges = [];
   for (const [i, coach] of coaches.entries()) {
     const start = points.length;
-    const rear = i === coaches.length - 1;
+    const rear = i === coaches.length - 1 || (i === 7 && code === 'Max16' && coaches.length === 16);
     const sign = rear !== !!coach.aftOnly ? -1 : 1;
     const gates = coach.entries ?? coach.singleDoors;
     const first = gates[0];
@@ -630,11 +747,17 @@ export function carriageSigns(parent, coaches, code, destination, disposables, o
         }
       }
     }
-    // On U38, H1 and J1 mount the current destination at either end
+    // On U38, H1, Y1, C37 and J1 mount the current destination at either end
     // of the saloon. The sign and the number share the exterior atlas.
     if (
       coach.rows &&
-      (kamome || code === 'N700S' || (['E5', 'H5'].includes(code) && coaches.length === 10 && !rear))
+      (kamome ||
+        code === 'N700S' ||
+        code === '700' ||
+        code === '200' ||
+        code === '300' ||
+        code === 'RailStar' ||
+        (['E5', 'H5'].includes(code) && coaches.length === 10 && !rear))
     ) {
       const { rows, pitch, start: front, style } = coach;
       for (const d of [-1, 1]) {
@@ -719,6 +842,15 @@ export function carriageSigns(parent, coaches, code, destination, disposables, o
         : -coach.start + coach.pitch * 0.5;
       mark(edge - 0.46, 2.894, 0.862, 0.144, board);
       mark(edge + 0.154, 2.591, 0.171, 0.171, tile(i));
+    } else if (code === '885' && coaches.length === 6) {
+      mark(first - 0.837, 2.821, 0.401, 0.186, [0, 0, 1024, 164]);
+      mark(first + 1.038, 2.486, 0.183, 0.183, tile(i));
+    } else if (code === 'E353' && coaches.length === 9) {
+      const left = i === 0 ? -1 : 1;
+      mark(first + left * 2.616, 2.908, 1.044, 0.152, board);
+      for (const gate of gates) {
+        mark(gate + (gate === first ? left : 1) * 0.717, 2.883, 0.184, 0.184, tile(i));
+      }
     } else if (code === 'E259' && coaches.length === 6) {
       mark(i === 0 ? -6.58 : i === 5 ? 7.15 - coach.length : -3.484, 3.041, 0.948, 0.178, board);
       for (const x of gates) mark(x + (x < -10 ? 0.608 : -0.608), 2.71, 0.174, 0.174, tile(i));
@@ -804,6 +936,16 @@ export function carriageSigns(parent, coaches, code, destination, disposables, o
           // The 22 m trial nose leaves a single window behind the door.
           mark(x - inward * 1.124, 3.342, 0.834, 0.158, board);
           mark(x + inward * 2.184, z, 0.183, 0.183, tile(i));
+        } else if (
+          deck &&
+          ((code === 'E1' && coaches.length === 12) ||
+            (code === 'E4' && coaches.length === 8) ||
+            (code === 'Max16' && coaches.length === 16))
+        ) {
+          // The car number is on the body beside the landing. Leave the
+          // double intake above the cab doors of M1 clear of the board.
+          const vent = code === 'E1' && (!i || rear) && !j;
+          mark(x + inward * (vent ? 1.329 : 0.05), z, 1.073, 0.196, board);
         } else if (deck) {
           mark(x + inward * 0.113, z, 1.137, 0.213, board);
           mark(x - inward * 0.592, z, 0.183, 0.183, tile(i));

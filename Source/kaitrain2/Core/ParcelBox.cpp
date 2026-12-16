@@ -72,7 +72,7 @@ void doors(Model& m){
 }
 }
 
-Model container(){
+Model container(bool blue){
     Model m;
     m.box(Alloy,{-.025,0,height*.5},{length-.158,2*yWall,height-.104});
     // Fine seams sit above the graphic layer. Separate each roof
@@ -83,10 +83,23 @@ Model container(){
         if(i%2==0)m.box(Silver,{x-.046,0,height-.026},{.011,2.171,.021});
     }
     for(int k:{-1,1}){
-        label(m,k);
+        if(blue){
+            // A simpler livery for the EH500's 31-foot U54As.
+            V n={0,double(k),0},r={-double(k),0,0};
+            auto at=[&](double d,double z,double h=.015){return r*d+n*(yWall+h)+V{0,0,z};};
+            m.box(CabBlue,at(0,height*.5,.006),{length-.231,.009,height-.194});
+            m.box(Yellow,at(0,1.667),{length-.238,.008,.407});
+            numberPlate(m,at(-3.139,1.677,.022),n,r,"KAI",.272,CabBlue,Yellow,false);
+            numberPlate(m,at(-3.069,2.303,.018),n,r,"U54A",.155,Shell,CabBlue,false);
+            numberPlate(m,at(2.879,.616,.019),n,r,"NORTH",.352,Shell,CabBlue,false);
+            for(double x:{-4.36,4.36}){
+                m.box(Shell,at(x,.33),{.232,.008,.287});
+                for(int j=0;j<4;j++)m.box(CabSlate,at(x,.23+j*.053,.021),{.188,.007,.019});
+            }
+        }else label(m,k);
         for(int i=-5;i<=5;i++){
-            V seam={i*.782,(yWall+.016)*k,height*.5};
-            m.box(Zinc,seam,{.009,.008,height-.189});
+            V seam={i*.782,(yWall+(blue?.023:.016))*k,height*.5};
+            m.box(blue?CabBlue:Zinc,seam,{.009,.008,height-.189});
         }
         for(double z:{.055,height-.049}){
             m.box(Zinc,{0,k*(yWall-.021),z},{length-.196,.102,.098});

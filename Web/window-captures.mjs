@@ -6,6 +6,17 @@ import { withGame } from './route-browser.mjs';
 
 const dir = 'BuildLocal/windows';
 const shots = [
+  { file: 'pagoda', id: 30, progress: 0.818, sky: 0, side: true },
+  { file: 'pagoda-moon', id: 30, progress: 0.818, sky: 2, side: true },
+  { file: 'pagoda-rain', id: 30, progress: 0.818, sky: 3, side: true },
+  { file: 'biwa', id: 27, progress: 0.602, sky: 0, side: true },
+  { file: 'biwa-moon', id: 27, progress: 0.602, sky: 2, side: true },
+  { file: 'kuma', id: 38, progress: 0.264, sky: 0, side: true },
+  { file: 'kuma-moon', id: 38, progress: 0.264, sky: 2, side: true },
+  { file: 'kitakami', id: 9, progress: 0.488, sky: 0, side: true },
+  { file: 'kitakami-moon', id: 9, progress: 0.488, sky: 2, side: true },
+  { file: 'kushiro', id: 50, progress: 0.712, sky: 0, side: true },
+  { file: 'kushiro-moon', id: 50, progress: 0.712, sky: 2, side: true },
   { file: 'harbor', id: 32, progress: 0.384, sky: 1, side: true },
   { file: 'harbor-moon', id: 32, progress: 0.384, sky: 2, side: true },
   { file: 'beppu', id: 40, progress: 0.712, sky: 1, side: false },
@@ -20,6 +31,8 @@ const shots = [
   { file: 'sengan-moon', id: 10, progress: 0.521, sky: 2, side: false },
   { file: 'sagami', id: 5, progress: 0.291, sky: 0, side: true },
   { file: 'sagami-moon', id: 5, progress: 0.291, sky: 2, side: true },
+  { file: 'suwa', id: 23, progress: 0.526, sky: 0, side: true },
+  { file: 'suwa-moon', id: 23, progress: 0.526, sky: 2, side: true },
   { file: 'minoura', id: 42, progress: 0.29, sky: 0, side: true },
   { file: 'coaster', id: 42, progress: 0.35, sky: 2, side: true },
 ].filter(({ file }) => !process.env.ONLY || process.env.ONLY.split(',').includes(file));

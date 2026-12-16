@@ -1,6 +1,7 @@
 import { file } from './files.js';
 import { trialTime } from './trials.js';
 const paths = {
+  phone: 'M4 3h4l2 5-3 2a15 15 0 0 0 7 7l2-3 5 2v4c0 1-1 2-3 1C10 20 4 14 3 6 2 4 3 3 4 3Z',
   fan: 'M10 12a2 2 0 1 0 4 0 2 2 0 0 0-4 0Zm0-1C4 7 6 2 12 2c5 0 6 4 3 5L12 10m2 2c6-4 10 1 7 6-3 5-6 3-6 0l-2-4m-2 0c0 6-6 8-9 3-2-5 1-7 4-5l4 1',
   bed: 'M2 5v15m20 0V12a3 3 0 0 0-3-3h-8v6H2m0 2h20M5 9h3v3H5zM11 15h11',
   piano: 'M2 4h20v16H2ZM6 4v8h2V4M7 12v8m3-16v8h2V4m-1 8v8m4-16v16m3-16v8h2V4m-1 8v8',
@@ -26,6 +27,7 @@ const paths = {
   double: 'M2 17V7a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v10H2ZM6 8h3m6 0h3M6 13h3m6 0h3M6 20h1m10 0h1',
   climb: 'M3 21h6v-5h6v-5h6V6M4 11l8-8M5 3h7v7',
   descend: 'M3 21h6v-5h6v-5h6V6M12 3l-8 8M4 4v7h7',
+  tea: 'M3 9h14v4a7 7 0 0 1-7 7 7 7 0 0 1-7-7V9m14 0h2a3 3 0 1 1 0 6h-2M2 22h17M7 6C9 4 5 4 7 2m5 4c2-2-2-2 0-4',
   dining: 'M3 3v5a3 3 0 0 0 6 0V3M6 3v18M20 21V3c-4 2-5 7-5 11h5',
   drink: 'M5 6h14l-2 16H7L5 6zm-1 0h16M13 6V3l5-2M8 13a3 3 0 1 0 6 0 3 3 0 1 0-6 0z',
   bags: 'M9 6V2h6v4M6 6h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2M8 20v2m8-2v2M9 10v6m6-6v6',

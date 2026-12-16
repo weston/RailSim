@@ -27,6 +27,9 @@ static void checkMesh(const Model& m){
 #include "ShimaTests.h"
 #include "HinotoriTests.h"
 #include "NaritaTests.h"
+#include "AzusaTests.h"
+#include "SonicTests.h"
+#include "SteeringTests.h"
 #include "SkylinerTests.h"
 #include "EastITests.h"
 #include "LaviewTests.h"
@@ -40,6 +43,16 @@ static void checkMesh(const Model& m){
 #include "KihaTests.h"
 #include "ParcelTests.h"
 #include "KokiTests.h"
+#include "JanneyTests.h"
+#include "KintaroTests.h"
+#include "AichiTests.h"
+#include "YamaguchiTests.h"
+#include "KushiroTests.h"
+#include "GingaTests.h"
+#include "MaxTests.h"
+#include "SwallowTests.h"
+#include "UmekojiTests.h"
+#include "HitoTests.h"
 #include "CompanyTests.h"
 #include "SceneryTests.h"
 static void checkShortRides(){
@@ -53,13 +66,22 @@ static void checkShortRides(){
     for(int i=0;i<fleetSize;++i){
         auto s=ridePreset(Series(i));
         auto batch=preset(Series(i));
-        if(s.kihaPair())assert(s.cars==batch.cars && estimate(s).capacity==192 && !valid(s));
-        else if(s.conventional() && !citySet(s) && !s.takasaki() && !ls01(s) && !s.seto() &&
-           !s.fittedExpress() && !s.nanatsu() && !s.jnrLocal() && !s.metroSet() && !s.railCargo() && !s.koki())assert(s==batch);
+        if(s.kyuroku())assert(s.cars==batch.cars && estimate(s).capacity==168 && !valid(s));
+        else if(s.umekoji())assert(s.cars==batch.cars && estimate(s).capacity==208 && !valid(s));
+        else if(s.kihaPair())assert(s.cars==batch.cars && estimate(s).capacity==192 && !valid(s));
+        else if(s.conventional() && !citySet(s) && !s.series12() && !s.heritage() && !ls01(s) && !s.seto() &&
+           !s.fittedExpress() && !s.nanatsu() && !s.jnrLocal() && !s.metroSet() && !s.railCargo() && !s.hauledGoods())assert(s==batch);
         else {
-            assert(s.cars>=6 && s.cars<=16 && s.cars>batch.cars);
-            if(s.shima())assert(estimate(s).capacity==138);
+            assert(s.cars>=(s.hitoyoshi()?4:s.ginga() || s.paleo()?5:6) && s.cars<=16 && s.cars>batch.cars);
+            if(s.degoichi())assert(estimate(s).capacity==472);
+            else if(s.imperial())assert(estimate(s).capacity==109);
+            else if(s.swallow())assert(estimate(s).capacity==682);
+            else if(s.hitoyoshi())assert(estimate(s).capacity==132);
+            else if(s.ginga())assert(estimate(s).capacity==176);
+            else if(s.shima())assert(estimate(s).capacity==138);
             else if(s.hinotori())assert(estimate(s).capacity==327);
+            else if(s.azusa())assert(estimate(s).capacity==524);
+            else if(s.sonic())assert(estimate(s).capacity==314);
             else if(s.narita())assert(estimate(s).capacity==290);
             else if(s.skyliner())assert(estimate(s).capacity==398);
             else if(s.nanatsu())assert(estimate(s).capacity==20);
@@ -275,21 +297,24 @@ static void checkGangways(){
         for(Car role:{Car::Lead,Car::Coach,Car::Tail}){
             if(s.locomotive() && role==Car::Lead)continue;
             if(s.cars==2 && role==Car::Coach)continue;
-            const auto shell=buildCar(s,role,{.oneWay=true});
+            // Check a closed saloon clear of the two open decks and any helper.
+            const int coach=s.heritage()?std::max(1,s.cars-3):1;
+            const double width=s.swallow()||s.vintageCoaches()||s.imperial()?swallow::half:s.hitoyoshi()?hito::half:s.ginga()?1.4:s.yamaguchi()?yama::half:s.halfWidth();
+            const auto shell=buildCar(s,role,{.oneWay=true,.carIndex=coach});
             // The LSE cab and air conditioners sit above the gangway roof.
             double h=s.lse()?lse::arch:shellHeight(s,role);
             for(bool front:{true,false}){
                 if((front && role==Car::Lead) || (!front && role==Car::Tail))continue;
-                double end=front?0:-s.length(role==Car::Coach?1:0);
+                double end=front?0:-s.length(role==Car::Coach?coach:0);
                 auto through=[&](double y,double z){
                     return obstruction(s,shell,{end-.107,y,z},{end+.107,y,z})==Count;
                 };
                 // A high camera used to see through the shoulders. Neither
                 // the inner lining nor the outside rubber may seal the aisle.
                 for(int side:{-1,1}){
-                    assert(!through(side*s.halfWidth()*.965,2.19));
+                    assert(!through(side*width*.965,2.19));
                     // The VSE's barrel vault curves lower at the shoulders.
-                    assert(!through(side*s.halfWidth()*.851,h-(s.vse()?.461:.303)));
+                    assert(!through(side*width*.851,h-(s.vse()?.461:.303)));
                     assert(!through(side*.119,h-.127));
                     if(!s.locomotive() && !s.splitLevel())
                         assert(through(side*.291,2.17));
@@ -312,6 +337,7 @@ static void checkRideAlignment(){
     path.prepare();
     checkArticulation(path,Series::VSE);
     checkArticulation(path,Series::LSE);
+    checkRunningGear(path);
     Corridor back=path;
     back.returning=true;
     back.prepare();
@@ -491,7 +517,7 @@ static void checkInstruments(){
                 auto cab=buildCar(s,role,{.movingHandle=true});
                 auto total=cab.triangles();
                 int count=controllerCount(s,role);
-                assert(count==((s.nanatsu() || s.koki()) && rear?0:pair?2:1));
+                assert(count==((s.nanatsu() || s.hauledGoods()) && rear?0:pair?2:1));
                 for(int j=0;j<count;j++){
                     const auto grip=masterHandle(s,j);
                     checkMesh(grip);
@@ -584,7 +610,7 @@ static void checkInstruments(){
             assert((center*(1./dial)-nominal).norm()<.0001);
         }
     }
-    assert(modern==19);
+    assert(modern==22);
     Model card;
     card.decal(Crown,{0,0,1},{0,0,0},{0,1,0},{0,1,1},0,0,1,1);
     auto& pts=card.meshes.at(Crown).vertices;
@@ -1122,6 +1148,8 @@ int main(){
     checkShimakaze();
     checkHinotori();
     checkNarita();
+    checkAzusa();
+    checkWhiteSonic();
     checkSkyliner();
     checkS51();
     checkLaview();
@@ -1136,6 +1164,17 @@ int main(){
     checkKiha();
     checkParcels();
     checkKoki();
+    checkCouplers();
+    checkKintaro();
+    checkAichi();
+    checkYamaguchi();
+    checkKushiro();
+    checkGinga();
+    checkMax();
+    checkMaxPair();
+    checkHito();
+    checkSwallow();
+    checkUmekoji();
     checkInstruments();
     checkCabSightlines();
     checkCorridor();

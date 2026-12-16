@@ -31,7 +31,7 @@ void airport(Model& m,const Hull& h,bool rear){
     }
     h.line(m,Shell,0,2.431,0,2.86,.014,.035);
     h.oval(m,Paint,0,2.59,.114,.114,1.,.061);
-    numberPlate(m,{.022,0,2.271},{1,0,0},{0,1,0},"E259",.181,Shell,Stripe,false);
+    numberPlate(m,{.022,0,2.271},{1,0,0},{0,1,0},h.id==Series::E353?"E353":"E259",.181,Shell,Stripe,false);
     for(int i=0;i<6;i++)
         h.sheet(m,Shell,-.012,.012,1.30+.131*i,1.37+.131*i,.026);
     h.pilot(m,.706,Body,.725,.263,.079);

@@ -127,7 +127,7 @@ void dieselHood(Model& m,const Spec& s,double length,bool rear){
 }
 
 void lockers(Model& m,const Spec& s){
-    const bool twin=s.series==EH500;
+    const bool twin=s.bodySeries()==EH500;
     for(int k:{-1,1}){
         for(int side:{0,1}){
             double x=twin?-(5.741+side*s.length()*.5):-5.927-side*(s.length()-11.854);
@@ -162,7 +162,7 @@ void roofFan(Model& m,double x,double z){
 }
 
 void housing(Model& m,const Spec& s,double start,double end,bool second){
-    const bool twin=s.series==EH500,stars=s.series==SevenStars;
+    const bool twin=s.bodySeries()==EH500,stars=s.series==SevenStars;
     const double mid=-(start+end)*.5,span=end-start,height=3.54;
     Surface side=stars?Paint:Body;
     m.box(side,{mid,0,2.377},{span,3.26,2.292});
@@ -230,7 +230,7 @@ void housing(Model& m,const Spec& s,double start,double end,bool second){
                 m.box(Iron,at(x-.08,1.837,.024),{.036,.035,.143});
             }
         }
-        const char* code=twin?"EH500-21":"EF210-2";
+        const char* code=twin?(s.series==EH500?"EH500-3":"EH500-21"):"EF210-2";
         double x=twin?(second?end-.632:start+.588):start+span*.349;
         numberPlate(m,at(x,twin?2.67:2.38,.049),{0,double(k),0},{-double(k),0,0},code,twin?.116:.238,Shell,Iron,false);
         if(!twin){
@@ -289,7 +289,7 @@ void powerUnit(Model& m,const Spec& s){
         m.box(Iron,{-length+end.nose(),0,2.437},{.103,3.23,2.388});
         if(s.nanatsu()){
             stars::machinery(m,s,back,length-end.nose());
-        }else if(s.series==EH500){
+        }else if(s.bodySeries()==EH500){
             const double c=length*.5;
             housing(m,s,back,c-.384,false);
             housing(m,s,c+.384,length-end.nose(),true);

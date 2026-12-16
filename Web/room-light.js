@@ -65,6 +65,7 @@ const combine =
   `
   uniform sampler2D image;
   uniform sampler2D contact;
+  uniform float strength;
   // Follow the local edge tangent to resolve high-contrast trim without
   // blurring the millwork or the weave between edges.
   float roomBrightness(vec3 c){
@@ -103,7 +104,7 @@ const combine =
       occlusion/=total;
     }
     vec3 rgb=antialias(texcoord);
-    rgb*=mix(vec3(1.),vec3(.114,.068,.047),occlusion);
+    rgb*=mix(vec3(1.),vec3(.114,.068,.047),occlusion*strength);
     gl_FragColor=vec4(rgb,1.);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
@@ -120,6 +121,7 @@ export function roomLight(renderer, trash) {
   const target = new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, depthTexture: depths });
   const contact = new T.WebGLRenderTarget(1, 1, { depthBuffer: false, format: T.RedFormat });
   const uniforms = {
+    strength: { value: 1 },
     depths: { value: depths },
     image: { value: target.texture },
     contact: { value: contact.texture },
@@ -146,7 +148,8 @@ export function roomLight(renderer, trash) {
   }
   const sample = screen(sampleOcclusion),
     finish = screen(combine);
-  return (scene, lens) => {
+  return (scene, lens, strength = 1) => {
+    uniforms.strength.value = strength;
     const { width, height } = renderer.domElement;
     const matrix = lens.projectionMatrix.elements;
     target.setSize(width, height);

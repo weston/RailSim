@@ -15,14 +15,14 @@ WheelWell wheelWell(Series id){
         case Zero: case Bullet200: return {.527,2.05,.051};
         case Bullet100: return {.927,1.982,.091};
         case E2: return {.406,1.852,.619};
-        case E926: case E3: return {.872,1.746,.472};
+        case Tsubasa400: case E926: case E3: return {.872,1.746,.472};
         case E6: return {.476,1.813,.364};
         case E8: return {.751,1.745,.473};
-        case MaxE4: return {.772,1.774,.436};
+        case MaxTwin: case MaxE4: return {.772,1.774,.436};
         case MaxE1: return {.932,1.962,.194};
         case E956: return {.486,1.965,.208};
         case Bullet300: return {.826,1.943,.127};
-        case Bullet700: case Doctor: return {.618,1.958,.462};
+        case RailStar: case Bullet700: case Doctor: return {.618,1.958,.462};
         case Nozomi500: case Jet500: return {.486,1.882,.527};
         case Bullet800: return {.646,1.854,.509};
         case H5: case E5: case E7: return {.413,1.943,.327};
@@ -344,23 +344,17 @@ void setoDamper(Model& m,double x,double half,int side){
 }
 }
 
-// Stationary components in the wheelset coordinate system. The journal
-// covers, speed pickups and dampers remain fixed as the axles turn.
-void truckFrame(Model& m,const Spec& s,Car role,double cx,double halfSpacing,int car){
+static bool driven(const Spec& s,Car role,double cx,int car){
     const auto id=s.series;
-    const bool vintage=id==Series::JNR103 || id==Series::KiHa40 || id==Series::DD51 || s.steam();
     const bool hauler=role==Car::Lead && s.locomotive();
-    const double hub=s.yate70() && role==Car::Coach && s.localMotor(car)?.455:s.nanatsu()?(hauler?.455:.405):.43;
     const bool container=s.freight() && role!=Car::Lead && !(id==Series::M250 && role==Car::Tail);
-    const bool diesel=hauler && id==Series::DD51;
-    const bool idler=diesel && std::abs(cx+s.length()*.5)<.01;
-    if(s.eastI() && car==2)easti::measuringTruck(m,cx);
-    const bool powered=s.kihaPair()?cx>-s.length()*.5:
+    const bool idler=hauler && id==Series::DD51 && std::abs(cx+s.length()*.5)<.01;
+    return s.kihaPair()?cx>-s.length()*.5:
         s.jnrLocal()?role==Car::Coach && s.localMotor(car):
         s.mizukaze()?car==0 || car==4 || car==5 || car==9:
         s.shiki()?car<3 || car>=7:
         s.saphir()?role==Car::Coach && car!=3:
-        s.eastI()?car!=2:s.narita() || s.spacia()?role==Car::Coach:
+        s.sonic()?car==1 || car==4 || car==5:s.eastI()?car!=2:s.azusa()?car==1 || car==2 || car==3 || car==6 || car==7:s.narita() || s.spacia()?role==Car::Coach:
         s.laview()?car==1 || car==2 || car==5 || car==6:
         s.skyliner()?car!=4 && car!=5:
         s.hinotori()?hino::plan(car).motor():
@@ -369,6 +363,52 @@ void truckFrame(Model& m,const Spec& s,Car role,double cx,double halfSpacing,int
         s.kansai()?role==Car::Coach && kansai::plan(car).motor():
         s.seto()?seto::motor(car):!container && !s.steam() && !idler &&
         (!s.locomotive() || hauler || id==Series::M250);
+}
+
+Frame steerTruck(const Spec& s,int car,double x,double distance,Frame body,const Corridor* route,bool reverse){
+    const double sign=reverse?-1.:1.;
+    const auto rail=track(distance-sign*(s.carOffset(car)-x),route);
+    auto local=[&](V d){
+        auto dot=[&](V axis){return d.x*axis.x+d.y*axis.y+d.z*axis.z;};
+        return V{dot(body.forward),dot(body.left),dot(body.up)};
+    };
+    return {{x,0,0},local(rail.forward*sign),local(rail.left*sign),local(rail.up)};
+}
+
+RunningTruck passengerTruck(const Spec& s,int car,int pair){
+    const bool flipped=car==s.cars-1 || (s.maxPair() && car==7);
+    const double x=pair?s.truckInset(car,true)-s.length(car):-s.truckInset(car,false);
+    const double local=flipped?-s.length(car)-x:x;
+    // Most cars repeat a motor or trailer assembly. The inspection
+    // bogie, pickup shoes, guide rods and six-door trailers are distinct.
+    const int type=driven(s,roleOf(s,car),local,car)?1:0;
+    int shape=type;
+    if(s.eastI() && car==2)shape=2;
+    if(s.sixDoor(car))shape+=4;
+    if(s.ginzaSet())shape=2*int(car && car!=s.cars-1)+(local<-7.);
+    if(s.osaka400())shape=roleOf(s,car)==Car::Coach && car!=3?1:0;
+    return {shape,x,flipped};
+}
+
+Model truckTemplate(const Spec& s,int car,RunningTruck t){
+    Model m;
+    const double local=t.reversed?-s.length(car)-t.x:t.x;
+    truckFrame(m,s,roleOf(s,car),local,bogiePitch(s,car)*.5,car);
+    for(auto& [_,surface]:m.meshes)for(auto& v:surface.vertices)v.x-=float(local);
+    return m;
+}
+
+// Stationary components in the wheelset coordinate system. The journal
+// covers, speed pickups and dampers remain fixed as the axles turn.
+void truckFrame(Model& m,const Spec& s,Car role,double cx,double halfSpacing,int car){
+    const auto id=s.series;
+    const bool vintage=id==Series::JNR103 || id==Series::KiHa40 || id==Series::DD51 || (s.steam() && !s.number35(car));
+    const bool hauler=role==Car::Lead && s.locomotive();
+    const double hub=s.sonic()?.405:s.k47()?.455:s.yate70() && role==Car::Coach && s.localMotor(car)?.455:s.nanatsu()?(hauler?.455:.405):.43;
+    const bool container=s.freight() && role!=Car::Lead && !(id==Series::M250 && role==Car::Tail);
+    const bool diesel=hauler && id==Series::DD51;
+    if(s.eastI() && car==2)easti::measuringTruck(m,cx);
+    const bool powered=driven(s,role,cx,car);
     for(int end:{-1,1}){
         m.box(Iron,{cx+end*.36,0,.612},{.203,1.96,.299});
         m.box(Iron,{cx+end*(halfSpacing+.324),0,.714},{.108,1.983,.162});
@@ -426,7 +466,7 @@ void truckFrame(Model& m,const Spec& s,Car role,double cx,double halfSpacing,int
             for(int n:{-1,1})m.tube(Alloy,mount+V{-.163,.063*k,.061*n},
                 mount+V{-.163,.097*k,.061*n},.021,7);
         }
-        if(!s.conventional())yawDamper(m,cx,k,id!=Series::Bullet700 && id!=Series::Doctor);
+        if(!s.conventional())yawDamper(m,cx,k,s.bodySeries()!=Series::Bullet700 && id!=Series::Doctor);
         if(hauler){
             // Tall traction frame, external equalizer and a service step.
             m.box(Iron,{cx,y,.758},{halfSpacing*2+.608,.268,.172});

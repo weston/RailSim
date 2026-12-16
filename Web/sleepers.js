@@ -4,11 +4,17 @@ import { file } from './files.js';
 // The full panorama stays in world space when you turn your head.
 // Preview the pass while walking around a train with an observation end.
 const views = {
+  pagoda: ['pagoda', 'pagoda-moon', 'pagoda-rain'],
+  biwa: ['biwa', 'biwa-moon'],
+  kuma: ['kuma', 'kuma-moon'],
+  kitakami: ['kitakami', 'kitakami-moon'],
+  kushiro: ['kushiro', 'kushiro-moon'],
   harbor: ['harbor', 'harbor-moon'],
   beppu: ['beppu', 'beppu-moon'],
   sengan: ['sengan', 'sengan-moon'],
   miyajima: ['miyajima', 'miyajima-moon'],
   sagami: ['sagami', 'sagami-moon'],
+  suwa: ['suwa', 'suwa-moon'],
   hills: ['torii', 'moonrise'],
   islands: ['minoura', 'coaster'],
   sunrise: ['dawn', 'twilight'],
@@ -38,10 +44,10 @@ export function cabinWindows(scene, floor, trash, invalidate, { forward, islands
       disposed = true;
     },
   });
-  return (room, night, eye) => {
+  return (room, night, eye, rain = false) => {
     const along = forward || (islands && (room?.car == null || room.car === 0 || room.car === 5));
     const location = pass || (ocean ? 'sagami' : along ? 'hills' : islands ? 'islands' : 'sunrise');
-    const name = views[location][night ? 1 : 0];
+    const name = views[location][night ? 1 : rain ? 2 : 0];
     if ((room || pass) && !maps.has(name)) {
       const map = loader.load(file('Art/Spots/' + name + '.webp'), () => {
         if (!disposed) invalidate();
@@ -66,6 +72,9 @@ export function cabinWindows(scene, floor, trash, invalidate, { forward, islands
     floor.visible = !sphere.visible;
     if (!sphere.visible) return;
     sphere.position.copy(eye);
+    // Keep the river and opposite tracks anchored as the viewer moves
+    // up and down between two rows of windows in a Max car.
+    if (room?.level != null && pass === 'kitakami') sphere.position.y = 2.59;
     if (!along) sphere.position.y -= ocean ? 1.331 : islands ? 1.173 : night ? 3.49 : 1.528;
   };
 }

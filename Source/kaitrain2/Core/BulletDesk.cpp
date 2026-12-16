@@ -27,6 +27,7 @@ ConsoleLayout consoleFor(Series id){
         case E8: return {CabSlate,CabMist,CabSlate,.196,.625,.205,.224,true};
         case E7: return {Iron,CabMist,CabSlate,.178,.545,.23,.237,true};
         case MaxE4: return {CabBlue,Iron,CabSlate,.156,.472,.169,.19,true};
+        case Tsubasa400:return {CabMist,CabSlate,Iron,.156,.497,.222,.164,true};
         case E3: return {CabSlate,Iron,Iron,.17,.505,.207,.183,true};
         default: return {CabSlate,CabSlate,Iron,.133,.418,.165,.166,true};
     }

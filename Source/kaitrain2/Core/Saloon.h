@@ -37,6 +37,7 @@ inline constexpr double greenDoor=4.063,greenOpening=.942,greenUpper=2.314,green
 inline constexpr double rapidDoor=3.207,rapidOpening=1.30;
 inline constexpr double rapidPivot=.903,rapidPitch=.97;
 inline bool standbyArm(const Spec& s,int car){
+    if(s.azusa())return car==1;
     if(s.narita())return car==4;
     if(shonan(s))return car==6;
     if(chuo(s) || ls01(s))return car==1;
@@ -57,7 +58,7 @@ inline constexpr double buffetDoor=11.16,buffetExit=21.08;
 inline bool grandHikariSet(const Spec& s){return s.series==Series::Bullet100 && s.cars==16;}
 inline bool rowByCar(const Spec& s){
     return yamabiko(s) || grandHikariSet(s) || firstHikari(s) || kagayakiSet(s) ||
-        s.hayabusa() || s.tsubame() || s.mini() || s.set500() || s.supreme() || s.kamome();
+        s.hayabusa() || s.tsubame() || s.mini() || s.set500() || s.comfortSeries() || s.kamome();
 }
 inline bool hikariDeck(const Spec& s,int car){return grandHikariSet(s) && car>=6 && car<=9;}
 inline bool diningCar(const Spec& s,int car){return grandHikariSet(s) && car==7;}
@@ -70,8 +71,8 @@ inline bool foreOnly(const Spec& s,int car){
     return firstHikari(s) && (car==6 || car==7);
 }
 inline bool greenCar(const Spec& s,int car){
-    if(s.hayabusa())return car==8;
-    if(s.nozomi500() || s.supreme())return car>=7 && car<=9;
+    if(s.hayabusa() || s.k47())return car==8;
+    if(s.nozomi500() || s.tokaidoSeats())return car>=7 && car<=9;
     if(s.mini())return car==0;
     return (yamabiko(s) && car==8) || foreOnly(s,car) || (kagayakiSet(s) && car==10);
 }
@@ -83,13 +84,15 @@ inline bool aftOnly(const Spec& s,int car){
     if(s.spacia())return car!=1;
     if(s.laview())return car==0 || car==7;
     if(s.skyliner())return car==7;
+    if(s.azusa())return car>0 && car<8;
     if(s.gse())return !car || car>=4;
     if(s.lse())return car>=5;
     if(s.vse())return car>=5 && car!=9;
     if(s.kansai())return car%2==0 || car==5;
     if(s.shima())return car==0 || car==4 || car==5;
     if(s.hinotori())return car==0 || car==7;
-    if(s.supreme())return false;
+    if(s.k47())return car==8;
+    if(s.comfortSeries())return false;
     if(s.hayabusa())return car==8 || car==9;
     if(s.mini())return !foreOnly(s,car);
     if(s.set500())return car==0 || car==s.cars-1 || greenCar(s,car);
@@ -112,7 +115,7 @@ inline double gateOffset(const Spec& s,int car){
         if(car==3)return 1.729;
         if(car==4)return -.394;
     }
-    if(!s.mini() || s.series==Series::E3)return 0.;
+    if(!s.mini() || s.l3() || s.series==Series::E3)return 0.;
     if(car==1)return 4.484;
     if(s.series==Series::E8 && (car==3 || car==4))return 2.187;
     return 0.;
@@ -122,6 +125,10 @@ inline double gateOffset(const Spec& s,int car){
 // wheelchair in car 12. The last cab is built in reverse row order.
 inline int miniPlaces(const Spec& s,int car,int row,int rows){
     const int number=car==6?rows-row:row+1;
+    if(s.l3()){
+        if(car==0)return number==rows?0b1001:0b1011;
+        return car==1 && number==1?0b1011:0b1111;
+    }
     if(car==0 && number==rows)return s.series==Series::E3?0b1011:0b1001;
     if(s.series==Series::E3)return car==1 && number==1?0b1011:0b1111;
     if(car==1){
@@ -196,13 +203,36 @@ inline RowPlan rowPlan(const Spec& s,int car){
         const double start=front+std::min(slack-.116,car==2?1.278:end?2.064:slack*.51);
         return {rows,car==2?6:4,false,start,pitch,false,false,false,car<3};
     }
-    if(s.supreme()){
-        // J1 before the later S Work and wheelchair-space refits.
-        // The last two rows of car 11 omit 12C and 13C.
-        constexpr int j1[]={13,20,17,20,18,20,15,17,16,17,13,20,18,20,16,15};
+    if(s.k47()){
+        // The renewed set has a single Green Car, and two wide
+        // spaces for wheelchairs in the former service car.
+        constexpr int rows47[]={10,16,14,16,19,16,12,16,13,11};
+        const double front=nose+(green?1.04:2.23);
+        const double room=s.length(car)-rearLanding-front;
+        const int rows=std::min(rows47[std::clamp(car,0,9)],std::max(1,int((room-.31)/.889)));
+        const double pitch=std::min(green?1.16:.98,(room-.31)/rows);
+        const double slack=room-rows*pitch;
+        return {rows,car==6?2:0,green,front+std::min(slack*.5,car==6?.681:end?1.162:2.644),pitch};
+    }
+    if(s.railStar()){
+        // Four private rooms flank the middle aisle behind the cab in
+        // car 8. They occupy four window rows, two per pair of rooms.
+        constexpr int e1[]={13,20,16,20,18,18,13,13};
         const double front=nose+2.23;
         const double room=s.length(car)-rearLanding-front;
-        const int rows=std::min(j1[std::clamp(car,0,15)],std::max(1,int((room-.28)/.874)));
+        const int rows=std::min(e1[std::clamp(car,0,7)],std::max(1,int((room-.28)/.874)));
+        const double pitch=std::min(car>=3?1.06:1.04,(room-.28)/rows);
+        const double slack=room-rows*pitch;
+        return {rows,car==6?2:0,false,front+std::min(slack*.5,end?.409:car==6?2.36:1.208),
+                pitch,false,false,false,car>=3};
+    }
+    if(s.tokaidoSeats()){
+        // J21, C37 and J1 before the later S Work and wheelchair-space refits.
+        // The last two rows of car 11 omit 12C and 13C.
+        constexpr int seats16[]={13,20,17,20,18,20,15,17,16,17,13,20,18,20,16,15};
+        const double front=nose+2.23;
+        const double room=s.length(car)-rearLanding-front;
+        const int rows=std::min(seats16[std::clamp(car,0,15)],std::max(1,int((room-.28)/.874)));
         const double pitch=std::min(green?1.16:1.04,(room-.28)/rows);
         const double slack=room-rows*pitch;
         // Leave the larger service space at the far end of car 1 and
@@ -241,12 +271,13 @@ inline RowPlan rowPlan(const Spec& s,int car){
         return {rows,omitted,green,first+lead,pitch,false,false,false,style!=0};
     }
     if(s.mini()){
+        constexpr int l3[]={7,17,15,17,16,16,14};
         constexpr int l63[]={6,17,15,17,16,15,13};
         constexpr int g7[]={7,11,17,16,16,15,11};
         constexpr int komachi[]={6,9,15,15,17,15,8};
-        const int count=(s.series==Series::E3?l63:s.series==Series::E8?g7:komachi)[std::clamp(car,0,6)];
+        const int count=(s.l3()?l3:s.series==Series::E3?l63:s.series==Series::E8?g7:komachi)[std::clamp(car,0,6)];
         const double front=nose+(aftOnly(s,car)?1.04:2.23+gateOffset(s,car));
-        const double room=s.length()-front-(foreOnly(s,car)?.513:aftLanding(s,car));
+        const double room=s.length(car)-front-(foreOnly(s,car)?.513:aftLanding(s,car));
         const int rows=std::clamp(int((room-.379)/.806),1,count);
         const double pitch=std::min(green?1.16:.98,(room-.379)/rows);
         int omitted=0;
@@ -294,6 +325,7 @@ inline RowPlan rowPlan(const Spec& s,int car){
 // layouts. The restaurant and the two sizes of two-storey car have
 // their own floors, glazing, platform doors and upholstery.
 inline int cabinKey(const Spec& s,int car){
+    if(s.railStar())return 7000+rowPlan(s,car).rows+(car>=3?50:0);
     if(s.kamome())return 8000+car;
     if(s.nozomi500()){
         const auto plan=rowPlan(s,car);
@@ -303,6 +335,7 @@ inline int cabinKey(const Spec& s,int car){
     if(s.tsubame())return 800+car;
     if(s.mini()){
         const auto plan=rowPlan(s,car);
+        if(s.l3())return 4100+car;
         return 1100+plan.rows*10+plan.omitted;
     }
     if(hikariDeck(s,car))return -1-hikariRows(car);
@@ -316,7 +349,7 @@ inline Saloon saloon(const Spec& s,double nose){
         // The 700's shorter luggage bay leaves space for three more
         // ordinary rows. Each window lines up with a row of five seats.
         constexpr double spacing=1.04;
-        const bool hikari=s.series==Series::Bullet700;
+        const bool hikari=s.bodySeries()==Series::Bullet700;
         const double front=nose?nose+2.23:(hikari?4.22:5.69);
         int count=hikari?17:14;
         if(nose)count=s.bodySeries()==Series::N700S?8:std::clamp(int((back-front-1.8)/spacing),5,13);
@@ -340,6 +373,73 @@ inline constexpr double lowerDeck=.911,upperDeck=2.546;
 // The Max driving cars have a short double-deck section between the
 // cab vestibule and the end gangway. Its front door stays at nose+1.6.
 inline double deckStart(double nose){return nose>0.?nose+.45:0.;}
+// The two Max generations share a deck plan but differ in room lengths,
+// the number of cars with six seats across and which end has a flat room.
+namespace maxi {
+struct Plan {
+    bool first;
+    int car;
+    bool second=false;
+    constexpr int number()const{return car+1+(second?8:0);}
+    constexpr bool end()const{return car==0 || car==(first?11:7);}
+    constexpr bool green()const{return first?car>=8 && car<=10:car>=6;}
+    constexpr bool six()const{return car<(first?4:3);}
+    constexpr bool accessible()const{return first?car==7 || car==8:car==5 || car==7;}
+    constexpr bool kiosk()const{return car==(first?7:4);}
+    constexpr bool cartLift()const{return !first && kiosk();}
+    constexpr double liftSill()const{return frontRoom()+deckLanding;}
+    constexpr int lower()const{return end()?(first?40:car?25:35):first && (car==7 || car==8)?45:55;}
+    constexpr int upper()const{
+        if(green())return first?(car==8?30:36):car==7?18:36;
+        if(six())return (car?66:48)-(first?(car?0:2):car?2:8);
+        return first && car==7?46:lower();
+    }
+    constexpr int flat()const{
+        return first?(car==3 || car==4?14:0):car==1 || car==3?14:car==5?12:0;
+    }
+    constexpr int places()const{return lower()+upper()+flat();}
+    constexpr bool fore()const{return first?car==4:car!=3;}
+    constexpr double extension()const{return kiosk()?3.961:flat()?3.361:0.;}
+    constexpr double frontRoom()const{return fore()?extension():0.;}
+    constexpr double rearRoom()const{return extension()-frontRoom();}
+    // The longer E4 nose leaves just over 7 m between the landings.
+    constexpr double flight()const{return !first && end()?3.177:deckEnd;}
+    constexpr double length()const{return end()?(first?25.775:25.425):24.45;}
+    double a()const{return end()?deckStart(first?9.4:11.5):frontRoom();}
+    double b()const{return length()-rearRoom();}
+    constexpr int rows(int floor)const{
+        return floor==2?(flat()?3:0):floor==0?lower()/5:
+               green()?(first || car==6?9:5):first && car==7?10:lower()/5;
+    }
+    constexpr int count(int floor,int row)const{
+        if(floor==2)return flat()==12 || row==(fore()?0:2)?4:5;
+        if(floor==0)return 5;
+        if(green())return (car==8 && row>=6) || (!first && car==7 && row==0)?2:4;
+        if(six())return (first && car) || (row && row+1<rows(1))?6:5;
+        if(first && car==7 && row<2)return 3;
+        return 5;
+    }
+    constexpr int style(int floor)const{
+        return floor==1?(green()?0:six()?1:2):floor==0 && six()?3:4;
+    }
+    double pitch(int floor)const{
+        return floor==1 && green()?1.16:.98;
+    }
+    double middle(int floor)const{
+        if(floor==2)return fore()?frontRoom()*.5:length()-rearRoom()*.5;
+        return (a()+b())*.5;
+    }
+    double row(int floor,int index)const{
+        return middle(floor)+(index-(rows(floor)-1)*.5)*pitch(floor);
+    }
+};
+constexpr int capacity(bool first){
+    int sum=0;
+    for(int car=0;car<(first?12:8);car++)sum+=Plan{first,car}.places();
+    return sum;
+}
+static_assert(capacity(true)==1235 && capacity(false)==817);
+}
 inline int splitRows(const Spec& s,double nose=0.){
     const int rows=int((s.length()-4.6)/(s.series==Series::Sunrise?1.74:1.35));
     if(!nose)return rows;
@@ -352,12 +452,13 @@ inline double deckBay(const Spec& s,int row,double nose=0.){
     return -deckStart(nose)-deckEnd-(row+.5)*deckPitch(s,nose);
 }
 struct Model;
-void deckFloors(Model&,const Spec&,double height,double nose);
+void deckFloors(Model&,const Spec&,double height,double nose,int car=1,bool cutaway=false);
 void entryTrim(Model&,const Spec&,double a,double b,int side);
 inline int bulletSeats(const Spec& s){
     // East i is a work train. The game lets guests ride in the green
     // desk chairs and the crew lounge on all six cars.
     if(s.eastI())return 6+8+12+4+12+4;
+    if(s.maxSet())return maxi::capacity(s.e1())*(s.maxPair()?2:1);
     if(rowByCar(s)){
         int total=0;
         for(int i=0;i<s.cars;i++)

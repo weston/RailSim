@@ -4,6 +4,7 @@
 #include "SevenStars.h"
 #include "Parcels.h"
 #include "Koki.h"
+#include "Kintaro.h"
 #include <algorithm>
 
 namespace rail {
@@ -39,13 +40,16 @@ V powerPoint(Series id,double y,double z,double depth){
     return {-round-back+depth,y,z};
 }
 WiperSweep powerGlass(const Spec& s){
+    if(s.aichi())return {2.788,3.457,.43,true,.859};
+    if(s.kintaro())return {2.62,3.326,.464,true,.801,true};
     if(s.momotaro())return {2.832,3.516,.452,true,.756,true};
     if(s.railCargo())return {2.772,3.395,.461,true,.823,true};
-    return {sill(s.series)+.043,brow(s.series)-.056,s.series==DD51?.444:.498,true,.715,s.nanatsu()};
+    return {sill(s.bodySeries())+.043,brow(s.bodySeries())-.056,s.series==DD51?.444:.498,true,.715,s.nanatsu()};
 }
 namespace {
 struct Face {
     Series id;
+    bool early=false;
     V p(double y,double z,double lift=0.)const{return powerPoint(id,y,z,lift);}
     V n(double y,double z)const{
         if(std::abs(y)>1.6499)return {0.,y>0.?1.:-1.,0.};
@@ -59,7 +63,8 @@ struct Face {
         if(id==SevenStars)return Paint;
         if(z<1.242)return Alloy;
         if(id==M250)return z<1.649?Body:Paint;
-        if(end && z>=1.778 && z<2.14)return Stripe;
+        if(early && z>=2.14 && z<2.525)return Seal;
+        if((end || early) && z>=1.778 && z<2.14)return Stripe;
         return Paint;
     }
 };
@@ -163,7 +168,7 @@ void lampDeck(Model& m,const Face& f,bool rear){
         if(rear)for(int k:{-1,1})unit(m,f,k*1.041,1.893,.563,.292,true);
         return;
     }
-    const char* number=id==M250?"M250-3":id==EH500?"EH500-21":"EF210-2";
+    const char* number=id==M250?"M250-3":id==EH500?(f.early?"EH500-3":"EH500-21"):"EF210-2";
     double z=id==M250?2.437:2.319;
     numberPlate(m,f.p(.812,z,.059),{1,0,0},{0,1,0},number,.135,Shell,Seal,false);
     for(int k:{-1,1}){
@@ -235,7 +240,7 @@ void pilot(Model& m,const Spec& s){
 
 void cladding(Model& m,const Spec& s,const Face& f){
     const double L=s.nose(),roof=s.roof(),top=roof-.264;
-    const auto id=s.series;
+    const auto id=s.bodySeries();
     const bool diesel=id==DD51,elegant=id==SevenStars,cargo=id==M250;
     const double z0=sill(id),z1=brow(id),edge=shoulder(id);
     const double pillar=elegant?.079:id==EH500?.064:diesel?.152:.043;
@@ -256,6 +261,7 @@ void cladding(Model& m,const Spec& s,const Face& f){
             for(int i=0;i<13;i++){
                 double base=levels[i];
                 Surface mat=f.livery(base,true);
+                if(s.series==Series::Annaka && mat==Stripe && j>=26)mat=Paint;
                 if(i==10 && j>=2 && j<26)mat=Glazing;
                 else if(i>=9 && i<=11 && j<28)mat=diesel&&j<2?Paint:Seal;
                 else if(cargo && j>=28 && i>8)mat=Seal;
@@ -324,9 +330,10 @@ void cladding(Model& m,const Spec& s,const Face& f){
 }
 
 void powerCab(Model& m,const Spec& s,bool rear){
+    if(s.kintaro())return kintaro::cab(m,s.annaka(),rear);
     if(s.momotaro())return koki::efCab(m,s,rear);
     if(s.railCargo())return parcel::nose(m,s,rear);
-    Face f{s.series};
+    Face f{s.bodySeries(),s.series==EH500};
     cladding(m,s,f);
     lampDeck(m,f,rear);
     if(s.series!=DD51 || rear)pilot(m,s);

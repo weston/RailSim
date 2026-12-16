@@ -49,7 +49,7 @@ enum class Car { Lead, Coach, Tail };
 // Indexed in assembly order. Single controls are combined handles or a
 // steam regulator. Two-control cabs have power first and brake second.
 inline int controllerCount(const Spec& s,Car role){
-    if(role==Car::Coach || (role==Car::Tail && (s.koki() || s.nanatsu())))return 0;
+    if(role==Car::Coach || (role==Car::Tail && (s.hauledGoods() || s.nanatsu())))return 0;
     if(s.twinLevers())return 2;
     if(s.powerDesk() || s.expressDesk())return 1;
     return (s.suburban() || s.metro() || (s.steam() && role==Car::Lead))?1:0;
@@ -65,12 +65,13 @@ using Seating=std::vector<SeatLocation>;
 // locomotive leads in either direction. Use a brake deck or observation
 // saloon in place of the return cab and its moving gauge.
 inline bool drivingCab(const Spec& s,Car role,bool oneWay){
-    if(s.koki() || s.nanatsu())return role==Car::Lead;
+    if(s.hauledGoods() || s.nanatsu() || s.heritage())return role==Car::Lead;
     return role==Car::Lead || (role==Car::Tail && (!oneWay || !s.locomotive() || s.series==Series::M250));
 }
 // Paired leaves share two transforms on a commuter car. Single sliding
 // panels move toward the saloon from one or both ends of the car.
-using Doors=std::array<Model,2>;
+// Up to nine independent passenger gates along the open museum cars.
+using Doors=std::array<Model,9>;
 using FoldingDoors=std::array<Model,4>;
 inline bool hasDecks(const Spec& s,Car role,int car=1){
     if(suburbanGreen(s,car))return role==Car::Coach;
@@ -79,7 +80,13 @@ inline bool hasDecks(const Spec& s,Car role,int car=1){
 }
 // The sleeper fits two levels under a conventional-line roof.
 inline double shellHeight(const Spec& s,Car role,int car=1){
+    if(s.umekoji() && role!=Car::Lead)return 4.6;
+    if((s.vintageCoaches() || s.imperial() || s.swallow()) && role!=Car::Lead)return 3.802;
+    if(s.hitoyoshi() && role!=Car::Lead)return 3.76;
+    if(s.ginga() && role!=Car::Lead)return 3.65;
     if(s.nanatsu() && role!=Car::Lead)return 4.08;
+    if(s.sonic())return 3.435;
+    if(s.azusa())return 3.54;
     if(s.narita())return 3.655; // Raised lookout sits above the regular saloon roof.
     if(s.hinotori())return role==Car::Coach?3.74:s.roof();
     if(s.shima())return role==Car::Coach && car!=2?3.782:4.15;
@@ -87,12 +94,21 @@ inline double shellHeight(const Spec& s,Car role,int car=1){
     return grandHikariSet(s)?4.49:std::max(4.35,s.roof());
 }
 inline int doorGroups(const Spec& s,Car role,int car=1){
+    if(s.umekoji())return role==Car::Lead?1:9;
+    if(s.imperial())return 1;
+    if(s.vintageCoaches())return role==Car::Lead || s.parcels(car)?1:2;
+    if(s.swallow())return role==Car::Coach && car==9?0:1;
+    if(s.hitoyoshi())return 1;
+    if(s.ginga())return role==Car::Coach && car==1?2:1;
+    if(s.shitsugen())return role==Car::Coach && car!=1?2:1;
+    if(s.yamaguchi())return role==Car::Coach && (s.number35(car)==2 || s.number35(car)==4)?2:1;
     if(s.nanatsu())return 1;
     // The observation cars and car 7 have no passenger gates. Two
     // moving leaves share one opening on the Komorebi lounge.
     if(s.mizukaze())return role==Car::Coach?1:0;
     if(s.shiki())return role!=Car::Coach || car==6?0:car==4?2:1;
     if(s.eastI())return 1;
+    if(s.azusa())return role==Car::Lead?2:1;
     if(s.narita())return role==Car::Tail?1:2;
     if(s.seto() || s.fittedExpress())return 1;
     if(rowByCar(s))return aftOnly(s,car) || foreOnly(s,car)?1:2;
@@ -129,6 +145,50 @@ inline double localEntry(const Spec& s,Car role,int i,int car=1){
 }
 // Door centres in the finished car, after turning the last cab around.
 inline double entryCenter(const Spec& s,Car role,int i,int car=1){
+    if(s.maxSet()){
+        const maxi::Plan p{s.e1(),s.maxIndex(role==Car::Lead?0:role==Car::Tail?s.cars-1:car)};
+        const double d=i?p.b()-1.15:p.a()+1.15;
+        return p.end() && p.car?d-s.length():-d;
+    }
+    if(s.imperial() && car)return car==5?-18.831:car==3?-.91:-.669;
+    if(s.vintageCoaches())return role==Car::Lead?s.door():i || s.parcels(car)?-18.831:-.669;
+    if(s.umekoji()){
+        if(role==Car::Lead)return s.door();
+        // Each gate opens directly into a bay. The last one reaches
+        // the guard's platform and the folding benches.
+        return role==Car::Tail && i==8?-15.814:-(1.23+1.88*i);
+    }
+    if(s.swallow()){
+        if(role==Car::Lead)return s.door();
+        if(role==Car::Tail)return -.947;
+        return car==1?-18.78:-.655;
+    }
+    if(s.hitoyoshi()){
+        if(role==Car::Lead)return s.door();
+        if(role==Car::Tail)return -2.194;
+        return car==1?-17.443:-.98;
+    }
+    if(s.ginga()){
+        if(role==Car::Lead)return s.door();
+        if(role==Car::Tail)return -17.449;
+        return car==1 && !i?-2.116:-17.934;
+    }
+    if(s.shitsugen()){
+        if(role==Car::Lead)return s.door();
+        if(role==Car::Tail)return -2.876;
+        if(car==1)return -17.924;
+        if(car==2)return i?-18.846:-1.875;
+        return i?-18.68:-1.124;
+    }
+    if(s.yamaguchi()){
+        if(role==Car::Lead)return s.door();
+        if(s.helper(car) && role==Car::Coach)return preset(Series::C57).door();
+        int n=role==Car::Tail?s.number35(s.cars-1):s.number35(car);
+        if(s.tandem())return n==5?-1.189:n==3?-19.853:(!i?-19.881:-.919);
+        if(n==5)return -19.611;
+        if(n==3)return -.947;
+        return i?-19.881:-.919;
+    }
     if(s.kihaPair()){
         const double pocket=-s.length()-s.door();
         // The outer end includes 25 cm from the face to the coupler.
@@ -168,6 +228,12 @@ inline double entryCenter(const Spec& s,Car role,int i,int car=1){
     if(s.skyliner()){
         if(role==Car::Lead)return s.door();
         return car==3?-2.07:car==4?-4.327:-1.016;
+    }
+    if(s.sonic())return role==Car::Lead?s.door():-3.39;
+    if(s.azusa()){
+        if(role==Car::Lead)return i?-17.918:s.door();
+        if(role==Car::Tail)return -s.length()-s.door();
+        return car==5?-12.328:car==2 || car==4 || car==7?-16.759:-19.212;
     }
     if(s.narita()){
         if(role==Car::Tail)return -s.length()-s.door();
@@ -227,6 +293,7 @@ TrialPanel trialPanel(const Spec& s,int carIndex);
 Model trialPanels(const Spec&,TrialPanel);
 // The single-deck seating layouts share the car body and bogies.
 Model saloonPanels(const Spec&,int car,Seating* seats);
+Model tsubasaChair(int car);
 Model miniChair(Series,bool green);
 void miniCabin(Model&,const Spec&,const RowPlan&,int car,Seating*,bool draw);
 void buffetInterior(Model& m);
@@ -251,8 +318,8 @@ struct CarBuild {
     int carIndex=1;
     bool separatePanels=false;
     bool animateJunior=false;
-    // Fitted only at the joining ends of Hayabusa and Komachi. Leaves
-    // have the same local frame at either end, X toward the nose tip.
+    // The covers on joining ends share a local frame at either end,
+    // X toward the nose tip. They turn independently of the rear body.
     Doors* noseDoors=nullptr;
     // The workshop can expose the bore of a steam engine by lifting
     // off the outer half of both jackets.
@@ -263,6 +330,8 @@ struct CarBuild {
     bool separateInterior=false;
     bool steerTrucks=false;
     bool separateFreight=false;
+    // Zero on a single Max, one or two for the two eight-car halves.
+    int maxUnit=0;
 };
 // The two coach variants share their seats and running gear. Equipment
 // above freight cabs is part of those locomotives and uses its own mounts.
@@ -305,7 +374,7 @@ inline double deskRise(const Spec& s){
     if(s.loft())return s.cabRise()-.093;
     if(s.suburban() || s.metro())return -.177;
     if(s.powerDesk())return s.series==Series::M250?-.088:-.05;
-    if(s.expressDesk())return s.cabRise()-(s.series==Series::Rapit?.185:s.series==Series::E259?.035:.082);
+    if(s.expressDesk())return s.cabRise()-(s.series==Series::Rapit?.185:s.azusa() || s.series==Series::E259?.035:.082);
     return s.cabRise()-(s.category()==Group::Local?.124:0.);
 }
 inline double meterOffset(const Spec& s){
@@ -314,7 +383,7 @@ inline double meterOffset(const Spec& s){
     if(s.metro())return .728;
     if(s.series==Series::JR205)return .747;
     if(s.loft())return .22;
-    if(s.series==Series::E259 || s.series==Series::ShikiShima)return .385;
+    if(s.series==Series::WhiteSonic || s.azusa() || s.series==Series::E259 || s.series==Series::ShikiShima)return .385;
     if(s.series==Series::JNR103 || s.series==Series::KiHa40)return .797*1.65/s.halfWidth();
     // Keep the analogue dial below the driver's line of sight in portrait.
     if(s.conventional() && s.category()!=Group::Local && !s.steam())return .56*1.65/s.halfWidth();
@@ -383,13 +452,23 @@ Model buildFixture(Fixture part);
 inline constexpr double tieSpacing=.64;
 // Distance between axle centres. Fixed and rotating parts must agree.
 inline double bogiePitch(const Spec& s,int car=0){
+    if(s.umekoji() && car)return 1.8;
+    if((s.vintageCoaches() || s.imperial() || s.swallow()) && car)return s.sixAxleCoach(car)?3.48:2.5;
+    if(s.hitoyoshi() && car)return 2.1;
+    if(s.ginga() && car)return car==4 || car==1?2.1:2.;
+    if(s.paleo() && car)return 2.1;
+    if(s.shitsugen() && car)return car==2?2.45:2.1;
+    if(s.number35(car))return 2.1;
+    if(s.aichi())return car?1.9:2.2;
+    if(s.kintaro())return car<2?2.5:s.annaka()?1.9:2.1;
     if(s.ginzaSet())return 2.;
+    if(s.sonic())return 2.25;
     if(s.kihaPair() || s.railCargo())return 2.1;
     if(s.yate70() && s.localMotor(car))return 2.3;
     if(s.nanatsu())return 2.1;
     if(s.articulated() || s.kintetsu())return 2.2;
     if(!s.conventional())return 2.5;
-    if(s.commuter() || s.freight() || s.gse() || s.narita() || s.skyliner() || s.laview() || s.spacia() || s.saphir() || s.shiki() || s.mizukaze())return 2.1;
+    if(s.commuter() || s.freight() || s.gse() || s.azusa() || s.narita() || s.skyliner() || s.laview() || s.spacia() || s.saphir() || s.shiki() || s.mizukaze())return 2.1;
     return 2.3;
 }
 inline std::array<double,4> axles(const Spec& s,Car role=Car::Lead,int coach=1){
@@ -410,12 +489,31 @@ inline V doorPosition(const Spec& s,double fraction,int group=0,Car role=Car::Le
         double v=std::max(0.,(t-.096)/.904);
         return {(group?.669:-.669)*v*v*(3.-2.*v),-.098*std::min(1.,t/.096),0};
     }
-    if(s.koki() || s.railCargo())return {s.door()-.796*t,.112*std::min(t*7.,1.),0.};
+    if(s.hauledGoods() || s.railCargo())return {s.door()-.796*t,.112*std::min(t*7.,1.),0.};
+    if(s.hitoyoshi() && role!=Car::Lead){
+        double dx=role==Car::Tail?-.991:car==1?.991:-.745;
+        return {dx*t*t*(3.-2.*t),0.,0.};
+    }
+    if(s.ginga() && role!=Car::Lead){
+        double dx=role==Car::Coach && car==1 && !group?-1.084:1.084;
+        return {dx*t*t*(3.-2.*t),0.,0.};
+    }
+    if(s.shitsugen() && role!=Car::Lead){
+        double dx=car==2?.914:.962;
+        if(group==0 && (role==Car::Tail || car!=1))dx=-dx;
+        return {dx*t*t*(3.-2.*t),0.,0.};
+    }
+    if(s.yamaguchi() && role!=Car::Lead){
+        if(s.helper(car) && role==Car::Coach)return {preset(Series::C57).door()-1.33*t,.103*std::min(t*7.,1.),0};
+        const bool wide=(role==Car::Tail?s.number35(s.cars-1):s.number35(car))==5;
+        return {((group || wide)!=s.tandem()?1.:-1.)*(wide?1.087:.876)*t*t*(3.-2.*t),0,0};
+    }
     if(s.locomotive() && (!s.nanatsu() || role==Car::Lead))return {s.door()-1.33*t,.103*std::min(t*7.,1.),0};
     // Unseat a flush single door before sliding it outside the fluted
     // body. The control trailer opens toward its saloon too.
     double lift=std::min(1.,t/.156),v=std::max(0.,(t-.156)/.844);
-    double direction=(role==Car::Tail)!=(group==1)?1.:-1.;
+    const bool reversed=role==Car::Tail || (s.maxPair() && car==7);
+    double direction=reversed!=(group==1)?1.:-1.;
     if(s.nanatsu())return {(aftOnly(s,car)?.916:-.916)*v*v*(3.-2.*v),.119*lift*lift*(3.-2.*lift),0};
     if(s.eastI()){
         const double slide=role==Car::Lead?-.854:role==Car::Tail?-.948:car==2?1.326:.948;
@@ -428,6 +526,8 @@ inline V doorPosition(const Spec& s,double fraction,int group=0,Car role=Car::Le
     if(s.gse())return {direction*(car==3?1.019:.958)*v*v*(3.-2.*v),.109*lift*lift*(3.-2.*lift),0};
     if(s.shima())return {direction*.936*v*v*(3.-2.*v),.104*lift*lift*(3.-2.*lift),0};
     if(s.hinotori())return {direction*.926*v*v*(3.-2.*v),-.099*lift*lift*(3.-2.*lift),0};
+    if(s.sonic())return {-.957*v*v*(3.-2.*v),-.098*lift*lift*(3.-2.*lift),0};
+    if(s.azusa())return {(role==Car::Lead && !group?-.943:.943)*v*v*(3.-2.*v),-.105*lift*lift*(3.-2.*lift),0};
     if(s.narita())return {direction*.958*v*v*(3.-2.*v),-.101*lift*lift*(3.-2.*lift),0};
     if(s.skyliner())return {direction*1.032*v*v*(3.-2.*v),-.104*lift*lift*(3.-2.*lift),0};
     if(s.mizukaze()){

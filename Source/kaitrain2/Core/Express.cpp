@@ -1,10 +1,12 @@
 #include "Express.h"
+#include "Sonic.h"
 #include "Odakyu.h"
 #include "Vse.h"
 #include "Lse.h"
 #include "Shima.h"
 #include "Hinotori.h"
 #include "Narita.h"
+#include "Azusa.h"
 #include "Skyliner.h"
 #include "Laview.h"
 #include "Spacia.h"
@@ -32,6 +34,10 @@ V Hull::point(double y,double z,double raise)const{
     const double lip=ease((1.46-z)/.56);
     double x=.0;
     switch(id){
+        case WhiteSonic:return sonic::point(s,y,z,raise);
+        case E353:
+            if(s.azusa())return azusa::point(y,z,raise);
+            [[fallthrough]];
         case E259:
             if(s.narita())return narita::point(y,z,raise);
             x=.037*y*y+.526*arc(y,1.008)+.206*ease((cheek-.788)/.785)
@@ -407,6 +413,9 @@ void Hull::visor(Model& m,Window wind,Surface lining)const{
 namespace rail {
 WiperSweep expressGlass(const Spec& s){
     switch(s.series){
+        case Series::WhiteSonic:return {2.24,3.084,.395,true,.423};
+        case Series::E353:if(s.azusa())return {3.267,3.886,.446,true,.519};
+                           [[fallthrough]];
         case Series::E259:return s.narita()?WiperSweep{3.176,3.871,.386,true,.483}:WiperSweep{3.146,3.863,.369,true,.466};
         case Series::Sunrise:return s.seto()?WiperSweep{3.027,3.653,.451,true,.622}
                                            :WiperSweep{3.186,3.902,.475,true,.643};
@@ -435,7 +444,9 @@ WiperSweep expressGlass(const Spec& s){
 }
 void expressFront(Model& m,const Spec& s,bool rear){
     express::Hull h(s);
-    if(s.narita())narita::cab(m,s,rear);
+    if(s.series==Series::WhiteSonic)sonic::cab(m,s,rear);
+    else if(s.azusa())azusa::cab(m,s,rear);
+    else if(s.narita())narita::cab(m,s,rear);
     else if(s.skyliner())ae::cab(m,s,rear);
     else if(s.laview())laview::cab(m,s,rear);
     else if(s.mizukaze())mizu::cab(m,s,rear);
@@ -447,7 +458,7 @@ void expressFront(Model& m,const Spec& s,bool rear){
     else if(s.gse())odakyu::cab(m,s,rear);
     else if(s.lse())lse::cab(m,s,rear);
     else if(s.vse())vse::cab(m,s,rear);
-    else if(s.series==Series::Sunrise || s.series==Series::E259)express::highCab(m,h,rear);
+    else if(s.series==Series::Sunrise || s.series==Series::E353 || s.series==Series::E259)express::highCab(m,h,rear);
     else if(s.loft())express::romancecar(m,h,rear);
     else if(s.series==Series::Hinotori || s.series==Series::Shimakaze || s.series==Series::Spacia)
         express::faceted(m,h,rear);

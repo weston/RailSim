@@ -10,6 +10,7 @@
 #include "Hayabusa.h"
 #include "Supreme.h"
 #include "PS208.h"
+#include "J21Roof.h"
 #include "Morioka.h"
 #include "Tsubame.h"
 #include "Company.h"
@@ -192,7 +193,7 @@ static void checkSteamFace(const Spec& s,const Model& body){
             sum=sum+V{v.x,v.y,v.z};
         }else pressure++;
     }
-    bool early=s.series==Series::Mogul || s.series==Series::Consolidation;
+    bool early=s.bodySeries()==Series::Mogul || s.series==Series::Consolidation;
     assert(points==192 && brake==192 && reservoir==192 && pressure==(early?2:3)*192);
     assert((sum*(1./points)-speedDial(s)-V{.007,0,0}).norm()<.0001);
     assert(dialRange(s)==200);
@@ -212,7 +213,7 @@ static void checkSteamFace(const Spec& s,const Model& body){
 }
 
 static void checkDriver(const Spec& s,const Mechanism& part,int index,const Model& model){
-    const bool box=s.series==Series::C57 || s.series==Series::C58 || s.series==Series::C62 || s.bodySeries()==Series::D51;
+    const bool box=s.series==Series::C57 || s.bodySeries()==Series::C58 || s.series==Series::C62 || s.bodySeries()==Series::D51;
     assert(part.centre==(box?(index==1?WheelCentre::MainBox:WheelCentre::Box)
                             :(index==1?WheelCentre::MainSpokes:WheelCentre::Spokes)));
     // Cast face, bore and tyre must have consistent winding from either
@@ -322,7 +323,7 @@ static void checkGear(Spec s){
     }else{
         assert(!drivers);
         if(s.locomotive()){
-            size_t expected=s.series==Series::EH500?8:s.series==Series::M250?4:6;
+            size_t expected=s.bodySeries()==Series::EH500?8:s.series==Series::M250?4:6;
             assert(gear.size()==expected);
             for(size_t i=0;i<expected;i++){
                 assert(gear[i].kind==Part::Axle);
@@ -390,8 +391,8 @@ static void checkBlades(Spec spec){
     }
     Model parked;
     buildWiper(parked,spec,-1.);
-    assert(path.parkRight==(spec.series==Series::Doctor || spec.series==Series::Bullet700 ||
-        spec.series==Series::MaxE4 || spec.series==Series::Bullet800 || spec.nanatsu() || spec.osaka400()));
+    assert(path.parkRight==(spec.series==Series::Doctor || spec.bodySeries()==Series::Bullet700 ||
+        spec.bodySeries()==Series::MaxE4 || spec.series==Series::Bullet800 || spec.nanatsu() || spec.osaka400()));
     for(int pose=0;pose<=12;pose++){
         Model sweep;
         buildWiper(sweep,spec,pose/6.-1.);
@@ -579,7 +580,7 @@ static void checkStreamliner(Spec spec){
             // The silver skirt on the 700s merges under two blue ribbons.
             // Catch a longitudinal fold as the pinstripe begins. Include
             // the diagonals of the quads as well as their outer edges.
-            if((spec.bodySeries()==Series::N700S || spec.series==Series::Bullet700 || spec.series==Series::Doctor) &&
+            if((spec.bodySeries()==Series::N700S || spec.bodySeries()==Series::Bullet700 || spec.series==Series::Doctor) &&
                (key==Paint || key==Stripe || key==Zinc)){
                 for(size_t j=0;j<mesh.indices.size();j++){
                     auto& a=mesh.vertices[mesh.indices[j]];
@@ -721,8 +722,8 @@ static void checkStreamliner(Spec spec){
             }
             assert(low>2.641 && high<3.56 && half>1.498);
         }
-        if(spec.series==Series::MaxE4 || spec.series==Series::E2){
-            const bool max=spec.series==Series::MaxE4;
+        if(spec.bodySeries()==Series::MaxE4 || spec.series==Series::E2){
+            const bool max=spec.bodySeries()==Series::MaxE4;
             const double middle=max?1.18:1.16,depth=max?.107:.062;
             const auto& stripe=m.meshes.at(Stripe);
             double bottom=4.,top=0.;
@@ -749,7 +750,7 @@ static void checkStreamliner(Spec spec){
                 else assert(std::abs(p.y)<.42 && p.z>3.33 && p.z<3.67);
             }
         }
-        if(spec.series==Series::Doctor || spec.series==Series::Bullet700){
+        if(spec.series==Series::Doctor || spec.bodySeries()==Series::Bullet700){
             const auto& glass=m.meshes.at(Glazing);
             double high=0.,low=4.,half=0.;
             for(const auto& v:glass.vertices){
@@ -823,7 +824,7 @@ static void checkPassengerDoors(const Spec& s){
         Seating seats;
         auto fixed=buildCar(s,role,{.seats=&seats,.doors=&leaves});
         const bool deck=s.maxSeries() || (s.splitLevel() && role==Car::Coach);
-        const bool express=s.bodySeries()==Series::N700S || s.series==Series::Bullet300 || s.series==Series::Bullet700;
+        const bool express=s.bodySeries()==Series::N700S || s.series==Series::Bullet300 || s.bodySeries()==Series::Bullet700;
         const bool longCab=role!=Car::Coach && s.noseCm==s.maxNose();
         int count=s.conventional() || deck || (express && !longCab)?2:1;
         assert(doorGroups(s,role)==count);
@@ -865,7 +866,7 @@ static void checkPassengerDoors(const Spec& s){
             }
         }
         assert(all==buildCar(s,role).triangles());
-        if(s.series==Series::Bullet700 && role==Car::Coach){
+        if(s.bodySeries()==Series::Bullet700 && role==Car::Coach){
             assert(seats.size()==85);
             const auto row=saloon(s,0.);
             for(int i=0;i<17;i++){
@@ -1112,30 +1113,32 @@ static void checkMiniShinkansen(){
     const auto tray=platformStep();
     checkMesh(tray);
     constexpr int l63[]={23,67,60,68,64,60,52};
+    constexpr int l3[]={20,67,60,68,64,64,56};
     constexpr int z8[]={22,32,58,58,66,58,30};
     constexpr int g7[]={26,36,66,62,62,58,42};
-    for(auto id:{Series::E3,Series::E6,Series::E8}){
+    for(auto id:{Series::E3,Series::E6,Series::E8,Series::Tsubasa400}){
         assert(!preset(id).mini());
         const auto s=ridePreset(id);
-        const int capacity=id==Series::E3?394:id==Series::E6?324:352;
-        const auto counts=id==Series::E3?l63:id==Series::E6?z8:g7;
+        const int capacity=s.l3()?399:id==Series::E3?394:id==Series::E6?324:352;
+        const auto counts=s.l3()?l3:id==Series::E3?l63:id==Series::E6?z8:g7;
+        if(s.l3())assert(std::abs(s.trainLength()-148.65)<1.e-6 && s.speedKmh==240);
         assert(s.mini() && bulletSeats(s)==capacity && estimate(s).capacity==capacity);
         for(int i=0;i<7;i++){
             const auto plan=rowPlan(s,i);
             const auto role=roleOf(s,i);
             assert(plan.mini && plan.green==!i && plan.places()==counts[i]);
-            assert(plan.pitch>=.806 && plan.start>0 && plan.back()<s.length());
-            const auto chair=miniChair(id,plan.green);
+            assert(plan.pitch>=.806 && plan.start>0 && plan.back()<s.length(i));
+            const auto chair=s.l3()?tsubasaChair(i):miniChair(id,plan.green);
             checkMesh(chair);
             for(auto& [_,surface]:chair.meshes)for(auto v:surface.vertices){
                 // The seat back, folded tray and footrest are all clear
                 // of the next row and fit two abreast beside the aisle.
-                assert(std::abs(v.y)<.292 && std::abs(v.x)<plan.pitch*.5);
+                assert(std::abs(v.y)<(s.l3() && !i?.333:.292) && std::abs(v.x)<plan.pitch*.5);
             }
             Seating seats;
             Doors doors;
             Model arm;
-            const bool power=i==1 || i==(id==Series::E3?3:5);
+            const bool power=i==1 || i==(s.l3() || id==Series::E3?3:5);
             assert(collectorOn(s,i)==power && doorGroups(s,role,i)==1);
             const auto fixed=buildCar(s,role,{.seats=&seats,.separateChairs=true,.collector=power,
                 .doors=&doors,.pantograph=&arm,.carIndex=i});
@@ -1184,7 +1187,10 @@ static void checkMiniShinkansen(){
                     auto second=coachArm(s,i);
                     checkMesh(second);
                     assert(arm.triangles()==second.triangles());
-                    for(auto v:arm.meshes.at(Seal).vertices)if(v.z>5.28)assert(i==1?v.x<-18.:v.x>-5.);
+                    for(auto v:arm.meshes.at(Seal).vertices)if(v.z>5.28){
+                        if(s.l3())assert(std::abs(v.x+s.length(i)-4.11)<.39);
+                        else assert(i==1?v.x<-18.:v.x>-5.);
+                    }
                 }
             }
         }
@@ -1285,11 +1291,105 @@ static void checkKamome(){
         }
     }
 }
-static void checkSupreme(){
-    const auto s=ridePreset(Series::N700S);
+static void checkRailStar(){
+    const auto s=ridePreset(Series::RailStar);
+    assert(s.railStar() && !preset(s.series).railStar() && s.bodySeries()==Series::Bullet700);
+    assert(s.tareTonnes()==349. && s.installedKW()==24*275. && s.speedKmh==285);
+    assert(estimate(s).capacity==571 && std::abs(s.trainLength()-204.7)<.0001);
+    constexpr int counts[]={65,100,80,80,72,72,50,52};
+    for(int i=0;i<8;i++){
+        const auto plan=rowPlan(s,i);
+        assert(plan.paired==(i>=3) && plan.places()==counts[i]);
+        assert(!plan.green && collectorOn(s,i)==(i==1 || i==6));
+        Seating seats;
+        Doors doors;
+        auto body=buildCar(s,roleOf(s,i),{.seats=&seats,.separateChairs=true,.doors=&doors,.carIndex=i});
+        checkMesh(body);
+        checkMesh(doors[0]);
+        checkMesh(doors[1]);
+        assert(int(seats.size())==counts[i]);
+        int opposing=0;
+        for(const auto& a:seats){
+            if(std::cos(a.facing)<0)opposing++;
+            for(int j=0;j<2;j++)
+                assert(std::abs(a.position.x-entryCenter(s,roleOf(s,i),j,i))>1.12);
+        }
+        assert(opposing==(i==7?8:0));
+    }
+    for(bool paired:{false,true}){
+        auto sections=railStarChair(paired);
+        for(auto& section:sections)checkMesh(section);
+        checkMesh(fixedRailStarChair(paired));
+    }
+}
+static void checkK47(){
+    const auto s=ridePreset(Series::Bullet200);
+    assert(s.k47() && !preset(s.series).k47() && s.installedKW()==9200);
+    assert(s.halfWidth()==1.69 && s.roof()==4. && std::abs(s.trainLength()-250.3)<1e-8);
+    assert(estimate(s).capacity==700);
+    constexpr int places[]={50,80,70,80,95,80,58,80,52,55};
+    for(int i=0;i<10;i++){
+        auto role=roleOf(s,i);
+        auto p=rowPlan(s,i);
+        assert(p.green==(i==8) && p.places()==places[i]);
+        assert(doorGroups(s,role,i)==(i==8?1:2));
+        assert(collectorOn(s,i)==(i==1 || i==3 || i==7 || i==9));
+        for(const auto& part:mechanism(s,role,i))if(part.kind==Part::Axle)assert(part.radius==.455);
+        Doors doors;
+        Seating seats;
+        auto car=buildCar(s,role,{.seats=&seats,.separateChairs=true,.doors=&doors,.carIndex=i});
+        checkMesh(car);
+        assert(seats.size()==size_t(places[i]));
+        for(int j=0;j<doorGroups(s,role,i);j++){
+            checkMesh(doors[j]);
+            for(const auto& seat:seats)assert(std::abs(seat.position.x-entryCenter(s,role,j,i))>1.208);
+        }
+    }
+    for(int i=0;i<3;i++){
+        const bool green=i==0;
+        const auto pieces=seat200(green,i==1);
+        checkMesh(fixed200Seat(green,i==1));
+        for(const auto& m:pieces)checkMesh(m);
+        for(double t:{0.,.5,1.}){
+            auto poses=comfortFrames(green,t);
+            for(size_t j=0;j<3;j++)for(const auto& [key,mesh]:pieces[j].meshes)
+                for(auto v:mesh.vertices){
+                    auto p=poses[j].point({v.x,v.y,v.z});
+                    assert(std::abs(p.x)<(green?.565:.488) && std::abs(p.y)<(green?.316:.255));
+                }
+        }
+    }
+}
+
+static void checkSupreme(Series series){
+    const auto s=ridePreset(series);
     constexpr int places[]={65,100,85,100,90,100,75,68,64,68,63,100,90,100,80,75};
-    assert(s.supreme() && !preset(s.series).supreme() && s.noseCm==768);
-    assert(std::abs(s.trainLength()-404.7)<1.e-8 && estimate(s).capacity==1323);
+    assert(s.tokaidoSeats() && !preset(series).tokaidoSeats());
+    if(series==Series::Bullet700){
+        assert(s.c37() && !s.supreme() && s.noseCm==920 && s.halfWidth()==1.69);
+        checkMesh(booth700());
+    }else if(series==Series::Bullet300){
+        assert(s.j21() && s.noseCm==666 && s.halfWidth()==1.69);
+        assert(s.installedKW()==12000. && s.tareTonnes()==637.);
+        checkMesh(kiosk300());
+        checkMesh(j21roof::lip(s));
+        checkMesh(j21roof::well(s));
+        auto pieces=j21roof::links();
+        for(const auto& mesh:pieces)checkMesh(mesh);
+        double last=4.18;
+        for(int k=0;k<=60;k++){
+            auto f=j21roof::pose(s,k/60.);
+            const V head=f.back().point({});
+            for(int j:{0,2}){
+                assert((f[j].point({1.857,0,0})-f[j+1].point({})).norm()<1e-8);
+                assert((f[j+1].point({1.449,0,0})-head).norm()<1e-8);
+            }
+            assert(head.z>last && head.z<=5.17201 && std::abs(head.x+j21roof::position)<1e-8);
+            last=head.z;
+        }
+        assert(last>5.17199);
+    }else assert(s.supreme() && s.noseCm==768);
+    assert(std::abs(s.trainLength()-(s.j21()?402.1:404.7))<1.e-8 && estimate(s).capacity==1323);
     int windows=0,first=0;
     for(int i=0;i<s.cars;i++){
         const auto role=roleOf(s,i);
@@ -1316,9 +1416,9 @@ static void checkSupreme(){
     }
     assert(first==200 && windows==550);
     for(bool green:{true,false}){
-        const auto chair=comfortSeat(green);
+        const auto chair=s.j21()?seat300(green):s.c37()?seat700(green):comfortSeat(green);
         for(auto& piece:chair)checkMesh(piece);
-        checkMesh(fixedComfortSeat(green));
+        checkMesh(s.j21()?fixed300Seat(green):fixedComfortSeat(green,s.c37()));
         double last=0.;
         for(int i=0;i<=12;i++){
             auto f=comfortFrames(green,i/12.);
@@ -1771,7 +1871,11 @@ static void checkRoofGear(){
     checkSeries500(Series::Nozomi500);
     checkTsubame();
     checkKagayaki();
-    checkSupreme();
+    checkSupreme(Series::N700S);
+    checkSupreme(Series::Bullet700);
+    checkSupreme(Series::Bullet300);
+    checkRailStar();
+    checkK47();
     checkHayabusa(Series::E5);
     checkHayabusa(Series::H5);
     checkKamome();
@@ -1800,7 +1904,7 @@ static void checkRoofGear(){
         const bool overhead=!s.metro() && s.series!=Series::KiHa40 && s.series!=Series::Mizukaze;
         if(s.cars>3){
             Model arm;
-            const int coach=s.yate70() || s.yate25() || s.seto() || s.vse() || s.narita() || s.spacia() || s.saphir()?2:1;
+            const int coach=s.maxSet()?5:s.yate70() || s.yate25() || s.seto() || s.vse() || s.narita() || s.spacia() || s.saphir()?2:1;
             auto shared=buildCar(s,Car::Coach,{.pantograph=&arm,.carIndex=coach});
             assert(arm.meshes.empty()!=overhead);
             assert(shared.triangles()==buildCar(s,Car::Coach,{.collector=false,.carIndex=coach}).triangles());
@@ -1813,7 +1917,7 @@ static void checkRoofGear(){
                 auto role=roleOf(s,car);
                 bool active=collectorOn(s,car);
                 if(active)live.insert(car+1);
-                if(count>2)assert(!active || role==Car::Coach || ((firstHikari(s) || ls01(s) || s.eastI() || s.skyliner()) && role==Car::Tail));
+                if(count>2)assert(!active || role==Car::Coach || ((firstHikari(s) || s.k47() || ls01(s) || s.eastI() || s.skyliner()) && role==Car::Tail));
                 const double h=shellHeight(s,role,car);
                 Model roof;
                 roofEquipment(roof,s,role,h,active,nullptr,car);
@@ -1829,6 +1933,8 @@ static void checkRoofGear(){
                 }
                 if(s.eastI() && car==1){
                     assert(active && !strips && highest>4.54 && highest<4.55);
+                }else if(s.j21() && car==5){
+                    assert(active && !strips && highest>4.63 && highest<4.64);
                 }else if(s.hayabusa() && car==2){
                     assert(active && !strips && highest>4.8 && highest<4.92);
                 }else if(active)assert(strips==((s.kansai() || s.spacia() || s.vse() || (s.shima() && car==1))?48:24) && highest>5.2879);
@@ -1837,6 +1943,9 @@ static void checkRoofGear(){
             assert(live.empty()!=overhead);
             if((s.series==Series::N700S || s.series==Series::Bullet700) && count==16)
                 assert(live==std::set<int>({5,12}));
+            if(s.maxSet())assert(live==(s.e1()?std::set<int>({6,10}):s.maxPair()?std::set<int>({4,6,12,14}):std::set<int>({4,6})));
+            if(s.k47())assert(live==std::set<int>({2,4,8,10}));
+            if(s.j21())assert(live==std::set<int>({6,9,12}));
             if(s.series==Series::Doctor && count==7)assert(live==std::set<int>({2,6}));
             if(s.t101())assert(live==std::set<int>({2,5,8}));
             if(s.yate70() || s.yate25())assert(live==std::set<int>({3,6,9}));
@@ -1846,6 +1955,8 @@ static void checkRoofGear(){
             if(s.shima())assert(live==std::set<int>({2,4,5}));
             if(s.hinotori())assert(live==std::set<int>({2,3,5,7}));
             if(s.narita())assert(live==std::set<int>({3,5}));
+            if(s.azusa())assert(live==std::set<int>({2,4,7}));
+            if(s.sonic())assert(live==std::set<int>({2,5}));
             if(s.skyliner())assert(live==std::set<int>({2,4,6,8}));
             if(s.laview())assert(live==std::set<int>({2,4,6}));
             if(s.shiki())assert(live==std::set<int>({2,3,8,9}));
@@ -1895,24 +2006,42 @@ static void checkPS208(){
 
 static void checkJoining(){
     assert(!canJoin(Series::N700S));
-    assert(!buildJoiningCar(Series::N700S).body.triangles());
-    for(auto id:{Series::E5,Series::H5,Series::E6}){
+    assert(!buildJoiningCar({Series::N700S,false}).body.triangles());
+    for(auto selected:{Series::E5,Series::H5,Series::Bullet200,Series::MaxE4})for(int j:{0,1}){
+        const auto pair=joiningPair(selected);
+        const auto end=pair[j],partner=pair[1-j];
+        const auto [id,moving]=end;
+        assert(moving==bool(j) && moving!=partner.moving);
+        if(selected==Series::MaxE4)assert(id==selected && partner.id==selected);
         assert(canJoin(id));
         auto s=ridePreset(id);
-        const auto car=buildJoiningCar(id);
+        const auto car=buildJoiningCar(end);
         checkMesh(car.body);
         checkMesh(car.head);
         checkMesh(car.wheel);
-        const bool red=id==Series::E6;
-        const auto start=joiningPose(id,0.),finish=joiningPose(id,joiningSeconds);
+        const bool historical=s.l3() || s.k47();
+        const auto start=joiningPose(end,0.),finish=joiningPose(end,joiningSeconds);
         assert(start.left.origin.norm()==0 && start.right.origin.norm()==0);
         assert(std::abs(finish.tip.point(finish.head.origin).x)<1.e-8);
-        assert(std::abs(finish.body.origin.x-finish.tip.origin.x-(red?0.:s.length()))<1.e-8);
+        assert(std::abs(finish.body.origin.x-finish.tip.origin.x-(moving?0.:s.length()))<1.e-8);
         assert(car.head.meshes.contains(Bronze));
+        if(historical || s.maxSet()){
+            // The open skins must leave a clear view of the projecting
+            // knuckles and contact strips from either side.
+            for(auto& [_,batch]:car.body.meshes)for(auto v:batch.vertices){
+                const V p=finish.body.point({v.x,v.y,v.z});
+                if(p.z>1.205 && p.z<1.861)assert((moving?-p.x:p.x)>.385);
+            }
+        }
         for(int i:{0,1}){
             auto& leaf=car.leaves[i];
             checkMesh(leaf);
-            assert(leaf.meshes.contains(Body) && leaf.meshes.contains(Paint));
+            assert(leaf.meshes.contains(Body) && leaf.meshes.contains(historical?Iron:Paint));
+            if(s.maxSet()){
+                assert(leaf.meshes.contains(moving?Stripe:Safflower));
+                assert(car.body.meshes.contains(moving?Stripe:Safflower));
+                assert(!leaf.meshes.contains(moving?Safflower:Stripe));
+            }
             auto open=i?finish.right:finish.left;
             assert(open.origin.y*(2*i-1)>.5);
             // The centreline of each leaf clears the silver head
@@ -1921,7 +2050,8 @@ static void checkJoining(){
                 for(const auto& v:surface.vertices){
                     auto p=open.point({v.x,v.y,v.z});
                     assert(p.x<finish.head.origin.x-.1);
-                    if(p.z>.822 && p.z<1.481)assert(p.y*(2*i-1)>.325);
+                    const double z=p.z-finish.head.origin.z;
+                    if(z>.822 && z<1.481)assert(p.y*(2*i-1)>.325);
                 }
             }
         }
@@ -1929,15 +2059,15 @@ static void checkJoining(){
         double previous=100;
         for(int step=0;step<=172;step++){
             double t=step*.05;
-            auto p=joiningPose(id,t);
-            auto q=joiningPose(red?Series::H5:Series::E6,t);
+            auto p=joiningPose(end,t);
+            auto q=joiningPose(partner,t);
             double gap=(contact(p)-contact(q)).norm();
             assert(gap<=previous+1.e-8 && gap>=joiningGap(t)-1.e-8);
             previous=gap;
             assert(std::abs(p.body.origin.x-start.body.origin.x-
-                            (red?joiningGap(0)-joiningGap(t):0.))<1.e-8);
+                            (moving?joiningGap(0)-joiningGap(t):0.))<1.e-8);
             for(auto wheel:p.wheels){
-                assert(wheel.origin.x<0 && wheel.origin.x>-s.length() && wheel.origin.z==.43);
+                assert(wheel.origin.x<0 && wheel.origin.x>-s.length() && wheel.origin.z==(s.k47()?.455:.43));
                 assert(std::abs(wheel.forward.norm()-1)<1.e-8);
             }
         }
@@ -1949,10 +2079,16 @@ static void checkJoining(){
     assert(joiningGap(-1.)==joiningGap(0.) && joiningGap(joiningSeconds+1.)==0.);
 }
 
-static void checkTakasaki(){
-    const auto s=ridePreset(Series::Gunma);
-    assert(s.takasaki() && s.bodySeries()==Series::D51 && s.cars==7);
-    assert(estimate(s).capacity==512 && s.speedKmh==85 && s.trainLength()>148.);
+static void checkSeries12(Series id){
+    const auto s=ridePreset(id);
+    assert(s.series12() && s.speedKmh==85);
+    if(id==Series::Paleo){
+        assert(s.paleo() && s.bodySeries()==Series::C58 && s.cars==5);
+        assert(estimate(s).capacity==324 && std::abs(s.trainLength()-103.475)<1.e-6);
+    }else{
+        assert(s.takasaki() && s.bodySeries()==Series::D51 && s.cars==7);
+        assert(estimate(s).capacity==512 && s.trainLength()>148.);
+    }
     int total=0;
     for(int i=1;i<s.cars;i++){
         const auto plan=takasakiPlan(s,i);
@@ -1965,8 +2101,10 @@ static void checkTakasaki(){
         auto labels=takasakiNumbers(s,i);
         checkMesh(shell);checkMesh(trucks);checkMesh(sash);checkMesh(labels);
         checkLampPositions(s,shell,role,true);
-        const bool end=i==1 || i==6;
-        assert(end==plan.generator && seats.size()==(end?80:88));
+        const bool end=i==1 || i==s.cars-1;
+        const bool counter=s.paleo() && i==4;
+        assert(end==plan.generator && seats.size()==(counter?68:end?80:88));
+        assert(plan.length==s.length(i));
         total+=int(seats.size());
         size_t triangles=shell.triangles()+sash.triangles()+labels.triangles()+trucks.triangles();
         for(const auto& leaf:panels){
@@ -1986,6 +2124,7 @@ static void checkTakasaki(){
             // Face the window shelf in each bay. Both seats clear the
             // walkway and the full range of the sliding lower pane.
             const int j=int((-p.x-plan.near)/plan.pitch);
+            if(counter)assert(j>=(p.y>0?2:1));
             assert(j>=0 && j<plan.bays && std::abs(p.x+plan.window(j)+facing*.469)<1.e-6);
             assert(std::abs(p.y)>.54 && std::abs(p.y)<s.halfWidth()-.295 && p.z==1.73);
         }
@@ -2009,7 +2148,8 @@ static void checkTakasaki(){
 }
 
 static void checkFleet(){
-    checkTakasaki();
+    checkSeries12(Series::Gunma);
+    checkSeries12(Series::Paleo);
     checkJoining();
     checkPS208();
     checkRoofGear();
@@ -2033,10 +2173,10 @@ static void checkFleet(){
         "Seven Stars in Kyushu","Train Suite Shiki-shima","Twilight Express Mizukaze","EF210 Momotaro",
         "EH500 Kintaro","DD51 Diesel Locomotive","M250 Series Super Rail Cargo",
         "300 Series Nozomi","E1 Max","E956 ALFA-X","500W Nozomi","H5 Hayabusa","N700S-8000 Kamome",
-        "E233-0 Chuo Rapid","D51 498 SL Gunma","323 Series Osaka Loop","Odakyu 7000 Series Romancecar LSE","E926 East i","Ginza Retro"};
+        "E233-0 Chuo Rapid","D51 498 SL Gunma","323 Series Osaka Loop","Odakyu 7000 Series Romancecar LSE","E926 East i","Ginza Retro","EH500-21 Annaka","D51 200 Yamaguchi","C58 239 SL Ginga","58654 SL Hitoyoshi","700 Hikari Rail Star","400 Series Tsubasa","C58 363 Paleo Express","Max Toki Tanigawa","E353 Azusa","885 White Sonic"};
     static_assert(sizeof(cases)/sizeof(*cases)==fleetSize);
     Studio gallery;assert(gallery.begin());
-    gallery.next(-1);assert(gallery.game.train.series==Series::GinzaRetro);
+    gallery.next(-1);assert(gallery.game.train.series==Series::WhiteSonic);
     gallery.next(1);assert(gallery.game.train==Spec{});
     std::set<size_t> unique;
     std::array<int,6> families{};
@@ -2214,7 +2354,7 @@ static void checkFleet(){
         std::cout<<s.type().code<<"  "<<s.length()<<" m  design, mesh and ride passed\n";
     }
     assert(unique.size()==fleetSize);
-    assert((families==std::array<int,6>{22,8,11,11,4,4}));
+    assert((families==std::array<int,6>{25,12,11,13,4,5}));
     assert(ai.interpret("Blue C62 with two cars",{}).spec.series==Series::C62);
     for(int n:{87,100,103,200,201,205,285,300,400,500}){
         auto proposal=ai.interpret("go "+std::to_string(n)+" km/h",{});

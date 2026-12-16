@@ -17,7 +17,7 @@ enum class Series { E5, E6, E7, N700S, Doctor, Zero, Jet500, MaxE4, E235, E233, 
     JNR103, JNR201, JR205, Ginza, Osaka,
     Rapit, GSE, VSE, Hinotori, Shimakaze, Spacia, Laview, Skyliner, Saphir,
     SevenStars, ShikiShima, Mizukaze, EF210, EH500, DD51, M250, Bullet300, MaxE1, E956, Nozomi500, H5,
-    Kamome, Chuo, Gunma, Loop323, LSE, E926, GinzaRetro, Count };
+    Kamome, Chuo, Gunma, Loop323, LSE, E926, GinzaRetro, Annaka, Yamaguchi, Ginga, Hitoyoshi, RailStar, Tsubasa400, Paleo, MaxTwin, E353, WhiteSonic, Count };
 enum class Finish { Jade, Blue, Ruby, Gold, Pearl, Violet, Graphite, Lime, Orange, Wine, Navy, Count };
 inline constexpr std::array<const char*,11> names{"Jade","Blue","Ruby","Gold","Pearl","Violet","Graphite","Lime","Orange","Wine","Navy"};
 inline constexpr std::array<unsigned,11> colors{0x079d99,0x126bcc,0xd81d40,0xffcf19,0xe5edf0,0x6944ad,0x293746,0x89c943,0xf05a21,0xa21e3a,0x163f80};
@@ -29,11 +29,12 @@ inline constexpr std::array<const char*,int(Group::Count)> groups{
 inline constexpr Group group(Series id){
     if(id<=Series::MaxE4 || (id>=Series::Bullet100 && id<=Series::E2) ||
        id==Series::Bullet300 || id==Series::MaxE1 || id==Series::E956 || id==Series::Nozomi500 ||
-       id==Series::H5 || id==Series::Kamome || id==Series::E926)return Group::Bullet;
-    if(id==Series::Gunma || (id>=Series::D51 && id<=Series::Consolidation))return Group::Steam;
-    if(id==Series::E259 || id==Series::LSE || (id>=Series::Rapit && id<=Series::Saphir))return Group::Express;
+       id==Series::Tsubasa400 || id==Series::RailStar || id==Series::H5 || id==Series::Kamome || id==Series::E926 ||
+       id==Series::MaxTwin)return Group::Bullet;
+    if(id==Series::Paleo || id==Series::Gunma || id==Series::Yamaguchi || id==Series::Ginga || id==Series::Hitoyoshi || (id>=Series::D51 && id<=Series::Consolidation))return Group::Steam;
+    if(id==Series::WhiteSonic || id==Series::E259 || id==Series::E353 || id==Series::LSE || (id>=Series::Rapit && id<=Series::Saphir))return Group::Express;
     if(id==Series::Sunrise || (id>=Series::SevenStars && id<=Series::Mizukaze))return Group::Luxury;
-    if(id>=Series::EF210 && id<=Series::M250)return Group::Freight;
+    if(id==Series::Annaka || (id>=Series::EF210 && id<=Series::M250))return Group::Freight;
     return Group::Local;
 }
 struct Profile {
@@ -66,13 +67,13 @@ inline constexpr std::array<Profile,int(Series::Count)> fleet{{
     {"E8",  "E8   Tsubasa",        Finish::Violet,  0xf5f6f4,0xf59921,0x826448,900,3,300,23,1.48,40,53,1440},
     {"E3",  "E3   Tsubasa",        Finish::Violet,  0xf9f9f6,0xf69923,0x6b618d,600,3,275,23,1.48,42,48,1110},
     {"E2",  "E2   Yamabiko",       Finish::Blue,    0xf2f3f6,0xd63778,0x565689,872,4,275,25,1.65,46,50,1320},
-    {"D51", "D51   Degoichi",      Finish::Graphite,0x392f2d,0xb08648,0x6d3035,1020,4,85,21,1.45,63,40,465},
-    {"C62", "C62   Hudson",        Finish::Graphite,0x293c54,0xd0ab65,0x31516d,1150,4,110,22,1.47,66,41,565},
-    {"C11", "C11   Tank",          Finish::Graphite,0x5c3932,0xcbab6c,0x804541,812,3,75,12.75,1.42,51,32,320},
+    {"D51", "D51 1   Degoichi",      Finish::Graphite,0x392f2d,0xb08648,0x6d3035,1020,4,85,21,1.45,63,40,465},
+    {"C62", "C62 2   Tsubame",        Finish::Graphite,0x293c54,0xd0ab65,0x31516d,1150,4,110,22,1.47,66,41,565},
+    {"C11", "C11 171   Winter",          Finish::Graphite,0x5c3932,0xcbab6c,0x804541,812,3,75,12.75,1.42,51,32,320},
     {"C57", "C57   Lady",          Finish::Graphite,0x63353b,0xb99860,0x783d41,1074,3,100,21,1.43,55,36,495},
-    {"C58", "C58   Prairie",       Finish::Graphite,0x33423b,0xddbe7b,0x7f6241,923,3,85,20,1.44,54,34,407},
-    {"8620","8620   Mogul",        Finish::Graphite,0x51372b,0xbf9652,0x80543e,866,3,95,18,1.39,48,29,320},
-    {"9600","9600   Class",        Finish::Graphite,0x413628,0xcdad7b,0x634438,948,3,65,19,1.41,53,38,345},
+    {"C58", "C58 1   Prairie",     Finish::Graphite,0x501227,0xe7bb64,0x653114,923,3,85,18.275,1.44,49,34,396},
+    {"8620","8620   8630 Kyoto",        Finish::Graphite,0x51372b,0xbf9652,0x80543e,866,3,95,18,1.39,48,29,320},
+    {"9600","9600   Kyoto 9633",   Finish::Graphite,0x462a29,0xcdad7b,0x1b3983,948,3,65,19,1.41,53,38,345},
     {"103", "JNR   103",           Finish::Lime,    0x87ac40,0xa7b78f,0x346352,229,4,100,20,1.42,38,32,490},
     {"201", "JNR   201",           Finish::Orange,  0xed6b1f,0x343940,0x893934,251,4,100,20,1.43,39,35,600},
     {"205", "JR   205",            Finish::Lime,    0xc6cbcb,0x315545,0x408572,268,4,100,20,1.44,34,37,615},
@@ -105,12 +106,25 @@ inline constexpr std::array<Profile,int(Series::Count)> fleet{{
     {"323","323 Series   Osaka Loop",Finish::Orange, 0xc0c5c9,0xff5a21,0x304346,230,4,100,19.5,1.475,37,41,680},
     {"LSE",  "7000   LSE",          Finish::Orange, 0xaaa9a0,0xfff4d9,0x465779,422,4,110,18,1.45,24.31,17,204},
     {"E926", "E926   East i",       Finish::Ruby, 0xf6f6f5,0xb30423,0x246a52,613,3,275,22.725,1.4725,275./6,32,1000},
-    {"G1140","Ginza   Retro",       Finish::Gold, 0xffc122,0xa1392d,0x23684d,241,3,65,16,1.275,164.5/6,35,570}
+    {"G1140","Ginza   Retro",       Finish::Gold, 0xffc122,0xa1392d,0x23684d,241,3,65,16,1.275,164.5/6,35,570},
+    {"Annaka","EH500-21   Annaka",  Finish::Ruby, 0x676877,0xf6f1e9,0x90423d,262,4,95,23,1.46,70,62,1290},
+    {"Yama","D51 200   Yamaguchi", Finish::Graphite,0x422f30,0xd6ad63,0x853d37,1028,4,85,19.73,1.468,60,39,465},
+    {"Ginga","C58 239   SL Ginga",Finish::Graphite,0x224c91,0xd8ad57,0xc43625,923,3,85,18.275,1.468,49,36,396},
+    {"Hito","58654   SL Hitoyoshi",Finish::Graphite,0x242328,0xeac27c,0xa23132,866,3,85,18,1.39,48,34,312},
+    {"RailStar","700   Hikari Rail Star",Finish::Pearl,0xc7c9cc,0xf5ad28,0x3a435f,940,4,285,25,1.69,349./8,33,825},
+    {"400L","400 Series   Tsubasa",Finish::Graphite,0xb5c0cb,0x15ba87,0xb05273,600,3,240,22.8,1.4736,45,36,720},
+    {"Paleo","C58 363   Paleo Express",Finish::Graphite,0x742331,0xf6d59d,0xb83166,923,3,85,18.275,1.472,49,36,396},
+    {"Max16","E4   Max Toki + Tanigawa",Finish::Navy,0xeeeeda,0xffc534,0x625388,1150,3,240,25,1.65,54,47,1160},
+    {"E353","E353   Azusa",Finish::Violet,0xf0f1f1,0x282c39,0x7898b1,353,3,130,20,1.46,37.6,21.5,2800./9},
+    {"885","885 White Sonic",Finish::Blue,0xf5f5f5,0x172537,0x392724,415,3,130,20,1.455,228.4/6,24.,380.}
 }};
 static_assert(fleet.size()==int(Series::Count));
 inline constexpr int fleetSize=int(fleet.size());
 inline constexpr bool known(Series series){return int(series)>=0 && series<Series::Count;}
 inline constexpr const Profile& profile(Series series){return fleet[known(series)?int(series):0];}
+// Each E4 drawbar face sits 20 cm behind the closed nose tip. Keep
+// this distance common to track placement and the opening animation.
+inline constexpr double maxRecess=.2;
 struct Spec {
     int version=2;
     Finish paint=Finish::Jade;
@@ -119,12 +133,17 @@ struct Spec {
     const Profile& type()const{return profile(series);}
     // Variants share a shell while retaining their own fittings, colours and save ID.
     Series bodySeries()const{
+        if(series==Series::MaxTwin)return Series::MaxE4;
+        if(series==Series::RailStar)return Series::Bullet700;
         if(series==Series::Nozomi500)return Series::Jet500;
         if(series==Series::H5)return Series::E5;
         if(series==Series::Kamome)return Series::N700S;
         if(series==Series::Chuo)return Series::E233;
-        if(series==Series::Gunma)return Series::D51;
+        if(series==Series::Gunma || series==Series::Yamaguchi)return Series::D51;
+        if(series==Series::Hitoyoshi)return Series::Mogul;
+        if(series==Series::Ginga || series==Series::Paleo)return Series::C58;
         if(series==Series::GinzaRetro)return Series::Ginza;
+        if(series==Series::Annaka)return Series::EH500;
         return series;
     }
     Group category()const{return group(series);}
@@ -153,20 +172,60 @@ struct Spec {
     bool freight()const{return category()==Group::Freight;}
     bool railCargo()const{return series==Series::M250 && cars==16;}
     bool momotaro()const{return series==Series::EF210 && cars==13;}
-    bool koki()const{return momotaro();}
+    bool aichi()const{return series==Series::DD51 && cars==13;}
+    bool kintaro()const{return bodySeries()==Series::EH500 && cars==14;}
+    bool annaka()const{return kintaro() && series==Series::Annaka;}
+    bool hauledGoods()const{return momotaro() || kintaro() || aichi();}
+    bool koki()const{return momotaro() || (kintaro() && !annaka());}
+    int firstWagon()const{return kintaro()?2:1;}
     bool parcelMotor(int car)const{return railCargo() && (car<2 || car>=14);}
     // The full M250 has four powered vehicles. Ten more trailers
     // change the empty weight and load without adding traction motors.
     double tareTonnes()const{
+        // Running mass of the engine and its coaches, before boarding.
+        if(maxSet())return maxPair()?856.:e1()?692.5:428.;
+        if(k47())return 60.5+4*58.+3*56.5+57.5+62.5;
+        if(j21())return 637.;
+        if(railStar())return 349.;
+        if(umekoji())return 83.33+2.*30.;
+        if(kyuroku())return 94.85+32.7+33.2;
+        if(azusa())return 338.4;
+        if(imperial())return 100.2+38.8+38.4+44.+38.1+51.6;
+        if(degoichi())return 123.5+34.2+3.*33.7+36.3+35.5;
+        if(swallow())return 145.17+34.5+5.*33.2+5.*35.1+39.2+44.3;
+        if(hitoyoshi())return 83.33+3.*34.;
+        if(ginga())return 100.2+42.1+33.3+32.5+38.7;
+        if(paleo())return 100.2+2*36.1+2*29.9;
+        if(shitsugen())return 66.05+2*40.+2*33.+37.;
+        if(tandem())return 125.8+115.5+5*36.5;
+        if(aichi())return 81.+12*17.2;
+        if(annaka())return 134.4+12*16.;
+        if(kintaro())return 134.4+12*(18.6+2*3.7);
         // Use a 1.95 t container tare for the mixed 12-foot load.
         if(momotaro())return 100.8+12*(18.6+5*1.95);
         return railCargo()?4*38.5+12*21.:type().tonnes*cars+8.;
     }
     double installedKW()const{
+        if(azusa())return 20.*140.;
+        if(maxSet())return maxPair()?13440.:e1()?9840.:6720.;
+        if(j21())return 40*300.;
+        if(c37())return 48*275.;
+        // KiHa 142 carries two engines. KiHa 143 adds a third at the tail.
+        if(umekoji())return 810.;
+        if(kyuroku())return 724.;
+        if(degoichi())return 1100.;
+        if(swallow())return 1610.;
+        if(hitoyoshi())return 895.;
+        if(ginga())return 1010.+2*220.+331.;
+        if(paleo() || imperial())return 1010.;
+        if(shitsugen())return 960.;
+        if(tandem())return 1880.;
+        if(aichi())return 2*809.;
+        if(kintaro())return 4000.;
         if(momotaro())return 6*565.;
         return railCargo()?16*220.:type().powerKW*cars;
     }
-    bool powerDesk()const{return series==Series::EF210 || series==Series::EH500 ||
+    bool powerDesk()const{return series==Series::EF210 || bodySeries()==Series::EH500 ||
                                  series==Series::M250 || series==Series::SevenStars;}
     bool expressDesk()const{return category()==Group::Express ||
                                    (category()==Group::Luxury && series!=Series::SevenStars);}
@@ -181,12 +240,19 @@ struct Spec {
         return olderDesk() && (index==0?series!=Series::JR205:series!=Series::DD51);
     }
     bool locomotive()const{return steam() || freight() || series==Series::SevenStars;}
-    bool maxSeries()const{return series==Series::MaxE4 || series==Series::MaxE1;}
+    bool maxSeries()const{return series==Series::MaxE4 || series==Series::MaxE1 || series==Series::MaxTwin;}
+    bool maxPair()const{return series==Series::MaxTwin && cars==16 && noseCm==1150;}
+    int maxIndex(int i)const{return maxPair()?i%8:i;}
+    bool e1()const{return series==Series::MaxE1;}
+    bool maxSet()const{return maxPair() || (e1() && cars==12 && noseCm==940) ||
+                               (series==Series::MaxE4 && cars==8 && noseCm==1150);}
     bool splitLevel()const{return maxSeries() || series==Series::Sunrise || series==Series::Bullet100;}
-    bool fiveAcross()const{return bodySeries()==Series::N700S || series==Series::Bullet300 || series==Series::Bullet700;}
+    bool fiveAcross()const{return bodySeries()==Series::N700S || series==Series::Bullet300 || bodySeries()==Series::Bullet700;}
     bool classic()const{return series==Series::Zero || series==Series::Bullet200;}
-    bool scenic()const{return (series>=Series::Rapit && series<=Series::Mizukaze && !locomotive()) || series==Series::LSE;}
+    bool scenic()const{return series==Series::WhiteSonic || series==Series::E353 || (series>=Series::Rapit && series<=Series::Mizukaze && !locomotive()) || series==Series::LSE;}
     int minNose()const{
+        if(aichi())return 848;
+        if(kintaro())return 225;
         if(momotaro())return 239;
         if(railCargo())return 249;
         if(kihaPair())return 204;
@@ -201,6 +267,8 @@ struct Spec {
         if(laview())return 220;
         if(series==Series::E926)return 598;
         if(skyliner())return 338;
+        if(series==Series::WhiteSonic)return 380;
+        if(azusa())return 250;
         if(narita())return 241;
         if(hinotori())return 366;
         if(shima())return 290;
@@ -213,6 +281,8 @@ struct Spec {
         return scenic()?250:conventional()?220:classic()?435:600;
     }
     int maxNose()const{
+        if(aichi())return 894;
+        if(kintaro())return 250;
         if(momotaro())return 265;
         if(railCargo())return 282;
         if(kihaPair())return 215;
@@ -227,6 +297,8 @@ struct Spec {
         if(laview())return 240;
         if(series==Series::E926)return 640;
         if(skyliner())return 365;
+        if(series==Series::WhiteSonic)return 421;
+        if(azusa())return 281;
         if(narita())return 271;
         if(hinotori())return 396;
         if(shima())return 323;
@@ -254,7 +326,14 @@ struct Spec {
     }
     // U001 has a crew hatch behind the cab. Passengers board by the gangway.
     bool tsubame()const{return series==Series::Bullet800 && cars==6;}
+    bool railStar()const{return series==Series::RailStar && cars==8;}
+    bool k47()const{return series==Series::Bullet200 && cars==10;}
+    bool j21()const{return series==Series::Bullet300 && cars==16;}
+    bool c37()const{return series==Series::Bullet700 && cars==16;}
     bool supreme()const{return series==Series::N700S && cars==16;}
+    // C37 and J1 carry the same 16-car seat count and door order.
+    bool tokaidoSeats()const{return supreme() || c37() || j21();}
+    bool comfortSeries()const{return tokaidoSeats() || railStar() || k47();}
     bool kamome()const{return series==Series::Kamome && cars==6;}
     bool hayabusa()const{return bodySeries()==Series::E5 && cars==10;}
     bool kodama()const{return series==Series::Jet500 && cars==8;}
@@ -269,6 +348,8 @@ struct Spec {
     bool shima()const{return series==Series::Shimakaze && cars==6;}
     bool hinotori()const{return series==Series::Hinotori && cars==8;}
     bool kintetsu()const{return shima() || hinotori();}
+    bool sonic()const{return series==Series::WhiteSonic && cars==6;}
+    bool azusa()const{return series==Series::E353 && cars==9;}
     bool narita()const{return series==Series::E259 && cars==6;}
     bool skyliner()const{return series==Series::Skyliner && cars==8;}
     bool laview()const{return series==Series::Laview && cars==8;}
@@ -279,13 +360,41 @@ struct Spec {
     bool spacia()const{return series==Series::Spacia && cars==6;}
     // Each coach has its own floor plan, boarding position and equipment.
     bool fittedExpress()const{return kansai() || gse() || articulated() || kintetsu() ||
-                                    narita() || skyliner() || laview() || spacia() || saphir() || shiki() || mizukaze();}
+                                    sonic() || azusa() || narita() || skyliner() || laview() || spacia() || saphir() || shiki() || mizukaze();}
+    bool shitsugen()const{return series==Series::C11 && cars==6;}
+    bool ginga()const{return series==Series::Ginga && cars==5;}
+    // The short boiler of 58654 with its three-axle tender is exclusive to the service formation.
+    bool hitoyoshi()const{return series==Series::Hitoyoshi && cars==4 && noseCm==800;}
+    bool swallow()const{return series==Series::C62 && cars==14;}
+    // The short boiler distinguishes the two museum coaches from old saved drafts.
+    bool umekoji()const{return series==Series::Mogul && cars==3 && noseCm==800;}
+    bool kyuroku()const{return series==Series::Consolidation && cars==3 && noseCm==846;}
+    bool imperial()const{return series==Series::C58 && cars==6;}
+    bool sixAxleCoach(int car)const{return (swallow() && car==13) || (imperial() && (car==1 || car==5));}
+    bool degoichi()const{return series==Series::D51 && cars==7;}
+    bool parcels(int car)const{return degoichi() && car==1;}
+    bool vintageCoaches()const{return kyuroku() || degoichi();}
+    bool heritage()const{return vintageCoaches() || imperial() || umekoji() || swallow() || hitoyoshi() || yamaguchi() || shitsugen() || ginga();}
+    bool tandem()const{return series==Series::Yamaguchi && cars==7;}
+    bool helper(int car)const{return tandem() && car==1;}
+    bool yamaguchi()const{return (series==Series::C57 && cars==6) || tandem();}
+    // D51 200 leads the return working. Car 1 is beside the C57's
+    // tender and the raised roof of car 5 is at the rear.
+    int number35(int car)const{
+        if(!yamaguchi() || car<cars-5 || car>=cars)return 0;
+        return tandem()?car-1:cars-car;
+    }
     bool takasaki()const{return series==Series::Gunma && cars==7;}
-    bool mini()const{return cars==7 && (series==Series::E3 || series==Series::E6 || series==Series::E8);}
+    bool paleo()const{return series==Series::Paleo && cars==5;}
+    bool series12()const{return takasaki() || paleo();}
+    bool l3()const{return series==Series::Tsubasa400 && cars==7;}
+    bool mini()const{return cars==7 && (series==Series::Tsubasa400 || series==Series::E3 || series==Series::E6 || series==Series::E8);}
     bool eastI()const{return series==Series::E926 && cars==6;}
     bool rearBoarding()const{return tsubame() || set500() || (mini() && series!=Series::E8);}
     // The Seto's single passenger entrance is well behind the raised cab.
     double door()const{
+        if(aichi())return -10.064;
+        if(kintaro())return -2.652;
         if(momotaro())return -3.103;
         if(railCargo())return -3.394;
         if(kihaPair())return -2.718;
@@ -299,6 +408,8 @@ struct Spec {
         if(laview())return -17.232;
         if(eastI())return -nose()-.502;
         if(skyliner())return -5.97;
+        if(sonic())return -12.595;
+        if(azusa())return -3.563;
         if(narita())return -3.782;
         if(hinotori())return -length()+3.532;
         if(shima())return -length()+2.854;
@@ -307,6 +418,7 @@ struct Spec {
         if(gse())return -length()+2.103;
         if(kansai())return -length()+1.271;
         if(seto())return -length()+2.602;
+        if(l3())return -length()+4.167;
         if(mini() && series==Series::E3)return -length()+4.338;
         return rearBoarding()?-length()+1.48:-nose()-1.6;
     }
@@ -317,6 +429,8 @@ struct Spec {
         if(spacia())return -.216;
         if(laview())return -.253;
         if(skyliner())return -.386;
+        if(series==Series::WhiteSonic)return -.263;
+        if(azusa())return .486;
         if(narita())return .447;
         if(kintetsu())return -.186;
         if(lse())return .548;
@@ -327,7 +441,7 @@ struct Spec {
         if(series==Series::MaxE1)return .467;
         if(loft())return .71;
         if(series==Series::Sunrise || series==Series::Mizukaze)return .53;
-        if(series==Series::E259 || series==Series::Shimakaze || series==Series::Saphir)return .36;
+        if(series==Series::E353 || series==Series::E259 || series==Series::Shimakaze || series==Series::Saphir)return .36;
         if(series==Series::DD51 || series==Series::Hinotori || series==Series::Rapit || series==Series::ShikiShima)return .23;
         return 0.;
     }
@@ -339,6 +453,9 @@ struct Spec {
     }
     double rearNose()const{return rearNoseCm()*.01;}
     double roof()const{
+        if(k47())return 4.;
+        if(aichi())return 3.8;
+        if(kintaro())return 3.711;
         if(momotaro())return 3.98;
         if(railCargo())return 3.792;
         if(kihaPair())return 3.65;
@@ -349,24 +466,39 @@ struct Spec {
         if(spacia())return 3.58;
         if(laview())return 3.752;
         if(skyliner())return 3.64;
+        if(series==Series::WhiteSonic)return 3.704;
+        if(azusa())return 4.045;
         if(narita())return 4.0525;
         if(hinotori())return 4.135;
         if(shima())return 4.15;
         if(lse())return 4.06;
         if(vse())return 3.915;
         if(gse())return 4.057;
+        if(maxSet())return 4.485;
         if(series==Series::MaxE1)return 4.46;
-        if(series==Series::MaxE4)return 4.37;
+        if(bodySeries()==Series::MaxE4)return 4.37;
         return 3.81+cabRise();
     }
-    double halfWidth()const{return momotaro()?1.4435:railCargo()?1.4:kihaPair()?1.45:ginzaSet()?1.275:t101() || yate25() || osaka400()?1.4:yate70()?1.4025:nanatsu()?1.468:mizukaze()?1.45:laview()?1.4:skyliner()?1.38:narita()?1.473:seto()?1.4675:type().halfWidth;}
+    double halfWidth()const{return c37() || j21() || k47() || maxSet()?1.69:aichi()?1.459:kintaro()?1.404:momotaro()?1.4435:railCargo()?1.4:kihaPair()?1.45:ginzaSet()?1.275:t101() || yate25() || osaka400()?1.4:yate70()?1.4025:nanatsu()?1.468:mizukaze()?1.45:laview()?1.4:skyliner()?1.38:narita()?1.473:seto()?1.4675:type().halfWidth;}
     // A body stops at the gangway. The LSE uses a 400 mm joint.
-    double gap()const{return koki() || railCargo()?.8:osaka400()?.7:lse()?.4:hinotori() || narita() || skyliner() || laview() || spacia() || saphir() || shiki() || mizukaze() || nanatsu() || jnrLocal() || ginzaSet() || kihaPair()?.5:.55;}
+    double gap()const{return heritage()?.5:hauledGoods() || railCargo()?.8:osaka400()?.7:lse()?.4:hinotori() || sonic() || azusa() || narita() || skyliner() || laview() || spacia() || saphir() || shiki() || mizukaze() || nanatsu() || jnrLocal() || ginzaSet() || kihaPair()?.5:.55;}
     double length(int car=0)const{
         // Keep both extreme coupler faces in the envelope. The intermediate
         // joints split a half metre between the two adjoining bodies.
-        // End bodies include the outer coupling allowance. The
-        // 700 mm gaps put the trailer centres 18.7 m apart.
+        if(umekoji())return !car?16.679:car==1?17.5:17.75;
+        if(vintageCoaches() || imperial())return !car?(imperial()?18.025:degoichi()?19.25:16.313):car==cars-1?19.75:19.5;
+        if(swallow())return !car?21.225:car==13?19.75:19.5;
+        if(hitoyoshi())return !car?16.515:car==3?19.75:19.5;
+        if(ginga())return !car?18.025:car==4?19.75:19.5;
+        if(paleo())return !car?18.:car==4?21.025:20.75;
+        if(shitsugen())return !car?12.4:car==2?19.5:car==5?21.05:20.8;
+        if(tandem() && car<2)return car==0?19.23:20.03;
+        if(yamaguchi())return !car?20.03:car==cars-1?21.05:20.8;
+        if(aichi())return car==0?17.6:car==cars-1?13.17:12.77;
+        if(kintaro()){
+            if(car<2)return car?11.7:12.1;
+            return (annaka()?10.5:19.6)+(car==cars-1?.4:0.);
+        }
         if(momotaro())return car==0?17.8:car==cars-1?20.:19.6;
         if(railCargo())return car==0 || car==15?19.9:parcelMotor(car)?19.5:19.7;
         if(kihaPair())return 21.05;
@@ -381,6 +513,8 @@ struct Spec {
         if(laview())return car==0 || car==7?20.05:19.50;
         if(eastI())return car==0 || car==5?22.725:19.95;
         if(skyliner())return car==0 || car==7?19.25:18.5;
+        if(sonic())return car==0 || car==5?21.4:20.;
+        if(azusa())return car==0 || car==8?21.18:20.;
         if(narita())return car==0 || car==5?21.:20.;
         if(hinotori())return car==0 || car==7?21.35:20.;
         if(shima())return car==0 || car==5?21.325:19.95;
@@ -390,13 +524,30 @@ struct Spec {
         if(kansai())return car==0 || car==5?21.475:19.95;
         if(seto())return car==0 || car==6?21.395:20.75;
         if(osakaLoop() && (car==0 || car==cars-1))return 19.57;
-        if(supreme() || kamome())return car==0 || car==cars-1?27.075:24.45;
+        if(l3())return !car || car==6?22.8:19.95;
+        if(k47())return !car || car==9?24.875:24.45;
+        if(maxSet() && !e1())return !maxIndex(car) || maxIndex(car)==7?25.425:24.45;
+        if(j21() || maxSet())return car==0 || car==cars-1?25.775:24.45;
+        if(comfortSeries() || kamome())return car==0 || car==cars-1?27.075:24.45;
         if(hayabusa())return car==0 || car==cars-1?26.225:24.45;
         if(set500())return car==0 || car==cars-1?26.65:24.45;
         return type().length;
     }
     double carOffset(int car)const{
         if(!car)return 0.;
+        if(maxPair() && car>=8){
+            const double coupled=carOffset(7)+length(7)-2.*maxRecess;
+            return coupled+carOffset(car-8);
+        }
+        if(umekoji())return 17.179+18.*(car-1);
+        if(vintageCoaches() || imperial())return length()+.5+20.*(car-1);
+        if(swallow())return 21.725+20.*(car-1);
+        if(hitoyoshi())return 17.015+20.*(car-1);
+        if(ginga())return 18.525+20.*(car-1);
+        if(paleo())return 18.55+21.3*(car-1);
+        if(shitsugen())return 12.9+21.3*(car-1)-(car>2?1.3:0.);
+        if(tandem())return car==1?19.73:40.26+21.3*(car-2);
+        if(kintaro())return car==1?12.9:25.4+(car-2)*(annaka()?11.3:20.4);
         if(railCargo()){
             // Coupler pitches of 20.30 m under power and 20.50 m
             // between trailers. Include the first coupler allowance.
@@ -406,6 +557,9 @@ struct Spec {
         return length()+gap()+(car-1)*(length(1)+gap());
     }
     double bogieInset()const{
+        if(maxSet())return length()-20.975;
+        if(aichi())return 3.43;
+        if(kintaro())return 2.875;
         if(momotaro())return 3.7;
         if(railCargo())return 3.35;
         if(kihaPair())return 3.45;
@@ -420,6 +574,8 @@ struct Spec {
         if(laview())return 3.4;
         if(eastI())return 5.45;
         if(skyliner())return 3.75;
+        if(sonic())return 4.425;
+        if(azusa())return 4.18;
         if(narita())return 3.925;
         if(kintetsu())return 4.35;
         if(lse())return 3.79;
@@ -433,6 +589,20 @@ struct Spec {
     // The airport express has more overhang under its visor than at
     // the gangway. Work in the finished car's direction at both ends.
     double truckInset(int car,bool back)const{
+        if(maxSet())return maxIndex(car)==(back?maxIndex(cars-1):0)?bogieInset():3.475;
+        if(umekoji() && car)return 2.4+(back && car==2?.25:0.);
+        if((vintageCoaches() || imperial()) && car)return (sixAxleCoach(car)?3.25:2.75)+(back && car==cars-1?.25:0.);
+        if(swallow() && car)return car==13?3.25+(back?.25:0.):2.75;
+        if(hitoyoshi() && car)return 2.75+(back && car==3?.25:0.);
+        if(ginga() && car)return 2.75+(back && car==4?.25:0.);
+        if(paleo() && car)return 3.125+(back && car==4?.275:0.);
+        if(shitsugen() && car)return car==2?2.75:3.2+(back && car==5?.25:0.);
+        if(number35(car))return 3.2+(back && car==cars-1?.25:0.);
+        if(aichi())return !car?(back?3.03:3.43):1.7+(back && car==cars-1?.4:0.);
+        if(kintaro()){
+            if(car<2)return car==0 && !back?2.875:2.475;
+            return (annaka()?1.75:2.7)+(back && car==cars-1?.4:0.);
+        }
         if(momotaro())return car?2.7+(back && car==cars-1?.4:0.):back?3.3:3.7;
         if(railCargo())return car==(back?15:0)?bogieInset():parcelMotor(car)?2.95:3.05;
         if(kihaPair())return car==int(back)?bogieInset():3.2;
@@ -447,6 +617,8 @@ struct Spec {
         if(laview())return car==(back?7:0)?bogieInset():2.85;
         if(eastI())return car==(back?5:0)?bogieInset():2.675;
         if(skyliner())return car==(back?7:0)?bogieInset():3.;
+        if(sonic())return car==(back?5:0)?bogieInset():3.025;
+        if(azusa())return car==(back?8:0)?bogieInset():3.;
         if(narita())return car==(back?5:0)?bogieInset():2.925;
         if(kintetsu())return car==(back?cars-1:0)?bogieInset():hinotori()?3.:2.975;
         // A shared truck sits midway through the gap, beyond the shell.
@@ -472,6 +644,8 @@ inline Spec ridePreset(Series id){
         case Series::JNR201:train.noseCm=229;train.cars=10;break;
         case Series::Ginza:case Series::GinzaRetro:train.noseCm=224;train.cars=6;break;
         case Series::M250:train.cars=16;train.noseCm=269;break;
+        case Series::DD51:train.cars=13;train.noseCm=874;break;
+        case Series::Annaka:case Series::EH500:train.cars=14;train.noseCm=237;break;
         case Series::EF210:train.cars=13;train.noseCm=251;break;
         case Series::KiHa40:train.noseCm=209;break;
         case Series::Osaka:train.noseCm=211;train.cars=6;break;
@@ -481,8 +655,11 @@ inline Spec ridePreset(Series id){
         // On the N700S this loft ends at the crew hatch. The shoulder
         // and the lower fairing continue aft past the passenger door.
         case Series::N700S:train.noseCm=768;train.cars=16;break;
-        case Series::Nozomi500: case Series::Bullet100: case Series::Bullet300: case Series::Bullet700:train.cars=16;break;
-        case Series::Zero: case Series::E7: case Series::MaxE1:train.cars=12;break;
+        case Series::RailStar:train.noseCm=920;train.cars=8;break;
+        case Series::Bullet700:train.noseCm=920;train.cars=16;break;
+        case Series::Nozomi500: case Series::Bullet100: case Series::Bullet300:train.cars=16;break;
+        case Series::MaxE1:train.noseCm=940;train.cars=12;break;
+        case Series::Zero: case Series::E7:train.cars=12;break;
         // Twelve metres from the coupler to the cab door. The roof
         // continues to rise for three more metres over the vestibule.
         case Series::H5: case Series::E5:train.noseCm=1200;train.cars=10;break;
@@ -495,6 +672,8 @@ inline Spec ridePreset(Series id){
         case Series::Rapit:train.noseCm=327;train.cars=6;break;
         case Series::Shimakaze:train.noseCm=304;train.cars=6;break;
         case Series::Hinotori:train.noseCm=381;train.cars=8;break;
+        case Series::WhiteSonic:train.noseCm=390;train.cars=6;break;
+        case Series::E353:train.noseCm=262;train.cars=9;break;
         case Series::E259:train.noseCm=253;train.cars=6;break;
         case Series::Skyliner:train.noseCm=349;train.cars=8;break;
         case Series::Laview:train.noseCm=232;train.cars=8;break;
@@ -503,8 +682,19 @@ inline Spec ridePreset(Series id){
         case Series::ShikiShima:train.noseCm=242;train.cars=10;break;
         case Series::Saphir:train.noseCm=278;train.cars=8;break;
         case Series::Spacia:train.noseCm=308;train.cars=6;break;
+        case Series::Tsubasa400:train.noseCm=589;train.cars=7;break;
+        case Series::MaxTwin:train.cars=16;break;
         case Series::E3: case Series::E6: case Series::E8: case Series::Doctor:
         case Series::Gunma:train.cars=7;break;
+        case Series::C11:case Series::C57:train.cars=6;break;
+        case Series::C62:train.cars=14;break;
+        case Series::Mogul:train.noseCm=800;break;
+        case Series::Consolidation:train.noseCm=846;break;
+        case Series::C58:train.cars=6;break;
+        case Series::D51:train.cars=7;break;
+        case Series::Hitoyoshi:train.noseCm=800;train.cars=4;break;
+        case Series::Paleo:case Series::Ginga:train.cars=5;break;
+        case Series::Yamaguchi:train.cars=7;break;
         case Series::E926: case Series::Kamome: case Series::Bullet800:train.cars=6;break;
         default:break;
     }

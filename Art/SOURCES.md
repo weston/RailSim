@@ -43,6 +43,90 @@ Mapzen. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Adminis
 
 kaitrain2 quantizes the heights, groups sea samples and estimates structure types for gameplay. Mapzen and the source agencies have no role in those estimates.
 
+## C58 1 and the No. 1 train
+
+The [Kyoto Railway Museum](https://www.kyotorailwaymuseum.jp/enjoying/watching/vehicle/roundhouse-platform/) gives the 18.275 m length of C58 1. [Umekoji photographs](https://www.kanorail.com/umekouji/umekouji.htm) informed the reliefs, poles and gold plum blossom. [The phoenixes were added in preservation](https://jnr.tokyo/scenery/c58-363/). The game pairs this locomotive with the No. 1 coaches on an imaginary public excursion.
+
+The five cars follow [the fixed train order](https://userweb.www.fsinet.or.jp/yukikaze/kikanku/koushitu/kaisetu/GORYO-13.HTM) and [the room, window and truck descriptions for each car](https://www.kanorail.com/royal/omeshi_top.htm). The game counts 28 places in 461, 25 in 330, ten in the centre coach and 46 in 340. No tickets are sold for the generator van. Interior finishes, steam performance, the central car's mass and passenger layout are estimates. The phoenixes, machinery, rooms, three porcelain sets, confections and pouring sounds are original work. Reference photos stay out of the game.
+
+## D51 1 and the baggage car
+
+The [Kyoto Railway Museum](https://www.kyotorailwaymuseum.jp/enjoying/watching/vehicle/roundhouse-platform/) lists the 19.5 m length of D51 1. [D51 photographs](https://www.agui.net/tasya/jnr/jnrD51.html) informed the continuous top fairing, lamp brackets, footboards and number plate. The date on the small line of type is a game detail.
+
+This is a fictional pairing with the six older Takasaki coaches in [JR East's 2017 seat plan](https://www.jreast.co.jp/takasaki/special_train/pdf/2017spring.pdf#page=2). [Coach photographs](https://tetsudou-tabi.com/sl-takasaki/) informed the door arrangements, paired windows, racks and upholstery colors. The cases, bag numbers, trolley and demonstration of loading are original. The case animation compresses the trip to the luggage rack. The museum photographs and passenger diagrams are references only.
+
+## 9633 and the roundhouse
+
+The [Kyoto Railway Museum catalogue](https://www.kyotorailwaymuseum.jp/enjoying/watching/vehicle/roundhouse-platform/) informs the engine length and number. The [9600 class record](https://ja.wikipedia.org/wiki/国鉄9600形蒸気機関車) informed the rigid three-axle tender. The coach pairing is an imagined excursion using the seating and end arrangements in [OHa 35 and OHaFu 33 photographs](https://kanorail.peewee.jp/PC/Oha35kei.htm). The cut woodwork, iron trim, lamps and fabric are original geometry and shaders.
+
+The [Cultural Affairs Agency record](https://kunishitei.bunka.go.jp/heritage/detail/102/00003895), [JR West photographs](https://www.westjr.co.jp/company/info/issue/bsignal/16_vol_166/bunkazai/) and [turntable dimensions](https://space-antenna.com/material-handling/content/rail-mounted-transfer/content/turntable.html) informed an original 20-bay inspection yard. Its bridge has a 20.45 m pit, evenly angled bays and tracks gauged to the game. The building depth, turn speed, controls and clearances are adapted for the shop. No reference images or plans are included.
+
+## 8630 and the Kyoto Steam Train
+
+[National Museum of Nature and Science entry for 8630](https://sts.kahaku.go.jp/sts/detail.php?c=&city=&id=&no=100910131329&org=&p=251&pref=&word=&y1=&y2=), [photographs of the three-axle tender](https://ameblo.jp/miyashima/entry-12768463632.html) and [JR West's account of the new cars](https://www.westjr.co.jp/press/article/2015/09/page_7643.html) informed the dimensions. The [coach data sheet](https://www.westjr.co.jp/press/article/items/150916_00_sl_shiyou.jpg) specifies 18 m length, 2.8 m width, 4.6 m height, 30 tonnes per car and 208 seats including a four-place wheelchair area.
+
+The plum ornament, open bays, timber benches, guard's position and arched roofs follow [photographs from the 2015 presentation](https://travel.watch.impress.co.jp/docs/news/727224.html). The brown exterior with the thin light stripe follows [JR West's 2024 refinishing notice](https://www.westjr.co.jp/press/article/items/240118_00_press_SL.pdf). The inlay, flower reliefs and rain screens are original designs. Bench spacing, passenger gates, suspension, controls and performance are approximations. The game uses its own scenery and allows longer, faster trips than the museum's short excursion.
+
+## C62 2 and the Tsubame
+
+The [National Museum of Nature and Science](https://sts.kahaku.go.jp/sts/detail.php?c=&city=&id=&no=100910201309&org=&p=297&pref=&word=&y1=&y2=), [Showa Museum](https://www.showakan.go.jp/kikakuten/special-exhibition-20240309/) and [photographs of C62 2](https://www.over-rabbit.com/railway/railway-ted/110/) inform the engine, tender, wing ornament and name board. The formation follows [Hobidas on the Tsubame and Hato](https://rail.hobidas.com/feature/411939/) and [a coach-by-coach reconstruction](https://www.ne.jp/asahi/naga-ten/marron/newpage57.html). It represents steam haulage west of Nagoya in the mid-1950s.
+
+References for the interiors include [the 44 series](https://www.shikoku.org.uk/JR/CAR/PC44.htm), [third and second class seating](https://hobbyhouse.blog72.fc2.com/blog-entry-554.html), [MaShi 35 restaurant](https://www.jnrsite.net/PC/shokudo/htm/shokudo2.htm), [MaITe 39 observation car](https://sakikawa.michikusa.jp/maite39.html) and [TR73 running gear](https://rail.hobidas.com/library/7164/). Three of the dishes on an [early 1950s dining car menu](https://allabout.co.jp/gm/gc/217958/) inspired the lunch interaction. The serving pieces, dishes, upholstery, bird emblems and lettering are original interpretations. The photographs and menu artwork are not included.
+
+The lengths use nominal coach dimensions. Seat pitch, furnishings, fittings, power, weight and traction are approximate. The speed slider shows the game's locomotive limit. Timetabled speeds varied. The day and night lake views are renders from the game.
+
+## 58654 and SL Hitoyoshi
+
+[JR Kyushu](https://www.jrkyushu.co.jp/trains/sllastyear/index.html) and [Rail Hobidas](https://rail.hobidas.com/news/192403/) describe this former excursion. RailFile’s profile views of [58654](https://railfile.jp/kyushu/car/2009/04/58654.html), [car 1](https://railfile.jp/kyushu/car/2009/04/ohafu50-701.html), [car 2](https://railfile.jp/kyushu/car/2009/04/oha50-701.html) and [car 3](https://railfile.jp/kyushu/car/2009/04/ohafu50-702.html) inform the wheelsets, gold lining, high roof and asymmetric glazing. The brass tracery, headboard and lettering are original approximations. The driving profile uses estimated mass, power and speed.
+
+[Sonic Rail Garden’s seating chart](https://sonicrailgarden.sakura.ne.jp/seat_58654hitoyoshi_seatmap.html) and [interior views](https://sonicrailgarden.sakura.ne.jp/seat_58654hitoyoshi.html) inform the 40, 48 and 44 places, lounge benches and wood finishes. A [description of the on-board stamp](https://news.mynavi.jp/article/20161024-sl/) inspired the three illustrated cards, printed seal and wooden stamp. The two panoramas come from the game’s Kyushu route. The cards, sound, models and illustrations are made in code. Reference photographs and ticket art are not distributed.
+
+## C58 363 and the Paleo Express
+
+The [National Museum of Nature and Science record](https://sts.kahaku.go.jp/sts/detail.php?c=&city=&id=&no=100910131158&org=&p=232&pref=&word=&y1=&y2=) gives the locomotive length and wheel arrangement. The short, raised smoke deflectors take their shape from the [2024 festival photographs](https://news-trains.com/?p=24323). The [spring excursion](https://railf.jp/news/2014/04/06/200000.html) inspired the interchangeable front badges. The four enamel pictures are original. Chichibu Railway’s logo and the event artwork are omitted.
+
+The [operator’s coach photographs](https://www.chichibu-railway.co.jp/slpaleo/service.html), [2025 seating chart](https://www.chichibu-railway.co.jp/slpaleo/wp-content/uploads/sites/3/2025/03/pc12_250323.pdf#page=1) and [vehicle list](https://ja.wikipedia.org/wiki/SLパレオエクスプレス) guide the four 12 Series coaches. The model uses the Mitsumineguchi-bound order. The counter and service space in car 4 take the place of twelve seats. Window travel, coach mass and the contents of the counter are approximations. The game uses the C58 class speed on its fictional lines. No photographs, lettering or model data from the references are distributed.
+
+## C58 239 and SL Ginga
+
+[JR East’s locomotive sheet](https://www.jreast.co.jp/press/2022/morioka/20220418_mr01.pdf#page=2) gives the C58 dimensions. The four coaches follow [JR East’s announcement](https://www.jreast.co.jp/press/2013/20131103.pdf), [side photographs and seat counts](https://itreni.net/jnrkeishikipage/dc/dc141/jrdc141_700.html), [ride photographs](https://odekake.life/jreast_sl_ginga/) and the car numbers and equipment table in J-TREC Technical Review, issue 3, December 2014, pages 82–85, “JR 東日本 SL 銀河 キハ141 系改造車”. The model combines estimated steam power with the three diesel engines. The end cabs, truck frames, stair wells and gallery layouts are simplified and the wheels fit the common track.
+
+[Exhibit and colour order](https://tomotabitrip.com/entry/sl-ginga-trip/) and [projector reference](https://www.megastar.jp/sl-ginga/). The game has its own gold line work, dark-room effects, sky shader and four illustrated star figures. Their positions are approximate. The original film, official emblems and photographs are not included. The Kitakami views come from the game's Sendai–Morioka route.
+
+## C11 171 and the Winter Marsh train
+
+The tank engine takes cues from [the museum register](https://sts.kahaku.go.jp/sts/detail.php?c=&city=&id=&no=100910131084&org=&p=223&pref=&word=&y1=&y2=). The coach order and seat layout follow [JR Hokkaido’s formation notice](https://www.jrhokkaido.co.jp/CM/Info/press/pdf/20241212_KO_winter_east_hokkaido.pdf#page=2), [seating chart](https://www.jrhokkaido.co.jp/travel/sl/pdf/seat2022.pdf) and [interior photographs](https://www.jrhokkaido.co.jp/travel/sl/intro.html). See also the [14 Series reference](https://www.shikoku.org.uk/JR/CAR/PC14.htm), [SuHaShi 44 side view](https://commons.wikimedia.org/wiki/File:JR_PC_suhashi44-1.jpg), [lookout passage](https://odekake.life/jrhokkaido_slfuyunoshitugen_2023/) and [stove snack](https://odekake.life/jrhokkaido_sl_fuyunoshitugen/).
+
+The crane badge, coach lettering, woven motifs, cast stoves and curling squid are original. The meshes approximate the windows, fittings, mass and dimensions. The game uses its common track gauge and simplifies the generator rooms and platform doors. The river outside the windows is the game’s own Kushiro panorama.
+
+## Automatic couplers
+
+The [plan and side photos of conventional Japanese automatic couplers](https://isok.jp/rail/term/term_na/cautcp.htm) guided the shape of the casting, pivot pin and recesses. The game uses a common 880 mm centre height for these models, a simplification of the [different heights in the 1958 Railway Dictionary](https://transport.or.jp/tetsudoujiten/pages/leaves/1958_鉄道辞典_下巻_P1795.pdf). Both the detailed and simplified versions are drawn in code. The couplers are visual details with fixed pivots.
+
+## D51 200 and C57 1
+
+The two engines recall [the 26 November 2017 excursion](https://www.trainphoto.jp/archives/73817581html). A [photographic account of both directions](https://ameblo.jp/t-furu70281ameba/entry-12913337120.html) shows D51 200 leading on the return to Shin-Yamaguchi. The [D51 200 photo collection](https://ja.wikipedia.org/wiki/国鉄D51形蒸気機関車200号機) guided the paired generators, deflectors, running plate and red number board. See also [D51 dimensions](https://ja.wikipedia.org/wiki/国鉄D51形蒸気機関車) and [Yamaguchi City’s excursion poster](https://www.city.yamaguchi.lg.jp/uploaded/attachment/18129.pdf#page=12).
+
+The game uses a 19.73 m D51 followed by C57 1, with five 35 Series coaches in reverse order. The same single set of controls drives both engines. The two chassis and exhausts use separate wheel speeds. The model in car 3 changes to a D51 for this trip. Its working parts, badge, fittings and paint are original game art. Dimensions, performance and colour details are approximations. No photos or third-party models are distributed.
+
+## C57 1 and the 35 Series
+
+The Yamaguchi train draws on the operator’s [car-by-car seating charts and interior photographs](https://www.c571.jp/slinfo/passenger.html), JR West’s [2017 technical review](https://www.westjr.co.jp/company/action/technology/technical/pdf/40_2.pdf) and the [35-4000 series elevations and data](https://ja.wikipedia.org/wiki/JR西日本35系客車). The regular boxes use a 1.7 m pitch. Other window, door, truck and furniture locations are estimates. Compare the [observation end](https://commons.wikimedia.org/wiki/File:Orote35-4001-2017-8-1.jpg), [raised roof](https://commons.wikimedia.org/wiki/File:Suhate35-4001-2017-8-1.jpg) and [Naha coach](https://commons.wikimedia.org/wiki/File:Naha35-4001-2017-8-1.jpg).
+
+See the [2017 excursion locomotive](https://commons.wikimedia.org/wiki/File:C571_SL_Yamaguchi_20170506.jpg), [the C57 at Kyoto Railway Museum](https://commons.wikimedia.org/wiki/File:C57_1_in_Kyoto_Railway_Museum.jpg) and [C57 dimensions](https://ja.wikipedia.org/wiki/国鉄C57形蒸気機関車). The heron plates, souvenir shop goods and model railway are original designs. The scale engine is generated from the same parts as the locomotive on the line. The game includes no third-party vehicle meshes, photographs or marks from these references.
+
+## DD51 Aichi and Taki 1000
+
+The model draws on [DD51 1801 hauling its March 2021 oil train](https://commons.wikimedia.org/wiki/File:Dd51sayonara.jpg), [the farewell headboard](https://railf.jp/news/2021/03/11/180000.html), [a side view of 1803](https://commons.wikimedia.org/wiki/File:JRF_DD51_1803_20070812.jpg) and [the DD51 history and specifications](https://ja.wikipedia.org/wiki/国鉄DD51形ディーゼル機関車). See [Hitachi’s original DD51 report](https://www.hitachihyoron.com/jp/pdf/1963/04/1963_04_09.pdf#page=3) for the arrangement of the driving and carrying axles. The hood reveals an original animation inspired by the DML61Z. The two banks, 60-degree angle, 180 mm bore and 200 mm stroke follow [the railway engine table in Heat Transfer](https://www.htsj.or.jp/wp/media/2014_04.pdf#page=29). Rod length, bearing spacing, ports, hoses, fan motion and colours are illustrative.
+
+The [Taki 1000 dimensions, side views and load](https://ja.wikipedia.org/wiki/JR貨物タキ1000形貨車) informed the variable-radius tank, ladder, catwalk and two-tone finish. The short freight uses twelve wagons. The serial numbers, Kai Oil graphics and locomotive badge are our own. All geometry and lettering were drawn in code. No source photographs ship with the game.
+
+## EH500 and the Annaka freight
+
+The two cab variants, centre connection, frames, PS22E linkages, blue 31-foot boxes and Taki 1200 mineral wagons are original meshes. See [EH500 data and production changes](https://ja.wikipedia.org/wiki/JR貨物EH500形電気機関車), [EH500-3](https://commons.wikimedia.org/wiki/File:JRF_EH500-3.jpg), [EH500-21](https://commons.wikimedia.org/wiki/File:JRF_EH500-21_Joban-Line.jpg), [side photographs](https://kanorail.com/EH500/EH500.htm#EH500_21) and [an Annaka run with twelve Taki wagons](https://gmjg23j6e6hkomagawa.blog.fc2.com/blog-entry-2014.html). Dimensions, weights, rated power and tractive effort guide the simulation. Roof linkage lengths and fittings are estimates from photos.
+
+The [Taki 1200 dimensions and hatches](https://ja.wikipedia.org/wiki/JR貨物タキ1200形貨車), [end details](https://g-gauge.world.coocan.jp/KASHA/JRF-TAKI-1200.html), [tanks, saddles and running gear](https://itreni.net/jnrkeishikipage/fc/jrtaki1200.html) and [U54A size and gross markings](https://ameblo.jp/jyotaki-2077/entry-12924985083.html) informed the wagons. Load assignments, the lightning emblem, box lettering and company plaques are game designs. No reference images or commercial logos are included.
+
 ## EF210 Momotaro and Koki 107
 
 The EF210-2 body, peach badge, equipment, FD7E and FD8 frames, Koki 107, FT3A and 19D-style boxes are original geometry. For the early series see [JR Rolling Stock](https://jrrollingstock.travel.coocan.jp/loco/EF210~jp.html), the [EF210 data and variants](https://ja.wikipedia.org/wiki/JR貨物EF210形電気機関車), [iTreni](https://www.itreni.net/jnrkeishikipage/el/jref210.html) and [Kano Rail](https://kanorail.com/EF210/EF210.htm). Compare the [FD7E](https://commons.wikimedia.org/wiki/File:JRF-EF210-FD7E-01.jpg) with the [FD8](https://commons.wikimedia.org/wiki/File:JRF-EF210-FD8-01.jpg) under the middle of the locomotive.
@@ -135,6 +219,20 @@ Original geometry, lettering, lamps and instrument fittings. The game approximat
 
 AE01 has 19.25 m cab cars and 18.5 m centre cars joined at half-metre intervals. The model uses a 12.5 m bogie spacing and 1.05 m seating pitch. Fittings, glass, body contours and the fabric and carpet patterns are original approximations. The shop adds an interactive version of the drinks machine with original fictional refreshments and synthesised sounds. No drawings, labels, photos or audio from the references are bundled.
 
+## JR Kyushu 885 White Sonic
+
+[JR Kyushu's Sonic](https://www.jrkyushu.co.jp/english/train/sonic.html), the [885 illustrated guide](https://jrrollingstock.travel.coocan.jp/intercity/885~en.html) and [formation photographs](https://railfile.jp/kyushu/formation/2022/02/885sm03a.html) informed the six-car train, the blue windscreen surround, vents, lamps and equipment. See also [885 class specifications](https://ja.wikipedia.org/wiki/JR九州885系電車) and the [set register](https://2nd-train.net/formations/series/17/885%E7%B3%BB/).
+
+For SM11 we chose the earlier [314-seat arrangement](https://www.kanorail.com/885/885kei.htm) with red and brown leather, as in [Sonic Rail Garden's interior photographs](https://sonicrailgarden.sakura.ne.jp/seat_885sonic.html). The [operator's more recent chart](https://www.jrkyushu.co.jp/train/kids/guardian/train_equipment/img/seatmap_885.png) has additional luggage racks. The game shows up to 4.5° of body tilt. The pivot, roll response and table hinges are approximations. The pictures in the two lobbies are our own fleet renders. All vehicle geometry and artwork were made for the game. Reference photos are not distributed.
+
+## JR East E353 Azusa
+
+[JR East's Azusa and Kaiji](https://www.jreast.co.jp/train/express/azusa_kaiji.html) and [the fleet introduction, p. 4](https://www.jreast.co.jp/nagano/pdf/180516-01.pdf#page=4) informed the design, 130 km/h running speed, seating pitch and 1.5° air-spring tilt. See the [S103 formation](https://train.mi-ktt.ne.jp/jre/e353/), [equipment and dimensions](https://ja.wikipedia.org/wiki/JR東日本E353系電車) and [presentation photos](https://news.mynavi.jp/article/20150823-a184/) for the numbers, lamp positions, cab, steps and violet sweep round each corner.
+
+Cars 4–12 follow the [seat diagram](https://www.kzlifelog.com/entry/jre-e353-express-report-2026) and [interior photos](https://sonicrailgarden.sakura.ne.jp/seat_e353.html). There are 494 ordinary and 30 Green Car places. Suitcase stacks replace a pair of seats in cars 5, 7, 10 and 12. Cars 9 and 10 have extra aisle clearance. The two fabric patterns, raised desk, passenger booking indicators and underfloor machinery are original approximations. The browser simulates the lean from each car's speed and change in heading. It uses a fixed virtual pivot and a level driving camera.
+
+All geometry, signs and fabrics were created for the game. The two Suwa window panoramas and the shop portrait are renders of the Kofu–Matsumoto route. No reference photographs or operator artwork ship with the model.
+
 ## JR East E259 Narita Express
 
 The train wears the black front and red shoulders from before [JR East's 2023 change of livery](https://www.jreast.co.jp/press/2022/20230324_ho05.pdf). The split door, angled lookout, 11 platform entrances on each side, underfloor units and roof equipment follow [RailFile's Ne008 photographs](https://railfile.jp/east/formation/2022/07/e259_ne008b.html). The 2.1 m wheelbase and wheel diameter follow the [DT77 and TR262 bogie reference](https://rail.hobidas.com/library/7628/). See [JR East's seating information](https://www.jreast.co.jp/train/express/nex.html), [the interior photos](https://sonicrailgarden.sakura.ne.jp/seat_e259.html) and [seat maps](https://sonicrailgarden.sakura.ne.jp/seat_e259seatmap.html) for the distribution of 262 standard seats and 28 Green Car places.
@@ -209,6 +307,8 @@ The original nose models use [0 Series photographs](https://kanorail.com/TEC/0ke
 
 The [1964 general arrangement, figure 3 on page 1478](https://www.jstage.jst.go.jp/article/ieejjournal1888/84/913/84_913_1474/_pdf/-char/en#page=5), [N1 roster](https://raillab.jp/carset/22018) and [car type and capacity table](https://traintips.taka843.net/kaisetu/tec/jnr0/0kei3.htm) informed the 12-car formation, seat banks, paired window widths, entrance locations and six pantographs. [Toretabi's buffet history](https://www.toretabi.jp/railway_info/entry-8310.html), [Kyoto Railway Museum's description](https://www.kyotorailwaymuseum.jp/news/sysimg/00615/link_4vuNk.pdf#page=3) and [interior photographs of preserved 35-1](https://hanwa0724.livedoor.blog/archives/52321880.html) guided the counter layout, swivel seats and wall speedometer. All meshes and dial markings were built for the game. No photographs or diagrams are bundled.
 
+The 200 Series represents K47 after the return of its ivory and green colors. The [2007 roster](https://kodama473.g2.xrea.com/siryou/tokai-sanyo/ts-2007.html), [K formation side elevation](https://www.tomytec.co.jp/tomix/products/img/20231214-2.pdf#page=1), [K47 seat and dimension tables](https://ja.wikipedia.org/wiki/新幹線200系電車) and [refurbished interior views](https://sonicrailgarden.sakura.ne.jp/seat_200renew.html) informed the car numbers, 250.3 m length, roof equipment, 19 passenger gates and new upholstery. Weight is estimated from the component cars before refurbishment. The snow test is a slow-motion illustration using original geometry and particle shaders. Its spray is artistic.
+
 ## 100 Series
 
 The original pointed hood, glazing, corner posts, lamp recesses, number and pilot follow photographs of [V9 in Tokyo](https://commons.wikimedia.org/wiki/File:100_V9_Grand_Hikari_Tokyo_199701.jpg) and [V5 from the opposite platform](https://commons.wikimedia.org/wiki/File:JR_West_grand_HIKARI_V5.jpg). The [Kano Rail collection](https://www.kanorail.com/TEC/100kei.htm) shows the 230 km/h V sets. The model uses hand-shaped sections, with length adjustments for the workshop. The photographs are visual references only.
@@ -219,6 +319,10 @@ Side views of the [179](https://kakeyama.image.coocan.jp/tec/179_3.htm) and [168
 
 ## Yamagata Tsubasa
 
+The 400 Series model uses the [L3 formation and capacity list](https://en.wikipedia.org/wiki/400_Series_Shinkansen#Formation), [dimensions and maximum speed](https://ja.wikipedia.org/wiki/新幹線400系電車) and [photographs of preserved 411-3](https://www.kanorail.com/TEC/Yamagata_shinkansen.htm). The headlamp bank, narrow covered connecting port and charcoal window belt are original geometry. The three interior finishes and wide single seats follow the [400 Series cabin photographs](https://sonicrailgarden.sakura.ne.jp/seat_400.html). The dark green belt belongs to the later silver paint scheme. The collector linkage, underframe, aisle clearances and cab instruments are approximations.
+
+The inspection track pairs L3 with the game’s restored-color K47, inspired by the [Yamabiko and Tsubasa service](https://www.toretabi.jp/train/vol42/02.html) and [K and L formation diagram](https://www.tomytec.co.jp/tomix/products/img/20231214-2.pdf#page=1). This pairs two display liveries from different periods. The cover mechanism and timing are illustrative. Both vehicles, the rotating wheels, painted covers and sliding couplers are generated in the game. No reference images or third-party models ship with the train.
+
 The E3-2000 L63 and E8 G7 are separate, original body lofts. [JR East’s comparison](https://www.jreast.co.jp/press/2019/20200303_ho01.pdf#page=3) gives the 6 m and 9 m nose lengths. [The trains together at Shinjo](https://commons.wikimedia.org/wiki/File:SeriesE3_SeriesE8_Shinjo.jpg), [L63 at Tokyo](https://commons.wikimedia.org/wiki/File:JR-East_E3-2000_L63_Tokyo_Station_20221116.jpg) and [G7](https://commons.wikimedia.org/wiki/File:Series-E8_G7_Tsubasa-128.jpg) guide the shape of the windows, skirts and stripes. [JR East](https://www.jreast.co.jp/train/shinkan/e8.html) describes the E8’s continuous yellow line. The E3’s two ribbons use procedural blends in the browser to approximate the [hand-sprayed gradient](https://trafficnews.jp/post/36355/). The native materials use solid colours.
 
 The lamp banks follow the [E3 subseries comparison](https://aoba-trfc.sakura.ne.jp/publications/gakusai-aoba/pdf/gakusaiaoba2024.pdf#page=80) and the [six markers over the E8 windshield](https://www.katomodels.com/product/n/e8_tsubasa). Both models simplify the internal reflectors. No paint samples, artwork or model data were taken from the references.
@@ -228,6 +332,24 @@ The lamp banks follow the [E3 subseries comparison](https://aoba-trfc.sakura.ne.
 JR Kyushu's [Y1 formation drawing](https://www.aluminum.or.jp/railway_vehicle/meeting/19/files/19_04.pdf#page=7) gives the car numbers and collector locations. [The same paper, pages 11–16](https://www.aluminum.or.jp/railway_vehicle/meeting/19/files/19_04.pdf#page=11), shows the equipment rooms, upholstery, in-arm tables and wheelchair bays. See the [operator's seating diagram](https://www.jrkyushu.co.jp/train/kids/guardian/train_equipment/img/seatmap_n700s.png) and [launch timetable](https://www.jrkyushu.co.jp/railway/dia2022/pdf/press_kyushu22.pdf#page=7).
 
 Reference photos of [the nose and sides](https://commons.wikimedia.org/wiki/Category:Shinkansen_N700S-8000) and [passenger cars](https://commons.wikimedia.org/wiki/Category:Train_interiors_of_Shinkansen_N700S-8000) informed the colour breaks and fittings. The game draws its own wing motifs, lettering, fabric patterns and train geometry. No photographs or scanned artwork ship with this set.
+
+## 300 Series Nozomi
+
+The [J21 car register](https://raillab.jp/series/1713/carsets/list), [323-20 photographs](https://kanorail.com/TEC/300kei.htm), [vehicle dimensions and equipment](https://www.agui.net/tasya/jnr/jnrS300.html) and [seat totals](https://www.tetsudo.com/column/1715/) inform the 16-car model. Its 637 t empty mass follows the [2005 transport study](https://rtpl.ce.osaka-sandai.ac.jp/research/05/05JSCE-SNKCARGO.pdf#page=1). The game uses 40 motors at 300 kW.
+
+The [J16–29 diagram](https://www.tomytec.co.jp/tomix/products/img/20210909-7.pdf#page=1) and [early collector arrangement](https://type82.k-hsu.net/railway/tecnic/reference/tec300.htm) show the three cross-frame units and split fairings. Original seat shapes, textiles, tray tables, lights and the onboard shop were drawn with reference to [interior photographs](https://sonicrailgarden.sakura.ne.jp/seat_300.html). The ice cream selection, packaging and spoon animation are original play features. No reference artwork or packaging is included.
+
+## 700 Hikari Rail Star
+
+[JR West’s rolling stock data](https://www.westjr.co.jp/company/info/issue/data/pdf/data2024_15.pdf#page=4) specifies an eight-car 700 Series E set with a mass of 349 tonnes, 571 seats and a top speed of 285 km/h. The [E1 register](https://raillab.jp/carset/12053) gives the individual numbers, from 723-7001 to 724-7501. The [operator's seat map](https://www.jr-odekake.net/railroad/train/700_8/) covers cars 1, 7 and 8 and the four-seat private compartments at the cab end of 8. I reconstructed the remaining rows from the [highest seat numbers by car](https://news.expnews.net/?mode=m&no=493) and the two seating widths.
+
+[Exterior views](https://kanorail.com/TEC/700kei.htm), the [saloon seat study](https://sonicrailgarden.sakura.ne.jp/seat_700railstar.html) and [compartment photographs](https://nukezo.sakura.ne.jp/2024/06/04/700-7000railstar/) informed the dark visor, lettering placement, window band, cream consoles, ring holders, brown seats, hinged table leaves and window lamps. Original geometry, textiles and painted strokes. The four lunches, their illustrated labels and the use of Miyajima outside the rooms are playful interpretations. No operator artwork, recordings or photographs were distributed with this model.
+
+## 700 Series Nozomi
+
+The [vehicle specification table](https://fileserver-az.core.ac.uk/download/pdf/39191573.pdf#page=5) gives 12 powered cars, 48 motors at 275 kW, a width of 3.38 m and 1,123 ordinary plus 200 Green Car seats. The 285 km/h limit represents San'yo service. The game uses a 404.7 m coupled set including its inter-car gaps. The [C37 allocation history](https://4gousya.net/page/tec/3302.php?f=C37) and [car records](https://raillab.jp/yard/ooi-tokyokoban/carsets/list?act=0) identify the car numbers from 723-36 to 724-36. The row arrangement is a reconstruction shared with the original N700S, with wider windows and new upholstery.
+
+The [ordinary cars and telephone](https://nukezo.sakura.ne.jp/2025/12/04/700_1/) and [Green Cars](https://nukezo.sakura.ne.jp/2025/12/04/700/) informed the seat contours, head covers, blue chevrons, brown checks, vents and armrest controls. The inspection stand recreates one telephone in car 15 with enlarged buttons. Its station selector and synthesized chimes are original play features. No reference photograph, logo or recorded sound is included.
 
 ## N700S Nozomi
 
@@ -297,6 +419,24 @@ The 12-car game formation uses [F1 vehicle numbers](https://raillab.jp/carset/10
 
 The GranClass cabin takes proportions from [JR East’s seat description](https://www.jreast.co.jp/en/granclass/seat.html), [a 45-degree recline](https://www.jreast.co.jp/press/2021/niigata/20211105_ni01.pdf#page=2), [a close view of the seats](https://commons.wikimedia.org/wiki/File:Series_E7_Gran-class-seat.jpg) and [the aisle](https://commons.wikimedia.org/wiki/File:Series_E714-5_Inside.jpg). The shell, leather cushions, quilting, lights and motion are original geometry and animation. The game does not distribute the reference photos.
 
+## Max double-deckers
+
+The [M1](https://krfj.net/hatenaki/jre/e1.html) and [P20](https://krfj.net/hatenaki/jre/e4.html) fleet tables give the individual vehicle numbers. Compare the painted shoulders and paired grilles in [these early E1 pictures](https://www.uraken.net/rail/alltrain/uratetsu-e1.html) with the shape of [preserved E153-104 at Omiya](https://www.kanorail.com/TEC/E1kei.htm). The mountain and sun inlays, type and weave patterns are original designs.
+
+The [E1 formation table](https://ja.wikipedia.org/wiki/新幹線E1系電車) and [E4 seating by car and floor](https://itreni.net/jnrkeishikipage/tec/jrtece4.html) inform the seat counts. [JR East's Max tour](https://www.jreast.co.jp/niigata/maxlastrun/daikaibou.html) shows the stacks of seats and the unusually small rooms at platform level. See also the [original E1 rooms](https://sonicrailgarden.sakura.ne.jp/seat_e1.html), [refurbished E1 rooms](https://sonicrailgarden.sakura.ne.jp/seat_e1renew.html), [E4 saloons and counter](https://sonicrailgarden.sakura.ne.jp/seat_e4.html) and [E4 technical overview](https://ja.wikipedia.org/wiki/新幹線E4系電車).
+
+The game assigns 1,235 places on M1 and 817 on P20. There are no extra tickets for fold-down seats in the vestibules. The end rows, lift and accessible spaces are rearranged to fit the working doors and the short camera paths. The nose profiles, shade of each fabric, assumed power delivery and details of the counters are approximations. Geometry, text and materials come from the game code. All reference photos stay out of the build.
+
+The [JR East photographs of the cart lift](https://www.jreast.co.jp/niigata/maxlastrun/daikaibou.html) show its place between the stairs. [Hitachi Review, March 1999, `5.1](https://www.hitachihyoron.com/jp/pdf/1999/03/1999_03_02.pdf#page=4) describes the sales trolley installation and the separate provision for wheelchair users. In the viewer the cabinet is cut away. The steel platform, gates, stock of eighteen lunchboxes and fifteen drinks, indicator, timing and arrival bell are original illustrations. The animation combines features from different years of service.
+
+### E4 joining at Takasaki
+
+[Figure 7 of Hitachi Review, March 1999](https://www.hitachihyoron.com/jp/pdf/1999/03/1999_03_02.pdf#page=4) shows the distance between the two open noses. [E4 cover demonstration](https://www.youtube.com/watch?v=QRykXHcNlcM) and [the Joetsu Line operations at Takasaki and Echigo-Yuzawa](https://blog.bluehana.com/article/482855981) guided the short display. The covers, seals, drawbars, contacts and travel curves are original approximations.
+
+The two colours convey the transition between liveries. [P20](https://4gousya.net/tec/3204.php?f=P20) received its pink band in October 2015 and [P12](https://4gousya.net/tec/3204.php?f=P12) in April 2016. Pairing these particular sets is illustrative.
+
+In the playable E4 Max Toki + Tanigawa the cars are numbered 1–16. The original 817 places in each unit are retained. Both contact faces are 200 mm behind the closed nose tips on the game's model. This gives a simulated length of 402.4 m. The drawbars meet on bends, with the inner headlamps dark and both cabs unoccupied.
+
 ## E2 and E4
 
 The 10-car E2 uses the J70 number, pink band, upper lamp recess and divided windscreen from [this view of J70](https://commons.wikimedia.org/wiki/File:Series-E2-1000-J70.jpg). [JR East](https://www.jreast.co.jp/train/shinkan/e2.html) describes the 10-car sets and their 275 km/h service speed. The [J70 formation history](https://2nd-train.net/formations/data/id/7467/) includes its use on Yamabiko.
@@ -309,7 +449,7 @@ The E4 uses the later livery in [this photograph of P20](https://commons.wikimed
 
 The [700 Series design notes](https://jr-central.co.jp/news/release/_pdf/000020076.pdf) and [700 Series photographs](https://kanorail.com/TEC/700kei.htm) informed the width of the nose, changes in slope, shape of the front glass and wiper position. The 700 and 923 use original curved panels with separately modelled bezels and lamps. The set numbers C37 and T4 use strokes from the game's own lettering.
 
-The [700 Series seating comparison](https://sonicrailgarden.sakura.ne.jp/seat_700west.html) describes the ordinary cars’ 2+3 seating and 1.04 m pitch. The [C-series photos](https://isok.jp/rail/car/tec/700.htm) show a passenger cabin and its windows. The game uses one representative ordinary coach with 17 rows between two working entrances. The end cars have shorter seating areas. The total of 1,282 seats describes this model.
+The [700 Series seating comparison](https://sonicrailgarden.sakura.ne.jp/seat_700west.html) describes the ordinary cars’ 2+3 seating and 1.04 m pitch. The [C-series photos](https://isok.jp/rail/car/tec/700.htm) show a passenger cabin and its windows. The short workshop design keeps its 17-row middle coach. The [full C37](#700-series-nozomi) has sixteen numbered cars and two working entrances per car.
 
 ## Roof equipment
 

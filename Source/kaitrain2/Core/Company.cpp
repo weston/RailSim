@@ -1,4 +1,5 @@
 #include "Company.h"
+#include "Azusa.h"
 #include "Saloon.h"
 #include <algorithm>
 #include <iomanip>
@@ -21,6 +22,8 @@ Estimate estimate(const Spec& s){
     else if(s.lse())capacity=2*50+5*44+30+2*36+32;
     else if(s.vse())capacity=2*48+6*40+12+10;
     else if(s.kansai())capacity=198+54;
+    else if(s.sonic())capacity=314;
+    else if(s.azusa())capacity=azusa::seats();
     else if(s.narita())capacity=40+56*3+54+28;
     else if(s.skyliner())capacity=40*2+56*4+52+42;
     else if(s.laview())capacity=26+5*60+2*48;
@@ -41,9 +44,24 @@ Estimate estimate(const Spec& s){
     else if(yamanote(s))capacity=142*2+160*9;
     else if(shonan(s))capacity=135*2+161*2+160*4+90*2;
     else if(chuo(s))capacity=142*2+160*7+155+86+94;
+    else if(s.aichi())capacity=12*45;
+    else if(s.annaka())capacity=483; // whole tonnes from 12 x 40.3 t
+    else if(s.kintaro())capacity=256; // whole tonnes from 24 x 10.7 t
     else if(s.momotaro())capacity=(s.cars-1)*5*5;
     else if(s.railCargo())capacity=322; // 28 loaded units at 11.5 t gross
-    else if(s.freight())capacity=(s.cars-1)*(s.series==Series::EH500?38:30)+(s.series==Series::M250?16:0);
+    else if(s.freight())capacity=(s.cars-1)*(s.bodySeries()==Series::EH500?38:30)+(s.series==Series::M250?16:0);
+    // Only reserved seats count. Keep the dining room and the
+    // observation lounge available to passengers with tickets.
+    else if(s.imperial())capacity=28+25+10+16+30;
+    else if(s.kyuroku())capacity=88+80;
+    else if(s.degoichi())capacity=48+3*88+2*80;
+    else if(s.umekoji())capacity=108+100;
+    else if(s.swallow())capacity=48+5*80+5*44+14;
+    else if(s.hitoyoshi())capacity=40+48+44;
+    else if(s.ginga())capacity=32+62+64+18;
+    else if(s.shitsugen())capacity=2*36+40+2*64;
+    else if(s.yamaguchi())capacity=46+72+40+64+23;
+    else if(s.paleo())capacity=80+2*88+68;
     else if(s.takasaki())capacity=2*80+4*88;
     else if(s.steam())capacity=(s.cars-1)*52;
     else if(s.category()==Group::Luxury && !s.splitLevel())capacity=32*(s.cars-int(s.locomotive()));

@@ -4,6 +4,7 @@ import { mizuCloth } from './mizukaze-fabric.js';
 import { osakaWeave } from './osaka400.js';
 import { brickSeats, retroVelvet } from './ginza.js';
 import { chuoCloth } from './kokuden.js';
+import { maxCloth } from './max.js';
 import { Sculpt } from './sculpt.js';
 import { swivels } from './tsubame.js';
 
@@ -164,7 +165,274 @@ const hakone = `
 `;
 
 // Each patterned interior supplies one shader fragment per fabric.
+// Kushiro's box-seat cloth carries a repeated winter medallion. Use the
+// dominant plane so the same weave wraps the tops and backs of the seats.
+function craneCloth(name) {
+  if (name === 'SandWeave') return '';
+  return `
+    vec3 nCloth=abs(cross(dFdx(vTuft),dFdy(vTuft)));
+    vec2 field=nCloth.z>=max(nCloth.x,nCloth.y)?vTuft.xy:
+        (nCloth.x>nCloth.y?vTuft.yz:vTuft.xz);
+    vec2 repeatAt=field*4.13;
+    float pixel=max(.004,max(length(dFdx(repeatAt)),length(dFdy(repeatAt))));
+    vec2 snow=fract(repeatAt+.5)-.5;
+    vec2 badge=abs(fract(repeatAt)-.5);
+    float spoke=dot(badge,vec2(.5,.866));
+    float flake=1.-smoothstep(.017,.017+pixel,min(badge.x,abs(spoke-badge.x)));
+    flake*=1.-smoothstep(.098,.113+pixel,length(badge));
+    float r=length(snow);
+    float angle=atan(snow.y,abs(snow.x)+.00001);
+    float dots=length(vec2(r-.379,.379*(mod(angle+.09817,.19635)-.09817)));
+    float stitch=1.-smoothstep(.017,.018+pixel,dots);
+    float edge=1.-smoothstep(.004,.004+pixel,abs(r-.323));
+    float x=abs(snow.x);
+    float wing=abs(snow.y+.024-.128*sin(x*11.39));
+    float bird=(1.-smoothstep(.006,.006+pixel,wing-.061*max(0.,1.-x*4.1)))*
+      (1.-smoothstep(.218,.25,x));
+    bird=max(bird,1.-smoothstep(.024,.024+pixel,abs(snow.x+.091*snow.y) + max(0.,abs(snow.y+.069)-.061)));
+    float blossom=(1.-smoothstep(.011,.01+pixel,abs(r-.186)))*smoothstep(.1,.96,cos(angle*12.));
+    float silk=${name === 'MossFabric' ? '.27*(stitch+flake)' : '.419*bird+.277*edge+.516*stitch+.715*flake+.368*blossom'};
+    diffuseColor.rgb*=${name === 'PlumWeave' ? 'vec3(1.46,1.27,1.06)' : 'vec3(1.)'};
+    diffuseColor.rgb+=vec3(.72,.538,.38)*silk*(1.-smoothstep(.022,.074,pixel));
+    diffuseColor.rgb*=.94+.058*cos(field.x*1326.)*(1.-smoothstep(.007,.023,pixel));
+  `;
+}
+
+function kumaCloth(name) {
+  const leather = ['PlumWeave', 'IndigoWeave', 'CocoaWeave'].includes(name);
+  const brocade = ['RiverWeave', 'GoldWeave'].includes(name);
+  if (leather)
+    return `
+    vec2 thread=vec2(vTuft.y,vTuft.z-vTuft.x*.72)*116.;
+    float luster=.071*cos(thread.x*6.28)*cos(thread.y*5.6);
+    diffuseColor.rgb*=1.+luster*(1.-smoothstep(.183,.822,length(fwidth(thread))));
+  `;
+  return `
+    vec2 field=vec2(vTuft.y+vTuft.x*.257,vTuft.z+vTuft.x*.943);
+    vec2 tile=field*vec2(21.,19.);
+    vec2 d=abs(fract(tile)-.5);
+    float pixel=length(fwidth(tile));
+    float cut=max(d.x,d.y);
+    float gold=1.-smoothstep(.017,.065,abs(cut-.306));
+    float check=mod(dot(floor(tile),vec2(1.)),2.);
+    float veil=1.-smoothstep(.222,1.,pixel);
+    diffuseColor.rgb*=1.+veil*(check*.463-.222);
+    diffuseColor.rgb+=vec3(.871,.578,.226)*veil*gold*${brocade ? '.211' : '.089'};
+    diffuseColor.rgb*=1.+veil*.071*sin(126.*tile.x);
+  `;
+}
+
+// A faint pair of gold threads runs through the loom. Fade them at
+// distance so the tightly spaced third-class backs stay still in motion.
+function expressCloth(name) {
+  const lounge = name === 'PlumWeave' || name === 'GoldWeave';
+  return `
+    vec2 warp=vec2(vTuft.y+.293*vTuft.x, vTuft.z-.956*vTuft.x);
+    vec2 grid=warp*vec2(21.,18.);
+    float pixel=length(fwidth(grid));
+    vec2 offset=abs(fract(grid)-.5);
+    float seam=${lounge ? 'min(abs(offset.x-.414),abs(offset.y-.414))' : 'abs(offset.x-.392)'};
+    float edge=1.-smoothstep(.011,.035+pixel*.292,seam);
+    float light=1.-smoothstep(.178,.75,pixel);
+    diffuseColor.rgb+=vec3(.789,.57,.232)*edge*light*${lounge ? '.247' : '.117'};
+    diffuseColor.rgb*=1.+.076*cos(grid.x*25.133)*sin(grid.y*31.416)*light;
+  `;
+}
+
+// On C sets a row of short chevrons works across each moquette roll.
+// Use seat space so the colours travel with the moving cushion.
+function nozomiCloth(name) {
+  if (name === 'IvoryWeave')
+    return `
+    float gather=cos(vTuft.y*104.+vTuft.z*11.)+.4*sin(vTuft.y*62.);
+    diffuseColor.rgb=vec3(.862,.838,.813)*(.956+.044*gather);
+  `;
+  if (name === 'SandWeave')
+    return `
+    vec2 q=vTuft.xy*10.;
+    vec2 edge=abs(fract(q)-.5);
+    float block=1.-smoothstep(.267,.334+fwidth(q.x)*.5,max(edge.x,edge.y));
+    float light=1.-smoothstep(.153,.724,abs(vTuft.y-.25));
+    diffuseColor.rgb=vec3(.36,.196,.103)*(1.-block*.263)*(.247+.753*light);
+  `;
+  const pattern =
+    name === 'CocoaWeave'
+      ? `
+    vec2 q=cloth*vec2(25.,49.);
+    float fade=1.-smoothstep(.102,.71,length(fwidth(q)));
+    float silk=sin(q.y*6.283)+cos(q.x*6.283)*.51+sin(q.y*3.142)*.42;
+    diffuseColor.rgb=vec3(.127,.071,.034)*(1.+.293*silk*fade);
+    diffuseColor.rgb+=vec3(.027,.011,.006)*cos(q.x*2.0944);
+  `
+      : `
+    vec2 q=cloth*vec2(7.61,8.4);
+    float fade=1.-smoothstep(.122,.782,length(fwidth(q)));
+    float v=q.y+.727*abs(fract(q.x)-.5);
+    vec2 tile=vec2(floor(2.*q.x),floor(2.*v));
+    float dye=fract(dot(tile,vec2(.716,.583)));
+    vec3 wool=mix(vec3(.044,.091,.192),vec3(.094,.172,.307),dye);
+    wool=mix(wool,vec3(.167,.102,.171),smoothstep(.723,.929,dye));
+    float silk=1.-smoothstep(.011,.043+fwidth(v),abs(fract(v)-.5));
+    diffuseColor.rgb=mix(vec3(.09,.133,.226),wool+vec3(.054,.052,.048)*silk,fade);
+  `;
+  return `
+    vec2 cloth=vec2(vTuft.y,vTuft.z-vTuft.x);
+    ${pattern}
+    float low=1.-smoothstep(.006,.264,vTuft.z);
+    float seam=smoothstep(.173,.242,abs(vTuft.y));
+    diffuseColor.rgb*=.938-.4*low*(1.-smoothstep(-.037,.206,vTuft.x))-.166*seam;
+  `;
+}
+
+function railStarCloth(name) {
+  if (name === 'IvoryWeave') return nozomiCloth(name);
+  if (name === 'CocoaWeave')
+    return `
+    vec2 q=vec2(vTuft.x+vTuft.y*.27,vTuft.z-vTuft.y*.64)*vec2(42.,24.);
+    float tuft=1.-smoothstep(.194,.815,length(fwidth(q)));
+    float curl=sin(6.28*q.x+2.32*cos(q.y*3.142))*cos(6.28*q.y);
+    diffuseColor.rgb*=.928+tuft*.087*curl;
+    diffuseColor.rgb*=.771+.229*smoothstep(1.491,2.366,vTuft.z);
+  `;
+  if (name === 'SandWeave')
+    return `
+    float edge=smoothstep(.313,.72,abs(vTuft.y));
+    float fleck=sin(vTuft.y*327.)*(1.-smoothstep(.003,.031,fwidth(vTuft.y)));
+    diffuseColor.rgb*=.73-.49*edge+.06*fleck;
+  `;
+  if (name !== 'IndigoWeave') return '';
+  // Slanted streaks of indigo, ochre and violet over a midnight pile.
+  return `
+    vec2 p=vec2(vTuft.y,vTuft.z-vTuft.x);
+    vec2 q=vec2(p.x-.372*p.y,p.y+.496*p.x)*vec2(67.,12.);
+    float fade=1.-smoothstep(.1,.89,length(fwidth(q)));
+    float feather=clamp(.812-length((fract(q)-.5)*vec2(2.9,1.9)),0.,1.);
+    float stitch=fract(dot(floor(q),vec2(.421,.763)));
+    vec3 thread=stitch<.42?vec3(.053,.097,.19):stitch<.69?vec3(.112,.073,.094):vec3(.198,.084,.029);
+    float shade=1.-.47*(1.-smoothstep(.0,.28,vTuft.z))*(1.-smoothstep(-.05,.217,vTuft.x));
+    diffuseColor.rgb=(vec3(.024,.032,.061)+thread*fade*feather*.47)*shade;
+  `;
+}
+
+function firstNozomi(name) {
+  if (name === 'IvoryWeave') return nozomiCloth(name);
+  if (name === 'SandWeave')
+    return `
+    vec2 q=vec2(vTuft.x-vTuft.y,vTuft.x+vTuft.y)*13.;
+    float fade=1.-smoothstep(.11,.73,length(fwidth(q)));
+    float tile=cos(q.x*6.283)*cos(q.y*6.283);
+    float aisle=1.-smoothstep(.15,.54,abs(vTuft.y+.253));
+    diffuseColor.rgb=mix(vec3(.176,.122,.079),vec3(.428,.294,.117),aisle)*(1.+.185*tile*fade);
+  `;
+  if (name !== 'GoldWeave' && name !== 'CocoaWeave') return '';
+  return `
+    vec2 p=vec2(vTuft.y,vTuft.z-vTuft.x);
+    vec2 q=vec2(p.x+abs(fract(p.y*33.)-.5)*.009,p.y)*vec2(76.,33.);
+    float fade=1.-smoothstep(.129,.727,length(fwidth(q)));
+    float fill=.77*cos(q.x*6.28)+.28*cos(q.y*6.28);
+    float sheen=sin(8.3*p.y)*.043+cos(23.*p.y)*.031;
+    float shading=1.-.165*smoothstep(.119,.229,abs(p.x))-.293*(1.-smoothstep(.013,.18,vTuft.z))*(1.-smoothstep(-.059,.159,vTuft.x));
+    diffuseColor.rgb*=shading*(.93+.19*fill*fade+sheen);
+  `;
+}
+
+function moquette(name) {
+  if (name !== 'IndigoWeave' && name !== 'RiverWeave') return '';
+  return `
+    vec2 p=vec2(vTuft.y,vTuft.z-vTuft.x);
+    vec2 q=p*vec2(27.,58.);
+    float fade=1.-smoothstep(.124,.703,length(fwidth(q)));
+    float nap=.084*cos(q.x*6.283+sin(.463*q.y))+.052*sin(6.283*q.y);
+    float stripe=.058*cos(63.1*p.x)+.023*cos(9.3*p.y);
+    diffuseColor.rgb*=vec3(1.1,1.176,1.272)*(.902+stripe+fade*nap);
+  `;
+}
+
 const patterns = {
+  9600: moquette,
+  D51: moquette,
+  Paleo(name) {
+    if (name !== 'PlumWeave') return '';
+    return `
+      vec3 normalField=abs(cross(dFdx(vTuft),dFdy(vTuft)));
+      vec2 p=normalField.z>normalField.x?vTuft.xy:vTuft.yz;
+      vec2 q=p*vec2(23.,18.);
+      float fade=1.-smoothstep(.093,.547,length(fwidth(q)));
+      float ribs=.068*cos(q.x*8.44+sin(1.674*q.y));
+      vec2 mark=fract(q)-.5;
+      float diamond=1.-smoothstep(.054,.148,abs(abs(mark.x)+abs(mark.y)-.38));
+      float fleck=1.-smoothstep(.019,.082,length(mark));
+      diffuseColor.rgb*=.939+fade*(ribs+.122*diamond+.294*fleck);
+    `;
+  },
+  '400L'(name) {
+    if (!['CharcoalWeave', 'PlumWeave', 'RiverWeave'].includes(name)) return '';
+    return `
+      vec2 p=vec2(vTuft.y,vTuft.z-vTuft.x);
+      vec2 q=p*vec2(62.,21.);
+      float fade=1.-smoothstep(.181,.887,length(fwidth(q)));
+      float yarn=.107*cos(6.28*q.x)*cos(6.28*q.y);
+      float stripe=${name === 'CharcoalWeave' ? '.133*cos(2.33*q.y)+.052*cos(7.01*q.y+.519*sin(q.x))' : '.049*cos(1.96*q.y+1.289*sin(1.11*q.x))'};
+      float piping=smoothstep(.193,.23,abs(p.x))*.197;
+      diffuseColor.rgb*=(.949+yarn*fade+stripe-piping);
+    `;
+  },
+  200(name) {
+    if (name === 'IvoryWeave') return nozomiCloth(name);
+    if (name === 'SandWeave') return railStarCloth(name);
+    if (name !== 'CocoaWeave' && name !== 'IndigoWeave') return '';
+    return `
+      vec2 p=vec2(vTuft.y,vTuft.z-vTuft.x);
+      vec2 q=p*vec2(48.,14.);
+      float fade=1.-smoothstep(.11,.786,length(fwidth(q)));
+      float yarn=cos(6.28*q.x+sin(3.14*q.y)*1.876)*cos(12.56*q.y);
+      float pile=cos(8.329*q.y+14.94*p.x)*.088;
+      ${name === 'CocoaWeave' ? 'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.241,.377,.174),vSage);' : ''}
+      float dip=1.-smoothstep(.063,.172,vTuft.z);
+      float seam=1.-smoothstep(.008,.027,abs(abs(p.x)-.144));
+      diffuseColor.rgb*=(.948+.133*yarn*fade+pile*fade)*(1.-.163*seam-.37*dip*(1.-smoothstep(-.07,.171,vTuft.x)));
+    `;
+  },
+  E1: (name) => maxCloth(name, false),
+  E4: (name) => maxCloth(name, true),
+  Max16: (name) => maxCloth(name, true),
+  885: (name) => {
+    if (!['PlumWeave', 'CocoaWeave', 'CharcoalWeave'].includes(name)) return '';
+    return `
+      vec2 p=vec2(vTuft.y,vTuft.z+.236*vTuft.x);
+      float q=75.*p.x+26.*sin(6.23*p.y+5.37*p.x);
+      float seam=sin(q+1.31*cos(59.*p.y))*.49+.38*cos(146.*p.y+q);
+      float hide=fract(52.982*fract(dot(floor(p*426.),vec2(.06711,.00584))));
+      float closeUp=1.-smoothstep(.12,1.7,length(fwidth(p*105.)));
+      diffuseColor.rgb*=1.+(.091*seam+.114*(hide-.5))*closeUp;
+    `;
+  },
+  E353: (name) => {
+    if (name === 'SandWeave')
+      return `
+      vec2 p = vTuft.xy*88.;
+      float speck = fract(52.982 * fract(dot(floor(p),vec2(.06711,.00584))));
+      diffuseColor.rgb*=1.+(speck-.5)*.71*(1.-smoothstep(.288,1.3,length(fwidth(p))));
+    `;
+    if (!['IndigoWeave', 'CocoaWeave'].includes(name)) return '';
+    return `
+      vec2 p=vec2(vTuft.y,vTuft.z+.146*vTuft.x);
+      vec2 q=p*vec2(24.,71.);
+      float thread=sin(6.283*q.y+1.85*sin(2.86*q.x));
+      float yarn=cos(12.566*q.x)*cos(6.283*q.y);
+      float turn=1.-smoothstep(.18,.914,length(fwidth(q)));
+      float fold = .035*sin(13.69*p.x+.378)+.007*cos(38.*p.x);
+      float streak=sin(76.34*(p.y+fold))+.672*sin(341.*p.y-10.71*p.x);
+      float dots=smoothstep(.202,.37,length(fract(q*.58)-.5));
+      diffuseColor.rgb*=${name === 'CocoaWeave' ? '1.+turn*(.13*yarn+.36*(.67-dots))' : '1.+turn*(.081*thread-.132*yarn)+.098*streak'};
+    `;
+  },
+  300: firstNozomi,
+  RailStar: railStarCloth,
+  700: nozomiCloth,
+  C62: expressCloth,
+  Hito: kumaCloth,
+  C11: craneCloth,
   OM400: osakaWeave,
   G1000: brickSeats,
   G1140: retroVelvet,
@@ -195,6 +463,8 @@ export function weave(s, series) {
   const airport = series === 'E259';
   const cobalt = series === 'AE' && s.name === 'SandWeave';
   const laview = series === '001';
+  if (series === 'Hito' && ['PlumWeave', 'IndigoWeave', 'CocoaWeave'].includes(s.name))
+    cloth.roughness = 0.47;
   const pattern = patterns[series];
   const seatCheck = airport && s.name === 'CharcoalWeave';
   const floorCheck = airport && s.name === 'SandWeave';
@@ -242,6 +512,22 @@ export function weave(s, series) {
     shader.vertexShader =
       'varying vec3 vTuft;\n' +
       shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvTuft=position;');
+    if (series === '200' && s.name === 'CocoaWeave') {
+      shader.vertexShader =
+        'varying float vSage;\n' +
+        shader.vertexShader.replace(
+          '#include <begin_vertex>',
+          `
+        #include <begin_vertex>
+        vSage=0.;
+        #ifdef USE_INSTANCING
+          float place=instanceMatrix[3].y*sign(instanceMatrix[0].x);
+          vSage=(abs(place+.794)<.1 || place>1.19)?1.:0.;
+        #endif
+      `,
+        );
+      shader.fragmentShader = 'varying float vSage;\n' + shader.fragmentShader;
+    }
     if (lounge) {
       shader.vertexShader =
         'varying float vRepeat;\n' +
@@ -256,6 +542,16 @@ export function weave(s, series) {
       `,
         );
       shader.fragmentShader = 'varying float vRepeat;\n' + shader.fragmentShader;
+    }
+    if (series === '885') {
+      // Leather gets soft highlights in the folds without the woven dots.
+      shader.fragmentShader =
+        'varying vec3 vTuft;\n' +
+        shader.fragmentShader.replace(
+          '#include <color_fragment>',
+          '#include <color_fragment>\n{' + pattern(s.name) + '}',
+        );
+      return;
     }
     const paint = pattern
       ? '{' + pattern(s.name) + '}'
@@ -439,7 +735,17 @@ export function weave(s, series) {
 // At a distance only the top half of each chair is visible through
 // the window. Keep the seat's colours, shape and exact transform,
 // but draw an entire car's seats as a single instanced mesh.
+const maxFabrics = [
+  ['RiverWeave', 'Console', 'GoldWeave'],
+  ['CharcoalWeave', 'CharcoalWeave', 'IvoryWeave'],
+  ['IndigoWeave', 'CabMist', 'IvoryWeave'],
+  ['CocoaWeave', 'CabMist', 'IvoryWeave'],
+  ['PlumWeave', 'CabMist', 'IvoryWeave'],
+];
 const fabrics = {
+  E1: maxFabrics,
+  E4: maxFabrics,
+  Max16: maxFabrics,
   AE: [['IndigoWeave', 'Silver', 'RiverWeave']],
   '001': [['GoldWeave', 'GoldWeave', 'GoldWeave']],
   E261: [
@@ -449,6 +755,14 @@ const fabrics = {
   N100: [
     ['GoldWeave', 'Body', 'CocoaWeave'],
     ['CharcoalWeave', 'CherryWood', 'CocoaWeave'],
+  ],
+  885: [
+    ['PlumWeave', 'CharcoalWeave', 'PlumWeave'],
+    ['CocoaWeave', 'CharcoalWeave', 'CocoaWeave'],
+  ],
+  E353: [
+    ['CocoaWeave', 'CabSlate', 'PlumWeave'],
+    ['IndigoWeave', 'CharcoalWeave', 'IvoryWeave'],
   ],
   E259: [
     ['CocoaWeave', 'Console', 'PlumWeave'],
@@ -478,6 +792,11 @@ const fabrics = {
     ['VioletFabric', 'PersimmonWood', 'Plaster'],
     ['RedFabric', 'CamphorWood', 'Plaster'],
   ],
+  '400L': [
+    ['CharcoalWeave', 'Console', 'Tactile'],
+    ['PlumWeave', 'CabMist', 'Plaster'],
+    ['RiverWeave', 'CabMist', 'Plaster'],
+  ],
   E3: [
     ['CharcoalWeave', 'Console', 'Tactile'],
     ['PlumWeave', 'Iron', 'Plaster'],
@@ -485,6 +804,22 @@ const fabrics = {
   E5: [
     ['CocoaWeave', 'Plaster', 'Linen'],
     ['CharcoalWeave', 'Plaster', 'Linen'],
+  ],
+  RailStar: [
+    ['IndigoWeave', 'Plaster', 'IvoryWeave'],
+    ['IndigoWeave', 'Console', 'IvoryWeave'],
+  ],
+  200: [
+    ['IndigoWeave', 'CabMist', 'IvoryWeave'],
+    ['CocoaWeave', 'Console', 'IvoryWeave'],
+  ],
+  300: [
+    ['GoldWeave', 'Timber', 'IvoryWeave'],
+    ['CocoaWeave', 'Plaster', 'IvoryWeave'],
+  ],
+  700: [
+    ['CocoaWeave', 'Console', 'IvoryWeave'],
+    ['IndigoWeave', 'Console', 'IvoryWeave'],
   ],
   N700S: [
     ['CocoaWeave', 'Plaster', 'Linen'],
@@ -532,7 +867,14 @@ function distantChair(series, variant, finishes) {
   const head =
     series === 'Chuo'
       ? finishes.IvoryWeave
-      : green && series !== 'E8' && series !== 'E5' && series !== 'N700S'
+      : green &&
+          series !== 'E8' &&
+          series !== 'E5' &&
+          series !== 'N700S' &&
+          series !== '200' &&
+          series !== '300' &&
+          series !== '700' &&
+          series !== 'RailStar'
         ? finishes.CharcoalWeave
         : safflower
           ? 0xffdb25
@@ -558,7 +900,10 @@ function distantChair(series, variant, finishes) {
     -0.13,
   );
   if (green) s.box([0.246, 0, -0.28], [0.104, 0.463, 0.29], base);
-  return s.finish();
+  const geometry = s.finish();
+  if (series === 'E1' || series === 'E4' || series === 'Max16')
+    geometry.scale(1, variant === 1 ? 0.756 : green ? 1 : 0.842, 0.872);
+  return geometry;
 }
 
 // On the VSE the first four rows can face the aisle in pairs. The
@@ -624,6 +969,14 @@ export function chairRows(series, surfaces, build, dispose, light) {
   }
   return {
     fit(car, body, index) {
+      if (car.maxFloors || car.seatGroups) {
+        for (const floor of car.maxFloors ?? car.seatGroups) {
+          const { start, count } = floor;
+          const anchors = car.seats.subarray(start * 4, (start + count) * 4);
+          this.fit({ ...floor, seats: anchors, width: car.width }, body, index);
+        }
+        return;
+      }
       const parts = car.chair ?? car.swivel;
       if (!parts) return;
       if (!mat) {
@@ -637,6 +990,9 @@ export function chairRows(series, surfaces, build, dispose, light) {
         dispose(mat);
         finishes = Object.fromEntries(surfaces.map(({ name, rgb }) => [name, rgb]));
       }
+      // The fixed benches in private rooms were built into the body.
+      // Their real seats remain in the simulation for boarding.
+      if (car.fixedPlaces) car = { ...car, seats: car.seats.slice(4 * car.fixedPlaces) };
       const count = car.seats.length / 4;
       const near = new T.Group();
       const meshes = seats(parts, count, near);
@@ -789,7 +1145,15 @@ export function hokkaidoCarpet(s) {
 // per car keeps the bottom rails level even during an interrupted move.
 export function windowBlinds(cars, coaches, body, code, trash) {
   const north = code === 'H5';
-  const express = north || code === 'E5' || code === 'N700S' || code === 'Kamome';
+  const express =
+    north ||
+    code === 'E5' ||
+    code === 'N700S' ||
+    code === '200' ||
+    code === '300' ||
+    code === '700' ||
+    code === 'RailStar' ||
+    code === 'Kamome';
   const drop = express ? 0.561 : 0.75;
   const cloth = new T.MeshStandardMaterial({ color: 0xdfd7c6, roughness: 0.83 });
   cloth.name = 'Sun blind';
@@ -826,9 +1190,21 @@ export function windowBlinds(cars, coaches, body, code, trash) {
     `,
       );
   };
-  const old = code === 'E3';
+  const old = code === 'E3' || code === '400L';
   const panel = new T.BoxGeometry(
-    code === 'N700S' ? 0.73 : code === 'Kamome' ? 0.596 : express ? 0.653 : old ? 0.757 : 0.711,
+    code === '700' || code === 'RailStar'
+      ? 0.912
+      : code === '200' || code === '300'
+        ? 0.838
+        : code === 'N700S'
+          ? 0.73
+          : code === 'Kamome'
+            ? 0.596
+            : express
+              ? 0.653
+              : old
+                ? 0.757
+                : 0.711,
     0.009,
     drop,
   );
