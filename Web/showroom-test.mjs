@@ -57,6 +57,20 @@ export async function showroomTest(browser, url, engine) {
         .map((b) => b.getAttribute('aria-label')),
     );
     assert.deepEqual(missed, [], 'Viewer targets at ' + width + '×' + height);
+    const clipped = await p.locator('#rr-exhibit .rr-caption').evaluate((caption) => {
+      const title = caption.getBoundingClientRect();
+      const panel = caption.parentElement.getBoundingClientRect();
+      return [...caption.parentElement.querySelectorAll('.rr-tours button')].some((button) => {
+        const box = button.getBoundingClientRect();
+        if (!box.width || !box.height) return false;
+        return (
+          box.left < panel.left ||
+          box.right > panel.right ||
+          (box.left < title.right && box.top < title.bottom)
+        );
+      });
+    });
+    assert.ok(!clipped, 'Activity clipped or covering the train name at ' + width + '×' + height);
     const clear = await p.locator('.rr-stand').evaluate((dock) => {
       const label = dock.querySelector('.rr-find-car span').getBoundingClientRect();
       const roof = dock.querySelector('[data-model=roof]').getBoundingClientRect();
