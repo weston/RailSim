@@ -29,6 +29,7 @@ static void checkMesh(const Model& m){
 #include "NaritaTests.h"
 #include "AzusaTests.h"
 #include "SonicTests.h"
+#include "SteeringTests.h"
 #include "SkylinerTests.h"
 #include "EastITests.h"
 #include "LaviewTests.h"
@@ -336,6 +337,7 @@ static void checkRideAlignment(){
     path.prepare();
     checkArticulation(path,Series::VSE);
     checkArticulation(path,Series::LSE);
+    checkRunningGear(path);
     Corridor back=path;
     back.returning=true;
     back.prepare();

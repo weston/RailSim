@@ -344,18 +344,12 @@ void setoDamper(Model& m,double x,double half,int side){
 }
 }
 
-// Stationary components in the wheelset coordinate system. The journal
-// covers, speed pickups and dampers remain fixed as the axles turn.
-void truckFrame(Model& m,const Spec& s,Car role,double cx,double halfSpacing,int car){
+static bool driven(const Spec& s,Car role,double cx,int car){
     const auto id=s.series;
-    const bool vintage=id==Series::JNR103 || id==Series::KiHa40 || id==Series::DD51 || (s.steam() && !s.number35(car));
     const bool hauler=role==Car::Lead && s.locomotive();
-    const double hub=s.sonic()?.405:s.k47()?.455:s.yate70() && role==Car::Coach && s.localMotor(car)?.455:s.nanatsu()?(hauler?.455:.405):.43;
     const bool container=s.freight() && role!=Car::Lead && !(id==Series::M250 && role==Car::Tail);
-    const bool diesel=hauler && id==Series::DD51;
-    const bool idler=diesel && std::abs(cx+s.length()*.5)<.01;
-    if(s.eastI() && car==2)easti::measuringTruck(m,cx);
-    const bool powered=s.kihaPair()?cx>-s.length()*.5:
+    const bool idler=hauler && id==Series::DD51 && std::abs(cx+s.length()*.5)<.01;
+    return s.kihaPair()?cx>-s.length()*.5:
         s.jnrLocal()?role==Car::Coach && s.localMotor(car):
         s.mizukaze()?car==0 || car==4 || car==5 || car==9:
         s.shiki()?car<3 || car>=7:
@@ -369,6 +363,52 @@ void truckFrame(Model& m,const Spec& s,Car role,double cx,double halfSpacing,int
         s.kansai()?role==Car::Coach && kansai::plan(car).motor():
         s.seto()?seto::motor(car):!container && !s.steam() && !idler &&
         (!s.locomotive() || hauler || id==Series::M250);
+}
+
+Frame steerTruck(const Spec& s,int car,double x,double distance,Frame body,const Corridor* route,bool reverse){
+    const double sign=reverse?-1.:1.;
+    const auto rail=track(distance-sign*(s.carOffset(car)-x),route);
+    auto local=[&](V d){
+        auto dot=[&](V axis){return d.x*axis.x+d.y*axis.y+d.z*axis.z;};
+        return V{dot(body.forward),dot(body.left),dot(body.up)};
+    };
+    return {{x,0,0},local(rail.forward*sign),local(rail.left*sign),local(rail.up)};
+}
+
+RunningTruck passengerTruck(const Spec& s,int car,int pair){
+    const bool flipped=car==s.cars-1 || (s.maxPair() && car==7);
+    const double x=pair?s.truckInset(car,true)-s.length(car):-s.truckInset(car,false);
+    const double local=flipped?-s.length(car)-x:x;
+    // Most cars repeat a motor or trailer assembly. The inspection
+    // bogie, pickup shoes, guide rods and six-door trailers are distinct.
+    const int type=driven(s,roleOf(s,car),local,car)?1:0;
+    int shape=type;
+    if(s.eastI() && car==2)shape=2;
+    if(s.sixDoor(car))shape+=4;
+    if(s.ginzaSet())shape=2*int(car && car!=s.cars-1)+(local<-7.);
+    if(s.osaka400())shape=roleOf(s,car)==Car::Coach && car!=3?1:0;
+    return {shape,x,flipped};
+}
+
+Model truckTemplate(const Spec& s,int car,RunningTruck t){
+    Model m;
+    const double local=t.reversed?-s.length(car)-t.x:t.x;
+    truckFrame(m,s,roleOf(s,car),local,bogiePitch(s,car)*.5,car);
+    for(auto& [_,surface]:m.meshes)for(auto& v:surface.vertices)v.x-=float(local);
+    return m;
+}
+
+// Stationary components in the wheelset coordinate system. The journal
+// covers, speed pickups and dampers remain fixed as the axles turn.
+void truckFrame(Model& m,const Spec& s,Car role,double cx,double halfSpacing,int car){
+    const auto id=s.series;
+    const bool vintage=id==Series::JNR103 || id==Series::KiHa40 || id==Series::DD51 || (s.steam() && !s.number35(car));
+    const bool hauler=role==Car::Lead && s.locomotive();
+    const double hub=s.sonic()?.405:s.k47()?.455:s.yate70() && role==Car::Coach && s.localMotor(car)?.455:s.nanatsu()?(hauler?.455:.405):.43;
+    const bool container=s.freight() && role!=Car::Lead && !(id==Series::M250 && role==Car::Tail);
+    const bool diesel=hauler && id==Series::DD51;
+    if(s.eastI() && car==2)easti::measuringTruck(m,cx);
+    const bool powered=driven(s,role,cx,car);
     for(int end:{-1,1}){
         m.box(Iron,{cx+end*.36,0,.612},{.203,1.96,.299});
         m.box(Iron,{cx+end*(halfSpacing+.324),0,.714},{.108,1.983,.162});

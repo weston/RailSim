@@ -1469,11 +1469,11 @@ void suburbanEquipment(Model& m,const Spec& s){
         }
     }
 }
-void bogies(Model& m,const Spec& s,Model& trucks,Car role,int car){
+void bogies(Model& m,const Spec& s,Model* trucks,Car role,int car){
     // The tail frame is built as a second leading cab before reversal.
     const int local=role==Car::Coach?car:0;
-    for(double cx:{-s.truckInset(local,false),-s.length(local)+s.truckInset(local,true)})
-        truckFrame(trucks,s,role,cx,bogiePitch(s,local)*.5,car);
+    if(trucks)for(double cx:{-s.truckInset(local,false),-s.length(local)+s.truckInset(local,true)})
+        truckFrame(*trucks,s,role,cx,bogiePitch(s,local)*.5,car);
     if(s.metroSet() || s.jnrLocal() || s.kihaPair())return;
     if(s.fittedExpress() && !s.articulated())return;
     if(s.seto()){
@@ -2102,7 +2102,7 @@ Model buildCar(Spec spec,Car role,CarBuild options){
             const bool turn=role==Car::Tail && !trucks;
             (trucks?*trucks:m).mount(jacobs::chassis(jacobs::truck(spec,car,pair)),{{turn?-length-x:x,0.,0.}});
         }
-    }else bogies(m,spec,trucks?*trucks:m,role,carIndex);
+    }else bogies(m,spec,steerTrucks?nullptr:trucks?trucks:&m,role,carIndex);
     auto reverse=[&](Model& part){
         if(role!=Car::Tail)return;
         for(auto& lamp:part.lamps){
@@ -2116,6 +2116,10 @@ Model buildCar(Spec spec,Car role,CarBuild options){
         }
     };
     reverse(m);
+    // Detached conventional trucks were drawn with the leading
+    // overhang even on a reversed cab. Shared Jacobs frames already
+    // use the final car coordinates and must not be turned again.
+    if(trucks && !spec.articulated())reverse(*trucks);
     if(arm)reverse(*arm);
     if(folds && spec.lse())for(auto& leaf:*folds){
         saloonGlass(leaf,spec,0);

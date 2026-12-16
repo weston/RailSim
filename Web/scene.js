@@ -345,6 +345,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
     const steam = [];
     const group = new T.Group(),
       nodes = [],
+      bogies = [],
       coaches = [],
       glass = [],
       lamps = [],
@@ -510,10 +511,22 @@ export async function createScene(canvas, core, catalog, progress, initial) {
         const offset = lights.geometry.boundingSphere.center.x - (car.offset ?? carIndex * (length + 0.55));
         lamps.push({ lights, offset });
       }
-      const trucks = car.trucks ? batches.piece(car.trucks, carIndex, body) : null;
+      const trucks = car.bogies
+        ? new T.Group()
+        : car.trucks
+          ? batches.piece(car.trucks, carIndex, body)
+          : null;
       if (trucks) {
         coaches.at(-1).trucks = trucks;
         body.add(trucks);
+        // The wheels and bogies are siblings. Their matrices both
+        // include the track tangent and share the roll compensation.
+        if (car.bogies)
+          for (const template of car.bogies) {
+            const pivot = batches.piece(template, carIndex, trucks);
+            trucks.add(pivot);
+            bogies.push(pivot);
+          }
       }
       if (car.pantograph) {
         const mount = entry.code === '885' && trucks && !manufacturing ? trucks : body;
@@ -525,6 +538,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
         nodes.push(piece);
       }
     }
+    nodes.push(...bogies);
     const currentStop = () =>
       (coaches[0]?.entries || coaches[0]?.singleDoors || coaches[0]?.folding) && latest.shift?.trip
         ? scenicService

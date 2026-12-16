@@ -1072,7 +1072,7 @@ export async function rideSpeeds(page, engine) {
           cars[0].greenPitch !== 1.15 ||
           cars.some(
             (c, i) =>
-              !c.trucks?.length ||
+              c.bogies?.length !== 2 ||
               c.pitch !== 0.98 ||
               c.singleDoors?.length !== 1 ||
               c.singleDoors[0] !== (i ? -3.39 : -12.595) ||
@@ -1973,7 +1973,15 @@ export async function rideSpeeds(page, engine) {
       });
       const pieces = new Set(
         cars.flatMap((c) =>
-          [c.body, ...c.parts, c.pantograph, c.windows, c.swivel, ...(c.recliner ?? [])].filter(Boolean),
+          [
+            c.body,
+            ...c.parts,
+            ...(c.bogies ?? []),
+            c.pantograph,
+            c.windows,
+            c.swivel,
+            ...(c.recliner ?? []),
+          ].filter(Boolean),
         ),
       );
       const size = (parts, key) => parts.reduce((n, p) => n + p[key].length, 0);
@@ -2066,7 +2074,28 @@ export async function rideSpeeds(page, engine) {
           throw Error('Misplaced car ' + (n + 1) + ' on ' + m.code);
         offset += (car.parts.length + 1) * 16;
       }
-      if (offset !== frames.length || !frames.every(Number.isFinite)) throw Error('Missing poses ' + m.code);
+      const independent = !articulated && !m.freight && m.code !== 'Stars' && m.family !== 1;
+      const pivots = independent ? 32 * cars.length : 0;
+      if (offset + pivots !== frames.length || !frames.every(Number.isFinite))
+        throw Error('Missing poses ' + m.code);
+      if (independent) {
+        let carFrame = 3;
+        for (const [i, c] of cars.entries()) {
+          if (c.trucks || c.axles !== 4 || c.bogies?.length !== 2 || c.bogies.some((t) => !t.length))
+            throw Error('Missing pivot pair on ' + m.code + ' car ' + (i + 1));
+          for (let j = 0; j < 2; j++) {
+            const pivot = offset + 32 * i + 16 * j;
+            const center = carFrame + 16 + 32 * j;
+            const rear = i === cars.length - 1 || (m.code === 'Max16' && i === 7);
+            if (
+              Math.abs(frames[pivot + 12] - (frames[center + 12] + frames[center + 28]) / 2) > 0.0001 ||
+              Math.abs(frames[pivot + 5] - (rear ? -1 : 1)) > 0.001
+            )
+              throw Error('Bogie detached at ' + m.code + ' car ' + (i + 1));
+          }
+          carFrame += 16 * (1 + c.parts.length);
+        }
+      }
       // One board batch per train. Exercise both sides and the reversed
       // cab with deliberately different headings and a floating origin.
       if (lse) {
@@ -3058,7 +3087,7 @@ export async function rideSpeeds(page, engine) {
         if (handle && Math.abs(s.acceleration) > 0.15 && s.door === 0) {
           const poses = core.pose(0);
           const front = 3 + (cars[0].parts.length - 1) * 16;
-          const rear = poses.length - 32;
+          const rear = poses.length - pivots - 32;
           if (poses[front + 8] * s.acceleration >= 0 || poses[front + 8] !== -poses[rear + 8])
             throw Error('Controller moved the wrong way on ' + m.code);
         }

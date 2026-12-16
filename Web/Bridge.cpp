@@ -36,6 +36,7 @@
 #include "Mizukaze.h"
 #include "SevenStars.h"
 #include "Jacobs.h"
+#include "Bogie.h"
 #include "Tsubame.h"
 #include "Play.h"
 #include "Corridor.h"
@@ -427,6 +428,8 @@ struct Assembly {
     }
     std::array<Seating,3> seats;
     bool steer=false;
+    bool independent=false;
+    std::vector<Frame> pivots;
     std::map<int,Seating> cabins;
     Seating& places(const Spec& s,int car){
         const auto role=roleOf(s,car);
@@ -576,6 +579,10 @@ val formation(const Spec& s,Assembly& train,Stage stage){
     std::map<int,val> specials,maxSeats;
     std::map<jacobs::Stand,val> trucksByType;
     train.steer=s.articulated() && !factory;
+    // Only the outdoor routes need independently turning conventional
+    // bogies. The lift in the factory carries an entire underframe.
+    train.independent=stage==Stage::Outing && !s.locomotive() && !train.steer;
+    std::map<int,val> bogies;
     std::map<std::tuple<Part,double,WheelCentre>,val> wheelsets;
     for (int i=0;i<count;++i) {
         Car role=roleOf(s,i);
@@ -666,7 +673,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
                           (s.hayabusa() && !granClass(s,i));
         const bool chairs=!shop && !s.eastI() && !s.seto() && !s.commuter() && !hasDecks(s,role,i) && !granClass(s,i) && !fitted;
         // Only lift the skirt for the front bogie in the inspection view.
-        const bool splitTrucks=factory || s.sonic() || s.azusa() || (shop && !train.steer && !i && s.bogieInset()>3.2 && !s.steam());
+        const bool splitTrucks=!train.independent && (factory || s.sonic() || s.azusa() || (shop && !train.steer && !i && s.bogieInset()>3.2 && !s.steam()));
         Model trucks,arm,cover;
         // Intermediate cars share the entire saloon, bogies and doors.
         // A detachable roof assembly avoids rebuilding those buffers just
@@ -683,7 +690,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
                                     .cylinderCover=shop && (s.steam() || s.aichi()) && !i?&cover:nullptr,
                                     .folds=folding || s.lse()?&leaves:nullptr,.sash=shop && folding?&sash:nullptr,
                                     .separateInterior=shop && (s.maxSet() || s.heritage() || s.jnrLocal() || s.kansai() || s.gse() || s.spacia() || s.shiki() || s.mizukaze() || s.nanatsu()),
-                                    .steerTrucks=train.steer,.separateFreight=s.railCargo() || s.hauledGoods()});
+                                    .steerTrucks=train.steer || train.independent,.separateFreight=s.railCargo() || s.hauledGoods()});
         if(train.steer)for(int j=0;j<int(gear.size())/2;j++){
             const auto type=jacobs::truck(s,i,j);
             if(!trucksByType.contains(type))trucksByType.emplace(type,mesh(jacobs::chassis(type),true));
@@ -896,7 +903,16 @@ val formation(const Spec& s,Assembly& train,Stage stage){
                 item.set("rods",object({{"start",val(int(start-gear.begin()))},{"end",val(int(gear.size()))}}));
             }
         }
-        if(splitTrucks){
+        if(train.independent){
+            auto pair=val::array();
+            for(int j:{0,1}){
+                auto t=passengerTruck(s,i,j);
+                if(!bogies.contains(t.shape))bogies.emplace(t.shape,mesh(truckTemplate(s,i,t),true));
+                pair.set(j,bogies.at(t.shape));
+            }
+            item.set("axles",int(gear.size()));
+            item.set("bogies",pair);
+        }else if(splitTrucks){
             item.set("axles",int(gear.size()));
             item.set("trucks",mesh(trucks,true));
         }
@@ -1528,7 +1544,20 @@ void movingFrames(Assembly& train,const Spec& s,int i,const Motion& run,bool one
                   Frame parent={},const Corridor* line=nullptr,bool reverse=false){
     const auto role=roleOf(s,i);
     const auto& gear=train.runningGear(s,i);
-    if(train.steer){
+    if(train.independent){
+        for(int j:{0,1}){
+            const auto t=passengerTruck(s,i,j);
+            auto pivot=steerTruck(s,i,t.x,run.position,parent,line,reverse);
+            for(int k:{0,1})train.frame(jacobs::bearing(pivot,t.x,gear[2*j+k].pose(run.position)));
+            // Turn the fittings at the rear cab. Wheelsets already
+            // use their physical order relative to the leading end.
+            if(t.reversed){
+                pivot.forward=pivot.forward*-1.;
+                pivot.left=pivot.left*-1.;
+            }
+            train.pivots.push_back(pivot);
+        }
+    }else if(train.steer){
         // Carry one frame per truck and rotate the two axles in that
         // frame. The shared truck belongs to the previous car only.
         std::array<Frame,2> pivots;
@@ -1686,6 +1715,7 @@ val pose(int slot) {
     auto& train=assemblies[slot];
     auto& out=train.data;
     out.clear();
+    train.pivots.clear();
     out.push_back(!play.office && play.active==slot-1?play.game.interiorCar():-1);
     out.push_back(run.position);
     out.push_back(run.speed);
@@ -1697,6 +1727,8 @@ val pose(int slot) {
         train.frame(f);
         movingFrames(train,s,i,run,play.game.line!=nullptr,false,f,play.game.line,back);
     }
+    // Keep the existing car, wheel, door and cab matrix offsets stable.
+    for(const auto& pivot:train.pivots)train.frame(pivot);
     return val(typed_memory_view(out.size(),out.data()));
 }
 

@@ -1,11 +1,8 @@
 #include "Jacobs.h"
+#include "Bogie.h"
 
 namespace rail::jacobs {
 namespace {
-V local(Frame body,V d){
-    auto dot=[&](V axis){return d.x*axis.x+d.y*axis.y+d.z*axis.z;};
-    return {dot(body.forward),dot(body.left),dot(body.up)};
-}
 V rotate(Frame body,V d){
     return body.forward*d.x+body.left*d.y+body.up*d.z;
 }
@@ -69,10 +66,7 @@ Model sumitomo(Stand type){
 }
 }
 Frame suspension(const Spec& s,int car,int pair,double distance,Frame parent,const Corridor* route,bool reverse){
-    const double x=pivot(s,car,pair);
-    const double sign=reverse?-1:1;
-    auto rail=track(distance-sign*(s.carOffset(car)-x),route);
-    return {{x,0,0},local(parent,rail.forward*sign),local(parent,rail.left*sign),local(parent,rail.up)};
+    return steerTruck(s,car,pivot(s,car,pair),distance,parent,route,reverse);
 }
 Frame bearing(Frame f,double x,Frame wheel){
     return {f.point(wheel.origin-V{x,0,0}),rotate(f,wheel.forward),rotate(f,wheel.left),rotate(f,wheel.up)};
