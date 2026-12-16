@@ -379,6 +379,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
             'E5',
             'H5',
             'N700S',
+            '300',
             '700',
             'RailStar',
             'Chuo',

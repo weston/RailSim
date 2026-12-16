@@ -468,7 +468,7 @@ export async function rideSpeeds(page, engine) {
       const mini = miniSet(m);
       const kodama = m.code === '500';
       const w9 = m.code === '500W';
-      const supreme = ['N700S', '700', 'RailStar'].includes(m.code);
+      const supreme = ['N700S', '700', '300', 'RailStar'].includes(m.code);
       const kamome = m.code === 'Kamome';
       if (
         tsubame ||
@@ -1434,7 +1434,7 @@ export async function rideSpeeds(page, engine) {
       } else if (supreme) {
         if (
           m.rideCapacity !== 1323 ||
-          design.nose !== (m.code === '700' ? 920 : 768) ||
+          design.nose !== (m.code === '700' ? 920 : m.code === '300' ? 666 : 768) ||
           cars.map((c) => c.seats.length / 4).join(',') !==
             '65,100,85,100,90,100,75,68,64,68,63,100,90,100,80,75' ||
           cars.some(
@@ -1444,10 +1444,10 @@ export async function rideSpeeds(page, engine) {
               c.comfort ||
               c.style !== (i >= 7 && i <= 9 ? 0 : 1) ||
               c.singleDoors.length !== 2 ||
-              c.span !== (i === 0 || i === 15 ? 27.075 : 24.45) ||
+              c.span !== (i === 0 || i === 15 ? (m.code === '300' ? 25.775 : 27.075) : 24.45) ||
               c.offset === undefined,
           ) ||
-          Math.abs(cars[15].offset + cars[15].span - 404.7) > 0.0001 ||
+          Math.abs(cars[15].offset + cars[15].span - (m.code === '300' ? 402.1 : 404.7)) > 0.0001 ||
           new Set(cars.map((c) => c.chair)).size !== 2 ||
           new Set(middle.map((c) => c.windows)).size !== 8
         )
@@ -1593,6 +1593,7 @@ export async function rideSpeeds(page, engine) {
         E956: '3,7',
         E926: '2,4,6',
         923: '2,6',
+        300: '6,9,12',
         700: '5,12',
         RailStar: '2,7',
         800: '2,5',
@@ -1625,6 +1626,17 @@ export async function rideSpeeds(page, engine) {
       }[m.code];
       if (expectedArms !== undefined && arms.join(',') !== expectedArms)
         throw Error('Wrong cars fitted with pantographs on ' + m.code);
+      if (m.code === '300') {
+        const touch = (c) =>
+          c.pantograph.some((p) => p.vertices.some((v, i) => i % 8 === 2 && Math.abs(v - 5.288) < 0.0001));
+        if (
+          touch(cars[5]) ||
+          !touch(cars[8]) ||
+          !touch(cars[11]) ||
+          cars.some((c, i) => !!c.insignia !== [4, 7, 10].includes(i))
+        )
+          throw Error('J21 arms and fairings');
+      }
       if (['E5', 'H5'].includes(m.code)) {
         if (new Set(middle.map((car) => car.body)).size !== 1 || cars[2].parts !== cars[6].parts)
           throw Error('Changing the collector should keep the shared Hayabusa coach');
@@ -2096,7 +2108,7 @@ export async function rideSpeeds(page, engine) {
         throw Error('Diesel outside DD51 preview');
       if (display.cars.some((c, i) => !!c.phone !== (expected.code === '700' && i === 14)))
         throw Error('700 public phone should be in car 15 only');
-      if (['N700S', '700', 'RailStar'].includes(expected.code)) {
+      if (['N700S', '700', '300', 'RailStar'].includes(expected.code)) {
         const tilt = core.comfort(1);
         if (
           tilt.length !== 64 ||
@@ -2158,6 +2170,30 @@ export async function rideSpeeds(page, engine) {
           previous = pose[78];
         }
         if (previous < 5.136 || core.roofPose(NaN) !== null) throw Error('PS22E did not rise');
+      } else if (expected.code === '300') {
+        const c = display.cars;
+        if (
+          !c[6].kiosk?.length ||
+          c[5].links?.length !== 5 ||
+          c[11].links !== c[5].links ||
+          c[8].links ||
+          c[5].raised ||
+          !c[11].raised
+        )
+          throw Error('Nozomi kiosk or end collectors missing');
+        for (let i = 0; i <= 20; i++) {
+          const f = core.roofPose(i / 20);
+          if (
+            f.length !== 160 ||
+            f[78] < 4.5179 ||
+            f[158] < 4.5179 ||
+            f[78] > 5.1721 ||
+            f[158] > 5.1721 ||
+            (i === 0 && f[158] < 5.1719) ||
+            (i === 20 && f[78] < 5.1719)
+          )
+            throw Error('J21 roof arms off the wire');
+        }
       } else if (core.roofPose(0) !== null) throw Error('Unexpected roof control on ' + expected.code);
       if (
         core.modelAcceleration(-1) !== -1.28 ||

@@ -173,6 +173,7 @@ struct Spec {
     // change the empty weight and load without adding traction motors.
     double tareTonnes()const{
         // Running mass of the engine and its coaches, before boarding.
+        if(j21())return 637.;
         if(railStar())return 349.;
         if(umekoji())return 83.33+2.*30.;
         if(swallow())return 145.17+34.5+5.*33.2+5.*35.1+39.2+44.3;
@@ -188,6 +189,7 @@ struct Spec {
         return railCargo()?4*38.5+12*21.:type().tonnes*cars+8.;
     }
     double installedKW()const{
+        if(j21())return 40*300.;
         if(c37())return 48*275.;
         // KiHa 142 carries two engines. KiHa 143 adds a third at the tail.
         if(umekoji())return 810.;
@@ -294,10 +296,11 @@ struct Spec {
     // U001 has a crew hatch behind the cab. Passengers board by the gangway.
     bool tsubame()const{return series==Series::Bullet800 && cars==6;}
     bool railStar()const{return series==Series::RailStar && cars==8;}
+    bool j21()const{return series==Series::Bullet300 && cars==16;}
     bool c37()const{return series==Series::Bullet700 && cars==16;}
     bool supreme()const{return series==Series::N700S && cars==16;}
     // C37 and J1 carry the same 16-car seat count and door order.
-    bool tokaidoSeats()const{return supreme() || c37();}
+    bool tokaidoSeats()const{return supreme() || c37() || j21();}
     bool comfortSeries()const{return tokaidoSeats() || railStar();}
     bool kamome()const{return series==Series::Kamome && cars==6;}
     bool hayabusa()const{return bodySeries()==Series::E5 && cars==10;}
@@ -424,7 +427,7 @@ struct Spec {
         if(series==Series::MaxE4)return 4.37;
         return 3.81+cabRise();
     }
-    double halfWidth()const{return c37()?1.69:aichi()?1.459:kintaro()?1.404:momotaro()?1.4435:railCargo()?1.4:kihaPair()?1.45:ginzaSet()?1.275:t101() || yate25() || osaka400()?1.4:yate70()?1.4025:nanatsu()?1.468:mizukaze()?1.45:laview()?1.4:skyliner()?1.38:narita()?1.473:seto()?1.4675:type().halfWidth;}
+    double halfWidth()const{return c37() || j21()?1.69:aichi()?1.459:kintaro()?1.404:momotaro()?1.4435:railCargo()?1.4:kihaPair()?1.45:ginzaSet()?1.275:t101() || yate25() || osaka400()?1.4:yate70()?1.4025:nanatsu()?1.468:mizukaze()?1.45:laview()?1.4:skyliner()?1.38:narita()?1.473:seto()?1.4675:type().halfWidth;}
     // A body stops at the gangway. The LSE uses a 400 mm joint.
     double gap()const{return heritage()?.5:hauledGoods() || railCargo()?.8:osaka400()?.7:lse()?.4:hinotori() || narita() || skyliner() || laview() || spacia() || saphir() || shiki() || mizukaze() || nanatsu() || jnrLocal() || ginzaSet() || kihaPair()?.5:.55;}
     double length(int car=0)const{
@@ -465,6 +468,7 @@ struct Spec {
         if(kansai())return car==0 || car==5?21.475:19.95;
         if(seto())return car==0 || car==6?21.395:20.75;
         if(osakaLoop() && (car==0 || car==cars-1))return 19.57;
+        if(j21())return car==0 || car==cars-1?25.775:24.45;
         if(comfortSeries() || kamome())return car==0 || car==cars-1?27.075:24.45;
         if(hayabusa())return car==0 || car==cars-1?26.225:24.45;
         if(set500())return car==0 || car==cars-1?26.65:24.45;

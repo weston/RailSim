@@ -209,7 +209,7 @@ inline RowPlan rowPlan(const Spec& s,int car){
                 pitch,false,false,false,car>=3};
     }
     if(s.tokaidoSeats()){
-        // C37 and J1 before the later S Work and wheelchair-space refits.
+        // J21, C37 and J1 before the later S Work and wheelchair-space refits.
         // The last two rows of car 11 omit 12C and 13C.
         constexpr int seats16[]={13,20,17,20,18,20,15,17,16,17,13,20,18,20,16,15};
         const double front=nose+2.23;

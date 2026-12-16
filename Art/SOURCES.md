@@ -289,6 +289,12 @@ JR Kyushu's [Y1 formation drawing](https://www.aluminum.or.jp/railway_vehicle/me
 
 Reference photos of [the nose and sides](https://commons.wikimedia.org/wiki/Category:Shinkansen_N700S-8000) and [passenger cars](https://commons.wikimedia.org/wiki/Category:Train_interiors_of_Shinkansen_N700S-8000) informed the colour breaks and fittings. The game draws its own wing motifs, lettering, fabric patterns and train geometry. No photographs or scanned artwork ship with this set.
 
+## 300 Series Nozomi
+
+The [J21 car register](https://raillab.jp/series/1713/carsets/list), [323-20 photographs](https://kanorail.com/TEC/300kei.htm), [vehicle dimensions and equipment](https://www.agui.net/tasya/jnr/jnrS300.html) and [seat totals](https://www.tetsudo.com/column/1715/) inform the 16-car model. Its 637 t empty mass follows the [2005 transport study](https://rtpl.ce.osaka-sandai.ac.jp/research/05/05JSCE-SNKCARGO.pdf#page=1). The game uses 40 motors at 300 kW.
+
+The [J16–29 diagram](https://www.tomytec.co.jp/tomix/products/img/20210909-7.pdf#page=1) and [early collector arrangement](https://type82.k-hsu.net/railway/tecnic/reference/tec300.htm) show the three cross-frame units and split fairings. Original seat shapes, textiles, tray tables, lights and the onboard shop were drawn with reference to [interior photographs](https://sonicrailgarden.sakura.ne.jp/seat_300.html). The ice cream selection, packaging and spoon animation are original play features. No reference artwork or packaging is included.
+
 ## 700 Hikari Rail Star
 
 [JR West’s rolling stock data](https://www.westjr.co.jp/company/info/issue/data/pdf/data2024_15.pdf#page=4) specifies an eight-car 700 Series E set with a mass of 349 tonnes, 571 seats and a top speed of 285 km/h. The [E1 register](https://raillab.jp/carset/12053) gives the individual numbers, from 723-7001 to 724-7501. The [operator's seat map](https://www.jr-odekake.net/railroad/train/700_8/) covers cars 1, 7 and 8 and the four-seat private compartments at the cab end of 8. I reconstructed the remaining rows from the [highest seat numbers by car](https://news.expnews.net/?mode=m&no=493) and the two seating widths.

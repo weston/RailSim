@@ -313,7 +313,30 @@ function railStarCloth(name) {
   `;
 }
 
+function firstNozomi(name) {
+  if (name === 'IvoryWeave') return nozomiCloth(name);
+  if (name === 'SandWeave')
+    return `
+    vec2 q=vec2(vTuft.x-vTuft.y,vTuft.x+vTuft.y)*13.;
+    float fade=1.-smoothstep(.11,.73,length(fwidth(q)));
+    float tile=cos(q.x*6.283)*cos(q.y*6.283);
+    float aisle=1.-smoothstep(.15,.54,abs(vTuft.y+.253));
+    diffuseColor.rgb=mix(vec3(.176,.122,.079),vec3(.428,.294,.117),aisle)*(1.+.185*tile*fade);
+  `;
+  if (name !== 'GoldWeave' && name !== 'CocoaWeave') return '';
+  return `
+    vec2 p=vec2(vTuft.y,vTuft.z-vTuft.x);
+    vec2 q=vec2(p.x+abs(fract(p.y*33.)-.5)*.009,p.y)*vec2(76.,33.);
+    float fade=1.-smoothstep(.129,.727,length(fwidth(q)));
+    float fill=.77*cos(q.x*6.28)+.28*cos(q.y*6.28);
+    float sheen=sin(8.3*p.y)*.043+cos(23.*p.y)*.031;
+    float shading=1.-.165*smoothstep(.119,.229,abs(p.x))-.293*(1.-smoothstep(.013,.18,vTuft.z))*(1.-smoothstep(-.059,.159,vTuft.x));
+    diffuseColor.rgb*=shading*(.93+.19*fill*fade+sheen);
+  `;
+}
+
 const patterns = {
+  300: firstNozomi,
   RailStar: railStarCloth,
   700: nozomiCloth,
   C62: expressCloth,
@@ -646,6 +669,10 @@ const fabrics = {
     ['IndigoWeave', 'Plaster', 'IvoryWeave'],
     ['IndigoWeave', 'Console', 'IvoryWeave'],
   ],
+  300: [
+    ['GoldWeave', 'Timber', 'IvoryWeave'],
+    ['CocoaWeave', 'Plaster', 'IvoryWeave'],
+  ],
   700: [
     ['CocoaWeave', 'Console', 'IvoryWeave'],
     ['IndigoWeave', 'Console', 'IvoryWeave'],
@@ -700,6 +727,7 @@ function distantChair(series, variant, finishes) {
           series !== 'E8' &&
           series !== 'E5' &&
           series !== 'N700S' &&
+          series !== '300' &&
           series !== '700' &&
           series !== 'RailStar'
         ? finishes.CharcoalWeave
@@ -962,7 +990,13 @@ export function hokkaidoCarpet(s) {
 export function windowBlinds(cars, coaches, body, code, trash) {
   const north = code === 'H5';
   const express =
-    north || code === 'E5' || code === 'N700S' || code === '700' || code === 'RailStar' || code === 'Kamome';
+    north ||
+    code === 'E5' ||
+    code === 'N700S' ||
+    code === '300' ||
+    code === '700' ||
+    code === 'RailStar' ||
+    code === 'Kamome';
   const drop = express ? 0.561 : 0.75;
   const cloth = new T.MeshStandardMaterial({ color: 0xdfd7c6, roughness: 0.83 });
   cloth.name = 'Sun blind';
@@ -1003,15 +1037,17 @@ export function windowBlinds(cars, coaches, body, code, trash) {
   const panel = new T.BoxGeometry(
     code === '700' || code === 'RailStar'
       ? 0.912
-      : code === 'N700S'
-        ? 0.73
-        : code === 'Kamome'
-          ? 0.596
-          : express
-            ? 0.653
-            : old
-              ? 0.757
-              : 0.711,
+      : code === '300'
+        ? 0.838
+        : code === 'N700S'
+          ? 0.73
+          : code === 'Kamome'
+            ? 0.596
+            : express
+              ? 0.653
+              : old
+                ? 0.757
+                : 0.711,
     0.009,
     drop,
   );

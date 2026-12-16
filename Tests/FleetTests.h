@@ -10,6 +10,7 @@
 #include "Hayabusa.h"
 #include "Supreme.h"
 #include "PS208.h"
+#include "J21Roof.h"
 #include "Morioka.h"
 #include "Tsubame.h"
 #include "Company.h"
@@ -1323,8 +1324,28 @@ static void checkSupreme(Series series){
     if(series==Series::Bullet700){
         assert(s.c37() && !s.supreme() && s.noseCm==920 && s.halfWidth()==1.69);
         checkMesh(booth700());
+    }else if(series==Series::Bullet300){
+        assert(s.j21() && s.noseCm==666 && s.halfWidth()==1.69);
+        assert(s.installedKW()==12000. && s.tareTonnes()==637.);
+        checkMesh(kiosk300());
+        checkMesh(j21roof::lip(s));
+        checkMesh(j21roof::well(s));
+        auto pieces=j21roof::links();
+        for(const auto& mesh:pieces)checkMesh(mesh);
+        double last=4.18;
+        for(int k=0;k<=60;k++){
+            auto f=j21roof::pose(s,k/60.);
+            const V head=f.back().point({});
+            for(int j:{0,2}){
+                assert((f[j].point({1.857,0,0})-f[j+1].point({})).norm()<1e-8);
+                assert((f[j+1].point({1.449,0,0})-head).norm()<1e-8);
+            }
+            assert(head.z>last && head.z<=5.17201 && std::abs(head.x+j21roof::position)<1e-8);
+            last=head.z;
+        }
+        assert(last>5.17199);
     }else assert(s.supreme() && s.noseCm==768);
-    assert(std::abs(s.trainLength()-404.7)<1.e-8 && estimate(s).capacity==1323);
+    assert(std::abs(s.trainLength()-(s.j21()?402.1:404.7))<1.e-8 && estimate(s).capacity==1323);
     int windows=0,first=0;
     for(int i=0;i<s.cars;i++){
         const auto role=roleOf(s,i);
@@ -1351,9 +1372,9 @@ static void checkSupreme(Series series){
     }
     assert(first==200 && windows==550);
     for(bool green:{true,false}){
-        const auto chair=s.c37()?seat700(green):comfortSeat(green);
+        const auto chair=s.j21()?seat300(green):s.c37()?seat700(green):comfortSeat(green);
         for(auto& piece:chair)checkMesh(piece);
-        checkMesh(fixedComfortSeat(green,s.c37()));
+        checkMesh(s.j21()?fixed300Seat(green):fixedComfortSeat(green,s.c37()));
         double last=0.;
         for(int i=0;i<=12;i++){
             auto f=comfortFrames(green,i/12.);
@@ -1808,6 +1829,7 @@ static void checkRoofGear(){
     checkKagayaki();
     checkSupreme(Series::N700S);
     checkSupreme(Series::Bullet700);
+    checkSupreme(Series::Bullet300);
     checkRailStar();
     checkHayabusa(Series::E5);
     checkHayabusa(Series::H5);
@@ -1866,6 +1888,8 @@ static void checkRoofGear(){
                 }
                 if(s.eastI() && car==1){
                     assert(active && !strips && highest>4.54 && highest<4.55);
+                }else if(s.j21() && car==5){
+                    assert(active && !strips && highest>4.63 && highest<4.64);
                 }else if(s.hayabusa() && car==2){
                     assert(active && !strips && highest>4.8 && highest<4.92);
                 }else if(active)assert(strips==((s.kansai() || s.spacia() || s.vse() || (s.shima() && car==1))?48:24) && highest>5.2879);
@@ -1874,6 +1898,7 @@ static void checkRoofGear(){
             assert(live.empty()!=overhead);
             if((s.series==Series::N700S || s.series==Series::Bullet700) && count==16)
                 assert(live==std::set<int>({5,12}));
+            if(s.j21())assert(live==std::set<int>({6,9,12}));
             if(s.series==Series::Doctor && count==7)assert(live==std::set<int>({2,6}));
             if(s.t101())assert(live==std::set<int>({2,5,8}));
             if(s.yate70() || s.yate25())assert(live==std::set<int>({3,6,9}));

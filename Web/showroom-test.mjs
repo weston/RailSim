@@ -380,6 +380,17 @@ export async function showroomTest(browser, url, engine) {
             if (o.name === 'Kyoto rain curtains' && o.visible) {
               window.frameCheck.curtains = { width: o.instanceMatrix.array[0], panels: o.count };
             }
+            if (o.name.startsWith('Spoonful ') && o.visible && o.scale.x > 0.995)
+              window.frameCheck.scoop = o.name;
+            if (o.name.startsWith('Ice cream ') && o.parent.parent.visible) {
+              const p = new Vector3().applyMatrix4(o.matrixWorld).project(camera);
+              const r = renderer.domElement.getBoundingClientRect();
+              (window.frameCheck.flavors ??= []).push({
+                x: r.left + (1 + p.x) * r.width * 0.5,
+                y: r.top + (1 - p.y) * r.height * 0.5,
+                angle: -o.parent.rotation.x,
+              });
+            }
             if (o.name === 'Ekiben lid' && o.parent.parent.visible) {
               const p = new Vector3(0, -0.107, 0.017).applyMatrix4(o.matrixWorld).project(camera);
               const r = renderer.domElement.getBoundingClientRect();
@@ -1171,6 +1182,43 @@ export async function showroomTest(browser, url, engine) {
     await action('rear');
     await action('tour');
     assert.match(await p.locator('.rr-caption span').textContent(), /Premium.*8/);
+    await action('close');
+    await closed();
+    await p.setViewportSize({ width: 390, height: 844 });
+    await tap('look:300');
+    await ready();
+    await fits(320, 568);
+    await action('roof');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 6 of 16');
+    await p.waitForFunction(() => window.frameCheck.pans[0] < 4.53 && window.frameCheck.pans[1] > 5.17);
+    await action('lift');
+    await p.waitForFunction(() => window.frameCheck.pans[0] > 5.17 && window.frameCheck.pans[1] < 4.53);
+    await action('partner');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Car 12 of 16');
+    await action('front');
+    await action('box');
+    for (const [i, name] of [
+      [1, 'Matcha'],
+      [2, 'Strawberry'],
+      [0, 'Vanilla'],
+    ]) {
+      await fits(...(i === 2 ? [568, 320] : [390, 844]));
+      await p.waitForFunction(
+        () =>
+          window.frameCheck.flavors?.length === 3 && window.frameCheck.flavors.every((f) => f.angle === 0),
+      );
+      const cup = (await sample()).flavors[i];
+      await p.touchscreen.tap(cup.x, cup.y);
+      await p.waitForFunction(
+        (i) => window.frameCheck.flavors?.[i].angle > 2.05 && window.frameCheck.scoop === 'Spoonful ' + i,
+        i,
+      );
+      assert.equal(await slider.getAttribute('aria-valuetext'), name + ' · Car 7');
+      await action('box');
+    }
+    await action('tour');
+    await action('recline');
+    assert.match(await p.locator('.rr-caption span').textContent(), /Green Car.*8/);
     await action('close');
     await closed();
     await p.setViewportSize({ width: 390, height: 844 });

@@ -212,7 +212,7 @@ function atlas(code, destination, cars, origin, rowLabels) {
       (mini && !i) ||
       ((yamabiko || hayabusa) && i === 8) ||
       (kagayaki && i === 10) ||
-      (['500W', 'N700S', '700'].includes(code) && i >= 7 && i <= 9) ||
+      (['500W', 'N700S', '700', '300'].includes(code) && i >= 7 && i <= 9) ||
       (grand && [6, 8, 9].includes(i)) ||
       ((shonan || code === 'Chuo') && [3, 4].includes(i))
     )
@@ -326,6 +326,24 @@ function atlas(code, destination, cars, origin, rowLabels) {
       '726-7001',
       '725-7701',
       '724-7501',
+    ],
+    300: [
+      '323-20',
+      '325-39',
+      '329-20',
+      '326-20',
+      '325-520',
+      '328-39',
+      '326-420',
+      '315-20',
+      '319-20',
+      '316-20',
+      '325-720',
+      '328-40',
+      '326-520',
+      '325-40',
+      '329-520',
+      '322-20',
     ],
     700: [
       '723-36',
@@ -547,7 +565,7 @@ export function carriageSigns(parent, coaches, code, destination, disposables, o
     inspect &&
     (kamome ||
       (code === 'RailStar' && coaches.length === 8) ||
-      (['N700S', '700'].includes(code) && coaches.length === 16));
+      (['N700S', '700', '300'].includes(code) && coaches.length === 16));
   const { map, tile, monitors, shonan, rowTile, expressScreen } = atlas(
     code,
     destination,
@@ -670,6 +688,7 @@ export function carriageSigns(parent, coaches, code, destination, disposables, o
       (kamome ||
         code === 'N700S' ||
         code === '700' ||
+        code === '300' ||
         code === 'RailStar' ||
         (['E5', 'H5'].includes(code) && coaches.length === 10 && !rear))
     ) {

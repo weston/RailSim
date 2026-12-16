@@ -1,4 +1,5 @@
 #include "Roof.h"
+#include "J21Roof.h"
 #include "Kokuden.h"
 #include "SevenStars.h"
 #include "Seto.h"
@@ -47,6 +48,7 @@ bool collectorOn(const Spec& s,int i){
     if((s.bodySeries()==Series::E5 || s.series==Series::E956) && s.cars==10)return i==2 || i==6;
     if(yamabiko(s))return i==3 || i==5;
     if(s.mini())return i==1 || i==(s.series==Series::E3?3:5);
+    if(s.j21())return i==5 || i==8 || i==11;
     if(s.kodama() || s.railStar())return i==1 || i==6;
     if(s.nozomi500())return i==4 || i==12;
     if(kagayakiSet(s))return i==2 || i==6;
@@ -677,6 +679,13 @@ void roofEquipment(Model& m,const Spec& s,Car role,double h,bool collector,Model
         // Keep the rear diamond clear of the distributed coolers, even
         // with a longer driving cab or a two-car test formation.
         for(double x=length-6.389;x>edge+1.46;x-=3.463)airUnit(m,-x,h,2.71);
+    }
+    if(s.j21()){
+        // The quiet cowling straddles the gap. Its forward lip must
+        // follow the preceding car independently around a bend.
+        if(car==4 || car==7 || car==10)m.mount(j21roof::lip(s),{});
+        if(active)j21roof::install(separate?*separate:m,s,car);
+        return;
     }
     if(!active)return;
     auto& arm=separate?*separate:m;

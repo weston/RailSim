@@ -15,6 +15,7 @@
 #include "Hayabusa.h"
 #include "Supreme.h"
 #include "PS208.h"
+#include "J21Roof.h"
 #include "Morioka.h"
 #include "Seto.h"
 #include "Kansai.h"
@@ -561,7 +562,7 @@ val comfort(double fraction){
 val formation(const Spec& s,Assembly& train,Stage stage){
     const bool shop=stage==Stage::Shop,oneWay=stage!=Stage::Shuttle,factory=stage==Stage::Factory || stage==Stage::Delivery;
     const int count=visibleCars(s,stage);
-    const bool operate=shop && s.hayabusa();
+    const bool operate=shop && (s.hayabusa() || s.j21());
     auto cars=val::array();
     const auto step=s.mini()?mesh(platformStep(),true):val::undefined();
     const auto swivel=chuo(s) && count>3?mesh(rapidSeat(),true):val::undefined();
@@ -618,7 +619,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
                 auto copy=val::global("Object").call<val>("assign",val::object(),coach);
                 copy.set("offset",s.carOffset(i));
                 cars.set(i,copy);
-            }else if(collector && !operate && ((citySet(s) && standbyArm(s,i)) || (s.hayabusa() && i==2))){
+            }else if(collector && !operate && ((citySet(s) && standbyArm(s,i)) || (s.hayabusa() && i==2) || (s.j21() && i==5))){
                 // This coach has a different arm position from the other
                 // powered cars. Keep its windows, axles and doors shared.
                 auto extra=val::global("Object").call<val>("assign",val::object(),plain);
@@ -947,15 +948,17 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         // Flights past the full train need just two fixed seats.
         auto parts=[&](bool green){
             if(s.hayabusa())return object({{"chair",mesh(hayabusaSeat(green),true)}});
+            if(!shop && s.j21())return object({{"chair",mesh(fixed300Seat(green),true)}});
             if(!shop && s.railStar())return object({{"chair",mesh(fixedRailStarChair(green),true)}});
             if(!shop)return object({{"chair",mesh(fixedComfortSeat(green,s.c37()),true)}});
-            auto chair=s.railStar()?railStarChair(green):s.c37()?seat700(green):comfortSeat(green);
+            auto chair=s.j21()?seat300(green):s.railStar()?railStarChair(green):s.c37()?seat700(green):comfortSeat(green);
             auto motion=val::array();
             motion.set(0,mesh(chair[1],true));
             motion.set(1,mesh(chair[2],true));
             return object({{"chair",mesh(chair[0],true)},{"comfort",motion}});
         };
         const auto first=parts(true),ordinary=parts(false);
+        const auto cowling=s.j21()?mesh(j21roof::lip(s),true):val::undefined();
         for(int i=0;i<count;++i){
             auto car=cars[i];
             const auto layout=rowPlan(s,i);
@@ -964,6 +967,10 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             car.set("rows",layout.rows);
             car.set("pitch",layout.pitch);
             car.set("start",layout.start);
+            if(s.j21()){
+                if(i==4 || i==7 || i==10)car.set("insignia",cowling);
+                if(shop && i==6)car.set("kiosk",mesh(kiosk300(),true));
+            }
             if(s.c37() && shop && i==14)car.set("phone",mesh(booth700(),true));
             if(!layout.suite){
                 const bool wide=layout.green || layout.paired;
@@ -1274,7 +1281,22 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             cars.set(i,car);
         }
     }
-    if(operate){
+    if(operate && s.j21()){
+        const auto base=mesh(j21roof::well(s),true);
+        auto links=val::array();
+        int part=0;
+        for(const auto& link:j21roof::links())links.set(part++,mesh(link,true));
+        for(int i:{5,8,11}){
+            auto car=cars[i];
+            car.set("collectorD",j21roof::position);
+            if(i==8)car.set("pantograph",mesh(coachArm(s,i),true));
+            else{
+                car.set("pantograph",base);
+                car.set("links",links);
+                car.set("raised",i==11);
+            }
+        }
+    }else if(operate){
         // In the shop both collectors have moving joints. Only upload
         // one set of links and one fairing for the pair.
         const auto base=mesh(ps208Base(s),true);
@@ -1483,13 +1505,15 @@ val dieselPose(double angle){
 }
 
 val roofPose(double fraction){
-    if(!exhibit || !(exhibit->design.hayabusa() || exhibit->design.kintaro()) || !std::isfinite(fraction))return val::null();
+    if(!exhibit || !(exhibit->design.hayabusa() || exhibit->design.kintaro() || exhibit->design.j21()) || !std::isfinite(fraction))return val::null();
     Assembly train;
     for(int i:{2,6}){
         // The active shoe leaves the wire first. Both arms move
         // together in the middle so the selected one responds promptly.
         const double lift=((i==2?fraction:1.-fraction)-.093)/.907;
-        if(exhibit->design.kintaro()){
+        if(exhibit->design.j21()){
+            for(auto f:j21roof::pose(exhibit->design,lift))train.frame(f);
+        }else if(exhibit->design.kintaro()){
             for(auto f:kintaro::pose(i==6,lift))train.frame(f);
         }else for(auto f:ps208Pose(exhibit->design,i,lift))train.frame(f);
     }

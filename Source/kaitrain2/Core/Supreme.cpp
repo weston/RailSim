@@ -302,6 +302,7 @@ void supremeSaloon(Model& m,const Spec& s,const RowPlan& p,int car,Seating* seat
     const double direction=reverse?-1.:1.;
     saloonEnd(m,front,1.,p,direction);
     if(s.c37())interior700(m,p,car);
+    if(s.j21())trim300(m,p,car);
     if(s.railStar()){
         railStarVents(m,p,car);
         if(reverse)privateRooms(m,p,seats);
@@ -310,7 +311,7 @@ void supremeSaloon(Model& m,const Spec& s,const RowPlan& p,int car,Seating* seat
 
     const bool kamome=s.kamome(),wide=p.green || p.paired;
     const auto seat=draw?(kamome?kamomeSeat(car):s.railStar()?fixedRailStarChair(p.paired):
-                          fixedComfortSeat(p.green,s.c37())):Model{};
+                          s.j21()?fixed300Seat(p.green):fixedComfortSeat(p.green,s.c37())):Model{};
     constexpr double standard[]={-1.28,-.777,-.274,.767,1.27};
     constexpr double reserved[]={-1.233,-.601,.601,1.233};
     for(int i=0;i<p.rows;i++){

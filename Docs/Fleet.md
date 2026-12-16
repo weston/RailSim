@@ -528,6 +528,22 @@ Go back **Outside**, slide along the train and tap **Door** to fold the nearest 
 
 The [2017 seating plan](https://www.jreast.co.jp/takasaki/special_train/pdf/2017spring.pdf#page=2) inspired the six passenger cars. The two end cars have space for a guard and 80 travellers each. Each of the four middle cars has 88 seats. The [mountain headboard and coaches](../Art/SOURCES.md#sl-gunma) are original models. On Japan rides the end of the train has a blue gangway door and two red lights. Midori keeps the shorter four-vehicle version with a driving trailer.
 
+### Stop for ice cream
+
+In **Train shop → 300 Series Nozomi → 3D**, tap **Ice cream**. Pick a cup on the counter in car 7. Tap the blue one for vanilla, green for matcha or red for strawberry. Watch the lid lift and the spoon scoop a bite. **Next flavor** takes you back to the tray.
+
+| Car 7 · Mini shop | Matcha |
+| --- | --- |
+| ![Three cups on the counter below the lockers](Captures/Fleet/300-shop.jpg) | ![A wooden spoon lifts green tea ice cream](Captures/Fleet/300-matcha.jpg) |
+
+Try **Front → Roof → Raise arm**. Switch to **Car 12** to see the second collector fold away. The third one in car 9 stays up. This is the early [J21 arrangement](../Art/SOURCES.md#300-series-nozomi), with a wind shield that spans the gap between two cars.
+
+| Green Car · 2 + 2 | Crossed arms · Car 6 |
+| --- | --- |
+| ![Rows of brown seats with white covers](Captures/Fleet/300-green.jpg) | ![Paired carbon strips above the cowling](Captures/Fleet/300-roof.jpg) |
+
+All 16 cars fit in 402.1 metres. The 300 has the same 1,323 seats as our 700 and N700S. Look for the narrower windows and the older, square-backed chairs in **Inside** and **Green Car**.
+
 ### Open a station lunchbox
 
 In **Train shop → 700 Hikari Rail Star → 3D**, choose **Room**. Tap the wooden box or choose **Open box**. Each of the four rooms has a different *ekiben*, a packed meal from a station. Try **Next room** or drag the slider to the last room. Switch on the moon to see Miyajima at dusk.
@@ -908,7 +924,7 @@ The six tabs now hold 65 trains, including the existing KiHa 40 in City & local.
 | 17 | [E8 Tsubasa](../Art/Fleet/E8.jpg) | G7, 9 m nose, six high tail lights and [safflower seats](#inside-the-mini-shinkansen) | [Yamagata Tsubasa](../Art/SOURCES.md#yamagata-tsubasa) |
 | 18 | [E3 Tsubasa](../Art/Fleet/E3.jpg) | L63, 6 m nose, white wings outlined in safflower red and gold and [working blinds](#inside-the-mini-shinkansen) | [Yamagata Tsubasa](../Art/SOURCES.md#yamagata-tsubasa) |
 | 19 | [E2 Yamabiko](../Art/Fleet/E2.jpg) | J70, four lamps above the cab and a pink belt | [E2 photo](https://commons.wikimedia.org/wiki/File:Series-E2-1000-J70.jpg) |
-| 48 | [300 Series Nozomi](../Art/Fleet/300.jpg) | Long white wedge, twin navy stripes, horizontal lamp band and paired wipers |
+| 48 | [300 Series Nozomi](../Art/Fleet/300.jpg) | J21 · Three crossed-arm collectors, 1,323 seats and [ice cream](#stop-for-ice-cream) in car 7 |
 | 49 | [E1 Max](../Art/Fleet/E1.jpg) | Original silver and turquoise finish, raised blue-grey cab and two levels in every car |
 | 50 | [E956 ALFA-X](../Art/Fleet/E956.jpg) | Different noses at each end, silver sides and a turquoise flash under the windscreen |
 | 51 | [500 Series Nozomi](../Art/Fleet/500W.jpg) | W9 · 16 cars, wing-shaped collectors, three Green Cars and [folding tables](#two-generations-of-the-500-series) | [W9 references](../Art/SOURCES.md#500-series-nozomi) |
