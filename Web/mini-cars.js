@@ -238,7 +238,53 @@ function expressCloth(name) {
   `;
 }
 
+// On C sets a row of short chevrons works across each moquette roll.
+// Use seat space so the colours travel with the moving cushion.
+function nozomiCloth(name) {
+  if (name === 'IvoryWeave')
+    return `
+    float gather=cos(vTuft.y*104.+vTuft.z*11.)+.4*sin(vTuft.y*62.);
+    diffuseColor.rgb=vec3(.862,.838,.813)*(.956+.044*gather);
+  `;
+  if (name === 'SandWeave')
+    return `
+    vec2 q=vTuft.xy*10.;
+    vec2 edge=abs(fract(q)-.5);
+    float block=1.-smoothstep(.267,.334+fwidth(q.x)*.5,max(edge.x,edge.y));
+    float light=1.-smoothstep(.153,.724,abs(vTuft.y-.25));
+    diffuseColor.rgb=vec3(.36,.196,.103)*(1.-block*.263)*(.247+.753*light);
+  `;
+  const pattern =
+    name === 'CocoaWeave'
+      ? `
+    vec2 q=cloth*vec2(25.,49.);
+    float fade=1.-smoothstep(.102,.71,length(fwidth(q)));
+    float silk=sin(q.y*6.283)+cos(q.x*6.283)*.51+sin(q.y*3.142)*.42;
+    diffuseColor.rgb=vec3(.127,.071,.034)*(1.+.293*silk*fade);
+    diffuseColor.rgb+=vec3(.027,.011,.006)*cos(q.x*2.0944);
+  `
+      : `
+    vec2 q=cloth*vec2(7.61,8.4);
+    float fade=1.-smoothstep(.122,.782,length(fwidth(q)));
+    float v=q.y+.727*abs(fract(q.x)-.5);
+    vec2 tile=vec2(floor(2.*q.x),floor(2.*v));
+    float dye=fract(dot(tile,vec2(.716,.583)));
+    vec3 wool=mix(vec3(.044,.091,.192),vec3(.094,.172,.307),dye);
+    wool=mix(wool,vec3(.167,.102,.171),smoothstep(.723,.929,dye));
+    float silk=1.-smoothstep(.011,.043+fwidth(v),abs(fract(v)-.5));
+    diffuseColor.rgb=mix(vec3(.09,.133,.226),wool+vec3(.054,.052,.048)*silk,fade);
+  `;
+  return `
+    vec2 cloth=vec2(vTuft.y,vTuft.z-vTuft.x);
+    ${pattern}
+    float low=1.-smoothstep(.006,.264,vTuft.z);
+    float seam=smoothstep(.173,.242,abs(vTuft.y));
+    diffuseColor.rgb*=.938-.4*low*(1.-smoothstep(-.037,.206,vTuft.x))-.166*seam;
+  `;
+}
+
 const patterns = {
+  700: nozomiCloth,
   C62: expressCloth,
   Hito: kumaCloth,
   C11: craneCloth,
@@ -565,6 +611,10 @@ const fabrics = {
     ['CocoaWeave', 'Plaster', 'Linen'],
     ['CharcoalWeave', 'Plaster', 'Linen'],
   ],
+  700: [
+    ['CocoaWeave', 'Console', 'IvoryWeave'],
+    ['IndigoWeave', 'Console', 'IvoryWeave'],
+  ],
   N700S: [
     ['CocoaWeave', 'Plaster', 'Linen'],
     ['IndigoWeave', 'Plaster', 'Linen'],
@@ -611,7 +661,7 @@ function distantChair(series, variant, finishes) {
   const head =
     series === 'Chuo'
       ? finishes.IvoryWeave
-      : green && series !== 'E8' && series !== 'E5' && series !== 'N700S'
+      : green && series !== 'E8' && series !== 'E5' && series !== 'N700S' && series !== '700'
         ? finishes.CharcoalWeave
         : safflower
           ? 0xffdb25
@@ -868,7 +918,7 @@ export function hokkaidoCarpet(s) {
 // per car keeps the bottom rails level even during an interrupted move.
 export function windowBlinds(cars, coaches, body, code, trash) {
   const north = code === 'H5';
-  const express = north || code === 'E5' || code === 'N700S' || code === 'Kamome';
+  const express = north || code === 'E5' || code === 'N700S' || code === '700' || code === 'Kamome';
   const drop = express ? 0.561 : 0.75;
   const cloth = new T.MeshStandardMaterial({ color: 0xdfd7c6, roughness: 0.83 });
   cloth.name = 'Sun blind';
@@ -907,7 +957,17 @@ export function windowBlinds(cars, coaches, body, code, trash) {
   };
   const old = code === 'E3';
   const panel = new T.BoxGeometry(
-    code === 'N700S' ? 0.73 : code === 'Kamome' ? 0.596 : express ? 0.653 : old ? 0.757 : 0.711,
+    code === '700'
+      ? 0.912
+      : code === 'N700S'
+        ? 0.73
+        : code === 'Kamome'
+          ? 0.596
+          : express
+            ? 0.653
+            : old
+              ? 0.757
+              : 0.711,
     0.009,
     drop,
   );

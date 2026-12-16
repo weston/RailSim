@@ -1285,10 +1285,14 @@ static void checkKamome(){
         }
     }
 }
-static void checkSupreme(){
-    const auto s=ridePreset(Series::N700S);
+static void checkSupreme(Series series){
+    const auto s=ridePreset(series);
     constexpr int places[]={65,100,85,100,90,100,75,68,64,68,63,100,90,100,80,75};
-    assert(s.supreme() && !preset(s.series).supreme() && s.noseCm==768);
+    assert(s.tokaidoSeats() && !preset(series).tokaidoSeats());
+    if(series==Series::Bullet700){
+        assert(s.c37() && !s.supreme() && s.noseCm==920 && s.halfWidth()==1.69);
+        checkMesh(booth700());
+    }else assert(s.supreme() && s.noseCm==768);
     assert(std::abs(s.trainLength()-404.7)<1.e-8 && estimate(s).capacity==1323);
     int windows=0,first=0;
     for(int i=0;i<s.cars;i++){
@@ -1316,9 +1320,9 @@ static void checkSupreme(){
     }
     assert(first==200 && windows==550);
     for(bool green:{true,false}){
-        const auto chair=comfortSeat(green);
+        const auto chair=s.c37()?seat700(green):comfortSeat(green);
         for(auto& piece:chair)checkMesh(piece);
-        checkMesh(fixedComfortSeat(green));
+        checkMesh(fixedComfortSeat(green,s.c37()));
         double last=0.;
         for(int i=0;i<=12;i++){
             auto f=comfortFrames(green,i/12.);
@@ -1771,7 +1775,8 @@ static void checkRoofGear(){
     checkSeries500(Series::Nozomi500);
     checkTsubame();
     checkKagayaki();
-    checkSupreme();
+    checkSupreme(Series::N700S);
+    checkSupreme(Series::Bullet700);
     checkHayabusa(Series::E5);
     checkHayabusa(Series::H5);
     checkKamome();

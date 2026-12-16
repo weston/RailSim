@@ -538,14 +538,14 @@ void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,Openi
             // the odd last row and the Green Car in J70.
             for(int i=0;i<layout->rows;){
                 const bool early=firstHikari(spec);
-                int rows=kagayakiSet(spec) || spec.hayabusa() || spec.bodySeries()==Series::N700S || spec.set500() ||
+                int rows=kagayakiSet(spec) || spec.hayabusa() || spec.bodySeries()==Series::N700S || spec.c37() || spec.set500() ||
                          layout->mini || layout->swivel || (layout->green && !early)?1:std::min(2,layout->rows-i);
                 double pitch=rows*layout->pitch;
                 double width=pitch-(rows==2?.376:layout->green?.48:.391);
                 const bool v9=grandHikariSet(spec);
-                if(spec.supreme() || spec.kamome()){
+                if(spec.tokaidoSeats() || spec.kamome()){
                     const double mid=-front-pitch*.5;
-                    const double w=layout->green?.64:.5;
+                    const double w=spec.c37()?std::min(pitch-.223,layout->green?.846:.779):layout->green?.64:.5;
                     window(m,mid,y,w,2.64,.516,pitch,Paint,.57,.498);
                     window(m,mid,y-.059*sign,w,2.64,.516,pitch,Plaster,.57,.498,true,true);
                     m.box(Plaster,{mid,y-.059*sign,3.265},{pitch,.009,.111});
@@ -1039,7 +1039,7 @@ void saloonWall(Model* shell,const Spec& s,int car,int k,Seating* seats,bool dra
         if(k>0)saloon500(m,s,layout,car,seats,drawSeats);
         return;
     }
-    if(s.supreme() || s.kamome()){
+    if(s.tokaidoSeats() || s.kamome()){
         if(k>0)supremeSaloon(m,s,layout,car,seats,drawSeats);
         return;
     }
@@ -1301,9 +1301,9 @@ void cabHatch(Model& m,const Spec& s,int k){
         m.triangle(Seal,{x,y+k*.01,2.677},corner(j,0,.01),corner(j+1,0,.01));
     }
     m.box(Seal,{x+.247,y+.007*k,2.074},{.079,.017,.147});
-    if(s.series==Series::E7 || s.bodySeries()==Series::E5 || s.bodySeries()==Series::N700S)
+    if(s.series==Series::E7 || s.bodySeries()==Series::E5 || s.bodySeries()==Series::N700S || s.c37())
         numberPlate(m,{x,y+k*.019,2.473},{0,double(k),0},{-double(k),0,0},
-                    s.series==Series::E7?"F1":s.series==Series::N700S?"J1":
+                    s.c37()?"C37":s.series==Series::E7?"F1":s.series==Series::N700S?"J1":
                     s.series==Series::Kamome?"Y1":s.series==Series::H5?"H1":"U38",
                     .063,Linen,Seal,false);
     m.box(Silver,{x+.256,y+.018*k,2.074},{.034,.021,.119});

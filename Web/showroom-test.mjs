@@ -380,6 +380,16 @@ export async function showroomTest(browser, url, engine) {
             if (o.name === 'Kyoto rain curtains' && o.visible) {
               window.frameCheck.curtains = { width: o.instanceMatrix.array[0], panels: o.count };
             }
+            if (o.name.startsWith('Phone key ') && o.parent.visible) {
+              const p = new Vector3(0, -0.016, 0).applyMatrix4(o.matrixWorld).project(camera);
+              const r = renderer.domElement.getBoundingClientRect();
+              (window.frameCheck.dial ??= []).push({
+                x: r.left + 0.5 * (1 + p.x) * r.width,
+                y: r.top + 0.5 * (1 - p.y) * r.height,
+                lit: o.material.emissive.r > 0.01,
+                height: o.position.y,
+              });
+            }
             if (o.name.startsWith('Deck bench ')) {
               const side = Math.sign(o.position.y);
               const p = new Vector3(-16.811, side * -0.246, 0.012)
@@ -1150,6 +1160,41 @@ export async function showroomTest(browser, url, engine) {
     await action('rear');
     await action('tour');
     assert.match(await p.locator('.rr-caption span').textContent(), /Premium.*8/);
+    await action('close');
+    await closed();
+    await p.setViewportSize({ width: 390, height: 844 });
+    await tap('look:700');
+    await ready();
+    await fits(320, 568);
+    await action('phone');
+    await p.waitForFunction(() => window.frameCheck.dial?.length === 12);
+    assert.equal(await slider.getAttribute('aria-valuetext'), '1 · Tokyo');
+    for (const [w, h] of [
+      [390, 844],
+      [568, 320],
+    ]) {
+      await fits(w, h);
+      for (const i of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 0]) {
+        const { x, y } = (await sample()).dial[i];
+        await p.touchscreen.tap(x, y);
+        await p.waitForFunction((i) => window.frameCheck.dial[i].lit, i);
+        assert.equal((await sample()).dial.filter((k) => k.lit).length, 1);
+        assert.equal((await slider.getAttribute('aria-valuetext')).charAt(0), '123456789*0#'[i]);
+      }
+    }
+    await action('phone');
+    assert.equal(await slider.getAttribute('aria-valuetext'), '2 · Shinagawa');
+    await slider.fill('1000');
+    assert.equal(await slider.getAttribute('aria-valuetext'), '# · Shin-Osaka');
+    await action('phone');
+    await p.keyboard.press('0');
+    assert.equal(await slider.getAttribute('aria-valuetext'), '0 · Kyoto');
+    await p.waitForFunction(() => window.frameCheck.dial?.every((k) => k.height === 0.996));
+    await action('tour');
+    await action('recline');
+    assert.match(await p.locator('.rr-caption span').textContent(), /Green Car.*8/);
+    await action('recline');
+    await action('blinds');
     await action('close');
     await closed();
     await p.setViewportSize({ width: 390, height: 844 });

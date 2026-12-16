@@ -528,6 +528,20 @@ Go back **Outside**, slide along the train and tap **Door** to fold the nearest 
 
 The [2017 seating plan](https://www.jreast.co.jp/takasaki/special_train/pdf/2017spring.pdf#page=2) inspired the six passenger cars. The two end cars have space for a guard and 80 travellers each. Each of the four middle cars has 88 seats. The [mountain headboard and coaches](../Art/SOURCES.md#sl-gunma) are original models. On Japan rides the end of the train has a blue gangway door and two red lights. Midori keeps the shorter four-vehicle version with a driving trailer.
 
+### Ring the stations
+
+Open **700 Series → 3D → Phone**. Pick up the green telephone in car 15. Tap a number and watch the little display light up with a station name. Try **0** for Kyoto and **#** for Shin-Osaka. **Next stop** plays the next chime. The keys work on a keyboard too.
+
+![The public telephone and card machine in the 700 Series](Captures/Fleet/700-phone.jpg)
+
+The [original C37](../Art/SOURCES.md#700-series-nozomi) carried public telephones. In kaitrain2 the keys play twelve original tunes, all offline. The stations are a musical tour of the Tokaido line. They don't change your current ride.
+
+| **Inside · 3 + 2** | **Green Car · 2 + 2** |
+|---|---|
+| ![Blue chevrons on the seats in car 1](Captures/Fleet/700-nozomi.jpg) | ![Brown checked seats and reading lights in car 8](Captures/Fleet/700-green.jpg) |
+
+Compare the windows with the N700S. Each train has 1,323 seats, but the 700 gives you a wider view. Tap **Blinds** or **Recline** in either class.
+
 ### Ride the Nozomi in two classes
 
 In **Train shop → N700S → 3D**, tap **Inside**. Drag the slider down the aisle. Look for your row number above the window, then try **Recline** and **Blinds**.
@@ -879,7 +893,7 @@ The six tabs now hold 64 trains, including the existing KiHa 40 in City & local.
 | ---: | --- | --- |
 | 13 | [100 Series](../Art/Fleet/100.jpg) | V9, swept cab posts, horizontal lamps, four double-deckers and a [dining car](#a-restaurant-on-the-grand-hikari) | [V9 at Tokyo](https://commons.wikimedia.org/wiki/File:100_V9_Grand_Hikari_Tokyo_199701.jpg) |
 | 14 | [200 Series](../Art/Fleet/200.jpg) | [Early green finish](https://kanorail.com/TEC/200kei.htm), V-shaped screen, cheek vents and a winged snowplough |
-| 15 | [700 Series](../Art/Fleet/700.jpg) | Broad bill, paired light pods, C37 on the glass and twin blue lines |
+| 15 | [700 Series](../Art/Fleet/700.jpg) | Nozomi C37 · twin blue lines, wide windows and a [musical phone](#ring-the-stations) in car 15 |
 | 16 | [800 Series Tsubame](../Art/Fleet/800.jpg) | U001, sloping white hood, two low tail lights and [swivelling seat pairs](#turning-the-seats-on-the-800) | [Kyushu 800](../Art/SOURCES.md#kyushu-800-series) |
 | 17 | [E8 Tsubasa](../Art/Fleet/E8.jpg) | G7, 9 m nose, six high tail lights and [safflower seats](#inside-the-mini-shinkansen) | [Yamagata Tsubasa](../Art/SOURCES.md#yamagata-tsubasa) |
 | 18 | [E3 Tsubasa](../Art/Fleet/E3.jpg) | L63, 6 m nose, white wings outlined in safflower red and gold and [working blinds](#inside-the-mini-shinkansen) | [Yamagata Tsubasa](../Art/SOURCES.md#yamagata-tsubasa) |

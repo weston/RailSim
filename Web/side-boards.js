@@ -22,7 +22,7 @@ const services = {
   300: ['のぞみ', 'NOZOMI', '#efcf38'],
   500: ['こだま', 'KODAMA', '#2876e6'],
   '500W': ['のぞみ', 'NOZOMI', '#eed547'],
-  700: ['ひかり', 'HIKARI', '#e12c45'],
+  700: ['のぞみ', 'NOZOMI', '#efd545'],
   800: ['つばめ', 'TSUBAME', '#b93f54'],
   923: ['検測', 'INSPECTION', '#ffdc32'],
   E4: ['Ｍａｘ', 'MAX', '#db467f'],
@@ -182,7 +182,7 @@ function atlas(code, destination, cars, origin, rowLabels) {
   g.fillRect(10, 10, 1004, 144);
   g.fillStyle = accent;
   g.fillRect(16, 15, 382, 134);
-  g.fillStyle = ['923', 'N700S', '300'].includes(code) ? '#10151f' : '#fff';
+  g.fillStyle = ['923', 'N700S', '700', '300'].includes(code) ? '#10151f' : '#fff';
   g.textAlign = 'center';
   g.textBaseline = 'middle';
   function line(str, x, y, size, w) {
@@ -211,7 +211,7 @@ function atlas(code, destination, cars, origin, rowLabels) {
       (mini && !i) ||
       ((yamabiko || hayabusa) && i === 8) ||
       (kagayaki && i === 10) ||
-      ((code === '500W' || code === 'N700S') && i >= 7 && i <= 9) ||
+      (['500W', 'N700S', '700'].includes(code) && i >= 7 && i <= 9) ||
       (grand && [6, 8, 9].includes(i)) ||
       ((shonan || code === 'Chuo') && [3, 4].includes(i))
     )
@@ -316,6 +316,24 @@ function atlas(code, destination, cars, origin, rowLabels) {
       'クハネ285-1',
     ],
     Kamome: ['721-8001', '727-8001', '725-8001', '725-8101', '727-8101', '722-8101'],
+    700: [
+      '723-36',
+      '727-36',
+      '726-536',
+      '725-36',
+      '725-336',
+      '726-36',
+      '727-436',
+      '718-36',
+      '719-36',
+      '717-36',
+      '726-736',
+      '725-636',
+      '725-536',
+      '726-236',
+      '727-536',
+      '724-36',
+    ],
     N700S: [
       '743-1',
       '747-1',
@@ -514,7 +532,7 @@ export function carriageSigns(parent, coaches, code, destination, disposables, o
   const kokuden = yate25 || (coaches.length === 10 && ['103', '201'].includes(code));
   const kamome = code === 'Kamome' && coaches.length === 6;
   const sleeper = code === '285' && coaches.length === 7;
-  const labels = inspect && (kamome || (code === 'N700S' && coaches.length === 16));
+  const labels = inspect && (kamome || (['N700S', '700'].includes(code) && coaches.length === 16));
   const { map, tile, monitors, shonan, rowTile, expressScreen } = atlas(
     code,
     destination,
@@ -630,11 +648,14 @@ export function carriageSigns(parent, coaches, code, destination, disposables, o
         }
       }
     }
-    // On U38, H1 and J1 mount the current destination at either end
+    // On U38, H1, Y1, C37 and J1 mount the current destination at either end
     // of the saloon. The sign and the number share the exterior atlas.
     if (
       coach.rows &&
-      (kamome || code === 'N700S' || (['E5', 'H5'].includes(code) && coaches.length === 10 && !rear))
+      (kamome ||
+        code === 'N700S' ||
+        code === '700' ||
+        (['E5', 'H5'].includes(code) && coaches.length === 10 && !rear))
     ) {
       const { rows, pitch, start: front, style } = coach;
       for (const d of [-1, 1]) {

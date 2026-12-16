@@ -194,8 +194,8 @@ std::array<Frame,3> comfortFrames(bool green,double fraction){
     return {Frame{},pivot(-.093,.044),pivot(-.093,green?.274:.205)};
 }
 
-Model fixedComfortSeat(bool green){
-    auto parts=comfortSeat(green);
+Model fixedComfortSeat(bool green,bool c37){
+    auto parts=c37?seat700(green):comfortSeat(green);
     Model chair;
     for(const auto& p:parts)chair.mount(p,{});
     return chair;
@@ -301,10 +301,11 @@ void supremeSaloon(Model& m,const Spec& s,const RowPlan& p,int car,Seating* seat
     const bool reverse=car==s.cars-1;
     const double direction=reverse?-1.:1.;
     saloonEnd(m,front,1.,p,direction);
+    if(s.c37())interior700(m,p,car);
     saloonEnd(m,back,-1.,p,direction);
 
     const bool kamome=s.kamome(),wide=p.green || p.paired;
-    const auto seat=draw?(kamome?kamomeSeat(car):fixedComfortSeat(p.green)):Model{};
+    const auto seat=draw?(kamome?kamomeSeat(car):fixedComfortSeat(p.green,s.c37())):Model{};
     constexpr double standard[]={-1.28,-.777,-.274,.767,1.27};
     constexpr double reserved[]={-1.233,-.601,.601,1.233};
     for(int i=0;i<p.rows;i++){

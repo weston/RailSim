@@ -289,6 +289,12 @@ JR Kyushu's [Y1 formation drawing](https://www.aluminum.or.jp/railway_vehicle/me
 
 Reference photos of [the nose and sides](https://commons.wikimedia.org/wiki/Category:Shinkansen_N700S-8000) and [passenger cars](https://commons.wikimedia.org/wiki/Category:Train_interiors_of_Shinkansen_N700S-8000) informed the colour breaks and fittings. The game draws its own wing motifs, lettering, fabric patterns and train geometry. No photographs or scanned artwork ship with this set.
 
+## 700 Series Nozomi
+
+The [vehicle specification table](https://fileserver-az.core.ac.uk/download/pdf/39191573.pdf#page=5) gives 12 powered cars, 48 motors at 275 kW, a width of 3.38 m and 1,123 ordinary plus 200 Green Car seats. The 285 km/h limit represents San'yo service. The game uses a 404.7 m coupled set including its inter-car gaps. The [C37 allocation history](https://4gousya.net/page/tec/3302.php?f=C37) and [car records](https://raillab.jp/yard/ooi-tokyokoban/carsets/list?act=0) identify the car numbers from 723-36 to 724-36. The row arrangement is a reconstruction shared with the original N700S, with wider windows and new upholstery.
+
+The [ordinary cars and telephone](https://nukezo.sakura.ne.jp/2025/12/04/700_1/) and [Green Cars](https://nukezo.sakura.ne.jp/2025/12/04/700/) informed the seat contours, head covers, blue chevrons, brown checks, vents and armrest controls. The inspection stand recreates one telephone in car 15 with enlarged buttons. Its station selector and synthesized chimes are original play features. No reference photograph, logo or recorded sound is included.
+
 ## N700S Nozomi
 
 [Nippon Sharyo’s N700S specifications](https://www.n-sharyo.co.jp/business/tetsudo/pages/jrcn700s.htm) give the 3.36 m width. The reshape follows the nose, glass, paint and crew hatch of J1 in [a front view](https://commons.wikimedia.org/wiki/File:JRC_N700S_series_J1.jpg), [a side view at Shinagawa](https://commons.wikimedia.org/wiki/File:N700S_J1_leaving_Shinagawa_(20230801164859).jpg) and [the Uraken gallery](https://www.uraken.net/rail/alltrain/uratetsu-n700s.html). The flared shoulders and lamp housings draw on [JR Central’s design announcement](https://jr-central.co.jp/news/release/_pdf/000034313.pdf). The loft, lamp reflectors and hatch contours are original approximations. The game uses one red tail light per side.
@@ -369,7 +375,7 @@ The E4 uses the later livery in [this photograph of P20](https://commons.wikimed
 
 The [700 Series design notes](https://jr-central.co.jp/news/release/_pdf/000020076.pdf) and [700 Series photographs](https://kanorail.com/TEC/700kei.htm) informed the width of the nose, changes in slope, shape of the front glass and wiper position. The 700 and 923 use original curved panels with separately modelled bezels and lamps. The set numbers C37 and T4 use strokes from the game's own lettering.
 
-The [700 Series seating comparison](https://sonicrailgarden.sakura.ne.jp/seat_700west.html) describes the ordinary cars’ 2+3 seating and 1.04 m pitch. The [C-series photos](https://isok.jp/rail/car/tec/700.htm) show a passenger cabin and its windows. The game uses one representative ordinary coach with 17 rows between two working entrances. The end cars have shorter seating areas. The total of 1,282 seats describes this model.
+The [700 Series seating comparison](https://sonicrailgarden.sakura.ne.jp/seat_700west.html) describes the ordinary cars’ 2+3 seating and 1.04 m pitch. The [C-series photos](https://isok.jp/rail/car/tec/700.htm) show a passenger cabin and its windows. The short workshop design keeps its 17-row middle coach. The [full C37](#700-series-nozomi) has sixteen numbered cars and two working entrances per car.
 
 ## Roof equipment
 

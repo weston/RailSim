@@ -648,7 +648,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         }
         auto& seats=train.places(s,i);
         const bool suite=granClass(s,i) && !factory;
-        const bool fitted=folding || s.heritage() || s.fittedExpress() || s.nanatsu() || deckSeats || s.tsubame() || s.mini() || s.set500() || s.supreme() || s.kamome() ||
+        const bool fitted=folding || s.heritage() || s.fittedExpress() || s.nanatsu() || deckSeats || s.tsubame() || s.mini() || s.set500() || s.tokaidoSeats() || s.kamome() ||
                           (s.hayabusa() && !granClass(s,i));
         const bool chairs=!shop && !s.eastI() && !s.seto() && !s.commuter() && !hasDecks(s,role,i) && !granClass(s,i) && !fitted;
         // Only lift the skirt for the front bogie in the inspection view.
@@ -921,7 +921,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
                 auto& places=train.places(s,i);
                 auto cabin=val::object();
                 bool fixed=shop && !s.tsubame() && !s.mini() && !s.set500() && !s.hayabusa() &&
-                           !s.supreme() && !s.kamome();
+                           !s.tokaidoSeats() && !s.kamome();
                 cabin.set("windows",mesh(saloonPanels(s,i,fixed?nullptr:&places),true));
                 if(!fixed)setSeats(cabin,places);
                 cabins.emplace(key,cabin);
@@ -942,13 +942,13 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             cars.set(i,car);
         }
     }
-    if(s.hayabusa() || s.supreme()){
+    if(s.hayabusa() || s.tokaidoSeats()){
         // Keep the moving pan and back separate only in the shop.
         // Flights past the full train need just two fixed seats.
         auto parts=[&](bool green){
             if(s.hayabusa())return object({{"chair",mesh(hayabusaSeat(green),true)}});
-            if(!shop)return object({{"chair",mesh(fixedComfortSeat(green),true)}});
-            auto chair=comfortSeat(green);
+            if(!shop)return object({{"chair",mesh(fixedComfortSeat(green,s.c37()),true)}});
+            auto chair=s.c37()?seat700(green):comfortSeat(green);
             auto motion=val::array();
             motion.set(0,mesh(chair[1],true));
             motion.set(1,mesh(chair[2],true));
@@ -963,6 +963,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             car.set("rows",layout.rows);
             car.set("pitch",layout.pitch);
             car.set("start",layout.start);
+            if(s.c37() && shop && i==14)car.set("phone",mesh(booth700(),true));
             if(!layout.suite){
                 val::global("Object").call<val>("assign",car,layout.green?first:ordinary);
                 car.set("style",layout.green?0:1);

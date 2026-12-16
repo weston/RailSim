@@ -467,7 +467,7 @@ export async function rideSpeeds(page, engine) {
       const mini = miniSet(m);
       const kodama = m.code === '500';
       const w9 = m.code === '500W';
-      const supreme = m.code === 'N700S';
+      const supreme = ['N700S', '700'].includes(m.code);
       const kamome = m.code === 'Kamome';
       if (
         tsubame ||
@@ -1412,7 +1412,7 @@ export async function rideSpeeds(page, engine) {
       } else if (supreme) {
         if (
           m.rideCapacity !== 1323 ||
-          design.nose !== 768 ||
+          design.nose !== (m.code === '700' ? 920 : 768) ||
           cars.map((c) => c.seats.length / 4).join(',') !==
             '65,100,85,100,90,100,75,68,64,68,63,100,90,100,80,75' ||
           cars.some(
@@ -1429,7 +1429,7 @@ export async function rideSpeeds(page, engine) {
           new Set(cars.map((c) => c.chair)).size !== 2 ||
           new Set(middle.map((c) => c.windows)).size !== 8
         )
-          throw Error('J1 seat maps, doors or end cars changed');
+          throw Error('Tokaido seat maps, doors or end cars changed');
       } else if (w9) {
         if (
           m.speed !== 300 ||
@@ -2071,7 +2071,9 @@ export async function rideSpeeds(page, engine) {
         (expected.code !== 'DD51' && (engine.diesel || core.dieselPose(0) !== null))
       )
         throw Error('Diesel outside DD51 preview');
-      if (expected.code === 'N700S') {
+      if (display.cars.some((c, i) => !!c.phone !== (expected.code === '700' && i === 14)))
+        throw Error('700 public phone should be in car 15 only');
+      if (['N700S', '700'].includes(expected.code)) {
         const tilt = core.comfort(1);
         if (
           tilt.length !== 64 ||
@@ -2081,7 +2083,7 @@ export async function rideSpeeds(page, engine) {
           display.cars.some((c) => c.comfort?.length !== 2 || !c.chair?.length) ||
           new Set(display.cars.map((c) => c.comfort)).size !== 2
         )
-          throw Error('J1 failed to split pans and tilting backs');
+          throw Error('Tokaido set failed to split pans and tilting backs');
       }
       if (['E5', 'H5'].includes(expected.code) && (display.nose !== 12 || display.rearNose !== 12))
         throw Error('Both Hayabusa cabs should match the 12 m driving geometry');
@@ -2658,7 +2660,7 @@ export async function rideSpeeds(page, engine) {
               throw Error('Wrong seat anchors in Grand Hikari car ' + (i + 1));
           }
         }
-        if (m.code === '700' && (places !== 1282 || cars[1].seats.length !== 85 * 4))
+        if (m.code === '700' && (places !== 1323 || cars[1].seats.length !== 100 * 4))
           throw Error('700 Series saloon no longer fits the ticket capacity');
         if (yamabiko || kagayaki) {
           const lengths = cars.map((c) => c.seats.length / 4);

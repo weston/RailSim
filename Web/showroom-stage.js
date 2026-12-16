@@ -1,6 +1,7 @@
 // A stationary inspection track. Build only the train, rail section and
 // light rig. The ride renderer, terrain and timetable stay asleep.
 import * as T from 'three';
+import { boothView, publicPhone } from './nozomi-phone.js';
 import { coachBatches, fittingBatches, recliners, slidingDoors } from './coach.js';
 import { isSeatFinish, seatFinish } from './tsubame.js';
 import { weave, chairRows, windowBlinds, hokkaidoCarpet } from './mini-cars.js';
@@ -234,6 +235,7 @@ function interiorTour(cars, body, code, head) {
       title: 'Inside',
       icon: 'coach',
       label: 'Move along the Nozomi aisle',
+      phone: !!cars[14]?.phone,
       rollers: true,
       unit: 'Row',
       offsets: cars.map((c) => (c.style ? -0.25 : 0)),
@@ -247,7 +249,8 @@ function interiorTour(cars, body, code, head) {
         target: cars.findIndex((c) => c.style === 0),
         everyRow: true,
       },
-      path(car) {
+      path(car, feature) {
+        if (feature === 'phone' && cars[14]?.phone) return boothView(cars[14].offset);
         const { offset, start, rows, pitch, span, style } = cars[car];
         const first = car === cars.length - 1 ? start + (rows - 0.5) * pitch - span : -start - 0.5 * pitch;
         return {
@@ -777,7 +780,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
       });
       return pair.seconds;
     }
-    let tiltSeats, platform;
+    let tiltSeats, platform, telephone;
     const turn = [];
     const arms = [];
     const detail = chairRows(
@@ -1180,6 +1183,10 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
           tour,
         );
       machine?.move(lounge?.item ?? -1, motion);
+      if (lounge?.phone && !telephone) {
+        telephone = publicPhone(coaches[14].body, shape(merge(cars[14].phone)), trash);
+      }
+      telephone?.move(lounge, tall);
       const fromRear = throughGlass && cabAt(x) === rearCab;
       for (const pane of frontPanes) pane.visible = !throughGlass || fromRear;
       for (const pane of backPanes) pane.visible = !fromRear;
@@ -1206,6 +1213,10 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
         }
         if (child) azimuth += Math.PI;
         if (lounge?.mode === 'drinks') elevation += compact * 0.104;
+        if (lounge?.phone) {
+          x += 0.079 - 0.047 * tall;
+          elevation += 0.063 * compact + 0.038 * tall;
+        }
         if (recess) {
           x -= recess * 0.794;
           z += recess * 0.2;
@@ -1247,55 +1258,57 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
         }
         camera.position.set(x, z, side);
         camera.lookAt(x + Math.cos(azimuth), z + Math.tan(elevation), side - Math.sin(azimuth));
-        const field = room?.lunch
-          ? Math.max(0.391 / camera.aspect, 0.386 + 0.054 * compact)
-          : room?.stamp
-            ? Math.max(0.365 / camera.aspect, 0.29 + compact * 0.058)
-            : room?.planet
-              ? Math.max(0.419 / camera.aspect, 0.479 + compact * 0.142)
-              : room?.grill
-                ? Math.max(0.419 / camera.aspect, 0.394 + 0.061 * compact)
-                : room?.fan
-                  ? Math.max(0.408 / camera.aspect, 0.383 + 0.089 * compact)
-                  : room?.keys
-                    ? Math.max(0.333 / camera.aspect, 0.245 + compact * 0.059)
-                    : room?.sky
-                      ? Math.max(0.601 / camera.aspect, 0.543 + 0.248 * compact)
-                      : room && tour.desk
-                        ? Math.max(0.745 / camera.aspect, 0.681 + 0.204 * compact)
-                        : lounge?.mode === 'tickets'
-                          ? Math.max(0.455 / camera.aspect, 0.524 + compact * 0.198)
-                          : lounge?.mode === 'drinks'
-                            ? T.MathUtils.clamp(0.826 / camera.aspect, 1.019 + 0.235 * compact, 1.421)
-                            : lounge?.mode === 'bags'
-                              ? T.MathUtils.clamp(0.849 / camera.aspect, 0.917 + 0.213 * compact, 1.363)
-                              : lounge?.mode === 'cafe'
-                                ? T.MathUtils.clamp(1.18 / camera.aspect, 0.808, 1.239)
-                                : lounge?.mode === 'front'
-                                  ? T.MathUtils.clamp(1.316 / camera.aspect, 0.642, 1.297)
-                                  : lounge?.mode === 'ladder'
-                                    ? T.MathUtils.clamp(0.961 / camera.aspect, 0.616, 1.167)
-                                    : room
-                                      ? T.MathUtils.clamp(
-                                          1.129 / camera.aspect,
-                                          0.724 + compact * 0.193,
-                                          1.51,
-                                        )
-                                      : doorway
+        const field = lounge?.phone
+          ? Math.max(0.507 / camera.aspect, 0.822 + 0.249 * compact)
+          : room?.lunch
+            ? Math.max(0.391 / camera.aspect, 0.386 + 0.054 * compact)
+            : room?.stamp
+              ? Math.max(0.365 / camera.aspect, 0.29 + compact * 0.058)
+              : room?.planet
+                ? Math.max(0.419 / camera.aspect, 0.479 + compact * 0.142)
+                : room?.grill
+                  ? Math.max(0.419 / camera.aspect, 0.394 + 0.061 * compact)
+                  : room?.fan
+                    ? Math.max(0.408 / camera.aspect, 0.383 + 0.089 * compact)
+                    : room?.keys
+                      ? Math.max(0.333 / camera.aspect, 0.245 + compact * 0.059)
+                      : room?.sky
+                        ? Math.max(0.601 / camera.aspect, 0.543 + 0.248 * compact)
+                        : room && tour.desk
+                          ? Math.max(0.745 / camera.aspect, 0.681 + 0.204 * compact)
+                          : lounge?.mode === 'tickets'
+                            ? Math.max(0.455 / camera.aspect, 0.524 + compact * 0.198)
+                            : lounge?.mode === 'drinks'
+                              ? T.MathUtils.clamp(0.826 / camera.aspect, 1.019 + 0.235 * compact, 1.421)
+                              : lounge?.mode === 'bags'
+                                ? T.MathUtils.clamp(0.849 / camera.aspect, 0.917 + 0.213 * compact, 1.363)
+                                : lounge?.mode === 'cafe'
+                                  ? T.MathUtils.clamp(1.18 / camera.aspect, 0.808, 1.239)
+                                  : lounge?.mode === 'front'
+                                    ? T.MathUtils.clamp(1.316 / camera.aspect, 0.642, 1.297)
+                                    : lounge?.mode === 'ladder'
+                                      ? T.MathUtils.clamp(0.961 / camera.aspect, 0.616, 1.167)
+                                      : room
                                         ? T.MathUtils.clamp(
-                                            0.496 / camera.aspect,
-                                            0.68 + 0.154 * compact,
-                                            1.28,
+                                            1.129 / camera.aspect,
+                                            0.724 + compact * 0.193,
+                                            1.51,
                                           )
-                                        : child
+                                        : doorway
                                           ? T.MathUtils.clamp(
-                                              0.809 / camera.aspect,
-                                              0.545 + compact * 0.154,
-                                              1.99,
+                                              0.496 / camera.aspect,
+                                              0.68 + 0.154 * compact,
+                                              1.28,
                                             )
-                                          : meter
-                                            ? T.MathUtils.clamp(0.53 / camera.aspect, 0.294, 1.285)
-                                            : T.MathUtils.clamp(1.021 / camera.aspect, 0.514, 0.938);
+                                          : child
+                                            ? T.MathUtils.clamp(
+                                                0.809 / camera.aspect,
+                                                0.545 + compact * 0.154,
+                                                1.99,
+                                              )
+                                            : meter
+                                              ? T.MathUtils.clamp(0.53 / camera.aspect, 0.294, 1.285)
+                                              : T.MathUtils.clamp(1.021 / camera.aspect, 0.514, 0.938);
         camera.fov = T.MathUtils.radToDeg(2 * Math.atan((field + recess * 0.219) / zoom));
       } else if (inside) {
         // Look from a fixed seat rather than orbiting through the shell.
@@ -1486,6 +1499,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
       itemAt(clientX, clientY) {
         const box = canvas.getBoundingClientRect();
         if (
+          telephone ||
           tour?.windowSeats ||
           stationery ||
           planet ||
@@ -1502,6 +1516,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
             { x: (2 * (clientX - box.left)) / box.width - 1, y: 1 - (2 * (clientY - box.top)) / box.height },
             camera,
           );
+          if (telephone) return telephone.pick(ray.ray);
           if (tour?.windowSeats) return tour.seatAt(ray.ray);
           if (relight) return relight.hit(ray) ? 'lamps' : undefined;
           if (tour?.cloth) {
