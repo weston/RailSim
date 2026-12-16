@@ -4,7 +4,7 @@
 import { trainMetres, withGame } from './route-browser.mjs';
 import { distanceOf, firstTrain } from './rides.js';
 import { routes } from './routes.js';
-import { panelViews, sameView } from './route-seam.mjs';
+import { panelViews, platformViews, sameView } from './route-seam.mjs';
 import assert from 'node:assert/strict';
 
 const {
@@ -170,6 +170,10 @@ async function checkArrivals(page, check, browser) {
         const place = { id, length, reverse, cut: length - 160, view: 1, train };
         const change = await page.evaluate(sameView, place);
         check();
+        const end = platformViews.find(
+          (p) => p.device === browser.device && p.id === id && p.train === train && p.reverse === reverse,
+        );
+        if (end) assert.ok(change.patch < 48, end.name + ' flash ' + JSON.stringify(change));
         pairs.push({ ...place, ...change });
         peak = Math.max(peak, change.patch);
       }

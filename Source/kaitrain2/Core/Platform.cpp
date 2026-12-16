@@ -162,7 +162,12 @@ static void platformRange(Model& m,double end,double offset,Surface sign,const C
             m.beam(mat,a.point({0,y,z}),b.point({0,y,z}),w,h);
         };
         beam(Concrete,4.235,.07,4.60,2.07);
-        beam(Shadow,2.031,1.092,.18,.139);
+        // At an exposed end the dark joint shares its end face with
+        // both concrete beams. Fill just the 6 mm gap from 1.105 to
+        // 1.111 m so the two materials cannot flash through each other.
+        if(shortLine&&(n==-path->platformReach||n+2==12))
+            beam(Shadow,2.031,1.108,.18,.006);
+        else beam(Shadow,2.031,1.092,.18,.139);
         beam(Concrete,4.165,1.176,4.73,.13);
         beam(Paving,4.165,1.25,4.73,.04);
         beam(Yellow,2.46,1.283,.356,.026);

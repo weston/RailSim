@@ -12,6 +12,15 @@ export const panelViews = [
   { train: '885', id: 50, reverse: false, cut: 320, view: 1, name: '885 · Kushiro · 320 m · Driver' },
 ];
 
+// Through the side of a steam cab the end of the platform is still
+// visible at the last change of origin. The cut follows the ticket.
+export const platformViews = [
+  { device: 'phone', train: 'Yama', id: 33, reverse: false, view: 1, name: 'Yamaguchi · Okayama · phone' },
+  { device: 'phone', train: 'D51', id: 3, reverse: false, view: 1, name: 'D51 · Chiba · phone' },
+  { device: 'ipad', train: 'Yama', id: 28, reverse: false, view: 1, name: 'Yamaguchi · Osaka · tablet' },
+  { device: 'ipad', train: 'Yama', id: 17, reverse: true, view: 1, name: 'Yamaguchi · Takasaki · tablet' },
+];
+
 // Across one rebase the camera travels less than half a millimetre.
 // Count high-contrast pixel changes, allowing for edge antialiasing.
 export async function sameView({ id, length, reverse, cut, view, train, capture = false }) {
