@@ -76,6 +76,8 @@ case "$mode" in
     test-rides)
         node Web/route-checks.mjs
         node Web/route-release-checks.mjs
+        node Web/route-shader-checks.mjs
+        BROWSER=webkit DEVICE=phone node Web/route-shader-checks.mjs
         node Web/journeys-test.mjs
         ;;
     profile) if [[ "${VIEW:-}" == rides ]]; then node Web/ride-profile.mjs; else node Web/profile.mjs; fi ;;

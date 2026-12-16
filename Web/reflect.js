@@ -83,6 +83,20 @@ export function mirror(scene, uniforms, train = false) {
   }
   return {
     capture,
+    // Ask for the programs with the mirror's lights and output colour
+    // space. The train and its contents already have the camera layers
+    // we need. Leave them attached to the railway throughout.
+    prime(renderer, root, objects) {
+      const old = renderer.getRenderTarget();
+      try {
+        renderer.setRenderTarget(target);
+        renderer.compile(objects, camera, scene);
+        for (const group of root.children)
+          if (group.layers.test(camera.layers)) renderer.compile(group, camera, scene);
+      } finally {
+        renderer.setRenderTarget(old);
+      }
+    },
     reset() {
       next = 0;
       uniforms.uMirror.value = 0;

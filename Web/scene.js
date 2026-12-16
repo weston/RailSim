@@ -707,7 +707,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
   }
 
   const travel = streaming(core, root, model, base, scene, sun, faces, canopy, catalog.models);
-  travel.scenery.forEach(ranges.fade);
+  travel.shaded.forEach(ranges.fade);
   const clamps = trackwork(core, root, model, tunnelLight);
   const exchange = interchange();
   let flow;
@@ -723,8 +723,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
   let surfaces,
     warming = [];
   async function preload() {
-    const samples = new T.Group(),
-      plane = new T.PlaneGeometry(1, 1);
+    const samples = travel.preview(compact);
     if (canopy.image) renderer.initTexture(canopy);
     const seen = new Set([canopy]);
     for (const m of [...travel.scenery, ...(surfaces ?? base)]) {
@@ -735,15 +734,13 @@ export async function createScene(canvas, core, catalog, progress, initial) {
           seen.add(texture);
         }
       }
-      const surface = new T.Mesh(plane, m);
-      surface.receiveShadow = true;
-      samples.add(surface);
+      samples.surface(m);
     }
     // Compile grass, water, rice and concrete even when a trip starts
     // in a dense city. Share the lighting and fog of the actual scene.
     try {
-      await renderer.compileAsync(samples, camera, scene);
-      if (!compact) await stock.prime(samples);
+      await renderer.compileAsync(samples.group, camera, scene);
+      if (!compact) await stock.prime(samples.group);
       await renderer.compileAsync(scene, camera);
       // WebKit can spend several milliseconds discovering the uniform
       // locations of each linked program on its first visible frame. Spread
@@ -751,7 +748,26 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       // the opening view on a mid-route resume.
       warming = renderer.info.programs.slice().reverse();
     } finally {
-      plane.dispose();
+      samples.dispose();
+    }
+  }
+  // On a short Senmo ticket the whole initial view can still be in
+  // Kushiro. Prepare the wetland only on this line. The river sees the
+  // train under a different set of lights from the main camera.
+  function primeMarsh() {
+    const { atlas, plants, bridge } = travel.winter(compact);
+    const first = renderer.info.programs.length;
+    try {
+      renderer.initTexture(atlas);
+      renderer.compile(plants.group, camera, scene);
+      if (bridge) {
+        stock.prime(plants.group, false);
+        outdoors.prime(renderer, root, bridge.group);
+      }
+      warming.push(...renderer.info.programs.slice(first));
+    } finally {
+      plants.dispose();
+      bridge?.dispose();
     }
   }
   let latest;
@@ -761,10 +777,6 @@ export async function createScene(canvas, core, catalog, progress, initial) {
     latest = s;
     national = !!s.shift;
     outdoors.update(s, elapsed);
-    // A fast train can spend the whole initial streaming window in
-    // Kushiro. Bake the shared reed atlas and the alders while boarding,
-    // before the first patch of open marsh arrives at speed.
-    if (departure && s.shift.wetland && s.shift.scenery) renderer.initTexture(travel.winterAtlas());
     surfaces = travel.sync(s, compact);
     // Repainted signs include the far station. Upload them before leaving
     // so the next approach never has to upload the full fixture atlas.
@@ -795,6 +807,11 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       trains[i]?.dispose();
       trains[i] = assemble(i, spec);
     });
+    if (departure && s.shift.scenery) {
+      // The storefronts use a separate shader uniform, outside the usual map list.
+      renderer.initTexture(travel.shopAtlas);
+      if (s.shift.wetland) primeMarsh();
+    }
     if (s.shift?.factory) {
       plant ??= trainworks(core, root, model, base, scene, sun);
       plant.start(s.shift, trains[0]);

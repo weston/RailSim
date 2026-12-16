@@ -93,11 +93,14 @@ export function rollingStock(renderer, scene) {
   const fireTime = { value: 0 };
   // Reflected scenery compiles a separate linear-output program. A train
   // can travel for kilometres before the first city enters a cube face.
-  async function prime(samples) {
+  // The first load waits for linking. A later wetland ticket only
+  // queues its extra programs and warms them over the opening frames.
+  function prime(samples, wait = true) {
     const target = renderer.getRenderTarget();
     try {
       renderer.setRenderTarget(probe, 0);
-      await renderer.compileAsync(samples, cube.children[0], scene);
+      if (wait) return renderer.compileAsync(samples, cube.children[0], scene);
+      renderer.compile(samples, cube.children[0], scene);
     } finally {
       renderer.setRenderTarget(target);
     }

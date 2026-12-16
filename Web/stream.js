@@ -22,6 +22,34 @@ function signage(base, canvas) {
   return mat;
 }
 
+// A mesh with an instance matrix or per-instance colour uses a different
+// program from a single mesh in the same paint. Compile using one plane.
+// These examples never enter the world or upload any instance buffers.
+function samples() {
+  const group = new T.Group();
+  const plane = new T.PlaneGeometry();
+  return {
+    group,
+    surface(material) {
+      const mesh = new T.Mesh(plane, material);
+      mesh.receiveShadow = true;
+      group.add(mesh);
+    },
+    batch(material, tint = false) {
+      const row = new T.InstancedMesh(plane, material, 1);
+      if (tint) row.setColorAt(0, new T.Color());
+      row.receiveShadow = true;
+      group.add(row);
+    },
+    dispose() {
+      for (const row of group.children) if (row.isInstancedMesh) row.dispose();
+      plane.dispose();
+    },
+  };
+}
+
+const riverPaint = new Set(['Girder', 'Iron', 'Snow', 'Concrete', 'Rime', 'Ice']);
+
 // Only keep the small neighbourhood around the train resident. Chunk vertices
 // are local to their own rail origin. Slide that origin as the camera moves.
 export function streaming(core, root, model, base, scene, sun, faces, canopy, fleet) {
@@ -31,7 +59,8 @@ export function streaming(core, root, model, base, scene, sun, faces, canopy, fl
   const falling = flurries(scene);
   const life = streets(core, root, base, faces);
   const city = districts();
-  const local = wayside(woods, city.glazing, fleet, base.find((m) => m.name === 'Porcelain'));
+  const enamel = base.find((m) => m.name === 'Porcelain');
+  const local = wayside(woods, city.glazing, fleet, enamel);
   const lay = sleepers(core, model);
   const haze = boreHaze(root);
   const aspects = [0x43ffbd, 0xffc83e, 0xff3620].map(
@@ -142,9 +171,7 @@ export function streaming(core, root, model, base, scene, sun, faces, canopy, fl
       const halt = shift.marshHalt;
       const station = shift.reverse && halt ? shift.km * 1000 - halt : halt;
       marsh.add(group, id, compact, shift.short, station);
-      for (const mesh of group.children)
-        if (['Girder', 'Iron', 'Snow', 'Concrete', 'Rime', 'Ice'].includes(mesh.material?.name))
-          mesh.layers.enable(reflected);
+      for (const mesh of group.children) if (riverPaint.has(mesh.material?.name)) mesh.layers.enable(reflected);
     }
     group.userData.lamps = group.children.filter((n) => n.material.name === 'Display');
     group.userData.mill = steelYard(core, model, materials, group, shift, id, compact);
@@ -248,13 +275,44 @@ export function streaming(core, root, model, base, scene, sun, faces, canopy, fl
       marsh.light(shift, elapsed, shift.sky, scene, sun, chunks, Math.floor(position / 160));
     }
   }
+  function preview(compact) {
+    const set = samples();
+    // The first houses may be beyond the far portal on a mid-trip resume.
+    for (const paint of [city.glazing, local.material, enamel]) set.batch(paint, true);
+    for (const paint of base)
+      if (['Sleeper', 'Timber', 'Iron'].includes(paint.name) && (!paint.map || paint.map.image))
+        set.batch(paint);
+    // The glass reflects the road traffic, station and rail fastenings.
+    // Include the permanent trackside batches in the cube pass as well.
+    if (!compact)
+      for (const part of root.children)
+        if (part.isInstancedMesh && part.layers.isEnabled(0)) set.batch(part.material, !!part.instanceColor);
+    return set;
+  }
+  function winter(compact) {
+    const { atlas, bark, willows, shade } = marsh.prepare();
+    const plants = samples();
+    plants.surface(willows);
+    plants.surface(shade);
+    plants.batch(bark);
+    if (compact) return { atlas, plants };
+    const bridge = samples();
+    for (const m of materials) {
+      if (riverPaint.has(m.name)) bridge.surface(m);
+      if (m.name === 'Iron') bridge.batch(m);
+    }
+    return { atlas, plants, bridge };
+  }
   return {
     sync,
     light,
-    winterAtlas: marsh.prepare,
+    preview,
+    winter,
+    shopAtlas: city.shopAtlas,
+    shaded: [city.glazing, local.material, signs[0]],
     // All signal colours use the same shader. Compile it even when the
     // first visible stretch ends before the nearest signal.
-    scenery: [...city.materials, woods.material, local.material, signs[0], aspects[0]],
+    scenery: [...city.materials, woods.material, local.steam, signs[0], aspects[0]],
     clear: () => reset(null),
   };
 }

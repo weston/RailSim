@@ -96,6 +96,7 @@ export function wayside(woods, glazing, fleet, conduitPaint) {
   const kit = waysideKit(woods, glazing);
   return {
     material: kit.material,
+    steam: kit.steam,
     light: kit.light,
     add(group, shift, id, compact) {
       const route = shift.scenery;

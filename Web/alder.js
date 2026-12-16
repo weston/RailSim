@@ -83,7 +83,7 @@ export function alders(random) {
   const forms = [skeleton(random, true), skeleton(random, false), skeleton(random, false)];
   const bark = new T.MeshStandardMaterial({ name: 'Alder', vertexColors: true, roughness: 0.873 });
   const dummy = new T.Object3D();
-  return (group, trees) => {
+  function add(group, trees) {
     for (const [i, list] of trees.entries()) {
       if (!list.length) continue;
       const mesh = new T.InstancedMesh(forms[i], bark, list.length / 5);
@@ -101,5 +101,6 @@ export function alders(random) {
       mesh.computeBoundingSphere();
       group.add(mesh);
     }
-  };
+  }
+  return { add, bark };
 }

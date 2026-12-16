@@ -231,6 +231,7 @@ export function districts() {
   return {
     materials: [mat, halos],
     glazing: mat,
+    shopAtlas: uniforms.uShops.value,
     add(group, run, id, light) {
       const data = neighborhood(group.userData.road, run, id, light);
       if (!data) return;

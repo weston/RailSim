@@ -279,6 +279,7 @@ export function waysideKit(woods, glazing) {
   };
   return {
     material,
+    steam: mist.material,
     light(sky) {
       mist.light(sky);
       afterDark.value = sky === 2 ? 1 : sky === 1 ? 0.36 : 0;

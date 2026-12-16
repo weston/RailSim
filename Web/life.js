@@ -75,6 +75,9 @@ function batch(parts, materials, night) {
   far.frustumCulled = false;
   far.visible = false;
   far.count = 0;
+  // Precompile the tinted batch even if the first street comes after a tunnel.
+  mesh.setColorAt(0, swatch);
+  far.setColorAt(0, swatch);
   return { near: mesh, far };
 }
 const palette = [0xfdfbf6, 0x9eb4c7, 0xefefef, 0x284761, 0xaf413e, 0xd2ccc5, 0x38404d];

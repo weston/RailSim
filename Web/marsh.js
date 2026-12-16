@@ -206,7 +206,7 @@ const shadow = `
 // Use the four vertices of each snow patch. The banks may be slanted and
 // have a different width at either end. Avoid the river and the track itself.
 export function wetlands() {
-  let material, shade, grove;
+  let material, shade, grove, winter;
   const uniforms = {
     uTime: { value: 0 },
     uDistance: { value: 690 },
@@ -238,8 +238,9 @@ export function wetlands() {
         alphaToCoverage: true,
         side: T.DoubleSide,
       });
+      winter = { atlas: uniforms.uAtlas.value, bark: grove.bark, willows: material, shade };
     }
-    return uniforms.uAtlas.value;
+    return winter;
   }
   function add(group, id, small, shortRide, halt) {
     if (group.userData.road[0]) return;
@@ -380,7 +381,7 @@ export function wetlands() {
     bounds.getBoundingSphere(geometry.boundingSphere);
     geometry.boundingSphere.radius += 46;
     group.add(mesh, cast);
-    grove(group, roots);
+    grove.add(group, roots);
     group.userData.cast = cast;
   }
   function light(shift, time, sky, scene, sun, chunks, sector) {
