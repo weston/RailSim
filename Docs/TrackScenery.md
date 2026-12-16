@@ -752,15 +752,21 @@ After the [browser setup](#reproduce-the-comparisons), set `MAIN_WEB` and `SCENE
 
 ## Timings at the photographed locations
 
-[All 816 pairs](TrackLandmarkTimings.csv) cover both directions and both cameras on each of the 51 lines. They include desktop Chromium and WebKit in portrait, tablet and landscape layouts. All four ran on a 16 GB M4 Mac mini. I have no measurements from physical iPhones or iPads.
+The [70-train measurements](TrackLocationTimings.csv) cover both directions and both cameras on every line in four layouts. That gives 816 pairs. I used desktop Chromium and three touch layouts in WebKit on a 16 GB M4 Mac mini. These results cannot predict frame times on a physical iPhone or iPad.
 
-Each build supplied 293,760 intervals. On main, nine took more than 50 ms. With the scenery changes, 20 did. None of those intervals crossed a 160 m boundary. I repeated both builds twice at all 23 locations where either run had a frame over 50 ms or a 95th percentile above 22 ms. The longest frame among the 92 repeats was 35 ms. The CSV keeps the original readings.
+Each build supplied 293,760 intervals. Every segment on the scenery branch had a 95th percentile of 19 ms or less. One interval took **159 ms** from the cab on the way back from Shibecha in landscape WebKit. No interval on main exceeded 50 ms. The segment covered 892.8 to 1,092.8 m, passing the 38% marker. The frame crossing the 960 m boundary took 15 ms and the longest time on the main thread to step and submit a frame was 18 ms. The recording does not establish what caused the delay.
 
-The [daylight sheets](../Web/track-views.mjs) use two positions on each line. The train passes the Driver position first. Farther along, Outside looks back at the same stretch. On the return journey the [profile](../Web/route-perf.mjs) swaps the cameras at those two positions. On Tokyo → Yokohama the two markers are 51% and 53% of the outbound trip. From Yokohama they are 47% in Driver and 49% in Outside.
+On main, Outside at the Kofu marker was the one segment whose 95th percentile exceeded 22 ms. It reached 33.2 ms. This segment measured 16.8 ms on the scenery build. I repeated both cases twice on both builds in fresh browsers. The Kofu repeats began with lines 0 and 3, and the Kushiro repeats with 0 and 49. Kofu measured 16.8 ms at the 95th percentile in all four repeats. The two Kushiro repeats on the scenery build peaked at 24 and 32 ms.
+
+I then ran each of the two sets of 51 lines twice more on both builds. The trip to Kushiro came last on every pass. Its longest intervals on the scenery build were 26 and 25 ms. On main, Kofu’s 95th percentile stayed at 16.8 ms. Of the 155,520 extra intervals in the short and full sets, none exceeded 50 ms. The [comparison of all five runs at each marker](TrackRepeatTimings.csv) lists the originals as repeat 0 and gives the length of each sequence in lines. To repeat just the short sets, use `ROUTES=0,3,4` on desktop with `CAMERA=3`, and `ROUTES=0,49,50` in landscape with `BACK=1 CAMERA=1`. Run main first in the first pair and scenery first in the second.
+
+The earlier [816 pairs on the 60-train builds](TrackLandmarkTimings.csv) used [4fe326e](https://github.com/weston/kaitrain2/commit/4fe326eb43a8e2c0a30a792a84ab73bfc6c9ea42) and [fbfcf6a](https://github.com/weston/kaitrain2/commit/fbfcf6a019aee382cf5e696d16c7e411bfd8997c). Nine intervals on main and 20 on the scenery build exceeded 50 ms. None coincided with a section boundary. I repeated all 23 flagged locations twice on both builds. The longest repeat interval was 35 ms. Both CSVs retain their original measurements.
+
+The [daylight sheets](../Web/track-views.mjs) use two positions on each line. The train passes the Driver position first. Farther along, Outside looks back at the same stretch. The camera positions match the timing markers. Passing vehicles can move between a paused photograph and a timed run that starts 80 metres earlier. On the return journey the [profile](../Web/route-perf.mjs) swaps the cameras at those two positions. On Tokyo → Yokohama the two markers are 51% and 53% of the outbound trip. From Yokohama they are 47% in Driver and 49% in Outside.
 
 With `LANDMARKS=1` the E233 starts 80 metres before each marker. The browser draws 12 warm-up frames, then measures 360 frames with one 1/60 s simulation step per frame. It has to cross the marker. The [report](../Web/route-landmark-report.mjs) checks the two tickets against the photos and compares the actual start and end metres, layout, drawing buffer and number of samples. It counts 160 m boundaries crossed in those six seconds. If there are none, the corresponding time is blank.
 
-Build [main at 4fe326e](https://github.com/weston/kaitrain2/commit/4fe326eb43a8e2c0a30a792a84ab73bfc6c9ea42) and [scenery at fbfcf6a](https://github.com/weston/kaitrain2/commit/fbfcf6a019aee382cf5e696d16c7e411bfd8997c) with `Scripts/web.sh build` in separate checkouts. Set `MAIN_WEB` and `SCENERY_WEB` to their absolute `BuildLocal/Web` paths. Run the browser setup from [Reproduce the comparisons](#reproduce-the-comparisons) in this checkout. The builds take turns going first.
+To repeat the 70-train measurements, build [77ceac0](https://github.com/weston/kaitrain2/commit/77ceac0c2ba61a1fc7e6e099c64c508719e567d7) and [38067d6](https://github.com/weston/kaitrain2/commit/38067d69ab72cd2b325a7726199617c7677b340f) with `Scripts/web.sh build` in separate checkouts. Set `MAIN_WEB` and `SCENERY_WEB` to their absolute `BuildLocal/Web` paths. Run the browser setup from [Reproduce the comparisons](#reproduce-the-comparisons) in this checkout. The builds take turns going first.
 
 ```sh
 (
@@ -807,7 +813,7 @@ Build [main at 4fe326e](https://github.com/weston/kaitrain2/commit/4fe326eb43a8e
             done
         done
     done
-    REPORT=BuildLocal/TrackLandmarkTimings.csv node Web/route-landmark-report.mjs
+    REPORT=BuildLocal/TrackLocationTimings.csv node Web/route-landmark-report.mjs
 )
 ```
 
