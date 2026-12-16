@@ -20,9 +20,42 @@ void pipe(Model& m,Surface metal,V a,V control,V b,double radius,int steps=9){
         from=end;
     }
 }
-void railings(Model& m,double height,int side){
+void railings(Model& m,double height,int side,bool firstD51){
     const double k=side;
     auto post=[&](double x,double y,double z){return V{x,y*k,z};};
+    if(firstD51){
+        // 1 has clean cheeks on the buffer beam with polished full
+        // height grab rails, open steps and no bank of air hoses.
+        const double top=2.357;
+        for(double y:{1.179,1.316}){
+            m.tube(Silver,post(-.349,y,1.026),post(-.349,y,top-.057),.019);
+            pipe(m,Silver,post(-.349,y,top-.057),post(-.349,y,top),
+                post(-.349,1.247,top),.019,7);
+            for(double z:{1.073,1.237}){
+                m.tube(Alloy,post(-.419,y,z),post(-.307,y,z),.034);
+                m.tube(Stripe,post(-.311,y,z),post(-.298,y,z),.018,6);
+            }
+        }
+        for(double z:{.563,.871}){
+            m.box(Iron,post(-.706,1.257,z),{.436,.319,.051});
+            m.box(Alloy,post(-.482,1.257,z+.015),{.021,.312,.052});
+            for(int i=0;i<5;i++)
+                m.box(Seal,post(-.856+i*.076,1.246,z+.031),{.041,.274,.021});
+        }
+        for(double x:{-.912,-.491})m.box(Paint,post(x,1.133,.816),{.052,.069,.541});
+        m.tube(Paint,post(-1.326,1.296,1.704),post(-1.326,1.296,2.072),.024,9);
+        m.tube(Iron,post(-1.326,1.222,2.072),post(-1.326,1.314,2.072),.028,9);
+        m.tube(Silver,post(-1.326,1.296,2.071),post(-.349,1.316,2.153),.019,10);
+        m.tube(Silver,post(-.23,0,1.204),post(-.23,1.24,1.204),.019);
+        for(double y:{.412,.854})m.tube(Stripe,post(-.339,y,1.204),post(-.206,y,1.204),.026);
+        // Three footholds step up beside the low rectangular tool locker.
+        for(int j=0;j<3;j++){
+            const double x=-.54-.223*j;
+            m.box(Iron,post(x,.792,1.571+.09*j),{.204,.208,.028});
+            m.box(Paint,post(x+.062,.772,1.526+.09*j),{.027,.151,.101});
+        }
+        return;
+    }
     m.tube(Paint,post(-.403,1.286,1.317),post(-.403,1.286,height-.107),.029,10);
     pipe(m,Paint,post(-.403,1.286,height-.107),post(-.403,1.286,height),
         post(-.54,1.286,height),.029,6);
@@ -284,7 +317,7 @@ void steamDetails(Model& m,const Spec& s,Model& frame,bool helper){
     frame.box(Iron,{pivotX,0,.703},{.32,1.121,.194});
     frame.tube(Seal,{pivotX,0,.755},{pivotX,0,.941},.192,14);
     for(int k:{-1,1}){
-        railings(frame,2.191,k);
+        railings(frame,2.191,k,s.degoichi());
         double rail=k*.497;
         frame.box(Iron,{pivotX,rail,.693},{g.pilot==1?1.297:2.39,.151,.195});
         for(int j=0;j<g.pilot;j++){

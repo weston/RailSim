@@ -94,7 +94,7 @@ inline double shellHeight(const Spec& s,Car role,int car=1){
 }
 inline int doorGroups(const Spec& s,Car role,int car=1){
     if(s.umekoji())return role==Car::Lead?1:9;
-    if(s.vintageCoaches())return role==Car::Lead?1:2;
+    if(s.vintageCoaches())return role==Car::Lead || s.parcels(car)?1:2;
     if(s.swallow())return role==Car::Coach && car==9?0:1;
     if(s.hitoyoshi())return 1;
     if(s.ginga())return role==Car::Coach && car==1?2:1;
@@ -142,7 +142,7 @@ inline double localEntry(const Spec& s,Car role,int i,int car=1){
 }
 // Door centres in the finished car, after turning the last cab around.
 inline double entryCenter(const Spec& s,Car role,int i,int car=1){
-    if(s.vintageCoaches())return role==Car::Lead?s.door():i?-18.831:-.669;
+    if(s.vintageCoaches())return role==Car::Lead?s.door():i || s.parcels(car)?-18.831:-.669;
     if(s.umekoji()){
         if(role==Car::Lead)return s.door();
         // Each gate opens directly into a bay. The last one reaches

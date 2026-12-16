@@ -2,6 +2,7 @@
 // light rig. The ride renderer, terrain and timetable stay asleep.
 import * as T from 'three';
 import { roundhouse } from './roundhouse.js';
+import { parcels } from './ohani.js';
 import { snowplow } from './snowplow.js';
 import { counterView, iceCream } from './nozomi-counter.js';
 import { privateView, ekiben } from './rail-star.js';
@@ -215,9 +216,10 @@ function interiorTour(cars, body, code, head) {
       icon: 'coach',
       firstNumber: 0,
       unit: 'Bay',
-      label: 'Move along the blue seats',
+      label: 'Move along the seats',
       pass: 'pagoda',
       vintage: true,
+      baggage: cars[1].parcels ? -cars[1].offset - cars[1].parcels.hatch : undefined,
       turntable: code === '9600',
       path(selected) {
         const car = Math.max(1, selected),
@@ -944,6 +946,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
     const museum =
       tour?.miniature && workbench(cars, coaches, nodes, jacket, (parts) => shape(merge(parts)), trash);
     const glass = (coach) => coach.body.children.filter((m) => m.material?.name === 'Glass');
+    const mail = cars[1]?.parcels && parcels(cars[1], coaches[1].body, (parts) => shape(merge(parts)), trash);
     const frontPanes = glass(coaches[0]);
     const backPanes = rearCab ? glass(coaches.at(-1)) : [];
     const windows = materials.find((m) => m.name === 'Glass');
@@ -970,6 +973,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
       pistons,
       yard,
       table,
+      packing,
       arm,
       inside,
       join,
@@ -1174,6 +1178,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
       if (service) service(signPosition);
       if (table) shed ??= roundhouse(track, trash, train, coaches, batches);
       if (shed?.move(table)) renderer.shadowMap.needsUpdate = true;
+      if (mail?.pose(packing, dark)) renderer.shadowMap.needsUpdate = true;
       let shuntY = 0;
       if (table) {
         const follow = table.follow;
@@ -1428,13 +1433,16 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
         // Frame the loading lane above the controls on landscape phones.
         if (yard) z -= 0.43 + 1.816 * compact;
         const reach = radius * Math.cos(elevation);
-        const focusY = table
-          ? shuntY
-          : yard
-            ? -2.58
-            : pistons && !diesel
-              ? 1.184 * Math.tanh(5 * Math.sin(azimuth))
-              : 0;
+        if (packing) z -= 0.293 * compact;
+        const focusY = packing
+          ? -1.536
+          : table
+            ? shuntY
+            : yard
+              ? -2.58
+              : pistons && !diesel
+                ? 1.184 * Math.tanh(5 * Math.sin(azimuth))
+                : 0;
         const forward = x + reach * Math.cos(azimuth),
           across = focusY + reach * Math.sin(azimuth);
         const eye = z + radius * Math.sin(elevation);
@@ -1445,21 +1453,23 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
         camera.lookAt(x, z, -focusY);
         hatch?.(wheels, across);
         // Leave the dock below the axles, even on short landscape phones.
-        const field = table
-          ? span * 0.659
-          : yard
-            ? 18.352 + 2.574 * compact
-            : headboard
-              ? 2.307
-              : pistons
-                ? diesel
-                  ? 2.206
-                  : 1.804
-                : join && !join.both
-                  ? 2.974
-                  : wheels || arm
-                    ? 4.48
-                    : 6.32;
+        const field = packing
+          ? 3.156
+          : table
+            ? span * 0.659
+            : yard
+              ? 18.352 + 2.574 * compact
+              : headboard
+                ? 2.307
+                : pistons
+                  ? diesel
+                    ? 2.206
+                    : 1.804
+                  : join && !join.both
+                    ? 2.974
+                    : wheels || arm
+                      ? 4.48
+                      : 6.32;
         const fit = Math.max(span / camera.aspect, field) * (1 + 0.201 * compact - 0.121 * tall);
         camera.fov = T.MathUtils.radToDeg(2 * Math.atan(fit / (2 * zoom * radius)));
       }
@@ -1581,6 +1591,13 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
         stroke: cars[0].stroke,
       },
       boxes,
+      caseAt(clientX, clientY) {
+        const r = canvas.getBoundingClientRect();
+        return mail?.pick(camera, {
+          x: (2 * (clientX - r.left)) / r.width - 1,
+          y: 1 - (2 * (clientY - r.top)) / r.height,
+        });
+      },
       bayAt(clientX, clientY) {
         const r = canvas.getBoundingClientRect();
         return shed?.pick(camera, {

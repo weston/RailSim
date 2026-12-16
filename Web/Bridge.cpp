@@ -426,6 +426,7 @@ struct Assembly {
     std::map<int,Seating> cabins;
     Seating& places(const Spec& s,int car){
         const auto role=roleOf(s,car);
+        if(s.degoichi() && (car==3 || car==5))return cabins[2];
         if(s.swallow())return cabins[swallow::Plan{car}.source()];
         if(s.heritage() || s.seto() || s.fittedExpress() || s.eastI() || s.nanatsu() || s.sixDoor(car))return cabins[car];
         if(s.osaka400() && car==3)return cabins[car];
@@ -584,6 +585,14 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             auto copy=val::global("Object").call<val>("assign",val::object(),cars[source]);
             copy.set("offset",s.carOffset(i));
             copy.set("insignia",mesh(swallow::numbers(i),true));
+            cars.set(i,copy);
+            continue;
+        }
+        if(s.degoichi() && (i==3 || i==5)){
+            auto copy=val::global("Object").call<val>("assign",val::object(),cars[2]);
+            copy.set("offset",s.carOffset(i));
+            copy.set("insignia",mesh(vintage::numbers(i),true));
+            if(shop)copy.set("vintage",i);
             cars.set(i,copy);
             continue;
         }
@@ -788,9 +797,16 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             if(shop && i && s.ginga())item.set("ginga",i);
             if(s.vintageCoaches() && i){
                 item.set("swing",true);
+                if(s.degoichi())item.set("insignia",mesh(vintage::numbers(i),true));
                 if(shop){
+                    if(s.parcels(i)){
+                        auto boxes=val::array();
+                        for(int j=0;j<3;j++)boxes.set(j,mesh(vintage::trunks(j),true));
+                        item.set("parcels",object({{"cases",boxes},{"left",mesh(vintage::shutter(-1,-1),true)},
+                            {"right",mesh(vintage::shutter(-1,1),true)},{"hatch",val(vintage::hatch)},{"width",val(vintage::panel)}}));
+                    }
                     item.set("vintage",i);
-                    item.set("start",vintage::window(0));
+                    item.set("start",vintage::first(s,i));
                     item.set("rows",vintage::count(s,i));
                     item.set("pitch",vintage::pitch);
                 }
@@ -1463,7 +1479,7 @@ void movingFrames(Assembly& train,const Spec& s,int i,const Motion& run,bool one
     }else if(s.umekoji() && i){
         for(int j=0;j<doorGroups(s,role,i);j++)train.frame(kyoto::swing(s,i,j,doors));
     }else if(s.vintageCoaches() && i){
-        for(int j=0;j<2;j++)train.frame(swallow::swing(s,i,doors,j));
+        for(int j=0;j<doorGroups(s,role,i);j++)train.frame(swallow::swing(s,i,doors,j));
     }else if(s.swallow() && i){
         if(doorGroups(s,role,i))train.frame(swallow::swing(s,i,doors));
     }else for(int j=0;j<doorGroups(s,role,i);j++)train.frame({doorPosition(s,doors,j,role,i)});

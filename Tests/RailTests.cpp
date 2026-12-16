@@ -69,7 +69,8 @@ static void checkShortRides(){
            !s.fittedExpress() && !s.nanatsu() && !s.jnrLocal() && !s.metroSet() && !s.railCargo() && !s.hauledGoods())assert(s==batch);
         else {
             assert(s.cars>=(s.hitoyoshi()?4:s.ginga() || s.paleo()?5:6) && s.cars<=16 && s.cars>batch.cars);
-            if(s.swallow())assert(estimate(s).capacity==682);
+            if(s.degoichi())assert(estimate(s).capacity==472);
+            else if(s.swallow())assert(estimate(s).capacity==682);
             else if(s.hitoyoshi())assert(estimate(s).capacity==132);
             else if(s.ginga())assert(estimate(s).capacity==176);
             else if(s.shima())assert(estimate(s).capacity==138);
@@ -291,7 +292,7 @@ static void checkGangways(){
             if(s.cars==2 && role==Car::Coach)continue;
             // Check a closed saloon clear of the two open decks and any helper.
             const int coach=s.heritage()?std::max(1,s.cars-3):1;
-            const double width=s.swallow()?swallow::half:s.hitoyoshi()?hito::half:s.ginga()?1.4:s.yamaguchi()?yama::half:s.halfWidth();
+            const double width=s.swallow()||s.vintageCoaches()?swallow::half:s.hitoyoshi()?hito::half:s.ginga()?1.4:s.yamaguchi()?yama::half:s.halfWidth();
             const auto shell=buildCar(s,role,{.oneWay=true,.carIndex=coach});
             // The LSE cab and air conditioners sit above the gangway roof.
             double h=s.lse()?lse::arch:shellHeight(s,role);

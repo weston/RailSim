@@ -37,8 +37,16 @@ void observation(Model&,bool separate);
 
 namespace rail::vintage {
 inline constexpr double pitch=1.47;
-inline int count(const Spec& s,int car){return car==s.cars-1?10:11;}
+inline bool guard(const Spec& s,int car){return car==s.cars-1 || (s.degoichi() && car==4);}
+inline int count(const Spec& s,int car){return s.parcels(car)?6:guard(s,car)?10:11;}
 inline double window(int j){return 2.39+j*pitch;}
-Model coach(const Spec&,int car,Seating*,Model*,Doors*);
+inline double first(const Spec& s,int car){return window(s.parcels(car)?5:0);}
+inline constexpr double hatch=4.187;
+inline constexpr double panel=.873;
+Model shutter(int side,int leaf);
+Model trunks(int index);
+void stores(Model&,bool shop);
+Model numbers(int car);
+Model coach(const Spec&,int car,Seating*,Model*,Doors*,bool separateInterior);
 void compartment(Model&,const Spec&,int car,Seating*);
 }

@@ -7,7 +7,7 @@ constexpr V up{0,0,1};
 
 // The two backs share the wooden frame between bays. Seat anchors are
 // independent of the rack so the same geometry works on either side.
-void bench(Model& m,V center,int k,Seating* seats){
+void bench(Model& m,V center,int k,Seating* seats,Surface fabric,bool classic){
     for(double sign:{-1.,1.}){
         auto at=[&](double x,double y,double z){return center+V{sign*(x-.5*pitch),k*y,z};};
         m.box(CamphorWood,at(.247,0,1.399),{.394,.803,.366});
@@ -17,15 +17,20 @@ void bench(Model& m,V center,int k,Seating* seats){
         m.box(CamphorWood,at(.043,-.418,2.072),{.098,.048,1.059});
         m.box(CherryWood,at(.252,-.394,1.413),{.393,.025,.245});
         for(double x:{.081,.404})m.box(Bronze,at(x,-.412,1.459),{.018,.012,.136});
-        upholster(m,IndigoWeave,at(.291,0,1.588),{.237,.409,.075},{.034,.022,.067},false);
-        upholster(m,IndigoWeave,at(.117,0,2.058),{.052,.402,.421},{.041,.025,.053},false);
+        upholster(m,fabric,at(.291,0,1.588),{.237,.409,.075},{.034,.022,.067},false);
+        upholster(m,fabric,at(.117,0,2.058),{.052,.402,.421},{.041,.025,.053},false);
         m.box(CamphorWood,at(.081,0,1.674),{.097,.83,.067});
         // Cast support with a black lacquer arm. At the end
         // the foot sits on a brass kick plate by the aisle.
         m.beam(Alloy,at(.344,-.426,1.233),at(.326,-.426,1.812),.041,.031);
         m.beam(Alloy,at(.403,-.426,1.812),at(.078,-.426,1.819),.05,.041);
         m.box(Bronze,at(.344,-.426,1.231),{.096,.079,.044});
-        upholster(m,Iron,at(.229,-.431,1.847),{.201,.033,.029},{.019,.015,.02},false);
+        upholster(m,classic?Timber:Iron,at(.229,-.431,1.847),{.201,.033,.029},{.019,.015,.02},false);
+        if(!classic){
+            m.box(CherryWood,at(.064,-.427,2.463),{.142,.042,.169});
+            m.tube(Bronze,at(.097,-.458,2.453),at(.097,-.487,2.453),.036,10);
+            m.box(Timber,at(.158,-.453,2.454),{.171,.049,.018});
+        }
         for(double y:{-.211,.211})if(seats)
             seats->push_back({at(.321,y,1.664),sign>0?0.:pi});
     }
@@ -82,10 +87,12 @@ void globe(Model& m,double d){
 }
 void compartment(Model& m,const Spec& s,int car,Seating* seats){
     const int bays=count(s,car);
-    const double from=window(0)-pitch*.5,to=from+bays*pitch;
+    const double from=first(s,car)-pitch*.5,to=from+bays*pitch;
+    const bool green=s.degoichi() && car>1 && car<s.cars-1;
     for(int k:{-1,1}){
         rack(m,from,to,k,bays);
-        for(int j=0;j<bays;j++)bench(m,{-window(j),.824*k,0},k,seats);
+        for(int j=0;j<bays;j++)bench(m,{-first(s,car)-j*pitch,.824*k,0},k,seats,
+            green?RiverWeave:IndigoWeave,s.degoichi()&&!green);
     }
     partition(m,-from+.039,-1.,car);
     partition(m,-to-.039,1.,car);
@@ -95,7 +102,7 @@ void compartment(Model& m,const Spec& s,int car,Seating* seats){
     }
     for(int k:{-1,1}){
         m.box(Bronze,{-.5*(to+from),k*.413,1.208},{to-from,.012,.008});
-        if(car==s.cars-1){
+        if(guard(s,car)){
             // Two equipment cupboards in the guard's compartment.
             m.box(CamphorWood,{-to-.281,k*.859,1.539},{.482,.752,.631});
             m.box(Timber,{-to-.362,k*.859,1.884},{.673,.808,.059});

@@ -1,5 +1,6 @@
 import { stationBell } from './nozomi-phone.js';
 import { bays, shunter } from './roundhouse.js';
+import { porter } from './ohani.js';
 import { rainSound } from './umekoji.js';
 import { chinaSound } from './swallow.js';
 import { stampSound } from './hitoyoshi.js';
@@ -58,7 +59,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
     const { length, body, nose, steam, tour, engine } = stage;
     const { arms } = stage;
     const { boxes } = stage;
-    let yard, table;
+    let yard, table, packing;
     if (boxes.length)
       frame.insertAdjacentHTML(
         'beforeend',
@@ -149,6 +150,13 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       );
       if (engine) {
         const controls = frame.querySelector('.rr-engine');
+        if (tour.baggage)
+          controls.insertAdjacentHTML(
+            'afterbegin',
+            action('pack', 'Luggage', 'bags', 'Luggage') +
+              action('carry', 'Load', 'up', 'Load') +
+              action('nextcase', 'Next case', 'right', 'Next'),
+          );
         if (tour.turntable)
           controls.insertAdjacentHTML(
             'afterbegin',
@@ -309,6 +317,10 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         if (selection === 'mark') markSlider();
       }
       const zoom = lens.scale(3, dt);
+      if (packing?.busy) {
+        if (packing.step(dt, reduce.matches) && !reduce.matches) effect?.(lockCoupler);
+        if (!packing.busy) caseSlider();
+      }
       if (table?.active && table.step(dt, reduce.matches)) {
         tableSlider();
         if (!reduce.matches) effect?.(lockCoupler);
@@ -319,6 +331,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         zoom,
         distance: metres - (table?.distance ?? 0),
         table,
+        packing,
         crank: (degrees * Math.PI) / 180,
         fanAngle,
         motion,
@@ -360,6 +373,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       if (
         (join && !join.paused) ||
         table?.active ||
+        packing?.busy ||
         (yard && yard.time !== yard.target) ||
         revolving ||
         spinning ||
@@ -393,6 +407,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       );
     }
     function position(selection, downstairs) {
+      if (selection === 'pack') return [tour.baggage, 1.857, -1.517, 0.14, 6.46, 4.276];
       if (selection === 'turntable') return [0, 1.467, -Math.PI / 2, 0.387, 41, 36];
       if (selection === 'yard')
         return [boxes[yard.i].center, 4.693, -1.425, 0.274, 24.86, boxes[yard.i].length < 5 ? 13.98 : 19.44];
@@ -502,6 +517,15 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         if (!moved) motion = 0;
       }
       selection = id;
+      packing = id === 'pack' ? porter() : undefined;
+      if (tour?.baggage) {
+        const b = command('pack');
+        b.hidden = id === 'tour' || id === 'pistons';
+        b.innerHTML = icon(packing ? 'return' : 'bags') + (packing ? 'Back' : 'Luggage');
+        b.setAttribute('aria-label', packing ? 'Back to train' : 'Luggage');
+        command('carry').hidden = command('nextcase').hidden = !packing;
+        command('tour').hidden = !!packing;
+      }
       table = id === 'turntable' ? shunter() : undefined;
       if (tour?.turntable) {
         const b = command('turntable');
@@ -513,7 +537,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       }
       const section = id === 'pistons';
       if (engine) {
-        command('pistons').hidden = id === 'tour' || !!table;
+        command('pistons').hidden = id === 'tour' || !!table || !!packing;
         command('pistons').setAttribute('aria-pressed', section);
         command('revolve').hidden = !section;
         playCycle(section && !reduce.matches);
@@ -521,6 +545,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       spinning = id === 'wheels' && (!repeat || !spinning);
       open = id === 'door' && (!repeat || !open);
       if (
+        packing ||
         table ||
         id === 'snow' ||
         id === 'wheels' ||
@@ -658,8 +683,15 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       }
       frame.classList.toggle(
         'in-cab',
-        !!table || inside || id === 'join' || section || id === 'mark' || loading,
+        !!packing || !!table || inside || id === 'join' || section || id === 'mark' || loading,
       );
+      if (packing) {
+        cursor.setAttribute('aria-label', 'Choose a suitcase');
+        cursor.max = packing.lift.length - 1;
+        caseSlider();
+        invalidate();
+        return;
+      }
       if (table) {
         cursor.setAttribute('aria-label', 'Choose a roundhouse bay');
         cursor.max = bays - 1;
@@ -745,6 +777,24 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
           : seat + ' · ' + model.speed + ' km/h';
         updateSpeed();
       } else updateCar();
+      invalidate();
+    }
+    function caseSlider() {
+      const index = packing.selected,
+        count = packing.lift.length;
+      const title = 'Bag ' + (index + 1);
+      cursor.value = index;
+      cursor.setAttribute('aria-valuetext', title);
+      cursor.parentElement.style.setProperty('--speed', (100 * index) / (count - 1) + '%');
+      frame.querySelector('.rr-caption span').textContent = title + ' · ' + packing.aboard + ' on board';
+      const key = command('carry'),
+        label = packing.unload ? 'Unload' : 'Load';
+      key.innerHTML = icon(packing.unload ? 'down' : 'up') + label;
+      key.setAttribute('aria-label', label);
+    }
+    function transfer(index) {
+      packing.transfer(index);
+      caseSlider();
       invalidate();
     }
     function tableSlider() {
@@ -1216,6 +1266,11 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
     cursor.oninput = () => {
       if (yard) return selectBox(cursor.valueAsNumber);
       if (table) return selectBay(cursor.valueAsNumber);
+      if (packing) {
+        packing.choose(cursor.valueAsNumber);
+        caseSlider();
+        return invalidate();
+      }
       if (selection === 'mark') {
         selectedSign = notice = cursor.valueAsNumber;
         markSlider();
@@ -1280,7 +1335,12 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       button.setAttribute('aria-label', title);
     }
     function actionFor(id) {
-      if (id === 'turntable' && table) preset('front');
+      if (id === 'pack' && packing) preset('front');
+      else if (id === 'carry' && packing) transfer();
+      else if (id === 'nextcase' && packing) {
+        packing.choose((packing.selected + 1) % packing.lift.length);
+        caseSlider();
+      } else if (id === 'turntable' && table) preset('front');
       else if (id === 'bay' && table) selectBay((table.road + 1) % bays);
       else if (id === 'park' && table) {
         table.park();
@@ -1573,6 +1633,12 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
     canvas.addEventListener('pointerdown', lens.start);
     function release(event) {
       if (!lens.release(event)) return;
+      if (packing) {
+        const index = stage.caseAt(event.clientX, event.clientY);
+        if (Number.isInteger(index)) transfer(index);
+        else if (index === 'door') transfer();
+        return;
+      }
       if (table) {
         const bay = stage.bayAt(event.clientX, event.clientY);
         if (Number.isInteger(bay)) {

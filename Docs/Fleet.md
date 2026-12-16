@@ -25,6 +25,7 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 * **Door** opens the entrance. Tap again to close it. Most commuter and subway cars have four pairs of sliding doors on the platform side. The Ginza Line has three pairs. Each Shonan Green Car entrance has one sliding door. On the Chuo Rapid a pair of doors opens at the same spot.
 * On the [E233 Shonan](#two-floors-on-the-starter-train), **Inside** takes you into the selected car. **Green Car** jumps to the double-decker. Switch between **Downstairs** and **Upstairs** to see the same row on the other level.
 * On [D51 498](#open-the-blue-coach-windows) try **Inside → Open windows**. Slide to the last bay to look across the little table.
+* Choose [D51 1](#load-the-baggage-car) and try **Luggage**. Tap the three suitcases on the platform.
 * On [8630 Kyoto](#a-shower-on-the-open-train), choose **Rain** to draw the curtains or **Seats** to fold the benches at the back.
 * On [9600 Kyoto 9633](#park-in-the-roundhouse), choose **Turntable** and tap a numbered bay. Choose **Park** to back the engine inside.
 * On [C62 2 Tsubame](#lunch-on-the-tsubame), choose **Lunch**. Tap the silver cover to see what the chef has made. Try **Deck** in the observation car.
@@ -87,6 +88,16 @@ Open **Train shop → D51 → 3D → Pistons**. Drag the slider to **0°** and t
 **Play** turns the wheels slowly. Pinch out to see the piston rings or pinch in until you can follow the rod all the way to the second driving axle. Turn the engine around to see why the two sides move a quarter turn apart. Tap **Wheels** to put the covers back on.
 
 The [cylinder dimensions](../Art/SOURCES.md#steam-motion) differ across the fleet. On a D51, C62 or C57 the piston travels 660 mm. The other four engines have a 610 mm stroke. The simulated mechanism uses a fixed setting for steam admission. The cutaway shows the moving steel parts and omits steam flow.
+
+### Load the baggage car
+
+Choose **Steam → D51 1 Degoichi → 3D → Luggage**. Tap a case to move it through the big sliding doors. You can also use **Next** and **Load**. Watch for the brass tag under the selected case. When all three are aboard, the doors slide shut. Press **Unload** or tap the doors to bring one down.
+
+| OHaNi 36 · Bag 02 on board | OHa 47 · Four seats each side |
+|---|---|
+| ![Red bag on the rack and two more on the baggage cart](Captures/Fleet/D51-red-case.jpg) | ![A green seating bay with a brass hook on the end of the seat](Captures/Fleet/D51-green.jpg) |
+
+Use **Back** beside **Unload** to see the whole engine. Look at the long cover around the chimney. Tap **Inside** to visit the six blue seating bays in the baggage car. Try the green seats in cars 2 to 5, then count the little windows at the back. The [six vintage coaches](../Art/SOURCES.md#d51-1-and-the-baggage-car) carry 472 people. The game pairs them with Kyoto's engine for a 139.5 m excursion train.
 
 ### Park in the roundhouse
 
@@ -987,7 +998,7 @@ The historical trains draw on the [Shinkansen design timeline](https://www.jttri
 
 | ID | Steam | Wheel arrangement in the model |
 | ---: | --- | --- |
-| 20 | [D51 Degoichi](../Art/Fleet/D51.jpg) | 2-8-2 |
+| 20 | [D51 1 Degoichi](../Art/Fleet/D51.jpg) | 2-8-2 with six vintage coaches |
 | 21 | [C62 2 Tsubame](../Art/Fleet/C62.jpg) | 4-6-4 · 13 coaches, [lunch in car 9 and an open observation deck](#lunch-on-the-tsubame) |
 | 22 | [C11 171 Winter](../Art/Fleet/C11.jpg) | 2-6-4 tank engine · [Winter Marsh train with five coaches](#a-snack-on-the-winter-train) |
 | 23 | [C57](../Art/Fleet/C57.jpg) | 4-6-2 · [SL Yamaguchi and five 35 Series coaches](#run-the-little-steam-engine) |

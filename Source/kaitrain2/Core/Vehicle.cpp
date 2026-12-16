@@ -1573,7 +1573,12 @@ Model buildCar(Spec spec,Car role,CarBuild options){
         return m;
     }
     if(spec.umekoji())return kyoto::coach(spec,role==Car::Tail?2:1,seats,trucks,doors,separateInterior);
-    if(spec.vintageCoaches())return vintage::coach(spec,role==Car::Tail?spec.cars-1:carIndex,seats,trucks,doors);
+    if(spec.vintageCoaches()){
+        const int car=role==Car::Tail?spec.cars-1:carIndex;
+        auto coach=vintage::coach(spec,car,seats,trucks,doors,separateInterior);
+        if(spec.degoichi()&&!separatePanels)coach.mount(vintage::numbers(car),{});
+        return coach;
+    }
     if(spec.swallow()){
         const int car=role==Car::Tail?13:carIndex;
         auto coach=swallow::coach(spec,car,seats,trucks,doors,separateInterior);

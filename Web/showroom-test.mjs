@@ -370,6 +370,16 @@ export async function showroomTest(browser, url, engine) {
               window.frameCheck.diesel = { z: o.instanceMatrix.array[14], count: o.count };
             if (o.name === 'Far hood') window.frameCheck.far = o.visible;
             if (o.name === 'Cylinder jacket') window.frameCheck.covered = o.visible;
+            if (o.name === 'Baggage door') window.frameCheck.loading = o.position.x;
+            if (o.name.startsWith('Parcel ')) {
+              const pt = new Vector3(0, 0, 0.249).applyMatrix4(o.matrixWorld).project(camera);
+              const r = renderer.domElement.getBoundingClientRect();
+              (window.frameCheck.cases ??= []).push({
+                lane: o.position.y,
+                x: r.left + (r.width * (1 + pt.x)) / 2,
+                y: r.top + (r.height * (1 - pt.y)) / 2,
+              });
+            }
             if (o.name === 'Turntable bridge' && o.parent.visible) window.frameCheck.bridge = o.rotation.z;
             if (o.name === 'Valve gear') window.frameCheck.axle = o.getWorldPosition(new Vector3()).length();
             if (o.name === 'Roundhouse bay numbers' && o.parent.visible) {
@@ -1088,6 +1098,7 @@ export async function showroomTest(browser, url, engine) {
     const top = await scroll();
     await tap('look:9600');
     await ready();
+    await fits(320, 568);
     await p.waitForFunction(() => window.frameCheck.covered === true);
     await action('pistons');
     await p.waitForFunction(() => window.frameCheck.covered === false);
@@ -1170,6 +1181,60 @@ export async function showroomTest(browser, url, engine) {
     await closed();
     assert.ok(Math.abs(top - (await scroll())) < 2);
     assert.equal(await p.locator('.rr-shelf-head select').inputValue(), '3');
+    await tap('look:D51');
+    await ready();
+    await fits(320, 568);
+    await action('pack');
+    await p.waitForFunction(() => window.frameCheck.loading < -0.87 && window.frameCheck.cases?.length === 3);
+    await fits(568, 320);
+    await fits(320, 568);
+    await fits(390, 844);
+    const parcels = (await sample()).cases;
+    assert.ok(parcels.every(({ lane }) => lane < -2.34));
+    await p.touchscreen.tap(parcels[1].x, parcels[1].y);
+    await p.waitForFunction(() => window.frameCheck.cases[1].lane > 0.2);
+    await action('carry');
+    await action('carry');
+    await p.waitForFunction(
+      () => window.frameCheck.loading === 0 && window.frameCheck.cases.every(({ lane }) => lane > 0.2),
+    );
+    assert.match(await p.locator('.rr-caption span').textContent(), /3 on board/);
+    assert.equal(await p.locator('[data-model=carry]').getAttribute('aria-label'), 'Unload');
+    await action('nextcase');
+    await slider.fill('1');
+    await action('carry');
+    await p.waitForFunction(
+      () => window.frameCheck.loading < -0.87 && window.frameCheck.cases[1].lane < -2.34,
+    );
+    const smooth = await p.evaluate(async () => {
+      const { porter } = await import('./ohani.js');
+      const cart = porter();
+      cart.transfer(0);
+      cart.transfer(1);
+      cart.transfer(2);
+      for (let n = 0; n < 184; n++) {
+        if (n === 47 || n === 61) cart.transfer(2);
+        cart.step(0.02, false);
+        if (cart.gap !== 1 && cart.lift.some((x) => x > 0 && x < 1)) return false;
+      }
+      return cart.aboard === 3 && !cart.busy && cart.gap === 0;
+    });
+    assert.ok(smooth, 'Keep the doors open until the luggage is clear');
+    await action('pack');
+    await p.waitForFunction(
+      () => window.frameCheck.loading === 0 && window.frameCheck.cases.every(({ lane }) => lane > 0.2),
+    );
+    await action('tour');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Bay 1 of 6');
+    await action('side');
+    await slider.fill('408');
+    await action('tour');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Bay 1 of 11');
+    await action('rear');
+    await action('tour');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Bay 1 of 10');
+    await action('close');
+    await closed();
     await tap('look:Gunma');
     await ready();
     await p.waitForFunction(() => window.frameCheck.sashes.length === 6);

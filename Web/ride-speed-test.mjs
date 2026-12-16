@@ -64,6 +64,7 @@ export async function rideSpeeds(page, engine) {
                   'C62',
                   '8620',
                   '9600',
+                  'D51',
                   'C11',
                   'Yama',
                   '201',
@@ -429,7 +430,7 @@ export async function rideSpeeds(page, engine) {
                       ? 10
                       : m.code === 'Chuo'
                         ? 12
-                        : ['Gunma', '285', 'GSE', 'Yama'].includes(m.code)
+                        : ['Gunma', '285', 'GSE', 'Yama', 'D51'].includes(m.code)
                           ? 7
                           : ['323', 'K80000', 'AE', '001', 'E261', 'Stars', 'RailStar'].includes(m.code)
                             ? 8
@@ -533,6 +534,7 @@ export async function rideSpeeds(page, engine) {
           m.code !== 'DD51' &&
           m.code !== '8620' &&
           m.code !== '9600' &&
+          m.code !== 'D51' &&
           m.code !== 'C62' &&
           m.code !== 'Hito' &&
           m.code !== 'Ginga' &&
@@ -615,6 +617,7 @@ export async function rideSpeeds(page, engine) {
         m.code !== 'Gunma' &&
         m.code !== '8620' &&
         m.code !== '9600' &&
+        m.code !== 'D51' &&
         m.code !== 'C62' &&
         m.code !== 'Hito' &&
         m.code !== 'Ginga' &&
@@ -1147,6 +1150,27 @@ export async function rideSpeeds(page, engine) {
             )
         )
           throw Error('Incorrect double-header, gates, or return-trip coach order');
+      }
+      if (m.code === 'D51') {
+        const coaches = cars.slice(1);
+        if (
+          m.speed !== 85 ||
+          m.rideCapacity !== 472 ||
+          cars[0].span !== 19.25 ||
+          Math.abs(cars[6].offset + cars[6].span - 139.5) > 1e-5 ||
+          coaches.map((c) => c.seats.length / 4).join(',') !== '48,88,88,80,88,80' ||
+          new Set(coaches.map((c) => c.body)).size !== 4 ||
+          new Set(coaches.map((c) => c.insignia)).size !== 6 ||
+          coaches.some(
+            (c, i) =>
+              !c.swing ||
+              c.vintage ||
+              c.parcels ||
+              c.parts.length !== (i ? 6 : 5) ||
+              c.singleDoors.length !== (i ? 2 : 1),
+          )
+        )
+          throw Error('D51 1 OHaNi, OHa, SuHaFu or coach plaques');
       }
       if (m.code === '9600') {
         if (
@@ -2680,6 +2704,14 @@ export async function rideSpeeds(page, engine) {
         display.cars.slice(1).some((c, i) => c.vintage !== i + 1 || c.rows !== 11 - i || c.pitch !== 1.47)
       )
         throw Error('Kyuroku seat bays');
+      if (
+        expected.code === 'D51' &&
+        (display.cars
+          .slice(1)
+          .some((c, i) => c.vintage !== i + 1 || c.seats.length !== 32 * c.rows || !!c.parcels !== !i) ||
+          display.cars[1].parcels.cases?.length !== 3)
+      )
+        throw Error('D51 loading door and coach rows');
       if (expected.code === 'C62' && (!display.cars[13]?.salon || !display.cars[13].balcony))
         throw Error('Tsubame deck');
       if (expected.code === 'Hito' && display.cars.some((c, i) => (c.hitoyoshi || 0) !== i))
@@ -2736,7 +2768,7 @@ export async function rideSpeeds(page, engine) {
       const handles = split(m) ? 2 : Number(handle);
       if (
         cars.at(-1).parts.length !==
-        (m.code === '9600'
+        (m.code === '9600' || m.code === 'D51'
           ? 6
           : m.code === '8620'
             ? 13

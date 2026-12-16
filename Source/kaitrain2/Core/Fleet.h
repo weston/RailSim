@@ -66,7 +66,7 @@ inline constexpr std::array<Profile,int(Series::Count)> fleet{{
     {"E8",  "E8   Tsubasa",        Finish::Violet,  0xf5f6f4,0xf59921,0x826448,900,3,300,23,1.48,40,53,1440},
     {"E3",  "E3   Tsubasa",        Finish::Violet,  0xf9f9f6,0xf69923,0x6b618d,600,3,275,23,1.48,42,48,1110},
     {"E2",  "E2   Yamabiko",       Finish::Blue,    0xf2f3f6,0xd63778,0x565689,872,4,275,25,1.65,46,50,1320},
-    {"D51", "D51   Degoichi",      Finish::Graphite,0x392f2d,0xb08648,0x6d3035,1020,4,85,21,1.45,63,40,465},
+    {"D51", "D51 1   Degoichi",      Finish::Graphite,0x392f2d,0xb08648,0x6d3035,1020,4,85,21,1.45,63,40,465},
     {"C62", "C62 2   Tsubame",        Finish::Graphite,0x293c54,0xd0ab65,0x31516d,1150,4,110,22,1.47,66,41,565},
     {"C11", "C11 171   Winter",          Finish::Graphite,0x5c3932,0xcbab6c,0x804541,812,3,75,12.75,1.42,51,32,320},
     {"C57", "C57   Lady",          Finish::Graphite,0x63353b,0xb99860,0x783d41,1074,3,100,21,1.43,55,36,495},
@@ -180,6 +180,7 @@ struct Spec {
         if(railStar())return 349.;
         if(umekoji())return 83.33+2.*30.;
         if(kyuroku())return 94.85+32.7+33.2;
+        if(degoichi())return 123.5+34.2+3.*33.7+36.3+35.5;
         if(swallow())return 145.17+34.5+5.*33.2+5.*35.1+39.2+44.3;
         if(hitoyoshi())return 83.33+3.*34.;
         if(ginga())return 100.2+42.1+33.3+32.5+38.7;
@@ -199,6 +200,7 @@ struct Spec {
         // KiHa 142 carries two engines. KiHa 143 adds a third at the tail.
         if(umekoji())return 810.;
         if(kyuroku())return 724.;
+        if(degoichi())return 1100.;
         if(swallow())return 1610.;
         if(hitoyoshi())return 895.;
         if(ginga())return 1010.+2*220.+331.;
@@ -343,7 +345,9 @@ struct Spec {
     // The short boiler distinguishes the two museum coaches from old saved drafts.
     bool umekoji()const{return series==Series::Mogul && cars==3 && noseCm==800;}
     bool kyuroku()const{return series==Series::Consolidation && cars==3 && noseCm==846;}
-    bool vintageCoaches()const{return kyuroku();}
+    bool degoichi()const{return series==Series::D51 && cars==7;}
+    bool parcels(int car)const{return degoichi() && car==1;}
+    bool vintageCoaches()const{return kyuroku() || degoichi();}
     bool heritage()const{return vintageCoaches() || umekoji() || swallow() || hitoyoshi() || yamaguchi() || shitsugen() || ginga();}
     bool tandem()const{return series==Series::Yamaguchi && cars==7;}
     bool helper(int car)const{return tandem() && car==1;}
@@ -449,7 +453,7 @@ struct Spec {
         // Keep both extreme coupler faces in the envelope. The intermediate
         // joints split a half metre between the two adjoining bodies.
         if(umekoji())return !car?16.679:car==1?17.5:17.75;
-        if(vintageCoaches())return !car?16.313:car==cars-1?19.75:19.5;
+        if(vintageCoaches())return !car?(degoichi()?19.25:16.313):car==cars-1?19.75:19.5;
         if(swallow())return !car?21.225:car==13?19.75:19.5;
         if(hitoyoshi())return !car?16.515:car==3?19.75:19.5;
         if(ginga())return !car?18.025:car==4?19.75:19.5;
@@ -636,6 +640,7 @@ inline Spec ridePreset(Series id){
         case Series::C62:train.cars=14;break;
         case Series::Mogul:train.noseCm=800;break;
         case Series::Consolidation:train.noseCm=846;break;
+        case Series::D51:train.cars=7;break;
         case Series::Hitoyoshi:train.noseCm=800;train.cars=4;break;
         case Series::Paleo:case Series::Ginga:train.cars=5;break;
         case Series::Yamaguchi:train.cars=7;break;

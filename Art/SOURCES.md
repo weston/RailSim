@@ -43,6 +43,12 @@ Mapzen. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Adminis
 
 kaitrain2 quantizes the heights, groups sea samples and estimates structure types for gameplay. Mapzen and the source agencies have no role in those estimates.
 
+## D51 1 and the baggage car
+
+The [Kyoto Railway Museum](https://www.kyotorailwaymuseum.jp/enjoying/watching/vehicle/roundhouse-platform/) lists the 19.5 m length of D51 1. [D51 photographs](https://www.agui.net/tasya/jnr/jnrD51.html) informed the continuous top fairing, lamp brackets, footboards and number plate. The date on the small line of type is a game detail.
+
+This is a fictional pairing with the six older Takasaki coaches in [JR East's 2017 seat plan](https://www.jreast.co.jp/takasaki/special_train/pdf/2017spring.pdf#page=2). [Coach photographs](https://tetsudou-tabi.com/sl-takasaki/) informed the door arrangements, paired windows, racks and upholstery colors. The cases, bag numbers, trolley and demonstration of loading are original. The case animation compresses the trip to the luggage rack. The museum photographs and passenger diagrams are references only.
+
 ## 9633 and the roundhouse
 
 The [Kyoto Railway Museum catalogue](https://www.kyotorailwaymuseum.jp/enjoying/watching/vehicle/roundhouse-platform/) informs the engine length and number. The [9600 class record](https://ja.wikipedia.org/wiki/国鉄9600形蒸気機関車) informed the rigid three-axle tender. The coach pairing is an imagined excursion using the seating and end arrangements in [OHa 35 and OHaFu 33 photographs](https://kanorail.peewee.jp/PC/Oha35kei.htm). The cut woodwork, iron trim, lamps and fabric are original geometry and shaders.

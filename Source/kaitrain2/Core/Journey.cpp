@@ -117,9 +117,9 @@ void Motion::advance(const Spec& s,const Controls& input,double dt,int direction
     // Starting effort on the four M250 motors is a gameplay estimate.
     // Full runs reach the rated 168 kN at about 75 km/h. Short rides
     // give heavy freight a longer power band to fit the run-up.
-    const bool heavy=s.hauledGoods() || s.railCargo() || s.swallow();
+    const bool heavy=s.hauledGoods() || s.railCargo() || s.swallow() || s.degoichi();
     // On the Hudson, one engine pulls thirteen unpowered coaches.
-    const double startKN=s.umekoji()?94.:s.swallow()?162.:s.aichi()?164.8:s.kintaro()?411.9:s.momotaro()?294.:s.railCargo()?289.:s.type().forceKN*s.cars;
+    const double startKN=s.umekoji()?94.:s.degoichi()?166.:s.swallow()?162.:s.aichi()?164.8:s.kintaro()?411.9:s.momotaro()?294.:s.railCargo()?289.:s.type().forceKN*s.cars;
     // The DD51 oil train weighs over ten times the locomotive.
     // C62 2 hauls the full express solo, even on mountain trips.
     // Give them a little more run-up assistance on the compressed

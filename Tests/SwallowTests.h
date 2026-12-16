@@ -60,8 +60,56 @@ static void checkVintage(){
     }
 }
 
+static void checkDegoichi(){
+    const auto s=ridePreset(Series::D51);
+    assert(s.degoichi() && !preset(s.series).degoichi());
+    assert(s.cars==7 && std::abs(s.trainLength()-139.5)<1.e-6 && estimate(s).capacity==472);
+    int counts[]={0,48,88,88,80,88,80};
+    for(int i=1;i<=6;i++){
+        auto role=roleOf(s,i);
+        Seating seats;
+        Doors doors;
+        Model trucks;
+        auto shell=buildCar(s,role,{.seats=&seats,.trucks=&trucks,.oneWay=true,.doors=&doors,.carIndex=i,
+            .separatePanels=true,.separateInterior=true});
+        assert(std::abs(s.carOffset(i)-s.carOffset(i-1)-s.length(i-1)-.5)<1.e-5);
+        checkMesh(shell);checkMesh(trucks);
+        checkLampPositions(s,shell,role,true);
+        assert(seats.size()==size_t(counts[i]) && doorGroups(s,role,i)==(i==1?1:2));
+        assert(shell.meshes.count(i==6||i==1?IndigoWeave:RiverWeave));
+        for(int j=0;j<counts[i]/8;j++){
+            double x=-vintage::first(s,i)-j*vintage::pitch;
+            int inBay=0;
+            for(auto [pos,dir]:seats)if(std::abs(x-pos.x)<.5)inBay++;
+            assert(inBay==8);
+            for(double dx:{-.291,.291})
+                assert(obstruction(s,shell,{x+dx,.847,2.511},{x+dx+.001,1.639,2.511})==Count);
+        }
+        for(int j=0;j<doorGroups(s,role,i);j++){
+            double x=entryCenter(s,role,j,i);
+            V a{x,1.11,1.813},b{x+.001,1.71,1.813};
+            assert(obstruction(s,shell,a,b)==Count && obstruction(s,doors[j],a,b)!=Count);
+            Model open;
+            open.mount(doors[j],swallow::swing(s,i,1.,j));
+            assert(obstruction(s,open,a,b)==Count);
+        }
+        if(i==1){
+            auto closed=buildCar(s,role,{.oneWay=true,.carIndex=i});
+            for(int j:{-1,1}){
+                const double x=-vintage::hatch+.446*j;
+                V a{x,-1.,1.609},b{x+.001,-1.731,1.609};
+                assert(obstruction(s,shell,a,b)==Count && obstruction(s,closed,a,b)!=Count);
+                auto leaf=vintage::shutter(-1,j);
+                assert(obstruction(s,leaf,a,b)!=Count);
+                checkMesh(leaf);
+            }
+            for(int j=0;j<3;j++)checkMesh(vintage::trunks(j));
+        }
+    }
+}
 static void checkSwallow(){
     checkVintage();
+    checkDegoichi();
     const auto s=ridePreset(Series::C62);
     assert(s.swallow() && s.cars==14 && s.speedKmh==110);
     assert(!preset(s.series).swallow() && !s.tsubame());

@@ -336,7 +336,7 @@ function firstNozomi(name) {
 }
 
 function moquette(name) {
-  if (name !== 'IndigoWeave') return '';
+  if (name !== 'IndigoWeave' && name !== 'RiverWeave') return '';
   return `
     vec2 p=vec2(vTuft.y,vTuft.z-vTuft.x);
     vec2 q=p*vec2(27.,58.);
@@ -349,6 +349,7 @@ function moquette(name) {
 
 const patterns = {
   9600: moquette,
+  D51: moquette,
   Paleo(name) {
     if (name !== 'PlumWeave') return '';
     return `

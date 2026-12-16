@@ -90,7 +90,7 @@ void smokebox(Model& m,const Spec& s,double h,double r){
     }
     for(int i=0;i<28;i++){
         auto bar=[&](int j){double a=.203+j*(pi-.406)/28.;return V{-1.052,r*.909*std::cos(a),h+r*.909*std::sin(a)};};
-        m.tube(early?Stripe:Alloy,bar(i),bar(i+1),.016,6);
+        m.tube(early?Stripe:s.degoichi()?Silver:Alloy,bar(i),bar(i+1),s.degoichi()?.021:.016,6);
         if(i%7==0)m.tube(Iron,bar(i)-V{.079,0,0},bar(i),.019,6);
     }
     V center{-.84,0,h};
@@ -108,8 +108,25 @@ void smokebox(Model& m,const Spec& s,double h,double r){
         }
     }else m.tube(Silver,{-.879,0,h-.006},{-.896,0,h-.331},.023);
     bool red=s.series==Consolidation || s.series==Yamaguchi;
-    numberPlate(m,{-.933,0,h+.374},{1,0,0},{0,1,0},identity(s.series),s.series==C11 || s.series==Gunma || s.bodySeries()==C58 || s.series==Yamaguchi?.123:.139,
-                Stripe,red?Carmine:Rubber);
+    if(s.degoichi()){
+        // Cast plate with the small works line below the engine number.
+        const V centre{-.955,0,h+.446};
+        m.box(Iron,centre,{.089,.668,.327});
+        m.box(Stripe,centre+V{.052,0,0},{.021,.644,.311});
+        m.box(Rubber,centre+V{.065,0,0},{.013,.617,.281});
+        numberPlate(m,centre+V{.073,0,.032},{1,0,0},{0,1,0},"D511",.149,Stripe,Rubber,false);
+        numberPlate(m,centre+V{.073,0,-.09},{1,0,0},{0,1,0},"1936",.031,Stripe,Rubber,false);
+        for(double y:{-.513,.513}){
+            m.tube(Iron,{-1.023,y,h-.108},{-.946,y,h-.108},.022,8);
+            m.tube(Iron,{-1.023,y,h+.108},{-.946,y,h+.108},.022,8);
+            m.tube(Paint,{-.946,y,h-.108},{-.946,y,h+.108},.015,9);
+        }
+        // Power lead to the smaller lamp on the driver's side.
+        m.tube(Paint,{-1.206,-.697,h+.594},{-1.206,-.697,h+r+.121},.022,8);
+        m.tube(Paint,{-1.206,-.697,h+r+.121},{-1.206,-.369,h+r+.121},.022,8);
+    }else numberPlate(m,{-.933,0,h+.374},{1,0,0},{0,1,0},identity(s.series),
+        s.series==C11 || s.series==Gunma || s.bodySeries()==C58 || s.series==Yamaguchi?.123:.139,
+        Stripe,red?Carmine:Rubber);
     lantern(m,{-.914,0,h+r+.186},early?.184:.159,s.bodySeries()==Mogul);
     if(s.series!=Yamaguchi && (s.bodySeries()==D51||s.series==C62||red))lantern(m,{-1.032,-.35,h+r+.181},red?.136:.108,false);
     if(s.series==Gunma || s.series==Yamaguchi){
@@ -188,6 +205,24 @@ void stackAndDomes(Model& m,const Spec& s,double h,double r){
     m.tube(Shadow,{-2.28,0,3.953},{-2.28,0,3.976},collar*.806,32);
     if(s.series==D51){
         bonnet(m,-L*.513,base+.336,L*.776,.882,.259);
+        if(s.degoichi()){
+            // Section joints over the longitudinal feedwater heater
+            // and the broad inspection plates on the sand box.
+            for(double d:{3.048,5.248,7.778}){
+                auto edge=[&](int j){
+                    double t=j*pi/26.;
+                    return V{-d,.443*std::cos(t),base+.335+.262*std::sin(t)};
+                };
+                for(int j=0;j<26;j++)m.tube(Iron,edge(j),edge(j+1),.009,6);
+                for(double y:{-.445,.445})m.tube(Iron,{-d,y,base+.012},{-d,y,base+.338},.01,6);
+            }
+            for(double d:{5.775,7.067}){
+                const V a{-d,0,base+.513};
+                m.tube(Iron,a,a+V{0,0,.103},.214,24);
+                m.tube(Paint,a+V{0,0,.101},a+V{0,0,.13},.237,24);
+                m.box(Alloy,a+V{0,0,.141},{.133,.023,.022});
+            }
+        }
         for(int side:{-1,1}){
             double y=.443*side;
             for(int i=0;i<21;i++){

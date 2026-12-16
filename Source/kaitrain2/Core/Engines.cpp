@@ -238,9 +238,11 @@ Model buildSteam(const Spec& s,bool movingHandle,Model* chassis,Model* cover,boo
         m.tube(Iron,{-1.35,k*(r+.077),h+.147},{-L,k*(r+.077),h+.147},.03);
         for(double x=1.57;x<L;x+=.66)m.tube(Silver,{-x,k*r,h+.147},{-x,k*(r+.11),h+.147},.018,7);
         for(int j=0;j<3;j++)m.tube(j==2?Stripe:Iron,{-2.17,k*(r+.051),1.95+j*.097},{-L,k*(r+.051),1.95+j*.097},.036);
-        for(double x:{-.584,-1.491})frame.tube(Alloy,{x,k*1.186,1.161},{x,k*1.186,2.136},.031);
-        frame.tube(Silver,{-.584,k*1.186,2.136},{-1.491,k*1.186,2.136},.025);
-        lamp(frame,{-.517,k*.913,1.342},.082,true);
+        if(!s.degoichi()){
+            for(double x:{-.584,-1.491})frame.tube(Alloy,{x,k*1.186,1.161},{x,k*1.186,2.136},.031);
+            frame.tube(Silver,{-.584,k*1.186,2.136},{-1.491,k*1.186,2.136},.025);
+            lamp(frame,{-.517,k*.913,1.342},.082,true);
+        }
         if(tank){
             m.box(Paint,{-L*.691,k*.92,2.228},{L*.577,.827,1.133});
             for(double z:{1.751,2.744})m.tube(Alloy,{-L,k*1.339,z},{-L*.404,k*1.339,z},.021);

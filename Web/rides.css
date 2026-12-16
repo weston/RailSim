@@ -2477,15 +2477,16 @@
   }
 }
 @media (max-width: 375px), (max-height: 510px) and (max-width: 625px) {
-  #rr-exhibit .rr-tours:has([data-model='miniature'], [data-model='lunch'], [data-model='screen']) svg {
+  #rr-exhibit .rr-tours:has([data-model='miniature'], [data-model='lunch'], [data-model='screen'], [data-model='pack'], [data-model='turntable']) svg {
     display: none;
   }
-  #rr-exhibit .rr-tours:has([data-model='miniature'], [data-model='lunch'], [data-model='screen']) button {
+  #rr-exhibit .rr-tours:has([data-model='miniature'], [data-model='lunch'], [data-model='screen'], [data-model='pack'], [data-model='turntable']) button {
     font-size: 13px;
     padding-inline: 6px;
     gap: 0;
   }
 }
+#rr-exhibit .rr-tours :is([data-model='park'], [data-model='carry']),
 #rr-exhibit .rr-lift [data-model='lift'] {
   background: #0b6248;
   color: white;
