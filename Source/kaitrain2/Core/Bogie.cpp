@@ -1,4 +1,5 @@
 #include "Bogie.h"
+#include "Corridor.h"
 #include "Ginza.h"
 #include "Osaka400.h"
 #include "EastI.h"
@@ -365,9 +366,14 @@ static bool driven(const Spec& s,Car role,double cx,int car){
         (!s.locomotive() || hauler || id==Series::M250);
 }
 
-Frame steerTruck(const Spec& s,int car,double x,double distance,Frame body,const Corridor* route,bool reverse){
+Frame steerTruck(const Spec& s,int car,double x,double distance,Frame body,const Corridor* route,
+                 bool reverse,bool otherTrack){
     const double sign=reverse?-1.:1.;
-    const auto rail=track(distance-sign*(s.carOffset(car)-x),route);
+    const double at=distance-sign*(s.carOffset(car)-x);
+    auto rail=track(at,route);
+    // The second line fans out at a station. Sample its direction at
+    // the truck centre, just like the sleepers and the carriage above.
+    if(otherTrack && route)rail=route->otherTrack(at,rail);
     auto local=[&](V d){
         auto dot=[&](V axis){return d.x*axis.x+d.y*axis.y+d.z*axis.z;};
         return V{dot(body.forward),dot(body.left),dot(body.up)};

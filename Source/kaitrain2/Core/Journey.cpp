@@ -90,7 +90,7 @@ Frame carriage(double distance,int car,const Spec& spec,double offset,const Corr
         const int other=15-car;
         const double otherEnd=distance-sign*spec.carOffset(other);
         const double a=spec.truckInset(other,false),b=length-spec.truckInset(other,true);
-        const V first=center(otherEnd-sign*a,line),last=center(otherEnd-sign*b,line);
+        const V first=ride(otherEnd-sign*a),last=ride(otherEnd-sign*b);
         auto tip=[&](int i){return i==7?length-maxRecess:maxRecess;};
         const auto partner=aligned((first+last)*.5,first-last);
         const V theirs=partner.point({(a+b)*.5-tip(other),0,1.092});

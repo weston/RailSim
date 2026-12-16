@@ -419,7 +419,7 @@ static void checkRunningLines(){
         // bogie under the cab sits further in than the one at the gangway.
         // Walk from the lead coupler through both changes of spacing and
         // check the midpoint and direction of every pair independently.
-        for(const auto& train:{ridePreset(Series::Jet500),ridePreset(Series::Rapit),
+        for(const auto& train:{ridePreset(Series::E233),ridePreset(Series::Jet500),ridePreset(Series::Rapit),
                                ridePreset(Series::GSE),ridePreset(Series::VSE),ridePreset(Series::LSE)}){
             for(bool adjacent:{false,true})for(int direction:{1,-1}){
                 for(double head:{238.,345.,1255.,1362.}){
@@ -436,10 +436,33 @@ static void checkRunningLines(){
                         const auto a=axle(front),b=axle(rear);
                         assert((body.point({-(front+rear)*.5,0,0})-(a+b)*.5).norm()<1.e-6);
                         assert((body.forward-(a-b).unit()).norm()<1.e-6);
+                        // A passing bogie follows its own sleepers, even
+                        // with a different bearing on the player's line.
+                        for(int j=0;j<(train.articulated()&&i?1:2);j++){
+                            const double x=train.articulated()?jacobs::pivot(train,i,j):passengerTruck(train,i,j).x;
+                            const auto pivot=train.articulated()?
+                                jacobs::suspension(train,i,j,head,body,&line,direction<0,adjacent):
+                                steerTruck(train,i,x,head,body,&line,direction<0,adjacent);
+                            const double at=nose+direction*x;
+                            auto rail=track(at,&line);
+                            if(adjacent)rail=line.otherTrack(at,rail);
+                            assert((body.point(pivot.forward)-body.origin-rail.forward*direction).norm()<1.e-6);
+                            assert((body.point(pivot.left)-body.origin-rail.left*direction).norm()<1.e-6);
+                        }
                         nose-=direction*(length+train.gap());
                     }
                 }
             }
+        }
+        // Both ends of the coupled Max must sample the same railway.
+        const auto pair=ridePreset(Series::MaxTwin);
+        for(bool back:{false,true})for(double at:{80.,236.,1345.,1520.}){
+            const double head=at+(back?-1.:1.)*pair.carOffset(8);
+            const auto a=carriage(head,7,pair,0.,&line,back,true);
+            const auto b=carriage(head,8,pair,0.,&line,back,true);
+            const V tip=a.point({-pair.length(7)+maxRecess,0,1.092});
+            assert((tip-b.point({-maxRecess,0,1.092})).norm()<1.e-6);
+            assert((tip-line.otherTrack(at,track(at,&line)).origin).norm()<1.2);
         }
         // A short platform may put the transition in a tunnel or on a
         // bridge. Check real wire vertices on both rails over the fan.

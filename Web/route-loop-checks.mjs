@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict';
+import { Matrix4, Vector3 } from 'three';
+import { passingRate, passingPosition } from './route-crossings.js';
+import { panel } from './route-profile.js';
 
 // Independent of the native rail builder. Check both sides of every
 // turnout against the surveyed centre, including when the ticket starts
@@ -33,4 +36,45 @@ export function checkLoop(run, models, core) {
     assert.equal(profile[index][2], 0, 'Loop reaches the tunnel');
     if (Math.abs(s - at) <= train.rideLength / 2) assert.equal(Math.abs(loopOffset(run, s)), 4.4);
   }
+}
+
+// Sample both station approaches that the passing train can reach
+// during this ride. Put the leading pivot exactly over a fastening row.
+// The displayed bogie and both axles must follow the second track even
+// when the car spans the bend and the two track directions differ.
+export function checkPassing(run, models, core) {
+  const { meet } = run.scenery;
+  if (!meet || meet.waiting || !run.approachLength) return;
+  const index = models.findIndex((m) => m.code === meet.code);
+  if (models[index].freight) return;
+  core.passing(1, index, meet.at, true, 0, true);
+  const cars = core.assemble(1);
+  assert.ok(cars.every((car) => car.bogies?.length === 2), meet.code);
+  // Scene appends the independent bogies after all body and axle frames.
+  const first = core.pose(1);
+  const pivot = first.length - 2 * cars.length * 16;
+  const x = first[pivot + 12];
+  const pitch = run.railPitch;
+  const half = run.profile.some((cell) => panel(cell[9])) ? 0.5 : 0;
+  const centre = run.course[0][0] + run.approachLength * 0.5;
+  const length = run.km * 1000;
+  let samples = 0;
+  for (const s of [centre, length - centre]) {
+    const row = Math.round(s / pitch - half);
+    const head = (row + half) * pitch + x;
+    const player = meet.at + (meet.at - head) / passingRate;
+    if (player < 0 || player > length) continue;
+    core.passing(1, index, passingPosition(meet, player), true, 0, true);
+    const frames = core.pose(1);
+    const rail = core.fasteningFrames(row, 1);
+    const body = new Matrix4().fromArray(frames, 3);
+    const left = new Vector3().fromArray(rail, 16 + 4).negate();
+    const label = run.origin + ' ' + meet.code + ' approaching row ' + row;
+    for (const offset of [pivot, 3 + 16, 3 + 32]) {
+      const axle = new Vector3().fromArray(frames, offset + 4).transformDirection(body);
+      assert.ok(axle.distanceTo(left) < 1e-5, label);
+    }
+    samples++;
+  }
+  assert.ok(samples > 0, meet.code + ' never reached either approach');
 }

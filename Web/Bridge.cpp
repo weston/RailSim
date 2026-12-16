@@ -1573,13 +1573,13 @@ val assemble(int slot) {
 }
 
 void movingFrames(Assembly& train,const Spec& s,int i,const Motion& run,bool oneWay,bool shop,
-                  Frame parent={},const Corridor* line=nullptr,bool reverse=false){
+                  Frame parent={},const Corridor* line=nullptr,bool reverse=false,bool otherTrack=false){
     const auto role=roleOf(s,i);
     const auto& gear=train.runningGear(s,i);
     if(train.independent){
         for(int j:{0,1}){
             const auto t=passengerTruck(s,i,j);
-            auto pivot=steerTruck(s,i,t.x,run.position,parent,line,reverse);
+            auto pivot=steerTruck(s,i,t.x,run.position,parent,line,reverse,otherTrack);
             for(int k:{0,1})train.frame(jacobs::bearing(pivot,t.x,gear[2*j+k].pose(run.position)));
             // Turn the fittings at the rear cab. Wheelsets already
             // use their physical order relative to the leading end.
@@ -1597,7 +1597,7 @@ void movingFrames(Assembly& train,const Spec& s,int i,const Motion& run,bool one
         for(int j=0;j<pairs;j++){
             const double x=jacobs::pivot(s,i,j);
             auto& pivot=pivots[j];
-            pivot=shop?Frame{{x,0,0}}:jacobs::suspension(s,i,j,run.position,parent,line,reverse);
+            pivot=shop?Frame{{x,0,0}}:jacobs::suspension(s,i,j,run.position,parent,line,reverse,otherTrack);
             for(int k=0;k<2;k++)
                 train.frame(jacobs::bearing(pivot,x,gear[2*j+k].pose(run.position)));
         }
@@ -1760,7 +1760,7 @@ val pose(int slot) {
         auto f=carriage(run.position,i,s,offset,play.game.line,back,paired);
         if(across && !paired)f.origin=f.point({0,back?-12.:12.,0});
         train.frame(f);
-        movingFrames(train,s,i,run,play.game.line!=nullptr,false,f,play.game.line,back);
+        movingFrames(train,s,i,run,play.game.line!=nullptr,false,f,play.game.line,back,paired);
     }
     // Keep the existing car, wheel, door and cab matrix offsets stable.
     for(const auto& pivot:train.pivots)train.frame(pivot);

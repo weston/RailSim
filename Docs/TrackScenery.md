@@ -26,6 +26,8 @@ The [platform test](../Web/route-platform-checks.mjs) checks both edges of the y
 
 The 500 Series Kodama has longer end cars. A [native test](../Tests/SceneryTests.h) walks from one coupler to the next and uses the two bogie positions to check where each car sits and which way it points. It checks all eight cars in both directions on each track as the lines come together and spread apart.
 
+The [passing-train test](../Web/route-loop-checks.mjs) lines up the first bogie with a row of rail fasteners near the middle of the approach. It checks the directions of the bogie and its two axles in the actual WebAssembly poses against that row. Across 11 passenger encounters in both directions, all 26 reachable approaches agreed within one millionth of a degree in plan view on the 70-train build. Using the player’s track direction instead made the error as large as 3.41° on the 285.
+
 ## Arriving at the platform
 
 The [arrival test](../Web/route-arrival-checks.mjs) drives each of the 54 formations in the comparison builds over every short ride in both directions. It starts from rest, checks the cab camera and speed on the way and asks the game to let the driver step off at the far end. All 5,508 journeys on each build stopped within 1.19 metres of the target. Every ticket matched the distance on [the main build](TrackChecklist.md#reading-the-sheets).

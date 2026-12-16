@@ -17,7 +17,7 @@ import { checkPlantings } from './route-hillside-checks.mjs';
 import { checkBranches } from './route-branch-checks.mjs';
 import { checkStations } from './route-station-checks.mjs';
 import { waterfront, checkDock, checkContainers, checkGreatGate } from './route-water-checks.mjs';
-import { checkLoop, loopOffset } from './route-loop-checks.mjs';
+import { checkLoop, checkPassing, loopOffset } from './route-loop-checks.mjs';
 import { moments } from './route-sights.mjs';
 import { viewpoint } from './route-viewpoints.mjs';
 import { shots, galleries } from './route-frames.mjs';
@@ -350,6 +350,7 @@ function measure(run) {
   const textures = core.routeTextures();
   assert.ok(textures.Canopy, name + ' wayside tree texture');
   if (run.loop) checkLoop(run, models, core);
+  if (run.code === 'E233') checkPassing(run, models, core);
   const inspect = clearance(core, run);
   const intermediate = throughPlatform(run, surfaces, name);
   const reach = models[run.t.model].ridePlatform;

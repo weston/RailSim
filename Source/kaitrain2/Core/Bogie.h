@@ -22,5 +22,6 @@ struct RunningTruck {
 };
 RunningTruck passengerTruck(const Spec&,int car,int pair);
 Model truckTemplate(const Spec&,int car,RunningTruck);
-Frame steerTruck(const Spec&,int car,double x,double distance,Frame body,const Corridor*,bool reverse=false);
+Frame steerTruck(const Spec&,int car,double x,double distance,Frame body,const Corridor*,
+                  bool reverse=false,bool otherTrack=false);
 }
