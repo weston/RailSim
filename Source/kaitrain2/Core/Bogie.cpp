@@ -350,7 +350,7 @@ void truckFrame(Model& m,const Spec& s,Car role,double cx,double halfSpacing,int
     const auto id=s.series;
     const bool vintage=id==Series::JNR103 || id==Series::KiHa40 || id==Series::DD51 || (s.steam() && !s.number35(car));
     const bool hauler=role==Car::Lead && s.locomotive();
-    const double hub=s.k47()?.455:s.yate70() && role==Car::Coach && s.localMotor(car)?.455:s.nanatsu()?(hauler?.455:.405):.43;
+    const double hub=s.sonic()?.405:s.k47()?.455:s.yate70() && role==Car::Coach && s.localMotor(car)?.455:s.nanatsu()?(hauler?.455:.405):.43;
     const bool container=s.freight() && role!=Car::Lead && !(id==Series::M250 && role==Car::Tail);
     const bool diesel=hauler && id==Series::DD51;
     const bool idler=diesel && std::abs(cx+s.length()*.5)<.01;
@@ -360,7 +360,7 @@ void truckFrame(Model& m,const Spec& s,Car role,double cx,double halfSpacing,int
         s.mizukaze()?car==0 || car==4 || car==5 || car==9:
         s.shiki()?car<3 || car>=7:
         s.saphir()?role==Car::Coach && car!=3:
-        s.eastI()?car!=2:s.azusa()?car==1 || car==2 || car==3 || car==6 || car==7:s.narita() || s.spacia()?role==Car::Coach:
+        s.sonic()?car==1 || car==4 || car==5:s.eastI()?car!=2:s.azusa()?car==1 || car==2 || car==3 || car==6 || car==7:s.narita() || s.spacia()?role==Car::Coach:
         s.laview()?car==1 || car==2 || car==5 || car==6:
         s.skyliner()?car!=4 && car!=5:
         s.hinotori()?hino::plan(car).motor():

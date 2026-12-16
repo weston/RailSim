@@ -380,7 +380,14 @@ export function coachBatches(train, build, manufacturing, shared) {
         bounds.makeEmpty();
         for (let i = 0; i < poses.length; i++) {
           const { node, body } = poses[i];
-          const transform = body ? world.multiplyMatrices(body.matrix, node.matrix) : node.matrix;
+          // A tilting car has a counter-rotated truck between the body
+          // and its axles. Follow the same local frames as an unbatched
+          // mesh. Stop before the shared train transform.
+          let transform = node.matrix;
+          if (body) {
+            transform = world.copy(node.matrix);
+            for (let p = node.parent; p && p !== train; p = p.parent) world.premultiply(p.matrix);
+          }
           batch.setMatrixAt(i, transform);
           bounds.union(placed.copy(local).applyMatrix4(transform));
         }

@@ -1,4 +1,5 @@
 #include "Roof.h"
+#include "Sonic.h"
 #include "Azusa.h"
 #include "J21Roof.h"
 #include "Kokuden.h"
@@ -37,6 +38,7 @@ bool collectorOn(const Spec& s,int i){
     if(firstHikari(s) || s.skyliner())return i%2==1;
     if(s.shiki())return i==1 || i==2 || i==7 || i==8;
     if(s.saphir())return i==2 || i==4 || i==6;
+    if(s.sonic())return sonic::Plan{i}.collector();
     if(s.azusa())return i==1 || i==3 || i==6;
     if(s.seto() || s.narita() || s.spacia())return i==2 || i==4;
     if(s.eastI())return i==1 || i==3 || i==5;
@@ -591,6 +593,20 @@ void roofEquipment(Model& m,const Spec& s,Car role,double h,bool collector,Model
         if(collector && collectorOn(s,car)){
             const bool rear=car==7;
             singleArm(separate?*separate:m,{rear?2.552-s.length(car):-2.552,0,h+.057},rear?1:-1,false);
+        }
+        return;
+    }
+    if(s.sonic()){
+        sonic::roof(m,{car});
+        if(collector && collectorOn(s,car)){
+            // On a White Sonic the frame of the truck carries the collector.
+            Model& arm=separate?*separate:m;
+            arm.box(Seal,{-2.483,0,sonic::top+.118},{1.876,1.116,.106});
+            for(int k:{-1,1}){
+                arm.box(Zinc,{-2.483,k*.452,sonic::top+.171},{1.884,.138,.081});
+                for(int j:{-1,1})arm.box(Iron,{-2.483+j*.672,k*.387,sonic::top},{.106,.119,.242});
+            }
+            singleArm(arm,{-2.483,0,sonic::top+.212},-1,false);
         }
         return;
     }

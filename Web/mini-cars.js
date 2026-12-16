@@ -396,6 +396,17 @@ const patterns = {
   E1: (name) => maxCloth(name, false),
   E4: (name) => maxCloth(name, true),
   Max16: (name) => maxCloth(name, true),
+  885: (name) => {
+    if (!['PlumWeave', 'CocoaWeave', 'CharcoalWeave'].includes(name)) return '';
+    return `
+      vec2 p=vec2(vTuft.y,vTuft.z+.236*vTuft.x);
+      float q=75.*p.x+26.*sin(6.23*p.y+5.37*p.x);
+      float seam=sin(q+1.31*cos(59.*p.y))*.49+.38*cos(146.*p.y+q);
+      float hide=fract(52.982*fract(dot(floor(p*426.),vec2(.06711,.00584))));
+      float closeUp=1.-smoothstep(.12,1.7,length(fwidth(p*105.)));
+      diffuseColor.rgb*=1.+(.091*seam+.114*(hide-.5))*closeUp;
+    `;
+  },
   E353: (name) => {
     if (name === 'SandWeave')
       return `
@@ -531,6 +542,16 @@ export function weave(s, series) {
       `,
         );
       shader.fragmentShader = 'varying float vRepeat;\n' + shader.fragmentShader;
+    }
+    if (series === '885') {
+      // Leather gets soft highlights in the folds without the woven dots.
+      shader.fragmentShader =
+        'varying vec3 vTuft;\n' +
+        shader.fragmentShader.replace(
+          '#include <color_fragment>',
+          '#include <color_fragment>\n{' + pattern(s.name) + '}',
+        );
+      return;
     }
     const paint = pattern
       ? '{' + pattern(s.name) + '}'
@@ -734,6 +755,10 @@ const fabrics = {
   N100: [
     ['GoldWeave', 'Body', 'CocoaWeave'],
     ['CharcoalWeave', 'CherryWood', 'CocoaWeave'],
+  ],
+  885: [
+    ['PlumWeave', 'CharcoalWeave', 'PlumWeave'],
+    ['CocoaWeave', 'CharcoalWeave', 'CocoaWeave'],
   ],
   E353: [
     ['CocoaWeave', 'CabSlate', 'PlumWeave'],
@@ -944,8 +969,8 @@ export function chairRows(series, surfaces, build, dispose, light) {
   }
   return {
     fit(car, body, index) {
-      if (car.maxFloors) {
-        for (const floor of car.maxFloors) {
+      if (car.maxFloors || car.seatGroups) {
+        for (const floor of car.maxFloors ?? car.seatGroups) {
           const { start, count } = floor;
           const anchors = car.seats.subarray(start * 4, (start + count) * 4);
           this.fit({ ...floor, seats: anchors, width: car.width }, body, index);

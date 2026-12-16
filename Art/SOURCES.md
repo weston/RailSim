@@ -219,6 +219,12 @@ Original geometry, lettering, lamps and instrument fittings. The game approximat
 
 AE01 has 19.25 m cab cars and 18.5 m centre cars joined at half-metre intervals. The model uses a 12.5 m bogie spacing and 1.05 m seating pitch. Fittings, glass, body contours and the fabric and carpet patterns are original approximations. The shop adds an interactive version of the drinks machine with original fictional refreshments and synthesised sounds. No drawings, labels, photos or audio from the references are bundled.
 
+## JR Kyushu 885 White Sonic
+
+[JR Kyushu's Sonic](https://www.jrkyushu.co.jp/english/train/sonic.html), the [885 illustrated guide](https://jrrollingstock.travel.coocan.jp/intercity/885~en.html) and [formation photographs](https://railfile.jp/kyushu/formation/2022/02/885sm03a.html) informed the six-car train, the blue windscreen surround, vents, lamps and equipment. See also [885 class specifications](https://ja.wikipedia.org/wiki/JR九州885系電車) and the [set register](https://2nd-train.net/formations/series/17/885%E7%B3%BB/).
+
+For SM11 we chose the earlier [314-seat arrangement](https://www.kanorail.com/885/885kei.htm) with red and brown leather, as in [Sonic Rail Garden's interior photographs](https://sonicrailgarden.sakura.ne.jp/seat_885sonic.html). The [operator's more recent chart](https://www.jrkyushu.co.jp/train/kids/guardian/train_equipment/img/seatmap_885.png) has additional luggage racks. The game shows up to 4.5° of body tilt. The pivot, roll response and table hinges are approximations. The pictures in the two lobbies are our own fleet renders. All vehicle geometry and artwork were made for the game. Reference photos are not distributed.
+
 ## JR East E353 Azusa
 
 [JR East's Azusa and Kaiji](https://www.jreast.co.jp/train/express/azusa_kaiji.html) and [the fleet introduction, p. 4](https://www.jreast.co.jp/nagano/pdf/180516-01.pdf#page=4) informed the design, 130 km/h running speed, seating pitch and 1.5° air-spring tilt. See the [S103 formation](https://train.mi-ktt.ne.jp/jre/e353/), [equipment and dimensions](https://ja.wikipedia.org/wiki/JR東日本E353系電車) and [presentation photos](https://news.mynavi.jp/article/20150823-a184/) for the numbers, lamp positions, cab, steps and violet sweep round each corner.

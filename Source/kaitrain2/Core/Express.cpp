@@ -1,4 +1,5 @@
 #include "Express.h"
+#include "Sonic.h"
 #include "Odakyu.h"
 #include "Vse.h"
 #include "Lse.h"
@@ -33,6 +34,7 @@ V Hull::point(double y,double z,double raise)const{
     const double lip=ease((1.46-z)/.56);
     double x=.0;
     switch(id){
+        case WhiteSonic:return sonic::point(s,y,z,raise);
         case E353:
             if(s.azusa())return azusa::point(y,z,raise);
             [[fallthrough]];
@@ -411,6 +413,7 @@ void Hull::visor(Model& m,Window wind,Surface lining)const{
 namespace rail {
 WiperSweep expressGlass(const Spec& s){
     switch(s.series){
+        case Series::WhiteSonic:return {2.24,3.084,.395,true,.423};
         case Series::E353:if(s.azusa())return {3.267,3.886,.446,true,.519};
                            [[fallthrough]];
         case Series::E259:return s.narita()?WiperSweep{3.176,3.871,.386,true,.483}:WiperSweep{3.146,3.863,.369,true,.466};
@@ -441,7 +444,8 @@ WiperSweep expressGlass(const Spec& s){
 }
 void expressFront(Model& m,const Spec& s,bool rear){
     express::Hull h(s);
-    if(s.azusa())azusa::cab(m,s,rear);
+    if(s.series==Series::WhiteSonic)sonic::cab(m,s,rear);
+    else if(s.azusa())azusa::cab(m,s,rear);
     else if(s.narita())narita::cab(m,s,rear);
     else if(s.skyliner())ae::cab(m,s,rear);
     else if(s.laview())laview::cab(m,s,rear);

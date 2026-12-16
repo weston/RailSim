@@ -147,6 +147,7 @@ const express = {
   N100: ['スペーシアＸ', 'SPACIA X', '#855f40'],
   E259: ['成田エクスプレス', 'NARITA EXPRESS', '#bc1527'],
   E353: ['あずさ', 'AZUSA', '#8261c8'],
+  885: ['ソニック', 'SONIC', '#27498b'],
   E261: ['サフィール', 'SAPHIR', '#075783'],
   Rapit: ['ラピート', 'RAPI:T', '#302e78'],
   285: ['サンライズ', 'SUNRISE', '#963447'],
@@ -215,6 +216,7 @@ function atlas(code, destination, cars, origin, rowLabels) {
     if (
       (mini && !i) ||
       (code === 'E353' && i === 5) ||
+      (code === '885' && i === 0) ||
       ((yamabiko || hayabusa || code === '200') && i === 8) ||
       (kagayaki && i === 10) ||
       (['500W', 'N700S', '700', '300'].includes(code) && i >= 7 && i <= 9) ||
@@ -306,6 +308,7 @@ function atlas(code, destination, cars, origin, rowLabels) {
     N100: ['N101-6', 'N101-5', 'N101-4', 'N101-3', 'N101-2', 'N101-1'],
     K80000: ['80651', '80551', '80451', '80851', '80751', '80351', '80251', '80151'],
     E259: ['258-8', '258-8', '259-8', '258-508', '259-508', '259-8'],
+    885: ['クロハ884-11', 'モハ885-204', 'サハ885-304', 'サハ885-11', 'モハ885-11', 'クモハ885-11'],
     E353: [
       'クハE353-3',
       'モハE353-503',
@@ -839,6 +842,9 @@ export function carriageSigns(parent, coaches, code, destination, disposables, o
         : -coach.start + coach.pitch * 0.5;
       mark(edge - 0.46, 2.894, 0.862, 0.144, board);
       mark(edge + 0.154, 2.591, 0.171, 0.171, tile(i));
+    } else if (code === '885' && coaches.length === 6) {
+      mark(first - 0.837, 2.821, 0.401, 0.186, [0, 0, 1024, 164]);
+      mark(first + 1.038, 2.486, 0.183, 0.183, tile(i));
     } else if (code === 'E353' && coaches.length === 9) {
       const left = i === 0 ? -1 : 1;
       mark(first + left * 2.616, 2.908, 1.044, 0.152, board);

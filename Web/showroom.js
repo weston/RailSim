@@ -1,4 +1,5 @@
 import { stationBell } from './nozomi-phone.js';
+import { tiltDegrees } from './body-tilt.js';
 import { bays, shunter } from './roundhouse.js';
 import { porter } from './ohani.js';
 import { rainSound } from './umekoji.js';
@@ -101,7 +102,9 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
     }
     if (tour) {
       const cafe = tour.tilting
-        ? action('azusa', 'Green Car', 'coach', 'Green Car') + action('tilt', 'Tilt', 'double', 'Tilt')
+        ? (tour.pendulum
+            ? action('partition', 'Front row', 'coach', 'Front row')
+            : action('azusa', 'Green Car', 'coach', 'Green Car')) + action('tilt', 'Tilt', 'double', 'Tilt')
         : tour.bothDecks
           ? action('stairs', 'Green Car', 'double', 'Green Car') +
             (tour.cart ? action('cart', 'Snack lift', 'dining', 'Lift') : '')
@@ -308,28 +311,30 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
           : 1
         : selection === 'tilt'
           ? dt * 1.227
-          : movingCart
-            ? dt / [1, 2.483, 1.602, 2.087][moved]
-            : aisle?.stop?.tea
-              ? dt / 1.976
-              : aisle?.stop?.lunch
-                ? dt / 1.21
-                : tour?.balcony
-                  ? dt / 2.78
-                  : tour?.cloth || tour?.lamps
-                    ? dt / 0.479
-                    : tour?.ocean ||
-                        tour?.beds ||
-                        tour?.tip ||
-                        tour?.grill ||
-                        tour?.planetarium ||
-                        tour?.souvenirs
-                      ? dt / 1.23
-                      : tour?.rooms && tour.cafe
-                        ? dt / 0.78
-                        : !seats
-                          ? 1
-                          : dt / seats.duration;
+          : tour?.pendulum
+            ? dt / (aisle?.stop?.table ? 0.824 : 0.439)
+            : movingCart
+              ? dt / [1, 2.483, 1.602, 2.087][moved]
+              : aisle?.stop?.tea
+                ? dt / 1.976
+                : aisle?.stop?.lunch
+                  ? dt / 1.21
+                  : tour?.balcony
+                    ? dt / 2.78
+                    : tour?.cloth || tour?.lamps
+                      ? dt / 0.479
+                      : tour?.ocean ||
+                          tour?.beds ||
+                          tour?.tip ||
+                          tour?.grill ||
+                          tour?.planetarium ||
+                          tour?.souvenirs
+                        ? dt / 1.23
+                        : tour?.rooms && tour.cafe
+                          ? dt / 0.78
+                          : !seats
+                            ? 1
+                            : dt / seats.duration;
       motion += Math.max(-shift, Math.min(shift, Number(moved) - motion));
       if (selection === 'tilt') tiltSlider();
       if (movingCart && motion === moved) {
@@ -365,6 +370,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         crank: (degrees * Math.PI) / 180,
         fanAngle,
         motion,
+        lean: selection === 'tilt' ? motion : 0,
         roller,
         lift,
         join,
@@ -504,7 +510,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       const repeat = selection === id;
       if (tour?.tilting) {
         const active = id === 'tilt';
-        if (id !== 'tour') azusaButton();
+        if (id !== 'tour') tiltSeatButton();
         moved = active ? -1 : 0;
         motion = 0;
         command('tilt').hidden = id === 'tour';
@@ -846,20 +852,40 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       } else updateCar();
       invalidate();
     }
-    function azusaButton(stop) {
+    function tiltSeatButton(stop) {
+      if (tour.pendulum) {
+        const b = command('partition');
+        const label = stop?.table
+          ? moved
+            ? 'Fold table'
+            : 'Open table'
+          : stop?.gallery
+            ? 'Next pair'
+            : stop?.partition
+              ? moved
+                ? 'Clear glass'
+                : 'Frost glass'
+              : 'Front row';
+        b.setAttribute('aria-label', label);
+        b.innerHTML =
+          icon(stop?.table ? 'dining' : stop?.gallery ? 'right' : stop?.partition ? 'shade' : 'coach') +
+          label;
+        return;
+      }
       const b = command('azusa');
       const label = stop?.car === 5 ? 'Ordinary' : 'Green Car';
       b.setAttribute('aria-label', label);
       b.innerHTML = icon('coach') + label;
     }
     function tiltSlider() {
-      const deg = 1.5 * motion;
+      const deg = tiltDegrees(tour.pendulum) * motion;
       const label =
         Math.abs(deg) < 0.005 ? 'Level' : Math.abs(deg).toFixed(2) + '° ' + (deg > 0 ? 'right' : 'left');
       cursor.value = Math.round(500 * (1 + motion));
       cursor.parentElement.style.setProperty('--speed', 50 * (motion + 1) + '%');
       cursor.setAttribute('aria-valuetext', label);
-      frame.querySelector('.rr-caption span').textContent = 'Air springs · ' + label;
+      frame.querySelector('.rr-caption span').textContent =
+        (tour.pendulum ? 'Pendulum · ' : 'Air springs · ') + label;
       const b = command('tilt');
       const next = moved < 0 ? 'Tilt right' : 'Tilt left';
       if (b.getAttribute('aria-label') !== next) {
@@ -1301,7 +1327,10 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
           doorButton();
         }
         aisle.stop = stop;
-        if (tour.tilting) azusaButton(stop);
+        if (tour.tilting) {
+          moved = motion = 0;
+          tiltSeatButton(stop);
+        }
         if (tour.windowSeats) {
           aisle.chair = null;
           singleButton(stop);
@@ -1535,6 +1564,15 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       } else if (id === 'tilt') {
         if (selection === 'tilt') moved = moved < 0 ? 1 : -1;
         else preset('tilt');
+      } else if (id === 'partition' && tour?.pendulum) {
+        if (selection === 'tour' && aisle.stop?.gallery) tour.album = (tour.album ?? 0) + 1;
+        else if (selection === 'tour' && (aisle.stop?.partition || aisle.stop?.table)) {
+          moved = !moved;
+          tiltSeatButton(aisle.stop);
+        } else {
+          view.x = stage.carCenter(0);
+          preset('tour', true);
+        }
       } else if (id === 'azusa') {
         view.x = stage.carCenter(selection === 'tour' && aisle.stop?.car === 5 ? 0 : 5);
         preset('tour');
@@ -1868,6 +1906,9 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
           !tour.lamps &&
           !tour.cloth &&
           !tour.privacy &&
+          !aisle.stop?.table &&
+          !aisle.stop?.gallery &&
+          !aisle.stop?.partition &&
           !aisle.stop?.sky &&
           !aisle.stop?.swivel &&
           !aisle.stop?.deck &&
@@ -1888,6 +1929,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       const index = stage.itemAt(event.clientX, event.clientY);
       if (index === undefined) return;
       if (aisle.stop?.single) return sitAt(index);
+      if (aisle.stop?.partition || index === 'sonic') return actionFor('partition');
       if (tour.lamps && index === 'lamps') return actionFor('lamps');
       if (tour.cloth && index === 'cloth') return actionFor('cloth');
       if (aisle.stop?.miniature && index === 'miniature') return actionFor('miniature');

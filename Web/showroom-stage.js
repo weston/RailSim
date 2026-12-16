@@ -33,6 +33,7 @@ import { kyotoTour, deckSeats, rainCurtains } from './umekoji.js';
 import { maxTour } from './max.js';
 import { cartLift } from './cart-lift.js';
 import { azusaTour } from './azusa.js';
+import { sonicTour, sonicTables, sonicGallery } from './sonic.js';
 import { suspension } from './body-tilt.js';
 import { imperialTour, teaService } from './imperial.js';
 import { swallowTour, diningService } from './swallow.js';
@@ -146,6 +147,7 @@ function wheelHatch(shell, inset, trash) {
 // around to keep the cab partition ahead of the viewer.
 function interiorTour(cars, body, code, head) {
   if (code === 'E353' && cars.length === 9) return azusaTour(cars);
+  if (code === '885' && cars.length === 6) return sonicTour(cars);
   if (code === 'KiHa40' && cars.length === 2) return kihaTour(cars);
   if (code === 'OM400' && cars.length === 6) return osakaTour(cars);
   if ((code === 'G1000' || code === 'G1140') && cars.length === 6) return ginzaTour(cars, code === 'G1140');
@@ -715,7 +717,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
     const series = entry.code;
     const steam = entry.family === 1;
     const arrival = series === 'K80000' && cars.length === 8 ? arrivalLights() : null;
-    const privacy = tour?.privacy ? privacyGlass(scene, trash) : null;
+    const privacy = tour?.privacy || tour?.pendulum ? privacyGlass(scene, trash) : null;
     const keyboard = tour?.board
       ? upright(
           scene,
@@ -749,7 +751,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
         (tour?.compartments && s.name === 'Oak') ||
         ((series === 'Paleo' || tour?.vintage) &&
           ['Timber', 'Oak', 'CamphorWood', 'CherryWood'].includes(s.name)) ||
-        (['E261', 'E001', '87', 'Stars', 'G1140'].includes(series) &&
+        (['E261', 'E001', '87', 'Stars', 'G1140', '885'].includes(series) &&
           ['CherryWood', 'CamphorWood'].includes(s.name))
       )
         m = veneer(s);
@@ -889,7 +891,6 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
         shell.add(sash);
         sashes.push(sash);
       }
-      if (car.pantograph) shell.add(batches.piece(car.pantograph, i, shell));
       if (car.links) {
         const links = car.links.map((part, index) => {
           const link = batches.piece(part, i, shell);
@@ -905,7 +906,13 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
       const trucks = car.trucks && shape(car.trucks);
       if (trucks) {
         shell.add(trucks);
-        if (tour?.tilting) trucks.name = 'Azusa trucks';
+        if (tour?.tilting) trucks.name = tour.pendulum ? 'Sonic trucks' : 'Azusa trucks';
+      }
+      if (car.pantograph) {
+        const mount = tour?.pendulum && trucks ? trucks : shell;
+        const part = batches.piece(car.pantograph, i, mount);
+        if (tour?.pendulum) part.name = 'Sonic collector';
+        mount.add(part);
       }
       coaches.push({
         body: shell,
@@ -935,6 +942,8 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
     const ladders = cars[0].ladder && accessLadders(cars, train, (parts) => shape(merge(parts)));
     const bins = cars[0].lid ? hatRacks(train, cars, (parts) => shape(merge(parts))) : null;
     const trays = tour?.motion?.id === 'table' ? armrestTables(cars, coaches, series === 'Kamome') : null;
+    const leaves = tour?.pendulum && sonicTables(cars[0], coaches[0].body, (m) => trash.add(m));
+    const prints = tour?.pendulum && sonicGallery(coaches, trash, invalidate);
     const signs = [];
     const service = cars[0].sign && commuterSigns(coaches, series, destination, signs, cars[0].sign);
     const covers = materials.filter((m) => m.userData.originalFabric);
@@ -970,7 +979,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
     const eyeRail = new T.Vector3();
     let firstFrame = true;
     let gantry, shed;
-    let lastDistance, lastDoor, lastX, night, lastSpeed, lastRear, lastMotion, lastLift, lastBlind;
+    let lastDistance, lastDoor, lastX, night, lastSpeed, lastRear, lastMotion, lastLift, lastBlind, lastLean;
     function draw({
       x,
       z,
@@ -999,6 +1008,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
       recess = 0,
       aisleTurn = 0,
       motion,
+      lean = 0,
       crank = 0,
       fanAngle = 0,
       roller = 0,
@@ -1107,6 +1117,8 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
       }
       lastMotion = motion;
       if (trays && seatsMoved) trays(motion);
+      if (leaves && leaves(room?.table ? motion : 0)) renderer.shadowMap.needsUpdate = true;
+      if (prints) prints(room, tour.album ?? 0);
       if (ladders && seatsMoved) {
         ladders(motion);
         renderer.shadowMap.needsUpdate = true;
@@ -1166,7 +1178,8 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
         lastDistance !== distance ||
         lastDoor !== door ||
         lastSpeed !== speed ||
-        (seatsMoved && (tiltSeats || tour?.tilting))
+        (seatsMoved && tiltSeats) ||
+        (tour?.tilting && lean !== lastLean)
       ) {
         if (seatsMoved) tiltSeats?.(motion);
         const frames = core.modelPose(distance, door, speed);
@@ -1178,7 +1191,10 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
         lastSpeed = speed;
         lastDistance = distance;
         lastDoor = door;
-        if (tour?.tilting) for (const coach of coaches) suspension(coach, motion);
+        if (tour?.tilting) {
+          for (const coach of coaches) suspension(coach, lean, tour.pendulum);
+          lastLean = lean;
+        }
         updateDoors(nodes);
         batches.update();
         updateSigns?.();
@@ -1552,7 +1568,13 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
       }
       if (room && tour.desk && !inspector) inspector = surveyCamera(scene, trash, tour.desk);
       inspector?.frame(renderer, room, dark);
-      privacy?.frame(renderer, touring ? cars[carAt(x)].partition : undefined, fromRear, dark, motion);
+      privacy?.frame(
+        renderer,
+        touring && (tour.privacy || room?.partition) ? cars[carAt(x)].partition : undefined,
+        fromRear,
+        dark,
+        motion,
+      );
       const detailedRoom = room || lounge?.box || lounge?.phone;
       if (detailedRoom && tour.pass) shadeRoom ??= roomLight(renderer, trash);
       // The projector lights the ceiling independently of the house lights.
@@ -1684,6 +1706,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
       itemAt(clientX, clientY) {
         const box = canvas.getBoundingClientRect();
         if (
+          leaves ||
           telephone ||
           lunchbox ||
           tour?.windowSeats ||
@@ -1704,6 +1727,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
             { x: (2 * (clientX - box.left)) / box.width - 1, y: 1 - (2 * (clientY - box.top)) / box.height },
             camera,
           );
+          if (leaves && (prints.hit(ray) || leaves.hit(ray))) return 'sonic';
           if (lunchbox && tour.counter) return lunchbox.hit(ray.ray);
           if (lunchbox) return lunchbox.hit(ray.ray) ? 'box' : undefined;
           if (telephone) return telephone.pick(ray.ray);
@@ -1736,7 +1760,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
           if (meal && meal.hit(ray.ray)) return 'lunch';
           if (museum && museum.hit(ray.ray)) return 'miniature';
           if (balcony) return ray.intersectObject(balcony, true).length ? 'deck' : undefined;
-          if (ray.intersectObjects(beds.units, true).length) return 'beds';
+          if (beds && ray.intersectObjects(beds.units, true).length) return 'beds';
         }
         return (machine ?? inspector ?? privacy ?? canopy ?? keyboard ?? (tour?.ocean ? detail : null))?.pick(
           camera,

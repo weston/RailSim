@@ -1956,6 +1956,7 @@ static void checkRoofGear(){
             if(s.hinotori())assert(live==std::set<int>({2,3,5,7}));
             if(s.narita())assert(live==std::set<int>({3,5}));
             if(s.azusa())assert(live==std::set<int>({2,4,7}));
+            if(s.sonic())assert(live==std::set<int>({2,5}));
             if(s.skyliner())assert(live==std::set<int>({2,4,6,8}));
             if(s.laview())assert(live==std::set<int>({2,4,6}));
             if(s.shiki())assert(live==std::set<int>({2,3,8,9}));
@@ -2172,10 +2173,10 @@ static void checkFleet(){
         "Seven Stars in Kyushu","Train Suite Shiki-shima","Twilight Express Mizukaze","EF210 Momotaro",
         "EH500 Kintaro","DD51 Diesel Locomotive","M250 Series Super Rail Cargo",
         "300 Series Nozomi","E1 Max","E956 ALFA-X","500W Nozomi","H5 Hayabusa","N700S-8000 Kamome",
-        "E233-0 Chuo Rapid","D51 498 SL Gunma","323 Series Osaka Loop","Odakyu 7000 Series Romancecar LSE","E926 East i","Ginza Retro","EH500-21 Annaka","D51 200 Yamaguchi","C58 239 SL Ginga","58654 SL Hitoyoshi","700 Hikari Rail Star","400 Series Tsubasa","C58 363 Paleo Express","Max Toki Tanigawa","E353 Azusa"};
+        "E233-0 Chuo Rapid","D51 498 SL Gunma","323 Series Osaka Loop","Odakyu 7000 Series Romancecar LSE","E926 East i","Ginza Retro","EH500-21 Annaka","D51 200 Yamaguchi","C58 239 SL Ginga","58654 SL Hitoyoshi","700 Hikari Rail Star","400 Series Tsubasa","C58 363 Paleo Express","Max Toki Tanigawa","E353 Azusa","885 White Sonic"};
     static_assert(sizeof(cases)/sizeof(*cases)==fleetSize);
     Studio gallery;assert(gallery.begin());
-    gallery.next(-1);assert(gallery.game.train.series==Series::E353);
+    gallery.next(-1);assert(gallery.game.train.series==Series::WhiteSonic);
     gallery.next(1);assert(gallery.game.train==Spec{});
     std::set<size_t> unique;
     std::array<int,6> families{};
@@ -2353,7 +2354,7 @@ static void checkFleet(){
         std::cout<<s.type().code<<"  "<<s.length()<<" m  design, mesh and ride passed\n";
     }
     assert(unique.size()==fleetSize);
-    assert((families==std::array<int,6>{25,12,11,12,4,5}));
+    assert((families==std::array<int,6>{25,12,11,13,4,5}));
     assert(ai.interpret("Blue C62 with two cars",{}).spec.series==Series::C62);
     for(int n:{87,100,103,200,201,205,285,300,400,500}){
         auto proposal=ai.interpret("go "+std::to_string(n)+" km/h",{});

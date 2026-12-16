@@ -73,7 +73,7 @@ export async function showroomTest(browser, url, engine) {
     await tap('unlimited');
     await tap('close');
     await tap('trains');
-    assert.equal(await p.locator('.rr-peek').count(), 69);
+    assert.equal(await p.locator('.rr-peek').count(), 70);
     for (const width of [320, 390, 768, 1024]) {
       await p.setViewportSize({ width, height: 700 });
       const good = await p
@@ -333,7 +333,34 @@ export async function showroomTest(browser, url, engine) {
                 lift: lid.position.y,
               };
             }
-            if (o.name === 'Azusa trucks') {
+            if (o.name === 'Sonic collector' && o.parent.name === 'Sonic trucks')
+              window.frameCheck.collectors = (window.frameCheck.collectors ?? 0) + 1;
+            if (o.name === 'Sonic print') (window.frameCheck.posters ??= []).push(o.material.name);
+            if (o.name === 'Sonic tables open' || o.name === 'Sonic tables down') {
+              const m = new Matrix4();
+              const open = o.name === 'Sonic tables open';
+              const positions = [];
+              for (let i = 0; i < o.count; i++) {
+                o.getMatrixAt(i, m);
+                const e = m.elements;
+                if (Math.abs(e[14] - 1.855) < 1e-5 && Math.abs(e[10] - Number(open)) < 1e-5)
+                  positions.push(e[12]);
+              }
+              o.getMatrixAt(6, m);
+              const center = new Vector3(0, 0.114, 0.012)
+                .applyMatrix4(m)
+                .applyMatrix4(o.matrixWorld)
+                .project(camera);
+              const r = renderer.domElement.getBoundingClientRect();
+              window.frameCheck.sonicTable = {
+                open,
+                count: positions.length,
+                rows: new Set(positions).size,
+                x: r.left + (1 + center.x) * r.width * 0.5,
+                y: r.top + (1 - center.y) * r.height * 0.5,
+              };
+            }
+            if (o.name === 'Azusa trucks' || o.name === 'Sonic trucks') {
               const frame = new Matrix4().multiplyMatrices(o.parent.matrix, o.matrix).elements;
               (window.frameCheck.azusa ??= []).push({
                 lean: (Math.asin(o.parent.matrix.elements[6]) * 180) / Math.PI,
@@ -1634,7 +1661,44 @@ export async function showroomTest(browser, url, engine) {
     await ready();
     await p.evaluate(async () => {
       const { Group, Matrix4, Vector3 } = await import('three');
-      const { followCurve } = await import('./body-tilt.js');
+      const { followCurve, suspension } = await import('./body-tilt.js');
+      // Verify the poses submitted for repeated axles as well as the
+      // parent objects. The draw batch lives outside the tilting shell.
+      const { coachBatches } = await import('./coach.js');
+      const { Mesh, BoxGeometry, MeshStandardMaterial } = await import('three');
+      const train = new Group(),
+        shape = new Group(),
+        template = [];
+      train.matrix.makeRotationX(0.83).setPosition(10, 20, 30);
+      const wheel = new Mesh(new BoxGeometry(), new MeshStandardMaterial());
+      shape.add(wheel);
+      const batches = coachBatches(train, () => shape, false);
+      const expected = [];
+      for (const car of [1, 2]) {
+        const body = new Group(),
+          trucks = new Group();
+        const axle = batches.piece(template, car, body);
+        train.add(body);
+        body.add(trucks);
+        trucks.add(axle);
+        body.matrix.makeRotationZ(car * 0.043).setPosition(-20 * car, car * 0.65, 0);
+        axle.matrix.makeRotationY(0.492).setPosition(-4, 0, 0.405);
+        expected.push(body.matrix.clone().multiply(axle.matrix));
+        suspension({ body, trucks }, car === 1 ? 1 : -1, true);
+      }
+      batches.finish();
+      batches.update();
+      const mesh = train.children.find((o) => o.isInstancedMesh);
+      for (const [i, target] of expected.entries()) {
+        const placed = new Matrix4();
+        mesh.getMatrixAt(i, placed);
+        if (placed.elements.some((v, j) => Math.abs(v - target.elements[j]) > 1e-5))
+          throw Error('Instanced axle left its truck');
+      }
+      batches.dispose();
+      mesh.geometry.dispose();
+      wheel.geometry.dispose();
+      wheel.material.dispose();
       for (const side of [-1, 0, 1])
         for (const speed of [0, 16, 36]) {
           const coaches = Array.from({ length: 9 }, (_, i) => {
@@ -1658,12 +1722,12 @@ export async function showroomTest(browser, url, engine) {
           }
         }
     });
-    async function tiltCheck(degrees, label) {
+    async function tiltCheck(degrees, label, cars = 9) {
       await p.waitForFunction(
-        (angle) =>
-          window.frameCheck.azusa?.length === 9 &&
+        ([angle, n]) =>
+          window.frameCheck.azusa?.length === n &&
           window.frameCheck.azusa.every((o) => o.level && Math.abs(o.lean - angle) < 0.0001),
-        degrees,
+        [degrees, cars],
       );
       assert.equal(await slider.getAttribute('aria-valuetext'), label);
     }
@@ -1694,6 +1758,54 @@ export async function showroomTest(browser, url, engine) {
     await action('close');
     await closed();
     await p.setViewportSize({ width: 390, height: 844 });
+    await tap('look:885');
+    await ready();
+    await fits(320, 568);
+    await action('tilt');
+    await tiltCheck(-4.5, '4.50° left', 6);
+    await p.waitForFunction(() => window.frameCheck.collectors === 2);
+    await fits(568, 320);
+    await action('tilt');
+    await tiltCheck(4.5, '4.50° right', 6);
+    await action('partition');
+    await tiltCheck(0, 'Front row · Car 1', 6);
+    await p.waitForFunction(() => window.frameCheck.windowView === 'beppu.webp');
+    await action('partition');
+    const sonicButton = p.locator('[data-model=partition]');
+    assert.equal(await sonicButton.getAttribute('aria-label'), 'Clear glass');
+    await p.touchscreen.tap(284, 160);
+    await p.waitForFunction(
+      () => document.querySelector('[data-model=partition]').getAttribute('aria-label') === 'Frost glass',
+    );
+    await action('room');
+    await tiltCheck(0, 'Window table · Car 1', 6);
+    await fits(390, 844);
+    await action('partition');
+    const tablePose = async (open) =>
+      p.waitForFunction((state) => {
+        const t = window.frameCheck.sonicTable;
+        return t?.open === state && t.count === 12 && t.rows === 4;
+      }, open);
+    await tablePose(true);
+    const sonicTray = await p.evaluate(() => window.frameCheck.sonicTable);
+    await p.touchscreen.tap(sonicTray.x, sonicTray.y);
+    await tablePose(false);
+    assert.equal(await sonicButton.getAttribute('aria-label'), 'Open table');
+    await slider.fill('438');
+    await tiltCheck(0, 'Gallery · Car 3', 6);
+    for (const pair of ['800 Hito', 'Kamome Stars', '885 KiHa40']) {
+      await p.waitForFunction(
+        (expected) => window.frameCheck.posters?.map((m) => m.split(' ').pop()).join(' ') === expected,
+        pair,
+      );
+      await action('partition');
+    }
+    await action('light');
+    await p.waitForFunction(() => window.frameCheck.windowView === 'beppu-moon.webp');
+    await slider.fill('1000');
+    await tiltCheck(0, 'Window seat · Car 6', 6);
+    await action('close');
+    await closed();
     await tap('look:E1');
     const bothDecks = async (premium, last) => {
       await ready();

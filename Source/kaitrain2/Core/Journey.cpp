@@ -174,8 +174,8 @@ int shortRideMetres(const Spec& spec,double freightTonnes){
         run.advance(spec,{},1./30,1,freightTonnes,&road);
     const double braking=cap*cap/(2.*(spec.conventional()?.91:1.25));
     // Leave room to cruise before the approach on uphill runs.
-    // The Azusa reaches 130 km/h noticeably later in the mountains.
-    const int climb=spec.azusa()?3:spec.paleo()?1:0;
+    // The Azusa and White Sonic reach 130 km/h later in the mountains.
+    const int climb=spec.azusa()?3:(spec.paleo() || spec.sonic())?1:0;
     return 160*(int(std::ceil((run.position+braking+cap*14.)/160.))+climb);
 }
 void Trial::measure(double distance,double speed,const Motion& after,double dt,double terminal){
@@ -454,7 +454,7 @@ V driverEye(const Spec& train,bool rear,bool outing){
     if(train.series==Series::Rapit)eye.z-=.116;
     // Look through the left facet, clear of the emergency door post.
     if(train.shima())eye.y=.693;
-    if(train.azusa() || train.series==Series::ShikiShima || train.series==Series::E259)
+    if(train.series==Series::WhiteSonic || train.azusa() || train.series==Series::ShikiShima || train.series==Series::E259)
         eye.y=.385*train.halfWidth()/1.65;
     if(train.loft()){eye.z+=.071;eye.y=.22;}
     if(train.category()==Group::Local){

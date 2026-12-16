@@ -71,7 +71,7 @@ try {
       [...document.querySelectorAll('.card img')].every((img) => img.naturalWidth),
     );
   }
-  assert.equal(total, 69);
+  assert.equal(total, 70);
   await click('group', 1);
   await click('select', 20);
   await shot('Steam');

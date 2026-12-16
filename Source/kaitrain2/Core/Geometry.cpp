@@ -396,6 +396,24 @@ PBR material(Surface id,const Spec& spec) {
         if(id==SandWeave)result.rgb=0x192e61;
         if(id==CabMist)result.rgb=0x9baebb;
     }
+    if(spec.series==Series::WhiteSonic){
+        if(id==Paint && spec.paint==Finish::Blue){result.rgb=0x1744bc;result.metal=.275;result.rough=.194;}
+        if(id==Body){result.rgb=0xf3f4f3;result.metal=.206;result.rough=.218;}
+        if(id==Stripe)result.rgb=0x1e2330;
+        if(id==CabBlue)result.rgb=0x31363f;
+        if(id==CabSlate)result.rgb=0x4f5152;
+        if(id==Light)result.rgb=0xffe1bb;
+        if(id==Linen)result.rgb=0xffeed7;
+        if(id==Plaster)result.rgb=0xe4d6c0;
+        if(id==PlumWeave){result.rgb=0x873126;result.rough=.362;}
+        if(id==CocoaWeave){result.rgb=0x492d24;result.rough=.403;}
+        if(id==CharcoalWeave){result.rgb=0x301d18;result.rough=.332;}
+        if(id==CherryWood)result.rgb=0xba6633;
+        if(id==CamphorWood)result.rgb=0xce954b;
+        if(id==PersimmonWood)result.rgb=0x734221;
+        if(id==Zinc)result.rgb=0x51443e;
+        if(id==Seal)result.rgb=0x101116;
+    }
     if(spec.azusa()){
         if(id==CabBlue){result.rgb=0x434554;result.metal=.357;result.rough=.262;}
         if(id==Zinc){result.rgb=0x494951;result.metal=.396;result.rough=.482;}

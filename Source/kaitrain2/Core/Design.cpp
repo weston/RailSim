@@ -129,6 +129,7 @@ Proposal LocalDesigner::interpret(std::string_view prompt,Spec s) const {
         {"e4",Series::MaxE4},{"double decker",Series::MaxE4},{"max",Series::MaxE4},
         {"yamanote",Series::E235},{"e235",Series::E235},{"commuter",Series::E235},
         {"e233 0",Series::Chuo},{"shonan",Series::E233},{"e233",Series::E233},{"e353",Series::E353},{"azusa",Series::E353},{"kaiji",Series::E353},{"narita",Series::E259},{"airport",Series::E259},
+        {"white sonic",Series::WhiteSonic},{"sonic",Series::WhiteSonic},
         {"e259",Series::E259},{"nex",Series::E259},{"kiha40",Series::KiHa40},{"kiha 40",Series::KiHa40},{"diesel",Series::KiHa40},
         {"sunrise",Series::Sunrise},{"sleeper",Series::Sunrise},{"steam",Series::D51},{"freight",Series::EF210}
     };
@@ -178,6 +179,7 @@ Proposal LocalDesigner::interpret(std::string_view prompt,Spec s) const {
         std::string next=i+1<words.size()?words[i+1]:"";
         if(word=="no" || word=="not" || word=="without") return {s,"Tell me what to add instead."};
         if(word=="double" && next=="decker")continue;
+        if(word=="white" && next=="sonic")continue;
         if(word=="twice" || word=="double"){s.cars=std::min(4,s.cars*2);hit=true;continue;}
         int n=word=="two"?2:word=="three"?3:word=="four"?4:0;
         if(word.front()>='0' && word.front()<='9') {

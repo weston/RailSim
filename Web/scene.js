@@ -394,6 +394,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
             'K80000',
             'E259',
             'E353',
+            '885',
             'AE',
             '001',
             'N100',
@@ -509,11 +510,14 @@ export async function createScene(canvas, core, catalog, progress, initial) {
         const offset = lights.geometry.boundingSphere.center.x - (car.offset ?? carIndex * (length + 0.55));
         lamps.push({ lights, offset });
       }
-      if (car.pantograph) body.add(batches.piece(car.pantograph, carIndex, body));
-      const trucks = car.trucks ? batches.piece(car.trucks, carIndex) : null;
+      const trucks = car.trucks ? batches.piece(car.trucks, carIndex, body) : null;
       if (trucks) {
         coaches.at(-1).trucks = trucks;
         body.add(trucks);
+      }
+      if (car.pantograph) {
+        const mount = entry.code === '885' && trucks && !manufacturing ? trucks : body;
+        mount.add(batches.piece(car.pantograph, carIndex, mount));
       }
       let index = 0;
       for (const piece of batches.parts(car, carIndex, body)) {
@@ -600,7 +604,12 @@ export async function createScene(canvas, core, catalog, progress, initial) {
           nodes[i].matrix.fromArray(frames, 3 + 16 * i);
           nodes[i].matrixWorldNeedsUpdate = true;
         }
-        if (entry.code === 'E353' && !manufacturing) followCurve(coaches, frames[2]);
+        if ((entry.code === 'E353' || entry.code === '885') && !manufacturing) {
+          // The driver's horizon is level. Keep the desk and interior in
+          // that same frame, including after switching from Outside.
+          const speed = frames[0] < 0 ? frames[2] : 0;
+          followCurve(coaches, speed, entry.code === '885');
+        }
         if (manufacturing) {
           const h = latest.shift.install.lift;
           for (const { body, trucks } of coaches) {

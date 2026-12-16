@@ -14,6 +14,7 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 
 * Drag to turn, pinch or scroll to zoom, and double-tap to reset the zoom. A keyboard also works with the arrow keys, +, − and 0.
 * Try **E353 Azusa → [Tilt](#lean-through-a-curve)**. Watch the gap between the body and the wheels as you drag the slider.
+* Try **885 White Sonic → [Front row](#sit-behind-the-driver)**. Tap the glass, then visit the window table.
 * Choose **M250**, **EF210** or **EH500 Kintaro** and try the [container crane](#move-a-container). Tap a box to move it on or off the train.
 * On either **EH500**, try [switching pantographs](#swap-the-working-arm). The big red engine is really two halves joined in the middle.
 * Choose **DD51** and [look inside a V12](#inside-a-diesel-engine). Turn it around to see the other six pistons.
@@ -72,12 +73,25 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 * Tap the moon for **Night lights**. Turn the train to see the glow fade as the nose hides the headlamps. The last container wagon on the EF210, EH500 and DD51 carries red reflector discs.
 * **Wheels** runs and pauses the moving parts. On streamlined trains a cutaway shows the wheels behind the outer cover.
 * On steam engines, **[Pistons](#inside-a-steam-engine)** opens the cylinders. Slide the wheel through a full turn, or tap **Play** to keep it going.
-* All 42 self-propelled passenger sets have car numbers and bilingual destination boards. Look for **横浜 / YOKOHAMA** on the outbound shuttle and **東京 / TOKYO** on the way back. On the 285 Sunrise, look above the steps between the two rows of windows. The service names and equipment codes are for the game. You can run any train on any line.
+* Look for **横浜 / YOKOHAMA** on the outbound shuttle and **東京 / TOKYO** on the way back. On the 285 Sunrise, the car numbers and bilingual boards sit above the steps between the two rows of windows. The service names and equipment codes are for the game. You can run any train on any line.
 * The viewer uses the same vehicle geometry and moving parts as a ride. It loads on demand, on a straight section of track with studio lighting, without loading a route or starting the train.
 
 | E1 Max · Stairs behind the door | D51 · Rods and driving wheels |
 |---|---|
 | ![Open E1 Max entrance with a staircase and a green service cabinet](Captures/Fleet/E1-door.jpg) | ![D51 running gear in Wheels view](Captures/Fleet/D51-wheels.jpg) |
+
+### Sit behind the driver
+
+Choose **Train shop → 885 White Sonic → 3D → Front row**. Look through the glass into the cab. Tap the glass to turn it milky white. Tap again to see Beppu Bay through the windscreen.
+
+| SM11 · Kyushu | Looking over the driver's shoulder |
+|---|---|
+| ![White Sonic with its blue and black windscreen frame](Captures/Fleet/885-front.jpg) | ![View through the glass wall on car 1](Captures/Fleet/885-screen.jpg) |
+| ![Folding wood table beside the window](Captures/Fleet/885-table.jpg) | ![The Tsubame and Hitoyoshi on the end wall](Captures/Fleet/885-gallery.jpg) |
+
+Tap **Next room → Open table**. Tap the wooden leaf to fold it against the wall. Now slide to the **Gallery** in car 3 or 5. Tap a picture to change the pair of trains. Can you find a photo of the train you're on?
+
+The [six-car White Sonic](../Art/SOURCES.md#jr-kyushu-885-white-sonic) costs ¥500. Try **Kokura → Beppu** in **Outside** view. On a bend, watch the roof tip while the wheels and overhead arms stay upright. To compare the two tilting trains at the same angle, use **Tilt** in the shop. The 885 leans up to three times as far as the E353 in the game.
 
 ### Lean through a curve
 
@@ -1053,7 +1067,7 @@ These are original interpretations adapted to one fictional line. The names belo
 
 ### Expanded roster
 
-The six tabs now hold 69 trains, including the existing KiHa 40 in City & local. Numbers in the first column are stable save IDs. Click a name for a rendered preview.
+The six tabs now hold 70 trains, including the existing KiHa 40 in City & local. Numbers in the first column are stable save IDs. Click a name for a rendered preview.
 
 | ID | Shinkansen | Detail |
 | ---: | --- | --- |
@@ -1126,6 +1140,7 @@ The [Tokyo Metro design notes](https://www.tokyometro.jp/corporate/enterprise/pa
 | 40 | [JR E261 Saphir Odoriko](../Art/Fleet/E261.jpg) | Sky windows, café counter and [turning premium seats](#turn-towards-the-sea) |
 | 57 | [Odakyu 7000 Romancecar LSE](../Art/Fleet/LSE.jpg) | Vermilion 7004, eleven cars, two observation lounges and a [rolling service sign](#roll-the-service-sign) |
 | 68 | [JR E353 Azusa](../Art/Fleet/E353.jpg) | S103 · 524 seats, 130 km/h and [working air suspension](#lean-through-a-curve) |
+| 69 | [885 White Sonic](../Art/Fleet/885.jpg) | SM11 · 314 seats, 130 km/h and a [glass wall behind the cab](#sit-behind-the-driver) |
 
 Compare the cab shapes with the reference photographs of the [Rapi:t](https://railf.jp/news/2022/09/25/220500.html), [Laview](https://railf.jp/news/2019/03/16/192500.html), [Skyliner](https://railf.jp/news/2022/12/26/153500.html) and [Saphir](https://railf.jp/news/2020/03/15/201500.html). The Laview carries its headlamps high in the curved windscreen. Try the same ride in the Skyliner to see how the steep glass changes your view of the tracks.
 
