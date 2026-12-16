@@ -548,6 +548,19 @@ PBR material(Surface id,const Spec& spec) {
         if(id==Timber){result.rgb=0xc78946;result.rough=.659;}
         if(id==Carpet)result.rgb=0x4b4540;
     }
+    if(spec.series==Series::RailStar){
+        if(id==Paint){result.metal=.48;result.rough=.219;}
+        if(id==CabSlate){result.rgb=0x30313e;result.metal=.391;result.rough=.231;}
+        if(id==IndigoWeave)result.rgb=0x3e4663;
+        if(id==CocoaWeave)result.rgb=0x927261;
+        if(id==GoldWeave)result.rgb=0xb59b68;
+        if(id==SandWeave)result.rgb=0x87745f;
+        if(id==Oak){result.rgb=0xc6874f;result.rough=.384;}
+        if(id==IvoryWeave)result.rgb=0xfffcf1;
+        if(id==Plaster)result.rgb=0xeee6db;
+        if(id==CabMist)result.rgb=0xb6b1a1;
+        if(id==Console)result.rgb=0x67666a;
+    }
     if(spec.c37()){
         if(id==IndigoWeave)result.rgb=0x466395;
         if(id==CocoaWeave)result.rgb=0x654b38;

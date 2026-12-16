@@ -117,7 +117,7 @@ Proposal LocalDesigner::interpret(std::string_view prompt,Spec s) const {
         {"tsubame",Series::Bullet800},{"e3",Series::E3},{"tsubasa",Series::E8},
         {"yamabiko",Series::E2},{"asama",Series::E2},
         {"hayabusa",Series::E5},{"e5",Series::E5},{"komachi",Series::E6},{"e6",Series::E6},
-        {"n700s 8000",Series::Kamome},
+        {"rail star",Series::RailStar},{"700 7000",Series::RailStar},{"n700s 8000",Series::Kamome},
         {"kagayaki",Series::E7},{"e7",Series::E7},{"nozomi",Series::N700S},{"n700s",Series::N700S},
         {"n700",Series::N700S},{"dr yellow",Series::Doctor},{"doctor yellow",Series::Doctor},{"923 series",Series::Doctor},
         {"0 shinkansen",Series::Zero},{"zero series",Series::Zero},{"series 0",Series::Zero},{"0 series",Series::Zero},{"hikari",Series::Zero},
@@ -136,6 +136,8 @@ Proposal LocalDesigner::interpret(std::string_view prompt,Spec s) const {
         // Hyphenated subseries names are split during tokenization.
         if(Series(i)==Series::EH500 && (sentence.find(" eh500 21 ")!=std::string::npos ||
                                       sentence.find(" annaka ")!=std::string::npos))continue;
+        if(Series(i)==Series::Bullet700 && (sentence.find(" 700 7000 ")!=std::string::npos ||
+                                         sentence.find(" rail star ")!=std::string::npos))continue;
         if(Series(i)==Series::N700S && (sentence.find(" n700s 8000 ")!=std::string::npos ||
                                       sentence.find(" kamome ")!=std::string::npos))continue;
         if(Series(i)==Series::C58 && (sentence.find(" c58 239 ")!=std::string::npos ||

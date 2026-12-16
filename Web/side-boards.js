@@ -6,6 +6,7 @@ import { serviceCurtain } from './headboard.js';
 // Services here are labels for the player's trip. The destination always
 // comes from the ticket, including the return trip and opposing service.
 const services = {
+  RailStar: ['ひかり', 'RAIL STAR', '#f0a312'],
   N700S: ['のぞみ', 'NOZOMI', '#eed547'],
   323: ['普 通', 'LOCAL', '#ac262e'],
   Chuo: ['快 速', 'RAPID', '#cb4b14'],
@@ -182,7 +183,7 @@ function atlas(code, destination, cars, origin, rowLabels) {
   g.fillRect(10, 10, 1004, 144);
   g.fillStyle = accent;
   g.fillRect(16, 15, 382, 134);
-  g.fillStyle = ['923', 'N700S', '700', '300'].includes(code) ? '#10151f' : '#fff';
+  g.fillStyle = ['923', 'N700S', '700', '300', 'RailStar'].includes(code) ? '#10151f' : '#fff';
   g.textAlign = 'center';
   g.textBaseline = 'middle';
   function line(str, x, y, size, w) {
@@ -316,6 +317,16 @@ function atlas(code, destination, cars, origin, rowLabels) {
       'クハネ285-1',
     ],
     Kamome: ['721-8001', '727-8001', '725-8001', '725-8101', '727-8101', '722-8101'],
+    RailStar: [
+      '723-7001',
+      '725-7601',
+      '726-7501',
+      '727-7001',
+      '727-7101',
+      '726-7001',
+      '725-7701',
+      '724-7501',
+    ],
     700: [
       '723-36',
       '727-36',
@@ -532,7 +543,11 @@ export function carriageSigns(parent, coaches, code, destination, disposables, o
   const kokuden = yate25 || (coaches.length === 10 && ['103', '201'].includes(code));
   const kamome = code === 'Kamome' && coaches.length === 6;
   const sleeper = code === '285' && coaches.length === 7;
-  const labels = inspect && (kamome || (['N700S', '700'].includes(code) && coaches.length === 16));
+  const labels =
+    inspect &&
+    (kamome ||
+      (code === 'RailStar' && coaches.length === 8) ||
+      (['N700S', '700'].includes(code) && coaches.length === 16));
   const { map, tile, monitors, shonan, rowTile, expressScreen } = atlas(
     code,
     destination,
@@ -655,6 +670,7 @@ export function carriageSigns(parent, coaches, code, destination, disposables, o
       (kamome ||
         code === 'N700S' ||
         code === '700' ||
+        code === 'RailStar' ||
         (['E5', 'H5'].includes(code) && coaches.length === 10 && !rear))
     ) {
       const { rows, pitch, start: front, style } = coach;

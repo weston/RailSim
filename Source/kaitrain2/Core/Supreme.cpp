@@ -302,14 +302,20 @@ void supremeSaloon(Model& m,const Spec& s,const RowPlan& p,int car,Seating* seat
     const double direction=reverse?-1.:1.;
     saloonEnd(m,front,1.,p,direction);
     if(s.c37())interior700(m,p,car);
+    if(s.railStar()){
+        railStarVents(m,p,car);
+        if(reverse)privateRooms(m,p,seats);
+    }
     saloonEnd(m,back,-1.,p,direction);
 
     const bool kamome=s.kamome(),wide=p.green || p.paired;
-    const auto seat=draw?(kamome?kamomeSeat(car):fixedComfortSeat(p.green,s.c37())):Model{};
+    const auto seat=draw?(kamome?kamomeSeat(car):s.railStar()?fixedRailStarChair(p.paired):
+                          fixedComfortSeat(p.green,s.c37())):Model{};
     constexpr double standard[]={-1.28,-.777,-.274,.767,1.27};
     constexpr double reserved[]={-1.233,-.601,.601,1.233};
     for(int i=0;i<p.rows;i++){
         const double row=-p.start-(i+.5)*p.pitch;
+        if(s.railStar() && reverse && i<4)continue;
         const int places=kamome?placesKamome(car,i,p.rows):31;
         if(kamome){
             if(car==2){
@@ -320,6 +326,10 @@ void supremeSaloon(Model& m,const Spec& s,const RowPlan& p,int car,Seating* seat
         for(int j=0;j<(wide?4:5);j++){
             if(!(places&(1<<j)))continue;
             if(car==10 && j==2 && i>=p.rows-2)continue;
+            if(s.railStar() && car==6 && j==1 && i>=p.rows-2){
+                wheelchairPlace(m,row,-.595);
+                continue;
+            }
             const double y=(wide?reserved:standard)[j]*direction;
             const V at{row,y,1.748};
             if(seats)seats->push_back({at,reverse?-pi:0.});
@@ -327,7 +337,7 @@ void supremeSaloon(Model& m,const Spec& s,const RowPlan& p,int car,Seating* seat
             m.box(Iron,{row,y,1.291},{.356,.294,.029});
             m.box(Console,{row,y,1.438},{.234,.152,.293});
             m.box(Alloy,{row,y,1.586},{.342,.391,.069});
-            if(p.paired && j%2==0){
+            if(kamome && p.paired && j%2==0){
                 // Shared arm console, split lid and paired sockets.
                 double mid=y+.316;
                 m.box(Seal,{row+.057,mid,1.897},{.459,.128,.064});

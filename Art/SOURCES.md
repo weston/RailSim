@@ -289,6 +289,12 @@ JR Kyushu's [Y1 formation drawing](https://www.aluminum.or.jp/railway_vehicle/me
 
 Reference photos of [the nose and sides](https://commons.wikimedia.org/wiki/Category:Shinkansen_N700S-8000) and [passenger cars](https://commons.wikimedia.org/wiki/Category:Train_interiors_of_Shinkansen_N700S-8000) informed the colour breaks and fittings. The game draws its own wing motifs, lettering, fabric patterns and train geometry. No photographs or scanned artwork ship with this set.
 
+## 700 Hikari Rail Star
+
+[JR West’s rolling stock data](https://www.westjr.co.jp/company/info/issue/data/pdf/data2024_15.pdf#page=4) specifies an eight-car 700 Series E set with a mass of 349 tonnes, 571 seats and a top speed of 285 km/h. The [E1 register](https://raillab.jp/carset/12053) gives the individual numbers, from 723-7001 to 724-7501. The [operator's seat map](https://www.jr-odekake.net/railroad/train/700_8/) covers cars 1, 7 and 8 and the four-seat private compartments at the cab end of 8. I reconstructed the remaining rows from the [highest seat numbers by car](https://news.expnews.net/?mode=m&no=493) and the two seating widths.
+
+[Exterior views](https://kanorail.com/TEC/700kei.htm), the [saloon seat study](https://sonicrailgarden.sakura.ne.jp/seat_700railstar.html) and [compartment photographs](https://nukezo.sakura.ne.jp/2024/06/04/700-7000railstar/) informed the dark visor, lettering placement, window band, cream consoles, ring holders, brown seats, hinged table leaves and window lamps. Original geometry, textiles and painted strokes. The four lunches, their illustrated labels and the use of Miyajima outside the rooms are playful interpretations. No operator artwork, recordings or photographs were distributed with this model.
+
 ## 700 Series Nozomi
 
 The [vehicle specification table](https://fileserver-az.core.ac.uk/download/pdf/39191573.pdf#page=5) gives 12 powered cars, 48 motors at 275 kW, a width of 3.38 m and 1,123 ordinary plus 200 Green Car seats. The 285 km/h limit represents San'yo service. The game uses a 404.7 m coupled set including its inter-car gaps. The [C37 allocation history](https://4gousya.net/page/tec/3302.php?f=C37) and [car records](https://raillab.jp/yard/ooi-tokyokoban/carsets/list?act=0) identify the car numbers from 723-36 to 724-36. The row arrangement is a reconstruction shared with the original N700S, with wider windows and new upholstery.

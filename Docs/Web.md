@@ -103,7 +103,7 @@ The camera icon at the top opens **Photo mode** and pauses the trip. Drag the sc
 
 ![Driving the N700S in rain in WebKit](Captures/N700S-rain.jpg)
 
-The cab shows speed, acceleration, the current speed limit and the passenger or freight load. All 22 Shinkansen have moving windscreen wipers that clear a matching path in rain. Light graphics retains the window droplets, ground contact shadows and analog speedometer, and skips local reflection captures, refraction and directional shadow maps.
+The cab shows speed, acceleration, the current speed limit and the passenger or freight load. All 23 Shinkansen have moving windscreen wipers that clear a matching path in rain. Light graphics retains the window droplets, ground contact shadows and analog speedometer, and skips local reflection captures, refraction and directional shadow maps.
 
 ### Saves
 

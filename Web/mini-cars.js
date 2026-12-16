@@ -283,7 +283,38 @@ function nozomiCloth(name) {
   `;
 }
 
+function railStarCloth(name) {
+  if (name === 'IvoryWeave') return nozomiCloth(name);
+  if (name === 'CocoaWeave')
+    return `
+    vec2 q=vec2(vTuft.x+vTuft.y*.27,vTuft.z-vTuft.y*.64)*vec2(42.,24.);
+    float tuft=1.-smoothstep(.194,.815,length(fwidth(q)));
+    float curl=sin(6.28*q.x+2.32*cos(q.y*3.142))*cos(6.28*q.y);
+    diffuseColor.rgb*=.928+tuft*.087*curl;
+    diffuseColor.rgb*=.771+.229*smoothstep(1.491,2.366,vTuft.z);
+  `;
+  if (name === 'SandWeave')
+    return `
+    float edge=smoothstep(.313,.72,abs(vTuft.y));
+    float fleck=sin(vTuft.y*327.)*(1.-smoothstep(.003,.031,fwidth(vTuft.y)));
+    diffuseColor.rgb*=.73-.49*edge+.06*fleck;
+  `;
+  if (name !== 'IndigoWeave') return '';
+  // Slanted streaks of indigo, ochre and violet over a midnight pile.
+  return `
+    vec2 p=vec2(vTuft.y,vTuft.z-vTuft.x);
+    vec2 q=vec2(p.x-.372*p.y,p.y+.496*p.x)*vec2(67.,12.);
+    float fade=1.-smoothstep(.1,.89,length(fwidth(q)));
+    float feather=clamp(.812-length((fract(q)-.5)*vec2(2.9,1.9)),0.,1.);
+    float stitch=fract(dot(floor(q),vec2(.421,.763)));
+    vec3 thread=stitch<.42?vec3(.053,.097,.19):stitch<.69?vec3(.112,.073,.094):vec3(.198,.084,.029);
+    float shade=1.-.47*(1.-smoothstep(.0,.28,vTuft.z))*(1.-smoothstep(-.05,.217,vTuft.x));
+    diffuseColor.rgb=(vec3(.024,.032,.061)+thread*fade*feather*.47)*shade;
+  `;
+}
+
 const patterns = {
+  RailStar: railStarCloth,
   700: nozomiCloth,
   C62: expressCloth,
   Hito: kumaCloth,
@@ -611,6 +642,10 @@ const fabrics = {
     ['CocoaWeave', 'Plaster', 'Linen'],
     ['CharcoalWeave', 'Plaster', 'Linen'],
   ],
+  RailStar: [
+    ['IndigoWeave', 'Plaster', 'IvoryWeave'],
+    ['IndigoWeave', 'Console', 'IvoryWeave'],
+  ],
   700: [
     ['CocoaWeave', 'Console', 'IvoryWeave'],
     ['IndigoWeave', 'Console', 'IvoryWeave'],
@@ -661,7 +696,12 @@ function distantChair(series, variant, finishes) {
   const head =
     series === 'Chuo'
       ? finishes.IvoryWeave
-      : green && series !== 'E8' && series !== 'E5' && series !== 'N700S' && series !== '700'
+      : green &&
+          series !== 'E8' &&
+          series !== 'E5' &&
+          series !== 'N700S' &&
+          series !== '700' &&
+          series !== 'RailStar'
         ? finishes.CharcoalWeave
         : safflower
           ? 0xffdb25
@@ -766,6 +806,9 @@ export function chairRows(series, surfaces, build, dispose, light) {
         dispose(mat);
         finishes = Object.fromEntries(surfaces.map(({ name, rgb }) => [name, rgb]));
       }
+      // The fixed benches in private rooms were built into the body.
+      // Their real seats remain in the simulation for boarding.
+      if (car.fixedPlaces) car = { ...car, seats: car.seats.slice(4 * car.fixedPlaces) };
       const count = car.seats.length / 4;
       const near = new T.Group();
       const meshes = seats(parts, count, near);
@@ -918,7 +961,8 @@ export function hokkaidoCarpet(s) {
 // per car keeps the bottom rails level even during an interrupted move.
 export function windowBlinds(cars, coaches, body, code, trash) {
   const north = code === 'H5';
-  const express = north || code === 'E5' || code === 'N700S' || code === '700' || code === 'Kamome';
+  const express =
+    north || code === 'E5' || code === 'N700S' || code === '700' || code === 'RailStar' || code === 'Kamome';
   const drop = express ? 0.561 : 0.75;
   const cloth = new T.MeshStandardMaterial({ color: 0xdfd7c6, roughness: 0.83 });
   cloth.name = 'Sun blind';
@@ -957,7 +1001,7 @@ export function windowBlinds(cars, coaches, body, code, trash) {
   };
   const old = code === 'E3';
   const panel = new T.BoxGeometry(
-    code === '700'
+    code === '700' || code === 'RailStar'
       ? 0.912
       : code === 'N700S'
         ? 0.73

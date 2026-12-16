@@ -17,7 +17,7 @@ enum class Series { E5, E6, E7, N700S, Doctor, Zero, Jet500, MaxE4, E235, E233, 
     JNR103, JNR201, JR205, Ginza, Osaka,
     Rapit, GSE, VSE, Hinotori, Shimakaze, Spacia, Laview, Skyliner, Saphir,
     SevenStars, ShikiShima, Mizukaze, EF210, EH500, DD51, M250, Bullet300, MaxE1, E956, Nozomi500, H5,
-    Kamome, Chuo, Gunma, Loop323, LSE, E926, GinzaRetro, Annaka, Yamaguchi, Ginga, Hitoyoshi, Count };
+    Kamome, Chuo, Gunma, Loop323, LSE, E926, GinzaRetro, Annaka, Yamaguchi, Ginga, Hitoyoshi, RailStar, Count };
 enum class Finish { Jade, Blue, Ruby, Gold, Pearl, Violet, Graphite, Lime, Orange, Wine, Navy, Count };
 inline constexpr std::array<const char*,11> names{"Jade","Blue","Ruby","Gold","Pearl","Violet","Graphite","Lime","Orange","Wine","Navy"};
 inline constexpr std::array<unsigned,11> colors{0x079d99,0x126bcc,0xd81d40,0xffcf19,0xe5edf0,0x6944ad,0x293746,0x89c943,0xf05a21,0xa21e3a,0x163f80};
@@ -29,7 +29,7 @@ inline constexpr std::array<const char*,int(Group::Count)> groups{
 inline constexpr Group group(Series id){
     if(id<=Series::MaxE4 || (id>=Series::Bullet100 && id<=Series::E2) ||
        id==Series::Bullet300 || id==Series::MaxE1 || id==Series::E956 || id==Series::Nozomi500 ||
-       id==Series::H5 || id==Series::Kamome || id==Series::E926)return Group::Bullet;
+       id==Series::RailStar || id==Series::H5 || id==Series::Kamome || id==Series::E926)return Group::Bullet;
     if(id==Series::Gunma || id==Series::Yamaguchi || id==Series::Ginga || id==Series::Hitoyoshi || (id>=Series::D51 && id<=Series::Consolidation))return Group::Steam;
     if(id==Series::E259 || id==Series::LSE || (id>=Series::Rapit && id<=Series::Saphir))return Group::Express;
     if(id==Series::Sunrise || (id>=Series::SevenStars && id<=Series::Mizukaze))return Group::Luxury;
@@ -109,7 +109,8 @@ inline constexpr std::array<Profile,int(Series::Count)> fleet{{
     {"Annaka","EH500-21   Annaka",  Finish::Ruby, 0x676877,0xf6f1e9,0x90423d,262,4,95,23,1.46,70,62,1290},
     {"Yama","D51 200   Yamaguchi", Finish::Graphite,0x422f30,0xd6ad63,0x853d37,1028,4,85,19.73,1.468,60,39,465},
     {"Ginga","C58 239   SL Ginga",Finish::Graphite,0x224c91,0xd8ad57,0xc43625,923,3,85,18.275,1.468,49,36,396},
-    {"Hito","58654   SL Hitoyoshi",Finish::Graphite,0x242328,0xeac27c,0xa23132,866,3,85,18,1.39,48,34,312}
+    {"Hito","58654   SL Hitoyoshi",Finish::Graphite,0x242328,0xeac27c,0xa23132,866,3,85,18,1.39,48,34,312},
+    {"RailStar","700   Hikari Rail Star",Finish::Pearl,0xc7c9cc,0xf5ad28,0x3a435f,940,4,285,25,1.69,349./8,33,825}
 }};
 static_assert(fleet.size()==int(Series::Count));
 inline constexpr int fleetSize=int(fleet.size());
@@ -123,6 +124,7 @@ struct Spec {
     const Profile& type()const{return profile(series);}
     // Variants share a shell while retaining their own fittings, colours and save ID.
     Series bodySeries()const{
+        if(series==Series::RailStar)return Series::Bullet700;
         if(series==Series::Nozomi500)return Series::Jet500;
         if(series==Series::H5)return Series::E5;
         if(series==Series::Kamome)return Series::N700S;
@@ -171,6 +173,7 @@ struct Spec {
     // change the empty weight and load without adding traction motors.
     double tareTonnes()const{
         // Running mass of the engine and its coaches, before boarding.
+        if(railStar())return 349.;
         if(umekoji())return 83.33+2.*30.;
         if(swallow())return 145.17+34.5+5.*33.2+5.*35.1+39.2+44.3;
         if(hitoyoshi())return 83.33+3.*34.;
@@ -215,7 +218,7 @@ struct Spec {
     bool locomotive()const{return steam() || freight() || series==Series::SevenStars;}
     bool maxSeries()const{return series==Series::MaxE4 || series==Series::MaxE1;}
     bool splitLevel()const{return maxSeries() || series==Series::Sunrise || series==Series::Bullet100;}
-    bool fiveAcross()const{return bodySeries()==Series::N700S || series==Series::Bullet300 || series==Series::Bullet700;}
+    bool fiveAcross()const{return bodySeries()==Series::N700S || series==Series::Bullet300 || bodySeries()==Series::Bullet700;}
     bool classic()const{return series==Series::Zero || series==Series::Bullet200;}
     bool scenic()const{return (series>=Series::Rapit && series<=Series::Mizukaze && !locomotive()) || series==Series::LSE;}
     int minNose()const{
@@ -290,10 +293,12 @@ struct Spec {
     }
     // U001 has a crew hatch behind the cab. Passengers board by the gangway.
     bool tsubame()const{return series==Series::Bullet800 && cars==6;}
+    bool railStar()const{return series==Series::RailStar && cars==8;}
     bool c37()const{return series==Series::Bullet700 && cars==16;}
     bool supreme()const{return series==Series::N700S && cars==16;}
     // C37 and J1 carry the same 16-car seat count and door order.
     bool tokaidoSeats()const{return supreme() || c37();}
+    bool comfortSeries()const{return tokaidoSeats() || railStar();}
     bool kamome()const{return series==Series::Kamome && cars==6;}
     bool hayabusa()const{return bodySeries()==Series::E5 && cars==10;}
     bool kodama()const{return series==Series::Jet500 && cars==8;}
@@ -460,7 +465,7 @@ struct Spec {
         if(kansai())return car==0 || car==5?21.475:19.95;
         if(seto())return car==0 || car==6?21.395:20.75;
         if(osakaLoop() && (car==0 || car==cars-1))return 19.57;
-        if(tokaidoSeats() || kamome())return car==0 || car==cars-1?27.075:24.45;
+        if(comfortSeries() || kamome())return car==0 || car==cars-1?27.075:24.45;
         if(hayabusa())return car==0 || car==cars-1?26.225:24.45;
         if(set500())return car==0 || car==cars-1?26.65:24.45;
         return type().length;
@@ -573,6 +578,7 @@ inline Spec ridePreset(Series id){
         // On the N700S this loft ends at the crew hatch. The shoulder
         // and the lower fairing continue aft past the passenger door.
         case Series::N700S:train.noseCm=768;train.cars=16;break;
+        case Series::RailStar:train.noseCm=920;train.cars=8;break;
         case Series::Bullet700:train.noseCm=920;train.cars=16;break;
         case Series::Nozomi500: case Series::Bullet100: case Series::Bullet300:train.cars=16;break;
         case Series::Zero: case Series::E7: case Series::MaxE1:train.cars=12;break;

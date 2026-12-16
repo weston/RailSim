@@ -112,6 +112,7 @@ Livery scheme(Series id){
         case Series::E7:return {Paint,Body,Body,Stripe,Body};
         case Series::N700S:case Series::Doctor:return {Paint,Paint,Paint,Stripe,Paint};
         case Series::Kamome:return {Paint,Paint,Paint,Stripe,Body};
+        case Series::RailStar:return {Paint,CabSlate,Paint,Stripe,Iron};
         case Series::Zero:return {Body,Paint,Body,Body,Paint};
         case Series::Nozomi500: case Series::Jet500:return {Body,Paint,Body,Stripe,Body};
         case Series::MaxE4:return {Body,Body,Paint,Stripe,Paint};
@@ -225,6 +226,7 @@ void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,Openi
     }
     auto id=spec.series;
     auto l=scheme(id);
+    if(id==Series::RailStar && !windows)l.windows=Paint;
     if(id==Series::E259 && !windows)l.windows=Body;
     if(kind==Opening::Coach && id==Series::Spacia)l.windows=Seal;
     if(entry && (id==Series::E235 || id==Series::Osaka))l={Alloy,Paint,Paint,Paint,Paint};
@@ -410,6 +412,9 @@ void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,Openi
         sheet(Paint,1.882,1.937);sheet(Stripe,1.937,1.995);sheet(Paint,1.995,2.07);
     }else if(id==Series::MaxE1){
         sheet(Body,1.27,1.89);sheet(Stripe,1.89,2.059);sheet(Body,2.059,2.07);
+    }else if(id==Series::RailStar){
+        sheet(Paint,1.27,1.832);
+        sheet(windows?Stripe:Paint,1.832,2.07);
     }else if(id==Series::Kamome){
         sheet(Paint,1.27,1.771);
         sheet(entry?Paint:Stripe,1.771,1.813);
@@ -437,7 +442,7 @@ void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,Openi
     }else{
         sheet(l.sill,1.27,1.95);sheet(l.line,1.95,2.038);sheet(l.windows,2.038,2.07);
     }
-    sheet(id==Series::Bullet100 || firstHikari(spec)?Body:
+    sheet(id==Series::RailStar?Paint:id==Series::Bullet100 || firstHikari(spec)?Body:
         id==Series::E8 || id==Series::E3 || id==Series::E7 || id==Series::E6?Stripe:l.windows,3.21,3.32);
     if(spec.bodySeries()==Series::E233){
         m.box(Alloy,{x,y+sign*.006,3.28},{span,.024,.035});
@@ -538,15 +543,15 @@ void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,Openi
             // the odd last row and the Green Car in J70.
             for(int i=0;i<layout->rows;){
                 const bool early=firstHikari(spec);
-                int rows=kagayakiSet(spec) || spec.hayabusa() || spec.bodySeries()==Series::N700S || spec.c37() || spec.set500() ||
+                int rows=kagayakiSet(spec) || spec.hayabusa() || spec.bodySeries()==Series::N700S || spec.comfortSeries() || spec.set500() ||
                          layout->mini || layout->swivel || (layout->green && !early)?1:std::min(2,layout->rows-i);
                 double pitch=rows*layout->pitch;
                 double width=pitch-(rows==2?.376:layout->green?.48:.391);
                 const bool v9=grandHikariSet(spec);
-                if(spec.tokaidoSeats() || spec.kamome()){
+                if(spec.comfortSeries() || spec.kamome()){
                     const double mid=-front-pitch*.5;
-                    const double w=spec.c37()?std::min(pitch-.223,layout->green?.846:.779):layout->green?.64:.5;
-                    window(m,mid,y,w,2.64,.516,pitch,Paint,.57,.498);
+                    const double w=spec.c37() || spec.railStar()?std::min(pitch-.223,layout->green?.846:.779):layout->green?.64:.5;
+                    window(m,mid,y,w,2.64,.516,pitch,l.windows,.57,.498);
                     window(m,mid,y-.059*sign,w,2.64,.516,pitch,Plaster,.57,.498,true,true);
                     m.box(Plaster,{mid,y-.059*sign,3.265},{pitch,.009,.111});
                     m.box(Silver,{mid,y-.081*sign,2.345},{pitch,.047,.024});
@@ -1039,7 +1044,7 @@ void saloonWall(Model* shell,const Spec& s,int car,int k,Seating* seats,bool dra
         if(k>0)saloon500(m,s,layout,car,seats,drawSeats);
         return;
     }
-    if(s.tokaidoSeats() || s.kamome()){
+    if(s.comfortSeries() || s.kamome()){
         if(k>0)supremeSaloon(m,s,layout,car,seats,drawSeats);
         return;
     }
@@ -1301,9 +1306,9 @@ void cabHatch(Model& m,const Spec& s,int k){
         m.triangle(Seal,{x,y+k*.01,2.677},corner(j,0,.01),corner(j+1,0,.01));
     }
     m.box(Seal,{x+.247,y+.007*k,2.074},{.079,.017,.147});
-    if(s.series==Series::E7 || s.bodySeries()==Series::E5 || s.bodySeries()==Series::N700S || s.c37())
+    if(s.series==Series::E7 || s.bodySeries()==Series::E5 || s.bodySeries()==Series::N700S || s.c37() || s.railStar())
         numberPlate(m,{x,y+k*.019,2.473},{0,double(k),0},{-double(k),0,0},
-                    s.c37()?"C37":s.series==Series::E7?"F1":s.series==Series::N700S?"J1":
+                    s.railStar()?"E1":s.c37()?"C37":s.series==Series::E7?"F1":s.series==Series::N700S?"J1":
                     s.series==Series::Kamome?"Y1":s.series==Series::H5?"H1":"U38",
                     .063,Linen,Seal,false);
     m.box(Silver,{x+.256,y+.018*k,2.074},{.034,.021,.119});

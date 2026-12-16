@@ -635,6 +635,19 @@ Meridians paint(const Skin& skin,const Cab& cab,double t,const Section& q){
                 if(t<.955)p.roof=Seal;
             }
         }
+    }else if(skin.spec.series==RailStar){
+        // On an E set the dark visor sweeps forward around the twin
+        // headlamps. The amber ribbon begins at the first saloon window.
+        p.narrowPost=true;
+        if(t>=.399 && t<.836){
+            double u=std::clamp((t-.394)/.207,.0,1.);
+            double taper=std::sqrt(std::max(0.,u*(2.-u)));
+            const double fade=1.-ease((t-.79)/.053);
+            p.cap=std::max(t>=.61 && t<=.78?p.glass+.048:.096,(.061+.729*taper)*fade);
+            p.roof=CabSlate;
+        }
+        p.chin=std::lerp(1.584,2.762,ease((t-.171)/.369));
+        p.silver=t<.54;
     }else if(dual){
         p.narrowPost=true;
         // The two converging points don't have the same start or sweep.
@@ -1133,7 +1146,7 @@ void windowTrim(Model& m,const Skin& s,const Cab& cab){
 void billFittings(Model& m,const Skin& skin,const Cab& cab){
     const double t=cab.last*.01-.029,angle=-.174;
     const V normal=skin.normal(t,angle),up=normal.cross({0,1,0}).unit();
-    const auto code=skin.spec.series==Series::Kamome?"Y1":skin.id==Series::N700S?"J1":
+    const auto code=skin.spec.series==Series::RailStar?"E1":skin.spec.series==Series::Kamome?"Y1":skin.id==Series::N700S?"J1":
                     skin.spec.series==Series::Nozomi500?"W9":skin.id==Series::Jet500?"V9":
                     skin.id==Series::Doctor?"T4":skin.id==Series::E926?"S51":skin.id==Series::MaxE4?"P20":skin.id==Series::E2?"J70":
                     skin.spec.series==Series::H5?"H1":skin.id==Series::E5?"U38":skin.id==Series::E3?"L63":skin.id==Series::E8?"G7":"C37";
@@ -1385,6 +1398,21 @@ double frontX(const Skin& s,double y,double z){
         else b=t;
     }
     return -s.length*a;
+}
+void railStarLettering(Model& m,const Skin& s){
+    // Seat each letter on the compound curve just in front of the crew
+    // door. The raised letters use the same original strokes as the cab.
+    constexpr std::string_view text="RAIL STAR";
+    const double h=std::min(.186,s.length*.021);
+    for(int k:{-1,1}){
+        for(int i=0;i<9;i++){
+            if(text[i]==' ')continue;
+            const double t=.882+k*(i-4)*h*.974/s.length;
+            const double a=k*atHeight(section(s.spec,t),2.544);
+            V normal=s.normal(t,a),right=V{0,0,1}.cross(normal).unit();
+            numberPlate(m,s.raised(t,a,.008),normal,right,text.substr(i,1),h,CabSlate,Paint,false);
+        }
+    }
 }
 void kamomeBadge(Model& m,const Skin& s){
     // Slightly domed coupling-door shield. Project the rim onto
@@ -1657,13 +1685,14 @@ void shinkansen(Model& m,const Spec& spec,bool rear,Doors* noseDoors){
     joints(m,skin,cab,noseDoors);
     skirtVents(m,skin);
     windowTrim(m,skin,cab);
-    if(skin.id==Series::Jet500 || skin.id==Series::N700S || spec.series==Series::Bullet700 || spec.series==Series::Doctor || spec.series==Series::MaxE4 ||
+    if(skin.id==Series::Jet500 || skin.id==Series::N700S || skin.id==Series::Bullet700 || spec.series==Series::Doctor || spec.series==Series::MaxE4 ||
        spec.series==Series::E2 || spec.series==Series::E3 || spec.series==Series::E926 || spec.series==Series::E8 || spec.bodySeries()==Series::E5)
         billFittings(m,skin,cab);
     if(spec.series==Series::Bullet300)nozomiFront(m,skin,rear);
     else lighting(m,skin,rear);
     if(spec.series==Series::Bullet800)tsubameCover(m,skin,rear);
     if(spec.series==Series::Kamome)kamomeBadge(m,skin);
+    if(spec.series==Series::RailStar)railStarLettering(m,skin);
     pilot(m,skin);
 }
 // The same sweep describes the moving mechanism and the patch of rain
@@ -1688,7 +1717,7 @@ WiperSweep windscreen(const Spec& s){
         double t=std::lerp(bottom,top,i/8.);
         width=std::min(width,skin.point(t,cab.width(t)*.946).y/(.866+.288*i/8.));
     }
-    const bool right=s.series==Series::Doctor || s.series==Series::Bullet700 || s.series==Series::MaxE4 ||
+    const bool right=s.series==Series::Doctor || s.bodySeries()==Series::Bullet700 || s.series==Series::MaxE4 ||
         s.series==Series::Bullet800;
     // Sweep the main screen between the two narrow quarter posts.
     if(right)width*=.692;

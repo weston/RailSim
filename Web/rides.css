@@ -2439,17 +2439,17 @@
   color: #30210b;
 }
 @media (max-width: 455px), (max-height: 510px) and (max-width: 610px) {
-  #rr-exhibit .rr-tours:has(:is([data-model='join'], [data-model='phone']):not([hidden])) {
+  #rr-exhibit .rr-tours:has(:is([data-model='join'], [data-model='phone'], [data-model='box']):not([hidden])) {
     gap: 4px;
   }
-  #rr-exhibit .rr-tours:has(:is([data-model='join'], [data-model='phone']):not([hidden])) button {
+  #rr-exhibit .rr-tours:has(:is([data-model='join'], [data-model='phone'], [data-model='box']):not([hidden])) button {
     padding: 0 9px;
     gap: 4px;
     font-size: 14px;
   }
 }
 @media (max-width: 354px), (max-height: 510px) and (max-width: 570px) {
-  #rr-exhibit .rr-tours:has(:is([data-model='join'], [data-model='phone']):not([hidden])) [data-model='recline'] svg {
+  #rr-exhibit .rr-tours:has(:is([data-model='join'], [data-model='phone'], [data-model='box']):not([hidden])) [data-model='recline'] svg {
     display:none;
   }
 }

@@ -7,6 +7,10 @@ namespace rail {
 using ComfortSeat=std::array<Model,3>;
 ComfortSeat comfortSeat(bool green);
 ComfortSeat seat700(bool green);
+ComfortSeat railStarChair(bool paired);
+Model fixedRailStarChair(bool paired);
+void privateRooms(Model&,const RowPlan&,Seating*);
+void railStarVents(Model&,const RowPlan&,int car);
 void interior700(Model&,const RowPlan&,int car);
 Model booth700();
 std::array<Frame,3> comfortFrames(bool green,double fraction);

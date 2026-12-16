@@ -73,7 +73,7 @@ export async function showroomTest(browser, url, engine) {
     await tap('unlimited');
     await tap('close');
     await tap('trains');
-    assert.equal(await p.locator('.rr-peek').count(), 64);
+    assert.equal(await p.locator('.rr-peek').count(), 65);
     for (const width of [320, 390, 768, 1024]) {
       await p.setViewportSize({ width, height: 700 });
       const good = await p
@@ -379,6 +379,17 @@ export async function showroomTest(browser, url, engine) {
             }
             if (o.name === 'Kyoto rain curtains' && o.visible) {
               window.frameCheck.curtains = { width: o.instanceMatrix.array[0], panels: o.count };
+            }
+            if (o.name === 'Ekiben lid' && o.parent.parent.visible) {
+              const p = new Vector3(0, -0.107, 0.017).applyMatrix4(o.matrixWorld).project(camera);
+              const r = renderer.domElement.getBoundingClientRect();
+              window.frameCheck.bento = {
+                x: r.left + (1 + p.x) * r.width * 0.5,
+                y: r.top + (1 - p.y) * r.height * 0.5,
+                angle: -o.rotation.x,
+                meal: o.parent.children.at(-1).name,
+                table: o.parent.parent.position.toArray(),
+              };
             }
             if (o.name.startsWith('Phone key ') && o.parent.visible) {
               const p = new Vector3(0, -0.016, 0).applyMatrix4(o.matrixWorld).project(camera);
@@ -1160,6 +1171,44 @@ export async function showroomTest(browser, url, engine) {
     await action('rear');
     await action('tour');
     assert.match(await p.locator('.rr-caption span').textContent(), /Premium.*8/);
+    await action('close');
+    await closed();
+    await p.setViewportSize({ width: 390, height: 844 });
+    await tap('look:RailStar');
+    await ready();
+    await fits(320, 568);
+    await action('recline');
+    assert.match(await p.locator('.rr-caption span').textContent(), /Saloon.*4/);
+    await action('tour');
+    await action('box');
+    await p.waitForFunction(
+      () => window.frameCheck.windowView === 'miyajima.webp' && window.frameCheck.bento,
+    );
+    const lunches = ['Takoyaki', 'Steak', 'Sushi', 'Rice balls'];
+    const tables = new Set();
+    for (const [i, dish] of lunches.entries()) {
+      if (i) await action('box');
+      await p.waitForFunction(
+        (i) => window.frameCheck.bento?.meal === 'Bento ' + i && window.frameCheck.bento.angle === 0,
+        i,
+      );
+      if (i % 2) await fits(568, 320);
+      else await fits(390, 844);
+      const spot = (await sample()).bento;
+      tables.add(spot.table.join());
+      await p.touchscreen.tap(spot.x, spot.y);
+      await p.waitForFunction(() => window.frameCheck.bento?.angle > 2.045);
+      assert.equal(await slider.getAttribute('aria-valuetext'), dish + ' · Room ' + (i + 1));
+    }
+    assert.equal(tables.size, 4);
+    await slider.fill('0');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Shin-Osaka · Room 1');
+    await action('light');
+    await p.waitForFunction(() => window.frameCheck.windowView === 'miyajima-moon.webp');
+    await action('rear');
+    await action('tour');
+    await slider.fill('1000');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 9 of 9');
     await action('close');
     await closed();
     await p.setViewportSize({ width: 390, height: 844 });

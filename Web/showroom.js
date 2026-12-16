@@ -142,7 +142,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         'beforeend',
         `<div class="rr-tours">${action('tour', tour.title, tour.icon, tour.title)}${tour.special ? action('special', 'Super Seat', 'coach', 'Super Seat') : ''}${tour.panorama ? action('panorama', 'Front row', 'coach', 'Front row') : ''}${jump}${
           tour.rollers ? action('blinds', 'Lower blinds', 'shade', '<span>Blinds</span>') : ''
-        }${tour.phone ? action('phone', 'Phone', 'phone', 'Phone') : ''}${cafe}${tour.cloth ? action('cloth', 'Old seats', 'coach', 'Old seats') : ''}${joining ? action('join', 'Join trains', 'couple', 'Join') : ''}</div>`,
+        }${tour.compartments ? action('box', 'Private room', 'dining', 'Room') : ''}${tour.phone ? action('phone', 'Phone', 'phone', 'Phone') : ''}${cafe}${tour.cloth ? action('cloth', 'Old seats', 'coach', 'Old seats') : ''}${joining ? action('join', 'Join trains', 'couple', 'Join') : ''}</div>`,
       );
       if (engine) {
         const controls = frame.querySelector('.rr-engine');
@@ -242,6 +242,12 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         fanRate = 0;
         fanButton(aisle.stop);
       }
+      const serving = selection === 'tour' && aisle.box && aisle.open;
+      if (serving) {
+        aisle.time = reduce.matches ? 1 : Math.min(1, (aisle.time ?? 0) + dt * 0.673);
+        const t = aisle.time;
+        aisle.progress = t * t * (3 - 2 * t);
+      }
       const calling = selection === 'tour' && aisle.phone;
       if (calling) {
         aisle.age = reduce.matches ? 1 : Math.min(1, aisle.age + dt);
@@ -312,7 +318,8 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         inside,
         touring: selection === 'tour' || selection === 'meter',
         room: selection === 'tour' && tour.rooms && !doorway ? (aisle.chair ?? aisle.stop) : null,
-        lounge: selection === 'tour' && (tour.panorama || tour.choices || aisle.phone) ? aisle : null,
+        lounge:
+          selection === 'tour' && (tour.panorama || tour.choices || aisle.phone || aisle.box) ? aisle : null,
         doorway,
         recess: selection === 'tour' && aisle.recess ? aisle.curve : 0,
         aisleTurn: selection === 'tour' ? (aisle.curve ?? 0) : 0,
@@ -336,6 +343,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         revolving ||
         spinning ||
         (selection === 'tour' && aisle?.stop?.miniature && moved && !reduce.matches) ||
+        (serving && aisle.time < 1) ||
         (calling && (aisle.age < 0.29 || aisle.lift < 1)) ||
         fanRate > 0 ||
         door !== target ||
@@ -515,7 +523,8 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       );
       if (tour) {
         const b = command('tour');
-        if (tour.rollers) command('blinds').hidden = !touring || !!aisle?.phone;
+        if (tour.rollers) command('blinds').hidden = !touring || !!aisle?.phone || !!aisle?.box;
+        if (tour.compartments) boxButton(touring);
         if (tour.phone) {
           const call = command('phone');
           const label = touring ? 'Next stop' : 'Phone';
@@ -563,7 +572,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         if (seats) {
           const jump = command(seats.id);
           jump.hidden =
-            (touring && !!aisle.phone) ||
+            (touring && (aisle.phone || aisle.box)) ||
             (!touring && !seats.shortcut) ||
             (seats.deckOnly && !aisle?.hasMotion);
           if (tour.cafe) {
@@ -957,6 +966,29 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       frame.querySelector('.rr-caption span').textContent = caption;
       cursor.setAttribute('aria-valuetext', caption);
     }
+    function boxButton(touring) {
+      const key = command('box');
+      key.hidden = touring && !aisle.box;
+      const next = touring && aisle.open;
+      const label = touring ? (next ? 'Next room' : 'Open box') : 'Private room';
+      key.setAttribute('aria-label', label);
+      key.innerHTML = icon(next ? 'right' : 'dining') + (touring ? label : 'Room');
+      if (touring && aisle.box) {
+        const name = next ? aisle.meal : aisle.station;
+        const caption = name + ' · Room ' + (aisle.index + 1);
+        cursor.setAttribute('aria-valuetext', caption);
+        frame.querySelector('.rr-caption span').textContent = caption;
+      }
+    }
+    function showRoom(index) {
+      aisle.select(index);
+      aisle.time = 0;
+      Object.assign(view, { x: aisle.x, z: aisle.eye, azimuth: aisle.yaw, elevation: aisle.tilt });
+      cursor.parentElement.style.setProperty('--car', index);
+      boxButton(true);
+      lens.reset();
+      invalidate();
+    }
     function dial(index) {
       if (index === undefined) return;
       aisle.key = index;
@@ -970,6 +1002,11 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       invalidate();
     }
     function updateTour() {
+      if (aisle.box) {
+        const index = Math.round((cursor.valueAsNumber * (aisle.count - 1)) / 1000);
+        if (aisle.index !== index) showRoom(index);
+        return;
+      }
       if (aisle.phone) {
         const next = Math.min(aisle.count - 1, Math.floor((cursor.valueAsNumber * aisle.count) / 1000));
         if (aisle.key !== next) dial(next);
@@ -1169,6 +1206,18 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       } else if (id === 'power' || id === 'brake') {
         cursor.value = speed + (id === 'power' ? 25 : -25);
         updateSpeed();
+      } else if (id === 'box' && tour.compartments) {
+        if (selection !== 'tour' || !aisle.box) preset('tour', 'box');
+        else if (aisle.open) {
+          const next = (aisle.index + 1) % aisle.count;
+          cursor.value = (1000 * next) / (aisle.count - 1);
+          showRoom(next);
+        } else {
+          aisle.open = true;
+          boxButton(true);
+          if (!reduce.matches) effect?.(chinaSound);
+          invalidate();
+        }
       } else if (id === 'phone' && tour.phone) {
         if (selection === 'tour' && aisle.phone) dial((aisle.key + 1) % aisle.count);
         else preset('tour', 'phone');
@@ -1432,6 +1481,10 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         stage.signAt(event.clientX, event.clientY)
       )
         return actionFor('mark');
+      if (selection === 'tour' && aisle.box) {
+        if (stage.itemAt(event.clientX, event.clientY) === 'box') actionFor('box');
+        return;
+      }
       if (selection === 'tour' && aisle.phone) return dial(stage.itemAt(event.clientX, event.clientY));
       if (
         selection !== 'tour' ||

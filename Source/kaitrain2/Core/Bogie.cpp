@@ -22,7 +22,7 @@ WheelWell wheelWell(Series id){
         case MaxE1: return {.932,1.962,.194};
         case E956: return {.486,1.965,.208};
         case Bullet300: return {.826,1.943,.127};
-        case Bullet700: case Doctor: return {.618,1.958,.462};
+        case RailStar: case Bullet700: case Doctor: return {.618,1.958,.462};
         case Nozomi500: case Jet500: return {.486,1.882,.527};
         case Bullet800: return {.646,1.854,.509};
         case H5: case E5: case E7: return {.413,1.943,.327};
@@ -426,7 +426,7 @@ void truckFrame(Model& m,const Spec& s,Car role,double cx,double halfSpacing,int
             for(int n:{-1,1})m.tube(Alloy,mount+V{-.163,.063*k,.061*n},
                 mount+V{-.163,.097*k,.061*n},.021,7);
         }
-        if(!s.conventional())yawDamper(m,cx,k,id!=Series::Bullet700 && id!=Series::Doctor);
+        if(!s.conventional())yawDamper(m,cx,k,s.bodySeries()!=Series::Bullet700 && id!=Series::Doctor);
         if(hauler){
             // Tall traction frame, external equalizer and a service step.
             m.box(Iron,{cx,y,.758},{halfSpacing*2+.608,.268,.172});

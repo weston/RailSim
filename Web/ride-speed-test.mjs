@@ -115,6 +115,7 @@ export async function rideSpeeds(page, engine) {
         '500',
         '500W',
         '700',
+        'RailStar',
         '800',
       ].includes(m.code);
     const deck = (m, i) => m.code === '100' && i >= 6 && i <= 9;
@@ -204,7 +205,7 @@ export async function rideSpeeds(page, engine) {
         const [near, far] = body.children;
         trash.add(far.geometry);
         if (
-          far.count * 4 !== car.seats.length ||
+          (far.count + (car.fixedPlaces ?? 0)) * 4 !== car.seats.length ||
           far.geometry.index.count / 3 > 150 ||
           !far.geometry.attributes.color.array.every(Number.isFinite) ||
           near.children.some((m) => m.instanceMatrix !== far.instanceMatrix) ||
@@ -219,7 +220,7 @@ export async function rideSpeeds(page, engine) {
           [11, true, false],
           [220, false, false],
         ]) {
-          const eye = new Vector3(car.seats[0], dy, 2.17).applyMatrix4(body.matrix);
+          const eye = new Vector3(car.seats[4 * (car.fixedPlaces ?? 0)], dy, 2.17).applyMatrix4(body.matrix);
           detail.update(eye, true);
           if (near.visible !== high || far.visible !== low)
             throw Error('Seat detail on a curve ' + code + ' ' + i);
@@ -428,7 +429,7 @@ export async function rideSpeeds(page, engine) {
                         ? 12
                         : ['Gunma', '285', 'GSE', 'Yama'].includes(m.code)
                           ? 7
-                          : ['323', 'K80000', 'AE', '001', 'E261', 'Stars'].includes(m.code)
+                          : ['323', 'K80000', 'AE', '001', 'E261', 'Stars', 'RailStar'].includes(m.code)
                             ? 8
                             : [
                                   'Rapit',
@@ -467,7 +468,7 @@ export async function rideSpeeds(page, engine) {
       const mini = miniSet(m);
       const kodama = m.code === '500';
       const w9 = m.code === '500W';
-      const supreme = ['N700S', '700'].includes(m.code);
+      const supreme = ['N700S', '700', 'RailStar'].includes(m.code);
       const kamome = m.code === 'Kamome';
       if (
         tsubame ||
@@ -1409,6 +1410,27 @@ export async function rideSpeeds(page, engine) {
           Math.abs(cars.at(-1).offset + cars.at(-1).span - 154.7) > 0.001
         )
           throw Error('Kamome Y1 layout, doors, capacity or chair sharing changed');
+      } else if (m.code === 'RailStar') {
+        if (
+          m.speed !== 285 ||
+          m.rideCapacity !== 571 ||
+          design.nose !== 920 ||
+          cars.map((c) => c.seats.length / 4).join(',') !== '65,100,80,80,72,72,50,52' ||
+          cars.some(
+            (c, i) =>
+              c.chairs ||
+              !c.chair?.length ||
+              c.comfort ||
+              c.style !== (i >= 3 ? 0 : 1) ||
+              c.singleDoors.length !== 2 ||
+              (c.fixedPlaces ?? 0) !== (i === 7 ? 16 : 0),
+          ) ||
+          Math.abs(cars[7].offset + cars[7].span - 204.7) > 0.0001 ||
+          new Set(cars.map((c) => c.chair)).size !== 2 ||
+          cars[1].windows === cars[3].windows ||
+          cars[4].windows !== cars[5].windows
+        )
+          throw Error('E1 saloons, compartments or doors changed');
       } else if (supreme) {
         if (
           m.rideCapacity !== 1323 ||
@@ -1572,6 +1594,7 @@ export async function rideSpeeds(page, engine) {
         E926: '2,4,6',
         923: '2,6',
         700: '5,12',
+        RailStar: '2,7',
         800: '2,5',
         N700S: '5,12',
         Kamome: '2,5',
@@ -2073,7 +2096,7 @@ export async function rideSpeeds(page, engine) {
         throw Error('Diesel outside DD51 preview');
       if (display.cars.some((c, i) => !!c.phone !== (expected.code === '700' && i === 14)))
         throw Error('700 public phone should be in car 15 only');
-      if (['N700S', '700'].includes(expected.code)) {
+      if (['N700S', '700', 'RailStar'].includes(expected.code)) {
         const tilt = core.comfort(1);
         if (
           tilt.length !== 64 ||
@@ -2777,7 +2800,7 @@ export async function rideSpeeds(page, engine) {
     stock.dispose();
     return rides;
   });
-  assert.equal(results.length, 64);
+  assert.equal(results.length, 65);
   for (const r of results) {
     assert.ok(r.peak <= r.limit + 0.001 && Math.round(r.peak) === r.limit, JSON.stringify(r));
     assert.ok(r.resumed && r.paid === 100 && r.seconds < 170, JSON.stringify(r));

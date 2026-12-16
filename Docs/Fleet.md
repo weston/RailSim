@@ -528,6 +528,16 @@ Go back **Outside**, slide along the train and tap **Door** to fold the nearest 
 
 The [2017 seating plan](https://www.jreast.co.jp/takasaki/special_train/pdf/2017spring.pdf#page=2) inspired the six passenger cars. The two end cars have space for a guard and 80 travellers each. Each of the four middle cars has 88 seats. The [mountain headboard and coaches](../Art/SOURCES.md#sl-gunma) are original models. On Japan rides the end of the train has a blue gangway door and two red lights. Midori keeps the shorter four-vehicle version with a driving trailer.
 
+### Open a station lunchbox
+
+In **Train shop → 700 Hikari Rail Star → 3D**, choose **Room**. Tap the wooden box or choose **Open box**. Each of the four rooms has a different *ekiben*, a packed meal from a station. Try **Next room** or drag the slider to the last room. Switch on the moon to see Miyajima at dusk.
+
+| **Car 8 · Four seats around a table** | **Shin-Osaka · Takoyaki** |
+|---|---|
+| ![A private room with a reading lamp, an unopened ekiben and a sea view](Captures/Fleet/RailStar-car8.jpg) | ![The red lid lifted off six takoyaki and sides](Captures/Fleet/RailStar-lunch.jpg) |
+
+Tap **Outside → Inside** to see the rows of five in car 1. Choose **Outside → Saloon** to see the wider pairs with gold armrests in car 4. Compare the dark visor and the gold stripe with the white and blue 700. This [eight-car E1 formation](../Art/SOURCES.md#700-hikari-rail-star) carries 571 people. The double-decker **E1 Max** is a different train.
+
 ### Ring the stations
 
 Open **700 Series → 3D → Phone**. Pick up the green telephone in car 15. Tap a number and watch the little display light up with a station name. Try **0** for Kyoto and **#** for Shin-Osaka. **Next stop** plays the next chime. The keys work on a keyboard too.
@@ -843,7 +853,7 @@ The train shop and collection show how many cars each Shinkansen has. Short and 
 | 16 | [N700S](https://jr-central.co.jp/news/release/_pdf/000036551.pdf), 100, [300](https://www.westjr.co.jp/press/article/2011/10/page_921.html), [500 Nozomi](#two-generations-of-the-500-series), 700 |
 | 12 | [E7](https://www.jreast.co.jp/train/shinkan/e7.html), 0, [E1 Max](https://sonicrailgarden.sakura.ne.jp/seat_e1.html) |
 | 10 | [E5](https://www.jreast.co.jp/train/shinkan/e5.html), [H5](#find-the-snowflakes), E2, 200, [E956 ALFA-X](#two-ends-of-the-alfa-x) |
-| 8 | [500 Kodama](https://www.jr-odekake.net/railroad/train/500/), E4 Max |
+| 8 | [500 Kodama](https://www.jr-odekake.net/railroad/train/500/), E4 Max, [700 Hikari Rail Star](#open-a-station-lunchbox) |
 | 7 | [E6](https://www.jreast.co.jp/train/shinkan/e6.html), E3, E8, [923 Doctor Yellow](https://www.jr-odekake.net/navi/the_last_run/project-t5/) |
 | 6 | 800, [N700S-8000 Kamome](#six-cars-to-nagasaki), [E926 East i](#switch-inspection-cameras) |
 
@@ -887,7 +897,7 @@ These are original interpretations adapted to one fictional line. The names belo
 
 ### Expanded roster
 
-The six tabs now hold 64 trains, including the existing KiHa 40 in City & local. Numbers in the first column are stable save IDs. Click a name for a rendered preview.
+The six tabs now hold 65 trains, including the existing KiHa 40 in City & local. Numbers in the first column are stable save IDs. Click a name for a rendered preview.
 
 | ID | Shinkansen | Detail |
 | ---: | --- | --- |
@@ -905,6 +915,7 @@ The six tabs now hold 64 trains, including the existing KiHa 40 in City & local.
 | 52 | [H5 Hayabusa](../Art/Fleet/H5.jpg) | H1 · Lavender stripe, snowflake blinds, [three northern carpets](#find-the-snowflakes) and two working pantographs | [H1 references](../Art/SOURCES.md#h5-hayabusa) |
 | 53 | [N700S-8000 Kamome](../Art/Fleet/Kamome.jpg) | Y1 · Red skirt, black canopy, four fabrics and [folding armrest tables](#six-cars-to-nagasaki) |
 | 58 | [E926 East i](../Art/Fleet/E926.jpg) | S51 · Red and white inspection train with [three working camera keys](#switch-inspection-cameras) |
+| 64 | [700 Hikari Rail Star](../Art/Fleet/RailStar.jpg) | E1 · dark visor, gold belt, saloon seats and [lunchboxes in four private rooms](#open-a-station-lunchbox) |
 
 Try the **300 Series** and the **E1 Max** on the same route. Compare the [300's low wedge](https://kanorail.com/TEC/300kei.htm) at 270 km/h with the [earlier of the two E1 paint schemes](https://www.uraken.net/rail/alltrain/uratetsu-e1.html) at 240 km/h. In **3D**, choose **Door** on either Max. You can see the twin stairways even behind the cab. The game uses a common four-across layout for both decks. The [real E1](https://sonicrailgarden.sakura.ne.jp/seat_e1.html) included several different seating arrangements.
 

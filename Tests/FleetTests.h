@@ -390,7 +390,7 @@ static void checkBlades(Spec spec){
     }
     Model parked;
     buildWiper(parked,spec,-1.);
-    assert(path.parkRight==(spec.series==Series::Doctor || spec.series==Series::Bullet700 ||
+    assert(path.parkRight==(spec.series==Series::Doctor || spec.bodySeries()==Series::Bullet700 ||
         spec.series==Series::MaxE4 || spec.series==Series::Bullet800 || spec.nanatsu() || spec.osaka400()));
     for(int pose=0;pose<=12;pose++){
         Model sweep;
@@ -579,7 +579,7 @@ static void checkStreamliner(Spec spec){
             // The silver skirt on the 700s merges under two blue ribbons.
             // Catch a longitudinal fold as the pinstripe begins. Include
             // the diagonals of the quads as well as their outer edges.
-            if((spec.bodySeries()==Series::N700S || spec.series==Series::Bullet700 || spec.series==Series::Doctor) &&
+            if((spec.bodySeries()==Series::N700S || spec.bodySeries()==Series::Bullet700 || spec.series==Series::Doctor) &&
                (key==Paint || key==Stripe || key==Zinc)){
                 for(size_t j=0;j<mesh.indices.size();j++){
                     auto& a=mesh.vertices[mesh.indices[j]];
@@ -749,7 +749,7 @@ static void checkStreamliner(Spec spec){
                 else assert(std::abs(p.y)<.42 && p.z>3.33 && p.z<3.67);
             }
         }
-        if(spec.series==Series::Doctor || spec.series==Series::Bullet700){
+        if(spec.series==Series::Doctor || spec.bodySeries()==Series::Bullet700){
             const auto& glass=m.meshes.at(Glazing);
             double high=0.,low=4.,half=0.;
             for(const auto& v:glass.vertices){
@@ -823,7 +823,7 @@ static void checkPassengerDoors(const Spec& s){
         Seating seats;
         auto fixed=buildCar(s,role,{.seats=&seats,.doors=&leaves});
         const bool deck=s.maxSeries() || (s.splitLevel() && role==Car::Coach);
-        const bool express=s.bodySeries()==Series::N700S || s.series==Series::Bullet300 || s.series==Series::Bullet700;
+        const bool express=s.bodySeries()==Series::N700S || s.series==Series::Bullet300 || s.bodySeries()==Series::Bullet700;
         const bool longCab=role!=Car::Coach && s.noseCm==s.maxNose();
         int count=s.conventional() || deck || (express && !longCab)?2:1;
         assert(doorGroups(s,role)==count);
@@ -865,7 +865,7 @@ static void checkPassengerDoors(const Spec& s){
             }
         }
         assert(all==buildCar(s,role).triangles());
-        if(s.series==Series::Bullet700 && role==Car::Coach){
+        if(s.bodySeries()==Series::Bullet700 && role==Car::Coach){
             assert(seats.size()==85);
             const auto row=saloon(s,0.);
             for(int i=0;i<17;i++){
@@ -1283,6 +1283,37 @@ static void checkKamome(){
             for(int j=40;j<42;j++)assert(seats[j].position.y<-1.2);
             assert(placesKamome(i,10,12)==1);
         }
+    }
+}
+static void checkRailStar(){
+    const auto s=ridePreset(Series::RailStar);
+    assert(s.railStar() && !preset(s.series).railStar() && s.bodySeries()==Series::Bullet700);
+    assert(s.tareTonnes()==349. && s.installedKW()==24*275. && s.speedKmh==285);
+    assert(estimate(s).capacity==571 && std::abs(s.trainLength()-204.7)<.0001);
+    constexpr int counts[]={65,100,80,80,72,72,50,52};
+    for(int i=0;i<8;i++){
+        const auto plan=rowPlan(s,i);
+        assert(plan.paired==(i>=3) && plan.places()==counts[i]);
+        assert(!plan.green && collectorOn(s,i)==(i==1 || i==6));
+        Seating seats;
+        Doors doors;
+        auto body=buildCar(s,roleOf(s,i),{.seats=&seats,.separateChairs=true,.doors=&doors,.carIndex=i});
+        checkMesh(body);
+        checkMesh(doors[0]);
+        checkMesh(doors[1]);
+        assert(int(seats.size())==counts[i]);
+        int opposing=0;
+        for(const auto& a:seats){
+            if(std::cos(a.facing)<0)opposing++;
+            for(int j=0;j<2;j++)
+                assert(std::abs(a.position.x-entryCenter(s,roleOf(s,i),j,i))>1.12);
+        }
+        assert(opposing==(i==7?8:0));
+    }
+    for(bool paired:{false,true}){
+        auto sections=railStarChair(paired);
+        for(auto& section:sections)checkMesh(section);
+        checkMesh(fixedRailStarChair(paired));
     }
 }
 static void checkSupreme(Series series){
@@ -1777,6 +1808,7 @@ static void checkRoofGear(){
     checkKagayaki();
     checkSupreme(Series::N700S);
     checkSupreme(Series::Bullet700);
+    checkRailStar();
     checkHayabusa(Series::E5);
     checkHayabusa(Series::H5);
     checkKamome();
@@ -2038,10 +2070,10 @@ static void checkFleet(){
         "Seven Stars in Kyushu","Train Suite Shiki-shima","Twilight Express Mizukaze","EF210 Momotaro",
         "EH500 Kintaro","DD51 Diesel Locomotive","M250 Series Super Rail Cargo",
         "300 Series Nozomi","E1 Max","E956 ALFA-X","500W Nozomi","H5 Hayabusa","N700S-8000 Kamome",
-        "E233-0 Chuo Rapid","D51 498 SL Gunma","323 Series Osaka Loop","Odakyu 7000 Series Romancecar LSE","E926 East i","Ginza Retro","EH500-21 Annaka","D51 200 Yamaguchi","C58 239 SL Ginga","58654 SL Hitoyoshi"};
+        "E233-0 Chuo Rapid","D51 498 SL Gunma","323 Series Osaka Loop","Odakyu 7000 Series Romancecar LSE","E926 East i","Ginza Retro","EH500-21 Annaka","D51 200 Yamaguchi","C58 239 SL Ginga","58654 SL Hitoyoshi","700 Hikari Rail Star"};
     static_assert(sizeof(cases)/sizeof(*cases)==fleetSize);
     Studio gallery;assert(gallery.begin());
-    gallery.next(-1);assert(gallery.game.train.series==Series::Hitoyoshi);
+    gallery.next(-1);assert(gallery.game.train.series==Series::RailStar);
     gallery.next(1);assert(gallery.game.train==Spec{});
     std::set<size_t> unique;
     std::array<int,6> families{};
@@ -2219,7 +2251,7 @@ static void checkFleet(){
         std::cout<<s.type().code<<"  "<<s.length()<<" m  design, mesh and ride passed\n";
     }
     assert(unique.size()==fleetSize);
-    assert((families==std::array<int,6>{22,11,11,11,4,5}));
+    assert((families==std::array<int,6>{23,11,11,11,4,5}));
     assert(ai.interpret("Blue C62 with two cars",{}).spec.series==Series::C62);
     for(int n:{87,100,103,200,201,205,285,300,400,500}){
         auto proposal=ai.interpret("go "+std::to_string(n)+" km/h",{});

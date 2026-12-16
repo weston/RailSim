@@ -57,7 +57,7 @@ inline constexpr double buffetDoor=11.16,buffetExit=21.08;
 inline bool grandHikariSet(const Spec& s){return s.series==Series::Bullet100 && s.cars==16;}
 inline bool rowByCar(const Spec& s){
     return yamabiko(s) || grandHikariSet(s) || firstHikari(s) || kagayakiSet(s) ||
-        s.hayabusa() || s.tsubame() || s.mini() || s.set500() || s.tokaidoSeats() || s.kamome();
+        s.hayabusa() || s.tsubame() || s.mini() || s.set500() || s.comfortSeries() || s.kamome();
 }
 inline bool hikariDeck(const Spec& s,int car){return grandHikariSet(s) && car>=6 && car<=9;}
 inline bool diningCar(const Spec& s,int car){return grandHikariSet(s) && car==7;}
@@ -89,7 +89,7 @@ inline bool aftOnly(const Spec& s,int car){
     if(s.kansai())return car%2==0 || car==5;
     if(s.shima())return car==0 || car==4 || car==5;
     if(s.hinotori())return car==0 || car==7;
-    if(s.tokaidoSeats())return false;
+    if(s.comfortSeries())return false;
     if(s.hayabusa())return car==8 || car==9;
     if(s.mini())return !foreOnly(s,car);
     if(s.set500())return car==0 || car==s.cars-1 || greenCar(s,car);
@@ -196,6 +196,18 @@ inline RowPlan rowPlan(const Spec& s,int car){
         const double start=front+std::min(slack-.116,car==2?1.278:end?2.064:slack*.51);
         return {rows,car==2?6:4,false,start,pitch,false,false,false,car<3};
     }
+    if(s.railStar()){
+        // Four private rooms flank the middle aisle behind the cab in
+        // car 8. They occupy four window rows, two per pair of rooms.
+        constexpr int e1[]={13,20,16,20,18,18,13,13};
+        const double front=nose+2.23;
+        const double room=s.length(car)-rearLanding-front;
+        const int rows=std::min(e1[std::clamp(car,0,7)],std::max(1,int((room-.28)/.874)));
+        const double pitch=std::min(car>=3?1.06:1.04,(room-.28)/rows);
+        const double slack=room-rows*pitch;
+        return {rows,car==6?2:0,false,front+std::min(slack*.5,end?.409:car==6?2.36:1.208),
+                pitch,false,false,false,car>=3};
+    }
     if(s.tokaidoSeats()){
         // C37 and J1 before the later S Work and wheelchair-space refits.
         // The last two rows of car 11 omit 12C and 13C.
@@ -294,6 +306,7 @@ inline RowPlan rowPlan(const Spec& s,int car){
 // layouts. The restaurant and the two sizes of two-storey car have
 // their own floors, glazing, platform doors and upholstery.
 inline int cabinKey(const Spec& s,int car){
+    if(s.railStar())return 7000+rowPlan(s,car).rows+(car>=3?50:0);
     if(s.kamome())return 8000+car;
     if(s.nozomi500()){
         const auto plan=rowPlan(s,car);
@@ -316,7 +329,7 @@ inline Saloon saloon(const Spec& s,double nose){
         // The 700's shorter luggage bay leaves space for three more
         // ordinary rows. Each window lines up with a row of five seats.
         constexpr double spacing=1.04;
-        const bool hikari=s.series==Series::Bullet700;
+        const bool hikari=s.bodySeries()==Series::Bullet700;
         const double front=nose?nose+2.23:(hikari?4.22:5.69);
         int count=hikari?17:14;
         if(nose)count=s.bodySeries()==Series::N700S?8:std::clamp(int((back-front-1.8)/spacing),5,13);
