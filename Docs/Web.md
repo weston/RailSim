@@ -16,7 +16,9 @@ The first round trip opens **Build** and **Train shop** at the top of the map. *
 
 Tap **3D** on a card in **Train shop** to [inspect a train](Fleet.md#inspect-a-train) for free. Drag to turn it, pinch to zoom and move the slider along its length. Try **Back → Cab** on the E956 ALFA-X to look out from the other end.
 
-On the hosted game you can bookmark the address while the 3D view is open. For example, [open the E4 Max](https://weston.github.io/kaitrain2/#train=E4) and tap **Lift**. A bookmark opens the same train on another device. Your balance and saved rides stay on the device where you play. The [fleet list](Fleet.md#trains) works even before the first round trip.
+Open the [3D gallery](https://weston.github.io/kaitrain2/#trains) to browse by colour, group or name before the first round trip. Tap a photo and close the model to get back to your place in the list. Close the gallery to play.
+
+On the hosted game you can bookmark the address while the 3D view is open. For example, [open the E4 Max](https://weston.github.io/kaitrain2/#train=E4) and tap **Lift**. A bookmark opens the same train on another device. Your balance and saved rides stay on the device where you play.
 
 After you build a second route, use the arrows beside **My routes** or the left and right arrow keys to switch routes. Open **My routes** to preview a line on the map. Tap **Select route** to use it or close the list to keep your current ride. You can also tap a track directly on the map without changing the zoom.
 

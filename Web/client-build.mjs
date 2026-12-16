@@ -28,6 +28,7 @@ const result = await build({
     './ride-trip.js',
     './scene.js',
     './showroom.js',
+    './train-gallery.js',
     // Share the decoded survey with the renderer and the Tycoon map.
     './alignments.js',
     './coast.js',

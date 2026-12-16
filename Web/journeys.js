@@ -203,7 +203,7 @@ export function createJourneys(catalog, enter, notice, sound, loadEngine, invert
       'View ' + titleOf(m) + ' in 3D',
     );
   // A bookmark opens the viewer even during the first round trip.
-  // Only a catalogue code can be addressed. No purchase, routing or
+  // Only the gallery or a catalogue code can be addressed. No purchase, routing or
   // playback commands are accepted through the URL.
   const modelHash = (code) => '#train=' + code;
   function bookmark(hash) {
@@ -215,15 +215,44 @@ export function createJourneys(catalog, enter, notice, sound, loadEngine, invert
       // Reading local files and some installed apps can restrict history.
     }
   }
+  const galleryOpen = () => modal.open && modal.dataset.view === 'gallery';
+  async function openGallery() {
+    windowOf('gallery', '3D train gallery', '<progress aria-label="Opening train gallery"></progress>');
+    const pending = modal.querySelector('progress');
+    modal.addEventListener(
+      'close',
+      () => {
+        if (location.hash === '#trains') bookmark('');
+        // Release the thumbnails and the gallery controls once back on the map.
+        if (!modal.open && modal.dataset.view === 'gallery') modal.replaceChildren();
+      },
+      { once: true },
+    );
+    try {
+      const { trainGallery } = await import('./train-gallery.js');
+      if (galleryOpen() && pending.isConnected) trainGallery(pending, catalog, { icon, titleOf });
+    } catch (error) {
+      if (!galleryOpen() || !pending.isConnected) return;
+      console.warn('Train gallery unavailable', error);
+      pending.outerHTML = '<p>Couldn’t load the train photos. Try again when you’re online.</p>';
+    }
+  }
   function previewLink() {
-    if (root.hidden || root.inert || modal.open || archive.active) return false;
+    if (root.hidden || root.inert || (modal.open && !galleryOpen()) || archive.active) return false;
     const current = $('rr-exhibit');
     if (current) {
       if (current.dataset.bookmark !== location.hash) current.close();
       return true;
     }
+    if (location.hash === '#trains') {
+      if (!galleryOpen()) openGallery();
+      return true;
+    }
     const code = /^#train=([A-Za-z0-9]+)$/.exec(location.hash)?.[1];
-    if (!code || !book.byCode.has(code)) return false;
+    if (!code || !book.byCode.has(code)) {
+      if (galleryOpen()) modal.close();
+      return false;
+    }
     inspect(code);
     return true;
   }
@@ -249,8 +278,12 @@ export function createJourneys(catalog, enter, notice, sound, loadEngine, invert
     viewer.onclose = () => {
       release?.();
       viewer.remove();
-      if (location.hash === hash) bookmark('');
-      else if (location.hash !== viewer.dataset.bookmark) previewLink();
+      if (location.hash === hash) {
+        // A card creates one real history step. Back and the viewer's
+        // close button both return to the same filtered, scrolled shelf.
+        if (galleryOpen()) history.back();
+        else bookmark('');
+      } else if (location.hash !== viewer.dataset.bookmark) previewLink();
     };
     viewer.showModal();
     try {

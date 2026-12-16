@@ -55,6 +55,19 @@ export async function offlineRide(page, url) {
   assert.deepEqual(bought.trains, ['E233', 'EF210']);
   assert.deepEqual(bought.lines, saved.lines);
   assert.equal(await tour.isVisible(), false);
+  // Gallery links must stay in the installed or embedded game while offline.
+  await page.evaluate(() => (location.hash = 'trains'));
+  const gallery = page.locator('#rr-modal[data-view=gallery][open]');
+  const sonic = gallery.locator('a[href="#train=885"]');
+  await sonic.locator('img').evaluate((img) => img.decode());
+  await sonic.click();
+  await page.locator('#rr-exhibit[data-ready]').waitFor();
+  await page.locator('[data-model="partition"]').click();
+  await page.locator('[data-model=close]').click();
+  await page.waitForURL(url + '#trains');
+  await gallery.locator('[data-ride=close]').click();
+  await page.waitForURL(url);
+  assert.deepEqual((await cash()).lines, bought.lines);
   // Check decoding through both the embedded URLs and the installed
   // cache. A missing window view otherwise leaves an empty workshop.
   const windows = (await readdir('Art/Spots')).filter((file) => file.endsWith('.webp'));

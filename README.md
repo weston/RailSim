@@ -4,7 +4,9 @@
 
 Using an older bookmark or home-screen app? [Bring your railway to the new address](Docs/Web.md#playing).
 
-Tap a photo to open its 3D model. You can try [all 70 trains](Docs/Fleet.md#trains) before your first ride or [watch a 69-second tour of ten trains](https://weston.github.io/kaitrain2/Fleet.mp4).
+**[Browse all 70 trains in 3D](https://weston.github.io/kaitrain2/#trains)** · [Watch a 69-second tour](https://weston.github.io/kaitrain2/Fleet.mp4) · [Fleet guide](Docs/Fleet.md#trains)
+
+Tap a photo below or pick a colour in the gallery. You can explore every train before your first ride.
 
 | E5 Hayabusa · Join | 885 White Sonic · Tilt | D51 1 · Pistons |
 | --- | --- | --- |

@@ -1,5 +1,7 @@
 # kaitrain2 fleet guide
 
+[Open the 3D train gallery](https://weston.github.io/kaitrain2/#trains) · [Watch ten trains](https://weston.github.io/kaitrain2/Fleet.mp4) · [Jump to the fleet list](#trains)
+
 | [E5 Hayabusa](../Art/Fleet/E5.jpg) | [C62](../Art/Fleet/C62.jpg) | [JR E235](../Art/Fleet/E235.jpg) |
 |---|---|---|
 | ![E5 among the autumn trees](../Art/Fleet/E5.jpg) | ![C62 at speed](../Art/Fleet/C62.jpg) | ![E235 in Tokyo](../Art/Fleet/E235.jpg) |
@@ -29,7 +31,11 @@ Recorded in Chromium at 720p on an M4 Mac. The tap circles and piano accompanime
 
 ## Inspect a train
 
-Tap a train’s name in the [fleet list](#trains) to open its 3D model now. Close the viewer to see your map. This works even before your first ride. The link contains only the train code.
+In the [3D train gallery](https://weston.github.io/kaitrain2/#trains), tap a colour, choose a family or search by name. Try **Shinkansen** with the green circle, or type **Hayabusa** or **はやぶさ**. Tap a photo to explore the train. Close the model to return to the same spot in the gallery. Tap the rainbow to clear the colour filter.
+
+[![Gallery on a tablet layout with 3D trains, colour filters and search](Captures/Fleet/Gallery.jpg)](https://weston.github.io/kaitrain2/#trains)
+
+To open just one model, tap a train’s name in the [fleet list](#trains). Close the viewer to see your map. This works even before your first ride. The link contains only the train code.
 
 After your first round trip, open **Train shop**. Tap **3D** on a card, or **View in 3D** on its larger photo. This works on trains you haven't bought. Closing the viewer returns you to the same page in the shop.
 
