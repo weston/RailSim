@@ -60,7 +60,9 @@ const steam = {
     11: ['sannai', 162],
     14: ['KiHa40', 22],
     15: ['farmPond', 81],
-    16: ['horses', 175, 70],
+    // Take the bend by the white fence where both horses fit in the
+    // side window. In portrait the rest of the herd is straight ahead.
+    16: ['horses', 215, 70],
     20: ['tulipTower', 214],
     28: ['casks', 247],
     29: ['granite', 248],
@@ -114,6 +116,7 @@ const hinotori = {
     28: ['EF210', 39],
     29: -80,
     38: -180,
+    40: 80,
     47: ['700', 26],
     48: ['N700S', 35],
   },
@@ -154,6 +157,7 @@ const yamanote103 = {
     11: cabWindow(90, 0),
     14: ['KiHa40', 18],
     24: cabWindow(85, 50),
+    29: cabWindow(-60, -20),
     31: cabWindow(90, 20),
     38: ['kagoPalms', 152],
     41: 65,
@@ -167,13 +171,20 @@ const yamanote103 = {
 // than the shunting train against the centre pillar at Obasute.
 const classic = {
   outbound: { 15: 150 },
-  returning: { 0: 150, 24: ['hasagake', 60] },
+  returning: { 0: 150, 6: cabWindow(80, 40), 24: ['hasagake', 60] },
 };
 
 // Wait for a gap between two steel posts before looking for the light.
 // The cab overhang changes which gap works in the Seto Ohashi truss.
 const lighthouse = { 41: ['nabeshima', 146] };
 const closeLight = { 41: ['nabeshima', 136] };
+
+// In the long green cabs the left wiper sits over the light. Look
+// right to the village going out and right to the light coming back.
+const hayabusa = {
+  outbound: { 41: cabWindow(['iwakuro', 100], ['iwakuro', 230]) },
+  returning: { 41: cabWindow(['nabeshima', 86], ['nabeshima', 136]) },
+};
 
 // At Kayanuma the two dancing cranes face the log station, 65% of
 // the way from Kushiro. Measure the birds alone from 65 metres away.
@@ -200,6 +211,7 @@ const ginza = {
     38: -45,
     41: 80,
     48: ['N700S', 32],
+    50: cabWindow(feedingGround, ['feedingGround', 80, 65]),
   },
 };
 
@@ -247,7 +259,7 @@ const closer = {
 
 const cabs = {
   0: {
-    outbound: { ...classic.outbound, 31: cabWindow(75, -95), 44: cabWindow(70, 35) },
+    outbound: { ...classic.outbound, 14: cabWindow(80, 40), 31: cabWindow(75, -95), 44: cabWindow(70, 35) },
     returning: classic.returning,
   },
   87: { outbound: closeLight },
@@ -258,25 +270,38 @@ const cabs = {
       14: cabWindow(80, -55),
       31: cabWindow(['mikanRail', 105], ['mikanRail', 175]),
     },
-    returning: classic.returning,
+    returning: { ...classic.returning, 1: 100 },
   },
   201: {
     outbound: {
+      // The sunblind cuts off the pagoda. The opposing train fills
+      // the open part of the windscreen on the bridge in both directions.
+      0: ['N700S', 16],
       1: ['E233', 23],
-      3: cabWindow(['gantry', 70], ['gantry', 180]),
+      // The blind masks the lifting gear. Look for the boat with the
+      // orange funnel through the low opening below the blind.
+      3: ['barge', 130],
       6: ['apron', 157],
       15: 90,
+      16: ['horses', 190, 70],
       17: ['shed', 106],
+      18: cabWindow(['brickArches', 88], ['brickArches', 158]),
+      32: ['portTower', 210],
       45: ['windTurbines', 239],
+      48: ['N700S', 15],
       50: feedingGround,
     },
     returning: {
+      0: ['N700S', 16],
       1: ['E233', 26],
-      3: cabWindow(['gantry', 74], ['gantry', 164]),
+      3: ['barge', 130],
       6: ['apron', 115],
       17: ['shed', 110],
+      23: ['uzumi', 148],
       24: ['hasagake', 52],
-      31: 50,
+      31: cabWindow(100, 40),
+      // Frame the red gate inside the mouth of the tunnel.
+      39: ['romon', 260],
       // Just clear of the truss, the first crate fills the side window.
       45: ['pearStand', 40],
       48: ['N700S', 30],
@@ -307,13 +332,19 @@ const cabs = {
       50: feedingGround,
     },
     returning: {
-      0: 140,
+      // The low blind clips the pagoda. On the bridge the oncoming
+      // N700S stays inside the opening between the blind and wiper.
+      0: ['N700S', 26],
       1: ['E233', 40],
       6: 35,
+      11: cabWindow(100, 40),
+      22: -20,
       24: ['hasagake', 82],
+      26: -20,
       32: 150,
       41: cabWindow(['iwakuro', 175], ['iwakuro', 283]),
       45: ['windTurbines', 303],
+      49: cabWindow(['800', 20], ['800', 40]),
       50: feedingGround,
     },
   },
@@ -331,13 +362,15 @@ const cabs = {
   E3: { outbound: lighthouse, returning: { 48: ['falls', 198] } },
   E259: { outbound: lighthouse },
   E4: { outbound: closeLight },
+  E5: hayabusa,
+  H5: hayabusa,
   E6: { outbound: { 41: ['nabeshima', 168] } },
   E2: { outbound: closeLight, returning: { 33: cabWindow(-31, 30), 50: feedingGround } },
   E956: { returning: { 5: 150 } },
   E8: { outbound: closeLight, returning: { 48: ['falls', 216] } },
   LSE: {
     outbound: { 48: 30 },
-    returning: { ...odakyu.returning, 41: ['nabeshima', 104] },
+    returning: { ...odakyu.returning, 11: cabWindow(100, 60), 41: ['nabeshima', 104] },
   },
   DD51: {
     // The exhaust stack can hide the lift chairs near the dunes.
@@ -385,6 +418,7 @@ const cabs = {
     returning: { 4: ['vineyard', 141, 67.5], 14: ['KiHa40', 45] },
   },
   G1140: ginza,
+  Stars: { returning: { 24: cabWindow(80, 40), 31: cabWindow(80, 40) } },
   E233: tokaidoCab,
   Chuo: chuoCab,
   GSE: odakyu,
@@ -396,8 +430,15 @@ const cabs = {
     returning: { ...steam.returning, 6: cabWindow(['jet', 301], ['jet', 311]), 48: 50 },
   },
   C62: {
-    outbound: { ...steam.outbound, 31: ['mikanRail', 136] },
-    returning: { ...steam.returning, 6: ['jet', 296], 48: 55 },
+    outbound: {
+      ...steam.outbound,
+      16: cabWindow(['horses', 75, 70], steam.outbound[16]),
+      25: cabWindow(0, -60),
+      28: ['casks', 347],
+      31: ['mikanRail', 136],
+    },
+    // The jet crosses the side window after it leaves the front glass.
+    returning: { ...steam.returning, 6: cabWindow(['jet', 240], ['jet', 296]), 48: 55 },
   },
   C11: c11Cab,
   // Beside the C57 boiler the port and Iwakuro fit the side glass
@@ -419,6 +460,7 @@ const cabs = {
   C58: c11Cab,
   Ginga: { ...c11Cab, outbound: { ...sideWindow, 31: ['mikanRail', 153] } },
   8620: c57Cab,
+  Hito: c57Cab,
   9600: c11Cab,
   Gunma: gunma,
   Yama: gunma,

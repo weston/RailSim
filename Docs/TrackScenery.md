@@ -1,6 +1,6 @@
 # The railway from the cab
 
-[Checklist and diagrams for all 51 rides](TrackChecklist.md) · [Cab views by train and direction](TrackSightlines.csv) · [Frame times by line](TrackPerformance.md#frame-times-by-line) · [Driver comparisons](Captures/Track/Driver.webp) · [Outside comparisons](Captures/Track/Outside.webp) · [First pass on all 51 routes](RouteScenery.md)
+[Checklist and diagrams for all 51 rides](TrackChecklist.md) · [Cab views by train and direction](TrackFleetSightlines.csv) · [Frame times by line](TrackPerformance.md#frame-times-by-line) · [Driver comparisons](Captures/Track/Driver.webp) · [Outside comparisons](Captures/Track/Outside.webp) · [First pass on all 51 routes](RouteScenery.md)
 
 Start in Tokyo and head for Yokohama. The far line bends towards yours after the platform. Look through the windscreen for the second E233 crossing the Tama. The two tracks used to stay 12 metres apart even here.
 
@@ -475,6 +475,10 @@ unset TRAINS
 
 ## Which window to watch
 
+The [fleet guide](TrackFleetSightlines.csv) gives one landmark for each train, line and direction on the 60-train build. It covers 51 lines both ways, with 95 different subjects. On 58 of the 102 journeys, switching trains can change which landmark the guide suggests. In 84 of the 6,120 rows the same landmark has different viewing points on desktop and phone.
+
+The low sunblind in the 201 series leaves a narrow view above the dashboard. Going to Chiba, look for the orange funnel of the canal boat at 14.88%. On the way back it appears at 68.88%. From Nagasaki, the tunnel exit frames the red gate at Takeo Onsen at 40.39%. All three views work on both screens.
+
 [Six windscreens, side by side](Captures/Track/CabWindows.webp) shows how the same scene fits in a desktop window and on a portrait phone. From Akita, the waiting Komachi sits in the middle of both E233 views at 34% of the trip. From Nagoya on the C57, the catamaran on Lake Hamana appears through the front window at 42.24% on the phone. On desktop, look through the left window at 50.99% to see its two bows. The columns show two screen sizes on the same game build.
 
 On the Senmo line from Kushiro, look through the front window of the D51 as you approach Kayanuma. At 70 metres from the platform centre, look left for the crane families. On a wide screen the nearest pair passes the side window 30 metres later. On the way back, watch for the log station with a yellow flag. You can see its gable between the pillar and the boiler.
@@ -482,6 +486,17 @@ On the Senmo line from Kushiro, look through the front window of the D51 as you 
 The [viewing positions](../Web/route-viewpoints.mjs) describe the photographs. They never move the camera or any scenery in the game. On longer short tickets the cab can reach the same view at a different percentage. Most positions follow a named landmark by distance. For example, the Seikan check starts 26 metres before the tunnel on longer tickets. On a narrow phone screen a pillar can hide something you can see through the side window on desktop. The guide can give two positions for the same subject. An engine with a long boiler may offer a better view of a different landmark on that line.
 
 With `APPROACH=1`, the [browser check](../Web/route-sight-checks.mjs) takes samples every 20 metres up to 80 metres before and after the listed position. At least four consecutive samples have to show the subject, including the view at the listed point. Visibility can extend beyond the last sample. The game draws the normal scene twice to measure noise. Then the test hides just the subject and holds the shadows fixed. A crane's shadow on the snow can still be visible after the bird disappears behind the cab roof.
+
+I checked 109,946 positions around the 12,240 photographs. A few of the checks near a station end at the limit of the ticket. Across both screens, 9,275 views showed the subject over the full 160 m. The shortest stretches lasted 60 m.
+
+| Visible stretch | Desktop Chromium | Portrait WebKit |
+| --- | ---: | ---: |
+| 160 m | 4,714 | 4,561 |
+| 140 m | 408 | 685 |
+| 120 m | 458 | 489 |
+| 100 m | 279 | 288 |
+| 80 m | 229 | 91 |
+| 60 m | 32 | 6 |
 
 The [same thresholds](../Web/route-sights.mjs) apply to every cab. A pixel counts if removing the subject changes a colour channel by more than 22 out of 255, provided two normal renders agreed to within eight. The subject must cover more than 0.05% of the screen and change more than twice as many pixels as the repeat render. After excluding the leftmost and rightmost 5% of the frame, at least 0.03% of the full image must still show the subject. It takes a person to judge how easy the landmark is to recognise.
 
@@ -511,7 +526,7 @@ The [regional diagrams](TrackChecklist.md) show heading, elevation and spacing a
 
 On the E233, try [Toyama → Kanazawa](Captures/Track/Line-20.webp) and [Kyoto → Osaka](Captures/Track/Line-28.webp). Both rides cover 1.60 km. At 45% of each ticket the first train points 2.14° to the right of its starting direction, the second 5.99° to the left. In the first cab, look for the wooden drums of Tsuzumimon. In the second, count the four tracks over the Yodo.
 
-The [shape check](../Web/route-shape-checks.mjs) reads the direction of the rails from WebAssembly every 5% of each ticket, from 5% to 95%. A longer version of the same curve would have the same readings. It checks each return in reverse order and compares both directions against every other line, including different ticket lengths. At least one reading has to differ by more than 2°. This is a check for repeated track shapes. The [cab guide](TrackSightlines.csv) and the screenshots check the actual view.
+The [shape check](../Web/route-shape-checks.mjs) reads the direction of the rails from WebAssembly every 5% of each ticket, from 5% to 95%. A longer version of the same curve would have the same readings. It checks each return in reverse order and compares both directions against every other line, including different ticket lengths. At least one reading has to differ by more than 2°. This is a check for repeated track shapes. The [cab guide](TrackFleetSightlines.csv) and the screenshots check the actual view.
 
 On the [60-train build](https://github.com/weston/kaitrain2/commit/c7317d5e4ef9cce60a606676fcc547749b178aab), 884 combinations of line and current ticket length produced 765,862 comparisons between different lines. The closest pair was [Takasaki → Niigata](Captures/Track/Line-17.webp) at 3.04 km and [Aomori → Hakodate](Captures/Track/Line-12.webp) at 2.40 km. Their greatest difference was 2.22° at 80% of the trip. These were also the closest two lines on E233 tickets, at 2.88 and 2.24 km. Here the greatest difference was 2.50°, again at 80%. Look up for the ropeway over the tracks at Yuzawa, then down for the third rail through Seikan.
 
