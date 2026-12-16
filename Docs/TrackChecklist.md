@@ -1,6 +1,6 @@
 # A view from every cab
 
-[Cab views by train and direction](TrackFleetSightlines.csv) · [Normal speed at each landmark](TrackScenery.md#timings-at-the-photographed-locations) · [Frame times by line](TrackPerformance.md#frame-times-by-line) · [Through the gate at Miyajima](#a-ferry-through-the-gate-at-miyajima) · [Kayanuma at sunset](#a-yellow-flag-at-kayanuma) · [Five round trips](#five-short-rides-with-the-instruments-in-view) · [Five from Driver](Captures/Track/Driver.webp) · [Five from Outside](Captures/Track/Outside.webp) · [How the track works and source photographs](TrackScenery.md) · [Original 51-line comparison](RouteScenery.md#driver-and-outside-checklist)
+[Cab views by train and direction](TrackFleetSightlines.csv) · [Normal speed at each landmark](TrackScenery.md#timings-at-the-photographed-locations) · [Frame times by line](TrackPerformance.md#frame-times-by-line) · [Through the gate at Miyajima](#a-ferry-through-the-gate-at-miyajima) · [Kayanuma at sunset](#a-yellow-flag-at-kayanuma) · [Six trains on the 70-train builds](#six-trains-from-the-vines-to-the-springs) · [Five round trips](#five-short-rides-with-the-instruments-in-view) · [Five from Driver](Captures/Track/Driver.webp) · [Five from Outside](Captures/Track/Outside.webp) · [How the track works and source photographs](TrackScenery.md) · [Original 51-line comparison](RouteScenery.md#driver-and-outside-checklist)
 
 Try the two rides from Takamatsu. Both pass a railcar turning at Tadotsu. One stays on the coast and meets a freight train at the paper mill. The other loses its wires and winds into the gorge below the vine bridge.
 
@@ -180,6 +180,23 @@ On Kushiro → Shibecha, look to the right for the [log station](TrackScenery.md
 | Sunset towards Kushiro | [The flock in the right window](Captures/Track/MarshReturn-Driver.webp) | [The log walls in the evening light](Captures/Track/MarshReturn-Outside.webp) |
 
 Read down each sheet to move along the platform in five different trains. The KiHa 40 and the C11 give two very different views through a side window. All ten tickets cover 2,560 m. The HUD is off and the original frame is intact. Each pair matches the train, camera, weather and position on [main at 4fe326e](https://github.com/weston/kaitrain2/commit/4fe326eb43a8e2c0a30a792a84ab73bfc6c9ea42) and [scenery at d48ed22](https://github.com/weston/kaitrain2/commit/d48ed22de2ec4e122e4f8968e54786524dcbfaef).
+
+### Six trains from the vines to the springs
+
+On the E353 out of Tokyo, find the brick cellar on the right as the cutting opens. Returning from Kofu, try Outside at 38.41% to look back across the vines. Switch to Driver at 43.3% for the tunnel.
+
+| Trip | Driver | Outside |
+| --- | --- | --- |
+| Out | [Six windscreens](Captures/Track/Six-Outbound-Driver.webp) | [The orchard railway and the ship on the slipway](Captures/Track/Six-Outbound-Outside.webp) |
+| Back | [Back through the pass](Captures/Track/Six-Returning-Driver.webp) | [From the cellar to the sea](Captures/Track/Six-Returning-Outside.webp) |
+
+- From Omiya, count the red silo caps through the 400 series windscreen. Look for cows on both sides.
+- On the double-decker Max, watch two cabins cross high above the rails between Takasaki and Niigata.
+- On the Paleo Express, look past the boiler for a blue bridge, then for the little red engine carrying oranges uphill. Coming back from Wakayama, the airport express fills the left window at 62.88%.
+- From the Rail Star on the way to Hiroshima, match the container crane on the left with the red gantries above a ship on the right. See them trade sides coming back.
+- On the 885, follow the shore to the steam rising outside the Beppu bathhouse. Look past the left wiper on the way back to Kokura.
+
+These **24 pairs** bring the total to **924 comparisons with main** across the different builds. Both [main at 77ceac0](https://github.com/weston/kaitrain2/commit/77ceac0c2ba61a1fc7e6e099c64c508719e567d7) and [scenery at 32f1e12](https://github.com/weston/kaitrain2/commit/32f1e12f30595b73d52785c12c51c1d40ce37603) include the same 70 trains. The six short tickets range from 1,760 to 7,360 m. Each pair keeps the same train, daylight, camera direction and distance from departure with the HUD hidden. Driver faces straight ahead. Outside looks back from ahead of the train.
 
 ### Comparing revisions
 

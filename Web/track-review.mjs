@@ -291,23 +291,52 @@ const fiveLines = [
   [41, '285', 2400, [41, 57, 'Iwakuro and Nabeshima'], [45, 64, 'From the lighthouse to the village']],
   [50, 'C11', 2560, [38, 62, 'Cranes on the Senmo Line'], [27.1, 30, 'Following the river through the marsh']],
 ];
-const fiveTrains = [false, true].flatMap((reverse) =>
-  [1, 3].map((view) => {
-    const camera = view === 1 ? 'Driver' : 'Outside';
-    return {
-      name: (reverse ? 'Returning-' : 'Outbound-') + camera,
-      title: (reverse ? 'Coming back' : 'Five short rides') + ' · ' + camera,
-      train: 'Five trains',
-      view,
-      sky: 0,
-      reverse,
-      rows: fiveLines.map(([id, train, metres, out, back]) => {
-        const [cab, outside, label] = reverse ? back : out;
-        return [id, cab, outside, train + ' · ' + label, reverse, { train, metres }];
-      }),
-    };
-  }),
-);
+// Each of the next six cabs has a different ticket length. Keep the
+// control on the same formation, even for the two coupled Max units.
+// Driver always faces straight ahead. In Outside the optional fourth
+// entry is the usual orbit drag (yaw, pitch), identical on both builds.
+const sixLines = [
+  [4, 'E353', 3520,
+    [61.45, 71.34, 'The cellar beyond the cutting', [0.28, 0.018]],
+    [43.3, 38.41, 'Leaving the vines for the pass', [0.08, 0.018]]],
+  [8, '400L', 5280,
+    [30, 38.34, 'Red silo caps on the Nasu plateau', [0.22, 0.026]],
+    [61.34, 67.62, 'The dairy curve']],
+  [17, 'Max16', 5120,
+    [43.28, 49.05, 'Two cabins above the line', [-0.42, 0.073]],
+    [49.85, 55.08, 'The ridge above Yuzawa', [0.64, 0.086]]],
+  [31, 'Paleo', 1760,
+    [61.86, 84.65, 'From the blue bridge to the grove', [-0.05, 0.033]],
+    [62.88, 74.25, 'Passing the airport branch', [0.28, 0.04]]],
+  [34, 'RailStar', 7360,
+    [53.65, 58.6, 'Red slipway at Onomichi', [0.333, 0.074]],
+    [39.1, 44.87, 'Shipyards below the hills', [-0.21, 0.04]]],
+  [40, '885', 3040,
+    [71, 79.44, 'Rising steam at Beppu', [0.28, 0.018]],
+    [20.85, 31.05, 'Back past the bathhouse', [0.166, 0.046]]],
+];
+function wholeCabs(lines, prefix, title, series) {
+  return [false, true].flatMap((reverse) =>
+    [1, 3].map((view) => {
+      const camera = view === 1 ? 'Driver' : 'Outside';
+      return {
+        name: prefix + (reverse ? 'Returning-' : 'Outbound-') + camera,
+        title: (reverse ? 'Coming back' : title) + ' · ' + camera,
+        train: series,
+        view,
+        sky: 0,
+        reverse,
+        rows: lines.map(([id, train, metres, out, back]) => {
+          const [cab, outside, label, orbit] = reverse ? back : out;
+          const look = view === 3 ? orbit : undefined;
+          return [id, cab, outside, train + ' · ' + label, reverse, { train, metres, look }];
+        }),
+      };
+    }),
+  );
+}
+const fiveTrains = wholeCabs(fiveLines, '', 'Five short rides', 'Five trains');
+const sixTrains = wholeCabs(sixLines, 'Six-', 'From the vines to the springs', 'Six trains');
 
 // On the outward ticket, the flag is on the right and the cranes on
 // the left. Watch the same platform change sides on the evening train.
@@ -404,6 +433,7 @@ if (process.env.FIELDS === '1') sheets = fields;
 if (process.env.BAYS === '1') sheets = bays;
 if (process.env.RIDGES === '1') sheets = ridges;
 if (process.env.FIVE_TRAINS === '1') sheets = fiveTrains;
+if (process.env.SIX_TRAINS === '1') sheets = sixTrains;
 if (process.env.KAYANUMA === '1') sheets = kayanuma;
 if (process.env.MIYAJIMA === '1') sheets = miyajima;
 if (process.env.TRAMS === '1') sheets = trams;
@@ -457,7 +487,7 @@ try {
       cards,
       train: sheet.train === 'Chuo' ? 'E233-0 Chuo Rapid' : sheet.train ?? 'E233',
       title: sheet.title,
-      wholeFrame: [fiveTrains, kayanuma, miyajima, trams].includes(sheets),
+      wholeFrame: [fiveTrains, sixTrains, kayanuma, miyajima, trams].includes(sheets),
       wideCab: (sheets === fields || sheets === ridges) && sheet.train === 'E233',
       view: sheet.view,
       light: ['Day', 'Sunset', 'Night'][sheet.sky ?? 0],

@@ -700,6 +700,12 @@ For the [five round trips with the instruments in view](TrackChecklist.md#five-s
 FIVE_TRAINS=1 BEFORE_BUILD="$MAIN_103" AFTER_BUILD="$SCENERY_103" node Web/track-review.mjs
 ```
 
+For the [six round trips on the 70-train builds](TrackChecklist.md#six-trains-from-the-vines-to-the-springs), use [77ceac0](https://github.com/weston/kaitrain2/commit/77ceac0c2ba61a1fc7e6e099c64c508719e567d7) as `MAIN_70` and [32f1e12](https://github.com/weston/kaitrain2/commit/32f1e12f30595b73d52785c12c51c1d40ce37603) as `SCENERY_70`. Use the [capture script](../Web/track-review.mjs) from this checkout. It keeps the full frame for both cameras. The two angles after an Outside caption reproduce a drag of the orbit camera in radians, with the same horizontal and vertical movement on both builds. Driver uses the normal forward view.
+
+```sh
+SIX_TRAINS=1 BEFORE_BUILD="$MAIN_70" AFTER_BUILD="$SCENERY_70" node Web/track-review.mjs
+```
+
 For the [Kayanuma photographs](TrackChecklist.md#a-yellow-flag-at-kayanuma), use the same `MAIN_60` with [d48ed22](https://github.com/weston/kaitrain2/commit/d48ed22de2ec4e122e4f8968e54786524dcbfaef) as `SCENERY_60` and set `KAYANUMA=1` in place of `MIYAJIMA=1`.
 
 To reproduce the [earlier Chuo sheets](https://github.com/weston/kaitrain2/blob/2e8dd835d20de1fc95b93f0e8009594837771964/Docs/TrackChecklist.md#reading-the-sheets) on the 55-train pair, set `CHUO=1` in place of `FLEET=1` and use the two staged Web directories from [Changing trains between rides](#changing-trains-between-rides).
