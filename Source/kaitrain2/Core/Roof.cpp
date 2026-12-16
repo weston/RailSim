@@ -48,7 +48,7 @@ bool collectorOn(const Spec& s,int i){
     if(i==0 || i==s.cars-1)return false;
     if((s.bodySeries()==Series::E5 || s.series==Series::E956) && s.cars==10)return i==2 || i==6;
     if(yamabiko(s))return i==3 || i==5;
-    if(s.mini())return i==1 || i==(s.series==Series::E3?3:5);
+    if(s.mini())return i==1 || i==(s.l3() || s.series==Series::E3?3:5);
     if(s.j21())return i==5 || i==8 || i==11;
     if(s.kodama() || s.railStar())return i==1 || i==6;
     if(s.nozomi500())return i==4 || i==12;
@@ -696,7 +696,7 @@ void roofEquipment(Model& m,const Spec& s,Car role,double h,bool collector,Model
     const bool active=overhead(s) && collector &&
                       (coach || (role==Car::Lead && s.cars==2) || (role==Car::Tail && (firstHikari(s) || s.k47() || ls01(s))));
     const double edge=coach?.287:s.nose()+.357;
-    if(s.k47()){
+    if(s.k47() || s.l3()){
         k47Roof(m,s,!coach,length,active?(separate?separate:&m):nullptr);
         return;
     }

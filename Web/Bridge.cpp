@@ -1226,15 +1226,21 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         }
     }
     if(s.mini()){
-        auto green=mesh(miniChair(s.series,true),true);
-        auto ordinary=mesh(miniChair(s.series,false),true);
+        auto green=mesh(s.l3()?tsubasaChair(0):miniChair(s.series,true),true);
+        auto ordinary=mesh(s.l3()?tsubasaChair(1):miniChair(s.series,false),true);
+        auto open=s.l3()?mesh(tsubasaChair(5),true):ordinary;
         // All five trailers share the same running gear and shell.
         // Only the leaf moves when a larger washroom shifts the door.
         std::map<double,val> groups{{gateOffset(s,1),cars[1]["parts"]}};
         for(int i=0;i<count;i++){
             auto car=cars[i];
             const auto layout=rowPlan(s,i);
-            car.set("chair",i?ordinary:green);
+            car.set("chair",i>=5?open:i?ordinary:green);
+            if(s.l3()){
+                car.set("span",s.length(i));
+                car.set("offset",s.carOffset(i));
+                car.set("style",!i?0:i<5?1:2);
+            }
             car.set("step",true);
             car.set("rows",layout.rows);
             car.set("places",layout.places());
@@ -1469,6 +1475,7 @@ std::optional<Exhibit> exhibit;
 // Only the facing cars are needed in this display. Build them lazily,
 // leaving the player's own route and the inspected train untouched.
 std::array<Series,2> joiningPair(){
+    if(exhibit->design.k47() || exhibit->design.l3())return {Series::Bullet200,Series::Tsubasa400};
     return {exhibit->design.series==Series::H5?Series::H5:Series::E5,Series::E6};
 }
 val showJoining(){

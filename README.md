@@ -8,7 +8,7 @@ Choose **Drive to Yokohama** and tap **Go**. The train will stop at the station 
 
 After the first round trip, pick **Start → Destination → Train**. **Build** opens routes from your stations. A new track includes the station and costs about ¥5 per kilometre. Tokyo to Omiya costs ¥150, and Tokyo to Chiba costs ¥200.
 
-Tap **Train shop → 3D** on any of the [65 trains](Docs/Fleet.md#inspect-a-train) for a free look. Turn the train with a drag and pinch to zoom. On the D51, try **[Pistons](Docs/Fleet.md#inside-a-steam-engine)** and move the slider through one turn of the wheel. Switch to **Cab** to test the speedometer.
+Tap **Train shop → 3D** on any of the [66 trains](Docs/Fleet.md#inspect-a-train) for a free look. Turn the train with a drag and pinch to zoom. On the D51, try **[Pistons](Docs/Fleet.md#inside-a-steam-engine)** and move the slider through one turn of the wheel. Switch to **Cab** to test the speedometer.
 
 In **City & local**, try **[323 Osaka Loop](Docs/Fleet.md#open-the-osaka-loop-doors) → 3D → Inside → Open doors**. Watch the yellow edges slide away to reveal your starting station.
 
@@ -21,6 +21,8 @@ The [starter E233](Docs/Fleet.md#two-floors-on-the-starter-train) has ten cars. 
 Try the [E956 ALFA-X](Docs/Fleet.md#two-ends-of-the-alfa-x). Its two noses have different shapes and lengths. Tap **Back → Cab** to look out over the longer nose.
 
 Try [**E5 Hayabusa → 3D → Join**](Docs/Fleet.md#join-two-trains-at-morioka). Watch the red Komachi roll up to the green Hayabusa. When you hear the click, tap **Both trains** or **Separate**.
+
+For an earlier generation, try [**400 Series Tsubasa → 3D → Join**](Docs/Fleet.md#joining-at-fukushima). The silver train meets the ivory and green 200 Series. Drag the slider to see the round cover split in two.
 
 On the [E5 Hayabusa](Docs/Fleet.md#catch-the-wire), tap **3D → Roof → Raise arm**. Watch the red elbow unfold. Tap **Car 7** to see what happened at the other end.
 
@@ -60,11 +62,11 @@ The [Japan campaign](Docs/Japan.md) starts with an N700S running between Tokyo a
 
 ![Great Seto Bridge and the Sunrise service in the browser game](Docs/Captures/Seto-Sunrise.jpg)
 
-**Try a train before buying it.** Open **Trains → Train factory** and pick any of the 65 models. Watch the assembly, walk aboard and drive the 18 km course. **Run test** handles boarding and driving. [Compare two trains](Docs/Japan.md#train-factory) and earn rail by testing three families.
+**Try a train before buying it.** Open **Trains → Train factory** and pick any of the 66 models. Watch the assembly, walk aboard and drive the 18 km course. **Run test** handles boarding and driving. [Compare two trains](Docs/Japan.md#train-factory) and earn rail by testing three families.
 
 ![The N700S in the assembly hall](Docs/Captures/Trainworks.jpg)
 
-**Midori** keeps the original Aobane–Hinode company and its save. Choose from [65 Japanese-inspired models](Docs/Fleet.md) and try them on the free 1.28 km test track. Use ticket sales and delivery payments to grow your fleet. The graphics are still in development and remain below the photographic target.
+**Midori** keeps the original Aobane–Hinode company and its save. Choose from [66 Japanese-inspired models](Docs/Fleet.md) and try them on the free 1.28 km test track. Use ticket sales and delivery payments to grow your fleet. The graphics are still in development and remain below the photographic target.
 
 ## Play in a browser
 

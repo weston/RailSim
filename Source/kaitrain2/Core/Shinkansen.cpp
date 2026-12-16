@@ -93,6 +93,20 @@ Section section(const Spec& spec,double t){
                     .108*ease(u/.22)*(1.-ease((u-.65)/.29)),
                     .756-.342*ease(u/.22)+.161*ease((u-.605)/.395)};
         }
+        case Series::Tsubasa400:{
+            // L3 has a blunt elliptical cover, a long polished flank,
+            // then a second steeper rise under the high cab windows.
+            const double u=std::clamp(t,0.,1.);
+            const double dome=std::sqrt(1.-std::exp(-17.81*u));
+            const double rise=u-.5*std::pow(std::max(0.,u-.756),2)/.244;
+            const double cab=ease((u-.405)/.52);
+            return {1.339+dome*(.764+1.387*rise+.489254*cab),
+                    1.339-dome*(.578+.471*ease((u-.098)/.295)),
+                    1.339+.611*ease((u-.127)/.627),
+                    dome*(1.253+.397*ease((u-.009)/.57)),
+                    .133*ease(u/.372)*(1.-ease((u-.697)/.303)),
+                    1.018-.341*ease((u-.047)/.459)-.102*ease((u-.531)/.469)};
+        }
         case Series::E3:{
             // The older Tsubasa has a broad, almost flat inclined face.
             // Its windscreen follows the same rake as the lamp panel.
@@ -422,6 +436,15 @@ struct Skin {
             const double ridge=ease((t-.141)/.217)*(1.-ease((t-.588)/.336));
             narrowing+=ridge*(.021*std::exp(-shoulder*shoulder/.047)-.194*ease((shoulder-.017)/.539));
         }
+        if(id==Series::Tsubasa400){
+            const double skirt=ease((t-.092)/.108)*(1.-ease((t-.551)/.397));
+            const double lip=height-1.036;
+            narrowing-=skirt*(.154*std::exp(-lip*lip/.058)+.04*ease((1.-height)/.598));
+            if(z>0.){
+                const double glass=ease((t-.291)/.298)*(1.-ease((t-.766)/.224));
+                height+=glass*ease((z-.647)/.28)*.668*(s.roof-height);
+            }
+        }
         double beam=s.breadth*narrowing;
         // The running gear occupies a wider section than the upper fairing.
         // Form a low shoulder, behind the coupling cover, around each truck.
@@ -491,6 +514,7 @@ Cab windshield(const Spec& s){
         case Series::MaxE4:    return {61,75,.473,.543,.204};
         case Series::Bullet800:return {47,73,.568,.543,.207};
         case Series::E8:       return {52,78,.557,.431,.313};
+        case Series::Tsubasa400:return {54,77,.685,.609,.167};
         case Series::E3:       return {48,75,.781,.643,.165};
         case Series::E926:     return {46,75,.744,.607,.174};
         case Series::E2:       return {54,72,.644,.591,.139};
@@ -709,6 +733,14 @@ Meridians paint(const Skin& skin,const Cab& cab,double t,const Section& q){
             if(t>=.185 || (t>.107 && t<.122) || (t>.132 && t<.146) || (t>.157 && t<.177))
                 p.roof=Paint;
         }else p.narrowPost=true;
+    }else if(id==Tsubasa400){
+        // The silver nose remains uninterrupted below the cab. At the
+        // shoulder a charcoal ribbon and a fine green line open out.
+        const double flare=ease((t-.748)/.232);
+        belt(2.657-.033*flare,1.172*flare,Paint);
+        pinstripe(2.657-.663*flare,.088*flare,Stripe);
+        if(t>.511 && t<.812)p.roof=Seal;
+        p.narrowPost=true;
     }else if(id==E3){
         // The white spear wraps around the quarter glass. Its inside
         // edge runs all the way up the cab on a painted window post.
@@ -1023,7 +1055,7 @@ void joints(Model& m,const Skin& s,const Cab& cab,Doors* hatch){
             });
             bead(leaf,Iron,38,.009,[&](double u){return seam(.089*u*u,sign>0?0.:pi,.013);});
             bead(m,Alloy,64,.009,[&](double u){return seam(.137,sign*pi*u,.009);});
-        }else if(s.id==Series::E6){
+        }else if(s.id==Series::E6 || s.id==Series::Tsubasa400){
             bead(m,Rubber,70,.022,[&](double u){return seam(hatchStation(s.id,pi*u),sign*pi*u,.015);});
             // Both leaves of the cover open at the centreline.
             bead(leaf,Iron,48,.011,[&](double u){return seam(.107*u*u,sign>0?0.:pi,.015);});
@@ -1181,6 +1213,7 @@ LampLayout optics(Series id){
     switch(id){
         case E5:       return {.644,0,.018,.624,0,0,.428,6,false,true};
         case E2:       return {.757,0,.039,.566,0,0,.32,4,false,true};
+        case Tsubasa400:return {.82,0,.036,.546,0,0,.531,4,false,true};
         case N700S:    return {.183,.902,.043,.224,.987,-.151,.634,2};
         case E6:       return {.619,.768,.052,.139,.06,-.312,.345,2,true};
         case E8:       return {.55,.966,.043,.12,.16,-.31,.506,2,true};
@@ -1202,7 +1235,7 @@ struct Cluster {
     int side;
     V point(double u,double v,double h)const{
         auto& l=layout;
-        if(skin.id==Series::E8 && !l.vertical){
+        if((skin.id==Series::E8 || skin.id==Series::Tsubasa400) && !l.vertical){
             // The lights face the approaching platform. Tilt the
             // display forward out of the convex roof and return
             // the moulding to the paint at its outside edge.
@@ -1210,6 +1243,8 @@ struct Cluster {
             const auto q=section(skin.spec,l.station);
             const double a=std::asin(curve(y/(q.breadth*(1.-q.crown)),1./q.power));
             const V root=skin.point(l.station,a);
+            if(skin.id==Series::Tsubasa400)
+                return root+V{.938,0,.347}*h+V{-.074*v,0,.057+.074*v};
             return root+V{.954,0,.299}*h+V{-.018*v,0,.041+.049*v};
         }
         if(skin.id==Series::MaxE4)v*=1.+.367*u;
@@ -1350,6 +1385,17 @@ void lighting(Model& m,const Skin& s,bool rear){
             LampLayout{1.286/s.length,1.84,.379/s.length,.143,-.093,-.122,.425,2,true};
     }
     if(!layout.lights)return;
+    if(s.id==Series::Tsubasa400){
+        const auto visor=Cluster{s,layout,1};
+        for(int i=-16;i<16;++i){
+            auto edge=[&](int j,double t){
+                const double u=j/16.;
+                const V a=visor.point(u,std::sqrt(std::max(0.,1.-u*u)),.009);
+                return a+V{-.48*t,0,-.116*t*t-.02*std::abs(u)};
+            };
+            m.quad(Body,edge(i,0.),edge(i+1,0.),edge(i+1,1.),edge(i,1.));
+        }
+    }
     Cluster{s,layout,1}.fit(m,rear);
     if(layout.lateral>0)Cluster{s,layout,-1}.fit(m,rear);
     if(s.id==Series::E926){
@@ -1677,7 +1723,7 @@ void pilot(Model& m,const Skin& skin){
 }
 
 void shinkansen(Model& m,const Spec& spec,bool rear,Doors* noseDoors){
-    if(spec.classic())return roundNose(m,spec,rear);
+    if(spec.classic())return roundNose(m,spec,rear,noseDoors);
     if(spec.series==Series::Bullet100)return grandHikari(m,spec,rear);
     const Skin skin(spec);
     const Cab cab=windshield(spec);
@@ -1709,7 +1755,7 @@ WiperSweep windscreen(const Spec& s){
     auto cab=windshield(s);
     double bottom=cab.first*.01+.028,top=cab.last*.01-.045;
     if(s.series==Series::MaxE4){bottom-=.007;top+=.011;}
-    bool pair=s.series==Series::E956 || s.series==Series::E926 || s.series==Series::E2 || s.series==Series::E3 || s.series==Series::E8 ||
+    bool pair=s.series==Series::Tsubasa400 || s.series==Series::E956 || s.series==Series::E926 || s.series==Series::E2 || s.series==Series::E3 || s.series==Series::E8 ||
         s.bodySeries()==Series::E5 || s.series==Series::E6 || s.series==Series::E7 ||
         s.series==Series::Bullet300 || s.series==Series::MaxE1;
     double width=1.066;

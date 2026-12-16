@@ -346,6 +346,7 @@ function interiorTour(cars, body, code, head) {
       unit: 'Row',
       junior,
       meter: !!junior,
+      pass: code === '400L' ? 'kitakami' : undefined,
       rollers: kamome,
       motion:
         green >= 0 || kamome
@@ -1154,11 +1155,11 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
         // before contact. Both pins stay in shot over the last metre.
         if (!join.both) {
           const opening = T.MathUtils.smoothstep(gap, 0.96, 5.5);
-          azimuth += (series === 'E6' ? 0.578 : -0.578) * opening;
+          azimuth += (series === 'E6' || series === '400L' ? 0.578 : -0.578) * opening;
           elevation += 0.196 * (1 - opening);
         }
         x = 0.049 - 0.5 * gap;
-        z = join.both ? 1.967 : 1.202;
+        z = join.both ? 1.967 : series === '400L' || series === '200' ? 1.583 : 1.202;
         span = join.both ? 28.5 + gap : 3.48 + gap * 1.16;
         radius = join.both ? 29 + gap : 6.56 + gap * 0.75;
         distance = 0;

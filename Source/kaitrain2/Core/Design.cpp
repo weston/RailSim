@@ -114,6 +114,8 @@ Proposal LocalDesigner::interpret(std::string_view prompt,Spec s) const {
         {"d51 498",Series::Gunma},{"d51498",Series::Gunma},
         {"degoichi",Series::D51},{"ginza retro",Series::GinzaRetro},{"ginza",Series::Ginza},{"metro 1000",Series::Ginza},
         {"osaka loop",Series::Loop323},{"osaka",Series::Osaka},
+        {"400 series tsubasa",Series::Tsubasa400},{"400 shinkansen",Series::Tsubasa400},
+        {"400 tsubasa",Series::Tsubasa400},{"tsubasa 400",Series::Tsubasa400},
         {"tsubame",Series::Bullet800},{"e3",Series::E3},{"tsubasa",Series::E8},
         {"yamabiko",Series::E2},{"asama",Series::E2},
         {"hayabusa",Series::E5},{"e5",Series::E5},{"komachi",Series::E6},{"e6",Series::E6},

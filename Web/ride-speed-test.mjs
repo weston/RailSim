@@ -120,7 +120,7 @@ export async function rideSpeeds(page, engine) {
         '800',
       ].includes(m.code);
     const deck = (m, i) => m.code === '100' && i >= 6 && i <= 9;
-    const miniSet = (m) => ['E3', 'E6', 'E8'].includes(m.code);
+    const miniSet = (m) => ['400L', 'E3', 'E6', 'E8'].includes(m.code);
     const aftOnly = (m, i) =>
       (m.code === 'Rapit' && (i % 2 === 0 || i === 5)) ||
       (['K50000', 'GSE'].includes(m.code) && (!i || i >= 4)) ||
@@ -133,7 +133,7 @@ export async function rideSpeeds(page, engine) {
       (m.code === 'AE' && i === 7) ||
       (m.code === 'LSE' && i >= 5) ||
       (m.code === 'VSE' && i >= 5 && i < 9) ||
-      (['E3', 'E6', '285'].includes(m.code) && (i === 0 || i === 6)) ||
+      (['400L', 'E3', 'E6', '285'].includes(m.code) && (i === 0 || i === 6)) ||
       (['E2', '200'].includes(m.code) && i === 8) ||
       (['E5', 'H5'].includes(m.code) && i >= 8) ||
       (m.code === 'E7' && i === 10) ||
@@ -565,7 +565,10 @@ export async function rideSpeeds(page, engine) {
         const n = lights.length / 7;
         if (['E5', 'H5'].includes(m.code) && (n !== (tail ? 2 : 4) || Math.abs(lights[4]) < 0.604))
           throw Error('Hayabusa projector count or orientation on ' + m.code);
-        if ((m.code === 'E8' && n !== (tail ? 6 : 4)) || (m.code === 'E3' && n !== (tail ? 2 : 4)))
+        if (
+          (m.code === 'E8' && n !== (tail ? 6 : 4)) ||
+          (['400L', 'E3'].includes(m.code) && n !== (tail ? 2 : 4))
+        )
           throw Error('Wrong Tsubasa lights on ' + m.code);
         if (g.index.count !== 6 * n || g.attributes.position.count !== 4 * n || halo.visible)
           throw Error('Invalid light batch on ' + m.code);
@@ -1565,11 +1568,21 @@ export async function rideSpeeds(page, engine) {
           throw Error('Missing or duplicated E2 panels or door');
       } else if (mini) {
         const layout = {
+          '400L': '20,67,60,68,64,64,56',
           E3: '23,67,60,68,64,60,52',
           E6: '22,32,58,58,66,58,30',
           E8: '26,36,66,62,62,58,42',
         }[m.code];
-        const gateCount = { E3: 1, E6: 2, E8: 3 }[m.code];
+        const gateCount = { '400L': 1, E3: 1, E6: 2, E8: 3 }[m.code];
+        const silver = m.code === '400L';
+        if (
+          silver &&
+          (cars[5].chair === cars[1].chair ||
+            cars[0].span !== 22.8 ||
+            cars[1].span !== 19.95 ||
+            Math.abs(cars[6].offset + cars[6].span - 148.65) > 0.001)
+        )
+          throw Error('400 Series reserved car or body mismatch');
         if (
           new Set(middle.map((c) => c.parts)).size !== gateCount ||
           cars.map((c) => c.places).join(',') !== layout ||
@@ -1583,8 +1596,8 @@ export async function rideSpeeds(page, engine) {
               c.seats.length / 4 !== c.places - (m.code === 'E8' && i === 1 ? 2 : 0),
           ) ||
           cars[0].chair === cars[1].chair ||
-          cars.slice(1).some((c) => c.chair !== cars[1].chair) ||
-          Math.abs(cars[1].singleDoors[0] + (m.code === 'E3' ? 1.6 : 6.084)) > 0.001
+          cars.slice(1).some((c, i) => c.chair !== cars[silver && i >= 4 ? 5 : 1].chair) ||
+          Math.abs(cars[1].singleDoors[0] + (silver || m.code === 'E3' ? 1.6 : 6.084)) > 0.001
         )
           throw Error('Mini-Shinkansen cabin, wheelchair bay, seat or entry mismatch on ' + m.code);
       } else if (testSet) {
@@ -1603,6 +1616,7 @@ export async function rideSpeeds(page, engine) {
         500: '2,7',
         '500W': '5,13',
         E2: '4,6',
+        '400L': '2,4',
         E3: '2,4',
         E6: '2,6',
         E8: '2,6',
@@ -2857,7 +2871,7 @@ export async function rideSpeeds(page, engine) {
     stock.dispose();
     return rides;
   });
-  assert.equal(results.length, 65);
+  assert.equal(results.length, 66);
   for (const r of results) {
     assert.ok(r.peak <= r.limit + 0.001 && Math.round(r.peak) === r.limit, JSON.stringify(r));
     assert.ok(r.resumed && r.paid === 100 && r.seconds < 170, JSON.stringify(r));

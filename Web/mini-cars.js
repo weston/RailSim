@@ -336,6 +336,18 @@ function firstNozomi(name) {
 }
 
 const patterns = {
+  '400L'(name) {
+    if (!['CharcoalWeave', 'PlumWeave', 'RiverWeave'].includes(name)) return '';
+    return `
+      vec2 p=vec2(vTuft.y,vTuft.z-vTuft.x);
+      vec2 q=p*vec2(62.,21.);
+      float fade=1.-smoothstep(.181,.887,length(fwidth(q)));
+      float yarn=.107*cos(6.28*q.x)*cos(6.28*q.y);
+      float stripe=${name === 'CharcoalWeave' ? '.133*cos(2.33*q.y)+.052*cos(7.01*q.y+.519*sin(q.x))' : '.049*cos(1.96*q.y+1.289*sin(1.11*q.x))'};
+      float piping=smoothstep(.193,.23,abs(p.x))*.197;
+      diffuseColor.rgb*=(.949+yarn*fade+stripe-piping);
+    `;
+  },
   200(name) {
     if (name === 'IvoryWeave') return nozomiCloth(name);
     if (name === 'SandWeave') return railStarCloth(name);
@@ -688,6 +700,11 @@ const fabrics = {
     ['MossFabric', 'CherryWood', 'Plaster'],
     ['VioletFabric', 'PersimmonWood', 'Plaster'],
     ['RedFabric', 'CamphorWood', 'Plaster'],
+  ],
+  '400L': [
+    ['CharcoalWeave', 'Console', 'Tactile'],
+    ['PlumWeave', 'CabMist', 'Plaster'],
+    ['RiverWeave', 'CabMist', 'Plaster'],
   ],
   E3: [
     ['CharcoalWeave', 'Console', 'Tactile'],
@@ -1071,7 +1088,7 @@ export function windowBlinds(cars, coaches, body, code, trash) {
     `,
       );
   };
-  const old = code === 'E3';
+  const old = code === 'E3' || code === '400L';
   const panel = new T.BoxGeometry(
     code === '700' || code === 'RailStar'
       ? 0.912

@@ -21,7 +21,7 @@ WiperSweep windscreen(const Spec&);
 void grandHikari(Model&,const Spec&,bool rear);
 WiperSweep hikariSweep();
 V hikariScreen(const Spec&,double t,double y,double gap);
-void roundNose(Model&,const Spec&,bool rear);
+void roundNose(Model&,const Spec&,bool rear,Doors* leaves=nullptr);
 WiperSweep roundSweep(const Spec&);
 void roundBlades(Model&,const Spec&,double sweep);
 V loopPoint(Series,double y,double z,double gap);

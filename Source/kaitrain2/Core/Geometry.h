@@ -275,6 +275,7 @@ TrialPanel trialPanel(const Spec& s,int carIndex);
 Model trialPanels(const Spec&,TrialPanel);
 // The single-deck seating layouts share the car body and bogies.
 Model saloonPanels(const Spec&,int car,Seating* seats);
+Model tsubasaChair(int car);
 Model miniChair(Series,bool green);
 void miniCabin(Model&,const Spec&,const RowPlan&,int car,Seating*,bool draw);
 void buffetInterior(Model& m);

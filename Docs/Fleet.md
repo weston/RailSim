@@ -604,6 +604,16 @@ Tap **Pause** or drag the slider to stop anywhere. Turn the view to look inside 
 
 This [shortened joining sequence](../Art/SOURCES.md#joining-at-morioka) uses just cars 10 and 11 on the inspection track. You can try it for free. It leaves your selected train, rides and purchases alone.
 
+### Joining at Fukushima
+
+Try **400 Series Tsubasa → 3D → Join**. The silver train opens its nose and rolls up to the 200 Series. Tap **Both trains** when they click together. Drag the slider back to uncover the two pins. To see the 200 Series open its round cover first, start from **200 Series → 3D → Join**.
+
+| L3 · Green Car | Two couplers locked | Cars 11 and 10 |
+|---|---|---|
+| ![Striped seats in pairs and singles under yellow covers](Captures/Fleet/400L-green.jpg) | ![Coupling heads between the silver nose and cream dome](Captures/Fleet/Fukushima-joined.jpg) | ![Silver and green sets together](Captures/Fleet/Fukushima-both.jpg) |
+
+The [Fukushima display](../Art/SOURCES.md#yamagata-tsubasa) uses two historic paint schemes. Each set runs separately on rides. The 400 has seven cars, 399 seats and a top speed of 240 km/h in the game. Pick **Inside** on car 11 for the yellow headrests. Slide along the train to find raspberry seats in cars 12–15 and turquoise seats in 16 and 17. Try lowering the blinds.
+
 ### Three cabins on one Hayabusa
 
 Open **E5 Hayabusa → 3D → Inside**. Look for three seats on one side and two on the other. Slide down the aisle to read the destination. Tap **Outside**, slide to car 9 and tap **Inside** again. This time there are two wider seats on each side.
@@ -923,7 +933,7 @@ These are original interpretations adapted to one fictional line. The names belo
 
 ### Expanded roster
 
-The six tabs now hold 65 trains, including the existing KiHa 40 in City & local. Numbers in the first column are stable save IDs. Click a name for a rendered preview.
+The six tabs now hold 66 trains, including the existing KiHa 40 in City & local. Numbers in the first column are stable save IDs. Click a name for a rendered preview.
 
 | ID | Shinkansen | Detail |
 | ---: | --- | --- |
@@ -942,6 +952,7 @@ The six tabs now hold 65 trains, including the existing KiHa 40 in City & local.
 | 53 | [N700S-8000 Kamome](../Art/Fleet/Kamome.jpg) | Y1 · Red skirt, black canopy, four fabrics and [folding armrest tables](#six-cars-to-nagasaki) |
 | 58 | [E926 East i](../Art/Fleet/E926.jpg) | S51 · Red and white inspection train with [three working camera keys](#switch-inspection-cameras) |
 | 64 | [700 Hikari Rail Star](../Art/Fleet/RailStar.jpg) | E1 · dark visor, gold belt, saloon seats and [lunchboxes in four private rooms](#open-a-station-lunchbox) |
+| 65 | [400 Series Tsubasa](../Art/Fleet/400L.jpg) | L3 · seven silver cars, four high headlights and a [joining display with the 200 Series](#joining-at-fukushima) |
 
 Try the **300 Series** and the **E1 Max** on the same route. Compare the [300's low wedge](https://kanorail.com/TEC/300kei.htm) at 270 km/h with the [earlier of the two E1 paint schemes](https://www.uraken.net/rail/alltrain/uratetsu-e1.html) at 240 km/h. In **3D**, choose **Door** on either Max. You can see the twin stairways even behind the cab. The game uses a common four-across layout for both decks. The [real E1](https://sonicrailgarden.sakura.ne.jp/seat_e1.html) included several different seating arrangements.
 

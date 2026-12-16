@@ -73,7 +73,7 @@ export async function showroomTest(browser, url, engine) {
     await tap('unlimited');
     await tap('close');
     await tap('trains');
-    assert.equal(await p.locator('.rr-peek').count(), 65);
+    assert.equal(await p.locator('.rr-peek').count(), 66);
     for (const width of [320, 390, 768, 1024]) {
       await p.setViewportSize({ width, height: 700 });
       const good = await p
@@ -1194,9 +1194,40 @@ export async function showroomTest(browser, url, engine) {
     await action('close');
     await closed();
     await p.setViewportSize({ width: 390, height: 844 });
+    await tap('look:400L');
+    await ready();
+    await fits(320, 568);
+    await action('join');
+    await p.waitForFunction(
+      () =>
+        window.frameCheck.heads.length === 2 && window.frameCheck.heads.every((x) => Math.abs(x) < 0.0001),
+    );
+    assert.equal(await p.locator('.rr-caption h2').textContent(), '200 + 400');
+    assert.match(await p.locator('.rr-caption span').textContent(), /Fukushima/);
+    await action('both');
+    await fits(568, 320);
+    await action('couple');
+    await p.waitForFunction(() => window.frameCheck.heads[1] < -7);
+    await action('front');
+    await action('tour');
+    assert.match(await p.locator('.rr-caption span').textContent(), /Green Car.*11/);
+    await action('shade');
+    await p.waitForFunction(() => window.frameCheck.blinds === 204);
+    await action('rear');
+    await action('tour');
+    assert.match(await p.locator('.rr-caption span').textContent(), /Inside.*17/);
+    await action('close');
+    await closed();
+    await p.setViewportSize({ width: 390, height: 844 });
     await tap('look:200');
     await ready();
     await fits(320, 568);
+    await action('join');
+    await p.waitForFunction(
+      () =>
+        window.frameCheck.heads.length === 2 && window.frameCheck.heads.every((x) => Math.abs(x) < 0.0001),
+    );
+    await action('front');
     await action('snow');
     await p.waitForFunction(() => window.frameCheck.plow?.speed === 0.5);
     assert.equal(await slider.getAttribute('max'), '240');

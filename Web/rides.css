@@ -2453,6 +2453,14 @@
     display:none;
   }
 }
+@media (max-width: 406px), (max-height: 510px) and (max-width: 670px) {
+  #rr-exhibit .rr-tours:has([data-model='snow']):has([data-model='join']) button {
+    padding: 0 7px;
+  }
+  #rr-exhibit .rr-tours:has([data-model='snow']):has([data-model='join']) button svg {
+    display: none;
+  }
+}
 @media (max-width: 456px), (max-height: 510px) and (max-width: 610px) {
   #rr-exhibit .rr-tours:is(:has([data-model='level']):has([data-model='turn']), :has([data-model='locker']), :has([data-model='panorama']), :has([data-model='room'] + button)) {
     gap: 4px;

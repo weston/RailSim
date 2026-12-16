@@ -113,7 +113,7 @@ inline double gateOffset(const Spec& s,int car){
         if(car==3)return 1.729;
         if(car==4)return -.394;
     }
-    if(!s.mini() || s.series==Series::E3)return 0.;
+    if(!s.mini() || s.l3() || s.series==Series::E3)return 0.;
     if(car==1)return 4.484;
     if(s.series==Series::E8 && (car==3 || car==4))return 2.187;
     return 0.;
@@ -123,6 +123,10 @@ inline double gateOffset(const Spec& s,int car){
 // wheelchair in car 12. The last cab is built in reverse row order.
 inline int miniPlaces(const Spec& s,int car,int row,int rows){
     const int number=car==6?rows-row:row+1;
+    if(s.l3()){
+        if(car==0)return number==rows?0b1001:0b1011;
+        return car==1 && number==1?0b1011:0b1111;
+    }
     if(car==0 && number==rows)return s.series==Series::E3?0b1011:0b1001;
     if(s.series==Series::E3)return car==1 && number==1?0b1011:0b1111;
     if(car==1){
@@ -265,12 +269,13 @@ inline RowPlan rowPlan(const Spec& s,int car){
         return {rows,omitted,green,first+lead,pitch,false,false,false,style!=0};
     }
     if(s.mini()){
+        constexpr int l3[]={7,17,15,17,16,16,14};
         constexpr int l63[]={6,17,15,17,16,15,13};
         constexpr int g7[]={7,11,17,16,16,15,11};
         constexpr int komachi[]={6,9,15,15,17,15,8};
-        const int count=(s.series==Series::E3?l63:s.series==Series::E8?g7:komachi)[std::clamp(car,0,6)];
+        const int count=(s.l3()?l3:s.series==Series::E3?l63:s.series==Series::E8?g7:komachi)[std::clamp(car,0,6)];
         const double front=nose+(aftOnly(s,car)?1.04:2.23+gateOffset(s,car));
-        const double room=s.length()-front-(foreOnly(s,car)?.513:aftLanding(s,car));
+        const double room=s.length(car)-front-(foreOnly(s,car)?.513:aftLanding(s,car));
         const int rows=std::clamp(int((room-.379)/.806),1,count);
         const double pitch=std::min(green?1.16:.98,(room-.379)/rows);
         int omitted=0;
@@ -328,6 +333,7 @@ inline int cabinKey(const Spec& s,int car){
     if(s.tsubame())return 800+car;
     if(s.mini()){
         const auto plan=rowPlan(s,car);
+        if(s.l3())return 4100+car;
         return 1100+plan.rows*10+plan.omitted;
     }
     if(hikariDeck(s,car))return -1-hikariRows(car);

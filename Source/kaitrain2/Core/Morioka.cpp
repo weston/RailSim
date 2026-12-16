@@ -4,9 +4,15 @@
 
 namespace rail {
 namespace {
-// Dimensions are fitted to the game's two different nose lofts. At full
+// Dimensions are fitted to each of the nose lofts. At full
 // closure each face is on X=0 and the pilot lips clear each other.
-double recess(Series id){return id==Series::E6?.838:.558;}
+bool tsubasa(Series id){return id==Series::Tsubasa400 || id==Series::Bullet200;}
+bool approaching(Series id){return id==Series::E6 || id==Series::Tsubasa400;}
+double recess(Series id){
+    // The vintage knuckles project beyond the shut hatch planes.
+    if(tsubasa(id))return approaching(id)?-.193:-.306;
+    return id==Series::E6?.838:.558;
+}
 
 // A built-up coupler head. The locating pin on the left meets the
 // opposite pocket. Mount the electrical contacts above the drawbar.
@@ -92,28 +98,34 @@ double travel(double t,double from,double to){
     return f*f*(3.-2.*f);
 }
 Frame openLeaf(Series id,double opening,int side){
-    const double pivot=id==Series::E6?1.391:1.068;
-    const double theta=side*opening*(id==Series::E6?.446:.548);
-    const double slide=opening*(id==Series::E6?1.487:1.167);
+    const bool dome=id==Series::Bullet200;
+    const double pivot=dome?1.31:approaching(id)?1.391:1.068;
+    const double theta=side*opening*(dome?.553:approaching(id)?.446:.548);
+    const double slide=opening*(dome?.822:approaching(id)?1.487:1.167);
     double c=std::cos(theta),s=std::sin(theta);
     return {{pivot*(c-1.)-slide,pivot*s,0},{c,s,0},{-s,c,0}};
 }
 }
 
-bool canJoin(Series id){return id==Series::E5 || id==Series::H5 || id==Series::E6;}
+bool canJoin(Series id){return id==Series::E5 || id==Series::H5 || id==Series::E6 || tsubasa(id);}
 
 JoiningCar buildJoiningCar(Series id){
     JoiningCar car;
     if(!canJoin(id))return car;
     auto s=ridePreset(id);
-    bool rear=id!=Series::E6;
+    bool rear=!approaching(id);
     const auto role=rear?Car::Tail:Car::Lead;
     car.body=buildCar(s,role,{.separateChairs=true,.collector=false,.oneWay=true,
                               .carIndex=rear?s.cars-1:0,.noseDoors=&car.leaves});
     Model frame;
     pocket(frame);
+    if(tsubasa(id)){
+        frame.tube(Seal,{-2.12,0,1.092},{-1.015,0,1.092},.162,24);
+        frame.tube(Silver,{-1.042,0,1.092},{-1.012,0,1.092},.168,24);
+    }
     // Return the cavity to the same reference as the rest of this car.
-    car.body.mount(frame,rear?Frame{{-s.length(),0,0},{-1,0,0},{0,-1,0}}:Frame{});
+    const double dz=tsubasa(id)?.381:0.;
+    car.body.mount(frame,rear?Frame{{-s.length(),0,dz},{-1,0,0},{0,-1,0}}:Frame{{0,0,dz}});
     car.head=head();
     car.wheel=mechanism(s,role).front().mesh();
     return car;
@@ -128,21 +140,22 @@ double joiningGap(double t){
 
 JoiningPose joiningPose(Series id,double t){
     if(!canJoin(id)||!std::isfinite(t))return {};
-    const bool moving=id==Series::E6;
+    const bool moving=approaching(id);
     auto s=ridePreset(id);
     const auto role=moving?Car::Lead:Car::Tail;
     const double gap=joiningGap(t),face=recess(id),delay=moving?1.12:0.;
     const double open=travel(t,delay,delay+1.731);
-    const double slide=.754*(1.-travel(t,delay+1.471,delay+2.213));
+    const double slide=(tsubasa(id)?1.531:.754)*(1.-travel(t,delay+1.471,delay+2.213));
     JoiningPose pose;
     pose.tip=moving?Frame{{face-gap,0,0}}:Frame{{-face,0,0},{-1,0,0},{0,-1,0}};
     pose.body.origin={moving?face-gap:-face+s.length(),0,0};
     pose.left=openLeaf(id,open,-1);
     pose.right=openLeaf(id,open,1);
     pose.head.origin.x=-face-slide;
+    if(tsubasa(id))pose.head.origin.z=.381;
     int i=0;
     for(const auto x:axles(s,role)){
-        Mechanism wheel{Part::Axle,x,.43};
+        Mechanism wheel{Part::Axle,x,s.k47()?.455:.43};
         pose.wheels[i++]=wheel.pose(moving?joiningGap(0)-gap:0.);
     }
     return pose;

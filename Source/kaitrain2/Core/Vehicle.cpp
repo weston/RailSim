@@ -89,6 +89,7 @@ Livery scheme(Series id){
         case Series::Gunma:case Series::D51:case Series::C11:case Series::C62:case Series::C57:case Series::C58:
         case Series::Mogul:case Series::Consolidation:return {Iron,Body,Body,Stripe,Body};
         case Series::DD51:case Series::EF210:case Series::Annaka:case Series::EH500:case Series::M250:return {Body,Paint,Paint,Stripe,Body};
+        case Series::Tsubasa400:return {Body,Paint,Body,Stripe,Body};
         case Series::Bullet100:return {Body,Paint,Body,Stripe,Iron};
         case Series::Bullet200:return {Body,Paint,Body,Stripe,Paint};
         case Series::Bullet300:case Series::Bullet700:case Series::Bullet800:return {Paint,Paint,Paint,Stripe,Paint};
@@ -573,8 +574,8 @@ void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,Openi
                     m.box(Alloy,{mid,y-.079*sign,2.249},{pitch,.051,.021});
                 }else if(layout->mini){
                     const double mid=-front-pitch*.5;
-                    const double w=spec.series==Series::E3?.509:spec.series==Series::E8?.421:.455;
-                    const double h=spec.series==Series::E3?.673:.559;
+                    const double w=spec.l3()?.634:spec.series==Series::E3?.509:spec.series==Series::E8?.421:.455;
+                    const double h=spec.l3()?.641:spec.series==Series::E3?.673:.559;
                     window(m,mid,y,w,2.64,h,pitch,Body,.57,.339);
                     window(m,mid,y-.059*sign,w,2.64,h,pitch,Linen,.57,.339,true);
                     m.box(Linen,{mid,y-.059*sign,3.265},{pitch,.009,.11});
@@ -1756,7 +1757,7 @@ Model buildCar(Spec spec,Car role,CarBuild options){
         roofEquipment(m,spec,role,spec.roof(),false,nullptr,carIndex);
         saloonGlass(m,spec,0,true);
     }else{
-        if(driving && noseDoors && (spec.hayabusa() || spec.series==Series::E6)){
+        if(driving && noseDoors && (spec.hayabusa() || spec.series==Series::E6 || spec.k47() || spec.l3())){
             shinkansen(m,spec,role==Car::Tail,noseDoors);
             for(auto& leaf:*noseDoors)sizeBody(leaf,spec);
             buildWiper(m,spec,-1);
