@@ -1782,7 +1782,7 @@ Model buildCar(Spec spec,Car role,CarBuild options){
         if(observation)observationEnd(m,spec);
         bodyProfile(m,spec,observation?0.:L,h,split,length);
         if(split){
-            deckFloors(m,spec,h,L,car);
+            deckFloors(m,spec,h,L,car,separateInterior);
             if(spec.maxSet())maxi::saloon(m,{spec.e1(),car,maxUnit==2},seats,!separateChairs || !seats,separateInterior);
         }else m.box(Carpet,{x,0,1.219},{span,3.25,.102});
         const bool divider=driving && !spec.conventional() && !split;

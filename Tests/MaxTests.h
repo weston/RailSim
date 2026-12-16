@@ -18,6 +18,19 @@ static void checkMax(){
             assert(p.places()==(first?E1[i]:E4[i]));
             assert(p.six()==(i<(first?4:3)));
             assert(p.kiosk()==(i==(first?7:4)));
+            assert(p.cartLift()==(!first && i==4));
+            if(p.cartLift()){
+                Model shaft;
+                deckFloors(shaft,s,4.485,0,i,true);
+                checkMesh(shaft);
+                for(double z:{lowerDeck+.53,platform+.68,upperDeck+.49}){
+                    // The platform travels behind a clear cut through the centre
+                    // of the cabinet, within two fixed steel runners.
+                    V c{-p.liftSill()-.51,0,z};
+                    assert(obstruction(s,shaft,c,{c.x+1.142,0,z})==Count);
+                    assert(obstruction(s,shaft,c,c+V{.001,.39,0})!=Count);
+                }
+            }
             snacks+=p.kiosk();
             Seating seats;
             Doors doors;

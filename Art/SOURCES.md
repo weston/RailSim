@@ -413,6 +413,8 @@ The [E1 formation table](https://ja.wikipedia.org/wiki/新幹線E1系電車) and
 
 The game assigns 1,235 places on M1 and 817 on P20. There are no extra tickets for fold-down seats in the vestibules. The end rows, lift and accessible spaces are rearranged to fit the working doors and the short camera paths. The nose profiles, shade of each fabric, assumed power delivery and details of the counters are approximations. Geometry, text and materials come from the game code. All reference photos stay out of the build.
 
+The [JR East photographs of the cart lift](https://www.jreast.co.jp/niigata/maxlastrun/daikaibou.html) show its place between the stairs. [Hitachi Review, March 1999, `5.1](https://www.hitachihyoron.com/jp/pdf/1999/03/1999_03_02.pdf#page=4) describes the sales trolley installation and the separate provision for wheelchair users. In the viewer the cabinet is cut away. The steel platform, gates, stock of eighteen lunchboxes and fifteen drinks, indicator, timing and arrival bell are original illustrations. The animation combines features from different years of service.
+
 ### E4 joining at Takasaki
 
 [Figure 7 of Hitachi Review, March 1999](https://www.hitachihyoron.com/jp/pdf/1999/03/1999_03_02.pdf#page=4) shows the distance between the two open noses. [E4 cover demonstration](https://www.youtube.com/watch?v=QRykXHcNlcM) and [the Joetsu Line operations at Takasaki and Echigo-Yuzawa](https://blog.bluehana.com/article/482855981) guided the short display. The covers, seals, drawbars, contacts and travel curves are original approximations.

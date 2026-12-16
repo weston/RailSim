@@ -104,7 +104,43 @@ void stairs(Model& m,bool upper,bool sleeper,double runEnd){
     }
 }
 
-void landing(Model& m,const Spec& s,double height,double runEnd,bool green){
+// In the E4 exhibit the front service hatch is cut away, so the lift
+// platform and the cart are visible all the way between the landings.
+// The rear of the shaft keeps the two delivery hatches and guide rails.
+void shaft(Model& m,double runEnd){
+    const double mid=(deckLanding+runEnd)/2,span=runEnd-deckLanding;
+    m.box(Iron,{mid,0,.843},{span,.721,.055});
+    m.box(Console,{mid,0,3.852},{span,.721,.097});
+    m.box(Seal,{runEnd-.113,0,2.338},{.054,.685,2.97});
+    for(double floor:{lowerDeck,upperDeck}){
+        m.box(floor==lowerDeck?CabBlue:CabGreen,{runEnd-.158,0,floor+.567},{.036,.616,1.116});
+        for(int j=0;j<10;j++)
+            m.box(Iron,{runEnd-.18,0,floor+.07+j*.106},{.011,.598,.009});
+        m.box(Alloy,{runEnd-.243,0,floor-.022},{.172,.646,.043});
+        for(int k:{-1,1}){
+            V q{deckLanding+.016,k*.344,floor+.549};
+            m.box(CabBlue,q,{.036,.117,.189});
+            numberPlate(m,q+V{-.023,0,0},{-1,0,0},{0,-1,0},
+                        floor==lowerDeck?"1":"2",.094,Light,CabBlue,false);
+        }
+    }
+    for(int k:{-1,1}){
+        m.box(CabMist,{mid,k*.353,2.348},{span,.042,2.973});
+        for(double d:{.069,.61,1.237,1.664}){
+            V c{deckLanding+d,k*.322,2.353};
+            m.box(Iron,c,{.073,.027,2.949});
+            m.box(Alloy,c+V{0,-k*.013,0},{.021,.013,2.937});
+        }
+        m.box(CabBlue,{deckLanding+.039,k*.335,2.36},{.066,.099,2.932});
+        m.box(Light,{deckLanding+.192,k*.324,2.345},{.034,.023,2.461});
+        m.box(Alloy,{deckLanding-.012,k*.292,2.237},{.057,.024,2.507});
+    }
+    m.box(Seal,{deckLanding-.024,0,3.457},{.063,.676,.139});
+    m.box(Yellow,{deckLanding-.057,0,3.406},{.011,.648,.009});
+    m.box(Light,{deckLanding+.039,0,3.413},{.042,.551,.041});
+}
+
+void landing(Model& m,const Spec& s,double height,double runEnd,bool green,bool cutaway=false){
     bool sleeper=s.series==Series::Sunrise;
     Surface wall=sleeper?Timber:Linen;
     Surface lift=sleeper?Oak:green?CabGreen:s.series==Series::MaxE4?CabBlue:CabTurquoise;
@@ -118,17 +154,21 @@ void landing(Model& m,const Spec& s,double height,double runEnd,bool green){
     m.box(Light,{1.122,0,3.557},{.128,2.769,.024});
     // Service lift cabinet, edge guards and split inspection hatch.
     double mid=(deckLanding+runEnd)/2,span=runEnd-deckLanding;
-    m.box(wall,{mid,0,2.401},{span,.691,3.155});
-    m.box(Iron,{deckLanding-.014,0,2.375},{.036,.727,2.21});
-    m.box(lift,{deckLanding-.038,0,2.827},{.025,.679,1.255});
-    m.box(lift,{deckLanding-.038,0,1.733},{.025,.679,.907});
-    m.box(Seal,{deckLanding-.053,-.239,1.945},{.021,.054,.219});
-    m.box(Alloy,{deckLanding-.07,-.239,1.941},{.018,.014,.179});
+    if(cutaway)shaft(m,runEnd);
+    else{
+        m.box(wall,{mid,0,2.401},{span,.691,3.155});
+        m.box(Iron,{deckLanding-.014,0,2.375},{.036,.727,2.21});
+        m.box(lift,{deckLanding-.038,0,2.827},{.025,.679,1.255});
+        m.box(lift,{deckLanding-.038,0,1.733},{.025,.679,.907});
+        m.box(Seal,{deckLanding-.053,-.239,1.945},{.021,.054,.219});
+        m.box(Alloy,{deckLanding-.07,-.239,1.941},{.018,.014,.179});
+    }
     for(int k:{-1,1}){
         m.tube(Alloy,{deckLanding,k*.363,1.279},{deckLanding,k*.363,3.492},.047,14);
         m.box(wall,{mid,1.548*k,2.418},{span,.113,3.127});
         m.box(Seal,{deckLanding+.147,k*.784,3.458},{.341,.573,.168});
         m.box(Light,{deckLanding+.147,k*.784,3.363},{.196,.457,.022});
+        if(cutaway)continue;
         numberPlate(m,{deckLanding-.055,k*.152,2.921},{-1,0,0},{0,-1,0},
                     k<0?"2F":"1F",.094,Light,Seal);
         m.box(Iron,{deckLanding-.062,k*.135,2.47},{.018,.109,.177});
@@ -141,7 +181,7 @@ void landing(Model& m,const Spec& s,double height,double runEnd,bool green){
 }
 }
 
-void deckFloors(Model& m,const Spec& s,double height,double nose,int car){
+void deckFloors(Model& m,const Spec& s,double height,double nose,int car,bool cutaway){
     const maxi::Plan p{s.e1(),car};
     const double length=s.maxSet()?p.b():s.length(),start=s.maxSet()?p.a():deckStart(nose);
     const double flight=s.maxSet()?p.flight():deckEnd;
@@ -166,8 +206,13 @@ void deckFloors(Model& m,const Spec& s,double height,double nose,int car){
         m.box(Iron,{-start-.059,-.298,2.328},{.024,.036,.237});
     }
     Model end;
-    landing(end,s,height,flight,s.maxSet() && p.green());
+    const bool showLift=cutaway && s.maxSet() && p.cartLift();
+    landing(end,s,height,flight,s.maxSet() && p.green(),showLift);
     m.mount(end,{{-start,0,0},{-1,0,0},{0,-1,0}});
+    if(showLift){
+        end={};
+        landing(end,s,height,flight,p.green());
+    }
     m.mount(end,{{-length,0,0}});
 }
 }

@@ -917,6 +917,8 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             item.set("maxFloors",levels);
             if(s.maxPair())item.set("maxUnit",i<8?1:2);
             if(shop && p.kiosk())item.set("kioskAt",p.fore()?p.frontRoom()*.5:p.length()-p.rearRoom()*.5);
+            if(shop && p.cartLift())item.set("lift",object({{"sill",val(p.liftSill())},
+                {"boarding",val(platform)},{"lower",val(lowerDeck)},{"upper",val(upperDeck)}}));
         }
         if(suite){
             auto pieces=val::array();

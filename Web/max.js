@@ -60,9 +60,14 @@ export function maxTour(cars, code) {
         level: 2,
       });
     if (c.kioskAt) stop(car, 'Snack bar', c.kioskAt, 2.807, 1.126, Math.PI / 2, -0.149, { kiosk: true });
+    if (c.lift)
+      stop(car, 'Snack lift', c.lift.sill - 1.849, 2.461, 0, Math.PI, 0, {
+        lift: { ...c.lift, x: -c.offset - c.lift.sill },
+      });
   }
   return roomTour(code === 'Max16' ? 'E4 Max Toki + Tanigawa' : code + ' Max', rooms, {
     bothDecks: true,
+    cart: cars.some((c) => c.lift),
     topCar: green,
     stopAt: 'level',
     pass: 'kitakami',

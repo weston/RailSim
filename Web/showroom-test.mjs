@@ -333,6 +333,19 @@ export async function showroomTest(browser, url, engine) {
                 lift: lid.position.y,
               };
             }
+            if (o.name === 'Max lift' && o.visible) {
+              const r = renderer.domElement.getBoundingClientRect();
+              const shelf = o.getObjectByName('Cart platform'),
+                cart = o.getObjectByName('Bento trolley');
+              const point = cart.position.clone().setZ(0.537).applyMatrix4(shelf.matrixWorld).project(camera);
+              window.frameCheck.trolley = {
+                floor: shelf.position.z,
+                roll: cart.position.x,
+                gate: o.getObjectByName('Cart gate').scale.y,
+                x: r.left + (1 + point.x) * r.width * 0.5,
+                y: r.top + (1 - point.y) * r.height * 0.5,
+              };
+            }
             if (o.name === 'Tea service' && o.visible) {
               const r = renderer.domElement.getBoundingClientRect();
               const cups = ['Tea left', 'Tea right'].map((name) => {
@@ -1648,6 +1661,49 @@ export async function showroomTest(browser, url, engine) {
         await place('Six across', 9);
         await action('stairs');
         await place('Downstairs', 9);
+      }
+      if (last === 12) assert.equal(await p.locator('[data-model=cart]').count(), 0);
+      if (last === 8 || last === 16) {
+        await action('cart');
+        const delivery = last === 16 ? 13 : 5;
+        await place('Snack lift', delivery);
+        await fits(320, 568);
+        await fits(568, 320);
+        await fits(390, 844);
+        async function trolley(floor, inside) {
+          await p.waitForFunction(
+            ({ floor, inside }) => {
+              const t = window.frameCheck.trolley;
+              return (
+                t &&
+                Math.abs(t.floor - floor) < 0.0001 &&
+                (inside ? t.gate > 0.99 && t.roll < -0.5 : t.gate < 0.04 && t.roll > 0.492) &&
+                !document.querySelector('[data-model=cart]').disabled
+              );
+            },
+            { floor, inside },
+          );
+          return (await sample()).trolley;
+        }
+        let cart = await trolley(1.27, false);
+        await p.touchscreen.tap(cart.x, cart.y);
+        cart = await trolley(2.546, true);
+        await place('Upper deck', delivery);
+        await fits(320, 568);
+        await action('cart');
+        cart = await trolley(0.911, true);
+        await place('Lower deck', delivery);
+        await p.touchscreen.tap(cart.x, cart.y);
+        await trolley(1.27, false);
+        await place('Snack lift', delivery);
+        await action('cart');
+        await action('room');
+        await place('Upstairs', delivery + 1);
+        await p.waitForFunction(() => !window.frameCheck.trolley);
+        await action('front');
+        await action('cart');
+        await place('Snack lift', 5);
+        await trolley(1.27, false);
       }
       if (last === 8 || last === 16) {
         await action('front');

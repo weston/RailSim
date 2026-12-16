@@ -2454,9 +2454,11 @@
   }
 }
 @media (max-width: 406px), (max-height: 510px) and (max-width: 670px) {
+  #rr-exhibit .rr-tours:has([data-model='cart']) button,
   #rr-exhibit .rr-tours:has([data-model='snow']):has([data-model='join']) button {
     padding: 0 7px;
   }
+  #rr-exhibit .rr-tours:has([data-model='cart']) button svg,
   #rr-exhibit .rr-tours:has([data-model='snow']):has([data-model='join']) button svg {
     display: none;
   }

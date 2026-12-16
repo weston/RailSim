@@ -384,6 +384,8 @@ struct Plan {
     constexpr bool six()const{return car<(first?4:3);}
     constexpr bool accessible()const{return first?car==7 || car==8:car==5 || car==7;}
     constexpr bool kiosk()const{return car==(first?7:4);}
+    constexpr bool cartLift()const{return !first && kiosk();}
+    constexpr double liftSill()const{return frontRoom()+deckLanding;}
     constexpr int lower()const{return end()?(first?40:car?25:35):first && (car==7 || car==8)?45:55;}
     constexpr int upper()const{
         if(green())return first?(car==8?30:36):car==7?18:36;
@@ -448,7 +450,7 @@ inline double deckBay(const Spec& s,int row,double nose=0.){
     return -deckStart(nose)-deckEnd-(row+.5)*deckPitch(s,nose);
 }
 struct Model;
-void deckFloors(Model&,const Spec&,double height,double nose,int car=1);
+void deckFloors(Model&,const Spec&,double height,double nose,int car=1,bool cutaway=false);
 void entryTrim(Model&,const Spec&,double a,double b,int side);
 inline int bulletSeats(const Spec& s){
     // East i is a work train. The game lets guests ride in the green

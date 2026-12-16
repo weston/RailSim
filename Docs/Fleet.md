@@ -101,6 +101,16 @@ Tap **Next room** until you reach **Upper window**. Use **Downstairs** to sit on
 
 Both can reach 240 km/h on a long enough ride. The E1 has a shorter nose, twin wipers and two grilles over the cab door. Find the set number in the corner of the windscreen.
 
+### Send lunch upstairs
+
+Try **Train shop → E4 Max → 3D → Lift**. Tap the trolley or **Send up**. Count the lunchboxes while the gates close. Listen for the bell and look at the arrow above the lift. Choose **Send down**, then **Roll out** to bring the trolley back to the shop.
+
+| Ready to roll | Upstairs |
+|---|---|
+| ![An E4 snack trolley with tea, flasks and boxed lunches beside the stairs](Captures/Fleet/E4-lift.jpg) | ![Trolley lifted to the upper saloon in a cutaway through the shaft](Captures/Fleet/E4-up.jpg) |
+
+The [real lift](../Art/SOURCES.md#max-double-deckers) carried a special trolley. The viewer opens the front of the cabinet so you can watch it move. On the joined Max, choose **Back → Lift** to visit car 13 instead of car 5.
+
 ### Inside a steam engine
 
 Open **Train shop → D51 → 3D → Pistons**. Drag the slider to **0°** and then **180°**. Watch the big piston change ends. Can you spot the smaller valve above it moving at a different time?
@@ -1020,7 +1030,7 @@ These are original interpretations adapted to one fictional line. The names belo
 | 4 | [923 Doctor Yellow](../Art/Fleet/923.jpg) | Yellow inspection train with roof pods and fewer passenger windows | [923 photo](https://commons.wikimedia.org/wiki/File:Type923-T4.jpg) |
 | 5 | [0 Series Hikari](../Art/Fleet/0.jpg) | Domed coupling cover, six diamonds and two [café cars](#coffee-on-the-original-hikari) | [0 Series photos](https://kanorail.com/TEC/0kei.htm) |
 | 6 | [500 Series Kodama](../Art/Fleet/500.jpg) | V9 · Rounded silver taper, single-arm collectors, three seating layouts | [JR West](https://www.jr-odekake.net/railroad/train/500/) |
-| 7 | [E4 Max](../Art/Fleet/E4.jpg) | P20, raised lamp housings and [a window seat on each deck](#find-a-window-on-both-decks) | [E4 photo](https://commons.wikimedia.org/wiki/File:Series-E4-P20.jpg) |
+| 7 | [E4 Max](../Art/Fleet/E4.jpg) | P20, [a working snack lift](#send-lunch-upstairs) and [a window seat on each deck](#find-a-window-on-both-decks) | [E4 photo](https://commons.wikimedia.org/wiki/File:Series-E4-P20.jpg) |
 | 8 | [E235 Yamanote](../Art/Fleet/E235.jpg) | Set 47, 11 cars, [converted trailer](#spot-the-odd-car-on-the-yamanote) and green handgrips | [JR East E235](https://www.jreast.co.jp/train/local/e235.html) |
 | 9 | [E233 Shonan](../Art/Fleet/E233.jpg) | [E-01, ten cars and two decks](#two-floors-on-the-starter-train) in rides and four cars in the company | [JR East E233](https://www.jreast.co.jp/train/local/e233.html) |
 | 10 | [E259 Narita](../Art/Fleet/E259.jpg) | Six-car Ne008 with red roof panels, a raised cab and [luggage racks](#pack-for-the-airport) | [E259 photo](https://commons.wikimedia.org/wiki/File:Series-E259_NE018.jpg) |
