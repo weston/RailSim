@@ -53,3 +53,12 @@ export const daytime = [
   [49, 74, 90, 'Monorail over the Kokura approach'],
   [50, 37.25, 62, 'Cranes and timber sleepers in the marsh'],
 ];
+
+// Driver looks ahead, Outside looks back. For the return trip photograph
+// the same stretches in the opposite order from the new departure.
+export function marker(id, view, reverse) {
+  const [line, driver, outside] = daytime[id];
+  if (line !== id || (view !== 1 && view !== 3)) throw Error('Invalid photograph on line ' + id);
+  const percent = (view === 1) !== reverse ? driver : outside;
+  return reverse ? 100 - percent : percent;
+}

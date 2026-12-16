@@ -1,6 +1,6 @@
 # A view from every cab
 
-[Cab views by train and direction](TrackFleetSightlines.csv) · [Two crossings at 20%](#reading-the-curves) · [Normal speed at each landmark](TrackScenery.md#timings-at-the-photographed-locations) · [Frame times by line](TrackPerformance.md#frame-times-by-line) · [Through the gate at Miyajima](#a-ferry-through-the-gate-at-miyajima) · [Kayanuma at sunset](#a-yellow-flag-at-kayanuma) · [Six trains on the 70-train builds](#six-trains-from-the-vines-to-the-springs) · [Five round trips](#five-short-rides-with-the-instruments-in-view) · [Five from Driver](Captures/Track/Driver.webp) · [Five from Outside](Captures/Track/Outside.webp) · [How the track works and source photographs](TrackScenery.md) · [Original 51-line comparison](RouteScenery.md#driver-and-outside-checklist)
+[Cab views by train and direction](TrackFleetSightlines.csv) · [Five rides home](#five-rides-home) · [Two crossings at 20%](#reading-the-curves) · [Normal speed at each landmark](TrackScenery.md#timings-at-the-photographed-locations) · [Frame times by line](TrackPerformance.md#frame-times-by-line) · [Through the gate at Miyajima](#a-ferry-through-the-gate-at-miyajima) · [Kayanuma at sunset](#a-yellow-flag-at-kayanuma) · [Six trains on the 70-train builds](#six-trains-from-the-vines-to-the-springs) · [Five round trips](#five-short-rides-with-the-instruments-in-view) · [Five from Driver](Captures/Track/Driver.webp) · [Five from Outside](Captures/Track/Outside.webp) · [How the track works and source photographs](TrackScenery.md) · [Original 51-line comparison](RouteScenery.md#driver-and-outside-checklist)
 
 Try the two rides from Takamatsu. Both pass a railcar turning at Tadotsu. One stays on the coast and meets a freight train at the paper mill. The other loses its wires and winds into the gorge below the vine bridge.
 
@@ -212,7 +212,13 @@ Cover the instruments and compare rows three and four in the [Driver sheet](Capt
 
 The white trusses and open water to the right are on the way to Takamatsu. The crossing from Niigata has low railings, forest and fields on the far bank. From [Outside](Captures/Track/Turns-Outside.webp), look back under the road at Niigata. In the bottom two rows the distances match exactly. Look beside the track for the tulip beds at Tonami and the stack of barrels at Yamazaki.
 
-These **12 pairs** bring the total to **936 comparisons with main**. The top four rows show the closest matches in the [track shape check](TrackScenery.md#how-to-read-the-track-diagrams). Each row compares [77ceac0](https://github.com/weston/kaitrain2/commit/77ceac0c2ba61a1fc7e6e099c64c508719e567d7) and [0b089d3](https://github.com/weston/kaitrain2/commit/0b089d372d635ec7ef497e293d34f155157f9ef3) with the same camera, ticket, daylight and distance from departure.
+These **12 pairs** brought the total to 936 comparisons with main. The top four rows show the closest matches in the [track shape check](TrackScenery.md#how-to-read-the-track-diagrams). Each row compares [77ceac0](https://github.com/weston/kaitrain2/commit/77ceac0c2ba61a1fc7e6e099c64c508719e567d7) and [0b089d3](https://github.com/weston/kaitrain2/commit/0b089d372d635ec7ef497e293d34f155157f9ef3) with the same camera, ticket, daylight and distance from departure.
+
+### Five rides home
+
+On the way back from Takamatsu, look right just under halfway across the ride. Can you find the little white lighthouse before it slips behind a truss? Try [Driver](Captures/Track/Markers-Driver.webp), then [Outside](Captures/Track/Markers-Outside.webp). The train from Yokohama has company in the left window. The cranes on the way to Kushiro stand almost level with the cab.
+
+These **10 pairs** bring the total to **946 comparisons with main** across the different fleets. Both [77ceac0](https://github.com/weston/kaitrain2/commit/77ceac0c2ba61a1fc7e6e099c64c508719e567d7) and [38067d6](https://github.com/weston/kaitrain2/commit/38067d69ab72cd2b325a7726199617c7677b340f) include the [first scenery pass](https://github.com/weston/kaitrain2/pull/1). The pictures use the [same markers as the timing runs](TrackScenery.md#photographing-the-markers), the same E233 in daylight and the same hidden HUD. Read the percentages from the return station.
 
 ### Comparing revisions
 

@@ -34,7 +34,7 @@ export async function matchedRides(tickets) {
 
 // Run in the browser. Both the paused views and the moving sequences
 // use the same crop of each train’s windscreen.
-export async function comparisonSheet({ cards, title, view, light, train, wideCab, wholeFrame }) {
+export async function comparisonSheet({ cards, title, view, light, train, wideCab, wholeFrame, scale = 1 }) {
   const c = document.createElement('canvas');
   const cab = view === 1 && !wholeFrame;
   // The three raised cabs have a wider view over the front lounge.
@@ -84,10 +84,12 @@ export async function comparisonSheet({ cards, title, view, light, train, wideCa
       const img = new Image();
       img.src = 'data:image/jpeg;base64,' + data;
       await img.decode();
-      if (img.naturalWidth !== 1280 || img.naturalHeight !== 720) throw Error('Unexpected view size');
+      if (img.naturalWidth !== 1280 * scale || img.naturalHeight !== 720 * scale)
+        throw Error('Unexpected view size');
       const x = pad + j * (pad + w);
       if (cab) {
-        ctx.drawImage(img, left, top, width, (width * h) / w, x, y, w, h);
+        const span = width * scale;
+        ctx.drawImage(img, left * scale, top * scale, span, (span * h) / w, x, y, w, h);
       } else ctx.drawImage(img, x, y, w, h);
     }
     if (row.question) {

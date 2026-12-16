@@ -4,7 +4,7 @@
 import { writeFile } from 'node:fs/promises';
 import { routes } from './routes.js';
 import { distanceOf, firstTrain } from './rides.js';
-import { daytime } from './track-views.mjs';
+import { marker } from './track-views.mjs';
 import { withGame } from './route-browser.mjs';
 
 const {
@@ -40,12 +40,10 @@ function landmark(id) {
   if (!job.landmarks) return {};
   if (job.train !== firstTrain || ![1, 3].includes(job.view) || job.warp !== 1 || job.frames !== 360)
     throw Error('LANDMARKS=1 uses E233, Driver or Outside, and 360 frames at normal speed');
-  const [line, driver, outside] = daytime[id];
-  const photo = (job.view === 1) !== job.reverse ? driver : outside;
-  const percent = job.reverse ? 100 - photo : photo;
+  const percent = marker(id, job.view, job.reverse);
   const length = Math.round(distanceOf(id) * 1000);
   const target = (length * percent) / 100;
-  if (line !== id || !(target > 80 && target < length)) throw Error('Invalid photograph on line ' + id);
+  if (!(target > 80 && target < length)) throw Error('Invalid photograph on line ' + id);
   return { target, progress: (target - 80) / length };
 }
 

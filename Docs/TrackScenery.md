@@ -633,6 +633,44 @@ On the [60-train build](https://github.com/weston/kaitrain2/commit/c7317d5e4ef9c
 
 The [26 side-by-side comparisons](TrackChecklist.md#left-or-right) put two E233s at the same distance on different lines. The [capture script](../Web/track-pairs.mjs) checks the ticket length and position in the simulation to within a millimetre. The first pair is one kilometre out of Tokyo. In the four additional sets a distance in metres can be a different fraction of each ticket. At 1,008 metres the train for Kochi has covered 45% of its journey, while the one for Matsuyama has covered 35%.
 
+## Photographing the markers
+
+See the [five rides home](TrackChecklist.md#five-rides-home) on [main at 77ceac0](https://github.com/weston/kaitrain2/commit/77ceac0c2ba61a1fc7e6e099c64c508719e567d7) and [the scenery build at 38067d6](https://github.com/weston/kaitrain2/commit/38067d69ab72cd2b325a7726199617c7677b340f). I photographed the two locations on all 51 lines, out and back, on all four layouts. That gives 816 pairs. The [photo script](../Web/route-captures.mjs) uses the same [locations](../Web/track-views.mjs), cruising speed and drawing buffers as the timing runs. It checks the weather, camera and ticket and verifies the position to within a millimetre. I took the pictures in separate browsers so reading pixels would never delay a timed frame.
+
+I also repeated the pictures on [da89d10](https://github.com/weston/kaitrain2/commit/da89d10467f524093786516a5c10370a095e5618), before changing when the game prepares the first houses, willows and reflections. Of those 816 JPEGs, 805 matched 38067d6 byte for byte. In the remaining 11, all WebKit views of the Senmo line, the largest difference in any colour channel after decoding was 7 out of 255. Opening that line on its own produced 12 identical WebKit pairs across the three layouts. In a separate test all 944 full-length pictures on 38067d6 still matched 77ceac0 pixel for pixel.
+
+After the [browser setup](#reproduce-the-comparisons), set `MAIN_WEB` and `SCENERY_WEB` to the respective staged `BuildLocal/Web` directories. For a quick check use just `desktop`, export `ROUTES=1,3,4,41,50` after the unset line and leave out the outbound call.
+
+```sh
+(
+    set -eu
+    unset BACK ROUTES TRAIN FULL SKY POINTS VIEWS GALLERY
+    photos=BuildLocal/markers
+    for DEVICE in desktop phone landscape ipad
+    do
+        BROWSER=webkit
+        if [ "$DEVICE" = desktop ]
+        then
+            BROWSER=chromium
+        fi
+        export DEVICE BROWSER
+        for side in main scenery
+        do
+            BUILD=$MAIN_WEB
+            if [ "$side" = scenery ]
+            then
+                BUILD=$SCENERY_WEB
+            fi
+            export BUILD OUT="$photos/$DEVICE/$side" LANDMARKS=1
+            BACK=1 node Web/route-captures.mjs
+            node Web/route-captures.mjs
+        done
+    done
+    BEFORE="$photos/desktop/main" AFTER="$photos/desktop/scenery" \
+        OUT="$photos" node Web/route-marker-sheets.mjs
+)
+```
+
 ## Timings at the photographed locations
 
 [All 816 pairs](TrackLandmarkTimings.csv) cover both directions and both cameras on each of the 51 lines. They include desktop Chromium and WebKit in portrait, tablet and landscape layouts. All four ran on a 16 GB M4 Mac mini. I have no measurements from physical iPhones or iPads.
