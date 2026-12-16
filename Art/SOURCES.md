@@ -43,6 +43,12 @@ Mapzen. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Adminis
 
 kaitrain2 quantizes the heights, groups sea samples and estimates structure types for gameplay. Mapzen and the source agencies have no role in those estimates.
 
+## C58 1 and the No. 1 train
+
+The [Kyoto Railway Museum](https://www.kyotorailwaymuseum.jp/enjoying/watching/vehicle/roundhouse-platform/) gives the 18.275 m length of C58 1. [Umekoji photographs](https://www.kanorail.com/umekouji/umekouji.htm) informed the reliefs, poles and gold plum blossom. [The phoenixes were added in preservation](https://jnr.tokyo/scenery/c58-363/). The game pairs this locomotive with the No. 1 coaches on an imaginary public excursion.
+
+The five cars follow [the fixed train order](https://userweb.www.fsinet.or.jp/yukikaze/kikanku/koushitu/kaisetu/GORYO-13.HTM) and [the room, window and truck descriptions for each car](https://www.kanorail.com/royal/omeshi_top.htm). The game counts 28 places in 461, 25 in 330, ten in the centre coach and 46 in 340. No tickets are sold for the generator van. Interior finishes, steam performance, the central car's mass and passenger layout are estimates. The phoenixes, machinery, rooms, three porcelain sets, confections and pouring sounds are original work. Reference photos stay out of the game.
+
 ## D51 1 and the baggage car
 
 The [Kyoto Railway Museum](https://www.kyotorailwaymuseum.jp/enjoying/watching/vehicle/roundhouse-platform/) lists the 19.5 m length of D51 1. [D51 photographs](https://www.agui.net/tasya/jnr/jnrD51.html) informed the continuous top fairing, lamp brackets, footboards and number plate. The date on the small line of type is a game detail.

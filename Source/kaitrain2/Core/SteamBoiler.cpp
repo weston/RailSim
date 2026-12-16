@@ -296,7 +296,53 @@ void stackAndDomes(Model& m,const Spec& s,double h,double r){
 
 // A pair of thin plates with a turned edge. The small swept plates on
 // the C57 leave the compressor visible underneath.
-void deflectors(Model& m,Series id,int side){
+// Cast phoenixes fitted at Umekoji. The neck is always towards the
+// smokebox. A narrow ridge on every feather catches a moving highlight.
+void phoenix(Model& m,int side){
+    V bird{-2.52,side*1.271,2.58},out{0,double(side),0};
+    auto plume=[&](V a,V b,V c,V d,double width){
+        auto point=[&](double t){
+            double u=1.-t;
+            V p=a*(u*u*u)+b*(3.*u*u*t)+c*(3.*u*t*t)+d*(t*t*t);
+            return bird+V{p.x,0,p.y};
+        };
+        V left{},ridge{},right{};
+        for(int j=0;j<=16;j++){
+            double t=j/16.;
+            V p=point(t),dp=(point(t+.001)-point(t-.001)).unit();
+            V v=V{dp.z,0,-dp.x}*(width*(.185+.9*std::pow(std::sin(t*pi),.51)));
+            V q=p+out*(.006+.37*v.norm());
+            if(j){
+                m.quad(Stripe,left,p+v,q,ridge);
+                m.quad(Stripe,ridge,q,p-v,right);
+                for(int k:{-1,1}){
+                    V a0=k<0?right:left,b0=p+v*k;
+                    m.quad(Bronze,a0,b0,b0-out*.048,a0-out*.048);
+                }
+            }
+            left=p+v;right=p-v;ridge=q;
+        }
+    };
+    for(int j=0;j<4;j++){
+        plume({-.06,.024-j*.052},{-.25-.027*j,.3-j*.083},
+              {-.278-.126*j,-.285-j*.223},{-.553-.149*j,.142-.121*j},.033);
+        plume({-.08+.054*j,.023},{-.042+.048*j,.185},
+              {-.353+.059*j,.278+j*.075},{-.211+.093*j,.435+j*.065},.029);
+        plume({.106-.034*j,-.044},{.107-.051*j,-.123},
+              {.218-.092*j,-.152-.049*j},{.341-.103*j,-.115-.084*j},.025);
+    }
+    plume({.07,-.029},{.326,.019},{.054,.433},{.299,.492},.042);
+    plume({.246,.471},{.293,.543},{.343,.486},{.394,.442},.026);
+    for(int i=0;i<3;i++)plume({.278,.51},{.24,.53},{.25,.59},{.204+.038*i,.57+.022*i},.012);
+    for(int i=-2;i<=2;i++){
+        V p=bird+V{.041*i,0,-.008-.008*std::abs(i)};
+        m.tube(i%2?Bronze:Stripe,p-out*.009,p+out*.033,.047,10);
+    }
+    V eye=bird+V{.302,0,.494};
+    m.tube(BoilerBlack,eye+out*.018,eye+out*.027,.009,9);
+}
+
+void deflectors(Model& m,Series id,int side,bool ceremonial){
     if(id==Mogul || id==Consolidation)return;
     const double front=id==C58?-1.76:id==C57?-1.375:id==Gunma?-.883:-1.24;
     const double rear=id==C11?-3.264:id==C58?-3.69:id==C62?-4.322:-4.044;
@@ -368,6 +414,10 @@ void deflectors(Model& m,Series id,int side){
     m.beam(Iron,{rear,y+side*.011,high-.502},{front-.021,y+side*.011,high-.502},.023,.027);
     if(id==C62){
         swallow::emblem(m,side,y);
+    }else if(ceremonial){
+        phoenix(m,side);
+        for(double x:{front-.062,rear+.067})
+            m.tube(Silver,{x,y+.033*side,low+.074},{x,y+.033*side,high-(x>front-.1?.428:.081)},.016,8);
     }else if(id==D51 || id==C58){
         double x=(front+rear)*.5;
         m.box(Iron,{x,y+.016*side,2.256},{.648,.019,.449});
@@ -382,11 +432,17 @@ void deflectors(Model& m,Series id,int side){
 // are sampled on one rippled surface, with the poles crossing below.
 void parade(Model& m){
     for(int k:{-1,1}){
-        V a{-.507+.024*k,.867*k,1.414},b{-.65+.024*k,-1.017*k,3.622};
+        V a{-.507+.024*k,.986*k,1.337},b{-.65+.024*k,-.972*k,3.762};
         m.tube(Silver,a,b,.018,10);
         m.tube(Stripe,b,b+(b-a)*.027,.037,12);
+        V ball=b+(b-a)*.029;
+        m.tube(Stripe,ball-V{.027,0,0},ball+V{.036,0,0},.051,18);
+        for(double v:{.027,.145,.268}){
+            V p=b+(a-b)*v;
+            m.tube(Stripe,p,p+(a-b)*.009,.029,9);
+        }
         auto flag=[&](double u,double v,double offset){
-            return b+(a-b)*(.027+.181*v)+V{.083*u*std::sin(9*u+2*v)+offset,-k*.536*u,-.306*u-.046*std::sin(pi*u)};
+            return b+(a-b)*(.027+.248*v)+V{.074*u*std::sin(9*u+2*v)+offset,-k*(.29+.166*v)*u,-.751*u-.042*std::sin(pi*u)};
         };
         for(int i=0;i<24;i++)for(int j=0;j<6;j++){
             double u=i/24.,v=j/6.;
@@ -394,18 +450,38 @@ void parade(Model& m){
         }
         auto emblem=[&](int i,double r){
             double t=i*pi/16.;
-            return flag(.5+.211*r*std::cos(t),.5+.271*r*std::sin(t),.006);
+            return flag(.5+.23*r*std::cos(t),.5+.281*r*std::sin(t),.009);
         };
         for(int i=0;i<32;i++){
             m.triangle(Carmine,emblem(i,0),emblem(i,.5),emblem(i+1,.5));
             m.quad(Carmine,emblem(i,.5),emblem(i,1),emblem(i+1,1),emblem(i+1,.5));
         }
     }
+    const V center{-.363,0,1.929},forward{1,0,0};
+    m.tube(Bronze,center-forward*.197,center,.234,48);
     for(int j=0;j<16;j++){
         double a=j*pi/8.;
-        m.beam(Stripe,{-.434,0,2.027},{-.451,.208*std::cos(a),2.027+.208*std::sin(a)},.071,.037);
+        V v{0,std::cos(a),std::sin(a)},n{0,-v.z,v.y};
+        auto tip=[&](int i){
+            double t=pi*i/8.;
+            return center+v*(.231+.044*std::sin(t))+n*(.044*std::cos(t));
+        };
+        V root=center+v*.021,ridge=center+v*.217+forward*.032;
+        m.triangle(Stripe,root,tip(0),ridge);
+        m.triangle(Stripe,root,ridge,tip(8));
+        for(int k=0;k<8;k++){
+            V a0=tip(k),b0=tip(k+1);
+            m.triangle(Stripe,ridge,a0,b0);
+            m.quad(Bronze,a0,b0,b0-forward*.047,a0-forward*.047);
+        }
     }
-    m.tube(Stripe,{-.485,0,2.027},{-.397,0,2.027},.067,16);
+    m.tube(Bronze,center,center+forward*.036,.072,20);
+    for(int j=0;j<5;j++){
+        double t=pi*.5+j*pi*.4;
+        V c=center+V{.032,.036*std::cos(t),.036*std::sin(t)};
+        m.tube(Stripe,c,c+forward*.019,.027,14);
+    }
+    m.tube(Bronze,center+forward*.032,center+forward*.059,.021,12);
 }
 } // namespace
 
@@ -413,7 +489,7 @@ void steamBoiler(Model& m,const Spec& s){
     const double r=steamLayout(s.series).barrel,h=2.425+r*.25;
     smokebox(m,s,h,r);
     stackAndDomes(m,s,h,r);
-    if(!s.yamaguchi() && s.series!=Yamaguchi)for(int side:{-1,1})deflectors(m,s.series==Ginga?C58:s.series==Hitoyoshi?Mogul:s.series,side);
+    if(!s.yamaguchi() && s.series!=Yamaguchi)for(int side:{-1,1})deflectors(m,s.series==Ginga?C58:s.series==Hitoyoshi?Mogul:s.series,side,s.series==C58);
     if(s.series==Series::C58)parade(m);
 }
 namespace {

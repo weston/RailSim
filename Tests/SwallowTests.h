@@ -107,7 +107,57 @@ static void checkDegoichi(){
         }
     }
 }
+static void checkImperial(){
+    const auto s=ridePreset(Series::C58);
+    assert(s.imperial() && !preset(Series::C58).imperial());
+    assert(s.cars==6 && s.speedKmh==85 && std::abs(s.trainLength()-118.275)<1.e-6);
+    assert(estimate(s).capacity==109 && s.installedKW()==1010.);
+    auto engine=buildCar(s,Car::Lead,{.oneWay=true});
+    checkMesh(engine);
+    checkLampPositions(s,engine,Car::Lead,true);
+    assert(engine.meshes.count(Carmine) && engine.meshes.at(Stripe).indices.size()>15000);
+    const size_t count[]{0,28,25,10,46,0};
+    for(int i=1;i<=5;i++){
+        auto role=roleOf(s,i);
+        auto gear=mechanism(s,role,i);
+        const int n=i==1 || i==5?3:2;
+        assert(gear.size()==size_t(2*n) && !drivingCab(s,role,true));
+        for(int j=0;j<2*n;j++){
+            assert(gear[j].kind==Part::Axle && gear[j].radius==.43);
+            if(j%n)assert(std::abs(gear[j-1].x-gear[j].x-(n==3?1.74:2.5))<1.e-6);
+        }
+        assert(std::abs(s.carOffset(i)-s.carOffset(i-1)-s.length(i-1)-.5)<1.e-7);
+        Seating seats;
+        Model trucks;
+        Doors doors;
+        auto m=buildCar(s,role,{.seats=&seats,.trucks=&trucks,.oneWay=true,.doors=&doors,.carIndex=i,
+                                .separatePanels=true,.separateInterior=true});
+        checkMesh(m);checkMesh(trucks);checkMesh(doors[0]);
+        checkLampPositions(s,m,role,true);
+        assert(seats.size()==count[i] && doorGroups(s,role,i)==1);
+        double x=entryCenter(s,role,0,i);
+        Model open;
+        open.mount(doors[0],swallow::swing(s,i,1.));
+        for(double dx:{-.264,0.,.264}){
+            V a{x+dx,1.147,1.67},b{x+dx+.001,1.667,1.67};
+            assert(obstruction(s,m,a,b)==Count && obstruction(s,open,a,b)==Count);
+            assert(obstruction(s,doors[0],a,b)!=Count);
+        }
+        if(i==3){
+            for(double d:{2.677,4.267,6.567,8.33,10.093,12.157,13.661,15.165})
+                for(double k:{-1.,1.})
+                    assert(obstruction(s,m,{-d,k*.768,2.546},{-d+.001,k*1.667,2.546})==Count);
+            // The lid and spout must clear the saloon lights and the two sofas.
+            for(double y:{-.244,0.,.244}){
+                assert(obstruction(s,m,{-8.33,y,1.849},{-8.329,y,2.835})==Count);
+                assert(obstruction(s,m,{-8.33,y,1.86},{-8.329,y,1.831})==CherryWood);
+            }
+        }
+    }
+}
+
 static void checkSwallow(){
+    checkImperial();
     checkVintage();
     checkDegoichi();
     const auto s=ridePreset(Series::C62);

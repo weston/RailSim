@@ -2,6 +2,7 @@ import { stationBell } from './nozomi-phone.js';
 import { bays, shunter } from './roundhouse.js';
 import { porter } from './ohani.js';
 import { rainSound } from './umekoji.js';
+import { pourSound } from './imperial.js';
 import { chinaSound } from './swallow.js';
 import { stampSound } from './hitoyoshi.js';
 import { musicBox } from './piano.js';
@@ -104,33 +105,35 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
           : tour.tip
             ? action('tip', 'Seats', 'coach', 'Seats') +
               (tour.screen ? action('screen', 'Rain', 'rain', 'Rain') : '')
-            : tour.souvenirs
-              ? action('stamp', 'Stamp', 'ticket', 'Stamp')
-              : tour.planetarium
-                ? action('stars', 'Stars', 'star', 'Stars')
-                : tour.grill
-                  ? action('grill', 'Stove', 'dining', 'Stove')
-                  : tour.fans
-                    ? action('fans', 'Fans', 'fan', 'Fans')
-                    : tour.balcony
-                      ? action('balcony', 'Deck', 'doors', 'Deck') +
-                        (tour.service
-                          ? action('lunch', 'Lunch', 'dining', 'Lunch')
-                          : tour.miniature
-                            ? action('miniature', 'Model train', 'rail', 'Model')
-                            : '')
-                      : piano
-                        ? action('piano', 'Piano', 'piano', 'Piano') +
-                          (tour.beds ? action('beds', 'Beds', 'bed', 'Beds') : '')
-                        : tour.ocean
-                          ? action('ocean', 'Premium', 'coach', 'Premium')
-                          : tour.skylight
-                            ? action('sky', 'Sky window', 'sun', 'Sky window')
-                            : curtain
-                              ? action('mark', 'Sign', 'rail', 'Sign')
-                              : tour.cafe
-                                ? action('cafe', 'Café', 'dining', 'Café')
-                                : '';
+            : tour.tea
+              ? action('tea', 'Tea', 'tea', 'Tea')
+              : tour.souvenirs
+                ? action('stamp', 'Stamp', 'ticket', 'Stamp')
+                : tour.planetarium
+                  ? action('stars', 'Stars', 'star', 'Stars')
+                  : tour.grill
+                    ? action('grill', 'Stove', 'dining', 'Stove')
+                    : tour.fans
+                      ? action('fans', 'Fans', 'fan', 'Fans')
+                      : tour.balcony
+                        ? action('balcony', 'Deck', 'doors', 'Deck') +
+                          (tour.service
+                            ? action('lunch', 'Lunch', 'dining', 'Lunch')
+                            : tour.miniature
+                              ? action('miniature', 'Model train', 'rail', 'Model')
+                              : '')
+                        : piano
+                          ? action('piano', 'Piano', 'piano', 'Piano') +
+                            (tour.beds ? action('beds', 'Beds', 'bed', 'Beds') : '')
+                          : tour.ocean
+                            ? action('ocean', 'Premium', 'coach', 'Premium')
+                            : tour.skylight
+                              ? action('sky', 'Sky window', 'sun', 'Sky window')
+                              : curtain
+                                ? action('mark', 'Sign', 'rail', 'Sign')
+                                : tour.cafe
+                                  ? action('cafe', 'Café', 'dining', 'Café')
+                                  : '';
       const jump =
         tour.green >= 0
           ? action('level', 'Green Car', 'double', 'Green Car') +
@@ -293,19 +296,26 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       door += Math.max(-step, Math.min(step, target - door));
       const shift = reduce.matches
         ? 1
-        : aisle?.stop?.lunch
-          ? dt / 1.21
-          : tour?.balcony
-            ? dt / 2.78
-            : tour?.cloth || tour?.lamps
-              ? dt / 0.479
-              : tour?.ocean || tour?.beds || tour?.tip || tour?.grill || tour?.planetarium || tour?.souvenirs
-                ? dt / 1.23
-                : tour?.rooms && tour.cafe
-                  ? dt / 0.78
-                  : !seats
-                    ? 1
-                    : dt / seats.duration;
+        : aisle?.stop?.tea
+          ? dt / 1.976
+          : aisle?.stop?.lunch
+            ? dt / 1.21
+            : tour?.balcony
+              ? dt / 2.78
+              : tour?.cloth || tour?.lamps
+                ? dt / 0.479
+                : tour?.ocean ||
+                    tour?.beds ||
+                    tour?.tip ||
+                    tour?.grill ||
+                    tour?.planetarium ||
+                    tour?.souvenirs
+                  ? dt / 1.23
+                  : tour?.rooms && tour.cafe
+                    ? dt / 0.78
+                    : !seats
+                      ? 1
+                      : dt / seats.duration;
       motion += Math.max(-shift, Math.min(shift, Number(moved) - motion));
       const drop = reduce.matches ? 1 : dt / 0.97;
       roller += Math.max(-drop, Math.min(drop, Number(lowered) - roller));
@@ -502,6 +512,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         tour?.privacy ||
         tour?.balcony ||
         tour?.beds ||
+        tour?.tea ||
         tour?.souvenirs ||
         tour?.planetarium ||
         tour?.grill ||
@@ -614,6 +625,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
           if (tour.skylight) skyButton(null);
           if (piano) pianoButton(null);
           if (tour.beds) bedButton(null);
+          if (tour.tea) teaButton(null, section);
           if (tour.souvenirs) stampButton(null, section);
           if (tour.planetarium) starButton(null, section);
           if (tour.grill) stoveButton(null, section);
@@ -1020,6 +1032,29 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       if (inside) b.setAttribute('aria-pressed', moved);
       else b.removeAttribute('aria-pressed');
     }
+    function teaButton(stop, cutaway = false) {
+      const b = command('tea');
+      b.hidden = !!cutaway;
+      const label = stop?.tea ? ['Pour', 'Pour again', 'Next set'][Number(moved)] : 'Tea';
+      b.innerHTML = icon(stop?.tea && moved === 2 ? 'right' : 'tea') + label;
+      b.setAttribute('aria-label', label);
+    }
+    function pour(cup) {
+      if (!reduce.matches && motion < Number(moved)) return;
+      if (moved === 2) {
+        moved = 0;
+        motion = 0;
+        tour.serviceSet = (tour.serviceSet + 1) % tour.tea.length;
+      } else {
+        if (!moved) tour.firstCup = cup === 1 ? 1 : 0;
+        else if (cup === tour.firstCup) return;
+        moved = Number(moved) + 1;
+        if (!reduce.matches) effect?.(pourSound);
+      }
+      teaButton(aisle.stop);
+      roomCaption(aisle.stop);
+      invalidate();
+    }
     function stampButton(stop, cutaway = false) {
       const b = command('stamp');
       b.hidden = !!cutaway;
@@ -1090,13 +1125,15 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       const caption =
         (stop.lunch && moved
           ? tour.service[tour.dish]
-          : stop.stamp
-            ? tour.souvenirs[tour.design]
-            : stop.planet
-              ? tour.planetarium[Number(moved)]
-              : stop.sky
-                ? tour.seasons[tour.season]
-                : stop.title) +
+          : stop.tea
+            ? tour.tea[tour.serviceSet]
+            : stop.stamp
+              ? tour.souvenirs[tour.design]
+              : stop.planet
+                ? tour.planetarium[Number(moved)]
+                : stop.sky
+                  ? tour.seasons[tour.season]
+                  : stop.title) +
         ' · Car ' +
         (stop.number ?? stop.car + (tour.firstNumber ?? 1));
       frame.querySelector('.rr-caption span').textContent = caption;
@@ -1192,6 +1229,11 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
           screenButton(stop);
         }
         if (tour.tip) tipButton(stop);
+        if (tour.tea) {
+          moved = 0;
+          motion = 0;
+          teaButton(stop);
+        }
         if (tour.souvenirs) {
           moved = false;
           motion = 0;
@@ -1510,6 +1552,12 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
           view.x = stage.carCenter(tour.rooms.find((r) => r.lunch).car);
           preset('tour');
         }
+      } else if (id === 'tea') {
+        if (selection === 'tour' && aisle.stop.tea) pour();
+        else {
+          view.x = stage.carCenter(tour.rooms.find((r) => r.tea).car);
+          preset('tour', true);
+        }
       } else if (id === 'stamp') {
         if (selection === 'tour' && aisle.stop.stamp) {
           if (moved) {
@@ -1684,6 +1732,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
           !aisle.stop?.deck &&
           !aisle.stop?.miniature &&
           !aisle.stop?.lunch &&
+          !aisle.stop?.tea &&
           !aisle.stop?.stamp &&
           !aisle.stop?.planet &&
           !aisle.stop?.grill &&
@@ -1702,6 +1751,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       if (aisle.stop?.miniature && index === 'miniature') return actionFor('miniature');
       if (aisle.stop?.deck) return actionFor('balcony');
       if (aisle.stop?.lunch && index === 'lunch') return actionFor('lunch');
+      if (aisle.stop?.tea) return pour(index);
       if (aisle.stop?.stamp && index === 'stamp') return actionFor('stamp');
       if (aisle.stop?.planet && index === 'stars') return actionFor('stars');
       if (aisle.stop?.grill && index === 'grill') return actionFor('grill');

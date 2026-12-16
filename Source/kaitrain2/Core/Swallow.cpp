@@ -178,7 +178,7 @@ V arch(double d,int j,bool inside=false){
     double q=t*t;
     return {-d,t*(inside?1.304:half),3.802-(inside?.135:0)-.247*q-.245*q*q*q*q};
 }
-void canopy(Model& m,Plan p){
+void canopy(Model& m,Plan p,bool vents=true){
     double end=p.end();
     for(int j=0;j<32;j++){
         m.quad(CabSlate,arch(.024,j),arch(span-.025,j),arch(span-.025,j+1),arch(.024,j+1));
@@ -194,6 +194,7 @@ void canopy(Model& m,Plan p){
         }
         m.tube(CabSlate,{-.03,k*1.364,3.349},{-span+.035,k*1.364,3.349},.035,9);
     }
+    if(!vents)return;
     // The Maite's clerestory has blanked-over sides and a long cap.
     if(p.first()){
         m.box(Iron,{-span*.5,0,3.81},{19.026,1.325,.206});
@@ -292,7 +293,7 @@ void underframe(Model& m,Model& trucks,const Spec& s,Plan p){
     const auto a=axles(s,role,p.car);
     for(int j:{0,2}){
         const double x=(a[j]+a[j+1])*.5;
-        if(p.first())triple(trucks,x);
+        if(s.sixAxleCoach(p.car))triple(trucks,x);
         else{
             truckFrame(trucks,s,role,x,1.25,p.car);
             for(double k:{-1.,1.})for(double dx:{-1.25,1.25}){
@@ -475,6 +476,214 @@ Model coach(const Spec& s,int car,Seating* seats,Model* trucks,Doors* doors,bool
     underframe(m,trucks?*trucks:m,s,plan);
     compartment(m,s,car,seats);
     if(parcels)stores(m,separateInterior);
+    return m;
+}
+}
+
+// The special train displays the No. 1 set in its fixed five-car order.
+// Only the two outer cars retained the long six-wheel TR73 bogies.
+namespace rail::imperial {
+using namespace swallow;
+namespace {
+void saloonWindow(const Side& side,double d,bool tall){
+    auto& m=side.m;
+    const double w=tall?1.377:1.098,h=tall?1.139:1.034,lo=tall?1.937:1.962;
+    const double a=d-w*.5,b=d+w*.5;
+    side.panel(a,b,1.053,lo);
+    side.panel(a,b,lo+h);
+    heritage::inset(m,side.at(d,lo+h*.5),side.r(),side.n(),w,h,.086,Body,Stripe,Glazing,.053);
+    for(int k:{-1,1}){
+        m.box(CherryWood,side.at(d+k*w*.5,lo+h*.5,-.112),{.052,.163,h+.065});
+        m.box(Stripe,side.at(d+k*w*.5,lo+h*.5,-.183),{.021,.036,h+.051});
+        for(int j=0;j<5;j++){
+            auto pleat=[&](double t){
+                return side.at(d+k*(w*.5-.027*j-.058*t*t),lo+t*h,-.204-(j%2)*.026);
+            };
+            for(int l=0;l<4;l++)
+                m.beam(SandWeave,pleat(l*.25),pleat((l+1)*.25),.038,.047);
+        }
+        m.box(Bronze,side.at(d+k*(w*.5-.045),lo+.436,-.251),{.211,.052,.056});
+        double z=k>0?lo+h:lo;
+        m.box(CherryWood,side.at(d,z,-.122),{w+.061,.171,.052});
+        m.box(Stripe,side.at(d,z,-.205),{w+.071,.017,.019});
+    }
+    m.box(PersimmonWood,side.at(d,lo-.044,-.187),{w+.144,.222,.055});
+}
+
+void outside(const Spec& s,const Side& side,Doors* doors){
+    int car=side.p.car;
+    auto& m=side.m;
+    auto at=[&](double d,double z,double offset=0.){return side.at(d,z,offset);};
+    double from=.042;
+    auto pane=[&](double d,double w,bool opaque=false){
+        side.panel(from,d-w*.5);
+        if(car==3)saloonWindow(side,d,w>1.2);
+        else side.light(d,w,opaque);
+        from=d+w*.5;
+    };
+    auto gate=[&](){
+        double d=-entryCenter(s,roleOf(s,car),0,car);
+        side.panel(from,d-doorHalf);
+        side.gate(d,doors);
+        from=d+doorHalf;
+        if(car!=3){
+            Model& leaf=doors && side.k==1?(*doors)[0]:m;
+            leaf.box(Body,at(d,2.484,-.026),{.581,.057,.065});
+            leaf.box(CherryWood,at(d,2.484,-.081),{.577,.054,.062});
+        }else{
+            m.box(Stripe,at(d,1.111,.018),{.913,.071,.038});
+            m.box(Bronze,at(d,3.148,.01),{.871,.031,.024});
+        }
+    };
+    const double goods=car==1?10.36:5.09;
+    auto baggage=[&](){
+        side.panel(from,goods-.84);
+        for(int k:{-1,1}){
+            double c=goods+.42*k;
+            side.panel(c-.42,c-.294);
+            side.light(c,.588);
+            side.panel(c+.294,c+.42);
+            m.box(Body,at(c,1.557,.016),{.834,.053,.944});
+            m.box(Body,at(c,3.034,.016),{.834,.053,.261});
+            m.box(Iron,at(c+.413*k,2.115,.023),{.036,.051,2.103});
+            m.box(Body,at(c+.417*k,2.115,.052),{.053,.035,2.138});
+            m.tube(Alloy,at(c-.365*k,1.815,.071),at(c-.365*k,2.157,.071),.016,8);
+        }
+        m.box(Iron,at(goods,3.224,.042),{1.913,.125,.094});
+        m.box(CabSlate,at(goods,1.096,.056),{1.762,.117,.081});
+        from=goods+.84;
+    };
+    if(car!=5)gate();
+    if(car==1){
+        pane(1.916,.68);
+        for(double d:{3.458,5.252}){pane(d-.419,.672);pane(d+.419,.672);}
+        pane(7.297,.663,true);
+        pane(8.662,.611,true);
+        baggage();
+        pane(12.49,.638);
+        pane(13.457,.616);
+        for(double d:{15.343,17.548}){pane(d-.458,.739);pane(d+.458,.739);}
+    }else if(car==2 || car==4){
+        if(car==2)pane(2.072,.693,true);
+        int count=car==2?13:8;
+        for(int i=0;i<count;i++)pane((car==2?3.362:1.936)+i*.932,.725);
+        if(car==2){
+            pane(16.374,.685);
+            pane(17.294,.685,true);
+            pane(18.214,.685,true);
+        }else{
+            pane(9.918,.606,true);
+            for(int j=0;j<5;j++){
+                double d=11.632+1.679*j;
+                for(double dx:{-.386,.386})pane(d+dx,.632);
+            }
+        }
+    }else if(car==3){
+        for(double d:{2.677,4.267})pane(d,1.098);
+        for(double d:{6.567,8.33,10.093})pane(d,1.377);
+        for(double d:{12.157,13.661,15.165,16.669,18.173})pane(d,1.098);
+        // Empty gold mounting collar on the inspection excursion.
+        V hub=at(8.33,1.573,.013);
+        for(int j=0;j<24;j++){
+            auto p=[&](double a){return hub+side.r()*(.187*std::cos(a))+up*(.187*std::sin(a));};
+            m.tube(Stripe,p(j*pi/12.),p((j+1)*pi/12.),.012,6);
+            if(j%4==0)m.tube(Bronze,p(j*pi/12.),p(j*pi/12.)+side.n()*.027,.022,8);
+        }
+    }else{
+        for(double d:{1.612,2.459,3.306})pane(d,.641);
+        baggage();
+        pane(6.943,.714);
+        pane(8.584,.724,true);
+        for(double d:{10.583,12.713,14.843}){
+            pane(d-.437,.684,true);
+            m.box(Seal,at(d+.423,2.467,.017),{.742,.044,.86});
+            for(int i=0;i<15;i++)
+                m.box(Body,at(d+.423,2.065+.057*i,.049),{.727,.078,.035});
+        }
+        pane(17.471,.653);
+        gate();
+    }
+    side.panel(from,span-.043);
+    const double a=car==5?.078:car==3?1.371:1.109,b=car==5?18.37:19.422;
+    if(car==3){
+        for(double z:{1.274,3.238})m.box(Stripe,at((a+b)*.5,z,.009),{b-a,.019,.039});
+        for(double d:{1.438,19.252})m.box(Bronze,at(d,1.966,.013),{.023,.028,.169});
+    }else{
+        auto pressing=[&](double start,double end){
+            for(double h:{1.993,2.957,1.112}){
+                m.box(Body,at((start+end)*.5,h,.009),{end-start,.033,.058});
+                // Rivets on the cap strips. One stamped shallow diamond
+                // reads as a highlight and a shadow from the platform.
+                for(double d=start+.062;d<end-.041;d+=.124){
+                    V c=at(d,h,.027),v=side.r()*.014,z=up*.012;
+                    m.quad(Body,c-v,c+z,c+v,c+side.n()*.012);
+                    m.quad(Body,c-v,c-z,c+v,c+side.n()*.012);
+                }
+            }
+        };
+        if(car==1 || car==5){pressing(a,goods-.871);pressing(goods+.871,b);}
+        else pressing(a,b);
+        numberPlate(m,at(9.141,1.332,.017),side.n(),side.r(),car==1?"461":car==2?"330":car==4?"340":"460",.104,Stripe,Body,false);
+    }
+    for(double end:{.05,19.45}){
+        m.box(Body,at(end,2.19,-.089),{.102,.162,2.277});
+        m.tube(Body,at(end,1.052,-.045),at(end,hip,-.045),.047,11);
+    }
+}
+
+void guardEnd(Model& m){
+    V dir{-1,0,0};
+    for(int k:{-1,1}){
+        V c{-19.546,k*1.113,1.682};
+        m.tube(Body,c,c+dir*.077,.128,16);
+        m.tube(Seal,c+dir*.077,c+dir*.113,.103,16);
+        m.tube(RedLight,c+dir*.115,c+dir*.133,.084,16);
+        m.lamps.push_back({c+dir*.133,.084,dir});
+        double y=-.932+k*.164;
+        m.tube(Body,{-19.678,y,1.33},{-19.678,y,3.588},.019,9);
+        for(double z:{1.838,2.698,3.317})m.tube(Iron,{-19.521,y,z},{-19.676,y,z},.024,8);
+    }
+    for(int i=0;i<9;i++){
+        double z=1.384+.266*i;
+        m.tube(Body,{-19.678,-1.096,z},{-19.678,-.768,z},.018,9);
+    }
+}
+}
+
+Model coach(const Spec& s,int car,Seating* seats,Model* trucks,Doors* doors,bool separateInterior){
+    Model m;
+    Plan p{car};
+    for(int k:{-1,1}){
+        outside(s,Side{m,p,k},doors);
+        gangway(m,p,k);
+    }
+    if(car==5)guardEnd(m);
+    canopy(m,p,car==1);
+    if(car==2 || car==3){
+        V c{car==3?-16.82:-1.96,0,3.797};
+        m.tube(CabSlate,c,c+up*.192,.157,18);
+        m.tube(Alloy,c+up*.162,c+up*.226,.178,16);
+        m.tube(CabSlate,c+up*.226,c+up*.249,.109,16);
+    }
+    if(car==5)for(double d:{10.934,14.155}){
+        V c{-d,0,3.792};
+        m.box(CabSlate,c+up*.076,{1.384,1.079,.171});
+        for(int k:{-1,1}){
+            V a=c+V{.281*k,0,.133};
+            m.tube(Seal,a,a+up*.066,.261,14);
+            m.tube(Iron,a+up*.065,a+up*.086,.221,14);
+            for(int j=0;j<7;j++)
+                m.box(CabSlate,a+V{.052*(j-3),0,.092},{.017,.421,.042});
+        }
+    }
+    underframe(m,trucks?*trucks:m,s,p);
+    if(car!=1)for(int k:{-1,1}){
+        V c{-11.011,k*.816,.651};
+        m.box(car==5?CabMist:Iron,c,{1.437,.613,.643});
+        for(int j=0;j<8;j++)
+            m.box(CabSlate,c+V{0,.317*k,.274-j*.072},{1.264,.053,.022});
+    }
+    imperial::interior(m,car,seats,separateInterior);
     return m;
 }
 }

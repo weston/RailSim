@@ -333,6 +333,25 @@ export async function showroomTest(browser, url, engine) {
                 lift: lid.position.y,
               };
             }
+            if (o.name === 'Tea service' && o.visible) {
+              const r = renderer.domElement.getBoundingClientRect();
+              const cups = ['Tea left', 'Tea right'].map((name) => {
+                const c = o.getObjectByName(name);
+                const pt = c.position.clone().setZ(0.061).applyMatrix4(o.matrixWorld).project(camera);
+                return {
+                  filled: c.visible,
+                  z: c.position.z,
+                  x: r.left + (1 + pt.x) * r.width * 0.5,
+                  y: r.top + (1 - pt.y) * r.height * 0.5,
+                };
+              });
+              window.frameCheck.tea = {
+                cups,
+                sets: o.children
+                  .filter((el) => el.name.startsWith('Glazed tea set') && el.visible)
+                  .map((el) => el.name),
+              };
+            }
             if (o.name === 'Hitoyoshi stamp desk' && o.visible) {
               const seal = o.getObjectByName('Hitoyoshi seal');
               const stamp = o.getObjectByName('Wooden stamp');
@@ -1588,6 +1607,58 @@ export async function showroomTest(browser, url, engine) {
     await action('balcony');
     await p.waitForFunction(() => window.frameCheck.balcony?.slide === -0.849);
     assert.equal(await slider.getAttribute('aria-valuetext'), 'Open deck · Car 13');
+    await action('close');
+    await closed();
+    await p.setViewportSize({ width: 390, height: 844 });
+    await tap('look:C58');
+    await ready();
+    await fits(320, 568);
+    await action('pistons');
+    assert.equal(await p.locator('[data-model=tea]').isVisible(), false);
+    await action('tour');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Blue booths · Car 1');
+    await action('tea');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Cherry blossom · Car 3');
+    await p.waitForFunction(() => window.frameCheck.tea?.cups.length === 2);
+    await fits(390, 844);
+    const pot = async (set, fills) => {
+      await p.waitForFunction(
+        ({ set, fills }) => {
+          const t = window.frameCheck.tea;
+          return (
+            t &&
+            t.sets.length === 1 &&
+            t.sets[0] === 'Glazed tea set ' + set &&
+            t.cups.map((c) => Number(c.filled)).join('') === fills &&
+            t.cups.every((c) => (c.filled ? c.z > 0.07 : c.z < 0.03))
+          );
+        },
+        { set, fills },
+      );
+      return (await sample()).tea.cups;
+    };
+    const [, rightCup] = await pot(0, '00');
+    await p.touchscreen.tap(rightCup.x, rightCup.y);
+    await pot(0, '01');
+    await fits(568, 320);
+    const [leftCup] = await pot(0, '01');
+    await p.touchscreen.tap(leftCup.x, leftCup.y);
+    await pot(0, '11');
+    assert.equal(await p.locator('[data-model=tea]').getAttribute('aria-label'), 'Next set');
+    await action('tea');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Red maple · Car 3');
+    await pot(1, '00');
+    await action('light');
+    await action('tea');
+    await pot(1, '10');
+    await action('tea');
+    await pot(1, '11');
+    await action('tea');
+    await pot(2, '00');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Snow plum · Car 3');
+    await slider.fill('1000');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Guard’s desk · Car 5');
+    await p.waitForFunction(() => !window.frameCheck.tea);
     await action('close');
     await closed();
     await p.setViewportSize({ width: 390, height: 844 });

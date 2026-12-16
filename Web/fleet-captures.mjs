@@ -64,7 +64,7 @@ const shots = [
   ['C57', -18, 46, 'steam'],
   ['Yama', 45, 25, 'pair'],
   ['Paleo', -30, 65, 'steam'],
-  ['C58', 9, 55, '-steam'],
+  ['C58', 30, 31, 'heavy'],
   ['Ginga', 48, 33, 'steam', 1],
   ['8620', -30, 65, 'steam'],
   ['Hito', 38, 24, 'steam', 1],

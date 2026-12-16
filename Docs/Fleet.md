@@ -26,6 +26,7 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 * On the [E233 Shonan](#two-floors-on-the-starter-train), **Inside** takes you into the selected car. **Green Car** jumps to the double-decker. Switch between **Downstairs** and **Upstairs** to see the same row on the other level.
 * On [D51 498](#open-the-blue-coach-windows) try **Inside → Open windows**. Slide to the last bay to look across the little table.
 * Choose [D51 1](#load-the-baggage-car) and try **Luggage**. Tap the three suitcases on the platform.
+* On [C58 1](#tea-for-two), choose **Tea**. Tap a cup to pour. When both cups are full, try the next set.
 * On [8630 Kyoto](#a-shower-on-the-open-train), choose **Rain** to draw the curtains or **Seats** to fold the benches at the back.
 * On [9600 Kyoto 9633](#park-in-the-roundhouse), choose **Turntable** and tap a numbered bay. Choose **Park** to back the engine inside.
 * On [C62 2 Tsubame](#lunch-on-the-tsubame), choose **Lunch**. Tap the silver cover to see what the chef has made. Try **Deck** in the observation car.
@@ -130,6 +131,22 @@ Try **Seats**. Both flower-patterned benches fold away with a tap to make space 
 | ![Two benches facing each other](Captures/Fleet/8630-seats.jpg) | ![Folded benches with a clear central floor](Captures/Fleet/8630-platform.jpg) |
 
 The [Kyoto Railway Museum coaches](../Art/SOURCES.md#8630-and-the-kyoto-steam-train) are an OHaTe 321 with 108 places and an OHaTeFu 310 with 100. Look for the waves and birds inlaid in the wood. The 52.929 m train can travel the whole map at a game limit of 95 km/h. The real museum train runs slowly over a short exhibition line.
+
+### Tea for two
+
+Find **C58 1 Prairie** in the steam row. Look for the two flags and the gold birds on its sides. Choose **3D → Tea**. Tap either cup to start. When the pot comes back down, fill the other cup and choose **Next set**. Look for cherry blossoms on blue, red maple leaves and white plum blossoms on green.
+
+| C58 1 | Pouring green tea |
+|---|---|
+| ![Crossed flags, gold plum blossom and phoenix on the steam engine](Captures/Fleet/C58-engine.jpg) | ![Three-quarter view of the blue pot pouring into the first cup](Captures/Fleet/C58-tea.jpg) |
+
+The twelve stops under **Inside** include the writing desk and a pair of blue sofas in the centre car. Slide to the last coach and look at the two engines that supply power to the train. Can you find both of the coaches with six axles?
+
+| No. 1 saloon | The generator van |
+|---|---|
+| ![Two sofas, ceiling lights and an oval table with a tea tray](Captures/Fleet/C58-saloon.jpg) | ![Twin engines with fuel pipes, gauges and exhaust stacks](Captures/Fleet/C58-power.jpg) |
+
+This [imagined excursion](../Art/SOURCES.md#c58-1-and-the-no-1-train) pairs the preserved Kyoto engine with cars 461, 330, 1, 340 and 460. The full train measures 118.275 m and carries 109 passengers at up to 85 km/h.
 
 ### Lunch on the Tsubame
 

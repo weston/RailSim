@@ -418,7 +418,7 @@ struct Assembly {
     auto& runningGear(const Spec& s,int car){
         // The TR8012 and the 103 motor cars have their own axle radii
         // and rolling phases, different from their trailer bogies.
-        bool different=s.helper(car) || (s.ginga() && car==1) || (s.shitsugen() && car==2) || (s.kintaro() && car==1) || (s.railCargo() && !s.parcelMotor(car)) || (s.eastI() && car==2) || (s.yate70() && s.localMotor(car));
+        bool different=s.helper(car) || ((s.ginga() || s.imperial()) && car==1) || (s.shitsugen() && car==2) || (s.kintaro() && car==1) || (s.railCargo() && !s.parcelMotor(car)) || (s.eastI() && car==2) || (s.yate70() && s.localMotor(car));
         return gear[different?3:int(roleOf(s,car))];
     }
     std::array<Seating,3> seats;
@@ -795,6 +795,11 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             }
             if(shop && i && s.hitoyoshi())item.set("hitoyoshi",i);
             if(shop && i && s.ginga())item.set("ginga",i);
+            if(s.imperial() && i){
+                item.set("doorPart",doorPart);
+                item.set("swing",true);
+                if(shop)item.set("imperial",i);
+            }
             if(s.vintageCoaches() && i){
                 item.set("swing",true);
                 if(s.degoichi())item.set("insignia",mesh(vintage::numbers(i),true));
@@ -1478,7 +1483,7 @@ void movingFrames(Assembly& train,const Spec& s,int i,const Motion& run,bool one
         for(int j=0;j<2;j++)train.frame(foldingPose(s,i,j,doors));
     }else if(s.umekoji() && i){
         for(int j=0;j<doorGroups(s,role,i);j++)train.frame(kyoto::swing(s,i,j,doors));
-    }else if(s.vintageCoaches() && i){
+    }else if((s.vintageCoaches() || s.imperial()) && i){
         for(int j=0;j<doorGroups(s,role,i);j++)train.frame(swallow::swing(s,i,doors,j));
     }else if(s.swallow() && i){
         if(doorGroups(s,role,i))train.frame(swallow::swing(s,i,doors));

@@ -27,6 +27,7 @@ const paths = {
   double: 'M2 17V7a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v10H2ZM6 8h3m6 0h3M6 13h3m6 0h3M6 20h1m10 0h1',
   climb: 'M3 21h6v-5h6v-5h6V6M4 11l8-8M5 3h7v7',
   descend: 'M3 21h6v-5h6v-5h6V6M12 3l-8 8M4 4v7h7',
+  tea: 'M3 9h14v4a7 7 0 0 1-7 7 7 7 0 0 1-7-7V9m14 0h2a3 3 0 1 1 0 6h-2M2 22h17M7 6C9 4 5 4 7 2m5 4c2-2-2-2 0-4',
   dining: 'M3 3v5a3 3 0 0 0 6 0V3M6 3v18M20 21V3c-4 2-5 7-5 11h5',
   drink: 'M5 6h14l-2 16H7L5 6zm-1 0h16M13 6V3l5-2M8 13a3 3 0 1 0 6 0 3 3 0 1 0-6 0z',
   bags: 'M9 6V2h6v4M6 6h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2M8 20v2m8-2v2M9 10v6m6-6v6',

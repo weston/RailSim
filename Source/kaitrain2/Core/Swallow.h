@@ -35,6 +35,11 @@ void salon(Model&,Seating*);
 void observation(Model&,bool separate);
 }
 
+namespace rail::imperial {
+Model coach(const Spec&,int car,Seating*,Model*,Doors*,bool separateInterior);
+void interior(Model&,int car,Seating*,bool separateInterior);
+}
+
 namespace rail::vintage {
 inline constexpr double pitch=1.47;
 inline bool guard(const Spec& s,int car){return car==s.cars-1 || (s.degoichi() && car==4);}

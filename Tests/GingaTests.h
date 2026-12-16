@@ -8,7 +8,7 @@ static void checkGinga(){
     assert(std::abs(s.trainLength()-98.275)<1.e-6 && estimate(s).capacity==176);
     assert(std::abs(s.tareTonnes()-246.8)<1.e-6 && s.installedKW()==1781.);
     auto original=ridePreset(Series::C58);
-    assert(!original.ginga() && original.cars==3);
+    assert(!original.ginga() && original.imperial() && original.cars==6);
     auto on=buildCar(s,Car::Lead,{.oneWay=true});
     checkLampPositions(s,on,Car::Lead,true);
     size_t count[]={0,32,62,64,18};
