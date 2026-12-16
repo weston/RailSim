@@ -360,7 +360,12 @@ void fence(Model& m,const Corridor& path,double s,int side){
     auto p=[&](double y,double z){return f.point({0,side*(y+pad),z});};
     if(int(s)%40==0){
         m.tube(Rime,p(3.46,-.86),p(3.46,1.28),.046,7);
-        for(int j=0;j<3;j++)m.tube(Rust,p(3.46,.41+.36*j),p(3.46,.59+.36*j),.049,7);
+        // On the short marsh approach leave a white collar under the
+        // reflector. Both the red paint and cap have a 49 mm radius.
+        for(int j=0;j<3;j++){
+            const double top=j==2 && !path.course.empty()?1.24:.59+.36*j;
+            m.tube(Rust,p(3.46,.41+.36*j),p(3.46,top),.049,7);
+        }
         m.tube(Beacon,p(3.46,1.265),p(3.46,1.304),.049,7);
     }
     const double x=path.chainage(s+2);

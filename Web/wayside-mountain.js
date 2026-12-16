@@ -48,7 +48,9 @@ export function ropeway(p, s) {
       for (let k = base; k + 6 < h; k += 6) f.beam(x, y, k, x, -y, k + 6, 0.46, iron);
     }
     f.box(x, 0, h + 0.88, 3.34, 17.46, 1.51, red);
-    f.box(x, 0, h - 6.27, 18, 17, 2.25, stone);
+    // Project the stone sill past the timber walls on all four sides.
+    // Their end faces otherwise coincide across the valley.
+    f.box(x, 0, h - 6.27, 18.72, 17.7, 2.25, stone);
     f.box(x, 0, h - 4.19, 15, 2.1, 2.51, wood);
     f.box(x, 0, h + 2.73, 20, 18.62, 0.93, iron);
     for (const side of [-1, 1]) {

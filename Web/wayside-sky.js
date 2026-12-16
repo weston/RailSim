@@ -110,8 +110,16 @@ function airliner(g, accent = blue, parked = false) {
   g.oval(13.32, 0, 0.17, 5.6, 1.98, 1.99, white);
   g.oval(16.55, 0, 0.74, 1.49, 1.64, 0.81, ink);
   g.oval(-1, 0, -1.05, 16.32, 2.33, 1.88, 0x9eabb8);
-  g.beam(-14, 0, 0, -18, 0, 7.79, 0.46, accent, 3.58);
-  g.beam(-13, 0, 1, -17, 0, 7, 0.48, 0x57bce1, 0.69);
+  // Give the blue leading edge its own strip of the fin. A stripe
+  // painted over the side flickered from across the apron.
+  const span = Math.hypot(4, 7.79);
+  function fin(from, to, colour) {
+    const mid = (from + to) / (2 * span);
+    const x = -14 + 7.79 * mid, z = 4 * mid;
+    g.beam(x, 0, z, x - 4, 0, z + 7.79, 0.46, colour, to - from);
+  }
+  fin(-1.79, 1.1, accent);
+  fin(1.1, 1.79, 0x57bce1);
   g.box(13.6, 0, -2.46, 0.27, 0.3, 3.02, steel);
   g.oval(13.6, 0, -4.12, 0.68, 0.48, 0.68, ink);
   for (const sign of [-1, 1]) {

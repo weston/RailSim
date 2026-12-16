@@ -170,8 +170,9 @@ export function Hakodate(f) {
 
 export function Sapporo(f) {
   const stone = 0xd7cdb8;
-  f.box(-8, 0, 11, 90, 16, 22.2, stone);
-  for (const z of [3.61, 10.46, 17.45]) f.windows(-8, 0, z, 90.24, 16.1, 4.52, glass);
+  // The end of the concourse comes into view from half a
+  // kilometre away. Fit the bands of glass between the stone floors.
+  f.offset(-8, 0, -0.1).floors(90, 16, 3, 7.3, stone, glass, 2.78);
   for (let i = -12; i <= 12; i++) f.box(-8 + i * 3.53, -8.2, 11, 0.74, 0.72, 22.35, pale);
   f.box(-8, 0, 22.2, 91.43, 17.2, 1, stone);
   f.box(-8, -8.75, 13.77, 11, 1.34, 17, 0x364d76);
