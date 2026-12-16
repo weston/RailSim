@@ -377,6 +377,21 @@ export async function showroomTest(browser, url, engine) {
               for (let i = 0; i < o.count; i++)
                 if (o.instanceMatrix.array[i * 16 + 10] < -0.62) window.frameCheck.lidsOpen++;
             }
+            if (o.name === 'Kyoto rain curtains' && o.visible) {
+              window.frameCheck.curtains = { width: o.instanceMatrix.array[0], panels: o.count };
+            }
+            if (o.name.startsWith('Deck bench ')) {
+              const side = Math.sign(o.position.y);
+              const p = new Vector3(-16.811, side * -0.246, 0.012)
+                .applyMatrix4(o.matrixWorld)
+                .project(camera);
+              const r = renderer.domElement.getBoundingClientRect();
+              (window.frameCheck.deckSeats ??= []).push({
+                lift: -side * o.matrix.elements[6],
+                x: r.left + 0.5 * (1 + p.x) * r.width,
+                y: r.top + 0.5 * (1 - p.y) * r.height,
+              });
+            }
             if (o.name.startsWith('Folding bench ')) {
               const p = new Vector3(0, -0.284, 0.014).applyMatrix4(o.matrixWorld).project(camera);
               const r = renderer.domElement.getBoundingClientRect();
@@ -1135,6 +1150,48 @@ export async function showroomTest(browser, url, engine) {
     await action('rear');
     await action('tour');
     assert.match(await p.locator('.rr-caption span').textContent(), /Premium.*8/);
+    await action('close');
+    await closed();
+    await p.setViewportSize({ width: 390, height: 844 });
+    await tap('look:8620');
+    await ready();
+    await fits(320, 568);
+    await action('pistons');
+    assert.equal(await p.locator('[data-model=screen]').isVisible(), false);
+    assert.equal(await p.locator('[data-model=tip]').isVisible(), false);
+    await action('tour');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Wooden seats · Car 1');
+    await p.waitForFunction(() => window.frameCheck.windowView === 'pagoda.webp');
+    await fits(320, 568);
+    await action('screen');
+    await p.waitForFunction(
+      () => window.frameCheck.windowView === 'pagoda-rain.webp' && window.frameCheck.curtains?.width > 0.84,
+    );
+    assert.equal((await sample()).curtains.panels, 18);
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Rain curtains · Car 1');
+    await fits(390, 844);
+    await p.touchscreen.tap(195, 422);
+    await p.waitForFunction(
+      () => window.frameCheck.windowView === 'pagoda.webp' && !window.frameCheck.curtains,
+    );
+    await action('tip');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Folding seats · Car 2');
+    await p.waitForFunction(() => window.frameCheck.deckSeats?.length === 2 && window.frameCheck.x < -50);
+    for (const i of [0, 1]) {
+      await fits(568, 320);
+      const target = (await sample()).deckSeats[i];
+      await p.touchscreen.tap(target.x, target.y);
+      await p.waitForFunction(() => window.frameCheck.deckSeats?.every((item) => item.lift > 0.99));
+      await action('tip');
+      await p.waitForFunction(() =>
+        window.frameCheck.deckSeats?.every((item) => Math.abs(item.lift) < 0.001),
+      );
+    }
+    await action('room');
+    await action('light');
+    await p.waitForFunction(() => window.frameCheck.windowView === 'pagoda-moon.webp');
+    await slider.fill('1000');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Rear deck · Car 2');
     await action('close');
     await closed();
     await p.setViewportSize({ width: 390, height: 844 });

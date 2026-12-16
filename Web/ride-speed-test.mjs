@@ -62,6 +62,7 @@ export async function rideSpeeds(page, engine) {
                   'Ginga',
                   'Hito',
                   'C62',
+                  '8620',
                   'C11',
                   'Yama',
                   '201',
@@ -527,6 +528,7 @@ export async function rideSpeeds(page, engine) {
           !kintaro &&
           !momotaro &&
           m.code !== 'DD51' &&
+          m.code !== '8620' &&
           m.code !== 'C62' &&
           m.code !== 'Hito' &&
           m.code !== 'Ginga' &&
@@ -603,6 +605,7 @@ export async function rideSpeeds(page, engine) {
         !gse &&
         !articulated &&
         m.code !== 'Gunma' &&
+        m.code !== '8620' &&
         m.code !== 'C62' &&
         m.code !== 'Hito' &&
         m.code !== 'Ginga' &&
@@ -1134,6 +1137,29 @@ export async function rideSpeeds(page, engine) {
             )
         )
           throw Error('Incorrect double-header, gates, or return-trip coach order');
+      }
+      if (m.code === '8620') {
+        if (
+          m.speed !== 95 ||
+          m.rideCapacity !== 208 ||
+          cars[0].span !== 16.679 ||
+          Math.abs(cars[2].offset + cars[2].span - 52.929) > 0.00001 ||
+          cars
+            .slice(1)
+            .some(
+              (c, i) =>
+                c.seats.length !== 4 * (i ? 100 : 108) ||
+                c.parts.length !== 13 ||
+                !c.swing ||
+                c.singleDoors.length !== 9 ||
+                c.museum ||
+                c.tipSeats ||
+                c.singleDoors.some(
+                  (d, j) => Math.abs(d + (i && j === 8 ? 15.814 : 1.23 + 1.88 * j)) > 0.00001,
+                ),
+            )
+        )
+          throw Error('Kyoto Steam Train seating or hinged gates');
       }
       if (m.code === 'C62') {
         const coaches = cars.slice(1);
@@ -2505,6 +2531,11 @@ export async function rideSpeeds(page, engine) {
         if (fans.filter(Boolean).length !== 1 || fans[4]?.centers.length !== 6 || !fans[4].rotor.length)
           throw Error('103 ceiling fans missing');
       }
+      if (
+        expected.code === '8620' &&
+        (display.cars[1].museum !== 1 || display.cars[2].tipSeats?.length !== 2)
+      )
+        throw Error('Kyoto folding benches');
       if (expected.code === 'C62' && (!display.cars[13]?.salon || !display.cars[13].balcony))
         throw Error('Tsubame deck');
       if (expected.code === 'Hito' && display.cars.some((c, i) => (c.hitoyoshi || 0) !== i))
@@ -2561,20 +2592,22 @@ export async function rideSpeeds(page, engine) {
       const handles = split(m) ? 2 : Number(handle);
       if (
         cars.at(-1).parts.length !==
-        (m.code === 'C62'
-          ? 7
-          : m.code === 'Gunma'
-            ? 8
-            : hauled
-              ? stars ||
-                m.code === 'Hito' ||
-                m.code === 'Ginga' ||
-                m.code === 'C11' ||
-                m.code === 'C57' ||
-                m.code === 'Yama'
-                ? 5
-                : 4
-              : (articulated ? 4 : 5) + (lse ? 2 : rearPanels) + handles + Number(mini))
+        (m.code === '8620'
+          ? 13
+          : m.code === 'C62'
+            ? 7
+            : m.code === 'Gunma'
+              ? 8
+              : hauled
+                ? stars ||
+                  m.code === 'Hito' ||
+                  m.code === 'Ginga' ||
+                  m.code === 'C11' ||
+                  m.code === 'C57' ||
+                  m.code === 'Yama'
+                  ? 5
+                  : 4
+                : (articulated ? 4 : 5) + (lse ? 2 : rearPanels) + handles + Number(mini))
       )
         throw Error('Unexpected equipment on the final wagon of ' + m.code);
       if (

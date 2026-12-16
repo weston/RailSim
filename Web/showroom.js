@@ -1,3 +1,4 @@
+import { rainSound } from './umekoji.js';
 import { chinaSound } from './swallow.js';
 import { stampSound } from './hitoyoshi.js';
 import { musicBox } from './piano.js';
@@ -96,7 +97,8 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         : tour.lamps
           ? action('lamps', 'Lamps', 'sun', 'Lamps')
           : tour.tip
-            ? action('tip', 'Seats', 'coach', 'Seats')
+            ? action('tip', 'Seats', 'coach', 'Seats') +
+              (tour.screen ? action('screen', 'Rain', 'rain', 'Rain') : '')
             : tour.souvenirs
               ? action('stamp', 'Stamp', 'ticket', 'Stamp')
               : tour.planetarium
@@ -517,6 +519,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
           if (tour.planetarium) starButton(null, section);
           if (tour.grill) stoveButton(null, section);
           if (tour.tip) tipButton(null);
+          if (tour.screen) screenButton(null, section);
           if (tour.windowSeats) singleButton(null);
           if (tour.lamps) lampsButton(touring);
           if (tour.fans) fanButton(null);
@@ -877,6 +880,14 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       b.innerHTML = icon(stop?.grill && moved === 1 ? 'return' : 'dining') + label;
       b.setAttribute('aria-label', label);
     }
+    function screenButton(stop, section = false) {
+      const b = command('screen');
+      const label = stop?.screen && moved ? 'Sun' : 'Rain';
+      b.innerHTML = icon(stop?.screen && moved ? 'sun' : 'rain') + label;
+      b.setAttribute('aria-label', label);
+      b.hidden = !!(section || stop?.tip);
+      command('tip').hidden = !!section;
+    }
     function tipButton(stop) {
       const b = command('tip');
       const label = stop?.tip ? (moved ? 'Seats out' : 'Fold away') : 'Seats';
@@ -958,6 +969,11 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         }
         if (piano) pianoButton(stop);
         if (tour.fans) fanButton(stop);
+        if (tour.screen) {
+          moved = false;
+          motion = 0;
+          screenButton(stop);
+        }
         if (tour.tip) tipButton(stop);
         if (tour.souvenirs) {
           moved = false;
@@ -1217,6 +1233,19 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
           view.x = stage.carCenter(tour.rooms.find((r) => r.tip).car);
           preset('tour', true);
         }
+      } else if (id === 'screen') {
+        if (selection !== 'tour' || !aisle.stop?.screen) {
+          const i = tour.rooms.findIndex((r) => r.screen);
+          view.x = stage.carCenter(tour.rooms[i].car);
+          preset('tour');
+          cursor.valueAsNumber = Math.round((1000 * i) / (tour.rooms.length - 1));
+          updateTour();
+        }
+        moved = !moved;
+        if (moved && !reduce.matches) effect?.(rainSound);
+        screenButton(aisle.stop);
+        roomCaption(moved ? { ...aisle.stop, title: 'Rain curtains' } : aisle.stop);
+        invalidate();
       } else if (id === 'lunch') {
         if (selection === 'tour' && aisle.stop.lunch) {
           if (moved) {
@@ -1383,6 +1412,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
           !aisle.stop?.planet &&
           !aisle.stop?.grill &&
           !aisle.stop?.beds &&
+          !aisle.stop?.screen &&
           !aisle.stop?.tip &&
           !aisle.stop?.fan &&
           !aisle.stop?.keys)
@@ -1400,6 +1430,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       if (aisle.stop?.planet && index === 'stars') return actionFor('stars');
       if (aisle.stop?.grill && index === 'grill') return actionFor('grill');
       if (aisle.stop?.beds && index === 'beds') return actionFor('beds');
+      if (aisle.stop?.screen && index === 'screen') return actionFor('screen');
       if (aisle.stop?.tip && index === 'tip') return actionFor('tip');
       if (aisle.stop?.fan && index === 'fans') return actionFor('fans');
       if (aisle.stop?.keys) return piano.tap(index);

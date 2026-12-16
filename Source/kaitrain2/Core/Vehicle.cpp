@@ -15,6 +15,7 @@
 #include "Ginga.h"
 #include "Hito.h"
 #include "Swallow.h"
+#include "Umekoji.h"
 #include "Saloon.h"
 #include "Express.h"
 #include "NumberPlate.h"
@@ -1563,6 +1564,7 @@ Model buildCar(Spec spec,Car role,CarBuild options){
         else m.mount(door,{doorPosition(helper,0)});
         return m;
     }
+    if(spec.umekoji())return kyoto::coach(spec,role==Car::Tail?2:1,seats,trucks,doors,separateInterior);
     if(spec.swallow()){
         const int car=role==Car::Tail?13:carIndex;
         auto coach=swallow::coach(spec,car,seats,trucks,doors,separateInterior);

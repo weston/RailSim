@@ -17,7 +17,7 @@ struct SteamLayout {
         auto end()const{return begin()+axles;}
     };
     Tender tenderX(const Spec& s)const{
-        if(s.series==Series::Hitoyoshi){
+        if(s.series==Series::Hitoyoshi || s.umekoji()){
             double first=-s.nose()-3.81,last=-s.length()+1.07;
             return {{first,(first+last)*.5,last,0.},3};
         }

@@ -10,6 +10,7 @@
 #include "Gunma.h"
 #include "Yamaguchi.h"
 #include "Swallow.h"
+#include "Umekoji.h"
 #include "Kushiro.h"
 #include "Hayabusa.h"
 #include "Supreme.h"
@@ -753,6 +754,20 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             item.set("offset",s.carOffset(i));
             if(i && !s.helper(i) && doorGroups(s,role,i)==1 && entryCenter(s,role,0,i)<-10)item.set("aftOnly",true);
             if(shop && s.yamaguchi() && i==s.cars-1)item.set("balcony",mesh(yama::deckDoor(),true));
+            if(s.umekoji() && i){
+                item.set("swing",true);
+                if(shop){
+                    item.set("museum",i);
+                    if(i==2){
+                        auto chairs=val::array();
+                        for(int k:{-1,1})chairs.set(k>0?1:0,object({
+                            {"side",val(k)},{"axis",val(kyoto::pivot(k))},{"level",val(kyoto::bench)},
+                            {"seat",mesh(kyoto::tipSeat(k),true)}
+                        }));
+                        item.set("tipSeats",chairs);
+                    }
+                }
+            }
             if(s.swallow() && i){
                 item.set("insignia",mesh(swallow::numbers(i),true));
                 if(i!=9)item.set("swing",true);
@@ -1399,6 +1414,8 @@ void movingFrames(Assembly& train,const Spec& s,int i,const Motion& run,bool one
     const double doors=s.vse() && role!=Car::Coach && !shop?0.:run.door;
     if(s.lse()){
         for(int j=0;j<2;j++)train.frame(foldingPose(s,i,j,doors));
+    }else if(s.umekoji() && i){
+        for(int j=0;j<doorGroups(s,role,i);j++)train.frame(kyoto::swing(s,i,j,doors));
     }else if(s.swallow() && i){
         if(doorGroups(s,role,i))train.frame(swallow::swing(s,i,doors));
     }else for(int j=0;j<doorGroups(s,role,i);j++)train.frame({doorPosition(s,doors,j,role,i)});

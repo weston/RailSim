@@ -43,6 +43,12 @@ Mapzen. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Adminis
 
 kaitrain2 quantizes the heights, groups sea samples and estimates structure types for gameplay. Mapzen and the source agencies have no role in those estimates.
 
+## 8630 and the Kyoto Steam Train
+
+[National Museum of Nature and Science entry for 8630](https://sts.kahaku.go.jp/sts/detail.php?c=&city=&id=&no=100910131329&org=&p=251&pref=&word=&y1=&y2=), [photographs of the three-axle tender](https://ameblo.jp/miyashima/entry-12768463632.html) and [JR West's account of the new cars](https://www.westjr.co.jp/press/article/2015/09/page_7643.html) informed the dimensions. The [coach data sheet](https://www.westjr.co.jp/press/article/items/150916_00_sl_shiyou.jpg) specifies 18 m length, 2.8 m width, 4.6 m height, 30 tonnes per car and 208 seats including a four-place wheelchair area.
+
+The plum ornament, open bays, timber benches, guard's position and arched roofs follow [photographs from the 2015 presentation](https://travel.watch.impress.co.jp/docs/news/727224.html). The brown exterior with the thin light stripe follows [JR West's 2024 refinishing notice](https://www.westjr.co.jp/press/article/items/240118_00_press_SL.pdf). The inlay, flower reliefs and rain screens are original designs. Bench spacing, passenger gates, suspension, controls and performance are approximations. The game uses its own scenery and allows longer, faster trips than the museum's short excursion.
+
 ## C62 2 and the Tsubame
 
 The [National Museum of Nature and Science](https://sts.kahaku.go.jp/sts/detail.php?c=&city=&id=&no=100910201309&org=&p=297&pref=&word=&y1=&y2=), [Showa Museum](https://www.showakan.go.jp/kikakuten/special-exhibition-20240309/) and [photographs of C62 2](https://www.over-rabbit.com/railway/railway-ted/110/) inform the engine, tender, wing ornament and name board. The formation follows [Hobidas on the Tsubame and Hato](https://rail.hobidas.com/feature/411939/) and [a coach-by-coach reconstruction](https://www.ne.jp/asahi/naga-ten/marron/newpage57.html). It represents steam haulage west of Nagoya in the mid-1950s.

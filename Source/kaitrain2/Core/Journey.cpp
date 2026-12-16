@@ -119,7 +119,7 @@ void Motion::advance(const Spec& s,const Controls& input,double dt,int direction
     // give heavy freight a longer power band to fit the run-up.
     const bool heavy=s.hauledGoods() || s.railCargo() || s.swallow();
     // On the Hudson, one engine pulls thirteen unpowered coaches.
-    const double startKN=s.swallow()?162.:s.aichi()?164.8:s.kintaro()?411.9:s.momotaro()?294.:s.railCargo()?289.:s.type().forceKN*s.cars;
+    const double startKN=s.umekoji()?94.:s.swallow()?162.:s.aichi()?164.8:s.kintaro()?411.9:s.momotaro()?294.:s.railCargo()?289.:s.type().forceKN*s.cars;
     // The DD51 oil train weighs over ten times the locomotive.
     // C62 2 hauls the full express solo, even on mountain trips.
     // Give them a little more run-up assistance on the compressed

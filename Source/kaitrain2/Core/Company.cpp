@@ -49,6 +49,7 @@ Estimate estimate(const Spec& s){
     else if(s.freight())capacity=(s.cars-1)*(s.bodySeries()==Series::EH500?38:30)+(s.series==Series::M250?16:0);
     // Only reserved seats count. Keep the dining room and the
     // observation lounge available to passengers with tickets.
+    else if(s.umekoji())capacity=108+100;
     else if(s.swallow())capacity=48+5*80+5*44+14;
     else if(s.hitoyoshi())capacity=40+48+44;
     else if(s.ginga())capacity=32+62+64+18;

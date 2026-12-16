@@ -23,6 +23,7 @@ import { laviewTour, privacyGlass } from './laview.js';
 import { naritaTour, suitcaseService } from './narita.js';
 import { balconyView, mizukazeTour } from './mizukaze.js';
 import { stepOutside, workbench, yamaguchiTour } from './yamaguchi.js';
+import { kyotoTour, deckSeats, rainCurtains } from './umekoji.js';
 import { swallowTour, diningService } from './swallow.js';
 import { hitoyoshiTour, stampDesk } from './hitoyoshi.js';
 import { gingaTour, starlight } from './ginga.js';
@@ -138,6 +139,7 @@ function interiorTour(cars, body, code, head) {
   if ((code === 'G1000' || code === 'G1140') && cars.length === 6) return ginzaTour(cars, code === 'G1140');
   if (code === 'E926' && cars.length === 6) return inspectionDesk(cars);
   if (cars[3]?.vending) return skylinerTour(cars);
+  if (cars[2]?.museum) return kyotoTour(cars);
   if (cars.at(-1)?.hitoyoshi) return hitoyoshiTour(cars);
   if (cars.at(-1)?.ginga) return gingaTour(cars);
   if (cars.at(-1)?.marsh) return winterTour(cars);
@@ -596,6 +598,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
     const { cars, length, nose, rearNose, body, spacing, inset, cab, rearCab } = data;
     const head = (i) => cars[i].offset ?? i * (body + 0.55);
     const tour = interiorTour(cars, body, entry.code, head);
+    const shutters = tour?.screen && rainCurtains(scene, cars, trash);
     const meal = tour?.service && diningService(cars, scene, trash);
     const stationery = tour?.souvenirs && stampDesk(cars, scene, trash);
     const planet = tour?.planetarium && starlight(scene, trash, cars);
@@ -673,7 +676,12 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
       if (s.name === 'Panel') return panel.material;
       let m;
       if (
-        ((tour?.miniature || tour?.service || tour?.grill || tour?.planetarium || tour?.souvenirs) &&
+        ((tour?.miniature ||
+          tour?.service ||
+          tour?.screen ||
+          tour?.grill ||
+          tour?.planetarium ||
+          tour?.souvenirs) &&
           ['CherryWood', 'CamphorWood', 'PersimmonWood', 'Timber'].includes(s.name)) ||
         (['E261', 'E001', '87', 'Stars', 'G1140'].includes(series) &&
           ['CherryWood', 'CamphorWood'].includes(s.name))
@@ -798,6 +806,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
       if (rotate) turn.push(rotate);
       if (car.windows) shell.add(batches.piece(car.windows, i, shell));
       if (car.insignia) shell.add(batches.piece(car.insignia, i, shell));
+      if (car.tipSeats) benches = deckSeats(car, shell, (parts) => shape(merge(parts)));
       if (car.tipUp) benches = tipUpSeats(car, shell, (parts) => shape(merge(parts)));
       if (car.fan) fans = ceilingFans(car.fan, shell, (parts) => shape(merge(parts)));
       if (car.beds) beds = sleeperBeds(car, shell, (parts) => shape(merge(parts)));
@@ -999,8 +1008,9 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
       const seatsMoved = lastMotion !== motion;
       diesel?.(pistons, crank);
       fans?.spin(fanAngle);
+      shutters?.draw(room?.screen, motion, dark);
       if (benches && seatsMoved) {
-        benches.fold(motion);
+        benches.fold(shutters && !room?.tip ? 0 : motion);
         renderer.shadowMap.needsUpdate = true;
       }
       if (beds?.fold(room?.beds ? motion : 0)) renderer.shadowMap.needsUpdate = true;
@@ -1333,6 +1343,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
         room || (inside && dessert) || ((bins || activity) && touring) || (lookout && (inside || touring)),
         dark,
         camera.position,
+        room?.screen && motion > 0.196,
       );
       if (lookout || tour?.ocean) rails.visible = bed.visible = floor.visible;
       eyeRail.set(camera.position.x, -camera.position.z, camera.position.y);
@@ -1512,6 +1523,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
           if (stationery) return stationery.hit(ray.ray) ? 'stamp' : undefined;
           if (planet) return planet.hit(ray.ray) ? 'stars' : undefined;
           if (stove) return stove.hit(ray.ray) ? 'grill' : undefined;
+          if (shutters?.hit(ray.ray)) return 'screen';
           if (benches) return benches.hit(ray) ? 'tip' : undefined;
           if (fans) return fans.hit(ray.ray) ? 'fans' : undefined;
           if (meal && meal.hit(ray.ray)) return 'lunch';

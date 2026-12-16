@@ -25,6 +25,7 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 * **Door** opens the entrance. Tap again to close it. Most commuter and subway cars have four pairs of sliding doors on the platform side. The Ginza Line has three pairs. Each Shonan Green Car entrance has one sliding door. On the Chuo Rapid a pair of doors opens at the same spot.
 * On the [E233 Shonan](#two-floors-on-the-starter-train), **Inside** takes you into the selected car. **Green Car** jumps to the double-decker. Switch between **Downstairs** and **Upstairs** to see the same row on the other level.
 * On [D51 498](#open-the-blue-coach-windows) try **Inside → Open windows**. Slide to the last bay to look across the little table.
+* On [8630 Kyoto](#a-shower-on-the-open-train), choose **Rain** to draw the curtains or **Seats** to fold the benches at the back.
 * On [C62 2 Tsubame](#lunch-on-the-tsubame), choose **Lunch**. Tap the silver cover to see what the chef has made. Try **Deck** in the observation car.
 * On [58654 SL Hitoyoshi](#stamp-a-postcard), choose **Stamp**. Press the wooden handle to print a red or blue seal on a souvenir.
 * In [C58 239 SL Ginga](#switch-on-the-planetarium) choose **Stars**. Tap the black globe to project a constellation onto the ceiling.
@@ -85,6 +86,22 @@ Open **Train shop → D51 → 3D → Pistons**. Drag the slider to **0°** and t
 **Play** turns the wheels slowly. Pinch out to see the piston rings or pinch in until you can follow the rod all the way to the second driving axle. Turn the engine around to see why the two sides move a quarter turn apart. Tap **Wheels** to put the covers back on.
 
 The [cylinder dimensions](../Art/SOURCES.md#steam-motion) differ across the fleet. On a D51, C62 or C57 the piston travels 660 mm. The other four engines have a 610 mm stroke. The simulated mechanism uses a fixed setting for steam admission. The cutaway shows the moving steel parts and omits steam flow.
+
+### A shower on the open train
+
+Choose **8620 8630 Kyoto → 3D → Rain**. Clear curtains slide over the open bays as a shower reaches the pagoda. Tap the curtain or choose **Sun** to let the fresh air in.
+
+| 8630 in Kyoto | A shower on the Nara Line |
+|---|---|
+| ![Black 2-6-0 and two open brown coaches passing the shrine gates](../Art/Fleet/8620.jpg) | ![Clear curtains shelter a wooden bench from the rain](Captures/Fleet/8630-rain.jpg) |
+
+Try **Seats**. Both flower-patterned benches fold away with a tap to make space for wheelchairs. **Next room** takes you to the guard's controls and then to the rear railing. Choose **Door** from outside to see all nine gates on each car swing open.
+
+| Rear platform with seats out | The same platform folded away |
+|---|---|
+| ![Two benches facing each other](Captures/Fleet/8630-seats.jpg) | ![Folded benches with a clear central floor](Captures/Fleet/8630-platform.jpg) |
+
+The [Kyoto Railway Museum coaches](../Art/SOURCES.md#8630-and-the-kyoto-steam-train) are an OHaTe 321 with 108 places and an OHaTeFu 310 with 100. Look for the waves and birds inlaid in the wood. The 52.929 m train can travel the whole map at a game limit of 95 km/h. The real museum train runs slowly over a short exhibition line.
 
 ### Lunch on the Tsubame
 
@@ -886,7 +903,7 @@ The historical trains draw on the [Shinkansen design timeline](https://www.jttri
 | 22 | [C11 171 Winter](../Art/Fleet/C11.jpg) | 2-6-4 tank engine · [Winter Marsh train with five coaches](#a-snack-on-the-winter-train) |
 | 23 | [C57](../Art/Fleet/C57.jpg) | 4-6-2 · [SL Yamaguchi and five 35 Series coaches](#run-the-little-steam-engine) |
 | 24 | [C58](../Art/Fleet/C58.jpg) | 2-6-2 |
-| 25 | [8620 Class](../Art/Fleet/8620.jpg) | 2-6-0 |
+| 25 | [8620 Class · 8630 Kyoto](../Art/Fleet/8620.jpg) | 2-6-0 · [Open coaches, rain curtains and folding seats](#a-shower-on-the-open-train) |
 | 26 | [9600 Class](../Art/Fleet/9600.jpg) | 2-8-0 |
 | 55 | [D51 498 SL Gunma](../Art/Fleet/Gunma.jpg) | 2-8-2 · [Six blue coaches](#open-the-blue-coach-windows) |
 | 61 | [D51 200 Yamaguchi](../Art/Fleet/Yama.jpg) | 2-8-2 + 4-6-2 · [Double-header with C57 1](#drive-two-steam-engines-together) |

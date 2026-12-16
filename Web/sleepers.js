@@ -4,6 +4,7 @@ import { file } from './files.js';
 // The full panorama stays in world space when you turn your head.
 // Preview the pass while walking around a train with an observation end.
 const views = {
+  pagoda: ['pagoda', 'pagoda-moon', 'pagoda-rain'],
   biwa: ['biwa', 'biwa-moon'],
   kuma: ['kuma', 'kuma-moon'],
   kitakami: ['kitakami', 'kitakami-moon'],
@@ -42,10 +43,10 @@ export function cabinWindows(scene, floor, trash, invalidate, { forward, islands
       disposed = true;
     },
   });
-  return (room, night, eye) => {
+  return (room, night, eye, rain = false) => {
     const along = forward || (islands && (room?.car == null || room.car === 0 || room.car === 5));
     const location = pass || (ocean ? 'sagami' : along ? 'hills' : islands ? 'islands' : 'sunrise');
-    const name = views[location][night ? 1 : 0];
+    const name = views[location][night ? 1 : rain ? 2 : 0];
     if ((room || pass) && !maps.has(name)) {
       const map = loader.load(file('Art/Spots/' + name + '.webp'), () => {
         if (!disposed) invalidate();

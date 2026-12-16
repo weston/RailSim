@@ -6,6 +6,9 @@ import { withGame } from './route-browser.mjs';
 
 const dir = 'BuildLocal/windows';
 const shots = [
+  { file: 'pagoda', id: 30, progress: 0.818, sky: 0, side: true },
+  { file: 'pagoda-moon', id: 30, progress: 0.818, sky: 2, side: true },
+  { file: 'pagoda-rain', id: 30, progress: 0.818, sky: 3, side: true },
   { file: 'biwa', id: 27, progress: 0.602, sky: 0, side: true },
   { file: 'biwa-moon', id: 27, progress: 0.602, sky: 2, side: true },
   { file: 'kuma', id: 38, progress: 0.264, sky: 0, side: true },
