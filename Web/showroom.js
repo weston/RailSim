@@ -74,7 +74,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
     let notice = 0,
       selectedSign = 0;
     const fukushima = ['200', '400L'].includes(model.code);
-    const doubleMax = model.code === 'E4';
+    const doubleMax = model.code === 'E4' || model.code === 'Max16';
     const joining = fukushima || doubleMax || ['E5', 'H5', 'E6'].includes(model.code);
     let join;
     const hands = [];

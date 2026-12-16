@@ -17,7 +17,7 @@ enum class Series { E5, E6, E7, N700S, Doctor, Zero, Jet500, MaxE4, E235, E233, 
     JNR103, JNR201, JR205, Ginza, Osaka,
     Rapit, GSE, VSE, Hinotori, Shimakaze, Spacia, Laview, Skyliner, Saphir,
     SevenStars, ShikiShima, Mizukaze, EF210, EH500, DD51, M250, Bullet300, MaxE1, E956, Nozomi500, H5,
-    Kamome, Chuo, Gunma, Loop323, LSE, E926, GinzaRetro, Annaka, Yamaguchi, Ginga, Hitoyoshi, RailStar, Tsubasa400, Paleo, Count };
+    Kamome, Chuo, Gunma, Loop323, LSE, E926, GinzaRetro, Annaka, Yamaguchi, Ginga, Hitoyoshi, RailStar, Tsubasa400, Paleo, MaxTwin, Count };
 enum class Finish { Jade, Blue, Ruby, Gold, Pearl, Violet, Graphite, Lime, Orange, Wine, Navy, Count };
 inline constexpr std::array<const char*,11> names{"Jade","Blue","Ruby","Gold","Pearl","Violet","Graphite","Lime","Orange","Wine","Navy"};
 inline constexpr std::array<unsigned,11> colors{0x079d99,0x126bcc,0xd81d40,0xffcf19,0xe5edf0,0x6944ad,0x293746,0x89c943,0xf05a21,0xa21e3a,0x163f80};
@@ -29,7 +29,8 @@ inline constexpr std::array<const char*,int(Group::Count)> groups{
 inline constexpr Group group(Series id){
     if(id<=Series::MaxE4 || (id>=Series::Bullet100 && id<=Series::E2) ||
        id==Series::Bullet300 || id==Series::MaxE1 || id==Series::E956 || id==Series::Nozomi500 ||
-       id==Series::Tsubasa400 || id==Series::RailStar || id==Series::H5 || id==Series::Kamome || id==Series::E926)return Group::Bullet;
+       id==Series::Tsubasa400 || id==Series::RailStar || id==Series::H5 || id==Series::Kamome || id==Series::E926 ||
+       id==Series::MaxTwin)return Group::Bullet;
     if(id==Series::Paleo || id==Series::Gunma || id==Series::Yamaguchi || id==Series::Ginga || id==Series::Hitoyoshi || (id>=Series::D51 && id<=Series::Consolidation))return Group::Steam;
     if(id==Series::E259 || id==Series::LSE || (id>=Series::Rapit && id<=Series::Saphir))return Group::Express;
     if(id==Series::Sunrise || (id>=Series::SevenStars && id<=Series::Mizukaze))return Group::Luxury;
@@ -112,12 +113,16 @@ inline constexpr std::array<Profile,int(Series::Count)> fleet{{
     {"Hito","58654   SL Hitoyoshi",Finish::Graphite,0x242328,0xeac27c,0xa23132,866,3,85,18,1.39,48,34,312},
     {"RailStar","700   Hikari Rail Star",Finish::Pearl,0xc7c9cc,0xf5ad28,0x3a435f,940,4,285,25,1.69,349./8,33,825},
     {"400L","400 Series   Tsubasa",Finish::Graphite,0xb5c0cb,0x15ba87,0xb05273,600,3,240,22.8,1.4736,45,36,720},
-    {"Paleo","C58 363   Paleo Express",Finish::Graphite,0x742331,0xf6d59d,0xb83166,923,3,85,18.275,1.472,49,36,396}
+    {"Paleo","C58 363   Paleo Express",Finish::Graphite,0x742331,0xf6d59d,0xb83166,923,3,85,18.275,1.472,49,36,396},
+    {"Max16","E4   Max Toki + Tanigawa",Finish::Navy,0xeeeeda,0xffc534,0x625388,1150,3,240,25,1.65,54,47,1160}
 }};
 static_assert(fleet.size()==int(Series::Count));
 inline constexpr int fleetSize=int(fleet.size());
 inline constexpr bool known(Series series){return int(series)>=0 && series<Series::Count;}
 inline constexpr const Profile& profile(Series series){return fleet[known(series)?int(series):0];}
+// Each E4 drawbar face sits 20 cm behind the closed nose tip. Keep
+// this distance common to track placement and the opening animation.
+inline constexpr double maxRecess=.2;
 struct Spec {
     int version=2;
     Finish paint=Finish::Jade;
@@ -126,6 +131,7 @@ struct Spec {
     const Profile& type()const{return profile(series);}
     // Variants share a shell while retaining their own fittings, colours and save ID.
     Series bodySeries()const{
+        if(series==Series::MaxTwin)return Series::MaxE4;
         if(series==Series::RailStar)return Series::Bullet700;
         if(series==Series::Nozomi500)return Series::Jet500;
         if(series==Series::H5)return Series::E5;
@@ -175,7 +181,7 @@ struct Spec {
     // change the empty weight and load without adding traction motors.
     double tareTonnes()const{
         // Running mass of the engine and its coaches, before boarding.
-        if(maxSet())return e1()?692.5:428.;
+        if(maxSet())return maxPair()?856.:e1()?692.5:428.;
         if(k47())return 60.5+4*58.+3*56.5+57.5+62.5;
         if(j21())return 637.;
         if(railStar())return 349.;
@@ -197,7 +203,7 @@ struct Spec {
         return railCargo()?4*38.5+12*21.:type().tonnes*cars+8.;
     }
     double installedKW()const{
-        if(maxSet())return e1()?9840.:6720.;
+        if(maxSet())return maxPair()?13440.:e1()?9840.:6720.;
         if(j21())return 40*300.;
         if(c37())return 48*275.;
         // KiHa 142 carries two engines. KiHa 143 adds a third at the tail.
@@ -230,9 +236,11 @@ struct Spec {
         return olderDesk() && (index==0?series!=Series::JR205:series!=Series::DD51);
     }
     bool locomotive()const{return steam() || freight() || series==Series::SevenStars;}
-    bool maxSeries()const{return series==Series::MaxE4 || series==Series::MaxE1;}
+    bool maxSeries()const{return series==Series::MaxE4 || series==Series::MaxE1 || series==Series::MaxTwin;}
+    bool maxPair()const{return series==Series::MaxTwin && cars==16 && noseCm==1150;}
+    int maxIndex(int i)const{return maxPair()?i%8:i;}
     bool e1()const{return series==Series::MaxE1;}
-    bool maxSet()const{return (e1() && cars==12 && noseCm==940) ||
+    bool maxSet()const{return maxPair() || (e1() && cars==12 && noseCm==940) ||
                                (series==Series::MaxE4 && cars==8 && noseCm==1150);}
     bool splitLevel()const{return maxSeries() || series==Series::Sunrise || series==Series::Bullet100;}
     bool fiveAcross()const{return bodySeries()==Series::N700S || series==Series::Bullet300 || bodySeries()==Series::Bullet700;}
@@ -452,7 +460,7 @@ struct Spec {
         if(gse())return 4.057;
         if(maxSet())return 4.485;
         if(series==Series::MaxE1)return 4.46;
-        if(series==Series::MaxE4)return 4.37;
+        if(bodySeries()==Series::MaxE4)return 4.37;
         return 3.81+cabRise();
     }
     double halfWidth()const{return c37() || j21() || k47() || maxSet()?1.69:aichi()?1.459:kintaro()?1.404:momotaro()?1.4435:railCargo()?1.4:kihaPair()?1.45:ginzaSet()?1.275:t101() || yate25() || osaka400()?1.4:yate70()?1.4025:nanatsu()?1.468:mizukaze()?1.45:laview()?1.4:skyliner()?1.38:narita()?1.473:seto()?1.4675:type().halfWidth;}
@@ -500,7 +508,7 @@ struct Spec {
         if(osakaLoop() && (car==0 || car==cars-1))return 19.57;
         if(l3())return !car || car==6?22.8:19.95;
         if(k47())return !car || car==9?24.875:24.45;
-        if(maxSet() && !e1())return !car || car==7?25.425:24.45;
+        if(maxSet() && !e1())return !maxIndex(car) || maxIndex(car)==7?25.425:24.45;
         if(j21() || maxSet())return car==0 || car==cars-1?25.775:24.45;
         if(comfortSeries() || kamome())return car==0 || car==cars-1?27.075:24.45;
         if(hayabusa())return car==0 || car==cars-1?26.225:24.45;
@@ -509,6 +517,10 @@ struct Spec {
     }
     double carOffset(int car)const{
         if(!car)return 0.;
+        if(maxPair() && car>=8){
+            const double coupled=carOffset(7)+length(7)-2.*maxRecess;
+            return coupled+carOffset(car-8);
+        }
         if(umekoji())return 17.179+18.*(car-1);
         if(vintageCoaches() || imperial())return length()+.5+20.*(car-1);
         if(swallow())return 21.725+20.*(car-1);
@@ -557,7 +569,7 @@ struct Spec {
     // The airport express has more overhang under its visor than at
     // the gangway. Work in the finished car's direction at both ends.
     double truckInset(int car,bool back)const{
-        if(maxSet())return car==(back?cars-1:0)?bogieInset():3.475;
+        if(maxSet())return maxIndex(car)==(back?maxIndex(cars-1):0)?bogieInset():3.475;
         if(umekoji() && car)return 2.4+(back && car==2?.25:0.);
         if((vintageCoaches() || imperial()) && car)return (sixAxleCoach(car)?3.25:2.75)+(back && car==cars-1?.25:0.);
         if(swallow() && car)return car==13?3.25+(back?.25:0.):2.75;
@@ -647,6 +659,7 @@ inline Spec ridePreset(Series id){
         case Series::Saphir:train.noseCm=278;train.cars=8;break;
         case Series::Spacia:train.noseCm=308;train.cars=6;break;
         case Series::Tsubasa400:train.noseCm=589;train.cars=7;break;
+        case Series::MaxTwin:train.cars=16;break;
         case Series::E3: case Series::E6: case Series::E8: case Series::Doctor:
         case Series::Gunma:train.cars=7;break;
         case Series::C11:case Series::C57:train.cars=6;break;

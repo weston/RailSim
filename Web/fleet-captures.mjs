@@ -27,6 +27,7 @@ const angles = {
   stack: [7.15, 9.31, 2.65, 5.711, 2.211, 52],
   heavy: [5.481, 8.9, 2.091, 4.61, 1.995, 53],
   start: [6.982, 5.299, 1.751, 3.416, 1.913, 56],
+  joined: [-194.3, 18.6, 2.627, 201.2, 1.879, 61],
 };
 
 // One frame per model. Route, percent along the line, camera and sky.
@@ -41,6 +42,7 @@ const shots = [
   ['0', 1, 42, '-round'],
   ['500', 34, 56, 'low'],
   ['E4', 2, 48, 'pair', 1],
+  ['Max16', 1, 44, '-joined', 1],
   ['E235', -2, 37, 'face'],
   ['E233', 1, 45, '-city'],
   ['Chuo',4,22,'-city'],

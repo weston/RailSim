@@ -18,6 +18,8 @@ struct JoiningEnd {
 bool canJoin(Series);
 std::array<JoiningEnd,2> joiningPair(Series);
 JoiningCar buildJoiningCar(JoiningEnd);
+// Reuse the same pocket and open covers on the working 16-car E4.
+Model pairedMaxCar(Car,CarBuild);
 inline constexpr double joiningSeconds=8.6;
 double joiningGap(double seconds);
 struct JoiningPose {

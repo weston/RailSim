@@ -1588,7 +1588,8 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
       const aftDoor =
         (!!cars[i].singleDoors || !!cars[i].deckRows) && (cars[i].aftOnly || center === doors[1]);
       if (cars[i].coach35 || cars[i].swing) return { center, reverse: center + head(i) < -10 };
-      const reverse = (i === cars.length - 1 && series !== 'Stars') !== aftDoor;
+      const tail = (i === cars.length - 1 && series !== 'Stars') || (series === 'Max16' && i === 7);
+      const reverse = tail !== aftDoor;
       return { center, reverse };
     }
     return {

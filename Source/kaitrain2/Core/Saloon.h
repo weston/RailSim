@@ -454,7 +454,7 @@ inline int bulletSeats(const Spec& s){
     // East i is a work train. The game lets guests ride in the green
     // desk chairs and the crew lounge on all six cars.
     if(s.eastI())return 6+8+12+4+12+4;
-    if(s.maxSet())return maxi::capacity(s.e1());
+    if(s.maxSet())return maxi::capacity(s.e1())*(s.maxPair()?2:1);
     if(rowByCar(s)){
         int total=0;
         for(int i=0;i<s.cars;i++)

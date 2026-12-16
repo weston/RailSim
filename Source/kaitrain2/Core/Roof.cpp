@@ -31,7 +31,7 @@ bool collectorOn(const Spec& s,int i){
     // enough for the entire rig. Other trains use the intermediate roofs.
     if(s.cars==2)return i==0;
     // Type 22 at the Tokyo end carried its own PS200 diamond.
-    if(s.maxSet())return s.e1()?i==5 || i==9:i==3 || i==5;
+    if(s.maxSet())return s.e1()?i==5 || i==9:s.maxIndex(i)==3 || s.maxIndex(i)==5;
     if(s.k47())return i%2==1 && i!=5;
     if(firstHikari(s) || s.skyliner())return i%2==1;
     if(s.shiki())return i==1 || i==2 || i==7 || i==8;

@@ -604,7 +604,7 @@ static void checkInstruments(){
             assert((center*(1./dial)-nominal).norm()<.0001);
         }
     }
-    assert(modern==21);
+    assert(modern==22);
     Model card;
     card.decal(Crown,{0,0,1},{0,0,0},{0,1,0},{0,1,1},0,0,1,1);
     auto& pts=card.meshes.at(Crown).vertices;
@@ -1163,6 +1163,7 @@ int main(){
     checkKushiro();
     checkGinga();
     checkMax();
+    checkMaxPair();
     checkHito();
     checkSwallow();
     checkUmekoji();

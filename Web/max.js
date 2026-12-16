@@ -4,7 +4,7 @@ export function maxTour(cars, code) {
   const { rooms, stop } = roomList(cars);
   let green;
   for (const [car, c] of cars.entries()) {
-    const tail = car === cars.length - 1;
+    const tail = car === cars.length - 1 || (c.maxUnit === 1 && car === 7);
     const dir = tail ? -1 : 1;
     const [lower, upper, flat] = c.maxFloors;
     if (green == null && !upper.style) green = car;
@@ -61,7 +61,7 @@ export function maxTour(cars, code) {
       });
     if (c.kioskAt) stop(car, 'Snack bar', c.kioskAt, 2.807, 1.126, Math.PI / 2, -0.149, { kiosk: true });
   }
-  return roomTour(code + ' Max', rooms, {
+  return roomTour(code === 'Max16' ? 'E4 Max Toki + Tanigawa' : code + ' Max', rooms, {
     bothDecks: true,
     topCar: green,
     stopAt: 'level',

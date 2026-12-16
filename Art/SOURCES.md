@@ -419,6 +419,8 @@ The game assigns 1,235 places on M1 and 817 on P20. There are no extra tickets f
 
 The two colours convey the transition between liveries. [P20](https://4gousya.net/tec/3204.php?f=P20) received its pink band in October 2015 and [P12](https://4gousya.net/tec/3204.php?f=P12) in April 2016. Pairing these particular sets is illustrative.
 
+In the playable E4 Max Toki + Tanigawa the cars are numbered 1–16. The original 817 places in each unit are retained. Both contact faces are 200 mm behind the closed nose tips on the game's model. This gives a simulated length of 402.4 m. The drawbars meet on bends, with the inner headlamps dark and both cabs unoccupied.
+
 ## E2 and E4
 
 The 10-car E2 uses the J70 number, pink band, upper lamp recess and divided windscreen from [this view of J70](https://commons.wikimedia.org/wiki/File:Series-E2-1000-J70.jpg). [JR East](https://www.jreast.co.jp/train/shinkan/e2.html) describes the 10-car sets and their 275 km/h service speed. The [J70 formation history](https://2nd-train.net/formations/data/id/7467/) includes its use on Yamabiko.

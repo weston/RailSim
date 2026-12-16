@@ -143,9 +143,9 @@ inline double localEntry(const Spec& s,Car role,int i,int car=1){
 // Door centres in the finished car, after turning the last cab around.
 inline double entryCenter(const Spec& s,Car role,int i,int car=1){
     if(s.maxSet()){
-        const maxi::Plan p{s.e1(),role==Car::Lead?0:role==Car::Tail?s.cars-1:car};
+        const maxi::Plan p{s.e1(),s.maxIndex(role==Car::Lead?0:role==Car::Tail?s.cars-1:car)};
         const double d=i?p.b()-1.15:p.a()+1.15;
-        return role==Car::Tail?d-s.length():-d;
+        return p.end() && p.car?d-s.length():-d;
     }
     if(s.imperial() && car)return car==5?-18.831:car==3?-.91:-.669;
     if(s.vintageCoaches())return role==Car::Lead?s.door():i || s.parcels(car)?-18.831:-.669;
@@ -490,7 +490,8 @@ inline V doorPosition(const Spec& s,double fraction,int group=0,Car role=Car::Le
     // Unseat a flush single door before sliding it outside the fluted
     // body. The control trailer opens toward its saloon too.
     double lift=std::min(1.,t/.156),v=std::max(0.,(t-.156)/.844);
-    double direction=(role==Car::Tail)!=(group==1)?1.:-1.;
+    const bool reversed=role==Car::Tail || (s.maxPair() && car==7);
+    double direction=reversed!=(group==1)?1.:-1.;
     if(s.nanatsu())return {(aftOnly(s,car)?.916:-.916)*v*v*(3.-2.*v),.119*lift*lift*(3.-2.*lift),0};
     if(s.eastI()){
         const double slide=role==Car::Lead?-.854:role==Car::Tail?-.948:car==2?1.326:.948;

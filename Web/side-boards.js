@@ -27,6 +27,7 @@ const services = {
   800: ['つばめ', 'TSUBAME', '#b93f54'],
   923: ['検測', 'INSPECTION', '#ffdc32'],
   E4: ['Ｍａｘ', 'MAX', '#db467f'],
+  Max16: ['Ｍａｘ', 'MAX', '#bb7927'],
   E1: ['Ｍａｘ', 'MAX', '#008e82'],
   E8: ['つばさ', 'TSUBASA', '#975fee'],
   E3: ['つばさ', 'TSUBASA', '#9742c6'],
@@ -432,6 +433,24 @@ function atlas(code, destination, cars, origin, rowLabels) {
       'E154-1',
     ],
     E4: ['E453-122', 'E455-122', 'E456-122', 'E458-22', 'E459-222', 'E455-22', 'E446-22', 'E444-22'],
+    Max16: [
+      'E453-112',
+      'E455-112',
+      'E456-112',
+      'E458-12',
+      'E459-212',
+      'E455-12',
+      'E446-12',
+      'E444-12',
+      'E453-122',
+      'E455-122',
+      'E456-122',
+      'E458-22',
+      'E459-222',
+      'E455-22',
+      'E446-22',
+      'E444-22',
+    ],
     E2: j70,
     H5: [
       'H523-1',
@@ -611,7 +630,7 @@ export function carriageSigns(parent, coaches, code, destination, disposables, o
     ranges = [];
   for (const [i, coach] of coaches.entries()) {
     const start = points.length;
-    const rear = i === coaches.length - 1;
+    const rear = i === coaches.length - 1 || (i === 7 && code === 'Max16' && coaches.length === 16);
     const sign = rear !== !!coach.aftOnly ? -1 : 1;
     const gates = coach.entries ?? coach.singleDoors;
     const first = gates[0];
@@ -894,7 +913,9 @@ export function carriageSigns(parent, coaches, code, destination, disposables, o
           mark(x + inward * 2.184, z, 0.183, 0.183, tile(i));
         } else if (
           deck &&
-          ((code === 'E1' && coaches.length === 12) || (code === 'E4' && coaches.length === 8))
+          ((code === 'E1' && coaches.length === 12) ||
+            (code === 'E4' && coaches.length === 8) ||
+            (code === 'Max16' && coaches.length === 16))
         ) {
           // The car number is on the body beside the landing. Leave the
           // double intake above the cab doors of M1 clear of the board.

@@ -417,6 +417,7 @@ struct Assembly {
     // Several different interiors can share the same running gear.
     std::array<std::vector<Mechanism>,4> gear;
     auto& runningGear(const Spec& s,int car){
+        if(s.maxPair() && (car==7 || car==8))return gear[int(car==7?Car::Tail:Car::Lead)];
         // The TR8012 and the 103 motor cars have their own axle radii
         // and rolling phases, different from their trailer bogies.
         bool different=s.helper(car) || ((s.ginga() || s.imperial()) && car==1) || (s.shitsugen() && car==2) || (s.kintaro() && car==1) || (s.railCargo() && !s.parcelMotor(car)) || (s.eastI() && car==2) || (s.yate70() && s.localMotor(car));
@@ -901,7 +902,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         if(s.maxSet()){
             item.set("span",s.length(i));
             item.set("offset",s.carOffset(i));
-            const maxi::Plan p{s.e1(),i};
+            const maxi::Plan p{s.e1(),s.maxIndex(i),s.maxPair() && i>=8};
             auto levels=val::array();
             int cursor=0;
             for(int floor=0;floor<3;floor++){
@@ -914,6 +915,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
                 cursor+=count;
             }
             item.set("maxFloors",levels);
+            if(s.maxPair())item.set("maxUnit",i<8?1:2);
             if(shop && p.kiosk())item.set("kioskAt",p.fore()?p.frontRoom()*.5:p.length()-p.rearRoom()*.5);
         }
         if(suite){

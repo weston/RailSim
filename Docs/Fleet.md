@@ -702,6 +702,14 @@ Choose **E4 Max → 3D → Join**. Watch the gold stripe split in two. The pink 
 
 These [two paint schemes](../Art/SOURCES.md#e4-joining-at-takasaki) overlapped for six months. Look for **P12** by the gold stripe and **P20** by the pink one.
 
+**Drive them together.** Pick **E4 Max Toki + Tanigawa** in the shop. Look for the picture of the two noses meeting. Buy it for ¥500 and select it for a ride. Tap **View** to get outside, then try **Fly** and zoom out. The eight-car **E4 Max** is still available separately.
+
+| Cars 8 and 9 on the line | The gold P12 cab |
+|---|---|
+| ![The two E4 units on a bridge with their middle headlights off](../Art/Fleet/Max16.jpg) | ![P12 with the original gold stripe in the train viewer](Captures/Fleet/Max16-cab.jpg) |
+
+The 402.4 m pair has four pantographs, 32 passenger doors on the platform side and 1,634 seats, including 108 upstairs in Green Cars. In **3D → Side**, move the slider to the centre to see the joint. Tap **Inside** and drag the slider to visit both sets. In the game the two sets stay together for the ride.
+
 ### Three cabins on one Hayabusa
 
 Open **E5 Hayabusa → 3D → Inside**. Look for three seats on one side and two on the other. Slide down the aisle to read the destination. Tap **Outside**, slide to car 9 and tap **Inside** again. This time there are two wider seats on each side.
@@ -974,7 +982,7 @@ The train shop and collection show how many cars each Shinkansen has. Short and 
 
 | Cars | Models in the default game |
 | ---: | --- |
-| 16 | [N700S](https://jr-central.co.jp/news/release/_pdf/000036551.pdf), 100, [300](https://www.westjr.co.jp/press/article/2011/10/page_921.html), [500 Nozomi](#two-generations-of-the-500-series), 700 |
+| 16 | [N700S](https://jr-central.co.jp/news/release/_pdf/000036551.pdf), 100, [300](https://www.westjr.co.jp/press/article/2011/10/page_921.html), [500 Nozomi](#two-generations-of-the-500-series), 700, [E4 Max Toki + Tanigawa](#joining-at-takasaki) |
 | 12 | [E7](https://www.jreast.co.jp/train/shinkan/e7.html), 0, [E1 Max](https://sonicrailgarden.sakura.ne.jp/seat_e1.html) |
 | 10 | [E5](https://www.jreast.co.jp/train/shinkan/e5.html), [H5](#find-the-snowflakes), E2, 200, [E956 ALFA-X](#two-ends-of-the-alfa-x) |
 | 8 | [500 Kodama](https://www.jr-odekake.net/railroad/train/500/), E4 Max, [700 Hikari Rail Star](#open-a-station-lunchbox) |
@@ -1021,7 +1029,7 @@ These are original interpretations adapted to one fictional line. The names belo
 
 ### Expanded roster
 
-The six tabs now hold 67 trains, including the existing KiHa 40 in City & local. Numbers in the first column are stable save IDs. Click a name for a rendered preview.
+The six tabs now hold 68 trains, including the existing KiHa 40 in City & local. Numbers in the first column are stable save IDs. Click a name for a rendered preview.
 
 | ID | Shinkansen | Detail |
 | ---: | --- | --- |
@@ -1041,6 +1049,7 @@ The six tabs now hold 67 trains, including the existing KiHa 40 in City & local.
 | 58 | [E926 East i](../Art/Fleet/E926.jpg) | S51 · Red and white inspection train with [three working camera keys](#switch-inspection-cameras) |
 | 64 | [700 Hikari Rail Star](../Art/Fleet/RailStar.jpg) | E1 · dark visor, gold belt, saloon seats and [lunchboxes in four private rooms](#open-a-station-lunchbox) |
 | 65 | [400 Series Tsubasa](../Art/Fleet/400L.jpg) | L3 · seven silver cars, four high headlights and a [joining display with the 200 Series](#joining-at-fukushima) |
+| 67 | [E4 Max Toki + Tanigawa](../Art/Fleet/Max16.jpg) | P12 + P20 · [drive two Max trains together](#joining-at-takasaki) with 1,634 seats on two levels |
 
 Try the **300 Series** and the **E1 Max** on the same route. Compare the [300's low wedge](https://kanorail.com/TEC/300kei.htm) at 270 km/h with the [earlier of the two E1 paint schemes](https://www.uraken.net/rail/alltrain/uratetsu-e1.html) at 240 km/h. In **3D**, choose **Door** on either Max. You can see the twin stairways even behind the cab. The game uses a common four-across layout for both decks. The [real E1](https://sonicrailgarden.sakura.ne.jp/seat_e1.html) included several different seating arrangements.
 

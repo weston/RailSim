@@ -106,6 +106,7 @@ export async function rideSpeeds(page, engine) {
       [
         'E1',
         'E4',
+        'Max16',
         'E2',
         'E5',
         'H5',
@@ -471,7 +472,8 @@ export async function rideSpeeds(page, engine) {
       const hayabusa = ['E5', 'H5'].includes(m.code);
       const tsubame = m.code === '800';
       const mini = miniSet(m);
-      const maxSet = m.code === 'E1' || m.code === 'E4';
+      const pairMax = m.code === 'Max16';
+      const maxSet = m.code === 'E1' || m.code === 'E4' || pairMax;
       const kodama = m.code === '500';
       const w9 = m.code === '500W';
       const supreme = ['N700S', '700', '300', '200', 'RailStar'].includes(m.code);
@@ -1160,17 +1162,23 @@ export async function rideSpeeds(page, engine) {
       }
       if (maxSet) {
         const e1 = m.code === 'E1';
+        const unit = [75, 133, 119, 124, 110, 122, 91, 43];
         const counts = e1
           ? [86, 121, 121, 135, 124, 110, 110, 91, 75, 91, 91, 80]
-          : [75, 133, 119, 124, 110, 122, 91, 43];
+          : pairMax
+            ? [...unit, ...unit]
+            : unit;
         const leaves = new Map();
         if (
           m.speed !== 240 ||
           cars.length !== counts.length ||
-          m.rideCapacity !== (e1 ? 1235 : 817) ||
-          Math.abs(cars.at(-1).offset + cars.at(-1).span - (e1 ? 302.1 : 201.4)) > 0.0001 ||
+          m.rideCapacity !== (e1 ? 1235 : pairMax ? 1634 : 817) ||
+          Math.abs(cars.at(-1).offset + cars.at(-1).span - (e1 ? 302.1 : pairMax ? 402.4 : 201.4)) > 0.0001 ||
           cars.some(
             (c, i) =>
+              (pairMax &&
+                (c.maxUnit !== (i < 8 ? 1 : 2) ||
+                  Math.abs(c.offset - cars[i % 8].offset - (i < 8 ? 0 : 201)) > 0.0001)) ||
               c.seats.length !== 4 * counts[i] ||
               c.singleDoors.length !== 2 ||
               !c.maxFloors?.[1] ||
@@ -1206,7 +1214,7 @@ export async function rideSpeeds(page, engine) {
             seen += count;
           }
         }
-        if (green !== (e1 ? 102 : 54) || leaves.size !== 5)
+        if (green !== (e1 ? 102 : pairMax ? 108 : 54) || leaves.size !== 5)
           throw Error(m.code + ' Green Car or moquette count');
       }
       if (m.code === 'C58') {
@@ -1763,6 +1771,7 @@ export async function rideSpeeds(page, engine) {
         E2: '4,6',
         E1: '6,10',
         E4: '4,6',
+        Max16: '4,6,12,14',
         '400L': '2,4',
         E3: '2,4',
         E6: '2,6',
@@ -2150,7 +2159,7 @@ export async function rideSpeeds(page, engine) {
                 throw Error('Detached side board on ' + m.code);
               if (maxSet && seen < firstMarker + 16) {
                 const gate = seen < firstMarker + 8 ? 0 : 1;
-                const rear = i === coaches.length - 1;
+                const rear = i === coaches.length - 1 || (pairMax && i === 7);
                 const vent = m.code === 'E1' && (rear || !i) && gate === 0;
                 const inset = (p.x - car.singleDoors[gate]) * (rear !== (gate === 1) ? 1 : -1);
                 if (
@@ -2529,7 +2538,11 @@ export async function rideSpeeds(page, engine) {
       if (
         display.cars.length !== expected.rideCars ||
         Math.abs(
-          display.length + gap - display.cars.reduce((d, c) => d + (c.span ?? display.body) + gap, 0),
+          display.length -
+            display.cars.reduce((d, c, i) => {
+              const separation = !i ? 0 : expected.code === 'Max16' && i === 8 ? -0.4 : gap;
+              return d + (c.span ?? display.body) + separation;
+            }, 0),
         ) > 0.001 ||
         (expected.family === 0 && !display.cars[0].trucks?.length) ||
         display.cars.slice(1).some((c) => c.trucks) ||
@@ -2642,7 +2655,7 @@ export async function rideSpeeds(page, engine) {
         const stepReady = miniSet(expected) ? core.modelPose(0.25, 0.156, 0).slice() : null;
         let start = 0;
         for (const [j, car] of display.cars.entries()) {
-          const rear = j === display.cars.length - 1;
+          const rear = j === display.cars.length - 1 || (expected.code === 'Max16' && j === 7);
           const aft = aftOnly(expected, j);
           const two = !aft && !foreOnly(expected, j) && twinEntrances(expected);
           if (expected.code === '87') {
@@ -3036,7 +3049,7 @@ export async function rideSpeeds(page, engine) {
         )
           throw Error('Misaligned lifting cell ' + (i + 1) + ' on ' + m.code);
         at += 16 * (car.parts.length + 1);
-        head -= car.span + couplingGap(m.code);
+        head -= car.span + (m.code === 'Max16' && i === 7 ? -0.4 : couplingGap(m.code));
       }
       if (at !== track.length || batch.reduce((n, c) => n + 1 + c.wheels.length * 3, 0) > 96)
         throw Error('Factory frame or contact count ' + m.code);
@@ -3046,7 +3059,7 @@ export async function rideSpeeds(page, engine) {
     stock.dispose();
     return rides;
   });
-  assert.equal(results.length, 67);
+  assert.equal(results.length, 68);
   for (const r of results) {
     assert.ok(r.peak <= r.limit + 0.001 && Math.round(r.peak) === r.limit, JSON.stringify(r));
     assert.ok(r.resumed && r.paid === 100 && r.seconds < 170, JSON.stringify(r));

@@ -395,6 +395,7 @@ const patterns = {
   },
   E1: (name) => maxCloth(name, false),
   E4: (name) => maxCloth(name, true),
+  Max16: (name) => maxCloth(name, true),
   300: firstNozomi,
   RailStar: railStarCloth,
   700: nozomiCloth,
@@ -703,6 +704,7 @@ const maxFabrics = [
 const fabrics = {
   E1: maxFabrics,
   E4: maxFabrics,
+  Max16: maxFabrics,
   AE: [['IndigoWeave', 'Silver', 'RiverWeave']],
   '001': [['GoldWeave', 'GoldWeave', 'GoldWeave']],
   E261: [
@@ -850,7 +852,8 @@ function distantChair(series, variant, finishes) {
   );
   if (green) s.box([0.246, 0, -0.28], [0.104, 0.463, 0.29], base);
   const geometry = s.finish();
-  if (series === 'E1' || series === 'E4') geometry.scale(1, variant === 1 ? 0.756 : green ? 1 : 0.842, 0.872);
+  if (series === 'E1' || series === 'E4' || series === 'Max16')
+    geometry.scale(1, variant === 1 ? 0.756 : green ? 1 : 0.842, 0.872);
   return geometry;
 }
 

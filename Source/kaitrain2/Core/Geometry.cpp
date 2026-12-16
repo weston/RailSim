@@ -141,6 +141,7 @@ PBR material(Surface id,const Spec& spec) {
         if(spec.paint==Finish::Gold)result.rgb=0xe7a826;
     }
     if(id==Stripe)result.rgb=spec.type().trim;
+    if(id==Safflower && spec.series==Series::MaxTwin)result.rgb=0xffc534;
     if(id==Stripe && spec.series==Series::E7){result.rgb=0xc48660;result.metal=.583;result.rough=.292;}
     if(id==Stripe && spec.series==Series::E956){result.metal=.13;result.rough=.27;}
     if(id==Body)result.rgb=spec.type().shell;
@@ -613,6 +614,7 @@ PBR material(Surface id,const Spec& spec) {
     if(spec.maxSet()){
         // P12 still wore the original gold band when P20 turned pink.
         if(id==Safflower)result.rgb=0xffc534;
+        if(id==Stripe && spec.maxPair())result.rgb=profile(Series::MaxE4).trim;
         if(id==Paint && spec.e1() && spec.paint==Finish::Blue)result.rgb=0xa6bdc7;
         if(id==RiverWeave)result.rgb=spec.e1()?0x222f58:0x41614f;
         if(id==CharcoalWeave)result.rgb=spec.e1()?0x646e84:0x304b99;

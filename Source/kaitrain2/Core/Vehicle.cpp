@@ -1,4 +1,5 @@
 #include "Engines.h"
+#include "Morioka.h"
 #include "Gangway.h"
 #include "CabDetail.h"
 #include "Bogie.h"
@@ -1524,6 +1525,11 @@ Model saloonPanels(const Spec& spec,int car,Seating* seats){
     return m;
 }
 Model buildCar(Spec spec,Car role,CarBuild options){
+    if(spec.maxPair())return pairedMaxCar(role,options);
+    if(spec.series==Series::MaxTwin){
+        spec.series=Series::MaxE4;
+        options.maxUnit=1;
+    }
     const auto [animatedWiper,seats,separateChairs,trucks,collector,oneWay,doors,movingHandle,arm,
                 carIndex,separatePanels,animateJunior,noseDoors,cylinderCover,folds,sash,separateInterior,steerTrucks,separateFreight,maxUnit]=options;
     const bool p12=maxUnit==1 && spec.series==Series::MaxE4;

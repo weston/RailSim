@@ -73,7 +73,7 @@ export async function showroomTest(browser, url, engine) {
     await tap('unlimited');
     await tap('close');
     await tap('trains');
-    assert.equal(await p.locator('.rr-peek').count(), 67);
+    assert.equal(await p.locator('.rr-peek').count(), 68);
     for (const width of [320, 390, 768, 1024]) {
       await p.setViewportSize({ width, height: 700 });
       const good = await p
@@ -1641,7 +1641,15 @@ export async function showroomTest(browser, url, engine) {
       await place('Lower window', last);
       await action('stairs');
       await place('Upper window', last);
-      if (last === 8) {
+      if (last === 16) {
+        await slider.fill('493');
+        await place('Lower window', 8);
+        await action('room');
+        await place('Six across', 9);
+        await action('stairs');
+        await place('Downstairs', 9);
+      }
+      if (last === 8 || last === 16) {
         await action('front');
         await action('join');
         await p.waitForFunction(
@@ -1671,6 +1679,8 @@ export async function showroomTest(browser, url, engine) {
     await bothDecks(9, 12);
     await tap('look:E4');
     await bothDecks(7, 8);
+    await tap('look:Max16');
+    await bothDecks(7, 16);
     await tap('look:C58');
     await ready();
     await fits(320, 568);

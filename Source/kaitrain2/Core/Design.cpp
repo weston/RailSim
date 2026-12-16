@@ -125,6 +125,7 @@ Proposal LocalDesigner::interpret(std::string_view prompt,Spec s) const {
         {"n700",Series::N700S},{"dr yellow",Series::Doctor},{"doctor yellow",Series::Doctor},{"923 series",Series::Doctor},
         {"0 shinkansen",Series::Zero},{"zero series",Series::Zero},{"series 0",Series::Zero},{"0 series",Series::Zero},{"hikari",Series::Zero},
         {"500 shinkansen",Series::Jet500},{"500 series",Series::Jet500},{"series 500",Series::Jet500},{"kodama",Series::Jet500},
+        {"max16",Series::MaxTwin},{"max toki tanigawa",Series::MaxTwin},{"toki",Series::MaxTwin},{"tanigawa",Series::MaxTwin},
         {"e4",Series::MaxE4},{"double decker",Series::MaxE4},{"max",Series::MaxE4},
         {"yamanote",Series::E235},{"e235",Series::E235},{"commuter",Series::E235},
         {"e233 0",Series::Chuo},{"shonan",Series::E233},{"e233",Series::E233},{"narita",Series::E259},{"airport",Series::E259},

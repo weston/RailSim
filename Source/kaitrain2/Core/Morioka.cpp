@@ -10,7 +10,7 @@ bool tsubasa(Series id){return id==Series::Tsubasa400 || id==Series::Bullet200;}
 double recess(Series id){
     // The vintage knuckles project beyond the shut hatch planes.
     if(tsubasa(id))return id==Series::Tsubasa400?-.193:-.306;
-    if(id==Series::MaxE4)return .2;
+    if(id==Series::MaxE4)return maxRecess;
     return id==Series::E6?.838:.558;
 }
 
@@ -109,11 +109,12 @@ Frame openLeaf(Series id,double opening,int side){
 }
 }
 
-bool canJoin(Series id){return id==Series::E5 || id==Series::H5 || id==Series::E6 || id==Series::MaxE4 || tsubasa(id);}
+bool canJoin(Series id){return id==Series::E5 || id==Series::H5 || id==Series::E6 ||
+                               id==Series::MaxE4 || id==Series::MaxTwin || tsubasa(id);}
 
 std::array<JoiningEnd,2> joiningPair(Series selected){
     using enum Series;
-    if(selected==MaxE4)return {{{MaxE4,false},{MaxE4,true}}};
+    if(selected==MaxE4 || selected==MaxTwin)return {{{MaxE4,false},{MaxE4,true}}};
     if(tsubasa(selected))return {{{Bullet200,false},{Tsubasa400,true}}};
     return {{{selected==H5?H5:E5,false},{E6,true}}};
 }
@@ -140,6 +141,30 @@ JoiningCar buildJoiningCar(JoiningEnd end){
     car.body.mount(frame,!moving?Frame{{-s.length(),0,dz},{-1,0,0},{0,-1,0}}:Frame{{0,0,dz}});
     car.head=head();
     car.wheel=mechanism(s,role).front().mesh();
+    return car;
+}
+
+Model pairedMaxCar(Car role,CarBuild options){
+    const auto unit=ridePreset(Series::MaxE4);
+    const int index=role==Car::Lead?0:role==Car::Tail?15:options.carIndex;
+    const bool second=index>=8;
+    options.maxUnit=second?2:1;
+    options.carIndex=index%8;
+    if(index!=7 && index!=8)return buildCar(unit,role,options);
+    // The middle cabs are parked and have no active driving controls.
+    // Keep the saloon, the stair doors and both moving trucks in use.
+    Doors leaves;
+    options.noseDoors=&leaves;
+    options.movingHandle=false;
+    options.animatedWiper=false;
+    auto car=buildCar(unit,second?Car::Lead:Car::Tail,options);
+    auto pose=joiningPose({Series::MaxE4,second},joiningSeconds);
+    Model tip;
+    pocket(tip);
+    tip.mount(leaves[0],pose.left);
+    tip.mount(leaves[1],pose.right);
+    tip.mount(head(),pose.head);
+    car.mount(tip,second?Frame{}:Frame{{-unit.length(),0,0},{-1,0,0},{0,-1,0}});
     return car;
 }
 

@@ -392,7 +392,7 @@ static void checkBlades(Spec spec){
     Model parked;
     buildWiper(parked,spec,-1.);
     assert(path.parkRight==(spec.series==Series::Doctor || spec.bodySeries()==Series::Bullet700 ||
-        spec.series==Series::MaxE4 || spec.series==Series::Bullet800 || spec.nanatsu() || spec.osaka400()));
+        spec.bodySeries()==Series::MaxE4 || spec.series==Series::Bullet800 || spec.nanatsu() || spec.osaka400()));
     for(int pose=0;pose<=12;pose++){
         Model sweep;
         buildWiper(sweep,spec,pose/6.-1.);
@@ -722,8 +722,8 @@ static void checkStreamliner(Spec spec){
             }
             assert(low>2.641 && high<3.56 && half>1.498);
         }
-        if(spec.series==Series::MaxE4 || spec.series==Series::E2){
-            const bool max=spec.series==Series::MaxE4;
+        if(spec.bodySeries()==Series::MaxE4 || spec.series==Series::E2){
+            const bool max=spec.bodySeries()==Series::MaxE4;
             const double middle=max?1.18:1.16,depth=max?.107:.062;
             const auto& stripe=m.meshes.at(Stripe);
             double bottom=4.,top=0.;
@@ -1943,7 +1943,7 @@ static void checkRoofGear(){
             assert(live.empty()!=overhead);
             if((s.series==Series::N700S || s.series==Series::Bullet700) && count==16)
                 assert(live==std::set<int>({5,12}));
-            if(s.maxSet())assert(live==(s.e1()?std::set<int>({6,10}):std::set<int>({4,6})));
+            if(s.maxSet())assert(live==(s.e1()?std::set<int>({6,10}):s.maxPair()?std::set<int>({4,6,12,14}):std::set<int>({4,6})));
             if(s.k47())assert(live==std::set<int>({2,4,8,10}));
             if(s.j21())assert(live==std::set<int>({6,9,12}));
             if(s.series==Series::Doctor && count==7)assert(live==std::set<int>({2,6}));
@@ -2171,10 +2171,10 @@ static void checkFleet(){
         "Seven Stars in Kyushu","Train Suite Shiki-shima","Twilight Express Mizukaze","EF210 Momotaro",
         "EH500 Kintaro","DD51 Diesel Locomotive","M250 Series Super Rail Cargo",
         "300 Series Nozomi","E1 Max","E956 ALFA-X","500W Nozomi","H5 Hayabusa","N700S-8000 Kamome",
-        "E233-0 Chuo Rapid","D51 498 SL Gunma","323 Series Osaka Loop","Odakyu 7000 Series Romancecar LSE","E926 East i","Ginza Retro","EH500-21 Annaka","D51 200 Yamaguchi","C58 239 SL Ginga","58654 SL Hitoyoshi","700 Hikari Rail Star","400 Series Tsubasa","C58 363 Paleo Express"};
+        "E233-0 Chuo Rapid","D51 498 SL Gunma","323 Series Osaka Loop","Odakyu 7000 Series Romancecar LSE","E926 East i","Ginza Retro","EH500-21 Annaka","D51 200 Yamaguchi","C58 239 SL Ginga","58654 SL Hitoyoshi","700 Hikari Rail Star","400 Series Tsubasa","C58 363 Paleo Express","Max Toki Tanigawa"};
     static_assert(sizeof(cases)/sizeof(*cases)==fleetSize);
     Studio gallery;assert(gallery.begin());
-    gallery.next(-1);assert(gallery.game.train.series==Series::Paleo);
+    gallery.next(-1);assert(gallery.game.train.series==Series::MaxTwin);
     gallery.next(1);assert(gallery.game.train==Spec{});
     std::set<size_t> unique;
     std::array<int,6> families{};
@@ -2352,7 +2352,7 @@ static void checkFleet(){
         std::cout<<s.type().code<<"  "<<s.length()<<" m  design, mesh and ride passed\n";
     }
     assert(unique.size()==fleetSize);
-    assert((families==std::array<int,6>{24,12,11,11,4,5}));
+    assert((families==std::array<int,6>{25,12,11,11,4,5}));
     assert(ai.interpret("Blue C62 with two cars",{}).spec.series==Series::C62);
     for(int n:{87,100,103,200,201,205,285,300,400,500}){
         auto proposal=ai.interpret("go "+std::to_string(n)+" km/h",{});

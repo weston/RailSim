@@ -75,6 +75,21 @@ Frame carriage(double distance,int car,const Spec& spec,double offset,const Corr
     V front=center(end-sign*lead,line),rear=center(end-sign*(length-tail),line);
     Frame frame=aligned((front+rear)*.5,front-rear);
     frame.origin=frame.point({length*.5+(lead-tail)*.5,0,0});
+    if(spec.maxPair() && (car==7 || car==8)){
+        // Make both extended drawbars end on the same point. Each cab
+        // keeps the angle implied by its own two truck centres. Share
+        // their small overhang error instead of forcing a truck to
+        // pivot about a point several metres ahead of the wheelset.
+        const int other=15-car;
+        const double otherEnd=distance-sign*spec.carOffset(other);
+        const double a=spec.truckInset(other,false),b=length-spec.truckInset(other,true);
+        const V first=center(otherEnd-sign*a,line),last=center(otherEnd-sign*b,line);
+        auto tip=[&](int i){return i==7?length-maxRecess:maxRecess;};
+        const auto partner=aligned((first+last)*.5,first-last);
+        const V theirs=partner.point({(a+b)*.5-tip(other),0,1.092});
+        const V ours=frame.point({-tip(car),0,1.092});
+        frame.origin=frame.origin+(theirs-ours)*.5;
+    }
     frame.origin.y+=offset;
     return frame;
 }

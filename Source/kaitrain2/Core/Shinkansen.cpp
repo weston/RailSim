@@ -1276,6 +1276,7 @@ struct Cluster {
     const Skin& skin;
     LampLayout layout;
     int side;
+    bool standby=false;
     V point(double u,double v,double h)const{
         auto& l=layout;
         if((skin.id==Series::E8 || skin.id==Series::Tsubasa400) && !l.vertical){
@@ -1337,7 +1338,7 @@ struct Cluster {
         const bool bill=skin.id==Series::Bullet700 || skin.id==Series::Doctor;
         for(int k=0;k<l.lights;k++){
             bool marker=k==l.lights-1 || (l.lateral==0. && k==0);
-            bool active=rear?marker && skin.id!=Series::Bullet800:!(bill && marker);
+            bool active=!standby && (rear?marker && skin.id!=Series::Bullet800:!(bill && marker));
             if(skin.id==Series::E5)active=rear==marker;
             if(skin.id==Series::E3)active=rear==(k==0);
             if(skin.id==Series::E926)active=rear?l.lights==1:true;
@@ -1419,7 +1420,7 @@ struct Cluster {
         }
     }
 };
-void lighting(Model& m,const Skin& s,bool rear){
+void lighting(Model& m,const Skin& s,bool rear,bool standby){
     auto layout=optics(s.id);
     if(s.id==Series::E956){
         // Car 1 has paired low lamps. Car 10 carries the light clusters
@@ -1439,8 +1440,8 @@ void lighting(Model& m,const Skin& s,bool rear){
             m.quad(Body,edge(i,0.),edge(i+1,0.),edge(i+1,1.),edge(i,1.));
         }
     }
-    Cluster{s,layout,1}.fit(m,rear);
-    if(layout.lateral>0)Cluster{s,layout,-1}.fit(m,rear);
+    Cluster{s,layout,1,standby}.fit(m,rear);
+    if(layout.lateral>0)Cluster{s,layout,-1,standby}.fit(m,rear);
     if(s.id==Series::E926){
         // A second pair of lamps lies below and outboard of the banks.
         for(int k:{-1,1})Cluster{s,{.247,.624,.036,.206,.065,.218,.224,1,false,true},k}.fit(m,rear);
@@ -1781,7 +1782,7 @@ void shinkansen(Model& m,const Spec& spec,bool rear,Doors* noseDoors,bool p12){
        spec.maxSet() || spec.series==Series::E2 || spec.series==Series::E3 || spec.series==Series::E926 || spec.series==Series::E8 || spec.bodySeries()==Series::E5)
         billFittings(m,skin,cab,p12);
     if(spec.series==Series::Bullet300)nozomiFront(m,skin,rear);
-    else lighting(m,skin,rear);
+    else lighting(m,skin,rear,skin.id==Series::MaxE4 && noseDoors);
     if(spec.series==Series::Bullet800)tsubameCover(m,skin,rear);
     if(spec.series==Series::Kamome)kamomeBadge(m,skin);
     if(spec.series==Series::RailStar)railStarLettering(m,skin);
@@ -1800,7 +1801,7 @@ WiperSweep windscreen(const Spec& s){
     const Skin skin(s);
     auto cab=windshield(s);
     double bottom=cab.first*.01+.028,top=cab.last*.01-.045;
-    if(s.series==Series::MaxE4){bottom-=.007;top+=.011;}
+    if(s.bodySeries()==Series::MaxE4){bottom-=.007;top+=.011;}
     bool pair=s.series==Series::Tsubasa400 || s.series==Series::E956 || s.series==Series::E926 || s.series==Series::E2 || s.series==Series::E3 || s.series==Series::E8 ||
         s.bodySeries()==Series::E5 || s.series==Series::E6 || s.series==Series::E7 ||
         s.series==Series::Bullet300 || s.series==Series::MaxE1;
@@ -1809,7 +1810,7 @@ WiperSweep windscreen(const Spec& s){
         double t=std::lerp(bottom,top,i/8.);
         width=std::min(width,skin.point(t,cab.width(t)*.946).y/(.866+.288*i/8.));
     }
-    const bool right=s.series==Series::Doctor || s.bodySeries()==Series::Bullet700 || s.series==Series::MaxE4 ||
+    const bool right=s.series==Series::Doctor || s.bodySeries()==Series::Bullet700 || s.bodySeries()==Series::MaxE4 ||
         s.series==Series::Bullet800;
     // Sweep the main screen between the two narrow quarter posts.
     if(right)width*=.692;
@@ -1858,7 +1859,7 @@ void buildWiper(Model& m,const Spec& spec,double sweep){
         V a=arm(0),b=blade(0,.024),c=blade(0,.044);
         m.tube(Seal,a-V{.022,0,.061},a+V{.013,0,.018},.048,10);
         m.tube(Alloy,a+V{.013,0,.018},a+V{.016,0,.027},.018,8);
-        if(spec.series==Series::MaxE4){
+        if(spec.bodySeries()==Series::MaxE4){
             // The parallel guide runs on a second pin just outside
             // the blade carrier. Both arms follow the moving knuckle.
             auto guide=[&](int j){return arm(j,.069);};

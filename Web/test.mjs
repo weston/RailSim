@@ -71,7 +71,7 @@ try {
       [...document.querySelectorAll('.card img')].every((img) => img.naturalWidth),
     );
   }
-  assert.equal(total, 67);
+  assert.equal(total, 68);
   await click('group', 1);
   await click('select', 20);
   await shot('Steam');
@@ -209,7 +209,7 @@ try {
         check(sweep.top > sweep.bottom && Number.isFinite(sweep.offset), 'Invalid glass on ' + model.code);
         check(sweep.rake > 0 === ['0', '200'].includes(model.code), 'Wrong V screen on ' + model.code);
         check(
-          sweep.parkRight === ['700', '800', '923', 'E4'].includes(model.code),
+          sweep.parkRight === ['700', '800', '923', 'E4', 'Max16'].includes(model.code),
           'Wrong wiper park on ' + model.code,
         );
         const shape = (pose) =>

@@ -75,3 +75,53 @@ static void checkMax(){
         assert(total==(first?1235:817) && estimate(s).capacity==total);
     }
 }
+
+static void checkMaxPair(){
+    const auto s=ridePreset(Series::MaxTwin);
+    assert(s.maxPair() && s.maxSet() && !s.e1() && s.speedKmh==240 && s.cars==16);
+    auto unit=ridePreset(Series::MaxE4);
+    assert(std::abs(s.trainLength()-402.4)<1.e-6 && estimate(s).capacity==1634);
+    assert(s.installedKW()==unit.installedKW()*2 && s.tareTonnes()==unit.tareTonnes()*2);
+    int total=0,collectors=0;
+    for(int i=0;i<s.cars;i++){
+        const int local=i%8;
+        const auto role=roleOf(s,i);
+        const auto expected=roleOf(unit,local);
+        assert(std::abs(s.carOffset(i)-unit.carOffset(local)-(i<8?0.:201.))<1.e-6);
+        assert(s.length(i)==unit.length(local) && axles(s,role,i)==axles(unit,expected,local));
+        assert(collectorOn(s,i)==collectorOn(unit,local));
+        collectors+=collectorOn(s,i);
+        Seating seats;
+        Doors doors;
+        auto car=buildCar(s,role,{.seats=&seats,.separateChairs=true,.collector=collectorOn(s,i),
+                                  .oneWay=true,.doors=&doors,.carIndex=i});
+        checkMesh(car);
+        assert(car.meshes.contains(i<8?Safflower:Stripe));
+        assert(!car.meshes.contains(i<8?Stripe:Safflower));
+        if(i==7 || i==8){
+            assert(car.lamps.empty());
+            // The full service model uses the two open covers, head,
+            // hoses and bulkhead from the showroom on the inner cars.
+            assert(car.meshes.contains(Bronze) && car.meshes.contains(Rubber));
+        }else if(i==0 || i==15)assert(!car.lamps.empty());
+        const maxi::Plan plan{false,local,i>=8};
+        assert(plan.number()==i+1 && seats.size()==size_t(plan.places()));
+        total+=seats.size();
+        for(int j:{0,1}){
+            double x=entryCenter(s,role,j,i);
+            assert(std::abs(x-entryCenter(unit,expected,j,local))<1.e-6);
+            V a{x,1.419,1.847},b{x+.001,1.786,1.847};
+            auto shift=doorPosition(s,1.,j,role,i);
+            assert(obstruction(s,car,a,b)==Count);
+            assert(obstruction(s,doors[j],a,b)!=Count);
+            assert(obstruction(s,doors[j],a-shift,b-shift)==Count);
+        }
+    }
+    assert(total==1634 && collectors==4);
+    for(bool reverse:{false,true})for(int i=-20;i<80;i++){
+        const double distance=i*15.527;
+        const auto a=carriage(distance,7,s,2.53,nullptr,reverse);
+        const auto b=carriage(distance,8,s,2.53,nullptr,reverse);
+        assert((a.point({-s.length(7)+maxRecess,0,1.092})-b.point({-maxRecess,0,1.092})).norm()<1.e-6);
+    }
+}

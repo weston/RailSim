@@ -18,7 +18,7 @@ WheelWell wheelWell(Series id){
         case Tsubasa400: case E926: case E3: return {.872,1.746,.472};
         case E6: return {.476,1.813,.364};
         case E8: return {.751,1.745,.473};
-        case MaxE4: return {.772,1.774,.436};
+        case MaxTwin: case MaxE4: return {.772,1.774,.436};
         case MaxE1: return {.932,1.962,.194};
         case E956: return {.486,1.965,.208};
         case Bullet300: return {.826,1.943,.127};
