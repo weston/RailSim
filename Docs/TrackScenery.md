@@ -1,6 +1,6 @@
 # The railway from the cab
 
-[Checklist and diagrams for all 51 rides](TrackChecklist.md) · [Cab views by train and direction](TrackFleetSightlines.csv) · [Frame times by line](TrackPerformance.md#frame-times-by-line) · [Driver comparisons](Captures/Track/Driver.webp) · [Outside comparisons](Captures/Track/Outside.webp) · [First pass on all 51 routes](RouteScenery.md)
+[Checklist and diagrams for all 51 rides](TrackChecklist.md) · [Cab views by train and direction](TrackFleetSightlines.csv) · [Boarding and frame times](#boarding-and-frame-times) · [Frame times by line](TrackPerformance.md#frame-times-by-line) · [Driver comparisons](Captures/Track/Driver.webp) · [Outside comparisons](Captures/Track/Outside.webp) · [First pass on all 51 routes](RouteScenery.md)
 
 Start in Tokyo and head for Yokohama. The far line bends towards yours after the platform. Look through the windscreen for the second E233 crossing the Tama. The two tracks used to stay 12 metres apart even here.
 
@@ -632,6 +632,37 @@ Look back from [Outside](Captures/Track/Turns-Outside.webp) at the first two jou
 On the [60-train build](https://github.com/weston/kaitrain2/commit/c7317d5e4ef9cce60a606676fcc547749b178aab), 884 combinations of line and current ticket length produced 765,862 comparisons between different lines. The closest pair was [Takasaki → Niigata](Captures/Track/Line-17.webp) at 3.04 km and [Aomori → Hakodate](Captures/Track/Line-12.webp) at 2.40 km. Their greatest difference was 2.22° at 80% of the trip. These were also the closest two lines on E233 tickets, at 2.88 and 2.24 km. Here the greatest difference was 2.50°, again at 80%. Look up for the ropeway over the tracks at Yuzawa, then down for the third rail through Seikan.
 
 The [26 side-by-side comparisons](TrackChecklist.md#left-or-right) put two E233s at the same distance on different lines. The [capture script](../Web/track-pairs.mjs) checks the ticket length and position in the simulation to within a millimetre. The first pair is one kilometre out of Tokyo. In the four additional sets a distance in metres can be a different fraction of each ticket. At 1,008 metres the train for Kochi has covered 45% of its journey, while the one for Matsuyama has covered 35%.
+
+## Boarding and frame times
+
+[All 408 measurements](TrackRailTimings.csv) cover the E233 on the 51 outbound short routes, with the HUD hidden. In desktop Chromium, p95 was 16.7 ms at 8× speed on both builds. Across the three WebKit touch layouts, p95 was 18 ms on both builds. The longest interval in 126,804 samples on the scenery branch was 44 ms on the tablet layout between Kofu and Matsumoto. In a separate normal-speed run of the first five lines, the longest of the 21,600 intervals on the branch was 34 ms. I ran these tests on a 16 GB M4 Mac mini. I have no readings from physical iPhones or iPads.
+
+The [startup test](../Web/route-startup.mjs) can time each message on the boarding screen. To separate the wait inside the page from test automation, I used this option during a second set of [288 fresh starts](TrackStartupTimings.csv). I used the same E233 and Tokyo → Yokohama ticket. Each sky appears in eight pairs per layout. Each build goes first four times per sky.
+
+Click to ready runs from the game's click event to hiding the loading screen. Drive to Go in the CSV includes the test runner sending the input and waiting until it can see Go. The engine column ends at “Loading the scenery”. The next column includes asset loading, scene creation and the first update of the route. The last phase runs from “Finishing the lighting” until the loading screen disappears. It includes uploading textures and waiting for graphics programs. The times in the middle columns are medians in milliseconds. They need not add up to the median total.
+
+| Layout | Build | Engine | Scenery | Lighting | Click to ready | Slowest click to ready | Over 2 s |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Desktop | Main | 106 | 644.5 | 308 | 1066.5 | 1136 | 0 |
+| Desktop | Scenery | 107 | 653 | 340.5 | 1104 | 1197 | 0 |
+| Portrait | Main | 120 | 524.5 | 463 | 1111 | 2934 | 10 |
+| Portrait | Scenery | 122 | 535.5 | 463 | 1127 | 2956 | 7 |
+| Tablet | Main | 119 | 524.5 | 460.5 | 1115.5 | 2931 | 10 |
+| Tablet | Scenery | 123 | 532 | 494.5 | 1158.5 | 2956 | 13 |
+
+In each of the 48 pairs per layout, I subtracted main’s click-to-ready time from the scenery build’s. The median change was **+41 ms** on desktop, **+9 ms** in portrait and **+27 ms** on tablet. The tests above measure the wait through Playwright as well. That extra wait can obscure a change this small.
+
+There were 20 WebKit starts over two seconds on each build. In all 40 cases the lighting step took at least 1.56 s. In separate trials I watched the graphics driver’s response while the programs linked. The browser continued checking roughly every 10 ms during the long waits. Sending work to the driver explicitly after each compile request did not eliminate them. The game keeps the wait on the boarding screen.
+
+Use the browser setup in [Reproduce the comparisons](#reproduce-the-comparisons) with the game built from [38067d6](https://github.com/weston/kaitrain2/commit/38067d69ab72cd2b325a7726199617c7677b340f) and this checkout’s startup script. Set `BEFORE_ROOT` to a separate, built [77ceac0](https://github.com/weston/kaitrain2/commit/77ceac0c2ba61a1fc7e6e099c64c508719e567d7) checkout. Each report records times from the same in-page clock at the input, click, engine, art, lighting and ready events. Subtract successive timestamps for the individual stages.
+
+```sh
+for DEVICE in phone ipad desktop
+do
+    BEFORE_ROOT="$BEFORE_ROOT" DEVICE="$DEVICE" PHASES=1 REPEATS=8 \
+        REPORT="BuildLocal/boarding-$DEVICE.json" node Web/route-startup.mjs
+done
+```
 
 ## The first street and the first reflection
 
