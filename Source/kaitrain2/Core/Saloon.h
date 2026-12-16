@@ -70,7 +70,7 @@ inline bool foreOnly(const Spec& s,int car){
     return firstHikari(s) && (car==6 || car==7);
 }
 inline bool greenCar(const Spec& s,int car){
-    if(s.hayabusa())return car==8;
+    if(s.hayabusa() || s.k47())return car==8;
     if(s.nozomi500() || s.tokaidoSeats())return car>=7 && car<=9;
     if(s.mini())return car==0;
     return (yamabiko(s) && car==8) || foreOnly(s,car) || (kagayakiSet(s) && car==10);
@@ -89,6 +89,7 @@ inline bool aftOnly(const Spec& s,int car){
     if(s.kansai())return car%2==0 || car==5;
     if(s.shima())return car==0 || car==4 || car==5;
     if(s.hinotori())return car==0 || car==7;
+    if(s.k47())return car==8;
     if(s.comfortSeries())return false;
     if(s.hayabusa())return car==8 || car==9;
     if(s.mini())return !foreOnly(s,car);
@@ -195,6 +196,17 @@ inline RowPlan rowPlan(const Spec& s,int car){
         const double slack=room-rows*pitch;
         const double start=front+std::min(slack-.116,car==2?1.278:end?2.064:slack*.51);
         return {rows,car==2?6:4,false,start,pitch,false,false,false,car<3};
+    }
+    if(s.k47()){
+        // The renewed set has a single Green Car, and two wide
+        // spaces for wheelchairs in the former service car.
+        constexpr int rows47[]={10,16,14,16,19,16,12,16,13,11};
+        const double front=nose+(green?1.04:2.23);
+        const double room=s.length(car)-rearLanding-front;
+        const int rows=std::min(rows47[std::clamp(car,0,9)],std::max(1,int((room-.31)/.889)));
+        const double pitch=std::min(green?1.16:.98,(room-.31)/rows);
+        const double slack=room-rows*pitch;
+        return {rows,car==6?2:0,green,front+std::min(slack*.5,car==6?.681:end?1.162:2.644),pitch};
     }
     if(s.railStar()){
         // Four private rooms flank the middle aisle behind the cab in

@@ -350,7 +350,7 @@ void truckFrame(Model& m,const Spec& s,Car role,double cx,double halfSpacing,int
     const auto id=s.series;
     const bool vintage=id==Series::JNR103 || id==Series::KiHa40 || id==Series::DD51 || (s.steam() && !s.number35(car));
     const bool hauler=role==Car::Lead && s.locomotive();
-    const double hub=s.yate70() && role==Car::Coach && s.localMotor(car)?.455:s.nanatsu()?(hauler?.455:.405):.43;
+    const double hub=s.k47()?.455:s.yate70() && role==Car::Coach && s.localMotor(car)?.455:s.nanatsu()?(hauler?.455:.405):.43;
     const bool container=s.freight() && role!=Car::Lead && !(id==Series::M250 && role==Car::Tail);
     const bool diesel=hauler && id==Series::DD51;
     const bool idler=diesel && std::abs(cx+s.length()*.5)<.01;

@@ -1,6 +1,7 @@
 // A stationary inspection track. Build only the train, rail section and
 // light rig. The ride renderer, terrain and timetable stay asleep.
 import * as T from 'three';
+import { snowplow } from './snowplow.js';
 import { counterView, iceCream } from './nozomi-counter.js';
 import { privateView, ekiben } from './rail-star.js';
 import { boothView, publicPhone } from './nozomi-phone.js';
@@ -241,8 +242,16 @@ function interiorTour(cars, body, code, head) {
       label: compartments ? 'Move along the Rail Star aisle' : 'Move along the Nozomi aisle',
       phone: !!cars[14]?.phone,
       compartments,
+      snow: code === '200',
       counter,
-      pass: compartments ? 'miyajima' : cars[14]?.phone || counter ? 'biwa' : undefined,
+      pass:
+        code === '200'
+          ? 'kitakami'
+          : compartments
+            ? 'miyajima'
+            : cars[14]?.phone || counter
+              ? 'biwa'
+              : undefined,
       rollers: true,
       unit: 'Row',
       offsets: cars.map((c) => (c.style ? -0.25 : 0)),
@@ -792,7 +801,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
       });
       return pair.seconds;
     }
-    let tiltSeats, platform, telephone, lunchbox;
+    let tiltSeats, platform, telephone, lunchbox, drifts;
     const turn = [];
     const arms = [];
     const detail = chairRows(
@@ -926,6 +935,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
       dark,
       span,
       front,
+      snow,
       wheels,
       pistons,
       yard,
@@ -1171,6 +1181,8 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
       // At rail height the tread moves towards the rear of the model.
       // Wrap only by a whole sleeper pitch to preserve rolling contact.
       bed.position.x = spacing * Math.round((x + distance) / spacing) - distance;
+      if (snow && !drifts) drifts = snowplow(track, trash);
+      drifts?.(snow, dark, speed, distance, canvas.height * 0.754);
       camera.aspect = w / h;
       const tall = T.MathUtils.smoothstep(h / w, 1.12, 1.96);
       const compact = 1 - T.MathUtils.smoothstep(h, 340, 605);

@@ -303,6 +303,7 @@ void supremeSaloon(Model& m,const Spec& s,const RowPlan& p,int car,Seating* seat
     saloonEnd(m,front,1.,p,direction);
     if(s.c37())interior700(m,p,car);
     if(s.j21())trim300(m,p,car);
+    if(s.k47())trim200(m,p,car);
     if(s.railStar()){
         railStarVents(m,p,car);
         if(reverse)privateRooms(m,p,seats);
@@ -311,7 +312,8 @@ void supremeSaloon(Model& m,const Spec& s,const RowPlan& p,int car,Seating* seat
 
     const bool kamome=s.kamome(),wide=p.green || p.paired;
     const auto seat=draw?(kamome?kamomeSeat(car):s.railStar()?fixedRailStarChair(p.paired):
-                          s.j21()?fixed300Seat(p.green):fixedComfortSeat(p.green,s.c37())):Model{};
+                          s.j21()?fixed300Seat(p.green):s.k47()?fixed200Seat(p.green):fixedComfortSeat(p.green,s.c37())):Model{};
+    const auto sage=draw && s.k47() && !p.green?fixed200Seat(false,true):Model{};
     constexpr double standard[]={-1.28,-.777,-.274,.767,1.27};
     constexpr double reserved[]={-1.233,-.601,.601,1.233};
     for(int i=0;i<p.rows;i++){
@@ -327,14 +329,14 @@ void supremeSaloon(Model& m,const Spec& s,const RowPlan& p,int car,Seating* seat
         for(int j=0;j<(wide?4:5);j++){
             if(!(places&(1<<j)))continue;
             if(car==10 && j==2 && i>=p.rows-2)continue;
-            if(s.railStar() && car==6 && j==1 && i>=p.rows-2){
-                wheelchairPlace(m,row,-.595);
+            if((s.railStar() || s.k47()) && car==6 && j==(s.k47()?2:1) && i>=p.rows-2){
+                wheelchairPlace(m,row,s.k47()?-.274:-.595);
                 continue;
             }
             const double y=(wide?reserved:standard)[j]*direction;
             const V at{row,y,1.748};
             if(seats)seats->push_back({at,reverse?-pi:0.});
-            if(draw)m.mount(seat,{at,{direction,0,0},{0,direction,0},{0,0,1}});
+            if(draw)m.mount(s.k47() && !p.green && (j==1 || j==4)?sage:seat,{at,{direction,0,0},{0,direction,0},{0,0,1}});
             m.box(Iron,{row,y,1.291},{.356,.294,.029});
             m.box(Console,{row,y,1.438},{.234,.152,.293});
             m.box(Alloy,{row,y,1.586},{.342,.391,.069});

@@ -740,6 +740,16 @@ Look for **47** by the front windscreen. The train has 11 cars, including a conv
 
 The doors open in pairs. The displays follow the ticket, including the ride home. The [reference notes](../Art/SOURCES.md#yamanote-line) link to photos of the real train.
 
+### Clear the snow
+
+Try **Train shop → 200 Series → 3D → Snow**. Slide right to speed up the wheels and throw snow over the banks. Slide all the way left to stop. Try a night run with the moon button. Tap **Clear** to leave the snow test.
+
+| K47 · Snow at night | Car 1 · Ordinary seats |
+| --- | --- |
+| ![Two sprays of powder on either side of the plow](Captures/Fleet/200-snow.jpg) | ![Honey and sage seat backs with a view of the Kitakami valley](Captures/Fleet/200-inside.jpg) |
+
+The test stand runs in slow motion. With Reduce Motion on, the scene stays still and the slider changes the shape of the spray. On the track you can drive this [ten-car set](../Art/SOURCES.md#0-and-200-series) with all 700 places. **Green Car** takes you to the 52 wider seats in car 9. Look for the only single-door saloon on the train.
+
 ### Coffee on the original Hikari
 
 | A seat by the window | A speedometer for passengers |
@@ -918,7 +928,7 @@ The six tabs now hold 65 trains, including the existing KiHa 40 in City & local.
 | ID | Shinkansen | Detail |
 | ---: | --- | --- |
 | 13 | [100 Series](../Art/Fleet/100.jpg) | V9, swept cab posts, horizontal lamps, four double-deckers and a [dining car](#a-restaurant-on-the-grand-hikari) | [V9 at Tokyo](https://commons.wikimedia.org/wiki/File:100_V9_Grand_Hikari_Tokyo_199701.jpg) |
-| 14 | [200 Series](../Art/Fleet/200.jpg) | [Early green finish](https://kanorail.com/TEC/200kei.htm), V-shaped screen, cheek vents and a winged snowplough |
+| 14 | [200 Series](../Art/Fleet/200.jpg) | K47 · green and ivory, V-shaped screen, cheek vents, 700 seats and the [snowplow test](#clear-the-snow) |
 | 15 | [700 Series](../Art/Fleet/700.jpg) | Nozomi C37 · twin blue lines, wide windows and a [musical phone](#ring-the-stations) in car 15 |
 | 16 | [800 Series Tsubame](../Art/Fleet/800.jpg) | U001, sloping white hood, two low tail lights and [swivelling seat pairs](#turning-the-seats-on-the-800) | [Kyushu 800](../Art/SOURCES.md#kyushu-800-series) |
 | 17 | [E8 Tsubasa](../Art/Fleet/E8.jpg) | G7, 9 m nose, six high tail lights and [safflower seats](#inside-the-mini-shinkansen) | [Yamagata Tsubasa](../Art/SOURCES.md#yamagata-tsubasa) |

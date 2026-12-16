@@ -1317,6 +1317,45 @@ static void checkRailStar(){
         checkMesh(fixedRailStarChair(paired));
     }
 }
+static void checkK47(){
+    const auto s=ridePreset(Series::Bullet200);
+    assert(s.k47() && !preset(s.series).k47() && s.installedKW()==9200);
+    assert(s.halfWidth()==1.69 && s.roof()==4. && std::abs(s.trainLength()-250.3)<1e-8);
+    assert(estimate(s).capacity==700);
+    constexpr int places[]={50,80,70,80,95,80,58,80,52,55};
+    for(int i=0;i<10;i++){
+        auto role=roleOf(s,i);
+        auto p=rowPlan(s,i);
+        assert(p.green==(i==8) && p.places()==places[i]);
+        assert(doorGroups(s,role,i)==(i==8?1:2));
+        assert(collectorOn(s,i)==(i==1 || i==3 || i==7 || i==9));
+        for(const auto& part:mechanism(s,role,i))if(part.kind==Part::Axle)assert(part.radius==.455);
+        Doors doors;
+        Seating seats;
+        auto car=buildCar(s,role,{.seats=&seats,.separateChairs=true,.doors=&doors,.carIndex=i});
+        checkMesh(car);
+        assert(seats.size()==size_t(places[i]));
+        for(int j=0;j<doorGroups(s,role,i);j++){
+            checkMesh(doors[j]);
+            for(const auto& seat:seats)assert(std::abs(seat.position.x-entryCenter(s,role,j,i))>1.208);
+        }
+    }
+    for(int i=0;i<3;i++){
+        const bool green=i==0;
+        const auto pieces=seat200(green,i==1);
+        checkMesh(fixed200Seat(green,i==1));
+        for(const auto& m:pieces)checkMesh(m);
+        for(double t:{0.,.5,1.}){
+            auto poses=comfortFrames(green,t);
+            for(size_t j=0;j<3;j++)for(const auto& [key,mesh]:pieces[j].meshes)
+                for(auto v:mesh.vertices){
+                    auto p=poses[j].point({v.x,v.y,v.z});
+                    assert(std::abs(p.x)<(green?.565:.488) && std::abs(p.y)<(green?.316:.255));
+                }
+        }
+    }
+}
+
 static void checkSupreme(Series series){
     const auto s=ridePreset(series);
     constexpr int places[]={65,100,85,100,90,100,75,68,64,68,63,100,90,100,80,75};
@@ -1831,6 +1870,7 @@ static void checkRoofGear(){
     checkSupreme(Series::Bullet700);
     checkSupreme(Series::Bullet300);
     checkRailStar();
+    checkK47();
     checkHayabusa(Series::E5);
     checkHayabusa(Series::H5);
     checkKamome();
@@ -1872,7 +1912,7 @@ static void checkRoofGear(){
                 auto role=roleOf(s,car);
                 bool active=collectorOn(s,car);
                 if(active)live.insert(car+1);
-                if(count>2)assert(!active || role==Car::Coach || ((firstHikari(s) || ls01(s) || s.eastI() || s.skyliner()) && role==Car::Tail));
+                if(count>2)assert(!active || role==Car::Coach || ((firstHikari(s) || s.k47() || ls01(s) || s.eastI() || s.skyliner()) && role==Car::Tail));
                 const double h=shellHeight(s,role,car);
                 Model roof;
                 roofEquipment(roof,s,role,h,active,nullptr,car);
@@ -1898,6 +1938,7 @@ static void checkRoofGear(){
             assert(live.empty()!=overhead);
             if((s.series==Series::N700S || s.series==Series::Bullet700) && count==16)
                 assert(live==std::set<int>({5,12}));
+            if(s.k47())assert(live==std::set<int>({2,4,8,10}));
             if(s.j21())assert(live==std::set<int>({6,9,12}));
             if(s.series==Series::Doctor && count==7)assert(live==std::set<int>({2,6}));
             if(s.t101())assert(live==std::set<int>({2,5,8}));

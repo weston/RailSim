@@ -336,6 +336,22 @@ function firstNozomi(name) {
 }
 
 const patterns = {
+  200(name) {
+    if (name === 'IvoryWeave') return nozomiCloth(name);
+    if (name === 'SandWeave') return railStarCloth(name);
+    if (name !== 'CocoaWeave' && name !== 'IndigoWeave') return '';
+    return `
+      vec2 p=vec2(vTuft.y,vTuft.z-vTuft.x);
+      vec2 q=p*vec2(48.,14.);
+      float fade=1.-smoothstep(.11,.786,length(fwidth(q)));
+      float yarn=cos(6.28*q.x+sin(3.14*q.y)*1.876)*cos(12.56*q.y);
+      float pile=cos(8.329*q.y+14.94*p.x)*.088;
+      ${name === 'CocoaWeave' ? 'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.241,.377,.174),vSage);' : ''}
+      float dip=1.-smoothstep(.063,.172,vTuft.z);
+      float seam=1.-smoothstep(.008,.027,abs(abs(p.x)-.144));
+      diffuseColor.rgb*=(.948+.133*yarn*fade+pile*fade)*(1.-.163*seam-.37*dip*(1.-smoothstep(-.07,.171,vTuft.x)));
+    `;
+  },
   300: firstNozomi,
   RailStar: railStarCloth,
   700: nozomiCloth,
@@ -421,6 +437,22 @@ export function weave(s, series) {
     shader.vertexShader =
       'varying vec3 vTuft;\n' +
       shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvTuft=position;');
+    if (series === '200' && s.name === 'CocoaWeave') {
+      shader.vertexShader =
+        'varying float vSage;\n' +
+        shader.vertexShader.replace(
+          '#include <begin_vertex>',
+          `
+        #include <begin_vertex>
+        vSage=0.;
+        #ifdef USE_INSTANCING
+          float place=instanceMatrix[3].y*sign(instanceMatrix[0].x);
+          vSage=(abs(place+.794)<.1 || place>1.19)?1.:0.;
+        #endif
+      `,
+        );
+      shader.fragmentShader = 'varying float vSage;\n' + shader.fragmentShader;
+    }
     if (lounge) {
       shader.vertexShader =
         'varying float vRepeat;\n' +
@@ -669,6 +701,10 @@ const fabrics = {
     ['IndigoWeave', 'Plaster', 'IvoryWeave'],
     ['IndigoWeave', 'Console', 'IvoryWeave'],
   ],
+  200: [
+    ['IndigoWeave', 'CabMist', 'IvoryWeave'],
+    ['CocoaWeave', 'Console', 'IvoryWeave'],
+  ],
   300: [
     ['GoldWeave', 'Timber', 'IvoryWeave'],
     ['CocoaWeave', 'Plaster', 'IvoryWeave'],
@@ -727,6 +763,7 @@ function distantChair(series, variant, finishes) {
           series !== 'E8' &&
           series !== 'E5' &&
           series !== 'N700S' &&
+          series !== '200' &&
           series !== '300' &&
           series !== '700' &&
           series !== 'RailStar'
@@ -993,6 +1030,7 @@ export function windowBlinds(cars, coaches, body, code, trash) {
     north ||
     code === 'E5' ||
     code === 'N700S' ||
+    code === '200' ||
     code === '300' ||
     code === '700' ||
     code === 'RailStar' ||
@@ -1037,7 +1075,7 @@ export function windowBlinds(cars, coaches, body, code, trash) {
   const panel = new T.BoxGeometry(
     code === '700' || code === 'RailStar'
       ? 0.912
-      : code === '300'
+      : code === '200' || code === '300'
         ? 0.838
         : code === 'N700S'
           ? 0.73

@@ -111,6 +111,7 @@ export async function rideSpeeds(page, engine) {
         'Kamome',
         '0',
         '100',
+        '200',
         '300',
         '500',
         '500W',
@@ -133,7 +134,7 @@ export async function rideSpeeds(page, engine) {
       (m.code === 'LSE' && i >= 5) ||
       (m.code === 'VSE' && i >= 5 && i < 9) ||
       (['E3', 'E6', '285'].includes(m.code) && (i === 0 || i === 6)) ||
-      (m.code === 'E2' && i === 8) ||
+      (['E2', '200'].includes(m.code) && i === 8) ||
       (['E5', 'H5'].includes(m.code) && i >= 8) ||
       (m.code === 'E7' && i === 10) ||
       (m.code === '800' && (i === 0 || i === 5)) ||
@@ -468,7 +469,7 @@ export async function rideSpeeds(page, engine) {
       const mini = miniSet(m);
       const kodama = m.code === '500';
       const w9 = m.code === '500W';
-      const supreme = ['N700S', '700', '300', 'RailStar'].includes(m.code);
+      const supreme = ['N700S', '700', '300', '200', 'RailStar'].includes(m.code);
       const kamome = m.code === 'Kamome';
       if (
         tsubame ||
@@ -1431,6 +1432,24 @@ export async function rideSpeeds(page, engine) {
           cars[4].windows !== cars[5].windows
         )
           throw Error('E1 saloons, compartments or doors changed');
+      } else if (m.code === '200') {
+        if (
+          m.rideCapacity !== 700 ||
+          design.nose !== 556 ||
+          cars.map((c) => c.seats.length / 4).join(',') !== '50,80,70,80,95,80,58,80,52,55' ||
+          cars.some(
+            (c, i) =>
+              c.chairs ||
+              !c.chair?.length ||
+              c.comfort ||
+              c.style !== (i === 8 ? 0 : 1) ||
+              c.singleDoors.length !== (i === 8 ? 1 : 2) ||
+              c.span !== (!i || i === 9 ? 24.875 : 24.45),
+          ) ||
+          Math.abs(cars[9].offset + cars[9].span - 250.3) > 0.0001 ||
+          new Set(cars.map((c) => c.chair)).size !== 2
+        )
+          throw Error('K47 doors and seats');
       } else if (supreme) {
         if (
           m.rideCapacity !== 1323 ||
@@ -1593,6 +1612,7 @@ export async function rideSpeeds(page, engine) {
         E956: '3,7',
         E926: '2,4,6',
         923: '2,6',
+        200: '2,4,8,10',
         300: '6,9,12',
         700: '5,12',
         RailStar: '2,7',
@@ -1760,7 +1780,8 @@ export async function rideSpeeds(page, engine) {
       function checkSlider() {
         const motion = core.pose(0);
         const pointer = 3 + cars[0].parts.length * 16;
-        const expected = 0.22 + 0.54 * (0.5 - Math.min(1, (motion[2] * 3.6) / 300));
+        const expected =
+          (m.code === '200' ? 1.69 / 1.65 : 1) * (0.22 + 0.54 * (0.5 - Math.min(1, (motion[2] * 3.6) / 300)));
         if (Math.abs(motion[pointer + 13] - expected) > 0.0001 || motion[pointer + 10] !== 1)
           throw Error('Cab speed strip disagrees with ' + m.code + ' at ' + motion[2] + ' m/s');
       }
@@ -2108,7 +2129,7 @@ export async function rideSpeeds(page, engine) {
         throw Error('Diesel outside DD51 preview');
       if (display.cars.some((c, i) => !!c.phone !== (expected.code === '700' && i === 14)))
         throw Error('700 public phone should be in car 15 only');
-      if (['N700S', '700', '300', 'RailStar'].includes(expected.code)) {
+      if (['N700S', '700', '300', '200', 'RailStar'].includes(expected.code)) {
         const tilt = core.comfort(1);
         if (
           tilt.length !== 64 ||

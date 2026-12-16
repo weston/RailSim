@@ -142,7 +142,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         'beforeend',
         `<div class="rr-tours">${action('tour', tour.title, tour.icon, tour.title)}${tour.special ? action('special', 'Super Seat', 'coach', 'Super Seat') : ''}${tour.panorama ? action('panorama', 'Front row', 'coach', 'Front row') : ''}${jump}${
           tour.rollers ? action('blinds', 'Lower blinds', 'shade', '<span>Blinds</span>') : ''
-        }${tour.compartments ? action('box', 'Private room', 'dining', 'Room') : tour.counter ? action('box', 'Ice cream', 'dining', 'Ice cream') : ''}${tour.phone ? action('phone', 'Phone', 'phone', 'Phone') : ''}${cafe}${tour.cloth ? action('cloth', 'Old seats', 'coach', 'Old seats') : ''}${joining ? action('join', 'Join trains', 'couple', 'Join') : ''}</div>`,
+        }${tour.snow ? action('snow', 'Snowplow', 'snow', 'Snow') : tour.compartments ? action('box', 'Private room', 'dining', 'Room') : tour.counter ? action('box', 'Ice cream', 'dining', 'Ice cream') : ''}${tour.phone ? action('phone', 'Phone', 'phone', 'Phone') : ''}${cafe}${tour.cloth ? action('cloth', 'Old seats', 'coach', 'Old seats') : ''}${joining ? action('join', 'Join trains', 'couple', 'Join') : ''}</div>`,
       );
       if (engine) {
         const controls = frame.querySelector('.rr-engine');
@@ -256,6 +256,10 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       const speedTarget = fanOn ? 6.6 : 0;
       fanRate += Math.max(-dt * 6.2, Math.min(dt * 10.5, speedTarget - fanRate));
       fanAngle = (fanAngle + fanRate * dt) % (2 * Math.PI);
+      const snow = selection === 'snow';
+      const clearing = snow && speed > 0 && !reduce.matches;
+      // Roll the test bench in slow motion, leaving the camera still.
+      if (clearing) metres += (dt * speed) / 36;
       if (spinning) metres += dt * (steam ? 1.63 : 2.31);
       if (selection === 'tour' && aisle?.stop?.miniature && moved && !reduce.matches) metres += dt * 3.482;
       if (revolving) {
@@ -310,6 +314,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         signPosition: notice,
         door,
         dark,
+        snow,
         front: selection === 'front',
         wheels: selection === 'wheels',
         pistons: selection === 'pistons',
@@ -324,7 +329,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         recess: selection === 'tour' && aisle.recess ? aisle.curve : 0,
         aisleTurn: selection === 'tour' ? (aisle.curve ?? 0) : 0,
         meter: selection === 'meter',
-        speed: inside || selection === 'meter' || (selection === 'tour' && tour.meter) ? speed : 0,
+        speed: snow || inside || selection === 'meter' || (selection === 'tour' && tour.meter) ? speed : 0,
       });
       if (hands.length && selection === 'meter') {
         const w = canvas.clientWidth;
@@ -342,6 +347,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         (yard && yard.time !== yard.target) ||
         revolving ||
         spinning ||
+        clearing ||
         (selection === 'tour' && aisle?.stop?.miniature && moved && !reduce.matches) ||
         (serving && aisle.time < 1) ||
         (calling && (aisle.age < 0.29 || aisle.lift < 1)) ||
@@ -373,6 +379,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
     function position(selection, downstairs) {
       if (selection === 'yard')
         return [boxes[yard.i].center, 4.693, -1.425, 0.274, 24.86, boxes[yard.i].length < 5 ? 13.98 : 19.44];
+      if (selection === 'snow') return [-1.601, 1.741, -0.486, 0.137, 11.741, 10.37];
       if (selection === 'mark') {
         const rear = view.x < -length / 2;
         return [rear ? 0.16 - length : -0.16, 1.579, rear ? Math.PI : 0, 0.169, 5.252, 3.491];
@@ -486,7 +493,8 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       }
       spinning = id === 'wheels' && (!repeat || !spinning);
       open = id === 'door' && (!repeat || !open);
-      if (id === 'wheels' || id === 'cab' || id === 'tour' || id === 'meter' || section) door = 0;
+      if (id === 'snow' || id === 'wheels' || id === 'cab' || id === 'tour' || id === 'meter' || section)
+        door = 0;
       if (!repeat || !['wheels', 'door'].includes(id)) {
         [view.x, view.z, view.azimuth, view.elevation, view.radius, view.span] = position(id, downstairs);
         lens.reset();
@@ -499,8 +507,16 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       }
       const meter = id === 'meter';
       if (!meter) for (const b of hands) b.hidden = true;
-      const inside = id === 'cab' || meter;
+      const clearing = id === 'snow';
+      const inside = id === 'cab' || meter || clearing;
       const touring = id === 'tour';
+      if (tour?.snow) {
+        const b = command('snow');
+        b.hidden = touring || (inside && !clearing);
+        b.setAttribute('aria-pressed', clearing);
+        b.setAttribute('aria-label', clearing ? 'End snow test' : 'Snowplow');
+        b.innerHTML = icon(clearing ? 'sun' : 'snow') + (clearing ? 'Clear' : 'Snow');
+      }
       if (joining) command('join').hidden = touring || inside;
       frame.classList.toggle('joining', id === 'join');
       frame.classList.toggle('in-tour', touring || meter);
@@ -652,7 +668,13 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       }
       cursor.setAttribute(
         'aria-label',
-        touring ? (aisle.label ?? tour.label) : inside ? 'Test speedometer' : 'Move along the train',
+        touring
+          ? (aisle.label ?? tour.label)
+          : clearing
+            ? 'Snowplow speed'
+            : inside
+              ? 'Test speedometer'
+              : 'Move along the train',
       );
       cursor.max = inside ? model.speed : 1000;
       cursor.value = inside
@@ -668,7 +690,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
           (aisle.title ?? tour.title) + ' · Car ' + (aisle.car + (tour.firstNumber ?? 1));
         updateTour();
       } else if (inside) {
-        const seat = view.x <= body - length ? 'Rear cab' : 'Cab';
+        const seat = clearing ? 'Snowplow' : view.x <= body - length ? 'Rear cab' : 'Cab';
         frame.querySelector('.rr-caption span').textContent = meter
           ? tour.junior
             ? 'Kids’ cab · Car ' + model.rideCars
@@ -1156,7 +1178,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         invalidate();
         return;
       }
-      if (selection === 'cab' || selection === 'meter') {
+      if (selection === 'cab' || selection === 'meter' || selection === 'snow') {
         updateSpeed();
         invalidate();
         return;
@@ -1231,6 +1253,8 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       } else if (id === 'phone' && tour.phone) {
         if (selection === 'tour' && aisle.phone) dial((aisle.key + 1) % aisle.count);
         else preset('tour', 'phone');
+      } else if (id === 'snow' && tour?.snow) {
+        preset(selection === 'snow' ? 'front' : 'snow');
       } else if (id === 'light') {
         dark = !dark;
         frame.classList.toggle('is-dark', dark);

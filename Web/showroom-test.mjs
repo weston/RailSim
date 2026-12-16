@@ -391,6 +391,15 @@ export async function showroomTest(browser, url, engine) {
                 angle: -o.parent.rotation.x,
               });
             }
+            if (o.name === 'Plough spray' && o.parent.visible) {
+              const u = o.material.uniforms;
+              window.frameCheck.plow = {
+                speed: u.speed.value,
+                travel: u.metres.value,
+                dark: u.night.value,
+                count: o.geometry.getAttribute('position').count,
+              };
+            }
             if (o.name === 'Ekiben lid' && o.parent.parent.visible) {
               const p = new Vector3(0, -0.107, 0.017).applyMatrix4(o.matrixWorld).project(camera);
               const r = renderer.domElement.getBoundingClientRect();
@@ -1182,6 +1191,39 @@ export async function showroomTest(browser, url, engine) {
     await action('rear');
     await action('tour');
     assert.match(await p.locator('.rr-caption span').textContent(), /Premium.*8/);
+    await action('close');
+    await closed();
+    await p.setViewportSize({ width: 390, height: 844 });
+    await tap('look:200');
+    await ready();
+    await fits(320, 568);
+    await action('snow');
+    await p.waitForFunction(() => window.frameCheck.plow?.speed === 0.5);
+    assert.equal(await slider.getAttribute('max'), '240');
+    assert.equal(await slider.getAttribute('aria-label'), 'Snowplow speed');
+    await slider.fill('240');
+    await p.waitForFunction(() => window.frameCheck.plow?.speed === 1);
+    const cloud = (await sample()).plow;
+    assert.ok(cloud.count > 4000);
+    await action('light');
+    await p.waitForFunction(() => window.frameCheck.plow?.dark === 1);
+    assert.equal((await sample()).plow.travel, cloud.travel);
+    await p.emulateMedia({ reducedMotion: 'no-preference' });
+    await action('light');
+    await p.waitForFunction((x) => window.frameCheck.plow?.travel > x + 0.37, cloud.travel);
+    await fits(568, 320);
+    await slider.fill('0');
+    await p.waitForFunction(() => window.frameCheck.plow?.speed === 0);
+    const stopped = (await sample()).plow.travel;
+    await action('light');
+    await p.waitForFunction(() => window.frameCheck.plow?.dark === 1);
+    assert.equal((await sample()).plow.travel, stopped);
+    await action('snow');
+    await p.waitForFunction(() => !window.frameCheck.plow);
+    await p.emulateMedia({ reducedMotion: 'reduce' });
+    await action('recline');
+    assert.match(await p.locator('.rr-caption span').textContent(), /Green Car.*9/);
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Row 1 of 13');
     await action('close');
     await closed();
     await p.setViewportSize({ width: 390, height: 844 });

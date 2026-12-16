@@ -6,6 +6,9 @@ namespace rail {
 // All three share one local origin at the top of the seat pan.
 using ComfortSeat=std::array<Model,3>;
 ComfortSeat comfortSeat(bool green);
+ComfortSeat seat200(bool green, bool sage=false);
+Model fixed200Seat(bool green,bool sage=false);
+void trim200(Model&,const RowPlan&,int car);
 ComfortSeat seat300(bool green);
 Model fixed300Seat(bool green);
 void trim300(Model&,const RowPlan&,int car);

@@ -550,7 +550,8 @@ void sidePanel(Model& m,const Spec& spec,double front,double back,int sign,Openi
                 const bool v9=grandHikariSet(spec);
                 if(spec.comfortSeries() || spec.kamome()){
                     const double mid=-front-pitch*.5;
-                    const double w=spec.j21()?std::min(pitch-.232,layout->green?.767:.718):
+                    const double w=spec.k47()?std::min(pitch-.194,layout->green?.804:.712):
+                                   spec.j21()?std::min(pitch-.232,layout->green?.767:.718):
                                    spec.c37() || spec.railStar()?std::min(pitch-.223,layout->green?.846:.779):layout->green?.64:.5;
                     window(m,mid,y,w,2.64,.516,pitch,l.windows,.57,.498);
                     window(m,mid,y-.059*sign,w,2.64,.516,pitch,Plaster,.57,.498,true,true);
@@ -1309,7 +1310,7 @@ void cabHatch(Model& m,const Spec& s,int k){
     m.box(Seal,{x+.247,y+.007*k,2.074},{.079,.017,.147});
     if(s.series==Series::E7 || s.bodySeries()==Series::E5 || s.bodySeries()==Series::N700S || s.comfortSeries())
         numberPlate(m,{x,y+k*.019,2.473},{0,double(k),0},{-double(k),0,0},
-                    s.j21()?"J21":s.railStar()?"E1":s.c37()?"C37":s.series==Series::E7?"F1":s.series==Series::N700S?"J1":
+                    s.k47()?"K47":s.j21()?"J21":s.railStar()?"E1":s.c37()?"C37":s.series==Series::E7?"F1":s.series==Series::N700S?"J1":
                     s.series==Series::Kamome?"Y1":s.series==Series::H5?"H1":"U38",
                     .063,Linen,Seal,false);
     m.box(Silver,{x+.256,y+.018*k,2.074},{.034,.021,.119});

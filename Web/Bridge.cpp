@@ -665,7 +665,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
                                     .separateChairs=chairs||suite||fitted,
                                     .trucks=splitTrucks?&trucks:nullptr,.collector=!operate && (sharedCoach || collector),
                                     .oneWay=oneWay,.doors=&doors,.movingHandle=true,
-                                    .pantograph=sharedCoach || (shop && s.kintaro() && i<2) || ((firstHikari(s) || ls01(s) || s.seto() || s.fittedExpress() || s.eastI() || s.jnrLocal()) && collector)?&arm:nullptr,
+                                    .pantograph=sharedCoach || (shop && s.kintaro() && i<2) || ((firstHikari(s) || s.k47() || ls01(s) || s.seto() || s.fittedExpress() || s.eastI() || s.jnrLocal()) && collector)?&arm:nullptr,
                                     .carIndex=i,.separatePanels=true,.animateJunior=shop,
                                     .cylinderCover=shop && (s.steam() || s.aichi()) && !i?&cover:nullptr,
                                     .folds=folding || s.lse()?&leaves:nullptr,.sash=shop && folding?&sash:nullptr,
@@ -948,10 +948,11 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         // Flights past the full train need just two fixed seats.
         auto parts=[&](bool green){
             if(s.hayabusa())return object({{"chair",mesh(hayabusaSeat(green),true)}});
+            if(!shop && s.k47())return object({{"chair",mesh(fixed200Seat(green),true)}});
             if(!shop && s.j21())return object({{"chair",mesh(fixed300Seat(green),true)}});
             if(!shop && s.railStar())return object({{"chair",mesh(fixedRailStarChair(green),true)}});
             if(!shop)return object({{"chair",mesh(fixedComfortSeat(green,s.c37()),true)}});
-            auto chair=s.j21()?seat300(green):s.railStar()?railStarChair(green):s.c37()?seat700(green):comfortSeat(green);
+            auto chair=s.k47()?seat200(green):s.j21()?seat300(green):s.railStar()?railStarChair(green):s.c37()?seat700(green):comfortSeat(green);
             auto motion=val::array();
             motion.set(0,mesh(chair[1],true));
             motion.set(1,mesh(chair[2],true));

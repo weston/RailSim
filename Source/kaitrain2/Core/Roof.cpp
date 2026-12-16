@@ -31,6 +31,7 @@ bool collectorOn(const Spec& s,int i){
     // enough for the entire rig. Other trains use the intermediate roofs.
     if(s.cars==2)return i==0;
     // Type 22 at the Tokyo end carried its own PS200 diamond.
+    if(s.k47())return i%2==1 && i!=5;
     if(firstHikari(s) || s.skyliner())return i%2==1;
     if(s.shiki())return i==1 || i==2 || i==7 || i==8;
     if(s.saphir())return i==2 || i==4 || i==6;
@@ -320,6 +321,63 @@ void expressCollector(Model& m,const Spec& s,double roof){
         m.box(Silver,{dx,0,5.266},{.049,1.652,.027});
         m.box(Seal,{dx,0,wire-.007},{.046,1.649,.014});
     }
+}
+
+void k47Roof(Model& m,const Spec& s,bool cab,double length,Model* arm){
+    const double top=s.roof();
+    // The coils sit below the roof. Only the low grilles and access
+    // covers show above the 4 m crown.
+    for(double x=length-9.33;x>=(cab?7.66:2.137);x-=3.764){
+        m.box(Body,{-x,0,top+.013},{3.549,1.808,.151});
+        for(double k:{-1.,1.}){
+            m.box(Alloy,{-x+.81*k,0,top+.094},{1.463,1.421,.033});
+            m.box(Iron,{-x+.81*k,0,top+.109},{1.227,1.181,.006});
+            for(int j=-6;j<=6;j++)m.box(CabMist,{-x+.81*k+.089*j,0,top+.112},{.043,1.183,.006});
+        }
+    }
+    if(cab){
+        V fin{-6.263,0,top+.039};
+        m.box(Alloy,fin,{.626,.181,.073});
+        m.beam(Body,fin,fin+V{-.224,0,.361},.081,.266);
+    }
+    if(!arm)return;
+    // Closed-front winter fairings around the high-tension gear.
+    const V center{4.11-length,0,top};
+    arm->box(CabMist,center+V{0,0,.036},{4.13,2.209,.085});
+    for(int k:{-1,1}){
+        auto edge=[&](double x,bool upper){
+            return center+V{x,k*(upper?1.112:1.238),upper?.47:-.08};
+        };
+        arm->beam(Body,edge(0,false),edge(0,true),4.751,.081);
+        arm->beam(Alloy,edge(-2.375,true),edge(2.375,true),.068,.034);
+        for(int i=-3;i<=3;i++)arm->beam(Alloy,edge(i*.657,false),edge(i*.657,true),.05,.051);
+    }
+    for(int d:{-1,1}){
+        double run=d>0?1.473:1.239;
+        auto wall=[&](int i,int k){
+            double t=i/8.;
+            return center+V{d*(2.375+t*run),k*(1.112+.126*t*t),.47-.55*t*t};
+        };
+        for(int j=0;j<8;j++){
+            arm->quad(Body,wall(j,-1),wall(j,1),wall(j+1,1),wall(j+1,-1));
+            for(int k:{-1,1}){
+                V a=wall(j,k),b=wall(j+1,k);
+                arm->quad(Body,a,b,{b.x,k*1.238,top-.094},{a.x,k*1.238,top-.094});
+            }
+        }
+        for(int k:{-1,1}){
+            V base=center+V{d*.721,k*.568,.097};
+            bracket(*arm,base,.189);
+            arm->box(Iron,center+V{0,k*.568,.319},{1.906,.101,.071});
+        }
+        V pivot=center+V{d*.414,0,.362};
+        arm->tube(Iron,pivot-V{0,.621,0},pivot+V{0,.621,0},.061,12);
+    }
+    auto parts=j21roof::links();
+    auto pose=j21roof::pose(s,1.);
+    Model scissors;
+    for(size_t i=0;i<pose.size();i++)scissors.mount(parts[i],pose[i]);
+    arm->mount(scissors,{{center.x+j21roof::position,0,0}});
 }
 
 void airUnit(Model& m,double x,double z,double len){
@@ -636,8 +694,12 @@ void roofEquipment(Model& m,const Spec& s,Car role,double h,bool collector,Model
     }
     const bool coach=role==Car::Coach;
     const bool active=overhead(s) && collector &&
-                      (coach || (role==Car::Lead && s.cars==2) || (role==Car::Tail && (firstHikari(s) || ls01(s))));
+                      (coach || (role==Car::Lead && s.cars==2) || (role==Car::Tail && (firstHikari(s) || s.k47() || ls01(s))));
     const double edge=coach?.287:s.nose()+.357;
+    if(s.k47()){
+        k47Roof(m,s,!coach,length,active?(separate?separate:&m):nullptr);
+        return;
+    }
     if(s.series==Series::Doctor){
         if(!coach && !active)inspectionHatches(m,s);
         if(coach && hasTestPanels(s)){
