@@ -786,6 +786,15 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             }
             if(shop && i && s.hitoyoshi())item.set("hitoyoshi",i);
             if(shop && i && s.ginga())item.set("ginga",i);
+            if(s.vintageCoaches() && i){
+                item.set("swing",true);
+                if(shop){
+                    item.set("vintage",i);
+                    item.set("start",vintage::window(0));
+                    item.set("rows",vintage::count(s,i));
+                    item.set("pitch",vintage::pitch);
+                }
+            }
             if(shop && i && s.shitsugen()){
                 item.set("marsh",true);
                 kushiro::Plan plan{i};
@@ -1453,6 +1462,8 @@ void movingFrames(Assembly& train,const Spec& s,int i,const Motion& run,bool one
         for(int j=0;j<2;j++)train.frame(foldingPose(s,i,j,doors));
     }else if(s.umekoji() && i){
         for(int j=0;j<doorGroups(s,role,i);j++)train.frame(kyoto::swing(s,i,j,doors));
+    }else if(s.vintageCoaches() && i){
+        for(int j=0;j<2;j++)train.frame(swallow::swing(s,i,doors,j));
     }else if(s.swallow() && i){
         if(doorGroups(s,role,i))train.frame(swallow::swing(s,i,doors));
     }else for(int j=0;j<doorGroups(s,role,i);j++)train.frame({doorPosition(s,doors,j,role,i)});

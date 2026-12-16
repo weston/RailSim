@@ -59,8 +59,8 @@ struct Side {
             }
         }
     }
-    void gate(double d,Doors* doors)const{
-        Model& leaf=doors && k==1?(*doors)[0]:m;
+    void gate(double d,Doors* doors,int which=0)const{
+        Model& leaf=doors && k==1?(*doors)[which]:m;
         const double low=2.109,high=2.889;
         auto field=[&](double x,double a,double b,double w){
             leaf.box(Body,at(x,(a+b)*.5,-.061),{w,.049,b-a});
@@ -80,7 +80,7 @@ struct Side {
                         p.first()?Bronze:Seal,Glazing,.036);
         leaf.box(Seal,at(d,1.634,-.043),{.611,.031,.702});
         leaf.box(Body,at(d,1.637,-.029),{.576,.032,.654});
-        double opening=p.guard()?1.:-1.;
+        double opening=d>10?1.:-1.;
         double hinge=d+.372*opening;
         for(double z:{1.342,2.063,2.745}){
             m.tube(Iron,at(hinge,z-.067,-.042),at(hinge,z+.067,-.042),.029,9);
@@ -336,12 +336,13 @@ void underframe(Model& m,Model& trucks,const Spec& s,Plan p){
 }
 }
 
-Frame swing(const Spec& s,int car,double t){
+Frame swing(const Spec& s,int car,double t,int which){
     auto role=roleOf(s,car);
-    double dir=car==1?1.:-1.;
+    const double center=entryCenter(s,role,which,car);
+    double dir=center<-10?1.:-1.;
     // The hinge is by the end wall. Move the latch into the vestibule
     // without swinging any part of the door out over the platform.
-    V pivot{entryCenter(s,role,0,car)-dir*.372,half-.042,0};
+    V pivot{center-dir*.372,half-.042,0};
     double a=-dir*(pi*.5)*t*t*(3.-2.*t);
     Frame f{{},{std::cos(a),std::sin(a),0},{-std::sin(a),std::cos(a),0}};
     f.origin=pivot-f.point(pivot);
@@ -359,6 +360,86 @@ Model coach(const Spec& s,int car,Seating* seats,Model* trucks,Doors* doors,bool
     canopy(m,plan);
     underframe(m,trucks?*trucks:m,s,plan);
     interior(m,plan,seats);
+    return m;
+}
+}
+
+// The 20 m steel coaches use the same pressed openings, deck hinges,
+// corridors and TR trucks as the later 44 series. Their smaller windows
+// are centred on a pair of facing benches, with two doors on each side.
+namespace rail::vintage {
+using namespace swallow;
+
+Model coach(const Spec& s,int car,Seating* seats,Model* trucks,Doors* doors){
+    Model m;
+    const Plan plan{car};
+    const auto role=roleOf(s,car);
+    const bool guard=car==s.cars-1;
+    for(int k:{-1,1}){
+        Side side{m,plan,k};
+        double from=.043;
+        auto gate=[&](int j){
+            const double d=-entryCenter(s,role,j,car);
+            side.panel(from,d-doorHalf);
+            side.gate(d,doors,j);
+            from=d+doorHalf;
+        };
+        auto pane=[&](double d,double w){
+            side.panel(from,d-.5*w);
+            side.light(d,w);
+            from=d+.5*w;
+        };
+        gate(0);
+        for(int j=0;j<count(s,car);j++)pane(window(j),1.054);
+        if(guard){
+            pane(17.143,.762);
+            for(int i=0;i<3;i++){
+                const double z=2.152+i*.163;
+                m.tube(Alloy,side.at(16.716,z,.044),side.at(17.57,z,.044),.012,8);
+            }
+        }
+        gate(1);
+        side.panel(from,span-.043);
+        for(double d:{.051,span-.048}){
+            m.tube(Body,side.at(d,1.052,-.051),side.at(d,hip,-.051),.052,11);
+            m.box(Body,side.at(d,2.185,-.097),{.095,.132,2.255});
+        }
+        // Raised belt rails, flanged steel panels and the eaves gutter.
+        for(double z:{1.957,3.019}){
+            m.box(Body,side.at(9.75,z,.019),{17.32,.04,.062});
+            m.box(Iron,side.at(9.75,z-.034,.008),{17.32,.016,.008});
+        }
+        for(int j=0;j<8;j++)
+            m.box(Body,side.at(1.693+j*2.228,1.539,.006),{.018,.016,.818});
+        m.tube(Body,side.at(.071,hip),side.at(19.408,hip),.033,8);
+        m.box(Body,side.at(9.75,1.13),{17.253,.051,.087});
+        numberPlate(m,side.at(9.75,1.356,.009),side.n(),side.r(),guard?"33":"35",.121,Linen,Body,false);
+        for(double d:{1.314,18.18}){
+            m.box(CabSlate,side.at(d,2.785,.015),{.197,.051,.191});
+            numberPlate(m,side.at(d,2.782,.048),side.n(),side.r(),std::to_string(car),.119,Linen,Body,false);
+        }
+        gangway(m,plan,k);
+        if(guard){
+            // End markers, fold brackets and a ladder on the guard's end.
+            V c{-19.542,k*1.047,1.708},out{-1,0,0};
+            m.tube(Iron,c,c+out*.086,.14,16);
+            m.tube(Alloy,c+out*.081,c+out*.115,.115,16);
+            m.tube(RedLight,c+out*.116,c+out*.134,.086,16);
+            m.lamps.push_back({c+out*.134,.086,out});
+            m.box(Iron,c-up*.217,{.128,.169,.087});
+            m.tube(Iron,c-up*.219,c-up*.219+out*.091,.027,8);
+            const double y=-.934+k*.175;
+            m.tube(Iron,{-19.673,y,1.234},{-19.673,y,3.623},.023,9);
+            for(double z:{1.329,2.487,3.243})m.tube(Iron,{-19.502,y,z},{-19.675,y,z},.024,9);
+        }
+    }
+    if(guard)for(int j=0;j<9;j++){
+        const double z=1.33+.269*j;
+        m.tube(Alloy,{-19.673,-1.109,z},{-19.673,-.759,z},.02,8);
+    }
+    canopy(m,plan);
+    underframe(m,trucks?*trucks:m,s,plan);
+    compartment(m,s,car,seats);
     return m;
 }
 }

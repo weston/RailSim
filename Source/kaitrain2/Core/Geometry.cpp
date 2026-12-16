@@ -223,6 +223,16 @@ PBR material(Surface id,const Spec& spec) {
         if(id==PlumWeave)result.rgb=0x9c2520;
         if(id==GoldWeave)result.rgb=0x96734a;
     }
+    if(spec.vintageCoaches()){
+        if(id==Body){result.rgb=0x45292d;result.metal=.193;result.rough=.318;}
+        if(id==CamphorWood)result.rgb=0x8f502e;
+        if(id==CherryWood)result.rgb=0x682f1e;
+        if(id==Timber)result.rgb=0xaa5e33;
+        if(id==IndigoWeave)result.rgb=0x183779;
+        if(id==CabSlate)result.rgb=0x56575a;
+        if(id==Carpet)result.rgb=0x584032;
+        if(id==Linen)result.rgb=0xe5d6c7;
+    }
     if(spec.paleo()){
         if(id==Body){result.rgb=0x772332;result.metal=.263;result.rough=.217;}
         if(id==Shell){result.rgb=0xe9c89b;result.metal=.29;result.rough=.337;}

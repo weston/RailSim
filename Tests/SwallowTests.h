@@ -1,7 +1,67 @@
 #pragma once
 #include "Swallow.h"
 
+static void checkVintage(){
+    const auto s=ridePreset(Series::Consolidation);
+    assert(s.kyuroku() && !preset(s.series).kyuroku() && s.speedKmh==65 && s.cars==3);
+    assert(std::abs(s.trainLength()-56.563)<1.e-6 && estimate(s).capacity==168);
+    const auto ax=steamLayout(s.series).tenderX(s);
+    assert(ax.axles==3 && ax.x[0]<-s.nose()-3.3 && ax.x[2]>-s.length()+.77);
+    assert(std::abs(ax.x[0]+ax.x[2]-2*ax.x[1])<1.e-7);
+    int tender=0;
+    for(auto part:mechanism(s,Car::Lead))
+        if(part.kind==Part::Axle && part.x<-s.nose()-2.9){
+            assert(tender<3 && std::abs(part.x-ax.x[tender])<1.e-6);
+            tender++;
+        }
+    assert(tender==3);
+    for(int i:{1,2}){
+        const auto role=roleOf(s,i);
+        assert(!drivingCab(s,role,true));
+        assert(std::abs(s.carOffset(i)-s.carOffset(i-1)-s.length(i-1)-s.gap())<.0001);
+        Seating seats;
+        Model trucks;
+        Doors doors;
+        auto m=buildCar(s,role,{.seats=&seats,.trucks=&trucks,.oneWay=true,.doors=&doors,.carIndex=i,
+                                .separatePanels=true,.separateInterior=true});
+        checkMesh(m);checkMesh(trucks);
+        checkLampPositions(s,m,role,true);
+        const int bays=i==1?11:10;
+        assert(seats.size()==size_t(bays*8) && doorGroups(s,role,i)==2);
+        for(int j=0;j<bays;j++){
+            double x=-vintage::window(j);
+            int facing=0,reverse=0;
+            for(auto [pos,dir]:seats)if(std::abs(x-pos.x)<.5){
+                assert(std::abs(pos.y)>.54 && std::abs(pos.y)<1.202 && pos.z>1.64 && pos.z<1.71);
+                if(pos.x<x && dir==0.)facing++;
+                if(pos.x>x && dir==pi)reverse++;
+            }
+            assert(facing==4 && reverse==4);
+            for(double k:{-1.,1.})
+                assert(obstruction(s,m,{x,k*.766,2.486},{x+.001,k*1.637,2.486})==Count);
+        }
+        for(int j:{0,1}){
+            checkMesh(doors[j]);
+            double x=entryCenter(s,role,j,i);
+            Model open;
+            open.mount(doors[j],swallow::swing(s,i,1.,j));
+            for(double dx:{-.264,0.,.264}){
+                V start{x+dx,1.15,1.67},end{x+dx+.001,1.661,1.67};
+                assert(obstruction(s,m,start,end)==Count);
+                assert(obstruction(s,doors[j],start,end)!=Count);
+                assert(obstruction(s,open,start,end)==Count);
+            }
+            for(double t:{0.,.25,.5,.75,1.})for(auto& [surface,mesh]:doors[j].meshes)
+                for(auto& v:mesh.vertices){
+                    auto world=swallow::swing(s,i,t,j).point({v.x,v.y,v.z});
+                    assert(world.y<=1.453 && world.y>.531 && world.x<0 && world.x>-s.length(i));
+                }
+        }
+    }
+}
+
 static void checkSwallow(){
+    checkVintage();
     const auto s=ridePreset(Series::C62);
     assert(s.swallow() && s.cars==14 && s.speedKmh==110);
     assert(!preset(s.series).swallow() && !s.tsubame());

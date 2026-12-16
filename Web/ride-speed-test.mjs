@@ -63,6 +63,7 @@ export async function rideSpeeds(page, engine) {
                   'Hito',
                   'C62',
                   '8620',
+                  '9600',
                   'C11',
                   'Yama',
                   '201',
@@ -531,6 +532,7 @@ export async function rideSpeeds(page, engine) {
           !momotaro &&
           m.code !== 'DD51' &&
           m.code !== '8620' &&
+          m.code !== '9600' &&
           m.code !== 'C62' &&
           m.code !== 'Hito' &&
           m.code !== 'Ginga' &&
@@ -612,6 +614,7 @@ export async function rideSpeeds(page, engine) {
         !articulated &&
         m.code !== 'Gunma' &&
         m.code !== '8620' &&
+        m.code !== '9600' &&
         m.code !== 'C62' &&
         m.code !== 'Hito' &&
         m.code !== 'Ginga' &&
@@ -1144,6 +1147,25 @@ export async function rideSpeeds(page, engine) {
             )
         )
           throw Error('Incorrect double-header, gates, or return-trip coach order');
+      }
+      if (m.code === '9600') {
+        if (
+          m.speed !== 65 ||
+          m.rideCapacity !== 168 ||
+          cars.map((c) => c.span).join(',') !== '16.313,19.5,19.75' ||
+          Math.abs(cars[2].offset + cars[2].span - 56.563) > 1e-5 ||
+          cars
+            .slice(1)
+            .some(
+              (c, i) =>
+                c.seats.length !== 4 * (i ? 80 : 88) ||
+                !c.swing ||
+                c.parts.length !== 6 ||
+                c.singleDoors.length !== 2 ||
+                c.vintage,
+            )
+        )
+          throw Error('Kyuroku tender, OHa and OHaFu coaches');
       }
       if (m.code === '8620') {
         if (
@@ -2653,6 +2675,11 @@ export async function rideSpeeds(page, engine) {
         (display.cars[1].museum !== 1 || display.cars[2].tipSeats?.length !== 2)
       )
         throw Error('Kyoto folding benches');
+      if (
+        expected.code === '9600' &&
+        display.cars.slice(1).some((c, i) => c.vintage !== i + 1 || c.rows !== 11 - i || c.pitch !== 1.47)
+      )
+        throw Error('Kyuroku seat bays');
       if (expected.code === 'C62' && (!display.cars[13]?.salon || !display.cars[13].balcony))
         throw Error('Tsubame deck');
       if (expected.code === 'Hito' && display.cars.some((c, i) => (c.hitoyoshi || 0) !== i))
@@ -2709,22 +2736,24 @@ export async function rideSpeeds(page, engine) {
       const handles = split(m) ? 2 : Number(handle);
       if (
         cars.at(-1).parts.length !==
-        (m.code === '8620'
-          ? 13
-          : m.code === 'C62'
-            ? 7
-            : ['Gunma', 'Paleo'].includes(m.code)
-              ? 8
-              : hauled
-                ? stars ||
-                  m.code === 'Hito' ||
-                  m.code === 'Ginga' ||
-                  m.code === 'C11' ||
-                  m.code === 'C57' ||
-                  m.code === 'Yama'
-                  ? 5
-                  : 4
-                : (articulated ? 4 : 5) + (lse ? 2 : rearPanels) + handles + Number(mini))
+        (m.code === '9600'
+          ? 6
+          : m.code === '8620'
+            ? 13
+            : m.code === 'C62'
+              ? 7
+              : ['Gunma', 'Paleo'].includes(m.code)
+                ? 8
+                : hauled
+                  ? stars ||
+                    m.code === 'Hito' ||
+                    m.code === 'Ginga' ||
+                    m.code === 'C11' ||
+                    m.code === 'C57' ||
+                    m.code === 'Yama'
+                    ? 5
+                    : 4
+                  : (articulated ? 4 : 5) + (lse ? 2 : rearPanels) + handles + Number(mini))
       )
         throw Error('Unexpected equipment on the final wagon of ' + m.code);
       if (

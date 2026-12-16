@@ -1,4 +1,5 @@
 import { stationBell } from './nozomi-phone.js';
+import { bays, shunter } from './roundhouse.js';
 import { rainSound } from './umekoji.js';
 import { chinaSound } from './swallow.js';
 import { stampSound } from './hitoyoshi.js';
@@ -57,7 +58,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
     const { length, body, nose, steam, tour, engine } = stage;
     const { arms } = stage;
     const { boxes } = stage;
-    let yard;
+    let yard, table;
     if (boxes.length)
       frame.insertAdjacentHTML(
         'beforeend',
@@ -148,6 +149,13 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       );
       if (engine) {
         const controls = frame.querySelector('.rr-engine');
+        if (tour.turntable)
+          controls.insertAdjacentHTML(
+            'afterbegin',
+            action('turntable', 'Turntable', 'return', 'Turntable') +
+              action('park', 'Park', 'rail', 'Park') +
+              action('bay', 'Next bay', 'right', 'Next bay'),
+          );
         command('tour').parentElement.append(...controls.children);
         controls.remove();
       }
@@ -301,11 +309,16 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         if (selection === 'mark') markSlider();
       }
       const zoom = lens.scale(3, dt);
+      if (table?.active && table.step(dt, reduce.matches)) {
+        tableSlider();
+        if (!reduce.matches) effect?.(lockCoupler);
+      }
       const inside = selection === 'cab';
       stage.draw({
         ...view,
         zoom,
-        distance: metres,
+        distance: metres - (table?.distance ?? 0),
+        table,
         crank: (degrees * Math.PI) / 180,
         fanAngle,
         motion,
@@ -346,6 +359,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       }
       if (
         (join && !join.paused) ||
+        table?.active ||
         (yard && yard.time !== yard.target) ||
         revolving ||
         spinning ||
@@ -379,6 +393,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       );
     }
     function position(selection, downstairs) {
+      if (selection === 'turntable') return [0, 1.467, -Math.PI / 2, 0.387, 41, 36];
       if (selection === 'yard')
         return [boxes[yard.i].center, 4.693, -1.425, 0.274, 24.86, boxes[yard.i].length < 5 ? 13.98 : 19.44];
       if (selection === 'snow') return [-1.601, 1.741, -0.486, 0.137, 11.741, 10.37];
@@ -487,16 +502,33 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         if (!moved) motion = 0;
       }
       selection = id;
+      table = id === 'turntable' ? shunter() : undefined;
+      if (tour?.turntable) {
+        const b = command('turntable');
+        b.hidden = id === 'tour' || id === 'pistons';
+        b.innerHTML = icon('return') + (table ? 'Back' : 'Turntable');
+        b.setAttribute('aria-label', table ? 'Back to train' : 'Turntable');
+        command('park').hidden = command('bay').hidden = !table;
+        command('tour').hidden = !!table;
+      }
       const section = id === 'pistons';
       if (engine) {
-        command('pistons').hidden = id === 'tour';
+        command('pistons').hidden = id === 'tour' || !!table;
         command('pistons').setAttribute('aria-pressed', section);
         command('revolve').hidden = !section;
         playCycle(section && !reduce.matches);
       }
       spinning = id === 'wheels' && (!repeat || !spinning);
       open = id === 'door' && (!repeat || !open);
-      if (id === 'snow' || id === 'wheels' || id === 'cab' || id === 'tour' || id === 'meter' || section)
+      if (
+        table ||
+        id === 'snow' ||
+        id === 'wheels' ||
+        id === 'cab' ||
+        id === 'tour' ||
+        id === 'meter' ||
+        section
+      )
         door = 0;
       if (!repeat || !['wheels', 'door'].includes(id)) {
         [view.x, view.z, view.azimuth, view.elevation, view.radius, view.span] = position(id, downstairs);
@@ -624,7 +656,17 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
           jump.setAttribute('aria-label', title);
         }
       }
-      frame.classList.toggle('in-cab', inside || id === 'join' || section || id === 'mark' || loading);
+      frame.classList.toggle(
+        'in-cab',
+        !!table || inside || id === 'join' || section || id === 'mark' || loading,
+      );
+      if (table) {
+        cursor.setAttribute('aria-label', 'Choose a roundhouse bay');
+        cursor.max = bays - 1;
+        tableSlider();
+        invalidate();
+        return;
+      }
       if (loading) {
         cursor.setAttribute('aria-label', 'Choose a container');
         cursor.max = boxes.length - 1;
@@ -703,6 +745,23 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
           : seat + ' · ' + model.speed + ' km/h';
         updateSpeed();
       } else updateCar();
+      invalidate();
+    }
+    function tableSlider() {
+      const title = 'Bay ' + (table.road + 1);
+      cursor.value = table.road;
+      cursor.setAttribute('aria-valuetext', title);
+      cursor.parentElement.style.setProperty('--speed', (100 * table.road) / (bays - 1) + '%');
+      frame.querySelector('.rr-caption span').textContent =
+        title + ' · ' + (table.active ? 'Moving' : table.parked ? 'Parked' : 'Ready');
+      const label = table.parked ? 'Out' : 'Park';
+      const key = command('park');
+      key.innerHTML = icon(table.parked ? 'cab' : 'rail') + label;
+      key.setAttribute('aria-label', table.parked ? 'Drive out' : 'Park');
+    }
+    function selectBay(i) {
+      table.select(i);
+      tableSlider();
       invalidate();
     }
     function joinButton() {
@@ -1156,6 +1215,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
     }
     cursor.oninput = () => {
       if (yard) return selectBox(cursor.valueAsNumber);
+      if (table) return selectBay(cursor.valueAsNumber);
       if (selection === 'mark') {
         selectedSign = notice = cursor.valueAsNumber;
         markSlider();
@@ -1220,7 +1280,12 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       button.setAttribute('aria-label', title);
     }
     function actionFor(id) {
-      if (id === 'yard' && yard) preset('side');
+      if (id === 'turntable' && table) preset('front');
+      else if (id === 'bay' && table) selectBay((table.road + 1) % bays);
+      else if (id === 'park' && table) {
+        table.park();
+        tableSlider();
+      } else if (id === 'yard' && yard) preset('side');
       else if (id === 'hoist' && yard) {
         yard.target = 1 - yard.target;
         if (yard.target) yard.off.add(yard.i);
@@ -1508,6 +1573,14 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
     canvas.addEventListener('pointerdown', lens.start);
     function release(event) {
       if (!lens.release(event)) return;
+      if (table) {
+        const bay = stage.bayAt(event.clientX, event.clientY);
+        if (Number.isInteger(bay)) {
+          if (bay === table.road) actionFor('park');
+          else selectBay(bay);
+        }
+        return;
+      }
       if (yard) {
         const tap = stage.boxAt(event.clientX, event.clientY);
         if (tap === yard.i) actionFor('hoist');

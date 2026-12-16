@@ -26,6 +26,7 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 * On the [E233 Shonan](#two-floors-on-the-starter-train), **Inside** takes you into the selected car. **Green Car** jumps to the double-decker. Switch between **Downstairs** and **Upstairs** to see the same row on the other level.
 * On [D51 498](#open-the-blue-coach-windows) try **Inside → Open windows**. Slide to the last bay to look across the little table.
 * On [8630 Kyoto](#a-shower-on-the-open-train), choose **Rain** to draw the curtains or **Seats** to fold the benches at the back.
+* On [9600 Kyoto 9633](#park-in-the-roundhouse), choose **Turntable** and tap a numbered bay. Choose **Park** to back the engine inside.
 * On [C62 2 Tsubame](#lunch-on-the-tsubame), choose **Lunch**. Tap the silver cover to see what the chef has made. Try **Deck** in the observation car.
 * On [58654 SL Hitoyoshi](#stamp-a-postcard), choose **Stamp**. Press the wooden handle to print a red or blue seal on a souvenir.
 * In [C58 239 SL Ginga](#switch-on-the-planetarium) choose **Stars**. Tap the black globe to project a constellation onto the ceiling.
@@ -86,6 +87,22 @@ Open **Train shop → D51 → 3D → Pistons**. Drag the slider to **0°** and t
 **Play** turns the wheels slowly. Pinch out to see the piston rings or pinch in until you can follow the rod all the way to the second driving axle. Turn the engine around to see why the two sides move a quarter turn apart. Tap **Wheels** to put the covers back on.
 
 The [cylinder dimensions](../Art/SOURCES.md#steam-motion) differ across the fleet. On a D51, C62 or C57 the piston travels 660 mm. The other four engines have a 610 mm stroke. The simulated mechanism uses a fixed setting for steam admission. The cutaway shows the moving steel parts and omits steam flow.
+
+### Park in the roundhouse
+
+Choose **Steam → 9600 Kyoto 9633 → 3D → Turntable**. Tap a number above the doors, drag the slider or choose **Next bay**. Follow the gold line with your eyes. Which way will the bridge turn?
+
+| Choose a track | Tap **Park** |
+|---|---|
+| ![The 9600 on the turntable, with an amber line toward the fifth bay](Captures/Fleet/9600-turntable.jpg) | ![The locomotive backed into bay 12](Captures/Fleet/9600-parked.jpg) |
+
+**Out** brings the engine back to the middle. Picking another bay will also bring it out. You can watch the pistons and wheels turn all the way up to the bridge. The **Back** button beside **Park** brings the two passenger coaches back.
+
+| Open the end door | See the wooden seats |
+|---|---|
+| ![The front door swings inward, leaving the footboards clear](Captures/Fleet/9600-gate.jpg) | ![Blue seats and luggage racks in the OHa 35](Captures/Fleet/9600-saloon.jpg) |
+
+Choose **Inside** for a look down the aisle. Count the windows on one side. The first coach has eleven seating bays. The last has ten, with room for a guard behind the last partition. The game pairs [9633 with period coaches](../Art/SOURCES.md#9633-and-the-roundhouse) for a 56.56 m excursion train with 168 seats.
 
 ### A shower on the open train
 
@@ -976,7 +993,7 @@ The historical trains draw on the [Shinkansen design timeline](https://www.jttri
 | 23 | [C57](../Art/Fleet/C57.jpg) | 4-6-2 · [SL Yamaguchi and five 35 Series coaches](#run-the-little-steam-engine) |
 | 24 | [C58](../Art/Fleet/C58.jpg) | 2-6-2 |
 | 25 | [8620 Class · 8630 Kyoto](../Art/Fleet/8620.jpg) | 2-6-0 · [Open coaches, rain curtains and folding seats](#a-shower-on-the-open-train) |
-| 26 | [9600 Class](../Art/Fleet/9600.jpg) | 2-8-0 |
+| 26 | [9600 Kyoto 9633](../Art/Fleet/9600.jpg) | 2-8-0, OHa 35 and OHaFu 33 |
 | 55 | [D51 498 SL Gunma](../Art/Fleet/Gunma.jpg) | 2-8-2 · [Six blue coaches](#open-the-blue-coach-windows) |
 | 61 | [D51 200 Yamaguchi](../Art/Fleet/Yama.jpg) | 2-8-2 + 4-6-2 · [Double-header with C57 1](#drive-two-steam-engines-together) |
 | 62 | [C58 239 SL Ginga](../Art/Fleet/Ginga.jpg) | 2-6-2 · [KiHa 141 gallery cars and planetarium](#switch-on-the-planetarium) |

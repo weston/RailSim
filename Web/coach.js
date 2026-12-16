@@ -368,6 +368,12 @@ export function coachBatches(train, build, manufacturing, shared) {
       }
       templates.clear();
     },
+    // The leading car has its own instance range, so a shunt can leave
+    // the coaches behind without rebuilding wheelsets or running gear.
+    engineOnly(isolate) {
+      for (const { poses, meshes } of batches)
+        for (const m of meshes) m.visible = !isolate || poses[0].car === 0;
+    },
     update() {
       for (const { poses, meshes, bounds, local } of batches) {
         const batch = meshes[0];

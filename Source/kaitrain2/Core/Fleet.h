@@ -72,7 +72,7 @@ inline constexpr std::array<Profile,int(Series::Count)> fleet{{
     {"C57", "C57   Lady",          Finish::Graphite,0x63353b,0xb99860,0x783d41,1074,3,100,21,1.43,55,36,495},
     {"C58", "C58   Prairie",       Finish::Graphite,0x33423b,0xddbe7b,0x7f6241,923,3,85,20,1.44,54,34,407},
     {"8620","8620   8630 Kyoto",        Finish::Graphite,0x51372b,0xbf9652,0x80543e,866,3,95,18,1.39,48,29,320},
-    {"9600","9600   Class",        Finish::Graphite,0x413628,0xcdad7b,0x634438,948,3,65,19,1.41,53,38,345},
+    {"9600","9600   Kyoto 9633",   Finish::Graphite,0x462a29,0xcdad7b,0x1b3983,948,3,65,19,1.41,53,38,345},
     {"103", "JNR   103",           Finish::Lime,    0x87ac40,0xa7b78f,0x346352,229,4,100,20,1.42,38,32,490},
     {"201", "JNR   201",           Finish::Orange,  0xed6b1f,0x343940,0x893934,251,4,100,20,1.43,39,35,600},
     {"205", "JR   205",            Finish::Lime,    0xc6cbcb,0x315545,0x408572,268,4,100,20,1.44,34,37,615},
@@ -179,6 +179,7 @@ struct Spec {
         if(j21())return 637.;
         if(railStar())return 349.;
         if(umekoji())return 83.33+2.*30.;
+        if(kyuroku())return 94.85+32.7+33.2;
         if(swallow())return 145.17+34.5+5.*33.2+5.*35.1+39.2+44.3;
         if(hitoyoshi())return 83.33+3.*34.;
         if(ginga())return 100.2+42.1+33.3+32.5+38.7;
@@ -197,6 +198,7 @@ struct Spec {
         if(c37())return 48*275.;
         // KiHa 142 carries two engines. KiHa 143 adds a third at the tail.
         if(umekoji())return 810.;
+        if(kyuroku())return 724.;
         if(swallow())return 1610.;
         if(hitoyoshi())return 895.;
         if(ginga())return 1010.+2*220.+331.;
@@ -340,7 +342,9 @@ struct Spec {
     bool swallow()const{return series==Series::C62 && cars==14;}
     // The short boiler distinguishes the two museum coaches from old saved drafts.
     bool umekoji()const{return series==Series::Mogul && cars==3 && noseCm==800;}
-    bool heritage()const{return umekoji() || swallow() || hitoyoshi() || yamaguchi() || shitsugen() || ginga();}
+    bool kyuroku()const{return series==Series::Consolidation && cars==3 && noseCm==846;}
+    bool vintageCoaches()const{return kyuroku();}
+    bool heritage()const{return vintageCoaches() || umekoji() || swallow() || hitoyoshi() || yamaguchi() || shitsugen() || ginga();}
     bool tandem()const{return series==Series::Yamaguchi && cars==7;}
     bool helper(int car)const{return tandem() && car==1;}
     bool yamaguchi()const{return (series==Series::C57 && cars==6) || tandem();}
@@ -445,6 +449,7 @@ struct Spec {
         // Keep both extreme coupler faces in the envelope. The intermediate
         // joints split a half metre between the two adjoining bodies.
         if(umekoji())return !car?16.679:car==1?17.5:17.75;
+        if(vintageCoaches())return !car?16.313:car==cars-1?19.75:19.5;
         if(swallow())return !car?21.225:car==13?19.75:19.5;
         if(hitoyoshi())return !car?16.515:car==3?19.75:19.5;
         if(ginga())return !car?18.025:car==4?19.75:19.5;
@@ -491,6 +496,7 @@ struct Spec {
     double carOffset(int car)const{
         if(!car)return 0.;
         if(umekoji())return 17.179+18.*(car-1);
+        if(vintageCoaches())return length()+.5+20.*(car-1);
         if(swallow())return 21.725+20.*(car-1);
         if(hitoyoshi())return 17.015+20.*(car-1);
         if(ginga())return 18.525+20.*(car-1);
@@ -537,6 +543,7 @@ struct Spec {
     // the gangway. Work in the finished car's direction at both ends.
     double truckInset(int car,bool back)const{
         if(umekoji() && car)return 2.4+(back && car==2?.25:0.);
+        if(vintageCoaches() && car)return 2.75+(back && car==cars-1?.25:0.);
         if(swallow() && car)return car==13?3.25+(back?.25:0.):2.75;
         if(hitoyoshi() && car)return 2.75+(back && car==3?.25:0.);
         if(ginga() && car)return 2.75+(back && car==4?.25:0.);
@@ -628,6 +635,7 @@ inline Spec ridePreset(Series id){
         case Series::C11:case Series::C57:train.cars=6;break;
         case Series::C62:train.cars=14;break;
         case Series::Mogul:train.noseCm=800;break;
+        case Series::Consolidation:train.noseCm=846;break;
         case Series::Hitoyoshi:train.noseCm=800;train.cars=4;break;
         case Series::Paleo:case Series::Ginga:train.cars=5;break;
         case Series::Yamaguchi:train.cars=7;break;

@@ -43,6 +43,12 @@ Mapzen. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Adminis
 
 kaitrain2 quantizes the heights, groups sea samples and estimates structure types for gameplay. Mapzen and the source agencies have no role in those estimates.
 
+## 9633 and the roundhouse
+
+The [Kyoto Railway Museum catalogue](https://www.kyotorailwaymuseum.jp/enjoying/watching/vehicle/roundhouse-platform/) informs the engine length and number. The [9600 class record](https://ja.wikipedia.org/wiki/国鉄9600形蒸気機関車) informed the rigid three-axle tender. The coach pairing is an imagined excursion using the seating and end arrangements in [OHa 35 and OHaFu 33 photographs](https://kanorail.peewee.jp/PC/Oha35kei.htm). The cut woodwork, iron trim, lamps and fabric are original geometry and shaders.
+
+The [Cultural Affairs Agency record](https://kunishitei.bunka.go.jp/heritage/detail/102/00003895), [JR West photographs](https://www.westjr.co.jp/company/info/issue/bsignal/16_vol_166/bunkazai/) and [turntable dimensions](https://space-antenna.com/material-handling/content/rail-mounted-transfer/content/turntable.html) informed an original 20-bay inspection yard. Its bridge has a 20.45 m pit, evenly angled bays and tracks gauged to the game. The building depth, turn speed, controls and clearances are adapted for the shop. No reference images or plans are included.
+
 ## 8630 and the Kyoto Steam Train
 
 [National Museum of Nature and Science entry for 8630](https://sts.kahaku.go.jp/sts/detail.php?c=&city=&id=&no=100910131329&org=&p=251&pref=&word=&y1=&y2=), [photographs of the three-axle tender](https://ameblo.jp/miyashima/entry-12768463632.html) and [JR West's account of the new cars](https://www.westjr.co.jp/press/article/2015/09/page_7643.html) informed the dimensions. The [coach data sheet](https://www.westjr.co.jp/press/article/items/150916_00_sl_shiyou.jpg) specifies 18 m length, 2.8 m width, 4.6 m height, 30 tonnes per car and 208 seats including a four-place wheelchair area.

@@ -26,11 +26,19 @@ inline constexpr double tableAt(int j){return 2.421+1.856*j;}
 Model coach(const Spec&,int car,Seating*,Model*,Doors*,bool separateInterior);
 Model numbers(int car);
 Model deckDoor();
-Frame swing(const Spec&,int car,double fraction);
+Frame swing(const Spec&,int car,double fraction,int which=0);
 void headboard(Model&,V center,bool tail);
 void emblem(Model&,int side,double y);
 void interior(Model&,Plan,Seating*);
 void restaurant(Model&);
 void salon(Model&,Seating*);
 void observation(Model&,bool separate);
+}
+
+namespace rail::vintage {
+inline constexpr double pitch=1.47;
+inline int count(const Spec& s,int car){return car==s.cars-1?10:11;}
+inline double window(int j){return 2.39+j*pitch;}
+Model coach(const Spec&,int car,Seating*,Model*,Doors*);
+void compartment(Model&,const Spec&,int car,Seating*);
 }

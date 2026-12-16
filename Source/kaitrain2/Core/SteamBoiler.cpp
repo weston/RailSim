@@ -420,7 +420,7 @@ void bunker(Model& m,const Spec& s,Model& frame){
                 for(int v:{-1,1})frame.beam(Iron,p,p+V{v*half,0,.047},.108,.028);
             }
         }
-        if(s.series==Series::Hitoyoshi || s.umekoji()){
+        if(s.series==Series::Hitoyoshi || s.umekoji() || s.kyuroku()){
             frame.box(Iron,{mid,k*1.057,.783},{span-.151,.164,.187});
             for(double axle:gear.tenderX(s))for(int dir:{-1,1}){
                 V anchor{axle+.267*dir,k*1.127,.845};

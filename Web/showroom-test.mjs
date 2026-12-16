@@ -370,6 +370,21 @@ export async function showroomTest(browser, url, engine) {
               window.frameCheck.diesel = { z: o.instanceMatrix.array[14], count: o.count };
             if (o.name === 'Far hood') window.frameCheck.far = o.visible;
             if (o.name === 'Cylinder jacket') window.frameCheck.covered = o.visible;
+            if (o.name === 'Turntable bridge' && o.parent.visible) window.frameCheck.bridge = o.rotation.z;
+            if (o.name === 'Valve gear') window.frameCheck.axle = o.getWorldPosition(new Vector3()).length();
+            if (o.name === 'Roundhouse bay numbers' && o.parent.visible) {
+              const positions = o.geometry.getAttribute('position');
+              const pt = new Vector3()
+                .fromBufferAttribute(positions, 44)
+                .lerp(new Vector3().fromBufferAttribute(positions, 47), 0.5)
+                .applyMatrix4(o.matrixWorld)
+                .project(camera);
+              const rect = renderer.domElement.getBoundingClientRect();
+              window.frameCheck.bay12 = {
+                x: rect.x + ((1 + pt.x) * rect.width) / 2,
+                y: rect.y + ((1 - pt.y) * rect.height) / 2,
+              };
+            }
             if (o.name === 'Overhead bin' && !window.frameCheck.lockers.has(o.instanceMatrix)) {
               window.frameCheck.lockers.add(o.instanceMatrix);
               window.frameCheck.lids += o.count;
@@ -1101,6 +1116,55 @@ export async function showroomTest(browser, url, engine) {
     assert.doesNotMatch(await p.locator('.rr-caption span').textContent(), /Rear cab/);
     await slider.fill('27');
     assert.equal(await slider.getAttribute('aria-valuetext'), '27 km/h');
+    await action('turntable');
+    await p.waitForFunction(() => Math.abs(window.frameCheck.bridge + (4.5 * Math.PI) / 20) < 0.0001);
+    // Exercise reversals as well as the reduced-motion controls above.
+    const safe = await p.evaluate(async () => {
+      const { shunter, bays } = await import('./roundhouse.js');
+      const t = shunter();
+      t.park();
+      for (let i = 0; i < 137; i++) t.step(0.017, false);
+      if (t.distance < 1) return false;
+      for (const bay of [bays - 1, 0, 7]) {
+        t.select(bay);
+        t.park();
+        for (let k = 0; k < 840 && t.active; k++) {
+          const before = t.angle,
+            previous = t.distance;
+          t.step(0.021, false);
+          if (before !== t.angle && (previous !== 0 || t.distance !== 0)) return false;
+        }
+        if (t.active || t.distance < 31 || Math.abs(t.angle + ((bay + 0.5) * Math.PI) / bays) > 1e-5)
+          return false;
+      }
+      return true;
+    });
+    assert.ok(safe, 'The turntable must wait for the engine to return');
+    await fits(320, 568);
+    await fits(568, 320);
+    await fits(390, 844);
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Bay 5');
+    const sign12 = (await sample()).bay12;
+    await p.touchscreen.tap(sign12.x, sign12.y);
+    await p.waitForFunction(() => Math.abs(window.frameCheck.bridge + (11.5 * Math.PI) / 20) < 0.0001);
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Bay 12');
+    await action('park');
+    await p.waitForFunction(() => window.frameCheck.axle > 23.5);
+    assert.match(await p.locator('.rr-caption span').textContent(), /Bay 12.*Parked/);
+    await action('bay');
+    await p.waitForFunction(() => window.frameCheck.axle < 8.19);
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Bay 13');
+    await slider.fill('19');
+    await action('bay');
+    await p.waitForFunction(() => Math.abs(window.frameCheck.bridge + (0.5 * Math.PI) / 20) < 0.0001);
+    await action('turntable');
+    await p.waitForFunction(() => !window.frameCheck.bridge && window.frameCheck.axle < 0.001);
+    await action('tour');
+    await p.waitForFunction(() => window.frameCheck.windowView === 'pagoda.webp');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Bay 1 of 11');
+    await action('rear');
+    await action('tour');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Bay 1 of 10');
     await action('wheels');
     await p.keyboard.press('Escape');
     await closed();

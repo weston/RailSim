@@ -1,6 +1,7 @@
 // A stationary inspection track. Build only the train, rail section and
 // light rig. The ride renderer, terrain and timetable stay asleep.
 import * as T from 'three';
+import { roundhouse } from './roundhouse.js';
 import { snowplow } from './snowplow.js';
 import { counterView, iceCream } from './nozomi-counter.js';
 import { privateView, ekiben } from './rail-star.js';
@@ -208,6 +209,31 @@ function interiorTour(cars, body, code, head) {
   const restaurant = cars.findIndex((c) => c.restaurant);
   const pitch = body + 0.55;
   const suite = cars.findIndex((car) => car.recliner);
+  if (cars[1]?.vintage)
+    return {
+      title: 'Inside',
+      icon: 'coach',
+      firstNumber: 0,
+      unit: 'Bay',
+      label: 'Move along the blue seats',
+      pass: 'pagoda',
+      vintage: true,
+      turntable: code === '9600',
+      path(selected) {
+        const car = Math.max(1, selected),
+          c = cars[car];
+        return {
+          car,
+          count: c.rows,
+          start: -c.offset - c.start + 0.38,
+          distance: -(c.rows - 1) * c.pitch,
+          eye: 2.53,
+          tilt: -0.19,
+          yaw: Math.PI - 0.157,
+          turn: -1.284,
+        };
+      },
+    };
   if (cars[1]?.sash) {
     return {
       title: 'Inside',
@@ -709,7 +735,8 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
           tour?.souvenirs) &&
           ['CherryWood', 'CamphorWood', 'PersimmonWood', 'Timber'].includes(s.name)) ||
         (tour?.compartments && s.name === 'Oak') ||
-        (series === 'Paleo' && ['Timber', 'Oak', 'CamphorWood', 'CherryWood'].includes(s.name)) ||
+        ((series === 'Paleo' || tour?.vintage) &&
+          ['Timber', 'Oak', 'CamphorWood', 'CherryWood'].includes(s.name)) ||
         (['E261', 'E001', '87', 'Stars', 'G1140'].includes(series) &&
           ['CherryWood', 'CamphorWood'].includes(s.name))
       )
@@ -924,7 +951,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
     renderer.localClippingEnabled = !!hatch;
     const eyeRail = new T.Vector3();
     let firstFrame = true;
-    let gantry;
+    let gantry, shed;
     let lastDistance, lastDoor, lastX, night, lastSpeed, lastRear, lastMotion, lastLift, lastBlind;
     function draw({
       x,
@@ -942,6 +969,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
       wheels,
       pistons,
       yard,
+      table,
       arm,
       inside,
       join,
@@ -1144,6 +1172,20 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
         renderer.shadowMap.needsUpdate = true;
       }
       if (service) service(signPosition);
+      if (table) shed ??= roundhouse(track, trash, train, coaches, batches);
+      if (shed?.move(table)) renderer.shadowMap.needsUpdate = true;
+      let shuntY = 0;
+      if (table) {
+        const follow = table.follow;
+        const d = table.distance * 0.762;
+        z += 1.204 * follow;
+        x = -d * Math.cos(table.angle);
+        shuntY = 0.91 * (1 - follow) - d * Math.sin(table.angle);
+        azimuth += follow * (table.angle + Math.PI / 2) * 0.895;
+        elevation -= 0.196 * follow;
+        span -= 18 * follow;
+        radius -= 15 * follow;
+      }
       for (const m of covers) m.userData.originalFabric.value = motion;
       if (lastJoin !== join?.time) {
         renderer.shadowMap.needsUpdate = true;
@@ -1167,9 +1209,10 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
         distance = 0;
       }
       const size = Math.min(25, Math.max(join ? 6.8 : 12, span * 0.74));
-      if (x !== lastX || sun.shadow.camera.right !== size) {
+      if (x !== lastX || sun.shadow.camera.right !== size || sun.target.position.z !== -shuntY) {
         sun.target.position.x = lastX = x;
-        sun.position.set(x + 14, 29, 16);
+        sun.target.position.z = -shuntY;
+        sun.position.set(x + 14, 29, 16 - shuntY);
         Object.assign(sun.shadow.camera, {
           left: -size,
           right: size,
@@ -1385,7 +1428,13 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
         // Frame the loading lane above the controls on landscape phones.
         if (yard) z -= 0.43 + 1.816 * compact;
         const reach = radius * Math.cos(elevation);
-        const focusY = yard ? -2.58 : pistons && !diesel ? 1.184 * Math.tanh(5 * Math.sin(azimuth)) : 0;
+        const focusY = table
+          ? shuntY
+          : yard
+            ? -2.58
+            : pistons && !diesel
+              ? 1.184 * Math.tanh(5 * Math.sin(azimuth))
+              : 0;
         const forward = x + reach * Math.cos(azimuth),
           across = focusY + reach * Math.sin(azimuth);
         const eye = z + radius * Math.sin(elevation);
@@ -1396,19 +1445,21 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
         camera.lookAt(x, z, -focusY);
         hatch?.(wheels, across);
         // Leave the dock below the axles, even on short landscape phones.
-        const field = yard
-          ? 18.352 + 2.574 * compact
-          : headboard
-            ? 2.307
-            : pistons
-              ? diesel
-                ? 2.206
-                : 1.804
-              : join && !join.both
-                ? 2.974
-                : wheels || arm
-                  ? 4.48
-                  : 6.32;
+        const field = table
+          ? span * 0.659
+          : yard
+            ? 18.352 + 2.574 * compact
+            : headboard
+              ? 2.307
+              : pistons
+                ? diesel
+                  ? 2.206
+                  : 1.804
+                : join && !join.both
+                  ? 2.974
+                  : wheels || arm
+                    ? 4.48
+                    : 6.32;
         const fit = Math.max(span / camera.aspect, field) * (1 + 0.201 * compact - 0.121 * tall);
         camera.fov = T.MathUtils.radToDeg(2 * Math.atan(fit / (2 * zoom * radius)));
       }
@@ -1419,6 +1470,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
         room?.screen && motion > 0.196,
       );
       if (lookout || tour?.ocean) rails.visible = bed.visible = floor.visible;
+      if (table) rails.visible = bed.visible = floor.visible = false;
       eyeRail.set(camera.position.x, -camera.position.z, camera.position.y);
       if (!join && detail.update(eyeRail, mobile)) renderer.shadowMap.needsUpdate = true;
       for (const lights of lamps)
@@ -1529,6 +1581,13 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
         stroke: cars[0].stroke,
       },
       boxes,
+      bayAt(clientX, clientY) {
+        const r = canvas.getBoundingClientRect();
+        return shed?.pick(camera, {
+          x: (2 * (clientX - r.left)) / r.width - 1,
+          y: 1 - (2 * (clientY - r.top)) / r.height,
+        });
+      },
       boxAt(clientX, clientY) {
         const r = canvas.getBoundingClientRect();
         return (

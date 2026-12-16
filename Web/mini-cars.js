@@ -335,7 +335,20 @@ function firstNozomi(name) {
   `;
 }
 
+function moquette(name) {
+  if (name !== 'IndigoWeave') return '';
+  return `
+    vec2 p=vec2(vTuft.y,vTuft.z-vTuft.x);
+    vec2 q=p*vec2(27.,58.);
+    float fade=1.-smoothstep(.124,.703,length(fwidth(q)));
+    float nap=.084*cos(q.x*6.283+sin(.463*q.y))+.052*sin(6.283*q.y);
+    float stripe=.058*cos(63.1*p.x)+.023*cos(9.3*p.y);
+    diffuseColor.rgb*=vec3(1.1,1.176,1.272)*(.902+stripe+fade*nap);
+  `;
+}
+
 const patterns = {
+  9600: moquette,
   Paleo(name) {
     if (name !== 'PlumWeave') return '';
     return `
