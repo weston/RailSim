@@ -1,4 +1,4 @@
-// Make the reading example from the saved Driver photographs. Keep
+// Make the reading examples from the saved Driver photographs. Keep
 // the entire cab in both columns, including pillars and instruments.
 import assert from 'node:assert/strict';
 import { readFile, writeFile } from 'node:fs/promises';
@@ -6,8 +6,20 @@ import { chromium } from 'playwright-core';
 import { launch } from './launch.mjs';
 import { routes } from './routes.js';
 
-const { INPUT = 'BuildLocal/sights', SHEET = 'BuildLocal/CabWindows.webp' } = process.env;
-const examples = [
+const {
+  INPUT = 'BuildLocal/sights',
+  EXAMPLES = '60',
+  SHEET = EXAMPLES === '70' ? 'BuildLocal/Six-Windows.webp' : 'BuildLocal/CabWindows.webp',
+} = process.env;
+assert.ok(['60', '70'].includes(EXAMPLES), 'Choose the examples for 60 or 70 trains');
+const examples = EXAMPLES === '70' ? [
+  ['RailStar', 25, false, 'postTown', 'Look right for the dark shopfronts at Narai'],
+  ['400L', 19, true, 'kurobe', 'Find the red bridge over the Kurobe'],
+  ['E353', 33, false, 'whiteHeron', 'Look up for the white keep at Himeji'],
+  ['Max16', 14, true, 'topiary', 'Look left for the bear in the station gardens'],
+  ['Paleo', 31, false, 'blueSpan', 'Find the blue bridge beyond the boiler'],
+  ['885', 40, false, 'springs', 'Watch the steam rise above the baths'],
+] : [
   ['GSE', 39, false, 'balloons', 'Look for the balloons over the Saga plain'],
   ['E233', 10, true, 'E6', 'Find the Komachi among the maples'],
   ['0', 44, false, 'cave', 'Watch for the falls behind the green footbridge'],
@@ -61,7 +73,8 @@ try {
     for (const [index, row] of rows.entries()) {
       const y = 174 + index * step;
       label(row.train, 24, y - 19, 30, green);
-      label(row.trip, 122, y - 19, 30, ink);
+      const tripX = Math.max(122, 44 + Math.ceil(context.measureText(row.train).width));
+      label(row.trip, tripX, y - 19, 30, ink);
       for (const [i, { src, percent }] of row.frames.entries()) {
         const image = new Image();
         image.src = 'data:image/jpeg;base64,' + src;

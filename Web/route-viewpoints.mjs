@@ -15,6 +15,13 @@ function checkpoint(id, keys, reverse, original, length) {
   if (length <= starter) return original;
   const { scenery, profile } = shortProfile(routes[id], length / 1000, reverse);
   if (keys === scenery.meet?.code && scenery.meet.waiting) return (100 * (scenery.meet.at - 126)) / length;
+  if (keys === 'vermilion') {
+    // On the longer Tokaido tickets 42% can still be inside the
+    // tunnel. Wait for the red lattice to fill the windscreen.
+    const { sections } = scenery;
+    const entry = reverse ? length - 160 * (sections.lastIndexOf(keys) + 1) : 160 * sections.indexOf(keys);
+    return Math.max(original, (100 * (entry + 8)) / length);
+  }
   if (keys === 'seikan') {
     // The conduits begin at a whole-cell boundary inside the entrance.
     return (100 * (160 * profile.findIndex((cell) => cell[2] === 2) - 26)) / length;
@@ -115,6 +122,7 @@ const hinotori = {
     14: ['KiHa40', 27],
     28: ['EF210', 39],
     29: -80,
+    34: ['containerCrane', 143],
     38: -180,
     40: 80,
     47: ['700', 26],
@@ -152,7 +160,7 @@ const yamanote103 = {
   },
   returning: {
     2: cabWindow(115, 25),
-    4: cabWindow(190, 30),
+    4: ['vineyard', 145, 67.5],
     8: -5,
     11: cabWindow(90, 0),
     14: ['KiHa40', 18],
@@ -160,6 +168,7 @@ const yamanote103 = {
     29: cabWindow(-60, -20),
     31: cabWindow(90, 20),
     38: ['kagoPalms', 152],
+    40: cabWindow(0, 126),
     41: 65,
     47: ['700', 20],
     48: ['N700S', 20],
@@ -225,7 +234,9 @@ const tokaidoCab = {
     14: cabWindow(110, 0),
     24: cabWindow(80, 40),
     31: cabWindow(70, 30),
-    45: cabWindow(60, 40),
+    // Through the narrower portrait windscreen the chairs are
+    // still below the roofline when the dunes first come into view.
+    45: cabWindow(60, -145),
     48: 80,
   },
 };
@@ -256,6 +267,9 @@ const closer = {
     beamTrain: 60,
   },
 };
+
+// The bear fills the E4's left pane a little earlier in portrait.
+const maxCab = { outbound: closeLight, returning: { 14: cabWindow(71, 42) } };
 
 const cabs = {
   0: {
@@ -295,7 +309,7 @@ const cabs = {
       0: ['N700S', 16],
       1: ['E233', 26],
       3: ['barge', 130],
-      6: ['apron', 115],
+      6: cabWindow(['apron', 29], ['apron', 70]),
       17: ['shed', 110],
       23: ['uzumi', 148],
       24: ['hasagake', 52],
@@ -336,6 +350,7 @@ const cabs = {
       // N700S stays inside the opening between the blind and wiper.
       0: ['N700S', 26],
       1: ['E233', 40],
+      4: cabWindow(0, 54),
       6: 35,
       11: cabWindow(100, 40),
       22: -20,
@@ -349,10 +364,12 @@ const cabs = {
     },
   },
   700: { outbound: lighthouse },
+  RailStar: { outbound: lighthouse },
   923: { outbound: lighthouse },
   E7: {
     outbound: { 33: ['whiteHeron', 224], 41: ['iwakuro', 210] },
     returning: {
+      14: cabWindow(60, 47),
       24: cabWindow(['hasagake', 48], ['hasagake', 88]),
       29: cabWindow(-5, -25),
       31: cabWindow(['mikanRail', 126], ['mikanRail', 166]),
@@ -360,16 +377,28 @@ const cabs = {
     },
   },
   E3: { outbound: lighthouse, returning: { 48: ['falls', 198] } },
-  E259: { outbound: lighthouse },
-  E4: { outbound: closeLight },
+  '400L': { outbound: lighthouse, returning: { 48: ['falls', 198] } },
+  E235: { returning: { 4: cabWindow(0, 54), 45: cabWindow(0, -145) } },
+  // The Azusa cab has a wide pillar on the left. Wait for the barrels
+  // to enter the front window and catch Himeji before its roof is cut off.
+  E353: { outbound: { 33: ['whiteHeron', 262] }, returning: { 28: 220 } },
+  885: { outbound: { 33: ['whiteHeron', 257] }, returning: { 28: 234, 42: 134 } },
+  // On the airport express the bridge uprights hide the light. From
+  // the other window the houses clear the steelwork in both layouts.
+  E259: {
+    outbound: { 41: cabWindow(['iwakuro', 145], ['iwakuro', 198]) },
+    returning: { 4: 62 },
+  },
+  E1: { outbound: { 41: cabWindow(['iwakuro', 154], ['iwakuro', 233]) } },
+  E4: maxCab,
+  Max16: maxCab,
   E5: hayabusa,
   H5: hayabusa,
   E6: { outbound: { 41: ['nabeshima', 168] } },
   E2: { outbound: closeLight, returning: { 33: cabWindow(-31, 30), 50: feedingGround } },
-  E956: { returning: { 5: 150 } },
   E8: { outbound: closeLight, returning: { 48: ['falls', 216] } },
   LSE: {
-    outbound: { 48: 30 },
+    outbound: { 48: 108 },
     returning: { ...odakyu.returning, 11: cabWindow(100, 60), 41: ['nabeshima', 104] },
   },
   DD51: {
@@ -396,6 +425,7 @@ const cabs = {
     },
     returning: {
       2: 30,
+      4: ['vineyard', 141, 67.5],
       8: ['dairy', 166, 45],
       14: 85,
       15: 95,
@@ -415,15 +445,23 @@ const cabs = {
   },
   Rapit: {
     outbound: { 33: ['whiteHeron', 228], 41: cabWindow(['iwakuro', 133], ['iwakuro', 245]) },
-    returning: { 4: ['vineyard', 141, 67.5], 14: ['KiHa40', 45] },
+    returning: { 4: ['vineyard', 141, 67.5], 14: ['KiHa40', 45], 45: cabWindow(0, -118) },
   },
   G1140: ginza,
-  Stars: { returning: { 24: cabWindow(80, 40), 31: cabWindow(80, 40) } },
+  Stars: {
+    returning: { 24: cabWindow(80, 40), 31: cabWindow(80, 40), 45: ['pearStand', 34] },
+  },
   E233: tokaidoCab,
   Chuo: chuoCab,
   GSE: odakyu,
   VSE: odakyu,
-  KiHa40: { returning: { 41: 55, 45: 45, 50: ['kayanuma', 65] } },
+  KiHa40: {
+    returning: {
+      41: 55,
+      45: cabWindow(['windTurbines', 303], ['windTurbines', 316]),
+      50: ['kayanuma', 65],
+    },
+  },
   D51: {
     outbound: { ...steam.outbound, 31: cabWindow(['mikanRail', 37], ['mikanRail', 165]) },
     // The wiper clears the tail of the jet a little later on desktop.
@@ -451,13 +489,18 @@ const cabs = {
     },
     returning: {
       ...c57Cab.returning,
+      4: cabWindow(186, 61),
       6: ['jet', 300],
       14: ['KiHa40', 15],
       26: cabWindow(['lakeCruise', 58], ['lakeCruise', 310]),
       41: cabWindow(['iwakuro', 66], ['iwakuro', 250]),
     },
   },
-  C58: c11Cab,
+  // Keep both red uprights in sight as the bend curves away from the boiler.
+  C58: { ...c11Cab, returning: { ...c11Cab.returning, 35: -105 } },
+  // The harvest trailers disappear behind the Paleo's window shade.
+  // The blue truss between the orange groves fills the forward pane.
+  Paleo: { ...c11Cab, outbound: { ...sideWindow, 31: ['blueSpan', 20, 63] } },
   Ginga: { ...c11Cab, outbound: { ...sideWindow, 31: ['mikanRail', 153] } },
   8620: c57Cab,
   Hito: c57Cab,
@@ -467,6 +510,7 @@ const cabs = {
   Annaka: { returning: { 24: cabWindow(80, 50), 31: cabWindow(70, 30) } },
   E261: { outbound: { 5: ['sakuraArch', 100] }, returning: { 5: ['sakuraArch', 130] } },
   K80000: hinotori,
+  N100: { returning: { 4: ['vineyard', 113, 67.5] } },
   '001': {
     outbound: { 33: ['whiteHeron', 216], 41: ['iwakuro', 241] },
     returning: { 14: 50, 48: ['N700S', 38] },

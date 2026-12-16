@@ -79,11 +79,11 @@ Together the five sets cover **all 51 routes**. The four sets below add **40 mat
 
 ## Reading the sheets
 
-In the [60-train guide](TrackFleetSightlines.csv), find your train, origin and destination. Read the percentage from the **boarding station**. The desktop and phone columns can differ. On the E5 from Okayama, look right for the village below Seto Ohashi at 42.64% on desktop or 40.88% on a portrait phone. Coming back, look for the white lighthouse at 45.33% or 44.65%. [Six pairs of windscreens](Captures/Track/CabWindows.webp) show how much the view can change with screen shape.
+In the [70-train guide](TrackFleetSightlines.csv), find your train, origin and destination. Read the percentage from the **boarding station**. The desktop and phone columns can differ. On the E5 from Okayama, look right for the village below Seto Ohashi at 42.64% on desktop or 40.88% on a portrait phone. Coming back, look for the white lighthouse at 45.33% or 44.65%. [Six pairs of windscreens](Captures/Track/Six-Windows.webp) show how much the view can change with screen shape.
 
-The guide covers **6,120 short rides**. The start and end columns give a stretch where the landmark was visible at consecutive 20 m samples. In 9,275 of 12,240 views it appeared at every sample over the full 160 m checked. The shortest stretch was 60 m. See [how the guide treats pillars, side windows and shadows](TrackScenery.md#which-window-to-watch).
+The guide covers **7,140 short rides**. The start and end columns give a stretch where the landmark was visible at consecutive 20 m samples. In 10,713 of 14,280 views it appeared at every sample over the full 160 m checked. The shortest stretch was 60 m. See [how the guide treats pillars, side windows and shadows](TrackScenery.md#which-window-to-watch).
 
-Choose E233 for the ten-car Shonan or Chuo for the 12-car Chuo Rapid. Try the GSE, VSE or LSE to see over the front lounge. The E5, H5, N700S and Kamome have longer short rides on many lines. The [earlier cab guide](TrackSightlines.csv) lists these nine trains on an older build.
+Choose E233 for the ten-car Shonan or Chuo for the 12-car Chuo Rapid. Try the GSE, VSE or LSE to see over the front lounge. The E5, H5, N700S and Kamome have longer short rides on many lines. The [earlier cab guide](TrackSightlines.csv) lists these nine trains on an older build. The [60-train guide](https://github.com/weston/kaitrain2/blob/3efd2814bc8fd9352fa0f12dbedf52d939807c9d/Docs/TrackFleetSightlines.csv) covers the fleet through the second Ginza Line train.
 
 **Open the distance next to any line for a six-view journey.** Each sheet follows one ride through three Driver views and three Outside views. For example, follow [the Tama crossing into Yokohama](Captures/Track/Line-01.webp), [the climb to Kofu](Captures/Track/Line-04.webp) or [the crossings and dunes before Tottori](Captures/Track/Line-45.webp). Each row compares the same moment on both builds. The galleries contain **473 distinct matching pairs**. A separate [sequence in motion](Captures/Track/Reflections.webp) adds **nine pairs** from the Tama and Seto bridges and a tunnel in the mountains on the way to Kofu. Watch the reflection in the middle frame. For **six more pairs**, [follow the cranes](Captures/Track/Cranes.webp) from both directions on the E5. Together with the **12 pairs** in [Left or right?](#left-or-right), that makes **500 matched pairs**.
 
@@ -198,6 +198,8 @@ On the E353 out of Tokyo, find the brick cellar on the right as the cutting open
 
 These **24 pairs** use six different trains. Both [main at 77ceac0](https://github.com/weston/kaitrain2/commit/77ceac0c2ba61a1fc7e6e099c64c508719e567d7) and [scenery at 32f1e12](https://github.com/weston/kaitrain2/commit/32f1e12f30595b73d52785c12c51c1d40ce37603) include the same 70 trains. The six short tickets range from 1,760 to 7,360 m. Each pair keeps the same train, daylight, camera direction and distance from departure with the HUD hidden. Driver faces straight ahead. Outside looks back from ahead of the train.
 
+[See the six new cabs on desktop and phone](Captures/Track/Six-Windows.webp). Find the flower bear as the Max leaves Asahikawa, then look for the white keep at Himeji through the E353 windscreen.
+
 ### Seven cars at Yonago
 
 On Okayama → Yonago the sleeper comes out of the bend as you approach town. In [Driver](Captures/Track/Hakubi-Driver.webp), look through the left window at 81.43%. The earlier train has gone. The upper windows on the longer one are still sliding by. Come back at night in [Outside](Captures/Track/Hakubi-Outside.webp). At 24.68% the red tail lights draw level with the E233.
@@ -215,6 +217,8 @@ These **12 pairs** bring the total to **936 comparisons with main**. The top fou
 ### Comparing revisions
 
 Watch what happens when the camera moves just **0.4 mm**. Check [the plane at Narita, the windows in Sapporo and two views of the Sunrise](Captures/Track/Panels.webp). Then look at [the car ends on the Tama and by Fukuyama Castle, the ropeway at Yuzawa and a striped snow marker near Kushiro](Captures/Track/Edges.webp). Read each pair of crops left to right. The top pair is before the fix and the bottom pair is after.
+
+Through the steam cab window watch [the end of the platform](Captures/Track/PlatformEnds.webp) at Okayama, Chiba, Osaka and Takasaki. The thin black joint used to flash across the concrete. The [close-ups and pixel counts](TrackScenery.md#a-flash-beside-the-steam-cab) compare scenery revisions.
 
 **Six earlier checks** compare scenery revisions separately.
 

@@ -82,6 +82,7 @@ async function inspect({ train, id, reverse, percent, keys, capture }) {
       type === 'attic' ||
       (type === 'drum' && (paint === 0x603c2f || paint === 0x6e4836)) ||
       (type === 'box' && (paint === 0x975a32 || paint === 0xd98a33)),
+    blueSpan: (type, paint) => type === 'box' && paint === 0x155795,
     akashi: (_, paint) => paint === 0x72849b || paint === 0x6e7f92 || paint === 0x8597af,
     // Keep the trains, wharf, island and yard in place while checking
     // the transfer gantry, suspension bridge and red slipway steelwork.

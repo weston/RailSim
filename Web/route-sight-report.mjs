@@ -46,6 +46,7 @@ const subjects = {
   lakeCruise: 'Twin-hulled sightseeing boat on Lake Hamana',
   granite: 'White rocks in the Yamato River gorge',
   mikanRail: 'Orange crates on a hillside monorail',
+  blueSpan: 'Blue bridge between orange groves',
   containerCrane: 'Container crane on the quay',
   whiteHeron: 'White keep at Himeji',
   coal: 'Coal bunkers by the steelworks',
