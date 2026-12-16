@@ -475,6 +475,8 @@ unset TRAINS
 
 ## Which window to watch
 
+[Six windscreens, side by side](Captures/Track/CabWindows.webp) shows how the same scene fits in a desktop window and on a portrait phone. From Akita, the waiting Komachi sits in the middle of both E233 views at 34% of the trip. From Nagoya on the C57, the catamaran on Lake Hamana appears through the front window at 42.24% on the phone. On desktop, look through the left window at 50.99% to see its two bows. The columns show two screen sizes on the same game build.
+
 On the Senmo line from Kushiro, look through the front window of the D51 as you approach Kayanuma. At 70 metres from the platform centre, look left for the crane families. On a wide screen the nearest pair passes the side window 30 metres later. On the way back, watch for the log station with a yellow flag. You can see its gable between the pillar and the boiler.
 
 The [viewing positions](../Web/route-viewpoints.mjs) describe the photographs. They never move the camera or any scenery in the game. On longer short tickets the cab can reach the same view at a different percentage. Most positions follow a named landmark by distance. For example, the Seikan check starts 26 metres before the tunnel on longer tickets. On a narrow phone screen a pillar can hide something you can see through the side window on desktop. The guide can give two positions for the same subject. An engine with a long boiler may offer a better view of a different landmark on that line.
@@ -496,6 +498,8 @@ done
 REPORT=BuildLocal/TrackFleetSightlines.csv node Web/route-sight-report.mjs
 unset TRAINS
 ```
+
+To make the [six examples](Captures/Track/CabWindows.webp), run the survey with at least `GSE,E233,0,C57,E7,103` and use `node Web/route-sight-sheet.mjs`. This writes `BuildLocal/CabWindows.webp` from the saved full frames. To use a different folder set `INPUT` for both the report and the sheet.
 
 ## How to check that the mountains stay put
 
