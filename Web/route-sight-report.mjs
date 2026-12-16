@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFile, writeFile } from 'node:fs/promises';
 import start from '../BuildLocal/Web/core.mjs';
 import { distanceOf, firstTrain } from './rides.js';
-import { moments } from './route-sights.mjs';
+import { inView, moments } from './route-sights.mjs';
 import { viewpoint } from './route-viewpoints.mjs';
 import { routes } from './routes.js';
 
@@ -25,6 +25,7 @@ const subjects = {
   KiHa40: 'KiHa 40 beside the pond',
   EF210: 'Freight train along the Yodo',
   700: '700 series over Lake Hamana',
+  800: '800 series near Hakata',
   gantry: 'Cranes over the freight yard',
   ohikage: 'Old railway at the Ohikage tunnel',
   vineyard: 'Grapevines below Katsunuma',
@@ -37,6 +38,7 @@ const subjects = {
   pineRock: 'Pines on the rocks at Onuma',
   farmPond: 'Farm pond on the Sarobetsu plain',
   horses: 'Horses grazing on the eastern plain',
+  shed: 'Snow shed above Yuzawa',
   tulipTower: 'Three tulips above the park at Tonami',
   shirahige: 'Shirahige Shrine on the lakeshore',
   hasagake: 'Drying racks on the Obasute terraces',
@@ -48,9 +50,11 @@ const subjects = {
   coal: 'Coal bunkers by the steelworks',
   waterwheels: 'Three waterwheels in the paddies',
   kagoPalms: 'Palm trees on the way to Kagoshima',
+  seto: 'Fan of cables at the entrance to Seto Ohashi',
   iwakuro: 'Iwakuro village below Seto Ohashi',
   tadotsu: 'Sidings beside the Tadotsu workshops',
   conveyor: 'Quarry conveyor on the Hakubi Line',
+  pearStand: 'Pear crates and ladders near Tottori',
   windTurbines: 'Wind turbines along the coast',
   toji: 'Five-storey pagoda at Toji',
   cosmo: 'Ferris wheel on the waterfront',
@@ -106,9 +110,11 @@ const subjects = {
   falls: 'Waterfall between the portals at Shin-Kobe',
   beamTrain: 'Monorail on the Kokura approach',
   flock: 'Cranes above the reeds at Kushiro',
+  feedingGround: 'Cranes feeding beside Kayanuma Station',
+  kayanuma: 'Log station at Kayanuma',
 };
 
-function span({ approach, percent, visible, inner, drift }, metres) {
+function span({ approach, percent, visible, inner, drift, total }, metres) {
   const { samples } = approach;
   // An interrupted run must not join sightings on either side of a missing
   // frame. Only the ends of the ticket can shorten the sampling window.
@@ -118,6 +124,10 @@ function span({ approach, percent, visible, inner, drift }, metres) {
     if (at >= 0 && at < 100) offsets.push(offset);
   }
   assert.deepEqual(samples.map((s) => s.offset), offsets, 'Incomplete approach');
+  for (const sample of samples) {
+    assert.ok(sample.inner >= 0 && sample.inner <= sample.visible && sample.visible + sample.drift <= total);
+    assert.equal(sample.seen, inView({ ...sample, total }), 'Inconsistent visibility flag');
+  }
   let i = samples.findIndex((s) => s.offset === 0);
   assert.deepEqual(samples[i], { offset: 0, visible, inner, drift, seen: true }, 'Unmatched centre frame');
   let j = i;
@@ -165,9 +175,9 @@ for (const train of trains) {
         assert.equal(p.keys, key);
         assert.equal(p.percent, points[i].percent);
       }
-      // Directory names alone cannot distinguish a copied desktop run
-      // from a second capture through the portrait windscreen.
-      assert.notEqual(matches[0].total, matches[1].total, 'Expected distinct desktop and phone views');
+      // Detect duplicated and transposed runs even if both viewpoints agree.
+      assert.equal(matches[0].total, 1280 * 720, 'Expected the desktop windscreen');
+      assert.equal(matches[1].total, 390 * 844, 'Expected the portrait windscreen');
       rows.push([
         id,
         ...stops,

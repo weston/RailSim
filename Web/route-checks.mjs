@@ -19,6 +19,7 @@ import { checkStations } from './route-station-checks.mjs';
 import { waterfront, checkDock, checkContainers, checkGreatGate } from './route-water-checks.mjs';
 import { checkLoop, loopOffset } from './route-loop-checks.mjs';
 import { moments } from './route-sights.mjs';
+import { viewpoint } from './route-viewpoints.mjs';
 import { shots, galleries } from './route-frames.mjs';
 import { shortProfile, plotIndex, contact, beds, panel } from './route-profile.js';
 import { profile, terrainGrid } from './survey.js';
@@ -494,6 +495,24 @@ for (const [id, keys, out, back, returning = keys] of moments) {
   for (const point of [out, back]) assert.ok(point > 0 && point < 100);
 }
 
+// Exercise the cab guide even in the headless ride tests. A different
+// window may need an earlier picture of the same subject. Check that
+// both proposed views belong to this ticket before rendering them.
+function checkViewpoints(id, code, { km, scenery }) {
+  const metres = Math.round(km * 1000);
+  const present = new Set([...scenery.sections, ...scenery.sights.map((s) => s.kind)]);
+  if (scenery.meet) present.add(scenery.meet.code);
+  if (present.has('kayanuma')) present.add('feedingGround');
+  for (const reverse of [false, true]) {
+    const label = code + ' route ' + id + (reverse ? ' back' : ' out');
+    const wide = viewpoint(code, id, reverse, metres);
+    const portrait = viewpoint(code, id, reverse, metres, 'phone');
+    assert.equal(wide.keys, portrait.keys, label);
+    for (const key of wide.keys.split(' ')) assert.ok(present.has(key), label + ' missing ' + key);
+    for (const { percent } of [wide, portrait]) assert.ok(percent > 0 && percent < 100, label);
+  }
+}
+
 let lengths = 0,
   compatible = 0;
 for (const id of ids) {
@@ -516,6 +535,7 @@ for (const id of ids) {
   const trains = new Set(['E233', 'N700S', 'C11']);
   for (const { code } of models) {
     const run = ticket(id, false, code);
+    checkViewpoints(id, code, run);
     if (alignments.has(run.km))
       assert.deepEqual(run.course, alignments.get(run.km), 'train-dependent course');
     else {

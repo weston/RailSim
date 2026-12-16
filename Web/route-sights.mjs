@@ -55,3 +55,10 @@ export const moments = [
   [49, 'beamTrain', 72, 10],
   [50, 'flock', 37.5, 25.5],
 ];
+
+// Apply the same visibility test to live measurements and saved samples.
+// Count pixels beyond the five per cent margin at each side so a thin
+// sliver at the edge of the screen cannot pass.
+export function inView({ visible, inner, drift, total }) {
+  return visible > Math.max(2 * drift, total * 0.0005) && inner >= total * 0.0003;
+}

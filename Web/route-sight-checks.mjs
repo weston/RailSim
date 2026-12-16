@@ -6,7 +6,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { trainMetres, withGame } from './route-browser.mjs';
 import { distanceOf, firstTrain } from './rides.js';
 import { viewpoint } from './route-viewpoints.mjs';
-import { moments } from './route-sights.mjs';
+import { inView, moments } from './route-sights.mjs';
 
 async function inspect({ train, id, reverse, percent, keys, capture }) {
   const { sights, stretches } = await import('./wayside.js');
@@ -70,6 +70,9 @@ async function inspect({ train, id, reverse, percent, keys, capture }) {
     // under the village and lighthouse while measuring the buildings.
     greatGate: (type) => type === 'box' || type === 'drum',
     miyajimaFerry: (_, paint) => paint !== 0xd6f4ee,
+    // Only the stay and suspension cables. Leave both decks, the
+    // towers and the blue-white trusses in the comparison frame.
+    seto: (type, paint) => type === 'box' && paint === 0xc5cfd2,
     iwakuro: (type, paint) =>
       type === 'box' && (paint.isColor || [0xf4f1e5, 0xe1c594, 0x3b4854, 0xab5534, 0x674f3e].includes(paint)),
     nabeshima: (_, paint) => paint.isColor || [0xf4f1e5, 0x3b4854, 0x98aaa3].includes(paint),
@@ -159,10 +162,18 @@ async function inspect({ train, id, reverse, percent, keys, capture }) {
     };
   }
   let empty;
+  // Keep the shadows from the normal frame, including the subject's
+  // own shadow. A crane crossing overhead can darken the snow in the
+  // side window even when the bird itself is hidden by the cab roof.
+  const map = window.benchmarkRenderer.shadowMap;
+  const { autoUpdate, needsUpdate } = map;
   try {
     await board(meet);
+    map.autoUpdate = map.needsUpdate = false;
     empty = render();
   } finally {
+    map.autoUpdate = autoUpdate;
+    map.needsUpdate = needsUpdate;
     for (const undo of restore) undo();
     release();
   }
@@ -189,10 +200,6 @@ async function inspect({ train, id, reverse, percent, keys, capture }) {
 // Follow the landmark across the windscreen. Keep the scheduled centre
 // shot and require a run of at least four good views that includes it.
 // A glimpse on the far side of an obstruction cannot extend a run.
-function inView({ visible, inner, drift, total }) {
-  return visible > Math.max(2 * drift, total * 0.0005) && inner >= total * 0.0003;
-}
-
 async function approach(page, check, spec, result, metres) {
   const samples = [];
   for (let offset = -80; offset <= 80; offset += 20) {

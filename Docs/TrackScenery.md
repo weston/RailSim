@@ -471,6 +471,30 @@ BROWSER=webkit DEVICE=phone node Web/route-destination-checks.mjs
 unset TRAINS
 ```
 
+## Which window to watch
+
+On the Senmo line from Kushiro, look through the front window of the D51 as you approach Kayanuma. At 70 metres from the platform centre, look left for the crane families. On a wide screen the nearest pair passes the side window 30 metres later. On the way back, watch for the log station with a yellow flag. You can see its gable between the pillar and the boiler.
+
+The [viewing positions](../Web/route-viewpoints.mjs) describe the photographs. They never move the camera or any scenery in the game. On longer short tickets the cab can reach the same view at a different percentage. Most positions follow a named landmark by distance. For example, the Seikan check starts 26 metres before the tunnel on longer tickets. On a narrow phone screen a pillar can hide something you can see through the side window on desktop. The guide can give two positions for the same subject. An engine with a long boiler may offer a better view of a different landmark on that line.
+
+With `APPROACH=1`, the [browser check](../Web/route-sight-checks.mjs) takes samples every 20 metres up to 80 metres before and after the listed position. At least four consecutive samples have to show the subject, including the view at the listed point. Visibility can extend beyond the last sample. The game draws the normal scene twice to measure noise. Then the test hides just the subject and holds the shadows fixed. A crane's shadow on the snow can still be visible after the bird disappears behind the cab roof.
+
+The [same thresholds](../Web/route-sights.mjs) apply to every cab. A pixel counts if removing the subject changes a colour channel by more than 22 out of 255, provided two normal renders agreed to within eight. The subject must cover more than 0.05% of the screen and change more than twice as many pixels as the repeat render. After excluding the leftmost and rightmost 5% of the frame, at least 0.03% of the full image must still show the subject. It takes a person to judge how easy the landmark is to recognise.
+
+The [report](../Web/route-sight-report.mjs) checks the train, direction, landmark, camera position and screen size. It checks every visibility flag against the saved pixel counts, requires a complete set of samples within the ride and matches the middle sample to the saved view. In the ordinary `test-rides` run, the [survey checks](../Web/route-checks.mjs) verify that both proposed positions lie inside each ticket and the scene contains the chosen subject.
+
+To repeat the survey, follow the build and browser setup in [Reproduce the comparisons](#reproduce-the-comparisons). These positions use the [60-train game](https://github.com/weston/kaitrain2/commit/fbfcf6a019aee382cf5e696d16c7e411bfd8997c) with the test scripts in this checkout. The commands use Chromium at 1280 × 720 and WebKit at 390 × 844. For one train, set `TRAINS` to its code, such as `323`. Each browser checks 102 journeys per train.
+
+```sh
+export TRAINS=E233,E5,H5,N700S,Kamome,Chuo,GSE,VSE,LSE,E6,E7,923,0,500,E4,E235,E259,KiHa40,285,100,200,700,800,E8,E3,E2,D51,C62,C11,C57,C58,8620,9600,103,201,205,G1000,OM400,Rapit,K80000,K50000,N100,001,AE,E261,Stars,E001,87,EF210,EH500,DD51,M250,300,E1,E956,500W,Gunma,323,E926,G1140
+printf '%s\n' "$TRAINS" | tr ',' '\n' | while IFS= read -r train; do
+  TRAIN="$train" APPROACH=1 OUT="BuildLocal/sights/$train-desktop" node Web/route-sight-checks.mjs || exit 1
+  TRAIN="$train" APPROACH=1 DEVICE=phone BROWSER=webkit OUT="BuildLocal/sights/$train-phone" node Web/route-sight-checks.mjs || exit 1
+done
+REPORT=BuildLocal/TrackFleetSightlines.csv node Web/route-sight-report.mjs
+unset TRAINS
+```
+
 ## How to check that the mountains stay put
 
 The [horizon test](../Web/route-horizon-checks.mjs) reads the sky and terrain before the local railway draws over them. A camera remains twelve metres high at the midpoint of the ticket while the train moves from near departure to an open stretch near halfway and then to the approach at the far end. The camera and the track share the same change of coordinates every 160 metres. The distant landscape should stay still throughout. Moving the camera sideways by 160 metres must change the view.
@@ -598,11 +622,7 @@ To reproduce the [earlier Chuo sheets](https://github.com/weston/kaitrain2/blob/
 
 For the [five-train cab guide](https://github.com/weston/kaitrain2/blob/110ed664cfb83678a3071c6a91c1818b0c03cef2/Docs/TrackSightlines.csv) on the earlier build, omit `Chuo`, `GSE`, `VSE` and `LSE` from both train lists above. For the [six-train measurements](https://github.com/weston/kaitrain2/blob/9e687cccdb4942b24621f1e2ef95e577f8b22d10/Docs/TrackSightlines.csv), omit `GSE`, `VSE` and `LSE` and use the [build with the revised station signs](https://github.com/weston/kaitrain2/commit/c434f047e30958c2fb4e0869b52fad4569b31d48). For the [eight-train guide](https://github.com/weston/kaitrain2/blob/acf0c26f784c8bbc7b6bc770d95a10fcbcec8fdf/Docs/TrackSightlines.csv), omit `LSE` and use [the build with the GSE and VSE](https://github.com/weston/kaitrain2/commit/98f7e5cdb49ff092a43632754cd2394fe3ed9de9).
 
-With `APPROACH=1`, the test checks the landmark at 20-metre intervals up to 80 metres before and after the listed cab position. At least four successive frames, including that position, have to show it. Each sample compares a pair of identical views against the same shot with only the subject hidden. The tests count pixels inside the screen edges and check that removing the subject changes more pixels than animation noise.
-
-The [cab guide](TrackSightlines.csv) gives a point to look up and a continuous run of successful samples around it. Read each percentage from the station where you boarded. For example, on the E233 from Hiroshima, watch the mouth of the tunnel a quarter of the way to Okayama. A subject may stay visible beyond either end of the sampled stretch. The [report script](../Web/route-sight-report.mjs) checks the direction, train and selected landmark before joining the two sets of measurements. It also checks that the desktop and phone frames have different pixel counts, that no sample is missing inside the ride and that the centre sample matches the saved view.
-
-On longer tickets the check looks for the same landmarks in the same order. It measures back from each site in metres, with [separate distances for the approaches that frame differently](../Web/route-viewpoints.mjs). At Seikan the viewing position is 26 metres before the tunnel. The separate sky test looks at the same mouth from farther away. All trains use the same minimum pixel counts and repeat each view to measure rendering noise.
+The [nine-train guide](TrackSightlines.csv) records the earlier test at [9bfd224](https://github.com/weston/kaitrain2/commit/9bfd224745c9e1120f5f584eeb2163d64bf9626e). Use that checkout to reproduce those positions. The [fleet survey](#which-window-to-watch) selects positions for the other cabs too and excludes changes in the shadows.
 
 For the browser checks, use `BROWSER=webkit` with `DEVICE=phone`, `DEVICE=landscape` or `DEVICE=ipad` to exercise a touch layout. These use desktop WebKit with an emulated viewport.
 
