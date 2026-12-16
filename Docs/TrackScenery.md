@@ -534,6 +534,10 @@ The [26 side-by-side comparisons](TrackChecklist.md#left-or-right) put two E233s
 
 ## Timings at the photographed locations
 
+[All 816 pairs](TrackLandmarkTimings.csv) cover both directions and both cameras on each of the 51 lines. They include desktop Chromium and WebKit in portrait, tablet and landscape layouts. All four ran on a 16 GB M4 Mac mini. I have no measurements from physical iPhones or iPads.
+
+Each build supplied 293,760 intervals. On main, nine took more than 50 ms. With the scenery changes, 20 did. None of those intervals crossed a 160 m boundary. I repeated both builds twice at all 23 locations where either run had a frame over 50 ms or a 95th percentile above 22 ms. The longest frame among the 92 repeats was 35 ms. The CSV keeps the original readings.
+
 The [daylight sheets](../Web/track-views.mjs) use two positions on each line. The train passes the Driver position first. Farther along, Outside looks back at the same stretch. On the return journey the [profile](../Web/route-perf.mjs) swaps the cameras at those two positions. On Tokyo → Yokohama the two markers are 51% and 53% of the outbound trip. From Yokohama they are 47% in Driver and 49% in Outside.
 
 With `LANDMARKS=1` the E233 starts 80 metres before each marker. The browser draws 12 warm-up frames, then measures 360 frames with one 1/60 s simulation step per frame. It has to cross the marker. The [report](../Web/route-landmark-report.mjs) checks the two tickets against the photos and compares the actual start and end metres, layout, drawing buffer and number of samples. It counts 160 m boundaries crossed in those six seconds. If there are none, the corresponding time is blank.
