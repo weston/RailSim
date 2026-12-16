@@ -424,6 +424,7 @@ inline double bogiePitch(const Spec& s,int car=0){
     if(s.swallow() && car)return car==13?3.48:2.5;
     if(s.hitoyoshi() && car)return 2.1;
     if(s.ginga() && car)return car==4 || car==1?2.1:2.;
+    if(s.paleo() && car)return 2.1;
     if(s.shitsugen() && car)return car==2?2.45:2.1;
     if(s.number35(car))return 2.1;
     if(s.aichi())return car?1.9:2.2;

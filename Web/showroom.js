@@ -4,7 +4,7 @@ import { chinaSound } from './swallow.js';
 import { stampSound } from './hitoyoshi.js';
 import { musicBox } from './piano.js';
 import { cameraInput } from './lens.js';
-import { chuoRoll, roll as hakoneRoll } from './headboard.js';
+import { chuoRoll, paleoBadges, roll as hakoneRoll } from './headboard.js';
 import { displayTrack } from './showroom-stage.js';
 import { releaseAir, lockCoupler } from './morioka.js';
 import { openChime, closeChime } from './commuter.js';
@@ -65,8 +65,9 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       );
     const seats = tour?.motion;
     if (stage.keyboard) piano = musicBox(stage.keyboard, effect, () => pianoButton(aisle?.stop));
-    const curtain = model.code === 'LSE' || tour?.cloth;
-    const roll = tour?.cloth ? chuoRoll : hakoneRoll;
+    const badges = model.code === 'Paleo';
+    const curtain = model.code === 'LSE' || tour?.cloth || badges;
+    const roll = badges ? paleoBadges : tour?.cloth ? chuoRoll : hakoneRoll;
     let notice = 0,
       selectedSign = 0;
     const fukushima = ['200', '400L'].includes(model.code);
@@ -295,7 +296,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       const change = reduce.matches ? 1 : dt / 1.28;
       lift += Math.max(-change, Math.min(change, Number(swapped) - lift));
       if (notice !== selectedSign) {
-        const step = reduce.matches ? roll.length : dt * 1.16;
+        const step = reduce.matches ? roll.length : dt * (badges ? 1.779 : 1.16);
         notice += Math.max(-step, Math.min(step, selectedSign - notice));
         if (selection === 'mark') markSlider();
       }
@@ -382,6 +383,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         return [boxes[yard.i].center, 4.693, -1.425, 0.274, 24.86, boxes[yard.i].length < 5 ? 13.98 : 19.44];
       if (selection === 'snow') return [-1.601, 1.741, -0.486, 0.137, 11.741, 10.37];
       if (selection === 'mark') {
+        if (badges) return [-0.543, 2.351, -0.128, 0.091, 3.48, 2.223];
         const rear = view.x < -length / 2;
         return [rear ? 0.16 - length : -0.16, 1.579, rear ? Math.PI : 0, 0.169, 5.252, 3.491];
       }
@@ -458,10 +460,10 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         frame.querySelector('.rr-caption h2').textContent = title;
       }
       if (curtain) {
-        command('mark').hidden = tour.cloth && id === 'tour';
+        command('mark').hidden = ((tour.cloth || badges) && id === 'tour') || (badges && id === 'pistons');
         if (tour.cloth) clothButton(id === 'tour');
         const b = command('mark'),
-          label = id === 'mark' ? 'Next sign' : 'Sign';
+          label = badges ? (id === 'mark' ? 'Next badge' : 'Badge') : id === 'mark' ? 'Next sign' : 'Sign';
         b.innerHTML = icon(id === 'mark' ? 'right' : 'rail') + label;
         b.setAttribute('aria-label', label);
       }
@@ -631,10 +633,11 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         return;
       }
       if (id === 'mark') {
-        frame.querySelector('.rr-caption span').textContent =
-          'Service sign · Car ' + (view.x < -length / 2 ? model.rideCars : 1);
+        frame.querySelector('.rr-caption span').textContent = badges
+          ? 'C58 363 · Headboard'
+          : 'Service sign · Car ' + (view.x < -length / 2 ? model.rideCars : 1);
         cursor.max = roll.length - 1;
-        cursor.setAttribute('aria-label', 'Change the service sign');
+        cursor.setAttribute('aria-label', badges ? 'Change the badge' : 'Change the service sign');
         markSlider();
         invalidate();
         return;

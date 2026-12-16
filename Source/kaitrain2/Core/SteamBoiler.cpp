@@ -15,6 +15,7 @@ const char* identity(Series id){
         case C11:return "C11 171";
         case C57:return "C57 1";
         case Hitoyoshi:return "58654";
+        case Paleo:return "C58 363";
         case Ginga:return "C58 239";
         case C58:return "C58 1";
         case Mogul:return "8630";
@@ -107,7 +108,7 @@ void smokebox(Model& m,const Spec& s,double h,double r){
         }
     }else m.tube(Silver,{-.879,0,h-.006},{-.896,0,h-.331},.023);
     bool red=s.series==Consolidation || s.series==Yamaguchi;
-    numberPlate(m,{-.933,0,h+.374},{1,0,0},{0,1,0},identity(s.series),s.series==C11 || s.series==Gunma || s.series==Ginga || s.series==Yamaguchi?.123:.139,
+    numberPlate(m,{-.933,0,h+.374},{1,0,0},{0,1,0},identity(s.series),s.series==C11 || s.series==Gunma || s.bodySeries()==C58 || s.series==Yamaguchi?.123:.139,
                 Stripe,red?Carmine:Rubber);
     lantern(m,{-.914,0,h+r+.186},early?.184:.159,s.bodySeries()==Mogul);
     if(s.series!=Yamaguchi && (s.bodySeries()==D51||s.series==C62||red))lantern(m,{-1.032,-.35,h+r+.181},red?.136:.108,false);
@@ -269,6 +270,28 @@ void deflectors(Model& m,Series id,int side){
     const double y=side*1.224;
     V a{front-.151,y,low},b{front,y,low+.218},c{front,y,high-.394};
     V d{front-.377,y,high},e{rear,y,high},f{rear,y,low};
+    if(id==Paleo){
+        // Short, floating smoke deflectors. Two thin legs carry each
+        // rolled plate, leaving the steam pipe and the valve gear in view.
+        V root{-1.278,y,2.51},top{-1.629,y,3.565},aft{-3.896,y,3.565};
+        const V hem{-3.622,y,2.455},lip{0,-side*.126,.121};
+        const V toe{-1.221,y,2.649},nose{-1.221,y,3.145};
+        m.quad(Paint,root,toe,nose,top);
+        m.quad(Paint,root,top,aft,hem);
+        m.quad(Iron,top,top+lip,aft+lip,aft);
+        V border[]={root,toe,nose,top,top+lip,aft+lip,aft,hem,root};
+        for(int j=0;j<8;j++)m.tube(Iron,border[j],border[j+1],.019,8);
+        for(double x:{-1.74,-3.136}){
+            m.beam(Paint,{x+.127,y,1.742},{x,y,2.537},.084,.054);
+            m.beam(Iron,{x,y,3.415},{x-.105,y*.407,3.32},.037,.048);
+            for(double z:{2.56,2.645})m.tube(Alloy,{x,y,z},{x,y+.034*side,z},.019,8);
+        }
+        for(int j=0;j<18;j++){
+            auto p=top+(aft-top)*((j+.5)/18.)-V{0,0,.051};
+            m.tube(Iron,p,p+V{0,side*.021,0},.011,7);
+        }
+        return;
+    }
     if(id==Gunma){
         // Folded head and swept bottom edge. There is no square
         // maintenance hatch over the cylinder on these plates.

@@ -156,7 +156,9 @@ int shortRideMetres(const Spec& spec,double freightTonnes){
     for(int i=0;i<30*180&&run.speed<cap-.05;++i)
         run.advance(spec,{},1./30,1,freightTonnes,&road);
     const double braking=cap*cap/(2.*(spec.conventional()?.91:1.25));
-    return 160*int(std::ceil((run.position+braking+cap*14.)/160.));
+    // Allow one extra section for the unassisted C58 pulling four
+    // 12 Series coaches on the higher, steeper approaches.
+    return 160*(int(std::ceil((run.position+braking+cap*14.)/160.))+int(spec.paleo()));
 }
 void Trial::measure(double distance,double speed,const Motion& after,double dt,double terminal){
     if(finished||(!elapsed&&!after.speed))return;

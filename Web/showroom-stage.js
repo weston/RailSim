@@ -213,7 +213,8 @@ function interiorTour(cars, body, code, head) {
       title: 'Inside',
       icon: 'coach',
       firstNumber: 0,
-      label: 'Move along the blue seats',
+      label: code === 'Paleo' ? 'Move along the red seats' : 'Move along the blue seats',
+      pass: code === 'Paleo' ? 'kuma' : undefined,
       unit: 'Bay',
       motion: { id: 'sash', title: 'Open windows', back: 'Close windows', icon: 'shade', duration: 0.78 },
       path(selected) {
@@ -223,7 +224,7 @@ function interiorTour(cars, body, code, head) {
           car,
           count: rows,
           hasMotion: true,
-          start: -car * pitch - start + 0.395,
+          start: -(cars[car].offset ?? car * pitch) - start + 0.395,
           distance: -(rows - 1) * spacing,
           eye: 2.552,
           tilt: -0.173,
@@ -708,6 +709,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
           tour?.souvenirs) &&
           ['CherryWood', 'CamphorWood', 'PersimmonWood', 'Timber'].includes(s.name)) ||
         (tour?.compartments && s.name === 'Oak') ||
+        (series === 'Paleo' && ['Timber', 'Oak', 'CamphorWood', 'CherryWood'].includes(s.name)) ||
         (['E261', 'E001', '87', 'Stars', 'G1140'].includes(series) &&
           ['CherryWood', 'CamphorWood'].includes(s.name))
       )
@@ -1135,7 +1137,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
         renderer.shadowMap.needsUpdate = true;
       }
       if (museum && museum.update(!!room?.miniature)) renderer.shadowMap.needsUpdate = true;
-      if (series === 'LSE') updateSigns?.(signPosition);
+      if (series === 'LSE' || series === 'Paleo') updateSigns?.(signPosition);
       if (yard) gantry ??= cargoYard(track, trash, length, boxes);
       if (gantry?.pose(yard, dark)) {
         batches.update();
@@ -1551,7 +1553,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
           camera,
         );
         return [coaches[0], coaches.at(-1)].some(({ body }) => {
-          const sheet = body.getObjectByName('Service curtain');
+          const sheet = body.getObjectByName(series === 'Paleo' ? 'Seasonal headboard' : 'Service curtain');
           return sheet && ray.intersectObject(sheet, false).length;
         });
       },

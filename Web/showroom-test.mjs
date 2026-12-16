@@ -73,7 +73,7 @@ export async function showroomTest(browser, url, engine) {
     await tap('unlimited');
     await tap('close');
     await tap('trains');
-    assert.equal(await p.locator('.rr-peek').count(), 66);
+    assert.equal(await p.locator('.rr-peek').count(), 67);
     for (const width of [320, 390, 768, 1024]) {
       await p.setViewportSize({ width, height: 700 });
       const good = await p
@@ -465,6 +465,15 @@ export async function showroomTest(browser, url, engine) {
               window.frameCheck.middle = {
                 x: rect.left + ((1 + point.x) * rect.width) / 2,
                 y: rect.top + ((1 - point.y) * rect.height) / 2,
+              };
+            }
+            if (o.name === 'Seasonal headboard') {
+              const rect = renderer.domElement.getBoundingClientRect();
+              const pos = new Vector3().applyMatrix4(o.matrixWorld).project(camera);
+              window.frameCheck.badge = {
+                x: rect.left + (1 + pos.x) * rect.width * 0.5,
+                y: rect.top + (1 - pos.y) * rect.height * 0.5,
+                map: o.material.map.uuid,
               };
             }
             if (o.name === 'Service curtain') {
@@ -1450,6 +1459,38 @@ export async function showroomTest(browser, url, engine) {
     await action('balcony');
     await p.waitForFunction(() => window.frameCheck.balcony?.slide === -0.849);
     assert.equal(await slider.getAttribute('aria-valuetext'), 'Open deck · Car 13');
+    await action('close');
+    await closed();
+    await p.setViewportSize({ width: 390, height: 844 });
+    await tap('look:Paleo');
+    await ready();
+    await fits(320, 568);
+    await action('mark');
+    await p.waitForFunction(() => window.frameCheck.badge);
+    await fits(568, 320);
+    const seasonal = new Set();
+    for (const name of ['Blossom', 'River', 'Maple', 'Snow']) {
+      assert.equal(await slider.getAttribute('aria-valuetext'), name);
+      const face = (await sample()).badge;
+      seasonal.add(face.map);
+      await p.touchscreen.tap(face.x, face.y);
+      await p.waitForFunction((old) => window.frameCheck.badge?.map !== old, face.map);
+    }
+    assert.equal(seasonal.size, 4);
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Blossom');
+    await fits(320, 568);
+    await action('pistons');
+    await fits(320, 568);
+    await action('rear');
+    await action('tour');
+    await p.waitForFunction(() => window.frameCheck.windowView === 'kuma.webp');
+    assert.match(await p.locator('.rr-caption span').textContent(), /Inside.*4/);
+    await action('sash');
+    await p.waitForFunction(
+      () =>
+        window.frameCheck.sashes.length === 4 &&
+        window.frameCheck.sashes.every((z) => Math.abs(z - 0.445) < 0.0001),
+    );
     await action('close');
     await closed();
     await p.setViewportSize({ width: 390, height: 844 });

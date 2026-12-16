@@ -64,10 +64,10 @@ static void checkShortRides(){
         auto batch=preset(Series(i));
         if(s.umekoji())assert(s.cars==batch.cars && estimate(s).capacity==208 && !valid(s));
         else if(s.kihaPair())assert(s.cars==batch.cars && estimate(s).capacity==192 && !valid(s));
-        else if(s.conventional() && !citySet(s) && !s.takasaki() && !s.heritage() && !ls01(s) && !s.seto() &&
+        else if(s.conventional() && !citySet(s) && !s.series12() && !s.heritage() && !ls01(s) && !s.seto() &&
            !s.fittedExpress() && !s.nanatsu() && !s.jnrLocal() && !s.metroSet() && !s.railCargo() && !s.hauledGoods())assert(s==batch);
         else {
-            assert(s.cars>=(s.hitoyoshi()?4:s.ginga()?5:6) && s.cars<=16 && s.cars>batch.cars);
+            assert(s.cars>=(s.hitoyoshi()?4:s.ginga() || s.paleo()?5:6) && s.cars<=16 && s.cars>batch.cars);
             if(s.swallow())assert(estimate(s).capacity==682);
             else if(s.hitoyoshi())assert(estimate(s).capacity==132);
             else if(s.ginga())assert(estimate(s).capacity==176);

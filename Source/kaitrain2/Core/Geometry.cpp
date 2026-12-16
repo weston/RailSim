@@ -223,6 +223,15 @@ PBR material(Surface id,const Spec& spec) {
         if(id==PlumWeave)result.rgb=0x9c2520;
         if(id==GoldWeave)result.rgb=0x96734a;
     }
+    if(spec.paleo()){
+        if(id==Body){result.rgb=0x772332;result.metal=.263;result.rough=.217;}
+        if(id==Shell){result.rgb=0xe9c89b;result.metal=.29;result.rough=.337;}
+        if(id==Linen)result.rgb=0xc69773;
+        if(id==CabMist)result.rgb=0x6f4d3c;
+        if(id==Fabric)result.rgb=0x922047;
+        if(id==PlumWeave)result.rgb=0xa52455;
+        if(id==Carpet)result.rgb=0x5a534c;
+    }
     if(spec.ginga()){
         if(id==Body || id==Blue || id==CabBlue || id==Safflower){
             result.rgb=id==Body?0x1073c6:id==Blue?0x1457a3:id==CabBlue?0x174181:0x172c59;

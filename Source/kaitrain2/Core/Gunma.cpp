@@ -135,7 +135,7 @@ void gate(Model& m,FoldingDoors* folds,const TakasakiPlan& plan,double w,int k,i
 
 constexpr double eave=3.3335,corner=.144;
 void side(Model& m,const Spec& s,const TakasakiPlan& plan,int k,FoldingDoors* parts,Model* sash){
-    const double w=s.halfWidth(),length=s.length();
+    const double w=s.halfWidth(),length=plan.length;
     // The two cream stripes follow the tumblehome. Break them at the
     // inset blue doors, including the door beside the guard's window.
     auto skin=[&](double a,double b,double low,double high,Surface mat=Body,double y=0.){
@@ -239,7 +239,7 @@ void cornerSkin(Model& m,V end,double k,double w){
 }
 
 void vestibule(Model& m,const Spec& s,const TakasakiPlan& plan,int direction){
-    const double length=s.length(),w=s.halfWidth()-corner;
+    const double length=plan.length,w=s.halfWidth()-corner;
     const bool front=direction==1,guard=plan.generator && (front!=plan.reverse);
     const double x=front?0.:-length;
     const V n{double(direction),0,0};
@@ -338,7 +338,7 @@ void vestibule(Model& m,const Spec& s,const TakasakiPlan& plan,int direction){
     Face{p+n*.028,n}.plain(m,.366,.441,.126,Linen,.056,Linen);
 }
 
-void bay(Model& m,double d,int side,Seating* seats){
+void bay(Model& m,double d,int side,Seating* seats,bool renovated){
     // A shared seat pan and two fabric pads on each face of the
     // partition. The narrow metal handle stays on the aisle side.
     const double x=-d,y=.872*side;
@@ -351,8 +351,14 @@ void bay(Model& m,double d,int side,Seating* seats){
         for(int j=0;j<7;j++)m.box(Console,p(.547,-.361+j*.12,1.503),{.011,.093,.025});
         // The first and last backs have a wall behind them.
         m.box(Shell,p(.058,0,2.072),{.063,.938,.951});
-        upholster(m,Fabric,p(.334,0,1.658),{.244,.466,.072},{.061,.036,.049},false);
-        upholster(m,Fabric,p(.131,0,2.088),{.057,.438,.43},{.037,.021,.028},false);
+        const auto textile=renovated?PlumWeave:Fabric;
+        upholster(m,textile,p(.334,0,1.658),{.244,.466,.072},{.061,.036,.049},false);
+        upholster(m,textile,p(.131,0,2.088),{.057,.438,.43},{.037,.021,.028},false);
+        if(renovated){
+            m.box(Timber,p(.085,0,2.542),{.074,.957,.032});
+            for(double h:{1.839,2.191,2.445})
+                m.tube(Fabric,p(.187,-.421,h),p(.187,.421,h),.004,6);
+        }
         for(double t:{-.478,.478}){
             m.beam(Alloy,p(.092,t,1.804),p(.359,t,1.915),.025,.025);
             upholster(m,Shell,p(.297,t,1.946),{.222,.036,.029},{.032,.019,.017},false);
@@ -374,14 +380,59 @@ void bay(Model& m,double d,int side,Seating* seats){
     m.box(Iron,{x,side*1.291,1.901},{.181,.083,.085});
 }
 
-void interior(Model& m,const Spec& s,const TakasakiPlan& plan,Seating* seats){
-    const double length=s.length();
+// The Mitsumine-bound train has its sales counter in the first two
+// bays of car 4. The shorter cupboard opposite replaces just one bay.
+void souvenirCounter(Model& m,const TakasakiPlan& plan,int k){
+    const bool sale=k>0;
+    const double length=(sale?2.:1.)*plan.pitch-.061;
+    V center{-plan.near-.5*length,k*.907,1.272};
+    auto point=[&](double x,double y,double z){return center+V{x,k*y,z};};
+    m.box(CamphorWood,point(0,.037,.326),{length,.792,.666});
+    m.box(CherryWood,point(0,-.358,.372),{length-.069,.041,.583});
+    for(double x=-length*.5+.086;x<length*.5;x+=.128)
+        m.box(Timber,point(x,-.383,.368),{.098,.013,.523});
+    m.box(Bronze,point(0,-.384,.093),{length,.024,.032});
+    m.box(Oak,point(0,0,.695),{length,.927,.077});
+    m.box(Stripe,point(0,-.463,.698),{length,.009,.018});
+    if(!sale){
+        for(double x:{-.37,.37}){
+            m.box(Carpet,point(x,.017,.91),{.631,.593,.349});
+            m.box(Timber,point(x,.017,1.097),{.647,.613,.065});
+            for(double d:{-.184,.184})m.box(Rubber,point(x+d,.017,.944),{.046,.618,.402});
+        }
+        return;
+    }
+    // Glass lid and brass-edged display case for souvenir tins.
+    const V glass=point(.524,-.148,.744);
+    m.box(Iron,glass,{1.774,.559,.043});
+    m.box(Glazing,glass+V{0,0,.286},{1.763,.544,.011});
+    for(double side:{-1.,1.}){
+        m.box(Glazing,glass+V{0,side*.271,.148},{1.762,.008,.281});
+        m.box(Bronze,glass+V{0,side*.269,.287},{1.779,.022,.03});
+        m.box(Glazing,glass+V{side*.872,0,.148},{.01,.531,.281});
+        for(double end:{-.875,.875})
+            m.box(Bronze,glass+V{end,side*.269,.149},{.025,.025,.295});
+    }
+    for(int j=0;j<8;j++)for(int row:{-1,1}){
+        auto v=glass+V{(j-3.5)*.21,row*.125,.022};
+        m.tube(j%3==0?Body:j%3==1?CabBlue:RiverWeave,v,v+up*.102,.087,12);
+        m.tube(Stripe,v+up*.102,v+up*.116,.09,12);
+        m.tube(Linen,v+up*.116,v+up*.12,.073,12);
+    }
+    m.box(Iron,point(-1.072,.042,.813),{.504,.424,.148});
+    m.beam(Console,point(-1.072,-.093,.869),point(-1.072,.02,1.085),.446,.063);
+    m.box(Display,point(-1.072,-.087,.935),{.351,.041,.051});
+}
+void interior(Model& m,const Spec& s,const TakasakiPlan& plan,int car,Seating* seats){
+    const double length=plan.length;
     m.box(Iron,{-length/2.,0,1.085},{length-.048,2.409,.216});
     m.box(Carpet,{-length/2.,0,1.208},{length-.084,2.434,.109});
     const double span=plan.far-plan.near,x=-(plan.far+plan.near)*.5;
     m.box(Linen,{-length/2.,0,3.516},{length-.113,1.808,.085});
     for(int k:{-1,1}){
-        for(int j=0;j<plan.bays;j++)bay(m,plan.window(j),k,seats);
+        const bool service=s.paleo() && car==4;
+        if(service)souvenirCounter(m,plan,k);
+        for(int j=service?(k>0?2:1):0;j<plan.bays;j++)bay(m,plan.window(j),k,seats,s.paleo());
         for(int j=0;j<8;j++){
             const double y=k*(.934+j*.058);
             m.tube(j?Alloy:Silver,{-plan.near,y,3.072},{-plan.far,y,3.072},j?.011:.022,7);
@@ -445,7 +496,7 @@ void cooling(Model& m,double d,bool mesh){
 }
 
 void roof(Model& m,const Spec& s,const TakasakiPlan& plan,int car){
-    const double length=s.length(),w=s.halfWidth();
+    const double length=plan.length,w=s.halfWidth();
     // Rounded shoulders and shallow curved centre panel, with a blue
     // return end at both bulkheads and a continuous rain gutter.
     auto rim=[&](double a,double x){
@@ -489,10 +540,10 @@ void roof(Model& m,const Spec& s,const TakasakiPlan& plan,int car){
 }
 
 void runningGear(Model& m,Model& bogies,const Spec& s,const TakasakiPlan& plan,int car){
-    const double length=s.length();
-    const Car role=car==6?Car::Tail:Car::Coach;
-    for(double cx:{-s.bogieInset(),-length+s.bogieInset()})
-        truckFrame(bogies,s,role,cx,bogiePitch(s)*.5);
+    const double length=plan.length;
+    const Car role=car==s.cars-1?Car::Tail:Car::Coach;
+    for(double cx:{-s.truckInset(car,false),-length+s.truckInset(car,true)})
+        truckFrame(bogies,s,role,cx,bogiePitch(s,car)*.5);
     for(double k:{-1.,1.}){
         m.box(Seal,{-length*.5,.839*k,.936},{length-.314,.187,.143});
         m.tube(Iron,{-.099,k*1.044,.896},{-length+.099,k*1.044,.896},.026,7);
@@ -557,16 +608,26 @@ Model takasakiNumbers(const Spec& s,int car){
     Model m;
     const auto plan=takasakiPlan(s,car);
     constexpr const char* numbers[]={"","12-161","12-369","12-368","12-367","12-366","12-162"};
+    constexpr const char* chichibu[]={"","12-102","12-112","12-111","12-101"};
     for(double k:{-1.,1.}){
         const V n{0,k,0},right{-k,0,0};
         const double w=s.halfWidth();
-        numberPlate(m,{-s.length()*.5,k*(w-.011),1.468},n,right,numbers[car],.087,Shell,Body,false);
+        numberPlate(m,{-plan.length*.5,k*(w-.011),1.468},n,right,s.paleo()?chichibu[car]:numbers[car],.087,Shell,Body,false);
+        if(s.paleo()){
+            numberPlate(m,{-.5*(plan.near+plan.far),k*(w+.003),3.201},n,right,
+                        "PASSENGER CAR",.116,Stripe,Body,false);
+            for(double side:{-1.,1.}){
+                const double x=-.5*(plan.near+plan.far)+side*3.896;
+                m.box(Stripe,{x,k*(w+.004),3.201},{5.23,.014,.014});
+                m.box(Stripe,{x,k*(w+.004),1.772},{5.23,.014,.018});
+            }
+        }
         for(int i:{0,1}){
             V here{-plan.gate(i)+(i?1.:-1.)*(plan.leaf+.157),k*(w+.014),2.831};
             m.box(Shell,here,{.164,.014,.141});
             numberPlate(m,here+n*.006,n,right,std::to_string(car),.10,Blue,Shell,false);
             V inside{-(i?plan.far:plan.near)+(i?.041:-.041),.836*k,3.197};
-            numberPlate(m,inside,{i?1.:-1.,0,0},{0,i?1.:-1.,0},k>0?"GUNMA":std::to_string(car),
+            numberPlate(m,inside,{i?1.:-1.,0,0},{0,i?1.:-1.,0},k>0?(s.paleo()?"PALEO":"GUNMA"):std::to_string(car),
                         .078,Shell,Iron,false);
         }
     }
@@ -581,7 +642,7 @@ Model takasakiCoach(const Spec& s,int car,Seating* places,Model* frame,FoldingDo
         vestibule(m,s,plan,k);
     }
     roof(m,s,plan,car);
-    interior(m,s,plan,places);
+    interior(m,s,plan,car,places);
     runningGear(m,frame?*frame:m,s,plan,car);
     return m;
 }

@@ -336,6 +336,20 @@ function firstNozomi(name) {
 }
 
 const patterns = {
+  Paleo(name) {
+    if (name !== 'PlumWeave') return '';
+    return `
+      vec3 normalField=abs(cross(dFdx(vTuft),dFdy(vTuft)));
+      vec2 p=normalField.z>normalField.x?vTuft.xy:vTuft.yz;
+      vec2 q=p*vec2(23.,18.);
+      float fade=1.-smoothstep(.093,.547,length(fwidth(q)));
+      float ribs=.068*cos(q.x*8.44+sin(1.674*q.y));
+      vec2 mark=fract(q)-.5;
+      float diamond=1.-smoothstep(.054,.148,abs(abs(mark.x)+abs(mark.y)-.38));
+      float fleck=1.-smoothstep(.019,.082,length(mark));
+      diffuseColor.rgb*=.939+fade*(ribs+.122*diamond+.294*fleck);
+    `;
+  },
   '400L'(name) {
     if (!['CharcoalWeave', 'PlumWeave', 'RiverWeave'].includes(name)) return '';
     return `

@@ -378,6 +378,28 @@ void steamDetails(Model& m,const Spec& s,Model& frame,bool helper){
         if(s.series==Series::Yamaguchi && !s.tandem())yama::d51(m,s);
         if(s.yamaguchi())yama::decorate(m,s,h,helper);
         if(s.series==Series::Ginga)ginga::mark(m,h-.155);
+        if(s.series==Series::Paleo){
+            const V center{-.595,0,2.339},axis{1,0,0};
+            m.beam(Iron,center-axis*.414,center,.114,.104);
+            m.tube(Iron,center-axis*.051,center,.402,64);
+            m.tube(Bronze,center,center+axis*.014,.394,64);
+            m.tube(Stripe,center+axis*.014,center+axis*.029,.383,64);
+            m.tube(Body,center+axis*.029,center+axis*.038,.355,64);
+            for(int i=0;i<12;i++){
+                double a=i*pi/6;
+                V p=center+V{.029,.369*std::cos(a),.369*std::sin(a)};
+                m.tube(Bronze,p,p+axis*.012,.008,7);
+            }
+            numberPlate(m,center+axis*.041,axis,{0,1,0},"PALEO",.097,Stripe,Body,false);
+            numberPlate(m,center+V{.041,0,-.122},axis,{0,1,0},"363",.063,Stripe,Body,false);
+            for(int j=0;j<5;j++){
+                const double t=j*2.*pi/5.;
+                V p=center+V{.043,.077*std::sin(t),.177+.077*std::cos(t)};
+                m.tube(Plaster,p,p+axis*.006,.052,16);
+            }
+            V stamen=center+V{.043,0,.177};
+            m.tube(Yellow,stamen,stamen+axis*.007,.035,20);
+        }
         if(s.umekoji())kyoto::blossom(m,{-.592,0,h-.634},1,.287);
         if(s.swallow())swallow::headboard(m,{-.589,0,h-.579},false);
         if(s.series==Series::Hitoyoshi)hito::trimEngine(m,h);

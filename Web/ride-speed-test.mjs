@@ -446,7 +446,7 @@ export async function rideSpeeds(page, engine) {
                               ? 6
                               : m.code === 'Hito'
                                 ? 4
-                                : m.code === 'Ginga'
+                                : ['Ginga', 'Paleo'].includes(m.code)
                                   ? 5
                                   : m.cars))
       )
@@ -534,6 +534,7 @@ export async function rideSpeeds(page, engine) {
           m.code !== 'C62' &&
           m.code !== 'Hito' &&
           m.code !== 'Ginga' &&
+          m.code !== 'Paleo' &&
           m.code !== 'C11' &&
           m.code !== 'C57' &&
           m.code !== 'Yama' &&
@@ -614,6 +615,7 @@ export async function rideSpeeds(page, engine) {
         m.code !== 'C62' &&
         m.code !== 'Hito' &&
         m.code !== 'Ginga' &&
+        m.code !== 'Paleo' &&
         m.code !== 'C11' &&
         m.code !== 'C57' &&
         m.code !== 'Yama' &&
@@ -1277,6 +1279,25 @@ export async function rideSpeeds(page, engine) {
             )
         )
           throw Error('SL Yamaguchi seating, pitch or gates');
+      }
+      if (m.code === 'Paleo') {
+        if (
+          m.rideCapacity !== 324 ||
+          cars.map((c) => (c.seats?.length ?? 0) / 4).join(',') !== '0,80,88,88,68' ||
+          cars
+            .slice(1)
+            .some(
+              (c, i) =>
+                c.folding?.length !== 2 ||
+                c.parts.length !== 8 ||
+                !c.insignia?.length ||
+                Math.abs(c.offset - 18.55 - i * 21.3) > 0.001 ||
+                c.sash ||
+                c.chairs,
+            ) ||
+          Math.abs(cars.at(-1).span + cars.at(-1).offset - 103.475) > 0.001
+        )
+          throw Error('Paleo counter, 12 Series doors or coach spacing');
       }
       if (m.code === 'Gunma') {
         if (
@@ -2692,7 +2713,7 @@ export async function rideSpeeds(page, engine) {
           ? 13
           : m.code === 'C62'
             ? 7
-            : m.code === 'Gunma'
+            : ['Gunma', 'Paleo'].includes(m.code)
               ? 8
               : hauled
                 ? stars ||
@@ -2871,7 +2892,7 @@ export async function rideSpeeds(page, engine) {
     stock.dispose();
     return rides;
   });
-  assert.equal(results.length, 66);
+  assert.equal(results.length, 67);
   for (const r of results) {
     assert.ok(r.peak <= r.limit + 0.001 && Math.round(r.peak) === r.limit, JSON.stringify(r));
     assert.ok(r.resumed && r.paid === 100 && r.seconds < 170, JSON.stringify(r));

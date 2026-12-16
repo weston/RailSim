@@ -2068,10 +2068,16 @@ static void checkJoining(){
     assert(joiningGap(-1.)==joiningGap(0.) && joiningGap(joiningSeconds+1.)==0.);
 }
 
-static void checkTakasaki(){
-    const auto s=ridePreset(Series::Gunma);
-    assert(s.takasaki() && s.bodySeries()==Series::D51 && s.cars==7);
-    assert(estimate(s).capacity==512 && s.speedKmh==85 && s.trainLength()>148.);
+static void checkSeries12(Series id){
+    const auto s=ridePreset(id);
+    assert(s.series12() && s.speedKmh==85);
+    if(id==Series::Paleo){
+        assert(s.paleo() && s.bodySeries()==Series::C58 && s.cars==5);
+        assert(estimate(s).capacity==324 && std::abs(s.trainLength()-103.475)<1.e-6);
+    }else{
+        assert(s.takasaki() && s.bodySeries()==Series::D51 && s.cars==7);
+        assert(estimate(s).capacity==512 && s.trainLength()>148.);
+    }
     int total=0;
     for(int i=1;i<s.cars;i++){
         const auto plan=takasakiPlan(s,i);
@@ -2084,8 +2090,10 @@ static void checkTakasaki(){
         auto labels=takasakiNumbers(s,i);
         checkMesh(shell);checkMesh(trucks);checkMesh(sash);checkMesh(labels);
         checkLampPositions(s,shell,role,true);
-        const bool end=i==1 || i==6;
-        assert(end==plan.generator && seats.size()==(end?80:88));
+        const bool end=i==1 || i==s.cars-1;
+        const bool counter=s.paleo() && i==4;
+        assert(end==plan.generator && seats.size()==(counter?68:end?80:88));
+        assert(plan.length==s.length(i));
         total+=int(seats.size());
         size_t triangles=shell.triangles()+sash.triangles()+labels.triangles()+trucks.triangles();
         for(const auto& leaf:panels){
@@ -2105,6 +2113,7 @@ static void checkTakasaki(){
             // Face the window shelf in each bay. Both seats clear the
             // walkway and the full range of the sliding lower pane.
             const int j=int((-p.x-plan.near)/plan.pitch);
+            if(counter)assert(j>=(p.y>0?2:1));
             assert(j>=0 && j<plan.bays && std::abs(p.x+plan.window(j)+facing*.469)<1.e-6);
             assert(std::abs(p.y)>.54 && std::abs(p.y)<s.halfWidth()-.295 && p.z==1.73);
         }
@@ -2128,7 +2137,8 @@ static void checkTakasaki(){
 }
 
 static void checkFleet(){
-    checkTakasaki();
+    checkSeries12(Series::Gunma);
+    checkSeries12(Series::Paleo);
     checkJoining();
     checkPS208();
     checkRoofGear();
@@ -2152,10 +2162,10 @@ static void checkFleet(){
         "Seven Stars in Kyushu","Train Suite Shiki-shima","Twilight Express Mizukaze","EF210 Momotaro",
         "EH500 Kintaro","DD51 Diesel Locomotive","M250 Series Super Rail Cargo",
         "300 Series Nozomi","E1 Max","E956 ALFA-X","500W Nozomi","H5 Hayabusa","N700S-8000 Kamome",
-        "E233-0 Chuo Rapid","D51 498 SL Gunma","323 Series Osaka Loop","Odakyu 7000 Series Romancecar LSE","E926 East i","Ginza Retro","EH500-21 Annaka","D51 200 Yamaguchi","C58 239 SL Ginga","58654 SL Hitoyoshi","700 Hikari Rail Star","400 Series Tsubasa"};
+        "E233-0 Chuo Rapid","D51 498 SL Gunma","323 Series Osaka Loop","Odakyu 7000 Series Romancecar LSE","E926 East i","Ginza Retro","EH500-21 Annaka","D51 200 Yamaguchi","C58 239 SL Ginga","58654 SL Hitoyoshi","700 Hikari Rail Star","400 Series Tsubasa","C58 363 Paleo Express"};
     static_assert(sizeof(cases)/sizeof(*cases)==fleetSize);
     Studio gallery;assert(gallery.begin());
-    gallery.next(-1);assert(gallery.game.train.series==Series::Tsubasa400);
+    gallery.next(-1);assert(gallery.game.train.series==Series::Paleo);
     gallery.next(1);assert(gallery.game.train==Spec{});
     std::set<size_t> unique;
     std::array<int,6> families{};
@@ -2333,7 +2343,7 @@ static void checkFleet(){
         std::cout<<s.type().code<<"  "<<s.length()<<" m  design, mesh and ride passed\n";
     }
     assert(unique.size()==fleetSize);
-    assert((families==std::array<int,6>{24,11,11,11,4,5}));
+    assert((families==std::array<int,6>{24,12,11,11,4,5}));
     assert(ai.interpret("Blue C62 with two cars",{}).spec.series==Series::C62);
     for(int n:{87,100,103,200,201,205,285,300,400,500}){
         auto proposal=ai.interpret("go "+std::to_string(n)+" km/h",{});

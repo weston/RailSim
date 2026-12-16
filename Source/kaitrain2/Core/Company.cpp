@@ -55,6 +55,7 @@ Estimate estimate(const Spec& s){
     else if(s.ginga())capacity=32+62+64+18;
     else if(s.shitsugen())capacity=2*36+40+2*64;
     else if(s.yamaguchi())capacity=46+72+40+64+23;
+    else if(s.paleo())capacity=80+2*88+68;
     else if(s.takasaki())capacity=2*80+4*88;
     else if(s.steam())capacity=(s.cars-1)*52;
     else if(s.category()==Group::Luxury && !s.splitLevel())capacity=32*(s.cars-int(s.locomotive()));

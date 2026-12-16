@@ -137,6 +137,16 @@ Try **Inside** and find the low seats in the two observation rooms. The maple lo
 
 The [Kyushu excursion](../Art/SOURCES.md#58654-and-sl-hitoyoshi) measures 76.765 m. It has a three-axle tender, three 50 Series coaches and 132 seats. Find the gold boiler bands and the short smoke deflectors beside the headlamp. There is also a separate **8620 Mogul** in the shop.
 
+### Pick a badge on the Paleo Express
+
+Choose **C58 363 Paleo Express → 3D → Badge**. Tap the round badge or press **Next badge** to see Blossom, River, Maple and Snow. The badge changes in the viewer. Every ride starts with Blossom.
+
+| Blossom | Maple | Car 4 · Sales counter |
+|---|---|---|
+| ![Spring headboard on C58 363](Captures/Fleet/Paleo-blossom.jpg) | ![Orange leaves on the gold-rimmed badge](Captures/Fleet/Paleo-maple.jpg) | ![Glass display case and pink benches](Captures/Fleet/Paleo-counter.jpg) |
+
+Pick **Back → Inside** to see the souvenir tins, then **Open windows** to lift the lower panes. The [Paleo Express](../Art/SOURCES.md#c58-363-and-the-paleo-express) measures 103.475 m in the game, with 324 seats across four red 12 Series coaches. Compare its raised smoke deflectors with the taller side plates on the flag-carrying C58 1.
+
 ### Switch on the planetarium
 
 In the steam row find **C58 239 SL Ginga**. Look for the blue headboard. Turn the engine around and slide along the four coaches. Their paint changes from morning blue to midnight. Each has a different pattern in gold.
@@ -933,7 +943,7 @@ These are original interpretations adapted to one fictional line. The names belo
 
 ### Expanded roster
 
-The six tabs now hold 66 trains, including the existing KiHa 40 in City & local. Numbers in the first column are stable save IDs. Click a name for a rendered preview.
+The six tabs now hold 67 trains, including the existing KiHa 40 in City & local. Numbers in the first column are stable save IDs. Click a name for a rendered preview.
 
 | ID | Shinkansen | Detail |
 | ---: | --- | --- |
@@ -970,6 +980,7 @@ The historical trains draw on the [Shinkansen design timeline](https://www.jttri
 | 55 | [D51 498 SL Gunma](../Art/Fleet/Gunma.jpg) | 2-8-2 · [Six blue coaches](#open-the-blue-coach-windows) |
 | 61 | [D51 200 Yamaguchi](../Art/Fleet/Yama.jpg) | 2-8-2 + 4-6-2 · [Double-header with C57 1](#drive-two-steam-engines-together) |
 | 62 | [C58 239 SL Ginga](../Art/Fleet/Ginga.jpg) | 2-6-2 · [KiHa 141 gallery cars and planetarium](#switch-on-the-planetarium) |
+| 66 | [C58 363 Paleo Express](../Art/Fleet/Paleo.jpg) | 2-6-2 · [Four headboards, red coaches and a souvenir counter](#pick-a-badge-on-the-paleo-express) |
 | 63 | [58654 SL Hitoyoshi](../Art/Fleet/Hito.jpg) | 2-6-0 · [50 Series coaches and stamp desk](#stamp-a-postcard) |
 
 For the [steam roster](Captures/Steam.png), the numbers count leading, driving and trailing wheels. The coupled rods, crossheads and pistons follow wheel phase. Try the whistle from the cab, then watch the [D51 from outside](Captures/SteamChase.png). The boiler length control moves the cab and boarding position together. The tender shares the locomotive frame. The C11 carries its supplies on the engine. References include the [Kyoto Railway Museum roundhouse](https://www.kyotorailwaymuseum.jp/enjoying/watching/vehicle/roundhouse-platform/), [JSME historical examples](https://www.jstage.jst.go.jp/article/jsmetsd/2006/0/2006_55/_pdf#page=2) and [C11 description](https://www.kurogane-rail.jp/kurogane-doc/sl/elococ11.html).

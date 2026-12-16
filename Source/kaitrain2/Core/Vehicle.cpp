@@ -1595,8 +1595,8 @@ Model buildCar(Spec spec,Car role,CarBuild options){
         int car=role==Car::Tail?spec.cars-1:carIndex;
         return yama::coach(spec,car,seats,trucks,doors,separateInterior);
     }
-    if(spec.takasaki()){
-        int car=role==Car::Tail?6:carIndex;
+    if(spec.series12()){
+        int car=role==Car::Tail?spec.cars-1:carIndex;
         auto coach=takasakiCoach(spec,car,seats,trucks,folds,sash);
         if(!separatePanels)coach.mount(takasakiNumbers(spec,car),{});
         saloonGlass(coach,spec,0);

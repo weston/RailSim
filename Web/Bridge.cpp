@@ -429,7 +429,7 @@ struct Assembly {
         if(s.swallow())return cabins[swallow::Plan{car}.source()];
         if(s.heritage() || s.seto() || s.fittedExpress() || s.eastI() || s.nanatsu() || s.sixDoor(car))return cabins[car];
         if(s.osaka400() && car==3)return cabins[car];
-        if(s.takasaki())return cabins[takasakiShell(car)];
+        if(s.series12())return cabins[takasakiShell(s,car)];
         if(suburbanGreen(s,car) || chuoToilet(s,car) || loopCarFour(s,car))return cabins[car];
         if(shonanBoxes(s,car) && role==Car::Coach)return cabins[1];
         if(offsetTrailer(s,car))return cabins[car];
@@ -578,7 +578,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         const bool vDeck=hikariDeck(s,i);
         const bool dedicated=vDeck || buffetCar(s,i);
         const bool deckSeats=chuo(s) && suburbanGreen(s,i);
-        const bool folding=s.takasaki() && i>0;
+        const bool folding=s.series12() && i>0;
         const int source=s.swallow()?swallow::Plan{i}.source():i;
         if(source!=i){
             auto copy=val::global("Object").call<val>("assign",val::object(),cars[source]);
@@ -587,8 +587,8 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             cars.set(i,copy);
             continue;
         }
-        if(folding && takasakiShell(i)!=i){
-            auto copy=val::global("Object").call<val>("assign",val::object(),cars[takasakiShell(i)]);
+        if(folding && takasakiShell(s,i)!=i){
+            auto copy=val::global("Object").call<val>("assign",val::object(),cars[takasakiShell(s,i)]);
             copy.set("insignia",mesh(takasakiNumbers(s,i),true));
             cars.set(i,copy);
             continue;
@@ -749,6 +749,10 @@ val formation(const Spec& s,Assembly& train,Stage stage){
                 item.set("junior",object({{"x",val(eye.x-s.carOffset(i))},{"y",val(eye.y)},{"z",val(eye.z)},
                                           {"first",val(juniorFirst)}}));
             }
+        }
+        if(s.paleo()){
+            item.set("span",s.length(i));
+            item.set("offset",s.carOffset(i));
         }
         if(s.heritage()){
             item.set("span",s.length(i));
@@ -1452,7 +1456,7 @@ void movingFrames(Assembly& train,const Spec& s,int i,const Motion& run,bool one
     }else if(s.swallow() && i){
         if(doorGroups(s,role,i))train.frame(swallow::swing(s,i,doors));
     }else for(int j=0;j<doorGroups(s,role,i);j++)train.frame({doorPosition(s,doors,j,role,i)});
-    if(s.takasaki() && i)for(int j=0;j<4;j++)train.frame(foldingPose(s,i,j,run.door));
+    if(s.series12() && i)for(int j=0;j<4;j++)train.frame(foldingPose(s,i,j,run.door));
     if(s.mini())train.frame({stepPosition(s,i,run.door)});
     if(buffetCar(s,i))train.frame(buffetSpeed(run.speed));
     if(shop && juniorCar(s,i))
