@@ -532,6 +532,63 @@ On the [60-train build](https://github.com/weston/kaitrain2/commit/c7317d5e4ef9c
 
 The [26 side-by-side comparisons](TrackChecklist.md#left-or-right) put two E233s at the same distance on different lines. The [capture script](../Web/track-pairs.mjs) checks the ticket length and position in the simulation to within a millimetre. The first pair is one kilometre out of Tokyo. In the four additional sets a distance in metres can be a different fraction of each ticket. At 1,008 metres the train for Kochi has covered 45% of its journey, while the one for Matsuyama has covered 35%.
 
+## Timings at the photographed locations
+
+The [daylight sheets](../Web/track-views.mjs) use two positions on each line. The train passes the Driver position first. Farther along, Outside looks back at the same stretch. On the return journey the [profile](../Web/route-perf.mjs) swaps the cameras at those two positions. On Tokyo → Yokohama the two markers are 51% and 53% of the outbound trip. From Yokohama they are 47% in Driver and 49% in Outside.
+
+With `LANDMARKS=1` the E233 starts 80 metres before each marker. The browser draws 12 warm-up frames, then measures 360 frames with one 1/60 s simulation step per frame. It has to cross the marker. The [report](../Web/route-landmark-report.mjs) checks the two tickets against the photos and compares the actual start and end metres, layout, drawing buffer and number of samples. It counts 160 m boundaries crossed in those six seconds. If there are none, the corresponding time is blank.
+
+Build [main at 4fe326e](https://github.com/weston/kaitrain2/commit/4fe326eb43a8e2c0a30a792a84ab73bfc6c9ea42) and [scenery at fbfcf6a](https://github.com/weston/kaitrain2/commit/fbfcf6a019aee382cf5e696d16c7e411bfd8997c) with `Scripts/web.sh build` in separate checkouts. Set `MAIN_WEB` and `SCENERY_WEB` to their absolute `BuildLocal/Web` paths. Run the browser setup from [Reproduce the comparisons](#reproduce-the-comparisons) in this checkout. The builds take turns going first.
+
+```sh
+(
+    set -eu
+    unset ROUTES SCALE FRAMES LAPS TRAIN SKY FROM
+    export INPUT=BuildLocal/landmarks
+    mkdir -p "$INPUT"
+    for DEVICE in desktop phone ipad landscape
+    do
+        BROWSER=webkit
+        if [ "$DEVICE" = desktop ]
+        then
+            BROWSER=chromium
+        fi
+        export DEVICE BROWSER
+        for way in out back
+        do
+            unset BACK
+            if [ "$way" = back ]
+            then
+                export BACK=1
+            fi
+            for view in Driver Outside
+            do
+                CAMERA=1
+                if [ "$view" = Outside ]
+                then
+                    CAMERA=3
+                fi
+                case "$way-$view" in
+                    out-Driver|back-Outside) set -- main scenery ;;
+                    *) set -- scenery main ;;
+                esac
+                for version in "$@"
+                do
+                    BUILD=$MAIN_WEB
+                    if [ "$version" = scenery ]
+                    then
+                        BUILD=$SCENERY_WEB
+                    fi
+                    REPORT="$INPUT/$DEVICE-$way-$view-$version.json"
+                    BUILD="$BUILD" CAMERA="$CAMERA" LANDMARKS=1 REPORT="$REPORT" node Web/route-perf.mjs
+                done
+            done
+        done
+    done
+    REPORT=BuildLocal/TrackLandmarkTimings.csv node Web/route-landmark-report.mjs
+)
+```
+
 ## Reproduce the comparisons
 
 Each pair uses the same short ticket, train, direction, camera, percentage, lighting and hidden HUD. The regional, crossing and night sheets use an E233. The [longer ticket comparisons](../Web/track-review.mjs) use an E5 and include the return from Yokohama. Driver crops the same part of each windscreen. Outside shows the full frame and looks back, so it often stops a little later. The [six views of each line](TrackChecklist.md#reading-the-sheets) reuse both regional frames and add two more points in each camera. The five starter comparisons use frames from the regional sheets. For the crossings and night rides, Outside shows the return journey.

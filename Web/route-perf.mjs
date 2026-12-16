@@ -3,6 +3,8 @@
 // samples. Use VIEW=rides Scripts/web.sh profile for normal-speed UI timing.
 import { writeFile } from 'node:fs/promises';
 import { routes } from './routes.js';
+import { distanceOf, firstTrain } from './rides.js';
+import { daytime } from './track-views.mjs';
 import { withGame } from './route-browser.mjs';
 
 const {
@@ -12,9 +14,10 @@ const {
   TRAIN = 'E233',
   CAMERA = '1',
   LAPS = '1',
-  SCALE = '8',
+  LANDMARKS,
+  SCALE = LANDMARKS === '1' ? '1' : '8',
   FROM = '0.04',
-  FRAMES = '0',
+  FRAMES = LANDMARKS === '1' ? '360' : '0',
   REPORT,
 } = process.env;
 const ids = ROUTES?.split(',').map(Number) ?? routes.map((r) => r.id);
@@ -26,9 +29,26 @@ const job = {
   train: TRAIN,
   view: Number(CAMERA),
   warp: Number(SCALE),
-  progress: Number(FROM),
+  ...(LANDMARKS === '1' ? { landmarks: true } : { progress: Number(FROM) }),
   frames: Number(FRAMES),
 };
+
+// Start 80 m before the location on the comparison sheet. Outside looks
+// back. Coming home, the Driver sees that stretch first and Outside
+// passes the point where we took the outbound Driver picture.
+function landmark(id) {
+  if (!job.landmarks) return {};
+  if (job.train !== firstTrain || ![1, 3].includes(job.view) || job.warp !== 1 || job.frames !== 360)
+    throw Error('LANDMARKS=1 uses E233, Driver or Outside, and 360 frames at normal speed');
+  const [line, driver, outside] = daytime[id];
+  const photo = (job.view === 1) !== job.reverse ? driver : outside;
+  const percent = job.reverse ? 100 - photo : photo;
+  const length = Math.round(distanceOf(id) * 1000);
+  const target = (length * percent) / 100;
+  if (line !== id || !(target > 80 && target < length)) throw Error('Invalid photograph on line ' + id);
+  return { target, progress: (target - 80) / length };
+}
+
 const round = (n) => Math.round(n * 10) / 10;
 function stats(unsorted, ms = true) {
   const x = unsorted.slice().sort((a, b) => a - b),
@@ -77,6 +97,7 @@ await withGame(async (page, check, browser) => {
   };
   for (let lap = 0; lap < Number(LAPS); lap++)
     for (const id of ids) {
+      const site = landmark(id);
       const segment = await page.evaluate(
         async (args) => {
           const { core, scene } = window.benchmark,
@@ -155,10 +176,20 @@ await withGame(async (page, check, browser) => {
             triangles,
           };
         },
-        { ...job, id },
+        { ...job, id, ...site },
       );
       check();
-      const row = { id, lap: lap + 1, ...segment };
+      if (job.landmarks) {
+        const { from, to, intervals, length } = segment;
+        if (
+          Math.abs(from + 80 - site.target) > 0.001 ||
+          to < site.target ||
+          intervals.length !== job.frames ||
+          length !== Math.round(distanceOf(id) * 1000)
+        )
+          throw Error('Did not cover the photograph on line ' + id);
+      }
+      const row = { id, lap: lap + 1, target: site.target, ...segment };
       segments.push(row);
       const frame = stats(segment.intervals);
       console.log(
