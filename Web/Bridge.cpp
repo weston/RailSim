@@ -9,6 +9,7 @@
 #include "GranClass.h"
 #include "Gunma.h"
 #include "Yamaguchi.h"
+#include "Swallow.h"
 #include "Kushiro.h"
 #include "Hayabusa.h"
 #include "Supreme.h"
@@ -423,6 +424,7 @@ struct Assembly {
     std::map<int,Seating> cabins;
     Seating& places(const Spec& s,int car){
         const auto role=roleOf(s,car);
+        if(s.swallow())return cabins[swallow::Plan{car}.source()];
         if(s.heritage() || s.seto() || s.fittedExpress() || s.eastI() || s.nanatsu() || s.sixDoor(car))return cabins[car];
         if(s.osaka400() && car==3)return cabins[car];
         if(s.takasaki())return cabins[takasakiShell(car)];
@@ -575,6 +577,14 @@ val formation(const Spec& s,Assembly& train,Stage stage){
         const bool dedicated=vDeck || buffetCar(s,i);
         const bool deckSeats=chuo(s) && suburbanGreen(s,i);
         const bool folding=s.takasaki() && i>0;
+        const int source=s.swallow()?swallow::Plan{i}.source():i;
+        if(source!=i){
+            auto copy=val::global("Object").call<val>("assign",val::object(),cars[source]);
+            copy.set("offset",s.carOffset(i));
+            copy.set("insignia",mesh(swallow::numbers(i),true));
+            cars.set(i,copy);
+            continue;
+        }
         if(folding && takasakiShell(i)!=i){
             auto copy=val::global("Object").call<val>("assign",val::object(),cars[takasakiShell(i)]);
             copy.set("insignia",mesh(takasakiNumbers(s,i),true));
@@ -743,6 +753,17 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             item.set("offset",s.carOffset(i));
             if(i && !s.helper(i) && doorGroups(s,role,i)==1 && entryCenter(s,role,0,i)<-10)item.set("aftOnly",true);
             if(shop && s.yamaguchi() && i==s.cars-1)item.set("balcony",mesh(yama::deckDoor(),true));
+            if(s.swallow() && i){
+                item.set("insignia",mesh(swallow::numbers(i),true));
+                if(i!=9)item.set("swing",true);
+                if(role==Car::Tail){
+                    item.set("doorPart",doorPart);
+                    if(shop){
+                        item.set("salon",true);
+                        item.set("balcony",mesh(swallow::deckDoor(),true));
+                    }
+                }
+            }
             if(shop && i && s.hitoyoshi())item.set("hitoyoshi",i);
             if(shop && i && s.ginga())item.set("ginga",i);
             if(shop && i && s.shitsugen()){
@@ -1378,6 +1399,8 @@ void movingFrames(Assembly& train,const Spec& s,int i,const Motion& run,bool one
     const double doors=s.vse() && role!=Car::Coach && !shop?0.:run.door;
     if(s.lse()){
         for(int j=0;j<2;j++)train.frame(foldingPose(s,i,j,doors));
+    }else if(s.swallow() && i){
+        if(doorGroups(s,role,i))train.frame(swallow::swing(s,i,doors));
     }else for(int j=0;j<doorGroups(s,role,i);j++)train.frame({doorPosition(s,doors,j,role,i)});
     if(s.takasaki() && i)for(int j=0;j<4;j++)train.frame(foldingPose(s,i,j,run.door));
     if(s.mini())train.frame({stepPosition(s,i,run.door)});

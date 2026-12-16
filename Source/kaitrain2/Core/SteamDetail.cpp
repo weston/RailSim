@@ -2,6 +2,7 @@
 #include "Janney.h"
 #include "Yamaguchi.h"
 #include "Ginga.h"
+#include "Swallow.h"
 #include "Hito.h"
 #include "NumberPlate.h"
 #include <algorithm>
@@ -376,6 +377,7 @@ void steamDetails(Model& m,const Spec& s,Model& frame,bool helper){
         if(s.series==Series::Yamaguchi && !s.tandem())yama::d51(m,s);
         if(s.yamaguchi())yama::decorate(m,s,h,helper);
         if(s.series==Series::Ginga)ginga::mark(m,h-.155);
+        if(s.swallow())swallow::headboard(m,{-.589,0,h-.579},false);
         if(s.series==Series::Hitoyoshi)hito::trimEngine(m,h);
         if(s.series==Series::Gunma){
             gunmaMark(m,h-.695);

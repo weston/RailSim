@@ -79,6 +79,7 @@ inline bool hasDecks(const Spec& s,Car role,int car=1){
 }
 // The sleeper fits two levels under a conventional-line roof.
 inline double shellHeight(const Spec& s,Car role,int car=1){
+    if(s.swallow() && role!=Car::Lead)return 3.802;
     if(s.hitoyoshi() && role!=Car::Lead)return 3.76;
     if(s.ginga() && role!=Car::Lead)return 3.65;
     if(s.nanatsu() && role!=Car::Lead)return 4.08;
@@ -89,6 +90,7 @@ inline double shellHeight(const Spec& s,Car role,int car=1){
     return grandHikariSet(s)?4.49:std::max(4.35,s.roof());
 }
 inline int doorGroups(const Spec& s,Car role,int car=1){
+    if(s.swallow())return role==Car::Coach && car==9?0:1;
     if(s.hitoyoshi())return 1;
     if(s.ginga())return role==Car::Coach && car==1?2:1;
     if(s.shitsugen())return role==Car::Coach && car!=1?2:1;
@@ -135,6 +137,11 @@ inline double localEntry(const Spec& s,Car role,int i,int car=1){
 }
 // Door centres in the finished car, after turning the last cab around.
 inline double entryCenter(const Spec& s,Car role,int i,int car=1){
+    if(s.swallow()){
+        if(role==Car::Lead)return s.door();
+        if(role==Car::Tail)return -.947;
+        return car==1?-18.78:-.655;
+    }
     if(s.hitoyoshi()){
         if(role==Car::Lead)return s.door();
         if(role==Car::Tail)return -2.194;
@@ -403,6 +410,7 @@ Model buildFixture(Fixture part);
 inline constexpr double tieSpacing=.64;
 // Distance between axle centres. Fixed and rotating parts must agree.
 inline double bogiePitch(const Spec& s,int car=0){
+    if(s.swallow() && car)return car==13?3.48:2.5;
     if(s.hitoyoshi() && car)return 2.1;
     if(s.ginga() && car)return car==4 || car==1?2.1:2.;
     if(s.shitsugen() && car)return car==2?2.45:2.1;

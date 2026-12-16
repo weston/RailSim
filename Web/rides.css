@@ -2469,10 +2469,10 @@
   }
 }
 @media (max-width: 375px), (max-height: 510px) and (max-width: 625px) {
-  #rr-exhibit .rr-tours:has([data-model='miniature']) svg {
+  #rr-exhibit .rr-tours:has([data-model='miniature'], [data-model='lunch']) svg {
     display: none;
   }
-  #rr-exhibit .rr-tours:has([data-model='miniature']) button {
+  #rr-exhibit .rr-tours:has([data-model='miniature'], [data-model='lunch']) button {
     font-size: 13px;
     padding-inline: 6px;
     gap: 0;

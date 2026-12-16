@@ -67,7 +67,7 @@ inline constexpr std::array<Profile,int(Series::Count)> fleet{{
     {"E3",  "E3   Tsubasa",        Finish::Violet,  0xf9f9f6,0xf69923,0x6b618d,600,3,275,23,1.48,42,48,1110},
     {"E2",  "E2   Yamabiko",       Finish::Blue,    0xf2f3f6,0xd63778,0x565689,872,4,275,25,1.65,46,50,1320},
     {"D51", "D51   Degoichi",      Finish::Graphite,0x392f2d,0xb08648,0x6d3035,1020,4,85,21,1.45,63,40,465},
-    {"C62", "C62   Hudson",        Finish::Graphite,0x293c54,0xd0ab65,0x31516d,1150,4,110,22,1.47,66,41,565},
+    {"C62", "C62 2   Tsubame",        Finish::Graphite,0x293c54,0xd0ab65,0x31516d,1150,4,110,22,1.47,66,41,565},
     {"C11", "C11 171   Winter",          Finish::Graphite,0x5c3932,0xcbab6c,0x804541,812,3,75,12.75,1.42,51,32,320},
     {"C57", "C57   Lady",          Finish::Graphite,0x63353b,0xb99860,0x783d41,1074,3,100,21,1.43,55,36,495},
     {"C58", "C58   Prairie",       Finish::Graphite,0x33423b,0xddbe7b,0x7f6241,923,3,85,20,1.44,54,34,407},
@@ -171,6 +171,7 @@ struct Spec {
     // change the empty weight and load without adding traction motors.
     double tareTonnes()const{
         // Running mass of the engine and its coaches, before boarding.
+        if(swallow())return 145.17+34.5+5.*33.2+5.*35.1+39.2+44.3;
         if(hitoyoshi())return 83.33+3.*34.;
         if(ginga())return 100.2+42.1+33.3+32.5+38.7;
         if(shitsugen())return 66.05+2*40.+2*33.+37.;
@@ -184,6 +185,7 @@ struct Spec {
     }
     double installedKW()const{
         // KiHa 142 carries two engines. KiHa 143 adds a third at the tail.
+        if(swallow())return 1610.;
         if(hitoyoshi())return 895.;
         if(ginga())return 1010.+2*220.+331.;
         if(shitsugen())return 960.;
@@ -315,7 +317,8 @@ struct Spec {
     bool ginga()const{return series==Series::Ginga && cars==5;}
     // The short boiler of 58654 with its three-axle tender is exclusive to the service formation.
     bool hitoyoshi()const{return series==Series::Hitoyoshi && cars==4 && noseCm==800;}
-    bool heritage()const{return hitoyoshi() || yamaguchi() || shitsugen() || ginga();}
+    bool swallow()const{return series==Series::C62 && cars==14;}
+    bool heritage()const{return swallow() || hitoyoshi() || yamaguchi() || shitsugen() || ginga();}
     bool tandem()const{return series==Series::Yamaguchi && cars==7;}
     bool helper(int car)const{return tandem() && car==1;}
     bool yamaguchi()const{return (series==Series::C57 && cars==6) || tandem();}
@@ -414,6 +417,7 @@ struct Spec {
     double length(int car=0)const{
         // Keep both extreme coupler faces in the envelope. The intermediate
         // joints split a half metre between the two adjoining bodies.
+        if(swallow())return !car?21.225:car==13?19.75:19.5;
         if(hitoyoshi())return !car?16.515:car==3?19.75:19.5;
         if(ginga())return !car?18.025:car==4?19.75:19.5;
         if(shitsugen())return !car?12.4:car==2?19.5:car==5?21.05:20.8;
@@ -454,6 +458,7 @@ struct Spec {
     }
     double carOffset(int car)const{
         if(!car)return 0.;
+        if(swallow())return 21.725+20.*(car-1);
         if(hitoyoshi())return 17.015+20.*(car-1);
         if(ginga())return 18.525+20.*(car-1);
         if(shitsugen())return 12.9+21.3*(car-1)-(car>2?1.3:0.);
@@ -497,6 +502,7 @@ struct Spec {
     // The airport express has more overhang under its visor than at
     // the gangway. Work in the finished car's direction at both ends.
     double truckInset(int car,bool back)const{
+        if(swallow() && car)return car==13?3.25+(back?.25:0.):2.75;
         if(hitoyoshi() && car)return 2.75+(back && car==3?.25:0.);
         if(ginga() && car)return 2.75+(back && car==4?.25:0.);
         if(shitsugen() && car)return car==2?2.75:3.2+(back && car==5?.25:0.);
@@ -581,6 +587,7 @@ inline Spec ridePreset(Series id){
         case Series::E3: case Series::E6: case Series::E8: case Series::Doctor:
         case Series::Gunma:train.cars=7;break;
         case Series::C11:case Series::C57:train.cars=6;break;
+        case Series::C62:train.cars=14;break;
         case Series::Hitoyoshi:train.noseCm=800;train.cars=4;break;
         case Series::Ginga:train.cars=5;break;
         case Series::Yamaguchi:train.cars=7;break;

@@ -1,0 +1,80 @@
+#pragma once
+#include "Swallow.h"
+
+static void checkSwallow(){
+    const auto s=ridePreset(Series::C62);
+    assert(s.swallow() && s.cars==14 && s.speedKmh==110);
+    assert(!preset(s.series).swallow() && !s.tsubame());
+    assert(std::abs(s.trainLength()-281.475)<1.e-6 && estimate(s).capacity==682);
+    assert(s.installedKW()==1610. && std::abs(s.tareTonnes()-604.67)<1.e-6);
+    auto loco=buildCar(s,Car::Lead,{.oneWay=true});
+    assert(loco.meshes.count(CabBlue) && loco.meshes.count(Stripe));
+    checkLampPositions(s,loco,Car::Lead,true);
+    size_t count=0;
+    int openings=0;
+    for(int i=1;i<=13;i++){
+        swallow::Plan p{i};
+        const auto role=roleOf(s,i);
+        assert(!drivingCab(s,role,true));
+        assert(std::abs(s.carOffset(i)-s.carOffset(i-1)-s.length(i-1)-s.gap())<.0001);
+        auto gear=mechanism(s,role,i);
+        assert(gear.size()==(p.first()?6:4));
+        int pair=p.first()?3:2;
+        for(int j=0;j<int(gear.size());j++){
+            assert(gear[j].kind==Part::Axle && gear[j].radius==.43);
+            if(j%pair)assert(std::abs(gear[j-1].x-gear[j].x-(p.first()?1.74:2.5))<1.e-6);
+        }
+        Seating seats;
+        Model trucks;
+        Doors doors;
+        auto m=buildCar(s,role,{.seats=&seats,.trucks=&trucks,.oneWay=true,.doors=&doors,.carIndex=i,
+                                .separatePanels=true,.separateInterior=true});
+        checkMesh(m);checkMesh(trucks);
+        checkLampPositions(s,m,role,true);
+        auto code=swallow::numbers(i);
+        checkMesh(code);
+        assert(seats.size()==size_t(p.first()?14:4*p.rows()));
+        for(auto [pos,dir]:seats){
+            assert(pos.x<-.1 && pos.x>-p.end()+.1 && std::abs(pos.y)<1.27 && pos.z>1.649 && pos.z<1.721);
+            if(!p.first()){
+                int j=int(std::round((-pos.x-p.bay(0))/p.pitch()));
+                assert(j>=0 && j<p.rows() && std::abs(pos.x+p.bay(j))<.051 && dir==0.);
+            }
+        }
+        if(p.second() || p.third())for(int j=0;j<p.rows();j++){
+            double x=-p.bay(j);
+            assert(obstruction(s,m,{x,.766,2.486},{x+.001,1.637,2.486})==Count);
+        }
+        count+=seats.size();
+        int n=doorGroups(s,role,i);
+        assert(n==(i==9?0:1));openings+=n;
+        if(n){
+            checkMesh(doors[0]);
+            double x=entryCenter(s,role,0,i);
+            auto pose=swallow::swing(s,i,1.);
+            assert(std::abs(pose.forward.y)>.999 && std::abs(pose.left.x)>.999);
+            Model open;
+            open.mount(doors[0],pose);
+            for(double dx:{-.264,0.,.264}){
+                V start{x+dx,1.15,1.67},end{x+dx+.001,1.661,1.67};
+                assert(obstruction(s,m,start,end)==Count);
+                assert(obstruction(s,doors[0],start,end)!=Count);
+                assert(obstruction(s,open,start,end)==Count);
+            }
+            for(double t:{0.,.25,.5,.75,1.})for(auto& [surface,mesh]:doors[0].meshes)
+                for(auto& v:mesh.vertices){
+                    auto world=swallow::swing(s,i,t).point({v.x,v.y,v.z});
+                    assert(world.y<=1.453 && world.y>.531 && world.x<0 && world.x>-s.length(i));
+                }
+        }
+        auto assembled=buildCar(s,role,{.oneWay=true,.carIndex=i});
+        size_t extra=p.first()?swallow::deckDoor().triangles():0;
+        assert(assembled.triangles()==m.triangles()+trucks.triangles()+code.triangles()+doors[0].triangles()+extra);
+        if(p.first()){
+            V eye{-swallow::rear-.322,0,1.677},look=eye+V{.633,0,0};
+            assert(obstruction(s,m,eye,look)==Count);
+            assert(obstruction(s,assembled,eye,look)!=Count);
+        }
+    }
+    assert(count==682 && openings==12);
+}

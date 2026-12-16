@@ -1,3 +1,4 @@
+import { chinaSound } from './swallow.js';
 import { stampSound } from './hitoyoshi.js';
 import { musicBox } from './piano.js';
 import { cameraInput } from './lens.js';
@@ -106,7 +107,11 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
                     ? action('fans', 'Fans', 'fan', 'Fans')
                     : tour.balcony
                       ? action('balcony', 'Deck', 'doors', 'Deck') +
-                        (tour.miniature ? action('miniature', 'Model train', 'rail', 'Model') : '')
+                        (tour.service
+                          ? action('lunch', 'Lunch', 'dining', 'Lunch')
+                          : tour.miniature
+                            ? action('miniature', 'Model train', 'rail', 'Model')
+                            : '')
                       : piano
                         ? action('piano', 'Piano', 'piano', 'Piano') +
                           (tour.beds ? action('beds', 'Beds', 'bed', 'Beds') : '')
@@ -252,17 +257,19 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       door += Math.max(-step, Math.min(step, target - door));
       const shift = reduce.matches
         ? 1
-        : tour?.balcony
-          ? dt / 2.78
-          : tour?.cloth || tour?.lamps
-            ? dt / 0.479
-            : tour?.ocean || tour?.beds || tour?.tip || tour?.grill || tour?.planetarium || tour?.souvenirs
-              ? dt / 1.23
-              : tour?.rooms && tour.cafe
-                ? dt / 0.78
-                : !seats
-                  ? 1
-                  : dt / seats.duration;
+        : aisle?.stop?.lunch
+          ? dt / 1.21
+          : tour?.balcony
+            ? dt / 2.78
+            : tour?.cloth || tour?.lamps
+              ? dt / 0.479
+              : tour?.ocean || tour?.beds || tour?.tip || tour?.grill || tour?.planetarium || tour?.souvenirs
+                ? dt / 1.23
+                : tour?.rooms && tour.cafe
+                  ? dt / 0.78
+                  : !seats
+                    ? 1
+                    : dt / seats.duration;
       motion += Math.max(-shift, Math.min(shift, Number(moved) - motion));
       const drop = reduce.matches ? 1 : dt / 0.97;
       roller += Math.max(-drop, Math.min(drop, Number(lowered) - roller));
@@ -514,6 +521,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
           if (tour.lamps) lampsButton(touring);
           if (tour.fans) fanButton(null);
           if (tour.balcony) deckButton(null);
+          if (tour.service) mealButton(null, section);
           if (tour.miniature) modelButton(null, section);
           if (tour.ocean) oceanButton(null);
         }
@@ -770,6 +778,14 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       // Leave space for the crank controls while testing the pistons.
       deck.hidden = !!(cutaway || stop?.miniature);
     }
+    function mealButton(stop, cutaway = false) {
+      const target = command('lunch');
+      const label = stop?.lunch ? (moved ? 'Next dish' : 'Serve') : 'Lunch';
+      target.innerHTML = icon(stop?.lunch && moved ? 'right' : 'dining') + label;
+      target.setAttribute('aria-label', label);
+      target.hidden = !!(stop?.deck || cutaway);
+      command('balcony').hidden = !!(stop?.lunch || cutaway);
+    }
     function deckButton(stop) {
       const target = command('balcony');
       const label = stop?.deck ? (moved ? 'Go back' : 'Step out') : 'Deck';
@@ -899,13 +915,15 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
     }
     function roomCaption(stop) {
       const caption =
-        (stop.stamp
-          ? tour.souvenirs[tour.design]
-          : stop.planet
-            ? tour.planetarium[Number(moved)]
-            : stop.sky
-              ? tour.seasons[tour.season]
-              : stop.title) +
+        (stop.lunch && moved
+          ? tour.service[tour.dish]
+          : stop.stamp
+            ? tour.souvenirs[tour.design]
+            : stop.planet
+              ? tour.planetarium[Number(moved)]
+              : stop.sky
+                ? tour.seasons[tour.season]
+                : stop.title) +
         ' · Car ' +
         (stop.number ?? stop.car + (tour.firstNumber ?? 1));
       frame.querySelector('.rr-caption span').textContent = caption;
@@ -935,6 +953,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
           moved = false;
           motion = 0;
           deckButton(stop);
+          if (tour.service) mealButton(stop);
           if (tour.miniature) modelButton(stop);
         }
         if (piano) pianoButton(stop);
@@ -1198,6 +1217,20 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
           view.x = stage.carCenter(tour.rooms.find((r) => r.tip).car);
           preset('tour', true);
         }
+      } else if (id === 'lunch') {
+        if (selection === 'tour' && aisle.stop.lunch) {
+          if (moved) {
+            tour.dish = (tour.dish + 1) % tour.service.length;
+            motion = 0;
+          } else if (!reduce.matches) effect?.(chinaSound);
+          moved = !moved;
+          mealButton(aisle.stop);
+          roomCaption(aisle.stop);
+          invalidate();
+        } else {
+          view.x = stage.carCenter(tour.rooms.find((r) => r.lunch).car);
+          preset('tour');
+        }
       } else if (id === 'stamp') {
         if (selection === 'tour' && aisle.stop.stamp) {
           if (moved) {
@@ -1345,6 +1378,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
           !aisle.stop?.swivel &&
           !aisle.stop?.deck &&
           !aisle.stop?.miniature &&
+          !aisle.stop?.lunch &&
           !aisle.stop?.stamp &&
           !aisle.stop?.planet &&
           !aisle.stop?.grill &&
@@ -1361,6 +1395,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       if (tour.cloth && index === 'cloth') return actionFor('cloth');
       if (aisle.stop?.miniature && index === 'miniature') return actionFor('miniature');
       if (aisle.stop?.deck) return actionFor('balcony');
+      if (aisle.stop?.lunch && index === 'lunch') return actionFor('lunch');
       if (aisle.stop?.stamp && index === 'stamp') return actionFor('stamp');
       if (aisle.stop?.planet && index === 'stars') return actionFor('stars');
       if (aisle.stop?.grill && index === 'grill') return actionFor('grill');

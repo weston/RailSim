@@ -221,7 +221,25 @@ function kumaCloth(name) {
   `;
 }
 
+// A faint pair of gold threads runs through the loom. Fade them at
+// distance so the tightly spaced third-class backs stay still in motion.
+function expressCloth(name) {
+  const lounge = name === 'PlumWeave' || name === 'GoldWeave';
+  return `
+    vec2 warp=vec2(vTuft.y+.293*vTuft.x, vTuft.z-.956*vTuft.x);
+    vec2 grid=warp*vec2(21.,18.);
+    float pixel=length(fwidth(grid));
+    vec2 offset=abs(fract(grid)-.5);
+    float seam=${lounge ? 'min(abs(offset.x-.414),abs(offset.y-.414))' : 'abs(offset.x-.392)'};
+    float edge=1.-smoothstep(.011,.035+pixel*.292,seam);
+    float light=1.-smoothstep(.178,.75,pixel);
+    diffuseColor.rgb+=vec3(.789,.57,.232)*edge*light*${lounge ? '.247' : '.117'};
+    diffuseColor.rgb*=1.+.076*cos(grid.x*25.133)*sin(grid.y*31.416)*light;
+  `;
+}
+
 const patterns = {
+  C62: expressCloth,
   Hito: kumaCloth,
   C11: craneCloth,
   OM400: osakaWeave,

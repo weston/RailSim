@@ -15,7 +15,12 @@ std::vector<Mechanism> mechanism(const Spec& s,Car role,int car){
     const bool plain=(wagon && !(s.kintaro() && car==1 && role==Car::Coach)) || s.steam() || s.series==Series::JNR103 || s.series==Series::KiHa40 || s.series==Series::DD51;
     const auto centre=s.steam() && role==Car::Lead?WheelCentre::Spokes:plain?WheelCentre::Plain:WheelCentre::Disc;
     auto axle=[&](double x,double r=.43){list.push_back({Part::Axle,x,r,0,0,centre});};
-    if(s.aichi()){
+    if(s.swallow() && role==Car::Tail){
+        auto a=axles(s,role,car);
+        for(int j:{0,2}){
+            axle(a[j]);axle((a[j]+a[j+1])*.5);axle(a[j+1]);
+        }
+    }else if(s.aichi()){
         if(role==Car::Lead){
             // DT113 driving pairs with the closer TR106A carrying
             // wheels under the centre cab.

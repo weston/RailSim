@@ -162,7 +162,15 @@ export function slidingDoors(cars, materials) {
       const body = car.body.slice(),
         parts = car.parts.slice();
       for (let j = 0; j < n; j++) {
-        const drive = { index: first + j, x: 0, y: 0, c: 1, s: 0, folding: !!car.folding, ranges: [] };
+        const drive = {
+          index: first + j,
+          x: 0,
+          y: 0,
+          c: 1,
+          s: 0,
+          folding: !!car.folding || !!car.swing,
+          ranges: [],
+        };
         drives.push(drive);
         // Keep cab door windows independent of the windscreen's
         // interior visibility and rain treatment.

@@ -47,6 +47,9 @@ Estimate estimate(const Spec& s){
     else if(s.momotaro())capacity=(s.cars-1)*5*5;
     else if(s.railCargo())capacity=322; // 28 loaded units at 11.5 t gross
     else if(s.freight())capacity=(s.cars-1)*(s.bodySeries()==Series::EH500?38:30)+(s.series==Series::M250?16:0);
+    // Only reserved seats count. Keep the dining room and the
+    // observation lounge available to passengers with tickets.
+    else if(s.swallow())capacity=48+5*80+5*44+14;
     else if(s.hitoyoshi())capacity=40+48+44;
     else if(s.ginga())capacity=32+62+64+18;
     else if(s.shitsugen())capacity=2*36+40+2*64;

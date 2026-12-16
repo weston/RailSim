@@ -25,6 +25,7 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 * **Door** opens the entrance. Tap again to close it. Most commuter and subway cars have four pairs of sliding doors on the platform side. The Ginza Line has three pairs. Each Shonan Green Car entrance has one sliding door. On the Chuo Rapid a pair of doors opens at the same spot.
 * On the [E233 Shonan](#two-floors-on-the-starter-train), **Inside** takes you into the selected car. **Green Car** jumps to the double-decker. Switch between **Downstairs** and **Upstairs** to see the same row on the other level.
 * On [D51 498](#open-the-blue-coach-windows) try **Inside → Open windows**. Slide to the last bay to look across the little table.
+* On [C62 2 Tsubame](#lunch-on-the-tsubame), choose **Lunch**. Tap the silver cover to see what the chef has made. Try **Deck** in the observation car.
 * On [58654 SL Hitoyoshi](#stamp-a-postcard), choose **Stamp**. Press the wooden handle to print a red or blue seal on a souvenir.
 * In [C58 239 SL Ginga](#switch-on-the-planetarium) choose **Stars**. Tap the black globe to project a constellation onto the ceiling.
 * Try [C11 171 Winter](#a-snack-on-the-winter-train) and tap **Stove**. Turn the squid when the edges curl.
@@ -84,6 +85,24 @@ Open **Train shop → D51 → 3D → Pistons**. Drag the slider to **0°** and t
 **Play** turns the wheels slowly. Pinch out to see the piston rings or pinch in until you can follow the rod all the way to the second driving axle. Turn the engine around to see why the two sides move a quarter turn apart. Tap **Wheels** to put the covers back on.
 
 The [cylinder dimensions](../Art/SOURCES.md#steam-motion) differ across the fleet. On a D51, C62 or C57 the piston travels 660 mm. The other four engines have a 610 mm stroke. The simulated mechanism uses a fixed setting for steam admission. The cutaway shows the moving steel parts and omits steam flow.
+
+### Lunch on the Tsubame
+
+Choose **C62 2 Tsubame → 3D → Lunch**. Tap the silver cover or **Serve**. Tap the plate to order the next dish. Try the omelet, sandwiches and beef stew. Use the moon button to watch the lake after dark.
+
+| C62 2 with the silver swallow | Lunch at the window table |
+|---|---|
+| ![C62 2 with blue headboard and winged smoke deflectors](Captures/Fleet/C62-engine.jpg) | ![Omelet with a line of ketchup and two cherry tomatoes](Captures/Fleet/C62-lunch.jpg) |
+
+Drag the car slider or tap **Next room** to visit the train in order. The [1950s steam express](../Art/SOURCES.md#c62-2-and-the-tsubame) begins with a SuHaNi 35 baggage van with 48 seats. Five SuHa 44 coaches each have 80 blue seats. Cars 7 and 8 have 44 reclining seats apiece. After the MaShi 35 restaurant in car 9, three more SuRo 60s lead to the first-class MaITe 39. Its 14 places bring the train to 682. The 30 dining chairs and 10 lounge chairs are shared.
+
+| MaShi 35 dining room | MaITe 39 lounge |
+|---|---|
+| ![Tables laid for two or four passengers in car 9](Captures/Fleet/C62-dining.jpg) | ![Upholstered club chairs and brass lamps ahead of the open rear deck](Captures/Fleet/C62-lounge.jpg) |
+
+Choose **Deck → Step out** to walk past the lounge chairs and through the sliding door. From outside, zoom in on the three axles under each end of the observation car. The other coaches have two axles per bogie. **Door** swings the entrance inwards. Board the dining car through a neighbouring coach.
+
+The whole train measures 281.475 m. Its 110 km/h limit is a game setting. On short trips it gets help accelerating so there’s still time to cruise before braking.
 
 ### Stamp a postcard
 
@@ -863,7 +882,7 @@ The historical trains draw on the [Shinkansen design timeline](https://www.jttri
 | ID | Steam | Wheel arrangement in the model |
 | ---: | --- | --- |
 | 20 | [D51 Degoichi](../Art/Fleet/D51.jpg) | 2-8-2 |
-| 21 | [C62](../Art/Fleet/C62.jpg) | 4-6-4 |
+| 21 | [C62 2 Tsubame](../Art/Fleet/C62.jpg) | 4-6-4 · 13 coaches, [lunch in car 9 and an open observation deck](#lunch-on-the-tsubame) |
 | 22 | [C11 171 Winter](../Art/Fleet/C11.jpg) | 2-6-4 tank engine · [Winter Marsh train with five coaches](#a-snack-on-the-winter-train) |
 | 23 | [C57](../Art/Fleet/C57.jpg) | 4-6-2 · [SL Yamaguchi and five 35 Series coaches](#run-the-little-steam-engine) |
 | 24 | [C58](../Art/Fleet/C58.jpg) | 2-6-2 |

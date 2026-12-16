@@ -324,6 +324,15 @@ export async function showroomTest(browser, url, engine) {
               if (tilt > 0.8) window.frameCheck.shellLegs += o.count;
             }
             if (o.name === 'Test platform' && o.visible) window.frameCheck.platform = o.position.x;
+            if (o.name === 'Tsubame lunch' && o.visible) {
+              const lid = o.getObjectByName('Silver cloche');
+              const plate = o.children.find((c) => c.name.startsWith('Tsubame '));
+              window.frameCheck.lunch = {
+                dish: plate?.visible && plate.name,
+                covered: lid.visible,
+                lift: lid.position.y,
+              };
+            }
             if (o.name === 'Hitoyoshi stamp desk' && o.visible) {
               const seal = o.getObjectByName('Hitoyoshi seal');
               const stamp = o.getObjectByName('Wooden stamp');
@@ -1126,6 +1135,49 @@ export async function showroomTest(browser, url, engine) {
     await action('rear');
     await action('tour');
     assert.match(await p.locator('.rr-caption span').textContent(), /Premium.*8/);
+    await action('close');
+    await closed();
+    await p.setViewportSize({ width: 390, height: 844 });
+    await tap('look:C62');
+    await ready();
+    await fits(320, 568);
+    await action('pistons');
+    assert.equal(await p.locator('[data-model=lunch]').isVisible(), false);
+    await action('tour');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Luggage room · Car 1');
+    await p.waitForFunction(() => window.frameCheck.windowView === 'biwa.webp');
+    await action('lunch');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Lunch · Car 9');
+    await p.waitForFunction(() => window.frameCheck.lunch?.covered && !window.frameCheck.lunch.dish);
+    await fits(390, 844);
+    await p.touchscreen.tap(195, 422);
+    await p.waitForFunction(
+      () => window.frameCheck.lunch?.dish === 'Tsubame omelet' && !window.frameCheck.lunch.covered,
+    );
+    assert.equal(await p.locator('[data-model=lunch]').getAttribute('aria-label'), 'Next dish');
+    await fits(568, 320);
+    await p.touchscreen.tap(284, 152);
+    await p.waitForFunction(() => window.frameCheck.lunch?.covered && !window.frameCheck.lunch.lift);
+    await action('lunch');
+    await p.waitForFunction(() => window.frameCheck.lunch?.dish === 'Tsubame sandwiches');
+    await action('lunch');
+    await action('lunch');
+    await action('light');
+    await p.waitForFunction(
+      () =>
+        window.frameCheck.windowView === 'biwa-moon.webp' &&
+        window.frameCheck.lunch?.dish === 'Tsubame beef stew',
+    );
+    await action('lunch');
+    await action('lunch');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Omelet · Car 9');
+    await action('room');
+    await p.waitForFunction(() => !window.frameCheck.lunch);
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Dining car · Car 9');
+    await action('balcony');
+    await action('balcony');
+    await p.waitForFunction(() => window.frameCheck.balcony?.slide === -0.849);
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Open deck · Car 13');
     await action('close');
     await closed();
     await p.setViewportSize({ width: 390, height: 844 });

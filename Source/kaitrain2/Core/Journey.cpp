@@ -117,13 +117,15 @@ void Motion::advance(const Spec& s,const Controls& input,double dt,int direction
     // Starting effort on the four M250 motors is a gameplay estimate.
     // Full runs reach the rated 168 kN at about 75 km/h. Short rides
     // give heavy freight a longer power band to fit the run-up.
-    const bool heavy=s.hauledGoods() || s.railCargo();
-    const double startKN=s.aichi()?164.8:s.kintaro()?411.9:s.momotaro()?294.:s.railCargo()?289.:s.type().forceKN*s.cars;
-    // A full DD51 oil train weighs over ten times the locomotive.
-    // Give it a little more run-up assistance on the compressed
+    const bool heavy=s.hauledGoods() || s.railCargo() || s.swallow();
+    // On the Hudson, one engine pulls thirteen unpowered coaches.
+    const double startKN=s.swallow()?162.:s.aichi()?164.8:s.kintaro()?411.9:s.momotaro()?294.:s.railCargo()?289.:s.type().forceKN*s.cars;
+    // The DD51 oil train weighs over ten times the locomotive.
+    // C62 2 hauls the full express solo, even on mountain trips.
+    // Give them a little more run-up assistance on the compressed
     // routes, including those with a climb just before the station.
-    const double force=startKN*1000.*(quick && s.aichi()?1.79:express || (quick && heavy)?1.35:1.);
-    const double powerW=s.installedKW()*1000.*(express?3.25:quick?(s.aichi()?4.35:heavy?2.76:1.24):1.);
+    const double force=startKN*1000.*(quick && (s.aichi() || s.swallow())?1.79:express || (quick && heavy)?1.35:1.);
+    const double powerW=s.installedKW()*1000.*(express?3.25:quick?(s.aichi()?4.35:s.swallow()?3.76:heavy?2.76:1.24):1.);
     const double traction=std::min({mass*9.81*.16,force,powerW/std::max(1.,speed)});
     const double distance=direction>0?end-position:position;
     const double cap=s.speedKmh/3.6;

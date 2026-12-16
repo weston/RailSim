@@ -14,6 +14,7 @@
 #include "Kushiro.h"
 #include "Ginga.h"
 #include "Hito.h"
+#include "Swallow.h"
 #include "Saloon.h"
 #include "Express.h"
 #include "NumberPlate.h"
@@ -1561,6 +1562,12 @@ Model buildCar(Spec spec,Car role,CarBuild options){
         if(doors)(*doors)[0]=std::move(door);
         else m.mount(door,{doorPosition(helper,0)});
         return m;
+    }
+    if(spec.swallow()){
+        const int car=role==Car::Tail?13:carIndex;
+        auto coach=swallow::coach(spec,car,seats,trucks,doors,separateInterior);
+        if(!separatePanels)coach.mount(swallow::numbers(car),{});
+        return coach;
     }
     if(spec.hitoyoshi()){
         int car=role==Car::Tail?3:carIndex;

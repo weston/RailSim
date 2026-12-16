@@ -1,5 +1,6 @@
 #include "Engines.h"
 #include "NumberPlate.h"
+#include "Swallow.h"
 #include <algorithm>
 
 namespace rail {
@@ -308,13 +309,7 @@ void deflectors(Model& m,Series id,int side){
     }
     m.beam(Iron,{rear,y+side*.011,high-.502},{front-.021,y+side*.011,high-.502},.023,.027);
     if(id==C62){
-        // Bright swept wing relief on the long Hudson smoke deflectors.
-        V root{-1.772,y+side*.032,2.633};
-        for(int i=0;i<5;i++){
-            V a=root+V{-.127*i,0,.052*i};
-            V b=root+V{-1.72+.123*i,0,.09+.118*i};
-            m.quad(Silver,a,b,b+V{.07,0,.036},a+V{-.024,0,.045});
-        }
+        swallow::emblem(m,side,y);
     }else if(id==D51 || id==C58){
         double x=(front+rear)*.5;
         m.box(Iron,{x,y+.016*side,2.256},{.648,.019,.449});

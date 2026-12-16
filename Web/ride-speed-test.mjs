@@ -61,6 +61,7 @@ export async function rideSpeeds(page, engine) {
                   'C57',
                   'Ginga',
                   'Hito',
+                  'C62',
                   'C11',
                   'Yama',
                   '201',
@@ -412,7 +413,7 @@ export async function rideSpeeds(page, engine) {
         (m.family === 0
           ? cars.length < 6 || cars.length > 16
           : cars.length !==
-            (['EH500', 'Annaka'].includes(m.code)
+            (['EH500', 'Annaka', 'C62'].includes(m.code)
               ? 14
               : ['EF210', 'DD51'].includes(m.code)
                 ? 13
@@ -526,6 +527,7 @@ export async function rideSpeeds(page, engine) {
           !kintaro &&
           !momotaro &&
           m.code !== 'DD51' &&
+          m.code !== 'C62' &&
           m.code !== 'Hito' &&
           m.code !== 'Ginga' &&
           m.code !== 'C11' &&
@@ -601,6 +603,7 @@ export async function rideSpeeds(page, engine) {
         !gse &&
         !articulated &&
         m.code !== 'Gunma' &&
+        m.code !== 'C62' &&
         m.code !== 'Hito' &&
         m.code !== 'Ginga' &&
         m.code !== 'C11' &&
@@ -1131,6 +1134,32 @@ export async function rideSpeeds(page, engine) {
             )
         )
           throw Error('Incorrect double-header, gates, or return-trip coach order');
+      }
+      if (m.code === 'C62') {
+        const coaches = cars.slice(1);
+        if (
+          m.speed !== 110 ||
+          m.rideCapacity !== 682 ||
+          cars[0].span !== 21.225 ||
+          Math.abs(cars.at(-1).offset + cars.at(-1).span - 281.475) > 1e-5 ||
+          coaches.map((c) => c.seats?.length / 4 || 0).join(',') !==
+            '48,80,80,80,80,80,44,44,0,44,44,44,14' ||
+          new Set(coaches.map((c) => c.body)).size !== 5 ||
+          new Set(coaches.map((c) => c.insignia)).size !== 13 ||
+          cars[13].doorPart !== 6 ||
+          coaches.some(
+            (c, i) =>
+              !c.insignia ||
+              c.chairs ||
+              c.salon ||
+              c.balcony ||
+              c.parts.length !== (i === 12 ? 7 : i === 8 ? 4 : 5) ||
+              !!c.aftOnly !== (i === 0) ||
+              !!c.swing !== (i !== 8) ||
+              c.singleDoors.length !== (i === 8 ? 0 : 1),
+          )
+        )
+          throw Error('Tsubame order, seating plan, swing doors or coach templates');
       }
       if (m.code === 'Hito') {
         if (
@@ -2476,6 +2505,8 @@ export async function rideSpeeds(page, engine) {
         if (fans.filter(Boolean).length !== 1 || fans[4]?.centers.length !== 6 || !fans[4].rotor.length)
           throw Error('103 ceiling fans missing');
       }
+      if (expected.code === 'C62' && (!display.cars[13]?.salon || !display.cars[13].balcony))
+        throw Error('Tsubame deck');
       if (expected.code === 'Hito' && display.cars.some((c, i) => (c.hitoyoshi || 0) !== i))
         throw Error('Hitoyoshi observation room order');
       if (expected.code === 'Ginga' && display.cars.some((c, i) => (c.ginga || 0) !== i))
@@ -2530,18 +2561,20 @@ export async function rideSpeeds(page, engine) {
       const handles = split(m) ? 2 : Number(handle);
       if (
         cars.at(-1).parts.length !==
-        (m.code === 'Gunma'
-          ? 8
-          : hauled
-            ? stars ||
-              m.code === 'Hito' ||
-              m.code === 'Ginga' ||
-              m.code === 'C11' ||
-              m.code === 'C57' ||
-              m.code === 'Yama'
-              ? 5
-              : 4
-            : (articulated ? 4 : 5) + (lse ? 2 : rearPanels) + handles + Number(mini))
+        (m.code === 'C62'
+          ? 7
+          : m.code === 'Gunma'
+            ? 8
+            : hauled
+              ? stars ||
+                m.code === 'Hito' ||
+                m.code === 'Ginga' ||
+                m.code === 'C11' ||
+                m.code === 'C57' ||
+                m.code === 'Yama'
+                ? 5
+                : 4
+              : (articulated ? 4 : 5) + (lse ? 2 : rearPanels) + handles + Number(mini))
       )
         throw Error('Unexpected equipment on the final wagon of ' + m.code);
       if (

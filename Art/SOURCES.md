@@ -43,6 +43,14 @@ Mapzen. Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Adminis
 
 kaitrain2 quantizes the heights, groups sea samples and estimates structure types for gameplay. Mapzen and the source agencies have no role in those estimates.
 
+## C62 2 and the Tsubame
+
+The [National Museum of Nature and Science](https://sts.kahaku.go.jp/sts/detail.php?c=&city=&id=&no=100910201309&org=&p=297&pref=&word=&y1=&y2=), [Showa Museum](https://www.showakan.go.jp/kikakuten/special-exhibition-20240309/) and [photographs of C62 2](https://www.over-rabbit.com/railway/railway-ted/110/) inform the engine, tender, wing ornament and name board. The formation follows [Hobidas on the Tsubame and Hato](https://rail.hobidas.com/feature/411939/) and [a coach-by-coach reconstruction](https://www.ne.jp/asahi/naga-ten/marron/newpage57.html). It represents steam haulage west of Nagoya in the mid-1950s.
+
+References for the interiors include [the 44 series](https://www.shikoku.org.uk/JR/CAR/PC44.htm), [third and second class seating](https://hobbyhouse.blog72.fc2.com/blog-entry-554.html), [MaShi 35 restaurant](https://www.jnrsite.net/PC/shokudo/htm/shokudo2.htm), [MaITe 39 observation car](https://sakikawa.michikusa.jp/maite39.html) and [TR73 running gear](https://rail.hobidas.com/library/7164/). Three of the dishes on an [early 1950s dining car menu](https://allabout.co.jp/gm/gc/217958/) inspired the lunch interaction. The serving pieces, dishes, upholstery, bird emblems and lettering are original interpretations. The photographs and menu artwork are not included.
+
+The lengths use nominal coach dimensions. Seat pitch, furnishings, fittings, power, weight and traction are approximate. The speed slider shows the game's locomotive limit. Timetabled speeds varied. The day and night lake views are renders from the game.
+
 ## 58654 and SL Hitoyoshi
 
 [JR Kyushu](https://www.jrkyushu.co.jp/trains/sllastyear/index.html) and [Rail Hobidas](https://rail.hobidas.com/news/192403/) describe this former excursion. RailFile’s profile views of [58654](https://railfile.jp/kyushu/car/2009/04/58654.html), [car 1](https://railfile.jp/kyushu/car/2009/04/ohafu50-701.html), [car 2](https://railfile.jp/kyushu/car/2009/04/oha50-701.html) and [car 3](https://railfile.jp/kyushu/car/2009/04/ohafu50-702.html) inform the wheelsets, gold lining, high roof and asymmetric glazing. The brass tracery, headboard and lettering are original approximations. The driving profile uses estimated mass, power and speed.
