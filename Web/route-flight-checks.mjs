@@ -5,6 +5,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { withGame } from './route-browser.mjs';
 import { comparisonSheet } from './track-capture.mjs';
 import { routes } from './routes.js';
+import { inView } from './route-sights.mjs';
 
 async function fly({ reverse, capture, train, airport }) {
   const { core, scene, release } = window.benchmark;
@@ -21,8 +22,8 @@ async function fly({ reverse, capture, train, airport }) {
   const end = target + (airport ? -174 : 5);
   if (crossings.length !== (airport ? 1 : 2) || start <= 0) throw Error('Missing flight over the line');
 
-  // Toggle the moving groups in place between two paused exposures. No
-  // model changes, including the parked plane or the birds in the reeds.
+  // Toggle only the moving groups between paused exposures. The
+  // parked aircraft and the birds in the reeds stay in the picture.
   const original = sights[kind];
   let hidden = false;
   sights[kind] = (plot, ...args) => {
@@ -48,16 +49,16 @@ async function fly({ reverse, capture, train, airport }) {
     const marks = airport
       ? reverse ? [385, 346, 307] : [307, 259, 211]
       : train === 'E5' ? [132, 106, 35] : [132, 106, 64];
-    const frames = [];
-    let streak = 0,
-      longest = 0,
-      count = 0,
-      last = 0,
+    const frames = [],
+      samples = [];
+    const shadow = window.benchmarkRenderer.shadowMap;
+    let last = 0,
       subject,
+      repeat,
       empty;
     const run = window.benchmark.run;
     // Match the rolling start for each train. Keep the 60 Hz step and
-    // compare two exposures every three frames.
+    // take a normal frame, a noise control and a mask every three frames.
     const minimum = train === 'E5' ? 300 : run.limit * 0.9;
     const ticks = Math.ceil(((end - start) * 3.6 * 60) / minimum) + 1;
     for (let i = 0; i <= ticks; i++) {
@@ -75,6 +76,7 @@ async function fly({ reverse, capture, train, airport }) {
       if (!i) {
         if (w * h < 300000) throw Error('Unexpected canvas size');
         subject = new Uint8Array(4 * w * h);
+        repeat = new Uint8Array(subject.length);
         empty = new Uint8Array(subject.length);
         continue;
       }
@@ -90,27 +92,46 @@ async function fly({ reverse, capture, train, airport }) {
       if (i % 3 === 0) {
         scene.render(camera, 0, 0, 0, true);
         gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, subject);
-        hidden = true;
         scene.render(camera, 0, 0, 0, true);
-        gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, empty);
-        let area = 0,
-          inner = 0;
+        gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, repeat);
+        // Leave the shadow of the aircraft or flock on the ground. It
+        // can pass the side window after the subject clears the cab.
+        const { autoUpdate, needsUpdate } = shadow;
+        try {
+          hidden = true;
+          shadow.autoUpdate = shadow.needsUpdate = false;
+          scene.render(camera, 0, 0, 0, true);
+          gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, empty);
+        } finally {
+          hidden = false;
+          shadow.autoUpdate = autoUpdate;
+          shadow.needsUpdate = needsUpdate;
+        }
+        let visible = 0,
+          inner = 0,
+          drift = 0;
         for (let k = 0; k < subject.length; k += 4) {
-          let change = 0;
-          for (let j = k; j < k + 3; j++) change = Math.max(change, Math.abs(subject[j] - empty[j]));
+          let change = 0,
+            control = 0;
+          for (let j = k; j < k + 3; j++) {
+            change = Math.max(change, Math.abs(repeat[j] - empty[j]));
+            control = Math.max(control, Math.abs(subject[j] - repeat[j]));
+          }
+          if (control > 8) {
+            drift++;
+            continue;
+          }
           if (change <= 22) continue;
-          area++;
+          visible++;
           const x = (k / 4) % w;
           if (x >= w * 0.05 && x < w * 0.95) inner++;
         }
-        streak = area > w * h * 0.0005 && inner >= w * h * 0.0003 ? streak + 1 : 0;
-        longest = Math.max(longest, streak);
-        count++;
+        samples.push({ visible, inner, drift, total: w * h });
       }
       if (last >= end) break;
     }
     if (last < end) throw Error('Incomplete crossing');
-    return { frames, count, seconds: Math.max(0, longest - 1) / 20 };
+    return { frames, samples };
   } finally {
     sights[kind] = original;
     release();
@@ -130,9 +151,16 @@ for (const build of capture ? [BEFORE_BUILD, BUILD] : [BUILD]) {
     const { a, b } = routes[airport ? 6 : 50];
     for (const reverse of [false, true]) {
       const line = reverse ? b + ' → ' + a : a + ' → ' + b;
-      const { frames, count, seconds } = await page.evaluate(fly, { reverse, capture, train: TRAIN, airport });
+      const { frames, samples } = await page.evaluate(fly, { reverse, capture, train: TRAIN, airport });
       check();
-      console.log(browser.device, build, TRAIN, line, count, 'samples, longest run in seconds', seconds);
+      let streak = 0,
+        longest = 0;
+      for (const sample of samples) {
+        streak = inView(sample) ? streak + 1 : 0;
+        longest = Math.max(longest, streak);
+      }
+      const seconds = Math.max(0, longest - 1) / 20;
+      console.log(browser.device, build, TRAIN, line, samples.length, 'samples, longest run in seconds', seconds);
       if (build === BUILD) assert.ok(seconds >= 1.2, 'Brief view of flight on ' + line);
       if (!capture) continue;
       assert.equal(frames.length, 3);

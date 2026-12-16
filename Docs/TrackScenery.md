@@ -95,7 +95,7 @@ From Chiba, watch for the blue tail crossing the wires. The jet flattens out ove
 
 The [photos from Sakura-no-Yama](https://www.nrtk.jp/enjoy/shikisaisai/sakura-kan.html) show aircraft low over the approach to Narita. The short ride brings the runway and lights up to the line. The [airliner](../Web/wayside-sky.js) crossing the line has a longer wingspan than the parked one. Its path depends on the train’s distance from the crossing, so loading the same ticket brings it back to the same position.
 
-Watch [six frames from the Chuo Rapid](Captures/Track/Narita-Chuo.webp). The [flight test](../Web/route-flight-checks.mjs) measures how long the moving aircraft stays in the window, including any interruption from a pillar. It takes two exposures every three frames at 60 Hz. Only the moving plane disappears from the second exposure. The values below give the longest continuous stretch in seconds, before and after changing the aircraft and its descent.
+Watch [six frames from the Chuo Rapid](Captures/Track/Narita-Chuo.webp). The [flight test](../Web/route-flight-checks.mjs) measures how long the moving aircraft stays in the window, including any interruption from a pillar. Every third frame at 60 Hz the test takes two normal views to measure noise. A third exposure hides only the moving plane, leaving its shadow in place. The values below give the longest continuous stretch in seconds, before and after changing the aircraft and its descent.
 
 | Layout | Chiba → Narita | Narita → Chiba |
 | --- | ---: | ---: |
@@ -136,13 +136,13 @@ The bridge, roadside traffic and trolley use the existing instanced scenery shap
 
 The [extra cab checks](../Web/route-sight-checks.mjs) measure these three sights separately from the brick arches, the Kurobe crossing and the post town. At Maruyama the check counts only the trolley. At Oyashirazu it counts only moving vehicles. The rest of each view stays in place.
 
-Distances below are the continuous stretch of good E233 views sampled every 20 metres around the checkpoint. The test looks up to 80 metres either side, so a reading of 160 metres means all nine positions passed. Each pair gives the outward and return values in that order. Percentages start at the boarding station.
+The table gives the stretch of consecutive E233 views on the [60-train build](#which-window-to-watch), sampled every 20 metres with shadows held fixed. The test looks up to 80 metres either side, so a reading of 160 metres means all nine positions passed. Each pair gives the outward and return values in that order. Percentages start at the boarding station.
 
 | Sight | Where to look | Desktop in metres | Portrait phone in metres |
 | --- | --- | --- | --- |
-| Maruyama trolley | 8.4% / 78.6% | 100 / 80 | 120 / 120 |
+| Maruyama trolley | 8.4% / 78.6% | 100 / 60 | 120 / 120 |
 | Traffic at Oyashirazu | 39.49% / 52.1% | 140 / 120 | 140 / 140 |
-| Kiso no Ohashi | 20% / 70.1% | 160 / 140 | 160 / 140 |
+| Kiso no Ohashi | 20% / 70.1% | 160 / 160 | 160 / 160 |
 
 ```sh
 RIDGES=1 APPROACH=1 DETAILS=1 node Web/route-sight-checks.mjs
@@ -379,7 +379,7 @@ Between Kushiro and Shibecha, two flights of red-crowned cranes cross the rails 
 
 On the longer tickets, watch [the flight from both directions in the E5](Captures/Track/Cranes.webp). Three birds pass before the larger V when you first reach the river. The flight covers less sky per metre on a faster ticket. [Tsurui Village’s photograph](https://www.vill.tsurui.lg.jp/soshikikarasagasu/sangyoshinkoka/shokokankogakari/1/tancho/638.html) shows the open V. The [Hokkaido Development Bureau’s view of the marsh](https://www.hkd.mlit.go.jp/ky/kn/dou_kei/ud49g7000000iig7-att/04a.pdf#page=6) shows the river bends and three birds flying in a diagonal line. The extra birds use the same geometry and drawing calls as the others.
 
-The [moving test](../Web/route-flight-checks.mjs) starts 205 metres before the first flock. It drives at normal E5 speed and checks the birds every three frames, once with the groups in view and once with just those groups hidden. Each qualifying view must pass the same size and screen position thresholds as the other landmarks. In desktop Chromium the longest run of consecutive samples spanned 1.85 seconds towards Shibecha and 1.75 on the return. On the earlier build the figures were 0.70 and 0.50 seconds. Portrait WebKit measured 2.20 and 2.25 seconds on the revised ride. The sheet uses matching positions and simulation steps on the two builds.
+The [moving test](../Web/route-flight-checks.mjs) starts 205 metres before the first flock. It drives at normal E5 speed and checks the birds every three frames. The test repeats the normal view to check for noise, then hides just the flying birds and leaves their shadows on the snow. Each qualifying view must pass the same size and screen position thresholds as the other landmarks. In desktop Chromium the longest run of consecutive samples spanned 1.85 seconds towards Shibecha and 1.75 on the return. On the earlier build the figures were 0.70 and 0.50 seconds. Portrait WebKit measured 2.20 and 2.25 seconds on the revised ride. The [earlier build](https://github.com/weston/kaitrain2/commit/0908fc7528f6172e95d69a7da901d4dc4e6f9fc6) and the [revised one](https://github.com/weston/kaitrain2/commit/52d5d5d90b91e5e0808db500ce2ce46efed3d4fb) use matching positions and simulation steps in the sheet.
 
 The shallow windows of the raised observation cabs made the first flock brief on the return from Shibecha. On the 2,560 m ride I tried spacing the leading trio about 28 m, 40 m and 55 m ahead of the V. At 55 m, the uninterrupted run of 20 m samples doubled from 40 m to 80 m in both raised cabs on desktop. The first group now leads by at least 55 m, increasing to 82 m on longer rides. All twelve birds still share the wing geometry.
 
@@ -388,9 +388,11 @@ These are the longest uninterrupted views in seconds on the moving train. Each c
 | Cab and photos | Layout | To Shibecha | To Kushiro |
 | --- | --- | ---: | ---: |
 | [GSE](Captures/Track/Cranes-GSE.webp) | Desktop | 3.45 → 4.70 | 2.25 → 3.30 |
-| [VSE](Captures/Track/Cranes-VSE.webp) | Desktop | 3.30 → 4.40 | 2.15 → 3.15 |
+| [VSE](Captures/Track/Cranes-VSE.webp) | Desktop | 3.30 → 4.40 | 2.10 → 3.10 |
 | GSE | Phone | 5.00 → 5.85 | 3.60 → 5.40 |
 | VSE | Phone | 5.05 → 5.85 | 3.65 → 5.40 |
+
+With the repeat exposure and fixed shadows, both desktop VSE return measurements were one sample (0.05 s) shorter. I repeated the revised flights with the [60-train fleet](#which-window-to-watch). In that version the VSE gave 4.50 s out and 3.45 s back on desktop, 5.85 s out and 5.70 s back on the phone. The E5 and GSE reproduced the earlier revised times in both directions and layouts. The Chuo Rapid also reproduced both revised views of the [jet at Narita](#landing-at-narita).
 
 ## A steadier view into the station
 
