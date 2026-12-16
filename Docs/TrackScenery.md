@@ -633,6 +633,54 @@ On the [60-train build](https://github.com/weston/kaitrain2/commit/c7317d5e4ef9c
 
 The [26 side-by-side comparisons](TrackChecklist.md#left-or-right) put two E233s at the same distance on different lines. The [capture script](../Web/track-pairs.mjs) checks the ticket length and position in the simulation to within a millimetre. The first pair is one kilometre out of Tokyo. In the four additional sets a distance in metres can be a different fraction of each ticket. At 1,008 metres the train for Kochi has covered 45% of its journey, while the one for Matsuyama has covered 35%.
 
+## The first street and the first reflection
+
+On the way to Kofu a train can emerge from a wooded cut with the first houses still outside the area the game has drawn. The glass and the walls use the same paint across many houses. Drawing all those houses together requires a different graphics program from drawing one. The browser had already prepared the single house when boarding, but had to compile the other version and upload the shopfront picture during the ride.
+
+The [streamer](../Web/stream.js) now prepares the programs for groups of houses, road traffic and railway fixtures on a temporary plane. It disposes of the plane before departure. On short tickets the [scene](../Web/scene.js) also sends the shopfront picture to the graphics card before the train moves. Only a short Senmo ticket prepares the alders, willows and their shadows here. On desktop that ticket also prepares the view of the train from the river. The [mirror](../Web/reflect.js) uses different lighting from the cab and needs its own programs. Compact layouts skip that reflection in Driver and Outside.
+
+The [first-use test](../Web/route-shader-checks.mjs) watches WebGL draws and texture uploads. It failed on the previous scenery build and passed in desktop Chromium and in the portrait, landscape and tablet layouts in WebKit. The test checks for specific new programs during a draw so a faster computer cannot hide a late compile. It runs on the desktop and phone layouts in `Scripts/web.sh test-rides`.
+
+The [54 measurements](TrackFirstUseTimings.csv) use separate browser launches, one per ticket. I ran each case three times, rotating the order of [main](https://github.com/weston/kaitrain2/commit/77ceac0c2ba61a1fc7e6e099c64c508719e567d7), [the previous scenery build](https://github.com/weston/kaitrain2/commit/da89d10467f524093786516a5c10370a095e5618) and [the new build](https://github.com/weston/kaitrain2/commit/38067d69ab72cd2b325a7726199617c7677b340f). Each cell gives the **longest frame interval in each run**, in milliseconds. The [frame time notes](TrackPerformance.md) describe the M4 Mac mini and the emulated touch layouts. The E233 runs at normal speed in clear daylight with the HUD hidden.
+
+| Journey | Layout | Start | Main | Previous | New |
+| --- | --- | --- | --- | --- | --- |
+| Tokyo → Kofu · Driver | Portrait | 51.5% | 20 / 23 / 34 | 47 / 47 / 46 | 20 / 33 / 19 |
+| Tokyo → Kofu · Driver | Landscape | 51.5% | 36 / 21 / 20 | 47 / 49 / 49 | 19 / 32 / 34 |
+| Tokyo → Kofu · Driver | Tablet | 51.5% | 19 / 35 / 36 | 47 / 46 / 48 | 20 / 19 / 20 |
+| Tokyo → Kofu · Driver | Desktop | 51.5% | 16.8 / 16.8 / 16.8 | 16.8 / 16.8 / 16.8 | 16.8 / 16.8 / 16.8 |
+| Kushiro → Shibecha · Driver | Portrait | 4% | 34 / 29 / 28 | 28 / 31 / 35 | 27 / 30 / 34 |
+| Shibecha → Kushiro · Outside | Desktop | 25% | 216.7 / 216.6 / 216.7 | 216.7 / 216.6 / 216.6 | 16.8 / 16.8 / 16.8 |
+
+Over the 43,200 intervals the clearest change came on the return from Shibecha. The longest frame in each of the six earlier runs took 216.6 or 216.7 ms. The three new runs peaked at 16.8 ms. In all nine runs the 95th percentile was 16.8 ms or less. Looking at that percentile alone would miss the pause.
+
+At Kofu, the longest interval **crossing a 160 m section boundary** fell from 46–49 ms in the nine WebKit runs on the previous scenery build to 17–19 ms on the new build. On the way out of Kushiro, it fell from 26–28 ms to 17–18 ms. The latter ride still had individual frames of 27–34 ms elsewhere. The CSV includes both the longest interval anywhere and the longest across a boundary. The last column gives the longest time to step the simulation and submit the frame to WebGL. GPU work can continue after submission.
+
+To repeat the six cases, set `BUILD` to the chosen staged `BuildLocal/Web` directory and use the [browser setup](#reproduce-the-comparisons) in this checkout. Use a separate `OUT` folder for each revision and repetition.
+
+```sh
+(
+    set -eu
+    unset BACK LANDMARKS LAPS
+    export BUILD TRAIN=E233 SCALE=1 SKY=0
+    mkdir -p "$OUT"
+    for DEVICE in phone landscape ipad desktop
+    do
+        BROWSER=webkit
+        if [ "$DEVICE" = desktop ]
+        then
+            BROWSER=chromium
+        fi
+        DEVICE="$DEVICE" BROWSER="$BROWSER" ROUTES=4 CAMERA=1 FROM=0.515 FRAMES=720 \
+            REPORT="$OUT/kofu-$DEVICE.json" node Web/route-perf.mjs
+    done
+    DEVICE=phone BROWSER=webkit ROUTES=50 CAMERA=1 FROM=0.04 FRAMES=1200 \
+        REPORT="$OUT/alders.json" node Web/route-perf.mjs
+    DEVICE=desktop BROWSER=chromium ROUTES=50 BACK=1 CAMERA=3 FROM=0.25 FRAMES=720 \
+        REPORT="$OUT/river.json" node Web/route-perf.mjs
+)
+```
+
 ## Photographing the markers
 
 See the [five rides home](TrackChecklist.md#five-rides-home) on [main at 77ceac0](https://github.com/weston/kaitrain2/commit/77ceac0c2ba61a1fc7e6e099c64c508719e567d7) and [the scenery build at 38067d6](https://github.com/weston/kaitrain2/commit/38067d69ab72cd2b325a7726199617c7677b340f). I photographed the two locations on all 51 lines, out and back, on all four layouts. That gives 816 pairs. The [photo script](../Web/route-captures.mjs) uses the same [locations](../Web/track-views.mjs), cruising speed and drawing buffers as the timing runs. It checks the weather, camera and ticket and verifies the position to within a millimetre. I took the pictures in separate browsers so reading pixels would never delay a timed frame.
