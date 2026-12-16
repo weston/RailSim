@@ -396,6 +396,26 @@ const patterns = {
   E1: (name) => maxCloth(name, false),
   E4: (name) => maxCloth(name, true),
   Max16: (name) => maxCloth(name, true),
+  E353: (name) => {
+    if (name === 'SandWeave')
+      return `
+      vec2 p = vTuft.xy*88.;
+      float speck = fract(52.982 * fract(dot(floor(p),vec2(.06711,.00584))));
+      diffuseColor.rgb*=1.+(speck-.5)*.71*(1.-smoothstep(.288,1.3,length(fwidth(p))));
+    `;
+    if (!['IndigoWeave', 'CocoaWeave'].includes(name)) return '';
+    return `
+      vec2 p=vec2(vTuft.y,vTuft.z+.146*vTuft.x);
+      vec2 q=p*vec2(24.,71.);
+      float thread=sin(6.283*q.y+1.85*sin(2.86*q.x));
+      float yarn=cos(12.566*q.x)*cos(6.283*q.y);
+      float turn=1.-smoothstep(.18,.914,length(fwidth(q)));
+      float fold = .035*sin(13.69*p.x+.378)+.007*cos(38.*p.x);
+      float streak=sin(76.34*(p.y+fold))+.672*sin(341.*p.y-10.71*p.x);
+      float dots=smoothstep(.202,.37,length(fract(q*.58)-.5));
+      diffuseColor.rgb*=${name === 'CocoaWeave' ? '1.+turn*(.13*yarn+.36*(.67-dots))' : '1.+turn*(.081*thread-.132*yarn)+.098*streak'};
+    `;
+  },
   300: firstNozomi,
   RailStar: railStarCloth,
   700: nozomiCloth,
@@ -714,6 +734,10 @@ const fabrics = {
   N100: [
     ['GoldWeave', 'Body', 'CocoaWeave'],
     ['CharcoalWeave', 'CherryWood', 'CocoaWeave'],
+  ],
+  E353: [
+    ['CocoaWeave', 'CabSlate', 'PlumWeave'],
+    ['IndigoWeave', 'CharcoalWeave', 'IvoryWeave'],
   ],
   E259: [
     ['CocoaWeave', 'Console', 'PlumWeave'],

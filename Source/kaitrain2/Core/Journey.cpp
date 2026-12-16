@@ -173,9 +173,10 @@ int shortRideMetres(const Spec& spec,double freightTonnes){
     for(int i=0;i<30*180&&run.speed<cap-.05;++i)
         run.advance(spec,{},1./30,1,freightTonnes,&road);
     const double braking=cap*cap/(2.*(spec.conventional()?.91:1.25));
-    // Allow one extra section for the unassisted C58 pulling four
-    // 12 Series coaches on the higher, steeper approaches.
-    return 160*(int(std::ceil((run.position+braking+cap*14.)/160.))+int(spec.paleo()));
+    // Leave room to cruise before the approach on uphill runs.
+    // The Azusa reaches 130 km/h noticeably later in the mountains.
+    const int climb=spec.azusa()?3:spec.paleo()?1:0;
+    return 160*(int(std::ceil((run.position+braking+cap*14.)/160.))+climb);
 }
 void Trial::measure(double distance,double speed,const Motion& after,double dt,double terminal){
     if(finished||(!elapsed&&!after.speed))return;
@@ -453,7 +454,7 @@ V driverEye(const Spec& train,bool rear,bool outing){
     if(train.series==Series::Rapit)eye.z-=.116;
     // Look through the left facet, clear of the emergency door post.
     if(train.shima())eye.y=.693;
-    if(train.series==Series::ShikiShima || train.series==Series::E259)
+    if(train.azusa() || train.series==Series::ShikiShima || train.series==Series::E259)
         eye.y=.385*train.halfWidth()/1.65;
     if(train.loft()){eye.z+=.071;eye.y=.22;}
     if(train.category()==Group::Local){

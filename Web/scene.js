@@ -7,6 +7,7 @@ import { rollingStock } from './finish.js';
 import { arrivalLights } from './hinotori.js';
 import { isSeatFinish, seatFinish } from './tsubame.js';
 import { weave, chairRows, hokkaidoCarpet } from './mini-cars.js';
+import { followCurve } from './body-tilt.js';
 import { rainGlass, installWiper } from './rain.js';
 import { commuterSigns } from './commuter.js';
 import { carriageSigns } from './side-boards.js';
@@ -392,6 +393,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
             'K50000',
             'K80000',
             'E259',
+            'E353',
             'AE',
             '001',
             'N100',
@@ -598,6 +600,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
           nodes[i].matrix.fromArray(frames, 3 + 16 * i);
           nodes[i].matrixWorldNeedsUpdate = true;
         }
+        if (entry.code === 'E353' && !manufacturing) followCurve(coaches, frames[2]);
         if (manufacturing) {
           const h = latest.shift.install.lift;
           for (const { body, trucks } of coaches) {

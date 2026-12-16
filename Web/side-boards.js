@@ -146,6 +146,7 @@ const express = {
   AE: ['スカイライナー', 'SKYLINER', '#13387a'],
   N100: ['スペーシアＸ', 'SPACIA X', '#855f40'],
   E259: ['成田エクスプレス', 'NARITA EXPRESS', '#bc1527'],
+  E353: ['あずさ', 'AZUSA', '#8261c8'],
   E261: ['サフィール', 'SAPHIR', '#075783'],
   Rapit: ['ラピート', 'RAPI:T', '#302e78'],
   285: ['サンライズ', 'SUNRISE', '#963447'],
@@ -213,6 +214,7 @@ function atlas(code, destination, cars, origin, rowLabels) {
     g.fillStyle = paper ? '#f9f4e3' : express[code] ? accent : services[code] ? '#163960' : '#253038';
     if (
       (mini && !i) ||
+      (code === 'E353' && i === 5) ||
       ((yamabiko || hayabusa || code === '200') && i === 8) ||
       (kagayaki && i === 10) ||
       (['500W', 'N700S', '700', '300'].includes(code) && i >= 7 && i <= 9) ||
@@ -226,7 +228,7 @@ function atlas(code, destination, cars, origin, rowLabels) {
     if (code === 'Kamome') g.fillStyle = '#922333';
     g.fillRect(x + 4, y + 4, 112, 112);
     g.fillStyle = paper ? '#101c2b' : brass ? '#fff0be' : '#ffffff';
-    line(i + (mini ? 11 : 1), x + 60, y + 64, 103, 98);
+    line(i + (mini ? 11 : code === 'E353' && cars === 9 ? 4 : 1), x + 60, y + 64, 103, 98);
   }
   // The remaining area after the tenth number has room for a class sign.
   if (yamabiko || kagayaki || shonan || mini || hayabusa) {
@@ -304,6 +306,17 @@ function atlas(code, destination, cars, origin, rowLabels) {
     N100: ['N101-6', 'N101-5', 'N101-4', 'N101-3', 'N101-2', 'N101-1'],
     K80000: ['80651', '80551', '80451', '80851', '80751', '80351', '80251', '80151'],
     E259: ['258-8', '258-8', '259-8', '258-508', '259-508', '259-8'],
+    E353: [
+      'クハE353-3',
+      'モハE353-503',
+      'モハE352-503',
+      'モハE353-2003',
+      'サハE353-3',
+      'サロE353-3',
+      'モハE353-3',
+      'モハE352-3',
+      'クハE352-3',
+    ],
     AE: ['AE1-1', 'AE1-2', 'AE1-3', 'AE1-4', 'AE1-5', 'AE1-6', 'AE1-7', 'AE1-8'],
     '001': Array.from({ length: 8 }, (_, i) => '001-A' + (i + 1)),
     K50000: ['50601', '50501', '50401', '50301', '50201', '50101'],
@@ -826,6 +839,12 @@ export function carriageSigns(parent, coaches, code, destination, disposables, o
         : -coach.start + coach.pitch * 0.5;
       mark(edge - 0.46, 2.894, 0.862, 0.144, board);
       mark(edge + 0.154, 2.591, 0.171, 0.171, tile(i));
+    } else if (code === 'E353' && coaches.length === 9) {
+      const left = i === 0 ? -1 : 1;
+      mark(first + left * 2.616, 2.908, 1.044, 0.152, board);
+      for (const gate of gates) {
+        mark(gate + (gate === first ? left : 1) * 0.717, 2.883, 0.184, 0.184, tile(i));
+      }
     } else if (code === 'E259' && coaches.length === 6) {
       mark(i === 0 ? -6.58 : i === 5 ? 7.15 - coach.length : -3.484, 3.041, 0.948, 0.178, board);
       for (const x of gates) mark(x + (x < -10 ? 0.608 : -0.608), 2.71, 0.174, 0.174, tile(i));

@@ -13,6 +13,7 @@ In the default browser game, **Train shop** lets you compare speeds, buy a train
 After your first round trip, open **Train shop**. Tap **3D** on a card, or **View in 3D** on its larger photo. This works on trains you haven't bought. Closing the viewer returns you to the same page in the shop.
 
 * Drag to turn, pinch or scroll to zoom, and double-tap to reset the zoom. A keyboard also works with the arrow keys, +, − and 0.
+* Try **E353 Azusa → [Tilt](#lean-through-a-curve)**. Watch the gap between the body and the wheels as you drag the slider.
 * Choose **M250**, **EF210** or **EH500 Kintaro** and try the [container crane](#move-a-container). Tap a box to move it on or off the train.
 * On either **EH500**, try [switching pantographs](#swap-the-working-arm). The big red engine is really two halves joined in the middle.
 * Choose **DD51** and [look inside a V12](#inside-a-diesel-engine). Turn it around to see the other six pistons.
@@ -77,6 +78,19 @@ After your first round trip, open **Train shop**. Tap **3D** on a card, or **Vie
 | E1 Max · Stairs behind the door | D51 · Rods and driving wheels |
 |---|---|
 | ![Open E1 Max entrance with a staircase and a green service cabinet](Captures/Fleet/E1-door.jpg) | ![D51 running gear in Wheels view](Captures/Fleet/D51-wheels.jpg) |
+
+### Lean through a curve
+
+Open **Train shop → E353 Azusa → 3D → Tilt**. Tap **Tilt right**, then **Tilt left**. Look carefully at the tall white lights. The body tips a little while both wheels stay on the rails. Drag the slider back to the middle to level it.
+
+| Car 4 at the front | Leaning 1.5° to the left |
+|---|---|
+| ![S103 with vertical white headlamps and violet shoulders](Captures/Fleet/E353-front.jpg) | ![The top of the cab leans left while the rails stay still](Captures/Fleet/E353-tilt.jpg) |
+| ![Burgundy seats and wide aisle in car 9](Captures/Fleet/E353-green.jpg) | ![Suitcase shelf and the sailboats on Lake Suwa](Captures/Fleet/E353-rack.jpg) |
+
+Try **Green Car** to sit in car 9. Tap **Ordinary** to go back to car 4, then **Next room** four times. Can you see the sailboats from the suitcase shelf? Switch between sun and moon to see Lake Suwa by day and night.
+
+Buy the [nine-car Azusa](../Art/SOURCES.md#jr-east-e353-azusa) for ¥500. On **Kofu → Matsumoto**, use **Outside** or **Fly** and watch down the side of the train as each car reaches a bend. The faster you go, the further the body leans into the curve. The driver's view stays level.
 
 ### Find a window on both decks
 
@@ -1039,7 +1053,7 @@ These are original interpretations adapted to one fictional line. The names belo
 
 ### Expanded roster
 
-The six tabs now hold 68 trains, including the existing KiHa 40 in City & local. Numbers in the first column are stable save IDs. Click a name for a rendered preview.
+The six tabs now hold 69 trains, including the existing KiHa 40 in City & local. Numbers in the first column are stable save IDs. Click a name for a rendered preview.
 
 | ID | Shinkansen | Detail |
 | ---: | --- | --- |
@@ -1111,6 +1125,7 @@ The [Tokyo Metro design notes](https://www.tokyometro.jp/corporate/enterprise/pa
 | 39 | [Keisei AE Skyliner](../Art/Fleet/AE.jpg) | Eight-car AE01 with four central lamps, 398 seats and a [working drinks machine](#choose-a-drink) |
 | 40 | [JR E261 Saphir Odoriko](../Art/Fleet/E261.jpg) | Sky windows, café counter and [turning premium seats](#turn-towards-the-sea) |
 | 57 | [Odakyu 7000 Romancecar LSE](../Art/Fleet/LSE.jpg) | Vermilion 7004, eleven cars, two observation lounges and a [rolling service sign](#roll-the-service-sign) |
+| 68 | [JR E353 Azusa](../Art/Fleet/E353.jpg) | S103 · 524 seats, 130 km/h and [working air suspension](#lean-through-a-curve) |
 
 Compare the cab shapes with the reference photographs of the [Rapi:t](https://railf.jp/news/2022/09/25/220500.html), [Laview](https://railf.jp/news/2019/03/16/192500.html), [Skyliner](https://railf.jp/news/2022/12/26/153500.html) and [Saphir](https://railf.jp/news/2020/03/15/201500.html). The Laview carries its headlamps high in the curved windscreen. Try the same ride in the Skyliner to see how the steep glass changes your view of the tracks.
 

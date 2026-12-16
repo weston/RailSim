@@ -219,6 +219,14 @@ Original geometry, lettering, lamps and instrument fittings. The game approximat
 
 AE01 has 19.25 m cab cars and 18.5 m centre cars joined at half-metre intervals. The model uses a 12.5 m bogie spacing and 1.05 m seating pitch. Fittings, glass, body contours and the fabric and carpet patterns are original approximations. The shop adds an interactive version of the drinks machine with original fictional refreshments and synthesised sounds. No drawings, labels, photos or audio from the references are bundled.
 
+## JR East E353 Azusa
+
+[JR East's Azusa and Kaiji](https://www.jreast.co.jp/train/express/azusa_kaiji.html) and [the fleet introduction, p. 4](https://www.jreast.co.jp/nagano/pdf/180516-01.pdf#page=4) informed the design, 130 km/h running speed, seating pitch and 1.5° air-spring tilt. See the [S103 formation](https://train.mi-ktt.ne.jp/jre/e353/), [equipment and dimensions](https://ja.wikipedia.org/wiki/JR東日本E353系電車) and [presentation photos](https://news.mynavi.jp/article/20150823-a184/) for the numbers, lamp positions, cab, steps and violet sweep round each corner.
+
+Cars 4–12 follow the [seat diagram](https://www.kzlifelog.com/entry/jre-e353-express-report-2026) and [interior photos](https://sonicrailgarden.sakura.ne.jp/seat_e353.html). There are 494 ordinary and 30 Green Car places. Suitcase stacks replace a pair of seats in cars 5, 7, 10 and 12. Cars 9 and 10 have extra aisle clearance. The two fabric patterns, raised desk, passenger booking indicators and underfloor machinery are original approximations. The browser simulates the lean from each car's speed and change in heading. It uses a fixed virtual pivot and a level driving camera.
+
+All geometry, signs and fabrics were created for the game. The two Suwa window panoramas and the shop portrait are renders of the Kofu–Matsumoto route. No reference photographs or operator artwork ship with the model.
+
 ## JR East E259 Narita Express
 
 The train wears the black front and red shoulders from before [JR East's 2023 change of livery](https://www.jreast.co.jp/press/2022/20230324_ho05.pdf). The split door, angled lookout, 11 platform entrances on each side, underfloor units and roof equipment follow [RailFile's Ne008 photographs](https://railfile.jp/east/formation/2022/07/e259_ne008b.html). The 2.1 m wheelbase and wheel diameter follow the [DT77 and TR262 bogie reference](https://rail.hobidas.com/library/7628/). See [JR East's seating information](https://www.jreast.co.jp/train/express/nex.html), [the interior photos](https://sonicrailgarden.sakura.ne.jp/seat_e259.html) and [seat maps](https://sonicrailgarden.sakura.ne.jp/seat_e259seatmap.html) for the distribution of 262 standard seats and 28 Green Car places.

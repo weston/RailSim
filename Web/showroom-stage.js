@@ -32,6 +32,8 @@ import { stepOutside, workbench, yamaguchiTour } from './yamaguchi.js';
 import { kyotoTour, deckSeats, rainCurtains } from './umekoji.js';
 import { maxTour } from './max.js';
 import { cartLift } from './cart-lift.js';
+import { azusaTour } from './azusa.js';
+import { suspension } from './body-tilt.js';
 import { imperialTour, teaService } from './imperial.js';
 import { swallowTour, diningService } from './swallow.js';
 import { hitoyoshiTour, stampDesk } from './hitoyoshi.js';
@@ -143,6 +145,7 @@ function wheelHatch(shell, inset, trash) {
 // A loop train can be inspected in any car. At the far end turn
 // around to keep the cab partition ahead of the viewer.
 function interiorTour(cars, body, code, head) {
+  if (code === 'E353' && cars.length === 9) return azusaTour(cars);
   if (code === 'KiHa40' && cars.length === 2) return kihaTour(cars);
   if (code === 'OM400' && cars.length === 6) return osakaTour(cars);
   if ((code === 'G1000' || code === 'G1140') && cars.length === 6) return ginzaTour(cars, code === 'G1140');
@@ -899,9 +902,14 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
       }
       train.add(shell);
       nodes.push(shell);
-      if (car.trucks) shell.add(shape(car.trucks));
+      const trucks = car.trucks && shape(car.trucks);
+      if (trucks) {
+        shell.add(trucks);
+        if (tour?.tilting) trucks.name = 'Azusa trucks';
+      }
       coaches.push({
         body: shell,
+        trucks,
         length: car.span ?? body,
         width: car.width,
         entries: car.entries,
@@ -918,7 +926,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
       if (car.lamps) lamps.push(stock.headlamps(shell, car.lamps, i > 0));
       for (const [j, piece] of batches.parts(car, i, shell).entries()) {
         if (car.junior && j >= car.junior.first && j < car.junior.first + 2) handles.push(piece);
-        shell.add(piece);
+        (tour?.tilting && trucks && j < car.axles ? trucks : shell).add(piece);
         nodes.push(piece);
       }
     }
@@ -1158,7 +1166,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
         lastDistance !== distance ||
         lastDoor !== door ||
         lastSpeed !== speed ||
-        (seatsMoved && tiltSeats)
+        (seatsMoved && (tiltSeats || tour?.tilting))
       ) {
         if (seatsMoved) tiltSeats?.(motion);
         const frames = core.modelPose(distance, door, speed);
@@ -1170,6 +1178,7 @@ export function displayTrack(canvas, core, index, entry, route, invalidate) {
         lastSpeed = speed;
         lastDistance = distance;
         lastDoor = door;
+        if (tour?.tilting) for (const coach of coaches) suspension(coach, motion);
         updateDoors(nodes);
         batches.update();
         updateSigns?.();

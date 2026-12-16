@@ -85,6 +85,7 @@ inline double shellHeight(const Spec& s,Car role,int car=1){
     if(s.hitoyoshi() && role!=Car::Lead)return 3.76;
     if(s.ginga() && role!=Car::Lead)return 3.65;
     if(s.nanatsu() && role!=Car::Lead)return 4.08;
+    if(s.azusa())return 3.54;
     if(s.narita())return 3.655; // Raised lookout sits above the regular saloon roof.
     if(s.hinotori())return role==Car::Coach?3.74:s.roof();
     if(s.shima())return role==Car::Coach && car!=2?3.782:4.15;
@@ -106,6 +107,7 @@ inline int doorGroups(const Spec& s,Car role,int car=1){
     if(s.mizukaze())return role==Car::Coach?1:0;
     if(s.shiki())return role!=Car::Coach || car==6?0:car==4?2:1;
     if(s.eastI())return 1;
+    if(s.azusa())return role==Car::Lead?2:1;
     if(s.narita())return role==Car::Tail?1:2;
     if(s.seto() || s.fittedExpress())return 1;
     if(rowByCar(s))return aftOnly(s,car) || foreOnly(s,car)?1:2;
@@ -225,6 +227,11 @@ inline double entryCenter(const Spec& s,Car role,int i,int car=1){
     if(s.skyliner()){
         if(role==Car::Lead)return s.door();
         return car==3?-2.07:car==4?-4.327:-1.016;
+    }
+    if(s.azusa()){
+        if(role==Car::Lead)return i?-17.918:s.door();
+        if(role==Car::Tail)return -s.length()-s.door();
+        return car==5?-12.328:car==2 || car==4 || car==7?-16.759:-19.212;
     }
     if(s.narita()){
         if(role==Car::Tail)return -s.length()-s.door();
@@ -365,7 +372,7 @@ inline double deskRise(const Spec& s){
     if(s.loft())return s.cabRise()-.093;
     if(s.suburban() || s.metro())return -.177;
     if(s.powerDesk())return s.series==Series::M250?-.088:-.05;
-    if(s.expressDesk())return s.cabRise()-(s.series==Series::Rapit?.185:s.series==Series::E259?.035:.082);
+    if(s.expressDesk())return s.cabRise()-(s.series==Series::Rapit?.185:s.azusa() || s.series==Series::E259?.035:.082);
     return s.cabRise()-(s.category()==Group::Local?.124:0.);
 }
 inline double meterOffset(const Spec& s){
@@ -374,7 +381,7 @@ inline double meterOffset(const Spec& s){
     if(s.metro())return .728;
     if(s.series==Series::JR205)return .747;
     if(s.loft())return .22;
-    if(s.series==Series::E259 || s.series==Series::ShikiShima)return .385;
+    if(s.azusa() || s.series==Series::E259 || s.series==Series::ShikiShima)return .385;
     if(s.series==Series::JNR103 || s.series==Series::KiHa40)return .797*1.65/s.halfWidth();
     // Keep the analogue dial below the driver's line of sight in portrait.
     if(s.conventional() && s.category()!=Group::Local && !s.steam())return .56*1.65/s.halfWidth();
@@ -446,7 +453,7 @@ inline double bogiePitch(const Spec& s,int car=0){
     if(s.nanatsu())return 2.1;
     if(s.articulated() || s.kintetsu())return 2.2;
     if(!s.conventional())return 2.5;
-    if(s.commuter() || s.freight() || s.gse() || s.narita() || s.skyliner() || s.laview() || s.spacia() || s.saphir() || s.shiki() || s.mizukaze())return 2.1;
+    if(s.commuter() || s.freight() || s.gse() || s.azusa() || s.narita() || s.skyliner() || s.laview() || s.spacia() || s.saphir() || s.shiki() || s.mizukaze())return 2.1;
     return 2.3;
 }
 inline std::array<double,4> axles(const Spec& s,Car role=Car::Lead,int coach=1){
@@ -504,6 +511,7 @@ inline V doorPosition(const Spec& s,double fraction,int group=0,Car role=Car::Le
     if(s.gse())return {direction*(car==3?1.019:.958)*v*v*(3.-2.*v),.109*lift*lift*(3.-2.*lift),0};
     if(s.shima())return {direction*.936*v*v*(3.-2.*v),.104*lift*lift*(3.-2.*lift),0};
     if(s.hinotori())return {direction*.926*v*v*(3.-2.*v),-.099*lift*lift*(3.-2.*lift),0};
+    if(s.azusa())return {(role==Car::Lead && !group?-.943:.943)*v*v*(3.-2.*v),-.105*lift*lift*(3.-2.*lift),0};
     if(s.narita())return {direction*.958*v*v*(3.-2.*v),-.101*lift*lift*(3.-2.*lift),0};
     if(s.skyliner())return {direction*1.032*v*v*(3.-2.*v),-.104*lift*lift*(3.-2.*lift),0};
     if(s.mizukaze()){

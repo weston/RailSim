@@ -100,45 +100,47 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       for (const hand of hands) hand.hidden = true;
     }
     if (tour) {
-      const cafe = tour.bothDecks
-        ? action('stairs', 'Green Car', 'double', 'Green Car') +
-          (tour.cart ? action('cart', 'Snack lift', 'dining', 'Lift') : '')
-        : tour.windowSeats
-          ? action('sit', 'Car 4', 'coach', 'Car 4')
-          : tour.lamps
-            ? action('lamps', 'Lamps', 'sun', 'Lamps')
-            : tour.tip
-              ? action('tip', 'Seats', 'coach', 'Seats') +
-                (tour.screen ? action('screen', 'Rain', 'rain', 'Rain') : '')
-              : tour.tea
-                ? action('tea', 'Tea', 'tea', 'Tea')
-                : tour.souvenirs
-                  ? action('stamp', 'Stamp', 'ticket', 'Stamp')
-                  : tour.planetarium
-                    ? action('stars', 'Stars', 'star', 'Stars')
-                    : tour.grill
-                      ? action('grill', 'Stove', 'dining', 'Stove')
-                      : tour.fans
-                        ? action('fans', 'Fans', 'fan', 'Fans')
-                        : tour.balcony
-                          ? action('balcony', 'Deck', 'doors', 'Deck') +
-                            (tour.service
-                              ? action('lunch', 'Lunch', 'dining', 'Lunch')
-                              : tour.miniature
-                                ? action('miniature', 'Model train', 'rail', 'Model')
-                                : '')
-                          : piano
-                            ? action('piano', 'Piano', 'piano', 'Piano') +
-                              (tour.beds ? action('beds', 'Beds', 'bed', 'Beds') : '')
-                            : tour.ocean
-                              ? action('ocean', 'Premium', 'coach', 'Premium')
-                              : tour.skylight
-                                ? action('sky', 'Sky window', 'sun', 'Sky window')
-                                : curtain
-                                  ? action('mark', 'Sign', 'rail', 'Sign')
-                                  : tour.cafe
-                                    ? action('cafe', 'Café', 'dining', 'Café')
-                                    : '';
+      const cafe = tour.tilting
+        ? action('azusa', 'Green Car', 'coach', 'Green Car') + action('tilt', 'Tilt', 'double', 'Tilt')
+        : tour.bothDecks
+          ? action('stairs', 'Green Car', 'double', 'Green Car') +
+            (tour.cart ? action('cart', 'Snack lift', 'dining', 'Lift') : '')
+          : tour.windowSeats
+            ? action('sit', 'Car 4', 'coach', 'Car 4')
+            : tour.lamps
+              ? action('lamps', 'Lamps', 'sun', 'Lamps')
+              : tour.tip
+                ? action('tip', 'Seats', 'coach', 'Seats') +
+                  (tour.screen ? action('screen', 'Rain', 'rain', 'Rain') : '')
+                : tour.tea
+                  ? action('tea', 'Tea', 'tea', 'Tea')
+                  : tour.souvenirs
+                    ? action('stamp', 'Stamp', 'ticket', 'Stamp')
+                    : tour.planetarium
+                      ? action('stars', 'Stars', 'star', 'Stars')
+                      : tour.grill
+                        ? action('grill', 'Stove', 'dining', 'Stove')
+                        : tour.fans
+                          ? action('fans', 'Fans', 'fan', 'Fans')
+                          : tour.balcony
+                            ? action('balcony', 'Deck', 'doors', 'Deck') +
+                              (tour.service
+                                ? action('lunch', 'Lunch', 'dining', 'Lunch')
+                                : tour.miniature
+                                  ? action('miniature', 'Model train', 'rail', 'Model')
+                                  : '')
+                            : piano
+                              ? action('piano', 'Piano', 'piano', 'Piano') +
+                                (tour.beds ? action('beds', 'Beds', 'bed', 'Beds') : '')
+                              : tour.ocean
+                                ? action('ocean', 'Premium', 'coach', 'Premium')
+                                : tour.skylight
+                                  ? action('sky', 'Sky window', 'sun', 'Sky window')
+                                  : curtain
+                                    ? action('mark', 'Sign', 'rail', 'Sign')
+                                    : tour.cafe
+                                      ? action('cafe', 'Café', 'dining', 'Café')
+                                      : '';
       const jump =
         tour.green >= 0
           ? action('level', 'Green Car', 'double', 'Green Car') +
@@ -301,30 +303,35 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       door += Math.max(-step, Math.min(step, target - door));
       const movingCart = selection === 'tour' && aisle?.stop?.lift && motion !== moved;
       const shift = reduce.matches
-        ? 1
-        : movingCart
-          ? dt / [1, 2.483, 1.602, 2.087][moved]
-          : aisle?.stop?.tea
-            ? dt / 1.976
-            : aisle?.stop?.lunch
-              ? dt / 1.21
-              : tour?.balcony
-                ? dt / 2.78
-                : tour?.cloth || tour?.lamps
-                  ? dt / 0.479
-                  : tour?.ocean ||
-                      tour?.beds ||
-                      tour?.tip ||
-                      tour?.grill ||
-                      tour?.planetarium ||
-                      tour?.souvenirs
-                    ? dt / 1.23
-                    : tour?.rooms && tour.cafe
-                      ? dt / 0.78
-                      : !seats
-                        ? 1
-                        : dt / seats.duration;
+        ? selection === 'tilt'
+          ? 2
+          : 1
+        : selection === 'tilt'
+          ? dt * 1.227
+          : movingCart
+            ? dt / [1, 2.483, 1.602, 2.087][moved]
+            : aisle?.stop?.tea
+              ? dt / 1.976
+              : aisle?.stop?.lunch
+                ? dt / 1.21
+                : tour?.balcony
+                  ? dt / 2.78
+                  : tour?.cloth || tour?.lamps
+                    ? dt / 0.479
+                    : tour?.ocean ||
+                        tour?.beds ||
+                        tour?.tip ||
+                        tour?.grill ||
+                        tour?.planetarium ||
+                        tour?.souvenirs
+                      ? dt / 1.23
+                      : tour?.rooms && tour.cafe
+                        ? dt / 0.78
+                        : !seats
+                          ? 1
+                          : dt / seats.duration;
       motion += Math.max(-shift, Math.min(shift, Number(moved) - motion));
+      if (selection === 'tilt') tiltSlider();
       if (movingCart && motion === moved) {
         if (!reduce.matches) effect?.(liftChime);
         cartButton(aisle.stop);
@@ -435,6 +442,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       if (selection === 'yard')
         return [boxes[yard.i].center, 4.693, -1.425, 0.274, 24.86, boxes[yard.i].length < 5 ? 13.98 : 19.44];
       if (selection === 'snow') return [-1.601, 1.741, -0.486, 0.137, 11.741, 10.37];
+      if (selection === 'tilt') return [-0.38, 2.08, 0, 0.051, 9.662, 5.288];
       if (selection === 'mark') {
         if (badges) return [-0.543, 2.351, -0.128, 0.091, 3.48, 2.223];
         const rear = view.x < -length / 2;
@@ -494,6 +502,17 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
     }
     function preset(id, downstairs = false) {
       const repeat = selection === id;
+      if (tour?.tilting) {
+        const active = id === 'tilt';
+        if (id !== 'tour') azusaButton();
+        moved = active ? -1 : 0;
+        motion = 0;
+        command('tilt').hidden = id === 'tour';
+        if (!active) {
+          command('tilt').innerHTML = icon('double') + 'Tilt';
+          command('tilt').setAttribute('aria-label', 'Tilt');
+        }
+      }
       const loading = id === 'yard';
       if (boxes.length) {
         command('hoist').hidden = command('nextbox').hidden = !loading;
@@ -573,6 +592,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         packing ||
         table ||
         id === 'snow' ||
+        id === 'tilt' ||
         id === 'wheels' ||
         id === 'cab' ||
         id === 'tour' ||
@@ -711,8 +731,22 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       }
       frame.classList.toggle(
         'in-cab',
-        !!packing || !!table || inside || id === 'join' || section || id === 'mark' || loading,
+        !!packing ||
+          !!table ||
+          inside ||
+          id === 'tilt' ||
+          id === 'join' ||
+          section ||
+          id === 'mark' ||
+          loading,
       );
+      if (id === 'tilt') {
+        cursor.setAttribute('aria-label', 'Tilt left or right');
+        cursor.max = 1000;
+        tiltSlider();
+        invalidate();
+        return;
+      }
       if (packing) {
         cursor.setAttribute('aria-label', 'Choose a suitcase');
         cursor.max = packing.lift.length - 1;
@@ -811,6 +845,27 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
         updateSpeed();
       } else updateCar();
       invalidate();
+    }
+    function azusaButton(stop) {
+      const b = command('azusa');
+      const label = stop?.car === 5 ? 'Ordinary' : 'Green Car';
+      b.setAttribute('aria-label', label);
+      b.innerHTML = icon('coach') + label;
+    }
+    function tiltSlider() {
+      const deg = 1.5 * motion;
+      const label =
+        Math.abs(deg) < 0.005 ? 'Level' : Math.abs(deg).toFixed(2) + '° ' + (deg > 0 ? 'right' : 'left');
+      cursor.value = Math.round(500 * (1 + motion));
+      cursor.parentElement.style.setProperty('--speed', 50 * (motion + 1) + '%');
+      cursor.setAttribute('aria-valuetext', label);
+      frame.querySelector('.rr-caption span').textContent = 'Air springs · ' + label;
+      const b = command('tilt');
+      const next = moved < 0 ? 'Tilt right' : 'Tilt left';
+      if (b.getAttribute('aria-label') !== next) {
+        b.innerHTML = icon(moved < 0 ? 'right' : 'left') + next;
+        b.setAttribute('aria-label', next);
+      }
     }
     function caseSlider() {
       const index = packing.selected,
@@ -1246,6 +1301,7 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
           doorButton();
         }
         aisle.stop = stop;
+        if (tour.tilting) azusaButton(stop);
         if (tour.windowSeats) {
           aisle.chair = null;
           singleButton(stop);
@@ -1352,6 +1408,11 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       );
     }
     cursor.oninput = () => {
+      if (selection === 'tilt') {
+        motion = moved = cursor.valueAsNumber / 500 - 1;
+        tiltSlider();
+        return invalidate();
+      }
       if (yard) return selectBox(cursor.valueAsNumber);
       if (table) return selectBay(cursor.valueAsNumber);
       if (packing) {
@@ -1471,6 +1532,12 @@ export function showroom(dialog, core, models, model, route, icon, titleOf, inve
       } else if (id === 'phone' && tour.phone) {
         if (selection === 'tour' && aisle.phone) dial((aisle.key + 1) % aisle.count);
         else preset('tour', 'phone');
+      } else if (id === 'tilt') {
+        if (selection === 'tilt') moved = moved < 0 ? 1 : -1;
+        else preset('tilt');
+      } else if (id === 'azusa') {
+        view.x = stage.carCenter(selection === 'tour' && aisle.stop?.car === 5 ? 0 : 5);
+        preset('tour');
       } else if (id === 'snow' && tour?.snow) {
         preset(selection === 'snow' ? 'front' : 'snow');
       } else if (id === 'light') {

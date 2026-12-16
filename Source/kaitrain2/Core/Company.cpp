@@ -1,4 +1,5 @@
 #include "Company.h"
+#include "Azusa.h"
 #include "Saloon.h"
 #include <algorithm>
 #include <iomanip>
@@ -21,6 +22,7 @@ Estimate estimate(const Spec& s){
     else if(s.lse())capacity=2*50+5*44+30+2*36+32;
     else if(s.vse())capacity=2*48+6*40+12+10;
     else if(s.kansai())capacity=198+54;
+    else if(s.azusa())capacity=azusa::seats();
     else if(s.narita())capacity=40+56*3+54+28;
     else if(s.skyliner())capacity=40*2+56*4+52+42;
     else if(s.laview())capacity=26+5*60+2*48;

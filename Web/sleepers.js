@@ -14,6 +14,7 @@ const views = {
   sengan: ['sengan', 'sengan-moon'],
   miyajima: ['miyajima', 'miyajima-moon'],
   sagami: ['sagami', 'sagami-moon'],
+  suwa: ['suwa', 'suwa-moon'],
   hills: ['torii', 'moonrise'],
   islands: ['minoura', 'coaster'],
   sunrise: ['dawn', 'twilight'],

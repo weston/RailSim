@@ -31,6 +31,8 @@ const shots = [
   { file: 'sengan-moon', id: 10, progress: 0.521, sky: 2, side: false },
   { file: 'sagami', id: 5, progress: 0.291, sky: 0, side: true },
   { file: 'sagami-moon', id: 5, progress: 0.291, sky: 2, side: true },
+  { file: 'suwa', id: 23, progress: 0.526, sky: 0, side: true },
+  { file: 'suwa-moon', id: 23, progress: 0.526, sky: 2, side: true },
   { file: 'minoura', id: 42, progress: 0.29, sky: 0, side: true },
   { file: 'coaster', id: 42, progress: 0.35, sky: 2, side: true },
 ].filter(({ file }) => !process.env.ONLY || process.env.ONLY.split(',').includes(file));

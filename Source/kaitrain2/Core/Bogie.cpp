@@ -360,7 +360,7 @@ void truckFrame(Model& m,const Spec& s,Car role,double cx,double halfSpacing,int
         s.mizukaze()?car==0 || car==4 || car==5 || car==9:
         s.shiki()?car<3 || car>=7:
         s.saphir()?role==Car::Coach && car!=3:
-        s.eastI()?car!=2:s.narita() || s.spacia()?role==Car::Coach:
+        s.eastI()?car!=2:s.azusa()?car==1 || car==2 || car==3 || car==6 || car==7:s.narita() || s.spacia()?role==Car::Coach:
         s.laview()?car==1 || car==2 || car==5 || car==6:
         s.skyliner()?car!=4 && car!=5:
         s.hinotori()?hino::plan(car).motor():

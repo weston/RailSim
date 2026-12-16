@@ -37,6 +37,7 @@ inline constexpr double greenDoor=4.063,greenOpening=.942,greenUpper=2.314,green
 inline constexpr double rapidDoor=3.207,rapidOpening=1.30;
 inline constexpr double rapidPivot=.903,rapidPitch=.97;
 inline bool standbyArm(const Spec& s,int car){
+    if(s.azusa())return car==1;
     if(s.narita())return car==4;
     if(shonan(s))return car==6;
     if(chuo(s) || ls01(s))return car==1;
@@ -83,6 +84,7 @@ inline bool aftOnly(const Spec& s,int car){
     if(s.spacia())return car!=1;
     if(s.laview())return car==0 || car==7;
     if(s.skyliner())return car==7;
+    if(s.azusa())return car>0 && car<8;
     if(s.gse())return !car || car>=4;
     if(s.lse())return car>=5;
     if(s.vse())return car>=5 && car!=9;

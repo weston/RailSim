@@ -26,6 +26,7 @@
 #include "Shima.h"
 #include "Hinotori.h"
 #include "Narita.h"
+#include "Azusa.h"
 #include "Skyliner.h"
 #include "Laview.h"
 #include "Spacia.h"
@@ -664,7 +665,7 @@ val formation(const Spec& s,Assembly& train,Stage stage){
                           (s.hayabusa() && !granClass(s,i));
         const bool chairs=!shop && !s.eastI() && !s.seto() && !s.commuter() && !hasDecks(s,role,i) && !granClass(s,i) && !fitted;
         // Only lift the skirt for the front bogie in the inspection view.
-        const bool splitTrucks=factory || (shop && !train.steer && !i && s.bogieInset()>3.2 && !s.steam());
+        const bool splitTrucks=factory || s.azusa() || (shop && !train.steer && !i && s.bogieInset()>3.2 && !s.steam());
         Model trucks,arm,cover;
         // Intermediate cars share the entire saloon, bogies and doors.
         // A detachable roof assembly avoids rebuilding those buffers just
@@ -1113,6 +1114,22 @@ val formation(const Spec& s,Assembly& train,Stage stage){
             car.set("style",0);
             car.set("chair",seat);
             if(shop && i==3)car.set("vending",val(-s.carOffset(i)-ae::service));
+        }
+    }
+    if(s.azusa()){
+        const auto standard=mesh(azusa::chair(false),true);
+        const auto green=mesh(azusa::chair(true),true);
+        for(int i=0;i<count;i++){
+            auto car=cars[i];
+            const azusa::Plan p{i};
+            car.set("span",s.length(i));
+            car.set("offset",s.carOffset(i));
+            car.set("start",p.row(0));
+            car.set("rows",p.rows());
+            car.set("pitch",p.pitch());
+            car.set("style",p.green()?0:1);
+            car.set("chair",p.green()?green:standard);
+            car.set("number",p.number());
         }
     }
     if(s.narita()){

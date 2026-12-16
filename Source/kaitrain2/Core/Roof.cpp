@@ -1,4 +1,5 @@
 #include "Roof.h"
+#include "Azusa.h"
 #include "J21Roof.h"
 #include "Kokuden.h"
 #include "SevenStars.h"
@@ -36,6 +37,7 @@ bool collectorOn(const Spec& s,int i){
     if(firstHikari(s) || s.skyliner())return i%2==1;
     if(s.shiki())return i==1 || i==2 || i==7 || i==8;
     if(s.saphir())return i==2 || i==4 || i==6;
+    if(s.azusa())return i==1 || i==3 || i==6;
     if(s.seto() || s.narita() || s.spacia())return i==2 || i==4;
     if(s.eastI())return i==1 || i==3 || i==5;
     if(s.laview())return i==1 || i==3 || i==5;
@@ -589,6 +591,14 @@ void roofEquipment(Model& m,const Spec& s,Car role,double h,bool collector,Model
         if(collector && collectorOn(s,car)){
             const bool rear=car==7;
             singleArm(separate?*separate:m,{rear?2.552-s.length(car):-2.552,0,h+.057},rear?1:-1,false);
+        }
+        return;
+    }
+    if(s.azusa()){
+        azusa::roof(m,{car});
+        if(collector && collectorOn(s,car)){
+            singleArm(separate?*separate:m,{-17.676,0,azusa::top+.043},1,false);
+            if(standbyArm(s,car))singleArm(separate?*separate:m,{-2.375,0,azusa::top+.018},-1,true);
         }
         return;
     }

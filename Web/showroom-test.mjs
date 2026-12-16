@@ -73,7 +73,7 @@ export async function showroomTest(browser, url, engine) {
     await tap('unlimited');
     await tap('close');
     await tap('trains');
-    assert.equal(await p.locator('.rr-peek').count(), 68);
+    assert.equal(await p.locator('.rr-peek').count(), 69);
     for (const width of [320, 390, 768, 1024]) {
       await p.setViewportSize({ width, height: 700 });
       const good = await p
@@ -332,6 +332,13 @@ export async function showroomTest(browser, url, engine) {
                 covered: lid.visible,
                 lift: lid.position.y,
               };
+            }
+            if (o.name === 'Azusa trucks') {
+              const frame = new Matrix4().multiplyMatrices(o.parent.matrix, o.matrix).elements;
+              (window.frameCheck.azusa ??= []).push({
+                lean: (Math.asin(o.parent.matrix.elements[6]) * 180) / Math.PI,
+                level: Math.abs(frame[6]) < 1e-7 && Math.abs(frame[14]) < 1e-7 && Math.abs(frame[13]) < 1e-7,
+              });
             }
             if (o.name === 'Max lift' && o.visible) {
               const r = renderer.domElement.getBoundingClientRect();
@@ -1620,6 +1627,70 @@ export async function showroomTest(browser, url, engine) {
     await action('balcony');
     await p.waitForFunction(() => window.frameCheck.balcony?.slide === -0.849);
     assert.equal(await slider.getAttribute('aria-valuetext'), 'Open deck · Car 13');
+    await action('close');
+    await closed();
+    await p.setViewportSize({ width: 390, height: 844 });
+    await tap('look:E353');
+    await ready();
+    await p.evaluate(async () => {
+      const { Group, Matrix4, Vector3 } = await import('three');
+      const { followCurve } = await import('./body-tilt.js');
+      for (const side of [-1, 0, 1])
+        for (const speed of [0, 16, 36]) {
+          const coaches = Array.from({ length: 9 }, (_, i) => {
+            const body = new Group();
+            body.matrix.makeRotationZ(-side * i * 0.027).setPosition(-20.5 * i, 0, 0);
+            return { body, trucks: new Group(), initial: body.matrix.clone() };
+          });
+          followCurve(coaches, speed);
+          for (const { body, trucks, initial, tilt } of coaches) {
+            const wheel = new Matrix4().multiplyMatrices(body.matrix, trucks.matrix);
+            const spring = new Vector3(0, 0, 0.897);
+            if (
+              wheel.elements.some((v, i) => Math.abs(v - initial.elements[i]) > 1e-8) ||
+              spring.clone().applyMatrix4(body.matrix).distanceTo(spring.applyMatrix4(initial)) > 1e-8 ||
+              Math.sign(tilt) !== -Math.sign(side * speed) ||
+              Math.abs(tilt) > 1 ||
+              (speed === 36 && side && Math.abs(tilt) !== 1) ||
+              (speed === 16 && side && Math.abs(tilt) >= 1)
+            )
+              throw Error('E353 wheels or suspension moved off the curve');
+          }
+        }
+    });
+    async function tiltCheck(degrees, label) {
+      await p.waitForFunction(
+        (angle) =>
+          window.frameCheck.azusa?.length === 9 &&
+          window.frameCheck.azusa.every((o) => o.level && Math.abs(o.lean - angle) < 0.0001),
+        degrees,
+      );
+      assert.equal(await slider.getAttribute('aria-valuetext'), label);
+    }
+    await fits(320, 568);
+    await action('tilt');
+    await tiltCheck(-1.5, '1.50° left');
+    await fits(568, 320);
+    await action('tilt');
+    await tiltCheck(1.5, '1.50° right');
+    await slider.fill('500');
+    await tiltCheck(0, 'Level');
+    await slider.fill('250');
+    await tiltCheck(-0.75, '0.75° left');
+    await action('azusa');
+    await tiltCheck(0, 'Green Car · Car 9');
+    await p.waitForFunction(() => window.frameCheck.windowView === 'suwa.webp');
+    await action('azusa');
+    await tiltCheck(0, 'Azusa seats · Car 4');
+    await action('front');
+    await action('tour');
+    await tiltCheck(0, 'Azusa seats · Car 4');
+    await action('room');
+    await tiltCheck(0, 'Window seat · Car 4');
+    await action('light');
+    await p.waitForFunction(() => window.frameCheck.windowView === 'suwa-moon.webp');
+    await slider.fill('1000');
+    await tiltCheck(0, 'Suitcase rack · Car 12');
     await action('close');
     await closed();
     await p.setViewportSize({ width: 390, height: 844 });

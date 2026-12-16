@@ -27,6 +27,7 @@ static void checkMesh(const Model& m){
 #include "ShimaTests.h"
 #include "HinotoriTests.h"
 #include "NaritaTests.h"
+#include "AzusaTests.h"
 #include "SkylinerTests.h"
 #include "EastITests.h"
 #include "LaviewTests.h"
@@ -77,6 +78,7 @@ static void checkShortRides(){
             else if(s.ginga())assert(estimate(s).capacity==176);
             else if(s.shima())assert(estimate(s).capacity==138);
             else if(s.hinotori())assert(estimate(s).capacity==327);
+            else if(s.azusa())assert(estimate(s).capacity==524);
             else if(s.narita())assert(estimate(s).capacity==290);
             else if(s.skyliner())assert(estimate(s).capacity==398);
             else if(s.nanatsu())assert(estimate(s).capacity==20);
@@ -1142,6 +1144,7 @@ int main(){
     checkShimakaze();
     checkHinotori();
     checkNarita();
+    checkAzusa();
     checkSkyliner();
     checkS51();
     checkLaview();

@@ -128,7 +128,7 @@ Proposal LocalDesigner::interpret(std::string_view prompt,Spec s) const {
         {"max16",Series::MaxTwin},{"max toki tanigawa",Series::MaxTwin},{"toki",Series::MaxTwin},{"tanigawa",Series::MaxTwin},
         {"e4",Series::MaxE4},{"double decker",Series::MaxE4},{"max",Series::MaxE4},
         {"yamanote",Series::E235},{"e235",Series::E235},{"commuter",Series::E235},
-        {"e233 0",Series::Chuo},{"shonan",Series::E233},{"e233",Series::E233},{"narita",Series::E259},{"airport",Series::E259},
+        {"e233 0",Series::Chuo},{"shonan",Series::E233},{"e233",Series::E233},{"e353",Series::E353},{"azusa",Series::E353},{"kaiji",Series::E353},{"narita",Series::E259},{"airport",Series::E259},
         {"e259",Series::E259},{"nex",Series::E259},{"kiha40",Series::KiHa40},{"kiha 40",Series::KiHa40},{"diesel",Series::KiHa40},
         {"sunrise",Series::Sunrise},{"sleeper",Series::Sunrise},{"steam",Series::D51},{"freight",Series::EF210}
     };

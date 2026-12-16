@@ -23,6 +23,7 @@ Trim trim(Series id){
         case ShikiShima: return {Timber,Console,Bronze,-.238,.267,.111};
         case Mizukaze:   return {CabGreen,Seal,Bronze,-.218,.292,.124};
         case Saphir:     return {CabBlue,CabSlate,Silver,-.221,.21,.213};
+        case E353:       return {CabSlate,Iron,Silver,-.109,.124,.173};
         case E259:       return {CabSlate,Iron,Carmine,-.106,.142,.192};
         default:         return {CabSlate,Console,Enamel,-.095,.18,.209};
     }
@@ -158,6 +159,11 @@ void chair(Model& m,const Spec& s,const Trim& t){
     m.box(Seal,{-1.412,y,z+.921},{.128,.367,.215});
     m.box(Fabric,{-1.362,y,z+.928},{.086,.357,.207});
     if(s.kintetsu() || s.laview() || s.spacia() || s.saphir() || s.shiki())return; // Clear partition to the observation seats.
+    if(s.azusa()){
+        m.box(Console,{-1.555,0,.302},{.078,2.514,.209});
+        m.box(CabSlate,{-1.601,0,-.501},{.058,2.523,1.417});
+        return;
+    }
     // Keep the vestibule light out of the upper half of the windscreen.
     {
         m.box(t.face,{-1.555,0,.466},{.064,3.105,.417});
@@ -285,7 +291,7 @@ void glassDesk(Model& m,const Spec& s,const Trim& t){
     const double y=meterOffset(s);
     const bool cruise=id==ShikiShima || id==Mizukaze;
     const bool island=id==Laview || id==Spacia;
-    const bool wide=id==E259 || id==Skyliner;
+    const bool wide=id==E353 || id==E259 || id==Skyliner;
     const bool loft=s.loft();
     roundSpeedometer(m,s,{0,y,0});
     // Match each raked monitor to a separate removable bay. The sides

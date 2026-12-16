@@ -38,6 +38,7 @@
 #include "Shima.h"
 #include "Hinotori.h"
 #include "Narita.h"
+#include "Azusa.h"
 #include "Skyliner.h"
 #include "EastI.h"
 #include "Laview.h"
@@ -121,7 +122,7 @@ Livery scheme(Series id){
         case Series::MaxE4:return {Body,Body,Paint,Stripe,Paint};
         case Series::Loop323:case Series::E235:return {Alloy,Body,Body,Body,Body};
         case Series::Chuo:case Series::E233:return {Alloy,Body,Body,Paint,Body};
-        case Series::E259:return {Body,Seal,Body,Body,Body};
+        case Series::E353:case Series::E259:return {Body,Seal,Body,Body,Body};
         case Series::KiHa40:return {Alloy,Paint,Paint,Paint,Paint};
         case Series::Sunrise:return {Paint,Paint,Body,Stripe,Body};
         default:return {Paint,Paint,Body,Stripe,Body};
@@ -1713,6 +1714,7 @@ Model buildCar(Spec spec,Car role,CarBuild options){
         const auto cab=m.meshes.contains(Glazing)?m.meshes.at(Glazing).vertices.size():0;
         if(spec.shima())shima::body(m,spec,car,doors,seats,separateChairs && seats);
         else if(spec.hinotori())hino::body(m,spec,car,doors,seats,separateChairs && seats);
+        else if(spec.azusa())azusa::body(m,spec,car,doors,seats,separateChairs && seats);
         else if(spec.narita())narita::body(m,spec,car,doors,seats,separateChairs && seats);
         else if(spec.skyliner())ae::body(m,spec,car,doors,seats,separateChairs && seats);
         else if(spec.laview())laview::body(m,spec,car,doors,seats,separateChairs && seats);
