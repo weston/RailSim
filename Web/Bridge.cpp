@@ -98,6 +98,7 @@ val catalogue() {
                               {"length",val(s.trainLength())},
                               {"wheelFocus",val(wheelFocus(ride))},{"worksFocus",val(wheelFocus(s))},
                               {"ridePlatform",val(platformReach(ride))},{"rideBody",val(ride.length())},
+                              {"rideLength",val(ride.trainLength())},
                               {"rideCars",val(ride.cars)},{"rideCapacity",val(estimate(ride).capacity)},
                               {"mass",val(p.tonnes*s.cars+8)},
                               {"accel",val(p.forceKN*s.cars/(p.tonnes*s.cars+8)-.016)},
@@ -267,7 +268,11 @@ val passing(int slot,int series,double position,bool reverse,double speed,bool o
         ||slot<1||slot>maxServices)return val::null();
     auto& peer=nearby[slot-1];
     adjacent[slot-1]=otherTrack;
-    peer.design=preset(Series(series));
+    // Use the seven-car passenger sets in the Shidonai loop and on
+    // the Hakubi line. The short workshop 285 has different gangways.
+    const auto id=Series(series);
+    const bool sleeper=id==Series::Sunrise && corridor.shortRide && !corridor.course.empty();
+    peer.design=otherTrack && (corridor.loop || sleeper)?ridePreset(id):preset(id);
     peer.direction=reverse?-1:1;
     // Scenic traffic on the short railway continues on the straight
     // approaches beyond the passenger stops. Otherwise a late encounter
@@ -327,12 +332,13 @@ val seaOrigin(){
 }
 // A sparse copy per chunk keeps traffic on the same curves and grades
 // as the road mesh, without a per-vehicle round trip across the JS bridge.
-val roadside(int segment){
+val sampleRoad(int segment,bool verge){
     static float frames[1+21*6+1];
     frames[0]=corridor.urban(segment);
     int n=1;
     for(int i=0;i<=20;++i){
-        auto f=track(segment*160.+i*8.,&corridor);
+        const double s=segment*160.+i*8.;
+        auto f=verge?corridor.roadside(s):track(s,&corridor);
         f.origin.x+=corridor.base-segment*160.;
         for(auto v:{f.origin,f.left}){
             frames[n++]=v.x;frames[n++]=v.y;frames[n++]=v.z;
@@ -344,21 +350,41 @@ val roadside(int segment){
     return val(typed_memory_view(n,frames)).call<val>("slice");
 }
 
+val roadside(int segment){return sampleRoad(segment,false);}
+val vergeFrames(int segment){return sampleRoad(segment,true);}
+
 // Share one survey of the ties with the near-field fasteners. The
 // former use the chunk origin and the latter the current view origin.
-constexpr int tiesPerCell=int(160./tieSpacing);
-static_assert(tiesPerCell*tieSpacing==160.);
-val tieFrames(int first,int count,double offset){
-    static float frames[16*tiesPerCell*2];
+val tieFrames(int first,int count,double offset,int rows,bool inner=false){
+    static float frames[16*256*4];
+    const double pitch=160./rows;
+    // A dual-gauge ticket uses one three-rail casting throughout. The
+    // 5 m base panels still face forward under both sets of fixings.
+    const Bed bed=rows==32?Bed::FlatSlab:corridor.section(0).bed;
     int n=0;
-    for(int i=0;i<count;i++){
-        auto f=track((first+i)*tieSpacing,&corridor);
+    auto add=[&](Frame f){
         f.origin.x+=offset;
+        for(auto v:{f.forward,f.left,f.up,f.origin}){
+            frames[n++]=v.x;frames[n++]=v.y;frames[n++]=v.z;frames[n++]=0;
+        }
+        frames[n-1]=1;
+    };
+    for(int i=0;i<count;i++){
+        const double s=(first+i+(corridor.panels?.5:0.))*pitch;
+        const auto primary=track(s,&corridor);
         for(int j=0;j<corridor.tracks;j++){
-            for(auto v:{f.forward,f.left,f.up,f.point({0,12.*j,0})}){
-                frames[n++]=v.x;frames[n++]=v.y;frames[n++]=v.z;frames[n++]=0;
-            }
-            frames[n-1]=1;
+            auto f=j?corridor.otherTrack(s,primary):primary;
+            add(seatFrame(f,j!=0,bed));
+        }
+    }
+    // Append the inner sleepers to the same two instanced draws. The
+    // merging portion has continuous bearers in the rail mesh instead.
+    if(inner&&(corridor.localPair||corridor.loop)){
+        for(int i=0;i<count;i++){
+            const double s=(first+i)*pitch;
+            if(corridor.localOffset(s)<2.6)continue;
+            add(corridor.localTrack(s,false));
+            if(corridor.localPair)add(corridor.localTrack(s,true));
         }
     }
     return val(typed_memory_view(n,frames));
@@ -366,21 +392,30 @@ val tieFrames(int first,int count,double offset){
 
 val fasteningFrames(int first,int count){
     if(!play.game.line || count<1 || count>96 || first<-1800 ||
-        first>corridor.distance/tieSpacing+1800 || corridor.tracks<1 || corridor.tracks>2)
+        first>corridor.distance*corridor.seatsPerCell()/160.+1800 || corridor.tracks<1 || corridor.tracks>2)
         return val::null();
-    return tieFrames(first,count,0.);
+    return tieFrames(first,count,0.,corridor.seatsPerCell());
 }
 
 val sleeperFrames(int segment){
     if(!play.game.line || segment<-8 || segment>int(corridor.distance/160)+8 ||
        corridor.tracks<1 || corridor.tracks>2)return val::null();
-    return tieFrames(segment*tiesPerCell,tiesPerCell,corridor.base-segment*160.);
+    const int n=corridor.seatsPerCell();
+    return tieFrames(segment*n,n,corridor.base-segment*160.,n,true);
+}
+
+val panelFrames(int segment){
+    if(!play.game.line||!corridor.panels||segment<-8||segment>int(corridor.distance/160)+8)return val::null();
+    return tieFrames(segment*32,32,corridor.base-segment*160.,32);
 }
 
 val world(std::string kind,int a,int b) {
     if(kind=="sleeper"){
         Model tie;
-        concreteTie(tie,Frame{});
+        if(a<0||a>int(Bed::DualGauge))return val::array();
+        const auto bed=Bed(a);
+        supportTie(tie,Frame{},bed);
+        if(slab(bed))trackPanel(tie,Frame{},bed==Bed::FrameSlab);
         return mesh(tie);
     }
     if(kind=="fixture"&&a>=0&&a<int(Fixture::Total))return mesh(buildFixture(Fixture(a)));
@@ -394,7 +429,7 @@ val world(std::string kind,int a,int b) {
         return mesh(part);
     }
     if (kind=="works" && (a==1||a==2) && b>=0 && b<=6) return mesh(buildSteelworks(a,b));
-    if (kind=="clamp") return mesh(buildFastening());
+    if (kind=="clamp") return mesh(buildFastening(a==int(Bed::DualGauge)));
     if (kind=="route" && play.game.line && a>=-8 && a<=int(corridor.distance/160)+8){
         double base=corridor.base;
         corridor.base=a*160.;
@@ -567,7 +602,7 @@ val comfort(double fraction){
     }
     return val(typed_memory_view(train.data.size(),train.data.data())).call<val>("slice");
 }
-val formation(const Spec& s,Assembly& train,Stage stage){
+val formation(const Spec& s,Assembly& train,Stage stage,bool scenicService=false){
     const bool shop=stage==Stage::Shop,oneWay=stage!=Stage::Shuttle,factory=stage==Stage::Factory || stage==Stage::Delivery;
     const int count=visibleCars(s,stage);
     const bool operate=shop && (s.hayabusa() || s.j21());
@@ -690,7 +725,8 @@ val formation(const Spec& s,Assembly& train,Stage stage){
                                     .cylinderCover=shop && (s.steam() || s.aichi()) && !i?&cover:nullptr,
                                     .folds=folding || s.lse()?&leaves:nullptr,.sash=shop && folding?&sash:nullptr,
                                     .separateInterior=shop && (s.maxSet() || s.heritage() || s.jnrLocal() || s.kansai() || s.gse() || s.spacia() || s.shiki() || s.mizukaze() || s.nanatsu()),
-                                    .steerTrucks=train.steer || train.independent,.separateFreight=s.railCargo() || s.hauledGoods()});
+                                    .steerTrucks=train.steer || train.independent,.separateFreight=s.railCargo() || s.hauledGoods(),
+                                    .scenicService=scenicService});
         if(train.steer)for(int j=0;j<int(gear.size())/2;j++){
             const auto type=jacobs::truck(s,i,j);
             if(!trucksByType.contains(type))trucksByType.emplace(type,mesh(jacobs::chassis(type),true));
@@ -1537,17 +1573,18 @@ val formation(const Spec& s,Assembly& train,Stage stage){
 val assemble(int slot) {
     if (!validSlot(slot)) return val::array();
     const auto* line=play.game.line;
-    return formation(spec(slot),assemblies[slot],stageFor(line));
+    const bool scenic=line && slot>0 && adjacent[slot-1] && corridor.shortRide && !corridor.course.empty();
+    return formation(spec(slot),assemblies[slot],stageFor(line),scenic);
 }
 
 void movingFrames(Assembly& train,const Spec& s,int i,const Motion& run,bool oneWay,bool shop,
-                  Frame parent={},const Corridor* line=nullptr,bool reverse=false){
+                  Frame parent={},const Corridor* line=nullptr,bool reverse=false,bool otherTrack=false){
     const auto role=roleOf(s,i);
     const auto& gear=train.runningGear(s,i);
     if(train.independent){
         for(int j:{0,1}){
             const auto t=passengerTruck(s,i,j);
-            auto pivot=steerTruck(s,i,t.x,run.position,parent,line,reverse);
+            auto pivot=steerTruck(s,i,t.x,run.position,parent,line,reverse,otherTrack);
             for(int k:{0,1})train.frame(jacobs::bearing(pivot,t.x,gear[2*j+k].pose(run.position)));
             // Turn the fittings at the rear cab. Wheelsets already
             // use their physical order relative to the leading end.
@@ -1565,7 +1602,7 @@ void movingFrames(Assembly& train,const Spec& s,int i,const Motion& run,bool one
         for(int j=0;j<pairs;j++){
             const double x=jacobs::pivot(s,i,j);
             auto& pivot=pivots[j];
-            pivot=shop?Frame{{x,0,0}}:jacobs::suspension(s,i,j,run.position,parent,line,reverse);
+            pivot=shop?Frame{{x,0,0}}:jacobs::suspension(s,i,j,run.position,parent,line,reverse,otherTrack);
             for(int k=0;k<2;k++)
                 train.frame(jacobs::bearing(pivot,x,gear[2*j+k].pose(run.position)));
         }
@@ -1719,13 +1756,16 @@ val pose(int slot) {
     out.push_back(!play.office && play.active==slot-1?play.game.interiorCar():-1);
     out.push_back(run.position);
     out.push_back(run.speed);
+    const bool back=other && nearby[slot-1].direction<0;
+    const bool across=other && adjacent[slot-1];
+    const bool paired=across && (corridor.openSpacing<12. || corridor.loop);
+    const double offset=slot && !other?serviceOffset(slot-1):0.;
     const int count=visibleCars(s,stageFor(play.game.line));
     for (int i=0;i<count;++i) {
-        const bool back=other && nearby[slot-1].direction<0;
-        auto f=carriage(run.position,i,s,slot&&!other?serviceOffset(slot-1):0,play.game.line,back);
-        if(other && adjacent[slot-1])f.origin=f.point({0,back?-12.:12.,0});
+        auto f=carriage(run.position,i,s,offset,play.game.line,back,paired);
+        if(across && !paired)f.origin=f.point({0,back?-12.:12.,0});
         train.frame(f);
-        movingFrames(train,s,i,run,play.game.line!=nullptr,false,f,play.game.line,back);
+        movingFrames(train,s,i,run,play.game.line!=nullptr,false,f,play.game.line,back,paired);
     }
     // Keep the existing car, wheel, door and cab matrix offsets stable.
     for(const auto& pivot:train.pivots)train.frame(pivot);
@@ -1826,6 +1866,12 @@ bool useRoute(val args){
     corridor.arrival=std::clamp(args["end"].as<int>(),0,6);
     auto course=args["course"];
     if(!course.isUndefined()){
+        if(corridor.tracks==2&&!args["openSpacing"].isUndefined()){
+            corridor.openSpacing=args["openSpacing"].as<double>();
+            corridor.approachLength=args["approachLength"].as<double>();
+            if(!(corridor.openSpacing>=4.4&&corridor.openSpacing<=12.&&
+                 corridor.approachLength>=0.&&corridor.approachLength<=320.))return false;
+        }
         const int count=course["length"].as<int>();
         if(count<2||count>128)return false;
         for(int i=0;i<count;++i){
@@ -1835,7 +1881,30 @@ bool useRoute(val args){
                 (i&&v.metres<=corridor.course.back().metres))return false;
             corridor.course.push_back(v);
         }
-        if(corridor.wetland)corridor.riverStart=args["riverStart"].as<double>();
+        corridor.localPair=!args["localPair"].isUndefined()&&args["localPair"].as<bool>();
+        if(corridor.localPair&&(corridor.tracks!=2||corridor.openSpacing!=12.))return false;
+        if(!args["loop"].isUndefined()){
+            const int centre=args["loop"].as<int>();
+            if(corridor.tracks!=1||centre%40||centre<320||centre>corridor.distance-320)return false;
+            corridor.loop=centre;
+        }
+        auto station=args["through"];
+        if(!station.isUndefined()){
+            const int begin=station["begin"].as<int>(),end=station["end"].as<int>();
+            const int roof=station["roof"].as<int>();
+            if(corridor.tracks!=2||begin<160||end>corridor.distance-160||begin>=end||
+               begin%8||end%8||roof<int(Canopy::Castle)||roof>int(Canopy::Temporary))return false;
+            corridor.through=ThroughStation{begin,end,Canopy(roof)};
+        }
+        if(corridor.wetland){
+            corridor.riverStart=args["riverStart"].as<double>();
+            if(!args["marshHalt"].isUndefined()){
+                const int centre=args["marshHalt"].as<int>();
+                if(corridor.tracks!=1||centre%8||centre<corridor.riverStart+256||
+                   centre>corridor.distance-160)return false;
+                corridor.marshHalt=centre;
+            }
+        }
         if(args["origin"].isString()&&args["destination"].isString())
             corridor.halls={stationHall(args["origin"].as<std::string>()),
                             stationHall(args["destination"].as<std::string>())};
@@ -1851,6 +1920,21 @@ bool useRoute(val args){
                 const int wire=p[8].as<int>();
                 if(wire<int(Contact::Truss)||wire>int(Contact::Open))return false;
                 corridor.terrain.back().contact=Contact(wire);
+            }
+            if(p["length"].as<int>()>9){
+                const int bed=p[9].as<int>();
+                if(bed<int(Bed::Ballast)||bed>int(Bed::DualGauge))return false;
+                corridor.terrain.back().bed=Bed(bed);
+                if(slab(Bed(bed)))corridor.panels=true;
+            }
+            if(p["length"].as<int>()>10){
+                auto& cell=corridor.terrain.back();
+                const int x=p[10].as<int>();
+                if((x!=56&&x!=104)||cell.structure||cell.contact==Contact::Express||
+                   cell.leftBank!=Land::Grass||cell.rightBank!=Land::Grass||p["length"].as<int>()!=12)
+                    return false;
+                cell.crossing=x;
+                cell.footpath=p[11].as<bool>();
             }
         }
     }
@@ -1928,10 +2012,12 @@ EMSCRIPTEN_BINDINGS(kaitrain2) {
     function("command",&command);
     function("surfaces",&surfaces);
     function("roadside",&roadside);
+    function("vergeFrames",&vergeFrames);
     function("routeTextures",&routeTextures);
     function("seaOrigin",&seaOrigin);
     function("fasteningFrames",&fasteningFrames);
     function("sleeperFrames",&sleeperFrames);
+    function("panelFrames",&panelFrames);
     function("world",&world);
     function("assemble",&assemble);
     function("showModel",&showModel);

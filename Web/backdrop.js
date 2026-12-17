@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { coveredRange } from './route-bore.js';
 
 // The local railway ends a few hundred metres from the train. Fade its
 // last rows into the *same pixels* that will be visible once they unload.
@@ -8,6 +9,16 @@ const fade = `
   if(uHorizon.w>0.){
     float d=distance(vViewPosition,uHorizon.xyz);
     float mixSky=smoothstep(uHorizon.w*.58,uHorizon.w,d);
+    // A covered curve can fill the entire sight line. Preserve its
+    // tunnel fog, even while the sky outside the portal is visible.
+    #ifdef RAIL_BORE
+      // Keep the next, disconnected tube in the same haze as its hill.
+      // vBore.x is relative to the current 160-metre section.
+      if(mixSky>0. && vBore.w>0.){
+        vec2 bore=vBore.x>80.?uCovered.xy:uCovered.zw;
+        mixSky*=1.-vBore.w*bore.y*(1.-smoothstep(bore.x+8.,bore.x+96.,d));
+      }
+    #endif
     if(mixSky>0.){
       vec3 distant=texture2D(uScenery,gl_FragCoord.xy*uPixel).rgb;
       gl_FragColor.rgb=mix(gl_FragColor.rgb,distant,mixSky*uDaylight);
@@ -29,6 +40,7 @@ export function backdrop(scene, layers) {
   const uniforms = {
     uScenery: { value: target.texture },
     uDaylight: { value: 0 },
+    uCovered: { value: new T.Vector4() },
     uPixel: { value: new T.Vector2() },
     uHorizon: { value: new T.Vector4(0, 0, 0, 0) },
   };
@@ -83,6 +95,7 @@ export function backdrop(scene, layers) {
       shader.fragmentShader =
         `uniform vec4 uHorizon;
       uniform float uDaylight;
+      uniform vec4 uCovered;
       uniform vec2 uPixel;
       uniform sampler2D uScenery;
       ` +
@@ -124,8 +137,9 @@ export function backdrop(scene, layers) {
       uniforms.uHorizon.value.w = 0;
     }
   }
-  function light(openness) {
+  function light(openness, shift, position) {
     uniforms.uDaylight.value = openness;
+    coveredRange(uniforms.uCovered.value, shift, position);
     return openness > 0;
   }
   return { fade: apply, light, render };

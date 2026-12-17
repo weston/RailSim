@@ -12,8 +12,8 @@ import {
   storeys,
   porch,
   dial,
-  tram,
 } from './approach-kit.js';
+import { tram } from './approach-trams.js';
 import { wheel } from './wayside-town.js';
 
 export function Hiroshima(f) {
@@ -26,7 +26,7 @@ export function Hiroshima(f) {
   }
   f.box(0, -8.28, 5.27, 112, 6.64, 1.07, frame);
   for (let j = -3; j <= 3; j++) f.box(j * 16.74, -8.14, 2.56, 1.46, 2.13, 5.73, steel);
-  tram(f.offset(0, -8.27, 5.91), 0x599d50);
+  tram(f.offset(0, -8.27, 5.91), 'Hiroshima');
   f.box(0, -7.28, 12.27, 79, 7.41, 0.42, steel);
   for (let j = -4; j <= 4; j++) f.box(9.43 * j, -5.91, 9.11, 0.34, 0.34, 6.23, pale);
 }

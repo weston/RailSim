@@ -269,8 +269,13 @@ Model buildCrossing(const Corridor& line,int sector){
 // Near details use the same 160 m chunks as the sleeper bed. Catenary
 // is hung from the deck above, leaving the view between the trusses clear.
 void rigging(Model& m,const Corridor& line,int segment){
-    auto at=[&](double s,double y,double z){return line.point(segment*160.+s)+V{0,y,z};};
+    auto at=[&](double s,double y,double z){
+        const double d=segment*160.+s;
+        if(line.openSpacing<12.)return line.roadside(d).point({0,y,z});
+        return line.point(d)+V{0,y,z};
+    };
     double centre=line.tracks>1?6.:0.;
+    const bool shortDeck=line.section(segment).structure==doubleDeck;
     for(int j=0;j<10;j++){
         const double s=16.*j;
         for(int side:{-1,1}){
@@ -282,13 +287,17 @@ void rigging(Model& m,const Corridor& line,int segment){
             }
             m.box(Enamel,at(s,y,8.37),{1.39,1.48,.24});
             m.box(DeckLamp,at(s,y,8.21),{.74,.72,.13});
-            double kerb=centre+side*(line.tracks>1?9.8:3.62);
-            m.beam(Pier,at(s,kerb,-.65),at(s+16,kerb,-.65),.56,.63);
+            const double kerb=centre+side*(line.tracks>1?seaKerbOffset:3.62);
+            // Seat the concrete on this deck. The long Bisan deck is deeper.
+            const double z=shortDeck?(bridgeDeckTop-.335)*.5:-.65;
+            m.beam(Pier,at(s,kerb,z),at(s+16,kerb,z),seaKerbWidth,shortDeck?-.335-bridgeDeckTop:.63);
             m.beam(BeamShadow,at(s,kerb,-.31),at(s+16,kerb,-.31),.58,.065);
         }
         for(int index=0;index<line.tracks;index++){
-            double y=index*12.;
-            auto p=[&](double x,double dy,double z){return at(s+x,y+dy,z);};
+            auto p=[&](double x,double dy,double z){
+                const double spacing=line.trackSpacing(segment*160.+s+x);
+                return at(s+x,centre+(index-.5)*spacing+dy,z);
+            };
             if(!(j%2)){
                 m.beam(Catwalk,p(0,1.73,9.74),p(0,1.73,5.67),.15,.17);
                 m.beam(Catwalk,p(0,1.73,6.38),p(0,-1.16,7.52),.127,.13);

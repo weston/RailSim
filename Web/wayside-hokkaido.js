@@ -1,6 +1,8 @@
+import { lit } from './wayside-light.js';
 import { crag } from './wayside-land.js';
 import { grove, barn } from './wayside-farms.js';
 import { block } from './wayside-rail.js';
+import { hakucho } from './wayside-muroran.js';
 import { crane } from './wayside-port.js';
 
 const white = 0xf5efdc,
@@ -30,7 +32,7 @@ function works(p) {
   for (let j = 0; j < 4; j++) {
     const f = p.at(j * 40 + 20, side * 73, -0.98);
     f.box(0, 0, 6.13, 38.84, 37, 12.39, 0x98a8aa);
-    f.box(0, 0, 8.06, 39, 37.7, 2.47, window);
+    f.box(0, 0, 8.06, 39, 37.7, 2.47, j % 3 ? lit(window, 0.28, 0xffbd65) : window);
     for (let i = -2; i <= 2; i++) {
       f.beam(i * 7.8 - 4, 0, 12, i * 7.8, 0, 14.5, 39.79, steel, 0.57);
       f.beam(i * 7.8 + 4, 0, 12, i * 7.8, 0, 14.5, 39.79, steel, 0.57);
@@ -43,19 +45,26 @@ export function stack(f, h, r = 2.8) {
     f.drum(0, 0, ((i + 0.5) * h) / 7, r - i * r * 0.065, h / 7 + 0.06, i % 2 ? white : red);
   for (let j = 0; j < 4; j++) f.drum(0, 0, h * (0.24 * j + 0.25), r * 1.21, 0.57, steel);
   f.drum(0, 0, h + 0.27, 0.82 * r, 0.58, window);
+  for (const d of [-1, 1]) f.drum(0, d * r * 0.69, h + 0.77, 0.27, 0.58, lit(red, 2.14, 0xff1913));
 }
 export function furnaces(p, s, side) {
-  const f = p.at(s, side * 34, -1, 0.09);
+  const muroran = p.near('hakucho', s, 360);
+  const f = p.at(s, side * (muroran ? 28 : 34), -1, 0.09);
+  // Sodium-lit galleries and cool work lights high on the furnaces.
+  const workLight = lit(white, 1.81, 0xffdd8b);
+  const cool = lit(white, 1.33, 0xc9f6f9);
   for (let k = -1; k <= 1; k++) {
     const g = f.offset(k * 19, 0, 0);
-    g.drum(0, 0, 9.51, 6.17, 19.11, 0xa1876a);
+    g.drum(0, 0, 9.51, 6.17, 19.11, lit(0xa1876a, 0.12, 0xff792f));
     g.drum(0, 0, 21.26, 4.43, 7.49, steel);
     g.drum(0, 0, 25.12, 3.18, 2.29, 0xbfcacc);
     for (let i = 0; i < 5; i++) {
-      g.drum(0, 0, 4.41 + 3.75 * i, 7.21, 0.53, steel);
+      g.drum(0, 0, 4.41 + 3.75 * i, 7.21, 0.53, lit(steel, 0.24, 0xffad42));
       for (const d of [-1, 1]) {
         g.box(0, d * 6.23, 4.34 + i * 3.75, 18.97, 2.62, 0.46, concrete);
         g.box(0, d * 7.44, 5.28 + i * 3.75, 18.97, 0.21, 0.22, 0xde881b);
+        for (const x of [-6, 0, 6])
+          g.box(x, d * 7.38, 4.1 + i * 3.75, 0.84, 0.49, 0.37, i > 2 ? cool : workLight);
         g.box(d * 6.71, -side * 7.44, 4.44 + i * 3.75, 0.4, 0.39, 4.47, steel);
         g.beam(d * 6.71, -side * 7.44, 2.51 + i * 3.75, 0, -side * 7.44, 6.33 + i * 3.75, 0.25, steel);
       }
@@ -64,7 +73,8 @@ export function furnaces(p, s, side) {
     g.box(7, side * 12, 11, 2.62, 2.61, 22, 0x8b5d40);
   }
   for (const x of [-44, 44]) stack(f.offset(x, side * 7, 0), x < 0 ? 52 : 71, 3.65);
-  f.box(0, -side * 9, 3, 117, 1.32, 1.43, 0xbb663d);
+  if (muroran) p.plume(f.offset(-44, side * 7, 52), 29, 7.4, 19);
+  f.box(0, -side * 9, 3, 117, 1.32, 1.43, lit(0xbb663d, 0.19, 0xff681a));
   for (let x = -54; x <= 54; x += 9) f.box(x, -side * 9, 1.62, 0.41, 2, 3.25, steel);
 }
 
@@ -94,6 +104,7 @@ function canola(p) {
   const r = p.random;
   for (const side of [-1, 1]) {
     for (let k = 0; k < 10; k++) {
+      if (p.byRoad(8 + k * 16, 8.6)) continue;
       const f = p.at(8 + k * 16, side * 47, -0.97);
       const color = [0xffcf11, 0xf7be0a, 0xffd122, 0xebb70c][k % 4];
       f.solid('crop', 0, 0, 0, 17.03, 66, 1.31, color);
@@ -109,18 +120,30 @@ function canola(p) {
   }
 }
 export function tractor(p, s, side) {
-  const f = p.at(s, side * 11.72, -0.91, 0.13);
+  fieldTractor(p.at(s, side * 11.72, -0.91, 0.13));
+}
+export function fieldTractor(f, onRoad = false) {
   f.box(0.61, 0, 1.54, 4.61, 2.03, 1.22, red);
   f.box(-0.71, 0, 2.86, 2.05, 1.92, 1.62, window);
   f.box(-0.71, 0, 3.72, 2.35, 2.23, 0.22, white);
   f.drum(1.8, 0.63, 2.78, 0.084, 1.73, steel);
+  for (const side of [-1, 1]) {
+    f.box(-0.76, side, 2.32, 2.31, 0.8, 0.16, red);
+    for (const x of [-1.64, 0.21]) f.box(x, side * 0.93, 2.92, 0.13, 0.14, 1.51, steel);
+    f.box(0.29, side * 1.12, 1.07, 0.72, 0.38, 0.13, steel);
+    f.box(2.94, side * 0.74, 1.74, 0.16, 0.41, 0.24, white);
+  }
+  f.box(2.94, 0, 1.42, 0.15, 1.02, 0.83, steel);
+  f.drum(-1.46, 0.71, 3.96, 0.16, 0.31, 0xe77814);
   for (let i = 0; i < 2; i++)
     for (const d of [-1, 1]) {
       const r = i ? 0.68 : 1.13,
         x = i ? 2 : -1.1;
-      f.oval(x, d * 1.27, r, r, 0.53, r, 0x26262a);
-      f.oval(x, d * 1.63, r, 0.71 * r, 0.17, 0.71 * r, 0xf7bf38);
+      f.axle(x, d * 1.21, r, r, 0.63, 0x26262a);
+      f.axle(x, d * 1.54, r, 0.59 * r, 0.084, 0xf7bf38);
+      f.axle(x, d * 1.62, r, 0.21 * r, 0.095, steel);
     }
+  if (onRoad) return;
   f.box(-3.3, 0, 0.66, 2.61, 0.22, 0.34, steel);
   f.box(-5.02, 0, 0.93, 1.07, 4.37, 0.57, blue);
 }
@@ -142,14 +165,19 @@ function prairie(p) {
   for (const side of [-1, 1]) {
     const grass = p.fork();
     for (let i = 0; i < (p.compact ? 140 : 240); i++) {
-      const f = p.at(grass() * 160, side * (7.5 + grass() * 49), -1);
-      f.tree(0, 0, 0, 0.73 + grass() * 1.6, 3, i % 4 === 0 ? 4 : 3);
+      const x = grass() * 160;
+      const f = p.at(x, side * (7.5 + grass() * 49), -1);
+      const h = 0.73 + grass() * 1.6;
+      if (!p.byRoad(x, 1)) f.tree(0, 0, 0, h, 3, i % 4 === 0 ? 4 : 3);
     }
     for (let j = 0; j < 19; j++) {
-      const f = p.at(r() * 153, side * (11 + r() * 39), -1);
+      const x = r() * 153;
+      if (p.byRoad(x + 3.5, 5)) continue;
+      const f = p.at(x, side * (11 + r() * 39), -1);
       for (let i = 0; i < 7; i++) f.tree(r() * 7, r() * 4, 0, 0.82 + r() * 1.74, 2, 3);
     }
     for (let i = 0; i < 8; i++) {
+      if (p.byRoad(8 + i * 20, 1)) continue;
       const f = p.at(8 + i * 20, side * 7.8, -1);
       f.drum(0, 0, 1.47, 0.064, 2.99, white);
       f.drum(0, 0, 2.65, 0.074, 0.54, red);
@@ -160,6 +188,7 @@ function bales(p) {
   prairie(p);
   for (const side of [-1, 1]) {
     for (let j = 0; j < 8; j++) {
+      if (p.byRoad(6 + j * 20, 4)) continue;
       const f = p.at(6 + j * 20, side * (26 + 18 * p.random()), -0.94, 0.13);
       for (let i = 0; i < 4; i++) {
         f.oval(0, i * 2.77, 1.32, 1.38, 1.44, 1.4, white);
@@ -226,20 +255,20 @@ function twinLodges(p, s, side) {
   // Tomamu's two octagonal towers. The forest and earth mosaics both
   // dissolve into pale panels at the top. One flat instance per pair of
   // rooms, sharing the same parallax and night lighting as the town.
-  const f = p.at(s, side * 72, -12.64, -0.07);
+  const f = p.at(s, side * 56, -12.64, -0.07);
   const palettes = [
     [0x31563c, 0x498646, 0x9cb844, 0x9ac691, 0xe1e9da, 0xf6f8f7],
     [0x5b4041, 0x786060, 0xb25d52, 0x998692, 0xd4dce3, 0xf6f8f7],
   ];
-  const across = 6.32,
+  const across = 5.45,
     bay = (2 * across * Math.tan(Math.PI / 8)) / 3;
   const floors = 10,
-    step = 5.04;
+    step = 3.95;
   const random = p.fork();
   for (let i = 0; i < 2; i++) {
     // Stagger the towers across the slope so they separate in the
     // windscreen from both tunnel mouths.
-    const g = f.offset(i ? 11 : -11, i ? 21 : -21, 0);
+    const g = f.offset(i ? 7 : -7, i ? 13 : -13, 0);
     for (let face = 0; face < 8; face++) {
       const wall = g.offset(0, 0, 0, (face * Math.PI) / 4);
       for (let row = 0; row < floors; row++) {
@@ -251,7 +280,7 @@ function twinLodges(p, s, side) {
       }
       wall.box(0, -across, step * floors + 0.6, 3 * bay + 0.47, 0.94, 1.33, steel);
     }
-    g.drum(0, 0, step * floors + 0.85, 6.56, 1.12, 0x627883);
+    g.drum(0, 0, step * floors + 0.85, across + 0.24, 1.12, 0x627883);
     g.box(0, 0, step * floors + 1.5, 7, 6, 1.78, concrete);
   }
   // Covered walkway linking the base buildings.
@@ -260,7 +289,7 @@ function twinLodges(p, s, side) {
     [8.92, 1.84, 7.48, 0x345365],
     [10.2, 0.73, 8.5, white],
   ])
-    f.offset(-11, -21, z).join(f.offset(11, 21, z), width, color, h);
+    f.offset(-7, -13, z).join(f.offset(7, 13, z), width, color, h);
 }
 export const hokkaidoAreas = {
   onuma,
@@ -277,6 +306,7 @@ export const hokkaidoAreas = {
 export const hokkaidoSights = {
   pineRock,
   furnaces,
+  hakucho,
   seaCrane: (p, s, side) => crane(p.at(s, side * 22, -1, side < 0 ? Math.PI : 0)),
   elevators,
   tractor,
@@ -308,6 +338,7 @@ function northernHome(f, r, winter) {
   f.box(0, -4.41, 1.39, 1.93, 1.48, 2.71, wall);
   f.windows(0, -5.16, 1.68, 1.37, 0.11, 1.96, window);
   f.box(0, -4.74, 2.81, 2.45, 1.95, 0.25, roof);
+  if (winter && height > 4) f.box(0, -5.43, 2.67, 0.42, 0.35, 0.26, lit(white, 1.23, 0xffc987));
   f.drum(-3.24, 0.53, height + angle, 0.19, 2.92, steel);
   f.drum(-3.24, 0.53, height + angle + 1.45, 0.29, 0.21, concrete);
 }

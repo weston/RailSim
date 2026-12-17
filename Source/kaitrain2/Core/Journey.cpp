@@ -65,14 +65,21 @@ Frame track(double s,const Corridor* line){
     const double half=line&&!line->bends.empty()?2.5:.1;
     return aligned(center(s,line),center(s+half,line)-center(s-half,line));
 }
-Frame carriage(double distance,int car,const Spec& spec,double offset,const Corridor* line,bool reverse) {
+Frame carriage(double distance,int car,const Spec& spec,double offset,const Corridor* line,
+               bool reverse,bool otherTrack) {
     // Measure in the direction of the consist, even for a passing train
     // travelling towards us. Flipping a finished pose swaps the overhangs
     // on asymmetric cars and separates shared pivots on curved track.
     const double sign=reverse?-1.:1.;
     const double length=spec.length(car),end=distance-sign*spec.carOffset(car);
     const double lead=spec.truckInset(car,false),tail=spec.truckInset(car,true);
-    V front=center(end-sign*lead,line),rear=center(end-sign*(length-tail),line);
+    // Sample the opposite rail at each pivot. The spacing can change
+    // within one carriage as the tracks curve past an island platform.
+    auto ride=[&](double s){
+        if(!otherTrack || !line)return center(s,line);
+        return track(s,line).point({0,line->trackSpacing(s),0});
+    };
+    V front=ride(end-sign*lead),rear=ride(end-sign*(length-tail));
     Frame frame=aligned((front+rear)*.5,front-rear);
     frame.origin=frame.point({length*.5+(lead-tail)*.5,0,0});
     if(spec.maxPair() && (car==7 || car==8)){
@@ -83,7 +90,7 @@ Frame carriage(double distance,int car,const Spec& spec,double offset,const Corr
         const int other=15-car;
         const double otherEnd=distance-sign*spec.carOffset(other);
         const double a=spec.truckInset(other,false),b=length-spec.truckInset(other,true);
-        const V first=center(otherEnd-sign*a,line),last=center(otherEnd-sign*b,line);
+        const V first=ride(otherEnd-sign*a),last=ride(otherEnd-sign*b);
         auto tip=[&](int i){return i==7?length-maxRecess:maxRecess;};
         const auto partner=aligned((first+last)*.5,first-last);
         const V theirs=partner.point({(a+b)*.5-tip(other),0,1.092});

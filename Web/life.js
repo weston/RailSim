@@ -7,7 +7,8 @@ function batch(parts, materials, night) {
     norm = [],
     color = [],
     lamp = [],
-    index = [];
+    index = [],
+    distant = [];
   for (const part of parts) {
     const offset = pos.length / 3,
       mat = materials[part.id];
@@ -26,7 +27,13 @@ function batch(parts, materials, night) {
       color.push(...rgb);
       lamp.push(mat.name === 'Lamp' ? 1 : mat.name === 'Tail' ? -1 : 0);
     }
-    for (const id of part.indices) index.push(id + offset);
+    // Keep the tyres, windows and lights. Skip the small metal fittings
+    // in the distant batch. Both meshes share one set of vertices.
+    const trim = mat.name === 'Alloy' || mat.name === 'Iron' || mat.name === 'Bright';
+    for (const id of part.indices) {
+      index.push(id + offset);
+      if (!trim) distant.push(id + offset);
+    }
   }
   const geometry = new T.BufferGeometry();
   for (const [k, v] of [
@@ -61,7 +68,17 @@ function batch(parts, materials, night) {
   mesh.frustumCulled = false;
   mesh.receiveShadow = mesh.castShadow = true;
   mesh.count = 0;
-  return mesh;
+  const outline = new T.BufferGeometry();
+  for (const [name, attribute] of Object.entries(geometry.attributes)) outline.setAttribute(name, attribute);
+  outline.setIndex(distant);
+  const far = new T.InstancedMesh(outline, material, 96);
+  far.frustumCulled = false;
+  far.visible = false;
+  far.count = 0;
+  // Precompile the tinted batch even if the first street comes after a tunnel.
+  mesh.setColorAt(0, swatch);
+  far.setColorAt(0, swatch);
+  return { near: mesh, far };
 }
 const palette = [0xfdfbf6, 0x9eb4c7, 0xefefef, 0x284761, 0xaf413e, 0xd2ccc5, 0x38404d];
 const swatch = new T.Color();
@@ -71,7 +88,7 @@ function contact(road, night) {
   const plane = new T.PlaneGeometry(road ? 17 : 1.04, road ? 4.2 : 0.72);
   plane.translate(road ? 4 : 0, 0, road ? 0.014 : 0.012);
   const material = new T.ShaderMaterial({
-    uniforms: { uNight: night },
+    uniforms: { uNight: night, uFade: { value: false } },
     transparent: true,
     depthWrite: false,
     vertexShader: `varying vec2 p;
@@ -81,6 +98,7 @@ function contact(road, night) {
       }`,
     fragmentShader: `varying vec2 p;
       uniform float uNight;
+      uniform bool uFade;
       void main(){
         ${
           road
@@ -94,6 +112,7 @@ function contact(road, night) {
         float halo=uNight*(.34*beam+.17*rear);
         vec3 bulb=mix(vec3(1.,.02,.01),vec3(.88,.74,.56),step(.01,p.x));
         gl_FragColor=vec4(mix(vec3(.003),bulb,step(.001,halo)),.64*shade+halo);
+        if(uFade) gl_FragColor.a*=smoothstep(1./350.,1./165.,gl_FragCoord.w);
         `
             : `gl_FragColor=vec4(vec3(.008),.57*(1.-smoothstep(.16,.97,length(p*vec2(1.95,2.74)))));`
         }
@@ -112,10 +131,11 @@ export function streets(core, root, materials, faces) {
   const groups = [0, 1].map((n) => batch(core.world('car', n, 0), materials, night));
   const station = passengers(root, faces, true);
   const footprints = [contact(true, night), contact(false, night)];
-  const batches = [...groups, ...footprints];
+  const batches = [...groups.flatMap(({ near, far }) => [near, far]), ...footprints];
+  const direction = new T.Vector3();
+  let viewer, origin, limit;
   root.add(...batches);
-  function place(mesh, frames, x, dist, y, height, angle, size, tint, speed = 0) {
-    if (mesh && mesh.count === mesh.instanceMatrix.count) return;
+  function place(car, frames, x, dist, y, height, angle, size, tint, speed = 0) {
     const t = dist / 8,
       i = Math.min(19, Math.floor(t)),
       offset = 1 + i * 6;
@@ -123,6 +143,13 @@ export function streets(core, root, materials, faces) {
     const a = value(3),
       b = value(4);
     pose.position.set(x + value(0) + y * a, value(1) + y * b, value(2) + height);
+    // Match the depth used by the scene fog. Leave room behind the
+    // camera for shadows and the reflections in a passing windscreen.
+    const depth = car && viewer ? direction.dot(pose.position) - origin : 0;
+    if (depth < -165 || depth > limit) return;
+    const distant = car && viewer && pose.position.distanceToSquared(viewer) > 190 ** 2;
+    const mesh = distant ? car.far : car?.near;
+    if (mesh && mesh.count === mesh.instanceMatrix.count) return;
     const grade = height > 10 ? (frames[offset + 8] - frames[offset + 2]) / 8 : 0;
     pose.rotation.set(0, -grade * Math.cos(angle), Math.atan2(-a, b) + angle, 'ZYX');
     pose.scale.setScalar(size);
@@ -131,10 +158,18 @@ export function streets(core, root, materials, faces) {
       mesh.setMatrixAt(mesh.count, pose.matrix);
       mesh.setColorAt(mesh.count++, swatch.setHex(tint));
     } else if (!station.add(pose.matrix, tint, speed)) return;
+    // The contact and headlight pool have faded by 350 m. Allow for
+    // the full quad extending 12.5 m from the centre of the car.
+    if (depth > 365) return;
     const shadow = footprints[mesh ? 0 : 1];
     if (shadow.count < shadow.instanceMatrix.count) shadow.setMatrixAt(shadow.count++, pose.matrix);
   }
-  function draw(chunks, shift, index, time, compact, eye, gaze, flow) {
+  function draw(chunks, shift, index, time, compact, eye, gaze, flow, fog) {
+    viewer = shift.scenery ? eye : null;
+    direction.subVectors(gaze, eye).normalize();
+    origin = direction.dot(eye);
+    limit = fog + 4;
+    footprints[0].material.uniforms.uFade.value = !!viewer;
     night.value = shift.sky === 2 ? 1 : shift.sky === 1 ? 0.31 : shift.sky === 3 ? 0.23 : 0;
     station.start(time, night.value, compact, eye, gaze);
     for (const mesh of batches) mesh.count = 0;
@@ -170,8 +205,10 @@ export function streets(core, root, materials, faces) {
           }
         continue;
       }
-      if (Math.abs(id - index) > 2) continue;
-      if (frames[0])
+      // A whole street used to disappear on a 160 m boundary. Follow
+      // each car to the fog, using only the chunks actually on screen.
+      const nearby = Math.abs(id - index) <= 2;
+      if (frames[0] && (viewer ? chunk.visible : nearby))
         for (const side of [-1, 1])
           for (const dir of [-1, 1]) {
             const lane = side * (16.5 + (side === 1 && shift.tracks === 2 ? 12 : 0)) + dir * 2.12;
@@ -194,6 +231,7 @@ export function streets(core, root, materials, faces) {
               );
             }
           }
+      if (!nearby) continue;
       const end = shift.km * 1000;
       if (Math.abs(id) > 1 && Math.abs(id - Math.floor(end / 160)) > 1) continue;
       const density = id < 2 ? shift.start : shift.end;
@@ -229,6 +267,7 @@ export function streets(core, root, materials, faces) {
       }
     }
     station.finish();
+    for (const { far } of groups) far.visible = far.count !== 0;
     for (const mesh of batches) {
       mesh.instanceMatrix.needsUpdate = true;
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;

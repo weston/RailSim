@@ -111,7 +111,9 @@ function shop(f, start, finish) {
     f.box(start, y, 4.46, 1.63, 1.62, 10.83, grey);
     f.box(start - 0.87, y, 4.73, 0.47, 1.8, 7.63, blue);
     f.box(start - 1.09, y, 8.29, 0.5, 1.01, 0.42, 0xffcb42);
-    f.box(mid, y, 5.42, length, 2.2, 0.41, grey);
+    // Project the gallery past the end of the glazing. A flush end
+    // puts their faces in the same plane beside the station platform.
+    f.box(mid, y, 5.42, length + 0.18, 2.2, 0.41, grey);
     for (const d of [-1, 1]) f.box(mid, y + d * 1.02, 6.71, length, 0.08, 0.16, 0xf3ad22);
     for (let x = start + 3; x < finish; x += 4) f.box(x, y, 6.12, 0.12, 0.12, 1.31, aluminium);
   }

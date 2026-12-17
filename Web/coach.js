@@ -2,6 +2,13 @@ import * as T from 'three';
 import { Sculpt } from './sculpt.js';
 import { stationNames } from './wayfinding.js';
 
+// A departing service can release its instance buffers while the
+// renderer is still compiling the paint. Only those materials wait.
+function releaseMaterial(material, retire) {
+  if (retire) retire(material);
+  else material.dispose();
+}
+
 // These untextured finishes are fixed across every livery. While a train
 // is moving the rings, handles and seals on a given part never move
 // relative to each other. Draw them once per lighting program. Keep
@@ -69,7 +76,7 @@ function fittingMaterial(group, painted) {
   return m;
 }
 
-export function fittingBatches(materials, keep) {
+export function fittingBatches(materials, keep, service = null) {
   const groups = new Map(),
     byID = new Map();
   // The main game shades some metals differently in tunnels. The
@@ -101,9 +108,19 @@ export function fittingBatches(materials, keep) {
       }
       const palette = typeof group !== 'number';
       if (palette && group.id === undefined) {
-        const m = fittingMaterial(group.palette, group.painted);
+        // A passing service reuses its fixed paints across rides. Cache
+        // the combined finish in palette order, including the variant
+        // used by repeated coaches. Keep all other finishes local.
+        const key = service && group.painted ? group.palette.map((p) => p.id).join('/') : null;
+        let m = key && service.liveries.get(key);
+        if (!m) {
+          m = fittingMaterial(group.palette, group.painted);
+          if (key) {
+            service.liveries.set(key, m);
+            service.copies.set(m, null);
+          } else keep(m);
+        }
         group.id = materials.push(m) - 1;
-        keep(m);
       }
       const vertices = new Float32Array(pieces.reduce((n, p) => n + p.vertices.length, 0));
       let motion;
@@ -397,10 +414,7 @@ export function coachBatches(train, build, manufacturing, shared) {
     dispose(retire) {
       for (const rig of rigs) rig.dispose();
       for (const { meshes } of batches) for (const mesh of meshes) mesh.dispose();
-      for (const material of finishes.values()) {
-        if (retire) retire(material);
-        else material.dispose();
-      }
+      for (const material of finishes.values()) releaseMaterial(material, retire);
     },
   };
 }
@@ -641,14 +655,14 @@ export function chairs(renderer, code, fabric, coaches, seats) {
         lcd?.paint(s, interior >= 0 && d < 37);
       }
     },
-    dispose() {
+    dispose(pending) {
       for (const { instances, body, lcd } of targets) {
         body.remove(instances);
         instances.dispose();
-        lcd?.dispose();
+        lcd?.dispose(pending);
       }
-      mat.dispose();
-      green?.dispose();
+      releaseMaterial(mat, pending);
+      if (green) releaseMaterial(green, pending);
       texture.dispose();
       rich.dispose();
       simple.dispose();
@@ -711,8 +725,8 @@ function overhead(body, list, car, tail) {
       ctx.fillText(speed + ' km/h', 995, 83, 240);
       map.needsUpdate = true;
     },
-    dispose() {
-      material.dispose();
+    dispose(pending) {
+      releaseMaterial(material, pending);
       map.dispose();
     },
   };

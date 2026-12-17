@@ -554,6 +554,7 @@ export function landscape(scene) {
   };
   return {
     apply,
+    prime: reflection.prime,
     reflect(renderer, camera, compact, s, time) {
       if (!s.shift?.wetland) return;
       const x = s.shift.reverse ? s.shift.km * 1000 - s.position : s.position;

@@ -107,21 +107,34 @@ function flowers(f, scale, tone) {
   }
 }
 export function topiary(p, s) {
-  const f = p.at(s, -16.4, -0.87, 0.54);
-  f.oval(0, 0, 0, 9.54, 4.41, 0.56, leaf);
+  const f = p.at(s, -12.19, -0.87, 0.24);
+  f.oval(0, 0, 0, 11.13, 4.27, 0.56, leaf);
   f.oval(1.57, -0.37, 2.54, 1.67, 1.46, 2.92, spruce);
   flowers(f.offset(1.57, -0.37, 2.49), 1.16, cream);
-  face(f.offset(0.52, 0.06, 5.36, 0.59), 1.21, cream, 0xeadcc3);
+  face(f.offset(0.52, 0.06, 5.36, 0.81), 1.21, cream, 0xeadcc3);
   f.oval(-1.92, 0.34, 1.67, 1.11, 0.98, 1.66, green);
   flowers(f.offset(-1.92, 0.34, 1.67), 0.75, cream);
-  face(f.offset(-1.61, 0.39, 3.24, -0.6), 0.78, cream, 0xeadcc3);
+  face(f.offset(-1.61, 0.39, 3.24, -0.98), 0.78, cream, 0xeadcc3);
   for (const d of [-1, 1]) {
     f.oval(1.64 + d * 0.97, 0.43, 0.69, 0.76, 1.04, 0.43, cream);
     f.oval(-1.68 + d * 0.69, 0.93, 0.53, 0.5, 0.65, 0.36, cream);
-    const g = f.offset(6.1 * d, 0.25, 0, -d * 0.47);
-    g.oval(0, 0, 1.28, 1.13, 1.03, 1.57, d > 0 ? 0x96603c : 0x82923b);
-    flowers(g.offset(0, 0, 1.3), 0.75, 0xffab23);
-    face(g.offset(0, 0, 2.37), 0.72, 0x9a633e, cream);
+  }
+  const cub = f.offset(-7.36, 0.68, 0, 1.09);
+  cub.oval(0, 0, 1.56, 1.32, 1.21, 1.94, 0x82923b);
+  flowers(cub.offset(0, 0, 1.64), 0.88, 0xffab23);
+  face(cub.offset(0, 0, 2.97), 0.91, 0x9a633e, cream);
+  // A raised paw by the path, facing passengers leaving Asahikawa.
+  const waving = p.at(s + 12, -17.36, -0.87, -1.21);
+  waving.oval(0, 0, 0, 4.73, 3.99, 0.68, leaf);
+  waving.oval(0, 0, 2.44, 1.69, 1.51, 2.55, 0x96603c);
+  flowers(waving.offset(0, 0, 2.45), 1.17, 0xffab23);
+  face(waving.offset(0, 0.13, 4.78), 1.31, 0x9a633e, cream);
+  for (const side of [-1, 1]) {
+    waving.oval(1.02 * side, 1.03, 0.88, 0.83, 1.02, 0.53, cream);
+    const z = side < 0 ? 4.74 : 1.84;
+    waving.beam(1.21 * side, 0.39, 3.15, 2.14 * side, 0.73, z, 0.96, 0x8e612d);
+    waving.oval(2.14 * side, 0.73, z, 0.68, 0.54, 0.84, cream);
+    waving.oval(2.14 * side, 1.21, z - 0.09, 0.39, 0.13, 0.42, 0x9a633e);
   }
   f.oval(-0.45, 1.08, 2.3, 1.05, 0.42, 0.45, cream);
   f.oval(0.76, 1.12, 3.48, 0.62, 0.49, 1.15, green);

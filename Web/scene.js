@@ -14,6 +14,7 @@ import { carriageSigns } from './side-boards.js';
 import { instrumentPanel } from './panel.js';
 import { exhaust } from './exhaust.js';
 import { streaming } from './stream.js';
+import { passingPosition, passingRate } from './route-profile.js';
 import { strait } from './strait.js';
 import { trainworks } from './trainworks.js';
 import { seating } from './seating.js';
@@ -69,6 +70,14 @@ export function frameView(camera, latest, fov, width, height, left, bottom) {
       max = T.MathUtils.clamp((0.255 * height) / width, 0.52, 0.65);
     }
     halfHeight = Math.min(max, Math.max(min, halfHeight));
+    if (latest.shift.scenery) {
+      // Give distant station signs, glass and roof edges more depth precision.
+      // Keep even the far corner of the near plane inside the cab's 15 cm
+      // clear radius, including an off-centre view above the controls.
+      const x = (halfHeight * (width + left)) / height,
+        y = (halfHeight * (height + bottom)) / height;
+      camera.near = Math.max(0.035, 0.15 / Math.hypot(x, y, 1));
+    }
   }
   camera.fov = (360 * Math.atan(halfHeight)) / Math.PI;
   camera.updateProjectionMatrix();
@@ -323,7 +332,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
   // Keep the compiled paint, including the instanced variant, across
   // rides. The passing train and all its buffers still leave at release.
   const servicePaint = new Map(),
-    serviceCopies = new Map();
+    serviceBatches = { liveries: new Map(), copies: new Map() };
   // Keep the program references for one draw when changing trains. A
   // matching finish on the next train can take its own reference before
   // three.js deletes the linked program. Geometry and maps leave at once.
@@ -340,6 +349,11 @@ export async function createScene(canvas, core, catalog, progress, initial) {
     // Its pose stream has no dial node. Rebuild on a move to/from Midori.
     const oneWay = !!latest.shift;
     const scenicService = slot === 1 && !!latest.shift?.scenery?.meet;
+    const waiting = scenicService && latest.shift.scenery.meet.waiting;
+    // A full passing set (including the Sunrise) can be longer than
+    // its workshop version. Keep the last coach until it clears view.
+    const fullSet = waiting || (scenicService && spec.cars !== entry.cars);
+    const serviceLength = fullSet ? entry.rideLength : entry.length;
     const e233 = entry.code === 'E233' || entry.code === 'Chuo';
     let wiper, sign;
     const steam = [];
@@ -445,16 +459,16 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       if (scenicService) {
         ranges.fade(mat);
         servicePaint.set(key, mat);
-        serviceCopies.set(mat, null);
+        serviceBatches.copies.set(mat, null);
       } else local.push(mat);
       return mat;
     });
-    const merge = fittingBatches(materials, (m) => local.push(m));
+    const merge = fittingBatches(materials, (m) => local.push(m), scenicService ? serviceBatches : null);
     const batches = coachBatches(
       group,
       (parts) => model(merge(parts), materials),
       manufacturing,
-      scenicService ? serviceCopies : null,
+      scenicService ? serviceBatches.copies : null,
     );
     const assembly = core.assemble(slot);
     const { cars, update: updateDoors } = manufacturing
@@ -541,7 +555,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
     nodes.push(...bogies);
     const currentStop = () =>
       (coaches[0]?.entries || coaches[0]?.singleDoors || coaches[0]?.folding) && latest.shift?.trip
-        ? scenicService
+        ? scenicService && !(waiting && latest.shift.reverse)
           ? latest.shift.origin
           : latest.shift.destination
         : null;
@@ -577,9 +591,12 @@ export async function createScene(canvas, core, catalog, progress, initial) {
     // On later tickets the initial preload has already run. A passing
     // train can be outside the fog for several cells, so compile its paint
     // now and let the usual opening frames prepare the uniform locations.
+    let linking;
     if (scenicService) {
       const first = renderer.info.programs.length;
-      renderer.compile(group, camera, scene);
+      linking = renderer.compileAsync(group, camera, scene).then(() => {
+        linking = null;
+      });
       warming.push(...renderer.info.programs.slice(first));
     }
     return {
@@ -606,8 +623,9 @@ export async function createScene(canvas, core, catalog, progress, initial) {
         if (scenicService) {
           // The leading cab moves towards lower chainage. Keep the last
           // coach until it too has disappeared into the distant landscape.
-          const ahead = frames[1] - latest.position;
-          group.visible = ahead < 980 && ahead + entry.length > -980;
+          const rearFirst = waiting && latest.shift.reverse;
+          const ahead = frames[1] - latest.position - (rearFirst ? serviceLength : 0);
+          group.visible = ahead < 980 && ahead + serviceLength > -980;
         }
         if (!group.visible) return;
         if (arrival && !slot && latest.shift && !manufacturing) {
@@ -669,21 +687,27 @@ export async function createScene(canvas, core, catalog, progress, initial) {
         for (const stack of steam) stack(time, frames, shift);
       },
       dispose() {
-        chairsLOD?.dispose();
-        batches.dispose(retire);
+        // A replacement player train can reuse warm programs on the next
+        // draw. Passing trains already share their fixed finishes. Keep
+        // only their local materials alive until asynchronous linking ends.
+        const finish = scenicService ? (resource) => resource.dispose() : retire;
+        const pending = linking ? (material) => local.push(material) : undefined;
+        chairsLOD?.dispose(pending);
+        batches.dispose(pending ?? finish);
         root.remove(group);
         const buffers = new Set();
         group.traverse((node) => {
           if (node.isMesh) buffers.add(node.geometry);
         });
         for (const buffer of buffers) buffer.dispose();
-        for (const resource of local) retire(resource);
+        if (linking) linking.then(() => local.forEach(finish));
+        else local.forEach(finish);
       },
     };
   }
 
-  const travel = streaming(core, root, model, base, scene, sun, faces, canopy);
-  travel.scenery.forEach(ranges.fade);
+  const travel = streaming(core, root, model, base, scene, sun, faces, canopy, catalog.models);
+  travel.shaded.forEach(ranges.fade);
   const clamps = trackwork(core, root, model, tunnelLight);
   const exchange = interchange();
   let flow;
@@ -699,8 +723,7 @@ export async function createScene(canvas, core, catalog, progress, initial) {
   let surfaces,
     warming = [];
   async function preload() {
-    const samples = new T.Group(),
-      plane = new T.PlaneGeometry(1, 1);
+    const samples = travel.preview(compact);
     if (canopy.image) renderer.initTexture(canopy);
     const seen = new Set([canopy]);
     for (const m of [...travel.scenery, ...(surfaces ?? base)]) {
@@ -711,15 +734,13 @@ export async function createScene(canvas, core, catalog, progress, initial) {
           seen.add(texture);
         }
       }
-      const surface = new T.Mesh(plane, m);
-      surface.receiveShadow = true;
-      samples.add(surface);
+      samples.surface(m);
     }
     // Compile grass, water, rice and concrete even when a trip starts
     // in a dense city. Share the lighting and fog of the actual scene.
     try {
-      await renderer.compileAsync(samples, camera, scene);
-      if (!compact) await stock.prime(samples);
+      await renderer.compileAsync(samples.group, camera, scene);
+      if (!compact) await stock.prime(samples.group);
       await renderer.compileAsync(scene, camera);
       // WebKit can spend several milliseconds discovering the uniform
       // locations of each linked program on its first visible frame. Spread
@@ -727,7 +748,26 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       // the opening view on a mid-route resume.
       warming = renderer.info.programs.slice().reverse();
     } finally {
-      plane.dispose();
+      samples.dispose();
+    }
+  }
+  // On a short Senmo ticket the whole initial view can still be in
+  // Kushiro. Prepare the wetland only on this line. The river sees the
+  // train under a different set of lights from the main camera.
+  function primeMarsh() {
+    const { atlas, plants, bridge } = travel.winter(compact);
+    const first = renderer.info.programs.length;
+    try {
+      renderer.initTexture(atlas);
+      renderer.compile(plants.group, camera, scene);
+      if (bridge) {
+        stock.prime(plants.group, false);
+        outdoors.prime(renderer, root, bridge.group);
+      }
+      warming.push(...renderer.info.programs.slice(first));
+    } finally {
+      plants.dispose();
+      bridge?.dispose();
     }
   }
   let latest;
@@ -737,10 +777,6 @@ export async function createScene(canvas, core, catalog, progress, initial) {
     latest = s;
     national = !!s.shift;
     outdoors.update(s, elapsed);
-    // A fast train can spend the whole initial streaming window in
-    // Kushiro. Bake the shared reed atlas and the alders while boarding,
-    // before the first patch of open marsh arrives at speed.
-    if (departure && s.shift.wetland && s.shift.scenery) renderer.initTexture(travel.winterAtlas());
     surfaces = travel.sync(s, compact);
     // Repainted signs include the far station. Upload them before leaving
     // so the next approach never has to upload the full fixture atlas.
@@ -755,8 +791,13 @@ export async function createScene(canvas, core, catalog, progress, initial) {
     const meet = s.shift?.scenery?.meet;
     if (meet) {
       const model = catalog.models.findIndex((m) => m.code === meet.code);
-      const at = meet.at + (meet.at - s.position) * 0.85;
-      specs.push(core.passing(1, model, at, true, (s.speed / 3.6) * 0.85, true));
+      // The train at Shidonai waits between the switches. Its cab
+      // faces Morioka even when the player boards at the other end.
+      const back = !meet.waiting || !s.shift.reverse;
+      const at = meet.waiting
+        ? meet.at + (back ? -0.5 : 0.5) * catalog.models[model].rideLength
+        : passingPosition(meet, s.position);
+      specs.push(core.passing(1, model, at, back, meet.waiting ? 0 : (s.speed / 3.6) * passingRate, true));
     }
     if (s.shift?.passing) s.shift.passing.forEach((train, i) => specs.push(core.passing(i + 1, ...train)));
     while (trains.length > specs.length) trains.pop().dispose();
@@ -766,6 +807,11 @@ export async function createScene(canvas, core, catalog, progress, initial) {
       trains[i]?.dispose();
       trains[i] = assemble(i, spec);
     });
+    if (departure && s.shift.scenery) {
+      // The storefronts use a separate shader uniform, outside the usual map list.
+      renderer.initTexture(travel.shopAtlas);
+      if (s.shift.wetland) primeMarsh();
+    }
     if (s.shift?.factory) {
       plant ??= trainworks(core, root, model, base, scene, sun);
       plant.start(s.shift, trains[0]);

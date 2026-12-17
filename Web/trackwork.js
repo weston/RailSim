@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { beds } from './route-profile.js';
 
 // Embed clusters of angular stone on top of the scanned gravel. Model only
 // the exposed faces. Four sleeper pitches make up a repeat in the close LOD.
@@ -56,7 +57,9 @@ export function trackwork(core, root, model, tunnelLight) {
   rocks.visible = false;
   rocks.receiveShadow = true;
   root.add(rocks);
-  const meshes = model(core.world('clamp', 0, 0)).children.map(({ geometry, material }) => {
+  const regular = model(core.world('clamp', 0, 0)).children;
+  let dual;
+  const meshes = regular.map(({ geometry, material }) => {
     const group = new T.InstancedMesh(geometry, material, 192);
     group.instanceMatrix.setUsage(T.DynamicDrawUsage);
     group.visible = false;
@@ -74,9 +77,20 @@ export function trackwork(core, root, model, tunnelLight) {
     if (!close) return;
     const count = compact ? 48 : 96;
     const offset = (eye.x - frame[15]) * frame[3] + (eye.y - frame[16]) * frame[4];
-    const first = Math.floor((s.position + offset) / (0.64 * 4)) * 4 - count / 2;
+    const pitch = s.shift.railPitch ?? 0.64;
+    const first = Math.floor((s.position + offset) / (pitch * 4)) * 4 - count / 2;
     const index = Math.floor(s.position / 160);
     if (route === s.shift && start === first && origin === index && size === count) return;
+    // Keep the same instanced draws and placement buffers. Swap the
+    // reusable clamp geometry only when changing gauge arrangements.
+    if (route !== s.shift) {
+      const shared = s.shift.profile?.[0]?.[9] === beds.dual;
+      if (shared && !dual) dual = model(core.world('clamp', beds.dual, 0)).children;
+      const parts = shared ? dual : regular;
+      meshes.forEach((mesh, i) => {
+        mesh.geometry = parts[i].geometry;
+      });
+    }
     const frames = core.fasteningFrames(first, count);
     if (!frames) {
       rocks.visible = false;
@@ -87,9 +101,17 @@ export function trackwork(core, root, model, tunnelLight) {
       const tracks = frames.length / (16 * count);
       rocks.count = 0;
       for (let i = 32; i < 65; i += 4) {
+        if (s.shift.scenery) {
+          const profile = s.shift.profile;
+          const cell = Math.floor(((first + i) * pitch) / 160);
+          const bed = profile[Math.max(0, Math.min(cell, profile.length - 1))][9];
+          if (bed !== beds.stone && bed !== beds.timber) continue;
+        }
         for (let j = 0; j < tracks; j++) {
           const k = (i * tracks + j) * 16;
-          rocks.instanceMatrix.array.set(frames.subarray(k, k + 16), 16 * rocks.count++);
+          const dst = 16 * rocks.count++;
+          rocks.instanceMatrix.array.set(frames.subarray(k, k + 16), dst);
+          if (pitch !== 0.64) for (let a = 0; a < 3; a++) rocks.instanceMatrix.array[dst + a] *= pitch / 0.64;
         }
       }
       rocks.instanceMatrix.needsUpdate = true;

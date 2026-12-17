@@ -65,8 +65,9 @@ Model sumitomo(Stand type){
     return m;
 }
 }
-Frame suspension(const Spec& s,int car,int pair,double distance,Frame parent,const Corridor* route,bool reverse){
-    return steerTruck(s,car,pivot(s,car,pair),distance,parent,route,reverse);
+Frame suspension(const Spec& s,int car,int pair,double distance,Frame parent,const Corridor* route,
+                 bool reverse,bool otherTrack){
+    return steerTruck(s,car,pivot(s,car,pair),distance,parent,route,reverse,otherTrack);
 }
 Frame bearing(Frame f,double x,Frame wheel){
     return {f.point(wheel.origin-V{x,0,0}),rotate(f,wheel.forward),rotate(f,wheel.left),rotate(f,wheel.up)};

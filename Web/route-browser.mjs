@@ -3,6 +3,19 @@ import { spawn } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { chromium, webkit } from 'playwright-core';
 import { launch } from './launch.mjs';
+import { firstTrain } from './rides.js';
+
+// A short ticket uses the longer of the route and train distances.
+// The starting train always keeps the route distance.
+export async function trainMetres(page, train) {
+  if (train === firstTrain) return 0;
+  const metres = await page.evaluate(
+    (code) => window.benchmark.core.catalogue().models.find((m) => m.code === code)?.shortMetres,
+    train,
+  );
+  if (!Number.isFinite(metres)) throw Error('Unknown train ' + train);
+  return metres;
+}
 
 // Isolate every test in a clean, nonpersistent browser context. The
 // scripts and art may also come from a prior unmodified game build.
@@ -155,11 +168,16 @@ export async function withGame(use, profile = false, observeStream = false) {
           throw Error('Could not board ' + id);
         core.command('journeyPower', 0);
       };
-      window.capture = (view) => {
+      window.capture = (view, expectedMetres, yaw = 0, pitch = 0) => {
         core.command('view', view);
-        const cam = core.step(0, 0, 0, false, false, 0, 0).slice();
+        const cam = core.step(0, 0, 0, false, false, yaw, pitch).slice();
         const state = core.status();
         if (state.view !== view) throw Error('Wrong camera');
+        if (expectedMetres !== undefined) {
+          const delta = Math.abs(state.position - shift.progress * expectedMetres);
+          if (shift.km * 1000 !== expectedMetres || !Number.isFinite(delta) || delta >= 0.001)
+            throw Error('Unequal tickets or positions on ' + shift.origin + ' to ' + shift.destination);
+        }
         state.shift = shift;
         scene.sync(state);
         // Fill the exterior reflection probe before taking the picture.

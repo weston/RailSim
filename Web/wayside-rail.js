@@ -73,7 +73,12 @@ export function truss(p, color = red, arch = false) {
       f.box(0, y, (z - 1) / 2, 0.48, 0.66, z + 1, color);
       f.offset(0, y, j % 16 ? z : -0.54).join(next.offset(0, y, j % 16 ? -0.54 : h), 0.42, color, 0.54);
       f.offset(0, y, -0.98).join(next.offset(0, y, -0.98), 1.04, color, 1.37);
-      f.offset(0, side * 12.7, -0.92).join(next.offset(0, side * 12.7, -0.92), 2.89, steel, 0.23);
+      // Carry the walkway over the ends of the deck. Flush ends put the
+      // fascia and the native iron girder on the same plane at the bank.
+      const edge = side * 12.7;
+      const start = f.offset(j === 0 ? -0.08 : 0, edge, -0.92);
+      const finish = next.offset(j === 152 ? 0.08 : 0, edge, -0.92);
+      start.join(finish, 2.89, steel, 0.23);
       f.box(0, y, z - 0.22, 1.42, 0.84, 1.19, color);
       if (j % 16 === 0) f.offset(0, y, z).join(next.offset(0, -y, h), 0.18, color, 0.28);
     }

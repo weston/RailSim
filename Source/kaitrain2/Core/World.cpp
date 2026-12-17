@@ -92,14 +92,14 @@ void meadow(Model& m,V p,double h,double angle){
 void verge(Model& m,const Corridor& path,double start,int sign,double pad,Noise& rng){
     for(int k=0;k<245;k++){
         double s=start+rng()*160;
-        const auto f=track(s,&path);
+        const auto f=path.roadside(s);
         double y=5.05+5.9*rng();
         double height=.18+.45*rng()+.18*std::sin(s*.16+y*.36);
         meadow(m,f.point({0,sign*(pad+y),-.97}),height,rng()*pi);
     }
     // The fence and low foundation break up the long ballast shoulder.
     for(int k=0;k<40;k++){
-        auto a=track(start+4*k,&path),b=track(start+4*k+4,&path);
+        auto a=path.roadside(start+4*k),b=path.roadside(start+4*k+4);
         const double y=sign*(pad+5.17);
         m.beam(Concrete,a.point({0,y,-.9}),b.point({0,y,-.9}),.24,.33);
         m.beam(Zinc,a.point({0,y,-.88}),a.point({0,y,.47}),.058,.057);
@@ -111,7 +111,7 @@ void verge(Model& m,const Corridor& path,double start,int sign,double pad,Noise&
 // Clipped hedges on two shallow terraces. A maintenance track, concrete
 // flumes and frost fans break up the blocks along the Shizuoka approach.
 void teaPlot(Model& m,const Corridor& line,double start,int sign,double pad,int block,int field){
-    auto a=track(start,&line),b=track(start+8,&line);
+    auto a=line.roadside(start),b=line.roadside(start+8);
     auto edge=[&](double y){return sign*(pad+y);};
     auto bed=[&](Surface s,double y1,double y2,double z){
         if(sign>0)m.quad(s,a.point({0,edge(y1),z}),b.point({0,edge(y1),z}),
@@ -128,7 +128,7 @@ void teaPlot(Model& m,const Corridor& line,double start,int sign,double pad,int 
     Noise crop{uint32_t(start*2+sign+3701)};
     for(int k=0;k<4;k++){
         if((block*4+k+field*3+4)%40==0)continue;
-        auto f=track(start+1.+2*k,&line);
+        auto f=line.roadside(start+1.+2*k);
         std::array<V,12> normal,rim;
         for(int i=0;i<12;i++){
             double t=-.36*pi+i*(1.72*pi/11.);
@@ -376,7 +376,12 @@ Model buildStation(){
 }
 namespace {
 Frame parallel(double s,double offset,const Corridor* path=nullptr){
-    if(path){auto f=track(s,path);f.origin=f.point({0,offset,0});return f;}
+    if(path){
+        auto f=track(s,path);
+        if(offset&&path->openSpacing<12.)return path->otherTrack(s,f);
+        f.origin=f.point({0,offset,0});
+        return f;
+    }
     auto f=track(s);f.origin.y+=offset;return f;
 }
 void railway(Model& m,double start,int span,double offset,const Corridor* path=nullptr,bool instanceTies=false){
@@ -394,13 +399,17 @@ void railway(Model& m,double start,int span,double offset,const Corridor* path=n
         auto shoulder=[&](double y,double z,double w,double h){
             m.decal(Roadbed,a.point({0,y,z}),b.point({0,y,z}),b.point({0,w,h}),a.point({0,w,h}),y,i,w,i+4);
         };
-        shoulder(-1.53,-.238,1.53,-.238);
-        for(int sign:{-1,1}){
-            shoulder(sign*1.53,-.238,sign*1.89,-.294);
-            shoulder(sign*1.89,-.294,sign*3.38,-.91);
-            if(!offset && !path)strip(Grass,sign*3.38,-.91,sign*110.,-1.06);
-            railHead(m,a,b,sign*.75);
+        if(slab(cell.bed)||cell.bed==Bed::Direct)foundationStrip(m,a,b,cell.bed);
+        else{
+            shoulder(-1.53,-.238,1.53,-.238);
+            for(int sign:{-1,1}){
+                shoulder(sign*1.53,-.238,sign*1.89,-.294);
+                shoulder(sign*1.89,-.294,sign*3.38,-.91);
+                if(!offset && !path)strip(Grass,sign*3.38,-.91,sign*110.,-1.06);
+            }
         }
+        for(int sign:{-1,1})railHead(m,a,b,sign*.75);
+        if(cell.bed==Bed::DualGauge)railHead(m,a,b,offset?-innerRail:innerRail);
         if(cell.contact!=Contact::Legacy||overhead==2||overhead==inlandSea||overhead==doubleDeck||
            (path&&(path->wetland||(path->provingGround&&s<40))))continue;
         if(i%40==0){
@@ -425,7 +434,16 @@ void railway(Model& m,double start,int span,double offset,const Corridor* path=n
             m.beam(Iron,a.point({0,0,wire}),a.point({0,0,5.3}),.016,.016);
         }
     }
-    if(!instanceTies)for(int i=0;i<int(span/tieSpacing);i++)concreteTie(m,line(start+tieSpacing*i));
+    if(!instanceTies){
+        const bool panels=path&&path->panels;
+        const double pitch=panels?.625:tieSpacing;
+        for(int i=0;i<int(span/pitch);i++){
+            auto f=line(start+pitch*(i+(panels?.5:0.)));
+            supportTie(m,seatFrame(f,offset!=0.,cell.bed),cell.bed);
+        }
+        if(slab(cell.bed))for(int i=0;i<span;i+=5)
+            trackPanel(m,line(start+i+2.5),cell.bed==Bed::FrameSlab);
+    }
 }
 }
 Model buildServiceSection(int index,int section){
@@ -589,9 +607,13 @@ void freightYard(Model& m,const Frame& f,int level){
 // sit outside the passenger envelope, between the rails and the feeder road.
 void equipment(Model& m,const Corridor& path,int segment){
     const double start=160.*segment;
-    const bool steep=path.section(segment).rightBank==Land::Elevated;
+    const auto cell=path.section(segment);
+    const bool steep=cell.rightBank==Land::Elevated;
     for(int i=0;i<8;++i){
-        const auto f=track(start+20*i,&path);
+        if(cell.crossing&&std::abs(20*i-cell.crossing)<8)continue;
+        const double s=start+20*i;
+        auto f=track(s,&path);
+        if(path.loop&&path.returning)f.origin=f.point({0,path.trackSpacing(s),0});
         auto point=[&](double x,double y,double z){return f.point({x,y,z});};
         m.beam(Concrete,point(0,-3.76,-.87),point(0,-3.76,.18),.16,.16);
         m.beam(Linen,point(0,-3.76,.19),point(0,-3.76,.33),.17,.17);
@@ -609,6 +631,7 @@ void equipment(Model& m,const Corridor& path,int segment){
     const bool terminal=start<=end&&end<start+160;
     if(!terminal&&(segment<0||segment%6||start+160>=path.distance))return;
     auto f=track(terminal?end:start+27,&path);
+    if(path.loop&&path.returning&&!terminal)f.origin=f.point({0,path.trackSpacing(start+27),0});
     auto p=[&](double x,double y,double z){return f.point({x,y-3.35,z});};
     m.tube(Zinc,p(0,0,-.85),p(0,0,3.96),.1);
     m.tube(Concrete,p(0,0,-.87),p(0,0,.02),.31);
@@ -702,6 +725,7 @@ Model buildCorridor(const Corridor& path,int segment,bool instanceTies){
         return m;
     }
     if(path.tracks==2)railway(m,start,160,12,&path,instanceTies);
+    if(path.localPair||path.loop)buildLocalLines(m,path,segment,instanceTies);
     if(!path.course.empty())buildPlatformCell(m,path,segment);
     if(survey.contact!=Contact::Legacy)buildLineEquipment(m,path,segment);
     if(survey.structure==inlandSea){
@@ -725,14 +749,16 @@ Model buildCorridor(const Corridor& path,int segment,bool instanceTies){
         return m;
     }
     const bool urban=path.urban(segment);
+    if(slab(survey.bed)||survey.bed==Bed::Direct)formationDeck(m,path,segment);
     if(!bridge)equipment(m,path,segment);
     if(survey.leftBank>=Land::Grass){
+        if(survey.crossing)buildCrossing(m,path,segment);
         buildWayside(m,path,segment);
         return m;
     }
     for(int j=0;j<20;j++){
         const double s=start+j*8;
-        auto a=track(s,&path),b=track(s+8,&path);
+        auto a=path.roadside(s),b=path.roadside(s+8);
         if(bridge){
             viaduct(m,a,b,path.tracks,j);
             if(j==0&&path.section(segment-1).structure!=1)embankment(m,a,1,path.tracks);
@@ -749,7 +775,7 @@ Model buildCorridor(const Corridor& path,int segment,bool instanceTies){
             strip(Gravel,3.37,4.68,-.9,-.85);
             strip(Iron,4.71,4.91,-.82,-.82);
             strip(Concrete,4.73,4.87,-.81,-.81);
-            if(survey.contact==Contact::Express)parapet(m,a,b,side,pad,urban);
+            if(survey.contact==Contact::Express)parapet(m,path,side,s,urban);
             if(urban){
                 // Two spans across the street and eight between lamps.
                 // UV space tracks the road around bends without stretching.
@@ -792,7 +818,7 @@ Model buildCorridor(const Corridor& path,int segment,bool instanceTies){
                     const double roll=.61*std::sin(.009*x+level)+.24*std::cos(x*.017-side*level);
                     const double rough=.28*std::sin(x*.137+level)+.46*std::sin(x*.045-side*level);
                     const double z=-2.+stretch*(pitch*(.78+.36*roll)+.009+.008*roll)+rough;
-                    return track(x,&path).origin+V{0,side*(91.+stretch),z};
+                    return path.roadside(x).origin+V{0,side*(91.+stretch),z};
                 }
                 const auto t=path.section(int(std::floor(x/160)));
                 const double metres=side>0?t.left:t.right;
@@ -801,7 +827,7 @@ Model buildCorridor(const Corridor& path,int segment,bool instanceTies){
                 const double detail=1.8*std::sin(x*.053+level)+1.3*std::sin(x*.165-side*level*3)+.6*std::sin(x*.237+level);
                 const double profile=hills*(.91+.4*std::sin(x*.006+side*level)+.21*std::cos(x*.019+level*4));
                 const double z=level?(profile+detail)*(.47+level*.91):-2.;
-                auto p=track(x,&path).origin;
+                auto p=path.roadside(x).origin;
                 return p+V{0,side*(86.+level*63.),z};
             };
             for(int level=0;level<6;level++){
@@ -839,11 +865,11 @@ Model buildCorridor(const Corridor& path,int segment,bool instanceTies){
         if(!urban && survey.tea){
             verge(m,path,start,side,pad,rng);
             if((segment+side)%3==0){
-                auto f=track(start+36+rng()*75.,&path);
+                auto f=path.roadside(start+36+rng()*75.);
                 house(m,f.point({0,side*(pad+87.),-1.05}),.73+.24*rng(),int(rng()>.46));
             }
             for(int i=0;i<12;i++){
-                auto f=track(start+rng()*160.,&path);
+                auto f=path.roadside(start+rng()*160.);
                 auto p=f.point({0,side*(pad+81.+rng()*16.),-1.15});
                 broadleaf(m,p,4.+rng()*5.,rng);
             }
@@ -852,12 +878,12 @@ Model buildCorridor(const Corridor& path,int segment,bool instanceTies){
         // Leave the frontage by the platform for an operating steel mill.
         int yard=block-(path.works[remaining>start?0:1]?2:0);
         if(side<0 && urban && yard>=0 && yard<industry){
-            freightYard(m,track(start+80,&path),industry);
+            freightYard(m,path.roadside(start+80),industry);
             continue;
         }
         const int rows=urban?(path.cityRenderer?0:std::min(3,1+density/2)):1;
         for(int row=0;row<rows;row++)for(int j=0;j<6;j++){
-            auto f=track(start+14+j*26,&path);
+            auto f=path.roadside(start+14+j*26);
             f.origin=f.point({0,side*(pad+(urban?34:54)+row*24),0});
             if(urban&&rng()<.44+density*.1){
                 int floors=2+int(rng()*(2+density*2));
@@ -870,10 +896,10 @@ Model buildCorridor(const Corridor& path,int segment,bool instanceTies){
             for(int i=0;i<(orchard?16:9);i++){
                 const double x=start+3+i*(154./(orchard?16:9))+rng()*3;
                 double gap=orchard?14.+rng()*18:61.+rng()*8;
-                const V origin=track(x,&path).point({0,side*(gap+pad),-1.18});
+                const V origin=path.roadside(x).point({0,side*(gap+pad),-1.18});
                 const double height=(orchard?4.:6.)+rng()*5.;
                 broadleaf(m,origin,height,rng);
-                shade(track(x,&path),gap,height*.62);
+                shade(path.roadside(x),gap,height*.62);
             }
         }
         for(int i=0;i<(urban?10:58);i++){
@@ -885,13 +911,13 @@ Model buildCorridor(const Corridor& path,int segment,bool instanceTies){
                 if(rng()>density)continue;
                 bool thicket=rng()<.16;
                 double y=thicket?39.1+rng()*1.3:64.+rng()*32.;
-                auto p=track(s,&path).point({0,side*(pad+y),-1.16});
-                shade(track(s,&path),y,thicket?3.1:6.1);
+                auto p=path.roadside(s).point({0,side*(pad+y),-1.16});
+                shade(path.roadside(s),y,thicket?3.1:6.1);
                 if(rng()<.48||thicket)broadleaf(m,p,(thicket?2.:5.)+rng()*6.,rng);
                 else sugi(m,p,8.+11.*rng(),rng);
                 continue;
             }
-            Frame a=track(start+rng()*160,&path);
+            Frame a=path.roadside(start+rng()*160);
             const double y=urban?23.+rng()*2:((i%4)?66+rng()*32:38.6+rng()*1.3);
             auto origin=a.point({0,side*(pad+y),-1.15});
             if(urban && i%3) broadleaf(m,origin,4+rng()*3.8,rng);

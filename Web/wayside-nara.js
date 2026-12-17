@@ -1,4 +1,5 @@
 import { gate } from './wayside-historic.js';
+import { lit } from './wayside-light.js';
 import { grove } from './wayside-farms.js';
 
 const red = 0xec4319,
@@ -42,10 +43,48 @@ function lantern(g) {
   g.box(0, 0, 0.38, 1.2, 1.2, 0.76, stone);
   g.drum(0, 0, 1.49, 0.23, 1.61, stone);
   g.box(0, 0, 2.21, 1.06, 1.06, 0.24, stone);
-  g.box(0, 0, 2.78, 0.87, 0.87, 0.99, 0xffb544);
+  g.box(0, 0, 2.78, 0.87, 0.87, 0.99, lit(0xffb544, 1.8));
   for (let k = 0; k < 3; k++) g.box(0, 0, 3.29 + k * 0.19, 1.43 - 0.39 * k, 1.43 - 0.39 * k, 0.21, tile);
   g.oval(0, 0, 3.92, 0.18, 0.18, 0.23, stone);
 }
+// At Joyo the railway bisects the approach to Kuze Shrine. Looking
+// south from Kyoto, the stone gate and the street are down to the right.
+export function kuze(f) {
+  const rock = 0xb4b0a7,
+    iron = 0x686971;
+  for (let i = 0; i < 22; i++) {
+    const y = -11.77 - i * 0.38,
+      z = -0.19 - i * 0.15;
+    f.box(0, y, z - 0.7, 3.45, 0.387, 1.4, rock);
+    if (i % 3 === 0) for (const d of [-1, 1]) f.drum(1.55 * d, y, z + 0.43, 0.059, 0.97, iron);
+  }
+  for (const d of [-1, 1]) {
+    f.beam(1.55 * d, -11.69, 0.83, 1.55 * d, -19.94, -2.42, 0.094, iron);
+    f.beam(1.84 * d, -11.55, -0.44, 1.84 * d, -19.97, -3.74, 0.57, stone, 0.94);
+  }
+  f.box(0, -26.66, -3.94, 5.8, 13.65, 1.11, 0xbcaa89);
+  const g = f.offset(0, -25.74, -3.38);
+  for (const d of [-1, 1]) {
+    g.drum(2.08 * d, 0, 0.29, 0.49, 0.58, iron);
+    g.drum(2.08 * d, 0, 3.08, 0.33, 5.63, rock);
+    g.beam(2.73 * d, 0, 5.93, 4.17 * d, 0, 6.25, 0.84, iron, 0.43);
+  }
+  g.box(0, 0, 4.34, 6.29, 0.38, 0.43, stone);
+  g.box(0, 0, 5.64, 7.18, 0.62, 0.48, rock);
+  g.box(0, 0, 5.96, 5.59, 0.84, 0.42, iron);
+  g.box(0, 0, 4.98, 0.87, 0.54, 1.28, 0x34434b);
+  g.beam(-2, 0, 4.08, 0, 0, 3.72, 0.12, buff);
+  g.beam(0, 0, 3.72, 2, 0, 4.08, 0.12, buff);
+  for (let i = -2; i < 3; i++) g.box(i * 0.65, 0, 3.58 + Math.abs(i) * 0.13, 0.17, 0.06, 0.34, white);
+  const hut = f.offset(4.5, -20.8, -3.67);
+  hut.box(0, 0, 1.36, 2.61, 2.41, 2.72, wood);
+  for (const d of [-1, 1]) hut.beam(0, 0, 3.38, d * 1.86, 0, 2.47, 3.37, 0x874237, 0.28);
+  for (const d of [-1, 1]) {
+    for (let i = 0; i < 5; i++) lantern(f.offset(d * 2.62, 13.79 + i * 5.1, -0.89));
+    for (let i = 0; i < 9; i++) f.tree(d * (5.9 + (i % 3)), 14 + i * 3.89, -1, 11 + ((i * 7) % 8), i % 2);
+  }
+}
+
 export function shrineGate(p, s, side) {
   const f = p.at(s, side * 36, -1, 1.19);
   gate(f, 1.36);
@@ -81,6 +120,7 @@ export function matcha(p) {
   // Narrow rows clipped into rounded hedges, with reed shade frames.
   for (const side of [-1, 1]) {
     for (let j = 0; j < 20; j++) {
+      if (p.byRoad(4 + j * 8, side < 0 ? 20 : 14)) continue;
       const f = p.at(4 + j * 8, side * 27, -0.96);
       for (let k = -1; k <= 1; k++) {
         const x = k * 2.54;
@@ -98,57 +138,97 @@ export function matcha(p) {
     grove(p, side, 77);
   }
 }
-function sika(f, male, headDown) {
-  const dark = 0x312620;
-  f.oval(0, 0, 1.15, 1.09, 0.44, 0.52, buff);
+// A closer group on the lawn and a few grazing behind them. A broadside
+// outline reads through the windscreen, even with the upright poles in view.
+const herd = [
+  // Along, away from the fence, bearing, stag, grazing
+  [-23.1, 2.64, 1.23, true, false],
+  [-19.3, 5.85, 0.54, false, true],
+  [-16.1, 3.17, 2.26, false, false],
+  [-8.7, 9.77, -0.64, false, false],
+  [-5.1, 6.92, -1.37, false, true],
+  [-2.4, 2.91, 1.72, true, true],
+  [1.9, 4.05, 1.21, false, false],
+  [4.9, 8.51, 2.62, false, true],
+  [13.7, 3.64, 1.81, false, true],
+  [17.5, 2.72, 1.43, true, false],
+  [22.2, 3.92, -0.86, false, false],
+];
+// The native wayside already supplies the railway fence on both sides.
+const fence = 5.78,
+  coat = 0xc87d3d,
+  dark = 0x312620;
+
+function neck(f, male, down) {
+  const lift = down ? -0.63 : 0.81;
+  f.beam(0, 0, 0, 0.56, 0, lift, 0.48, coat, 0.58);
+  const h = f.offset(0.63, 0, lift);
+  h.oval(0, 0, 0, 0.39, 0.33, 0.39, coat);
+  h.oval(0.34, 0, -0.16, 0.34, 0.23, 0.19, 0xd7a168);
+  h.oval(0.61, 0, -0.19, 0.126, 0.19, 0.126, dark);
+  for (const d of [-1, 1]) {
+    h.oval(0.19, 0.29 * d, 0.04, 0.091, 0.063, 0.087, dark);
+    h.beam(-0.12, 0.16 * d, 0.19, -0.22, 0.59 * d, 0.53, 0.16, coat, 0.24);
+    if (male) {
+      h.beam(-0.12, 0.18 * d, 0.22, -0.35, 0.41 * d, 1.18, 0.13, wood);
+      h.beam(-0.31, 0.36 * d, 0.8, -0.06, 0.54 * d, 1.32, 0.084, wood);
+      h.beam(-0.25, 0.29 * d, 0.53, 0.13, 0.49 * d, 0.77, 0.091, wood);
+    }
+  }
+}
+function sika(f, male, grazing, location) {
+  f.oval(0, 0, 1.15, 1.09, 0.44, 0.52, coat);
   f.oval(-0.91, 0, 1.15, 0.26, 0.4, 0.37, white);
-  f.oval(-1.04, 0, 1.38, 0.17, 0.17, 0.31, buff);
-  const dz = headDown ? -0.62 : 0.73;
-  f.beam(0.61, 0, 1.27, 1.14, 0, 1.21 + dz, 0.46, buff, 0.56);
-  const h = f.offset(1.22, 0, 1.27 + dz);
-  h.oval(0, 0, 0, 0.39, 0.31, 0.38, buff);
-  h.oval(0.34, 0, -0.16, 0.34, 0.23, 0.19, 0xb78d5f);
-  h.oval(0.61, 0, -0.19, 0.12, 0.19, 0.126, dark);
+  f.oval(-1.04, 0, 1.38, 0.17, 0.17, 0.31, coat);
   for (const d of [-1, 1]) {
     for (const a of [-1, 1]) {
       const x = 0.61 * a,
         y = 0.23 * d;
-      f.beam(x, y, 1.14, x - 0.13 * d, y, 0.51, 0.19, buff, 0.16);
+      f.beam(x, y, 1.14, x - 0.13 * d, y, 0.51, 0.19, coat, 0.16);
       f.beam(x - 0.13 * d, y, 0.51, x - 0.18 * d, y, 0.099, 0.11, 0x714528);
       f.oval(x - 0.18 * d, y, 0.06, 0.12, 0.093, 0.11, dark);
     }
-    h.oval(0.19, 0.274 * d, 0.04, 0.074, 0.051, 0.078, dark);
-    h.beam(-0.12, 0.16 * d, 0.19, -0.22, 0.59 * d, 0.53, 0.15, buff, 0.24);
-    if (male) {
-      h.beam(-0.12, 0.18 * d, 0.22, -0.35, 0.36 * d, 0.86, 0.09, wood);
-      h.beam(-0.31, 0.32 * d, 0.61, -0.06, 0.49 * d, 0.93, 0.06, wood);
-      h.beam(-0.25, 0.29 * d, 0.43, 0.05, 0.42 * d, 0.59, 0.07, wood);
-    }
-    for (let j = 0; j < 7; j++)
-      f.oval((j - 3) * 0.219, 0.366 * d, 1.31 + 0.11 * (j % 2), 0.057, 0.04, 0.061, white);
+    for (let j = -3; j <= 3; j++)
+      f.oval(j * 0.219, (0.397 - 0.014 * j * j) * d, 1.31 + 0.11 * (j & 1), 0.073, 0.05, 0.076, white);
   }
+  const shoulder = f.offset(0.61, 0, 1.27);
+  if (!male || !grazing) return neck(shoulder, male, grazing);
+  // One stag raises its head as the cab comes into view, then goes
+  // back to grazing. Its hooves stay in the static batch with the herd.
+  f.plot.moving(
+    shoulder,
+    (g) => neck(g, true, false),
+    (node, t, a, position = location) => {
+      const phase = Math.min(1, Math.max(0, (Math.abs(position - location) - 62) / 43));
+      node.rotation.set(0, 1.39 * phase * phase * (3 - 2 * phase), a.angle + 0.14 * Math.sin(t * 1.6), 'ZYX');
+    },
+  );
 }
 export function deerPark(p) {
   for (const side of [-1, 1]) {
-    grove(p, side, 63);
+    grove(p, side, 46, true);
     for (let i = 0; i < 8; i++) {
-      const f = p.at(i * 20 + 10, side * 8, -0.98);
-      f.box(0, 0, 0.72, 20.47, 0.19, 0.19, wood);
-      f.box(0, 0, 1.28, 20.47, 0.19, 0.19, wood);
-      for (let j = -2; j <= 2; j++) f.drum(j * 4, 0, 0.74, 0.133, 1.54, wood);
-      if (i % 2 === 0) lantern(f.offset(7, side * 4, 0));
-      f.tree(p.random() * 13 - 6, side * (35 + p.random() * 14), 0, 12 + p.random() * 11, 1, i % 2 ? 2 : 0);
+      const f = p.at(i * 20 + 10, side * fence, -0.98);
+      // The line of lanterns runs along the path behind the grazing lawn.
+      for (const x of [-5, 5]) lantern(f.offset(x, side * 15.25, 0));
+      f.tree(
+        p.random() * 13 - 6,
+        side * ((side > 0 ? 39 : 21) + p.random() * 11),
+        0,
+        13 + p.random() * 9,
+        1,
+        i % 2 ? 2 : 0,
+      );
     }
   }
 }
 export function deer(p, s, side) {
-  for (let i = 0; i < 11; i++) {
-    const f = p.at(
-      s + (i - 5) * 5.85,
-      side * (11.37 + (i % 3) * 2 + p.random() * 3),
-      -0.96,
-      (side < 0 ? Math.PI : 0) + p.random() * 1.13,
-    );
-    sika(f, i % 3 === 0, i % 2 === 1);
+  const nearTown = p.start + s > 0.75 * p.length;
+  for (const [offset, verge, facing, male, grazing] of herd) {
+    if (nearTown && verge > 7) continue;
+    const x = s + (nearTown ? -offset : offset);
+    const bearing = nearTown ? Math.PI - facing : facing;
+    const f = p.at(x, side * (fence + verge), -0.96, -side * bearing);
+    sika(f, male, grazing, p.travel(x));
   }
 }

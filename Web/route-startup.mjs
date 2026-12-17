@@ -11,7 +11,7 @@ import { Rides, endpoints } from './rides.js';
 import { conditions } from './weather.js';
 import { launch } from './launch.mjs';
 
-const { BEFORE_ROOT, REPORT, DEVICE = 'phone', REPEATS = '4' } = process.env;
+const { BEFORE_ROOT, REPORT, PHASES, DEVICE = 'phone', REPEATS = '4' } = process.env;
 assert.ok(BEFORE_ROOT, 'Set BEFORE_ROOT to the original build checkout');
 const repeats = Number(REPEATS);
 assert.ok(Number.isInteger(repeats) && repeats >= 1);
@@ -31,7 +31,39 @@ async function serve(cwd) {
   return line.toString().match(/http:\/\/127\.0\.0\.1:\d+\//)[0];
 }
 
-async function measure(url, book) {
+// Keep the usual timing from Drive to Go unchanged by default. For a
+// second pass, timestamp the existing boarding screen in the page so
+// the test runner's polling and the actual load can be told apart.
+function watchBoarding() {
+  const loading = document.getElementById('loading');
+  const message = document.getElementById('progress');
+  const began = performance.now();
+  const elapsed = () => Math.round(performance.now() - began);
+  const timing = (window.boardingTimes = {});
+  const mark = (key) => {
+    timing[key] ??= elapsed();
+  };
+  addEventListener('pointerdown', () => mark('press'), { capture: true, once: true });
+  addEventListener('click', () => mark('click'), { capture: true, once: true });
+  const observer = new MutationObserver(() => {
+    if (loading.hidden) {
+      if (timing.engine === undefined) return;
+      mark('ready');
+      observer.disconnect();
+    } else {
+      const step = {
+        'Preparing the railway': 'engine',
+        'Loading the scenery': 'art',
+        'Finishing the lighting': 'lighting',
+      }[message.textContent];
+      if (step) mark(step);
+    }
+  });
+  observer.observe(loading, { attributes: true, attributeFilter: ['hidden'] });
+  observer.observe(message, { childList: true, subtree: true, characterData: true });
+}
+
+async function measure(url, book, details) {
   const browser = await launch(mobile ? webkit : chromium);
   try {
     const page = await browser.newPage({
@@ -49,6 +81,7 @@ async function measure(url, book) {
     await page.goto(url);
     const drive = page.locator('[data-ride="drive"]').first();
     await drive.waitFor();
+    if (details) await page.evaluate(watchBoarding);
     const began = performance.now();
     if (mobile) await drive.tap();
     else await drive.click();
@@ -60,6 +93,15 @@ async function measure(url, book) {
     const sky = await page.locator('#rr-top .rr-sky').getAttribute('aria-label');
     assert.equal(sky, 'Weather, ' + conditions[book.s.sky].name);
     assert.deepEqual(errors, []);
+    if (details) {
+      const times = await page.evaluate(() => window.boardingTimes);
+      const sequence = ['press', 'click', 'engine', 'art', 'lighting', 'ready'].map((key) => times[key]);
+      assert.ok(
+        sequence.every((t, i) => Number.isFinite(t) && (!i || t >= sequence[i - 1])),
+        JSON.stringify(times),
+      );
+      Object.assign(details, times);
+    }
     return ms;
   } finally {
     await browser.close();
@@ -82,7 +124,11 @@ try {
       const first = (pass + Math.floor(sky / 2)) % 2 === 0;
       const pair = { pass, sky: conditions[sky].name, first: first ? 'main' : 'scenery' };
       const order = first ? [main, scenery] : [scenery, main];
-      for (const url of order) pair[url === main ? 'main' : 'scenery'] = await measure(url, book);
+      if (PHASES === '1') pair.phases = { main: {}, scenery: {} };
+      for (const url of order) {
+        const side = url === main ? 'main' : 'scenery';
+        pair[side] = await measure(url, book, pair.phases?.[side]);
+      }
       results.push(pair);
       console.log(DEVICE, pass, pair.sky, pair.first, pair.main, pair.scenery);
     }

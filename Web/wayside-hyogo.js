@@ -1,3 +1,4 @@
+import { lit } from './wayside-light.js';
 import { castle } from './wayside-plaza.js';
 import { palm } from './wayside-coast.js';
 import { crag } from './wayside-land.js';
@@ -28,7 +29,7 @@ export function suma(p, park = false) {
       if (index % 3 === 0) {
         f.drum(4, 1.31, 8.71, 0.12, 5.62, blue);
         f.beam(4, 1.31, 11.42, 4, 2.65, 11.83, 0.14, blue);
-        f.drum(4, 2.64, 11.75, 0.43, 0.15, white);
+        f.drum(4, 2.64, 11.75, 0.43, 0.15, lit(white, 1.47, 0xffce8f));
       } else {
         f.box(3, -0.95, 6.22, 3.21, 0.64, 0.19, 0x784531);
         f.box(3, -0.68, 6.56, 3.24, 0.17, 0.52, 0x91543a);
@@ -54,28 +55,31 @@ export function portTower(p, s, side) {
   const f = p.water(s, side * 42);
   f.box(0, 0, 2.66, 61, 47, 5.46, grey);
   f.box(0, 0, 5.44, 61.41, 47.35, 0.43, 0xb9aa94);
-  f.drum(0, 0, 8.12, 12.5, 5.76, white);
-  f.drum(0, 0, 9.44, 12.61, 1.81, glass);
-  f.drum(0, 0, 27, 2.25, 37, metal);
-  f.drum(0, 0, 5.98, 13.43, 0.49, red);
+  // Frame the observation deck below the E233 cab roof on the return.
+  const legs = lit(red, 0.8, 0xff3016);
+  const rings = lit(red, 1.21, 0xff3016);
+  f.drum(0, 0, 7.84, 10.34, 5.04, white);
+  f.drum(0, 0, 8.79, 10.45, 1.63, lit(glass, 0.24, 0xffc892));
+  f.drum(0, 0, 19.35, 1.88, 24.6, metal);
+  f.drum(0, 0, 5.98, 11.18, 0.49, rings);
   for (let i = 0; i < 26; i++) {
     const a = (circle * i) / 26;
     for (const sign of [-1, 1]) {
       const b = a + sign * 2.46;
       f.beam(
-        12.41 * Math.cos(a),
-        12.41 * Math.sin(a),
+        8.89 * Math.cos(a),
+        8.89 * Math.sin(a),
         6,
-        9.6 * Math.cos(b),
-        9.6 * Math.sin(b),
-        48,
-        0.48,
-        red,
+        6.83 * Math.cos(b),
+        6.83 * Math.sin(b),
+        34,
+        0.32,
+        legs,
       );
     }
-    for (const h of [6, 12, 19, 32, 41, 47, 52]) {
-      const t = (h - 6) / 42;
-      const radius = Math.hypot((1 - t) * 12.41 + 9.6 * t * Math.cos(2.46), 9.6 * t * Math.sin(2.46));
+    for (const h of [6, 10, 15, 23, 29, 33]) {
+      const t = (h - 6) / 28;
+      const radius = Math.hypot((1 - t) * 8.89 + 6.83 * t * Math.cos(2.46), 6.83 * t * Math.sin(2.46));
       const b = a + circle / 26;
       f.beam(
         radius * Math.cos(a),
@@ -84,18 +88,18 @@ export function portTower(p, s, side) {
         radius * Math.cos(b),
         radius * Math.sin(b),
         h,
-        0.43,
-        red,
+        0.36,
+        rings,
       );
     }
   }
   for (let i = 0; i < 5; i++) {
-    f.drum(0, 0, 42 + i * 2.1, 8.15 + i * 0.23, 2.11, glass);
-    f.drum(0, 0, 43 + i * 2.1, 8.68 + i * 0.23, 0.7, white);
+    f.drum(0, 0, 28.92 + i * 1.74, 5.87 + i * 0.19, 1.75, lit(glass, 0.7, 0xffce84));
+    f.drum(0, 0, 29.76 + i * 1.74, 6.3 + i * 0.19, 0.53, lit(white, 0.47, 0xb6d1fa));
   }
-  f.drum(0, 0, 52.23, 10, 0.85, red);
-  f.drum(0, 0, 53.65, 6.63, 2.36, white);
-  f.drum(0, 0, 55, 7.62, 0.41, red);
+  f.drum(0, 0, 37.26, 7.36, 0.94, rings);
+  f.drum(0, 0, 38.64, 5.44, 1.96, white);
+  f.drum(0, 0, 39.74, 6.23, 0.36, rings);
   for (let j = -2; j <= 2; j++) f.tree(j * 10, 17 * side, 5.51, 7, 1);
 }
 // The museum's white steel sail sweeps up from the waterfront plaza.
@@ -108,7 +112,7 @@ export function sails(p, s, side) {
     const x = i * 2.16,
       z = 30 - 16 * (i / 16) ** 2;
     for (const sign of [-1, 1]) {
-      f.beam(x, 0, z, x, sign * 22, 13.46, 0.31, white);
+      f.beam(x, 0, z, x, sign * 22, 13.46, 0.31, lit(white, 0.94, 0x8ee5d6));
       if (i < 16) {
         const z2 = 30 - 16 * ((i + 1) / 16) ** 2;
         for (let k = 0; k < 5; k++) {
@@ -121,7 +125,7 @@ export function sails(p, s, side) {
             sign * 22 * t,
             z2 * (1 - t) + 13.46 * t,
             0.29,
-            white,
+            lit(white, 0.82, 0x8ee5d6),
           );
         }
       }
@@ -133,14 +137,21 @@ export function akashi(p, s, side) {
   // The railway passes under the shore end at Maiko. A high concrete
   // approach clears both catenaries. The long suspended span points
   // away from the tracks across the strait to Awaji.
-  const f = p.centre(s).offset(0, 0, 0, 1.31);
+  const f = p.centre(s).offset(0, 0, 0, 1.47);
+  // Akashi's on-the-hour rainbow, continuous along the anchor cables.
+  const rainbow = [0xff052b, 0xff6105, 0xffc711, 0x13ef2a, 0x09d4ff, 0x2445ff, 0xb20cf5].map((hue) =>
+    lit(0x74879e, 1.51, hue),
+  );
   const water = p.water(s, side * 94).z - f.z;
   // About a tenth of the span and tower height. Keep the whole
   // catenary below the concrete approach at the shoreline.
   const deck = 12.24,
     span = 197,
-    apron = 83;
-  const height = (x) => deck + 2.81 + 16.67 * ((x - apron - span * 0.5) / (span * 0.5)) ** 2;
+    // The longer tickets straighten the approach beside Maiko Park.
+    // Bring the first tower one metre inshore per extra 160 m cell
+    // so the braces clear the cab pillar before the overhead crossing.
+    apron = 80 - Math.min(20, Math.max(0, (p.length - 2880) / 160));
+  const height = (x) => deck + 2.81 + 15.88 * ((x - apron - span * 0.5) / (span * 0.5)) ** 2;
   f.box(153, 0, deck, 502, 12.62, 3.66, grey);
   for (const x of [-79, -24, 44]) {
     f.box(x, 0, 0.36, 4.77, 10.87, 23.18, grey);
@@ -149,14 +160,24 @@ export function akashi(p, s, side) {
   for (const a of [apron, apron + span]) {
     f.drum(a, 0, water * 0.5, 14, 3 - water, grey);
     for (const d of [-1, 1]) {
-      f.box(a, 8.37 * d, 15.44, 3.54, 3.17, 35.64, 0x72849b);
-      f.box(a, d * 8.37, 32.23, 3.76, 3.54, 1.46, 0x8597af);
-      f.box(a - 1.81, 8.36 * d, 15.44, 0.16, 1.53, 35.31, metal);
-      f.drum(a, 8.37 * d, 33.64, 0.48, 1.06, red);
+      f.box(a, 8.37 * d, 15.07, 4.08, 3.42, 34.9, 0x72849b);
+      f.box(a, d * 8.37, 31.49, 4.28, 3.76, 1.46, 0x8597af);
+      f.box(a - 2.09, 8.36 * d, 15.07, 0.16, 1.53, 34.57, lit(metal, 0.32, 0xa4ccfa));
+      f.drum(a, 8.37 * d, 32.91, 0.48, 1.06, lit(red, 1.65, 0xff241d));
     }
-    for (const z of [6, 16, 23, 30]) {
-      f.box(a, 0, z, 3.38, 17, 1.22, 0x6e7f92);
-      if (z > 7 && z < 30) for (const d of [-1, 1]) f.beam(a, 7 * d, z, a, -7 * d, z + 7, 0.86, blue);
+    // Full X braces seen from Maiko, including one below the road.
+    // Put the diagonal chords on separate faces where they cross.
+    f.box(a, 0, 30.81, 3.78, 17, 1.18, 0x6e7f92);
+    for (const [lo, hi] of [
+      [1, 10.7],
+      [14, 19.6],
+      [19.6, 25.2],
+      [25.2, 30.8],
+    ]) {
+      for (const d of [-1, 1]) {
+        const at = a + d * 0.62;
+        f.beam(at, -7 * d, lo, at, 7 * d, hi, 1.08, 0x8597af);
+      }
     }
   }
   for (const d of [-1, 1]) {
@@ -169,7 +190,16 @@ export function akashi(p, s, side) {
       const x = apron + (j * span) / 34,
         next = apron + ((j + 1) * span) / 34;
       f.beam(x, y, height(x), next, y, height(next), 1.13, blue);
+      const mid = (x + next) / 2;
+      f.box(mid, y, height(mid) + 0.59, 1.26, 1.33, 1.16, rainbow[Math.floor(j / 5)]);
       f.beam(x, y, height(x), x, y, deck + 1, 0.49, blue);
+    }
+    for (let j = 0; j < 16; j++) {
+      const t = (j + 0.5) / 16;
+      const z = deck + 2.59 + t * (height(apron) - deck - 2);
+      const light = rainbow[Math.floor(((15 - j) * rainbow.length) / 16)];
+      f.box(-12 + (apron + 12) * t, y, z, 1.24, 1.25, 1.16, light);
+      f.box(405 + (apron + span - 405) * t, y, z, 1.24, 1.25, 1.16, light);
     }
     for (let j = 0; j < 99; j++) {
       const x = -96 + 5 * j;

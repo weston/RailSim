@@ -1,30 +1,31 @@
 export const inland = {
   42: { // Yosan. Tadotsu junction, Minoura coast, paper works, Ehime mikan.
     focus:.56, bearing:169,
-    bends:[[12,-7,4],[25,12,-9],[39,4,6],[48,-13,1],[56,-3,14],[67,8,-4],[78,-8,5],[88,6,-5]],
+    bends:[[12,-7,4],[25,4,-9],[39,-10,6],[48,3,1],[56,9,14],[67,8,-4],[78,-8,5],[88,6,-5]],
     places:[[0,'town'],[8,'tadotsu'],[17,'fields'],[24,'iyoSea'],[39,'paper'],[54,'tunnel'],[61,'citrus'],[69,'river'],[78,'katsuyama'],[92,'town']],
-    sights:[[13,'switchback',-1],[29,'pineRock',-1],[35,'inlandShip',-1],[47,'mill',-1],[66,'mikanHut',-1],[87,'matsuKeep',-1]],
+    sights:[[13,'turntable',-1],[29,'pineRock',-1],[35,'inlandShip',-1],[47,'mill',-1],[66,'mikanHut',-1],[87,'matsuKeep',-1]],
     // The locomotive emerges from the tunnel and passes the mill as the line straightens.
     meet:[48,'EF210'],
   },
   43: { // Dosan. Climb from Tadotsu to the constricted Yoshino and over the divide.
     focus:.53, single:true, unwired:[18,100],
-    bends:[[14,-4,6],[22,-15,19],[33,6,8],[44,14,-12],[55,-7,9],[63,-12,21],[72,5,24],[83,11,-21],[90,-2,-11]],
+    bends:[[14,-4,6],[22,-12,19],[33,4,8],[44,-16,-12],[56,12,9],[64,14,21],[72,-3,24],[83,-12,-21],[90,-2,-11]],
     places:[[0,'town'],[9,'tadotsu'],[18,'forest'],[26,'tunnel'],[35,'oboke'],[54,'yoshino'],[62,'leftGorge'],[69,'tunnel'],[79,'terraces'],[90,'town']],
-    sights:[[13,'switchback',-1],[23,'rockNet',1],[39,'rapids',-1],[44,'gorgeBoat',-1],[50,'vineWalk',-1],[58,'carpStreamers',1],[65,'granite',1],[85,'paddyHut',-1]],
+    sights:[[13,'turntable',-1],[23,'rockNet',1],[39,'rapids',-1],[44,'gorgeBoat',-1],[50,'vineWalk',-1],[58,'carpStreamers',1],[65,'granite',1],[85,'paddyHut',-1]],
   },
   44: { // Hakubi. The Yakumo crosses and recrosses the Takahashi before Daisen.
     focus:.989, bearing:3, peak:'daisen',
-    bends:[[14,7,-4],[28,-10,7],[39,13,12],[47,9,4],[58,-15,22],[68,4,18],[78,-3,6],[89,6,-12]],
+    bends:[[14,7,-4],[24,-12,7],[36,4,11],[48,19,-7],[58,-5,22],[68,-2,18],[78,-6,6],[89,6,-12]],
     places:[[0,'town'],[9,'canal'],[18,'hakubi'],[26,'limestone'],[44,'hakubi'],[51,'quarry'],[60,'tunnel'],[67,'fields'],[74,'hinogawa'],[82,'town']],
-    sights:[[12,'barge',-1],[29,'gorgeBoat',-1],[36,'cave',-1],[55,'conveyor',1],[70,'windbreak',1],[78,'fujiSpan',1]],
+    sights:[[12,'barge',-1],[30.5,'gorgeBoat',-1],[36,'cave',-1],[55,'conveyor',1],[70,'windbreak',1],[78,'fujiSpan',1]],
     meet:[79,'285'],
   },
   45: { // Sanin. Daisen to the right, then windmills and dunes on the Japan Sea.
     focus:.001, bearing:1, peak:'daisen', single:true, unwired:[8,100],
-    bends:[[17,-6,9],[29,-4,-4],[42,9,-6],[53,3,12],[63,-4,7],[71,-9,4],[83,8,4],[91,3,-6]],
-    places:[[0,'town'],[8,'fields'],[19,'river'],[26,'sanin'],[37,'hokuei'],[50,'pears'],[58,'cut'],[62,'dunes'],[74,'river'],[82,'town']],
-    sights:[[16,'polyhouse',1],[23,'fishingSkiff',1],[32,'seaRocks',1],[44,'windTurbines',-1],[56,'pearStand',-1],[71,'strand',-1],[67,'sandLift',-1]],
+    crossing:[40,'hokuei','bus',1],
+    bends:[[17,-6,9],[29,-4,-4],[42,9,-6],[53,3,12],[63,7,7],[70,12,4],[80,3,4],[88,-9,-6]],
+    places:[[0,'town'],[8,'fields'],[19,'river'],[26,'sanin'],[37,'hokuei'],[50,'pears'],[60,'chiyo'],[67,'dunes'],[90,'town']],
+    sights:[[16,'polyhouse',1],[23,'fishingSkiff',1],[32,'seaRocks',1],[44,'windTurbines',-1],[56,'pearStand',-1],[81,'strand',1],[75,'sandLift',1]],
   },
   46: { // Super Hakuto. Shared Yodo and Suma views, then north through Chizu.
     focus:.81, bearing:83, unwired:[36,100],
@@ -34,9 +35,9 @@ export const inland = {
   },
   47: { // Tokaido. Sagami Bay and Fuji, the racing parallel main at Hamana, Nagoya.
     focus:.18, bearing:189,
-    bends:[[11,-3,7],[19,4,13],[30,-6,-10],[40,-1,1],[49,4,0],[62,4,0],[72,-5,6],[83,6,-6],[91,1,2]],
+    bends:[[11,-3,7],[19,4,13],[30,-6,-10],[40,6,1],[49,0,0],[64,0,0],[72,-5,6],[83,6,-6],[91,1,2]],
     places:[[0,'city'],[8,'lakeside'],[15,'tunnel'],[24,'fujiMills'],[33,'river'],[39,'hamamatsu'],[48,'benten'],[64,'fields'],[71,'nagoya'],[79,'meieki'],[93,'city']],
-    sights:[[12,'regatta',1],[29,'fujiStacks',1],[36,'fujiSpan',-1],[44,'hoist',-1],[55,'bentenjima',1],[58,'rafts',-1],[74,'flyover'],[89,'centralTowers',-1]],
+    sights:[[12,'regatta',1],[29,'fujiStacks',1],[36,'fujiSpan',-1],[44,'hoist',-1],[55,'distantGate',1],[56,'localService',1],[58,'rafts',-1],[74,'flyover'],[89,'centralTowers',-1]],
     meet:[60,'700'],
   },
 };

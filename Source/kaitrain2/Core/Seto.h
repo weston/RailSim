@@ -24,7 +24,7 @@ inline double gate(const Spec& s,int car){
     return car==0 || car==6?-s.door():-entryCenter(s,Car::Coach,0,car);
 }
 std::vector<Room> plan(int car);
-void sleeper(Model&,const Spec&,int car,Seating*,Doors*);
+void sleeper(Model&,const Spec&,int car,Seating*,Doors*,bool exteriorOnly);
 void furniture(Model&,const Spec&,int car,const std::vector<Room>& rooms,Seating*);
 void roof(Model&,const Spec&,int car);
 void collector(Model&,const Spec&,int car);

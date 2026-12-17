@@ -19,6 +19,7 @@ inline double pivot(const Spec& s,int car,int pair){
     return !car && !pair?-s.bogieInset():s.truckInset(car,true)-s.length(car);
 }
 Model chassis(Stand);
-Frame suspension(const Spec&,int car,int pair,double distance,Frame parent,const Corridor*,bool reverse=false);
+Frame suspension(const Spec&,int car,int pair,double distance,Frame parent,const Corridor*,
+                  bool reverse=false,bool otherTrack=false);
 Frame bearing(Frame truck,double pivot,Frame wheel);
 }

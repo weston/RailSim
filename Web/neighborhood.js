@@ -54,6 +54,9 @@ class Block {
   indices = [];
   lights = [];
   buildings = 0;
+  constructor(fittedSigns) {
+    this.fittedSigns = fittedSigns;
+  }
   frame(frames, s, y, side) {
     const f = s / 8,
       i = Math.min(19, Math.floor(f)),
@@ -161,6 +164,41 @@ class Block {
     for (const [a, b] of path)
       this.vertex(a, b, top, 0, 0, 1, color, a / 2, b / 2, kind === styles.lamp ? kind : 0, seed, 0.87);
     for (let i = 1; i + 1 < num; i++) this.indices.push(offset, offset + i, offset + i + 1);
+  }
+  // On short rides the artwork is the face of the sign. A metal panel
+  // just 6 mm behind it would flicker from the far end of the station.
+  sign(x, y, z, w, d, h, shop, offset) {
+    const projecting = w < d,
+      l = x - w / 2,
+      r = x + w / 2,
+      front = y - d / 2,
+      back = y + d / 2,
+      top = z + h;
+    const label = (a, b, c, e, normal) => this.quad(a, b, c, e, normal, 0xffffff, styles.sign, shop);
+    const panel = (a) => label([l, a, z], [r, a, z], [r, a, top], [l, a, top], [0, -1, 0]);
+    const blade = (p, a, b, high, side) =>
+      label([p, a, high], [p, a, z], [p, b, z], [p, b, high], [side, 0, 0]);
+
+    // Keep the original box and inset decals on the full survey.
+    if (!this.fittedSigns) {
+      this.shell(x, y, z, w, d, h, iron);
+      if (!projecting) return panel(front - offset);
+      for (const s of [-1, 1]) blade(x + s * (w / 2 + offset), back - 0.02, front + 0.02, top - 0.02, s);
+      return;
+    }
+    this.quad([l, front, top], [r, front, top], [r, back, top], [l, back, top], [0, 0, 1], iron);
+    this.quad([r, back, z], [l, back, z], [l, back, top], [r, back, top], [0, 1, 0], iron);
+    if (projecting) {
+      // Lettering runs down the blade. Wind the opposite faces in
+      // opposite directions so both can be read from a passing train.
+      blade(l, back, front, top, -1);
+      blade(r, front, back, top, 1);
+      this.quad([l, front, z], [r, front, z], [r, front, top], [l, front, top], [0, -1, 0], iron);
+    } else {
+      panel(front);
+      this.quad([l, back, z], [l, front, z], [l, front, top], [l, back, top], [-1, 0, 0], iron);
+      this.quad([r, front, z], [r, back, z], [r, back, top], [r, front, top], [1, 0, 0], iron);
+    }
   }
   bar(a, b, width, color, kind = 0) {
     const forward = unit([b[0] - a[0], b[1] - a[1], b[2] - a[2]]);
@@ -325,34 +363,11 @@ function frontage(b, rng, w, d, levels, detail, retail) {
     if (retail) {
       const cover = Math.min(13, w - 0.36);
       b.shell(0, front - 0.61, 3.41, w + 0.05, 1.4, 0.27, awning);
-      b.shell(0, front - 0.41, 2.76, cover, 0.83, 1.11, iron);
-      b.quad(
-        [-cover * 0.5, front - 0.84, 2.76],
-        [cover * 0.5, front - 0.84, 2.76],
-        [cover * 0.5, front - 0.84, 3.87],
-        [-cover * 0.5, front - 0.84, 3.87],
-        [0, -1, 0],
-        0xffffff,
-        styles.sign,
-        shop,
-      );
+      b.sign(0, front - 0.41, 2.76, cover, 0.83, 1.11, shop, 0.015);
       if (rng() > 0.52) {
         const x = w / 2 - 0.45,
           z = first + levels * step * 0.26;
-        b.shell(x, front - 0.78, z - 2, 0.32, 1.46, 5.1, iron);
-        for (const s of [-1, 1]) {
-          const a = x + s * 0.166;
-          b.quad(
-            [a, front - 0.07, z + 3.08],
-            [a, front - 0.07, z - 2],
-            [a, front - 1.49, z - 2],
-            [a, front - 1.49, z + 3.08],
-            [s, 0, 0],
-            0xffffff,
-            styles.sign,
-            shop,
-          );
-        }
+        b.sign(x, front - 0.78, z - 2, 0.32, 1.46, 5.1, shop, 0.006);
       }
     }
     for (const side of [-1, 1]) {
@@ -377,17 +392,7 @@ function frontage(b, rng, w, d, levels, detail, retail) {
         height = width * 0.3;
       const y = front + 1.4;
       for (const side of [-1, 1]) b.shell(side * width * 0.37, y, h, 0.28, 0.19, 1.28, iron);
-      b.shell(0, y, h + 0.84, width, 0.38, height, iron);
-      b.quad(
-        [-width / 2, y - 0.21, h + 0.84],
-        [width / 2, y - 0.21, h + 0.84],
-        [width / 2, y - 0.21, h + 0.84 + height],
-        [-width / 2, y - 0.21, h + 0.84 + height],
-        [0, -1, 0],
-        0xffffff,
-        styles.sign,
-        shop,
-      );
+      b.sign(0, y, h + 0.84, width, 0.38, height, shop, 0.02);
     }
   }
   rooftop(b, rng, w, d, h + 0.42, false, detail && levels >= 3);
@@ -403,7 +408,7 @@ export function neighborhood(frames, run, id, light = false) {
   const district = districtAt(run, id);
   const density = district === 'town' ? 1 : reverse ? run.end : run.start;
   const industrial = run.industry?.[+reverse] || 0;
-  const b = new Block();
+  const b = new Block(!!run.scenery);
   const origin = reverse ? end - id * 160 : 0;
   const blocks = reverse ? [Math.floor(origin / 160) - 1, Math.floor(origin / 160)] : [id];
   const industrialBlock = reverse ? Math.floor(end / 160) - id : id;

@@ -19,7 +19,7 @@ struct End {
     void plate(Surface mat,double left,double right,double bottom,double top)const{
         skin(mat,at(0,left,bottom),at(0,right,bottom),at(0,right,top),at(0,left,top));
     }
-    void stamping(Surface metal,bool open)const{
+    void stamping(Surface metal,bool open,double sideDepth)const{
         // Seal the space above the headliner and below the floor. A
         // rectangular end wall alone leaks sky through the two shoulders.
         for(bool top:{false,true}){
@@ -31,8 +31,10 @@ struct End {
                 a=b;
             }
         }
+        // Boxed side panels already close the outside strip at each end.
+        const double edge=1.65-sideDepth;
         for(int k:{-1,1}){
-            plate(metal,k<0?-1.65:.463,k<0?-.463:1.65,1.271,3.289);
+            plate(metal,k<0?-edge:.463,k<0?-.463:edge,1.271,3.289);
             m.box(Linen,at(-.05,k*1.037,2.29),{.086,1.142,2.35});
             m.box(Silver,at(-.044,k*.453,2.25),{.104,.046,2.162});
         }
@@ -129,7 +131,7 @@ struct End {
     }
 };
 }
-void gangwayEnd(Model& m,const Spec& s,double height,bool split,Car role,Surface metal){
+void gangwayEnd(Model& m,const Spec& s,double height,bool split,Car role,Surface metal,double sideDepth){
     const bool open=!s.locomotive() && !s.splitLevel();
     const auto id=s.bodySeries();
     bool hood=id==Series::N700S || id==Series::E5 || id==Series::E6 || id==Series::E7 ||
@@ -137,7 +139,7 @@ void gangwayEnd(Model& m,const Spec& s,double height,bool split,Car role,Surface
     for(bool front:{false,true}){
         if(front && role!=Car::Coach)continue;
         End end{m,s,height,split,front,front || role==Car::Tail,s.length(role==Car::Coach?1:0)};
-        end.stamping(metal,open);
+        end.stamping(metal,open,sideDepth);
         if(hood)end.fullHood();
         else end.folds();
         if(!end.receiver)end.services(open);

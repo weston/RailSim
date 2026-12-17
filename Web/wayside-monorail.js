@@ -1,3 +1,4 @@
+import { lit } from './wayside-light.js';
 // Chiba Urban Monorail. An open Warren truss carries the paired
 // suspended beams across the Sōbu tracks. All dimensions in metres.
 const enamel = 0xe2edf1,
@@ -10,14 +11,14 @@ const steel = 0x74818c,
 
 function concourse(f) {
   f.box(0, 0, 4.27, 41, 18.2, 1.16, steel);
-  f.box(0, 0, 6.38, 39.1, 16.74, 3.21, glass);
+  f.box(0, 0, 6.38, 39.1, 16.74, 3.21, lit(glass, 0.27, 0xffc589));
   f.box(0, 0, 8.67, 41, 18.8, 1.41, enamel);
   f.box(0, 0, 17.63, 43, 19.8, 1.21, enamel);
   f.box(0, 0, 18.54, 32, 9.74, 1.46, zinc);
   for (const side of [-1, 1]) {
     f.box(0, side * 6.66, 9.76, 40, 5.02, 0.86, zinc);
     f.box(0, side * 4.66, 10.21, 40, 0.39, 0.07, amber);
-    f.box(0, side * 8.72, 13.37, 41, 0.33, 7.5, glass);
+    f.box(0, side * 8.72, 13.37, 41, 0.33, 7.5, lit(glass, 0.47, 0x9bc9ef));
     for (const h of [10.43, 15.68]) f.box(0, side * 8.97, h, 41.26, 0.38, 2.46, enamel);
     f.box(0, side * 9.21, 11.36, 41.26, 0.18, 0.49, band);
     for (let j = -6; j <= 6; j++) {
@@ -54,6 +55,53 @@ function crossing(f) {
     for (let j = -8; j < 9; j++) f.box(j * 4.72, y, 14.28, 0.12, 0.12, 1.55, enamel);
     f.box(0, y, 15.06, 76, 0.1, 0.11, enamel);
   }
+}
+
+// Give each opening its own space in the wall. A second skin over
+// the body can win or lose a depth test as the railway origin changes,
+// most visibly looking back at the windows from the end of the yard.
+function cabin(car, i, direction) {
+  const body = direction > 0 ? 0x1d86ea : 0xe7eef1;
+  const doors = direction > 0 ? 0x64c7eb : 0x9aafb5;
+  const belt = direction > 0 ? 0xd1f2ff : 0x0076cb;
+  const blue = 0x1a60ad;
+  const pane = lit(0x163657, 0.62, 0xffcf86);
+  const half = 7.385;
+  car.box(0, 0, 10.23, 14.6, 2.78, 0.37, 0x193c78);
+  car.box(0, 0, 13.19, 2 * half, 2.97, 0.28, body);
+  car.box(0, 0, 13.51, 2 * half, 3, 0.36, lit(0x49c2fc, 1.21));
+  // A centre bay and two end bays flank the sliding doors.
+  function bay(x, width) {
+    car.box(x, 0, 10.615, width, 2.97, 0.51, body);
+    car.box(x, 0, 11.04, width, 3, 0.34, belt);
+    const glassWidth = width / 2 - 0.09;
+    car.box(x, 0, 12.13, 0.18, 3, 1.84, blue);
+    for (const sign of [-1, 1])
+      car.box(x + (sign * (glassWidth + 0.18)) / 2, 0, 12.13, glassWidth, 2.95, 1.84, pane);
+  }
+  bay(0, 4.74);
+  for (const sign of [-1, 1]) {
+    bay((sign * (half + 3.93)) / 2, half - 3.93);
+    const x = sign * 3.15;
+    car.box(x, 0, 10.87, 1.56, 3.03, 1.02, doors);
+    car.box(x, 0, 12.965, 1.56, 3.03, 0.17, doors);
+    car.box(x, 0, 12.13, 1.2, 3, 1.5, lit(glass, 0.45, 0xffd28f));
+    for (const dx of [-0.69, 0.69]) car.box(x + dx, 0, 12.13, 0.18, 3.03, 1.5, doors);
+    car.box(sign * 4.93, 0, 14.15, 1.44, 0.64, 1.43, dark);
+  }
+  car.box(i * 7.52, 0, 12.28, 0.27, 2.85, 2.18, 0x132642);
+  car.box(i * 7.57, 0, 10.89, 0.37, 2.89, 0.6, 0x449fea);
+  car.box(i * 7.69, 0, 12.92, 0.12, 0.8, 0.31, lit(0xfed489, 1.92));
+  for (const side of [-1, 1])
+    car.box(
+      i * 7.79,
+      0.87 * side,
+      11.08,
+      0.14,
+      0.57,
+      0.32,
+      i === direction ? lit(0xffedb8, 2.43) : lit(0xbe2419, 2.14),
+    );
 }
 
 export function hanging(p, s) {
@@ -95,30 +143,11 @@ export function hanging(p, s) {
   // A pair of two-car services pass above the railway on their way to
   // opposite platforms. The second follows through the view behind the cab.
   for (const direction of [-1, 1]) {
-    const event = p.travel(s) - direction * 164;
-    const body = direction > 0 ? 0x1d86ea : 0xe7eef1;
-    const doors = direction > 0 ? 0x64c7eb : 0x9aafb5;
+    const event = p.travel(s) - direction * 205;
     p.moving(
       f.offset(0, -direction * 2.4, 0),
       (g) => {
-        for (const i of [-1, 1]) {
-          const car = g.offset(i * 7.5, 0, 0);
-          car.box(0, 0, 11.92, 14.77, 2.93, 3.55, body);
-          car.box(i * 7.38, 0, 12.05, 0.55, 2.85, 2.64, 0x132642);
-          car.box(i * 7.49, 0, 10.89, 0.54, 2.89, 0.61, 0x449fea);
-          car.box(i * 7.69, 0, 12.92, 0.12, 0.8, 0.31, 0xfed489);
-          car.box(0, 0, 10.23, 14.6, 2.78, 0.37, 0x193c78);
-          car.box(0, 0, 12.08, 14.96, 2.967, 1.94, 0x163657);
-          car.box(0, 0, 11.04, 14.91, 3, 0.34, direction > 0 ? 0xd1f2ff : 0x0076cb);
-          car.box(0, 0, 13.49, 14.82, 3, 0.32, 0x49c2fc);
-          for (let k = -3; k <= 3; k++) car.box(k * 2.03, 0, 12.11, 0.15, 3, 1.97, 0x1a60ad);
-          for (const side of [-1, 1]) {
-            car.box(side * 4.93, 0, 14.15, 1.44, 0.64, 1.43, dark);
-            car.box(side * 3.15, 0, 11.86, 1.56, 3.03, 3.05, doors);
-            car.box(side * 3.15, 0, 12.13, 1.21, 3.05, 1.49, glass);
-            car.box(i * 7.75, 0.87 * side, 11.08, 0.14, 0.57, 0.32, 0xffedb8);
-          }
-        }
+        for (const i of [-1, 1]) cabin(g.offset(i * 7.5, 0, 0), i, direction);
       },
       (node, time, a, position = event) => {
         const x = direction * 82 * Math.tanh((position - event) / 342);

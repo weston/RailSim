@@ -1,3 +1,4 @@
+import { nearCedars } from './wayside-sugi.js';
 import { house } from './wayside-town.js';
 import { circle } from './wayside-kit.js';
 const leaf = 0x4e7838,
@@ -26,23 +27,27 @@ export function produce(p, kind) {
   const flower = kind === 'tulips';
   for (const side of [-1, 1]) {
     for (let j = 0; j < 10; j++) {
-      const f = p.at(j * 16 + 8, side * 30, -0.94);
+      if (p.byRoad(j * 16 + 8, 8)) continue;
+      // In front of the park the flower beds end at the footpath.
+      const park = flower && side > 0 && p.near('tulipTower', j * 16 + 8, 34);
+      const width = park ? 5 : 37;
+      const f = p.at(j * 16 + 8, side * (11.5 + width / 2), -0.94);
       const tone = flower
         ? [0xef3f4e, 0xfebe1c, 0xf8e5cd, 0xd13d77, 0xf0811f][(j + side + 7) % 5]
         : j % 2
           ? leaf
           : grass;
-      f.box(0, 0, 0.01, 15.41, 37, 0.11, 0x86613f);
+      f.box(0, 0, 0.01, 15.41, width, 0.11, 0x86613f);
       for (let k = 0; k < 9; k++) {
         const x = (k - 4) * 1.59;
-        f.box(x, 0, 0.28, 1.19, 37.1, 0.46, leaf);
+        f.box(x, 0, 0.28, 1.19, width + 0.1, 0.46, leaf);
         if (flower) {
-          f.box(x, 0, 0.67, 1.13, 36.1, 0.28, tone);
+          f.box(x, 0, 0.67, 1.13, width - 0.9, 0.28, tone);
           const r = p.fork();
           if (!p.compact || k % 2 === 0)
             for (let q = 0; q < 5; q++) {
               const a = x + 0.81 * (r() - 0.5),
-                b = side * (-18.5 + 1.31 * r());
+                b = side * (-width / 2 + 1.31 * r());
               f.drum(a, b, 0.41, 0.038, 0.85, leaf);
               f.oval(a, b, 0.86, 0.18, 0.19, 0.22, tone);
             }
@@ -66,9 +71,12 @@ export function orchard(p, kind) {
   const apple = kind === 'apples';
   for (const side of [-1, 1]) {
     for (let i = 0; i < 20; i++) {
-      const f = p.at(4 + i * 8, side * 14, -1),
+      const s = 4 + i * 8;
+      if (apple && (side < 0 ? p.near('appleBarn', s, 36) : p.near('sannai', s, 32))) continue;
+      const f = p.at(s, side * 14, -1),
         r = p.fork();
       for (let row = 0; row < (p.compact ? 2 : 4); row++) {
+        if (apple && side > 0 && !row && p.near('appleBarn', s - 12, 16)) continue;
         const y = row * 8.4 * side;
         const h = 2.83 + r() * 0.75;
         f.drum(0, y, 1.46, 0.21, 3, timber);
@@ -111,16 +119,6 @@ export function barn(f, color = red) {
   }
   f.box(0, 0, 11.7, 5.5, 2, 1.79, cream);
 }
-export function silos(p, s, side) {
-  const f = p.at(s, side * 39, -1, 0.22);
-  barn(f);
-  for (const x of [-19, -27]) {
-    f.drum(x, 0, 8.49, 3.53, 17, 0xc1bcb1);
-    for (let i = 0; i < 7; i++) f.drum(x, 0, 0.7 + 2.44 * i, 3.65, 0.24, 0x7d8486);
-    f.oval(x, 0, 17, 3.58, 3.58, 3.85, red);
-    f.drum(x + 3, 2, 10, 0.17, 20, 0xf0e8dc);
-  }
-}
 export function hay(p, s, side) {
   for (let i = 0; i < 15; i++) {
     const f = p.at(s + p.random() * 52 - 26, side * (12 + 20 * p.random()), -0.94, p.random() * 2);
@@ -128,31 +126,10 @@ export function hay(p, s, side) {
     for (const d of [-1, 1]) f.oval(0, d * 0.51, 1.14, 1.27, 0.05, 1.18, timber);
   }
 }
-export function pasture(p) {
-  const r = p.random;
-  for (const side of [-1, 1]) {
-    grove(p, side, 104, true);
-    for (let j = 0; j < 20; j++) {
-      const f = p.at(j * 8 + 4, side * 9, -0.91);
-      f.box(-4, 0, 0.76, 0.18, 0.19, 1.54, 0xb1a48c);
-      for (const z of [0.56, 1.29]) f.box(0, 0, z, 8.33, 0.12, 0.13, snow);
-    }
-    for (let j = 0; j < 13; j++) {
-      const f = p.at(5 + r() * 150, side * (12 + r() * 10), -1, r() * circle);
-      f.oval(0, 0, 1.27, 1.38, 0.51, 0.69, snow);
-      f.oval(-0.67, 0, 1.41, 0.53, 0.58, 0.62, 0x1f252a);
-      f.oval(0.21, 0.016, 1.41, 0.33, 0.57, 0.52, 0x272f36);
-      f.oval(1.41, 0, 1.01, 0.52, 0.33, 0.43, 0x232930);
-      f.oval(1.76, 0, 0.78, 0.21, 0.32, 0.17, 0xbf857f);
-      for (const x of [-0.87, 0.91])
-        for (const y of [-0.31, 0.31]) f.box(x, y, 0.56, 0.18, 0.2, 1.16, 0x474244);
-    }
-  }
-}
-
 export function cedars(p) {
-  grove(p, 1, 13, true);
-  grove(p, -1, 39, true);
+  grove(p, 1, 40);
+  grove(p, -1, 39);
+  nearCedars(p);
 }
 export function timberStacks(p, s, side) {
   const f = p.at(s, side * 16, -0.73);
@@ -169,7 +146,10 @@ export function autumn(p, side) {
   for (let k = 0; k < 30; k++) {
     // On the gorge bank the ground drops fourteen metres. Root the
     // second row below the first instead of carrying both over the slope.
-    const f = p.at(2.6 + k * 5.32, side * (8.43 + p.random() * 1.22), -1.72);
+    const s = 2.6 + k * 5.32;
+    const offset =
+      !p.loop || side < 0 ? 0 : 7 * Math.min(1, Math.max(0, (309 - Math.abs(p.start + s - p.loop)) / 48));
+    const f = p.at(s, side * (8.43 + offset + p.random() * 1.22), -1.72);
     const h = 7 + p.random() * 6;
     f.tree(0, 0, 0, h, k % 3 === 0 ? 1 : 2, k % 5 === 1 ? 4 : 2);
     f.tree(2, side * 1.29, side < 0 ? -1.5 : 0.21, h * 0.83, 1, 2);
@@ -183,7 +163,11 @@ export function blossoms(p, side) {
     // cherry trunks on the paving and repeat the row on the far bank.
     const s = 3.7 + j * 7.21;
     const y = side > 0 ? 8.58 + p.random() * 0.63 : 11.29 + p.random() * 1.37;
-    const f = p.at(s, side * y, -1);
+    // Peel the tree line back behind the festival lane. The opening
+    // follows both bends so the stalls show up from either approach.
+    const terrace =
+      side < 0 ? Math.max(0, Math.min(1, (119 - Math.abs(p.start + s - p.sight('festival'))) / 73)) : 0;
+    const f = p.at(s, side * (y + 24 * terrace), -1);
     const h = 5.44 + p.random() * 2.2;
     if (side > 0) {
       const bank = p.at(s, 51, -1.3);

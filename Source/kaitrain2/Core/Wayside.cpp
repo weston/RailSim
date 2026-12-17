@@ -134,6 +134,11 @@ V edge(const Corridor& line,int segment,int side,double s,const Frame& f,double 
         z-=easing((d-5.4)/2.1)*9.;
     }else if(kind==Land::Grass){
         z+=easing((d-62.)/107.)*(2.+wave*1.1);
+        // The street west of Kuze is below the railway. A short flight of
+        // steps leaves the level crossing, with tea on either side.
+        if(cell.footpath&&bank<0)
+            z-=3.33*easing((d-5.4)/6.6)*easing((49.-d)/16.)*
+                easing((26.-std::abs(u-cell.crossing))/14.);
     }
     // At the mouth of a cutting taper into the next plot. At a pier
     // or quay a retaining wall, not a ramp of water, closes the edge.
@@ -264,21 +269,35 @@ void bank(Model& m,const Corridor& line,int segment,int side,double s,const Fram
         prev=u;
         next=v;
     }
+    // The platform edge takes the place of the parapet or fence.
+    if(line.through&&side==(line.returning?-1:1)&&line.through->contains(line.chainage(s+4.))){
+        buildThroughStationBay(m,line,s);
+        return;
+    }
     if(kind==Land::Elevated||survey.contact==Contact::Express){
-        parapet(m,a,b,side,offset,kind==Land::Elevated||kind==Land::Yard);
+        parapet(m,line,side,s,kind==Land::Elevated||kind==Land::Yard);
         return;
     }
     if(survey.contact==Contact::Open&&verge)return;
-    const double y=base+side*5.78;
-    for(double z:{-.49,.12,.48})m.beam(Iron,a.point({0,y,z}),b.point({0,y,z}),.048,.044);
-    m.beam(Zinc,a.point({0,y,-1.2}),a.point({0,y,.59}),.098,.093);
+    // The uphill fence follows the outside of the loop in both directions.
+    const bool loop=line.loop&&side==(line.returning?-1:1);
+    const double y=base+side*5.78+(loop?line.trackSpacing(s):0.);
+    const double v=loop?side*5.78+line.trackSpacing(s+8.):y;
+    // End the field fence at the road. The gap has a post on each side.
+    const double gap=survey.footpath?2.86:4.62;
+    const bool start=survey.crossing&&x==survey.crossing;
+    const bool end=survey.crossing&&x+8==survey.crossing;
+    const auto l=start?line.roadside(s+gap):a,r=end?line.roadside(s+8-gap):b;
+    for(double z:{-.49,.12,.48})m.beam(Iron,l.point({0,y,z}),r.point({0,v,z}),.048,.044);
+    m.beam(Zinc,l.point({0,y,-1.2}),l.point({0,y,.59}),.098,.093);
+    if(end)m.beam(Zinc,r.point({0,v,-1.2}),r.point({0,v,.59}),.098,.093);
 }
 }
 
 void buildWayside(Model& m,const Corridor& line,int segment){
     for(int j=0;j<20;j++){
         const double s=segment*160.+j*8.;
-        auto a=track(s,&line),b=track(s+8.,&line);
+        auto a=line.roadside(s),b=line.roadside(s+8.);
         for(int side:{-1,1})bank(m,line,segment,side,s,a,b);
     }
 }
@@ -299,33 +318,41 @@ void buildOpenBridge(Model& m,const Corridor& line,int segment){
     const double start=160.*segment;
     for(int i=0;i<20;++i){
         const double s=start+8.*i;
-        const auto a=track(s,&line),b=track(s+8.,&line);
+        const auto a=line.roadside(s),b=line.roadside(s+8.);
         auto deck=[&](Surface mat,double y,double z,double w,double h){
             m.beam(mat,a.point({0,centre+y,z}),b.point({0,centre+y,z}),w,h);
         };
-        deck(sea?BeamShadow:Concrete,0,-1.29,width*2,.81);
+        deck(sea?BeamShadow:Concrete,0,bridgeDeckTop-.405,width*2,.81);
         // A narrow service passage between the lines, with a covered
         // cable trough on either side. The dark joints break up the
         // uninterrupted concrete strip in the view from a low cab.
-        if(line.tracks==2){
+        if(line.tracks==2&&line.openSpacing<12.){
+            // Both walkways follow the outside of the paired lines.
+            for(int side:{-1,1}){
+                deck(sea?Catwalk:Concrete,6.56*side,-.759,2.41,.31);
+                m.beam(Iron,a.point({0,centre+5.38*side,-.59}),a.point({0,centre+7.74*side,-.59}),.084,.056);
+            }
+        }else if(line.tracks==2){
             deck(sea?Catwalk:Zinc,0,-.759,2.56,.31);
             m.beam(Iron,a.point({0,4.72,-.59}),a.point({0,7.28,-.59}),.084,.056);
         }
         for(int side:{-1,1}){
-            const double y=side*(width-.31);
-            deck(sea?Enamel:Iron,y,-1.96,.35,2.43);
+            const double y=side*(width-.31),web=.35;
+            deck(sea?Enamel:Iron,y,-1.96,web,2.43);
             deck(sea?Enamel:Zinc,y,-2.98,.76,.29);
-            const double trough=side*(line.tracks==2?1.42:3.86);
+            const double trough=side*(line.tracks==1?3.86:line.openSpacing<12.?8.:1.42);
             deck(Iron,trough,-.69,.32,.49);
             deck(Alloy,trough,-.435,.39,.066);
             if(sea){
-                // Join the existing rigging and handrails of the long
-                // Bisan crossing to the lower railway deck.
-                deck(Catwalk,10.86*side,-.67,2.48,.43);
+                // Seat the walkway between the kerb and the girder web.
+                // Overlapping end faces flicker when Outside looks back
+                // at the abutment as the train reaches the shore.
+                const double inner=seaKerbOffset+seaKerbWidth*.5,outer=std::abs(y)-web*.5;
+                deck(Catwalk,(inner+outer)*.5*side,bridgeDeckTop+.215,outer-inner,.43);
             }else{
                 for(double z:{-.19,.37,.76})deck(Alloy,y,z,.078,.067);
                 for(double dx:{0.,4.}){
-                    auto p=track(s+dx,&line);
+                    auto p=line.roadside(s+dx);
                     m.beam(Zinc,p.point({0,centre+y,-.95}),p.point({0,centre+y,.84}),.093,.094);
                 }
             }
@@ -355,12 +382,12 @@ void buildOpenBridge(Model& m,const Corridor& line,int segment){
         }
         auto abutment=[&](double x,int side){
             if(line.section(segment+side).structure==line.section(segment).structure)return;
-            const auto f=track(x,&line);
+            const auto f=line.roadside(x);
             if(!sea){
                 // Where the deck follows a bank, continue the inlet
                 // instead of raising a straight wall across the water.
                 const auto next=line.section(segment+side);
-                const auto foot=track(x-side*8.,&line);
+                const auto foot=line.roadside(x-side*8.);
                 for(int bankSide:{-1,1}){
                     const double bankPad=bankSide>0?pad:0.;
                     V prev=atLevel(f.origin,f.origin.z-.92),low=atLevel(foot.origin,water-.4);

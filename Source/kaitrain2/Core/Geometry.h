@@ -332,6 +332,8 @@ struct CarBuild {
     bool separateFreight=false;
     // Zero on a single Max, one or two for the two eight-car halves.
     int maxUnit=0;
+    // A train on the neighbouring line of a short scenic ride.
+    bool scenicService=false;
 };
 // The two coach variants share their seats and running gear. Equipment
 // above freight cabs is part of those locomotives and uses its own mounts.
@@ -423,14 +425,26 @@ Model buildDistrict(int town,int level);
 Model buildLandscape(int segment);
 Model buildCorridor(const Corridor& path,int segment,bool instanceTies=false);
 void buildLineEquipment(Model&,const Corridor&,int segment);
-void parapet(Model&,const Frame&,const Frame&,int side,double pad,bool high);
+void buildRelayBay(Model&,const Frame&,const Frame&,const Frame&,int bay,int count);
+void buildThroughStationBay(Model&,const Corridor&,double s);
+void buildLocalLines(Model&,const Corridor&,int segment,bool instanceTies);
+void parapet(Model&,const Corridor&,int side,double s,bool high);
 void buildWayside(Model&,const Corridor&,int segment);
+void buildCrossing(Model&,const Corridor&,int segment);
 void buildOpenBridge(Model&,const Corridor&,int segment);
 void buildTunnel(Model&,const Corridor&,int segment);
 void buildWetland(Model&,const Corridor&,int segment);
 void railHead(Model&,const Frame&,const Frame&,double y);
+enum class Bed;
 void concreteTie(Model&,const Frame&);
-Model buildFastening();
+// With 65 mm crowns, the clear running gauges are 1435 and 1067 mm.
+inline constexpr double innerRail=.75-(1.435-1.067);
+void railSeats(Model&,const Frame&,bool dual=false);
+void supportTie(Model&,const Frame&,Bed);
+void trackPanel(Model&,const Frame&,bool openings);
+void foundationStrip(Model&,const Frame&,const Frame&,Bed);
+void formationDeck(Model&,const Corridor&,int segment);
+Model buildFastening(bool dual=false);
 Model buildSteelworks(int level,int assembly=0);
 Model buildVessel(bool ferry);
 Model buildHarbour(int style);

@@ -1,3 +1,4 @@
+import { lit } from './wayside-light.js';
 import { circle } from './wayside-kit.js';
 import { block } from './wayside-rail.js';
 
@@ -7,14 +8,17 @@ const white = 0xf2f2e8,
   orange = 0xee5732,
   blue = 0x1a64aa;
 
-export function turbines(p, s, side) {
+export function turbines(p, s, side, row = false) {
   for (let j = -1; j <= 1; j++) {
-    const h = j === 0 ? 30 : 22;
-    const f = p.at(s + j * 63, side * (j === 0 ? 78 : 60), -2, side * Math.PI * 0.32);
+    // Out on the Sarobetsu plain the rotors run in one long rank,
+    // unlike the staggered clusters by the strait and at Hokuei.
+    const h = row ? 21 : j === 0 ? 30 : 22;
+    const distance = row ? 39 : j === 0 ? 78 : 60;
+    const f = p.at(s + j * 63, side * distance, -2, side * Math.PI * 0.32);
     f.drum(0, 0, h * 0.5, 1.17, h, white);
     f.drum(0, 0, 2.07, 1.67, 4.2, steel);
     f.box(0, 0, h, 2.88, 6.37, 2.51, white);
-    f.oval(0, 0, h + 1.46, 0.45, 0.45, 0.44, orange);
+    f.oval(0, 0, h + 1.46, 0.45, 0.45, 0.44, lit(orange, 2.34, 0xff3021));
     p.moving(
       f.offset(0, -side * 3.84, h),
       (g) => {
@@ -53,7 +57,7 @@ export function approachLights(p, s, side) {
     f.box(0, 0, 4.85, 0.33, 0.33, 9.82, orange);
     f.box(0, 0, 9.7, 0.34, 9, 0.26, orange);
     for (let j = -2; j <= 2; j++) {
-      f.box(0, j * 1.89, 9.97, 0.44, 0.46, 0.41, 0xffde74);
+      f.box(0, j * 1.89, 9.97, 0.44, 0.46, 0.41, lit(0xffde74, 2.8, 0xffe4b7));
       f.box(0, 0, 1.88 * j + 5, 0.36, 0.36, 0.79, white);
     }
   }
@@ -64,7 +68,7 @@ export function controlTower(p, s, side) {
   f.drum(0, 0, 29.4, 4.84, 3.2, steel);
   f.drum(0, 0, 32.44, 6.56, 3.13, white);
   f.drum(0, 0, 34, 6.68, 0.49, ink);
-  f.drum(0, 0, 36, 5.71, 4.42, 0x1b556e);
+  f.drum(0, 0, 36, 5.71, 4.42, lit(0x1b556e, 0.38, 0x9ee8ff));
   f.drum(0, 0, 38.08, 6.62, 0.61, white);
   for (let i = 0; i < 10; i++) {
     const a = (i * circle) / 10;
@@ -72,6 +76,7 @@ export function controlTower(p, s, side) {
   }
   f.drum(0, 0, 40, 3.69, 3.23, steel);
   f.drum(0, 0, 45, 0.37, 12, orange);
+  f.drum(0, 0, 51.33, 0.56, 0.81, lit(orange, 2.73, 0xff2b15));
   f.box(0, 0, 46, 9, 0.28, 0.3, white);
   for (const sign of [-1, 1]) {
     block(f.offset(sign * 52, 0, 0), 66, 33, 3, white);
@@ -85,29 +90,46 @@ export function runway(p) {
     const f = p.at(i * 20 + 10, side * 64, -0.91);
     f.box(0, 0, 0.21, 20.73, 55, 0.31, 0x666769);
     f.box(0, 0, 0.41, 13, 0.85, 0.046, white);
-    for (const d of [-1, 1]) f.box(0, d * 22, 0.43, 20.74, 0.4, 0.09, white);
+    for (const d of [-1, 1]) {
+      f.box(0, d * 22, 0.43, 20.74, 0.4, 0.09, white);
+      f.box(0, d * 23, 0.56, 0.54, 0.48, 0.41, lit(white, 2.15, 0xfff5de));
+    }
   }
   for (let i = 0; i < 4; i++) {
     const f = p.at(i * 40 + 20, -side * 93, -1);
     f.box(0, 0, 5.1, 34.7, 31, 10.35, 0xc4cbcf);
     f.box(0, 0, 4.28, 30, 32, 8.4, steel);
     f.box(0, 0, 10.53, 35, 33, 0.67, white);
+    for (const x of [-12, 0, 12]) f.box(x, -15.62, 9.46, 1.52, 0.59, 0.6, lit(white, 1.64, 0xffcd82));
   }
 }
 
-function airliner(g, accent = blue) {
+function airliner(g, accent = blue, parked = false) {
+  const cabin = lit(ink, 0.68, 0xffdeb2);
   g.oval(0, 0, 0, 20.2, 2.53, 2.76, white);
   g.oval(13.32, 0, 0.17, 5.6, 1.98, 1.99, white);
   g.oval(16.55, 0, 0.74, 1.49, 1.64, 0.81, ink);
   g.oval(-1, 0, -1.05, 16.32, 2.33, 1.88, 0x9eabb8);
-  g.beam(-14, 0, 0, -18, 0, 7.79, 0.46, accent, 3.58);
-  g.beam(-13, 0, 1, -17, 0, 7, 0.48, 0x57bce1, 0.69);
+  // Give the blue leading edge its own strip of the fin. A stripe
+  // painted over the side flickered from across the apron.
+  const span = Math.hypot(4, 7.79);
+  function fin(from, to, colour) {
+    const mid = (from + to) / (2 * span);
+    const x = -14 + 7.79 * mid, z = 4 * mid;
+    g.beam(x, 0, z, x - 4, 0, z + 7.79, 0.46, colour, to - from);
+  }
+  fin(-1.79, 1.1, accent);
+  fin(1.1, 1.79, 0x57bce1);
   g.box(13.6, 0, -2.46, 0.27, 0.3, 3.02, steel);
   g.oval(13.6, 0, -4.12, 0.68, 0.48, 0.68, ink);
   for (const sign of [-1, 1]) {
     g.beam(1, 0, -1, -4.7, sign * 12, -0.55, 5.68, white, 0.72);
     g.beam(-3.94, sign * 11, -0.54, -8, sign * 20, 1, 3.18, white, 0.46);
     g.beam(-8, sign * 20, 1, -9, sign * 20.93, 2.79, 1.32, accent, 0.33);
+    if (!parked) {
+      g.oval(-8, sign * 20, 1.18, 0.38, 0.36, 0.33, lit(white, 2.67, sign > 0 ? 0xff1d13 : 0x36ff8c));
+      g.oval(13.94, sign * 0.31, -3.38, 0.29, 0.26, 0.27, lit(white, 2.8, 0xfff4df));
+    }
     g.beam(-14, 0, 0.31, -18, sign * 7.44, 1.4, 2.57, white, 0.43);
     g.oval(0.69, sign * 7.5, -2.23, 3.14, 1.53, 1.53, accent);
     g.oval(3.24, sign * 7.5, -2.23, 0.54, 1.33, 1.33, ink);
@@ -115,21 +137,28 @@ function airliner(g, accent = blue) {
     g.oval(-1.23, sign * 2.3, -4, 0.81, 0.55, 0.81, ink);
     for (let j = -11; j <= 12; j++) {
       const y = 2.53 * Math.sqrt(1 - (j / 20.2) ** 2);
-      g.box(j, sign * y, 0.28, 0.42, 0.19, 0.52, ink);
+      g.box(j, sign * y, 0.28, 0.42, 0.19, 0.52, cabin);
     }
   }
 }
 
 export function jet(p, s) {
-  const f = p.centre(s).offset(0, 0, 16.1, -1.22);
-  const event = p.travel(s) - 212;
+  const f = p.centre(s).offset(0, 0, 15.6, -1.22);
+  // Let the whole tail clear the upper edge of the driver's window
+  // before the nose passes the approach lights.
+  const event = p.travel(s) - 319;
   // Tie the fly-by to the approach, so even a resumed ride and a long
   // express ticket get the crossing. Only the jet moves, never the sky.
   p.moving(f, airliner, (node, time, a, position = event) => {
     const x = (position - event) * 1.18;
-    node.position.set(a.x + x * a.c, a.y + x * a.s, a.z - Math.min(9.9, x * 0.053));
+    // A larger airliner on final approach than the one at the stand.
+    // Ease the slope to zero over 72 m once it has cleared the railway.
+    const flare = Math.max(0, Math.min(1, (x - 138) / 72));
+    const drop = 0.053 * (Math.min(210, x) - 36 * flare * flare);
+    node.scale.setScalar(1.28);
+    node.position.set(a.x + x * a.c, a.y + x * a.s, a.z - drop);
     node.rotation.order = 'ZYX';
-    node.rotation.y = 0.053;
+    node.rotation.y = 0.053 * (1 - flare);
   });
 }
 
@@ -138,7 +167,7 @@ export function jet(p, s) {
 // one stand, regardless of the duration of the ticket.
 export function apron(p, s, side) {
   const f = p.at(s, 47 * side, -0.94, -side * 1.31);
-  airliner(f.offset(0, 0, 4.82), 0xc13d33);
+  airliner(f.offset(0, 0, 4.82), 0xc13d33, true);
   // Wheeled steps at the forward door. Face away from the wing.
   const g = f.offset(12.6, 3.41, 0);
   g.box(0, 0, 2.21, 2.3, 1.91, 4.46, white);
@@ -155,7 +184,7 @@ export function apron(p, s, side) {
   cart.box(-9, 0, 0.72, 3.61, 1.92, 1.11, white);
   cart.box(-9.6, 0, 1.87, 1.91, 1.94, 1.32, ink);
   cart.box(-9.6, 0, 2.6, 2.11, 2.11, 0.17, white);
-  cart.drum(-9.6, 0, 2.89, 0.23, 0.45, orange);
+  cart.drum(-9.6, 0, 2.89, 0.23, 0.45, lit(orange, 2.68, 0xff9822));
   for (let x = -9; x < 14; x += 4.5) {
     if (x > -9) {
       cart.box(x - 2.2, 0, 0.55, 1.84, 0.27, 0.21, steel);
@@ -177,12 +206,12 @@ export function terminal(p) {
     const f = p.at(j * 16 + 8, 21, -0.94);
     if (j % 2 === 0) {
       f.drum(0, 0, 0.45, 0.19, 0.93, orange);
-      f.drum(0, 0, 0.96, 0.18, 0.11, white);
+      f.drum(0, 0, 0.96, 0.18, 0.16, lit(white, 2.32, 0x4593ff));
     }
     if (j % 5 === 0) {
       f.drum(0, 0, 7.91, 0.22, 15.95, steel);
       f.box(0, 0, 16.25, 3.47, 0.52, 0.81, ink);
-      f.box(0, 0, 16.27, 3.19, 0.56, 0.58, white);
+      f.box(0, 0, 16.27, 3.19, 0.56, 0.58, lit(white, 2.09, 0xffe8b9));
     }
   }
 }

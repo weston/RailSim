@@ -206,7 +206,7 @@ const shadow = `
 // Use the four vertices of each snow patch. The banks may be slanted and
 // have a different width at either end. Avoid the river and the track itself.
 export function wetlands() {
-  let material, shade, grove;
+  let material, shade, grove, winter;
   const uniforms = {
     uTime: { value: 0 },
     uDistance: { value: 690 },
@@ -238,10 +238,11 @@ export function wetlands() {
         alphaToCoverage: true,
         side: T.DoubleSide,
       });
+      winter = { atlas: uniforms.uAtlas.value, bark: grove.bark, willows: material, shade };
     }
-    return uniforms.uAtlas.value;
+    return winter;
   }
-  function add(group, id, small, shortRide) {
+  function add(group, id, small, shortRide, halt) {
     if (group.userData.road[0]) return;
     const ground = group.children.find((mesh) => mesh.material?.name === 'Snow');
     if (!ground) return;
@@ -253,6 +254,19 @@ export function wetlands() {
       slopes = [],
       roots = [[], [], []];
     const road = group.userData.road;
+    // Thin reeds only on the short platform and the feeding ground
+    // opposite. Project onto the local rail so this works on a curve,
+    // at a cell boundary and with the journey reversed.
+    const nearHalt = Math.abs(id * 160 + 80 - halt) < 139;
+    function cleared(x, y) {
+      if (!nearHalt) return false;
+      const j = Math.max(0, Math.min(20, Math.round((x - road[1]) / 8)));
+      const k = 1 + 6 * j,
+        dx = x - road[k],
+        dy = y - road[k + 1];
+      const along = id * 160 + j * 8 + dx * road[k + 4] - dy * road[k + 3];
+      return Math.abs(along - halt) < 45 && Math.abs(dx * road[k + 3] + dy * road[k + 4]) < 18;
+    }
     let near, isTree;
     function plant(i, t, v, style, h, w) {
       const u = Math.min(t, v),
@@ -263,7 +277,8 @@ export function wetlands() {
       const y = c * p.getY(i) + a * p.getY(i + 1) + u * p.getY(i + 2) + b * p.getY(i + 3);
       const z = c * p.getZ(i) + a * p.getZ(i + 1) + u * p.getZ(i + 2) + b * p.getZ(i + 3);
       if (isTree && style < 7 && h >= 4 && random() < (small ? 0.3 : 0.52)) {
-        roots[style % 3].push(x, y, z, h * 0.94, random() * 6.283);
+        const angle = random() * 6.283;
+        if (!cleared(x, y)) roots[style % 3].push(x, y, z, h * 0.94, angle);
         return;
       }
       const m = t > v ? i + 1 : i + 3;
@@ -275,9 +290,11 @@ export function wetlands() {
         bz = p.getZ(m) - p.getZ(i);
       const det = ax * by - ay * bx;
       if (Math.abs(det) < 0.0001) return;
+      const tone = random();
+      if (cleared(x, y)) return;
       slopes.push((az * by - bz * ay) / det, (bx * az - ax * bz) / det);
       points.push(x, y, z);
-      traits.push(h, h * w, style, random());
+      traits.push(h, h * w, style, tone);
     }
     for (let i = 0; i < p.count; i += 4) {
       const low = p.getZ(i),
@@ -364,7 +381,7 @@ export function wetlands() {
     bounds.getBoundingSphere(geometry.boundingSphere);
     geometry.boundingSphere.radius += 46;
     group.add(mesh, cast);
-    grove(group, roots);
+    grove.add(group, roots);
     group.userData.cast = cast;
   }
   function light(shift, time, sky, scene, sun, chunks, sector) {

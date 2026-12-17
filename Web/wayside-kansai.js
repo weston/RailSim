@@ -1,4 +1,8 @@
-import { block, siding, truss } from './wayside-rail.js';
+import { citrus, mikanRail } from './wayside-mikan.js';
+import { lit } from './wayside-light.js';
+import { airportSpur, hinenoYard } from './wayside-hineno.js';
+import { kyoto } from './wayside-kyoto.js';
+import { block, truss } from './wayside-rail.js';
 import { grove, barn } from './wayside-farms.js';
 import { houses } from './wayside-town.js';
 import { palm, boats } from './wayside-coast.js';
@@ -42,15 +46,16 @@ function sekigahara(p) {
 }
 function kilns(p, s, side) {
   const f = p.at(s, side * 37, -1, (side < 0 ? Math.PI : 0) - 0.17);
+  const pane = lit(dark, 0.3, 0xffc178);
   for (let j = -1; j <= 1; j++) {
     const g = f.offset(j * 18, 0, 0);
     g.box(0, 0, 6.5, 17.87, 16, 13.3, clay);
     g.box(0, 0, 1.6, 18, 16.31, 3.53, 0x7d4536);
+    g.solid('attic', 0, 0, 15.58, 17.88, 16.16, 5.32, clay);
     for (const d of [-1, 1]) {
       g.beam(0, 9 * d, 13, 0, 0, 18.33, 18.4, iron, 0.51);
-      for (let i = 0; i < 9; i++) g.box(0, 0, 13.29 + i * 0.54, 17.87, 16.83 - i * 1.87, 0.62, clay);
       for (let k = -2; k <= 2; k++) {
-        for (const a of [4, 9]) g.box(k * 3.46, 8 * d, a, 2.41, 0.22, 3.68, dark);
+        for (const a of [4, 9]) g.box(k * 3.46, 8 * d, a, 2.41, 0.22, 3.68, pane);
         g.box(k * 3.46, 8.02 * d, 10, 2.57, 0.24, 0.16, cream);
       }
     }
@@ -72,28 +77,55 @@ function kilns(p, s, side) {
     for (let k = 0; k < 5; k++) a.drum(0, 0, k * 3.9, 3.73, 0.19, iron);
   }
 }
+// Cant the end faces into the bend, like two stacks flanking the
+// entrance to the yard. The visitor centre stands behind the copper gate.
 function casks(p, s, side) {
-  const f = p.at(s, side * 15, -1, side < 0 ? Math.PI : 0);
-  barn(f.offset(0, 15, 0), 0x896048);
-  // The casks sit on timber sleepers above the verge. The stack narrows
-  // by one at each level, with the hoops resting on the pair below.
-  f.box(0, 0, -0.24, 38.64, 4.2, 1.03, grey);
+  const f = p.at(s, side * 17, -1, side < 0 ? Math.PI : 0);
+  const copper = lit(0xb76b41, 0.19, 0xffaf64),
+    lantern = lit(cream, 1.53, 0xffc478);
+  const g = f.offset(0, 20, 0);
+  g.box(0, 0, 5.41, 34, 15, 11.07, 0x824331);
+  g.box(0, 0, 0.76, 34.38, 15.39, 1.5, 0x633729);
   for (const d of [-1, 1]) {
-    f.box(0, 1.16 * d, 0.42, 38.54, 0.42, 0.3, 0x643e2c);
-    f.box(18.89 * d, 0, 0.95, 0.38, 3.2, 0.89, iron);
+    g.beam(0, d * 8.03, 10.9, 0, 0, 14.51, 35.17, iron, 0.56);
+    g.solid('attic', 16.6 * d, 0, 12.53, 0.71, 15.11, 3.58, 0x904833);
+    g.box(d * 17.11, 0, 10.08, 0.26, 15.4, 0.34, cream);
+    for (let k = -2; k <= 2; k++) {
+      g.box(d * 17.17, 2.77 * k, 6.11, 0.29, 1.91, 5.72, lit(dark, 0.34, 0xffc877));
+      g.box(d * 17.22, 2.77 * k, 3.28, 0.54, 2.05, 0.37, cream);
+    }
+    for (let k = -2; k <= 2; k++) {
+      g.box(k * 6.4, d * 7.55, 6.85, 3.31, 0.21, 4.12, lit(dark, 0.29, 0xffc686));
+      g.box(k * 6.4, d * 7.72, 7.84, 3.42, 0.19, 0.19, cream);
+    }
+    f.box(d * 5.01, 1.31, 2.65, 1.13, 1.14, 5.39, iron);
+    f.box(d * 5.01, 1.31, 5.57, 0.62, 0.71, 0.67, lantern);
+    for (let k = 1; k <= 13; k++) f.box(d * 0.34 * k, 1.31, 2.09, 0.27, 0.32, 4.19, copper);
+    rack(f.offset(d * 12.67, 0, 0, d * 1.05), p.compact);
   }
-  for (let j = 0; j < 3; j++) {
-    for (let k = j - 7; k <= 7; k++) {
-      const x = (k - j * 0.5) * 2.51;
-      const z = 1.68 + j * 2.03;
-      f.axle(x, 0, z, 1.15, 2.23, wood);
+  f.box(0, 0, -0.36, 43, 17, 0.7, grey);
+  f.box(0, 1.31, 4.83, 11.71, 1.26, 0.46, copper);
+}
+
+function rack(f, compact) {
+  const stave = 0x7c4a2b;
+  f.box(0, 0, -0.13, 15.82, 4.91, 0.86, grey);
+  for (const d of [-1, 1]) {
+    f.box(0, d * 1.16, 0.42, 15.58, 0.41, 0.33, stave);
+    f.box(7.62 * d, 0, 0.93, 0.51, 3.12, 1.01, iron);
+  }
+  for (let row = 0; row < 4; row++) {
+    for (let k = 0; k < 6 - row; k++) {
+      const x = (k - (5 - row) / 2) * 2.51,
+        z = 1.71 + row * 2.03;
+      f.axle(x, 0, z, 1.15, 2.23, stave);
       for (const d of [-1, 1]) {
         f.axle(x, 1.16 * d, z, 1.19, 0.21, iron);
         f.axle(x, 1.71 * d, z, 0.99, 1.05, wood);
-        if (!p.compact) f.axle(x, d * 2.16, z, 1.01, 0.13, iron);
+        if (d < 0 || !compact) f.axle(x, 2.16 * d, z, 1.06, 0.21, dark);
       }
-      f.axle(x, -2.24, z, 0.85, 0.09, k % 2 ? 0xc0874c : 0xb87f45);
-      if (!p.compact) f.axle(x, -2.31, z + 0.52, 0.08, 0.09, dark);
+      f.axle(x, -2.27, z, 0.87, 0.09, lit((k + row) % 2 ? 0xe2a059 : 0xb87b41, 0.31, 0xffaf52));
+      f.axle(x, -2.33, z + 0.47, 0.119, 0.09, dark);
     }
   }
 }
@@ -124,93 +156,38 @@ function harukas(p, s, side) {
     if (i < 2) for (let k = -4; k < 5; k++) g.tree(k * len * 0.1, -width * 0.39, 29.11, 4, 1);
   }
 }
-function airportSpur(p, s) {
-  const f = p.centre(s);
-  // Allow the main line to bend back towards the 47 m canopy of
-  // the Hineno branch, including on a saved 1.76 km return trip.
-  const y = (x) => -29 - 0.00233 * (x + 98) ** 2;
-  const z = (x) => -0.54 + (x + 98) * 0.044;
-  for (let x = -98; x < 142; x += 8) {
-    const a = y(x),
-      b = y(x + 8);
-    f.beam(x, a, z(x) - 0.65, x + 8, b, z(x + 8) - 0.65, 9, grey, 1.62);
-    if ((x + 98) % 32 === 0) {
-      f.box(x, a, (z(x) - 2.42) / 2, 3.05, 5, z(x) + 0.4, silver);
-      f.box(x, a, z(x) - 1.39, 4.2, 9.5, 0.96, grey);
-    }
-    for (const d of [-1, 1]) {
-      f.beam(x, a + d * 4.16, z(x) + 0.61, x + 8, b + d * 4.16, z(x + 8) + 0.61, 0.29, cream, 1.29);
-      f.beam(x, a + d * 0.73, z(x) + 0.29, x + 8, b + d * 0.73, z(x + 8) + 0.29, 0.089, iron, 0.18);
-      if ((x + 98) % 24 === 0) {
-        f.box(x, a + 3.72 * d, z(x) + 3.8, 0.19, 0.19, 7.82, iron);
-        f.box(x, a, z(x) + 7.61, 0.25, 7.65, 0.22, iron);
-      }
-    }
-    f.beam(x, a, z(x) + 6.3, x + 8, b, z(x + 8) + 6.3, 0.05, iron);
-  }
-  // Carry the siding out of a covered platform and land the far
-  // end of the viaduct on a tree-lined embankment.
-  const hub = f.offset(-106, y(-98), -0.94);
-  hub.box(0, 0, -0.71, 47, 13.41, 3.07, grey);
-  for (const d of [-1, 1]) hub.box(0, d * 0.73, 0.81, 47, 0.15, 0.24, iron);
-  hub.box(0, 0, 8.62, 47, 14, 0.73, iron);
-  for (const d of [-1, 1]) {
-    hub.box(0, d * 5.37, 1.1, 46, 2.2, 0.71, cream);
-    hub.box(0, d * 5.37, 1.53, 46.1, 2.29, 0.16, 0xe2a938);
-    for (let x = -22; x < 23; x += 7.4) hub.box(x, 5.61 * d, 4.16, 0.35, 0.42, 8.57, iron);
-    hub.box(0, 6.81 * d, 8.06, 47, 0.4, 1.49, cream);
-    hub.box(0, 7.09 * d, 8.19, 47, 0.25, 0.53, blue);
-    hub.box(23.42, d * 4.83, 3.83, 0.69, 1.63, 8.41, silver);
-  }
-  hub.box(23.5, 0, 7.26, 0.97, 13.72, 2.4, blue);
-  hub.box(-23, 0, 1.52, 0.61, 11.3, 2.4, grey);
-  const h = f.offset(142, y(142), -1, -0.84);
-  h.box(22, 0, 3.97, 48, 15, 8.38, grey);
-  h.box(22, 0, 8.33, 48, 16, 1, 0x65753b);
-  for (let i = 0; i < 27; i++) h.tree(p.random() * 29 + 5, p.random() * 12 - 6, 8, 15 + 8 * p.random(), 0);
-  // The blue window band turns away on the Hineno branch. Each car
-  // follows the curve on its own tangent.
-  for (let i = -2; i <= 2; i++) {
-    const x = 8 + i * 16.7;
-    siding(f.offset(x, y(x), z(x) + 0.19, Math.atan(-0.00466 * (x + 98))), 1, blue);
-  }
-}
-export function citrus(p) {
-  // Orchard retaining courses rise away from the rail.
-  for (const side of [-1, 1]) {
-    for (let i = 0; i < 16; i++) {
-      const g = p.at(5 + 10 * i, side * 13, -0.98);
-      for (let j = 0; j < 4; j++) {
-        const f = g.offset(0, side * j * 7, j * 1.41);
-        f.box(0, 0, -0.08 - j * 0.71, 10.72, 7.09, 0.48 + j * 1.4, j % 2 ? 0x879252 : 0x707d3b);
-        f.box(0, -side * 3.41, -0.62, 10.41, 0.23, 1.47, 0x878370);
-        f.tree(0, 0, 0, 5.82, 2, 3);
-        f.tree(1.3, 0, -0.27, 5.71, 1, 3);
-        const count = j ? 3 : 11;
-        for (let k = 0; k < count; k++) {
-          const a = k * 2.399 + i * 0.8;
-          f.oval(
-            2.59 * Math.sin(a),
-            2.41 * Math.cos(a),
-            2.28 + 1.73 * p.random(),
-            0.166,
-            0.166,
-            0.159,
-            k % 2 ? 0xff8514 : 0xffac1c,
-          );
-        }
-      }
-    }
-    grove(p, side, 68);
-  }
-}
 function mikanHut(p, s, side) {
   const f = p.at(s, side * 54, -1);
   barn(f, 0xab5b2f);
   for (const d of [-1, 1]) palm(f.offset(d * 17, 0, 0), 14);
 }
 
+// The wider stretches of the airport plain have room for the plastic
+// houses and open vegetable beds of Izumisano. Leave the full sweep of
+// the viaduct, including the cutting at the far end, clear of planting.
+function senshu(p) {
+  for (let j = 0; j < 4; j++) {
+    const s = 20 + j * 40;
+    if (p.near('airportSpur', s, 218)) continue;
+    const f = p.at(s, -32, -1.13);
+    f.box(0, 0, -0.52, 36, 38, 1.17, 0x84664b);
+    if ((j + p.block) % 4 === 0) {
+      for (const x of [-12, -4, 4, 12]) {
+        f.box(x, 0, 0.83, 6.38, 35, 1.58, 0xc3d4cb);
+        f.solid('arch', x, 0, 1.61, 3.2, 35, 1.52, 0xe2ece8);
+        f.box(x, 17.53, 1.14, 2.06, 0.09, 2.16, 0x71938d);
+        f.box(x, 17.61, 1.14, 0.09, 0.09, 2.16, cream);
+      }
+    } else {
+      for (let k = -16; k <= 16; k += 2)
+        f.solid('vine', k, 0, 0.54, 1.41, 35, 1.35, k % 6 ? 0x668b38 : 0x809f42);
+    }
+    for (let k = -12; k <= 12; k += 8) f.tree(k, -33, -0.51, 6 + ((k + 2 * j) % 5), 1);
+  }
+}
+
 export const kansaiAreas = {
+  kyoto,
   sekigahara,
   yamazaki(p) {
     grove(p, -1, 71, true);
@@ -222,9 +199,11 @@ export const kansaiAreas = {
   inari,
   matcha,
   branch(p) {
-    houses(p, 1, true);
-    grove(p, -1, 98);
-    for (let i = 0; i < 4; i++) block(p.at(20 + 40 * i, -122, -1), 26, 14, 2 + (i % 2), cream);
+    if (p.block === Math.floor(p.sight('airportSpur') / 160)) hinenoYard(p);
+    else houses(p, 1, true);
+    senshu(p);
+    grove(p, -1, 177);
+    for (let i = 0; i < 4; i++) block(p.at(20 + 40 * i, -184, -1), 26, 14, 2 + (i % 2), cream);
   },
   citrus,
   blueSpan: (p) => truss(p, blue, true),
@@ -261,6 +240,7 @@ export const kansaiSights = {
   ujiBridge,
   airportSpur,
   mikanHut,
+  mikanRail,
   fishingSkiff: boats,
   dryingHouse(p, s, side) {
     barn(p.at(s, side * 60, -1), 0x52796a);

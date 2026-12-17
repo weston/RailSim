@@ -44,7 +44,7 @@ export function islandMesh() {
   return mesh;
 }
 
-export function crag(f, rx, ry, height) {
+export function crag(f, rx, ry, height, treeline = -1) {
   f.solid('rocky', 0, 0, 0, rx, ry, height, 0xffffff);
   const r = f.plot.fork(),
     stone = f.plot.random;
@@ -52,7 +52,8 @@ export function crag(f, rx, ry, height) {
   for (let j = 0; j < n; j++) {
     const [x, y, z] = relief(0.86 * Math.sqrt(r()), r() * tau);
     const h = 4 + r() * Math.min(10, 0.11 * rx);
-    f.tree(x * rx, y * ry, z * height - 1.54, h, j % 3);
+    // Leave the near slope clear of trees above the quay and stepped roofs.
+    if (y >= treeline) f.tree(x * rx, y * ry, z * height - 1.54, h, j % 3);
   }
   for (let i = 0; i < 14; i++) {
     const [x, y] = relief(0.975, (i * tau) / 14);
@@ -61,10 +62,12 @@ export function crag(f, rx, ry, height) {
   }
 }
 
-// Fold the steel sides into the shared box. The top and bottom use the
-// same profile so there are no open seams, even on a stacked container.
+// The steel plates in container() close the top and bottom. Keep just
+// the walls here so no two faces cover the same area of the lid.
 export function cargoMesh() {
   const mesh = new T.BoxGeometry(1, 1, 1, 24, 1, 1);
+  mesh.clearGroups();
+  mesh.setIndex(Array.from(mesh.index.array).filter((i) => mesh.attributes.normal.getZ(i) === 0));
   const v = mesh.attributes.position;
   const rgb = [];
   for (let i = 0; i < v.count; i++) {
@@ -116,7 +119,7 @@ export function graniteMesh() {
 
 // Shared, stitched envelope for Saga. Alternating fabric panels narrow
 // toward the burner, so a low balloon reads clearly against a hillside.
-export function balloonMesh() {
+export function balloonMesh(patchwork = false) {
   const profile = [
     [0.14, 0],
     [0.16, 0.09],
@@ -137,13 +140,34 @@ export function balloonMesh() {
   );
   const mesh = envelope.rotateX(Math.PI / 2).toNonIndexed();
   envelope.dispose();
+  const positions = mesh.attributes.position;
+  const panels = [
+    [1, 0.05, 0.04],
+    [1, 0.88, 0.54],
+    [1, 0.38, 0.017],
+    [0.032, 0.23, 1],
+    [1, 0.93, 0.66],
+    [0.045, 0.68, 0.37],
+  ];
   const colors = [];
   for (let i = 0; i < 24; i++)
     for (let j = 0; j < profile.length - 1; j++) {
       const panel = (Math.floor(i / 2) + (j === 5 || j === 6 ? 1 : 0)) % 2;
       const fabric = panel ? 1 : 0.38;
-      for (let n = 0; n < 6; n++) colors.push(fabric, fabric, fabric);
+      // A slight tuck at the seam between gores gives the envelope
+      // its scalloped outline without adding triangles.
+      const tile = (Math.floor(i / 2) + j + (i % 4 < 2 ? 0 : 2)) % panels.length;
+      const rgb = patchwork ? panels[tile] : [fabric, fabric, fabric];
+      for (let n = 0; n < 6; n++) {
+        const k = colors.length / 3;
+        const x = positions.getX(k),
+          y = positions.getY(k);
+        const seam = Math.round((Math.atan2(y, x) * 12) / Math.PI) % 2 === 0;
+        if (seam) positions.setXY(k, 0.954 * x, 0.954 * y);
+        colors.push(...rgb);
+      }
     }
+  mesh.computeVertexNormals();
   mesh.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
   return mesh;
 }

@@ -1,24 +1,10 @@
+import { asakura, waterwheels } from './wayside-asakura.js';
+import { miyajimaFerry } from './wayside-misen.js';
+import { gamesanPark } from './wayside-yatsushiro.js';
 import { house, houses } from './wayside-town.js';
-import {
-  platform,
-  fukuyama,
-  fukuyamaKeep,
-  dryDock,
-  greatGate,
-  seaShrine,
-  nunobiki,
-  falls,
-  relayTrain,
-} from './wayside-sanyo.js';
-import {
-  blastFurnace,
-  yahata,
-  refinery,
-  oilTanks,
-  distillation,
-  kokura,
-  beamTrain,
-} from './wayside-works.js';
+import { fukuyama, fukuyamaKeep, dryDock, greatGate, seaShrine, nunobiki, falls } from './wayside-sanyo.js';
+import { blastFurnace, yahata, refinery, oilTanks, distillation } from './wayside-works.js';
+import { kokura, beamTrain } from './wayside-kokura.js';
 import {
   dome,
   liftBridge,
@@ -29,6 +15,7 @@ import {
   balloons,
   romon,
   bayIslets,
+  kagoFerry,
   kagoPalms,
   springs,
   bathhouse,
@@ -54,6 +41,7 @@ function kanmon(p, id, sections) {
   }
 }
 export const westAreas = {
+  asakura,
   chikugo,
   fukuyama,
   yahata,
@@ -75,7 +63,6 @@ export const westAreas = {
       }
     }
   },
-  connection: (p) => platform(p, 1, 0xe22e1a),
   stadium(p) {
     const side = -1;
     grove(p, side, 162);
@@ -99,15 +86,17 @@ export const westAreas = {
   },
 };
 export const westSights = {
+  waterwheels,
   fukuyamaKeep,
   dryDock,
+  miyajimaFerry,
   greatGate,
   seaShrine,
   blastFurnace,
   dome,
   liftBridge,
   musha,
-  relayTrain,
+  gamesanPark,
   balloons,
   romon,
   bayIslets,
@@ -125,9 +114,7 @@ export const westSights = {
       for (const d of [-1, 1]) f.box(0, d * 4.71, 1.37, 13.43, 0.37, 3.01, 0x979490);
     }
   },
-  kagoFerry(p, s, side) {
-    ship(p.water(s, side * 65, 0.47));
-  },
+  kagoFerry,
   freighter(p, s, side) {
     ship(p.water(s, side * 42, -0.36), false);
   },

@@ -1,5 +1,7 @@
+import { decodeLight } from './wayside-light.js';
 import { plotIndex } from './route-profile.js';
 import * as T from 'three';
+import { cedarMesh } from './wayside-sugi.js';
 import {
   islandMesh,
   cropMesh,
@@ -13,6 +15,7 @@ import {
 } from './wayside-land.js';
 import { vapour } from './wayside-mist.js';
 import { craneWing } from './wayside-cranes.js';
+import { squareSail } from './wayside-nippon-maru.js';
 import { inspectionCab } from './wayside-tsuruga.js';
 
 // The route root uses metres, X along the railway, Y to the left and Z up.
@@ -181,14 +184,17 @@ export function waysideKit(woods, glazing) {
     rocky: islandMesh(),
     crop: cropMesh(),
     cargo: cargoMesh(),
+    sugi: cedarMesh(),
     vine: vineMesh(),
     bunch: bunchMesh(),
     rice: riceMesh(),
     granite: graniteMesh(),
     balloon: balloonMesh(),
+    patchwork: balloonMesh(true),
     dune: duneMesh(),
     wing: craneWing(),
     nose: inspectionCab(),
+    cloth: squareSail(),
   };
   for (const geo of Object.values(shapes))
     if (!geo.attributes.color)
@@ -226,11 +232,12 @@ export function waysideKit(woods, glazing) {
     shader.uniforms.uLate = afterDark;
     shader.uniforms.uLotSnow = frost;
     shader.vertexShader =
-      'varying vec3 vLotPoint;\n' +
+      'varying vec3 vLotPoint; varying vec3 vLotGlow; uniform float uLate;\n' +
       shader.vertexShader.replace(
         '#include <begin_vertex>',
         `
         #include <begin_vertex>
+        ${decodeLight}
         #ifdef USE_INSTANCING
           vLotPoint=(instanceMatrix*vec4(position,1.)).xyz;
         #else
@@ -241,6 +248,7 @@ export function waysideKit(woods, glazing) {
     shader.fragmentShader =
       `
       varying vec3 vLotPoint;
+      varying vec3 vLotGlow;
       uniform float uLate,uLotSnow;
       float grain(vec2 p) {
         vec3 a=fract(p.xyx*vec3(.1031,.1099,.1057));
@@ -257,6 +265,7 @@ export function waysideKit(woods, glazing) {
         '#include <color_fragment>',
         `
       #include <color_fragment>
+      totalEmissiveRadiance+=vLotGlow;
       vec2 proj=vLotPoint.xy+vLotPoint.z*vec2(.35,.81);
       float leafy=step(max(diffuseColor.r*1.14,diffuseColor.b*1.17),diffuseColor.g);
       float mottle=fleck(proj*.46)*.46+fleck(proj*1.49)*.35+fleck(proj*6.37)*.19;
@@ -265,14 +274,12 @@ export function waysideKit(woods, glazing) {
         float settle=smoothstep(.24,.86,(inverseTransformDirection(vNormal,viewMatrix)).y);
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.72,.815,.938),settle*(.5+.47*mottle));
       }
-      float blue=step(diffuseColor.r*1.27,diffuseColor.b)*step(diffuseColor.b,.18);
-      float lamp=step(.49,grain(floor(vLotPoint.xy*.35)+floor(vLotPoint.z*.31)));
-      totalEmissiveRadiance+=uLate*vec3(.44,.25,.108)*lamp*blue;
     `,
       );
   };
   return {
     material,
+    steam: mist.material,
     light(sky) {
       mist.light(sky);
       afterDark.value = sky === 2 ? 1 : sky === 1 ? 0.36 : 0;
@@ -284,6 +291,8 @@ export function waysideKit(woods, glazing) {
         spacing = shift.tracks === 2 ? 12 : 0;
       const length = shift.km * 1000;
       const block = plotIndex(shift, id);
+      const crossing = shift.scenery?.crossing;
+      const gate = crossing && Math.floor(crossing.at / 160) === block ? crossing.at - block * 160 : null;
       const seed = Math.imul(block + 11, 147001) ^ Math.imul(shift.seed, 4541);
       const batches = [];
       const vents = [],
@@ -303,14 +312,17 @@ export function waysideKit(woods, glazing) {
           rocky: [],
           crop: [],
           cargo: [],
+          sugi: [],
           vine: [],
           bunch: [],
           rice: [],
           granite: [],
           balloon: [],
+          patchwork: [],
           dune: [],
           wing: [],
           nose: [],
+          cloth: [],
         };
         batches.push([parent, bins]);
       }
@@ -318,9 +330,16 @@ export function waysideKit(woods, glazing) {
       const plot = {
         compact,
         spacing,
+        loop: shift.loop,
         length,
         block,
         start: block * 160,
+        gate,
+        // Leave a road through the field, including a little extra for
+        // the sweep of distant crops planted at right angles to a curve.
+        byRoad(s, radius) {
+          return gate !== null && Math.abs(s - gate) < radius + 5.4;
+        },
         travel(s) {
           return reverse ? length - block * 160 - s : block * 160 + s;
         },
@@ -336,7 +355,8 @@ export function waysideKit(woods, glazing) {
         put(type, color) {
           const list = bins[type];
           matrix.toArray(list, list.length);
-          tint.setHex(color).toArray(list, list.length);
+          const paint = typeof color === 'number' ? tint.setHex(color) : color;
+          paint.toArray(list, list.length);
         },
         near(kind, s, radius) {
           return shift.scenery.sights.some(
@@ -401,13 +421,13 @@ export function waysideKit(woods, glazing) {
           build(new Lot(plot, 0, 0, 0, 0));
           bins = parent;
         },
-        finish() {
+        finish(paint = material) {
           mist.add(group, vents, plumes);
           for (const [parent, collection] of batches)
             for (const [name, data] of Object.entries(collection)) {
               if (!data.length) continue;
               const count = data.length / 19;
-              const skin = glazed.has(name) && glazing ? glazing : material;
+              const skin = glazed.has(name) && glazing ? glazing : paint;
               const mesh = new T.InstancedMesh(shapes[name], skin, count);
               mesh.name = name;
               mesh.userData.shared = true;

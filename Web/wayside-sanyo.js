@@ -1,6 +1,5 @@
+import { lit } from './wayside-light.js';
 import { castle } from './wayside-plaza.js';
-import { gate } from './wayside-historic.js';
-import { siding } from './wayside-rail.js';
 import { crag } from './wayside-land.js';
 import { ship } from './wayside-port.js';
 import { grove } from './wayside-farms.js';
@@ -11,35 +10,9 @@ const red = 0xe34820,
   plaster = 0xf9f3df,
   teal = 0x287b82;
 const slate = 0x363e4a,
-  rust = 0xba4732,
-  chrome = 0xb7c3c5;
+  rust = 0xba4732;
 
-export function platform(p, side, color) {
-  for (let j = 0; j < 10; j++) {
-    const f = p.at(j * 16 + 8, side * 12.38, -0.91);
-    f.box(0, 0, 1.05, 16.21, 7, 2.19, grey);
-    f.box(0, 0, 2.06, 16.3, 7.24, 0.28, plaster);
-    f.box(0, -side * 2.81, 2.221, 16.41, 0.46, 0.041, 0xfcbf2c);
-    f.box(0, 0, 4.71, 0.43, 0.42, 5.11, chrome);
-    for (const d of [-1, 1]) {
-      f.beam(0, 0, 6.88, 0, d * 3.83, 7.61, 16.32, chrome, 0.28);
-      f.beam(0, 0, 5.41, 0, d * 3.42, 7.29, 0.37, slate);
-      f.box(0, d * 3.67, 7.54, 16.32, 0.34, 0.47, color);
-    }
-    if (j % 2) {
-      f.box(0, 0, 5.91, 4.2, 0.16, 1.42, plaster);
-      f.box(0, 0, 5.58, 4.17, 0.19, 0.36, color);
-    } else {
-      for (const d of [-1, 1]) {
-        f.box(d * 3.41, 0, 2.84, 4.82, 0.91, 0.25, color);
-        f.box(d * 3.41, 0.37 * side, 3.22, 4.82, 0.17, 0.79, color);
-        f.box(d * 3.41, 0, 2.53, 3.93, 0.27, 0.69, slate);
-      }
-    }
-  }
-}
 export function fukuyama(p) {
-  platform(p, 1, 0x296fa4);
   for (let j = 0; j < 8; j++) {
     const f = p.at(j * 20 + 10, -17, -0.96);
     f.box(0, 0, 1.63, 20.53, 4.41, 3.4, grey);
@@ -66,7 +39,7 @@ export function fukuyamaKeep(p, s, side) {
 export function dryDock(p, s, side) {
   // An unfinished hull in an Onomichi building berth. The red gantry
   // straddles open ribs and the blue slipway reaches the channel.
-  const f = p.water(s, side * 45, 0.11);
+  const f = p.water(s, side * 43, 0.09);
   f.box(0, 0, 1.18, 103, 43, 3, grey);
   f.box(0, 3 * side, 2.69, 100, 20, 0.21, teal);
   f.box(-4, 0, 6.18, 67, 13.31, 6.98, slate);
@@ -94,48 +67,73 @@ export function dryDock(p, s, side) {
   ship(f.offset(16, 62 * side, 0, 0.46), false);
 }
 
+const lacquer = lit(red, 0.39, 0xff5614),
+  gold = lit(0xf3bb49, 0.47, 0xffb23c),
+  patina = 0x578880;
+
 export function greatGate(p, s, side) {
-  // The floating O-torii has four auxiliary pillars either side of the
-  // two main trunks. Its separate island is visible through the arch.
-  const f = p.water(s, side * 39, 1.23),
-    scale = 2.63;
-  gate(f, scale);
+  // Miyajima's two camphor trunks each have a pair of smaller props
+  // fore and aft. All six tide marks share the native sea level.
+  const f = p.water(s, side * 35, 1.23);
   for (const d of [-1, 1]) {
-    f.box(d * 3 * scale, 0, 11.45, 1.82, 15.47, 1.26, red);
-    f.box(d * 3 * scale, 0, 14.49, 1.94, 15.39, 0.92, red);
-    for (const k of [-1, 1]) {
-      f.drum(d * 3 * scale, k * 5.91, 7.34, 0.96, 15.26, red);
-      f.drum(d * 3 * scale, k * 5.91, 15.21, 1.21, 0.46, slate);
+    const x = d * 7;
+    f.drum(x, 0, 10.4, 1.46, 16.42, lacquer);
+    f.drum(x, 0, 0.76, 1.58, 2.89, 0x59362a);
+    f.drum(x, 0, 18.28, 1.76, 0.59, lacquer);
+    f.box(x, 0, 9.31, 1.11, 13.51, 0.88, lacquer);
+    f.box(x, 0, 11.78, 1.22, 13.44, 0.93, lacquer);
+    for (const y of [-5.4, 5.4]) {
+      f.drum(x, y, 7.3, 0.79, 10.22, lacquer);
+      f.drum(x, y, 0.76, 0.86, 2.89, 0x59362a);
+      f.drum(x, y, 12.44, 1.13, 0.52, lacquer);
+      f.drum(x, y, 12.83, 1.42, 0.34, roof);
+      f.box(x, y + Math.sign(y) * 0.84, 10.48, 0.42, 0.32, 1.53, gold);
     }
+    // The dark lintel rises in two stages at each end. A narrow
+    // green edge follows it all the way out to the projecting tips.
+    f.beam(d * 6, 0, 20.38, d * 13, 0, 20.9, 2.63, roof, 1.34);
+    f.beam(d * 13, 0, 20.9, d * 16, 0, 21.52, 2.63, roof, 1.35);
+    f.beam(d * 6, 0, 21.12, d * 13, 0, 21.64, 3.29, patina, 0.39);
+    f.beam(d * 13, 0, 21.64, d * 16.48, 0, 22.36, 3.29, patina, 0.39);
   }
-  f.box(0, 0, 20.18, 2.68, 2.09, 4.27, 0xe4ae33);
-  f.box(0, 0, 20.18, 2.06, 2.17, 3.64, roof);
+  f.box(0, 0, 15.25, 25.3, 1.37, 1.59, lacquer);
+  f.box(0, 0, 19.3, 27.62, 2.16, 1.73, lacquer);
+  f.box(0, 0, 20.38, 12.08, 2.63, 1.34, roof);
+  f.box(0, 0, 21.12, 12.08, 3.29, 0.39, patina);
+  // Frame the plaque with four strips. Overlapping front faces
+  // shimmer when the plaque is only a few pixels across the bay.
+  f.box(0, 0, 16.99, 1.86, 1.78, 2.8, 0x25262a);
+  for (const d of [-1, 1]) {
+    f.box(d * 1.07, 0, 16.99, 0.28, 1.96, 2.8, gold);
+    f.box(0, 0, 16.99 + d * 1.54, 2.42, 1.96, 0.28, gold);
+  }
   crag(p.water(s, side * 184, 0.37), 88, 61, 59);
 }
 export function seaShrine(p, s, side) {
   const f = p.water(s, side * 63, side < 0 ? Math.PI : 0);
+  const posts = lit(red, 0.28, 0xff491b);
   for (let i = -4; i <= 4; i++) {
     const g = f.offset(i * 9, 0, 0);
     for (const d of [-1, 1]) {
       for (const k of [-1, 1]) {
         g.drum(k * 2.29, d * 3.42, 1.73, 0.26, 3.91, grey);
-        g.box(k * 2.29, d * 3.42, 6.58, 0.38, 0.41, 6.21, red);
+        g.box(k * 2.29, d * 3.42, 6.58, 0.38, 0.41, 6.21, posts);
       }
-      g.box(0, d * 3.42, 4.73, 9.16, 0.24, 0.31, red);
-      g.box(0, d * 3.42, 8.23, 9.09, 0.43, 0.83, red);
+      g.box(0, d * 3.42, 4.73, 9.16, 0.24, 0.31, posts);
+      g.box(0, d * 3.42, 8.23, 9.09, 0.43, 0.83, posts);
+      g.box(0, d * 3.42, 7.43, 0.63, 0.73, 0.91, lit(plaster, 1.14, 0xffcd84));
       g.beam(0, 0, 11.91, 0, d * 5.72, 8.86, 9.24, roof, 0.53);
     }
-    g.box(0, 0, 3.44, 9.18, 8.12, 0.67, red);
+    g.box(0, 0, 3.44, 9.18, 8.12, 0.67, posts);
     g.box(0, 0, 3.78, 9.19, 8.32, 0.21, plaster);
   }
   const g = f.offset(0, 9, 0);
-  g.box(0, 0, 7.55, 24, 15, 12.59, red);
+  g.box(0, 0, 7.55, 24, 15, 12.59, lit(red, 0.1, 0xff491b));
   for (const d of [-1, 1]) g.beam(0, 0, 20, 0, d * 10, 13.18, 29, roof, 0.76);
   g.box(0, 0, 20.36, 31, 1.28, 1.38, roof);
 }
 export function nunobiki(p) {
   const side = 1;
-  platform(p, side, teal);
   grove(p, -side, 112);
   for (let j = 0; j < 16; j++) {
     const g = p.at(j * 10 + 5, -side * 10, -1);
@@ -159,93 +157,4 @@ export function nunobiki(p) {
     }
   }
 }
-export function falls(p, s, side) {
-  // Nunobiki ravine framed by the two Shin-Kobe portals. The water
-  // tumbles from ledge to ledge into a pool behind the trees.
-  const f = p.at(s, side * 49, -1, (side < 0 ? Math.PI : 0) + 0.98);
-  crag(f.offset(3, 37, 0), 39, 33, 52);
-  for (let j = -4; j <= 4; j++) {
-    const x = j * 7;
-    const h = j === 0 ? 23 : 17 + p.random() * 18;
-    f.solid('granite', x, 7, h * 0.36, 6, 6, h * 0.64, 0x67645d);
-    f.tree(x, 3, h * 0.88, 7 + p.random() * 6, 1);
-    if (Math.abs(j) > 1) f.tree(x, -2, 0, 10 + p.random() * 7, 1);
-  }
-  f.oval(0, -9, 0, 20.51, 9.38, 0.67, teal);
-  for (let j = 0; j < 38; j++) {
-    const x = (j % 2 ? -1 : 1) * (6 + p.random() * 15);
-    const y = 1 - p.random() * 13;
-    const h = 1.43 + p.random() * Math.max(1, 13 + y);
-    const g = f.offset(x, y, 0, p.random() * 2);
-    g.solid('granite', 0, 0, h * 0.27, 2.31 + p.random() * 2, 2.52, h, j % 3 === 0 ? 0x585746 : 0x554f48);
-    if (j % 3 === 1) g.tree(0, 0, h * 0.52, 4 + p.random() * 6, 1);
-  }
-  const ledges = [
-    [3, 2, 21],
-    [0, -2, 13],
-    [1, -5, 10],
-    [-4, -9, 1],
-  ];
-  for (let j = 0; j < 3; j++) {
-    const [x, y, z] = ledges[j],
-      [a, b, c] = ledges[j + 1];
-    f.solid('granite', x, y + 3.84, z * 0.42, 6.43, 4.61, z * 0.56, 0x4e5248);
-    if (j < 2) {
-      f.solid('granite', a, b + 2.17, c - 2.12, 7.64, 5.14, 2.33, 0x475142);
-      f.solid('granite', a - 5, b + 0.67, c - 2.18, 3, 4, 3, 0x424137);
-      f.solid('granite', a + 4, b + 1.71, c - 1.74, 3.24, 3.96, 3.8, 0x4b4742);
-    }
-    for (let i = -5; i <= 5; i++) {
-      const off = i * 0.44;
-      const lip = y - 0.29 - p.random(),
-        foot = b - 1 - p.random() * 1.07;
-      const lower = a + off * 1.52 + p.random() * 0.52;
-      const scale = 0.49 + p.random() * 0.63;
-      const foam = [0x97bbbc, 0xe1efef, 0xabcaca, 0xb5dddd][(i + 5) % 4];
-      f.beam(
-        x + off,
-        lip - 0.76,
-        z + 0.83,
-        (lower + x + off) * 0.5,
-        (lip + foot) * 0.5 - 1.15,
-        (z + c) * 0.5,
-        scale,
-        foam,
-        0.51,
-      );
-      f.beam(
-        (lower + x + off) * 0.5,
-        (lip + foot) * 0.5 - 1.15,
-        (z + c) * 0.5,
-        lower,
-        foot,
-        c,
-        scale * 1.28,
-        foam,
-        0.73,
-      );
-      f.oval(lower, foot, c, 0.4 + p.random() * 0.84, 0.79, 0.12 + p.random() * 0.41, 0xb2d6d1);
-    }
-    p.plume(f.offset(a, b - 1.64, c), 4.5, 3.9, 1.12);
-    if (j < 2) {
-      f.oval(a, b - 1.91, c, 5.61, 1.93, 0.79, 0xa9d0d3);
-      f.oval(a, b - 1.91, c + 0.45, 4.84, 1.61, 0.6, 0xe4f2f3);
-    }
-  }
-  f.box(0, -18, 3.34, 48, 4.19, 1.21, rust);
-  for (const d of [-1, 1]) {
-    f.box(0, -18 + d * 1.91, 4.99, 48, 0.26, 0.21, rust);
-    for (let i = -6; i <= 6; i++) f.box(i * 3.89, -18 + d * 1.91, 4.29, 0.17, 0.19, 1.46, rust);
-    f.box(d * 20, -18, 1.79, 2.69, 4, 3.58, grey);
-    f.beam(d * 24, -18, 3.71, d * 32, -18, 0.12, 4.21, grey, 0.68);
-  }
-}
-
-export function relayTrain(p, s, side) {
-  siding(p.at(s, side * 18, -0.81), 6, 0x148987);
-  const f = p.at(s, side * 39, -1);
-  f.box(0, 0, 4.37, 117, 16, 8.83, chrome);
-  f.box(0, 0, 5.76, 117.23, 16.21, 3.71, 0x426479);
-  f.box(0, 0, 9.13, 119, 18, 0.72, slate);
-  for (let i = -6; i <= 6; i++) f.box(i * 9.14, 0, 4.49, 0.6, 16.3, 8.97, plaster);
-}
+export { falls } from './wayside-nunobiki.js';

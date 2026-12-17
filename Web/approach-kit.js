@@ -85,53 +85,14 @@ export function vault(f, w, d, h, rise, cladding) {
   }
   for (let i = 1; i <= 3; i++) f.box(0, -d * 0.5 - 0.31, (h * i) / 3, w, 0.35, 0.27, frame);
   for (const s of [-1, 1]) {
-    f.box(s * w * 0.5, 0, h * 0.46, 0.46, d + 0.25, h * 0.92, cladding);
-    f.windows(s * w * 0.5, 0, h * 0.55, 0.49, d + 0.38, 3.6, glass);
+    // Keep the strip of side windows between the two metal panels.
+    // These end walls face the cab throughout the approach.
+    const x = s * w * 0.5,
+      sill = h * 0.55 - 1.8,
+      lintel = sill + 3.6,
+      top = h * 0.92;
+    f.box(x, 0, sill / 2, 0.46, d + 0.25, sill, cladding);
+    f.windows(x, 0, sill + 1.8, 0.49, d + 0.38, 3.6, glass);
+    f.box(x, 0, (top + lintel) / 2, 0.46, d + 0.25, top - lintel, cladding);
   }
-}
-
-// A double-ended low-floor tram serving the square. The pause and the
-// acceleration are continuous at either platform. It moves on its own
-// short track and uses no passenger or timetable slots.
-export function tram(f, accent) {
-  f.box(0, 0, -0.02, 111, 5.8, 0.32, 0x888581);
-  for (const s of [-1, 1]) {
-    f.box(0, 0.73 * s, 0.14, 110, 0.13, 0.12, steel);
-    f.box(0, 2.29 * s, 0.19, 103, 1.12, 0.31, frame);
-    f.box(0, 1.86 * s, 0.36, 103, 0.13, 0.03, 0xf0b945);
-  }
-  f.box(0, 0, 4.92, 110, 0.054, 0.067, slate);
-  for (let j = -2; j <= 2; j++) {
-    f.drum(25 * j, 2.27, 2.73, 0.091, 5.27, steel);
-    f.box(25 * j, 1.03, 5.13, 0.15, 2.71, 0.24, steel);
-  }
-  f.plot.moving(
-    f,
-    (g) => {
-      g.box(0, 0, 1.56, 1.31, 2.18, 2.64, dark);
-      for (const s of [-1, 1]) {
-        const x = 5.42 * s;
-        g.box(x, 0, 1.64, 9.81, 2.44, 2.52, pale);
-        g.box(x, 0, 0.81, 9.76, 2.48, 0.43, accent);
-        g.box(x, 0, 2, 9.79, 2.51, 1.38, dark);
-        g.box(x, 0, 2.96, 9.61, 2.56, 0.29, accent);
-        g.box(x, 0, 3.28, 5.1, 1.87, 0.41, steel);
-        for (const t of [-1, 1]) {
-          g.box(s * 10.41, t * 0.92, 1.12, 0.23, 0.49, 0.21, pale);
-          g.box(s * 10.34, t * 0.39, 2.12, 0.31, 0.21, 1.52, slate);
-          g.box(s * 10.35, t * 0.47, 2.05, 0.14, 0.69, 0.86, glass);
-          for (const q of [1.36, 4.57, 6.9, 9.11]) g.box(q * s, t * 1.28, 1.56, 0.21, 0.084, 2.32, pale);
-          g.box(x + s * 2.63, t * 0.96, 0.45, 1.49, 0.47, 0.58, dark);
-        }
-      }
-      g.beam(6, 0, 3.42, 4.18, 0, 4.13, 0.14, steel);
-      g.beam(4.18, 0, 4.13, 6.85, 0, 4.85, 0.14, steel);
-      g.box(6.85, 0, 4.85, 0.19, 1.66, 0.12, dark);
-    },
-    (node, t, a) => {
-      const d = 38 * Math.sin(1.57 * Math.sin(t * 0.103));
-      node.position.x = a.x + a.c * d;
-      node.position.y = a.y + a.s * d;
-    },
-  );
 }

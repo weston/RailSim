@@ -1,15 +1,22 @@
+import { maruyama, sherpa } from './wayside-usui.js';
+import { oyashirazu } from './wayside-oyashirazu.js';
+import { kisoArch, postTown } from './wayside-narai.js';
+import { tulipTower } from './wayside-tonami.js';
+import { shirahige } from './wayside-shirahige.js';
+import { switchback, overlook, hasagake } from './wayside-obasute.js';
+import { waterGate, eri } from './wayside-biwa.js';
 import { grove, produce, barn } from './wayside-farms.js';
 import { moat, uzumi } from './wayside-moat.js';
 import { block } from './wayside-rail.js';
-import { regatta, palm } from './wayside-coast.js';
+import { regatta } from './wayside-coast.js';
 import { greenhouse } from './wayside-country.js';
 import { house } from './wayside-town.js';
-import { gate } from './wayside-historic.js';
+import { lakeCruise } from './wayside-tourboat.js';
+import { hamana, bentenjima } from './wayside-hamana.js';
 import {
   kurobe,
   ropeway,
   brickArches,
-  switchback,
   terraces,
   paddyHut,
   timberWalk,
@@ -55,15 +62,6 @@ function farmstead(p, s, side) {
   }
 }
 
-export function waterGate(p, s, side) {
-  const f = p.water(s, side * 39, (side < 0 ? Math.PI : 0) - side * 0.69);
-  gate(f, 2.18);
-  for (let j = -3; j <= 3; j++) {
-    const g = f.offset(j * 3.25, -7, 0);
-    g.drum(0, 0, 0.84, 0.099, 1.93, iron);
-    g.oval(0, 0, 1.84, 0.31, 0.31, 0.34, white);
-  }
-}
 export function rafts(p, s, side) {
   for (let k = 0; k < 4; k++) {
     const f = p.water(s, side * (39 + k * 17), 0.19);
@@ -115,40 +113,6 @@ function geyser(p, s, side) {
   }
 }
 
-export function postTown(p) {
-  const timber = 0x593b27,
-    clay = 0xc59263,
-    r = p.random;
-  for (const side of [-1, 1]) {
-    const main = side === -1;
-    for (let j = 0; j < 11; j++) {
-      const f = p.at(7.2 + j * 14.5, side * (main ? 16.3 : 24.2), -1, side < 0 ? Math.PI : 0);
-      const h = r() > 0.19 ? 6.34 : 3.92;
-      f.box(0, 0, h * 0.5, 13.82, 10, h, j % 3 === 1 ? 0x774b32 : timber);
-      f.box(0, -5.1, 1.75, 12, 0.28, 3.13, 0x261e1a);
-      for (const d of [-1, 1]) {
-        f.beam(0, d * 6.44, h - 0.27, 0, 0, h + 2.16, 14.34, iron, 0.43);
-        f.box(d * 6.36, -5.43, h * 0.49, 0.33, 0.39, h, clay);
-        f.box(d * 6.39, -5.29, 0.24, 0.54, 0.66, 0.62, 0x978a7c);
-      }
-      if (h > 5) {
-        f.beam(0, -5.12, 4.07, 0, -7.16, 3.31, 13.7, iron, 0.3);
-        f.box(0, -5.18, 5.14, 12, 0.24, 1.67, 0xeadac1);
-        for (let i = -11; i <= 11; i++) f.box(i * 0.52, -5.33, 5.17, 0.23, 0.27, 1.67, timber);
-      }
-      for (const d of [-1, 1]) {
-        f.box(d * 3, -5.54, 1.83, 3.84, 0.29, 3.09, 0x99714f);
-        for (let k = -3; k <= 3; k++) f.box(d * 3 + k * 0.53, -5.78, 1.72, 0.12, 0.23, 2.97, timber);
-      }
-      const tone = [0xa92f24, 0x283e60, 0x615b39][j % 3];
-      for (let k = -1; k <= 1; k++) f.box(k * 0.59, -5.62, 2.51, 0.54, 0.14, 1.02, tone);
-      f.oval(5.59, -6, 2.47, 0.38, 0.42, 0.68, 0xe64a2b);
-      f.box(0, -7.56, 0.11, 14.7, 0.51, 0.26, 0x77706b);
-      if (!main) f.tree(0, -11, 0, 6 + 5 * r(), 1);
-    }
-    grove(p, side, 45, true);
-  }
-}
 function carPort(p) {
   const colors = [white, iron, white, 0x9baeb9, 0xc03126, white, 0x305b8c];
   const side = -1;
@@ -177,6 +141,9 @@ function carShip(p, s, side) {
   for (let i = -9; i <= 9; i++) f.box(i * 3.89, 0, 18.16, 2.16, 18.04, 1.44, view);
 }
 export const chubuAreas = {
+  maruyama,
+  oyashirazu,
+  narai: postTown,
   alpine(p) {
     const side = -1;
     grove(p, side, 113, true);
@@ -218,37 +185,40 @@ export const chubuAreas = {
     grove(p, -1, 178, true);
   },
   moat,
-  hamana(p) {
-    const side = -1;
-    const f = p.water(80, side * 159);
-    f.oval(0, 0, -1.44, 91, 37, 4.61, 0xd2bb88);
-    for (let j = 0; j < 8; j++) palm(f.offset(j * 14 - 49, -side * 10, 1.29), 7 + p.random() * 6);
-  },
+  hamana,
   terraces,
+  overlook,
   postTown,
   carPort,
 };
 export const chubuSights = {
+  sherpa,
+  kisoArch,
   ropeway,
   brickArches,
   mountainHotel,
   farmstead,
+  tulipTower,
   tsuzumi,
   raptor,
   fukuisaurus,
   longNeck,
   regatta,
   waterGate,
+  shirahige,
+  eri,
   geyser,
   crowCastle,
   uzumi,
   paddyHut,
   switchback,
+  hasagake,
   rapids,
   granite,
   timberWalk,
   rafts,
+  lakeCruise,
   carShip,
-  bentenjima: (p, s, side) => gate(p.water(s, side * 22, side < 0 ? 1.26 : -1.49), 2.53),
+  bentenjima,
   teaHouse: (p, s, side) => barn(p.at(s, side * 46, -1), 0x739476),
 };

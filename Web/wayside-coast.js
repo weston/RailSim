@@ -1,3 +1,4 @@
+import { lit } from './wayside-light.js';
 // Small vessels sit on the waterline with visible rubbing strakes,
 // a wheelhouse and spars.
 const rock = 0x77736a,
@@ -23,8 +24,8 @@ export function beacon(p, s, side) {
   for (let i = 0; i < 5; i++)
     f.drum(0, 0, 11 + i * 3.72, 3.18 - 0.215 * i, 3.78, i === 1 || i === 3 ? red : foam);
   f.drum(0, 0, 28.26, 3.4, 0.69, slate);
-  f.drum(0, 0, 29.73, 1.93, 2.5, indigo);
-  f.drum(0, 0, 29.94, 1.97, 0.47, 0xffc442);
+  f.drum(0, 0, 29.73, 1.93, 2.5, lit(indigo, 0.65, 0xffbb5e));
+  f.drum(0, 0, 29.94, 1.97, 0.58, lit(0xffc442, 2.78, 0xffefac));
   f.drum(0, 0, 31.19, 2.43, 0.46, foam);
   f.oval(0, 0, 31.46, 2.22, 2.22, 1.58, red);
   f.drum(0, 0, 33, 0.095, 4.9, slate);
@@ -45,14 +46,15 @@ export function beacon(p, s, side) {
     );
   }
 }
-function fishingBoat(f, tone) {
+export function fishingBoat(f, tone) {
   f.oval(0, 0, 0.69, 8.6, 2.34, 1.76, tone);
   f.box(0, 0, 1.65, 13.17, 4.18, 0.43, foam);
   f.box(2, 0, 2.96, 4.94, 3.81, 2.71, foam);
-  f.box(2, 0, 3.59, 5, 3.94, 1.09, indigo);
+  f.box(2, 0, 3.59, 5, 3.94, 1.09, lit(indigo, 0.59, 0xffc77b));
   f.box(2, 0, 4.41, 5.71, 4.03, 0.3, steel);
   f.drum(-0.27, 0, 5.31, 0.14, 7.19, slate);
   f.box(-0.27, 0, 8.06, 0.24, 5, 0.14, slate);
+  f.box(-0.27, 0, 8.98, 0.34, 0.31, 0.27, lit(foam, 2.19, 0xffe4c2));
   for (const d of [-1, 1]) {
     f.beam(-0.2, d, 4.43, -5.36, d * 3.22, 6.42, 0.127, steel);
     for (let i = 0; i < 4; i++) f.oval(-2 - i * 1.37, d * 2.03, 1.79, 0.49, 0.52, 0.48, 0xe76320);
@@ -94,6 +96,7 @@ export function fishMarket(p, s, side) {
     for (let i = -2; i <= 2; i++) {
       g.box(i * 2.92, 0, 3.67, 2.11, 22, 7.32, foam);
       g.box(i * 2.92, 0, 2.79, 2.3, 22.2, 5.61, slate);
+      g.box(i * 2.92, -side * 11.18, 6.21, 1.75, 0.39, 0.27, lit(foam, 1.08, 0xcafffb));
       for (let k = 0; k < 4; k++)
         g.box(
           i * 2.9,

@@ -55,8 +55,10 @@ export function Shibecha(f) {
     g.windows(0, -7.65, 6.6 + i * 0.96, w * 0.82, 0.35, 0.75, glass);
   }
   for (const d of [-1, 1]) {
-    g.beam(d * 11.6, 0, 0, 0, 0, 14, 19, roof, 0.73);
-    g.beam(d * 11.6, 0, 0.45, 0, 0, 14.45, 19, snow, 0.38);
+    // One snow-covered slope with an exposed red fascia at each end.
+    // Two complete overlapping roofs flicker across the marsh.
+    g.beam(d * 11.6, 0, 0.22, 0, 0, 14.22, 17.6, snow, 0.85);
+    for (const edge of [-9.15, 9.15]) g.beam(d * 11.6, edge, 0, 0, edge, 14, 0.7, roof, 0.73);
     g.beam(d * 10.7, -9.41, 0, 0, -9.41, 13, 0.54, wood, 1.84);
     g.box(4.8 * d, -8.5, 3.25, 0.47, 0.56, 6.56, wood);
   }
@@ -168,8 +170,9 @@ export function Hakodate(f) {
 
 export function Sapporo(f) {
   const stone = 0xd7cdb8;
-  f.box(-8, 0, 11, 90, 16, 22.2, stone);
-  for (const z of [3.61, 10.46, 17.45]) f.windows(-8, 0, z, 90.24, 16.1, 4.52, glass);
+  // The end of the concourse comes into view from half a
+  // kilometre away. Fit the bands of glass between the stone floors.
+  f.offset(-8, 0, -0.1).floors(90, 16, 3, 7.3, stone, glass, 2.78);
   for (let i = -12; i <= 12; i++) f.box(-8 + i * 3.53, -8.2, 11, 0.74, 0.72, 22.35, pale);
   f.box(-8, 0, 22.2, 91.43, 17.2, 1, stone);
   f.box(-8, -8.75, 13.77, 11, 1.34, 17, 0x364d76);

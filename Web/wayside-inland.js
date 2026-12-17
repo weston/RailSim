@@ -1,3 +1,4 @@
+import { turntable } from './wayside-tadotsu.js';
 import { hoist, hamamatsu, nagoya } from './wayside-tokaido.js';
 import {
   tadotsu,
@@ -19,15 +20,16 @@ import {
   conveyor,
   hokuei,
   pears,
+  chiyo,
   pearStand,
   dunes,
   strand,
-  sandLift,
 } from './wayside-sanin.js';
+import { sandLift } from './wayside-lift.js';
 import { chizuPiers, hillVillage, loveStation, koiShelters, cedarTown, ishitani } from './wayside-chizu.js';
 import { grove } from './wayside-farms.js';
 import { block, truss } from './wayside-rail.js';
-import { sailboat } from './wayside-coast.js';
+import { benten, distantGate, localService } from './wayside-hamana.js';
 import { circle } from './wayside-kit.js';
 import { house } from './wayside-town.js';
 
@@ -37,31 +39,6 @@ const steel = 0x596c79,
   teal = 0x14848c,
   grey = 0x888987;
 
-// A parallel railway and its holiday traffic cross the shallow lake.
-function benten(p) {
-  const side = 1;
-  for (let j = 0; j < 8; j++) {
-    const f = p.water(10 + 20 * j, side * 62);
-    f.box(0, 0, 6, 21, 7.49, 1.03, steel);
-    f.box(0, 0, 6.68, 20.86, 7.72, 0.24, grey);
-    f.drum(0, 0, 2.91, 1.43, 6.89, grey);
-    for (const d of [-1, 1]) {
-      f.box(0, d * 2.49, 7.86, 21, 0.19, 0.26, white);
-      f.box(0, d * 2.49, 7.39, 0.19, 0.19, 1.21, white);
-    }
-    if (j % 3) {
-      f.box(0, 0, 8.28, 15.31, 2.81, 2.62, white);
-      f.box(0, 0, 8.69, 15.41, 2.91, 1.13, windows);
-      f.box(0, 0, 7.75, 15.47, 3.11, 0.33, teal);
-      for (let i = -3; i <= 3; i++) f.box(i * 2, 0, 8.21, 0.24, 3.1, 2, white);
-    }
-    if (j % 2) {
-      f.box(0, side * 3.41, 10, 0.26, 0.22, 6.7, steel);
-      f.box(0, side * 1, 13, 0.23, 5.17, 0.26, steel);
-    }
-  }
-  sailboat(p.water(51, side * 113, 0.29), 1.4);
-}
 function meieki(p) {
   const side = 1;
   for (let i = 0; i < 8; i++) {
@@ -118,6 +95,7 @@ export const inlandAreas = {
   quarry,
   hokuei,
   pears,
+  chiyo,
   dunes,
   chizuPiers,
   loveStation,
@@ -140,7 +118,10 @@ export const inlandAreas = {
   yoshino,
 };
 export const inlandSights = {
+  turntable,
   hoist,
+  distantGate,
+  localService,
   inlandShip,
   mill,
   matsuKeep,

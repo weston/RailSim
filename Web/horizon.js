@@ -355,7 +355,7 @@ export function horizon(scene, sky, { map, japan, fuji, peaks, shortHeights }) {
       size.value.set(area.width, area.height);
     }
     mountains.geometry = compact ? low : high;
-    const visible = distance.light(locate ? daylight(shift.profile, s.position) : 0);
+    const visible = distance.light(locate ? daylight(shift.profile, s.position) : 0, shift, s.position);
     skyDome.visible = mountains.visible = visible;
     // Switching from the procedural sky to an equirectangular background
     // forces a cube conversion and new shaders on the first tunnel frame.
