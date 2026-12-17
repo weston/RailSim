@@ -226,16 +226,20 @@ These **10 pairs** brought the total to 946 comparisons with main across the dif
 
 Look through the **left window**. From Kobe you can follow Akashi Kaikyo Bridge past the green hall. Coming into Tottori, pink chairs disappear behind the cab pillar and reappear against the dunes. The E233 from Osaka has deer in front and a pagoda to the left as it enters Nara.
 
-These 102 pairs use the same two builds as the five rides home. Driver includes the side window and stops above the destination display. Outside shows the whole frame. Both cameras use the outbound daylight E233 at the [normal-speed timing markers](TrackScenery.md#photographing-the-markers). Together the comparison sheets now contain **1,048 pairs with main** across the different fleets.
+Try the return E233 from **Akita**. At 35.5% a pink Komachi fills the right side of the windscreen. Switch to Outside at 44.7% to see it among the maples. From **Nara**, a pagoda and deer mark the way to Osaka. Follow the row of vermilion gates to Kyoto.
 
-| Region | Cab windows | Looking back | Track |
+Each region has four sets of daylight comparisons at the [timing markers](TrackScenery.md#photographing-the-markers). Driver shows the front and side windows above the destination display. Outside shows the whole frame. Read the percentages from the station where you boarded.
+
+| Region | Outbound | Return | Track |
 | --- | --- | --- | --- |
-| [Tokyo and the Kanto plain](#tokyo-and-the-kanto-plain) | [Driver](Captures/Track/Markers-Kanto-Driver.webp) | [Outside](Captures/Track/Markers-Kanto-Outside.webp) | [Diagram](Captures/Track/Track-Kanto.webp) |
-| [Tohoku and Hokkaido](#tohoku-and-hokkaido) | [Driver](Captures/Track/Markers-North-Driver.webp) | [Outside](Captures/Track/Markers-North-Outside.webp) | [Diagram](Captures/Track/Track-North.webp) |
-| [The mountains and the Sea of Japan](#the-mountains-and-the-sea-of-japan) | [Driver](Captures/Track/Markers-Chubu-Driver.webp) | [Outside](Captures/Track/Markers-Chubu-Outside.webp) | [Diagram](Captures/Track/Track-Chubu.webp) |
-| [The Tokaido and Kansai](#the-tokaido-and-kansai) | [Driver](Captures/Track/Markers-Kansai-Driver.webp) | [Outside](Captures/Track/Markers-Kansai-Outside.webp) | [Diagram](Captures/Track/Track-Kansai.webp) |
-| [The Sanyo coast and Kyushu](#the-sanyo-coast-and-kyushu) | [Driver](Captures/Track/Markers-West-Driver.webp) | [Outside](Captures/Track/Markers-West-Outside.webp) | [Diagram](Captures/Track/Track-West.webp) |
-| [Shikoku and the Sanin lines](#shikoku-and-the-sanin-lines) | [Driver](Captures/Track/Markers-Inland-Driver.webp) | [Outside](Captures/Track/Markers-Inland-Outside.webp) | [Diagram](Captures/Track/Track-Inland.webp) |
+| [Tokyo and the Kanto plain](#tokyo-and-the-kanto-plain) | [Driver](Captures/Track/Markers-Kanto-Driver.webp) · [Outside](Captures/Track/Markers-Kanto-Outside.webp) | [Driver](Captures/Track/Home-Kanto-Driver.webp) · [Outside](Captures/Track/Home-Kanto-Outside.webp) | [Diagram](Captures/Track/Track-Kanto.webp) |
+| [Tohoku and Hokkaido](#tohoku-and-hokkaido) | [Driver](Captures/Track/Markers-North-Driver.webp) · [Outside](Captures/Track/Markers-North-Outside.webp) | [Driver](Captures/Track/Home-North-Driver.webp) · [Outside](Captures/Track/Home-North-Outside.webp) | [Diagram](Captures/Track/Track-North.webp) |
+| [The mountains and the Sea of Japan](#the-mountains-and-the-sea-of-japan) | [Driver](Captures/Track/Markers-Chubu-Driver.webp) · [Outside](Captures/Track/Markers-Chubu-Outside.webp) | [Driver](Captures/Track/Home-Chubu-Driver.webp) · [Outside](Captures/Track/Home-Chubu-Outside.webp) | [Diagram](Captures/Track/Track-Chubu.webp) |
+| [The Tokaido and Kansai](#the-tokaido-and-kansai) | [Driver](Captures/Track/Markers-Kansai-Driver.webp) · [Outside](Captures/Track/Markers-Kansai-Outside.webp) | [Driver](Captures/Track/Home-Kansai-Driver.webp) · [Outside](Captures/Track/Home-Kansai-Outside.webp) | [Diagram](Captures/Track/Track-Kansai.webp) |
+| [The Sanyo coast and Kyushu](#the-sanyo-coast-and-kyushu) | [Driver](Captures/Track/Markers-West-Driver.webp) · [Outside](Captures/Track/Markers-West-Outside.webp) | [Driver](Captures/Track/Home-West-Driver.webp) · [Outside](Captures/Track/Home-West-Outside.webp) | [Diagram](Captures/Track/Track-West.webp) |
+| [Shikoku and the Sanin lines](#shikoku-and-the-sanin-lines) | [Driver](Captures/Track/Markers-Inland-Driver.webp) · [Outside](Captures/Track/Markers-Inland-Outside.webp) | [Driver](Captures/Track/Home-Inland-Driver.webp) · [Outside](Captures/Track/Home-Inland-Outside.webp) | [Diagram](Captures/Track/Track-Inland.webp) |
+
+That gives **204 matched pairs** across 51 lines in both directions and both cameras on the 70-train builds. Ten of them also appear in [Five rides home](#five-rides-home). Counting each pair once brings the total across fleets to **1,140 comparisons with main**.
 
 ### Comparing revisions
 
@@ -270,7 +274,7 @@ The [five-train cab guide](https://github.com/weston/kaitrain2/blob/110ed664cfb8
 
 ## Tokyo and the Kanto plain
 
-70 trains · [Both windows](Captures/Track/Markers-Kanto-Driver.webp) · [Outside](Captures/Track/Markers-Kanto-Outside.webp) · [Track diagrams](Captures/Track/Track-Kanto.webp)
+70 trains · Outbound [Driver](Captures/Track/Markers-Kanto-Driver.webp) · [Outside](Captures/Track/Markers-Kanto-Outside.webp) · Return [Driver](Captures/Track/Home-Kanto-Driver.webp) · [Outside](Captures/Track/Home-Kanto-Outside.webp) · [Track diagrams](Captures/Track/Track-Kanto.webp)
 
 54 trains · [Driver](Captures/Track/Kanto-Driver.webp) · [Outside](Captures/Track/Kanto-Outside.webp) · [Phone in both directions](Captures/Track/Phone-Kanto.webp)
 
@@ -285,7 +289,7 @@ The [five-train cab guide](https://github.com/weston/kaitrain2/blob/110ed664cfb8
 
 ## Tohoku and Hokkaido
 
-70 trains · [Both windows](Captures/Track/Markers-North-Driver.webp) · [Outside](Captures/Track/Markers-North-Outside.webp) · [Track diagrams](Captures/Track/Track-North.webp)
+70 trains · Outbound [Driver](Captures/Track/Markers-North-Driver.webp) · [Outside](Captures/Track/Markers-North-Outside.webp) · Return [Driver](Captures/Track/Home-North-Driver.webp) · [Outside](Captures/Track/Home-North-Outside.webp) · [Track diagrams](Captures/Track/Track-North.webp)
 
 54 trains · [Driver](Captures/Track/North-Driver.webp) · [Outside](Captures/Track/North-Outside.webp) · [Phone in both directions](Captures/Track/Phone-North.webp)
 
@@ -304,7 +308,7 @@ The [five-train cab guide](https://github.com/weston/kaitrain2/blob/110ed664cfb8
 
 ## The mountains and the Sea of Japan
 
-70 trains · [Both windows](Captures/Track/Markers-Chubu-Driver.webp) · [Outside](Captures/Track/Markers-Chubu-Outside.webp) · [Track diagrams](Captures/Track/Track-Chubu.webp)
+70 trains · Outbound [Driver](Captures/Track/Markers-Chubu-Driver.webp) · [Outside](Captures/Track/Markers-Chubu-Outside.webp) · Return [Driver](Captures/Track/Home-Chubu-Driver.webp) · [Outside](Captures/Track/Home-Chubu-Outside.webp) · [Track diagrams](Captures/Track/Track-Chubu.webp)
 
 54 trains · [Driver](Captures/Track/Chubu-Driver.webp) · [Outside](Captures/Track/Chubu-Outside.webp) · [Phone in both directions](Captures/Track/Phone-Chubu.webp)
 
@@ -322,7 +326,7 @@ The [five-train cab guide](https://github.com/weston/kaitrain2/blob/110ed664cfb8
 
 ## The Tokaido and Kansai
 
-70 trains · [Both windows](Captures/Track/Markers-Kansai-Driver.webp) · [Outside](Captures/Track/Markers-Kansai-Outside.webp) · [Track diagrams](Captures/Track/Track-Kansai.webp)
+70 trains · Outbound [Driver](Captures/Track/Markers-Kansai-Driver.webp) · [Outside](Captures/Track/Markers-Kansai-Outside.webp) · Return [Driver](Captures/Track/Home-Kansai-Driver.webp) · [Outside](Captures/Track/Home-Kansai-Outside.webp) · [Track diagrams](Captures/Track/Track-Kansai.webp)
 
 54 trains · [Driver](Captures/Track/Kansai-Driver.webp) · [Outside](Captures/Track/Kansai-Outside.webp) · [Phone in both directions](Captures/Track/Phone-Kansai.webp)
 
@@ -341,7 +345,7 @@ The [five-train cab guide](https://github.com/weston/kaitrain2/blob/110ed664cfb8
 
 ## The Sanyo coast and Kyushu
 
-70 trains · [Both windows](Captures/Track/Markers-West-Driver.webp) · [Outside](Captures/Track/Markers-West-Outside.webp) · [Track diagrams](Captures/Track/Track-West.webp)
+70 trains · Outbound [Driver](Captures/Track/Markers-West-Driver.webp) · [Outside](Captures/Track/Markers-West-Outside.webp) · Return [Driver](Captures/Track/Home-West-Driver.webp) · [Outside](Captures/Track/Home-West-Outside.webp) · [Track diagrams](Captures/Track/Track-West.webp)
 
 54 trains · [Driver](Captures/Track/West-Driver.webp) · [Outside](Captures/Track/West-Outside.webp) · [Phone in both directions](Captures/Track/Phone-West.webp)
 
@@ -360,7 +364,7 @@ The [five-train cab guide](https://github.com/weston/kaitrain2/blob/110ed664cfb8
 
 ## Shikoku and the Sanin lines
 
-70 trains · [Both windows](Captures/Track/Markers-Inland-Driver.webp) · [Outside](Captures/Track/Markers-Inland-Outside.webp) · [Track diagrams](Captures/Track/Track-Inland.webp)
+70 trains · Outbound [Driver](Captures/Track/Markers-Inland-Driver.webp) · [Outside](Captures/Track/Markers-Inland-Outside.webp) · Return [Driver](Captures/Track/Home-Inland-Driver.webp) · [Outside](Captures/Track/Home-Inland-Outside.webp) · [Track diagrams](Captures/Track/Track-Inland.webp)
 
 54 trains · [Driver](Captures/Track/Inland-Driver.webp) · [Outside](Captures/Track/Inland-Outside.webp) · [Phone in both directions](Captures/Track/Phone-Inland.webp)
 
