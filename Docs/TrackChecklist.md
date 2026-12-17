@@ -1,6 +1,6 @@
 # A view from every cab
 
-[Cab views by train and direction](TrackFleetSightlines.csv) · [Five rides home](#five-rides-home) · [Two crossings at 20%](#reading-the-curves) · [Normal speed at each landmark](TrackScenery.md#timings-at-the-photographed-locations) · [Frame times on the 70-train builds](TrackRailTimings.csv) · [How long it takes to board](TrackScenery.md#boarding-and-frame-times) · [Frame times by line](TrackPerformance.md#frame-times-by-line) · [Through the gate at Miyajima](#a-ferry-through-the-gate-at-miyajima) · [Kayanuma at sunset](#a-yellow-flag-at-kayanuma) · [Six trains on the 70-train builds](#six-trains-from-the-vines-to-the-springs) · [Five round trips](#five-short-rides-with-the-instruments-in-view) · [Five from Driver](Captures/Track/Driver.webp) · [Five from Outside](Captures/Track/Outside.webp) · [How the track works and source photographs](TrackScenery.md) · [Original 51-line comparison](RouteScenery.md#driver-and-outside-checklist)
+[Both cameras on all 51 lines with 70 trains](#the-51-lines-on-the-70-train-builds) · [Cab views by train and direction](TrackFleetSightlines.csv) · [Five rides home](#five-rides-home) · [Two crossings at 20%](#reading-the-curves) · [Normal speed at each landmark](TrackScenery.md#timings-at-the-photographed-locations) · [Frame times on the 70-train builds](TrackRailTimings.csv) · [How long it takes to board](TrackScenery.md#boarding-and-frame-times) · [Frame times by line](TrackPerformance.md#frame-times-by-line) · [Through the gate at Miyajima](#a-ferry-through-the-gate-at-miyajima) · [Kayanuma at sunset](#a-yellow-flag-at-kayanuma) · [Six trains on the 70-train builds](#six-trains-from-the-vines-to-the-springs) · [Five round trips](#five-short-rides-with-the-instruments-in-view) · [Five from Driver](Captures/Track/Driver.webp) · [Five from Outside](Captures/Track/Outside.webp) · [How the track works and source photographs](TrackScenery.md) · [Original 51-line comparison](RouteScenery.md#driver-and-outside-checklist)
 
 Try the two rides from Takamatsu. Both pass a railcar turning at Tadotsu. One stays on the coast and meets a freight train at the paper mill. The other loses its wires and winds into the gorge below the vine bridge.
 
@@ -218,7 +218,22 @@ These **12 pairs** brought the total to 936 comparisons with main. The top four 
 
 On the way back from Takamatsu, look right just under halfway across the ride. Can you find the little white lighthouse before it slips behind a truss? Try [Driver](Captures/Track/Markers-Driver.webp), then [Outside](Captures/Track/Markers-Outside.webp). The train from Yokohama has company in the left window. The cranes on the way to Kushiro stand almost level with the cab.
 
-These **10 pairs** bring the total to **946 comparisons with main** across the different fleets. Both [77ceac0](https://github.com/weston/kaitrain2/commit/77ceac0c2ba61a1fc7e6e099c64c508719e567d7) and [38067d6](https://github.com/weston/kaitrain2/commit/38067d69ab72cd2b325a7726199617c7677b340f) include the [first scenery pass](https://github.com/weston/kaitrain2/pull/1). The pictures use the [same markers as the timing runs](TrackScenery.md#photographing-the-markers), the same E233 in daylight and the same hidden HUD. Read the percentages from the return station.
+These **10 pairs** brought the total to 946 comparisons with main across the different fleets. Both [77ceac0](https://github.com/weston/kaitrain2/commit/77ceac0c2ba61a1fc7e6e099c64c508719e567d7) and [38067d6](https://github.com/weston/kaitrain2/commit/38067d69ab72cd2b325a7726199617c7677b340f) include the [first scenery pass](https://github.com/weston/kaitrain2/pull/1). The pictures use the [same markers as the timing runs](TrackScenery.md#photographing-the-markers), the same E233 in daylight and the same hidden HUD. Read the percentages from the return station.
+
+### The 51 lines on the 70-train builds
+
+Look through the **left window**. From Kobe you can follow Akashi Kaikyo Bridge past the green hall. Coming into Tottori, pink chairs disappear behind the cab pillar and reappear against the dunes. The E233 from Osaka has deer in front and a pagoda to the left as it enters Nara.
+
+These 102 pairs use the same two builds as the five rides home. Driver includes the side window and stops above the destination display. Outside shows the whole frame. Both cameras use the outbound daylight E233 at the [normal-speed timing markers](TrackScenery.md#photographing-the-markers). Together the comparison sheets now contain **1,048 pairs with main** across the different fleets.
+
+| Region | Cab windows | Looking back | Track |
+| --- | --- | --- | --- |
+| [Tokyo and the Kanto plain](#tokyo-and-the-kanto-plain) | [Driver](Captures/Track/Markers-Kanto-Driver.webp) | [Outside](Captures/Track/Markers-Kanto-Outside.webp) | [Diagram](Captures/Track/Track-Kanto.webp) |
+| [Tohoku and Hokkaido](#tohoku-and-hokkaido) | [Driver](Captures/Track/Markers-North-Driver.webp) | [Outside](Captures/Track/Markers-North-Outside.webp) | [Diagram](Captures/Track/Track-North.webp) |
+| [The mountains and the Sea of Japan](#the-mountains-and-the-sea-of-japan) | [Driver](Captures/Track/Markers-Chubu-Driver.webp) | [Outside](Captures/Track/Markers-Chubu-Outside.webp) | [Diagram](Captures/Track/Track-Chubu.webp) |
+| [The Tokaido and Kansai](#the-tokaido-and-kansai) | [Driver](Captures/Track/Markers-Kansai-Driver.webp) | [Outside](Captures/Track/Markers-Kansai-Outside.webp) | [Diagram](Captures/Track/Track-Kansai.webp) |
+| [The Sanyo coast and Kyushu](#the-sanyo-coast-and-kyushu) | [Driver](Captures/Track/Markers-West-Driver.webp) | [Outside](Captures/Track/Markers-West-Outside.webp) | [Diagram](Captures/Track/Track-West.webp) |
+| [Shikoku and the Sanin lines](#shikoku-and-the-sanin-lines) | [Driver](Captures/Track/Markers-Inland-Driver.webp) | [Outside](Captures/Track/Markers-Inland-Outside.webp) | [Diagram](Captures/Track/Track-Inland.webp) |
 
 ### Comparing revisions
 
@@ -238,10 +253,10 @@ Through the steam cab window watch [the end of the platform](Captures/Track/Plat
 
 The [five-train cab guide](https://github.com/weston/kaitrain2/blob/110ed664cfb83678a3071c6a91c1818b0c03cef2/Docs/TrackSightlines.csv) goes with the first 500 pairs. The [six-train guide](https://github.com/weston/kaitrain2/blob/9e687cccdb4942b24621f1e2ef95e577f8b22d10/Docs/TrackSightlines.csv) adds the Chuo Rapid. The [earlier Chuo round trip](https://github.com/weston/kaitrain2/blob/2e8dd835d20de1fc95b93f0e8009594837771964/Docs/TrackChecklist.md#reading-the-sheets) used the 55-train builds.
 
-- The regional sheets contain **204 matched pairs** from the running game. Each pair uses the same short E233 ticket, camera, direction, progress, daytime sky and hidden HUD. The desktop Driver and Outside views both go out. Outside looks back. The phone views go out and back in portrait WebKit at 390 × 844.
+- The 54-train regional sheets contain **204 matched pairs** from the running game. Each pair uses the same short E233 ticket, camera, direction, progress, daytime sky and hidden HUD. The desktop Driver and Outside views both go out. Outside looks back. The phone views go out and back in portrait WebKit at 390 × 844.
 - The 51 individual journeys reuse each regional Driver and Outside pair and add **204 more pairs** at other points along the line.
 - The last two numeric columns give percentages from the **boarding station**. A return view at 10 means 10% of the way back. The camera often sees the same place before reaching it in either direction. The [visibility test](../Web/route-sight-checks.mjs) checks the [phone positions](../Web/route-sights.mjs) in all four layouts.
-- The first two numeric columns describe the outbound E233. The number of tracks counts the open running lines. The two grades give the steepest planned climb and descent in metres per kilometre. The diagrams compare [main](https://github.com/weston/kaitrain2/commit/4fe326eb43a8e2c0a30a792a84ab73bfc6c9ea42) and [scenery](https://github.com/weston/kaitrain2/commit/c7317d5e4ef9cce60a606676fcc547749b178aab) with the same 60-train fleet, sampling each E233 ticket every eight metres. Their right panel shows where the other tracks move closer or farther away. Other trains can have different distances and approaches.
+- The first two numeric columns describe the outbound E233 on the 70-train builds. The track count includes all open running lines. The grades give the steepest planned climb and descent in metres per kilometre, rounded to the nearest whole number. The diagrams compare [main](https://github.com/weston/kaitrain2/commit/77ceac0c2ba61a1fc7e6e099c64c508719e567d7) and [scenery](https://github.com/weston/kaitrain2/commit/38067d69ab72cd2b325a7726199617c7677b340f) every eight metres. The right panel shows the separation between tracks. Other trains can have different distances and approaches.
 - Another **42 pairs** cover six crossings and fifteen night rides. In these sheets Outside shows the return. The five-ride samplers reuse frames from the regional galleries.
 - Look [past the E5 window pillars](Captures/Track/E5-Windscreen.webp) in **three pairs**. Spot the truck in the apple orchard outside Aomori, the first suspension tower above Maiko and the waterfall at Ikura. The [cab guide](TrackFleetSightlines.csv) lists these points under E5.
 - The [longer E5 tickets from Driver](Captures/Track/E5-Driver.webp) and [Outside](Captures/Track/E5-Outside.webp) add **20 more pairs**. Look for the airport train on the rising branch at Hineno, and try both directions along Yokohama’s waterfront. These are still short rides. The game selects a longer stretch of track for this train.
@@ -253,7 +268,9 @@ The [five-train cab guide](https://github.com/weston/kaitrain2/blob/110ed664cfb8
 
 ## Tokyo and the Kanto plain
 
-[Driver](Captures/Track/Kanto-Driver.webp) · [Outside](Captures/Track/Kanto-Outside.webp) · [Phone in both directions](Captures/Track/Phone-Kanto.webp) · [Track diagrams](Captures/Track/Track-Kanto.webp)
+70 trains · [Both windows](Captures/Track/Markers-Kanto-Driver.webp) · [Outside](Captures/Track/Markers-Kanto-Outside.webp) · [Track diagrams](Captures/Track/Track-Kanto.webp)
+
+54 trains · [Driver](Captures/Track/Kanto-Driver.webp) · [Outside](Captures/Track/Kanto-Outside.webp) · [Phone in both directions](Captures/Track/Phone-Kanto.webp)
 
 | Line | km · tracks | Up / down (‰) | Driver / Outside | Phone out / back | What to find with the HUD hidden |
 | --- | ---: | ---: | ---: | ---: | --- |
@@ -266,7 +283,9 @@ The [five-train cab guide](https://github.com/weston/kaitrain2/blob/110ed664cfb8
 
 ## Tohoku and Hokkaido
 
-[Driver](Captures/Track/North-Driver.webp) · [Outside](Captures/Track/North-Outside.webp) · [Phone in both directions](Captures/Track/Phone-North.webp) · [Track diagrams](Captures/Track/Track-North.webp)
+70 trains · [Both windows](Captures/Track/Markers-North-Driver.webp) · [Outside](Captures/Track/Markers-North-Outside.webp) · [Track diagrams](Captures/Track/Track-North.webp)
+
+54 trains · [Driver](Captures/Track/North-Driver.webp) · [Outside](Captures/Track/North-Outside.webp) · [Phone in both directions](Captures/Track/Phone-North.webp)
 
 | Line | km · tracks | Up / down (‰) | Driver / Outside | Phone out / back | What to find with the HUD hidden |
 | --- | ---: | ---: | ---: | ---: | --- |
@@ -283,7 +302,9 @@ The [five-train cab guide](https://github.com/weston/kaitrain2/blob/110ed664cfb8
 
 ## The mountains and the Sea of Japan
 
-[Driver](Captures/Track/Chubu-Driver.webp) · [Outside](Captures/Track/Chubu-Outside.webp) · [Phone in both directions](Captures/Track/Phone-Chubu.webp) · [Track diagrams](Captures/Track/Track-Chubu.webp)
+70 trains · [Both windows](Captures/Track/Markers-Chubu-Driver.webp) · [Outside](Captures/Track/Markers-Chubu-Outside.webp) · [Track diagrams](Captures/Track/Track-Chubu.webp)
+
+54 trains · [Driver](Captures/Track/Chubu-Driver.webp) · [Outside](Captures/Track/Chubu-Outside.webp) · [Phone in both directions](Captures/Track/Phone-Chubu.webp)
 
 | Line | km · tracks | Up / down (‰) | Driver / Outside | Phone out / back | What to find with the HUD hidden |
 | --- | ---: | ---: | ---: | ---: | --- |
@@ -299,7 +320,9 @@ The [five-train cab guide](https://github.com/weston/kaitrain2/blob/110ed664cfb8
 
 ## The Tokaido and Kansai
 
-[Driver](Captures/Track/Kansai-Driver.webp) · [Outside](Captures/Track/Kansai-Outside.webp) · [Phone in both directions](Captures/Track/Phone-Kansai.webp) · [Track diagrams](Captures/Track/Track-Kansai.webp)
+70 trains · [Both windows](Captures/Track/Markers-Kansai-Driver.webp) · [Outside](Captures/Track/Markers-Kansai-Outside.webp) · [Track diagrams](Captures/Track/Track-Kansai.webp)
+
+54 trains · [Driver](Captures/Track/Kansai-Driver.webp) · [Outside](Captures/Track/Kansai-Outside.webp) · [Phone in both directions](Captures/Track/Phone-Kansai.webp)
 
 | Line | km · tracks | Up / down (‰) | Driver / Outside | Phone out / back | What to find with the HUD hidden |
 | --- | ---: | ---: | ---: | ---: | --- |
@@ -316,7 +339,9 @@ The [five-train cab guide](https://github.com/weston/kaitrain2/blob/110ed664cfb8
 
 ## The Sanyo coast and Kyushu
 
-[Driver](Captures/Track/West-Driver.webp) · [Outside](Captures/Track/West-Outside.webp) · [Phone in both directions](Captures/Track/Phone-West.webp) · [Track diagrams](Captures/Track/Track-West.webp)
+70 trains · [Both windows](Captures/Track/Markers-West-Driver.webp) · [Outside](Captures/Track/Markers-West-Outside.webp) · [Track diagrams](Captures/Track/Track-West.webp)
+
+54 trains · [Driver](Captures/Track/West-Driver.webp) · [Outside](Captures/Track/West-Outside.webp) · [Phone in both directions](Captures/Track/Phone-West.webp)
 
 | Line | km · tracks | Up / down (‰) | Driver / Outside | Phone out / back | What to find with the HUD hidden |
 | --- | ---: | ---: | ---: | ---: | --- |
@@ -333,13 +358,15 @@ The [five-train cab guide](https://github.com/weston/kaitrain2/blob/110ed664cfb8
 
 ## Shikoku and the Sanin lines
 
-[Driver](Captures/Track/Inland-Driver.webp) · [Outside](Captures/Track/Inland-Outside.webp) · [Phone in both directions](Captures/Track/Phone-Inland.webp) · [Track diagrams](Captures/Track/Track-Inland.webp)
+70 trains · [Both windows](Captures/Track/Markers-Inland-Driver.webp) · [Outside](Captures/Track/Markers-Inland-Outside.webp) · [Track diagrams](Captures/Track/Track-Inland.webp)
+
+54 trains · [Driver](Captures/Track/Inland-Driver.webp) · [Outside](Captures/Track/Inland-Outside.webp) · [Phone in both directions](Captures/Track/Phone-Inland.webp)
 
 | Line | km · tracks | Up / down (‰) | Driver / Outside | Phone out / back | What to find with the HUD hidden |
 | --- | ---: | ---: | ---: | ---: | --- |
 | [41 Okayama → Takamatsu](Captures/Routes/41.webp) | [2.24 · 2](Captures/Track/Line-41.webp) | 15 / 18 | 40 / 57 | 44.5 / 38.5 | The stay cables open out to the houses on Iwakuro and the white lighthouse on Nabeshima. Look for the next suspension tower. |
 | [42 Takamatsu → Matsuyama](Captures/Routes/42.webp) | [2.88 · 2](Captures/Track/Line-42.webp) | 14 / 9 | 10 / 16 | 38 / 42 | See the turntable at Tadotsu, then follow the coast past the paper mill. Citrus rows and a hilltop castle mark the approach to Matsuyama. |
-| [43 Takamatsu → Kochi](Captures/Routes/43.webp) | [2.24 · 1](Captures/Track/Line-43.webp) | 24 / 21 | 45 / 54 | 44 / 40 | Leave the same turntable for a single mountain line. Beyond Oboke, watch for the woven footbridge over the Yoshino and high terraces. |
+| [43 Takamatsu → Kochi](Captures/Routes/43.webp) | [2.24 · 1](Captures/Track/Line-43.webp) | 23 / 20 | 45 / 54 | 44 / 40 | Leave the same turntable for a single mountain line. Beyond Oboke, watch for the woven footbridge over the Yoshino and high terraces. |
 | [44 Okayama → Yonago](Captures/Routes/44.webp) | [2.24 · 2](Captures/Track/Line-44.webp) | 22 / 12 | 30 / 43 | 28 / 54 | Between the Takahashi crossings, follow the green footbridge to the waterfall at Ikura. The quarry conveyor and the view towards Daisen follow. |
 | [45 Yonago → Tottori](Captures/Routes/45.webp) | [2.24 · 1](Captures/Track/Line-45.webp) | 12 / 6 | 69.5 / 82.5 | 69 / 15.5 | After the wind farm and pear rows, look left through the silver Chiyo truss for the older green bridge. Pink chairs pass above the dunes. |
 | [46 Kyoto → Tottori](Captures/Routes/46.webp) | [2.88 · 2](Captures/Track/Line-46.webp) | 23 / 19 | 60 / 66 | 59 / 32 | Pass the Akashi approach, then turn inland. After the overhead wires end, find the hearts on the pink shelters at Koi-Yamagata. |

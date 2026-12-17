@@ -1,15 +1,18 @@
 // Compare the two *built* railways. Sample their native frames along
 // the boarded E233 route, including its actual ticket length and grade.
 import assert from 'node:assert/strict';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { withGame } from './route-browser.mjs';
 import { routes } from './routes.js';
 import { galleries } from './route-frames.mjs';
+import { moments } from './route-sights.mjs';
+import { marker } from './track-views.mjs';
 
 const {
   BEFORE_BUILD = 'BuildLocal/Before',
   BUILD = 'BuildLocal/Web',
   OUT = 'Docs/Captures/Routes',
+  CHECKLIST,
 } = process.env;
 await mkdir(OUT, { recursive: true });
 
@@ -72,6 +75,7 @@ async function sample(ids) {
       length,
       tracks,
       steepest,
+      grades: run.course?.map((knot) => 1000 * knot[2]),
       heading,
       centres,
       inner,
@@ -81,6 +85,39 @@ async function sample(ids) {
     release();
   }
   return traces;
+}
+
+// A new formation can need a longer straight beside the platform. Check
+// the resulting ticket and planned grades, as well as the marked photos.
+async function checkGuide(file, data) {
+  const rows = (await readFile(file, 'utf8')).split('\n').filter((s) => /^\| \[\d\d /.test(s));
+  assert.equal(rows.length, data.length, 'Expected one checklist entry per line');
+  for (const { id, length, tracks, inner, grades } of data) {
+    const key = String(id).padStart(2, '0');
+    const { a, b } = routes[id];
+    const line = rows.find((s) => s.startsWith('| [' + key + ' '));
+    assert.ok(line, 'Missing line ' + key);
+    const count = tracks === 2 && inner.length ? 4 : tracks;
+    const up = Math.round(Math.max(...grades));
+    const down = Math.round(-Math.min(...grades));
+    const [phoneId, , out, back] = moments[id];
+    assert.equal(phoneId, id);
+    assert.deepEqual(
+      line
+        .split('|')
+        .slice(1, 6)
+        .map((s) => s.trim()),
+      [
+        `[${key} ${a} → ${b}](Captures/Routes/${key}.webp)`,
+        `[${(length / 1000).toFixed(2)} · ${count}](Captures/Track/Line-${key}.webp)`,
+        up + ' / ' + down,
+        marker(id, 1, false) + ' / ' + marker(id, 3, false),
+        out + ' / ' + back,
+      ],
+      'Check the E233 row for ' + a + ' → ' + b,
+    );
+  }
+  console.log(data.length, 'checklist rows match the boarded E233 and the photograph positions');
 }
 
 function sheet({ title, rows }) {
@@ -310,6 +347,7 @@ for (const build of [BEFORE_BUILD, BUILD]) {
       before = data;
       return;
     }
+    if (CHECKLIST) await checkGuide(CHECKLIST, data);
     for (const [region, title, lines] of galleries) {
       const rows = lines.map(([id]) => ({
         ride: routes[id].a + ' → ' + routes[id].b,

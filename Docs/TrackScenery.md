@@ -615,6 +615,10 @@ On [the 70-train build](https://github.com/weston/kaitrain2/commit/da89d10467f52
 
 The [regional diagrams](TrackChecklist.md) show heading, elevation and spacing along the same ticket. The [plotter](../Web/route-traces.mjs) samples the native railway every eight metres and measures the shift of the formation centre. At Kyoto the two local lines use the [turnout curve](../Source/kaitrain2/Core/LocalLines.cpp) between the outside tracks. On the Akita diagram the second line appears only at Shidonai. A dashed line can disappear underneath the solid one where the two versions agree. Shading marks spans, bores, intermediate platforms and crossings on the new alignment.
 
+The fleet affects the shape even on a ticket with the same length. On 23 E233 rides, the [station planner](../Web/route-profile.js) allows room for the C62 with its longer train. On the 60-train builds the EF210 needed 286 metres. On the 70-train builds the C62 needs 302. With eight metres of clearance, the reserved straight at each end grew from 294 to 310 metres.
+
+On Takamatsu → Kochi this leaves slightly less room for the climb to the gorge. The steepest planned grades changed from 23.79 to 23.27 metres per kilometre uphill and from 20.82 to 20.36 downhill. The [checklist](TrackChecklist.md#shikoku-and-the-sanin-lines) rounds them to 23 and 20. The plot shows the steepest sampled slope as a percentage.
+
 On the E233, try [Toyama → Kanazawa](Captures/Track/Line-20.webp) and [Kyoto → Osaka](Captures/Track/Line-28.webp). Both rides cover 1.60 km. At 45% of each ticket the first train points 2.14° to the right of its starting direction, the second 5.99° to the left. In the first cab, look for the wooden drums of Tsuzumimon. In the second, count the four tracks over the Yodo.
 
 The [shape check](../Web/route-shape-checks.mjs) reads the direction of the rails from WebAssembly every 5% of each ticket, from 5% to 95%. A longer version of the same curve would have the same readings. It checks each return in reverse order and compares both directions against every other line, including different ticket lengths. At least one reading has to differ by more than 2°. This is a check for repeated track shapes. The [cab guide](TrackFleetSightlines.csv) and the screenshots check the actual view.
@@ -716,9 +720,11 @@ To repeat the six cases, set `BUILD` to the chosen staged `BuildLocal/Web` direc
 
 See the [five rides home](TrackChecklist.md#five-rides-home) on [main at 77ceac0](https://github.com/weston/kaitrain2/commit/77ceac0c2ba61a1fc7e6e099c64c508719e567d7) and [the scenery build at 38067d6](https://github.com/weston/kaitrain2/commit/38067d69ab72cd2b325a7726199617c7677b340f). I photographed the two locations on all 51 lines, out and back, on all four layouts. That gives 816 pairs. The [photo script](../Web/route-captures.mjs) uses the same [locations](../Web/track-views.mjs), cruising speed and drawing buffers as the timing runs. It checks the weather, camera and ticket and verifies the position to within a millimetre. I took the pictures in separate browsers so reading pixels would never delay a timed frame.
 
+The new [Driver and Outside sheets](TrackChecklist.md#the-51-lines-on-the-70-train-builds) show both outbound markers on every line. The [sheet script](../Web/route-marker-sheets.mjs) keeps both windows of the 2560 × 1440 cab in view. The wider crop lets the Akashi bridge continue across the pillar into the left window. Outside uses the entire frame. The percentages refer to the E233's distance from the boarding station in both cameras.
+
 I also repeated the pictures on [da89d10](https://github.com/weston/kaitrain2/commit/da89d10467f524093786516a5c10370a095e5618), before changing when the game prepares the first houses, willows and reflections. Of those 816 JPEGs, 805 matched 38067d6 byte for byte. In the remaining 11, all WebKit views of the Senmo line, the largest difference in any colour channel after decoding was 7 out of 255. Opening that line on its own produced 12 identical WebKit pairs across the three layouts. In a separate test all 944 full-length pictures on 38067d6 still matched 77ceac0 pixel for pixel.
 
-After the [browser setup](#reproduce-the-comparisons), set `MAIN_WEB` and `SCENERY_WEB` to the respective staged `BuildLocal/Web` directories. For a quick check use just `desktop`, export `ROUTES=1,3,4,41,50` after the unset line and leave out the outbound call.
+After the [browser setup](#reproduce-the-comparisons), set `MAIN_WEB` and `SCENERY_WEB` to the respective staged `BuildLocal/Web` directories. For a quick check use just `desktop`, export `ROUTES=1,3,4,41,50` after the unset line, leave out the outbound call and omit `REGIONS=1`.
 
 ```sh
 (
@@ -746,7 +752,7 @@ After the [browser setup](#reproduce-the-comparisons), set `MAIN_WEB` and `SCENE
         done
     done
     BEFORE="$photos/desktop/main" AFTER="$photos/desktop/scenery" \
-        OUT="$photos" node Web/route-marker-sheets.mjs
+        REGIONS=1 OUT="$photos" node Web/route-marker-sheets.mjs
 )
 ```
 
@@ -909,10 +915,16 @@ For [the three mountain round trips](TrackChecklist.md#through-the-passes-of-cen
 RIDGES=1 BEFORE_BUILD="$MAIN_59" AFTER_BUILD="$PASSES_BUILD" node Web/track-review.mjs
 ```
 
-To reproduce the six track diagrams and the [Miyajima photographs](TrackChecklist.md#a-ferry-through-the-gate-at-miyajima), build [4fe326e](https://github.com/weston/kaitrain2/commit/4fe326eb43a8e2c0a30a792a84ab73bfc6c9ea42) and [c7317d5](https://github.com/weston/kaitrain2/commit/c7317d5e4ef9cce60a606676fcc547749b178aab) separately. Set `MAIN_60` and `SCENERY_60` to their Web directories. Use this checkout for the scripts. In the northern diagram, the short gold band on line 50 is the platform opposite the feeding ground.
+For the six track diagrams, build [77ceac0](https://github.com/weston/kaitrain2/commit/77ceac0c2ba61a1fc7e6e099c64c508719e567d7) and [38067d6](https://github.com/weston/kaitrain2/commit/38067d69ab72cd2b325a7726199617c7677b340f). Set `MAIN_WEB` and `SCENERY_WEB` to the two staged Web directories. Use the scripts in this checkout. The optional `CHECKLIST` path checks the recorded route names, distances, track counts, rounded grades and photograph positions against the rides and the capture scripts. In the northern diagram, the short gold band on line 50 is the platform opposite the feeding ground.
 
 ```sh
-BEFORE_BUILD="$MAIN_60" BUILD="$SCENERY_60" OUT=Docs/Captures/Track node Web/route-traces.mjs
+BEFORE_BUILD="$MAIN_WEB" BUILD="$SCENERY_WEB" OUT=BuildLocal/diagrams \
+    CHECKLIST=Docs/TrackChecklist.md node Web/route-traces.mjs
+```
+
+To reproduce the [Miyajima photographs](TrackChecklist.md#a-ferry-through-the-gate-at-miyajima), build [4fe326e](https://github.com/weston/kaitrain2/commit/4fe326eb43a8e2c0a30a792a84ab73bfc6c9ea42) and [c7317d5](https://github.com/weston/kaitrain2/commit/c7317d5e4ef9cce60a606676fcc547749b178aab) separately. Set `MAIN_60` and `SCENERY_60` to their Web directories. Use this checkout for the scripts.
+
+```sh
 MIYAJIMA=1 BEFORE_BUILD="$MAIN_60" AFTER_BUILD="$SCENERY_60" node Web/track-review.mjs
 ```
 
