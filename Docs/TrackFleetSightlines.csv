@@ -1305,8 +1305,8 @@ route_id,origin,destination,train,length_m,landmark,desktop_check_pct,phone_chec
 39,Nagasaki,Hakata,0,4320,Balloons on the Saga plain,62.59,62.59,60.74,64.44,160,60.74,64.44,160
 40,Kokura,Beppu,0,4320,Steam above the baths at Beppu,71,71,69.15,72.85,160,69.15,72.85,160
 40,Beppu,Kokura,0,4320,Steam above the baths at Beppu,20,20,18.15,21.85,160,18.15,21.85,160
-41,Okayama,Takamatsu,0,4320,White lighthouse on Nabeshima,48.83,48.83,47.90,50.68,120,46.98,50.68,160
-41,Takamatsu,Okayama,0,4320,White lighthouse on Nabeshima,42.35,42.35,42.35,44.20,80,42.35,44.20,80
+41,Okayama,Takamatsu,0,4320,White lighthouse on Nabeshima,50.69,50.69,48.84,52.54,160,48.84,50.69,80
+41,Takamatsu,Okayama,0,4320,White lighthouse on Nabeshima,43.74,43.74,42.35,45.59,140,42.35,44.20,80
 42,Takamatsu,Matsuyama,0,4320,Paper mill on the coast,41,41,39.15,42.85,160,39.15,42.85,160
 42,Matsuyama,Takamatsu,0,4320,Paper mill on the coast,45.67,45.67,43.82,47.52,160,43.82,47.52,160
 43,Takamatsu,Kochi,0,4320,Vine bridge over the Yoshino,46.89,46.89,45.04,48.74,160,45.04,48.74,160
@@ -1407,8 +1407,8 @@ route_id,origin,destination,train,length_m,landmark,desktop_check_pct,phone_chec
 39,Nagasaki,Hakata,500,5920,Balloons on the Saga plain,65.68,65.68,64.33,67.03,160,64.33,67.03,160
 40,Kokura,Beppu,500,5920,Steam above the baths at Beppu,71,71,69.65,72.35,160,69.65,72.35,160
 40,Beppu,Kokura,500,5920,Steam above the baths at Beppu,20,20,18.65,21.35,160,18.65,21.35,160
-41,Okayama,Takamatsu,500,5920,White lighthouse on Nabeshima,50.09,50.09,49.75,51.44,100,48.74,51.44,160
-41,Takamatsu,Okayama,500,5920,White lighthouse on Nabeshima,43.47,43.47,43.13,44.82,100,42.12,44.82,160
+41,Okayama,Takamatsu,500,5920,White lighthouse on Nabeshima,50.77,50.77,49.76,52.12,140,49.42,51.45,120
+41,Takamatsu,Okayama,500,5920,White lighthouse on Nabeshima,44.15,44.15,43.14,45.50,140,42.80,44.83,120
 42,Takamatsu,Matsuyama,500,5920,Paper mill on the coast,42.62,42.62,41.27,43.97,160,41.27,43.97,160
 42,Matsuyama,Takamatsu,500,5920,Paper mill on the coast,47.65,47.65,46.30,49.00,160,46.30,49.00,160
 43,Takamatsu,Kochi,500,5920,Vine bridge over the Yoshino,47.73,47.73,46.38,49.08,160,46.38,49.08,160
@@ -2121,8 +2121,8 @@ route_id,origin,destination,train,length_m,landmark,desktop_check_pct,phone_chec
 39,Nagasaki,Hakata,200,5440,Balloons on the Saga plain,64.94,64.94,63.47,66.41,160,63.47,66.41,160
 40,Kokura,Beppu,200,5440,Steam above the baths at Beppu,71,71,69.53,72.47,160,69.53,72.47,160
 40,Beppu,Kokura,200,5440,Steam above the baths at Beppu,20,20,18.53,21.47,160,18.53,21.47,160
-41,Okayama,Takamatsu,200,5440,White lighthouse on Nabeshima,49.79,49.79,49.05,51.26,120,48.32,51.26,160
-41,Takamatsu,Okayama,200,5440,White lighthouse on Nabeshima,43.21,43.21,43.21,44.68,80,42.84,44.68,100
+41,Okayama,Takamatsu,200,5440,White lighthouse on Nabeshima,50.53,50.53,49.06,52.00,160,49.06,51.27,120
+41,Takamatsu,Okayama,200,5440,White lighthouse on Nabeshima,44.68,44.68,43.21,46.15,160,43.21,44.68,80
 42,Takamatsu,Matsuyama,200,5440,Paper mill on the coast,42.24,42.24,40.77,43.71,160,40.77,43.71,160
 42,Matsuyama,Takamatsu,200,5440,Paper mill on the coast,47.18,47.18,45.71,48.65,160,45.71,48.65,160
 43,Takamatsu,Kochi,200,5440,Vine bridge over the Yoshino,47.53,47.53,46.06,49.00,160,46.06,49.00,160
@@ -2412,7 +2412,7 @@ route_id,origin,destination,train,length_m,landmark,desktop_check_pct,phone_chec
 32,Osaka,Kobe,E8,6560,Red lattice of Kobe Port Tower,55.39,55.39,54.17,56.61,160,54.17,56.61,160
 32,Kobe,Osaka,E8,6560,Red lattice of Kobe Port Tower,33.39,33.39,32.17,34.61,160,32.17,34.61,160
 33,Kobe,Okayama,E8,6560,Towers of Akashi Kaikyo Bridge,29.2,29.2,28.59,30.42,120,28.29,30.42,140
-33,Okayama,Kobe,E8,6560,Towers of Akashi Kaikyo Bridge,59.02,59.02,57.80,60.24,160,58.41,60.24,120
+33,Okayama,Kobe,E8,6560,Towers of Akashi Kaikyo Bridge,60.24,60.24,59.02,61.46,160,59.02,61.46,160
 34,Okayama,Hiroshima,E8,6560,Red gantries at the Onomichi shipyard,53.24,53.24,52.02,54.46,160,52.02,54.46,160
 34,Hiroshima,Okayama,E8,6560,Red gantries at the Onomichi shipyard,37.28,37.28,36.06,38.50,160,36.06,38.50,160
 35,Hiroshima,Kokura,E8,6560,Great gate off Miyajima,17.61,17.61,16.39,18.83,160,16.39,18.83,160
@@ -2551,7 +2551,7 @@ route_id,origin,destination,train,length_m,landmark,desktop_check_pct,phone_chec
 50,Shibecha,Kushiro,E3,5920,Cranes above the reeds at Kushiro,27.16,27.16,25.81,27.84,120,25.81,27.84,120
 0,Tokyo,Osaka,E2,5760,Five-storey pagoda at Toji,77,77,75.61,78.39,160,75.61,78.39,160
 0,Osaka,Tokyo,E2,5760,Five-storey pagoda at Toji,11.5,11.5,10.11,12.89,160,10.11,12.89,160
-1,Tokyo,Yokohama,E2,5760,Ferris wheel on the waterfront,64.87,64.87,64.52,66.26,100,63.48,66.26,160
+1,Tokyo,Yokohama,E2,5760,E233 crossing the Tama River,52.44,52.44,51.75,53.48,100,51.05,53.48,140
 1,Yokohama,Tokyo,E2,5760,Ferris wheel on the waterfront,26.73,26.73,25.34,28.12,160,25.34,28.12,160
 2,Tokyo,Omiya,E2,5760,Steam engine on display at Omiya,67.78,67.78,66.39,69.17,160,66.39,69.17,160
 2,Omiya,Tokyo,E2,5760,Steam engine on display at Omiya,27.5,27.5,26.46,28.89,140,26.11,28.89,160
@@ -2782,7 +2782,7 @@ route_id,origin,destination,train,length_m,landmark,desktop_check_pct,phone_chec
 13,Hakodate,Sapporo,C62,2880,Furnaces at Muroran,58,58,55.22,60.78,160,55.22,60.78,160
 13,Sapporo,Hakodate,C62,2880,Pines on the rocks at Onuma,64.99,64.99,63.60,67.07,100,62.21,67.77,160
 14,Sapporo,Asahikawa,C62,2240,KiHa 40 beside the pond,77.02,77.02,75.23,78.81,80,73.45,78.81,120
-14,Asahikawa,Sapporo,C62,2240,Flower bears at Kitasaito,2,2,2.00,5.57,80,0.21,5.57,120
+14,Asahikawa,Sapporo,C62,2240,Flower bears at Kitasaito,4.68,4.68,2.00,6.47,100,1.11,6.47,120
 15,Asahikawa,Wakkanai,C62,2880,Farm pond on the Sarobetsu plain,61.19,61.19,59.80,63.97,120,58.41,61.88,100
 15,Wakkanai,Asahikawa,C62,2880,Wind turbines at Otonrui,9.08,9.08,6.30,11.86,160,6.30,11.86,160
 16,Sapporo,Kushiro,C62,2880,Horses grazing on the eastern plain,67.4,62.53,64.62,70.18,160,59.75,65.31,160
@@ -3456,7 +3456,7 @@ route_id,origin,destination,train,length_m,landmark,desktop_check_pct,phone_chec
 44,Okayama,Yonago,103,2240,Waterfall at the Ikura footbridge,28,28,27.11,31.57,100,24.43,31.57,160
 44,Yonago,Okayama,103,2240,Waterfall at the Ikura footbridge,54,54,50.43,55.79,120,50.43,55.79,120
 45,Yonago,Tottori,103,2240,Chairlift above the Tottori dunes,69,69,66.32,72.57,140,65.43,69.89,100
-45,Tottori,Yonago,103,2240,Chairlift above the Tottori dunes,15.5,15.5,11.93,19.07,160,11.93,19.07,160
+45,Tottori,Yonago,103,2240,Chairlift above the Tottori dunes,18.18,18.18,14.61,19.97,120,14.61,19.07,100
 46,Kyoto,Tottori,103,2880,Pink shelters at Koi-Yamagata,59,59,56.22,61.78,160,56.22,60.39,120
 46,Tottori,Kyoto,103,2880,Pink shelters at Koi-Yamagata,32,32,29.22,34.78,160,29.22,34.78,160
 47,Tokyo,Nagoya,103,2880,Orange transfer gantry at Hamamatsu,35,35,32.22,37.78,160,32.22,37.78,160
@@ -3496,7 +3496,7 @@ route_id,origin,destination,train,length_m,landmark,desktop_check_pct,phone_chec
 13,Hakodate,Sapporo,201,2880,Furnaces at Muroran,58,58,55.22,60.78,160,55.22,60.78,160
 13,Sapporo,Hakodate,201,2880,White towers and cables of Hakucho Bridge,20.75,20.75,17.97,23.53,160,17.97,23.53,160
 14,Sapporo,Asahikawa,201,2240,Flower bears at Kitasaito,84,84,80.43,87.57,160,80.43,87.57,160
-14,Asahikawa,Sapporo,201,2240,Flower bears at Kitasaito,2,2,2.00,5.57,80,0.21,5.57,120
+14,Asahikawa,Sapporo,201,2240,Flower bears at Kitasaito,4.68,4.68,2.00,8.25,140,1.11,6.47,120
 15,Asahikawa,Wakkanai,201,2880,Wind turbines at Otonrui,60.13,60.13,57.35,62.91,160,57.35,62.91,160
 15,Wakkanai,Asahikawa,201,2880,Wind turbines at Otonrui,9.08,9.08,6.30,11.86,160,6.30,11.86,160
 16,Sapporo,Kushiro,201,2880,Horses grazing on the eastern plain,63.4,63.4,60.62,66.18,160,60.62,66.18,160
@@ -3549,8 +3549,8 @@ route_id,origin,destination,train,length_m,landmark,desktop_check_pct,phone_chec
 39,Nagasaki,Hakata,201,2240,Red gate at Takeo Onsen,40.39,40.39,36.82,43.96,160,36.82,43.96,160
 40,Kokura,Beppu,201,2240,Steam above the baths at Beppu,71,71,67.43,74.57,160,67.43,74.57,160
 40,Beppu,Kokura,201,2240,Steam above the baths at Beppu,20,20,16.43,23.57,160,16.43,23.57,160
-41,Okayama,Takamatsu,201,2240,White lighthouse on Nabeshima,44.5,44.5,44.50,48.07,80,40.93,48.07,160
-41,Takamatsu,Okayama,201,2240,White lighthouse on Nabeshima,38.5,38.5,38.50,42.07,80,37.61,42.07,100
+41,Okayama,Takamatsu,201,2240,White lighthouse on Nabeshima,47.18,47.18,44.50,50.75,140,43.61,48.07,100
+41,Takamatsu,Okayama,201,2240,White lighthouse on Nabeshima,42.07,42.07,38.50,44.75,140,38.50,42.96,100
 42,Takamatsu,Matsuyama,201,2880,Paper mill on the coast,38,38,35.22,40.78,160,35.22,40.78,160
 42,Matsuyama,Takamatsu,201,2880,Paper mill on the coast,42,42,39.92,44.78,140,39.22,44.78,160
 43,Takamatsu,Kochi,201,2240,Vine bridge over the Yoshino,44,44,40.43,47.57,160,40.43,47.57,160
@@ -3598,7 +3598,7 @@ route_id,origin,destination,train,length_m,landmark,desktop_check_pct,phone_chec
 13,Hakodate,Sapporo,205,2880,Furnaces at Muroran,58,58,55.22,60.78,160,55.22,60.78,160
 13,Sapporo,Hakodate,205,2880,White towers and cables of Hakucho Bridge,20.75,20.75,17.97,23.53,160,17.97,23.53,160
 14,Sapporo,Asahikawa,205,2240,Flower bears at Kitasaito,84,84,80.43,87.57,160,80.43,87.57,160
-14,Asahikawa,Sapporo,205,2240,Flower bears at Kitasaito,2,2,2.00,5.57,80,0.21,5.57,120
+14,Asahikawa,Sapporo,205,2240,Flower bears at Kitasaito,3.79,3.79,2.00,7.36,120,0.22,6.47,140
 15,Asahikawa,Wakkanai,205,2880,Wind turbines at Otonrui,57,57,54.22,59.78,160,54.22,59.78,160
 15,Wakkanai,Asahikawa,205,2880,Wind turbines at Otonrui,9.08,9.08,6.30,11.86,160,6.30,11.86,160
 16,Sapporo,Kushiro,205,2880,Twin towers of Tomamu,26,26,23.22,28.78,160,23.22,28.78,160
@@ -3752,7 +3752,7 @@ route_id,origin,destination,train,length_m,landmark,desktop_check_pct,phone_chec
 39,Hakata,Nagasaki,G1000,2240,Balloons on the Saga plain,8,8,4.43,11.57,160,4.43,11.57,160
 39,Nagasaki,Hakata,G1000,2240,Balloons on the Saga plain,52,52,48.43,55.57,160,48.43,55.57,160
 40,Kokura,Beppu,G1000,2240,Steam above the baths at Beppu,71,71,67.43,74.57,160,67.43,74.57,160
-40,Beppu,Kokura,G1000,2240,Steam above the baths at Beppu,20,20,16.43,23.57,160,20.00,23.57,80
+40,Beppu,Kokura,G1000,2240,Steam above the baths at Beppu,23.57,23.57,20.00,27.14,160,20.00,27.14,160
 41,Okayama,Takamatsu,G1000,2240,Iwakuro village below Seto Ohashi,37.79,35.56,34.22,41.36,160,32.88,39.13,140
 41,Takamatsu,Okayama,G1000,2240,White lighthouse on Nabeshima,42.07,42.07,42.07,45.64,80,38.50,42.96,100
 42,Takamatsu,Matsuyama,G1000,2880,Paper mill on the coast,38,38,35.22,40.78,160,35.22,40.78,160
@@ -3762,7 +3762,7 @@ route_id,origin,destination,train,length_m,landmark,desktop_check_pct,phone_chec
 44,Okayama,Yonago,G1000,2240,Waterfall at the Ikura footbridge,31.13,28.67,27.56,34.70,160,26.88,32.24,120
 44,Yonago,Okayama,G1000,2240,Waterfall at the Ikura footbridge,54,54,50.43,56.68,140,50.43,56.68,140
 45,Yonago,Tottori,G1000,2240,Chairlift above the Tottori dunes,70.34,68.11,68.55,72.13,80,64.54,71.68,160
-45,Tottori,Yonago,G1000,2240,Chairlift above the Tottori dunes,15.5,15.5,11.93,19.07,160,11.93,18.18,140
+45,Tottori,Yonago,G1000,2240,Chairlift above the Tottori dunes,18.18,18.18,14.61,19.97,120,14.61,18.18,80
 46,Kyoto,Tottori,G1000,2880,Pink shelters at Koi-Yamagata,59,59,56.22,61.78,160,56.22,60.39,120
 46,Tottori,Kyoto,G1000,2880,Pink shelters at Koi-Yamagata,32,32,29.22,34.78,160,29.22,34.78,160
 47,Tokyo,Nagoya,G1000,2880,Orange transfer gantry at Hamamatsu,35,35,32.22,37.78,160,32.22,37.78,160
@@ -3771,12 +3771,12 @@ route_id,origin,destination,train,length_m,landmark,desktop_check_pct,phone_chec
 48,Okayama,Osaka,G1000,2240,N700S on the opposite track,59.57,59.57,56.89,63.14,140,56.00,63.14,160
 49,Hiroshima,Hakata,G1000,2880,Monorail on the Kokura approach,72,72,69.22,74.78,160,69.22,74.78,160
 49,Hakata,Hiroshima,G1000,2880,Monorail on the Kokura approach,12.08,12.08,9.30,14.86,160,9.30,14.86,160
-50,Kushiro,Shibecha,G1000,2560,Cranes feeding beside Kayanuma Station,62.66,62.66,61.88,65.00,80,59.53,63.44,100
+50,Kushiro,Shibecha,G1000,2560,Cranes feeding beside Kayanuma Station,64.22,62.66,61.88,65.00,80,59.53,63.44,100
 50,Shibecha,Kushiro,G1000,2560,Cranes feeding beside Kayanuma Station,32.46,31.88,31.68,35.59,100,28.75,35.00,160
 0,Tokyo,Osaka,OM400,2880,Five-storey pagoda at Toji,75.65,75.65,74.26,78.43,120,72.87,77.04,120
 0,Osaka,Tokyo,OM400,2880,Five-storey pagoda at Toji,5,5,2.22,7.78,160,2.22,7.78,160
 1,Tokyo,Yokohama,OM400,1280,E233 crossing the Tama River,51.13,51.13,48.01,55.82,100,44.88,55.82,140
-1,Yokohama,Tokyo,OM400,1280,Ferris wheel on the waterfront,4,4,2.44,10.25,100,0.88,10.25,120
+1,Yokohama,Tokyo,OM400,1280,Ferris wheel on the waterfront,10.25,10.25,4.00,16.50,160,4.00,16.50,160
 2,Tokyo,Omiya,OM400,1600,Steam engine on display at Omiya,62,62,57.00,67.00,160,57.00,67.00,160
 2,Omiya,Tokyo,OM400,1600,Steam engine on display at Omiya,22.88,22.88,21.63,27.88,100,17.88,25.38,120
 3,Tokyo,Chiba,OM400,1600,Suspended monorail above the sidings,64,64,60.25,69.00,140,59.00,69.00,160
@@ -4272,7 +4272,7 @@ route_id,origin,destination,train,length_m,landmark,desktop_check_pct,phone_chec
 44,Okayama,Yonago,N100,2240,Waterfall at the Ikura footbridge,28,28,25.32,31.57,140,24.43,31.57,160
 44,Yonago,Okayama,N100,2240,Waterfall at the Ikura footbridge,54,54,50.43,56.68,140,50.43,56.68,140
 45,Yonago,Tottori,N100,2240,Chairlift above the Tottori dunes,69,69,65.43,72.57,160,65.43,72.57,160
-45,Tottori,Yonago,N100,2240,Chairlift above the Tottori dunes,15.5,15.5,11.93,19.07,160,11.93,19.07,160
+45,Tottori,Yonago,N100,2240,Chairlift above the Tottori dunes,18.18,18.18,14.61,21.75,160,14.61,19.97,120
 46,Kyoto,Tottori,N100,2880,Pink shelters at Koi-Yamagata,59,59,56.22,61.78,160,56.22,60.39,120
 46,Tottori,Kyoto,N100,2880,Pink shelters at Koi-Yamagata,32,32,29.22,34.78,160,29.22,34.78,160
 47,Tokyo,Nagoya,N100,2880,Orange transfer gantry at Hamamatsu,35,35,32.22,37.78,160,32.22,37.78,160
@@ -4365,7 +4365,7 @@ route_id,origin,destination,train,length_m,landmark,desktop_check_pct,phone_chec
 39,Nagasaki,Hakata,001,2240,Balloons on the Saga plain,52,52,48.43,55.57,160,48.43,55.57,160
 40,Kokura,Beppu,001,2240,Steam above the baths at Beppu,71,71,67.43,74.57,160,67.43,74.57,160
 40,Beppu,Kokura,001,2240,Steam above the baths at Beppu,20,20,16.43,23.57,160,16.43,23.57,160
-41,Okayama,Takamatsu,001,2240,Iwakuro village below Seto Ohashi,33.24,33.24,33.24,36.81,80,32.35,36.81,100
+41,Okayama,Takamatsu,001,2240,Iwakuro village below Seto Ohashi,40.16,34.85,36.59,42.84,140,32.17,37.53,120
 41,Takamatsu,Okayama,001,2240,White lighthouse on Nabeshima,38.5,38.5,38.50,42.07,80,37.61,42.07,100
 42,Takamatsu,Matsuyama,001,2880,Paper mill on the coast,38,38,35.22,40.78,160,35.22,40.78,160
 42,Matsuyama,Takamatsu,001,2880,Paper mill on the coast,42,42,39.22,44.78,160,39.22,44.78,160
@@ -4374,7 +4374,7 @@ route_id,origin,destination,train,length_m,landmark,desktop_check_pct,phone_chec
 44,Okayama,Yonago,001,2240,Waterfall at the Ikura footbridge,28,28,24.43,31.57,160,24.43,31.57,160
 44,Yonago,Okayama,001,2240,Waterfall at the Ikura footbridge,54,54,50.43,54.89,100,50.43,57.57,160
 45,Yonago,Tottori,001,2240,Chairlift above the Tottori dunes,69,69,65.43,70.79,120,65.43,71.68,140
-45,Tottori,Yonago,001,2240,Chairlift above the Tottori dunes,15.5,15.5,11.93,19.07,160,11.93,19.07,160
+45,Tottori,Yonago,001,2240,Chairlift above the Tottori dunes,18.18,18.18,14.61,20.86,140,14.61,19.97,120
 46,Kyoto,Tottori,001,2880,Pink shelters at Koi-Yamagata,59,59,56.22,61.78,160,56.22,60.39,120
 46,Tottori,Kyoto,001,2880,Pink shelters at Koi-Yamagata,32,32,29.22,34.78,160,29.22,34.78,160
 47,Tokyo,Nagoya,001,2880,Orange transfer gantry at Hamamatsu,35,35,32.22,37.78,160,32.22,37.78,160
@@ -4467,8 +4467,8 @@ route_id,origin,destination,train,length_m,landmark,desktop_check_pct,phone_chec
 39,Nagasaki,Hakata,AE,3040,Balloons on the Saga plain,57.79,57.79,55.16,60.42,160,55.16,60.42,160
 40,Kokura,Beppu,AE,3040,Steam above the baths at Beppu,71,71,68.37,73.63,160,68.37,73.63,160
 40,Beppu,Kokura,AE,3040,Steam above the baths at Beppu,20,20,17.37,22.63,160,17.37,22.63,160
-41,Okayama,Takamatsu,AE,3040,White lighthouse on Nabeshima,46.87,46.87,46.21,49.50,100,44.24,49.50,160
-41,Takamatsu,Okayama,AE,3040,White lighthouse on Nabeshima,40.61,40.61,39.29,43.24,120,37.98,43.24,160
+41,Okayama,Takamatsu,AE,3040,White lighthouse on Nabeshima,48.84,48.84,46.21,50.81,140,46.21,49.50,100
+41,Takamatsu,Okayama,AE,3040,White lighthouse on Nabeshima,41.92,41.92,39.29,44.55,160,39.29,43.24,120
 42,Takamatsu,Matsuyama,AE,3040,Paper mill on the coast,38.47,38.47,35.84,41.10,160,35.84,41.10,160
 42,Matsuyama,Takamatsu,AE,3040,Paper mill on the coast,44.22,44.22,42.90,46.85,120,41.59,46.85,160
 43,Takamatsu,Kochi,AE,3040,Vine bridge over the Yoshino,45.58,45.58,42.95,48.21,160,42.95,48.21,160
@@ -4592,7 +4592,7 @@ route_id,origin,destination,train,length_m,landmark,desktop_check_pct,phone_chec
 0,Tokyo,Osaka,Stars,2880,Five-storey pagoda at Toji,72,72,69.22,74.78,160,69.22,74.78,160
 0,Osaka,Tokyo,Stars,2880,Five-storey pagoda at Toji,5,5,2.22,7.78,160,2.22,7.78,160
 1,Tokyo,Yokohama,Stars,1600,Ferris wheel on the waterfront,54.13,54.13,49.13,59.13,160,49.13,59.13,160
-1,Yokohama,Tokyo,Stars,1600,Ferris wheel on the waterfront,15.63,15.63,14.38,20.63,100,10.63,20.63,160
+1,Yokohama,Tokyo,Stars,1600,Ferris wheel on the waterfront,18.13,18.13,14.38,23.13,140,13.13,23.13,160
 2,Tokyo,Omiya,Stars,1600,Steam engine on display at Omiya,62,62,57.00,67.00,160,57.00,65.75,140
 2,Omiya,Tokyo,Stars,1600,Steam engine on display at Omiya,21,21,16.00,24.75,140,16.00,26.00,160
 3,Tokyo,Chiba,Stars,1600,Suspended monorail above the sidings,64,64,59.00,69.00,160,59.00,69.00,160
@@ -5691,8 +5691,8 @@ route_id,origin,destination,train,length_m,landmark,desktop_check_pct,phone_chec
 39,Nagasaki,Hakata,500W,6560,Balloons on the Saga plain,66.49,66.49,65.27,67.71,160,65.27,67.71,160
 40,Kokura,Beppu,500W,6560,Steam above the baths at Beppu,71,71,69.78,72.22,160,69.78,72.22,160
 40,Beppu,Kokura,500W,6560,Steam above the baths at Beppu,20,20,18.78,21.22,160,18.78,21.22,160
-41,Okayama,Takamatsu,500W,6560,White lighthouse on Nabeshima,50.43,50.43,50.13,51.65,100,49.21,51.65,160
-41,Takamatsu,Okayama,500W,6560,White lighthouse on Nabeshima,43.77,43.77,43.16,44.99,120,42.55,44.99,160
+41,Okayama,Takamatsu,500W,6560,White lighthouse on Nabeshima,51.34,51.34,50.12,52.25,140,50.12,51.95,120
+41,Takamatsu,Okayama,500W,6560,White lighthouse on Nabeshima,44.99,44.99,43.77,45.90,140,43.77,44.99,80
 42,Takamatsu,Matsuyama,500W,6560,Paper mill on the coast,43.05,43.05,41.83,44.27,160,41.83,44.27,160
 42,Matsuyama,Takamatsu,500W,6560,Paper mill on the coast,48.17,48.17,46.95,49.39,160,46.95,49.39,160
 43,Takamatsu,Kochi,500W,6560,Vine bridge over the Yoshino,47.95,47.95,46.73,49.17,160,46.73,49.17,160
@@ -6098,7 +6098,7 @@ route_id,origin,destination,train,length_m,landmark,desktop_check_pct,phone_chec
 39,Hakata,Nagasaki,G1140,2240,Balloons on the Saga plain,8,8,4.43,11.57,160,4.43,11.57,160
 39,Nagasaki,Hakata,G1140,2240,Balloons on the Saga plain,52,52,48.43,55.57,160,48.43,55.57,160
 40,Kokura,Beppu,G1140,2240,Steam above the baths at Beppu,71,71,67.43,74.57,160,67.43,74.57,160
-40,Beppu,Kokura,G1140,2240,Steam above the baths at Beppu,20,20,16.43,23.57,160,20.00,23.57,80
+40,Beppu,Kokura,G1140,2240,Steam above the baths at Beppu,23.57,23.57,20.00,27.14,160,20.00,27.14,160
 41,Okayama,Takamatsu,G1140,2240,Iwakuro village below Seto Ohashi,37.79,35.56,34.22,41.36,160,32.88,39.13,140
 41,Takamatsu,Okayama,G1140,2240,White lighthouse on Nabeshima,42.07,42.07,42.07,45.64,80,38.50,42.96,100
 42,Takamatsu,Matsuyama,G1140,2880,Paper mill on the coast,38,38,35.22,40.78,160,35.22,40.78,160
@@ -6108,7 +6108,7 @@ route_id,origin,destination,train,length_m,landmark,desktop_check_pct,phone_chec
 44,Okayama,Yonago,G1140,2240,Waterfall at the Ikura footbridge,31.13,28.67,27.56,34.70,160,26.88,32.24,120
 44,Yonago,Okayama,G1140,2240,Waterfall at the Ikura footbridge,54,54,50.43,56.68,140,50.43,56.68,140
 45,Yonago,Tottori,G1140,2240,Chairlift above the Tottori dunes,70.34,68.11,68.55,72.13,80,64.54,71.68,160
-45,Tottori,Yonago,G1140,2240,Chairlift above the Tottori dunes,15.5,15.5,11.93,19.07,160,11.93,18.18,140
+45,Tottori,Yonago,G1140,2240,Chairlift above the Tottori dunes,18.18,18.18,14.61,19.97,120,14.61,18.18,80
 46,Kyoto,Tottori,G1140,2880,Pink shelters at Koi-Yamagata,59,59,56.22,61.78,160,56.22,60.39,120
 46,Tottori,Kyoto,G1140,2880,Pink shelters at Koi-Yamagata,32,32,29.22,34.78,160,29.22,34.78,160
 47,Tokyo,Nagoya,G1140,2880,Orange transfer gantry at Hamamatsu,35,35,32.22,37.78,160,32.22,37.78,160
@@ -6117,7 +6117,7 @@ route_id,origin,destination,train,length_m,landmark,desktop_check_pct,phone_chec
 48,Okayama,Osaka,G1140,2240,N700S on the opposite track,59.57,59.57,56.89,63.14,140,56.00,63.14,160
 49,Hiroshima,Hakata,G1140,2880,Monorail on the Kokura approach,72,72,69.22,74.78,160,69.22,74.78,160
 49,Hakata,Hiroshima,G1140,2880,Monorail on the Kokura approach,12.08,12.08,9.30,14.86,160,9.30,14.86,160
-50,Kushiro,Shibecha,G1140,2560,Cranes feeding beside Kayanuma Station,62.66,62.66,61.88,65.00,80,59.53,63.44,100
+50,Kushiro,Shibecha,G1140,2560,Cranes feeding beside Kayanuma Station,64.22,62.66,61.88,65.00,80,59.53,63.44,100
 50,Shibecha,Kushiro,G1140,2560,Cranes feeding beside Kayanuma Station,32.46,31.88,31.68,35.59,100,28.75,35.00,160
 0,Tokyo,Osaka,Annaka,2880,Five-storey pagoda at Toji,72,72,69.22,74.78,160,69.22,74.78,160
 0,Osaka,Tokyo,Annaka,2880,Five-storey pagoda at Toji,5,5,2.22,7.78,160,2.22,7.78,160
@@ -6711,7 +6711,7 @@ route_id,origin,destination,train,length_m,landmark,desktop_check_pct,phone_chec
 39,Nagasaki,Hakata,400L,5280,Balloons on the Saga plain,64.67,64.67,63.15,66.19,160,63.15,66.19,160
 40,Kokura,Beppu,400L,5280,Steam above the baths at Beppu,71,71,69.48,72.52,160,69.48,72.52,160
 40,Beppu,Kokura,400L,5280,Steam above the baths at Beppu,20,20,18.48,21.52,160,18.48,21.52,160
-41,Okayama,Takamatsu,400L,5280,White lighthouse on Nabeshima,50.73,50.73,49.97,52.25,120,49.21,51.11,100
+41,Okayama,Takamatsu,400L,5280,Iwakuro village below Seto Ohashi,41.92,39.27,40.40,43.06,140,37.75,40.79,160
 41,Takamatsu,Okayama,400L,5280,White lighthouse on Nabeshima,43.11,43.11,42.73,44.63,100,41.59,44.63,160
 42,Takamatsu,Matsuyama,400L,5280,Paper mill on the coast,42.09,42.09,40.57,43.61,160,40.57,43.61,160
 42,Matsuyama,Takamatsu,400L,5280,Paper mill on the coast,47,47,45.48,48.52,160,45.48,48.52,160

@@ -170,6 +170,7 @@ const yamanote103 = {
     38: ['kagoPalms', 152],
     40: cabWindow(0, 126),
     41: 65,
+    45: 60,
     47: ['700', 20],
     48: ['N700S', 20],
     50: cabWindow(['feedingGround', 25, 65], ['feedingGround', 85, 65]),
@@ -178,6 +179,8 @@ const yamanote103 = {
 
 // From the 0 and 200 series, the terraces are visible for longer
 // than the shunting train against the centre pillar at Obasute.
+// In both these cabs the same pillar can merge with a post on
+// Seto Ohashi. Wait for the lantern room to clear them on the right.
 const classic = {
   outbound: { 15: 150 },
   returning: { 0: 150, 6: cabWindow(80, 40), 24: ['hasagake', 60] },
@@ -197,7 +200,6 @@ const hayabusa = {
 
 // At Kayanuma the two dancing cranes face the log station, 65% of
 // the way from Kushiro. Measure the birds alone from 65 metres away.
-// Move five metres closer to see past the Ginza cab's window frame.
 const feedingGround = ['feedingGround', 65, 65];
 
 // The six-car Ginza sets have the same front window. The two smaller
@@ -209,7 +211,12 @@ const ginza = {
     41: cabWindow(['iwakuro', 139], ['iwakuro', 189]),
     44: cabWindow(70, 15),
     45: cabWindow(30, -20),
-    50: ['feedingGround', 60, 65],
+    // The tablet frame cuts the feeding area in two. Watch the
+    // first flock cross the front glass before the station instead.
+    50: (device) => {
+      if (device === 'ipad') return ['flock', 56];
+      return ['feedingGround', device === 'phone' ? 60 : 20, 65];
+    },
   },
   returning: {
     4: 40,
@@ -218,7 +225,9 @@ const ginza = {
     31: cabWindow(90, 20),
     32: 120,
     38: -45,
+    40: 80,
     41: 80,
+    45: 60,
     48: ['N700S', 32],
     50: cabWindow(feedingGround, ['feedingGround', 80, 65]),
   },
@@ -273,8 +282,8 @@ const maxCab = { outbound: closeLight, returning: { 14: cabWindow(71, 42) } };
 
 const cabs = {
   0: {
-    outbound: { ...classic.outbound, 14: cabWindow(80, 40), 31: cabWindow(75, -95), 44: cabWindow(70, 35) },
-    returning: classic.returning,
+    outbound: { ...classic.outbound, 14: cabWindow(80, 40), 31: cabWindow(75, -95), 41: 80, 44: cabWindow(70, 35) },
+    returning: { ...classic.returning, 41: 60 },
   },
   87: { outbound: closeLight },
   103: yamanote103,
@@ -283,8 +292,9 @@ const cabs = {
       ...classic.outbound,
       14: cabWindow(80, -55),
       31: cabWindow(['mikanRail', 105], ['mikanRail', 175]),
+      41: 40,
     },
-    returning: { ...classic.returning, 1: 100 },
+    returning: { ...classic.returning, 1: 100, 41: 80 },
   },
   201: {
     outbound: {
@@ -301,6 +311,7 @@ const cabs = {
       17: ['shed', 106],
       18: cabWindow(['brickArches', 88], ['brickArches', 158]),
       32: ['portTower', 210],
+      41: 60,
       45: ['windTurbines', 239],
       48: ['N700S', 15],
       50: feedingGround,
@@ -310,12 +321,14 @@ const cabs = {
       1: ['E233', 26],
       3: ['barge', 130],
       6: cabWindow(['apron', 29], ['apron', 70]),
+      14: 60,
       17: ['shed', 110],
       23: ['uzumi', 148],
       24: ['hasagake', 52],
       31: cabWindow(100, 40),
       // Frame the red gate inside the mouth of the tunnel.
       39: ['romon', 260],
+      41: 80,
       // Just clear of the truss, the first crate fills the side window.
       45: ['pearStand', 40],
       48: ['N700S', 30],
@@ -326,6 +339,7 @@ const cabs = {
   205: {
     outbound: { 41: -5 },
     returning: {
+      14: 40,
       24: ['hasagake', 53],
       31: ['mikanRail', 114],
       48: ['N700S', 26],
@@ -363,6 +377,8 @@ const cabs = {
       50: feedingGround,
     },
   },
+  500: { outbound: { 41: 40 }, returning: { 41: 40 } },
+  '500W': { outbound: { 41: 60 }, returning: { 41: 80 } },
   700: { outbound: lighthouse },
   RailStar: { outbound: lighthouse },
   923: { outbound: lighthouse },
@@ -377,7 +393,12 @@ const cabs = {
     },
   },
   E3: { outbound: lighthouse, returning: { 48: ['falls', 198] } },
-  '400L': { outbound: lighthouse, returning: { 48: ['falls', 198] } },
+  // The two wipers meet the white bridge posts on the left.
+  // On the right the red roofs stay visible into the side window.
+  '400L': {
+    outbound: { 41: cabWindow(['iwakuro', 110], ['iwakuro', 250]) },
+    returning: { 48: ['falls', 198] },
+  },
   E235: { returning: { 4: cabWindow(0, 54), 45: cabWindow(0, -145) } },
   // The Azusa cab has a wide pillar on the left. Wait for the barrels
   // to enter the front window and catch Himeji before its roof is cut off.
@@ -395,8 +416,10 @@ const cabs = {
   E5: hayabusa,
   H5: hayabusa,
   E6: { outbound: { 41: ['nabeshima', 168] } },
-  E2: { outbound: closeLight, returning: { 33: cabWindow(-31, 30), 50: feedingGround } },
-  E8: { outbound: closeLight, returning: { 48: ['falls', 216] } },
+  // The narrow E2 windscreen crops the rim of the wheel at Yokohama.
+  // Look through the centre of the glass for the E233 on the Tama.
+  E2: { outbound: { ...closeLight, 1: ['E233', 32] }, returning: { 33: cabWindow(-31, 30), 50: feedingGround } },
+  E8: { outbound: closeLight, returning: { 33: 80, 48: ['falls', 216] } },
   LSE: {
     outbound: { 48: 108 },
     returning: { ...odakyu.returning, 11: cabWindow(100, 60), 41: ['nabeshima', 104] },
@@ -424,6 +447,7 @@ const cabs = {
       50: feedingGround,
     },
     returning: {
+      1: 80,
       2: 30,
       4: ['vineyard', 141, 67.5],
       8: ['dairy', 166, 45],
@@ -449,7 +473,7 @@ const cabs = {
   },
   G1140: ginza,
   Stars: {
-    returning: { 24: cabWindow(80, 40), 31: cabWindow(80, 40), 45: ['pearStand', 34] },
+    returning: { 1: 40, 24: cabWindow(80, 40), 31: cabWindow(80, 40), 45: ['pearStand', 34] },
   },
   E233: tokaidoCab,
   Chuo: chuoCab,
@@ -476,7 +500,7 @@ const cabs = {
       31: ['mikanRail', 136],
     },
     // The jet crosses the side window after it leaves the front glass.
-    returning: { ...steam.returning, 6: cabWindow(['jet', 240], ['jet', 296]), 48: 55 },
+    returning: { ...steam.returning, 6: cabWindow(['jet', 240], ['jet', 296]), 14: 60, 48: 55 },
   },
   C11: c11Cab,
   // Beside the C57 boiler the port and Iwakuro fit the side glass
@@ -510,12 +534,12 @@ const cabs = {
   Annaka: { returning: { 24: cabWindow(80, 50), 31: cabWindow(70, 30) } },
   E261: { outbound: { 5: ['sakuraArch', 100] }, returning: { 5: ['sakuraArch', 130] } },
   K80000: hinotori,
-  N100: { returning: { 4: ['vineyard', 113, 67.5] } },
+  N100: { returning: { 4: ['vineyard', 113, 67.5], 45: 60 } },
   '001': {
-    outbound: { 33: ['whiteHeron', 216], 41: ['iwakuro', 241] },
-    returning: { 14: 50, 48: ['N700S', 38] },
+    outbound: { 33: ['whiteHeron', 216], 41: cabWindow(['iwakuro', 86], ['iwakuro', 205]) },
+    returning: { 14: 50, 45: 60, 48: ['N700S', 38] },
   },
-  AE: { outbound: { 33: ['whiteHeron', 215] }, returning: { 28: ['EF210', 35], 42: 50 } },
+  AE: { outbound: { 33: ['whiteHeron', 215], 41: 60 }, returning: { 28: ['EF210', 35], 41: 40, 42: 50 } },
   E926: { outbound: lighthouse, returning: { 14: 60, 24: -10 } },
 };
 

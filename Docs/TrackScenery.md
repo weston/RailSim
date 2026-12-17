@@ -556,11 +556,15 @@ unset TRAINS
 
 ## Which window to watch
 
-The [fleet guide](TrackFleetSightlines.csv) gives a landmark for each train, line and direction. It covers 70 trains on all 51 lines both ways, with 96 different subjects. On 59 of the 102 journeys, switching trains can change which landmark the guide suggests. In 103 of the 7,140 rows the same landmark has different viewing points on desktop and phone.
+The [fleet guide](TrackFleetSightlines.csv) gives a landmark for each train, line and direction. It covers 70 trains on all 51 lines both ways, with 96 different subjects. On 59 of the 102 journeys, switching trains can change which landmark the guide suggests. In 107 of the 7,140 rows the same landmark has different viewing points on desktop and phone.
 
 The [previous guide](https://github.com/weston/kaitrain2/blob/3efd2814bc8fd9352fa0f12dbedf52d939807c9d/Docs/TrackFleetSightlines.csv) still works with the 60-train game. Of its 6,120 tickets, 606 have a different length in the 70-train game on both branches. For example, the E4 now reaches the red truss at a different percentage of the ride. Each guide uses the distances from its own build.
 
 [Look through six of the new cabs](Captures/Track/Six-Windows.webp). On the Max leaving Asahikawa, the flower bear comes into view on the left. Look at 8.44% on a phone or 9.01% on desktop. On the Paleo Express from Osaka, look past the boiler for a blue bridge at 61.86%. On Seven Stars coming back from Tottori, the wiper can hide the chairlift over the dunes. Look out for the pear crates and ladders at 42.48% instead.
+
+[Find the lighthouse between the bridge posts](Captures/Track/Cab-Sightlines.webp). On the 200 series from Takamatsu the centre pillar hides much of the lighthouse at 43.21%. At 44.68%, about 80 metres farther on, look to its right for the white tower and dark lantern room. The desktop check found 3,780 pixels of the light at the new point, up from 471. On the 400 series going the other way, look for the red roofs of Iwakuro at 39.27% on the phone. On desktop, watch them cross the right window at 41.92%.
+
+The same sheet shows the E2 meeting the E233 on the Tama crossing. The narrow windscreen crops the rim of the Ferris wheel farther along the line. The meeting at 52.44% fits between the wipers on both screens.
 
 On the E6 from Shizuoka, the red bridge at Nebukawa first looks like a small red arch at the end of the tunnel. At 45.76% the red beams surround the cab. On longer Tokaido tickets the guide uses the approach to the truss from the boarding end to find that view.
 
@@ -574,24 +578,38 @@ The [viewing positions](../Web/route-viewpoints.mjs) describe the photographs. T
 
 With `APPROACH=1`, the [browser check](../Web/route-sight-checks.mjs) takes samples every 20 metres up to 80 metres before and after the listed position. At least four consecutive samples have to show the subject, including the view at the listed point. Visibility can extend beyond the last sample. The game draws the normal scene twice to measure noise. Then the test hides just the subject and holds the shadows fixed. A crane's shadow on the snow can still be visible after the bird disappears behind the cab roof.
 
-I checked 128,262 positions around the 14,280 photographs. A few of the checks near a station end at the limit of the ticket. Across both screens, 10,713 views showed the subject over the full 160 m. The shortest stretches lasted 60 m.
+I checked 128,278 positions around the 14,280 photographs. A few checks near a station end at the limit of the ticket. Across both screens, 10,706 views showed the subject over the full 160 m. The shortest stretches lasted 60 m.
 
 | Visible stretch | Desktop Chromium | Portrait WebKit |
 | --- | ---: | ---: |
-| 160 m | 5,441 | 5,272 |
-| 140 m | 454 | 823 |
-| 120 m | 582 | 582 |
-| 100 m | 331 | 361 |
-| 80 m | 278 | 92 |
+| 160 m | 5,442 | 5,264 |
+| 140 m | 467 | 823 |
+| 120 m | 581 | 587 |
+| 100 m | 326 | 361 |
+| 80 m | 270 | 95 |
 | 60 m | 54 | 10 |
 
 I also took the E233 over the 102 journeys in WebKit on a 1,024 × 768 tablet layout and an 844 × 390 landscape phone layout. The shortest visible stretch was 80 m on both. On the tablet, 78 of the 102 subjects stayed visible across all 160 m. On the landscape phone, 75 did. For 14 additional views of the mountains, marsh and Miyajima the shortest stretch was 80 m on the tablet and 60 m on the landscape phone.
 
 The [same thresholds](../Web/route-sights.mjs) apply to every cab. A pixel counts if removing the subject changes a colour channel by more than 22 out of 255, provided two normal renders agreed to within eight. The subject must cover more than 0.05% of the screen and change more than twice as many pixels as the repeat render. After excluding the leftmost and rightmost 5% of the frame, at least 0.03% of the full image must still show the subject. It takes a person to judge how easy the landmark is to recognise.
 
+The [six examples between the pillars](Captures/Track/Cab-Sightlines.webp) have one extra check. For these examples, at the centre of the approach, pixels inside the edge margins must cover at least 0.1% of the full screen. In every example one of the two earlier photos fell below that mark. Both screens now clear it in all six examples. The general approach test keeps the same thresholds for every train.
+
+I checked the 30 revised journeys in WebKit on the tablet and landscape phone layouts too. On the G1000 and G1140 the edge of the cab on a tablet hides the feeding area at Kayanuma. From Kushiro, look instead for a flock crossing in front of the train at 37.81%. On the way back, watch for the cranes feeding beside the station at 32.46%. The landscape phone can use the desktop views in both directions.
+
+```sh
+for cab in G1000 G1140; do
+  for layout in ipad landscape; do
+    BROWSER=webkit DEVICE="$layout" TRAIN="$cab" ROUTES=50 APPROACH=1 DETAILS=1 node Web/route-sight-checks.mjs || exit 1
+  done
+done
+```
+
 The [report](../Web/route-sight-report.mjs) checks the train, direction, landmark, camera position and screen size. It checks every visibility flag against the saved pixel counts, requires a complete set of samples within the ride and matches the middle sample to the saved view. In the ordinary `test-rides` run, the [survey checks](../Web/route-checks.mjs) verify that both proposed positions lie inside each ticket and the scene contains the chosen subject.
 
-To repeat the survey, follow the build and browser setup in [Reproduce the comparisons](#reproduce-the-comparisons). I photographed all 70 trains on [32f1e12](https://github.com/weston/kaitrain2/commit/32f1e12f30595b73d52785c12c51c1d40ce37603). On [0b089d3](https://github.com/weston/kaitrain2/commit/0b089d372d635ec7ef497e293d34f155157f9ef3) I repeated lines 1, 6, 13, 14, 16, 17, 34, 44 and 50 after updates to the scenery and retook a few other views where a pillar or wiper hid the subject. I retook 64 views on each screen on [the build with the platform joint](https://github.com/weston/kaitrain2/commit/da89d10467f524093786516a5c10370a095e5618), including the red truss, after refining the guide positions. Use the game and test scripts in this checkout to repeat the full set. The commands use Chromium at 1280 × 720 and WebKit at 390 × 844. For one train, set `TRAINS` to its code, such as `323`. Each browser checks 102 journeys per train.
+I repeated all 70 trains on [38067d6](https://github.com/weston/kaitrain2/commit/38067d69ab72cd2b325a7726199617c7677b340f). The report matched the [earlier guide](https://github.com/weston/kaitrain2/blob/a558660ecb101c3d34838b0e6acfd1e140dc76be/Docs/TrackFleetSightlines.csv) byte for byte. After inspecting the photographs I changed where to look on 30 journeys across 18 trains. I retook the affected views on that same build. Each of the 58 new photos shows more of the chosen subject inside the frame. Moving the centre of a set of samples can shorten the measured stretch, particularly where a subject is about to leave the side window.
+
+To repeat the survey, follow the build and browser setup in [Reproduce the comparisons](#reproduce-the-comparisons). Use the game and test scripts in this checkout. The commands use Chromium at 1280 × 720 and WebKit at 390 × 844. For one train, set `TRAINS` to its code, such as `323`. Each browser checks 102 journeys per train.
 
 ```sh
 export TRAINS=E233,E5,H5,N700S,Kamome,Chuo,GSE,VSE,LSE,E6,E7,923,0,500,E4,E235,E259,KiHa40,285,100,200,700,800,E8,E3,E2,D51,C62,C11,C57,C58,8620,9600,103,201,205,G1000,OM400,Rapit,K80000,K50000,N100,001,AE,E261,Stars,E001,87,EF210,EH500,DD51,M250,300,E1,E956,500W,Gunma,323,E926,G1140,Annaka,Yama,Ginga,Hito,RailStar,400L,Paleo,Max16,E353,885
@@ -602,6 +620,8 @@ done
 REPORT=BuildLocal/TrackFleetSightlines.csv node Web/route-sight-report.mjs
 unset TRAINS
 ```
+
+To make the [views between the pillars](Captures/Track/Cab-Sightlines.webp), run the survey with at least `E2,200,400L,E8,103,G1000` and use `EXAMPLES=clear node Web/route-sight-sheet.mjs`. This writes `BuildLocal/Cab-Sightlines.webp`.
 
 To make the [six new examples](Captures/Track/Six-Windows.webp), run the survey with at least `RailStar,400L,E353,Max16,Paleo,885` and use `EXAMPLES=70 node Web/route-sight-sheet.mjs`. This writes `BuildLocal/Six-Windows.webp`. For the [earlier examples](Captures/Track/CabWindows.webp), run the survey with at least `GSE,E233,0,C57,E7,103` and use `node Web/route-sight-sheet.mjs`. This writes `BuildLocal/CabWindows.webp` from the saved full frames. To use a different folder set `INPUT` for both the report and the sheet.
 

@@ -81,7 +81,9 @@ Together the five sets cover **all 51 routes**. The four sets below add **40 mat
 
 In the [70-train guide](TrackFleetSightlines.csv), find your train, origin and destination. Read the percentage from the **boarding station**. The desktop and phone columns can differ. On the E5 from Okayama, look right for the village below Seto Ohashi at 42.64% on desktop or 40.88% on a portrait phone. Coming back, look for the white lighthouse at 45.33% or 44.65%. [Six pairs of windscreens](Captures/Track/Six-Windows.webp) show how much the view can change with screen shape.
 
-The guide covers **7,140 short rides**. The start and end columns give a stretch where the landmark was visible at consecutive 20 m samples. In 10,713 of 14,280 views it appeared at every sample over the full 160 m checked. The shortest stretch was 60 m. See [how the guide treats pillars, side windows and shadows](TrackScenery.md#which-window-to-watch).
+[Look between the wipers](Captures/Track/Cab-Sightlines.webp). Can you spot the E233 from the E2 on the Tama crossing? Coming back from Takamatsu in the 200 series, find the dark lantern room above the white lighthouse. Try the chairlift above the dunes from the green 103 at Tottori.
+
+The guide covers **7,140 short rides** on [38067d6](https://github.com/weston/kaitrain2/commit/38067d69ab72cd2b325a7726199617c7677b340f). The start and end columns give a stretch where the landmark was visible at consecutive 20 m samples. In 10,706 of 14,280 views it appeared at every sample over the full 160 m checked. The shortest stretch was 60 m. See [how the guide treats pillars, side windows and shadows](TrackScenery.md#which-window-to-watch).
 
 Choose E233 for the ten-car Shonan or Chuo for the 12-car Chuo Rapid. Try the GSE, VSE or LSE to see over the front lounge. The E5, H5, N700S and Kamome have longer short rides on many lines. The [earlier cab guide](TrackSightlines.csv) lists these nine trains on an older build. The [60-train guide](https://github.com/weston/kaitrain2/blob/3efd2814bc8fd9352fa0f12dbedf52d939807c9d/Docs/TrackFleetSightlines.csv) covers the fleet through the second Ginza Line train.
 

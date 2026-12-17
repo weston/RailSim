@@ -6,27 +6,41 @@ import { chromium } from 'playwright-core';
 import { launch } from './launch.mjs';
 import { routes } from './routes.js';
 
-const {
-  INPUT = 'BuildLocal/sights',
-  EXAMPLES = '60',
-  SHEET = EXAMPLES === '70' ? 'BuildLocal/Six-Windows.webp' : 'BuildLocal/CabWindows.webp',
-} = process.env;
-assert.ok(['60', '70'].includes(EXAMPLES), 'Choose the examples for 60 or 70 trains');
-const examples = EXAMPLES === '70' ? [
-  ['RailStar', 25, false, 'postTown', 'Look right for the dark shopfronts at Narai'],
-  ['400L', 19, true, 'kurobe', 'Find the red bridge over the Kurobe'],
-  ['E353', 33, false, 'whiteHeron', 'Look up for the white keep at Himeji'],
-  ['Max16', 14, true, 'topiary', 'Look left for the bear in the station gardens'],
-  ['Paleo', 31, false, 'blueSpan', 'Find the blue bridge beyond the boiler'],
-  ['885', 40, false, 'springs', 'Watch the steam rise above the baths'],
-] : [
-  ['GSE', 39, false, 'balloons', 'Look for the balloons over the Saga plain'],
-  ['E233', 10, true, 'E6', 'Find the Komachi among the maples'],
-  ['0', 44, false, 'cave', 'Watch for the falls behind the green footbridge'],
-  ['C57', 26, true, 'lakeCruise', 'Watch for two bows on the lake boat'],
-  ['E7', 31, true, 'mikanRail', 'Follow the orange crates up the slope'],
-  ['103', 50, true, 'feedingGround', 'Find the cranes opposite the log station'],
-];
+const { INPUT = 'BuildLocal/sights', EXAMPLES = '60' } = process.env;
+const sheets = {
+  60: 'CabWindows',
+  70: 'Six-Windows',
+  clear: 'Cab-Sightlines',
+};
+const choices = {
+  60: [
+    ['GSE', 39, false, 'balloons', 'Look for the balloons over the Saga plain'],
+    ['E233', 10, true, 'E6', 'Find the Komachi among the maples'],
+    ['0', 44, false, 'cave', 'Watch for the falls behind the green footbridge'],
+    ['C57', 26, true, 'lakeCruise', 'Watch for two bows on the lake boat'],
+    ['E7', 31, true, 'mikanRail', 'Follow the orange crates up the slope'],
+    ['103', 50, true, 'feedingGround', 'Find the cranes opposite the log station'],
+  ],
+  70: [
+    ['RailStar', 25, false, 'postTown', 'Look right for the dark shopfronts at Narai'],
+    ['400L', 19, true, 'kurobe', 'Find the red bridge over the Kurobe'],
+    ['E353', 33, false, 'whiteHeron', 'Look up for the white keep at Himeji'],
+    ['Max16', 14, true, 'topiary', 'Look left for the bear in the station gardens'],
+    ['Paleo', 31, false, 'blueSpan', 'Find the blue bridge beyond the boiler'],
+    ['885', 40, false, 'springs', 'Watch the steam rise above the baths'],
+  ],
+  clear: [
+    ['E2', 1, false, 'E233', 'Meet the E233 on the Tama crossing'],
+    ['200', 41, true, 'nabeshima', 'Find the white lighthouse on the right'],
+    ['400L', 41, false, 'iwakuro', 'Find the red roofs below Seto Ohashi'],
+    ['E8', 33, true, 'akashi', 'Follow the cables of Akashi Kaikyo'],
+    ['103', 45, true, 'sandLift', 'Spot the pink chairlift above the dunes'],
+    ['G1000', 40, true, 'springs', 'Watch steam rise from the baths at Beppu'],
+  ],
+};
+assert.ok(Object.hasOwn(choices, EXAMPLES), 'Choose 60, 70 or clear');
+const SHEET = process.env.SHEET || 'BuildLocal/' + sheets[EXAMPLES] + '.webp';
+const examples = choices[EXAMPLES];
 const rows = [];
 for (const [train, id, reverse, keys, clue] of examples) {
   const { a, b } = routes[id];
@@ -40,6 +54,14 @@ for (const [train, id, reverse, keys, clue] of examples) {
     assert.equal(shot.train, train);
     assert.equal(shot.keys, keys);
     assert.ok(shot.approach.span >= 60);
+    if (EXAMPLES === 'clear') {
+      // A distant rim or a strip of white wall beside a wiper can
+      // pass the general approach check. For these six reading
+      // examples require a larger view inside the edge margins.
+      const total = device === 'desktop' ? 1280 * 720 : 390 * 844;
+      assert.equal(shot.total, total);
+      assert.ok(shot.inner >= total / 1000, train + ' ' + device + ' obscured on ' + trip.join(' → '));
+    }
     const file = id + (reverse ? '-back' : '') + '-' + shot.percent + '-1.jpg';
     frames.push({ src: await readFile(base + file, 'base64'), percent: shot.percent });
   }
